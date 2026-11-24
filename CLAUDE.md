@@ -25,7 +25,9 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 
 判断が必要な項目の扱い（運用者の好み）: 基本は人間に聞かず、一時しのぎ（暫定回避・互換層・先送り）を避け、他エージェントのレビュー（複数の観点で）に相談しながら、長期的に最適な案を選んで進める。人間の判断が本当に必要なもの（破壊的・不可逆な操作／認証情報／金銭が発生する外部コスト／見た目や文言などの純粋な好み／機密・顧客への影響／方針の大転換／レビューが収束しない場合）だけを、完全パスの一覧の後ろ、応答の**最後**に独立したブロック「判断をお願いする項目」として出す。各項目は、本文や他の資料を見なくても判断できるよう、①何の話か ②選択肢と、選んだ時に起きること ③推奨案と理由 ④上の7種のうち該当する名称、を自己完結で書く。完了報告で該当が無い時だけ「判断項目なし」と書く。
 
-利用者の新しい要望の扱い <!-- KH-0006 -->: 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue（このリポジトリでは `compliance-status.json` の CR）に原文を残し、今後も守る決まりなら `.claude/knowhow.json` に KH として入れて反映する（手順は issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節。knowhow の反映は commit 前の hook が確かめる）。この作業だけの 1 回きりの指示で関係する issue も無いなら記録しない。完了報告に「要望の反映先」（issue のパス・KH-ID・なし）を書く。
+利用者の新しい要望の扱い <!-- KH-0006 -->: 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue（このリポジトリでは `compliance-status.json` の CR）に原文を残し、今後も守る決まりなら `.claude/knowhow.json` に KH として入れて反映する（手順は issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節。knowhow の反映は commit 前の hook が確かめる）。この作業だけの 1 回きりの指示で関係する issue も無いなら issue は作らない（指示そのものは session の間、下の台帳に記録される）。完了報告に「要望の反映先」（issue のパス・KH-ID・なし）を書く。
+
+session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者の指示は hook が全件を原文で `.tmp/session-ledger/<session_id>.json` に記録し、`[session-ledger] U-xxx を記録` の 1 行が届く。その turn のうちに `session_ledger.py set` で振り分け、完了を報告する前に `report` の表を貼って in-scope を残さず（satisfied・issued のほか、該当すれば knowhow・requirement に振り分け直す）、session を区切る時に一時ファイルを done/keep にしてから `close` する（Stop hook が未振り分けと、完了と報告したのに満たしていない指示を止める）。状態の意味・コマンド・限界は agent-harness-bootstrap の hooks-reference.md「session-ledger」節。
 
 バグ修正時: エラーメッセージが修正箇所を明確に示している単純な修正はそのまま直接修正する。依存関係や他ファイルとの整合確認が必要な修正は、着手前に対象が依存する workflow・skill・設定ファイルを洗い出し、その旨を明示する。複数ファイルにまたがる変更や設計判断を伴う複雑な修正は、実装に入る前に Plan Mode で依存関係の洗い出しと計画・レビューを行ってから着手する。洗い出した依存関係は、関連する `workflows/<name>/README.md` に一言残し、後から参照できるようにする。
 
@@ -36,7 +38,9 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 - **見返し（drain）**: イテレーション完了時・`/compact` の前・session の区切りを提案する時・引継ぎ資料を作る前に、`queued` の行を `done` / `issued`（CR を起票し `"cr"` を併記）/ `knowhow`（KH を登録し `"kh"` を併記）のどれかにする（手順は issue-lifecycle-tracking の「作業中に別件に気づいた時」節）。drain の時と、起票で active な CR が増えた時は、`issue_tracker.py triage` で CR の棚卸しもする。 <!-- KH-0008 -->
 - **引継ぎ資料作成時の gate**: `queued` を残したまま完了と報告せず、引継ぎ資料も作らない（hook〈`.claude/hooks/pre-handoff-discovery-gate.sh`〉が止めるのは Write・Edit による `.tmp/handoffs/` への書き込みだけで、Bash で書く経路と完了報告は見ない）。
 
-コード・スクリプトを書く・直す作業は **設計 → テスト設計 → テスト実装(Red) → 実装(Green→Refactor)** の順で行う（テスト設計 = 検証ケース・テスト名・期待値の導出・自動化しない範囲を決める工程。成果物は設計書の「テスト戦略」の節）。各工程は別エージェントのレビューで終え、PASS するまで次工程に着手しない（設計とテスト設計は 1 回のゲートでまとめて審査する。テストを書く前に実装コードを書かない・Red を確認していないテストは後付け扱い・自己レビューで通過扱いにしない）。手順とテスト設計の中身は [single-session-tdd](.claude/skills/single-session-tdd/SKILL.md) skill、工程別の観点は [review-gate](.claude/skills/review-gate/SKILL.md) skill の `criteria/*.json`、3ターミナル分離で回す場合は [three-agent-tdd-workflow](.claude/skills/three-agent-tdd-workflow/SKILL.md) skill。
+コード・スクリプトを書く・直す作業は **設計 → テスト設計 → テスト実装(Red) → 実装(Green→Refactor)** の順で行う（テスト設計 = 検証ケース・テスト名・期待値の導出・自動化しない範囲を決める工程。成果物は設計書の「テスト戦略」の節）。各工程は別エージェントのレビューで終え、PASS するまで次工程に着手しない（設計とテスト設計は 1 回のゲートでまとめて審査する。テストを書く前に実装コードを書かない・Red を確認していないテストは後付け扱い・自己レビューで通過扱いにしない）。手順とテスト設計の中身は [single-session-tdd](.claude/skills/single-session-tdd/SKILL.md) skill、工程別の観点は [review-gate](.claude/skills/review-gate/SKILL.md) skill の `criteria/*.json`、3ターミナル分離で回す場合は [three-agent-tdd-workflow](.claude/skills/three-agent-tdd-workflow/SKILL.md) skill。基本のサイクル（要件台帳・テストを先に書く・テストを消さない）と TDD の観点は [test-first-development](.claude/skills/test-first-development/SKILL.md) skill。
+
+作業中に届いた要望 <!-- KH-0009 -->: 開発対象（アプリ・ライブラリ・スクリプト）の機能・改善の要望を作業中に受けたら、作業を続ける前に test-first-development の要件台帳へ原文のまま add する（台帳の既定は docs/requirements.json）。harness・skill・運用の決まりへの要望はこの台帳に入れず、上の「利用者の新しい要望の扱い」のとおり CR と KH に残す。
 
 `/compact` 実行時は必ず以下を残す: 編集・作成した全ファイルの完全パス、対象の workflow/skill 名、実行したテスト・検証コマンドと結果。
 

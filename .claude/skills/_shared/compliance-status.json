@@ -1,7 +1,7 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-11-12",
-  "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連 finding の id の配列。無ければ []。新しい finding に無いと git commit の前に pre-git-ledger-gate.sh の check-new が止める）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。",
+  "updated": "2026-11-20",
+  "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連 finding の id の配列。無ければ []。新しい finding に無いと git commit の前に pre-git-ledger-gate.sh の check-new が止める）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
       "adopted",
@@ -742,130 +742,142 @@
   },
   "findings": [
     {
-      "id": "CR-01",
-      "date": "2026-09-11",
-      "finding": "`.claude/commands/*.md`（3件、旧形式・frontmatter無し）が公式ガイダンス「commands は skills に統合済み」に反する",
-      "principles": [
-        "skills.file-location-and-precedence"
-      ],
+      "id": "CR-54",
+      "date": "2026-11-12",
+      "finding": "agent-harness-bootstrap の Step 5 の rubric 判定は、decided_by が user か scale の時だけを『opt-out 記録済み』として Y にする（SKILL.md の Step 5・rubric.md の冒頭）。非対話で C 群を非採用にした要素は selection-flow.md の規定で decided_by: default になるため Y にならず、『N が 1 つでもあれば書き直す』が終わらないか、既定で非採用の要素を持ち込むことになる",
+      "principles": [],
       "severity": "High",
-      "status": "done",
-      "note": "移設前の表記: 優先度「High」/ 状態「**done**（2026-09-11）」/ 原則列「`skills.file-location-and-precedence`」。`.claude/skills/{review-changes,review-implementation,review-skill}/SKILL.md` へ移行。`provenance.json` の `review-commands`/`command-review-implementation` を `kind:\"command\"→\"skill\"` に更新。移行後の別エージェントレビュー（review-skill 自身）で B(78)/A(86)/A(81) を確認、指摘（後述 CR-06〜08）は反映済み"
-    },
-    {
-      "id": "CR-02",
-      "date": "2026-09-11",
-      "finding": "34/53 skills の `description` が 250 文字超（本リポジトリ独自の `skill-authoring-guide` 目安。公式の上限は description+when_to_use 合計 1,536 文字で、いずれも遠く及ばない）",
-      "principles": [
-        "skills.description-key-use-case-first"
-      ],
-      "severity": "Low",
       "status": "backlog",
-      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.description-key-use-case-first`（style 目安であり違反ではない）」。他の理由でそのスキルを触る時に機会があれば整える。一括修正はしない。2026-11-12 の棚卸しで再計測: 60/65 skills が 250 文字超（frontmatter の簡易な読み取りによる。問題は残る）。",
-      "priority": "P2",
+      "note": "2026-11-12 の review-skill（sns-square-slides を台帳に登録した変更のレビュー、90 点 PASS）で medium として指摘された。今回の変更の範囲外のため直していない。直す時は、opt-out として認める decided_by に default（と excluded）を加えるか、非対話で落とした要素の記録値を決め、rubric.md・SKILL.md・selection-flow.md をそろえる。provenance-check.test.sh に非対話の選択記録のケースを足し、同じ skill の CR-47・CR-52 と一緒に直して agent-harness-bootstrap の review-skill を通す 2026-11-12 の棚卸し: 非対話の移植で、既定で非採用の著者嗜好を持ち込むか判定が終わらず、このリポジトリの中核目的（別プロジェクトへの移植）の『混入ゼロ』を直接崩すため High。agent-harness-bootstrap の再レビューを 1 回で済ませるため CR-47・CR-52 と同時に直す。",
+      "related": [
+        "CR-47",
+        "CR-52",
+        "CR-41",
+        "CR-44",
+        "CR-50"
+      ],
+      "priority": "P1",
       "reviewed": "2026-11-12",
-      "related": []
+      "premise": [
+        {
+          "path": ".claude/skills/agent-harness-bootstrap/rubric.md",
+          "contains": "`decided_by: \"scale\"` または `\"user\"`"
+        }
+      ]
     },
     {
-      "id": "CR-03",
-      "date": "2026-09-11",
-      "finding": "3 skills（`skill-authoring-guide`/`three-agent-tdd-workflow`/`ui-design-guidelines`）が副作用語検出で `disable-model-invocation` 欠如を機械的に疑われたが、実地確認の結果いずれも「pre-publish checklist」等のチェックリスト名称・内部シミュレーション上の hand-off であり実際の副作用ではない",
-      "principles": [
-        "skills.side-effect-workflows-manual"
-      ],
-      "severity": "Low",
-      "status": "false-positive",
-      "note": "移設前の表記: 優先度「Low」/ 状態「**done**（false positive 確認済み・編集不要）」/ 原則列「`skills.side-effect-workflows-manual`」。再監査時に再度浮上したら同じ結論を確認するだけでよい"
-    },
-    {
-      "id": "CR-04",
-      "date": "2026-09-11",
-      "finding": "`CLAUDE.md` の「レビュースキル一覧」節が全体の約46%（常時 load）",
-      "principles": [
-        "claude-md.on-demand-goes-to-skills"
-      ],
+      "id": "CR-34",
+      "date": "2026-10-27",
+      "finding": "公式 docs の新設原則を cache に取り込んでいない（2026-10-27 の再突合で判明）",
+      "principles": [],
       "severity": "Medium",
-      "status": "done",
-      "note": "移設前の表記: 優先度「Medium」/ 状態「**done**（2026-09-11）」/ 原則列「`claude-md.on-demand-goes-to-skills`」。README.md へ集約しポインタ化。174行→99行（公式目標 <200 行に対し余裕あり）"
+      "status": "backlog",
+      "note": "候補: hooks の onFailure: \"block\"（hook 自体の失敗時にも block）・PostToolBatch など新イベント・skills の disallowed-tools / skillOverrides / allowManagedPermissionRulesOnly・/doctor prompt-audit・auto mode が既定になった点。あわせて、現行 docs に同等根拠が見つからず verified:false にした 6 件（claude-md.emphasis-single-line は現行 docs が強調の追加を勧めない方向に変わった / claude-md.treat-like-code / claude-md.compaction-instructions / permissions.preapprove-and-sandbox / workflow.explore-plan-code / workflow.self-contained-spec）の採否は main が決める。path-scoped rules が Write / Edit でも読み込まれる仕様に変わったため、本 repo の rules 運用への影響も確認する 2026-11-12 の棚卸し: anthropic-best-practices.json の fetched が 2026-10-27・max_age_days 30 で、2026-11-26 に期限が切れる。期限前の再取得のときに新設原則の取り込みと verified:false 6 件の採否を一緒に行う。",
+      "priority": "P1",
+      "reviewed": "2026-11-12",
+      "related": [
+        "CR-46"
+      ]
     },
     {
-      "id": "CR-05",
-      "date": "2026-09-11",
-      "finding": "`.claude/skills/agent-harness-bootstrap/provenance.json` が1,447行で skill ツリー中最大。移植レビュー等で全文がエージェントに渡る場面がある",
+      "id": "CR-41",
+      "date": "2026-11-11",
+      "finding": "provenance.json の model-selection-policy の when_unselected が file_absent だけで、移植先の CLAUDE.md に model-selection.json への参照が残る状態を見逃す（session-boundary-policy は grep_absent を足してある）",
+      "principles": [],
+      "severity": "Medium",
+      "status": "backlog",
+      "note": "直すと agent-harness-bootstrap の再レビューが要る。テストの単独ケース（選択済みで参照が無い → 1 件）や、T68 が note の文面を手で写している点と一緒に直すとよい。CR-44 と同じく C12 の契約を直すので、まとめて直す 2026-11-12 の棚卸し: 移植の検証が非選択の参照の残りを見逃す（混入の見逃し）。CR-44 と同時に直す。",
+      "priority": "P1",
+      "reviewed": "2026-11-12",
+      "related": [
+        "CR-44",
+        "CR-05",
+        "CR-54"
+      ]
+    },
+    {
+      "id": "CR-44",
+      "date": "2026-11-11",
+      "finding": "provenance.json の契約が配置と表記を固定で求め、repo ごとの配置規則に合わせた移植を判定できない。handoff-management は .claude/scripts/handoff_lifecycle.py と .gitignore の .tmp/ 行を、permissions-deny-sensitive は Read(./.env) の表記を grep で求めるため、config の script 欄で別の場所に置いた repo、.tmp/handoffs/ を追跡する repo、より広い Read(**/.env) 形式の deny がいずれも違反になる",
+      "principles": [],
+      "severity": "Medium",
+      "status": "backlog",
+      "note": "契約を config（.claude/handoff-lifecycle.json の script・git_tracked）で判定する形と、deny の表記の同値（./.env と **/.env）を認める形に直す。移植先では選択記録の note に例外として記録して回避している。直す時に一緒に決めること: permissions-deny-sensitive は settings.json 全体の grep をやめ deny 配列だけを照合する（allow に Read(./.env) がある設定を誤って合格にしない）。session-restore-hook の handoff-remind.sh は自分と同じディレクトリの handoff_lifecycle.py を呼ぶので、同じ config で配置を判定する。config の値（空文字・文字列以外・対象ルートの外を指すパス）は既定値に倒さず違反にする。git_tracked の真偽は handoff_lifecycle.py と同じ bool() で解釈する。config の handoffs_dir を移した repo では dir_absent .tmp/handoffs と gitignore .tmp/ が既定の配置を前提にしたままになる。設計とテスト戦略は別エージェントの design ゲートを 3 回通らず、実装は保留している 2026-11-12 の棚卸し: 移植の検証で正しい移植を違反と判定する（回避策は選択記録の note）。CR-41 と同じ契約（provenance.json の target_contract）を直すので同時に。design ゲートの再設計から始める。",
+      "priority": "P1",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": ".claude/skills/agent-harness-bootstrap/provenance.json",
+          "contains": "Read(./.env)"
+        }
+      ],
+      "related": [
+        "CR-41",
+        "CR-05",
+        "CR-54",
+        "CR-50"
+      ]
+    },
+    {
+      "id": "CR-47",
+      "date": "2026-11-11",
+      "finding": "agent-harness-bootstrap の Step 0 の適用範囲が 2 通りに読める。見出しは『対象が別プロジェクトの時』に限るが、SKILL.md の『Step 0 は省略しない』の段落は、例外をこのリポジトリ自身の CLAUDE.md の剪定だけにしている。このリポジトリ自身の CLAUDE.md の生成・書き直しで Step 0 と harness-selection.json が要るのかが決まらない",
       "principles": [],
       "severity": "Low",
       "status": "backlog",
-      "note": "移設前の表記: 優先度「Low / long-term」/ 状態「open / backlog」/ 原則列「（SKILL.md 500行ルールは非該当。structured lookup data）」。`provenance-check.test.sh` がこのファイルの厳密な構造に依存するため、再構成は「意味を変えずに分割する」計画と再テストが前提。今は着手しない。2026-11-12 の棚卸しで再計測: 2,089 行（増えている。問題は残る）。",
-      "priority": "P3",
+      "note": "review-skill の 3 回目（PASS）に残った medium。どちらに揃えるかを決め、見出しか段落の一方を直す。直すと agent-harness-bootstrap の再レビューが要る 2026-11-12 の棚卸し: 単独なら P2 だが、CR-54 と同じ skill の再レビューに載せるため P1。",
+      "priority": "P1",
       "reviewed": "2026-11-12",
-      "related": []
+      "related": [
+        "CR-52",
+        "CR-54"
+      ]
     },
     {
-      "id": "CR-06",
-      "date": "2026-09-11",
-      "finding": "`workflows/software-development/review-changes.md`・`review-implementation.md` に `dev/`・`docs/` 配下への死んだパス参照が多数残存（2026-07-31 の `workflows/` 構造への再編で取り残された既存債務）。これらのファイルはレビューエージェントへのプロンプトに丸ごと埋め込まれるため、修正前は実際に誤ったパスをエージェントに渡していた",
+      "id": "CR-52",
+      "date": "2026-11-12",
+      "finding": "agent-harness-bootstrap の使用例が、対象の無い『セットアップして』に『対象ディレクトリを 1 回だけ聞き返す』としていて、CLAUDE.md の『対象が明示されない依頼は本節を発火させない（通常の応答。聞き返すのは対象が明示され依頼が曖昧な時だけ）』と食い違う。あわせて SKILL.md の更新履歴が 2026-11-05 までは古い順、2026-11-11 以降は新しい順で並び順が途中で変わる",
       "principles": [],
-      "severity": "High",
-      "status": "done",
-      "note": "移設前の表記: 優先度「High」/ 状態「**done**（2026-09-11、CR-01 移行時の別エージェントレビューで発見・即修正）」/ 原則列「（公式原則の直接該当なし。品質・正確性の一般論）」。全 `dev/design/*`・`dev/three-agent/*`・`dev/rules/*`・`docs/review-*.md` を `workflows/` 配下の実在パスへ修正済み。修正後の残存チェック済み（grep 0件）"
-    },
-    {
-      "id": "CR-07",
-      "date": "2026-09-11",
-      "finding": "`review-skill/SKILL.md` の収集項目「README.md のドキュメント反映状況」が README.md に存在しない節を指す実行不能な指示だった",
-      "principles": [
-        "skills.progressive-disclosure"
+      "severity": "Low",
+      "status": "backlog",
+      "note": "2026-11-12 の review-skill（PASS 95 点）の low 指摘 2 件。直すと agent-harness-bootstrap の再レビューが要るので、同じ skill の CR-47 と一緒に直す 2026-11-12 の棚卸し: 単独なら P2 だが、CR-54 と同じ skill の再レビューに載せるため P1。",
+      "related": [
+        "CR-47",
+        "CR-54"
       ],
-      "severity": "High",
-      "status": "done",
-      "note": "移設前の表記: 優先度「High」/ 状態「**done**（2026-09-11）」/ 原則列「`skills.progressive-disclosure` の実用性側面」。「対象スキルが一覧テーブルに実際に記載されているか」という具体的な確認項目に書き換え"
+      "priority": "P1",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+          "contains": "対象ディレクトリを 1 回だけ聞き返す"
+        }
+      ]
     },
     {
-      "id": "CR-08",
-      "date": "2026-09-11",
-      "finding": "`review-changes/SKILL.md` に出力テンプレートが無く、他2件（review-implementation/review-skill）と非対称だった。3件とも `## Examples` 節が0件だった",
+      "id": "CR-56",
+      "date": "2026-11-12",
+      "finding": "開発の基本ルールのうち (1) 利用者の機能・改善の要望を構造化 JSON の要件台帳に持ち、作業中に届いた要望もその場で追記する仕組みと、(2) 出典つきの TDD ベストプラクティスの観点 JSON が無い。既存の要望の扱い（KH-0006）は harness の CR に残すもので、開発対象の要件とテストの対応は持たない。TDD は single-session-tdd と review-gate の criteria にあるが出典が無く、由来も全体が author-preference のため、公式に根拠のある芯（JSON の要件・テスト台帳、テストを先に書く、テストを消さない・緩めない）が移植の推奨に乗らない",
       "principles": [
-        "skills.progressive-disclosure"
+        "verification.give-a-check-and-show-evidence",
+        "workflow.self-contained-spec"
       ],
       "severity": "Medium",
       "status": "done",
-      "note": "移設前の表記: 優先度「Medium」/ 状態「**done**（2026-09-11）」/ 原則列「`skills.progressive-disclosure`（構造の一貫性）」。review-changes に採点表+出力フォーマットを追加。3件とも Examples 節・相互の対象範囲の違いを追記"
-    },
-    {
-      "id": "CR-09",
-      "date": "2026-09-15",
-      "finding": "`harness_check.sh` の `fm_get()`（shell の単一行 grep ベース）が YAML block scalar（`description: \\|`）を正しく読めず、`S05`/`S06` を誤判定する（実測: 文字数が実際は数百文字のところ「1 文字」と出る）",
-      "principles": [
-        "skills.frontmatter-fields"
-      ],
-      "severity": "Low",
-      "status": "done",
-      "note": "移設前の表記: 優先度「Low」/ 状態「**done**（2026-09-15）」/ 原則列「（ツール自体の限界。原則 `skills.frontmatter-fields` の検査手段の不備）」。`fm_get()` を YAML block scalar 対応（`\\|` `\\|-` `\\|+` `>` `>-` `>+` の6種、次の桁0キーまで収集）の awk 実装に置換し、`when_to_use` 専用の別抽出awk（`next`で1行値を欠落させる潜在バグ持ち）も `fm_get()` 呼び出しに一本化。単体テスト `test_fm_get.sh`（23ケース）で Red→Green を確認。全56 SKILL.md への before/after diff: FAIL増加なし、WARN 47→46（`server-init` の S06 が WARN→PASS）、他は S05 の文字数表記が実測値に修正されるのみ（判定結果は不変）"
-    },
-    {
-      "id": "CR-10",
-      "date": "2026-09-15",
-      "finding": "`.claude/skills/specification/SKILL.md` が commit/push/deploy 系の語を含むが `disable-model-invocation` が無い（closing sweep で新規検出）",
-      "principles": [
-        "skills.side-effect-workflows-manual"
-      ],
-      "severity": "Low",
-      "status": "false-positive",
-      "note": "移設前の表記: 優先度「Low」/ 状態「**done**（false positive 確認済み・編集不要、2026-09-15）」/ 原則列「`skills.side-effect-workflows-manual`」。実地確認: 該当語は `deploy` 1件のみで、生成対象の技術仕様書テンプレート内コード例のフィールド名（`deployment: \"[アプリストア/Web/その他]\"`）であり、Claude が実際にデプロイ操作を実行する指示ではない。CR-03 と同型の誤検知"
-    },
-    {
-      "id": "CR-11",
-      "date": "2026-09-11",
-      "finding": "11 skills の frontmatter に山括弧プレースホルダ（`<...>` 等）があり、XML 風タグを拒否する一部配布経路（claude.ai アップロード等）で問題になり得る",
-      "principles": [
-        "skills.spec-fields-outside-claude-code"
-      ],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.spec-fields-outside-claude-code`」。Claude Code 専用利用なら実害なし。claude.ai 等への配布を計画する時にまとめて対応",
-      "priority": "P3",
-      "reviewed": "2026-11-12",
-      "related": []
+      "note": "2026-11-13 完了。公式との照合: effective-harnesses-for-long-running-agents（JSON の要件一覧・状態だけを変える・テストを消さない）、prompting best practices（作業前にテストを作り構造化して追う。.md 版で原文を取得済み）、Claude Code best practices（失敗するテストを先に書く・合否の返る確認と証跡）。成果物: .claude/skills/test-first-development/（SKILL.md 1.1、criteria/tdd-practices.json 35 観点、scripts/requirements_ledger.py と試験 63 件）。provenance.json に skill-test-first-development（official-derived）と claude-md-requirements-midwork-capture（author-preference）を追加、review-cycle-parameters から TDD test-first を外した。single-session-tdd 1.2、agent-harness-bootstrap 1.7.0、CLAUDE.md の段落と KH-0009。ゲート: 計画 v4 PASS、design 93・test 93・implementation 92（記録は .tmp/plans/2026-11-12-dev-basics-plan.md の末尾）。review-skill: test-first-development 92・single-session-tdd 90・agent-harness-bootstrap 92。後付けの確認: 一部のテストは実装が先に入ったため、変異版の Red（.tmp/plans/2026-11-13-red-mutation.log）で確かめた。残りの low の指摘は CR-59。",
+      "priority": "P1",
+      "reviewed": "2026-11-13",
+      "related": [],
+      "requests": [
+        {
+          "at": "2026-11-12",
+          "text": "開発の時の基本ルールをまとめたい。おそらくあんすろぴっくのべすとぷらくてぃすにはなく、わたしこじんのこのみなので、じどうてきようはしないでりしかし、ベストプラクティスと比較して、とりいれられるなら開発の基本として取り入れて。とりいれるべきなら。まず、ゆーざーからきのうのじっそうやかいぜんようぼうがあればらそれをjsonファイルで構造化データとしてモツ。それらは実装中に送られてくるかもしれないし、適宜来たら更新して忘れないようにするりつぎにテスト駆動型開発でテストを作ってから実装を進める。"
+        },
+        {
+          "at": "2026-11-12",
+          "text": "また、テスト駆動型開発も、べすとぶラクティスを徹底的にしらべあげて、観点としてjson形式に保持して、スキルかして"
+        }
+      ]
     },
     {
       "id": "CR-12",
@@ -880,200 +892,144 @@
       "priority": "P2",
       "reviewed": "2026-11-12",
       "related": [
-        "CR-39"
+        "CR-39",
+        "CR-37"
       ]
     },
     {
-      "id": "CR-13",
-      "date": "2026-09-16",
-      "finding": "CR-09 の修正（`fm_get()`）が `sed -E '1{s/^\"(.*)\"$/\\1/}'` という GNU sed 前提の block 構文を使っており、BSD sed（macOS 標準）では `bad flag in substitute command: '}'` で無条件に失敗していた。この1点の失敗が `name`/`description` 抽出を丸ごと壊し、macOS で全リポジトリスイープを実行すると **56 skills 全件が S02/S03/S05 で FAIL**（FAIL=168）になる一方、`test_fm_get.sh`（23ケース）も同一環境で **22/23 FAIL** していた。CR-09 の「Red→Green 確認」「FAIL増加なし」は GNU sed/awk 環境（Linux）でのみ成立しており、macOS では未検証のまま \"done\" と記録されていた",
+      "id": "CR-50",
+      "date": "2026-11-11",
+      "finding": "handoff_lifecycle.py release の closed 判定（_closed_dirs_for）が「状態ディレクトリ/ファイル名」の 2 段しか認めず、状態ディレクトリの下にさらにサブフォルダを持つ issue（例: closed/<分類>/x.md）を exit 2 で拒む",
       "principles": [],
-      "severity": "High",
-      "status": "done",
-      "note": "移設前の表記: 優先度「High」/ 状態「**done**（2026-09-16、macOS/BSD sed で再現・修正）」/ 原則列「（公式原則の直接該当なし。クロスプラットフォーム正確性の一般論。本リポジトリは Windows 標準化手順等も抱えるためクロスプラットフォーム動作が前提）」。`1{s/.../}\"` の block 構文を `1 s/.../` （アドレス直接指定、`{}` 無し）に変更するだけで GNU/BSD 両対応になることを確認。`test_fm_get.sh` 23/23 PASS、全リポジトリスイープ FAIL=168→0（WARN も 48 に復帰、内訳は CR-09 の記録どおり）で確認済み。**教訓**: shell スクリプトの CR close 時、`bash`/`sed`/`awk` の GNU 実装依存を疑い、可能なら BSD 環境（macOS）でも実行して確認する一文を再監査手順に追加検討"
-    },
-    {
-      "id": "CR-14",
-      "date": "2026-09-25",
-      "finding": "Stop ゲート（hook-stop-setup-gate.sh）の block 回数 stop_blocks が新しい turn でリセットされず、ある turn で上限に達すると以後その setup の間ずっとゲートが効かなくなっていた。上限到達の通知も exit 0 の stderr で、ユーザーにも Claude にも見えなかった",
-      "principles": [
-        "hooks.stop-hook-active-loop-guard",
-        "hooks.stop-gate-and-block-cap",
-        "hooks.exit0-stderr-debug-only"
-      ],
-      "severity": "High",
-      "status": "done",
-      "note": "stop_hook_active=false でカウンタを 0 に戻し、1 turn 3 回で上限。上限到達と python 不在は systemMessage で通知。hook-stop-setup-gate.test.sh（20 ケース）で Red→Green を確認"
-    },
-    {
-      "id": "CR-15",
-      "date": "2026-09-25",
-      "finding": "CLAUDE.md の行数について、キャッシュと生成テンプレートが『公式は数値閾値を持たない』としていたが、公式 memory docs は『1 ファイル 200 行未満を目標』と明記している。検査スクリプト（C01）は 200 行で判定しておりリポジトリ内でも矛盾していた",
-      "principles": [
-        "claude-md.size-target-200"
-      ],
-      "severity": "High",
-      "status": "done",
-      "note": "cache の claude-md.concise-no-numeric-threshold を claude-md.size-target-200 に置換。template.md / SKILL.md / operational-knowhow.md / maintainer-checklist.md / provenance.json(no-line-count-gate) を修正"
-    },
-    {
-      "id": "CR-16",
-      "date": "2026-09-25",
-      "finding": "公式 memory docs を一度も取得しておらず、agent-harness-bootstrap の事前取得リストにも memory / sub-agents / permissions / settings が無かった（CR-15・CR-20 の原因）",
-      "principles": [
-        "claude-md.imports",
-        "rules.paths-only-frontmatter"
-      ],
-      "severity": "High",
-      "status": "done",
-      "note": "sources に memory / sub-agents / settings / permissions / skill-authoring を追加し 2026-09-25 に取得。bootstrap SKILL.md の取得対象表に追加"
-    },
-    {
-      "id": "CR-17",
-      "date": "2026-09-25",
-      "finding": "AGENTS.md への対応が無かった。CLAUDE.md があると既定では AGENTS.md が読まれないため、移植先に AGENTS.md があると CLAUDE.md の生成で AGENTS.md が読まれなくなる",
-      "principles": [
-        "claude-md.agents-md-import"
-      ],
-      "severity": "High",
-      "status": "done",
-      "note": "bootstrap Step 1 に AGENTS.md の検出と @AGENTS.md の import を追加。provenance に official-agents-md-import を追加（条件付きのため突合レビューで判定）"
-    },
-    {
-      "id": "CR-18",
-      "date": "2026-09-25",
-      "finding": "subagent の原則がキャッシュに 1 つも無く、レビュアーは general-purpose（全ツール可）で起動し、読み取り専用を依頼文でしか担保していなかった",
-      "principles": [
-        "subagents.define-custom-for-repeated-workers",
-        "subagents.limit-tools-to-enforce",
-        "subagents.check-into-vcs",
-        "subagents.frontmatter-fields-and-name-rules"
-      ],
-      "severity": "High",
-      "status": "done",
-      "note": ".claude/agents/readonly-reviewer.md（tools / disallowedTools で書き込み系を禁止）を追加し、19 箇所のレビュアー・論者起動を置換。未定義環境の縮退形（general-purpose + 書き込み禁止の明記）を各 skill に併記。harness_check に A02/A03 を追加"
-    },
-    {
-      "id": "CR-19",
-      "date": "2026-09-25",
-      "finding": "subagent のツール制限を skill の allowed-tools と取り違えていた（allowed-tools は事前承認であってツールを制限しない。subagent の制限は tools / disallowedTools）",
-      "principles": [
-        "skills.allowed-tools-is-preapproval",
-        "subagents.limit-tools-to-enforce"
-      ],
-      "severity": "High",
-      "status": "done",
-      "note": "agents.md / operational-knowhow.md / bootstrap SKILL.md / skill-authoring-guide / provenance(agent-design-tool-scope-limit) を修正"
-    },
-    {
-      "id": "CR-20",
-      "date": "2026-09-25",
-      "finding": "rules の読み込み仕様の誤解: frontmatter に description を書かせていた（読まれるのは paths のみ）、paths の無い rules を @import で二重指定していた（起動時に自動で読まれる）、path-scope の Read 時発火を『既知の bug（#23478）』として扱っていた（公式仕様）",
-      "principles": [
-        "rules.paths-only-frontmatter",
-        "rules.no-paths-loaded-at-launch",
-        "rules.path-scoped-trigger-on-read",
-        "claude-md.compaction-root-survives"
-      ],
       "severity": "Medium",
-      "status": "done",
-      "note": "template.md / SKILL.md / operational-knowhow.md / rubric.md(22, 28b) / maintainer-checklist.md / porting-reconciliation.json を修正。provenance の import 契約を新 check type no_frontmatter_paths に置換（provenance-check.test.sh T56〜T59）。harness_check R01 を paths 以外のキー検出に変更"
+      "status": "backlog",
+      "note": "移植先の 1 つで、分類用のサブフォルダを持つ issue が release できないと報告された。移植先では『受領済みは done、未受領は 30 日 sweep』で回避している。直す時は、issue を所属 source の root 配下で照合し、root からの最初の段を状態として読む形にする。テストを先に足し、agent-harness-bootstrap の review-skill を通す 2026-11-12 の棚卸し: 移植先で実際に release が exit 2 で止まった（安全側に止まり、回避策あり）ため Medium。同じ agent-harness-bootstrap の scripts なので、P1 群の再レビューに間に合えば一緒に直す。",
+      "related": [
+        "CR-44",
+        "CR-54"
+      ],
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": ".claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py",
+          "contains": "_closed_dirs_for"
+        }
+      ]
     },
     {
-      "id": "CR-21",
-      "date": "2026-09-25",
-      "finding": ".setup-automate/ 内で起動すると上位（移植先・ホーム）の CLAUDE.md も連結して読み込まれることが手順書に無く、衝突時の除外方法（claudeMdExcludes）も示していなかった",
+      "id": "CR-02",
+      "date": "2026-09-11",
+      "finding": "34/53 skills の `description` が 250 文字超（本リポジトリ独自の `skill-authoring-guide` 目安。公式の上限は description+when_to_use 合計 1,536 文字で、いずれも遠く及ばない）",
       "principles": [
-        "claude-md.ancestor-concatenation"
+        "skills.description-key-use-case-first"
       ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "docs/setup-guide.md に注記と claudeMdExcludes の置き場所（.claude/settings.local.json）を追記"
+      "severity": "Low",
+      "status": "backlog",
+      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.description-key-use-case-first`（style 目安であり違反ではない）」。他の理由でそのスキルを触る時に機会があれば整える。一括修正はしない。2026-11-12 の棚卸しで再計測: 60/65 skills が 250 文字超（frontmatter の簡易な読み取りによる。問題は残る）。",
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "related": [
+        "CR-11",
+        "CR-29"
+      ]
     },
     {
-      "id": "CR-22",
-      "date": "2026-09-25",
-      "finding": "permissions / settings の原則がキャッシュに無く、本リポジトリの settings.json にも $schema・機密ファイルの Read deny が無かった。.gitignore に settings.local.json / CLAUDE.local.md が無かった",
-      "principles": [
-        "permissions.enforced-not-instructed",
-        "permissions.rule-order-deny-ask-allow",
-        "permissions.deny-sensitive-reads",
-        "permissions.bash-arg-patterns-fragile",
-        "permissions.preapprove-and-sandbox",
-        "settings.schema-line",
-        "settings.local-settings-gitignore",
-        "claude-md.local-md-gitignore"
+      "id": "CR-43",
+      "date": "2026-11-11",
+      "finding": "home の claude-md skill（template.md:14、maintainers.md:7、rubric.md:16）に旧方式の handoff 規約『次 handoff 作成まで保持』が残り、home CLAUDE.md の新方式（受領を台帳に記録し完了時に done で削除）と食い違う",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "~/.claude/skills/claude-md は home の skill で、このリポジトリの agent-harness-bootstrap 1.4.0 の handoff 規約に合わせて直すとよい 2026-11-12 の棚卸し: 関連していた CR-40・CR-42 は終了済みで台帳から削除した（経緯は git 履歴）。",
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": "~/.claude/skills/claude-md/template.md",
+          "contains": "次 handoff 作成まで保持"
+        }
       ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "settings.json に $schema と permissions.deny、.gitignore に 2 行を追加。provenance に permissions-deny-sensitive を追加。harness_check に H03 を追加"
+      "related": []
     },
     {
-      "id": "CR-23",
-      "date": "2026-09-25",
-      "finding": "hooks のセキュリティ 5 原則・workspace trust・timeout・出力の使い分け（systemMessage / additionalContext / block）が生成テンプレートに無く、テンプレートは相対パス呼び出し・『ログイン shell』の誤記・legacy の MultiEdit・fork 無しの matcher だった",
-      "principles": [
-        "hooks.security-best-practices",
-        "hooks.workspace-trust",
-        "hooks.exec-form-for-path-placeholders",
-        "hooks.timeout-defaults",
-        "hooks.exit0-stderr-debug-only",
-        "hooks.stop-additionalcontext",
-        "hooks.shell-profile-echo",
-        "hooks.sessionstart-stdout-is-context"
+      "id": "CR-45",
+      "date": "2026-11-11",
+      "finding": "harness_check.sh の BP02（公式原則キャッシュの鮮度）が GNU の date -d に依存し、BSD の date では fetched を読めず、常に『読めない』の WARN になって鮮度を判定しない",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "BSD の date -j -f は時刻を指定しないと現在の時分秒で埋め、不正な日付も正規化して受け入れる。両方の日付を同じ時刻で変換し、書き戻して入力と一致するかを確かめ、夏時間の ±1 時間を丸めで吸収する。テストのために今日の日付を外から渡せるようにすると、境界（max_age_days ちょうど・1 日超過）を固定の日付で試せる。設計は別エージェントの design ゲートを通っておらず、実装は保留している 2026-11-12 の棚卸し: macOS（BSD）でだけ起きる。harness-compliance-audit の再レビューを 1 回で済ませるため CR-48 と同時に直す。",
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": ".claude/skills/harness-compliance-audit/scripts/harness_check.sh",
+          "contains": "date -d"
+        }
       ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "hooks-reference.md を改訂（目次・セキュリティと信頼・出力の使い分け・絶対パス・timeout・fork）。本リポジトリの settings.json に timeout と fork を追加。harness_check に H04 を追加"
+      "related": [
+        "CR-48",
+        "CR-49"
+      ]
     },
     {
-      "id": "CR-24",
-      "date": "2026-09-25",
-      "finding": "公式 skill authoring best practices（platform.claude.com）がキャッシュの出典に無く、skill-authoring-guide に context: fork の background 既定・skill 本文のライフサイクル・評価先行・全モデルでの試験・目次・自由度・voodoo constants・MCP 完全修飾名・三人称などが無かった",
-      "principles": [
-        "skills.context-fork-runs-in-background",
-        "skills.content-persists-standing-instructions",
-        "skills.reserved-names",
-        "authoring.concise",
-        "authoring.degrees-of-freedom",
-        "authoring.third-person-description",
-        "authoring.references-one-level-deep",
-        "authoring.feedback-loops",
-        "authoring.consistent-terminology",
-        "authoring.avoid-too-many-options",
-        "authoring.solve-dont-defer",
-        "authoring.forward-slashes"
-      ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "cache に authoring.* 14 件と skills.* 4 件を追加。skill-authoring-guide に節とチェックリスト項目を追加し、根拠は principle id で参照"
+      "id": "CR-46",
+      "date": "2026-11-11",
+      "finding": "公式原則の件数を散文に固定して書く行を機械で止める検査が無い。anthropic-best-practices.json の principles が増えた時、docs と _shared の文書に古い件数が残った",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "件数を書いていた 3 行は principles を参照する書き方に直した。check_compliance_status.py に、同じ行に anthropic-best-practices と『数字 + 原則 / principle』または『原則 … 数字 + 件』がある行を違反にする検査を足す案がある。CHANGELOG.md・archive/・.tmp/・review-history は除く。『一覧が 0 件』のような原則と無関係な件数を誤検出しないことを実データで確かめ、規則とテストの入力例を揃えてから実装する 2026-11-12 の棚卸し: CR-34 で principles が増える時に再発しやすいので、CR-34 の後に続けて行う。",
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "related": [
+        "CR-34"
+      ]
     },
     {
-      "id": "CR-25",
-      "date": "2026-09-25",
-      "finding": "生成・移植後に CLAUDE.md と rules が実際に読み込まれたかを確かめる手順（/context の Memory files、InstructionsLoaded hook）が無かった",
-      "principles": [
-        "claude-md.verify-loaded-with-context"
+      "id": "CR-48",
+      "date": "2026-11-11",
+      "finding": "harness-compliance-audit の SKILL.md が、3 回連続 FAIL で残る指摘を起票すると指示する一方、Write は報告ファイルの保存にだけ使うと制限していて両立しない。また test_fm_get.sh が同じ repo の他の skill の SKILL.md を読むので、他の repo に写すと FAIL し、SKILL.md もこの依存に触れていない",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "review-skill の 3 回目（PASS）に残った medium 2 件。起票は呼び出し元に依頼すると書くか、起票ファイルへの Write を許す。実ファイルの回帰ケースは fixture に移すか、写す時は外すと SKILL.md に書く。直すと harness-compliance-audit の再レビューが要る 2026-11-12 の棚卸し: harness-compliance-audit の再レビューを 1 回で済ませるため CR-45 と同時に直す。",
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": ".claude/skills/harness-compliance-audit/SKILL.md",
+          "contains": "Write は、この報告ファイルの保存にだけ使う"
+        }
       ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "bootstrap Step 9 と docs/setup-guide.md 手順 5 に /context での確認を追加"
+      "related": [
+        "CR-45"
+      ]
     },
     {
-      "id": "CR-26",
-      "date": "2026-09-25",
-      "finding": "キャッシュの記述が現行 docs と食い違っていた: Stop の exit 2 は Claude に届く（届く保証が無いとしていた）、SKILL.md 500 行は docs に明記（未確認扱いだった）、frontmatter の arguments / effort / background 欠落、!`command` 失敗で起動全体が中断される点の欠落、Stop 上限の 'without progress' と CLAUDE_CODE_STOP_HOOK_BLOCK_CAP の欠落、SessionStart matcher の fork",
-      "principles": [
-        "hooks.stop-json-decision-block",
-        "skills.body-length-guideline",
-        "skills.frontmatter-fields",
-        "skills.dynamic-context-and-arguments",
-        "hooks.stop-gate-and-block-cap",
-        "hooks.sessionstart-stdout-is-context"
+      "id": "CR-49",
+      "date": "2026-11-11",
+      "finding": "review-skill の test_hook.py の test_hook_reports_when_python_is_unavailable が macOS で FAIL する。python の無い PATH を作るために bash の 2 階層上の usr/bin を PATH に戻すが、macOS ではそれが /usr/bin で、/usr/bin/python3 があるため前提（python が見つからない）が崩れる",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "Windows の Git Bash の配置を前提にした作り方。同じ作り方の `.claude/hooks/test_pre_git_skill_review_gate.py` の test_H15_python_missing_passes_with_notice_for_push も、同じ理由で macOS では errors=1 になる。bash と hook が使う coreutils だけを置いた一時ディレクトリを PATH にするなど、OS に依存しない作り方を決めてから直す。直すと review-skill の再レビューが要る 2026-11-12 の棚卸し: macOS でだけ起きる。OS に依存しない作り方は CR-45 と同じ考え方で決める。",
+      "priority": "P2",
+      "reviewed": "2026-11-12",
+      "premise": [
+        {
+          "path": ".claude/skills/review-skill/scripts/tests/test_hook.py",
+          "contains": "test_hook_reports_when_python_is_unavailable"
+        },
+        {
+          "path": ".claude/hooks/test_pre_git_skill_review_gate.py",
+          "contains": "test_H15_python_missing_passes_with_notice_for_push"
+        }
       ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "該当 principle の statement / quote / check / source を 2026-09-25 取得の原文に合わせて更新"
+      "related": [
+        "CR-45"
+      ]
     },
     {
       "id": "CR-27",
@@ -1084,11 +1040,42 @@
       ],
       "severity": "Medium",
       "status": "backlog",
-      "note": "57 skill 分を 1 回の作業で作る量ではないため backlog。ガイドとチェックリストには反映済み。新規作成・大きな改訂の時に当該 skill から作る。skill-creator の evals / claude plugin eval の採用可否も合わせて検討する",
+      "note": "57 skill 分を 1 回の作業で作る量ではないため backlog。ガイドとチェックリストには反映済み。新規作成・大きな改訂の時に当該 skill から作る。skill-creator の evals / claude plugin eval の採用可否も合わせて検討する 2026-11-12 の棚卸し: 全 skill 分の作成は費用が大きく、実施範囲は利用者の判断待ち。",
       "priority": "P3",
       "reviewed": "2026-11-12",
       "related": [
         "CR-28"
+      ]
+    },
+    {
+      "id": "CR-05",
+      "date": "2026-09-11",
+      "finding": "`.claude/skills/agent-harness-bootstrap/provenance.json` が1,447行で skill ツリー中最大。移植レビュー等で全文がエージェントに渡る場面がある",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "移設前の表記: 優先度「Low / long-term」/ 状態「open / backlog」/ 原則列「（SKILL.md 500行ルールは非該当。structured lookup data）」。`provenance-check.test.sh` がこのファイルの厳密な構造に依存するため、再構成は「意味を変えずに分割する」計画と再テストが前提。今は着手しない。2026-11-12 の棚卸しで再計測: 2,089 行（増えている。問題は残る）。 2026-11-12 の棚卸し: 分割は CR-41・CR-44 で provenance.json の契約を直した後に検討する。",
+      "priority": "P3",
+      "reviewed": "2026-11-12",
+      "related": [
+        "CR-41",
+        "CR-44"
+      ]
+    },
+    {
+      "id": "CR-11",
+      "date": "2026-09-11",
+      "finding": "11 skills の frontmatter に山括弧プレースホルダ（`<...>` 等）があり、XML 風タグを拒否する一部配布経路（claude.ai アップロード等）で問題になり得る",
+      "principles": [
+        "skills.spec-fields-outside-claude-code"
+      ],
+      "severity": "Low",
+      "status": "backlog",
+      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.spec-fields-outside-claude-code`」。Claude Code 専用利用なら実害なし。claude.ai 等への配布を計画する時にまとめて対応 2026-11-12 の棚卸し: claude.ai 等へ配布するかの判断待ち。",
+      "priority": "P3",
+      "reviewed": "2026-11-12",
+      "related": [
+        "CR-02"
       ]
     },
     {
@@ -1116,88 +1103,12 @@
       ],
       "severity": "Low",
       "status": "backlog",
-      "note": "公式の time-sensitive は『〇年〇月以前は旧方式』のような日付で分岐する手順を指し、変更履歴の日付注記はこれに当たらないと判断した。日付で分岐する手順が無いかは次の四半期フル判定で確認する。ガイドには指針を追加済み",
-      "priority": "P2",
+      "note": "公式の time-sensitive は『〇年〇月以前は旧方式』のような日付で分岐する手順を指し、変更履歴の日付注記はこれに当たらないと判断した。日付で分岐する手順が無いかは次の四半期フル判定で確認する。ガイドには指針を追加済み 2026-11-12 の棚卸し: 変更履歴の日付注記は公式の time-sensitive に当たらないと判断済みで、残りは四半期フル判定での確認だけなので P3。",
+      "priority": "P3",
       "reviewed": "2026-11-12",
-      "related": []
-    },
-    {
-      "id": "CR-30",
-      "date": "2026-09-25",
-      "finding": "100 行を超える参照ファイル 4 件（stop-ai-slop-jp の examples.md / tech-writing.md、bootstrap の operational-knowhow.md / hooks-reference.md）に目次が無かった",
-      "principles": [
-        "authoring.toc-for-long-references"
-      ],
-      "severity": "Low",
-      "status": "done",
-      "note": "目次を追加（stop-ai-slop-jp はローカル翻案として CHANGELOG に記録）。harness_check に S12 を追加"
-    },
-    {
-      "id": "CR-31",
-      "date": "2026-09-25",
-      "finding": "server-windows-standard が MCP ツールをサーバー名無しで記載していた",
-      "principles": [
-        "authoring.mcp-fully-qualified-names"
-      ],
-      "severity": "Low",
-      "status": "done",
-      "note": "Claude Code 上の完全修飾名（mcp__<server>__<tool>）と、登録名を /mcp で確認してから呼ぶ手順を追記。登録名は環境依存のため推測で書かない"
-    },
-    {
-      "id": "CR-32",
-      "date": "2026-09-25",
-      "finding": "リポジトリ CLAUDE.md の『他プロジェクトのセットアップ依頼への対応』節が、selection-flow.md と重複する複数手順の手続き本文を常時読み込みしていた",
-      "principles": [
-        "claude-md.move-procedures-out",
-        "claude-md.on-demand-goes-to-skills"
-      ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "発火条件・ユーザーが決める原則・必須ゲートを残し、手順本文を selection-flow.md / harness-setup-review へのポインタにした"
-    },
-    {
-      "id": "CR-33",
-      "date": "2026-09-25",
-      "finding": "skill-authoring-guide §9 が CR-01 の移行後も .claude/commands/*.md を別形式として説明していた（discovery-log 経由）",
-      "principles": [
-        "skills.file-location-and-precedence"
-      ],
-      "severity": "Low",
-      "status": "done",
-      "note": "§9 を『commands は skills に統合済み』に改訂"
-    },
-    {
-      "id": "CR-34",
-      "date": "2026-10-27",
-      "finding": "公式 docs の新設原則を cache に取り込んでいない（2026-10-27 の再突合で判明）",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "候補: hooks の onFailure: \"block\"（hook 自体の失敗時にも block）・PostToolBatch など新イベント・skills の disallowed-tools / skillOverrides / allowManagedPermissionRulesOnly・/doctor prompt-audit・auto mode が既定になった点。あわせて、現行 docs に同等根拠が見つからず verified:false にした 6 件（claude-md.emphasis-single-line は現行 docs が強調の追加を勧めない方向に変わった / claude-md.treat-like-code / claude-md.compaction-instructions / permissions.preapprove-and-sandbox / workflow.explore-plan-code / workflow.self-contained-spec）の採否は main が決める。path-scoped rules が Write / Edit でも読み込まれる仕様に変わったため、本 repo の rules 運用への影響も確認する",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "related": []
-    },
-    {
-      "id": "CR-35",
-      "date": "2026-10-28",
-      "finding": "skill を作成・変更したときに別エージェントのレビューが行われた証跡が無く、行われたことを強制する仕組みも無かった",
-      "principles": [
-        "review.writer-reviewer-separate-sessions",
-        "hooks.stop-gate-and-block-cap"
-      ],
-      "severity": "Medium",
-      "status": "done",
-      "note": "review-skill の観点を criteria JSON 化し、記録（skill-review-record/v1、内容 hash と criteria の sha256 付き）の保存 script、gate、Stop・SessionStart hook、負債台帳、整合検査を追加した。検査は turn の終了時だけで、commit・push 時点では働かない。中核 6 skill のみ実地レビュー済みで、残り 54 skill は負債台帳で免除している（CR-38）"
-    },
-    {
-      "id": "CR-36",
-      "date": "2026-10-28",
-      "finding": "公式原則 SoT（anthropic-best-practices.json）が max_age_days を過ぎて期限切れになっていた",
-      "principles": [],
-      "severity": "Low",
-      "status": "done",
-      "note": "公式 docs の現行版で再取得し、取得日を進めた。gate は SoT の期限切れを WARN として表示する（判定は変えない）"
+      "related": [
+        "CR-02"
+      ]
     },
     {
       "id": "CR-37",
@@ -1208,27 +1119,12 @@
       ],
       "severity": "Low",
       "status": "backlog",
-      "note": "今回の gate の対象は .claude/skills 直下の skill だけ。同じ形の記録と検査を広げるかは未定",
+      "note": "今回の gate の対象は .claude/skills 直下の skill だけ。同じ形の記録と検査を広げるかは未定 2026-11-12 の棚卸し: 関連していた CR-38（未レビューの skill）は、2026-11-12 時点で skill_review_gate.py --all が BASELINE_DEBT=0 になり解消したため台帳から削除した。",
       "priority": "P3",
       "reviewed": "2026-11-12",
       "related": [
-        "CR-38"
-      ]
-    },
-    {
-      "id": "CR-38",
-      "date": "2026-10-28",
-      "finding": "負債台帳にある 54 skill は別エージェントのレビューが未実施",
-      "principles": [
-        "review.writer-reviewer-separate-sessions"
-      ],
-      "severity": "Medium",
-      "status": "backlog",
-      "note": "台帳の免除は、内容が登録時と同じ間だけ有効。全件レビューの費用は約 430〜540 万トークン（再レビューを含めるとさらに 5 割程度）。実施するかは利用者の判断",
-      "priority": "P3",
-      "reviewed": "2026-11-12",
-      "related": [
-        "CR-37"
+        "CR-12",
+        "CR-39"
       ]
     },
     {
@@ -1244,321 +1140,111 @@
       "priority": "P3",
       "reviewed": "2026-11-12",
       "related": [
-        "CR-12"
+        "CR-12",
+        "CR-37"
       ]
     },
     {
-      "id": "CR-40",
-      "date": "2026-11-11",
-      "finding": "home の CLAUDE.md の起動時手順『chat paste の引継ぎが無ければ .tmp/handoffs/ の最新ファイルを Read』と、agent-harness-bootstrap の operational-knowhow.md:140『最新 handoff の本文を session 開始時に自動 Read しない』が食い違う",
-      "principles": [],
-      "severity": "Low",
-      "status": "obsolete",
-      "note": "home の CLAUDE.md は git 管理外で、他の作業場所にも効く。どちらに揃えるかは運用者が決める",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": "~/CLAUDE.md",
-          "contains": "最新ファイルを Read"
-        }
-      ],
-      "resolution": "home の CLAUDE.md の起動時手順が『最新の handoff は自動で Read しない』に変わり、operational-knowhow.md の規約との食い違いは解消した（2026-11-12 の triage で premise の文言が無いことを確認）",
-      "related": [
-        "CR-42",
-        "CR-43"
-      ]
-    },
-    {
-      "id": "CR-41",
-      "date": "2026-11-11",
-      "finding": "provenance.json の model-selection-policy の when_unselected が file_absent だけで、移植先の CLAUDE.md に model-selection.json への参照が残る状態を見逃す（session-boundary-policy は grep_absent を足してある）",
+      "id": "CR-57",
+      "date": "2026-11-12",
+      "finding": "終了した finding を台帳から消した後は、作業ツリーの最大 id から次の CR 番号を採ると、HEAD や git 履歴で使用済みの id を使い回してしまう（2026-11-12 に CR-55 を使い回しかけ、CR-56 に振り直した）。採番の手順にも検査にも、履歴で使用済みの id を避ける仕組みが無い",
       "principles": [],
       "severity": "Low",
       "status": "backlog",
-      "note": "直すと agent-harness-bootstrap の再レビューが要る。テストの単独ケース（選択済みで参照が無い → 1 件）や、T68 が note の文面を手で写している点と一緒に直すとよい。CR-44 と同じく C12 の契約を直すので、まとめて直す",
-      "priority": "P1",
-      "reviewed": "2026-11-12",
-      "related": [
-        "CR-44"
-      ]
-    },
-    {
-      "id": "CR-42",
-      "date": "2026-11-11",
-      "finding": "home の Stop hook hook-stop.ps1 (a) が、最新 handoff が 1 時間より古いと毎回『/clear 前に handoff を更新・作成して』と促し、session-boundary.json の判定（作るのは利用者が頼んだ時・別の人や別の PC が引き取る時などだけ）と食い違う",
-      "principles": [],
-      "severity": "Low",
-      "status": "done",
-      "note": "hook-stop.ps1 は home（git 管理外）にあり、dump repo の運用にも効く。文言を session-boundary の基準に合わせるか、(a) を外すかを運用者が決める 2026-11-12 の棚卸しで、home の hook-stop.ps1:2-4 に『(a) removed 2026-11-11 … decided by each repo's .claude/session-boundary.json』とあり、(a) の促しが削除済みであることを確かめたので done にした（home 側の変更で解消。この repo の変更は無い）。",
+      "note": "直し方の候補: issue_tracker.py に next-id（git log -p で台帳の過去の id を集め、その最大 + 1 を出す）を足すか、check_compliance_status.py に HEAD の台帳との比較（HEAD にあった id が別の finding 文で再利用されていれば違反）を足す。",
       "priority": "P3",
       "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": "~/.claude/scripts/hook-stop.ps1",
-          "contains": "update or create a new handoff"
-        }
-      ],
-      "related": [
-        "CR-40",
-        "CR-43"
-      ]
+      "related": []
     },
     {
-      "id": "CR-43",
-      "date": "2026-11-11",
-      "finding": "home の claude-md skill（template.md:14、maintainers.md:7、rubric.md:16）に旧方式の handoff 規約『次 handoff 作成まで保持』が残り、home CLAUDE.md の新方式（受領を台帳に記録し完了時に done で削除）と食い違う",
+      "id": "CR-58",
+      "date": "2026-11-12",
+      "finding": "three-agent-tdd-workflow（workflows/software-development/three-agent/reviewer.md 等）が、test-first-development と同じ芯（テストを先に書く・テストを緩めない・決め打ちの検出）を自前の文で持ち続けていて、規則の重複が残る",
       "principles": [],
       "severity": "Low",
       "status": "backlog",
-      "note": "~/.claude/skills/claude-md は home の skill で、このリポジトリの agent-harness-bootstrap 1.4.0 の handoff 規約に合わせて直すとよい",
+      "note": "CR-56 で single-session-tdd は test-first-development を参照する層にしたが、three-agent-tdd-workflow は対象外にした。直す時は single-session-tdd 1.2 と同じく、重なる禁止事項を test-first-development への参照に置き換え、provenance.json の skill-three-agent-tdd-workflow の depends_on に skill-test-first-development を足して review-skill を通す。",
       "priority": "P2",
       "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": "~/.claude/skills/claude-md/template.md",
-          "contains": "次 handoff 作成まで保持"
-        }
-      ],
       "related": [
-        "CR-40",
-        "CR-42"
+        "CR-56"
       ]
     },
     {
-      "id": "CR-44",
-      "date": "2026-11-11",
-      "finding": "provenance.json の契約が配置と表記を固定で求め、repo ごとの配置規則に合わせた移植を判定できない。handoff-management は .claude/scripts/handoff_lifecycle.py と .gitignore の .tmp/ 行を、permissions-deny-sensitive は Read(./.env) の表記を grep で求めるため、config の script 欄で別の場所に置いた repo、.tmp/handoffs/ を追跡する repo、より広い Read(**/.env) 形式の deny がいずれも違反になる",
+      "id": "CR-59",
+      "date": "2026-11-13",
+      "finding": "test-first-development の SKILL.md に review-skill の low の指摘が 4 件残る。(1) 前の版を `git show HEAD:docs/requirements.json > ファイル` で作る手順は、Windows PowerShell 5 では UTF-16 で書かれ、requirements_ledger.py が『JSON が読めない』で exit 1 になる。(2) passing に --evidence が必須と書くが、保存済みの evidence があれば省ける。(3) add・status・list の事前検査は tests の実在を見ない（実在を見るのは check だけ）ことが書かれていない。(4) --priority の既定 P2 が書かれていない",
       "principles": [],
       "severity": "Low",
       "status": "backlog",
-      "note": "契約を config（.claude/handoff-lifecycle.json の script・git_tracked）で判定する形と、deny の表記の同値（./.env と **/.env）を認める形に直す。移植先では選択記録の note に例外として記録して回避している。直す時に一緒に決めること: permissions-deny-sensitive は settings.json 全体の grep をやめ deny 配列だけを照合する（allow に Read(./.env) がある設定を誤って合格にしない）。session-restore-hook の handoff-remind.sh は自分と同じディレクトリの handoff_lifecycle.py を呼ぶので、同じ config で配置を判定する。config の値（空文字・文字列以外・対象ルートの外を指すパス）は既定値に倒さず違反にする。git_tracked の真偽は handoff_lifecycle.py と同じ bool() で解釈する。config の handoffs_dir を移した repo では dir_absent .tmp/handoffs と gitignore .tmp/ が既定の配置を前提にしたままになる。設計とテスト戦略は別エージェントの design ゲートを 3 回通らず、実装は保留している",
+      "note": "直す時は (1) をシェルを問わない形（例: requirements_ledger.py に git の HEAD の版を UTF-8 で書き出す小さなオプションを足すか、`git show ... | python -c ...` の手順を書く）にし、テストを先に書いてから直す。SKILL.md を変えたら review-skill を通す。記録: .claude/review-history/skill-review/test-first-development/20261113T115145Z-bd2b64b0.json",
+      "priority": "P2",
+      "reviewed": "2026-11-13",
+      "related": [
+        "CR-56"
+      ]
+    },
+    {
+      "id": "CR-60",
+      "date": "2026-11-20",
+      "finding": "利用者の指示を記録する仕組みが Claude の記憶任せで、届いた指示の全件を並べる一覧・session 終了時に消化しきれない指示を issue に回す手順・使い終わった一時ファイル（handoff・指示の記録など）を確実に消す仕組みが無い。KH-0006 は 1 回きりの指示を記録しないため、全件を残す運用者の好みと合わない",
+      "principles": [],
+      "severity": "Medium",
+      "status": "done",
       "priority": "P1",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": ".claude/skills/agent-harness-bootstrap/provenance.json",
-          "contains": "Read(./.env)"
-        }
-      ],
+      "note": "運用者の好み（author-preference）として作る。案: UserPromptSubmit hook が .tmp/user-requests/<session_id>.json に原文を追記 → Claude が CLI で振り分け → Stop は untriaged だけで止める → session の区切りで未消化を CR/KH/要件台帳へ移してから file を削除（SessionEnd と次の SessionStart の孤児検査で確実に消す）。handoff は handoff_lifecycle.py を拡張し、archive への退避を削除に変える。既存の .tmp のごみは消さず候補を利用者に示す。 2026-11-20 実装した（agent-harness-bootstrap 1.8.0 の session_ledger.py と hook 5 本・CLAUDE.md の KH-0010・handoff の release を削除に）。設計・テスト・実装の各ゲートと review-skill 92 点で PASS。M1: 作業中に届いた別エージェントの報告・終了通知で UserPromptSubmit が発火し、台帳に記録された（利用者が作業中に送った指示での発火は、導入前の観察による）。残りは CR-61・CR-62。",
       "related": [
-        "CR-41"
-      ]
-    },
-    {
-      "id": "CR-45",
-      "date": "2026-11-11",
-      "finding": "harness_check.sh の BP02（公式原則キャッシュの鮮度）が GNU の date -d に依存し、BSD の date では fetched を読めず、常に『読めない』の WARN になって鮮度を判定しない",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "BSD の date -j -f は時刻を指定しないと現在の時分秒で埋め、不正な日付も正規化して受け入れる。両方の日付を同じ時刻で変換し、書き戻して入力と一致するかを確かめ、夏時間の ±1 時間を丸めで吸収する。テストのために今日の日付を外から渡せるようにすると、境界（max_age_days ちょうど・1 日超過）を固定の日付で試せる。設計は別エージェントの design ゲートを通っておらず、実装は保留している",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": ".claude/skills/harness-compliance-audit/scripts/harness_check.sh",
-          "contains": "date -d"
-        }
+        "CR-50",
+        "CR-43"
       ],
-      "related": [
-        "CR-49"
-      ]
-    },
-    {
-      "id": "CR-46",
-      "date": "2026-11-11",
-      "finding": "公式原則の件数を散文に固定して書く行を機械で止める検査が無い。anthropic-best-practices.json の principles が増えた時、docs と _shared の文書に古い件数が残った",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "件数を書いていた 3 行は principles を参照する書き方に直した。check_compliance_status.py に、同じ行に anthropic-best-practices と『数字 + 原則 / principle』または『原則 … 数字 + 件』がある行を違反にする検査を足す案がある。CHANGELOG.md・archive/・.tmp/・review-history は除く。『一覧が 0 件』のような原則と無関係な件数を誤検出しないことを実データで確かめ、規則とテストの入力例を揃えてから実装する",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "related": []
-    },
-    {
-      "id": "CR-47",
-      "date": "2026-11-11",
-      "finding": "agent-harness-bootstrap の Step 0 の適用範囲が 2 通りに読める。見出しは『対象が別プロジェクトの時』に限るが、SKILL.md の『Step 0 は省略しない』の段落は、例外をこのリポジトリ自身の CLAUDE.md の剪定だけにしている。このリポジトリ自身の CLAUDE.md の生成・書き直しで Step 0 と harness-selection.json が要るのかが決まらない",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "review-skill の 3 回目（PASS）に残った medium。どちらに揃えるかを決め、見出しか段落の一方を直す。直すと agent-harness-bootstrap の再レビューが要る",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "related": [
-        "CR-52"
-      ]
-    },
-    {
-      "id": "CR-48",
-      "date": "2026-11-11",
-      "finding": "harness-compliance-audit の SKILL.md が、3 回連続 FAIL で残る指摘を起票すると指示する一方、Write は報告ファイルの保存にだけ使うと制限していて両立しない。また test_fm_get.sh が同じ repo の他の skill の SKILL.md を読むので、他の repo に写すと FAIL し、SKILL.md もこの依存に触れていない",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "review-skill の 3 回目（PASS）に残った medium 2 件。起票は呼び出し元に依頼すると書くか、起票ファイルへの Write を許す。実ファイルの回帰ケースは fixture に移すか、写す時は外すと SKILL.md に書く。直すと harness-compliance-audit の再レビューが要る",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "premise": [
+      "requests": [
         {
-          "path": ".claude/skills/harness-compliance-audit/SKILL.md",
-          "contains": "Write は、この報告ファイルの保存にだけ使う"
-        }
-      ],
-      "related": []
-    },
-    {
-      "id": "CR-49",
-      "date": "2026-11-11",
-      "finding": "review-skill の test_hook.py の test_hook_reports_when_python_is_unavailable が macOS で FAIL する。python の無い PATH を作るために bash の 2 階層上の usr/bin を PATH に戻すが、macOS ではそれが /usr/bin で、/usr/bin/python3 があるため前提（python が見つからない）が崩れる",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "Windows の Git Bash の配置を前提にした作り方。同じ作り方の `.claude/hooks/test_pre_git_skill_review_gate.py` の test_H15_python_missing_passes_with_notice_for_push も、同じ理由で macOS では errors=1 になる。bash と hook が使う coreutils だけを置いた一時ディレクトリを PATH にするなど、OS に依存しない作り方を決めてから直す。直すと review-skill の再レビューが要る",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": ".claude/skills/review-skill/scripts/tests/test_hook.py",
-          "contains": "test_hook_reports_when_python_is_unavailable"
+          "at": "2026-11-20T14:13:13-08:00",
+          "text": "kakuzituni tukaiowatta fairuwo sakujo suru sikumiga hosii"
         },
         {
-          "path": ".claude/hooks/test_pre_git_skill_review_gate.py",
-          "contains": "test_H15_python_missing_passes_with_notice_for_push"
+          "at": "2026-11-20T14:13:27-08:00",
+          "text": "koreha anrhtopic no besuto purakutelisu dehanaku watasino konomitosite totonoete hosii. user karano nyuuryokuha konomitosite json ni kaizennyoubou tosite hozonnsitekra, kaizennni torikumu betuno sagyou tyuudemo user kara okuraretekita siziha ittan json no oyubou tosite hozonnsjuru imazissisiteiru sagyou tokannkeiga nakattara issue fairuni sitari, sagyou ga kannryou sitatokini suser no youkyuuwo subete mitaseteirukarha kakuziruni kakuninnsuru kikouwo youisuru? koreh azitugennkanouka?"
+        },
+        {
+          "at": "2026-11-20T14:13:30-08:00",
+          "text": "besuto purakutelisunimo kakareteiruka? korewo subekitoiukotoha. user karano youbou wo json keisikide hozonnsiteittannoiteoku t"
+        },
+        {
+          "at": "2026-11-20T14:13:32-08:00",
+          "text": "koredato sessyonngotoni hakidekinai. sessupmm gptpmo lammrosotao sessupmm bammgpiwp sono json no namaeni tukete. mata, itizifairu tosite atukatte, .tmp ikani sakuseisite. mata, hokanimo tukai owatta hikitugi siryou nado kakuzitun iyouka sita jjson ya md wo sakujo suru sikumi wo totonoete"
+        },
+        {
+          "at": "2026-11-20T14:13:34-08:00",
+          "text": "sizibunnha sessyonno ntotyuu de donndonn kousinnsiteitte sessyonnno saigoni syoukasikireteineaimonoha issue kasitari ite sizibunno fairu onomono ha sakujosuru"
         }
-      ],
-      "related": [
-        "CR-45"
       ]
     },
     {
-      "id": "CR-50",
-      "date": "2026-11-11",
-      "finding": "handoff_lifecycle.py release の closed 判定（_closed_dirs_for）が「状態ディレクトリ/ファイル名」の 2 段しか認めず、状態ディレクトリの下にさらにサブフォルダを持つ issue（例: closed/<分類>/x.md）を exit 2 で拒む",
+      "id": "CR-61",
+      "date": "2026-11-20",
+      "finding": "session-ledger（agent-harness-bootstrap 1.8.0）の残り: (1) session-ledger の target_contract は .tmp/ の gitignore を求めるが、gitignore を足す指示が handoff 採用時に限られ、session-ledger だけを選ぶと Step 9 の --target が FAIL する（review-skill の medium）。(2) step8-step9-output-and-verify.md の script の移植の段落に session-ledger が無い。(3) hooks-reference.md のコマンド一覧で list・capture の書き方が実際（--session 必須・hook capture）と違う。(4) template.md と hooks-reference.md に CLAUDE.md へ貼る 1 段落の文例が無い。(5) 台帳を手で書き換えて id を U-x のようにすると capture が ValueError で終わり指示が spool にも残らない。(6) POSIX の fcntl.flock の経路が未検証。(7) test_handoff_lifecycle.py の test_H6 が全体実行でだけ落ちることがある",
+      "principles": [],
+      "severity": "Medium",
+      "status": "backlog",
+      "priority": "P2",
+      "note": "直す時は (1)(2)(3) を先に。SKILL.md を変えたら review-skill を通す。(5) は do_capture が全ての例外で spool に書く形にし、テストを先に書く。記録: .claude/review-history/skill-review/agent-harness-bootstrap/20261121T015012Z-96ff7685.json",
+      "related": [
+        "CR-60"
+      ]
+    },
+    {
+      "id": "CR-62",
+      "date": "2026-11-20",
+      "finding": "issue_tracker.py request は完了時に『.claude/skills/_shared/compliance-status.json#CR-60』の形で出力するが、同じ形を引数に渡すと『issue のファイルも finding の id も見つからない』で拒み、CR-60 だけなら通る",
       "principles": [],
       "severity": "Low",
       "status": "backlog",
-      "note": "移植先の 1 つで、分類用のサブフォルダを持つ issue が release できないと報告された。移植先では『受領済みは done、未受領は 30 日 sweep』で回避している。直す時は、issue を所属 source の root 配下で照合し、root からの最初の段を状態として読む形にする。テストを先に足し、agent-harness-bootstrap の review-skill を通す",
-      "related": [],
-      "priority": "P1",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": ".claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py",
-          "contains": "_closed_dirs_for"
-        }
-      ]
-    },
-    {
-      "id": "CR-51",
-      "date": "2026-11-12",
-      "finding": "issue の棚卸しの仕組みが無かった。優先度を付け直す欄、前提が変わって不要になった issue を理由つきで終える status、最後に前提を確かめた日が無く、related は 50 件中 1 件しか書かれていなかった",
-      "principles": [],
-      "severity": "Medium",
-      "status": "done",
-      "note": "issue_tracker.py に読み取り専用の triage（優先度順・前提が崩れた候補・確認が古い・欄の欠け・重複の候補）を足し、findings に任意の欄 priority / reviewed / premise / resolution / superseded_by と status obsolete を足して check_compliance_status.py の V8 で検査する。物理削除はせず終端 status にする（principles[].cr の参照と経緯を残すため）。検証: 試験（issue_tracker 48 件・検査 26 件・hook 8 件）PASS、実データの triage で CR-40 だけが前提の崩れとして出た（.tmp/close-verify/2026-11-12-triage-phaseA.txt）。計画 .tmp/plans/2026-11-12-issue-triage.md r3",
-      "related": [],
-      "requests": [
-        {
-          "at": "2026-11-12T07:26:36-08:00",
-          "text": "issue wo seiri site yuusendo wo saikousei sitari, hurui issue mou imaha zenntei gakawattamono wo sakujosuru sikumiwo tukutte konoyouna sikumihaaru? issue kihyou surutokini kizonnno issue to tyouhukuganaika, tunagerareru tokorhanakika,m mata issue fairuni kannrenn issue wo kisaisuru koumokuhaaruka? issuenokannrini  tekiseruin json nadono kouzouka data ha riyou dekiteiruka motto umaku kouritutekini issue kannri dekiruyouninarunodehanika kentousite"
-        }
-      ]
-    },
-    {
-      "id": "CR-52",
-      "date": "2026-11-12",
-      "finding": "agent-harness-bootstrap の使用例が、対象の無い『セットアップして』に『対象ディレクトリを 1 回だけ聞き返す』としていて、CLAUDE.md の『対象が明示されない依頼は本節を発火させない（通常の応答。聞き返すのは対象が明示され依頼が曖昧な時だけ）』と食い違う。あわせて SKILL.md の更新履歴が 2026-11-05 までは古い順、2026-11-11 以降は新しい順で並び順が途中で変わる",
-      "principles": [],
-      "severity": "Low",
-      "status": "backlog",
-      "note": "2026-11-12 の review-skill（PASS 95 点）の low 指摘 2 件。直すと agent-harness-bootstrap の再レビューが要るので、同じ skill の CR-47 と一緒に直す",
+      "priority": "P3",
+      "note": "出力した形を引数でも受け付けるか、出力を受け付ける形にそろえる。テストを先に書き、skill を変えたら review-skill を通す。",
       "related": [
-        "CR-47"
-      ],
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": ".claude/skills/agent-harness-bootstrap/SKILL.md",
-          "contains": "対象ディレクトリを 1 回だけ聞き返す"
-        }
+        "CR-60"
       ]
-    },
-    {
-      "id": "CR-53",
-      "date": "2026-11-12",
-      "finding": "issue 管理の仕組みとルールが公式ベストプラクティスと食い違っていた: commit 前の check-new が読めない・BOM 付きの台帳を黙って通し、hook が長い入力で起動に失敗しても黙って通し、handoff 作成前の discovery-log の gate が文章だけで、CLAUDE.md に drain の複数手順の本文があり、issue-lifecycle-tracking の SKILL.md は script を repo 相対で呼び、同じ規則の重複と本題外の節を常時読み込んでいた",
-      "principles": [
-        "hooks.pretooluse-block-exit2",
-        "hooks.exit0-stderr-debug-only",
-        "hooks.deterministic-zero-exceptions",
-        "claude-md.move-procedures-out",
-        "skills.dynamic-context-and-arguments",
-        "authoring.concise",
-        "skills.progressive-disclosure",
-        "authoring.solve-dont-defer"
-      ],
-      "severity": "Medium",
-      "status": "done",
-      "priority": "P1",
-      "reviewed": "2026-11-12",
-      "related": [
-        "CR-51",
-        "CR-32",
-        "CR-27"
-      ],
-      "requests": [
-        {
-          "at": "2026-11-12T00:00:00-08:00",
-          "text": "sikumi, rule wo anrhtoipc no besuto purakutelisu ni awasete tyousei site totonoete"
-        }
-      ],
-      "note": "2026-11-12 harness-compliance-audit の別エージェント照合 3 本（SKILL.md PASS 69 / CLAUDE.md PASS 74 / script・hook FAIL 61、blocker 1）を受けて直した。check-new は stage・base の台帳を読めない時に exit 2、BOM を外して読む。hook は入力を stdin で渡し、python の失敗を systemMessage で知らせる。handoff を書く前の queued は pre-handoff-discovery-gate.sh が止める。CLAUDE.md は起動条件と書式だけを残し、手順は issue-lifecycle-tracking 1.6.0 の節へ移した。skill の評価シナリオ（authoring.evaluations-first）は CR-27 に含めて見送り。計画は .tmp/plans/2026-11-12-issue-bp-alignment.md（追跡外）"
-    },
-    {
-      "id": "CR-54",
-      "date": "2026-11-12",
-      "finding": "agent-harness-bootstrap の Step 5 の rubric 判定は、decided_by が user か scale の時だけを『opt-out 記録済み』として Y にする（SKILL.md の Step 5・rubric.md の冒頭）。非対話で C 群を非採用にした要素は selection-flow.md の規定で decided_by: default になるため Y にならず、『N が 1 つでもあれば書き直す』が終わらないか、既定で非採用の要素を持ち込むことになる",
-      "principles": [],
-      "severity": "Medium",
-      "status": "backlog",
-      "note": "2026-11-12 の review-skill（sns-square-slides を台帳に登録した変更のレビュー、90 点 PASS）で medium として指摘された。今回の変更の範囲外のため直していない。直す時は、opt-out として認める decided_by に default（と excluded）を加えるか、非対話で落とした要素の記録値を決め、rubric.md・SKILL.md・selection-flow.md をそろえる。provenance-check.test.sh に非対話の選択記録のケースを足し、同じ skill の CR-47・CR-52 と一緒に直して agent-harness-bootstrap の review-skill を通す",
-      "related": [
-        "CR-47",
-        "CR-52"
-      ],
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "premise": [
-        {
-          "path": ".claude/skills/agent-harness-bootstrap/rubric.md",
-          "contains": "`decided_by: \"scale\"` または `\"user\"`"
-        }
-      ]
-    },
-    {
-      "id": "CR-55",
-      "date": "2026-11-12",
-      "finding": "slide-composition-planner と slide-clarity-review が、発表全体の筋（聞き手・持ち帰り・各スライドが何を支えるか・前とのつながり）とスライド単体での完結を扱っていなかった。AI が作った資料を人が手直しした差分（脇道の章・章の主張と逆向きの例・同じ型の説明の 3 回目の削除、前の章の成果物を次の章で使う流れ、呼びかけの後にまとめ）と、手直し後も残った目次と章の食い違いを、設計図の検査でも完成後の点検でも捕まえられなかった",
-      "principles": [
-        "verification.give-a-check-and-show-evidence",
-        "review.writer-reviewer-separate-sessions",
-        "authoring.feedback-loops"
-      ],
-      "severity": "Medium",
-      "status": "done",
-      "priority": "P2",
-      "reviewed": "2026-11-12",
-      "related": [],
-      "requests": [
-        {
-          "at": "2026-11-12T00:00:00-08:00",
-          "text": "[社内資料のパス] konoyouna suraidowo tukutta. siryouno saisyo ai de tukutta bakarinotokiha [社内資料のパス] koredesu. [社内記事のパス] de sakusei siteiru pptx sseisei skills wo kousinnsite huyouna suraido joutyou na suraido wo sakusjosita. mata スライドだけでは話が完結しないことがある: スライドそれ自体で話が完結しておらず、口頭での補足が必要になることがあります。前提や前後のつながりといった文脈が、スライドから抜け落ちることがあるためです 発表の組み立ては、まだ人の力に頼っている: 発表全体のストーリー、一番伝えたいこと、聞き手がどんな人か、といった発表の構成を考える感覚や、シナリオの作り方は、今も作る人の力に頼っています。ここにも改善の余地があると考えています konoyouna kadai ni taiou sita tumori kaku skills no kousei minaosite genngo kasite rebyu- skills ya kouseikenntou skills wokousinsnite"
-        }
-      ],
-      "note": "公開リポジトリのため、原文のうち社内資料のパスだけを [社内資料のパス] に置き換えた。対応: 設計図 v3（slide-composition-planner 1.3.0）と、話の流れの点検 story_findings・候補 agenda_chapter_mismatch / notes_only_context（slide-clarity-review 1.3.0）。計画は .tmp/plans/2026-11-12-slide-story-planner-review.md（追跡外）。設計・テスト・実装の各ゲートを別エージェントで通す。点検員（llm）が story_findings を適切に出せるかは未検証。設計 rev4・テスト（Red）・実装（Green）の各ゲートを別エージェントで PASS（実装は 3 回目で PASS）。unit 117 件 OK。受け入れ: 手直し後の資料で agenda_chapter_mismatch が第 8 章を出し、手直し前では出ない。手直し前の構造を写した v3 設計図で、脇道の章（supports-takeaway）・同じ型の 3 枚目（pattern-repeat）・まとめの後の呼びかけ（cta-before-closing）が落ちる"
     }
   ],
   "audit_log": [
@@ -1591,6 +1277,11 @@
       "date": "2026-10-27",
       "kind": "公式 docs 再突合（best-practices / skills / hooks / hooks-guide / memory / sub-agents / settings / permissions / skill authoring を取得し cache の quote 全件を逐語照合）+ harness_check.sh（cache と status の 2 ファイル）",
       "result": "quote 不一致 25 件のうち 19 件を現行文へ貼り替え、6 件は同等根拠が無く verified:false。新設原則の取り込みは CR-34（backlog）。check_compliance_status.py violations=0（principles=85 findings=34）、harness_check.sh FAIL=0 WARN=0 targets=2"
+    },
+    {
+      "date": "2026-11-12",
+      "kind": "findings の棚卸し（issue_tracker.py triage と前提の実物確認）",
+      "result": "終了済みの 33 件（CR-01, CR-03, CR-04, CR-06, CR-07, CR-08, CR-09, CR-10, CR-13, CR-14, CR-15, CR-16, CR-17, CR-18, CR-19, CR-20, CR-21, CR-22, CR-23, CR-24, CR-25, CR-26, CR-30, CR-31, CR-32, CR-33, CR-35, CR-36, CR-40, CR-42, CR-51, CR-53, CR-55）と、解消済みの CR-38（skill_review_gate.py --all が BASELINE_DEBT=0）を台帳から削除した。CR-56 を起票。残る 22 件の severity と priority を付け直し、同じ skill の再レビューに載せられるものを related でつないだ。利用者の要望（原文）: 『issue整理して。過去のissueは消してもいい。優先度を整理して、適切にissue同士を関連付け。今は関係なくなったissueはけして。重大度をつけて、重大なモノに優先的に取り組めるようにして。』 同じ日に CR-56 を解消した（slide-composition-planner 90 点・slide-clarity-review 93 点で review-skill PASS、skill_review_gate.py --all --strict が exit 0）ので、台帳から削除した。"
     }
   ]
 }

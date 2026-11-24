@@ -21,8 +21,8 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
                                               issue: がその issue のパスか file 名と一致する handoff だけ（本文の語の一致では
                                               選ばない）。handoffs_dir の直下に無いもの（別 repo 等）は触らない。別の active な
                                               issue からの参照・work_status: in_progress・受領済みで未 done のものは理由を出して
-                                              残す。git_tracked: true で追跡中なら削除を stage し、それ以外は .tmp/archive/handoffs/released/
-                                              へ移す（sweep・done と同じ扱い）。issue が closed の状態ディレクトリに無ければ exit 2 で何もしない。closed の
+                                              残す。close した issue の handoff は使い終わったものとして削除する（退避しない。CR-60）。
+                                              git_tracked: true で追跡中なら削除を stage する。issue が closed の状態ディレクトリに無ければ exit 2 で何もしない。closed の
                                               名前は .claude/issue-tracker.json（あれば。issue の所属する source の closed と
                                               merged_dir）、無ければ config の release.closed_dirs から読む。
 receive は frontmatter に issue: <path> か issue: none が無ければ警告を出し、remind は「issue 未記載」と付ける。
@@ -785,7 +785,6 @@ def cmd_release(a):
         raise CliError(2, "台帳が壊れているので片付けない（受領済みのものを消すおそれがある）")
     dirs = _check_keep_dirs(a, strict=True)
     tokens = _referenced_tokens(dirs, names=_names_of(cands), exclude={key_of(issue)}) if dirs else set()
-    released_dir = d.parent / "archive" / "handoffs" / "released"
     for p in cands:
         if _is_referenced(p, tokens):
             print(f"残す（別の active な issue から参照されている）: {p.name}")
@@ -798,9 +797,9 @@ def cmd_release(a):
             continue
         tracked = _git_tracked(p) if a.git_tracked else False
         if a.git_tracked and tracked is None:
-            print("警告: git を呼べないので stage しない（released/ へ移す）", file=sys.stderr)
+            print("警告: git を呼べないので stage しない（削除だけ行う）", file=sys.stderr)
+        p.unlink()
         if tracked:
-            p.unlink()
             r = _git(p.parent, "rm", "--cached", "-q", "--", p.name)
             print(f"released: {p}（削除。commit 前なら git restore --staged --worktree で戻せる）")
             if r.returncode == 0:
@@ -808,10 +807,7 @@ def cmd_release(a):
             else:
                 print(f"警告: git で stage できなかった: {r.stderr.strip()}", file=sys.stderr)
         else:
-            released_dir.mkdir(parents=True, exist_ok=True)
-            dest = _unique_dest(released_dir, p.name)
-            shutil.move(str(p), str(dest))
-            print(f"released: {p} -> {dest}")
+            print(f"released: {p}（削除）")
     return 0
 
 

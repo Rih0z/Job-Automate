@@ -1,0 +1,185 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "agent-harness-bootstrap",
+  "reviewed_at": "2026-11-13T11:40:36Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "3aaccb3cab40d31435253dcd5225a18cdf99b52480d90ee0db0cf06a79a2b0bc"
+      },
+      {
+        "path": "criteria/porting-reconciliation.json",
+        "sha256": "b5ef06d5d42a2adcc9596484c06162be04e77c11c25914f44508cfadf761feeb"
+      },
+      {
+        "path": "hooks-reference.md",
+        "sha256": "10419229b8641daa39684a8be3c61e22925fc09044669de011a7f7bf50e4afdd"
+      },
+      {
+        "path": "maintainer-checklist.md",
+        "sha256": "fed878b57e6a04325bc03aae8b3e0a7d95866f7b923abfeff75edbbfffc291d1"
+      },
+      {
+        "path": "official-sources.md",
+        "sha256": "29b46a9bda8fce000fa511cb1dced303bf11e6d77dff5320fcd8758f5d3c83ea"
+      },
+      {
+        "path": "operational-knowhow-index.md",
+        "sha256": "aba313c5b8b85ba4b675b1a6dc303e56e5e9a8b2299da8b149bcf721df04d158"
+      },
+      {
+        "path": "operational-knowhow.md",
+        "sha256": "1f957b1d3c9d80de5fb9143e9363a01f4dec770d726b92bb77c8f4d3e31f75cc"
+      },
+      {
+        "path": "provenance.json",
+        "sha256": "5c297ba50f0d1abfbce5da6f4555f72cde7e2fa0b2ca2ec806d8a31f8a835bac"
+      },
+      {
+        "path": "rubric.md",
+        "sha256": "16141471742ef0b42752e7a2e6020b42dad7617e8e29ee71cd90b1fc1aa624ad"
+      },
+      {
+        "path": "scripts/contract-selfcheck.sh",
+        "sha256": "27acfd7a3b7de0d77204974f144a9bd6105810af697460a62b2083298f471819"
+      },
+      {
+        "path": "scripts/handoff-remind.sh",
+        "sha256": "62c68a358ea1443256bb9f1aad15d7d54271b147875982f12b3614392afd4566"
+      },
+      {
+        "path": "scripts/handoff-remind.test.sh",
+        "sha256": "ae3c5305c0e289d971a61774c49ad73aeacc7a164f40c5715deb662495830dbe"
+      },
+      {
+        "path": "scripts/handoff_lifecycle.py",
+        "sha256": "83fdcf265c055e7854c562dfdf32222b15f55fa2ce32982eda3b5962f354002b"
+      },
+      {
+        "path": "scripts/harness-setup-state.sh",
+        "sha256": "2027b6845a07a89d7a6c547a6fa44adf1b8587e0ae67f8fa817b0dcc36e69ff8"
+      },
+      {
+        "path": "scripts/hook-session-start-setup.sh",
+        "sha256": "fb813c613653d4be8e982ae89503bc5410e9309abe6c7a97012c30afddcf6485"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.sh",
+        "sha256": "fb79fed4e778270c0606707197cee91044bc1a223fe7538b6c62ef530de90783"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.test.sh",
+        "sha256": "fe50edb26d5784d0fa1f3506e0dfcd0d6df6c190907ab191eda7eec83d49ef23"
+      },
+      {
+        "path": "scripts/knowhow.schema.json",
+        "sha256": "16940a31ce7be38de26420f4b7bce437bfcc3935e1c3980ccf062b5ce5d6edbc"
+      },
+      {
+        "path": "scripts/knowhow_check.py",
+        "sha256": "fc5a95f407497af8243a9b348e196ff4c95ed69e691795f443d1efb76c50a35b"
+      },
+      {
+        "path": "scripts/provenance-check.sh",
+        "sha256": "43362629085f70fb5abb0e23ddbe9d7504e36085bc48b13c58efaea5d16294b9"
+      },
+      {
+        "path": "scripts/provenance-check.test.sh",
+        "sha256": "ae607b6d67c8a1e706e96546c9290af78d8ef50da5a1ad590e69aabd74bdaaec"
+      },
+      {
+        "path": "scripts/test_handoff_lifecycle.py",
+        "sha256": "ce170c1d31f49725d3c98f57a213e0fd86fa0f3a4b89468e96c0077ea04bdeed"
+      },
+      {
+        "path": "scripts/test_knowhow_check.py",
+        "sha256": "967a83ac6f23c0d37e13b7577ab91bc1d23fec3945dbf1357a5dc2c8cc1b1bb6"
+      },
+      {
+        "path": "selection-flow.md",
+        "sha256": "3718be6511d805a597c6fee4408b3d6209ded2003673abc6b5ae3473e6cadceb"
+      },
+      {
+        "path": "step7-reviewer-procedure.md",
+        "sha256": "bcb0ac59a36f0e2d7604169e0aca39ee26300848cfa2ddff4b6398332090e1b4"
+      },
+      {
+        "path": "step8-step9-output-and-verify.md",
+        "sha256": "53111d25d83717c3434156bc193439c088e6edec8bf39c23d4fd4d7ec4e52868"
+      },
+      {
+        "path": "template.md",
+        "sha256": "ee8fa5caa209d73f1038a7aa77c77f0a6c75f44818d3434a0ead13df84e13e02"
+      }
+    ],
+    "content_hash": "b1dd19c581c37ec2f4dfe8234ba4ee4f6b2e4861d541fedc6a2c6a10726645d9"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "58ca5348fd0c2d07f382ab4ffb5d3b6d546f756d638d1df6c01b2192afa32efb"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "a6d5fbc485f0b2430",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 18
+      },
+      {
+        "id": "description",
+        "score": 18
+      },
+      {
+        "id": "instructions",
+        "score": 19
+      },
+      {
+        "id": "output",
+        "score": 19
+      },
+      {
+        "id": "practicality",
+        "score": 18
+      }
+    ],
+    "score": 92,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:244-259",
+        "comment": "更新履歴の並びが不規則（古い順の3行の後に新しい順の 1.7.0 以降が続く）。順序をそろえると読みやすい。"
+      },
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:203",
+        "comment": "handoff_lifecycle.py のコピー手順が step8-step9-output-and-verify.md:50 と重複しており、片方だけ更新されてずれる恐れがある。片方を参照にすると保守しやすい。"
+      },
+      {
+        "criterion_id": "S1",
+        "severity": "low",
+        "location": ".claude/skills/agent-harness-bootstrap/scripts/__pycache__, scripts/.pytest_cache",
+        "comment": "実行時の生成物が skill の作業ツリーに残っている（.pytest_cache は gitignore 済み）。"
+      },
+      {
+        "criterion_id": "S3",
+        "severity": "low",
+        "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:1-275",
+        "comment": "本体が約40KBと重い。履歴の詳しい記述を CHANGELOG 側へ移すと本体を軽くできる。"
+      }
+    ]
+  }
+}

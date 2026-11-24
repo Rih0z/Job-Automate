@@ -406,6 +406,42 @@ t "T75 changelog-practice を選び、CHANGELOG.md に harness の変更エン�
 printf '# Changelog\n\n## [Unreleased]\n- 料金プランページ\n' > cl/CHANGELOG.md
 t "T76 changelog-practice を選んだのに CHANGELOG.md に harness の変更エントリが無ければ違反 1 件" 1 "$(runid changelog-practice --target cl)"
 
+# 実台帳の claude-md-requirements-midwork-capture の --target 契約（作業中に届いた要望を要件台帳へ足す 1 節）
+rm -rf mw && mkdir -p mw/.claude
+printf '# CLAUDE.md
+
+## 作業中に届いた要望
+開発対象の機能・改善の要望を作業中に受けたら、作業を続ける前に test-first-development の要件台帳へ原文のまま add する。
+' > mw/CLAUDE.md
+gen_real_sel mw/.claude/harness-selection.json claude-md-requirements-midwork-capture,skill-test-first-development ""
+t "T77 claude-md-requirements-midwork-capture を選び CLAUDE.md に節があれば違反は出ない" 0 "$(runid claude-md-requirements-midwork-capture --target mw)"
+printf '# CLAUDE.md
+' > mw/CLAUDE.md
+t "T78 claude-md-requirements-midwork-capture を選んだのに CLAUDE.md に節が無ければ違反 1 件" 1 "$(runid claude-md-requirements-midwork-capture --target mw)"
+gen_real_sel mw/.claude/harness-selection.json "" claude-md-requirements-midwork-capture
+t "T79 claude-md-requirements-midwork-capture を選ばず節も無ければ違反は出ない" 0 "$(runid claude-md-requirements-midwork-capture --target mw)"
+printf '# CLAUDE.md
+
+要件台帳へ原文のまま add する。
+' > mw/CLAUDE.md
+t "T80 claude-md-requirements-midwork-capture を選ばないのに節を持ち込むと違反 1 件" 1 "$(runid claude-md-requirements-midwork-capture --target mw)"
+
+# 実台帳の session-ledger の --target 契約（script・hook 5 本・CLAUDE.md の段落・.tmp/ の gitignore）
+rm -rf sl && mkdir -p sl/.claude/scripts sl/.claude/hooks
+printf '# CLAUDE.md\n\nsession の指示の台帳: 利用者の指示は hook が .tmp/session-ledger/ に記録する（session-ledger）。\n' > sl/CLAUDE.md
+printf '.tmp/\n' > sl/.gitignore
+touch sl/.claude/scripts/session_ledger.py sl/.claude/hooks/user-prompt-capture.sh sl/.claude/hooks/post-write-tmp-register.sh sl/.claude/hooks/stop-session-ledger-gate.sh sl/.claude/hooks/session-end-ledger.sh sl/.claude/hooks/session-start-ledger-orphans.sh
+gen_real_sel sl/.claude/harness-selection.json session-ledger,issue-tracker,knowhow-ledger ""
+t "T81 session-ledger を選び script・hook 5 本・CLAUDE.md の段落があれば違反は出ない" 0 "$(runid session-ledger --target sl)"
+rm -f sl/.claude/scripts/session_ledger.py
+t "T82 session-ledger を選んだのに script をコピーし忘れると違反 1 件" 1 "$(runid session-ledger --target sl)"
+rm -rf sl && mkdir -p sl/.claude
+printf '# CLAUDE.md\n' > sl/CLAUDE.md
+gen_real_sel sl/.claude/harness-selection.json "" session-ledger
+t "T83 session-ledger を選ばず script も hook も無ければ違反は出ない" 0 "$(runid session-ledger --target sl)"
+mkdir -p sl/.claude/hooks && touch sl/.claude/hooks/user-prompt-capture.sh
+t "T84 session-ledger を選ばないのに hook を持ち込むと違反 1 件" 1 "$(runid session-ledger --target sl)"
+
 echo "---"
 echo "PASS=$PASS FAIL=$FAIL"
 [[ $FAIL -eq 0 ]]

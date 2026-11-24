@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-11-12",
+  "updated": "2026-11-20",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -306,7 +306,7 @@
       "id": "review-cycle-parameters",
       "kind": "process",
       "provenance": "author-preference",
-      "summary": "レビューサイクルの著者パラメータ: 重要成果物は独立 2〜4 本並列 + converged findings、TDD test-first、ループ上限（計画 3 周 / 実装 1 周）、skills レビュー 90 点合格、3 回 FAIL で issue 起票・中断。",
+      "summary": "レビューサイクルの著者パラメータ: 重要成果物は独立 2〜4 本並列 + converged findings、ループ上限（計画 3 周 / 実装 1 周）、skills レビュー 90 点合格、3 回 FAIL で issue 起票・中断。",
       "applies_to": [
         "operational-knowhow.md 別エージェントレビューサイクル レビュー強度の運用基準",
         "生成 rules review.md"
@@ -337,7 +337,8 @@
             "pattern": "3 回 FAIL"
           }
         ]
-      }
+      },
+      "note": "テストを先に書く規則は skill-test-first-development（official-derived）に移した（2026-11-12、CR-56）。生成する review.md には書かない。"
     },
     {
       "id": "agent-design-crash-resilient-manifest",
@@ -873,7 +874,7 @@
         "issue-lifecycle"
       ],
       "note": "issue-lifecycle 非採用時は issue 紐付けなしの命名 [YYYY-MM-DD]-[識別単語].md のみを使う",
-      "history": "2026-11-11: 受領は利用者が貼った・指定したものだけ、完了時に done で削除する方式にした。同日、未受領で 30 日を超えたものは確認なしで sweep --apply により archive へ退避する標準動作にした（sweep の既定を 90 日から 30 日へ。hook は通知だけ）。同日、repo ごとの config、issue から参照されているものの除外、git で追跡している handoff の stage を足した（別 repo へ入れる時の前提）。2026-11-11 (1.6.0): issue を閉じた時に handoff を片付ける release --issue（候補は issue の handoff 欄と frontmatter の issue: の一致だけ。別 repo のパス・参照されているもの・作業中・受領済みは残す）、handoff の frontmatter の issue: 欄（無ければ警告）、Stop hook 用の remind --received-since と session の開始時刻の記録、参照の検査を退避の候補がある時だけ候補の名前に絞って行う変更を足した。長時間の作業の進捗は issue があれば issue に書き、handoff を作らない（session-boundary.json R3）。",
+      "history": "2026-11-11: 受領は利用者が貼った・指定したものだけ、完了時に done で削除する方式にした。同日、未受領で 30 日を超えたものは確認なしで sweep --apply により archive へ退避する標準動作にした（sweep の既定を 90 日から 30 日へ。hook は通知だけ）。同日、repo ごとの config、issue から参照されているものの除外、git で追跡している handoff の stage を足した（別 repo へ入れる時の前提）。2026-11-11 (1.6.0): issue を閉じた時に handoff を片付ける release --issue（候補は issue の handoff 欄と frontmatter の issue: の一致だけ。別 repo のパス・参照されているもの・作業中・受領済みは残す）、handoff の frontmatter の issue: 欄（無ければ警告）、Stop hook 用の remind --received-since と session の開始時刻の記録、参照の検査を退避の候補がある時だけ候補の名前に絞って行う変更を足した。長時間の作業の進捗は issue があれば issue に書き、handoff を作らない（session-boundary.json R3）。 2026-11-20 (CR-60): release は close した issue の handoff を archive へ退避せず削除する（使い終わったことが確かなものだけを消す。未受領で古いものの sweep --apply は退避のまま）。",
       "target_contract": {
         "when_selected": [
           {
@@ -1397,9 +1398,13 @@
       "kind": "skill",
       "provenance": "author-preference",
       "summary": ".claude/skills/debate-proposal — 新規実装案・設計提案・方針転換案を採用前に、推進側/反対側/OSS前例調査+中立裁定の3本の独立エージェントに同じ一次資料だけを渡して議論させ、既存実装との重複・前提の事実検証・OSS前例・5観点で採否を裁定する。エージェント分離と proof-by-presence の原則は公式由来だが、3役の構成・5観点・数値照合の手順は著者の運用経験 (2026-09-17 ローカルAI基盤 repo での実例) に基づくため author-preference。",
-      "skills": ["debate-proposal"],
+      "skills": [
+        "debate-proposal"
+      ],
       "rubric_items": [],
-      "depends_on": ["separate-agent-review-cycle"],
+      "depends_on": [
+        "separate-agent-review-cycle"
+      ],
       "note": "設計判断を伴う議論のため、対象プロジェクトで最上位モデルの subagent が使える場合はそれを指定する。実装は行わず裁定のみ (採用時は review-gate の設計工程へ接続)。"
     },
     {
@@ -1421,16 +1426,34 @@
       "note": "persona.md / design-guidelines.md は対象プロジェクト側が用意する入力（無ければ推定評価）なので files[] に含めない"
     },
     {
+      "id": "skill-test-first-development",
+      "kind": "skill",
+      "provenance": "official-derived",
+      "source": [
+        "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+        "https://code.claude.com/docs/en/best-practices"
+      ],
+      "summary": "開発の基本サイクル。利用者の要望を JSON の要件台帳（requirements/v1、状態欄だけを変え、要件とテストを消さない）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の CLI と改ざん検査（check --against）、出典つきの TDD 観点 35 件を同梱する。公式の JSON の要件一覧・テストを先に書く・テストを消さない・合否の返る確認と証跡を、手順と CLI に落としたもの。",
+      "skills": [
+        "test-first-development"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "観点 JSON の古典的 TDD（Beck・Fowler・Martin 等）の観点は、公式の『合否の返る確認を先に用意する』をテストの書き方に落とすための出典つきの知識で、各観点の origin 欄で由来を区別する。作業中に届いた要望をその場で台帳に足す決まりは公式に記載が無いため、この要素に含めず claude-md-requirements-midwork-capture（author-preference）に分けた（2026-11-12、CR-56）。"
+    },
+    {
       "id": "skill-single-session-tdd",
       "kind": "skill",
       "provenance": "author-preference",
-      "summary": "単一セッションで 設計 → テスト設計 → テスト実装(Red) → 実装(Green → Refactor) の順序を強制し、各工程で review-gate を通す（PASS まで次工程に進まない）TDD ワークフロー。",
+      "summary": "test-first-development の基本サイクルの上に、単一セッションで 設計 → テスト設計 → テスト実装(Red) → 実装(Green → Refactor) の工程ごとに review-gate を通す（PASS まで次工程に進まない）ゲートを足す TDD ワークフロー。",
       "skills": [
         "single-session-tdd"
       ],
       "rubric_items": [],
       "depends_on": [
-        "skill-review-gate"
+        "skill-review-gate",
+        "skill-test-first-development"
       ]
     },
     {
@@ -1914,6 +1937,36 @@
       }
     },
     {
+      "id": "claude-md-requirements-midwork-capture",
+      "kind": "claude-md-section",
+      "provenance": "author-preference",
+      "summary": "CLAUDE.md の 1 節: 開発対象の機能・改善の要望を作業中に受けたら、作業を続ける前に test-first-development の要件台帳へ原文のまま add する。harness や運用の決まりへの要望はこの台帳に入れない。公式の要件一覧は最初に作り以後は状態だけを変える形で、作業中の追記は著者の拡張。",
+      "applies_to": [
+        "template.md「## 作業中に届いた要望」節"
+      ],
+      "rubric_items": [],
+      "depends_on": [
+        "skill-test-first-development"
+      ],
+      "note": "このリポジトリの CLAUDE.md では、harness・skill・運用の決まりへの要望を CR と KH に残す境界の 1 文を足している（KH-0009）。移植先には template.md の文面だけを入れる。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "grep",
+            "path": "CLAUDE.md",
+            "pattern": "要件台帳へ原文のまま add"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "grep_absent",
+            "path": "CLAUDE.md",
+            "pattern": "要件台帳へ原文のまま add"
+          }
+        ]
+      }
+    },
+    {
       "id": "claude-md-add-before-check",
       "kind": "claude-md-section",
       "provenance": "author-preference",
@@ -2076,6 +2129,93 @@
       "rubric_items": [],
       "depends_on": [],
       "portable": false
+    },
+    {
+      "id": "session-ledger",
+      "kind": "hooks",
+      "provenance": "author-preference",
+      "summary": "利用者の指示を session ごとの台帳（.tmp/session-ledger/<session_id>.json）に hook で全件・原文のまま記録し、Claude が振り分け（in-scope / satisfied / issued / knowhow / requirement / no-action）、Stop hook が未振り分けと『完了と報告したのに満たしていない指示』を 1 回の block で止め、session の区切りで未消化を issue 等に移してから台帳と使い終わった一時ファイル（.tmp/ の下で done と記録したものだけ）を消す。close し忘れは SessionEnd と次の SessionStart（孤児の検査）が拾う。",
+      "applies_to": [
+        "scripts/session_ledger.py（台帳の CLI と hook の処理）",
+        ".claude/hooks/user-prompt-capture.sh・post-write-tmp-register.sh・stop-session-ledger-gate.sh・session-end-ledger.sh・session-start-ledger-orphans.sh",
+        "hooks-reference.md「session-ledger」節",
+        "CLAUDE.md 応答ルール（session の指示の台帳）"
+      ],
+      "rubric_items": [],
+      "depends_on": [
+        "issue-tracker",
+        "knowhow-ledger"
+      ],
+      "note": "公式の要件一覧（最初に作り、以後は状態だけを変える）を、作業中に届く指示の全件記録へ広げた著者の拡張。作業中に割り込んで届いた指示で UserPromptSubmit が発火することは公式 docs に書かれていないので、移植先で実機で確かめる。ref の参照先（compliance-status.json の findings・knowhow.json・docs/requirements.json）が移植先で違う時は session_ledger.py 先頭の REF_SOURCES を合わせる。",
+      "history": "2026-11-20: 新設（CR-60）。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/scripts/session_ledger.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/user-prompt-capture.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/post-write-tmp-register.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/stop-session-ledger-gate.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/session-end-ledger.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/session-start-ledger-orphans.sh"
+          },
+          {
+            "type": "grep",
+            "path": "CLAUDE.md",
+            "pattern": "session-ledger"
+          },
+          {
+            "type": "gitignore",
+            "pattern": ".tmp/"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/scripts/session_ledger.py"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/user-prompt-capture.sh"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/post-write-tmp-register.sh"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/stop-session-ledger-gate.sh"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/session-end-ledger.sh"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/session-start-ledger-orphans.sh"
+          },
+          {
+            "type": "grep_absent",
+            "path": "CLAUDE.md",
+            "pattern": "session-ledger"
+          }
+        ]
+      }
     }
   ],
   "target_contract_schema": {

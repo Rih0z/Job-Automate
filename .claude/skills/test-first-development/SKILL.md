@@ -1,0 +1,107 @@
+---
+name: test-first-development
+description: "開発の基本サイクル。利用者の機能・改善・不具合の要望を JSON の要件台帳（requirements/v1）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の操作と改ざん検査の CLI（標準ライブラリのみ）と、出典つきの TDD 観点 35 件（criteria/tdd-practices.json）を同梱する。Use when the user asks 'テストを先に書いて実装して', 'TDD で進めて', '要望を台帳に記録して', '要件を JSON で管理して', 'テストファーストで', or when starting code changes in a project that keeps docs/requirements.json. 使わない場面: harness・skill・運用の決まりへの要望の記録（issue 台帳や knowhow を使う）、工程ごとの別エージェントのゲートまで回す時（single-session-tdd がこの skill の上にゲートを足す）、成果物の採点だけ（review-gate）。"
+metadata:
+  provenance: official-derived
+  version: "1.1"
+---
+
+# test-first-development — 要件台帳とテストを先に書く開発
+
+コードを書く・直す作業の基本の順序と、それを支える要件台帳。根拠は Anthropic の 3 つの文書にある。
+
+- 要件を JSON の一覧で持ち、状態欄だけを変え、テストを消さない（https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents）
+- 作業前にテストを作り、構造化した形式で追う（https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices）
+- 失敗するテストを書いてから直す。合否の返る確認と証跡を用意する（https://code.claude.com/docs/en/best-practices）
+
+テストの書き方の観点は `criteria/tdd-practices.json`（35 件。出典・引用・must_pass つき）が正本。この SKILL.md に観点を重ねて書かない。資料の間で意見が分かれる点は同じ JSON の `disagreements` にある。
+
+## 守ること（手順のどこでも優先する）
+
+- テストを通すために、テストを消す・無効にする・アサーションを消す・期待値を緩める・期待値を実装に合わせることをしない。合否を判定する仕組み（実行基盤・比較・採点 script）も書き換えない。
+- テストが誤っている・仕様と矛盾する・実現できないと判断したら、書き換えたり迂回したりせず、作業を止めて理由を利用者に報告する。
+- 実装をテストより先に書かない。先に書いてしまった振る舞いのテストは、TDD の証跡に数えない（後付けの確認として扱い、報告にそう書く）。
+- 台帳の要件を消さない。原文（text）と種類（kind）を書き換えない。取り下げは withdrawn と理由で残す。
+
+## 前提
+
+- Python 3.8 以上（標準ライブラリだけを使う）。
+- 以下の `L` は `python .claude/skills/test-first-development/scripts/requirements_ledger.py` を指す。他の repo に写した時は、写した先のパスに読み替える。
+- 台帳の既定の場所は `docs/requirements.json`。無ければ最初に `L init` する。
+
+## 手順（要件 1 件ごとに繰り返す）
+
+1. **要件を記録する**: 依頼の要件を原文のまま `L add --text "<原文>" --kind feature|improvement|bug [--priority P1|P2|P3]` で入れる。言い換えや要約を text にしない。曖昧な点は実装で決めず利用者に聞き、答えも add する。
+2. **テストの一覧を作る**: 着手する要件を `L status R-xxx in-progress` にし、確かめるケース（正常・異常・境界・既存の振る舞いを壊さない確認）を一覧に書く。期待値は仕様から決め、実装を動かした出力を正解にしない。
+3. **失敗するテストを 1 つ書く**: 一覧の 1 件をテストにして実行し、予想どおりの理由（未実装）で落ちることを確かめる。構文・import・設定の誤りで落ちているなら Red ではない。テストのパスは `L status R-xxx in-progress --tests <パス>` で台帳に足す。
+4. **通す最小の実装**: そのテストを通す分だけ書き、既存の全テストも通す。テストの入力だけに合わせた決め打ちを残さない。
+5. **緑のまま整理する**: 全テストが通っている時だけ構造を直す。振る舞いの変更と混ぜない。一覧の残りがあれば 3 に戻る。
+6. **確かめて完了にする**: 利用者と同じ経路（CLI・画面・API）で動かして確かめ、実行したコマンドと出力を証跡にして `L status R-xxx passing --evidence "<コマンドと出力の要約>"` にする。下の書式で報告する。
+
+1 回の依頼で終わり要件が 1 件だけの小さな修正では、台帳を省いて 2〜6 だけを行ってよい（台帳と TDD-01・02・33・34 は、文脈をまたぐ作業のための観点）。
+
+作業中に届いた要望をその場で台帳に足すかどうかは、この skill では決めない。決まりにする repo は CLAUDE.md に書く。
+
+## 完了報告の書式
+
+```
+要件: R-xxx「<原文>」→ passing
+テスト: <テストのパス>（Red: <失敗を確かめたコマンドと、落ちたテスト名>）
+証跡: <利用者と同じ経路で確かめたコマンド> → <出力の要点>
+後付けの確認: <実装が先に入ったケースがあれば列挙。無ければ「なし」>
+```
+
+## 台帳（requirements/v1）
+
+```json
+{"schema": "requirements/v1", "requirements": [
+  {"id": "R-001", "text": "<利用者の原文>", "kind": "feature|improvement|bug",
+   "priority": "P1|P2|P3", "status": "pending|in-progress|passing|withdrawn",
+   "added": "YYYY-MM-DDTHH:MM:SSZ", "updated": "YYYY-MM-DDTHH:MM:SSZ",
+   "tests": ["<--root からの相対パス>"], "evidence": "<文字列>|null", "reason": "<文字列>|null"}]}
+```
+
+| 現在 → 次 | 可否 |
+|---|---|
+| pending → in-progress / withdrawn | 可（withdrawn は --reason 必須） |
+| in-progress → in-progress | 可（--tests の追記・--evidence の更新） |
+| in-progress → pending / withdrawn | 可（evidence は消える） |
+| in-progress → passing | 可（tests が 1 件以上・全て実在・空白だけでない --evidence が必須） |
+| passing → in-progress（再オープン） | 可（evidence は消える。--evidence は付けられない） |
+| それ以外（pending → passing、passing → withdrawn、withdrawn から出る変化など） | 不可 |
+
+- `--tests` は追記だけで、消す手段は無い。
+- テストファイルを移動・改名して tests が実在しなくなった要件は、次の順で付け替える。
+  1. passing なら `L status R-xxx in-progress` で再オープンする（passing から直接 withdrawn にはできない）。
+  2. `L status R-xxx withdrawn --reason "テストファイルの移動: 旧 → 新"` にする。
+  3. 同じ原文で `L add` し直し、新しいパスで手順 2 から進める。
+- 終了コード: 0 成功 / 1 検証の失敗（違反・禁止の遷移・台帳が無い・読めない・壊れている）/ 2 引数の誤り。
+
+## 改ざんの検査
+
+- `L check`: 形・状態ごとの条件（passing の tests の実在と evidence、withdrawn の reason）を確かめる。add・status・list は、台帳に違反が 1 件でもあると何も書かずに exit 1 で止まる。
+- `L check --against <前の版>`: 前の版から要件が消えた、原文・種類が変わった、tests の要素が消えた、withdrawn が戻った、のどれかで exit 1。前の版は `git show HEAD:docs/requirements.json > <一時ファイル>` で作り、commit の前に実行する。台帳がまだ一度も commit されていない時は `git show` が失敗するので、`--against` を付けずに `L check` だけを行う。
+- 違反が出た時の直し方:
+  - 形の違反（欄の欠け・型・時刻の形式など）は、違反の行に出た要件を手で直す。直した後で `L check --against <前の版>` も通す。
+  - `--against` の違反（消えた要件・書き換えた原文・消えたテスト・戻した withdrawn）は、意図した変更ではないので `git checkout -- docs/requirements.json` などで前の版に戻し、CLI の操作でやり直す。
+  - どちらか判断できない時は、台帳を直さずに利用者に報告する。
+
+## 使用例
+
+利用者:「CSV の取り込みを足して。あと文字化けもしないように」
+
+1. `L add --text "CSV の取り込みを足して" --kind feature` → R-001、`L add --text "文字化けもしないように" --kind improvement` → R-002。
+2. R-001 を in-progress にし、テストの一覧（ヘッダのみ・空ファイル・列数の違う行）を書く。
+3. ヘッダのみのケースのテストを書き、未実装で落ちることを確かめ、`--tests tests/test_import.py` を付ける。
+4. 通す最小の実装 → 全テスト green → 整理 → 一覧の残りへ。
+5. 実際の CSV で CLI を動かし、`L status R-001 passing --evidence "pytest 6 passed; import sample.csv → 120 rows"`。
+6. 途中で利用者が「Excel も」と言った: この skill だけでは扱いを決めない。CLAUDE.md に決まりがあれば従う（無ければ利用者に台帳へ足すか聞く）。
+
+## テスト
+
+`python -m unittest discover -s .claude/skills/test-first-development/scripts -p "test_*.py"`（CLI のテストがプロセスを起動するので数分かかる）
+
+## 更新履歴
+
+- 1.1: テストファイルを移動した時の付け替えを、再オープンを挟む 2 段の手順に直した。禁止事項を冒頭に移し、前提（Python の版）、完了報告の書式、台帳が未 commit の時と違反が出た時の扱いを足した。
+- 1.0: 初版（CR-56）。要件台帳の CLI と試験、出典つきの TDD 観点 35 件。

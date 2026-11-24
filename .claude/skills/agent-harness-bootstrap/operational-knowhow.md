@@ -237,7 +237,7 @@ PC 再起動 / session 切断後に進行中タスクを自動検出し、User �
 - script: 本スキルの `scripts/handoff_lifecycle.py`（Python 標準ライブラリのみ、試験は `scripts/test_handoff_lifecycle.py`）。移植先では Step 8 で `.claude/scripts/handoff_lifecycle.py` にコピーする。台帳 `.tmp/handoff-ledger.json` は PC ごとの絶対パスを持つので git で追跡しない（`.tmp/handoffs/` を追跡する運用でも、台帳は gitignore する。`.gitignore` が `.tmp/` を除外している時は、`!.tmp/handoffs/` の否定行で handoffs だけを追跡に戻す。台帳 `.tmp/handoff-ledger.json` は除外のまま）。台帳の項目が壊れていると台帳全体が `handoff-ledger.json.bak-<時刻>` に退避されて空から作り直されるので、受領済みの記録を戻したい時は `.bak` から手で戻す。追跡している handoff を `done` で消した時は、削除を commit する
 - issue 連携: `issues/open|processing/[ID].md` 本文冒頭に「進行中 handoff: [完全パス]」を記載。handoff 更新時は issue 側も同期更新する。handoff の frontmatter には `issue: <issue のパス>` か `issue: none` を書く（無いと `receive` が警告し、`remind` の一覧に「issue 未記載」と付く）
 - 進捗の置き場: 長時間の作業の進捗と次の一手は、対象の issue があればその issue の「次の一手」節に書き、引継ぎメモ（handoff）は作らない。handoff を作るのは、issue が無い作業と、別の人・別の PC が引き取る時だけ（session-boundary.json の R1〜R3） <!-- KH-0007 -->
-- issue を閉じた時の片付け: issue を close・取り下げ・統合したら `handoff_lifecycle.py release --issue <閉じた issue のパス> --config .claude/handoff-lifecycle.json` を実行する。候補は issue の handoff 欄（「最新 handoff:」・`latest_handoff:`。正規表現は config の `release.handoff_field_regex` で変えられる）に書かれたパスと、frontmatter の `issue:` がその issue と一致する handoff だけ。この repo の handoffs_dir の直下に無いもの（別 repo 等）は触らない。別の active な issue から参照されている・`work_status: in_progress`・受領済みで未 done のものは理由を出して残す。closed の名前は `.claude/issue-tracker.json` の所属 source の `closed`・`merged_dir`（無い repo は config の `release.closed_dirs`）から読み、issue がそこに無ければ exit 2 で何もしない。`git_tracked: true` で追跡中なら削除を stage し、それ以外は `.tmp/archive/handoffs/released/` へ移す
+- issue を閉じた時の片付け: issue を close・取り下げ・統合したら `handoff_lifecycle.py release --issue <閉じた issue のパス> --config .claude/handoff-lifecycle.json` を実行する。候補は issue の handoff 欄（「最新 handoff:」・`latest_handoff:`。正規表現は config の `release.handoff_field_regex` で変えられる）に書かれたパスと、frontmatter の `issue:` がその issue と一致する handoff だけ。この repo の handoffs_dir の直下に無いもの（別 repo 等）は触らない。別の active な issue から参照されている・`work_status: in_progress`・受領済みで未 done のものは理由を出して残す。closed の名前は `.claude/issue-tracker.json` の所属 source の `closed`・`merged_dir`（無い repo は config の `release.closed_dirs`）から読み、issue がそこに無ければ exit 2 で何もしない。片付ける handoff は退避せずに削除する（使い終わったことが確かなものだけを消す。取り消せない）。`git_tracked: true` で追跡中なら削除を stage する（commit 前なら `git restore --staged --worktree` で戻せる）
 - 受領: handoff は user 明示指示でのみ受領し、本文は再開対象に選ばれた 1 件のみ Read する
 - 構成: ゴール / 完了したこと / 残課題 / 関連ファイル（path:line）/ 落とし穴
 
@@ -272,7 +272,7 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 
 ### 独自運用: 別エージェントレビューサイクル
 
-> provenance: official-derived · id: separate-agent-review-cycle（「レビュー強度の運用基準」の並列本数・TDD test-first・ループ上限・90 点合格・3 回 FAIL は author-preference · review-cycle-parameters。「対象別の評価基準」表と skills 更新時の公式 Skills ガイド WebFetch レビュー要件は公式準拠の核〈official-adversarial-review / official-skills-core〉に属し、review-cycle-parameters 非選択でも生成 review.md から落とさない）
+> provenance: official-derived · id: separate-agent-review-cycle（「レビュー強度の運用基準」の並列本数・ループ上限・90 点合格・3 回 FAIL は author-preference · review-cycle-parameters。「対象別の評価基準」表と skills 更新時の公式 Skills ガイド WebFetch レビュー要件は公式準拠の核〈official-adversarial-review / official-skills-core〉に属し、review-cycle-parameters 非選択でも生成 review.md から落とさない）
 
 成果物（実装・設計・docs・**CLAUDE.md・skills**）は実行後に別エージェントからレビューを最低 1 回受ける。
 
@@ -286,9 +286,8 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 
 レビュアに渡すのは **レビュー対象の完全パスと、適用するレビュー用 skill / コマンドの 2 点のみ**。レビュアは対象を自分で Read し（proof-by-presence で客観性確保）、評価基準は skill から取得する。実装意図・会話履歴・生成過程・本スキルは渡さない（例外: 対象に CLAUDE.md レビュー用 skill が無い時は SKILL.md Step 7「レビュアが必ず実施すること」4 項目だけを評価基準として渡す）。公式の Writer/Reviewer pattern と整合する独自強化。
 
-**レビュー強度の運用基準**:
+**レビュー強度の運用基準**（テストを先に書く規則はここでは扱わない。test-first-development skill〈official-derived · skill-test-first-development〉にある）:
 - **並列本数**: 重要成果物（CLAUDE.md / skills / 破壊的変更）は独立エージェント **2〜4 本を並列起動**し、**converged findings（複数エージェントで一致した指摘）**を抽出する。Blocker は次工程前に修正。軽微な変更は 1 本で可
-- **TDD test-first**: 実装コードを書く前に test を書き、修正前 test が **fail することを確認**してから実装に着手する
 - **ループ上限**: 計画レビュー最大 3 周・実装レビュー別カウントで最大 1 周。合計 4 周で収束しなければ scope 削減 or 別 Issue 分割に切替（上図フローの skills レビュー「3 回 FAIL」とは別カウント — 上図は単一成果物の周回、本項は計画+実装を含む広義サイクルの上限）
 - **自己レビュー不可**: 必ず別 subagent に分離する
 - **過剰報告の抑制**（公式 adversarial review の注意・取得時に現行文言を確認）: reviewer は「gap を探せ」と指示されると健全な成果物でも何か報告しがち。**correctness と明示要件に関わる gap のみ採用**し、それ以外は optional 扱いとして over-engineering を避ける

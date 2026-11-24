@@ -8,7 +8,7 @@
 - [hooks 化候補の判断基準](#hooks-化候補の判断基準) / [hooks 設計指針](#hooks-設計指針) / [hooks のセキュリティと信頼](#hooks-のセキュリティと信頼)
 - [出力の使い分け（通知・継続・block）](#出力の使い分け通知継続block)
 - [参考 hook 構成](#参考-hook-構成6-hook-例すべて任意採用) / [外部規約のキャッシュ運用](#外部規約のキャッシュ運用任意posttooluse-レビュー系-hook-向け) / [hooks 監査](#hooks-監査定期点検)
-- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts)
+- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用)
 
 SKILL.md 本体「独自運用: 規約の hooks 化判断」と生成手順 Step 8-3 から参照する。**hooks は「確実に毎回実行したい規律」が実在する時だけ導入する**（単発・並走なしの小規模開発では省略してよい）。各 hook イベントの出力契約（どの stdout が context 注入されるか / `additionalContext` JSON の要否 / `systemMessage` / `exit 2` の意味 / Stop の連続 block 上限）は **hook 生成直前に hooks reference を WebFetch で確認**する（焼き込まず現行仕様に従う）。
 
@@ -145,3 +145,17 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
 - `stop-handoff-knowhow-gate.sh` / `pre-git-ledger-gate.sh`（bash・`.claude/hooks/`）— 上の表の 2 行。データの置き場は `CLAUDE_PROJECT_DIR`、script は hook の先頭に書いた完全パス（`ISSUE_TRACKER`・`KNOWHOW_CHECK`・`HANDOFF_LIFECYCLE`。既定は hook の隣の `.claude/skills/` の中）から呼ぶ（移植先で script を `.claude/scripts/` に置いた時は、その変数だけを `"$HERE/../scripts/<file 名>"` に書き換える。script が見つからない時は止めずに systemMessage を出す）。commit gate の待ち時間は `LEDGER_GATE_TIMEOUT_SEC`（既定 20 秒）
 
 各 script 冒頭で標準入力の JSON から `tool_name` / `tool_input.file_path` を取り、エラー抑制は個別コマンド単位で局所化する（PowerShell: `[Console]::In.ReadToEnd() | ConvertFrom-Json` + `-ErrorAction SilentlyContinue` / bash: `input=$(cat)` + `jq` または `python3` で parse + 各コマンド `2>/dev/null`）。
+
+## session-ledger（指示と一時ファイルの台帳・任意採用）
+
+> provenance: author-preference · id: session-ledger（運用者の好み。Anthropic の公式ベストプラクティスにこの形は無い）
+
+利用者の指示を session ごとに全件記録し、完了の前に全件を満たしたかを確かめ、session の区切りで使い終わった一時ファイルと台帳を消す。script は `scripts/session_ledger.py`（標準ライブラリのみ。試験は `scripts/test_session_ledger.py` と `.claude/hooks/test_session_ledger_hooks.py`）。
+
+- 台帳: `.tmp/session-ledger/<session_id>.json`（schema `session-ledger/v1`。hook の入力にあるのは session_id だけで、/rename の名前は無い）。書き込みは OS の lock（`.tmp/session-ledger/.lock` を全 session で共有。Windows は msvcrt.locking、POSIX は fcntl.flock。持ち主が落ちれば OS が外すので、古い lock の判定や奪取はしない。lock の file は消さない）で排他する。lock が取れない時と書き込みに失敗した時の指示は `<session_id>.spool/` に退避し、次の書き込み操作が取り込む（list・report・Stop は読むだけで、spool の分も数える）。
+- 自動の turn: Claude Code が自動で始めた turn（prompt の全体が `<task-notification>…</task-notification>` か `<agent-message …>…</agent-message>` のブロックだけ）は、記録は残すが `no-action` で入れ、1 行は出さない。ブロックの外に文字があれば利用者の指示として untriaged にする。
+- 指示の状態: `untriaged`（記録しただけ）/ `in-scope`（今の作業の要件・未完）/ `satisfied`（evidence に実行したコマンドと結果か file:行）/ `issued`（ref CR-xx）/ `knowhow`（ref KH-xxxx）/ `requirement`（ref R-xxx）/ `no-action`（reason）。未消化は untriaged と in-scope。ref は実在を確かめる。
+- 一時ファイル: `.tmp/` の下のファイルだけを `in-use` で足し（ディレクトリは扱わない。close も rmtree を使わない）、`done` は close で消し、`keep`（reason 必須）は残す。永続の置き場（`.tmp/session-ledger/`・`.tmp/handoffs/`・`.tmp/handoff-ledger.json`・`.tmp/discovery-log.md`・`.tmp/session-start/`・`.tmp/archive/`・`.tmp/harness-setup/`・`.tmp/work/`）は足さず消さない。消す直前に realpath で解決し直し、他の生きている session が in-use で持つものは消さない。
+- コマンド: `capture`（hook）/ `register --session S <path>...` / `set --session S U-xxx --status X [--ref|--evidence|--reason]` / `file --session S <path> --status done|keep` / `list [--open]` / `report` / `close` / `end` / `orphans --current S`。終了コード 0 / 2 不正 / 3 未消化・ref なし / 4 lock。
+- hook（`.claude/hooks/`）: `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse Write）・`stop-session-ledger-gate.sh`（Stop。未振り分けと、完了報告の印〈進捗サマリの「状態 | 完了」か report の表の見出し〉があるのに in-scope が残る時を 1 回の block にまとめる）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart）。
+- 限界: Bash で作った一時ファイルは PostToolUse で拾えないので `register` で足す。crash で SessionEnd が走らない時は次の SessionStart の orphans が拾う（ended か 24 時間更新なしの台帳だけを孤児とみなし、全件消化済みなら消し、未消化は知らせる）。並行 session の生死は時刻で見分ける。生きている持ち主が止まったまま（ハング・PC のスリープ）だと、その間の書き込み操作は待ちの上限（`SESSION_LEDGER_LOCK_WAIT`、既定 5 秒）で exit 4 になる（capture は spool）。ネットワークドライブ上では OS の lock が効かないことがある。作業中に割り込んで届いた指示で UserPromptSubmit が発火するかは公式 docs に書かれていない（導入した repo で実機で確かめる）。satisfied の中身の正しさは成果物のレビューで突き合わせる。

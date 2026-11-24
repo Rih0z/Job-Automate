@@ -1,0 +1,93 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "test-first-development",
+  "reviewed_at": "2026-11-13T11:51:45Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "c6391a7575455719900ca980854d18a65ff709eb4d66421bde310fd736cd2b67"
+      },
+      {
+        "path": "criteria/tdd-practices.json",
+        "sha256": "26cb4083cfa2174b9903f7df5c5e2c96727092302c2e0c6f1965f1db1be67c2c"
+      },
+      {
+        "path": "scripts/requirements_ledger.py",
+        "sha256": "07c61c59f726a15ccf43d17693879196a92af1938f03ef239e19e37a0e207314"
+      },
+      {
+        "path": "scripts/test_requirements_ledger.py",
+        "sha256": "77aae8636672e68f8d56b316bc3f69f093a1f22478ba84d2b0b6eb3c5ae77cfe"
+      }
+    ],
+    "content_hash": "4a8df6ea2e91f0efc1374d2360d8f29f5cf75471216dd34f76fd361780348179"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "58ca5348fd0c2d07f382ab4ffb5d3b6d546f756d638d1df6c01b2192afa32efb"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "a3df0d9c74632acde",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 19
+      },
+      {
+        "id": "description",
+        "score": 19
+      },
+      {
+        "id": "instructions",
+        "score": 18
+      },
+      {
+        "id": "output",
+        "score": 18
+      },
+      {
+        "id": "practicality",
+        "score": 18
+      }
+    ],
+    "score": 92,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "I1",
+        "severity": "low",
+        "location": ".claude/skills/test-first-development/SKILL.md:69",
+        "comment": "passing に --evidence が必須と書いているが、実装（requirements_ledger.py:141,156）は in-progress で保存済みの evidence があれば --evidence なしで passing を許す。記述が実装より厳しい。"
+      },
+      {
+        "criterion_id": "I4",
+        "severity": "low",
+        "location": ".claude/skills/test-first-development/SKILL.md:82",
+        "comment": "add・status・list の事前検査（requirements_ledger.py:295）は tests の実在を除いている。『違反が 1 件でもあると止まる』に、実在の検査は check だけと補足するとよい。"
+      },
+      {
+        "criterion_id": "P3",
+        "severity": "low",
+        "location": ".claude/skills/test-first-development/SKILL.md:83",
+        "comment": "Windows PowerShell 5 の > は UTF-16 で書くので、_load（requirements_ledger.py:280, UTF-8 で読む）が『JSON が読めない』で exit 1 になる。シェルによる違いの注記か、代わりのコマンドを書くとよい。"
+      },
+      {
+        "criterion_id": "I1",
+        "severity": "low",
+        "location": ".claude/skills/test-first-development/SKILL.md:34",
+        "comment": "--priority を省いた時の既定値 P2（requirements_ledger.py:102）が書かれていない。"
+      }
+    ]
+  }
+}

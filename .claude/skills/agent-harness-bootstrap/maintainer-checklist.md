@@ -34,7 +34,7 @@
 - [ ] 並走 agent 痕跡 4 軸 recheck が独自運用 + hook 仕様 + テンプレートに含まれているか
 - [ ] 成果物の生成主体明示が独自運用 + test-verify.md 生成指示に含まれているか
 - [ ] close 前検証 4 段（再現→pass / negative test / regression smoke / 証拠アーカイブ）が含まれているか
-- [ ] 別エージェントレビューが 2〜4 本並列 + TDD test-first + ループ上限で記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか
+- [ ] 別エージェントレビューが 2〜4 本並列 + ループ上限で記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか
 - [ ] stale handoff 誤受領防止が含まれているか
 - [ ] 特定の社内プロダクト名・実在企業/製品名が本文に混入していないか（汎用・匿名の維持）
 - [ ] Progressive Disclosure が維持されているか（SKILL.md 本体 500 行未満・出力テンプレート/ルーブリック/hooks/メンテ checklist は supporting files に分離）

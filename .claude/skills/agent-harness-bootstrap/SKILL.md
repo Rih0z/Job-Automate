@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.6.3
+  version: 1.8.0
 ---
 
 # CLAUDE.md 生成 harness
@@ -34,7 +34,8 @@ metadata:
 | `scripts/handoff_lifecycle.py` / `scripts/knowhow_check.py`（形は `scripts/knowhow.schema.json`） | handoff の受領・done・remind・sweep・release（閉じた issue の handoff の片付け）と、ノウハウの台帳 `.claude/knowhow.json` の反映の検査。試験は同じディレクトリの `test_*.py` | Step 8（`handoff-management` / `knowhow-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
 | `template.md` | CLAUDE.md 本体の出力テンプレート（雛形・ブロックごとに要素 id マーカー付き） | Step 4 |
 | `rubric.md` | 自己評価ルーブリック（Y/N・要素 id 列付き。非選択要素の項目は opt-out 宣言で Y） | Step 5 / Step 7 |
-| `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash） | Step 8-3 |
+| `scripts/session_ledger.py` | session ごとの指示と一時ファイルの台帳（記録・振り分け・完了の確認・close で消す）。試験は `scripts/test_session_ledger.py` | Step 8（`session-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
+| `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash）・session-ledger の hook 5 本 | Step 8（hook の登録） |
 | `operational-knowhow.md` | 本スキル独自の運用ノウハウの詳細本文（スケール調整・標準セット・governance.md 項目群・handoff/issue 運用・レビューサイクル等、下記索引の全項目） | Step 1〜8 全般。索引だけで足りない時に参照 |
 | `official-sources.md` | 公式 URL ごとの確認項目表と構造化データの再取得条件 | 公式準拠の核 |
 | `operational-knowhow-index.md` | 独自運用ノウハウの項目一覧（索引） | Step 1 / Step 2 |
@@ -79,7 +80,7 @@ URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `per
 | この repo の `.claude/settings.json` に登録された Stop hook / SessionStart hook | state 更新は省略してよい。Step 9 の機械検査（`provenance-check.sh --target`）と突合レビューを手動で実行し、結果を最終報告に載せる |
 | `harness-setup-review` skill・`skills-audit` skill・`_shared/anthropic-best-practices.json` | 無い場合は別エージェントに `criteria/porting-reconciliation.json` と `rubric.md` を渡して同じ観点で突合させ、公式 URL は WebFetch で直接確認する |
 | 移植元 clone の置き場 `.setup-automate/` と handoff 用 `.tmp/` | 実際に使った置き場を対象の `.gitignore` に追記する |
-| このリポジトリの `.claude/hooks/*.sh`（skill の外。commit 前・Stop・handoff を書く前の検査）と、issue-lifecycle-tracking の `scripts/issue_tracker.py` | hook を持ち込まない移植先では、Step 9 の「hook を持ち込まない時」のとおり手で検査を実行する。`issue_tracker.py` は issue-lifecycle-tracking の `scripts/` から取る。issue-lifecycle-tracking を選ばない移植先でも、JSON の finding 台帳（json_findings の source）だけで `issue-tracker` を使える（台帳の note） |
+| このリポジトリの `.claude/hooks/*.sh`（skill の外。commit 前・Stop・handoff を書く前の検査）と、issue-lifecycle-tracking の `scripts/issue_tracker.py` | hook を持ち込まない移植先では、Step 8 の「hook を持ち込まない時」のとおり手で検査を実行する。`issue_tracker.py` は issue-lifecycle-tracking の `scripts/` から取る。issue-lifecycle-tracking を選ばない移植先でも、JSON の finding 台帳（json_findings の source）だけで `issue-tracker` を使える（台帳の note） |
 | 動作する python（`python3` / `python` / `py` のいずれか。`scripts/` の検査と state 管理、`handoff_lifecycle.py` が使う） | 代替は無い。`provenance-check.sh` は「動作する python が見つからない」で FAIL するので、python を入れてから Step 0 を始める |
 
 ---
@@ -200,11 +201,7 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 ### 7. 要確認（`> [要確認]` の残項目。無ければ「なし」）
 ```
 
-### Step 9: setup 後レビュー（対象が別プロジェクトの時は必須・省略不可）
-
-生成後は `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、`harness-setup-review` skill で機械検査（`provenance-check.sh --target`）と別エージェントの突合レビューを両方 PASS させてから `done` にする（3 回 FAIL で中断してユーザーに報告）。詳細手順と最終報告への記載事項は `step8-step9-output-and-verify.md`。
-
-大タスク完了のため `/clear` を促す。対象で `handoff-management` が選択済みなら、`scripts/handoff_lifecycle.py` を対象の `.claude/scripts/` にコピーし（`session-restore-hook` も選択済みなら `scripts/handoff-remind.sh` も同じディレクトリにコピーして SessionStart に登録する）、`session-boundary-policy` の判定（別の人や別の PC が続きを引き取る時など）に当たる時だけ `/clear` 前に handoff を保存する（規約本体は「独自運用: handoff 管理」）。非選択なら handoff は作らず、最終報告を引継ぎとする。
+script の移植（検証の前に置く。Step 9 の `--target` は、選んだ要素の script と台帳が対象に在ることを確かめる）: 対象で `handoff-management` が選択済みなら `scripts/handoff_lifecycle.py` を対象の `.claude/scripts/` にコピーする（`session-restore-hook` も選択済みなら `scripts/handoff-remind.sh` も同じディレクトリにコピーして SessionStart に登録する）。
 
 記録と検査の script・hook の移植（選んだ要素の分だけ。script のコピー先はどれも対象の `.claude/scripts/`）:
 
@@ -215,8 +212,16 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
   - `.claude/hooks/stop-handoff-knowhow-gate.sh`（`handoff-management` か `knowhow-ledger` を選んだ時）: Stop に登録する。
   - 上の 2 つは、先頭にある script の完全パスの変数（`ISSUE_TRACKER`・`KNOWHOW_CHECK`・`HANDOFF_LIFECYCLE`）だけを `"$HERE/../scripts/<file 名>"` に書き換える。
   - `.claude/hooks/pre-handoff-discovery-gate.sh`（handoff を書く前。`handoff-management` と `claude-md-response-rules` を両方選んだ時）: PreToolUse の matcher `Write|Edit|MultiEdit` に登録する。script のパスの変数は無い。handoff や discovery-log の置き場が違う時だけ、先頭の `HANDOFF_DIR`・`DISCOVERY_LOG` を書き換える。
+  - `session-ledger` を選んだ時: `scripts/session_ledger.py` をコピーし、`.claude/hooks/` の `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse の matcher `Write`）・`stop-session-ledger-gate.sh`（Stop）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart）を登録する。5 本とも先頭の `LEDGER` だけを `"$HERE/../scripts/session_ledger.py"` に書き換える。script 側は、ref の照合先（CR・KH・要件台帳のファイルと key）が対象と違う時だけ、`session_ledger.py` 先頭の `REF_SOURCES` を対象に合わせる（案内に出す script のパスは置き場から自動で決まる）。CLAUDE.md には hooks-reference.md「session-ledger」節の使い方を 1 段落で書く。
   - Stop の handoff の判定は session の開始時刻を要るので、`scripts/hook-session-start-setup.sh` の開始時刻の記録の部分も SessionStart に入れる（`.tmp/` を追跡する repo は `.tmp/session-start/` を gitignore する）。
 - hook を持ち込まない時: commit の前に `check-new` と `knowhow_check.py` を手で実行する運用だと最終報告に書く（operational-knowhow.md の起票前の関連確認と knowhow の台帳の段落にある、commit の前と Stop で止める仕組みは働かない）。
+
+### Step 9: setup 後レビュー（対象が別プロジェクトの時は必須・省略不可）
+
+生成後は `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、`harness-setup-review` skill で機械検査（`provenance-check.sh --target`）と別エージェントの突合レビューを両方 PASS させてから `done` にする（3 回 FAIL で中断してユーザーに報告）。詳細手順と最終報告への記載事項は `step8-step9-output-and-verify.md`。
+
+大タスク完了のため `/clear` を促す。`handoff-management` が選択済みで、`session-boundary-policy` の判定（別の人や別の PC が続きを引き取る時など）に当たる時だけ `/clear` 前に handoff を保存する（規約本体は「独自運用: handoff 管理」）。非選択なら handoff は作らず、最終報告を引継ぎとする。
+
 
 ## 使用例
 
@@ -243,6 +248,8 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 - 1.1.0: 本文を supporting files へ分離（公式取得先・索引・Step 7〜9 の詳細）、前提節（repo 固有の依存と代替）を追加
 - 2026-09-01: when_to_use を「対象が明示された別プロジェクトのセットアップ依頼」へ拡張
 - 2026-11-05: 由来台帳 `provenance.json` に要素 `slide-creation-kit`（スライド系 3 skill と `docs/slide-creation-kit.md`）を追加し、スライド系 2 skill を `domain-skills-group` から移した。description に代表的な依頼の言い回しを足した。最終報告の見出しと順序を固定し、既存 CLAUDE.md がある対象の使用例を足した。未登録だった `select-slop-viewpoints` を `domain-skills-group` に登録した。台帳の 1 要素の説明文から、特定組織の記事名を一般的な表現に置き換えた
+- 2026-11-20 (1.8.0): 由来台帳に要素 `session-ledger`（author-preference。CR-60）を足した。利用者の指示を session ごとの台帳 `.tmp/session-ledger/<session_id>.json` に hook で全件・原文のまま記録し、振り分け・完了の前の確認（Stop hook）・session の区切りの close で、使い終わった一時ファイルと台帳を消す。script `scripts/session_ledger.py`（試験 60 件）と hook 5 本（試験 16 件）、hooks-reference.md の節、Step 8 の持ち込み方、`--target` の試験 T81〜T84 を足した。`handoff_lifecycle.py release` は、close した issue の handoff を archive へ退避せず削除するようにした（試験 H1・H1b・H4・H4c の期待値を変更）。既に選択記録を持つ移植先は、C11 の全要素の網羅でこの要素が欠けると FAIL するので、selection-flow.md の再同期で採否を記録し直す
+- 2026-11-12 (1.7.0): 由来台帳に要素 `skill-test-first-development`（official-derived。要件台帳とテストを先に書く基本サイクル、CR-56）と `claude-md-requirements-midwork-capture`（author-preference。作業中に届いた要望を台帳へ足す CLAUDE.md の 1 節）を足し、template.md に「## 作業中に届いた要望」節、`--target` の試験 T77〜T80 を足した。`review-cycle-parameters` から「TDD test-first」を外した（operational-knowhow・rubric 32・maintainer-checklist・step8 も）。既に選択記録を持つ移植先は、C11 の全要素の網羅でこの 2 要素が欠けると FAIL するので、selection-flow.md の再同期で 2 要素の採否を記録し直す。あわせて、script・台帳・hook の移植の段落を Step 9 から Step 8 に移した（Step 9 の `--target` がそれらの在ることを確かめるため、検証の前に置く）
 - 2026-11-12 (1.6.3): 由来台帳の要素 `slide-creation-kit` に `sns-square-slides`（SNS 投稿用の正方形スライド 4 枚）を登録し、`summary` と `note` に役割と移植済みの対象への影響を書いた。台帳の `updated` を 2026-11-12 にした。新しい要素は足していない（足すと既に選択記録を持つ移植先が C11 の全要素の網羅で落ちるため）
 - 2026-11-12 (1.6.2): handoff を書く前に discovery-log の queued を止める PreToolUse hook（`.claude/hooks/pre-handoff-discovery-gate.sh`）を hooks-reference.md と由来台帳の `claude-md-response-rules` に足し、Step 8 の hook の持ち込み方を hook ごとの箇条（条件・matcher・書き換える変数）に分けた。前提の表に skill の外の hook と `issue_tracker.py` への依存を足した
 - 2026-11-12 (1.6.1): 由来台帳の要素 `issue-tracker` の summary に、棚卸しの `triage`（issue-lifecycle-tracking 1.5.0）を足した。台帳の `updated` を 2026-11-12 にした

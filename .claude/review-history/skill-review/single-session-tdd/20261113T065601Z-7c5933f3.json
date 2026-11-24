@@ -1,0 +1,85 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "single-session-tdd",
+  "reviewed_at": "2026-11-13T06:56:01Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "ea313297822823688ed763fbcc0e48c79fab7b83c95f87954c27845cf1dfb7ae"
+      },
+      {
+        "path": "references/cheat-detection.md",
+        "sha256": "d3300fed7a717b8bd5f32f41fe79a0aa601545572753d4d97c023f045a564617"
+      }
+    ],
+    "content_hash": "1d0e4e3305a4cb8c251e4835603a34123cd587a7a69e4f3ad54e4b88959addf6"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "58ca5348fd0c2d07f382ab4ffb5d3b6d546f756d638d1df6c01b2192afa32efb"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "ab04f9ba1fe0b3672",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 19
+      },
+      {
+        "id": "description",
+        "score": 17
+      },
+      {
+        "id": "instructions",
+        "score": 18
+      },
+      {
+        "id": "output",
+        "score": 18
+      },
+      {
+        "id": "practicality",
+        "score": 18
+      }
+    ],
+    "score": 90,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "D3",
+        "severity": "low",
+        "location": ".claude/skills/single-session-tdd/SKILL.md:3",
+        "comment": "トリガーの言い方 'TDDで進めて' が test-first-development の description（test-first-development/SKILL.md:3 の 'TDD で進めて'）と重なる。ゲートが要ることを条件に付けると、どちらが使われるかが決まる。"
+      },
+      {
+        "criterion_id": "I4",
+        "severity": "low",
+        "location": ".claude/skills/single-session-tdd/SKILL.md:19",
+        "comment": "1.2 で test-first-development への依存が増えたが、他のプロジェクトにコピーした時の代わりの手段は review-gate についてしか書かれていない。test-first-development が無い時の扱いも書くとよい。"
+      },
+      {
+        "criterion_id": "I3",
+        "severity": "low",
+        "location": ".claude/skills/single-session-tdd/SKILL.md:50",
+        "comment": "使用例に、台帳を省いてよい理由（要件が 1 件だけ）や、台帳を passing にする手順が出てこない。1.2 で足した手順 1 と手順 5 の流れが例から読み取れない。"
+      },
+      {
+        "criterion_id": "P3",
+        "severity": "low",
+        "location": ".claude/skills/single-session-tdd/SKILL.md:82",
+        "comment": "このリポジトリ固有の CR 番号（CR-12）を本文で参照している。読み替えの注記はある。"
+      }
+    ]
+  }
+}

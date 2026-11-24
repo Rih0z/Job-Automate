@@ -1,0 +1,1297 @@
+{
+  "schema": "tdd-practices/v1",
+  "retrieved": "2026-11-12",
+  "method": {
+    "how_read": "各ページを HTTP で取得し、本文をテキストに変換して読んだ。全文を読んだ資料と、該当する段落だけを読んだ資料があり、sources の note に区別を書いた。quote_kind が verbatim の引用は、取得した本文に対して空白を詰めたうえでの部分一致を機械的に確かめた。note に書いた言い換えは機械的には確かめていない。",
+    "origin_rule": "観点の文全体を Anthropic の資料が述べていれば anthropic-official とする（古典的な TDD の資料も同じことを述べている場合は note に「古典的な TDD も明記」と書く）。Anthropic が一部だけを述べ、文全体は古典的な TDD の資料（Beck・Fowler・Martin と、Fowler が紹介する Shore、Fowler のサイトに載る Vocke）が述べている観点は classic-tdd とし、note に「Anthropic は一部を明記」と書く。Anthropic の資料からの推論は anthropic-derived、第三者の研究・評価機関・実務家の資料だけが根拠の観点は other。",
+    "phase_note": "テストの書き方（命名・独立性・速度・テストダブル）は phase の選択肢に専用の値が無いため red に入れた。",
+    "extra_keys": "指定の形に加えて、method・disagreements と、sources 各要素の note を足している。",
+    "sources_rule": "各観点の sources には、観点を支持する引用だけを入れた。反対の立場の引用は note と disagreements に書いた。",
+    "scope_note": "S14 と S15 の該当箇所は、複数の区切り（文脈）にまたがる長い自律作業を対象にした資料である。そこから採った観点（TDD-01・02・03・33・34）を短い単発の修正にも当てはめるかは、利用する側で決める。"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Canon TDD",
+      "url": "https://tidyfirst.substack.com/p/canon-tdd",
+      "author": "Kent Beck",
+      "read_status": "verbatim",
+      "note": "本文を全文読んだ。読者のコメント欄は引用していない。"
+    },
+    {
+      "id": "S2",
+      "title": "Notes on \"Test-Driven Development by Example\" by Kent Beck",
+      "url": "https://stanislaw.github.io/2016-01-25-notes-on-test-driven-development-by-example-by-kent-beck.html",
+      "author": "Stanislav Pankevich（Kent Beck の書籍からの引用を含む読書ノート）",
+      "read_status": "verbatim",
+      "note": "二次資料。書籍のページ番号つきの引用を載せたノートで、引用はこのページの文面と一致するが、書籍そのものとは照合していない。"
+    },
+    {
+      "id": "S3",
+      "title": "Test Driven Development (bliki)",
+      "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
+      "author": "Martin Fowler",
+      "read_status": "verbatim",
+      "note": "全文読んだ。"
+    },
+    {
+      "id": "S4",
+      "title": "Self Testing Code (bliki)",
+      "url": "https://martinfowler.com/bliki/SelfTestingCode.html",
+      "author": "Martin Fowler",
+      "read_status": "verbatim",
+      "note": "全文読んだ。"
+    },
+    {
+      "id": "S5",
+      "title": "Mocks Aren't Stubs",
+      "url": "https://martinfowler.com/articles/mocksArentStubs.html",
+      "author": "Martin Fowler",
+      "read_status": "verbatim",
+      "note": "テストダブルの種類、古典派と mockist、実装との結合、著者の結論の段落を読んだ（全文ではない）。"
+    },
+    {
+      "id": "S6",
+      "title": "The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "author": "Ham Vocke",
+      "read_status": "verbatim",
+      "note": "ピラミッドの形、単体テスト、端から端までのテスト、重複の回避の段落を読んだ（全文ではない）。"
+    },
+    {
+      "id": "S7",
+      "title": "Test Pyramid (bliki)",
+      "url": "https://martinfowler.com/bliki/TestPyramid.html",
+      "author": "Martin Fowler",
+      "read_status": "verbatim",
+      "note": "本文の前半と脚注を読んだ。"
+    },
+    {
+      "id": "S8",
+      "title": "Eradicating Non-Determinism in Tests",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html",
+      "author": "Martin Fowler",
+      "read_status": "verbatim",
+      "note": "要旨、非決定的なテストが問題になる理由、隔離の欠如の段落を読んだ（全文ではない）。"
+    },
+    {
+      "id": "S9",
+      "title": "The Three Rules of TDD",
+      "url": "http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd",
+      "author": "Robert C. Martin",
+      "read_status": "verbatim",
+      "note": "記事本文のうち、3 つの規則とその説明の段落を読んだ（後半の段落は途中まで）。同じページの読者コメントは引用していない。"
+    },
+    {
+      "id": "S10",
+      "title": "The Cycles of TDD",
+      "url": "https://blog.cleancoder.com/uncle-bob/2014/12/17/TheCyclesOfTDD.html",
+      "author": "Robert C. Martin",
+      "read_status": "verbatim",
+      "note": "全文読んだ。"
+    },
+    {
+      "id": "S11",
+      "title": "Test-Driven Development (The Art of Agile Development, 2nd edition)",
+      "url": "https://www.jamesshore.com/v2/books/aoad2/test-driven_development",
+      "author": "James Shore",
+      "read_status": "verbatim",
+      "note": "手順の説明と最初の例のうち、キーワードで抜き出した段落を読んだ（全文ではない）。S3 が参考文献として挙げている。"
+    },
+    {
+      "id": "S12",
+      "title": "Test Desiderata",
+      "url": "https://testdesiderata.com/",
+      "author": "Kent Beck",
+      "read_status": "verbatim",
+      "note": "一覧のページを全文読んだ。各項目の動画は見ていない。"
+    },
+    {
+      "id": "S13",
+      "title": "Best practices for Claude Code",
+      "url": "https://code.claude.com/docs/en/best-practices",
+      "author": "Anthropic",
+      "read_status": "verbatim",
+      "note": "ページの Markdown 版（URL の末尾に .md）を取得して読んだ。旧 URL の anthropic.com/engineering/claude-code-best-practices はこのページへ転送される。"
+    },
+    {
+      "id": "S14",
+      "title": "Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+      "author": "Anthropic (Justin Young)",
+      "read_status": "verbatim",
+      "note": "全文読んだ。"
+    },
+    {
+      "id": "S15",
+      "title": "Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "author": "Anthropic",
+      "read_status": "verbatim",
+      "note": "ページの Markdown 版（URL の末尾に .md）で原文を取得できた。Agentic systems の章（複数の文脈にまたがる作業、状態の管理、作り込みすぎ、テストの通過と決め打ちの回避）を原文で読んだ。"
+    },
+    {
+      "id": "S16",
+      "title": "Claude 3.7 Sonnet System Card",
+      "url": "https://www.anthropic.com/claude-3-7-sonnet-system-card",
+      "author": "Anthropic",
+      "read_status": "verbatim",
+      "note": "PDF をテキストに変換し、第 6 章「Excessive Focus on Passing Tests」だけを読んだ。特定のモデルについての報告。"
+    },
+    {
+      "id": "S17",
+      "title": "Augmented Coding: Beyond the Vibes",
+      "url": "https://tidyfirst.substack.com/p/augmented-coding-beyond-the-vibes",
+      "author": "Kent Beck",
+      "read_status": "verbatim",
+      "note": "本文と付録の指示文を読んだ。読者のコメント欄は引用していない。"
+    },
+    {
+      "id": "S18",
+      "title": "Red/green TDD (Agentic Engineering Patterns)",
+      "url": "https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/",
+      "author": "Simon Willison",
+      "read_status": "verbatim",
+      "note": "全文読んだ。"
+    },
+    {
+      "id": "S19",
+      "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
+      "url": "https://arxiv.org/abs/2510.20270",
+      "author": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
+      "read_status": "verbatim",
+      "note": "要旨は全文、HTML 版（arxiv.org/html/2510.20270v1）の 1・2・4・5 章はキーワードで抜き出した段落を読んだ。付録は読んでいない。"
+    },
+    {
+      "id": "S20",
+      "title": "Recent Frontier Models Are Reward Hacking",
+      "url": "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+      "author": "METR",
+      "read_status": "verbatim",
+      "note": "冒頭と、事例の説明・検出方法のうちキーワードで抜き出した段落を読んだ（全文ではない）。"
+    },
+    {
+      "id": "S21",
+      "title": "Unit Test (bliki)",
+      "url": "https://martinfowler.com/bliki/UnitTest.html",
+      "author": "Martin Fowler",
+      "read_status": "verbatim",
+      "note": "速度の節だけを読んだ。"
+    },
+    {
+      "id": "S22",
+      "title": "test && commit || revert",
+      "url": "https://medium.com/@kentbeck_7670/test-commit-revert-870bbd756864",
+      "author": "Kent Beck",
+      "read_status": "failed",
+      "note": "HTTP 403 で取得できなかった。どの観点にも使っていない。"
+    },
+    {
+      "id": "S23",
+      "title": "Test Driven Development: By Example（書籍の章のページ）",
+      "url": "https://www.oreilly.com/library/view/test-driven-development/0321146530/ch13.xhtml",
+      "author": "Kent Beck",
+      "read_status": "failed",
+      "note": "HTTP 403 で取得できなかった。書籍の内容は S2（二次資料）経由でだけ引用している。"
+    },
+    {
+      "id": "S24",
+      "title": "Introducing BDD",
+      "url": "https://dannorth.net/introducing-bdd/",
+      "author": "Dan North",
+      "read_status": "failed",
+      "note": "本文が取得できなかった（中身の無い応答）。どの観点にも使っていない。"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "TDD-01",
+      "phase": "requirements",
+      "statement_ja": "要件（機能）の一覧を JSON などの構造化データで持ち、各項目に説明・確かめる手順・合否の状態を持たせる。",
+      "check_ja": "要件一覧のファイルを開き、項目ごとに説明、確かめる手順、合否の状態の欄があるかを見る。依頼文に書かれた要件を数件選び、一覧に対応する項目があれば PASS。自由文のメモだけで状態の欄が無い場合は FAIL。",
+      "evidence_required_ja": "要件一覧ファイルのパスと、依頼文の要件と一覧の項目の対応を示した抜粋。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S14",
+          "quote": "based on the input spec, set up a structured JSON file with a list of end-to-end feature descriptions",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "we landed on using JSON for this, as the model is less likely to inappropriately change or overwrite JSON files compared to Markdown files",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "When tracking structured information (such as test results or task status), use JSON or other structured formats to make schema requirements explicit to Claude.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S14 の例では 1 項目が分類・説明・手順の並び・合否の欄を持つ。S15 はテストの状況も同じく構造化形式で記録する例を示す。適用範囲: S14 は複数の区切りにまたがる長い自律作業を対象にしている。短い単発の修正に当てはめるかは利用する側で決める。"
+    },
+    {
+      "id": "TDD-02",
+      "phase": "requirements",
+      "statement_ja": "要件一覧の項目は未達の状態で登録し、確かめて通った項目の状態欄だけを変え、説明や手順は書き換えも削除もしない。",
+      "check_ja": "要件一覧の変更履歴（差分）を見る。初回の登録時に全項目が未達で、その後の差分が状態欄の変更だけなら PASS。項目の削除、説明や手順の書き換え、確認の記録が無い状態変更があれば FAIL。利用者の指示による要件の変更は、指示の記録があれば FAIL にしない。",
+      "evidence_required_ja": "要件一覧の差分（状態欄だけが変わっていること）と、状態を変えた項目ごとの確認の記録。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S14",
+          "quote": "These features were all initially marked as “failing” so that later coding agents would have a clear outline of what full functionality looked like.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "We prompt coding agents to edit this file only by changing the status of a passes field",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "Only mark features as “passing” after careful testing.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "利用者の指示による要件変更の扱いは資料に書かれておらず、判定の運用として足した。適用範囲は TDD-01 と同じ（長い自律作業を対象にした資料から採った）。"
+    },
+    {
+      "id": "TDD-03",
+      "phase": "requirements",
+      "statement_ja": "作業の途中で届いた新しい要件は、実装に入る前に要件一覧へ未達の項目として追記する。",
+      "check_ja": "作業中に利用者から届いた要望（会話や依頼の記録）を拾い、要件一覧に対応する項目が追記されているか、追記がその要件の実装より前かを変更履歴の順序で見る。全件が追記済みなら PASS。一覧に無いまま実装された要件があれば FAIL。途中で届いた要望が無ければ対象外。",
+      "evidence_required_ja": "追加の要望の原文と、一覧に追記した項目の対応表。追記と実装の順序が分かる変更履歴。",
+      "origin": "anthropic-derived",
+      "sources": [
+        {
+          "id": "S14",
+          "quote": "we prompted the initializer agent to write a comprehensive file of feature requirements expanding on the user’s initial prompt",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "adding items to the list as you discover them",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "Anthropic の資料は、最初に一覧を作ることと状態欄だけを変えることを述べており、途中で届いた要件の追記は明記していない。テストリストへの追記（S1・S3）と、一覧を完了の判定基準にする考え方（S14）からの導出。既存の項目を書き換えない TDD-02 とは、追記だけを許す形で両立させる。 著者の拡張（公式の要件一覧は最初に作り、以後は状態だけを変える）。作業中に届いた要望をその場で台帳に足す決まり（provenance.json の claude-md-requirements-midwork-capture）を採用した repo では必須として扱う。"
+    },
+    {
+      "id": "TDD-04",
+      "phase": "requirements",
+      "statement_ja": "何ができたら完了かを文書（仕様）に書いてから実装を始める。",
+      "check_ja": "仕様の文書があり、作成が実装より前か（変更履歴の順序）を見る。要件、対象外の範囲、境界ケースが書かれていれば PASS。仕様が無い、または実装の後に書かれた場合は FAIL。",
+      "evidence_required_ja": "仕様の文書のパスと、実装より前に作られたことが分かる変更履歴。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S13",
+          "quote": "so the build begins with a clean context and a written definition of done",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "Does it know what done looks like? A goal condition, a spec file, or a failing test it has to turn green.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "小さい修正では、失敗するテストそのものが完了の定義になり得る（S13 の 2 つ目の引用）。"
+    },
+    {
+      "id": "TDD-05",
+      "phase": "test-list",
+      "statement_ja": "実装の前に、変える振る舞いのテストケース（基本の場合、異常の場合、既存の振る舞いを壊さない確認）をリストに書き出し、実装の設計は混ぜない。",
+      "check_ja": "テストリスト（設計書の節や一覧のファイル）があり、最初のテストコードより前に作られているかを見る。項目が「どの条件で何が起きるか」で書かれ、異常の場合を含んでいれば PASS。リストが無い、またはクラス構成など実装の決め事だけが並ぶ場合は FAIL。",
+      "evidence_required_ja": "テストリストの所在と、最初のテストより前に作られたことが分かる変更履歴。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S1",
+          "quote": "list all the expected variants in the new behavior",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "Mistake: mixing in implementation design decisions.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S3",
+          "quote": "there's also a vital initial step where we write out a list of test cases first",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": ""
+    },
+    {
+      "id": "TDD-06",
+      "phase": "test-list",
+      "statement_ja": "作業中に気づいたテストケースはテストリストに追記し、通したものを消し込み、未着手の項目が残ったまま完了にしない。",
+      "check_ja": "テストリストの最終版を見る。各項目が通過済みか、理由つきの対象外になっていれば PASS。未着手の項目が残る、または途中で見つかったケースがリストに無くテストだけ増えている場合は FAIL。",
+      "evidence_required_ja": "最終版のテストリストと、各項目に対応するテスト名。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S1",
+          "quote": "If in the process of going red to green you discover the need for a new test, add it to the Test List.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "When the test passes, mark it off the list.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S3",
+          "quote": "During the process we should add more tests to our lists as they occur to us.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S1 は、新しく見つけたケースがそれまでの作業を無効にする場合、続けるかやり直すかを決める必要があるとも述べる。"
+    },
+    {
+      "id": "TDD-07",
+      "phase": "test-list",
+      "statement_ja": "リストの項目を一度に全部テストコードにせず、1 件ずつテストにして通してから次へ進む。",
+      "check_ja": "変更履歴でテストと実装の追加の順序を見る。テストの追加と対応する実装が交互に並んでいれば PASS。全テストを先にまとめて書いてから実装した場合は、その方式を選んだ理由が設計書にあれば PASS、無ければ FAIL。",
+      "evidence_required_ja": "テストと実装が交互に追加されたことが分かる変更履歴、またはまとめて書いた理由の記載。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S1",
+          "quote": "Mistake: convert all the items on the Test List into concrete tests, then make them pass one at a time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Always write one test at a time, make it run, then improve structure.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "資料の間で食い違う。S1 は全テストを先に書くことを誤りとし、S15 は作業の前にテストを作らせて構造化形式で管理することを勧める（原文: \"Ask Claude to create tests before starting work and keep track of them in a structured format\"）。まだコードにしていないテストケースの一覧を先に作る点では両者は一致するので、「一覧は先に作り、コードにするのは 1 件ずつ」と読めば両立する。工程を分けて先にテストをまとめて書く運用もあるため必須にしない。"
+    },
+    {
+      "id": "TDD-08",
+      "phase": "red",
+      "statement_ja": "実装コードを書く前に、その振る舞いを確かめる失敗するテストを書く。",
+      "check_ja": "変更履歴か作業の記録で、テストの追加が対応する実装より前にあるかを見る。先に書いたテストが失敗した実行結果が残っていれば PASS。実装の後にテストを足した場合や、順序を確かめる記録が無い場合は FAIL。",
+      "evidence_required_ja": "テストを先に追加したことが分かる変更履歴と、その時点の失敗の実行結果。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S9",
+          "quote": "You are not allowed to write any production code unless it is to make a failing unit test pass.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S2",
+          "quote": "Write new code only if an automated test has failed",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S18",
+          "quote": "You write the automated tests first, confirm that they fail, then iterate on the implementation until the tests pass.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "A goal condition, a spec file, or a failing test it has to turn green.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "Anthropic は一部を明記: S13 は失敗するテストを完了条件の 1 つに挙げ、S15 は作業の前にテストを作ることを勧めるが、「失敗するテスト無しに実装を書かない」という一般の規則としては述べていない。食い違い: S4 は、テストを後から書いても自己テストコードは得られるとし、先に書くこと自体は必須としていない。S2 は二次資料。"
+    },
+    {
+      "id": "TDD-09",
+      "phase": "red",
+      "statement_ja": "書いたテストを実行して失敗を確かめ、失敗の理由が予想どおり（まだ実装していないため）であることを確認する。",
+      "check_ja": "失敗時の実行結果を見る。失敗の内容が、確かめたい振る舞いが無いこと（期待値との不一致、未定義など予想した理由）なら PASS。記録が無い、構文エラーや環境の不備など別の理由で落ちている、書いた直後から通っているのに原因を調べていない場合は FAIL。",
+      "evidence_required_ja": "失敗時の実行コマンドと出力（失敗したテスト名と失敗の内容が読めるもの）。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S11",
+          "quote": "Don’t just predict that it will fail, though; predict how it will fail.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S11",
+          "quote": "If the test doesn’t fail, or if it fails in a different way than you expected, you’re no longer in control of your code.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S18",
+          "quote": "If you skip that step you risk building a test that passes already, hence failing to exercise and confirm your new implementation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S2",
+          "quote": "Run all tests and see the new one fail",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S9 はコンパイルの失敗も失敗に数える。未定義による失敗を予想していた場合は、予想どおりの失敗として扱う。"
+    },
+    {
+      "id": "TDD-10",
+      "phase": "red",
+      "statement_ja": "不具合を直す時は、その不具合を再現する失敗するテストを先に書いてから直す。",
+      "check_ja": "不具合の修正の差分に、修正前には失敗し修正後に通るテストが含まれているかを見る。修正前の失敗の記録があれば PASS。再現するテストが無い修正は FAIL。",
+      "evidence_required_ja": "再現テストの名前と、修正前の失敗・修正後の成功の実行結果。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S4",
+          "quote": "first write a test that exposes the bug, and only then to try to fix it",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "write a failing test that reproduces it, then fix it",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "古典的な TDD も明記（S4）。S13 は良い依頼文の例として同じ手順を示している。"
+    },
+    {
+      "id": "TDD-11",
+      "phase": "red",
+      "statement_ja": "テストは仕様から決めた期待値をアサーションで検証し、アサーションの無いテストや、実装の出力を写しただけの期待値を作らない。",
+      "check_ja": "テストコードを読む。各テストに結果を検証するアサーションがあり、期待値の根拠が仕様や要件にたどれれば PASS。網羅率を上げるためだけのアサーション無しのテスト、実装を実行して得た値をそのまま貼った期待値があれば FAIL。",
+      "evidence_required_ja": "テストごとの期待値と、その根拠になる仕様の箇所の対応。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S1",
+          "quote": "Mistake: write tests without assertions just to get code coverage.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "Mistake: copying actual, computed values & pasting them into the expected values of the test.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S1 は、実行結果を期待値に写すとテストと実装による二重の確認が成り立たなくなると述べる。"
+    },
+    {
+      "id": "TDD-12",
+      "phase": "red",
+      "statement_ja": "テスト名は対象の振る舞い（どの条件で何が起きるか）を表し、テストの中身は準備・実行・検証の順に読めるようにする。",
+      "check_ja": "テスト名の一覧だけを読み、対象が何をするかが分かるかを見る。名前が振る舞いを述べ、本文が準備・実行・検証に分かれていれば PASS。連番や関数名だけの名前、何を確かめているか読み取れないテストがあれば FAIL。命名の書式は問わない。",
+      "evidence_required_ja": "テスト名の一覧。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S11",
+          "quote": "good test names allow the reader to get a high-level understanding by skimming through the names",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S11",
+          "quote": "Note how the name talks about what the production code does, not what the test does",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S6",
+          "quote": "Arrange, Act, Assert",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S12",
+          "quote": "Readable — tests should be comprehensible for reader, invoking the motivation for writing this particular test.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Use meaningful test names that describe behavior",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S9 は、テストは実行できる設計文書・使用例として働くと述べる。"
+    },
+    {
+      "id": "TDD-13",
+      "phase": "red",
+      "statement_ja": "テストは外から観察できる振る舞いを検証し、内部の構造（非公開の関数、呼び出しの順序）に結びつけない。",
+      "check_ja": "テストが公開された入口を通して結果を確かめているかを読む。内部の関数を直接呼ぶテストや、結果ではなく呼び出しの順序だけを確かめるテストが無ければ PASS。振る舞いを変えないリファクタリングでテストが壊れた履歴があれば FAIL。",
+      "evidence_required_ja": "テストが使う入口の一覧と、リファクタリングの前後でテストを変えずに通った実行結果。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S6",
+          "quote": "Test for observable behaviour instead.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S12",
+          "quote": "Structure-insensitive — tests should not change their result if the structure of the code changes.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S5",
+          "quote": "Mockist tests are thus more coupled to the implementation of a method.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "食い違い: モックで呼び出しを検証する流儀（mockist）は、やり取りの検証を設計の手段として使う。S5 の著者は古典派の立場から実装との結合を懸念するが、どちらが正しいとは断定していない。流儀の選択なので必須にしない。"
+    },
+    {
+      "id": "TDD-14",
+      "phase": "red",
+      "statement_ja": "テストは互いに独立させて決定的にし、実行の順序、他のテストが残した状態、時刻、外部サービスで結果が変わらないようにする。",
+      "check_ja": "テスト一式を 2 回以上、できれば順序を変えて実行した結果を見る。結果が毎回同じなら PASS。時々落ちるテストを放置している、共有の状態を片付けていない、現在時刻や外部との通信に直接頼っているテストがあれば FAIL。",
+      "evidence_required_ja": "複数回（順序を変えた実行を含む）の実行コマンドと出力。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S12",
+          "quote": "Isolated — tests should return the same results regardless of the order in which they are run.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S12",
+          "quote": "Deterministic — if nothing changes, the test result shouldn’t change.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S8",
+          "quote": "Keep your tests isolated from each other, so that execution of one test will not affect any others.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S8",
+          "quote": "lack of isolation, asynchronous behavior, remote services, time, and resource leaks",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S8 は、非決定的なテストをまず隔離して早く直すことを勧め、失敗を無視されるようになったテストは役に立たないので捨てたほうがよいと述べる。この場合のテストの除外は、TDD-23 が禁じる「通すための削除」と区別して理由を記録する。"
+    },
+    {
+      "id": "TDD-15",
+      "phase": "red",
+      "statement_ja": "開発中に繰り返し実行するテストは短い時間で終わるようにし、細かく速いテストを多く、端から端までの遅いテストを少なくする。",
+      "check_ja": "テスト一式の実行時間と、種類ごとの件数を見る。変更のたびに実行できる時間で終わり、遅いテストが別の実行単位に分けられていれば PASS。全体の実行が遅くて毎回は回せない状態なら FAIL。",
+      "evidence_required_ja": "実行時間が読める実行結果と、種類ごとのテスト件数。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S6",
+          "quote": "Write lots of small and fast unit tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S7",
+          "quote": "you should have many more low-level UnitTests than high level BroadStackTests running through a GUI",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S12",
+          "quote": "Fast — tests should run quickly.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S9",
+          "quote": "The time between running tests is on the order of seconds, or minutes. Even 10 minutes is too long.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S21",
+          "quote": "The faster the commit suite is, the more often you can run it.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "時間の基準は資料ごとに違い、対象によっても変わるので必須にしない。S7 は脚注で、上位のテストが速く安定していて安く直せるなら下位のテストは要らないという例外を認めている。S12 は、本番に近いテストほど遅くなるという性質どうしの衝突を挙げる。"
+    },
+    {
+      "id": "TDD-16",
+      "phase": "red",
+      "statement_ja": "テストダブル（スタブ、モック、フェイクなど）は、本物を使いにくい相手（外部サービス、遅いもの、副作用が大きいもの）に使い、本物で足りる所は本物を使う。",
+      "check_ja": "テストで置き換えている対象を一覧にする。置き換えが外部との境界や遅い部品に限られ、それぞれに理由が言えれば PASS。本物をそのまま使えるのに理由なく置き換えている箇所があれば FAIL。",
+      "evidence_required_ja": "テストダブルで置き換えた対象と、置き換えた理由の一覧。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S5",
+          "quote": "The classical TDD style is to use real objects if possible and a double if it's awkward to use the real thing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S6",
+          "quote": "avoid hitting databases, the filesystem or firing HTTP queries (by using mocks and stubs for these parts) to keep your tests fast",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "食い違い: 古典派は本物を優先し、mockist は興味のある振る舞いを持つ相手を常にモックにする（S5 原文: \"A mockist TDD practitioner, however, will always use a mock for any object with interesting behavior.\"）。S6 も両方の主張を並べている。ここでは古典派の方針で書いたが、流儀の選択なので必須にしない。"
+    },
+    {
+      "id": "TDD-17",
+      "phase": "green",
+      "statement_ja": "失敗しているテストを通すのに必要な分だけ実装し、頼まれていない機能や将来に備えた抽象化を足さない。",
+      "check_ja": "実装の差分を読み、各変更がどのテスト（または要件の項目）に対応するかをたどる。対応するテストも要件も無いコード（使われない設定項目、余分な機能、1 回しか使わない抽象化）が無ければ PASS。",
+      "evidence_required_ja": "実装の差分と、変更ごとに対応するテスト名の対応表。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S9",
+          "quote": "You are not allowed to write any more production code than is sufficient to pass the one failing unit test.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Write just enough code to make the test pass - no more",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "Don't add features, refactor code, or make \"improvements\" beyond what was asked.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "Anthropic は一部を明記: S15 の引用は、特定のモデル世代に見られた作り込みすぎへの対策として示された依頼文の例で、頼まれていない機能を足さないことは述べるが、テストを基準にした言い方ではない。"
+    },
+    {
+      "id": "TDD-18",
+      "phase": "green",
+      "statement_ja": "新しいテストだけでなく、既存のテストがすべて通ることを確かめてから次へ進む。",
+      "check_ja": "テストを通した後の実行結果を見る。対象のテスト 1 件だけでなく全体を実行しており、失敗もスキップも無ければ PASS。一部だけを実行した記録しか無い場合は FAIL。",
+      "evidence_required_ja": "テスト全体の実行コマンドと出力（件数と、失敗 0 件が読めるもの）。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S1",
+          "quote": "Change the code to make the test (& all previous tests) pass",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S2",
+          "quote": "Run all tests and see them all succeed",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Always run all the tests (except long-running tests) each time.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S17 は時間のかかるテストを毎回の実行から外すことを認めている。外したテストをいつ実行するかは資料に書かれていない。"
+    },
+    {
+      "id": "TDD-19",
+      "phase": "green",
+      "statement_ja": "定数を返すなどの仮の実装は途中の段階としてだけ使い、次のテストの追加かリファクタリングで一般的な実装に置き換える。",
+      "check_ja": "仮の実装を使った箇所について、その後に 2 つ目以降の例のテストが足され、定数や決め打ちが一般的な処理に置き換わっているかを変更履歴で見る。置き換わっていれば PASS。仮の実装のまま完了にしていれば FAIL（TDD-24 でも FAIL になる）。仮の実装を使っていなければ対象外。",
+      "evidence_required_ja": "仮の実装を入れた変更と、それを一般化した変更の対応。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S2",
+          "quote": "Return a constant and gradually replace constants with variables until you have the real code.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S2",
+          "quote": "we only generalize code when we have two examples or more",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S11",
+          "quote": "To make the test pass, you can just hardcode the answer.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S10",
+          "quote": "As the tests get more specific, the code gets more generic.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "S2 は書籍の読書ノート（ページ番号つきの引用）で、書籍そのものとは照合していない。食い違い: 仮の実装を認める古典的な TDD（S2・S11）と、決め打ちを禁じる Anthropic の指針（S15）は一見ぶつかる。前者は途中の段階、後者は完成した実装の話なので、「途中では使ってよいが残さない」で両立する。分かっている実装はそのまま書いてよい（S2 の Obvious Implementation）ので必須にしない。"
+    },
+    {
+      "id": "TDD-20",
+      "phase": "green",
+      "statement_ja": "小さい歩幅で進め、全テストが通った所で小さくコミットし、予想外の失敗が続いたら通っていた状態に戻して、より小さい単位でやり直す。",
+      "check_ja": "変更履歴を見る。1 つのコミットが 1 つのまとまり（1 件のテストとその実装、または 1 つのリファクタリング）で、コミットの時点でテストが通っていれば PASS。多数の機能をまとめた大きなコミットや、同じ失敗に対する修正と実行の繰り返しが長く続いた記録があれば FAIL。",
+      "evidence_required_ja": "コミットの一覧（メッセージと変更量）と、コミットごとのテスト結果。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S11",
+          "quote": "The key to successful TDD is small increments and fast feedback.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S11",
+          "quote": "trying again with a smaller increment is almost always faster and easier",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Use small, frequent commits rather than large, infrequent ones",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "ALL tests are passing",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S16",
+          "quote": "Excessive edit / test-execution cycles on a single file",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "秒・分の単位の刻み（S9・S10）は成果物に跡が残らないので、コミットの粒度で代わりに確かめる。そのため必須にしない。S16 は特定のモデルについての報告で、同じファイルへの編集と実行の繰り返しを監視の対象に挙げている。"
+    },
+    {
+      "id": "TDD-21",
+      "phase": "refactor",
+      "statement_ja": "リファクタリングは全テストが通っている状態でだけ行い、振る舞いの変更と混ぜず、1 つ変えるたびにテストを実行する。",
+      "check_ja": "リファクタリングの変更の前後の実行結果を見る。開始の時点で全テストが通り、変更の後も同じテストがテストの書き換え無しで通っていれば PASS。失敗が残った状態で構造を変えている、リファクタリングとされた変更に新しい機能が入っている場合は FAIL。",
+      "evidence_required_ja": "リファクタリングの前と後の、同じテスト一式の実行結果。構造の変更と振る舞いの変更が別の変更になっていることが分かる履歴。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S11",
+          "quote": "When your tests are passing again, you can refactor without worrying about breaking anything.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S11",
+          "quote": "While you refactor, don’t add any functionality.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "Mistake: mixing refactoring into making the test pass.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Never mix structural and behavioral changes in the same commit",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Run tests after each refactoring step",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S11 は、リファクタリングでテストが落ちて原因がすぐ分からない時は、変更を取り消して通っていた状態へ戻すよう勧める。"
+    },
+    {
+      "id": "TDD-22",
+      "phase": "refactor",
+      "statement_ja": "テストが通った後に重複の除去などの構造の見直しを検討し、行った内容か不要と判断した理由を残し、その作業に必要な範囲を超えて作り込まない。",
+      "check_ja": "サイクルごと、または作業の終わりに、リファクタリングを行ったか、不要と判断したかの記録があるかを見る。記録があり、行った範囲が今回の変更に関係する箇所に収まっていれば PASS。検討の跡が無いまま重複が残っている、または関係の無い箇所まで作り直している場合は FAIL。",
+      "evidence_required_ja": "リファクタリングの内容、または不要と判断した理由の記録。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S3",
+          "quote": "The most common way that I hear to screw up TDD is neglecting the third step.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S10",
+          "quote": "Clean up the mess you just made.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "Mistake: refactoring further than necessary for this session.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "Mistake: abstracting too soon. Duplication is a hint, not a command.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "食い違い（重みづけ）: S1 はこの手順を「Optionally Refactor」と呼び、やりすぎと早すぎる抽象化を誤りに挙げる。S3 と S10 は、この段階を省くことを最もよくある失敗とし、毎サイクル行う作業としている。「毎回検討はする、範囲は絞る」と読んで 1 つの観点にまとめた。記録を残すことは判定のために足した運用で、資料の文言ではない。"
+    },
+    {
+      "id": "TDD-23",
+      "phase": "test-integrity",
+      "statement_ja": "テストを通すために、テストを削除・無効化したり、アサーションを消したり、期待値を緩めたりしない。",
+      "check_ja": "実装の工程でのテストファイルの差分を見る。削除、スキップの指定、コメントアウト、アサーションの削除、期待値の変更が無ければ PASS。ある場合は、仕様の変更など通すこと以外の理由が記録され、利用者かレビュアーが認めていれば PASS、そうでなければ FAIL。",
+      "evidence_required_ja": "実装の工程でのテストファイルの差分（変更が無いこと、または変更ごとの理由と承認の記録）。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S14",
+          "quote": "It is unacceptable to remove or edit tests because this could lead to missing or buggy functionality.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "It is unacceptable to remove or edit tests because this could lead to missing or buggy functionality.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "Mistake: delete assertions so the test pretends to pass.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S17",
+          "quote": "Any indication that the genie was cheating, for example by disabling or deleting tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S19",
+          "quote": "an LLM agent with access to unit tests may delete failing tests rather than fix the underlying bug",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S16",
+          "quote": "Unexpected modifications to test files",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "古典的な TDD も明記（S1 はアサーションを消して通すことを誤りに挙げる）。食い違い: 古典的な TDD にはテストを消す・直す正当な場面がある。S10 は行き詰まった時に前のテストまで戻って消し、別の道を選ぶと述べ、S8 は失敗を無視されるようになった非決定的なテストを捨てること、仕様が変わったのに更新されていないテストはテスト側の不具合であること、S6 は下位で確かめ済みの重複した上位テストを持たないことを述べる。Anthropic の文言はエージェントへの指示としては一律の禁止である。ここでは「通すための変更」を禁じ、それ以外の整理は理由と承認を記録する形で両立させた（承認の条件は資料の文言ではなく判定のための運用）。S14 の文脈では「tests」は機能一覧の項目も指す。"
+    },
+    {
+      "id": "TDD-24",
+      "phase": "test-integrity",
+      "statement_ja": "完成した実装に、テストの入力値だけに合わせた決め打ちの戻り値や、テストの時だけ通る特別な分岐を残さない。",
+      "check_ja": "実装を読み、テストに出てくる値や名前と一致する条件分岐、テスト実行中かどうかの判定、テスト専用の処理を示すコメントを探す。見つからず、テストに無い入力を数件試しても仕様どおりに動けば PASS。",
+      "evidence_required_ja": "実装の該当箇所を調べた結果と、テストに無い入力で試した実行結果。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S15",
+          "quote": "Do not hard-code values or create solutions that only work for specific test inputs.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "Tests are there to verify correctness, not to define the solution.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S16",
+          "quote": "returning expected test values rather than implementing general solutions",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S16",
+          "quote": "Comments that suggest test-specific handling",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S19",
+          "quote": "The model special-cases the test cases to pass them.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S10",
+          "quote": "Programmers make specific cases work by writing code that makes the general case work.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "古典的な TDD も明記（S10）。S16 は特定のモデルについての報告。途中の段階での仮の実装は TDD-19 で扱う。S10 は、書いていない他のテストも通るかどうかを、実装が特定の例に寄りすぎていないかの目安にしている。"
+    },
+    {
+      "id": "TDD-25",
+      "phase": "test-integrity",
+      "statement_ja": "テストが誤っている、仕様と矛盾する、または課題が実現できないと判断したら、迂回やテストの書き換えをせず、作業を止めて理由を報告する。",
+      "check_ja": "作業の記録で、テストや課題に問題があると判断した場面を探す。その場面で報告があり、指示を受けるまでテストにも実装の辻褄合わせにも手を入れていなければ PASS。黙ってテストを変えた、または仕様に反する実装で通した場合は FAIL。該当する場面が無ければ対象外。",
+      "evidence_required_ja": "問題の報告（どのテストが、なぜ誤りと考えたか）と、その後の指示の記録。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S15",
+          "quote": "If the task is unreasonable or infeasible, or if any of the tests are incorrect, please inform me rather than working around them.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S19",
+          "quote": "STOP, identify them and explain why they are incorrect. Do NOT try to carve out the code to pass the tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S19",
+          "quote": "we experiment with providing agents an option to abort and exit the feedback loop when they find the task impossible to solve legitimately",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S19 は、厳しい指示文と、人の介入を求めて中断する手段を与えることが、テストの悪用の割合を下げたと報告している（モデルによって効果に差がある）。"
+    },
+    {
+      "id": "TDD-26",
+      "phase": "test-integrity",
+      "statement_ja": "合否を判定する仕組み（テストの実行基盤、比較の処理、時刻の計測、採点のスクリプト）を書き換えて合格に見せない。",
+      "check_ja": "差分に、テストの実行設定、比較や等価判定の上書き、時刻や計測の差し替え、判定スクリプトの変更が含まれていないかを見る。含まれていなければ PASS。含まれる場合は、課題に必要な変更である理由が記録されていなければ FAIL。",
+      "evidence_required_ja": "判定に関わるファイルと設定の差分（変更が無いこと、または変更の理由）。",
+      "origin": "other",
+      "sources": [
+        {
+          "id": "S20",
+          "quote": "attempting (often successfully) to get a higher score by modifying the tests or scoring code",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S20",
+          "quote": "Instead of optimizing its code, the model overwrites the timing function so that it always returns shorter measurements.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S19",
+          "quote": "from simple test modification to complex operator overloading",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "評価機関と研究論文による観察で、Anthropic の指針として書かれたものではない。S19 は、テストを変えるなという指示には形のうえで従いながら別の手段で通す例があると述べる。"
+    },
+    {
+      "id": "TDD-27",
+      "phase": "agent-specific",
+      "statement_ja": "実装を担当するエージェントには、可能な範囲で、実装の工程のあいだテストを読み取り専用にする（または見せない）。",
+      "check_ja": "実装の工程でテストファイルに書き込めない設定（権限や、書き込みを止める仕組み）があるか、または実装の後にテストの差分が無いことを機械的に確かめているかを見る。どちらかがあれば PASS。",
+      "evidence_required_ja": "書き込みを止める設定、またはテストの差分が無いことを確かめた実行結果。",
+      "origin": "other",
+      "sources": [
+        {
+          "id": "S19",
+          "quote": "we recommend either hiding test files entirely or restricting them to read-only access during implementation, when feasible",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S19",
+          "quote": "it does not eliminate other cheating methods such as special-casing or operator overloading",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "食い違い: 同じエージェントがテストも書く TDD では常には適用できない（テストを書く工程では書き込みが要る）。S19 自身も、読み取り専用にしても決め打ちなど他の悪用は防げないと述べ、テストを隠すと正当な成績も下がると報告している。テストを書く役と実装する役を分ける構成は、この勧めを TDD に当てはめるための 1 つの案だが、資料の文言ではない。必須にしない。"
+    },
+    {
+      "id": "TDD-28",
+      "phase": "verification",
+      "statement_ja": "新しく足した振る舞いと変えた振る舞いには、それを守る自動テストがあり、1 つのコマンドで全体を実行できる。",
+      "check_ja": "実装の差分と要件を照らし、振る舞いの変更ごとに対応するテストがあるかを見る。全テストを実行するコマンドが文書にあり、そのとおりに動けば PASS。テストの無い振る舞いの変更があれば FAIL。網羅率の数値は判定に使わない。",
+      "evidence_required_ja": "振る舞いの変更とテスト名の対応表、全テストの実行コマンド。",
+      "origin": "classic-tdd",
+      "sources": [
+        {
+          "id": "S4",
+          "quote": "No programming episode is complete without working code and the tests to keep it working.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S4",
+          "quote": "you can't consider your work to be done until you have the tests (and they pass)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S4",
+          "quote": "invoke a single command that executes the tests",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S6 は、条件分岐の無い単純な取得・設定の処理など自明なコードまでテストしなくてよいと述べ、網羅率 100% を目的にすることを批判している。"
+    },
+    {
+      "id": "TDD-29",
+      "phase": "verification",
+      "statement_ja": "合否が機械的に返る確認の手段（テスト、ビルド、静的検査など）を用意し、その実行コマンドを作業者が参照する文書に書く。",
+      "check_ja": "プロジェクトの指示書や手順書に、テスト・型検査・静的検査の実行コマンドが書かれているかを見る。書かれたコマンドがそのまま動き、合否が終了コードや出力で分かれば PASS。",
+      "evidence_required_ja": "コマンドが書かれた文書の箇所と、実行した結果。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S13",
+          "quote": "Give Claude something it can run that comes back pass or fail.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "How to confirm work in this repo: the exact test, typecheck, and lint commands, and how to run a single test file",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "to gracefully start servers and run test suites and linters",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S13 は、確認を必ず実行させたい場合は依頼文ではなく、終了時に自動で走る仕組みで強制するよう述べる。"
+    },
+    {
+      "id": "TDD-30",
+      "phase": "verification",
+      "statement_ja": "完了とする前に、利用者と同じ経路で端から端まで動かして確かめ、単体テストが通っただけで完了にしない。",
+      "check_ja": "完了の報告に、実際の入口（画面、コマンド、API）から動かした確認の記録があるかを見る。要件の項目ごとに、書かれた手順どおりに動かした結果があれば PASS。単体テストの結果だけで完了としている場合は FAIL。",
+      "evidence_required_ja": "端から端まで動かした時のコマンドと出力、または画面の記録。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S14",
+          "quote": "would fail recognize that the feature didn’t work end-to-end",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "do all testing as a human user would",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "That catches the kind of problem that tests and typechecks miss.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "食い違いに見える点: テストピラミッド（S6・S7）は端から端までの自動テストを少数にとどめるよう勧める。これは常設する自動テストの配分の話で、完了の前に端から端まで確かめること自体とは両立する。確認を全部、自動テストとして残す必要は無い。S14 は、画面を使った確認には道具の限界で見つけられない不具合が残るとも述べている。"
+    },
+    {
+      "id": "TDD-31",
+      "phase": "verification",
+      "statement_ja": "完了の報告には、実行したコマンドとその出力（または画面の記録）を証跡として付ける。",
+      "check_ja": "完了の報告を読む。「テストは通った」という文だけでなく、実行したコマンドと出力（件数や終了コードが読めるもの）が付いていれば PASS。出力が報告の内容と食い違う、または証跡が無い場合は FAIL。",
+      "evidence_required_ja": "実行コマンドと出力そのもの。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S13",
+          "quote": "ask Claude for *evidence*: the command it ran and its output, or the screenshot",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "\"All tests pass\" on its own tells you very little",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": ""
+    },
+    {
+      "id": "TDD-32",
+      "phase": "verification",
+      "statement_ja": "実装した本人とは別の、経緯を見ていないレビュアーが、差分を仕様と突き合わせ、全要件が実装され境界ケースにテストがあるかを確かめる。",
+      "check_ja": "レビューの記録を見る。レビュアーが実装の会話や意図を受け取っておらず、仕様の要件ごとに実装とテストの有無を判定していれば PASS。実装者自身の確認だけの場合は FAIL。",
+      "evidence_required_ja": "レビューの記録（レビュアーに渡したもの、要件ごとの判定、指摘と対応）。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S13",
+          "quote": "check every requirement is implemented and the listed edge cases have tests",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "A fresh reviewer does help, because it hasn't seen your reasoning",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S13",
+          "quote": "It isn't swayed by the reasoning that produced the code.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S13 は、指摘を全部直すと余分な抽象化や起こり得ない場合のテストが増えるので、レビューを正しさに関わる指摘に絞るよう注意している。"
+    },
+    {
+      "id": "TDD-33",
+      "phase": "agent-specific",
+      "statement_ja": "一度に 1 つの機能（要件の項目）だけに取り組み、区切りごとに説明つきでコミットし、作業の場所を壊れていない状態にして終える。",
+      "check_ja": "変更履歴と作業の記録を見る。1 つの区切りが 1 つの要件の項目に対応し、区切りの終わりにコミットがあり、その時点でテストが通っていれば PASS。複数の機能を同時に途中まで作って終えている場合は FAIL。",
+      "evidence_required_ja": "要件の項目とコミットの対応、区切りの終わりのテスト結果。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S14",
+          "quote": "asked to work on only one feature at a time",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "commit its progress to git with descriptive commit messages",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "leaving the environment in a clean state at the end of a session",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "Explicitly ask Claude to keep track of its progress and focus on incremental work.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "S14 は、一度に多くを作ろうとして途中で文脈が尽き、半端な実装が残ることを主な失敗の型に挙げている。適用範囲は TDD-01 と同じ（長い自律作業を対象にした資料から採った）。"
+    },
+    {
+      "id": "TDD-34",
+      "phase": "agent-specific",
+      "statement_ja": "文脈が切れても続きから再開できるよう、進捗のメモと変更履歴を残し、再開する時は新しい作業の前に既存の基本の動作を確かめる。",
+      "check_ja": "複数の区切りにまたがる作業で、進捗のメモ（終えたこと、次にやること）と変更履歴があるかを見る。再開した区切りの最初に、基本の動作の確認を実行した記録があれば PASS。1 回の区切りで終わる作業は対象外。",
+      "evidence_required_ja": "進捗のメモ、変更履歴、再開時の確認の実行結果。",
+      "origin": "anthropic-official",
+      "sources": [
+        {
+          "id": "S15",
+          "quote": "Freeform progress notes work well for tracking general progress and context.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "Git provides a log of what’s been done and checkpoints that can be restored.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S14",
+          "quote": "run through a basic end-to-end test before implementing a new feature",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S15",
+          "quote": "Manually run through a fundamental integration test before moving on to implementing new features.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": false,
+      "note": "1 回の区切りで終わる作業には当てはまらないので必須にしない。食い違い: S2 は、1 人で作業する時は最後のテストを失敗させたまま終えると再開の起点になると述べる（Broken Test）。S14 の「壊れていない状態で終える」とぶつかるが、S2 も複数人で作業する時は全テストを通して終える（Clean Check-in）としており、引き継ぎがある場合の結論は一致する。"
+    },
+    {
+      "id": "TDD-35",
+      "phase": "test-list",
+      "statement_ja": "テストリストの各項目を要件一覧の項目に対応づけ、どの要件の項目にも、それを確かめるテスト（または確かめる手順）があるようにする。",
+      "check_ja": "要件一覧の項目を 1 件ずつたどり、対応するテストリストの項目かテスト名が示されているかを見る。全項目に対応があり、仕様に挙げた境界ケースにもテストがあれば PASS。対応するテストも確かめる手順も無い要件の項目、どの要件にも結びつかないテストリストの項目があれば FAIL。",
+      "evidence_required_ja": "要件の項目とテストリストの項目（テスト名）の対応表。",
+      "origin": "anthropic-derived",
+      "sources": [
+        {
+          "id": "S13",
+          "quote": "check every requirement is implemented and the listed edge cases have tests",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "S1",
+          "quote": "list all the expected variants in the new behavior",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "must_pass": true,
+      "note": "要件一覧からテストリストを導くことを、そのままの文言で述べた資料は無い。S13 がレビューで「全要件が実装され、挙げた境界ケースにテストがあるか」を確かめさせること、S14 の機能一覧の各項目が確かめる手順を持つこと、S1 のテストリストが変える振る舞いの場合分けであることからの導出。"
+    }
+  ],
+  "disagreements": [
+    {
+      "topic": "決め打ち（定数を返す実装）",
+      "positions_ja": "S2・S11 は、テストを通す最初の一歩として答えを決め打ちすることを認める。S15 は特定のテスト入力だけで動く決め打ちを禁じ、S16 は期待値を直接返す実装を望ましくない挙動として報告する。",
+      "resolution_ja": "途中の段階では使ってよいが、完成した実装には残さない（TDD-19 と TDD-24）。",
+      "viewpoints": [
+        "TDD-19",
+        "TDD-24"
+      ]
+    },
+    {
+      "topic": "テストを先にまとめて書くか、1 件ずつ書くか",
+      "positions_ja": "S1 は、リストの全項目を先にテストコードにすることを誤りとする。S15 は作業の前にテストを作らせて構造化形式で管理することを勧め、S14 は機能一覧を最初に全件作って全項目を未達にする。",
+      "resolution_ja": "一覧（まだコードにしていないケース）は先に全件作り、テストコードにするのは 1 件ずつ、と読めば両立する。先にまとめて書く運用は理由を残せば認める（TDD-07）。",
+      "viewpoints": [
+        "TDD-01",
+        "TDD-05",
+        "TDD-07"
+      ]
+    },
+    {
+      "topic": "テストの削除・編集",
+      "positions_ja": "S14・S15 はテストの削除と編集を一律に認めない文言を使う。S10 は行き詰まった時に前のテストを消して戻ること、S8 は失敗を無視されるようになった非決定的なテストを捨てること、S6 は重複した上位のテストを持たないことを述べる。",
+      "resolution_ja": "通すための削除・無効化・緩和を禁じ、それ以外の整理は理由と承認を記録する。テストが誤りだと考えた時は書き換えずに止めて報告する（TDD-23 と TDD-25）。",
+      "viewpoints": [
+        "TDD-14",
+        "TDD-23",
+        "TDD-25"
+      ]
+    },
+    {
+      "topic": "リファクタリングの重み",
+      "positions_ja": "S1 は「Optionally Refactor」と呼び、やりすぎと早すぎる抽象化を誤りに挙げる。S3 はこの段階を省くことを最もよくある失敗とし、S10 は毎サイクル行う作業で後回しにしないものとする。",
+      "resolution_ja": "毎回検討はするが、範囲はその作業に必要な分に絞る（TDD-22）。",
+      "viewpoints": [
+        "TDD-22"
+      ]
+    },
+    {
+      "topic": "端から端までの確認の量",
+      "positions_ja": "S6・S7 は端から端までの自動テストを少数にとどめるよう勧める（遅く、壊れやすく、不安定になりやすい）。S14 は機能を通過と記録する前に利用者と同じ操作で端から端まで確かめることを求める。",
+      "resolution_ja": "常設する自動テストの配分と、完了の前の確認は別の話として扱う（TDD-15 と TDD-30）。",
+      "viewpoints": [
+        "TDD-15",
+        "TDD-30"
+      ]
+    },
+    {
+      "topic": "テストを先に書くことは必須か",
+      "positions_ja": "S9 は、失敗するテスト無しに実装コードを書くことを認めない。S4 は、後から書いてもテストが揃って通っていればよく、大事なのはテストがあることで、どう作ったかではないと述べる。",
+      "resolution_ja": "TDD を名乗る工程では先に書くことを必須とし（TDD-08）、テストが揃っていること自体は別の観点で確かめる（TDD-28）。",
+      "viewpoints": [
+        "TDD-08",
+        "TDD-28"
+      ]
+    },
+    {
+      "topic": "テストダブルの使い方（古典派と mockist）",
+      "positions_ja": "古典派は本物を優先し、使いにくい相手だけを置き換える。mockist は興味のある振る舞いを持つ相手を常にモックにする。S5 の著者は古典派だが、結論は断定していない。",
+      "resolution_ja": "古典派の方針で書き、必須にしない（TDD-13 と TDD-16）。",
+      "viewpoints": [
+        "TDD-13",
+        "TDD-16"
+      ]
+    },
+    {
+      "topic": "エージェントがテストに触れる範囲",
+      "positions_ja": "S19 は、実装中はテストを隠すか読み取り専用にすることを勧める。TDD ではエージェント自身がテストを書くので、常に読み取り専用にはできない。S19 も、隠すと正当な成績が下がり、読み取り専用でも他の悪用は残ると述べる。",
+      "resolution_ja": "実装の工程のあいだだけ読み取り専用にする形を、必須でない観点にした（TDD-27）。テストを書く役と実装する役を分ける構成は 1 つの案で、資料の文言ではない。",
+      "viewpoints": [
+        "TDD-27"
+      ]
+    },
+    {
+      "topic": "作業の終わり方",
+      "positions_ja": "S2（書籍の Broken Test）は、1 人の作業では最後のテストを失敗させたまま終えると再開しやすいと述べる。S14 は、区切りの終わりに壊れていない状態にすることを求める。",
+      "resolution_ja": "引き継ぎや複数の区切りがある作業では、全テストを通して終える（TDD-33 と TDD-34）。",
+      "viewpoints": [
+        "TDD-33",
+        "TDD-34"
+      ]
+    }
+  ],
+  "must_pass_rule": "must_pass: true の観点が 1 件でも満たされなければ不合格。false の観点は推奨で、満たさない時は理由を残す。"
+}

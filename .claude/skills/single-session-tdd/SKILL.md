@@ -1,18 +1,20 @@
 ---
 name: single-session-tdd
-description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow を使う。"
+description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow、工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
 metadata:
   provenance: author-preference
-  version: "1.1"
+  version: "1.2"
 ---
 
 # single-session-tdd — 単一セッションTDDワークフロー
 
 3ターミナル分離(`three-agent-tdd-workflow`)を使わず、1つのClaude Codeセッションで開発を回すときのTDDプロトコル。レビューの客観性は `Agent` ツールによる別エージェント委譲(`review-gate` skill)で担保する。
 
+基本のサイクル（要件台帳への記録 → 失敗するテスト → 最小の実装 → 整理 → 証跡を付けて完了）、テストを消さない・緩めない規則、TDD の観点（`criteria/tdd-practices.json`）は `test-first-development` skill にある。この skill はその上に、工程ごとの別エージェントのゲートを足す。
+
 ## 前提条件
 - プロジェクトにテスト実行コマンドがある (`package.json` の `scripts.test`、`pytest`、`go test` 等)。無ければ最初のタスクでテスト基盤の導入を設計に含め、ユーザーに確認する。
-- `review-gate` skill が存在する (`.claude/skills/review-gate/`)。レビュアー agent は `readonly-reviewer` (`.claude/agents/readonly-reviewer.md`) が望ましいが、無くても下記のフォールバックで進める。
+- `test-first-development` skill と `review-gate` skill が存在する (`.claude/skills/test-first-development/`・`.claude/skills/review-gate/`)。レビュアー agent は `readonly-reviewer` (`.claude/agents/readonly-reviewer.md`) が望ましいが、無くても下記のフォールバックで進める。
 - `.claude/skills/review-gate/` と `.claude/agents/readonly-reviewer.md` はこの repo の構成。他の環境では同等のレビュー skill と、書き込み禁止の独立レビュアーを用意して読み替える。
 - 他プロジェクトへコピーした場合、`review-gate` と観点 JSON が無ければ先に用意する (無いままゲートを通過扱いにしない)。
 
@@ -22,11 +24,11 @@ metadata:
 
 用語: 工程名は**テスト設計**、その成果物として設計書に書く節名は**テスト戦略**。
 
-1. **仕様確認**: 仕様書・設計書の該当箇所を読み、期待される振る舞いを特定する。仕様に書かれていない・曖昧な点があれば、**実装で勝手に決めずユーザーに質問して仕様を確定させる**。仕様を書いた/変えたら → review-gate: spec
+1. **仕様確認**: 依頼の要件を test-first-development の要件台帳に原文で記録し（同 skill の手順 1。要件が 1 件で 1 回の依頼で終わる時は省いてよい）、仕様書・設計書の該当箇所を読み、期待される振る舞いを特定する。仕様に書かれていない・曖昧な点があれば、**実装で勝手に決めずユーザーに質問して仕様を確定させる**。仕様を書いた/変えたら → review-gate: spec
 2. **設計**: 設計・スキーマ・APIを書く。ここではまだゲートを回さない(テスト設計まで書いてから1回でまとめて審査する)。
 3. **テスト設計**: 設計書に機能ごとの「テスト戦略」節を書く(内容は下記)。テストコードはまだ書かない。→ review-gate: design(設計ゲートはここで**1回だけ**回し、設計とテスト戦略の節をまとめて審査する。`test_strategy` は must_pass なので、テスト設計を書く前に回すと必ずFAILする)
-4. **テスト実装(Red)**: テスト戦略どおりにテストコードを書き、実行して失敗することを確認する。**失敗ログ(コマンドと出力)を証跡として残す**。テストはプロジェクトのテストコマンド (例: `npm test` / `pytest -x`) で実行し、実行したコマンド・失敗したテスト名・失敗メッセージを、PR本文または変更計画の「Red確認」欄 (無ければ作業メモ) に貼る。→ review-gate: test(PASSしてから実装に入る)
-5. **実装(Green→Refactor)**: テストを通す最小限の実装をし、テストが通ったままコードを整理する。→ review-gate: implementation(PASSしてからコミット)
+4. **テスト実装(Red)**: テスト戦略どおりにテストコードを書き、実行して失敗することを確認する(構文・import・設定の誤りで落ちたものは Red ではない。test-first-development の手順 3)。**失敗ログ(コマンドと出力)を証跡として残す**。テストはプロジェクトのテストコマンド (例: `npm test` / `pytest -x`) で実行し、実行したコマンド・失敗したテスト名・失敗メッセージを、PR本文または変更計画の「Red確認」欄 (無ければ作業メモ) に貼る。→ review-gate: test(PASSしてから実装に入る)
+5. **実装(Green→Refactor)**: テストを通す最小限の実装をし、テストが通ったままコードを整理する。→ review-gate: implementation(PASSしてからコミット)。PASS したら、確かめたコマンドと出力を証跡にして台帳の要件を passing にする(test-first-development の手順 6)。
 6. **デプロイ前**: → review-gate: release
 
 ### テスト設計で決めること(成果物は設計書の「テスト戦略」節)
@@ -38,12 +40,10 @@ metadata:
 - **期待値とその導出**: 期待値を仕様から独立に導く(実装を動かした出力を正解として採らない)。計算を伴う値は導出過程も残す
 - **自動テストにしない範囲**: E2E・手動確認・目視に回す項目と、そうする理由
 
-禁止事項:
-- テストを書かずに実装コードを先に書き始めること。後付けテストはTDDとみなさない。
+禁止事項（テストを先に書く・Red を確かめる・機能単位で小さく回す・テストを緩めない規則は test-first-development のとおり。ここではゲートに関わるものだけを足す）:
 - テスト戦略の節がPASSしていない状態でテストコードを書き始めること。
-- Redを実行して確認しないまま実装に進むこと。失敗ログのないテストは後付けと同じ扱いにする。
+- Redの失敗ログ(コマンドと出力)を残さずに test ゲートへ進むこと。失敗ログのないテストは後付けと同じ扱いにする。
 - 自分の成果物を自分でレビューして通過扱いにすること。
-- 実装をまとめて書いてからテストをまとめて書くこと(機能単位で小さくRed→Green→Refactorを回す)。
 
 ## 使用例
 
@@ -82,4 +82,5 @@ FAILなら修正内容: 何をどう直して再レビューするか
 - この順序の強制はレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトで使う場合はこの参照を読み替える。
 
 ## 更新履歴
+- 1.2: 基本のサイクルと TDD の観点を test-first-development に移し、この skill は工程ごとのゲートを足す層にした（CR-56）。
 - 1.1: コード例を references/ に分離、ゲート報告のテンプレートと前提の注記を追加。

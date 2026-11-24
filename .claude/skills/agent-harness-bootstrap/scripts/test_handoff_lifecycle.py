@@ -725,9 +725,9 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertEqual(rc, 0, err)
         for f in (a, b, c, d):
             self.assertFalse(f.exists(), f.name)
-            self.assertTrue((self.released_dir / f.name).exists(), f.name)
+        # CR-60: close した issue の handoff は使い終わったものとして退避せず削除する
+        self.assertFalse(self.released_dir.exists())
         self.assertTrue(e.exists())
-        self.assertFalse((self.released_dir / "e.md").exists())
 
     def test_H1b_other_repo_path_is_not_candidate_and_quoted_paths_are_parsed(self):
         other = Path(tempfile.mkdtemp())
@@ -747,7 +747,7 @@ class TestReleaseCandidates(ReleaseBase):
             self.assertFalse(sp.exists())
             self.assertFalse(bt.exists())
             self.assertFalse(qt.exists())
-            self.assertTrue((self.released_dir / "with space.md").exists())
+            self.assertFalse(self.released_dir.exists())
         finally:
             shutil.rmtree(other, ignore_errors=True)
 
@@ -799,7 +799,7 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertEqual(rc, 0, err)
         self.assertFalse(h.exists())
 
-    def test_H4_untracked_goes_to_released_with_unique_name(self):
+    def test_H4_untracked_is_deleted_and_released_is_untouched(self):
         h = self.mk("a.md")
         self.released_dir.mkdir(parents=True)
         (self.released_dir / "a.md").write_text("先にあった", encoding="utf-8")
@@ -808,7 +808,7 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertEqual(rc, 0, err)
         self.assertFalse(h.exists())
         self.assertEqual((self.released_dir / "a.md").read_text(encoding="utf-8"), "先にあった")
-        self.assertEqual((self.released_dir / "a-1.md").read_text(encoding="utf-8"), body())
+        self.assertFalse((self.released_dir / "a-1.md").exists())
 
     @unittest.skipUnless(GIT, "git が無い")
     def test_H4b_git_tracked_is_deleted_and_staged(self):
@@ -824,15 +824,15 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertRegex(git(self.root, "status", "--porcelain"), r"(?m)^D  .tmp/handoffs/a.md$")
         self.assertIn("staged:", out)
 
-    def test_H4c_git_unavailable_with_git_tracked_still_moves(self):
+    def test_H4c_git_unavailable_with_git_tracked_still_deletes(self):
         self.cfg = self.mk_cfg(git_tracked=True)
         h = self.mk("a.md")
         self.issue("issues/closed/0009.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/closed/0009.md")
         self.assertEqual(rc, 0, err)
         self.assertFalse(h.exists())
-        self.assertTrue((self.released_dir / "a.md").exists())
-        self.assertIn("警告", err)
+        self.assertFalse(self.released_dir.exists())
+        self.assertIn("警告: git を呼べないので stage しない", err)
 
     def test_H3c_missing_issue_is_exit_2(self):
         rc, out, err = self.release("issues/closed/nope.md")

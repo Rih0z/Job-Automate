@@ -1,0 +1,199 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "agent-harness-bootstrap",
+  "reviewed_at": "2026-11-21T01:15:20Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "0e25c15ba00f1f7fbcac2899a231cff4499fb123edf14fd17a9a32bcb68aca32"
+      },
+      {
+        "path": "criteria/porting-reconciliation.json",
+        "sha256": "b5ef06d5d42a2adcc9596484c06162be04e77c11c25914f44508cfadf761feeb"
+      },
+      {
+        "path": "hooks-reference.md",
+        "sha256": "0d727745ba27c6d053073fd924a1262b29f9b41706e24ff5e6531cad413f6026"
+      },
+      {
+        "path": "maintainer-checklist.md",
+        "sha256": "fed878b57e6a04325bc03aae8b3e0a7d95866f7b923abfeff75edbbfffc291d1"
+      },
+      {
+        "path": "official-sources.md",
+        "sha256": "29b46a9bda8fce000fa511cb1dced303bf11e6d77dff5320fcd8758f5d3c83ea"
+      },
+      {
+        "path": "operational-knowhow-index.md",
+        "sha256": "aba313c5b8b85ba4b675b1a6dc303e56e5e9a8b2299da8b149bcf721df04d158"
+      },
+      {
+        "path": "operational-knowhow.md",
+        "sha256": "1f957b1d3c9d80de5fb9143e9363a01f4dec770d726b92bb77c8f4d3e31f75cc"
+      },
+      {
+        "path": "provenance.json",
+        "sha256": "9808d8ebbe28fa91c35eac83c76c80ceee538c0be35e0aab18b80f88f3970eb1"
+      },
+      {
+        "path": "rubric.md",
+        "sha256": "16141471742ef0b42752e7a2e6020b42dad7617e8e29ee71cd90b1fc1aa624ad"
+      },
+      {
+        "path": "scripts/contract-selfcheck.sh",
+        "sha256": "27acfd7a3b7de0d77204974f144a9bd6105810af697460a62b2083298f471819"
+      },
+      {
+        "path": "scripts/handoff-remind.sh",
+        "sha256": "62c68a358ea1443256bb9f1aad15d7d54271b147875982f12b3614392afd4566"
+      },
+      {
+        "path": "scripts/handoff-remind.test.sh",
+        "sha256": "ae3c5305c0e289d971a61774c49ad73aeacc7a164f40c5715deb662495830dbe"
+      },
+      {
+        "path": "scripts/handoff_lifecycle.py",
+        "sha256": "3a370815c1898669afbb889c2af7f22ff2b6b325462bd74292d2a08527b95bf4"
+      },
+      {
+        "path": "scripts/harness-setup-state.sh",
+        "sha256": "2027b6845a07a89d7a6c547a6fa44adf1b8587e0ae67f8fa817b0dcc36e69ff8"
+      },
+      {
+        "path": "scripts/hook-session-start-setup.sh",
+        "sha256": "fb813c613653d4be8e982ae89503bc5410e9309abe6c7a97012c30afddcf6485"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.sh",
+        "sha256": "fb79fed4e778270c0606707197cee91044bc1a223fe7538b6c62ef530de90783"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.test.sh",
+        "sha256": "fe50edb26d5784d0fa1f3506e0dfcd0d6df6c190907ab191eda7eec83d49ef23"
+      },
+      {
+        "path": "scripts/knowhow.schema.json",
+        "sha256": "16940a31ce7be38de26420f4b7bce437bfcc3935e1c3980ccf062b5ce5d6edbc"
+      },
+      {
+        "path": "scripts/knowhow_check.py",
+        "sha256": "fc5a95f407497af8243a9b348e196ff4c95ed69e691795f443d1efb76c50a35b"
+      },
+      {
+        "path": "scripts/provenance-check.sh",
+        "sha256": "43362629085f70fb5abb0e23ddbe9d7504e36085bc48b13c58efaea5d16294b9"
+      },
+      {
+        "path": "scripts/provenance-check.test.sh",
+        "sha256": "ae607b6d67c8a1e706e96546c9290af78d8ef50da5a1ad590e69aabd74bdaaec"
+      },
+      {
+        "path": "scripts/session_ledger.py",
+        "sha256": "ef53793be5bb6ee4cc15bfd5fd81f8654948b723986d6e9cd538f9a67ff4c4b4"
+      },
+      {
+        "path": "scripts/test_handoff_lifecycle.py",
+        "sha256": "543a605be6a0eb11db6edd9fbb77b253cc539e0587338a178fed777f50b277e9"
+      },
+      {
+        "path": "scripts/test_knowhow_check.py",
+        "sha256": "967a83ac6f23c0d37e13b7577ab91bc1d23fec3945dbf1357a5dc2c8cc1b1bb6"
+      },
+      {
+        "path": "scripts/test_session_ledger.py",
+        "sha256": "2aaa8a39915ecc4a03e0101d1ccc12ef454e1b144f6530944f9972fb8219e451"
+      },
+      {
+        "path": "selection-flow.md",
+        "sha256": "3718be6511d805a597c6fee4408b3d6209ded2003673abc6b5ae3473e6cadceb"
+      },
+      {
+        "path": "step7-reviewer-procedure.md",
+        "sha256": "bcb0ac59a36f0e2d7604169e0aca39ee26300848cfa2ddff4b6398332090e1b4"
+      },
+      {
+        "path": "step8-step9-output-and-verify.md",
+        "sha256": "53111d25d83717c3434156bc193439c088e6edec8bf39c23d4fd4d7ec4e52868"
+      },
+      {
+        "path": "template.md",
+        "sha256": "ee8fa5caa209d73f1038a7aa77c77f0a6c75f44818d3434a0ead13df84e13e02"
+      }
+    ],
+    "content_hash": "c32ca1c863b7289da26978ddbf43367fd7d8111091922f5bf148988925cae721"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "58ca5348fd0c2d07f382ab4ffb5d3b6d546f756d638d1df6c01b2192afa32efb"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "ab97ecb3652eee2ae",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 19
+      },
+      {
+        "id": "description",
+        "score": 19
+      },
+      {
+        "id": "instructions",
+        "score": 18
+      },
+      {
+        "id": "output",
+        "score": 19
+      },
+      {
+        "id": "practicality",
+        "score": 15
+      }
+    ],
+    "score": 90,
+    "verdict": "FAIL",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "P2",
+        "severity": "high",
+        "location": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md:240",
+        "comment": "release の説明が『追跡外は .tmp/archive/handoffs/released/ へ移す』のまま。今回の変更で release は退避せず削除する（scripts/handoff_lifecycle.py:24-25 の docstring・cmd_release の p.unlink()・SKILL.md:251）。この節は handoff 規約の正本で（step8-step9-output-and-verify.md:56）移植先の issue-workflow.md の元になるため、取り消せない削除を戻せる移動として伝える誤記になる。"
+      },
+      {
+        "criterion_id": "P3",
+        "severity": "medium",
+        "location": ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py:50",
+        "comment": "CLI_REL が移植元のパスに固定され、:714 と :821 の案内に使われるため、.claude/scripts/ に置いた移植先では存在しないパスを案内する。ref_exists（:377）も CR の照合先を .claude/skills/_shared/compliance-status.json に固定しており、移植先では issued に振り分けられない。SKILL.md:215 は hook の LEDGER の書き換えだけを指示し、script 側の調整手順が無い（ref_exists のことは provenance.json:2149 の note にしか無く、CLI_REL はどこにも書かれていない）。"
+      },
+      {
+        "criterion_id": "I1",
+        "severity": "medium",
+        "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:204",
+        "comment": "『--target は選んだ要素の script と台帳が対象に在ることを確かめる』とあるが、session-ledger の target_contract（provenance.json:2152-2186）に .claude/scripts/session_ledger.py の file_exists が無い。handoff-management には同種の検査がある（provenance.json:896, :902）。script のコピー漏れを検出できない。"
+      },
+      {
+        "criterion_id": "O1",
+        "severity": "low",
+        "location": ".claude/skills/agent-harness-bootstrap/template.md:1",
+        "comment": "任意。session-ledger の契約は CLAUDE.md に 'session-ledger' の語を要求する（provenance.json:2164）が、template に id マーカー付きのブロックが無く、SKILL.md:215 の 1 文に頼っている。"
+      },
+      {
+        "criterion_id": "S3",
+        "severity": "low",
+        "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:38",
+        "comment": "任意。参照表の『Step 8-3』は SKILL.md に存在しない小見出しを指している。"
+      }
+    ]
+  }
+}

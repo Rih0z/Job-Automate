@@ -40,6 +40,11 @@
 
 コードを書く・直す作業は 設計 → テスト設計 → テスト実装(Red) → 実装(Green→Refactor) の順で行い、各工程を別エージェントのレビューで終える（設計とテスト設計は 1 回のゲートでまとめて審査する。Red を確認していないテストは後付け扱い・自己レビューで通過扱いにしない）。手順の本体は TDD ワークフロー / レビューゲートの skill を参照。
 
+<!-- id: claude-md-requirements-midwork-capture -->
+## 作業中に届いた要望
+
+開発対象（アプリ・ライブラリ・スクリプト）の機能・改善の要望を作業中に受けたら、作業を続ける前に test-first-development の要件台帳へ原文のまま add する（台帳の既定は docs/requirements.json）。harness や運用の決まりへの要望はこの台帳に入れない。
+
 <!-- id: rules-split-progressive-disclosure -->
 ## ルール一覧
 
