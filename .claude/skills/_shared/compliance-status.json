@@ -1,6 +1,6 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-11-26",
+  "updated": "2026-11-27",
   "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連 finding の id の配列。無ければ []。新しい finding に無いと git commit の前に pre-git-ledger-gate.sh の check-new が止める）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
@@ -1424,6 +1424,24 @@
         "CR-02",
         "CR-11",
         "CR-29"
+      ]
+    },
+    {
+      "id": "CR-69",
+      "date": "2026-11-27",
+      "finding": "2026-11-27 に全 skill（68）を新しい review-skill の手順で再レビューし、全件が合格した（gate: PASS=68 BASELINE_DEBT=0）。ただし合格のまま medium の指摘が残った skill がある: it-tech-news-research, it-proposal, issue-lifecycle-tracking, model-cost-optimization-routing, multi-tenant-template-injector(2), review-implementation(2), review-chatbot-operation-design, review-blog(2 と手動 skill に『自然文で頼まれたら案内する』と書いた誤り), repo-hygiene-patrol（同じ誤り）, review-changes（AGENTS.md の説明とのずれ）, select-slop-viewpoints, slide-clarity-review, slide-japanese-review（memo-words の『〜』の実バグ）, source-verification-scan, sns-square-slides（UTF-8 モードでない Windows で試験 13 件エラー、コード修正）, server-init（Git Bash の rsync の記述が誤り）, seo-keyword-article-planner, stop-ai-slop-jp(2), three-agent-tdd-workflow(3), server-windows-standard(3), thumbnail-generation, year-end-adjustment-csv, server-automation。各指摘の本文は .claude/review-history/skill-review/<skill>/ の最新記録にある。作業中に見つけた別件: issue-lifecycle-tracking の handoff release の例が設定の無い repo で exit 2、原本 review-blog.md の満点の食い違い（105/106）、workflows/ops-management/review-ops.md の旧パス参照、skill-authoring-guide が自分を評価基準本体と書く誤り、review-gate の criteria/design.json がサーバー前提で CLI では 4 観点が N/A、公式原則カタログ（best-practices SoT）の有効期限切れ。利用者の依頼（原文）: 『datou nara konomamasusumete husaidehanaku』（AskUserQuestion の回答『全件直して通す（このまま）』）。",
+      "principles": [
+        "skills.description-key-use-case-first",
+        "verification.give-a-check-and-show-evidence"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "2026-11-27: 再レビューの全件合格の commit 352399f を push 済み。次の一手: 実バグ（slide-japanese-review の『〜』、sns-square-slides の試験の encoding、server-init の rsync）を TDD で先に直し、次に手動 skill の『案内』の文言と AGENTS.md のずれを直し、残りの medium を skill ごとに直して review-skill を通す。best-practices SoT は公式資料を取り直して期限を更新する。",
+      "related": [
+        "CR-68",
+        "CR-37",
+        "CR-48"
       ]
     }
   ],
