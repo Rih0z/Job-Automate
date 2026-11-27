@@ -1,0 +1,24 @@
+{
+  "id": "authoring.forward-slashes",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Avoid Windows-style paths",
+  "statement": "ファイルパスは Windows でも常に forward slash で書く。",
+  "quote": "Always use forward slashes in file paths, even on Windows",
+  "check": "SKILL.md のパス表記にバックスラッシュ区切りが無い",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-windows-style-paths",
+  "current_statement": "スキル内のファイル参照は Windows を含めてスラッシュ区切りで記述する。"
+}

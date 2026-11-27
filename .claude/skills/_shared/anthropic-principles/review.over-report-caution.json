@@ -1,0 +1,25 @@
+{
+  "id": "review.over-report-caution",
+  "category": "review",
+  "source": "best-practices",
+  "section": "Review against your spec",
+  "statement": "『問題を探せ』と言われたレビュアは健全な成果物でも何か報告する。全部直すと過剰な抽象化や起こり得ないケースのテストが増えるので、correctness に関わる gap だけを報告させ、style は skip する。",
+  "quote": "report gaps that affect correctness and skip style",
+  "check": "レビュー依頼文に『correctness / 明示要件に関わる gap のみ findings、他は optional』が含まれている（rubric 35）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "review-skill",
+    "skills-audit",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#review-against-your-spec",
+  "current_statement": "仕様との差異や正確性に関わる欠落を確認させ、スタイルの指摘は依頼から外す。"
+}

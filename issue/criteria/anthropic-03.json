@@ -1,0 +1,31 @@
+{
+  "issue_id": "anthropic-03",
+  "phase": "B",
+  "depends_on": [
+    "anthropic-01"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "review-skill",
+    "harness-compliance-audit",
+    "skills-audit"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "現行レコードと旧レコードの扱い、判定に影響するフィールド、更新競合時の扱いを決める。",
+    "apply": "使用した原則と採点設定の内容ハッシュを保存し、ゲートと記録保存時に照合する。"
+  },
+  "review": {
+    "criterion_id": "anthropic-03.acceptance",
+    "acceptance": "関連原則の変更で対象だけが再レビューになる。日付のみ・無関係な原則の変更では有効性が変わらず、旧形式は履歴として読める。レビュー中の基準変更も検出する。",
+    "source_url": "https://code.claude.com/docs/en/skills",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

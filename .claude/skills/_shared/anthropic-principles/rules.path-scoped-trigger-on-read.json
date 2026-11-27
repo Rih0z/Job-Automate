@@ -1,0 +1,23 @@
+{
+  "id": "rules.path-scoped-trigger-on-read",
+  "category": "rules",
+  "source": "memory",
+  "section": "Path-specific rules",
+  "statement": "paths 付き rules は、Claude が一致するファイルに Read / Write / Edit ツールを使った時に読み込まれる（単一ファイルへの cat / head 等の Bash による読み取りも含む）。常時ではなくツール使用で発火する仕様であり不具合ではない。paths 付き rule を @import すると常時読み込みになり path-scope の意味が消える。",
+  "quote": "A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file.",
+  "check": "path-scope の発火条件を『既知の不具合』として扱っていない。paths 付き rule を @import していない",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/memory#path-specific-rules",
+  "current_statement": "Read、Write、Edit が一致するファイルに触れたときに読み込む。読み取りとして扱われる Bash コマンドでも読み込む。相対パターンの基準はプロジェクト側とユーザー側で異なる。"
+}

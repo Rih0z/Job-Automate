@@ -1,0 +1,26 @@
+{
+  "id": "tools.input-examples",
+  "category": "tools",
+  "source": "define-tools",
+  "section": "Providing tool use examples",
+  "statement": "description を優先し、パラメータが複雑な tool だけ input_examples を足す。例 1 つで約 100〜200 tokens 増えるので、1 tool あたり 1〜5 例に抑える。",
+  "quote": "Prioritize descriptions, but consider using `input_examples` for complex tools.",
+  "check": "input_examples が複雑な tool に限られ、1 tool あたり 5 例以内",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "api"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#providing-tool-use-examples",
+  "additional_section_urls": [
+    "https://www.anthropic.com/engineering/advanced-tool-use"
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "schema": "tool-and-description-rules/v1",
+  "updated": "2026-11-26",
+  "purpose": "tool・skill・subagent・MCP の『数』と『description の書き方』の基準を 1 か所にまとめた統一ルール。数値・判定方法・既存の記述との対応をここに置き、公式の根拠（逐語の引用・節の URL）は anthropic-principles/ の原則 ID で参照する（根拠を 2 か所に持たない）。",
+  "how_to_use": [
+    "skill・subagent・tool を作る、直す、監査する時は rules[] を上から当てはめる。数値は threshold を使い、ほかのファイルに数値を書く時は本ファイルの rule ID を併記する。",
+    "normativity が official-limit は仕様上の上限で、超えると切れる・読まれない。official-recommendation は公式の推奨。official-derived は公式の推奨を別の対象（tool の推奨を skill に、など）へ当てはめたもので、公式に直接の記述は無い。operator は公式に数値・記述の無い運用者の目安。公式と食い違う時は公式を優先する。",
+    "根拠を確かめる時は principles[] の ID で .claude/skills/_shared/anthropic-principles/<ID>.json を読む（quote と section_url がある）。",
+    "公式の記述が変わった疑いがある時は sources[] を取り直し、principle を直してから本ファイルの threshold をそろえる。"
+  ],
+  "evidence_sot": ".claude/skills/_shared/anthropic-principles/",
+  "sources": [
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/advanced-tool-use",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://agentskills.io/specification",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/skills",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/mcp",
+      "fetched": "2026-11-26"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/costs",
+      "fetched": "2026-11-26"
+    }
+  ],
+  "rules": [
+    {
+      "id": "TD-01",
+      "target": "skill",
+      "aspect": "description の長さ（仕様）",
+      "rule": "description は 1〜1,024 文字。XML タグ（山括弧）を含めない。name は 64 文字以内の小文字・数字・ハイフン。claude.ai・API・他の agent に配る skill の上限。Claude Code だけで使う skill の上限は TD-02 だが、配る可能性があるなら TD-01 も守る。",
+      "threshold": {
+        "max": 1024,
+        "unit": "chars"
+      },
+      "normativity": "official-limit",
+      "principles": [
+        "skills.description-spec-limits",
+        "skills.body-length-guideline"
+      ],
+      "check": "frontmatter の description の文字数が 1,024 以下で、< と > を含まない",
+      "applies_to": [
+        "claude-ai",
+        "api",
+        "portable"
+      ]
+    },
+    {
+      "id": "TD-02",
+      "target": "skill",
+      "aspect": "skill 一覧での 1 件の上限（Claude Code）",
+      "rule": "Claude Code の一覧では description と when_to_use の合計が 1,536 文字で切られる（skillListingMaxDescChars で変更可）。主用途を先頭に置き、切れても判定に要る語が残るようにする。",
+      "threshold": {
+        "max": 1536,
+        "unit": "chars",
+        "measure": "description + when_to_use"
+      },
+      "normativity": "official-limit",
+      "principles": [
+        "skills.frontmatter-fields",
+        "skills.description-key-use-case-first"
+      ],
+      "check": "description と when_to_use の文字数の合計が 1,536 以下。先頭の 1 文が主用途",
+      "applies_to": [
+        "claude-code"
+      ]
+    },
+    {
+      "id": "TD-03",
+      "target": "skill",
+      "aspect": "description の中身",
+      "rule": "主用途を先頭に置き、何をするか・いつ使うか（利用者が自然に言う trigger 語、対象のファイル形式・領域名）の両方を書く。三人称（日本語は主語を省いた常体・体言止めで可とするのは operator の解釈）。『文書を手伝う』のような曖昧な一般語だけの書き方をしない。",
+      "threshold": null,
+      "normativity": "official-recommendation",
+      "principles": [
+        "skills.description-key-use-case-first",
+        "skills.description-specific-keywords",
+        "authoring.third-person-description"
+      ],
+      "check": "先頭が主用途、trigger 語と対象の固有の語がある、一人称・二人称が無い"
+    },
+    {
+      "id": "TD-04",
+      "target": "skill",
+      "aspect": "使わない場面（境界）",
+      "rule": "trigger の語が近い別の skill がある時は、description に『使わない場面』と代わりの skill 名を書いて境界を示す。近い skill が無ければ書かなくてよい。",
+      "threshold": null,
+      "normativity": "official-derived",
+      "basis": "tool の description は『いつ使わないか』と他の tool との境界を含めるという公式の推奨（tools.description-detailed）を skill に当てはめたもの。skills docs は発動しすぎる時に description をより具体的にするとしている。",
+      "principles": [
+        "tools.description-detailed",
+        "skills.description-specific-keywords"
+      ],
+      "check": "trigger の語が重なる skill の組で、互いの description に相手の名前と使い分けがある"
+    },
+    {
+      "id": "TD-05",
+      "target": "skill",
+      "aspect": "description の長さ（運用の目安）",
+      "rule": "description は短いほど一覧の予算を使わない。公式の目安は skill 1 件の metadata が約 100 tokens。trigger の語と境界を落とさない範囲で短くし、手順・観点・経緯は本文や references/ に移す。250 文字は本リポジトリの運用の目安で、超えても違反ではない（CR-02）。",
+      "threshold": {
+        "target": 250,
+        "unit": "chars",
+        "note": "operator の目安。公式の数値は ~100 tokens per skill（metadata 全体）"
+      },
+      "normativity": "operator",
+      "principles": [
+        "skills.metadata-token-estimate",
+        "skills.listing-budget",
+        "skills.progressive-disclosure"
+      ],
+      "check": "description に、手順・採点の観点・版の履歴・issue 番号など、選ぶ時に要らない情報が入っていない"
+    },
+    {
+      "id": "TD-06",
+      "target": "skill",
+      "aspect": "skill の数と一覧の予算（Claude Code）",
+      "rule": "skill の一覧は毎 turn context に載り、予算は context window の 1%。超えると使う頻度の低い skill から description が落ちる（名前は残る）。model-invocable な skill の description の合計を予算に収める。手段は、重なる skill の統合（TD-07）、手で呼ぶだけの skill への disable-model-invocation: true、優先度の低い skill の skillOverrides の name-only、使っていない skill の削除。user-invocable: false は / メニューから隠すだけで description は context に残る。",
+      "threshold": {
+        "budget_fraction_of_context": 0.01,
+        "unit": "context window",
+        "note": "skillListingBudgetFraction / SLASH_COMMAND_TOOL_CHAR_BUDGET で変更可"
+      },
+      "normativity": "official-limit",
+      "principles": [
+        "skills.listing-budget",
+        "skills.side-effect-workflows-manual"
+      ],
+      "check": "/doctor で一覧の context の費用と大きい項目を見る。/skill-doctor で使っていない skill を探す。session の skill 一覧で description の無い（名前だけの）項目が出ていれば予算を超えている"
+    },
+    {
+      "id": "TD-07",
+      "target": "skill",
+      "aspect": "重なる skill の統合",
+      "rule": "同じ領域の参照先へ案内するだけの skill や、trigger の語が重なる skill が複数ある時は、1 つの skill にまとめ、領域ごとの中身は references/ のファイル（SKILL.md から 1 段）に分ける。統合後の description には、統合前の各 skill の trigger の語を残す（TD-01 の 1,024 文字に収める）。",
+      "threshold": null,
+      "normativity": "official-derived",
+      "basis": "公式は tool について『関連する操作は少数にまとめる・重なる tool はエージェントの邪魔になる』とし、skill については progressive disclosure（詳細は別ファイルへ 1 段）と一覧の予算を定めている。skill の統合の数値基準は公式に無い。",
+      "principles": [
+        "tools.consolidate-fewer-distinct",
+        "skills.progressive-disclosure",
+        "authoring.references-one-level-deep",
+        "skills.listing-budget"
+      ],
+      "check": "本文が他のファイルへの案内だけの skill が、同じ領域で複数無い。trigger の語が重なる skill の組が無い（重なるなら TD-04 で境界がある）"
+    },
+    {
+      "id": "TD-08",
+      "target": "subagent",
+      "aspect": "description",
+      "rule": "subagent の description は、委任先が 1 つに決まるほど具体的に書き、他の subagent と重ねない。積極的に委任させたい時は『use proactively』等を入れる。詳細は本文（system prompt）に置く。組込み以外の subagent の description の合計が 15,000 tokens を超えると起動時に警告が出る。",
+      "threshold": {
+        "max_total": 15000,
+        "unit": "tokens",
+        "measure": "組込み以外の subagent の description の合計"
+      },
+      "normativity": "official-recommendation",
+      "principles": [
+        "subagents.description-routing",
+        "subagents.frontmatter-fields-and-name-rules"
+      ],
+      "check": "subagent の description が互いに重ならない。合計が 15,000 tokens 未満"
+    },
+    {
+      "id": "TD-09",
+      "target": "subagent",
+      "aspect": "tool の数",
+      "rule": "subagent の tool は tools（allowlist）か disallowedTools で役割に要るものだけに絞る（省略すると全 tool を継承する）。数の目安として 1 subagent 4〜5 個・単一の役割にし、異なる専門領域は対象単位で別の subagent に分ける（この数値は運用者の目安）。",
+      "threshold": {
+        "target": "4-5",
+        "unit": "tools per subagent",
+        "note": "operator の目安。公式は数値を定めず『必要な権限だけ』とする"
+      },
+      "normativity": "operator",
+      "principles": [
+        "subagents.limit-tools-to-enforce",
+        "subagents.frontmatter-fields-and-name-rules"
+      ],
+      "check": "書き込みを禁じたい subagent に tools / disallowedTools がある。1 subagent が異なる専門領域の tool を抱えていない"
+    },
+    {
+      "id": "TD-10",
+      "target": "tool",
+      "aspect": "description（API の tools 定義・自作 MCP server）",
+      "rule": "tool の description は 1 tool あたり少なくとも 3〜4 文。何をするか、いつ使うか・使わないか、各パラメータの意味と挙動への影響、注意点と制限（返さない情報など）を書く。パラメータ名は曖昧にしない（user でなく user_id）。複雑な tool だけ input_examples を 1〜5 例添える。",
+      "threshold": {
+        "min_sentences": 3,
+        "max_input_examples": 5
+      },
+      "normativity": "official-recommendation",
+      "principles": [
+        "tools.description-detailed",
+        "tools.input-examples"
+      ],
+      "check": "各 tool の description が 3 文以上で、使わない時と注意点が書かれている。input_examples が 5 例以内"
+    },
+    {
+      "id": "TD-11",
+      "target": "tool",
+      "aspect": "tool の数",
+      "rule": "tool は少なく・目的が重ならないようにし、関連する操作は action パラメータ等で 1 つにまとめる。複数サービスの tool には接頭辞を付ける。常時載る tool が 30〜50 個を超えると選ぶ精度が落ちる。10 個以上、または定義が 10k tokens を超えるなら tool search（遅延読み込み）を使い、よく使う 3〜5 個だけ遅延させない。",
+      "threshold": {
+        "degrades_above": "30-50",
+        "tool_search_from": 10,
+        "tool_search_from_tokens": 10000,
+        "keep_non_deferred": "3-5"
+      },
+      "normativity": "official-recommendation",
+      "principles": [
+        "tools.consolidate-fewer-distinct",
+        "tools.namespacing",
+        "tools.count-threshold-tool-search"
+      ],
+      "check": "常時載る tool の数と定義の tokens を数え、閾値を超えていれば tool search を使っている"
+    },
+    {
+      "id": "TD-12",
+      "target": "mcp",
+      "aspect": "MCP server の数と description（Claude Code）",
+      "rule": "Claude Code は既定で MCP tool を遅延させ、起動時は tool 名と server instructions だけを載せる。server instructions と先に載る tool の description は 4,096 文字、tool search で読む description は 16,384 文字で切られるので要点を先頭に置く。alwaysLoad は毎 turn 要る少数の tool だけ。CLI で済む操作に MCP server を常時登録せず、使っていない server は無効にする。",
+      "threshold": {
+        "max_upfront": 4096,
+        "max_deferred": 16384,
+        "unit": "chars",
+        "tool_search_auto_threshold": "context の 10%"
+      },
+      "normativity": "official-limit",
+      "principles": [
+        "mcp.tool-search-and-description-limits",
+        "mcp.prefer-cli-disable-unused",
+        "authoring.mcp-fully-qualified-names"
+      ],
+      "check": "自作 MCP server の instructions と各 tool の description が 4,096 文字以内で要点が先頭。/mcp で使っていない server が無効",
+      "normativity_detail": "4,096 / 16,384 文字は official-limit。CLI を優先する・使っていない server を無効にする・alwaysLoad を少数にするは official-recommendation"
+    }
+  ],
+  "reconciliation": [
+    {
+      "where": ".claude/skills/skill-authoring-guide/SKILL.md（3. YAML フロントマターの表）",
+      "value": "description は 1024 文字以下",
+      "rule": "TD-01",
+      "result": "一致（配布用 Agent Skills の上限）"
+    },
+    {
+      "where": ".claude/skills/harness-compliance-audit/reference/checks.json・skill-authoring-guide の 6 節",
+      "value": "description + when_to_use 1,536 文字",
+      "rule": "TD-02",
+      "result": "一致（Claude Code の一覧の上限。TD-01 とは別の上限）"
+    },
+    {
+      "where": ".claude/skills/_shared/compliance-status.json の CR-02",
+      "value": "description 250 文字の目安",
+      "rule": "TD-05",
+      "result": "operator の目安として残す。公式の数値ではないので違反として扱わない"
+    },
+    {
+      "where": "AGENTS.md（エージェント設計の原則）・agent-harness-bootstrap の operational-knowhow.md・provenance.json（agent-design-tool-scope-limit）・step8-step9-output-and-verify.md",
+      "value": "1 エージェントの tool は 4〜5 個",
+      "rule": "TD-09",
+      "result": "operator の目安として残す。公式は subagent の tool の数値を定めない。API・MCP の tool の数は TD-11（30〜50 個で精度が落ちる、10 個以上で tool search）"
+    },
+    {
+      "where": "workflows/software-development/skills-building-guide.md",
+      "value": "description は 1024 文字以下",
+      "rule": "TD-01",
+      "result": "一致（配布用 Agent Skills の上限）"
+    },
+    {
+      "where": ".claude/skills/harness-compliance-audit/scripts/harness_check.sh",
+      "value": "1536 文字の検査",
+      "rule": "TD-02",
+      "result": "一致（Claude Code の一覧の上限）"
+    }
+  ]
+}

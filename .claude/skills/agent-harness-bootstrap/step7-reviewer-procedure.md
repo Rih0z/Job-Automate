@@ -5,7 +5,7 @@ SKILL.md の Step 7 から分離。別エージェントに渡す前に参照す
 ## 目次
 
 - レビュアが必ず実施すること
-- レビュアに渡すもの（2 点のみ）
+- レビュアーへの入力
 - 合格基準
 - 不合格時
 
@@ -13,13 +13,15 @@ SKILL.md の Step 7 から分離。別エージェントに渡す前に参照す
 
 レビュアが必ず実施すること（= review skill が内包する評価手順）:
 
-1. **YOU MUST** `WebFetch` で `https://code.claude.com/docs/en/best-practices` を取得する（記憶ベースで判定しない）。冒頭に取得日時と主要原則の引用を出力する
+1. `WebFetch` で渡された公式原則の節を取得する。旧配布で項目別ファイルが無い場合は [Best practices](https://code.claude.com/docs/en/best-practices) と [Memory](https://code.claude.com/docs/en/memory) を取得する。hook または settings が対象の場合は対応する公式リファレンスも取得する。冒頭に取得日時と出典を出力する
 2. 公式 Include/Exclude / 行の要否判定基準 / 配置場所 / `@import` / rules の frontmatter と load タイミング / emphasis に対し 1 項目ずつ Y/N 評価
 3. 採用した rules ファイルが実在するか・条番号が通し管理されているかを Read で確認
 4. 公式該当箇所と生成 CLAUDE.md 該当行を並べて示す
 
-レビュアに渡すもの（**2 点のみ**）: ① レビュー対象の**完全パス**（絶対パス。中身はインライン貼付せずレビュアが自分で Read する）② 適用する **レビュー用 skill / コマンド名**。Step 0 を経た生成では、対象の `.claude/harness-selection.json` の完全パスを①に含める（レビュアはこれを読んで非選択要素の項目を opt-out 判定し、非選択要素の混入を N と判定する）。渡さないもの: ファイル中身のインライン貼付・本スキルの生成手順（Step 0〜6・8）・生成過程・会話履歴。対象プロジェクトに CLAUDE.md レビュー用の skill / コマンドが無い場合は、②の代わりに**上記「レビュアが必ず実施すること」の 4 項目（公式 URL を含む）をそのままレビュー指示として渡す**（これだけが本スキルからレビュアへ渡してよい部分）。
+レビュアーにはレビュー対象、選択記録、ルーブリック、該当する原則ファイルの絶対パスを渡す。対象プロジェクトに CLAUDE.md レビュー用の skill があればそのパスも渡す。レビュアーは非選択要素を opt-out として扱い、非選択要素が生成物に混入した場合は N と判定する。会話履歴・生成過程・対象の本文は渡さない。旧配布では公式 URL と上記の実施事項を直接渡す。
 
-合格基準: 公式項目全 Y、かつ `rubric.md` の全項目も Y（部分合格・点数換算はしない。Step 5 と同一基準・opt-out 判定も同一）、かつ冒頭で WebFetch 取得日時引用がある。WebFetch を試みていないレビューは無効で、再依頼する。取得に失敗した時の扱いは `SKILL.md` の「エラー時の対処」と同じ（`fetched` が `max_age_days` 以内なら「公式現行版との突合未実施」と明記したレビューを有効とし、超過なら取得できるまで中断する）。
+合格基準は公式項目とルーブリックの全項目が Y で、公式根拠が原則 ID、節 URL、対象行に紐づいていること。旧配布で項目 ID が無い場合は URL と対象行を記録する。WebFetch を試みていない場合は再依頼する。取得失敗時は `SKILL.md` の鮮度条件に従う。
+
+項目別カタログがある場合は移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind claude-md` を実行する。rules を生成した場合は `--kind rules` を追加する。hook を生成した場合は `--kind hooks`、settings を変更した場合は `--kind settings` で追加解決する。解決できない場合は判定を保留する。
 
 不合格時: 修正して再レビュー。**3 回 FAIL で中断・ユーザーに報告**。対象で `issue-lifecycle` が選択済みなら `issues/open/[YYYY-MM-DD]-claude-md-generation.md` に起票し、非選択なら起票せず報告のみ（非選択要素のディレクトリを本スキル自身が作らない）。

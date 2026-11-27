@@ -1,0 +1,34 @@
+{
+  "criterion_id": "anthropic-01.acceptance",
+  "scope": "independent representative static review",
+  "checks": [
+    {
+      "id": "skills.side-effect-workflows-manual",
+      "verdict": "pass",
+      "location": ".claude/skills/review-skill/SKILL.md:8",
+      "source": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+      "reason": "Manual invocation for the workflow that saves review records."
+    },
+    {
+      "id": "skills.allowed-tools-is-preapproval",
+      "verdict": "pass",
+      "location": ".claude/skills/review-skill/SKILL.md:9",
+      "source": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+      "reason": "Tool list provides invocation-time approvals. Reviewer selection is specified separately at line 30."
+    },
+    {
+      "id": "rules.paths-only-frontmatter",
+      "verdict": "pass",
+      "location": "issue/criteria/fixtures/anthropic-01/rule.md:2",
+      "source": "https://code.claude.com/docs/en/memory#rule-frontmatter-reference",
+      "reason": "Only frontmatter field is paths, with glob list at line 3."
+    },
+    {
+      "id": "rules.path-scoped-trigger-on-read",
+      "verdict": "pass",
+      "location": "issue/criteria/fixtures/anthropic-01/rule.md:3",
+      "source": "https://code.claude.com/docs/en/memory#path-specific-rules",
+      "reason": "Static scope if installed as .claude/rules/api-tests.md. Matching and nonmatching tool events were not observed."
+    }
+  ]
+}

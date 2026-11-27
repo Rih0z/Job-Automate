@@ -1,0 +1,22 @@
+{
+  "id": "hooks.shell-profile-echo",
+  "category": "hooks",
+  "source": "hooks-guide",
+  "section": "Hook JSON has no effect",
+  "statement": "shell form の hook では shell profile の無条件 echo が stdout の先頭に混ざり、JSON として解釈されなくなることがある（Git Bash も profile を読む）。",
+  "quote": "something else writes to stdout first, usually an unconditional `echo` in your shell profile",
+  "check": "JSON を返す hook テンプレートが profile 出力の混入に触れている、または exec form を使っている",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks-guide",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks-guide#shell-profile-output-before-the-json",
+  "current_statement": "非対話シェルでも設定次第でプロファイルの出力が JSON より先に stdout に混ざる。非同期でない hook では先頭が開き波括弧でない出力をプレーンテキストとして扱う。"
+}

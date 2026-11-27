@@ -1,0 +1,24 @@
+{
+  "id": "review.writer-reviewer-separate-sessions",
+  "category": "review",
+  "source": "best-practices",
+  "section": "Run sessions in parallel",
+  "statement": "新しい context は自分が書いたコードへのバイアスを持たないのでレビュー品質が上がる。Writer と Reviewer を別セッション（または subagent）に分ける。",
+  "quote": "A second session is also the easiest independent reviewer you can get.",
+  "check": "自己レビューで合格判定していない（別 subagent か別セッションでレビュー）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+  "current_statement": "実装経緯を見ていない別セッションにレビューを任せる。"
+}

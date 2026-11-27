@@ -1,0 +1,24 @@
+{
+  "id": "authoring.avoid-too-many-options",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Avoid offering too many options",
+  "statement": "選択肢を並べすぎず、既定の 1 つを示して例外時の代替だけを添える。",
+  "quote": "Avoid offering too many options",
+  "check": "手段の列挙だけで既定が無い箇所が無い",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-offering-too-many-options",
+  "current_statement": "通常使う方法を明示して、必要な例外にだけ代替手段を示す。"
+}

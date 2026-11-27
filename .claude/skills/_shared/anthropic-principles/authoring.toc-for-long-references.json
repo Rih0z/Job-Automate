@@ -1,0 +1,24 @@
+{
+  "id": "authoring.toc-for-long-references",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Structure longer reference files with table of contents",
+  "statement": "100 行を超える参照ファイルは先頭に目次を置き、部分読みでも全体の範囲が分かるようにする。",
+  "quote": "For reference files longer than 100 lines, include a table of contents at the top",
+  "check": "skill 配下の 100 行超の参照ファイル（README を除く）に目次がある（harness_check S12）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+  "current_statement": "100行を超える参照ファイルは冒頭に目次を置き、部分読みでも構成が分かるようにする。"
+}

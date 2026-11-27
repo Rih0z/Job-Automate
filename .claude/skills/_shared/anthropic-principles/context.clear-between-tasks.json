@@ -1,0 +1,22 @@
+{
+  "id": "context.clear-between-tasks",
+  "category": "context",
+  "source": "best-practices",
+  "section": "Steer the session",
+  "statement": "無関係なタスクの間で /clear する。同じ問題を 2 回以上訂正したら、失敗した試行で汚れた context を捨てて学んだことを盛り込んだ新しいプロンプトで始める。",
+  "quote": "write a better prompt instead of a third",
+  "check": "大タスク完了時に /clear を促す運用があり、引継ぎ情報が別ファイル（handoff 採用時）か最終報告に残る",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#steer-the-session",
+  "current_statement": "無関係な作業の間や、同じ点を二度訂正しても誤りが残る場合は /clear を使い、学んだ内容を次の依頼に反映する。"
+}

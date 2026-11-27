@@ -20,6 +20,7 @@ HISTORY_REL = ".claude/review-history/skill-review"
 LEDGER_REL = HISTORY_REL + "/baseline-unreviewed.json"
 CRITERIA_REL = SKILLS_REL + "/review-skill/criteria/skill-quality.json"
 SOT_REL = SKILLS_REL + "/_shared/anthropic-best-practices.json"
+CATALOG_REL = SKILLS_REL + "/_shared/anthropic-principles"
 SCHEMA_REL = SKILLS_REL + "/_shared/skill-review-record.schema.json"
 SETTINGS_REL = ".claude/settings.json"
 MD_REL = "workflows/software-development/review-skill.md"
@@ -46,6 +47,71 @@ NESTED_REQUIRED = {
 _TIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 SEVERITIES = ("high", "medium", "low")
+
+
+def catalog_module():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "_shared" / "scripts"))
+    try:
+        import anthropic_catalog
+    finally:
+        sys.path.pop(0)
+    return anthropic_catalog
+
+
+def principle_manifest(root):
+    directory = Path(root) / CATALOG_REL
+    if not directory.is_dir():
+        return None
+    return catalog_module().review_manifest(directory, Path(root) / CRITERIA_REL)
+
+
+def same_principles(snapshot, current):
+    if not isinstance(snapshot, list) or len(snapshot) != len(current):
+        return False
+    by_id = {entry["id"]: entry for entry in current}
+    for old in snapshot:
+        if not isinstance(old, dict) or not isinstance(old.get("id"), str):
+            return False
+        new = by_id.pop(old["id"], None)
+        digest = "judgment_sha256" if "judgment_sha256" in old else "sha256"
+        if new is None or any(old.get(key) != new[key] for key in ("source_url", digest)):
+            return False
+    return not by_id
+
+
+def principle_evidence_error(result, manifest, skill, files, root=None):
+    expected = {entry["id"]: entry["source_url"] for entry in manifest["principles"]}
+    entries = result.get("principle_evidence") if isinstance(result, dict) else None
+    if not isinstance(entries, list):
+        return "principle_evidence が必要"
+    seen = set()
+    lines_by_file = {}
+    prefix = f"{SKILLS_REL}/{skill}/"
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return "principle_evidence の項目が不正"
+        identifier = entry.get("id")
+        location = entry.get("location")
+        if (
+            not isinstance(identifier, str) or identifier in seen or identifier not in expected
+            or entry.get("source_url") != expected[identifier]
+            or not isinstance(location, str) or not re.fullmatch(r".+:[1-9]\d*", location)
+        ):
+            return "principle_evidence の ID・出典・根拠行が不正"
+        path, _, line = location.replace("\\", "/").rpartition(":")
+        if path.startswith(prefix):
+            path = path[len(prefix):]
+        if path not in files:
+            return "principle_evidence の根拠が対象ファイルにない"
+        if root is not None:
+            if path not in lines_by_file:
+                lines_by_file[path] = len((root / prefix / path).read_bytes().splitlines())
+            if int(line) > lines_by_file[path]:
+                return "principle_evidence の根拠行が対象ファイルの範囲外"
+        seen.add(identifier)
+    if seen != expected.keys():
+        return "principle_evidence に未判定の ID がある"
+    return None
 
 
 def reconfigure_stdio():

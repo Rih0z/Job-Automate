@@ -1,6 +1,6 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-11-20",
+  "updated": "2026-11-26",
   "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連 finding の id の配列。無ければ []。新しい finding に無いと git commit の前に pre-git-ledger-gate.sh の check-new が止める）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
@@ -442,6 +442,22 @@
       "cr": null,
       "note": ""
     },
+    "mcp.prefer-cli-disable-unused": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": "CR-68",
+      "note": "TD-12。運用者の環境の MCP 登録は repo 外"
+    },
+    "mcp.tool-search-and-description-limits": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは MCP server を持たない。TD-12 に基準として載せた"
+    },
     "memory.auto-memory-limits": {
       "status": "not-applicable",
       "evidence": [],
@@ -598,6 +614,22 @@
       "cr": "CR-02",
       "note": "機械検査 S06 で『いつ使うか』を検査。description の長さの整理は backlog（CR-02）"
     },
+    "skills.description-spec-limits": {
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "TD-01。2026-11-26 の計測で 1,024 文字を超える description は 0 件"
+    },
+    "skills.description-specific-keywords": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": "CR-68",
+      "note": "TD-03。各 skill の点検は CR-68"
+    },
     "skills.dynamic-context-and-arguments": {
       "status": "adopted",
       "evidence": [
@@ -623,6 +655,22 @@
       ],
       "cr": null,
       "note": ""
+    },
+    "skills.listing-budget": {
+      "status": "backlog",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": "CR-68",
+      "note": "TD-06。2026-11-26、この repo の session で skill 一覧の一部が名前だけで表示された（予算超過の兆候）。model-invocable な 53 skill の description+when_to_use の合計は約 23,900 文字。対処は CR-68"
+    },
+    "skills.metadata-token-estimate": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": "CR-68",
+      "note": "TD-05。description の長さの点検は CR-68"
     },
     "skills.nested-and-live-reload": {
       "status": "adopted",
@@ -681,6 +729,14 @@
       "cr": null,
       "note": ""
     },
+    "subagents.description-routing": {
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "TD-08。.claude/agents/ の subagent は少数で description が重ならない"
+    },
     "subagents.frontmatter-fields-and-name-rules": {
       "status": "adopted",
       "evidence": [
@@ -698,6 +754,46 @@
       ],
       "cr": null,
       "note": ""
+    },
+    "tools.consolidate-fewer-distinct": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": "CR-68",
+      "note": "TD-07（skill の統合）・TD-11（tool の数）に反映。このリポジトリの skill の重なりの棚卸しは CR-68"
+    },
+    "tools.count-threshold-tool-search": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは API の tools 定義を持たない。TD-11 に基準として載せた"
+    },
+    "tools.description-detailed": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは API の tools 定義を持たない。MCP server を作る時の基準として TD-10 に載せた"
+    },
+    "tools.input-examples": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは API の tools 定義を持たない。TD-10 に基準として載せた"
+    },
+    "tools.namespacing": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは自作 tool を持たない。TD-11 に基準として載せた"
     },
     "verification.gate-strength": {
       "status": "adopted",
@@ -1244,6 +1340,90 @@
       "note": "出力した形を引数でも受け付けるか、出力を受け付ける形にそろえる。テストを先に書き、skill を変えたら review-skill を通す。",
       "related": [
         "CR-60"
+      ]
+    },
+    {
+      "id": "CR-63",
+      "date": "2026-11-25",
+      "finding": "アーキテクチャの概要や構成図・データフロー図・フローチャートで仕組みが分かる文書を整える skill が無く、文書整備の重要な観点も出典つきの構造化データになっていない。利用者の依頼（原文。ローマ字入力のまま。別のローカル repo の名前だけ伏せた）: 『dokyumennto sakusei no skills wo kyoukasitai. anrhtopic ya openai nadode huro-tya-to ya tekisetuna gijutu keino zuwo kaki a-kitekutya no gaiyou ga rikaidekiruyouna dockyumento seibi skilsl ha totonotteiru? torikonndehosii. mata 〈別のローカル repo〉 delirekutoriniaru dokyumento zuwo sakuseisuru toiu issue to kannrensite tukutta dokyumennto seibi sukills mo awasete minaositehosii. dokyumennto seibinioite juuyouna kanntenha json keisiki de hozonnsitehosii. sinnrai dekiriu jouhougennkara dokyumennto seibino besuto purekutleisu wo kakiatumetei .json keisikide hozonnsitutu tugini ikasite』 / 『mosi anrhtopic ya open ai ni dokyumento seibi no skils ga arunara torikonde iitokoro dake bassuisitehosii』 / 『docs saitekikano besuto purakutelisu wo tyousa site kanntenntosite json ni torikonde』 / 『skills ka sitehosii』 / 『https://developers.google.com/tech-writing kara kanntennwo tyuusyutu dekinai?』 / 『google ha douyouna skills wo tukutteinaino?』",
+      "principles": [],
+      "severity": "Medium",
+      "status": "done",
+      "priority": "P2",
+      "note": "2026-11-25 完了（作業ツリー。commit は利用者の判断待ち）。成果物: skill architecture-diagram-docs 1.0.0（SKILL.md・criteria/doc-practices.json 出典 29・観点 43〈引用は curl の生本文と逐語照合し sha256 を記録〉・scripts/check_diagram_html.py と試験 35 メソッド 69 ケース・scripts/check_doc_practices.py と試験 32 件・templates 2 本・references/browser-check.md）、docs/architecture-doc-kit.md、provenance 要素 architecture-doc-kit（agent-harness-bootstrap 1.8.1）、KH-0011、CLAUDE.md の節。ゲート: design 2 回目 90 PASS・test 3 回目 94 PASS・implementation 2 回目 89 PASS。review-skill: architecture-diagram-docs 92 PASS・agent-harness-bootstrap 91 PASS（記録は .claude/review-history/skill-review/）。原文の〈別のローカル repo〉は公開 repo のため伏せた（全文は gitignore の session 台帳）。別件は CR-64〜66。",
+      "related": [
+        "CR-56"
+      ]
+    },
+    {
+      "id": "CR-64",
+      "date": "2026-11-25",
+      "finding": "specification・review-specification の『システム構成図』の観点が、図の描き方と検査の正本（architecture-diagram-docs の criteria/doc-practices.json）を参照していない",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "review-criteria.md:31 の構成図の観点から architecture-diagram-docs の手順と DOC-15・22〜25 を参照させる。skill を変えたら review-skill を通す。",
+      "related": [
+        "CR-63"
+      ]
+    },
+    {
+      "id": "CR-65",
+      "date": "2026-11-25",
+      "finding": "図の HTML の検査 script（architecture-diagram-docs の check_diagram_html.py）が commit 前の hook に入っておらず、手で実行するだけ",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "対象の集め方（diagram-sources の meta を持つ html）と置く hook を決める。テストを先に書く。",
+      "related": [
+        "CR-63"
+      ]
+    },
+    {
+      "id": "CR-66",
+      "date": "2026-11-25",
+      "finding": "agent-harness-bootstrap の手順で、採用セットをいつ書き出すかが文書間で食い違う（Step 4〜6 は生成物を前提に実測・判定、Step 7 は生成物をレビュー、step8-step9-output-and-verify.md は『Step 7 合格後に実生成』、rubric.md:30・hooks-reference.md・harness-setup-state.sh は Step 8 を生成と書く）",
+      "principles": [],
+      "severity": "Medium",
+      "status": "backlog",
+      "priority": "P2",
+      "note": "2026-11-25 の review-skill の medium 指摘。部分的に直すと別の箇所と矛盾したため差し戻した。全体で順序を 1 つに決めて揃える。",
+      "related": [
+        "CR-63"
+      ]
+    },
+    {
+      "id": "CR-67",
+      "date": "2026-11-25",
+      "finding": "architecture-diagram-docs が、別のローカル repo の同名 skill（実装の段・図ごとの判断の問い・検査 E7〜E10 を足した版）と互換でない。検査 script・観点 JSON・雛形を両方で同一の核にし、repo 固有の置き場を設定に出す必要がある。Google Tech Writing の取得済みの単元の一部を観点にしておらず、観点が skill のどの手順で使われるかも追えない。利用者の依頼（原文。別のローカル repo の名前だけ伏せた）: 『● Bash(W=\"C:/Users/<user>/github/〈別のローカル repo〉_v4/.tmp/work/wt_diagram_skill\"; cd \"$W\" && 〈別のローカル repo〉 gawade zuno sakusei skills mo kousinnsareteiru koreramo rebyu- site saitekinakatatini otosikonde』 / 『job automate to 〈別のローカル repo〉 de gokannsei wo motasete』 / 『google no gijutu dokyumentno seibi siryou kara tyuusyutu sita kanntennwo json keisiki de hozi site siyou sitehosii』",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "計画 .tmp/plans/doc-diagram-skills-convergence-plan.md（v4、design ゲート未実施）。2026-11-26: サブエージェントの週の利用上限（2026-11-26 21:00 PT 解除）で、別エージェントのゲートを回せないため停止。次の一手: 上限の解除後に v4 を design ゲートにかける。別 repo の同名 skill の正本は origin/main の 5c3e8342（試験は pytest --collect-only で 126 件）。旧土台で作った還元は作業ツリーから取り除き .tmp/work/ の退避先 に退避済み。 2026-11-26 利用者の指示（原文）『subete push siteii a no keikaku de susumete』（push の許可と、判断項目 (a)＝一時 index で自分の変更だけ commit・計画 v4 で互換化）。ただし push と skill を含む commit は、並行中の別作業の採点基準の変更で 58 skill が STALE になり skill_review_gate.py --all --strict が exit 1 のため、hook が止める（回避しない）。解除の条件: (1) 利用上限の解除後に別作業の側で失効した skill を再レビューする、(2) 本件の 2 skill の PASS を保ったまま、一時 index で自分の変更だけを commit して push する、(3) 計画 v4 の design ゲートから互換化を再開する。",
+      "related": [
+        "CR-63"
+      ]
+    },
+    {
+      "id": "CR-68",
+      "date": "2026-11-26",
+      "finding": "tool の数・skill の数・description の基準が複数の場所に別々の数値で書かれていた（1,024 / 1,536 / 250 文字、1 エージェント 4〜5 tool）。公式資料を 2026-11-26 に取り直し、根拠を anthropic-principles/ に 11 原則として足し、数値と判定は .claude/skills/_shared/tool-and-description-rules.json（TD-01〜TD-12）に統一した。この repo の skill は一覧の予算（TD-06）を超えている兆候があり、重なる skill の統合（TD-07）と description の点検（TD-03〜TD-05）が残る。利用者の依頼（原文）: 『nita skills ya tool rule ga bunnsannsiteite besuto purakutelisunisotteiruka wakaranai. mazu claude anthropic no tool suuya description no besuto purekutleisu wo siravete 〈このリポジトリ〉 ni touitu sareta rule tosite json keisikid ehozonnsitehosii. tugiini kono delirekutorini sorewo hanneisite  〈別のローカル repo〉 skills no kazu ya description wo saitekikasitehosii.』",
+      "principles": [
+        "skills.listing-budget",
+        "tools.consolidate-fewer-distinct",
+        "skills.description-specific-keywords"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "2026-11-26: 統一ルール JSON と原則を追加し、CLAUDE.md・AGENTS.md・skill-authoring-guide から参照させた。次の一手: この repo の 68 skill を TD-03〜TD-07 で棚卸しし、重なる skill の統合案を別エージェントのレビューにかける（書き換えた skill ごとに review-skill が要るため、範囲を決めてから着手する）。 2026-11-26 の追加の依頼（原文）: 『korega job automate nogenjou naze kounattanoka damenoinatta riyuu wo rebyu- skills nimokumikonde』（別 session の棚卸しの資料〈対象 repo の .tmp/skill_inventory/current_state.md〉を添えて）、『job automate wo cllose sita delirekutorinde hannyou tekini saitekika dekiruyounakouzou json rebyu- skills wo totonoetehosii test de 〈別のローカル repo〉 foruda no skills wo kaizennsitehosii』。対応: 劣化の原因を tool-and-description-rules.json の failure_modes に記録し、skills-audit に一覧全体の検査（skill_roster_check.py）を足す。設計 .tmp/plans/2026-11-26-skill-roster-check.md。 依頼の原文は、ローカルのパスと別のローカル repo の名前だけ伏せた。 2026-11-26 利用者の判断（AskUserQuestion の回答）: 一覧全体の検査の設計が design ゲートで 3 回 FAIL（60・65・70 点）したため相談し、『直して 4 回目へ』を選んだ。claude.ai から同期された古い skill の写しは『最新版に上げ直す』を選んだ（zip は試験対象の skill を直した後に作り、アップロードは利用者が行う）。試験対象の skill を直す作業は、検査の結果を根拠に、試験対象の issue の運用に従う別の計画で行う。",
+      "related": [
+        "CR-02",
+        "CR-11",
+        "CR-29"
       ]
     }
   ],

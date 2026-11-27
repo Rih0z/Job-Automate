@@ -1,0 +1,24 @@
+{
+  "id": "subagents.limit-tools-to-enforce",
+  "category": "subagents",
+  "source": "sub-agents",
+  "section": "Available tools",
+  "statement": "subagent に使えるツールを tools（allowlist）か disallowedTools（denylist）で絞って制約を強制する。tools を省略すると利用可能な全ツールを継承する。例: tools: Read, Grep, Glob, Bash なら編集・書き込み・MCP ツールは使えない。",
+  "quote": "To restrict tools, use the `tools` field as an allowlist or the `disallowedTools` field as a denylist",
+  "check": "書き込みを禁じたい subagent（レビュアー等）が tools / disallowedTools で制限されている（harness_check A03）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/sub-agents",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/sub-agents#available-tools",
+  "current_statement": "tools はサブエージェントに利用可能なツールの許可リスト。省略時は利用可能なツールを継承し、disallowedTools は指定または継承された一覧からツールを除く。"
+}

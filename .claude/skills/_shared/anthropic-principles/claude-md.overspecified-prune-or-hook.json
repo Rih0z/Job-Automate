@@ -1,0 +1,22 @@
+{
+  "id": "claude-md.overspecified-prune-or-hook",
+  "category": "claude-md",
+  "source": "best-practices",
+  "section": "Deterministic and non-deterministic instructions",
+  "statement": "強調を足しても Claude が守らない CLAUDE.md の行は、例外のない規律なら hook に移すサイン。逆に、好みにすぎないものの hook は削除して Claude の判断に任せる。行が長いファイルで埋もれているなら、ファイルを短くする。",
+  "quote": "that's a sign the line belongs in a hook",
+  "check": "毎回例外なく実行したい規律だけが hook 化候補として識別されている（rubric 21）。advisory のままで済む文脈依存判断を hook にしていない",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+  "current_statement": "判断を任せられる指針は簡潔にし、毎回強制する規則は hook や deny など設定に移す。"
+}

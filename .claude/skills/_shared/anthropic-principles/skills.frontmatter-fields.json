@@ -1,0 +1,27 @@
+{
+  "id": "skills.frontmatter-fields",
+  "category": "skills",
+  "source": "skills",
+  "section": "Frontmatter reference",
+  "statement": "全フィールド任意。description のみ推奨（省略時は本文の最初の空でない行）。name は表示名のみ（ディレクトリ名がコマンド）。when_to_use は description に追記され合計 1,536 文字の上限に算入。argument-hint / arguments / disable-model-invocation / user-invocable / allowed-tools / disallowed-tools / model / effort / context: fork（+ agent / background）/ hooks / paths / shell / metadata（自由な map）/ license / compatibility。",
+  "quote": "1,536-character cap",
+  "check": "description + when_to_use が 1,536 文字以内。metadata は map。paths 等の予約 key を metadata 配下に再利用していない（skills-audit 2）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+  "current_statement": "Claude Code の各フィールドは任意で description は推奨。認識されないフィールドは無視される。個人・プロジェクトのスキルでは name とディレクトリ名の両方を呼び出しに使えるが、name の競合時は既存のコマンドが優先される。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name"
+  ]
+}

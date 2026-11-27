@@ -1,0 +1,22 @@
+{
+  "id": "hooks.exec-form-for-path-placeholders",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Exec form and shell form",
+  "statement": "command hook は args があれば exec form（shell を介さない）、無ければ shell form（macOS/Linux は sh -c、Windows は Git Bash、無ければ PowerShell）。path placeholder を使う hook は args を指定する exec form が推奨。Windows の exec form は実行ファイル（.exe）を要する。",
+  "quote": "Set `args` whenever the hook references a path placeholder",
+  "check": "hook のスクリプトパスが絶対参照（${CLAUDE_PROJECT_DIR} / \"$CLAUDE_PROJECT_DIR\"）で、shell form を使う場合は引用されている。shell form の実行 shell をログイン shell と誤記していない",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/hooks#exec-form-and-shell-form",
+  "current_statement": "パス変数を参照する command hook では args を指定してシェルを介さず起動する。Windows でこの形式を使う場合、実体のある実行ファイルが必要。"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "tools.namespacing",
+  "category": "tools",
+  "source": "define-tools",
+  "section": "Best practices for tool definitions",
+  "statement": "複数のサービス・資源にまたがる tool は名前にサービス名の接頭辞を付けて区切る（github_list_prs 等）。tool search でも 1 回の検索でまとまって当たる。",
+  "quote": "Use meaningful namespacing in tool names.",
+  "check": "複数サービスの tool 群に共通の接頭辞がある",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "api",
+    "mcp"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+  "additional_section_urls": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#optimization-tips"
+  ]
+}

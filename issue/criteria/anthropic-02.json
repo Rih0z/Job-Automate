@@ -1,0 +1,32 @@
+{
+  "issue_id": "anthropic-02",
+  "phase": "B",
+  "depends_on": [
+    "anthropic-01"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "review-skill",
+    "skills-audit",
+    "harness-compliance-audit",
+    "skill-authoring-guide"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "採点JSON・監査スクリプト・ガイドの重複を列挙し、公式推奨とローカル判定を識別。",
+    "apply": "公式の共通値を原則の項目JSONから読み、ローカル閾値と製品・用途別の上書きは理由と出典を持つ共通の採点設定JSONから読む。"
+  },
+  "review": {
+    "criterion_id": "anthropic-02.acceptance",
+    "acceptance": "499・500・501行と日本語を含む入力を全経路で比較し、差がある場合は宣言済みの用途別設定に一致する。",
+    "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

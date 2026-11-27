@@ -1,0 +1,27 @@
+{
+  "id": "skills.dynamic-context-and-arguments",
+  "category": "skills",
+  "source": "skills",
+  "section": "Inject dynamic context",
+  "statement": "本文の !`command` 行は実行結果に置換されてから Claude に渡る。コマンドが失敗するとその placeholder だけでなく skill の起動全体が中断される。$ARGUMENTS / arguments で引数を受け取る。${CLAUDE_SKILL_DIR} / ${CLAUDE_PROJECT_DIR} は本文と allowed-tools の Bash ルールで展開される。",
+  "quote": "!`git diff HEAD`",
+  "check": "引数を取る skill は $ARGUMENTS と argument-hint を持ち、同梱スクリプトは ${CLAUDE_SKILL_DIR} で参照している。!`command` は失敗し得るなら `|| true` 等で起動中断を避ける（skills-audit 3, 4）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#inject-dynamic-context",
+  "current_statement": "本文の動的コマンドは実行結果で置換され、コマンド失敗時は呼び出し全体が中断される。使うシェルによっては一部の検索・比較コマンドの終了コード1を通常結果とする。位置・名前付き引数やプロジェクトとスキルのパス変数も使える。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/skills#available-string-substitutions",
+    "https://code.claude.com/docs/en/skills#when-an-injected-command-fails"
+  ]
+}

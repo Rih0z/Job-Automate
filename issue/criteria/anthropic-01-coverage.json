@@ -1,0 +1,516 @@
+{
+  "issue_id": "anthropic-01",
+  "skills": [
+    {
+      "skill": "agent-harness-bootstrap",
+      "entry": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+      "generic_review_target": true,
+      "status": "direct",
+      "selection": "CLAUDE.md, generated rules, hooks and settings; legacy-only fallback",
+      "static_verification": [
+        "catalog selection",
+        "independent source audit"
+      ],
+      "review": ".claude/review-history/skill-review/agent-harness-bootstrap/20261126T184909Z-6be6eeda.json",
+      "score": 92
+    },
+    {
+      "skill": "ai-automation",
+      "entry": ".claude/skills/ai-automation/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "architecture-diagram-docs",
+      "entry": ".claude/skills/architecture-diagram-docs/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "article-html-from-json",
+      "entry": ".claude/skills/article-html-from-json/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "avoid-ai-generated-design-look",
+      "entry": ".claude/skills/avoid-ai-generated-design-look/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "blind-eval-harness",
+      "entry": ".claude/skills/blind-eval-harness/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "blog-seo-growth-planner",
+      "entry": ".claude/skills/blog-seo-growth-planner/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "business-idea",
+      "entry": ".claude/skills/business-idea/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "business-proposal",
+      "entry": ".claude/skills/business-proposal/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "chatbot-operation-design",
+      "entry": ".claude/skills/chatbot-operation-design/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "craft-beer-news-research",
+      "entry": ".claude/skills/craft-beer-news-research/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "creative-text-art",
+      "entry": ".claude/skills/creative-text-art/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "customer-persona-design",
+      "entry": ".claude/skills/customer-persona-design/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "debate-proposal",
+      "entry": ".claude/skills/debate-proposal/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "general-news-research",
+      "entry": ".claude/skills/general-news-research/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "generic-proposal",
+      "entry": ".claude/skills/generic-proposal/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "harness-compliance-audit",
+      "entry": ".claude/skills/harness-compliance-audit/SKILL.md",
+      "generic_review_target": true,
+      "status": "direct",
+      "selection": "target category and explicit audit criteria IDs; legacy-only fallback",
+      "static_verification": [
+        "mechanical audit",
+        "catalog selection"
+      ],
+      "review": ".claude/review-history/skill-review/harness-compliance-audit/20261126T184711Z-ce50ff34.json",
+      "score": 96
+    },
+    {
+      "skill": "harness-setup-review",
+      "entry": ".claude/skills/harness-setup-review/SKILL.md",
+      "generic_review_target": true,
+      "status": "direct",
+      "selection": "CLAUDE.md and selected rules; legacy-only fallback",
+      "static_verification": [
+        "catalog selection",
+        "independent source audit"
+      ],
+      "review": ".claude/review-history/skill-review/harness-setup-review/20261126T184857Z-be4cd3f8.json",
+      "score": 95
+    },
+    {
+      "skill": "ibm-carbon-design-system",
+      "entry": ".claude/skills/ibm-carbon-design-system/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "investment-portfolio-analysis",
+      "entry": ".claude/skills/investment-portfolio-analysis/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "issue-lifecycle-tracking",
+      "entry": ".claude/skills/issue-lifecycle-tracking/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "Invokes bootstrap handoff/knowhow support without a catalog verdict."
+    },
+    {
+      "skill": "it-proposal",
+      "entry": ".claude/skills/it-proposal/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "it-tech-news-research",
+      "entry": ".claude/skills/it-tech-news-research/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "mcp-server-setup",
+      "entry": ".claude/skills/mcp-server-setup/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "Links to the authoring guide for structured output guidance."
+    },
+    {
+      "skill": "model-cost-optimization-routing",
+      "entry": ".claude/skills/model-cost-optimization-routing/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "multi-tenant-template-injector",
+      "entry": ".claude/skills/multi-tenant-template-injector/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "playwright-mcp-e2e-testing",
+      "entry": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "progress-report-format",
+      "entry": ".claude/skills/progress-report-format/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "repo-hygiene-patrol",
+      "entry": ".claude/skills/repo-hygiene-patrol/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "research-deliverable-review",
+      "entry": ".claude/skills/research-deliverable-review/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-ai-automation",
+      "entry": ".claude/skills/review-ai-automation/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-blog",
+      "entry": ".claude/skills/review-blog/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-business-idea",
+      "entry": ".claude/skills/review-business-idea/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-changes",
+      "entry": ".claude/skills/review-changes/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-chatbot-operation-design",
+      "entry": ".claude/skills/review-chatbot-operation-design/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-gate",
+      "entry": ".claude/skills/review-gate/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-implementation",
+      "entry": ".claude/skills/review-implementation/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-ops",
+      "entry": ".claude/skills/review-ops/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-oss-contribution",
+      "entry": ".claude/skills/review-oss-contribution/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-persona-analysis",
+      "entry": ".claude/skills/review-persona-analysis/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-proposal",
+      "entry": ".claude/skills/review-proposal/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-skill",
+      "entry": ".claude/skills/review-skill/SKILL.md",
+      "generic_review_target": true,
+      "status": "direct",
+      "selection": "rubric explicit IDs",
+      "static_verification": [
+        "catalog",
+        "record and gate regression"
+      ],
+      "review": ".claude/review-history/skill-review/review-skill/20261126T021843Z-435326ed.json",
+      "score": 97
+    },
+    {
+      "skill": "review-slides",
+      "entry": ".claude/skills/review-slides/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-specification",
+      "entry": ".claude/skills/review-specification/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "review-thumbnail",
+      "entry": ".claude/skills/review-thumbnail/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "select-slop-viewpoints",
+      "entry": ".claude/skills/select-slop-viewpoints/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "seo-keyword-article-planner",
+      "entry": ".claude/skills/seo-keyword-article-planner/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "server-automation",
+      "entry": ".claude/skills/server-automation/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "server-init",
+      "entry": ".claude/skills/server-init/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "server-windows-standard",
+      "entry": ".claude/skills/server-windows-standard/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "single-session-tdd",
+      "entry": ".claude/skills/single-session-tdd/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "skill-authoring-guide",
+      "entry": ".claude/skills/skill-authoring-guide/SKILL.md",
+      "generic_review_target": true,
+      "status": "direct",
+      "selection": "individual skills or authoring IDs relevant to the question",
+      "static_verification": [
+        "independent source audit"
+      ],
+      "review": ".claude/review-history/skill-review/skill-authoring-guide/20261126T184921Z-77ca6f06.json",
+      "score": 96
+    },
+    {
+      "skill": "skills-audit",
+      "entry": ".claude/skills/skills-audit/SKILL.md",
+      "generic_review_target": true,
+      "status": "direct",
+      "selection": "skills and authoring categories; legacy-only fallback",
+      "static_verification": [
+        "catalog selection",
+        "independent source audit"
+      ],
+      "review": ".claude/review-history/skill-review/skills-audit/20261126T022426Z-1d1e2a3e.json",
+      "score": 97
+    },
+    {
+      "skill": "slide-clarity-review",
+      "entry": ".claude/skills/slide-clarity-review/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "slide-composition-planner",
+      "entry": ".claude/skills/slide-composition-planner/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "slide-japanese-review",
+      "entry": ".claude/skills/slide-japanese-review/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "slides-pro",
+      "entry": ".claude/skills/slides-pro/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "sns-square-slides",
+      "entry": ".claude/skills/sns-square-slides/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "source-verification-scan",
+      "entry": ".claude/skills/source-verification-scan/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "specification",
+      "entry": ".claude/skills/specification/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "staged-investigation-workflow",
+      "entry": ".claude/skills/staged-investigation-workflow/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "stop-ai-slop-jp",
+      "entry": ".claude/skills/stop-ai-slop-jp/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "test-first-development",
+      "entry": ".claude/skills/test-first-development/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "three-agent-tdd-workflow",
+      "entry": ".claude/skills/three-agent-tdd-workflow/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "thumbnail-generation",
+      "entry": ".claude/skills/thumbnail-generation/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "ui-design-guidelines",
+      "entry": ".claude/skills/ui-design-guidelines/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "workflow-coverage-and-structure",
+      "entry": ".claude/skills/workflow-coverage-and-structure/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    },
+    {
+      "skill": "year-end-adjustment-csv",
+      "entry": ".claude/skills/year-end-adjustment-csv/SKILL.md",
+      "generic_review_target": true,
+      "status": "no_runtime_catalog_dependency",
+      "reason": "This entry point does not use the catalog to decide its own workflow."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "architecture-diagram-docs",
+  "reviewed_at": "2026-11-25T21:51:10Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "cd8fd4e3651ae255226fd049d503ef74114243d09573938c30e400d4239b16c2"
+      },
+      {
+        "path": "criteria/doc-practices.json",
+        "sha256": "c772956b45131524bf5533cf312b61fff095d2bb8505b689a95ef61ad72fc8bf"
+      },
+      {
+        "path": "references/browser-check.md",
+        "sha256": "8fdfcfbe03b359102a161b011cd17f026e45e6b4bd9f5a8e10b8cdfbdd63a62a"
+      },
+      {
+        "path": "scripts/check_diagram_html.py",
+        "sha256": "8bd6e87ba61fa9182b34708cd69b3a45d9f7c614e6054035f9cccf75cd576800"
+      },
+      {
+        "path": "scripts/check_doc_practices.py",
+        "sha256": "50848813f3d3d7325167a66ef6cad04a697ef224e1a0b2a8c3454b62e238d768"
+      },
+      {
+        "path": "scripts/test_check_diagram_html.py",
+        "sha256": "1dc839cbb13957eb4b02a183558dc585af6b4b55ba8f630186125f679698517f"
+      },
+      {
+        "path": "scripts/test_check_doc_practices.py",
+        "sha256": "2ec855731b3d3a11d2f082d085dc6cb1376125e5db03fbb358eb17d135bb98a6"
+      },
+      {
+        "path": "templates/architecture_overview.md",
+        "sha256": "39d08eb4d884df94626f6546f130e6022d3156a8263b82f148ae39f2be87059e"
+      },
+      {
+        "path": "templates/concept_diagram.html",
+        "sha256": "0bc77691cf2af9fad17343d2a07b50e3281b3401d0fc48ecb7c2c9cca1507ca8"
+      }
+    ],
+    "content_hash": "304d505676d47d6d164931f83a0f6e11e7f012fcaf39703cf34e4bbfccbf4a81"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "138ad2752068c5881c7bed1e06884003b02a3021f377142c446fd9b746b6810a"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "aa6b5fa34709dd77b",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 19
+      },
+      {
+        "id": "description",
+        "score": 19
+      },
+      {
+        "id": "instructions",
+        "score": 17
+      },
+      {
+        "id": "output",
+        "score": 18
+      },
+      {
+        "id": "practicality",
+        "score": 18
+      }
+    ],
+    "score": 91,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "I1",
+        "severity": "medium",
+        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:97",
+        "comment": "script の path は repo のルートからの相対だが、引数の criteria/doc-practices.json は skill の中からの相対で、repo のルートから実行すると 'No such file or directory' で exit 2 になる（実際に確かめた）。fetch と --sources-dir の行も同じ。.claude/skills/architecture-diagram-docs/criteria/doc-practices.json と完全に書く。"
+      },
+      {
+        "criterion_id": "I1",
+        "severity": "low",
+        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:102",
+        "comment": "2 本目の試験の path が '.../test_check_doc_practices.py' と省略されている。完全な path にする。"
+      },
+      {
+        "criterion_id": "I4",
+        "severity": "low",
+        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:79",
+        "comment": "雛形やまだ出典が無い HTML を検査する時の --no-sources（scripts/check_diagram_html.py:265）が書かれていない。雛形のまま検査すると E3 で exit 1 になる。"
+      },
+      {
+        "criterion_id": "O1",
+        "severity": "low",
+        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:83",
+        "comment": "観点を判定する別エージェントと読み手テストの結果の書式（観点 id・合否・N/A の理由・根拠）が決まっていない。"
+      },
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:102",
+        "comment": "テストの件数（35 メソッド・69 ケース）を直接書いているので、テストを足すたびに古くなる。"
+      }
+    ]
+  }
+}

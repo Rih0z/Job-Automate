@@ -1,0 +1,25 @@
+{
+  "id": "hooks.exit0-stderr-debug-only",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Exit code 0",
+  "statement": "exit 0 の hook が stderr に出した内容は Claude に見えず、debug logging を有効にした時に自分で読める。ユーザーに知らせたい時は JSON の systemMessage を返す。",
+  "quote": "Claude never sees stderr from a hook that exits 0.",
+  "check": "ユーザーへの警告・通知（上限到達・依存欠落など）を stderr でなく systemMessage で出している",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks#exit-code-0",
+  "current_statement": "終了コード0の hook の標準エラーは Claude のコンテキストに入らない。デバッグログを有効にすると調査でき、対応するイベントではユーザー向けの systemMessage を返せる。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/hooks#json-output"
+  ]
+}

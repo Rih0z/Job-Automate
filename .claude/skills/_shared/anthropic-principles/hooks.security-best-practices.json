@@ -1,0 +1,22 @@
+{
+  "id": "hooks.security-best-practices",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Security best practices",
+  "statement": "hook を書く時は、入力を検証・無害化する / shell 変数を必ず引用する / パスの .. を拒否する / スクリプトは絶対パスで指定する（exec form は ${CLAUDE_PROJECT_DIR}、shell form は二重引用符で囲む）/ .env・.git/・鍵などの機密ファイルを扱わない。",
+  "quote": "Validate and sanitize inputs",
+  "check": "生成・同梱する hook が 5 項目を満たし、hook テンプレートがこの 5 項目を明記している",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/hooks#security-best-practices",
+  "current_statement": "入力を検証して無害化し、シェル変数は引用する。親ディレクトリへの移動を含むパスや機密ファイルを除外し、スクリプトの絶対パスを指定する。"
+}

@@ -9,7 +9,7 @@ metadata:
 # Claude Skills 作成マニュアル
 
 > **出典**: Anthropic "The Complete Guide to Building Skills for Claude" (PDF)
-> **構造化データ**: 公式原則の要約は `.claude/skills/_shared/anthropic-best-practices.json`（`category: skills`）が SoT。本文と食い違う場合は構造化データ側を正とし、`refetch_when` に該当すれば公式 docs を WebFetch して更新する。
+> **構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/` にある。説明する機能に対応する項目の現行記述、適用先、規範性、公式節を確認する。索引の `legacy.refetch_when` に該当したら公式文書を照合し、差分と原則 ID を報告する。
 > **目次**: 1 基本構造 / 2 Progressive Disclosure / 3 YAML フロントマター / 4 命令の書き方 / 5 詳細リファレンス（references/） / 6 Claude Code での扱い / 困ったとき / 出典・関連
 > **用途**: Skills の設計・作成・テスト・配布のリファレンス。`/review-skill` の評価基準として参照する。
 
@@ -21,7 +21,7 @@ metadata:
 
 | 本文に出る参照 | 役割 | 無い環境での代替 |
 |---|---|---|
-| `.claude/skills/_shared/anthropic-best-practices.json` | 公式原則の要約（SoT）。`skills.*` の principle id と `refetch_when` を持つ | Anthropic 公式の Skills docs と Best practices を直接確認し、principle id は節番号に読み替える |
+| `.claude/skills/_shared/anthropic-principles/` | `skills.*` と `authoring.*` の項目別原則。ID.json を直接読む | Anthropic 公式の Skills docs と Best practices を直接確認し、principle id は節番号に読み替える |
 | `workflows/software-development/skills-building-guide.md` | 本 guide の原文 | 不要（本文だけで完結する） |
 | `.claude/agents/readonly-reviewer.md` | 書き込み禁止のレビュー用 subagent の定義例 | 自分の環境で `tools` に読み取り系だけを許可した subagent を作る |
 | `skills-audit`、`/review-skill`、`harness-compliance-audit` | 監査・採点を担当する別 skill | 無ければ「公開前チェックリスト」（references/testing-and-checklist.md）で自己点検する |
@@ -45,17 +45,17 @@ metadata:
 
 - 新規 skill の設計相談では、上の 4 見出しの代わりに `## 4` の推奨構造に沿った SKILL.md の骨子を示し、その後に「根拠」だけ添える。
 - 含めない情報: 質問と無関係な節の要約、本 guide に出典のない「公式の決まり」、依頼されていない他 skill の編集案。
-- 完了条件(次の 4 つがすべて真なら回答完了。1 つでも偽なら書き直す):
+- 通常の質問では次の4条件を満たす。設計相談では2の代わりに SKILL.md の骨子を提示する:
   1. 回答に節番号または principle id が 1 つ以上ある
   2. 良い例と悪い例が各 1 件ある
   3. 出典の無い内容を「公式」と断定していない
   4. 回答中のファイル名・パスが、`## 1` の命名規則と矛盾していない
-- 採点目安(自分の回答を見直すときの 5 段階。3 以下は書き直す): 5 = 4 見出しすべて・完了条件 4 つ全真 / 4 = 1 見出しが薄い / 3 = 根拠か例が欠ける / 2 = 結論のみ / 1 = 質問に答えていない。
+- 採点目安(自分の回答を見直すときの 5 段階。3 以下は書き直す): 5 = 質問種別に合う形式で完了条件を満たす / 4 = 1 見出しが薄い / 3 = 根拠か例が欠ける / 2 = 結論のみ / 1 = 質問に答えていない。
 
 ## 使用例
 
 - 正常系: 「description の書き方を教えて」→ `## 3` の「description の書き方」を根拠に、上のテンプレートで結論(何をするか + いつ使うか + 主な機能の順)・良い例 1 件・悪い例 1 件を返す。
-- 設計相談: 「議事録整形の skill を新しく作りたい」→ `## 4` の推奨構造に沿って name / description / Step 1〜 / Examples / Troubleshooting の骨子を示す。description は 1024 文字以下、山括弧を含めない。
+- 設計相談: 「議事録整形の skill を新しく作りたい」→ `## 4` の推奨構造に沿って name / description / Step 1〜 / Examples / Troubleshooting の骨子を示す。配布先に応じて description の条件を選ぶ。
 - 失敗系: 「この skill を採点して」→ 採点は /review-skill、直近変更の監査は harness-compliance-audit の担当と伝え、この guide では採点しない。「公式ではこう決まっている」と本 guide に無い内容を聞かれたら、断定せず `refetch_when` に従って公式 docs の確認を勧める。
 
 ---
@@ -89,7 +89,7 @@ your-skill-name/
 
 - SKILL.md 以外の名前（`skill.md`, `SKILL.MD` 等）は不可
 - フォルダ内に `README.md` を含めない（ドキュメントは SKILL.md か references/ に記載）
-- スキル名に `claude` や `anthropic` を含めない（予約語）
+- Portable Agent Skills の公開条件と Claude Code の予約名を区別する。Claude Code は `anthropic-skills` 名前空間と `synced` ディレクトリを予約している。
 - YAML フロントマターに XML タグ（`<` `>`）を含めない
 
 ### 個人用にカスタマイズする場合
@@ -114,7 +114,7 @@ Skills は3段階の情報開示構造を持つ:
 
 ## 3. YAML フロントマター
 
-### 必須フィールド
+### 配布用 Agent Skills の必須フィールド
 
 ```yaml
 ---
@@ -143,9 +143,11 @@ description: What it does. Use when user asks to [specific phrases].
 
 ### skill 本文のライフサイクル（常設の指示として書く）
 
-呼ばれた skill の本文は 1 つのメッセージとして会話に残り、以後の turn で再読込されない。「最初の 1 回だけ」を前提にした書き方ではなく、作業全体に効く**常設の指示**として書く。auto-compaction 後は各 skill の最新呼び出しが先頭から一定量だけ再添付されるので、重要な指示は本文の先頭に置く。本文中の `` !`command` `` は失敗すると skill の起動全体が中断されるので、失敗し得るコマンドは `|| true` 等で吸収する。skill のディレクトリ名に予約名（`anthropic-skills` など）を使わない。（観点の SoT: `anthropic-best-practices.json` の `skills.content-persists-standing-instructions` / `skills.dynamic-context-and-arguments` / `skills.reserved-names` / `skills.allowed-tools-is-preapproval` / `skills.context-fork-runs-in-background`）
+呼ばれた skill の本文は 1 つのメッセージとして会話に残り、以後の turn で再読込されない。「最初の 1 回だけ」を前提にした書き方ではなく、作業全体に効く**常設の指示**として書く。auto-compaction 後は各 skill の最新呼び出しが先頭から一定量だけ再添付されるので、重要な指示は本文の先頭に置く。本文中の `` !`command` `` は失敗すると skill の起動全体が中断されるので、失敗し得るコマンドは `|| true` 等で吸収する。skill のディレクトリ名に予約名（`anthropic-skills` など）を使わない。（公式原則: 項目別カタログの `skills.content-persists-standing-instructions` / `skills.dynamic-context-and-arguments` / `skills.reserved-names` / `skills.allowed-tools-is-preapproval` / `skills.context-fork-runs-in-background`）
 
 ### description の書き方
+
+数値（1,024 / 1,536 文字、一覧の予算、運用の目安）と、使わない場面・重なる skill の統合の基準は `.claude/skills/_shared/tool-and-description-rules.json` の TD-01〜TD-07 が正本（subagent は TD-08・TD-09、tool と MCP は TD-10〜TD-12）。無い環境では Anthropic の skills docs の Frontmatter reference と「Skill descriptions are cut short」を見る。
 
 **構造**: `[何をするか] + [いつ使うか] + [主な機能]`
 
@@ -242,7 +244,7 @@ CRITICAL: Before calling create_project, verify:
 
 ## 6. Claude Code での扱い（commands は skills に統合済み）
 
-Claude Code では custom commands は skills に統合されている。`.claude/commands/x.md` と `.claude/skills/x/SKILL.md` はどちらも `/x` を作るが、本リポジトリでは新規作成・移行ともに `.claude/skills/<name>/SKILL.md` に統一する（旧 `.claude/commands/*.md` は移行済み）。本ガイドの原則はそのまま適用される。Claude Code 固有の frontmatter（`argument-hint` / `arguments` / `disable-model-invocation` / `user-invocable` / `allowed-tools` / `model` / `effort` / `context: fork` + `agent` / `background` / `paths` / `hooks` 等）は skills docs の Frontmatter reference を参照する。
+Claude Code では custom commands は skills に統合されている。`.claude/commands/x.md` と `.claude/skills/x/SKILL.md` はどちらも `/x` を作るが、本リポジトリでは新規作成・移行ともに `.claude/skills/<name>/SKILL.md` に統一する（旧 `.claude/commands/*.md` は移行済み）。Claude Code の frontmatter は全フィールド任意で、description は推奨。指定した name とディレクトリ名の両方で呼べる。description と when_to_use の一覧表示は合計1,536文字が変更可能な既定値（TD-02）。配布用仕様の必須項目・命名・文字数の制限と区別する。Claude Code 固有の frontmatter（`argument-hint` / `arguments` / `disable-model-invocation` / `user-invocable` / `allowed-tools` / `model` / `effort` / `context: fork` + `agent` / `background` / `paths` / `hooks` 等）は skills docs の Frontmatter reference を参照する。
 
 繰り返し起動するレビュアーや調査役は skill 本文に指示を毎回書くより、`.claude/agents/<name>.md` に subagent として定義し、`tools` / `disallowedTools` で書き込み等を禁止する（本リポジトリでは `.claude/agents/readonly-reviewer.md`）。
 
@@ -255,7 +257,7 @@ Claude Code では custom commands は skills に統合されている。`.claud
 | skill がアップロード/読込できない | フォルダ・ファイル名が `SKILL.md` でない、フロントマターの `---` 欠落、name にスペース・大文字 | `## 1` の命名規則と `## 3` のフィールド仕様を再確認する |
 | フロントマターのエラーになる | description に `<` `>` や YAML 的に危険な記号 (コロン等) を含む | 山括弧を外し、複数行は block scalar か引用符で囲む |
 | 発火しない / 発火しすぎる | description のトリガー不足または広すぎる | references/testing-and-checklist.md の反復の表に従い、フレーズ追加またはネガティブトリガー追加 |
-| 構造化データと本文が食い違う | 本文が古い | 構造化データ (`anthropic-best-practices.json`) を正とし、本文を直す |
+| 構造化データと本文が食い違う | 本文が古い | 項目別カタログの現行記述と公式節を確認し、本文を直す |
 | 参照パス (`_shared/...` 等) が無い | 他プロジェクトにコピーした | 上記「他プロジェクトで使う場合」のとおり公式 docs で読み替える |
 
 ---

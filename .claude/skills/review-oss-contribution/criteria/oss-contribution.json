@@ -3,7 +3,7 @@
   "stage_name": "OSS貢献候補の審査",
   "when": "候補ディレクトリに新規候補が配置された時",
   "verdict_scale": "go3",
-  "verdict_scale_sot": ".claude/skills/_shared/review-rubrics.yaml#verdict_scales.go3",
+  "verdict_scale_sot": ".claude/skills/_shared/review-rubrics.yaml#verdict_scales.go3 (repo にあれば。無い環境では references/rubric.md の「総合判定の規則」)",
   "criteria": [
     {
       "id": "originality",
@@ -49,5 +49,5 @@
       ]
     }
   ],
-  "severity_note": "各基準への個別指摘(❌/△の理由)には .claude/skills/_shared/review-rubrics.yaml の severity (HIGH/MEDIUM/LOW) を付す。GO/HOLD/REJECT の総合判定ロジックは変更しない。指摘の重大度表示を追加するだけである。"
+  "severity_note": "各基準への個別指摘(❌/△の理由)には .claude/skills/_shared/review-rubrics.yaml の severity (HIGH/MEDIUM/LOW) を付す(yaml が無い環境では references/rubric.md の重大度表)。GO/HOLD/REJECT の総合判定ロジックは変更しない。指摘の重大度表示を追加するだけである。"
 }

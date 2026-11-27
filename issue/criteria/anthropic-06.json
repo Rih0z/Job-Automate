@@ -1,0 +1,34 @@
+{
+  "issue_id": "anthropic-06",
+  "phase": "C",
+  "baseline": {"phase": "A", "depends_on": []},
+  "depends_on": [
+    "anthropic-01"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "review-skill",
+    "skills-audit",
+    "skill-authoring-guide",
+    "blind-eval-harness",
+    "harness-compliance-audit"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "現行版のスキル有無とルールのパス内外で、優先対象のベースラインをAから先行採取。",
+    "apply": "同じ入力・モデル設定で変更版を測定し、起動・非起動・失敗からの回復を記録。運用対象モデルと評価対象を段階的に拡大する。"
+  },
+  "review": {
+    "criterion_id": "anthropic-06.acceptance",
+    "acceptance": "対象ごとに代表3ケース以上で期待値と実測を保存し、差分と既存機能の回帰有無を独立レビュアーが証拠と照合する。",
+    "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

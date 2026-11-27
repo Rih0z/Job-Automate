@@ -15,7 +15,7 @@ emit() { # id status file detail
   printf 'CHECK\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"
   [ "$2" = FAIL ] && FAILS=$((FAILS+1)); [ "$2" = WARN ] && WARNS=$((WARNS+1)); return 0
 }
-is_harness() { case "$1" in CLAUDE.md|.claude/*) return 0;; *) return 1;; esac; }
+is_harness() { case "$1" in CLAUDE.md|*/CLAUDE.md|AGENTS.md|*/AGENTS.md|agents.md|*/agents.md|.claude/*|.codex/*|issue/criteria/anthropic-best-practices-audit.json) return 0;; *) return 1;; esac; }
 
 # ---- 対象ファイルの決定 ----
 FILES=()
@@ -24,11 +24,18 @@ if [ $# -eq 0 ]; then
 elif [ $# -eq 1 ] && git rev-parse --verify "$1^{commit}" >/dev/null 2>&1; then
   while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { git diff --name-only "$1" 2>/dev/null; git ls-files --others --exclude-standard 2>/dev/null; } | sort -u )
 else
-  for a in "$@"; do FILES+=("${a#./}"); done
+  for a in "$@"; do
+    f="${a#./}"
+    if ! is_harness "$f" || [ ! -f "$f" ]; then
+      echo "監査対象のリポジトリ相対パスまたは git ref を指定してください: $a" >&2
+      exit 2
+    fi
+    FILES+=("$f")
+  done
 fi
 TARGETS=()
 for f in "${FILES[@]}"; do is_harness "$f" && [ -f "$f" ] && TARGETS+=("$f"); done
-if [ ${#TARGETS[@]} -eq 0 ]; then echo "対象のハーネスファイル変更なし（CLAUDE.md / .claude/**）"; exit 0; fi
+if [ ${#TARGETS[@]} -eq 0 ]; then echo "対象のハーネスファイル変更なし"; exit 0; fi
 
 # ---- SoT（公式原則キャッシュ）の鮮度 ----
 SOT=""
@@ -81,7 +88,7 @@ for f in "${TARGETS[@]}"; do
   case "$f" in
     CLAUDE.md|*/CLAUDE.md)
       n=$(count_lines "$f")
-      if [ "$n" -gt 200 ]; then emit C01 WARN "$f" "$n 行（公式目標 200 行未満）"; else emit C01 PASS "$f" "$n 行"; fi
+      if [ "$n" -ge 200 ]; then emit C01 WARN "$f" "$n 行（公式目標 200 行未満）"; else emit C01 PASS "$f" "$n 行"; fi
       while IFS= read -r imp; do
         p="${imp#@}"; [ -f "$p" ] && emit C02 PASS "$f" "@import $p 実在" || emit C02 FAIL "$f" "@import 先 $p が無い"
       done < <(grep -oE '^@[^ ]+' "$f" | sort -u)
@@ -102,18 +109,20 @@ for f in "${TARGETS[@]}"; do
       ;;
     .claude/skills/*/SKILL.md)
       dir=$(basename "$(dirname "$f")")
-      if [ "$(head -1 "$f")" != "---" ]; then emit S01 FAIL "$f" "YAML frontmatter が無い"; continue; fi
+      if [ "$(head -1 "$f")" != "---" ]; then emit S01 PASS "$f" "任意の YAML frontmatter なし"; fi
       name=$(fm_get "$f" name)
-      [ "$name" = "$dir" ] && emit S02 PASS "$f" "name=$name" || emit S02 FAIL "$f" "name '$name' がディレクトリ名 '$dir' と不一致"
-      echo "$name" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' && emit S03 PASS "$f" "kebab-case" || emit S03 FAIL "$f" "name が kebab-case でない"
-      echo "$name" | grep -qiE 'claude|anthropic' && emit S04 FAIL "$f" "name に claude/anthropic を含む（予約語）" || emit S04 PASS "$f" "予約語なし"
+      emit S02 PASS "$f" "name=${name:-$dir}（ディレクトリ名 $dir）"
+      printf '%s\n' "${name:-$dir}" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)*$' && emit S03 PASS "$f" "kebab-case" || emit S03 WARN "$f" "kebab-case は配布時の推奨"
+      if printf '%s\n' "$dir" "$name" | grep -qE '^anthropic-skills(:|$)' || printf '%s\n' "$dir" | grep -qix 'synced'; then
+        emit S04 FAIL "$f" "Claude Code の予約名と衝突"
+      else emit S04 PASS "$f" "予約名なし"; fi
       d=$(fm_get "$f" description); w=$(fm_get "$f" when_to_use)
-      if [ -z "$d" ]; then emit S05 FAIL "$f" "description が無い"; else
-        len=$(charlen "$d$w"); [ "$len" -le 1536 ] && emit S05 PASS "$f" "description+when_to_use ${len} 文字" || emit S05 FAIL "$f" "description+when_to_use ${len} 文字（上限 1536）"
+      if [ -z "$d" ]; then emit S05 WARN "$f" "description は推奨。省略時は本文の先頭行を使用"; else
+        len=$(charlen "$d$w"); [ "$len" -le 1536 ] && emit S05 PASS "$f" "description+when_to_use ${len} 文字" || emit S05 WARN "$f" "description+when_to_use ${len} 文字（一覧の既定上限 1536、設定で変更可）"
         echo "$d" | grep -qiE 'use when|とき|時に|場合|依頼|when ' && emit S06 PASS "$f" "いつ使うかの記述あり" || emit S06 WARN "$f" "description に『いつ使うか』が読み取れない"
       fi
-      n=$(count_lines "$f"); [ "$n" -lt 500 ] && emit S07 PASS "$f" "$n 行" || emit S07 FAIL "$f" "$n 行（500 行未満に分割）"
-      body=$(awk 'NR==1&&$0=="---"{s=1;next} s==1&&/^---$/{s=2;next} s==2{print}' "$f")
+      n=$(count_lines "$f"); [ "$n" -lt 500 ] && emit S07 PASS "$f" "$n 行" || emit S07 WARN "$f" "$n 行（500 行未満を推奨）"
+      body=$(awk 'NR==1 {if ($0=="---") {s=1;next} s=2} s==1&&/^---$/{s=2;next} s==2{print}' "$f")
       if echo "$body" | grep -qiE 'git (commit|push)|deploy|rm -rf|Remove-Item|\.mcp\.json を(編集|登録)|上書き保存'; then
         frontmatter "$f" | grep -qE '^disable-model-invocation: *true' && emit S08 PASS "$f" "副作用あり・disable-model-invocation: true" || emit S08 WARN "$f" "副作用（commit/push/deploy 等）を含むが disable-model-invocation が無い（意図的なら根拠を記す）"
       else emit S08 PASS "$f" "副作用語なし"; fi

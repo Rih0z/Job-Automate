@@ -1,0 +1,32 @@
+{
+  "issue_id": "anthropic-08",
+  "phase": "C",
+  "depends_on": [
+    "anthropic-01",
+    "anthropic-03"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "skills-audit",
+    "harness-compliance-audit",
+    "review-skill"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "対象ハッシュ・参照原則ハッシュ・完了状態を持つマニフェストを設計。",
+    "apply": "独立エージェントの結果を呼び出し元が対象ごとに保存し、同じ入力に限って再開時に再利用する。短い読み取り専用レビューの完了結果を原子的に保存する。長時間探索を追加する場合は AGENTS.md に従い、担当エージェントに途中マニフェストの絶対パスを渡す。"
+  },
+  "review": {
+    "criterion_id": "anthropic-08.acceptance",
+    "acceptance": "途中停止・破損記録・対象変更・基準変更のケースで、再実行が必要な対象だけが選ばれる。",
+    "source_url": "https://code.claude.com/docs/en/sub-agents",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

@@ -32,8 +32,23 @@ def canonical(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def identity_key(skill, content_hash, crit_sha, agent_id, result):
-    return lib.sha256_hex(canonical([skill, content_hash, crit_sha, agent_id, lib.sha256_hex(canonical(result).encode("utf-8"))]).encode("utf-8"))
+def identity_key(skill, content_hash, crit_sha, agent_id, result, manifest=None):
+    parts = [skill, content_hash, crit_sha, agent_id, lib.sha256_hex(canonical(result).encode("utf-8"))]
+    if manifest is not None:
+        principles = manifest["principles"]
+        if isinstance(principles, list) and all(
+            isinstance(entry, dict) and "judgment_sha256" in entry for entry in principles
+        ):
+            manifest = {
+                "criteria_sha256": manifest["criteria_sha256"],
+                "principles": sorted(
+                    ({key: entry[key] for key in ("id", "source_url", "judgment_sha256")}
+                     for entry in principles),
+                    key=lambda entry: entry["id"],
+                ),
+            }
+        parts.append(manifest)
+    return lib.sha256_hex(canonical(parts).encode("utf-8"))
 
 
 def main(argv):
@@ -43,6 +58,7 @@ def main(argv):
     ap.add_argument("--skill", required=True)
     ap.add_argument("--expected-hash", required=True, help="レビュー開始時に skill_review_gate.py --hash で得た content_hash（必須）")
     ap.add_argument("--result-file", required=True)
+    ap.add_argument("--principle-manifest", help="レビュー開始時に保存した公式原則一覧と SHA-256")
     ap.add_argument("--agent-id", required=True, help="Agent ツールの結果から転記する。取得できなければ unavailable")
     ap.add_argument("--subagent-type", required=True)
     ap.add_argument("--model", required=True)
@@ -77,6 +93,25 @@ def main(argv):
     fetched, max_age, _expired, serr = lib.sot_status(root, lib.now_utc())
     if serr:
         return reject(serr)
+    try:
+        manifest = lib.principle_manifest(root)
+        if manifest is not None:
+            if not a.principle_manifest:
+                return reject("--principle-manifest が必要")
+            expected = json.loads(Path(a.principle_manifest).read_text(encoding="utf-8-sig"))
+            if (
+                not isinstance(expected, dict) or expected.get("criteria_sha256") != crit_sha
+                or manifest["criteria_sha256"] != crit_sha
+                or not lib.same_principles(expected.get("principles"), manifest["principles"])
+            ):
+                return reject("レビュー中に観点または公式原則が変わった。新しい版で再レビューする")
+            evidence_error = lib.principle_evidence_error(result, manifest, a.skill, dict(files), Path(root))
+            if evidence_error:
+                return reject(evidence_error)
+        elif a.principle_manifest:
+            return reject("公式原則カタログが見つからない")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return reject("公式原則を確認できない: %s" % e)
 
     reviewed_at = lib.now_utc().strftime("%Y-%m-%dT%H:%M:%SZ")
     rec = {
@@ -89,17 +124,26 @@ def main(argv):
         "reviewer": {"kind": a.reviewer_kind, "subagent_type": a.subagent_type, "agent_id": a.agent_id, "model": a.model},
         "result": result,
     }
+    if manifest is not None:
+        rec["best_practices_snapshot"]["principles"] = manifest["principles"]
     errs = lib.validate_record(rec, axes, min_score)
     if errs:
         return reject("; ".join(errs))
 
-    key = identity_key(a.skill, cur_hash, crit_sha, a.agent_id, result)
+    key = identity_key(a.skill, cur_hash, crit_sha, a.agent_id, result, manifest)
     d = Path(root) / lib.HISTORY_REL / a.skill
     for f in sorted(d.glob("*.json")) if d.is_dir() else []:
         try:
             old = json.loads(f.read_text(encoding="utf-8"))
+            if lib.validate_record(old):
+                continue
+            old_principles = old["best_practices_snapshot"].get("principles")
+            old_manifest = (
+                {"criteria_sha256": old["criteria"]["sha256"], "principles": old_principles}
+                if old_principles is not None else None
+            )
             if identity_key(old["skill"], old["target"]["content_hash"], old["criteria"]["sha256"],
-                            old["reviewer"]["agent_id"], old["result"]) == key:
+                            old["reviewer"]["agent_id"], old["result"], old_manifest) == key:
                 print("ALREADY_RECORDED %s" % f.relative_to(root).as_posix())
                 return 0
         except (OSError, ValueError, KeyError, TypeError):

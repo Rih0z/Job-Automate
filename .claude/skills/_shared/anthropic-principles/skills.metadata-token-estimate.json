@@ -1,0 +1,28 @@
+{
+  "id": "skills.metadata-token-estimate",
+  "category": "skills",
+  "source": "agentskills-spec",
+  "section": "Progressive disclosure",
+  "statement": "起動時に全 skill の name と description（metadata）が読み込まれ、その目安は skill 1 件あたり約 100 tokens。本文（instructions）は呼ばれた時に読み込まれ、5,000 tokens 未満が推奨。",
+  "quote": "Metadata (~100 tokens): The `name` and `description` fields are loaded at startup for all skills.",
+  "check": "description が metadata の目安（約 100 tokens）から大きく外れていない。手順や観点は本文か references/ にある",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://agentskills.io/specification",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "claude-code",
+    "api",
+    "claude-ai"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://agentskills.io/specification#progressive-disclosure",
+  "additional_section_urls": [
+    "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#how-skills-work"
+  ]
+}

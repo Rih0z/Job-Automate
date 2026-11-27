@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.0
+  version: 1.8.1
 ---
 
 # CLAUDE.md 生成 harness
@@ -28,7 +28,7 @@ metadata:
 | `scripts/provenance-check.sh` | 台帳と実体（skills / commands / 付随 files の存在・rubric 番号と id 列の双方向・operational-knowhow の provenance 行・各 SKILL.md の `metadata.provenance`）の整合検査。`--selection <path>` で対象の `harness-selection.json` も検証（regression: `provenance-check.test.sh`） | Step 0-6 / 本スキル改修時 |
 | `scripts/contract-selfcheck.sh` | 台帳の `target_contract` が default 選択で満たせて矛盾しないことの自己検査（生成物の最小雛形を scratch に組み立てて `--target` を通す） | 本スキル改修時 |
 | `criteria/porting-reconciliation.json` | 移植完了後の突合レビュー観点（review-gate 形式: 記録の完全性 / 抜けゼロ / 混入ゼロ / 依存整合 / 報告の開示） | Step 9（`harness-setup-review`） |
-| `../_shared/anthropic-best-practices.json` | Anthropic 公式ベストプラクティスの構造化データ（取得日 + 再取得条件付き。全 skill 共通の判定基準 SoT） | 公式準拠の核 / Step 2 / Step 7 |
+| `../_shared/anthropic-principles/`、`../_shared/anthropic-best-practices.json` | 項目別の Anthropic 公式原則と、取得日・再取得条件を持つ旧形式の生成物 | 公式準拠の核 / Step 2 / Step 7 |
 | `scripts/harness-setup-state.sh` | 別プロジェクト setup の進行状態（selecting → generated → verified → done）。Stop hook の block 根拠 | Step 0 / Step 8 / Step 9 |
 | `scripts/hook-stop-setup-gate.sh` / `scripts/hook-session-start-setup.sh` | このリポジトリの `.claude/settings.json` に登録された hook。検証前の終了を block / 進行中 setup のポインタ通知と、session の開始時刻の記録（`.tmp/session-start/<session_id>.json`。Stop の handoff の片付けの判定に使う） | 自動 |
 | `scripts/handoff_lifecycle.py` / `scripts/knowhow_check.py`（形は `scripts/knowhow.schema.json`） | handoff の受領・done・remind・sweep・release（閉じた issue の handoff の片付け）と、ノウハウの台帳 `.claude/knowhow.json` の反映の検査。試験は同じディレクトリの `test_*.py` | Step 8（`handoff-management` / `knowhow-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
@@ -182,9 +182,9 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 
 ### Step 7: 別エージェント公式準拠レビュー
 
-生成物（CLAUDE.md + 採用 rules + settings.json hooks + hook scripts）を別エージェントに渡してレビューを受ける。レビュアには判定ごとに根拠（ファイル:行の引用）を出させる。渡すのは**対象の完全パスとレビュー用 skill / コマンドの 2 点のみ**。
+生成物（CLAUDE.md + 採用 rules + settings.json hooks + hook scripts）を別エージェントに渡してレビューを受ける。レビュアには判定ごとに根拠（ファイル:行の引用）を出させる。対象の絶対パス、選択記録、ルーブリック、該当する公式原則を渡す。
 
-レビュアの実施事項（WebFetch 取得・公式項目との突合・rules 実在確認・該当箇所の並置）、レビュアに渡す 2 点、合格基準（公式項目全 Y かつ `rubric.md` 全 Y）、不合格時の扱い（3 回 FAIL で中断・ユーザーに報告）は `step7-reviewer-procedure.md`。
+レビュアの実施事項（WebFetch 取得・公式項目との突合・rules 実在確認・該当箇所の並置）、入力の一覧、合格基準（公式項目全 Y かつ `rubric.md` 全 Y）、不合格時の扱い（3 回 FAIL で中断・ユーザーに報告）は `step7-reviewer-procedure.md`。
 
 ### Step 8: 出力 & 採用セットの実生成 + 引継ぎ
 
@@ -229,7 +229,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 |---|---|---|
 | 「`<別ディレクトリ>` に、この repo の仕組みを入れて」 | `harness-setup-state.sh start` → Step 0 で由来別に取捨選択 → Step 1〜8 で生成 → Step 9 の `harness-setup-review` | `CLAUDE.md` + 採用 rules + `.claude/harness-selection.json` が生成され、`provenance-check.sh --target` が PASS |
 | 「CLAUDE.md が肥大化したので剪定して」（このリポジトリ内） | Step 0 を省略（新規生成物なし）し、Step 2・3・6 で要否判定・rules への分離・実測サイズ確認 | 剪定後の `CLAUDE.md` と、移した先の rules の一覧 |
-| 「`<別ディレクトリ>` をセットアップして」（対象に既存の CLAUDE.md と skills がある） | Step 0 で選択 → 既存 CLAUDE.md は書き換え前に内容を読み、残す節・移す節を Step 2 で判定 → Step 9 で `skills-audit` も実行 | 既存の記述を失わずに再構成した CLAUDE.md と、既存 skills の tier を含む最終報告 |
+| 「`<別ディレクトリ>` をセットアップして」（対象に既存の CLAUDE.md と skills がある） | Step 0 で選択 → 既存 CLAUDE.md は書き換え前に内容を読み、残す節・移す節を Step 2 で判定 → Step 9 で既存スキルを列挙し、明示起動された `skills-audit` の結果があれば集約 | 既存の記述を失わずに再構成した CLAUDE.md と、既存 skills の監査結果または未実施を含む最終報告 |
 | 「セットアップして」（対象の記載なし） | 起動しない。対象ディレクトリを 1 回だけ聞き返す | 対象が明示されてから本スキルを開始 |
 
 ## エラー時の対処
@@ -248,6 +248,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 - 1.1.0: 本文を supporting files へ分離（公式取得先・索引・Step 7〜9 の詳細）、前提節（repo 固有の依存と代替）を追加
 - 2026-09-01: when_to_use を「対象が明示された別プロジェクトのセットアップ依頼」へ拡張
 - 2026-11-05: 由来台帳 `provenance.json` に要素 `slide-creation-kit`（スライド系 3 skill と `docs/slide-creation-kit.md`）を追加し、スライド系 2 skill を `domain-skills-group` から移した。description に代表的な依頼の言い回しを足した。最終報告の見出しと順序を固定し、既存 CLAUDE.md がある対象の使用例を足した。未登録だった `select-slop-viewpoints` を `domain-skills-group` に登録した。台帳の 1 要素の説明文から、特定組織の記事名を一般的な表現に置き換えた
+- 2026-11-25 (1.8.1): 由来台帳に要素 `architecture-doc-kit`（domain-prompt。CR-63。skill `architecture-diagram-docs` と `docs/architecture-doc-kit.md`）を足した。既に選択記録を持つ移植先は、C11 の全要素の網羅でこの要素が欠けると FAIL するので、selection-flow.md の再同期で採否を記録し直す
 - 2026-11-20 (1.8.0): 由来台帳に要素 `session-ledger`（author-preference。CR-60）を足した。利用者の指示を session ごとの台帳 `.tmp/session-ledger/<session_id>.json` に hook で全件・原文のまま記録し、振り分け・完了の前の確認（Stop hook）・session の区切りの close で、使い終わった一時ファイルと台帳を消す。script `scripts/session_ledger.py`（試験 60 件）と hook 5 本（試験 16 件）、hooks-reference.md の節、Step 8 の持ち込み方、`--target` の試験 T81〜T84 を足した。`handoff_lifecycle.py release` は、close した issue の handoff を archive へ退避せず削除するようにした（試験 H1・H1b・H4・H4c の期待値を変更）。既に選択記録を持つ移植先は、C11 の全要素の網羅でこの要素が欠けると FAIL するので、selection-flow.md の再同期で採否を記録し直す
 - 2026-11-12 (1.7.0): 由来台帳に要素 `skill-test-first-development`（official-derived。要件台帳とテストを先に書く基本サイクル、CR-56）と `claude-md-requirements-midwork-capture`（author-preference。作業中に届いた要望を台帳へ足す CLAUDE.md の 1 節）を足し、template.md に「## 作業中に届いた要望」節、`--target` の試験 T77〜T80 を足した。`review-cycle-parameters` から「TDD test-first」を外した（operational-knowhow・rubric 32・maintainer-checklist・step8 も）。既に選択記録を持つ移植先は、C11 の全要素の網羅でこの 2 要素が欠けると FAIL するので、selection-flow.md の再同期で 2 要素の採否を記録し直す。あわせて、script・台帳・hook の移植の段落を Step 9 から Step 8 に移した（Step 9 の `--target` がそれらの在ることを確かめるため、検証の前に置く）
 - 2026-11-12 (1.6.3): 由来台帳の要素 `slide-creation-kit` に `sns-square-slides`（SNS 投稿用の正方形スライド 4 枚）を登録し、`summary` と `note` に役割と移植済みの対象への影響を書いた。台帳の `updated` を 2026-11-12 にした。新しい要素は足していない（足すと既に選択記録を持つ移植先が C11 の全要素の網羅で落ちるため）

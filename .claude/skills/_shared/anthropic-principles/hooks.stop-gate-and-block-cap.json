@@ -1,0 +1,24 @@
+{
+  "id": "hooks.stop-gate-and-block-cap",
+  "category": "hooks",
+  "source": "best-practices",
+  "section": "Enforce the check with a Stop hook",
+  "statement": "Stop hook でチェックスクリプトを走らせ、exit 2 で PASS するまでターンの終了を block できる（決定的なゲート）。tool call を挟まず連続 8 回 block すると Claude Code が次の block を上書きして終了する。上限は CLAUDE_CODE_STOP_HOOK_BLOCK_CAP で変えられる。",
+  "quote": "Claude Code overrides the next block and ends the turn",
+  "check": "Stop hook で強制するゲートは自前の上限を持ち、上限到達時は systemMessage でユーザーに未検証である旨を伝える（stderr は debug log にしか出ない）。上限は turn ごとに数え直す",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "note": "statement のうち『進展の無いまま』と CLAUDE_CODE_STOP_HOOK_BLOCK_CAP は hooks-guide（Stop hook hits the block cap）の記述",
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#enforce-the-check-with-a-stop-hook",
+  "current_statement": "ターン終了前に検証するには Stop の command hook が使える。終了コード2でターン終了を止める。ツール呼び出しを挟まず既定で8回連続ブロックすると、次のブロックを無効にして終了する。上限は CLAUDE_CODE_STOP_HOOK_BLOCK_CAP で変更できる。"
+}

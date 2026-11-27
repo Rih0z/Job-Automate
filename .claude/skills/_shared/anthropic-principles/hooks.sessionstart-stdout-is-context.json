@@ -1,0 +1,22 @@
+{
+  "id": "hooks.sessionstart-stdout-is-context",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "SessionStart",
+  "statement": "SessionStart は exit 0 の plain-text stdout がそのまま Claude の context に入る。matcher は startup / resume / clear / compact / fork。",
+  "quote": "\"fork\" for a new session forked from an existing one",
+  "check": "SessionStart hook は本文を注入せずポインタと verdict のみを stdout に出す（context 汚染防止は著者判断、stdout が context に入る事実は公式）。matcher に fork を含めるか意図的に外すかを決めている",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks#sessionstart-decision-control",
+  "current_statement": "SessionStart が正常終了したとき、プレーンテキストの標準出力を Claude のコンテキストに追加できる。"
+}

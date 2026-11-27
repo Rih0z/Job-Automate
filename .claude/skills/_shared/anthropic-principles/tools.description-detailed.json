@@ -1,0 +1,28 @@
+{
+  "id": "tools.description-detailed",
+  "category": "tools",
+  "source": "define-tools",
+  "section": "Best practices for tool definitions",
+  "statement": "tool の description は詳しく書く（tool の性能を最も左右する要素）。何をするか・いつ使うか（使わない時も）・各パラメータの意味と挙動への影響・重要な注意点や制限を含め、1 tool あたり少なくとも 3〜4 文、複雑なら更に書く。",
+  "quote": "Aim for at least 3–4 sentences for each tool description, more if the tool is complex.",
+  "check": "自作 tool（MCP server・API の tools 定義）の description が 3〜4 文以上で、何をするか・いつ使うか/使わないか・パラメータの意味・注意点を含む",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "api",
+    "mcp"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+  "additional_section_urls": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://www.anthropic.com/engineering/writing-tools-for-agents"
+  ]
+}

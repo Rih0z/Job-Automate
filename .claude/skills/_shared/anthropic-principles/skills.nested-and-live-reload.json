@@ -1,0 +1,26 @@
+{
+  "id": "skills.nested-and-live-reload",
+  "category": "skills",
+  "source": "skills",
+  "section": "Choose where skills load",
+  "statement": "起動ディレクトリから repo ルートまでの .claude/skills/ が起動時に読まれ、下位ディレクトリの .claude/skills/ はそのディレクトリのファイルを最初に読んだ時に読まれる。SKILL.md の変更は同セッション内で反映される。",
+  "quote": "a session started above it loads the skill once Claude works on files there",
+  "check": "対象プロジェクトの skills はルートの .claude/skills/ に置く（monorepo の package 固有 skill のみ nested）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "skills-audit",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#edit-a-skill-during-a-session",
+  "current_statement": "起動ディレクトリからリポジトリルートまでのスキルを起動時に検出する。配下のスキルはその範囲のファイルを初めて読んだり編集したりした時に読み込まれる。監視対象の SKILL.md の変更は通常同一セッションで検出するが bare mode は例外。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/skills#load-skills-in-monorepos-and-subdirectories"
+  ]
+}

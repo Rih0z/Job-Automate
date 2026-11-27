@@ -6,12 +6,17 @@ description: |
   JSON で返す。観点の目録と、種類ごとの選択は構造化データ（criteria/*.json）にあり、
   レビューを行う別エージェントにこの JSON を渡して、種類に合った観点だけで採点させる。
   日本語の資料を書く前と確定前のレビューで、その資料にどの観点を当てるかを決める時に使う。
+  使わない場面: 文章の採点そのもの、AI 臭い文章の書き直し（stop-ai-slop-jp を使う）、事実の裏取り、スライドの文面（slide-japanese-review）。この skill は観点を選んで JSON を返すだけで、採点も書き直しもしない。
   Trigger phrases: '資料の種類に合わせて stop slop の観点を選んで', '報告資料の AI 臭レビューの観点',
   'ブログと報告資料で観点を切り替えて', 'stop-ai-slop の観点を JSON で', 'select slop viewpoints'.
 allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
+  version: "1.1.0"
+  history: |
+    1.1.0 (2026-11-26) 確定の判定で軸を置き換えた種類の読み替えを event-report の notes と本文に追記。instruction_echo の位置づけを scoring.json の事実に合わせて訂正。使用例・終了コード・評価シナリオを追加。
+    1.0.0 (2026-10-07) 初版。
 ---
 
 # 資料の種類に応じた stop-ai-slop-jp の観点の選択
@@ -35,7 +40,18 @@ metadata:
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
 3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と手順 2 の JSON だけを渡す。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
-4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。
+4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
+
+## 使用例
+
+- 利用者「イベント参加報告の資料を確定前にレビューしたい。観点を選んで」→ 種類を `event-report` と確認し、`select_viewpoints.py --doc-type event-report --output <path>` を実行して JSON を保存し、別エージェントの採点者に資料と JSON だけを渡す。→ 採点者は attribution 軸を含む 5 軸で採点し、R10 は指摘しない。
+- 利用者「この記事、AI 臭くないか見て」（種類の宣言なし）→ 推測で種類を決めず、「ブログ・体験記・報告資料・技術文書のどれか」を聞く。→ 回答の種類で上の手順を行う。
+
+## 終了コードと失敗時の対処
+
+- 終了コード 0: 成功。1: `--validate` の検査の不合格。2: 使い方の誤り・未知の種類・入力が読めない・選択時に基準の検査が不合格。
+- 未知の種類（2）: 標準エラーに使える種類が出るので `--list` で確かめ、依頼者に選び直してもらう。種類を勝手に近いものへ置き換えない。
+- 基準の検査が落ちた（選択時の 2、または `--validate` の 1）: 出力された違反を読み、`criteria/*.json` を根拠付きで直して `--validate` を再実行する。検査を通すために規則の扱いや根拠を緩めない。直せなければ選択結果を出さず、違反の内容を依頼者に報告する。
 
 ## 資料の種類（汎用）
 
@@ -60,7 +76,7 @@ metadata:
 - 合格点は `scoring.json` の `pass_rule.min_total` と同値で、種類ごとに変えない。確定の条件（`confirm_rule`）も種類ごとに変えない。
 - `agency`・`concreteness` は読み替えない規定（`stop-ai-slop-jp` の G3）がある repo では、その軸を調整する種類を `scoring.json` の G3 の `exceptions` に根拠付きで残す。残っていなければ検査が落とす。
 - 種類が `inherit_profile` を持つ時は、その profile の `guards`・`finding_labels`・`scope`・`rebuttal_rule` が出力 JSON の `inherited_profile` に入り、採点者に渡す JSON だけで足りる。
-- blocker は全ての種類で残る。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の定義で、指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）はこの skill が追加した blocker。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。
+- blocker は全ての種類で残る。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の `blocker_checks` と同じ文。指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）も `blocker_checks` にある項目だが、この skill の文は定義を言い換えて広げたもの（差分: 作業中の呼び名・生成物の内部の語・生成 script の固定文を対象に加え、直し方を足した）。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。
 - `skip` にできるのは最大 5 規則。false agency・偏愛語・横文字メタファー・記号のアーティファクト（R01・R11・R12・R14）は、`skip` にも `modify`・`conditional` にもできない（`apply` のみ）。基本の 5 軸を別の軸に置き換える時は、根拠（`axis_replacements`）が要る。
 - 種類の調整は根拠と反例が無ければ検査が落とす。基準を緩めるだけで合格させない（`scoring.json` に `conflict_policy` があればそれに従い、無ければ `procedure.scoring_scope` の 3 項目目に従う）。
 
@@ -68,6 +84,12 @@ metadata:
 
 - `stop-ai-slop-jp`: 規則の本文・採点軸・リファレンスの正本（第三者 OSS の vendoring。この skill からは編集しない）。
 - ブログ記事の総合レビュー用の skill（例: `review-blog`。リポジトリにある場合）: 品質・有用性・コンプライアンス等を見る別の目的で、文体の観点の選択はしない。重複しない。
+
+## 評価シナリオ（skill 無しとの比較）
+
+1. `event-report` の選択: skill 有りは出力 JSON に R10 の `skip` と attribution 軸と、確定の読み替えの `notes` が入る。skill 無しで stop-ai-slop-jp を直接当てると、3 項目並列が指摘され、stance 軸で報告内容が減点され、確定が判定不能になる。
+2. 種類の宣言が無い依頼: skill 有りは種類を聞き返す。skill 無しは暗黙にブログ前提で採点し、技術文書の語尾や報告資料の整形を誤って指摘する。
+3. 根拠なしの緩和の拒否: 規則の扱いを根拠なしに `skip` へ変えた `criteria/doc-types.json` で `--validate` を実行する。skill 有りは exit 1 で止まる。skill 無しなら、合格させるために基準を緩めた採点が通る。
 
 ## 試験
 

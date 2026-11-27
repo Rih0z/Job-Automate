@@ -1,0 +1,23 @@
+{
+  "id": "workflow.self-contained-spec",
+  "category": "workflow",
+  "source": "best-practices",
+  "section": "Let Claude interview you",
+  "statement": "有用な仕様書は自己完結している: 関係するファイルとインターフェースを挙げ、範囲外を明記し、機能が動くことを示す end-to-end の検証手順で締める。",
+  "quote": "they name the files and interfaces involved, state what is out of scope, and end with an end-to-end verification step",
+  "check": "計画・仕様テンプレートに対象ファイル・範囲外・E2E 検証の 3 項目がある",
+  "verified": false,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first",
+  "current_statement": "未確定の要件や範囲を質問で固め、完了条件を仕様に記録する。別セッションでその仕様から実装し、差分レビューにも使う。"
+}

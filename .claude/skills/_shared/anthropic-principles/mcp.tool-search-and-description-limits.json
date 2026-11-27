@@ -1,0 +1,27 @@
+{
+  "id": "mcp.tool-search-and-description-limits",
+  "category": "mcp",
+  "source": "mcp",
+  "section": "Scale with MCP tool search",
+  "statement": "Claude Code は既定で MCP tool を遅延させ、起動時は tool 名と server instructions だけを載せる（auto は定義が context の 10% 以上で tool search を有効にする）。server instructions と先に載る tool の description は 4,096 文字、tool search で読む description は 16,384 文字で切られるので、要点を先頭に置く。毎 turn 必要な少数の tool だけ alwaysLoad にする。",
+  "quote": "Keep descriptions and instructions concise, and put critical details near the start.",
+  "check": "自作 MCP server の instructions と各 tool の description が 4,096 文字以内で要点が先頭。alwaysLoad は少数",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/mcp",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "claude-code",
+    "mcp"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/mcp#configure-tool-search"
+  ]
+}

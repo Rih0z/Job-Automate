@@ -1,0 +1,23 @@
+{
+  "id": "claude-md.html-comments-stripped",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "How CLAUDE.md files load",
+  "statement": "CLAUDE.md のブロックレベル HTML コメントは context に注入される前に取り除かれる。人間向けの保守メモを token を使わずに残せる（コードブロック内のコメントは残る）。",
+  "quote": "Block-level HTML comments (`<!-- maintainer notes -->`) in CLAUDE.md files are stripped",
+  "check": "保守メモを本文に書かず HTML コメントにしている（任意）。逆に Claude に読ませたい指示を HTML コメントに入れていない",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/memory#how-claudemd-files-load",
+  "current_statement": "CLAUDE.md にあるブロックレベルの HTML コメントは指示を注入する際に除去される。コードブロック内のコメントは保持され、Read でファイルを直接開くとコメントも見える。"
+}

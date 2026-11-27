@@ -1,0 +1,23 @@
+{
+  "id": "context.btw-and-checkpoints",
+  "category": "context",
+  "source": "best-practices",
+  "section": "Steer the session",
+  "statement": "context に残さなくてよい質問は /btw で聞く（履歴に入らない）。checkpoint で編集を巻き戻せるが、checkpoint は Claude のファイル編集のみを追跡し、Bash 経由の変更や外部の副作用は戻らない。",
+  "quote": "Checkpoints cover the files Claude edited with its own file tools in your main conversation",
+  "check": "巻き戻し前提の実験でも、Bash による破壊的変更は git 等で別途戻せるようにしている",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#steer-the-session",
+  "current_statement": "履歴に残さない短い質問は /btw で行う。チェックポイントはメインの会話でファイルツールが行った編集を追跡し、Bash だけで触れたファイルは復元対象外。"
+}

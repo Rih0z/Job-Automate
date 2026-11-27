@@ -1,0 +1,22 @@
+{
+  "id": "hooks.workspace-trust",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Workspace trust",
+  "statement": "対話セッションでは workspace trust ダイアログを承認するまで settings の hook は実行されない。-p / SDK セッションはダイアログを出さずフォルダを信頼済みとして扱うため、リポジトリにコミットされた .claude/settings.json の hook がそのまま走る。",
+  "quote": "hooks committed in a repository's `.claude/settings.json` run in a folder you've never trusted",
+  "check": "clone して使う前提のリポジトリは、同梱 hook が何をするかを README / 手順書で明示し、-p 実行時の注意を書いている",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks#workspace-trust",
+  "current_statement": "対話セッションでは settings の hook 実行前にワークスペースの信頼を確認する。非対話の -p と SDK では確認画面を開かず、未承認のフォルダも信頼済みとして扱う。"
+}

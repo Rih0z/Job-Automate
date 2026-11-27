@@ -1,0 +1,26 @@
+{
+  "id": "hooks.stop-json-decision-block",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Stop decision control",
+  "statement": "Stop と PostToolUse は stdout の JSON でトップレベル {\"decision\": \"block\", \"reason\": \"...\"} を返して block する。Stop では exit 2 + stderr で block しても reason と同じ経路で Claude に届く。1 つの hook ではどちらか一方に揃える。",
+  "quote": "A hook that blocks by exiting 2 routes the same way as `reason`",
+  "check": "Stop hook の block は JSON decision か exit 2 のどちらか一方に揃っている（JSON の場合 stdout に他の出力を混ぜない）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks#stop-decision-control",
+  "current_statement": "Stop の構造化出力で継続させるには decision を block にし、reason を付ける。continue: false を付けずに終了コード2と標準エラーを返す方法もある。PostToolUse は実行済みの操作を取り消さず、フィードバックを返す。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/hooks#posttooluse-decision-control",
+    "https://code.claude.com/docs/en/hooks#exit-code-2"
+  ]
+}

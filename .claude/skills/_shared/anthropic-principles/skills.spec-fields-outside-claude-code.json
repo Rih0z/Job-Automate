@@ -1,0 +1,25 @@
+{
+  "id": "skills.spec-fields-outside-claude-code",
+  "category": "skills",
+  "source": "skills",
+  "section": "Using skill frontmatter outside Claude Code",
+  "statement": "claude.ai へのアップロード・Skills API・package_skill.py は name / description / license / compatibility / metadata / allowed-tools の 6 フィールドしか受け付けない（argument-hint 等は Unexpected key エラー）。",
+  "quote": "Allowed properties are: allowed-tools, compatibility, description, license, metadata, name",
+  "check": "Claude Code 外へ配布する skill は 6 フィールドに収める（Claude Code 内のみなら全フィールド可）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-ai",
+    "skills-api",
+    "official-skill-packager"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code",
+  "current_statement": "claude.ai のアップロード、Skills API、公式 package_skill.py の許可フィールドは name、description、license、compatibility、metadata、allowed-tools の6つ。未対応のキーを含むとアップロードやパッケージングが失敗する。"
+}

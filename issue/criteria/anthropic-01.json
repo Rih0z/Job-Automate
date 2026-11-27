@@ -1,0 +1,32 @@
+{
+  "issue_id": "anthropic-01",
+  "phase": "A",
+  "depends_on": [],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "review-skill",
+    "skills-audit",
+    "harness-compliance-audit",
+    "harness-setup-review",
+    "agent-harness-bootstrap",
+    "skill-authoring-guide"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "既存原則ID・出典・利用先を棚卸しし、1原則1 JSONのスキーマと索引を設計。",
+    "apply": "既存IDを保って移行し、旧単一JSONは必要な間だけ生成。対象種別から適用原則を選び、レビュアーに該当JSONの絶対パスを渡す。代表ルールは試験経路で先行確認し、正式な導入は04で行う。"
+  },
+  "review": {
+    "criterion_id": "anthropic-01.acceptance",
+    "acceptance": "旧版と新構造の原則ID集合が一致し、重複・参照切れ・必須出典の欠落を検出する。代表スキルとルールの試験レビュー結果に原則ID・出典・根拠位置がある。",
+    "source_url": "https://code.claude.com/docs/en/skills",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

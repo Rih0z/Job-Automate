@@ -26,24 +26,44 @@ import skill_review_lib as lib  # noqa: E402
 NEEDS_REVIEW_STATES = ("FAIL", "INVALID", "STALE", "UNREVIEWED")
 
 
-def decide(cur_hash, records, ledger_entry, crit_sha, axes, min_score):
+def decide(cur_hash, records, ledger_entry, crit_sha, axes, min_score, manifest=None):
     """判定表を上から順に当てる純粋関数。records は [(ファイル名, オブジェクト)]。(state, notes) を返す。"""
     applicable, invalid_match, any_record = [], False, False
+    has_current_target_snapshot = False
     for fname, rec in records:
         any_record = True
         errs = lib.validate_record(rec, None, None)  # 形の検査（criteria に依らない）
         t = rec.get("target") if isinstance(rec, dict) else None
         th = t.get("content_hash") if isinstance(t, dict) else None
+        snapshot_data = rec.get("best_practices_snapshot") if isinstance(rec, dict) else None
+        has_snapshot = isinstance(snapshot_data, dict) and "principles" in snapshot_data
+        c = rec.get("criteria") if isinstance(rec, dict) else None
+        criteria_match = crit_sha is not None and isinstance(c, dict) and c.get("sha256") == crit_sha
+        if th == cur_hash and criteria_match and has_snapshot:
+            has_current_target_snapshot = True
         if not errs and crit_sha is not None and rec["criteria"]["sha256"] == crit_sha:
             # 現行 criteria の axes・min_score による整合検査は、criteria の sha256 が一致する記録だけに当てる。
             # sha256 が違う記録は旧 criteria で作られたものなので INVALID でなく行 5 の STALE にする。
             errs = lib.validate_record(rec, axes, min_score)
         if not errs:
             if th == cur_hash and crit_sha is not None and rec["criteria"]["sha256"] == crit_sha:
+                if has_snapshot:
+                    snapshot = snapshot_data["principles"]
+                    if not isinstance(snapshot, list):
+                        invalid_match = True
+                        continue
+                    if manifest is None or not lib.same_principles(snapshot, manifest["principles"]):
+                        continue
+                    evidence_paths = {entry["path"] for entry in rec["target"]["files"]}
+                    if lib.principle_evidence_error(rec["result"], manifest, rec["skill"], evidence_paths):
+                        invalid_match = True
+                        continue
                 applicable.append((rec["reviewed_at"], fname, rec))
         elif th == cur_hash:
             invalid_match = True
     notes = []
+    if has_current_target_snapshot:
+        applicable = [entry for entry in applicable if "principles" in entry[2]["best_practices_snapshot"]]
     if applicable:
         _, _, latest = max(applicable, key=lambda x: (x[0], x[1]))
         if latest["reviewer"]["agent_id"] == "unavailable":
@@ -55,7 +75,7 @@ def decide(cur_hash, records, ledger_entry, crit_sha, axes, min_score):
         return "FAIL", notes
     if invalid_match:
         return "INVALID", notes
-    if isinstance(ledger_entry, dict) and ledger_entry.get("content_hash") == cur_hash:
+    if not has_current_target_snapshot and isinstance(ledger_entry, dict) and ledger_entry.get("content_hash") == cur_hash:
         return "BASELINE_DEBT", notes
     if any_record:
         return "STALE", notes
@@ -77,12 +97,17 @@ def evaluate(root):
         warnings.append("WARN: %s" % serr)
     elif expired:
         warnings.append("WARN: best-practices SoT expired")
+    try:
+        manifest = lib.principle_manifest(root)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        manifest = None
+        warnings.append("WARN: 公式原則カタログを確認できない: %s" % e)
     skills = {}
     for name in lib.skill_names(root):
         cur, _files, unreadable = lib.skill_content(root, name)
         records, rw = lib.load_records(root, name)
         warnings.extend(rw)
-        state, notes = decide(cur, records, ledger.get(name), crit_sha, axes, min_score)
+        state, notes = decide(cur, records, ledger.get(name), crit_sha, axes, min_score, manifest)
         if unreadable:
             warnings.append("WARN: %s に読めないファイル %d 件（追跡済みで作業ツリーに無い、または読めない。hash から除外した）" % (name, unreadable))
         skills[name] = {"state": state, "notes": notes, "content_hash": cur}

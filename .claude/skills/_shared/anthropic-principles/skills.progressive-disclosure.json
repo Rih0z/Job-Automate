@@ -1,0 +1,24 @@
+{
+  "id": "skills.progressive-disclosure",
+  "category": "skills",
+  "source": "skills",
+  "section": "Extend Claude with skills",
+  "statement": "skill の本文は使われる時だけ読み込まれるので、長いリファレンスは supporting files に分けても使うまでコストがほぼ無い。CLAUDE.md の一節が手順に育ったら skill に切り出す。",
+  "quote": "loads only when it's used",
+  "check": "SKILL.md 本体は簡潔で、詳細は references / scripts / assets に分離されている（skills-audit 1, 3）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+  "current_statement": "通常セッションでは呼び出し時に本文が読み込まれる。詳細を補助ファイルに分け、いつ参照するかを本文から案内する。"
+}

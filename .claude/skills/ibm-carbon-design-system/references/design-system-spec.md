@@ -45,38 +45,49 @@ IBM Carbon の「役割（role）でトークンを定義し、コンポーネ�
   --color-surface: #ffffff;
   --color-on-surface: var(--brand-dark);
   --color-surface-variant: var(--brand-light);
-  --color-on-surface-variant: #6b7280;
+  --color-on-surface-variant: #4b5563;
   --color-outline: var(--brand-dark);
   --color-shadow: rgba(26, 31, 54, 1);
 
   /* Functional Colors */
   --color-error: #dc2626;     --color-on-error: #ffffff;
-  --color-success: #16a34a;   --color-on-success: #ffffff;
-  --color-warning: #ea580c;   --color-on-warning: #ffffff;
+  --color-success: #15803d;   --color-on-success: #ffffff;
+  --color-warning: #c2410c;   --color-on-warning: #ffffff;
 }
 ```
 
-Dark 側は同じ役割名で値だけを差し替える。`@media (prefers-color-scheme: dark) { :root { ... } }` と `[data-theme='dark'] { ... }` の 2 か所に同じ値を書く（OS 設定に従う場合と、手動切り替えの場合）。
+機能色と白文字のコントラスト比は、WCAG の相対輝度の式で計算した値で、error 4.83:1、success 5.02:1、warning 5.18:1、primary 5.57:1。いずれも通常テキストの 4.5:1 以上。`--brand-*` や機能色を置き換えたときは、同じ式で 4.5:1 以上を再確認する。
+
+Dark 側は同じ役割名で値だけを差し替える。次の 2 か所に同じ値を書く。OS がダークでも、ThemeProvider が `data-theme="light"` を付けたときはライトにするため、`@media` 側は `:root:not([data-theme='light'])` で絞る。
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { /* 下表の Dark の値 */ }
+}
+[data-theme='dark'] { /* 同じ値 */ }
+```
 
 | 役割 | Dark の値 |
 |---|---|
 | `--color-primary` / `--color-secondary` / `--color-outline` | `var(--brand-primary-light)` |
-| `--color-on-primary` | `#ffffff` |
+| `--color-on-primary` | `#0f1117`（`#3385db` と白は 3.81:1 で足りないため暗色文字にする。`#0f1117` と `#3385db` は 4.96:1） |
 | `--color-on-secondary` | `#0f1117` |
 | `--color-surface` | `#0f1117` |
 | `--color-on-surface` | `#e4e6eb` |
 | `--color-surface-variant` | `#1a1f36` |
-| `--color-on-surface-variant` | `#9ca3af` |
+| `--color-on-surface-variant` | `#9ca3af`（`#1a1f36` 上で 6.40:1） |
 | `--color-shadow` | `rgba(51, 133, 219, 0.5)` |
 
 ## コントラスト要件
 
 | 要素 | 最小比 | 検証方法 |
 |---|---|---|
-| 通常テキスト（18px 未満） | 4.5:1 | コントラストチェッカー |
-| 大型テキスト（18px 以上、または 14px 太字以上） | 3:1 | 同上 |
+| 通常テキスト（下の大型テキストに当たらないもの） | 4.5:1 | コントラストチェッカー |
+| 大型テキスト（18pt 以上、または 14pt 以上の太字。CSS では約 24px 以上、または太字で約 18.66px 以上） | 3:1 | 同上 |
 | UI 要素（ボタン、入力欄）・グラフィック | 3:1 | ブラウザの開発者ツール |
 | フォーカスインジケーター | 3:1 | 手動 |
+
+大型テキストの定義の出典: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 
 ## Typography
 
@@ -194,7 +205,7 @@ Usage:
 | Secondary | Primary の補助（キャンセル、戻る） | Primary と並べるときは Primary の右側 |
 | Ghost | 破壊的操作（削除、リセット） | 誤クリックを避けるため視覚的な重みを軽くする |
 
-Style（Primary。Secondary / Ghost は背景と枠の色を役割に合わせて変える）:
+Style（Primary、Secondary、Ghost の順）:
 
 ```css
 .button-primary {
@@ -215,6 +226,42 @@ Style（Primary。Secondary / Ghost は背景と枠の色を役割に合わせ�
 .button-primary:active { transform: translate(0, 0); box-shadow: 2px 2px 0 var(--color-outline); }
 .button-primary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .button-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--color-outline); }
+
+.button-secondary {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 3px solid var(--color-outline);
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--type-label-large);
+  font-weight: 600;
+  box-shadow: 4px 4px 0 var(--color-outline);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.button-secondary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-outline); }
+.button-secondary:active { transform: translate(0, 0); box-shadow: 2px 2px 0 var(--color-outline); }
+.button-secondary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.button-secondary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--color-outline); }
+
+/* Ghost: 枠と影を持たせず、視覚的な重みを軽くする */
+.button-ghost {
+  background: transparent;
+  color: var(--color-on-surface);
+  border: 3px solid transparent;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--type-label-large);
+  font-weight: 600;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.button-ghost:hover { border-color: var(--color-outline); }
+.button-ghost:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.button-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 ```
 
 Code:
@@ -233,9 +280,13 @@ export function Button({ variant = 'primary', children, ...props }: ButtonProps)
 }
 ```
 
-Accessibility: Tab / Space / Enter で操作できる。フォーカス枠は 2px 以上で 3:1 のコントラスト。タッチ領域は 44x44px 以上（モバイルは 48x48px）。無効状態は `disabled` か `aria-disabled="true"`。ボタンの文言は「こちら」ではなく「フォームを送信」「アカウントを削除」のように結果が分かるものにする。
+Accessibility: Tab / Space / Enter で操作できる。フォーカス枠は 2px 以上で 3:1 のコントラスト。タッチ領域は、WCAG 2.2 の 2.5.8（AA）が求める 24x24 CSS px を超えて、本 skill では 44x44px 以上（モバイルは 48x48px）を推奨する（2.5.5 AAA 相当）。無効状態は `disabled` か `aria-disabled="true"`。ボタンの文言は「こちら」ではなく「フォームを送信」「アカウントを削除」のように結果が分かるものにする。
 
 ### Card
+
+Usage: 関連する情報（見出し、説明、任意のアイコン）を 1 つのまとまりとして見せる。カード全体が 1 つの遷移先を持つなら `href` を渡して `a` にする。`href` を渡したカードの `children` にボタンやリンクを入れない（リンクの入れ子になるため）。
+
+Style:
 
 ```css
 .card {
@@ -246,7 +297,14 @@ Accessibility: Tab / Space / Enter で操作できる。フォーカス枠は 2p
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .card:hover { transform: translate(-4px, -4px); box-shadow: 12px 12px 0 var(--color-shadow); }
+.card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .card, .card:hover { transition: none; transform: none; }
+}
 ```
+
+Code:
+
 
 ```tsx
 // components/Card.tsx
@@ -267,6 +325,8 @@ export function Card({ icon: Icon, title, description, href, children }: CardPro
   )
 }
 ```
+
+Accessibility: `href` 付きのカードは `a` なので Tab で到達でき、Enter で遷移する。フォーカス枠は 2px 以上で 3:1 のコントラスト。アイコンは装飾なので `aria-hidden="true"`。見出しは `h3` 固定のため、置く場所の見出しの階層に合わせて直す。動きを減らす設定の利用者には、ホバーの移動を止める。
 
 ## Loading States
 
@@ -297,16 +357,21 @@ export function Card({ icon: Icon, title, description, href, children }: CardPro
 
 レベル AA:
 
-- 1.4.3 テキスト 4.5:1、UI 要素 3:1
+- 1.4.3 テキストのコントラスト 4.5:1（大型テキストは 3:1）
+- 1.4.11 非テキストのコントラスト（UI 要素・グラフィック）3:1
 - 2.4.7 フォーカス時に視覚的なインジケーターを出す
-- 2.4.13 フォーカス枠 2px 以上、3:1（WCAG 2.2 の基準）
-- 2.5.8 タッチターゲット 44x44px 以上（WCAG 2.2 の基準）
+- 2.5.8 タッチターゲットの最小サイズ 24x24 CSS px（WCAG 2.2 の新基準）
+
+レベル AAA（本 skill の推奨。必須ではない）:
+
+- 2.4.13 フォーカス枠 2px 以上、3:1（WCAG 2.2 の AAA 基準）
+- 2.5.5 ターゲットのサイズ 44x44 CSS px（本 skill はボタンなどでこれを推奨値にしている）
 
 ## 適用手順とデプロイ前チェック
 
 1. Phase 1 Foundations: ペルソナ分析の値を `--brand-*` に入れ、トークン CSS（例 `styles/tokens.css`）に上のトークンを定義し、フォントを読み込み、必要なら Dark と Lucide を導入する。
-2. Phase 2 Components: Button（3 種）、Input（ラベル・エラー表示・バリデーション）、Card を追加する。
-3. Phase 3 検証: axe DevTools などの自動検査、キーボード操作とスクリーンリーダーの手動確認、Lighthouse の Accessibility 95 以上（目標値）を確認する。
+2. Phase 2 Components: Button（Primary / Secondary / Ghost）、Card、Loading States（スケルトン）を追加する。Input は本 skill の仕様にコードが無いので扱わない。
+3. Phase 3 検証: axe DevTools などの自動検査、キーボード操作とスクリーンリーダーの手動確認、Lighthouse の Accessibility 95 以上（目標値）、上の WCAG 2.2 チェックリストの全項目を確認する。
 
 デプロイ前に確認する項目:
 
@@ -315,7 +380,7 @@ export function Card({ icon: Icon, title, description, href, children }: CardPro
 - Light / Dark の両方で正しく表示される
 - モバイル、タブレット、デスクトップで崩れない
 - テキストコントラストが 4.5:1 以上
-- タッチターゲットが 44x44px 以上
+- タッチターゲットが 24x24px 以上（本 skill の推奨は 44x44px 以上）
 - Lighthouse Performance 90 以上（目標値）
 
 ## 参考

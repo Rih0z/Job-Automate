@@ -1,5 +1,19 @@
 # エージェント分離アーキテクチャ
 
+## 公式準拠レビューで使う共通ルール
+
+- スキル・エージェント・プロジェクト指示・評価手順を変更したとき、または公式準拠の確認を依頼されたときは、作業完了前に [公式準拠監査](.claude/skills/harness-compliance-audit/SKILL.md) の該当手順を実行する。スキルの採点には [review-skill](.claude/skills/review-skill/SKILL.md) の手順を適用する。手動専用のコマンドは利用者が明示的に指定したときに起動する。
+- [公式照合の観点JSON](issue/criteria/anthropic-best-practices-audit.json) の `checks[].target` と変更対象・依頼内容を照合する。該当する観点はすべて独立レビュアーに渡す。行動評価を変更・検証するときは `paired-evaluation` も適用する。採点は [採点JSON](.claude/skills/review-skill/criteria/skill-quality.json) の観点を使う。
+- 観点は JSON に保存し、各 `principles[]` は [公式原則カタログ](.claude/skills/_shared/anthropic-best-practices.json) の ID を参照する。観点を追加・変更したら `python .claude/skills/review-skill/scripts/check_skill_review_consistency.py` を実行する。該当観点の ID、判定、根拠位置を記録し、実行できない観点は理由とともに保留にする。
+- Codex などではこのファイルをプロジェクト指示として使う。Claude Code ではルートの `CLAUDE.md` からこのファイルを取り込む。Codex で上記手順を使う場合はリンク先の手順を読み、別セッションまたは同等の読み取り専用レビューを起動する。
+
+## YOU MUST: skill の作成・変更は review-skill を通す
+
+- **対象**: `.claude/skills/<name>/` 配下（SKILL.md・scripts・criteria・references・サンプル）を作成・変更・削除したとき、毎回。誤字の修正でも、内容（改行を正規化した後のバイト列）が変われば記録は失効して再レビューが要る。`_shared/` を変えて skill の動作が変わるときは、影響を受ける skill も同じ手順で再レビューする（記録の hash は `_shared/` を含まないので、gate は検出しない。自分で洗い出す）。
+- **手順**: [review-skill](.claude/skills/review-skill/SKILL.md) skill で、別エージェント（`readonly-reviewer`）に採点させ、PASS の記録を `.claude/review-history/skill-review/` に保存する（`skill_review_gate.py --hash` で得た content_hash を `--expected-hash` に付ける）。作成者本人は採点しない・採点を代行しない。FAIL なら直して再レビューする（回数で止めない）。
+- **作業を終える前に**: PASS の記録が保存されるまで、完了報告・コミット・push をしない。push の前に `python .claude/skills/review-skill/scripts/skill_review_gate.py --all --strict` が exit 0 であることを確かめる。未レビューの skill があると Stop hook が終了を止め、`git push` と `.claude/skills/` を含む `git commit` は PreToolUse hook が止める。`git commit` は台帳の欠け（新しい CR の `related`・knowhow の未反映）でも別の hook が止める。hook が通したことをレビュー済みと読まない（評価できない時、別名・スクリプト経由の git、Stop hook が 1 turn に 3 回止めた後は通す）。hook の登録を外すのは人の判断であり、エージェントが回避しない（skill レビューの hook の限界は `.claude/hooks/pre-git-skill-review-gate.sh` と `.claude/skills/review-skill/scripts/hook-skill-review-gate.sh` の先頭のコメント、台帳と handoff の hook は agent-harness-bootstrap の hooks-reference.md）。
+- **完了報告**には、レビューした skill 名・点数・記録のパスを書く。レビューを省いた場合は省いたと明記する（省いたまま完了とは報告しない）。
+
 > 実装とレビューを**別エージェント（別セッション）**で実行し、客観的な品質保証を行うための設計。
 
 ---
@@ -135,7 +149,7 @@
 | **非破壊** | レビューエージェントはコードを編集しない。レビューのみ |
 | **再現性（ベストエフォート）** | 同じ入力に対して近い評価が得られること。LLMベースのため完全な再現性は保証されない |
 | **採点の厳格性** | 証拠不十分時は各レンジの下限で採点。好意的解釈をしない |
-| **ツールスコープの限定** | 1エージェントのツール（`.claude/agents/*.md` の `tools` / `disallowedTools`。skill の `allowed-tools` は事前承認であってツールを制限しない）は4〜5個・単一ロールを目安にする。全く異なる専門領域（例: コード分析・セキュリティスキャン・デプロイ検証）を1エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、1エージェントに多ツールを持たせるのではなく、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する（`harness-compliance-audit` の変更ファイル1件=1エージェント起動が具体例） |
+| **ツールスコープの限定** | （数値は [tool-and-description-rules.json](.claude/skills/_shared/tool-and-description-rules.json) の TD-09 が正本。4〜5 個は運用者の目安で公式の数値ではない）1エージェントのツール（`.claude/agents/*.md` の `tools` / `disallowedTools`。skill の `allowed-tools` は事前承認であってツールを制限しない）は4〜5個・単一ロールを目安にする。全く異なる専門領域（例: コード分析・セキュリティスキャン・デプロイ検証）を1エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、1エージェントに多ツールを持たせるのではなく、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する（`harness-compliance-audit` の変更ファイル1件=1エージェント起動が具体例） |
 
 ---
 

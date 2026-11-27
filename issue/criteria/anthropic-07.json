@@ -1,0 +1,33 @@
+{
+  "issue_id": "anthropic-07",
+  "phase": "D",
+  "depends_on": [
+    "anthropic-04",
+    "anthropic-06"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit",
+    "skill-authoring-guide"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "CLAUDE.mdの段落を利用タスクと読込条件に対応付ける。",
+    "apply": "必要に応じてスキルやパス付きルールに移し、入口から辿れる状態を保つ。"
+  },
+  "review": {
+    "criterion_id": "anthropic-07.acceptance",
+    "acceptance": "短縮前後で代表タスクの必要手順が維持され、関連しないタスクで用途別の指示を読み込まないことを確認する。",
+    "source_url": "https://code.claude.com/docs/en/memory",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

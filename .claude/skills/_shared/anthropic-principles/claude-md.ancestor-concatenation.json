@@ -1,0 +1,23 @@
+{
+  "id": "claude-md.ancestor-concatenation",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "How CLAUDE.md files load",
+  "statement": "作業ディレクトリより上位の CLAUDE.md / CLAUDE.local.md は起動時にすべて読み込まれ、上書きではなく連結される。下位ディレクトリのものは Claude がそこのファイルを読んだ時に読み込まれる。不要な上位ファイルは claudeMdExcludes で除外できる。",
+  "quote": "All discovered files are concatenated into context rather than overriding each other",
+  "check": "入れ子の clone（例: 対象の .setup-automate/ で起動）では上位 CLAUDE.md も読まれることを手順書が注記し、衝突時の除外方法（claudeMdExcludes）を示している",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/memory#how-claudemd-files-load",
+  "current_statement": "起動ディレクトリと祖先の指示が連結される。各ディレクトリでは CLAUDE.local.md が CLAUDE.md の後に追加される。子ディレクトリの指示は該当範囲でのファイル操作に応じて読み込まれる。"
+}

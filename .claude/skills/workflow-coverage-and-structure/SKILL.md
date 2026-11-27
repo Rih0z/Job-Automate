@@ -1,11 +1,11 @@
 ---
 name: workflow-coverage-and-structure
-description: このリポジトリの「テストカバレッジ」「プロジェクト構成」に相当する質問に即答する。プロンプトライブラリのため実コードのカバレッジ%は測定せず、代わりに workflows/ 配下の各ファイルが category README にドキュメント化されているか（drift 検出）を機械検査する。Use when user asks "テストカバレッジは?", "test coverage", "プロジェクト構成は?", "project structure", "workflows の網羅性", or after adding a new workflow prompt file / category. Not for measuring real code coverage of an application (this repo has none), reviewing the quality of a skill (use review-skill), or auditing the skill system as a whole (use skills-audit).
-argument-hint: "<action: report|check> (省略時は report)"
+description: このリポジトリの「テストカバレッジ」「プロジェクト構成」に相当する質問に即答する。プロンプトライブラリのため実コードのカバレッジ%は測定せず、代わりに workflows/ 配下の各ファイルが category README にドキュメント化されているか（drift 検出）を機械検査する。本リポジトリの workflows/ 構成専用（他 repo では前提不足で止まる）。Use when user asks "テストカバレッジは?", "test coverage", "プロジェクト構成は?", "project structure", "workflows の網羅性", or after adding a new workflow prompt file / category. Not for measuring real code coverage of an application (this repo has none), reviewing the quality of a skill (use review-skill), or auditing the skill system as a whole (use skills-audit).
+argument-hint: "[report|check] (省略時は report)"
 allowed-tools: Read Bash
 metadata:
   provenance: repo-specific
-  version: "1.1"
+  version: "1.2"
 ---
 
 # ワークフロー ドキュメント網羅性・構成 Skill
@@ -25,6 +25,13 @@ metadata:
 | 新規ワークフローファイル追加後 | `bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh` で該当 category README への追記漏れがないか確認 |
 | 新規 category（`workflows/<name>/`）追加後 | 同上 + `workflows/README.md` の一覧表への追記漏れがないか確認（本 check が両方を検出する） |
 
+## 引数とスクリプトの対応
+
+| action（argument-hint） | スクリプトの引数 |
+|---|---|
+| report（省略時もこちら） | `--report` |
+| check | 引数なし |
+
 ## コマンド
 
 ```bash
@@ -43,6 +50,7 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 ## 実行方針
 
 - 読み取り専用・非破壊。実行前の確認は不要。
+- 禁止: README を自動で書き換えない。README の作成・追記は、利用者の確認を得てから行う。
 - `examples/` 配下（worked-example 集）は個別ファイルへのリンクを要求しない（README ではディレクトリ単位でリンクされる設計のため対象外）。
 - 質問への回答は「直近実行結果が古い（または存在しない）なら再実行してから答える」— 常に鮮度を担保する。
 - 根拠の示し方: 報告にはスクリプトの出力（PASS/FAIL と未記載ファイルのパス）をそのまま引用する。スクリプトの出力と、自分が読んだ README から推測した内容は区別して書く。
@@ -65,10 +73,11 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 | 出力・状況 | 対処 |
 |---|---|
 | `FAIL: not in a git repo` | git リポジトリの外で実行している。リポジトリ内へ移動して再実行する。リポジトリ自体が無いなら、この skill は使えないとユーザーに伝える |
-| `bash` が見つからない / `workflows/` が無い | 環境（Git Bash）またはリポジトリ構成の前提が満たされていない。推測で数値を答えず、前提不足を報告する |
-| `README.md 自体が存在しない` の行 | その category に README.md を作成する必要がある。作成するかはユーザーに確認する |
-| `workflows/README.md に未記載の category` の行 | `workflows/README.md` の一覧表に category を追記する |
-| FAIL で未記載ファイルが出た | 該当 category の README.md の表に追記して再実行。意図的に載せないファイルなら、ディレクトリ単位のリンクで解消するか、その旨をユーザーに確認する |
+| `workflow-doc-coverage-check: FAIL — 前提不足: …`（exit 1。`workflows/` が無い、または `workflows/README.md` が無い。`--report` も同じ） | この repo の構成ではない。数値を推測で答えず、前提不足を報告する。README の作成は利用者の確認を得てから |
+| `bash` が見つからない | 環境（Git Bash）の前提が満たされていない。推測で数値を答えず、前提不足を報告する |
+| `README.md 自体が存在しない` の行 | その category に README.md を作成する必要がある。利用者の確認を得てから作成する |
+| `workflows/README.md に未記載の category` の行 | `workflows/README.md` の一覧表に category を追記する（利用者の確認を得てから） |
+| FAIL で未記載ファイルが出た | 利用者の確認を得てから該当 category の README.md の表に追記して再実行。意図的に載せないファイルなら、ディレクトリ単位のリンクで解消するか、その旨をユーザーに確認する |
 
 ## 関連ファイル
 
@@ -79,3 +88,7 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 ## 既知の false-positive モード
 
 新規ワークフロー .md ファイルが「作成プロンプトではない」性質のもの（例: CHANGELOG・変更履歴等）であっても、category README にリンクされていなければ「未記載」として検出される。これは意図的なトレードオフ——「workflows/ 配下の .md は何らかの形で discoverable であるべき」という設計方針であり、該当ファイルは README にディレクトリ単位または個別にリンクすることで解消する。
+
+## 更新履歴
+
+- 1.2: workflows/ 不在時に誤って PASS を返す不具合を直し、前提不足で exit 1 にした。テスト T9〜T11 を追加（テストは 17 件）

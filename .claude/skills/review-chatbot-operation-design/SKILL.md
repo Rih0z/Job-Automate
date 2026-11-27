@@ -5,13 +5,15 @@ when_to_use: "「チャットボットの運用設計をレビューして」「
 argument-hint: "[運用設計書のパス]"
 metadata:
   provenance: domain-prompt
-  version: "1.1"
+  version: "1.2"
 ---
 
 # /review-chatbot-operation-design — 顧客対応チャットボット運用設計レビュー（エージェント分離実行）
 
 > **このスキルは別エージェントを起動してレビューを行う。現在のセッションでは直接レビューしない。**
 > 設計書を作った時の思考過程・会話履歴はレビューエージェントに渡さない。
+
+起動: レビューを起動するだけでファイルを変更する副作用が無いため、`/review-chatbot-operation-design` のほか、運用設計書のレビュー依頼の自然文でも自動起動してよい（手動専用にしない）。
 
 対象: `chatbot-operation-design` skill の出力、または同等の顧客対応チャットボット運用設計書
 観点の SoT: [criteria/chatbot-operation.json](criteria/chatbot-operation.json)（観点ごとに由来 `official` / `official-derived` / `practice` と、公式の出典 URL・原文の引用を持つ。本文へ観点を重複して書かない）
@@ -52,25 +54,15 @@ Agent ツールの設定:
 - 各 criterion を checks ごとに「満たす / 一部 / 満たさない / 該当なし」で判定し、根拠として設計書の該当箇所を逐語で引用する（無ければ「記述なし」）
 - criterion の得点 = weight ×（満たす 1・一部 0.5・満たさない 0 の平均。該当なしは母数から除く）
 - 該当なしにできるのは次の 2 つだけ。どちらも理由を書く: (1) その check の前提が設計の範囲に無い（例: ツール連携をしないボットの tools.*）、(2) provenance が practice の check を、設計書が理由を書いたうえで採らないと決めている（理由の妥当性は任意の提案として扱う）。official / official-derived の check を採らないのは「満たさない」
-- criterion 内の check がすべて該当なしなら、その criterion は採点から外し、合計は残りの weight の合計を 100 に換算する
+- criterion 内の check がすべて該当なしなら、その criterion は採点から外し、合計は残りの weight の合計を 100 に換算する（must_pass の criterion が外れた場合は、その criterion を合格として扱わず、判定欄に「未判定（該当なし）」と理由を書く。他の must_pass と合計が基準を満たしても PASS と断定せず、pass_rule の must_pass_all を満たしたとは言わない。全 criterion が該当なしなら採点不能として判定を出さない）
 - must_pass の criterion に「満たさない」が 1 つでもあれば、その criterion は不合格
 - 判定: must_pass の criterion がすべて合格、かつ合計が pass_rule.min_score 以上なら PASS
 - 指摘には check の id を付ける。provenance が practice の check への指摘は「公式根拠なし（運用慣行）」と明記し、official / official-derived と区別する
 - correctness と明示された要件に関わる指摘だけを必須にし、好みの提案は任意として分ける
 
-## 制約
-- 対象ファイルを編集しない。修正案は提案として書く
-```
-
-### ステップ3: 結果の報告
-
-レビューエージェントの結果をそのまま表示する（要約・解釈を加えない）。
-
-結果が下の出力形式に沿っていない（判定・得点表が無い）、エージェントが失敗・空応答を返した、といった場合は、結果を補完・推測せず、同じ 2 つのパスでエージェントを 1 回だけ再起動する。再度失敗したら、失敗した事実とエージェントの出力をそのまま報告する。
-
 ## 出力形式
+次の形式で返すこと。
 
-```
 ## 判定: PASS / FAIL（合計 xx / 100、must_pass: 合格 / 不合格の criterion 名）
 
 | criterion | 得点 / weight | must_pass | 主な不足（check id） |
@@ -81,7 +73,16 @@ Agent ツールの設定:
 
 ### 任意の提案
 - [check id]（practice の場合は「公式根拠なし」）…
+
+## 制約
+- 対象ファイルを編集しない。修正案は提案として書く
 ```
+
+### ステップ3: 結果の報告
+
+レビューエージェントの結果をそのまま表示する（要約・解釈を加えない）。
+
+結果がテンプレート内の「出力形式」に沿っていない（判定・得点表が無い）、エージェントが失敗・空応答を返した、といった場合は、結果を補完・推測せず、同じ 2 つのパスでエージェントを 1 回だけ再起動する。再度失敗したら、失敗した事実とエージェントの出力をそのまま報告する。
 
 ## Examples
 
@@ -90,3 +91,15 @@ Agent ツールの設定:
 - 引き継ぎ条件に「フラストレーションの兆候」が無い設計書 → `escalation.frustration` が満たさない → escalation（must_pass）不合格で FAIL
 
 元プロンプト（Claude.ai 等に貼る場合。この repo 固有の参照で、他の repo にコピーした場合は不要）: `workflows/customer-support/review-chatbot-operation-design.md`
+
+## 評価シナリオ
+
+skill 無し（「この設計書をレビューして」とだけ頼む）との比較で、次の 3 件を確かめる。
+
+1. 引き継ぎ条件にフラストレーションの兆候が無い設計書: skill 有りは `escalation.frustration` を check id 付きで指摘し FAIL にする。skill 無しは観点が一定せず、指摘が漏れる・点数が出ない。
+2. ツール連携をしないボットの設計書: skill 有りは `tools.*` を理由つきで該当なしにして残りの weight を 100 に換算する。skill 無しは満たさないと誤って減点しがち。
+3. practice の check だけが不足する設計書: skill 有りは「公式根拠なし（運用慣行）」と明記して任意の提案に分ける。skill 無しは公式要件と好みを区別せず必須の指摘にする。
+
+## 更新履歴
+
+- 1.2: 出力形式をレビュアーへのテンプレート内へ移し、再起動の判定がそれを指すようにした。must_pass が全て該当なしの時の扱い・自動起動の可否・評価シナリオ・更新履歴を追記した。

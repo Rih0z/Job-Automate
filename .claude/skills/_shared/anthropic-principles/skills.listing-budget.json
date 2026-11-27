@@ -1,0 +1,28 @@
+{
+  "id": "skills.listing-budget",
+  "category": "skills",
+  "source": "skills",
+  "section": "Skill descriptions are cut short",
+  "statement": "Claude Code の skill 一覧は毎 turn context に載る。一覧の予算はモデルの context window の 1% で、超えると使う頻度の低い skill から description が落ち（名前は残る）、照合に要る語が消える。予算は skillListingBudgetFraction か SLASH_COMMAND_TOOL_CHAR_BUDGET で変えられ、優先度の低い skill は skillOverrides で name-only にできる。disable-model-invocation: true の skill は description が context に載らない。",
+  "quote": "The budget scales at 1% of the model's context window.",
+  "check": "model-invocable な skill の description 合計が予算に収まる（/doctor・/skill-doctor で確かめる）。重複・不使用の skill を減らし、手動専用は disable-model-invocation、低優先は skillOverrides の name-only にする",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+    "https://code.claude.com/docs/en/skills#find-unused-skills"
+  ],
+  "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+}

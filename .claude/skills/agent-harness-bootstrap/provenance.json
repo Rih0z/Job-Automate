@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-11-20",
+  "updated": "2026-11-25",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -1726,6 +1726,24 @@
       "rubric_items": [],
       "depends_on": [],
       "note": "選んだ時は、docs/article-html-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）。"
+    },
+    {
+      "id": "architecture-doc-kit",
+      "kind": "skill",
+      "provenance": "domain-prompt",
+      "summary": "アーキテクチャ文書キット: アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・比較図・設計の決定（ADR）の図を、1 概念 1 枚の自己完結 HTML（インライン SVG）で作り、検査 script・読み手テスト（文脈を持たない別エージェント）・事実照合の別エージェントで確かめる。観点の正本は出典（Google Tech Writing・C4・arc42・ADR・W3C・Anthropic・OpenAI・Google の公開資料と skill）の逐語引用つき JSON（criteria/doc-practices.json）。流れ・CLAUDE.md に貼るルール断片は docs/architecture-doc-kit.md。",
+      "applies_to": [
+        "CLAUDE.md アーキテクチャの文書・図を作るとき（docs/architecture-doc-kit.md の「そのまま貼れるルール」節が移植用の版）"
+      ],
+      "skills": [
+        "architecture-diagram-docs"
+      ],
+      "files": [
+        "docs/architecture-doc-kit.md"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "選んだ時は、docs/architecture-doc-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。"
     },
     {
       "id": "model-selection-policy",

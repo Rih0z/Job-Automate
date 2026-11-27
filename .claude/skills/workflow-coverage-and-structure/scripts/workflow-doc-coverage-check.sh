@@ -24,6 +24,13 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || { echo "FAIL: not in a git repo" >&2; exit 1; }
 
+# 前提の確認: workflows/ と workflows/README.md が無いと find が失敗して ALL_GAPS が空になり、
+# 誤って PASS を返す。検査も --report も行わず、前提不足として FAIL exit 1 にする。
+if [[ ! -d workflows || ! -f workflows/README.md ]]; then
+  echo "workflow-doc-coverage-check: FAIL — 前提不足: workflows/ と workflows/README.md が必要（この repo には無い）" >&2
+  exit 1
+fi
+
 undocumented_in_category() { # $1 = category dir (e.g. workflows/business-planning)
   local cat="$1" readme="$1/README.md"
   if [[ ! -f "$readme" ]]; then

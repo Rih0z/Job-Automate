@@ -1,0 +1,24 @@
+{
+  "id": "claude-md.imports",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "Import additional files",
+  "statement": "CLAUDE.md は @path/to/import で別ファイルを取り込める。相対パスは import を書いたファイル基準で解決され、入れ子は最大 4 hops。取り込んだファイルも起動時に読み込まれる（分割しても context は減らない）。作業ディレクトリ外を指す import は初回に承認ダイアログが出る。",
+  "quote": "Relative paths resolve relative to the file containing the import",
+  "check": "生成 CLAUDE.md の @import 行が実在ファイルを指す。context 削減目的の分割には @import でなく paths: 付き rules / skills を使う（rubric 22, 28b）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+  "normativity_note": "Imports are optional. Relative resolution and the four-hop maximum are loader constraints.",
+  "current_statement": "Imports load alongside the referring CLAUDE.md. Relative paths resolve from that file and imports can nest up to four hops. External imports from project scope normally need initial approval. User-scoped files are trusted except in some desktop Cowork sessions."
+}

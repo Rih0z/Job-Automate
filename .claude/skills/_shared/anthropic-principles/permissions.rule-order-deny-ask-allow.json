@@ -1,0 +1,23 @@
+{
+  "id": "permissions.rule-order-deny-ask-allow",
+  "category": "permissions",
+  "source": "permissions",
+  "section": "Manage permissions",
+  "statement": "ルールは deny → ask → allow の順に評価され、最初に一致したものが結果を決める。ルールの具体度は順序を変えない。",
+  "quote": "Rules are evaluated in order: deny, then ask, then allow",
+  "check": "allow を広く取る場合でも、止めたい操作は deny に書いている",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/permissions",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/permissions#manage-permissions",
+  "current_statement": "権限ルールは deny、ask、allow の優先順で最初に一致する区分が決まる。具体的な allow を追加しても一般的な deny を上書きできない。"
+}

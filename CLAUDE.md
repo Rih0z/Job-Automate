@@ -1,5 +1,7 @@
 # Job-Automate — Claude Code リファレンス
 
+@AGENTS.md
+
 このリポジトリは **(1) 自身のAI活用業務自動化のためのプロンプトライブラリ** であると同時に、**(2) 他のリポジトリに clone してセットアップ・レビューを行うための harness 提供リポジトリ** である。**(2) が本リポジトリの中核目的**: `agent-harness-bootstrap` / `harness-setup-review` 等の skills を通じて、対象プロジェクトを Anthropic 公式ベストプラクティス準拠の最適な状態にする（詳細は下記「他プロジェクトのセットアップ依頼への対応」節）。
 Claude Code でプロンプトを開発・改善するときのガイドです。
 
@@ -48,7 +50,7 @@ session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者�
 
 ## レビュースキル一覧
 
-Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧（用途・評価軸）は [README.md](README.md)「Claude Code スラッシュコマンド／Skills」節に、エージェント分離の起動手順は [agents.md](agents.md) に集約されている（本ファイルでは重複記載しない）。個別の一覧は `.claude/skills/` を `ls` するか `/skills` コマンドで確認。Claude Code 以外（Claude.ai 等）で使う場合の元プロンプト直接貼り付けの対応表は README.md「レビュープロンプトの違い」表を参照。
+Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧（用途・評価軸）は [README.md](README.md)「Claude Code スラッシュコマンド／Skills」節に、エージェント分離の起動手順は [AGENTS.md](AGENTS.md) に集約されている（本ファイルでは重複記載しない）。個別の一覧は `.claude/skills/` を `ls` するか `/skills` コマンドで確認。Claude Code 以外（Claude.ai 等）で使う場合の元プロンプト直接貼り付けの対応表は README.md「レビュープロンプトの違い」表を参照。
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
@@ -67,16 +69,9 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 ---
 
-## YOU MUST: skill の作成・変更は review-skill を通す
-
-- **対象**: `.claude/skills/<name>/` 配下（SKILL.md・scripts・criteria・references・サンプル）を作成・変更・削除したとき、毎回。誤字の修正でも、内容（改行を正規化した後のバイト列）が変われば記録は失効して再レビューが要る。`_shared/` を変えて skill の動作が変わるときは、影響を受ける skill も同じ手順で再レビューする（記録の hash は `_shared/` を含まないので、gate は検出しない。自分で洗い出す）。
-- **手順**: [review-skill](.claude/skills/review-skill/SKILL.md) skill で、別エージェント（`readonly-reviewer`）に採点させ、PASS の記録を `.claude/review-history/skill-review/` に保存する（`skill_review_gate.py --hash` で得た content_hash を `--expected-hash` に付ける）。作成者本人は採点しない・採点を代行しない。FAIL なら直して再レビューする（回数で止めない）。
-- **作業を終える前に**: PASS の記録が保存されるまで、完了報告・コミット・push をしない。push の前に `python .claude/skills/review-skill/scripts/skill_review_gate.py --all --strict` が exit 0 であることを確かめる。未レビューの skill があると Stop hook が終了を止め、`git push` と `.claude/skills/` を含む `git commit` は PreToolUse hook が止める。`git commit` は台帳の欠け（新しい CR の `related`・knowhow の未反映）でも別の hook が止める。hook が通したことをレビュー済みと読まない（評価できない時、別名・スクリプト経由の git、Stop hook が 1 turn に 3 回止めた後は通す）。hook の登録を外すのは人の判断であり、エージェントが回避しない（skill レビューの hook の限界は `.claude/hooks/pre-git-skill-review-gate.sh` と `.claude/skills/review-skill/scripts/hook-skill-review-gate.sh` の先頭のコメント、台帳と handoff の hook は agent-harness-bootstrap の hooks-reference.md）。
-- **完了報告**には、レビューした skill 名・点数・記録のパスを書く。レビューを省いた場合は省いたと明記する（省いたまま完了とは報告しない）。
-
 ## 新しいワークフロー・スキルを追加するルール
 
-**追加前チェック（共通）**: 既存の `workflows/` 一覧・`.claude/skills/` 一覧を検索し、目的が重複する既存プロンプト/スキルがないか確認する（重複なら新設せず既存を拡張する）。skill を作成・変更したら、上の「YOU MUST: skill の作成・変更は review-skill を通す」に従う。
+**追加前チェック（共通）**: 既存の `workflows/` 一覧・`.claude/skills/` 一覧を検索し、目的が重複する既存プロンプト/スキルがないか確認する（重複なら新設せず既存を拡張する）。skill・subagent・tool の数と description の書き方は [tool-and-description-rules.json](.claude/skills/_shared/tool-and-description-rules.json)に従い、数値を他のファイルに書く時は rule ID を併記する。skill を作成・変更したら、上の「YOU MUST: skill の作成・変更は review-skill を通す」に従う。
 
 **採点基準と採点対象の矛盾**: レビュー・採点系の skill を新設・改修する時は、採点対象のディレクトリや生成物の条件（規約、生成 script の固定文、文書の構造）と採点基準が矛盾しないか確かめる。矛盾することがあり、その場合は矛盾しない設計に見直す。矛盾の型と見つけた時の手順は [stop-ai-slop-jp](.claude/skills/stop-ai-slop-jp/SKILL.md) の `criteria/scoring.json`（`conflict_policy`）にある。
 
@@ -93,7 +88,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 2. スキルを自己完結にする（他ワークフローのパスをハードコードしない）
 3. `README.md` のスキル一覧テーブルに追記する
 4. 詳細な評価基準は該当ワークフローの `review-[対象].md` に分離して記述する
-5. エージェント分離が必要な場合は `agents.md` のエージェント一覧にも追記する
+5. エージェント分離が必要な場合は `AGENTS.md` のエージェント一覧にも追記する
 6. 他プロジェクトでも使いたい場合は `~/.claude/skills/` にもコピーする
 
 ---
@@ -122,6 +117,10 @@ research/proposal/report 系の成果物が外部情報・過去データに基�
 
 PowerPoint の資料は [docs/slide-creation-kit.md](docs/slide-creation-kit.md) の 5 段階（`slide-composition-planner` で構成決定 → 作成 skill で作成 → 別エージェントの `slide-clarity-review` → 日本語なら `slide-japanese-review` → 必要なら組織固有の検査）で作る。点数の決め方・修正の上限・他プロジェクトへ貼るルール断片も同文書にある。
 
+## アーキテクチャの文書・図を作るとき
+
+手順は [architecture-diagram-docs](.claude/skills/architecture-diagram-docs/SKILL.md) skill（流れは [docs/architecture-doc-kit.md](docs/architecture-doc-kit.md)）。文書・資料の整備で使う観点とベストプラクティスは、出典（URL・取得日・逐語の引用）つきの JSON に保存して skill から参照し、他社の skill から取り込む時は良い所だけを抜いて採否と理由・ライセンスを残す（例: 同 skill の `criteria/doc-practices.json`）。 <!-- KH-0011 -->
+
 ## 記事の HTML を JSON から作るとき
 
 記事の HTML は `article.json` を正本にし、[article-html-from-json](.claude/skills/article-html-from-json/SKILL.md) skill の変換器で作る。HTML は直接直さず、修正の依頼は `fix-ledger.json` に原文で記録して JSON に反映し、全件反映後に作り直す。流れ・他プロジェクトへ貼るルール断片は [docs/article-html-kit.md](docs/article-html-kit.md)。
@@ -138,6 +137,6 @@ R3（長時間の自律作業）の進捗は、対象の issue があればそ�
 
 ## プロジェクト構成
 
-トップレベルは `CLAUDE.md` / `README.md` / `agents.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `archive/`（旧プロンプト）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
+トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `archive/`（旧プロンプト）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
 
 **「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。上記「新しいワークフロー・スキルを追加するルール」step 4（README 追記）の機械検査として使う。

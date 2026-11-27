@@ -56,7 +56,7 @@ Should NOT trigger:
 - [ ] フォルダ構造を計画
 
 ### 開発中
-（各項目の根拠は `anthropic-best-practices.json` の `skills.*` / `authoring.*` principle。文言を変える時はそちらを先に更新する）
+（各項目の根拠は `anthropic-principles/` 内の `skills.*` / `authoring.*` の項目。更新時は公式節と照合し、項目を修正してから旧形式を再生成する）
 - [ ] フォルダ名が kebab-case
 - [ ] SKILL.md が正確な綴り
 - [ ] YAML フロントマターに `---` デリミタ

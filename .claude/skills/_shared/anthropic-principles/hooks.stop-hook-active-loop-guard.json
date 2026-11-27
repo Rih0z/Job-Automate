@@ -1,0 +1,22 @@
+{
+  "id": "hooks.stop-hook-active-loop-guard",
+  "category": "hooks",
+  "source": "hooks-guide",
+  "section": "Stop hook hits the block cap",
+  "statement": "Stop hook は入力 JSON の stop_hook_active（既に Stop hook の block で継続中か）を読んで無限ループを避ける。公式例は true なら early exit。false は新しい turn を意味する。",
+  "quote": "stop_hook_active",
+  "check": "Stop hook スクリプトが stop_hook_active を parse し、無限に block しない。自前のカウンタを持つなら stop_hook_active=false でリセットする（永続的に無効化しない）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks-guide",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/hooks-guide#stop-hook-hits-the-block-cap",
+  "current_statement": "Stop hook は stop_hook_active を見て、すでに hook により継続しているときに、解決できない条件を繰り返しブロックしないようにする。"
+}

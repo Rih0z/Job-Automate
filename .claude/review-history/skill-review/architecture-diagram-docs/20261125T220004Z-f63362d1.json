@@ -1,0 +1,119 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "architecture-diagram-docs",
+  "reviewed_at": "2026-11-25T22:00:04Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "3f4c0298fc7523ae7b2ef1f81bd4ab0549bb6b3f5af7667e677ef5fb95176fa7"
+      },
+      {
+        "path": "criteria/doc-practices.json",
+        "sha256": "c772956b45131524bf5533cf312b61fff095d2bb8505b689a95ef61ad72fc8bf"
+      },
+      {
+        "path": "references/browser-check.md",
+        "sha256": "8fdfcfbe03b359102a161b011cd17f026e45e6b4bd9f5a8e10b8cdfbdd63a62a"
+      },
+      {
+        "path": "scripts/check_diagram_html.py",
+        "sha256": "8bd6e87ba61fa9182b34708cd69b3a45d9f7c614e6054035f9cccf75cd576800"
+      },
+      {
+        "path": "scripts/check_doc_practices.py",
+        "sha256": "50848813f3d3d7325167a66ef6cad04a697ef224e1a0b2a8c3454b62e238d768"
+      },
+      {
+        "path": "scripts/test_check_diagram_html.py",
+        "sha256": "1dc839cbb13957eb4b02a183558dc585af6b4b55ba8f630186125f679698517f"
+      },
+      {
+        "path": "scripts/test_check_doc_practices.py",
+        "sha256": "2ec855731b3d3a11d2f082d085dc6cb1376125e5db03fbb358eb17d135bb98a6"
+      },
+      {
+        "path": "templates/architecture_overview.md",
+        "sha256": "39d08eb4d884df94626f6546f130e6022d3156a8263b82f148ae39f2be87059e"
+      },
+      {
+        "path": "templates/concept_diagram.html",
+        "sha256": "f2532a538409667eebad77359d1f06448c205020d57513bea2e195f53be4378f"
+      }
+    ],
+    "content_hash": "4d07027a4a20526786f9f2c0c182bcd4c4a882c0258ca35068ff00fde5d1f7f7"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "138ad2752068c5881c7bed1e06884003b02a3021f377142c446fd9b746b6810a"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "a452bec40bf14207b",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 19
+      },
+      {
+        "id": "description",
+        "score": 19
+      },
+      {
+        "id": "instructions",
+        "score": 18
+      },
+      {
+        "id": "output",
+        "score": 18
+      },
+      {
+        "id": "practicality",
+        "score": 18
+      }
+    ],
+    "score": 92,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "I2",
+        "severity": "low",
+        "location": "SKILL.md:87",
+        "comment": "「図の段階で依頼者に見せて確かめてから、説明文や配置に進む」が、描いた後の手順 8（検査）に置かれており、時系列が合っていない。手順 6 の中か直後に移すと順序が通る。"
+      },
+      {
+        "criterion_id": "I2",
+        "severity": "low",
+        "location": "SKILL.md:15-20",
+        "comment": "Important のような冒頭の重要事項の節がない。必ず守る事項（読み手テストの問いを描く前に作る、確定前に E3 を外さない等）を冒頭にまとめると見落としが減る。"
+      },
+      {
+        "criterion_id": "O2",
+        "severity": "low",
+        "location": "SKILL.md:87",
+        "comment": "大きな図では依頼者の確認を挟む。どの規模から『大きな図』かの基準がないため、確認を挟むかどうかが実行ごとに変わり得る。"
+      },
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": "SKILL.md:6-8",
+        "comment": "version はあるが、skill 内に更新履歴（changelog 等）がない。"
+      },
+      {
+        "criterion_id": "P3",
+        "severity": "low",
+        "location": "SKILL.md:82,100,105",
+        "comment": "コマンドが repo のルートからの .claude/skills/architecture-diagram-docs/... を前提にしている。~/.claude/skills に入れて使うとそのままでは動かないので、skill のディレクトリを基準にした書き方か、置き場所による違いの注記があるとよい。"
+      }
+    ]
+  }
+}

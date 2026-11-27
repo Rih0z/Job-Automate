@@ -1,6 +1,6 @@
 {
   "schema": "slop-viewpoints/v1",
-  "updated": "2026-10-07",
+  "updated": "2026-11-26",
   "description": "stop-ai-slop-jp の観点（コアルール 14 項目・採点 5 軸・blocker）の目録。規則の本文は stop-ai-slop-jp/SKILL.md が正本で、ここへは見出し語と 1〜2 文の要約だけを持つ。軸の質問文と anchor は stop-ai-slop-jp/criteria/scoring.json（と criteria/axes.json）が正本で、書き写さない。資料の種類ごとにどの観点を使うかは doc-types.json が決める。",
   "limits": {
     "treatments": [
@@ -168,19 +168,20 @@
     {
       "id": "misattribution",
       "name": "帰属誤り",
-      "check": "ある方針・決定を、実際の発案者・決定者ではない第三者が「指定した」「求めた」等と書いていないか。読み手を勝手な肩書・立場で呼んでいないか。"
+      "check": "ある方針・決定を、実際の発案者・決定者ではない第三者が「指定した」「求めた」等と書いていないか。読み手を勝手な肩書・立場で呼んでいないか。",
+      "note": "stop-ai-slop-jp の scoring.json の blocker_checks の定義と、文末の句点以外は同じ文。"
     },
     {
       "id": "audience_underassertion",
       "name": "属性の過小断定",
-      "check": "ツール・製品・サービスの対象者を、提供元の位置づけだけから「〜専用」「〜だけのもの」と狭く断定していないか。"
+      "check": "ツール・製品・サービスの対象者を、提供元の位置づけだけから「〜専用」「〜だけのもの」と狭く断定していないか。",
+      "note": "stop-ai-slop-jp の scoring.json の blocker_checks の定義と、文末の句点以外は同じ文。"
     },
     {
       "id": "instruction_echo",
       "name": "指示文のメモ書き化",
       "check": "依頼者の指示にある言い回し、作業中の呼び名、生成物の内部の語が、読み手向けの語に直されないまま本文に出ていないか。例: 見出しや語句に付いた括弧書きのラベル、画面の案内だけで文が成り立つ注記、作業用のファイル名。生成 script の固定の見出し・固定文も対象に含める。見つけたら、読み手向けの語に直すか、コピーされない場所へ移すよう求める。",
-      "added_by_this_skill": true,
-      "note": "stop-ai-slop-jp の scoring.json の汎用版には無く、この skill が追加した blocker。生成物や AI が書いた文章で、依頼文の言い回しや作業用の語が漏れる誤りを、全ての種類で点に関わらず是正するために置く。"
+      "note": "stop-ai-slop-jp の scoring.json の blocker_checks にも同名の項目がある。この skill の check の文は、その定義を言い換えて広げたもの（差分: 「作業中の呼び名・生成物の内部の語」と「生成 script の固定の見出し・固定文」を対象に加え、「見つけたら読み手向けの語に直すか、コピーされない場所へ移すよう求める」を足した）。生成物や AI が書いた文章で、依頼文の言い回しや作業用の語が漏れる誤りを、全ての種類で点に関わらず是正するために置く。"
     },
     {
       "id": "single_meaning",

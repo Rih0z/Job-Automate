@@ -1,0 +1,28 @@
+{
+  "id": "skills.file-location-and-precedence",
+  "category": "skills",
+  "source": "skills",
+  "section": "Where skills live",
+  "statement": "skill は <scope>/.claude/skills/<name>/SKILL.md。enterprise > personal(~/.claude/skills) > project(.claude/skills) の順で同名を上書きし、plugin は plugin-name:skill-name で名前空間分離。.claude/commands/ は skills に統合済み（同名なら skill 優先。commands では name と paths は無視）。",
+  "quote": ".claude/skills/<skill-name>/SKILL.md",
+  "check": "新形式 .claude/skills/<name>/SKILL.md を使い、同名の personal skill に上書きされない名前になっている（skills-audit 1）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name",
+  "current_statement": "プロジェクトのスキルは .claude/skills/<name>/SKILL.md に置く。同名では組織、個人、プロジェクトの順で優先される。プラグインのスキルは名前空間付きで呼べ、衝突がない場合は短い名前でも呼べる。旧コマンドと同名ならスキルが優先される。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/skills#choose-where-skills-load",
+    "https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "permissions.enforced-not-instructed",
+  "category": "permissions",
+  "source": "permissions",
+  "section": "Manage permissions",
+  "statement": "権限ルールはモデルではなく Claude Code が強制する。プロンプトや CLAUDE.md の指示は Claude の意図を方向付けるだけで、許可される操作は変わらない。",
+  "quote": "Permission rules are enforced by Claude Code, not by the model",
+  "check": "『〜してはならない』を守らせたい操作は CLAUDE.md の文言だけでなく deny ルールや hook で強制している",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/permissions",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+  "current_statement": "権限ルールは Claude Code が実行時に適用する。プロンプトや CLAUDE.md はモデルの判断に情報を与える。"
+}

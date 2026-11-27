@@ -1,0 +1,1308 @@
+{
+  "schema": "doc-practices/v1",
+  "retrieved": "2026-11-25",
+  "purpose": "技術文書（アーキテクチャの概要・図・設計の決定）を整える時の重要な観点。出典の逐語の引用で根拠を示し、architecture-diagram-docs skill の手順とレビューの正本にする。",
+  "method": {
+    "how_read": "各出典を curl で取得した生の本文（HTML または raw の Markdown）からタグを除き、実体参照を展開し、空白を 1 つに詰めた文字列に対して、quote_kind が verbatim の引用の部分一致を機械で確かめた（scripts/check_doc_practices.py --sources-dir）。要約を返す取得手段（WebFetch 等）の出力は証拠にしていない。",
+    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes）。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
+    "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
+    "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。sources[].license は取得時にページで観察した表示で、法的な確認ではない。",
+    "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる時は scripts/check_doc_practices.py fetch <この JSON> --out .tmp/doc-sources で取り直し、check <この JSON> --sources-dir .tmp/doc-sources を実行する。sha256 が合わない時は出典が改版されたので、引用がまだ本文にあれば fetched_on と sha256 を更新し、無ければ観点の引用を差し替える。",
+    "cache": "取得した本文は .tmp/doc-sources/<source id>.html（gitignore 対象）。sha256 は取得したバイト列のハッシュ。出典の更新を確かめる時は取得し直して照合する。",
+    "citation_support": "機械の検査（check_doc_practices.py）は、引用が出典の本文に逐語で在ることまでしか確かめない。引用が観点の文を支えているか（出典の主張を超えていないか）は、観点を足す・直す時に別のエージェントが読んで判定する。出典を超えた部分は adaptation_ja に書くか、origin を repo-practice にする。",
+    "check_method_rule": "check_method: machine は、同梱の script が判定する観点だけに付ける（DOC-27 = check_diagram_html.py E2、DOC-41 = 検査 script の実行記録）。他は agent か human。"
+  },
+  "sources": [
+    {
+      "id": "claude-skill-bp",
+      "title": "Skill authoring best practices",
+      "publisher": "Anthropic",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "cb3f49125d6716342b369145655ec8a129a2baeaff3dd56b3087758f9674bd54",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "anthropic-doc-coauthoring",
+      "title": "doc-coauthoring (SKILL.md)",
+      "publisher": "Anthropic (anthropics/skills)",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/doc-coauthoring/SKILL.md",
+      "kind": "vendor-skill",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "2e47d78846faeea4a56e9809c52700087a15a2155a3f293a3efbaded81398ef4",
+      "read_status": "verbatim",
+      "license": "未確認（skill フォルダに LICENSE.txt が無い。考え方だけを言い換えて使い、本文は複製しない）"
+    },
+    {
+      "id": "openai-doc-good",
+      "title": "What makes documentation good",
+      "publisher": "OpenAI (openai-cookbook)",
+      "url": "https://raw.githubusercontent.com/openai/openai-cookbook/main/articles/what_makes_documentation_good.md",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "b21363424a0b57b0c6e4ebe195f30c3e08e32a4f389f60d6ea18c816c762ac5a",
+      "read_status": "verbatim",
+      "license": "MIT（openai-cookbook リポジトリ）"
+    },
+    {
+      "id": "google-docs-writer",
+      "title": "docs-writer (SKILL.md, gemini-cli)",
+      "publisher": "Google (google-gemini/gemini-cli)",
+      "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/.gemini/skills/docs-writer/SKILL.md",
+      "kind": "vendor-skill",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "a7e5c1e5ed154e698c5f688f4a33f98c6c69558d99c4ec2dd49231c4ea915921",
+      "read_status": "verbatim",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "google-solution-arch",
+      "title": "google-cloud-solution-architecture (SKILL.md)",
+      "publisher": "Google (google/skills)",
+      "url": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/google-cloud-solution-architecture/SKILL.md",
+      "kind": "vendor-skill",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "5511e0c2570d5cd717149e6d474a76a1538f674e81b8580838ec9f96db062672",
+      "read_status": "verbatim",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "gtw-one-summary",
+      "title": "Summary of Technical Writing One pre-class",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/summary",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "f000849eaa4a7e1a2bf1d8f5ae566569922c5523964dd9007edace816f78c669",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "gtw-two-summary",
+      "title": "Summary of Technical Writing Two",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/two/summary",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "a951a3b883e5352f2f3464e73e0b221b657ca5094285fd57ab05a44330da6b29",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "google-audience",
+      "title": "Technical Writing One: Audience",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/audience",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "e04c2833cc8f00ace6695da8b6a533de38527c101d359cffb407dc9eb2b96122",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "google-illustrations",
+      "title": "Technical Writing Two: Illustrations",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/two/illustrations",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "50a55264d2fdcc25081a47e3a9b228670289d6a586b8d481374e5086abd81531",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "gtw-two-large-docs",
+      "title": "Technical Writing Two: Organizing large documents",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/two/large-docs",
+      "kind": "official-vendor",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "b0a732f9455072167912759ff553dc66fdd9bb6c558c932f3c5fb82fab60c45b",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "google-images",
+      "title": "Google developer documentation style guide: Images",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/images",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "58bb96cf6db846e44b92ac331e6ec20169176e52b944c8d9db38a62fed7809b1",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "google-docguide",
+      "title": "Documentation Best Practices (styleguide/docguide)",
+      "publisher": "Google",
+      "url": "https://raw.githubusercontent.com/google/styleguide/gh-pages/docguide/best_practices.md",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "8e61695ab841d4a83b41d8a1176d4d2ffabce8849a11bcabec6abeaa1f8a64a1",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "ms-scannable",
+      "title": "Scannable content",
+      "publisher": "Microsoft Writing Style Guide",
+      "url": "https://learn.microsoft.com/en-us/style-guide/scannable-content/",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "8ce651a8c5220d033e85c6e2e94c71c8168a7c001cc445ae09cc17c39a81d3a7",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "k8s-diagram",
+      "title": "Diagram Guide",
+      "publisher": "Kubernetes documentation",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/contribute/style/diagram-guide.md",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "40b5b13fede23fd1702b36b430dbd5d5a77640930c71d9d411c280d4c53cdbd9",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "mermaid-a11y",
+      "title": "Accessibility Options",
+      "publisher": "Mermaid",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/config/accessibility.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "676088f8e00cecc020f0e6eda09be85fba4dc6180e523963e7700246f78491a7",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "wtd-docs-as-code",
+      "title": "Docs as Code",
+      "publisher": "Write the Docs",
+      "url": "https://www.writethedocs.org/guide/docs-as-code/",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "c41d1e64256d2e6ec0c3f99b9122cea3450d5eb1e9d49329fbf8686ab6e8c952",
+      "read_status": "verbatim",
+      "license": "CC BY-NC-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "c4-notation",
+      "title": "Notation",
+      "publisher": "C4 model (Simon Brown)",
+      "url": "https://c4model.com/diagrams/notation",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "09d636316f7ed85b756e18cc22abd087deb5b0f6c62c3b8f2162de46fd6f9bad",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページの表示）"
+    },
+    {
+      "id": "c4-dynamic",
+      "title": "Dynamic diagram",
+      "publisher": "C4 model (Simon Brown)",
+      "url": "https://c4model.com/diagrams/dynamic",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "cf0e4c3b8bac15eff22d27c0790481703fbc4d291cefb192943360437bdb35d1",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページの表示）"
+    },
+    {
+      "id": "c4-container",
+      "title": "Container diagram",
+      "publisher": "C4 model (Simon Brown)",
+      "url": "https://c4model.com/diagrams/container",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "3d34824b5c7aa794afc659e4dfb6a3b5df4ab4b6bce2273fe098066209e5ae14",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページの表示）"
+    },
+    {
+      "id": "arc42-home",
+      "title": "arc42 template sections",
+      "publisher": "arc42",
+      "url": "https://docs.arc42.org/home/",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "32a88fcc55bcb5d31577c382abbc5ad2d0f1485cbfe36e46821fb3b9fee2a79a",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "arc42-s5",
+      "title": "5. Building Block View",
+      "publisher": "arc42",
+      "url": "https://docs.arc42.org/section-5/",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "9eaa971ce918c30401d18090fe0541c19e7b9fc7d0a90b0365a1f058d7021109",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（サイトの表示）"
+    },
+    {
+      "id": "arc42-s6",
+      "title": "6. Runtime View",
+      "publisher": "arc42",
+      "url": "https://docs.arc42.org/section-6/",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "a6868426d84f06ad0f61254dec8a06cf609cb33c76fab8594d724988660281e6",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（サイトの表示）"
+    },
+    {
+      "id": "nygard-adr",
+      "title": "Documenting Architecture Decisions",
+      "publisher": "Michael Nygard (Cognitect)",
+      "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "01bdb22a561924b5eb072b501b530d14157d4a674561dac25cfff3197eb04faf",
+      "read_status": "verbatim",
+      "license": "CC0 相当（ページに著作権の放棄の表示）"
+    },
+    {
+      "id": "madr",
+      "title": "MADR (Markdown Architectural Decision Records)",
+      "publisher": "ADR GitHub organization",
+      "url": "https://adr.github.io/madr/",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "7165f41f5912be85e4ee1b8aa826b20f016b3225f0fa5f1ec2c44d0b15334edf",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "diataxis-start",
+      "title": "Start here",
+      "publisher": "Diátaxis (Daniele Procida)",
+      "url": "https://diataxis.fr/start-here/",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "9e82a2e67c9f607c47b6cfd909e51a940718b92d5a4ce945a9e1caef76066eba",
+      "read_status": "verbatim",
+      "license": "未確認（著作権表示 Daniele Procida のみ確認）"
+    },
+    {
+      "id": "wcag-141",
+      "title": "Understanding SC 1.4.1 Use of Color",
+      "publisher": "W3C WAI",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "kind": "standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "2b5aea8d4cf5371fda0b14e5d43d40cc33305aa69ab7f0d86b4455f530f66aa8",
+      "read_status": "verbatim",
+      "license": "W3C の文書ライセンス（ページの著作権表示）"
+    },
+    {
+      "id": "wcag-1411",
+      "title": "Understanding SC 1.4.11 Non-text Contrast",
+      "publisher": "W3C WAI",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+      "kind": "standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "03d76897dff9851b8ee1d8be24f72d687bf3e863603de76bd9c52c06270f4557",
+      "read_status": "verbatim",
+      "license": "W3C の文書ライセンス（ページの著作権表示）"
+    },
+    {
+      "id": "wai-complex-images",
+      "title": "Complex Images (Images Tutorial)",
+      "publisher": "W3C WAI",
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+      "kind": "standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "3e8a12a570d8f2cb4d7a5a3e872252e4fa9ad20c11d1c8df26318a8cc73978c0",
+      "read_status": "verbatim",
+      "license": "W3C の文書ライセンス（ページの著作権表示）"
+    },
+    {
+      "id": "svg2-struct",
+      "title": "SVG 2: Document Structure",
+      "publisher": "W3C",
+      "url": "https://www.w3.org/TR/SVG2/struct.html",
+      "kind": "standard",
+      "fetched_on": "2026-11-25",
+      "method": "raw-http",
+      "sha256": "66fbee96b6bd0b04f1784f3fbc12dadd157250d87143b1f7f1d364f22886b50b",
+      "read_status": "partial",
+      "license": "W3C の文書ライセンス（ページの著作権表示）"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "DOC-01",
+      "phase": "plan",
+      "statement_ja": "書き始める前に、読み手を役割で決め、読み手が既に知っていることと、この文書で新しく知る必要があることを書き出す。",
+      "check_ja": "文書の冒頭または計画に、読み手の役割と前提知識が書かれているか。無ければ FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "gtw-one-summary",
+          "quote": "Determine what your audience needs to learn. Fit documentation to your audience.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-audience",
+          "quote": "As experts, it is easy to forget that novices",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-02",
+      "phase": "plan",
+      "statement_ja": "文書（または図の page）1 つで答える問いを 1 文で決め、冒頭に範囲・読み手・要点を書く。範囲外も書く。",
+      "check_ja": "冒頭の数行だけを読んで、何の文書で誰向けで結論は何かが言えるか。言えなければ FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "gtw-one-summary",
+          "quote": "Begin a document by stating its scope, audience, and key points.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "openai-doc-good",
+          "quote": "Put the most important information at the tops of documents and sections.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "「答える問いを 1 文で決める」「範囲外も書く」はこの skill の足し分（判定は check_ja のとおり冒頭の範囲・読み手・要点で行う）。"
+    },
+    {
+      "id": "DOC-03",
+      "phase": "plan",
+      "statement_ja": "図にするのは、文章では伝えにくい仕組み（データの流れ・部品のつながり・選択肢の差・状態の移り変わり）がある時だけにする。1 文で言えることは文で書く。",
+      "check_ja": "各図について「この図を消して 1〜2 文に置き換えても同じだけ伝わるか」を問い、伝わるなら FAIL（図を文に替える）。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-images",
+          "quote": "Use images only when they provide useful visual explanations of information that is otherwise difficult to express with words.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-04",
+      "phase": "plan",
+      "statement_ja": "読み手テストの問いと正答は、文書や図を作る前に、作る人とは別のエージェント（または人）が決めて残しておく。",
+      "check_ja": "問いと正答の記録があり、その作成日時（commit・ファイルの時刻）が成果物より前か。後なら FAIL。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "作ってから問いを決めると、図に合わせた問いになり、確かめにならない。移植元の作業で順が逆になった教訓（出典ではなく運用の経験）。"
+    },
+    {
+      "id": "DOC-05",
+      "phase": "plan",
+      "statement_ja": "文書の種類（学習・手順・調べもの・説明）を 1 つ決め、種類の境界をまたいだり、ぼかしたりしない。図の page は多くが「説明」か「調べもの」。",
+      "check_ja": "文書の各節がどの種類かを判定し、2 種類以上が同じ文書の主要部分を占めていれば FAIL。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "diataxis-start",
+          "quote": "Crossing or blurring the boundaries described in the map is at the heart of a vast number of problems in documentation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "diataxis-start",
+          "quote": "Explanatory guides provide context and background.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-06",
+      "phase": "structure",
+      "statement_ja": "アーキテクチャの概要文書は、目的と品質目標・文脈と範囲・構成要素・動き・配置・横断の考え方・決定・リスク・用語の順の章立て（arc42 の縮約）を基本にし、要らない章は理由を書いて省く。",
+      "check_ja": "章立てを上の項目と突き合わせ、欠けている章に省いた理由があるか。理由なく欠けていれば FAIL。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "arc42-home",
+          "quote": "Everything on this site is organized by the twelve arc42 template sections.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "arc42-s5",
+          "quote": "This view is mandatory for every architecture documentation.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "arc42 の 12 章のうち、1・3・5・6・7・8・9・11・12 章の考え方を 9 章に縮め、2 章（制約）は 1 章、4 章（解決の戦略）は 7 章、10 章（品質の要求）は 1 章に寄せた。見出しと説明は独自に書いた。"
+    },
+    {
+      "id": "DOC-07",
+      "phase": "structure",
+      "statement_ja": "全体像を先に 1 枚で示し、その後に部分ごとの図へ掘り下げる。",
+      "check_ja": "図の並びが全体 → 部分になっているか。全体の図が無いまま部分の図だけが並んでいれば FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-illustrations",
+          "quote": "After showing the \"big picture,\" provide separate illustrations of each subsystem.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "c4-container",
+          "quote": "a useful next step is to zoom in to the system boundary with a container diagram",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "1 枚に 1 つの抽象度（C4 の段）だけを置く、はこの skill の読み替え（C4 は段ごとに別の図を作る）。抽象度の混在は DOC-15 とあわせて agent が判定する。"
+    },
+    {
+      "id": "DOC-08",
+      "phase": "structure",
+      "statement_ja": "見出しは中身（読み手の作業や結論）を述べる言葉にし、見出しの直後に概要の段落を置いてから箇条や下位の見出しに入る。",
+      "check_ja": "見出しを順に読むだけで流れが分かるか。見出しの直後がいきなり箇条・下位見出しになっていれば FAIL。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-docs-writer",
+          "quote": "Every heading must be followed by at least one introductory overview paragraph before any lists or sub-headings.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-summary",
+          "quote": "Choose headings that describe the task your reader is working on.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-09",
+      "phase": "structure",
+      "statement_ja": "大きな文書は、1 本の長い文書にするか短い文書の集まりにするかを決め、冒頭で何を扱うかを述べ、情報を少しずつ開示する。",
+      "check_ja": "長い文書の冒頭に扱う範囲の説明があるか。詳細が冒頭に詰め込まれていないか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "gtw-two-summary",
+          "quote": "Introduce a large document by explaining what it covers.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-large-docs",
+          "quote": "Disclose information progressively",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-10",
+      "phase": "structure",
+      "statement_ja": "流し読みできる形にする: 段落と節の最初の文に要点を置き、その文だけで意味が通るようにする。順序のある手順は番号付き、順序の無いものは箇条にする。",
+      "check_ja": "各段落の最初の文だけを読んで要旨がたどれるか。手順が番号付きか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "openai",
+      "sources": [
+        {
+          "id": "openai-doc-good",
+          "quote": "Begin paragraphs and sections with short topic sentences that give a standalone preview.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-one-summary",
+          "quote": "Use a numbered list when ordering is important and a bulleted list when ordering is irrelevant.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "日本語では「話題の語を文頭に」は、主語（何について）を文の最初に出すことに読み替える。"
+    },
+    {
+      "id": "DOC-11",
+      "phase": "writing",
+      "statement_ja": "新しい語・なじみの無い語は最初に定義し、同じものは文書全体で同じ語で呼ぶ。",
+      "check_ja": "同じ対象に別名が使われていないか（例: 同じ部品を 2 つの名前で呼ぶ）。初出の専門語に定義があるか。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "gtw-one-summary",
+          "quote": "Define new or unfamiliar terms. Use terms consistently.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "claude-skill-bp",
+          "quote": "Choose one term and use it throughout the Skill",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-12",
+      "phase": "writing",
+      "statement_ja": "1 文に 1 つの考え。曖昧な指示語（これ・それ）を避け、具体的な動詞を使う。",
+      "check_ja": "指示語が何を指すか読み手が迷う所、1 文に複数の主張がある所を数え、目立つ箇所があれば指摘する。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "gtw-one-summary",
+          "quote": "Focus each sentence on a single idea.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-one-summary",
+          "quote": "Avoid ambiguous pronouns.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-13",
+      "phase": "writing",
+      "statement_ja": "要件（必ず）と推奨（勧める）を言葉で区別する。",
+      "check_ja": "規則の文が必須か推奨か読み分けられるか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-docs-writer",
+          "quote": "Be clear about requirements (\"must\") vs. recommendations",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "日本語では「〜する（必須）」「〜を勧める（推奨）」のように文末で区別し、「〜すべき」の多用で両者を混ぜない。"
+    },
+    {
+      "id": "DOC-14",
+      "phase": "writing",
+      "statement_ja": "古くなる情報（日付で変わる条件など）を本文に書かない。書く時は「いつ時点か」を添え、古い情報は別の節に分ける。",
+      "check_ja": "本文に日付依存の条件が、時点の注記なしで書かれていないか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "anthropic",
+      "sources": [
+        {
+          "id": "claude-skill-bp",
+          "quote": "information that will become outdated",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-15",
+      "phase": "diagram",
+      "statement_ja": "静的な構造（部品と関係）・動き（データや処理の順序）・配置（どこで動くか）は別の図にする。",
+      "check_ja": "1 枚の図に構造と順序番号と配置先が混ざっていないか。混ざっていれば FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "arc42-s5",
+          "quote": "shows the static decomposition of the system into building blocks",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "c4-dynamic",
+          "quote": "numbered interactions to indicate ordering",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は各ビュー（構成要素のビュー＝静的な分解、動きの図＝番号つきのやり取り）を別のものとして定義する。別の図に分けること、配置を別にすることは、arc42 の第 5〜7 章・C4 の図の種類の分け方からのこの skill の読み替え。"
+    },
+    {
+      "id": "DOC-16",
+      "phase": "diagram",
+      "statement_ja": "動きの図は代表的な場面を少数だけ、細部より骨格で描く。",
+      "check_ja": "動きの図の数と粒度が、説明したい問いに要る分だけか。全経路を網羅しようとしていれば指摘する。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "arc42-s6",
+          "quote": "Document only a few runtime scenarios!",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "c4-dynamic",
+          "quote": "dynamic diagrams should be used sparingly",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-17",
+      "phase": "diagram",
+      "statement_ja": "1 枚の図の情報量は 1 段落分までを目安にする（説明に 5 項目を超える箇条が要る図は、分けることを考える）。",
+      "check_ja": "図の説明に要る箇条の数を数え、5 を超える図は分けたか、分けない理由が書いてあるか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-illustrations",
+          "quote": "don't put more than one paragraph's worth of information in a single diagram",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-illustrations",
+          "quote": "avoid illustrations that require more than five bulleted items to explain",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "k8s-diagram",
+          "quote": "Keep it simple!",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は目安（rule of thumb）として述べるので、必須にせず推奨にした。"
+    },
+    {
+      "id": "DOC-18",
+      "phase": "diagram",
+      "statement_ja": "選択肢を比べる図は、各案が足す・消す部品や線（差分）を描く。案ごとに箱を並べるだけにしない。",
+      "check_ja": "比較図で、案どうしの違いが図の上で指させるか（どの線・箱が増減するか）。指させなければ FAIL。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "Claude Code 組み込みの artifact-diagramming skill（公開 URL が無く逐語を確かめられない）の考えを言い換えて採った。比較の図が案の一覧の言い直しになるのを防ぐ。"
+    },
+    {
+      "id": "DOC-19",
+      "phase": "diagram",
+      "statement_ja": "図を描く前に、図の下に置く説明文（キャプション）を先に書き、その文を表す図を描く。キャプションは完全な文にする。",
+      "check_ja": "各図にキャプションがあり、図の主張を 1 文で述べているか。名詞だけのキャプションは FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-illustrations",
+          "quote": "It is often helpful to write the caption before creating the illustration.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "We recommend using complete sentences in figure captions.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は推奨（\"often helpful\"・\"We recommend\"）として述べる。この skill は、キャプションが無い図は問いに答えたか確かめられないため必須に強めた。"
+    },
+    {
+      "id": "DOC-20",
+      "phase": "diagram",
+      "statement_ja": "図の要点に読み手の目を向ける: 該当箇所の吹き出し・強調、またはキャプションで要点を述べる。",
+      "check_ja": "図のどこを見ればよいかが、強調か吹き出しかキャプションで示されているか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-illustrations",
+          "quote": "Callouts in pictures are often better than paragraph long explanations",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-21",
+      "phase": "diagram",
+      "statement_ja": "図の初稿で終えず、読み手の反応を見て直す。",
+      "check_ja": "図の版の履歴、または読み手テストの後の修正記録があるか。",
+      "check_method": "human",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-illustrations",
+          "quote": "the first draft of an illustration is seldom good enough",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "直す時の材料は読み手テスト（DOC-40）の結果にする。"
+    },
+    {
+      "id": "DOC-22",
+      "phase": "notation",
+      "statement_ja": "各図に、図の種類と範囲を述べる題を付ける。",
+      "check_ja": "各図の題に、種類（例: 部品の関係図）と範囲（例: 〇〇の中）が入っているか。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "c4-notation",
+          "quote": "Every diagram should have a title describing the diagram type and scope",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-23",
+      "phase": "notation",
+      "statement_ja": "記号（色・線の型・形）を使う図には凡例を付け、略語は凡例か本文で説明する。",
+      "check_ja": "凡例が図にあるか、または同じ記号の繰り返しが無い単純な図か。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "c4-notation",
+          "quote": "Every diagram should have a key/legend explaining the notation being used",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-24",
+      "phase": "notation",
+      "statement_ja": "各要素に種類（人・システム・プロセス・データ置き場など）と短い説明を書き、プロセスや部品には技術（言語・製品の種類）を書く。",
+      "check_ja": "要素の種類・説明・技術が欠けている箱を数える。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "c4-notation",
+          "quote": "The type of every element should be explicitly specified",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "c4-notation",
+          "quote": "Every container and component should have a technology explicitly specified.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-25",
+      "phase": "notation",
+      "statement_ja": "線は一方向の矢印にし、向きと意図に合った具体的なラベル（何を・どう渡すか。プロセス間なら通信の形）を付ける。「使う」だけのラベルにしない。",
+      "check_ja": "ラベルの無い線、「使う」「関連」だけの線、双方向の線を数える。1 本でもあれば FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "c4-notation",
+          "quote": "Every line should represent a unidirectional relationship.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "c4-notation",
+          "quote": "Every line should be labelled, the label being consistent with the direction and intent of the relationship",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-26",
+      "phase": "notation",
+      "statement_ja": "図は本文なしで（ほぼ）読めるようにする。",
+      "check_ja": "本文を隠して図だけを見せ、決めた問いに答えられるか（読み手テストで確かめる）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "c4-notation",
+          "quote": "whether each diagram can stand alone, and be (mostly) understood without a narrative",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-27",
+      "phase": "accessibility",
+      "statement_ja": "図には短い代替テキスト（何の図か）と、長い説明（図が伝える要点を文で）の 2 つを付ける。SVG なら title と desc、Mermaid なら accTitle と accDescr。",
+      "check_ja": "HTML: check_diagram_html.py の E2（各 svg 直下の空でない title・desc と aria の結び）。Mermaid: accTitle・accDescr があるかを agent が見る。",
+      "check_method": "machine",
+      "must_pass": true,
+      "origin": "standard",
+      "sources": [
+        {
+          "id": "wai-complex-images",
+          "quote": "a two-part text alternative is required",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "svg2-struct",
+          "quote": "child element represents a short text alternative for the element",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "mermaid-a11y",
+          "quote": "titles, and descriptions to the rendered SVG",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-28",
+      "phase": "accessibility",
+      "statement_ja": "色だけで意味を伝えない。色に加えて文字・線の型・記号で区別する。",
+      "check_ja": "色を消した（白黒の）図で、区別が保たれるか。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "standard",
+      "sources": [
+        {
+          "id": "wcag-141",
+          "quote": "Color is not used as the only visual means of conveying information",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-29",
+      "phase": "accessibility",
+      "statement_ja": "図の理解に要る線・枠・記号は、隣の色に対して 3:1 以上のコントラストにする。light と dark の両方で確かめる。",
+      "check_ja": "主要な線・枠の色と背景の比を測る（両テーマ）。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "standard",
+      "sources": [
+        {
+          "id": "wcag-1411",
+          "quote": "have a contrast ratio of at least 3:1 against adjacent color(s)",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-30",
+      "phase": "accessibility",
+      "statement_ja": "図の中の文字は短く（数語）にし、説明の文はキャプションや本文に置く。",
+      "check_ja": "図の中に文の形の長いラベルが無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-images",
+          "quote": "text that's incorporated into a graphic hurts accessibility and searchability",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-31",
+      "phase": "decision",
+      "statement_ja": "重要な設計の決定は 1 件 1 記録にし、背景・決定・状態・結果を書く。",
+      "check_ja": "決定の記録に 4 項目があるか。1 記録に複数の決定が混ざっていないか。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "nygard-adr",
+          "quote": "We will use a format with just a few parts, so each document is easy to digest.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "nygard-adr",
+          "quote": "Context This section describes the forces at play",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "nygard-adr",
+          "quote": "Consequences This section describes the resulting context, after applying the decision.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "Nygard の形式は Title・Context・Decision・Status・Consequences。1 件 1 決定は Nygard の記録の単位に従う。"
+    },
+    {
+      "id": "DOC-32",
+      "phase": "decision",
+      "statement_ja": "決定の結果には、良い面だけでなく悪い面・どちらでもない面も書く。",
+      "check_ja": "結果の欄に悪い面が 1 つ以上あるか、無い理由があるか。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "nygard-adr",
+          "quote": "All consequences should be listed here, not just the \"positive\" ones.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "評価していない長所・短所は書かず「未評価」と書く、はこの skill の運用（出典には無い）。"
+    },
+    {
+      "id": "DOC-33",
+      "phase": "decision",
+      "statement_ja": "覆した決定は消さず、置き換えた旨（置き換え先）を書いて残す。番号は使い回さない。",
+      "check_ja": "置き換えられた決定が削除されていないか（履歴で確かめる）。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "nygard-adr",
+          "quote": "If a decision is reversed, we will keep the old one around, but mark it as superseded.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "nygard-adr",
+          "quote": "Numbers will not be reused.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-34",
+      "phase": "decision",
+      "statement_ja": "決定の記録には、検討した案を並べ、採った案を「採った案: X。理由: …」の形で書く。背景と問題は 2〜3 文で。",
+      "check_ja": "検討した案が 2 つ以上あり、採った案に理由が付いているか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "madr",
+          "quote": "in free form using two to three sentences",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "madr",
+          "quote": "Chosen option: \"Plain JUnit5\", because it is a standard framework",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-35",
+      "phase": "accuracy",
+      "statement_ja": "図と文書の各主張を根拠（実装のファイルと行・読んだ版、または正本の文書・URL）に結びつけ、確かめていない推定は線の型と文で区別する。",
+      "check_ja": "図の要素ごとに根拠の記載があるか。推定が実線・断定で書かれていないか。HTML では diagram-sources の path の実在を check_diagram_html.py の E3 で機械検査。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "出典つきで書く本 repo の規約（CLAUDE.md の根拠明記の推奨）と、図の事実照合レビューを機械で一部支えるため。"
+    },
+    {
+      "id": "DOC-36",
+      "phase": "accuracy",
+      "statement_ja": "文書は、それが説明するコードと同じ変更（同じ commit・PR）で直す。",
+      "check_ja": "コードの変更で、そのコードを引く文書・図（diagram-sources に path がある物は `git grep -l diagram-sources` で拾える）が同じ commit で直っているかを agent が見る。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-docguide",
+          "quote": "Change your documentation in the same CL as the code change",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-docs-writer",
+          "quote": "Ensure content accurately reflects the implementation and technical behavior.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-37",
+      "phase": "accuracy",
+      "statement_ja": "古く使われない文書は消す。少数の新しく正確な文書は、荒れた大量の文書に勝る。",
+      "check_ja": "誰も参照せず内容が実装と食い違う文書が残っていないか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-docguide",
+          "quote": "A small set of fresh and accurate docs is better than a large assembly",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-docguide",
+          "quote": "Dead docs are bad.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-38",
+      "phase": "accuracy",
+      "statement_ja": "文書はコードと同じ道具で扱う: 版管理・プレーンテキスト・レビュー・自動検査・課題管理。図も描画結果ではなく元（HTML/SVG・Mermaid の source）を版管理する。",
+      "check_ja": "図の元のファイルが repo にあり、レビューと自動検査の対象になっているか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wtd-docs-as-code",
+          "quote": "you should be writing documentation with the same tools as code",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-39",
+      "phase": "accuracy",
+      "statement_ja": "見出しを変えたら、その見出しへのリンクを全部直し、リンク切れを検査する。",
+      "check_ja": "変更した見出しへのリンクを grep し、切れが 0 か。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-docs-writer",
+          "quote": "When changing headings, check for deep links:",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-40",
+      "phase": "verification",
+      "statement_ja": "読み手テスト: 作った文書・図だけを、文脈を持たない別のエージェント（または初めて読む人）に渡し、事前に決めた問いに答えさせる。答えられなかった所を直す。",
+      "check_ja": "読み手テストの記録（問い・正答・回答・合否）があるか。作成者自身の確認だけなら FAIL。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "anthropic",
+      "sources": [
+        {
+          "id": "anthropic-doc-coauthoring",
+          "quote": "Test the doc with a fresh Claude (no context) to catch blind spots before others read it",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-41",
+      "phase": "verification",
+      "statement_ja": "機械で判定できる決まり（外部読み込み・代替テキスト・参照先の実在・リンク）は検査 script で確かめ、外れたら直して再検査する。",
+      "check_ja": "検査 script（check_diagram_html.py・check_doc_practices.py）の実行記録（コマンドと結果）があり、最後の実行が合格か。",
+      "check_method": "machine",
+      "must_pass": true,
+      "origin": "anthropic",
+      "sources": [
+        {
+          "id": "claude-skill-bp",
+          "quote": "Run validator → fix errors → repeat",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-42",
+      "phase": "verification",
+      "statement_ja": "図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントが行う。",
+      "check_ja": "照合レビューの記録が、作成者と別の主体によるものか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [
+        {
+          "id": "google-docs-writer",
+          "quote": "Ensure content accurately reflects the implementation and technical behavior.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale_ja": "docs-writer は書き手自身がコードと照合する手順で、別のエージェントに任せることは述べていない。自己確認の見落としを避けるため、この repo の別エージェントのレビューの運用（CLAUDE.md の review-gate）に合わせて強めた。"
+    },
+    {
+      "id": "DOC-43",
+      "phase": "verification",
+      "statement_ja": "図を含む成果物は、図ごとに読み手（依頼者）の確認を得てから次の工程（説明文・推奨・配置）へ進む。",
+      "check_ja": "大きな図の追加・作り直しで、図の段階の確認の記録があるか。",
+      "check_method": "human",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-solution-arch",
+          "quote": "Present the generated diagram to the user and obtain approval before",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "google-cloud-solution-architecture は図を示して承認を得てから次へ進む。依頼者の都合で確認を省く場合は省いたことを記録する。"
+    }
+  ],
+  "vendor_skills": [
+    {
+      "vendor": "anthropic",
+      "name": "doc-coauthoring",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/main/skills/doc-coauthoring/SKILL.md",
+      "license": "未確認（skill フォルダに LICENSE.txt が無い。考え方だけを言い換えて使い、本文は複製しない）",
+      "adopted": [
+        "DOC-40"
+      ],
+      "adopted_note": "文脈を持たない新しいエージェントによる読み手テスト。文脈収集 → 節ごとの精錬の流れは SKILL.md の手順に言い換えて取り込む。",
+      "rejected": [
+        {
+          "what": "Slack・Google Drive などとの連携手順",
+          "why": "道具に依存し、この repo の流れ（ファイルと git）に合わない"
+        },
+        {
+          "what": "claude.ai 向けの手動の読み手テスト手順",
+          "why": "Claude Code では subagent で自動化できる"
+        }
+      ]
+    },
+    {
+      "vendor": "anthropic",
+      "name": "artifact-diagramming（Claude Code 組み込み）",
+      "url": "なし（組み込み skill。公開 URL 無し）",
+      "license": "未確認",
+      "adopted": [
+        "DOC-03",
+        "DOC-18"
+      ],
+      "adopted_note": "文で言えるなら図にしない・比較は差分を描く・矢印にラベル・1 図 1 主張。逐語の証拠にはしない。",
+      "rejected": [
+        {
+          "what": "Artifact（claude.ai の公開 page）固有の描画の決まり",
+          "why": "成果物が repo の HTML・md であり Artifact ではない"
+        }
+      ]
+    },
+    {
+      "vendor": "anthropic",
+      "name": "Skill authoring best practices（公式 docs）",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md",
+      "license": "公式 docs（skill ではない）",
+      "adopted": [
+        "DOC-11",
+        "DOC-14",
+        "DOC-41"
+      ],
+      "rejected": []
+    },
+    {
+      "vendor": "openai",
+      "name": "What makes documentation good（cookbook の記事）",
+      "url": "https://raw.githubusercontent.com/openai/openai-cookbook/main/articles/what_makes_documentation_good.md",
+      "license": "MIT（openai-cookbook リポジトリ）",
+      "adopted": [
+        "DOC-02",
+        "DOC-10"
+      ],
+      "rejected": [
+        {
+          "what": "英語の文法に依る規則（左枝分かれの文を避ける等）",
+          "why": "日本語の文には当てはまらない"
+        }
+      ]
+    },
+    {
+      "vendor": "google",
+      "name": "docs-writer（gemini-cli の .gemini/skills）",
+      "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/.gemini/skills/docs-writer/SKILL.md",
+      "license": "Apache-2.0",
+      "adopted": [
+        "DOC-08",
+        "DOC-13",
+        "DOC-36",
+        "DOC-39",
+        "DOC-42"
+      ],
+      "rejected": [
+        {
+          "what": "米国英語・カンマ・80 字折り返し・prettier の指定",
+          "why": "英語の文と特定リポジトリの整形に固有"
+        },
+        {
+          "what": "目次を消す規則",
+          "why": "長い日本語の文書では目次が読み手の助けになる場面があり、一律には採らない"
+        }
+      ]
+    },
+    {
+      "vendor": "google",
+      "name": "google-cloud-solution-architecture（google/skills）",
+      "url": "https://raw.githubusercontent.com/google/skills/main/skills/cloud/google-cloud-solution-architecture/SKILL.md",
+      "license": "Apache-2.0",
+      "adopted": [
+        "DOC-43"
+      ],
+      "rejected": [
+        {
+          "what": "Google Cloud の製品選定・費用見積もりの手順",
+          "why": "特定クラウドの設計に固有"
+        }
+      ]
+    }
+  ],
+  "not_found": [
+    "anthropics/skills に、フローチャート・アーキテクチャ図を描くための専用 skill は無い（2026-11-25 時点の一覧を確認。canvas-design は美術ポスター向け）",
+    "openai/skills（.curated・.system）に、文書整備・図解の skill は無い（imagegen は画像生成）",
+    "Google の Tech Writing 教材を skill にした公式物は無い。google/skills は Cloud・Ads・Analytics 向けで、一般の文書・図解の skill は無い"
+  ],
+  "disagreements": [
+    {
+      "topic": "図の書式: HTML のインライン SVG か Mermaid か",
+      "positions_ja": "Kubernetes と google-cloud-solution-architecture は Mermaid（md の中の文字の source）を使う。移植元の運用はオフラインの配布先でも読めるよう HTML のインライン SVG に統一した。",
+      "resolution_ja": "既定は自己完結の HTML（インライン SVG）。Mermaid を描画する場（GitHub の md 等）だけで読む文書では Mermaid も可とし、その時は accTitle・accDescr を付ける（DOC-27）。どちらでも元の source を版管理する（DOC-38）。",
+      "viewpoints": [
+        "DOC-27",
+        "DOC-38"
+      ]
+    },
+    {
+      "topic": "目次を置くか",
+      "positions_ja": "docs-writer は目次を消す。Microsoft の Scannable content は長い文書に目次と節への link を勧める。",
+      "resolution_ja": "一律の規則にしない。長い文書は情報を少しずつ開示し（DOC-09）、目次はその手段の 1 つとして使ってよい。",
+      "viewpoints": [
+        "DOC-09"
+      ]
+    }
+  ],
+  "must_pass_rule": "must_pass: true の観点が 1 件でも満たされなければ不合格。false の観点は推奨で、満たさない時は理由を残す。対象に当てはまらない観点（例: 決定の記録が無い文書の decision）は N/A とし、理由を書く。"
+}

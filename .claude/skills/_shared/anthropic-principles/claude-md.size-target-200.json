@@ -1,0 +1,26 @@
+{
+  "id": "claude-md.size-target-200",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "Write effective instructions",
+  "statement": "CLAUDE.md は 1 ファイルあたり 200 行未満を目標にする。長いほど context を消費し遵守率が下がる。大きくなったら path-scoped rules や skill に分ける。必須のフォーマットは無く、短く人間が読める形に保つ（best-practices）。",
+  "quote": "target under 200 lines per CLAUDE.md file",
+  "check": "CLAUDE.md が 200 行未満（超過は WARN）。行数だけで出力を拒否するゲートは設けず、超過時は分割先（rules / skills）を検討する（harness_check C01）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+  "current_statement": "CLAUDE.md は1ファイル200行未満が目安。必要な範囲に限って使う指示は paths 付きルールへ移す。起動時のファイルは4 MiBを超えると読み込まれない。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/memory#my-claudemd-is-too-large"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "claude-md.line-necessity",
+  "category": "claude-md",
+  "source": "best-practices",
+  "section": "Keep CLAUDE.md short",
+  "statement": "CLAUDE.md には、コードを読んでも Claude が分からないことだけを置く。毎セッション全行が注意を消費するので、コードから導ける内容・自明な内容は削る。肥大化した CLAUDE.md は実際の指示を無視させる。",
+  "quote": "it only holds what Claude couldn't work out from the code itself",
+  "check": "生成 CLAUDE.md の各行にこの問いを適用し、一般論・コードから分かること・自明な実践が残っていない（rubric 1, 2）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#keep-claudemd-short",
+  "current_statement": "CLAUDE.md にはコードから分からず毎回必要な情報を残す。"
+}

@@ -1,0 +1,34 @@
+{
+  "issue_id": "anthropic-04",
+  "phase": "C",
+  "depends_on": [
+    "anthropic-01",
+    "anthropic-03"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "harness-compliance-audit",
+    "review-skill",
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "review-gate"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "CLAUDE.md、パス付きルール、workflows内のルールと適用先を列挙。",
+    "apply": "配置・読込範囲別の項目JSONを参照し、別エージェントの指摘と根拠を永続化する。"
+  },
+  "review": {
+    "criterion_id": "anthropic-04.acceptance",
+    "acceptance": "3種類のルールと適用パス内外で判定し、対象・原則・レビュー結果を追跡できる。",
+    "source_url": "https://code.claude.com/docs/en/memory",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

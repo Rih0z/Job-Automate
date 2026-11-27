@@ -1,0 +1,22 @@
+{
+  "id": "skills.side-effect-workflows-manual",
+  "category": "skills",
+  "source": "best-practices",
+  "section": "Create skills",
+  "statement": "副作用のあるワークフロー（デプロイ・コミット等）は disable-model-invocation: true で手動起動にする。背景知識のみで人が呼ばないものは user-invocable: false。",
+  "quote": "disable-model-invocation: true",
+  "check": "副作用のある skill に disable-model-invocation があり、背景知識 skill に user-invocable: false がある（skills-audit 2）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "skills.context-fork-runs-in-background",
+  "category": "skills",
+  "source": "skills",
+  "section": "Run skills in a subagent",
+  "statement": "context: fork の skill は既定で background の subagent として走り、結果は完了時に会話へ届く。呼んだ turn で結果を待つには background: false を指定する。background の fork の編集は checkpoint の外で行われ /rewind で戻せない。",
+  "quote": "The forked subagent runs in the background",
+  "check": "context: fork を使う skill は、結果を待つ必要があれば background: false を指定している",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
+  "current_statement": "context: fork は通常バックグラウンドで実行する。background: false や非対話実行などでは結果を待つ。バックグラウンドで行った編集は呼び出し元のチェックポイント外にある。"
+}

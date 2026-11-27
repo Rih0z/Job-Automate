@@ -1,0 +1,24 @@
+{
+  "id": "authoring.references-one-level-deep",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Avoid deeply nested references",
+  "statement": "参照ファイルは SKILL.md から 1 段で直接リンクする（参照先からさらに参照を辿らせない）。",
+  "quote": "Keep references one level deep from SKILL.md",
+  "check": "SKILL.md → 参照 → 参照 の多段リンクが無い",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-deeply-nested-references",
+  "current_statement": "必要時に参照するファイルへ SKILL.md から直接リンクする。"
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "anthropic-best-practices-audit/v1",
+  "checked_sources_on": "2026-11-25",
+  "checks": [
+    {
+      "id": "manual-invocation",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+      "target": ".claude/skills/review-skill/SKILL.md",
+      "principles": [
+        "skills.side-effect-workflows-manual"
+      ],
+      "check": "レビュー記録を保存するスキルは手動起動に指定し、自動起動を想定した評価を要求しない。"
+    },
+    {
+      "id": "progressive-disclosure",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+      "target": ".claude/skills/review-skill/SKILL.md",
+      "principles": [
+        "skills.progressive-disclosure"
+      ],
+      "check": "SKILL.md に手順を置き、詳細な採点観点はリンクした補助ファイルから参照する。"
+    },
+    {
+      "id": "tool-preapproval",
+      "scope": "Claude Code",
+      "kind": "documented_behavior",
+      "source_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+      "target": ".claude/skills/review-skill/SKILL.md",
+      "principles": [
+        "skills.allowed-tools-is-preapproval"
+      ],
+      "check": "allowed-tools を事前承認として扱い、レビュアーのツール制限は subagent の設定で表現する。"
+    },
+    {
+      "id": "reviewer-write-access",
+      "scope": "Claude Code",
+      "kind": "documented_behavior",
+      "source_url": "https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use",
+      "target": ".claude/agents/readonly-reviewer.md",
+      "principles": [
+        "subagents.limit-tools-to-enforce"
+      ],
+      "check": "書き込みツールの除外と、Bash に残る書き込み能力を証拠上区別する。"
+    },
+    {
+      "id": "paired-evaluation",
+      "scope": "Claude Code project skills",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/skills#evaluate-and-iterate-on-a-skill",
+      "target": "issue/anthropic-06.md",
+      "principles": [
+        "authoring.evaluations-first"
+      ],
+      "check": "同一入力をスキル有効と無効の新規セッションで実行し、呼び出しと成果物の判定を個別に記録する。"
+    }
+  ],
+  "description": "公式原則は既存カタログの principles ID で参照する。source_url はこの観点に対応する公式文書の節を示す。"
+}

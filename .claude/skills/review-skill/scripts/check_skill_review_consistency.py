@@ -2,7 +2,7 @@
 """check_skill_review_consistency.py — skill レビュー gate の構成の整合検査（D4 の ①〜⑥）。
 
   render            ① review-skill.md の生成区間が criteria の再生成と一致する
-  principles        ② criteria の principles[] が anthropic-best-practices.json に実在する
+  principles        ② 採点・公式照合の principles[] が anthropic-best-practices.json に実在する
   ledger            ③ 負債台帳の検証（gate --verify-ledger と同じ。UNVERIFIABLE は失敗にしない）
   hook_registration ④ settings.json に hook が Stop と SessionStart の両方で登録されている
   schema            ⑤ スキーマの required と、保存 script・gate の検査（skill_review_lib.REQUIRED_TOP）が一致する
@@ -19,6 +19,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_review_lib as lib  # noqa: E402
+
+AUDIT_CRITERIA_REL = "issue/criteria/anthropic-best-practices-audit.json"
 
 
 def chk_render(root, data, cerr):
@@ -51,12 +53,32 @@ def chk_principles(root, data, cerr):
     try:
         sot = lib.read_json(root / lib.SOT_REL)
         ids = {p["id"] for p in sot["principles"]}
+        catalog_path = root / lib.CATALOG_REL
+        if catalog_path.is_dir():
+            catalog = lib.catalog_module()
+            index, items = catalog.load_catalog(catalog_path)
+            if catalog.render_legacy(index, items) != sot:
+                return False, "公式原則カタログと旧形式の生成結果が一致しない"
+            lib.principle_manifest(root)
+            ids = set(items)
     except (OSError, ValueError, KeyError, TypeError) as e:
         return False, "best-practices SoT を読めない: %s" % e
     used = []
     for a in data.get("axes", []) if isinstance(data, dict) else []:
         for c in a.get("criteria", []) if isinstance(a, dict) else []:
             used += [p for p in (c.get("principles", []) if isinstance(c, dict) else []) if isinstance(p, str)]
+    audit_path = root / AUDIT_CRITERIA_REL
+    if audit_path.is_file():
+        try:
+            for check in lib.read_json(audit_path)["checks"]:
+                references = check["principles"]
+                if not isinstance(references, list) or not references or any(
+                    not isinstance(reference, str) for reference in references
+                ):
+                    return False, "%s: principles[] が不正" % check["id"]
+                used.extend(references)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            return False, "%s を読めない: %s" % (AUDIT_CRITERIA_REL, e)
     missing = sorted(set(p for p in used if p not in ids))
     if missing:
         return False, "SoT に無い principle id: %s" % ", ".join(missing)

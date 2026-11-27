@@ -5,15 +5,14 @@ description: |
   客観的にレビューする (エージェント分離実行、自己レビューしない)。「技術準拠・HTML/CSS品質」
   「視認性・コントラスト」「情報量・レイアウト適切性」「コンテンツ構成・論理性」「プレゼン効果・伝達力」
   の5軸・各20点・計100点満点で採点し、S/A/B/C/D判定を返す。
-  Trigger phrases: 'スライドをレビューして', 'HTMLスライド 品質チェック', 'プレゼン資料をレビュー',
-  'make-slide.md 準拠チェック', 'スライドの視認性を確認', 'HTMLスライドを採点して'.
+  起動: 手動専用。/review-slides に対象 HTML の絶対パスを渡す。
   スライドの新規作成は slides-pro、.pptx ファイルのレビュー、ブログ記事のレビュー(review-blog)には使わない。
 disable-model-invocation: true
 allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象 HTML スライドファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # make-slide.md スライド 品質レビュープロンプト（エージェント分離実行）
@@ -26,7 +25,13 @@ metadata:
 原本（Job-Automate repo 内の場合のみ）: `workflows/content-creation/review-slides.md`（リポジトリルートからの相対パス）。原本が無い環境でも、5軸の詳細基準は `references/review-criteria.md` に取り込み済みなので動作する。
 対応する作成プロンプトは `slides-pro` skill（Job-Automate repo 内）。他環境では、作成側の規約（`make-slide.md` 相当）が渡されていなければ、その規約への準拠度は「規約未参照」と明記して採点する。
 
-前提: このスキルは手動起動専用（`disable-model-invocation: true`）で、description のトリガーフレーズは `/review-slides` を使うべき場面の目安。`.claude/agents/readonly-reviewer.md` と `.claude/skills/_shared/review-rubrics.yaml` は Job-Automate repo の固有ファイルで、あればそれを使う。無い環境では `references/reviewer-fallback.md`（審査エージェントの条件・共通原則・S/A/B/C/D 判定帯・重大指摘の扱い）で代替でき、SKILL.md と references/ だけで動く。`$ARGUMENTS` が空、またはパスのファイルが存在しない場合は、レビューを開始せず対象 HTML の絶対パスをユーザーに尋ねる。
+前提: このスキルは手動起動専用（`disable-model-invocation: true`）で、`/review-slides <HTML の絶対パス>` で起動する。`.claude/agents/readonly-reviewer.md` と `.claude/skills/_shared/review-rubrics.yaml` は Job-Automate repo の固有ファイルで、あればそれを使う。無い環境では `references/reviewer-fallback.md`（審査エージェントの条件・共通原則・S/A/B/C/D 判定帯・重大指摘の扱い）で代替でき、SKILL.md と references/ だけで動く。`$ARGUMENTS` が空、またはパスのファイルが存在しない場合は、レビューを開始せず対象 HTML の絶対パスをユーザーに尋ねる。
+
+評価シナリオ（この skill が効いているかの確認。いずれも skill 無しで同じ依頼をした時と比べる）:
+
+1. 5軸の観点が全て揃った HTML スライドを渡す → 5軸の採点表・判定・構造チェック表が決まった書式で返る。skill 無しだと軸の数・配点・書式が毎回ずれる。
+2. 意図的に CSS 変数の使用・白文字の曖昧指定・コントラスト不足を入れた HTML を渡す → 該当箇所が `references/review-criteria.md` の項目名で指摘される。skill 無しだと一般論の指摘にとどまり、項目名で示されない。
+3. 作成意図の説明つきで渡そうとした場合 → 意図は渡さず事実情報だけで別エージェントが採点する。skill 無しだと作成者本人の文脈に引きずられて甘い採点になる。
 
 使用例:
 
@@ -56,7 +61,7 @@ metadata:
 Agent ツールの設定:
 - subagent_type: "readonly-reviewer"（`.claude/agents/readonly-reviewer.md`。書き込み系ツールを持たない。定義が無い環境・新設直後で未読込のセッションでは "general-purpose" で起動し、prompt 冒頭に「ファイルを作成・変更・削除しない」と明記する）
 - description: "Review HTML slides objectively"
-- prompt: 以下のテンプレートの「## 収集情報」欄に、ステップ1で収集した内容（HTML 全文・総枚数・バージョン特記事項・想定聴衆）を貼り付け、末尾の $ARGUMENTS を対象パスに置き換える
+- prompt: 以下のテンプレートの「## 収集情報」欄に、ステップ1で収集した内容（HTML 全文・総枚数・バージョン特記事項・想定聴衆）を貼り付け、末尾の $ARGUMENTS を対象パスに置き換える。さらにテンプレート内の `<SKILL_DIR>` を「この skill のディレクトリの絶対パス（呼び出し時に解決）」に、`<REPO_ROOT>` を「リポジトリルートの絶対パス」に置き換えてから渡す（相対パスのままだとレビュアーの作業ディレクトリ次第で読めない）
 ```
 
 **プロンプトテンプレート（レビューエージェントに渡す内容）:**
@@ -64,7 +69,7 @@ Agent ツールの設定:
 ````
 あなたは作成者とは別の客観的なプレゼンテーションレビュアーです。
 以下の HTML/CSS プレゼンテーションスライドを、5軸・各20点・計100点満点で評価してください。
-レビュワーは元ファイルを絶対に編集してはならない。フィードバックの提供のみ行う。
+レビュアーは元ファイルを絶対に編集してはならない。フィードバックの提供のみ行う。
 
 ## 収集情報
 
@@ -83,11 +88,11 @@ Agent ツールの設定:
 
 ## レビュー観点（5項目・各20点）
 
-詳細なチェック項目と採点目安は `.claude/skills/review-slides/references/review-criteria.md` にある（skill の配置先が違う場合は、この skill の `references/` を指す）。これを Read し、全項目を省略せずに適用すること。読めない場合はその旨を結果の「補足コメント」に書き、5軸の名称（1. 技術準拠・HTML/CSS品質 / 2. 視認性・コントラスト / 3. 情報量・レイアウト適切性 / 4. コンテンツ構成・論理性 / 5. プレゼン効果・伝達力）と各20点の配点だけで採点して「詳細基準未参照」と明記する。
+詳細なチェック項目と採点目安は `<SKILL_DIR>/references/review-criteria.md` にある。これを Read し、全項目を省略せずに適用すること。読めない場合はその旨を結果の「補足コメント」に書き、5軸の名称（1. 技術準拠・HTML/CSS品質 / 2. 視認性・コントラスト / 3. 情報量・レイアウト適切性 / 4. コンテンツ構成・論理性 / 5. プレゼン効果・伝達力）と各20点の配点だけで採点して「詳細基準未参照」と明記する。
 
 ## 採点方法
 
-総合点：100点満点。`.claude/skills/_shared/review-rubrics.yaml` を Read し、`verdict_scales.rank5_100` の bands/meaning に従って S/A/B/C/D を判定すること（点数帯・各段階の対応方針は同ファイルが SoT）。同ファイルが無い場合は `references/reviewer-fallback.md` の判定帯と共通原則を適用する。行動原則（証拠主義・引用義務・非破壊）は同ファイルの `common_principles` を適用する。
+総合点：100点満点。`<REPO_ROOT>/.claude/skills/_shared/review-rubrics.yaml` を Read し、`verdict_scales.rank5_100` の bands/meaning に従って S/A/B/C/D を判定すること（点数帯・各段階の対応方針は同ファイルが SoT）。同ファイルが無い場合は `<SKILL_DIR>/references/reviewer-fallback.md` の判定帯と共通原則を適用する。行動原則（証拠主義・引用義務・非破壊）は同ファイルの `common_principles` を適用する。
 
 ## レビュー結果出力フォーマット
 
@@ -142,7 +147,7 @@ Agent ツールの設定:
 ## 補足コメント
 ```
 
-CSS技術的な問題（CSS変数使用・コントラスト不足・フォントサイズ違反等）については、違反したルールの内容を `references/review-criteria.md` の項目名で示すこと（例：「CSS変数が使用されていない」違反）。make-slide.md 本体がプロンプトに渡されている場合に限り、そのルール番号も併記してよい。渡されていない場合は番号を推測で書かない。
+CSS技術的な問題（CSS変数使用・コントラスト不足・フォントサイズ違反等）については、違反したルールの内容を `references/review-criteria.md` の項目名で示すこと（例：「CSS変数（var(--xxx)）が使用されている」違反。項目の文言は「使用されていない」状態が合格なので、逆向きに書かない）。make-slide.md 本体がプロンプトに渡されている場合に限り、そのルール番号も併記してよい。渡されていない場合は番号を推測で書かない。
 
 ## 対象スライド
 
@@ -154,7 +159,7 @@ $ARGUMENTS
 | 状況 | 対処 |
 |------|------|
 | 対象 HTML が読めない・存在しない | 実行せず、正しい絶対パスをユーザーに求める |
-| `_shared/review-rubrics.yaml` が読めない | レビューエージェントに読めなかった旨を伝え、テンプレート内の採点目安のみで採点させる。判定には「rubrics 未参照」と明記 |
+| `_shared/review-rubrics.yaml` が読めない | `<SKILL_DIR>/references/reviewer-fallback.md` の判定帯と共通原則を適用させる（テンプレートに判定帯は無い）。判定には「rubrics 未参照」と明記 |
 | Agent の起動に失敗した | `readonly-reviewer` が無ければ `general-purpose` で再試行。それでも失敗なら未実施と報告し、現セッションで代替レビューはしない |
 | 返却結果が出力フォーマットに沿わない | フォーマット遵守を明記して 1 回だけ再起動。なお崩れる場合はそのまま表示し、崩れている旨を添える |
 
@@ -166,9 +171,10 @@ $ARGUMENTS
 
 - **絶対に実装セッション内で直接レビューしない**。必ず Agent ツールで別エージェントを起動すること
 - レビューエージェントに渡す情報は事実（スライドHTML内容・スライド枚数等）のみ。作成の意図・設計判断は渡さない
-- レビュワーは元ファイルを絶対に編集してはならない（フィードバックの提供のみ）
+- レビュアーは元ファイルを絶対に編集してはならない（フィードバックの提供のみ）
 
 ## 更新履歴
 
+- 1.4.0: rubrics 不在時の代替をエラー表とテンプレートで揃え、参照パスを `<SKILL_DIR>` / `<REPO_ROOT>` の絶対パス置換に変更。評価シナリオ 3 件を追加、「レビュワー」を「レビュアー」に統一、description のトリガーフレーズを起動コマンドの記述に置換、CSS 例示の向きを修正。
 - 1.3.0: repo 固有ファイル（readonly-reviewer.md、review-rubrics.yaml）が無い環境の代替を `references/reviewer-fallback.md` に追加。使用例を 3 件に増やし、`references/review-criteria.md` に重大指摘と判定の読み方を追記。
 - 1.2.0: 5軸の詳細基準を `references/review-criteria.md` に分離、ルール番号の明記を「渡された場合のみ」に変更

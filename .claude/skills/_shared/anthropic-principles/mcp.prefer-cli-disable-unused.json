@@ -1,0 +1,23 @@
+{
+  "id": "mcp.prefer-cli-disable-unused",
+  "category": "mcp",
+  "source": "costs",
+  "section": "Reduce MCP server overhead",
+  "statement": "CLI（gh・aws 等）が使えるなら MCP server より context の効率が良い（tool ごとの一覧が増えない）。使っていない MCP server は /mcp で無効にする。",
+  "quote": "Prefer CLI tools when available",
+  "check": "同じ操作を CLI で行える MCP server を常時登録していない。使っていない server が無効",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/costs",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/costs#reduce-mcp-server-overhead"
+}

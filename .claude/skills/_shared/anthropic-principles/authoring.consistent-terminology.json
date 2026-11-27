@@ -1,0 +1,24 @@
+{
+  "id": "authoring.consistent-terminology",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Use consistent terminology",
+  "statement": "1 つの概念には 1 つの用語を使い、skill 全体で揃える。",
+  "quote": "Use consistent terminology",
+  "check": "同じ対象を複数の呼び名で書いていない",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+  "current_statement": "同じ概念を指す用語はスキル全体で統一する。"
+}

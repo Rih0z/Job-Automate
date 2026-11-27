@@ -1,0 +1,23 @@
+{
+  "id": "verification.give-a-check-and-show-evidence",
+  "category": "verification",
+  "source": "best-practices",
+  "section": "Give Claude a check to run",
+  "statement": "Claude が自分で走らせて pass/fail を読める検証（テスト・ビルド・lint・fixture との diff・スクリーンショット比較）を与える。成功を主張させるのでなく証拠（テスト出力・実行コマンドと結果）を出させる。",
+  "quote": "Give Claude something it can run that comes back pass or fail.",
+  "check": "生成 rules の test-verify に『動かさずにできたと言わない』『証拠を添付する』があり、setup の完了報告に機械検査の出力が引用されている",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+  "current_statement": "Claude 自身が実行でき、成否を読み取れる検証を与え、コマンドと結果、または画面など検証の証拠を求める。"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "authoring.avoid-time-sensitive",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Avoid time-sensitive information",
+  "statement": "時間とともに古くなる条件分岐（『〇年〇月以前は旧方式』等）を本文に書かない。必要なら『Old patterns』節に隔離する。",
+  "quote": "Don't include information that will become outdated",
+  "check": "本文に日付で分岐する手順が無い（変更履歴の日付注記はこれに当たらない）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information",
+  "current_statement": "時間経過で古くなる記述を避ける。履歴が必要な場合は旧方式としてまとめる。"
+}

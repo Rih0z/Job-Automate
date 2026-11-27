@@ -1,0 +1,25 @@
+{
+  "id": "skills.allowed-tools-is-preapproval",
+  "category": "skills",
+  "source": "skills",
+  "section": "Pre-approve tools for a skill",
+  "statement": "skill の allowed-tools は、その skill を呼んだ turn の間だけ列挙ツールを確認無しで使える事前承認であり、使えるツールを制限するものではない。制限したい場合は subagent の tools / disallowedTools か permissions の deny を使う。",
+  "quote": "grants permission for the listed tools during the turn that invokes the skill",
+  "check": "allowed-tools を『ツール制限』として説明・利用していない",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+  "normativity_note": "When present, the field grants approval during the invoking turn. Baseline permissions still govern other tools.",
+  "current_statement": "allowed-tools pre-approves listed tools for the invoking turn. Use disallowed-tools, subagent tool selection, or permission rules to restrict access as appropriate."
+}

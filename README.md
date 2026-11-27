@@ -16,7 +16,7 @@ Job-Automate/
 ├── workflows/         業務ワークフロー単位のハーネス（詳細: workflows/README.md）
 ├── docs/              このリポジトリ自身のドキュメント（下表）
 ├── archive/           現行ワークフロー非採用の旧プロンプト（履歴参照用）
-├── agents.md          エージェント分離アーキテクチャ
+├── AGENTS.md          エージェント分離アーキテクチャ
 └── CLAUDE.md          Claude Code 向けリファレンスマニュアル
 ```
 
@@ -32,7 +32,7 @@ Job-Automate/
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | 変更履歴 |
 | [workflows/README.md](workflows/README.md) | 業務ワークフロー（プロンプト本体）の一覧・追加手順 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 向けリファレンスマニュアル。アップロードポリシー・応答ルールもここ |
-| [agents.md](agents.md) | エージェント分離アーキテクチャ（レビューの客観性確保） |
+| [AGENTS.md](AGENTS.md) | エージェント分離アーキテクチャ（レビューの客観性確保） |
 
 ## ライセンス
 

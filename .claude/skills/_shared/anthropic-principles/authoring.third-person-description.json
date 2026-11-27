@@ -1,0 +1,24 @@
+{
+  "id": "authoring.third-person-description",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Writing effective descriptions",
+  "statement": "description は常に三人称で書く（system prompt に注入されるため、視点の揺れが発見を妨げる）。",
+  "quote": "Always write in third person",
+  "check": "description が『私は〜』『あなたは〜』で書かれていない（日本語は主語省略の常体・体言止めで可）",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#writing-effective-descriptions",
+  "current_statement": "説明は三人称で書き、スキルの機能と利用場面を具体的に示す。"
+}

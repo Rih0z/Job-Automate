@@ -1,0 +1,22 @@
+# 公式ソース更新をどのレビュー経路でも同じように扱う
+
+優先度 P2
+
+## 現状と問題
+
+`skills-audit/SKILL.md` は `source_url` を取るよう指示するが、正本のURLは `sources.<id>.url` にある。`harness_check.sh` は YAML を優先候補にする一方、JSON処理を用いる。同じ監査の鮮度計算は GNU `date -d` 依存。既存 CR-34、CR-45 が未収録原則と日付の移植性を扱う。
+
+## 完了条件
+
+全レビュー経路が共通のJSONローダーでソース・鮮度・再取得条件を解決する。取得できない場合は、対象と古さを記録に残す。Windows、Linux、macOSで期限内・期限超過・無効日付・取得不能の結果が一致することを検証する。
+
+[Anthropic公式ガイド](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+
+## 長期計画と配下スキルへの反映
+
+工程 B。先行課題は [anthropic-01](anthropic-01.md)。
+
+1. 再取得契機、URL解決、期限、将来日と取得不能の扱いを仕様化。
+2. 共通ローダーを使用し、ソースごとの確認結果を保存する。
+3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `skills-audit`、`review-skill`、`harness-compliance-audit`、`harness-setup-review`、`agent-harness-bootstrap`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。
+4. [構造化レビュー観点](criteria/anthropic-05.json) と適用する公式原則JSONを参照し、テストや実行評価の結果を実装担当とは別のエージェントが照合する。独立レビューの判定と証拠を保存し、指摘を修正した版を再レビューして完了とする。

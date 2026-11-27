@@ -9,7 +9,7 @@
 - 対象スクリプト/設定：
 - レビュー日：
 - 対象環境（OS・サーバー種別）：
-- 使用したプロンプト（init.md / automation.md / windows-standard.md）：
+- 使用した skill（server-init / server-automation / server-windows-standard）：
 - 適用先（テスト / ステージング / 本番）：
 
 ## 総合評価

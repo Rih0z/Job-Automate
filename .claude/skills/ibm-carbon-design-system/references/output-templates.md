@@ -25,15 +25,15 @@ Phase {1|2|3} 完了
 ```css
 :root {
   /* Color Roles（Light） */
-  --color-bg: ;
-  --color-text: ;
+  --color-surface: ;
+  --color-on-surface: ;
   --color-primary: ;
   /* Typography */
   --font-sans: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   /* Spacing（8px グリッド） */
-  --space-1: 8px;
-  --space-2: 16px;
+  --spacing-1: 0.5rem;  /* 8px */
+  --spacing-2: 1rem;    /* 16px */
 }
 [data-theme="dark"] { /* ダークモード要のときのみ */ }
 ```

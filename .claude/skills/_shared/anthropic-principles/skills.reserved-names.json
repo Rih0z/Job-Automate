@@ -1,0 +1,24 @@
+{
+  "id": "skills.reserved-names",
+  "category": "skills",
+  "source": "skills",
+  "section": "Names reserved for synced skills",
+  "statement": "plugin 外で、名前が anthropic-skills の skill フォルダ・command、または anthropic-skills: で始まる名前のものは読み込まれない（synced skill 用の予約名）。",
+  "quote": "Reserved name `anthropic-skills`",
+  "check": "skill のディレクトリ名に予約名を使っていない",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills",
+  "current_statement": "anthropic-skills 名前空間は claude.ai から同期したスキル用。プラグイン外では同名やその名前空間のフォルダとコマンドを読み込まない。"
+}

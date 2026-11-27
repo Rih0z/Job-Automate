@@ -1,0 +1,41 @@
+{
+  "issue_id": "anthropic-09",
+  "phase": "D",
+  "depends_on": [
+    "anthropic-01",
+    "anthropic-02",
+    "anthropic-03",
+    "anthropic-04",
+    "anthropic-05",
+    "anthropic-06",
+    "anthropic-07",
+    "anthropic-08"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "review-skill",
+    "skills-audit",
+    "harness-compliance-audit",
+    "skill-authoring-guide",
+    "harness-setup-review",
+    "agent-harness-bootstrap"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "逆引きの入力と出力、既存参照索引・CR台帳との関係を設計。",
+    "apply": "原則の変更から影響対象・検証・再レビューに辿る入口を作り、引継ぎ資料で再現する。"
+  },
+  "review": {
+    "criterion_id": "anthropic-09.acceptance",
+    "acceptance": "別セッションがクリーンなチェックアウトで1原則の更新から影響一覧・検証・再レビューまで再現できる。",
+    "source_url": "https://code.claude.com/docs/en/best-practices",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

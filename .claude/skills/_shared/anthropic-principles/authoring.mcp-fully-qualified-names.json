@@ -1,0 +1,24 @@
+{
+  "id": "authoring.mcp-fully-qualified-names",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "MCP tool references",
+  "statement": "MCP ツールはサーバー名込みの完全修飾名で書き、tool not found を避ける（Claude Code 上の名前は mcp__<server>__<tool>）。",
+  "quote": "always use fully qualified tool names",
+  "check": "MCP ツールをサーバー名無しで参照していない",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#mcp-tool-references",
+  "current_statement": "MCPを利用するスキルでは、実行環境が提示するサーバー名付きのツール名で参照する。このガイドの表記は ServerName:tool_name。"
+}

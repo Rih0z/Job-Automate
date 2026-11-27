@@ -1,0 +1,25 @@
+{
+  "id": "skills.content-persists-standing-instructions",
+  "category": "skills",
+  "source": "skills",
+  "section": "Skill content lifecycle",
+  "statement": "呼ばれた skill の本文は 1 つのメッセージとして会話に残り、以後の turn で再読込されない。そのため一度きりの手順ではなく常設の指示として書く。auto-compaction 後は各 skill の最新呼び出しが先頭 5,000 token まで、合計 25,000 token の範囲で再添付される。",
+  "quote": "write guidance that should apply throughout a task as standing instructions rather than one-time steps",
+  "check": "SKILL.md の指示が『最初の 1 回だけ』を前提にしていない。長い skill の重要指示は先頭に置く",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#skill-content-lifecycle",
+  "current_statement": "展開された本文は後続ターンでも保持される。自動圧縮時は最新の呼び出しを各5,000トークンまで、全体25,000トークンまで新しい順に再添付する。作業全体に適用する指針は継続する指示として書く。",
+  "normativity_note": "後続ターンと圧縮時の保持は製品仕様。継続する指示として書くことは執筆上の推奨。"
+}

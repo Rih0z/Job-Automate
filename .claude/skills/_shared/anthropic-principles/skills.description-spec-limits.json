@@ -1,0 +1,28 @@
+{
+  "id": "skills.description-spec-limits",
+  "category": "skills",
+  "source": "agentskills-spec",
+  "section": "description field",
+  "statement": "Agent Skills の仕様では description は 1〜1,024 文字、name は 64 文字以内の小文字・数字・ハイフン。Skill authoring best practices は加えて、description と name に XML タグを含めないとする。Claude Code の一覧の上限（description+when_to_use 1,536 文字）とは別の上限で、claude.ai・API・他の agent で使う skill はこちらに従う。",
+  "quote": "Must be 1-1024 characters.",
+  "check": "description が 1,024 文字以内、XML タグ（山括弧）を含まない",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://agentskills.io/specification",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "claude-code",
+    "api",
+    "claude-ai"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://agentskills.io/specification#description-field",
+  "additional_section_urls": [
+    "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#skill-structure"
+  ]
+}

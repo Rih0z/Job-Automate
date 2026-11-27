@@ -1,12 +1,12 @@
 ---
 name: review-oss-contribution
-description: "OSS 貢献候補（候補ごとに 1 つの .md ファイルにまとめたもの）を、独自性・先行技術・実現可能性・戦略の 4 基準で審査し、候補ごとに GO / HOLD / REJECT を返す。Audit OSS contribution candidates in a candidates directory. 別エージェントを起動して審査する（自己審査しない）。Use when: 「OSS 貢献候補を審査して」「コントリビューション候補をレビューして」「contribution review」「どの OSS 貢献を進めるか判定して」。Do not use for: 提案書（review-proposal）、ブログ記事（review-blog）、スライド（review-slides）、コード差分（review-changes）、実装の総合評価（review-implementation）。"
+description: "手動専用。/review-oss-contribution で起動する。OSS 貢献候補（候補ごとに 1 つの .md ファイル）を、独自性・先行技術・実現可能性・戦略の 4 基準で審査し、候補ごとに GO / HOLD / REJECT を返す。別エージェントを起動して審査する（自己審査しない）。使わない場面: 提案書（review-proposal）、ブログ記事（review-blog）、スライド（review-slides）、コード差分（review-changes）、実装の総合評価（review-implementation）。"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Agent
 argument-hint: "[candidates-dir] (省略時は ./oss-contributions/open/)"
 metadata:
   provenance: author-preference
-  version: "1.2"
+  version: "1.3"
 ---
 
 # OSS貢献候補の審査（エージェント分離実行）
@@ -21,7 +21,8 @@ metadata:
 
 - 候補ディレクトリ（既定 `./oss-contributions/open/`）は Job-Automate repo には最初から無く、利用者が用意する。引数で別のディレクトリも指定できる。
 - `criteria/oss-contribution.json`（この skill に同梱）は必須。
-- `.claude/skills/_shared/review-rubrics.yaml` と `.claude/agents/readonly-reviewer.md` は Job-Automate repo 固有で、あればそれを使う。無い環境では `references/rubric.md`（4基準・判定規則・共通原則・重大度・審査エージェントの条件）で代替でき、SKILL.md と references/ と `criteria/` だけで動く。
+- `.claude/skills/_shared/review-rubrics.yaml` と `.claude/agents/readonly-reviewer.md` は Job-Automate repo 固有で、あればそれを使う。無い環境では `references/rubric.md`（4基準・判定規則・共通原則・重大度・審査エージェントの条件）で判定語彙と判定規則を代替でき、SKILL.md と references/ と `criteria/` だけで動く。
+- 以下の「skill ディレクトリ」は、この SKILL.md があるディレクトリ（`${CLAUDE_SKILL_DIR}`）の絶対パス。呼び出し時に解決し、`criteria/...` や `references/...` はそこからの相対で完全パスにする。
 - 出力形式と、出力に含めない情報は `references/output-format.md` にある。
 - 必要なツール: Read / Grep / Glob（収集）、Agent（審査起動）。候補ファイルの編集はしない。
 
@@ -34,10 +35,11 @@ metadata:
 ```
 収集対象:
 1. `$ARGUMENTS`（省略時は `./oss-contributions/open/`）配下の全 `.md` ファイル（`_` で始まるものを除く）の完全パス一覧
-2. 各ファイルの全文
-3. `.claude/skills/_shared/review-rubrics.yaml` の完全パス（審査エージェントが自ら Read する。無ければ `references/rubric.md` の完全パスを渡す）
-4. `.claude/skills/review-oss-contribution/criteria/oss-contribution.json` の完全パス（審査エージェントが自ら Read する。4基準の checks・判定ルールの SoT）
-5. `.claude/skills/review-oss-contribution/references/output-format.md` の完全パス（出力形式と出力に含めない情報。審査エージェントが自ら Read する）
+2. 各候補ファイルの存在確認（全文は審査エージェントが自分で Read するので集めない）
+3. repo ルートの `.claude/skills/_shared/review-rubrics.yaml` の完全パス（あれば。審査エージェントが自ら Read する）
+4. skill ディレクトリの `references/rubric.md` の完全パス（yaml が無い環境の判定規則・共通原則・重大度。常に渡す）
+5. skill ディレクトリの `criteria/oss-contribution.json` の完全パス（4基準の checks・判定ルールの SoT）
+6. skill ディレクトリの `references/output-format.md` の完全パス（出力形式と出力に含めない情報）
 ```
 
 収集で次のいずれかになったら、エージェントを起動せず状況を報告して止まる:
@@ -53,7 +55,7 @@ metadata:
 Agent ツールの設定:
 - subagent_type: "readonly-reviewer"（`.claude/agents/readonly-reviewer.md`。書き込み系ツールを持たない。定義が無い環境・新設直後で未読込のセッションでは "general-purpose" で起動し、prompt 冒頭に「ファイルを作成・変更・削除しない」と明記する）
 - description: "Audit OSS contribution candidate objectively"
-- prompt: 以下のテンプレートに候補ファイルの完全パスを埋め込む
+- prompt: 以下のテンプレートの山括弧の欄（候補・yaml・rubric・criteria・output-format の完全パス）をステップ1で集めた値で埋めてから渡す
 ```
 
 **プロンプトテンプレート（審査エージェントに渡す内容）:**
@@ -63,18 +65,19 @@ Agent ツールの設定:
 以下の候補ファイルを読み、独自性・先行技術・実現可能性・戦略の4基準で審査してください。
 
 ## 行動原則
-`.claude/skills/_shared/review-rubrics.yaml`（リポジトリルートからの相対パス）
-の `common_principles` と `severity` を Read して適用すること。同ファイルが無い場合は `references/rubric.md` の共通原則と重大度を適用すること。
+次のファイルを Read して適用すること。
+- yaml: <review-rubrics.yaml の完全パス。無い環境では「なし」>（あれば `common_principles` と `severity` と `verdict_scales.go3`）
+- rubric: <references/rubric.md の完全パス>（yaml が「なし」の時は、こちらの共通原則・重大度・判定規則を適用する）
 
 ## 審査対象ファイル
-[ここに候補ファイルの完全パスを埋め込む。ファイル内容は自分で Read すること]
+<候補ファイルの完全パス>（内容は自分で Read すること）
 
 ## 審査基準・判定基準
-[criteria/oss-contribution.json の完全パスを埋め込む。4基準の checks・reject_rule・severity_note を自分で Read すること。判定語彙(GO/HOLD/REJECT)の詳細は `.claude/skills/_shared/review-rubrics.yaml` の `verdict_scales.go3` を参照]
+<criteria/oss-contribution.json の完全パス>（4基準の checks・reject_rule・severity_note を自分で Read する）。判定語彙（GO/HOLD/REJECT）の詳細は、yaml があれば `verdict_scales.go3`、無ければ rubric の判定規則に従う。
 
 ## 重要な制約
 - 対象ファイルを絶対に編集しない（審査のみ、修正案は「提案」として記載）
-- 結果は `references/output-format.md` の「出力形式」に従い、同ファイルの「出力に含めない情報」は書かない。逐語引用で理由を示す（候補ファイルの該当箇所をファイル名と行番号つきで引く。行番号が分からない場合は節見出し名で代える）
+- 結果は <references/output-format.md の完全パス> の「出力形式」に従い、同ファイルの「出力に含めない情報」は書かない。逐語引用で理由を示す（候補ファイルの該当箇所をファイル名と行番号つきで引く。行番号が分からない場合は節見出し名で代える）
 ```
 
 ### ステップ3: 結果の報告
@@ -86,12 +89,12 @@ Agent ツールの設定:
 
 ## 審査基準
 
-観点定義 (SoT) = `.claude/skills/review-oss-contribution/criteria/oss-contribution.json`（4基準: 独自性/先行技術/実現可能性/戦略の checks・汚染検知grep手順・severity付与ルールを保持、本文へ prose 重複記載しない）。判定語彙(GO/HOLD/REJECT)の詳細ルールは `.claude/skills/_shared/review-rubrics.yaml` の `verdict_scales.go3` が SoT。
+観点定義 (SoT) = skill ディレクトリの `criteria/oss-contribution.json`（4基準: 独自性/先行技術/実現可能性/戦略の checks・汚染検知grep手順・severity付与ルールを保持、本文へ prose 重複記載しない）。判定語彙(GO/HOLD/REJECT)の詳細ルールは、`.claude/skills/_shared/review-rubrics.yaml` の `verdict_scales.go3`（repo にあれば）、無い環境では `references/rubric.md` が SoT。
 
 要点（詳細は上記2ファイルが SoT）:
 - 独自性が ❌ → 無条件で REJECT
 - 独自性が ✅ かつ残り3基準が全て ✅ → GO
-- 独自性が ✅ かつ残り3基準のいずれかに❌ → REJECT（❌ = 重大な懸念、△ = 軽微な懸念、✅ = クリア。`review-rubrics.yaml` の `verdict_scales.go3` の定義）
+- 独自性が ✅ かつ残り3基準のいずれかに❌ → REJECT（判定規則と ❌ / △ / ✅ の定義は `references/rubric.md` の「総合判定の規則」を参照）
 - 独自性が ✅ かつ❌はないが1つ以上△ → HOLD
 
 ## 出力形式
@@ -102,13 +105,20 @@ Agent ツールの設定:
 
 ## 使用例
 
-- 「OSS 貢献候補を審査して」（引数なし）→ `./oss-contributions/open/` の `.md` を列挙 → 候補ごとに readonly-reviewer を起動 → 各候補の 4 基準と判定をそのまま表示。
+- `/review-oss-contribution`（引数なし）→ `./oss-contributions/open/` の `.md` を列挙 → 候補ごとに readonly-reviewer を起動 → 各候補の 4 基準と判定をそのまま表示。
 - `/review-oss-contribution drafts/oss` → そのディレクトリを対象にする。`_template.md` のように `_` で始まるファイルは対象外。
 - 独自性が❌（既存の同等機能が見つかった）候補 → 他の 3 基準が ✅ でも REJECT。
 - 指定ディレクトリに `.md` が 1 件も無い → エージェントを起動せず「候補が無い」と報告して止まる（失敗系。空の審査結果は作らない）。
 - 先行技術に △（似た提案はあるが方向性が違う）があり、他は ✅ の候補 → HOLD。懸念点を解消してから再提出する。
 
+## 評価シナリオ（skill 有り・無しの比較）
+
+1. 独自性が❌の候補を含む 3 件を渡す。skill 無しだと 4 基準の判定が揃わず総合判定もぶれる。skill 有りなら、候補ごとに別エージェントが 4 基準と GO / HOLD / REJECT を逐語引用つきで返し、独自性❌の候補は REJECT になる。
+2. 空ディレクトリを渡す。skill 無しだと空の審査結果や推測の所見が出うる。skill 有りなら「候補が無い」と報告して止まる。
+3. `review-rubrics.yaml` が無い別 repo に skill だけ置いて実行する。skill 無しでは判定語彙が定まらない。skill 有りなら `references/rubric.md` の規則で止まらずに判定する。
+
 ## 更新履歴
 
+- 1.3: 手動専用に合わせて description と使用例を `/review-oss-contribution` 起動前提に改め、テンプレートに完全パスの埋め込み欄を作り、パスを skill ディレクトリ基準にし、yaml が無い環境の判定語彙を `references/rubric.md` に揃え、評価シナリオを追加。
 - 1.2: 4基準・判定規則・共通原則・重大度を `references/rubric.md`、出力形式と出力に含めない情報を `references/output-format.md` に分離。repo 固有ファイルが無い環境の代替を明記。`criteria/oss-contribution.json` の日付注記を削除。
 - 1.1: 自己審査をやめ、別エージェントを起動して審査する方式に変更。前提・環境依存の節と、`review-rubrics.yaml` が無い場合の代替を追加。

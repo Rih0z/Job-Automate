@@ -1,0 +1,22 @@
+{
+  "id": "hooks.stop-additionalcontext",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Stop decision control",
+  "statement": "Stop / SubagentStop は hookSpecificOutput.additionalContext でエラー扱いにならないフィードバックを返せる。会話は継続し、decision: block と同じループ防止（stop_hook_active と連続 8 回上限）が掛かる。",
+  "quote": "Non-error feedback for Claude. The conversation continues",
+  "check": "Stop hook の『通知だけ』のつもりの出力が会話を継続させていない（通知は systemMessage、継続させたい時だけ additionalContext / block）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks#stop-decision-control",
+  "current_statement": "Stop と SubagentStop では hookSpecificOutput.additionalContext をエラー以外のフィードバックとして返せる。会話が続き、ブロック時と同じループ防止が適用される。"
+}

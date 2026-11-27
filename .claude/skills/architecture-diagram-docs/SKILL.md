@@ -1,0 +1,130 @@
+---
+name: architecture-diagram-docs
+description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。観点の正本は出典（Google Tech Writing・C4・arc42・ADR・WCAG・Anthropic・OpenAI・Google の公開資料と skill）の逐語引用つき JSON（criteria/doc-practices.json）。1 概念 1 枚の自己完結 HTML（インライン SVG）の雛形、概要文書の雛形、HTML と観点 JSON の検査 script（標準ライブラリのみ）を同梱。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャート（データの可視化）。"
+allowed-tools: Read Write Edit Glob Grep Bash
+argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
+metadata:
+  provenance: domain-prompt
+  version: "1.0.0"
+---
+
+# architecture-diagram-docs — 図で仕組みが分かる文書を作る
+
+観点（何を満たせば良い文書・図か）の正本は [criteria/doc-practices.json](criteria/doc-practices.json)。各観点に出典の URL と逐語の引用、判定のしかた（`check_ja`・`check_method`）、必須かどうか（`must_pass`）がある。この SKILL.md は手順だけを書き、観点を重ねて書かない。手順の各段に、拠る観点の id（`DOC-xx`）を添える。
+
+## 前提
+
+- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける）。両方の書式の食い違いの扱いは JSON の `disagreements`。
+- 検査 script は Python 3.8 以上の標準ライブラリだけで動く。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
+- 手順 8-2 の見た目の確かめにはブラウザの自動操作（Playwright 等）を使う。無い環境では、ブラウザで開いて目で確かめ、その旨を結果に書く。
+- 対象 repo に文書の置き場・登録の決まり（README・目次・生成 script 等）があれば、そちらに従う。この skill は置き場を決めない。
+
+## 手順
+
+### 1. 問いと読み手を決める（DOC-01・02・04・05）
+
+1. 読み手を役割で書き、読み手が既に知っていることと、この文書で新しく知ることを分ける。
+2. この文書（または図の page）1 つで答える問いを 1 文で書く。範囲外も書く。
+3. **描く前に**、作る人とは別のエージェント（Agent ツール）に、その問いから読み手テストの問い 2〜3 問と正答を作らせて保存する。置き場は手順 8-7 の結果と同じ場所（対象 repo の issue の証跡の置き場。無ければ commit する前の作業メモ）にし、図より先に保存されたことが分かるようにする。作った後に問いを決めると、図に合わせた問いになって確かめにならない。
+4. 文書の種類（説明・調べもの・手順・学習）を 1 つに決める。図の page は多くが説明か調べもの。
+
+### 2. 図にするか文で足りるかを決める（DOC-03・18）
+
+- 図にするのは、文章では伝えにくい仕組み（データの流れ・部品のつながり・選択肢の差・状態の移り変わり）がある時だけ。1〜2 文で言えることは文で書く。
+- 選択肢を比べる時は、各案が足す・消す部品や線を描く。案ごとの箱を並べるだけの図は比較にならない。
+
+### 3. 文書の骨組みを作る（DOC-06〜10）
+
+- アーキテクチャの概要文書は [templates/architecture_overview.md](templates/architecture_overview.md) を写して始める。要らない章は理由を書いて省く。
+- 全体像を 1 枚で先に示し、部分の図へ掘り下げる。複数の概念がある時は索引の page から概念ごとの page へリンクする。
+- 冒頭に範囲・読み手・要点。見出しは中身を述べ、見出しの直後に概要の段落を置く。段落の最初の文に要点を置く。
+- 文章と図のラベルの決まり（DOC-11〜14）: 新しい語は初出で定義し、同じものは文書と図の全体で同じ語で呼ぶ（図の箱の名前と本文の名前をそろえる）。1 文に 1 つの考え、指示語を避ける。必須と推奨を文末で書き分ける。日付で古くなる情報は時点を添える。
+- 図の元（HTML/SVG・Mermaid の source）は描画結果ではなく元を版管理し、レビューと検査の対象にする（DOC-38）。
+
+### 4. 図の種類を選ぶ（DOC-15〜17）
+
+1 枚の図には 1 つの抽象度と範囲だけを置く。静的な構造・動き・配置は別の図にする。
+
+| 図（HTML ではタブ 1 つ） | 何を示すか |
+|---|---|
+| 全体の文脈 | 利用者・外部システムと、このシステムの境界 |
+| 部品の関係図 | プロセス・配置物の分かれ目と中の部品。線に通信の形 |
+| データの流れ | 何がどこに入り、どの順に流れるか（番号で順序） |
+| 処理の流れ（フローチャート） | 判定の分かれ道（ひし形）と行き先（四角） |
+| 時間の流れ（シーケンス） | 誰と誰がどの順にやり取りしたか |
+| 起動と配置 | どのプロセスがどの機械・場所で動くか |
+| 決定 | 選択肢・採った案・理由・結果（良い面と悪い面）・状態 |
+
+- 動きの図は代表の場面を少数だけ、骨格で描く。1 枚の図の説明に 5 項目を超える箇条が要るなら分ける。
+- クラス図の段は手で描かない（IDE が出せる）。
+
+### 5. 事実を集めて結びつける（DOC-35・36）
+
+- 図の要素ごとに根拠を持つ: 実装なら repo 相対の `<file>:<line>` と読んだ commit、他は正本の文書の repo 相対の path か URL。キャプションか出典の欄に書く。利用者名を含む絶対 path は書かない。
+- HTML の `<head>` に、引いた file の一覧を `<meta name="diagram-sources" content="path;path@commit;...">` で置く（同期の漏れを `git grep -l diagram-sources` で拾うため）。git で追跡しない参照（clone した OSS 等）は検査に `--allow-untracked-prefix <prefix>` を付ける。
+- 確かめた事実は実線、未確認・推定・想定だけ点線にし、文でも「推定」「未検証」と書く。作業ツリーに他の人の未 commit の変更がある時は `git show <commit>:<path>` で読み、どの版を描いたかを書く。
+- AI が起こした図は、生成した主体と正本を page の冒頭に書く。
+
+### 6. 描く（DOC-19〜30）
+
+- HTML は [templates/concept_diagram.html](templates/concept_diagram.html) を写して始める（色の token・dark mode・タブ・矢印の marker・凡例・決定の欄・出典の欄が入っている）。
+- **キャプションを先に書き**、その文を表す図を描く。キャプションは図の主張を述べる完全な文にする。
+- 記法: 各図に種類と範囲を述べる題・凡例・要素の種類と短い説明と技術・一方向の矢印と具体的なラベル（「使う」だけにしない）・動きは番号。図だけで（ほぼ）読めること。
+- 見やすさ: 各 `<svg>` に空でない `<title>` と `<desc>`、`role="img"` と `aria-labelledby`。色だけで意味を伝えない（文字・線の型・記号を併用）。線・枠は隣の色に 3:1 以上、light と dark の両方で確かめる。図の中の文字は数語にし、説明はキャプションへ。
+- 比べる対象は同じ図の型で列を揃え、対象ごとの色を page 全体で固定する。
+
+### 7. 決定を記録する（DOC-31〜34）
+
+決定ごとに 1 記録: 題と状態（提案 / 採用 / 置き換え済み。置き換えても消さず置き換え先を書く。番号を使い回さない）・背景と問題（2〜3 文）・検討した案・「採った案: X。理由: …」・結果（良い面と悪い面の両方。評価していない長所短所は書かず「未評価」）・影響する部品（部品の関係図の要素名）・決めた人と日付。
+
+### 8. 検査する（DOC-40〜43）
+
+1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`（E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title。exit 1 = 要修正）。外れたら直して再実行する。雛形そのものや、出典をまだ書いていない下書きは `--no-sources` を付けて E3 を外す（確定前には外さずに通す）。
+2. ブラウザ（Playwright 等）で開き、各タブを表示して SVG の文字のはみ出し、dark、幅 390px で page が横にはみ出さないことを確かめ、目で見る（線と箱の重なり・矢印の向き）。測り方は [references/browser-check.md](references/browser-check.md)。
+3. 読み手テスト: 手順 1-3 で保存した問いを、文脈を持たない別のエージェントに、**作った文書・図だけ**を渡して答えさせ、正答と照らす。答えられなかった所を直す。作成者自身の確認は読み手テストにならない。結果は問いごとに `{"question", "expected", "answer", "pass": true/false, "fix"}` の JSON で残す。
+4. 事実の照合: 図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントに任せる。
+5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点を全部判定させる。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
+6. 大きな図を足す・作り直す時は、図の段階で依頼者に見せて確かめてから、説明文や配置に進む。
+7. 結果（検査の出力・問いと答え・判定）は、対象 repo の issue か commit message に残す。
+
+### 9. 同期を保つ（DOC-36・37・39）
+
+- 引いた file が変わる commit で図も直す: `git grep -l "diagram-sources"` で図の HTML を一覧し、`content` に変更した file が入っている図を直す。
+- 見出しを変えたら、その見出しへのリンクを直す。使われなくなった文書は消す。
+- script が生成する page は手で直さず、生成 script 側で図か図へのリンクを出す。
+
+## 観点 JSON を直す時
+
+- 観点を足す・直す時は、出典を `curl` で取得した生の本文から逐語で引用する（要約を返す取得手段の出力は証拠にしない）。引用は 30 語以内で、出典の文・雛形を翻訳・複製しない。出典の無い運用は `origin: repo-practice`・`must_pass: false`・`rationale_ja` 必須。
+- 検査 script が確かめるのは「引用が出典の本文に逐語で在る」ことまで。引用が観点の文を支えているか（出典の主張を超えていないか）は、別のエージェントに観点と引用を読ませて判定させる。超えた部分は `adaptation_ja` に書くか `repo-practice` にする。`check_method: machine` は同梱の script が判定する観点だけに付ける（JSON の `method.check_method_rule`）。
+- 検査（repo のルートで実行）: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json`（構造）。逐語と sha256 も確かめる時は `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources` で取り直してから `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources`。sha256 が合わないのは出典の改版で、引用がまだ本文にあれば `fetched_on` と `sha256` を更新する。
+- Anthropic・OpenAI・Google の skill から取り込んだ所と取り込まなかった所・理由・ライセンスは、JSON の `vendor_skills` と `not_found` が正本。
+
+## 試験
+
+`python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_diagram_html.py` と `python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py`（repo のルートで実行）。script を直したら両方を通す。
+
+## エラーと対処
+
+| 症状 | 対処 |
+|---|---|
+| E1（外部の読み込み） | CDN・画像 file・相対 path の読み込みを消し、SVG をインラインで描く。`<a href>` の外部リンクは許される |
+| E2 | `<svg>` 直下に id 付きの `<title>`・`<desc>` を置き、`aria-labelledby` で両方を指す。飾りの svg は `aria-hidden="true"` |
+| E3 | diagram-sources の path を repo 相対にし、`git add` 済みの file にする |
+| E4 | タブの `aria-controls` と `role="tabpanel"` の id を対応させる |
+| E5・E6 | `<meta name="viewport">`・`prefers-color-scheme` の CSS・`<title>` を足す（雛形に入っている） |
+| 観点 JSON の検査が exit 2 | JSON の書式の誤りかファイルが無い。メッセージの位置を直す |
+| 観点 JSON の検査が exit 1 | stderr の `<位置>: <キー>: <内容>` の行ごとに JSON を直す。`sha256: mismatch` は出典の改版で、stdout の WARN の案内どおり、引用がまだ本文にあれば `fetched_on` と `sha256` を更新し、無ければ引用を差し替える |
+| `fetch` が exit 1 | `<id>: fetch:` の行の出典が取れなかった（ネットワーク・URL の移転）。URL を確かめて直すか、時間をおいて取り直す。`<id>: url:` は https 以外の URL で、取りに行かない |
+
+## 例
+
+- 「この repo の全体像を図で説明して」→ 手順 1 で問いと読み手を決め、別エージェントに読み手テストの問いを作らせる → 概要文書の雛形で骨組み → 全体の文脈と部品の関係図の page を作る → 手順 8 の検査 → 読み手テスト。
+- 「キャッシュを入れる案と入れない案を図で比べて」→ 手順 2 で差分（足される線と箱）を決め、1 枚の比較図にする。決定の欄に採った案・理由・悪い面も書く。
+- 「処理の分かれ道を見たい」→ フローチャートのタブだけの page。判定はひし形、条件はラベル。
+
+## 制約
+
+- 観点 JSON の逐語の検査は、取得した本文（`.tmp/doc-sources`、git に入れない）がある時だけ行う。clone した直後は構造の検査だけになる。
+- 読み手テストと事実の照合は agent の判定で、機械では保証しない。
+- `sources[].license` は取得時にページで見た表示で、法的な確認ではない。

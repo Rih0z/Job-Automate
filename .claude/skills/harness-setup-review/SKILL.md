@@ -11,7 +11,9 @@ metadata:
 
 # harness-setup-review — setup 後の抜け・混入レビュー
 
-移植元（このリポジトリの clone）で実行する。前提として、clone 内の `.claude/skills/agent-harness-bootstrap/scripts/` 配下のスクリプトと bash・python が実在することを意図的に前提とする（対象プロジェクトへはスクリプトを持ち込まない設計）。対象プロジェクトへはコピーしない。公式ベストプラクティスの参照は `.claude/skills/_shared/anthropic-best-practices.json`（日付付きの構造化データ）を使い、判定前に `refetch_when` に該当していれば各 `source_url` の現行版で裏取りする。
+移植元の clone で実行し、`.claude/skills/agent-harness-bootstrap/scripts/` と bash・python を使う。公式原則は移植元の `.claude/skills/_shared/anthropic-principles/` から解決する。索引の `legacy.refetch_when` に該当すれば公式 URL の現行版と照合する。旧集約形式のみの移植元ではその `refetch_when` と公式 URL を使う。
+
+state 更新、clear、起票は、利用者が明示的に開始したセットアップから呼ばれた場合、または利用者が本スキルを明示起動した場合に限る。説明を求められただけなら検査や更新は実行しない。
 
 ## 入力
 
@@ -27,14 +29,16 @@ metadata:
    ```
 
    C11（選択記録: 全要素網羅・official は必ず selected・依存充足・skill-group の skills[]）と C12（生成物: 選択要素の契約語句・ファイル・`@import`・`paths:` の存在、非選択要素の語句・ファイル・ディレクトリ・skill の不在、id コメントマーカー残存禁止、`.setup-automate/` の gitignore）を評価する。FAIL 行があればそれが修正対象。
-2. **突合レビュー（別エージェント）**: `Agent`（`readonly-reviewer`（`.claude/agents/readonly-reviewer.md`。定義が無い環境・未読込のセッションでは `general-purpose` で起動し、prompt 冒頭に「ファイルを作成・変更・削除しない」と明記する））を起動し、次の 4 点の完全パス**のみ**を渡す（会話履歴・実装意図・本 skill の本文は渡さない）:
+2. **突合レビュー（別エージェント）**: `readonly-reviewer` に次の4点と該当する原則ファイルの絶対パスを渡す。定義がなければ `general-purpose` を使い、書き込み禁止を明記する。会話履歴・実装意図は渡さない。
    - 移植元 `.claude/skills/agent-harness-bootstrap/provenance.json`
    - 対象 `.claude/harness-selection.json`
    - 対象ルート
    - 観点定義 `.claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json`
 
-   レビュアには `review-gate` と同じ形式で「観点定義に従い対象を批判的にレビューし、JSON（score / verdict / must_pass_failures / findings / missing_perspectives）のみ返す」よう指示する。手順 1 の結果は渡さない（独立判断を保つ）。
-3. **既存 skills の監査（対象に `.claude/skills/` が setup 前から存在した場合のみ）**: `skills-audit` を対象の skills に対して実行し、GOOD / MIGRATE / IMPROVE / SPLIT の tier を記録する。setup でコピーした skill は監査対象から外す（選択記録の `skills[]` と台帳の `skills[]` で判別）。監査結果は setup の合否には含めず、最終報告に「既存 skills の公式準拠状況」として添える。
+   項目別カタログがある場合は4点に加え、観点で扱う CLAUDE.md と rules の原則ファイルを渡す。移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind claude-md` を実行し、rules を選択した移植では `--kind rules` も実行する。解決に失敗したら合否判定を保留する。レビュアーは公式根拠を使った判定に原則 ID・節 URL・対象行を添える。
+
+   旧集約形式だけの移植元では集約ファイルの絶対パスを渡し、参照した原則 ID と出典 URL を明記させる。レビュアーには下の JSON 形式を指定する。手順 1 の結果は渡さない。
+3. **既存 skills の監査**: 選択記録と台帳の `skills[]` から、setup でコピーしたものを除く既存スキル名を報告する。利用者が各対象の `/skills-audit スキル名` を明示起動して結果を渡した場合、tier を最終報告に添える。結果を受け取るまでは未実施とし、setup の合否は手順1と2で決める。
 4. **判定と state 更新**:
 
    ```bash
@@ -44,21 +48,21 @@ metadata:
    - 両方 PASS → `phase=verified`。続けて `harness-setup-state.sh done` を実行し、完了報告へ進む。
    - いずれか FAIL → findings（file:line）を修正し、手順 1 から再実行する。`verify` は FAIL のたびに `fail_count` を進め、**3 回 FAIL で中断してユーザーに報告する**（対象で `issue-lifecycle` が選択済みなら `issues/open/` に起票、非選択なら報告のみ）。
 5. **読み込みの確認（ユーザーに依頼）**: 対象ルートで Claude Code を新しく起動して `/context` を実行し、Memory files に生成した `CLAUDE.md` と常時 load の rules（frontmatter に `paths:` の無いもの）が載っていることを確かめてもらう（対話操作のため本 skill からは実行できない。依頼した事実と、結果を受け取った場合はその内容を完了報告に含める）。対象に `AGENTS.md` がある場合は、CLAUDE.md の `@AGENTS.md` で取り込まれていることも併せて確認してもらう。
-6. **完了報告**: 機械検査の出力（PASS 行または FAIL 行）、突合レビューの score / verdict / findings、手順 3 の tier 一覧、手順 5 の確認依頼、`harness-selection.json` の完全パス、修正した箇所の完全パスを含める。
+6. **完了報告**: 機械検査の出力、突合レビューの score / verdict / findings / principle_evidence、手順 3 の結果または未実施、手順 5 の確認依頼、選択記録と修正箇所の完全パスを含める。
 
 ## 出力の型
 
 突合レビューの返却 JSON（レビュアに指定する形式）:
 
 ```json
-{"score": 0, "verdict": "PASS または FAIL", "must_pass_failures": ["観点 id と理由"], "findings": [{"file": "対象内の相対パス", "line": 1, "criterion": "観点 id", "issue": "内容", "fix": "直し方"}], "missing_perspectives": ["観点定義に無いが見るべき点"]}
+{"score": 0, "verdict": "PASS または FAIL", "must_pass_failures": ["観点 id と理由"], "findings": [{"file": "対象内の相対パス", "line": 1, "criterion": "観点 id", "issue": "内容", "fix": "直し方"}], "missing_perspectives": ["観点定義に無いが見るべき点"], "principle_evidence": [{"id": "原則 ID", "source_url": "公式節 URL", "location": "対象ファイル:行"}]}
 ```
 
 完了報告の型（この順・この見出しで書く。余分な考察は足さない）:
 
 1. 機械検査: PASS 行または FAIL 行の原文
-2. 突合レビュー: score / verdict / findings の要約
-3. 既存 skills の公式準拠状況: tier 一覧（対象外なら「対象外」）
+2. 突合レビュー: score / verdict / findings の要約と principle_evidence
+3. 既存 skills の公式準拠状況: tier 一覧、未実施または対象外
 4. 読み込み確認の依頼内容と、受け取った結果
 5. `harness-selection.json` と修正箇所の完全パス
 

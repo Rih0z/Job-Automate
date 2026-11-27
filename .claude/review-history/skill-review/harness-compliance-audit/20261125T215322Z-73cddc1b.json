@@ -1,0 +1,89 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "harness-compliance-audit",
+  "reviewed_at": "2026-11-25T21:53:22Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "d1aa3f43020d6abfef1b20ee8ae18265710de6d06970beffe2b9ba56896262f5"
+      },
+      {
+        "path": "reference/checks.json",
+        "sha256": "a61e18c280eaa8c369217c30f46e72974d123189c672a4fce9b65d30679c5c1a"
+      },
+      {
+        "path": "reference/checks.md",
+        "sha256": "3112796f5da3cd9b28e81b27959bb44a6e63de57e10d572f4ff3f2eee889bf84"
+      },
+      {
+        "path": "scripts/harness_check.sh",
+        "sha256": "48d74919b07ee6f6cd004db4e0ff66f64f5b4e4e03cc50550526a2d582f69993"
+      },
+      {
+        "path": "scripts/test_fm_get.sh",
+        "sha256": "97e4d4ce30b412a22d4520078eaa65c9a552c729104b13e642b550075a018d3e"
+      },
+      {
+        "path": "scripts/test_new_checks.sh",
+        "sha256": "7b74b6f594c120b8798a32718788ae0f8ecf5edc628d8bae9a8d3c68814bac31"
+      }
+    ],
+    "content_hash": "e56b339495ff978c29592d59e4803aa6d0766a03c9aae3d1608d721e17aede6e"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "138ad2752068c5881c7bed1e06884003b02a3021f377142c446fd9b746b6810a"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "general-purpose",
+    "agent_id": "/root/scoring",
+    "model": "unavailable"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 20
+      },
+      {
+        "id": "description",
+        "score": 20
+      },
+      {
+        "id": "instructions",
+        "score": 18
+      },
+      {
+        "id": "output",
+        "score": 20
+      },
+      {
+        "id": "practicality",
+        "score": 17
+      }
+    ],
+    "score": 95,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "I4",
+        "severity": "medium",
+        "location": "SKILL.md:23",
+        "comment": "参照整合検査の例は python 固定。SKILL.md:18 が許容する python3 または py のみの環境で、その実行名への置き換えを明記すると復旧が明確になる。"
+      },
+      {
+        "criterion_id": "P3",
+        "severity": "low",
+        "location": "SKILL.md:18",
+        "comment": "移植時の差し替え項目に、SKILL.md:23 の Job-Automate 固有の観点 JSON と整合検査の扱いも含めると、他リポジトリでの依存関係が明確になる。"
+      }
+    ]
+  }
+}

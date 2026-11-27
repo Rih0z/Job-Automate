@@ -1,16 +1,18 @@
 ---
 name: repo-hygiene-patrol
-description: "プロジェクトのファイル構造衛生を自動検査する。バージョン番号付きファイル(_v2/_old/_backup等)、OS由来のゴミファイル、肥大化ファイル、.gitignore漏れ、ルート直下の散らかりを検出する。汎用skillのため、対象プロジェクトのディレクトリ規約は実行時に確認する。Trigger phrases: 'ファイル構造をチェックして', 'リポジトリの衛生チェック', 'repo-hygiene-patrol', '散らかりを検出して'. 使わない場面: 変更差分のレビュー(review-changes)、skill 定義の品質採点(review-skill)、skill 体系の監査(skills-audit)。"
+description: "手動専用。/repo-hygiene-patrol で起動する（自然文では自動起動しない）。プロジェクトのファイル構造衛生を検査し、バージョン番号付きファイル(_v2/_old/_backup等)、OS由来のゴミファイル、肥大化ファイル、.gitignore漏れ、ルート直下の散らかりを検出する。利用者がこういう依頼をしたときに /repo-hygiene-patrol の実行を案内する例: 'ファイル構造をチェックして', 'リポジトリの衛生チェック', '散らかりを検出して'。汎用skillのため、対象プロジェクトのディレクトリ規約は実行時に確認する。使わない場面: 変更差分のレビュー(review-changes)、skill 定義の品質採点(review-skill)、skill 体系の監査(skills-audit)。"
 disable-model-invocation: true
-allowed-tools: Read Grep Glob Bash
+allowed-tools: Read Grep Glob Bash(find:*) Bash(grep:*) Bash(ls:*) Bash(pwd:*) Bash(git ls-files:*) Bash(git rev-parse:*)
 metadata:
   provenance: author-preference
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # リポジトリ衛生パトロール
 
 ## 概要
+
+手動専用の skill（`disable-model-invocation: true`）。利用者が `/repo-hygiene-patrol` と入力したときだけ実行する。自然文の依頼では自動で起動しないので、依頼を受けたら `/repo-hygiene-patrol` を案内する。
 
 プロジェクトのファイル構造が乱れていないかを検査する。個別プロジェクトの配置規約(ディレクトリ構成)は事前に把握できないため、規約に依存しない一般的な散らかりパターンのみを機械的に検出する。特定プロジェクトの規約(root allowlist等)に照らした検査が必要な場合は、そのプロジェクト固有の validator を先に確認しそちらを優先する。
 
@@ -22,15 +24,15 @@ metadata:
 
 ## 検査項目
 
-観点定義 (SoT) = このスキルのフォルダ内の `criteria/checks.json`(`SKILL.md` と同じフォルダ基準の相対パス。この repo では `.claude/skills/repo-hygiene-patrol/criteria/checks.json`。他の場所へ置いた環境ではそのパスに読み替える)。7項目それぞれの検査コマンド・severity判定ルールを保持する(本文へ prose 重複記載しない)。各 `id` を上から順に実行し、ヒットした場合は対応する `severity`(HIGH/MEDIUM/WARN)で報告する。`root_clutter` と `numeric_target_drift` は機械コマンドだけで判定できない部分を含むため `rationale`/`severity_rules` を Read してから判断する。
+観点定義 (SoT) = このスキルのフォルダ内の `criteria/checks.json`(`SKILL.md` と同じフォルダ基準の相対パス。この repo では `.claude/skills/repo-hygiene-patrol/criteria/checks.json`。他の場所へ置いた環境ではそのパスに読み替える)。7項目（機械判定 6 + 目視 1）それぞれの検査コマンド・severity判定ルールを保持する(本文へ prose 重複記載しない)。各 `id` を上から順に実行し、ヒットした場合は対応する `severity`(HIGH/MEDIUM/WARN)で報告する。`root_clutter`（command が null の目視項目）と `numeric_target_drift`（機械コマンドだけで判定できない部分を含む）は `rationale`/`severity_rules` を Read してから判断する。`gitignore_gaps` と `numeric_target_drift` には先に実行する `precheck` がある。
 
 ## 失敗時の対処
 
-- 検査コマンドが「command not found」等で失敗: その項目を `[WARN] 検査不能(理由)` として出力に載せ、他の項目は続行する。出力が空なのは「ヒット無し」であり、失敗と区別する(終了コードではなく標準エラー出力の有無で見る)。
-- git 管理外のディレクトリ: `gitignore_gaps`(`git ls-files`)は「対象外(git 管理外)」として報告し、他の項目は実行する。
-- `numeric_target_drift` の対象パス(`CLAUDE.md`・`.claude/`・`docs/`)が無いプロジェクト: 存在するパスだけを対象にする。全て無ければ「対象外」と報告する。
+- 失敗は終了コードで判別する（標準エラー出力は捨てず、そのまま見る）。`find` と `ls` は 0=実行できた（出力が空ならヒット無し）、0 以外=検査不能。`grep` は 0=ヒット、1=ヒット無し、2 以上=検査不能。`command not found`（終了コード 127）や `find` / `grep` の 2 以上は、その項目を `[WARN] 検査不能(終了コードと標準エラーの1行)` として出力に載せ、他の項目は続行する。
+- git 管理外のディレクトリ: `gitignore_gaps` は precheck の `git rev-parse --is-inside-work-tree` が 0 以外で終わるので「対象外(git 管理外)」として報告し、他の項目は実行する。
+- `numeric_target_drift` の対象パス(`CLAUDE.md`・`.claude/`・`docs/`)が無いプロジェクト: precheck の `ls -d CLAUDE.md .claude docs` で存在を確かめ（無いパスの `ls` エラーはここでは想定内）、存在するパスだけを grep に渡す（無いパスを渡すと終了コードが 2 になる）。全て無ければ「対象外」と報告する。
 - ヒットが数百件を超えるとき: 先頭 20 件程度を示し、総件数を併記する。
-- `os_artifacts` の `find . -iname "nul"` は Git Bash(MSYS)前提の検査。成否は「出力があるか」だけで判定し、出力が無ければ「ヒット無し」、`find` 自体がエラーを返せば `[WARN] 検査不能(理由)` とする。
+- `os_artifacts` の `find . -iname "nul"` は Git Bash(MSYS)前提の検査。終了コード 0 で出力が無ければ「ヒット無し」、0 以外なら `[WARN] 検査不能(理由)` とする。
 
 ## 出力フォーマット
 
@@ -47,9 +49,11 @@ Date: YYYY-MM-DD
 [WARN] (件数)
 - id: パス（根拠: 同上。検査不能の場合は失敗理由）
 
-[OK] 問題なし (件数)
+[OK] 問題なし (機械判定 6 項目のうちヒット無しだった件数)
 
-Total: X issues found
+[目視] root_clutter: 要確認 / 該当なし（OK の件数には数えない）
+
+Total: X issues found（目視項目は含めない）
 ```
 
 各指摘には、検査コマンドの出力から該当行をそのまま引用して根拠にする（出力に無いパスや件数を推測で書かない）。出力が空の項目は「ヒット無し」と書き、指摘にしない。
@@ -57,27 +61,28 @@ Total: X issues found
 ## 使用例
 
 ```text
-ユーザー: 「リポジトリの衛生チェックして」
-→ カレントがプロジェクトルートか確認し、checks.json の 7 項目を上から順に実行
+ユーザー: 「/repo-hygiene-patrol を実行」
+→ カレントがプロジェクトルートか確認し、checks.json の 7 項目（機械判定 6 + 目視 1）を上から順に実行
 → 例: report_v2.md を検出 → [HIGH] versioned_filenames、docs/ 内に「80点以上」が 3 箇所 → [MEDIUM] numeric_target_drift
 → 上記フォーマットで報告し、削除・移動は実施前にユーザー確認を取る
 ```
 
 ```text
-ユーザー: 「散らかりを検出して」(git 管理外のディレクトリで実行)
-→ gitignore_gaps は「対象外(git 管理外)」と報告し、残り 6 項目を実行
+ユーザー: 「/repo-hygiene-patrol を実行」(git 管理外のディレクトリで)
+→ gitignore_gaps は precheck が 0 以外なので「対象外(git 管理外)」と報告し、残り 5 項目の機械判定と目視 1 項目を実行
 → `.DS_Store` を検出 → [HIGH] os_artifacts（根拠: find の出力 `./assets/.DS_Store`）。削除と .gitignore 追記はユーザー確認後
 ```
 
 ```text
-ユーザー: 「リポジトリの衛生チェック」(Windows の素の PowerShell で実行)
-→ find / grep が動かず、各項目が command not found
-→ 各項目を [WARN] 検査不能(理由) として載せ、Git Bash で再実行するよう案内する(結果を推測で埋めない)
+ユーザー: 「/repo-hygiene-patrol を実行」(Windows の素の PowerShell で)
+→ find / grep が終了コード 127 などで失敗し、標準エラーに command not found
+→ 各項目を [WARN] 検査不能(終了コードと標準エラーの1行) として載せ、Git Bash で再実行するよう案内する(結果を推測で埋めない)
 ```
 
 ```text
-ユーザー: 「ファイル構造をチェックして」(問題が無いプロジェクト)
-→ 全項目の出力が空 → [OK] 問題なし (7) と Total: 0 issues found を報告する
+ユーザー: 「/repo-hygiene-patrol を実行」(問題が無いプロジェクト)
+→ 機械判定 6 項目が全て終了コード 0（find）または 1（grep のヒット無し）で出力が空 → [OK] 問題なし (6)
+→ root_clutter は目視で確認し [目視] 該当なし と書く。Total: 0 issues found を報告する
 ```
 
 エッジケース: `*_copy*` に一致しても、意図的な名前(例: ライブラリ名の一部)の場合がある。ヒットは「候補」として示し、断定しない。
@@ -93,8 +98,17 @@ HIGH または MEDIUM の問題が検出された場合、修正を実施して�
 
 ---
 
+## 評価シナリオ（skill 無しとの比較の観点つき）
+
+1. バージョン名付きファイルの検出: `report_v2.md` と `notes_old.txt` を置いた一時ディレクトリで実行する。比較の観点: skill 無しの素の依頼では検出の基準が毎回違うが、skill ありでは checks.json の find の出力行を根拠に [HIGH] として引用し、件数が再現する。
+2. 検査不能の扱い: PowerShell など find が使えない環境で実行する。比較の観点: skill 無しでは結果を推測で埋めがちだが、skill ありでは終了コードで [WARN] 検査不能 と判別し、推測で埋めない。
+3. 非 git ディレクトリと目視項目: git 管理外で実行する。比較の観点: skill 無しでは git ls-files の失敗を「問題なし」と読みやすいが、skill ありでは precheck で「対象外」と報告し、root_clutter を OK の件数に混ぜず [目視] として分ける。
+
+---
+
 ## 更新履歴
 
 - 1.0.0 (2026-08-31): 作成。
 - 1.1.0: checks.json の参照を skill フォルダ基準に変更。os_artifacts の判定方法を失敗時の対処へ追記。version を追加。
 - 1.2.0: 使用例を 4 件に増やし、出力に検査コマンド出力の引用（根拠）を求める記述を追加。更新履歴の形式を版数基準に統一。
+- 1.3.0 (2026-11-26): 起動方法 /repo-hygiene-patrol と手動専用を明記。失敗判別を終了コードに変更し checks.json の 2>/dev/null を除去。root_clutter を目視項目として分離。allowed-tools を絞り、しきい値の根拠と評価シナリオを追加。

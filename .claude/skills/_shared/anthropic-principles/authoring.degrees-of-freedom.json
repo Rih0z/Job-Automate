@@ -1,0 +1,24 @@
+{
+  "id": "authoring.degrees-of-freedom",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Set appropriate degrees of freedom",
+  "statement": "指示の具体度を作業の壊れやすさとばらつきに合わせる。壊れやすい操作は正確な手順・スクリプトで縛り、判断が要る作業は方針だけ示す。",
+  "quote": "Match the level of specificity to the task's fragility and variability",
+  "check": "壊れやすい手順（移行・削除・形式厳守）はスクリプトか厳密な手順で、判断作業は方針で書き分けている",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#set-appropriate-degrees-of-freedom",
+  "current_statement": "壊れやすい作業は手順を固定し、複数の進め方が妥当な作業では裁量を残す。"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "claude-md.on-demand-goes-to-skills",
+  "category": "claude-md",
+  "source": "best-practices",
+  "section": "Put team procedures in skills",
+  "statement": "CLAUDE.md は毎セッション読み込まれるので、広く当てはまることだけを書く。時々しか要らないドメイン知識や手順は skills に置き、必要時にだけ読み込ませる。",
+  "quote": "A long release procedure sitting in a skill doesn't weigh on your unrelated bug fix",
+  "check": "手順・長文リファレンス・オンデマンド知識が CLAUDE.md 本体でなく .claude/skills/ か docs へのリンクに逃がされている（rubric 16）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "skills-audit",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#put-team-procedures-in-skills",
+  "current_statement": "チーム独自の手順や必要時にだけ使う知識はスキルに置く。"
+}

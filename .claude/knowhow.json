@@ -1,6 +1,6 @@
 {
   "schema": "knowhow/v1",
-  "updated": "2026-11-20",
+  "updated": "2026-11-25",
   "description": "このリポジトリで今後も守る決まりの台帳（1 件 1 文）。反映先の file に ID のアンカー（md は HTML コメントの KH-xxxx、json は knowhow 配列）を置き、knowhow_check.py（.claude/skills/agent-harness-bootstrap/scripts/）が反映を確かめる。git commit の前は .claude/hooks/pre-git-ledger-gate.sh が全件を、Stop では stop-handoff-knowhow-gate.sh が増えた queued を見る。形は knowhow.schema.json。",
   "entries": [
     {
@@ -174,6 +174,21 @@
         {
           "path": "CLAUDE.md",
           "must_contain": "session-ledger"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0011",
+      "added": "2026-11-25",
+      "source": "user",
+      "statement": "文書・資料の整備で使う重要な観点とベストプラクティスは、信頼できる出典の URL・取得日・逐語の引用つきの JSON に保存し、skill はその JSON を正本として参照する。Anthropic・OpenAI・Google などの skill を取り込む時は良い所だけを抜き、採った所・採らなかった所と理由・ライセンスを同じ JSON に残す。",
+      "why": "観点を自由文に散らすとレビュアーに渡して観点ごとに合否を出せず、出典の無い規則と区別できないため。vendor の skill を丸ごと持ち込むと道具依存の手順や不要な運用が混ざるため（CR-63）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0011"
         }
       ],
       "status": "reflected",

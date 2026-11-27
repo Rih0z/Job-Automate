@@ -51,6 +51,26 @@
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
       "fetched": "2026-10-27",
       "note": "Agent Skills 全般（claude.ai / API / Claude Code 共通）の authoring 指針。skills-guide-pdf の数値（500 行等）の裏取り先"
+    },
+    "define-tools": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "fetched": "2026-11-26"
+    },
+    "tool-search": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+      "fetched": "2026-11-26"
+    },
+    "agentskills-spec": {
+      "url": "https://agentskills.io/specification",
+      "fetched": "2026-11-26"
+    },
+    "mcp": {
+      "url": "https://code.claude.com/docs/en/mcp",
+      "fetched": "2026-11-26"
+    },
+    "costs": {
+      "url": "https://code.claude.com/docs/en/costs",
+      "fetched": "2026-11-26"
     }
   },
   "used_by_index": {
@@ -1347,6 +1367,201 @@
       "used_by": [
         "agent-harness-bootstrap",
         "harness-setup-review",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "tools.description-detailed",
+      "category": "tools",
+      "source": "define-tools",
+      "section": "Best practices for tool definitions",
+      "statement": "tool の description は詳しく書く（tool の性能を最も左右する要素）。何をするか・いつ使うか（使わない時も）・各パラメータの意味と挙動への影響・重要な注意点や制限を含め、1 tool あたり少なくとも 3〜4 文、複雑なら更に書く。",
+      "quote": "Aim for at least 3–4 sentences for each tool description, more if the tool is complex.",
+      "check": "自作 tool（MCP server・API の tools 定義）の description が 3〜4 文以上で、何をするか・いつ使うか/使わないか・パラメータの意味・注意点を含む",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "tools.consolidate-fewer-distinct",
+      "category": "tools",
+      "source": "define-tools",
+      "section": "Best practices for tool definitions",
+      "statement": "関連する操作は少数の tool にまとめる（action パラメータで分ける等）。少なく有能な tool の方が選択の曖昧さが減る。各 tool には他と重ならない明確な目的を持たせる。tool が多すぎる・重なると、エージェントが効率的な進め方から逸れる。",
+      "quote": "Fewer, more capable tools reduce selection ambiguity and make your tool surface easier for Claude to navigate.",
+      "check": "目的の重なる tool（同じ対象への create/review/merge 等の別 tool）が無い。各 tool の description が他 tool との境界を示す",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "tools.namespacing",
+      "category": "tools",
+      "source": "define-tools",
+      "section": "Best practices for tool definitions",
+      "statement": "複数のサービス・資源にまたがる tool は名前にサービス名の接頭辞を付けて区切る（github_list_prs 等）。tool search でも 1 回の検索でまとまって当たる。",
+      "quote": "Use meaningful namespacing in tool names.",
+      "check": "複数サービスの tool 群に共通の接頭辞がある",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "tools.count-threshold-tool-search",
+      "category": "tools",
+      "source": "tool-search",
+      "section": "Tool search tool（ページ冒頭）と Limits and best practices",
+      "statement": "使える tool が 30〜50 個を超えると正しい tool を選ぶ能力が落ちる。tool が 10 個以上、または定義が 10k tokens を超える時は tool search（遅延読み込み）を使い、よく使う 3〜5 個は遅延させない。10 個未満で毎回すべて使う・定義が小さい時は通常の呼び出しでよい。",
+      "quote": "Claude’s ability to pick the right tool degrades once you exceed 30–50 available tools.",
+      "check": "1 つのエージェントに常時載る tool が 30 個を超えていない。10 個以上・10k tokens 超なら tool search / 遅延読み込みを使っている",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "tools.input-examples",
+      "category": "tools",
+      "source": "define-tools",
+      "section": "Providing tool use examples",
+      "statement": "description を優先し、パラメータが複雑な tool だけ input_examples を足す。例 1 つで約 100〜200 tokens 増えるので、1 tool あたり 1〜5 例に抑える。",
+      "quote": "Prioritize descriptions, but consider using `input_examples` for complex tools.",
+      "check": "input_examples が複雑な tool に限られ、1 tool あたり 5 例以内",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "skills.description-spec-limits",
+      "category": "skills",
+      "source": "agentskills-spec",
+      "section": "description field",
+      "statement": "Agent Skills の仕様では description は 1〜1,024 文字、name は 64 文字以内の小文字・数字・ハイフン。Skill authoring best practices は加えて、description と name に XML タグを含めないとする。Claude Code の一覧の上限（description+when_to_use 1,536 文字）とは別の上限で、claude.ai・API・他の agent で使う skill はこちらに従う。",
+      "quote": "Must be 1-1024 characters.",
+      "check": "description が 1,024 文字以内、XML タグ（山括弧）を含まない",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "skills.description-specific-keywords",
+      "category": "skills",
+      "source": "skill-authoring",
+      "section": "Writing effective descriptions",
+      "statement": "description は具体的に書き、何をするかと、いつ使うかの具体的な trigger・文脈の両方を入れる。利用者が自然に言う語を入れ、『文書を手伝う』のような曖昧な書き方は避ける。Claude は 100 を超える skill の中から description で選ぶ。",
+      "quote": "Be specific and include key terms. Include both what the Skill does and specific triggers/contexts for when to use it.",
+      "check": "description に対象（ファイル形式・領域名）と利用者が言う trigger 語が入り、曖昧な一般語だけで書かれていない",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ],
+      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+    },
+    {
+      "id": "skills.listing-budget",
+      "category": "skills",
+      "source": "skills",
+      "section": "Skill descriptions are cut short",
+      "statement": "Claude Code の skill 一覧は毎 turn context に載る。一覧の予算はモデルの context window の 1% で、超えると使う頻度の低い skill から description が落ち（名前は残る）、照合に要る語が消える。予算は skillListingBudgetFraction か SLASH_COMMAND_TOOL_CHAR_BUDGET で変えられ、優先度の低い skill は skillOverrides で name-only にできる。disable-model-invocation: true の skill は description が context に載らない。",
+      "quote": "The budget scales at 1% of the model's context window.",
+      "check": "model-invocable な skill の description 合計が予算に収まる（/doctor・/skill-doctor で確かめる）。重複・不使用の skill を減らし、手動専用は disable-model-invocation、低優先は skillOverrides の name-only にする",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ],
+      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+    },
+    {
+      "id": "subagents.description-routing",
+      "category": "subagents",
+      "source": "sub-agents",
+      "section": "Example subagents > Best practices",
+      "statement": "subagent の description は委任先を 1 つに絞れるほど具体的に書く（Claude は description で委任を決める）。積極的に委任させたいなら『use proactively』等を入れる。組込み以外の subagent の description の合計が 15,000 tokens を超えると起動時に警告が出るので、詳細は本文（system prompt）へ移す。",
+      "quote": "Write descriptions that single out one subagent",
+      "check": "各 subagent の description が他と重ならず、詳細は本文にある。合計が 15,000 tokens 未満",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ],
+      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+    },
+    {
+      "id": "mcp.tool-search-and-description-limits",
+      "category": "mcp",
+      "source": "mcp",
+      "section": "Scale with MCP tool search",
+      "statement": "Claude Code は既定で MCP tool を遅延させ、起動時は tool 名と server instructions だけを載せる（auto は定義が context の 10% 以上で tool search を有効にする）。server instructions と先に載る tool の description は 4,096 文字、tool search で読む description は 16,384 文字で切られるので、要点を先頭に置く。毎 turn 必要な少数の tool だけ alwaysLoad にする。",
+      "quote": "Keep descriptions and instructions concise, and put critical details near the start.",
+      "check": "自作 MCP server の instructions と各 tool の description が 4,096 文字以内で要点が先頭。alwaysLoad は少数",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "mcp.prefer-cli-disable-unused",
+      "category": "mcp",
+      "source": "costs",
+      "section": "Reduce MCP server overhead",
+      "statement": "CLI（gh・aws 等）が使えるなら MCP server より context の効率が良い（tool ごとの一覧が増えない）。使っていない MCP server は /mcp で無効にする。",
+      "quote": "Prefer CLI tools when available",
+      "check": "同じ操作を CLI で行える MCP server を常時登録していない。使っていない server が無効",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
+        "harness-compliance-audit"
+      ]
+    },
+    {
+      "id": "skills.metadata-token-estimate",
+      "category": "skills",
+      "source": "agentskills-spec",
+      "section": "Progressive disclosure",
+      "statement": "起動時に全 skill の name と description（metadata）が読み込まれ、その目安は skill 1 件あたり約 100 tokens。本文（instructions）は呼ばれた時に読み込まれ、5,000 tokens 未満が推奨。",
+      "quote": "Metadata (~100 tokens): The `name` and `description` fields are loaded at startup for all skills.",
+      "check": "description が metadata の目安（約 100 tokens）から大きく外れていない。手順や観点は本文か references/ にある",
+      "verified": true,
+      "used_by": [
+        "skills-audit",
+        "review-skill",
+        "skill-authoring-guide",
         "harness-compliance-audit"
       ]
     }

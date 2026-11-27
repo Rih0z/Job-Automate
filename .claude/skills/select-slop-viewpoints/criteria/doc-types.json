@@ -1,7 +1,7 @@
 {
   "schema": "slop-doc-types/v1",
-  "updated": "2026-10-07",
-  "description": "資料の種類ごとに、stop-ai-slop-jp のどの観点をどう使うかを決める。規則は R01〜R14 の全てに扱い（apply / skip / modify / conditional）を付ける。skip には受け持ち先（covered_by）、modify と conditional には条件（condition）を付ける。軸は 5 つ、blocker は misattribution と audience_underassertion を必ず含める。軸の調整（axis_overrides）には根拠（ground）・緩めない点（keeps）・減点が残る反例（counter_examples、2 件以上）を付ける。扱いは提案値で、使って食い違えば、根拠を付けてこのファイルを直す。",
+  "updated": "2026-11-26",
+  "description": "資料の種類ごとに、stop-ai-slop-jp のどの観点をどう使うかを決める。規則は R01〜R14 の全てに扱い（apply / skip / modify / conditional）を付ける。skip には受け持ち先（covered_by）、modify と conditional には条件（condition）を付ける。軸は 5 つ、blocker は 5 種（misattribution・audience_underassertion・instruction_echo・single_meaning・conveyance）を全ての種類が持つ（検査が落とすのは、先頭 2 種のどちらかが欠ける場合）。軸の調整（axis_overrides）には根拠（ground）・緩めない点（keeps）・減点が残る反例（counter_examples、2 件以上）を付ける。扱いは提案値で、使って食い違えば、根拠を付けてこのファイルを直す。",
   "doc_types": [
     {
       "id": "blog",
@@ -143,6 +143,7 @@
       ],
       "notes": [
         "報告された内容の節は attribution 軸、所感・示唆の節は R02 の条件付き適用で見る。stance 軸は使わない。",
+        "確定の判定の読み替え: confirm_rule の other_axes_good は stance・rhythm・reduction を各 7 点以上と定めるが、この種類では stance の代わりに attribution を使うので、attribution・rhythm・reduction を各 7 点以上として判定する（stance は採点しないので、stance の点を求めない）。agency と concreteness が各 10 点、single_meaning と conveyance の指摘が 0 件の条件は変えない。",
         "報告資料の一部だけが報告で、残りがブログ調の所感である文書は、節ごとに種類を分けて採点してよい（依頼者が宣言する）。"
       ],
       "axis_replacements": {

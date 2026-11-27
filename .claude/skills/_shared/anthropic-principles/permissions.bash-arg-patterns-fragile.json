@@ -1,0 +1,23 @@
+{
+  "id": "permissions.bash-arg-patterns-fragile",
+  "category": "permissions",
+  "source": "permissions",
+  "section": "Bash",
+  "statement": "Bash の引数を絞る permission パターンは壊れやすい（表記揺れで一致しない）。コマンド文字列に依らない制限は sandbox、独自判定は PreToolUse hook を使う。",
+  "quote": "Bash permission patterns that try to constrain command arguments are fragile",
+  "check": "Bash の引数パターンだけに安全性を依存していない",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/permissions",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/permissions#bash",
+  "current_statement": "コマンド引数の表記に依存する許可パターンだけでは制約が安定しない。ファイルやネットワークを制限する場合はサンドボックスを併用する。"
+}

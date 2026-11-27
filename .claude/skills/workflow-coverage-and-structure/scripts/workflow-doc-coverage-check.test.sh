@@ -9,6 +9,10 @@
 #   T5 --report は常に exit 0 で件数を表示する
 #   T6 README.md 自体が存在しない category → FAIL
 #   T7 category はあるが workflows/README.md の一覧表に未記載 → FAIL
+#   T8 category 名にスペースを含んでも正しく処理される
+#   T9 workflows/ 自体が無い repo → 前提不足で FAIL exit 1（PASS を返さない）
+#   T10 workflows/README.md が無い repo → 前提不足で FAIL exit 1
+#   T11 前提不足では --report も exit 1
 # 実行: bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.test.sh
 
 set -uo pipefail
@@ -108,6 +112,24 @@ EOF
 rc=0; out=$(bash "$CHECK" 2>&1) || rc=$?
 t "T8 スペースを含む category 名でも正しく PASS" 0 "$rc"
 rm -rf "workflows/cat with space"
+
+# T9-T11 前提（workflows/ と workflows/README.md）が欠けた repo では PASS を返さず FAIL exit 1
+# （find の失敗で ALL_GAPS が空のまま PASS になる誤りの再発防止）
+mk_bare_repo() { local d; d=$(mktemp -d) && (cd "$d" && git init -q . ) && echo "$d"; }
+NOWF=""; NOREADME=""
+trap 'rm -rf "$FIX" "$NOWF" "$NOREADME"' EXIT
+NOWF=$(mk_bare_repo) && [[ -n "$NOWF" ]] || { echo "FATAL: mk_bare_repo failed"; exit 1; }
+rc=0; out=$(cd "$NOWF" && bash "$CHECK" 2>&1) || rc=$?
+t "T9 workflows/ 不在 FAIL exit" 1 "$rc"
+echo "$out" | grep -q "前提不足"; t "T9 前提不足の表示" 0 "$?"
+NOREADME=$(mk_bare_repo) && [[ -n "$NOREADME" ]] || { echo "FATAL: mk_bare_repo failed"; exit 1; }
+# category 側の README は置き、欠けているのを workflows/README.md だけにする
+mkdir -p "$NOREADME/workflows/demo" && printf '# demo\n' > "$NOREADME/workflows/demo/README.md"
+rc=0; out=$(cd "$NOREADME" && bash "$CHECK" 2>&1) || rc=$?
+t "T10 workflows/README.md 不在 FAIL exit" 1 "$rc"
+echo "$out" | grep -q "前提不足"; t "T10 前提不足の表示" 0 "$?"
+rc=0; (cd "$NOWF" && bash "$CHECK" --report >/dev/null 2>&1) || rc=$?
+t "T11 前提不足では --report も exit 1" 1 "$rc"
 
 echo ""
 echo "=== $PASS passed, $FAIL failed ==="

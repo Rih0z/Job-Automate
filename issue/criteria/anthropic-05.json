@@ -1,0 +1,33 @@
+{
+  "issue_id": "anthropic-05",
+  "phase": "B",
+  "depends_on": [
+    "anthropic-01"
+  ],
+  "scope": ".claude/skills",
+  "initial_skills": [
+    "skills-audit",
+    "review-skill",
+    "harness-compliance-audit",
+    "harness-setup-review",
+    "agent-harness-bootstrap"
+  ],
+  "coverage_rule": "配下の全スキルを棚卸しし、適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。",
+  "steps": {
+    "design": "再取得契機、URL解決、期限、将来日と取得不能の扱いを仕様化。",
+    "apply": "共通ローダーを使用し、ソースごとの確認結果を保存する。"
+  },
+  "review": {
+    "criterion_id": "anthropic-05.acceptance",
+    "acceptance": "Windows・macOS・Linuxの対象環境で正常・期限超過・無効日付・取得不能の扱いが一致し、失敗したソースの確認日は進まない。実行できない環境は未検証として残る。",
+    "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+    "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
+    "independent": true,
+    "evidence": [
+      "target paths and diff",
+      "official principle IDs and source URLs",
+      "test or evaluation result paths",
+      "review result path"
+    ]
+  }
+}

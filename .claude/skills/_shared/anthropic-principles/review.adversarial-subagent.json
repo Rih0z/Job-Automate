@@ -1,0 +1,25 @@
+{
+  "id": "review.adversarial-subagent",
+  "category": "review",
+  "source": "best-practices",
+  "section": "Give Claude a check to run",
+  "statement": "完了扱いにする前に、会話を見ていない新しい subagent が diff と基準（spec）だけを見てレビューする。生成の推論に引きずられないので結果を独立に評価できる。",
+  "quote": "reviews the diff in a fresh subagent that never saw your conversation",
+  "check": "レビュアには対象の完全パスと評価基準（skill / criteria JSON）だけを渡し、会話履歴・実装意図・生成過程を渡していない（rubric 7, 32）",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "review-skill",
+    "skills-audit",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+  "current_statement": "実装時の会話を見ていないレビュアーに差分を確認させる。要件を指定したレビューでは仕様と照合する。"
+}

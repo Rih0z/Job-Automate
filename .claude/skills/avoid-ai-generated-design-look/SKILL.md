@@ -1,32 +1,32 @@
 ---
 name: avoid-ai-generated-design-look
-description: "Reference guide for making a web/app UI look human-designed instead of AI-generated: identifies telltale 'AI slop' visual/UX patterns to avoid (perfect symmetry, generic Material/Bootstrap colors, emoji icons, robotic copy) and prescribes counter-patterns (organic shapes, bold custom typography pairs, Neo-Brutalism, persona-derived brand tokens, micro-interactions, Nielsen's 10 usability heuristics). Use when the user says 'このデザインAIっぽい', 'テンプレ感をなくして', 'もっと人間らしいデザインにして', 'AI生成っぽさを消して', or asks for design inspiration/references before building a frontend. Not for: emoji/accessibility implementation checklists (ui-design-guidelines), design-token definitions of a specific system (ibm-carbon-design-system), or deriving brand colors from personas (customer-persona-design)."
+description: "Reference guide for making a web/app UI look human-designed instead of AI-generated: identifies telltale 'AI slop' visual/UX patterns to avoid (perfect symmetry, generic Material/Bootstrap colors, emoji icons, robotic copy) and prescribes counter-patterns (organic shapes, bold custom typography pairs, Neo-Brutalism, persona-derived brand tokens, micro-interactions, concrete button copy). Diagnoses by default and edits only when the user explicitly asks to fix or apply. Use when the user says 'このデザインAIっぽい', 'テンプレ感をなくして', 'もっと人間らしいデザインにして', 'AI生成っぽさを消して', or '直して'/'適用して' after a diagnosis. Not for: emoji/accessibility implementation checklists (ui-design-guidelines), design-token definitions of a specific system (ibm-carbon-design-system), or deriving brand colors from personas (customer-persona-design)."
 metadata:
   provenance: domain-prompt
-  version: 1.3.0
+  version: 1.3.2
 ---
 
-# デザインリサーチ — AIっぽくないデザイン・優れたUX
+# AIっぽいデザインの診断と対策
 
 ## 目的
 
-AIコーディングで生成されるプロダクトが「AIっぽい」「テンプレート感がある」と感じられないよう、優れたデザイン・UXの原則を体系的にまとめる。
+AIコーディングで生成された UI が「AIっぽい」「テンプレート感がある」と感じられないよう、対象を診断して該当箇所を挙げ、人間らしさの原則（下の 6 つ）で対策を示す。ユーザーが明示したときだけ、その対策を 1 原則ずつ適用する。
 
 ## 使い方（手順）
 
 入力: 対象の UI（HTML/CSS/コンポーネントのファイルパス、またはデザイン案の説明）。無ければユーザーに 1 回だけ対象を聞く。
 
-制約（診断か適用か）: 既定は診断のみで、ファイルは編集しない。ユーザーが「直して」「適用して」と明示したときだけ、診断で挙げた該当箇所に限って編集する。それ以外のファイルや無関係な箇所は変えない。報告の「変更内容」は適用した場合だけ書く。
+制約（診断か適用か）: 既定は診断のみで、ファイルは編集しない。「AIっぽい」「テンプレ感をなくして」「味気ない」のような感想・不満・「〜をなくして」型の依頼は診断の依頼であり、編集の指示ではない。編集の指示とみなすのは「直して」「修正して」「適用して」「書き換えて」のように編集を求める動詞を含む依頼だけ（診断の後に「じゃあ直して」と続けた場合も含む）。判断に迷うときは編集せず診断で止め、適用してよいかを報告の末尾で 1 回だけ尋ねる。編集の指示があっても、1 回の適用で入れる原則は診断で挙げた 1 つだけ（利用者が原則や箇所を指定したときはそれ、無いときは診断の先頭の 1 件）で、他の該当箇所や無関係なファイルは変えない。残りは次の指示で適用する。報告の「変更内容」は適用した場合だけ書く。
 
-1. 下記「AIっぽいデザインの特徴」を対象と照合し、該当箇所を `ファイル:行` またはセクション名つきで列挙する（見つけた証拠のない指摘は書かない）。次のいずれかを満たす箇所を「該当」と数える（1 箇所が複数に当たる場合も 1 件）:
-   - 色: `--primary` / `--secondary` / `--accent` のような汎用名の変数、または Material・Bootstrap・Tailwind の既定色（例 `#0070f3`、`#1976d2`、`#007bff`）をそのまま使っている
-   - 形状: 3 つ以上のカードやボタンが同一の `border-radius` と同一の余白で並び、`border-radius: 50%` の円や完全な左右対称だけで構成されている
-   - 書体: 見出しと本文の両方が Inter / Roboto / Arial / システム既定フォントのみ
-   - アイコン: UI の文言やボタンに絵文字を使っている
-   - 文言: ボタンが「送信」「キャンセル」「OK」だけ、プレースホルダーが "Enter your email" のような汎用文
-   - 動き: hover や状態変化に何の反応も無い（`transition` / `animation` の記述が対象全体で 0 件）
-2. 該当ごとに下の「原則の要点」（CSS 例は [references/principles.md](references/principles.md)）から対応する 1 つの対策（CSS 例つき）を選ぶ。複数原則を一度に全部入れない。
-3. 修正後、検証する: 該当箇所が 0 件になったか、WCAG コントラスト（通常テキスト 4.5:1 以上）とフォーカス表示が保たれているか。満たさなければ 2 に戻る。
+1. [references/design-notes.md](references/design-notes.md) の「AIっぽいデザインの特徴（避けるべき）」を対象と照合し、該当箇所を `ファイル:行` またはセクション名つきで列挙する（見つけた証拠のない指摘は書かない）。次のいずれかを満たす箇所を「該当」と数える（1 箇所が複数に当たる場合も 1 件）:
+   - 色（対策: 原則4）: `--primary` / `--secondary` / `--accent` のような汎用名の変数、または Material・Bootstrap・Tailwind の既定色（例 `#0070f3`、`#1976d2`、`#007bff`）をそのまま使っている
+   - 形状（対策: 原則1。次の 2 つの OR、どちらか一方で該当）: (a) 3 つ以上のカードやボタンが同一の `border-radius` と同一の余白で並んでいる (b) `border-radius: 50%` の円や完全な左右対称だけで構成されている
+   - 書体（対策: 原則2）: 見出しと本文の両方が Inter / Roboto / Arial / システム既定フォントのみ
+   - アイコン（対策: 原則6）: UI の文言やボタンに絵文字を使っている
+   - 文言（対策: 原則6）: ボタンが「送信」「キャンセル」「OK」だけ、プレースホルダーが "Enter your email" のような汎用文
+   - 動き（対策: 原則5）: hover や状態変化に何の反応も無い（`transition` / `animation` の記述が対象全体で 0 件）
+2. 該当ごとに下の「原則の要点」（CSS 例は [references/principles.md](references/principles.md)）から、上の各条件に付けた原則を 1 つ選ぶ（CSS 例つき）。対策の選択は診断で行い、適用は上の制約のとおり 1 原則ずつにする（複数原則を一度に全部入れない）。
+3. 検証する。適用した場合は、適用した原則に対応する該当箇所が 0 件になったか（他の該当は残るので全体の件数も併記する）、WCAG コントラスト（通常テキスト 4.5:1 以上）とフォーカス表示が保たれているかを確かめる。満たさないときの戻り先は「エラー時の対処」表に従う。診断のみの場合は編集しないので、提案した対策がコントラストとフォーカス表示を損なわないかを確認し、件数は「修正前 N 件（未適用）」と書く。
 4. 次の形式で報告する。
 
 ```
@@ -35,14 +35,17 @@ AIコーディングで生成されるプロダクトが「AIっぽい」「テ�
 ## 変更内容（適用した場合）
 - <ファイル>: <変更の要点>
 ## 検証結果
-- AI っぽさの該当: 修正前 N 件 → 修正後 M 件 / コントラスト・フォーカス: OK or NG
+- 適用した場合: AI っぽさの該当 修正前 N 件 → 修正後 M 件 / コントラスト・フォーカス: OK or NG
+- 診断のみの場合: AI っぽさの該当 N 件（未適用）/ 提案した対策のコントラスト・フォーカスへの影響: なし or あり
 ```
 
-例1: 「このランディングページ AI っぽいからテンプレ感をなくして」 → `hero.css` の `--primary: #0070f3` と全カード同一の `border-radius` を指摘 → 原則4（ブランドトークン）と原則1（形状）を適用 → 該当 2 件 → 0 件を報告。
+例1: 「このランディングページ AI っぽいからテンプレ感をなくして」 → 診断の依頼（編集を求める動詞が無い）→ `hero.css` の `--primary: #0070f3`（対策: 原則4）と全カード同一の `border-radius`（対策: 原則1）を指摘 → 編集せず「該当 2 件（未適用）」と対策案を報告し、末尾で適用してよいかを尋ねる。
 
-例2: 「ボタンの文言が味気ない」 → 「送信」「キャンセル」のみの文言を指摘 → 操作結果が分かる文言（例: 「この内容で申し込む」）に変更し、原則5（マイクロインタラクション）の hover 変化を 1 つ付ける → 該当 1 件 → 0 件を報告。
+例2: 「ボタンの文言が味気ない」 → 診断の依頼 → 「送信」「キャンセル」のみの文言を指摘（対策: 原則6、案: 「この内容で申し込む」）。hover の反応が無い場合はそれも別の該当（対策: 原則5）として挙げる → 編集せず「該当 N 件（未適用）」を報告する。
 
-例3（失敗・例外）: 「ボタンを Neo-Brutalism にして」→ 原則3 を適用して背景を `#FFD700` にしたが文字色が既存の `#777` のまま → コントラスト約 3.2:1 で 4.5:1 を下回る → 文字色を `#000` に変えて再計測し、4.5:1 以上になったことを確認してから報告する（戻せないなら原則3 の適用を取り下げ、NG のまま報告する）。
+例3（適用）: 例1 の後で「原則4 を直して」と指示された → 編集の指示なので `--primary` をブランド固有名のトークンに置き換える（原則4 のみ。形状は触らない）→ 該当 修正前 2 件 → 修正後 1 件（形状は未適用）、コントラスト・フォーカス OK を報告する。
+
+例4（失敗・例外）: 「ボタンに Neo-Brutalism を適用して」→ 原則3 を適用して背景を `#FFD700` にしたが文字色が既存の `#777` のまま → コントラスト約 3.2:1 で 4.5:1 を下回る → 文字色を `#000` に変えて再計測し、4.5:1 以上になったことを確認してから報告する（戻せないなら原則3 の適用を取り下げ、NG のまま報告する）。
 
 ## エラー時の対処
 
@@ -51,10 +54,10 @@ AIコーディングで生成されるプロダクトが「AIっぽい」「テ�
 | 対象ファイルが無い／読めない | 設計相談として原則だけを提示し、「未検証」と明記する |
 | ブランド色が未定 | ペルソナ由来の値を捏造せず、仮値であることを注記する。ペルソナ分析が要るなら `customer-persona-design` を案内する |
 | Neo-Brutalism がブランドに合わない | 原則2・5 だけで構わない。原則3 を無理に入れない |
-| 修正後にコントラストが 4.5:1（大きな文字は 3:1）未満 | 色変更を直前の状態に戻し、文字色または背景色の明度だけを調整して再計測する。2 回調整しても満たさなければ、その原則の適用を取り下げて「NG」と報告する |
+| 修正後にコントラストが 4.5:1（大きな文字は 3:1）未満 | （手順 3 の戻り先。この表が正）色変更を直前の状態に戻し、文字色または背景色の明度だけを調整して再計測する。2 回調整しても満たさなければ、その原則の適用を取り下げて「NG」と報告する |
 | フォーカス表示が消えた（`outline: none` を入れた等） | 該当の記述を削除し、「アクセシビリティ基準」の `outline: 3px solid` を戻す（基準は [references/design-notes.md](references/design-notes.md) の WCAG 節） |
 | ブラウザで表示確認ができない | CSS の値の計算（コントラスト比など）だけで検証し、見た目の確認は「未確認」と書く |
-| 該当が 0 件のまま修正前の診断になった | 変更せず「該当なし」と報告し、無理に直さない |
+| 診断で該当が 0 件だった | 変更せず「該当なし」と報告し、無理に直さない |
 
 ---
 
@@ -63,10 +66,11 @@ AIコーディングで生成されるプロダクトが「AIっぽい」「テ�
 CSS 例は [references/principles.md](references/principles.md)（目次つき）。
 
 1. 人間らしいディテール: 完璧な円や完全な左右対称を避け、わずかに歪んだ形や意図的な不完全さを入れる。
-2. 大胆なタイポグラフィ: 見出し用セリフと本文用サンセリフの組み合わせ、特大の見出し。見出し・本文の両方を汎用書体にしない。
+2. 大胆なタイポグラフィ: 見出しに個性のある書体、本文に読みやすい書体を組み合わせ、見出しは特大にする。見出し・本文の両方を汎用書体にしない。
 3. Neo-Brutalism: 厚い枠線、高コントラスト、フラットな影。ブランドに合う場合だけ使う。
 4. デザイントークン: `--primary` のような汎用名でなく、ブランド固有のトークンを使う。値はペルソナ分析で決め、未定なら仮値と注記する。
-5. マイクロインタラクション: hover や状態変化に spring 的な動きや段階表示を付ける。
+5. マイクロインタラクション: hover や状態変化に spring 的な動きや段階表示を付ける。動きを減らす設定（`prefers-reduced-motion`）を尊重する。
+6. アイコンと文言: 絵文字を SVG アイコンかテキストに置き換え、ボタン文言は操作の結果が分かる言葉、プレースホルダーは具体的な例にする。
 
 ## 参照資料
 
@@ -80,7 +84,18 @@ CSS 例は [references/principles.md](references/principles.md)（目次つき�
 - `ibm-carbon-design-system`: デザイントークン本体
 - `customer-persona-design`: ブランドトークンの導出元
 
+## 評価シナリオ
+
+1. 汎用名のトークンと同一形状のカードだけの LP を渡し、色と形状の該当 2 件を指摘できるか（原則4・1）。
+2. 絵文字アイコンと「送信」だけのフォームを渡し、原則6 の対策を選べるか。
+3. 診断のみの依頼（例: 「テンプレ感をなくして」）で、ファイルを編集せず「未適用」の書式で報告するか。
+4. 「直して」と指示されたとき、診断で挙げた 1 原則だけを適用し、他の該当を残して件数を報告するか。
+
+比較の観点（この節は観点の一覧であり、比較の実施記録は持たない）: この skill 無しの Claude と比べ、(a) 証拠のない指摘を書かないか、(b) 各該当に原則を 1 つだけ対応させるか、(c) 検証（コントラスト・フォーカス）を報告に含めるか。
+
 更新履歴:
+- 1.3.2: 診断の依頼と編集の指示の境界を明記し、例1・2 を診断のみに、例3 に適用例を追加。description と見出し・目的を手順（診断と適用）に合わせ、Nielsen・デザイン参考資料の依頼を description から外した（原則は変更なし）
+- 1.3.1: 原則6（アイコンと文言）を追加し、検出条件に対策の原則を対応づけ、診断のみの報告書式・評価シナリオを追加、参照先を修正（目的は変更なし）
 - 1.3.0: 検出条件の詳細・CSS 例・事例・基準を references/ に分離し、診断のみか適用までかの制約を明記（趣旨は変更なし）
 - 1.2.0: 「該当」の判定条件を 6 種の検出条件に列挙、エラー時の対処表と失敗例（例3）を追加、時限性のある参考リンクを削除（趣旨は変更なし）
 - 1.1.0: 使い方（手順・報告形式・対処・例2件）を追加、ヒューリスティックを 10 件に整備、時限表現を中立化（趣旨は変更なし）

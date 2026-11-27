@@ -1,0 +1,22 @@
+{
+  "id": "hooks.userpromptsubmit-additionalcontext",
+  "category": "hooks",
+  "source": "hooks-guide",
+  "section": "Hook output",
+  "statement": "UserPromptSubmit で context を注入するには hookSpecificOutput.additionalContext を使う。トップレベルに置くと無視される。",
+  "quote": "hookSpecificOutput.additionalContext",
+  "check": "UserPromptSubmit / PostToolUse の context 注入が hookSpecificOutput の中にある",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/hooks-guide",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/hooks-guide#fields-at-the-wrong-level",
+  "current_statement": "構造化した UserPromptSubmit の追加コンテキストは hookSpecificOutput.additionalContext に置く。トップレベルに置くと無視される。"
+}

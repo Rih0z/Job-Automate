@@ -6,6 +6,7 @@
 - 3. Neo-Brutalism
 - 4. デザイントークンシステム
 - 5. マイクロインタラクション
+- 6. アイコンと文言
 
 ## 1. 人間らしいディテール
 
@@ -25,7 +26,7 @@ border-radius: 48% 52% 51% 49% / 53% 47% 53% 47%;
 ## 2. 大胆なタイポグラフィ
 
 **特徴**:
-- カスタムフォントの組み合わせ（見出し用セリフ + 本文用サンセリフ）
+- カスタムフォントの組み合わせ（見出しに個性のある書体 + 本文に読みやすい書体。セリフ・サンセリフの別は問わない）
 - 特大の見出し（80px〜120px）
 
 **推奨フォントペア**（Inter など広く使われる書体は、見出し側で個性を出す前提の本文用。本文・見出しの両方を汎用書体にしない）:
@@ -35,6 +36,8 @@ border-radius: 48% 52% 51% 49% / 53% 47% 53% 47%;
 | Poppins | Roboto | モダン・クリーン |
 | Montserrat | Open Sans | 汎用性高い |
 | Space Grotesk | Inter | テック・開発者向け |
+
+Web フォントは `<link>` か `@font-face` で読み込む必要がある。読み込めない場合に備え、`font-family` の末尾に代替（`serif` / `sans-serif` やシステム書体）を必ず書く。
 
 ```css
 h1 {
@@ -51,7 +54,7 @@ p {
 }
 ```
 
-## 3. Neo-Brutalism（近年のトレンド）
+## 3. Neo-Brutalism
 
 **特徴**:
 - 厚いボーダー（2px〜4px）
@@ -88,7 +91,7 @@ p {
 **良い例（人間的）— ペルソナ分析から導出したブランドトークン**:
 ```css
 :root {
-  /* Brand Identity — customer-persona-design Skill Phase 4-1 の結果を設定 */
+  /* Brand Identity — customer-persona-design Skill のペルソナ分析の結果を設定 */
   --brand-dark: #1a1f36;        /* メインテキスト */
   --brand-primary: #0b5fa5;    /* プライマリアクション（例。実値はペルソナ分析で決める） */
   --brand-accent: #ff6b35;     /* CTA、強調 */
@@ -117,7 +120,7 @@ p {
 ## 5. マイクロインタラクション
 
 ```css
-/* Spring Physics (not linear) */
+/* Spring Physics (not linear)。動きを減らす設定には無効化で応える */
 .button {
   transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
@@ -132,4 +135,14 @@ p {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .list-item { transition: none; animation: none; }
+}
 ```
+
+## 6. アイコンと文言
+
+- 絵文字は使わず、SVG アイコン（線の太さを揃える）かテキストにする。
+- ボタンは操作の結果が分かる言葉にする（「送信」→「この内容で申し込む」）。
+- プレースホルダーは具体例にする（"Enter your email" → "name@example.com"）。

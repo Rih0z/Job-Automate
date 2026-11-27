@@ -1,0 +1,28 @@
+{
+  "id": "tools.consolidate-fewer-distinct",
+  "category": "tools",
+  "source": "define-tools",
+  "section": "Best practices for tool definitions",
+  "statement": "関連する操作は少数の tool にまとめる（action パラメータで分ける等）。少なく有能な tool の方が選択の曖昧さが減る。各 tool には他と重ならない明確な目的を持たせる。tool が多すぎる・重なると、エージェントが効率的な進め方から逸れる。",
+  "quote": "Fewer, more capable tools reduce selection ambiguity and make your tool surface easier for Claude to navigate.",
+  "check": "目的の重なる tool（同じ対象への create/review/merge 等の別 tool）が無い。各 tool の description が他 tool との境界を示す",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "fetched": "2026-11-26",
+  "applies_to": [
+    "api",
+    "mcp",
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+  "additional_section_urls": [
+    "https://www.anthropic.com/engineering/writing-tools-for-agents"
+  ]
+}

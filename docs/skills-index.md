@@ -15,7 +15,7 @@
 
 skill を作成・変更したら `/review-skill` は**必須**（規則の本体は [CLAUDE.md](../CLAUDE.md) の「YOU MUST: skill の作成・変更は review-skill を通す」。PASS の記録が無いまま完了報告・コミット・push をしない）。`/review-skill` の記録は `.claude/review-history/skill-review/` に残り、Stop hook が記録の無い skill を見つけると終了を止め、`git push` と skill の変更を含む `git commit` は PreToolUse hook（`.claude/hooks/pre-git-skill-review-gate.sh`）が止める（コマンド文字列の照合なので、git の別名・スクリプト経由の push・別のリポジトリへの push は見ない。引用符の中の `git push` も、gate が失敗している間は止める）（この repo の `.claude/settings.json` に登録した場合）。gate が exit 0 でも、全 skill が別エージェントのレビュー済みという意味ではない（既存 54 skill は負債台帳で免除）。コピー先では gate は働かない。
 
-`/review-changes` は実装セッションとは別のエージェントを自動起動してレビューする（詳細は [agents.md](../agents.md)）。すべて `disable-model-invocation: true` のため自動発動せず、スラッシュコマンドとしてのみ起動する。
+`/review-changes` は実装セッションとは別のエージェントを自動起動してレビューする（詳細は [AGENTS.md](../AGENTS.md)）。すべて `disable-model-invocation: true` のため自動発動せず、スラッシュコマンドとしてのみ起動する。
 
 他のプロジェクトでもこの3件だけ使いたい場合:
 ```bash
@@ -36,7 +36,7 @@ cp -r .claude/skills/review-changes .claude/skills/review-implementation .claude
 | ops-management | `year-end-adjustment-csv` / `server-automation` / `server-init` / `server-windows-standard` / `review-ops` |
 | customer-support | `chatbot-operation-design` / `review-chatbot-operation-design`（観点は JSON `criteria/chatbot-operation.json`。Anthropic 公式資料に出典のあるものと、公式根拠の無い運用慣行を区別して保持） |
 | research-intelligence | `craft-beer-news-research` / `it-tech-news-research` / `general-news-research` / `investment-portfolio-analysis` / `seo-keyword-article-planner` / `blog-seo-growth-planner` / `research-deliverable-review` / `source-verification-scan` / `staged-investigation-workflow` |
-| software-development (design/mcp/その他) | `ui-design-guidelines` / `ibm-carbon-design-system` / `avoid-ai-generated-design-look` / `customer-persona-design` / `review-persona-analysis` / `playwright-mcp-e2e-testing` / `mcp-server-setup` / `model-cost-optimization-routing` / `three-agent-tdd-workflow`（単一セッション版は `single-session-tdd`） |
+| software-development (design/mcp/その他) | `architecture-diagram-docs`（アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 HTML で作り検査する。観点は出典の逐語引用つき JSON `criteria/doc-practices.json` 43 件。流れは [architecture-doc-kit.md](architecture-doc-kit.md)）/ `ui-design-guidelines` / `ibm-carbon-design-system` / `avoid-ai-generated-design-look` / `customer-persona-design` / `review-persona-analysis` / `playwright-mcp-e2e-testing` / `mcp-server-setup` / `model-cost-optimization-routing` / `three-agent-tdd-workflow`（単一セッション版は `single-session-tdd`） |
 
 上表は用途別の索引であり、移植時の採否を表すものではない。「汎用ガバナンス」のうち `harness-compliance-audit` / `skills-audit` / `skill-authoring-guide` / `review-gate` は公式原則の具体化（`official-derived`）で、移植時は推奨として事前に選ばれ、外すこともできる。`agent-harness-bootstrap` と `harness-setup-review` は移植元の clone で実行する skill で、移植先にはコピーしない。それ以外（TDD運用の各流儀・`repo-hygiene-patrol` 等の著者嗜好、`workflow-coverage-and-structure` のような本リポジトリ固有のもの、および business-planning / content-creation / research-intelligence / ops-management / customer-support と software-development 内デザイン系の業務ドメインプロンプト）は既定では移植されない**サンプル**である。このリポジトリの実運用から生まれた実例として同梱しているだけで、[provenance.json](../.claude/skills/agent-harness-bootstrap/provenance.json) の由来台帳に従いユーザーが選んだものだけ採用される。汎用的な harness 基盤だけが目的なら無視してよい。
 

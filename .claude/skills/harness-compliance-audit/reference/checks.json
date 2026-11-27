@@ -77,7 +77,7 @@
     {
       "id": "S01",
       "target": "SKILL.md",
-      "check": "YAML frontmatter の存在（無ければ FAIL）",
+      "check": "YAML frontmatter の有無を確認。省略可能",
       "principles": [
         "skills.frontmatter-fields"
       ]
@@ -85,7 +85,7 @@
     {
       "id": "S02",
       "target": "SKILL.md",
-      "check": "name がディレクトリ名と一致",
+      "check": "name を表示。省略時はディレクトリ名、指定時は別名として扱える",
       "principles": [
         "skills.frontmatter-fields",
         "skills.file-location-and-precedence"
@@ -94,7 +94,7 @@
     {
       "id": "S03",
       "target": "SKILL.md",
-      "check": "name が kebab-case",
+      "check": "name の kebab-case は配布時の推奨。該当しなければ WARN",
       "principles": [
         "skills.frontmatter-fields"
       ]
@@ -102,7 +102,7 @@
     {
       "id": "S04",
       "target": "SKILL.md",
-      "check": "name に claude / anthropic を含まない",
+      "check": "anthropic-skills 名前空間または synced ディレクトリの予約名衝突は FAIL",
       "principles": [
         "skills.reserved-names"
       ]
@@ -110,7 +110,7 @@
     {
       "id": "S05",
       "target": "SKILL.md",
-      "check": "description 必須・description+when_to_use ≤ 1,536 文字",
+      "check": "description 省略、または description+when_to_use が一覧の既定上限 1,536 文字を超える場合は WARN",
       "principles": [
         "skills.frontmatter-fields"
       ]
@@ -126,7 +126,7 @@
     {
       "id": "S07",
       "target": "SKILL.md",
-      "check": "500 行未満（超過は FAIL）",
+      "check": "500 行未満を推奨（500 行以上は WARN）",
       "principles": [
         "skills.body-length-guideline",
         "skills.progressive-disclosure"

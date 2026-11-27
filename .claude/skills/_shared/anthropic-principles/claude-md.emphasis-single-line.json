@@ -1,0 +1,24 @@
+{
+  "id": "claude-md.emphasis-single-line",
+  "category": "claude-md",
+  "source": "best-practices",
+  "section": "Write an effective CLAUDE.md",
+  "statement": "Claude が特定の指示だけ繰り返し飛ばす時は、その 1 行にだけ IMPORTANT 等の強調を付ける。多くの行を強調すると何も目立たなくなる。",
+  "quote": "If you emphasize many lines, none of them stands out.",
+  "check": "IMPORTANT / YOU MUST の出現が少数に絞られている（本リポジトリの運用値: 5 件以下。数値は著者の引き締め）",
+  "verified": false,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "skills-audit",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+  "current_statement": "指示を平易に記す。重要な指示が長いファイルに埋もれるなら短くし、例外なしで強制する規則は hook や deny に移す。"
+}

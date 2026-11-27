@@ -1,0 +1,193 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "agent-harness-bootstrap",
+  "reviewed_at": "2026-11-25T21:57:46Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "6dab12190f997fc794146ebfcc94ae29cba373a659f00438ccd816b087741556"
+      },
+      {
+        "path": "criteria/porting-reconciliation.json",
+        "sha256": "b5ef06d5d42a2adcc9596484c06162be04e77c11c25914f44508cfadf761feeb"
+      },
+      {
+        "path": "hooks-reference.md",
+        "sha256": "0d727745ba27c6d053073fd924a1262b29f9b41706e24ff5e6531cad413f6026"
+      },
+      {
+        "path": "maintainer-checklist.md",
+        "sha256": "fed878b57e6a04325bc03aae8b3e0a7d95866f7b923abfeff75edbbfffc291d1"
+      },
+      {
+        "path": "official-sources.md",
+        "sha256": "29b46a9bda8fce000fa511cb1dced303bf11e6d77dff5320fcd8758f5d3c83ea"
+      },
+      {
+        "path": "operational-knowhow-index.md",
+        "sha256": "aba313c5b8b85ba4b675b1a6dc303e56e5e9a8b2299da8b149bcf721df04d158"
+      },
+      {
+        "path": "operational-knowhow.md",
+        "sha256": "d0f23b2566382fa289b41703486dc72a6de578dd969330724262ae60f0e1d8d1"
+      },
+      {
+        "path": "provenance.json",
+        "sha256": "3f9fdf781a03eee17bbcc4d0a7799cda14e20830f1af4739d877375b565b325e"
+      },
+      {
+        "path": "rubric.md",
+        "sha256": "16141471742ef0b42752e7a2e6020b42dad7617e8e29ee71cd90b1fc1aa624ad"
+      },
+      {
+        "path": "scripts/contract-selfcheck.sh",
+        "sha256": "27acfd7a3b7de0d77204974f144a9bd6105810af697460a62b2083298f471819"
+      },
+      {
+        "path": "scripts/handoff-remind.sh",
+        "sha256": "62c68a358ea1443256bb9f1aad15d7d54271b147875982f12b3614392afd4566"
+      },
+      {
+        "path": "scripts/handoff-remind.test.sh",
+        "sha256": "ae3c5305c0e289d971a61774c49ad73aeacc7a164f40c5715deb662495830dbe"
+      },
+      {
+        "path": "scripts/handoff_lifecycle.py",
+        "sha256": "3a370815c1898669afbb889c2af7f22ff2b6b325462bd74292d2a08527b95bf4"
+      },
+      {
+        "path": "scripts/harness-setup-state.sh",
+        "sha256": "2027b6845a07a89d7a6c547a6fa44adf1b8587e0ae67f8fa817b0dcc36e69ff8"
+      },
+      {
+        "path": "scripts/hook-session-start-setup.sh",
+        "sha256": "fb813c613653d4be8e982ae89503bc5410e9309abe6c7a97012c30afddcf6485"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.sh",
+        "sha256": "fb79fed4e778270c0606707197cee91044bc1a223fe7538b6c62ef530de90783"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.test.sh",
+        "sha256": "fe50edb26d5784d0fa1f3506e0dfcd0d6df6c190907ab191eda7eec83d49ef23"
+      },
+      {
+        "path": "scripts/knowhow.schema.json",
+        "sha256": "16940a31ce7be38de26420f4b7bce437bfcc3935e1c3980ccf062b5ce5d6edbc"
+      },
+      {
+        "path": "scripts/knowhow_check.py",
+        "sha256": "fc5a95f407497af8243a9b348e196ff4c95ed69e691795f443d1efb76c50a35b"
+      },
+      {
+        "path": "scripts/provenance-check.sh",
+        "sha256": "43362629085f70fb5abb0e23ddbe9d7504e36085bc48b13c58efaea5d16294b9"
+      },
+      {
+        "path": "scripts/provenance-check.test.sh",
+        "sha256": "dd3a6e713a756813e8becd521176a7a82d202777c5b50bfccdf7478c63658ca7"
+      },
+      {
+        "path": "scripts/session_ledger.py",
+        "sha256": "aa8c6ecd67a595e12106c09b09130e5d20bda1f92e8875935f94503ae6ba16d2"
+      },
+      {
+        "path": "scripts/test_handoff_lifecycle.py",
+        "sha256": "543a605be6a0eb11db6edd9fbb77b253cc539e0587338a178fed777f50b277e9"
+      },
+      {
+        "path": "scripts/test_knowhow_check.py",
+        "sha256": "967a83ac6f23c0d37e13b7577ab91bc1d23fec3945dbf1357a5dc2c8cc1b1bb6"
+      },
+      {
+        "path": "scripts/test_session_ledger.py",
+        "sha256": "2aaa8a39915ecc4a03e0101d1ccc12ef454e1b144f6530944f9972fb8219e451"
+      },
+      {
+        "path": "selection-flow.md",
+        "sha256": "3718be6511d805a597c6fee4408b3d6209ded2003673abc6b5ae3473e6cadceb"
+      },
+      {
+        "path": "step7-reviewer-procedure.md",
+        "sha256": "bcb0ac59a36f0e2d7604169e0aca39ee26300848cfa2ddff4b6398332090e1b4"
+      },
+      {
+        "path": "step8-step9-output-and-verify.md",
+        "sha256": "53111d25d83717c3434156bc193439c088e6edec8bf39c23d4fd4d7ec4e52868"
+      },
+      {
+        "path": "template.md",
+        "sha256": "ee8fa5caa209d73f1038a7aa77c77f0a6c75f44818d3434a0ead13df84e13e02"
+      }
+    ],
+    "content_hash": "7775b1777e75922d0f500b9cfd8728d2fd95d2879f450d31780c4cc4e33d4948"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "138ad2752068c5881c7bed1e06884003b02a3021f377142c446fd9b746b6810a"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-10-27",
+    "max_age_days": 30
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "a064ad1e313fcd3ae",
+    "model": "opus"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 18
+      },
+      {
+        "id": "description",
+        "score": 19
+      },
+      {
+        "id": "instructions",
+        "score": 18
+      },
+      {
+        "id": "output",
+        "score": 18
+      },
+      {
+        "id": "practicality",
+        "score": 18
+      }
+    ],
+    "score": 91,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "S3",
+        "severity": "low",
+        "location": "SKILL.md:1-278",
+        "comment": "本文 278 行・約 24,000 文字（漢字かな約 8,300 字）で 5,000 語の目安に近い。Step 8 の hook 移植の箇条（204-217）を step8-step9-output-and-verify.md か hooks-reference.md へ移す余地がある"
+      },
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": "SKILL.md:248-262",
+        "comment": "更新履歴の並びが混在（先頭 3 件は古い順、2026-11-25 以降は新しい順で、1.8.1 は 2026-11-05 の直後に入っている）。どちらかの順に揃えると読みやすい"
+      },
+      {
+        "criterion_id": "D3",
+        "severity": "low",
+        "location": "SKILL.md:233",
+        "comment": "対象の記載が無い『セットアップして』で『1 回だけ聞き返す』としているが、repo の CLAUDE.md は対象が無い依頼を通常の応答として扱い、聞き返すのは対象が明示されて依頼が曖昧な時だけとしている。わずかに食い違う"
+      },
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": "scripts/.pytest_cache/, scripts/__pycache__/",
+        "comment": "テストのキャッシュが skill のフォルダに残っている。git では無視されるが、他の repo へコピーした時に一緒に写る可能性がある"
+      }
+    ]
+  }
+}

@@ -16,9 +16,11 @@ metadata:
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査
 
 **前提**: 本 skill は次の repo 固有の配置を前提にする。判定の SoT `.claude/skills/_shared/`、reviewer 定義 `.claude/agents/readonly-reviewer.md`（無ければ手順 2 の代替）、報告の保存先 `.tmp/`（無ければ応答本文のみ）。他 repo へ移す場合はこの 3 点を差し替える。実行には bash・git・python（`python3` / `python` / `py`。無い時は JSON 系の検査を WARN にして飛ばす）・`date` と、UTF-8 のロケール（S05 の文字数は `wc -m` で数えるので、C / POSIX ロケールではバイト数になり日本語の description を誤って FAIL にする。例: `LC_ALL=en_US.UTF-8`）が要る。
-**何をするか**: 直近に変更した「ハーネス」ファイル（CLAUDE.md・`.claude/rules/**`・`.claude/skills/**`・`.claude/commands/**`・`.claude/agents/**`・`.claude/settings*.json`）だけを対象に、公式原則との適合を判定する。全体監査ではない（それはリポジトリの一括監査 skill＝`skills-audit`）。
-**判定の SoT**: `.claude/skills/_shared/anthropic-best-practices.yaml` または `.json`（取得日 `fetched`・再取得条件 `refetch_when` 付き）。本文に基準を再掲しない。SoT と本 skill の記述が食い違えば SoT を正とする。
-**実行主体**: 手順 2 の判定は、変更を行ったセッションではなく `Agent` tool で起動した別エージェントが行う（自己レビュー禁止）。呼び出し元は対象パスと SoT のパスだけを渡し、会話履歴・変更意図を渡さない。
+**何をするか**: 変更したプロジェクト指示（CLAUDE.md・AGENTS.md）、`.claude/`、`.codex/`、公式照合の観点JSON、および該当観点が指定する対象を監査する。全体の一括監査は `skills-audit` を使う。
+**公式根拠**: `.claude/skills/_shared/anthropic-principles/` に原則を項目別に保持する。機械検査は生成済み集約 JSON を読み、取得日と再取得条件も同じファイルで確認する。旧形式のみ配布された環境は手順 2 の互換経路を使う。
+**実行主体**: 手順 2 の判定は、変更を行ったセッションから分離した別エージェントが行う（自己レビュー禁止）。呼び出し元は対象と観点のパスを渡し、会話履歴・変更意図を渡さない。
+
+Job-Automate の監査では [公式照合の観点JSON](../../../issue/criteria/anthropic-best-practices-audit.json) を手順 1 の前に必ず読む。`checks[].target` が対象に一致する観点と、依頼内容に該当する観点を選ぶ。行動評価が対象の場合は `paired-evaluation` を必ず選ぶ。観点JSON自身の変更では全観点を選ぶ。該当観点があれば `python .claude/skills/review-skill/scripts/check_skill_review_consistency.py` で参照を確認し、手順 2 の依頼に観点JSONの絶対パスと観点IDを添え、各 ID の判定と根拠位置を要求する。読込不能、原則参照切れ、該当観点の未判定があれば総合 PASS にしない。
 
 ## 手順
 
@@ -28,23 +30,26 @@ metadata:
 bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh $ARGUMENTS
 ```
 
-- 引数なし: 未 commit 変更 + 直近 1 commit の変更ファイルを対象にする。git ref（例 `HEAD~3`）を渡すとその ref 以降、ファイルパスを渡すとそのファイルのみ。
+- 引数なしでは未 commit 変更と直近 1 commit の変更ファイルを対象にする。git ref（例 `HEAD~3`）を渡すとその ref 以降、リポジトリ相対パスを渡すとそのファイルのみ。無効な指定は終了コード 2 で停止し、入力を訂正する。
 - 出力は 1 行 1 検査（`CHECK <id> <PASS|WARN|FAIL> <file> <detail>`）。check id と対応する公式原則の対応表は [reference/checks.md](reference/checks.md)。
 - FAIL が 1 件でもあれば終了コード 1。FAIL は手順 2 に進む前に呼び出し元へ修正を依頼するか、修正しない理由を報告に書く（本 skill 自身は対象を編集しない）。
 - 対象 0 件と表示されたときは `git log -1 --format='%h %ci'` と `git status --short` を報告に併記する（別 session の commit で差分が先に取り込まれたケースと「本当に変更なし」を見分けるため）。
-- SoT の `fetched` が `max_age_days` を超えていれば WARN が出る。超過していたら、先に SoT の `refetch_when` 手順（各 `source` の URL を WebFetch し差分を principle 単位で反映して `fetched` を進める）を実行する。BP02 の日付の計算は GNU の `date -d` を使うので、BSD の `date`（macOS 等）では鮮度を判定できず「読めない」の WARN になる。その時は `fetched` と今日の日付を見比べて超過かどうかを手で確かめ、超過なら同じく `refetch_when` 手順を先に実行する。
+- 集約 JSON の `fetched` が `max_age_days` を超えていれば WARN が出る。超過時は `refetch_when` に従い各出典を再確認する。差分があれば更新が必要な原則を報告する。カタログの更新と集約 JSON の再生成は呼び出し元が行う。BSD の `date` などで自動判定できない場合は取得日と現在日を比較する。
 - SoT が無い場合は `CHECK BP01 FAIL` が出る。手順 2 に進まず、SoT の作成または取得（`refetch_when` 手順）を呼び出し元へ依頼して、監査 FAIL として終える。
 
 ### 2. 独立エージェント判定（変更ファイルごと）
 
-手順 1 が列挙した変更ファイル 1 件につき `Agent` を 1 本起動する（複数は同一メッセージで並列可）。`subagent_type` は `readonly-reviewer`（`.claude/agents/readonly-reviewer.md`。定義が無い環境・未読込のセッションでは `general-purpose` で起動し、prompt 冒頭に「ファイルを作成・変更・削除しない」と明記する）（リポジトリにモデル振り分け規約があればそれに従う）。渡すのは次の 4 点だけ:
+変更ファイルと該当観点の `target` の和集合を監査する。対象ファイルごとに読み取り専用の別エージェントを起動する。Claude Code では `readonly-reviewer`、Codex では実装の会話履歴を引き継がない独立セッションを使う。専用定義が無い場合は依頼の先頭で書き込み禁止を明示する。渡す情報は以下のとおり。
+
+項目別カタログがある場合は、リポジトリルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve` に `--kind` と該当観点の `principles[]` ごとの `--id` を付け、絶対パスを解決する。区分は skills、commands、agents、rules、hooks、settings、claude-md のいずれか。区分の判別ができない対象では明示 ID だけで解決する。両方を指定できない対象は独立レビュアーに対象の種別と範囲を判定させ、根拠を特定できなければ対象外または判定不能の理由を記録する。解決失敗は総合 PASS にしない。旧形式だけの環境では集約ファイルの絶対パスを渡して互換経路を記録する。
 
 ```
 対象ファイルの絶対パス:
-公式原則 SoT の絶対パス:
+該当する公式原則ファイルの絶対パス一覧（互換経路のみ集約ファイル）:
 観点の絶対パス: 本 skill の reference/checks.md（「エージェント判定の観点」節）
+該当する場合: 公式照合の観点JSONの絶対パスと適用観点ID
 出力形式: review-result/v1（下記）
-指示: 対象を Read し、SoT の principles のうち対象種別に該当するもの（skills / claude-md / memory / sub-agents / hooks / best-practices）を全件照合する。指摘には principle id と quote の逐語、対象の file:line を必ず付ける。id を付けられない指摘は出さない。correctness と明示要件に関わる gap のみ blocker/major とし、それ以外は minor/info（optional）にする。会話履歴や作成意図は与えられていない前提で、書かれている内容だけで判定する。編集はしない。
+指示: 対象と渡された原則ファイルを Read する。current_statement（無ければ statement）、applies_to、normativity、section_url を照合する。互換経路では集約ファイルから対象種別の原則を読み、sources にある出典を使う。指摘には principle id、公式出典 URL、対象の file:line を付ける。correctness と明示要件に関わる gap のみ blocker/major とし、それ以外は minor/info（optional）にする。根拠は対象と指定資料から取る。編集はしない。
 ```
 
 reviewer の出力（JSON のみ）:
@@ -58,12 +63,13 @@ reviewer の出力（JSON のみ）:
   "total": 100,
   "verdict": "PASS | FAIL",
   "must_pass_failures": ["<principle id>"],
-  "findings": [{"criterion_id": "<principle id>", "severity": "blocker|major|minor|info", "quote": "<公式 quote>", "location": "<file:line>", "comment": ""}],
-  "missing_perspectives": []
+  "findings": [{"criterion_id": "<principle id>", "severity": "blocker|major|minor|info", "source_url": "<公式出典 URL>", "location": "<file:line>", "comment": ""}],
+  "missing_perspectives": [],
+  "audit_checks": [{"id": "<観点 ID>", "verdict": "PASS | FAIL | INCOMPLETE", "location": "<file:line>", "reason": "<保留理由（INCOMPLETE のとき必須）>"}]
 }
 ```
 
-- `verdict` は blocker が 0 件で PASS。`must_pass_failures` には blocker の finding の principle id を並べる（verdict の判定は blocker の件数で行う）。score は 100 から blocker 20・major 10・minor 3 を減じた値（info は減点しない）。
+- `verdict` は blocker が 0 件で PASS。`must_pass_failures` には blocker の finding の principle id を並べる（verdict の判定は blocker の件数で行う）。score は 100 から blocker 20・major 10・minor 3 を減じ、下限を 0 とした値（info は減点しない）。
 - reviewer が JSON 以外を返した、または `review-result/v1` の必須キーを欠く場合は、その file を「判定不能」として表に載せ、同じ file だけ 1 回起動し直す。再度不正なら判定不能のまま報告し、総合は FAIL にする。
 - `Agent` の起動自体に失敗した場合は、該当 file を「判定不能（起動失敗）」とし、機械検査の結果だけを報告して総合は FAIL にする。自分で代わりに判定しない。
 - 種別ごとの必須観点（reviewer が最低限見る項目）は [reference/checks.md](reference/checks.md) の「エージェント判定の観点」。
@@ -71,13 +77,13 @@ reviewer の出力（JSON のみ）:
 ### 3. 統合（このセッションで実行）
 
 - 手順 1 の FAIL/WARN と手順 2 の JSON をそのまま並べる。判定をやり直さない・上書きしない（矛盾があれば「判定不能」と書く）。
-- 全ファイルが PASS（機械検査 FAIL 0・blocker 0）なら監査 PASS。1 件でも FAIL なら監査 FAIL とし、呼び出し元が対象を修正してから手順 1 から再実行する（本 skill 自身は対象を編集しない。監査だけを依頼された run では修正せず FAIL を報告して終える）。3 回連続 FAIL で中断し、残る指摘を issue/課題として起票する（起票先はリポジトリの規約に従う）。
-- 報告は `.tmp/harness-audit/<YYYY-MM-DD>-<short-sha>.md` に保存する（`.tmp/` が無いリポジトリでは応答本文のみ）。Write は、この報告ファイルの保存にだけ使う。
+- 機械検査の FAIL が 0 件、全対象の独立判定が PASS、かつ各選択観点 ID について対応する対象の `audit_checks` に根拠位置付きの PASS がちょうど 1 件ある場合だけ、総合 PASS とする。それ以外は総合 FAIL とし、呼び出し元が修正後に手順 1 から再実行する。本 skill は監査結果を返す。3 回連続 FAIL の残件はリポジトリの規約に従って課題として記録する。
+- 報告は応答本文で返す。利用者が保存を指定し `.tmp/` がある場合は `.tmp/harness-audit/<YYYY-MM-DD>-<short-sha>.md` に保存する。Write は、この報告ファイルの保存にだけ使う。
 
 ## 使用例とエッジケース
 
 - 例: ユーザーが「skill を 1 本書いたので公式準拠を確認して」と言う。→ 手順 1 が未 commit の変更 1 件を列挙し、機械検査は FAIL 0・WARN 1。→ 手順 2 で別エージェントが blocker 0・major 1 を返す。→ 総合は PASS とし、major の principle id と file:line を表に載せて報告する。
-- 例外: 対象が 0 件のときは手順 1 の記述どおり `git log` と `git status` を併記する。変更が `.claude/` 外だけなら「対象外」と報告して終える。
+- 例外: 変更ファイルと該当観点の対象がともに 0 件のときは、手順 1 の記述どおり `git log` と `git status` を併記する。
 - 例外: 機械検査が FAIL のまま reviewer が blocker 0 を返した場合は、判定を上書きせず総合 FAIL とする。
 
 ## 出力形式
@@ -88,6 +94,8 @@ reviewer の出力（JSON のみ）:
 | id | 結果 | file | detail |
 ## エージェント判定
 | file | score | verdict | blocker | major | 主な finding（blocker → major の順に最大 2 件・principle id + file:line） |
+## 適用した公式照合観点
+| 観点 ID | 対象 | 判定 | 根拠位置 | 保留理由 |
 ## 総合: PASS|FAIL（修正が必要な項目の一覧）
 ```
 

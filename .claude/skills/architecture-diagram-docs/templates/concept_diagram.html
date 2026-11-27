@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>（概念の名前）の図</title>
+<!-- 引いた file の一覧 (repo 相対の path。読んだ commit を @ で付ける。行番号は書かない)。検査 script の E3 が実在と追跡を見る -->
+<meta name="diagram-sources" content="path/to/source.py@0000000;docs/path/to/spec.md">
+<style>
+/* 色の token。対象 (系) ごとの色を page 全体で固定する。dark は 2 か所 (OS の設定と data-theme) で同じ値 */
+:root {
+  --bg: #f7f8f9; --card: #ffffff; --fg: #172b4d; --muted: #505f79; --line: #c1c7d0; --edge: #626f86;
+  --a: #0c66e4; --a-bg: #e9f2ff;
+  --b: #1f845a; --b-bg: #dcfff1;
+  --bad: #c9372c; --bad-bg: #ffeceb;
+  --neutral-bg: #f1f2f4; --tab-active: #0c66e4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d2125; --card: #22272b; --fg: #dee4ea; --muted: #9fadbc; --line: #454f59; --edge: #8c9bab;
+    --a: #579dff; --a-bg: #092957; --b: #4bce97; --b-bg: #133527; --bad: #f87168; --bad-bg: #42221f;
+    --neutral-bg: #2c333a; --tab-active: #579dff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d2125; --card: #22272b; --fg: #dee4ea; --muted: #9fadbc; --line: #454f59; --edge: #8c9bab;
+  --a: #579dff; --a-bg: #092957; --b: #4bce97; --b-bg: #133527; --bad: #f87168; --bad-bg: #42221f;
+  --neutral-bg: #2c333a; --tab-active: #579dff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.7;
+  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.2rem; margin: 8px 0 4px; }
+.meta, .cap { color: var(--muted); font-size: .85rem; }
+code { font-family: Consolas, monospace; font-size: .85em; background: var(--neutral-bg); padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .85rem; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 2px solid; display: inline-block; vertical-align: -2px; }
+.sw.a { border-color: var(--a); background: var(--a-bg); } .sw.b { border-color: var(--b); background: var(--b-bg); }
+[role="tablist"] { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin: 16px 0 0; }
+[role="tab"] { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .92rem;
+  padding: 8px 12px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+[role="tab"][aria-selected="true"] { color: var(--tab-active); border-bottom-color: var(--tab-active); font-weight: 600; }
+[role="tab"]:focus-visible { outline: 2px solid var(--tab-active); outline-offset: 2px; }
+[role="tabpanel"][hidden] { display: none; }
+.fig { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; }
+.fig svg { display: block; width: 100%; min-width: 720px; height: auto; }
+svg text { fill: var(--fg); font-size: 13px; font-family: inherit; }
+svg .ts { font-size: 11px; fill: var(--muted); }
+svg .th { font-size: 14px; font-weight: 700; }
+svg .n { fill: var(--card); stroke: var(--edge); stroke-width: 1.5; }
+svg .n.a { fill: var(--a-bg); stroke: var(--a); } svg .n.b { fill: var(--b-bg); stroke: var(--b); }
+svg .n.bad { fill: var(--bad-bg); stroke: var(--bad); }
+svg .n.dash { stroke-dasharray: 5 4; }   /* 点線 = 未確認・推定・想定だけに使う */
+svg .e { fill: none; stroke: var(--edge); stroke-width: 1.6; marker-end: url(#ah); }
+svg .e.dash { stroke-dasharray: 5 4; }
+svg .ahd { fill: var(--edge); }
+.decision { border-left: 4px solid var(--a); background: var(--a-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+.src { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
+</style>
+</head>
+<body>
+<!-- 矢印の形 (全図で共用)。表示しない svg なので aria-hidden -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0 0L10 5L0 10z"/></marker></defs>
+</svg>
+<main>
+<h1>（概念の名前）</h1>
+<p class="meta">as of YYYY-MM-DD / 実装は commit <code>0000000</code> の source を読んだ内容。作成: （生成主体。AI なら AI と書く）。正本: <code>docs/...</code></p>
+<div class="card">
+  <p><b>この page で答える問い</b>: （1 文）。読み手: （役割）。</p>
+  <div class="legend" aria-label="凡例">
+    <span><i class="sw a"></i>（系 A）</span><span><i class="sw b"></i>（系 B）</span>
+    <span>実線 = 確かめた事実 / 点線 = 未確認・推定・想定</span>
+  </div>
+</div>
+
+<div role="tablist" aria-label="図の種類">
+  <button role="tab" id="t-rel" aria-controls="p-rel">部品の関係図</button>
+  <button role="tab" id="t-flow" aria-controls="p-flow">データの流れ</button>
+  <button role="tab" id="t-chart" aria-controls="p-chart">処理の流れ</button>
+  <button role="tab" id="t-dec" aria-controls="p-dec">決定</button>
+</div>
+
+<section role="tabpanel" id="p-rel" aria-labelledby="t-rel">
+<h2>部品の関係図</h2>
+<div class="fig">
+<svg viewBox="0 0 960 200" role="img" aria-labelledby="f1-t f1-d">
+  <title id="f1-t">（図の種類と範囲: 例「部品の関係図: backend の中」）</title>
+  <desc id="f1-d">（図の要点を文で: 何が何に何の形で渡すか）</desc>
+  <rect class="n a" x="40" y="60" width="220" height="70" rx="8"/><text class="th" x="150" y="90" text-anchor="middle">部品 A</text><text class="ts" x="150" y="112" text-anchor="middle">[種類: 技術] 短い説明</text>
+  <rect class="n b" x="700" y="60" width="220" height="70" rx="8"/><text class="th" x="810" y="90" text-anchor="middle">部品 B</text><text class="ts" x="810" y="112" text-anchor="middle">[種類: 技術] 短い説明</text>
+  <path class="e" d="M260 95 H696"/><text class="ts" x="478" y="86" text-anchor="middle">何を送る (通信の形: HTTP 等)</text>
+</svg>
+</div>
+<p class="cap">図 1. （caption を図より先に書く。根拠: <code>path/to/source.py:123</code> (commit 0000000)）</p>
+</section>
+
+<section role="tabpanel" id="p-flow" aria-labelledby="t-flow">
+<h2>データの流れ</h2>
+<div class="fig">
+<svg viewBox="0 0 960 160" role="img" aria-labelledby="f2-t f2-d">
+  <title id="f2-t">（データの流れ: 例「依頼から応答まで」）</title>
+  <desc id="f2-d">（順番に: 1 で何が、2 で何が…）</desc>
+  <rect class="n" x="40" y="50" width="200" height="56" rx="6"/><text x="140" y="83" text-anchor="middle">1. 入力</text>
+  <rect class="n a" x="380" y="50" width="200" height="56" rx="6"/><text x="480" y="83" text-anchor="middle">2. 処理</text>
+  <rect class="n dash" x="720" y="50" width="200" height="56" rx="6"/><text x="820" y="76" text-anchor="middle">3. 出力</text><text class="ts" x="820" y="94" text-anchor="middle">（推定の例: 点線）</text>
+  <path class="e" d="M240 78 H376"/><path class="e dash" d="M580 78 H716"/>
+</svg>
+</div>
+<p class="cap">図 2. （caption）</p>
+</section>
+
+<section role="tabpanel" id="p-chart" aria-labelledby="t-chart">
+<h2>処理の流れ</h2>
+<div class="fig">
+<svg viewBox="0 0 960 220" role="img" aria-labelledby="f3-t f3-d">
+  <title id="f3-t">（処理の流れ: 判定の分かれ道）</title>
+  <desc id="f3-d">（条件と、それぞれの行き先を文で）</desc>
+  <rect class="n" x="380" y="16" width="200" height="36" rx="18"/><text x="480" y="39" text-anchor="middle">始まり</text>
+  <path class="e" d="M480 52 V70"/>
+  <polygon class="n a" points="480,72 580,108 480,144 380,108"/><text x="480" y="112" text-anchor="middle">条件?</text>
+  <path class="e" d="M580 108 H690"/><text class="ts" x="600" y="100">はい</text>
+  <rect class="n" x="694" y="88" width="160" height="40" rx="6"/><text x="774" y="113" text-anchor="middle">行き先 1</text>
+  <path class="e" d="M480 144 V170"/><text class="ts" x="488" y="162">いいえ</text>
+  <rect class="n bad" x="400" y="172" width="160" height="40" rx="6"/><text x="480" y="197" text-anchor="middle">行き先 2</text>
+</svg>
+</div>
+<p class="cap">図 3. （caption）</p>
+</section>
+
+<section role="tabpanel" id="p-dec" aria-labelledby="t-dec">
+<h2>決定</h2>
+<div class="decision"><b>（題・状態: 提案 / 採用 / 置き換え済み（置き換え先））</b>
+背景と問題 (2〜3 文)。採った案と理由 ("…を採った。理由: …")。結果 (良い面と悪い面)。影響する部品 (図 1 の要素名)。決めた人と日付。</div>
+<table style="border-collapse:collapse;width:100%;font-size:.9rem" aria-label="検討した案">
+  <thead><tr><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">案</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">良い面</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">悪い面</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">採否</th></tr></thead>
+  <tbody>
+    <tr><td style="padding:4px">案 A</td><td style="padding:4px">（評価した事実だけ。評価していなければ「未評価」）</td><td style="padding:4px"></td><td style="padding:4px">採用</td></tr>
+    <tr><td style="padding:4px">案 B</td><td style="padding:4px"></td><td style="padding:4px"></td><td style="padding:4px">不採用</td></tr>
+  </tbody>
+</table>
+</section>
+
+<div class="src">出典: （正本の docs・source の path と commit、外部の URL）。ドリフト検知: （何が変わったらこの図を直すか）。</div>
+</main>
+<script>
+/* タブの切替だけ。外から何も読まない (検査 script の E1)。JS が無い時は全 panel が見える */
+(function () {
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    function show(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(t.getAttribute('aria-controls'));
+        if (p) p.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t, false); });
+      t.addEventListener('keydown', function (ev) {
+        var j = ev.key === 'ArrowRight' ? (i + 1) % tabs.length : ev.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+          : ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : null;
+        if (j !== null) { ev.preventDefault(); show(tabs[j], true); }
+      });
+    });
+    var start = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    show(start && tabs.indexOf(start) >= 0 ? start : tabs[0], false);
+  });
+})();
+</script>
+</body>
+</html>

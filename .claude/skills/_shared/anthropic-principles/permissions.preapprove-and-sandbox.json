@@ -1,0 +1,26 @@
+{
+  "id": "permissions.preapprove-and-sandbox",
+  "category": "permissions",
+  "source": "best-practices",
+  "section": "Configure permissions",
+  "statement": "確認の手間を減らすには、信頼できるツールを /permissions で事前承認し、/sandbox で sandbox 内のコマンドを確認無しで実行させる。",
+  "quote": "pre-approve the tools you trust with `/permissions`",
+  "check": "頻出の読み取り系コマンドは allow に入れ、確認プロンプトの多発を避けている（任意）",
+  "verified": false,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/permission-modes#common-setups",
+  "current_statement": "確認頻度を下げるには、信頼できる操作を許可ルールで事前承認する。対応環境では Bash サンドボックスの自動許可も使える。deny とコマンド内容を指定した ask は引き続き適用される。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/sandboxing#auto-allow-mode"
+  ]
+}

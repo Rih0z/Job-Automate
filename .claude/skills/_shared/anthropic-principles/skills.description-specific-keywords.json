@@ -1,0 +1,29 @@
+{
+  "id": "skills.description-specific-keywords",
+  "category": "skills",
+  "source": "skill-authoring",
+  "section": "Writing effective descriptions",
+  "statement": "description は具体的に書き、何をするかと、いつ使うかの具体的な trigger・文脈の両方を入れる。利用者が自然に言う語を入れ、『文書を手伝う』のような曖昧な書き方は避ける。Claude は 100 を超える skill の中から description で選ぶ。",
+  "quote": "Be specific and include key terms. Include both what the Skill does and specific triggers/contexts for when to use it.",
+  "check": "description に対象（ファイル形式・領域名）と利用者が言う trigger 語が入り、曖昧な一般語だけで書かれていない",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "review-skill",
+    "skill-authoring-guide",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code",
+    "api",
+    "claude-ai"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#writing-effective-descriptions",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/skills#skill-not-triggering"
+  ],
+  "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+}

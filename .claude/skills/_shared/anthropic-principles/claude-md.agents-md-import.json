@@ -1,0 +1,23 @@
+{
+  "id": "claude-md.agents-md-import",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "AGENTS.md",
+  "statement": "AGENTS.md があるリポジトリでは、CLAUDE.md に @AGENTS.md を書いて取り込む（言葉で『AGENTS.md を読め』と書くだけでは Claude が開くとは限らない）。@AGENTS.md の import は二重読み込みにならない。",
+  "quote": "Keeping the import never makes Claude read `AGENTS.md` twice",
+  "check": "移植・生成先に AGENTS.md がある場合、CLAUDE.md に @AGENTS.md がある",
+  "verified": true,
+  "used_by": [
+    "agent-harness-bootstrap",
+    "harness-setup-review",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools",
+  "current_statement": "ネイティブに読まれない構成では隣接する CLAUDE.md から @AGENTS.md を取り込める。Windows の共同作業者がいる場合はシンボリックリンクより import が案内されている。"
+}

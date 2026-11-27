@@ -1,0 +1,23 @@
+{
+  "id": "authoring.evaluations-first",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Build evaluations first",
+  "statement": "長い文書を書く前に評価を作る。skill 無しで Claude が失敗する点から最低 3 シナリオを作り、skill の有無で比較する（Claude Code では skill-creator の evals や plugin eval で自動化できる）。",
+  "quote": "Create evaluations BEFORE writing extensive documentation",
+  "check": "skill ごとに最低 3 件の評価シナリオと、skill 無し baseline との比較記録がある",
+  "verified": true,
+  "used_by": [
+    "skills-audit",
+    "skill-authoring-guide",
+    "review-skill",
+    "harness-compliance-audit"
+  ],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-10-27",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first"
+}
