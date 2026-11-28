@@ -1,6 +1,6 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-11-27",
+  "updated": "2026-11-28",
   "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連 finding の id の配列。無ければ []。新しい finding に無いと git commit の前に pre-git-ledger-gate.sh の check-new が止める）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
@@ -868,7 +868,7 @@
       "principles": [],
       "severity": "Medium",
       "status": "backlog",
-      "note": "候補: hooks の onFailure: \"block\"（hook 自体の失敗時にも block）・PostToolBatch など新イベント・skills の disallowed-tools / skillOverrides / allowManagedPermissionRulesOnly・/doctor prompt-audit・auto mode が既定になった点。あわせて、現行 docs に同等根拠が見つからず verified:false にした 6 件（claude-md.emphasis-single-line は現行 docs が強調の追加を勧めない方向に変わった / claude-md.treat-like-code / claude-md.compaction-instructions / permissions.preapprove-and-sandbox / workflow.explore-plan-code / workflow.self-contained-spec）の採否は main が決める。path-scoped rules が Write / Edit でも読み込まれる仕様に変わったため、本 repo の rules 運用への影響も確認する 2026-11-12 の棚卸し: anthropic-best-practices.json の fetched が 2026-10-27・max_age_days 30 で、2026-11-26 に期限が切れる。期限前の再取得のときに新設原則の取り込みと verified:false 6 件の採否を一緒に行う。",
+      "note": "候補: hooks の onFailure: \"block\"（hook 自体の失敗時にも block）・PostToolBatch など新イベント・skills の disallowed-tools / skillOverrides / allowManagedPermissionRulesOnly・/doctor prompt-audit・auto mode が既定になった点。あわせて、現行 docs に同等根拠が見つからず verified:false にした 6 件（claude-md.emphasis-single-line は現行 docs が強調の追加を勧めない方向に変わった / claude-md.treat-like-code / claude-md.compaction-instructions / permissions.preapprove-and-sandbox / workflow.explore-plan-code / workflow.self-contained-spec）の採否は main が決める。path-scoped rules が Write / Edit でも読み込まれる仕様に変わったため、本 repo の rules 運用への影響も確認する 2026-11-12 の棚卸し: anthropic-best-practices.json の fetched が 2026-10-27・max_age_days 30 で、2026-11-26 に期限が切れる。期限前の再取得のときに新設原則の取り込みと verified:false 6 件の採否を一緒に行う。 2026-11-28 追加: 次の記述も原則ファイルに引用が無い。tool-and-description-rules.json の TD-02 の設定名 skillListingMaxDescChars、TD-06 の『user-invocable: false でも description は context に残る』、TD-10 の『パラメータ名を曖昧にしない（user でなく user_id）』、TD-04 の『発動しすぎる時に description を具体的にする』の出典の節。公式 skills ページの節『When a synced skill name matches another command』（名前の照合で大文字小文字・空白・不可視文字を無視し、全角・ダッシュの異体字を普通の文字として扱う。skill_roster_check.py の照合の鍵の根拠）。カタログの取得日は 2026-10-27 で max_age_days=30 を過ぎている（harness_check の BP02）。取り直す時にまとめて原則に足す。 2026-11-28 追加 2: skills-audit の SKILL.md:52 は予算の確かめ方を『/context か /doctor』と書き、規則 JSON の FM-5 は『/doctor か /skill-doctor』と書く。/context の根拠を原則に足すか、SKILL.md を FM-5 にそろえる（skill の変更なので review-skill が要る）。",
       "priority": "P1",
       "reviewed": "2026-11-12",
       "related": [
@@ -984,7 +984,7 @@
       ],
       "severity": "Medium",
       "status": "backlog",
-      "note": "移設前の表記: 優先度「Medium」/ 状態「open / backlog」/ 原則列「`hooks.deterministic-zero-exceptions`」。候補: `review-gate/SKILL.md` が定めるコミットメッセージ規約 `review-gate:<stage> PASS <score>` を commit 直前の hook で検査する（該当工程の行が無ければ block）。誤検出（docs のみの変更・規約導入前のコミット）の除外条件を先に決める必要がある。次のフル判定スイープ（四半期）で再検討。それまでは `review-gate/SKILL.md` の「強制の限界」の表記で運用する。**関連 (2026-09-14 追加)**: レビュー結果自体（観点別合否・出典URL・要約）の永続化は `review-record/v1`（`.claude/skills/_shared/review-record.schema.json` + `.claude/review-history/`）で対応済み（`research-deliverable-review`/`source-verification-scan`/`staged-investigation-workflow` に導入）。本CR-12が指す「工程順序の通過そのものの機械的検査」は別課題として残る。`review-gate` が同機構を採用する場合は同じスキーマ・スクリプトをそのまま流用できる",
+      "note": "移設前の表記: 優先度「Medium」/ 状態「open / backlog」/ 原則列「`hooks.deterministic-zero-exceptions`」。候補: `review-gate/SKILL.md` が定めるコミットメッセージ規約 `review-gate:<stage> PASS <score>` を commit 直前の hook で検査する（該当工程の行が無ければ block）。誤検出（docs のみの変更・規約導入前のコミット）の除外条件を先に決める必要がある。次のフル判定スイープ（四半期）で再検討。それまでは `review-gate/SKILL.md` の「強制の限界」の表記で運用する。**関連 (2026-09-14 追加)**: レビュー結果自体（観点別合否・出典URL・要約）の永続化は `review-record/v1`（`.claude/skills/_shared/review-record.schema.json` + `.claude/review-history/`）で対応済み（`research-deliverable-review`/`source-verification-scan`/`staged-investigation-workflow` に導入）。本CR-12が指す「工程順序の通過そのものの機械的検査」は別課題として残る。`review-gate` が同機構を採用する場合は同じスキーマ・スクリプトをそのまま流用できる 2026-11-28: review-gate のコミットの行は、profiles を持つ観点定義（design）では `review-gate:<stage>(<profile>) PASS <score>` の形になった（CR-70）。hook で検査する時はこの形も受け付ける。",
       "priority": "P2",
       "reviewed": "2026-11-12",
       "related": [
@@ -1419,7 +1419,7 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P2",
-      "note": "2026-11-26: 統一ルール JSON と原則を追加し、CLAUDE.md・AGENTS.md・skill-authoring-guide から参照させた。次の一手: この repo の 68 skill を TD-03〜TD-07 で棚卸しし、重なる skill の統合案を別エージェントのレビューにかける（書き換えた skill ごとに review-skill が要るため、範囲を決めてから着手する）。 2026-11-26 の追加の依頼（原文）: 『korega job automate nogenjou naze kounattanoka damenoinatta riyuu wo rebyu- skills nimokumikonde』（別 session の棚卸しの資料〈対象 repo の .tmp/skill_inventory/current_state.md〉を添えて）、『job automate wo cllose sita delirekutorinde hannyou tekini saitekika dekiruyounakouzou json rebyu- skills wo totonoetehosii test de 〈別のローカル repo〉 foruda no skills wo kaizennsitehosii』。対応: 劣化の原因を tool-and-description-rules.json の failure_modes に記録し、skills-audit に一覧全体の検査（skill_roster_check.py）を足す。設計 .tmp/plans/2026-11-26-skill-roster-check.md。 依頼の原文は、ローカルのパスと別のローカル repo の名前だけ伏せた。 2026-11-26 利用者の判断（AskUserQuestion の回答）: 一覧全体の検査の設計が design ゲートで 3 回 FAIL（60・65・70 点）したため相談し、『直して 4 回目へ』を選んだ。claude.ai から同期された古い skill の写しは『最新版に上げ直す』を選んだ（zip は試験対象の skill を直した後に作り、アップロードは利用者が行う）。試験対象の skill を直す作業は、検査の結果を根拠に、試験対象の issue の運用に従う別の計画で行う。",
+      "note": "2026-11-26: 統一ルール JSON と原則を追加し、CLAUDE.md・AGENTS.md・skill-authoring-guide から参照させた。次の一手: この repo の 68 skill を TD-03〜TD-07 で棚卸しし、重なる skill の統合案を別エージェントのレビューにかける（書き換えた skill ごとに review-skill が要るため、範囲を決めてから着手する）。 2026-11-26 の追加の依頼（原文）: 『korega job automate nogenjou naze kounattanoka damenoinatta riyuu wo rebyu- skills nimokumikonde』（別 session の棚卸しの資料〈対象 repo の .tmp/skill_inventory/current_state.md〉を添えて）、『job automate wo cllose sita delirekutorinde hannyou tekini saitekika dekiruyounakouzou json rebyu- skills wo totonoetehosii test de 〈別のローカル repo〉 foruda no skills wo kaizennsitehosii』。対応: 劣化の原因を tool-and-description-rules.json の failure_modes に記録し、skills-audit に一覧全体の検査（skill_roster_check.py）を足す。設計 .tmp/plans/2026-11-26-skill-roster-check.md。 依頼の原文は、ローカルのパスと別のローカル repo の名前だけ伏せた。 2026-11-26 利用者の判断（AskUserQuestion の回答）: 一覧全体の検査の設計が design ゲートで 3 回 FAIL（60・65・70 点）したため相談し、『直して 4 回目へ』を選んだ。claude.ai から同期された古い skill の写しは『最新版に上げ直す』を選んだ（zip は試験対象の skill を直した後に作り、アップロードは利用者が行う）。試験対象の skill を直す作業は、検査の結果を根拠に、試験対象の issue の運用に従う別の計画で行う。 2026-11-27 利用者の判断と依頼: 一覧全体の検査の設計は 6 回 FAIL の後に『2 段に分ける』を選んだ。設計の観点（review-gate の design.json）がサーバー前提でローカルの CLI と矛盾していることについて『観点を直してから審査』を選んだ。続く依頼（原文）: 『rebyu-nokikounimujunnhanai?』『reigaino sikumiwo torikonde mata konoskilsl rebyu- no mujunn reigainotukurikatanituite hokano besutopuurekutelisu sinnsa reb yu- skills nimo hanneisasedte』。計画 .tmp/plans/2026-11-27-review-gate-design-profiles.md と .tmp/plans/2026-11-27-shared-review-conflict-policy.md。 2026-11-28 利用者の依頼（原文）: 『mujunntenn oyobi 〈別のローカル repo〉 delirekutorin wo unneis uru uedemieta reigaiw otorikonnde』（別のローカル repo の名前は伏せた。運用で見えた矛盾と例外を共通の決まりの observed_conflicts・exception_catalog に一般化して取り込む。計画 .tmp/plans/2026-11-27-shared-review-conflict-policy.md）。 2026-11-28: 一覧全体の検査の 1 段目を実装した（skills-audit 1.3.0 のステップ 0 と scripts/skill_roster_check.py、規則 JSON に TD-13〜16・failure_modes FM-1〜6・roster_checks・roster_scopes、provenance に shared-tool-and-description-rules）。設計は review-gate の local-cli で PASS 84、テスト（108 件）は PASS 88、Green で全件通過。〈別のローカル repo〉で試し、内部の番号の当たり 11 件（誤検出 0）、写し 10 件と skill の写し 6 件を検出した。次の一手: 2 段目（用途の重なりの材料と書き方のそろいの内訳）を別の設計で行う。〈別のローカル repo〉の skill の整理は、その repo の計画 v4（利用者の判断待ち: 用途の重なる skill の群の統合）に従う。 2026-11-28 追記（ゲートの結果）: 設計は版 12 で design ゲート 9 回目 PASS 89、実装は実装ゲート 4 回目 PASS 88（1〜3 回目は 79・76・78 で FAIL。指摘はどれも実在の欠陥で、テストを先に足して直した。Red と Green の記録は .tmp/review-profiles/roster-tdd-evidence.md）。テストは 122 件。残した low: (1) --out の制限が移植元の _shared/ を覆わない（clone を target の外に置いた時）、(2) --out に target のディレクトリそのものを渡すと 3（2 が意図）、(3) skill の hash が link の先を上限なしにたどる、(4) 読めない項目の hash が空文字で R03 の同・違を誤りうる、(5) 実体と link が逆の写しで相対パスの集合が違い differs になりうる、(6) roster_checks の id の重複を検査しない、(7) internal error の 1 行で \r を置き換えない、(8) walk_files の走査の重複と _make_entry の引数の多さ。利用者の判断待ち: R10 の copy_same は review-conflict-policy.json の candidate の sanctioned-port-copy と中身が同じで、active への格上げは承認制（権限の検査が自己承認として止めた）。 2026-11-28 追記 2: R10 の copy_same は、利用者の判断が出るまで規則 JSON の重さを warn にした（info に下げるのは sanctioned-port-copy の格上げの後）。design ゲート 9 回目の test_strategy の medium も残る: text 形式の 2 行目・--out の OSError の終了コード 3・浅い場所の parents[4] の分岐・終了コード 2 の標準エラーにパスが無いことが、テスト戦略に無いか未検証。テスト工程のゲート（PASS 88）が見たのは最初の 106 件で、後で足した 16 件は実装ゲートだけが見た。 2026-11-28 追記 3（ステップ 0 の通しの試行）: 〈別のローカル repo〉に --home 付きで script を実行し、audit-prompt.md の一覧全体のレビューを別エージェントで 1 回通した。返す形（overlaps・r04_not_internal・other）どおりに返り、棚卸しの重なりの 6 行のうち 5 行を拾い（残る 1 行は走査の範囲外の別 repo との二重で、scope_note のとおり）、棚卸しに無い重なり 5 組を足した。R04 の当たりはすべて内部の識別子（誤検出 0）。R03 で synced を含む 25 件は、棚卸しの古い写し 15 件 + personal と synced の 1 件 + 同期の 2 つの束の間の 9 件で、数える範囲の違いと説明がついた。R04 が拾わない内部の識別子（英字の規則名、条番号の後の英字、別 skill の Phase 番号）があり、2 段目か R04 の patterns の追加で扱う。",
       "related": [
         "CR-02",
         "CR-11",
@@ -1442,6 +1442,37 @@
         "CR-68",
         "CR-37",
         "CR-48"
+      ]
+    },
+    {
+      "id": "CR-70",
+      "date": "2026-11-28",
+      "finding": "review-gate の設計の観点（criteria/design.json）がサーバー・公開 API・並行編集を前提にしており、ローカルの検査 CLI の設計に当てると観点の 4 割が N/A になり、残りに重みが偏って design ゲートが 7 回 FAIL した（60・65・70・70・77・75・73 点）。直す計画も 4 回 FAIL した後、利用者の判断で仕組みを小さくし、範囲を決めたレビューで PASS した。design.json に対象の種類（profile: service・local-cli）を足し、例外の作り方を .claude/skills/_shared/review-conflict-policy.json に共通の参照として置いた（KH-0012）。利用者の依頼（原文。別のローカル repo の名前は伏せた）: 『rebyu-nokikounimujunnhanai?』『reigaino sikumiwo torikonde mata konoskilsl rebyu- no mujunn reigainotukurikatanituite hokano besutopuurekutelisu sinnsa reb yu- skills nimo hanneisasedte』『mujunntenn oyobi 〈別のローカル repo〉 delirekutorin wo unneis uru uedemieta reigaiw otorikonnde』。利用者の判断: 『観点を直してから審査』『仕組みを小さくして通す』。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "計画 .tmp/plans/2026-11-28-review-profiles-and-exceptions.md（v7）。範囲外として残すもの: (1) 他の工程（spec・test・implementation・release）の criteria の profile 化と legacy の N/A の移行、service の移行中の除外 4 件（info_and_secrets・cli_contract_env・defaults_and_assumptions・side_effect_safety）の解消。(2) design.json の構造の規則（profile_rules）を常設の検査 script にすること（TDD の手順で別に作る。今回は .tmp の使い捨ての検査で確かめた）。(3) check 単位の種類分け。(4) CLAUDE.md の矛盾の段落の provenance 要素の登録（移植の雛形の文面）。(5) exception_catalog の candidate 6 件の受け持ち先の実装（一覧全体の検査ができたら external-managed-copy・link-reference・sanctioned-port-copy の受け持ち先になる）と、記録しなかった型（documented-non-adoption・generated-artifact・統合で検証を移す型・誤検出の時に検査を外すスイッチ）。(6) single-session-tdd に profile を宣言する一文を足すこと。(7) stop-ai-slop-jp の conflict_policy は third-party の skill にこの repo が後から足したもので、無改変の前提と食い違う。vendored の範囲から外すかを決める。 2026-11-28 review-skill（review-gate 92 点 PASS）の残りの指摘で、次に review-gate を直す時に扱うもの: (a) 手順 4 の括弧書き「profile ごとの合計 100」が、直後の承認制の項と並んで、その場で weight を変えてよいと読める（承認制の項を参照する形にする）。(b) 「観点定義に無い指摘は missing_perspectives だけに書く」が profiles を持つ時だけの範囲に入っている（全工程の依頼文に移す）。(c) 確定を保留する閾値 30 の根拠を書く。",
+      "related": [
+        "CR-68",
+        "CR-69",
+        "CR-12"
+      ]
+    },
+    {
+      "id": "CR-71",
+      "date": "2026-11-28",
+      "finding": "harness-compliance-audit の機械検査に 2 つの不具合がある。(1) harness_check.sh の S05 が description+when_to_use の文字数を多く数える（agent-harness-bootstrap を 1661 と数えるが、skill_roster_check.py と別エージェントの数えでは 735。日本語をバイト数で数えている疑い）。TD-02 の 1,536 の判定を誤らせ、WARN が誤って出る。(2) 回帰テスト test_fm_get.sh:204 が別の skill（review-ops）の description を固定の文字列で照合していて、その skill を別の作業で直すと FAIL する。",
+      "principles": [
+        "skills.listing-budget",
+        "verification.gate-strength"
+      ],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "note": "2026-11-28 に公式準拠監査の実行中に見つけた。次の一手: charlen の実装を確かめ、UTF-16 か code point で数えるよう直す（TDD の手順。skill_roster_check.py の数え方〈UTF-16、末尾の改行を数えない〉とそろえる）。test_fm_get.sh は固定の文字列の代わりに試験用の skill をテストの中で作る。",
+      "related": [
+        "CR-68"
       ]
     }
   ],

@@ -1,13 +1,13 @@
 ---
 name: skills-audit
-description: "Audit custom skills against Anthropic best practices via subagents and tier each GOOD/MIGRATE/IMPROVE/SPLIT. Use /skills-audit [name] for a batch audit (一括点検、品質監査). Use review-skill to score a single skill."
+description: "Audits custom skills against Anthropic best practices via subagents and tiers each GOOD/MIGRATE/IMPROVE/SPLIT; a full audit also checks the whole roster (duplicate names, listing cost, internal IDs, stale copies). Use /skills-audit [target=PATH] [name] for a batch audit (一括点検、品質監査、一覧全体の点検). Use review-skill to score a single skill."
 disable-model-invocation: true
-allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills)
-argument-hint: "[skill-name or blank for all]"
+allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills) Bash(python .claude/skills/skills-audit/scripts/skill_roster_check.py *)
+argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.2.0
-  history: "1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.3.0
+  history: "1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit
@@ -15,19 +15,21 @@ metadata:
 > **本スキルは各 skill ファイルの監査を Agent ツールで別エージェントに独立実行させる。現在のセッションでは各ファイルを直接読み込んで採点しない（self-review 禁止）。**
 > 呼び出し元セッションの会話履歴・実装意図・設計判断は監査エージェントに渡さない。監査は対象ファイルの内容のみを根拠とする proof-by-presence（実際に Read した記述への具体的言及）で行う。
 
-対象: $ARGUMENTS (省略時は全スキルを監査)
+対象: $ARGUMENTS (省略時は全スキルを監査)。先頭が `target=PATH` なら、その PATH のリポジトリを監査の対象にし、残りを skill 名として扱う。無ければ現在のリポジトリ
 
 ## 前提
 
 - 基準は `.claude/skills/_shared/anthropic-principles/` と `.claude/skills/_shared/scripts/anthropic_catalog.py`。旧形式だけが配布された環境では `anthropic-best-practices.json` を使う
 - `.claude/agents/readonly-reviewer.md`（書き込みツールを持たない監査用 agent）があると望ましい（無くても下記 fallback で動く）
 - Agent ツールが使える環境であること
-- 他リポジトリの対象を監査する場合も、基準と解決スクリプトは本スキルの移植元にあるものを使う
+- 他リポジトリの対象を監査する場合も、基準と解決スクリプトは本スキルの移植元にあるものを使う（例: 移植元を対象の `.setup-automate/` に clone し、その中で `/skills-audit target=..`）
+- ステップ 0 の script は Python 3.8 以上の標準ライブラリだけで動く（確かめたのは Windows の 3.11）。Python が無ければステップ 0 を飛ばし、報告の冒頭に「一覧全体の検査は未実施（Python が無い）」と書く
 
 ## 参照ファイル
 
-- [references/criteria.md](references/criteria.md): 基準チェックリスト（1〜4）と判定区分の閾値・優先順位。本スキル内の唯一の正本
-- [references/audit-prompt.md](references/audit-prompt.md): 監査エージェントへ渡すプロンプトのテンプレートと出力形式
+- [references/criteria.md](references/criteria.md): 基準チェックリスト（1〜5。5 は一覧全体）と判定区分の閾値・優先順位。本スキル内の唯一の正本
+- [references/audit-prompt.md](references/audit-prompt.md): 監査エージェントへ渡すプロンプトのテンプレートと出力形式（1 件ずつの監査と、ステップ 0 の一覧全体のレビュー）
+- [scripts/skill_roster_check.py](scripts/skill_roster_check.py): 一覧全体の機械検査（ステップ 0）。検査の重さと params の正本は `.claude/skills/_shared/tool-and-description-rules.json` の `roster_checks`、劣化の原因は同じファイルの `failure_modes`
 
 ## 使用例
 
@@ -39,13 +41,24 @@ metadata:
 
 **現在のセッション（この監査スキルを起動した側）が行うのは、対象ファイルの検出・Agent ツールへの dispatch・結果の統合のみ。個々の skill/command ファイルの内容を読み込んで自ら採点することはしない。**
 
+### ステップ0: 一覧全体の検査（skill 名を指定しない全体の監査の時だけ）
+
+1件ずつの監査では、同名の重複・一覧の費用・写しの食い違いが見えない（規則 JSON の `failure_modes` FM-1）。全体の監査では、ステップ 1 の前に次を行う。
+
+1. home（`~/.claude`）を含めるかを、対話できる時は利用者に 1 問で聞く。home の `skills/synced/<束>/` は同期された写しとして読む（運用環境で観察した配置で、公式の記述ではない）。対話できない時は含めず、報告の冒頭に「home は未検査」と書く。
+2. 移植元ルートで script を実行する。出力は OS の一時ディレクトリに置き、対象や公開リポジトリには保存しない（description の本文と、`--absolute-paths` を付けた時は利用者名を含むパスが入る）:
+   `python .claude/skills/skills-audit/scripts/skill_roster_check.py --target <対象のルート> [--home ~/.claude] --out <一時ディレクトリ>/roster.json`
+   終了コード: 0 = error なし、1 = error あり（どちらも続ける）、2 = 入力の誤り（標準エラーの 1 行を報告して、ステップ 0 だけを未実施にする）、3 = 想定外の例外（同じ）。
+3. 一覧の予算の材料を集める: (a) 出力の `totals` の `listed_chars_all_min`・`listed_chars_all_max`。(b) 対象と現在の作業ディレクトリが同じリポジトリの時だけ、この session の skill 一覧に description の無い（名前だけの）項目があるか（公式が書く予算超過の症状）。対象が別のリポジトリの時は (b) を使わず、対象で起動した session の `/context` か `/doctor` の Skills の行を見るよう利用者に案内する。利用者が予算の文字数を示した時だけ `--budget-chars N` を付けて再実行する。
+4. 出力の JSON と規則 JSON の `failure_modes[].review` を、別エージェント 1 本（`readonly-reviewer`）の一覧全体のレビューに渡す（依頼文と返す形は references/audit-prompt.md の「一覧全体のレビュー」）。レビュアーは全件の description から用途の重なりと境界（使わない場面）の有無を判断し、統合・境界の追記・手動専用化・name-only のどれを勧めるかを TD の ID つきで返す。起動に失敗したら 1 回だけ再起動し、なお失敗したら「一覧全体のレビュー未実施（起動失敗）」と報告する。このセッションで代わりに判断しない。
+
 ### ステップ1: 対象ファイルの検出（このセッションで行う）
 
 1. 対象リポジトリの `.claude/skills/*/SKILL.md` と `.claude/commands/*.md` を Glob で検出し、絶対パスの一覧を作る。手順 4〜6 の基準ファイルはスキルの移植元ルートで確認する。
 2. `$ARGUMENTS` が指定されている場合はその skill 名に一致するファイルのみに絞る
 3. 各ファイルの中身は読み込まない（読み込みは監査エージェント側の役割）
 4. 一覧が 0 件なら終了する（使用例参照）。項目別カタログと旧形式の両方が無ければ監査を中断する
-5. 項目別カタログの `index.json` の `legacy`（旧形式のみなら JSON のルート）から `fetched` と `refetch_when` を確認する。再取得条件に該当する場合は登録された公式 URL を WebFetch して現行版と突合する。取得できない場合は出力表に取得日と未突合を明記する
+5. 項目別カタログの `index.json` の `legacy`（旧形式のみなら JSON のルート）から `fetched` と `refetch_when` を確認する。再取得条件に該当する場合は登録された公式 URL を WebFetch して現行版と突合する（WebFetch は allowed-tools に入れていないので、使う時は許可を求められる）。取得できない場合は出力表に取得日と未突合を明記する
 6. 移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills` を実行して、該当する原則ファイルの絶対パスを取得する。カタログがあるのに解決に失敗した場合は中断する。旧形式だけが配布された環境では、その絶対パスを渡して互換経路を使った旨を報告する。
 
 ### ステップ2: 監査エージェントの起動
@@ -77,9 +90,9 @@ Agent ツールの設定:
 - description: 基準 2 の description 項目の結果。`OK`、または `未達（字数・理由）`
 - frontmatter: 基準 2 のその他項目の結果。`OK`、または未達の項目名
 - 行数: 整数
-- 判定: GOOD / MIGRATE / IMPROVE / SPLIT のいずれか 1 つ
+- 判定: GOOD / MIGRATE / IMPROVE / SPLIT のいずれか 1 つ。監査できなかった行だけは、判定の列に `監査未実施（起動失敗）` か `判定不能` と書き、description・frontmatter・行数・改善点の列は `-` にする
 - 改善点: 監査エージェントの suggestions を優先度順に最大 3 件、1 件 1 文。GOOD なら `なし`
-- 公式根拠: 監査 JSON の `principle_evidence` を対象別に添える
+- 公式根拠: 表の列にはせず、表の下に監査 JSON の `principle_evidence` を対象別に添える（下の例）
 
 記入例（架空のスキル名）:
 
@@ -87,5 +100,7 @@ Agent ツールの設定:
 |---------|------|------------|-------------|------|------|-------|
 | example-report | SKILL.md | 未達（用途不明） | OK | 120 | IMPROVE | description の先頭に対象作業を示す |
 | example-old | command | OK | OK | 60 | MIGRATE | .claude/skills/example-old/SKILL.md へ移行する |
+
+ステップ 0 を実行した時は、表の前に「一覧全体」の節を置く: summary の件数、一覧の費用（min・max と予算の材料）、error と warn の指摘（ID・条件・項目名）、一覧全体のレビューの勧め（TD の ID つき）。
 
 公式根拠の例（example-report の用途不明） `skills.description-key-use-case-first`、`.claude/skills/example-report/SKILL.md:3`。[説明の公式仕様](https://code.claude.com/docs/en/skills#frontmatter-reference)

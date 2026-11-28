@@ -1,0 +1,67 @@
+{
+  "schema": "review-conflict-policy/v1",
+  "updated": "2026-11-28",
+  "purpose": "審査・採点（レビュー・監査・工程のゲート）で、採点基準と採点対象が食い違った時の扱いと、例外（profile・N/A・除外）の作り方を決める共通の参照。基準を緩めて合格させるためのものではなく、何を対象から外し、外した部分を誰が代わりに見るかを構造化データで明示するためのもの。",
+  "roles": "審査・採点の矛盾の型と例外の作り方の共通の参照。review-gate の実際の手順は review-gate の SKILL.md と criteria/design.json にあり、このファイルが無くても動く。stop-ai-slop-jp/criteria/scoring.json の conflict_policy は、この手順を文章の採点に当てた具体例（third-party として取り込んだ skill の中に、この repo が後から足したもの。扱いは CR-70 に残す）。stop-ai-slop-jp が無い環境では example_ref を読み飛ばす。",
+  "conflict_types": [
+    {"id": "style-vs-directory-convention", "general": "採点基準が求める書き方と、対象のディレクトリや repo の規約が食い違う", "example_ref": "stop-ai-slop-jp/criteria/scoring.json conflict_policy.conflict_types[style-vs-directory-convention]"},
+    {"id": "generated-fixed-text", "general": "生成 script やテンプレートが出す固定の文を、成果物の側から直せない", "example_ref": "stop-ai-slop-jp/criteria/scoring.json conflict_policy.conflict_types[generated-fixed-text]"},
+    {"id": "structured-document-vs-prose-question", "general": "表や箇条書きで組んだ文書に、段落向けの問いを当てる", "example_ref": "stop-ai-slop-jp/criteria/scoring.json conflict_policy.conflict_types[structured-document-vs-prose-question]"},
+    {"id": "criteria-target-kind-mismatch", "general": "観点の組が、別の種類の対象を前提にしている（例: サーバー前提の設計の観点をローカルの CLI に当てる）"},
+    {"id": "exception-without-owner", "general": "存在する部分を採点から外したのに、その部分を受け持つ検査が無い"},
+    {"id": "metric-label-vs-computation", "general": "集計値に付けた名前（下限・上限など）と、実際の数え方が食い違う"},
+    {"id": "vendored-content-modified", "general": "外部から取り込んだもの（無改変として扱う）の中に、取り込み元が後から書き足している"},
+    {"id": "reference-source-mismatch", "general": "判定の根拠にする資料の版や所在が、審査する側と対象の側で食い違う"}
+  ],
+  "exception_rules": [
+    {"id": "profile", "use_when": "対象の種類が違い、観点の組そのものが合わない時。N/A の按分で代用しない", "record": "profile の applies_when（any か all）と、外した観点ごとの {reason, owner, pending}。must_pass の観点を外す時は owner も must_pass。owner を空にできるのは、open の課題を pending に書いた移行中の除外だけで、審査の出力に必ず列挙する。選んだ profile", "guard": "レビュアーが全 profile の applies_when を対象と照らし、宣言と食い違えば不合格、宣言していない profile にも当たれば、その profile でも合格を要する。profiles・default_profile・pass_rule の変更、採点に使う観点の must_pass・weight の変更、check の追加以外の書き換え、観点の追加は承認制（利用者の判断か別エージェントのレビュー）"},
+    {"id": "na", "use_when": "観点の組の中で、その変更に存在しない成果物を対象とする観点だけ（absent_artifact_only）。legacy（プロジェクトに該当しない観点も N/A にできる、従来の扱い）は移行中の例外で、profile を持たない観点の組の profile 化を CR-70 が受け持つ", "record": "理由だけ（採点する対象そのものが無いので受け持ち先は要らない）", "guard": "対象が存在するのに当てはまらないと考える時は N/A にせず、観点の組の不一致として返す"},
+    {"id": "exclusion", "use_when": "存在する部分を採点から外す時", "record": "根拠と、その部分を受け持つ実在の検査（受け持ち先）。受け持ち先が無いなら除外しない", "guard": "受け持ち先の検査が実在すること"},
+    {"id": "out-of-scope-finding", "use_when": "観点の組に無い指摘", "record": "missing_perspectives か範囲外メモで返す", "guard": "他の観点の点に含めない（減点として持ち込まない）"}
+  ],
+  "signals": {
+    "every_review": [
+      "宣言されていない N/A の weight の合計が 30 以上",
+      "PASS でも high の missing_perspectives が残る"
+    ],
+    "at_second_fail": [
+      "同じ趣旨の missing_perspectives が 2 回続く",
+      "前回の指摘をすべて直したのに点が上がらない"
+    ]
+  },
+  "when_found": [
+    "直しと再採点を重ねる前に、生成側（指示・script・テンプレート・規約・対象の設計）と採点側（基準・対象の範囲・profile・除外）のどちらをどう直すかを、食い違いの根拠付きで決める",
+    "基準を緩めて合格させない。基準側を直す時は、どの指示とどの基準がどう食い違うかを記録し、構造化データ側を直す",
+    "採点の対象・profile・除外は構造化データで明記する",
+    "矛盾の解消が repo の規約の変更になる時（全レビューの記録が失効する基準の変更を含む）は、その判断だけを利用者に聞く"
+  ],
+  "observed_conflicts": [
+    {"id": "OC-1", "type": "criteria-target-kind-mismatch", "criteria_side": "設計の観点がサーバー・公開 API・並行編集を前提にしている", "target_side": "読み取りだけのローカルの検査 CLI の設計", "resolution": "対象の種類ごとの観点の組（profile）を足した。観点の 4 割が N/A になり 7 回 FAIL した経緯から"},
+    {"id": "OC-2", "type": "criteria-target-kind-mismatch", "criteria_side": "写しを検出して警告する検査", "target_side": "移植の手順が同じ相対パスで写す正規の共有ファイルと skill", "resolution": "移植の選択記録に載る写しは、差分を報告し続ける。重さを下げる例外は、正本との hash を比べる検査ができてから（candidate の sanctioned-port-copy）"},
+    {"id": "OC-3", "type": "metric-label-vs-computation", "criteria_side": "一覧の費用の合計を『下限』と書く", "target_side": "設定で名前だけにした skill を数えに入れていた", "resolution": "数え方の前提と、数えない設定を出力に明記する"},
+    {"id": "OC-4", "type": "style-vs-directory-convention", "criteria_side": "参照の残りを 0 件にする検証", "target_side": "履歴は書き換えないという対象 repo の規約", "resolution": "0 件にする範囲と、履歴として残す範囲を分けて明記する"},
+    {"id": "OC-5", "type": "reference-source-mismatch", "criteria_side": "移植元の公式原則の資料が持つ原則", "target_side": "対象 repo の写しの公式原則の資料には無い原則", "resolution": "審査の前に根拠の資料を決め、写しに足すか範囲を明記する"},
+    {"id": "OC-6", "type": "vendored-content-modified", "criteria_side": "外部から取り込んだ skill の中に後から書き足した決まり", "target_side": "取り込んだ skill を無改変として扱う前提", "resolution": "矛盾の型と例外の作り方を自前の共有ファイル（このファイル）に書き、取り込んだ skill の中は具体例として扱う"}
+  ],
+  "exception_catalog_rules": "status が active の項目だけを例外として使える。active の owner_check には、外した部分を実際に検査する repo の中の実在のファイルを書く。candidate は運用で必要になったが受け持ち先がまだ無い型の記録で、重さを下げる・対象から外すのには使えない。not_exception は例外にしない例。active の追加・candidate からの格上げ・active の項目のどの欄の変更も承認制（利用者の判断か別エージェントのレビューで、受け持ち先が外した部分を実際に検査することを確かめる）。承認済みの active の各欄の値は approved_active に書き、両者の一致を確かめる。",
+  "exception_catalog": [
+    {"id": "manual-only-skill", "status": "active", "situation": "手で呼ぶだけの skill（model から自動で呼ばれない設定）", "rule": "一覧の費用の合計と、自動で選ばれる時の境界の検査から外す", "owner_check": ".claude/skills/skills-audit/SKILL.md"},
+    {"id": "external-managed-copy", "status": "candidate", "situation": "利用者が中身を直せない外部管理の写し（別の製品から同期された skill など）", "rule": "指摘の重さを 1 段下げる", "owner_check": null},
+    {"id": "history-record", "status": "candidate", "situation": "過去の記録（閉じた課題・日付つきの報告・過去の解析記録・課題の履歴節）", "rule": "参照の残りの検証と書き換えの対象から外す。現行の文書・手順・規則は外さない", "owner_check": null},
+    {"id": "link-reference", "status": "candidate", "situation": "写しでなく link（symlink・junction）で正本を指す配置", "rule": "重複として警告せず info にする", "owner_check": null},
+    {"id": "sanctioned-port-copy", "status": "candidate", "situation": "移植の選択記録に載る、手順どおりに写した共有ファイルと skill", "rule": "正本と hash が同じ写しだけ info。違う写しは warn のまま", "owner_check": null},
+    {"id": "generated-constraint", "status": "candidate", "situation": "配布先が課す書式の制約（例: アップロード先が山括弧を拒否する）", "rule": "採点基準より先に当て、満たせない書き方を求める指摘はしない", "owner_check": null},
+    {"id": "private-terms", "status": "candidate", "situation": "公開 repo の試験やデータに、対象 repo の固有の名前を書けない", "rule": "名前の一覧は repo の外（環境変数が指すファイル）に置いて読み、無ければ skip と表示する。skip のまま公開しない", "owner_check": null},
+    {"id": "listed-but-hidden-skill", "status": "not_exception", "situation": "/ メニューから隠すだけで、一覧には載る skill", "rule": "例外にしない。費用の合計に数える（誤って例外にしやすいので明記する）", "owner_check": null},
+    {"id": "pending-acceptance-change", "status": "not_exception", "situation": "審査待ちの課題の受入基準を新方針で置き換えた", "rule": "例外にしない。その課題の検証をやり直す", "owner_check": null}
+  ],
+  "approved_active": [
+    {"id": "manual-only-skill", "situation": "手で呼ぶだけの skill（model から自動で呼ばれない設定）", "rule": "一覧の費用の合計と、自動で選ばれる時の境界の検査から外す", "owner_check": ".claude/skills/skills-audit/SKILL.md", "approved": "2026-11-28 計画のレビュー（CR-70）"}
+  ],
+  "adopted_by": [
+    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」と criteria/design.json の profiles"},
+    {"skill": "review-skill", "where": "SKILL.md の手順 5 の中の箇条"},
+    {"skill": "skills-audit", "where": "references/criteria.md の冒頭"},
+    {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 3. 統合」"}
+  ]
+}

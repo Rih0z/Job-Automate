@@ -2,7 +2,96 @@
   "stage": "design",
   "stage_name": "設計",
   "when": "設計・スキーマ・API と機能ごとの「テスト戦略」の節が揃った直後。テストコード作成前に1回だけ実施（設計だけの段階では回さない）",
-  "pass_rule": { "must_pass_all": true, "min_score": 80 },
+  "pass_rule": {
+    "must_pass_all": true,
+    "min_score": 80
+  },
+  "default_profile": "service",
+  "profiles": {
+    "service": {
+      "description": "サーバー・公開 API・画面・永続的な保存を持つアプリケーションやサービス",
+      "applies_when_mode": "any",
+      "applies_when": [
+        "ネットワークに公開する口（API・画面）がある",
+        "複数の利用者のデータを保存・共有する",
+        "複数の利用者・タブ・プロセスが同じデータを編集する"
+      ],
+      "na_rule": "legacy",
+      "criteria": [
+        "spec_traceability",
+        "auth_secrets",
+        "data_model",
+        "domain_time_i18n",
+        "simplicity",
+        "testability",
+        "test_strategy",
+        "concurrency_idempotency",
+        "abuse_cost"
+      ],
+      "excluded": {
+        "info_and_secrets": {
+          "reason": "service では、個人の環境の情報と試験のデータの固有名を見る check がまだ無い（移行中）",
+          "owner": null,
+          "pending": "CR-70"
+        },
+        "cli_contract_env": {
+          "reason": "service では、入出力の文字コード・パス・入力の上限を見る check がまだ無い（移行中）",
+          "owner": null,
+          "pending": "CR-70"
+        },
+        "defaults_and_assumptions": {
+          "reason": "service では、既定値の実データでの確認と repo の外の前提を見る check がまだ無い（移行中）",
+          "owner": null,
+          "pending": "CR-70"
+        },
+        "side_effect_safety": {
+          "reason": "service では、書きかけを残さないこと・dry-run・外へ呼ぶ API の回数と費用を見る check がまだ無い（移行中）",
+          "owner": null,
+          "pending": "CR-70"
+        }
+      }
+    },
+    "local-cli": {
+      "description": "手元で起動するスクリプト・CLI・検査ツール",
+      "applies_when_mode": "all",
+      "applies_when": [
+        "手元で起動するスクリプト・CLI・検査ツールである",
+        "ネットワークに公開する口が無い",
+        "複数の利用者が同時に書く保存先が無い"
+      ],
+      "na_rule": "absent_artifact_only",
+      "criteria": [
+        "spec_traceability",
+        "info_and_secrets",
+        "cli_contract_env",
+        "test_strategy",
+        "data_model",
+        "side_effect_safety",
+        "defaults_and_assumptions",
+        "simplicity",
+        "testability"
+      ],
+      "excluded": {
+        "auth_secrets": {
+          "reason": "公開 API・サーバー側の照合が無い",
+          "owner": "info_and_secrets"
+        },
+        "concurrency_idempotency": {
+          "reason": "複数タブ・並行編集が無い",
+          "owner": "side_effect_safety"
+        },
+        "abuse_cost": {
+          "reason": "無認証の公開の口が無い。外部の API を呼ぶ回数と費用は残る",
+          "owner": "side_effect_safety"
+        },
+        "domain_time_i18n": {
+          "reason": "check がサーバーの保存と表示の前提",
+          "owner": "cli_contract_env"
+        }
+      }
+    }
+  },
+  "profile_rules": "各 profile で criteria と excluded のキーは重ならず、合わせると criteria の全 id になる。excluded の owner は同じ profile の criteria にあり、excluded の観点が must_pass なら owner も must_pass。owner を null にできるのは pending に open の課題の ID を書いた移行中の除外だけで、審査の出力に必ず列挙する（新しい profile では作らない。移植先では pending を移植先の課題の ID に置き換える）。各 profile の criteria の weight の合計は 100。変更の前後で、各 profile の must_pass の観点の weight の合計が減っていない。profiles・default_profile・pass_rule の変更、どれかの profile が採点に使う観点の must_pass・weight の変更、check の追加以外の書き換え、観点の追加は、観点の自己更新でなく、利用者の判断か別エージェントのレビューを経る（SKILL.md の手順 4）。",
   "criteria": [
     {
       "id": "spec_traceability",
@@ -11,7 +100,8 @@
       "must_pass": true,
       "checks": [
         "仕様の全項目(異常系・境界含む)が設計のどこかでカバーされている",
-        "仕様にない機能を設計が勝手に追加していない"
+        "仕様にない機能を設計が勝手に追加していない",
+        "設計が依存する他のモジュール・script・設定・データについて置いた前提が、実物と一致している（実物の場所を示している）"
       ]
     },
     {
@@ -34,9 +124,9 @@
       "weight": 10,
       "must_pass": false,
       "checks": [
-        "スキーマが仕様の全ユースケースを満たす",
+        "スキーマ（DB・ファイル・入出力の形式）が仕様の全ユースケースを満たす",
         "将来拡張を塞ぐ制約がある場合、その制約と解除手順が明記されている",
-        "不要なテーブル・列を先回りで作っていない",
+        "不要な表・列・欄を先回りで作っていない",
         "入力値のバリデーションをどこで行うか定義されている"
       ]
     },
@@ -58,7 +148,7 @@
       "must_pass": false,
       "checks": [
         "過剰な抽象化・レイヤー・使わない汎用化がない",
-        "画面数・状態数が最小に保たれている",
+        "画面数・状態数（CLI ではモードと引数の数）が最小に保たれている",
         "同じことを2箇所で管理する設計になっていない"
       ]
     },
@@ -69,7 +159,7 @@
       "must_pass": false,
       "checks": [
         "コアロジックがpure functionに分離されている",
-        "副作用(DB・ネットワーク)がモック可能な境界に隔離されている"
+        "副作用（DB・ネットワーク・ファイル・外部プロセス）がモック可能な境界に隔離されている"
       ]
     },
     {
@@ -104,6 +194,51 @@
       "checks": [
         "無認証エンドポイントの濫用への対策(上限・制限)が設計にあるか、リスク受容が明記されている",
         "仕様で決めた上限がサーバー側で強制される設計になっている"
+      ]
+    },
+    {
+      "id": "info_and_secrets",
+      "name": "出力と資格情報の扱い",
+      "weight": 20,
+      "must_pass": true,
+      "checks": [
+        "出力（標準出力・ファイル・別のプロセスや担当者への受け渡し）に入る個人の環境の情報が列挙され、保存先の既定と、公開される場所へ書かない仕組みが定義されている。個人の環境の情報を出さないなら、そう明記されている",
+        "資格情報（トークン・API キー）を読む場合、出力・ログ・例外のメッセージに出ず、保存しない（保存するなら保護の方法がある）。読まないなら読まないと明記されている",
+        "成果物が公開される場合、試験のデータ・規則のファイルに、特定の個人・組織・案件の名前を入れない方法が決まっている。公開されないなら、そう明記されている"
+      ]
+    },
+    {
+      "id": "cli_contract_env",
+      "name": "CLI の契約と実行環境",
+      "weight": 15,
+      "must_pass": true,
+      "checks": [
+        "終了コードの意味が決まり、入力の誤りと処理の結果を区別できる。想定外の例外がどう終わるか（終了コードと表示）が決まっている",
+        "信頼できない入力と走査の境界（link のループ、入力の大きさの上限、書き込み先を対象の外に限ること、外部コマンドへの引数の渡し方、設定から読む正規表現）のうち、該当するものの扱いが決まり、該当しないものは該当しないと明記されている",
+        "文字コード・改行・パスの表記の違い・link の種類、実行する処理系の版が決まっている。扱う文章の自然言語の範囲と、時刻を出す時のタイムゾーンと形式は、該当する場合に決まっている（該当しないなら明記）",
+        "他の環境・他のリポジトリに置いて実行した時の、既定のパスと依存ファイルの解決が決まっている。その repo の中でだけ使うなら、そう明記されている"
+      ]
+    },
+    {
+      "id": "side_effect_safety",
+      "name": "書き込みと外部呼び出しの安全性",
+      "weight": 10,
+      "must_pass": false,
+      "checks": [
+        "書き換えない道具なら、書き換えないことが明記されている",
+        "書き換える道具なら、何度実行しても同じ結果になり、途中で失敗しても書きかけを残さず、事前に確かめる手段（dry-run 等）があり、同じ出力先へ同時に実行した時の扱いが決まっている",
+        "外部の API・サービスを呼ぶ道具なら、回数・費用の上限と再試行の扱いが決まっている。呼ばないなら呼ばないと明記されている"
+      ]
+    },
+    {
+      "id": "defaults_and_assumptions",
+      "name": "既定値と外部の前提の根拠",
+      "weight": 5,
+      "must_pass": false,
+      "checks": [
+        "閾値・正規表現・語の一覧などの既定値を、代表的な実データか実データに近い例で試した結果（拾えるもの・誤検出）が記録されている。既定値を持たないなら明記されている",
+        "repo の外の製品・仕様の挙動を前提にする箇所に、出典か観察の記録があり、確かめていない前提はそう明記されている",
+        "受け入れる既知の誤検出・見逃しの範囲と、調整の方法が書かれている。検出・判定をしない道具なら、そう明記されている"
       ]
     }
   ]

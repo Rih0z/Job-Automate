@@ -73,7 +73,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 **追加前チェック（共通）**: 既存の `workflows/` 一覧・`.claude/skills/` 一覧を検索し、目的が重複する既存プロンプト/スキルがないか確認する（重複なら新設せず既存を拡張する）。skill・subagent・tool の数と description の書き方は [tool-and-description-rules.json](.claude/skills/_shared/tool-and-description-rules.json)に従い、数値を他のファイルに書く時は rule ID を併記する。skill を作成・変更したら、上の「YOU MUST: skill の作成・変更は review-skill を通す」に従う。
 
-**採点基準と採点対象の矛盾**: レビュー・採点系の skill を新設・改修する時は、採点対象のディレクトリや生成物の条件（規約、生成 script の固定文、文書の構造）と採点基準が矛盾しないか確かめる。矛盾することがあり、その場合は矛盾しない設計に見直す。矛盾の型と見つけた時の手順は [stop-ai-slop-jp](.claude/skills/stop-ai-slop-jp/SKILL.md) の `criteria/scoring.json`（`conflict_policy`）にある。
+**採点基準と採点対象の矛盾**: レビュー・採点系の skill を新設・改修する時は、採点対象のディレクトリや生成物の条件（規約、生成 script の固定文、文書の構造）と採点基準が矛盾しないか確かめる。矛盾することがあり、その場合は矛盾しない設計に見直す。採点を運用している途中でも、2 回目の FAIL の時点で矛盾の兆候を確かめ、観点の組が対象に合わない時は N/A の按分で採点を続けず（変更に無い成果物だけを見る観点の N/A は可）、対象の種類ごとの観点の組（profile）か受け持ち先を書いた除外で扱う。矛盾の型と例外の作り方は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json)（文章の採点の具体例は [stop-ai-slop-jp](.claude/skills/stop-ai-slop-jp/SKILL.md) の `criteria/scoring.json` の `conflict_policy`）。 <!-- KH-0012 -->
 
 ### 業務ワークフローとして追加（プロンプトの本体）
 

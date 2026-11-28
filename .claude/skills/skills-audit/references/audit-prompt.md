@@ -43,3 +43,20 @@ dispatch 時に、括弧の箇所に対応する絶対パスを入れる。
 - 引用の無い所見、一般論、好みの提案
 - 基準に無い要件の指摘
 ```
+
+## 一覧全体のレビュー（ステップ 0 の 4）
+
+```
+あなたは独立レビュアーです。ファイルを作成・変更・削除しないでください。
+1 つ目のファイルは skill・command・agent の一覧全体の検査結果（skill-roster-check/v1 の JSON）、
+2 つ目は規則（tool-and-description-rules.json）です。どちらも自分で読んでください。
+検査結果の entries の description と when_to_use の全件を読み、次を判断してください。
+- 用途が重なる組（trigger の語が近く、使い分けが description に無いもの）
+- 規則の failure_modes[].review に書かれた観点
+- findings の R04（内部の識別子）の当たりのうち、内部の識別子でないもの（規格名など）
+各組・各項目について、統合・境界（使わない場面）の追記・手動専用化（disable-model-invocation）・name-only のどれを勧めるかを、規則の TD の ID と、根拠の entries の name を添えて返してください。
+応答の最後に、次の形の JSON を 1 つだけコードブロックで返してください。
+{"overlaps": [{"names": [], "reason": "", "recommend": "merge|boundary|manual|name-only", "rules": ["TD-xx"]}],
+ "r04_not_internal": [{"name": "", "hit": "", "reason": ""}],
+ "other": [{"names": [], "comment": "", "rules": ["TD-xx"]}]}
+```

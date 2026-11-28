@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-11-25",
+  "updated": "2026-11-28",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -1302,6 +1302,73 @@
       ]
     },
     {
+      "id": "shared-review-conflict-policy",
+      "kind": "asset",
+      "provenance": "author-preference",
+      "summary": "審査・採点で採点基準と対象が食い違った時の矛盾の型と、例外（対象の種類ごとの観点の組・N/A・除外）の作り方の共通の参照（_shared/review-conflict-policy.json）。実際に起きた矛盾と、運用で必要になった例外の型（受け持ち先が実在する active と、記録だけの candidate）を持つ。",
+      "applies_to": [
+        "review-gate SKILL.md 運用ノート「観点と対象の矛盾」",
+        "review-skill SKILL.md 手順 5",
+        "skills-audit references/criteria.md 冒頭",
+        "harness-compliance-audit SKILL.md「### 3. 統合」"
+      ],
+      "files": [
+        ".claude/skills/_shared/review-conflict-policy.json"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [],
+      "note": "この repo の運用で起きた事故（サーバー前提の観点をローカルの CLI に当てて 7 回 FAIL した。CR-70）から作った決まりで、公式に直接の記述は無い。参照する skill は、このファイルが無くても手順の文だけで動く。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/_shared/review-conflict-policy.json"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/skills/_shared/review-conflict-policy.json"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shared-tool-and-description-rules",
+      "kind": "asset",
+      "provenance": "official-derived",
+      "summary": "skill・subagent・tool の数と description の規則（TD-01〜）を、公式の上限・推奨・それを当てはめた規則・運用者の目安に分けて持つ構造化データ（_shared/tool-and-description-rules.json）。一覧全体の検査（skills-audit の skill_roster_check.py）が読む検査の重さと params（roster_checks）と、劣化の原因（failure_modes）も持つ。",
+      "applies_to": [
+        "skills-audit scripts/skill_roster_check.py の既定の規則",
+        "CLAUDE.md「新しいワークフロー・スキルを追加するルール」の追加前チェック",
+        "AGENTS.md「ツールスコープの限定」"
+      ],
+      "files": [
+        ".claude/skills/_shared/tool-and-description-rules.json"
+      ],
+      "rubric_items": [],
+      "depends_on": [
+        "shared-anthropic-best-practices"
+      ],
+      "soft_depends_on": [],
+      "note": "規則の根拠は principles[] の ID で anthropic-principles を引く。normativity が operator の規則（TD-05・TD-09・TD-16）は公式の数値・記述ではない。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/_shared/tool-and-description-rules.json"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/skills/_shared/tool-and-description-rules.json"
+          }
+        ]
+      }
+    },
+    {
       "id": "skill-review-gate",
       "kind": "skill",
       "provenance": "official-derived",
@@ -1312,7 +1379,11 @@
       "rubric_items": [],
       "depends_on": [
         "separate-agent-review-cycle"
-      ]
+      ],
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。"
     },
     {
       "id": "skill-skills-audit",
@@ -1325,8 +1396,13 @@
       "rubric_items": [],
       "depends_on": [
         "official-skills-core",
-        "shared-anthropic-best-practices"
-      ]
+        "shared-anthropic-best-practices",
+        "shared-tool-and-description-rules"
+      ],
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。"
     },
     {
       "id": "skill-harness-compliance-audit",
@@ -1341,7 +1417,11 @@
         "official-skills-core",
         "official-adversarial-review",
         "shared-anthropic-best-practices"
-      ]
+      ],
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。"
     },
     {
       "id": "skill-skill-authoring-guide",
@@ -1391,7 +1471,10 @@
         "workflows/software-development/review-skill.md",
         "workflows/software-development/skills-building-guide.md"
       ],
-      "note": "各コマンドは files[] の評価基準ファイルを Read して使うため、同じ相対パスでコピーする（対象に workflows/software-development/ が生まれるが、台帳登録済みの付随物であり混入ではない）"
+      "note": "各コマンドは files[] の評価基準ファイルを Read して使うため、同じ相対パスでコピーする（対象に workflows/software-development/ が生まれるが、台帳登録済みの付随物であり混入ではない）。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。",
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ]
     },
     {
       "id": "skill-debate-proposal",

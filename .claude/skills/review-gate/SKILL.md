@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.1"
+  version: "1.2"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -26,7 +26,7 @@ metadata:
 
 ## 手順
 
-1. 該当工程の criteria JSON を読む。
+1. 該当工程の criteria JSON を読む。criteria JSON が `profiles`（対象の種類ごとの観点の組。例: design.json）を持つ時は、対象に合う profile を選んで依頼文に書く。宣言しなければ `default_profile`（service）で照合されるので、手元で起動するスクリプト・CLI・検査ツールの設計は `local-cli` を宣言する（宣言せずに出すと profile_mismatch で FAIL する。single-session-tdd などから回す時も同じ）。選んだ理由は自分の記録に残し、レビュアーには渡さない。どの profile にも当てはまらない対象（ライブラリ・文書だけの設計など）は審査を止め、手順 4 のとおり profile の追加を記録して判断を仰ぐ。
 2. `Agent` ツール(`readonly-reviewer`、`run_in_background: false`)で独立レビュアーを起動する（`.claude/agents/readonly-reviewer.md`。定義が無い環境・未読込のセッションでは `general-purpose` で起動し、prompt 冒頭に「ファイルを作成・変更・削除しない」と明記する）。観点定義（criteria JSON）の更新は呼び出し元が行い、レビュアーは追加すべき観点を応答で提案するだけにする。レビュアーには対象ファイルと観点定義のパスだけを渡し、呼び出し元セッションの実装意図・設計判断は渡さない。プロンプト:
 
    ```
@@ -35,6 +35,18 @@ metadata:
    レビュー対象: <対象ファイルのパス一覧。文脈に必要な仕様書・設計書も含める
      （設計書を持たない変更では、テスト戦略を書いた変更計画・issue ファイルのパス、または本文そのもの）>
    この変更に存在しない成果物: <無ければ「なし」。例: 設計書を持たないスクリプト1本の修正>
+   profile: <観点定義が profiles を持つ時だけ書く。宣言しない時は default_profile の名前>
+   （ここから「観点定義に無い指摘は…」の文までは、profiles を持つ観点定義の時だけ入れる）
+   まず、観点定義の全 profile の applies_when（各 applies_when_mode に従う。any は 1 つでも、all は全部）と対象を照らす。
+   宣言された profile に当てはまらなければ profile_mismatch に理由を書き、宣言されていない profile にも当てはまれば
+   other_matching_profiles に名前を書く。profile_mismatch がある時は、点に関わらず verdict を FAIL にする
+   （other_matching_profiles がある時の合否は呼び出し元が他の profile の審査と合わせて決める）。
+   採点するのは宣言された profile の criteria の観点だけ。excluded の観点は
+   採点にも na_criteria にも入れない。excluded のうち pending のあるものは pending_exclusions に列挙する。
+   N/A は profile の na_rule に従う。legacy なら下の N/A の文のとおり。absent_artifact_only なら、この変更に
+   存在しない成果物を対象とする観点だけを N/A とし、対象が存在するのに当てはまらないと考える時も N/A にせず、
+   check をそのまま採点し（満たしたとはみなさない）、種類の食い違いなら profile_mismatch に書く。
+   観点定義に無い指摘は missing_perspectives だけに書き、どの観点の点にも含めない。
    まず対象全体を一度通読し、criterion単位の採点に入る前に全体として破綻がないか
    (目的と実装の乖離・致命的な欠落等)を把握せよ(個別criterionから先に読むと、
    最初に見た項目に評価が引きずられるため、全体像の把握を先に行う)。
@@ -52,37 +64,46 @@ metadata:
      "must_pass_failures": ["criterion_id", ...],
      "na_criteria": [{"criterion_id": "...", "reason": "..."}],
      "findings": [{"criterion_id": "...", "severity": "high|medium|low", "comment": "...", "location": "file:line"}],
-     "missing_perspectives": [{"proposed_criterion": "...", "reason": "..."}]
+     "missing_perspectives": [{"proposed_criterion": "...", "reason": "..."}],
+     "profile": null | "...",
+     "profile_mismatch": null | "...",
+     "other_matching_profiles": ["..."],
+     "pending_exclusions": ["criterion_id", ...]
    }
    ```
+   （profile 以下の 4 つは、観点定義が profiles を持つ時だけ値を入れる。持たない時は null と空の配列）
 
    レビュアーが失敗・空応答・JSON 以外を返した場合は、結果を補完せず、同じプロンプトで 1 回だけ再起動する。再度失敗したらその事実をユーザーに報告して止まる(PASS 扱いにしない)。criteria JSON が読めない場合も同様に止めて報告する。
 
-3. **判定**: must_pass の criterion がすべて合格、かつ score ≥ pass_rule.min_score で PASS。
+3. **判定**: must_pass の criterion がすべて合格、かつ score ≥ pass_rule.min_score で PASS。profiles を持つ観点定義では、加えて profile_mismatch が null で、other_matching_profiles が空か、そこに挙がった全 profile でも同じ対象が PASS 済みであること（must_pass は宣言した profile の criteria のもの）。profile で外した（excluded の）観点は N/A ではなく、採点の分母に入らない。
+   - **確定の保留**: 「この変更に存在しない成果物」として宣言していない N/A の weight の合計が 30 以上の時、または PASS でも high の missing_perspectives が残った時は、確定させずに記録し、別エージェントか利用者に profile が対象に合っているかを確かめてもらう（呼び出し元が自分で確定しない）。
    - **must_pass を N/A にできる条件**: その criterion が対象とする成果物の種類が、その変更に存在しない場合に限る(例: 設計書を持たないスクリプト1本の修正)。依頼時に「この変更に存在しない成果物」として宣言し、レビュアーが N/A と判定し、**`na_criteria` に理由つきで現れている**ものだけを合格扱いとする。存在するのに書いていない場合は N/A にせず FAIL とする。
    - FAIL → findings を修正して同じ工程を再レビュー。PASSするまで次工程に進まない。
-   - PASS → 次工程へ。コミットメッセージ末尾に `review-gate:<stage> PASS <score>` を1行入れる。
-4. **観点の自己更新**: レビュアーの `missing_perspectives` に妥当な提案があれば、または開発中に観点の抜け漏れに気づいたら、その場で criteria JSON に criterion を追加してコミットする(weightは既存とのバランスで調整し合計100を維持)。スキルは育てるもの。
+   - PASS → 次工程へ。コミットメッセージ末尾に `review-gate:<stage> PASS <score>` を1行入れる（profiles を持つ観点定義では `review-gate:<stage>(<profile>) PASS <score>`。宣言なしで既定を使った時も profile 名を付ける）。
+4. **観点の自己更新**: レビュアーの `missing_perspectives` に妥当な提案があれば、または開発中に観点の抜け漏れに気づいたら、その場で criteria JSON に criterion を追加してコミットする(weightは既存とのバランスで調整し合計100を維持。profiles を持つ観点定義では profile ごとの合計 100)。スキルは育てるもの。
+   - **自己更新の対象外（承認制）**: profiles を持つ観点定義では、`profiles`・`default_profile`・`pass_rule` の変更、どれかの profile が採点に使う観点の must_pass・weight の変更、check の追加以外の書き換え（削除を含む）、観点の追加（どれかの profile の criteria か excluded に入るため）は、その場で行わない。食い違いを記録し、利用者の判断か別エージェントのレビューを経てから入れる。check を足すことは自由。構造の規則は criteria JSON の `profile_rules` にある。
 
    **weightを動かした記録 (2026-09-11)**: テスト設計の審査を入れるため design に `test_strategy`(10)・test に `red_evidence`(10) を新設し、その分 design の simplicity・testability と test の coverage_normal・independence を各 10→5 に下げた(合計100を維持)。
 
    **観点の自己検証 (2026-08-31 追加)**: criteria JSON の checks を「厳格」と称する前に、意図的に劣化させたサンプル(基準を満たさないよう壊した対象)を実際にレビュアーへ通し、当該 criterion が FAIL することを確認する。FAIL しない check は基準が緩すぎるため、checks の記述を締め直してからコミットする。
 
-   **孤立チェックの点検 (2026-09-01 追加)**: 上記に加え、criteria JSON 内の各 criterion が実際に score/verdict へ反映されているか（採点ロジックから参照されない孤立した check がないか）も定期的に確認する。checks を追加・変更した際、それが `weight` 計算や `must_pass` 判定のどちらにも紐付いていなければ、レビュアーがそのcriterionを検証しても結果が採点に反映されない不整合となる。
+   **孤立チェックの点検 (2026-09-01 追加)**: 上記に加え、criteria JSON 内の各 criterion が実際に score/verdict へ反映されているか（採点ロジックから参照されない孤立した check がないか）も定期的に確認する。checks を追加・変更した際、それが `weight` 計算や `must_pass` 判定のどちらにも紐付いていなければ、レビュアーがそのcriterionを検証しても結果が採点に反映されない不整合となる。profiles を持つ観点定義では、`profile_rules` の構造の規則（各 profile の criteria と excluded が全観点を重なりなく覆う、owner の所属と must_pass の受け持ち、移行中の除外の pending、profile ごとの合計 100、変更の前後で must_pass の weight の合計が減っていない）も確かめる。
 
 ## 使用例
 
 - 「仕様をレビューして」→ `criteria/spec.json` を読み、仕様書のパスだけを渡してレビュアーを起動 → JSON が返る → `verdict: PASS`・score 92 ならコミットメッセージ末尾に `review-gate:spec PASS 92` を入れて設計へ進む。
-- 設計書が無いスクリプト1本の修正 → 依頼時に「この変更に存在しない成果物: 設計書」と宣言 → レビュアーが `na_criteria` に理由つきで挙げた criterion だけ N/A として按分される。
+- 設計書が無いスクリプト1本の修正 → 依頼時に「この変更に存在しない成果物: 設計書」と宣言 → レビュアーが `na_criteria` に理由つきで挙げた criterion だけ N/A として按分される。design ゲートでは、手元で起動するスクリプトなので `profile: local-cli` も宣言する。
+- ローカルの検査 script の設計 → `profile: local-cli` で design ゲートを回す → 公開 API の観点（auth_secrets など）は採点されず、出力と資格情報・CLI の契約・書き込みの安全性・既定値の根拠の観点で採点される → PASS ならコミットの行は `review-gate:design(local-cli) PASS 85`。
 - design ゲートが `test_strategy` で FAIL → テスト戦略の節を足して同じ工程を再レビューする。テストコードは書き始めない。
 
 ## 運用ノート
 
-- **プロジェクトへの導入**: この skill をプロジェクトの `.claude/skills/` にコピーし、criteria JSON にそのプロジェクト固有の観点(ドメイン固有のセキュリティ要件・設計テーマ等)を追記して使う。汎用観点のまま使うより精度が大きく上がる。
+- **プロジェクトへの導入**: この skill をプロジェクトの `.claude/skills/` にコピーし、criteria JSON にそのプロジェクト固有の観点(ドメイン固有のセキュリティ要件・設計テーマ等)を追記して使う。汎用観点のまま使うより精度が大きく上がる。profiles を持つ観点定義に観点を足す時は、各 profile の criteria か excluded にも入れ、profile ごとの合計 100 を保つ（手順 4 の承認を経る）。移行中の除外の `pending` は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。
 - **具体化の粒度(2026-09-03 追加)**: 「ドメイン固有のセキュリティ要件」のような抽象語のままcriteriaに残さず、実在する固有名詞に置き換える。例: `security` criterionの checks を「秘密情報がログに出ない」で止めず「〈そのプロジェクトが実際に扱う認証方式の名称〉のトークンが〜」のように、そのプロジェクトのREADME/設定ファイルから拾える具体名詞(認証方式・主要な外部サービス名・その業界特有の規制用語等)まで踏み込んで書く。抽象語のままのcriterionはレビュアーが一般論で採点してしまい、そのプロジェクト固有の失敗パターンを拾えない。design/implementationのcriteriaに「そのプロジェクトの設計テーマ(ドキュメントに明記された言葉)に反していないか」を1criterionとして持たせるのも同じ理由。
 - レビュー対象が小さい変更(typo・文言修正)でも工程をまたぐなら省略しない。ゲートを飛ばしてよい例外は docs 以外に影響しない誤字修正のみ。
 - **PASS後のfindings対応**: PASSした上で残ったfindingsを修正する編集が「レビュアーの指摘をそのまま反映するだけで新しい意思決定を含まない」場合、即時の再レビューは不要。次にその工程を通るときのレビューで検証する(無限ループ防止)。新しい判断を足す修正はこの例外に当たらない。
 - レビュアーには結論だけでなく location を出させ、修正を機械的に適用できるようにする。
+- **観点と対象の矛盾 (2026-11-28 追加)**: 2 回目の FAIL の時点でも、N/A の weight の合計・繰り返す missing_perspectives・直しても上がらない点を確かめる。profiles を持つ観点定義では、種類が合わなければ profile を選び直し、合う profile が無ければ手順 4 のとおり追加を記録して判断を仰ぐ。profiles を持たない観点定義では、矛盾を記録して判断を仰ぐ。背景と型は `.claude/skills/_shared/review-conflict-policy.json`（このファイルが無い環境では、この段落だけで扱う）。サーバー前提の観点をローカルの CLI の設計に当てて 7 回 FAIL した経緯から足した。
 - 同一工程で3回FAILしたら、観点かレビュー粒度に問題がある可能性を疑い、ユーザーに相談する。
 - **手続きとcriteriaの突き合わせ (2026-09-11 追加)**: 規則文書が別ゲートの通過を手続きとして指示する場合、そのゲートの criteria の must_pass と両立するか(指示どおり進めると必ずFAILする順序になっていないか)を突き合わせる。
 - **強制の限界**: このゲートはレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトにコピーした場合、このファイルは無いので読み飛ばしてよい。

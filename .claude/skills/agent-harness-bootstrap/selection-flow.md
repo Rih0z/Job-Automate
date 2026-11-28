@@ -1,6 +1,6 @@
 # Step 0: 由来別の取捨選択（selection flow）
 
-SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対象がこのリポジトリ以外の別ディレクトリ / 別リポジトリの時に実行する。**Step 0 は省略しない**（対話が取れない時は `default_selection` で記録を生成する = 非対話扱い）。唯一の例外はこのリポジトリ自身の CLAUDE.md 剪定（新しい生成物を作らない）。
+SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対象がこのリポジトリ以外の別ディレクトリ / 別リポジトリの時に実行する。**Step 0 は省略しない**（対話が取れない時は `default_selection` で記録を生成する = 非対話扱い）。例外はこのリポジトリ自身の CLAUDE.md の生成・剪定で、移植ではないので Step 0 を行わない（SKILL.md の Step 0 の節と同じ）。
 
 目的: このリポジトリには **Anthropic 公式ベストプラクティス由来の要素**と**著者の運用嗜好**（issue フォルダ管理・handoff 規約・並走 recheck 等）が同居している。両者を混ぜたまま他環境へ写さないため、要素ごとの由来を `provenance.json` で分け、**何を取り込み何を取り込まないかをユーザーが決める**。
 
@@ -30,14 +30,14 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 - **「全部入れて」への対応**: ユーザーがそう言った場合も群 D は入れない。群 C を全採用する時は、要素数と生成される rules / hooks の量を 1 行で示した上で確定する（過剰生成に気付く機会を残す。スケール調整の原則と同じ）。
 - **skill レビュー gate（`skill-review-gate-hook`）**: 群 C の hooks に入る。既定は取り込まない。取り込む場合も、`settings.json` への hook 登録（Stop・SessionStart）と負債台帳の作成は対象 repo 側で利用者が行う。台帳は対象の skill 一覧から新規に作り、元の repo の台帳はコピーしない。
 
-## 0-4. 決定を対象に記録する
+## 0-4. 決定を記録する
 
-対象プロジェクトの `.claude/harness-selection.json` に書く（Claude Code はこのファイルを解釈しない・人間と本スキルが読む台帳。**移植チェックリストの実体はこのファイルであり、別のチェックリストは作らない**）:
+下書き dir（SKILL.md「起動と副作用」）の `.claude/harness-selection.json` に書き、Step 8 で対象プロジェクトの同じパスへ写す（再同期で対象の既存の記録を直す時は対象のファイルを直接直す。Claude Code はこのファイルを解釈しない・人間と本スキルが読む台帳。**移植チェックリストの実体はこのファイルであり、別のチェックリストは作らない**）:
 
 ```json
 {
   "schema": "harness-selection/v1",
-  "source": "Job-Automate .claude/skills/agent-harness-bootstrap/provenance.json (updated 2026-09-04)",
+  "source": "<移植元の repo 名> .claude/skills/agent-harness-bootstrap/provenance.json (updated <台帳の updated>)",
   "decided_at": "2026-09-04",
   "decided_by": "user",
   "selections": {
@@ -56,7 +56,7 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 - `selections` には**台帳の全要素**を載せる（選ばなかった要素も `selected: false` で残す。後で「あの観点は取り込めているか」と聞かれた時に、検討済みで外したのか未検討なのかを区別するため）。
 - 要素側 `decided_by` は `user` / `default` / `excluded`（群 D）/ `scale`（Step 0 後のスケール調整で落とした）のいずれか。
 - `skill-group` を `selected: true` にする時は `skills[]` に採用した skill 名を**必ず**列挙する（空・省略は不可。省略を全採用とみなさない — 「デフォルト非採用」の逆転を防ぐ）。
-- 書いたら機械検証する: `bash <本スキル dir>/scripts/provenance-check.sh --selection <対象の絶対パス>/.claude/harness-selection.json`（全要素の網羅・値域・`depends_on` 充足・repo-specific ⇔ excluded・skill-group の `skills[]` を検査。`soft_depends_on` の欠落は WARN として表示）。既定パスはスクリプトの位置から解決するので cwd はどこでもよい。推奨配置（移植元 clone が対象の `.setup-automate/` にある）なら対象ルートで `bash .setup-automate/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection "$PWD/.claude/harness-selection.json"`。
+- 書いたら機械検証する: `bash <本スキル dir>/scripts/provenance-check.sh --selection <下書き dir の絶対パス>/.claude/harness-selection.json`（初回の移植では Step 8 で対象へ写すまで下書き dir にある。再同期で対象の既存の記録を直す時は対象のパス）（全要素の網羅・値域・`depends_on` 充足・repo-specific ⇔ excluded・skill-group の `skills[]` を検査。`soft_depends_on` の欠落は WARN として表示）。既定パスはスクリプトの位置から解決するので cwd はどこでもよい。推奨配置（移植元 clone が対象の `.setup-automate/` にある）なら対象ルートで `bash .setup-automate/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection "$PWD/.claude/harness-selection.json"`。
 - **対象側のコミット / gitignore**: `harness-selection.json`・生成 CLAUDE.md・`.claude/rules|skills|commands|settings.json`・採用した `files[]`（`workflows/software-development/` 等）は対象にコミットする。移植元 clone の `.setup-automate/` と、handoff 規約採用時の `.tmp/` は `.gitignore` に追加する（未追加なら Step 8 で追記し、最終報告に明記する）。
 
 ## 0-5. 以降の手順との接続

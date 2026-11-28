@@ -1,6 +1,6 @@
 {
   "schema": "tool-and-description-rules/v1",
-  "updated": "2026-11-26",
+  "updated": "2026-11-28",
   "purpose": "tool・skill・subagent・MCP の『数』と『description の書き方』の基準を 1 か所にまとめた統一ルール。数値・判定方法・既存の記述との対応をここに置き、公式の根拠（逐語の引用・節の URL）は anthropic-principles/ の原則 ID で参照する（根拠を 2 か所に持たない）。",
   "how_to_use": [
     "skill・subagent・tool を作る、直す、監査する時は rules[] を上から当てはめる。数値は threshold を使い、ほかのファイルに数値を書く時は本ファイルの rule ID を併記する。",
@@ -268,6 +268,80 @@
       ],
       "check": "自作 MCP server の instructions と各 tool の description が 4,096 文字以内で要点が先頭。/mcp で使っていない server が無効",
       "normativity_detail": "4,096 / 16,384 文字は official-limit。CLI を優先する・使っていない server を無効にする・alwaysLoad を少数にするは official-recommendation"
+    },
+    {
+      "id": "TD-13",
+      "target": "skill・command",
+      "aspect": "同名の重複",
+      "rule": "同じ名前の skill・command を複数の場所（project・personal・同期された写し）に置かない。skill と command の同名も含む。写しが要る時は link にするか、片方を消す。",
+      "threshold": null,
+      "normativity": "official-derived",
+      "applies_to": [
+        "claude-code"
+      ],
+      "basis": "同名の skill は場所の優先順位で 1 つだけが使われるという公式の記述（skills.file-location-and-precedence）から、写しの食い違いが気づかれずに残ることを導いた。公式に重複を禁じる直接の記述は無い。",
+      "principles": [
+        "skills.file-location-and-precedence"
+      ],
+      "check": "一覧全体の検査（roster_checks の R03）で同名の組が無い。あれば link（linked）か同じ中身（same）で、中身の違う組（differs）が無い"
+    },
+    {
+      "id": "TD-14",
+      "target": "skill・command・subagent",
+      "aspect": "description に内部の識別子を書かない",
+      "rule": "description と when_to_use に、repo 内部の規則の番号・issue の番号・経緯を書かない。選ぶ時に要らない情報で、一覧の費用だけを使う。追跡が要るなら本文か別のファイルに書く。",
+      "threshold": null,
+      "normativity": "official-derived",
+      "applies_to": [
+        "claude-code",
+        "claude-ai",
+        "api",
+        "portable"
+      ],
+      "basis": "description は何をするか・いつ使うかを具体的な語で書くという公式の推奨（skills.description-specific-keywords）と、metadata は起動時に全件が読み込まれるという記述（skills.metadata-token-estimate）から導いた。",
+      "principles": [
+        "skills.description-specific-keywords",
+        "skills.metadata-token-estimate"
+      ],
+      "check": "一覧全体の検査（R04）の当たりが無いか、当たりがすべて内部の識別子でないとレビュアーが判断している"
+    },
+    {
+      "id": "TD-15",
+      "target": "skill・command・subagent",
+      "aspect": "description の書き方をそろえる",
+      "rule": "同じ repo の description は、何をするか・いつ使うか・使わない場面（TD-04）の書き方と語をそろえる。",
+      "threshold": null,
+      "normativity": "official-derived",
+      "applies_to": [
+        "claude-code",
+        "claude-ai",
+        "api",
+        "portable"
+      ],
+      "basis": "同じ概念には同じ語を使うという公式の推奨（authoring.consistent-terminology）を、repo の description の全件に当てはめたもの。",
+      "principles": [
+        "authoring.consistent-terminology"
+      ],
+      "check": "skills-audit のステップ 0 の一覧全体のレビューで、書き方のそろわない項目が挙がっていない（機械の検査は 2 段目）"
+    },
+    {
+      "id": "TD-16",
+      "target": "基準・規則・skill の正本",
+      "aspect": "写しで配らない",
+      "rule": "基準・規則・skill の正本は 1 か所に置き、他の場所へは参照（link・移植の台帳）で配る。写しを置くなら、由来（移植の台帳）と、正本との差分を見る検査を持たせる。",
+      "threshold": null,
+      "normativity": "operator",
+      "applies_to": [
+        "claude-code",
+        "claude-ai",
+        "api",
+        "portable"
+      ],
+      "basis": "公式に直接の記述は無い。同名の skill の優先順位（skills.file-location-and-precedence）のために、古い写しが新しい正本より優先されて使われうることへの運用上の対策。",
+      "principles": [
+        "skills.file-location-and-precedence"
+      ],
+      "check": "一覧全体の検査（R10）で、hash の違う写し（copy・skill_copy）が無いか、由来と差分の理由がレビューで説明されている"
     }
   ],
   "reconciliation": [
@@ -307,5 +381,217 @@
       "rule": "TD-02",
       "result": "一致（Claude Code の一覧の上限）"
     }
-  ]
+  ],
+  "failure_modes": [
+    {
+      "id": "FM-1",
+      "cause": "既存のレビューが 1 件ずつ、または変更分だけを見ていて、一覧全体を見る工程が無かった。",
+      "evidence": "同じ skill が project・home・同期の写しの 2〜3 か所に載り、用途の重なる skill の組が残っていた。",
+      "rules": [
+        "TD-06",
+        "TD-13",
+        "TD-15"
+      ],
+      "checks": [
+        "R03",
+        "R07",
+        "R08",
+        "R09"
+      ],
+      "review": "skills-audit のステップ 0 で、全件の description を別エージェント 1 本が一覧として見る"
+    },
+    {
+      "id": "FM-2",
+      "cause": "skill や基準を参照でなく写しで配り、写しの差分を検査する工程が無かった。",
+      "evidence": "基準の資料が repo ごとに写しで置かれ、同期の写しがすべて古かった。",
+      "rules": [
+        "TD-13",
+        "TD-16"
+      ],
+      "checks": [
+        "R03",
+        "R10"
+      ],
+      "review": ""
+    },
+    {
+      "id": "FM-3",
+      "cause": "skill を細かく分けても、呼ばれるまで費用はかからないと想定していた。",
+      "evidence": "自動で選ばれる skill の description の合計が、一覧の予算を圧迫していた。",
+      "rules": [
+        "TD-06",
+        "TD-07"
+      ],
+      "checks": [
+        "R07",
+        "R08"
+      ],
+      "review": ""
+    },
+    {
+      "id": "FM-4",
+      "cause": "description を経緯や追跡（規則の番号・issue の番号）の置き場にしていた。",
+      "evidence": "skill・command・subagent の約 10 件の description に repo 内部の番号があった。",
+      "rules": [
+        "TD-14"
+      ],
+      "checks": [
+        "R04"
+      ],
+      "review": ""
+    },
+    {
+      "id": "FM-5",
+      "cause": "一覧の予算を数えていなかった。",
+      "evidence": "一覧の費用の約 7 割が同期の写しで占められていることに、棚卸しまで気づかなかった。",
+      "rules": [
+        "TD-06"
+      ],
+      "checks": [
+        "R07"
+      ],
+      "review": "一覧が予算を超えているかは /doctor か /skill-doctor で確かめる（skills.listing-budget の check）。予算の文字数が分かれば --budget-chars に入れる"
+    },
+    {
+      "id": "FM-6",
+      "cause": "trigger の近い skill の間の境界（使わない場面）を必須にしていなかった。",
+      "evidence": "description に使わない場面を持つ skill が全体の 3 分の 1 程度だった。",
+      "rules": [
+        "TD-04",
+        "TD-15"
+      ],
+      "checks": [],
+      "review": "skills-audit のステップ 0 の一覧全体のレビューで、trigger の近い組と境界の有無を判断する（機械の材料は 2 段目）"
+    }
+  ],
+  "roster_checks": [
+    {
+      "id": "R01",
+      "rule": "TD-01",
+      "severity": {
+        "missing": "warn",
+        "over_limit": "warn",
+        "angle_brackets": "warn",
+        "unclosed": "warn",
+        "yaml_suspect": "warn",
+        "name_format": "warn"
+      },
+      "params": {}
+    },
+    {
+      "id": "R02",
+      "rule": "TD-02",
+      "severity": {
+        "over_limit": "error"
+      },
+      "params": {}
+    },
+    {
+      "id": "R03",
+      "rule": "TD-13",
+      "severity": {
+        "differs": "error",
+        "same": "warn",
+        "linked": "info"
+      },
+      "params": {}
+    },
+    {
+      "id": "R04",
+      "rule": "TD-14",
+      "severity": {
+        "internal_id": "warn"
+      },
+      "params": {
+        "patterns": [
+          "第[0-9０-９]+(?:[・、,][0-9０-９]+)*条",
+          "(?<![0-9A-Za-z#])#[0-9]{3,5}(?![0-9A-Za-z])",
+          "(?<![A-Za-z0-9])[A-Z]{2,5}-[0-9]{2,}(?![0-9])"
+        ],
+        "exclude_prefixes": [
+          "ISO",
+          "RFC",
+          "UTF",
+          "JIS",
+          "SHA",
+          "IEC",
+          "CP",
+          "AES",
+          "IEEE",
+          "CVE",
+          "PEP",
+          "ES",
+          "HTTP",
+          "TLS"
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "rule": "TD-06",
+      "severity": {
+        "total": "info",
+        "over_budget": "error",
+        "over_budget_possible": "info"
+      },
+      "params": {}
+    },
+    {
+      "id": "R08",
+      "rule": "TD-06",
+      "severity": {
+        "hidden_but_listed": "info"
+      },
+      "params": {}
+    },
+    {
+      "id": "R09",
+      "rule": "TD-08",
+      "severity": {
+        "total": "info"
+      },
+      "params": {}
+    },
+    {
+      "id": "R10",
+      "rule": "TD-16",
+      "severity": {
+        "copy": "warn",
+        "skill_copy": "warn",
+        "copy_same": "warn",
+        "source_missing": "info"
+      },
+      "params": {
+        "catalog_basenames": [
+          "anthropic-best-practices.json",
+          "anthropic-best-practices.yaml",
+          "tool-and-description-rules.json"
+        ]
+      }
+    },
+    {
+      "id": "R11",
+      "rule": "TD-08",
+      "severity": {
+        "missing": "error"
+      },
+      "params": {}
+    },
+    {
+      "id": "R12",
+      "rule": "TD-01",
+      "severity": {
+        "encoding": "warn",
+        "unreadable": "warn",
+        "too_large": "warn"
+      },
+      "params": {}
+    }
+  ],
+  "roster_scopes": {
+    "external": [
+      "synced"
+    ],
+    "note": "external の scope（home の skills/synced/<束>/ にある、同期された写し）だけが載る指摘は 1 段下げる。repo の中では直せず、写しの更新で直るため。synced の置き場所は運用環境で観察した配置で、公式の記述ではない（原則ファイルに根拠が無い）。"
+  }
 }
