@@ -51,4 +51,11 @@ with tempfile.TemporaryDirectory() as temporary:
     assert 'missing HTTPS source URL' in run('--resolve', '--id', order[0], expected=1).stderr
     first.write_text('{"id": "duplicate", ' + json.dumps(item)[1:], encoding='utf-8')
     assert 'duplicate key id' in run('--resolve', '--id', order[0], expected=1).stderr
+    write(first, {**item, 'quote': ''})
+    assert 'invalid quote' in run('--resolve', '--id', order[0], expected=1).stderr
+    for field in ('id', 'category', 'source', 'section', 'statement', 'quote', 'check'):
+        write(first, {**item, field: ' '})
+        assert f'invalid {field}' in run('--resolve', '--id', order[0], expected=1).stderr or (
+            field == 'id' and 'ID does not match filename' in run('--resolve', '--id', order[0], expected=1).stderr), field
+    write(first, item)
 print('PASS: legacy parity, deterministic rendering, absolute path selection, empty/unknown/duplicate/missing-source rejection')

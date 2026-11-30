@@ -1,0 +1,8 @@
+{
+  "schema": "local-targets/v1",
+  "targets": [
+    {"path": "C:\\Users\\you\\github\\example-repo", "roles": ["audit", "test"]},
+    {"path": "C:\\Users\\you\\github\\example-repo\\docs\\sub-area", "roles": ["audit"]}
+  ],
+  "private_terms": ["example-codename"]
+}

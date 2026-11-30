@@ -1,0 +1,22 @@
+{
+  "id": "wiki",
+  "title": "社内 wiki の使い方",
+  "status": "draft",
+  "summary": {"text": "社内 wiki でページを作り、ほかの人に見てもらうまでの手順をまとめる。"},
+  "sections": [
+    {"id": "start", "heading": "始め方", "blocks": [
+      {"type": "p", "html": "ログインして「新しいページ」を押す。題名は、読む人が探す時の言葉にする。"}
+    ]},
+    {"id": "review", "heading": "見てもらう", "blocks": [
+      {"type": "ul", "items": ["書き終えたら、ページの状態を「確認中」にする", "確認した人の名前ではなく役割をページの末尾に書く"]}
+    ]}
+  ],
+  "extra_tabs": [
+    {"id": "faq", "label": "よくある質問", "sections": [
+      {"id": "faq-1", "heading": "消したページは戻せるか", "blocks": [{"type": "p", "html": "戻せる。履歴の画面から前の版を選ぶ。"}]}
+    ]}
+  ],
+  "glossary": [
+    {"term": "wiki", "explanation": "複数の人がブラウザから書き足し、直せる文書の置き場。", "level": "basic"}
+  ]
+}

@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>（概念の名前）の図</title>
 <!-- 引いた file の一覧 (repo 相対の path。読んだ commit を @ で付ける。行番号は書かない)。検査 script の E3 が実在と追跡を見る -->
-<meta name="diagram-sources" content="path/to/source.py@0000000;docs/path/to/spec.md">
+<meta name="diagram-sources" content="path/to/source.py@0000000;docs/path/to/spec.md@0000000">
+<!-- page の種類 (検査 E8)。behavior = 実装の振る舞いを示す概念 (実装の段が必須) / decision = 決定だけ / deployment = 起動と配置だけ / index = 索引 -->
+<meta name="diagram-kind" content="behavior">
+<!-- 読み手の課題の記録 (問い・描く前に固定した答え・読み手の答え) の repo 相対 path (検査 E10。記録の置き場は repo の決まりに従う) -->
+<meta name="diagram-reader-check" content="path/to/reader_check.md">
 <style>
 /* 色の token。対象 (系) ごとの色を page 全体で固定する。dark は 2 か所 (OS の設定と data-theme) で同じ値 */
 :root {
@@ -57,6 +61,13 @@ svg .e { fill: none; stroke: var(--edge); stroke-width: 1.6; marker-end: url(#ah
 svg .e.dash { stroke-dasharray: 5 4; }
 svg .ahd { fill: var(--edge); }
 .decision { border-left: 4px solid var(--a); background: var(--a-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+.questions { margin: 6px 0; padding: 8px 12px 8px 28px; background: var(--neutral-bg); border-radius: 6px; font-size: .9rem; }
+.questions::before { content: "この図から判断できること"; display: block; margin-left: -16px; font-weight: 600; }
+svg .thr { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 8 4; fill: none; }   /* 閾値の線 (色だけに頼らず点線と文字を併用) */
+svg .series { stroke: var(--a); stroke-width: 2; fill: none; }
+svg .fire { fill: var(--bad); stroke: var(--card); stroke-width: 2; }                  /* 発動点 (丸 + 文字) */
+svg .axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
+svg .code { font-family: Consolas, monospace; font-size: 12px; }
 .src { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
 </style>
 </head>
@@ -80,11 +91,14 @@ svg .ahd { fill: var(--edge); }
   <button role="tab" id="t-rel" aria-controls="p-rel">部品の関係図</button>
   <button role="tab" id="t-flow" aria-controls="p-flow">データの流れ</button>
   <button role="tab" id="t-chart" aria-controls="p-chart">処理の流れ</button>
+  <button role="tab" id="t-impl" aria-controls="p-impl">実装: 判定の条件</button>
+  <button role="tab" id="t-time" aria-controls="p-time">実装: 時間の振る舞い</button>
   <button role="tab" id="t-dec" aria-controls="p-dec">決定</button>
 </div>
 
-<section role="tabpanel" id="p-rel" aria-labelledby="t-rel">
+<section role="tabpanel" id="p-rel" aria-labelledby="t-rel" data-level="component">
 <h2>部品の関係図</h2>
+<ul class="questions"><li data-decision-question>（この図だけで答えられる問い。例: 「部品 A を止めると、どの部品の何が届かなくなるか」）</li></ul>
 <div class="fig">
 <svg viewBox="0 0 960 200" role="img" aria-labelledby="f1-t f1-d">
   <title id="f1-t">（図の種類と範囲: 例「部品の関係図: backend の中」）</title>
@@ -97,8 +111,9 @@ svg .ahd { fill: var(--edge); }
 <p class="cap">図 1. （caption を図より先に書く。根拠: <code>path/to/source.py:123</code> (commit 0000000)）</p>
 </section>
 
-<section role="tabpanel" id="p-flow" aria-labelledby="t-flow">
+<section role="tabpanel" id="p-flow" aria-labelledby="t-flow" data-level="component">
 <h2>データの流れ</h2>
+<ul class="questions"><li data-decision-question>（例: 「2 の処理に渡るデータの型と大きさは何か」）</li></ul>
 <div class="fig">
 <svg viewBox="0 0 960 160" role="img" aria-labelledby="f2-t f2-d">
   <title id="f2-t">（データの流れ: 例「依頼から応答まで」）</title>
@@ -112,8 +127,9 @@ svg .ahd { fill: var(--edge); }
 <p class="cap">図 2. （caption）</p>
 </section>
 
-<section role="tabpanel" id="p-chart" aria-labelledby="t-chart">
+<section role="tabpanel" id="p-chart" aria-labelledby="t-chart" data-level="component">
 <h2>処理の流れ</h2>
+<ul class="questions"><li data-decision-question>（例: 「行き先 2 に行くのはどの条件の時か」）</li></ul>
 <div class="fig">
 <svg viewBox="0 0 960 220" role="img" aria-labelledby="f3-t f3-d">
   <title id="f3-t">（処理の流れ: 判定の分かれ道）</title>
@@ -130,14 +146,76 @@ svg .ahd { fill: var(--edge); }
 <p class="cap">図 3. （caption）</p>
 </section>
 
+<!-- 実装の段 (L3): 実際の関数名・式・既定値・file:line@commit を箱に書く。各要素 <g> に data-impl="path:行[-行]@commit"。
+     値は全部「(例)」の置き場所。実在の値は事実の表 (skill の手順) から写し、計算例は「計算例」と書く -->
+<section role="tabpanel" id="p-impl" aria-labelledby="t-impl" data-level="impl">
+<h2>実装: 判定の条件 (図 3 の「条件?」の中身)</h2>
+<ul class="questions"><li data-decision-question>（例: 「どの関数が、何と何を比べて、いつ判定するか。既定の設定で閾値はいくつか」）</li></ul>
+<div class="fig">
+<svg viewBox="0 0 960 260" role="img" aria-labelledby="f4-t f4-d">
+  <title id="f4-t">（実装: 判定の関数と式。例「should_x() の判定」）</title>
+  <desc id="f4-d">（呼ぶ場所・式・既定値・行き先を文で）</desc>
+  <g data-impl="path/to/caller.py:1@0000000">
+    <rect class="n" x="30" y="20" width="300" height="64" rx="6"/>
+    <text class="code" x="180" y="46" text-anchor="middle">caller() (例: 毎 iteration、呼出の前)</text>
+    <text class="ts" x="180" y="68" text-anchor="middle">path/to/caller.py:1</text>
+  </g>
+  <path class="e" d="M330 52 H356"/>
+  <g data-impl="path/to/judge.py:1@0000000">
+    <polygon class="n a" points="560,14 760,52 560,90 360,52"/>
+    <text class="code" x="560" y="42" text-anchor="middle">should_x(): 条件 1 かつ 条件 2 (例)</text>
+    <text class="code" x="560" y="58" text-anchor="middle">件数 &gt; 4 かつ 推定 &gt;= 閾値 (例)</text>
+    <text class="ts" x="560" y="76" text-anchor="middle">path/to/judge.py:1</text>
+  </g>
+  <g data-impl="path/to/config.py:1@0000000">
+    <rect class="n" x="360" y="120" width="400" height="64" rx="6"/>
+    <text class="code" x="560" y="146" text-anchor="middle">閾値 = max(A − B − 1024, 512) (例)</text>
+    <text class="ts" x="560" y="168" text-anchor="middle">既定 A = (例) → 閾値 = (計算例)。path/to/config.py:1</text>
+  </g>
+  <path class="e dash" d="M560 90 V116"/>
+  <path class="e" d="M760 52 H826"/><text class="ts" x="770" y="44">はい</text>
+  <rect class="n" x="830" y="30" width="110" height="44" rx="6"/><text x="885" y="57" text-anchor="middle">行き先 1</text>
+  <text class="ts" x="30" y="230">強制の条件 (例): 誤りが 2 回続いた時は式に関係なく行き先 1</text>
+</svg>
+</div>
+<p class="cap">図 4. （caption。描いていない関数・条件があれば「描いていない」と書く。計算例は計算例と書く）</p>
+</section>
+
+<section role="tabpanel" id="p-time" aria-labelledby="t-time" data-level="impl">
+<h2>実装: 時間の振る舞い (いつ発動するか)</h2>
+<ul class="questions"><li data-decision-question>（例: 「既定の設定で、何回目の iteration で発動するか。発動の後に量はいくつに戻るか」）</li></ul>
+<div class="fig">
+<svg viewBox="0 0 960 300" role="img" aria-labelledby="f5-t f5-d">
+  <title id="f5-t">（時間の振る舞い: 横軸 = iteration (または時間)、縦軸 = 量 (例: 推定 token)）</title>
+  <desc id="f5-d">（量がどう増え、どの閾値の線を何回目に越えて何が起き、いくつに戻るかを文で）</desc>
+  <path class="axis" d="M80 250 H920 M80 250 V30"/>
+  <text class="ts" x="920" y="272" text-anchor="end">iteration (回)</text>
+  <text class="ts" x="84" y="24">推定 token (例)</text>
+  <text class="ts" x="80" y="272" text-anchor="middle">0</text><text class="ts" x="500" y="272" text-anchor="middle">n (例)</text>
+  <g data-impl="path/to/judge.py:1@0000000">
+    <path class="thr" d="M80 80 H920"/>
+    <text class="ts" x="916" y="72" text-anchor="end">閾値 = max(A − B − 1024, 512) = (計算例) token。judge.py:1</text>
+  </g>
+  <path class="series" d="M80 230 L200 200 L320 160 L440 110 L500 78 L520 190 L640 150 L760 112 L860 79 L880 185"/>
+  <g data-impl="path/to/caller.py:1@0000000">
+    <circle class="fire" cx="500" cy="78" r="7"/><text class="ts" x="508" y="64">発動 (1 回目): 推定 &gt;= 閾値</text>
+    <circle class="fire" cx="860" cy="79" r="7"/><text class="ts" x="852" y="100" text-anchor="end">発動 (2 回目)。判定の場所 caller.py:1</text>
+  </g>
+  <text class="ts" x="528" y="206">発動の後 = (例) token に戻る</text>
+</svg>
+</div>
+<p class="cap">図 5. （caption。線の値が実測か計算例かを書く。実測なら記録の path）</p>
+</section>
+
 <section role="tabpanel" id="p-dec" aria-labelledby="t-dec">
 <h2>決定</h2>
-<div class="decision"><b>（題・状態: 提案 / 採用 / 置き換え済み（置き換え先））</b>
-背景と問題 (2〜3 文)。採った案と理由 ("…を採った。理由: …")。結果 (良い面と悪い面)。影響する部品 (図 1 の要素名)。決めた人と日付。</div>
+<div class="decision"><b>（題・状態: 採用 / 提案 / 計画で比べて決める / 置き換え済み）</b>
+背景と問題 (2〜3 文)。採った案と理由 ("…を採った。理由: …")。結果 (良い面と悪い面)。影響する部品 (図 1 の要素名)。決めた人と日付。
+案ごとの違いが値や流れの差なら、図 4・図 5 と同じ型の小さな図を案ごとに並べ、差の値 (例: 閾値の式・発動の回数) を書く。</div>
 <table style="border-collapse:collapse;width:100%;font-size:.9rem" aria-label="検討した案">
   <thead><tr><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">案</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">良い面</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">悪い面</th><th style="text-align:left;border-bottom:1px solid var(--line);padding:4px">採否</th></tr></thead>
   <tbody>
-    <tr><td style="padding:4px">案 A</td><td style="padding:4px">（評価した事実だけ。評価していなければ「未評価」）</td><td style="padding:4px"></td><td style="padding:4px">採用</td></tr>
+    <tr><td style="padding:4px">案 A</td><td style="padding:4px">（評価した事実だけ。未評価なら「計画で比べる」）</td><td style="padding:4px"></td><td style="padding:4px">採用</td></tr>
     <tr><td style="padding:4px">案 B</td><td style="padding:4px"></td><td style="padding:4px"></td><td style="padding:4px">不採用</td></tr>
   </tbody>
 </table>

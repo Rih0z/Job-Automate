@@ -993,6 +993,13 @@ class TestCli(Base):
         self.assertEqual(code, 2)
         self.assertNotIn("Traceback", err)
 
+    def test_cli_help_on_cp1252_stdout(self):
+        env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), "--help"], capture_output=True, env=env, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
+        self.assertNotIn(b"Traceback", r.stderr)
+        self.assertIn(b"--target", r.stdout)
+
     def test_cli_exit3_startup_exception(self):
         with mock.patch.object(M(), "load_rules", side_effect=RuntimeError("boom")):
             code, _, err = self.run_main(["--target", str(self.tgt), "--rules", str(self.rules_file())])

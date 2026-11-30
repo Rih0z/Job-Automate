@@ -1,0 +1,101 @@
+{
+  "stage": "harness-plan",
+  "stage_name": "ハーネス・規則の変更計画",
+  "when": "CLAUDE.md・AGENTS.md・skills・_shared の規則・provenance の台帳を変える計画を書いた・直した直後。実装の前に実施。製品の仕様書には spec.json を使う（この観点の定義は製品の仕様を審査しない）",
+  "pass_rule": {
+    "must_pass_all": true,
+    "min_score": 80,
+    "max_high_findings": 0
+  },
+  "pass_rule_note": "合格は、must_pass の全部の合格・80 点以上・severity high の指摘が 0 件の全部を満たす時。review-gate の手順 3 がこの条件（max_high_findings）を判定に当て、手順 2 の依頼文に『high が 1 件でもあれば verdict は FAIL』と『この観点の定義は change_rules に従い、手順 4 の自己更新の対象外』を入れる。この観点の定義を使うのは、review-skill で review-gate が PASS した後に限る。",
+  "change_rules": [
+    "when・stage・pass_rule・pass_rule_note・change_rules 自身・must_pass・weight の変更、check の追加以外の書き換え（削除と文言の変更を含む）、観点の追加は承認制。作成者と別のエージェントが承認してから変える。review-gate の手順 4 の自己更新でその場で変えない",
+    "承認の記録は、変更を起こした課題の作業の置き場（CR がある時は .tmp/work/<CR の ID>/、無い時は .tmp/work/harness-plan/）に approval-<日付>-<n>.json として残す。形: {\"target\": \"review-gate/criteria/harness-plan.json\", \"change\": \"<何をどう変えるか>\", \"approver\": \"<承認役の役割名>\", \"decision\": \"approve|reject|approve-with-conditions\", \"conditions\": [...], \"basis\": \"...\"}。課題の note にも 1 行で残す",
+    "変更の前後で、must_pass の weight の合計を減らさない",
+    "check を足すことは承認なしでよい",
+    "初めて使う前に、これまで不合格になった計画（high の指摘が付いた版）をこの観点の定義で審査し、過去の high に当たる指摘が出て FAIL になることを確かめる（review-gate の『観点の自己検証』）"
+  ],
+  "criteria": [
+    {
+      "id": "user_intent",
+      "name": "利用者の原文への忠実さ",
+      "weight": 20,
+      "must_pass": true,
+      "checks": [
+        "計画が、課題（CR など）に残した利用者の原文の要求を全部扱っている",
+        "原文に無い仕組み・数値・置き場を足す時は、足す理由と、足さない場合に何が起きるかが書かれている（足す理由が無いものは足していない）",
+        "原文の言葉を読み替えた所（例: 『セッション』を別エージェントの実施と読む）に、読み替えの根拠が書かれている"
+      ]
+    },
+    {
+      "id": "no_loophole",
+      "name": "合否を止める仕組みを弱めない",
+      "weight": 20,
+      "must_pass": true,
+      "checks": [
+        "must_pass・severity high・profile_mismatch・確定の保留・承認制の変更のどれかを、別の経路（依頼文の書き換え、check の文言の変更、severity の引き下げ、観点の差し替え、記録の書き換えなど）で迂回して合格できる道が無い",
+        "例外・対象外・前進の条件の語（安全弁・審査が成り立たない・重大でない など）が広く読まれて、審査の不合格そのものを打ち切る根拠にならない",
+        "対象のファイルが無い環境での既定の振る舞いが、厳しい側（合格まで続ける・止める）になっている"
+      ]
+    },
+    {
+      "id": "decidable_rules",
+      "name": "規則として判定できる（曖昧さが無い）",
+      "weight": 20,
+      "must_pass": true,
+      "checks": [
+        "合否と振る舞いを決める事項（進む・止まる条件、使えない場面、数え方と 0 に戻す時、承認の要否と承認役、記録の置き場と形）が計画で決まっている",
+        "解釈に依存する表現（『適切に』『必要に応じて』『など』で範囲が決まらない書き方）で、規則の範囲が決まらない所が無い",
+        "未決の事項は未決と明記され、勝手に埋められていない（決める段・決める人が書かれている）",
+        "文言の位置と言い回し（行番号・説明の文の一字一句）は実装の段階で決めてよい。ただし、機械の検査が一致を見る文字列（provenance の grep_absent・grep_present の pattern、hook や script が照合する文字列、JSON のキー名と値）は、この扱いに含めず、計画の時点で決まっていることを求める",
+        "変更ごとに、検証の手段（hook と script の試験、provenance-check、skill_review_gate、knowhow_check、意図的に壊した例で FAIL することの確認など）と、それを実行する時点が書かれている"
+      ]
+    },
+    {
+      "id": "consistency",
+      "name": "既存の規則との整合と、情報の扱い",
+      "weight": 15,
+      "must_pass": true,
+      "checks": [
+        "review-gate の profile_rules、review-conflict-policy.json の approval_rules と exception_rules、provenance.json の区分（official / official-derived / author-preference ほか）と各要素の note・target_contract、knowhow.json、CLAUDE.md・AGENTS.md の規則と矛盾しない",
+        "official-derived の skill に author-preference の手順を入れない（入れるのは provenance の note が許す範囲の参照だけ）",
+        "同じ規則を 2 か所以上に別々に書いて、正本が分かれる形になっていない",
+        "認証情報・トークンを規則・hook・記録に書かない。公開 repo のアップロードポリシー（固有の企業名・製品名・顧客名・社内プロジェクト名を入れない）を守る。これに反する時は severity high で返し、この観点を不合格にする",
+        "repo の外のファイルを読む新しい経路を足す時は、必要性と、ファイルが無い時の振る舞いが書かれている。書かれていない時は severity high で返し、この観点を不合格にする"
+      ]
+    },
+    {
+      "id": "coverage_by_inventory",
+      "name": "網羅を目録で示す",
+      "weight": 15,
+      "must_pass": false,
+      "checks": [
+        "変更が必要な箇所を、grep の語・範囲・除外のパスと、結果の全件の 1 件ごとの扱い（変更する段・対象外とその理由・無関係）の表で示している",
+        "grep の語が規則の意味を覆っている。これまでの指摘で漏れが見つかった語（『周』『回まで』『ループ上限』『100点まで』『PASS するまで』『進ませない』『判断を仰ぐ』『差し戻し』など、計画の対象に応じた言い換え）を含む",
+        "範囲と除外のパスが明記され、除外した各パスに場所と理由が書かれている",
+        "目録の外の箇所に、旧い規則のまま残ると新しい規則で作った対象や審査が必ず失敗・停止する、または移植済みの対象が失敗する、という実害が無い（実害がある見落としは high で返す）"
+      ]
+    },
+    {
+      "id": "facts_current",
+      "name": "事実の記述が今の実物と合う",
+      "weight": 5,
+      "must_pass": false,
+      "checks": [
+        "計画が述べる台帳・規則・ファイルの状態（status・アンカーの有無・欄の有無・行の中身）が、審査の時点の実物と合っている（事実の誤りで計画どおりに実装すると壊れるものは high で返す）",
+        "並行の作業で変わりうる事実について、審査の直前に読み直す手順が書かれている"
+      ]
+    },
+    {
+      "id": "staging",
+      "name": "段の分け方と移行の扱い",
+      "weight": 5,
+      "must_pass": false,
+      "checks": [
+        "範囲が大きい時は段に分け、各段のレビューと commit が独立に終わる",
+        "段の間で旧い規則と新しい規則が並ぶ間の扱い（どちらを優先し、何を当てるか）が書かれている",
+        "他の repo や移植済みの対象に影響する段は、着手の前に人の判断が要るかを判定する手順がある"
+      ]
+    }
+  ]
+}

@@ -58,6 +58,11 @@
   "approved_active": [
     {"id": "manual-only-skill", "situation": "手で呼ぶだけの skill（model から自動で呼ばれない設定）", "rule": "一覧の費用の合計と、自動で選ばれる時の境界の検査から外す", "owner_check": ".claude/skills/skills-audit/SKILL.md", "approved": "2026-11-28 計画のレビュー（CR-70）"}
   ],
+  "loop_policy": {
+    "knowhow": ["KH-0014"],
+    "principle": "レビュー・点検の不合格は回数で打ち切らない。重大な指摘（must_pass の不合格・severity high、および profile_mismatch など合否を止める仕組み）が残っていなければ、指摘を処置して次の工程へ進んでよい。3 回続けて不合格になったら、利用者へ差し戻す代わりに、観点と対象の矛盾・例外・観点の抜け・審査のぶれを別エージェントで見直す。利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。",
+    "status": "原則だけを先に置いた。進める条件の細目（点の下限・持ち越しの記録）、見直しの入出力の形、各 skill への展開は CR-81 の計画のレビューを経て足す。それまで各 skill の回数の規則は旧い文面のまま残るが、この原則を優先する。"
+  },
   "adopted_by": [
     {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」と criteria/design.json の profiles"},
     {"skill": "review-skill", "where": "SKILL.md の手順 5 の中の箇条"},

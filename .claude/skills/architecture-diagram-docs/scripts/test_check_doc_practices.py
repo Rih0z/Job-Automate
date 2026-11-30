@@ -465,5 +465,37 @@ class FetchAndCliTest(TmpCase):
         self.assertEqual(C.validate(data, bodies), [])
 
 
+def with_viewpoint_id(vid):
+    """minimal() の観点の id を参照する 3 か所（観点の id・vendor_skills の adopted・disagreements の viewpoints）を
+    同じ id にそろえる。1 か所だけ替えると unknown viewpoint の誤りが混ざり、id の形の判定を確かめられない。"""
+    d = minimal()
+    d["viewpoints"][0]["id"] = vid
+    d["vendor_skills"][0]["adopted"] = [vid]
+    d["disagreements"][0]["viewpoints"] = [vid]
+    return d
+
+
+class ViewpointIdDigitsTest(unittest.TestCase):
+    """観点の id の形（設計 .tmp/work/CR-78/design-id-digits.md）:
+    受け付ける = DOC- に続く 01〜99 の 2 桁か、先頭が 0 でない 3 桁（100〜999）。ASCII の数字だけ。
+    誤り = DOC-00・1 桁・先頭が 0 の 3 桁・4 桁以上・ASCII 以外の数字・DOC- 以外の接頭辞。"""
+
+    def test_viewpoint_id_accepts_three_digits(self):
+        for vid in ("DOC-100", "DOC-999"):
+            with self.subTest(vid=vid):
+                self.assertEqual(C.validate(with_viewpoint_id(vid)), [])
+
+    def test_viewpoint_id_rejects_bad_forms(self):
+        # 3 か所の参照をそろえているので、出るべき誤りは id の形の 1 行だけと決まる（一覧全体を等号で比べる）。
+        for vid in ("DOC-00", "DOC-1", "DOC-010", "DOC-1000", "DOK-44", "DOC-１２", "DOC-١٢", "DOC-", "doc-01"):
+            with self.subTest(vid=vid):
+                self.assertEqual(C.validate(with_viewpoint_id(vid)), ["%s: id: invalid %r" % (vid, vid)])
+
+    def test_viewpoint_id_two_digits_still_ok(self):
+        for vid in ("DOC-01", "DOC-09", "DOC-10", "DOC-99"):
+            with self.subTest(vid=vid):
+                self.assertEqual(C.validate(with_viewpoint_id(vid)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

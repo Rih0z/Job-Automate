@@ -1,6 +1,6 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連 finding の id の配列。無ければ []。新しい finding に無いと git commit の前に pre-git-ledger-gate.sh の check-new が止める）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
@@ -868,11 +868,17 @@
       "principles": [],
       "severity": "Medium",
       "status": "backlog",
-      "note": "候補: hooks の onFailure: \"block\"（hook 自体の失敗時にも block）・PostToolBatch など新イベント・skills の disallowed-tools / skillOverrides / allowManagedPermissionRulesOnly・/doctor prompt-audit・auto mode が既定になった点。あわせて、現行 docs に同等根拠が見つからず verified:false にした 6 件（claude-md.emphasis-single-line は現行 docs が強調の追加を勧めない方向に変わった / claude-md.treat-like-code / claude-md.compaction-instructions / permissions.preapprove-and-sandbox / workflow.explore-plan-code / workflow.self-contained-spec）の採否は main が決める。path-scoped rules が Write / Edit でも読み込まれる仕様に変わったため、本 repo の rules 運用への影響も確認する 2026-11-12 の棚卸し: anthropic-best-practices.json の fetched が 2026-10-27・max_age_days 30 で、2026-11-26 に期限が切れる。期限前の再取得のときに新設原則の取り込みと verified:false 6 件の採否を一緒に行う。 2026-11-28 追加: 次の記述も原則ファイルに引用が無い。tool-and-description-rules.json の TD-02 の設定名 skillListingMaxDescChars、TD-06 の『user-invocable: false でも description は context に残る』、TD-10 の『パラメータ名を曖昧にしない（user でなく user_id）』、TD-04 の『発動しすぎる時に description を具体的にする』の出典の節。公式 skills ページの節『When a synced skill name matches another command』（名前の照合で大文字小文字・空白・不可視文字を無視し、全角・ダッシュの異体字を普通の文字として扱う。skill_roster_check.py の照合の鍵の根拠）。カタログの取得日は 2026-10-27 で max_age_days=30 を過ぎている（harness_check の BP02）。取り直す時にまとめて原則に足す。 2026-11-28 追加 2: skills-audit の SKILL.md:52 は予算の確かめ方を『/context か /doctor』と書き、規則 JSON の FM-5 は『/doctor か /skill-doctor』と書く。/context の根拠を原則に足すか、SKILL.md を FM-5 にそろえる（skill の変更なので review-skill が要る）。",
+      "note": "候補: hooks の onFailure: \"block\"（hook 自体の失敗時にも block）・PostToolBatch など新イベント・skills の disallowed-tools / skillOverrides / allowManagedPermissionRulesOnly・/doctor prompt-audit・auto mode が既定になった点。あわせて、現行 docs に同等根拠が見つからず verified:false にした 6 件（claude-md.emphasis-single-line は現行 docs が強調の追加を勧めない方向に変わった / claude-md.treat-like-code / claude-md.compaction-instructions / permissions.preapprove-and-sandbox / workflow.explore-plan-code / workflow.self-contained-spec）の採否は main が決める。path-scoped rules が Write / Edit でも読み込まれる仕様に変わったため、本 repo の rules 運用への影響も確認する 2026-11-12 の棚卸し: anthropic-best-practices.json の fetched が 2026-10-27・max_age_days 30 で、2026-11-26 に期限が切れる。期限前の再取得のときに新設原則の取り込みと verified:false 6 件の採否を一緒に行う。 2026-11-28 追加: 次の記述も原則ファイルに引用が無い。tool-and-description-rules.json の TD-02 の設定名 skillListingMaxDescChars、TD-06 の『user-invocable: false でも description は context に残る』、TD-10 の『パラメータ名を曖昧にしない（user でなく user_id）』、TD-04 の『発動しすぎる時に description を具体的にする』の出典の節。公式 skills ページの節『When a synced skill name matches another command』（名前の照合で大文字小文字・空白・不可視文字を無視し、全角・ダッシュの異体字を普通の文字として扱う。skill_roster_check.py の照合の鍵の根拠）。カタログの取得日は 2026-10-27 で max_age_days=30 を過ぎている（harness_check の BP02）。取り直す時にまとめて原則に足す。 2026-11-28 追加 2: skills-audit の SKILL.md:52 は予算の確かめ方を『/context か /doctor』と書き、規則 JSON の FM-5 は『/doctor か /skill-doctor』と書く。/context の根拠を原則に足すか、SKILL.md を FM-5 にそろえる（skill の変更なので review-skill が要る）。 2026-11-28: カタログ（anthropic-best-practices.json・anthropic-principles/）の fetched=2026-10-27 が max_age_days=30 を超えた（harness_check.sh BP02 WARN）。refetch_when の手順で全 source を取り直し、新設原則を取り込むことを、CR-72 の全体監査の前提とする（期限切れのカタログで対象を採点しない）。",
       "priority": "P1",
       "reviewed": "2026-11-12",
       "related": [
         "CR-46"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
       ]
     },
     {
@@ -936,7 +942,7 @@
       "principles": [],
       "severity": "Low",
       "status": "backlog",
-      "note": "2026-11-12 の review-skill（PASS 95 点）の low 指摘 2 件。直すと agent-harness-bootstrap の再レビューが要るので、同じ skill の CR-47 と一緒に直す 2026-11-12 の棚卸し: 単独なら P2 だが、CR-54 と同じ skill の再レビューに載せるため P1。",
+      "note": "2026-11-12 の review-skill（PASS 95 点）の low 指摘 2 件。直すと agent-harness-bootstrap の再レビューが要るので、同じ skill の CR-47 と一緒に直す 2026-11-12 の棚卸し: 単独なら P2 だが、CR-54 と同じ skill の再レビューに載せるため P1。 2026-11-28 の triage: 前提の文言『対象ディレクトリを 1 回だけ聞き返す』が作業ツリーの SKILL.md から消えた（未 commit の変更）。前半は直った可能性が高い。後半（更新履歴の並び順）を確かめてから done か残すかを決める。",
       "related": [
         "CR-47",
         "CR-54"
@@ -1221,6 +1227,12 @@
       "related": [
         "CR-12",
         "CR-39"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
       ]
     },
     {
@@ -1402,9 +1414,10 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P2",
-      "note": "計画 .tmp/plans/doc-diagram-skills-convergence-plan.md（v4、design ゲート未実施）。2026-11-26: サブエージェントの週の利用上限（2026-11-26 21:00 PT 解除）で、別エージェントのゲートを回せないため停止。次の一手: 上限の解除後に v4 を design ゲートにかける。別 repo の同名 skill の正本は origin/main の 5c3e8342（試験は pytest --collect-only で 126 件）。旧土台で作った還元は作業ツリーから取り除き .tmp/work/ の退避先 に退避済み。 2026-11-26 利用者の指示（原文）『subete push siteii a no keikaku de susumete』（push の許可と、判断項目 (a)＝一時 index で自分の変更だけ commit・計画 v4 で互換化）。ただし push と skill を含む commit は、並行中の別作業の採点基準の変更で 58 skill が STALE になり skill_review_gate.py --all --strict が exit 1 のため、hook が止める（回避しない）。解除の条件: (1) 利用上限の解除後に別作業の側で失効した skill を再レビューする、(2) 本件の 2 skill の PASS を保ったまま、一時 index で自分の変更だけを commit して push する、(3) 計画 v4 の design ゲートから互換化を再開する。",
+      "note": "計画 .tmp/plans/doc-diagram-skills-convergence-plan.md（v4、design ゲート未実施）。2026-11-26: サブエージェントの週の利用上限（2026-11-26 21:00 PT 解除）で、別エージェントのゲートを回せないため停止。次の一手: 上限の解除後に v4 を design ゲートにかける。別 repo の同名 skill の正本は origin/main の 5c3e8342（試験は pytest --collect-only で 126 件）。旧土台で作った還元は作業ツリーから取り除き .tmp/work/ の退避先 に退避済み。 2026-11-26 利用者の指示（原文）『subete push siteii a no keikaku de susumete』（push の許可と、判断項目 (a)＝一時 index で自分の変更だけ commit・計画 v4 で互換化）。ただし push と skill を含む commit は、並行中の別作業の採点基準の変更で 58 skill が STALE になり skill_review_gate.py --all --strict が exit 1 のため、hook が止める（回避しない）。解除の条件: (1) 利用上限の解除後に別作業の側で失効した skill を再レビューする、(2) 本件の 2 skill の PASS を保ったまま、一時 index で自分の変更だけを commit して push する、(3) 計画 v4 の design ゲートから互換化を再開する。 2026-11-28: 文書一般の書き方と、図の種類（フローチャート・データフロー図）ごとの描き方と HTML での表し方の観点を CR-78 に起票した。互換化の核に CR-78 の観点も入れる（範囲を計画 v4 に足すかは CR-78 の次の一手で決める）。 2026-11-29: 互換化は CR-78 の計画 v5（.tmp/plans/2026-11-28-doc-writing-and-diagram-plan-v5.md）の段 A1 に統合した。範囲の広がり: 核を別の repo にも配るため、互換化そのものを超える差分（絶対 path と `..` の理由の分割・root の外の候補を除く・追跡を確かめられない時の文言・exempt の照合の正規化・--root の検査・内部の誤りの伏せ字と exit 2・stderr の UTF-8）を入れた（design の観点 cli_contract_env・info_and_secrets による）。A1 の design ゲートは 88 点 PASS。 2026-11-29 oracle: 別 repo の 5c3e8342 の試験（変更なし）を、新しい核の script と別 repo と同じ値の diagram-check.json（scratch にだけ置いた）で回し、126 passed。",
       "related": [
-        "CR-63"
+        "CR-63",
+        "CR-78"
       ]
     },
     {
@@ -1419,7 +1432,7 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P2",
-      "note": "2026-11-26: 統一ルール JSON と原則を追加し、CLAUDE.md・AGENTS.md・skill-authoring-guide から参照させた。次の一手: この repo の 68 skill を TD-03〜TD-07 で棚卸しし、重なる skill の統合案を別エージェントのレビューにかける（書き換えた skill ごとに review-skill が要るため、範囲を決めてから着手する）。 2026-11-26 の追加の依頼（原文）: 『korega job automate nogenjou naze kounattanoka damenoinatta riyuu wo rebyu- skills nimokumikonde』（別 session の棚卸しの資料〈対象 repo の .tmp/skill_inventory/current_state.md〉を添えて）、『job automate wo cllose sita delirekutorinde hannyou tekini saitekika dekiruyounakouzou json rebyu- skills wo totonoetehosii test de 〈別のローカル repo〉 foruda no skills wo kaizennsitehosii』。対応: 劣化の原因を tool-and-description-rules.json の failure_modes に記録し、skills-audit に一覧全体の検査（skill_roster_check.py）を足す。設計 .tmp/plans/2026-11-26-skill-roster-check.md。 依頼の原文は、ローカルのパスと別のローカル repo の名前だけ伏せた。 2026-11-26 利用者の判断（AskUserQuestion の回答）: 一覧全体の検査の設計が design ゲートで 3 回 FAIL（60・65・70 点）したため相談し、『直して 4 回目へ』を選んだ。claude.ai から同期された古い skill の写しは『最新版に上げ直す』を選んだ（zip は試験対象の skill を直した後に作り、アップロードは利用者が行う）。試験対象の skill を直す作業は、検査の結果を根拠に、試験対象の issue の運用に従う別の計画で行う。 2026-11-27 利用者の判断と依頼: 一覧全体の検査の設計は 6 回 FAIL の後に『2 段に分ける』を選んだ。設計の観点（review-gate の design.json）がサーバー前提でローカルの CLI と矛盾していることについて『観点を直してから審査』を選んだ。続く依頼（原文）: 『rebyu-nokikounimujunnhanai?』『reigaino sikumiwo torikonde mata konoskilsl rebyu- no mujunn reigainotukurikatanituite hokano besutopuurekutelisu sinnsa reb yu- skills nimo hanneisasedte』。計画 .tmp/plans/2026-11-27-review-gate-design-profiles.md と .tmp/plans/2026-11-27-shared-review-conflict-policy.md。 2026-11-28 利用者の依頼（原文）: 『mujunntenn oyobi 〈別のローカル repo〉 delirekutorin wo unneis uru uedemieta reigaiw otorikonnde』（別のローカル repo の名前は伏せた。運用で見えた矛盾と例外を共通の決まりの observed_conflicts・exception_catalog に一般化して取り込む。計画 .tmp/plans/2026-11-27-shared-review-conflict-policy.md）。 2026-11-28: 一覧全体の検査の 1 段目を実装した（skills-audit 1.3.0 のステップ 0 と scripts/skill_roster_check.py、規則 JSON に TD-13〜16・failure_modes FM-1〜6・roster_checks・roster_scopes、provenance に shared-tool-and-description-rules）。設計は review-gate の local-cli で PASS 84、テスト（108 件）は PASS 88、Green で全件通過。〈別のローカル repo〉で試し、内部の番号の当たり 11 件（誤検出 0）、写し 10 件と skill の写し 6 件を検出した。次の一手: 2 段目（用途の重なりの材料と書き方のそろいの内訳）を別の設計で行う。〈別のローカル repo〉の skill の整理は、その repo の計画 v4（利用者の判断待ち: 用途の重なる skill の群の統合）に従う。 2026-11-28 追記（ゲートの結果）: 設計は版 12 で design ゲート 9 回目 PASS 89、実装は実装ゲート 4 回目 PASS 88（1〜3 回目は 79・76・78 で FAIL。指摘はどれも実在の欠陥で、テストを先に足して直した。Red と Green の記録は .tmp/review-profiles/roster-tdd-evidence.md）。テストは 122 件。残した low: (1) --out の制限が移植元の _shared/ を覆わない（clone を target の外に置いた時）、(2) --out に target のディレクトリそのものを渡すと 3（2 が意図）、(3) skill の hash が link の先を上限なしにたどる、(4) 読めない項目の hash が空文字で R03 の同・違を誤りうる、(5) 実体と link が逆の写しで相対パスの集合が違い differs になりうる、(6) roster_checks の id の重複を検査しない、(7) internal error の 1 行で \r を置き換えない、(8) walk_files の走査の重複と _make_entry の引数の多さ。利用者の判断待ち: R10 の copy_same は review-conflict-policy.json の candidate の sanctioned-port-copy と中身が同じで、active への格上げは承認制（権限の検査が自己承認として止めた）。 2026-11-28 追記 2: R10 の copy_same は、利用者の判断が出るまで規則 JSON の重さを warn にした（info に下げるのは sanctioned-port-copy の格上げの後）。design ゲート 9 回目の test_strategy の medium も残る: text 形式の 2 行目・--out の OSError の終了コード 3・浅い場所の parents[4] の分岐・終了コード 2 の標準エラーにパスが無いことが、テスト戦略に無いか未検証。テスト工程のゲート（PASS 88）が見たのは最初の 106 件で、後で足した 16 件は実装ゲートだけが見た。 2026-11-28 追記 3（ステップ 0 の通しの試行）: 〈別のローカル repo〉に --home 付きで script を実行し、audit-prompt.md の一覧全体のレビューを別エージェントで 1 回通した。返す形（overlaps・r04_not_internal・other）どおりに返り、棚卸しの重なりの 6 行のうち 5 行を拾い（残る 1 行は走査の範囲外の別 repo との二重で、scope_note のとおり）、棚卸しに無い重なり 5 組を足した。R04 の当たりはすべて内部の識別子（誤検出 0）。R03 で synced を含む 25 件は、棚卸しの古い写し 15 件 + personal と synced の 1 件 + 同期の 2 つの束の間の 9 件で、数える範囲の違いと説明がついた。R04 が拾わない内部の識別子（英字の規則名、条番号の後の英字、別 skill の Phase 番号）があり、2 段目か R04 の patterns の追加で扱う。",
+      "note": "2026-11-26: 統一ルール JSON と原則を追加し、CLAUDE.md・AGENTS.md・skill-authoring-guide から参照させた。次の一手: この repo の 68 skill を TD-03〜TD-07 で棚卸しし、重なる skill の統合案を別エージェントのレビューにかける（書き換えた skill ごとに review-skill が要るため、範囲を決めてから着手する）。 2026-11-26 の追加の依頼（原文）: 『korega job automate nogenjou naze kounattanoka damenoinatta riyuu wo rebyu- skills nimokumikonde』（別 session の棚卸しの資料〈対象 repo の .tmp/skill_inventory/current_state.md〉を添えて）、『job automate wo cllose sita delirekutorinde hannyou tekini saitekika dekiruyounakouzou json rebyu- skills wo totonoetehosii test de 〈別のローカル repo〉 foruda no skills wo kaizennsitehosii』。対応: 劣化の原因を tool-and-description-rules.json の failure_modes に記録し、skills-audit に一覧全体の検査（skill_roster_check.py）を足す。設計 .tmp/plans/2026-11-26-skill-roster-check.md。 依頼の原文は、ローカルのパスと別のローカル repo の名前だけ伏せた。 2026-11-26 利用者の判断（AskUserQuestion の回答）: 一覧全体の検査の設計が design ゲートで 3 回 FAIL（60・65・70 点）したため相談し、『直して 4 回目へ』を選んだ。claude.ai から同期された古い skill の写しは『最新版に上げ直す』を選んだ（zip は試験対象の skill を直した後に作り、アップロードは利用者が行う）。試験対象の skill を直す作業は、検査の結果を根拠に、試験対象の issue の運用に従う別の計画で行う。 2026-11-27 利用者の判断と依頼: 一覧全体の検査の設計は 6 回 FAIL の後に『2 段に分ける』を選んだ。設計の観点（review-gate の design.json）がサーバー前提でローカルの CLI と矛盾していることについて『観点を直してから審査』を選んだ。続く依頼（原文）: 『rebyu-nokikounimujunnhanai?』『reigaino sikumiwo torikonde mata konoskilsl rebyu- no mujunn reigainotukurikatanituite hokano besutopuurekutelisu sinnsa reb yu- skills nimo hanneisasedte』。計画 .tmp/plans/2026-11-27-review-gate-design-profiles.md と .tmp/plans/2026-11-27-shared-review-conflict-policy.md。 2026-11-28 利用者の依頼（原文）: 『mujunntenn oyobi 〈別のローカル repo〉 delirekutorin wo unneis uru uedemieta reigaiw otorikonnde』（別のローカル repo の名前は伏せた。運用で見えた矛盾と例外を共通の決まりの observed_conflicts・exception_catalog に一般化して取り込む。計画 .tmp/plans/2026-11-27-shared-review-conflict-policy.md）。 2026-11-28: 一覧全体の検査の 1 段目を実装した（skills-audit 1.3.0 のステップ 0 と scripts/skill_roster_check.py、規則 JSON に TD-13〜16・failure_modes FM-1〜6・roster_checks・roster_scopes、provenance に shared-tool-and-description-rules）。設計は review-gate の local-cli で PASS 84、テスト（108 件）は PASS 88、Green で全件通過。〈別のローカル repo〉で試し、内部の番号の当たり 11 件（誤検出 0）、写し 10 件と skill の写し 6 件を検出した。次の一手: 2 段目（用途の重なりの材料と書き方のそろいの内訳）を別の設計で行う。〈別のローカル repo〉の skill の整理は、その repo の計画 v4（利用者の判断待ち: 用途の重なる skill の群の統合）に従う。 2026-11-28 追記（ゲートの結果）: 設計は版 12 で design ゲート 9 回目 PASS 89、実装は実装ゲート 4 回目 PASS 88（1〜3 回目は 79・76・78 で FAIL。指摘はどれも実在の欠陥で、テストを先に足して直した。Red と Green の記録は .tmp/review-profiles/roster-tdd-evidence.md）。テストは 122 件。残した low: (1) --out の制限が移植元の _shared/ を覆わない（clone を target の外に置いた時）、(2) --out に target のディレクトリそのものを渡すと 3（2 が意図）、(3) skill の hash が link の先を上限なしにたどる、(4) 読めない項目の hash が空文字で R03 の同・違を誤りうる、(5) 実体と link が逆の写しで相対パスの集合が違い differs になりうる、(6) roster_checks の id の重複を検査しない、(7) internal error の 1 行で \r を置き換えない、(8) walk_files の走査の重複と _make_entry の引数の多さ。利用者の判断待ち: R10 の copy_same は review-conflict-policy.json の candidate の sanctioned-port-copy と中身が同じで、active への格上げは承認制（権限の検査が自己承認として止めた）。 2026-11-28 追記 2: R10 の copy_same は、利用者の判断が出るまで規則 JSON の重さを warn にした（info に下げるのは sanctioned-port-copy の格上げの後）。design ゲート 9 回目の test_strategy の medium も残る: text 形式の 2 行目・--out の OSError の終了コード 3・浅い場所の parents[4] の分岐・終了コード 2 の標準エラーにパスが無いことが、テスト戦略に無いか未検証。テスト工程のゲート（PASS 88）が見たのは最初の 106 件で、後で足した 16 件は実装ゲートだけが見た。 2026-11-28 追記 3（ステップ 0 の通しの試行）: 〈別のローカル repo〉に --home 付きで script を実行し、audit-prompt.md の一覧全体のレビューを別エージェントで 1 回通した。返す形（overlaps・r04_not_internal・other）どおりに返り、棚卸しの重なりの 6 行のうち 5 行を拾い（残る 1 行は走査の範囲外の別 repo との二重で、scope_note のとおり）、棚卸しに無い重なり 5 組を足した。R04 の当たりはすべて内部の識別子（誤検出 0）。R03 で synced を含む 25 件は、棚卸しの古い写し 15 件 + personal と synced の 1 件 + 同期の 2 つの束の間の 9 件で、数える範囲の違いと説明がついた。R04 が拾わない内部の識別子（英字の規則名、条番号の後の英字、別 skill の Phase 番号）があり、2 段目か R04 の patterns の追加で扱う。 2026-11-28 追記 4（別の 2 つの対象での試行。対象の名前は伏せる）: 入れ子の配置（repo のルートと、その下のフォルダの両方に .claude/skills がある）で、script は target の .claude/skills だけを走査し、公式が書く「親ディレクトリから repo のルートまでの .claude/skills」を読まないため、親と入れ子の同名の写し（3 件。中身と disable-model-invocation が違う）を R03 で見落とした（一覧全体のレビューの別エージェントが見つけた）。R04 は新たに規則・観点の番号（英字と数字の組、§、範囲の書き方）と経緯（Issue 番号・日付・版）を拾わない例を得た。--help が cp1252 の標準出力で UnicodeEncodeError の traceback を出す（標準出力を UTF-8 にそろえるのが parse_args より後）。次の一手: 2 段目の設計で、親ディレクトリの走査（R03 の範囲）と R04 の patterns を扱い、--help の不具合はテストを先に足して直す。",
       "related": [
         "CR-02",
         "CR-11",
@@ -1473,6 +1486,440 @@
       "note": "2026-11-28 に公式準拠監査の実行中に見つけた。次の一手: charlen の実装を確かめ、UTF-16 か code point で数えるよう直す（TDD の手順。skill_roster_check.py の数え方〈UTF-16、末尾の改行を数えない〉とそろえる）。test_fm_get.sh は固定の文字列の代わりに試験用の skill をテストの中で作る。",
       "related": [
         "CR-68"
+      ]
+    },
+    {
+      "id": "CR-72",
+      "date": "2026-11-28",
+      "finding": "別のリポジトリ（監査の対象）に clone した時、最初に起動して対象の全体を Anthropic 公式原則ごとに採点する監査の入口が無い。harness-compliance-audit は変更分だけ（引数なしは未 commit と直近 1 commit）、skills-audit は skills だけ、harness-setup-review はセットアップ後の抜けと混入だけを見る。CLAUDE.md・docs/setup-guide.md の流れも『選択 → agent-harness-bootstrap で生成 → harness-setup-review』で、セットアップ前に対象の現状を採点する工程が無い。あるべき姿: clone 直後の最初の一手として、対象の CLAUDE.md・AGENTS.md・.claude/（skills・agents・hooks・settings・rules）を anthropic-principles/ の全原則に当て、原則ごとに『判定（adopted/partial/backlog/not-applicable）・点数・何がいけないか（根拠のファイル:行）・どうあるべきか（原則の check と quote）』を出す。判定は別エージェント（readonly-reviewer）が原則群ごとに行い、中断から再開できる形（AGENTS.md の manifest、issue/anthropic-08）にする。",
+      "principles": [
+        "verification.give-a-check-and-show-evidence",
+        "review.writer-reviewer-separate-sessions",
+        "context.subagents-for-investigation",
+        "workflow.explore-plan-code"
+      ],
+      "severity": "High",
+      "status": "open",
+      "priority": "P1",
+      "note": "2026-11-28 の基盤調査の基準値: 原則 97 件中 adopted 74・partial 8・backlog 3・not-applicable 12、findings は backlog 29・open 5・done 3、check_compliance_status.py violations=0、skill_review_gate.py --all --strict は PASS=68、harness_check.sh は BP02 WARN（anthropic-best-practices.json の fetched=2026-10-27 が max_age_days=30 を 32 日超過）。 次の一手: 新しい skill を作るか harness-compliance-audit に全体のモード（例: --target <path> --all）を足すかを、debate-proposal か別エージェントのレビューで決める（skill の数の目安 TD-06・重なりの統合 TD-07 に照らす）。決めたら single-session-tdd の手順（設計 → テスト設計 → Red → Green）。出力は CR-73 の対象側の台帳。CR-37（skill 以外の harness ファイルの審査が無い）は全体監査の受け持ちに入れ、issue/anthropic-08（一括監査の再開）と同じ manifest を使う。先に CR-34 で公式カタログを取り直す（期限切れのまま採点しない）。",
+      "related": [
+        "CR-37",
+        "CR-68",
+        "CR-47",
+        "CR-34"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
+      ]
+    },
+    {
+      "id": "CR-73",
+      "date": "2026-11-28",
+      "finding": "監査の結果を、対象のリポジトリの中に『公式原則ごとの issue と長期の改善計画』として残す仕組みが無い。この repo の compliance-status.json は自分専用（description に repo-specific・移植不可と明記）で、対象に同じ形の台帳を作る雛形・生成 script・検査が無い（agent-harness-bootstrap・harness-setup-review は compliance-status を生成しない）。あるべき姿: CR-72 の監査が対象に台帳（例: .claude/compliance-status.json。原則 id ごとの status・score・current〈何がいけないか〉・target〈どうあるべきか〉・evidence・cr、findings は CR ごとに severity・priority・依存）を書き、点数と優先順位から改善計画（工程と完了条件）を作る。台帳の形は check_compliance_status.py と同じ検査で確かめ、再監査で点数の前後を比べられる（issue/anthropic-06 の比較の考え方）。",
+      "principles": [
+        "verification.gate-strength",
+        "authoring.feedback-loops",
+        "claude-md.treat-like-code"
+      ],
+      "severity": "High",
+      "status": "open",
+      "priority": "P1",
+      "note": "次の一手: compliance-status.json の schema を『対象でも使える核』と『この repo 固有の欄』に分け、核を schema（_shared/）として出す設計をする。採点の方式（点数の尺度、partial の部分点、not-applicable の扱い）は review-conflict-policy.json（KH-0012）の N/A の規則と矛盾しないように決める。issue_tracker.py（related・triage）が対象の台帳でもそのまま動くかを確かめる。",
+      "related": [
+        "CR-72",
+        "CR-44",
+        "CR-62"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
+      ]
+    },
+    {
+      "id": "CR-74",
+      "date": "2026-11-28",
+      "finding": "公式原則だけで作った観点は、実際のリポジトリに当てると回らない・観点に漏れがある・例外を許さない作りになりうるが、移植先の担当者からの feedback を受けて観点を直すループが無い。今あるのは、この repo で見つけた矛盾を直す review-conflict-policy.json（KH-0012・CR-70）と、運用の決まりを残す knowhow.json だけで、(1) 対象側から feedback を受け取る形（どの原則・どの観点・誤検出か見逃しか・例外の理由）、(2) それを公式の解釈の誤り／観点の漏れ（回帰用の fixture を足す）／正当な例外／実践から得た観点に振り分ける手順、(3) 実践から得た観点を置く層、(4) 協力するリポジトリを決めて再監査する周期と指標（誤検出・見逃しの件数）が無い。anthropic-best-practices.json の policy は『公式に無い著者の運用判断は入れない』としているので、実践由来の観点は公式カタログに混ぜず別の層にする必要がある。",
+      "principles": [
+        "authoring.feedback-loops",
+        "authoring.evaluations-first",
+        "review.over-report-caution"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "note": "次の一手: feedback の記録の schema（_shared/practice-feedback.schema.json の案）と、provenance.json に実践由来の区分（例: field-derived）を足すかを設計し、debate-proposal で採否を決める。公開 repo なので、対象から受けた feedback は企業名・製品名・プロジェクト名を除いて一般化して取り込む（CLAUDE.md のアップロードポリシー）。協力するリポジトリと担当者の選定は利用者の判断。例外の型は review-conflict-policy.json の exception_catalog に寄せる。 2026-11-28 追記（CR-82）: 実践由来の層は、.claude/skills/_shared/best-practices/ の authority に区分を足して受けられる（区分の採否はこの CR の決定に従う。今は足していない）。 2026-11-28 の進捗（local-targets・KH-0013）: 端末ローカルの対象ファイル・SessionStart の hook・commit/push 前の gate を実装し、つなぎ込んだ（.claude/hooks/local_targets.py ほか、計画 .tmp/plans/2026-11-28-local-audit-targets.md）。実装ゲート第 1 回は 67 点 FAIL（add と commit を 1 行で実行・サブディレクトリからの commit がすり抜ける）。仕様を v2.3〜v2.6 と直したが、設計の審査は 81→80→77→75 点と収束せず（直すたびに worktree・bash -c などの経路が見つかる）、利用者に範囲の決め方を聞いた。次の一手: 利用者の判断に従い、範囲を決めて実装ゲートを通す。今の settings.json には v2.2 の gate が登録されたまま（穴あり・この端末では 1 回 10 秒台かかる）。",
+      "related": [
+        "CR-70",
+        "CR-44",
+        "CR-27",
+        "CR-28"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        },
+        {
+          "at": "2026-11-28T13:32:17-08:00",
+          "text": "a de susumeruga tokuni koreha kakanaide. gitignore nisitei sita fairuni 〈ローカルの対象ディレクトリ 3 件。名前は伏せた〉 korera ga taisyou de korrawo kannsa taisyou touru tokaite. korerano delirekutorimeiha zettaini push siteinaiga, local kono pc daake motu rule de korerano delirekutoriwo zidoutekini test taisyou nisite zidou loop ga kumeru younisite.. hoakno kannkyouni clolne sarete sono siteisuru fairu ganaibaaiha user nikiku kaatatinisite. sono gitignore ni ireru fairumo zidoutekini tukuru rule wotukutte. delirekutorimeiya, gyoumunaiyouha bokasuga, rule tuikazini nanze kono rule gahituyouninatttaka, kono reigaiga hituyouninattakaha gouirtekina riyuu totomoni kisaisuruyounsiite"
+        },
+        {
+          "at": "2026-11-29T08:46:15+09:00",
+          "text": "（AskUserQuestion の回答）gate の範囲: 『push の時だけ照合 (推奨)』— 公開に出るのは push の時だけなので、未 push の全 commit の差分・file 名・メッセージを push の時に照合し、commit と push を 1 行で実行したら分けさせる。commit 時の照合はやめる。"
+        }
+      ]
+    },
+    {
+      "id": "CR-75",
+      "date": "2026-11-28",
+      "finding": "移植元を clone する置き場の名前が .setup-automate/ に固定されている（agent-harness-bootstrap の provenance-check.sh C12・template.md・SKILL.md・step8-step9-output-and-verify.md、skills-audit の前提、anthropic-principles/claude-md.ancestor-concatenation.json の check、CLAUDE.md・docs/setup-guide.md の『配置と gitignore』節）。利用者は .job-automate など別の名前を想定しており、名前を変えると C12 の gitignore 検査が素通りする（.setup-automate/ が無いので検査しない）。また clone 後に『監査を最初に起動する』開始の一言の例が無い。",
+      "principles": [
+        "claude-md.ancestor-concatenation",
+        "verification.gate-strength"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "方針は決定済み（利用者の依頼『clone sitara .job-aotomate nadono namaede ... ireru namae h aninni』= 名前は任意）: 置き場の名前は任意とし、C12 などの検査は名前でなく中身（.claude/skills/agent-harness-bootstrap/provenance.json を持つ直下のディレクトリ）で clone を見つけ、そのディレクトリが .gitignore に入っているかを見る。文書の例は .setup-automate/ を既定の例として残してよい。次の一手: provenance-check.test.sh に『別の名前（例: .job-automate/）の clone が gitignore に無ければ FAIL』の試験を先に足して Red を確かめる（TDD）。開始の一言の例（『親ディレクトリを監査して』）は CR-72 の入口と一緒に足す。",
+      "related": [
+        "CR-72",
+        "CR-44"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
+      ]
+    },
+    {
+      "id": "CR-76",
+      "date": "2026-11-28",
+      "finding": "README.md・docs が、ここで決めた流れ（公式原則を JSON に保存 → 対象に任意の名前で clone → 最初に全体監査 → 原則ごとの issue と改善計画 → セットアップ → 担当者の feedback で観点を直す）を書いていない。README.md（43 行）は冒頭の 1 段落とドキュメント表だけで、移植の手順は docs/setup-guide.md にある。その setup-guide.md は『配置と gitignore → 選択 → 生成 → harness-setup-review』で、監査と feedback の段が無い。docs/skills-index.md の汎用ガバナンスの行も harness-compliance-audit を『直近変更分』とだけ書き、全体監査の入口と対象側の台帳が無い。加えて参照切れがある: CLAUDE.md は『配置・gitignore・再同期は README.md 冒頭「クイックスタート: 別プロジェクトへ移植する」』『README.md のスキル一覧テーブルに追記する』と書くが、README.md にはその節も表も無い（実体は docs/setup-guide.md と docs/skills-index.md）。",
+      "principles": [
+        "claude-md.treat-like-code",
+        "authoring.consistent-terminology"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "参照切れ（CLAUDE.md → README.md の節）は CR-72〜75 を待たずに直せる。流れの追記は CR-72〜75 の実装と同じ変更で行う（先に文書だけ直すと、無い機能を案内する）。対象: CLAUDE.md の参照 2 か所と『他プロジェクトのセットアップ依頼への対応』節、README.md、docs/setup-guide.md、docs/skills-index.md、docs/CHANGELOG.md、docs/design-philosophy.md（公式と実践の層の分け方）、workflows/README.md、AGENTS.md。件数を散文に固定しない（CR-46）。workflow-coverage-and-structure の検査を通す。",
+      "related": [
+        "CR-72",
+        "CR-73",
+        "CR-74",
+        "CR-75",
+        "CR-46"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
+      ]
+    },
+    {
+      "id": "CR-77",
+      "date": "2026-11-28",
+      "finding": "このリポジトリの課題の置き場が 2 つある。ルートの issue/（anthropic-01〜09.md・ROADMAP.md・criteria/*.json。公式原則に沿った基盤の改善計画）と、.claude/skills/_shared/compliance-status.json の CR（CLAUDE.md が『このリポジトリでは CR』と定める置き場）。issue/README.md は重なる点を CR 番号で参照すると書くが、issue_tracker.py related・triage は issue/ を見ないので、起票前の関連確認と棚卸しから issue/ の課題が漏れる（2026-11-28 の related でも issue/ は 1 件も出なかった）。また issue/ という名前は issue-lifecycle-tracking の issues/<状態>/ と紛らわしい。",
+      "principles": [
+        "authoring.consistent-terminology",
+        "claude-md.line-necessity"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "次の一手: issue/ の 9 件を CR に移して issue/criteria/*.json を観点として残すか、issue/ を CR の詳細票として issue_tracker.py の検索対象に足すかを、別エージェントのレビューで決める（片方に寄せる。3 つ目の置き場を作らない）。CR-72〜74 の詳細な計画はこの決定の後にどちらかへ置く。",
+      "related": [
+        "CR-50",
+        "CR-62"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        }
+      ]
+    },
+    {
+      "id": "CR-78",
+      "date": "2026-11-28",
+      "finding": "文書（docs）全般の書き方のベストプラクティスが定義されていない。今ある観点は architecture-diagram-docs の criteria/doc-practices.json（DOC-01〜43）だけで、対象はアーキテクチャの概要文書・図・設計の決定に限られ、文章の書き方の観点は DOC-11〜14 の 4 件しかない。README・手順書・ガイドなど文書一般に当てる観点が無く、Google Technical Writing One・Two の単元（語の選び方・能動態・短く明確な文・箇条と表・段落・句読点・自分で推敲する・大きな文書の構成・図解・サンプルコード）の大半と、Google developer documentation style guide（developers.google.com/style。images の節だけ取り込み済み）が観点になっていない。加えて、構造を図で説明する文書（フローチャート・データフロー図・シーケンス図）について、図の種類ごとの描き方（フローチャートの開始と終了・判断の分岐とラベル・流れの向き、データフロー図の外部の相手・処理・データ置き場・流れに名前を付ける記法など）が観点に無く、HTML（インライン SVG）での表し方は雛形と検査 script（check_diagram_html.py）に任せていて、図の種類との対応が書かれていない。利用者の依頼は requests に原文で残す（別のローカル repo の名前だけ伏せた）。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "範囲: (1) 文書一般の書き方の観点を、Google Technical Writing One・Two の各単元と Google developer documentation style guide から出典（URL・取得日・逐語の引用）つきで JSON に保存する。architecture-diagram-docs の doc-practices.json と同じ形（KH-0011）にし、観点 ID を重複させない。文書一般の観点を別の JSON に分けるか、doc-practices.json の phase を広げるかは計画で決める（分ける場合も正本は 1 つにして architecture-diagram-docs から参照する）。(2) 図の種類（フローチャート・データフロー図・シーケンス図・構成図）ごとの描き方の観点を足し、HTML（自己完結・インライン SVG）での表し方を雛形と検査 script に対応づける（図の種類ごとの雛形の要否も計画で決める）。(3) 別のローカル repo の docs 整備（同名の skill・references/best_practices.md・検査 E7〜E10・rules の docs 管理の決まり）と同じ核にそろえるのは CR-67 の計画 v4 で行い、本件の観点もその核に入れる（二重に作らない）。次の一手: 本件の範囲を CR-67 の計画 v4 に足してから design ゲートにかけるか、CR-67 の互換化を先に終えてから足すかを、別エージェントのレビューで決める。skill を変えるので review-skill、script は single-session-tdd の手順を通す。日本語の文体は stop-ai-slop-jp と受け持ちを書き分ける。公開 repo のため、別 repo の固有名詞を持ち込まない。 2026-11-28 利用者の判断（原文）『a zikannhakakttemoiikara saitekikasitai』: (a) を採用。CR-67 の計画 v4 に本件の範囲を足して、まとめて design ゲートにかける。時間がかかってもよいので最適な形を優先する。 2026-11-28 追加の依頼: 文章の書き方も Google の資料を参照し、冗長にならない仕組みを stop-ai-slop-jp を更新しながら入れる（範囲 (4) として計画 v5 に入れる）。 進捗 2026-11-28: 計画 v5 を .tmp/plans/2026-11-28-doc-writing-and-diagram-plan-v5.md に作成（段 A 互換化・B 文書と文の観点・C 図の種類と HTML・D stop-ai-slop-jp の冗長の検査・E 別 repo への反映）。着手前の基準値 skill_review_gate --all --strict = PASS 68。design ゲート（全体の決定と段 A、local-cli）1 回目 46 点 FAIL（等価性の判定が別 repo の試験と両立しない・diagram-kind の衝突・公開 repo の制約との衝突など）→ 改訂 2 で再審査中。 2026-11-28 追記（CR-82）: 文書一般の観点の置き場は、登録簿 .claude/skills/_shared/best-practices/ の下で決める（doc-practices は migrating として登録済み）。 2026-11-28: design ゲート（全体の決定と段 A、local-cli）は 46→68→72 点で 3 回 FAIL（must_pass: test_strategy・cli_contract_env）。毎回、前回より細かい論点（fetch の試験が Red にならない・W2 は warnings_of が出すので設定の口が別・2 repo の SKILL.md の見出しの組が違う・core-manifest では repo 間の同一性を保証できない 等）が出る。review-gate の決まり（同じ工程で 3 回 FAIL したら利用者に相談）により、段 A の粒度の見直しを利用者に相談中。 2026-11-28 改訂 4: KH-0014 に従い別エージェントが 3 回 FAIL を見直し『段 A が 1 回の審査に大きすぎる』と判定。段 A を A1（核の検査 script の互換化）〜A5 に分け、観点データは段 B、fetch の直しは取りやめ、repo をまたぐ同一性は段 E へ。利用者の依頼で、他 repo への展開（段 E）の前に自己監査の段 F（自 repo の監査・試験・最適化、CLAUDE.md と rules の矛盾の確認。この順序は KH に登録して CLAUDE.md に反映する）を足した。A1 の design ゲートを実施中。 2026-11-29: 段 A1（核の検査 script の互換化）の design ゲート（local-cli）が改訂 11 で 88 点 PASS（76・85・84 で 3 回 FAIL の後、KH-0014 の見直しで契約を条項 ID〈C-01〜C-50〉と対象外〈N-01〜N-17〉に分け、試験を生成規則と全条項の対応表で定めた。仕組み側の原因は CR-83）。次の一手: 試験を書いて Red を確かめ、test ゲート。 2026-11-29 中断（利用上限）: A1 の Red の試験は Sonnet のエージェントが architecture-diagram-docs/scripts/test_check_diagram_html.py を置き換えて作成中（結果の報告先 .tmp/work/CR-78/red-A1.md）。このため architecture-diagram-docs の review-skill の記録は STALE（実装と test ゲートの後に review-skill を通す）。次の一手: red-A1.md と試験の file を確かめ、test ゲート（別エージェント）→ 実装 Green → oracle → implementation ゲート。段 B〜D・F・E は未着手。 2026-11-29: A1 は test ゲート 85 点 PASS → Green（117 メソッド・設計上 227 件 OK、変異 8 件すべて検出）→ oracle 126 passed。次の一手: A5 の文書（SKILL.md 2.0.0・移行節・CHANGELOG・provenance の note）→ implementation ゲート → review-skill。 2026-11-29 段 A1 完了: implementation ゲート 88 点 PASS（指摘を反映し全 150 件 OK・oracle 126 passed・変異 17 件を検出）、review-skill architecture-diagram-docs 93 点 PASS（記録 .claude/review-history/skill-review/architecture-diagram-docs/20261129T031358Z-483f562a.json）、agent-harness-bootstrap 90 点 PASS。commit は未実施（全段の後に利用者の判断）。次の一手: 段 B（A2 の DOC-44 以降と Google の文書・文の観点、coverage の検査）の design。 2026-11-29 改訂 13: 段 B の design ゲートが 69・72 点で FAIL し、登録簿（CR-82・KH-0015）との衝突が分かった。文書一般の観点は登録簿の新しい conformant なカタログ general/technical-writing.json に置き、doc-practices.json には A2 の図の観点だけを今の形で足す。B-check（coverage の検査・id の 3 桁化）は取りやめ、網羅の機械の検査は CR-82 に要望した。段 B は harness-plan の観点で審査する。 2026-11-29 KH-0014 の記録: 段 B は design（local-cli）69・72、harness-plan 60・57 で 4 回 FAIL。原因は、登録簿の検査 script（CR-82）の本体を読まずに手順を書いたことと、1 回の審査に載せる範囲が大きすぎたこと（advisor の見直し）。改訂 15 で、段 B をカタログ 1 本・index の 1 項目・SKILL.md の参照に絞り、A2 は段 C へ移し、登録簿の写し（--root）で検査を済ませてから実物へ入れる手順にした。 2026-11-29 改訂 19: 段 B（登録簿の新しいカタログ案、改訂 13〜18）が design 69・72、harness-plan 60・57・66・68・73・72 で FAIL。KH-0014 の見直し（別エージェント）と advisor が、原因を置き場の決定そのもの（文書一般の指針の正本を、別 repo へ届く核 doc-practices.json と届かない新しいカタログに分け、『同じ指針を重ねない』という意味の上の決まりを全段で保つ必要が生じた）と判定。改訂 13 の判断を取り下げ、文書一般の観点も doc-practices.json に DOC 観点として足す（新しいカタログは作らない、コードは変えない）。置き場は改訂 13 で登録簿へ、改訂 19 で doc-practices.json へ戻した（2 回変わった）。採否の記録は未検査の top キー coverage に置き、使い捨ての doc-coverage-check.py で照合する。 2026-11-29 改訂 19〜21: 置き場を doc-practices.json に戻した版の harness-plan ゲートは 67（high 0）→ 76（must_pass の不合格 0・high 0）。KH-0014 に従い medium を直して実装へ進む。段 B の観点は全部 must_pass: false（推奨）、skill の対象は広げない、stop-ai-slop-jp と向きが逆の指針は disagreements に記録。次の一手: 段 B の手順 1〜3（取得・観点と coverage の追加・検査）→ 成果物レビュー（4 群）→ SKILL.md の参照 → review-skill。 2026-11-29: 観点 id の桁を広げる段（DOC-01〜99 と DOC-100〜999。ASCII の数字だけ）は design 94・test 92・implementation 94 で PASS、check_doc_practices.py を変えた。段 B の割り直しは 315 個（DOC-44〜358）になり、改訂 23 で範囲を頁の単位で固定（114 頁中 54 頁、.tmp/work/CR-78/scope-B.tsv）したが、harness-plan 58 点 FAIL。high: 範囲の頁のうち手順書・コード例などの観点には、当てる手順が無い（architecture-diagram-docs は図とアーキテクチャの文書、stop-ai-slop-jp は文の層だけ）。README・手順書など一般の技術文書の書き方をどの skill が当てるかが未決で、これは skill の受け持ちの判断なので利用者に聞いた。作業ツリーの doc-practices.json は 315 個の下書きを含む（未 commit）。 2026-11-29 利用者の判断（原文は requests）: 長期的に最適な形にする。プロジェクトの規模に応じて書く（観点と書く文書の範囲を規模で段階づける）方向で設計し直す。 2026-11-29 追記: 出典の候補として Google developer documentation style guide https://developers.google.com/style（community-guide、CC BY 4.0。ページに表示あり、2026-11-29 に HTTP 200 を確認）を、CR-82 の登録簿の決まり（sources・evidence 必須、check --sources-dir で照合）で取り込む。",
+      "related": [
+        "CR-63",
+        "CR-64",
+        "CR-65",
+        "CR-67"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "docs no kakikata nituite besuto purekutlisu ha teigi sareteiru? nakereba issue wo kaite. bunnsyo nokakikata, zuno kakikata nado google nodokyumento wo sannkouni teigi sitehosii. C:/Users/<user>/github/〈別のローカル repo〉_v4 ni aru docs seibi skills mo torikonnde seigouseiwo tottehosii. mada nakereba issue wo hakkousite"
+        },
+        {
+          "at": "2026-11-28",
+          "text": "huro-tyat-to , data senni zunado, zuwomotiite kouzouwo setumeisuru bunnsyono kakikataha tokunitotonoetehosii. html wo motiite tekisetuni hyougennsitehosii."
+        },
+        {
+          "at": "2026-11-28",
+          "text": "a zikannhakakttemoiikara saitekikasitai"
+        },
+        {
+          "at": "2026-11-28",
+          "text": "mata, zunokakiakta dakedehanaku bunnsyonokakikata mo google no docs wosannsyousitutu joutyounianraanaisikumiwotoriiretreikitai stopjp slop wo update sinagara"
+        },
+        {
+          "at": "2026-11-28",
+          "text": "〈別のローカル repo〉 nado hokano ripozitorino kannsa wo surumaeni, kno ripozitori zisinnno kannsawo site test wosite saitekika wwo suru sutep wo hasannde. claude.md wya kannrennruled e mujunnga okiteinaika mo wawsete kakuninnsite sonoatoni hokano ripozitorini tennkaisite"
+        },
+        {
+          "at": "2026-11-29",
+          "text": "tyoutyou ki tekini saitekininarukatatinisitai. puroject no kibokannni ouzite kakunoga  iinodeha?"
+        },
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
+      ]
+    },
+    {
+      "id": "CR-79",
+      "date": "2026-11-28",
+      "finding": "文書（docs）の見せ方の型が、このリポジトリに無い。別のローカル repo では、講演の記録の HTML を土台に、(1) 全ページを 1 行の要約と状態つきで並べる入口の index.html、(2) まとめ・本文・用語解説・記録の情報などのタブで切り替える 1 ページ、(3) 初学者向けの用語解説（難易度の表示、本文の全出現から用語へのリンク、作成者と別のエージェントの事実確認の記録）、(4) JSON を正本にして HTML は生成し手で直さない、(5) 暗色・印刷に対応した CSS、という型で docs を作っており、技術文書にも使える。今の article-html-from-json は記事 1 本の HTML（用語リンクを含む）までで、入口の index とタブの型・用語の確認の記録を持たない。この型は著者の好みなので、provenance は author-preference（既定で非採用）にして利用者が選べるようにする。利用者の依頼は requests に原文で残す（別のローカル repo の名前と組織名は伏せた）。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "範囲: (1) 型の要件を移植元の規則（タブの必須・任意、用語解説の基準と確認の記録、index の列）から一般化して JSON に保存する（イベント・発表・社名に固有の部分は持ち込まない）。(2) 生成器（標準ライブラリのみ）を single-session-tdd の手順で作る。新しい skill にするか article-html-from-json を広げるかは計画で決め、別エージェントのレビューで確定する（TD-07）。(3) provenance.json に author-preference として登録し、docs/・README・skills-index と CLAUDE.md の参照を足す。(4) 利用者が指定した 3 か所（別のローカル repo 2 つの docs の入口と、その 1 つの中の組織向け記事のディレクトリ）の index.html を、この型に合わせて更新して完了とする。各 repo の規則（生成器・issue・レビュー）に従い、各 repo で issue を立てる。関係: CR-78（文書の書き方の観点）・CR-67（同名 skill の互換）とは受け持ちが違う（本件は見せ方の型、CR-78 は文章と図の書き方）。2026-11-28 進み具合: 設計書（テスト戦略を含む）を .tmp/plans/docs-portal-kit-plan.md に書いた（rev.4）。置き方は新しい skill docs-portal-html（provenance が skill 単位で article-html-from-json の domain-prompt と混ぜられないため）。review-gate design（local-cli）は 3 回 FAIL（50→70→74。観点との矛盾ではなく、CLI の契約・出力の配置・生成物と手書きの区別などの設計の穴）。同じ工程で 3 回 FAIL したので、review-gate の運用ノートに従い、続けるかを利用者に確かめている。対象の調査: 1 つ目の repo の docs の入口は専用の生成器（CSP のハッシュ・試験つき）で作られ、直すのは生成器。2 つ目の repo の docs には入口が無い（新規作成）。組織向け記事のディレクトリは 1 つ目の repo の中で git の追跡の外（README.html は手書き）。2026-11-29 進み具合: docs-portal-html の設計は rev.11.1、試験 104 件が全部通る。実装ゲートは 6 回不合格（URL の値を複数の解析器で読む差分が毎回 1 つ見つかる）。2 回目の仕組みの見直しで L4（収束しない）に当たると判定（記録 .tmp/work/cr79/loop-review-2.md）。入力の文法を厳しく限る案 (A) を推奨として利用者に判断を仰いでいる。〈ローカル対象 2〉 0328・〈ローカル対象 1〉 20261015（原文を追記）・〈ローカル対象 3〉 の issue を起票済み。〈ローカル対象 2〉 と 〈ローカル対象 3〉 の site.json を作り、用語の事実確認（別エージェント、5 語を修正）と stamp まで済み（check --strict が 0）。render は生成器の実装ゲートの後。次の一手: 利用者の判断に従って設計を 1 版にまとめて直し、design ゲート → Red → 実装ゲート。",
+      "related": [
+        "CR-67",
+        "CR-78"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "C:/Users/<user>/github/〈別のローカル repo A〉 koko de totonoeteiru docs nokakikata nokata index.html wo tukurukoto ya yougosyuu nadono tabu wo tukurukotonado, kono delirekutorini torikonde docs sakuseinokatanisitai. mata koreha tyosya no konomino katanisite , user niyotte tukaiwakerareruyounisita. kouennkaino html ga base daga gijutu bunnsyonosakuseinimotukaeru katadatoomou. issue wotatete toorikunde"
+        },
+        {
+          "at": "2026-11-28",
+          "text": "〈別のローカル repo B〉 ,  〈別のローカル repo C〉 no docs no index.html mo kono katani awasete kousinnsite kannryou sitosite for 〈組織名〉 mo"
+        }
+      ]
+    },
+    {
+      "id": "CR-80",
+      "date": "2026-11-28",
+      "finding": "端末ローカルの監査・テスト対象（.claude/local-targets.json に置く業務リポジトリ）のうち 2 件の名前が、公開済みの git 履歴に残っている。2026-11-28 に追跡中の file・履歴（git log --all -S）・commit メッセージ（git log --all --grep）で確かめたところ、作業ツリーは 0 件、履歴は差分 6 commit（2026-02〜09。当時の CLAUDE.md・旧 dev/ と content/ の文書）とメッセージ 3 commit で、すべて origin に push 済み。アップロードポリシー（企業・プロジェクトに紐づく情報を載せない）に反する。今後の追加は local-targets の commit・push 前の hook（KH-0013）で止めるが、既にある履歴は直らない。",
+      "principles": [
+        "verification.gate-strength"
+      ],
+      "severity": "High",
+      "status": "open",
+      "priority": "P3",
+      "note": "利用者の判断待ち（破壊的・不可逆な操作、機密）: (a) 履歴を書き換える（git filter-repo 等で該当の語を置換し force push。clone 済みの複製・fork・GitHub のキャッシュには残りうる、commit の id が全部変わる）、(b) 履歴はそのままにし今後だけ止める、(c) リポジトリを作り直す。どの commit かは、この端末で `git log --all -i -F -S <語> --format=%h` を実行すれば出る（語は .claude/local-targets.json にある。ここには書かない）。",
+      "related": [
+        "CR-74"
+      ]
+    },
+    {
+      "id": "CR-81",
+      "date": "2026-11-28",
+      "finding": "レビュー・点検の不合格を回数で打ち切って利用者へ差し戻す規則が、複数の skill と文書に散らばっている（review-gate『同一工程で3回FAILしたらユーザーに相談』、single-session-tdd『同じ指摘で3回続けてFAILしたら…ユーザーに報告』、agent-harness-bootstrap の Step 7・Step 9・review-cycle-parameters『3 回 FAIL で中断・ユーザーに報告』と harness-setup-state.sh の fail_count、harness-setup-review、harness-compliance-audit『3 回連続 FAIL の残件を起票』、chatbot-operation-design『3 回続けて FAIL したら止め』、slide-clarity-review・slide-japanese-review・sns-square-slides・docs/slide-creation-kit.md『修正と再点検は最大 2 回』）。回数は不合格の原因を表さないので、回数で止めると、直せば済む指摘でも人の判断待ちになり、観点と対象の食い違いのような仕組み側の原因は見直されないまま残る。一方、review-skill と AGENTS.md は『回数で止めない』としており、規則どうしも食い違っている。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "note": "2026-11-29: harness-plan.json の pass_rule_note の変更を change_rules に従い承認役が承認（条件つき。記録 .tmp/work/CR-81/approval-2026-11-29-1.json）。 方針（利用者の依頼から）: 回数で打ち切らない。(1) 進める条件を『重大な指摘（must_pass の不合格・severity high）が残っていないこと』で決める。重大でない指摘だけが残る FAIL は、指摘を直して次の工程へ進み、直した内容は次の工程（または最終）のレビューで確かめる。(2) 3 回続けて不合格になったら、利用者へ差し戻す代わりに『レビューの仕組みの見直し』を別エージェントで行う（観点と対象の矛盾・例外が要る箇所・観点の抜け・指摘のぶれを、観点定義・対象・過去の指摘の履歴から判定し、記録する）。見直しの結果に従って、観点の profile・例外を足す（review-conflict-policy.json の手順。承認制の変更は記録して扱う）か、本物の欠陥として直して続ける。(3) 利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。正本は review-conflict-policy.json に loop の節として足し（新しい置き場を作らない）、各 skill はそれを参照する。hook の 1 turn に 3 回の block の上限は安全弁で、本件の対象外（扱いは計画で書く）。staged-investigation-workflow の反復の上限（調査の打ち切り）はレビューの差し戻しではないので対象外かを計画で決める。次の一手: 変更する全ファイルの一覧と、規則の文の案を計画に書き、別エージェントのレビューにかける。skill を変えるので、変えた skill ごとに review-skill を通す。",
+      "related": [
+        "CR-70",
+        "CR-48",
+        "CR-79"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "sannkai tudukete hugoukakudato sasimodosu rule mo zenntaitekini minaosite. juudai sitekiga nakereba susumerutoka, sannkai hugoukakuninareba reby-no sikumi zitaini reigai ya mujunngaarunodehanaika manaosu sessyonnwomoukerutoka suruhituyougaarutoomou. kaisuude utidomerunohanansennsu"
+        }
+      ]
+    },
+    {
+      "id": "CR-82",
+      "date": "2026-11-28",
+      "finding": "ベストプラクティスの正本が Anthropic 公式（anthropic-principles/）に限られ、一般のソフトウェア工学（版管理・コードレビュー等）の項目を置く場所が無かった。出典つきのカタログは skill ごとに 5 つ散らばり（anthropic-principles・slide-best-practices・doc-practices・tdd-practices・chatbot-operation）、出典の持ち方がそれぞれ違い、出典を必須にする共通の検査も無かった。2026-11-28 に登録簿 .claude/skills/_shared/best-practices/（index.json・catalog.schema.json・general/）と検査 script best_practices_catalog.py を足し、一般の項目は出典（sources）と根拠（evidence）を JSON のデータとして必ず持つ形にした。既存の 5 カタログは置き場所を変えずに migrating として登録した（変換層は作らない）。",
+      "principles": [
+        "authoring.consistent-terminology",
+        "verification.give-a-check-and-show-evidence"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "完了条件: index.json の migrating_allowlist が空になり、全カタログが conformant（共通スキーマ best-practice-catalog/v1）で best_practices_catalog.py check が exit 0。次の一手（この順に、1 つずつ skill の review-skill を通す）: (1) tdd-practices (2) chatbot-operation (3) slide-best-practices (4) doc-practices（CR-67 の互換の核を保つ順番にし、check_doc_practices.py の検査は best_practices_catalog.py に寄せる） (5) anthropic-principles（CR-34 の取り直しの後に 1 回だけ。出典 skills-guide-pdf〈URL も参照も無い〉と index.json の skill-authoring の note も同時に直す）。あわせて、provenance.json への登録と、一般の項目を移植で既定に採用するかの区分を決める（agent-harness-bootstrap の変更と review-skill を伴う）。実践由来の観点の区分（authority の追加）は CR-74 の決定に従う。設計の要点: 登録簿の配置は独立レビューで決めた（汎用ディレクトリを方針の正本と入口にし、既存カタログは使う skill の近くに置いたまま path で登録する。物理的な移動は、移植の契約〈harness_check.sh BP01・provenance.json の official〉を壊すので採らない）。共通スキーマは doc-practices.json の形に寄せ、カタログ固有の欄は ext の下に置く。検査の契約は終了コード 0 合格・1 不合格・2 入力の誤り・3 想定外。引用の規則: verbatim は 300 文字以下、license が unconfirmed の出典では 150 文字以下、根拠がすべて unconfirmed の項目は must にしない、not-accessible の出典は paraphrase に限る。出典の本文は .tmp/best-practice-sources/<catalog id>/<source id>.html に取得し（commit しない）、check --sources-dir で sha256 と逐語の一致を確かめる。あわせて anthropic_catalog.py は、quote の空に加えて 7 欄すべてで空白だけの値を拒むようにした（実データは --check を通るので判定は変わらない）。 2026-11-28 の成果物レビュー（87 点）で残した任意の改善: (a) test_fetch_rejects_bad_catalog_id は『登録簿に無い』の経路で exit 2 になるので、fetch の slug の検査を守れていない（登録簿に不正な id のエントリを置く試験を足す） (b) exit 3 になる経路が 3 つ残る（list で catalogs の要素が object でない、fetch で sources の要素が object でない、台帳の findings の id が配列） (c) 最上位が object でないカタログは check でも exit 2 になる（計画は list・stale・fetch だけを定めていた。validate_catalog の object でない分岐は CLI からは通らない） (d) locator（節名）は機械で照合していない（引用の直前の見出しとの突き合わせを check --sources-dir に足すかを決める）。 2026-11-29（CR-78 の作業から）: 要望 (1)（網羅の規則）は取り下げた（CR-78 は新しいカタログを作らず doc-practices.json に足すことにしたため）。残る要望 (2) 動的な頁の sha256: Google developers の頁は取得のたびに生のバイト列が変わる（2026-11-29 に tech-writing/one/short-sentences を 2 回取得し、生の sha256 は違い、normalize() を通した本文は同じだった）。生の sha256 では改版を検出できないので、normalize した本文の sha256 を記録・照合する形を検討する。それまでは、1 回取得した本文の sha256 を記録し、その同じ本文で check --sources-dir を通す（取り直すと合わない）。 2026-11-29（CR-78 から）: doc-practices.json の移行（4 番目）の時の手戻り: CR-78 段 B で doc-practices.json の top に未検査の採否の記録 coverage（[{source_id, adopted, not_adopted_reason}]）を足す。共通スキーマへ移す時は ext の下へ移す。",
+      "related": [
+        "CR-74",
+        "CR-78",
+        "CR-34",
+        "CR-67"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-28",
+          "text": "besuto purekutleisuha gennzai anthropic nominomono wo kaiteiruga, hiroku sohutowea kougaku zenntaino besuto purekutelisu wo atumeru dleirekutorinisite. housinnhenkousitai. sosite teigi suru json niha besuto purekutleisu no syutttenn motowo kanarzu meikisuruyounisitehosii. json no nakaani data tosite hozisuru kouzou tositehosii"
+        }
+      ]
+    },
+    {
+      "id": "CR-83",
+      "date": "2026-11-29",
+      "finding": "review-gate の design.json の test_strategy の check 5（設計に書いた振る舞いのうち検証の当てが無いものを残さない）が、何を 1 つの振る舞いと数えるかを決めていない。同じ local-cli の profile で must_pass の cli_contract_env が詳しい契約を求めるので、契約を詳しく書くほど check 5 の対象が増え、審査が収束しない（CR-78 の段 A1 で 76・85・84 点と 3 回 FAIL。毎回、前回より細かい入力の誤り〈states が文字列等〉が指摘された）。test ゲートの coverage_error（test.json）と粒度が重なっている。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "note": "別エージェントの見直し（2026-11-29）の提案: check 5 を『振る舞いは外から見える結果の単位（条項）で数え、同値クラスの中の網羅は test ゲートが見る』に書き換える。観点の書き換えは承認制（review-gate SKILL.md 手順 4）で、全 skill のレビュー記録の扱いにも関わるので、利用者の判断か別エージェントのレビューを経てから入れる。新しい矛盾の型 unbounded-completeness-granularity（網羅を求める check が数える単位を持たず、同じ組の別の must_pass が記述を詳しくするよう求めるため、詳しく書くほど網羅の対象が増える）を review-conflict-policy.json の observed_conflicts の候補にする。当面の回避として CR-78 の計画は、契約を条項 ID（C-xx）と対象外（N-xx）に分け、design と test のゲートの受け持ちを計画に書いた。",
+      "related": [
+        "CR-70",
+        "CR-78"
+      ]
+    },
+    {
+      "id": "CR-84",
+      "date": "2026-11-28",
+      "finding": "skill-review-gate の Stop hook（.claude/skills/review-skill/scripts/hook-skill-review-gate.sh）が作業ツリー全体の skill の記録を見るため、並行して動く別の session が編集中の skill（2026-11-28 には review-gate・skills-audit・agent-harness-bootstrap・article-html-from-json・docs-portal-html）が失効・未レビューの間、その skill に触れていない session の終了も 1 turn に 3 回まで止める。止められた側は他人の作業中の skill を代わりに採点するか、3 回の上限で通るのを待つしかない。",
+      "principles": [
+        "hooks.stop-gate-and-block-cap",
+        "hooks.deterministic-zero-exceptions"
+      ],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "次の一手: hook が止める対象を、その session が変えた skill に絞れるかを設計する（例: session-ledger の一時ファイルの記録や、session の開始時点の content_hash との差で、その session が触れた skill だけを見る）。commit・push の PreToolUse の gate は今のまま全体を見る（commit に入るものは全部レビュー済みであるべきため）。",
+      "related": [
+        "CR-61"
+      ]
+    },
+    {
+      "id": "CR-85",
+      "date": "2026-11-29",
+      "finding": "code-review と言語のスタイルの観点を Google の公開資料から足す（今の general/code-review.json は eng-practices の 3 ページだけ）。 一般のソフトウェア工学のベストプラクティスの登録簿（.claude/skills/_shared/best-practices/）に、信頼できる出典から取り込む。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "候補の出典（2026-11-29 に取得して HTTP 200 とライセンスを確かめた）: (a) Google Engineering Practices『What to look for in a code review』https://google.github.io/eng-practices/review/reviewer/looking-for.html（community-guide、CC BY 3.0。リポジトリ google/eng-practices の LICENSE で確認済み）: 設計・機能・複雑さ・テスト・命名・コメント・スタイル・文書の観点。 (b) Google Style Guides https://google.github.io/styleguide/（community-guide、CC BY 3.0。ページに表示あり）: 言語ごとの規約。この repo で使う Python・Shell の 2 つに絞る。 取り込みの手順（CR-82 の登録簿の決まり）: (1) 出典ごとに .claude/skills/_shared/best-practices/general/<domain>.json を conformant で作り（または既存に足し）、index.json に登録する (2) best_practices_catalog.py fetch --catalog <domain> --out .tmp/best-practice-sources で本文を取り、逐語の quote・節名（locator）・sha256 を本文から書く（記憶から書かない） (3) check --sources-dir で照合し exit 0 にする (4) statement が引用の意味から外れていないか・節名が本文の位置と合うかを別エージェント（readonly-reviewer）に確かめさせる (5) docs/CHANGELOG.md に 1 行。1 回に 1 領域・5〜12 項目を目安にする。 利用者の意向: 余裕がある時に取り込む（急がない）。",
+      "related": [
+        "CR-82"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
+      ]
+    },
+    {
+      "id": "CR-86",
+      "date": "2026-11-29",
+      "finding": "信頼性と運用（SRE）・デリバリーの成果指標の観点が無い。障害対応・ポストモーテム・SLO・変更のリードタイムなどを評価する根拠を持っていない。 一般のソフトウェア工学のベストプラクティスの登録簿（.claude/skills/_shared/best-practices/）に、信頼できる出典から取り込む。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "候補の出典（2026-11-29 確認）: (a) Site Reliability Engineering（Google、O'Reilly）https://sre.google/sre-book/table-of-contents/（book、CC BY-NC-ND 4.0。ページに表示あり）: SLO・エラーバジェット・非難しないポストモーテム・toil の削減。 (b) DORA capabilities https://dora.dev/capabilities/（community-guide、CC BY 4.0。ページに表示あり、Google LLC）: デリバリーの能力と 4 指標。 注意: (a) は NC-ND（改変禁止・非営利）なので、引用は短い逐語に限り、statement は要約にとどめ、license 欄に正確に書く。公開 repo に長い引用や翻案を置かない。 取り込みの手順（CR-82 の登録簿の決まり）: (1) 出典ごとに .claude/skills/_shared/best-practices/general/<domain>.json を conformant で作り（または既存に足し）、index.json に登録する (2) best_practices_catalog.py fetch --catalog <domain> --out .tmp/best-practice-sources で本文を取り、逐語の quote・節名（locator）・sha256 を本文から書く（記憶から書かない） (3) check --sources-dir で照合し exit 0 にする (4) statement が引用の意味から外れていないか・節名が本文の位置と合うかを別エージェント（readonly-reviewer）に確かめさせる (5) docs/CHANGELOG.md に 1 行。1 回に 1 領域・5〜12 項目を目安にする。 利用者の意向: 余裕がある時に取り込む（急がない）。",
+      "related": [
+        "CR-82"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
+      ]
+    },
+    {
+      "id": "CR-87",
+      "date": "2026-11-29",
+      "finding": "大規模な開発の実践（テストの規模と種類・コードレビューの文化・依存の管理・廃止の手順）について、書籍として体系化された出典を持っていない。テストの観点は tdd-practices（CR-82 で移行中）が Beck・Fowler を中心に持つだけ。 一般のソフトウェア工学のベストプラクティスの登録簿（.claude/skills/_shared/best-practices/）に、信頼できる出典から取り込む。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "候補の出典（2026-11-29 確認）: (a) Software Engineering at Google（Winters・Manshreck・Wright）https://abseil.io/resources/swe-book（book、CC BY-NC-ND 4.0。ページに表示あり）: テストの章（Unit Testing・Test Doubles・Larger Testing）、Code Review、Dependency Management、Deprecation。 注意: NC-ND なので CR-86 の (a) と同じ扱い（短い逐語・要約）。テストの観点は tdd-practices の移し替え（CR-82 の手順 1）と重ならないよう、先に tdd-practices を conformant にしてから足す。 取り込みの手順（CR-82 の登録簿の決まり）: (1) 出典ごとに .claude/skills/_shared/best-practices/general/<domain>.json を conformant で作り（または既存に足し）、index.json に登録する (2) best_practices_catalog.py fetch --catalog <domain> --out .tmp/best-practice-sources で本文を取り、逐語の quote・節名（locator）・sha256 を本文から書く（記憶から書かない） (3) check --sources-dir で照合し exit 0 にする (4) statement が引用の意味から外れていないか・節名が本文の位置と合うかを別エージェント（readonly-reviewer）に確かめさせる (5) docs/CHANGELOG.md に 1 行。1 回に 1 領域・5〜12 項目を目安にする。 利用者の意向: 余裕がある時に取り込む（急がない）。",
+      "related": [
+        "CR-82"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
+      ]
+    },
+    {
+      "id": "CR-88",
+      "date": "2026-11-29",
+      "finding": "API の設計の観点が無い（資源の命名・標準のメソッド・エラーの形・版の付け方・ページ分割など）。 一般のソフトウェア工学のベストプラクティスの登録簿（.claude/skills/_shared/best-practices/）に、信頼できる出典から取り込む。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "候補の出典（2026-11-29 確認）: (a) Google API Improvement Proposals（AIP）https://google.aip.dev/general（community-guide、CC BY 4.0。ページに表示あり） (b) Microsoft REST API Guidelines https://github.com/microsoft/api-guidelines（community-guide、CC BY 4.0。リポジトリの license.txt で確認済み） 注意: 2 つの間で食い違う規則（例: 版の付け方）は、どちらかに寄せず、項目の ext か別の項目で立場を分けて記録する。この repo は Web API を持たないので、観点は移植先の監査（CR-72）で使う前提で作る。 取り込みの手順（CR-82 の登録簿の決まり）: (1) 出典ごとに .claude/skills/_shared/best-practices/general/<domain>.json を conformant で作り（または既存に足し）、index.json に登録する (2) best_practices_catalog.py fetch --catalog <domain> --out .tmp/best-practice-sources で本文を取り、逐語の quote・節名（locator）・sha256 を本文から書く（記憶から書かない） (3) check --sources-dir で照合し exit 0 にする (4) statement が引用の意味から外れていないか・節名が本文の位置と合うかを別エージェント（readonly-reviewer）に確かめさせる (5) docs/CHANGELOG.md に 1 行。1 回に 1 領域・5〜12 項目を目安にする。 利用者の意向: 余裕がある時に取り込む（急がない）。",
+      "related": [
+        "CR-82",
+        "CR-72"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
+      ]
+    },
+    {
+      "id": "CR-89",
+      "date": "2026-11-29",
+      "finding": "セキュリティとソフトウェアのサプライチェーンの観点が無い（入力の検証・認証・秘密の扱い・依存の固定・ビルドの来歴など）。 一般のソフトウェア工学のベストプラクティスの登録簿（.claude/skills/_shared/best-practices/）に、信頼できる出典から取り込む。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "候補の出典（2026-11-29 確認）: (a) OWASP Application Security Verification Standard https://owasp.org/www-project-application-security-verification-standard/（standard に近い community-guide、CC BY-SA 4.0。リポジトリ OWASP/ASVS の LICENSE.md で確認済み） (b) OWASP Cheat Sheet Series https://cheatsheetseries.owasp.org/（community-guide、CC BY-SA 4.0。ページに表示あり） (c) NIST SP 800-218 Secure Software Development Framework 1.1 https://csrc.nist.gov/pubs/sp/800/218/final（standard。2022-02 発行。米国政府の著作物の扱いはページで確かめられていないので、取り込み時に license を確かめ、確かめられなければ unconfirmed とする） (d) SLSA v1.0 https://slsa.dev/spec/v1.0/（specification、Community Specification License 1.0。リポジトリ slsa-framework/slsa の LICENSE.md で確認済み） (e) OpenSSF Scorecard https://github.com/ossf/scorecard（vendor-skill に近い community-guide。検査項目の文書のライセンスは未確認） 注意: (a)(b) は SA（継承）なので、引用は短い逐語に限る。 取り込みの手順（CR-82 の登録簿の決まり）: (1) 出典ごとに .claude/skills/_shared/best-practices/general/<domain>.json を conformant で作り（または既存に足し）、index.json に登録する (2) best_practices_catalog.py fetch --catalog <domain> --out .tmp/best-practice-sources で本文を取り、逐語の quote・節名（locator）・sha256 を本文から書く（記憶から書かない） (3) check --sources-dir で照合し exit 0 にする (4) statement が引用の意味から外れていないか・節名が本文の位置と合うかを別エージェント（readonly-reviewer）に確かめさせる (5) docs/CHANGELOG.md に 1 行。1 回に 1 領域・5〜12 項目を目安にする。 利用者の意向: 余裕がある時に取り込む（急がない）。",
+      "related": [
+        "CR-82"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
+      ]
+    },
+    {
+      "id": "CR-90",
+      "date": "2026-11-29",
+      "finding": "アプリの構成と配置の観点が無い（設定を環境変数に置く・依存を明示する・ログをストリームとして扱うなど）。 一般のソフトウェア工学のベストプラクティスの登録簿（.claude/skills/_shared/best-practices/）に、信頼できる出典から取り込む。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "note": "候補の出典（2026-11-29 確認）: (a) The Twelve-Factor App https://12factor.net/（community-guide、MIT。リポジトリ heroku/12factor の LICENSE で確認済み） 注意: 12 項目のうち、コンテナ前提で古くなった部分がある（取り込み時に retrieved_on と、項目ごとに当てはまる前提を adaptation に書く）。 取り込みの手順（CR-82 の登録簿の決まり）: (1) 出典ごとに .claude/skills/_shared/best-practices/general/<domain>.json を conformant で作り（または既存に足し）、index.json に登録する (2) best_practices_catalog.py fetch --catalog <domain> --out .tmp/best-practice-sources で本文を取り、逐語の quote・節名（locator）・sha256 を本文から書く（記憶から書かない） (3) check --sources-dir で照合し exit 0 にする (4) statement が引用の意味から外れていないか・節名が本文の位置と合うかを別エージェント（readonly-reviewer）に確かめさせる (5) docs/CHANGELOG.md に 1 行。1 回に 1 領域・5〜12 項目を目安にする。 利用者の意向: 余裕がある時に取り込む（急がない）。",
+      "related": [
+        "CR-82"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
+        }
       ]
     }
   ],

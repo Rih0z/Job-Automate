@@ -1,0 +1,148 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "code-review",
+  "title": "コードレビュー（変更の大きさ・説明・承認の基準）",
+  "sources": [
+    {
+      "id": "google-review-standard",
+      "title": "The Standard of Code Review",
+      "publisher": "Google (eng-practices)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-11-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://google.github.io/eng-practices/review/reviewer/standard.html",
+      "sha256": "0da3ce85bdc5d0901a49e44e8289a1953c47f356a73d15acc3e635bc202afcec",
+      "note": "ライセンスは github.com/google/eng-practices の LICENSE（Creative Commons Attribution 3.0 Unported）で確かめた。"
+    },
+    {
+      "id": "google-small-cls",
+      "title": "Small CLs",
+      "publisher": "Google (eng-practices)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-11-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html",
+      "sha256": "0637b70bbb8235a8a3dfe86041e206bd91db35b4b8a4c34cb938f4d8fd6bf5c3",
+      "note": "ライセンスは google-review-standard と同じ。CL（changelist）は 1 回の変更の提出を指す。"
+    },
+    {
+      "id": "google-cl-descr",
+      "title": "Writing good CL descriptions",
+      "publisher": "Google (eng-practices)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-11-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://google.github.io/eng-practices/review/developer/cl-descriptions.html",
+      "sha256": "c071a49aa4258f1df7fa89d9bde05b2168837345aeab1f981f76acf74f94fcf7",
+      "note": "ライセンスは google-review-standard と同じ。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "code-review.approve-when-health-improves",
+      "title": "完璧でなくても全体を良くする変更は承認する",
+      "statement": "レビューの基準は完璧さではなく、変更がコード全体の健全さを確実に良くするかどうかに置く。良くしているなら、細部の好みで止めずに承認し、細かい点は任意の指摘として残す。",
+      "check": "レビューの指摘が、必須の修正と任意の提案（Nit）に分かれていて、必須の修正が全体の健全さ（保守性・読みやすさ・分かりやすさ）に関わるものに限られているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-review-standard",
+          "locator": "The Standard of Code Review",
+          "quote": "reviewers should favor approving a CL once it is in a state where it definitely improves the overall code health of the system being worked on, even if the CL isn’t perfect.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-review-standard",
+          "locator": "The Standard of Code Review",
+          "quote": "Instead of seeking perfection, what a reviewer should seek is continuous improvement",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-review-standard",
+          "locator": "The Standard of Code Review",
+          "quote": "to let the author know that it’s just a point of polish that they could choose to ignore.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "code-review.small-self-contained-changes",
+      "title": "1 回に出す変更を小さく、1 つのことに閉じる",
+      "statement": "1 回にレビューへ出す変更は、それだけで完結する 1 つの変更にする。大きな変更は後から分けるより、最初から小さく作る。",
+      "check": "1 つの差分（PR・コミット）が 1 つの目的だけを扱い、目的の違う変更が混ざっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-small-cls",
+          "locator": "What is Small?",
+          "quote": "In general, the right size for a CL is one self-contained change",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-small-cls",
+          "locator": "Why Write Small CLs?",
+          "quote": "It’s easier to just write small CLs in the first place.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "code-review.include-tests-with-change",
+      "title": "変更と、その変更のテストを同じ差分に入れる",
+      "statement": "振る舞いを変える差分には、その振る舞いを確かめるテストを同じ差分に含める。",
+      "check": "振る舞いを変えた差分に、対応するテストの追加か変更が含まれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-small-cls",
+          "locator": "What is Small?",
+          "quote": "The CL should include related test code",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "code-review.description-what-and-why",
+      "title": "変更の説明に『何を』と『なぜ』を書く",
+      "statement": "変更の説明は後から検索され読まれる記録なので、何を変えたかに加えて、なぜ変えたか（コードに表れない判断や前提）を書く。",
+      "check": "PR・コミットの説明に、変更の要約と、変更した理由の両方があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-cl-descr",
+          "locator": "Writing good CL descriptions",
+          "quote": "A CL description is a public record of change, and it is important that it communicates:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-cl-descr",
+          "locator": "Writing good CL descriptions",
+          "quote": "Why are these changes being made?",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "code-review.imperative-first-line",
+      "title": "説明の 1 行目を、それだけで分かる命令形の短い要約にする",
+      "statement": "変更の説明の 1 行目は、履歴の一覧で単独で読まれるので、何をしたかの短い要約にし、英語では命令形の完全な文で書く。",
+      "check": "説明の 1 行目が、本文を読まなくても変更の中身が分かる短い要約になっているかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "google-cl-descr",
+          "locator": "First Line",
+          "quote": "By tradition, the first line of a CL description is a complete sentence, written as though it were an order (an imperative sentence).",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語のコミットメッセージでは命令形の代わりに、何をしたかを述べる短い文（例: 『〜を直す』）にする。"
+    }
+  ]
+}

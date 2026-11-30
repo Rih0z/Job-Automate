@@ -47,7 +47,9 @@ ENUMS = {
     "quote_kind": ("verbatim", "paraphrase"),
     "vendor": ("anthropic", "openai", "google"),
 }
-VIEWPOINT_ID = re.compile(r"DOC-\d{2}")
+# DOC- に続く 01〜99 の 2 桁か、先頭が 0 でない 3 桁（100〜999）。\d は ASCII 以外の数字にも当たるので [0-9] を使う。
+# DOC-00 と先頭が 0 の 3 桁（DOC-010 は DOC-10 と同じ番号の別の綴り）は誤り。上限は DOC-999。超える時はこの正規表現を広げ、試験を先に足す。
+VIEWPOINT_ID = re.compile(r"DOC-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
 SOURCE_ID = re.compile(r"[a-z0-9-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 MIN_VERBATIM_CHARS = 15

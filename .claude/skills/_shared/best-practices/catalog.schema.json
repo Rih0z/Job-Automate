@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "best-practice-catalog/v1",
+  "title": "ベストプラクティスのカタログ（出典つき）",
+  "description": "登録簿 index.json に conformant で登録するカタログの形。検査の正本は .claude/skills/_shared/scripts/best_practices_catalog.py（標準ライブラリだけで、このスキーマに加えて次の規則も強制する: source_id が同じファイルの sources に有ること、項目 id の接頭辞が domain と一致すること、verbatim の quote は 300 文字以下〈license が unconfirmed の出典では 150 文字以下〉、根拠がすべて license unconfirmed の出典である項目は must にしないこと、read_status が not-accessible の出典は paraphrase で引くこと、id の重複が無いこと）。カタログ固有の欄は ext の下に置く。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "domain",
+    "title",
+    "sources",
+    "practices"
+  ],
+  "properties": {
+    "schema": {
+      "const": "best-practice-catalog/v1"
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "practices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/practice"
+      }
+    },
+    "ext": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "publisher",
+        "authority",
+        "retrieved_on",
+        "max_age_days",
+        "read_status",
+        "license"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "doi"
+          ]
+        },
+        {
+          "required": [
+            "isbn"
+          ]
+        },
+        {
+          "required": [
+            "standard_id"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "enum": [
+            "official-vendor",
+            "standard",
+            "specification",
+            "community-guide",
+            "book",
+            "article",
+            "vendor-skill"
+          ]
+        },
+        "retrieved_on": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "max_age_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "read_status": {
+          "enum": [
+            "verbatim",
+            "summary-only",
+            "not-accessible"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "description": "確かめられない時は unconfirmed"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "doi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isbn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "standard_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "取得した生のバイト列の sha256"
+        },
+        "note": {
+          "type": "string"
+        },
+        "ext": {
+          "type": "object"
+        }
+      }
+    },
+    "practice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "statement",
+        "check",
+        "normativity",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9.-]*$",
+          "description": "<domain>.<slug>"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "日本語の要約。原文は転記しない"
+        },
+        "check": {
+          "type": "string",
+          "minLength": 1,
+          "description": "満たしているかの確かめ方"
+        },
+        "normativity": {
+          "enum": [
+            "must",
+            "should",
+            "may"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adaptation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "この repo での当てはめ方。出典の無い運用判断なので、規範（normativity）の根拠にはしない"
+        },
+        "ext": {
+          "type": "object"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "locator",
+        "quote",
+        "quote_kind"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "節名・節の URL・頁"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quote_kind": {
+          "enum": [
+            "verbatim",
+            "paraphrase"
+          ]
+        }
+      }
+    }
+  }
+}

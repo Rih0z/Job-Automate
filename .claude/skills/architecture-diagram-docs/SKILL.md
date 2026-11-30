@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -16,6 +16,7 @@ metadata:
 
 - 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける）。両方の書式の食い違いの扱いは JSON の `disagreements`。
 - 検査 script は Python 3.8 以上の標準ライブラリだけで動く。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
+- 読み手の課題の記録（E10）の置き場の決まりがある repo は、skill フォルダの直下に `diagram-check.json` を置く（形は「設定」の節）。無ければ、git で追跡された file ならどこに置いてもよい。
 - 手順 8-2 の見た目の確かめにはブラウザの自動操作（Playwright 等）を使う。無い環境では、ブラウザで開いて目で確かめ、その旨を結果に書く。
 - 対象 repo に文書の置き場・登録の決まり（README・目次・生成 script 等）があれば、そちらに従う。この skill は置き場を決めない。
 
@@ -25,8 +26,9 @@ metadata:
 
 1. 読み手を役割で書き、読み手が既に知っていることと、この文書で新しく知ることを分ける。
 2. この文書（または図の page）1 つで答える問いを 1 文で書く。範囲外も書く。
-3. **描く前に**、作る人とは別のエージェント（Agent ツール）に、その問いから読み手テストの問い 2〜3 問と正答を作らせて保存する。置き場は手順 8-7 の結果と同じ場所（対象 repo の issue の証跡の置き場。無ければ commit する前の作業メモ）にし、図より先に保存されたことが分かるようにする。作った後に問いを決めると、図に合わせた問いになって確かめにならない。
-4. 文書の種類（説明・調べもの・手順・学習）を 1 つに決める。図の page は多くが説明か調べもの。
+3. **図ごとに「この図から判断できること」の問いを 1〜3 個、描く前に書く**。問いは設計の判断に効くもの（閾値・条件・回数・既定値・順序・どれを変えると何が変わるか）にし、「何があるか」だけの問いにしない。各 tabpanel の先頭に `<ul class="questions"><li data-decision-question>…</li></ul>` で置く（検査 E7）。
+4. **描く前に**、作る人とは別のエージェント（Agent ツール）に、その問いの答えを source から固定させ、読み手テストの問い 2〜3 問と正答もあわせて保存する。置き場は手順 8-7 の結果と同じ場所（対象 repo の issue の証跡の置き場。無ければ commit する前の作業メモ）にし、図より先に保存されたことが分かるようにする。作った後に問いを決めると、図に合わせた問いになって確かめにならない。
+5. 文書の種類（説明・調べもの・手順・学習）を 1 つに決める。図の page は多くが説明か調べもの。
 
 ### 2. 図にするか文で足りるかを決める（DOC-03・18）
 
@@ -53,12 +55,30 @@ metadata:
 | 処理の流れ（フローチャート） | 判定の分かれ道（ひし形）と行き先（四角） |
 | 時間の流れ（シーケンス） | 誰と誰がどの順にやり取りしたか |
 | 起動と配置 | どのプロセスがどの機械・場所で動くか |
-| 決定 | 選択肢・採った案・理由・結果（良い面と悪い面）・状態 |
+| 実装: 判定の条件 | 判定する関数・比べる式・既定値と計算例・呼ぶ場所・強制の条件。各要素に `data-impl` |
+| 実装: 時間の振る舞い | 横軸 = 時間か回数、縦軸 = 量。閾値の線と式・発動点・発動の後の量。「いつ動くか」を判断する図 |
+| 決定 | 選択肢・採った案・理由・結果（良い面と悪い面）・状態。案ごとの違いが値や流れの差なら、案ごとに同じ型の小さな図を並べ、差の値を書く |
 
 - 動きの図は代表の場面を少数だけ、骨格で描く。1 枚の図の説明に 5 項目を超える箇条が要るなら分ける。
-- クラス図の段は手で描かない（IDE が出せる）。
+- クラス図の段は手で描かない（IDE が出せる）。実装の段（下の 4-2 の L3）はクラス図ではなく、振る舞いの条件と値を描く。
+- 閾値・回数・間隔・時刻で発動する振る舞い（圧縮・再試行・timeout・反復の上限など）を持つ概念は、「実装: 時間の振る舞い」の図を必ず置く。
+
+### 4-2. 詳しさの段を決める（概念 → 部品 → 実装）
+
+| 段 | 描く物 | 必須か |
+|---|---|---|
+| L1 概念 | 何のための仕組みか、誰と何がつながるか | 任意（索引と最初のタブ） |
+| L2 部品 | プロセス・module・データ置き場と線（通信の形・渡すデータの型） | 部品の関係が判断に要る時 |
+| L3 実装 | 実際の関数・設定名、データの型と値、分岐の実条件（式）、発動の時点・回数・間隔、`file:line@commit` | page の種類が behavior の page は必須（検査 E8） |
+
+- page の種類を `<head>` に `<meta name="diagram-kind" content="behavior|decision|deployment|index">` で書く（無い・他の値は E8 で不合格）。behavior = 実装の振る舞いを示す page（部品の関係・データの流れ・判定・比較を含む）、decision = 決定だけで振る舞いを描かない page、deployment = 起動と配置だけの page、index = 索引。迷ったら behavior。
+- tabpanel に段を `data-level="concept|component|impl"` で書く。1 枚の svg は 1 段だけ。L3 のタブの見出しに、対応する L2 の要素名を書く。
+- L3 の各要素（`<g>`）に `data-impl="repo 相対 path:行[-行]@commit"` を付け、その中の `<text>` に `<file 名>:<行>` を表示する（E8 が path の追跡・commit での実在・行数の範囲・表示を照合する）。L3 は判断に効く所だけを描き、描かない物は caption に書く。
+- 量の無い語（近い・多い・少ない・一定・適宜・など・等）で止めず、式・値・回数・時点に置き換える。計算例は「計算例（実測ではない）」と書く（検査 W1 は警告。日本語の語だけを見る）。
 
 ### 5. 事実を集めて結びつける（DOC-35・36）
+
+- **描く前に事実の表を作る**: 図に載せる要素ごとに「要素 → 記号（関数・設定名）→ `file:line@commit` → 値（既定値・式・計算例）→ 確かめ方」の表を作業用に作り、表に無い物を図に描かない。表は source を読んで作る（要約の文書から写すと実装の値が落ちる）。
 
 - 図の要素ごとに根拠を持つ: 実装なら repo 相対の `<file>:<line>` と読んだ commit、他は正本の文書の repo 相対の path か URL。キャプションか出典の欄に書く。利用者名を含む絶対 path は書かない。
 - HTML の `<head>` に、引いた file の一覧を `<meta name="diagram-sources" content="path;path@commit;...">` で置く（同期の漏れを `git grep -l diagram-sources` で拾うため）。git で追跡しない参照（clone した OSS 等）は検査に `--allow-untracked-prefix <prefix>` を付ける。
@@ -67,7 +87,7 @@ metadata:
 
 ### 6. 描く（DOC-19〜30）
 
-- HTML は [templates/concept_diagram.html](templates/concept_diagram.html) を写して始める（色の token・dark mode・タブ・矢印の marker・凡例・決定の欄・出典の欄が入っている）。
+- HTML は [templates/concept_diagram.html](templates/concept_diagram.html) を写して始める（色の token・dark mode・タブ・矢印の marker・凡例・図ごとの問いの欄・実装の段の 2 つの panel・決定の欄・出典の欄が入っている）。雛形の値は全部「(例)」などの置き場所の値なので、事実の表の値に置き換える。
 - **キャプションを先に書き**、その文を表す図を描く。キャプションは図の主張を述べる完全な文にする。
 - 記法: 各図に種類と範囲を述べる題・凡例・要素の種類と短い説明と技術・一方向の矢印と具体的なラベル（「使う」だけにしない）・動きは番号。図だけで（ほぼ）読めること。
 - 見やすさ: 各 `<svg>` に空でない `<title>` と `<desc>`、`role="img"` と `aria-labelledby`。色だけで意味を伝えない（文字・線の型・記号を併用）。線・枠は隣の色に 3:1 以上、light と dark の両方で確かめる。図の中の文字は数語にし、説明はキャプションへ。
@@ -79,9 +99,10 @@ metadata:
 
 ### 8. 検査する（DOC-40〜43）
 
-1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`（E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title。exit 1 = 要修正）。外れたら直して再実行する。雛形そのものや、出典をまだ書いていない下書きは `--no-sources` を付けて E3 を外す（確定前には外さずに通す）。
+1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`。E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title・E7 図ごとの問い・E8 page の種類と実装の段（`data-impl` の path・commit・行数・箱への表示）・E9 雛形の置き場所の文字の残り・E10 読み手の課題の記録、警告 W1 量の無い語・W2 diagram-sources の commit の欠け。終了コードは 0 = 誤りなし（W は合否に影響しない）、1 = 要修正（引数の file が無い・UTF-8 でない時も 1 で、「NG <引数>:」の後の理由で見分ける）、2 = 引数・設定の誤り・想定外の例外（stderr に 1 行）。外れたら直して再実行する。出典をまだ書いていない下書きは `--no-sources` で E3 と実在の照合を外す（確定前には外さずに通す）。雛形そのものは `--template --no-sources` で検査する。E7〜E10 は形の必要条件で、通っても実装が読める図とは限らない（合否は 3）。
 2. ブラウザ（Playwright 等）で開き、各タブを表示して SVG の文字のはみ出し、dark、幅 390px で page が横にはみ出さないことを確かめ、目で見る（線と箱の重なり・矢印の向き）。測り方は [references/browser-check.md](references/browser-check.md)。
-3. 読み手テスト: 手順 1-3 で保存した問いを、文脈を持たない別のエージェントに、**作った文書・図だけ**を渡して答えさせ、正答と照らす。答えられなかった所を直す。作成者自身の確認は読み手テストにならない。結果は問いごとに `{"question", "expected", "answer", "pass": true/false, "fix"}` の JSON で残す。
+3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
+   - 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
 4. 事実の照合: 図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントに任せる。
 5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点を全部判定させる。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
 6. 大きな図を足す・作り直す時は、図の段階で依頼者に見せて確かめてから、説明文や配置に進む。
@@ -92,6 +113,24 @@ metadata:
 - 引いた file が変わる commit で図も直す: `git grep -l "diagram-sources"` で図の HTML を一覧し、`content` に変更した file が入っている図を直す。
 - 見出しを変えたら、その見出しへのリンクを直す。使われなくなった文書は消す。
 - script が生成する page は手で直さず、生成 script 側で図か図へのリンクを出す。
+
+## 設定（diagram-check.json）
+
+repo 固有の値だけを skill フォルダの直下の `diagram-check.json`（UTF-8）に書く。file が無ければ既定で動く。形は `"schema": "diagram-check/v1"` と、任意の `reader_check`（`path_regex`: 記録の repo 相対 path に完全一致で当てる正規表現、`relocate`: `{"template": "...{state}...{rest}...", "states": [...]}` で記録が動いた先を探す、`place_hint`: E10 の文言に出す置き場の案内）と `sources_commit`（`exempt_prefixes`: W2 で commit を求めない path の頭、`rule_hint`: W2 の文言の末尾に出す規則の名前）。未知のキー・型の誤りは exit 2 で止まる。置き場の決まりは設定にだけ書き、この SKILL.md には書かない。
+
+## 1.x からの移行
+
+2.0.0 から検査が増えたので、1.x の雛形で作った page は落ちる。新しい雛形で作り直すのが早い時はそうする。直す時は、新たに落ちる条件ごとに次を足す:
+
+| 検査 | 足すもの |
+|---|---|
+| E7 | 図（見える svg）を持つ各 tabpanel に `data-decision-question` の問い |
+| E8 | `<meta name="diagram-kind">`。behavior の page には実装の段（`data-level="impl"` の panel と、`data-impl="path:行@commit"` の要素の `<text>` に `<file 名>:<行>`。path は追跡され、その commit で引け、行がその版の行数の中にあること） |
+| E9 | 雛形の置き場所の文字（「(例)」など）を残さない |
+| E10 | behavior の page に読み手の課題の記録（`diagram-reader-check`）。記録は追跡された file で、page の file 名と全ての問いの原文を含む |
+| W1・W2 | 新しい警告（合否に影響しない）。W2 は既定では commit の無い全ての path に出る。設定の `exempt_prefixes` で除く |
+
+呼び出し側の変化: `--root` が directory でない時・設定の誤り・想定外の例外は exit 2 で stderr に 1 行（1.x は想定外の例外で traceback を出していた）。stdout と stderr は UTF-8 で出る。雛形そのものを検査する時は `--template --no-sources`。引数の file が無い・UTF-8 で読めない・読めない時は exit 1 で、見分けるには「NG <引数>:」の後の理由（「file が無い」「UTF-8 で読めない」「読めない」）を読む。
 
 ## 観点 JSON を直す時
 
@@ -111,6 +150,9 @@ metadata:
 | E1（外部の読み込み） | CDN・画像 file・相対 path の読み込みを消し、SVG をインラインで描く。`<a href>` の外部リンクは許される |
 | E2 | `<svg>` 直下に id 付きの `<title>`・`<desc>` を置き、`aria-labelledby` で両方を指す。飾りの svg は `aria-hidden="true"` |
 | E3 | diagram-sources の path を repo 相対にし、`git add` 済みの file にする |
+| E7〜E10 | 「1.x からの移行」の表のとおりに足す |
+| exit 2「設定の誤り: diagram-check.json: <キー>: …」 | 設定の該当のキーを「設定」の節の形に直す |
+| exit 2「引数の誤り」 | `--root` に repo のルートの directory を渡す |
 | E4 | タブの `aria-controls` と `role="tabpanel"` の id を対応させる |
 | E5・E6 | `<meta name="viewport">`・`prefers-color-scheme` の CSS・`<title>` を足す（雛形に入っている） |
 | 観点 JSON の検査が exit 2 | JSON の書式の誤りかファイルが無い。メッセージの位置を直す |

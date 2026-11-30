@@ -208,6 +208,55 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0013",
+      "added": "2026-11-28",
+      "source": "user",
+      "statement": "監査・テストに使う実在のリポジトリは、端末ごとの gitignore した .claude/local-targets.json にだけ書き、公開側には置き場と決まりだけを書き、ファイルや対象が無い環境では推測せず利用者に聞く。",
+      "why": "公式原則だけの観点は実際のリポジトリで担当者の feedback を受けて直す必要がある（CR-74）が、このリポジトリは公開で業務のリポジトリの名前・場所・内容を書けず、過去に公開履歴へ名前が入ったこともある（CR-80）ため、対象を端末の外に出ない設定に分け、commit・push の前に hook で止める例外を作った。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0013"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0014",
+      "added": "2026-11-28",
+      "source": "user",
+      "statement": "レビュー・点検の不合格は回数で打ち切らず、重大な指摘（must_pass の不合格・severity high）が残っていなければ直して進め、3 回続けて不合格になったら利用者へ差し戻す代わりに、観点と対象の矛盾・例外・観点の抜けを別エージェントで見直す。",
+      "why": "回数は不合格の原因を表さず、回数で止めると直せば済む指摘でも人の判断待ちになり、仕組み側の矛盾は見直されないまま残る（CR-81。利用者の指摘『回数で打ち止めるのはナンセンス』）。",
+      "reflect_to": [
+        {
+          "path": ".claude/skills/_shared/review-conflict-policy.json",
+          "must_contain": "KH-0014"
+        },
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0014"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0015",
+      "added": "2026-11-28",
+      "source": "user",
+      "statement": "ベストプラクティスは Anthropic 公式に限らず、ソフトウェア工学全体から登録簿 .claude/skills/_shared/best-practices/ に集める。定義する JSON には、出典（sources: 発行元・権威区分・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・逐語の引用）を必ずデータとして持たせ、best_practices_catalog.py check で確かめる。出典の無い運用判断はカタログに入れず、provenance.json と knowhow.json に置く。",
+      "why": "Anthropic の資料だけでは版管理・コードレビューなどソフトウェア工学一般の観点が抜け、出典の持ち方がカタログごとに違うと、出典の無い規則と区別できず、レビュアーに根拠つきで渡せないため（CR-82。KH-0011 を文書の観点から全領域に広げたもの）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0015"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }

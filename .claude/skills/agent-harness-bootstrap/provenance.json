@@ -1811,6 +1811,24 @@
       "note": "選んだ時は、docs/article-html-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）。"
     },
     {
+      "id": "docs-portal-kit",
+      "kind": "skill",
+      "provenance": "author-preference",
+      "summary": "docs の型キット（著者の好み）: docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、site.json と page.json を正本に docs-portal-html の生成器で作る。用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器の出力は conform で型に合うかを確かめる。講演の記録の HTML から一般化した型で、技術文書にも使う。流れ・CLAUDE.md に貼るルール断片は docs/docs-portal-kit.md。",
+      "applies_to": [
+        "CLAUDE.md docs を作るとき（docs/docs-portal-kit.md の「そのまま貼れるルール」節が移植用の版）"
+      ],
+      "skills": [
+        "docs-portal-html"
+      ],
+      "files": [
+        "docs/docs-portal-kit.md"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "著者の好みの型なので既定で非採用。選んだ時は、docs/docs-portal-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）。CR-79 で追加（2026-11-28）。"
+    },
+    {
       "id": "architecture-doc-kit",
       "kind": "skill",
       "provenance": "domain-prompt",
@@ -1826,7 +1844,7 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/architecture-doc-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。"
+      "note": "選んだ時は、docs/architecture-doc-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。"
     },
     {
       "id": "model-selection-policy",
@@ -2314,6 +2332,75 @@
             "type": "grep_absent",
             "path": "CLAUDE.md",
             "pattern": "session-ledger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "local-targets",
+      "kind": "hooks",
+      "provenance": "author-preference",
+      "summary": "端末ローカルの監査・テスト対象: 実在のリポジトリの絶対パスと commit に入れてはいけない語を gitignore した .claude/local-targets.json（形は local-targets.example.json）にだけ書き、local_targets.py list で自動の監査・テストのループに渡す。SessionStart の hook が .gitignore の行と雛形を作り、未設定なら利用者に聞くよう促す。PreToolUse の hook が git commit・push の前に、追加行・file 名・commit メッセージ・未 push の commit を対象のパスの変種・名前・private_terms と照合して止める（評価できない時も止める fail-closed）。出力の語は伏せ字にする。",
+      "applies_to": [
+        ".claude/hooks/local_targets.py（CLI: ensure・list・scan-commit・scan-push・hook）",
+        ".claude/hooks/pre-git-local-targets-gate.sh・session-start-local-targets.sh",
+        "CLAUDE.md アップロードポリシー（端末ローカルの監査・テスト対象の例外）"
+      ],
+      "files": [
+        ".claude/hooks/local_targets.py",
+        ".claude/hooks/pre-git-local-targets-gate.sh",
+        ".claude/hooks/session-start-local-targets.sh",
+        ".claude/hooks/test_local_targets.py",
+        ".claude/local-targets.example.json"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [
+        "claude-md-upload-policy"
+      ],
+      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は SKILL.md の Step 8）。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
+      "history": "2026-11-28: 新設（CR-74・KH-0013）。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/local_targets.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/pre-git-local-targets-gate.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/session-start-local-targets.sh"
+          },
+          {
+            "type": "grep",
+            "path": "CLAUDE.md",
+            "pattern": "local-targets\\.json"
+          },
+          {
+            "type": "gitignore",
+            "pattern": ".claude/local-targets.json"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/local_targets.py"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/pre-git-local-targets-gate.sh"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/session-start-local-targets.sh"
+          },
+          {
+            "type": "grep_absent",
+            "path": "CLAUDE.md",
+            "pattern": "local-targets\\.json"
           }
         ]
       }

@@ -1,8 +1,8 @@
 ---
 name: article-html-from-json
-description: "記事の HTML を、構造化した article.json を正本にして決定的に生成する。HTML は直接直さず、修正の依頼は指摘台帳（fix-ledger.json）に原文で記録して JSON に反映し、全件を反映してから再生成する。変換器・JSON の形・台帳の書式・試験を同梱（Python 標準ライブラリのみ）。Use when the user asks 'HTML を JSON から作って', '記事の HTML を JSON で管理したい', '修正指示を台帳に記録して反映して', 'HTML を直接直さずに直して', '指摘を全部反映してから HTML を作り直して', '記事 HTML の正本を JSON にして'. 使わない場面: スライドの作成（slide-composition-planner など）、ブログ記事の採点（review-blog）、HTML 以外の文書形式への変換。"
+description: "記事の HTML を、構造化した article.json を正本にして決定的に生成する。HTML は直接直さず、修正の依頼は指摘台帳（fix-ledger.json）に原文で記録して JSON に反映し、全件を反映してから再生成する。変換器・JSON の形・台帳の書式・試験を同梱（Python 標準ライブラリのみ）。Use when the user asks 'HTML を JSON から作って', '記事の HTML を JSON で管理したい', '修正指示を台帳に記録して反映して', 'HTML を直接直さずに直して', '指摘を全部反映してから HTML を作り直して', '記事 HTML の正本を JSON にして'. 使わない場面: スライドの作成（slide-composition-planner など）、ブログ記事の採点（review-blog）、HTML 以外の文書形式への変換、複数ページの docs（入口の index・タブ・用語の確認の記録。docs-portal-html を使う）。"
 allowed-tools: Read Write Edit Glob Grep Bash
-argument-hint: "<article.json の絶対パス（無ければ作る記事フォルダ）> [render | check | verify]"
+argument-hint: "<article.json の絶対パス（無ければ作る記事フォルダ）> [render | check | verify | init-ledger | compare]"
 metadata:
   provenance: domain-prompt
   version: "1.0.0"
@@ -18,7 +18,7 @@ metadata:
 
 - Python 3.8 以上（標準ライブラリだけで動く）。Windows では `python -X utf8` で実行する（日本語の出力で落ちないため）。`-B` を付けると `__pycache__` を作らない。
 - 記事フォルダの構成: `article.json`（正本）・`fix-ledger.json`（台帳）・`partials/<名前>.html`（組織の定型文など、逐語で差し込む部品。任意）・出力 HTML（`meta.output`）。
-- コマンドの書き方（以下 `R` と略す）: `python -X utf8 -B .claude/skills/article-html-from-json/scripts/render_article.py`
+- コマンドの書き方（以下 `R` と略す）: `python -X utf8 -B .claude/skills/article-html-from-json/scripts/render_article.py`（リポジトリの root で実行する。skill を別の場所に置いた時は、その skill のディレクトリの `scripts/render_article.py` に読み替える）
 
 ## 手順
 
@@ -52,7 +52,13 @@ render は次の時に止まる（理由は stderr）。止まったら JSON か
 
 ### D. 既に HTML だけがある記事を移す
 
-変換器は HTML の取り込みを持たない（HTML の書き方が記事ごとに違うため）。HTML を読み、同じ内容の `article.json` を手で書く。`R render <article.json> --out <別名>.html` で試し出力（台帳に記録しない）し、`R compare <元>.html <別名>.html` で差を確かめる。差が意図どおりなら、元の HTML が無い状態で `init-ledger` を作るか、`fix-ledger.json` を `examples/fix-ledger.json` の形で作り、最初の記録の `kind` を `baseline` にする（以後の JSON の変更はすべて台帳の指摘が要る）。
+変換器は HTML の取り込みを持たない（HTML の書き方が記事ごとに違うため）。次の順で移す（render は `--out` の時も台帳を検査し、`init-ledger` は出力 HTML が既にあると拒否するため、この順でないと止まる）。
+
+1. HTML を読み、同じ内容の `article.json` を手で書く（`meta.output` は元の HTML の名前）。
+2. 元の HTML を別名に退避する（例 `<元>.orig.html`）。
+3. `R init-ledger <article.json>` で台帳を作る（最初の記録は `draft`。最初の render までは変更を照合しない）。
+4. `R render <article.json> --out <別名>.html` で試し出力し（台帳に記録しない）、`R compare <元>.orig.html <別名>.html` で差を確かめる。差が意図どおりになるまで JSON を直す。
+5. `R render <article.json>` で `meta.output` に書く。この記録が以後の基準になり、以後の JSON の変更はすべて台帳の指摘が要る。退避した元の HTML は差を確かめた後に人が消す。
 
 ## 出力（render の HTML）
 

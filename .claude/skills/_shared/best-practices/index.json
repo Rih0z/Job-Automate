@@ -1,0 +1,85 @@
+{
+  "schema": "best-practices-index/v1",
+  "policy": "ソフトウェア工学全体のベストプラクティスを集める登録簿。Anthropic 公式はその出典の 1 つであり、ここに登録されたカタログの 1 つ（anthropic-principles）として扱う。登録するカタログの項目は、出典（sources: 発行元・権威区分 authority・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・引用）を JSON のデータとして必ず持つ。共通の形は catalog.schema.json、検査は .claude/skills/_shared/scripts/best_practices_catalog.py check。出典の無い運用判断はカタログに入れず、著者の判断は agent-harness-bootstrap/provenance.json、運用の決まりは .claude/knowhow.json に置く。項目の adaptation（この repo での当てはめ方）は出典の無い運用判断なので、規範の根拠にしない。公式準拠の採点（AGENTS.md の principles[] が参照する公式原則カタログ）には Anthropic のカタログだけを使い、一般の項目は混ぜない。カタログは使う skill の近くに置いてよい（置き場所は path で登録する）。形の違う既存カタログは migrating_allowlist に固定した分だけ migrating を許し、移し替えの順番と完了条件は cr の課題に書く。新しく作るカタログは conformant に限る。",
+  "authorities": {
+    "official-vendor": "製品の提供元が出す公式文書（例: Anthropic の Claude Code docs）",
+    "standard": "標準化団体（W3C・IETF・ISO・IEEE など）の標準",
+    "specification": "標準化団体の外で公開された、版のある仕様（例: Semantic Versioning、Conventional Commits）",
+    "community-guide": "組織や共同体が公開する指針（例: Google Engineering Practices、Keep a Changelog）",
+    "book": "書籍",
+    "article": "著者のある記事・論文",
+    "vendor-skill": "提供元が公開する skill・プロンプトの実例"
+  },
+  "ledger": ".claude/skills/_shared/compliance-status.json",
+  "catalogs": [
+    {
+      "id": "version-control",
+      "path": ".claude/skills/_shared/best-practices/general/version-control.json",
+      "domain": "version-control",
+      "owner_skill": null,
+      "conformance": "conformant",
+      "cr": null
+    },
+    {
+      "id": "code-review",
+      "path": ".claude/skills/_shared/best-practices/general/code-review.json",
+      "domain": "code-review",
+      "owner_skill": null,
+      "conformance": "conformant",
+      "cr": null
+    },
+    {
+      "id": "anthropic-principles",
+      "path": ".claude/skills/_shared/anthropic-principles",
+      "domain": "claude-code-harness",
+      "owner_skill": null,
+      "conformance": "migrating",
+      "cr": "CR-82"
+    },
+    {
+      "id": "slide-best-practices",
+      "path": ".claude/skills/_shared/slide-best-practices.json",
+      "domain": "presentation",
+      "owner_skill": null,
+      "conformance": "migrating",
+      "cr": "CR-82"
+    },
+    {
+      "id": "doc-practices",
+      "path": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json",
+      "domain": "technical-documentation",
+      "owner_skill": "architecture-diagram-docs",
+      "conformance": "migrating",
+      "cr": "CR-82"
+    },
+    {
+      "id": "tdd-practices",
+      "path": ".claude/skills/test-first-development/criteria/tdd-practices.json",
+      "domain": "testing",
+      "owner_skill": "test-first-development",
+      "conformance": "migrating",
+      "cr": "CR-82"
+    },
+    {
+      "id": "chatbot-operation",
+      "path": ".claude/skills/review-chatbot-operation-design/criteria/chatbot-operation.json",
+      "domain": "chatbot-operation",
+      "owner_skill": "review-chatbot-operation-design",
+      "conformance": "migrating",
+      "cr": "CR-82"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".claude/skills/_shared/tool-and-description-rules.json",
+      "reason": "出典カタログでなく、anthropic-principles の項目 ID を根拠に引く規則の集まり。出典は引いた先のカタログが持つ"
+    }
+  ],
+  "migrating_allowlist": [
+    "anthropic-principles",
+    "slide-best-practices",
+    "doc-practices",
+    "tdd-practices",
+    "chatbot-operation"
+  ]
+}

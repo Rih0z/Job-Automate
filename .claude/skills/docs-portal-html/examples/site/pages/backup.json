@@ -1,0 +1,28 @@
+{
+  "id": "backup",
+  "title": "バックアップの手順",
+  "status": "final",
+  "summary": {
+    "text": "毎日のバックアップの取り方と、戻せるかの確かめ方をまとめる。",
+    "points": ["夜間に自動で取る", "週に一度は戻せるかを試す"]
+  },
+  "sections": [
+    {"id": "prep", "heading": "準備", "blocks": [
+      {"type": "p", "html": "保存先の NAS を用意し、空きが十分かを確かめる。社外から作業する時は VPN でつなぐ。"},
+      {"type": "note", "html": "NAS の管理画面の場所は<strong>情報システムの窓口</strong>に聞く。"}
+    ]},
+    {"id": "run", "heading": "実行", "blocks": [
+      {"type": "ol", "items": ["毎晩 2 時に自動で取る", "朝に結果の記録を見て、失敗が無いかを確かめる"]},
+      {"type": "code", "lang": "sh", "text": "backup --all --dest /mnt/nas"}
+    ]},
+    {"id": "restore", "heading": "戻せるかを試す", "blocks": [
+      {"type": "h3", "text": "週に一度の確認"},
+      {"type": "table", "columns": ["曜日", "やること"], "rows": [["月", "前の週のバックアップから 1 つのファイルを戻す"], ["木", "戻したファイルを開いて中身を確かめる"]]}
+    ]}
+  ],
+  "glossary": [
+    {"term": "NAS", "full_name": "Network Attached Storage", "explanation": "ネットワークにつないで、複数の人や機械から使える記憶装置。", "level": "basic"},
+    {"term": "バックアップ", "explanation": "壊れた時や消した時に戻せるよう、データの写しを別の場所に取っておくこと。", "level": "basic"}
+  ],
+  "sources": [{"label": "社内の運用の決まり（見本）", "path": "docs/rules.md"}]
+}

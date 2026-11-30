@@ -1,0 +1,53 @@
+---
+name: docs-portal-html
+description: "docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、JSON を正本に作る。初学者向けの用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器が作った HTML がこの型に合うかの検査（conform）も持つ。著者の好みの型（講演の記録の HTML から一般化し、技術文書に使う）。Use when the user asks 'docs の入口の index.html を作って', 'docs をタブと用語集の形にして', 'この docs の型に合わせて', '用語解説つきの docs を JSON から作って', 'docs の index がこの型に合うか確かめて'. 使わない場面: 記事 1 本の HTML（article-html-from-json）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文章の文体の点検（stop-ai-slop-jp）、スライド。"
+allowed-tools: Read Write Edit Glob Grep Bash
+argument-hint: "<site.json の path> [check | render | verify | stamp | conform]"
+metadata:
+  provenance: author-preference
+  version: "1.0.0"
+---
+
+# docs の入口とタブのページを JSON から作る
+
+**最重要: HTML を手で直さない。** 直すのは site.json と各ページの page.json で、HTML は `scripts/build_portal.py` が作る。用語解説は AI が書くので、全語を作成者と別のエージェントが事実確認し、`stamp` で記録してから確定にする（作成者が自分で stamp しない）。
+
+型の要件（DP-01〜DP-33）の正本は `criteria/portal-pattern.json`。欄の形は `examples/site/`（site.json と 2 ページ・既存の文書へのリンク 1 行・site 全体の用語 1 語）を見本にする。この SKILL.md に要件や欄の一覧を書き写さない。
+
+## 前提
+
+- Python 3.8 以上（標準ライブラリだけ）。コマンドの書き方（以下 `P` と略す）: `python -X utf8 -B <この skill のディレクトリ>/scripts/build_portal.py`
+- 置き場: site.json の隣に page.json を置き（例 `pages/*.json`）、`output_dir`（site.json の下）に `index.html` と `<page id>.html` が平らに出る。site.json に書く相対 path は全て site.json のディレクトリが基準で、生成時に output_dir からの相対に書き換わる。
+- 生成物を git で管理する時は、output_dir に `*.html text eol=lf` の `.gitattributes` を置く（Windows の改行の変換で verify が全部不一致になるのを防ぐ。script は repo の設定を変えない）。
+- 同じ site に対して 2 つの render を同時に走らせない（片方が残りの一時ファイルを消し、もう片方が exit 3 で止まって新旧が混ざりうる）。
+
+## 手順
+
+### A. 新しく作る
+
+1. `examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
+2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` か site の `glossary` に入れる。説明は 150 字以内・3 文以内。符号のような語は本文で `<code>` に入れるか、`exempt` に理由つきで入れる。
+3. `P check <site.json>` を ERROR 0 にする（終了コード 0）。WARN の「事実確認の記録が無い」は手順 5 で消える。
+4. `P render <site.json>`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、人が先にそのファイルを移すか消す。
+5. 別エージェントに用語の事実確認を頼む。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠を作業記録（例 `.tmp/work/<課題>/glossary-review.md`）に書き、`P stamp <site.json> --page <id> --all-terms --by <役割名> --at <YYYY-MM-DD> --evidence <作業記録の相対 path>`（site 全体の語は `--site`）で記録する。`--by` に個人名・メールアドレスを書かない。
+6. `P check <site.json> --strict` が 0、`P render <site.json>`、`P verify <site.json>` が 0 になったら確定。
+
+### B. 直す
+
+page.json を直して `P check` → `P render`。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。
+
+### C. 別の生成器を持つ repo の docs を型に合わせる
+
+生成器を持つ repo では、その repo の生成器を直し、出力に `P conform <index.html> --kind index`・`P conform <page.html> --kind page` を当てて 0 にする。conform は日本語のラベルでなく、固定の id と data 属性で判定する（タブ `a[data-portal-tab]` の href が `#tab-summary`・`#tab-body`・`#tab-glossary`・`#tab-info`〈入口は `#tab-list`・`#tab-glossary`〉の順、パネルは見出しを持つ `section[data-portal-panel]`、静的な HTML に role を書かず script が付ける、入口の表は `table[data-portal="page-list"]` の `th[data-col]` が page・summary・status の順、暗色と印刷の CSS、外部の資源を読まない）。
+
+## 終了コード
+
+0 成功／1 内容の不合格（check の ERROR、`--strict` の WARN、verify の不一致、conform の不合格）／2 入力と使い方の誤り（stderr は `INPUT ERROR <種類>: …`。種類は args・missing・json・size・path・overwrite・stamp）／3 想定外の例外（`INTERNAL ERROR: …`。何も書かないか、置き換え済みのファイルだけが残る）。出力の path は site.json からの相対で、絶対 path・ホームのディレクトリは伏せる。
+
+## 試験
+
+`python -X utf8 -B <この skill のディレクトリ>/scripts/test_build_portal.py`（88 件。check・render・verify・stamp・conform と、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本を render してブラウザで確かめる。
+
+## 例
+
+ユーザー「この docs の書き方の型で、手順書を 3 本まとめた入口を作って」 → 手順 A で site.json と 3 つの page.json を書き、check → render → 別エージェントの用語の確認と stamp → check --strict → verify。報告に出力の index.html の path と、確認済の語の数を書く。

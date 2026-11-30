@@ -1,0 +1,612 @@
+"""best_practices_catalog.py — ソフトウェア工学のベストプラクティスの登録簿と、出典つきカタログを検査する。
+
+登録簿は .claude/skills/_shared/best-practices/index.json。登録された各カタログについて、項目が出典
+（sources）と根拠（evidence）をデータとして持つことを確かめる。標準ライブラリだけで動く（Python 3.9 以上）。
+
+サブコマンド:
+  check [--sources-dir D]  登録簿と conformant のカタログを検査する。D/<catalog id>/<source id>.html があれば、
+                           その sha256 と、verbatim の引用が本文に含まれるかも確かめる。
+  list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
+  stale [--today DATE]     retrieved_on + max_age_days を過ぎた出典を出す（当日はまだ期限内）。
+  fetch --catalog ID --out D  そのカタログの https の出典を取得して D/<catalog id>/<source id>.html に書く。
+
+共通: --root で repo ルートを指す（省けば script の位置から 4 階層上）。
+終了コード: 0 合格 / 1 不合格 / 2 入力・使い方の誤り / 3 想定外の例外。
+check・list・stale は何も書き換えず、ネットワークに出ない。どのサブコマンドも環境変数・資格情報を読まない
+（fetch の既定の opener は環境変数のプロキシを読まず、https 以外への転送に従わない）。
+"""
+
+import argparse
+from datetime import date, timedelta
+import hashlib
+import html
+import json
+from pathlib import Path, PurePosixPath
+import re
+import sys
+import urllib.error
+import urllib.request
+
+INDEX_REL = ".claude/skills/_shared/best-practices/index.json"
+GENERAL_REL = ".claude/skills/_shared/best-practices/general"
+CATALOG_SCHEMA = "best-practice-catalog/v1"
+INDEX_SCHEMA = "best-practices-index/v1"
+
+AUTHORITIES = ("official-vendor", "standard", "specification", "community-guide", "book", "article", "vendor-skill")
+READ_STATUS = ("verbatim", "summary-only", "not-accessible")
+NORMATIVITY = ("must", "should", "may")
+QUOTE_KINDS = ("verbatim", "paraphrase")
+CONFORMANCE = ("conformant", "migrating")
+ACTIVE_CR = ("open", "backlog")
+UNCONFIRMED = "unconfirmed"
+MAX_QUOTE = 300
+MAX_QUOTE_UNCONFIRMED = 150
+LOCATOR_KEYS = ("url", "doi", "isbn", "standard_id")
+
+CATALOG_KEYS = {"schema": True, "domain": True, "title": True, "sources": True, "practices": True, "ext": False}
+SOURCE_KEYS = {
+    "id": True, "title": True, "publisher": True, "authority": True, "retrieved_on": True, "max_age_days": True,
+    "read_status": True, "license": True, "url": False, "doi": False, "isbn": False, "standard_id": False,
+    "authors": False, "sha256": False, "note": False, "ext": False,
+}
+PRACTICE_KEYS = {
+    "id": True, "title": True, "statement": True, "check": True, "normativity": True, "evidence": True,
+    "rationale": False, "adaptation": False, "ext": False,
+}
+EVIDENCE_KEYS = {"source_id": True, "locator": True, "quote": True, "quote_kind": True}
+ENTRY_KEYS = {"id": True, "path": True, "domain": True, "owner_skill": True, "conformance": True, "cr": True}
+INDEX_KEYS = {
+    "schema": True, "policy": True, "authorities": True, "ledger": True, "catalogs": True, "excluded": True,
+    "migrating_allowlist": True, "note": False,
+}
+
+SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
+SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+_SKIP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1\s*>")
+_TAG = re.compile(r"(?s)<[^>]+>")
+_SPACE = re.compile(r"\s+")
+
+
+class InputError(Exception):
+    """入力・使い方の誤り（終了コード 2）。"""
+
+
+# ---------------------------------------------------------------- 読み込み
+
+def read_json(path):
+    """UTF-8（BOM の有無を問わない）の JSON を読む。重複キーは入力の誤り。"""
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise InputError("%s: duplicate key %s" % (path, key))
+            result[key] = value
+        return result
+
+    try:
+        text = Path(path).read_bytes().decode("utf-8-sig")
+        return json.loads(text, object_pairs_hook=unique)
+    except InputError:
+        raise
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        raise InputError("%s: %s" % (path, e)) from None
+
+
+def normalize(raw):
+    """生の本文（bytes）を引用の照合用の文字列にする。"""
+    text = raw.decode("utf-8", "replace")
+    text = _SKIP_BLOCKS.sub(" ", text)
+    text = _TAG.sub(" ", text)
+    text = html.unescape(text)
+    return _SPACE.sub(" ", text)
+
+
+def squash(s):
+    return _SPACE.sub(" ", s).strip()
+
+
+# ---------------------------------------------------------------- 検査（純粋関数）
+
+def _keys(obj, spec, where, errors):
+    for key, required in spec.items():
+        if required and key not in obj:
+            errors.append("%s: %s: 必須の欄が無い" % (where, key))
+    for key in obj:
+        if key not in spec:
+            errors.append("%s: %s: 未知のキー（カタログ固有の欄は ext の下に置く）" % (where, key))
+
+
+def _text(obj, key, where, errors):
+    if key in obj and not (isinstance(obj[key], str) and obj[key].strip()):
+        errors.append("%s: %s: 空でない文字列にする" % (where, key))
+
+
+def _enum(obj, key, allowed, where, errors):
+    if key in obj and obj[key] not in allowed:
+        errors.append("%s: %s: %r は列挙 %s に無い" % (where, key, obj[key], "|".join(allowed)))
+
+
+def _ext(obj, where, errors):
+    if "ext" in obj and not isinstance(obj["ext"], dict):
+        errors.append("%s: ext: object にする" % where)
+
+
+def _valid_date(value):
+    if not (isinstance(value, str) and DATE.fullmatch(value)):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _validate_source(src, where, errors):
+    _keys(src, SOURCE_KEYS, where, errors)
+    for key in ("title", "publisher", "license"):
+        _text(src, key, where, errors)
+    _enum(src, "authority", AUTHORITIES, where, errors)
+    _enum(src, "read_status", READ_STATUS, where, errors)
+    if "retrieved_on" in src and _valid_date(src["retrieved_on"]) is None:
+        errors.append("%s: retrieved_on: YYYY-MM-DD の日付にする" % where)
+    if "max_age_days" in src:
+        value = src["max_age_days"]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            errors.append("%s: max_age_days: 1 以上の整数にする" % where)
+    present = [k for k in LOCATOR_KEYS if k in src]
+    if not present:
+        errors.append("%s: locator: url・doi・isbn・standard_id のどれか 1 つ以上が要る" % where)
+    for key in present:
+        _text(src, key, where, errors)
+    if "url" in src and isinstance(src["url"], str) and not src["url"].lower().startswith("https://"):
+        errors.append("%s: url: https の URL にする" % where)
+    if "sha256" in src and not (isinstance(src["sha256"], str) and SHA256.fullmatch(src["sha256"])):
+        errors.append("%s: sha256: 64 桁の小文字の 16 進にする" % where)
+    if "authors" in src and not (isinstance(src["authors"], list)
+                                 and all(isinstance(a, str) and a.strip() for a in src["authors"])):
+        errors.append("%s: authors: 文字列の配列にする" % where)
+    _ext(src, where, errors)
+
+
+def _validate_evidence(ev, sources, where, errors):
+    if not isinstance(ev, dict):
+        errors.append("%s: evidence: object にする" % where)
+        return
+    _keys(ev, EVIDENCE_KEYS, where, errors)
+    _text(ev, "locator", where, errors)
+    _enum(ev, "quote_kind", QUOTE_KINDS, where, errors)
+    quote = ev.get("quote")
+    if "quote" in ev and not (isinstance(quote, str) and quote.strip()):
+        errors.append("%s: quote: 空でない文字列にする" % where)
+        quote = None
+    src = sources.get(ev.get("source_id")) if isinstance(ev.get("source_id"), str) else None
+    if src is None:
+        errors.append("%s: source_id: %r は sources に無い" % (where, ev.get("source_id")))
+        return
+    if ev.get("quote_kind") == "verbatim" and quote:
+        limit = MAX_QUOTE_UNCONFIRMED if src.get("license") == UNCONFIRMED else MAX_QUOTE
+        if len(quote) > limit:
+            errors.append("%s: quote: too long（%d 文字。上限 %d）" % (where, len(quote), limit))
+        if src.get("read_status") == "not-accessible":
+            errors.append("%s: quote_kind: not-accessible の出典は paraphrase で引く" % where)
+
+
+def validate_catalog(data, catalog_id, *, bodies=None):
+    """conformant のカタログ 1 件を検査し、エラーの文字列の一覧を返す。
+
+    bodies: {source id: 生の本文 bytes}。与えた出典だけ sha256 と verbatim の引用を照合する。
+    """
+    errors = []
+    top = "%s:" % catalog_id
+    if not isinstance(data, dict):
+        return ["%s top: schema: JSON の object にする" % top]
+    _keys(data, CATALOG_KEYS, top + " top", errors)
+    if data.get("schema") != CATALOG_SCHEMA:
+        errors.append("%s top: schema: %r にする" % (top, CATALOG_SCHEMA))
+    domain = data.get("domain")
+    if not (isinstance(domain, str) and SLUG.fullmatch(domain)):
+        errors.append("%s top: domain: [a-z0-9-]+ にする" % top)
+    _text(data, "title", top + " top", errors)
+    _ext(data, top + " top", errors)
+
+    sources = {}
+    raw_sources = data.get("sources")
+    if not isinstance(raw_sources, list) or not raw_sources:
+        errors.append("%s top: sources: 1 件以上の配列にする" % top)
+        raw_sources = []
+    for i, src in enumerate(raw_sources):
+        if not isinstance(src, dict):
+            errors.append("%s sources[%d]: object にする" % (top, i))
+            continue
+        sid = src.get("id")
+        if not (isinstance(sid, str) and SOURCE_ID.fullmatch(sid)):
+            errors.append("%s sources[%d]: id: [a-z0-9-]+ にする" % (top, i))
+            continue
+        where = "%s%s" % (top, sid)
+        if sid in sources:
+            errors.append("%s: id: duplicate（出典の id が重複）" % where)
+            continue
+        sources[sid] = src
+        _validate_source(src, where, errors)
+
+    raw_practices = data.get("practices")
+    if not isinstance(raw_practices, list) or not raw_practices:
+        errors.append("%s top: practices: 1 件以上の配列にする" % top)
+        raw_practices = []
+    seen = set()
+    for i, pr in enumerate(raw_practices):
+        if not isinstance(pr, dict):
+            errors.append("%s practices[%d]: object にする" % (top, i))
+            continue
+        pid = pr.get("id")
+        where = "%s%s" % (top, pid if isinstance(pid, str) else "practices[%d]" % i)
+        if not (isinstance(pid, str) and "." in pid and pid.split(".", 1)[0] == domain
+                and SLUG.fullmatch(pid.split(".", 1)[1].replace(".", "-"))):
+            errors.append("%s: id: <domain>.<slug> の形にし、domain を %r にする" % (where, domain))
+        elif pid in seen:
+            errors.append("%s: id: duplicate（項目の id が重複）" % where)
+        if isinstance(pid, str):
+            seen.add(pid)
+        _keys(pr, PRACTICE_KEYS, where, errors)
+        for key in ("title", "statement", "check", "rationale", "adaptation"):
+            _text(pr, key, where, errors)
+        _enum(pr, "normativity", NORMATIVITY, where, errors)
+        _ext(pr, where, errors)
+        evidence = pr.get("evidence")
+        if not isinstance(evidence, list) or not evidence:
+            errors.append("%s: evidence: 1 件以上の根拠が要る" % where)
+            continue
+        for ev in evidence:
+            _validate_evidence(ev, sources, where, errors)
+        cited = [sources.get(ev["source_id"]) if isinstance(ev.get("source_id"), str) else None
+                 for ev in evidence if isinstance(ev, dict)]
+        if pr.get("normativity") == "must" and cited and all(
+                s is not None and s.get("license") == UNCONFIRMED for s in cited):
+            errors.append("%s: normativity: license が未確認の出典だけを根拠にする項目は must にしない" % where)
+
+    if bodies:
+        for sid, body in bodies.items():
+            src = sources.get(sid)
+            if src is None:
+                continue
+            if src.get("sha256") and hashlib.sha256(body).hexdigest() != src["sha256"]:
+                errors.append("%s%s: sha256: 本文と合わない（出典が取得時から変わった）" % (top, sid))
+            text = normalize(body)
+            for pr in raw_practices:
+                if not isinstance(pr, dict):
+                    continue
+                for ev in pr.get("evidence") or []:
+                    if (isinstance(ev, dict) and ev.get("source_id") == sid and ev.get("quote_kind") == "verbatim"
+                            and isinstance(ev.get("quote"), str) and squash(ev["quote"]) not in text):
+                        errors.append("%s%s: quote: not found（%s の本文に逐語で無い）" % (top, pr.get("id"), sid))
+    return errors
+
+
+def _rel_path_ok(value):
+    if not (isinstance(value, str) and value.strip()) or "\\" in value:
+        return False
+    if value.startswith("/") or re.match(r"[A-Za-z]:", value):
+        return False
+    return ".." not in PurePosixPath(value).parts
+
+
+def validate_index(index, root, ledger):
+    """登録簿を検査する。root は repo ルート、ledger は課題台帳（dict）。"""
+    errors = []
+    root = Path(root)
+    if not isinstance(index, dict):
+        return ["index: top: schema: JSON の object にする"]
+    _keys(index, INDEX_KEYS, "index: top", errors)
+    if index.get("schema") != INDEX_SCHEMA:
+        errors.append("index: top: schema: %r にする" % INDEX_SCHEMA)
+    _text(index, "policy", "index: top", errors)
+    authorities = index.get("authorities")
+    if not isinstance(authorities, dict) or set(authorities) != set(AUTHORITIES):
+        errors.append("index: top: authorities: 列挙 %s と同じキーにする" % "|".join(AUTHORITIES))
+    allow = index.get("migrating_allowlist")
+    if not isinstance(allow, list):
+        errors.append("index: top: migrating_allowlist: 配列にする")
+        allow = []
+    active = {f.get("id") for f in (ledger.get("findings") or []) if isinstance(f, dict)
+              and f.get("status") in ACTIVE_CR} if isinstance(ledger, dict) else set()
+    known = {f.get("id") for f in (ledger.get("findings") or []) if isinstance(f, dict)} \
+        if isinstance(ledger, dict) else set()
+
+    general_dir = (root / GENERAL_REL).resolve()
+    registered = set()
+    ids = set()
+    entries = index.get("catalogs")
+    if not isinstance(entries, list) or not entries:
+        errors.append("index: top: catalogs: 1 件以上の配列にする")
+        entries = []
+    for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            errors.append("index: catalogs[%d]: object にする" % i)
+            continue
+        cid = entry.get("id")
+        where = "index: %s" % (cid if isinstance(cid, str) else "catalogs[%d]" % i)
+        if not (isinstance(cid, str) and SLUG.fullmatch(cid)):
+            errors.append("%s: id: [a-z0-9-]+ にする" % where)
+        elif cid in ids:
+            errors.append("%s: id: duplicate（カタログの id が重複）" % where)
+        if isinstance(cid, str):
+            ids.add(cid)
+        _keys(entry, ENTRY_KEYS, where, errors)
+        _enum(entry, "conformance", CONFORMANCE, where, errors)
+        path = entry.get("path")
+        if not _rel_path_ok(path):
+            errors.append("%s: path: repo ルートからの / 区切りの相対パスにする（絶対パスと .. は不可）" % where)
+            continue
+        full = (root / path).resolve()
+        if not full.exists():
+            errors.append("%s: path: %s が無い" % (where, path))
+            continue
+        registered.add(full)
+        in_general = full.parent == general_dir
+        if entry.get("conformance") == "migrating":
+            if in_general:
+                errors.append("%s: conformance: general/ のカタログは conformant に限る" % where)
+            if cid not in allow:
+                errors.append("%s: migrating_allowlist: 移行中を許す一覧に無い" % where)
+            cr = entry.get("cr")
+            if not isinstance(cr, str) or cr not in known:
+                errors.append("%s: cr: 課題台帳に実在する CR を書く（%r）" % (where, cr))
+            elif cr not in active:
+                errors.append("%s: cr: %s は open か backlog でない" % (where, cr))
+        elif entry.get("conformance") == "conformant" and full.is_dir():
+            errors.append("%s: path: conformant のカタログは 1 つの JSON ファイルにする" % where)
+    if general_dir.is_dir():
+        for p in sorted(general_dir.glob("*.json")):
+            if p.resolve() not in registered:
+                errors.append("index: general: %s: 登録簿に無い" % p.name)
+    for i, ex in enumerate(index.get("excluded") or []):
+        if not (isinstance(ex, dict) and _rel_path_ok(ex.get("path"))
+                and isinstance(ex.get("reason"), str) and ex["reason"].strip()):
+            errors.append("index: excluded[%d]: path と reason を持たせる" % i)
+    return errors
+
+
+def conformant_entries(index):
+    return [e for e in index.get("catalogs") or [] if isinstance(e, dict) and e.get("conformance") == "conformant"
+            and isinstance(e.get("id"), str)]
+
+
+def check_practice_ids_across(catalogs):
+    """カタログをまたいだ項目 id の重複を返す。catalogs: [(catalog id, data)]"""
+    errors = []
+    owner = {}
+    for cid, data in catalogs:
+        for pr in (data.get("practices") or []) if isinstance(data, dict) else []:
+            pid = pr.get("id") if isinstance(pr, dict) else None
+            if not isinstance(pid, str):
+                continue
+            if pid in owner and owner[pid] != cid:
+                errors.append("%s:%s: id: duplicate（%s と重複）" % (cid, pid, owner[pid]))
+            owner.setdefault(pid, cid)
+    return errors
+
+
+def stale_sources(catalogs, today):
+    """期限を過ぎた出典を [(catalog id, source id, 期限)] で返す。期限の当日はまだ期限内。"""
+    out = []
+    for cid, data in catalogs:
+        for src in data.get("sources") or []:
+            if not isinstance(src, dict):
+                continue
+            got = _valid_date(src.get("retrieved_on"))
+            age = src.get("max_age_days")
+            if got is None or isinstance(age, bool) or not isinstance(age, int):
+                continue
+            expires = got + timedelta(days=age)
+            if expires < today:
+                out.append((cid, src.get("id"), expires.isoformat()))
+    return out
+
+
+# ---------------------------------------------------------------- CLI
+
+def default_root():
+    return Path(__file__).resolve().parents[4]
+
+
+def load_all(root):
+    index = read_json(Path(root) / INDEX_REL)
+    if not isinstance(index, dict):
+        raise InputError("%s: JSON の object でない" % INDEX_REL)
+    ledger_rel = index.get("ledger")
+    if not _rel_path_ok(ledger_rel):
+        raise InputError("index: ledger: repo ルートからの相対パスにする")
+    ledger = read_json(Path(root) / ledger_rel)
+    catalogs = []
+    for entry in conformant_entries(index):
+        path = entry.get("path")
+        if _rel_path_ok(path) and (Path(root) / path).is_file():
+            catalogs.append((entry["id"], read_catalog(Path(root) / path)))
+    return index, ledger, catalogs
+
+
+def load_bodies(directory, catalog_id, data):
+    bodies = {}
+    base = Path(directory) / str(catalog_id)
+    for src in data.get("sources") or [] if isinstance(data, dict) else []:
+        sid = src.get("id") if isinstance(src, dict) else None
+        if isinstance(sid, str) and SOURCE_ID.fullmatch(sid):
+            p = base / ("%s.html" % sid)
+            if p.is_file():
+                bodies[sid] = p.read_bytes()
+    return bodies
+
+
+def read_catalog(path):
+    """カタログを読む。最上位が object でなければ入力の誤り（list・stale・fetch が形を前提に読むため）。"""
+    data = read_json(path)
+    if not isinstance(data, dict):
+        raise InputError("%s: カタログの最上位が JSON の object でない" % path)
+    return data
+
+
+def cmd_check(args, root):
+    if args.sources_dir and not Path(args.sources_dir).is_dir():
+        raise InputError("--sources-dir %s がディレクトリでない" % args.sources_dir)
+    index, ledger, catalogs = load_all(root)
+    errors = validate_index(index, root, ledger)
+    checked = 0
+    for cid, data in catalogs:
+        bodies = load_bodies(args.sources_dir, cid, data) if args.sources_dir else None
+        if bodies is not None:
+            checked += len(bodies)
+            total = len(data.get("sources") or []) if isinstance(data, dict) else 0
+            if len(bodies) < total:
+                print("INFO %s: 本文が無いので照合しなかった出典 %d 件" % (cid, total - len(bodies)))
+        errors += validate_catalog(data, cid, bodies=bodies)
+    errors += check_practice_ids_across(catalogs)
+    for e in errors:
+        sys.stderr.write(e + "\n")
+    if errors:
+        return 1
+    print("OK %d catalogs (%d conformant), %d bodies verified" % (
+        len(index.get("catalogs") or []), len(catalogs), checked))
+    return 0
+
+
+def cmd_list(args, root):
+    index, _, catalogs = load_all(root)
+    data_by_id = dict(catalogs)
+    for entry in index.get("catalogs") or []:
+        cid = entry.get("id")
+        if entry.get("conformance") == "migrating":
+            print("%s\tmigrating\t%s" % (cid, entry.get("cr")))
+            continue
+        data = data_by_id.get(cid) or {}
+        authority = {s.get("id"): s.get("authority") for s in data.get("sources") or [] if isinstance(s, dict)}
+        for pr in data.get("practices") or []:
+            if not isinstance(pr, dict):
+                continue
+            seen = []
+            for ev in pr.get("evidence") or []:
+                sid = ev.get("source_id") if isinstance(ev, dict) else None
+                if not isinstance(sid, str):
+                    continue
+                if sid not in seen:
+                    seen.append(sid)
+                    print("%s\t%s\t%s\t%s" % (cid, pr.get("id"), sid, authority.get(sid)))
+    return 0
+
+
+def cmd_stale(args, root):
+    _, _, catalogs = load_all(root)
+    for cid, sid, expires in stale_sources(catalogs, args.today):
+        print("%s:%s\t%s" % (cid, sid, expires))
+    return 0
+
+
+class NoDowngradeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """https から https 以外への転送に従わない。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.full_url.lower().startswith("https://") and not newurl.lower().startswith("https://"):
+            raise urllib.error.HTTPError(req.full_url, code, "https 以外への転送は拒む: %s" % newurl, headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def default_opener():
+    """環境変数のプロキシを読まず、https 以外への転送に従わない opener。"""
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), NoDowngradeRedirectHandler())
+
+
+def cmd_fetch(args, root, opener=None):
+    if not SLUG.fullmatch(args.catalog):
+        raise InputError("--catalog %r は [a-z0-9-]+ の形にする" % args.catalog)
+    opener = opener or default_opener().open
+    index = read_json(Path(root) / INDEX_REL)
+    entry = next((e for e in index.get("catalogs") or [] if isinstance(e, dict) and e.get("id") == args.catalog), None)
+    if entry is None or not _rel_path_ok(entry.get("path")) or not (Path(root) / entry["path"]).is_file():
+        raise InputError("catalog %r が登録簿に無いか、ファイルでない" % args.catalog)
+    data = read_catalog(Path(root) / entry["path"])
+    out = Path(args.out) / args.catalog
+    errors = []
+    for src in data.get("sources") or []:
+        sid, url = src.get("id"), src.get("url")
+        if not (isinstance(sid, str) and SOURCE_ID.fullmatch(sid)) or not url:
+            continue
+        if not str(url).lower().startswith("https://"):
+            errors.append("%s:%s: url: https 以外は取りに行かない (%s)" % (args.catalog, sid, url))
+            continue
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (best-practices fetch)"})
+        try:
+            with opener(req, timeout=60) as resp:
+                body = resp.read()
+        except Exception as e:  # noqa: BLE001 - 取得の失敗はどれも報告して続ける（再試行しない）
+            errors.append("%s:%s: fetch: %s" % (args.catalog, sid, e))
+            continue
+        out.mkdir(parents=True, exist_ok=True)
+        (out / ("%s.html" % sid)).write_bytes(body)
+        print("%s:%s\t%s" % (args.catalog, sid, hashlib.sha256(body).hexdigest()))
+    for e in errors:
+        sys.stderr.write(e + "\n")
+    return 1 if errors else 0
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        sys.stderr.write("%s: error: %s\n" % (self.prog, message))
+        raise InputError(message)
+
+
+def _date_arg(value):
+    parsed = _valid_date(value)
+    if parsed is None:
+        raise argparse.ArgumentTypeError("YYYY-MM-DD の日付にする: %r" % value)
+    return parsed
+
+
+def build_parser():
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--root", help="repo ルート（省けば script の位置から決める）")
+    ap = _Parser(prog="best_practices_catalog.py", description=(__doc__ or "").splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", parser_class=_Parser)
+    pc = sub.add_parser("check", parents=[common])
+    pc.add_argument("--sources-dir")
+    sub.add_parser("list", parents=[common])
+    ps = sub.add_parser("stale", parents=[common])
+    ps.add_argument("--today", type=_date_arg, default=None)
+    pf = sub.add_parser("fetch", parents=[common])
+    pf.add_argument("--catalog", required=True)
+    pf.add_argument("--out", required=True)
+    return ap
+
+
+def main(argv=None, opener=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except (ValueError, AttributeError):
+                pass
+    try:
+        args = build_parser().parse_args(argv)
+        if not args.cmd:
+            raise InputError("サブコマンドを指定する（check / list / stale / fetch）")
+        root = Path(args.root) if args.root else default_root()
+        if args.cmd == "check":
+            return cmd_check(args, root)
+        if args.cmd == "list":
+            return cmd_list(args, root)
+        if args.cmd == "stale":
+            if args.today is None:
+                args.today = date.today()
+            return cmd_stale(args, root)
+        return cmd_fetch(args, root, opener=opener)
+    except InputError as e:
+        sys.stderr.write("input: %s\n" % e)
+        return 2
+    except Exception as e:  # noqa: BLE001 - 想定外の例外は 1 行で出して 3 で終える
+        sys.stderr.write("internal: %s: %s\n" % (type(e).__name__, e))
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

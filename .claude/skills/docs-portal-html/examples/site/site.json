@@ -1,0 +1,16 @@
+{
+  "title": "運用の手引き",
+  "date": "2026-11-28",
+  "output_dir": "out",
+  "pages": ["pages/backup.json", "pages/wiki.json"],
+  "lead": {"text": "初めての人は、まずバックアップの手順を読む。", "href": "out/backup.html"},
+  "links": [
+    {"title": "障害時の連絡先（既存の文書）", "href": "docs/contacts.md", "summary": "障害が起きた時に連絡する相手と順番をまとめた既存の文書。", "status": "review"}
+  ],
+  "glossary": [
+    {"term": "VPN", "full_name": "Virtual Private Network", "explanation": "社外から社内のネットワークへ、暗号で守った通り道を通してつなぐ仕組み。", "level": "basic"}
+  ],
+  "exempt": [
+    {"term": "OK", "reason": "了承の意味の一般の語で、用語として説明しない"}
+  ]
+}

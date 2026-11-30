@@ -1,0 +1,210 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "version-control",
+  "title": "版管理（コミットの書き方・版番号・変更履歴）",
+  "sources": [
+    {
+      "id": "conventional-commits",
+      "title": "Conventional Commits 1.0.0",
+      "publisher": "Conventional Commits",
+      "authority": "specification",
+      "retrieved_on": "2026-11-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://www.conventionalcommits.org/en/v1.0.0/",
+      "sha256": "1f02d0f99e4a830daafa4cc75d92e1fe4aef50984c6c398aabd50d7c1214091f"
+    },
+    {
+      "id": "semver",
+      "title": "Semantic Versioning 2.0.0",
+      "publisher": "Semantic Versioning",
+      "authority": "specification",
+      "retrieved_on": "2026-11-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://semver.org/spec/v2.0.0.html",
+      "authors": [
+        "Tom Preston-Werner"
+      ],
+      "sha256": "f9d4b8b1a5e9a0de6621dbbc70d69fdf05310b7a737509317b94a7bddfb9409e"
+    },
+    {
+      "id": "keep-a-changelog",
+      "title": "Keep a Changelog 1.1.0",
+      "publisher": "Keep a Changelog",
+      "authority": "community-guide",
+      "retrieved_on": "2026-11-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "MIT",
+      "url": "https://keepachangelog.com/en/1.1.0/",
+      "authors": [
+        "Olivier Lacan"
+      ],
+      "sha256": "1fa308fcf1509b4729134faab498e126315138aa3c35939ad847c8390e4a058e"
+    }
+  ],
+  "practices": [
+    {
+      "id": "version-control.structured-commit-message",
+      "title": "コミットメッセージを決まった形で書く",
+      "statement": "コミットメッセージの 1 行目を『種類(任意の範囲): 説明』の形にし、必要なら本文と末尾の注記を続ける。種類（feat・fix など）で、何の変更かを人と道具の両方が読み取れるようにする。",
+      "check": "直近のコミットの 1 行目が『<type>[(scope)]: <説明>』の形かを git log で見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "conventional-commits",
+          "locator": "Summary",
+          "quote": "The commit message should be structured as follows:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "conventional-commits",
+          "locator": "Specification 1",
+          "quote": "Commits MUST be prefixed with a type",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "version-control.mark-breaking-changes",
+      "title": "互換性を壊す変更をコミットに明示する",
+      "statement": "公開している API の互換性を壊す変更は、種類の後の『!』か、末尾の『BREAKING CHANGE:』の注記で明示する。版番号の major を上げる判断の根拠になる。",
+      "check": "互換性を壊したコミットに『!』か『BREAKING CHANGE:』があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "conventional-commits",
+          "locator": "Summary",
+          "quote": "a commit that has a footer BREAKING CHANGE:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "conventional-commits",
+          "locator": "Summary",
+          "quote": "or appends a ! after the type/scope",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "conventional-commits",
+          "locator": "Summary",
+          "quote": "introduces a breaking API change (correlating with MAJOR in Semantic Versioning)",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "version-control.semantic-version-increment",
+      "title": "版番号を変更の種類で上げる",
+      "statement": "版番号を MAJOR.MINOR.PATCH とし、互換性を壊す変更は MAJOR、互換性を保つ機能の追加は MINOR、互換性を保つ不具合の修正は PATCH を上げる。",
+      "check": "リリースの版番号の上がり方が、その版の変更の種類（互換性を壊したか・機能を足したか・直しただけか）と合っているかを変更履歴と照らす。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "semver",
+          "locator": "Summary",
+          "quote": "MAJOR version when you make incompatible API changes",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "semver",
+          "locator": "Summary",
+          "quote": "MINOR version when you add functionality in a backward compatible manner",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "semver",
+          "locator": "Summary",
+          "quote": "PATCH version when you make backward compatible bug fixes",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "version-control.immutable-releases",
+      "title": "公開した版の中身を後から変えない",
+      "statement": "一度公開した版の中身は変えない。直したい時は新しい版として出す。",
+      "check": "公開済みのタグや配布物を上書きしていないか（タグの付け替え・同じ版番号での再公開が無いか）を確かめる。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "semver",
+          "locator": "Semantic Versioning Specification (SemVer) 3",
+          "quote": "Once a versioned package has been released, the contents of that version MUST NOT be modified.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "semver",
+          "locator": "Semantic Versioning Specification (SemVer) 3",
+          "quote": "Any modifications MUST be released as a new version.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "version-control.changelog-per-version",
+      "title": "変更履歴を版ごとに、新しい版を上に書く",
+      "statement": "変更履歴（CHANGELOG）には版ごとに項目を作り、新しい版を先頭に置く。",
+      "check": "CHANGELOG に、公開した全ての版の見出しがあり、新しい順に並んでいるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "keep-a-changelog",
+          "locator": "Guiding Principles",
+          "quote": "There should be an entry for every single version.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "keep-a-changelog",
+          "locator": "Guiding Principles",
+          "quote": "The latest version comes first.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "version-control.changelog-not-git-log",
+      "title": "変更履歴にコミットの一覧をそのまま貼らない",
+      "statement": "変更履歴は人が読むためのものなので、git log の出力をそのまま貼らず、利用者に関係する変更を選んで書く。",
+      "check": "CHANGELOG の項目が、コミットのハッシュやメッセージの羅列でなく、利用者から見た変更として書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "keep-a-changelog",
+          "locator": "page header",
+          "quote": "Don’t let your friends dump git logs into changelogs.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "keep-a-changelog",
+          "locator": "Guiding Principles",
+          "quote": "Changelogs are for humans",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "keep-a-changelog",
+          "locator": "page header (example changelog)",
+          "quote": "All notable changes to this project will be documented in this file.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "version-control.unreleased-section",
+      "title": "未公開の変更を Unreleased の節にためる",
+      "statement": "変更履歴の先頭に Unreleased の節を置き、次の版で出す変更をそこにためておく。",
+      "check": "CHANGELOG の先頭に Unreleased の節があるかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "keep-a-changelog",
+          "locator": "How can I reduce the effort required to maintain a changelog?",
+          "quote": "Keep an Unreleased section at the top to track upcoming changes.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    }
+  ]
+}

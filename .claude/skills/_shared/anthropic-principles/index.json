@@ -3,7 +3,7 @@
     "schema": "anthropic-best-practices/v1",
     "fetched": "2026-10-27",
     "max_age_days": 30,
-    "policy": "Anthropic 公式ドキュメントの原則を、各 skill が共通に参照できる 1 つの構造化データとして保持する。statement は原文の転記でなく要約（quote は判定に使う短い原文のみ）。日付と再取得条件を持つキャッシュであり、焼き込み禁止（日付・再取得条件の無い転記）には当たらない。判定に使う skill は fetched を確認し、refetch_when に該当すれば各 source の url を WebFetch して現行版と突合し、差分があれば principle を更新して fetched を進める。公式に無い著者の運用判断は本ファイルに入れない（それらは agent-harness-bootstrap/provenance.json の author-preference 要素）。",
+    "policy": "Anthropic 公式ドキュメントの原則を、各 skill が共通に参照できる 1 つの構造化データとして保持する。statement は原文の転記でなく要約（quote は判定に使う短い原文のみ）。日付と再取得条件を持つキャッシュであり、焼き込み禁止（日付・再取得条件の無い転記）には当たらない。判定に使う skill は fetched を確認し、refetch_when に該当すれば各 source の url を WebFetch して現行版と突合し、差分があれば principle を更新して fetched を進める。このカタログ（Anthropic 公式）には、公式に無い著者の運用判断を入れない（それらは agent-harness-bootstrap/provenance.json の author-preference 要素）。Anthropic 以外のソフトウェア工学のベストプラクティスは、このカタログに混ぜず、出典つきの別の登録簿に置く。",
     "refetch_when": [
       "fetched から max_age_days を超えている",
       "レビューや生成で、本ファイルの statement と公式の現行文言が食い違う疑いが出た",

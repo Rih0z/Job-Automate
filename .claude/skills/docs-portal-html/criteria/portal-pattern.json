@@ -1,0 +1,165 @@
+{
+  "schema": "portal-pattern/v1",
+  "requirements": [
+    {
+      "id": "DP-01",
+      "level": "must",
+      "statement": "入口に、全ページと links（生成しない既存の文書）を 1 行ずつ並べる表（ページ・要約・状態の 3 列）を置く。要約はページの summary.text か links の summary をそのまま転記し、入口で作らない。",
+      "check": "conform_html",
+      "origin": "講演の記録の入口で、全セッションを 1 行の要約と状態つきで並べていた形を、文書の一覧に一般化した"
+    },
+    {
+      "id": "DP-02",
+      "level": "must",
+      "statement": "入口にもタブを置き、『一覧』と『用語集』を必須にする。用語集は site 全体の用語と全ページの用語解説を 1 つにまとめ、各語から定義のあるページへリンクする。",
+      "check": "conform_html",
+      "origin": "セッションごとにあった用語解説を、文書の集まり全体で引ける形にした"
+    },
+    {
+      "id": "DP-03",
+      "level": "should",
+      "statement": "入口の冒頭に案内の行（lead: 重要なページへのリンクと 1 文）を置ける。",
+      "check": "render_index",
+      "origin": "入口の冒頭で報告のページへ案内していた形"
+    },
+    {
+      "id": "DP-04",
+      "level": "must",
+      "statement": "入口に状態の意味の段落を出す。",
+      "check": "render_index",
+      "origin": "入口で、裏取りの状態の意味を 1 段落で説明していた形"
+    },
+    {
+      "id": "DP-10",
+      "level": "must",
+      "statement": "ページのタブは『まとめ』『本文』『用語解説』『記録の情報』を必須にし、この順に並べる。任意のタブは本文と用語解説の間に入る。",
+      "check": "conform_html",
+      "origin": "セッションの HTML のタブ（まとめ・発表の内容・用語解説・記録の情報）を一般化した"
+    },
+    {
+      "id": "DP-11",
+      "level": "must",
+      "statement": "『まとめ』は 3 文以内の summary.text と、任意の要点の箇条。",
+      "check": "validate_page",
+      "origin": "セッションのまとめの欄"
+    },
+    {
+      "id": "DP-12",
+      "level": "must",
+      "statement": "『本文』は節が 4 つ以上なら節ごとの内側のタブ、3 つ以下なら縦に並べる。任意のタブの中の節は常に縦。",
+      "check": "render_page",
+      "origin": "発表の内容を話題ごとの内側のタブにしていた形"
+    },
+    {
+      "id": "DP-13",
+      "level": "must",
+      "statement": "『記録の情報』に、正本の page.json の path、記録の日付、状態、出典、用語の確認の状況（確認済 n / 全 m 語）を出す。",
+      "check": "render_page",
+      "origin": "記録の情報のタブ"
+    },
+    {
+      "id": "DP-14",
+      "level": "must",
+      "statement": "タブは JS 無しでも全パネルが読める。静的な HTML ではページ内リンクの並びと見出しを持つ section にし、role と aria は JS が付ける。JS は左右の矢印・Home・End での移動と、選んだタブだけを tabindex 0 にする操作を付け、URL の # で開いた要素を含むパネルを表示する。",
+      "check": "conform_html",
+      "origin": "セッションの HTML のタブの実装（JS 無しでは全部見え、hash で開ける）",
+      "sources": [
+        {
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+          "retrieved": "2026-11-28",
+          "quote": "The element that serves as the container for the set of tabs has role tablist."
+        },
+        {
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+          "retrieved": "2026-11-28",
+          "quote": "The active tab element has the state aria-selected set to true and all other tab elements have it set to false."
+        },
+        {
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+          "retrieved": "2026-11-28",
+          "quote": "Left Arrow: moves focus to the previous tab. If focus is on the first tab, moves focus to the last tab."
+        },
+        {
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+          "retrieved": "2026-11-28",
+          "quote": "Home (Optional): Moves focus to the first tab."
+        },
+        {
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+          "retrieved": "2026-11-28",
+          "quote": "When focus moves into the tab list, places focus on the active tab element."
+        }
+      ]
+    },
+    {
+      "id": "DP-20",
+      "level": "must",
+      "statement": "各語に term・full_name（term 全体が略語の時は必須）・explanation（150 字以内・3 文以内）・level（basic・product・expert）を持つ。",
+      "check": "validate_page",
+      "origin": "用語解説の基準（字数・文数・略語の正式名・難易度）"
+    },
+    {
+      "id": "DP-21",
+      "level": "must",
+      "statement": "まとめ・本文・任意タブの中の用語の全ての出現を、そのページの用語解説か、入口の用語集（site 全体の語）へのリンクにする。見出し・コード・既存のリンク・表の見出しセルの中は張らない。他のページの用語解説へは張らない。",
+      "check": "link_terms",
+      "origin": "本文の全ての出現に用語のリンクを付ける決まり"
+    },
+    {
+      "id": "DP-22",
+      "level": "must",
+      "statement": "本文などに出る略語が用語解説に無ければ ERROR。対象外は exempt（理由つき、20 件まで、完全一致）。",
+      "check": "find_acronyms",
+      "origin": "本文の略語の取りこぼしを検査で止める決まり"
+    },
+    {
+      "id": "DP-23",
+      "level": "must",
+      "statement": "用語解説は AI が書く前提で、全語に作成者と別のエージェントの事実確認の記録（確認者の役割名・日付・説明の sha1・作業記録の path）を付ける。説明を直すと記録は失効し、画面に『事実確認 未了』を出す。",
+      "check": "validate_page",
+      "origin": "用語解説の全語を別のエージェントが事実確認し、記録の sha1 で失効を検出する決まり"
+    },
+    {
+      "id": "DP-24",
+      "level": "should",
+      "statement": "用語に難易度のバッジを付け、JS がある時は難易度で絞り込める。",
+      "check": "render_page",
+      "origin": "用語の難易度のバッジと絞り込み"
+    },
+    {
+      "id": "DP-30",
+      "level": "must",
+      "statement": "色は CSS の変数で持ち、暗色（prefers-color-scheme: dark）と印刷（@media print）の CSS を持つ。外部の CSS・JS・フォント・画像を読まない。",
+      "check": "conform_html",
+      "origin": "生成する HTML の共通の CSS（暗色と印刷つき、自己完結）",
+      "sources": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme",
+          "retrieved": "2026-11-28",
+          "quote": "The prefers-color-scheme CSS media feature is used to detect if a user has requested light or dark color themes."
+        }
+      ]
+    },
+    {
+      "id": "DP-31",
+      "level": "must",
+      "statement": "同じ入力なら同じバイト列を出し、1 行目に生成物の注記を入れる。JSON を正本にし、HTML は手で直さない（verify で検出する）。",
+      "check": "render_page",
+      "origin": "JSON から HTML を作り直し、HTML を手で書き足さない決まり"
+    },
+    {
+      "id": "DP-32",
+      "level": "should",
+      "statement": "本文の幅はページ 50rem、入口 72rem。",
+      "check": "manual",
+      "origin": "セッションの HTML と入口の CSS の幅"
+    },
+    {
+      "id": "DP-33",
+      "level": "must",
+      "statement": "出力に入る全ての欄をエスケープし、インラインは許可タグ（a[href]・code・strong・em）だけを通す。URL の欄は http(s)・相対・# だけを許す。",
+      "check": "validate_page",
+      "origin": "共有される HTML の安全性（生成器の設計で決めた）"
+    }
+  ]
+}

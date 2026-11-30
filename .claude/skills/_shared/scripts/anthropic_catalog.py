@@ -66,7 +66,7 @@ def load_catalog(directory, digests=None):
         if item["id"] != identifier:
             raise ValueError(f"{identifier}: ID does not match filename")
         for field in LEGACY_FIELDS[:7]:
-            if not isinstance(item[field], str) or (field != "quote" and not item[field]):
+            if not isinstance(item[field], str) or not item[field].strip():
                 raise ValueError(f"{identifier}: invalid {field}")
         if not isinstance(item["verified"], bool):
             raise ValueError(f"{identifier}: invalid verified flag")

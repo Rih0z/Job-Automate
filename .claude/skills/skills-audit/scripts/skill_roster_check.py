@@ -858,6 +858,7 @@ def _utf8_stream(stream) -> None:
 
 def main(argv=None, source_root=None) -> int:
     _utf8_stream(sys.stderr)
+    _utf8_stream(sys.stdout)  # --help・usage も UTF-8 で出す（cp1252 の端末で落ちないように）
     args = _parser().parse_args(argv)
     try:
         rules_path = args.rules or _default_rules_path()
