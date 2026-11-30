@@ -177,7 +177,7 @@ class Result:
         return "Result(code=%r, out=%r, err=%r)" % (self.code, self.out[:400], self.err[:400])
 
 
-SUBPROCESS_TIMEOUT = 30  # 全ての子プロセスの打ち切り（秒）。python の起動が遅い環境でも Red が速く終わるようにする
+SUBPROCESS_TIMEOUT = int(os.environ.get("SRG_TEST_TIMEOUT") or 30)  # 全ての子プロセスの打ち切り（秒）。python の起動が遅い環境でも Red が速く終わるようにする
 
 
 def kill_tree(pid):

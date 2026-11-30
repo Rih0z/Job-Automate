@@ -13,7 +13,7 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HOOK = ".claude/hooks/pre-git-skill-review-gate.sh"  # プロジェクトのルートからの相対パス（実際の登録と同じ呼び方）
+HOOK = os.environ.get("SKILL_REVIEW_HOOK_PATH") or ".claude/hooks/pre-git-skill-review-gate.sh"  # プロジェクトのルートからの相対パス（実際の登録と同じ呼び方）。試験の側の上書きで写しを指せる
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 
 
@@ -32,10 +32,22 @@ GIT_USR_BIN = os.path.normpath(os.path.join(os.path.dirname(os.path.dirname(BASH
 
 FAKE_GATE = """import sys, time, pathlib
 root = pathlib.Path(__file__).resolve().parents[4]
+with open(root / "gate-args.txt", "a", encoding="utf-8") as f:
+    f.write(" ".join(sys.argv[1:]) + "\\n")
 code = int((root / "gate-exit.txt").read_text().strip())
+if "--githooks-status" in sys.argv[1:]:
+    st = root / "githooks-status.txt"
+    if (root / "gate-sleep.txt").exists():
+        time.sleep(float((root / "gate-sleep.txt").read_text().strip()))
+    sys.exit(int(st.read_text().strip()) if st.exists() else 1)
 if (root / "gate-sleep.txt").exists():
     time.sleep(float((root / "gate-sleep.txt").read_text().strip()))
-print("slide-x: STALE" if code == 1 else "ok")
+if code == 1:
+    print("WARN: criteria を読めない: [Errno 2] No such file: %s" % (root / "secret-dir" / "criteria.json"))
+    print("NEEDS_REVIEW: slide-x STALE")
+    print("PASS=3 BASELINE_DEBT=0 NEEDS_REVIEW=1")
+else:
+    print("ok")
 sys.exit(code)
 """
 
@@ -116,7 +128,8 @@ class Hook(unittest.TestCase):
         code, out, _ = self.run_hook("git push origin main")
         self.assertEqual(code, 0)
         reason = self.assert_deny(out)
-        self.assertIn("slide-x: STALE", reason)  # gate が挙げた未レビューの skill を理由に載せる
+        self.assertIn("NEEDS_REVIEW: slide-x STALE", reason)  # gate が挙げた未レビューの skill を理由に載せる
+        self.assertIn("--all --strict", " ".join(self.gate_args()))  # git の hook が無い間は全件
 
     def test_H4_push_allowed_when_gate_passes(self):
         self.set_gate(0)
@@ -137,12 +150,16 @@ class Hook(unittest.TestCase):
                 code, out, _ = self.run_hook(cmd)
                 self.assert_deny(out)
 
-    def test_H6_commit_without_skill_changes_is_allowed(self):
-        self.set_gate(1)
+    def test_H6_commit_without_skill_changes_is_full_checked_while_git_hooks_are_off(self):
+        # git の hook が入っていない間は、commit・push をすべて全件で検査する（CR-91。同じコマンドの中で stage する形を見落とさないため）
         self.write("README.md", "changed\n")
         self.git("add", "README.md")
+        self.set_gate(0)
         code, out, _ = self.run_hook('git commit -m "docs"')
         self.assertEqual((code, out), (0, ""))
+        self.set_gate(1)
+        code, out, _ = self.run_hook('git commit -m "docs"')
+        self.assert_deny(out)
 
     def test_H7_commit_with_staged_skill_change_is_denied(self):
         self.set_gate(1)
@@ -150,12 +167,13 @@ class Hook(unittest.TestCase):
         self.git("add", ".claude/skills/foo/SKILL.md")
         code, out, _ = self.run_hook('git commit -m "skill"')
         self.assert_deny(out)
+        self.assertIn("--all --strict", " ".join(self.gate_args()))
 
     def test_H8_commit_a_flag_sees_unstaged_skill_change(self):
         self.set_gate(1)
         self.write(".claude/skills/foo/SKILL.md", "changed\n")  # add していない
         code, out, _ = self.run_hook('git commit -m "skill"')
-        self.assertEqual((code, out), (0, ""))       # -a なしなら staged だけ見る
+        self.assert_deny(out)                         # git の hook が入っていない間は、-a が無くても全件で検査する
         code, out, _ = self.run_hook('git commit -am "skill"')
         self.assert_deny(out)                         # -a なら未ステージの変更も対象
 
@@ -225,8 +243,8 @@ class Hook(unittest.TestCase):
             with self.subTest(cmd=cmd):
                 code, out, _ = self.run_hook(cmd)
                 self.assert_deny(out)
-        code, out, _ = self.run_hook("git commit -m x")  # 何もステージしていない・-a なし
-        self.assertEqual((code, out), (0, ""))
+        code, out, _ = self.run_hook("git commit -m x")  # 何もステージしていない・-a なし（git の hook が無い間は全件）
+        self.assert_deny(out)
 
     def test_H18_non_ascii_command(self):
         self.set_gate(1)
@@ -236,8 +254,16 @@ class Hook(unittest.TestCase):
         self.assert_deny(out)
 
     def test_H20_real_gate_contract(self):
-        """本物の gate の終了コードと hook の判定が一致する（偽の gate だけでは契約の誤りを見逃すため）。"""
+        """本物の gate の終了コードと hook の判定が一致する（偽の gate だけでは契約の誤りを見逃すため）。
+        本物のリポジトリで git の hook が有効なら、PreToolUse は何もしない（中身の検査は git の hook が行う。CR-91）。"""
         gate = os.path.join(REPO, ".claude", "skills", "review-skill", "scripts", "skill_review_gate.py")
+        st = subprocess.run([sys.executable, "-S", gate, "--repo-root", REPO, "--githooks-status"], capture_output=True)
+        if st.returncode == 0:
+            payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git push"}})
+            env = dict(os.environ, SKILL_REVIEW_REPO_ROOT=REPO, SKILL_REVIEW_TIMEOUT_SEC="120")
+            p = subprocess.run([BASH, HOOK], input=payload, capture_output=True, text=True, encoding="utf-8", env=env, cwd=REPO)
+            self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
+            return
         g = subprocess.run([sys.executable, "-S", gate, "--repo-root", REPO, "--all", "--strict"], capture_output=True)
         payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git push"}})
         env = dict(os.environ, SKILL_REVIEW_REPO_ROOT=REPO, SKILL_REVIEW_TIMEOUT_SEC="120")
@@ -248,12 +274,125 @@ class Hook(unittest.TestCase):
         elif g.returncode == 1:
             self.assert_deny(p.stdout.strip())
 
+    # ---- CR-91: git の hook が有効な時と、Bash・PowerShell の両方のツール
+    def set_status(self, code):
+        self.write("githooks-status.txt", str(code))
+
+    def gate_args(self):
+        p = os.path.join(self.root, "gate-args.txt")
+        if not os.path.exists(p):
+            return []
+        with open(p, encoding="utf-8") as f:
+            return f.read().splitlines()
+
+    def test_hooks_enabled_is_silent_for_bash_and_powershell(self):
+        self.set_gate(1)
+        self.set_status(0)
+        for tool in ("Bash", "PowerShell"):
+            for cmd in ("git commit -m x", "git push", "git add a; git commit -m x; git push"):
+                with self.subTest(tool=tool, cmd=cmd):
+                    code, out, _ = self.run_hook(cmd, tool=tool)
+                    self.assertEqual((code, out), (0, ""))
+        self.assertTrue(self.gate_args())  # status を聞いた
+        self.assertTrue(all("--githooks-status" in a for a in self.gate_args()))  # status だけを聞いた（全件の検査はしない）
+
+    def test_hooks_disabled_full_check_for_powershell(self):
+        self.set_gate(1)
+        for status in (1, 3):
+            self.set_status(status)
+            for cmd in ("git push", "Git push", "git.exe commit -m x", '& "C:\\Program Files\\Git\\cmd\\git.exe" commit -m x x',
+                        "git add .claude/skills/foo/SKILL.md; git commit -m x"):
+                with self.subTest(status=status, cmd=cmd):
+                    code, out, _ = self.run_hook(cmd, tool="PowerShell")
+                    self.assert_deny(out)
+        self.assertIn("--all --strict", " ".join(self.gate_args()))
+
+    def test_hooks_disabled_add_then_commit_is_full_checked(self):
+        self.set_gate(1)
+        self.set_status(1)
+        code, out, _ = self.run_hook("git add .claude/skills/foo/SKILL.md && git commit -m x")
+        self.assert_deny(out)
+
+    def test_fast_path_is_case_insensitive(self):
+        self.set_gate(1)
+        self.set_status(1)
+        code, out, _ = self.run_hook("GIT PUSH")
+        self.assert_deny(out)
+
+    def test_status_call_time_budget(self):
+        import time as _t
+        self.set_gate(0, sleep=30)  # status も全件の検査も 30 秒かかる偽の gate
+        self.set_status(0)
+        start = _t.time()
+        code, out, _ = self.run_hook("git push", timeout_sec="20")
+        self.assertLess(_t.time() - start, 25)  # status は 5 秒、全件の検査は残り（合計 20 秒）で打ち切り、登録の timeout 30 秒の中で終わる
+        self.assertEqual(code, 0)
+        self.assertIn("--all --strict", " ".join(self.gate_args()))  # status の打ち切りの後に全件の検査へ進んだ
+        self.assert_allow(out, "評価不能")  # 全件の検査も時間切れ → 通知して通す
+
+    def test_hooks_off_every_form_is_full_checked(self):
+        self.set_gate(1)
+        for status in ("2", "3"):
+            self.set_status(status)
+            for cmd in ("git commit -am x", "cd .claude/skills/foo && git commit -m x SKILL.md",
+                        "Set-Location .claude/skills/foo; git commit -m x SKILL.md"):
+                with self.subTest(status=status, cmd=cmd):
+                    code, out, _ = self.run_hook(cmd, tool="PowerShell" if "Set-Location" in cmd else "Bash")
+                    self.assert_deny(out)
+        self.set_gate(0)
+        self.set_status(1)
+        code, out, _ = self.run_hook("git commit -m x")
+        self.assertEqual((code, out), (0, ""))
+
+    def test_status_timeout_falls_back_to_full_check(self):
+        self.set_gate(0, sleep=8)
+        self.set_status(0)
+        code, out, _ = self.run_hook("git push", timeout_sec="20")
+        self.assertEqual((code, out), (0, ""))  # 全件の検査が 0 → 無音
+        args = " ".join(self.gate_args())
+        self.assertIn("--githooks-status", args)  # まず status を聞き
+        self.assertIn("--all --strict", args)  # 5 秒で打ち切られて、全件の検査に進んだ
+
+    def test_deny_reason_carries_only_skill_states(self):
+        # 設計 §4・情報の扱い「deny の理由は skill 名と状態の行だけ」: WARN の行（OSError の文に絶対パスを含みうる）は理由に載せない
+        self.set_gate(1)
+        self.set_status(1)
+        code, out, _ = self.run_hook("git push")
+        reason = self.assert_deny(out)
+        self.assertIn("NEEDS_REVIEW: slide-x STALE", reason)
+        self.assertIn("PASS=3 BASELINE_DEBT=0 NEEDS_REVIEW=1", reason)
+        self.assertNotIn("WARN", reason)
+        self.assertNotIn("secret-dir", reason)
+        for form in {self.root, os.path.realpath(self.root)}:
+            self.assertNotIn(form, reason)
+            self.assertNotIn(form.replace("\\", "/"), reason)
+
+    def test_missing_gate_notice_has_no_absolute_path(self):
+        os.remove(os.path.join(self.root, ".claude", "skills", "review-skill", "scripts", "skill_review_gate.py"))
+        code, out, _ = self.run_hook("git push")
+        self.assertEqual(code, 0)
+        self.assert_allow(out, "gate が見つからない")
+        msg = json.loads(out)["systemMessage"]
+        for form in {self.root, os.path.realpath(self.root)}:
+            self.assertNotIn(form, msg)
+            self.assertNotIn(form.replace("\\", "/"), msg)
+
+    def test_registered_for_bash_and_powershell(self):
+        with open(os.path.join(REPO, ".claude", "settings.json"), encoding="utf-8") as f:
+            pre = json.load(f)["hooks"]["PreToolUse"]
+        groups = [g for g in pre if any("pre-git-skill-review-gate.sh" in h["command"] for h in g["hooks"])]
+        self.assertTrue(groups)
+        self.assertTrue(all(g.get("matcher") == "Bash|PowerShell" for g in groups))
+        for other in ("pre-git-ledger-gate.sh", "pre-git-local-targets-gate.sh"):
+            og = [g for g in pre if any(other in h["command"] for h in g["hooks"])]
+            self.assertTrue(all(g.get("matcher") == "Bash" for g in og), other)
+
     def test_H13_registered_in_settings(self):
         with open(os.path.join(REPO, ".claude", "settings.json"), encoding="utf-8") as f:
             pre = json.load(f)["hooks"]["PreToolUse"]
         entries = [h for group in pre for h in group["hooks"]]
         self.assertTrue(any("pre-git-skill-review-gate.sh" in h["command"] for h in entries))
-        self.assertTrue(all(group.get("matcher") == "Bash" for group in pre
+        self.assertTrue(all(group.get("matcher") == "Bash|PowerShell" for group in pre
                             if any("pre-git-skill-review-gate.sh" in h["command"] for h in group["hooks"])))
         mine = [h for h in entries if "pre-git-skill-review-gate.sh" in h["command"]]
         self.assertTrue(all(h.get("type") == "command" and h.get("timeout") == 30 for h in mine))

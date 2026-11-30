@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# skill のレビューの gate（git の pre-push の入口）。処理は pre-commit の file に任せる（CR-91）。
+exec bash "$(dirname "$0")/pre-commit" --kind=pre-push "$@"

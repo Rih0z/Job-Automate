@@ -1921,6 +1921,38 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ]
+    },
+    {
+      "id": "CR-91",
+      "date": "2026-11-29",
+      "finding": "skill のレビューの gate（PreToolUse の pre-git-skill-review-gate.sh と、Stop の review-skill/scripts/hook-skill-review-gate.sh）が、どの場面でもリポジトリの全 skill（skill_review_gate.py --all --strict）を見る。複数の session が同じ作業ツリーで並走すると、ある session の commit・push・終了が、別の session が編集中でまだレビューしていない skill に止められ、どの session もレビューを重複して回すことになる（2026-11-29 に、別の session の未レビュー 4 件でこの session の commit と push が止まった）。",
+      "principles": [
+        "verification.gate-strength"
+      ],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "note": "対応: gate を担当分に絞る（commit はその commit に入る skill、push は送る commit で変わった skill、Stop はこの session が transcript で編集した skill。範囲を決められない時は全件に戻す）。全件の確認は手動の --all --strict と SessionStart の要約に残す。設計 .tmp/plans/2026-11-29-skill-review-gate-own-share.md（design ゲート待ち）。hook は保存した時点で全 session に効くので、写しで作ってテストし、実装のゲートの後に入れ替える。 2026-11-29: 設計は 2 回 FAIL（53・62）の後、2 段に分けた（1 段目 = commit と push、許可の一覧に当たる単独の commit・push だけを絞り、他は全件。2 段目 = Stop を session の編集に絞る）。追加の指示（運用者の好み）: push は作業の区切りごとにすぐ行い、remote を戻せる保存点にする（AI が revert で戻せる）。1 段目を入れた後は区切りごとに push する。KH は AGENTS.md の変更と同じ変更で足す。 2026-11-29: CR-84（Stop hook が並行する別 session の編集中の skill で終了を止める、2026-11-28 起票）を統合した。 2026-11-30 discovery-log から（2026-11-28）: 並行 session の未 commit の変更（agent-harness-bootstrap/provenance.json に 65 行、端末ローカルの監査対象 KH-0013 の作業）で agent-harness-bootstrap の skill レビュー記録が STALE になり、この session の Stop hook が止めた。変更を持つ session が review-skill を通す必要がある 2026-11-30 discovery-log から（2026-11-28）: Stop hook の指示で agent-harness-bootstrap の review-skill を回し PASS 90（medium 2: local-targets の移植手順が無い・更新履歴と version と --target の試験が無い）だったが、レビュー中に並行 session が skill を編集し hash が変わって保存を拒否された。変更を持つ session が直して再レビューする 2026-11-30 discovery-log から（2026-11-29）: 並行 session が編集中の skills-audit（scripts/skill_roster_check.py とその試験、直近 30 分に更新）で Stop hook が STALE を報告。前回 agent-harness-bootstrap で代行レビューが編集の競合で拒否されたため、この session では代行せず、変更を持つ session が編集後に review-skill を通す 2026-11-29（local-targets の session から・CR-74）: local-targets も git の pre-push hook（.claude/hooks/git-pre-push-local-targets.sh → local_targets.py githook pre-push）で、送る commit の対象名を照合する。core.hooksPath が未設定の間は common dir の hooks/pre-push に入れるが、CR-91 が core.hooksPath=.githooks に切り替えると無効になる。依頼: .githooks/pre-push で stdin を一度読み、skill のレビューの検査と `python .claude/hooks/local_targets.py githook pre-push \"$@\"` の両方に同じ stdin を渡し、どちらかが 0 以外なら止める形にしてほしい（今の入口は exec で終わり stdin も 1 回しか読めない）。切り替えた後は local_targets.py hook-status が chained を返すことで確かめる。 2026-11-30 結果: 1 段目（commit と push）を git の hook に移して実装した。.githooks/pre-commit・pre-push が、確定する内容（index か送る commit）で変わった skill だけを skill_review_gate.py --skills --source で判定する。PreToolUse の hook は git の hook が有効なら何もせず、無効な間は commit・push を全件で検査する（Bash|PowerShell）。設計 .tmp/plans/2026-11-29-skill-review-gate-own-share.md 版 17（design PASS 88・test PASS 84・implementation PASS 91、経過は .tmp/work/gate-rounds/skill-review-gate-own-share/rounds.json）。KH-0017 を足した。残り: (1) local-targets の pre-push の検査を .githooks/pre-push から呼ぶ（上の依頼。これを入れるまで core.hooksPath は切り替えない） (2) core.hooksPath=.githooks の切り替え (3) 2 段目（Stop を session の編集に絞る） (4) dump・別のローカル repo への展開（provenance.json）。",
+      "related": [
+        "CR-68",
+        "CR-74"
+      ],
+      "requests": [
+        {
+          "at": "2026-11-29",
+          "text": "hook nituite, subete no sessyonwo rebyu- ni mawasuto joutyouninaru . zibunnga tanntousiteiru bundake rebyu- suruyounikakikaete. sorezoreno tantaousya ga subete rebyu- surunode"
+        },
+        {
+          "at": "2026-11-29",
+          "text": "push ha donndonn sitehosii sonotudo. ai ga modoserunode kuraudoni hozonnsite sugu modoseruyounisitehosii"
+        },
+        {
+          "at": "2026-11-30T09:56:10+09:00",
+          "text": "anatano tanntouno bubunndake rebyu- ukeruyounisite（別の session が変えた skill の失効で、この session の Stop が止められ続けた件を受けて）"
+        }
+      ],
+      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan_rank": 3
     }
   ],
   "audit_log": [

@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# skill のレビューの gate（git の hook の入口）。CR-91。
+#
+# 確定する内容（commit される index・送る commit）で変わった skill だけ、その中のレビューの記録が PASS かを確かめる。
+# 本体は HEAD の .claude/skills/review-skill/scripts/skill_review_githook.py（無ければ index のもの）で、gate 一式と一緒に
+# OS の一時ディレクトリ（skill-review-githook-*）へ書き出して動かす（並走する session の作業ツリーの編集に左右されないため）。
+# 入れ方: git config core.hooksPath .githooks（clone ごと）。pre-push はこの file を --kind=pre-push で呼ぶ。
+# 評価できない時（git の失敗・本体を書き出せない・gate が 0/1 以外・時間切れ）は止める。python が無い時は、変更に skill の
+# パスが無ければ通し、あれば止める。git の hook を外す・弱める操作（--no-verify・core.hooksPath の変更）はしない（AGENTS.md）。
+set -uo pipefail
+
+KIND="pre-commit"
+if [[ "${1:-}" == "--kind=pre-push" ]]; then KIND="pre-push"; shift; fi
+PFX="[skill-review-githook] "
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "${PFX}評価不能: 作業ツリーの root を取れない。止めます。" >&2; exit 1; }
+
+# 時間切れで kill された時の残りを片づける（1 日より古いもの）。
+TMPBASE="${TMPDIR:-${TEMP:-/tmp}}"
+find "$TMPBASE" -maxdepth 1 -name 'skill-review-githook-*' -mtime +0 -exec rm -rf {} + 2>/dev/null || true
+
+PYTHON=""
+for cand in python3 python py; do
+  p="$(command -v "$cand" 2>/dev/null)" || continue
+  case "$p" in */WindowsApps/*|*\\WindowsApps\\*) continue ;; esac
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
+done
+
+if [[ -z "$PYTHON" ]]; then
+  # python が無い: 変更に skill かレビューの記録のパスがあれば止め、無ければ通す。
+  if [[ "$KIND" == "pre-commit" ]]; then
+    if git rev-parse --verify --quiet HEAD >/dev/null; then
+      paths="$(git -c core.quotePath=false diff --cached --name-only --no-renames)" || { echo "${PFX}評価不能: git diff が失敗した。止めます。" >&2; exit 1; }
+    else
+      paths="$(git -c core.quotePath=false ls-files)" || { echo "${PFX}評価不能: git ls-files が失敗した。止めます。" >&2; exit 1; }
+    fi
+  else
+    paths=""
+    while read -r lref lsha rref rsha; do
+      [[ -z "${lsha:-}" || "$lsha" =~ ^0+$ ]] && continue
+      if [[ ! "$rsha" =~ ^0+$ ]] && git cat-file -e "${rsha}^{commit}" 2>/dev/null; then
+        out="$(git -c core.quotePath=false log --name-only --no-renames -m --format= "${rsha}..${lsha}")" || { echo "${PFX}評価不能: git log が失敗した。止めます。" >&2; exit 1; }
+      else
+        out="$(git -c core.quotePath=false log --name-only --no-renames -m --format= "$lsha" --not --remotes)" || { echo "${PFX}評価不能: git log が失敗した。止めます。" >&2; exit 1; }
+      fi
+      paths+="$out"$'\n'
+    done
+  fi
+  # パイプを使わない（grep -q が先に終わると printf が SIGPIPE で落ち、pipefail で if が偽になって素通りするため）
+  grep -qE '^"?(\.claude/skills/|\.claude/review-history/skill-review/|\.githooks/|\.gitattributes"?$)' <<<"$paths"
+  rc=$?
+  if [[ $rc -eq 0 ]]; then
+    echo "${PFX}評価不能: python が無いので skill のレビューの記録を確かめられない。止めます。" >&2
+    exit 1
+  elif [[ $rc -ne 1 ]]; then
+    echo "${PFX}評価不能: grep を実行できない（終了コード $rc）。止めます。" >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+WORK="$(mktemp -d "$TMPBASE/skill-review-githook-XXXXXX")" || { echo "${PFX}評価不能: 一時ディレクトリを作れない。止めます。" >&2; exit 1; }
+trap 'rm -rf "$WORK"' EXIT
+REF="HEAD"
+git rev-parse --verify --quiet HEAD >/dev/null || REF=""
+for f in .claude/skills/review-skill/scripts/skill_review_githook.py .claude/skills/review-skill/scripts/skill_review_scope.py \
+         .claude/skills/review-skill/scripts/skill_review_gate.py .claude/skills/review-skill/scripts/skill_review_lib.py \
+         .claude/skills/review-skill/scripts/skill_review_source.py .claude/skills/_shared/scripts/anthropic_catalog.py; do
+  mkdir -p "$WORK/$(dirname "$f")"
+  # HEAD がある時は HEAD のものだけを使う（HEAD の gate と index の本体を混ぜない）。HEAD が無い最初の commit だけ index。
+  if [[ -n "$REF" ]]; then
+    git show "$REF:$f" > "$WORK/$f" 2>/dev/null || { echo "${PFX}評価不能: $f が HEAD に無い。止めます。" >&2; exit 1; }
+  else
+    git show ":$f" > "$WORK/$f" 2>/dev/null || { echo "${PFX}評価不能: $f が index に無い。止めます。" >&2; exit 1; }
+  fi
+done
+
+"$PYTHON" -S "$WORK/.claude/skills/review-skill/scripts/skill_review_githook.py" --kind="$KIND" --root="$ROOT" -- "$@"
+exit $?

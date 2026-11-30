@@ -39,13 +39,16 @@ skill 1 つにつき、次を順に行う。
    - レビュー中に観点や参照原則が変わった場合も拒否される。参照原則の変更後はその原則を記録した結果が STALE になる。
    - 保存時刻と content_hash は script が付ける。拒否されたら理由を読んで直す。同じ結果の再保存は「記録済み」で成功する。
 5. verdict が FAIL なら、指摘を直して手順 1 からやり直す。改行を正規化した内容が変わると前の記録は失効する。回数で止めず PASS まで続ける。
-   - 2 回続けて FAIL し、指摘が採点基準と skill の種類の食い違い（参照用の skill に手順の検証を求める等）に由来する時は、採点基準（skill-quality.json）をその場で変えず、食い違いを課題として記録して利用者の判断を求める（基準を変えると全 skill のレビューの記録が失効するため）。skill の修正と再レビューは回数で止めずに続ける。矛盾の型と例外の作り方は `.claude/skills/_shared/review-conflict-policy.json`（このファイルが無い環境では、この項だけで扱う）。
+   - FAIL の指摘が採点基準と skill の種類の食い違い（参照用の skill に手順の検証を求める等）に由来すると疑われる時は、採点基準（skill-quality.json）をその場で変えない。採点基準を変える結論になった時は、全 skill のレビューの記録が失効する repo の規約の変更なので、利用者の判断を求める。矛盾の型と例外の作り方は `.claude/skills/_shared/review-conflict-policy.json`（このファイルが無い環境では、この項だけで扱う）。
+   - 不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 
 結果はレビュアーの出力をそのまま報告する。要約や解釈を足さない。
 
 ## gate と hook
 
 - `python .claude/skills/review-skill/scripts/skill_review_gate.py --all` で全 skill の状態を見る（PASS・FAIL・INVALID・BASELINE_DEBT・STALE・UNREVIEWED）。`--strict` は PASS と BASELINE_DEBT 以外があれば exit 1。
+- commit と push は git の hook（`.githooks/pre-commit`・`pre-push`。clone ごとに `git config core.hooksPath .githooks` で入れる）が、その commit に入る skill と送る commit で変わった skill だけを、確定する内容（index か commit）とその中の記録で判定する（`skill_review_gate.py --strict --skills=<名前> --source=INDEX|<sha>`。終了コード 0 PASS・1 要レビュー・2 入力の誤り・3 評価不能）。別の session が担当する skill の未レビューでは止まらない。評価できない時は止める。git の hook が有効かは `--githooks-status`（0 有効・1 無効・3 不明）。
+- git の hook が有効でない間は、PreToolUse の hook（`.claude/hooks/pre-git-skill-review-gate.sh`、Bash と PowerShell）が commit と push を全件（`--all --strict`）で検査する。有効なら何もしない。SessionStart は、`.githooks/pre-commit` があって無効な時に 1 行で知らせる。
 - Stop hook（`scripts/hook-skill-review-gate.sh`）は、未レビューの skill があると turn の終了を最大 3 回 block する。1 turn に 1 skill ずつ依頼する。上限に達すると未レビュー名を通知して通す。SessionStart では件数と整合検査の結果を表示する。
 - gate の exit 0 は、全 skill が別エージェントのレビュー済みという意味ではない。負債台帳（`.claude/review-history/skill-review/baseline-unreviewed.json`）にある skill は、内容が登録時と同じ間だけ免除される。
 - hook が想定外に block し続けるときは、整合検査と hook の出力から原因を特定する。hook の登録変更が必要なら、対象設定と理由を利用者に示して判断を求める。

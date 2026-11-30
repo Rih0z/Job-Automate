@@ -1,30 +1,24 @@
 #!/usr/bin/env bash
-# pre-git-skill-review-gate.sh — git push / git commit の前に、skill のレビュー記録を確かめる（PreToolUse, Bash）
+# pre-git-skill-review-gate.sh — git push / git commit の前に、skill のレビュー記録を確かめる（PreToolUse。Bash と PowerShell のツール）
 #
-# 規則の本体: CLAUDE.md「YOU MUST: skill の作成・変更は review-skill を通す」。
-# Stop hook（review-skill/scripts/hook-skill-review-gate.sh）は commit と push を止めないので、その穴を埋める。
-#
-# 動作:
-#   - Bash ツール以外、または git push / git commit を含まないコマンドは何もしない（何も出力しない）。
-#     判定は 2 段。まずシェルだけで「git・push/commit の語を含むか」を見て（python を起動しない）、含む時だけ python で正確に判定する。
-#   - git push        : skill_review_gate.py --strict が exit 1（未レビュー・要再レビューの skill がある）なら止める。
-#                       `git commit ... && git push` のように 1 つのコマンドに複数の git があれば、push が 1 つでもあれば push として扱う。
-#   - git commit      : 変更に .claude/skills/ 配下が含まれる時だけ、同じ gate を確かめる。含まれるとみなす範囲:
-#                       staged の変更 / -a・--all を付けた時の未ステージの追跡ファイルの変更 /
-#                       コマンドに .claude/skills のパスを直接書いた時 / --amend（直前の内容を含むので常に確かめる）。
-#   - 止める時は {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}} を出す。
-#   - 評価できない時（python が無い・gate が exit 0/1 以外・時間切れ・入力が壊れている）は止めず、
-#     systemMessage で通知して通す（無音で通さない。入力が壊れている場合と、対象外のコマンドは無音）。
+# 規則の本体: AGENTS.md「YOU MUST: skill の作成・変更は review-skill を通す」。CR-91。
+# commit と push の中身の検査は、git の hook（.githooks。確定する内容で、変わった skill だけを見る）が行う。この hook は:
+#   - git の hook が有効（skill_review_gate.py --githooks-status が 0）なら何もしない。
+#   - 有効でない・判定できない（1・3・時間切れ・python が無い）間は、commit・push を含むコマンドをすべて全件で検査する
+#     （skill_review_gate.py --all --strict が exit 1 なら deny）。同じコマンドの中で stage する形（git add … && git commit）を
+#     見落とさないため、skill の変更の有無は見ない。
+# 判定は 2 段。まずシェルで「git・push/commit の語を含むか」を大文字小文字を区別せずに見て（python を起動しない）、含む時だけ python で
+#   正確に判定する（git・git.exe、引用符やパスで囲んだ git も拾う）。
+# 止める時は {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}} を出す。
+# 評価できない時（python が無い・gate が exit 0/1 以外・時間切れ・入力が壊れている）は止めず、systemMessage で通知して通す
+#   （git の hook の側は、評価できない時も止める）。
 # 既知の限界（コマンド文字列の照合なので、次は見ない／広めに止める）:
-#   - 引用符・バッククォートの中の `git push` も対象にする（bash -c "git push" を塞ぐため）。gate が失敗している間は
-#     `grep "git push" README.md` のような読み取りも止まる。gate が通っていれば影響なし。
-#   - 見ない: git の別名（alias）・変数で組み立てたコマンド・スクリプトの中の push・`git -C 別のリポジトリ` の中身。
-#     gate が見るのは常にこのリポジトリなので、別のリポジトリへの push でも、このリポジトリの gate が失敗していれば止まる。
-#   - commit の「skill の変更を含む」判定は、このリポジトリの `git status` で行う。
-# リポジトリのルート: SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > この script の位置から計算。
+#   - 引用符・バッククォートの中の `git push` も対象にする（gate が失敗している間は `grep "git push" README.md` も止まる）。
+#   - 見ない: git の別名（alias）・変数で組み立てたコマンド・スクリプトの中の commit・push。
+#   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。
 # 試験用の継ぎ目: SKILL_REVIEW_TIMEOUT_SEC（gate を待つ総秒数。既定 20）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う手順: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
-#   エージェントが自分の判断でこの登録を外したり、hook を回避したりしてはならない（CLAUDE.md の規則に反する。止まったらレビューを通す）。
+#   エージェントが自分の判断でこの登録を外したり、hook を回避したりしてはならない（止まったらレビューを通す）。
 
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && (pwd -W 2>/dev/null || pwd))"
@@ -32,8 +26,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && (pwd -W 2>/dev/null || pwd)
 # 全 Bash 呼び出しの前に動くため、無関係なコマンドは python を起動せずに即座に通す（python の起動が遅い環境でも作業を遅らせない）。
 # ここで落とすのは「git という語か、push / commit という語を含まない」入力だけ。含むものは下の python で正確に判定する。
 INPUT="$(cat)"
-case "$INPUT" in *git*) ;; *) exit 0 ;; esac
-case "$INPUT" in *push*|*commit*) ;; *) exit 0 ;; esac
+LOWER="$(printf '%s' "$INPUT" | tr '[:upper:]' '[:lower:]')"  # PowerShell の Git push なども拾う（bash 3.2 でも動く）
+case "$LOWER" in *git*) ;; *) exit 0 ;; esac
+case "$LOWER" in *push*|*commit*) ;; *) exit 0 ;; esac
 
 PYTHON=""
 for cand in python3 python py; do
@@ -81,7 +76,7 @@ try:
     ev = json.loads(raw) if raw.strip() else {}
 except ValueError:
     ev = {}
-if not isinstance(ev, dict) or ev.get("tool_name") != "Bash":
+if not isinstance(ev, dict) or ev.get("tool_name") not in ("Bash", "PowerShell"):
     silent()
 tool_input = ev.get("tool_input")
 command = tool_input.get("command") if isinstance(tool_input, dict) else None
@@ -90,14 +85,13 @@ if not isinstance(command, str) or not command.strip():
 
 VAL = r"""(?:"[^"]*"|'[^']*'|\S+)"""
 GIT = re.compile(
-    r"(?:^|[\s;&|(`\"'])git"
+    r"(?:^|[\s;&|(`\"'\\/])git(?:\.exe)?[\"']?"
     r"((?:\s+(?:-[Cc]\s+" + VAL + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+" + VAL + r"|--?[\w-]+(?:=\S+)?))*)"
-    r"\s+(push|commit)(?![\w-])")
+    r"\s+(push|commit)(?![\w-])", re.IGNORECASE)
 matches = list(GIT.finditer(command))
 if not matches:
     silent()
-push_match = next((x for x in matches if x.group(2) == "push"), None)
-commit_match = next((x for x in matches if x.group(2) == "commit"), None)
+push_match = next((x for x in matches if x.group(2).lower() == "push"), None)
 kind = "push" if push_match else "commit"
 
 try:
@@ -113,33 +107,22 @@ def unevaluable(why):
     emit({"systemMessage": PFX + "git %s の前の skill のレビュー確認は評価不能です（%s）。止めずに通します。手動で確認してください: skill_review_gate.py --all --strict" % (kind, why)})
 
 
-def touches_skills():
-    """commit の対象に .claude/skills/ 配下の変更が含まれるか。"""
-    rest = command[commit_match.end():]
-    if "--amend" in rest or ".claude/skills" in rest:
-        return True  # amend は直前の内容を含む。パスを直接書いた commit は未ステージの変更をコミットする
-    include_unstaged = bool(re.search(r"(?:^|\s)(?:-[A-Za-z]*a[A-Za-z]*|--all)(?:\s|$)", rest))
+# CR-91: git の hook（.githooks。確定する内容で担当分だけを検査する）が有効なら、ここでは何もしない。
+# 有効でない・判定できない間は、commit・push をすべて全件で検査する（同じコマンドの中で stage する形を見落とさないため）。
+if GATE.exists():
     try:
-        p = subprocess.run(["git", "status", "--porcelain"], cwd=str(root), capture_output=True, timeout=10)
+        st = subprocess.run([sys.executable, "-S", str(GATE), "--repo-root=%s" % root, "--githooks-status"],
+                            capture_output=True, timeout=max(min(5.0, deadline - time.time()), 0.1))
+        if st.returncode == 0:
+            silent()
     except Exception:
-        return True  # 変更を調べられない時は安全側（gate を確かめる）
-    for line in p.stdout.decode("utf-8", "replace").splitlines():
-        if len(line) < 4 or ".claude/skills/" not in line[3:]:
-            continue
-        x, y = line[0], line[1]
-        if x not in " ?" or (include_unstaged and y not in " ?"):
-            return True
-    return False
-
-
-if kind == "commit" and not touches_skills():
-    silent()
+        pass  # 時間切れ・起動できない時は判定できないとみなし、全件の検査に進む
 
 if not GATE.exists():
-    unevaluable("gate が見つからない: %s" % GATE)
+    unevaluable("gate が見つからない: .claude/skills/review-skill/scripts/skill_review_gate.py")  # 絶対パス（利用者名を含む）は出さない
 left = deadline - time.time()
 try:
-    p = subprocess.run([sys.executable, "-S", str(GATE), "--repo-root", str(root), "--all", "--strict"],
+    p = subprocess.run([sys.executable, "-S", str(GATE), "--repo-root=%s" % root, "--all", "--strict"],
                        capture_output=True, timeout=max(left, 0.1))
 except subprocess.TimeoutExpired:
     unevaluable("時間切れ")
@@ -152,7 +135,9 @@ if p.returncode != 1:
     unevaluable("gate が終了コード %s で終わった" % p.returncode)
 
 cr = chr(13)
-lines = [l for l in p.stdout.decode("utf-8", "replace").replace(cr, "").splitlines() if l.strip() and ": PASS" not in l]
+# 理由に載せるのは skill 名と状態の行だけ（WARN の行は OSError の文に絶対パスを含みうるので載せない。設計 §4・情報の扱い）
+lines = [l for l in p.stdout.decode("utf-8", "replace").replace(cr, "").splitlines()
+         if l.startswith(("NEEDS_REVIEW: ", "PASS="))]
 detail = " / ".join(lines)[:600]
 emit({"hookSpecificOutput": {
     "hookEventName": "PreToolUse",

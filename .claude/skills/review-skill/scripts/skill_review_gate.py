@@ -14,6 +14,7 @@
 import argparse
 import json
 import os
+import shutil
 import sys
 import time
 import traceback
@@ -22,6 +23,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_review_lib as lib  # noqa: E402
+import skill_review_source as src  # noqa: E402
 
 NEEDS_REVIEW_STATES = ("FAIL", "INVALID", "STALE", "UNREVIEWED")
 
@@ -134,6 +136,57 @@ def print_all(res):
     print(counts_line(res["counts"]))
 
 
+def main_source(a):
+    """`--strict --skills --source`: 確定する内容（index か commit）とその中の記録で判定する（CR-91）。
+    負債台帳の改ざん（項目の追加）はここでは見ない（Stop の hook の --verify-ledger が見る。意図的な回避は規則で禁じる）。"""
+    if not a.strict or a.all or a.json or a.hash is not None or a.verify_ledger \
+            or a.skills is None or a.source is None:
+        print("入力の誤り: --skills と --source は 2 つ一緒に --strict と使う（--all・--json・--hash・--verify-ledger とは併用しない）",
+              file=sys.stderr)
+        return 2
+    root = lib.resolve_root(a.repo_root, __file__)
+    tmp = None
+    try:
+        names = src.parse_skills(a.skills)
+        source = src.check_rev_value(a.source)
+        if source != "INDEX":
+            source = src.resolve_commit(root, source)
+        tmp = src.export(root, source, names)
+        res = evaluate(Path(tmp))
+    except src.InputError as e:
+        print("入力の誤り: %s" % e, file=sys.stderr)
+        return 2
+    except src.Unevaluable as e:
+        msg = src.hide_tmp(str(e), tmp) if tmp else str(e)
+        print("評価不能: %s" % msg, file=sys.stderr)
+        return 3
+    except Exception as e:  # 内部の例外は型の名前だけ（一時ディレクトリのパスを出さない）
+        print("評価不能: 内部エラー（%s）" % type(e).__name__, file=sys.stderr)
+        return 3
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    wanted = sorted(res["skills"]) if names == "*" else sorted(names)
+    bad = []
+    for n in wanted:
+        v = res["skills"].get(n)
+        if v is None:
+            print("WARN: skill が SRC に無い: %s" % n)
+        elif v["state"] in NEEDS_REVIEW_STATES:
+            bad.append((n, v["state"]))
+    counts = {"PASS": 0, "BASELINE_DEBT": 0, "NEEDS_REVIEW": 0}
+    for n in wanted:
+        v = res["skills"].get(n)
+        if v is not None:
+            counts[v["state"] if v["state"] in ("PASS", "BASELINE_DEBT") else "NEEDS_REVIEW"] += 1
+    for n, s in bad:
+        print("NEEDS_REVIEW: %s %s" % (n, s))
+    for w in res["warnings"]:
+        print(src.hide_tmp(w, tmp))
+    print(counts_line(counts))
+    return 1 if bad else 0
+
+
 def main(argv):
     lib.reconfigure_stdio()
     ap = argparse.ArgumentParser(description="skill のレビュー記録の gate")
@@ -143,7 +196,18 @@ def main(argv):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--hash", metavar="SKILL")
     ap.add_argument("--verify-ledger", action="store_true")
+    ap.add_argument("--skills", help="（--source と一緒に）判定する skill。, 区切り、* は SRC の全 skill")
+    ap.add_argument("--source", help="（--skills と一緒に）INDEX か commit の rev。確定する内容で判定する")
+    ap.add_argument("--githooks-status", action="store_true", help="git の hook が有効か（0 有効・1 無効・3 判定できない）")
     a = ap.parse_args(argv)
+    if a.githooks_status:
+        if a.strict or a.all or a.json or a.hash is not None or a.verify_ledger or a.skills is not None \
+                or a.source is not None:
+            print("入力の誤り: --githooks-status は --repo-root とだけ一緒に使える", file=sys.stderr)
+            return 2
+        return src.githooks_status(lib.resolve_root(a.repo_root, __file__))
+    if a.skills is not None or a.source is not None:
+        return main_source(a)
 
     # 試験用の継ぎ目（T30）: 起動直後に sleep する。本番では未設定（0）。
     delay = float(os.environ.get("SKILL_REVIEW_TEST_DELAY_SEC") or 0)
