@@ -27,6 +27,7 @@ Job-Automate/
 | [docs/setup-guide.md](docs/setup-guide.md) | 別プロジェクトへの移植手順・品質の保証範囲・検証と再同期 |
 | [docs/skills-index.md](docs/skills-index.md) | 同梱スラッシュコマンド／Skills の一覧、移植時にサンプル扱いになるものの区別 |
 | [docs/slide-creation-kit.md](docs/slide-creation-kit.md) | 資料作成キット: PowerPoint を構成決定 → 作成 → 別エージェントの点検（分かりやすさ・日本語）の順で作る流れ、点数の決め方、他プロジェクトへの入れ方 |
+| [docs/architecture-doc-kit.md](docs/architecture-doc-kit.md) | アーキテクチャ文書キット: 概要文書と構成図・データフロー図・フローチャート・設計の決定の図を 1 概念 1 枚の HTML で作り、出典つきの観点 JSON と検査 script で確かめる流れ（`architecture-diagram-docs` skill） |
 | [docs/docs-portal-kit.md](docs/docs-portal-kit.md) | docs の型キット（著者の好み）: 入口の index.html とタブのページと用語解説を JSON から作り、用語の事実確認を記録する流れ、他プロジェクトへの入れ方 |
 | [docs/article-html-kit.md](docs/article-html-kit.md) | 記事 HTML キット: 記事の HTML を JSON（正本）から決定的に作り、修正の依頼は指摘台帳に記録して JSON に反映し、全件反映後に作り直す流れ、他プロジェクトへの入れ方 |
 | [docs/design-philosophy.md](docs/design-philosophy.md) | 作成/レビュープロンプトの設計思想、ハーネス自体の組み立て方 |
@@ -34,6 +35,10 @@ Job-Automate/
 | [workflows/README.md](workflows/README.md) | 業務ワークフロー（プロンプト本体）の一覧・追加手順 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 向けリファレンスマニュアル。アップロードポリシー・応答ルールもここ |
 | [AGENTS.md](AGENTS.md) | エージェント分離アーキテクチャ（レビューの客観性確保） |
+
+## 不具合の報告
+
+不具合や改善の提案は、[GitHub の Issues](https://github.com/Rih0z/Job-Automate/issues) に、起きたこと・再現の手順・期待した動きを書いて送る。
 
 ## ライセンス
 

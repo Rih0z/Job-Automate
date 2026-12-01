@@ -269,7 +269,7 @@ TABS_OK = ('<div role="tablist"><button role="tab" id="ta" aria-controls="pa">A<
            '<section role="tabpanel" id="pa" aria-labelledby="ta" data-level="impl">'
            '<ul><li data-decision-question>いつ動くか</li></ul>' + SVG_IMPL + '</section>')
 
-# 読み手の課題の記録: page の file 名と、page の全ての問いの原文を含む (E10)
+# 読み手テストの記録: page の file 名と、page の全ての問いの原文を含む (E10)
 READER_RECORD = ("対象: fig.html index.html w.html vague.html concrete.html dump.html good.html bad.html nosrc.html\n"
                  "問い: いつ動くか / q\n固定した答え・読み手の答え\n")
 
@@ -809,7 +809,7 @@ class DiagramHtmlTest(unittest.TestCase):
         self.assertTrue("should_run() x >= 1" in r.stdout and "いつ動くか" in r.stdout and "impl" in r.stdout, r.stdout)
         self.assertTrue("caption-only" not in r.stdout and "実装の説明" not in r.stdout, r.stdout)
 
-    # ---------- E8 箱に file:line を表示する・E9 雛形の置き場所・E10 読み手の課題の記録・W2 ----------
+    # ---------- E8 箱に file:line を表示する・E9 雛形の置き場所・E10 読み手テストの記録・W2 ----------
     def test_e8_data_impl_box_must_show_file_and_line(self):
         body = SVG_OK + TABS_OK.replace('<text>a.py:1</text>', '')
         errs = self.errors_of(page(body=body))

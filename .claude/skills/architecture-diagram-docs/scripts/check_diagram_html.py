@@ -42,7 +42,7 @@
   W2 (警告) diagram-sources の entry に "@commit" が無い (設定 sources_commit の exempt_prefixes の頭に一致する
      entry を除く。rule_hint があれば文言の末尾に出す)。
   --dump-text: 検査せず、tabpanel ごとに id・段・問い・svg の中の <text> の文字だけを出す (図の下の説明と
-     <title>・<desc> は出さない)。読み手の課題で「図だけ」を渡す時の補助。
+     <title>・<desc> は出さない)。読み手テストで「図だけ」を渡す時の補助。
 
 設定: この file の 1 つ上 (skill フォルダ) の diagram-check.json (schema "diagram-check/v1")。無ければ既定で動く。
   reader_check.path_regex / reader_check.relocate{template,states} / reader_check.place_hint /
@@ -51,7 +51,7 @@
 終了コード: 0 = 誤りなし / 1 = 検査の不合格・引数の file が無い・UTF-8 で読めない /
   2 = 引数の誤り (argparse・--root が directory でない)・設定の誤り・内部の誤り。
 
-E7〜E10 は形の必要条件だけを見る。図から実装と判断の材料が読めるかは、skill の手順の読み手の課題で決める。
+E7〜E10 は形の必要条件だけを見る。図から実装と判断の材料が読めるかは、skill の手順の読み手テストで決める。
 
 出力: file ごとに "OK <path>" か "NG <path>" と外れた項目。標準ライブラリだけを使う。
 """
@@ -726,7 +726,7 @@ def check_file(path: Path, root: Path, check_sources: bool = True,
     if kind == "behavior":
         rc = c.meta.get("diagram-reader-check", "").strip()
         if not rc:
-            errors.append("E10 <meta name=\"diagram-reader-check\"> (読み手の課題の記録の path) が無いか空")
+            errors.append("E10 <meta name=\"diagram-reader-check\"> (読み手テストの記録の path) が無いか空")
         elif check_sources:
             found, why = _resolve_reader_check(root, rc, tracked, cfg)
             if found is None:
@@ -734,10 +734,10 @@ def check_file(path: Path, root: Path, check_sources: bool = True,
             else:
                 record = re.sub(r"\s+", "", (root / found).read_text(encoding="utf-8", errors="replace"))
                 if path.name not in record:
-                    errors.append(f"E10 読み手の課題の記録に、この page の file 名 ({path.name}) が無い: {found}")
+                    errors.append(f"E10 読み手テストの記録に、この page の file 名 ({path.name}) が無い: {found}")
                 for q in [q for p in c.tabpanels for q in p["questions"] if q]:
                     if re.sub(r"\s+", "", q) not in record:
-                        errors.append(f"E10 読み手の課題の記録に、この page の問いの原文が無い: 「{q[:60]}」 ({found})")
+                        errors.append(f"E10 読み手テストの記録に、この page の問いの原文が無い: 「{q[:60]}」 ({found})")
     return list(dict.fromkeys(errors))
 
 
@@ -832,7 +832,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--template", action="store_true",
                     help="雛形そのものの検査: E9 (置き場所の文字) を外す")
     ap.add_argument("--dump-text", action="store_true",
-                    help="検査せず、tabpanel ごとに問いと svg の中の文字だけを出す (読み手の課題の補助)")
+                    help="検査せず、tabpanel ごとに問いと svg の中の文字だけを出す (読み手テストの補助)")
     args = ap.parse_args(argv)
     root = Path(args.root)
     try:

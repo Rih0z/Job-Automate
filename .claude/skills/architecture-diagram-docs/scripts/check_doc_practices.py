@@ -52,8 +52,11 @@ ENUMS = {
 VIEWPOINT_ID = re.compile(r"DOC-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
 SOURCE_ID = re.compile(r"[a-z0-9-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+# 逐語の引用が短すぎると、出典の本文のどこにでも当たって照合の意味が無くなる。15 字は、1〜2 語の句を外し、短い 1 文を通す下限（運用の値）。
 MIN_VERBATIM_CHARS = 15
+# 引用の長さの上限。criteria/doc-practices.json の method.license_policy（短い逐語の目安 30 語以内）と同じ値にする。
 MAX_QUOTE_WORDS = 30
+# 観点がこれより少ない時は、観点 JSON を取り違えた・中身が欠けた疑いとして警告する（合否には影響しない。運用の値）。
 WARN_MIN_VIEWPOINTS = 10
 
 _SKIP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1\s*>")
@@ -278,6 +281,7 @@ def fetch(data, out_dir, opener=None):
             continue
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (doc-practices fetch)"})
         try:
+            # 60 秒は、遅い公開の頁でも 1 頁の取得が収まり、応答の無い頁で全体が止まり続けない上限（運用の値）。
             with opener(req, timeout=60) as resp:
                 body = resp.read()
         except Exception as e:  # noqa: BLE001 - 取得の失敗はどれも報告して続ける

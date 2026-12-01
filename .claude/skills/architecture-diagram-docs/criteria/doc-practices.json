@@ -4,7 +4,7 @@
   "purpose": "技術文書（アーキテクチャの概要・図・設計の決定）を整える時の重要な観点。出典の逐語の引用で根拠を示し、architecture-diagram-docs skill の手順とレビューの正本にする。",
   "method": {
     "how_read": "各出典を curl で取得した生の本文（HTML または raw の Markdown）からタグを除き、実体参照を展開し、空白を 1 つに詰めた文字列に対して、quote_kind が verbatim の引用の部分一致を機械で確かめた（scripts/check_doc_practices.py --sources-dir）。要約を返す取得手段（WebFetch 等）の出力は証拠にしていない。",
-    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes）。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
+    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF）。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
     "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
     "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。sources[].license は取得時にページで観察した表示で、法的な確認ではない。",
     "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる時は scripts/check_doc_practices.py fetch <この JSON> --out .tmp/doc-sources で取り直し、check <この JSON> --sources-dir .tmp/doc-sources を実行する。sha256 が合わない時は出典が改版されたので、引用がまだ本文にあれば fetched_on と sha256 を更新し、無ければ観点の引用を差し替える。",
@@ -360,6 +360,30 @@
       "sha256": "66fbee96b6bd0b04f1784f3fbc12dadd157250d87143b1f7f1d364f22886b50b",
       "read_status": "partial",
       "license": "W3C の文書ライセンス（ページの著作権表示）"
+    },
+    {
+      "id": "osps-baseline",
+      "title": "Open Source Project Security Baseline (2025-10-10)",
+      "publisher": "OpenSSF",
+      "url": "https://baseline.openssf.org/versions/2025-10-10",
+      "kind": "community-standard",
+      "fetched_on": "2026-11-30",
+      "method": "raw-http",
+      "sha256": "d30d2a29d4214b8e5324a839234cb43018bea368d2656b4ccdc29c9ff739439b",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "google-docguide-readme",
+      "title": "READMEs (styleguide/docguide)",
+      "publisher": "Google",
+      "url": "https://raw.githubusercontent.com/google/styleguide/gh-pages/docguide/READMEs.md",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-30",
+      "method": "raw-http",
+      "sha256": "f828604e0642fe7901257a6b262ceb62d3d856a7d14a4f68f3aee7a20538d041",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
     }
   ],
   "viewpoints": [
@@ -1173,6 +1197,68 @@
         }
       ],
       "adaptation_ja": "google-cloud-solution-architecture は図を示して承認を得てから次へ進む。依頼者の都合で確認を省く場合は省いたことを記録する。"
+    },
+    {
+      "id": "DOC-44",
+      "phase": "structure",
+      "statement_ja": "README に、何が入っていて何に使うかと、基本の使い方（または利用ガイドへのリンク）を書く。不具合の報告の仕方は、README に書くか、README からたどれる文書に置く。",
+      "check_ja": "README だけを読んで、この repo が何のためのものか、基本の使い方（または利用ガイドへのリンク）、不具合の報告の仕方（またはその文書へのリンク）が分かるか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "osps-baseline",
+          "quote": "the project documentation MUST include user guides for all basic functionality",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "osps-baseline",
+          "quote": "the project documentation MUST include a guide for reporting defects",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-docguide-readme",
+          "quote": "What is in this package or library and what's it used for.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-docguide-readme",
+          "quote": "At a minimum, your `README.md` file should contain a link to your user- and/or team-facing documentation.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-45",
+      "phase": "structure",
+      "statement_ja": "保守する人が 2 人以上いて、継続して使う人がいる repo では、リリースした後、設計の概要、外部とのインターフェースの説明、リリースごとの変更の記録を置く。",
+      "check_ja": "保守する人が 2 人以上で継続して使う人がいる、リリース済みの repo で、設計の概要・外部とのインターフェースの説明・変更の記録の 3 つが、それぞれ文書としてあるか（無いものを名指しする）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "osps-baseline",
+          "quote": "for any code project that has at least 2 maintainers and a small number of consistent users",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "osps-baseline",
+          "quote": "the project documentation MUST include design documentation demonstrating all actions and actors within the system",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "osps-baseline",
+          "quote": "the project documentation MUST include descriptions of all external software interfaces of the released software assets",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "osps-baseline",
+          "quote": "that release MUST contain a descriptive log of functional and security modifications",
+          "quote_kind": "verbatim"
+        }
+      ]
     }
   ],
   "vendor_skills": [
