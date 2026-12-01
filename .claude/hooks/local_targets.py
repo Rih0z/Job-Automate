@@ -214,10 +214,11 @@ def blob_kind(data):
     """先頭のバイトで形式を決める。None は知らない形式（scan_blob では何もしない）。"""
     if data.startswith(b"PK\x03\x04"):
         return "zip"
-    if data.startswith(b"\x1f\x8b"):
+    if data.startswith(b"\x1f\x8b\x08"):                 # 3 バイト目は deflate の 8
         return "gzip"
-    if data.startswith(b"BZh"):
-        return "bz2"
+    if (data.startswith(b"BZh") and data[3:4] in (b"1", b"2", b"3", b"4", b"5", b"6", b"7", b"8", b"9")
+            and data[4:10] in (b"\x31\x41\x59\x26\x53\x59", b"\x17\x72\x45\x38\x50\x90")):
+        return "bz2"                                     # block の印か、空の stream の印まで見る
     if data.startswith(b"\xfd7zXZ\x00"):
         return "xz"
     if data.startswith(b"%PDF-"):
@@ -234,28 +235,86 @@ def blob_kind(data):
     return None
 
 
+def _new_decompressor(kind):
+    if kind == "gzip":
+        return zlib.decompressobj(16 + zlib.MAX_WBITS)
+    if kind == "bz2":
+        return bz2.BZ2Decompressor()
+    if kind == "xz":
+        return lzma.LZMADecompressor()
+    return zlib.decompressobj()
+
+
 def _decompress(data, kind, limit, name):
-    """limit を 1 バイトでも超えたら CannotEvaluate。壊れていても CannotEvaluate。"""
-    try:
-        if kind == "gzip":
-            d = zlib.decompressobj(16 + zlib.MAX_WBITS)
-        elif kind == "bz2":
-            d = bz2.BZ2Decompressor()
-        elif kind == "xz":
-            d = lzma.LZMADecompressor()
-        else:
-            d = zlib.decompressobj()
-        out = d.decompress(data, limit + 1)
-    except (zlib.error, OSError, EOFError, lzma.LZMAError, ValueError):
-        raise CannotEvaluate(f"壊れた圧縮 file（{name}）")
-    if len(out) > limit:
-        raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
-    return out
+    """塊ごとに、残りのバイト列が空になるまで展開する（塊をつないだ file の 2 つ目以降も読む）。
+    最後に残るバイト列が全部 0 なら読み飛ばし、0 以外を含めば CannotEvaluate。
+    合計が limit を 1 バイトでも超えたら CannotEvaluate。壊れていても CannotEvaluate。PDF の Flate は塊 1 つだけ。"""
+    out = bytearray()
+    buf = data
+    while True:
+        d = _new_decompressor(kind)
+        try:
+            chunk = d.decompress(buf, limit + 1 - len(out))
+        except (zlib.error, OSError, EOFError, lzma.LZMAError, ValueError):
+            raise CannotEvaluate(f"壊れた圧縮 file（{name}）")
+        out += chunk
+        if len(out) > limit:
+            raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
+        if not d.eof:
+            if len(out) >= limit + 1 or getattr(d, "unconsumed_tail", b""):
+                raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
+            raise CannotEvaluate(f"壊れた圧縮 file（{name}）")
+        rest = d.unused_data
+        if kind == "flate" or not rest:
+            return bytes(out)
+        if rest.strip(b"\x00") == b"":
+            return bytes(out)                         # 末尾の 0 埋めは読み飛ばす
+        if blob_kind(rest) != kind:
+            raise CannotEvaluate(f"読めない余りのある圧縮 file（{name}）")
+        buf = rest
+
+
+def _unpredict_png(data, columns, colors, bpc, name):
+    """PDF の PNG の predictor（行ごとの filter: None・Sub・Up・Average・Paeth）を戻す。"""
+    rowlen = (columns * colors * bpc + 7) // 8
+    bpp = max(1, (colors * bpc + 7) // 8)
+    step = rowlen + 1
+    if rowlen <= 0 or len(data) % step:
+        raise CannotEvaluate(f"PNG の predictor の行の長さが合わない PDF の stream（{name}）")
+    out, prev = bytearray(), bytearray(rowlen)
+    for r in range(0, len(data), step):
+        f, row = data[r], bytearray(data[r + 1:r + step])
+        if f > 4:
+            raise CannotEvaluate(f"PNG の predictor の filter が不正な PDF の stream（{name}）")
+        for i in range(rowlen):
+            a = row[i - bpp] if i >= bpp else 0
+            b = prev[i]
+            c = prev[i - bpp] if i >= bpp else 0
+            if f == 1:
+                row[i] = (row[i] + a) % 256
+            elif f == 2:
+                row[i] = (row[i] + b) % 256
+            elif f == 3:
+                row[i] = (row[i] + (a + b) // 2) % 256
+            elif f == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                row[i] = (row[i] + (a if pa <= pb and pa <= pc else (b if pb <= pc else c))) % 256
+        out += row
+        prev = row
+    return bytes(out)
+
+
+def _pdf_int(dic, key, default):
+    m = re.search(rb"/" + key + rb"\s+(\d+)", dic)
+    return int(m.group(1)) if m else default
 
 
 def _pdf_streams(data):
     """(辞書のバイト列, stream の中身) の列。"""
-    for m in re.finditer(rb"<<(.*?)>>\s*stream\r?\n", data, flags=re.DOTALL):
+    # 辞書の中に 1 段の入れ子（/DecodeParms << ... >> など）を許す
+    pat = rb"<<((?:(?!<<|>>).|<<(?:(?!<<|>>).)*>>)*)>>\s*stream\r?\n"
+    for m in re.finditer(pat, data, flags=re.DOTALL):
         start = m.end()
         end = data.find(b"endstream", start)
         if end == -1:
@@ -336,6 +395,17 @@ def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
             raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
         content = _decompress(payload, "flate", remaining_bytes - used, name)
         used += len(content)
+        parms = re.search(rb"/DecodeParms\s*(<<.*?>>|\[)", dic, flags=re.DOTALL)
+        if parms:
+            if parms.group(1) == b"[":
+                raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
+            p = parms.group(1)
+            predictor = _pdf_int(p, b"Predictor", 1)
+            if 10 <= predictor <= 15:
+                content = _unpredict_png(content, _pdf_int(p, b"Columns", 1), _pdf_int(p, b"Colors", 1),
+                                         _pdf_int(p, b"BitsPerComponent", 8), name)
+            elif predictor != 1:
+                raise CannotEvaluate(f"中身を照合できない PDF の stream（predictor {predictor}。{name}）")
         add(find_hits_bytes([content], terms))
     return hits, used, count
 
@@ -675,7 +745,7 @@ def githook_core(cwd, remote, stdin_text, limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)
     names = _remote_names(cwd)
     sources = []
     blob_hits = []
-    rem_bytes, rem_entries = limits
+    state = list(limits)
     seen_blobs = set()
     for lref, lsha, rref, rsha in lines:
         has = False
@@ -687,20 +757,10 @@ def githook_core(cwd, remote, stdin_text, limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)
             continue
         sources += _range_sources(cwd, rng)
         sources.append(("送る ref の名前", [lref, rref]))
-        for sha, path in _range_blobs(cwd, rng):
-            if sha in seen_blobs:
-                continue
-            seen_blobs.add(sha)
-            data, _ = run_git_bytes(cwd, ["cat-file", "blob", sha])
-            if blob_kind(data) is None:
-                continue
-            try:
-                found, used, count = scan_blob(data, path, terms, rem_bytes, rem_entries)
-            except CannotEvaluate as e:
-                return BAD, [mask(str(e), terms)]
-            rem_bytes -= used
-            rem_entries -= count
-            blob_hits += found
+        try:
+            blob_hits += _scan_blobs(cwd, rng, terms, state, seen_blobs)   # 補助の gate と同じ芯
+        except CannotEvaluate as e:
+            return BAD, [mask(str(e), terms)]
         kind, _ = run_git(cwd, ["cat-file", "-t", lsha], check=False)
         if kind.strip() == "tag":
             body, _ = run_git(cwd, ["cat-file", "-p", lsha])
@@ -709,7 +769,28 @@ def githook_core(cwd, remote, stdin_text, limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)
     return (HIT, hits) if hits else (OK, [])
 
 
-def scan_unpushed_core(root):
+def _scan_blobs(root, rng, terms, state, seen):
+    """範囲の blob を scan_blob で照合する。state は [残りのバイト数, 残りの entry 数]。CannotEvaluate はそのまま送る。"""
+    found = []
+    for sha, path in _range_blobs(root, rng):
+        if sha in seen:
+            continue
+        seen.add(sha)
+        data, _ = run_git_bytes(root, ["cat-file", "blob", sha])
+        if blob_kind(data) is None:
+            continue
+        hits, used, count = scan_blob(data, path, terms, state[0], state[1])
+        state[0] -= used
+        state[1] -= count
+        found += hits
+    return found
+
+
+def scan_unpushed_core(root, command="", limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)):
+    """補助の gate の照合。git の hook と同じ芯（_range_sources・_scan_blobs）で、送られうるものを多く見る側で照合する。
+    中身: refs/remotes/ を除く全部の local の ref の、remote ごとの未 push の範囲（(a)〜(c)・(f)）。
+    名前: tag と branch 以外の ref は常に、branch は remote を追う ref が無いもの。注釈付き tag の本文は常に。
+    command はコマンド文字列（打った送り先の ref の名前を含む）。"""
     mroot = main_root(root)
     cfg, errs, raw = load(mroot)
     if errs:
@@ -720,12 +801,40 @@ def scan_unpushed_core(root):
         return BAD, ["git の repo でない"]
     terms = build_terms(cfg)
     remotes = _remote_names(mroot)
-    ranges = ([["--branches", "--tags", "--not", f"--remotes={r}"] for r in remotes]
-              or [["--branches", "--tags"]])
-    sources = []
-    for rng in ranges:
-        sources += _range_sources(mroot, rng)
-    hits = _dedupe(_collect(terms, sources))
+    out, _ = run_git(mroot, ["for-each-ref", "--format=%(refname)%00%(objectname)%00%(objecttype)"])
+    refs = []
+    for line in out.splitlines():
+        parts = line.split("\0")
+        if len(parts) == 3 and not parts[0].startswith("refs/remotes/"):
+            refs.append(tuple(parts))
+    tracked = set()
+    for line in run_git(mroot, ["for-each-ref", "--format=%(refname)", "refs/remotes/"])[0].splitlines():
+        tracked.add(line.strip())
+    names, bodies = [], []
+    for name, sha, kind in refs:
+        if name.startswith("refs/heads/"):
+            branch = name[len("refs/heads/"):]
+            if not remotes or any(f"refs/remotes/{r}/{branch}" not in tracked for r in remotes):
+                names.append(name)
+        else:
+            names.append(name)
+        if name.startswith("refs/tags/") and kind == "tag":
+            body, _ = run_git(mroot, ["cat-file", "-p", sha])
+            bodies += body.splitlines()
+    shas = _dedupe([sha for _, sha, _ in refs])
+    sources = [("ref の名前", names), ("tag の本文", bodies), ("コマンド", command.splitlines())]
+    state = list(limits)
+    seen = set()
+    blob_hits = []
+    if shas:
+        ranges = [[*shas, "--not", f"--remotes={r}"] for r in remotes] or [shas]
+        try:
+            for rng in ranges:
+                sources += _range_sources(mroot, rng)
+                blob_hits += _scan_blobs(mroot, rng, terms, state, seen)
+        except CannotEvaluate as e:
+            return BAD, [mask(str(e), terms)]
+    hits = _dedupe(_collect(terms, sources) + [mask(h, terms) for h in blob_hits])
     return (HIT, hits) if hits else (OK, [])
 
 
@@ -762,7 +871,7 @@ def hook_pre_git(root, raw):
         if st == OK:
             return OK          # git の hook が照合する（二重に照合しない）
     try:
-        code, msgs = scan_unpushed_core(mroot)
+        code, msgs = scan_unpushed_core(mroot, command=cmd)
     except GitError as e:
         code, msgs = BAD, [str(e)]
     if code == HIT:

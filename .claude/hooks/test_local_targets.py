@@ -2,7 +2,7 @@
 
 端末ローカルの監査・テスト対象（gitignore した .claude/local-targets.json）の名前が push されるのを、
 git の pre-push hook で止める仕組みを確かめる。名前・パスはすべて架空のものだけを使う。
-対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 76 件）。
+対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 83 件）。
 実行: python .claude/hooks/test_local_targets.py
 """
 import atexit
@@ -102,9 +102,40 @@ def encrypt_flag(data):
     return bytes(b)
 
 
-def pdf_with_stream(filt, payload):
-    head = f"%PDF-1.4\n1 0 obj\n<< /Length {len(payload)} /Filter /{filt} >>\nstream\n".encode()
+def pdf_with_stream(filt, payload, extra=""):
+    head = f"%PDF-1.4\n1 0 obj\n<< /Length {len(payload)} /Filter /{filt} {extra}>>\nstream\n".encode()
     return head + payload + b"\nendstream\nendobj\n%%EOF\n"
+
+
+def png_predict(data, rowlen, bpp, filters):
+    """PNG の predictor で符号化する（filters は行ごとの 0〜4 の列。足りなければ最後のものを繰り返す）。"""
+    assert len(data) % rowlen == 0
+    out, prev = bytearray(), bytes(rowlen)
+    for r in range(len(data) // rowlen):
+        row = data[r * rowlen:(r + 1) * rowlen]
+        f = filters[min(r, len(filters) - 1)]
+        enc = bytearray()
+        for i, x in enumerate(row):
+            a = row[i - bpp] if i >= bpp else 0
+            b = prev[i]
+            c = prev[i - bpp] if i >= bpp else 0
+            if f == 0:
+                pred = 0
+            elif f == 1:
+                pred = a
+            elif f == 2:
+                pred = b
+            elif f == 3:
+                pred = (a + b) // 2
+            else:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pred = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+            enc.append((x - pred) % 256)
+        out.append(f)
+        out += enc
+        prev = row
+    return bytes(out)
 
 
 def rmtree_force(path):
@@ -315,6 +346,50 @@ class PureFunctions(unittest.TestCase):
             self.scan(z, remaining=150)
         with self.assertRaises(lt().CannotEvaluate):
             self.scan(z, entries=1)
+
+    def test_scan_blob_reads_every_member_of_concatenated_streams(self):
+        for label, comp in {"gzip": gzip.compress, "bz2": bz2.compress, "xz": lzma.compress}.items():
+            with self.subTest(label):
+                hits, used, _ = self.scan(comp(b"clean") + comp(b"x Proj_x1"))
+                self.assertEqual(hits, ["圧縮 file f.bin の中に Proj_x1"])
+                self.assertEqual(used, len(b"clean") + len(b"x Proj_x1"))
+        self.assertTrue(self.scan(gzip.compress(b"x Proj_x1") + b"\x00" * 8)[0])   # 0 だけの余りは読み飛ばす
+        with self.assertRaises(lt().CannotEvaluate):
+            self.scan(gzip.compress(b"clean") + b"\x00junk")
+
+    def test_scan_blob_undoes_png_predictor_in_pdf_streams(self):
+        CE = lt().CannotEvaluate
+        a = b"see Proj_x1 here"                                  # 16 バイト = 4 列 x 4 行
+        sa = pdf_with_stream("FlateDecode", zlib.compress(png_predict(a, 4, 1, [2])),
+                             "/DecodeParms << /Predictor 12 /Columns 4 >> ")
+        self.assertTrue(self.scan(sa)[0])
+        b = b"Proj_x1 hidden!!xx"                                # 18 バイト = 2 列 x 3 色 x 3 行
+        sb = pdf_with_stream("FlateDecode", zlib.compress(png_predict(b, 6, 3, [1, 4, 0])),
+                             "/DecodeParms << /Predictor 15 /Colors 3 /Columns 2 >> ")
+        self.assertTrue(self.scan(sb)[0])
+        sd = pdf_with_stream("FlateDecode", zlib.compress(png_predict(a, 4, 1, [3, 3, 0, 3])),
+                             "/DecodeParms << /Predictor 13 /Columns 4 >> ")   # Average と None
+        self.assertTrue(self.scan(sd)[0])
+        sc = pdf_with_stream("FlateDecode", zlib.compress(b"(Proj_x1)"), "/DecodeParms << /Predictor 1 >> ")
+        self.assertTrue(self.scan(sc)[0])
+        for label, data in {
+            "TIFF": pdf_with_stream("FlateDecode", zlib.compress(b"abcd"), "/DecodeParms << /Predictor 2 /Columns 4 >> "),
+            "filter 5": pdf_with_stream("FlateDecode", zlib.compress(b"\x05abcd"),
+                                        "/DecodeParms << /Predictor 12 /Columns 4 >> "),
+        }.items():
+            with self.subTest(label):
+                with self.assertRaises(CE):
+                    self.scan(data)
+
+    def test_blob_kind_requires_full_magic(self):
+        k = lt().blob_kind
+        for data in (b"BZh is a word", b"BZh9 later", b"\x1f\x8bx"):
+            with self.subTest(data=data):
+                self.assertIsNone(k(data))
+        self.assertEqual(k(bz2.compress(b"x")), "bz2")
+        self.assertEqual(k(bz2.compress(b"")), "bz2")
+        self.assertEqual(k(gzip.compress(b"x")), "gzip")
+        self.assertEqual(self.scan(b"BZh9 later")[0], [])        # 止めない
 
     def test_scan_blob_accepts_image_formats_by_magic(self):
         payload = zlib.compress(b"Proj_x1 hidden")
@@ -758,6 +833,14 @@ class Gate(Base):
         self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "PreToolUse")
         return out["hookSpecificOutput"]["permissionDecision"], out["hookSpecificOutput"]["permissionDecisionReason"]
 
+    def assertDeniedByTerm(self, p):
+        """対象名で止まったこと（評価できずに止まったのではないこと）まで確かめる。"""
+        d, reason = self.decision(p)
+        self.assertEqual(d, "deny")
+        self.assertIn("含まれる", reason)
+        self.assertNotIn("評価できない", reason)
+        self.assertNoTerm(reason)
+
     def silent(self, p):
         self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
 
@@ -842,6 +925,55 @@ class Gate(Base):
         d, reason = self.decision(self.hook(GATE, self.bash_payload("git push origin main")))
         self.assertEqual(d, "deny")
         self.assertIn("含まれる", reason)
+
+    def test_gate_scans_compressed_files_in_unpushed_commits(self):
+        self.ready()
+        (self.root / "report.docx").write_bytes(make_zip({"word/document.xml": f"<w:t>{FAKE}</w:t>".encode()}))
+        git(self.root, "add", "report.docx")
+        git(self.root, "commit", "-q", "-m", "doc")
+        d, reason = self.decision(self.hook(GATE, self.bash_payload("git push --no-verify origin main")))
+        self.assertEqual(d, "deny")
+        self.assertIn("含まれる", reason)
+
+    def test_gate_scans_ref_name_typed_in_command(self):
+        self.ready()
+        d, reason = self.decision(self.hook(GATE, self.bash_payload(f"git push --no-verify origin HEAD:refs/heads/{FAKE}-fix")))
+        self.assertEqual(d, "deny")
+        self.assertIn("含まれる", reason)
+
+    def test_gate_scans_ref_names_and_tag_bodies_regardless_of_command(self):
+        self.ready()
+        cmd = lambda c: self.hook(GATE, self.bash_payload(c))      # noqa: E731
+        self.silent(cmd("git push --no-verify origin main"))           # 対照: 何も無ければ通す
+        git(self.root, "tag", "-a", "v1", "-m", f"release {FAKE}")      # (1) 公開済みの commit の注釈付き tag の本文
+        self.assertDeniedByTerm(cmd("git push --no-verify origin v1"))
+        git(self.root, "tag", "-d", "v1")
+        git(self.root, "tag", f"{FAKE}-t")                              # (2) 名前に語のある軽量 tag
+        self.assertDeniedByTerm(cmd("git push --no-verify --tags"))
+        git(self.root, "tag", "-d", f"{FAKE}-t")
+        git(self.root, "branch", f"{FAKE}-b")                           # (3) remote を追う ref の無い branch
+        self.assertDeniedByTerm(cmd("git push --no-verify --all"))
+        self.assertDeniedByTerm(cmd("git push --no-verify --mirror"))   # (4)
+        git(self.root, "branch", "-D", f"{FAKE}-b")
+        (self.root / "README.md").write_text(f"wip {FAKE}\n", encoding="utf-8")   # (5) stash
+        git(self.root, "stash", "-q")
+        self.assertDeniedByTerm(cmd("git push --no-verify --mirror"))
+        git(self.root, "stash", "drop", "-q")
+        git(self.root, "update-ref", f"refs/notes/{FAKE}", "HEAD")      # (6) 独自の ref の名前
+        self.assertDeniedByTerm(cmd("git push --no-verify --mirror"))
+        git(self.root, "update-ref", "-d", f"refs/notes/{FAKE}")
+        self.silent(cmd("git push --no-verify origin main"))
+
+    def test_scan_unpushed_limits_are_call_wide(self):
+        self.write_cfg()
+        for n in ("a", "b"):
+            (self.root / f"{n}.zip").write_bytes(make_zip({f"{n}.txt": b"x" * 600}))
+            git(self.root, "add", f"{n}.zip")
+            git(self.root, "commit", "-q", "-m", n)
+        code, _ = lt().scan_unpushed_core(self.root, limits=(1000, 10000))
+        self.assertEqual(code, lt().BAD)
+        code, _ = lt().scan_unpushed_core(self.root)
+        self.assertEqual(code, lt().OK)
 
     def test_gate_denies_when_hook_input_is_not_json(self):
         self.write_cfg()
