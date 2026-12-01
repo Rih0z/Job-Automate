@@ -2,7 +2,7 @@
 
 端末ローカルの監査・テスト対象（gitignore した .claude/local-targets.json）の名前が push されるのを、
 git の pre-push hook で止める仕組みを確かめる。名前・パスはすべて架空のものだけを使う。
-対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 83 件）。
+対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 84 件）。
 実行: python .claude/hooks/test_local_targets.py
 """
 import atexit
@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "local_targets.py"
 ENTRY = HERE / "git-pre-push-local-targets.sh"
 GATE = HERE / "pre-git-local-targets-gate.sh"
+GITHOOKS_PRE_PUSH = HERE.parents[1] / ".githooks" / "pre-push"
 SESSION = HERE / "session-start-local-targets.sh"
 sys.path.insert(0, str(HERE))
 
@@ -325,6 +326,16 @@ class PureFunctions(unittest.TestCase):
     def test_scan_blob_pdf_streams_by_filter_and_cp932_entry_names(self):
         CE = lt().CannotEvaluate
         self.assertTrue(self.scan(pdf_with_stream("FlateDecode", zlib.compress(b"(Proj_x1)")))[0])
+        form = pdf_with_stream("FlateDecode", zlib.compress(b"BT (Proj_x1) Tj ET"),
+                               "/Type /XObject /Subtype /Form /Resources << /Font << /F1 5 0 R >> >> ")
+        self.assertEqual(self.scan(form, "a.pdf")[0], ["圧縮 file a.pdf の中に Proj_x1"])   # 2 段の入れ子の辞書
+        with self.assertRaises(CE):                              # 辞書の << が閉じない（>> に対応する << が無い）
+            self.scan(b"%PDF-1.4\n1 0 obj\n /Length 9 /Filter /FlateDecode >>\nstream\n"
+                      + zlib.compress(b"(Proj_x1)") + b"\nendstream\nendobj\n")
+        payload = zlib.compress(b"BT (Proj_x1) Tj ET")
+        misread = (f"%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode /Title (a << b) /Length {len(payload)} >>\nstream\n"
+                   .encode() + payload + b"\nendstream\nendobj\n")
+        self.assertEqual(self.scan(misread, "m.pdf")[0], ["圧縮 file m.pdf の中に Proj_x1"])   # zlib の保険
         hits, _, _ = self.scan(pdf_with_stream("DCTDecode", zlib.compress(b"Proj_x1")))
         self.assertEqual(hits, [])                              # 画像の filter は受け入れる（止めず、検出もしない）
         for label, data in {"ASCII85": pdf_with_stream("ASCII85Decode", b"<~abc~>"),
@@ -467,6 +478,7 @@ class PureFunctions(unittest.TestCase):
         self.assertEqual(d(True, "#!/bin/sh\npython x/local_targets.py githook pre-push \"$@\"\n", entry), "chained")
         self.assertEqual(d(True, "#!/bin/sh\necho other\n", entry), "not-chained")
         self.assertEqual(d(True, None, entry), "not-chained")
+        self.assertEqual(d(True, '#!/bin/sh\nbash "$X/.claude/hooks/git-pre-push-local-targets.sh" "$@"\n', entry), "chained")
 
 
 # ---------- ensure ----------
@@ -819,6 +831,74 @@ class HookStatus(Base):
         before = self.remote_ref("refs/heads/main")
         self.commit("a.md", f"x {FAKE}\n")
         self.assertBlockedByTerm(self.push("origin", "main"), before)
+
+
+class GithooksChain(Base):
+    """この repo の .githooks/pre-push が、CR-91 の検査と local-targets の両方を同じ stdin で呼ぶこと。"""
+
+    def setUp(self):
+        super().setUp()
+        hooks = self.root / ".githooks"
+        hooks.mkdir()
+        shutil.copy2(GITHOOKS_PRE_PUSH, hooks / "pre-push")
+        (hooks / "pre-commit").write_text(           # CR-91 の検査の代わりの stub
+            '#!/usr/bin/env bash\ncat > "$STUB_STDIN_FILE"\nexit "${STUB_RC:-0}"\n', encoding="utf-8", newline="\n")
+        for f in ("pre-push", "pre-commit"):
+            os.chmod(hooks / f, 0o755)
+        git(self.root, "config", "core.hooksPath", ".githooks")
+        self.stub_in = self.tmp / "stub_in.txt"
+        self.write_cfg()
+        self.before = self.remote_ref("refs/heads/main")
+
+    def chain_push(self, *args, rc=0):
+        if self.stub_in.exists():
+            self.stub_in.unlink()
+        return self.push(*args, env={"STUB_STDIN_FILE": str(self.stub_in), "STUB_RC": str(rc)})
+
+    def test_githooks_pre_push_runs_both_checks_with_same_stdin(self):
+        entry = self.root / ".claude" / "hooks" / ENTRY.name
+        # (1) 語つきの push は local-targets で止まり、stub も同じ ref の行を受ける
+        self.commit("a.md", f"x {FAKE}\n")
+        head = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        p = self.chain_push("origin", "main")
+        self.assertBlockedByTerm(p, self.before)
+        self.assertEqual(self.stub_in.read_text(encoding="utf-8"),
+                         f"refs/heads/main {head} refs/heads/main {self.before}\n")   # 最後の行にも改行
+        # (2) stub が 1 を返しても local-targets も動く（短絡しない）: 語つきの commit で対象名の理由が出る
+        p = self.chain_push("origin", "main", rc=1)
+        self.assertBlockedByTerm(p, self.before)
+        git(self.root, "reset", "-q", "--hard", "HEAD~1")
+        # (2') きれいな push で stub が 1 を返すと止まる
+        self.commit("b.md", "clean\n")
+        self.assertBlocked(self.chain_push("origin", "main", rc=1), self.before)
+        # (4) hook-status は 0
+        self.assertEqual(self.cli("hook-status").returncode, 0)
+        # (3) きれいな push で stub が 0 なら通る
+        p = self.chain_push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.before = self.remote_ref("refs/heads/main")
+        self.assertEqual(self.before, git(self.root, "rev-parse", "HEAD").stdout.strip())
+        # (7) 送るものが無い push（stdin 0 行）は通り、stub が受けた stdin は空
+        p = self.chain_push("--all", "origin")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.stub_in.read_text(encoding="utf-8"), "")
+        # (8) 入口を CRLF にしても対象名で止まる
+        entry.write_bytes(entry.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.commit("c.md", f"x {FAKE}\n")
+        self.assertBlockedByTerm(self.chain_push("origin", "main"), self.before)
+        git(self.root, "reset", "-q", "--hard", "HEAD~1")
+        # (5) 設定ファイルがあり入口を消すと止まる
+        entry.unlink()
+        self.commit("d.md", "clean\n")
+        p = self.chain_push("origin", "main")
+        self.assertBlocked(p, self.before)
+        self.assertIn("入口", p.stderr)
+        self.assertIn("見つからない", p.stderr)
+        # (6) 設定ファイルも入口も無ければ、stub が 0 なら通る
+        self.cfg_path.unlink()
+        p = self.chain_push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.remote_ref("refs/heads/main"), git(self.root, "rev-parse", "HEAD").stdout.strip())
 
 
 # ---------- 補助の gate（PreToolUse） ----------

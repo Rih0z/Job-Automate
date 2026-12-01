@@ -2361,14 +2361,15 @@
       "id": "local-targets",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "端末ローカルの監査・テスト対象: 実在のリポジトリの絶対パスと commit に入れてはいけない語を gitignore した .claude/local-targets.json（形は local-targets.example.json）にだけ書き、local_targets.py list で自動の監査・テストのループに渡す。SessionStart の hook が .gitignore の行と雛形を作り、未設定なら利用者に聞くよう促す。PreToolUse の hook が git commit・push の前に、追加行・file 名・commit メッセージ・未 push の commit を対象のパスの変種・名前・private_terms と照合して止める（評価できない時も止める fail-closed）。出力の語は伏せ字にする。",
+      "summary": "端末ローカルの監査・テスト対象: 実在のリポジトリの絶対パスと commit に入れてはいけない語を gitignore した .claude/local-targets.json（形は local-targets.example.json）にだけ書き、local_targets.py list で自動の監査・テストのループに渡す。SessionStart の hook が .gitignore の行と雛形と git の pre-push の hook を用意し、未設定なら利用者に聞くよう促す。git の pre-push の hook（入口 git-pre-push-local-targets.sh）が、送る範囲の commit メッセージ・差分の追加行（UTF-8・UTF-16・cp932 のバイト列）・file 名・ref の名前・注釈付き tag の本文・圧縮された file（zip・gzip・bz2・xz・PDF の stream）の中身を、対象のパスの変種・名前・private_terms と照合して止める（評価できない時も止める fail-closed）。PreToolUse の hook は、git の hook が効いていない時と、hook を飛ばす書き方の push の時に、未 push の範囲を同じ芯で照合する補助の gate。出力の語は伏せ字にする。",
       "applies_to": [
-        ".claude/hooks/local_targets.py（CLI: ensure・list・scan-commit・scan-push・hook）",
-        ".claude/hooks/pre-git-local-targets-gate.sh・session-start-local-targets.sh",
+        ".claude/hooks/local_targets.py（CLI: ensure・list・githook pre-push・hook-status・scan-unpushed・hook session-start・hook pre-git）",
+        ".claude/hooks/git-pre-push-local-targets.sh（git の pre-push の入口）・pre-git-local-targets-gate.sh・session-start-local-targets.sh",
         "CLAUDE.md アップロードポリシー（端末ローカルの監査・テスト対象の例外）"
       ],
       "files": [
         ".claude/hooks/local_targets.py",
+        ".claude/hooks/git-pre-push-local-targets.sh",
         ".claude/hooks/pre-git-local-targets-gate.sh",
         ".claude/hooks/session-start-local-targets.sh",
         ".claude/hooks/test_local_targets.py",
@@ -2379,13 +2380,17 @@
       "soft_depends_on": [
         "claude-md-upload-policy"
       ],
-      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は SKILL.md の Step 8）。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
-      "history": "2026-11-28: 新設（CR-74・KH-0013）。",
+      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash、timeout 60）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は SKILL.md の Step 8）。git の pre-push の hook は local_targets.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-push に入口を置く。移植先が core.hooksPath を設定している時は ensure は書き込まず、その hooks の pre-push から入口を呼ぶ 1 行を足す（呼ぶまで hook-status が 0 以外を返し、補助の gate が全件で照合する）。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
+      "history": "2026-11-28: 新設（CR-74・KH-0013）。 2026-12-01: v4（CR-74）。照合の主体を PreToolUse から git の pre-push の hook に移し、入口 git-pre-push-local-targets.sh を files に足した。圧縮された file・UTF-16・cp932 の照合と hook-status を足した。",
       "target_contract": {
         "when_selected": [
           {
             "type": "file_exists",
             "path": ".claude/hooks/local_targets.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/git-pre-push-local-targets.sh"
           },
           {
             "type": "file_exists",
@@ -2409,6 +2414,10 @@
           {
             "type": "file_absent",
             "path": ".claude/hooks/local_targets.py"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/git-pre-push-local-targets.sh"
           },
           {
             "type": "file_absent",

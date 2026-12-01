@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-01 (1.8.8): 由来台帳の `local-targets` を v4 に合わせた（CR-74）。照合の主体を git の pre-push の hook に移し、入口 `.claude/hooks/git-pre-push-local-targets.sh` を files[] と target_contract（when_selected・when_unselected）に足した。Step 8 に、git の hook の入れ方（`local_targets.py ensure`、`core.hooksPath` がある時はその pre-push から入口を呼ぶ）と `hook-status` の確かめ方を足し、PreToolUse の timeout を 60 にした。`local-targets` を選んだ移植先は、再同期で入口の file が増え、契約の検査（C11 の後の target_contract）で入口の有無を見られる。
 - 2026-11-30 (1.8.7): 由来台帳の `shared-review-conflict-policy` の applies_to に段 2 で共通の 1 行を置いた skill と docs/slide-creation-kit.md を足し、`slide-creation-kit`・`domain-skills-group`・`skill-source-verification-scan`・`issue-lifecycle` に soft_depends_on（shared-review-conflict-policy）と参照の 1 文の note を足した（CR-81 の段 2）。移植済みの対象は、再同期で slide 系・thumbnail-generation・source-verification-scan・issue-lifecycle-tracking の回数の上限が無くなり、docs/slide-creation-kit.md の貼る断片も変わる。
 - 2026-11-29 (1.8.6): 由来台帳の `shared-review-conflict-policy` の applies_to に single-session-tdd と review-gate の共通の 1 行を足し、`skill-single-session-tdd` に soft_depends_on（shared-review-conflict-policy）と参照の 1 文の note を足した（CR-81 の段 1。不合格の後の進め方を、回数でなく収束の兆候で決める共通の規則にした）。
 - 2026-11-29 (1.8.5): 由来台帳に要素 `docs-portal-kit`（author-preference。CR-79。docs を入口の index.html とタブのページと用語解説として JSON から作る skill `docs-portal-html` と `docs/docs-portal-kit.md`）を足した。既定では非採用。既に選択記録（`.claude/harness-selection.json`）を持つ移植先は、全要素の網羅の検査（C11）を通すために、`docs-portal-kit` を `selected: false`（使う時は true）で足す。1.8.4 の `local-targets` と合わせて 2 要素を足す。

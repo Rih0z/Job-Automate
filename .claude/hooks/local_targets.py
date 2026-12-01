@@ -310,16 +310,39 @@ def _pdf_int(dic, key, default):
     return int(m.group(1)) if m else default
 
 
+def _pdf_dict_before(data, close_end):
+    """data[close_end-2:close_end] の >> に対応する << を、<< と >> の数を数えて遡って探す。辞書の中身のバイト列。"""
+    depth, i = 0, close_end
+    while i >= 2:
+        two = data[i - 2:i]
+        if two == b">>":
+            depth += 1
+            i -= 2
+        elif two == b"<<":
+            depth -= 1
+            if depth == 0:
+                return data[i:close_end - 2]
+            i -= 2
+        else:
+            i -= 1
+    return None
+
+
 def _pdf_streams(data):
-    """(辞書のバイト列, stream の中身) の列。"""
-    # 辞書の中に 1 段の入れ子（/DecodeParms << ... >> など）を許す
-    pat = rb"<<((?:(?!<<|>>).|<<(?:(?!<<|>>).)*>>)*)>>\s*stream\r?\n"
-    for m in re.finditer(pat, data, flags=re.DOTALL):
+    """(辞書のバイト列, stream の中身) の列。辞書は stream の行の直前の >> から遡って読む（入れ子の深さを問わない）。
+    endstream でない stream の行の辞書を読めなければ CannotEvaluate（読めた数と stream の数を合わせる）。"""
+    for m in re.finditer(rb"(?<!end)stream\r?\n", data):
+        j = m.start()
+        while j > 0 and data[j - 1:j] in b" \t\r\n":
+            j -= 1
+        dic = _pdf_dict_before(data, j) if data[j - 2:j] == b">>" else None
+        if dic is None:
+            raise CannotEvaluate("辞書を読めない PDF の stream")
         start = m.end()
         end = data.find(b"endstream", start)
         if end == -1:
             raise CannotEvaluate("壊れた PDF の stream")
-        yield m.group(1), data[start:end]
+        yield dic, data[start:end]
 
 
 def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
@@ -387,14 +410,22 @@ def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
     add(find_hits_bytes([data], terms))
     for dic, payload in _pdf_streams(data):
         filters = re.findall(rb"/(\w+)", (re.search(rb"/Filter\s*(\[[^\]]*\]|/\w+)", dic) or [b"", b""])[1])
-        if not filters:
-            continue                                   # 圧縮されていない stream は本体の照合で見ている
         if any(f in IMAGE_FILTERS for f in filters):
-            continue                                   # 画像の符号化は受け入れる形
+            continue                                   # 画像の符号化は受け入れる形（zlib の保険も当てない）
+        try:                                           # 保険: 辞書の読み違えで FlateDecode を見落としても中身を照合する
+            content = _decompress(payload, "flate", remaining_bytes - used, name)
+        except CannotEvaluate:
+            content = None
+        if content is not None:
+            used += len(content)                       # 1 回だけ数え、FlateDecode の規則でもこの結果を使う
+        if not filters:
+            if content is not None:
+                add(find_hits_bytes([content], terms))
+            continue                                   # 圧縮されていない stream は本体の照合で見ている
         if filters != [b"FlateDecode"]:
             raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
-        content = _decompress(payload, "flate", remaining_bytes - used, name)
-        used += len(content)
+        if content is None:
+            content = _decompress(payload, "flate", remaining_bytes - used, name)   # 失敗の理由を CannotEvaluate で送る
         parms = re.search(rb"/DecodeParms\s*(<<.*?>>|\[)", dic, flags=re.DOTALL)
         if parms:
             if parms.group(1) == b"[":
@@ -480,7 +511,8 @@ def _lf(text):
 def hook_install_decision(hooks_path_set, existing_text, entry_text):
     existing_text = _lf(existing_text)
     if hooks_path_set:
-        return "chained" if existing_text and "local_targets.py" in existing_text else "not-chained"
+        ok = existing_text and ("local_targets.py" in existing_text or "git-pre-push-local-targets.sh" in existing_text)
+        return "chained" if ok else "not-chained"
     if existing_text is None:
         return "install"
     if MARK in existing_text:
@@ -769,14 +801,48 @@ def githook_core(cwd, remote, stdin_text, limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)
     return (HIT, hits) if hits else (OK, [])
 
 
+def _cat_blobs(root, items):
+    """[(sha, path)] の blob の中身を、git cat-file --batch の 1 つの process で 1 件ずつ読んで (sha, path, data) を返す。
+    1 件書いて 1 件読むので、pipe が詰まらない。読めない blob は CannotEvaluate。"""
+    if not items:
+        return
+    try:
+        p = subprocess.Popen(["git", "-c", "core.quotepath=false", "cat-file", "--batch"], cwd=str(root),
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except (OSError, ValueError) as e:
+        raise GitError(f"git を起動できない（{type(e).__name__}）")
+    try:
+        for sha, path in items:
+            p.stdin.write(sha.encode("ascii") + b"\n")
+            p.stdin.flush()
+            header = p.stdout.readline().split()
+            if len(header) != 3 or header[1] != b"blob":
+                raise CannotEvaluate(f"blob を読めない（{path}）")
+            size = int(header[2])
+            data = p.stdout.read(size)
+            p.stdout.read(1)                                   # 中身の後の改行
+            if len(data) != size:
+                raise CannotEvaluate(f"blob を読めない（{path}）")
+            yield sha, path, data
+    finally:
+        try:
+            p.stdin.close()
+        except OSError:
+            pass
+        p.stdout.close()
+        p.wait()
+
+
 def _scan_blobs(root, rng, terms, state, seen):
     """範囲の blob を scan_blob で照合する。state は [残りのバイト数, 残りの entry 数]。CannotEvaluate はそのまま送る。"""
     found = []
+    todo = []
     for sha, path in _range_blobs(root, rng):
         if sha in seen:
             continue
         seen.add(sha)
-        data, _ = run_git_bytes(root, ["cat-file", "blob", sha])
+        todo.append((sha, path))
+    for sha, path, data in _cat_blobs(root, todo):
         if blob_kind(data) is None:
             continue
         hits, used, count = scan_blob(data, path, terms, state[0], state[1])
@@ -821,13 +887,14 @@ def scan_unpushed_core(root, command="", limits=(MAX_EXPAND_BYTES, MAX_ENTRIES))
         if name.startswith("refs/tags/") and kind == "tag":
             body, _ = run_git(mroot, ["cat-file", "-p", sha])
             bodies += body.splitlines()
-    shas = _dedupe([sha for _, sha, _ in refs])
     sources = [("ref の名前", names), ("tag の本文", bodies), ("コマンド", command.splitlines())]
     state = list(limits)
     seen = set()
     blob_hits = []
-    if shas:
-        ranges = [[*shas, "--not", f"--remotes={r}"] for r in remotes] or [shas]
+    if refs:
+        # sha を並べず、refs/remotes/ を除く全部の local の ref を指す（ref の数が多くてもコマンド行が伸びない）
+        every = ["--exclude=refs/remotes/*", "--all"]
+        ranges = [[*every, "--not", f"--remotes={r}"] for r in remotes] or [every]
         try:
             for rng in ranges:
                 sources += _range_sources(mroot, rng)

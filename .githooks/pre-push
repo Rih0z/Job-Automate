@@ -1,3 +1,39 @@
 #!/usr/bin/env bash
-# skill のレビューの gate（git の pre-push の入口）。処理は pre-commit の file に任せる（CR-91）。
-exec bash "$(dirname "$0")/pre-commit" --kind=pre-push "$@"
+# git の pre-push の入口。skill のレビューの gate（CR-91。処理は pre-commit の file）と、端末ローカルの対象名の照合
+# （local-targets。CR-74・KH-0013）の両方を呼ぶ。
+# 送る ref の行（stdin）を一度だけ読み、両方に同じ行を渡す（行が 1 つ以上ある時は最後の行にも改行を付け、行が無い時は何も渡さない）。
+# 両方とも必ず実行し（片方が止めても、もう片方の理由も出す）、どちらかが 0 以外なら止める。
+# local-targets の入口は main の作業ツリー（common dir の親）の .claude/hooks/git-pre-push-local-targets.sh。CRLF で checkout
+# されていても動くよう、本文から CR を取り除いて bash -c で実行する（入口は自分の位置に頼らず、common dir から本体を探す）。
+# main の作業ツリーに .claude/local-targets.json があるのに入口が見つからない・読めない時は止める。どちらも無い clone では飛ばす。
+# git の hook を外す・弱める操作（--no-verify・core.hooksPath の変更）はしない（AGENTS.md・CLAUDE.md の KH-0013）。
+set -uo pipefail
+HERE="$(dirname "$0")"
+IN="$(cat)"
+feed() { if [[ -n "$IN" ]]; then printf '%s\n' "$IN"; fi; }
+rc=0
+
+feed | bash "$HERE/pre-commit" --kind=pre-push "$@" || rc=1
+
+LTPFX="[local-targets] "
+COMMON="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || COMMON=""
+if [[ -z "$COMMON" ]]; then
+  echo "${LTPFX}評価できないため push を止めた: git の common dir が分からない" >&2
+  exit 1
+fi
+MAIN="$(dirname "$COMMON")"
+LT="$MAIN/.claude/hooks/git-pre-push-local-targets.sh"
+CFG="$MAIN/.claude/local-targets.json"
+if [[ -f "$LT" && -r "$LT" ]]; then
+  BODY="$(tr -d '\r' < "$LT" 2>/dev/null)" || BODY=""
+  if [[ -z "$BODY" ]]; then
+    echo "${LTPFX}評価できないため push を止めた: 入口 .claude/hooks/git-pre-push-local-targets.sh が読めない" >&2
+    rc=1
+  else
+    feed | bash -c "$BODY" git-pre-push-local-targets "$@" || rc=1
+  fi
+elif [[ -f "$CFG" ]]; then
+  echo "${LTPFX}評価できないため push を止めた: 入口 .claude/hooks/git-pre-push-local-targets.sh が見つからない・読めない（.claude/local-targets.json はある）" >&2
+  rc=1
+fi
+exit $rc
