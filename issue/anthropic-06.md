@@ -1,7 +1,7 @@
 # 改善前後を比較できる行動評価を用意する
 
 優先度 P1
-長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 25）
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 24）
 
 ## 現状と問題
 

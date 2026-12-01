@@ -37,7 +37,7 @@
       "id": "KH-0003",
       "added": "2026-11-11",
       "source": "user",
-      "statement": "同じ session で続けるか、区切るか、引継ぎメモを書くかは .claude/session-boundary.json の判定表を上から順に当てはめて決め、後始末や同じ作業の続きでは引継ぎメモを作らない。",
+      "statement": "同じ session で続けるか、区切るか、引継ぎメモを書くかは .claude/session-boundary.json の判定表を上から順に当てはめて決め、後始末や同じ作業の続きでは引継ぎメモを作らない（利用者が常時の指示で引継ぎを頼んだ時〈判定表 R1〉を除く）。",
       "why": "区切りの判定をせずに毎回引継ぎメモを作り、残ったメモが増えるのを防ぐため。",
       "reflect_to": [
         {
@@ -114,11 +114,12 @@
       "id": "KH-0007",
       "added": "2026-11-11",
       "source": "user",
-      "statement": "長時間の作業の進捗と次の一手は、対象の issue があればその issue に書き、handoff（引継ぎメモ）は作らない。",
-      "why": "進捗の置き場が handoff だと、issue が閉じても handoff を消せずに残るため。",
+      "statement": "課題は 1 件ずつ解決する（1 つの session が同時に着手するのは 1 件）。進捗と次の一手は課題に書き、課題を 1 件終えた時と途中で区切る時は、次の session 向けの引継ぎ資料を作る。作る側は session ごとに 1 件のファイルを上書きして保ち（未受領の handoff は done で消せないため）、frontmatter の issue: に次に取り組む課題の <パス>#<id> か none を書く。受け取った側が done で消す。",
+      "why": "2026-12-01 の利用者の指示『issue ha hitotuzutu kaiketusite ihkitugi siryou wo tukurukoto』と、判断項目への答え『a de susumete』による（CR-97）。以前の依頼『handoff が残らないようにする』（旧: issue があれば handoff を作らない）は、作る側が session ごとに 1 件を上書きし、受け取った側が done で消すことで守る。",
       "reflect_to": [
         {
-          "path": "CLAUDE.md"
+          "path": "CLAUDE.md",
+          "must_contain": "課題は 1 件ずつ解決し"
         },
         {
           "path": ".claude/session-boundary.json"

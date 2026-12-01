@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-11-28",
+  "updated": "2026-11-30",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -815,7 +815,11 @@
             "path": "issues"
           }
         ]
-      }
+      },
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
     },
     {
       "id": "close-verification-4-steps",
@@ -922,7 +926,7 @@
       "id": "issue-tracker",
       "kind": "asset",
       "provenance": "author-preference",
-      "summary": "起票の前に関連 issue を探して重複を避ける issue_tracker.py（issue-lifecycle-tracking skill の scripts/）と設定 .claude/issue-tracker.json: related（題名 0.7・本文 0.3 の語の含有で並べる。gate しない）・request（利用者の要望の原文を issue に残す）・merge（重複を統合し merged_dir へ移す）・check-new（新規の issue に「関連:」欄、新規の JSON finding に related があるかを commit 前に検査）・triage（棚卸しの候補: 優先度順・前提が崩れた候補・確認が古い・欄の欠け・重複の候補。読み取り専用）。",
+      "summary": "起票の前に関連 issue を探して重複を避ける issue_tracker.py（issue-lifecycle-tracking skill の scripts/）と設定 .claude/issue-tracker.json: related（題名 0.7・本文 0.3 の語の含有で並べる。gate しない）・request（利用者の要望の原文を issue に残す）・merge（重複を統合し merged_dir へ移す）・check-new（新規の issue に相対パスの「関連:」欄と合格の条件の節、新規の JSON finding に <パス>#<id> の related と acceptance があるかを commit 前に検査）・triage（棚卸しの候補: 優先度順・前提が崩れた候補・確認が古い・欄の欠け・重複の候補。読み取り専用）。",
       "applies_to": [
         "operational-knowhow.md 起票前の関連 issue の確認と「関連:」欄",
         "issue-lifecycle-tracking SKILL.md 起票の手順",
@@ -1002,9 +1006,9 @@
       "id": "claude-md-user-request-rule",
       "kind": "claude-md-section",
       "provenance": "author-preference",
-      "summary": "CLAUDE.md『応答ルール』の要望の扱い: 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue に request で原文を残し、今後も守る決まりなら knowhow.json に入れて反映し、1 回きりで関係する issue も無ければ記録せず、完了報告に『要望の反映先』を書く。discovery-log の drain の 3 つ目（決まりとして KH に登録し status: knowhow）と、CR を足す時の related の確認もこの要素に含む。",
+      "summary": "CLAUDE.md『応答ルール』の要望の扱い: 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue に request で原文を残し、今後も守る決まりなら knowhow.json に入れて反映し、1 回きりで関係する issue も無ければ記録せず、完了報告に『要望の反映先』を書く。discovery-log の drain の 3 つ目（決まりとして KH に登録し status: knowhow）と、CR を足す時の related の確認、課題に合格の条件と関連の相対パスを書く 1 行（KH-0005・KH-0018）もこの要素に含む。",
       "applies_to": [
-        "CLAUDE.md 応答ルール（利用者の新しい要望の扱い・discovery-log の drain）"
+        "CLAUDE.md 応答ルール（利用者の新しい要望の扱い・課題の合格の条件と関連の相対パス・discovery-log の drain）"
       ],
       "rubric_items": [],
       "depends_on": [
@@ -1307,10 +1311,17 @@
       "provenance": "author-preference",
       "summary": "審査・採点で採点基準と対象が食い違った時の矛盾の型と、例外（対象の種類ごとの観点の組・N/A・除外）の作り方の共通の参照（_shared/review-conflict-policy.json）。実際に起きた矛盾と、運用で必要になった例外の型（受け持ち先が実在する active と、記録だけの candidate）を持つ。",
       "applies_to": [
-        "review-gate SKILL.md 運用ノート「観点と対象の矛盾」",
+        "review-gate SKILL.md 運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行",
         "review-skill SKILL.md 手順 5",
+        "single-session-tdd SKILL.md 独立レビューの回し方の共通の 1 行",
         "skills-audit references/criteria.md 冒頭",
-        "harness-compliance-audit SKILL.md「### 3. 統合」"
+        "harness-compliance-audit SKILL.md「### 3. 統合」",
+        "chatbot-operation-design SKILL.md 手順 4 の共通の 1 行と対応の 1 文",
+        "slide-clarity-review・slide-japanese-review・sns-square-slides・source-verification-scan SKILL.md の修正の手順の共通の 1 行と対応の 1 文",
+        "slide-composition-planner SKILL.md「エラー時」",
+        "thumbnail-generation SKILL.md「レビュー判定と戻り先」「失敗時の判定と対処」",
+        "issue-lifecycle-tracking references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」",
+        "docs/slide-creation-kit.md「6. 修正のルール」と「そのまま貼れるルール」"
       ],
       "files": [
         ".claude/skills/_shared/review-conflict-policy.json"
@@ -1537,7 +1548,11 @@
       "depends_on": [
         "skill-review-gate",
         "skill-test-first-development"
-      ]
+      ],
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "不合格の後の進め方は、loop_policy を指す共通の 1 行（参照の 1 文）で書く。shared-review-conflict-policy を選ばない移植先でも混入と数えない（括弧の中の中立の文『不合格なら修正して再レビューする。回数で止めない』で動く）。2026-11-29 に足した（CR-81 の段 1）。"
     },
     {
       "id": "skill-three-agent-tdd-workflow",
@@ -1603,7 +1618,11 @@
         "source-verification-scan"
       ],
       "rubric_items": [],
-      "depends_on": []
+      "depends_on": [],
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
     },
     {
       "id": "skill-multi-tenant-template-injector",
@@ -1757,9 +1776,10 @@
       "rubric_items": [],
       "depends_on": [],
       "soft_depends_on": [
-        "shared-review-rubrics"
+        "shared-review-rubrics",
+        "shared-review-conflict-policy"
       ],
-      "note": "review-* / research-deliverable-review を選ぶ時は shared-review-rubrics が必須（各 SKILL.md が .claude/skills/_shared/review-rubrics.yaml を参照する）"
+      "note": "review-* / research-deliverable-review を選ぶ時は shared-review-rubrics が必須（各 SKILL.md が .claude/skills/_shared/review-rubrics.yaml を参照する）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
     },
     {
       "id": "slide-creation-kit",
@@ -1788,9 +1808,10 @@
       "depends_on": [],
       "soft_depends_on": [
         "shared-review-rubrics",
-        "skill-stop-ai-slop-jp"
+        "skill-stop-ai-slop-jp",
+        "shared-review-conflict-policy"
       ],
-      "note": "選んだ時は、docs/slide-creation-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。"
+      "note": "選んだ時は、docs/slide-creation-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
     },
     {
       "id": "article-html-kit",

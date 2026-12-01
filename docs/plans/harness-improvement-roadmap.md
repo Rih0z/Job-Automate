@@ -8,8 +8,8 @@
 
 ## 次の一手
 
-- 今すぐ着手できるのは 1 位〜10 位（工程 1）。4 位（CR-34）は 1 位・3 位と触るファイルが重ならないので並行してよい。1 位（CR-74）と 3 位（CR-91）はどちらも git の hook と settings.json の登録を差し替えるので、続けて行う。CR-96（課題の合格の条件と関連の相対パス）は 2026-12-01 に終えた。
-- 利用者の確認を待っているもの: CR-97 の方針（1 件ごとに引継ぎ資料を作るか）、CR-80 の commit の作者のメールの値、CR-79 の案の採否、CR-27 の実施の範囲、CR-11 の claude.ai へ配布するか。
+- 今すぐ着手できるのは 1 位〜10 位（工程 1）。4 位（CR-34）は 1 位・3 位と触るファイルが重ならないので並行してよい。1 位（CR-74）と 3 位（CR-91）はどちらも git の hook と settings.json の登録を差し替えるので、続けて行う。CR-96（課題の合格の条件と関連の相対パス）と CR-97（課題を 1 件ずつ解決し、終えるたびに引継ぎ資料を作る決まり）は 2026-12-01 に終えた。
+- 利用者の確認を待っているもの: CR-80 の commit の作者のメールの値、CR-79 の案の採否、CR-27 の実施の範囲、CR-11 の claude.ai へ配布するか。
 - 工程 2 の先頭の CR-92 は、設計とレビューだけで、実装はしない。
 
 ## 順位の決め方
@@ -55,61 +55,60 @@
 | 10 | issue/anthropic-05 | 公式ソースの更新を、どのレビュー経路でも同じに扱う | P2 | 1 |  | CR-34・CR-45（票の完了条件『Windows・Linux・macOS で一致』は CR-45 で満たす） |
 | 11 | CR-92 | 規則を場面で選んで再利用する仕組みの設計（実装は設計ゲートの後） | P1 | 2 |  | CR-78・CR-82・CR-74 がこの設計に合わせる |
 | 12 | CR-77 | 課題の置き場（issue/ と台帳）を 1 つに寄せる | P2 | 2 |  | CR-72〜CR-74 の詳しい計画の置き場をこの決定で決める（台帳の note） |
-| 13 | CR-97 | 課題を 1 件ずつ解決し引継ぎ資料を作る指示と、KH-0007・session-boundary の R3 との食い違い（利用者の判断待ち） | P2 | 2 |  | CR-96・CR-77 |
-| 14 | issue/anthropic-03 | 公式原則の変更を、既存のレビュー記録に反映する | P1 | 2 |  | issue/anthropic-08 の先行課題 |
-| 15 | issue/anthropic-08 | 一括監査を中断から再開し、改善の前後を比べる | P2 | 2 | issue/anthropic-03 | CR-72 が再開の形（manifest）を使う |
-| 16 | CR-72 | clone した直後に、対象全体を公式原則ごとに監査する入口 | P1 | 2 | CR-34・CR-77 | issue/anthropic-08 |
-| 17 | CR-73 | 監査の結果を、対象側に原則ごとの課題と改善計画として残す | P1 | 2 | CR-72 |  |
-| 18 | CR-44 | 移植の契約を、移植先の配置の規則に合わせて判定できるようにする | P1 | 2 |  | CR-41・CR-05 |
-| 19 | CR-41 | モデル選択の方針の移植の判定を直す | P1 | 2 |  | CR-44 |
-| 20 | CR-54 | rubric の判定で、opt-out の記録の扱いを直す（CR-47・CR-52 と同時に直して、再レビューを 1 回で済ませる） | P1 | 2 |  | CR-47・CR-52 |
-| 21 | CR-47 | agent-harness-bootstrap の Step 0 の適用範囲を 1 つに決める | P1 | 2 |  | CR-54・CR-52 |
-| 22 | CR-52 | agent-harness-bootstrap の更新履歴の並び順（使用例の前半は直った可能性が高い。確かめる） | P1 | 2 |  | CR-54・CR-47 |
-| 23 | issue/anthropic-02 | レビューの経路ごとに食い違う基準を統一する | P1 | 2 |  | CR-68 |
-| 24 | issue/anthropic-04 | ルールの変更にも使える独立レビュー | P1 | 2 |  | CR-37 |
-| 25 | issue/anthropic-06 | 改善の前後を行動で比べる評価 | P1 | 2 |  | CR-27・CR-28 |
-| 26 | CR-75 | clone の置き場の名前を自由にする（C12 の契約に触れる） | P2 | 2 |  | CR-44・CR-72 |
-| 27 | CR-66 | 採用セットを書き出す時点を、文書の間でそろえる（agent-harness-bootstrap） | P2 | 2 |  | agent-harness-bootstrap の P1 群（CR-44・CR-54・CR-47・CR-52）と再レビューをまとめる |
-| 28 | CR-50 | handoff の closed の判定を、状態ディレクトリの深さに合わせる | P2 | 2 |  | CR-44・CR-54（台帳の note: P1 群の再レビューに間に合えば一緒に直す） |
-| 29 | CR-61 | session の台帳の残りの課題 | P2 | 2 |  | agent-harness-bootstrap の P1 群と再レビューをまとめる |
-| 30 | CR-76 | README・docs に、監査から始まる移植の流れを書く | P2 | 2 | CR-72・CR-73・CR-75 | CR-74（feedback の段も流れに入る） |
-| 31 | CR-83 | review-gate の設計の観点で、何を 1 つの振る舞いと数えるかを決める | P2 | 3 |  | CR-70 |
-| 32 | CR-70 | review-gate の設計の観点を、対象の種類（profile）に合わせる | P2 | 3 |  | CR-83 |
-| 33 | CR-68 | tool・skill の数と description の基準の統一を、各 skill に反映する | P2 | 3 |  | issue/anthropic-02・CR-02 |
-| 34 | CR-78 | 文書一般の書き方の観点を定める（作業中） | P2 | 4 |  | CR-92 の設計に合わせる |
-| 35 | CR-67 | 図と文書の skill の互換化。CR-78 の段 A1 に統合済みで、完了の処理が残る | P2 | 4 |  | CR-78 |
-| 36 | CR-82 | 既存カタログを共通の形に移す。順番は tdd-practices → chatbot-operation → slide → doc-practices（CR-78 の後）→ anthropic-principles（CR-34 の後に 1 回だけ） | P2 | 4 | CR-34 | CR-78・CR-92 |
-| 37 | CR-79 | 文書の見せ方の型（入口の index とタブ） | P2 | 4 |  | CR-78 |
-| 38 | CR-37 | skill 以外の harness ファイルにレビュー記録と検査を持たせる | P3 | 5 |  | issue/anthropic-04・CR-12・CR-39 |
-| 39 | CR-12 | 工程の順序（設計 → テスト → 実装）を機械で確かめる | P2 | 5 |  | CR-37・CR-39 |
-| 40 | CR-39 | レビュー結果を自動で保存する | P3 | 5 |  | CR-37・CR-12 |
-| 41 | CR-27 | skill ごとの評価のシナリオと、skill 無しとの比較 | P3 | 5 |  | issue/anthropic-06・CR-28 |
-| 42 | CR-28 | モデルごとの試験の記録 | P3 | 5 |  | CR-27 |
-| 43 | issue/anthropic-07 | 常に読み込む指示と、用途別の手順を見直す | P2 | 5 |  |  |
-| 44 | issue/anthropic-09 | 原則の編集から影響の確認までの保守の手順を 1 つにする | P2 | 5 | issue/anthropic-02・03・04・05・06・07・08 | CR-77 |
-| 45 | CR-05 | provenance.json の大きさを減らす | P3 | 6 |  | CR-41・CR-44 |
-| 46 | CR-62 | issue_tracker.py の出力の形をそろえる | P3 | 6 |  | CR-77 |
-| 47 | CR-57 | 消した CR の番号を使い回さない | P3 | 6 |  |  |
-| 48 | CR-69 | 全 skill の再レビューで残った medium の指摘を直す | P2 | 6 |  | CR-68 |
-| 49 | CR-49 | review-skill の試験が macOS で落ちる | P2 | 6 |  |  |
-| 50 | CR-02 | description の長さを、統一した基準に合わせる | P2 | 6 |  | CR-68・CR-11・CR-29 |
-| 51 | CR-11 | frontmatter の山括弧のプレースホルダを直す | P3 | 6 |  | CR-02 |
-| 52 | CR-29 | SKILL.md の本文の日付の注記を CHANGELOG に寄せる | P3 | 6 |  | CR-02 |
-| 53 | CR-58 | three-agent-tdd-workflow を test-first-development に合わせる | P2 | 6 |  | CR-59 |
-| 54 | CR-59 | test-first-development の low の指摘を直す | P2 | 6 |  | CR-58 |
-| 55 | CR-64 | 仕様書の構成図の観点を、図の skill の正本に合わせる | P3 | 6 |  | CR-78 |
-| 56 | CR-65 | 図の HTML の検査を commit 前の hook に入れる | P3 | 6 |  |  |
-| 57 | CR-43 | home の claude-md skill の旧い handoff の規約を直す | P2 | 6 |  |  |
-| 58 | CR-93 | 課題台帳と discovery-log の書き込みに排他が無い（並行の session が追記を消しうる） | P2 | 6 | | CR-91・CR-77 |
-| 59 | CR-94 | review-gate の設計の観点に、gate の閉じ方（fail-closed / fail-open）を問う観点が無い | P3 | 6 | | CR-70 |
-| 60 | CR-95 | 子プロセスを起動する試験が遅い（hook が動いている疑い） | P3 | 6 | | CR-91 |
-| 61 | CR-85 | コードレビュー（Google）と、Python・Shell のスタイル | P3 | 7 |  | CR-82 |
-| 62 | CR-89 | セキュリティとサプライチェーン（OWASP・NIST・SLSA） | P3 | 7 |  | CR-82 |
-| 63 | CR-87 | 大規模な開発の実践（Software Engineering at Google） | P3 | 7 |  | CR-82 の tdd-practices の移し替え |
-| 64 | CR-90 | アプリの構成と配置（Twelve-Factor） | P3 | 7 |  | CR-82 |
-| 65 | CR-86 | 信頼性と運用（SRE・DORA） | P3 | 7 |  | CR-82 |
-| 66 | CR-88 | API の設計（Google AIP・Microsoft） | P3 | 7 |  | CR-82・CR-72 |
-| 67 | CR-98 | three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる | P3 | 7 |  | CR-81 |
+| 13 | issue/anthropic-03 | 公式原則の変更を、既存のレビュー記録に反映する | P1 | 2 |  | issue/anthropic-08 の先行課題 |
+| 14 | issue/anthropic-08 | 一括監査を中断から再開し、改善の前後を比べる | P2 | 2 | issue/anthropic-03 | CR-72 が再開の形（manifest）を使う |
+| 15 | CR-72 | clone した直後に、対象全体を公式原則ごとに監査する入口 | P1 | 2 | CR-34・CR-77 | issue/anthropic-08 |
+| 16 | CR-73 | 監査の結果を、対象側に原則ごとの課題と改善計画として残す | P1 | 2 | CR-72 |  |
+| 17 | CR-44 | 移植の契約を、移植先の配置の規則に合わせて判定できるようにする | P1 | 2 |  | CR-41・CR-05 |
+| 18 | CR-41 | モデル選択の方針の移植の判定を直す | P1 | 2 |  | CR-44 |
+| 19 | CR-54 | rubric の判定で、opt-out の記録の扱いを直す（CR-47・CR-52 と同時に直して、再レビューを 1 回で済ませる） | P1 | 2 |  | CR-47・CR-52 |
+| 20 | CR-47 | agent-harness-bootstrap の Step 0 の適用範囲を 1 つに決める | P1 | 2 |  | CR-54・CR-52 |
+| 21 | CR-52 | agent-harness-bootstrap の更新履歴の並び順（使用例の前半は直った可能性が高い。確かめる） | P1 | 2 |  | CR-54・CR-47 |
+| 22 | issue/anthropic-02 | レビューの経路ごとに食い違う基準を統一する | P1 | 2 |  | CR-68 |
+| 23 | issue/anthropic-04 | ルールの変更にも使える独立レビュー | P1 | 2 |  | CR-37 |
+| 24 | issue/anthropic-06 | 改善の前後を行動で比べる評価 | P1 | 2 |  | CR-27・CR-28 |
+| 25 | CR-75 | clone の置き場の名前を自由にする（C12 の契約に触れる） | P2 | 2 |  | CR-44・CR-72 |
+| 26 | CR-66 | 採用セットを書き出す時点を、文書の間でそろえる（agent-harness-bootstrap） | P2 | 2 |  | agent-harness-bootstrap の P1 群（CR-44・CR-54・CR-47・CR-52）と再レビューをまとめる |
+| 27 | CR-50 | handoff の closed の判定を、状態ディレクトリの深さに合わせる | P2 | 2 |  | CR-44・CR-54（台帳の note: P1 群の再レビューに間に合えば一緒に直す） |
+| 28 | CR-61 | session の台帳の残りの課題 | P2 | 2 |  | agent-harness-bootstrap の P1 群と再レビューをまとめる |
+| 29 | CR-76 | README・docs に、監査から始まる移植の流れを書く | P2 | 2 | CR-72・CR-73・CR-75 | CR-74（feedback の段も流れに入る） |
+| 30 | CR-83 | review-gate の設計の観点で、何を 1 つの振る舞いと数えるかを決める | P2 | 3 |  | CR-70 |
+| 31 | CR-70 | review-gate の設計の観点を、対象の種類（profile）に合わせる | P2 | 3 |  | CR-83 |
+| 32 | CR-68 | tool・skill の数と description の基準の統一を、各 skill に反映する | P2 | 3 |  | issue/anthropic-02・CR-02 |
+| 33 | CR-78 | 文書一般の書き方の観点を定める（作業中） | P2 | 4 |  | CR-92 の設計に合わせる |
+| 34 | CR-67 | 図と文書の skill の互換化。CR-78 の段 A1 に統合済みで、完了の処理が残る | P2 | 4 |  | CR-78 |
+| 35 | CR-82 | 既存カタログを共通の形に移す。順番は tdd-practices → chatbot-operation → slide → doc-practices（CR-78 の後）→ anthropic-principles（CR-34 の後に 1 回だけ） | P2 | 4 | CR-34 | CR-78・CR-92 |
+| 36 | CR-79 | 文書の見せ方の型（入口の index とタブ） | P2 | 4 |  | CR-78 |
+| 37 | CR-37 | skill 以外の harness ファイルにレビュー記録と検査を持たせる | P3 | 5 |  | issue/anthropic-04・CR-12・CR-39 |
+| 38 | CR-12 | 工程の順序（設計 → テスト → 実装）を機械で確かめる | P2 | 5 |  | CR-37・CR-39 |
+| 39 | CR-39 | レビュー結果を自動で保存する | P3 | 5 |  | CR-37・CR-12 |
+| 40 | CR-27 | skill ごとの評価のシナリオと、skill 無しとの比較 | P3 | 5 |  | issue/anthropic-06・CR-28 |
+| 41 | CR-28 | モデルごとの試験の記録 | P3 | 5 |  | CR-27 |
+| 42 | issue/anthropic-07 | 常に読み込む指示と、用途別の手順を見直す | P2 | 5 |  |  |
+| 43 | issue/anthropic-09 | 原則の編集から影響の確認までの保守の手順を 1 つにする | P2 | 5 | issue/anthropic-02・03・04・05・06・07・08 | CR-77 |
+| 44 | CR-05 | provenance.json の大きさを減らす | P3 | 6 |  | CR-41・CR-44 |
+| 45 | CR-62 | issue_tracker.py の出力の形をそろえる | P3 | 6 |  | CR-77 |
+| 46 | CR-57 | 消した CR の番号を使い回さない | P3 | 6 |  |  |
+| 47 | CR-69 | 全 skill の再レビューで残った medium の指摘を直す | P2 | 6 |  | CR-68 |
+| 48 | CR-49 | review-skill の試験が macOS で落ちる | P2 | 6 |  |  |
+| 49 | CR-02 | description の長さを、統一した基準に合わせる | P2 | 6 |  | CR-68・CR-11・CR-29 |
+| 50 | CR-11 | frontmatter の山括弧のプレースホルダを直す | P3 | 6 |  | CR-02 |
+| 51 | CR-29 | SKILL.md の本文の日付の注記を CHANGELOG に寄せる | P3 | 6 |  | CR-02 |
+| 52 | CR-58 | three-agent-tdd-workflow を test-first-development に合わせる | P2 | 6 |  | CR-59 |
+| 53 | CR-59 | test-first-development の low の指摘を直す | P2 | 6 |  | CR-58 |
+| 54 | CR-64 | 仕様書の構成図の観点を、図の skill の正本に合わせる | P3 | 6 |  | CR-78 |
+| 55 | CR-65 | 図の HTML の検査を commit 前の hook に入れる | P3 | 6 |  |  |
+| 56 | CR-43 | home の claude-md skill の旧い handoff の規約を直す | P2 | 6 |  |  |
+| 57 | CR-93 | 課題台帳と discovery-log の書き込みに排他が無い（並行の session が追記を消しうる） | P2 | 6 | | CR-91・CR-77 |
+| 58 | CR-94 | review-gate の設計の観点に、gate の閉じ方（fail-closed / fail-open）を問う観点が無い | P3 | 6 | | CR-70 |
+| 59 | CR-95 | 子プロセスを起動する試験が遅い（hook が動いている疑い） | P3 | 6 | | CR-91 |
+| 60 | CR-85 | コードレビュー（Google）と、Python・Shell のスタイル | P3 | 7 |  | CR-82 |
+| 61 | CR-89 | セキュリティとサプライチェーン（OWASP・NIST・SLSA） | P3 | 7 |  | CR-82 |
+| 62 | CR-87 | 大規模な開発の実践（Software Engineering at Google） | P3 | 7 |  | CR-82 の tdd-practices の移し替え |
+| 63 | CR-90 | アプリの構成と配置（Twelve-Factor） | P3 | 7 |  | CR-82 |
+| 64 | CR-86 | 信頼性と運用（SRE・DORA） | P3 | 7 |  | CR-82 |
+| 65 | CR-88 | API の設計（Google AIP・Microsoft） | P3 | 7 |  | CR-82・CR-72 |
+| 66 | CR-98 | three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる | P3 | 7 |  | CR-81 |
 
 issue/anthropic-01 は完了済みなので、順位を付けない。
 

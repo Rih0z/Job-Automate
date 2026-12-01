@@ -1,7 +1,7 @@
 # レビュー経路で食い違う基準を統一する
 
 優先度 P1
-長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 23）
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 22）
 
 ## 現状と問題
 
