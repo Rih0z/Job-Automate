@@ -1,0 +1,88 @@
+draft_id	pages	decision	core_id	reason
+DOC-44	tech-writing/accessibility/self-study/editing-accessibility tech-writing/accessibility/self-study/inclusive-design tech-writing/one/audience	adopted	DOC-46	
+DOC-45	style/jargon tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-47	
+DOC-46	style/abbreviations style/tone style/translation	adopted	DOC-48	
+DOC-47	style/inclusive-documentation style/tone	adopted	DOC-48	生々しい語（graphic language）は、比喩の語として DOC-48 の「比喩」に含めた
+DOC-48	style/translation	adopted	DOC-48	
+DOC-49	style/tone style/translation tech-writing/one/audience	adopted	DOC-49	
+DOC-50	style/translation	adopted	DOC-49	
+DOC-51	style/tone style/translation	adopted	DOC-50	
+DOC-53	tech-writing/one/clear-sentences	adopted	DOC-50	
+DOC-56	style/inclusive-documentation style/jargon	adopted	DOC-46	
+DOC-57	style/excessive-claims style/inclusive-documentation tech-writing/one/clear-sentences	adopted	DOC-51	
+DOC-58	style/excessive-claims	adopted	DOC-51	「規格への準拠の主張」の部分は範囲外の頁（style/word-list）だけが支えるので外した。最上級・保証の部分を DOC-51 に入れた
+DOC-59	style/prescriptive-documentation	adopted	DOC-52	
+DOC-70	tech-writing/one/audience	adopted	DOC-67	
+DOC-71	tech-writing/one/audience	adopted	DOC-67	
+DOC-73	tech-writing/one/short-sentences	adopted	DOC-63	
+DOC-100	style/paragraph-structure tech-writing/one/paragraphs	adopted	DOC-64	
+DOC-101	style/paragraph-structure tech-writing/one/paragraphs	adopted	DOC-64	
+DOC-102	tech-writing/one/paragraphs	adopted	DOC-64	
+DOC-103	style/translation tech-writing/one/short-sentences	adopted	DOC-57	
+DOC-104	style/tone	adopted	DOC-57 DOC-62	ぶつ切りの文は DOC-62 に、文を短くする部分は DOC-57 に入れた。冗長な語句は DOC-65 が受け持つ
+DOC-105	style/tone	adopted	DOC-62	
+DOC-106	style/tone	adopted	DOC-62	
+DOC-107	tech-writing/one/short-sentences	adopted	DOC-65	
+DOC-108	tech-writing/one/short-sentences	adopted	DOC-65	
+DOC-110	style/translation	adopted	DOC-65	
+DOC-111	style/translation	adopted	DOC-61	
+DOC-112	style/parentheses	adopted	DOC-66	
+DOC-114	style/abbreviations tech-writing/one/words	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-115	tech-writing/one/words	adopted	DOC-55	
+DOC-116	style/abbreviations	adopted	DOC-56	
+DOC-117	style/abbreviations	adopted	DOC-56	
+DOC-119	style/abbreviations	adopted	DOC-55	
+DOC-120	style/abbreviations	adopted	DOC-56	
+DOC-123	style/translation	adopted	DOC-72	
+DOC-139	tech-writing/accessibility/self-study/editing-accessibility	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-143	style/paragraph-structure	adopted	DOC-76	
+DOC-144	style/paragraph-structure	adopted	DOC-76	
+DOC-152	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-153	tech-writing/accessibility/self-study/inclusive-language	adopted	DOC-53	
+DOC-154	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-155	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-156	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-157	style/inclusive-documentation	adopted	DOC-53	
+DOC-158	style/inclusive-documentation style/tone	adopted	DOC-53	
+DOC-159	style/inclusive-documentation	adopted	DOC-53	
+DOC-160	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、初出で括弧に入れて触れる・コードの書体で示すという中身は、DOC-53・79 の check_ja の例外として使っている
+DOC-164	style/inclusive-documentation style/translation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-167	style/translation	adopted	DOC-71	
+DOC-177	tech-writing/two/editing	adopted	DOC-70	
+DOC-183	style/translation	adopted	DOC-70	
+DOC-192	style/translation	adopted	DOC-69	
+DOC-236	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-245	style/tone tech-writing/one/clear-sentences	not_adopted		(i) 判定できるかが文書で割れた
+DOC-246	style/tone tech-writing/two/editing	adopted	DOC-54	
+DOC-247	style/anthropomorphism	adopted	DOC-54	
+DOC-249	style/tone	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-250	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-251	style/tone tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-252	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-253	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-254	style/tone tech-writing/accessibility/self-study/editing-accessibility tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-270	style/prescriptive-documentation	adopted	DOC-73	
+DOC-271	style/prescriptive-documentation	adopted	DOC-73	
+DOC-277	style/timeless-documentation	adopted	DOC-68	
+DOC-278	style/future style/timeless-documentation	adopted	DOC-68	
+DOC-281	style/translation	adopted	DOC-60	
+DOC-283	style/voice tech-writing/one/active-voice	adopted	DOC-58	
+DOC-284	style/sentence-structure style/translation tech-writing/two/editing	adopted	DOC-58	
+DOC-285	style/translation	adopted	DOC-59	
+DOC-286	style/translation	adopted	DOC-59	
+DOC-287	style/translation	adopted	DOC-61	
+DOC-303	style/translation	adopted	DOC-69	
+DOC-310	tech-writing/one/words	adopted	DOC-74	
+DOC-311	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-74	「迷わないための道案内」の部分は範囲外の頁（two/large-docs）だけが支えるので外した。背景の資料へのリンクの部分を DOC-74 に入れた
+DOC-312	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-75	
+DOC-313	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-75	
+-	style/tone	adopted	DOC-77	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
+-	tech-writing/one/paragraphs style/paragraph-structure	adopted	DOC-78	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
+-	style/inclusive-documentation	adopted	DOC-79	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
+-	style/abbreviations	not_adopted		(a) 英語に固有: 略語を動詞として使わない決まり。日本語の「〜する」で動詞にする用法は語の作り方が違い、当てはめの根拠が出典に無い
+-	style/tone	not_adopted		(a) 英語に固有: please を多用しない決まり。日本語の敬語（「〜してください」）は扱いが違い、当てはめの根拠が出典に無い
+-	tech-writing/one/words	not_adopted		(g) 未検証: 新しい語が多い文書では定義を用語集にまとめる指針。案にして試しの 3 本に当てたが、どれも新しく定義する語が少なく N/A だった。用語の多い文書で試せた時に足す（アーキテクチャの概要文書の用語の章は DOC-06 が受け持つ）
+-	tech-writing/two/editing style/translation	not_adopted		(a) 英語に固有: 読み手を you で呼び、the user・we を使わない決まり。日本語の文書は二人称の代名詞を省くのが普通で、当てはめの根拠が出典に無い
+-	style/translation	not_adopted		(c) 指針を持たない: 句読点を「適切に」使うとだけ書き、日本語に当てはめられる具体的な指針が本文に無い。日本語の句読点はその repo の文体の決まりに任せる
+-	tech-writing/one/words	not_adopted		(a) 英語の文書の書式に固有: 略語の初出を太字にする決まり（style-abbreviations は斜体とし、出典どうしでも割れる）。文字の装飾は文の層の観点にしない
+-	style/inclusive-documentation	not_adopted		(g) 未検証: 高齢の人について書く時は、年齢を関係する時だけ書き、年齢の層を一括りにする言い方を避ける指針。試しの 3 本に高齢の人について書いた所が無く、当てられない。その記述を持つ文書で試せた時に足す

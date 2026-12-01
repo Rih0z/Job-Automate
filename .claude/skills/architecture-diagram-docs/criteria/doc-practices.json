@@ -384,6 +384,282 @@
       "sha256": "f828604e0642fe7901257a6b262ceb62d3d856a7d14a4f68f3aee7a20538d041",
       "read_status": "verbatim",
       "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "style-abbreviations",
+      "title": "Google developer documentation style guide: Abbreviations",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/abbreviations",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "1de9d9ef281e30a02e9e484c78873c30e19b49b9d9267b01d3d791076ca48d02",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-anthropomorphism",
+      "title": "Google developer documentation style guide: Anthropomorphism",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/anthropomorphism",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "06f9c72f9a84e6dc7c083810643b627487f814781af5e5831cb5ea9c085c0b58",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-excessive-claims",
+      "title": "Google developer documentation style guide: Avoid excessive claims",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/excessive-claims",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "dd5a95d25466882041185ee6e85fcd3bbb81fe87f69168e5dde6d005bc13fd7b",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-future",
+      "title": "Google developer documentation style guide: Future features",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/future",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "8be2c4559d105d59550e42f0bb8e722db0236ff85ef0221bad8da40cb5727f48",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-inclusive-documentation",
+      "title": "Google developer documentation style guide: Write inclusive documentation",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/inclusive-documentation",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "1af3ab03de40093e6393049a62e4c114d25bb29df83f437e99232e4662c627de",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-jargon",
+      "title": "Google developer documentation style guide: Jargon",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/jargon",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "be338bc8b0606987f0d0ab3d66576250120ce2fe04092f0fd891e1c5515c5306",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-paragraph-structure",
+      "title": "Google developer documentation style guide: Paragraph structure",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/paragraph-structure",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "e1b7c3f907beffb3560e0c630ee04bd1801cb4e9366bec5a29f385d7aa1d5ea0",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-parentheses",
+      "title": "Google developer documentation style guide: Parentheses",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/parentheses",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "6c18fa13e24ec5443a4e7e4a130155898f4764c37055f9530cbad66ed8d1359e",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-prescriptive-documentation",
+      "title": "Google developer documentation style guide: Prescriptive documentation",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/prescriptive-documentation",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "ceb2cb6e9c42810d32446932c97ad3402570c3653e52f791bf5473f60aa29857",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-sentence-structure",
+      "title": "Google developer documentation style guide: Sentence structure",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/sentence-structure",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "f98bdc5cd19052e70026dd5434781da2baa2056f31b2aff64304a62720a38edb",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-timeless-documentation",
+      "title": "Google developer documentation style guide: Timeless documentation",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/timeless-documentation",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "f364a4ffc2b86dfde4aee45440deaebdf1da585b29377b153c82e6279063a977",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-tone",
+      "title": "Google developer documentation style guide: Voice and tone",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/tone",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "445275b68a9f7984d10e8a350a223141db176c1dbd75f2529938530f492ec8a3",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-translation",
+      "title": "Google developer documentation style guide: Write for a global audience",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/translation",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "8700018021ce6d7fc15c354d2681e2600b710ab937681f350a6b7511eac62c97",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-voice",
+      "title": "Google developer documentation style guide: Active voice",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/voice",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "89df25317af65acc4006ec1fe18e514c36a75c7b04c18f30acb6c255fbeea18e",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-accessibility-self-study-editing-accessibility",
+      "title": "Tech Writing for Accessibility: Edit for accessibility",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/accessibility/self-study/editing-accessibility",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "780272ae33418566742f2d651edf23f4581b8a0aa937fc3fee4adf8dec9dc0ea",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-accessibility-self-study-inclusive-design",
+      "title": "Tech Writing for Accessibility: Design for everyone",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/accessibility/self-study/inclusive-design",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "886dbb3d9fdf65fde8909e8fec0793d25cb152412e2f4894e8c086b57698b7ee",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-accessibility-self-study-inclusive-language",
+      "title": "Tech Writing for Accessibility: Choose language that benefits everyone",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/accessibility/self-study/inclusive-language",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "264efbbd71ed8d3c7d2c1343bdccc6b8d5b05adc60d66ffdbc5f9ed2484d9e22",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-active-voice",
+      "title": "Technical Writing One: Active voice vs. passive voice",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/active-voice",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "6aea866f86c753f43755d77dadf627438eaf658e67979be1f630bde8c8acb9ff",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-clear-sentences",
+      "title": "Technical Writing One: Clear sentences",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/clear-sentences",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "92030a9e3319f65ea27cfcb8ab76812635bbe0fac030c08063d64b5899248663",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-paragraphs",
+      "title": "Technical Writing One: Paragraphs",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/paragraphs",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "bcd3dfb34d3f5b0f2a54354fcf634512cbd8d63f2154efdc4e3e4613165c487f",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-short-sentences",
+      "title": "Technical Writing One: Short sentences",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/short-sentences",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "67f59f69b952b7e4b949d66312758f5c17046091fc1cabad46e653f59af31bb8",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-words",
+      "title": "Technical Writing One: Words",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/words",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "3abf347df8c7d81dce1c6ba38ec62f9d47501399d35efc95d188b270b4835a43",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-two-editing",
+      "title": "Technical Writing Two: Self-editing",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/two/editing",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "0ed8f7ec25e0f5c0b88ee73a31ed68c0eddf4986c175a0e4e07e54d7a61b0903",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
     }
   ],
   "viewpoints": [
@@ -1259,6 +1535,847 @@
           "quote_kind": "verbatim"
         }
       ]
+    },
+    {
+      "id": "DOC-46",
+      "phase": "writing",
+      "statement_ja": "難しい語より平易な語を選び、言い回しを簡単にする。意味の広すぎる語や多義の語は避け、文脈で最も正確で通じやすい語を使う。",
+      "check_ja": "平易な語に替えられる難しい語と、「ソリューション」「対応」のように指す中身の広すぎる語が、本文に無いか（業界語は DOC-47、何をすればよいか分からない副詞〈「適切に」など〉は DOC-50、削れる語句は DOC-65 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-audience",
+          "quote": "prefer simple words over complex",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-editing-accessibility",
+          "quote": "Whenever possible, streamline and simplify the wording.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-jargon",
+          "quote": "vaguely defined or overloaded terms like solution",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Always use the most precise and well-understood terms for your context.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "check_ja の「対応」は、出典が意味の広すぎる語の例に挙げる support を日本語に当てた。"
+    },
+    {
+      "id": "DOC-47",
+      "phase": "writing",
+      "statement_ja": "業界の外の読み手に通じない業界語は避け、平易な語で書く。使う時は、初出で短く説明するか定義へリンクする。コードの名前に含まれる業界語は、そのコードを指す時だけ使う。",
+      "check_ja": "読み手の分野の外の業界語が、平易な語に言い換えも、初出の短い説明（括弧書きなど）も、定義へのリンクも無いまま使われた所が無いか。コードの中の業界語をそのコードを指してコードの書体で示した所は数えない（初出の語の定義の有無は DOC-11、分野の外の略語は DOC-56、背景の資料へのリンクは DOC-74 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-accessibility-self-study-editing-accessibility",
+          "quote": "Avoid unfamiliar jargon, US-based slang, pop-cultural references, and",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-jargon",
+          "quote": "optimization (SEO), try writing around it.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-jargon",
+          "quote": "use the words only in direct reference to the code items",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-jargon",
+          "quote": "It can be valuable to include jargon in a document when you know that readers search for those terms",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、読み手が検索で探す語なら業界語を入れてよいとし、使う時の書き方（1 回なら平易に説明して括弧で触れるかリンク、何度も使うなら初出で短く説明するかリンク）を挙げる。検索で要る語にもこの書き方を当て、説明もリンクも無い所だけを数えることにした。"
+    },
+    {
+      "id": "DOC-48",
+      "phase": "writing",
+      "statement_ja": "俗語・ネットの略語・慣用句・比喩・冗談を使わず、語を字義どおりの意味で使う。誤解されやすく、訳しにくいため。",
+      "check_ja": "俗語・ネットの略語・慣用句・比喩・冗談が本文に無いか。比喩でできた語でも、業界で確立し、想定する読み手に通じ、同じ意味の言い換えが無い語は数えない（比喩でできた業界語は DOC-47、文化に頼る比喩は DOC-49、ソフトウェアの擬人化は DOC-54、障害を表す語の比喩は DOC-79 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-tone",
+          "quote": "Internet slang, or other internet",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-abbreviations",
+          "quote": "Don't use internet slang abbreviations such as",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "colloquialisms, idioms, or slang.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Avoid idiomatic or figurative language that can be misunderstood,",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-49",
+      "phase": "writing",
+      "statement_ja": "文化に中立に書く。特定の国の祝日・慣習・スポーツ・流行の話題や、季節のように地域で変わる言い方に頼らない。",
+      "check_ja": "特定の文化や地域を知らないと分からない言及（祝日・季節・流行の話題・文化に頼る比喩や慣用句など）が本文に無いか。想定する読み手が全員その文化・地域の人だと文書に書いてある時は数えない（文化に頼る比喩・慣用句はここで見て、DOC-48 では数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-audience",
+          "quote": "Keep your writing culturally neutral.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "culturally specific. In particular, don't refer to specific holidays, cultural practices, or sports",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tone",
+          "quote": "Current pop-culture references.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "specific references, like the seasons.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の「その文化の読み手だけに向けて書くなら慣用句もよい」を、判定できる形にするため「想定する読み手が全員その文化・地域の人だと文書に書いてある時」に当てた。"
+    },
+    {
+      "id": "DOC-50",
+      "phase": "writing",
+      "statement_ja": "「簡単に」「すぐに」「適切に」「慎重に」のような主観の語で説明しない。曖昧な形容詞・副詞は、客観的な数値に置き換える。",
+      "check_ja": "読み手にとっての易しさ・速さを書き手が決めつける語（「簡単に」「すぐに」「単に」など）、何をすればよいかが分からない語（「適切に」「慎重に」「十分に」など）、数値にできるのに「大きい」「速い」で済ませた所が無いか（根拠の無い最上級・保証は DOC-51 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-tone",
+          "quote": "Using phrases like simply , It's that simple , It's easy , or quickly in a",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Describe technical details in precise, technical terms. Avoid subjective modifiers such as",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-clear-sentences",
+          "quote": "Refactor amorphous adverbs and adjectives into objective numerical information.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Words like careful, carefully or thorough, thoroughly",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "日本語の「だけ」「のみ」は範囲を限る用法が多いので、主観の語に数えない（試しの判定で、範囲を限る「だけ」を主観の語と取り違えたため）。properly・carefully・thoroughly を、日本語の「適切に」「慎重に」「十分に」に当てた。"
+    },
+    {
+      "id": "DOC-51",
+      "phase": "accuracy",
+      "statement_ja": "宣伝の文言でなく、確かめられる事実を客観的に書く。最上級や「保証する」のような強い主張は、本当にそう言える時だけ使う。",
+      "check_ja": "宣伝の文言と、根拠の無い最上級・保証の言い方が本文に無いか（数値にできる形容は DOC-50、主張に根拠があるかと推定を断定した文は DOC-35 で見る。ここでは最上級・保証の言い方を見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-clear-sentences",
+          "quote": "Feed your technical readers factual data instead of marketing speak.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-excessive-claims",
+          "quote": "The safest approach is always to write factually and objectively, limiting what you say to",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-excessive-claims",
+          "quote": "When you describe products, avoid superlatives like best",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-52",
+      "phase": "accuracy",
+      "statement_ja": "結果が必ず起きるのか起きうるのか、状態が実際の値か求められる値かを書き分ける。",
+      "check_ja": "結果や状態の確かさ（必ず起きるか・起きうるか、実際か・求められるか）が読み分けられない文が無いか（読み手が守る規則の必須と推奨の書き分けは DOC-13 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-prescriptive-documentation",
+          "quote": "outcome is expected versus possible , or a state is actual versus",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-53",
+      "phase": "writing",
+      "statement_ja": "障害について書く時は人を中心にした言い方をする。不要に性別を含む語、人の集団を分断する・おとしめる言い方、技術の概念に社会的に問題のある語を使わない。",
+      "check_ja": "どの文書でも、不要に性別を含む語、人の集団を分断する・おとしめる言い方、技術の概念に社会的に問題のある語が本文に無いか。障害について書いた所では、加えて人を状態だけで呼ぶ言い方が無いか。業界に定着した語を初出で括弧に入れて触れ、以降は言い換えた語を使っている所と、コードの名前・キーワードをコードの書体で示した所は数えない（障害を表す語の比喩は DOC-79 で見て、ここでは数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-accessibility-self-study-inclusive-language",
+          "quote": "center the person or community, and avoid terms that remove personhood.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Avoid unnecessarily gendered language",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Avoid referring to people in divisive ways.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tone",
+          "quote": "Phrasing that denigrates or insults any group of people.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-54",
+      "phase": "writing",
+      "statement_ja": "語り口は読み手と文書に合わせ、知識のある友人のような調子にする。ソフトウェアや機械に人の性質を持たせない。",
+      "check_ja": "文書全体の語り口（硬さ・くだけ方）が読み手と文書の種類に合っているか。ソフトウェアや機械に意思・感情・知覚を持たせた書き方が無いか（個々の語と記号は数えない。感嘆符・誘いかけは DOC-77、俗語・冗談は DOC-48、主観の語は DOC-50、宣伝の文言は DOC-51 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-two-editing",
+          "quote": "The desired style of a given document depends to an",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tone",
+          "quote": "sound like a knowledgeable friend who understands what the developer wants to do.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-anthropomorphism",
+          "quote": "Don't attribute human qualities to software or hardware.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "日本語では「hook が止める」「script が読む」のように動作を述べる動詞をソフトウェアの主語に使うのが普通なので、擬人化に数えるのは意思・感情・知覚（「考える」「望む」「気にする」「しようとする」など）を持たせた時だけにする。"
+    },
+    {
+      "id": "DOC-55",
+      "phase": "writing",
+      "statement_ja": "読み手が知らない略語は、初出で正式名を書き、その後に略語を添える。題や見出しで略語を使った時は、直後の段落で正式名を書く。読み手の大半が知る略語は展開しなくてよい。",
+      "check_ja": "略語がある文書で、想定する読み手が知らない略語が、初出に正式名の無いまま使われていないか。見出しの略語の正式名が直後の段落にあるか。正式名を書いても理解の助けにならない略語（PDF など）は、展開が無くても数えない。略語が無ければ N/A（図のラベルの略語は DOC-23、語の意味の定義は DOC-11、知らない略語を使うかどうかは DOC-56 で見る。ここでは略語の初出の形を見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-words",
+          "quote": "spell out the full term, and then put the acronym in parentheses",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-abbreviations",
+          "quote": "then spell out the abbreviation in the first paragraph that follows the heading or title.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-abbreviations",
+          "quote": "when an abbreviation is likely to be unfamiliar to the audience, spell it out upon first mention",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-abbreviations",
+          "quote": "if you're writing documentation for developers that references an API, you don't need to spell out",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-56",
+      "phase": "writing",
+      "statement_ja": "読み手が知らない専門の略語は使うのを控え、文書の主題と関係の無い語は略語にしない。語の代わりに使う短縮形や記号は、語で書く。",
+      "check_ja": "略語か記号がある文書で、正式名で書けば済むのに読み手の分野の外の専門の略語を使った所、主題と関係の無い語の略語、文の中で語の代わりに使った記号が無いか（略語を使う時の初出の形は DOC-55、ネットの略語は DOC-48 で見る。分野の外の略語はここで見て、DOC-47 では数えない）。どちらも無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-abbreviations",
+          "quote": "Avoid using abbreviations for terms that",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-abbreviations",
+          "quote": "Be wary of using specialized abbreviations that your readers might not understand.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-abbreviations",
+          "quote": "Spell out shortened words or common symbols that are substitutions for words.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "コード・図のラベル・表の見出しの中の記号は、文の中で語の代わりに使ったものではないので数えない（試しの判定で、図のラベルの矢印を数えたため）。"
+    },
+    {
+      "id": "DOC-57",
+      "phase": "writing",
+      "statement_ja": "文は短くする。短い文は伝わりやすく、訳しやすい。",
+      "check_ja": "読み返さないと意味が取れない長い文が無いか（1 文に複数の考えがあるかは DOC-12、短い文のつながりは DOC-62、列挙を埋め込んで長くなった文は DOC-63、文の途中の長い括弧書きで長くなった文は DOC-66 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-short-sentences",
+          "quote": "Short sentences communicate more powerfully",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Write shorter sentences. The shorter the sentence, the easier it is to translate.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-58",
+      "phase": "writing",
+      "statement_ja": "誰が何に対して何をするかが分かる文にし、動作の主を主語にする。条件・状況・目的は、指示の前に書く。",
+      "check_ja": "動作の主が書かれていないために、誰が何をするのか読み手が迷う文と、指示の後に条件・目的が来る文が無いか。読み手が動作の主を知らなくてよい文、主を目立たせない方がよい文、命令の文（主は読み手）は数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-active-voice",
+          "quote": "Good sentences in technical documentation identify who is doing what to whom.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-voice",
+          "quote": "So whenever possible, make the doer the subject of",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-editing",
+          "quote": "Place conditions before instructions",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-sentence-structure",
+          "quote": "try to mention the circumstance, conditions, or",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-59",
+      "phase": "writing",
+      "statement_ja": "修飾語を重ねすぎない（名詞を 3 つ以上連ねて別の名詞を修飾しない）。修飾語は修飾する語の近くに置く。",
+      "check_ja": "修飾の重なった名詞句と、修飾先の紛れる文が無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-translation",
+          "quote": "Don't use too many modifiers. In particular, don't use more than two nouns as modifiers of",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Don't misplace modifiers.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-60",
+      "phase": "writing",
+      "statement_ja": "否定の構文は、できるだけ肯定の形で書く。",
+      "check_ja": "肯定で書ける否定の文（「〜しないと〜できない」など）が無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-translation",
+          "quote": "Avoid negative constructions when possible.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "check_ja の例「〜しないと〜できない」は、肯定で書ける日本語の否定の構文の典型として足した。"
+    },
+    {
+      "id": "DOC-61",
+      "phase": "writing",
+      "statement_ja": "1 つの語を別の意味で使わない。語を省くと指す物が曖昧になる時は、省かずに繰り返す。",
+      "check_ja": "1 つの語が 2 つの意味で使われている所と、語を省いたために指す物が曖昧な所が無いか（同じ物を同じ語で呼ぶかは DOC-11、動作の主を省いた文は DOC-58 で見て、ここでは数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-translation",
+          "quote": "Don't use the same word to mean different things.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Repeat a word if the redundancy improves comprehension.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-62",
+      "phase": "writing",
+      "statement_ja": "文の書き出しを同じ言い回しでそろえない。文と文のつなぎの言葉で流れを作り、ぶつ切りの文の並びにしない。",
+      "check_ja": "同じ書き出しの文の連続と、つながりの切れた短い文の並びが無いか（同じ働きの文を決まった言い回しにそろえるのは DOC-69 の受け持ちで、ここでは数えない。削れる語句は DOC-65、長い文は DOC-57、1 文だけの段落の並びは DOC-78 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-tone",
+          "quote": "Starting all sentences with the same phrase (such as You can or To",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tone",
+          "quote": "Use transitions between sentences.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tone",
+          "quote": "Choppy or long-winded sentences.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-63",
+      "phase": "structure",
+      "statement_ja": "長い文に埋め込んだ列挙は、箇条か番号付きのリストに変える。",
+      "check_ja": "列挙を含む文がある文書で、項目を文に埋め込んだために長く読みにくくなった文が無いか。列挙が無ければ N/A（列挙や手順を文に埋め込んで長くなった文はここで見て、DOC-57・DOC-10 では数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-short-sentences",
+          "quote": "Inside many long technical sentences is a list yearning to break free.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-64",
+      "phase": "structure",
+      "statement_ja": "1 つの段落は 1 つの話題に絞る。話題を詰め込んで長くなった段落は分けるか削る（1 つの話題だけなら長くてよい）。段落では、何を伝えるか・なぜ大事か・どう使うか（または根拠）に答える。",
+      "check_ja": "2 つ以上の話題を持つ段落、話題を詰め込みすぎた長い段落（1 つの話題だけなら長さでは数えない）、「何を」だけで終わり、理由と使い方（または根拠）の無い段落が無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-paragraphs",
+          "quote": "A paragraph should represent an independent unit of logic.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-paragraph-structure",
+          "quote": "Each paragraph should address a single idea in the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-paragraphs",
+          "quote": "Long paragraphs are visually intimidating.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-paragraph-structure",
+          "quote": "A paragraph longer than 5 or 6 sentences is often an indication that the",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-65",
+      "phase": "writing",
+      "statement_ja": "中身の無い語や冗長な言い回しを削る。読み手の必要に直接向けて書き、要らない情報を入れず、文書を短く保つ。",
+      "check_ja": "削っても意味の変わらない語・言い回しと、読み手の作業に要らない情報が無いか（読み手にとっての易しさ・速さを決めつける語は DOC-50、「現在は」のような時を表す語は DOC-68 で見て、ここでは数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-short-sentences",
+          "quote": "Shorter documentation is typically easier to maintain than longer",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-short-sentences",
+          "quote": "Eliminate or reduce extraneous words",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Address the user and their needs directly and avoid providing unnecessary information.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-66",
+      "phase": "writing",
+      "statement_ja": "括弧書きは読み飛ばされやすいので、重要な情報を入れない。文の途中の括弧書きは短くする。",
+      "check_ja": "括弧書きがある文書で、括弧の外に書けるのに、読み飛ばされると困る情報を括弧に入れた所と、文の途中の長い括弧書きが無いか。括弧書きが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-parentheses",
+          "quote": "anything that appears in parentheses, so don't put important information in",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-parentheses",
+          "quote": "If you need to include parentheses in the middle of a sentence, keep the parenthetical thought",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-67",
+      "phase": "plan",
+      "statement_ja": "想定する読み手が広いほど説明を増やす。読み手が先に身に付ける作業があれば、その順に並べる。",
+      "check_ja": "読み手の幅に比べて説明が足りない所と、先に要る作業が後に書かれた所が無いか（初出の語の定義は DOC-11、略語の初出の形は DOC-55、背景の資料へのリンクは DOC-74 で見て、ここでは数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-audience",
+          "quote": "As your target audience widens, assume that you must explain more.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-audience",
+          "quote": "Note that your audience must sometimes master tasks in a certain order.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、読み手が作業を決まった順に身に付ける必要がある場合があると述べる（読み手が学ぶことを洗い出す文脈）。これを、文書の記述をその順に並べることに当てた。"
+    },
+    {
+      "id": "DOC-68",
+      "phase": "accuracy",
+      "statement_ja": "製品や機能を説明する文書では、前の版からの変化でなく今どう動くかを書き、「新しい」「近く」のような時を表す語に頼らない。将来の機能・製品の予定は書かず、変わると匂わせない。",
+      "check_ja": "前の版を知らないと分からない記述と、時を表す語（「新しい」「近く」「現在は」など）が無いか。この 2 つは、変更の記録・リリースノート・日付の入った文書・手順の中では数えず、日付か版の番号を添えた所も数えない。将来の機能・製品の予定と、変わると匂わせる記述は、どの文書でも数える。ただし、公開の承認（法務など）を得た予告だと記録してあるものは数えない（日付で古くなる情報の扱いは DOC-14 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-timeless-documentation",
+          "quote": "It avoids assuming the reader is familiar with earlier versions of the product.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-future",
+          "quote": "Avoid documenting future features or products, even in innocuous",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-timeless-documentation",
+          "quote": "for a product or feature, or they can inappropriately imply that a product or feature might change.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-timeless-documentation",
+          "quote": "If you're writing procedural or time-stamped content such as press releases, blog posts, or release notes, such time-based words and phrases are okay",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の例外（press releases・blog posts・release notes などの日付の入った文書と、手順の中では時を表す語を使ってよい。日付か版の番号を基準点に添えれば new なども使ってよい）を、時を表す語と前の版の記述に当てた。将来の機能の予告の例外は、法務などの承認を得たものだけ（style-future）。"
+    },
+    {
+      "id": "DOC-69",
+      "phase": "writing",
+      "statement_ja": "よく使う文や参照の案内は決まった言い回しにそろえ、文字の書式は文書全体で一貫して使う。",
+      "check_ja": "同じ働きの文（参照の案内など）の言い回しと、同じ種類の語の書式が、文書の中でそろっているか（コードに関わる文字列の書体は DOC-70 で見て、ここでは数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-translation",
+          "quote": "Use standardized phrases for frequently used sentences, introductory phrases, and other common",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Use consistent typographic formats.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-70",
+      "phase": "notation",
+      "statement_ja": "コードに関わる文字列はコードの書体にする。ファイル名のような技術的な語には、「ファイル」のような種類の名詞を添える。",
+      "check_ja": "コードに関わる文字列がある文書で、コードの書体でない物と、種類の名詞が無く何を指すか分からない技術的な語が無いか。無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-two-editing",
+          "quote": "Format code-related text as code font",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-translation",
+          "quote": "Use qualifying nouns for technical keywords.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-71",
+      "phase": "writing",
+      "statement_ja": "日付と時刻は、読み違えの起きない形で書く。",
+      "check_ja": "日付か時刻がある文書で、地域で読み違えうる表記が無いか。無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-translation",
+          "quote": "Write dates and times in unambiguous and clear ways.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-72",
+      "phase": "accessibility",
+      "statement_ja": "新しい情報は本文で伝え、図や画像の中だけで出さない。",
+      "check_ja": "図か画像がある文書で、図や画像の中にだけあって本文に無い情報が無いか。無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-translation",
+          "quote": "should be conveyed through text and not introduced in a figure or image.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-73",
+      "phase": "writing",
+      "statement_ja": "やり方を並べて読み手に選ばせず、何をすればよいかを示す。例と手順は、最もよくある使い方に合わせる。",
+      "check_ja": "手順か例がある文書で、別解を並べて選ばせている所と、まれな使い方に偏った例が無いか。勧める 1 つを示した後に「〜もできる」と任意の別解を添えた所は数えない。どちらも無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-prescriptive-documentation",
+          "quote": "It tells the reader what to do instead of giving them a list of options to",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-prescriptive-documentation",
+          "quote": "Scenarios and procedures reflect the use cases that",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-prescriptive-documentation",
+          "quote": "accomplish the task for the most common use case",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-74",
+      "phase": "structure",
+      "statement_ja": "既にある語は、良い既存の説明へリンクする。読み手に役立つ背景の資料へのリンクを付ける。",
+      "check_ja": "既存の説明へリンクできる語を、書き直して定義している所が無いか。前提の知識が要る所に背景の資料へのリンクがあるか（初出の語に定義かリンクがあるかは DOC-11 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-words",
+          "quote": "If the term already exists, link to a good existing explanation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-editing-accessibility",
+          "quote": "Provide background information: Include links to resources that your",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-75",
+      "phase": "accessibility",
+      "statement_ja": "見出しは見出しの要素（HTML の h1〜h6、Markdown の #）で付け、頁の題には第 1 階層の見出しを使い、見出しの階層を飛ばさない。",
+      "check_ja": "見出しがある文書で、太字などの書式だけで見出しにした所、頁の題も本文の主な見出しも第 1 階層でない所、階層の飛び（第 2 から第 4 など）が無いか。見出しが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-accessibility-self-study-editing-accessibility",
+          "quote": "Tag headings with heading elements.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-editing-accessibility",
+          "quote": "Use a level-1 heading for the page title or main content heading.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-editing-accessibility",
+          "quote": "Don't skip levels of the heading hierarchy",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-76",
+      "phase": "accessibility",
+      "statement_ja": "表示される本文では、文や段落の途中で強制改行せず、本文は左にそろえる。",
+      "check_ja": "表示される本文（HTML・描画後の Markdown）で、文の途中の強制改行（br など）と、中央・右・両端そろえの本文が無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-paragraph-structure",
+          "quote": "Don't force line breaks (hard returns) within sentences and paragraphs",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-paragraph-structure",
+          "quote": "Left-align text for readability.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "Markdown の source の中の改行は描画すると段落の中でつながるので、判定は表示される本文（HTML・描画後の Markdown）で行い、強制改行は br などの改行の要素を数える。"
+    },
+    {
+      "id": "DOC-77",
+      "phase": "writing",
+      "statement_ja": "感嘆符は原則として使わない。「〜しましょう」のような誘いかけの言い方を使わない。",
+      "check_ja": "感嘆符（！）と、「〜しましょう」の誘いかけが本文に無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-tone",
+          "quote": "In general, avoid exclamation points.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tone",
+          "quote": "Phrasing in terms of let's do something.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "let's do something の言い方を、日本語の「〜しましょう」に当てた。"
+    },
+    {
+      "id": "DOC-78",
+      "phase": "structure",
+      "statement_ja": "1 文だけの段落を続けない。まとめて複数の文の段落にするか、リストにする。1 つの考えで完結する 1 文の段落が単独であるのはよい。",
+      "check_ja": "1 文だけの段落が続く所、1 文の段落が多い文書になっていないか。1 つの考えで完結した 1 文の段落が単独であるのは数えない（段落の中の短い文のつながりは DOC-62 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-paragraphs",
+          "quote": "Conversely, don't make paragraphs too short.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-paragraphs",
+          "quote": "Seek ways to combine those one-sentence paragraphs into cohesive multi-sentence paragraphs or possibly into lists.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-paragraph-structure",
+          "quote": "It's OK to have a paragraph with one sentence",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "Technical Writing は 1 文の段落が多い文書を欠陥とし、style guide は 1 つの考えなら 1 文の段落でもよいとする。両方を合わせて、1 文の段落が続く・多い時だけを数え、単独の 1 文の段落は数えないことにした（disagreements に記録）。"
+    },
+    {
+      "id": "DOC-79",
+      "phase": "writing",
+      "statement_ja": "障害を表す語を比喩に使わず、文脈に合った、より正確な語を選ぶ。",
+      "check_ja": "障害を表す語を、障害とは関係の無い意味の比喩に使った所が無いか。業界に定着した語を初出で括弧に入れて触れ、以降は言い換えた語を使っている所と、コードの名前・キーワードをコードの書体で示した所は数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Avoid ableist language",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-inclusive-documentation",
+          "quote": "Choose a more accurate or alternative word, depending on the context.",
+          "quote_kind": "verbatim"
+        }
+      ]
     }
   ],
   "vendor_skills": [
@@ -1387,6 +2504,46 @@
       "resolution_ja": "一律の規則にしない。長い文書は情報を少しずつ開示し（DOC-09）、目次はその手段の 1 つとして使ってよい。",
       "viewpoints": [
         "DOC-09"
+      ]
+    },
+    {
+      "topic": "短い文（DOC-57）と、短文の連続を減らす文体の決まり",
+      "positions_ja": "DOC-57 は文を短くすることを勧める（Google Technical Writing・style guide）。技術文書でない散文の文体の決まりには、短文の連続を減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-57"
+      ]
+    },
+    {
+      "topic": "列挙の箇条化（DOC-63）と、箇条書きを減らす文体の決まり",
+      "positions_ja": "DOC-63 は長い文に埋め込んだ列挙を箇条にすることを勧める（Google Technical Writing）。散文の文体の決まりには、箇条書きを減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-63"
+      ]
+    },
+    {
+      "topic": "決まった言い回し（DOC-69）と、同じ形の文の並びを減らす文体の決まり",
+      "positions_ja": "DOC-69 はよく使う文を決まった言い回しにそろえることを勧める（Google style guide）。散文の文体の決まりには、同じ形の文の並び（リズムの揃い）を減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-69"
+      ]
+    },
+    {
+      "topic": "1 文だけの段落（DOC-78）",
+      "positions_ja": "Google Technical Writing は 1 文の段落が多い文書を構成の欠陥とし、まとめるよう勧める。Google style guide は 1 つの考えなら 1 文の段落でもよいとする。",
+      "resolution_ja": "1 つの考えで完結する 1 文の段落が単独であるのはよい。1 文の段落が続く・多い時は、まとめるかリストにする。",
+      "viewpoints": [
+        "DOC-78"
+      ]
+    },
+    {
+      "topic": "1 文の段落をリストにまとめること（DOC-78）と、箇条書きを減らす文体の決まり",
+      "positions_ja": "DOC-78 は 1 文の段落が多い時、複数の文の段落かリストにまとめることを勧める（Google Technical Writing）。散文の文体の決まりには、箇条書きを減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-78"
       ]
     }
   ],
