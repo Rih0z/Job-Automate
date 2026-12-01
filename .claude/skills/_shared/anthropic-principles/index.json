@@ -1,7 +1,7 @@
 {
   "legacy": {
     "schema": "anthropic-best-practices/v1",
-    "fetched": "2026-10-27",
+    "fetched": "2026-12-01",
     "max_age_days": 30,
     "policy": "Anthropic 公式ドキュメントの原則を、各 skill が共通に参照できる 1 つの構造化データとして保持する。statement は原文の転記でなく要約（quote は判定に使う短い原文のみ）。日付と再取得条件を持つキャッシュであり、焼き込み禁止（日付・再取得条件の無い転記）には当たらない。判定に使う skill は fetched を確認し、refetch_when に該当すれば各 source の url を WebFetch して現行版と突合し、差分があれば principle を更新して fetched を進める。このカタログ（Anthropic 公式）には、公式に無い著者の運用判断を入れない（それらは agent-harness-bootstrap/provenance.json の author-preference 要素）。Anthropic 以外のソフトウェア工学のベストプラクティスは、このカタログに混ぜず、出典つきの別の登録簿に置く。",
     "refetch_when": [
@@ -13,23 +13,23 @@
     "sources": {
       "best-practices": {
         "url": "https://code.claude.com/docs/en/best-practices",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "skills": {
         "url": "https://code.claude.com/docs/en/skills",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "hooks": {
         "url": "https://code.claude.com/docs/en/hooks",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "hooks-guide": {
         "url": "https://code.claude.com/docs/en/hooks-guide",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "memory": {
         "url": "https://code.claude.com/docs/en/memory",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "skills-guide-pdf": {
         "title": "The Complete Guide to Building Skills for Claude (Anthropic, PDF)",
@@ -38,40 +38,40 @@
       },
       "sub-agents": {
         "url": "https://code.claude.com/docs/en/sub-agents",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "settings": {
         "url": "https://code.claude.com/docs/en/settings",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "permissions": {
         "url": "https://code.claude.com/docs/en/permissions",
-        "fetched": "2026-10-27"
+        "fetched": "2026-12-01"
       },
       "skill-authoring": {
         "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-        "fetched": "2026-10-27",
+        "fetched": "2026-12-01",
         "note": "Agent Skills 全般（claude.ai / API / Claude Code 共通）の authoring 指針。skills-guide-pdf の数値（500 行等）の裏取り先"
       },
       "define-tools": {
         "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-        "fetched": "2026-11-26"
+        "fetched": "2026-12-01"
       },
       "tool-search": {
         "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
-        "fetched": "2026-11-26"
+        "fetched": "2026-12-01"
       },
       "agentskills-spec": {
         "url": "https://agentskills.io/specification",
-        "fetched": "2026-11-26"
+        "fetched": "2026-12-01"
       },
       "mcp": {
         "url": "https://code.claude.com/docs/en/mcp",
-        "fetched": "2026-11-26"
+        "fetched": "2026-12-01"
       },
       "costs": {
         "url": "https://code.claude.com/docs/en/costs",
-        "fetched": "2026-11-26"
+        "fetched": "2026-12-01"
       }
     },
     "used_by_index": {
@@ -180,7 +180,31 @@
     "subagents.description-routing",
     "mcp.tool-search-and-description-limits",
     "mcp.prefer-cli-disable-unused",
-    "skills.metadata-token-estimate"
+    "skills.metadata-token-estimate",
+    "hooks.onfailure-block",
+    "hooks.posttoolbatch-for-batch-context",
+    "hooks.keep-enforced-set-small",
+    "permissions.never-rules-in-deny",
+    "workflow.unattended-run-checklist",
+    "claude-md.prompt-audit",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.imports-dont-reduce-cost",
+    "settings.strict-json",
+    "settings.deny-applies-before-trust",
+    "skills.fork-self-contained",
+    "skills.fork-background-tool-set",
+    "skills.injected-command-exit-code",
+    "skills.disallowed-tools",
+    "skills.skilloverrides-visibility",
+    "skills.user-invocable-false-keeps-description",
+    "skills.synced-name-matching",
+    "skills.skill-doctor-unused",
+    "skills.name-matches-directory",
+    "authoring.plan-validate-execute",
+    "authoring.state-dependencies",
+    "authoring.script-execute-or-read",
+    "tools.semantic-stable-identifiers",
+    "subagents.focused-single-task"
   ],
   "by_kind": {
     "claude-md": [
@@ -199,7 +223,10 @@
       "claude-md.verify-loaded-with-context",
       "claude-md.local-md-gitignore",
       "claude-md.compaction-root-survives",
-      "claude-md.html-comments-stripped"
+      "claude-md.html-comments-stripped",
+      "claude-md.prompt-audit",
+      "claude-md.contradictions-picked-arbitrarily",
+      "claude-md.imports-dont-reduce-cost"
     ],
     "hooks": [
       "hooks.deterministic-zero-exceptions",
@@ -216,7 +243,10 @@
       "hooks.timeout-defaults",
       "hooks.exit0-stderr-debug-only",
       "hooks.stop-additionalcontext",
-      "hooks.shell-profile-echo"
+      "hooks.shell-profile-echo",
+      "hooks.onfailure-block",
+      "hooks.posttoolbatch-for-batch-context",
+      "hooks.keep-enforced-set-small"
     ],
     "skills": [
       "skills.file-location-and-precedence",
@@ -249,7 +279,19 @@
       "skills.description-spec-limits",
       "skills.description-specific-keywords",
       "skills.listing-budget",
-      "skills.metadata-token-estimate"
+      "skills.metadata-token-estimate",
+      "skills.fork-self-contained",
+      "skills.fork-background-tool-set",
+      "skills.injected-command-exit-code",
+      "skills.disallowed-tools",
+      "skills.skilloverrides-visibility",
+      "skills.user-invocable-false-keeps-description",
+      "skills.synced-name-matching",
+      "skills.skill-doctor-unused",
+      "skills.name-matches-directory",
+      "authoring.plan-validate-execute",
+      "authoring.state-dependencies",
+      "authoring.script-execute-or-read"
     ],
     "review": [
       "review.adversarial-subagent",
@@ -264,7 +306,8 @@
       "workflow.explore-plan-code",
       "interview.askuserquestion-spec",
       "workflow.self-contained-spec",
-      "workflow.fan-out-scope-allowed-tools"
+      "workflow.fan-out-scope-allowed-tools",
+      "workflow.unattended-run-checklist"
     ],
     "context": [
       "context.clear-between-tasks",
@@ -284,25 +327,42 @@
       "permissions.rule-order-deny-ask-allow",
       "permissions.deny-sensitive-reads",
       "permissions.bash-arg-patterns-fragile",
-      "permissions.preapprove-and-sandbox"
+      "permissions.preapprove-and-sandbox",
+      "permissions.never-rules-in-deny"
     ],
     "settings": [
       "settings.schema-line",
-      "settings.local-settings-gitignore"
+      "settings.local-settings-gitignore",
+      "settings.strict-json",
+      "settings.deny-applies-before-trust"
     ],
     "subagents": [
       "subagents.define-custom-for-repeated-workers",
       "subagents.limit-tools-to-enforce",
       "subagents.check-into-vcs",
       "subagents.frontmatter-fields-and-name-rules",
-      "subagents.description-routing"
+      "subagents.description-routing",
+      "subagents.focused-single-task"
+    ],
+    "tools": [
+      "tools.description-detailed",
+      "tools.consolidate-fewer-distinct",
+      "tools.namespacing",
+      "tools.count-threshold-tool-search",
+      "tools.input-examples",
+      "tools.semantic-stable-identifiers"
+    ],
+    "mcp": [
+      "mcp.tool-search-and-description-limits",
+      "mcp.prefer-cli-disable-unused"
     ],
     "agents": [
       "subagents.define-custom-for-repeated-workers",
       "subagents.limit-tools-to-enforce",
       "subagents.check-into-vcs",
       "subagents.frontmatter-fields-and-name-rules",
-      "subagents.description-routing"
+      "subagents.description-routing",
+      "subagents.focused-single-task"
     ],
     "commands": [
       "skills.file-location-and-precedence",
@@ -335,18 +395,19 @@
       "skills.description-spec-limits",
       "skills.description-specific-keywords",
       "skills.listing-budget",
-      "skills.metadata-token-estimate"
-    ],
-    "tools": [
-      "tools.description-detailed",
-      "tools.consolidate-fewer-distinct",
-      "tools.namespacing",
-      "tools.count-threshold-tool-search",
-      "tools.input-examples"
-    ],
-    "mcp": [
-      "mcp.tool-search-and-description-limits",
-      "mcp.prefer-cli-disable-unused"
+      "skills.metadata-token-estimate",
+      "skills.fork-self-contained",
+      "skills.fork-background-tool-set",
+      "skills.injected-command-exit-code",
+      "skills.disallowed-tools",
+      "skills.skilloverrides-visibility",
+      "skills.user-invocable-false-keeps-description",
+      "skills.synced-name-matching",
+      "skills.skill-doctor-unused",
+      "skills.name-matches-directory",
+      "authoring.plan-validate-execute",
+      "authoring.state-dependencies",
+      "authoring.script-execute-or-read"
     ]
   }
 }

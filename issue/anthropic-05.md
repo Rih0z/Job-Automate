@@ -1,10 +1,11 @@
 # 公式ソース更新をどのレビュー経路でも同じように扱う
 
 優先度 P2
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 11）
 
 ## 現状と問題
 
-`skills-audit/SKILL.md` は `source_url` を取るよう指示するが、正本のURLは `sources.<id>.url` にある。`harness_check.sh` は YAML を優先候補にする一方、JSON処理を用いる。同じ監査の鮮度計算は GNU `date -d` 依存。既存 CR-34、CR-45 が未収録原則と日付の移植性を扱う。
+`skills-audit/SKILL.md` は `source_url` を取るよう指示するが、正本のURLは `sources.<id>.url` にある。`harness_check.sh` は YAML を優先候補にする一方、JSON処理を用いる。同じ監査の鮮度計算は GNU `date -d` 依存。既存 `.claude/skills/_shared/compliance-status.json#CR-34`、`.claude/skills/_shared/compliance-status.json#CR-45` が未収録原則と日付の移植性を扱う。
 
 ## 完了条件
 

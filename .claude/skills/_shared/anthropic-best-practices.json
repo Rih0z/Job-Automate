@@ -1,6 +1,6 @@
 {
   "schema": "anthropic-best-practices/v1",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "max_age_days": 30,
   "policy": "Anthropic 公式ドキュメントの原則を、各 skill が共通に参照できる 1 つの構造化データとして保持する。statement は原文の転記でなく要約（quote は判定に使う短い原文のみ）。日付と再取得条件を持つキャッシュであり、焼き込み禁止（日付・再取得条件の無い転記）には当たらない。判定に使う skill は fetched を確認し、refetch_when に該当すれば各 source の url を WebFetch して現行版と突合し、差分があれば principle を更新して fetched を進める。このカタログ（Anthropic 公式）には、公式に無い著者の運用判断を入れない（それらは agent-harness-bootstrap/provenance.json の author-preference 要素）。Anthropic 以外のソフトウェア工学のベストプラクティスは、このカタログに混ぜず、出典つきの別の登録簿に置く。",
   "refetch_when": [
@@ -12,23 +12,23 @@
   "sources": {
     "best-practices": {
       "url": "https://code.claude.com/docs/en/best-practices",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "skills": {
       "url": "https://code.claude.com/docs/en/skills",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "hooks": {
       "url": "https://code.claude.com/docs/en/hooks",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "hooks-guide": {
       "url": "https://code.claude.com/docs/en/hooks-guide",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "memory": {
       "url": "https://code.claude.com/docs/en/memory",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "skills-guide-pdf": {
       "title": "The Complete Guide to Building Skills for Claude (Anthropic, PDF)",
@@ -37,40 +37,40 @@
     },
     "sub-agents": {
       "url": "https://code.claude.com/docs/en/sub-agents",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "settings": {
       "url": "https://code.claude.com/docs/en/settings",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "permissions": {
       "url": "https://code.claude.com/docs/en/permissions",
-      "fetched": "2026-10-27"
+      "fetched": "2026-12-01"
     },
     "skill-authoring": {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-      "fetched": "2026-10-27",
+      "fetched": "2026-12-01",
       "note": "Agent Skills 全般（claude.ai / API / Claude Code 共通）の authoring 指針。skills-guide-pdf の数値（500 行等）の裏取り先"
     },
     "define-tools": {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-01"
     },
     "tool-search": {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-01"
     },
     "agentskills-spec": {
       "url": "https://agentskills.io/specification",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-01"
     },
     "mcp": {
       "url": "https://code.claude.com/docs/en/mcp",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-01"
     },
     "costs": {
       "url": "https://code.claude.com/docs/en/costs",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-01"
     }
   },
   "used_by_index": {
@@ -102,9 +102,9 @@
       "category": "claude-md",
       "source": "best-practices",
       "section": "What you can stop doing",
-      "statement": "含める: 作業の確認コマンド（テスト・型検査・lint・単一テストの実行法）/ コードが誤解を招く箇所 / リポジトリに無い判断（エラー helper・デプロイ手順・migration レビュー）/ 2 回訂正した事項 / 開発環境の癖。除外: アーキテクチャやファイル構成の説明（Claude が repo を読めば分かる）。",
+      "statement": "含める: 作業の確認コマンド / コードが誤解を招く箇所 / リポジトリに無い判断 / 2 回訂正した事項。除外: アーキテクチャやファイル構成の説明（Claude が repo を読めば分かる）。",
       "quote": "Claude reads the repo itself. Only write down what isn't in there.",
-      "check": "生成 CLAUDE.md の各行が Include 側に該当し Exclude 側に該当しない（rubric 2, 3, 20）。公式文言そのものの転記（頻繁に変わる情報）を CLAUDE.md や skill に焼き込んでいない",
+      "check": "CLAUDE.md の各行が含める側に当たり、除外する側（コードから分かる構成の説明）に当たらない",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -131,17 +131,18 @@
       "id": "claude-md.emphasis-single-line",
       "category": "claude-md",
       "source": "best-practices",
-      "section": "Write an effective CLAUDE.md",
-      "statement": "Claude が特定の指示だけ繰り返し飛ばす時は、その 1 行にだけ IMPORTANT 等の強調を付ける。多くの行を強調すると何も目立たなくなる。",
-      "quote": "If you emphasize many lines, none of them stands out.",
-      "check": "IMPORTANT / YOU MUST の出現が少数に絞られている（本リポジトリの運用値: 5 件以下。数値は著者の引き締め）",
-      "verified": false,
+      "section": "What you can stop doing",
+      "statement": "指示は平易に書く。強調を重ねると規則が過剰に適用される。例外なしで守らせる規則は hook か deny に移す。",
+      "quote": "Current ones follow a plainly worded line, and piling on emphasis mostly makes Claude over-apply the rule.",
+      "check": "IMPORTANT / YOU MUST などの強調が積み重なっておらず、例外なしで守らせる規則は hook か deny にある",
+      "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-setup-review",
         "skills-audit",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: 現行は強調を勧めない方向（What you can stop doing の表）。check の欄から運用者の数値（5 件以下）を外した（policy: 公式に無い運用判断を入れない）。"
     },
     {
       "id": "claude-md.on-demand-goes-to-skills",
@@ -178,15 +179,16 @@
       "id": "claude-md.treat-like-code",
       "category": "claude-md",
       "source": "best-practices",
-      "section": "Write an effective CLAUDE.md",
-      "statement": "CLAUDE.md をコードのように扱う: 問題が起きたら見直し、定期的に剪定し、変更後は Claude の挙動が実際に変わったかで検証する。git に入れてチームで育てる。/doctor はコードから導出できる内容の削減案を出す。",
-      "quote": "Treat CLAUDE.md like code",
-      "check": "governance（定期レビュー・新項目の振り分け）が rules か CLAUDE.md 本体にあり、CLAUDE.md がコミット対象になっている（rubric 18）",
-      "verified": false,
+      "section": "Keep CLAUDE.md short",
+      "statement": "/context all で読み込みを確認し、コードから導ける記述や矛盾した指示を点検・整理する。",
+      "quote": "`/doctor prompt-audit` flags instructions that were written for older models, point at files that no longer exist, or contradict each other.",
+      "check": "CLAUDE.md の点検の手順に /context all での読み込み確認と、/doctor の削減案か /doctor prompt-audit の点検がある",
+      "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: 見出し『Treat CLAUDE.md like code』は現行に無い。/context all での読み込み確認・/doctor の削減案・/doctor prompt-audit の点検が Keep CLAUDE.md short にあり、current_statement を裏づける。"
     },
     {
       "id": "claude-md.overspecified-prune-or-hook",
@@ -206,15 +208,16 @@
       "id": "claude-md.compaction-instructions",
       "category": "claude-md",
       "source": "best-practices",
-      "section": "Manage context aggressively",
-      "statement": "compaction 時に残す情報（変更ファイル一覧・テストコマンド等）を CLAUDE.md で指示できる。",
-      "quote": "When compacting, always preserve the full list of modified files and any test commands",
-      "check": "対象プロジェクトが長時間セッションを想定するなら、/compact 時に残す項目の指示が CLAUDE.md にある（任意）",
-      "verified": false,
+      "section": "Keep cost and context down",
+      "statement": "要約に残したい情報は、/compact に焦点を添えて指定する。",
+      "quote": "`/compact` with a focus, like `/compact keep the API changes and the test commands`.",
+      "check": "長時間のセッションを想定する対象で、/compact の焦点の付け方が手順か CLAUDE.md にある（任意）",
+      "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: 旧 quote と節『Manage context aggressively』は現行に無い。『圧縮後も要る指示を CLAUDE.md に置く』は memory の claude-md.compaction-root-survives が扱うので、本原則は /compact の焦点だけに絞った。"
     },
     {
       "id": "hooks.deterministic-zero-exceptions",
@@ -293,10 +296,10 @@
       "id": "hooks.userpromptsubmit-additionalcontext",
       "category": "hooks",
       "source": "hooks-guide",
-      "section": "Hook output",
+      "section": "Structured JSON output",
       "statement": "UserPromptSubmit で context を注入するには hookSpecificOutput.additionalContext を使う。トップレベルに置くと無視される。",
-      "quote": "hookSpecificOutput.additionalContext",
-      "check": "UserPromptSubmit / PostToolUse の context 注入が hookSpecificOutput の中にある",
+      "quote": "Nest `additionalContext` inside `hookSpecificOutput`; if you place it at the top level of the JSON, Claude Code silently ignores it.",
+      "check": "UserPromptSubmit の context 注入が hookSpecificOutput の中にある",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -309,8 +312,8 @@
       "source": "hooks",
       "section": "SessionStart",
       "statement": "SessionStart は exit 0 の plain-text stdout がそのまま Claude の context に入る。matcher は startup / resume / clear / compact / fork。",
-      "quote": "\"fork\" for a new session forked from an existing one",
-      "check": "SessionStart hook は本文を注入せずポインタと verdict のみを stdout に出す（context 汚染防止は著者判断、stdout が context に入る事実は公式）。matcher に fork を含めるか意図的に外すかを決めている",
+      "quote": "Claude Code adds plain-text stdout as context that Claude can see and act on.",
+      "check": "SessionStart hook が stdout に出すものが Claude の context に入ることを前提に、出す内容を決めている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -321,10 +324,10 @@
       "id": "hooks.config-locations",
       "category": "hooks",
       "source": "hooks",
-      "section": "Configuration Locations",
+      "section": "Hook locations / Reference scripts by path",
       "statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR はセッション開始時のプロジェクトルート。",
-      "quote": "$CLAUDE_PROJECT_DIR",
-      "check": "共有したい hook は .claude/settings.json にあり、スクリプトは $CLAUDE_PROJECT_DIR 基準の相対パスで呼ばれている",
+      "quote": "`${CLAUDE_PROJECT_DIR}`: the project root where the session started.",
+      "check": "共有したい hook は .claude/settings.json にあり、スクリプトは ${CLAUDE_PROJECT_DIR} を基準に呼ばれている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -377,7 +380,8 @@
         "review-skill",
         "skill-authoring-guide",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: 『1,536 字の上限は設定で変えられる』は skills・mcp・tool-search・define-tools のどれにも無い（skillListingMaxDescChars も無い）。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
     },
     {
       "id": "skills.side-effect-workflows-manual",
@@ -392,7 +396,8 @@
         "skills-audit",
         "review-skill",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: disable-model-invocation: true は best-practices#put-team-procedures-in-skills にもある。user-invocable: false は skills ページ側。judgment 項目は据え置き。"
     },
     {
       "id": "skills.progressive-disclosure",
@@ -408,7 +413,8 @@
         "skill-authoring-guide",
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: quote はページ導入部にあり、section_url の #add-supporting-files とずれる。judgment 項目なので据え置き。"
     },
     {
       "id": "skills.dynamic-context-and-arguments",
@@ -446,8 +452,8 @@
       "source": "skills",
       "section": "Choose where skills load",
       "statement": "起動ディレクトリから repo ルートまでの .claude/skills/ が起動時に読まれ、下位ディレクトリの .claude/skills/ はそのディレクトリのファイルを最初に読んだ時に読まれる。SKILL.md の変更は同セッション内で反映される。",
-      "quote": "a session started above it loads the skill once Claude works on files there",
-      "check": "対象プロジェクトの skills はルートの .claude/skills/ に置く（monorepo の package 固有 skill のみ nested）",
+      "quote": "A session started above it can load the skill once Claude works on files there.",
+      "check": "skill の置き場所が、起動ディレクトリから repo ルートまで（起動時）と下位ディレクトリ（初回アクセス時）の読み込みの規則に合っている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -548,7 +554,8 @@
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: 節『Explore first, then plan, then code』と Plan Mode への言及が best-practices から消えた。common-workflows#plan-before-editing へ付け替える候補。未取得のため verified:false のまま。"
     },
     {
       "id": "context.clear-between-tasks",
@@ -641,9 +648,9 @@
       "id": "claude-md.verify-loaded-with-context",
       "category": "claude-md",
       "source": "memory",
-      "section": "Troubleshoot memory issues",
+      "section": "Claude isn't following my CLAUDE.md",
       "statement": "指示が効かない時は /context で Memory files に CLAUDE.md や rules が載っているかを確認する。InstructionsLoaded hook で、どのファイルがいつ・なぜ読み込まれたかを記録できる。",
-      "quote": "run `/context` in your next session and confirm `CLAUDE.md` appears under **Memory files**",
+      "quote": "Run `/context all` and check the list under **Memory files** to verify the CLAUDE.md and CLAUDE.local.md files that should load at launch.",
       "check": "生成・移植の完了確認手順に /context での読み込み確認が含まれる",
       "verified": true,
       "used_by": [
@@ -701,7 +708,7 @@
       "id": "rules.paths-only-frontmatter",
       "category": "rules",
       "source": "memory",
-      "section": "Path-specific rules",
+      "section": "Rule frontmatter reference",
       "statement": "rules の frontmatter で Claude Code が読むのは paths だけ。他のフィールド（name / description 等）はエラー無しで無視される。",
       "quote": "`paths` is the only field Claude Code reads from a rule; any other field is ignored without an error",
       "check": "rules の frontmatter に paths 以外のキーが無い（harness_check R01）",
@@ -717,9 +724,9 @@
       "category": "rules",
       "source": "memory",
       "section": "Organize rules with .claude/rules/",
-      "statement": "paths の無い rules は起動時に無条件で読み込まれ、全ファイルに適用される。常時読ませるために CLAUDE.md から @import する必要は無い。",
-      "quote": "Rules without a `paths` field are loaded unconditionally and apply to all files",
-      "check": "常時 load の rules を @import で二重に指定していない。常時 load の担保は『frontmatter に paths が無いこと』で行う（provenance no_frontmatter_paths）",
+      "statement": "paths の無い rules は起動時に .claude/CLAUDE.md と同じ優先度で読み込まれる。",
+      "quote": "Rules without paths frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`.",
+      "check": "常に読ませたい rules の frontmatter に paths が無い",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -748,8 +755,8 @@
       "source": "memory",
       "section": "Auto memory",
       "statement": "auto memory は既定で有効。MEMORY.md は先頭 200 行または 25KB のどちらか先に達するまでが毎セッション読み込まれる。autoMemoryEnabled で無効化できる。",
-      "quote": "The first 200 lines of `MEMORY.md`, or the first 25KB, whichever comes first",
-      "check": "リポジトリ内の備忘・引継ぎの仕組みと auto memory の役割分担が整理されている（重複して同じ事実を二重管理していない）",
+      "quote": "the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load at session start",
+      "check": "auto memory の起動時の読み込み上限（200 行か 25KB）を前提に MEMORY.md を使っている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -804,9 +811,9 @@
       "category": "hooks",
       "source": "hooks",
       "section": "Common fields",
-      "statement": "hook の timeout は既定で command / http / mcp_tool が 600 秒（UserPromptSubmit は 30 秒）。ハングし得る hook は timeout を明示する。",
+      "statement": "hook の timeout は既定で command / http / mcp_tool が 600 秒（UserPromptSubmit は 30 秒）。",
       "quote": "Defaults: 600 for `command`, `http`, and `mcp_tool`",
-      "check": "外部プロセス（python 等）を起動する hook に timeout がある（harness_check H04）",
+      "check": "外部プロセスを起動する hook の timeout を、既定値を知ったうえで決めている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
@@ -845,9 +852,9 @@
       "id": "hooks.shell-profile-echo",
       "category": "hooks",
       "source": "hooks-guide",
-      "section": "Hook JSON has no effect",
+      "section": "Shell profile output before the JSON",
       "statement": "shell form の hook では shell profile の無条件 echo が stdout の先頭に混ざり、JSON として解釈されなくなることがある（Git Bash も profile を読む）。",
-      "quote": "something else writes to stdout first, usually an unconditional `echo` in your shell profile",
+      "quote": "anything the profile prints reaches stdout ahead of your hook's JSON",
       "check": "JSON を返す hook テンプレートが profile 出力の混入に触れている、または exec form を使っている",
       "verified": true,
       "used_by": [
@@ -928,7 +935,8 @@
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: best-practices に同等の記述が無い（--allowedTools・/fewer-permission-prompts・permission rules の例はある）。出典を permission-modes ページへ付け替える候補。未取得のため verified:false のまま。"
     },
     {
       "id": "settings.schema-line",
@@ -1074,7 +1082,7 @@
       "id": "subagents.frontmatter-fields-and-name-rules",
       "category": "subagents",
       "source": "sub-agents",
-      "section": "Write subagent files",
+      "section": "Frontmatter reference",
       "statement": "subagent の frontmatter は name（必須。: を含められない）と description（必須。いつ委譲するか）ほか tools / disallowedTools / model / permissionMode / hooks / skills 等。複数語は camelCase で、未知のフィールドはエラー無しで無視される。新しい agents ディレクトリの作成は再起動まで反映されない。",
       "quote": "Names can't contain `:`",
       "check": "agents の name に : が無く、フィールド名の綴りが公式表と一致している（harness_check A01/A02）",
@@ -1108,8 +1116,8 @@
       "source": "skill-authoring",
       "section": "Set appropriate degrees of freedom",
       "statement": "指示の具体度を作業の壊れやすさとばらつきに合わせる。壊れやすい操作は正確な手順・スクリプトで縛り、判断が要る作業は方針だけ示す。",
-      "quote": "Match the level of specificity to the task's fragility and variability",
-      "check": "壊れやすい手順（移行・削除・形式厳守）はスクリプトか厳密な手順で、判断作業は方針で書き分けている",
+      "quote": "Match the level of specificity to the task’s fragility and variability.",
+      "check": "壊れやすい手順（移行・形式厳守）はスクリプトか厳密な手順で、判断作業は方針で書き分けている",
       "verified": true,
       "used_by": [
         "skills-audit",
@@ -1140,7 +1148,7 @@
       "source": "skill-authoring",
       "section": "Avoid deeply nested references",
       "statement": "参照ファイルは SKILL.md から 1 段で直接リンクする（参照先からさらに参照を辿らせない）。",
-      "quote": "Keep references one level deep from SKILL.md",
+      "quote": "Keep references one level deep from `SKILL.md`",
       "check": "SKILL.md → 参照 → 参照 の多段リンクが無い",
       "verified": true,
       "used_by": [
@@ -1154,7 +1162,7 @@
       "id": "authoring.toc-for-long-references",
       "category": "authoring",
       "source": "skill-authoring",
-      "section": "Structure longer reference files with table of contents",
+      "section": "Structure longer reference files with a table of contents",
       "statement": "100 行を超える参照ファイルは先頭に目次を置き、部分読みでも全体の範囲が分かるようにする。",
       "quote": "For reference files longer than 100 lines, include a table of contents at the top",
       "check": "skill 配下の 100 行超の参照ファイル（README を除く）に目次がある（harness_check S12）",
@@ -1188,7 +1196,7 @@
       "source": "skill-authoring",
       "section": "Avoid time-sensitive information",
       "statement": "時間とともに古くなる条件分岐（『〇年〇月以前は旧方式』等）を本文に書かない。必要なら『Old patterns』節に隔離する。",
-      "quote": "Don't include information that will become outdated",
+      "quote": "Don’t include information that will become outdated",
       "check": "本文に日付で分岐する手順が無い（変更履歴の日付注記はこれに当たらない）",
       "verified": true,
       "used_by": [
@@ -1234,9 +1242,9 @@
       "id": "authoring.solve-dont-defer",
       "category": "authoring",
       "source": "skill-authoring",
-      "section": "Solve, don't defer",
+      "section": "Solve, don’t defer",
       "statement": "同梱スクリプトはエラーを自分で処理し、Claude に丸投げしない。設定値には根拠を書き、理由の無い定数（voodoo constants）を置かない。",
-      "quote": "No \"voodoo constants\" (all values justified)",
+      "quote": "Also justify and document configuration parameters to avoid “voodoo constants” (Ousterhout’s law).",
       "check": "同梱スクリプトの閾値・待ち時間等の定数に根拠コメントがある",
       "verified": true,
       "used_by": [
@@ -1329,16 +1337,17 @@
       "id": "workflow.self-contained-spec",
       "category": "workflow",
       "source": "best-practices",
-      "section": "Let Claude interview you",
+      "section": "Brainstorm with Claude first",
       "statement": "有用な仕様書は自己完結している: 関係するファイルとインターフェースを挙げ、範囲外を明記し、機能が動くことを示す end-to-end の検証手順で締める。",
-      "quote": "they name the files and interfaces involved, state what is out of scope, and end with an end-to-end verification step",
+      "quote": "Once `SPEC.md` exists, start a fresh session to build from it, so the build begins with a clean context and a written definition of done.",
       "check": "計画・仕様テンプレートに対象ファイル・範囲外・E2E 検証の 3 項目がある",
       "verified": false,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: current_statement（質問で固める・完了条件を記録・別セッションで実装・レビューにも使う）は新 quote と『It's also the file you'll point the reviewer at later』で裏づく。旧 statement の『files and interfaces・end-to-end verification』は現行に無い。skill-quality.json が参照する原則なので、statement と verified の更新は基準の変更と同じ回にまとめる（CR-34 の note）。"
     },
     {
       "id": "workflow.fan-out-scope-allowed-tools",
@@ -1422,7 +1431,7 @@
       "id": "tools.count-threshold-tool-search",
       "category": "tools",
       "source": "tool-search",
-      "section": "Tool search tool（ページ冒頭）と Limits and best practices",
+      "section": "Tool search tool（ページ冒頭）",
       "statement": "使える tool が 30〜50 個を超えると正しい tool を選ぶ能力が落ちる。tool が 10 個以上、または定義が 10k tokens を超える時は tool search（遅延読み込み）を使い、よく使う 3〜5 個は遅延させない。10 個未満で毎回すべて使う・定義が小さい時は通常の呼び出しでよい。",
       "quote": "Claude’s ability to pick the right tool degrades once you exceed 30–50 available tools.",
       "check": "1 つのエージェントに常時載る tool が 30 個を超えていない。10 個以上・10k tokens 超なら tool search / 遅延読み込みを使っている",
@@ -1432,7 +1441,8 @@
         "review-skill",
         "skill-authoring-guide",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: quote はページ冒頭（アンカー無し）にあるので section_url を冒頭に直した。10 個以上・10k tokens・3〜5 個の根拠は additional_section_urls の #limits-and-best-practices。check の『30 個』は原文の 30–50 の下限を目安に使ったもの。"
     },
     {
       "id": "tools.input-examples",
@@ -1547,7 +1557,8 @@
         "review-skill",
         "skill-authoring-guide",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-01 再取得: 現行は MCP の tool 定義が既定で遅延読み込み（名前と instructions だけが context に入る）で、CLI のほうがなお context 効率が良いとする。"
     },
     {
       "id": "skills.metadata-token-estimate",
@@ -1564,6 +1575,294 @@
         "skill-authoring-guide",
         "harness-compliance-audit"
       ]
+    },
+    {
+      "id": "hooks.onfailure-block",
+      "category": "hooks",
+      "source": "hooks",
+      "section": "Block the action when a hook fails",
+      "statement": "多くのイベントでは hook が失敗・タイムアウトしても元の操作は実行される。止める役の hook は command・http・mcp_tool で onFailure: \"block\" を付け、失敗時にも止める。",
+      "quote": "On most events, when a hook fails or times out, Claude Code still carries out the action. A policy hook with a wrong path or a crashing script then lets everything through.",
+      "check": "止める役（gate）の hook に onFailure: \"block\" が付いているか、失敗時に通ることを承知した理由が書かれている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "hooks.posttoolbatch-for-batch-context",
+      "category": "hooks",
+      "source": "hooks",
+      "section": "PostToolBatch",
+      "statement": "並列の tool 呼び出しの組全体に依存する context は、tool ごとの PostToolUse でなく、組が終わった時に 1 回だけ動く PostToolBatch で足す。",
+      "quote": "`PostToolBatch` fires exactly once with the full batch, so it is the right place to inject context that depends on the set of tools that ran rather than on any single tool.",
+      "check": "複数の tool の結果をまとめて見る hook が PostToolUse で重複して動いていない",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "hooks.keep-enforced-set-small",
+      "category": "hooks",
+      "source": "best-practices",
+      "section": "Choose who a rule applies to",
+      "statement": "強制する hook と deny ルールは少なく保つ。どれも誤って発火することがあり、保守する人が要る。40 個にもなっていれば、その大半は Claude が自分で判断できた好みである可能性が高い。",
+      "quote": "Whatever the scope, keep the enforced set small.",
+      "check": "hook・deny ルールが、Claude が自分で判断できる好みで膨らんでいない",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "permissions.never-rules-in-deny",
+      "category": "permissions",
+      "source": "best-practices",
+      "section": "Limit access with permission rules and the sandbox",
+      "statement": "auto mode（対話の terminal と VS Code の既定）の判断は分類モデルによるもので固い規則ではない。絶対にしない操作は deny ルールか hook に置く。",
+      "quote": "so your \"never\" rules belong in deny rules or hooks.",
+      "check": "『絶対にしない』操作が CLAUDE.md の文言だけでなく deny ルールか hook にある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "workflow.unattended-run-checklist",
+      "category": "workflow",
+      "source": "best-practices",
+      "section": "Let Claude run without you",
+      "statement": "無人で実行させる前に、完了条件・自分で確かめる手段・触れてよい範囲を決め、ターン数か費用の上限と、最後に人が承認する段を置く。",
+      "quote": "Before a run goes unattended, make sure it knows what done looks like, can check its own work, and can only touch what it should.",
+      "check": "無人実行の手順に完了条件・検証・範囲・上限・最終承認がある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "claude-md.prompt-audit",
+      "category": "claude-md",
+      "source": "memory",
+      "section": "Audit your instruction files",
+      "statement": "/doctor prompt-audit で、古いモデル向けの指示・存在しないファイルやコマンドへの参照・互いに矛盾する指示を点検できる（承認するまでファイルは変わらない）。",
+      "quote": "To have Claude check your instruction files for outdated or conflicting content, run `/doctor prompt-audit` in a session.",
+      "check": "指示ファイルの定期点検の手順に /doctor prompt-audit か同等の点検がある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "claude-md.contradictions-picked-arbitrarily",
+      "category": "claude-md",
+      "source": "memory",
+      "section": "Write effective instructions",
+      "statement": "矛盾する指示があると Claude はどちらかを任意に選ぶ。CLAUDE.md・子の CLAUDE.md・.claude/rules/ を定期的に見直し、古い指示と矛盾を取り除く。",
+      "quote": "if two instructions contradict each other, Claude may pick one arbitrarily.",
+      "check": "CLAUDE.md と rules の間に同じ事柄への食い違う指示が無い",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "claude-md.imports-dont-reduce-cost",
+      "category": "claude-md",
+      "source": "memory",
+      "section": "Write effective instructions",
+      "statement": "@import は長いファイルの整理には役立つが context のコストは減らない。減らすには paths 付きの rules か skill に移す。",
+      "quote": "Imports help you organize a long file but don't reduce its context cost, because imported files load together with the CLAUDE.md that imports them.",
+      "check": "context を減らす目的で @import に分けただけになっていない",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "settings.strict-json",
+      "category": "settings",
+      "source": "settings",
+      "section": "Edit a settings file",
+      "statement": "settings.json は厳密な JSON。// のコメントや末尾のカンマは構文エラーになり、そのファイルの設定（hooks・permission rules を含む）が効かなくなる。",
+      "quote": "Settings files are strict JSON: a `//` comment or a trailing comma is a syntax error",
+      "check": "settings.json が JSON として読める（コメント・末尾カンマが無い）",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "settings.deny-applies-before-trust",
+      "category": "settings",
+      "source": "settings",
+      "section": "A committed key doesn't reach teammates",
+      "statement": "共有の .claude/settings.json の permissions.allow などは各自がフォルダを信頼するまで効かないが、deny と ask は直ちに効く。",
+      "quote": "`deny` and `ask` rules apply right away.",
+      "check": "共有設定で守らせたい制限が deny か ask で書かれている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.fork-self-contained",
+      "category": "skills",
+      "source": "skills",
+      "section": "Run skills in a subagent",
+      "statement": "Explore・Plan など CLAUDE.md を持たない agent で動く context: fork の skill は、作業に要ることをすべて SKILL.md に書く。",
+      "quote": "Put everything the task needs in your SKILL.md.",
+      "check": "context: fork の skill が CLAUDE.md にしか無い決まりに頼っていない",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.fork-background-tool-set",
+      "category": "skills",
+      "source": "skills",
+      "section": "Run skills in a subagent",
+      "statement": "context: fork の skill はバックグラウンドでは狭い tool の組で動く。手順がその外の tool に依存するなら background: false を付ける。",
+      "quote": "If your skill's steps depend on a tool outside that set, set `background: false` to keep the full tool set.",
+      "check": "context: fork の skill が使う tool がバックグラウンドの組に入っているか、background: false がある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.injected-command-exit-code",
+      "category": "skills",
+      "source": "skills",
+      "section": "When an injected command fails",
+      "statement": "skill の動的コマンドが 0 以外で終わると失敗として呼び出し全体が中断する（検索・比較コマンドの exit 1 は例外）。0 以外を返しうるその他の命令には || true を付ける。",
+      "quote": "With the default `bash` shell, append `|| true` to any other command you expect to exit non-zero.",
+      "check": "動的コマンドで 0 以外を返しうる命令に || true がある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.disallowed-tools",
+      "category": "skills",
+      "source": "skills",
+      "section": "Pre-approve tools for a skill",
+      "statement": "skill の実行中に使わせない tool は frontmatter の disallowed-tools に書く。制限は次のメッセージを送ると解ける。allowed-tools（事前承認）とは別物。",
+      "quote": "To remove tools from Claude's available pool while a skill is active, list them in `disallowed-tools` in the skill's frontmatter.",
+      "check": "skill で使わせたくない tool を、本文の指示でなく disallowed-tools で外している",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.skilloverrides-visibility",
+      "category": "skills",
+      "source": "skills",
+      "section": "Override skill visibility from settings",
+      "statement": "skill の見え方（on・name-only・user-invocable-only・off）は、frontmatter を変えずに設定の skillOverrides で切り替えられる（plugin の skill は対象外）。",
+      "quote": "The `skillOverrides` setting controls skill visibility from your settings instead of the skill's own frontmatter.",
+      "check": "skill の一覧の予算を減らす手段として skillOverrides の name-only・off を検討している",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.user-invocable-false-keeps-description",
+      "category": "skills",
+      "source": "skills",
+      "section": "Control who invokes a skill",
+      "statement": "user-invocable: false の skill も description は context に残り、Claude は呼び出せる。Claude にも呼ばせないなら disable-model-invocation: true を使う。",
+      "quote": "Description in context, full skill loads when invoked",
+      "check": "一覧の予算を減らす目的で user-invocable: false だけを使っていない",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.synced-name-matching",
+      "category": "skills",
+      "source": "skills",
+      "section": "When a synced skill name matches another command",
+      "statement": "名前の照合では大文字小文字・空白・不可視文字を無視し、全角やダッシュの異体字を普通の文字として扱う。他のコマンドと同名の同期 skill は /anthropic-skills:<name> でだけ動く。",
+      "quote": "When it compares names, Claude Code ignores case, spacing, and invisible characters, and treats compatibility forms such as fullwidth letters and dash variants as their plain equivalents.",
+      "check": "skill 名の重複を調べる仕組みが、この照合の規則（大小・空白・不可視・互換文字）で比べている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.skill-doctor-unused",
+      "category": "skills",
+      "source": "skills",
+      "section": "Find unused skills",
+      "statement": "/skill-doctor で各 skill の負担と使われ方を見て、止める skill を決める。",
+      "quote": "Run `/skill-doctor` to see what each of your skills costs and how often it gets used, so you can decide which ones to turn off.",
+      "check": "skill の棚卸しの手順に /skill-doctor か同等の確認がある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "skills.name-matches-directory",
+      "category": "skills",
+      "source": "agentskills-spec",
+      "section": "`name` field",
+      "statement": "name は 1〜64 文字の小文字英数字とハイフンで、先頭・末尾・連続のハイフンを使わず、親ディレクトリ名と一致させる。",
+      "quote": "Must match the parent directory name",
+      "check": "各 skill の name が親ディレクトリ名と一致し、ハイフンの規則を満たす",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "authoring.plan-validate-execute",
+      "category": "authoring",
+      "source": "skill-authoring",
+      "section": "Create verifiable intermediate outputs",
+      "statement": "一括処理・破壊的な変更・危険の大きい操作では、構造化した計画を作り、script で検証してから実行する。検証の script は具体的なエラーを返す。",
+      "quote": "The “plan-validate-execute” pattern catches errors early by having Claude first create a plan in a structured format, then validate that plan with a script before executing it.",
+      "check": "破壊的な一括処理をする skill に、計画を検証してから実行する段がある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "authoring.state-dependencies",
+      "category": "authoring",
+      "source": "skill-authoring",
+      "section": "Avoid assuming tools are installed",
+      "statement": "必要な package が入っている前提で書かず、依存とインストールの手順を明記する。",
+      "quote": "Don’t assume packages are available:",
+      "check": "script が使う外部 package が SKILL.md に書かれている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "authoring.script-execute-or-read",
+      "category": "authoring",
+      "source": "skill-authoring",
+      "section": "Provide utility scripts",
+      "statement": "同梱の script を実行させるのか、参考として読ませるのかを指示に明記する。",
+      "quote": "Make clear in your instructions whether Claude should:",
+      "check": "SKILL.md が各 script について実行か参照かを書き分けている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "tools.semantic-stable-identifiers",
+      "category": "tools",
+      "source": "define-tools",
+      "section": "Best practices for tool definitions",
+      "statement": "tool の応答は slug や UUID など意味のある安定した識別子を返し、次の判断に要る項目だけに絞る。",
+      "quote": "Return semantic, stable identifiers (for example, slugs or UUIDs) rather than opaque internal references, and include only the fields Claude needs to reason about its next step.",
+      "check": "自作の tool・MCP の応答が内部参照の値や不要な項目を返していない",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "subagents.focused-single-task",
+      "category": "subagents",
+      "source": "sub-agents",
+      "section": "Example subagents",
+      "statement": "subagent は 1 つの具体的な作業に絞って設計する。",
+      "quote": "each subagent should excel at one specific task",
+      "check": "各 subagent の定義が単一の役割に絞られている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
     }
   ]
 }

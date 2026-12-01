@@ -2,7 +2,7 @@
   "id": "rules.paths-only-frontmatter",
   "category": "rules",
   "source": "memory",
-  "section": "Path-specific rules",
+  "section": "Rule frontmatter reference",
   "statement": "rules の frontmatter で Claude Code が読むのは paths だけ。他のフィールド（name / description 等）はエラー無しで無視される。",
   "quote": "`paths` is the only field Claude Code reads from a rule; any other field is ignored without an error",
   "check": "rules の frontmatter に paths 以外のキーが無い（harness_check R01）",
@@ -13,7 +13,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],

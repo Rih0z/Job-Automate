@@ -2,7 +2,7 @@
   "id": "tools.count-threshold-tool-search",
   "category": "tools",
   "source": "tool-search",
-  "section": "Tool search tool（ページ冒頭）と Limits and best practices",
+  "section": "Tool search tool（ページ冒頭）",
   "statement": "使える tool が 30〜50 個を超えると正しい tool を選ぶ能力が落ちる。tool が 10 個以上、または定義が 10k tokens を超える時は tool search（遅延読み込み）を使い、よく使う 3〜5 個は遅延させない。10 個未満で毎回すべて使う・定義が小さい時は通常の呼び出しでよい。",
   "quote": "Claude’s ability to pick the right tool degrades once you exceed 30–50 available tools.",
   "check": "1 つのエージェントに常時載る tool が 30 個を超えていない。10 個以上・10k tokens 超なら tool search / 遅延読み込みを使っている",
@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
-  "fetched": "2026-11-26",
+  "fetched": "2026-12-01",
   "applies_to": [
     "api",
     "mcp"
@@ -24,5 +24,6 @@
   "additional_section_urls": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#limits-and-best-practices",
     "https://www.anthropic.com/engineering/advanced-tool-use"
-  ]
+  ],
+  "note": "2026-12-01 再取得: quote はページ冒頭（アンカー無し）にあるので section_url を冒頭に直した。10 個以上・10k tokens・3〜5 個の根拠は additional_section_urls の #limits-and-best-practices。check の『30 個』は原文の 30–50 の下限を目安に使ったもの。"
 }

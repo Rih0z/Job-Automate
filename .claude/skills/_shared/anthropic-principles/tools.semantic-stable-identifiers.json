@@ -1,0 +1,20 @@
+{
+  "id": "tools.semantic-stable-identifiers",
+  "category": "tools",
+  "source": "define-tools",
+  "section": "Best practices for tool definitions",
+  "statement": "tool の応答は slug や UUID など意味のある安定した識別子を返し、次の判断に要る項目だけに絞る。",
+  "quote": "Return semantic, stable identifiers (for example, slugs or UUIDs) rather than opaque internal references, and include only the fields Claude needs to reason about its next step.",
+  "check": "自作の tool・MCP の応答が内部参照の値や不要な項目を返していない",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "api",
+    "mcp"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

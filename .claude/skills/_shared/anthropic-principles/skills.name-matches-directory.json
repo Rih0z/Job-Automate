@@ -1,0 +1,19 @@
+{
+  "id": "skills.name-matches-directory",
+  "category": "skills",
+  "source": "agentskills-spec",
+  "section": "`name` field",
+  "statement": "name は 1〜64 文字の小文字英数字とハイフンで、先頭・末尾・連続のハイフンを使わず、親ディレクトリ名と一致させる。",
+  "quote": "Must match the parent directory name",
+  "check": "各 skill の name が親ディレクトリ名と一致し、ハイフンの規則を満たす",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://agentskills.io/specification",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://agentskills.io/specification#name-field",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

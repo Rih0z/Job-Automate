@@ -14,7 +14,7 @@
   ],
   "note": "statement のうち『進展の無いまま』と CLAUDE_CODE_STOP_HOOK_BLOCK_CAP は hooks-guide（Stop hook hits the block cap）の記述",
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],

@@ -8,7 +8,7 @@
 
 文章と表だけの設計文書では、読み手が部品のつながりやデータの順序を頭の中で組み立てるしかなく、仕組みの違いや設計の判断を追えません。一方、図を足すだけでは、題も凡例も矢印のラベルも無い「箱と線」になりがちです。このキットは次の 3 点でそれを防ぎます。
 
-- **観点は出典つきの JSON**: 良い文書・図の条件 45 項目を、Google Tech Writing・C4 model・arc42・ADR・W3C（WCAG）・OpenSSF・Anthropic・OpenAI・Google の公開資料と skill から、逐語の引用つきで `criteria/doc-practices.json` に持つ。必須（`must_pass`）と推奨を分け、判定のしかたも書いてある
+- **観点は出典つきの JSON**: 良い文書・図の条件 79 項目を、Google Tech Writing・C4 model・arc42・ADR・W3C（WCAG）・OpenSSF・Anthropic・OpenAI・Google の公開資料と skill から、逐語の引用つきで `criteria/doc-practices.json` に持つ。必須（`must_pass`）と推奨を分け、判定のしかたも書いてある
 - **描く前に問いを決める**: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める
 - **機械の検査と、別エージェントの確認**: HTML の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかと事実の照合は別のエージェントが確かめる
 

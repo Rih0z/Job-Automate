@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.6.0
+  version: 1.8.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -13,13 +13,13 @@ metadata:
 ## 前提と代替
 
 - 必要なもの: git 管理下のリポジトリと `git mv`。`issues/` が無ければ最初の起票時に `mkdir -p issues/open` で作る。
-- script: `scripts/issue_tracker.py`（Python 3 の標準ライブラリだけ。試験は `scripts/test_issue_tracker.py`）。以下の `IT` は `python "${CLAUDE_SKILL_DIR}/scripts/issue_tracker.py"` の略（skill として読み込まずに Read で開き、変数が展開されない時は `python .claude/skills/issue-lifecycle-tracking/scripts/issue_tracker.py`。`python` が無く `python3` だけの環境では `python3` に読み替える）。repo のルート（`.claude/` の親）で実行する。`request`・`merge` に渡すパスは実行した場所が基準。既定値の根拠は `IT <サブコマンド> --help`。
+- script: `scripts/issue_tracker.py`（Python 3 の標準ライブラリだけ。試験は `scripts/test_issue_tracker.py`）。以下の `IT` は `python "${CLAUDE_SKILL_DIR}/scripts/issue_tracker.py"` の略（skill として読み込まずに Read で開き、変数が展開されない時は `python .claude/skills/issue-lifecycle-tracking/scripts/issue_tracker.py`。`python` が無く `python3` だけの環境では `python3` に読み替える）。repo のルート（`.claude/` の親）で実行する。`request`・`merge` に渡す md のパスは実行した場所が基準、`request` の `<source の path>#<id>`（`related` の出力の形）は `.claude/` の親が基準。既定値の根拠は `IT <サブコマンド> --help`。
 - 設定 `.claude/issue-tracker.json` の書き方・終了コード・出力例: [references/issue-tracker-config.md](references/issue-tracker-config.md)。本文のひな形と報告の表: [references/issue-template.md](references/issue-template.md)
 
 | repo 固有の依存 | 無い環境での扱い |
 |---|---|
 | `.claude/issue-tracker.json` | 無いと script は exit 2。references の md 用の例を写して作る。python が無ければ script を使わず、`issues/` の題名を grep して同じ判断をする |
-| commit 前の hook（`.claude/hooks/pre-git-ledger-gate.sh`） | 無ければ commit は止まらない。commit の前に `IT check-new` を手で実行し、exit 1 なら「関連:」欄を書く |
+| commit 前の hook（`.claude/hooks/pre-git-ledger-gate.sh`） | 無ければ commit は止まらない。commit の前に `IT check-new` を手で実行し、exit 1 なら出た行のとおり「関連:」欄（相対パス）と合格の条件を書く |
 | 検証記録の置き場（著者の運用例は `state/close-verify/`） | `issues/records/close-verify/<id>.md` など repo 内の任意の場所。最初に使う時に `mkdir -p` |
 | handoff の片付け（agent-harness-bootstrap の `handoff_lifecycle.py`） | handoff を使わない repo では読み飛ばす |
 
@@ -39,6 +39,7 @@ metadata:
 - closed の issue を書き換える・戻す（再発は新規起票して相互リンクする）
 - 移動先の同名ファイルを上書きする
 - `related` を確かめずに新規起票する（「関連:」欄を空のまま・ひな形のままにする）
+- 合格の条件（何を確かめたら終わりか）を書かずに起票する <!-- KH-0018 -->
 - issue を物理削除する（終えるのは closed か withdrawn）
 
 ## 各遷移の条件
@@ -55,8 +56,8 @@ metadata:
 
 1. `IT related --text "<題名や要約>"` を実行する。出力は `score  state  path  title` で、近いものほど上（判断材料で、合否は出さない。再発の確認は `--include-closed`）。
 2. 近いものがあれば新規にしない。利用者の要望なら `IT request <issue のパス> --text "<原文>"` で「## 利用者の要望」節に原文を足す。重複なら上の「取り下げ」の `IT merge`（拒否される条件と exit 2 は references/issue-tracker-config.md）。
-3. 新規にする時は、本文に「関連: <候補のパス>（別にした理由を 1 文）」か「関連: なし（related 確認済み）」を書く。JSON の issue（finding）なら `related: [<確かめた id>...]`（無ければ `[]`）。前提が特定のファイルの記述に依存するなら、JSON は `premise: [{"path": <リポジトリ相対か ~/ 始まり>, "contains": <その記述>}]`、md は本文に backtick でそのパスを書く（棚卸しで、前提が崩れた時に候補に出る）。
-4. `IT check-new` は index で新しく足された issue だけを見て、欄が無ければ exit 1、stage した台帳を読めなければ exit 2 になる。hook を登録した repo では commit が止まる。
+3. 新規にする時は、本文に「関連: <候補のパス>（別にした理由を 1 文）」か「関連: なし（related 確認済み）」を書く。パスは `.claude/` の親からの `/` 区切りの相対パス（JSON の課題は `related` の出力のとおり `<台帳のパス>#<id>`）で、index に追跡されたものを書く。理由は括弧に入れる（括弧の外の `/` を含む語はパスとして確かめられる。パスそのものに括弧を含むファイルは書けない）。JSON の issue（finding）なら `related: [<パス>#<id>, <md のパス>...]`（無ければ `[]`。id だけの要素は既存の課題でだけ読む）。あわせて合格の条件を、確かめ方の分かる文で書く: md は `## 合格の条件` の節（設定 `acceptance_heading` で見出しを変えられる）、JSON は `acceptance: [<文>, ...]`（設定の source の `acceptance` でキー名を変えられる）。 <!-- KH-0018 -->前提が特定のファイルの記述に依存するなら、JSON は `premise: [{"path": <リポジトリ相対か ~/ 始まり>, "contains": <その記述>}]`、md は本文に backtick でそのパスを書く（棚卸しで、前提が崩れた時に候補に出る）。
+4. `IT check-new` は index で新しく足された issue だけを見て、関連が無い・相対パスでない・index に無い・id が無い、または合格の条件が無ければ、1 件 1 行と案内の 1 行を出して exit 1、stage した台帳・index を読めなければ exit 2 になる。hook を登録した repo では commit が止まる。`IT triage` の「欄の欠け」は関連の欄があるかだけを見て、形は見ない（既存の課題の id だけの関連を一斉に欠けとして出さないため）。合格の条件の欠けは triage にも出る。
 
 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue を `related` で探して `request` で原文を残す。1 回きりの指示で関係する issue も無ければ記録しない（issue を乱立させない）。 <!-- KH-0006 -->
 
@@ -96,8 +97,9 @@ metadata:
 ## issue ファイルの必須項目
 
 - frontmatter: `id`（連番。既存の最大値 + 1）/ `title` / `severity`（high / medium / low）/ `category`（bug / improvement / docs など運用側で決めた語）/ `created` / `status`（ディレクトリ名と一致）。任意で `priority`（P1 次に着手 / P2 関係する所を触る時 / P3 判断待ち。`severity` とは別）と `reviewed`（棚卸しで前提を確かめた日 YYYY-MM-DD。無ければ `created` で古さを測る）
-- 本文: 「関連:」欄（issue どうしの相互リンクはすべてここに書く。再発の過去 issue もここ）・症状・再現手順・該当箇所（パス:行）・仮説・修正候補・関連ファイル
+- 本文: 「関連:」欄（相対パス）・`## 合格の条件` の節（issue どうしの相互リンクはすべてここに書く。再発の過去 issue もここ）・症状・再現手順・該当箇所（パス:行）・仮説・修正候補・関連ファイル
 - close 時に足す: 修正内容・関連コミット・検証結果（「直したはず」の申告だけでは close しない）
+- JSON の issue（finding）の新規に要る欄: `related`（`<パス>#<id>` の配列。無ければ `[]`）と `acceptance`（確かめ方の分かる文の配列）
 - JSON の issue（finding）の任意の欄: `priority` / `reviewed` / `premise` / `related`、status `obsolete` の時の `resolution`（理由）と `superseded_by`（統合先 id）
 
 ## 報告と close 時の検証記録
@@ -114,7 +116,7 @@ close 時の検証結果は、確かめた条件を 1 文で書く（例: 「修
 | `git mv` が「not under version control」で失敗した | `git add` してから `git mv` する |
 | `status` とディレクトリ名が食い違っている | ディレクトリ（実際の置き場）を正とし `status` を直す。どちらが正か判断できなければ変えずに利用者に聞く |
 | `issue_tracker.py` が exit 2 で止まった | 設定・引数・台帳の JSON が不正。何も変えていないので、メッセージの指す箇所を直して再実行する。merge の「統合済みだが統合元が残った」だけは扱いが違う（references/issue-tracker-config.md の終了コード） |
-| commit が「関連:」欄の欠けで止まった | `IT related` で関連 issue を確かめ、新規の issue に「関連:」欄（JSON なら `related`）を書いて stage し直す |
+| commit が「関連:」欄・合格の条件の欠けで止まった | 出た行の理由を読む。`IT related` で関連 issue を確かめ、新規の issue に相対パスの「関連:」欄（JSON なら `related` に `<パス>#<id>`）と合格の条件を書き、参照先のファイルも stage し直す |
 | triage の「前提が崩れた候補」に出た | すぐ終端にしない。実物を確かめて「棚卸し」の手順 2 の (i)〜(iii) のどれかにする。読み方次第なら利用者に聞く |
 | triage の「確認が古い」に「日付が読めない」が出た | `reviewed` か起票日を `YYYY-MM-DD` に直す |
 

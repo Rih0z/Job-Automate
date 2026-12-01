@@ -1,6 +1,7 @@
 # レビュー経路で食い違う基準を統一する
 
 優先度 P1
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 24）
 
 ## 現状と問題
 
@@ -8,7 +9,7 @@
 
 ## 完了条件
 
-公式推奨は原則の項目JSON、ローカル閾値と用途別の上書きは共通の採点設定JSONに保持し、原則IDで対応付ける。判定の厳しさを各レビュー用途で設定し、機械検査と採点表は同じ値または明記した上書きを読む。499・500・501行の境界と日本語のサンプルで経路ごとの結果を検証する。関連 CR-02、CR-46。
+公式推奨は原則の項目JSON、ローカル閾値と用途別の上書きは共通の採点設定JSONに保持し、原則IDで対応付ける。判定の厳しさを各レビュー用途で設定し、機械検査と採点表は同じ値または明記した上書きを読む。499・500・501行の境界と日本語のサンプルで経路ごとの結果を検証する。関連 `.claude/skills/_shared/compliance-status.json#CR-02`、`.claude/skills/_shared/compliance-status.json#CR-46`。
 
 [Anthropic公式ガイド](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 

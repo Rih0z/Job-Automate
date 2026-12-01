@@ -1,0 +1,19 @@
+{
+  "id": "settings.deny-applies-before-trust",
+  "category": "settings",
+  "source": "settings",
+  "section": "A committed key doesn't reach teammates",
+  "statement": "共有の .claude/settings.json の permissions.allow などは各自がフォルダを信頼するまで効かないが、deny と ask は直ちに効く。",
+  "quote": "`deny` and `ask` rules apply right away.",
+  "check": "共有設定で守らせたい制限が deny か ask で書かれている",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/settings",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/settings#a-committed-key-doesnt-reach-teammates",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

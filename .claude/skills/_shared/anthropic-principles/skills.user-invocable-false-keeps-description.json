@@ -1,0 +1,19 @@
+{
+  "id": "skills.user-invocable-false-keeps-description",
+  "category": "skills",
+  "source": "skills",
+  "section": "Control who invokes a skill",
+  "statement": "user-invocable: false の skill も description は context に残り、Claude は呼び出せる。Claude にも呼ばせないなら disable-model-invocation: true を使う。",
+  "quote": "Description in context, full skill loads when invoked",
+  "check": "一覧の予算を減らす目的で user-invocable: false だけを使っていない",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

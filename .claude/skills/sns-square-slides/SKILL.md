@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash Agent
 argument-hint: "<元にする記事・資料の絶対パス> [出力先ディレクトリの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # SNS 投稿用の正方形スライド 4 枚
@@ -62,7 +62,7 @@ metadata:
 4. 道具を確かめる: `python3 .claude/skills/sns-square-slides/scripts/make_square_cards.py --preflight`
 5. 画像にする: `python3 .claude/skills/sns-square-slides/scripts/make_square_cards.py --config <cards.json> --out-dir <出力先> --name <名前>`。`<名前>-1.jpg`〜`-4.jpg`（1080x1080）と `<名前>.pptx` ができる
 6. 点検する（別エージェント）: `readonly-reviewer` に、JPEG 4 枚と `cards.json` の絶対パス、`criteria/card-rules.json` の絶対パスだけを渡して、その `review_checklist`（R1〜R8）で判定するように指示し、項目ごとの合否と根拠（何枚目のどの文字か）を返させる。作った意図は渡さない。スライドの日本語は、`<名前>.pptx` を `slide-japanese-review`（ある環境のみ）に渡す。投稿文は `stop-ai-slop-jp`（ある環境のみ）
-7. 不合格の項目を `cards.json` で直し、3 から繰り返す。直したら点検もやり直す。直しと点検は最大 2 回（点検は合計 3 回まで）とし、それでも不合格なら止めて、残った項目と理由を利用者に報告する
+7. 不合格の項目を `cards.json` で直し、3 から繰り返す。直したら点検もやり直す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。この skill の重大な指摘は機械検査の違反（exit 1）と点検 R1〜R8 の不合格で、同じ趣旨かは C・R の項目の id で判定する
 
 ## 終了コード
 
@@ -103,4 +103,5 @@ metadata:
 
 ## 更新履歴
 
+- 1.1.0（2026-11-30）: 直しと点検の上限（最大 2 回）をやめ、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行と、重大な指摘の対応の 1 文にした（CR-81 の段 2）
 - 1.0.0（2026-11-12）: 追加。試験は `python3 .claude/skills/sns-square-slides/scripts/test_make_square_cards.py`

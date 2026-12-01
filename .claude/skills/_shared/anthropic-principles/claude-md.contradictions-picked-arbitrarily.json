@@ -1,0 +1,19 @@
+{
+  "id": "claude-md.contradictions-picked-arbitrarily",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "Write effective instructions",
+  "statement": "矛盾する指示があると Claude はどちらかを任意に選ぶ。CLAUDE.md・子の CLAUDE.md・.claude/rules/ を定期的に見直し、古い指示と矛盾を取り除く。",
+  "quote": "if two instructions contradict each other, Claude may pick one arbitrarily.",
+  "check": "CLAUDE.md と rules の間に同じ事柄への食い違う指示が無い",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

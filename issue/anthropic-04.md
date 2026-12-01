@@ -1,10 +1,11 @@
 # ルール変更にも再利用できる独立レビューを用意する
 
 優先度 P1
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 25）
 
 ## 現状と問題
 
-`review-skill/SKILL.md` の gate は `.claude/skills/` 直下が対象。`harness-compliance-audit/SKILL.md` はルールを変更差分で判定するが、結果は `.tmp/` に保存する。このリポジトリの `workflows/software-development/rules/coding-principles.md` は同監査で列挙されるルールの配置に含まれない。既存の CR-37 に永続記録の不足が登録されている。
+`review-skill/SKILL.md` の gate は `.claude/skills/` 直下が対象。`harness-compliance-audit/SKILL.md` はルールを変更差分で判定するが、結果は `.tmp/` に保存する。このリポジトリの `workflows/software-development/rules/coding-principles.md` は同監査で列挙されるルールの配置に含まれない。既存の `.claude/skills/_shared/compliance-status.json#CR-37` に永続記録の不足が登録されている。
 
 ## 完了条件
 

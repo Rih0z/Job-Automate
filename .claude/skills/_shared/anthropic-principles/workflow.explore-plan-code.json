@@ -12,11 +12,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
   "section_url": "https://code.claude.com/docs/en/common-workflows#plan-before-editing",
-  "current_statement": "事前に変更を確認したい場合は Plan Mode で調査と計画を行う。実装は計画の承認後に行う。"
+  "current_statement": "事前に変更を確認したい場合は Plan Mode で調査と計画を行う。実装は計画の承認後に行う。",
+  "note": "2026-12-01 再取得: 節『Explore first, then plan, then code』と Plan Mode への言及が best-practices から消えた。common-workflows#plan-before-editing へ付け替える候補。未取得のため verified:false のまま。"
 }

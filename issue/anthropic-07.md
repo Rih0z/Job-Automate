@@ -1,6 +1,7 @@
 # 常時読み込む指示と用途別の手順を見直す
 
 優先度 P2
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 44）
 
 ## 現状と問題
 

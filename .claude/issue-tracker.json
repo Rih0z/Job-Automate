@@ -1,6 +1,6 @@
 {
-  "description": "issue_tracker.py（issue-lifecycle-tracking skill）の設定。このリポジトリの issue は compliance-status.json の findings（CR-xx）だけで、md の issue ディレクトリは無い。起票（finding の追加）の時は related で関連 finding を確かめ、新しい finding に related: [<id>...]（無ければ []）を書く。git commit の前に .claude/hooks/pre-git-ledger-gate.sh が check-new で確かめる。棚卸しは issue_tracker.py triage（created は起票日のキー date。obsolete は終わったものとして扱う）。",
-  "knowhow": ["KH-0005", "KH-0006", "KH-0008"],
+  "description": "issue_tracker.py（issue-lifecycle-tracking skill）の設定。このリポジトリで issue_tracker.py が見る課題は compliance-status.json の findings（CR-xx）だけ（ルートの issue/ の票は検索と check-new の対象の外。置き場を寄せるのは CR-77）。起票（finding の追加）の時は related で関連 finding を確かめ、新しい finding に related: [<台帳のパス>#<id>...]（無ければ []）と acceptance: [<合格の条件の文>...] を書く（関連は index にある相対パスだけを通す）。git commit の前に .claude/hooks/pre-git-ledger-gate.sh が check-new で確かめる。棚卸しは issue_tracker.py triage（created は起票日のキー date。obsolete は終わったものとして扱う）。",
+  "knowhow": ["KH-0005", "KH-0006", "KH-0008", "KH-0018"],
   "sources": [
     {
       "type": "json_findings",

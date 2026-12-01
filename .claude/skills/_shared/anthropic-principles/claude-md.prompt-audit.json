@@ -1,0 +1,19 @@
+{
+  "id": "claude-md.prompt-audit",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "Audit your instruction files",
+  "statement": "/doctor prompt-audit で、古いモデル向けの指示・存在しないファイルやコマンドへの参照・互いに矛盾する指示を点検できる（承認するまでファイルは変わらない）。",
+  "quote": "To have Claude check your instruction files for outdated or conflicting content, run `/doctor prompt-audit` in a session.",
+  "check": "指示ファイルの定期点検の手順に /doctor prompt-audit か同等の点検がある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/memory#audit-your-instruction-files",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

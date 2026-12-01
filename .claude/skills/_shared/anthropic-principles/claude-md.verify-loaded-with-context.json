@@ -2,9 +2,9 @@
   "id": "claude-md.verify-loaded-with-context",
   "category": "claude-md",
   "source": "memory",
-  "section": "Troubleshoot memory issues",
+  "section": "Claude isn't following my CLAUDE.md",
   "statement": "指示が効かない時は /context で Memory files に CLAUDE.md や rules が載っているかを確認する。InstructionsLoaded hook で、どのファイルがいつ・なぜ読み込まれたかを記録できる。",
-  "quote": "run `/context` in your next session and confirm `CLAUDE.md` appears under **Memory files**",
+  "quote": "Run `/context all` and check the list under **Memory files** to verify the CLAUDE.md and CLAUDE.local.md files that should load at launch.",
   "check": "生成・移植の完了確認手順に /context での読み込み確認が含まれる",
   "verified": true,
   "used_by": [
@@ -13,7 +13,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],

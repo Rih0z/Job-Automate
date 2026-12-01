@@ -1,6 +1,7 @@
 # 公式原則の変更を既存のレビュー記録に反映する
 
 優先度 P1
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 15）
 
 ## 現状と問題
 

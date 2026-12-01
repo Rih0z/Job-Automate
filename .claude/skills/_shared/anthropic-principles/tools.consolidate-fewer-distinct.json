@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-  "fetched": "2026-11-26",
+  "fetched": "2026-12-01",
   "applies_to": [
     "api",
     "mcp",

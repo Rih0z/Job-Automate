@@ -1,0 +1,19 @@
+{
+  "id": "skills.synced-name-matching",
+  "category": "skills",
+  "source": "skills",
+  "section": "When a synced skill name matches another command",
+  "statement": "名前の照合では大文字小文字・空白・不可視文字を無視し、全角やダッシュの異体字を普通の文字として扱う。他のコマンドと同名の同期 skill は /anthropic-skills:<name> でだけ動く。",
+  "quote": "When it compares names, Claude Code ignores case, spacing, and invisible characters, and treats compatibility forms such as fullwidth letters and dash variants as their plain equivalents.",
+  "check": "skill 名の重複を調べる仕組みが、この照合の規則（大小・空白・不可視・互換文字）で比べている",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

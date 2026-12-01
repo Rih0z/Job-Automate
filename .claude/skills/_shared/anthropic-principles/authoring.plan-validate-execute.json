@@ -1,0 +1,19 @@
+{
+  "id": "authoring.plan-validate-execute",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Create verifiable intermediate outputs",
+  "statement": "一括処理・破壊的な変更・危険の大きい操作では、構造化した計画を作り、script で検証してから実行する。検証の script は具体的なエラーを返す。",
+  "quote": "The “plan-validate-execute” pattern catches errors early by having Claude first create a plan in a structured format, then validate that plan with a script before executing it.",
+  "check": "破壊的な一括処理をする skill に、計画を検証してから実行する段がある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#create-verifiable-intermediate-outputs",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

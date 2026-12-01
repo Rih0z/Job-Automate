@@ -1,0 +1,19 @@
+{
+  "id": "skills.skill-doctor-unused",
+  "category": "skills",
+  "source": "skills",
+  "section": "Find unused skills",
+  "statement": "/skill-doctor で各 skill の負担と使われ方を見て、止める skill を決める。",
+  "quote": "Run `/skill-doctor` to see what each of your skills costs and how often it gets used, so you can decide which ones to turn off.",
+  "check": "skill の棚卸しの手順に /skill-doctor か同等の確認がある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/skills#find-unused-skills",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

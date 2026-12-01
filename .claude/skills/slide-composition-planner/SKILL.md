@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash
 argument-hint: "<元資料の絶対パス（任意）> [目的・聴衆・発表時間]"
 metadata:
   provenance: domain-prompt
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # スライド構成決定（pptx 生成の前段）
@@ -196,7 +196,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 ## エラー時
 
 - 元資料が読めない・空: 構成に入らず、パスの再指定を依頼する。
-- 検査が 2 周直しても通らない: 通らない項目と理由をユーザーに示し、基準側を変えるか構成を変えるかを聞く（`slide-best-practices.json` を黙って緩めない）。
+- 検査で同じ項目が直しても再び落ちる・違反が減らない: 直しを重ねる前に、別のエージェントに基準（`slide-best-practices.json`）と構成の食い違いを見直させる（不合格の後の進め方の共通の規則は `.claude/skills/_shared/review-conflict-policy.json` の loop_policy。無い環境では、回数で止めず、この見直しをしてから直す）。見直しの結論が基準側を変えることなら、基準を黙って緩めず、通らない項目と理由をユーザーに示して判断を仰ぐ（基準の変更は規約の変更に当たる）。この skill の重大な指摘は検査の違反（exit 1）で、同じ趣旨かは practice id で判定する。
 - `palette_ref` が無い: 役割名だけで出力し、色の決定は生成側に任せる（その旨を報告する）。
 - v2・v3 の構造の誤り（`slide 3: intent missing (purpose-and-premise)`・`slide 4: supports missing (supports-takeaway)` など）: 括弧の観点の id を手がかりに、その項目を書き足すか直す。例を含まない資料で `example` 等の誤りが出たら、項目自体を消す（書かなければ検査されない）。`supports-takeaway` で落ちたスライドは、支える持ち帰りを書けないなら付録に移すか削る（持ち帰りを増やして通さない）。
 - 検査コマンドが実行できない（python が無い、スクリプトや `slide-best-practices.json` が無い、終了コード 2）: 検査を飛ばして先へ進まない。何が実行できなかったかを報告し、`deck-spec.json` は「未検査」と明記してユーザーに渡す。
@@ -207,6 +207,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 更新履歴
 
+- 1.4.0（2026-11-30）: 検査が 2 周で通らない時にすぐ聞く規則を、同じ項目の再発・違反が減らない時に別のエージェントの見直しを挟む形にした（CR-81 の段 2）
 - 1.3.0（2026-11-12）: 設計図 v3（聴衆の道具・持ち帰り 1〜3 個・各スライドが支える持ち帰り・前とのつながり・同じ型の繰り返し・目次と章の一致・呼びかけの位置）と、その構造の検査を追加。AI が作った資料を人が手直しした差分（脇道の章・逆向きの例・同じ型の 3 回目の削除、前の章の成果物を次の章で使う流れ、まとめを最後に）から導いた
 - 1.2.0（2026-11-06）: 設計図 v2（章立て・目的と前提・例の型・素材の置き場所・用語の一覧・付録の順序）と、その構造の検査を追加。本編の最後を「参考の区切りより前」とした。空の枠と表の高さの運用上の注意を追加
 - 1.1.0: このリポジトリに追加

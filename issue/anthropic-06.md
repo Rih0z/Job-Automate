@@ -1,10 +1,11 @@
 # 改善前後を比較できる行動評価を用意する
 
 優先度 P1
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 26）
 
 ## 現状と問題
 
-既存 CR-27 と CR-28 は、スキルごとのシナリオ、スキル無しのベースライン、モデル別試験記録の欠落を記録している。静的な採点だけでは、変更が起動や成果物を改善したか比較できない。
+既存 `.claude/skills/_shared/compliance-status.json#CR-27` と `.claude/skills/_shared/compliance-status.json#CR-28` は、スキルごとのシナリオ、スキル無しのベースライン、モデル別試験記録の欠落を記録している。静的な採点だけでは、変更が起動や成果物を改善したか比較できない。
 
 ## 完了条件
 

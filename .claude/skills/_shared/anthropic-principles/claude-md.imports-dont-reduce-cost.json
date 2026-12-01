@@ -1,0 +1,19 @@
+{
+  "id": "claude-md.imports-dont-reduce-cost",
+  "category": "claude-md",
+  "source": "memory",
+  "section": "Write effective instructions",
+  "statement": "@import は長いファイルの整理には役立つが context のコストは減らない。減らすには paths 付きの rules か skill に移す。",
+  "quote": "Imports help you organize a long file but don't reduce its context cost, because imported files load together with the CLAUDE.md that imports them.",
+  "check": "context を減らす目的で @import に分けただけになっていない",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/memory",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

@@ -1,6 +1,6 @@
 {
   "schema": "knowhow/v1",
-  "updated": "2026-11-28",
+  "updated": "2026-12-01",
   "description": "このリポジトリで今後も守る決まりの台帳（1 件 1 文）。反映先の file に ID のアンカー（md は HTML コメントの KH-xxxx、json は knowhow 配列）を置き、knowhow_check.py（.claude/skills/agent-harness-bootstrap/scripts/）が反映を確かめる。git commit の前は .claude/hooks/pre-git-ledger-gate.sh が全件を、Stop では stop-handoff-knowhow-gate.sh が増えた queued を見る。形は knowhow.schema.json。",
   "entries": [
     {
@@ -70,8 +70,8 @@
       "id": "KH-0005",
       "added": "2026-11-11",
       "source": "user",
-      "statement": "issue を起票する前に issue_tracker.py related で関連する issue を探し、近いものがあれば request か merge でまとめ、新規にする時は「関連:」欄（JSON の issue なら related）に確かめた結果を書く。",
-      "why": "同じ問題の issue が別々に起票され、対応が割れるのを防ぐため（欄の有無は commit 前に check-new が確かめる）。",
+      "statement": "issue を起票する前に issue_tracker.py related で関連する issue を探し、近いものがあれば request か merge でまとめ、新規にする時は「関連:」欄（JSON の issue なら related）に、確かめた関連する課題のリポジトリ相対パス（JSON は <パス>#<id>）か、無いこと（md は『なし（related 確認済み）』、JSON は []）を書く。",
+      "why": "同じ問題の issue が別々に起票され、対応が割れるのを防ぐため（欄の有無は commit 前に check-new が確かめる）。 2026-12-01 の利用者の指示『kannrennissue no soutaipath wo kisaisurukoto, issue wo kisaisuru maeni kannrennno issue ganaika tyousasurukoto』から、関連の書き方を id だけでなくリポジトリ相対パスにした（CR-96。新しい課題の形は check-new が確かめる）。",
       "reflect_to": [
         {
           "path": ".claude/skills/issue-lifecycle-tracking/SKILL.md",
@@ -79,6 +79,10 @@
         },
         {
           "path": ".claude/issue-tracker.json"
+        },
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0005"
         }
       ],
       "status": "reflected",
@@ -198,7 +202,7 @@
       "id": "KH-0012",
       "added": "2026-11-28",
       "source": "user",
-      "statement": "採点基準と対象の種類が食い違う時は、N/A の按分で採点を続けず、対象の種類ごとの観点の組（profile）か受け持ち先を書いた除外を構造化データで明示し、2 回目の FAIL の時点で矛盾の兆候を確かめる。",
+      "statement": "採点基準と対象の種類が食い違う時は、N/A の按分で採点を続けず、対象の種類ごとの観点の組（profile）か受け持ち先を書いた除外を構造化データで明示し、FAIL のたびに（loop_policy の R2）矛盾の兆候を確かめる。",
       "why": "サーバー前提の設計の観点をローカルの CLI に当て、観点の 4 割が N/A になって残りに重みが偏ったまま 7 回 FAIL し、レビュアーが提案した欠けた観点が別の観点の減点として持ち込まれ続けたため（CR-70）。",
       "reflect_to": [
         {
@@ -213,8 +217,8 @@
       "id": "KH-0013",
       "added": "2026-11-28",
       "source": "user",
-      "statement": "監査・テストに使う実在のリポジトリは、端末ごとの gitignore した .claude/local-targets.json にだけ書き、公開側には置き場と決まりだけを書き、ファイルや対象が無い環境では推測せず利用者に聞く。",
-      "why": "公式原則だけの観点は実際のリポジトリで担当者の feedback を受けて直す必要がある（CR-74）が、このリポジトリは公開で業務のリポジトリの名前・場所・内容を書けず、過去に公開履歴へ名前が入ったこともある（CR-80）ため、対象を端末の外に出ない設定に分け、commit・push の前に hook で止める例外を作った。",
+      "statement": "監査・テストに使う実在のリポジトリは、端末ごとの gitignore した .claude/local-targets.json にだけ書き、公開側には置き場と決まりだけを書き、ファイルや対象が無い環境では推測せず利用者に聞き、git の pre-push hook を飛ばす操作（--no-verify・core.hooksPath の変更）をしない。",
+      "why": "公式原則だけの観点は実際のリポジトリで担当者の feedback を受けて直す必要がある（CR-74）が、このリポジトリは公開で業務のリポジトリの名前・場所・内容を書けず、過去に公開履歴へ名前が入ったこともある（CR-80）ため、対象を公開側に出さない設定に分け、push の前に git の pre-push hook で止める例外を作った（コマンド文字列を解析して止める作りは、bash と解析器の食い違いで設計審査が収束しなかったため、git が送る ref と sha を受け取る pre-push に移した）。",
       "reflect_to": [
         {
           "path": "CLAUDE.md",
@@ -228,8 +232,8 @@
       "id": "KH-0014",
       "added": "2026-11-28",
       "source": "user",
-      "statement": "レビュー・点検の不合格は回数で打ち切らず、重大な指摘（must_pass の不合格・severity high）が残っていなければ直して進め、3 回続けて不合格になったら利用者へ差し戻す代わりに、観点と対象の矛盾・例外・観点の抜けを別エージェントで見直す。",
-      "why": "回数は不合格の原因を表さず、回数で止めると直せば済む指摘でも人の判断待ちになり、仕組み側の矛盾は見直されないまま残る（CR-81。利用者の指摘『回数で打ち止めるのはナンセンス』）。",
+      "statement": "レビュー・点検の不合格は回数で止めず、直して PASS まで回す（FAIL のまま進まない）。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候が出たら、別エージェントで仕組みを見直し、例外にすべき項目を探す。利用者に聞くのは人の判断の 7 種に当たる時だけ。",
+      "why": "回数は不合格の原因を表さず、回数で止めると直せば済む指摘でも人の判断待ちになり、仕組み側の矛盾は見直されないまま残る（CR-81。利用者の指摘『回数で打ち止めるのはナンセンス』）。2026-11-29 の利用者の指示『何度直しても合格しない場合はレビューの機構に不備があったり、今回の場合は例外になるような項目がある。レビューの機構を見直して』（CR-81。CR-79 の実装ゲートが 6 回続けて FAIL した事例）。 2026-11-29 の利用者の指示（requests[2]）『3 回で強制的に戻すのはまだ続いているのか。もう少し直せば良くなりそうならそのまま直す。矛盾する指示があるならレビューの仕組みを見直す。レビューと差し戻しのルールはどの実装でも共通のはず』から、見直しのきっかけを回数から兆候に変えた。前の文の『重大な指摘が無ければ処置して進め』は、見直し（別エージェント、.tmp/work/cr81/loop-plan/reexam-3.json）の結論で除いた（requests[2] は直し続けることを求めており、処置を後で確かめる check も観点に無いため）。",
       "reflect_to": [
         {
           "path": ".claude/skills/_shared/review-conflict-policy.json",
@@ -259,15 +263,52 @@
       "retired_reason": null
     },
     {
+      "id": "KH-0016",
+      "added": "2026-11-29",
+      "source": "user",
+      "statement": "進行中の課題（台帳 compliance-status.json の CR と issue/ の票）には、長期計画 docs/plans/harness-improvement-roadmap.md のパスと通しの順位を必ず付ける。順位の正本は計画の順位表で、台帳の plan・plan_rank と票の『長期計画: …（通し順位 N）』の行はその写し。課題を足す・終える・順位を入れ替える時は、表と写しを同じ変更で直す。",
+      "why": "課題が 60 件を超え、どれから取り組むかが課題ごとの優先度だけでは決まらなかったため（2026-11-29 の利用者の依頼『subete no issue fairuni tyoukitekina keikakuno kanzen path wo torikutukete yuusennjunniwo tukete』『tyoukiteki keikaku ha docs ikano tekisetun aforudani hozonsite』）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0016"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
       "id": "KH-0017",
       "added": "2026-11-30",
       "source": "user",
-      "statement": "skill のレビューの検査は、各 session が自分の担当分（その commit に入る skill・送る commit で変わった skill）だけを見る。別の session が担当する skill の未レビューで自分の commit・push を止めない（それぞれの担当者が自分の分をレビューする）。push は作業の区切りごとにすぐ行い、remote を戻せる保存点にする。",
-      "why": "全 session の skill をレビューに回すと重複になり、別の session の作業中の skill で自分の commit・push が止まり続けたため（CR-91。2026-11-29 の利用者の指示『hook nituite, subete no sessyonwo rebyu- ni mawasuto joutyouninaru . zibunnga tanntousiteiru bundake rebyu- suruyounikakikaete. sorezoreno tantaousya ga subete rebyu- surunode』『push ha donndonn sitehosii sonotudo. ai ga modoserunode kuraudoni hozonnsite sugu modoseruyounisitehosii』）。",
+      "statement": "skill のレビューの検査は、各 session が自分の担当分（その commit に入る skill・送る commit で変わった skill）だけを見る。別の session が担当する skill の未レビューで、その skill が自分の commit に入っていない限り、自分の commit・push を止めない（それぞれの担当者が自分の分をレビューする）。push は作業の区切りごとにすぐ行い、remote を戻せる保存点にする。 作業はすべて commit・push する（別の session の作業が区切れるのを待って commit・push を保留しない。同じファイルに混ざる別の session の変更も一緒に入れる。例外は、今の content_hash に対する PASS の記録が無い skill だけで、その skill のディレクトリごと commit から外し、担当の session が PASS を得てから commit・push する）。",
+      "why": "全 session の skill をレビューに回すと重複になり、別の session の作業中の skill で自分の commit・push が止まり続けたため（CR-91。2026-11-29 の利用者の指示『hook nituite, subete no sessyonwo rebyu- ni mawasuto joutyouninaru . zibunnga tanntousiteiru bundake rebyu- suruyounikakikaete. sorezoreno tantaousya ga subete rebyu- surunode』『push ha donndonn sitehosii sonotudo. ai ga modoserunode kuraudoni hozonnsite sugu modoseruyounisitehosii』）。 2026-12-01 追加: 別の session の区切りを待って commit を保留した結果、未 commit の変更が 199 件たまったため（利用者の指示『kannsaha tanntou bunndakedeii committ ha subete pushsite』『kannrenn rule nikaite. subete sagyou h apush suru』）。",
       "reflect_to": [
         {
           "path": "AGENTS.md",
           "must_contain": "KH-0017"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0018",
+      "added": "2026-12-01",
+      "source": "user",
+      "statement": "課題（台帳の CR・issue/ の票・issues/ の md）には、合格の条件（何を確かめたら終わりかを、確かめ方の分かる文で）を書く。md は『## 合格の条件』の節（issue/ の票では『## 完了条件』の節がこれにあたる）、JSON は acceptance。新しい課題の欠けは check-new が止める。",
+      "why": "CR-96 の起票の時点（2026-12-01）で、台帳の active な課題 57 件すべてに合格の条件が無かったため（CR-96。利用者の指示 2026-12-01『issue fairu niha arubeki goukakuno katatiwo meikakuni kisaisurukoto』）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0018"
+        },
+        {
+          "path": ".claude/skills/issue-lifecycle-tracking/SKILL.md",
+          "must_contain": "KH-0018"
+        },
+        {
+          "path": ".claude/issue-tracker.json"
         }
       ],
       "status": "reflected",

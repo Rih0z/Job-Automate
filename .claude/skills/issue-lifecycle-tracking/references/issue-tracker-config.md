@@ -28,6 +28,7 @@
 | `exclude` | issue とみなさない file。`*` は file 名、`<名前>/**` はそのディレクトリの下 |
 | `index_files` | 移動の後に更新が要る索引。一覧に出すだけで書き換えない |
 | `related_field` | 新規の issue に求める欄の名前（既定 `関連:`） |
+| `acceptance_heading`（任意） | 新規の issue に求める合格の条件の節の見出し（既定 `合格の条件`。`## <見出し>` の節に空行とコメントを除いて 1 行以上） |
 | `created`（任意） | 起票日の frontmatter の行名（既定 `created`）。`triage` が「確認が古い」を測る時、`reviewed` が無ければこれを使う |
 
 ## JSON の issue（配列の各要素を issue とみなす）の例
@@ -39,11 +40,11 @@
 
 JSON source の path が無い時、`check-new` は警告を出して飛ばす（台帳をまだ作っていない repo で毎回の commit を止めないため。md の root が無い時と同じ）。BOM 付きの台帳も読み書きでき、書き換えは BOM と改行の形を保つ。
 
-任意の `created` は起票日のキー名（既定 `created`。例えば `"created": "date"`）。終端に使う値（`done`・`false-positive`・`obsolete` など）はすべて `closed_values` に入れる（入れ忘れた値の issue は related や triage で active として出続ける）。
+任意の `created` は起票日のキー名（既定 `created`。例えば `"created": "date"`）。任意の `acceptance` は合格の条件のキー名（既定 `acceptance`。値は空でない文字列の配列）。終端に使う値（`done`・`false-positive`・`obsolete` など）はすべて `closed_values` に入れる（入れ忘れた値の issue は related や triage で active として出続ける）。
 
 `triage` は JSON の要素の `priority`・`reviewed`・`premise`（`[{"path", "contains"?}]`、path はリポジトリ相対か `~/` 始まり）・`related` を読む。md の issue は `premise` を読まず、本文に backtick で書いたパスを見る。
 
-`check-new` は、base（既定 HEAD）と index の id の差で増えた要素に `related`（確かめた関連 id の配列。無ければ `[]`）があるかを見る。`merge` は JSON の要素には使えない（統合先の note に統合元の id と理由を書く）。
+`check-new` は、base（既定 HEAD）と index の id の差で増えた要素について、`related`（確かめた関連の配列。無ければ `[]`）があり、各要素が `<設定の基準からの相対パス>#<id>` か md の課題の相対パスで、index に追跡されたファイルとその index の版にある id を指すか、合格の条件（`acceptance`）があるかを見る。md の新規の issue は、「関連:」欄の値（括弧の中は除く）のパスと `## 合格の条件` の節を同じように見る。`git ls-files` に失敗した時、index にある台帳を `git show` で読めない時は exit 2。欠けの行は「起票の前に」で始めず、最後の案内の 1 行だけがそれで始まる。入力から取った値は制御文字を 16 進の表記にし、120 文字で切って出す。`triage` の「欄の欠け」は、合格の条件の欠けも出す（md は 1 MiB まで読み、超えたら警告して先頭だけで見る）。`merge` は JSON の要素には使えない（統合先の note に統合元の id と理由を書く）。
 
 ## 終了コード
 

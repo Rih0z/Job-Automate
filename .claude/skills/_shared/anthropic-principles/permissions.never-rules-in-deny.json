@@ -1,0 +1,19 @@
+{
+  "id": "permissions.never-rules-in-deny",
+  "category": "permissions",
+  "source": "best-practices",
+  "section": "Limit access with permission rules and the sandbox",
+  "statement": "auto mode（対話の terminal と VS Code の既定）の判断は分類モデルによるもので固い規則ではない。絶対にしない操作は deny ルールか hook に置く。",
+  "quote": "so your \"never\" rules belong in deny rules or hooks.",
+  "check": "『絶対にしない』操作が CLAUDE.md の文言だけでなく deny ルールか hook にある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

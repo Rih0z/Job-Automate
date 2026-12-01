@@ -91,11 +91,23 @@ class TestLedgerGate(unittest.TestCase):
         reason = out["hookSpecificOutput"]["permissionDecisionReason"]
         self.assertIn("issues/open/0002.md", reason)
         self.assertIn("related", reason)
-        (self.root / "issues" / "open" / "0002.md").write_text("# 新規\n\n関連: なし（related 確認済み）\n",
+        (self.root / "issues" / "open" / "0002.md").write_text("# 新規\n\n関連: なし（related 確認済み）\n\n## 合格の条件\n\n- 試験で確かめる\n",
                                                              encoding="utf-8")
         git(self.root, "add", "-A")
         rc, out, err = self.run_hook("git commit -m x")
         self.assertIsNone(out, out)
+
+    def test_J3l_denies_new_issue_without_acceptance_section(self):
+        """CR-96: 関連欄があっても合格の条件の節が無い新しい md は止める。"""
+        (self.root / "issues" / "open" / "0002.md").write_text("# 新規\n\n関連: なし（related 確認済み）\n",
+                                                             encoding="utf-8")
+        git(self.root, "add", "-A")
+        rc, out, err = self.run_hook("git commit -m x")
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(self.denied(out), out)
+        reason = out["hookSpecificOutput"]["permissionDecisionReason"]
+        self.assertIn("issues/open/0002.md", reason)
+        self.assertIn("合格の条件", reason)
 
     def test_J3c_denies_queued_knowhow(self):
         self.ledger("queued")

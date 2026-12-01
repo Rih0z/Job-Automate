@@ -1,6 +1,6 @@
 {
   "schema": "review-conflict-policy/v1",
-  "updated": "2026-11-28",
+  "updated": "2026-11-30",
   "purpose": "審査・採点（レビュー・監査・工程のゲート）で、採点基準と採点対象が食い違った時の扱いと、例外（profile・N/A・除外）の作り方を決める共通の参照。基準を緩めて合格させるためのものではなく、何を対象から外し、外した部分を誰が代わりに見るかを構造化データで明示するためのもの。",
   "roles": "審査・採点の矛盾の型と例外の作り方の共通の参照。review-gate の実際の手順は review-gate の SKILL.md と criteria/design.json にあり、このファイルが無くても動く。stop-ai-slop-jp/criteria/scoring.json の conflict_policy は、この手順を文章の採点に当てた具体例（third-party として取り込んだ skill の中に、この repo が後から足したもの。扱いは CR-70 に残す）。stop-ai-slop-jp が無い環境では example_ref を読み飛ばす。",
   "conflict_types": [
@@ -11,7 +11,10 @@
     {"id": "exception-without-owner", "general": "存在する部分を採点から外したのに、その部分を受け持つ検査が無い"},
     {"id": "metric-label-vs-computation", "general": "集計値に付けた名前（下限・上限など）と、実際の数え方が食い違う"},
     {"id": "vendored-content-modified", "general": "外部から取り込んだもの（無改変として扱う）の中に、取り込み元が後から書き足している"},
-    {"id": "reference-source-mismatch", "general": "判定の根拠にする資料の版や所在が、審査する側と対象の側で食い違う"}
+    {"id": "reference-source-mismatch", "general": "判定の根拠にする資料の版や所在が、審査する側と対象の側で食い違う"},
+    {"id": "threat-model-undeclared", "general": "脅威の範囲（誰が入力を書くか、出力を誰が読むか、何を防ぐか）が無く、レビュアーが最も強い攻撃者を想定して、範囲の決まらない指摘を high にし続ける"},
+    {"id": "unbounded-rereview", "general": "再レビューのたびに、変えていない箇所から新しい指摘が出て、直した所の確認より新しい探索で不合格になる"},
+    {"id": "fix-induced-process-failure", "general": "指摘を直すと手続きの記録（試験の追加に伴う設計の再審査など）が足りなくなり、must_pass の新しい不合格が生まれる"}
   ],
   "exception_rules": [
     {"id": "profile", "use_when": "対象の種類が違い、観点の組そのものが合わない時。N/A の按分で代用しない", "record": "profile の applies_when（any か all）と、外した観点ごとの {reason, owner, pending}。must_pass の観点を外す時は owner も must_pass。owner を空にできるのは、open の課題を pending に書いた移行中の除外だけで、審査の出力に必ず列挙する。選んだ profile", "guard": "レビュアーが全 profile の applies_when を対象と照らし、宣言と食い違えば不合格、宣言していない profile にも当たれば、その profile でも合格を要する。profiles・default_profile・pass_rule の変更、採点に使う観点の must_pass・weight の変更、check の追加以外の書き換え、観点の追加は承認制（利用者の判断か別エージェントのレビュー）"},
@@ -20,20 +23,14 @@
     {"id": "out-of-scope-finding", "use_when": "観点の組に無い指摘", "record": "missing_perspectives か範囲外メモで返す", "guard": "他の観点の点に含めない（減点として持ち込まない）"}
   ],
   "signals": {
-    "every_review": [
-      "宣言されていない N/A の weight の合計が 30 以上",
-      "PASS でも high の missing_perspectives が残る"
-    ],
-    "at_second_fail": [
-      "同じ趣旨の missing_perspectives が 2 回続く",
-      "前回の指摘をすべて直したのに点が上がらない"
-    ]
+    "every_review": ["宣言されていない N/A の weight の合計が 30 以上", "PASS でも high の missing_perspectives が残る"],
+    "on_each_fail": ["同じ趣旨の missing_perspectives が 2 回続く", "前回の指摘をすべて直したのに点が上がらない"]
   },
   "when_found": [
     "直しと再採点を重ねる前に、生成側（指示・script・テンプレート・規約・対象の設計）と採点側（基準・対象の範囲・profile・除外）のどちらをどう直すかを、食い違いの根拠付きで決める",
     "基準を緩めて合格させない。基準側を直す時は、どの指示とどの基準がどう食い違うかを記録し、構造化データ側を直す",
     "採点の対象・profile・除外は構造化データで明記する",
-    "矛盾の解消が repo の規約の変更になる時（全レビューの記録が失効する基準の変更を含む）は、その判断だけを利用者に聞く"
+    "矛盾は loop_policy の S1 として見直しに回す。見直しの結論が repo の規約の変更（全レビューの記録が失効する観点の変更など）になる時は、人の判断の「方針の大転換」として利用者に聞く"
   ],
   "observed_conflicts": [
     {"id": "OC-1", "type": "criteria-target-kind-mismatch", "criteria_side": "設計の観点がサーバー・公開 API・並行編集を前提にしている", "target_side": "読み取りだけのローカルの検査 CLI の設計", "resolution": "対象の種類ごとの観点の組（profile）を足した。観点の 4 割が N/A になり 7 回 FAIL した経緯から"},
@@ -41,7 +38,8 @@
     {"id": "OC-3", "type": "metric-label-vs-computation", "criteria_side": "一覧の費用の合計を『下限』と書く", "target_side": "設定で名前だけにした skill を数えに入れていた", "resolution": "数え方の前提と、数えない設定を出力に明記する"},
     {"id": "OC-4", "type": "style-vs-directory-convention", "criteria_side": "参照の残りを 0 件にする検証", "target_side": "履歴は書き換えないという対象 repo の規約", "resolution": "0 件にする範囲と、履歴として残す範囲を分けて明記する"},
     {"id": "OC-5", "type": "reference-source-mismatch", "criteria_side": "移植元の公式原則の資料が持つ原則", "target_side": "対象 repo の写しの公式原則の資料には無い原則", "resolution": "審査の前に根拠の資料を決め、写しに足すか範囲を明記する"},
-    {"id": "OC-6", "type": "vendored-content-modified", "criteria_side": "外部から取り込んだ skill の中に後から書き足した決まり", "target_side": "取り込んだ skill を無改変として扱う前提", "resolution": "矛盾の型と例外の作り方を自前の共有ファイル（このファイル）に書き、取り込んだ skill の中は具体例として扱う"}
+    {"id": "OC-6", "type": "vendored-content-modified", "criteria_side": "外部から取り込んだ skill の中に後から書き足した決まり", "target_side": "取り込んだ skill を無改変として扱う前提", "resolution": "矛盾の型と例外の作り方を自前の共有ファイル（このファイル）に書き、取り込んだ skill の中は具体例として扱う"},
+    {"id": "OC-7", "type": "threat-model-undeclared", "criteria_side": "実装の観点（implementation.json）が profile を持たず、security の check がサーバー前提。脅威の範囲・重さの決め方・再レビューの範囲・3 回の不合格の後の見直しで前提を問う段が無い", "target_side": "JSON から静的な HTML を作る手元の生成器（入力は書き手の JSON。貼り付けた文や AI の出力が混じる。出力は同僚がブラウザで読む）", "resolution": "implementation.json に service と local-cli の profile を足し、local-cli は security の代わりに trust_boundary（脅威の範囲の宣言と、その中での保証）と severity_rule で採点する。再レビューは写しの diff で範囲を決め、3 回の不合格の後の見直しは reexam_steps の順に前提を問う（CR-81、計画 .tmp/plans/review-mechanism-fix-plan.md）。6 回続けて FAIL した経緯から（当時の記録。2026-11-29 以降の見直しは、回数でなく loop_policy の R3 の兆候で始める）"}
   ],
   "exception_catalog_rules": "status が active の項目だけを例外として使える。active の owner_check には、外した部分を実際に検査する repo の中の実在のファイルを書く。candidate は運用で必要になったが受け持ち先がまだ無い型の記録で、重さを下げる・対象から外すのには使えない。not_exception は例外にしない例。active の追加・candidate からの格上げ・active の項目のどの欄の変更も承認制（利用者の判断か別エージェントのレビューで、受け持ち先が外した部分を実際に検査することを確かめる）。承認済みの active の各欄の値は approved_active に書き、両者の一致を確かめる。",
   "exception_catalog": [
@@ -60,13 +58,45 @@
   ],
   "loop_policy": {
     "knowhow": ["KH-0014"],
-    "principle": "レビュー・点検の不合格は回数で打ち切らない。重大な指摘（must_pass の不合格・severity high、および profile_mismatch など合否を止める仕組み）が残っていなければ、指摘を処置して次の工程へ進んでよい。3 回続けて不合格になったら、利用者へ差し戻す代わりに、観点と対象の矛盾・例外・観点の抜け・審査のぶれを別エージェントで見直す。利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。",
-    "status": "原則だけを先に置いた。進める条件の細目（点の下限・持ち越しの記録）、見直しの入出力の形、各 skill への展開は CR-81 の計画のレビューを経て足す。それまで各 skill の回数の規則は旧い文面のまま残るが、この原則を優先する。"
+    "principle": "レビュー・点検の不合格は回数で止めず、指摘を直して同じ審査をやり直し、PASS まで回す。重大な指摘が 0 件の FAIL も同じで、FAIL のまま次の工程へ進む例外は置かない。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候（rules の S1〜S5）が出たら、直しを重ねる前に別エージェントで仕組みを見直し（reexam_steps）、例外にすべき項目を探す。利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。",
+    "rules": [
+      "R1 回数で止めない。回数を、直しを止める理由にも、見直しを始める理由にも使わない。",
+      "R2 FAIL なら指摘を直して同じ審査をやり直し、PASS まで回す。重大な指摘が 0 件の FAIL（点だけ不足、medium・low だけ）も同じ。毎回の FAIL の後、呼び出し元は審査の結果を記録（record）に足し、R3 の兆候を確かめる。兆候が無ければ、回数に関係なく直し続ける。重大な指摘とは、その観点定義で合否を止める指摘（review-gate・review-skill では must_pass の不合格・severity high・profile_mismatch。重さを blocker・major・minor・info で書く審査では blocker と機械検査の FAIL）。",
+      "R3 次の兆候のどれかが出たら、直しを重ねる前に別エージェントで仕組みを見直す（reexam_steps）。S1 矛盾: 指摘が、利用者の指示・repo の規則・観点の別の check・対象の種類と食い違い、審査の仕組みの上で満たせない（最初に気づいた回で見直す）。S2 再発: 前の回までの指摘と同じ趣旨の重大な指摘が、また出る。S3 減らない: 前の回の重大な指摘が 1 件以上ある時に、その件数が直した後の 2 回の審査で続けて減らない。重大な指摘が 0 件の FAIL では、直した後の 2 回の審査の点が、どちらもその前までの最高点を超えない時も S3 とする（点数を返さない審査では、点の代わりに不合格の項目の件数を使い、直した後の 2 回とも、その前までの最少の件数を下回らない時。点のぶれの対策〈2 回採点して低い方を採るなど〉がある審査では、その対策で採った点を使う。比べる起点は、重大な指摘が 0 件になった最初の回とし、見直しの後は見直しの後の最初の回にし直す）。S4 直しが生む不合格: 指摘を直したこと自体が、新しい must_pass の不合格を生む。S5 範囲の広がり: その回の新しい指摘の半数以上が、前の回から変えていない箇所から出る（変えた箇所は implementation では写しの diff、それ以外では依頼文に書いた変更の一覧で決める）。",
+      "R4 判定: 2 回目以降の審査では、呼び出し元が前の回までの指摘を依頼文に渡し、レビュアーに指摘ごとの recurs（前の回までの指摘と同じ趣旨なら true）を返させる（この手順はここにだけ置き、各 skill の依頼文の雛形には書かない）。依頼文が固定で recurs を返させられない審査では、前の回までの重大な指摘と、観点の id と対象が同じ重大な指摘を S2 とみなす。観点の id と重大な指摘に当てる欄は、各 skill が 1 文で書く（重大な指摘が無い FAIL でも同じ観点の id の指摘が戻れば見直す、と skill が決めてもよい）。版ごとに名前を変えて保存する対象（資料の版など）は、同じ対象の版を同じ対象とみなす。S2〜S5 は呼び出し元が審査の結果から判定する。S1 は呼び出し元かレビュアーが疑いを記録し、見直し役の別エージェントが成立を決める。作成者が自分で S1 を成立させて指摘を範囲の外に分け直すことはしない。見直しは承認を兼ねない（profile・例外の追加が承認制なら、exception_rules の guard・exception_catalog_rules・harness-plan.json の change_rules・profile_rules の承認を別に経る）。",
+      "R5 見直しの後: 決めた直しを入れて審査に戻り、S3 は 0 から数え直す。PASS するまでに同じ種類の兆候（同じ ID。その種類で始めた直近の見直しから数え、S1 は見直し役が成立と判定したものだけ）がまた出たら、「見直しをしても収束しない場合」（CLAUDE.md の人の判断の 7 種の「レビューが収束しない場合」）として利用者に聞く。違う種類なら新しい見直しをする。別の種類の兆候で始めた見直しの中で当たった兆候は、その種類の見直しも始めたものとして数える（次にその種類がまた出たら、同じ種類がまた出たに当たる）。decision ごとの振る舞い: real_defect は直して戻る。profile・exception は承認を経て入れ、戻る。plan_premise_change は範囲や前提を変えて戻る（利用者が求めた範囲や方針を狭める・変える時は「方針の大転換」として聞く）。human_judgment は利用者に聞く。",
+      "R6 対象の外: hook の 1 turn に 3 回の block の上限（安全弁。通された後も次の turn で直しを続ける）、Claude Code の Stop hook の連続の上限、model の切り替えの目安、走査の周回、審査そのものが成り立たない時（レビュアーが起動しない・JSON 以外を返す）の 1 回の再起動と報告。実行の基盤の停止条件のうち、設定した値か外部サービスが返す事象として観測できるもの（--max-turns、利用者が設定した費用の上限、外部サービスが返す利用制限）も対象の外で、達したら止めて、どこまで進んだかを報告する。審査の結果から呼び出し元が『費用がかかりそう』と見積もって止めることは含まない。"
+    ],
+    "record": {
+      "rounds": ".tmp/work/<課題>/<審査の対象の名前>/rounds.json（課題の置き場が無ければ .tmp/work/gate-rounds/<対象の名前>/rounds.json）。キーは target・criteria・rounds。rounds の要素は {round, score, verdict, serious, finding_keys: [{criterion_id, key, recurs}], signals, reexam}",
+      "reexam": "同じ置き場の reexam-<回>.json。キーは started_by・steps・decision（profile・exception・real_defect・plan_premise_change・human_judgment）・actions・human_judgment。1 つの課題で複数のゲート（design・test・implementation など）を回し、rounds.json をゲートごとの配列に分ける時は、名前を reexam-<ゲート>-<回>.json とする。reexam の step で見つかった兆候は、その回の rounds の signals に足す",
+      "since": "2026-11-29 の段 1 の後の審査から使う。前の記録は移さない"
+    },
+    "status": "2026-11-29 に段 1（この loop_policy、CLAUDE.md・AGENTS.md・knowhow.json、review-gate・single-session-tdd・review-skill・harness-compliance-audit）をこの規則へ直した。2026-11-30 に段 2（chatbot-operation-design・slide-clarity-review・slide-japanese-review・sns-square-slides・slide-composition-planner・source-verification-scan・thumbnail-generation・issue-lifecycle-tracking、docs/slide-creation-kit.md、CLAUDE.md の資料の節）を揃え、公式の照合（basis・official_divergence）を足した。旧い文面が残るのは段 3 の agent-harness-bootstrap・harness-setup-review（配布文書・provenance の review-cycle-parameters・harness-setup-state.sh）で、この原則を優先する。指摘の直しで試験を足す時の手順と、後から足した回帰テストの Red の示し方は段 2b（CR-81）。",
+    "reexam_steps": [
+      "1. high の指摘ごとに、宣言した脅威の範囲の中かを判定する。範囲の宣言が無ければ『無い』と書き、設計に宣言を足すことを提案する。前の回の out_of_scope_findings の分け方が正しいかも見る",
+      "2. 観点の組が対象の種類に合うか（profile は合っているか、合う profile が無いか）を判定する",
+      "3. 指摘を直すこと自体が、新しい must_pass の不合格を生んでいないか（手続きの循環）を判定する",
+      "4. その回の新しい指摘の半数以上が、前の回から変えていない箇所から出ていないか（運用者の目安。公式の数値ではない）を判定する。出ていれば、写しの diff か依頼文の変更の一覧で範囲を決めたかを確かめる",
+      "5. FAIL の主な原因が、correctness や明示された要件に関わらない指摘（文体・好み・起こり得ないケース）でないかを判定する。そうなら、その観点を任意に分ける・profile・例外を提案する（承認制の変更は R4 のとおり別に承認を経る）",
+      "6. 1〜5 のどれにも当たらない時だけ、本物の欠陥として直し方を提案する。直すために試験のケースを足す時は、review-gate の規則どおり design ゲートを再実行する"
+    ],
+    "basis": {"fetched": "2026-11-30", "agrees": [{"url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops", "quote": ["Run validator → fix errors → repeat", "Only proceed when validation passes"], "maps_to": "R2"}, {"url": "https://www.anthropic.com/engineering/building-effective-agents", "section": "Workflow: Evaluator-optimizer", "quote": ["the evaluator decides whether further searches are warranted."], "maps_to": "R2・R3（評価役が次の回の要否を決める）"}, {"url": "https://code.claude.com/docs/en/best-practices", "section": "Give Claude a check to run", "quote": ["If you give it something that comes back pass or fail, Claude can close that loop itself."], "maps_to": "R2"}], "adapted": [{"url": "https://code.claude.com/docs/en/best-practices", "section": "Deterministic and non-deterministic instructions", "quote": ["a spend limit you've set"], "maps_to": "R6"}, {"url": "https://code.claude.com/docs/en/best-practices", "section": "Review against your spec", "quote": ["A reviewer that's asked to find problems will always find something.", "If you fix every finding, you end up with extra abstraction layers and tests for cases that can't happen."], "maps_to": "reexam_steps の 5"}]},
+    "official_divergence": [{"url": "https://code.claude.com/docs/en/best-practices", "section": "Steer the session", "quote": "after two failed corrections run `/clear` and write a better prompt instead of a third.", "differs_from": "R1（回数を見直しのきっかけにしない）", "reason": "利用者の明示の指示（CR-81 requests[0]『回数で打ち止めるのはナンセンス』）による運用者の差。失敗の続いた context を持ち込まず新しい別エージェントが見直す点は reexam で近いが、合っているとは言い切らない。公式の側は recommendation", "origin": "operator"}, {"url": "https://www.anthropic.com/engineering/building-effective-agents", "section": "Agents", "quote": "stopping conditions (such as a maximum number of iterations) to maintain control", "differs_from": "R1（審査のループそのものには回数の上限を置かない）", "reason": "利用者の明示の指示（CR-81 requests[0]）による運用者の差。制御は兆候による見直し（R3）・見直しの後も収束しない時に利用者に聞くこと（R5）・実行の基盤の停止条件（R6）で保つ。公式の側は recommendation の例示", "origin": "operator"}, {"url": "https://code.claude.com/docs/en/best-practices", "section": "Review against your spec", "quote": "If you fix every finding, you end up with extra abstraction layers and tests for cases that can't happen.", "differs_from": "R2（重大な指摘が 0 件の FAIL も直して PASS まで回す）", "reason": "合否は観点定義の pass_rule が決め、過剰な指摘への対処は観点の側を直す（reexam_steps の 5 で任意に分ける・profile・例外を提案する）。ただし reexam は S1〜S5 の兆候が出た後に始まるので、兆候が出るまでは correctness に関わらない指摘も直す。利用者の指示（CR-81 requests[2]『もう少し直せばいい感じになりそうなら、そのまま直したらいい』）による運用者の差", "origin": "operator"}]
   },
   "adopted_by": [
-    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」と criteria/design.json の profiles"},
+    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行と、criteria/design.json・implementation.json の profiles"},
     {"skill": "review-skill", "where": "SKILL.md の手順 5 の中の箇条"},
     {"skill": "skills-audit", "where": "references/criteria.md の冒頭"},
-    {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 3. 統合」"}
+    {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 3. 統合」"},
+    {"skill": "single-session-tdd", "where": "SKILL.md の「独立レビューの回し方」の共通の 1 行"},
+    {"skill": "chatbot-operation-design", "where": "SKILL.md の手順 4 の共通の 1 行と対応の 1 文"},
+    {"skill": "slide-clarity-review", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文"},
+    {"skill": "slide-japanese-review", "where": "SKILL.md の手順 6 の共通の 1 行と対応の 1 文"},
+    {"skill": "sns-square-slides", "where": "SKILL.md の手順 7 の共通の 1 行と対応の 1 文"},
+    {"skill": "slide-composition-planner", "where": "SKILL.md の「エラー時」"},
+    {"skill": "source-verification-scan", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文"},
+    {"skill": "thumbnail-generation", "where": "SKILL.md の「レビュー判定と戻り先」「失敗時の判定と対処」"},
+    {"skill": "issue-lifecycle-tracking", "where": "references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」"}
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "id": "hooks.onfailure-block",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "Block the action when a hook fails",
+  "statement": "多くのイベントでは hook が失敗・タイムアウトしても元の操作は実行される。止める役の hook は command・http・mcp_tool で onFailure: \"block\" を付け、失敗時にも止める。",
+  "quote": "On most events, when a hook fails or times out, Claude Code still carries out the action. A policy hook with a wrong path or a crashing script then lets everything through.",
+  "check": "止める役（gate）の hook に onFailure: \"block\" が付いているか、失敗時に通ることを承知した理由が書かれている",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

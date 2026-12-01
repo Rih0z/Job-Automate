@@ -1,0 +1,19 @@
+{
+  "id": "skills.fork-background-tool-set",
+  "category": "skills",
+  "source": "skills",
+  "section": "Run skills in a subagent",
+  "statement": "context: fork の skill はバックグラウンドでは狭い tool の組で動く。手順がその外の tool に依存するなら background: false を付ける。",
+  "quote": "If your skill's steps depend on a tool outside that set, set `background: false` to keep the full tool set.",
+  "check": "context: fork の skill が使う tool がバックグラウンドの組に入っているか、background: false がある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

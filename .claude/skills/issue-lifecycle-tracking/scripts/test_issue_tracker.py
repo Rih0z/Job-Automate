@@ -4,6 +4,8 @@
 各試験は一時ディレクトリに .claude/issue-tracker.json と issues/ を作り、script を subprocess で呼ぶ。
 対応: 計画 2026-11-11-issue-handoff-knowhow-redesign.md r3 の I1〜I13（r2・r3 の追加分を含む）。
 """
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -432,24 +434,30 @@ class TestCheckNew(Base):
         git(self.root, "add", "-A", "--", *paths)
 
     def test_I12_new_md_needs_related_line(self):
-        self.put("issues/open/0002.md", issue_text("新しい issue"))
+        self.put("issues/open/0002.md", issue_text("新しい issue", body=ACC))
         self.stage("issues")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 1, out + err)
         self.assertIn("issues/open/0002.md", out)
-        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連:"))
+        self.assertTrue([l for l in report_lines(out) if "関連" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
+        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連:" + ACC))
         self.stage("issues")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 1, "空の関連欄は欠けている扱い")
-        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連: 適当"))
+        self.assertTrue([l for l in report_lines(out) if "関連" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
+        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連: 適当" + ACC))
         self.stage("issues")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 1, "パスでも『なし（related 確認済み）』でもない値は欠けている扱い")
-        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連: なし（related 確認済み）"))
+        self.assertTrue([l for l in report_lines(out) if "関連" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
+        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連: なし（related 確認済み）" + ACC))
         self.stage("issues")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 0, out + err)
-        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連: issues/open/0001.md（別の症状なので分けた）"))
+        self.put("issues/open/0002.md", issue_text("新しい issue", body="関連: issues/open/0001.md（別の症状なので分けた）" + ACC))
         self.stage("issues")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 0, out + err)
@@ -482,27 +490,32 @@ class TestCheckNew(Base):
 
     def test_I12e_json_new_finding_needs_related_key_by_id_difference(self):
         self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"},
-                       {"id": "CR-02", "finding": "y", "status": "backlog"}])
+                       {"id": "CR-02", "finding": "y", "status": "backlog", "acceptance": ["試験で確かめる"]}])
         self.stage("data")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 1, out + err)
         self.assertIn("CR-02", out)
+        self.assertTrue([l for l in report_lines(out) if "related" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
         self.assertNotIn("CR-01", out)
         self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"},
-                       {"id": "CR-02", "finding": "y", "status": "backlog", "related": []}])
+                       {"id": "CR-02", "finding": "y", "status": "backlog", "related": [],
+                        "acceptance": ["試験で確かめる"]}])
         self.stage("data")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 0, out + err)
 
 
     def test_I12f_base_ref_and_git_errors(self):
-        self.put("issues/open/0002.md", issue_text("二つ目", body="関連: なし（related 確認済み）"))
+        self.put("issues/open/0002.md", issue_text("二つ目", body="関連: なし（related 確認済み）" + ACC))
         self.stage("issues"); git(self.root, "commit", "-qm", "second")
-        self.put("issues/open/0003.md", issue_text("三つ目"))
+        self.put("issues/open/0003.md", issue_text("三つ目", body=ACC))
         self.stage("issues")
         rc, out, err = self.run_cli("check-new", "--base", "HEAD~1")
         self.assertEqual(rc, 1, out + err)
         self.assertIn("0003.md", out)
+        self.assertTrue([l for l in report_lines(out) if "関連" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
         self.assertNotIn("0002.md", out)
         rc, out, err = self.run_cli("check-new", "--base", "no-such-ref")
         self.assertEqual(rc, 2, out + err)
@@ -519,11 +532,14 @@ class TestCheckNew(Base):
 
     def test_CNB1_bom_staged_json_new_finding_without_related_is_missing(self):
         self.findings_raw([{"id": "CR-01", "finding": "x", "status": "backlog"},
-                           {"id": "CR-02", "finding": "y", "status": "backlog"}], bom=True)
+                           {"id": "CR-02", "finding": "y", "status": "backlog",
+                            "acceptance": ["試験で確かめる"]}], bom=True)
         self.stage("data")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 1, out + err)
         self.assertIn("CR-02", out)
+        self.assertTrue([l for l in report_lines(out) if "related" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
 
     def test_CNB2_unparsable_staged_json_exits_2(self):
         self.put("data/findings.json", '{"findings": [{"id": "CR-01"},]}\n')
@@ -543,7 +559,8 @@ class TestCheckNew(Base):
         self.findings_raw([{"id": "CR-01", "finding": "x", "status": "backlog"}], bom=True)
         self.stage("data"); git(self.root, "commit", "-qm", "bom")
         self.findings_raw([{"id": "CR-01", "finding": "x", "status": "backlog"},
-                           {"id": "CR-02", "finding": "y", "status": "backlog", "related": []}], bom=True)
+                           {"id": "CR-02", "finding": "y", "status": "backlog", "related": [],
+                            "acceptance": ["試験で確かめる"]}], bom=True)
         self.stage("data")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 0, out + err)
@@ -561,11 +578,13 @@ class TestCheckNew(Base):
 class TestCheckNewFirstCommit(Base):
     def test_I12g_before_first_commit_compares_with_empty_tree(self):
         git(self.root, "init", "-q")
-        self.put("issues/open/0001.md", issue_text("最初の issue"))
+        self.put("issues/open/0001.md", issue_text("最初の issue", body=ACC))
         git(self.root, "add", "-A")
         rc, out, err = self.run_cli("check-new")
         self.assertEqual(rc, 1, out + err)
         self.assertIn("issues/open/0001.md", out)
+        self.assertTrue([l for l in report_lines(out) if "関連" in l], out)
+        self.assertFalse([l for l in report_lines(out) if "合格の条件" in l], out)
 
 
 class TestConfig(Base):
@@ -614,10 +633,40 @@ class TestConfig(Base):
 SECTIONS = ["優先度順", "前提が崩れた候補", "確認が古い", "欄の欠け", "重複の候補"]
 
 
+# ---------- CR-96: 合格の条件と関連の相対パス（設計 .tmp/work/cr-issue-form/design.md rev.2.3 の 5.1） ----------
+
+ACC = "\n\n## 合格の条件\n\n- 試験で確かめる\n"
+
+
+def report_lines(out):
+    """check-new の出力のうち、欠けを報告する行だけ（最後の案内の文〈「起票の前に」で始まる〉を除く。設計 3.3）。"""
+    return [l for l in out.splitlines() if l.strip() and not l.startswith("起票の前に")]
+
+
+def md_new(title, related="関連: なし（related 確認済み）", acc=ACC):
+    return issue_text(title, body=f"{related}{acc}")
+
+
+def ok_finding(fid, **kw):
+    f = {"id": fid, "finding": "y", "status": "backlog", "related": [], "acceptance": ["試験で確かめる"]}
+    f.update(kw)
+    return {k: v for k, v in f.items() if v is not None}
+
+
+def _import_tracker():
+    sys.path.insert(0, str(SCRIPT.parent))
+    try:
+        import issue_tracker  # noqa: E402
+    finally:
+        sys.path.pop(0)
+    return issue_tracker
+
+
 def fnd(fid, title="t", **kw):
     """triage 用の finding。既定は欄がそろっていて、どの節にも引っかからない。None を渡したキーは消す。"""
     f = {"id": fid, "finding": title, "status": "backlog", "severity": "Low", "date": "2026-11-01",
-         "priority": "P2", "related": [], "reviewed": "2026-11-10"}
+         "priority": "P2", "related": [], "reviewed": "2026-11-10",
+         "acceptance": ["試験で確かめる"]}
     f.update(kw)
     return {k: v for k, v in f.items() if v is not None}
 
@@ -631,7 +680,7 @@ class Triage(Base):
                                                     closed_values=["done", "false-positive", "obsolete"])])
         (self.root / "issues" / "open").mkdir(parents=True, exist_ok=True)
 
-    def md(self, state, iid, title="md issue", front="", body="関連: なし（related 確認済み）"):
+    def md(self, state, iid, title="md issue", front="", body="関連: なし（related 確認済み）" + ACC):
         text = f"---\nid: {iid}\ntitle: {title}\nstatus: {state}\n{front}---\n\n# {title}\n\n{body}\n"
         return self.put(f"issues/{state}/{iid}.md", text)
 
@@ -828,6 +877,505 @@ class Triage(Base):
         self.line_with(s["前提が崩れた候補"], "CR-1", "前提のパスが不正")
         self.line_with(s["前提が崩れた候補"], "CR-2", "前提のパスが不正")
 
+
+    # CR-96: triage の合格の条件（設計 3.4）
+    def test_TA6_triage_and_related_escape_titles(self):
+        self.findings([fnd("CR-1", "login " + chr(0x1b) + "[31m error" + chr(0x202e))])
+        for args in (("triage", "--now", "2026-11-12"), ("related", "--text", "login error")):
+            rc, out, err = self.run_cli(*args)
+            self.assertEqual(rc, 0, out + err)
+            self.assertNotIn(chr(0x1b), out + err, args)
+            self.assertNotIn(chr(0x202e), out + err, args)
+            self.assertIn("\\x1b", out, args)
+
+    def test_TA8_triage_json_with_del_and_c1_parses(self):
+        title = "del" + chr(0x7f) + " c1" + chr(0x85) + " esc" + chr(0x1b)
+        self.findings([fnd("CR-1", title)])
+        rc, out, err = self.triage("--json")
+        self.assertEqual(rc, 0, out + err)
+        rep = json.loads(out)
+        self.assertEqual([o["title"] for o in rep["order"] if o["id"] == "CR-1"], [title])
+
+    def test_TA7_triage_empty_related_line_is_missing(self):
+        self.md("open", "md-1", front="priority: P2\nreviewed: 2026-11-10\n", body="関連:" + ACC)
+        s = self.ok()
+        self.line_with(s["欄の欠け"], "md-1", "関連")
+
+    def test_TA1_triage_lists_missing_acceptance(self):
+        self.findings([fnd("CR-1", acceptance=None), fnd("CR-2")])
+        self.md("open", "md-1", front="priority: P2\nreviewed: 2026-11-10\n", body="関連: なし（related 確認済み）")
+        self.md("open", "md-2", front="priority: P2\nreviewed: 2026-11-10\n")
+        s = self.ok()
+        miss = s["欄の欠け"]
+        self.line_with(miss, "CR-1", "合格の条件")
+        self.line_with(miss, "md-1", "合格の条件")
+        self.assertFalse([l for l in miss if "CR-2" in l or "md-2" in l], miss)
+        rc, out, err = self.triage("--json")
+        rep = json.loads(out)
+        fields = {m["id"]: m["fields"] for m in rep["missing"]}
+        self.assertIn("合格の条件", fields["CR-1"])
+        self.assertIn("合格の条件", fields["md-1"])
+
+    def test_TA2_triage_exit_zero_and_no_write(self):
+        self.findings([fnd("CR-1", acceptance=None)])
+        self.md("open", "md-1", front="priority: P2\nreviewed: 2026-11-10\n", body="関連: なし（related 確認済み）")
+        before = self.snapshot()
+        rc, out, err = self.triage()
+        self.assertEqual(rc, 0, out + err)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_TA3_triage_reads_acceptance_beyond_8kb(self):
+        body = "関連: なし（related 確認済み）\n\n## 経緯\n" + ("あ" * 100 + "\n") * 40 + ACC
+        self.md("open", "md-1", front="priority: P2\nreviewed: 2026-11-10\n", body=body)
+        s = self.ok()
+        self.assertFalse([l for l in s["欄の欠け"] if "md-1" in l], s["欄の欠け"])
+
+    def test_TA4_triage_over_1mib_warns(self):
+        body = "関連: なし（related 確認済み）" + ACC + "\n## 記録\n" + ("x" * 1023 + "\n") * 1100
+        self.md("open", "md-1", front="priority: P2\nreviewed: 2026-11-10\n", body=body)
+        rc, out, err = self.triage()
+        self.assertEqual(rc, 0, out + err)
+        self.assertEqual(len([l for l in err.splitlines() if "md-1" in l]), 1, err)
+        self.assertFalse([l for l in self.sections(out)["欄の欠け"] if "md-1" in l])
+
+    def test_TA5_triage_exactly_1mib_does_not_warn(self):
+        f = self.md("open", "md-1", front="priority: P2\nreviewed: 2026-11-10\n",
+                    body="関連: なし（related 確認済み）" + ACC + "\n## 記録\n")
+        pad = 1024 * 1024 - len(f.read_bytes())
+        f.write_bytes(f.read_bytes() + b"x" * (pad - 1) + b"\n")
+        self.assertEqual(len(f.read_bytes()), 1024 * 1024)
+        rc, out, err = self.triage()
+        self.assertEqual(rc, 0, out + err)
+        self.assertFalse([l for l in err.splitlines() if "md-1" in l], err)
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestAcceptanceAndRelatedPaths(Base):
+    def setUp(self):
+        super().setUp()
+        self.put("issues/open/0001.md", md_new("既存の issue"))
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}])
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "base")
+
+    def stage(self, *paths):
+        git(self.root, "add", "-A", "--", *(paths or (".",)))
+
+    def check(self):
+        return self.run_cli("check-new")
+
+    def new_md(self, text, name="0002.md"):
+        self.put(f"issues/open/{name}", text)
+        self.stage("issues")
+        return self.check()
+
+    def new_finding(self, **kw):
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}, ok_finding("CR-02", **kw)])
+        self.stage("data")
+        return self.check()
+
+    # --- 合格の条件 ---
+    def test_AC1_new_md_without_acceptance_section_is_missing(self):
+        rc, out, err = self.new_md(md_new("新しい issue", acc=""))
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("issues/open/0002.md", out)
+        self.assertTrue([l for l in report_lines(out) if "合格の条件" in l], out)
+
+    def test_AC2_new_md_with_empty_or_comment_only_acceptance_is_missing(self):
+        for acc in ("\n\n## 合格の条件\n\n\n", "\n\n## 合格の条件\n<!-- 書き方の例 -->\n",
+                    "\n\n## 合格の条件\n<!--\n複数行の\nコメント\n-->\n\n## 症状\n- x\n"):
+            rc, out, err = self.new_md(md_new("新しい issue", acc=acc))
+            self.assertEqual(rc, 1, repr(acc) + out + err)
+            self.assertTrue([l for l in report_lines(out) if "合格の条件" in l], out)
+
+    def test_AC3_new_md_with_acceptance_line_passes(self):
+        rc, out, err = self.new_md(md_new("新しい issue"))
+        self.assertEqual(rc, 0, out + err)
+
+    def test_AC4_new_json_finding_without_acceptance_is_missing(self):
+        for acc in (None, [], "文", ["  "]):
+            rc, out, err = self.new_finding(acceptance=acc)
+            self.assertEqual(rc, 1, repr(acc) + out + err)
+            self.assertIn("CR-02", out)
+            self.assertTrue([l for l in report_lines(out) if "合格の条件" in l], out)
+
+    def test_AC5_new_json_finding_with_acceptance_passes(self):
+        rc, out, err = self.new_finding()
+        self.assertEqual(rc, 0, out + err)
+
+    def test_AC6_custom_acceptance_heading_and_key(self):
+        self.write_config([md_source(), json_source(acceptance="done_when")], acceptance_heading="完了条件")
+        self.stage(".claude")
+        rc, out, err = self.new_md(md_new("新しい issue", acc="\n\n## 完了条件\n\n- 確かめる\n"))
+        self.assertEqual(rc, 0, out + err)
+        rc, out, err = self.new_md(md_new("新しい issue"))
+        self.assertEqual(rc, 1, "既定の見出しだけでは足りない: " + out + err)
+        self.put("issues/open/0002.md", md_new("新しい issue", acc="\n\n## 完了条件\n\n- 確かめる\n"))
+        self.stage("issues")
+        rc, out, err = self.new_finding(acceptance=None, done_when=["確かめる"])
+        self.assertEqual(rc, 0, out + err)
+        rc, out, err = self.new_finding()
+        self.assertEqual(rc, 1, "既定のキーだけでは足りない: " + out + err)
+
+    def test_AC7_invalid_acceptance_config_is_exit_2(self):
+        self.write_config([md_source(), json_source()], acceptance_heading=1)
+        rc, out, err = self.check()
+        self.assertEqual(rc, 2, out + err)
+        self.write_config([md_source(), json_source(acceptance=[])])
+        rc, out, err = self.check()
+        self.assertEqual(rc, 2, out + err)
+
+    def test_AC8_md_acceptance_with_bom_and_crlf_passes(self):
+        text = md_new("新しい issue").replace("\n", "\r\n")
+        self.put("issues/open/0002.md", None, raw=b"\xef\xbb\xbf" + text.encode("utf-8"))
+        self.stage("issues")
+        rc, out, err = self.check()
+        self.assertEqual(rc, 0, out + err)
+
+    # --- 関連の相対パス（JSON） ---
+    def test_RP1_new_json_related_id_only_is_missing(self):
+        rc, out, err = self.new_finding(related=["CR-01"])
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("課題のパスでない", out)
+
+    def test_RP2_new_json_related_path_with_id_passes(self):
+        rc, out, err = self.new_finding(related=["data/findings.json#CR-01"])
+        self.assertEqual(rc, 0, out + err)
+
+    def test_RP3_new_json_related_bad_paths_are_missing(self):
+        cases = [("/abs/x.json#CR-01", "リポジトリ相対パスでない"), ("../x.json#CR-01", "リポジトリ相対パスでない"),
+                 ("data/none.json#CR-01", "index に無い"), ("data/findings.json#CR-99", "id が無い")]
+        for value, reason in cases:
+            rc, out, err = self.new_finding(related=[value])
+            self.assertEqual(rc, 1, value + out + err)
+            self.assertIn(reason, out, value)
+
+    def test_RP4_new_json_related_same_commit_cross_reference_passes(self):
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"},
+                       ok_finding("CR-02", related=["data/findings.json#CR-03"]),
+                       ok_finding("CR-03", related=["data/findings.json#CR-02"])])
+        self.stage("data")
+        rc, out, err = self.check()
+        self.assertEqual(rc, 0, out + err)
+
+    def test_RP5_new_json_related_md_path_passes(self):
+        rc, out, err = self.new_finding(related=["issues/open/0001.md"])
+        self.assertEqual(rc, 0, out + err)
+
+    def test_RP9_related_entry_not_string_is_missing(self):
+        rc, out, err = self.new_finding(related=[1])
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("文字列でない", out)
+
+    def test_RP10_related_url_drive_relative_backslash_are_missing(self):
+        for value in ("https://x/y.md", "C:foo.json#CR-01", "data\\findings.json#CR-01"):
+            rc, out, err = self.new_finding(related=[value])
+            self.assertEqual(rc, 1, value + out + err)
+            self.assertIn("リポジトリ相対パスでない", out, value)
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}])
+        self.stage("data")
+        rc, out, err = self.new_md(md_new("新しい issue", related="関連: https://x/y.md"))
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("リポジトリ相対パスでない", out)
+
+    def test_RP12_related_to_unstaged_file_is_missing(self):
+        self.put("issues/open/0009.md", md_new("stage していない"))
+        self.put("issues/open/0002.md", md_new("新しい issue", related="関連: issues/open/0009.md（別件）"))
+        git(self.root, "add", "--", "issues/open/0002.md")
+        rc, out, err = self.check()
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("index に無い", out)
+
+    def test_RP14_output_has_no_absolute_repo_path(self):
+        rc, out, err = self.new_finding(related=["data/none.json#CR-01"])
+        self.assertEqual(rc, 1, out + err)
+        for form in (str(self.root), self.root.as_posix(), str(self.root.resolve()), self.root.resolve().as_posix()):
+            self.assertNotIn(form, out + err)
+
+    def test_RP15_long_rejected_value_is_truncated(self):
+        value = "x/" + "a" * 300
+        rc, out, err = self.new_finding(related=[value])
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("x/" + "a" * 115 + "...", out)
+        self.assertNotIn("a" * 116, out)
+
+    def test_RP19_json_related_empty_id_is_missing(self):
+        rc, out, err = self.new_finding(related=["data/findings.json#"])
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("id が空", out)
+
+    def test_RP20_control_chars_in_rejected_value_are_escaped(self):
+        value = chr(0x1b) + "[31mx" + chr(0x202e) + "#CR-01"
+        rc, out, err = self.new_finding(related=[value])
+        self.assertEqual(rc, 1, out + err)
+        self.assertNotIn(chr(0x1b), out + err)
+        self.assertNotIn(chr(0x202e), out + err)
+        self.assertIn("\\x1b", out)
+        self.assertIn("\\u202e", out)
+
+    def test_RP22_ls_files_failure_is_exit_2(self):
+        self.write_config([json_source()])
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}, ok_finding("CR-02")])
+        self.stage("data", ".claude")
+        broken = self.root / "broken-index"
+        broken.write_bytes(b"not an index")
+        env = dict(self.env, GIT_INDEX_FILE=str(broken))
+        p = subprocess.run([sys.executable, str(SCRIPT), "check-new", "--config", str(self.cfg)], cwd=self.root,
+                           capture_output=True, text=True, encoding="utf-8", env=env)
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+        self.assertIn("ls-files", p.stdout + p.stderr)
+
+    def test_RP25_config_values_with_control_chars_are_escaped(self):
+        bad = "k" + chr(0x1b) + "[31m" + chr(0x202e)
+        self.write_config([md_source(), json_source(acceptance=bad)], acceptance_heading="合格" + chr(0x1b) + "[0m")
+        self.stage(".claude")
+        self.put("issues/open/0002.md", md_new("新しい issue", acc=""))
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}, ok_finding("CR-02", acceptance=None)])
+        self.stage("issues", "data")
+        rc, out, err = self.check()
+        self.assertEqual(rc, 1, out + err)
+        self.assertNotIn(chr(0x1b), out + err)
+        self.assertNotIn(chr(0x202e), out + err)
+        self.assertIn("\\x1b", out)
+
+    def test_RP26_git_error_has_no_absolute_paths(self):
+        self.write_config([json_source()])
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}, ok_finding("CR-02")])
+        self.stage("data", ".claude")
+        broken = self.root / "broken-index"
+        broken.write_bytes(b"not an index")
+        env = dict(self.env, GIT_INDEX_FILE=str(broken))
+        p = subprocess.run([sys.executable, str(SCRIPT), "check-new", "--config", str(self.cfg)], cwd=self.root,
+                           capture_output=True, text=True, encoding="utf-8", env=env)
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+        both = p.stdout + p.stderr
+        home = Path.home()
+        for form in {str(self.root), self.root.as_posix(), str(self.root.resolve()), self.root.resolve().as_posix(),
+                     str(home), home.as_posix()}:
+            self.assertNotIn(form, both)
+
+    def abs_forms(self, *paths):
+        forms = set()
+        for p in paths:
+            for q in (p, p.resolve()):
+                forms |= {str(q), q.as_posix()}
+        return forms
+
+    def test_RP27_outside_git_message_has_no_absolute_paths(self):
+        other = Path(tempfile.mkdtemp())
+        try:
+            cfg = self.write_config([json_source()], base=other)
+            p = subprocess.run([sys.executable, str(SCRIPT), "check-new", "--config", str(cfg)], cwd=other,
+                               capture_output=True, text=True, encoding="utf-8",
+                               env=dict(self.env, GIT_CEILING_DIRECTORIES=str(other.parent)))
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+            for form in self.abs_forms(other, Path.home()):
+                self.assertNotIn(form, p.stdout + p.stderr)
+        finally:
+            shutil.rmtree(other, ignore_errors=True)
+
+    def test_RP28_broken_config_message_has_no_absolute_paths(self):
+        self.cfg.write_text("{broken", encoding="utf-8")
+        rc, out, err = self.check()
+        self.assertEqual(rc, 2, out + err)
+        for form in self.abs_forms(self.root, Path.home()):
+            self.assertNotIn(form, out + err)
+        self.assertIn("<repo>", out + err)
+
+    def test_RP29_base_path_with_space_is_scrubbed(self):
+        base = self.root / "dir with space" / "repo"
+        cfg = self.write_config([json_source()], base=base)
+        cfg.write_text("{broken", encoding="utf-8")
+        rc, out, err = self.run_cli("check-new", cwd=self.root)
+        self.assertEqual(rc, 2, out + err)
+        self.assertNotIn("dir with space", out + err)
+
+    def test_AC9_heading_inside_multiline_comment_is_not_counted(self):
+        acc = "\n\n<!--\n## 合格の条件\n\n- 例の行\n-->\n"
+        rc, out, err = self.new_md(md_new("新しい issue", acc=acc))
+        self.assertEqual(rc, 1, out + err)
+        self.assertTrue([l for l in report_lines(out) if "合格の条件" in l], out)
+
+    # --- 関連の相対パス（md） ---
+    def test_RP6_new_md_related_id_only_is_missing(self):
+        for rel in ("関連: CR-01", "関連: #12"):
+            rc, out, err = self.new_md(md_new("新しい issue", related=rel))
+            self.assertEqual(rc, 1, rel + out + err)
+            self.assertIn("パスでない", out, rel)
+
+    def test_RP7_new_md_related_absolute_or_dotdot_is_missing(self):
+        for rel in ("関連: /abs/x.md", "関連: ../x.md", "関連: C:/x.md"):
+            rc, out, err = self.new_md(md_new("新しい issue", related=rel))
+            self.assertEqual(rc, 1, rel + out + err)
+            self.assertIn("リポジトリ相対パスでない", out, rel)
+
+    def test_RP8_new_md_related_json_path_with_id_passes(self):
+        rc, out, err = self.new_md(md_new("新しい issue", related="関連: data/findings.json#CR-01（別の症状）"))
+        self.assertEqual(rc, 0, out + err)
+
+    def test_RP11_md_related_slash_word_not_in_index_is_missing(self):
+        for rel in ("関連: CR-1/CR-2", "関連: and/or"):
+            rc, out, err = self.new_md(md_new("新しい issue", related=rel))
+            self.assertEqual(rc, 1, rel + out + err)
+            self.assertTrue([l for l in report_lines(out) if "課題のパスでない" in l], rel + out)
+
+    def test_RP13_md_nashi_without_kakunin_is_missing(self):
+        rc, out, err = self.new_md(md_new("新しい issue", related="関連: なし"))
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("パスでない", out)
+
+    def test_RP16_md_related_reason_in_parentheses_with_slash_passes(self):
+        rc, out, err = self.new_md(md_new("新しい issue", related="関連: issues/open/0001.md（入出力 / 表示の件）"))
+        self.assertEqual(rc, 0, out + err)
+
+    def test_RP17_md_related_slash_word_outside_parentheses_is_missing(self):
+        rc, out, err = self.new_md(md_new("新しい issue", related="関連: issues/open/0001.md A/B テストの件"))
+        self.assertEqual(rc, 1, out + err)
+        self.assertTrue([l for l in report_lines(out) if "A/B" in l and "課題のパスでない" in l], out)
+        guide = [l for l in out.splitlines() if l.startswith("起票の前に")]
+        self.assertTrue(guide and "括弧" in guide[0], out)
+
+    def test_RP18_md_related_lines_in_comment_are_ignored_and_any_line_passes(self):
+        body = "<!-- 関連: CR-01 -->\n関連: issues/open/0001.md（別件）"
+        rc, out, err = self.new_md(md_new("新しい issue", related=body))
+        self.assertEqual(rc, 0, out + err)
+        body = "<!-- 関連: issues/open/0001.md -->\n本文"
+        rc, out, err = self.new_md(md_new("新しい issue", related=body))
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("「関連:」欄", out)
+
+    def test_RP24_parentheses_nested_unclosed_and_mixed(self):
+        for rel in ("関連: issues/open/0001.md（理由（入れ子 a/b））", "関連: issues/open/0001.md（閉じない a/b",
+                    "関連: issues/open/0001.md（全角で開き a/b)"):
+            rc, out, err = self.new_md(md_new("新しい issue", related=rel))
+            self.assertEqual(rc, 0, rel + out + err)
+
+    # --- request ---
+    def test_RQ1_request_accepts_path_hash_id(self):
+        rc, out, err = self.run_cli("request", "data/findings.json#CR-01", "--text", "要望", "--now", NOW_S)
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("requested: data/findings.json#CR-01", out)
+        item = json.loads((self.root / "data" / "findings.json").read_text(encoding="utf-8"))["findings"][0]
+        self.assertEqual(item["requests"], [{"at": NOW_S, "text": "要望"}])
+
+    def test_RQ2_request_path_hash_unknown_id_or_non_source_is_exit_2(self):
+        self.put("other.json", '{"findings": [{"id": "CR-01"}]}\n')
+        before = self.snapshot()
+        for arg in ("data/findings.json#CR-99", "other.json#CR-01"):
+            rc, out, err = self.run_cli("request", arg, "--text", "要望", "--now", NOW_S)
+            self.assertEqual(rc, 2, arg + out + err)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_RQ3_request_path_hash_from_subdirectory(self):
+        sub = self.root / "issues" / "open"
+        rc, out, err = self.run_cli("request", "data/findings.json#CR-01", "--text", "要望", "--now", NOW_S, cwd=sub)
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("requested: data/findings.json#CR-01", out)
+        item = json.loads((self.root / "data" / "findings.json").read_text(encoding="utf-8"))["findings"][0]
+        self.assertEqual(item["requests"], [{"at": NOW_S, "text": "要望"}])
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestBaseBelowGitTop(Base):
+    def test_RP21_base_below_git_top_uses_paths_from_base(self):
+        base = self.root / "sub"
+        cfg = self.write_config([json_source()], base=base)
+        data = base / "data" / "findings.json"
+        data.parent.mkdir(parents=True)
+        data.write_text(json.dumps({"findings": [{"id": "CR-01", "finding": "x", "status": "backlog"}]}),
+                        encoding="utf-8")
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "base")
+        data.write_text(json.dumps({"findings": [{"id": "CR-01", "finding": "x", "status": "backlog"},
+                                                 ok_finding("CR-02", related=["data/findings.json#CR-01"])]}),
+                        encoding="utf-8")
+        git(self.root, "add", "-A")
+        rc, out, err = self.run_cli("check-new")
+        self.assertEqual(rc, 0, out + err)
+
+
+class TestRefProblemUnit(unittest.TestCase):
+    """関数の境界で git を差し替えられること（設計 3.2）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.it = _import_tracker()
+
+    def problem(self, value, files=("issues/open/0001.md", "data/findings.json"), ids=None):
+        ids = {"data/findings.json": {"CR-01"}} if ids is None else ids
+        return self.it._ref_problem(value, lambda p: p in files, lambda p: ids.get(p))
+
+    def test_UN1_ref_problem_unit(self):
+        self.assertIn("文字列でない", self.problem(1))
+        self.assertIn("id が空", self.problem("data/findings.json#"))
+        for v in ("", "/a.md", "\\a.md", "~/a.md", "C:a.md", "a\\b.md", "https://x/a.md", "a/../b.md"):
+            self.assertIn("リポジトリ相対パスでない", self.problem(v), v)
+        self.assertIn("index に無い", self.problem("issues/open/9.md"))
+        self.assertIn("id が無い", self.problem("data/findings.json#CR-99"))
+        self.assertIn("課題のパスでない", self.problem("data/findings.json"))
+        self.assertIn("課題のパスでない", self.problem("CR-01"))
+        self.assertIsNone(self.problem("data/findings.json#CR-01"))
+        self.assertIsNone(self.problem("issues/open/0001.md"))
+        self.assertIsNone(self.problem("issues/open/0001.md#x", ids={}))
+
+    def test_UN2_show_strips_controls_and_truncates(self):
+        s = self.it._show(chr(0x1b) + "a" + chr(0x202e) + "b" * 300)
+        self.assertNotIn(chr(0x1b), s)
+        self.assertIn("\\x1b", s)
+        self.assertIn("\\u202e", s)
+        self.assertLessEqual(len(s), 120)
+        self.assertTrue(s.endswith("..."))
+        self.assertEqual(self.it._show(5), "5")
+
+    def test_UN5_scrub_both_separators_and_element_boundary(self):
+        saved = list(self.it._KNOWN_PATHS)
+        try:
+            self.it._KNOWN_PATHS[:] = []
+            self.it._register_path("C:/dir with space/my-repo", "<repo>")
+            s = self.it._scrub
+            self.assertEqual(s("a C:\\dir with space\\my-repo\\x.md b"), "a <repo>\\x.md b")
+            self.assertEqual(s("C:/dir with space/my-repo/x.md"), "<repo>/x.md")
+            self.assertEqual(s("C:/dir with space/my-repo"), "<repo>")
+            self.assertEqual(s("C:/dir with space/my-repo2/x"), "C:/dir with space/my-repo2/x")
+        finally:
+            self.it._KNOWN_PATHS[:] = saved
+
+    def test_UN3_show_boundary_120_kept_121_truncated(self):
+        self.assertEqual(self.it._show("a" * 120), "a" * 120)
+        self.assertEqual(self.it._show("a" * 121), "a" * 117 + "...")
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestShowFailureUnit(Base):
+    def test_RP23_show_failure_for_listed_source_is_exit_2(self):
+        self.write_config([json_source()])
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}])
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "base")
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}, ok_finding("CR-02")])
+        git(self.root, "add", "-A")
+        it = _import_tracker()
+        real = it._git
+
+        def fake(cwd, *args):
+            if args and args[0] == "show" and args[-1] == ":data/findings.json":
+                return subprocess.CompletedProcess(["git", *args], 128, "", "fatal: broken")
+            return real(cwd, *args)
+
+        it._git = fake
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(buf), contextlib.redirect_stdout(io.StringIO()):
+                rc = it.main(["check-new", "--config", str(self.cfg)])
+        finally:
+            it._git = real
+        self.assertEqual(rc, 2)
+        lines = [l for l in buf.getvalue().splitlines() if l.strip()]
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("data/findings.json", lines[0])
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -13,7 +13,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
@@ -22,5 +22,6 @@
   "current_statement": "確認頻度を下げるには、信頼できる操作を許可ルールで事前承認する。対応環境では Bash サンドボックスの自動許可も使える。deny とコマンド内容を指定した ask は引き続き適用される。",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/sandboxing#auto-allow-mode"
-  ]
+  ],
+  "note": "2026-12-01 再取得: best-practices に同等の記述が無い（--allowedTools・/fewer-permission-prompts・permission rules の例はある）。出典を permission-modes ページへ付け替える候補。未取得のため verified:false のまま。"
 }

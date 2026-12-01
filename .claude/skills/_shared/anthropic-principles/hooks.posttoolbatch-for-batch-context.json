@@ -1,0 +1,19 @@
+{
+  "id": "hooks.posttoolbatch-for-batch-context",
+  "category": "hooks",
+  "source": "hooks",
+  "section": "PostToolBatch",
+  "statement": "並列の tool 呼び出しの組全体に依存する context は、tool ごとの PostToolUse でなく、組が終わった時に 1 回だけ動く PostToolBatch で足す。",
+  "quote": "`PostToolBatch` fires exactly once with the full batch, so it is the right place to inject context that depends on the set of tools that ran rather than on any single tool.",
+  "check": "複数の tool の結果をまとめて見る hook が PostToolUse で重複して動いていない",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/hooks",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/hooks#posttoolbatch",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

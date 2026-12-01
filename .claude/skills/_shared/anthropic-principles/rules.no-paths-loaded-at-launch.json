@@ -3,9 +3,9 @@
   "category": "rules",
   "source": "memory",
   "section": "Organize rules with .claude/rules/",
-  "statement": "paths の無い rules は起動時に無条件で読み込まれ、全ファイルに適用される。常時読ませるために CLAUDE.md から @import する必要は無い。",
-  "quote": "Rules without a `paths` field are loaded unconditionally and apply to all files",
-  "check": "常時 load の rules を @import で二重に指定していない。常時 load の担保は『frontmatter に paths が無いこと』で行う（provenance no_frontmatter_paths）",
+  "statement": "paths の無い rules は起動時に .claude/CLAUDE.md と同じ優先度で読み込まれる。",
+  "quote": "Rules without paths frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`.",
+  "check": "常に読ませたい rules の frontmatter に paths が無い",
   "verified": true,
   "used_by": [
     "agent-harness-bootstrap",
@@ -13,13 +13,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
   "section_url": "https://code.claude.com/docs/en/memory#organize-rules-with-clauderules",
   "normativity_note": "This describes startup loading when project rules are enabled and the file is not excluded.",
-  "current_statement": "When project rules are enabled and the file is not excluded, rules without paths load at launch with the same priority as .claude/CLAUDE.md.",
-  "quote_status": "legacy wording; use the linked section for current wording"
+  "current_statement": "When project rules are enabled and the file is not excluded, rules without paths load at launch with the same priority as .claude/CLAUDE.md."
 }

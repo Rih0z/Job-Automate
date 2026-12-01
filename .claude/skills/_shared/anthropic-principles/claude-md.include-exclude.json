@@ -3,9 +3,9 @@
   "category": "claude-md",
   "source": "best-practices",
   "section": "What you can stop doing",
-  "statement": "含める: 作業の確認コマンド（テスト・型検査・lint・単一テストの実行法）/ コードが誤解を招く箇所 / リポジトリに無い判断（エラー helper・デプロイ手順・migration レビュー）/ 2 回訂正した事項 / 開発環境の癖。除外: アーキテクチャやファイル構成の説明（Claude が repo を読めば分かる）。",
+  "statement": "含める: 作業の確認コマンド / コードが誤解を招く箇所 / リポジトリに無い判断 / 2 回訂正した事項。除外: アーキテクチャやファイル構成の説明（Claude が repo を読めば分かる）。",
   "quote": "Claude reads the repo itself. Only write down what isn't in there.",
-  "check": "生成 CLAUDE.md の各行が Include 側に該当し Exclude 側に該当しない（rubric 2, 3, 20）。公式文言そのものの転記（頻繁に変わる情報）を CLAUDE.md や skill に焼き込んでいない",
+  "check": "CLAUDE.md の各行が含める側に当たり、除外する側（コードから分かる構成の説明）に当たらない",
   "verified": true,
   "used_by": [
     "agent-harness-bootstrap",
@@ -13,11 +13,14 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#keep-claudemd-short",
-  "current_statement": "正確な検証コマンド、コードから読み取りにくい方針、繰り返す訂正を置く。コードから分かる構成説明は省く。"
+  "section_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+  "current_statement": "正確な検証コマンド、コードから読み取りにくい方針、繰り返す訂正を置く。コードから分かる構成説明は省く。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/best-practices#keep-claudemd-short"
+  ]
 }

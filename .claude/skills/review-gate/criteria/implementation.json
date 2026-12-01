@@ -2,7 +2,64 @@
   "stage": "implementation",
   "stage_name": "実装",
   "when": "実装がGreen(全テスト通過)になり、リファクタを終えた直後。コミット前に必ず実施",
-  "pass_rule": { "must_pass_all": true, "min_score": 80 },
+  "pass_rule": {
+    "must_pass_all": true,
+    "min_score": 80
+  },
+  "default_profile": "service",
+  "profiles": {
+    "service": {
+      "description": "サーバー・公開 API・画面・永続的な保存を持つアプリケーションやサービス",
+      "applies_when_mode": "any",
+      "applies_when": [
+        "ネットワークに公開する口（API・画面）がある",
+        "複数の利用者のデータを保存・共有する",
+        "複数の利用者・タブ・プロセスが同じデータを編集する"
+      ],
+      "na_rule": "legacy",
+      "criteria": [
+        "tdd_evidence",
+        "no_hardcode",
+        "security",
+        "correctness",
+        "code_quality",
+        "theme_fit"
+      ],
+      "excluded": {
+        "trust_boundary": {
+          "reason": "service では security が入力・出力・秘密情報を見る",
+          "owner": "security"
+        }
+      }
+    },
+    "local-cli": {
+      "description": "手元で起動するスクリプト・CLI・検査ツール",
+      "applies_when_mode": "all",
+      "applies_when": [
+        "手元で起動するスクリプト・CLI・検査ツールである",
+        "ネットワークに公開する口が無い",
+        "複数の利用者が同時に書く保存先が無い"
+      ],
+      "na_rule": "absent_artifact_only",
+      "criteria": [
+        "tdd_evidence",
+        "no_hardcode",
+        "trust_boundary",
+        "correctness",
+        "code_quality",
+        "theme_fit"
+      ],
+      "excluded": {
+        "security": {
+          "reason": "公開 API・クライアントのバンドル・サーバー側の照合が無い。入力と出力の安全は trust_boundary が見る",
+          "owner": "trust_boundary"
+        }
+      },
+      "severity_rule": "must_pass の観点の合否は、severity と独立に、check を満たすかで決める（medium の指摘でも、must_pass の観点の check を満たさなければ、その観点は不合格）。severity は、宣言された脅威の範囲の中で起きる害で決める。high は、範囲の中の入力で must_pass の観点か宣言した保証が破れる場合。害が出ないと自分で書いた指摘を high にしない。宣言した範囲の外の入力だけを前提にする指摘は out_of_scope_findings に書き、点にも合否にも含めない（受け持ち先は trust_boundary の check 5）。範囲が足りない、または宣言が用途と合わないと考える時は、out_of_scope_findings に入れず、trust_boundary の check 2 か check 6 の不合格として findings に書く（場所は宣言のある文書）。範囲の宣言が無い時は check 1 の不合格として書く。"
+    }
+  },
+  "profile_rules": "design.json の profile_rules と同じ規則に従う（正本は design.json の profile_rules）。severity_rule を持つ profile では、review-gate の SKILL.md 手順 2 の依頼文にその文を入れる。severity_rule の変更も承認制。",
+  "approval": "2026-11-29 計画 .tmp/plans/review-mechanism-fix-plan.md の §3.1 を harness-plan の審査の承認役が条件つきで承認（記録 .tmp/work/cr81/plan-review-rounds.json）",
   "criteria": [
     {
       "id": "tdd_evidence",
@@ -39,6 +96,20 @@
         "入力バリデーションがシステム境界(API)で行われている",
         "権限の強いキーがクライアントバンドルに含まれない",
         "インジェクション(SQL/XSS/コマンド)への対策がある"
+      ]
+    },
+    {
+      "id": "trust_boundary",
+      "name": "信頼の境界（脅威の範囲）",
+      "weight": 20,
+      "must_pass": true,
+      "checks": [
+        "脅威の範囲が宣言されている。宣言する場所は設計書（設計書を持たない変更では、変更計画・issue・PR 本文の節で代用してよい）。範囲とは、入力を書く人とその人を信頼するか、出力を読む人と読む場所、防ぐもの、範囲の外とするものとその扱い。どこにも宣言が無ければ不合格（N/A にしない）",
+        "入力に信頼する書き手以外が作った内容（貼り付けた文・AI の出力・別の道具の出力・外から取ってきた文）が入りうる時、または出力を読む人が入力を書く人と別の時（以下「混入か別の読み手」）は、範囲の外に、書き手以外が混ぜうるものを入れていない。範囲の外は作り手の意図でなく入力の形と出どころで決め、書き手以外が混ぜうる出どころから来うる形は範囲の外にできない。入れていれば不合格（場所は宣言のある文書）",
+        "「混入か別の読み手」の時は、出力に入る値のエスケープと危険な scheme の排除がある（インジェクションへの対策）。範囲の中の入力で、宣言した保証が破れる経路が無い",
+        "資格情報と個人の環境の情報が、出力・ログ・例外のメッセージに出ない。読み書きする path は対象の外へ出ない。外部コマンドへの引数はシェルを通さずに渡す（該当する時）",
+        "範囲の外とした入力を黙って通さない。「混入か別の読み手」の時は、規則に無い書き方を誤りとして止める（既知の限界として通さない）。既知の限界として書いてよいのは、書き手以外が混ぜえない入力（書き手が手で渡す引数など）だけ",
+        "宣言した入力の書き手・出力の読み手・入力の出どころが、設計書（または代用の文書）の目的・使い方の記述、README、実際の入力の例と合っている（共有する・配る・同僚が読むと書いた道具を「読み手＝書き手」と宣言していれば不合格）"
       ]
     },
     {

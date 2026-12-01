@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# pre-git-ledger-gate.sh — git commit の前に、起票の「関連:」欄と knowhow 台帳の反映を確かめる（PreToolUse, Bash）
+# pre-git-ledger-gate.sh — git commit の前に、起票の「関連:」欄と合格の条件、knowhow 台帳の反映を確かめる（PreToolUse, Bash）
 #
 # 規則の本体: CLAUDE.md「応答ルール」（要望の反映・discovery-log の drain）と、issue-lifecycle-tracking の起票の手順。
 # skill のレビュー記録の gate（pre-git-skill-review-gate.sh）とは別の hook にして、止めた理由を分ける。
 #
 # 動作:
 #   - Bash ツール以外、または git commit を含まないコマンドは何もしない（シェルだけで先に落とし、python を起動しない）。
-#   - .claude/issue-tracker.json があれば issue_tracker.py check-new（index で新しく足された issue に「関連:」欄があるか）、
+#   - .claude/issue-tracker.json があれば issue_tracker.py check-new（index で新しく足された issue に相対パスの「関連:」欄と合格の条件があるか）、
 #     .claude/knowhow.json があれば knowhow_check.py（queued が残っていない・反映先にアンカーがある）を実行する。
 #     どちらも無い repo では何もしない。
 #   - どちらかが exit 1（欠け）か exit 2（台帳・設定が不正）なら止める:
@@ -43,7 +43,7 @@ for cand in python3 python py; do
   fi
 done
 if [[ -z "$PYTHON" ]]; then
-  echo '{"systemMessage": "[ledger-gate] python が見つからないため、git commit の前の「関連:」欄と knowhow 台帳の確認を評価できない（止めていません）。"}'
+  echo '{"systemMessage": "[ledger-gate] python が見つからないため、git commit の前の「関連:」欄・合格の条件と knowhow 台帳の確認を評価できない（止めていません）。"}'
   exit 0
 fi
 export PYTHONUTF8=1
@@ -73,7 +73,7 @@ if not GIT.search(cmd):
 
 checks = []
 if os.path.isfile(os.path.join(root, ".claude", "issue-tracker.json")):
-    checks.append(("issue の「関連:」欄（issue_tracker.py check-new）",
+    checks.append(("issue の「関連:」欄と合格の条件（issue_tracker.py check-new）",
                    [issue_tracker, "check-new",
                     "--config", os.path.join(root, ".claude", "issue-tracker.json")]))
 if os.path.isfile(os.path.join(root, ".claude", "knowhow.json")):
@@ -105,7 +105,7 @@ if denies:
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse", "permissionDecision": "deny",
         "permissionDecisionReason": PFX + "git commit の前に直すものがあります。" + " ／ ".join(denies)
-        + "（起票は related で関連 issue を確かめて「関連:」欄を書く。knowhow は反映してから reflected にする）"}},
+        + "（起票は related で関連 issue を確かめて、相対パスの「関連:」欄と合格の条件を書く。knowhow は反映してから reflected にする）"}},
         ensure_ascii=False))
 elif notes:
     print(json.dumps({"systemMessage": PFX + " / ".join(notes) + "（止めていません）"}, ensure_ascii=False))
@@ -115,6 +115,6 @@ PY
 "$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$ISSUE_TRACKER" "$KNOWHOW_CHECK" <<<"$INPUT"
 rc=$?
 if [[ $rc -ne 0 ]]; then
-  echo "{\"systemMessage\": \"[ledger-gate] 検査の python が終了コード $rc で終わったため、git commit の前の「関連:」欄と knowhow 台帳の確認を評価できない（止めていません）。\"}"
+  echo "{\"systemMessage\": \"[ledger-gate] 検査の python が終了コード $rc で終わったため、git commit の前の「関連:」欄・合格の条件と knowhow 台帳の確認を評価できない（止めていません）。\"}"
 fi
 exit 0

@@ -3,7 +3,7 @@ name: single-session-tdd
 description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow、工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
 metadata:
   provenance: author-preference
-  version: "1.2"
+  version: "1.4"
 ---
 
 # single-session-tdd — 単一セッションTDDワークフロー
@@ -68,7 +68,8 @@ metadata:
 
 - 各工程の完了時に `review-gate` skill の手順で `Agent` ツール(`readonly-reviewer`。未定義なら `general-purpose` + 書き込み禁止の明記)を起動し、観点JSON(criteria/*.json)に基づくレビューを受ける。
 - レビュアーには対象ファイルのパスだけを渡し、自分の実装意図・言い訳を渡さない。
-- FAILなら修正して再レビュー。PASSするまで次工程に進まない。同じ指摘で3回続けてFAILしたら、修正を繰り返さず、仕様または設計に原因がないかを見直し、状況と未解決の指摘をユーザーに報告して方針を確認する。
+- FAILなら修正して再レビュー。PASSするまで次工程に進まない。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
+- design と implementation のゲートでは、手元で起動する CLI・スクリプト・静的な生成器なら `profile: local-cli` を宣言する。implementation の local-cli は、設計書（無ければ変更計画・issue の節）に脅威の範囲（入力を書く人、出力を読む人、防ぐもの、範囲の外）があることを前提に採点する。
 - レビュアー agent が起動できない・応答しない場合: `general-purpose` で再試行し、それも不可ならゲートを通過扱いにせず、その旨をユーザーに伝えて判断を仰ぐ。`review-gate` skill が無い場合も同様 (自己レビューで代替しない)。
 - 各ゲートの報告は次のテンプレートで 1〜3 行にする。
 
@@ -82,5 +83,7 @@ FAILなら修正内容: 何をどう直して再レビューするか
 - この順序の強制はレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトで使う場合はこの参照を読み替える。
 
 ## 更新履歴
+- 1.4: 前進の例外（重大な指摘の無い FAIL を処置して進む）と、3 回続けて FAIL した時の見直しの文を除き、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行にした（CR-81 の段 1）。
+- 1.3: 3 回続けて FAIL した時に利用者へ報告する規則を、審査の仕組みの見直しに替えた。重大な指摘が残っていない FAIL は処置して進む例外を明記し、design・implementation のゲートで local-cli を宣言する決まりを足した（CR-81）。
 - 1.2: 基本のサイクルと TDD の観点を test-first-development に移し、この skill は工程ごとのゲートを足す層にした（CR-56）。
 - 1.1: コード例を references/ に分離、ゲート報告のテンプレートと前提の注記を追加。

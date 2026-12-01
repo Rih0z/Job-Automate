@@ -1,21 +1,29 @@
-"""local_targets.py と 2 つの hook（pre-git-local-targets-gate.sh・session-start-local-targets.sh）の試験。
+"""local_targets.py・git の pre-push hook の入口・2 つの Claude Code の hook の試験（local-targets v4）。
 
-端末ローカルの監査・テスト対象（gitignore した .claude/local-targets.json）を読み、対象の名前が
-commit・push に入るのを止める仕組みを確かめる。名前・パスはすべて架空のものだけを使う。
-対応: 計画 .tmp/plans/2026-11-28-local-audit-targets.md（v2.6）のテスト戦略と改訂の節（計 56 件）。
+端末ローカルの監査・テスト対象（gitignore した .claude/local-targets.json）の名前が push されるのを、
+git の pre-push hook で止める仕組みを確かめる。名前・パスはすべて架空のものだけを使う。
+対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 76 件）。
 実行: python .claude/hooks/test_local_targets.py
 """
+import atexit
+import bz2
+import gzip
+import io
 import json
+import lzma
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "local_targets.py"
+ENTRY = HERE / "git-pre-push-local-targets.sh"
 GATE = HERE / "pre-git-local-targets-gate.sh"
 SESSION = HERE / "session-start-local-targets.sh"
 sys.path.insert(0, str(HERE))
@@ -24,6 +32,8 @@ FAKE = "Proj_x1"          # 架空の対象名（6 文字以上・数字と _ �
 SHORT = "dump"            # 英字だけで 5 文字以下 → 名前は語にしない
 TERM = "SecretWord9"      # private_terms の架空の語
 JA = "架空案件"            # 非 ASCII の語
+ZERO = "0" * 40
+MARK = "# local-targets pre-push v1"
 
 
 def find_bash():
@@ -36,18 +46,72 @@ def find_bash():
 BASH = find_bash()
 
 
-def git(cwd, *args, check=True):
-    p = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
-                        "-c", "core.autocrlf=false", *args],
-                       cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+_GLOBAL_DIR = tempfile.mkdtemp()
+atexit.register(shutil.rmtree, _GLOBAL_DIR, True)
+GIT_GLOBAL_EMPTY = Path(_GLOBAL_DIR) / "gitconfig-empty"
+GIT_GLOBAL_EMPTY.write_text("", encoding="utf-8")
+
+
+def base_env(extra=None):
+    e = dict(os.environ, GIT_CONFIG_GLOBAL=str(GIT_GLOBAL_EMPTY), GIT_CONFIG_NOSYSTEM="1", PYTHONUTF8="1", LOCAL_TARGETS_PYTHON=sys.executable,
+             LOCAL_TARGETS_GATE_TIMEOUT_SEC="120", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+             GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+    for k in ("CLAUDE_PROJECT_DIR", "LOCAL_TARGETS_TEST_RAISE", "LOCAL_TARGETS_SCRIPT", "GIT_DIR", "GIT_WORK_TREE"):
+        e.pop(k, None)
+    if extra:
+        e.update(extra)
+    return e
+
+
+def git(cwd, *args, check=True, env=None):
+    p = subprocess.run(["git", "-c", "core.autocrlf=false", *args], cwd=str(cwd), capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", env=env or base_env())
     if check and p.returncode != 0:
         raise AssertionError(f"git {args}: {p.stderr}")
-    return p.stdout
+    return p
 
 
 def lt():
     import local_targets  # noqa: 遅延 import（Red の段階では個々の試験が失敗する）
     return local_targets
+
+
+def make_zip(entries):
+    """entries: {name: bytes}。名前は ASCII で書く（cp932 の名前は patch_zip_name で後から差し替える）。"""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in entries.items():
+            z.writestr(name, data)
+    return buf.getvalue()
+
+
+def patch_zip_name(data, placeholder, raw_name):
+    """UTF-8 の印を付けずに、entry 名のバイト列を差し替える（同じ長さ。cp932 の日本語の entry 名を作るため）。"""
+    assert len(placeholder) == len(raw_name)
+    return data.replace(placeholder, raw_name)
+
+
+def encrypt_flag(data):
+    """zip の local header と central directory の暗号化の印（flag の bit 0）を立てる。"""
+    b = bytearray(data)
+    for sig, off in ((b"PK\x03\x04", 6), (b"PK\x01\x02", 8)):
+        i = b.find(sig)
+        while i != -1:
+            b[i + off] |= 1
+            i = b.find(sig, i + 4)
+    return bytes(b)
+
+
+def pdf_with_stream(filt, payload):
+    head = f"%PDF-1.4\n1 0 obj\n<< /Length {len(payload)} /Filter /{filt} >>\nstream\n".encode()
+    return head + payload + b"\nendstream\nendobj\n%%EOF\n"
+
+
+def rmtree_force(path):
+    def writable(func, p, _exc):   # Windows では git の object が読み取り専用
+        os.chmod(p, 0o700)
+        func(p)
+    shutil.rmtree(path, onerror=writable)
 
 
 class Base(unittest.TestCase):
@@ -56,32 +120,32 @@ class Base(unittest.TestCase):
         self.root = self.tmp / "repo"
         self.root.mkdir()
         git(self.root, "init", "-q", "-b", "main")
-        (self.root / ".claude").mkdir()
+        (self.root / ".claude" / "hooks").mkdir(parents=True)
+        for src in (SCRIPT, ENTRY):           # 入口は common dir の親の script を使うので、一時 repo に写す
+            if src.exists():
+                shutil.copy2(src, self.root / ".claude" / "hooks" / src.name)
         (self.root / "README.md").write_text("hello\n", encoding="utf-8")
-        git(self.root, "add", "-A")
+        git(self.root, "add", "README.md")
         git(self.root, "commit", "-q", "-m", "init")
-        # 対象ディレクトリ（実在させる）
+        self.remote = self.tmp / "remote.git"
+        git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.remote))
+        git(self.root, "remote", "add", "origin", str(self.remote))
+        git(self.root, "push", "-q", "--no-verify", "origin", "main")
         self.t1 = self.tmp / "work" / FAKE
         self.t1.mkdir(parents=True)
         self.t2 = self.tmp / "work" / SHORT
         self.t2.mkdir(parents=True)
 
     def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        rmtree_force(self.tmp)
 
     @property
     def cfg_path(self):
         return self.root / ".claude" / "local-targets.json"
 
-    def write_cfg(self, targets=None, terms=None, raw=None):
-        if raw is not None:
-            self.cfg_path.write_text(raw, encoding="utf-8")
-            return
-        if targets is None:
-            targets = [{"path": str(self.t1), "roles": ["audit", "test"]}]
-        self.cfg_path.write_text(json.dumps({"schema": "local-targets/v1", "targets": targets,
-                                             "private_terms": terms or []}), encoding="utf-8")
-        self.ignore()
+    @property
+    def hook_path(self):
+        return self.root / ".git" / "hooks" / "pre-push"
 
     def ignore(self):
         gi = self.root / ".gitignore"
@@ -89,72 +153,186 @@ class Base(unittest.TestCase):
         if ".claude/local-targets.json" not in text:
             gi.write_text(text + ".claude/local-targets.json\n", encoding="utf-8")
 
-    def cli(self, *args, env=None):
-        e = dict(os.environ, PYTHONUTF8="1")
-        e.pop("CLAUDE_PROJECT_DIR", None)
-        if env:
-            e.update(env)
-        return subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(self.root)],
-                              capture_output=True, text=True, encoding="utf-8", env=e)
+    def write_cfg(self, targets=None, terms=None, raw=None):
+        self.ignore()
+        if raw is not None:
+            self.cfg_path.write_text(raw, encoding="utf-8")
+            return
+        if targets is None:
+            targets = [{"path": str(self.t1), "roles": ["audit", "test"]}]
+        self.cfg_path.write_text(json.dumps({"schema": "local-targets/v1", "targets": targets,
+                                             "private_terms": terms or []}), encoding="utf-8")
 
-    def scan_commit(self, command):
-        f = self.tmp / "cmd.txt"
-        f.write_text(command, encoding="utf-8")
-        return self.cli("scan-commit", "--command-file", str(f))
+    def cli(self, *args, env=None, root=None):
+        return subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(root or self.root)],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              env=base_env(env), cwd=str(root or self.root))
 
-    def scan_push(self, command="git push"):
-        f = self.tmp / "cmd.txt"
-        f.write_text(command, encoding="utf-8")
-        return self.cli("scan-push", "--command-file", str(f))
+    def ready(self, **kw):
+        """設定を書き、ensure で hook を入れる（exit 0 を確かめる）。"""
+        self.write_cfg(**kw)
+        p = self.cli("ensure")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def commit(self, name, text, msg="c", cwd=None):
+        cwd = cwd or self.root
+        p = Path(cwd) / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        git(cwd, "add", "--", name)
+        git(cwd, "commit", "-q", "-m", msg)
+
+    def push(self, *args, cwd=None, env=None):
+        return subprocess.run(["git", "push", *args], cwd=str(cwd or self.root), capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", env=base_env(env))
+
+    def remote_ref(self, ref, remote=None):
+        p = git(self.tmp, "--git-dir", str(remote or self.remote), "rev-parse", "--verify", "-q", ref, check=False)
+        return p.stdout.strip() if p.returncode == 0 else None
+
+    def assertBlocked(self, p, before, ref="refs/heads/main", remote=None):
+        self.assertNotEqual(p.returncode, 0, "push が通った: " + p.stderr)
+        self.assertEqual(self.remote_ref(ref, remote), before, "remote が変わった")
+
+    def assertBlockedByTerm(self, p, before, ref="refs/heads/main"):
+        """対象名で止まったこと（評価できずに止まったのではないこと）まで確かめる。"""
+        self.assertBlocked(p, before, ref)
+        self.assertIn("含まれる", p.stderr)
+        self.assertIn("***", p.stderr)
+        self.assertNotIn("評価できない", p.stderr)
+        self.assertNoTerm(p.stderr)
+
+    def assertNoTerm(self, text, *terms):
+        low = text.casefold()
+        for t in terms or (FAKE, TERM, JA, str(self.t1)):
+            self.assertNotIn(t.casefold(), low, f"伏せ字にしていない: {t!r} in {text!r}")
 
     def hook(self, script, payload, env=None):
-        e = dict(os.environ, PYTHONUTF8="1", CLAUDE_PROJECT_DIR=str(self.root))
-        if env:
-            e.update(env)
         return subprocess.run([BASH, str(script)], input=json.dumps(payload), capture_output=True,
-                              text=True, encoding="utf-8", env=e, cwd=str(self.root))
+                              text=True, encoding="utf-8", errors="replace",
+                              env=base_env(dict({"CLAUDE_PROJECT_DIR": str(self.root)}, **(env or {}))),
+                              cwd=str(self.root))
 
     def bash_payload(self, command):
         return {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(self.root)}
 
-    def assertNoTerm(self, text, *terms):
-        low = text.casefold()
-        for t in terms or (FAKE, TERM, str(self.t1)):
-            self.assertNotIn(t.casefold(), low, f"伏せ字にしていない: {t!r} in {text!r}")
-
 
 # ---------- 純粋関数 ----------
 class PureFunctions(unittest.TestCase):
+    def cfg(self, *paths, terms=()):
+        return {"schema": "local-targets/v1", "targets": [{"path": p, "roles": ["audit"]} for p in paths],
+                "private_terms": list(terms)}
+
     def test_build_terms_includes_all_path_spellings_including_git_bash(self):
-        cfg = {"schema": "local-targets/v1", "targets": [{"path": "C:\\a\\Proj_x1", "roles": ["audit"]}],
-               "private_terms": []}
-        self.assertEqual(set(lt().build_terms(cfg)),
+        self.assertEqual(set(lt().build_terms(self.cfg("C:\\a\\Proj_x1"))),
                          {"C:\\a\\Proj_x1", "C:/a/Proj_x1", "C:\\\\a\\\\Proj_x1", "/c/a/Proj_x1", "Proj_x1"})
 
     def test_build_terms_skips_short_alpha_only_dirname(self):
-        cfg = {"schema": "local-targets/v1", "targets": [{"path": "C:\\a\\dump\\", "roles": ["test"]}],
-               "private_terms": ["Extra7"]}
-        terms = set(lt().build_terms(cfg))
+        terms = set(lt().build_terms(self.cfg("C:\\a\\dump\\", terms=["Extra7"])))
         self.assertNotIn("dump", terms)
-        self.assertIn("C:\\a\\dump", terms)       # 末尾の区切りは落とす
+        self.assertIn("C:\\a\\dump", terms)
         self.assertIn("/c/a/dump", terms)
         self.assertIn("Extra7", terms)
 
     def test_build_terms_dirname_boundary_five_alpha_skipped_six_included(self):
-        cfg = {"schema": "local-targets/v1", "targets": [{"path": "C:\\a\\abcde", "roles": ["audit"]},
-                                                          {"path": "C:\\a\\abcdef", "roles": ["audit"]}],
-               "private_terms": []}
-        terms = set(lt().build_terms(cfg))
+        terms = set(lt().build_terms(self.cfg("C:\\a\\abcde", "C:\\a\\abcdef")))
         self.assertNotIn("abcde", terms)
         self.assertIn("abcdef", terms)
 
     def test_mask_replaces_every_term_occurrence_case_insensitively(self):
-        out = lt().mask("x proj_X1 y PROJ_x1 z", ["Proj_x1"])
-        self.assertEqual(out, "x pr*** y PR*** z")
+        self.assertEqual(lt().mask("x proj_X1 y PROJ_x1 z", ["Proj_x1"]), "x pr*** y PR*** z")
 
     def test_added_lines_ignores_removed_and_header_lines(self):
         diff = "diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-old Proj_x1\n+new line\n"
         self.assertEqual(lt().added_lines(diff), ["new line"])
+        hunk = "diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -0,0 +1,2 @@\n+++ Proj_x1 hidden\n+ok\n"
+        self.assertEqual(lt().added_lines(hunk), ["++ Proj_x1 hidden", "ok"])   # 内容が ++ で始まる追加行を残す
+
+    def scan(self, data, name="f.bin", remaining=64 * 1024 * 1024, entries=10000):
+        return lt().scan_blob(data, name, ["Proj_x1", "架空案件", "上流案件"], remaining, entries)
+
+    def test_scan_blob_expands_zip_gzip_bz2_xz_and_pdf_streams(self):
+        doc = make_zip({"word/document.xml": b"<w:t>see Proj_x1</w:t>"})
+        cases = {
+            "docx の中身": doc,
+            "entry 名": make_zip({"notes/Proj_x1.txt": b"clean"}),
+            "zip の中の gzip": make_zip({"a.gz": gzip.compress(b"x Proj_x1")}),
+            "bz2": bz2.compress(b"x Proj_x1"),
+            "xz": lzma.compress(b"x Proj_x1"),
+            "PDF の Flate の stream": pdf_with_stream("FlateDecode", zlib.compress(b"BT (Proj_x1) Tj ET")),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                hits, _, _ = self.scan(data, "report.docx")
+                self.assertTrue(hits, label)
+                self.assertTrue(all("圧縮 file" in h for h in hits), hits)
+        self.assertEqual(self.scan(make_zip({"a.txt": b"clean"}))[0], [])
+
+    def test_scan_blob_refuses_unreadable_or_oversized_archives(self):
+        CE = lt().CannotEvaluate
+        nested4 = make_zip({"a.gz": gzip.compress(bz2.compress(lzma.compress(b"x Proj_x1")))})
+        refuse = {
+            "7z": b"7z\xbc\xaf\x27\x1c" + b"\x00" * 32,
+            "rar": b"Rar!\x1a\x07\x00" + b"\x00" * 32,
+            "zstd": b"\x28\xb5\x2f\xfd" + b"\x00" * 32,
+            "壊れた zip": b"PK\x03\x04" + b"\x00\x01garbage" * 4,
+            "暗号化": encrypt_flag(make_zip({"a.txt": b"x Proj_x1"})),
+            "4 段の入れ子": nested4,
+        }
+        for label, data in refuse.items():
+            with self.subTest(label):
+                with self.assertRaises(CE):
+                    self.scan(data)
+        with self.assertRaises(CE):
+            self.scan(make_zip({"big.txt": b"a" * 2000}), remaining=1024)
+        with self.assertRaises(CE):
+            self.scan(make_zip({f"{i}.txt": b"a" for i in range(4)}), entries=3)
+        nested3 = make_zip({"a.gz": gzip.compress(bz2.compress(b"x Proj_x1"))})
+        self.assertTrue(self.scan(nested3)[0])                  # 3 段（zip・gzip・bz2）までは照合する
+
+    def test_scan_blob_pdf_streams_by_filter_and_cp932_entry_names(self):
+        CE = lt().CannotEvaluate
+        self.assertTrue(self.scan(pdf_with_stream("FlateDecode", zlib.compress(b"(Proj_x1)")))[0])
+        hits, _, _ = self.scan(pdf_with_stream("DCTDecode", zlib.compress(b"Proj_x1")))
+        self.assertEqual(hits, [])                              # 画像の filter は受け入れる（止めず、検出もしない）
+        for label, data in {"ASCII85": pdf_with_stream("ASCII85Decode", b"<~abc~>"),
+                            "展開できない Flate": pdf_with_stream("FlateDecode", b"not zlib")}.items():
+            with self.subTest(label):
+                with self.assertRaises(CE):
+                    self.scan(data)
+        raw = "架空案件.txt".encode("cp932")
+        z = patch_zip_name(make_zip({"X" * (len(raw) - 4) + ".txt": b"clean"}), ("X" * (len(raw) - 4) + ".txt").encode(), raw)
+        self.assertTrue(self.scan(z)[0])                        # UTF-8 の印の無い cp932 の entry 名
+        self.assertTrue(self.scan(b"\xff\xfe" + "上流案件のメモ".encode("utf-16-le"), "u16.txt")[0])
+
+    def test_scan_blob_returns_usage_for_push_wide_limits(self):
+        z = make_zip({"a.txt": b"a" * 100, "b.txt": b"b" * 100})
+        hits, used, n = self.scan(z)
+        self.assertEqual((hits, used, n), ([], 200, 2))
+        with self.assertRaises(lt().CannotEvaluate):
+            self.scan(z, remaining=150)
+
+    def test_scan_blob_accepts_image_formats_by_magic(self):
+        payload = zlib.compress(b"Proj_x1 hidden")
+        for label, magic in {"PNG": b"\x89PNG\r\n\x1a\n", "JPEG": b"\xff\xd8\xff\xe0", "GIF": b"GIF89a",
+                             "WebP": b"RIFF\x00\x00\x00\x00WEBP", "BMP": b"BM"}.items():
+            with self.subTest(label):
+                self.assertEqual(self.scan(magic + payload, "img")[0], [])
+        self.assertEqual(self.scan(b"\x00\x01DATA" + payload)[0], [])   # 知らない形式は scan_blob では何もしない
+
+    def test_find_hits_bytes_across_encodings(self):
+        f = lt().find_hits_bytes
+        terms = ["Proj_x1", "架空案件", "上流案件"]
+        self.assertEqual(f([b"see Proj_x1 here"], terms), ["Proj_x1"])
+        self.assertEqual(f(["see pROJ_X1".encode("utf-16-le")], terms), ["Proj_x1"])
+        self.assertEqual(f(["Proj_x1".encode("utf-16-be")], terms), ["Proj_x1"])
+        self.assertEqual(f(["メモ架空案件です".encode("cp932")], terms), ["架空案件"])
+        self.assertEqual(f(["see pRoJ_X1".encode("cp932")], terms), ["Proj_x1"])   # cp932 でも ASCII だけの語は大文字小文字を無視
+        whole = "\ufeff上流案件のメモ\n".encode("utf-16-le")    # 「上」の下位バイト 0x0A で git が行を切る
+        lines = whole.split(b"\n")
+        self.assertGreater(len(lines), 2)
+        self.assertEqual(f(lines, terms), ["上流案件"])
+        self.assertEqual(f([b"nothing here", "無関係".encode("cp932")], terms), [])
 
     def test_validate_rejects_relative_path_empty_roles_unknown_role_unknown_key(self):
         cfg = {"schema": "local-targets/v1",
@@ -167,6 +345,10 @@ class PureFunctions(unittest.TestCase):
         joined = "\n".join(errs)
         for needle in ("#1", "#2", "#3", "deploy", "extra"):
             self.assertIn(needle, joined)
+        bad = lt().validate({"schema": "local-targets/v2", "targets": [], "private_terms": [""]})
+        self.assertEqual(len(bad), 2, bad)
+        self.assertTrue(any("schema" in e for e in bad))
+        self.assertTrue(any("private_terms" in e for e in bad))
 
     def test_ensure_gitignore_text_preserves_crlf_and_is_idempotent(self):
         new, changed = lt().ensure_gitignore_text(".tmp/\r\n*.pyc\r\n")
@@ -175,8 +357,37 @@ class PureFunctions(unittest.TestCase):
         again, changed2 = lt().ensure_gitignore_text(new)
         self.assertFalse(changed2)
         self.assertEqual(again, new)
-        new3, _ = lt().ensure_gitignore_text("a")      # 末尾改行が無い
-        self.assertEqual(new3, "a\n.claude/local-targets.json\n")
+        self.assertEqual(lt().ensure_gitignore_text("a")[0], "a\n.claude/local-targets.json\n")
+
+    def test_parse_prepush_reads_lines_and_rejects_malformed(self):
+        a, b = "1" * 40, "2" * 40
+        text = f"refs/heads/main {a} refs/heads/main {b}\nrefs/tags/v1 {b} refs/tags/v1 {ZERO}\n"
+        self.assertEqual(lt().parse_prepush(text), [("refs/heads/main", a, "refs/heads/main", b),
+                                                    ("refs/tags/v1", b, "refs/tags/v1", ZERO)])
+        self.assertEqual(lt().parse_prepush(""), [])
+        with self.assertRaises(ValueError):
+            lt().parse_prepush(f"refs/heads/main {a} refs/heads/main\n")
+
+    def test_push_range_handles_delete_new_existing_missing_and_url(self):
+        pr = lt().push_range
+        l, r = "1" * 40, "2" * 40
+        self.assertIsNone(pr(ZERO, r, "origin", ["origin"], True))
+        self.assertEqual(pr(l, ZERO, "origin", ["origin"], False), [l, "--not", "--remotes=origin"])
+        self.assertEqual(pr(l, r, "origin", ["origin"], True), [f"{r}..{l}"])
+        self.assertEqual(pr(l, r, "origin", ["origin"], False), [l, "--not", "--remotes=origin"])
+        self.assertEqual(pr(l, ZERO, "file:///x/remote.git", ["origin"], False), [l, "--not", "--remotes"])
+        self.assertEqual(pr(l, r, "file:///x/remote.git", ["origin"], True), [f"{r}..{l}"])   # URL でも sha が手元にあれば r..l
+
+    def test_hook_install_decision(self):
+        d = lt().hook_install_decision
+        entry = f"#!/usr/bin/env bash\n{MARK}\necho a\n"
+        self.assertEqual(d(False, None, entry), "install")
+        self.assertEqual(d(False, entry, entry), "keep")
+        self.assertEqual(d(False, entry.replace("echo a", "echo b"), entry), "install")
+        self.assertEqual(d(False, "#!/bin/sh\necho other\n", entry), "conflict")
+        self.assertEqual(d(True, "#!/bin/sh\npython x/local_targets.py githook pre-push \"$@\"\n", entry), "chained")
+        self.assertEqual(d(True, "#!/bin/sh\necho other\n", entry), "not-chained")
+        self.assertEqual(d(True, None, entry), "not-chained")
 
 
 # ---------- ensure ----------
@@ -186,19 +397,27 @@ class Ensure(Base):
         p = self.cli("ensure")
         self.assertEqual(p.returncode, 3, p.stderr)
         self.assertIn(".claude/local-targets.json", (self.root / ".gitignore").read_text(encoding="utf-8"))
-        cfg = json.loads(self.cfg_path.read_text(encoding="utf-8"))
-        self.assertEqual(cfg, {"schema": "local-targets/v1", "targets": [], "private_terms": []})
+        self.assertEqual(json.loads(self.cfg_path.read_text(encoding="utf-8")),
+                         {"schema": "local-targets/v1", "targets": [], "private_terms": []})
 
     def test_ensure_creates_gitignore_when_absent(self):
         self.cli("ensure")
         self.assertEqual((self.root / ".gitignore").read_text(encoding="utf-8"), ".claude/local-targets.json\n")
 
-    def test_ensure_ready_when_all_targets_exist_and_does_not_rewrite(self):
+    def test_ensure_ready_when_all_targets_exist_and_hook_installed(self):
+        entry = self.root / ".claude" / "hooks" / ENTRY.name
+        entry.write_bytes(entry.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))   # CRLF の入口
         self.write_cfg()
         before = self.cfg_path.read_bytes()
         p = self.cli("ensure")
-        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(self.cfg_path.read_bytes(), before)
+        installed = self.hook_path.read_bytes()
+        self.assertNotIn(b"\r", installed)
+        self.assertEqual(installed, entry.read_bytes().replace(b"\r\n", b"\n"))
+        self.assertIn(MARK.encode(), installed)
+        if os.name != "nt":   # Windows の os.access は実行ビットを見ない（実際に動くことは P 系で確かめる）
+            self.assertTrue(self.hook_path.stat().st_mode & 0o111)
 
     def test_ensure_asks_user_when_targets_empty(self):
         self.write_cfg(targets=[])
@@ -211,38 +430,59 @@ class Ensure(Base):
         p = self.cli("ensure")
         self.assertEqual(p.returncode, 3)
         self.assertIn("#2", p.stdout + p.stderr)
-        self.assertNoTerm(p.stdout + p.stderr, "Gone_dir2", str(gone))
+        self.assertNoTerm(p.stdout + p.stderr, "Gone_dir2", str(gone), FAKE, str(self.t1))
 
     def test_ensure_rejects_broken_json_without_overwriting(self):
-        self.ignore()
         self.write_cfg(raw="{broken")
         p = self.cli("ensure")
         self.assertEqual(p.returncode, 2)
+        self.assertIn("JSON が読めない", p.stdout + p.stderr)   # 想定外の例外の exit 2 と区別する
+        self.assertNotIn("想定外", p.stdout + p.stderr)
         self.assertEqual(self.cfg_path.read_text(encoding="utf-8"), "{broken")
 
     def test_ensure_rejects_tracked_local_file(self):
         self.write_cfg()
         git(self.root, "add", "-f", ".claude/local-targets.json")
-        self.assertEqual(self.cli("ensure").returncode, 2)
-
-    def test_cli_output_works_without_utf8_mode(self):
-        self.write_cfg(targets=[{"path": str(self.t2), "roles": ["test"]}])   # 日本語の注記が出る
-        e = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp1252")
-        e.pop("CLAUDE_PROJECT_DIR", None)
-        p = subprocess.run([sys.executable, str(SCRIPT), "ensure", "--root", str(self.root)],
-                           capture_output=True, env=e)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        out = (p.stdout + p.stderr).decode("utf-8")   # UTF-8 で出す
-        self.assertIn("private_terms", out)
-        self.assertIn("一般語", out)
+        p = self.cli("ensure")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("追跡", p.stdout + p.stderr)
 
     def test_ensure_explains_short_dirname_is_path_only_masked(self):
         self.write_cfg(targets=[{"path": str(self.t2), "roles": ["test"]}])
         p = self.cli("ensure")
-        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn("private_terms", p.stdout + p.stderr)
         self.assertIn("#1", p.stdout + p.stderr)
         self.assertNoTerm(p.stdout + p.stderr, str(self.t2), SHORT)
+
+    def test_cli_output_works_without_utf8_mode(self):
+        self.write_cfg(targets=[{"path": str(self.t2), "roles": ["test"]}])   # 日本語の注記が出る
+        e = base_env({"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"})
+        p = subprocess.run([sys.executable, str(SCRIPT), "ensure", "--root", str(self.root)],
+                           capture_output=True, env=e, cwd=str(self.root))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        out = (p.stdout + p.stderr).decode("utf-8")
+        self.assertIn("private_terms", out)
+        self.assertIn("一般語", out)
+
+    def test_ensure_does_not_overwrite_foreign_pre_push(self):
+        self.write_cfg()
+        self.hook_path.parent.mkdir(parents=True, exist_ok=True)
+        self.hook_path.write_text("#!/bin/sh\necho other\n", encoding="utf-8")
+        p = self.cli("ensure")
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("別の pre-push", p.stdout + p.stderr)
+        self.assertEqual(self.hook_path.read_text(encoding="utf-8"), "#!/bin/sh\necho other\n")
+
+    def test_ensure_reports_not_chained_when_hooks_path_lacks_local_targets(self):
+        self.write_cfg()
+        hp = self.root / "myhooks"
+        hp.mkdir()
+        (hp / "pre-push").write_text("#!/bin/sh\necho other\n", encoding="utf-8")
+        git(self.root, "config", "core.hooksPath", "myhooks")
+        p = self.cli("ensure")
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("core.hooksPath", p.stdout + p.stderr)
 
 
 # ---------- list ----------
@@ -262,6 +502,12 @@ class ListCmd(Base):
         self.assertFalse(self.cfg_path.exists())
         self.assertFalse((self.root / ".gitignore").exists())
 
+    def test_list_rejects_invalid_config(self):
+        self.write_cfg(raw='{"schema": "local-targets/v1", "targets": [{"path": "rel", "roles": ["x"]}]}')
+        p = self.cli("list")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("#1", p.stdout + p.stderr)            # どの target の誤りかを出す（想定外の例外と区別する）
+
     def test_list_with_no_matching_role_asks_user(self):
         self.write_cfg(targets=[{"path": str(self.t1), "roles": ["audit"]}])
         self.assertEqual(self.cli("list", "--role", "test").returncode, 3)
@@ -271,275 +517,277 @@ class ListCmd(Base):
                                 {"path": str(self.t1).replace("\\", "/") + "/", "roles": ["test"]}])
         self.assertEqual(len(json.loads(self.cli("list").stdout)), 1)
 
-    def test_list_rejects_invalid_config(self):
-        self.write_cfg(raw='{"schema": "local-targets/v1", "targets": [{"path": "rel", "roles": ["x"]}]}')
-        self.assertEqual(self.cli("list").returncode, 2)
 
-
-# ---------- scan-commit ----------
-class ScanCommit(Base):
-    def stage(self, name, text):
-        p = self.root / name
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8")
-        git(self.root, "add", name)
-
-    def test_scan_commit_detects_backslash_path_in_added_line_masked(self):
-        self.write_cfg(targets=[{"path": str(self.t2), "roles": ["test"]}])   # 名前は語にならない → パスだけで検出
-        self.stage("doc.md", f"see {self.t2}\n")
-        p = self.scan_commit('git commit -m "docs"')
-        self.assertEqual(p.returncode, 1)
-        self.assertIn("***", p.stdout + p.stderr)
-        self.assertNoTerm(p.stdout + p.stderr, str(self.t2))
-
-    def test_scan_commit_detects_slash_case_json_escape_and_git_bash_spellings(self):
-        self.write_cfg(targets=[{"path": str(self.t2), "roles": ["test"]}])   # 名前は語にならない → パスの変種だけで検出
-        p1 = str(self.t2)
-        drive = p1[0].lower()
-        variants = [p1.replace("\\", "/"), p1.upper(), p1.replace("\\", "\\\\"),
-                    "/" + drive + p1[2:].replace("\\", "/")]
-        for i, v in enumerate(variants):
-            with self.subTest(v=i):
-                self.stage(f"v{i}.md", f"x {v}\n")
-                self.assertEqual(self.scan_commit("git commit -m x").returncode, 1)
-                git(self.root, "rm", "-q", "--cached", f"v{i}.md")
-
-    def test_scan_commit_detects_private_term_and_dirname(self):
-        self.write_cfg(terms=[TERM])
-        self.stage("a.md", f"word {TERM.lower()}\n")
-        self.assertEqual(self.scan_commit("git commit -m x").returncode, 1)
-        git(self.root, "rm", "-q", "--cached", "a.md")
-        self.stage("b.md", f"name {FAKE}\n")
-        self.assertEqual(self.scan_commit("git commit -m x").returncode, 1)
-
-    def test_scan_commit_detects_term_in_commit_message(self):
-        self.write_cfg()
-        self.stage("c.md", "clean\n")
-        p = self.scan_commit(f'git commit -m "update {FAKE} docs"')
-        self.assertEqual(p.returncode, 1)
-        self.assertNoTerm(p.stdout + p.stderr)
-
-    def test_scan_commit_detects_term_in_non_ascii_staged_filename(self):
-        self.write_cfg(terms=[JA])
-        self.stage(f"notes/{JA}メモ.md", "clean\n")
-        p = self.scan_commit("git commit -m x")
-        self.assertEqual(p.returncode, 1)
-        self.assertNoTerm(p.stdout + p.stderr, JA)
-
-    def test_scan_commit_with_all_flag_checks_unstaged_tracked_changes(self):
-        self.write_cfg()
-        (self.root / "README.md").write_text(f"hello {FAKE}\n", encoding="utf-8")
-        self.assertEqual(self.scan_commit("git commit -m x").returncode, 0)   # index には無い
-        self.assertEqual(self.scan_commit("git commit -a -m x").returncode, 1)
-
-    def test_scan_commit_detects_combined_am_flag(self):
-        self.write_cfg()
-        (self.root / "README.md").write_text(f"hello {FAKE}\n", encoding="utf-8")
-        self.assertEqual(self.scan_commit('git commit -am "x"').returncode, 1)
-
-    def test_scan_commit_passes_clean_change_and_removed_only_lines(self):
-        (self.root / "old.md").write_text(f"legacy {FAKE}\n", encoding="utf-8")
-        git(self.root, "add", "old.md")
-        git(self.root, "commit", "-q", "-m", "legacy")
-        self.write_cfg()
-        git(self.root, "rm", "-q", "old.md")
-        self.stage("new.md", "clean\n")
-        self.assertEqual(self.scan_commit("git commit -m clean").returncode, 0)
-
-    def test_scan_commit_passes_when_local_file_absent(self):
-        self.stage("d.md", f"x {FAKE}\n")
-        self.assertEqual(self.scan_commit("git commit -m x").returncode, 0)
-
-    def test_scan_commit_with_pathspec_checks_unstaged_tracked_changes(self):
-        self.write_cfg()
-        (self.root / "README.md").write_text(f"hello {FAKE}\n", encoding="utf-8")
-        self.assertEqual(self.scan_commit("git commit README.md -m x").returncode, 1)
-
-    def test_scan_commit_refuses_index_change_and_commit_in_one_command(self):
-        self.write_cfg()   # 語の無い状態でも、commit の前に中身を照合できないので止める
-        for cmd in ("git commit -m x", 'git commit -m "add feature"', "git status && git commit -m x",
-                    "git commit -m x && git add y"):   # 対照: 断らない
-            with self.subTest(ok=cmd):
-                self.assertEqual(self.scan_commit(cmd).returncode, 0)
-        for cmd in ("git add -u && git commit -m x", "git add -A && git commit -m x",
-                    "git add . && git commit -m x", "git stage new.md && git commit -m x",
-                    "git rm -q --cached README.md; git commit -m x", "git mv README.md R.md && git commit -m x",
-                    "git add -f .claude/local-targets.json && git commit -m x",
-                    "git apply --cached p.diff && git commit -m x", "git restore --staged a && git commit -m x"):
-            with self.subTest(refuse=cmd):
-                p = self.scan_commit(cmd)
-                self.assertEqual(p.returncode, 4)
-                self.assertIn("分けて", p.stdout + p.stderr)
-
-    def test_scan_commit_rejects_when_not_a_git_repo(self):
-        self.write_cfg()
-        def writable(func, path, _exc):   # Windows では git の object が読み取り専用
-            os.chmod(path, 0o700)
-            func(path)
-        shutil.rmtree(self.root / ".git", onerror=writable)
-        self.assertEqual(self.scan_commit("git commit -m x").returncode, 2)
-
-    def test_scan_commit_rejects_invalid_config(self):
-        self.ignore()
-        self.write_cfg(raw="{broken")
-        self.assertEqual(self.scan_commit("git commit -m x").returncode, 2)
-
-
-# ---------- scan-push ----------
-class ScanPush(Base):
+# ---------- git の pre-push hook（本物の git push） ----------
+class Push(Base):
     def setUp(self):
         super().setUp()
-        self.remote = self.tmp / "remote.git"
-        git(self.tmp, "init", "-q", "--bare", str(self.remote))
-        git(self.root, "remote", "add", "origin", str(self.remote))
-        git(self.root, "push", "-q", "origin", "main")
-        self.write_cfg()
+        self.ready(terms=[TERM, JA])
+        self.before = self.remote_ref("refs/heads/main")
 
-    def commit(self, name, text, msg="c"):
-        (self.root / name).write_text(text, encoding="utf-8")
-        git(self.root, "add", name)
-        git(self.root, "commit", "-q", "-m", msg)
+    def assertBlockedMasked(self, p):
+        self.assertBlockedByTerm(p, self.before)
 
-    def test_scan_push_detects_term_in_unpushed_commit_diff_and_message(self):
-        self.commit("a.md", f"x {FAKE}\n")
-        self.assertEqual(self.scan_push().returncode, 1)
+    def test_push_blocked_when_new_commit_diff_has_term_masked(self):
+        self.commit("a.md", f"see {self.t1}\n")
+        self.assertBlockedMasked(self.push("origin", "main"))
+
+    def test_push_blocked_when_only_message_has_term(self):
+        self.commit("a.md", "clean\n", msg=f"about {FAKE.lower()}")   # 大文字小文字を無視して照合する
+        self.assertBlockedMasked(self.push("origin", "main"))
+
+    def test_push_blocked_when_only_file_name_has_term(self):
+        self.commit(f"{FAKE}-notes.md", "clean\n")
+        self.assertBlockedMasked(self.push("origin", "main"))
         git(self.root, "reset", "-q", "--hard", "HEAD~1")
-        self.commit("b.md", "clean\n", msg=f"about {FAKE}")
-        p = self.scan_push()
-        self.assertEqual(p.returncode, 1)
-        self.assertNoTerm(p.stdout + p.stderr)
+        self.commit(f"{JA}メモ.md", "clean\n")
+        self.assertBlockedMasked(self.push("origin", "main"))
 
-    def test_scan_push_passes_when_all_commits_are_on_remote(self):
+    def test_push_blocked_for_commit_and_push_in_one_shell_line(self):
+        (self.root / "a.md").write_text(f"x {FAKE}\n", encoding="utf-8")
+        git(self.root, "add", "a.md")
+        head_before = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        p = subprocess.run([BASH, "-c", "git commit -qm x && git push origin main"], cwd=str(self.root),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=base_env())
+        self.assertNotEqual(git(self.root, "rev-parse", "HEAD").stdout.strip(), head_before, "commit ができていない")
+        self.assertBlockedByTerm(p, self.before)
+
+    def test_push_allowed_when_clean(self):
         self.commit("a.md", "clean\n")
-        git(self.root, "push", "-q", "origin", "main")
-        self.assertEqual(self.scan_push().returncode, 0)
+        p = self.push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.remote_ref("refs/heads/main"), git(self.root, "rev-parse", "HEAD").stdout.strip())
 
-    def test_scan_push_checks_other_branches(self):
+    def test_push_allowed_when_term_only_in_commits_already_on_remote(self):
+        self.commit("a.md", f"x {FAKE}\n")
+        git(self.root, "push", "-q", "--no-verify", "origin", "main")
+        self.commit("b.md", "clean\n")
+        p = self.push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_push_blocked_when_term_commit_is_only_on_other_remote(self):
+        private = self.tmp / "private.git"
+        git(self.tmp, "init", "-q", "--bare", "-b", "main", str(private))
+        git(self.root, "remote", "add", "private", str(private))
+        git(self.root, "checkout", "-q", "-b", "pv")     # origin に無い新しい branch → 範囲は <l> --not --remotes=origin
+        self.commit("a.md", f"x {FAKE}\n")
+        git(self.root, "push", "-q", "--no-verify", "private", "pv")
+        self.assertBlockedByTerm(self.push("origin", "pv"), None, ref="refs/heads/pv")
+
+    def test_push_new_branch_blocked_and_branch_delete_allowed(self):
         git(self.root, "checkout", "-q", "-b", "side")
         self.commit("s.md", f"x {FAKE}\n")
+        self.assertBlockedByTerm(self.push("origin", "side"), None, ref="refs/heads/side")
         git(self.root, "checkout", "-q", "main")
-        self.assertEqual(self.scan_push("git push origin side").returncode, 1)
+        git(self.root, "checkout", "-q", "-b", "clean-b")
+        self.commit("c.md", "clean\n")
+        self.assertEqual(self.push("origin", "clean-b").returncode, 0)
+        p = self.push("origin", "--delete", "clean-b")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIsNone(self.remote_ref("refs/heads/clean-b"))
 
-    def test_scan_push_refuses_commit_and_push_in_one_command(self):
-        for cmd in ("git push origin main", "git push origin feature/commit-x"):   # 対照
-            with self.subTest(ok=cmd):
-                self.assertEqual(self.scan_push(cmd).returncode, 0)
-        for cmd in ("git commit -m x && git push origin main", "git cherry-pick abc && git push",
-                    "git am p.mbox && git push"):
-            with self.subTest(refuse=cmd):
-                p = self.scan_push(cmd)
-                self.assertEqual(p.returncode, 4)
-                self.assertIn("分けて", p.stdout + p.stderr)
+    def test_push_blocked_for_annotated_tag_message_and_branch_name(self):
+        git(self.root, "tag", "-a", "v1", "-m", f"release for {FAKE}")
+        self.assertBlockedByTerm(self.push("origin", "v1"), None, ref="refs/tags/v1")
+        git(self.root, "branch", f"{FAKE}-b")
+        self.assertBlockedByTerm(self.push("origin", f"{FAKE}-b"), None, ref=f"refs/heads/{FAKE}-b")
+
+    def test_push_blocked_from_linked_worktree_with_config_only_in_main(self):
+        wt = self.tmp / "wt"
+        git(self.root, "worktree", "add", "-q", str(wt), "-b", "wtb")
+        self.assertFalse((wt / ".claude" / "local-targets.json").exists())
+        self.commit("w.md", f"x {FAKE}\n", cwd=wt)
+        self.assertBlockedByTerm(self.push("origin", "wtb", cwd=wt), None, ref="refs/heads/wtb")
+
+    def test_push_blocked_when_config_invalid_and_allowed_when_absent(self):
+        self.commit("a.md", "clean\n")
+        self.cfg_path.write_text("{broken", encoding="utf-8")
+        p = self.push("origin", "main")
+        self.assertBlocked(p, self.before)
+        self.assertIn("評価できない", p.stderr)
+        self.cfg_path.unlink()
+        self.assertEqual(self.push("origin", "main").returncode, 0)
+
+    def test_push_blocked_when_python_missing(self):
+        self.commit("a.md", "clean\n")
+        p = self.push("origin", "main", env={"LOCAL_TARGETS_PYTHON": str(self.tmp / "no-such-python")})
+        self.assertBlocked(p, self.before)
+        self.assertIn("python が無い", p.stderr)
+
+    def test_push_blocked_when_remote_ref_name_has_term(self):
+        p = self.push("origin", f"HEAD:refs/heads/{FAKE}-fix")
+        self.assertBlockedByTerm(p, None, ref=f"refs/heads/{FAKE}-fix")
+
+    def test_push_blocked_on_unexpected_exception(self):
+        self.commit("a.md", "clean\n")
+        p = self.push("origin", "main", env={"LOCAL_TARGETS_TEST_RAISE": "1"})
+        self.assertBlocked(p, self.before)
+        self.assertIn("評価できない", p.stderr)
+
+    def test_push_blocked_when_local_targets_script_missing_in_main_worktree(self):
+        (self.root / ".claude" / "hooks" / "local_targets.py").unlink()
+        self.commit("a.md", "clean\n")
+        p = self.push("origin", "main")
+        self.assertBlocked(p, self.before)
+        self.assertIn("見つからない", p.stderr)
+
+    def commit_bytes(self, name, data):
+        (self.root / name).write_bytes(data)
+        git(self.root, "add", "--", name)
+        git(self.root, "commit", "-q", "-m", "c")
+
+    def test_push_blocked_when_binary_file_has_term(self):
+        self.commit_bytes("bin.dat", b"\x00\x01 " + FAKE.encode() + b"\n")
+        p = self.push("origin", "main")
+        self.assertBlockedMasked(p)
+        self.assertIn("差分の追加行に", p.stderr)
+
+    def test_push_blocked_when_utf16_file_has_term(self):
+        self.commit_bytes("u16.txt", ("\ufeffsee " + FAKE + "\n").encode("utf-16-le"))
+        p = self.push("origin", "main")
+        self.assertBlockedMasked(p)
+        self.assertIn("差分の追加行に", p.stderr)
+        self.assertNotRegex(p.stderr, r"差分の追加行:\d")
+
+    def test_push_blocked_when_cp932_file_has_japanese_term(self):
+        self.commit_bytes("sj.txt", ("メモ " + JA + "\n").encode("cp932"))
+        p = self.push("origin", "main")
+        self.assertBlockedMasked(p)
+        self.assertIn("差分の追加行に", p.stderr)
+
+    def test_push_blocked_when_python_override_is_not_python(self):
+        self.commit("a.md", f"x {FAKE}\n")
+        p = self.push("origin", "main", env={"LOCAL_TARGETS_PYTHON": "true"})
+        self.assertBlocked(p, self.before)
+        self.assertIn("python でない", p.stderr)
+
+    def test_push_blocked_when_docx_like_zip_has_term(self):
+        self.commit_bytes("report.docx", make_zip({"word/document.xml": f"<w:t>{FAKE}</w:t>".encode()}))
+        p = self.push("origin", "main")
+        self.assertBlockedMasked(p)
+        self.assertIn("圧縮 file", p.stderr)
+
+    def test_push_blocked_when_gzip_file_has_term(self):
+        self.commit_bytes("notes.txt.gz", gzip.compress(f"x {FAKE}\n".encode()))
+        self.assertBlockedMasked(self.push("origin", "main"))
+
+    def test_push_blocked_when_archive_cannot_be_read(self):
+        self.commit_bytes("data.7z", b"7z\xbc\xaf\x27\x1c" + b"\x00" * 64)
+        p = self.push("origin", "main")
+        self.assertBlocked(p, self.before)
+        self.assertIn("評価できない", p.stderr)
+        self.assertIn("圧縮 file", p.stderr)
+
+    def test_push_limits_are_push_wide_across_blobs(self):
+        self.commit_bytes("a.zip", make_zip({"a.txt": b"a" * 600}))
+        self.commit_bytes("b.zip", make_zip({"b.txt": b"b" * 600}))
+        head = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        line = f"refs/heads/main {head} refs/heads/main {self.before}\n"
+        code, _ = lt().githook_core(self.root, "origin", line, limits=(1000, 10000))
+        self.assertEqual(code, lt().BAD)                         # 2 つの blob の合計で上限を超える
+        code, _ = lt().githook_core(self.root, "origin", line)
+        self.assertEqual(code, lt().OK)
+
+    def test_push_allowed_with_image_and_submodule_update(self):
+        self.commit_bytes("pic.png", b"\x89PNG\r\n\x1a\n" + zlib.compress(b"clean image"))
+        head = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},sub")
+        git(self.root, "commit", "-q", "-m", "submodule")
+        p = self.push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
 
 
-# ---------- gate hook ----------
+# ---------- hook-status ----------
+class HookStatus(Base):
+    def test_hook_status_reports_installed_foreign_and_not_chained(self):
+        self.ready()
+        self.assertEqual(self.cli("hook-status").returncode, 0)
+        self.hook_path.write_text("#!/bin/sh\necho other\n", encoding="utf-8")
+        p = self.cli("hook-status")
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("別の pre-push", p.stdout + p.stderr)
+        self.assertNoTerm(p.stdout + p.stderr)
+        hp = self.root / "myhooks"
+        hp.mkdir()
+        (hp / "pre-push").write_text("#!/bin/sh\necho other\n", encoding="utf-8")
+        git(self.root, "config", "core.hooksPath", "myhooks")
+        p = self.cli("hook-status")
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("core.hooksPath", p.stdout + p.stderr)
+        self.assertNoTerm(p.stdout + p.stderr)
+
+    def test_hook_status_cannot_judge_outside_repo(self):
+        plain = self.tmp / "plain"
+        plain.mkdir()
+        p = self.cli("hook-status", root=plain)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("判定できない", p.stdout + p.stderr)   # 引数の誤り（argparse の exit 2）と区別する
+
+    def test_hook_status_and_push_with_chained_hooks_path(self):
+        self.write_cfg()
+        hp = self.root / "myhooks"
+        hp.mkdir()
+        script = (self.root / ".claude" / "hooks" / "local_targets.py").as_posix()
+        (hp / "pre-push").write_text(
+            f'#!/usr/bin/env bash\n"$LOCAL_TARGETS_PYTHON" "{script}" githook pre-push "$@"\n', encoding="utf-8",
+            newline="\n")
+        os.chmod(hp / "pre-push", 0o755)
+        git(self.root, "config", "core.hooksPath", "myhooks")
+        self.assertEqual(self.cli("hook-status").returncode, 0)
+        before = self.remote_ref("refs/heads/main")
+        self.commit("a.md", f"x {FAKE}\n")
+        self.assertBlockedByTerm(self.push("origin", "main"), before)
+
+
+# ---------- 補助の gate（PreToolUse） ----------
 class Gate(Base):
-    def stage_term(self):
-        (self.root / "g.md").write_text(f"x {FAKE}\n", encoding="utf-8")
-        git(self.root, "add", "g.md")
+    def term_commit(self):
+        self.commit("g.md", f"x {FAKE}\n")
 
     def decision(self, p):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(p.stdout.strip(), "deny が出ていない（gate が通した）")
         out = json.loads(p.stdout)
+        self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "PreToolUse")
         return out["hookSpecificOutput"]["permissionDecision"], out["hookSpecificOutput"]["permissionDecisionReason"]
 
-    def test_gate_denies_commit_with_term(self):
-        self.write_cfg()
-        self.stage_term()
-        d, reason = self.decision(self.hook(GATE, self.bash_payload('git commit -m "x"')))
+    def silent(self, p):
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+
+    def test_gate_denies_push_when_git_hook_inactive_and_unpushed_has_term(self):
+        self.write_cfg()            # ensure しない → git の hook は入っていない（無効）
+        self.term_commit()
+        d, reason = self.decision(self.hook(GATE, self.bash_payload("git push origin main")))
         self.assertEqual(d, "deny")
         self.assertIn("含まれる", reason)
         self.assertIn("***", reason)
         self.assertNoTerm(reason)
 
-    def test_gate_denies_push_with_term(self):
-        self.write_cfg()
-        self.stage_term()
-        git(self.root, "commit", "-q", "-m", "x")
-        d, _ = self.decision(self.hook(GATE, self.bash_payload("git push origin main")))
-        self.assertEqual(d, "deny")
+    def test_gate_silent_when_git_hook_active(self):
+        self.ready()
+        self.term_commit()
+        self.silent(self.hook(GATE, self.bash_payload("git push origin main")))
 
-    def test_gate_denies_when_scan_cannot_evaluate(self):
-        self.ignore()
-        self.write_cfg(raw="{broken")
-        d, reason = self.decision(self.hook(GATE, self.bash_payload("git commit -m x")))
-        self.assertEqual(d, "deny")
-        self.assertIn("評価できない", reason)
-
-    def test_gate_still_checks_commit_with_dash_C_pointing_to_root(self):
+    def test_gate_silent_when_no_term(self):
         self.write_cfg()
-        self.stage_term()
-        d, _ = self.decision(self.hook(GATE, self.bash_payload(f'git -C "{self.root.as_posix()}" commit -m x')))
-        self.assertEqual(d, "deny")
-
-    def test_gate_denies_add_and_commit_in_one_command(self):
-        self.write_cfg()
-        (self.root / "new.md").write_text("clean\n", encoding="utf-8")
-        d, reason = self.decision(self.hook(GATE, self.bash_payload("git add -A && git commit -m x")))
-        self.assertEqual(d, "deny")
-        self.assertIn("分けて", reason)
-        self.assertNotIn("hook", reason)   # 回避（hook を外す）を案内しない
-
-    def test_gate_denies_commit_and_push_in_one_command(self):
-        self.write_cfg()
-        d, reason = self.decision(self.hook(GATE, self.bash_payload("git commit -m x && git push origin main")))
-        self.assertEqual(d, "deny")
-        self.assertIn("分けて", reason)
-        self.assertNotIn("hook", reason)
-
-    def test_gate_ignores_commit_in_other_git_repo(self):
-        self.write_cfg()
-        self.stage_term()                 # root には語が staged
-        git(self.t1, "init", "-q")       # t1 は別の実在 repo
-        p = self.hook(GATE, self.bash_payload(f'git -C "{self.t1.as_posix()}" commit -m x'))
-        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
-
-    def test_gate_checks_commit_from_subdirectory(self):
-        self.write_cfg()
-        self.stage_term()
-        (self.root / "sub").mkdir()
-        payload = self.bash_payload("git commit -m x")
-        payload["cwd"] = str(self.root / "sub")
-        for p in (payload, self.bash_payload("cd sub && git commit -m x")):
-            d, reason = self.decision(self.hook(GATE, p))
-            self.assertEqual(d, "deny")
-            self.assertIn("含まれる", reason)
-            self.assertIn("***", reason)
-
-    def test_gate_checks_commit_after_cd_to_missing_dir(self):
-        self.write_cfg()
-        missing = (self.tmp / "no-such-dir").as_posix()
-        cmd = f'cd "{missing}" && git commit -m x'
-        p = self.hook(GATE, self.bash_payload(cmd))   # 対照: 語が無ければ通る（常に止める実装ではない）
-        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
-        self.stage_term()
-        d, reason = self.decision(self.hook(GATE, self.bash_payload(cmd)))   # この repo として照合する
-        self.assertEqual(d, "deny")
-        self.assertIn("含まれる", reason)
-        self.assertIn("***", reason)
+        self.commit("g.md", "clean\n")
+        self.silent(self.hook(GATE, self.bash_payload("git push origin main")))
 
     def test_gate_ignores_non_git_and_non_bash(self):
         self.write_cfg()
-        self.stage_term()
-        p = self.hook(GATE, self.bash_payload("ls -la"))
-        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
-        p = self.hook(GATE, {"tool_name": "Edit", "tool_input": {"file_path": "git commit"}})
-        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
+        self.term_commit()
+        self.silent(self.hook(GATE, self.bash_payload("ls -la")))
+        self.silent(self.hook(GATE, {"tool_name": "Edit", "tool_input": {"file_path": "git push"}}))
 
     def test_gate_does_nothing_without_local_file(self):
-        self.stage_term()
-        p = self.hook(GATE, self.bash_payload("git commit -m x"))
-        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
+        self.term_commit()
+        self.silent(self.hook(GATE, self.bash_payload("git push origin main")))
 
-    def test_gate_ignores_commit_in_other_repo_via_dash_C_or_cd(self):
-        self.write_cfg()
-        self.stage_term()
-        other = self.t1.as_posix()
-        for cmd in (f'git -C "{other}" commit -m x', f'cd "{other}" && git commit -m x'):
-            with self.subTest(cmd=cmd[:6]):
-                p = self.hook(GATE, self.bash_payload(cmd))
-                self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
+    def test_gate_denies_when_scan_cannot_evaluate(self):
+        self.write_cfg(raw="{broken")
+        d, reason = self.decision(self.hook(GATE, self.bash_payload("git push origin main")))
+        self.assertEqual(d, "deny")
+        self.assertIn("評価できない", reason)
 
     def fake_script(self, body):
         s = self.tmp / "fake_lt.py"
@@ -549,22 +797,70 @@ class Gate(Base):
     def test_gate_denies_on_timeout(self):
         self.write_cfg()
         s = self.fake_script("import time\ntime.sleep(10)\n")
-        d, _ = self.decision(self.hook(GATE, self.bash_payload("git commit -m x"),
+        d, _ = self.decision(self.hook(GATE, self.bash_payload("git push origin main"),
                                        env={"LOCAL_TARGETS_SCRIPT": s, "LOCAL_TARGETS_GATE_TIMEOUT_SEC": "1"}))
         self.assertEqual(d, "deny")
 
     def test_gate_denies_on_unexpected_exit_code(self):
         self.write_cfg()
         s = self.fake_script("import sys\nsys.exit(5)\n")
-        d, _ = self.decision(self.hook(GATE, self.bash_payload("git commit -m x"),
+        d, _ = self.decision(self.hook(GATE, self.bash_payload("git push origin main"),
                                        env={"LOCAL_TARGETS_SCRIPT": s}))
         self.assertEqual(d, "deny")
+
+    def test_gate_scans_bypass_forms_even_when_git_hook_active(self):
+        self.ready()
+        url = self.remote.as_posix()
+        cmds = ("git push --no-verify origin main", "git -c core.hooksPath=/dev/null push origin main",
+                "git --config-env=core.hooksPath=X push origin main", f"git send-pack {url} main",
+                "git push --no-veri origin main", "LOCAL_TARGETS_PYTHON=true git push origin main",
+                "GIT push --NO-VERIFY origin main")
+        for cmd in cmds:
+            with self.subTest(clean=cmd):
+                self.silent(self.hook(GATE, self.bash_payload(cmd)))
+        self.term_commit()
+        for cmd in cmds:
+            with self.subTest(term=cmd):
+                d, reason = self.decision(self.hook(GATE, self.bash_payload(cmd)))
+                self.assertEqual(d, "deny")
+                self.assertIn("含まれる", reason)
+
+    def test_gate_scan_includes_commits_only_on_other_remote(self):
+        self.write_cfg()
+        private = self.tmp / "private.git"
+        git(self.tmp, "init", "-q", "--bare", "-b", "main", str(private))
+        git(self.root, "remote", "add", "private", str(private))
+        self.term_commit()
+        git(self.root, "push", "-q", "--no-verify", "private", "main")
+        d, reason = self.decision(self.hook(GATE, self.bash_payload("git push origin main")))
+        self.assertEqual(d, "deny")
+        self.assertIn("含まれる", reason)
+
+    def test_gate_denies_when_hook_input_is_not_json(self):
+        self.write_cfg()
+        p = subprocess.run([BASH, str(GATE)], input="not json: git push origin main", capture_output=True,
+                           text=True, encoding="utf-8", errors="replace",
+                           env=base_env({"CLAUDE_PROJECT_DIR": str(self.root)}), cwd=str(self.root))
+        d, reason = self.decision(p)
+        self.assertEqual(d, "deny")
+        self.assertIn("評価できない", reason)
+
+    def test_gate_scans_all_history_when_repo_has_no_remote(self):
+        self.write_cfg()
+        git(self.root, "remote", "remove", "origin")
+        self.term_commit()
+        d, reason = self.decision(self.hook(GATE, self.bash_payload(f"git push {self.remote.as_posix()} main")))
+        self.assertEqual(d, "deny")
+        self.assertIn("含まれる", reason)
 
 
 # ---------- session-start hook ----------
 class SessionStart(Base):
+    def run_session(self):
+        return self.hook(SESSION, {"hook_event_name": "SessionStart"})
+
     def test_session_start_creates_file_and_asks_user(self):
-        p = self.hook(SESSION, {"hook_event_name": "SessionStart"})
+        p = self.run_session()
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(self.cfg_path.exists())
         self.assertIn(".claude/local-targets.json", (self.root / ".gitignore").read_text(encoding="utf-8"))
@@ -573,32 +869,38 @@ class SessionStart(Base):
     def test_session_start_reports_count_only_when_ready(self):
         self.write_cfg(targets=[{"path": str(self.t1), "roles": ["audit"]},
                                 {"path": str(self.t2), "roles": ["test"]}])
-        p = self.hook(SESSION, {"hook_event_name": "SessionStart"})
+        p = self.run_session()
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertRegex(p.stdout, r"対象 2 件")
         self.assertNoTerm(p.stdout, FAKE, str(self.t1), str(self.t2))
 
+    def test_session_start_reports_invalid_config_masked_exit0(self):
+        self.write_cfg(raw="{broken")
+        p = self.run_session()
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("不正", p.stdout)
+
     def test_validation_errors_are_masked(self):
-        self.ignore()
         self.write_cfg(raw=json.dumps({"schema": "local-targets/v1",
                                        "targets": [{"path": str(self.t1), "roles": ["audit"], FAKE: 1}],
                                        "private_terms": []}))
-        p = self.hook(SESSION, {"hook_event_name": "SessionStart"})
+        p = self.run_session()
         self.assertEqual(p.returncode, 0)
         self.assertIn("不正", p.stdout)
-        self.assertIn("#1", p.stdout)        # どの target の誤りかは出す
-        self.assertIn("***", p.stdout)       # 誤りの中の語は伏せ字
+        self.assertIn("#1", p.stdout)
+        self.assertIn("***", p.stdout)
         self.assertNoTerm(p.stdout, FAKE)
-        c = self.cli("list")                 # CLI の stderr の経路でも同じ
+        c = self.cli("list")
         self.assertEqual(c.returncode, 2)
         self.assertNoTerm(c.stdout + c.stderr, FAKE)
 
-    def test_session_start_reports_invalid_config_masked_exit0(self):
-        self.ignore()
-        self.write_cfg(raw="{broken")
-        p = self.hook(SESSION, {"hook_event_name": "SessionStart"})
-        self.assertEqual(p.returncode, 0)
-        self.assertIn("不正", p.stdout)
+    def test_session_start_warns_when_git_hook_inactive(self):
+        self.write_cfg()
+        self.hook_path.parent.mkdir(parents=True, exist_ok=True)
+        self.hook_path.write_text("#!/bin/sh\necho other\n", encoding="utf-8")
+        p = self.run_session()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("無効", p.stdout)
 
 
 if __name__ == "__main__":

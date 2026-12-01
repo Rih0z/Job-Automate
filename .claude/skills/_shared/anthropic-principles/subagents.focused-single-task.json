@@ -1,0 +1,19 @@
+{
+  "id": "subagents.focused-single-task",
+  "category": "subagents",
+  "source": "sub-agents",
+  "section": "Example subagents",
+  "statement": "subagent は 1 つの具体的な作業に絞って設計する。",
+  "quote": "each subagent should excel at one specific task",
+  "check": "各 subagent の定義が単一の役割に絞られている",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/sub-agents",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/sub-agents#example-subagents",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

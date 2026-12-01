@@ -14,10 +14,11 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/costs",
-  "fetched": "2026-11-26",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/costs#reduce-mcp-server-overhead"
+  "section_url": "https://code.claude.com/docs/en/costs#reduce-mcp-server-overhead",
+  "note": "2026-12-01 再取得: 現行は MCP の tool 定義が既定で遅延読み込み（名前と instructions だけが context に入る）で、CLI のほうがなお context 効率が良いとする。"
 }

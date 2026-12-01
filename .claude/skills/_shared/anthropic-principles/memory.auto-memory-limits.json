@@ -4,8 +4,8 @@
   "source": "memory",
   "section": "Auto memory",
   "statement": "auto memory は既定で有効。MEMORY.md は先頭 200 行または 25KB のどちらか先に達するまでが毎セッション読み込まれる。autoMemoryEnabled で無効化できる。",
-  "quote": "The first 200 lines of `MEMORY.md`, or the first 25KB, whichever comes first",
-  "check": "リポジトリ内の備忘・引継ぎの仕組みと auto memory の役割分担が整理されている（重複して同じ事実を二重管理していない）",
+  "quote": "the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load at session start",
+  "check": "auto memory の起動時の読み込み上限（200 行か 25KB）を前提に MEMORY.md を使っている",
   "verified": true,
   "used_by": [
     "agent-harness-bootstrap",
@@ -13,11 +13,11 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
-  "normativity": "requirement",
+  "normativity": "recommendation",
   "section_url": "https://code.claude.com/docs/en/memory#how-it-works",
   "current_statement": "ローカルセッションでは auto memory が既定で有効。ただしバックグラウンドセッションと Claude Code が起動した子セッションではオフになり、その場で再有効化できない。有効時の起動読込は MEMORY.md の先頭200行または25KBの早い方まで。トピックファイルは必要時に読み、プロジェクト単位では autoMemoryEnabled で切り替える。",
   "additional_section_urls": [

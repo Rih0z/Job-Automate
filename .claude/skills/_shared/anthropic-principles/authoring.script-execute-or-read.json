@@ -1,0 +1,19 @@
+{
+  "id": "authoring.script-execute-or-read",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Provide utility scripts",
+  "statement": "同梱の script を実行させるのか、参考として読ませるのかを指示に明記する。",
+  "quote": "Make clear in your instructions whether Claude should:",
+  "check": "SKILL.md が各 script について実行か参照かを書き分けている",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

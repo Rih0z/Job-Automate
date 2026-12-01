@@ -1,0 +1,19 @@
+{
+  "id": "skills.disallowed-tools",
+  "category": "skills",
+  "source": "skills",
+  "section": "Pre-approve tools for a skill",
+  "statement": "skill の実行中に使わせない tool は frontmatter の disallowed-tools に書く。制限は次のメッセージを送ると解ける。allowed-tools（事前承認）とは別物。",
+  "quote": "To remove tools from Claude's available pool while a skill is active, list them in `disallowed-tools` in the skill's frontmatter.",
+  "check": "skill で使わせたくない tool を、本文の指示でなく disallowed-tools で外している",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/skills",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

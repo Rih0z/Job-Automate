@@ -2,9 +2,9 @@
   "id": "authoring.solve-dont-defer",
   "category": "authoring",
   "source": "skill-authoring",
-  "section": "Solve, don't defer",
+  "section": "Solve, don’t defer",
   "statement": "同梱スクリプトはエラーを自分で処理し、Claude に丸投げしない。設定値には根拠を書き、理由の無い定数（voodoo constants）を置かない。",
-  "quote": "No \"voodoo constants\" (all values justified)",
+  "quote": "Also justify and document configuration parameters to avoid “voodoo constants” (Ousterhout’s law).",
   "check": "同梱スクリプトの閾値・待ち時間等の定数に根拠コメントがある",
   "verified": true,
   "used_by": [
@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "agent-skills"
   ],

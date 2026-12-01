@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
@@ -23,5 +23,6 @@
   "current_statement": "機能と利用場面を記述し、主要な用途を先頭に置く。スキル一覧の description と when_to_use の合計上限は既定で1,536文字で、設定により変更できる。",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short"
-  ]
+  ],
+  "note": "2026-12-01 再取得: 『1,536 字の上限は設定で変えられる』は skills・mcp・tool-search・define-tools のどれにも無い（skillListingMaxDescChars も無い）。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
 }

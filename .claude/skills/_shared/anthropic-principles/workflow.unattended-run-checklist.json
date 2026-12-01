@@ -1,0 +1,19 @@
+{
+  "id": "workflow.unattended-run-checklist",
+  "category": "workflow",
+  "source": "best-practices",
+  "section": "Let Claude run without you",
+  "statement": "無人で実行させる前に、完了条件・自分で確かめる手段・触れてよい範囲を決め、ターン数か費用の上限と、最後に人が承認する段を置く。",
+  "quote": "Before a run goes unattended, make sure it knows what done looks like, can check its own work, and can only touch what it should.",
+  "check": "無人実行の手順に完了条件・検証・範囲・上限・最終承認がある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#let-claude-run-without-you",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

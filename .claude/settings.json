@@ -30,7 +30,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-git-local-targets-gate.sh",
-            "timeout": 30
+            "timeout": 60
           }
         ]
       },

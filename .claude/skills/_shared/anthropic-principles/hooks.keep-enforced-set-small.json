@@ -1,0 +1,19 @@
+{
+  "id": "hooks.keep-enforced-set-small",
+  "category": "hooks",
+  "source": "best-practices",
+  "section": "Choose who a rule applies to",
+  "statement": "強制する hook と deny ルールは少なく保つ。どれも誤って発火することがあり、保守する人が要る。40 個にもなっていれば、その大半は Claude が自分で判断できた好みである可能性が高い。",
+  "quote": "Whatever the scope, keep the enforced set small.",
+  "check": "hook・deny ルールが、Claude が自分で判断できる好みで膨らんでいない",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/best-practices",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/best-practices#choose-who-a-rule-applies-to",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

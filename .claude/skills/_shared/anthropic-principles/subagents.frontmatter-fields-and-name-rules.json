@@ -2,7 +2,7 @@
   "id": "subagents.frontmatter-fields-and-name-rules",
   "category": "subagents",
   "source": "sub-agents",
-  "section": "Write subagent files",
+  "section": "Frontmatter reference",
   "statement": "subagent の frontmatter は name（必須。: を含められない）と description（必須。いつ委譲するか）ほか tools / disallowedTools / model / permissionMode / hooks / skills 等。複数語は camelCase で、未知のフィールドはエラー無しで無視される。新しい agents ディレクトリの作成は再起動まで反映されない。",
   "quote": "Names can't contain `:`",
   "check": "agents の name に : が無く、フィールド名の綴りが公式表と一致している（harness_check A01/A02）",
@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/sub-agents",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],

@@ -13,11 +13,11 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/permissions",
-  "fetched": "2026-10-27",
+  "fetched": "2026-12-01",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+  "section_url": "https://code.claude.com/docs/en/permissions#manage-permissions",
   "current_statement": "権限ルールは Claude Code が実行時に適用する。プロンプトや CLAUDE.md はモデルの判断に情報を与える。"
 }

@@ -18,7 +18,7 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 - 他プロジェクト由来の設計パターンを本リポジトリに取り込む場合、そのプロジェクト固有の名称・識別子・条文番号・実装詳細を引用せず、一般化した設計原則として書き直す
 - 既存ファイルを更新する際も、意図せず固有名詞が混入していないか確認する（コミット前に企業名・製品名で grep する等）
 - 該当する社内知見・非公開プロジェクトの情報が必要な場合は、このリポジトリでなく非公開のリポジトリ/ドキュメントで管理する
-- **端末ローカルの監査・テスト対象**（例外） <!-- KH-0013 -->: 実在のリポジトリを監査・テストの対象にする時は、gitignore した `.claude/local-targets.json`（形は `.claude/local-targets.example.json`）にだけ書き、公開側には置き場と決まりだけを書く。ファイルが無い・対象が無い環境では推測せず利用者に聞く（SessionStart の hook が雛形と .gitignore の行を作り、聞くよう促す。対象の一覧は `python .claude/hooks/local_targets.py list`）。なぜ要るか: 公式原則だけで作った観点は、実際のリポジトリに当てて担当者の feedback で直さないと回らない（CR-74）が、業務のリポジトリの名前・場所・内容はこの公開リポジトリに書けない。両立させるため、対象だけを端末の外に出ない設定に分ける例外にした。指示だけでは混入を防げず、過去に公開履歴へ名前が入ったこともある（CR-80）ので、commit・push の前に hook（`pre-git-local-targets-gate.sh`）が対象のパス・名前・`private_terms` を照合して止め、評価できない時も止める。
+- **端末ローカルの監査・テスト対象**（例外） <!-- KH-0013 -->: 実在のリポジトリを監査・テストの対象にする時は、gitignore した `.claude/local-targets.json`（形は `.claude/local-targets.example.json`）にだけ書き、公開側には置き場と決まりだけを書く。ファイルが無い・対象が無い環境では推測せず利用者に聞く。対象の一覧は `python .claude/hooks/local_targets.py list`。例外にした理由: 観点を実際のリポジトリで確かめて直すには対象が要るが、公開リポジトリには業務のリポジトリの名前を書けず、指示だけでは混入を防げなかった（経緯は CR-74・CR-80）。そのため git の pre-push hook（`.claude/hooks/git-pre-push-local-targets.sh`、状態は `local_targets.py hook-status`）が名前の混入を止める。`--no-verify`・`core.hooksPath` の変更で hook を飛ばさない。
 
 ---
 
@@ -29,6 +29,8 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 判断が必要な項目の扱い（運用者の好み）: 基本は人間に聞かず、一時しのぎ（暫定回避・互換層・先送り）を避け、他エージェントのレビュー（複数の観点で）に相談しながら、長期的に最適な案を選んで進める。人間の判断が本当に必要なもの（破壊的・不可逆な操作／認証情報／金銭が発生する外部コスト／見た目や文言などの純粋な好み／機密・顧客への影響／方針の大転換／レビューが収束しない場合）だけを、完全パスの一覧の後ろ、応答の**最後**に独立したブロック「判断をお願いする項目」として出す。各項目は、本文や他の資料を見なくても判断できるよう、①何の話か ②選択肢と、選んだ時に起きること ③推奨案と理由 ④上の7種のうち該当する名称、を自己完結で書く。完了報告で該当が無い時だけ「判断項目なし」と書く。
 
 利用者の新しい要望の扱い <!-- KH-0006 -->: 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue（このリポジトリでは `compliance-status.json` の CR）に原文を残し、今後も守る決まりなら `.claude/knowhow.json` に KH として入れて反映する（手順は issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節。knowhow の反映は commit 前の hook が確かめる）。この作業だけの 1 回きりの指示で関係する issue も無いなら issue は作らない（指示そのものは session の間、下の台帳に記録される）。完了報告に「要望の反映先」（issue のパス・KH-ID・なし）を書く。
+
+課題の起票の形 <!-- KH-0005 --> <!-- KH-0018 -->: issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節に加えて、課題には合格の条件（何を確かめたら終わりかを、確かめ方の分かる文で）と、関連する課題のリポジトリ相対パスを書く。台帳の CR は `acceptance` と `related: [".claude/skills/_shared/compliance-status.json#CR-xx", ...]` で、新しい CR の欠けは commit の前に check-new が止める。issue/ の票は「## 完了条件」の節がこれにあたり、関連は `.claude/skills/_shared/compliance-status.json#CR-xx` や `issue/anthropic-0x.md` の形で書く（issue/ は related の検索と check-new の対象の外なので、`grep` で確かめて手で書く。置き場を寄せるのは CR-77）。手順は issue-lifecycle-tracking。
 
 session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者の指示は hook が全件を原文で `.tmp/session-ledger/<session_id>.json` に記録し、`[session-ledger] U-xxx を記録` の 1 行が届く。その turn のうちに `session_ledger.py set` で振り分け、完了を報告する前に `report` の表を貼って in-scope を残さず（satisfied・issued のほか、該当すれば knowhow・requirement に振り分け直す）、session を区切る時に一時ファイルを done/keep にしてから `close` する（Stop hook が未振り分けと、完了と報告したのに満たしていない指示を止める）。状態の意味・コマンド・限界は agent-harness-bootstrap の hooks-reference.md「session-ledger」節。
 
@@ -55,6 +57,8 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
+課題の取り組む順番は長期計画 [docs/plans/harness-improvement-roadmap.md](docs/plans/harness-improvement-roadmap.md) の順位表が正本。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直す。 <!-- KH-0016 -->
+
 ベストプラクティスは Anthropic に限らずソフトウェア工学全体から登録簿 [.claude/skills/_shared/best-practices/](.claude/skills/_shared/best-practices/index.json) に出典つきで集める（形と規則は同 index.json の policy、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`）。一般の項目は公式準拠の採点には使わない。 <!-- KH-0015 -->
 
 調査系レビュー結果の構造化永続化（観点別合否・出典・要約をJSONで保存し後から見返す仕組み）は、対象 skill 自身（`research-deliverable-review` 等）と [.claude/skills/_shared/review-record.schema.json](.claude/skills/_shared/review-record.schema.json) を参照（2026-09-14 追加）。
@@ -76,9 +80,9 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 **追加前チェック（共通）**: 既存の `workflows/` 一覧・`.claude/skills/` 一覧を検索し、目的が重複する既存プロンプト/スキルがないか確認する（重複なら新設せず既存を拡張する）。skill・subagent・tool の数と description の書き方は [tool-and-description-rules.json](.claude/skills/_shared/tool-and-description-rules.json)に従い、数値を他のファイルに書く時は rule ID を併記する。skill を作成・変更したら、上の「YOU MUST: skill の作成・変更は review-skill を通す」に従う。
 
-**採点基準と採点対象の矛盾**: レビュー・採点系の skill を新設・改修する時は、採点対象のディレクトリや生成物の条件（規約、生成 script の固定文、文書の構造）と採点基準が矛盾しないか確かめる。矛盾することがあり、その場合は矛盾しない設計に見直す。採点を運用している途中でも、2 回目の FAIL の時点で矛盾の兆候を確かめ、観点の組が対象に合わない時は N/A の按分で採点を続けず（変更に無い成果物だけを見る観点の N/A は可）、対象の種類ごとの観点の組（profile）か受け持ち先を書いた除外で扱う。矛盾の型と例外の作り方は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json)（文章の採点の具体例は [stop-ai-slop-jp](.claude/skills/stop-ai-slop-jp/SKILL.md) の `criteria/scoring.json` の `conflict_policy`）。 <!-- KH-0012 -->
+**採点基準と採点対象の矛盾**: レビュー・採点系の skill を新設・改修する時は、採点対象のディレクトリや生成物の条件（規約、生成 script の固定文、文書の構造）と採点基準が矛盾しないか確かめる。矛盾することがあり、その場合は矛盾しない設計に見直す。採点を運用している途中でも、FAIL のたびに（loop_policy の R2）矛盾の兆候を確かめ、観点の組が対象に合わない時は N/A の按分で採点を続けず（変更に無い成果物だけを見る観点の N/A は可）、対象の種類ごとの観点の組（profile）か受け持ち先を書いた除外で扱う。矛盾の型と例外の作り方は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json)（文章の採点の具体例は [stop-ai-slop-jp](.claude/skills/stop-ai-slop-jp/SKILL.md) の `criteria/scoring.json` の `conflict_policy`）。 <!-- KH-0012 -->
 
-**不合格を回数で打ち切らない**: レビュー・点検の不合格は回数で止めず、重大な指摘（must_pass の不合格・severity high など合否を止めるもの）が残っていなければ処置して進め、3 回続けて不合格なら利用者へ差し戻す代わりに観点と対象の矛盾・例外・観点の抜けを別エージェントで見直す。正本は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json) の `loop_policy`（細目と各 skill への展開は CR-81）。 <!-- KH-0014 -->
+**不合格を回数で打ち切らない**: レビュー・点検の不合格は回数で止めず、直して PASS まで回す（FAIL のまま進まない）。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候が出たら、別エージェントで仕組みを見直し、例外にすべき項目を探す。利用者に聞くのは人の判断の 7 種に当たる時だけ。正本は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json) の `loop_policy`（各 skill への展開は CR-81）。 <!-- KH-0014 -->
 
 ### 業務ワークフローとして追加（プロンプトの本体）
 
@@ -120,7 +124,7 @@ research/proposal/report 系の成果物が外部情報・過去データに基�
 
 ## 資料（スライド）を作るとき
 
-PowerPoint の資料は [docs/slide-creation-kit.md](docs/slide-creation-kit.md) の 5 段階（`slide-composition-planner` で構成決定 → 作成 skill で作成 → 別エージェントの `slide-clarity-review` → 日本語なら `slide-japanese-review` → 必要なら組織固有の検査）で作る。点数の決め方・修正の上限・他プロジェクトへ貼るルール断片も同文書にある。
+PowerPoint の資料は [docs/slide-creation-kit.md](docs/slide-creation-kit.md) の 5 段階（`slide-composition-planner` で構成決定 → 作成 skill で作成 → 別エージェントの `slide-clarity-review` → 日本語なら `slide-japanese-review` → 必要なら組織固有の検査）で作る。点数の決め方・修正のルール（不合格の後の進め方）・他プロジェクトへ貼るルール断片も同文書にある。
 
 ## アーキテクチャの文書・図を作るとき
 

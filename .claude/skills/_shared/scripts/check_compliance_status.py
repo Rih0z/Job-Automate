@@ -8,7 +8,7 @@
   V5 findings の id 重複、severity / status が enum 外
   V6 cache の principle が必須キーを欠く、source が sources に無い、または id が重複している
   V7 findings の requests（利用者の要望の記録）が [{"at": 文字列, "text": 文字列}] でない、
-     または related（起票時に確かめた関連 finding の id）が文字列の配列でない。どちらも任意のキー
+     または related（起票時に確かめた関連する課題。<パス>#<id> か md のパス。古い finding は id）が文字列の配列でない。どちらも任意のキー
   V8 棚卸しの欄（任意）の不正: priority が P1/P2/P3 でない、reviewed が YYYY-MM-DD でない、
      premise が [{"path": リポジトリ相対か ~/ 始まり, "contains"?: 文字列}] でない、status obsolete なのに
      resolution が空、superseded_by が obsolete 以外に付いている・実在しない・自分、principle の cr が

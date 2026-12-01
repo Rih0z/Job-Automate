@@ -1,27 +1,30 @@
 #!/usr/bin/env bash
-# pre-git-local-targets-gate.sh — git commit / git push の前に、端末ローカルの対象名（gitignore した
-# .claude/local-targets.json の対象パス・名前・private_terms）が入っていないかを確かめる（PreToolUse, Bash）。
+# pre-git-local-targets-gate.sh — PreToolUse(Bash) の補助の gate（local-targets v4）。
 #
-# 規則の本体: CLAUDE.md の local-targets の段落（KH-0013）。処理は local_targets.py hook pre-git に任せる。
-# 動作:
-#   - Bash 以外・git と commit/push を含まないコマンド・local ファイルの無い repo（別の環境）では何もしない。
-#   - 検出したら local_targets.py が deny の JSON を出す（この script はそれを通す）。
-#   - fail-closed: python が無い・時間切れ・local_targets.py が 0 以外で終わった時も deny する（漏れを防ぐ gate なので）。
-# 既知の限界: コマンド文字列の照合なので、git の別名・script 経由の commit/push は見ない。settings.json の hook の
-#   timeout（30 秒）を超えると Claude Code は hook の失敗として通すので、ここで先に 20 秒で止める。
-# 試験用の継ぎ目: LOCAL_TARGETS_SCRIPT（呼ぶ python script）・LOCAL_TARGETS_GATE_TIMEOUT_SEC（既定 20）。
+# 規則の本体: CLAUDE.md の local-targets の段落（KH-0013）。設計: .tmp/plans/2026-11-29-local-audit-targets-v4.md。
+# 対象名を push の前に止める主な手段は git の pre-push hook（git-pre-push-local-targets.sh）。この gate はその保険:
+#   - git の hook が無効な時（入っていない・別の pre-push がある・core.hooksPath の pre-push が呼ばない）
+#   - コマンドに hook を飛ばす形（no-veri・hookspath・config-env・send-pack・local_targets_ の部分一致）がある時
+#   に、未 push の commit（remote ごと）を照合して、対象名があれば deny する。コマンドの解析はしない。
+# 動作: Bash 以外・`git` と（`push` か `send-pack`）を含まないコマンド・local ファイルの無い repo では何もしない。
+#   local_targets.py hook pre-git が deny の JSON を出す。fail-closed: python が無い・時間切れ・0 以外の終了も deny。
+# 既知の限界: settings.json の timeout（60 秒）を超えると Claude Code は hook の失敗として通すので、ここで 45 秒で止める。
+#   変数で組み立てた文字列・script・別名の push は見ない（git の hook が受け持つ）。
+# python は command -v で探すだけで、起動して確かめない（WindowsApps のスタブは除外する）。
+# 試験用の継ぎ目: LOCAL_TARGETS_SCRIPT（呼ぶ python script）・LOCAL_TARGETS_GATE_TIMEOUT_SEC（既定 45）。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
 
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="${LOCAL_TARGETS_SCRIPT:-$HERE/local_targets.py}"
-ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && pwd)}"
-TIMEOUT="${LOCAL_TARGETS_GATE_TIMEOUT_SEC:-20}"
+ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && (pwd -W 2>/dev/null || pwd))}"
+TIMEOUT="${LOCAL_TARGETS_GATE_TIMEOUT_SEC:-45}"
 INPUT="$(cat)"
+shopt -s nocasematch   # Windows では GIT PUSH も動くので、大文字小文字を無視する
 case "$INPUT" in *git*) ;; *) exit 0 ;; esac
-case "$INPUT" in *commit*|*push*) ;; *) exit 0 ;; esac
-[[ -f "$ROOT/.claude/local-targets.json" ]] || exit 0
+case "$INPUT" in *push*|*send-pack*) ;; *) exit 0 ;; esac
+shopt -u nocasematch
 
 deny() {
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' \
@@ -35,11 +38,13 @@ for cand in python3 python py; do
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
-    PYTHON="$cand"; break
-  fi
+  PYTHON="$cand"; break
 done
-[[ -n "$PYTHON" ]] || deny "python が見つからない"
+if [[ -z "$PYTHON" ]]; then
+  # local ファイルが無い repo（別の環境）では止めない
+  [[ -f "$ROOT/.claude/local-targets.json" ]] || exit 0
+  deny "python が見つからない"
+fi
 export PYTHONUTF8=1
 
 if command -v timeout >/dev/null 2>&1; then

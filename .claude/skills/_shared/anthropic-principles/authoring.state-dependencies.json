@@ -1,0 +1,19 @@
+{
+  "id": "authoring.state-dependencies",
+  "category": "authoring",
+  "source": "skill-authoring",
+  "section": "Avoid assuming tools are installed",
+  "statement": "必要な package が入っている前提で書かず、依存とインストールの手順を明記する。",
+  "quote": "Don’t assume packages are available:",
+  "check": "script が使う外部 package が SKILL.md に書かれている",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+  "fetched": "2026-12-01",
+  "applies_to": [
+    "agent-skills"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+}

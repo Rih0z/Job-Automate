@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""issue_tracker.py — 起票の前に関連する issue を探し、要望を記録し、重複を統合し、新規の起票に「関連:」欄があるかを確かめる。
+"""issue_tracker.py — 起票の前に関連する issue を探し、要望を記録し、重複を統合し、新規の起票に「関連:」欄と合格の条件があるかを確かめる。
 
 設定は .claude/issue-tracker.json（--config で指定。無ければ cwd から上へ探す）。相対パスは .claude/ の親が基準。
 source は 2 種類:
@@ -11,7 +11,7 @@ source は 2 種類:
       入力を ASCII 語と日本語の 2-gram に分け、題名に含まれる割合 0.7 と本文先頭 8KB に含まれる割合 0.3 で並べる。
       出力は「score  state  path  title」。exit は常に 0（判断材料で、gate しない）。closed は --include-closed の時だけ。
       UTF-8 で読めない file は飛ばして警告を出す。--deadline 秒を超えたら途中までの結果と警告を出す。
-  request <issue のパス | finding の id> --text "<原文>" [--now ISO]
+  request <issue のパス | finding の id | <source の path>#<id>> --text "<原文>" [--now ISO]
       md は「## 利用者の要望」節（無ければ末尾に作る）へ「- <日時> <原文>」を足す。json は requests: [{at, text}] に足す。
       同じ原文が既にあれば足さずに already を出す。BOM と改行（CRLF）は保つ。
   merge <src のパス> --into <dst のパス>
@@ -20,15 +20,19 @@ source は 2 種類:
       handoff の候補を一覧に出す（書き換えない）。拒否（exit 2・何も変えない）: src と dst が同じ / dst が closed・merged にある /
       merged_dir に同名がある / merged_dir が無い source / json_findings。
   check-new [--base <git ref>]
-      git の index で新しく足された issue に「関連:」欄（related_field）があるかを見る。md は追加（A）だけを拾い、rename・
-      状態の移動・base の同じ source の別の状態に同じ file 名があるものは新規に数えない。json は base と index の id の差で
-      増えた要素に related キー（list。空なら確認済み）があるかを見る。欠けていれば exit 1 と一覧。
+      git の index で新しく足された issue に、関連（md は「関連:」欄、json は related）と合格の条件（md は
+      「## <acceptance_heading>」の節、json は acceptance のキー）があるかを見る。関連の値は、設定の基準からの相対パス
+      （json は <パス>#<id>）で、index に追跡されたファイル・index の版にある id を指すこと。md は追加（A）だけを拾い、
+      rename・状態の移動・base の同じ source の別の状態に同じ file 名があるものは新規に数えない。json は base と index の
+      id の差で増えた要素を見る。欠けていれば exit 1 と 1 件 1 行の一覧と、「起票の前に」で始まる案内の 1 行。
+      入力から取った値は制御文字を 16 進の表記（x1b・u202e に逆斜線を付けた形）にし、120 文字で切って出す。
+      ファイルは書き換えない。
 
   triage [--now YYYY-MM-DD] [--stale-days 30] [--dup-threshold 0.5] [--json]
       active な issue の棚卸しの候補を出す（読み取り専用。exit は常に 0、引数・設定の不正だけ 2）。節は
       優先度順（priority → severity → 起票日 → id の自然順）/ 前提が崩れた候補（premise のファイル・文言が無い、
       本文の backtick のパスが無い）/ 確認が古い（reviewed、無ければ起票日から stale-days 日を超えた）/
-      欄の欠け（priority・関連）/ 重複の候補（題名の token の Jaccard 係数が閾値以上の組）。
+      欄の欠け（priority・関連・合格の条件）/ 重複の候補（題名の token の Jaccard 係数が閾値以上の組）。
       起票日の欄名は source の created（既定 created）。md は frontmatter の行の値（ # 以降と引用符を外す）を読み、
       premise は json だけ。判定はしない（終端・priority・reviewed の更新はエージェントか人が行う）。
 
@@ -52,6 +56,13 @@ BODY_BYTES = 8 * 1024
 # related の時間上限（秒）。commit 前の hook（1 検査 20 秒）の中でも使われるので、それより短くする。
 DEFAULT_DEADLINE = 10.0
 REQUEST_HEADING = "## 利用者の要望"
+DEFAULT_ACCEPTANCE_HEADING = "合格の条件"
+# triage が合格の条件を見るために md を読む上限。課題の md は通常数 KB で、超えるのは出力の貼り付けなど
+# 本来は記録ファイルに置くもの。check-new は git show で全文を読む（commit の前の 1 回だけ）。
+TRIAGE_READ_BYTES = 1024 * 1024
+# 入力から取った値を表示する時の長さの上限（文字数）。
+SHOW_MAX = 120
+GUIDE_PREFIX = "起票の前に"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 _ASCII_WORD = re.compile(r"[a-z0-9_]+")
 _JA_RUN = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ々〆ー]+")
@@ -92,6 +103,8 @@ def _strs(v):
 
 def load_config(given):
     cp = _find_config(given)
+    _register_path(str(Path(cp).parent.parent), "<repo>")
+    _register_path(str(Path(cp).resolve().parent.parent), "<repo>")
     try:
         cfg = json.loads(cp.read_text(encoding="utf-8"))
     except (OSError, ValueError) as ex:
@@ -133,6 +146,12 @@ def load_config(given):
     for i, s in enumerate(cfg["sources"]):
         if "created" in s and not (isinstance(s["created"], str) and s["created"]):
             raise CliError(2, f"設定の sources[{i}] の created が文字列でない")
+        if "acceptance" in s and not (isinstance(s["acceptance"], str) and s["acceptance"]):
+            raise CliError(2, f"設定の sources[{i}] の acceptance が文字列でない")
+    heading = cfg.get("acceptance_heading", DEFAULT_ACCEPTANCE_HEADING)
+    if not isinstance(heading, str) or not heading.strip():
+        raise CliError(2, "設定の acceptance_heading が文字列でない")
+    cfg["acceptance_heading"] = heading.strip()
     field = cfg.get("related_field", "関連:")
     if not isinstance(field, str) or not field.strip():
         raise CliError(2, "設定の related_field が文字列でない")
@@ -308,6 +327,182 @@ def _load_json_source(s, warn_missing=False, text=None, strict=False):
     return arr
 
 
+# ---------- 合格の条件・関連の相対パス・表示（CR-96） ----------
+
+_HIDDEN_CHARS = {0x2028, 0x2029, 0x200E, 0x200F} | set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A))
+
+
+def _safe(text):
+    """制御文字（改行を除く）と表示の向きを変える文字を 16 進の表記に置き換える（長さは変えない）。"""
+    out = []
+    for ch in text:
+        o = ord(ch)
+        if ch != "\n" and (o < 0x20 or 0x7F <= o <= 0x9F):
+            out.append(f"\\x{o:02x}")
+        elif o in _HIDDEN_CHARS:
+            out.append(f"\\u{o:04x}")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _show(value):
+    """入力から取った値を欠けの行に入れる形にする（_safe の後、長ければ切る）。改行も表記にする。"""
+    text = _safe(value if isinstance(value, str) else repr(value)).replace("\n", "\\x0a")
+    return text if len(text) <= SHOW_MAX else text[:SHOW_MAX - 3] + "..."
+
+
+class _SafeStream:
+    """書く文字列をすべて _safe に通す出力の流れ（範囲の内の入力の値がどの行に現れても端末を乱さないため）。"""
+
+    def __init__(self, raw):
+        self._raw = raw
+
+    def write(self, text):
+        return self._raw.write(_safe(_scrub(text)))
+
+    def flush(self):
+        return self._raw.flush()
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
+
+
+# 出力から除く既知の絶対パス（(パス, 置き換える名前)）。設定の基準と git の top は見つけた時に足す。
+_KNOWN_PATHS = []
+
+
+def _register_path(path, label):
+    """出力から除く絶対パスを足す（\\ と / の両方の書き方と、解決した形）。"""
+    if not path:
+        return
+    forms = {str(path)}
+    try:
+        p = Path(path)
+        forms |= {str(p), p.as_posix(), str(p.resolve()), p.resolve().as_posix()}
+    except (OSError, ValueError, RuntimeError):
+        pass
+    for f in forms:
+        f = f.rstrip("\\/")
+        if len(f) > 3 and (f, label) not in _KNOWN_PATHS:
+            _KNOWN_PATHS.append((f, label))
+    # 長い順。同じ長さ（作業ディレクトリ = リポジトリのルートなど）は <repo> を先にする
+    _KNOWN_PATHS.sort(key=lambda x: (-len(x[0]), x[1] != "<repo>"))
+
+
+def _register_environment_paths():
+    _register_path(os.getcwd(), "<cwd>")
+    _register_path(tempfile.gettempdir(), "<tmp>")
+    for k in ("TEMP", "TMP", "TMPDIR"):
+        _register_path(os.environ.get(k), "<tmp>")
+    _register_path(str(Path.home()), "~")
+    for k in ("USERPROFILE", "HOME"):
+        _register_path(os.environ.get(k), "~")
+
+
+def _scrub(text):
+    """既知の絶対パスを名前に置き換える（Windows では大文字小文字を区別しない）。"""
+    flags = re.I if os.name == "nt" else 0
+    for path, label in _KNOWN_PATHS:
+        # 区切りは \ と / のどちらにも当て、パスの要素の途中では止めない（兄弟の my-repo2 を <repo>2 にしない）
+        pat = r"[\\/]".join(re.escape(part) for part in re.split(r"[\\/]", path)) + r"(?![\w.-])"
+        text = re.sub(pat, lambda _m, label=label: label, text, flags=flags)
+    return text
+
+
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def _strip_comments(text):
+    """HTML コメントを除く（閉じていないコメントは末尾まで除く）。"""
+    text = _COMMENT.sub("", text)
+    i = text.find("<!--")
+    return text if i < 0 else text[:i]
+
+
+def _acceptance_ok_md(text, heading):
+    """「## <heading>」の節に、空行とコメントを除いて 1 行以上あるか。"""
+    lines = _strip_comments(text.replace("\r\n", "\n")).split("\n")
+    for i, line in enumerate(lines):
+        if line.strip() == f"## {heading}":
+            end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
+            if any(l.strip() for l in lines[i + 1:end]):
+                return True
+    return False
+
+
+def _acceptance_ok_json(value):
+    return isinstance(value, list) and bool(value) and all(isinstance(v, str) and v.strip() for v in value)
+
+
+_DRIVE = re.compile(r"^[A-Za-z]:")
+
+
+def _ref_problem(value, in_index, ids_of):
+    """関連の 1 つの値の問題（理由の文）。問題が無ければ None。in_index・ids_of は呼び出し元が git から作って渡す。"""
+    if not isinstance(value, str):
+        return "文字列でない"
+    path, sep, ident = value.partition("#")
+    if sep and not ident:
+        return "id が空"
+    if (not path or path.startswith(("/", "\\", "~")) or _DRIVE.match(path) or "\\" in path or "://" in path
+            or ".." in path.split("/")):
+        return "リポジトリ相対パスでない（/ 区切りで書く）"
+    if not sep and not path.endswith(".md"):
+        return "課題のパスでない（JSON は <パス>#<id> の形）"
+    if not in_index(path):
+        return "ファイルが index に無い"
+    if sep:
+        ids = ids_of(path)
+        if ids is not None and ident not in ids:
+            return "id が無い"
+    return None
+
+
+_OPEN = "（("
+_CLOSE = "）)"
+
+
+def _strip_parens(text):
+    """括弧の中（入れ子は一番外の組、閉じていない開き括弧は行末まで）を除く。全角と半角は区別しない。"""
+    out, depth = [], 0
+    for ch in text:
+        if ch in _OPEN:
+            depth += 1
+        elif ch in _CLOSE and depth:
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
+def _related_lines(text, field):
+    name = field.strip().rstrip(":：").strip()
+    # 欄の値は同じ行の中だけ（\s は改行をまたぎ、空の欄の次の行を値として読んでしまうため [ \t] にする）
+    pat = re.compile(r"^[ \t>*\-]*\**" + re.escape(name) + r"\**[ \t]*[:：]\**[ \t]*(.*)$", re.M)
+    return [m.group(1).strip() for m in pat.finditer(_strip_comments(text))]
+
+
+def _related_problem_md(text, field, in_index, ids_of):
+    """md の「関連:」欄の判定。(None, None) で合格、("missing", None) で欄が無い、("bad", 理由) で値に問題。"""
+    values = _related_lines(text, field)
+    if not values:
+        return "missing", None
+    first = None
+    for v in values:
+        if v.startswith("なし") and "確認済み" in v:
+            return None, None
+        cands = [w for w in re.split(r"[\s、,]+", _strip_parens(v)) if w and ("/" in w or ".md" in w) and w.strip("/")]
+        if not cands:
+            reason = f"パスでない: {_show(v)}"
+        else:
+            reason = next((f"{_show(w)}: {p}" for w in cands for p in [_ref_problem(w, in_index, ids_of)] if p), None)
+            if reason is None:
+                return None, None
+        first = first or reason
+    return "bad", first
+
+
 # ---------- related ----------
 
 def tokens(text):
@@ -439,14 +634,27 @@ def cmd_request(a):
         added = _request_md(cand, text, now)
         shown = _rel(cfg["_base"], cand)
     else:
-        s = _find_finding(cfg, a.issue)
+        ident = a.issue
+        s = None
+        if "#" in a.issue:
+            path_part, _, id_part = a.issue.partition("#")
+            target = os.path.normcase(str((cfg["_base"] / path_part).resolve()))
+            for src in cfg["sources"]:
+                if src["type"] == "json_findings" and os.path.normcase(str(src["_path"])) == target:
+                    s, ident = src, id_part
+                    break
+            if s is not None and not any(isinstance(x, dict) and str(x.get(s["id"])) == ident
+                                         for x in (_load_json_source(s, strict=True) or [])):
+                raise CliError(2, f"finding の id が見つからない: {_show(a.issue)}")
         if s is None:
-            raise CliError(2, f"issue のファイルも finding の id も見つからない: {a.issue}")
+            s = _find_finding(cfg, a.issue)
+        if s is None:
+            raise CliError(2, f"issue のファイルも finding の id も見つからない: {_show(a.issue)}")
         state = {"added": False}
 
         def mutate(arr):
             for item in arr:
-                if isinstance(item, dict) and str(item.get(s["id"])) == a.issue:
+                if isinstance(item, dict) and str(item.get(s["id"])) == ident:
                     reqs = item.setdefault("requests", [])
                     if any(isinstance(r, dict) and r.get("text") == text for r in reqs):
                         return
@@ -455,8 +663,8 @@ def cmd_request(a):
                     return
         _rewrite_json(s, mutate)
         added = state["added"]
-        shown = f"{s['path']}#{a.issue}"
-    print(("requested: " if added else "already: ") + shown)
+        shown = f"{s['path']}#{ident}"
+    print(("requested: " if added else "already: ") + _show(shown))
     return 0
 
 
@@ -655,8 +863,10 @@ def _git_root(base):
     except OSError as ex:
         raise CliError(2, f"git を呼べない: {ex}")
     if p.returncode != 0:
-        raise CliError(2, f"git の管理下ではない: {base}（{p.stderr.strip()}）")
-    return Path(p.stdout.strip()).resolve()
+        raise CliError(2, f"設定の基準（.claude/ の親）が git の管理下ではない（git rev-parse の終了コード {p.returncode}）")
+    top = Path(p.stdout.strip()).resolve()
+    _register_path(str(top), "<repo>")
+    return top
 
 
 def _resolve_base_ref(top, ref):
@@ -669,10 +879,8 @@ def _resolve_base_ref(top, ref):
 
 
 def _related_ok(text, field):
-    name = field.strip().rstrip(":：").strip()
-    pat = re.compile(r"^[\s>*\-]*\**" + re.escape(name) + r"\**\s*[:：]\**\s*(.*)$", re.M)
-    for m in pat.finditer(text):
-        v = m.group(1).strip()
+    """triage の「関連」の欄があるか（形と実在は見ない）。欄の読み取りは check-new と同じ _related_lines。"""
+    for v in _related_lines(text, field):
         if v.startswith("なし"):
             if "確認済み" in v:
                 return True
@@ -682,13 +890,46 @@ def _related_ok(text, field):
     return False
 
 
+def _index_view(top, base):
+    """index に追跡されたファイルの一覧（設定の基準からの相対パス）。git が失敗したら exit 2。"""
+    p = _git(top, "ls-files", "-z")
+    if p.returncode != 0:
+        raise CliError(2, f"git ls-files に失敗（終了コード {p.returncode}。git ls-files を手で実行して確かめる）")
+    prefix = _rel(top, base)
+    prefix = "" if prefix in ("", ".") else prefix.rstrip("/") + "/"
+    out = set()
+    for name in p.stdout.split("\0"):
+        if name and name.startswith(prefix):
+            out.add(name[len(prefix):])
+    return out
+
+
 def cmd_check_new(a):
     cfg = load_config(a.config)
     base = cfg["_base"]
     top = _git_root(base)
     tree = _resolve_base_ref(top, a.base)
+    index = _index_view(top, base)
     missing = []
     md_sources = []
+    staged_ids = {}
+
+    def in_index(path):
+        return path in index
+
+    def ids_of(path):
+        full = os.path.normcase(path)
+        for src in cfg["sources"]:
+            if src["type"] == "json_findings" and os.path.normcase(_rel(base, src["_path"])) == full:
+                if full not in staged_ids:
+                    shown = _git(top, "show", f":{_rel(top, src['_path'])}")
+                    if shown.returncode != 0:
+                        raise CliError(2, f"index の台帳を読めない: {src['path']}")
+                    arr = _load_json_source(src, text=shown.stdout, strict=True)
+                    staged_ids[full] = {str(x.get(src["id"])) for x in arr if isinstance(x, dict)}
+                return staged_ids[full]
+        return None
+
     for s in cfg["sources"]:
         if s["type"] == "md_dirs":
             if not s["_root"].is_dir():
@@ -703,21 +944,35 @@ def cmd_check_new(a):
             old = _git(top, "show", f"{tree}:{rel}")
             new = _git(top, "show", f":{rel}")
             if new.returncode != 0:
+                if _rel(base, s["_path"]) in index:
+                    raise CliError(2, f"index の台帳を読めない（git show に失敗）: {s['path']}")
                 continue  # index に無い（追跡していない）
             # 読めない台帳は exit 2（飛ばすと検査が黙って OK になる）。base に無い時（初回）は空と比べる
             old_arr = _load_json_source(s, text=old.stdout, strict=True) if old.returncode == 0 else []
             new_arr = _load_json_source(s, text=new.stdout, strict=True)
+            staged_ids[os.path.normcase(_rel(base, s["_path"]))] = {str(x.get(s["id"])) for x in new_arr if isinstance(x, dict)}
             old_ids = {str(x.get(s["id"])) for x in (old_arr or []) if isinstance(x, dict)}
+            acc_key = s.get("acceptance", "acceptance")
             for item in new_arr:
                 if not isinstance(item, dict):
                     continue
                 iid = str(item.get(s["id"]))
-                if iid not in old_ids and not isinstance(item.get("related"), list):
-                    missing.append(f"related キーが無い新規 finding: {iid}（{s['path']}）")
+                if iid in old_ids:
+                    continue
+                rel_items = item.get("related")
+                if not isinstance(rel_items, list):
+                    missing.append(f"related キーが無い新規 finding: {_show(iid)}（{s['path']}）")
+                else:
+                    for entry in rel_items:
+                        problem = _ref_problem(entry, in_index, ids_of)
+                        if problem:
+                            missing.append(f"関連の値に問題がある新規 finding: {_show(iid)}（{_show(entry)}: {problem}）")
+                if not _acceptance_ok_json(item.get(acc_key)):
+                    missing.append(f"合格の条件が無い新規 finding: {_show(iid)}（{s['path']} の {acc_key}）")
     if md_sources:
         p = _git(top, "diff", "--cached", "-M", "--name-status", "--diff-filter=A", tree)
         if p.returncode != 0:
-            raise CliError(2, f"git diff に失敗: {p.stderr.strip()}")
+            raise CliError(2, f"git diff --cached に失敗（終了コード {p.returncode}。手で実行して確かめる）")
         added = [l.split("\t", 1)[1] for l in p.stdout.splitlines() if "\t" in l]
         for rel in added:
             path = (top / rel).resolve()
@@ -737,13 +992,23 @@ def cmd_check_new(a):
             if moved:
                 continue
             shown = _git(top, "show", f":{rel}")
-            if not _related_ok(shown.stdout if shown.returncode == 0 else "", cfg["related_field"]):
-                missing.append(f"「{cfg['related_field']}」欄が無い新規 issue: {rel}")
+            text = shown.stdout if shown.returncode == 0 else ""
+            text = (text[1:] if text.startswith("\ufeff") else text).replace("\r\n", "\n")
+            where = _show(_rel(base, path))
+            kind_r, reason = _related_problem_md(text, cfg["related_field"], in_index, ids_of)
+            if kind_r == "missing":
+                missing.append(f"「{cfg['related_field']}」欄が無い新規 issue: {where}")
+            elif kind_r == "bad":
+                missing.append(f"関連の値に問題がある新規 issue: {where}（{reason}）")
+            if not _acceptance_ok_md(text, cfg["acceptance_heading"]):
+                missing.append(f"合格の条件が無い新規 issue: {where}（「## {cfg['acceptance_heading']}」の節）")
     if missing:
         for m in missing:
             print(m)
-        print(f"起票の前に issue_tracker.py related --text \"<題名>\" で関連 issue を確かめ、md は「{cfg['related_field']} <関連 issue のパス>（別にした理由）」"
-              f"か「{cfg['related_field']} なし（related 確認済み）」を、json は related: [<id>...]（無ければ []）を書く")
+        print(f"{GUIDE_PREFIX} issue_tracker.py related --text \"<題名>\" で関連 issue を確かめ、関連は設定の基準からの相対パスで書く"
+              f"（md は「{cfg['related_field']} <関連 issue のパス>（別にした理由）」か「{cfg['related_field']} なし（related 確認済み）」。"
+              f"理由は括弧に入れる。json は related: [<パス>#<id>...]、無ければ []）。合格の条件は、md は「## {cfg['acceptance_heading']}」の節、"
+              f"json は acceptance（確かめ方の分かる文の配列）に書く")
         return 1
     print("check-new: OK")
     return 0
@@ -790,6 +1055,20 @@ def _str_or_none(v):
     return v if isinstance(v, str) and v else None
 
 
+def _read_for_acceptance(p, base):
+    """triage の合格の条件の判定のために md を読む（上限 TRIAGE_READ_BYTES。超えたら先頭だけで判定し、警告する）。"""
+    try:
+        with p.open("rb") as f:
+            raw = f.read(TRIAGE_READ_BYTES + 1)
+    except OSError:
+        return ""
+    if len(raw) > TRIAGE_READ_BYTES:
+        warn(f"1 MiB を超えるので先頭だけで合格の条件を見る: {_show(_rel(base, p))}")
+        raw = raw[:TRIAGE_READ_BYTES]
+    text = _decode_head(raw, True) or ""
+    return (text[1:] if text.startswith("\ufeff") else text).replace("\r\n", "\n")
+
+
 def collect_triage_items(cfg):
     """active な issue を、triage の判定に要る欄の dict にする（ファイルは書かない）。"""
     base = cfg["_base"]
@@ -820,13 +1099,15 @@ def collect_triage_items(cfg):
                     text = text.replace("\r\n", "\n")
                     front, _ = _split_front(text)
                     reviewed = _front_value(front, "reviewed")
+                    full = _read_for_acceptance(p, base)
                     items.append({
                         "id": _front_value(front, "id") or p.stem, "path": _rel(base, p),
                         "title": md_title(text, p.stem), "body": text,
                         "priority": _front_value(front, "priority"), "severity": _front_value(front, "severity"),
                         "created": _front_value(front, created_key),
                         "reviewed": reviewed, "has_reviewed": reviewed is not None,
-                        "premise": [], "related_ok": _related_ok(text, cfg["related_field"]), "sort_id": _rel(base, p)})
+                        "premise": [], "related_ok": _related_ok(text, cfg["related_field"]),
+                        "acceptance_ok": _acceptance_ok_md(full, cfg["acceptance_heading"]), "sort_id": _rel(base, p)})
         else:
             data = _load_json_source(s, warn_missing=True)
             for it in data or []:
@@ -840,7 +1121,8 @@ def collect_triage_items(cfg):
                     "priority": _str_or_none(it.get("priority")), "severity": _str_or_none(it.get("severity")),
                     "created": _str_or_none(it.get(created_key)),
                     "reviewed": it.get("reviewed"), "has_reviewed": "reviewed" in it,
-                    "premise": premise, "related_ok": "related" in it, "sort_id": fid})
+                    "premise": premise, "related_ok": "related" in it,
+                    "acceptance_ok": _acceptance_ok_json(it.get(s.get("acceptance", "acceptance"))), "sort_id": fid})
     return items
 
 
@@ -914,7 +1196,8 @@ def triage_report(items, now, stale_days, threshold, repo_root, home):
                 reason = f"確認から {days} 日" if days > stale_days else None
         if reason:
             rep["stale"].append({"id": it["id"], "path": it["path"], "reason": reason})
-        fields = [f for f, ok in (("priority", it["priority"]), ("関連", it["related_ok"])) if not ok]
+        fields = [f for f, ok in (("priority", it["priority"]), ("関連", it["related_ok"]),
+                                  ("合格の条件", it.get("acceptance_ok", True))) if not ok]
         if fields:
             rep["missing"].append({"id": it["id"], "path": it["path"], "fields": fields})
     toks = [(it, tokens(it["title"])) for it in ordered]
@@ -968,7 +1251,7 @@ def cmd_triage(a):
     cfg = load_config(a.config)
     rep = triage_report(collect_triage_items(cfg), now, a.stale_days, a.dup_threshold, cfg["_base"], Path.home())
     if a.json:
-        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        print(json.dumps(rep, ensure_ascii=True, indent=2))
     else:
         print(_triage_text(rep))
     return 0
@@ -1011,6 +1294,16 @@ def build_parser():
 
 
 def main(argv=None):
+    out, err = sys.stdout, sys.stderr
+    _register_environment_paths()
+    sys.stdout, sys.stderr = _SafeStream(out), _SafeStream(err)
+    try:
+        return _main(argv)
+    finally:
+        sys.stdout, sys.stderr = out, err
+
+
+def _main(argv):
     a = build_parser().parse_args(argv)
     fn = {"related": cmd_related, "request": cmd_request, "merge": cmd_merge, "check-new": cmd_check_new,
           "triage": cmd_triage}[a.cmd]
