@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.4-local] 追記 - 2026-12-01
+
+- `criteria/calque-terms.json` に CT-05 を足した。PC・サーバー・仮想マシンなどのコンピューターを指す時は「機械」と書かず「マシン」(または PC・サーバー・端末) と書く。英語の machine を字面で訳すと工場の機械のような物理的な装置に読めるため。工作機械・機械学習・機械翻訳・「機械的に」は対象外。AI が日本語で直接書いた文でも起きる誤読なので、CT-05 には `source_required: false` を付け、元の英語の資料が採点入力に無くても判定する（`calque-terms.json` の note、`scoring.json` の blocker_checks の note と calque_wording の条件、`references/fact-integrity.md` に、この例外を書き足した）。利用者の指示 (2026-12-01「機械ではなくマシンと書いて」)。
+- review-skill の指摘で 2 か所を直した。`references/tech-writing.md` 冒頭の上書き表の案内先を、実体のあるこのファイル内の表に直した。`scoring.json` の `relation_to_pass_rule` にあった、定義の無い「独立 3 回の中央値」を、pass_rule の実際の条件（5 軸の合計が min_total 以上）に直した。
+
 ## [0.2.4-local] 追記 - 2026-11-05
 
 - 対象を散文に限り、スライド(pptx)の文面には使わない旨を `SKILL.md` の冒頭と description に追記した。スライドの日本語は、同じリポジトリの `.claude/skills/slide-japanese-review/` で点検する(体言止め・箇条書きを減点しない基準)。上流の本文は変更していない。
