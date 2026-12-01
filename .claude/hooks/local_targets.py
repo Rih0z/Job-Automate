@@ -19,12 +19,17 @@
 試験の継ぎ目: LOCAL_TARGETS_TEST_RAISE=1 で githook の照合の始めに例外を起こす（本番では設定しない）。
 """
 import argparse
+import bz2
+import io
 import json
+import lzma
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import zipfile
+import zlib
 from pathlib import Path
 
 SCHEMA = "local-targets/v1"
@@ -46,6 +51,17 @@ ENCODINGS = ("utf-8", "utf-16-le", "utf-16-be", "cp932")
 
 class GitError(Exception):
     pass
+
+
+class CannotEvaluate(Exception):
+    """圧縮 file の中身を照合できない（展開できない形式・壊れている・暗号化・上限を超えた）。push は止める。"""
+
+
+# 圧縮 file の展開の上限（push 全体）。変えるのはコードの変更（レビューを通す）だけにする。環境変数の継ぎ目は作らない。
+MAX_EXPAND_BYTES = 64 * 1024 * 1024
+MAX_ENTRIES = 10000
+MAX_DEPTH = 3
+IMAGE_FILTERS = {b"DCTDecode", b"JPXDecode", b"CCITTFaxDecode", b"JBIG2Decode"}
 
 
 # ---------- 純粋関数 ----------
@@ -192,6 +208,136 @@ def find_hits(lines, terms):
             if tf in low:
                 hits.append((i, t))
     return hits
+
+
+def blob_kind(data):
+    """先頭のバイトで形式を決める。None は知らない形式（scan_blob では何もしない）。"""
+    if data.startswith(b"PK\x03\x04"):
+        return "zip"
+    if data.startswith(b"\x1f\x8b"):
+        return "gzip"
+    if data.startswith(b"BZh"):
+        return "bz2"
+    if data.startswith(b"\xfd7zXZ\x00"):
+        return "xz"
+    if data.startswith(b"%PDF-"):
+        return "pdf"
+    if (data.startswith(b"7z\xbc\xaf\x27\x1c") or data.startswith(b"Rar!\x1a\x07")
+            or data.startswith(b"\x28\xb5\x2f\xfd")):
+        return "refuse"
+    if (data.startswith(b"\x89PNG\r\n\x1a\n") or data.startswith(b"\xff\xd8\xff")
+            or data.startswith(b"GIF87a") or data.startswith(b"GIF89a")
+            or (data[:4] == b"RIFF" and data[8:12] == b"WEBP") or data.startswith(b"BM")):
+        return "image"
+    if data.startswith(b"\xff\xfe") or data.startswith(b"\xfe\xff"):
+        return "utf16"
+    return None
+
+
+def _decompress(data, kind, limit, name):
+    """limit を 1 バイトでも超えたら CannotEvaluate。壊れていても CannotEvaluate。"""
+    try:
+        if kind == "gzip":
+            d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        elif kind == "bz2":
+            d = bz2.BZ2Decompressor()
+        elif kind == "xz":
+            d = lzma.LZMADecompressor()
+        else:
+            d = zlib.decompressobj()
+        out = d.decompress(data, limit + 1)
+    except (zlib.error, OSError, EOFError, lzma.LZMAError, ValueError):
+        raise CannotEvaluate(f"壊れた圧縮 file（{name}）")
+    if len(out) > limit:
+        raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
+    return out
+
+
+def _pdf_streams(data):
+    """(辞書のバイト列, stream の中身) の列。"""
+    for m in re.finditer(rb"<<(.*?)>>\s*stream\r?\n", data, flags=re.DOTALL):
+        start = m.end()
+        end = data.find(b"endstream", start)
+        if end == -1:
+            raise CannotEvaluate("壊れた PDF の stream")
+        yield m.group(1), data[start:end]
+
+
+def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
+    """圧縮 file などの中身を照合する。(見つかった場所の list, 展開したバイト数, entry 数)。照合できない時は CannotEvaluate。"""
+    kind = blob_kind(data)
+    if kind is None or kind == "image":
+        return [], 0, 0
+    if kind == "utf16":
+        return [f"UTF-16 の file {name} の中に {t}" for t in find_hits_bytes([data], terms)], 0, 0
+    if kind == "refuse":
+        raise CannotEvaluate(f"中身を照合できない圧縮 file（{name}）")
+    if depth >= MAX_DEPTH:
+        raise CannotEvaluate(f"入れ子が深すぎる圧縮 file（{name}）")
+    hits, used, count = [], 0, 0
+
+    def add(found, where="の中に"):
+        for t in found:
+            h = f"圧縮 file {name} {where} {t}"
+            if h not in hits:
+                hits.append(h)
+
+    def inner(content, inner_name):
+        nonlocal used, count
+        add(find_hits_bytes([content], terms))
+        sub, sub_used, sub_count = scan_blob(content, inner_name, terms, remaining_bytes - used,
+                                             remaining_entries - count, depth + 1)
+        used += sub_used
+        count += sub_count
+        hits.extend(h for h in sub if h not in hits)
+
+    if kind == "zip":
+        try:
+            z = zipfile.ZipFile(io.BytesIO(data))
+            infos = z.infolist()
+        except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, ValueError, EOFError):
+            raise CannotEvaluate(f"壊れた圧縮 file（{name}）")
+        for info in infos:
+            count += 1
+            if count > remaining_entries:
+                raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
+            raw = info.filename.encode("utf-8" if info.flag_bits & 0x800 else "cp437", errors="replace")
+            name_hits = [t for _, t in find_hits([info.filename], terms)] + find_hits_bytes([raw], terms)
+            add(_dedupe(name_hits), "の entry 名に")
+            if info.flag_bits & 0x1:
+                raise CannotEvaluate(f"暗号化された圧縮 file（{name}）")
+            if info.file_size > remaining_bytes - used:
+                raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
+            try:
+                content = z.read(info)
+            except (NotImplementedError, RuntimeError, zipfile.BadZipFile, zlib.error, EOFError, OSError):
+                raise CannotEvaluate(f"中身を照合できない圧縮 file（{name}）")
+            used += len(content)
+            if used > remaining_bytes:
+                raise CannotEvaluate(f"展開の上限を超えた圧縮 file（{name}）")
+            inner(content, f"{name}/{info.filename}")
+        return hits, used, count
+
+    if kind in ("gzip", "bz2", "xz"):
+        content = _decompress(data, kind, remaining_bytes - used, name)
+        used += len(content)
+        inner(content, name)
+        return hits, used, count
+
+    # pdf: 本体のバイト列と、stream を filter ごとに
+    add(find_hits_bytes([data], terms))
+    for dic, payload in _pdf_streams(data):
+        filters = re.findall(rb"/(\w+)", (re.search(rb"/Filter\s*(\[[^\]]*\]|/\w+)", dic) or [b"", b""])[1])
+        if not filters:
+            continue                                   # 圧縮されていない stream は本体の照合で見ている
+        if any(f in IMAGE_FILTERS for f in filters):
+            continue                                   # 画像の符号化は受け入れる形
+        if filters != [b"FlateDecode"]:
+            raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
+        content = _decompress(payload, "flate", remaining_bytes - used, name)
+        used += len(content)
+        add(find_hits_bytes([content], terms))
+    return hits, used, count
 
 
 def validate(cfg):
@@ -491,8 +637,28 @@ def _remote_names(root):
     return [r for r in out.split() if r]
 
 
-def githook_core(cwd, remote, stdin_text):
-    """(code, msgs)。"""
+def _range_blobs(root, rng):
+    """範囲の commit で追加・変更された blob の (sha, path)。削除と submodule（mode 160000）は飛ばす。"""
+    out, _ = run_git_bytes(root, ["log", "-m", "--raw", "--no-abbrev", "--no-renames", "-z", "--format=", *rng])
+    tokens = [t.lstrip(b"\n") for t in out.split(b"\0")]
+    blobs, i = [], 0
+    while i < len(tokens):
+        meta = tokens[i]
+        if meta.startswith(b":") and i + 1 < len(tokens):
+            fields = meta[1:].split()
+            path = tokens[i + 1].decode("utf-8", errors="replace")
+            i += 2
+            if len(fields) >= 4:
+                new_mode, new_sha = fields[1].decode(), fields[3].decode()
+                if new_sha != ZERO and new_mode != "160000":
+                    blobs.append((new_sha, path))
+            continue
+        i += 1
+    return blobs
+
+
+def githook_core(cwd, remote, stdin_text, limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)):
+    """(code, msgs)。limits は (展開の合計バイト数, entry の合計数) の push 全体の上限。"""
     if os.environ.get("LOCAL_TARGETS_TEST_RAISE") == "1":
         raise RuntimeError("試験の継ぎ目で起こした例外")
     mroot = main_root(cwd)
@@ -508,6 +674,9 @@ def githook_core(cwd, remote, stdin_text):
         return BAD, [str(e)]
     names = _remote_names(cwd)
     sources = []
+    blob_hits = []
+    rem_bytes, rem_entries = limits
+    seen_blobs = set()
     for lref, lsha, rref, rsha in lines:
         has = False
         if rsha != ZERO:
@@ -518,11 +687,25 @@ def githook_core(cwd, remote, stdin_text):
             continue
         sources += _range_sources(cwd, rng)
         sources.append(("送る ref の名前", [lref, rref]))
+        for sha, path in _range_blobs(cwd, rng):
+            if sha in seen_blobs:
+                continue
+            seen_blobs.add(sha)
+            data, _ = run_git_bytes(cwd, ["cat-file", "blob", sha])
+            if blob_kind(data) is None:
+                continue
+            try:
+                found, used, count = scan_blob(data, path, terms, rem_bytes, rem_entries)
+            except CannotEvaluate as e:
+                return BAD, [mask(str(e), terms)]
+            rem_bytes -= used
+            rem_entries -= count
+            blob_hits += found
         kind, _ = run_git(cwd, ["cat-file", "-t", lsha], check=False)
         if kind.strip() == "tag":
             body, _ = run_git(cwd, ["cat-file", "-p", lsha])
             sources.append(("tag の本文", body.splitlines()))
-    hits = _collect(terms, sources)
+    hits = _collect(terms, sources) + [mask(h, terms) for h in blob_hits]
     return (HIT, hits) if hits else (OK, [])
 
 

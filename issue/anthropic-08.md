@@ -1,7 +1,7 @@
 # 一括監査を中断後に再開し、改善結果を比較できるようにする
 
 優先度 P2
-長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 16）
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 15）
 
 ## 現状と問題
 

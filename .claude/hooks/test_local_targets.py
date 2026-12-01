@@ -267,6 +267,7 @@ class PureFunctions(unittest.TestCase):
                 self.assertTrue(hits, label)
                 self.assertTrue(all("圧縮 file" in h for h in hits), hits)
         self.assertEqual(self.scan(make_zip({"a.txt": b"clean"}))[0], [])
+        self.assertEqual(self.scan(doc, "report.docx")[0], ["圧縮 file report.docx の中に Proj_x1"])   # 場所の書式
 
     def test_scan_blob_refuses_unreadable_or_oversized_archives(self):
         CE = lt().CannotEvaluate
@@ -309,8 +310,11 @@ class PureFunctions(unittest.TestCase):
         z = make_zip({"a.txt": b"a" * 100, "b.txt": b"b" * 100})
         hits, used, n = self.scan(z)
         self.assertEqual((hits, used, n), ([], 200, 2))
+        self.assertEqual(self.scan(z, remaining=200, entries=2)[1:], (200, 2))   # ちょうど上限は照合を続ける
         with self.assertRaises(lt().CannotEvaluate):
             self.scan(z, remaining=150)
+        with self.assertRaises(lt().CannotEvaluate):
+            self.scan(z, entries=1)
 
     def test_scan_blob_accepts_image_formats_by_magic(self):
         payload = zlib.compress(b"Proj_x1 hidden")
@@ -669,7 +673,9 @@ class Push(Base):
 
     def test_push_blocked_when_gzip_file_has_term(self):
         self.commit_bytes("notes.txt.gz", gzip.compress(f"x {FAKE}\n".encode()))
-        self.assertBlockedMasked(self.push("origin", "main"))
+        p = self.push("origin", "main")
+        self.assertBlockedMasked(p)
+        self.assertIn("圧縮 file", p.stderr)
 
     def test_push_blocked_when_archive_cannot_be_read(self):
         self.commit_bytes("data.7z", b"7z\xbc\xaf\x27\x1c" + b"\x00" * 64)
@@ -695,6 +701,7 @@ class Push(Base):
         git(self.root, "commit", "-q", "-m", "submodule")
         p = self.push("origin", "main")
         self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.remote_ref("refs/heads/main"), git(self.root, "rev-parse", "HEAD").stdout.strip())
 
 
 # ---------- hook-status ----------
