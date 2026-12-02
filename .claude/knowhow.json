@@ -314,6 +314,21 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0019",
+      "added": "2026-12-01",
+      "source": "user",
+      "statement": "skill のレビューの検査に git の hook（.githooks・core.hooksPath）は基本的に使わない。core.hooksPath を設定せず、commit と push の検査は Claude Code の PreToolUse の hook で行う。.githooks/ とその検査のコードは消さずに残す。",
+      "why": "利用者の指示『git hook ha kihonnttekini tukawanai』（2026-12-01）。CR-91 で検査を git の hook に移したが、運用者は git の hook を基本の仕組みにしない方針を選んだ（2026-11-29 の『git 自身の hook に移す』の選択を改めた）。",
+      "reflect_to": [
+        {
+          "path": "AGENTS.md",
+          "must_contain": "KH-0019"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }
