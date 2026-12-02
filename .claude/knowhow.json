@@ -329,6 +329,21 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0020",
+      "added": "2026-12-02",
+      "source": "user",
+      "statement": "実装は最初は可能な限り単純な形で作り、重い仕組み（新しい層・汎用化・推測の機能・独自の判定）は試験や運用で必要と分かってから足す。",
+      "why": "利用者の指示『job automate のディレクトリの基本原則にもこの rule を入れてほしい。実装において、最初は可能な限りシンプルに実装して、後から必要に応じて update する』（2026-12-02）。最初から重い仕組みを作ると妥当性を示せないまま外部レビューで欠陥が続いた経験から。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0020"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }
