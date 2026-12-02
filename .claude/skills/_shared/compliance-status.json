@@ -1005,7 +1005,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 19
+      "plan_rank": 18
     },
     {
       "id": "CR-34",
@@ -1027,7 +1027,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 4
+      "plan_rank": 3
     },
     {
       "id": "CR-41",
@@ -1045,7 +1045,7 @@
         "CR-54"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 18
+      "plan_rank": 17
     },
     {
       "id": "CR-44",
@@ -1070,7 +1070,7 @@
         "CR-50"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 17
+      "plan_rank": 16
     },
     {
       "id": "CR-47",
@@ -1087,7 +1087,7 @@
         "CR-54"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 20
+      "plan_rank": 19
     },
     {
       "id": "CR-52",
@@ -1110,7 +1110,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 21
+      "plan_rank": 20
     },
     {
       "id": "CR-56",
@@ -1154,7 +1154,7 @@
         "CR-37"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 38
+      "plan_rank": 37
     },
     {
       "id": "CR-50",
@@ -1177,7 +1177,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 27
+      "plan_rank": 26
     },
     {
       "id": "CR-02",
@@ -1196,7 +1196,7 @@
         "CR-29"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 49
+      "plan_rank": 48
     },
     {
       "id": "CR-43",
@@ -1216,7 +1216,7 @@
       ],
       "related": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 56
+      "plan_rank": 55
     },
     {
       "id": "CR-45",
@@ -1239,7 +1239,7 @@
         "CR-49"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 7
+      "plan_rank": 6
     },
     {
       "id": "CR-46",
@@ -1255,7 +1255,7 @@
         "CR-34"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 5
+      "plan_rank": 4
     },
     {
       "id": "CR-48",
@@ -1277,7 +1277,7 @@
         "CR-45"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 8
+      "plan_rank": 7
     },
     {
       "id": "CR-49",
@@ -1303,7 +1303,7 @@
         "CR-45"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 48
+      "plan_rank": 47
     },
     {
       "id": "CR-27",
@@ -1321,7 +1321,7 @@
         "CR-28"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 40
+      "plan_rank": 39
     },
     {
       "id": "CR-05",
@@ -1338,7 +1338,7 @@
         "CR-44"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 44
+      "plan_rank": 43
     },
     {
       "id": "CR-11",
@@ -1356,7 +1356,7 @@
         "CR-02"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 50
+      "plan_rank": 49
     },
     {
       "id": "CR-28",
@@ -1374,7 +1374,7 @@
         "CR-27"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 41
+      "plan_rank": 40
     },
     {
       "id": "CR-29",
@@ -1392,7 +1392,7 @@
         "CR-02"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 51
+      "plan_rank": 50
     },
     {
       "id": "CR-37",
@@ -1417,7 +1417,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 37
+      "plan_rank": 36
     },
     {
       "id": "CR-39",
@@ -1436,7 +1436,7 @@
         "CR-37"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 39
+      "plan_rank": 38
     },
     {
       "id": "CR-57",
@@ -1450,7 +1450,7 @@
       "reviewed": "2026-11-12",
       "related": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 46
+      "plan_rank": 45
     },
     {
       "id": "CR-58",
@@ -1466,7 +1466,7 @@
         "CR-56"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 52
+      "plan_rank": 51
     },
     {
       "id": "CR-59",
@@ -1482,7 +1482,7 @@
         "CR-56"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 53
+      "plan_rank": 52
     },
     {
       "id": "CR-60",
@@ -1533,7 +1533,7 @@
         "CR-60"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 28
+      "plan_rank": 27
     },
     {
       "id": "CR-62",
@@ -1548,7 +1548,7 @@
         "CR-60"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 45
+      "plan_rank": 44
     },
     {
       "id": "CR-63",
@@ -1576,7 +1576,7 @@
         "CR-63"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 54
+      "plan_rank": 53
     },
     {
       "id": "CR-65",
@@ -1591,7 +1591,7 @@
         "CR-63"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 55
+      "plan_rank": 54
     },
     {
       "id": "CR-66",
@@ -1606,7 +1606,7 @@
         "CR-63"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 26
+      "plan_rank": 25
     },
     {
       "id": "CR-67",
@@ -1622,7 +1622,7 @@
         "CR-78"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 34
+      "plan_rank": 33
     },
     {
       "id": "CR-68",
@@ -1643,7 +1643,7 @@
         "CR-29"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 32
+      "plan_rank": 31
     },
     {
       "id": "CR-69",
@@ -1663,7 +1663,7 @@
         "CR-48"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 47
+      "plan_rank": 46
     },
     {
       "id": "CR-70",
@@ -1680,7 +1680,7 @@
         "CR-12"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 31
+      "plan_rank": 30
     },
     {
       "id": "CR-71",
@@ -1698,7 +1698,7 @@
         "CR-68"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 9
+      "plan_rank": 8
     },
     {
       "id": "CR-72",
@@ -1727,7 +1727,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 15
+      "plan_rank": 14
     },
     {
       "id": "CR-73",
@@ -1754,7 +1754,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 16
+      "plan_rank": 15
     },
     {
       "id": "CR-74",
@@ -1815,7 +1815,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 25
+      "plan_rank": 24
     },
     {
       "id": "CR-76",
@@ -1843,7 +1843,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 29
+      "plan_rank": 28
     },
     {
       "id": "CR-77",
@@ -1880,7 +1880,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 12
+      "plan_rank": 11
     },
     {
       "id": "CR-78",
@@ -1936,7 +1936,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 33
+      "plan_rank": 32
     },
     {
       "id": "CR-79",
@@ -1962,7 +1962,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 36
+      "plan_rank": 35
     },
     {
       "id": "CR-80",
@@ -1972,9 +1972,9 @@
         "verification.gate-strength"
       ],
       "severity": "High",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
-      "note": "利用者の判断（2026-11-29）: 公開済みの履歴は書き換えずにそのままにし、今後の混入を止める（選択肢 (b)）。今後の対策: (1) 対象名は push の前に local-targets の gate で止める（KH-0013。gate を push の時だけ照合する v3 に差し替える作業は CR-74）。(2) 同じ時に見つけた別件: この repo の commit の作者・committer のメールが、git の自動設定のまま会社のドメインになっている（直近 8 件すべて、user.email が未設定）。これも公開済みの分はそのままにし、今後は repo の user.email を GitHub の noreply アドレスにする（設定する値は利用者の確認待ち）。次の一手: 利用者が noreply アドレスを決めたら `git config user.email` を設定し、gate の v3 で作者メールの会社ドメインも照合するかを CR-74 の設計で決める。 2026-11-30 discovery-log から（2026-11-29）: compliance-status.json の CR-79 の note（並行 session の記入）に、.claude/local-targets.json の private_terms の語が 2 つ入っている。このままでは公開側に入る前に hook が止める。記入した session が伏せ字に直す",
+      "note": "利用者の判断（2026-11-29）: 公開済みの履歴は書き換えずにそのままにし、今後の混入を止める（選択肢 (b)）。今後の対策: (1) 対象名は push の前に local-targets の gate で止める（KH-0013。gate を push の時だけ照合する v3 に差し替える作業は CR-74）。(2) 同じ時に見つけた別件: この repo の commit の作者・committer のメールが、git の自動設定のまま会社のドメインになっている（直近 8 件すべて、user.email が未設定）。これも公開済みの分はそのままにし、今後は repo の user.email を GitHub の noreply アドレスにする（設定する値は利用者の確認待ち）。次の一手: 利用者が noreply アドレスを決めたら `git config user.email` を設定し、gate の v3 で作者メールの会社ドメインも照合するかを CR-74 の設計で決める。 2026-11-30 discovery-log から（2026-11-29）: compliance-status.json の CR-79 の note（並行 session の記入）に、.claude/local-targets.json の private_terms の語が 2 つ入っている。このままでは公開側に入る前に hook が止める。記入した session が伏せ字に直す / 2026-12-02 完了。commit の作者のメールは、利用者の判断（『dasi tuduketeii』= 今のアドレスを出し続けてよい）で今のままにし、noreply にはしない。公開済みの履歴は書き換えない（2026-11-29 の判断どおり）。今後の対象名の混入は CR-74 の git の pre-push の hook が止める（2026-12-01 の commit b3bd9da で v4 を入れ、hook-status は exit 0）。作者のメールを gate で照合する案は、利用者が今のアドレスを公開してよいと決めたので採らない。",
       "related": [
         "CR-74"
       ],
@@ -1982,10 +1982,14 @@
         {
           "at": "2026-11-29",
           "text": "push siteiru bunnha mouonomamadeii korekara kiwotukete"
+        },
+        {
+          "at": "2026-12-02",
+          "text": "dasi tuduketeii"
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 2
+      "reviewed": "2026-12-02"
     },
     {
       "id": "CR-81",
@@ -2020,7 +2024,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 6
+      "plan_rank": 5
     },
     {
       "id": "CR-82",
@@ -2047,7 +2051,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 35
+      "plan_rank": 34
     },
     {
       "id": "CR-83",
@@ -2063,7 +2067,7 @@
         "CR-78"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 30
+      "plan_rank": 29
     },
     {
       "id": "CR-84",
@@ -2102,7 +2106,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 60
+      "plan_rank": 59
     },
     {
       "id": "CR-86",
@@ -2123,7 +2127,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 64
+      "plan_rank": 63
     },
     {
       "id": "CR-87",
@@ -2144,7 +2148,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 62
+      "plan_rank": 61
     },
     {
       "id": "CR-88",
@@ -2166,7 +2170,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 65
+      "plan_rank": 64
     },
     {
       "id": "CR-89",
@@ -2187,7 +2191,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 61
+      "plan_rank": 60
     },
     {
       "id": "CR-90",
@@ -2208,7 +2212,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 63
+      "plan_rank": 62
     },
     {
       "id": "CR-91",
@@ -2244,7 +2248,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 3
+      "plan_rank": 2
     },
     {
       "id": "CR-92",
@@ -2269,7 +2273,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 11,
+      "plan_rank": 10,
       "acceptance": [
         "場面の語彙（scenes.json）と規則の組（rulesets/<scene>.json）のスキーマ、選び出す命令（best_practices_catalog.py select --scene <名> --json）の設計が、別エージェントの設計ゲートで PASS している",
         "skill-authoring と code-change の 2 場面の規則の組が載り、select --scene skill-authoring で一般の項目が返ることを試験で確かめている",
@@ -2292,7 +2296,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-62"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 57,
+      "plan_rank": 56,
       "acceptance": [
         "issue_tracker.py に finding と note を足すサブコマンドがあり、.lock の排他作成・書く直前の再読み込み・作業ツリーと履歴の最大値からの採番を行う",
         "2 つのプロセスが同時に追記しても両方の追記が残ることを試験で確かめている",
@@ -2316,7 +2320,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-74"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 58,
+      "plan_rank": 57,
       "requests": [
         {
           "at": "2026-11-30",
@@ -2342,7 +2346,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 59,
+      "plan_rank": 58,
       "acceptance": [
         "試験の中の git 呼び出しで動く hook を特定し、結果を CR の note に書いている",
         "test_check_diagram_html.py（118 件）の所要時間が 2026-11-30 以前の 238 秒程度に戻ったことを計測で確かめている（試験の件数は減らさない）",
@@ -2427,7 +2431,7 @@
       ],
       "requests": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 66
+      "plan_rank": 65
     }
   ],
   "audit_log": [
