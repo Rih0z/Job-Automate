@@ -47,8 +47,8 @@ skill 1 つにつき、次を順に行う。
 ## gate と hook
 
 - `python .claude/skills/review-skill/scripts/skill_review_gate.py --all` で全 skill の状態を見る（PASS・FAIL・INVALID・BASELINE_DEBT・STALE・UNREVIEWED）。`--strict` は PASS と BASELINE_DEBT 以外があれば exit 1。
-- commit と push は git の hook（`.githooks/pre-commit`・`pre-push`。clone ごとに `git config core.hooksPath .githooks` で入れる）が、その commit に入る skill と送る commit で変わった skill だけを、確定する内容（index か commit）とその中の記録で判定する（`skill_review_gate.py --strict --skills=<名前> --source=INDEX|<sha>`。終了コード 0 PASS・1 要レビュー・2 入力の誤り・3 評価不能）。別の session が担当する skill の未レビューでは止まらない。評価できない時は止める。git の hook が有効かは `--githooks-status`（0 有効・1 無効・3 不明）。
-- git の hook が有効でない間は、PreToolUse の hook（`.claude/hooks/pre-git-skill-review-gate.sh`、Bash と PowerShell）が commit と push を全件（`--all --strict`）で検査する。有効なら何もしない。SessionStart は、`.githooks/pre-commit` があって無効な時に 1 行で知らせる。
+- git の hook（`.githooks/pre-commit`・`pre-push`）は基本的に使わない（KH-0019。`core.hooksPath` を設定しない）。仕組みは残してあり、`skill_review_gate.py --strict --skills=<名前> --source=INDEX|<sha>` で、その commit に入る skill だけを確定する内容とその中の記録で判定できる（終了コード 0 PASS・1 要レビュー・2 入力の誤り・3 評価不能）。git の hook が有効かは `--githooks-status`（0 有効・1 無効・3 不明）。有効にした場合は、別の session が担当する skill の未レビューでは止まらず、評価できない時は止める。
+- commit と push は PreToolUse の hook（`.claude/hooks/pre-git-skill-review-gate.sh`、Bash と PowerShell）が全件（`--all --strict`）で検査する。git の hook が有効な時だけ何もしない（その時は git の hook が担当分を検査する）。
 - Stop hook（`scripts/hook-skill-review-gate.sh`）は、未レビューの skill があると turn の終了を最大 3 回 block する。1 turn に 1 skill ずつ依頼する。上限に達すると未レビュー名を通知して通す。SessionStart では件数と整合検査の結果を表示する。
 - gate の exit 0 は、全 skill が別エージェントのレビュー済みという意味ではない。負債台帳（`.claude/review-history/skill-review/baseline-unreviewed.json`）にある skill は、内容が登録時と同じ間だけ免除される。
 - hook が想定外に block し続けるときは、整合検査と hook の出力から原因を特定する。hook の登録変更が必要なら、対象設定と理由を利用者に示して判断を求める。

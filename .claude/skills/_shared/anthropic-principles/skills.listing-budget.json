@@ -3,9 +3,9 @@
   "category": "skills",
   "source": "skills",
   "section": "Skill descriptions are cut short",
-  "statement": "Claude Code の skill 一覧は毎 turn context に載る。一覧の予算はモデルの context window の 1% で、超えると使う頻度の低い skill から description が落ち（名前は残る）、照合に要る語が消える。予算は skillListingBudgetFraction か SLASH_COMMAND_TOOL_CHAR_BUDGET で変えられ、優先度の低い skill は skillOverrides で name-only にできる。disable-model-invocation: true の skill は description が context に載らない。",
+  "statement": "Claude Code の skill 一覧は毎 turn context に載る。一覧の予算はモデルの context window の 1% で、超えると使う頻度の低い skill から description が落ち（名前は残る）、照合に要る語が消える。予算は skillListingBudgetFraction か SLASH_COMMAND_TOOL_CHAR_BUDGET で変えられ、優先度の低い skill は skillOverrides で name-only にできる。disable-model-invocation: true の skill は description が context に載らない。 1 件の description と when_to_use の合計は予算と別に 1,536 文字で切られ、この上限は skillListingMaxDescChars で変えられる。/context の Skills の行は予算を当てた後の一覧の大きさを示す。",
   "quote": "The budget scales at 1% of the model's context window.",
-  "check": "model-invocable な skill の description 合計が予算に収まる（/doctor・/skill-doctor で確かめる）。重複・不使用の skill を減らし、手動専用は disable-model-invocation、低優先は skillOverrides の name-only にする",
+  "check": "model-invocable な skill の description 合計が予算に収まる（/doctor・/skill-doctor と --debug の警告で確かめる。/context の Skills の行はモデルが受け取る一覧の大きさを示す）。重複・不使用の skill を減らし、手動専用は disable-model-invocation、低優先は skillOverrides の name-only にする",
   "verified": true,
   "used_by": [
     "skills-audit",
@@ -22,7 +22,8 @@
   "section_url": "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
-    "https://code.claude.com/docs/en/skills#find-unused-skills"
+    "https://code.claude.com/docs/en/skills#find-unused-skills",
+    "https://code.claude.com/docs/en/settings-reference#skilllistingmaxdescchars"
   ],
-  "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+  "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付） 2026-12-02（CR-34）: 1 件の上限（'each entry's combined text is capped at 1,536 characters regardless of budget. The cap is configurable with skillListingMaxDescChars.'）と /context の Skills の行の記述を足した（TD-02 の出典）。予算の超過の確かめ方は公式が挙げる /doctor・/skill-doctor・--debug の警告に限る（/context は予算を当てた後の大きさなので、超過は直接は分からない）。"
 }

@@ -1,7 +1,7 @@
 # 公式ソース更新をどのレビュー経路でも同じように扱う
 
 優先度 P2
-長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 9）
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 8）
 
 ## 現状と問題
 

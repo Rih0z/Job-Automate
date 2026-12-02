@@ -3,7 +3,7 @@
   "category": "tools",
   "source": "define-tools",
   "section": "Best practices for tool definitions",
-  "statement": "tool の description は詳しく書く（tool の性能を最も左右する要素）。何をするか・いつ使うか（使わない時も）・各パラメータの意味と挙動への影響・重要な注意点や制限を含め、1 tool あたり少なくとも 3〜4 文、複雑なら更に書く。",
+  "statement": "tool の description は詳しく書く（tool の性能を最も左右する要素）。何をするか・いつ使うか（使わない時も）・各パラメータの意味と挙動への影響・重要な注意点や制限を含め、1 tool あたり少なくとも 3〜4 文、複雑なら更に書く。 パラメータ名は曖昧にしない（user でなく user_id）。",
   "quote": "Aim for at least 3–4 sentences for each tool description, more if the tool is complex.",
   "check": "自作 tool（MCP server・API の tools 定義）の description が 3〜4 文以上で、何をするか・いつ使うか/使わないか・パラメータの意味・注意点を含む",
   "verified": true,
@@ -24,5 +24,6 @@
   "additional_section_urls": [
     "https://www.anthropic.com/engineering/building-effective-agents",
     "https://www.anthropic.com/engineering/writing-tools-for-agents"
-  ]
+  ],
+  "note": "2026-12-02（CR-34）: パラメータ名の記述は engineering/writing-tools-for-agents の 'input parameters should be unambiguously named: instead of a parameter named user, try a parameter named user_id.' による（TD-10 の出典）。"
 }

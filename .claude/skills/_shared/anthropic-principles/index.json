@@ -72,6 +72,14 @@
       "costs": {
         "url": "https://code.claude.com/docs/en/costs",
         "fetched": "2026-12-01"
+      },
+      "permission-modes": {
+        "url": "https://code.claude.com/docs/en/permission-modes",
+        "fetched": "2026-12-02"
+      },
+      "common-workflows": {
+        "url": "https://code.claude.com/docs/en/common-workflows",
+        "fetched": "2026-12-02"
       }
     },
     "used_by_index": {

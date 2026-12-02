@@ -6,7 +6,7 @@
 # local-targets の入口は main の作業ツリー（common dir の親）の .claude/hooks/git-pre-push-local-targets.sh。CRLF で checkout
 # されていても動くよう、本文から CR を取り除いて bash -c で実行する（入口は自分の位置に頼らず、common dir から本体を探す）。
 # main の作業ツリーに .claude/local-targets.json があるのに入口が見つからない・読めない時は止める。どちらも無い clone では飛ばす。
-# git の hook を外す・弱める操作（--no-verify・core.hooksPath の変更）はしない（AGENTS.md・CLAUDE.md の KH-0013）。
+# --no-verify で git の hook を飛ばさない（AGENTS.md・CLAUDE.md の KH-0013）。core.hooksPath は KH-0019 で設定しない。
 set -uo pipefail
 HERE="$(dirname "$0")"
 IN="$(cat)"

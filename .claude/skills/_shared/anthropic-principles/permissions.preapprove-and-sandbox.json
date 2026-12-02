@@ -1,27 +1,28 @@
 {
   "id": "permissions.preapprove-and-sandbox",
   "category": "permissions",
-  "source": "best-practices",
-  "section": "Configure permissions",
-  "statement": "確認の手間を減らすには、信頼できるツールを /permissions で事前承認し、/sandbox で sandbox 内のコマンドを確認無しで実行させる。",
-  "quote": "pre-approve the tools you trust with `/permissions`",
+  "source": "permission-modes",
+  "section": "Available modes",
+  "statement": "確認の頻度を下げるには、信頼できる操作を許可ルール（permission rules）で事前承認する。対応環境（macOS・Linux・WSL2）では Bash サンドボックスの自動許可も使える。deny ルールと、コマンドの内容を指定した ask ルールは引き続き効く。ネイティブ Windows ではコマンドは sandbox の外で動く。",
+  "quote": "Modes set the baseline. Layer permission rules on top to pre-approve or block specific tools.",
   "check": "頻出の読み取り系コマンドは allow に入れ、確認プロンプトの多発を避けている（任意）",
-  "verified": false,
+  "verified": true,
   "used_by": [
     "agent-harness-bootstrap",
     "harness-setup-review",
     "harness-compliance-audit"
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-01",
+  "source_url": "https://code.claude.com/docs/en/permission-modes",
+  "fetched": "2026-12-02",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/permission-modes#common-setups",
-  "current_statement": "確認頻度を下げるには、信頼できる操作を許可ルールで事前承認する。対応環境では Bash サンドボックスの自動許可も使える。deny とコマンド内容を指定した ask は引き続き適用される。",
+  "section_url": "https://code.claude.com/docs/en/permission-modes#available-modes",
   "additional_section_urls": [
-    "https://code.claude.com/docs/en/sandboxing#auto-allow-mode"
+    "https://code.claude.com/docs/en/permission-modes#common-setups",
+    "https://code.claude.com/docs/en/sandboxing#auto-allow-mode",
+    "https://code.claude.com/docs/en/sandboxing"
   ],
-  "note": "2026-12-01 再取得: best-practices に同等の記述が無い（--allowedTools・/fewer-permission-prompts・permission rules の例はある）。出典を permission-modes ページへ付け替える候補。未取得のため verified:false のまま。"
+  "note": "2026-12-02（CR-34）: best-practices から記述が消えたため、出典を permission-modes（Available modes・Common setups）と sandboxing（Auto-allow mode）に付け替え、verified を true にした。sandboxing の冒頭に 'On native Windows, Claude Code runs commands unsandboxed.' がある。"
 }

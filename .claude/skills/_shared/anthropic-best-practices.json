@@ -71,6 +71,14 @@
     "costs": {
       "url": "https://code.claude.com/docs/en/costs",
       "fetched": "2026-12-01"
+    },
+    "permission-modes": {
+      "url": "https://code.claude.com/docs/en/permission-modes",
+      "fetched": "2026-12-02"
+    },
+    "common-workflows": {
+      "url": "https://code.claude.com/docs/en/common-workflows",
+      "fetched": "2026-12-02"
     }
   },
   "used_by_index": {
@@ -545,17 +553,17 @@
     {
       "id": "workflow.explore-plan-code",
       "category": "workflow",
-      "source": "best-practices",
-      "section": "Explore first, then plan, then code",
-      "statement": "調査・計画を実装から分ける（plan mode）。差分を一文で言える小さな変更では計画を省く。",
-      "quote": "If you could describe the diff in one sentence, skip the plan.",
-      "check": "生成 rules が全変更に計画を強制していない（規模で使い分ける）",
-      "verified": false,
+      "source": "common-workflows",
+      "section": "Plan before editing",
+      "statement": "書き込む前に確かめたい変更は plan mode に切り替え、Claude に調査と計画をさせ、承認するまで編集させない。",
+      "quote": "For changes you want to review before they touch disk, switch to plan mode.",
+      "check": "書き込む前に確かめたい変更では、編集の前に plan mode などで計画を確かめる形になっている（どの変更で計画を求めるかは公式に定めが無い）",
+      "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
       ],
-      "note": "2026-12-01 再取得: 節『Explore first, then plan, then code』と Plan Mode への言及が best-practices から消えた。common-workflows#plan-before-editing へ付け替える候補。未取得のため verified:false のまま。"
+      "note": "2026-12-02（CR-34）: best-practices の節『Explore first, then plan, then code』が消えたため、出典を common-workflows に付け替えた。旧 statement の『差分を一文で言える小さな変更では計画を省く（If you could describe the diff in one sentence, skip the plan.）』は現行の best-practices・common-workflows・permission-modes に無いので消し、check も規模の使い分けを求めない形にした。"
     },
     {
       "id": "context.clear-between-tasks",
@@ -925,18 +933,18 @@
     {
       "id": "permissions.preapprove-and-sandbox",
       "category": "permissions",
-      "source": "best-practices",
-      "section": "Configure permissions",
-      "statement": "確認の手間を減らすには、信頼できるツールを /permissions で事前承認し、/sandbox で sandbox 内のコマンドを確認無しで実行させる。",
-      "quote": "pre-approve the tools you trust with `/permissions`",
+      "source": "permission-modes",
+      "section": "Available modes",
+      "statement": "確認の頻度を下げるには、信頼できる操作を許可ルール（permission rules）で事前承認する。対応環境（macOS・Linux・WSL2）では Bash サンドボックスの自動許可も使える。deny ルールと、コマンドの内容を指定した ask ルールは引き続き効く。ネイティブ Windows ではコマンドは sandbox の外で動く。",
+      "quote": "Modes set the baseline. Layer permission rules on top to pre-approve or block specific tools.",
       "check": "頻出の読み取り系コマンドは allow に入れ、確認プロンプトの多発を避けている（任意）",
-      "verified": false,
+      "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
       ],
-      "note": "2026-12-01 再取得: best-practices に同等の記述が無い（--allowedTools・/fewer-permission-prompts・permission rules の例はある）。出典を permission-modes ページへ付け替える候補。未取得のため verified:false のまま。"
+      "note": "2026-12-02（CR-34）: best-practices から記述が消えたため、出典を permission-modes（Available modes・Common setups）と sandboxing（Auto-allow mode）に付け替え、verified を true にした。sandboxing の冒頭に 'On native Windows, Claude Code runs commands unsandboxed.' がある。"
     },
     {
       "id": "settings.schema-line",
@@ -1384,7 +1392,7 @@
       "category": "tools",
       "source": "define-tools",
       "section": "Best practices for tool definitions",
-      "statement": "tool の description は詳しく書く（tool の性能を最も左右する要素）。何をするか・いつ使うか（使わない時も）・各パラメータの意味と挙動への影響・重要な注意点や制限を含め、1 tool あたり少なくとも 3〜4 文、複雑なら更に書く。",
+      "statement": "tool の description は詳しく書く（tool の性能を最も左右する要素）。何をするか・いつ使うか（使わない時も）・各パラメータの意味と挙動への影響・重要な注意点や制限を含め、1 tool あたり少なくとも 3〜4 文、複雑なら更に書く。 パラメータ名は曖昧にしない（user でなく user_id）。",
       "quote": "Aim for at least 3–4 sentences for each tool description, more if the tool is complex.",
       "check": "自作 tool（MCP server・API の tools 定義）の description が 3〜4 文以上で、何をするか・いつ使うか/使わないか・パラメータの意味・注意点を含む",
       "verified": true,
@@ -1393,7 +1401,8 @@
         "review-skill",
         "skill-authoring-guide",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-02（CR-34）: パラメータ名の記述は engineering/writing-tools-for-agents の 'input parameters should be unambiguously named: instead of a parameter named user, try a parameter named user_id.' による（TD-10 の出典）。"
     },
     {
       "id": "tools.consolidate-fewer-distinct",
@@ -1481,7 +1490,7 @@
       "category": "skills",
       "source": "skill-authoring",
       "section": "Writing effective descriptions",
-      "statement": "description は具体的に書き、何をするかと、いつ使うかの具体的な trigger・文脈の両方を入れる。利用者が自然に言う語を入れ、『文書を手伝う』のような曖昧な書き方は避ける。Claude は 100 を超える skill の中から description で選ぶ。",
+      "statement": "description は具体的に書き、何をするかと、いつ使うかの具体的な trigger・文脈の両方を入れる。利用者が自然に言う語を入れ、『文書を手伝う』のような曖昧な書き方は避ける。Claude は 100 を超える skill の中から description で選ぶ。 発動しすぎる時も、description をより具体的にする。",
       "quote": "Be specific and include key terms. Include both what the Skill does and specific triggers/contexts for when to use it.",
       "check": "description に対象（ファイル形式・領域名）と利用者が言う trigger 語が入り、曖昧な一般語だけで書かれていない",
       "verified": true,
@@ -1491,16 +1500,16 @@
         "skill-authoring-guide",
         "harness-compliance-audit"
       ],
-      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付） 2026-12-02（CR-34）: skills の『Skill triggers too often』の 'Make the description more specific' を足した（TD-04 の出典）。"
     },
     {
       "id": "skills.listing-budget",
       "category": "skills",
       "source": "skills",
       "section": "Skill descriptions are cut short",
-      "statement": "Claude Code の skill 一覧は毎 turn context に載る。一覧の予算はモデルの context window の 1% で、超えると使う頻度の低い skill から description が落ち（名前は残る）、照合に要る語が消える。予算は skillListingBudgetFraction か SLASH_COMMAND_TOOL_CHAR_BUDGET で変えられ、優先度の低い skill は skillOverrides で name-only にできる。disable-model-invocation: true の skill は description が context に載らない。",
+      "statement": "Claude Code の skill 一覧は毎 turn context に載る。一覧の予算はモデルの context window の 1% で、超えると使う頻度の低い skill から description が落ち（名前は残る）、照合に要る語が消える。予算は skillListingBudgetFraction か SLASH_COMMAND_TOOL_CHAR_BUDGET で変えられ、優先度の低い skill は skillOverrides で name-only にできる。disable-model-invocation: true の skill は description が context に載らない。 1 件の description と when_to_use の合計は予算と別に 1,536 文字で切られ、この上限は skillListingMaxDescChars で変えられる。/context の Skills の行は予算を当てた後の一覧の大きさを示す。",
       "quote": "The budget scales at 1% of the model's context window.",
-      "check": "model-invocable な skill の description 合計が予算に収まる（/doctor・/skill-doctor で確かめる）。重複・不使用の skill を減らし、手動専用は disable-model-invocation、低優先は skillOverrides の name-only にする",
+      "check": "model-invocable な skill の description 合計が予算に収まる（/doctor・/skill-doctor と --debug の警告で確かめる。/context の Skills の行はモデルが受け取る一覧の大きさを示す）。重複・不使用の skill を減らし、手動専用は disable-model-invocation、低優先は skillOverrides の name-only にする",
       "verified": true,
       "used_by": [
         "skills-audit",
@@ -1508,7 +1517,7 @@
         "skill-authoring-guide",
         "harness-compliance-audit"
       ],
-      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付）"
+      "note": "quote と statement は 2026-11-26 に公式ページで確認した（source の fetched はカタログの source 単位の日付） 2026-12-02（CR-34）: 1 件の上限（'each entry's combined text is capped at 1,536 characters regardless of budget. The cap is configurable with skillListingMaxDescChars.'）と /context の Skills の行の記述を足した（TD-02 の出典）。予算の超過の確かめ方は公式が挙げる /doctor・/skill-doctor・--debug の警告に限る（/context は予算を当てた後の大きさなので、超過は直接は分からない）。"
     },
     {
       "id": "subagents.description-routing",

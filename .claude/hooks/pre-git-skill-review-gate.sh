@@ -2,7 +2,7 @@
 # pre-git-skill-review-gate.sh — git push / git commit の前に、skill のレビュー記録を確かめる（PreToolUse。Bash と PowerShell のツール）
 #
 # 規則の本体: AGENTS.md「YOU MUST: skill の作成・変更は review-skill を通す」。CR-91。
-# commit と push の中身の検査は、git の hook（.githooks。確定する内容で、変わった skill だけを見る）が行う。この hook は:
+# commit と push の検査は、git の hook が有効でない間（基本の状態。git の hook〈.githooks〉は KH-0019 で基本的に使わない）、この hook が全件で行う。この hook は:
 #   - git の hook が有効（skill_review_gate.py --githooks-status が 0）なら何もしない。
 #   - 有効でない・判定できない（1・3・時間切れ・python が無い）間は、commit・push を含むコマンドをすべて全件で検査する
 #     （skill_review_gate.py --all --strict が exit 1 なら deny）。同じコマンドの中で stage する形（git add … && git commit）を

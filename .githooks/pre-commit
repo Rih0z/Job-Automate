@@ -4,9 +4,9 @@
 # 確定する内容（commit される index・送る commit）で変わった skill だけ、その中のレビューの記録が PASS かを確かめる。
 # 本体は HEAD の .claude/skills/review-skill/scripts/skill_review_githook.py（無ければ index のもの）で、gate 一式と一緒に
 # OS の一時ディレクトリ（skill-review-githook-*）へ書き出して動かす（並走する session の作業ツリーの編集に左右されないため）。
-# 入れ方: git config core.hooksPath .githooks（clone ごと）。pre-push はこの file を --kind=pre-push で呼ぶ。
+# 使い方: 基本的に使わない（KH-0019。core.hooksPath は設定しない）。設定した場合は pre-push がこの file を --kind=pre-push で呼ぶ。
 # 評価できない時（git の失敗・本体を書き出せない・gate が 0/1 以外・時間切れ）は止める。python が無い時は、変更に skill の
-# パスが無ければ通し、あれば止める。git の hook を外す・弱める操作（--no-verify・core.hooksPath の変更）はしない（AGENTS.md）。
+# パスが無ければ通し、あれば止める。--no-verify で git の hook を飛ばさない（AGENTS.md）。core.hooksPath は KH-0019 で設定しない。
 set -uo pipefail
 
 KIND="pre-commit"

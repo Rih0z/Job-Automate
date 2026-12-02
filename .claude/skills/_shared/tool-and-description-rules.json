@@ -94,7 +94,8 @@
       "normativity": "official-limit",
       "principles": [
         "skills.frontmatter-fields",
-        "skills.description-key-use-case-first"
+        "skills.description-key-use-case-first",
+        "skills.listing-budget"
       ],
       "check": "description と when_to_use の文字数の合計が 1,536 以下。先頭の 1 文が主用途",
       "applies_to": [
@@ -122,7 +123,7 @@
       "rule": "trigger の語が近い別の skill がある時は、description に『使わない場面』と代わりの skill 名を書いて境界を示す。近い skill が無ければ書かなくてよい。",
       "threshold": null,
       "normativity": "official-derived",
-      "basis": "tool の description は『いつ使わないか』と他の tool との境界を含めるという公式の推奨（tools.description-detailed）を skill に当てはめたもの。skills docs は発動しすぎる時に description をより具体的にするとしている。",
+      "basis": "tool の description は『いつ使わないか』と他の tool との境界を含めるという公式の推奨（tools.description-detailed）を skill に当てはめたもの。skills docs も発動しすぎる時に description をより具体的にするとしている（節『Skill triggers too often』、原則 skills.description-specific-keywords）。",
       "principles": [
         "tools.description-detailed",
         "skills.description-specific-keywords"
@@ -450,7 +451,7 @@
       "checks": [
         "R07"
       ],
-      "review": "一覧が予算を超えているかは /doctor か /skill-doctor で確かめる（skills.listing-budget の check）。予算の文字数が分かれば --budget-chars に入れる"
+      "review": "一覧が予算を超えているかは /doctor か /skill-doctor（と --debug の警告）で確かめる。/context の Skills の行はモデルが受け取る一覧の大きさを示す（skills.listing-budget の check）。予算の文字数が分かれば --budget-chars に入れる"
     },
     {
       "id": "FM-6",

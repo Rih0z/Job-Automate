@@ -1,23 +1,25 @@
 {
   "id": "workflow.explore-plan-code",
   "category": "workflow",
-  "source": "best-practices",
-  "section": "Explore first, then plan, then code",
-  "statement": "調査・計画を実装から分ける（plan mode）。差分を一文で言える小さな変更では計画を省く。",
-  "quote": "If you could describe the diff in one sentence, skip the plan.",
-  "check": "生成 rules が全変更に計画を強制していない（規模で使い分ける）",
-  "verified": false,
+  "source": "common-workflows",
+  "section": "Plan before editing",
+  "statement": "書き込む前に確かめたい変更は plan mode に切り替え、Claude に調査と計画をさせ、承認するまで編集させない。",
+  "quote": "For changes you want to review before they touch disk, switch to plan mode.",
+  "check": "書き込む前に確かめたい変更では、編集の前に plan mode などで計画を確かめる形になっている（どの変更で計画を求めるかは公式に定めが無い）",
+  "verified": true,
   "used_by": [
     "agent-harness-bootstrap",
     "harness-compliance-audit"
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-01",
+  "source_url": "https://code.claude.com/docs/en/common-workflows",
+  "fetched": "2026-12-02",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
   "section_url": "https://code.claude.com/docs/en/common-workflows#plan-before-editing",
-  "current_statement": "事前に変更を確認したい場合は Plan Mode で調査と計画を行う。実装は計画の承認後に行う。",
-  "note": "2026-12-01 再取得: 節『Explore first, then plan, then code』と Plan Mode への言及が best-practices から消えた。common-workflows#plan-before-editing へ付け替える候補。未取得のため verified:false のまま。"
+  "note": "2026-12-02（CR-34）: best-practices の節『Explore first, then plan, then code』が消えたため、出典を common-workflows に付け替えた。旧 statement の『差分を一文で言える小さな変更では計画を省く（If you could describe the diff in one sentence, skip the plan.）』は現行の best-practices・common-workflows・permission-modes に無いので消し、check も規模の使い分けを求めない形にした。",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode"
+  ]
 }

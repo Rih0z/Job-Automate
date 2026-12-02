@@ -8,6 +8,7 @@ Anthropic 公式ベストプラクティスへの逸脱・改善バックログ�
 
 ## 2026-12
 
+- **12-02**: 公式カタログの残りを片づけて CR-34 を終えた。permissions.preapprove-and-sandbox と workflow.explore-plan-code の出典を permission-modes・common-workflows に付け替えて verified にし（explore-plan-code の『小さな変更では計画を省く』は現行の公式に無いので消した）、規則 TD-02・TD-04・TD-10 の出典（skillListingMaxDescChars・発動しすぎる時の description・user_id）を原則に足した。新設 24 原則の採用状況の評価は CR-100、基準の変更と同じ回に直す原則の文は CR-101 に分けた。
 - **12-01**: 課題に合格の条件と関連の相対パスを書く決まりを足した（CR-96・KH-0005 の改訂・KH-0018）。`issue_tracker.py check-new` が新しい課題の合格の条件（md は `## 合格の条件`、台帳は `acceptance`）の欠けと、関連が相対パスでない・index に無い・id が無いことを止め、全サブコマンドの出力を無害化する（制御文字の表記・絶対パスの置き換え）。`triage` の「欄の欠け」に合格の条件を足し、`request` が `<パス>#<id>` を受け付ける（CR-62）。issue-lifecycle-tracking 1.8.0、CLAUDE.md に「課題の起票の形」の段落 続けて、課題は 1 件ずつ解決し（1 つの session が同時に着手するのは 1 件）、課題を終えた時と途中で区切る時に次の session 向けの引継ぎ資料を作る決まりにした（CR-97・KH-0007 の改訂。`session-boundary.json` の R1 が CLAUDE.md の常時の指示を含む形にし、R3 と例を合わせた）。
 
 ## 2026-11

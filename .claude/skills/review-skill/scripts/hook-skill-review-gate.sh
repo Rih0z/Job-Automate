@@ -130,17 +130,6 @@ if event == "SessionStart":
                 msg += " 整合検査: 評価不能（終了コード %s: %s）" % (code, summary(err))
         else:
             msg += " 整合検査: 評価不能（check_skill_review_consistency.py が無い）"
-        # CR-91: このリポジトリが git の hook（.githooks）を持つのに有効でない時だけ、1 行で案内する（設定は変えない）。
-        left = deadline - time.time()
-        if left >= 3 and (root / ".githooks" / "pre-commit").exists():
-            try:
-                st = subprocess.run([sys.executable, "-S", str(GATE), "--repo-root=%s" % root, "--githooks-status"],
-                                    capture_output=True, timeout=min(3.0, left))
-                if st.returncode == 1:
-                    msg += (" git の hook が入っていない: git config core.hooksPath .githooks を実行する"
-                            "（入るまで commit・push は PreToolUse の hook が全件で検査する）")
-            except (OSError, subprocess.SubprocessError):
-                pass  # 判定できない時は何も足さない（要約は消さない）
         notice(msg.replace("\n", " "))
     except Timeout:
         notice("skill のレビュー記録の評価が時間切れ（%g 秒）のため、評価せずに通します。" % timeout_total)
