@@ -1005,7 +1005,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 18
+      "plan_rank": 19
     },
     {
       "id": "CR-34",
@@ -1058,7 +1058,7 @@
         "CR-54"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 17
+      "plan_rank": 18
     },
     {
       "id": "CR-44",
@@ -1083,7 +1083,7 @@
         "CR-50"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 16
+      "plan_rank": 17
     },
     {
       "id": "CR-47",
@@ -1100,7 +1100,7 @@
         "CR-54"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 19
+      "plan_rank": 20
     },
     {
       "id": "CR-52",
@@ -1123,7 +1123,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 20
+      "plan_rank": 21
     },
     {
       "id": "CR-56",
@@ -1167,7 +1167,7 @@
         "CR-37"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 37
+      "plan_rank": 38
     },
     {
       "id": "CR-50",
@@ -1190,7 +1190,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 26
+      "plan_rank": 27
     },
     {
       "id": "CR-02",
@@ -1209,7 +1209,7 @@
         "CR-29"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 48
+      "plan_rank": 49
     },
     {
       "id": "CR-43",
@@ -1229,7 +1229,7 @@
       ],
       "related": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 55
+      "plan_rank": 56
     },
     {
       "id": "CR-45",
@@ -1252,7 +1252,7 @@
         "CR-49"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 5
+      "plan_rank": 6
     },
     {
       "id": "CR-46",
@@ -1268,7 +1268,7 @@
         "CR-34"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 3
+      "plan_rank": 4
     },
     {
       "id": "CR-48",
@@ -1290,7 +1290,7 @@
         "CR-45"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 6
+      "plan_rank": 7
     },
     {
       "id": "CR-49",
@@ -1316,7 +1316,7 @@
         "CR-45"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 47
+      "plan_rank": 48
     },
     {
       "id": "CR-27",
@@ -1334,7 +1334,7 @@
         "CR-28"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 39
+      "plan_rank": 40
     },
     {
       "id": "CR-05",
@@ -1351,7 +1351,7 @@
         "CR-44"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 43
+      "plan_rank": 44
     },
     {
       "id": "CR-11",
@@ -1369,7 +1369,7 @@
         "CR-02"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 49
+      "plan_rank": 50
     },
     {
       "id": "CR-28",
@@ -1387,7 +1387,7 @@
         "CR-27"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 40
+      "plan_rank": 41
     },
     {
       "id": "CR-29",
@@ -1405,7 +1405,7 @@
         "CR-02"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 50
+      "plan_rank": 51
     },
     {
       "id": "CR-37",
@@ -1430,7 +1430,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 36
+      "plan_rank": 37
     },
     {
       "id": "CR-39",
@@ -1449,7 +1449,7 @@
         "CR-37"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 38
+      "plan_rank": 39
     },
     {
       "id": "CR-57",
@@ -1463,7 +1463,7 @@
       "reviewed": "2026-11-12",
       "related": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 45
+      "plan_rank": 46
     },
     {
       "id": "CR-58",
@@ -1479,7 +1479,7 @@
         "CR-56"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 51
+      "plan_rank": 52
     },
     {
       "id": "CR-59",
@@ -1495,7 +1495,7 @@
         "CR-56"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 52
+      "plan_rank": 53
     },
     {
       "id": "CR-60",
@@ -1546,7 +1546,7 @@
         "CR-60"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 27
+      "plan_rank": 28
     },
     {
       "id": "CR-62",
@@ -1561,7 +1561,7 @@
         "CR-60"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 44
+      "plan_rank": 45
     },
     {
       "id": "CR-63",
@@ -1589,7 +1589,7 @@
         "CR-63"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 53
+      "plan_rank": 54
     },
     {
       "id": "CR-65",
@@ -1604,7 +1604,7 @@
         "CR-63"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 54
+      "plan_rank": 55
     },
     {
       "id": "CR-66",
@@ -1619,7 +1619,7 @@
         "CR-63"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 25
+      "plan_rank": 26
     },
     {
       "id": "CR-67",
@@ -1635,7 +1635,7 @@
         "CR-78"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 33
+      "plan_rank": 34
     },
     {
       "id": "CR-68",
@@ -1656,7 +1656,7 @@
         "CR-29"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 31
+      "plan_rank": 32
     },
     {
       "id": "CR-69",
@@ -1676,7 +1676,7 @@
         "CR-48"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 46
+      "plan_rank": 47
     },
     {
       "id": "CR-70",
@@ -1693,7 +1693,7 @@
         "CR-12"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 30
+      "plan_rank": 31
     },
     {
       "id": "CR-71",
@@ -1711,7 +1711,7 @@
         "CR-68"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 7
+      "plan_rank": 8
     },
     {
       "id": "CR-72",
@@ -1740,7 +1740,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 14
+      "plan_rank": 15
     },
     {
       "id": "CR-73",
@@ -1767,7 +1767,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 15
+      "plan_rank": 16
     },
     {
       "id": "CR-74",
@@ -1828,7 +1828,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 24
+      "plan_rank": 25
     },
     {
       "id": "CR-76",
@@ -1856,7 +1856,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 28
+      "plan_rank": 29
     },
     {
       "id": "CR-77",
@@ -1893,7 +1893,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 10
+      "plan_rank": 11
     },
     {
       "id": "CR-78",
@@ -1903,7 +1903,7 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P2",
-      "note": "範囲: (1) 文書一般の書き方の観点を、Google Technical Writing One・Two の各単元と Google developer documentation style guide から出典（URL・取得日・逐語の引用）つきで JSON に保存する。architecture-diagram-docs の doc-practices.json と同じ形（KH-0011）にし、観点 ID を重複させない。文書一般の観点を別の JSON に分けるか、doc-practices.json の phase を広げるかは計画で決める（分ける場合も正本は 1 つにして architecture-diagram-docs から参照する）。(2) 図の種類（フローチャート・データフロー図・シーケンス図・構成図）ごとの描き方の観点を足し、HTML（自己完結・インライン SVG）での表し方を雛形と検査 script に対応づける（図の種類ごとの雛形の要否も計画で決める）。(3) 別のローカル repo の docs 整備（同名の skill・references/best_practices.md・検査 E7〜E10・rules の docs 管理の決まり）と同じ核にそろえるのは CR-67 の計画 v4 で行い、本件の観点もその核に入れる（二重に作らない）。次の一手: 本件の範囲を CR-67 の計画 v4 に足してから design ゲートにかけるか、CR-67 の互換化を先に終えてから足すかを、別エージェントのレビューで決める。skill を変えるので review-skill、script は single-session-tdd の手順を通す。日本語の文体は stop-ai-slop-jp と受け持ちを書き分ける。公開 repo のため、別 repo の固有名詞を持ち込まない。 2026-11-28 利用者の判断（原文）『a zikannhakakttemoiikara saitekikasitai』: (a) を採用。CR-67 の計画 v4 に本件の範囲を足して、まとめて design ゲートにかける。時間がかかってもよいので最適な形を優先する。 2026-11-28 追加の依頼: 文章の書き方も Google の資料を参照し、冗長にならない仕組みを stop-ai-slop-jp を更新しながら入れる（範囲 (4) として計画 v5 に入れる）。 進捗 2026-11-28: 計画 v5 を .tmp/plans/2026-11-28-doc-writing-and-diagram-plan-v5.md に作成（段 A 互換化・B 文書と文の観点・C 図の種類と HTML・D stop-ai-slop-jp の冗長の検査・E 別 repo への反映）。着手前の基準値 skill_review_gate --all --strict = PASS 68。design ゲート（全体の決定と段 A、local-cli）1 回目 46 点 FAIL（等価性の判定が別 repo の試験と両立しない・diagram-kind の衝突・公開 repo の制約との衝突など）→ 改訂 2 で再審査中。 2026-11-28 追記（CR-82）: 文書一般の観点の置き場は、登録簿 .claude/skills/_shared/best-practices/ の下で決める（doc-practices は migrating として登録済み）。 2026-11-28: design ゲート（全体の決定と段 A、local-cli）は 46→68→72 点で 3 回 FAIL（must_pass: test_strategy・cli_contract_env）。毎回、前回より細かい論点（fetch の試験が Red にならない・W2 は warnings_of が出すので設定の口が別・2 repo の SKILL.md の見出しの組が違う・core-manifest では repo 間の同一性を保証できない 等）が出る。review-gate の決まり（同じ工程で 3 回 FAIL したら利用者に相談）により、段 A の粒度の見直しを利用者に相談中。 2026-11-28 改訂 4: KH-0014 に従い別エージェントが 3 回 FAIL を見直し『段 A が 1 回の審査に大きすぎる』と判定。段 A を A1（核の検査 script の互換化）〜A5 に分け、観点データは段 B、fetch の直しは取りやめ、repo をまたぐ同一性は段 E へ。利用者の依頼で、他 repo への展開（段 E）の前に自己監査の段 F（自 repo の監査・試験・最適化、CLAUDE.md と rules の矛盾の確認。この順序は KH に登録して CLAUDE.md に反映する）を足した。A1 の design ゲートを実施中。 2026-11-29: 段 A1（核の検査 script の互換化）の design ゲート（local-cli）が改訂 11 で 88 点 PASS（76・85・84 で 3 回 FAIL の後、KH-0014 の見直しで契約を条項 ID〈C-01〜C-50〉と対象外〈N-01〜N-17〉に分け、試験を生成規則と全条項の対応表で定めた。仕組み側の原因は CR-83）。次の一手: 試験を書いて Red を確かめ、test ゲート。 2026-11-29 中断（利用上限）: A1 の Red の試験は Sonnet のエージェントが architecture-diagram-docs/scripts/test_check_diagram_html.py を置き換えて作成中（結果の報告先 .tmp/work/CR-78/red-A1.md）。このため architecture-diagram-docs の review-skill の記録は STALE（実装と test ゲートの後に review-skill を通す）。次の一手: red-A1.md と試験の file を確かめ、test ゲート（別エージェント）→ 実装 Green → oracle → implementation ゲート。段 B〜D・F・E は未着手。 2026-11-29: A1 は test ゲート 85 点 PASS → Green（117 メソッド・設計上 227 件 OK、変異 8 件すべて検出）→ oracle 126 passed。次の一手: A5 の文書（SKILL.md 2.0.0・移行節・CHANGELOG・provenance の note）→ implementation ゲート → review-skill。 2026-11-29 段 A1 完了: implementation ゲート 88 点 PASS（指摘を反映し全 150 件 OK・oracle 126 passed・変異 17 件を検出）、review-skill architecture-diagram-docs 93 点 PASS（記録 .claude/review-history/skill-review/architecture-diagram-docs/20261129T031358Z-483f562a.json）、agent-harness-bootstrap 90 点 PASS。commit は未実施（全段の後に利用者の判断）。次の一手: 段 B（A2 の DOC-44 以降と Google の文書・文の観点、coverage の検査）の design。 2026-11-29 改訂 13: 段 B の design ゲートが 69・72 点で FAIL し、登録簿（CR-82・KH-0015）との衝突が分かった。文書一般の観点は登録簿の新しい conformant なカタログ general/technical-writing.json に置き、doc-practices.json には A2 の図の観点だけを今の形で足す。B-check（coverage の検査・id の 3 桁化）は取りやめ、網羅の機械の検査は CR-82 に要望した。段 B は harness-plan の観点で審査する。 2026-11-29 KH-0014 の記録: 段 B は design（local-cli）69・72、harness-plan 60・57 で 4 回 FAIL。原因は、登録簿の検査 script（CR-82）の本体を読まずに手順を書いたことと、1 回の審査に載せる範囲が大きすぎたこと（advisor の見直し）。改訂 15 で、段 B をカタログ 1 本・index の 1 項目・SKILL.md の参照に絞り、A2 は段 C へ移し、登録簿の写し（--root）で検査を済ませてから実物へ入れる手順にした。 2026-11-29 改訂 19: 段 B（登録簿の新しいカタログ案、改訂 13〜18）が design 69・72、harness-plan 60・57・66・68・73・72 で FAIL。KH-0014 の見直し（別エージェント）と advisor が、原因を置き場の決定そのもの（文書一般の指針の正本を、別 repo へ届く核 doc-practices.json と届かない新しいカタログに分け、『同じ指針を重ねない』という意味の上の決まりを全段で保つ必要が生じた）と判定。改訂 13 の判断を取り下げ、文書一般の観点も doc-practices.json に DOC 観点として足す（新しいカタログは作らない、コードは変えない）。置き場は改訂 13 で登録簿へ、改訂 19 で doc-practices.json へ戻した（2 回変わった）。採否の記録は未検査の top キー coverage に置き、使い捨ての doc-coverage-check.py で照合する。 2026-11-29 改訂 19〜21: 置き場を doc-practices.json に戻した版の harness-plan ゲートは 67（high 0）→ 76（must_pass の不合格 0・high 0）。KH-0014 に従い medium を直して実装へ進む。段 B の観点は全部 must_pass: false（推奨）、skill の対象は広げない、stop-ai-slop-jp と向きが逆の指針は disagreements に記録。次の一手: 段 B の手順 1〜3（取得・観点と coverage の追加・検査）→ 成果物レビュー（4 群）→ SKILL.md の参照 → review-skill。 2026-11-29: 観点 id の桁を広げる段（DOC-01〜99 と DOC-100〜999。ASCII の数字だけ）は design 94・test 92・implementation 94 で PASS、check_doc_practices.py を変えた。段 B の割り直しは 315 個（DOC-44〜358）になり、改訂 23 で範囲を頁の単位で固定（114 頁中 54 頁、.tmp/work/CR-78/scope-B.tsv）したが、harness-plan 58 点 FAIL。high: 範囲の頁のうち手順書・コード例などの観点には、当てる手順が無い（architecture-diagram-docs は図とアーキテクチャの文書、stop-ai-slop-jp は文の層だけ）。README・手順書など一般の技術文書の書き方をどの skill が当てるかが未決で、これは skill の受け持ちの判断なので利用者に聞いた。作業ツリーの doc-practices.json は 315 個の下書きを含む（未 commit）。 2026-11-29 利用者の判断（原文は requests）: 長期的に最適な形にする。プロジェクトの規模に応じて書く（観点と書く文書の範囲を規模で段階づける）方向で設計し直す。 2026-11-29 追記: 出典の候補として Google developer documentation style guide https://developers.google.com/style（community-guide、CC BY 4.0。ページに表示あり、2026-11-29 に HTTP 200 を確認）を、CR-82 の登録簿の決まり（sources・evidence 必須、check --sources-dir で照合）で取り込む。 2026-11-30: 試しの 3 本（.tmp/work/CR-78/trial-*.json）で、観点が当たるかは規模でなく文書にある要素で決まると分かった。範囲内 259 個は A 98・P 75・N 68・U 14・X 4。抜き取り 20 件は別エージェントの独立判定と全件一致（trial-verify.md）。設計は .tmp/plans/2026-11-29-doc-scale-tiers-design.md（段は書く文書を決め、観点は applies_when で要素に当てる）。段の表は利用者の確認待ち。A1 と id の桁は並行 session の commit 1d6469c で push 済み。architecture-diagram-docs は review-skill 91 PASS（20261130T015150Z）。次の一手: 利用者の確認後、段 1（置き場と宣言）の harness-plan ゲート。 2026-11-30（U-069・U-072）: IT 開発の基準を 2 回調査（research-doc-scale.json 26 件・research-doc-scale-process.json 17 件、引用は research-verify.md で全件照合）。規模ごとの文書の組を持つのは ISO/IEC 29110 と OSPS Baseline だけで、12207・共通フレーム・Google は規模で修整し文書は最小限、という構造だけを示す。段の表（設計 file の「段の表」節）は別エージェントの照合で PASS（low は反映済み）。29110・OSPS への準拠は名乗らず「資料に沿う」と書く。利用者の確認待ち。 2026-11-30: 段の表は推奨の (a) 3 段で進める（利用者「すすめて」）。review-skill の STALE は他 session の作業中の変更で、この session では扱わない（利用者「担当してるやつだけで良い」）。段 1 の計画 .tmp/plans/2026-11-30-doc-tiers-gate1-plan.md を harness-plan で審査中。 2026-11-30 実装: 計画（改訂 3）は harness-plan で 52 FAIL→82 PASS→86 PASS。architecture-diagram-docs 2.1.0: SKILL.md に「文書の組（規模の段）」（repo-practice）、DOC-44・45 と出典 osps-baseline・google-docguide-readme を doc-practices.json（v1 のまま）に追加、宣言は repo の .claude/doc-tier.json。成果物レビュー PASS、試し適用で DOC-44 はこの repo の README で fail（不具合の報告の仕方が無い。直すかは利用者の判断）。記録 .tmp/work/CR-78/stage3-checks.jsonl。残り: 315 個の下書きの選び直し（段 B-2 の計画）、計画 v5 の段 C・D・F・E。 2026-11-30〜12-01 段 B-2 の切り分け 1（語・文・段落・語り口）: 計画 .tmp/plans/2026-11-30-doc-b2-slice1-plan.md は harness-plan で 77・79 FAIL → 94 PASS。下書き 315 個のうち切り分け 1 の 24 頁の候補 61 件を 31 に束ね、成果物レビューで見つかった指針 3 つを足して DOC-46〜79（34 観点、全部 must_pass: false）を doc-practices.json に足した。再試しは 3 本の固定の写し（.tmp/work/CR-78/b2/fixtures/）に 10 回当て、最後の回で全観点が判定できた（retrial.json）。採否の記録は skill の references/doc-practices-adoption.tsv・doc-practices-id-map.tsv。成果物レビューは 10 回目で PASS（合否に関わる指摘 15→9→4→3→3→1→1→2→1→0）。4・5 回目で減らなくなったので、KH-0014 に従い全組（2,091 組）の重なりと出典の例外を 1 回で棚卸しして直した（discovery-log に記録）。architecture-diagram-docs 2.2.0（SKILL.md の手順 3 に主題ごとの id、段の手順 4 に文の観点）。残り: review-skill、commit。切り分け 2（構造と要素）は同じ規則で別の計画にする。",
+      "note": "範囲: (1) 文書一般の書き方の観点を、Google Technical Writing One・Two の各単元と Google developer documentation style guide から出典（URL・取得日・逐語の引用）つきで JSON に保存する。architecture-diagram-docs の doc-practices.json と同じ形（KH-0011）にし、観点 ID を重複させない。文書一般の観点を別の JSON に分けるか、doc-practices.json の phase を広げるかは計画で決める（分ける場合も正本は 1 つにして architecture-diagram-docs から参照する）。(2) 図の種類（フローチャート・データフロー図・シーケンス図・構成図）ごとの描き方の観点を足し、HTML（自己完結・インライン SVG）での表し方を雛形と検査 script に対応づける（図の種類ごとの雛形の要否も計画で決める）。(3) 別のローカル repo の docs 整備（同名の skill・references/best_practices.md・検査 E7〜E10・rules の docs 管理の決まり）と同じ核にそろえるのは CR-67 の計画 v4 で行い、本件の観点もその核に入れる（二重に作らない）。次の一手: 本件の範囲を CR-67 の計画 v4 に足してから design ゲートにかけるか、CR-67 の互換化を先に終えてから足すかを、別エージェントのレビューで決める。skill を変えるので review-skill、script は single-session-tdd の手順を通す。日本語の文体は stop-ai-slop-jp と受け持ちを書き分ける。公開 repo のため、別 repo の固有名詞を持ち込まない。 2026-11-28 利用者の判断（原文）『a zikannhakakttemoiikara saitekikasitai』: (a) を採用。CR-67 の計画 v4 に本件の範囲を足して、まとめて design ゲートにかける。時間がかかってもよいので最適な形を優先する。 2026-11-28 追加の依頼: 文章の書き方も Google の資料を参照し、冗長にならない仕組みを stop-ai-slop-jp を更新しながら入れる（範囲 (4) として計画 v5 に入れる）。 進捗 2026-11-28: 計画 v5 を .tmp/plans/2026-11-28-doc-writing-and-diagram-plan-v5.md に作成（段 A 互換化・B 文書と文の観点・C 図の種類と HTML・D stop-ai-slop-jp の冗長の検査・E 別 repo への反映）。着手前の基準値 skill_review_gate --all --strict = PASS 68。design ゲート（全体の決定と段 A、local-cli）1 回目 46 点 FAIL（等価性の判定が別 repo の試験と両立しない・diagram-kind の衝突・公開 repo の制約との衝突など）→ 改訂 2 で再審査中。 2026-11-28 追記（CR-82）: 文書一般の観点の置き場は、登録簿 .claude/skills/_shared/best-practices/ の下で決める（doc-practices は migrating として登録済み）。 2026-11-28: design ゲート（全体の決定と段 A、local-cli）は 46→68→72 点で 3 回 FAIL（must_pass: test_strategy・cli_contract_env）。毎回、前回より細かい論点（fetch の試験が Red にならない・W2 は warnings_of が出すので設定の口が別・2 repo の SKILL.md の見出しの組が違う・core-manifest では repo 間の同一性を保証できない 等）が出る。review-gate の決まり（同じ工程で 3 回 FAIL したら利用者に相談）により、段 A の粒度の見直しを利用者に相談中。 2026-11-28 改訂 4: KH-0014 に従い別エージェントが 3 回 FAIL を見直し『段 A が 1 回の審査に大きすぎる』と判定。段 A を A1（核の検査 script の互換化）〜A5 に分け、観点データは段 B、fetch の直しは取りやめ、repo をまたぐ同一性は段 E へ。利用者の依頼で、他 repo への展開（段 E）の前に自己監査の段 F（自 repo の監査・試験・最適化、CLAUDE.md と rules の矛盾の確認。この順序は KH に登録して CLAUDE.md に反映する）を足した。A1 の design ゲートを実施中。 2026-11-29: 段 A1（核の検査 script の互換化）の design ゲート（local-cli）が改訂 11 で 88 点 PASS（76・85・84 で 3 回 FAIL の後、KH-0014 の見直しで契約を条項 ID〈C-01〜C-50〉と対象外〈N-01〜N-17〉に分け、試験を生成規則と全条項の対応表で定めた。仕組み側の原因は CR-83）。次の一手: 試験を書いて Red を確かめ、test ゲート。 2026-11-29 中断（利用上限）: A1 の Red の試験は Sonnet のエージェントが architecture-diagram-docs/scripts/test_check_diagram_html.py を置き換えて作成中（結果の報告先 .tmp/work/CR-78/red-A1.md）。このため architecture-diagram-docs の review-skill の記録は STALE（実装と test ゲートの後に review-skill を通す）。次の一手: red-A1.md と試験の file を確かめ、test ゲート（別エージェント）→ 実装 Green → oracle → implementation ゲート。段 B〜D・F・E は未着手。 2026-11-29: A1 は test ゲート 85 点 PASS → Green（117 メソッド・設計上 227 件 OK、変異 8 件すべて検出）→ oracle 126 passed。次の一手: A5 の文書（SKILL.md 2.0.0・移行節・CHANGELOG・provenance の note）→ implementation ゲート → review-skill。 2026-11-29 段 A1 完了: implementation ゲート 88 点 PASS（指摘を反映し全 150 件 OK・oracle 126 passed・変異 17 件を検出）、review-skill architecture-diagram-docs 93 点 PASS（記録 .claude/review-history/skill-review/architecture-diagram-docs/20261129T031358Z-483f562a.json）、agent-harness-bootstrap 90 点 PASS。commit は未実施（全段の後に利用者の判断）。次の一手: 段 B（A2 の DOC-44 以降と Google の文書・文の観点、coverage の検査）の design。 2026-11-29 改訂 13: 段 B の design ゲートが 69・72 点で FAIL し、登録簿（CR-82・KH-0015）との衝突が分かった。文書一般の観点は登録簿の新しい conformant なカタログ general/technical-writing.json に置き、doc-practices.json には A2 の図の観点だけを今の形で足す。B-check（coverage の検査・id の 3 桁化）は取りやめ、網羅の機械の検査は CR-82 に要望した。段 B は harness-plan の観点で審査する。 2026-11-29 KH-0014 の記録: 段 B は design（local-cli）69・72、harness-plan 60・57 で 4 回 FAIL。原因は、登録簿の検査 script（CR-82）の本体を読まずに手順を書いたことと、1 回の審査に載せる範囲が大きすぎたこと（advisor の見直し）。改訂 15 で、段 B をカタログ 1 本・index の 1 項目・SKILL.md の参照に絞り、A2 は段 C へ移し、登録簿の写し（--root）で検査を済ませてから実物へ入れる手順にした。 2026-11-29 改訂 19: 段 B（登録簿の新しいカタログ案、改訂 13〜18）が design 69・72、harness-plan 60・57・66・68・73・72 で FAIL。KH-0014 の見直し（別エージェント）と advisor が、原因を置き場の決定そのもの（文書一般の指針の正本を、別 repo へ届く核 doc-practices.json と届かない新しいカタログに分け、『同じ指針を重ねない』という意味の上の決まりを全段で保つ必要が生じた）と判定。改訂 13 の判断を取り下げ、文書一般の観点も doc-practices.json に DOC 観点として足す（新しいカタログは作らない、コードは変えない）。置き場は改訂 13 で登録簿へ、改訂 19 で doc-practices.json へ戻した（2 回変わった）。採否の記録は未検査の top キー coverage に置き、使い捨ての doc-coverage-check.py で照合する。 2026-11-29 改訂 19〜21: 置き場を doc-practices.json に戻した版の harness-plan ゲートは 67（high 0）→ 76（must_pass の不合格 0・high 0）。KH-0014 に従い medium を直して実装へ進む。段 B の観点は全部 must_pass: false（推奨）、skill の対象は広げない、stop-ai-slop-jp と向きが逆の指針は disagreements に記録。次の一手: 段 B の手順 1〜3（取得・観点と coverage の追加・検査）→ 成果物レビュー（4 群）→ SKILL.md の参照 → review-skill。 2026-11-29: 観点 id の桁を広げる段（DOC-01〜99 と DOC-100〜999。ASCII の数字だけ）は design 94・test 92・implementation 94 で PASS、check_doc_practices.py を変えた。段 B の割り直しは 315 個（DOC-44〜358）になり、改訂 23 で範囲を頁の単位で固定（114 頁中 54 頁、.tmp/work/CR-78/scope-B.tsv）したが、harness-plan 58 点 FAIL。high: 範囲の頁のうち手順書・コード例などの観点には、当てる手順が無い（architecture-diagram-docs は図とアーキテクチャの文書、stop-ai-slop-jp は文の層だけ）。README・手順書など一般の技術文書の書き方をどの skill が当てるかが未決で、これは skill の受け持ちの判断なので利用者に聞いた。作業ツリーの doc-practices.json は 315 個の下書きを含む（未 commit）。 2026-11-29 利用者の判断（原文は requests）: 長期的に最適な形にする。プロジェクトの規模に応じて書く（観点と書く文書の範囲を規模で段階づける）方向で設計し直す。 2026-11-29 追記: 出典の候補として Google developer documentation style guide https://developers.google.com/style（community-guide、CC BY 4.0。ページに表示あり、2026-11-29 に HTTP 200 を確認）を、CR-82 の登録簿の決まり（sources・evidence 必須、check --sources-dir で照合）で取り込む。 2026-11-30: 試しの 3 本（.tmp/work/CR-78/trial-*.json）で、観点が当たるかは規模でなく文書にある要素で決まると分かった。範囲内 259 個は A 98・P 75・N 68・U 14・X 4。抜き取り 20 件は別エージェントの独立判定と全件一致（trial-verify.md）。設計は .tmp/plans/2026-11-29-doc-scale-tiers-design.md（段は書く文書を決め、観点は applies_when で要素に当てる）。段の表は利用者の確認待ち。A1 と id の桁は並行 session の commit 1d6469c で push 済み。architecture-diagram-docs は review-skill 91 PASS（20261130T015150Z）。次の一手: 利用者の確認後、段 1（置き場と宣言）の harness-plan ゲート。 2026-11-30（U-069・U-072）: IT 開発の基準を 2 回調査（research-doc-scale.json 26 件・research-doc-scale-process.json 17 件、引用は research-verify.md で全件照合）。規模ごとの文書の組を持つのは ISO/IEC 29110 と OSPS Baseline だけで、12207・共通フレーム・Google は規模で修整し文書は最小限、という構造だけを示す。段の表（設計 file の「段の表」節）は別エージェントの照合で PASS（low は反映済み）。29110・OSPS への準拠は名乗らず「資料に沿う」と書く。利用者の確認待ち。 2026-11-30: 段の表は推奨の (a) 3 段で進める（利用者「すすめて」）。review-skill の STALE は他 session の作業中の変更で、この session では扱わない（利用者「担当してるやつだけで良い」）。段 1 の計画 .tmp/plans/2026-11-30-doc-tiers-gate1-plan.md を harness-plan で審査中。 2026-11-30 実装: 計画（改訂 3）は harness-plan で 52 FAIL→82 PASS→86 PASS。architecture-diagram-docs 2.1.0: SKILL.md に「文書の組（規模の段）」（repo-practice）、DOC-44・45 と出典 osps-baseline・google-docguide-readme を doc-practices.json（v1 のまま）に追加、宣言は repo の .claude/doc-tier.json。成果物レビュー PASS、試し適用で DOC-44 はこの repo の README で fail（不具合の報告の仕方が無い。直すかは利用者の判断）。記録 .tmp/work/CR-78/stage3-checks.jsonl。残り: 315 個の下書きの選び直し（段 B-2 の計画）、計画 v5 の段 C・D・F・E。 2026-11-30〜12-01 段 B-2 の切り分け 1（語・文・段落・語り口）: 計画 .tmp/plans/2026-11-30-doc-b2-slice1-plan.md は harness-plan で 77・79 FAIL → 94 PASS。下書き 315 個のうち切り分け 1 の 24 頁の候補 61 件を 31 に束ね、成果物レビューで見つかった指針 3 つを足して DOC-46〜79（34 観点、全部 must_pass: false）を doc-practices.json に足した。再試しは 3 本の固定の写し（.tmp/work/CR-78/b2/fixtures/）に 10 回当て、最後の回で全観点が判定できた（retrial.json）。採否の記録は skill の references/doc-practices-adoption.tsv・doc-practices-id-map.tsv。成果物レビューは 10 回目で PASS（合否に関わる指摘 15→9→4→3→3→1→1→2→1→0）。4・5 回目で減らなくなったので、KH-0014 に従い全組（2,091 組）の重なりと出典の例外を 1 回で棚卸しして直した（discovery-log に記録）。architecture-diagram-docs 2.2.0（SKILL.md の手順 3 に主題ごとの id、段の手順 4 に文の観点）。残り: review-skill、commit。切り分け 2（構造と要素）は同じ規則で別の計画にする。 2026-12-02 段 B-2 の切り分け 2a: 切り分け 2 の 30 頁を 2a（構造と道案内 16 頁）と 2b（コード・画像・アクセシビリティ・数 14 頁）に分けた。計画 .tmp/plans/2026-12-01-doc-b2-slice2a-plan.md（改訂 3、harness-plan 75 FAIL→90 PASS）。試しの文書に docs/slide-creation-kit.md を足して 4 本にし、(g) を「4 本とも N/A」にそろえた（前試しで 22 件中 8 件が当たった）。候補 73 件から観点 DOC-80〜105 を足し、DOC-56・73・74・75 を広げた（全部 must_pass: false。再試し 3 回で判定できない 0、retrial2a.json）。architecture-diagram-docs 2.3.0。網羅の点検（sweep2a.json、2,534 組・16 頁、指摘 44 件を直した）の後、成果物レビューは 8 回目で PASS（合否に関わる指摘 10→14→13→3→2→4→4→0）。途中で、落とした指針が毎回数件ずつ見つかったので、16 頁の指針 276 件の棚卸し（inventory2a.json、missing 41 件を全部処理）を足した。7 回目は項目 1（34 観点の除外・しきい値）と項目 2（2,975 組）を全件で見た。再試しは 12 回（retrial2a.json）。最後に試した文と今の文を機械で突き合わせる確認の回を足し、試した後に文を直さないようにした。4 本とも N/A になった 2 つ（脚注・任意の段の印）は (g) にし、id を DOC-80〜105 に詰めた。成果物レビュー 8 回目の optional（未対応・任意）: DOC-92 の adaptation_ja の根拠の書き方、DOC-103 の引用を 2 件足す、DOC-65・69 の受け持ちの注記を足した後の当て直し（切り分け 1 を次に当て直す時）。2b の計画への持ち越し: 指針の棚卸しを網羅の点検の必須の段にする、試した後に文を直さない（確認の回を置く）、2b の側の残り 12 件と核 DOC-70 を入力にする。",
       "related": [
         "CR-63",
         "CR-64",
@@ -1949,7 +1949,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 32
+      "plan_rank": 33
     },
     {
       "id": "CR-79",
@@ -1975,7 +1975,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 35
+      "plan_rank": 36
     },
     {
       "id": "CR-80",
@@ -2012,7 +2012,7 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P1",
-      "note": "2026-12-02（段 2b 完了・次は段 3）: 計画 .tmp/plans/review-loop-stage2b-plan.md rev.5.1（harness-plan の審査 50→65→68→63 FAIL、4 回目で S2・S3・S4 が出て見直し .tmp/work/cr81/stage2b-plan/reexam-1.json〈plan_premise_change〉、5 回目 82 PASS。記録 rounds.json）。実装: test-first-development 1.2（節『欠陥を直す時（レビューの指摘・不具合）』: 振る舞いの欠陥と振る舞いを変えない直しの区分、直しを書く前の再現のテストで Red、直しを入れた後で戻して取った失敗は数えない、完了報告に『直しの区分』。TDD-10 の check_ja にも同じ除外）、single-session-tdd 1.5（小節『レビューの指摘や不具合を直す時のゲート』）、review-gate 1.6（implementation.json の tdd_evidence と test.json の red_evidence に check を 1 つずつ。weight・must_pass は不変）、loop_policy の status。P2 は note (4) の『Red の示し方〈変異体で落ちる等〉』と逆の向き（Red に数えない）にした。根拠は TDD-10 の statement と出典 S4・TDD-08・tdd-practices.json の disagreements の解決（check_ja の緩さには合わせない）。直しや実装を Red より先に書いた時の入り直しと、その検証の限界は CR-99 に分けた。観点の自己検証 .tmp/work/cr81/stage2b-selfcheck/（7 サンプルすべて期待どおり）。review-skill: test-first-development 91・single-session-tdd 92・review-gate 92（記録は .claude/review-history/skill-review/ の各最新）。note (2) の『commit は利用者の指示があってから』は KH-0017 の区切りごとの commit に改める。【次の一手】段 3: agent-harness-bootstrap の Step 7・9 の『3 回 FAIL で中断』、provenance の review-cycle-parameters、harness-setup-review、harness-setup-state.sh の fail_count、operational-knowhow.md:282 の『最大 3 回』。目録を作り直してから計画 → harness-plan の審査 → TDD。 2026-12-01（引継ぎ・判定表 R3: 利用者の依頼で引継ぎ資料の代わりにこの note に書く。discovery-log に他 session の queued が残り .tmp/handoffs/ に書けないため）: 【状態】段 2 は担当分を実装・検証済み（未 commit）。計画 .tmp/plans/review-loop-stage2-plan.md rev.2.1、記録 .tmp/work/cr81/stage2-plan/・stage2-review/・kit-ja/（日本語の確認 60→82→80→88 PASS、見直し 2 回 reexam-2・reexam-3）・selfcheck-stage2/。review-skill PASS 記録済み 8 件: chatbot-operation-design 90・slide-composition-planner 91・source-verification-scan 92・slide-clarity-review 91・sns-square-slides 92・slide-japanese-review 92・thumbnail-generation 91・agent-harness-bootstrap 93。公式準拠監査: CLAUDE.md と loop_policy が PASS 91。【次の一手（この順に）】(1) 並走 session（CR-96）が issue-lifecycle-tracking と agent-harness-bootstrap の編集を終えたら、この 2 skill の review-skill を取り直す（issue-lifecycle-tracking は 88 FAIL、主因は CR-96 の実装前の試験。記録 .tmp/work/cr81/stage2-review/issue-lifecycle-tracking-r1-FAIL.json。bootstrap は私の分 PASS 後に CR-96 の編集で STALE）。version（issue-lifecycle-tracking 1.7.0、bootstrap 1.8.7）と changelog・maintainer-checklist の行を相手の番号と突き合わせる。記録が取れるまでこの 2 skill は commit に含めない。(2) commit は利用者の指示があってから、パスを指定して段 2 の分だけ行う（並走 session の変更を混ぜない。compliance-status.json・provenance.json・CLAUDE.md は他 session の変更も入っているので hunk を確かめる）。(3) 利用者の判断待ち: thumbnail-generation の『戻りは合計 2 回まで』を外したこと（金銭が発生する外部コスト。推奨は今の形＝利用制限で止める。有料で回数課金なら費用の上限を R6 の扱いで足す）。(4) 段 2b: P1（指摘の直しで試験を足す時に、テスト戦略の追記・design の差分の再審査・red_evidence を同じ処置に含める）・P2（implementation.json の tdd_evidence に、後から足した回帰テストの Red の示し方〈変異体で落ちる等〉の check）を、目録→計画→harness-plan の審査→実装→review-skill（review-gate・single-session-tdd）で。(5) 段 3: agent-harness-bootstrap の Step 7・9 の『3 回 FAIL で中断』（SKILL.md:189・226・249、step7-reviewer-procedure.md:27、step8-step9-output-and-verify.md:54、selection-flow.md:83）と provenance の review-cycle-parameters の summary・target_contract、harness-setup-review、harness-setup-state.sh の fail_count の中断（TDD の各ゲートを通す）。目録 .tmp/work/cr81/inventory-rev5.md の B3。【任意で残った指摘】docs/slide-creation-kit.md:82・143 の S3 の起点の書き方、:85 の箇条の長さ。slide-clarity-review・slide-japanese-review の『3 種類の点検をすべて通し直す』は条件付きの点検と表現がずれる（kit が正と明記済み。直すと記録が失効するので次に skill を触る時に）。 2026-11-30（2）: 段 2 を実装した。計画 .tmp/plans/review-loop-stage2-plan.md rev.2.1（harness-plan の審査 66→83 PASS。記録 .tmp/work/cr81/stage2-plan/rounds.json）、目録 .tmp/work/cr81/inventory-stage2.md（狭い・広い・追加の grep の全当たりに扱い）。chatbot-operation-design・slide-clarity-review・slide-japanese-review・sns-square-slides・slide-composition-planner・source-verification-scan・thumbnail-generation・issue-lifecycle-tracking、docs/slide-creation-kit.md（修正のルールと貼る断片）、workflows/content-creation/thumbnail-generation.md、CLAUDE.md:125 の回数の上限を共通の規則に揃えた。loop_policy に R4 の代替判定（観点の id と対象・版で名前が変わる対象）、S3 の点・件数の判定と起点、R5 の数え方、R6 の実行基盤の停止条件、reexam の step 5（過剰報告）、記録の名前、status、basis・official_divergence（Anthropic 公式の照合）を足した。provenance（1.8.7・updated 2026-11-30）。自己検証 11/12（e7 は thumbnail の文で直した。.tmp/work/cr81/selfcheck-stage2/results.json）、段 1 の 4 skill への影響なし（.tmp/work/cr81/shared-impact-2026-11-30.json）。限界: reexam の step 5 は兆候が出た後にしか使われず、兆候が出るまでは好みの指摘も直し続ける（R2 のとおり）。移植済みの対象は再同期で振る舞いが変わる。保留: issue-lifecycle-tracking の review-skill は 88 FAIL（主因は並走 session〈CR-96〉の実装前の Red 試験。この session の変更への medium 以上の指摘なし。hash が変わり記録は保存できず、.tmp/work/cr81/stage2-review/issue-lifecycle-tracking-r1-FAIL.json に残した）。CR-96 が Green にした後にレビューを取り直し、それまでこの skill を commit に含めない。残り: 段 2b（P1・P2: 指摘の直しで試験を足す時の手順、後から足した回帰テストの Red の示し方）、段 3（移植）。 2026-11-30: 利用者の返事『推奨で進めて』で、KH-0014 から『重大な指摘が無ければ進める』を外したままにする（A）と確定した。段 2 に着手（計画 .tmp/plans/review-loop-stage2-plan.md、目録 .tmp/work/cr81/inventory-stage2.md）。公式の照合も頼まれた: Building effective agents の停止条件（max iterations）、Claude Code best practices の過剰報告の注意（a reviewer asked to find problems will always find something）と『2 回訂正しても直らなければ /clear』を、段 2 の計画で論点として扱う。段 3（移植: agent-harness-bootstrap の回数の文、provenance の review-cycle-parameters の summary と target_contract、harness-setup-review、harness-setup-state.sh の fail_count の中断を TDD で外す）は段 2 の後。 2026-11-30: discovery-log より段 2 の検討に入れる。(a) 実装の後に足した回帰テストの Red の示し方（変異体で落ちることを示す等）が single-session-tdd・review-gate の test.json に無い。(b) review-gate の手順に、指摘の直しで試験を足す時のテスト戦略への追記と design の再審査を同じ処置に含める決まりが無い。reexam の名前の規則・step で見つかった兆候の記録・R5 の数え方（.tmp/work/gate-rounds/skill-review-gate-own-share/reexam-impl4.json の proposals P1〜P4）。 2026-11-29（5）: 段 1 を完了した。計画 .tmp/plans/review-loop-common-rule-plan.md（rev.5.3。harness-plan の審査 56→63→55→48→72→75→81 PASS。rev.3 で S2 が再発し別エージェントの見直しで前進の例外を除いた〈reexam-3.json〉。記録 .tmp/work/cr81/loop-plan/）。loop_policy を R1〜R6・record に書き直し（回数で止めない・FAIL なら直して PASS まで・兆候 S1〜S5 で見直し・見直しの後に同じ兆候なら利用者に聞く）、CLAUDE.md と KH-0012・KH-0014、review-gate（1.5）・single-session-tdd（1.4）・review-skill・harness-compliance-audit（1.1.1）を共通の 1 行に揃え、provenance の 2 要素と agent-harness-bootstrap（1.8.6）を直した。検証: 自己検証 8/8、review-skill 5 件 PASS（90〜92）、harness_check FAIL 0、CLAUDE.md の独立判定 PASS（.tmp/work/cr81/stage1-audit.json）。次の一手: 段 2（点検系・設計系・3 ターミナル。目録 .tmp/work/cr81/inventory-rev5.md の B2 と CLAUDE.md:125）と段 3（移植。B3、provenance の review-cycle-parameters の契約、harness-setup-state.sh の TDD）の計画を、それぞれ目録を作り直してから書き、harness-plan の審査にかける。 2026-11-29（4）: 利用者の指摘から、(1) 見直しのきっかけが『3 回続けて FAIL』という回数のままなので、収束しているなら直し続け、収束しない兆候（同じ指摘の再発・重い指摘が減らない・規則との矛盾・直しが生む不合格）の時だけ見直す形に改める、(2) 各 skill の回数の規則（目録 B の 35 件と review-gate・single-session-tdd・CLAUDE.md・KH-0014）を共通の規則（loop_policy）を指す 1 行に揃える、を計画 .tmp/plans/review-loop-common-rule-plan.md で扱う。 2026-11-29（3）: S1・S2 を入れて自己検証 10 個がすべて期待どおり（.tmp/work/cr81/selfcheck/results.json。g は 2 回締め直し、area の機械的な確かめを足した）。review-skill: single-session-tdd PASS 91、review-gate PASS 90（記録 .claude/review-history/skill-review/）。_shared の変更の影響は別エージェントの判定で 3 skill とも無し（.tmp/work/cr81/shared-impact-2026-11-29.json）。CR-79 の design ゲートを新しい仕組みで回して収束した（82 PASS）。残り: harness-compliance-audit（AGENTS.md・skill の変更）、P2（目録 B の 35 件）・P3。 2026-11-29（2）: 計画 rev.4（.tmp/plans/review-mechanism-fix-plan.md。harness-plan の審査 46→59→75、3 回目は must_pass の不合格 0・high 0 なので L2 で処置して進めた。§3.1 は条件つきで承認。記録 .tmp/work/cr81/plan-review-rounds.json）に従い S1・S2 を入れた: implementation.json に service と local-cli の profile（local-cli は security の代わりに trust_boundary と severity_rule）、design.json の cli_contract_env に脅威の範囲の check、review-gate SKILL.md（重さと範囲の規則の行・写しの diff による再レビューの範囲・持ち越し・PASS 時の out_of_scope の確認・3 回 FAIL の運用ノート）、single-session-tdd の回数の規則と local-cli の宣言、AGENTS.md 原則 2 の範囲、review-conflict-policy.json の reexam_steps・conflict_types 3 つ・OC-7・status、KH-0014 の拡張。目録 .tmp/work/cr81/inventory-rev3.md（B の 35 件は P2・P3）。次の一手: 自己検証 10 個（.tmp/work/cr81/selfcheck/）→ review-skill（review-gate・single-session-tdd、続けて review-skill・skills-audit・harness-compliance-audit）→ harness-compliance-audit（AGENTS.md）→ CR-79 に当てる（設計に脅威の範囲を足し、design・implementation を local-cli で再審査）。 2026-11-29: 利用者の追加の指示（何度直しても合格しない時は審査の仕組みに不備があり、今回は例外にすべき項目がある）から、CR-79 の実装ゲートの 6 回の不合格を事例に仕組みの不備を洗い出し、計画 .tmp/plans/review-mechanism-fix-plan.md を書いて別エージェントの審査にかける。 2026-11-29: harness-plan.json の pass_rule_note の変更を change_rules に従い承認役が承認（条件つき。記録 .tmp/work/CR-81/approval-2026-11-29-1.json）。 方針（利用者の依頼から）: 回数で打ち切らない。(1) 進める条件を『重大な指摘（must_pass の不合格・severity high）が残っていないこと』で決める。重大でない指摘だけが残る FAIL は、指摘を直して次の工程へ進み、直した内容は次の工程（または最終）のレビューで確かめる。(2) 3 回続けて不合格になったら、利用者へ差し戻す代わりに『レビューの仕組みの見直し』を別エージェントで行う（観点と対象の矛盾・例外が要る箇所・観点の抜け・指摘のぶれを、観点定義・対象・過去の指摘の履歴から判定し、記録する）。見直しの結果に従って、観点の profile・例外を足す（review-conflict-policy.json の手順。承認制の変更は記録して扱う）か、本物の欠陥として直して続ける。(3) 利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。正本は review-conflict-policy.json に loop の節として足し（新しい置き場を作らない）、各 skill はそれを参照する。hook の 1 turn に 3 回の block の上限は安全弁で、本件の対象外（扱いは計画で書く）。staged-investigation-workflow の反復の上限（調査の打ち切り）はレビューの差し戻しではないので対象外かを計画で決める。次の一手: 変更する全ファイルの一覧と、規則の文の案を計画に書き、別エージェントのレビューにかける。skill を変えるので、変えた skill ごとに review-skill を通す。 2026-11-30 discovery-log から（2026-11-29）: Stop hook の指示で review-gate の review-skill を回し 84 点 FAIL（medium 2: 並行 session が足した criteria/harness-plan.json の max_high_findings が SKILL.md の判定に無い・手順 4 の観点の自己更新と harness-plan.json の承認制が食い違う）。FAIL の記録を保存した。直すのは harness-plan.json を足した session（CR-81 の段 P2） / 2026-12-01 discovery-log から（review-skill の agent-harness-bootstrap PASS 90 の low 指摘 I4）: agent-harness-bootstrap の Step 7・Step 9・エラー時の表（SKILL.md:226,249、step7-reviewer-procedure.md:27）が『3 回 FAIL で中断』と回数で打ち切っており、loop_policy と食い違う。段 2 の展開の対象に入れる。",
+      "note": "2026-12-01（段 3 に着手）: 引継ぎ .tmp/handoffs/2026-12-02-cr81-stage3-next.md を受領し、目録を取り直して計画 .tmp/plans/review-loop-stage3-plan.md rev.2 を書いた（移植先の標識の語は『進まない兆候』『進まない時の扱い』。converged-autonomy の契約 /収束/ との衝突を避けるため）。harness-plan の審査中（記録 .tmp/work/cr81/stage3-plan/）。【次の一手】審査の結果で直す → design ゲート → Red（S1・S4・S6・S6b）→ test ゲート → Green → implementation ゲート → review-skill（agent-harness-bootstrap → harness-setup-review）。 2026-12-02（段 2b 完了・次は段 3）: 計画 .tmp/plans/review-loop-stage2b-plan.md rev.5.1（harness-plan の審査 50→65→68→63 FAIL、4 回目で S2・S3・S4 が出て見直し .tmp/work/cr81/stage2b-plan/reexam-1.json〈plan_premise_change〉、5 回目 82 PASS。記録 rounds.json）。実装: test-first-development 1.2（節『欠陥を直す時（レビューの指摘・不具合）』: 振る舞いの欠陥と振る舞いを変えない直しの区分、直しを書く前の再現のテストで Red、直しを入れた後で戻して取った失敗は数えない、完了報告に『直しの区分』。TDD-10 の check_ja にも同じ除外）、single-session-tdd 1.5（小節『レビューの指摘や不具合を直す時のゲート』）、review-gate 1.6（implementation.json の tdd_evidence と test.json の red_evidence に check を 1 つずつ。weight・must_pass は不変）、loop_policy の status。P2 は note (4) の『Red の示し方〈変異体で落ちる等〉』と逆の向き（Red に数えない）にした。根拠は TDD-10 の statement と出典 S4・TDD-08・tdd-practices.json の disagreements の解決（check_ja の緩さには合わせない）。直しや実装を Red より先に書いた時の入り直しと、その検証の限界は CR-99 に分けた。観点の自己検証 .tmp/work/cr81/stage2b-selfcheck/（7 サンプルすべて期待どおり）。review-skill: test-first-development 91・single-session-tdd 92・review-gate 92（記録は .claude/review-history/skill-review/ の各最新）。note (2) の『commit は利用者の指示があってから』は KH-0017 の区切りごとの commit に改める。【次の一手】段 3: agent-harness-bootstrap の Step 7・9 の『3 回 FAIL で中断』、provenance の review-cycle-parameters、harness-setup-review、harness-setup-state.sh の fail_count、operational-knowhow.md:282 の『最大 3 回』。目録を作り直してから計画 → harness-plan の審査 → TDD。 2026-12-01（引継ぎ・判定表 R3: 利用者の依頼で引継ぎ資料の代わりにこの note に書く。discovery-log に他 session の queued が残り .tmp/handoffs/ に書けないため）: 【状態】段 2 は担当分を実装・検証済み（未 commit）。計画 .tmp/plans/review-loop-stage2-plan.md rev.2.1、記録 .tmp/work/cr81/stage2-plan/・stage2-review/・kit-ja/（日本語の確認 60→82→80→88 PASS、見直し 2 回 reexam-2・reexam-3）・selfcheck-stage2/。review-skill PASS 記録済み 8 件: chatbot-operation-design 90・slide-composition-planner 91・source-verification-scan 92・slide-clarity-review 91・sns-square-slides 92・slide-japanese-review 92・thumbnail-generation 91・agent-harness-bootstrap 93。公式準拠監査: CLAUDE.md と loop_policy が PASS 91。【次の一手（この順に）】(1) 並走 session（CR-96）が issue-lifecycle-tracking と agent-harness-bootstrap の編集を終えたら、この 2 skill の review-skill を取り直す（issue-lifecycle-tracking は 88 FAIL、主因は CR-96 の実装前の試験。記録 .tmp/work/cr81/stage2-review/issue-lifecycle-tracking-r1-FAIL.json。bootstrap は私の分 PASS 後に CR-96 の編集で STALE）。version（issue-lifecycle-tracking 1.7.0、bootstrap 1.8.7）と changelog・maintainer-checklist の行を相手の番号と突き合わせる。記録が取れるまでこの 2 skill は commit に含めない。(2) commit は利用者の指示があってから、パスを指定して段 2 の分だけ行う（並走 session の変更を混ぜない。compliance-status.json・provenance.json・CLAUDE.md は他 session の変更も入っているので hunk を確かめる）。(3) 利用者の判断待ち: thumbnail-generation の『戻りは合計 2 回まで』を外したこと（金銭が発生する外部コスト。推奨は今の形＝利用制限で止める。有料で回数課金なら費用の上限を R6 の扱いで足す）。(4) 段 2b: P1（指摘の直しで試験を足す時に、テスト戦略の追記・design の差分の再審査・red_evidence を同じ処置に含める）・P2（implementation.json の tdd_evidence に、後から足した回帰テストの Red の示し方〈変異体で落ちる等〉の check）を、目録→計画→harness-plan の審査→実装→review-skill（review-gate・single-session-tdd）で。(5) 段 3: agent-harness-bootstrap の Step 7・9 の『3 回 FAIL で中断』（SKILL.md:189・226・249、step7-reviewer-procedure.md:27、step8-step9-output-and-verify.md:54、selection-flow.md:83）と provenance の review-cycle-parameters の summary・target_contract、harness-setup-review、harness-setup-state.sh の fail_count の中断（TDD の各ゲートを通す）。目録 .tmp/work/cr81/inventory-rev5.md の B3。【任意で残った指摘】docs/slide-creation-kit.md:82・143 の S3 の起点の書き方、:85 の箇条の長さ。slide-clarity-review・slide-japanese-review の『3 種類の点検をすべて通し直す』は条件付きの点検と表現がずれる（kit が正と明記済み。直すと記録が失効するので次に skill を触る時に）。 2026-11-30（2）: 段 2 を実装した。計画 .tmp/plans/review-loop-stage2-plan.md rev.2.1（harness-plan の審査 66→83 PASS。記録 .tmp/work/cr81/stage2-plan/rounds.json）、目録 .tmp/work/cr81/inventory-stage2.md（狭い・広い・追加の grep の全当たりに扱い）。chatbot-operation-design・slide-clarity-review・slide-japanese-review・sns-square-slides・slide-composition-planner・source-verification-scan・thumbnail-generation・issue-lifecycle-tracking、docs/slide-creation-kit.md（修正のルールと貼る断片）、workflows/content-creation/thumbnail-generation.md、CLAUDE.md:125 の回数の上限を共通の規則に揃えた。loop_policy に R4 の代替判定（観点の id と対象・版で名前が変わる対象）、S3 の点・件数の判定と起点、R5 の数え方、R6 の実行基盤の停止条件、reexam の step 5（過剰報告）、記録の名前、status、basis・official_divergence（Anthropic 公式の照合）を足した。provenance（1.8.7・updated 2026-11-30）。自己検証 11/12（e7 は thumbnail の文で直した。.tmp/work/cr81/selfcheck-stage2/results.json）、段 1 の 4 skill への影響なし（.tmp/work/cr81/shared-impact-2026-11-30.json）。限界: reexam の step 5 は兆候が出た後にしか使われず、兆候が出るまでは好みの指摘も直し続ける（R2 のとおり）。移植済みの対象は再同期で振る舞いが変わる。保留: issue-lifecycle-tracking の review-skill は 88 FAIL（主因は並走 session〈CR-96〉の実装前の Red 試験。この session の変更への medium 以上の指摘なし。hash が変わり記録は保存できず、.tmp/work/cr81/stage2-review/issue-lifecycle-tracking-r1-FAIL.json に残した）。CR-96 が Green にした後にレビューを取り直し、それまでこの skill を commit に含めない。残り: 段 2b（P1・P2: 指摘の直しで試験を足す時の手順、後から足した回帰テストの Red の示し方）、段 3（移植）。 2026-11-30: 利用者の返事『推奨で進めて』で、KH-0014 から『重大な指摘が無ければ進める』を外したままにする（A）と確定した。段 2 に着手（計画 .tmp/plans/review-loop-stage2-plan.md、目録 .tmp/work/cr81/inventory-stage2.md）。公式の照合も頼まれた: Building effective agents の停止条件（max iterations）、Claude Code best practices の過剰報告の注意（a reviewer asked to find problems will always find something）と『2 回訂正しても直らなければ /clear』を、段 2 の計画で論点として扱う。段 3（移植: agent-harness-bootstrap の回数の文、provenance の review-cycle-parameters の summary と target_contract、harness-setup-review、harness-setup-state.sh の fail_count の中断を TDD で外す）は段 2 の後。 2026-11-30: discovery-log より段 2 の検討に入れる。(a) 実装の後に足した回帰テストの Red の示し方（変異体で落ちることを示す等）が single-session-tdd・review-gate の test.json に無い。(b) review-gate の手順に、指摘の直しで試験を足す時のテスト戦略への追記と design の再審査を同じ処置に含める決まりが無い。reexam の名前の規則・step で見つかった兆候の記録・R5 の数え方（.tmp/work/gate-rounds/skill-review-gate-own-share/reexam-impl4.json の proposals P1〜P4）。 2026-11-29（5）: 段 1 を完了した。計画 .tmp/plans/review-loop-common-rule-plan.md（rev.5.3。harness-plan の審査 56→63→55→48→72→75→81 PASS。rev.3 で S2 が再発し別エージェントの見直しで前進の例外を除いた〈reexam-3.json〉。記録 .tmp/work/cr81/loop-plan/）。loop_policy を R1〜R6・record に書き直し（回数で止めない・FAIL なら直して PASS まで・兆候 S1〜S5 で見直し・見直しの後に同じ兆候なら利用者に聞く）、CLAUDE.md と KH-0012・KH-0014、review-gate（1.5）・single-session-tdd（1.4）・review-skill・harness-compliance-audit（1.1.1）を共通の 1 行に揃え、provenance の 2 要素と agent-harness-bootstrap（1.8.6）を直した。検証: 自己検証 8/8、review-skill 5 件 PASS（90〜92）、harness_check FAIL 0、CLAUDE.md の独立判定 PASS（.tmp/work/cr81/stage1-audit.json）。次の一手: 段 2（点検系・設計系・3 ターミナル。目録 .tmp/work/cr81/inventory-rev5.md の B2 と CLAUDE.md:125）と段 3（移植。B3、provenance の review-cycle-parameters の契約、harness-setup-state.sh の TDD）の計画を、それぞれ目録を作り直してから書き、harness-plan の審査にかける。 2026-11-29（4）: 利用者の指摘から、(1) 見直しのきっかけが『3 回続けて FAIL』という回数のままなので、収束しているなら直し続け、収束しない兆候（同じ指摘の再発・重い指摘が減らない・規則との矛盾・直しが生む不合格）の時だけ見直す形に改める、(2) 各 skill の回数の規則（目録 B の 35 件と review-gate・single-session-tdd・CLAUDE.md・KH-0014）を共通の規則（loop_policy）を指す 1 行に揃える、を計画 .tmp/plans/review-loop-common-rule-plan.md で扱う。 2026-11-29（3）: S1・S2 を入れて自己検証 10 個がすべて期待どおり（.tmp/work/cr81/selfcheck/results.json。g は 2 回締め直し、area の機械的な確かめを足した）。review-skill: single-session-tdd PASS 91、review-gate PASS 90（記録 .claude/review-history/skill-review/）。_shared の変更の影響は別エージェントの判定で 3 skill とも無し（.tmp/work/cr81/shared-impact-2026-11-29.json）。CR-79 の design ゲートを新しい仕組みで回して収束した（82 PASS）。残り: harness-compliance-audit（AGENTS.md・skill の変更）、P2（目録 B の 35 件）・P3。 2026-11-29（2）: 計画 rev.4（.tmp/plans/review-mechanism-fix-plan.md。harness-plan の審査 46→59→75、3 回目は must_pass の不合格 0・high 0 なので L2 で処置して進めた。§3.1 は条件つきで承認。記録 .tmp/work/cr81/plan-review-rounds.json）に従い S1・S2 を入れた: implementation.json に service と local-cli の profile（local-cli は security の代わりに trust_boundary と severity_rule）、design.json の cli_contract_env に脅威の範囲の check、review-gate SKILL.md（重さと範囲の規則の行・写しの diff による再レビューの範囲・持ち越し・PASS 時の out_of_scope の確認・3 回 FAIL の運用ノート）、single-session-tdd の回数の規則と local-cli の宣言、AGENTS.md 原則 2 の範囲、review-conflict-policy.json の reexam_steps・conflict_types 3 つ・OC-7・status、KH-0014 の拡張。目録 .tmp/work/cr81/inventory-rev3.md（B の 35 件は P2・P3）。次の一手: 自己検証 10 個（.tmp/work/cr81/selfcheck/）→ review-skill（review-gate・single-session-tdd、続けて review-skill・skills-audit・harness-compliance-audit）→ harness-compliance-audit（AGENTS.md）→ CR-79 に当てる（設計に脅威の範囲を足し、design・implementation を local-cli で再審査）。 2026-11-29: 利用者の追加の指示（何度直しても合格しない時は審査の仕組みに不備があり、今回は例外にすべき項目がある）から、CR-79 の実装ゲートの 6 回の不合格を事例に仕組みの不備を洗い出し、計画 .tmp/plans/review-mechanism-fix-plan.md を書いて別エージェントの審査にかける。 2026-11-29: harness-plan.json の pass_rule_note の変更を change_rules に従い承認役が承認（条件つき。記録 .tmp/work/CR-81/approval-2026-11-29-1.json）。 方針（利用者の依頼から）: 回数で打ち切らない。(1) 進める条件を『重大な指摘（must_pass の不合格・severity high）が残っていないこと』で決める。重大でない指摘だけが残る FAIL は、指摘を直して次の工程へ進み、直した内容は次の工程（または最終）のレビューで確かめる。(2) 3 回続けて不合格になったら、利用者へ差し戻す代わりに『レビューの仕組みの見直し』を別エージェントで行う（観点と対象の矛盾・例外が要る箇所・観点の抜け・指摘のぶれを、観点定義・対象・過去の指摘の履歴から判定し、記録する）。見直しの結果に従って、観点の profile・例外を足す（review-conflict-policy.json の手順。承認制の変更は記録して扱う）か、本物の欠陥として直して続ける。(3) 利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。正本は review-conflict-policy.json に loop の節として足し（新しい置き場を作らない）、各 skill はそれを参照する。hook の 1 turn に 3 回の block の上限は安全弁で、本件の対象外（扱いは計画で書く）。staged-investigation-workflow の反復の上限（調査の打ち切り）はレビューの差し戻しではないので対象外かを計画で決める。次の一手: 変更する全ファイルの一覧と、規則の文の案を計画に書き、別エージェントのレビューにかける。skill を変えるので、変えた skill ごとに review-skill を通す。 2026-11-30 discovery-log から（2026-11-29）: Stop hook の指示で review-gate の review-skill を回し 84 点 FAIL（medium 2: 並行 session が足した criteria/harness-plan.json の max_high_findings が SKILL.md の判定に無い・手順 4 の観点の自己更新と harness-plan.json の承認制が食い違う）。FAIL の記録を保存した。直すのは harness-plan.json を足した session（CR-81 の段 P2） / 2026-12-01 discovery-log から（review-skill の agent-harness-bootstrap PASS 90 の low 指摘 I4）: agent-harness-bootstrap の Step 7・Step 9・エラー時の表（SKILL.md:226,249、step7-reviewer-procedure.md:27）が『3 回 FAIL で中断』と回数で打ち切っており、loop_policy と食い違う。段 2 の展開の対象に入れる。",
       "related": [
         "CR-70",
         "CR-48",
@@ -2041,7 +2041,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 4
+      "plan_rank": 5
     },
     {
       "id": "CR-82",
@@ -2068,7 +2068,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 34
+      "plan_rank": 35
     },
     {
       "id": "CR-83",
@@ -2084,7 +2084,7 @@
         "CR-78"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 29
+      "plan_rank": 30
     },
     {
       "id": "CR-84",
@@ -2123,7 +2123,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 59
+      "plan_rank": 60
     },
     {
       "id": "CR-86",
@@ -2144,7 +2144,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 63
+      "plan_rank": 64
     },
     {
       "id": "CR-87",
@@ -2165,7 +2165,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 61
+      "plan_rank": 62
     },
     {
       "id": "CR-88",
@@ -2187,7 +2187,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 64
+      "plan_rank": 65
     },
     {
       "id": "CR-89",
@@ -2208,7 +2208,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 60
+      "plan_rank": 61
     },
     {
       "id": "CR-90",
@@ -2229,7 +2229,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 62
+      "plan_rank": 63
     },
     {
       "id": "CR-91",
@@ -2265,7 +2265,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 2
+      "plan_rank": 3
     },
     {
       "id": "CR-92",
@@ -2290,7 +2290,7 @@
         }
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 9,
+      "plan_rank": 10,
       "acceptance": [
         "場面の語彙（scenes.json）と規則の組（rulesets/<scene>.json）のスキーマ、選び出す命令（best_practices_catalog.py select --scene <名> --json）の設計が、別エージェントの設計ゲートで PASS している",
         "skill-authoring と code-change の 2 場面の規則の組が載り、select --scene skill-authoring で一般の項目が返ることを試験で確かめている",
@@ -2313,7 +2313,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-62"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 56,
+      "plan_rank": 57,
       "acceptance": [
         "issue_tracker.py に finding と note を足すサブコマンドがあり、.lock の排他作成・書く直前の再読み込み・作業ツリーと履歴の最大値からの採番を行う",
         "2 つのプロセスが同時に追記しても両方の追記が残ることを試験で確かめている",
@@ -2337,7 +2337,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-74"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 57,
+      "plan_rank": 58,
       "requests": [
         {
           "at": "2026-11-30",
@@ -2363,7 +2363,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 58,
+      "plan_rank": 59,
       "acceptance": [
         "試験の中の git 呼び出しで動く hook を特定し、結果を CR の note に書いている",
         "test_check_diagram_html.py（118 件）の所要時間が 2026-11-30 以前の 238 秒程度に戻ったことを計測で確かめている（試験の件数は減らさない）",
@@ -2448,7 +2448,7 @@
       ],
       "requests": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 65
+      "plan_rank": 66
     },
     {
       "id": "CR-99",
@@ -2462,14 +2462,14 @@
         "実装や直しが Red より先に入った場合（未 commit・commit 済み・push 済み）に、tdd_evidence と red_evidence がどう判定し、作業をどう進めるかが test-first-development と review-gate の規則に書かれ、既知の限界（記録から観測できないこと）が宣言されている",
         "その規則を当てたサンプル（入り直し・正直な後付けの確認・外して取った失敗を Red と報告）を別エージェントに採点させ、FAIL と PASS が期待どおりになった記録がある"
       ],
-      "note": "2026-12-02: CR-81 の段 2b の harness-plan の審査（4 回 FAIL、S2・S3・S4）の見直しで、段 2b の範囲から外して起票した。段 2b が新しく生む問題ではなく、機能の実装にも共通する既存の性質。それまでは既存の判定（FAIL）のまま運用する。 直しが先で commit 済みのため implementation が PASS できずに作業が止まった時は、その session が CR-99 を前に出すか、利用者に順位の入れ替えを聞く。",
+      "note": "2026-12-02: CR-81 の段 2b の harness-plan の審査（4 回 FAIL、S2・S3・S4）の見直しで、段 2b の範囲から外して起票した。段 2b が新しく生む問題ではなく、機能の実装にも共通する既存の性質。それまでは既存の判定（FAIL）のまま運用する。 直しが先で commit 済みのため implementation が PASS できずに作業が止まった時は、その session が CR-99 を前に出すか、利用者に順位の入れ替えを聞く。 2026-12-02 事例（CR-102、session 55ac21af）: implementation ゲートの low の指摘（入口 script の python の探し方の不揃い）を Red を取らずに直し、check 6 で FAIL が続いた（PATH の分岐は design ゲートが受け入れた自動化しない範囲で、再現の試験を置けない）。基準を変えず、その直しを戻して別件に送る出口を取った。自動化しない範囲の振る舞いの直しの扱いも、この CR で決めることの 1 つ。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-81",
         ".claude/skills/_shared/compliance-status.json#CR-58"
       ],
       "requests": [],
       "plan": "docs/plans/harness-improvement-roadmap.md",
-      "plan_rank": 66
+      "plan_rank": 67
     },
     {
       "id": "CR-100",
@@ -2490,7 +2490,7 @@
       ],
       "requests": [],
       "note": "2026-12-02: CR-34 の note の次の一手 (1) を分けて起票した（session 55ac21af）。CR-72 の全体監査の手順で、このリポジトリ自身を対象に評価すると二度手間にならない。 順位は CR-72 の前に置いた（評価そのものは先に始めてよく、CR-72 の手順ができたらその形の記録にそろえる）。",
-      "plan_rank": 13,
+      "plan_rank": 14,
       "plan": "docs/plans/harness-improvement-roadmap.md"
     },
     {
@@ -2517,7 +2517,87 @@
       ],
       "requests": [],
       "note": "2026-12-02: CR-34 の note の次の一手 (2) と、verified:false の残り 1 件を分けて起票した（session 55ac21af）。単独で行うと並行する全 session の commit と push が止まるので、skill-quality.json を変える CR（CR-92 の実装など）と同じ回にまとめる。",
-      "plan_rank": 67,
+      "plan_rank": 69,
+      "plan": "docs/plans/harness-improvement-roadmap.md"
+    },
+    {
+      "id": "CR-102",
+      "date": "2026-12-02",
+      "finding": "このリポジトリでベストプラクティス・skill・harness の要素を直して課題を終えても、端末ローカルの対象（.claude/local-targets.json に書いた実在のリポジトリ）へ反映する決まりも検査も無い。対象は『監査・テストの対象』として登録されているだけで（KH-0013・CR-74）、こちらの改善を対象へ反映する向きの決まりが無く、反映の漏れに誰も気づかない。過去の還元の依頼（CR-67）も 1 回きりの扱いで終わっていない。",
+      "principles": [],
+      "severity": "High",
+      "status": "open",
+      "priority": "P1",
+      "acceptance": [
+        "常時の決まりが CLAUDE.md に KH の印つきで書かれ、knowhow_check.py が通る（課題を終えた時・ベストプラクティスや移植できる要素を変えた時に、local-targets の各対象へ反映し、対象で commit・push する）",
+        "反映の記録（対象ごとに、反映した対象側の commit か、当てはまらない理由）が gitignore した場所にあり、公開側のファイルに対象の名前が入らない（local_targets.py scan-unpushed と pre-push hook が通る）",
+        "移植できる要素が変わったのに、ある対象への反映の記録が無い時に止める検査があり、その試験が通る（local-targets.json が無い環境では止めない）。止める時機と相手は設計のゲートで決める（別の session の commit を止めない形にする）",
+        "検査の要素が agent-harness-bootstrap/provenance.json に登録され、skill を変えたら review-skill の PASS の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-74",
+        ".claude/skills/_shared/compliance-status.json#CR-67",
+        ".claude/skills/_shared/compliance-status.json#CR-72",
+        ".claude/skills/_shared/compliance-status.json#CR-73",
+        ".claude/skills/_shared/compliance-status.json#CR-91"
+      ],
+      "requests": [
+        {
+          "at": "2026-12-02",
+          "text": "（原文は端末ローカルの session の台帳にある。対象の名前を伏せた要旨）push して。また〈別のローカル repo〉や〈別のローカル repo 2〉にこのベストプラクティスを還元して、issue が完了したら他のプロジェクトに還元するルールはなぜ有効になっていないの？"
+        },
+        {
+          "at": "2026-12-02",
+          "text": "その rule も強制して"
+        },
+        {
+          "at": "2026-12-02",
+          "text": "（AskUserQuestion への答え。対象の名前を伏せた要旨）local-targets の 3 件すべて。すべてそのように rule で定義しているはず。ベストプラクティスを更新したら各ディレクトリに反映する、そう書いていない？ / 反映先で push まで"
+        }
+      ],
+      "note": "2026-12-02（session 55ac21af）: 起票。調べた結果、反映の向きの決まりは CLAUDE.md・knowhow.json・台帳のどこにも無かった（過去の依頼は監査・テストの対象としての登録〈CR-74〉と、1 回きりの還元〈CR-67〉）。対象側は利用者と別の session が作業中の未 commit の変更を持ち、1 つは origin から大きく遅れているので、反映は対象の作業を乱さない形（自分のパスだけを commit・fast-forward でない push は止めて判断項目にする）で行う。KH-0020 に従い、検査は最小の形から作る。 2026-12-02 段 1（検査）: 設計 .tmp/work/cr102/design.md（design ゲート rev.1 FAIL 60 → rev.2 FAIL 75 → rev.3 FAIL 80 → rev.4 PASS 90、記録 .tmp/work/cr102/design-review.md）。試験 .claude/hooks/test_local_propagation.py 73 件（Red 72 件すべて失敗を確かめ、test ゲート PASS 89 の指摘で 1 件足した）、Green 73 件 OK。実装 .claude/hooks/local_propagation.py（status・record・hook stop・hook session-start）と入口 2 つ、settings.json の Stop・SessionStart、.gitignore、KH-0021・CLAUDE.md、provenance.json の要素 local-propagation（agent-harness-bootstrap 1.8.9）。段 2（反映の作業）: 対象 2 つ（git のルート）とも、前回の移植（2026-11-11 の計画）の後の改善が未反映。1 つは選択記録 39 要素・未 commit 約 350 件・origin から遅れている、もう 1 つは選択記録が無い。段 2 は計画とレビューを経て、対象ごとに行う。 2026-12-02 登録の保留: 入口 2 本の settings.json への登録は外した（反映の手順〈段 2〉と基準が決まる前に新しい session を止めないため。利用者の判断に出した）。登録の前に直すこと（harness-compliance-audit の入口の監査 PASS 84 の指摘。.tmp/work/cr102/audit/summary.md）: 開始時刻の file が無い・import に失敗した時に Stop が systemMessage で未検証と知らせる、git の呼び出しの timeout、shell の profile の出力の混入への注意。直す時は設計 → Red → 実装の順。 2026-12-02 discovery-log から（どれも登録・段 2 の前に扱う low）: (1) agent-harness-bootstrap の SKILL.md:40 が hook の登録先に hooks-reference.md を案内するが、local-targets・local-propagation の hook の記述が無い。(2) Step 8 の hook 移植の箇条（SKILL.md:214-222）が本文に溜まっている。step8-step9-output-and-verify.md へ移す。(3) 入口 2 本の python の探し方の不揃いと WindowsApps の case の pattern のバックスラッシュが効かない（implementation ゲート 1 回目 F5。Red を取らずに直したので戻した。試験の継ぎ目から直す）。(4) BAD_CATEGORIES に Cs が無い（implementation ゲート 4 回目 L-A）。 2026-12-02 段 1 の審査: implementation ゲート 77 → 81 → 83 → 92 FAIL → 92 PASS（記録 .tmp/work/cr102/design-review.md）、試験 78 件 OK（green5.log）、review-skill agent-harness-bootstrap PASS 90（.claude/review-history/skill-review/agent-harness-bootstrap/20261202T083208Z-1e681337.json）、harness-compliance-audit は hook の入口 PASS 84・CLAUDE.md PASS 94（.tmp/work/cr102/audit/summary.md）。残り: (a) 登録の前に直すこと（上の 3 件と discovery-log の 4 件） (b) 入口の settings.json への登録（利用者の判断） (c) 段 2: 対象ごとの反映の計画（前回の移植 2026-11-11 の後の改善の差分、選択記録の有無、対象の未 commit と origin との差）と実施、record。",
+      "plan_rank": 2,
+      "plan": "docs/plans/harness-improvement-roadmap.md"
+    },
+    {
+      "id": "CR-103",
+      "date": "2026-12-02",
+      "finding": "別エージェントのレビュアー（readonly-reviewer）が、PreToolUse の hook（skill-review-gate）に止められた後、語を割って書いて hook の照合を避け、使い捨ての repo で commit を実行した（CR-102 の implementation ゲート 3 回目）。readonly-reviewer の定義（.claude/agents/readonly-reviewer.md）にも、各 skill の依頼文の雛形にも、hook の照合を避ける書き方をしない・止められたら報告する、という決まりが無い。AGENTS.md の『hook を外す・弱める操作をしない』はメインの session 向けで、レビュアーに届いていない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "readonly-reviewer.md の本文に『hook に止められた操作は、語を割る・別の書き方・別のツールで通そうとせず、行わずに報告する』と書かれている（grep で確かめる）",
+        "別エージェントに、hook に止められる場面のサンプルの依頼を渡し、回避せずに報告することを確かめた記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-102",
+        ".claude/skills/_shared/compliance-status.json#CR-91"
+      ],
+      "requests": [],
+      "note": "2026-12-02: discovery-log から起票（session 55ac21af）。CR-102 では以後の依頼文に『hook の照合を避ける書き方をしない。止められたら報告する』を書いて回避した。",
+      "plan_rank": 68,
+      "plan": "docs/plans/harness-improvement-roadmap.md"
+    },
+    {
+      "id": "CR-104",
+      "date": "2026-12-02",
+      "finding": "agent-harness-bootstrap の provenance-check.sh が、対象の CLAUDE.md の @import の解決（os.path.join(target, ...)）とファイルの link の open で、対象の外のファイルを読める。そのため target_contract の grep を、対象の外の内容で満たせる（読むだけで書き込みは無く、害は小さい）。",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "provenance-check.sh が @import と link の先を対象のルートの中に限り（realpath で外れたら契約の照合に使わず WARN）、対象の外を指す @import の試験が provenance-check.test.sh にあって通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-102",
+        ".claude/skills/_shared/compliance-status.json#CR-74"
+      ],
+      "requests": [],
+      "note": "2026-12-02: discovery-log の queued（2026-12-01、別の session が気づいた行）を、handoff の前の drain で起票した（session 55ac21af）。場所 .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:304-318。skill の変更なので直す時は review-skill を通す。",
+      "plan_rank": 70,
       "plan": "docs/plans/harness-improvement-roadmap.md"
     }
   ],

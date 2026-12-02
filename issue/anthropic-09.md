@@ -1,7 +1,7 @@
 # 原則編集から影響確認までの保守手順を一つにする
 
 優先度 P2
-長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 42）
+長期計画: `docs/plans/harness-improvement-roadmap.md`（通し順位 43）
 
 ## 現状と問題
 

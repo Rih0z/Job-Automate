@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-02 (1.8.9): 由来台帳に `local-propagation` を足した（CR-102・KH-0021）。移植できる要素を変えた commit を local-targets の各対象へ反映したかを記録し（`.claude/hooks/local_propagation.py`）、Stop の hook が記録の無い終了を止め、SessionStart の hook が未反映を知らせる。depends_on は local-targets。
 - 2026-12-01 (1.8.8): 由来台帳の `local-targets` を v4 に合わせた（CR-74）。照合の主体を git の pre-push の hook に移し、入口 `.claude/hooks/git-pre-push-local-targets.sh` を files[] と target_contract（when_selected・when_unselected）に足した。Step 8 に、git の hook の入れ方（`local_targets.py ensure`、`core.hooksPath` がある時はその pre-push から入口を呼ぶ）と `hook-status` の確かめ方を足し、PreToolUse の timeout を 60 にした。`local-targets` を選んだ移植先は、再同期で入口の file が増え、契約の検査（C11 の後の target_contract）で入口の有無を見られる。
 - 2026-11-30 (1.8.7): 由来台帳の `shared-review-conflict-policy` の applies_to に段 2 で共通の 1 行を置いた skill と docs/slide-creation-kit.md を足し、`slide-creation-kit`・`domain-skills-group`・`skill-source-verification-scan`・`issue-lifecycle` に soft_depends_on（shared-review-conflict-policy）と参照の 1 文の note を足した（CR-81 の段 2）。移植済みの対象は、再同期で slide 系・thumbnail-generation・source-verification-scan・issue-lifecycle-tracking の回数の上限が無くなり、docs/slide-creation-kit.md の貼る断片も変わる。
 - 2026-11-29 (1.8.6): 由来台帳の `shared-review-conflict-policy` の applies_to に single-session-tdd と review-gate の共通の 1 行を足し、`skill-single-session-tdd` に soft_depends_on（shared-review-conflict-policy）と参照の 1 文の note を足した（CR-81 の段 1。不合格の後の進め方を、回数でなく収束の兆候で決める共通の規則にした）。

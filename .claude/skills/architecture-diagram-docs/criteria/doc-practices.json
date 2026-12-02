@@ -660,6 +660,162 @@
       "sha256": "0ed8f7ec25e0f5c0b88ee73a31ed68c0eddf4986c175a0e4e07e54d7a61b0903",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-accessibility",
+      "title": "Google developer documentation style guide: Write accessible documentation",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/accessibility",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "bea9792f4036f999670f61f83e1f9644a904b76d3a56619cae83ebac17b5ba7f",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-cross-references",
+      "title": "Google developer documentation style guide: Cross-references and linking",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/cross-references",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "56c4256816f5f691f848428a12c94d82e15db839eec88995ac444e448a5308fe",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-examples",
+      "title": "Google developer documentation style guide: Example domains and names",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/examples",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "117d9f90fffd55e41b0fa28a15c45becd52482352ca0c037d1a187a1415f8abd",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-headings",
+      "title": "Google developer documentation style guide: Headings and titles",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/headings",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "3606150ac5240a5115ef259d3cee390f4a2630127e1f8ae06797e41908690d71",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-lists",
+      "title": "Google developer documentation style guide: Lists",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/lists",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "21e3e290d29d874ac00f8dce4dbd12bdce674d9224260dcf2779832b8cbdb80a",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-notices",
+      "title": "Google developer documentation style guide: Notes, cautions, warnings, and other notices",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/notices",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "96eb3b1abf60ac3867a15dd2e620d95b34e9c2dcde92640103d71ddf3b3d014b",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-other-sources",
+      "title": "Google developer documentation style guide: Third-party content",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/other-sources",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "63ec39faa968fde1475eac2c2d374db7f24d469803c9680501806b4f3b3f08d4",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-procedures",
+      "title": "Google developer documentation style guide: Procedures",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/procedures",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "51c7e5486d16eccdbbdb0d2f89ed6026ca69845cecce10d4de9ba300603b4ede",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-tables",
+      "title": "Google developer documentation style guide: Tables",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/tables",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "a79ede304846e4e363c40fbb42655d784b6fdb15c473b0294670de33edfdeefa",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-documents",
+      "title": "Technical Writing One: Documents",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/documents",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "28601a3017089d4816012de4ad8598cc79bc71d2816da610e0deff4148b8a4c9",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-one-lists-and-tables",
+      "title": "Technical Writing One: Lists and tables",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/one/lists-and-tables",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "9cccaf7178bc8067e206a5b1b6b0d7519250f4bd046369f7fe1b3c243e714493",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-two-sample-code",
+      "title": "Technical Writing Two: Creating sample code",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/two/sample-code",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "7af1465d44afb02e9493b198e07282f26f50d6112142c5fad558968ffb9af8d5",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-code-samples",
+      "title": "Google developer documentation style guide: Code samples",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/code-samples",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "006cded8fa668bb2efd2c09c7cd1a8c552f73f2396388379e8085406af44727b",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
     }
   ],
   "viewpoints": [
@@ -1829,8 +1985,8 @@
     {
       "id": "DOC-56",
       "phase": "writing",
-      "statement_ja": "読み手が知らない専門の略語は使うのを控え、文書の主題と関係の無い語は略語にしない。語の代わりに使う短縮形や記号は、語で書く。",
-      "check_ja": "略語か記号がある文書で、正式名で書けば済むのに読み手の分野の外の専門の略語を使った所、主題と関係の無い語の略語、文の中で語の代わりに使った記号が無いか（略語を使う時の初出の形は DOC-55、ネットの略語は DOC-48 で見る。分野の外の略語はここで見て、DOC-47 では数えない）。どちらも無ければ N/A。",
+      "statement_ja": "読み手が知らない専門の略語は使うのを控え、文書の主題と関係の無い語は略語にしない。語の代わりに使う短縮形や記号は、語で書く。略語は、正式名よりずっと短く何度も出る時だけ定める。",
+      "check_ja": "略語か記号がある文書で、正式名で書けば済むのに読み手の分野の外の専門の略語を使った所、主題と関係の無い語の略語、文の中で語の代わりに使った記号（コードの区画・図の元データ・図のラベル・表の見出しの中の記号は数えない。「と」「または」「の次に」の代わりの「/」「→」。「A → B の順」のように順序の語を添えたものも数える。手順の中でメニューを順に選ぶ道筋をつなぐ記号〈「ファイル > 新規」の > など〉は数えない）が無いか（略語を使う時の初出の形は DOC-55、ネットの略語は DOC-48 で見る。分野の外の略語はここで見て、DOC-47 では数えない）。1 回しか出ないのに定めた略語が無いか（正式名と同じくらい通じる略語を添えた所は数えない）。どちらも無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -1849,9 +2005,14 @@
           "id": "style-abbreviations",
           "quote": "Spell out shortened words or common symbols that are substitutions for words.",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-words",
+          "quote": "The acronym is significantly shorter than the full term.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation_ja": "コード・図のラベル・表の見出しの中の記号は、文の中で語の代わりに使ったものではないので数えない（試しの判定で、図のラベルの矢印を数えたため）。"
+      "adaptation_ja": "コード・図のラベル・表の見出しの中の記号は、文の中で語の代わりに使ったものではないので数えない（試しの判定で、図のラベルの矢印を数えたため）。手順の中でメニューを順に選ぶ道筋の > は、style guide の Procedures の頁が勧める書き方（angle brackets for sequential menu selections）なので数えない。"
     },
     {
       "id": "DOC-57",
@@ -1968,7 +2129,7 @@
       "id": "DOC-62",
       "phase": "writing",
       "statement_ja": "文の書き出しを同じ言い回しでそろえない。文と文のつなぎの言葉で流れを作り、ぶつ切りの文の並びにしない。",
-      "check_ja": "同じ書き出しの文の連続と、つながりの切れた短い文の並びが無いか（同じ働きの文を決まった言い回しにそろえるのは DOC-69 の受け持ちで、ここでは数えない。削れる語句は DOC-65、長い文は DOC-57、1 文だけの段落の並びは DOC-78 で見る）。",
+      "check_ja": "同じ書き出しの文の連続と、つながりの切れた短い文の並びが無いか（同じ働きの文を決まった言い回しにそろえるのは DOC-69、リストの項目と手順の段の形をそろえた所は DOC-83・93 の受け持ちで、ここでは数えない。削れる語句は DOC-65、長い文は DOC-57、1 文だけの段落の並びは DOC-78 で見る）。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2041,7 +2202,7 @@
       "id": "DOC-65",
       "phase": "writing",
       "statement_ja": "中身の無い語や冗長な言い回しを削る。読み手の必要に直接向けて書き、要らない情報を入れず、文書を短く保つ。",
-      "check_ja": "削っても意味の変わらない語・言い回しと、読み手の作業に要らない情報が無いか（読み手にとっての易しさ・速さを決めつける語は DOC-50、「現在は」のような時を表す語は DOC-68 で見て、ここでは数えない）。",
+      "check_ja": "削っても意味の変わらない語・言い回しと、読み手の作業に要らない情報が無いか（読み手にとっての易しさ・速さを決めつける語は DOC-50、「現在は」のような時を表す語は DOC-68、冒頭に書いた範囲の外の中身は DOC-81、範囲外に並べた話題は DOC-105、見出しを繰り返すだけの手順の導入の文は DOC-92、同じ手順の書き写しは DOC-94 で見て、ここでは数えない）。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2088,7 +2249,7 @@
       "id": "DOC-67",
       "phase": "plan",
       "statement_ja": "想定する読み手が広いほど説明を増やす。読み手が先に身に付ける作業があれば、その順に並べる。",
-      "check_ja": "読み手の幅に比べて説明が足りない所と、先に要る作業が後に書かれた所が無いか（初出の語の定義は DOC-11、略語の初出の形は DOC-55、背景の資料へのリンクは DOC-74 で見て、ここでは数えない）。",
+      "check_ja": "読み手の幅に比べて説明が足りない所と、先に要る作業が後に書かれた所が無いか（初出の語の定義は DOC-11、略語の初出の形は DOC-55、背景の資料へのリンクは DOC-74、手順の前提が手順の後に出る所は DOC-94 で見て、ここでは数えない）。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2142,7 +2303,7 @@
       "id": "DOC-69",
       "phase": "writing",
       "statement_ja": "よく使う文や参照の案内は決まった言い回しにそろえ、文字の書式は文書全体で一貫して使う。",
-      "check_ja": "同じ働きの文（参照の案内など）の言い回しと、同じ種類の語の書式が、文書の中でそろっているか（コードに関わる文字列の書体は DOC-70 で見て、ここでは数えない）。",
+      "check_ja": "同じ働きの文（参照の案内など）の言い回しと、同じ種類の語の書式が、文書の中でそろっているか（コードに関わる文字列の書体は DOC-70、1 つのリストの項目の形は DOC-83、番号付きの手順の段の形は DOC-93 で見て、ここでは数えない）。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2163,7 +2324,7 @@
       "id": "DOC-70",
       "phase": "notation",
       "statement_ja": "コードに関わる文字列はコードの書体にする。ファイル名のような技術的な語には、「ファイル」のような種類の名詞を添える。",
-      "check_ja": "コードに関わる文字列がある文書で、コードの書体でない物と、種類の名詞が無く何を指すか分からない技術的な語が無いか。無ければ N/A。",
+      "check_ja": "コードに関わる文字列がある文書で、コードの書体でない物と、種類の名詞が無く何を指すか分からない技術的な語が無いか（見出しの中のコードの要素は DOC-102、リンクの文字のコードの名前は DOC-99 で見て、ここでは数えない）。無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2215,8 +2376,8 @@
     {
       "id": "DOC-73",
       "phase": "writing",
-      "statement_ja": "やり方を並べて読み手に選ばせず、何をすればよいかを示す。例と手順は、最もよくある使い方に合わせる。",
-      "check_ja": "手順か例がある文書で、別解を並べて選ばせている所と、まれな使い方に偏った例が無いか。勧める 1 つを示した後に「〜もできる」と任意の別解を添えた所は数えない。どちらも無ければ N/A。",
+      "statement_ja": "やり方を並べて読み手に選ばせず、何をすればよいかを示し、例と手順は最もよくある使い方に合わせる。やり方を複数書く必要がある時は、頁・見出し・タブで分ける。1 つを選ぶ時は、キーボードだけで行える・最も短い・読み手の多くが知る言語の方法を選ぶ。",
+      "check_ja": "手順か例がある文書で、別解を並べて選ばせている所と、まれな使い方に偏った例が無いか。勧める 1 つを示した後に「〜もできる」と任意の別解を添えた所は数えない。複数のやり方を書いた所で、頁・見出し・タブに分けず 1 つの手順に混ぜた所が無いか。どちらも無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2235,14 +2396,20 @@
           "id": "style-prescriptive-documentation",
           "quote": "accomplish the task for the most common use case",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "If you need to document multiple ways to complete a task, then separate them in different pages, headings, or tabs.",
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "adaptation_ja": "1 つを選ぶ基準（キーボードだけ・最も短い・よく知られた言語）は書き手の選び方なので、判定では数えず、複数のやり方を分けて書いたかだけを見る。勧める 1 つを示した後に「〜もできる」と任意の別解を添えた所を数えないのは、prescriptive documentation の頁が、任意の行動を can で示す書き方を勧めるため（勧める道を示した上での任意の一言に当たる）。別解を段のある別の手順として書いた所は、2 つ目の文（頁・見出し・タブに分けたか）で数える。"
     },
     {
       "id": "DOC-74",
       "phase": "structure",
-      "statement_ja": "既にある語は、良い既存の説明へリンクする。読み手に役立つ背景の資料へのリンクを付ける。",
-      "check_ja": "既存の説明へリンクできる語を、書き直して定義している所が無いか。前提の知識が要る所に背景の資料へのリンクがあるか（初出の語に定義かリンクがあるかは DOC-11 で見る）。",
+      "statement_ja": "既にある語は、良い既存の説明へリンクする。読み手に役立つ背景の資料へのリンクを付ける。大きな文書には、目次・関連する資料・次に読むものへの道案内を付ける。",
+      "check_ja": "1 文では済まない説明を、既存の説明へリンクせずに書き直している所が無いか。語の定義の 1 文では足りない前提の知識（仕組み・他者の製品や規格の考え方）が要る所に、背景の資料へのリンクがあるか。第 2 階層の節が 5 つ以上ある大きな文書に、目次か関連する資料・次に読むものをまとめた道案内があるか（冒頭の戻るリンクだけと、本文に散らばったリンクは道案内に数えない）（初出の語に定義かリンクがあるかは DOC-11、業界語の説明は DOC-47、1 文で済む説明をリンクにした所は DOC-96、同じ手順の書き写しは DOC-94、他者の規格・製品・文書の内容の説明は DOC-97 で見て、ここでは数えない）。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2256,14 +2423,20 @@
           "id": "tw-accessibility-self-study-editing-accessibility",
           "quote": "Provide background information: Include links to resources that your",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-large-docs",
+          "quote": "a table of contents menu that shows users where they are in the document",
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "adaptation_ja": "1 文で済む定義はその場に書き（DOC-96）、それを超える説明は既存の説明へリンクする（ここ）、と境目を決めた（切り分け 2a の点検で、両方の観点が同じ所を逆の向きに数えたため）。道案内は Technical Writing Two の大きな文書の頁が挙げる目次・関連する資料・次に学ぶものを当てた。 大きな文書の線は出典に無いので、判定では第 2 階層の節が 5 つ以上ある文書とした（試しの判定で割れたため）。道案内は、出典が挙げる目次と、関連する資料・次に学ぶもののリンクを、読み手が 1 か所で見つけられる形に当てた。冒頭の戻るリンクだけと、本文に散らばったリンクは、1 か所で見つけられないので数えない。"
     },
     {
       "id": "DOC-75",
       "phase": "accessibility",
-      "statement_ja": "見出しは見出しの要素（HTML の h1〜h6、Markdown の #）で付け、頁の題には第 1 階層の見出しを使い、見出しの階層を飛ばさない。",
-      "check_ja": "見出しがある文書で、太字などの書式だけで見出しにした所、頁の題も本文の主な見出しも第 1 階層でない所、階層の飛び（第 2 から第 4 など）が無いか。見出しが無ければ N/A。",
+      "statement_ja": "見出しは見出しの要素（HTML の h1〜h6、Markdown の #）で付け、頁の題には第 1 階層の見出しを 1 回だけ使い、見出しの階層を飛ばさない。見た目を変えるために見出しの階層を使わない。",
+      "check_ja": "見出しがある文書で、太字などの書式だけで見出しにした所、頁の題も本文の主な見出しも第 1 階層でない所、第 1 階層の見出しが頁に 2 つ以上ある所、階層の飛び（第 2 から第 4 など）が無いか。文字を大きくするためだけに上の階層を使った見出しが無いか。太字のラベルの後に同じ行で本文が続く形は、見出しの代わりに数えない。見出しが無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2282,8 +2455,14 @@
           "id": "tw-accessibility-self-study-editing-accessibility",
           "quote": "Don't skip levels of the heading hierarchy",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "To change the visual formatting of a heading, use CSS rather than using a heading level that",
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "adaptation_ja": "太字のラベルの後に同じ行で本文が続く形（「**手順**: …」）は段落の書き出しの書式で、見出しの代わりではないので数えない（試しの判定で割れたため）。第 1 階層の見出しを頁に 1 回だけ使う決まりは、style guide の Headings and titles の頁（style/headings、DOC-101 が引く頁）の本文の「only use a level-1 heading once on a page」による。引用は 4 件の上限に達しているので、ここには置かない。"
     },
     {
       "id": "DOC-76",
@@ -2373,6 +2552,716 @@
         {
           "id": "style-inclusive-documentation",
           "quote": "Choose a more accurate or alternative word, depending on the context.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-80",
+      "phase": "structure",
+      "statement_ja": "章立ての 1 項目（節）は 1 つの概念か 1 つの作業に絞る。長い手順の連なりは、小さな作業ごとの短い手順に分ける。",
+      "check_ja": "節（見出しの前の導入の部分も 1 つの節に数える）が複数の概念や作業を混ぜていないか。特に長く複雑な手順が、小さな作業に分けられるのに 1 つの手順に続いていないか（1 つの段落の話題は DOC-64、1 つの段の中の操作の数は DOC-93、節の題の付け方は DOC-08 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "gtw-two-large-docs",
+          "quote": "Limit each step of your outline to describing a concept or completing a",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-large-docs",
+          "quote": "Break up large series of steps.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は章立ての書き方に決まった型は無いとし、実用の勧めとして述べる。判定では見出しの前の導入の部分も節に数える（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-81",
+      "phase": "structure",
+      "statement_ja": "本文を冒頭に書いた範囲・概要と照らし、外れた中身は削るか、範囲の記述を直す。",
+      "check_ja": "冒頭に範囲か概要がある文書で、本文がその範囲の外の話に広がっていないか（冒頭に範囲を書くかは DOC-02、冒頭で何を扱うかを述べるかは DOC-09 で見る）。冒頭に範囲も概要も無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-documents",
+          "quote": "either refocus your document or modify your scope statement",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-large-docs",
+          "quote": "check your entire document against",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-82",
+      "phase": "writing",
+      "statement_ja": "新しい考えは、読み手が既に知っている概念と比べ、違いと共通点を示す。",
+      "check_ja": "文書が主題として導入する新しい仕組み・方式（周辺の語ではなく、その文書が説明の中心にするもの）について、読み手が既に知っている概念との違いか共通点を述べた所が 1 つ以上あるか（語の定義は DOC-11 で見る）。新しい仕組み・方式を導入しない文書では N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-documents",
+          "quote": "and contrast your ideas with concepts that your audience already understands.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "判定の対象を、周辺の語ではなく文書が説明の中心にする仕組み・方式に絞り、比べた所が 1 つ以上あれば足りるとした（試しの判定で、比べる範囲によって割れたため）。"
+    },
+    {
+      "id": "DOC-83",
+      "phase": "structure",
+      "statement_ja": "1 つのリストの項目は、できる限り同じ文の形と論理の種類にそろえる。項目が 1 つだけのリストは作らない。用語と説明の組のリストは、全項目に説明を付ける。",
+      "check_ja": "リストがある文書で、項目の文の形（文か句か、文末）がそろっていないリスト、項目の論理の種類（同じ問いへの答えになっているか。手順・規則・部品の名前・定義などを混ぜていないか）がそろっていないリスト、項目が 1 つのリスト（1 段だけの手順を 1 項目で書いたものは除く）、一部の項目だけに説明のある用語と説明のリストが無いか（番号付きの手順の段の形は DOC-93 で見て、ここでは数えない）。リストが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-lists-and-tables",
+          "quote": "The first item in a list establishes a pattern that readers expect",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "Don't use a list to show only one item.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "single list item; instead, use a description list, and provide explanatory",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "Use the same syntax/structure for all list items in a given list, if",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-84",
+      "phase": "structure",
+      "statement_ja": "リストと表の前に、それが何を表すかを述べる完全な文を置き、リストの項目で後半を補う途中の文で導入しない。文の中の列挙は「など」で終えず、網羅でないことは導入の言い方で示す。選択肢や例を並べたリストは、全項目が必須かどうかが分かるようにする。",
+      "check_ja": "リストか表がある文書で、前に導入の文の無いリスト・表（直前の文があっても、そのリスト・表の中身を名指ししていなければ導入の文に数えない）、リストの項目で後半を補う途中の文（「〜するには:」だけで止めた文など）、「A、B、C など」で終えた文の中の列挙、全部が必須か一部でよいかが分からない選択肢・例のリストが無いか（見出しの直後と、太字だけの行で作った見出しの代わりの直後に置いたリストは、DOC-08 と DOC-75 で見て、ここでは数えない。表は見出しの直後でも数える。番号付きの手順の導入は DOC-92 で見る）。リストも表も無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-lists-and-tables",
+          "quote": "We recommend introducing each list and table with a sentence that tells readers",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "Avoid ending a list with etc. or phrases like and so on",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "clear whether or not every item is required.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "Introduce a list with a complete sentence, not a partial one",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "etc. や and so on で終える決まり（出典では段落の中の列挙の節にある）を、日本語の文の中の列挙を「など」「等」で終えることに当てた。必須かどうかの決まりは、出典の箇条書きの欄（順序の無い選択肢・例の並び）に合わせて、選択肢・例のリストに当てた。見出しの直後のリストを数えないのは、出典がリストについて、見出しのほかに文脈が要らなければ導入の文を省いてよいとするため。表にはこの例外が無く、スクリーンリーダーが表を予告しないので完全な文で導入するよう求めるので、見出しの直後の表も数える。"
+    },
+    {
+      "id": "DOC-85",
+      "phase": "structure",
+      "statement_ja": "表は 2 次元のデータを示すのに最善の時だけ使い、頁の割付・コード・長い 1 次元の一覧には使わず、文の途中にも置かない。長い表や見出しが複数ある複雑な表は、分けることを考える。番号付きの手順の途中には、できる限り表を置かない。各項目が 3 つ以上の関係するデータを持つ時は、リストでなく表にする。",
+      "check_ja": "表かリストがある文書で、各項目が 3 つ以上の関係するデータを持つのにリストで書いた所、1 列だけの一覧や 1 行だけの表（調べものの文書で、同じ形の表と割付をそろえるための 1 行の表は除く）、割付やコードを並べるための表、文の途中に置いた表、分けられるのに分けていない見出しの行・列が複数ある複雑な表、手順の段の間に置いた表が無いか。表もリストも無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-tables",
+          "quote": "Use tables only to present two-dimensional data",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "If the table is long or complicated—for example, with multiple header rows or columns—consider",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "Avoid tables in the middle of a numbered procedure.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Don't use tables unless it's the best method to present your information.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "各項目が 3 つ以上の関係するデータを持つ時に表にする決まりは、style guide の Tables の頁（style/tables）の「List or table?」の表の本文による。引用は 4 件の上限に達しているので、ここには置かない。"
+    },
+    {
+      "id": "DOC-86",
+      "phase": "structure",
+      "statement_ja": "表の各列に意味のある短い見出しを付け、見出しは見た目でなく見出しの要素で示す。見出しは最初の行と列だけにする。HTML の表では、見出しのセルに必要に応じて scope を付ける。",
+      "check_ja": "表がある文書で、見出しの無い列・意味の分からない見出し、見出しの要素（HTML の th、Markdown の見出しの行）でなく太字だけの見出し、2 行目以降や 2 列目以降の見出し、HTML の表で行と列の両方に見出しがあるのに scope の無い見出しのセルが無いか（見出しの行・列が複数ある複雑な表は DOC-85 で見て、ここでは数えない）。表が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-lists-and-tables",
+          "quote": "Label each column with a meaningful header.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "Use the th element to semantically mark up headers in",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "Write concise headings.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Use table headings for the first column and the first row only. Use the",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の scope の属性の as appropriate を、行と列の両方に見出しがあって、見出しのセルがどちらを向くかが要素だけでは決まらない表に当てて読んだ。"
+    },
+    {
+      "id": "DOC-87",
+      "phase": "structure",
+      "statement_ja": "1 つの列のセルは同じ種類のデータにそろえ、セルに長い文を詰め込まない。セルを結合しない。",
+      "check_ja": "表がある文書で、種類の混ざった列（ほかの行が名前なのに 1 行だけ説明文など）、3 文以上（2 文を超える）が入ったセル、結合したセル（colspan・rowspan）が無いか。表が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-lists-and-tables",
+          "quote": "parallelism within individual columns",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "Don't merge cells.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-lists-and-tables",
+          "quote": "Avoid putting too much text into a table cell.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、セルが 2 文を超えるなら別の形が良くないかを考えるよう勧める。複数の段落のセルも認めるので、段落の数は数えず、文の数で 3 文以上を数える。"
+    },
+    {
+      "id": "DOC-88",
+      "phase": "structure",
+      "statement_ja": "表の行は論理の順に並べ、論理の順が無ければ文字の順に並べる。表はそれを参照する本文の近くに置き、近くに複数の表がある時は本文から番号で指す。近くに複数の表がある時は、表に番号つきの題（caption）を付ける。",
+      "check_ja": "表がある文書で、同じ区分の行が離れて並ぶ表、手順や時間の順がある中身なのにその順に並ばない表、参照する本文から離れた表、近くに複数の表があるのに本文がどの表かを示さない所と、表に番号つきの題が無い所が無いか。表が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-tables",
+          "quote": "Sort rows in a logical order, or alphabetically if there is no logical order.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "However, be sure to place the table adjacent to the text that refers to it.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-tables",
+          "quote": "When referring to the table from text, refer to it by its number—for example,",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-89",
+      "phase": "accessibility",
+      "statement_ja": "画面や文書の中の場所を「右側」「上記」「下の図」のような方向の語で案内しない。見つけにくい画面の要素は、名前（ラベル）か画面の画像で示し、文書の中の位置は「前の」「次の」や節・図の名前で示す。",
+      "check_ja": "画面・図・文書の中の場所を案内する所で、方向の語（右・左・上・下・上記・下記・下図など）で場所を示した所が無いか。「前の節」「次の表」のような前後の語は数えない。方向の語に名前を添えた所（「下の「〜」の節」）は数える。コードの区画の中の注記は数えない。場所の案内が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-accessibility",
+          "quote": "Don't use directional language to orient the reader, such as above , below ,",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "Don't use directional language to orient the reader",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は方向の語の代わりに earlier・preceding・following を勧める。日本語では「上記」「下記」が文書の中の位置を指す方向の語に当たるので数え、「前の」「次の」は数えない。コードの区画の中の注記はコードの一部で、本文の案内ではないので数えない（DOC-56 がコードの中の記号を数えないのと同じ扱い）。"
+    },
+    {
+      "id": "DOC-90",
+      "phase": "accessibility",
+      "statement_ja": "HTML では要素を本来の意味どおりに使い、独自の見た目の部品より標準の要素を使う。",
+      "check_ja": "HTML の文書で、リスト・段落・ボタンなどを見た目だけの要素（div と CSS など）で作った所が無いか（見出しの要素は DOC-75、表の見出しのセルは DOC-86、br で区切った段落は DOC-76 で見て、ここでは数えない）。HTML でなければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-accessibility",
+          "quote": "In HTML, use semantic",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-lists",
+          "quote": "To create multiple paragraphs, use the p element rather",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-91",
+      "phase": "writing",
+      "statement_ja": "例に、実在のドメイン・メールアドレス・人名・電話番号・IP アドレス・住所・プロジェクトの名前などの個人や組織を特定できる情報を使わず、文書用に予約された値を使う。必要なら、良い例と並べてしてはいけない例を示す。",
+      "check_ja": "例のある文書で、実在の個人・組織を指しうるドメイン・メールアドレス・電話番号・人名・IP アドレス・住所・プロジェクトの名前が例に使われていないか。してはいけない例の有無は勧めなので、合否には数えない。例が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-examples",
+          "quote": "Don't use real domain names, email addresses, or people's names in your examples.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-examples",
+          "quote": "When you need a generic domain name in an example, use example.com,",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "showing both a good example and an anti-example will benefit the reader.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-summary",
+          "quote": "Consider providing not only examples but also anti-examples.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-92",
+      "phase": "structure",
+      "statement_ja": "手順の前に完全な導入の文を置き、手順の段で後半を補う途中の文で導入しない。読み手に作業をさせる前に、なぜその作業をするのかを説明する。コマンドは「次を実行する」でなく、何をするかで紹介する。",
+      "check_ja": "手順かコマンドがある文書で、番号付きの手順・コマンドの前に導入の文が無い所、段で後半を補う途中の文で導入した所、見出しを繰り返すだけの導入の文、目的の書かれていない作業、何をするかを言わずに示したコマンドが無いか。導入と手順の間に注記を挟むのはよい。導入の文とコマンドの間に図やほかのコードの区画を挟んだ所は、直前に導入の文が無いと数える。コードの区画の中の雛形の手順と、見出しの直後に置いた手順は、ここでは数えない（見出しの直後の概要の段落は DOC-08 で見る）。手順もコマンドも無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-procedures",
+          "quote": "In most cases, introduce a procedure with an introductory sentence.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "Avoid using run the following command to introduce code. Instead, focus on what",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-two-large-docs",
+          "quote": "Before you ask your reader to perform a task, explain to them why they are",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-samples",
+          "quote": "In most cases, precede a code sample with an introductory sentence or paragraph",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、見出しで手順の中身が分かり、ほかの文脈が要らなければ導入の文を置かないとする。見出しの直後の手順はここでは数えず、DOC-08 の判定に任せる（DOC-08 はこの例外を持たない。DOC-08 の側の扱いは段 F で見直す）。出典の手順は番号つきの段の並び（a sequence of numbered steps）なので、コードの区画の中の雛形・表の行・番号の無い段落は手順の段に数えない。出典が導入と手順の間に挟んでよいとするのは注記の段落（a note paragraph）なので、それに限る。図やほかのコードの区画を挟むと、導入の文がどの区画を紹介しているかが読み取れなくなるので数える（試しの判定で割れたため）。コマンドの前に導入の文を置く決まりは、切り分け 2b の範囲の style guide の Code samples の頁（コードの例の前に導入の文か段落を置く）による。"
+    },
+    {
+      "id": "DOC-93",
+      "phase": "structure",
+      "statement_ja": "手順の段は完全な文で書き、構造と動詞の形をそろえる。1 段に 1 つの操作を書き、各段を動作の指示の文にする。",
+      "check_ja": "番号付きの手順がある文書で、句だけの段、形のそろわない段、1 段に別々の操作を詰めた段、指示でない段が無いか。同じ画面・同じ道具の中で続けて行う小さな操作（メニューを順に選ぶ、入力してから確定する）を 1 段にまとめた所は数えない。別の道具や場所での操作（clone してから設定の file に書く、起動してから依頼する）は別々の操作に数える。コードの区画の中の雛形と、表の行は手順に数えない。手順が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-procedures",
+          "quote": "Use parallel structure and consistent verb form.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "In general, use one step for each action.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-lists-and-tables",
+          "quote": "Consider starting all items in a numbered list with an imperative verb.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gtw-one-summary",
+          "quote": "Start numbered list items with imperative words.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "imperative verb で始める決まりを、日本語では各段の文を指示の形（「〜する」「〜を開く」）で書くことに当てた。日本語の動詞は文末に来るので、段の始めの語は数えない。出典の手順は番号つきの段の並び（a sequence of numbered steps）なので、コードの区画の中の雛形・表の行・番号の無い段落は手順の段に数えない。1 段にまとめてよい例外の元は、style guide の Procedures の頁の、メニューを > で順に選ぶ操作と、入力の後に Enter を押す操作の 2 つ。これを、同じ画面・同じ道具の中で続けて行う小さな操作に当てて読み、別の道具や場所での操作は別々に数える（試しの判定で、clone してから設定に書く・起動してから依頼する、のような段で割れたため）。"
+    },
+    {
+      "id": "DOC-94",
+      "phase": "structure",
+      "statement_ja": "準備に要る情報と前提は、作業の前に渡す。作業を終えるための段は最少にし、読み手の判断は一度に 1 つにする。同じ手順を繰り返し書かず、参照してリンクする。",
+      "check_ja": "番号付きの手順がある文書で、手順の後に初めて出る前提（要る道具・権限・その手順が要るかどうかの条件）、1 段で複数の判断を求める所、同じ手順の書き写しが無いか。他の場所へ貼るための雛形として明示した写しと、手順を短く言い直して元へリンクした所は、書き写しに数えない。地の文の中の単発の操作は手順に数えない。手順が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-procedures",
+          "quote": "Ensure that the reader has the information that they need in order to prepare for the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "Include as few steps as possible to complete the task. Limit interruptions in the path.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "Avoid repeating procedures. Instead, reference those procedures and link to",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "Focus on one reader decision at a time.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "他の場所へ貼るための雛形として明示した写しと、手順を短く言い直して元へリンクした所は、出典の「参照してリンクする」に当たるので書き写しに数えない。地の文の中の単発の操作は番号付きの手順でないので数えない（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-95",
+      "phase": "structure",
+      "statement_ja": "段の中では操作を先に書き、その結果と操作を選ぶ理由は後に書き、手順にキーボードの近道を書かない。複雑な段は、操作・コマンド・説明・出力・結果の順に書き、結果と出力は別の段落で説明する。",
+      "check_ja": "手順がある文書で、結果か操作を選ぶ理由が操作より先に来る段、順序の崩れた複雑な段、キーボードの近道を書いた段が無いか。次の段の中で前の段の結果に触れる形（「表示された〜で、〜する」）と、複雑な段で結果・出力を別の段落で説明した所は数えない（条件・目的を指示の前に書くかは DOC-58 で見て、ここでは数えない）。手順が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-procedures",
+          "quote": "State the action first and the result",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "To document a complex procedural step, use the following order:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "Don't include keyboard shortcuts.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-procedures",
+          "quote": "State the action first and the justification second.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、段の目的（goal）は操作の前に、操作を選ぶ理由（justification）は操作の後に書くと分けている。目的・条件の位置は DOC-58 で見る。結果の置き場は、出典が単純な段では操作と同じ段落に、複雑な段では別の段落に書くとし、次の段の中で結果に触れる例も勧めるので、結果が操作より先に来る所だけを数える。"
+    },
+    {
+      "id": "DOC-96",
+      "phase": "structure",
+      "statement_ja": "リンクは選んで置く。語の定義や短い説明で済むならその場に書き、同じ頁で同じ行き先へのリンクを繰り返さず、最も関係の深い頁・見出しにリンクする。",
+      "check_ja": "リンクがある文書で、1 文で済む説明のためのリンク、同じ行き先への繰り返しのリンク、関係の深い節でなく頁の先頭や遠い頁を指すリンクが無いか。別の頁の節へのリンク、長い頁で遠く離れた繰り返し（距離は表示した時の距離で見て、折りたたんだ部分は数えない）、手順と問題の解き方のように入口が複数ある所の繰り返しと、文書の一覧の表から同じ文書へのリンクは数えない（頁の末尾の節や footer は入口に数えない）（1 文を超える説明を既存の説明へリンクするかは DOC-74 で見る）。リンクが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-cross-references",
+          "quote": "Be selective about which links you include on a page.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "When possible, provide help in context rather than linking elsewhere.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "Provide the link once in the location where it",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "When you link, link to the most relevant page on a site. Link to the most",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "文書の一覧の表は、文書を探す入口として置くものなので、出典の「入口が複数ある所」に当てて数えない。繰り返しの距離は、読み手が見る表示の距離で見て、折りたたんだ部分は数えない（試しの判定で割れたため）。頁の末尾の節や footer は、読み手が本文を読み終えた後の補足の置き場で、別の入口ではないので、入口に数えない（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-97",
+      "phase": "accuracy",
+      "statement_ja": "他者の規格・製品・文書の内容（文・画像・コード・ロゴ）は写さず、言い換えて元へリンクする。読み手に要るのが数文の基本の説明だけなら、その場に書いてよい。",
+      "check_ja": "他者の規格・製品・文書の内容（仕様・動き・考え方）を説明する所で、他者の文・画像・コード・ロゴの写しが無いか、数文を超える説明に元へのリンクがあるか。製品名を挙げるだけの所、数文で済む基本の説明、自分たちが持つ資料の写しは数えない（1 文で済む説明をリンクにした所は DOC-96 で見る）。説明はあるが全部が数えない物に当たる時は pass にする。他者の内容を説明しなければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-cross-references",
+          "quote": "link rather than attempt to thoroughly document someone else",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-other-sources",
+          "quote": "Don't copy content from another source because it might violate copyright. Instead, paraphrase",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-other-sources",
+          "quote": "Unless you are sure that your company owns the assets, avoid copying from these sources:",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の a few sentences は、判定では 1 つの段落の中の 3 文までとし、離れた段落の文は合わせて数えない（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-98",
+      "phase": "writing",
+      "statement_ja": "リンクの文字は、前後を読まなくても行き先が分かる語（行き先の題か、行き先を説明する句）にし、「こちら」のような語にしない。リンクの文字はできる限り短くし、文全体や URL を原則としてリンクの文字にせず、かぎ括弧で囲まない。リンクの前後の句読点はリンクの外に置く。",
+      "check_ja": "リンクがある文書で、「こちら」「ここ」などのリンクの文字、文や段落の全体をリンクにした所、http(s) の URL をそのままリンクの文字にした所（利用規約などの法務の文書は除く）、かぎ括弧で囲んだリンクの文字、リンクの直前・直後の句読点をリンクの中に入れた所が無いか。行き先の file の名前や path をリンクの文字にした所は、行き先の名前として数えない。リンクが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-cross-references",
+          "quote": "Write link text that makes sense without the surrounding text.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "For your link text, use either the exact page title or a descriptive phrase, as",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "Keep link text short where possible.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "In general, don't use a URL as link text. Instead, use the page title or a",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "repo の文書では file の名前や path が行き先の題にあたるので、行き先の名前として数えない（試しの判定で割れたため）。出典の quotation marks の決まりを、日本語のかぎ括弧に当てた。"
+    },
+    {
+      "id": "DOC-99",
+      "phase": "writing",
+      "statement_ja": "リンクの文字は大事な語を先に置き、同じ文書で違う行き先に同じリンクの文字を使わない。コードの要素をリンクにする時は説明の語も含める。なぜその行き先を読むのかが分かるようにする。",
+      "check_ja": "リンクがある文書で、違う行き先に同じ文字のリンク、コードの名前だけのリンク、前後にも読む理由の無いリンクが無いか。コードの名前だけのリンクは、行き先が script・データ・図の元の file（.sh・.py・.json・.mmd など）で、リンクの文字がその名前だけのものを数える。行き先が文書（.md・.html）なら、コードの書体でも題として数えない。説明の語がリンクの外のすぐ前にあるだけのものも数える。説明の語を足すと同じ語の繰り返しになる所（リンクの文字が既に「〜の手順書」のように種類を言う所）は数えない。リンクが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-cross-references",
+          "quote": "Place important words at the beginning of the link text.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "Don't use the same link text in the same document for different target",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "include the description of the code element with the link text",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "Make sure that the surrounding context or the link text itself clearly",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の「コードの要素にリンクする時は説明の語も含める」を、repo の文書では行き先の file の種類で当てた。script・データの file は名前だけでは何かが分からないので数え、文書の file の名前は題として数えない（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-100",
+      "phase": "accessibility",
+      "statement_ja": "ダウンロード・メールを開く・同じ頁の節へ移るなど、予想外の動きのリンクはその旨（ダウンロードは file の種類も）を書く。リンクを新しいタブで開かせず、開かせる時は文字で断る。外部へのリンクであることをアイコンだけで示さず、目次などの案内から外部へのリンクはできる限り避け、置く時は外へ出ることを示す。",
+      "check_ja": "リンクがある文書で、断りの無いダウンロードのリンク（ブラウザが表示せず保存になる種類の file〈zip・pdf・office の文書・実行 file など〉。text の file は数えない）、断りの無いメールを開くリンク、同じ頁の節へのリンクと、元の頁と同じ題の節へのリンクで、そのことが分からないもの、断りの無い新しいタブの指定（target=\"_blank\" など）、アイコンだけの外部の印、外へ出ることを示さない目次からの外部へのリンクが無いか。リンクが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-cross-references",
+          "quote": "If a link goes to an unexpected destination or behaves in an unexpected way,",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "Don't force links to open in a new tab or window.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "Don't use an external link icon to indicate that the link goes to a different",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-cross-references",
+          "quote": "recommend against linking outside of the documentation set",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "ブラウザで表示される text の file（.md・.mmd・.json など）は保存にならないので、ダウンロードに数えない（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-101",
+      "phase": "structure",
+      "statement_ja": "文書の題は文書の主目的で書き、文書の組の中で頁ごとに固有にする。見出しは頁の中で固有にし、頁の題と同じ文言を見出しに繰り返さない。節の見出しは中身の種類で書き分け、作業の節は動作で、概念の節は名詞の句で書く。",
+      "check_ja": "題が主目的か中身の名前（何の手順・何の図・何の一覧か）を述べているか（README の題が repo の名前であるのは数えない。題の記号は DOC-102 で見る）。同じ文言の見出しが頁の中に 2 つ以上無いか、題と同じ見出しが無いか。作業の節の見出し（「手順」「〜の流れ」のように作業を名詞でまとめたものも作業の節に数える）が動作（「〜する」「〜を作る」）で、概念の節の見出しが名詞の句になっているか。同じ組の別の頁と同じ題が無いか（見出しが中身を述べるかは DOC-08 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-headings",
+          "quote": "Write document titles based on the primary purpose of the document.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "easier to jump between pages and sections of a page if the headings and titles are",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-headings",
+          "quote": "Avoid repeating the exact page title in a heading on the page.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-headings",
+          "quote": "Write section headings based on the type of content",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "README は repo の名前を題にするのが慣例なので、README の題が repo の名前であるのは数えない。題は、主目的のほか、何の手順・何の図かという中身の名前を述べていればよいとした（試しの判定で、生成された参照の頁の題で割れたため）。作業の見出しに動詞、概念の見出しに名詞の句という出典の書き分けを、日本語では「〜する」と「〜の仕組み」のような名詞の句に当てた。"
+    },
+    {
+      "id": "DOC-102",
+      "phase": "structure",
+      "statement_ja": "見出しの記号を少なくし、見出しにリンクとコードの要素を入れない。",
+      "check_ja": "見出しがある文書で、記号（コロン・括弧・かぎ括弧・スラッシュなど。対になる括弧は 1 組で 1 つと数え、見出しの頭の番号は除く）を 2 つ以上含む見出し、リンクを含む見出し、種類の名詞（「〜コマンド」「〜ファイル」）を添えずにコードの書体を入れた見出しが無いか。太字だけで作った見出しの代わりは DOC-75 で見て、ここでは数えない。見出しが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-headings",
+          "quote": "Punctuation can be a sign that your heading is too complicated.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-headings",
+          "quote": "A link can easily be confused as a style applied to the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-headings",
+          "quote": "Avoid code items in headings .",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は記号を簡素にすることを勧めるだけで数を示さないので、判定では 2 つ以上を数え、対の括弧は 1 つと数える（試しの判定で割れたため）。見出しの頭の番号は、日本語の章番号の慣習を採るので除く（disagreements に記録）。"
+    },
+    {
+      "id": "DOC-103",
+      "phase": "structure",
+      "statement_ja": "注記はできる限り多用せず、続けて並べない。補足の注記（Note の種類）には成功に必須でない情報だけを入れ、参照の案内・手順の段・予想される結果と、読み手を別の道へ導く別解を補足の注記にしない。",
+      "check_ja": "注記（「注:」「注意:」「Note」などの印を付けた段落・ブロック。引用のブロックで書いたものを含む）がある文書で、続けて並んだ注記、作業の成功に要る情報を入れた補足の注記と、参照の案内・手順の段・予想される結果・別の道へ導く別解を書いた補足の注記（「注:」「Note」の種類。「注意:」「警告:」は除く）が無いか（別解を並べたこと自体は DOC-73、括弧書きは DOC-66、前提を作業の前に渡すかは DOC-94 で見る）。注記が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-notices",
+          "quote": "Where possible, avoid grouping two or more notices together.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-notices",
+          "quote": "Provides information that is useful but not critical to the reader.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-104",
+      "phase": "structure",
+      "statement_ja": "新しい語が多い文書では、語の定義を用語集にまとめる。",
+      "check_ja": "新しく定義する語のうち、定義した節の外の節でも使われ、そこで定義を探して前の節へ戻る必要がある語が複数ある文書で、定義をまとめた用語集（用語の節）があるか（初出の定義は DOC-11、概要文書の用語の章は DOC-06 で見る）。そうした語が 1 つ以下なら N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-words",
+          "quote": "If your document is introducing many terms, collect the definitions into a glossary.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の many terms を、定義した節の外でも使われ、読み手が定義を探して戻る必要がある語が複数あること、と読み替えた（試しの判定で、「多い」の線で割れたため）。"
+    },
+    {
+      "id": "DOC-105",
+      "phase": "plan",
+      "statement_ja": "範囲外には、読み手がその文書で扱うと考えそうな話題だけを書く。",
+      "check_ja": "範囲外（「範囲外」「扱わない」「保証しないもの」「担当しないこと」のように、扱わないと明示した話題）を書いた文書で、読み手がその文書で扱うと考えそうにない話題を範囲外に並べた所が無いか（範囲と範囲外を書くかは DOC-02 で見る）。範囲外が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-one-documents",
+          "quote": "The non-scope should only include information that users would reasonably expect the document to cover.",
           "quote_kind": "verbatim"
         }
       ]
@@ -2501,9 +3390,10 @@
     {
       "topic": "目次を置くか",
       "positions_ja": "docs-writer は目次を消す。Microsoft の Scannable content は長い文書に目次と節への link を勧める。",
-      "resolution_ja": "一律の規則にしない。長い文書は情報を少しずつ開示し（DOC-09）、目次はその手段の 1 つとして使ってよい。",
+      "resolution_ja": "一律の規則にしない。長い文書は情報を少しずつ開示し（DOC-09）、目次はその手段の 1 つとして使ってよい。 DOC-74 は、第 2 階層の節が 5 つ以上ある文書に、目次か道案内のまとめのどちらかを求める（目次だけを一律に求めない）。",
       "viewpoints": [
-        "DOC-09"
+        "DOC-09",
+        "DOC-74"
       ]
     },
     {
@@ -2544,6 +3434,46 @@
       "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
       "viewpoints": [
         "DOC-78"
+      ]
+    },
+    {
+      "topic": "リストの項目の形をそろえること（DOC-83）と、並列と同じ形の文の並びを減らす文体の決まり",
+      "positions_ja": "DOC-83 は 1 つのリストの項目を同じ文の形にそろえることを勧める（Google style guide・Technical Writing）。散文の文体の決まりには、並列と同じ形の文の並び（リズムの揃い）を減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-83"
+      ]
+    },
+    {
+      "topic": "手順の段の形をそろえること（DOC-93）と、同じ形の文の並びを減らす文体の決まり",
+      "positions_ja": "DOC-93 は手順の段を完全な文で書き、構造と動詞の形をそろえることを勧める（Google style guide）。散文の文体の決まりには、同じ形の文の並び（リズムの揃い）と箇条書きを減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-93"
+      ]
+    },
+    {
+      "topic": "概念の説明と手順を交互に置くか",
+      "positions_ja": "Technical Writing Two の Organizing large documents は、概念の説明と実際の手順を交互に置くと読み手が学びやすいとする。DOC-05 は、文書の種類（学習・手順・調べもの・説明）の境界をまたいだりぼかしたりしない。",
+      "resolution_ja": "DOC-05 を採る。種類を混ぜると、読み手が今どの種類の文書を読んでいるかが分からなくなるため。概念の説明が要る時は、説明の文書へのリンクで補う。交互に置く指針は観点にしない。",
+      "viewpoints": [
+        "DOC-05"
+      ]
+    },
+    {
+      "topic": "見出しに番号を付けるか（DOC-102）",
+      "positions_ja": "style guide の Headings and titles は、節の順序を見出しの番号で示さない。日本語の技術文書では、章や節の見出しに番号（1. 概要、2.1 構成）を付ける慣習が広く使われている。",
+      "resolution_ja": "日本語の章番号の慣習を採り、見出しの番号を禁じない。日本語の文書では番号で節を指して参照する使い方が定着しており、番号を消すと既存の参照が切れるため。DOC-102 は見出しの頭の番号を記号に数えない。",
+      "viewpoints": [
+        "DOC-102"
+      ]
+    },
+    {
+      "topic": "3 つ以上のデータを持つ項目を表にすること（DOC-85）と、並列と箇条書きを減らす文体の決まり",
+      "positions_ja": "DOC-85 は、各項目が 3 つ以上の関係するデータを持つ時は、リストでなく表にすることを勧める（Google style guide）。散文の文体の決まりには、並列と箇条書きの形を減点するものがある。",
+      "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
+      "viewpoints": [
+        "DOC-85"
       ]
     }
   ],

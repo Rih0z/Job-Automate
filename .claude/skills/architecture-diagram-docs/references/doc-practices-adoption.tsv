@@ -14,8 +14,8 @@ DOC-58	style/excessive-claims	adopted	DOC-51	「規格への準拠の主張」�
 DOC-59	style/prescriptive-documentation	adopted	DOC-52	
 DOC-70	tech-writing/one/audience	adopted	DOC-67	
 DOC-71	tech-writing/one/audience	adopted	DOC-67	
-DOC-73	tech-writing/one/short-sentences	adopted	DOC-63	
-DOC-100	style/paragraph-structure tech-writing/one/paragraphs	adopted	DOC-64	
+DOC-73	tech-writing/one/lists-and-tables tech-writing/one/short-sentences tech-writing/one/summary	adopted	DOC-63	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
+DOC-100	style/paragraph-structure tech-writing/one/paragraphs tech-writing/one/summary	adopted	DOC-64	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
 DOC-101	style/paragraph-structure tech-writing/one/paragraphs	adopted	DOC-64	
 DOC-102	tech-writing/one/paragraphs	adopted	DOC-64	
 DOC-103	style/translation tech-writing/one/short-sentences	adopted	DOC-57	
@@ -23,45 +23,45 @@ DOC-104	style/tone	adopted	DOC-57 DOC-62	ぶつ切りの文は DOC-62 に、文�
 DOC-105	style/tone	adopted	DOC-62	
 DOC-106	style/tone	adopted	DOC-62	
 DOC-107	tech-writing/one/short-sentences	adopted	DOC-65	
-DOC-108	tech-writing/one/short-sentences	adopted	DOC-65	
+DOC-108	tech-writing/one/short-sentences tech-writing/one/summary	adopted	DOC-65	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
 DOC-110	style/translation	adopted	DOC-65	
 DOC-111	style/translation	adopted	DOC-61	
 DOC-112	style/parentheses	adopted	DOC-66	
-DOC-114	style/abbreviations tech-writing/one/words	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-114	style/abbreviations tech-writing/one/words	adopted	DOC-56	切り分け 2a の前試しで、4 本目の文書に当たった（広げて核に入れた）
 DOC-115	tech-writing/one/words	adopted	DOC-55	
 DOC-116	style/abbreviations	adopted	DOC-56	
 DOC-117	style/abbreviations	adopted	DOC-56	
-DOC-119	style/abbreviations	adopted	DOC-55	
+DOC-119	style/abbreviations style/headings	adopted	DOC-55	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
 DOC-120	style/abbreviations	adopted	DOC-56	
 DOC-123	style/translation	adopted	DOC-72	
 DOC-139	tech-writing/accessibility/self-study/editing-accessibility	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-143	style/paragraph-structure	adopted	DOC-76	
 DOC-144	style/paragraph-structure	adopted	DOC-76	
-DOC-152	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-152	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-153	tech-writing/accessibility/self-study/inclusive-language	adopted	DOC-53	
-DOC-154	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-155	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-156	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-154	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-155	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-156	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-157	style/inclusive-documentation	adopted	DOC-53	
 DOC-158	style/inclusive-documentation style/tone	adopted	DOC-53	
 DOC-159	style/inclusive-documentation	adopted	DOC-53	
-DOC-160	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、初出で括弧に入れて触れる・コードの書体で示すという中身は、DOC-53・79 の check_ja の例外として使っている
-DOC-164	style/inclusive-documentation style/translation	not_adopted		(g) 未検証: 試しの 3 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-160	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、初出で括弧に入れて触れる・コードの書体で示すという中身は、DOC-53・79 の check_ja の例外として使っている
+DOC-164	style/inclusive-documentation style/translation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-167	style/translation	adopted	DOC-71	
 DOC-177	tech-writing/two/editing	adopted	DOC-70	
 DOC-183	style/translation	adopted	DOC-70	
 DOC-192	style/translation	adopted	DOC-69	
-DOC-236	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-236	tech-writing/two/editing tech-writing/two/summary	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-245	style/tone tech-writing/one/clear-sentences	not_adopted		(i) 判定できるかが文書で割れた
 DOC-246	style/tone tech-writing/two/editing	adopted	DOC-54	
 DOC-247	style/anthropomorphism	adopted	DOC-54	
 DOC-249	style/tone	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-250	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
-DOC-251	style/tone tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-251	style/tone tech-writing/two/editing tech-writing/two/summary	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-252	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-253	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-254	style/tone tech-writing/accessibility/self-study/editing-accessibility tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
-DOC-270	style/prescriptive-documentation	adopted	DOC-73	
+DOC-270	style/prescriptive-documentation style/procedures	adopted	DOC-73	切り分け 1 で DOC-73 として採った。切り分け 2a で style/procedures の「同じ作業の複数の手順」の決まり（分けて書く）を DOC-73 に足した
 DOC-271	style/prescriptive-documentation	adopted	DOC-73	
 DOC-277	style/timeless-documentation	adopted	DOC-68	
 DOC-278	style/future style/timeless-documentation	adopted	DOC-68	
@@ -71,9 +71,9 @@ DOC-284	style/sentence-structure style/translation tech-writing/two/editing	adop
 DOC-285	style/translation	adopted	DOC-59	
 DOC-286	style/translation	adopted	DOC-59	
 DOC-287	style/translation	adopted	DOC-61	
-DOC-303	style/translation	adopted	DOC-69	
+DOC-303	style/cross-references style/translation	adopted	DOC-69	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
 DOC-310	tech-writing/one/words	adopted	DOC-74	
-DOC-311	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-74	「迷わないための道案内」の部分は範囲外の頁（two/large-docs）だけが支えるので外した。背景の資料へのリンクの部分を DOC-74 に入れた
+DOC-311	tech-writing/accessibility/self-study/editing-accessibility tech-writing/two/large-docs	adopted	DOC-74	背景の資料へのリンクの部分を、切り分け 1 で DOC-74 に入れた。「迷わないための道案内」の部分は、切り分け 2a で two/large-docs が範囲に入ったので、DOC-74 に足した（目次・関連する資料・次に読むもの）
 DOC-312	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-75	
 DOC-313	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-75	
 -	style/tone	adopted	DOC-77	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
@@ -81,8 +81,117 @@ DOC-313	tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-
 -	style/inclusive-documentation	adopted	DOC-79	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
 -	style/abbreviations	not_adopted		(a) 英語に固有: 略語を動詞として使わない決まり。日本語の「〜する」で動詞にする用法は語の作り方が違い、当てはめの根拠が出典に無い
 -	style/tone	not_adopted		(a) 英語に固有: please を多用しない決まり。日本語の敬語（「〜してください」）は扱いが違い、当てはめの根拠が出典に無い
--	tech-writing/one/words	not_adopted		(g) 未検証: 新しい語が多い文書では定義を用語集にまとめる指針。案にして試しの 3 本に当てたが、どれも新しく定義する語が少なく N/A だった。用語の多い文書で試せた時に足す（アーキテクチャの概要文書の用語の章は DOC-06 が受け持つ）
+G-1	tech-writing/one/words	adopted	DOC-104	切り分け 2a の前試しで、4 本目の文書に当たった（仮の id G-1）
 -	tech-writing/two/editing style/translation	not_adopted		(a) 英語に固有: 読み手を you で呼び、the user・we を使わない決まり。日本語の文書は二人称の代名詞を省くのが普通で、当てはめの根拠が出典に無い
 -	style/translation	not_adopted		(c) 指針を持たない: 句読点を「適切に」使うとだけ書き、日本語に当てはめられる具体的な指針が本文に無い。日本語の句読点はその repo の文体の決まりに任せる
 -	tech-writing/one/words	not_adopted		(a) 英語の文書の書式に固有: 略語の初出を太字にする決まり（style-abbreviations は斜体とし、出典どうしでも割れる）。文字の装飾は文の層の観点にしない
--	style/inclusive-documentation	not_adopted		(g) 未検証: 高齢の人について書く時は、年齢を関係する時だけ書き、年齢の層を一括りにする言い方を避ける指針。試しの 3 本に高齢の人について書いた所が無く、当てられない。その記述を持つ文書で試せた時に足す
+-	style/inclusive-documentation	not_adopted		(g) 未検証: 高齢の人について書く時は、年齢を関係する時だけ書き、年齢の層を一括りにする言い方を避ける指針。試しの 4 本に高齢の人について書いた所が無く、当てられない。その記述を持つ文書で試せた時に足す
+DOC-62	tech-writing/two/large-docs tech-writing/two/summary	not_adopted		(i) 判定できるかが文書で割れた
+DOC-63	tech-writing/two/large-docs	adopted	DOC-80	
+DOC-64	tech-writing/two/large-docs	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-65	tech-writing/one/documents tech-writing/two/large-docs	adopted	DOC-81	
+DOC-66	tech-writing/two/large-docs	adopted	DOC-92	
+DOC-67	tech-writing/two/large-docs	not_adopted		(b) 既存の観点と同じ: 核 DOC-09 と同じ決まり
+DOC-68	tech-writing/two/large-docs	not_adopted		(b) 既存の観点と同じ: 核 DOC-09 と同じ決まり
+DOC-69	tech-writing/one/documents	adopted	DOC-82	
+DOC-74	style/accessibility tech-writing/two/large-docs	not_adopted		(b) 既存の観点と同じ: 核 DOC-64 と同じ決まり
+DOC-75	tech-writing/two/large-docs	adopted	DOC-80	
+DOC-76	style/lists tech-writing/one/lists-and-tables tech-writing/one/summary	adopted	DOC-83	
+DOC-77	style/procedures	adopted	DOC-93	
+DOC-78	style/lists	adopted	DOC-83	
+DOC-79	style/lists	adopted	DOC-84	
+DOC-80	style/lists	adopted	DOC-83	
+DOC-81	style/lists	not_adopted		(d) 文書でない対象: 番号を手で振るかは書く道具の操作で、表示される文書からは判定できない
+DOC-82	style/lists	adopted	DOC-84	
+DOC-83	style/lists style/tables tech-writing/one/lists-and-tables	adopted	DOC-84	
+DOC-86	style/procedures	adopted	DOC-92	
+DOC-89	style/accessibility style/tables	adopted	DOC-85	
+DOC-90	style/tables tech-writing/one/lists-and-tables	adopted	DOC-86	
+DOC-91	tech-writing/one/lists-and-tables	adopted	DOC-87	
+DOC-92	style/accessibility style/tables	adopted	DOC-86	
+DOC-93	style/accessibility style/tables	adopted	DOC-87	
+DOC-94	style/tables	adopted	DOC-88	
+DOC-95	style/tables	adopted	DOC-85	
+DOC-96	style/tables	adopted	DOC-88	
+DOC-97	style/tables	adopted	DOC-88	
+DOC-98	style/accessibility style/tables	adopted	DOC-85	
+DOC-99	style/tables	not_adopted		(d) 文書でない対象: 表を画面の幅に合わせて崩れない作りにするのは、表示する site の CSS の決まり
+DOC-113	style/footnotes style/tables	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった（参照の記号のある脚注が無い）。その要素を持つ文書で試せた時に足す。脚注を使う時の書き方（上付きの番号で頁の末尾に置く、表の脚注は表の直後に置く）も同じ理由で足さない
+DOC-124	style/accessibility style/tables	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-128	style/accessibility style/procedures	adopted	DOC-89	
+DOC-138	style/cross-references	not_adopted		(i) 判定できるかが文書で割れた
+DOC-141	style/accessibility style/lists	adopted	DOC-90	
+DOC-161	style/examples	adopted	DOC-91	
+DOC-162	style/examples	adopted	DOC-91	
+DOC-165	style/examples	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-166	style/examples	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-201	tech-writing/two/sample-code tech-writing/two/summary	adopted	DOC-91	
+DOC-219	style/code-syntax style/procedures	adopted	DOC-92	
+DOC-255	tech-writing/two/llms	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-256	tech-writing/two/llms	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+DOC-257	style/procedures	adopted	DOC-93	
+DOC-258	tech-writing/one/lists-and-tables tech-writing/one/summary	adopted	DOC-93	
+DOC-259	style/procedures	not_adopted		(b) 既存の観点と同じ: 核 DOC-58 と同じ決まり
+DOC-260	style/procedures	not_adopted		(b) 既存の観点と同じ: 核 DOC-58 と同じ決まり
+DOC-261	style/procedures	adopted	DOC-95	
+DOC-262	style/notices style/procedures	adopted	DOC-94	
+DOC-263	style/procedures	not_adopted		(g) 未検証: 任意の段に段の頭で「任意:」の印を付け、一部の読み手だけの節は見出しの頭に印を付ける指針。試しの 4 本に任意の段・節が無く、確認の当て直し（round 9）で 4 本とも N/A だった。その要素を持つ文書で試せた時に足す
+DOC-264	style/procedures	adopted	DOC-94	
+DOC-265	style/procedures	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、1 段の手順を 1 項目で書いてよいという中身は、DOC-83 の check_ja の例外として使っている
+DOC-266	style/procedures	adopted	DOC-95	
+DOC-267	style/procedures	adopted	DOC-95	
+DOC-268	style/procedures	adopted	DOC-94	
+DOC-274	style/procedures	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-275	style/procedures	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、Enter を同じ段に含めるという中身は、DOC-93 の adaptation_ja の例外の元として使っている
+DOC-289	style/cross-references	adopted	DOC-96	
+DOC-290	style/cross-references	adopted	DOC-96	
+DOC-291	style/cross-references style/other-sources	adopted	DOC-97	
+DOC-292	style/cross-references	adopted	DOC-96	
+DOC-294	style/cross-references	adopted	DOC-96	
+DOC-295	style/accessibility style/cross-references style/link-text	adopted	DOC-98	
+DOC-296	style/cross-references	adopted	DOC-98	
+DOC-297	style/cross-references	adopted	DOC-99	
+DOC-298	style/cross-references	adopted	DOC-99	
+DOC-299	style/cross-references	adopted	DOC-98	
+DOC-300	style/code-in-text style/cross-references	adopted	DOC-98	
+DOC-301	style/cross-references	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
+DOC-302	style/cross-references	adopted	DOC-99	
+DOC-304	style/cross-references	adopted	DOC-99	
+DOC-305	style/accessibility style/cross-references style/link-text	adopted	DOC-100	
+DOC-306	style/cross-references	adopted	DOC-100	
+DOC-307	style/cross-references	adopted	DOC-100	
+DOC-308	style/cross-references	adopted	DOC-100	目次からの外部へのリンクは、できる限り避け、置く時は外へ出ることを示す（DOC-100）
+DOC-314	style/accessibility style/headings	adopted	DOC-75	
+DOC-315	style/headings	adopted	DOC-101	
+DOC-316	style/accessibility style/headings	adopted	DOC-101	
+DOC-318	style/headings	adopted	DOC-102	
+DOC-319	style/headings	adopted	DOC-102	
+DOC-320	style/headings	adopted	DOC-102	
+DOC-321	style/headings	not_adopted		(g) 未検証: 任意の段に段の頭で「任意:」の印を付け、一部の読み手だけの節は見出しの頭に印を付ける指針。試しの 4 本に任意の段・節が無く、確認の当て直し（round 9）で 4 本とも N/A だった。その要素を持つ文書で試せた時に足す
+DOC-324	style/notices	adopted	DOC-103	
+DOC-325	style/notices	adopted	DOC-103	
+-	style/notices	not_adopted		(g) 未検証: 注意（Caution）と警告（Warning）を危険の度合い（取り消せない操作か）で分ける指針。試しの 4 本に注意・警告が無く当てられない。その要素を持つ文書で試せた時に足す
+-	tech-writing/one/documents	adopted	DOC-105	成果物レビューで、範囲外の書き方の指針を落としていたと分かった。DOC-02 は変えないので新しい観点にした
+-	style/cross-references	not_adopted		(d) 文書でない対象: リンクの文字に下線を引く・訪問済みのリンクの色を変える指針。文書でなく表示する site の書式（CSS）の決まり
+-	style/tables	adopted	DOC-85	各項目が 3 つ以上の関係するデータを持つ時は表にする指針。成果物レビュー 4 回目で、DOC-85 と向きが逆で同じではないと分かったので、DOC-85 に足した
+-	style/tables	not_adopted		(g) 未検証: できる限り表へリンクせず、表の番号で指す指針。DOC-88 は近くに複数の表がある時に番号で指すことだけを持ち、表へのリンクの部分は持たない。試しの 4 本に表へのリンクが無く当てられない。その要素を持つ文書で試せた時に足す
+-	tech-writing/two/summary	not_adopted		(e) 範囲外（2b に回す）: サンプルコードを正確・明快・短く、注釈つきにする、難しさに幅のある例を示す指針。サンプルコードは切り分け 2b（tech-writing/two/sample-code）で扱う
+-	style/headings	adopted	DOC-101	成果物レビューで落としていたと分かった 2 つ（節の見出しを中身の種類で書き分ける、文書の組の中で頁の題を固有にする）を DOC-101 に足した
+-	style/examples	not_adopted		(g) 未検証: 例の人物に Alice・Bob を使うのは、それを使う仕様を指す時だけにする指針と、例のメールアドレスに人名・製品名・作った名前を使わない指針。試しの 4 本に例の人物とメールアドレスが無く当てられない
+-	style/notices	not_adopted		(g) 未検証: 成功（Success）の注記は動きのある内容だけで使う指針。試しの 4 本に成功の注記が無く当てられない
+-	style/cross-references	not_adopted		(a) 英語に固有: リンクにしない参照で、作品全体をイタリックで示す指針。イタリックは日本語の書式に無い
+-	style/cross-references	not_adopted		(e) 範囲外（段 D に回す）: リンクにしない参照で、節の名前を引用符で示す指針。日本語ではかぎ括弧に当たるが、リンクでない参照の表記は文体の決まり（stop-ai-slop-jp の段 D）で扱う
+-	style/headings	not_adopted		(b) 既存の観点と同じ: 節の組を「次の節」と呼び、「この節」「これらの節」のような曖昧な指示語を使わない指針。核 DOC-12（曖昧な指示語を避ける）と同じ
+-	style/procedures	adopted	DOC-95	成果物レビューで落としていたと分かった 2 つ（理由は操作の後、結果は操作と同じ段）を DOC-95 に足した
+-	style/tables	adopted	DOC-86 DOC-88	成果物レビューで落としていたと分かった 2 つ（scope の属性を DOC-86、表の番号つきの題を DOC-88）に足した
+-	tech-writing/two/llms	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（LLM への指示の出し方〈役割・読み手・文書の種類・目的・文体・制約を書く、部分を渡す、繰り返して直す、校正・文体・論理の点検・形式の変換・要約を頼む〉の 20 件。棚卸しで数えた）
+-	tech-writing/two/summary	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（LLM に詳しい指示を出す・直させる・要約させる、の 3 件。two/llms の頁のまとめ）
+-	tech-writing/one/documents	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（冒頭の要点の頁を何度も直す）
+-	tech-writing/one/documents	not_adopted		(b) 既存の観点と同じ: 読み手の宣言に前に読むべき資料を添える（核 DOC-02 の冒頭の読み手と DOC-74 の背景の資料へのリンク）、読み手の要るものから文書を組み立てる（核 DOC-67）
+-	tech-writing/one/lists-and-tables style/tables	not_adopted		(b) 既存の観点と同じ: 導入の文に「次の」を入れ、表の位置を「次の表」「前の表」で示す勧め。出典も必須としない勧めで、核 DOC-84 の導入の文と DOC-89 の前後の語で足りる
+-	style/lists style/procedures	not_adopted		(d) 文書でない対象: 入れ子のリストと下位の段の番号を小文字のアルファベット・ローマ数字にする指針。番号の形は表示の CSS が決める
+-	style/tables style/notices	not_adopted		(d) 文書でない対象: table の要素に書式を足さない、注記に site の標準の見た目（HTML の aside など）を使う、の 2 つ。表示する site の CSS と部品の決まり
+-	style/procedures	not_adopted		(b) 既存の観点と同じ: 下位の段を持つ段は導入の文のように書く（核 DOC-92）、「〜するには」の形が任意に読める時は「目的: 操作」の形にする（核 DOC-58 の目的を指示の前に書くこと。任意の印の指針は (g) で未検証）
+-	style/notices	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（注記にするか迷う時は、まず本文で書いてから決める）
+-	style/examples	not_adopted		(a) 英語に固有: 例の人物の姓を名の後の頭文字（Quinn N.）で書く指針。英語の人名の書き方の決まり
+-	style/notices	not_adopted		(b) 既存の観点と同じ: 前の文を言い直すだけの情報を注記にしない指針。言い直しは削れる情報として核 DOC-65 で数える

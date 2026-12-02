@@ -19,6 +19,7 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 - 既存ファイルを更新する際も、意図せず固有名詞が混入していないか確認する（コミット前に企業名・製品名で grep する等）
 - 該当する社内知見・非公開プロジェクトの情報が必要な場合は、このリポジトリでなく非公開のリポジトリ/ドキュメントで管理する
 - **端末ローカルの監査・テスト対象**（例外） <!-- KH-0013 -->: 実在のリポジトリを監査・テストの対象にする時は、gitignore した `.claude/local-targets.json`（形は `.claude/local-targets.example.json`）にだけ書き、公開側には置き場と決まりだけを書く。ファイルが無い・対象が無い環境では推測せず利用者に聞く。対象の一覧は `python .claude/hooks/local_targets.py list`。例外にした理由: 観点を実際のリポジトリで確かめて直すには対象が要るが、公開リポジトリには業務のリポジトリの名前を書けず、指示だけでは混入を防げなかった（経緯は CR-74・CR-80）。そのため git の pre-push hook（`.claude/hooks/git-pre-push-local-targets.sh`、状態は `local_targets.py hook-status`）が名前の混入を止める。`--no-verify`・`core.hooksPath` の変更で hook を飛ばさない。
+- **端末ローカルの対象への反映** <!-- KH-0021 -->: 課題を終えた時と、ベストプラクティス・移植できる要素（`.claude/skills/`・`.claude/hooks/`・`.claude/agents/`）を変えて commit した時は、上の local-targets の各対象（git のルートごと）へ反映し、対象で commit・push する。対象の CLAUDE.md の決まりに従い、対象の未 commit の変更には触れず自分が変えたパスだけを commit し、fast-forward でない push は止めて判断項目にする。反映したら `python .claude/hooks/local_propagation.py record` で gitignore した `.claude/local-propagation.json` に記録する（当てはまらない時も、何を見て判断したかを理由に書いて記録）。記録が無いまま session を終えようとした時に止める Stop の hook（`stop-local-propagation-gate.sh`）と、前からある未反映を知らせる SessionStart の hook は用意済みで、settings.json への登録は、対象ごとの反映の手順が決まるまで保留している（CR-102。それまでは決まりと `status` で守る）。状態は `python .claude/hooks/local_propagation.py status --root .`。理由: 対象を監査・テストの対象として登録しただけでは、こちらの改善が対象へ届かず、漏れに誰も気づかなかった（CR-102）。
 
 ---
 
