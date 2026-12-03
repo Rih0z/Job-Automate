@@ -403,5 +403,385 @@ class Hook(unittest.TestCase):
             self.assertTrue(any("hook-skill-review-gate.sh" in c for c in cmds), event)
 
 
+# ---- CR-91 (c): 単独の commit・push を担当分に絞る（設計 .tmp/plans/2026-12-02-pretooluse-own-share.md のテスト戦略 B・C）
+FAKE_NARROW_GATE = """import sys, time, pathlib
+root = pathlib.Path(__file__).resolve().parents[4]
+with open(root / "gate-args.txt", "a", encoding="utf-8") as f:
+    f.write(" ".join(sys.argv[1:]) + "\\n")
+if "--githooks-status" in sys.argv[1:]:
+    st = root / "githooks-status.txt"
+    sys.exit(int(st.read_text().strip()) if st.exists() else 1)
+if (root / "gate-sleep.txt").exists():
+    time.sleep(float((root / "gate-sleep.txt").read_text().strip()))
+code = int((root / "gate-exit.txt").read_text().strip())
+if code == 1:
+    bad = root / "gate-bad.txt"
+    names = bad.read_text(encoding="utf-8").split() if bad.exists() else ["slide-x"]
+    for n in names:
+        print("NEEDS_REVIEW: %s STALE" % n)
+    print("PASS=3 BASELINE_DEBT=0 NEEDS_REVIEW=%d" % len(names))
+sys.exit(code)
+"""
+SCRIPTS_REL = os.path.join(".claude", "skills", "review-skill", "scripts")
+REAL_SCRIPTS = os.path.join(REPO, SCRIPTS_REL)
+
+
+def hook_source():
+    """被試験の hook。SKILL_REVIEW_HOOK_PATH（写し）があればそれ、無ければ本物。"""
+    return os.path.join(REPO, HOOK) if not os.path.isabs(HOOK) else HOOK
+
+
+class NarrowBase(unittest.TestCase):
+    """hook の写しと skill_review_narrow.py を一時ディレクトリに並べ、偽の gate と本物の skill_review_scope.py を持つ一時リポジトリで動かす。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = self.tmp.name
+        self.root = os.path.join(base, "repo")
+        self.hookdir = os.path.join(base, "hooks")
+        os.makedirs(self.hookdir)
+        shutil.copy(hook_source(), os.path.join(self.hookdir, "pre-git-skill-review-gate.sh"))
+        shutil.copy(os.path.join(HERE, "skill_review_narrow.py"), os.path.join(self.hookdir, "skill_review_narrow.py"))
+        self.make_repo()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def make_repo(self):
+        os.makedirs(os.path.join(self.root, SCRIPTS_REL))
+        self.write(os.path.join(SCRIPTS_REL, "skill_review_gate.py"), FAKE_NARROW_GATE)
+        shutil.copy(os.path.join(REAL_SCRIPTS, "skill_review_scope.py"), os.path.join(self.root, SCRIPTS_REL, "skill_review_scope.py"))
+        self.git("init", "-q")
+        self.git("config", "user.email", "t@example.invalid")
+        self.git("config", "user.name", "t")
+        self.git("config", "core.autocrlf", "false")
+        self.write(".gitignore", "gate-*.txt\ngithooks-status.txt\n")
+        self.write("README.md", "base\n")
+        self.write(".claude/skills/foo/SKILL.md", "base\n")
+        self.write(".claude/skills/slide-x/SKILL.md", "base\n")
+        self.write(".claude/skills/_shared/anthropic-best-practices.json", "{}\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "base")
+        self.set_full(1)
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd or self.root, check=True, capture_output=True)
+
+    def write(self, rel, text):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    def set_full(self, code, bad=None, sleep=None):
+        self.write("gate-exit.txt", str(code))
+        if bad is not None:
+            self.write("gate-bad.txt", " ".join(bad))
+        sp = os.path.join(self.root, "gate-sleep.txt")
+        if sleep is None:
+            if os.path.exists(sp):
+                os.remove(sp)
+        else:
+            self.write("gate-sleep.txt", str(sleep))
+
+    def gate_calls(self):
+        p = os.path.join(self.root, "gate-args.txt")
+        if not os.path.exists(p):
+            return []
+        with open(p, encoding="utf-8") as f:
+            return [l for l in f.read().splitlines() if "--githooks-status" not in l]
+
+    def run_hook(self, command, tool="Bash", cwd="ROOT", timeout_sec="60", env_extra=None):  # 設計 B: 負荷で時間切れに変わらないよう 60 秒
+        payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": command}}
+        if cwd == "ROOT":
+            payload["cwd"] = self.root
+        elif cwd is not None:
+            payload["cwd"] = cwd
+        env = dict(os.environ, SKILL_REVIEW_REPO_ROOT=self.root, SKILL_REVIEW_TIMEOUT_SEC=timeout_sec)
+        env.update(env_extra or {})
+        p = subprocess.run([BASH, os.path.join(self.hookdir, "pre-git-skill-review-gate.sh")], input=json.dumps(payload),
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=REPO)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout.strip()
+
+    def allow_note(self, out):
+        self.assertTrue(out, "通知が無い（無音）")
+        data = json.loads(out)
+        self.assertNotIn("hookSpecificOutput", data, out)
+        return data["systemMessage"]
+
+    def deny_reason(self, out):
+        self.assertTrue(out, "deny が無い（無音）")
+        hso = json.loads(out).get("hookSpecificOutput")
+        self.assertIsNotNone(hso, out)
+        self.assertEqual(hso["permissionDecision"], "deny")
+        return hso["permissionDecisionReason"]
+
+    def stage_foo(self, text="changed\n"):
+        self.write(".claude/skills/foo/SKILL.md", text)
+        self.git("add", ".claude/skills/foo/SKILL.md")
+
+
+class Narrow(NarrowBase):
+    def test_N1_plain_commit_reviewed_skill_passes_with_notice(self):
+        self.stage_foo()
+        self.write(".claude/skills/slide-x/SKILL.md", "other session\n")  # 範囲の外の未 stage の変更は判定に効かない
+        note = self.allow_note(self.run_hook("git commit -m 'x'"))
+        self.assertIn("foo", note)
+        self.assertIn("slide-x", note)
+        self.assertEqual(len(self.gate_calls()), 1)  # 全件の 1 回だけ（担当分の判定で gate を呼ばない）
+        self.assertIn("--all --strict", self.gate_calls()[0])
+
+    def test_N2_plain_commit_bad_staged_skill_is_denied(self):
+        self.set_full(1, bad=["foo"])
+        self.stage_foo()
+        reason = self.deny_reason(self.run_hook("git commit -m 'x'"))
+        self.assertIn("PASS でない", reason)
+        self.assertIn("foo", reason)
+
+    def test_N3_commit_without_skill_changes_passes(self):
+        self.write("README.md", "changed\n")
+        self.git("add", "README.md")
+        self.assertIn("skill の変更が無い", self.allow_note(self.run_hook("git commit -m 'docs'")))
+        self.write(".claude/skills/_shared/anthropic-best-practices.json", '{"x": 1}\n')  # 全体に効く入力が未 stage で汚れていても
+        self.assertIn("skill の変更が無い", self.allow_note(self.run_hook("git commit -m 'docs'")))
+
+    def test_N4_global_input_keeps_full_deny(self):
+        self.write(".claude/skills/_shared/anthropic-best-practices.json", '{"x": 1}\n')
+        self.git("add", "-A")
+        self.assertIn("全体に効く", self.deny_reason(self.run_hook("git commit -m 'x'")))
+
+    def test_N5_unstaged_or_untracked_in_scope_denies(self):
+        self.stage_foo()
+        self.write(".claude/skills/foo/SKILL.md", "changed again\n")
+        self.assertIn("stage していない変更", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        self.git("add", "-A")
+        self.write(".claude/skills/foo/new.md", "new\n")
+        self.assertIn("未追跡", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        os.remove(os.path.join(self.root, ".claude/skills/foo/new.md"))
+        self.write(".claude/review-history/skill-review/foo/x.json", "{}\n")
+        self.assertIn("未追跡", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        os.remove(os.path.join(self.root, ".claude/review-history/skill-review/foo/x.json"))
+        self.write(".claude/skills/_shared/anthropic-best-practices.json", '{"x": 1}\n')
+        reason = self.deny_reason(self.run_hook("git commit -m 'x'"))
+        self.assertIn("stage していない変更", reason)
+        self.assertIn("全体に効く入力", reason)
+
+    def test_N6_non_plain_forms_keep_full_deny(self):
+        self.stage_foo()
+        for cmd in ("git add -A && git commit -m x", "git commit -am x", "git commit -m x README.md",
+                    'git commit -m "$(echo m)"', "git commit -m 'git push'"):
+            with self.subTest(cmd=cmd):
+                self.assertIn("単独", self.deny_reason(self.run_hook(cmd)))
+
+    def test_N7_cwd_mismatch_or_missing_keeps_full_deny(self):
+        self.stage_foo()
+        other = os.path.join(self.tmp.name, "other")
+        os.makedirs(other)
+        self.git("init", "-q", cwd=other)
+        outside = os.path.join(self.tmp.name, "plain")
+        os.makedirs(outside)
+        for cwd in (None, other, outside):
+            with self.subTest(cwd=cwd):
+                self.deny_reason(self.run_hook("git commit -m 'x'", cwd=cwd))
+        self.allow_note(self.run_hook("git commit -m 'x'", cwd=os.path.join(self.root, ".claude")))
+
+    def test_N8_rename_across_skills_includes_both(self):
+        os.makedirs(os.path.join(self.root, ".claude", "skills", "bar"))
+        self.git("mv", ".claude/skills/foo/SKILL.md", ".claude/skills/bar/SKILL.md")
+        self.set_full(1, bad=["foo"])
+        reason = self.deny_reason(self.run_hook("git commit -m 'x'"))
+        self.assertIn("PASS でない", reason)  # 移動元の foo も範囲（D に必ず入る名前だけでなく、担当分の判定の文で確かめる）
+        self.assertIn("foo", reason)
+        self.set_full(1, bad=["slide-x"])
+        note = self.allow_note(self.run_hook("git commit -m 'x'"))
+        self.assertIn("bar", note)
+        self.assertIn("foo", note)
+
+    def add_remote(self, name="origin"):
+        bare = os.path.join(self.tmp.name, name + ".git")
+        subprocess.run(["git", "init", "-q", "--bare", bare], check=True, capture_output=True)
+        self.git("remote", "add", name, bare)
+        branch = self.git("symbolic-ref", "--short", "HEAD").stdout.decode().strip()
+        self.git("push", "-q", name, branch)
+        return branch
+
+    def test_N9_plain_push_checks_unpushed_commits(self):
+        branch = self.add_remote()
+        self.stage_foo()
+        self.git("commit", "-q", "-m", "foo")
+        self.set_full(1, bad=["slide-x"])
+        self.assertIn("foo", self.allow_note(self.run_hook("git push")))
+        self.allow_note(self.run_hook("git push -u origin %s" % branch))
+        self.set_full(1, bad=["foo"])
+        self.assertIn("PASS でない", self.deny_reason(self.run_hook("git push")))
+        self.git("push", "-q", "origin", branch)
+        self.write("README.md", "changed\n")
+        self.git("commit", "-q", "-am", "readme")
+        self.assertIn("skill の変更が無い", self.allow_note(self.run_hook("git push")))
+
+    def test_N10_push_requires_clean_scope(self):
+        self.add_remote()
+        self.stage_foo()
+        self.git("commit", "-q", "-m", "foo")
+        self.write(".claude/skills/foo/SKILL.md", "dirty\n")
+        self.assertIn("stage していない変更", self.deny_reason(self.run_hook("git push")))
+        self.git("add", "-A")
+        self.assertIn("push に入らない stage 済み", self.deny_reason(self.run_hook("git push")))
+        self.git("reset", "-q", "--hard")
+        self.write(".claude/skills/foo/new.md", "new\n")  # 未追跡は「未追跡」の文（stage 済みの文にならない。設計 §3 の判定の順）
+        reason = self.deny_reason(self.run_hook("git push"))
+        self.assertIn("未追跡", reason)
+        self.assertNotIn("stage 済み", reason)
+
+    def test_N11b_push_destination_settings_keep_full_deny(self):
+        branch = self.add_remote()
+        self.stage_foo()
+        self.git("commit", "-q", "-m", "foo")
+        for key, value in (("remote.origin.pushurl", "file:///nowhere"), ("branch.%s.pushRemote" % branch, "origin"),
+                           ("remote.pushDefault", "origin"), ("url.file:///x/.pushInsteadOf", "file:///y/")):
+            with self.subTest(key=key):
+                self.git("config", key, value)
+                self.assertIn("送り先や送る ref を変える設定", self.deny_reason(self.run_hook("git push")))
+                self.git("config", "--unset", key)
+        self.allow_note(self.run_hook("git push"))  # 対照: 設定を戻すと通る
+
+    def test_N11_push_config_and_ref_variants_keep_full_deny(self):
+        branch = self.add_remote()
+        self.stage_foo()
+        self.git("commit", "-q", "-m", "foo")
+        cases = (
+            (("config", "remote.origin.push", "refs/heads/*:refs/heads/*"), ("config", "--unset", "remote.origin.push"), "git push"),
+            (("config", "remote.origin.mirror", "true"), ("config", "--unset", "remote.origin.mirror"), "git push"),
+            (("config", "push.default", "matching"), ("config", "--unset", "push.default"), "git push"),
+            (("config", "push.followTags", "yes"), ("config", "--unset", "push.followTags"), "git push"),
+            (None, None, "git push origin other"),
+            (None, None, "git push nosuch"),
+        )
+        for setup, undo, cmd in cases:
+            with self.subTest(setup=setup, cmd=cmd):
+                if setup:
+                    self.git(*setup)
+                self.deny_reason(self.run_hook(cmd))
+                if undo:
+                    self.git(*undo)
+        self.allow_note(self.run_hook("git push"))  # 対照: 設定を戻すと通る
+        bare2 = os.path.join(self.tmp.name, "second.git")
+        subprocess.run(["git", "init", "-q", "--bare", bare2], check=True, capture_output=True)
+        self.git("remote", "add", "second", bare2)
+        self.deny_reason(self.run_hook("git push"))  # remote が 2 つ
+        self.git("remote", "remove", "second")
+        self.git("checkout", "-q", "--detach")
+        self.deny_reason(self.run_hook("git push"))  # detached HEAD
+        self.git("checkout", "-q", branch)
+        self.write(".claude/skills/_shared/anthropic-best-practices.json", '{"y": 1}\n')
+        self.git("commit", "-q", "-am", "global")
+        self.assertIn("全体に効く", self.deny_reason(self.run_hook("git push")))
+
+    def test_N12_full_pass_stays_silent(self):
+        self.set_full(0)
+        self.stage_foo()
+        self.assertEqual(self.run_hook("git commit -m 'x'"), "")
+
+    def test_N13_powershell_is_never_narrowed(self):
+        self.stage_foo()
+        self.assertIn("Bash", self.deny_reason(self.run_hook("git commit -m 'x'", tool="PowerShell")))
+
+    def test_N14_missing_module_or_head_or_bad_gate_output_denies(self):
+        self.stage_foo()
+        os.remove(os.path.join(self.root, SCRIPTS_REL, "skill_review_scope.py"))
+        self.assertIn("評価不能", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        shutil.copy(os.path.join(REAL_SCRIPTS, "skill_review_scope.py"), os.path.join(self.root, SCRIPTS_REL, "skill_review_scope.py"))
+        os.remove(os.path.join(self.hookdir, "skill_review_narrow.py"))
+        self.assertIn("評価不能", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        shutil.copy(os.path.join(HERE, "skill_review_narrow.py"), os.path.join(self.hookdir, "skill_review_narrow.py"))
+        self.set_full(1, bad=[])
+        self.assertIn("skill 名が無い", self.deny_reason(self.run_hook("git commit -m 'x'")))
+
+    def test_N14b_no_head_denies(self):
+        fresh = os.path.join(self.tmp.name, "fresh")
+        os.makedirs(os.path.join(fresh, SCRIPTS_REL))
+        shutil.copy(os.path.join(self.root, SCRIPTS_REL, "skill_review_gate.py"), os.path.join(fresh, SCRIPTS_REL, "skill_review_gate.py"))
+        shutil.copy(os.path.join(REAL_SCRIPTS, "skill_review_scope.py"), os.path.join(fresh, SCRIPTS_REL, "skill_review_scope.py"))
+        self.git("init", "-q", cwd=fresh)
+        self.root = fresh
+        self.set_full(1)
+        self.write(".claude/skills/foo/SKILL.md", "x\n")
+        self.git("add", "-A")
+        self.deny_reason(self.run_hook("git commit -m 'x'"))
+
+    def test_N15_git_failure_denies(self):
+        self.stage_foo()
+        with open(os.path.join(self.root, ".git", "index"), "wb") as f:
+            f.write(b"broken index bytes")
+        self.assertIn("評価不能（git", self.deny_reason(self.run_hook("git commit -m 'x'")))
+
+    def test_N16_output_has_no_absolute_paths_or_command_text(self):
+        self.stage_foo()
+        outs = [self.run_hook("git commit -m 'x'"), self.run_hook("git commit -m x secret-token-xyz"),
+                self.run_hook("git commit -m 'x'", cwd=os.path.join(self.root, ".claude"))]
+        for out in outs:
+            data = json.loads(out)
+            text = data.get("systemMessage") or data["hookSpecificOutput"]["permissionDecisionReason"]
+            self.assertNotIn("secret-token-xyz", text)
+            for form in {self.root, os.path.realpath(self.root), self.tmp.name}:
+                self.assertNotIn(form, text)
+                self.assertNotIn(form.replace("\\", "/"), text)
+
+    def test_N18_ignored_record_or_catalog_denies(self):
+        self.stage_foo()
+        with open(os.path.join(self.root, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
+            f.write("ignored.json\n__pycache__/\n")
+        self.write(".claude/review-history/skill-review/foo/ignored.json", "{}\n")
+        self.assertIn("無視する", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        os.remove(os.path.join(self.root, ".claude/review-history/skill-review/foo/ignored.json"))
+        self.write(".claude/skills/_shared/anthropic-principles/ignored.json", "{}\n")
+        self.assertIn("無視する", self.deny_reason(self.run_hook("git commit -m 'x'")))
+        os.remove(os.path.join(self.root, ".claude/skills/_shared/anthropic-principles/ignored.json"))
+        self.write(".claude/skills/foo/__pycache__/a.pyc", "x")  # gate の材料でない無視されたファイルは通す
+        self.allow_note(self.run_hook("git commit -m 'x'"))
+
+    def test_N19_skip_worktree_or_assume_unchanged_denies(self):
+        self.stage_foo()
+        for flag in ("--assume-unchanged", "--skip-worktree"):
+            with self.subTest(flag=flag):
+                self.git("update-index", flag, ".claude/skills/foo/SKILL.md")
+                self.assertIn("印", self.deny_reason(self.run_hook("git commit -m 'x'")))
+                self.git("update-index", flag.replace("--", "--no-"), ".claude/skills/foo/SKILL.md")
+
+
+class NarrowRealGate(NarrowBase):
+    """C: 本物の gate 一式を写した一時リポジトリでの受け入れ（N17）。"""
+
+    def make_repo(self):
+        sys.path.insert(0, os.path.join(REAL_SCRIPTS, "tests"))
+        import helpers as hp  # review-skill の試験の fixture の部品（一時リポジトリだけを作る）
+        self.hp = hp
+        hp.make_repo(self.root, skills=("alpha",), git=False)
+        os.makedirs(os.path.join(self.root, SCRIPTS_REL), exist_ok=True)
+        for name in ("skill_review_gate.py", "skill_review_lib.py", "skill_review_source.py", "skill_review_scope.py"):
+            shutil.copy(os.path.join(REAL_SCRIPTS, name), os.path.join(self.root, SCRIPTS_REL, name))
+        cat_dir = os.path.join(self.root, ".claude", "skills", "_shared", "scripts")
+        os.makedirs(cat_dir, exist_ok=True)
+        shutil.copy(os.path.join(REPO, ".claude", "skills", "_shared", "scripts", "anthropic_catalog.py"), cat_dir)
+        hp.pass_records(self.root)
+        hp.git_init(self.root)
+        hp.git_commit_all(self.root, "base")
+
+    def test_N17_real_gate_reviewed_staged_skill_passes_while_other_unreviewed(self):
+        hp = self.hp
+        hp.write_skill(self.root, "other", {"SKILL.md": "---\nname: other\ndescription: 試験用\n---\n未レビュー\n"})
+        hp.write_skill(self.root, "alpha", {"SKILL.md": "---\nname: alpha\ndescription: 試験用 skill\n---\n直した本文\n"})
+        hp.write_record(self.root, "alpha")
+        self.git("add", ".claude/skills/alpha", ".claude/review-history/skill-review/alpha")
+        note = self.allow_note(self.run_hook("git commit -m 'x'", timeout_sec="120"))
+        self.assertIn("alpha", note)
+        self.assertIn("other", note)
+        self.git("add", ".claude/skills/other")
+        reason = self.deny_reason(self.run_hook("git commit -m 'x'", timeout_sec="120"))
+        self.assertIn("PASS でない", reason)
+        self.assertIn("other", reason)
+
+
 if __name__ == "__main__":
     unittest.main()

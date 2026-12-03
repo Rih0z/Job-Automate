@@ -5,8 +5,11 @@
 # commit と push の検査は、git の hook が有効でない間（基本の状態。git の hook〈.githooks〉は KH-0019 で基本的に使わない）、この hook が全件で行う。この hook は:
 #   - git の hook が有効（skill_review_gate.py --githooks-status が 0）なら何もしない。
 #   - 有効でない・判定できない（1・3・時間切れ・python が無い）間は、commit・push を含むコマンドをすべて全件で検査する
-#     （skill_review_gate.py --all --strict が exit 1 なら deny）。同じコマンドの中で stage する形（git add … && git commit）を
-#     見落とさないため、skill の変更の有無は見ない。
+#     （skill_review_gate.py --all --strict）。0 なら無音。
+#   - 全件が 1 の時だけ、担当分の判定をする（CR-91 (c)。本体は同じディレクトリの skill_review_narrow.py、gate は呼ばない）:
+#     Bash のツールの単独の `git commit -m '…'`（git add は別のコマンド）か今の branch の単独の `git push` で、その commit・push に
+#     入る skill がどれも全件の検査で PASS、しかもそれらの判定の材料が作業ツリーと確定する内容（index・HEAD）で同じなら、通知して通す。
+#     許可の形に当たらない（git add … && git commit・-a・pathspec・heredoc・PowerShell など）・判定できない時は今と同じく deny する。
 # 判定は 2 段。まずシェルで「git・push/commit の語を含むか」を大文字小文字を区別せずに見て（python を起動しない）、含む時だけ python で
 #   正確に判定する（git・git.exe、引用符やパスで囲んだ git も拾う）。
 # 止める時は {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}} を出す。
@@ -15,6 +18,8 @@
 # 既知の限界（コマンド文字列の照合なので、次は見ない／広めに止める）:
 #   - 引用符・バッククォートの中の `git push` も対象にする（gate が失敗している間は `grep "git push" README.md` も止まる）。
 #   - 見ない: git の別名（alias）・変数で組み立てたコマンド・スクリプトの中の commit・push。
+#   - 担当分の判定: hook とコマンドの実行の間・全件の検査の後に、別の session が同じ skill を編集・stage すると、判定した内容と
+#     commit・push される内容がずれる（同じ skill を 2 つの session が同時に編集しない前提。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md）。
 #   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。
 # 試験用の継ぎ目: SKILL_REVIEW_TIMEOUT_SEC（gate を待つ総秒数。既定 20）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う手順: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
@@ -139,12 +144,31 @@ cr = chr(13)
 lines = [l for l in p.stdout.decode("utf-8", "replace").replace(cr, "").splitlines()
          if l.startswith(("NEEDS_REVIEW: ", "PASS="))]
 detail = " / ".join(lines)[:600]
+D = (PFX + "git %s の前に、未レビューまたは要再レビューの skill があります: %s。"
+     "review-skill で別エージェントのレビューを通し、PASS の記録を保存してからやり直してください"
+     "（CLAUDE.md「YOU MUST: skill の作成・変更は review-skill を通す」）。" % (kind, detail or "（gate の出力なし）"))
+
+# CR-91 (c): 単独の commit・push は、その commit・push に入る skill だけで判定する（skill_review_narrow.py。gate は呼ばない）。
+# 当たらない・判定できない時は、今と同じく deny する（今より弱くしない）。
+bad = set(m.group(1) for m in (re.match(r"NEEDS_REVIEW: (\S+)", l) for l in lines) if m)
+if not bad:
+    decision, extra = "deny", "担当分の判定は評価不能（gate の出力に skill 名が無い）"
+else:
+    try:
+        sys.dont_write_bytecode = True  # hook のディレクトリに __pycache__ を作らない
+        sys.path.insert(0, str(script_dir))
+        import skill_review_narrow
+        # 正規表現が見つけた種類の並びを渡し、plain_git の種類との照合は narrow が行う（案内の文の正本も narrow の GUIDE）
+        decision, extra = skill_review_narrow.narrow(ev, str(root), bad, deadline,
+                                                     regex_kinds=[x.group(2).lower() for x in matches])
+    except Exception as e:  # 読み込めない時も deny（今と同じ結果）
+        decision, extra = "deny", "担当分の判定は評価不能（%s）" % type(e).__name__
+if decision == "allow":
+    emit({"systemMessage": PFX + extra})
 emit({"hookSpecificOutput": {
     "hookEventName": "PreToolUse",
     "permissionDecision": "deny",
-    "permissionDecisionReason": PFX + "git %s の前に、未レビューまたは要再レビューの skill があります: %s。"
-    "review-skill で別エージェントのレビューを通し、PASS の記録を保存してからやり直してください"
-    "（CLAUDE.md「YOU MUST: skill の作成・変更は review-skill を通す」）。" % (kind, detail or "（gate の出力なし）")}})
+    "permissionDecisionReason": D + " " + extra}})
 PY
 
 "$PYTHON" -S -c "$PYSCRIPT" "$SCRIPT_DIR" <<<"$INPUT"

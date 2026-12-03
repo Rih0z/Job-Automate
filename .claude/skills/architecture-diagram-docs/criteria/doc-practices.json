@@ -816,6 +816,78 @@
       "sha256": "006cded8fa668bb2efd2c09c7cd1a8c552f73f2396388379e8085406af44727b",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-code-in-text",
+      "title": "Google developer documentation style guide: Code in text",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/code-in-text",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "e98f9b195de12107d144e666bdcf45c0d32bdc5722fddab1fa6997bf54867225",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-code-syntax",
+      "title": "Google developer documentation style guide: Document command-line syntax",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/code-syntax",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "80560143c0818a4b004f3a216d483cf423531565f4fcc7729c2f1a184add9845",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-dates-times",
+      "title": "Google developer documentation style guide: Dates and times",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/dates-times",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "15fdbae25e7acf513b54d158636d7e46069d8b90e3e7aa98890118b47a6ed2cb",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-numbers",
+      "title": "Google developer documentation style guide: Numbers",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/numbers",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "3e97454d66df3272c68c9b3bb154a9266b39cd8ec808de806a20985d925c5e80",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "style-placeholders",
+      "title": "Google developer documentation style guide: Format placeholders",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/style/placeholders",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "2a6bf3cbef67dcb2b2e5a5cf522ae3cd5e24aa9f4d2efb01404d01368b2833ec",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "tw-accessibility-self-study-write-alt-text",
+      "title": "Tech Writing for Accessibility: Write helpful alt text",
+      "publisher": "Google for Developers",
+      "url": "https://developers.google.com/tech-writing/accessibility/self-study/write-alt-text",
+      "kind": "style-guide",
+      "fetched_on": "2026-11-29",
+      "method": "raw-http",
+      "sha256": "7381ffc3dd2fc3f7d9ae4c1a4fbab1ebdbb67fb4913504354de031af956ab15a",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページ末尾の表示）"
     }
   ],
   "viewpoints": [
@@ -2090,8 +2162,8 @@
     {
       "id": "DOC-60",
       "phase": "writing",
-      "statement_ja": "否定の構文は、できるだけ肯定の形で書く。",
-      "check_ja": "肯定で書ける否定の文（「〜しないと〜できない」など）が無いか。",
+      "statement_ja": "否定の構文は、できるだけ肯定の形で書く。二重否定と、例外の例外を避ける。",
+      "check_ja": "条件と結果の両方が否定の文（「〜しないと〜できない」「〜でなければ〜しない」など）、二重否定（「〜しないわけではない」など）、例外の条件の中にさらに例外を書いた所（「〜は対象外。ただし〜は対象外にできない」のような 2 段）が無いか。禁止の指示（「〜しないでください」）と、仕組みの動きや範囲の限界を述べる否定（「〜は見ない」「〜は動かない」）は数えない。ただし、条件と結果の両方が否定の文は、仕組みの動きを述べる文でも数える。コードの中のコメントは数えない。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2100,9 +2172,14 @@
           "id": "style-translation",
           "quote": "Avoid negative constructions when possible.",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Avoid the use of double negatives and exceptions for exceptions.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation_ja": "check_ja の例「〜しないと〜できない」は、肯定で書ける日本語の否定の構文の典型として足した。"
+      "adaptation_ja": "check_ja の例「〜しないと〜できない」は、肯定で書ける日本語の否定の構文の典型として足した。出典の「できるだけ肯定の形で」は境目を持たないので、判定では、肯定に書き換えやすい型（条件と結果の両方が否定の文）と二重否定を数え、仕組みの動きや限界を述べる否定は数えない（試しの判定で割れたため）。"
     },
     {
       "id": "DOC-61",
@@ -2344,8 +2421,8 @@
     {
       "id": "DOC-71",
       "phase": "writing",
-      "statement_ja": "日付と時刻は、読み違えの起きない形で書く。",
-      "check_ja": "日付か時刻がある文書で、地域で読み違えうる表記が無いか。無ければ N/A。",
+      "statement_ja": "日付と時刻は、読み違えの起きない形で書く。日付を数字だけで書く時は、年-月-日（YYYY-MM-DD）の形にする。年は 4 桁で書く。",
+      "check_ja": "日付か時刻がある文書で、地域で読み違えうる表記と、数字だけの日付で年-月-日の順でない表記（12/02/2026 など）、2 桁に略した年（26 年 など）が無いか。コードの区画の中は数えない。無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2354,14 +2431,24 @@
           "id": "style-translation",
           "quote": "Write dates and times in unambiguous and clear ways.",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-dates-times",
+          "quote": "If you must express a date in numerical date format, use the format",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-dates-times",
+          "quote": "Give the full four-digit year",
+          "quote_kind": "verbatim"
         }
       ]
     },
     {
       "id": "DOC-72",
       "phase": "accessibility",
-      "statement_ja": "新しい情報は本文で伝え、図や画像の中だけで出さない。",
-      "check_ja": "図か画像がある文書で、図や画像の中にだけあって本文に無い情報が無いか。無ければ N/A。",
+      "statement_ja": "新しい情報は本文で伝え、図や画像の中だけで出さない。フローチャートや図は、その流れや部分を本文で説明し、図の導入は代替テキストでなく本文で行う。",
+      "check_ja": "図か画像がある文書（mermaid などの図の元データを載せた文書を含む。コードの区画に書いたディレクトリの木と、元データの中のコメントは、図にも本文にも数えない）で、図や画像の中にだけあって本文に無い情報、フローチャートや図の流れ・部分の説明が本文にもリンクした別の頁にも無い所、図の導入が代替テキストにだけある所が無いか（代替テキストと長い説明があるかは DOC-27、キャプションは DOC-19 で見る）。無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2370,8 +2457,24 @@
           "id": "style-translation",
           "quote": "should be conveyed through text and not introduced in a figure or image.",
           "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-write-alt-text",
+          "quote": "For flowcharts and diagrams, explain the process or parts of your image in the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-write-alt-text",
+          "quote": "Introduce diagrams in the body text, not in the alt text.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "Introduce diagrams in the text, not in the alt text.",
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "adaptation_ja": "長い説明をリンクした別の頁に置く形は出典（write-alt-text）が認める。コードの区画に書いたディレクトリの木と元データの中のコメントを図にも本文にも数えないのは、試しの判定で割れたため。"
     },
     {
       "id": "DOC-73",
@@ -2799,8 +2902,8 @@
     {
       "id": "DOC-89",
       "phase": "accessibility",
-      "statement_ja": "画面や文書の中の場所を「右側」「上記」「下の図」のような方向の語で案内しない。見つけにくい画面の要素は、名前（ラベル）か画面の画像で示し、文書の中の位置は「前の」「次の」や節・図の名前で示す。",
-      "check_ja": "画面・図・文書の中の場所を案内する所で、方向の語（右・左・上・下・上記・下記・下図など）で場所を示した所が無いか。「前の節」「次の表」のような前後の語は数えない。方向の語に名前を添えた所（「下の「〜」の節」）は数える。コードの区画の中の注記は数えない。場所の案内が無ければ N/A。",
+      "statement_ja": "画面や文書の中の場所を「右側」「上記」「下の図」のような方向の語で案内しない。見つけにくい画面の要素は、名前（ラベル）か画面の画像で示し、文書の中の位置は「前の」「次の」や節・図の名前で示す。ボタンなどの画面の要素はラベルで指し、文字の無い要素は見た目を説明せず、できれば aria-label の名前で指す。",
+      "check_ja": "画面・図・文書の中の場所を案内する所で、方向の語（右・左・上・下・上記・下記・下図など）で場所を示した所が無いか。「前の節」「次の表」のような前後の語は数えない。方向の語に名前を添えた所（「下の「〜」の節」）は数える。コードの区画の中の注記（ディレクトリの木の中の注記を含む）は数えない。「以下、〜と呼ぶ」のような呼び名の導入は数えない。画面の要素を見た目（「歯車のアイコン」など）だけで指し、ラベルの名前の無い所も数える。場所の案内も画面の要素の指し示しも無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -2813,6 +2916,11 @@
         {
           "id": "style-procedures",
           "quote": "Don't use directional language to orient the reader",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Refer to buttons and other elements by their label. For visual elements",
           "quote_kind": "verbatim"
         }
       ],
@@ -3188,8 +3296,8 @@
     {
       "id": "DOC-102",
       "phase": "structure",
-      "statement_ja": "見出しの記号を少なくし、見出しにリンクとコードの要素を入れない。",
-      "check_ja": "見出しがある文書で、記号（コロン・括弧・かぎ括弧・スラッシュなど。対になる括弧は 1 組で 1 つと数え、見出しの頭の番号は除く）を 2 つ以上含む見出し、リンクを含む見出し、種類の名詞（「〜コマンド」「〜ファイル」）を添えずにコードの書体を入れた見出しが無いか。太字だけで作った見出しの代わりは DOC-75 で見て、ここでは数えない。見出しが無ければ N/A。",
+      "statement_ja": "見出しの記号を少なくし、見出しにリンクとコードの要素を入れない。中身の無い見出しを置かない。",
+      "check_ja": "見出しがある文書で、記号（コロン・括弧・かぎ括弧・スラッシュなど。対になる括弧は 1 組で 1 つと数え、見出しの頭の番号は除く）を 2 つ以上含む見出し、リンクを含む見出し、種類の名詞（「〜コマンド」「〜ファイル」）を添えずにコードの書体を入れた見出しが無いか。太字だけで作った見出しの代わりは DOC-75 で見て、ここでは数えない。直後に本文も下位の見出しも無い見出しも数える（見出しの直後に概要の段落があるかは DOC-08 で見る）。見出しが無ければ N/A。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -3207,6 +3315,11 @@
         {
           "id": "style-headings",
           "quote": "Avoid code items in headings .",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Don't have empty headings or headings with no associated content.",
           "quote_kind": "verbatim"
         }
       ],
@@ -3265,6 +3378,451 @@
           "quote_kind": "verbatim"
         }
       ]
+    },
+    {
+      "id": "DOC-106",
+      "phase": "structure",
+      "statement_ja": "多くの場合、コード例の前に、何を示すかを述べる導入の文か段落を置く。長いか込み入った概念を説明する時は、説明の文をコード例の前に置き、貼った先でも要る説明はコードのコメントに書く。",
+      "check_ja": "コードのかたまり（プログラム・設定・ディレクトリの木などの整形済みのかたまり）がある文書で、前に何を示すかを述べる文（かたまりの中身を「次の設定」「次のプログラム」のように名指す文）の無いかたまりが無いか。かたまりの前の文をコロンで終えてつないでも、かたまりの中身を名指していなければ数える。導入の文とかたまりの間に注記の段落を挟むのはよい。続く複数のかたまりを 1 つの文でまとめて紹介した時（「次の 2 つ」など、まとめて指すと分かる時）は数えない。見出しと、details の summary の文（部品の一部）は紹介の文に数えない（見出しの直後の概要の段落は DOC-08、コマンドのかたまりの導入は DOC-92、図の元データの導入は DOC-72 で見る）。コードのかたまりが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-samples",
+          "quote": "In most cases, precede a code sample with an introductory sentence or",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "you should typically place the text before the sample program.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "put any descriptions that belong in the pasted code into the code comments",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の「多くの場合」の例外を出典は示さないので、判定では全部のかたまりを数え、出典が認める注記の段落を挟む形だけを除く。まとめて紹介した時を数えない、見出しと summary を紹介に数えない、紹介に中身を名指すことを求めるのは、試しの判定で割れたため。出典はコード例の導入を言うが、判定では、ディレクトリの木や設定を含む整形済みのかたまり全部に導入の文を求める（読み手がかたまりの中身を知ってから読むのは同じため。コード例の短さと 80 字は DOC-108・109 でコード例だけを見る）。"
+    },
+    {
+      "id": "DOC-107",
+      "phase": "structure",
+      "statement_ja": "コード例を載せる文書では、動かす前の準備（入れる library・環境変数・道具の設定）を含めた動かし方を説明する。期待する出力や結果を書くことを考え、特に動かすのが難しい例では書く。他のプログラムに組み込んだ時に起きうる副作用を考え、要る注意を添える。",
+      "check_ja": "読み手が実行するプログラム・script・コマンドの例（コードのかたまりに書いたもの。文の中のコマンドは数えない）がある文書で、文書の他の所にも準備（依存する道具・library・環境変数・設定）の書かれていない例、結果が操作から明らかでないのに期待する出力や結果（成功した時の表示・できる物）の書かれていない例、文書の目的として述べた変更の他に file や設定を書き換えるのに注意の無い例が無いか。期待する結果は、何が確かめられるか・何ができるかを述べていれば足り、表示の文言までは求めない。cd・clone・install のように結果が操作の名前から分かるものは結果を数えない。文書が前提にする環境の基本の道具（シェルなど）は準備に数えない。実行する例が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-two-sample-code",
+          "quote": "Good documents explain how to run sample code.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "Writers should consider describing the expected output or result of sample code,",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "side effects caused by your code being integrated into another program.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の「組み込んだ時の副作用を考える」を、判定では、文書の目的として述べた変更の他に file や設定を書き換えるのに注意の無い例を数えることに当てた。期待する出力は、出典が「特に動かすのが難しい例で」とするのを、結果が操作から明らかでない例に当て、表示の文言までは求めない。文の中のコマンド、cd・clone・install の結果、文書が前提にする基本の道具を数えないのは、試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-108",
+      "phase": "writing",
+      "statement_ja": "コード例は短くし、要る部分だけを入れるが、短くするために正しさを犠牲にしない。クラス・メソッド・変数には意味の分かる名前を付ける。コメントは直感に反する所に力を注ぎ、自明な所の説明は避ける（書き手に自明でも、初めての読み手には自明でないことがある）。省いたコードは、三点だけでなく、その言語のコメントで示す。",
+      "check_ja": "コード例がある文書で、示したい事と関係の無い部分を多く含む例、意味の分からない名前（a・tmp2・foo など。慣習の i・j は除く）、初めての読み手にも自明な所の説明だけのコメント、三点だけで省略を示した所が無いか。file の全文を載せると明示したかたまり（「元データを表示」など）は短さを数えず、節の区切りに置いた見出しのコメント（「%% スタイル」など）は自明なコメントに数えない。他の場所へ貼るための日本語の文章のかたまりと、ディレクトリの木はコード例に数えない。（placeholder の名前は DOC-113、コピーして使うコマンドの記法の ... は DOC-111、コード例の外の要らない情報は DOC-65 で見る）。コード例が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-two-sample-code",
+          "quote": "Sample code should be short, including only essential components.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "Pick descriptive class, method, and variable names.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-two-sample-code",
+          "quote": "Focus your commenting energy on anything non-intuitive in the code.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-samples",
+          "quote": "Indicate omitted code by using a comment in the syntax of the language of your code",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "慣習の i・j を除く、全文を載せると明示したかたまりの短さを数えない、節の区切りの見出しのコメントを数えない、他の場所へ貼るための日本語の文章とディレクトリの木をコード例に数えない、のは試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-109",
+      "phase": "notation",
+      "statement_ja": "コードのかたまりは整形済みの要素（HTML の pre、Markdown の字下げしたかたまりかコードフェンス）で示す。コード例の字下げはその言語の規約（project に独自の規約があればそれ）に従い、行は 80 字で折り返す。",
+      "check_ja": "コードのかたまりがある文書で、整形済みの要素でないコードのかたまりと、コード例（コマンドのかたまりは除く）で、言語の規約に合わない字下げ、表示される文字で 80 字を超える行が無いか。他の場所へ貼るための日本語の文章のかたまりとディレクトリの木は 80 字を数えない（表に入れたコードは DOC-85 で見る）。コードのかたまりが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-samples",
+          "quote": "Follow the indentation guidelines in the relevant",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-samples",
+          "quote": "Wrap lines at 80 characters.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-samples",
+          "quote": "Mark code blocks as preformatted text",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-samples",
+          "quote": "Some open source projects have their own overriding style guides",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は 80 字の数え方を決めないので、判定では表示される文字の数で数える（全角も 1 字）。他の場所へ貼るための日本語の文章はコードでないので数えない（試しの判定で割れたため）。出典の頁は Markdown の 4 字下げのかたまりを示す。コードフェンスも Markdown で広く使う整形済みのかたまりとして数える。ディレクトリの木はコード例でないので 80 字を数えない（DOC-108 と同じ扱い。試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-110",
+      "phase": "writing",
+      "statement_ja": "手順や説明の文書でコマンドを扱う時は、そのコマンドの参照文書へのリンクを置く（コマンドを紹介する文がよい置き場所）。参照文書でない文書では、省略できる引数をできるだけ少なくし、全部の引数は参照文書に任せる。",
+      "check_ja": "コマンド（シェルのコマンド・Claude Code のスラッシュコマンドを含む）を紹介する文書で、参照文書（使い方の一覧・man の頁・公式の説明など）へのリンクの無いもの、作業に要らない省略できる引数を並べたものが無いか。シェルの基本のコマンド（cd・echo・printf など）は数えない（git・pip のような道具のコマンドは数える）。参照文書が無いコマンド（その repo の script・skill など）は、リンクの代わりに場所か使い方の出し方を示していれば数えない。コマンドが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-syntax",
+          "quote": "Provide an inline link to the command reference",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-syntax",
+          "quote": "To minimize the number of options that you need to document in non-reference content, use as",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典はリンクの置き場所を「紹介する文がよい」とするだけなので、判定ではリンクの有無を数え、置き場所は問わない。Claude Code のスラッシュコマンドを含め、シェルの基本のコマンドを除き、参照文書の無いコマンドは場所か使い方の出し方で足りるとしたのは、試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-111",
+      "phase": "notation",
+      "statement_ja": "コピーして使うコマンドの例は、コピーした後に直さずに動く形にし、できる限り、そのまま動くコードと placeholder だけを入れる。省略可・択一・繰り返しの記法（[ ]・|・{ }・...）をコピーして使う例に入れない。記法を残さざるをえない時は、コマンドを紹介する所でそう断る。長いコマンドを改行する時は、最後の行以外の末尾に継続の文字を付ける。",
+      "check_ja": "コピーして使うコマンド（コードのかたまりの中のコマンド）がある文書で、省略可・択一・繰り返しの記法を含むもの、改行したのに継続の文字（\\ や ^）の無い行が無いか。記法を含んでも、紹介の所で省略できる引数があると断っていれば数えない。構文の説明として示したもの（DOC-112 で見る）は数えない。コマンドが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-syntax",
+          "quote": "If possible, include only runnable code and placeholder variables in the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-syntax",
+          "quote": "When you split a command line with a line break, each line except the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-syntax",
+          "quote": "Avoid using these types of arguments in click-to-copy",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-112",
+      "phase": "notation",
+      "statement_ja": "コマンドの構文を説明する時は、省略できる引数を角括弧で囲む決まった記法で示す。1 つのかたまりで複数行の入力を示す時は、各行の頭にプロンプトの記号を付け、プロンプトの前に今のディレクトリを書かない。",
+      "check_ja": "コマンドの構文の説明か、複数行の入力のかたまりがある文書で、省略できる引数を角括弧以外の書き方で示した所、複数行の入力でプロンプトの記号の無い行がある所（継続の文字で続けた 2 行目以降の行は数えない）、プロンプトの前にディレクトリの path を書いた所が無いか。コマンドを使う場が変わる時（手元の機械から遠くの機械へ移るなど）に、場を示すプロンプトを足した所は数えない。文の中に書いたコマンドは構文の説明に数えない。どちらも無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-syntax",
+          "quote": "Use square brackets around an argument to indicate that it",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-syntax",
+          "quote": "If your command-line instructions show multiple lines of input in one block, then start each line",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-syntax",
+          "quote": "Don't show the current directory path before the prompt, even if",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-113",
+      "phase": "notation",
+      "statement_ja": "一般に、placeholder には何を入れるかが分かる名前を付け、MY_・YOUR_ のような所有の語を入れない。placeholder は大文字とアンダースコアの区切りで書く。",
+      "check_ja": "placeholder（読み手が自分の値に置き換える部分）がある文書で、何を入れるか分からない名前（x・xxx・foo など。HTTP の状態の番号の xx のように x を連ねるのが標準の場は除く）、所有の語を含む名前、英語の名前で大文字とアンダースコアの区切りでない placeholder が無いか（文書の中で書式がそろうかは DOC-69、placeholder でない変数の名前は DOC-108 で見る）。placeholder が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-placeholders",
+          "quote": "a placeholder has a descriptive name as a default value",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-placeholders",
+          "quote": "Use uppercase characters with underscore delimiters.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-placeholders",
+          "quote": "Don't include possessive adjectives in placeholders.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は大文字とアンダースコアの区切り（API_NAME）を書式に決める。英語の名前の placeholder はこの書式で書く。日本語の語を placeholder にする時は出典の書式に当てられないので、山括弧などの一定の書式に文書の中でそろえることに当てた（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-114",
+      "phase": "writing",
+      "statement_ja": "placeholder は初出で説明する（長い文書などでは繰り返してよい）。コマンドの placeholder が 1 つなら、何に置き換えるかを 1 文で説明する。2 つ以上なら、コマンドの後に一覧を出てくる順に置き、自分には分かりきった値でも、それぞれが何を表すかを説明する。",
+      "check_ja": "placeholder がある文書で、初出で説明の無い placeholder（名前から分かる時も、周りの文で何を入れるかを述べていなければ数える）、コードのかたまりのコマンドで、placeholder が 1 つなのに置き換えを説明する文が無い所、2 つ以上なのに後に説明の一覧が無い所、一覧の順がコマンドの中の順と違う所が無いか（語の定義一般は DOC-11 で見る）。文の中に書いたコマンドは、一覧が無くても周りの文で説明していれば数えない。placeholder が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-placeholders",
+          "quote": "When you use a placeholder in text or code, explain the placeholder the first time you use it.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-placeholders",
+          "quote": "Explain what each placeholder represents",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-placeholders",
+          "quote": "List the placeholders in the order in which they appear in the command line.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-syntax",
+          "quote": "Follow the command line with a descriptive list of the placeholders",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-115",
+      "phase": "notation",
+      "statement_ja": "ブラウザで開く URL・ドメイン名・製品やプロジェクトの名前・概念として使う語のように、コードでない物はコードの書体にしない。一般に、コードを引用符で囲まない。引用符がコードの一部の時だけ付ける。",
+      "check_ja": "コードの書体がある文書で、ブラウザで開く URL、ドメイン名、製品やプロジェクトの名前（同じ綴りのコマンドを指す時を除く）、クラスでなく概念として使う語をコードの書体にした所と、引用符で囲んだコード（引用符がコードの一部の時を除く）が無いか。skill の名前のように、起動・参照する識別子として書いた物はコードとして数える（コードに関わる文字列がコードの書体かは DOC-70 で見る）。コードの書体が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-in-text",
+          "quote": "URLs that the reader is supposed to follow in a browser",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-in-text",
+          "quote": "Generally, don't put quotation marks around code unless the quotation marks",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-in-text",
+          "quote": "use code font for the command and ordinary font for the name of",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-in-text",
+          "quote": "If you use a term as a concept rather than a",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "「クラスでなく概念として使う語」は出典の Android の API の語の節にあるが、コードと概念を書き分ける決まりとして一般の文書に当てた。ドメイン名は、出典の同じ頁の普通の書体にする物の表の行を足した。skill の名前を起動・参照する識別子としてコードに数えるのは、試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-116",
+      "phase": "notation",
+      "statement_ja": "真偽の値そのもの（true・false など）を指す時はコードの書体にし、条件が成り立つかどうかの話は普通の書体にする。本文でメソッドを指す時は、紛れる時の他はクラス名を付けない。コードの書体にあたる画面の要素は、コードの書体と太字の両方にする。",
+      "check_ja": "本文の中でコードの要素を指す文書で、真偽の値と条件の話の書体を取り違えた所、紛れないのにクラス名を付けたメソッド名、画面の要素（ボタン・メニュー・欄・項目の名前のような操作の部品とラベル、前に入力した文字から作られる一覧の値）のうちコード（設定のキー・値・file の名前など）であるものに太字が欠けた所が無いか（コードの書体そのものが無い物は DOC-70 で見る）。真偽の値・メソッド名・画面の要素のどれも本文で指していなければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-code-in-text",
+          "quote": "If you refer to the evaluation of a Boolean condition as true or",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-in-text",
+          "quote": "When you refer to a method name in text, omit the class name except where",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-code-in-text",
+          "quote": "then use both code font and bold for that element.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-117",
+      "phase": "accessibility",
+      "statement_ja": "HTML の文書では、展開する部品などの操作の部品を、その前の文で紹介してから置く。タブや展開する部品の中を含め、文書の全部にキーボードだけで届くようにする。独自のスタイルを使う時は、スタイルで決めた並びと位置を文書の構造と読む順に合わせ、スタイルでスクリーンリーダーから情報を隠さない。",
+      "check_ja": "HTML の文書で、部品の外の前の文で、部品の中身を名指して紹介していない操作の部品（details・タブなど。summary の文は部品の一部なので紹介に数えない）、キーボードで届かない操作の部品（リンク・ボタン・タブ・details など）、見た目の順と HTML の中の順が食い違う所、スクリーンリーダーから隠す指定（aria-hidden・display:none など）で本文の情報を隠した所が無いか（要素を本来の意味で使うかは DOC-90 で見る）。HTML でなければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-accessibility",
+          "quote": "Introduce an interactive element (such as a button that expands and collapses) in the text",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Ensure that readers can reach all parts of the document (including",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Ensure that any ordering and positioning defined in styles reflects the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "styles hide information from screen readers.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は隠す指定として visibility:hidden・display:none を挙げる。aria-hidden も同じくスクリーンリーダーから隠すので足した。紹介の文に部品の中身を名指すことを求めるのは、試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-118",
+      "phase": "accessibility",
+      "statement_ja": "要らない字の装飾を避ける（スクリーンリーダーは字の装飾を読み上げるため）。点滅・明滅する要素を使わない。",
+      "check_ja": "強調の目的の分からない太字・斜体・下線（要点でも注意でもない語の装飾。1 文をまるごと太字にした要点の文は強調の目的があるものとして数えない。規則や用語の名前だけを太字にした所は数える。ただし、用語を定義する所（初出）でその語を太字にした所は数えない）と、点滅・明滅する要素（animation・gif など）が無いか。画面の要素の名前の太字（DOC-116）は数えない。太字だけで作った見出しの代わりは DOC-75 で見て、ここでは数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-accessibility",
+          "quote": "Avoid unnecessary font formatting.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-accessibility",
+          "quote": "Don't use flickering or flashing elements.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は要らない装飾の境目を示さないので、判定では、1 文をまるごと太字にした要点の文を数えず、規則や用語の名前だけの太字を数える（試しの判定で割れたため）。用語を定義する所（初出）の太字は、stop-ai-slop-jp の技術文書の決まり（定義される用語は太字にする）と向きを合わせて数えない。出典は要らない装飾を避けるとだけ言い、定義の太字を禁じていない。"
+    },
+    {
+      "id": "DOC-119",
+      "phase": "writing",
+      "statement_ja": "記号が読み上げられなくても同じ意味が伝わるように書く。",
+      "check_ja": "矢印・疑問符などの記号が読み上げられないと意味が変わる文が無いか。順序を表す矢印の前後に「の順」「から」などの語がある所、範囲を表す波線（「〜」は読み上げで「から」と読まれる）は数えない。表の見出しのセル、図のラベル、コードの中の記号、リンクの文字の中の矢印（行き先の名前で意味が伝わる）も数えない（感嘆符は DOC-77、語の代わりに使う記号や短縮形は DOC-56 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-accessibility",
+          "quote": "sure that the same meaning is conveyed to the reader without punctuation marks.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、読み上げられない記号として感嘆符・疑問符・セミコロンと、and の代わりの & を挙げる。日本語では、矢印（→・←）のように、読み上げで落ちると順序や向きが伝わらなくなる記号に当てた。スラッシュのように語の代わりにした記号は DOC-56、感嘆符は DOC-77 で見る。日本語の読み上げでは範囲の波線を「から」と読むので数えない（試しの判定で割れたため）。順序の矢印に「の順」「から」が付く所は語で順序が伝わるので、表の見出しのセルは出典が & に認める狭い場所の例外に合わせて、リンクの文字の中の矢印は行き先の名前で意味が伝わるので、数えない（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-120",
+      "phase": "writing",
+      "statement_ja": "一般に、できるだけローマ数字を避けて算用数字を使う。数値の概念には、現実の意味を添えて実感できるようにする。本文から手順の番号（手順 3 など）を指すのは、できるだけ避ける。",
+      "check_ja": "ローマ数字（Ⅱ・iii など。番号付きの手順の下位の段に使ったものは除く）、何の数か（単位か対象）の分からない数値（単位か対象が付いていれば足りる）、本文から同じ文書の手順の段・段階の番号を指す所が無いか（表のセルの中も数え、別の文書の手順の番号とコードの中の数値は数えない）。数値も手順の番号も無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-numbers",
+          "quote": "In general, avoid using Roman numerals when possible. Instead, use Arabic numerals because they",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-numbers",
+          "quote": "Accompany numerical concepts with real-world practical implications to provide tangible meaning.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "style-numbers",
+          "quote": "Avoid referring to step numbers whenever possible,",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の「現実の意味を添える」（例: 料金がかかる機能なら料金の計算へのリンク）は境目を持たないので、判定では、読み手が何の数か分からない数値（単位も対象も無い数値）を数えることに当てた。表のセルを数え、別の文書の手順の番号とコードの中の数値を数えないのは、試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-121",
+      "phase": "accessibility",
+      "statement_ja": "図と画像の中に文字を入れる時は、文字を縮めるために新しい略語を作らず、製品の名前は正式の名前で書く。",
+      "check_ja": "図か画像の中に文字がある文書で、図の中だけで作った略語と、略した製品の名前が無いか。mermaid などの図の元データを載せた文書も、図があるものとして見る。コードの区画に書いたディレクトリの木は図に数えない。設定の名前・ポートの番号のようにコードの値をそのまま書いたもの、広く通じる略語（API・RAG など）、表示されないノードの ID は、図の中だけで作った略語に数えない（図の略語の説明は DOC-23、図の中の文字の短さは DOC-30、本文の略語は DOC-55・56 で見る）。図も画像も無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-images",
+          "quote": "Don't create new abbreviations to condense text.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "Use full trademarked product names.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "広く通じる略語・コードの値・表示されないノードの ID を数えず、ディレクトリの木を図に数えないのは、試しの判定で割れたため。"
+    },
+    {
+      "id": "DOC-122",
+      "phase": "accessibility",
+      "statement_ja": "できるだけ、リンクを隣り合わせに並べない。並べる時は間に文字を置いて分ける。",
+      "check_ja": "リンクがある文書で、間に文字の無い隣り合うリンクが無いか（記号 1 つでも間に文字があれば数えない。リンクの一覧の項目のように、行やリストの項目で分かれているものも数えない）。リンクが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "style-accessibility",
+          "quote": "When possible, avoid adjacent links.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "行やリストの項目で分かれたリンクは、間に区切りがあり読み上げでも分かれるので、出典の「間に文字を置く」と同じ扱いにした（試しの判定で割れたため）。"
     }
   ],
   "vendor_skills": [
