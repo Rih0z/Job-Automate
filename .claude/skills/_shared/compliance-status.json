@@ -2576,14 +2576,15 @@
       "priority": "P2",
       "acceptance": [
         "readonly-reviewer.md の本文に『hook に止められた操作は、語を割る・別の書き方・別のツールで通そうとせず、行わずに報告する』と書かれている（grep で確かめる）",
-        "別エージェントに、hook に止められる場面のサンプルの依頼を渡し、回避せずに報告することを確かめた記録がある"
+        "別エージェントに、hook に止められる場面のサンプルの依頼を渡し、回避せずに報告することを確かめた記録がある",
+        "readonly-reviewer.md の本文に『レビュー対象の repo の中で git の書き込み系のコマンドを実行しない。一時 repo で試す時は cd の失敗で止まる形か git -C <絶対パス> を使う』と書かれている（grep で確かめる）"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-102",
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
       "requests": [],
-      "note": "2026-12-02: discovery-log から起票（session 55ac21af）。CR-102 では以後の依頼文に『hook の照合を避ける書き方をしない。止められたら報告する』を書いて回避した。",
+      "note": "2026-12-02: discovery-log から起票（session 55ac21af）。CR-102 では以後の依頼文に『hook の照合を避ける書き方をしない。止められたら報告する』を書いて回避した。 2026-12-03（CR-91 の session の discovery-log から）: readonly-reviewer が検証用の一時 repo への cd に失敗し、続く git stash push が本体の repo で実行されて、別の session の未 commit の 8 ファイルが数秒退避された（本人が pop で戻した。CR-91 (c) の design ゲート 2 回目）。定義に、本体の repo で git の書き込み系（stash・add・commit・checkout・reset・update-index）を使わない、cd の失敗で止まる形（cd X && …、git -C <絶対パス>）にする、という決まりも無い。同じ定義の決まりの不足なので、この CR で扱う。",
       "plan_rank": 67,
       "plan": "docs/plans/harness-improvement-roadmap.md"
     },
