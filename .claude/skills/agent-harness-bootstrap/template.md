@@ -8,8 +8,7 @@
 |---|---|---|---|
 | 起動時手順 3 | 「作業 → 自検証 → 他者レビュー（別エージェント）」 | separate-agent-review-cycle | 「作業 → 自検証」のみ残す |
 | 起動時手順 3 | 「CLAUDE.md / skills 更新時は公式準拠を WebFetch ベースでレビュー」 | official-adversarial-review | （official・常に残る） |
-| 起動時手順 3 | 「90 点合格／3 回 FAIL で…中断」 | review-cycle-parameters | 削除し「不合格なら修正して再レビュー」のみ残す |
-| 起動時手順 3 | 「`issues/open/[ID].md` 起票」 | issue-lifecycle | 「ユーザーに報告して中断」に置換 |
+| 起動時手順 3 | 「90 点合格。不合格は直して再レビュー（直しが進まない時の扱いは `.claude/rules/review.md`）」 | review-cycle-parameters | 削除し「不合格なら修正して再レビュー」のみ残す |
 | 起動時手順 4 | 「handoff は user 明示指示でのみ受領…stale…受領後は役割のみ実施」 | handoff-management | 行ごと削除（session-restore-hook / 4 軸 recheck も handoff に依存） |
 | 起動時手順 4 | 「hook が提示するポインタ」 | session-restore-hook | 「`.tmp/handoffs/` を自分で ls して」に置換 |
 | 起動時手順 4 | 「並走 4 軸 verdict」 | concurrent-agent-4-axis-recheck | 語句を削除 |
@@ -28,8 +27,8 @@
 1. 関連 docs 読込宣言: 該当 docs を最低 1 つ Read し「完全パス + 1 文要約 + タスク関連性 1 文」を**宣言の最初と最後の両方**に出力する（最初 = 根拠表明、最後 = 実際に踏まえた証跡）
 <!-- id: lazy-rule-declaration -->
 2. 条文宣言（lazy load 運用）: タスク該当ルール（下表）のみ宣言してから着手する。**全条一括宣言は不要**
-<!-- id: separate-agent-review-cycle / official-adversarial-review / review-cycle-parameters / issue-lifecycle -->
-3. 作業 → 自検証 → 他者レビュー（別エージェント）を作業節目で実施する。CLAUDE.md / skills 更新時は公式準拠を WebFetch ベースでレビュー（skills → レビュー用 skill で 90 点合格／3 回 FAIL で `issues/open/[ID].md` 起票・中断）
+<!-- id: separate-agent-review-cycle / official-adversarial-review / review-cycle-parameters -->
+3. 作業 → 自検証 → 他者レビュー（別エージェント）を作業節目で実施する。CLAUDE.md / skills 更新時は公式準拠を WebFetch ベースでレビュー（skills → レビュー用 skill で 90 点合格。不合格は直して再レビュー（直しが進まない時の扱いは `.claude/rules/review.md`））
 <!-- id: handoff-management / session-restore-hook / concurrent-agent-4-axis-recheck -->
 4. session 開始時（新規 chat / `/clear` 直後）: handoff は **user 明示指示でのみ受領**（最新を自動 Read しない）。hook が提示するポインタ + 並走 4 軸 verdict を見て、user が再開対象を選んだら**その 1 件のみ本文 Read**（user が貼った・指定したものは確認なしで受領）（stale = 7 日以上前 / 完了済 / 次 session 不要 は選ばない）。受領後は役割のみ実施・scope creep を避ける
 <!-- id: handoff-management / issue-lifecycle -->

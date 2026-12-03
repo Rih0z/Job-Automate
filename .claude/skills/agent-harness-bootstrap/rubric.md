@@ -45,7 +45,7 @@ id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機�
 | 29 | 並走 agent 痕跡 4 軸 recheck（git log / handoff・plan / worktree / git status の 2 境界実行 + 検出時 action a〜d）が `issue-workflow.md` に明記され、SessionStart hook に **verdict のみ注入**の形で組込まれている（並走なし小規模では `selected: false, decided_by: "scale"` の記録で opt-out 可） | concurrent-agent-4-axis-recheck |  |
 | 30 | 成果物の生成主体明示（LLM 生成物 vs script/lib 生成物の厳格区別・メタデータ突合）が `test-verify.md` に明記されている | artifact-generator-attribution |  |
 | 31 | close 前検証 4 段（再現→pass / negative test / regression smoke / 証拠アーカイブ）が `test-verify.md` または issue lifecycle に明記されている | close-verification-4-steps |  |
-| 32 | 別エージェントレビューが 2〜4 本並列 + converged findings 抽出・ループ上限（計画 3 / 実装 1）で `review.md` に明記され、レビュアに渡すのは**対象完全パス + レビュー用 skill のみ**になっている | review-cycle-parameters / separate-agent-review-cycle |  |
+| 32 | 別エージェントレビューが 2〜4 本並列 + converged findings 抽出・直しが進まない兆候での見直し（operational-knowhow.md の「進まない時」の項の文。回数で止めない）で `review.md` に明記され、レビュアに渡すのは**対象完全パス + レビュー用 skill のみ**になっている | review-cycle-parameters / separate-agent-review-cycle |  |
 | 33 | stale handoff（7 日以上前 / 完了済 / 次 session 不要）を提示時に注記し user が誤選択しないようにする設計が明記されている | handoff-management |  |
 | 34 | 公式（best-practices / skills / hooks）の文言・テーブル・数値・API 契約を本プロンプトに焼き込まず、`_shared/anthropic-best-practices.json`（取得日 `fetched` + `refetch_when` 付き）を参照し、該当時は WebFetch で現行版と突合する設計（日付・再取得条件の無い転記が残っていない） | shared-anthropic-best-practices |  |
 | 35 | reviewer への過剰報告抑制（reviewer は gap を過剰報告しがち → correctness と明示要件に関わる gap のみ採用）が明記されている | official-adversarial-review |  |

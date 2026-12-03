@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.9
+  version: 1.8.10
 ---
 
 # CLAUDE.md 生成 harness
@@ -186,7 +186,7 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 
 下書き dir の生成物（CLAUDE.md + 採用 rules + settings.json hooks + hook scripts）を別エージェントに渡してレビューを受ける（まだ対象には写さない）。レビュアには判定ごとに根拠（ファイル:行の引用）を出させる。対象の絶対パス、選択記録、ルーブリック、該当する公式原則を渡す。Step 8 で移植元から直接写して変数を書き換える hook と script は、Step 7 では移植元の版を見せ、書き換えた後の版は Step 9 の `--target` の検査で確かめる。
 
-レビュアの実施事項（WebFetch 取得・公式項目との突合・rules 実在確認・該当箇所の並置）、入力の一覧、合格基準（公式項目全 Y かつ `rubric.md` 全 Y）、不合格時の扱い（3 回 FAIL で中断・ユーザーに報告）は `step7-reviewer-procedure.md`。
+レビュアの実施事項（WebFetch 取得・公式項目との突合・rules 実在確認・該当箇所の並置）、入力の一覧、合格基準（公式項目全 Y かつ `rubric.md` 全 Y）、不合格時の扱いは `step7-reviewer-procedure.md`。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 
 ### Step 8: 出力 & 採用セットの実生成 + 引継ぎ
 
@@ -224,7 +224,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 
 ### Step 9: setup 後レビュー（対象が別プロジェクトの時は必須・省略不可）
 
-生成後は `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、`harness-setup-review` skill で機械検査（`provenance-check.sh --target`）と別エージェントの突合レビューを両方 PASS させ、`bash <本スキル dir>/scripts/harness-setup-state.sh verify --machine PASS --review PASS` を実行してから `done` にする（`done` は verify の後でないと通らない。3 回 FAIL で中断してユーザーに報告）。詳細手順と最終報告への記載事項は `step8-step9-output-and-verify.md`。
+生成後は `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、`harness-setup-review` skill で機械検査（`provenance-check.sh --target`）と別エージェントの突合レビューを両方 PASS させ、`bash <本スキル dir>/scripts/harness-setup-state.sh verify --machine PASS --review PASS` を実行してから `done` にする（`done` は verify の後でないと通らない）。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。詳細手順と最終報告への記載事項は `step8-step9-output-and-verify.md`。
 
 大タスク完了のため `/clear` を促す。`handoff-management` が選択済みで、`session-boundary-policy` の判定（別の人や別の PC が続きを引き取る時など）に当たる時だけ `/clear` 前に handoff を保存する（規約本体は「独自運用: handoff 管理」）。非選択なら handoff は作らず、最終報告を引継ぎとする。
 
@@ -247,7 +247,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 | `provenance-check.sh` が FAIL | 出力された検査 id の指摘（台帳と実体の不整合）を直して再実行。台帳を書き換えて通すのは、実体が正しいと確認できた場合のみ |
 | `--selection` / `--target` 検証が FAIL | 非選択要素の混入か選択要素の欠落。`harness-selection.json` と生成物を突き合わせて修正し再検証 |
 | 対話不可で `AskUserQuestion` が使えない | `default_selection` のみ採用し、最終報告の冒頭に明記（好みを推測で補わない） |
-| Step 7 / Step 9 のレビューが 3 回 FAIL | 中断してユーザーに報告（起票の条件は `step7-reviewer-procedure.md` の「不合格時」に従う） |
+| Step 7 / Step 9 のレビューが見直しの後も進まない（loop_policy の R5） | 利用者に報告（起票の条件は `step7-reviewer-procedure.md` の「不合格時」に従う） |
 | Stop hook が終了を block | `harness-setup-state.sh` の現在 phase を確認し、Step 9 を PASS させて `done` にする |
 
 ## 更新履歴

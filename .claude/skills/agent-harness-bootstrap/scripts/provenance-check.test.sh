@@ -29,6 +29,7 @@
 #   T50-T52 deferred（長期計画）: issue 実在の要求・契約 skip・selected:true 必須
 #   T53-T55 実台帳の claude-md-tdd-order: CLAUDE.md の工程順序の段落の契約 (C12) と depends_on (C11)
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
+#   T85-T92（T86b 含む）実台帳の review-cycle-parameters の --target 契約: 「進まない兆候」「進まない時の扱い」の有無、converged-autonomy の /収束/ と issue-lifecycle の括弧書きとの干渉 (C12)
 # 実行: bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh
 
 set -uo pipefail
@@ -441,6 +442,42 @@ gen_real_sel sl/.claude/harness-selection.json "" session-ledger
 t "T83 session-ledger を選ばず script も hook も無ければ違反は出ない" 0 "$(runid session-ledger --target sl)"
 mkdir -p sl/.claude/hooks && touch sl/.claude/hooks/user-prompt-capture.sh
 t "T84 session-ledger を選ばないのに hook を持ち込むと違反 1 件" 1 "$(runid session-ledger --target sl)"
+
+# 実台帳の review-cycle-parameters の --target 契約（CR-81 の段 3: 不合格は回数で止めず、直しが進まない兆候で見直す）
+RC_NEW_REVIEW='# review\n\n独立 2〜4 本並列 + converged findings。不合格は回数で止めず直す。次の、直しが進まない兆候のどれかが出たら見直す。\n'
+RC_NEW_CLAUDE='# CLAUDE.md\n\n3. 作業 → 自検証 → 他者レビュー。skills → レビュー用 skill で 90 点合格。不合格は直して再レビュー（直しが進まない時の扱いは `.claude/rules/review.md`）\n'
+rm -rf rc && mkdir -p rc/.claude/rules
+gen_real_sel rc/.claude/harness-selection.json review-cycle-parameters ""
+printf '%b' "$RC_NEW_REVIEW" > rc/.claude/rules/review.md
+printf '%b' "$RC_NEW_CLAUDE" > rc/CLAUDE.md
+t "T85 review-cycle-parameters を選び review.md に converged と「進まない兆候」、CLAUDE.md に「進まない時の扱い」があれば違反は出ない" 0 "$(runid review-cycle-parameters --target rc)"
+printf '# review\n\n独立 2〜4 本並列 + converged findings。3 回 FAIL で中断・ユーザーに報告。\n' > rc/.claude/rules/review.md
+t "T86 review-cycle-parameters を選んだのに review.md に「進まない兆候」が無ければ違反 1 件" 1 "$(runid review-cycle-parameters --target rc)"
+printf '%b' "$RC_NEW_REVIEW" > rc/.claude/rules/review.md
+printf '# CLAUDE.md\n\n3. 作業 → 自検証 → 他者レビュー。skills → レビュー用 skill で 90 点合格／3 回 FAIL で起票・中断\n' > rc/CLAUDE.md
+t "T86b review-cycle-parameters を選んだのに CLAUDE.md に「進まない時の扱い」が無ければ違反 1 件" 1 "$(runid review-cycle-parameters --target rc)"
+rm -rf rc && mkdir -p rc/.claude/rules
+gen_real_sel rc/.claude/harness-selection.json "" review-cycle-parameters
+printf '# review\n\n別エージェントでレビューする。不合格なら修正して再レビュー。\n' > rc/.claude/rules/review.md
+printf '# CLAUDE.md\n\n3. 作業 → 自検証 → 他者レビュー。不合格なら修正して再レビュー\n' > rc/CLAUDE.md
+t "T87 review-cycle-parameters を選ばず、どちらの語も無ければ違反は出ない" 0 "$(runid review-cycle-parameters --target rc)"
+printf '# review\n\n不合格なら修正して再レビュー。直しが進まない兆候が出たら見直す。\n' > rc/.claude/rules/review.md
+t "T88 review-cycle-parameters を選ばないのに review.md に「進まない兆候」があれば違反 1 件" 1 "$(runid review-cycle-parameters --target rc)"
+rm -f rc/.claude/rules/review.md
+printf '%b' "$RC_NEW_CLAUDE" > rc/CLAUDE.md
+t "T89 review-cycle-parameters を選ばないのに CLAUDE.md に「進まない時の扱い」があれば違反 1 件" 1 "$(runid review-cycle-parameters --target rc)"
+rm -rf rc && mkdir -p rc/.claude/rules
+gen_real_sel rc/.claude/harness-selection.json converged-autonomy,review-cycle-parameters ""
+printf '%b' "$RC_NEW_REVIEW" > rc/.claude/rules/review.md
+printf '%b' "$RC_NEW_CLAUDE" > rc/CLAUDE.md
+t "T90 新しい語は converged-autonomy の「収束」の確かめを空振りにしない" 1 "$(runid converged-autonomy --target rc)"
+rm -rf rc && mkdir -p rc/.claude/rules
+gen_real_sel rc/.claude/harness-selection.json review-cycle-parameters issue-lifecycle
+printf '%b' "$RC_NEW_REVIEW" > rc/.claude/rules/review.md
+printf '%b' "$RC_NEW_CLAUDE" > rc/CLAUDE.md
+t "T91 issue-lifecycle を選ばず括弧書きを削った review.md なら違反は出ない" 0 "$(( $(runid review-cycle-parameters --target rc) + $(runid issue-lifecycle --target rc) ))"
+printf '# review\n\n独立 2〜4 本並列 + converged findings。直しが進まない兆候が出たら見直し、同じ兆候なら利用者に報告する（issue-lifecycle を選んだ時は issues/open/ に起票する）。\n' > rc/.claude/rules/review.md
+t "T92 issue-lifecycle を選ばないのに review.md に起票の括弧書きが残ると違反 1 件" 1 "$(runid issue-lifecycle --target rc)"
 
 echo "---"
 echo "PASS=$PASS FAIL=$FAIL"

@@ -5,8 +5,8 @@ allowed-tools: Read Bash Agent Glob Grep
 argument-hint: "[対象プロジェクトの絶対パス]（省略時は進行中 setup の state から取得）"
 metadata:
   provenance: official-derived
-  version: "1.1.0"
-  changelog: "1.1.0 使用例・エラー対処・出力形式を追加し、山括弧表記を除去"
+  version: "1.2.0"
+  changelog: "1.2.0 不合格の後の進め方を loop_policy を指す共通の 1 行にし、3 回 FAIL で中断する文をなくした（fail_count は記録と表示だけ。CR-81 の段 3）。1.1.0 使用例・エラー対処・出力形式を追加し、山括弧表記を除去"
 ---
 
 # harness-setup-review — setup 後の抜け・混入レビュー
@@ -46,7 +46,7 @@ state 更新、clear、起票は、利用者が明示的に開始したセット
    ```
 
    - 両方 PASS → `phase=verified`。続けて `harness-setup-state.sh done` を実行し、完了報告へ進む。
-   - いずれか FAIL → findings（file:line）を修正し、手順 1 から再実行する。`verify` は FAIL のたびに `fail_count` を進め、**3 回 FAIL で中断してユーザーに報告する**（対象で `issue-lifecycle` が選択済みなら `issues/open/` に起票、非選択なら報告のみ）。
+   - いずれか FAIL → findings（file:line）を修正し、手順 1 から再実行する。`verify` は FAIL のたびに `fail_count` を進めるが、これは記録と表示のためだけで、見直しを始めるかは loop_policy の兆候と、審査の結果の記録（loop_policy の record の rounds.json）で決める。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。loop_policy の R5 で利用者に聞く時は、対象で `issue-lifecycle` が選択済みなら `issues/open/` に起票し、非選択なら報告のみ。
 5. **読み込みの確認（ユーザーに依頼）**: 対象ルートで Claude Code を新しく起動して `/context` を実行し、Memory files に生成した `CLAUDE.md` と常時 load の rules（frontmatter に `paths:` の無いもの）が載っていることを確かめてもらう（対話操作のため本 skill からは実行できない。依頼した事実と、結果を受け取った場合はその内容を完了報告に含める）。対象に `AGENTS.md` がある場合は、CLAUDE.md の `@AGENTS.md` で取り込まれていることも併せて確認してもらう。
 6. **完了報告**: 機械検査の出力、突合レビューの score / verdict / findings / principle_evidence、手順 3 の結果または未実施、手順 5 の確認依頼、選択記録と修正箇所の完全パスを含める。
 

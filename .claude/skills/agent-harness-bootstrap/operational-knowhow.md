@@ -272,23 +272,23 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 
 ### 独自運用: 別エージェントレビューサイクル
 
-> provenance: official-derived · id: separate-agent-review-cycle（「レビュー強度の運用基準」の並列本数・ループ上限・90 点合格・3 回 FAIL は author-preference · review-cycle-parameters。「対象別の評価基準」表と skills 更新時の公式 Skills ガイド WebFetch レビュー要件は公式準拠の核〈official-adversarial-review / official-skills-core〉に属し、review-cycle-parameters 非選択でも生成 review.md から落とさない）
+> provenance: official-derived · id: separate-agent-review-cycle（「レビュー強度の運用基準」の並列本数・90 点合格・進まない時の見直しは author-preference · review-cycle-parameters。「対象別の評価基準」表と skills 更新時の公式 Skills ガイド WebFetch レビュー要件は公式準拠の核〈official-adversarial-review / official-skills-core〉に属し、review-cycle-parameters 非選択でも生成 review.md から落とさない）
 
 成果物（実装・設計・docs・**CLAUDE.md・skills**）は実行後に別エージェントからレビューを最低 1 回受ける。
 
 ```
 [実行] → [別エージェント レビュー] → 合格?
                                      ├─ Yes → 完了
-                                     └─ No  → 修正して再レビュー（最大 3 回）
-                                                  3 回 FAIL → 中断・ユーザーに報告
-                                                  （issue-lifecycle 採用時は issues/open/[ID].md 起票）
+                                     └─ No  → 修正して再レビュー（回数で止めない）
 ```
 
-レビュアに渡すのは **レビュー対象の完全パスと、適用するレビュー用 skill / コマンドの 2 点のみ**。レビュアは対象を自分で Read し（proof-by-presence で客観性確保）、評価基準は skill から取得する。実装意図・会話履歴・生成過程・本スキルは渡さない（例外: 対象に CLAUDE.md レビュー用 skill が無い時は SKILL.md Step 7「レビュアが必ず実施すること」4 項目だけを評価基準として渡す）。公式の Writer/Reviewer pattern と整合する独自強化。
+不合格が続く時の扱いは、review-cycle-parameters を選んだ時だけ下の「進まない時」の項に従う（review-cycle-parameters を選ばない時は、この参照行を削る）。
+
+レビュアに渡すのは **レビュー対象の完全パスと、適用するレビュー用 skill / コマンドの 2 点のみ**。レビュアは対象を自分で Read し（proof-by-presence で客観性確保）、評価基準は skill から取得する。実装意図・会話履歴・生成過程・本スキルは渡さない（例外: 対象に CLAUDE.md レビュー用 skill が無い時は step7-reviewer-procedure.md の「レビュアが必ず実施すること」4 項目だけを評価基準として渡す）。公式の Writer/Reviewer pattern と整合する独自強化。
 
 **レビュー強度の運用基準**（テストを先に書く規則はここでは扱わない。test-first-development skill〈official-derived · skill-test-first-development〉にある）:
 - **並列本数**: 重要成果物（CLAUDE.md / skills / 破壊的変更）は独立エージェント **2〜4 本を並列起動**し、**converged findings（複数エージェントで一致した指摘）**を抽出する。Blocker は次工程前に修正。軽微な変更は 1 本で可
-- **ループ上限**: 計画レビュー最大 3 周・実装レビュー別カウントで最大 1 周。合計 4 周で収束しなければ scope 削減 or 別 Issue 分割に切替（上図フローの skills レビュー「3 回 FAIL」とは別カウント — 上図は単一成果物の周回、本項は計画+実装を含む広義サイクルの上限）
+- **進まない時**（生成する review.md に写す文の正本。契約の語「進まない兆候」を変えない。この repo の中では `_shared/review-conflict-policy.json` の loop_policy が優先し、その R1〜R3・R5 を変えたらこの文を写し直す。R3 の兆候のうち S5〈範囲の広がり〉と R4 の判定の細目は、移植先の小さな運用には重いので写さない）: 「不合格は回数で止めず、指摘を直して同じレビューをやり直す。次の、直しが進まない兆候のどれかが出たら、直しを重ねる前に別エージェントで観点と対象の食い違いを見直す: 指摘が規則や利用者の指示と矛盾する／前の回と同じ趣旨の重大な指摘がまた出る／重大な指摘の件数が直した後の 2 回続けて減らない（重大な指摘が無い不合格では、直した後の 2 回とも点がそれまでの最高を超えない）／直したこと自体が新しい重大な指摘を生む。見直しの後に同じ兆候がまた出たら、利用者に報告する（issue-lifecycle を選んだ時は issues/open/ に起票する）。重大な指摘は、レビュー用 skill が合否を止めると定めた指摘（必須の観点の不合格など）を指す。」 括弧書き「（issue-lifecycle を選んだ時は issues/open/ に起票する）」は issue-lifecycle の断片で、issue-lifecycle を選ばない時は括弧書きごと削る
 - **自己レビュー不可**: 必ず別 subagent に分離する
 - **過剰報告の抑制**（公式 adversarial review の注意・取得時に現行文言を確認）: reviewer は「gap を探せ」と指示されると健全な成果物でも何か報告しがち。**correctness と明示要件に関わる gap のみ採用**し、それ以外は optional 扱いとして over-engineering を避ける
 
@@ -305,7 +305,7 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 **IMPORTANT** — skills 更新時のレビュー要件:
 - skills（`.claude/skills/`、`~/.claude/skills/`、`.claude/commands/` 含む）を新規作成または更新したら、別エージェントに skill レビュー用の skill / コマンドでレビューを依頼する
 - レビュアは公式 Skills 作成ガイド（[skills](https://code.claude.com/docs/en/skills)）を WebFetch で取得して判定する（記憶ベースで判定しない）。構造・トリガー設計・命令品質・出力設計・実用性の 5 軸で 100 点満点採点
-- 90 点以上で合格。3 回 FAIL で中断・ユーザーに報告（`issue-lifecycle` 採用時は `issues/open/[ID].md` に起票。非採用時は起票せず報告のみ）
+- 90 点以上で合格。不合格の後は上の「進まない時」の項に従う（review-cycle-parameters を選ばない時は、この 2 文を削り「不合格なら修正して再レビュー」に置き換える）
 
 ### 独自運用: 収束型自律前進（採用時のみ・オプション）
 
@@ -320,7 +320,7 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 3. **外部コストが発生する操作**（有償API呼び出し・課金を伴うデプロイ等）
 4. **純粋な好み判断**（複数の妥当な選択肢があり優劣が技術的に決まらない場合）
 5. **対象範囲外への大方針転換**（当初計画のスコープを超える設計変更）
-6. **レビューが収束しなかった場合**（2 本以上のレビューで見解が割れた・上記ループ上限に到達した）
+6. **レビューが収束しなかった場合**（2 本以上のレビューで見解が割れた・見直しの後も同じ兆候が出てレビューが収束しなかった）
 
 この 6 類の例外は「全部直轄に戻す」「全部自律に倒す」のいずれの極端化も禁止する gameability 防壁として機能させる。
 

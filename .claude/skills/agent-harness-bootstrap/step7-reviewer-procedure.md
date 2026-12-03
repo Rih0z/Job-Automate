@@ -24,4 +24,4 @@ SKILL.md の Step 7 から分離。別エージェントに渡す前に参照す
 
 項目別カタログがある場合は移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind claude-md` を実行する。rules を生成した場合は `--kind rules`、hook を生成した場合は `--kind hooks`、settings を変更した場合は `--kind settings` で、kind ごとに別々に実行して結果を合わせる（`--kind` は値を 1 つしか取らず、1 回の実行に並べると後の値だけが残る）。解決できない場合は判定を保留する。
 
-不合格時: 修正して再レビュー。**3 回 FAIL で中断・ユーザーに報告**。対象で `issue-lifecycle` が選択済みなら `issues/open/[YYYY-MM-DD]-claude-md-generation.md` に起票し、非選択なら起票せず報告のみ（非選択要素のディレクトリを本スキル自身が作らない）。
+不合格時: 不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。loop_policy の R5 で利用者に聞く時（見直しの後も同じ兆候が出た時）に、対象で `issue-lifecycle` が選択済みなら `issues/open/[YYYY-MM-DD]-claude-md-generation.md` に起票し、非選択なら起票せず報告のみ（非選択要素のディレクトリを本スキル自身が作らない）。

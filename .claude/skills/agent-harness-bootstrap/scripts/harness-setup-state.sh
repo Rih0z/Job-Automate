@@ -9,7 +9,7 @@
 #   harness-setup-state.sh start <対象の絶対パス>            # phase=selecting（Step 0 開始時）
 #   harness-setup-state.sh phase <selecting|generated>       # phase 更新（Step 8 生成完了時に generated）
 #   harness-setup-state.sh verify --machine <PASS|FAIL> --review <PASS|FAIL>
-#                                                            # 両方 PASS なら phase=verified、それ以外は fail_count++
+#                                                            # 両方 PASS なら phase=verified、それ以外は fail_count++（記録と表示のみ。止める・見直す理由に使わない）
 #   harness-setup-state.sh done                              # phase=verified の時のみ done にする
 #   harness-setup-state.sh show                              # 現在の state を表示（無ければ "none"）
 #   harness-setup-state.sh clear                             # state を削除（中断・やり直し時）
@@ -90,8 +90,8 @@ if cmd == "verify":
         s["phase"] = "verified"; save(s); print("phase=verified"); sys.exit(0)
     s["fail_count"] = int(s.get("fail_count", 0)) + 1
     save(s)
-    print(f"verification FAIL (machine={m}, review={r}) fail_count={s['fail_count']}" +
-          ("。3 回 FAIL: 中断してユーザーに報告する" if s["fail_count"] >= 3 else ""))
+    print(f"verification FAIL (machine={m}, review={r}) fail_count={s['fail_count']}。"
+          "findings を直して手順 1 から再実行する（回数で止めない。fail_count は記録と表示のためだけ）")
     sys.exit(2)
 if cmd == "done":
     if s.get("phase") != "verified":

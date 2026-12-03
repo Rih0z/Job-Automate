@@ -10,7 +10,7 @@
 - [ ] 新規要素（独自運用項目・rules・hooks・skills・CLAUDE.md セクション）を追加した時、`provenance.json` に id / provenance / rubric_items / depends_on を登録し、`bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh` が PASS するか（regression: `scripts/provenance-check.test.sh`）
 - [ ] `rubric.md` の新規項目に要素 id 列が埋まっているか（非選択要素の項目が「opt-out 宣言済み → Y」になる経路が切れていないか）
 - [ ] `template.md` の新規ブロックに `<!-- id: ... -->` マーカーが付いているか。`operational-knowhow.md` の新規項目に `> provenance:` 行があるか（provenance-check C10 で機械検査）
-- [ ] 本スキル自身の手順（Step 7 の 3 回 FAIL 起票・Step 8 の handoff 保存）が、対象で `issue-lifecycle` / `handoff-management` 非選択の時に非選択要素のディレクトリを作らない分岐になっているか
+- [ ] 本スキル自身の手順（Step 7 の進まない時の起票・Step 8 の handoff 保存）が、対象で `issue-lifecycle` / `handoff-management` 非選択の時に非選択要素のディレクトリを作らない分岐になっているか
 - [ ] author-preference の要素が Step 0（`selection-flow.md`）を経ずに Step 1〜8 で無条件生成される経路が無いか（「念のため」持ち込みの禁止）
 - [ ] 各 `.claude/skills/*/SKILL.md` の frontmatter `metadata.provenance` が台帳と一致しているか（provenance-check C6）
 - [ ] 新規要素に `target_contract`（選択時に生成物へ必ず現れる語句・ファイル / 非選択時に現れてはならないもの）を定義し、`provenance-check.test.sh` に `--target` のケースを足したか。`scripts/contract-selfcheck.sh` が PASS するか（契約同士の矛盾検出。T45 でも走る）
@@ -34,7 +34,7 @@
 - [ ] 並走 agent 痕跡 4 軸 recheck が独自運用 + hook 仕様 + テンプレートに含まれているか
 - [ ] 成果物の生成主体明示が独自運用 + test-verify.md 生成指示に含まれているか
 - [ ] close 前検証 4 段（再現→pass / negative test / regression smoke / 証拠アーカイブ）が含まれているか
-- [ ] 別エージェントレビューが 2〜4 本並列 + ループ上限で記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか
+- [ ] 別エージェントレビューが 2〜4 本並列 + 進まない時の見直しで記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか。operational-knowhow.md の「進まない時」の項が `_shared/review-conflict-policy.json` の loop_policy の R1〜R3・R5 と食い違っていないか（S5 と R4 の細目は写さない決まり）
 - [ ] stale handoff 誤受領防止が含まれているか
 - [ ] 特定の社内プロダクト名・実在企業/製品名が本文に混入していないか（汎用・匿名の維持）
 - [ ] Progressive Disclosure が維持されているか（SKILL.md 本体 500 行未満・出力テンプレート/ルーブリック/hooks/メンテ checklist は supporting files に分離）
@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-02 (1.8.10): 不合格を回数で打ち切る文を、移植の側からなくした（CR-81 の段 3）。Step 7・Step 9・再同期の不合格時は loop_policy を指す共通の 1 行にし、`harness-setup-state.sh` の verify は 3 回目に「中断」と出す分岐をやめた（fail_count は記録と表示だけ）。operational-knowhow.md の「ループ上限」を「進まない時」の項（生成する review.md に写す文の正本。契約の語「進まない兆候」）に替え、図・:308・converged-autonomy の例外 6・template.md の起動時手順 3（「進まない時の扱い」）・rubric 32・step8 の review.md の行をそろえた。由来台帳の `review-cycle-parameters` の summary と target_contract（when_selected に review.md の「進まない兆候」と CLAUDE.md の「進まない時の扱い」、when_unselected に両方の不在）、`issue-lifecycle` の applies_to、`skill-harness-setup-review` の soft_depends_on と note、`shared-review-conflict-policy` の applies_to を直した。試験: `scripts/harness-setup-state.test.sh`（S1・S2・S2b）、`scripts/source-phrases.test.sh`（S9 の (a)〜(f)）、`provenance-check.test.sh` の T85〜T92。**移植済みの対象への影響**: `review-cycle-parameters` を選んだ対象は、review.md と CLAUDE.md に新しい語が無いので `provenance-check.sh --target` が C12 の違反（最大 2 件）で FAIL する。selection-flow.md の再同期で review.md と CLAUDE.md の起動時手順 3 を作り直せば消える。選ばなかった対象は変わらない
 - 2026-12-02 (1.8.9): 由来台帳に `local-propagation` を足した（CR-102・KH-0021）。移植できる要素を変えた commit を local-targets の各対象へ反映したかを記録し（`.claude/hooks/local_propagation.py`）、Stop の hook が記録の無い終了を止め、SessionStart の hook が未反映を知らせる。depends_on は local-targets。
 - 2026-12-01 (1.8.8): 由来台帳の `local-targets` を v4 に合わせた（CR-74）。照合の主体を git の pre-push の hook に移し、入口 `.claude/hooks/git-pre-push-local-targets.sh` を files[] と target_contract（when_selected・when_unselected）に足した。Step 8 に、git の hook の入れ方（`local_targets.py ensure`、`core.hooksPath` がある時はその pre-push から入口を呼ぶ）と `hook-status` の確かめ方を足し、PreToolUse の timeout を 60 にした。`local-targets` を選んだ移植先は、再同期で入口の file が増え、契約の検査（C11 の後の target_contract）で入口の有無を見られる。
 - 2026-11-30 (1.8.7): 由来台帳の `shared-review-conflict-policy` の applies_to に段 2 で共通の 1 行を置いた skill と docs/slide-creation-kit.md を足し、`slide-creation-kit`・`domain-skills-group`・`skill-source-verification-scan`・`issue-lifecycle` に soft_depends_on（shared-review-conflict-policy）と参照の 1 文の note を足した（CR-81 の段 2）。移植済みの対象は、再同期で slide 系・thumbnail-generation・source-verification-scan・issue-lifecycle-tracking の回数の上限が無くなり、docs/slide-creation-kit.md の貼る断片も変わる。
