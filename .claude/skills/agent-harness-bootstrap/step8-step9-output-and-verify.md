@@ -6,6 +6,7 @@ SKILL.md の生成（下書き dir への採用セットの生成。Step 7 の�
 
 - Step 8 採用セットの実生成（1. CLAUDE.md 本体 / 2. rules / 3. hooks / 4. roadmap / 5. CHANGELOG）
 - ユーザーへの最終報告
+- Step 8 記録と検査の script・hook の移植
 - Step 9 setup 後レビュー（機械検査・突合レビュー・/clear）
 
 ---
@@ -47,7 +48,24 @@ project の事実に合わせて **採用セットを下書き dir に生成**�
 - **スケール調整で意図的に落とした要素**（採用しなかった rules / hooks / オプションファイルと、その理由を 1 行ずつ）
 - レビュア合格の事実（公式項目 + rubric 全 Y）と、レビュアが冒頭に出力した WebFetch 取得日時
 
-**script の移植（Step 9 の検証の前）**: 対象で `handoff-management` が選択済みなら `scripts/handoff_lifecycle.py` を対象の `.claude/scripts/` にコピーする（`session-restore-hook` も選択済みなら `scripts/handoff-remind.sh` も同じディレクトリにコピーして SessionStart に登録する）。`knowhow-ledger`・`issue-tracker` の script・台帳と hook の移植も、SKILL.md の Step 8 のとおりこの時点で行う。Step 9 の `--target` は、選んだ要素の script と台帳が対象に在ることを確かめる。
+**script の移植（Step 9 の検証の前）**: 対象で `handoff-management` が選択済みなら `scripts/handoff_lifecycle.py` を対象の `.claude/scripts/` にコピーする（`session-restore-hook` も選択済みなら `scripts/handoff-remind.sh` も同じディレクトリにコピーして SessionStart に登録する）。`knowhow-ledger`・`issue-tracker` の script・台帳と hook の移植も、下の「Step 8 記録と検査の script・hook の移植」節のとおりこの時点で行う。Step 9 の `--target` は、選んだ要素の script と台帳が対象に在ることを確かめる。
+
+## Step 8 記録と検査の script・hook の移植
+
+選んだ要素の分だけ行う。script のコピー先はどれも対象の `.claude/scripts/`。
+
+- `knowhow-ledger`: `scripts/knowhow_check.py` と `scripts/knowhow.schema.json` をコピーし、対象で決めた決まりだけで `.claude/knowhow.json` を作る（移植元の KH を写さない。移植元の file を写した時は、中にある `<!-- KH-xxxx -->` の形のアンカーと json の `knowhow` 配列を消すか、対象の KH に付け替える。残すと対象の検査で孤立したアンカーになる）。
+- `issue-tracker`: issue-lifecycle-tracking skill の `scripts/issue_tracker.py` をコピーし、対象の issue の置き場に合わせて `.claude/issue-tracker.json` を書く（例は issue-lifecycle-tracking の `references/issue-tracker-config.md`）。
+- 機械で止める hook も持ち込む時（移植元の repo の `.claude/hooks/` から対象の `.claude/hooks/` にコピーし、対象の settings.json に登録する。skill 単体には hook は入っていない）:
+  - `.claude/hooks/pre-git-ledger-gate.sh`（commit 前。`issue-tracker` か `knowhow-ledger` を選んだ時）: PreToolUse の matcher `Bash` に登録する。
+  - `.claude/hooks/stop-handoff-knowhow-gate.sh`（`handoff-management` か `knowhow-ledger` を選んだ時）: Stop に登録する。
+  - 上の 2 つは、先頭にある script の完全パスの変数（`ISSUE_TRACKER`・`KNOWHOW_CHECK`・`HANDOFF_LIFECYCLE`）だけを `"$HERE/../scripts/<file 名>"` に書き換える。
+  - `.claude/hooks/pre-handoff-discovery-gate.sh`（handoff を書く前。`handoff-management` と `claude-md-response-rules` を両方選んだ時）: PreToolUse の matcher `Write|Edit|MultiEdit` に登録する。script のパスの変数は無い。handoff や discovery-log の置き場が違う時だけ、先頭の `HANDOFF_DIR`・`DISCOVERY_LOG` を書き換える。
+  - `session-ledger` を選んだ時: `scripts/session_ledger.py` をコピーし、`.claude/hooks/` の `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse の matcher `Write`）・`stop-session-ledger-gate.sh`（Stop）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart）を登録する。5 本とも先頭の `LEDGER` だけを `"$HERE/../scripts/session_ledger.py"` に書き換える。script 側は、ref の照合先（CR・KH・要件台帳のファイルと key）が対象と違う時だけ、`session_ledger.py` 先頭の `REF_SOURCES` を対象に合わせる（案内に出す script のパスは置き場から自動で決まる）。CLAUDE.md には hooks-reference.md の「session-ledger」節の使い方を 1 段落で書く。
+  - `local-targets` を選んだ時: 台帳の `files[]`（`.claude/hooks/` の 5 file と `.claude/local-targets.example.json`）を同じパスにコピーし、`pre-git-local-targets-gate.sh` を PreToolUse の matcher `Bash`（timeout 60）、`session-start-local-targets.sh` を SessionStart に登録する。git の pre-push の hook は `python .claude/hooks/local_targets.py ensure` が入れる。移植先が `core.hooksPath` を設定している時は、その hooks の `pre-push` から `.claude/hooks/git-pre-push-local-targets.sh` を呼ぶよう足し、`python .claude/hooks/local_targets.py hook-status` が 0 を返すことを確かめる。CLAUDE.md には対象の置き場・無い時は利用者に聞くこと・例外にした理由の段落を入れ（実在の対象名は書かない）、`.gitignore` に `.claude/local-targets.json` を足す。`.claude/local-targets.json` 自体はコピーしない。
+  - `local-propagation` を選んだ時（`local-targets` が前提）: 台帳の `files[]`（`.claude/hooks/` の `local_propagation.py`・入口 2 本・試験）を同じパスにコピーし、`stop-local-propagation-gate.sh` を Stop、`session-start-local-propagation.sh` を SessionStart に登録する（どちらも timeout 60）。`.gitignore` に `.claude/local-propagation.json` を足し、CLAUDE.md に「課題を終えた時・移植できる要素を変えた時は対象へ反映して `local_propagation.py record` で記録する」段落を入れる（実在の対象名は書かない）。移植できる要素の範囲は `local_propagation.py` の定数 `PORTABLE` で変える。止める条件と限界は hooks-reference.md の「local-targets・local-propagation」節。
+  - Stop の handoff の判定は session の開始時刻を要るので、`scripts/hook-session-start-setup.sh` の開始時刻の記録の部分も SessionStart に入れる（`.tmp/` を追跡する repo は `.tmp/session-start/` を gitignore する）。
+- hook を持ち込まない時: commit の前に `check-new` と `knowhow_check.py` を手で実行する運用だと最終報告に書く（operational-knowhow.md の起票前の関連確認と knowhow の台帳の段落にある、commit の前と Stop で止める仕組みは働かない）。
 
 ## Step 9 setup 後レビュー
 

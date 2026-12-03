@@ -8,7 +8,7 @@
 - [hooks 化候補の判断基準](#hooks-化候補の判断基準) / [hooks 設計指針](#hooks-設計指針) / [hooks のセキュリティと信頼](#hooks-のセキュリティと信頼)
 - [出力の使い分け（通知・継続・block）](#出力の使い分け通知継続block)
 - [参考 hook 構成](#参考-hook-構成6-hook-例すべて任意採用) / [外部規約のキャッシュ運用](#外部規約のキャッシュ運用任意posttooluse-レビュー系-hook-向け) / [hooks 監査](#hooks-監査定期点検)
-- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用)
+- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用) / [local-targets・local-propagation](#local-targetslocal-propagation端末ローカルの対象任意採用)
 
 SKILL.md 本体「独自運用: 規約の hooks 化判断」と生成手順 Step 8-3 から参照する。**hooks は「確実に毎回実行したい規律」が実在する時だけ導入する**（単発・並走なしの小規模開発では省略してよい）。各 hook イベントの出力契約（どの stdout が context 注入されるか / `additionalContext` JSON の要否 / `systemMessage` / `exit 2` の意味 / Stop の連続 block 上限）は **hook 生成直前に hooks reference を WebFetch で確認**する（焼き込まず現行仕様に従う）。
 
@@ -159,3 +159,19 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
 - コマンド: `capture`（hook）/ `register --session S <path>...` / `set --session S U-xxx --status X [--ref|--evidence|--reason]` / `file --session S <path> --status done|keep` / `list [--open]` / `report` / `close` / `end` / `orphans --current S`。終了コード 0 / 2 不正 / 3 未消化・ref なし / 4 lock。
 - hook（`.claude/hooks/`）: `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse Write）・`stop-session-ledger-gate.sh`（Stop。未振り分けと、完了報告の印〈進捗サマリの「状態 | 完了」か report の表の見出し〉があるのに in-scope が残る時を 1 回の block にまとめる）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart）。
 - 限界: Bash で作った一時ファイルは PostToolUse で拾えないので `register` で足す。crash で SessionEnd が走らない時は次の SessionStart の orphans が拾う（ended か 24 時間更新なしの台帳だけを孤児とみなし、全件消化済みなら消し、未消化は知らせる）。並行 session の生死は時刻で見分ける。生きている持ち主が止まったまま（ハング・PC のスリープ）だと、その間の書き込み操作は待ちの上限（`SESSION_LEDGER_LOCK_WAIT`、既定 5 秒）で exit 4 になる（capture は spool）。ネットワークドライブ上では OS の lock が効かないことがある。作業中に割り込んで届いた指示で UserPromptSubmit が発火するかは公式 docs に書かれていない（導入した repo で実機で確かめる）。satisfied の中身の正しさは成果物のレビューで突き合わせる。
+
+## local-targets・local-propagation（端末ローカルの対象・任意採用）
+
+> provenance: author-preference · id: local-targets / local-propagation（運用者の好み。Anthropic の公式ベストプラクティスにこの形は無い）
+
+公開リポジトリから、gitignore した `.claude/local-targets.json` に書いた端末ローカルの実在のリポジトリを扱う時の hook。移植の手順（コピーするファイル・登録・CLAUDE.md の段落）は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節。
+
+- local-targets（`.claude/hooks/local_targets.py`）: git の pre-push の hook（入口 `git-pre-push-local-targets.sh`、`local_targets.py ensure` が置く）が、送る範囲に対象のパス・名前・`private_terms` があれば止める（評価できない時も止める）。PreToolUse の `pre-git-local-targets-gate.sh`（matcher `Bash`、timeout 60）は git の hook が効いていない時の補助。SessionStart の `session-start-local-targets.sh` が .gitignore の行・雛形・pre-push の hook を用意する。状態は `local_targets.py hook-status`。
+- local-propagation（`.claude/hooks/local_propagation.py`）: 移植できる要素（定数 `PORTABLE`）を変えた commit を各対象へ反映したか（または当てはまらないか）を gitignore した `.claude/local-propagation.json` に `record` で記録する。
+  - SessionStart の `session-start-local-propagation.sh`: 開始時刻（`.tmp/local-propagation/session-<id>.json`）を先に書き、前からある未反映・基準の無い対象・壊れた基準を stdout で知らせる（stdout は context に入る）。
+  - Stop の `stop-local-propagation-gate.sh`: この session の開始後の該当 commit に記録が無ければ 1 turn に 1 回止める（`stop_hook_active` の時は通す）。開始時刻を確かめられない時は止めず、未反映の候補があれば件数を systemMessage で知らせる。python が無い・異常終了した時も systemMessage で知らせて通す。
+  - git の 1 回の呼び出しは 10 秒まで（`GIT_TIMEOUT_SEC`）。超えた時は止めずに systemMessage（status・record は exit 3）。1 回の hook の合計時間に上限は無いので、settings.json の登録では `timeout` を明示する。
+  - 入口の python は WindowsApps の外で `-c "print(1)"` で起動を確かめてから選ぶ。
+  - 試験: `python .claude/hooks/test_local_propagation.py`。
+- 共通の注意（shell の起動時の出力）: hook は非対話の bash で動くので、通常は `~/.bashrc` などの profile を読まない。`BASH_ENV` を設定していて、その file が何かを出力すると、hook の stdout の JSON に混ざって Claude Code が読めなくなる。hook が働かない時は `BASH_ENV` と、その file の出力を確かめる。
+- 限界: 止めるのは commit をした session の中だけで、前からある未反映は SessionStart が知らせるだけ。反映の中身の良し悪しと push したかどうかは見ない。Git Bash で `record --target` に Windows のパスを渡す時は引用符で囲む（囲まないと bash が `\` を消す。誤りの文が受け取った値と、その可能性を示す）。

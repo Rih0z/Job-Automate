@@ -13,9 +13,10 @@
 --root を省いた時は CLAUDE_PROJECT_DIR、無ければこの script の 2 つ上（hook の案内する命令は --root を書かない）。
 置き場: 設定（local-targets.json・local-propagation.json）は main の作業ツリー（main_root）、
 開始時刻の file と git の HEAD は --root（worktree ならその worktree）。
-終了コード: status・record は 0 = 成功、2 = 入力・設定の誤り（stderr の先頭に "local-propagation: "）、3 = 想定外の例外。
+終了コード: status・record は 0 = 成功、2 = 入力・設定の誤り（stderr の先頭に "local-propagation: "）、3 = 想定外の例外、または git の timeout。
 hook は常に 0。
 試験の継ぎ目: LOCAL_PROPAGATION_TEST_RAISE=1 で処理の始めに RuntimeError を起こす（本番では設定しない）。
+モジュールの属性 GIT_CMD・GIT_TIMEOUT_SEC（git() が呼ぶたびに読む。試験は mock.patch.object で差し替える）。
 Python 3.8 以上・標準ライブラリのみ。git 2.31 以上。対象のパスは伏せない（反映の作業の道具なので。出す先は端末ローカル）。
 設計: .tmp/work/cr102/design.md（端末ローカル）。試験: .claude/hooks/test_local_propagation.py
 """
@@ -41,8 +42,10 @@ PORTABLE = (".claude/skills/", ".claude/hooks/", ".claude/agents/")
 STATUSES = ("applied", "not-applicable")
 SID_RE = re.compile(r"[A-Za-z0-9_.-]{1,128}")
 SHA_RE = re.compile(r"[0-9a-f]{40}")
-BAD_CATEGORIES = ("Cc", "Zl", "Zp")  # 表示の行を乱す文字（C0・C1 の制御文字・DEL・行と段落の区切り）
+BAD_CATEGORIES = ("Cc", "Cs", "Zl", "Zp")  # 表示の行を乱す文字（C0・C1 の制御文字・DEL・組になっていないサロゲート・行と段落の区切り）
 PRUNE_SEC = 7 * 86400
+GIT_CMD = ["git"]
+GIT_TIMEOUT_SEC = 10  # PORTABLE の git log は 473 commit で 0.46 秒（2026-12-03）。その 20 倍の余裕
 PREFIX = "local-propagation: "
 RECORD_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source HEAD '
                '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")')
@@ -54,11 +57,20 @@ class UsageError(Exception):
     pass
 
 
+class GitTimeout(Exception):
+    pass
+
+
+TIMEOUT_MSG = "git が {sec} 秒で応答しないので検査をしていない"
+
+
 # ---------- git ----------
 def git(cwd, *args):
     try:
-        p = subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=str(cwd), capture_output=True,
-                           text=True, encoding="utf-8", errors="replace")
+        p = subprocess.run([*GIT_CMD, "-c", "core.quotepath=false", *args], cwd=str(cwd), capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=GIT_TIMEOUT_SEC)
+    except subprocess.TimeoutExpired:
+        raise GitTimeout(TIMEOUT_MSG.format(sec=GIT_TIMEOUT_SEC))
     except (OSError, ValueError):
         return 1, ""
     return p.returncode, p.stdout.strip()
@@ -93,7 +105,7 @@ def shown(text):
 
 
 def bad_text(text):
-    """表示の行を乱す文字（Unicode の分類 Cc・Zl・Zp）を含めば True。record の引数と記録の読み込みで使う。"""
+    """表示の行を乱す文字（Unicode の分類 Cc・Cs・Zl・Zp）を含めば True。record の引数と記録の読み込みで使う。"""
     return any(unicodedata.category(ch) in BAD_CATEGORIES for ch in text)
 
 
@@ -177,8 +189,10 @@ def portable_commits(proj, since=None):
 
 # ---------- 設定 ----------
 def roots(root):
+    """(作業の場所, 設定の場所)。設定の場所は lt.main_root と同じ求め方を git() で行う（timeout を効かせる）。"""
     proj = Path(root)
-    return proj, Path(lt.main_root(proj))
+    rc, out = git(proj, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return proj, (Path(out).parent if rc == 0 and out else proj)
 
 
 def load_targets(conf):
@@ -270,7 +284,10 @@ def cmd_record(root, target, source, target_commit, reason, reset):
         raise UsageError(".claude/local-targets.json が無い")
     key = target_key(target)
     if key is None or key not in {k for _, k in targets if k}:
-        raise UsageError("対象が local-targets.json に無い（git のルートで照合した）")
+        msg = f"対象が local-targets.json に無い（git のルートで照合した。受け取った --target: {shown(target)}）"
+        if re.match(r"^[A-Za-z]:[^\\/]", target):
+            msg += "。シェルが \\ を消した可能性。引用符で囲むか / で書く"
+        raise UsageError(msg)
     head = resolve(proj, "HEAD")
     src = resolve(proj, source)
     if not src:
@@ -350,10 +367,17 @@ def hook_stop(root, ev):
         if not evaluable:
             return None
         started = read_started(proj, ev.get("session_id"))
-        if started is None:
-            return None
         state, _serr = load_state(conf)
         corrupt = state is None
+        if started is None:
+            n = 0
+            for _path, key in evaluable:
+                entry = {"log": []} if corrupt else state["targets"].get(key, {"log": []})
+                n += len(candidates(proj, entry, "none" if corrupt else base_state(proj, entry)))
+            if not n:
+                return None
+            return {"systemMessage": f"{PREFIX}開始時刻を確かめられないので、この session の commit を確かめていない"
+                                     f"（未反映の候補 {n} 件）"}
         lines = []
         for path, key in evaluable:
             entry = {"log": []} if corrupt else state["targets"].get(key, {"log": []})
@@ -373,6 +397,8 @@ def hook_stop(root, ev):
         if corrupt:
             head = f"{REL} の記録が壊れている（直してから記録する）。" + head
         return {"decision": "block", "reason": head + "\n" + "\n".join(lines)}
+    except GitTimeout as ex:
+        return {"systemMessage": f"{PREFIX}{ex}"}
     except Exception as ex:  # stop の hook で session を閉じ込めない
         return {"systemMessage": f"{PREFIX}反映の検査で想定外の誤り（{type(ex).__name__}）"}
 
@@ -380,7 +406,7 @@ def hook_stop(root, ev):
 def hook_session_start(root, ev):
     try:
         maybe_raise()
-        proj, conf = roots(root)
+        proj = Path(root)
         sid = ev.get("session_id")
         if valid_sid(sid):
             d = Path(proj) / START_DIR
@@ -394,6 +420,7 @@ def hook_session_start(root, ev):
                         old.unlink()
                 except OSError:
                     pass
+        proj, conf = roots(root)
         targets, err = load_targets(conf)
         if err or not targets:
             return
@@ -415,6 +442,8 @@ def hook_session_start(root, ev):
                 n = len(portable_commits(proj, entry["synced"]))
                 if n:
                     print(f"- 対象: {path}: 未反映の移植できる要素の commit {n} 件（KH-0021）。記録: {RECORD_HINT.format(path=path)}")
+    except GitTimeout as ex:
+        sys.stderr.write(f"{PREFIX}{ex}\n")
     except Exception as ex:
         sys.stderr.write(f"{PREFIX}想定外の誤り（{type(ex).__name__}）\n")
 
@@ -470,6 +499,9 @@ def main(argv=None):
     except UsageError as e:
         sys.stderr.write(f"{PREFIX}{e}\n")
         return 2
+    except GitTimeout as e:
+        sys.stderr.write(f"{PREFIX}{e}\n")
+        return 3
     except Exception as e:
         sys.stderr.write(f"{PREFIX}想定外の誤り（{type(e).__name__}）\n")
         return 3

@@ -2,10 +2,12 @@
 
 改善を端末ローカルの対象（gitignore した .claude/local-targets.json）へ反映したかを記録し、
 記録の無いまま session を終えようとしたら止める仕組みを確かめる。パスはすべて一時ディレクトリの架空のもの。
-対応: 設計 .tmp/work/cr102/design.md rev.4.4.1 のテスト戦略（CR-102）。
+対応: 設計 .tmp/work/cr102/design.md rev.5 のテスト戦略（CR-102）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -14,6 +16,8 @@ import sys
 import tempfile
 import time
 import unittest
+import uuid
+from unittest import mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -179,6 +183,11 @@ class TestPure(Base):
             st, err = lp.load_state(self.src)
             self.assertIsNone(st, b)
             self.assertTrue(err, b)
+
+    def test_bad_text_surrogate(self):  # U10
+        import local_propagation as lp
+        self.assertTrue(lp.bad_text("a" + chr(0xD800)))
+        self.assertEqual(lp.shown("a" + chr(0xD800)), "a" + chr(92) + "ud800")
 
     def test_bad_text_categories(self):  # U5
         import local_propagation as lp
@@ -365,6 +374,21 @@ class TestRecord(Base):
         self.write_state(synced=new)
         self.assertExit2(self.record("--not-applicable", "x", source=old))
 
+    def test_record_unknown_target_shows_given_path(self):  # R21
+        self.write_targets()
+        other = self.tmp / "unregistered"
+        other.mkdir()
+        git(other, "init", "-q")
+        p = self.record("--not-applicable", "x", target=str(other))
+        self.assertExit2(p)
+        self.assertIn(str(other), p.stderr)
+
+    def test_record_hints_eaten_backslash(self):  # R22
+        self.write_targets()
+        p = self.record("--not-applicable", "x", target="C:" + "nx" + uuid.uuid4().hex)
+        self.assertExit2(p)
+        self.assertIn("引用符", p.stderr)
+
     def test_record_rejects_blank_reason(self):  # R9
         self.assertExit2(self.record("--not-applicable", "   "))
 
@@ -438,6 +462,31 @@ class TestHookStop(Base):
         super().setUp()
         self.write_start()
 
+    def assertNoStartNotice(self, d):
+        """rev.5 F1: 開始時刻を確かめられない時は止めず、候補の件数を systemMessage で知らせる。"""
+        self.assertIsNotNone(d)
+        self.assertNotIn("decision", d)
+        self.assertIn("開始時刻", d["systemMessage"])
+        self.assertIn("1 件", d["systemMessage"])
+
+    def test_hook_no_start_file_silent_without_candidates(self):  # H25
+        self.write_targets()
+        commit(self.src, ".claude/skills/x.md", T1)
+        self.write_state(synced=git(self.src, "rev-parse", "HEAD"))
+        self.assertIsNone(self.out_json(self.hook(sid="other")))
+
+    def test_hook_no_start_file_corrupt_state(self):  # H26
+        self.write_targets()
+        self.write_state(raw="{bad")
+        commit(self.src, ".claude/skills/x.md", T1)
+        self.assertNoStartNotice(self.out_json(self.hook(sid="other")))
+
+    def test_hook_no_start_file_broken_baseline(self):  # H27
+        self.write_targets()
+        self.write_state(synced="f" * 40)
+        commit(self.src, ".claude/skills/x.md", T1)
+        self.assertNoStartNotice(self.out_json(self.hook(sid="other")))
+
     def test_hook_passes_when_stop_hook_active(self):  # H1
         self.write_targets()
         commit(self.src, ".claude/skills/x.md", T1)
@@ -490,7 +539,7 @@ class TestHookStop(Base):
     def test_hook_passes_without_session_start_file(self):  # H9
         self.write_targets()
         commit(self.src, ".claude/skills/x.md", T1)
-        self.assertIsNone(self.out_json(self.hook(sid="other")))
+        self.assertNoStartNotice(self.out_json(self.hook(sid="other")))
 
     def test_hook_blocks_on_corrupt_state(self):  # H10
         self.write_targets()
@@ -539,7 +588,7 @@ class TestHookStop(Base):
     def test_hook_invalid_session_id_passes(self):  # H16
         self.write_targets()
         commit(self.src, ".claude/skills/x.md", T1)
-        self.assertIsNone(self.out_json(self.hook(sid="../x")))
+        self.assertNoStartNotice(self.out_json(self.hook(sid="../x")))
 
     def test_hook_session_id_length_limit(self):  # H24
         self.write_targets()
@@ -548,7 +597,7 @@ class TestHookStop(Base):
         ok, ng = "a" * 128, "a" * 129
         self.write_start(sid=ok)
         self.assertEqual(self.out_json(self.hook(sid=ok))["decision"], "block")
-        self.assertIsNone(self.out_json(self.hook(sid=ng)))
+        self.assertNoStartNotice(self.out_json(self.hook(sid=ng)))
 
     def test_hook_broken_without_session_commit_passes(self):  # H18
         self.write_targets()
@@ -564,7 +613,7 @@ class TestHookStop(Base):
         self.write_targets()
         self.write_start(raw="{bad")
         commit(self.src, ".claude/skills/x.md", T1)
-        self.assertIsNone(self.out_json(self.hook()))
+        self.assertNoStartNotice(self.out_json(self.hook()))
 
     def test_hook_tampered_synced_is_broken(self):  # H21
         self.write_targets()
@@ -607,6 +656,61 @@ class TestHookStop(Base):
         commit(wt, ".claude/skills/x.md", T1)
         self.assertIsNone(self.out_json(self.hook()))           # main の HEAD には無い
         self.assertEqual(self.out_json(self.hook(root=wt))["decision"], "block")
+
+
+# ---------- git の timeout（rev.5 F3） ----------
+SLEEPER = [sys.executable, "-c", "import time; time.sleep(5)"]
+
+
+class TestGitTimeout(Base):
+    def slow_git(self):
+        import local_propagation as lp
+        for target, attr, value in ((lp, "GIT_CMD", SLEEPER), (lp, "GIT_TIMEOUT_SEC", 0.5)):
+            pt = mock.patch.object(target, attr, value, create=True)
+            pt.start()
+            self.addCleanup(pt.stop)
+        return lp
+
+    def test_git_timeout_raises(self):  # U8
+        lp = self.slow_git()
+        t = time.monotonic()
+        with self.assertRaises(lp.GitTimeout):
+            lp.git(self.src, "rev-parse", "HEAD")
+        self.assertLess(time.monotonic() - t, 4)
+
+    def test_git_timeout_reported(self):  # U9
+        self.write_targets()
+        self.write_start()
+        lp = self.slow_git()
+        d = lp.hook_stop(str(self.src), {"session_id": SID, "stop_hook_active": False})
+        self.assertNotIn("decision", d)
+        self.assertIn("応答しない", d["systemMessage"])
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            lp.hook_session_start(str(self.src), {"session_id": "s2"})
+        self.assertIn("応答しない", err.getvalue())
+        self.assertTrue((self.src / ".tmp" / "local-propagation" / "session-s2.json").exists())
+        for argv in (["status", "--root", str(self.src)],
+                     ["record", "--target", str(self.tgt), "--source", "HEAD", "--not-applicable", "x",
+                      "--root", str(self.src)]):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                rc = lp.main(argv)
+            self.assertEqual(rc, 3, argv)
+            self.assertIn("応答しない", err.getvalue())
+
+    def test_roots_uses_git_wrapper(self):  # U11
+        import local_propagation as lp
+        import local_targets as lt
+        wt = self.tmp / "wt"
+        git(self.src, "worktree", "add", "-q", "-b", "u11", str(wt))
+        plain = self.tmp / "plain"
+        plain.mkdir()
+        for d in (self.src, wt, plain):
+            self.assertEqual(Path(lp.roots(str(d))[1]).resolve(), Path(lt.main_root(str(d))).resolve(), d)
+        lp = self.slow_git()
+        with self.assertRaises(lp.GitTimeout):
+            lp.roots(str(self.src))
 
 
 # ---------- hook session-start ----------
@@ -744,6 +848,69 @@ class TestEntries(Base):
         p = self.run_entry(START_ENTRY, {"session_id": SID},
                            env={"LOCAL_PROPAGATION_PYTHON": str(self.tmp / "no-python")})
         self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
+
+
+def startable_python_after_fake():
+    """偽の python3 を先頭に置いた時、入口が次に選べる python・py（WindowsApps の外で起動できる）があるか。"""
+    for cand in ("python", "py"):
+        w = shutil.which(cand)
+        if not w or "WindowsApps" in w:
+            continue
+        if subprocess.run([w, "-c", "print(1)"], capture_output=True).returncode == 0:
+            return True
+    return False
+
+
+class TestEntriesRev5(Base):
+    run_entry = TestEntries.run_entry
+
+    def fake(self, name, code):
+        d = self.tmp / ("bin-" + name)
+        d.mkdir(exist_ok=True)
+        f = d / name
+        f.write_text("#!/bin/sh\nexit %d\n" % code, encoding="utf-8", newline="\n")
+        os.chmod(f, 0o755)
+        return d, f
+
+    def fake_path_env(self):
+        d, _ = self.fake("python3", 1)
+        return {"PATH": str(d) + os.pathsep + os.environ.get("PATH", "")}
+
+    def run_entry_nopy(self, entry, ev, env):
+        e = base_env(dict(env, CLAUDE_PROJECT_DIR=str(self.src)))
+        e.pop("LOCAL_PROPAGATION_PYTHON", None)
+        return subprocess.run([BASH, str(entry)], input=json.dumps(ev), capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", env=e)
+
+    def test_stop_entry_reports_crash(self):  # E6
+        _, f = self.fake("crashpy", 3)
+        p = self.run_entry(STOP_ENTRY, {"session_id": SID, "stop_hook_active": False},
+                           env={"LOCAL_PROPAGATION_PYTHON": str(f)})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        d = json.loads(p.stdout)
+        self.assertIn("異常終了", d["systemMessage"])
+        self.assertIn("exit 3", d["systemMessage"])
+
+    @unittest.skipUnless(startable_python_after_fake(), "WindowsApps の外で起動できる python・py が PATH に無い")
+    def test_session_start_entry_skips_unstartable_python(self):  # E7
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        commit(self.src, ".claude/skills/x.md", T0)
+        p = self.run_entry_nopy(START_ENTRY, {"session_id": SID, "hook_event_name": "SessionStart"},
+                                self.fake_path_env())
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("1 件", p.stdout)
+
+    @unittest.skipUnless(startable_python_after_fake(), "WindowsApps の外で起動できる python・py が PATH に無い")
+    def test_stop_entry_skips_unstartable_python(self):  # E8
+        self.write_start()
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        commit(self.src, ".claude/skills/x.md", T1)
+        p = self.run_entry_nopy(STOP_ENTRY, {"session_id": SID, "stop_hook_active": False},
+                                self.fake_path_env())
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(p.stdout)["decision"], "block")
 
 
 if __name__ == "__main__":

@@ -2406,7 +2406,7 @@
       "soft_depends_on": [
         "claude-md-upload-policy"
       ],
-      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash、timeout 60）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は SKILL.md の Step 8）。git の pre-push の hook は local_targets.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-push に入口を置く。移植先が core.hooksPath を設定している時は ensure は書き込まず、その hooks の pre-push から入口を呼ぶ 1 行を足す（呼ぶまで hook-status が 0 以外を返し、補助の gate が全件で照合する）。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
+      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash、timeout 60）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は step8-step9-output-and-verify.md の「Step 8 記録と検査の script・hook の移植」節）。git の pre-push の hook は local_targets.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-push に入口を置く。移植先が core.hooksPath を設定している時は ensure は書き込まず、その hooks の pre-push から入口を呼ぶ 1 行を足す（呼ぶまで hook-status が 0 以外を返し、補助の gate が全件で照合する）。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
       "history": "2026-11-28: 新設（CR-74・KH-0013）。 2026-12-01: v4（CR-74）。照合の主体を PreToolUse から git の pre-push の hook に移し、入口 git-pre-push-local-targets.sh を files に足した。圧縮された file・UTF-16・cp932 の照合と hook-status を足した。",
       "target_contract": {
         "when_selected": [
