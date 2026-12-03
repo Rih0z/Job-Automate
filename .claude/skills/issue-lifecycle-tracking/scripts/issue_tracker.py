@@ -26,7 +26,9 @@ source は 2 種類:
       rename・状態の移動・base の同じ source の別の状態に同じ file 名があるものは新規に数えない。json は base と index の
       id の差で増えた要素を見る。欠けていれば exit 1 と 1 件 1 行の一覧と、「起票の前に」で始まる案内の 1 行。
       入力から取った値は制御文字を 16 進の表記（x1b・u202e に逆斜線を付けた形）にし、120 文字で切って出す。
-      ファイルは書き換えない。
+      ファイルは書き換えない。設定の acceptance_heading: null で md の合格の条件、check_json_acceptance: false で
+      json の acceptance、check_related_shape: false で関連の値の形と指す先の検査を外せる（md の関連は 1.8.0 より前の
+      判定〈値がパス・課題の id の形か「なし…確認済み」か〉に戻る。キーが無い時は全部検査する）。
 
   triage [--now YYYY-MM-DD] [--stale-days 30] [--dup-threshold 0.5] [--json]
       active な issue の棚卸しの候補を出す（読み取り専用。exit は常に 0、引数・設定の不正だけ 2）。節は
@@ -35,6 +37,7 @@ source は 2 種類:
       欄の欠け（priority・関連・合格の条件）/ 重複の候補（題名の token の Jaccard 係数が閾値以上の組）。
       起票日の欄名は source の created（既定 created）。md は frontmatter の行の値（ # 以降と引用符を外す）を読み、
       premise は json だけ。判定はしない（終端・priority・reviewed の更新はエージェントか人が行う）。
+      check-new で外した側（acceptance_heading: null・check_json_acceptance: false）の合格の条件は欠けに数えない。
 
 終了コード: 0 正常 / 1 check-new で欠けがある / 2 引数・設定・対象が不正（何も変えない。例外は merge の「統合済みだが統合元が残った」）
 """
@@ -149,9 +152,16 @@ def load_config(given):
         if "acceptance" in s and not (isinstance(s["acceptance"], str) and s["acceptance"]):
             raise CliError(2, f"設定の sources[{i}] の acceptance が文字列でない")
     heading = cfg.get("acceptance_heading", DEFAULT_ACCEPTANCE_HEADING)
-    if not isinstance(heading, str) or not heading.strip():
-        raise CliError(2, "設定の acceptance_heading が文字列でない")
-    cfg["acceptance_heading"] = heading.strip()
+    if heading is not None:
+        if not isinstance(heading, str) or not heading.strip():
+            raise CliError(2, "設定の acceptance_heading が文字列（外す時は null）でない")
+        heading = heading.strip()
+    cfg["acceptance_heading"] = heading
+    for k in ("check_related_shape", "check_json_acceptance"):
+        v = cfg.get(k, True)
+        if not isinstance(v, bool):
+            raise CliError(2, f"設定の {k} が true / false でない")
+        cfg[k] = v
     field = cfg.get("related_field", "関連:")
     if not isinstance(field, str) or not field.strip():
         raise CliError(2, "設定の related_field が文字列でない")
@@ -962,12 +972,12 @@ def cmd_check_new(a):
                 rel_items = item.get("related")
                 if not isinstance(rel_items, list):
                     missing.append(f"related キーが無い新規 finding: {_show(iid)}（{s['path']}）")
-                else:
+                elif cfg["check_related_shape"]:
                     for entry in rel_items:
                         problem = _ref_problem(entry, in_index, ids_of)
                         if problem:
                             missing.append(f"関連の値に問題がある新規 finding: {_show(iid)}（{_show(entry)}: {problem}）")
-                if not _acceptance_ok_json(item.get(acc_key)):
+                if cfg["check_json_acceptance"] and not _acceptance_ok_json(item.get(acc_key)):
                     missing.append(f"合格の条件が無い新規 finding: {_show(iid)}（{s['path']} の {acc_key}）")
     if md_sources:
         p = _git(top, "diff", "--cached", "-M", "--name-status", "--diff-filter=A", tree)
@@ -995,20 +1005,28 @@ def cmd_check_new(a):
             text = shown.stdout if shown.returncode == 0 else ""
             text = (text[1:] if text.startswith("\ufeff") else text).replace("\r\n", "\n")
             where = _show(_rel(base, path))
-            kind_r, reason = _related_problem_md(text, cfg["related_field"], in_index, ids_of)
+            if cfg["check_related_shape"]:
+                kind_r, reason = _related_problem_md(text, cfg["related_field"], in_index, ids_of)
+            else:
+                kind_r, reason = (None, None) if _related_ok(text, cfg["related_field"]) else ("missing", None)
             if kind_r == "missing":
                 missing.append(f"「{cfg['related_field']}」欄が無い新規 issue: {where}")
             elif kind_r == "bad":
                 missing.append(f"関連の値に問題がある新規 issue: {where}（{reason}）")
-            if not _acceptance_ok_md(text, cfg["acceptance_heading"]):
+            if cfg["acceptance_heading"] is not None and not _acceptance_ok_md(text, cfg["acceptance_heading"]):
                 missing.append(f"合格の条件が無い新規 issue: {where}（「## {cfg['acceptance_heading']}」の節）")
     if missing:
         for m in missing:
             print(m)
+        acc = []
+        if cfg["acceptance_heading"] is not None:
+            acc.append(f"md は「## {cfg['acceptance_heading']}」の節")
+        if cfg["check_json_acceptance"]:
+            acc.append("json は acceptance（確かめ方の分かる文の配列）")
+        acc_text = f"合格の条件は、{'、'.join(acc)}に書く" if acc else ""
         print(f"{GUIDE_PREFIX} issue_tracker.py related --text \"<題名>\" で関連 issue を確かめ、関連は設定の基準からの相対パスで書く"
               f"（md は「{cfg['related_field']} <関連 issue のパス>（別にした理由）」か「{cfg['related_field']} なし（related 確認済み）」。"
-              f"理由は括弧に入れる。json は related: [<パス>#<id>...]、無ければ []）。合格の条件は、md は「## {cfg['acceptance_heading']}」の節、"
-              f"json は acceptance（確かめ方の分かる文の配列）に書く")
+              f"理由は括弧に入れる。json は related: [<パス>#<id>...]、無ければ []）。{acc_text}")
         return 1
     print("check-new: OK")
     return 0
@@ -1099,7 +1117,9 @@ def collect_triage_items(cfg):
                     text = text.replace("\r\n", "\n")
                     front, _ = _split_front(text)
                     reviewed = _front_value(front, "reviewed")
-                    full = _read_for_acceptance(p, base)
+                    acc_ok = True
+                    if cfg["acceptance_heading"] is not None:
+                        acc_ok = _acceptance_ok_md(_read_for_acceptance(p, base), cfg["acceptance_heading"])
                     items.append({
                         "id": _front_value(front, "id") or p.stem, "path": _rel(base, p),
                         "title": md_title(text, p.stem), "body": text,
@@ -1107,7 +1127,7 @@ def collect_triage_items(cfg):
                         "created": _front_value(front, created_key),
                         "reviewed": reviewed, "has_reviewed": reviewed is not None,
                         "premise": [], "related_ok": _related_ok(text, cfg["related_field"]),
-                        "acceptance_ok": _acceptance_ok_md(full, cfg["acceptance_heading"]), "sort_id": _rel(base, p)})
+                        "acceptance_ok": acc_ok, "sort_id": _rel(base, p)})
         else:
             data = _load_json_source(s, warn_missing=True)
             for it in data or []:
@@ -1122,7 +1142,8 @@ def collect_triage_items(cfg):
                     "created": _str_or_none(it.get(created_key)),
                     "reviewed": it.get("reviewed"), "has_reviewed": "reviewed" in it,
                     "premise": premise, "related_ok": "related" in it,
-                    "acceptance_ok": _acceptance_ok_json(it.get(s.get("acceptance", "acceptance"))), "sort_id": fid})
+                    "acceptance_ok": (not cfg["check_json_acceptance"]
+                                      or _acceptance_ok_json(it.get(s.get("acceptance", "acceptance")))), "sort_id": fid})
     return items
 
 

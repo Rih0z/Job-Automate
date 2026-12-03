@@ -28,7 +28,9 @@
 | `exclude` | issue とみなさない file。`*` は file 名、`<名前>/**` はそのディレクトリの下 |
 | `index_files` | 移動の後に更新が要る索引。一覧に出すだけで書き換えない |
 | `related_field` | 新規の issue に求める欄の名前（既定 `関連:`） |
-| `acceptance_heading`（任意） | 新規の issue に求める合格の条件の節の見出し（既定 `合格の条件`。`## <見出し>` の節に空行とコメントを除いて 1 行以上） |
+| `acceptance_heading`（任意） | 新規の issue に求める合格の条件の節の見出し（既定 `合格の条件`。`## <見出し>` の節に空行とコメントを除いて 1 行以上）。`null` で md の合格の条件を check-new と triage で見ない |
+| `check_related_shape`（任意） | `false` で、check-new が関連の値の形と指す先（相対パスか・index にあるか・id があるか）を見ない（既定 `true`）。md の関連は、値が `.md` のパス・`/` を含む語・課題の id（`CR-12` の形）・`#12` のどれかを含むか、「なし…確認済み」かだけを見る（1.8.0 より前と同じ）。JSON の `related` キーが無い新規 finding は今どおり止める |
+| `check_json_acceptance`（任意） | `false` で、JSON の新規 finding の `acceptance` を check-new と triage で見ない（既定 `true`） |
 | `created`（任意） | 起票日の frontmatter の行名（既定 `created`）。`triage` が「確認が古い」を測る時、`reviewed` が無ければこれを使う |
 
 ## JSON の issue（配列の各要素を issue とみなす）の例

@@ -1377,5 +1377,238 @@ class TestShowFailureUnit(Base):
         self.assertEqual(len(lines), 1, lines)
         self.assertIn("data/findings.json", lines[0])
 
+
+def _src_config_or_none(here):
+    """移植元の skill の置き場にあり、移植元の config（写した複製の印 source・source_sha256 が無い）がある時だけパスを返す。"""
+    here = Path(here)
+    names = [here.name, here.parent.name, here.parent.parent.name, here.parent.parent.parent.name]
+    if names != ["scripts", "issue-lifecycle-tracking", "skills", ".claude"]:
+        return None
+    cfg = here.parents[3] / ".claude" / "issue-tracker.json"
+    if not cfg.is_file():
+        return None
+    data = json.loads(cfg.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or "source" in data or "source_sha256" in data:
+        return None
+    return cfg
+
+
+def guide_line(out):
+    lines = [l for l in out.splitlines() if l.startswith("起票の前に")]
+    return lines[0] if lines else ""
+
+
+class TestOptOutKeys(Base):
+    """OK: 1.8.0 の check-new の検査を外す設定（1.9.0。CR-102 段 2 の 1-1、設計 rev.3.1）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.put("issues/open/0001.md", md_new("既存の issue"))
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}])
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "base")
+
+    stage = TestAcceptanceAndRelatedPaths.stage
+    check = TestAcceptanceAndRelatedPaths.check
+    new_md = TestAcceptanceAndRelatedPaths.new_md
+    new_finding = TestAcceptanceAndRelatedPaths.new_finding
+
+    def cfg_with(self, **extra):
+        self.write_config([md_source(), json_source()], **extra)
+
+    def new_both(self, md_text, **finding_kw):
+        self.put("issues/open/0002.md", md_text)
+        self.findings([{"id": "CR-01", "finding": "x", "status": "backlog"}, ok_finding("CR-02", **finding_kw)])
+        self.stage("issues", "data")
+        return self.check()
+
+    def one_line(self, out, *words):
+        lines = report_lines(out)
+        self.assertEqual(len(lines), 1, out)
+        for w in words:
+            self.assertIn(w, lines[0], out)
+        return lines[0]
+
+    def test_OK1_heading_null_skips_md_acceptance(self):
+        self.cfg_with(acceptance_heading=None)
+        rc, out, err = self.new_md(md_new("新しい issue", acc=""))
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("check-new: OK", out)
+
+    def test_OK2_heading_null_still_reports_missing_related_field(self):
+        self.cfg_with(acceptance_heading=None)
+        rc, out, err = self.new_md(md_new("新しい issue", related="", acc=""))
+        self.assertEqual(rc, 1, out + err)
+        self.one_line(out, "「関連:」欄が無い新規 issue")
+        self.assertNotIn("「## ", guide_line(out))
+
+    def test_OK3_related_shape_false_skips_json_ref_problem(self):
+        self.cfg_with(check_related_shape=False)
+        for rel in (["CR-01"], ["/abs/x.md"]):
+            rc, out, err = self.new_finding(related=rel)
+            self.assertEqual(rc, 0, repr(rel) + out + err)
+
+    def test_OK4_related_shape_false_still_requires_related_key(self):
+        self.cfg_with(check_related_shape=False)
+        rc, out, err = self.new_finding(related=None)
+        self.assertEqual(rc, 1, out + err)
+        self.one_line(out, "related キーが無い新規 finding")
+
+    def test_OK5_related_shape_false_skips_md_bad_value(self):
+        self.cfg_with(check_related_shape=False)
+        for rel in ("関連: CR-01", "関連: ../x.md", "関連: docs/none.md"):
+            rc, out, err = self.new_md(md_new("新しい issue", related=rel))
+            self.assertEqual(rc, 0, rel + out + err)
+
+    def test_OK5b_related_shape_false_keeps_pre_180_value_check(self):
+        self.cfg_with(check_related_shape=False)
+        for rel in ("関連:", "関連: なし", "関連: TBD"):
+            rc, out, err = self.new_md(md_new("新しい issue", related=rel))
+            self.assertEqual(rc, 1, rel + out + err)
+            self.one_line(out, "「関連:」欄が無い新規 issue")
+
+    def test_OK6_related_shape_false_still_reports_missing_md_field(self):
+        self.cfg_with(check_related_shape=False)
+        rc, out, err = self.new_md(md_new("新しい issue", related=""))
+        self.assertEqual(rc, 1, out + err)
+        self.one_line(out, "「関連:」欄が無い新規 issue")
+
+    def test_OK7_json_acceptance_false_skips_json_acceptance(self):
+        self.cfg_with(check_json_acceptance=False)
+        rc, out, err = self.new_finding(acceptance=None, related=[])
+        self.assertEqual(rc, 0, out + err)
+
+    def test_OK8_all_three_off_matches_pre_180_behavior(self):
+        self.cfg_with(acceptance_heading=None, check_related_shape=False, check_json_acceptance=False)
+        rc, out, err = self.new_both(md_new("新しい issue", related="関連: CR-01", acc=""),
+                                     related=["CR-01"], acceptance=None)
+        self.assertEqual(rc, 0, out + err)
+        rc, out, err = self.new_md(md_new("新しい issue", related="", acc=""))
+        self.assertEqual(rc, 1, out + err)
+        self.one_line(out, "「関連:」欄が無い新規 issue")
+        self.assertNotIn("合格の条件", guide_line(out))
+
+    def lines_for_default_input(self):
+        rc, out, err = self.new_both(md_new("新しい issue", related="関連: CR-01", acc=""),
+                                     related=["CR-01"], acceptance=None)
+        self.assertEqual(rc, 1, out + err)
+        lines = report_lines(out)
+        self.assertTrue([l for l in lines if "合格の条件" in l and "issues/open/0002.md" in l], out)
+        self.assertTrue([l for l in lines if "合格の条件" in l and "CR-02" in l], out)
+        self.assertTrue([l for l in lines if "関連の値に問題がある新規 issue" in l], out)
+        self.assertTrue([l for l in lines if "関連の値に問題がある新規 finding" in l], out)
+        return lines
+
+    def test_OK9_keys_absent_keep_current_checks(self):
+        self.lines_for_default_input()
+
+    def test_OK10_explicit_true_and_string_same_as_default(self):
+        default = self.lines_for_default_input()
+        self.cfg_with(acceptance_heading="合格の条件", check_related_shape=True, check_json_acceptance=True)
+        self.assertEqual(self.lines_for_default_input(), default)
+
+    def test_OK11_invalid_types_are_exit_2(self):
+        cases = [("check_related_shape", "false"), ("check_related_shape", 0), ("check_related_shape", None),
+                 ("check_json_acceptance", "no"), ("acceptance_heading", ""), ("acceptance_heading", "  "),
+                 ("acceptance_heading", 1)]
+        for key, value in cases:
+            with self.subTest(key=key, value=value):
+                self.cfg_with(**{key: value})
+                before = self.snapshot()
+                rc, out, err = self.check()
+                self.assertEqual(rc, 2, out + err)
+                self.assertIn(key, err)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_OK16_only_json_acceptance_off_keeps_md_acceptance(self):
+        self.cfg_with(check_json_acceptance=False)
+        rc, out, err = self.new_both(md_new("新しい issue", acc=""), acceptance=None, related=[])
+        self.assertEqual(rc, 1, out + err)
+        self.one_line(out, "合格の条件", "issues/open/0002.md")
+        g = guide_line(out)
+        self.assertIn("## 合格の条件", g)
+        self.assertNotIn("acceptance（", g)
+
+    def test_OK17_only_heading_null_keeps_json_acceptance(self):
+        self.cfg_with(acceptance_heading=None)
+        rc, out, err = self.new_both(md_new("新しい issue", acc=""), acceptance=None, related=[])
+        self.assertEqual(rc, 1, out + err)
+        self.one_line(out, "合格の条件", "CR-02")
+        g = guide_line(out)
+        self.assertIn("acceptance", g)
+        self.assertNotIn("「## ", g)
+
+    def test_OK18_only_related_shape_off_keeps_acceptance_checks(self):
+        self.cfg_with(check_related_shape=False)
+        rc, out, err = self.new_both(md_new("新しい issue", related="関連: CR-01", acc=""),
+                                     related=["CR-01"], acceptance=None)
+        self.assertEqual(rc, 1, out + err)
+        lines = report_lines(out)
+        self.assertEqual(len(lines), 2, out)
+        self.assertTrue(all("合格の条件" in l for l in lines), out)
+
+    def test_SRC1_repo_config_does_not_opt_out(self):
+        cfg = _src_config_or_none(Path(__file__).resolve().parent)
+        if cfg is None:
+            self.skipTest("移植元の skill の置き場でない、または写した複製の config")
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        self.assertIsInstance(data.get("acceptance_heading", "合格の条件"), str)
+        self.assertIs(data.get("check_related_shape", True), True)
+        self.assertIs(data.get("check_json_acceptance", True), True)
+
+    def test_SRC2_copy_marker_skips(self):
+        here = self.root / ".claude" / "skills" / "issue-lifecycle-tracking" / "scripts"
+        here.mkdir(parents=True)
+        cfg = self.root / ".claude" / "issue-tracker.json"
+        original = cfg.read_text(encoding="utf-8")
+        self.assertEqual(_src_config_or_none(here), cfg)
+        data = json.loads(original)
+        data.update(source_sha256="0" * 64, acceptance_heading=None)
+        cfg.write_text(json.dumps(data), encoding="utf-8")
+        self.assertIsNone(_src_config_or_none(here))
+        self.assertIsNone(_src_config_or_none(self.root / "elsewhere" / "scripts"))
+
+
+class TestOptOutTriage(Base):
+    """OK12〜OK14: 外した側の合格の条件を triage の「欄の欠け」に数えない。"""
+
+    def setup_cfg(self, **extra):
+        self.write_config([md_source(), json_source(created="date",
+                                                    closed_values=["done", "false-positive", "obsolete"])], **extra)
+
+    def md_no_acc(self, iid="md-1"):
+        text = (f"---\nid: {iid}\ntitle: t\nstatus: open\npriority: P2\nreviewed: 2026-11-10\n---\n\n# t\n\n"
+                "関連: なし（related 確認済み）\n")
+        return self.put(f"issues/open/{iid}.md", text)
+
+    def missing(self):
+        rc, out, err = self.run_cli("triage", "--now", "2026-11-12", "--json")
+        self.assertEqual(rc, 0, out + err)
+        return {m["id"]: m["fields"] for m in json.loads(out)["missing"]}
+
+    def test_OK12_triage_heading_null_omits_md_acceptance(self):
+        self.setup_cfg(acceptance_heading=None)
+        self.findings([fnd("CR-1")])
+        self.md_no_acc()
+        self.assertNotIn("md-1", self.missing())
+        rc, out, err = self.run_cli("triage", "--now", "2026-11-12")
+        self.assertFalse([l for l in out.splitlines() if "md-1" in l and "合格の条件" in l], out)
+
+    def test_OK13_triage_json_acceptance_false_omits_json_acceptance(self):
+        self.setup_cfg(check_json_acceptance=False)
+        self.findings([fnd("CR-1", acceptance=None)])
+        (self.root / "issues" / "open").mkdir(parents=True, exist_ok=True)
+        self.assertNotIn("CR-1", self.missing())
+
+    def test_OK14_triage_other_fields_still_reported_when_off(self):
+        self.setup_cfg(acceptance_heading=None, check_related_shape=False, check_json_acceptance=False)
+        self.findings([fnd("CR-1", priority=None, acceptance=None)])
+        self.md_no_acc()
+        miss = self.missing()
+        self.assertEqual(miss.get("CR-1"), ["priority"])
+        self.assertNotIn("md-1", miss)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

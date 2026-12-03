@@ -1002,5 +1002,154 @@ class TestReferenceIndexCost(Base):
         self.assertEqual(calls, [{"old.md", "old", "free.md", "free"}])
 
 
+class TestReleaseUntracked(ReleaseBase):
+    """RU: config の release_untracked（1.8.12。CR-102 段 2 の 1-2、設計 rev.2.3）。"""
+
+    def closed_issue(self, n="0101"):
+        rel = f"issues/closed/{n}.md"
+        self.issue(rel, "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
+        return rel
+
+    def test_RU1_archive_moves_untracked_to_released(self):
+        self.cfg = self.mk_cfg(release_untracked="archive")
+        h = self.mk("a.md")
+        before = h.read_bytes()
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        dest = self.released_dir / "a.md"
+        self.assertTrue(dest.exists(), out + err)
+        self.assertEqual(dest.read_bytes(), before)
+        self.assertIn("released:", out)
+        self.assertIn("->", out)
+
+    def test_RU2_archive_uses_unique_name_when_exists(self):
+        self.cfg = self.mk_cfg(release_untracked="archive")
+        self.released_dir.mkdir(parents=True)
+        (self.released_dir / "a.md").write_text("先にあった", encoding="utf-8")
+        h = self.mk("a.md")
+        before = h.read_bytes()
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        self.assertEqual((self.released_dir / "a.md").read_text(encoding="utf-8"), "先にあった")
+        self.assertTrue((self.released_dir / "a-1.md").exists(), out + err)
+        self.assertEqual((self.released_dir / "a-1.md").read_bytes(), before)
+
+    def test_RU3_delete_value_deletes(self):
+        self.cfg = self.mk_cfg(release_untracked="delete")
+        h = self.mk("a.md")
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        self.assertFalse(self.released_dir.exists())
+        self.assertIn("（削除）", out)
+
+    def test_RU4_absent_key_deletes(self):
+        h = self.mk("a.md")
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        self.assertFalse(self.released_dir.exists())
+        self.assertIn("（削除）", out)
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_RU5_archive_git_tracked_still_deleted_and_staged(self):
+        self.cfg = self.mk_cfg(git_tracked=True, release_untracked="archive")
+        git(self.root, "init", "-q")
+        (self.root / ".gitignore").write_text(".tmp/handoff-ledger.json\n", encoding="utf-8")
+        h = self.mk("a.md")
+        rel = self.closed_issue()
+        git(self.root, "add", "-A"); git(self.root, "commit", "-qm", "x")
+        rc, out, err = self.release(rel)
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        self.assertRegex(git(self.root, "status", "--porcelain"), r"(?m)^D  .tmp/handoffs/a.md$")
+        self.assertFalse((self.released_dir / "a.md").exists())
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_RU6_archive_untracked_in_git_repo_moves(self):
+        self.cfg = self.mk_cfg(git_tracked=True, release_untracked="archive")
+        git(self.root, "init", "-q")
+        (self.root / ".gitignore").write_text(".tmp/\n", encoding="utf-8")
+        rel = self.closed_issue()
+        git(self.root, "add", "-A"); git(self.root, "commit", "-qm", "x")
+        h = self.mk("a.md")
+        rc, out, err = self.release(rel)
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        self.assertTrue((self.released_dir / "a.md").exists(), out + err)
+        self.assertNotIn("staged:", out)
+
+    def test_RU7_archive_git_unavailable_moves_with_warning(self):
+        self.cfg = self.mk_cfg(git_tracked=True, release_untracked="archive")
+        h = self.mk("a.md")
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(h.exists())
+        self.assertTrue((self.released_dir / "a.md").exists(), out + err)
+        self.assertIn("released/ へ移す", err)
+
+    def test_RU8_invalid_value_is_exit_2_and_no_change(self):
+        for bad in ("move", "", True, None):
+            with self.subTest(value=bad):
+                self.cfg = self.mk_cfg(release_untracked=bad)
+                h = self.mk("a.md")
+                rc, out, err = self.release(self.closed_issue())
+                self.assertEqual(rc, 2, out + err)
+                self.assertTrue(h.exists())
+                self.assertFalse(self.released_dir.exists())
+                self.assertIn("release_untracked", err)
+                rc, out, err = self.run_cli("remind", "--config", str(self.cfg), "--now", NOW_S)
+                self.assertEqual(rc, 0, out + err)
+                self.assertIn("警告:", err)
+                self.assertIn("release_untracked", err)
+                old = self.mk("old.md", age_days=60)
+                rc, out, err = self.run_cli("sweep", "--apply", "--config", str(self.cfg), "--now", NOW_S)
+                self.assertEqual(rc, 2, out + err)
+                self.assertTrue(old.exists())
+                old.unlink()
+
+    def test_RU9_kept_candidates_unaffected_by_archive(self):
+        self.cfg = self.mk_cfg(release_untracked="archive")
+        w = self.mk("a.md", text="---\nwork_status: in_progress\n---\n" + body())
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(w.exists())
+        self.assertIn("残す（work_status: in_progress）", out)
+        self.assertFalse(self.released_dir.exists())
+        w.unlink()
+        r = self.mk("a.md")
+        self.receive_at(r, 1)
+        rc, out, err = self.release(self.closed_issue("0102"))
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(r.exists())
+        self.assertIn("残す（受領済みで done していない", out)
+        self.assertFalse(self.released_dir.exists())
+
+    def test_RU10_archive_move_failure_keeps_handoff(self):
+        self.cfg = self.mk_cfg(release_untracked="archive")
+        self.released_dir.parent.mkdir(parents=True)
+        self.released_dir.write_text("ディレクトリでない", encoding="utf-8")
+        h = self.mk("a.md")
+        rc, out, err = self.release(self.closed_issue())
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn("Traceback", err)
+        self.assertTrue(h.exists())
+
+    def test_SRC1_repo_has_no_release_untracked(self):
+        here = Path(__file__).resolve().parent
+        names = [here.name, here.parent.name, here.parent.parent.name, here.parent.parent.parent.name]
+        if names != ["scripts", "agent-harness-bootstrap", "skills", ".claude"]:
+            self.skipTest("移植元の skill の置き場でないので移植元の config を見ない")
+        cfg = here.parents[3] / ".claude" / "handoff-lifecycle.json"
+        if not cfg.exists():
+            return
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        if "source" in data or "source_sha256" in data:
+            self.skipTest("写した複製の config（source・source_sha256 がある）なので移植元の検査をしない")
+        self.assertIn(data.get("release_untracked", "delete"), ("delete",))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

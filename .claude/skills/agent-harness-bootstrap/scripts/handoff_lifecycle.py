@@ -21,8 +21,10 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
                                               issue: がその issue のパスか file 名と一致する handoff だけ（本文の語の一致では
                                               選ばない）。handoffs_dir の直下に無いもの（別 repo 等）は触らない。別の active な
                                               issue からの参照・work_status: in_progress・受領済みで未 done のものは理由を出して
-                                              残す。close した issue の handoff は使い終わったものとして削除する（退避しない。CR-60）。
-                                              git_tracked: true で追跡中なら削除を stage する。issue が closed の状態ディレクトリに無ければ exit 2 で何もしない。closed の
+                                              残す。close した issue の handoff は、既定では使い終わったものとして削除する（CR-60）。
+                                              git_tracked: true で追跡中なら削除を stage する。config の release_untracked が
+                                              archive なら、追跡中として stage しないもの（追跡外・git を呼べない）は削除せず
+                                              .tmp/archive/handoffs/released/ へ移す（既定 delete）。issue が closed の状態ディレクトリに無ければ exit 2 で何もしない。closed の
                                               名前は .claude/issue-tracker.json（あれば。issue の所属する source の closed と
                                               merged_dir）、無ければ config の release.closed_dirs から読む。
 receive は frontmatter に issue: <path> か issue: none が無ければ警告を出し、remind は「issue 未記載」と付ける。
@@ -31,7 +33,7 @@ receive は frontmatter に issue: <path> か issue: none が無ければ警告�
       ファイル名か拡張子なしの名前が出てくるもの（大文字・小文字は区別しない）、先頭 60 行に
       work_status: in_progress があるもの、受領済みのもの。
 config（.claude/handoff-lifecycle.json）: script / source / source_sha256 / handoffs_dir /
-      keep_referenced [{"path", "required"}] / days / git_tracked /
+      keep_referenced [{"path", "required"}] / days / git_tracked / release_untracked（archive / delete）/
       release {"closed_dirs": [...], "handoff_field_regex": [...]}。相対パスは config のある .claude/ の親が基準。
 git_tracked: true の時、sweep --apply と done は追跡中のファイルをその場で stage し（rename / 削除）、
       staged: 行にパスを出す。commit と push はしない（そのパスだけを利用者側で commit する）。
@@ -289,6 +291,7 @@ def load_config(a):
     """--config を読み、未指定の引数を埋める。相対パスの基準は config が置かれた .claude/ の親。"""
     a.keep = []  # [(Path, required, 表示名)]
     a.git_tracked = False
+    a.release_untracked = "delete"
     cfg = {}
     if getattr(a, "config", None):
         cp = _abs(a.config)
@@ -310,6 +313,11 @@ def load_config(a):
                 raise CliError(2, f"config の keep_referenced が不正: {e}")
             a.keep.append((base / e["path"], bool(e.get("required", True)), e["path"]))
         a.git_tracked = bool(cfg.get("git_tracked", False))
+        if "release_untracked" in cfg:
+            v = cfg["release_untracked"]
+            if not isinstance(v, str) or v not in ("archive", "delete"):
+                raise CliError(2, f"config の release_untracked が archive / delete でない: {v!r}")
+            a.release_untracked = v
     for k in getattr(a, "keep_referenced", None) or []:
         a.keep.append((_abs(k), True, k))
     if hasattr(a, "dir") and a.dir is None:
@@ -785,6 +793,7 @@ def cmd_release(a):
         raise CliError(2, "台帳が壊れているので片付けない（受領済みのものを消すおそれがある）")
     dirs = _check_keep_dirs(a, strict=True)
     tokens = _referenced_tokens(dirs, names=_names_of(cands), exclude={key_of(issue)}) if dirs else set()
+    archive = a.release_untracked == "archive"
     for p in cands:
         if _is_referenced(p, tokens):
             print(f"残す（別の active な issue から参照されている）: {p.name}")
@@ -797,7 +806,15 @@ def cmd_release(a):
             continue
         tracked = _git_tracked(p) if a.git_tracked else False
         if a.git_tracked and tracked is None:
-            print("警告: git を呼べないので stage しない（削除だけ行う）", file=sys.stderr)
+            print("警告: git を呼べないので stage しない（" + ("released/ へ移す" if archive else "削除だけ行う") + "）",
+                  file=sys.stderr)
+        if not tracked and archive:
+            released_dir = d.parent / "archive" / "handoffs" / "released"
+            released_dir.mkdir(parents=True, exist_ok=True)
+            dest = _unique_dest(released_dir, p.name)
+            shutil.move(str(p), str(dest))
+            print(f"released: {p} -> {dest}")
+            continue
         p.unlink()
         if tracked:
             r = _git(p.parent, "rm", "--cached", "-q", "--", p.name)
