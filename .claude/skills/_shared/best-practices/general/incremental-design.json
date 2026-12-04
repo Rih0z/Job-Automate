@@ -78,6 +78,70 @@
       "license": "unconfirmed",
       "url": "https://martinfowler.com/bliki/Yagni.html",
       "sha256": "fe2f104853017aa63ddb279d6922e6876af165046875fa8b97d019c009d0c9a4"
+    },
+    {
+      "id": "swe-deprecation",
+      "title": "Software Engineering at Google, Chapter 15: Deprecation",
+      "publisher": "Google (O'Reilly Media, abseil.io)",
+      "authority": "book",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch15.html",
+      "sha256": "02f1d8a24680694ef7056dbaa5f721c3c1ed0d580d6df9e64367c86e081a5f40",
+      "note": "abseil.io の本の入口の表示（Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International Public License）で確かめた。改変禁止なので引用は短い逐語にとどめる。"
+    },
+    {
+      "id": "beck-design-rules",
+      "title": "Beck Design Rules",
+      "publisher": "Martin Fowler (martinfowler.com)",
+      "authority": "article",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/BeckDesignRules.html",
+      "sha256": "018b4a4df8f058d5f70e64db98180e62c1e0dea9d3519a97ee43a3d18fa9816c",
+      "note": "Kent Beck の Simple Design の 4 つの規則を Fowler がまとめた記事。"
+    },
+    {
+      "id": "fowler-monolith-first",
+      "title": "Monolith First",
+      "publisher": "Martin Fowler (martinfowler.com)",
+      "authority": "article",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/MonolithFirst.html",
+      "sha256": "722d8d78beddd9e0f6ff3e856eec94dfa2b9fa3bebcaaf4c9e80ccdd3c0e1446"
+    },
+    {
+      "id": "fowler-sacrificial",
+      "title": "Sacrificial Architecture",
+      "publisher": "Martin Fowler (martinfowler.com)",
+      "authority": "article",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/SacrificialArchitecture.html",
+      "sha256": "db65287a77072e3ffb267dbec7c37e8626493412ad3a29519900cd426ff45f6b",
+      "note": "Google の Jeff Dean の言葉を引いている（一次の出典ではなく Fowler の引用として扱う）。"
+    },
+    {
+      "id": "w3c-least-power",
+      "title": "The Rule of Least Power (TAG Finding)",
+      "publisher": "W3C Technical Architecture Group",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.w3.org/2001/tag/doc/leastPower.html",
+      "sha256": "849aec96dcee0de7bb8f1fb87113d2232bc7a5bb8041f19d26c888248f4ecb98",
+      "note": "W3C の勧告（Recommendation）ではなく TAG の所見（Finding）なので、standard でなく community-guide とした。ページには『W3C liability, trademark, document use, and software licensing rules apply』とあり、文書の利用規則の所在は確かめたが、引用の条件までは読んでいないので unconfirmed とした。"
     }
   ],
   "practices": [
@@ -134,6 +198,12 @@
           "source_id": "fowler-yagni",
           "locator": "cost of carry",
           "quote": "this complexity makes it harder to modify and debug that software, thus increasing the cost of other features.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-deprecation",
+          "locator": "Why Deprecate?",
+          "quote": "code is a liability, not an asset",
           "quote_kind": "verbatim"
         }
       ]
@@ -212,6 +282,79 @@
           "source_id": "sre-simplicity",
           "locator": "Minimal APIs",
           "quote": "Writing clear, minimal APIs is an essential aspect of managing simplicity in a software system.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.fewest-elements-after-tests",
+      "title": "単純さは、試験が通る・意図が分かる・重複が無い・要素が最少、の順で決める",
+      "statement": "単純さの判断は優先順に、試験が通ること、意図が読み取れること、重複が無いこと、要素が最も少ないことで行う。前の 3 つに役立たない要素は取り除く。要素を減らすために試験や分かりやすさを犠牲にしない。",
+      "check": "削る候補が、試験・意図の分かりやすさ・重複の除去のどれにも役立っていないかを見る。どれかに役立つ物は、要素の数を理由に削らない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "beck-design-rules",
+          "locator": "(規則の一覧)",
+          "quote": "The rules are in priority order, so “passes the tests” takes priority over “reveals intention”",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "beck-design-rules",
+          "locator": "(最後の規則の説明)",
+          "quote": "The last rule tells us that anything that doesn't serve the three prior rules should be removed.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.monolith-first",
+      "title": "最初から分割した構成にせず、1 つの塊で作って境界が分かってから分ける",
+      "statement": "新しい物は、最初から細かく分けた構成（多数のサービス・層・部品）にせず、1 つのまとまりで作る。使ってみて正しい境界が分かってから分ける。",
+      "check": "新しい物の設計が、分ける理由（実際に別々に変わる・別々に使われる事実）なしに、複数の部品・層に分かれていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-monolith-first",
+          "locator": "(本文)",
+          "quote": "By building a monolith first, you can figure out what the right boundaries are",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.design-for-10x",
+      "title": "規模は今の 10 倍程度までを想定し、それを超える前に作り直す",
+      "statement": "Fowler が引く Jeff Dean（Google）の言に従い、規模（利用者・データ・件数）の想定は今の 10 倍程度までにとどめ、100 倍に備えた作りを最初から入れない。それを超える前に作り直す前提で計画する。",
+      "check": "設計の規模の想定が、今の実測値の何倍かで書かれているかを見る。根拠なく桁違いの規模に備えた仕組みが無いかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "fowler-sacrificial",
+          "locator": "(脚注 1。Jeff Dean の言葉の引用)",
+          "quote": "design for ~10X growth, but plan to rewrite before ~100X",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.least-power",
+      "title": "情報や制約を表す言語は、足りる中で最も弱いものを選ぶ",
+      "statement": "情報・制約・プログラムを表す言語を選ぶ時は、目的に足りる中で最も表現力の弱い言語を選ぶ。弱い言語で書いた物ほど、他の道具で読み取り・再利用しやすい。",
+      "check": "表す言語を選ぶ時に、より弱い言語（宣言的なデータの形式など）で足りない理由が書かれているかを見る。",
+      "normativity": "should",
+      "adaptation": "Job-Automate では、決まりを守らせる手段を選ぶ時の目安に使う。設定（JSON）や文書の 1 行で足りるなら hook の script を書かない。この当てはめは出典に無い運用の判断で、規範の根拠にしない。",
+      "evidence": [
+        {
+          "source_id": "w3c-least-power",
+          "locator": "Abstract",
+          "quote": "The \"Rule of Least Power\" suggests choosing the least powerful language suitable for a given purpose.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "w3c-least-power",
+          "locator": "(原則の本文)",
+          "quote": "Use the least powerful language suitable for expressing information, constraints or programs on the World Wide Web.",
           "quote_kind": "verbatim"
         }
       ]

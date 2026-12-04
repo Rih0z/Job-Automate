@@ -1,11 +1,11 @@
 ---
 name: minimal-first-development
-description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。根拠は Google eng-practices・Google SRE 本・DORA・Anthropic・アジャイル宣言・Fowler から逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順（test-first-development）、工程ごとの合否の審査（review-gate。design 工程の simplicity 観点は合否だけを見る）、変更差分の採点（review-changes）、skill 一覧全体の一括監査（skills-audit）、ファイル構造・置き場の検査（repo-hygiene-patrol）。"
+description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。根拠は Google（eng-practices・SRE 本・Software Engineering at Google・DORA）・Anthropic・W3C・アジャイル宣言・Fowler などから逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順（test-first-development）、工程ごとの合否の審査（review-gate。design 工程の simplicity 観点は合否だけを見る）、変更差分の採点（review-changes）、skill 一覧全体の一括監査（skills-audit）、ファイル構造・置き場の検査（repo-hygiene-patrol）。"
 allowed-tools: Read Glob Grep Bash(git log:*) Bash(git ls-files:*) Bash(wc:*)
 argument-hint: "[作る物の説明 | 点検する対象のパス]"
 metadata:
   provenance: official-derived
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # 最小構成から始める開発
@@ -15,7 +15,7 @@ metadata:
 ## A. 作る前（新しい物を足す時）
 
 1. **解く問題を 1 文で書く。** 続けて、その問題が今起きている証拠を 1 つ以上挙げる（利用者の依頼の原文・失敗した試験・運用で起きた事象・ログ）。証拠が無ければ作らずに止め、何が起きたら作るかを書いて終える（`solve-current-problem`）。
-2. **より単純な代案を先に書く。** 仕組みを作らない案（既存の skill・設定・1 行の決まりで済ませる案）を必ず 1 つ含め、それで足りない理由を観測した事実で書く（`start-simplest-add-when-needed`）。
+2. **より単純な代案を先に書く。** 仕組みを作らない案（既存の skill・設定・1 行の決まりで済ませる案）を必ず 1 つ含め、それで足りない理由を観測した事実で書く（`start-simplest-add-when-needed`）。構成は、分ける理由（実際に別々に変わる・使われる事実）が無ければ 1 つのまとまりで作る（`monolith-first`）。規模の想定は今の実測値の何倍かで書き、10 倍程度までにとどめる（`design-for-10x`）。データ・設定・決まりを表す形を選ぶ時は、足りる中で最も弱い形を選ぶ（`least-power`）。
 3. **最小の版を決める。** 1 の問題を解くのに要る物だけを並べる。自動の試験と、後から変えやすい構造は最小の版に含める（`keep-easy-to-change`。試験を削って小さくしない）。
 4. **足さない物と合図を書く。** 3 から外した物ごとに「どうなったら足すか」を、観測できる出来事で書く（例: 同じ手作業の失敗が 2 回起きたら検査の script を足す）。維持の費用（以後の変更・レビュー・試験・文書の手間）も 1 行添える（`count-cost-of-carry`）。
 5. **小さく出す。** 1 回に出す単位を 1 つの目的に絞り、出した後の反応で次を決める（`ship-small-batches`）。外に見せる引数・設定・コマンドは、無いと要件を満たせない物だけにする（`minimal-interface`）。
@@ -40,8 +40,9 @@ metadata:
 1. 対象（skill・hook・script・設定・文書の一式）の部品を一覧にする。数と行数を `git ls-files <対象>` と `git ls-files --others --exclude-standard <対象>`（まだ追跡していない新しいファイル）と `wc -l` で数え（ディレクトリや `__pycache__` を数に入れない）、数字で示す。対象が git の管理の外なら `Glob` でファイルを集めて数え、その旨を報告に書く。数が 0 なら対象のパスを確かめ直し、0 のまま点検を進めない。
 2. 部品ごとに次の 3 つのどれかに分ける。根拠（呼び出し元の grep 結果・直近の変更日 `git log -1 --format=%cs -- <path>`・利用者の依頼）を添える。
    - **今使われている**: 呼び出し元か、直近の利用の記録がある
-   - **推測で足した**: 「将来」「念のため」「汎用化」が理由で、今の利用の場面を挙げられない（`solve-current-problem`・`count-cost-of-carry`）
+   - **推測で足した**: 「将来」「念のため」「汎用化」が理由で、今の利用の場面を挙げられない。分ける理由の無い分割、根拠の無い桁違いの規模への備えもここに入れる（`solve-current-problem`・`count-cost-of-carry`・`monolith-first`・`design-for-10x`）
    - **使われていない**: 呼び出し元も利用の記録も無い（`remove-unused`）
+   - 削る候補でも、試験・意図の分かりやすさ・重複の除去のどれかに役立つ物は、要素の数を理由に削る候補にしない（`fewest-elements-after-tests`）
 3. 後の 2 つを削る・畳む候補として表にする。**削除・統合はこの skill では行わない**。既存の仕組みを外すのは利用者の判断なので、候補と、外した時に起きることを書いて渡す。
 
 出力:
