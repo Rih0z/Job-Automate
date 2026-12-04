@@ -1,16 +1,16 @@
 ---
 name: minimal-first-development
-description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。根拠は Google（eng-practices・SRE 本・Software Engineering at Google・DORA）・Anthropic・W3C・アジャイル宣言・Fowler などから逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順（test-first-development）、工程ごとの合否の審査（review-gate。design 工程の simplicity 観点は合否だけを見る）、変更差分の採点（review-changes）、skill 一覧全体の一括監査（skills-audit）、ファイル構造・置き場の検査（repo-hygiene-patrol）。"
+description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。根拠は Google（eng-practices・SRE 本・Software Engineering at Google・DORA）・Anthropic・W3C・アジャイル宣言・Fowler などから逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順、工程ごとの合否の審査、変更差分の採点、skill 一覧全体の一括監査、ファイル構造・置き場の検査（それぞれ専用の skill があればそちらを使う）。"
 allowed-tools: Read Glob Grep Bash(git log:*) Bash(git ls-files:*) Bash(wc:*)
 argument-hint: "[作る物の説明 | 点検する対象のパス]"
 metadata:
   provenance: official-derived
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # 最小構成から始める開発
 
-最初は目的を満たす最も単純な形で作り、足りないと分かってから足す。この skill は、その判断を作る前と作った後の 2 か所で、出典つきの観点に照らして行う。観点の正本はカタログ `.claude/skills/_shared/best-practices/general/incremental-design.json` で、以下の `ID` はその項目 ID（接頭辞 `incremental-design.` を省く）。カタログの読み方は同じフォルダの `index.json` の policy。カタログが無い環境では、各手順の括弧の観点名と本文の説明だけで進めてよい（判断の中身は本文に書いてある）。Job-Automate では CLAUDE.md の決まり KH-0020（作り方の基本）の手順にあたる。 <!-- KH-0020 -->
+最初は目的を満たす最も単純な形で作り、足りないと分かってから足す。この skill は、その判断を作る前と作った後の 2 か所で、出典つきの観点に照らして行う。観点の正本はカタログ `.claude/skills/_shared/best-practices/general/incremental-design.json` で、以下の `ID` はその項目 ID（接頭辞 `incremental-design.` を省く）。カタログの 1 つ上のフォルダ（`.claude/skills/_shared/best-practices/`）に `index.json` があれば、カタログの読み方はその policy に従う。カタログが無い環境では、各手順の括弧の観点名と本文の説明だけで進めてよい（判断の中身は本文に書いてある）。
 
 ## A. 作る前（新しい物を足す時）
 
@@ -24,10 +24,10 @@ metadata:
 
 ```markdown
 ## 最小構成の判断
-- 解く問題: <1 文>
-- 今起きている証拠: <原文・試験名・事象。パスか URL を添える>
-- 単純な代案と、足りない理由: <案> / <観測した事実>
-- 最小の版: <部品の一覧>
+- 解く問題: （1 文）
+- 今起きている証拠: （原文・試験名・事象。パスか URL を添える）
+- 単純な代案と、足りない理由: （案） / （観測した事実）
+- 最小の版: （部品の一覧）
 
 | 足さない物 | どうなったら足すか | 維持の費用 |
 |---|---|---|
@@ -35,10 +35,12 @@ metadata:
 
 出力には上の 5 項目だけを書く。調べた経過や、採らなかった案の長い説明は書かない。
 
+例: 依頼「commit のたびに文書の更新漏れを止める hook を足したい」→ 1 で漏れが起きた commit を証拠に挙げる。2 で「完了報告の決まりに 1 行足す」案を書き、それでも漏れた事実があるかを確かめる。無ければ hook は作らず、表に「同じ漏れが 2 回起きたら hook を足す」と書いて終える。
+
 ## B. 既存の物の点検（大きくなりすぎていないか）
 
-1. 対象（skill・hook・script・設定・文書の一式）の部品を一覧にする。数と行数を `git ls-files <対象>` と `git ls-files --others --exclude-standard <対象>`（まだ追跡していない新しいファイル）と `wc -l` で数え（ディレクトリや `__pycache__` を数に入れない）、数字で示す。対象が git の管理の外なら `Glob` でファイルを集めて数え、その旨を報告に書く。数が 0 なら対象のパスを確かめ直し、0 のまま点検を進めない。
-2. 部品ごとに次の 3 つのどれかに分ける。根拠（呼び出し元の grep 結果・直近の変更日 `git log -1 --format=%cs -- <path>`・利用者の依頼）を添える。
+1. 対象（skill・hook・script・設定・文書の一式）の部品を一覧にする。数と行数を `git ls-files 対象のパス` と `git ls-files --others --exclude-standard 対象のパス`（まだ追跡していない新しいファイル）と `wc -l` で数え（ディレクトリや `__pycache__` を数に入れない）、数字で示す。対象が git の管理の外なら `Glob` でファイルを集めて数え、その旨を報告に書く。数が 0 なら対象のパスを確かめ直し、0 のまま点検を進めない。
+2. 部品ごとに次の 3 つのどれかに分ける。根拠（呼び出し元の grep 結果・直近の変更日 `git log -1 --format=%cs -- 部品のパス`・利用者の依頼）を添える。
    - **今使われている**: 呼び出し元か、直近の利用の記録がある
    - **推測で足した**: 「将来」「念のため」「汎用化」が理由で、今の利用の場面を挙げられない。分ける理由の無い分割、根拠の無い桁違いの規模への備えもここに入れる（`solve-current-problem`・`count-cost-of-carry`・`monolith-first`・`design-for-10x`）
    - **使われていない**: 呼び出し元も利用の記録も無い（`remove-unused`）
@@ -49,7 +51,7 @@ metadata:
 
 ```markdown
 ## 規模
-<部品の数・行数>
+（部品の数・行数）
 ## 削る・畳む候補
 | 部品 | 分類 | 根拠 | 外した時に起きること | 観点 ID |
 ```
@@ -60,4 +62,4 @@ metadata:
 - 「後から足すのが高くつく」と感じたら、後で足す時の手直しを具体的に想像して書き出す。書き出してみて手直しが小さければ、今は足さない（Fowler の Yagni の記事が勧める確かめ方）。
 - 安全・セキュリティ・データの消失を防ぐ物は「推測」ではない。起きた時の損害が大きく取り返せない物は、最小の版に含める。
 
-カタログの項目は、Anthropic の記事 1 件を含めて一般の設計の観点として使い、公式準拠の採点（Job-Automate では AGENTS.md の公式原則）には使わない。
+カタログの項目は、Anthropic の記事 1 件を含めて一般の設計の観点として使い、公式準拠の採点には使わない。

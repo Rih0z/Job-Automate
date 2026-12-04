@@ -335,14 +335,10 @@
       "added": "2026-12-02",
       "source": "user",
       "statement": "実装は最初は可能な限り単純な形で作り、重い仕組み（新しい層・汎用化・推測の機能・独自の判定）は試験や運用で必要と分かってから足す。",
-      "why": "利用者の指示『job automate のディレクトリの基本原則にもこの rule を入れてほしい。実装において、最初は可能な限りシンプルに実装して、後から必要に応じて update する』（2026-12-02）。最初から重い仕組みを作ると妥当性を示せないまま外部レビューで欠陥が続いた経験から。 2026-12-04 に利用者が『今、可能な限りでかく作るようになっていないか。最小構成で作り必要に応じて update するのが筋。Google などのベストプラクティスを調べて skills 化して』と求め、手順を skill minimal-first-development に、出典を _shared/best-practices/general/incremental-design.json に置いた（CR-107）。",
+      "why": "利用者の指示『job automate のディレクトリの基本原則にもこの rule を入れてほしい。実装において、最初は可能な限りシンプルに実装して、後から必要に応じて update する』（2026-12-02）。最初から重い仕組みを作ると妥当性を示せないまま外部レビューで欠陥が続いた経験から。 2026-12-04 に利用者が『今、可能な限りでかく作るようになっていないか。最小構成で作り必要に応じて update するのが筋。Google などのベストプラクティスを調べて skills 化して』と求め、手順を skill minimal-first-development に、出典を _shared/best-practices/general/incremental-design.json に置いた（CR-107）。 2026-12-04 に skill を他リポジトリでもそのまま使える形にするため SKILL.md からこの repo 固有の KH の文を外し、反映先は CLAUDE.md（skill へのリンクつき）だけにした（CR-107）。",
       "reflect_to": [
         {
           "path": "CLAUDE.md",
-          "must_contain": "KH-0020"
-        },
-        {
-          "path": ".claude/skills/minimal-first-development/SKILL.md",
           "must_contain": "KH-0020"
         }
       ],

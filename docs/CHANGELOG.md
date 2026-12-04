@@ -8,6 +8,7 @@ Anthropic 公式ベストプラクティスへの逸脱・改善バックログ�
 
 ## 2026-12
 
+- **12-04**: `minimal-first-development` を 1.2.0 にし、他のリポジトリでもそのまま使える形にした（山括弧のプレースホルダを括弧に、この repo 固有の KH・AGENTS.md の文を外し、使わない場面を種類で書く。index.json の場所を正しく書き、依頼から出力までの例を足した）。カタログの adaptation の固有の文も一般化。KH-0020 の反映先は CLAUDE.md だけにした（CR-107）。
 - **12-04**: 説明の文書 2 本（設計思想・セットアップガイド）を md から入口のページ（docs/pages/design-philosophy.json・setup-guide.json）へ移し、md を消した（CR-106。中身は忠実さの検査で外れ 0、用語は別エージェントの事実確認の後に stamp）。説明はページ、更新の多い一覧・記録・計画の正本と移植用のキットは md のまま、という分け方を KH-0022 に足した。README・キットの link と、課題台帳の原則 3 つの evidence を張り替えた。
 - **12-04**: `architecture-diagram-docs` を 2.6.0 にした（CR-78 の段 C の C2）。図の種類を svg の属性（data-diagram-type・data-node・data-role・data-edge など）で表す決まりと、検査 E11〜E15（属性の形・フローチャートの判断の線・データフロー図の線の端・状態遷移図の開始の状態・シーケンス図の順の番号）と警告 W3・W4 を check_diagram_html.py に足した。属性の無い図には当てない（端末ローカルの既存の図 7 本で、前と後の結果が同じことを確かめた）。種類の部品集 templates/diagram_types.html を足した。試験 37 件（single-session-tdd）
 - **12-04**: `minimal-first-development` を 1.1.0 にし、カタログ `incremental-design.json` に関連の 4 項目を足した（CR-107 の追加の依頼）。単純さの優先順（Kent Beck の Simple Design の規則）・最初から分けない（Monolith First）・規模は 10 倍程度まで（Fowler が引く Jeff Dean の言）・最も弱い言語を選ぶ（W3C TAG の Rule of Least Power）。既存の count-cost-of-carry に Software Engineering at Google 15 章の『code is a liability, not an asset』を根拠として足した。追加の前に skill の手順 A をこの追加自体に当て、重なる 1 項目は独立させなかった。
