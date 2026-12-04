@@ -100,12 +100,12 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
 <h2>部品の関係図</h2>
 <ul class="questions"><li data-decision-question>（この図だけで答えられる問い。例: 「部品 A を止めると、どの部品の何が届かなくなるか」）</li></ul>
 <div class="fig">
-<svg viewBox="0 0 960 200" role="img" aria-labelledby="f1-t f1-d">
+<svg viewBox="0 0 960 200" role="img" aria-labelledby="f1-t f1-d" data-diagram-type="structure">
   <title id="f1-t">（図の種類と範囲: 例「部品の関係図: backend の中」）</title>
   <desc id="f1-d">（図の要点を文で: 何が何に何の形で渡すか）</desc>
-  <rect class="n a" x="40" y="60" width="220" height="70" rx="8"/><text class="th" x="150" y="90" text-anchor="middle">部品 A</text><text class="ts" x="150" y="112" text-anchor="middle">[種類: 技術] 短い説明</text>
-  <rect class="n b" x="700" y="60" width="220" height="70" rx="8"/><text class="th" x="810" y="90" text-anchor="middle">部品 B</text><text class="ts" x="810" y="112" text-anchor="middle">[種類: 技術] 短い説明</text>
-  <path class="e" d="M260 95 H696"/><text class="ts" x="478" y="86" text-anchor="middle">何を送る (通信の形: HTTP 等)</text>
+  <g data-node="a"><rect class="n a" x="40" y="60" width="220" height="70" rx="8"/><text class="th" x="150" y="90" text-anchor="middle">部品 A</text><text class="ts" x="150" y="112" text-anchor="middle">[種類: 技術] 短い説明</text></g>
+  <g data-node="b"><rect class="n b" x="700" y="60" width="220" height="70" rx="8"/><text class="th" x="810" y="90" text-anchor="middle">部品 B</text><text class="ts" x="810" y="112" text-anchor="middle">[種類: 技術] 短い説明</text></g>
+  <g data-edge="1" data-from="a" data-to="b" data-label="何を送る (通信の形: HTTP 等)"><path class="e" d="M260 95 H696"/><text class="ts" x="478" y="86" text-anchor="middle">何を送る (通信の形: HTTP 等)</text></g>
 </svg>
 </div>
 <p class="cap">図 1. （caption を図より先に書く。根拠: <code>path/to/source.py:123</code> (commit 0000000)）</p>

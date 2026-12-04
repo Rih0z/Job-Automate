@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>（概念の名前）の図の部品集</title>
+<!-- 引いた file の一覧 (写した先の page で書く。検査 E3) -->
+<meta name="diagram-sources" content="path/to/source.py@0000000">
+<!-- page の種類 (検査 E8)。部品集は振る舞いの page ではないので index。写した先の page で決め直す -->
+<meta name="diagram-kind" content="index">
+<style>
+/* 色の token。対象 (系) ごとの色を page 全体で固定する。dark は 2 か所 (OS の設定と data-theme) で同じ値 */
+:root {
+  --bg: #f7f8f9; --card: #ffffff; --fg: #172b4d; --muted: #505f79; --line: #c1c7d0; --edge: #626f86;
+  --a: #0c66e4; --a-bg: #e9f2ff;
+  --b: #1f845a; --b-bg: #dcfff1;
+  --bad: #c9372c; --bad-bg: #ffeceb;
+  --neutral-bg: #f1f2f4; --tab-active: #0c66e4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d2125; --card: #22272b; --fg: #dee4ea; --muted: #9fadbc; --line: #454f59; --edge: #8c9bab;
+    --a: #579dff; --a-bg: #092957; --b: #4bce97; --b-bg: #133527; --bad: #f87168; --bad-bg: #42221f;
+    --neutral-bg: #2c333a; --tab-active: #579dff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d2125; --card: #22272b; --fg: #dee4ea; --muted: #9fadbc; --line: #454f59; --edge: #8c9bab;
+  --a: #579dff; --a-bg: #092957; --b: #4bce97; --b-bg: #133527; --bad: #f87168; --bad-bg: #42221f;
+  --neutral-bg: #2c333a; --tab-active: #579dff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.7;
+  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.2rem; margin: 8px 0 4px; }
+.meta, .cap { color: var(--muted); font-size: .85rem; }
+code { font-family: Consolas, monospace; font-size: .85em; background: var(--neutral-bg); padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .85rem; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 2px solid; display: inline-block; vertical-align: -2px; }
+.sw.a { border-color: var(--a); background: var(--a-bg); } .sw.b { border-color: var(--b); background: var(--b-bg); }
+[role="tablist"] { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin: 16px 0 0; }
+[role="tab"] { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .92rem;
+  padding: 8px 12px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+[role="tab"][aria-selected="true"] { color: var(--tab-active); border-bottom-color: var(--tab-active); font-weight: 600; }
+[role="tab"]:focus-visible { outline: 2px solid var(--tab-active); outline-offset: 2px; }
+[role="tabpanel"][hidden] { display: none; }
+.fig { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; }
+.fig svg { display: block; width: 100%; min-width: 720px; height: auto; }
+svg text { fill: var(--fg); font-size: 13px; font-family: inherit; }
+svg .ts { font-size: 11px; fill: var(--muted); }
+svg .th { font-size: 14px; font-weight: 700; }
+svg .n { fill: var(--card); stroke: var(--edge); stroke-width: 1.5; }
+svg .n.a { fill: var(--a-bg); stroke: var(--a); } svg .n.b { fill: var(--b-bg); stroke: var(--b); }
+svg .n.bad { fill: var(--bad-bg); stroke: var(--bad); }
+svg .n.dash { stroke-dasharray: 5 4; }   /* 点線 = 未確認・推定・想定だけに使う */
+svg .e { fill: none; stroke: var(--edge); stroke-width: 1.6; marker-end: url(#ah); }
+svg .e.dash { stroke-dasharray: 5 4; }
+svg .ahd { fill: var(--edge); }
+.decision { border-left: 4px solid var(--a); background: var(--a-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+.questions { margin: 6px 0; padding: 8px 12px 8px 28px; background: var(--neutral-bg); border-radius: 6px; font-size: .9rem; }
+.questions::before { content: "この図から判断できること"; display: block; margin-left: -16px; font-weight: 600; }
+svg .thr { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 8 4; fill: none; }   /* 閾値の線 (色だけに頼らず点線と文字を併用) */
+svg .series { stroke: var(--a); stroke-width: 2; fill: none; }
+svg .fire { fill: var(--bad); stroke: var(--card); stroke-width: 2; }                  /* 発動点 (丸 + 文字) */
+svg .axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
+svg .code { font-family: Consolas, monospace; font-size: 12px; }
+.src { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
+svg .term { fill: var(--card); stroke: var(--edge); stroke-width: 1.5; }        /* 端子 (開始・終了): 角の丸い形 */
+svg .store { fill: none; stroke: var(--edge); stroke-width: 1.5; }                   /* データ置き場: 上下 2 本の線 */
+svg .life { stroke: var(--edge); stroke-width: 1.2; stroke-dasharray: 4 4; }         /* 生存線 */
+svg .e.reply { stroke-dasharray: 2 3; }                                              /* 応答 (シーケンス図だけ。凡例に書く) */
+svg .dot { fill: var(--fg); }                                                        /* 状態遷移図の開始の印 */
+</style>
+</head>
+<body>
+<!-- 矢印の形 (全図で共用)。表示しない svg なので aria-hidden -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0 0L10 5L0 10z"/></marker></defs>
+</svg>
+<main>
+<h1>図の種類の部品集（写して使う）</h1>
+<p class="meta">この file は部品集で、そのまま公開する page ではない。使う種類のタブの svg を、concept_diagram.html から作った page のタブに写し、「(例)」を事実の表の値に置き換える。page の種類 (diagram-kind) は写した先の page で決める。</p>
+<div class="card">
+  <p><b>属性の決まり</b>（検査 script の E11〜E15・W3・W4 が見る。属性は見た目を変えない）: 図の <code>svg</code> に <code>data-diagram-type</code>、箱に <code>data-node</code>（svg の中で一意）と <code>data-role</code>、線に <code>data-edge</code>・<code>data-from</code>・<code>data-to</code>・<code>data-label</code>（表示するラベルと同じ語）、シーケンス図の線に <code>data-order</code>（1 から）。</p>
+  <div class="legend" aria-label="凡例">
+    <span>角の丸い箱 = 開始・終了（端子）</span><span>四角 = 処理の段</span><span>ひし形 = 判断</span>
+    <span>上下 2 本の線 = データ置き場</span><span>黒丸 = 状態遷移図の開始の印 / 二重丸 = 終了の状態</span>
+    <span>シーケンス図の細かい破線の矢印 = 応答</span>
+  </div>
+</div>
+
+<div role="tablist" aria-label="図の種類">
+  <button role="tab" id="t-fc" aria-controls="p-fc">フローチャート</button>
+  <button role="tab" id="t-df" aria-controls="p-df">データフロー図</button>
+  <button role="tab" id="t-st" aria-controls="p-st">状態遷移図</button>
+  <button role="tab" id="t-sq" aria-controls="p-sq">シーケンス図</button>
+</div>
+
+<section role="tabpanel" id="p-fc" aria-labelledby="t-fc" data-level="component">
+<h2>フローチャート（DOC-123〜126）</h2>
+<ul class="questions"><li data-decision-question>（例: 「どの条件の時に処理 B へ戻るか」）</li></ul>
+<p>（図の導入の文: この図が何を示すか。DOC-142）</p>
+<div class="fig">
+<svg viewBox="0 0 960 260" role="img" aria-labelledby="fc-t fc-d" data-diagram-type="flowchart">
+  <title id="fc-t">（フローチャート: 例「受け付けから完了までの判定の流れ」）</title>
+  <desc id="fc-d">（開始から終了まで、判断の条件と行き先を文で）</desc>
+  <g data-node="start" data-role="start"><rect class="term" x="400" y="10" width="160" height="36" rx="18"/><text x="480" y="33" text-anchor="middle">開始 (例)</text></g>
+  <g data-edge="1" data-from="start" data-to="proc" data-label="(例) 受け取る"><path class="e" d="M480 46 V66"/><text class="ts" x="488" y="60">(例) 受け取る</text></g>
+  <g data-node="proc" data-role="process"><rect class="n" x="400" y="68" width="160" height="40" rx="4"/><text x="480" y="93" text-anchor="middle">処理 (例)</text></g>
+  <g data-edge="1" data-from="proc" data-to="dec" data-label="(例) 結果"><path class="e" d="M480 108 V124"/></g>
+  <g data-node="dec" data-role="decision"><polygon class="n a" points="480,126 580,160 480,194 380,160"/><text x="480" y="164" text-anchor="middle">(例) 合格か?</text></g>
+  <g data-edge="1" data-from="dec" data-to="end" data-label="はい"><path class="e" d="M580 160 H690"/><text class="ts" x="600" y="152">はい</text></g>
+  <g data-node="end" data-role="end"><rect class="term" x="694" y="142" width="160" height="36" rx="18"/><text x="774" y="165" text-anchor="middle">終了 (例)</text></g>
+  <g data-edge="1" data-from="dec" data-to="proc" data-label="いいえ"><path class="e" d="M380 160 H320 V88 H396"/><text class="ts" x="300" y="152">いいえ</text></g>
+</svg>
+</div>
+<p class="cap">図 1. （caption を図より先に書く。根拠: <code>path/to/source.py:123</code>）</p>
+</section>
+
+<section role="tabpanel" id="p-df" aria-labelledby="t-df" data-level="component">
+<h2>データフロー図（DOC-127〜131）</h2>
+<ul class="questions"><li data-decision-question>（例: 「注文の記録を書き込む処理はどれか」）</li></ul>
+<p>（図の導入の文）</p>
+<div class="fig">
+<svg viewBox="0 0 960 220" role="img" aria-labelledby="df-t df-d" data-diagram-type="dataflow">
+  <title id="df-t">（データフロー図: 例「注文の受け付けの流れ」）</title>
+  <desc id="df-d">（外部の相手・処理・置き場と、流れる情報を文で）</desc>
+  <g data-node="ext-in" data-role="external"><rect class="n b" x="20" y="40" width="150" height="44"/><text x="95" y="67" text-anchor="middle">外部の相手 (例)</text></g>
+  <g data-node="p1" data-role="process"><rect class="n a" x="260" y="36" width="170" height="52" rx="26"/><text x="345" y="67" text-anchor="middle">1. 受け付ける (例)</text></g>
+  <g data-node="store" data-role="store"><path class="store" d="M520 130 H700 M520 170 H700"/><text x="610" y="155" text-anchor="middle">D1 記録 (例)</text></g>
+  <g data-node="p2" data-role="process"><rect class="n a" x="560" y="36" width="170" height="52" rx="26"/><text x="645" y="67" text-anchor="middle">2. 知らせる (例)</text></g>
+  <g data-node="ext-out" data-role="external"><rect class="n b" x="800" y="40" width="140" height="44"/><text x="870" y="67" text-anchor="middle">外部の相手 (例)</text></g>
+  <g data-edge="1" data-from="ext-in" data-to="p1" data-label="(例) 注文"><path class="e" d="M170 62 H256"/><text class="ts" x="180" y="54">(例) 注文</text></g>
+  <g data-edge="1" data-from="p1" data-to="store" data-label="(例) 注文の記録"><path class="e" d="M345 88 V150 H516"/><text class="ts" x="355" y="140">(例) 注文の記録</text></g>
+  <g data-edge="1" data-from="store" data-to="p2" data-label="(例) 注文の記録"><path class="e" d="M645 130 V92"/><text class="ts" x="652" y="116">(例) 注文の記録</text></g>
+  <g data-edge="1" data-from="p2" data-to="ext-out" data-label="(例) 受け付けの知らせ"><path class="e" d="M730 62 H796"/><text class="ts" x="736" y="54">(例) 知らせ</text></g>
+</svg>
+</div>
+<p class="cap">図 2. （caption。処理に番号を付け、下の段の図では親の番号を引き継ぐ）</p>
+</section>
+
+<section role="tabpanel" id="p-st" aria-labelledby="t-st" data-level="component">
+<h2>状態遷移図（DOC-127・132）</h2>
+<ul class="questions"><li data-decision-question>（例: 「停止中から動作中へ移るきっかけは何か」）</li></ul>
+<p>（図の導入の文）</p>
+<div class="fig">
+<svg viewBox="0 0 960 200" role="img" aria-labelledby="st-t st-d" data-diagram-type="state">
+  <title id="st-t">（状態遷移図: 例「接続の状態」）</title>
+  <desc id="st-d">（状態と、どの出来事でどの状態へ移るかを文で）</desc>
+  <g data-node="init" data-role="initial"><circle class="dot" cx="60" cy="90" r="9"/></g>
+  <g data-node="idle" data-role="state"><rect class="n" x="150" y="66" width="180" height="48" rx="16"/><text x="240" y="95" text-anchor="middle">停止中 (例)</text></g>
+  <g data-node="run" data-role="state"><rect class="n a" x="480" y="66" width="180" height="48" rx="16"/><text x="570" y="95" text-anchor="middle">動作中 (例)</text></g>
+  <g data-node="done" data-role="final"><circle class="n" cx="820" cy="90" r="16"/><circle class="dot" cx="820" cy="90" r="9"/></g>
+  <g data-edge="1" data-from="init" data-to="idle" data-label="開始"><path class="e" d="M69 90 H146"/><text class="ts" x="80" y="82">開始</text></g>
+  <g data-edge="1" data-from="idle" data-to="run" data-label="(例) 開く"><path class="e" d="M330 82 H476"/><text class="ts" x="370" y="74">(例) 開く</text></g>
+  <g data-edge="1" data-from="run" data-to="idle" data-label="(例) 失敗"><path class="e" d="M480 102 H334"/><text class="ts" x="370" y="124">(例) 失敗</text></g>
+  <g data-edge="1" data-from="run" data-to="done" data-label="(例) 閉じる"><path class="e" d="M660 90 H800"/><text class="ts" x="690" y="82">(例) 閉じる</text></g>
+</svg>
+</div>
+<p class="cap">図 3. （caption。遷移の線には、移るきっかけの出来事を書く）</p>
+</section>
+
+<section role="tabpanel" id="p-sq" aria-labelledby="t-sq" data-level="component">
+<h2>シーケンス図（DOC-133・134）</h2>
+<ul class="questions"><li data-decision-question>（例: 「応答を待つ間に、利用者の画面は何を表示するか」）</li></ul>
+<p>（図の導入の文）</p>
+<div class="fig">
+<svg viewBox="0 0 960 240" role="img" aria-labelledby="sq-t sq-d" data-diagram-type="sequence">
+  <title id="sq-t">（シーケンス図: 例「依頼から応答まで」）</title>
+  <desc id="sq-d">（参加者と、上から順のやり取りを番号つきで文で）</desc>
+  <g data-node="client" data-role="participant"><rect class="n b" x="120" y="12" width="160" height="36" rx="4"/><text x="200" y="35" text-anchor="middle">参加者 A (例)</text><path class="life" d="M200 48 V228"/></g>
+  <g data-node="server" data-role="participant"><rect class="n a" x="640" y="12" width="160" height="36" rx="4"/><text x="720" y="35" text-anchor="middle">参加者 B (例)</text><path class="life" d="M720 48 V228"/></g>
+  <g data-edge="1" data-from="client" data-to="server" data-label="(例) 依頼" data-order="1"><path class="e" d="M200 90 H716"/><text class="ts" x="210" y="82">1. (例) 依頼</text></g>
+  <g data-edge="1" data-from="server" data-to="client" data-label="(例) 結果" data-order="2"><path class="e reply" d="M720 150 H204"/><text class="ts" x="560" y="142">2. (例) 結果</text></g>
+</svg>
+</div>
+<p class="cap">図 4. （caption。同期の呼び出しは塗った矢じり、応答は細かい破線。破線を別の意味に使うなら凡例で分ける）</p>
+</section>
+
+<div class="src">出典: （正本の docs・source の path と commit、外部の URL）。</div>
+</main>
+<script>
+/* タブの切替だけ。外から何も読まない (検査 script の E1)。JS が無い時は全 panel が見える */
+(function () {
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    function show(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(t.getAttribute('aria-controls'));
+        if (p) p.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t, false); });
+      t.addEventListener('keydown', function (ev) {
+        var j = ev.key === 'ArrowRight' ? (i + 1) % tabs.length : ev.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+          : ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : null;
+        if (j !== null) { ev.preventDefault(); show(tabs[j], true); }
+      });
+    });
+    var start = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    show(start && tabs.indexOf(start) >= 0 ? start : tabs[0], false);
+  });
+})();
+</script>
+</body>
+</html>

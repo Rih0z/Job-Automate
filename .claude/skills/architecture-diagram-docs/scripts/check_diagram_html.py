@@ -41,6 +41,21 @@
      適宜・など・末尾の「等」。日本語の語だけ)。語の一覧で落とすと言い換えで通るので合否にしない。
   W2 (警告) diagram-sources の entry に "@commit" が無い (設定 sources_commit の exempt_prefixes の頭に一致する
      entry を除く。rule_hint があれば文言の末尾に出す)。
+  E11〜E15 は data-diagram-type を持つ表示する <svg> (自分にも祖先にも aria-hidden="true" が無い物) だけに当てる
+     (属性の無い図には当てない)。節点 = data-node と data-role を持つ要素、線 = data-edge と data-from・data-to・
+     data-label を持つ要素 (両方を持つ要素は線)。値は前後の空白を除いて比べる。
+  E11 data-diagram-type が flowchart|dataflow|state|sequence|structure のどれか。data-node が空でなく svg の中で
+     一意。data-role が種類の値 (flowchart: start end process decision io / dataflow: external process store /
+     state: initial state final / sequence: participant) のどれか (structure は問わない)。線の data-from・data-to が
+     同じ svg の節点を指し、data-label が空でない。
+  E12 flowchart: decision の節点から出る線が 2 本以上で、ラベル (空白を詰めた物) が互いに違う。
+  E13 dataflow: 線の両端の少なくとも片方が process。
+  E14 state: initial の節点 (開始の印か、開始の状態そのもの) が 1 つ以上ある。
+  E15 sequence: 線の data-order が 1 以上の 10 進の整数 (ASCII の [1-9][0-9]*) で、svg の中で一意。
+  W3 (警告) dataflow: process か store の節点に、入る線か出る線が無い (流れが別の図にある時があるので合否にしない)。
+  W4 (警告) flowchart: start か end の節点が無い (流れの断片・終わりの無い流れがあるので合否にしない)。
+  E9 は data-label の値 (表示する svg の中) も見る。E11〜E15・W3・W4 の文言に入る入力由来の断片は、制御文字を
+     空白に替え空白を詰めて、svg の title は 30 字、data-* の値は 60 字までにする。
   --dump-text: 検査せず、tabpanel ごとに id・段・問い・svg の中の <text> の文字だけを出す (図の下の説明と
      <title>・<desc> は出さない)。読み手テストで「図だけ」を渡す時の補助。
 
@@ -63,6 +78,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 
@@ -318,14 +334,22 @@ class _Collector(HTMLParser):
         # svg
         if tag == "svg":
             info = {"attrs": attrs, "title": None, "desc": None, "hidden": attrs.get("aria-hidden") == "true",
-                    "depth": len(self._stack) + 1}
+                    "depth": len(self._stack) + 1, "nodes": [], "edges": []}
             self._svg.append(info)
+            info["visible"] = not any(x["hidden"] for x in self._svg)
             self.svgs.append(info)
         elif self._svg and tag in ("title", "desc") and len(self._stack) == self._svg[-1]["depth"]:
             info = self._svg[-1]
             if info[tag] is None:
                 info[tag] = {"id": attrs.get("id", ""), "text": ""}
                 self._capture = (info, tag)
+        # 節点と線 (一番内側の開いている svg に属する。その svg か祖先が aria-hidden なら数えない)
+        if tag != "svg" and self._svg and self._svg[-1]["visible"]:
+            if "data-edge" in attrs:
+                self._svg[-1]["edges"].append({"from": attrs.get("data-from"), "to": attrs.get("data-to"),
+                                               "label": attrs.get("data-label"), "order": attrs.get("data-order")})
+            elif "data-node" in attrs:
+                self._svg[-1]["nodes"].append({"id": attrs["data-node"], "role": attrs.get("data-role")})
         role = attrs.get("role", "")
         if role == "tab":
             self.tab_controls.append(attrs.get("aria-controls", ""))
@@ -428,6 +452,21 @@ DIAGRAM_KINDS = ("behavior", "decision", "deployment", "index")
 IMPL_SHAPE = re.compile(r"(?P<a>\d+)(?:-(?P<b>\d+))?")
 COMMIT_SHAPE = re.compile(r"[0-9a-fA-F]{7,40}")
 LINK_LOOP = "link をたどれない"
+# 図の種類 (data-diagram-type) ごとの data-role の値。structure は問わない (None)。
+DIAGRAM_TYPES: dict[str, tuple[str, ...] | None] = {
+    "flowchart": ("start", "end", "process", "decision", "io"),
+    "dataflow": ("external", "process", "store"),
+    "state": ("initial", "state", "final"),
+    "sequence": ("participant",),
+    "structure": None,
+}
+ORDER_SHAPE = re.compile(r"[1-9][0-9]*")
+
+
+def _clean(text, limit: int) -> str:
+    """文言に入れる入力由来の断片: 制御文字 (Unicode の Cc) を空白に替え、空白を詰めて strip し、limit 字までにする。"""
+    s = "".join(" " if unicodedata.category(ch) == "Cc" else ch for ch in (text or ""))
+    return " ".join(s.split())[:limit]
 
 
 def _git_blob_lines(root: Path, commit: str, rel: str) -> int | None:
@@ -546,6 +585,115 @@ def _check_impl_ref(raw: str, root: Path, check_sources: bool, allow_untracked_p
     return []
 
 
+def _svg_name(s: dict, i: int) -> str:
+    t = s["title"]
+    name = _clean(t["text"], 30) if t else ""
+    return name or f"{i} 番目の svg"
+
+
+def _typed_svgs(c: _Collector) -> list[tuple[dict, str]]:
+    """data-diagram-type を持つ表示する svg と、文言に使う名前 (祖先の aria-hidden も除いた、表示する svg の中の順番。E2 の番号とは違うことがある)。"""
+    out = []
+    shown = [s for s in c.svgs if s["visible"]]
+    for i, s in enumerate(shown, 1):
+        if "data-diagram-type" in s["attrs"]:
+            out.append((s, _svg_name(s, i)))
+    return out
+
+
+def _strip(v):
+    return v.strip() if isinstance(v, str) else None
+
+
+def _typed_errors(s: dict, name: str) -> list[str]:
+    """E11〜E15 (副作用の無い関数)。s は _Collector の svg の info。"""
+    errs = []
+    dtype = s["attrs"]["data-diagram-type"].strip()
+    if dtype not in DIAGRAM_TYPES:
+        return [f"E11 svg ({name}): data-diagram-type の値が違う ({'|'.join(DIAGRAM_TYPES)} のどれか): "
+                f"「{_clean(dtype, 60)}」"]
+    allowed = DIAGRAM_TYPES[dtype]
+    roles: dict[str, str] = {}
+    for n in s["nodes"]:
+        nid = n["id"].strip()
+        role = _strip(n["role"])
+        if not nid:
+            errs.append(f"E11 svg ({name}): data-node が空")
+            continue
+        if nid in roles:
+            errs.append(f"E11 svg ({name}): data-node の id が重なる: 「{_clean(nid, 60)}」")
+            continue
+        roles[nid] = role or ""
+        if allowed is not None and role not in allowed:
+            errs.append(f"E11 svg ({name}): 節点「{_clean(nid, 60)}」の data-role が {dtype} の値でない "
+                        f"({'|'.join(allowed)} のどれか): 「{_clean(role, 60)}」")
+    edges = []
+    for e in s["edges"]:
+        src, dst, label = _strip(e["from"]), _strip(e["to"]), _strip(e["label"])
+        if src is None or dst is None:
+            errs.append(f"E11 svg ({name}): 線に data-from か data-to が無い (ラベル「{_clean(label, 60)}」)")
+        else:
+            for end in (src, dst):
+                if end not in roles:
+                    errs.append(f"E11 svg ({name}): 線の端「{_clean(end, 60)}」が、この svg の節点 (data-node) に無い")
+        if not label:
+            errs.append(f"E11 svg ({name}): 線「{_clean(src, 60)} → {_clean(dst, 60)}」の data-label が無いか空")
+        edges.append((src, dst, label or "", _strip(e["order"])))
+    if dtype == "flowchart":
+        for nid, role in roles.items():
+            if role != "decision":
+                continue
+            outs = [" ".join(lab.split()) for (src, _d, lab, _o) in edges if src == nid]
+            if len(outs) < 2:
+                errs.append(f"E12 svg ({name}): 判断「{_clean(nid, 60)}」から出る線が 2 本未満 ({len(outs)} 本)")
+            for lab in sorted({x for x in outs if outs.count(x) > 1}):
+                errs.append(f"E12 svg ({name}): 判断「{_clean(nid, 60)}」から出る線のラベルが重なる: 「{_clean(lab, 60)}」")
+    elif dtype == "dataflow":
+        for src, dst, lab, _o in edges:
+            if src in roles and dst in roles and roles[src] != "process" and roles[dst] != "process":
+                errs.append(f"E13 svg ({name}): 線「{_clean(src, 60)} → {_clean(dst, 60)}」の両端が処理 (process) でない")
+    elif dtype == "state":
+        if "initial" not in roles.values():
+            errs.append(f"E14 svg ({name}): 開始の状態 (data-role=\"initial\") の節点が無い")
+    elif dtype == "sequence":
+        seen = set()
+        for src, dst, lab, order in edges:
+            if order is None or not ORDER_SHAPE.fullmatch(order):
+                errs.append(f"E15 svg ({name}): メッセージ「{_clean(lab, 60)}」の data-order が 1 以上の整数でない: "
+                            f"「{_clean(order, 60)}」")
+            elif order in seen:
+                errs.append(f"E15 svg ({name}): data-order が重なる: {order}")
+            else:
+                seen.add(order)
+    return errs
+
+
+def _typed_warnings(s: dict, name: str) -> list[str]:
+    """W3・W4 (副作用の無い関数)。"""
+    dtype = s["attrs"]["data-diagram-type"].strip()
+    roles = {}
+    for n in s["nodes"]:
+        nid = n["id"].strip()
+        if nid and nid not in roles:
+            roles[nid] = _strip(n["role"]) or ""
+    edges = [(_strip(e["from"]), _strip(e["to"])) for e in s["edges"]]
+    out = []
+    if dtype == "flowchart":
+        for want in ("start", "end"):
+            if want not in roles.values():
+                out.append(f"W4 svg ({name}): {want} の節点が無い (流れの断片なら図の中で書く)")
+    elif dtype == "dataflow":
+        for nid, role in roles.items():
+            if role not in ("process", "store"):
+                continue
+            has_in = any(d == nid for _s, d in edges)
+            has_out = any(src == nid for src, _d in edges)
+            if not (has_in and has_out):
+                out.append(f"W3 svg ({name}): 節点 '{_clean(nid, 60)}' ({role}) に入る線か出る線が無い "
+                           f"(流れが別の図にあるなら図の中で書く)")
+    return out
+
+
 def _collect(path: Path) -> _Collector:
     c = _Collector()
     c.feed(path.read_text(encoding="utf-8"))
@@ -588,6 +736,9 @@ def warnings_of(path: Path, *, config: Config | None = None) -> list[str]:
             t = " ".join(t.split())
             if t and VAGUE_WORDS.search(t):
                 out.append(f"W1 tabpanel '{p['id']}' の図の文字に量の無い語: 「{t}」 (式・値・回数・時点に置き換える)")
+    for s, name in _typed_svgs(c):
+        if s["attrs"]["data-diagram-type"].strip() in DIAGRAM_TYPES:
+            out.extend(_typed_warnings(s, name))
     return list(dict.fromkeys(out))
 
 
@@ -714,6 +865,7 @@ def check_file(path: Path, root: Path, check_sources: bool = True,
     if not allow_placeholders:
         texts = [t for p in c.tabpanels for t in p["texts"]] + [r["raw"] for r in c.impl_refs]
         texts += [c.meta.get("diagram-sources", ""), c.meta.get("diagram-reader-check", "")]
+        texts += [_clean(e["label"], 10 ** 6) for s in c.svgs if s["visible"] for e in s["edges"] if e["label"]]
         questions = [q for p in c.tabpanels for q in p["questions"]]
         for t in texts + questions:
             m = PLACEHOLDER.search(t)
@@ -738,6 +890,9 @@ def check_file(path: Path, root: Path, check_sources: bool = True,
                 for q in [q for p in c.tabpanels for q in p["questions"] if q]:
                     if re.sub(r"\s+", "", q) not in record:
                         errors.append(f"E10 読み手テストの記録に、この page の問いの原文が無い: 「{q[:60]}」 ({found})")
+    # E11〜E15
+    for s, name in _typed_svgs(c):
+        errors.extend(_typed_errors(s, name))
     return list(dict.fromkeys(errors))
 
 

@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -93,6 +93,7 @@ metadata:
 ### 6. 描く（DOC-19〜30）
 
 - HTML は [templates/concept_diagram.html](templates/concept_diagram.html) を写して始める（色の token・dark mode・タブ・矢印の marker・凡例・図ごとの問いの欄・実装の段の 2 つの panel・決定の欄・出典の欄が入っている）。雛形の値は全部「(例)」などの置き場所の値なので、事実の表の値に置き換える。
+- フローチャート・データフロー図・状態遷移図・シーケンス図は、[templates/diagram_types.html](templates/diagram_types.html)（種類ごとの部品集）の該当のタブの svg を写す。図の種類を機械で確かめるため、svg に `data-diagram-type`（flowchart・dataflow・state・sequence・structure）、箱に `data-node`（svg の中で一意）と `data-role`（flowchart: start・end・process・decision・io / dataflow: external・process・store / state: initial・state・final / sequence: participant / structure は任意）、線に `data-edge`・`data-from`・`data-to`・`data-label`（表示するラベルと同じ語）、シーケンス図の線に `data-order`（1 から）を付ける。結合子は process、分岐の点・fork・join などの擬似状態は state、データフロー図のデータの中身は線の `data-label` にする。属性は見た目を変えない。属性を付けない箱と線は検査から抜けるので、描いた図と属性の対応は手順 8-2・8-3 で確かめる。
 - **キャプションを先に書き**、その文を表す図を描く。キャプションは図の主張を述べる完全な文にする。
 - 記法: 各図に種類と範囲を述べる題・凡例・要素の種類と短い説明と技術・一方向の矢印と具体的なラベル（「使う」だけにしない）・動きは番号。図だけで（ほぼ）読めること。
 - 見やすさ: 各 `<svg>` に空でない `<title>` と `<desc>`、`role="img"` と `aria-labelledby`。色だけで意味を伝えない（文字・線の型・記号を併用）。線・枠は隣の色に 3:1 以上、light と dark の両方で確かめる。図の中の文字は数語にし、説明はキャプションへ。
@@ -104,7 +105,7 @@ metadata:
 
 ### 8. 検査する（DOC-40〜43）
 
-1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`。E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title・E7 図ごとの問い・E8 page の種類と実装の段（`data-impl` の path・commit・行数・箱への表示）・E9 雛形の置き場所の文字の残り・E10 読み手テストの記録、警告 W1 量の無い語・W2 diagram-sources の commit の欠け。終了コードは 0 = 誤りなし（W は合否に影響しない）、1 = 要修正（引数の file が無い・UTF-8 でない時も 1 で、「NG <引数>:」の後の理由で見分ける）、2 = 引数・設定の誤り・想定外の例外（stderr に 1 行）。外れたら直して再実行する。出典をまだ書いていない下書きは `--no-sources` で E3 と実在の照合を外す（確定前には外さずに通す）。雛形そのものは `--template --no-sources` で検査する。E7〜E10 は形の必要条件で、通っても実装が読める図とは限らない（合否は 3）。
+1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`。E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title・E7 図ごとの問い・E8 page の種類と実装の段（`data-impl` の path・commit・行数・箱への表示）・E9 雛形の置き場所の文字の残り・E10 読み手テストの記録・E11 図の種類の属性（種類の値・節点の id と role・線の行き先とラベル）・E12 フローチャートの判断の線（2 本以上・ラベルが違う）・E13 データフロー図の線の端（片方は処理）・E14 状態遷移図の開始の状態・E15 シーケンス図の順の番号（E11〜E15 は `data-diagram-type` を持つ svg だけ）、警告 W1 量の無い語・W2 diagram-sources の commit の欠け・W3 データフロー図の処理と置き場の入出力の欠け・W4 フローチャートの開始・終了の欠け。終了コードは 0 = 誤りなし（W は合否に影響しない）、1 = 要修正（引数の file が無い・UTF-8 でない時も 1 で、「NG <引数>:」の後の理由で見分ける）、2 = 引数・設定の誤り・想定外の例外（stderr に 1 行）。外れたら直して再実行する。出典をまだ書いていない下書きは `--no-sources` で E3 と実在の照合を外す（確定前には外さずに通す）。雛形そのものは `--template --no-sources` で検査する。E7〜E10 は形の必要条件で、通っても実装が読める図とは限らない（合否は 3）。
 2. ブラウザ（Playwright 等）で開き、各タブを表示して SVG の文字のはみ出し、dark、幅 390px で page が横にはみ出さないことを確かめ、目で見る（線と箱の重なり・矢印の向き）。測り方は [references/browser-check.md](references/browser-check.md)。
 3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
    - 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
@@ -175,6 +176,9 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 | E2 | `<svg>` 直下に id 付きの `<title>`・`<desc>` を置き、`aria-labelledby` で両方を指す。飾りの svg は `aria-hidden="true"` |
 | E3 | diagram-sources の path を repo 相対にし、`git add` 済みの file にする |
 | E7〜E10 | 「1.x からの移行」の表のとおりに足す |
+| E11 | `data-diagram-type` の値・`data-node` の重複・`data-role` の値を、手順 6 の属性の決まりに合わせる。線の `data-from`・`data-to` を同じ svg の節点の id にし、`data-label` に線の意味を書く |
+| E12〜E15 | 判断から 2 本以上の、ラベルの違う線を出す（E12）。データフロー図の線は片方を処理にする（E13）。状態遷移図に開始の状態（`initial`）を置く（E14）。シーケンス図の線に 1 から一意の `data-order` を付ける（E15） |
+| W3・W4 | 流れが別の図にある・流れの断片なら、図の中かキャプションでそう書く（合否に影響しない） |
 | exit 2「設定の誤り: diagram-check.json: <キー>: …」 | 設定の該当のキーを「設定」の節の形に直す |
 | exit 2「引数の誤り」 | `--root` に repo のルートの directory を渡す |
 | E4 | タブの `aria-controls` と `role="tabpanel"` の id を対応させる |

@@ -1458,5 +1458,305 @@ class CaseCountTest(unittest.TestCase):
         self.assertEqual(total, EXPECTED_TOTAL)
 
 
+# ---------- 段 C の C2: 図の種類の属性と E11〜E15・W3・W4 ----------
+# 正本 = .tmp/plans/2026-12-04-doc-c2-diagram-types-check-design.md の 2〜4 節と「テスト戦略」。期待はその表から導く。
+TYPES_TEMPLATE = SKILL / "templates" / "diagram_types.html"
+TYPED_CODES = {"E11", "E12", "E13", "E14", "E15"}
+
+
+def N(nid, role=None, extra=""):
+    """節点（data-node と data-role）。role が None なら data-role を書かない。"""
+    r = ' data-role="%s"' % role if role is not None else ""
+    return '<g data-node="%s"%s%s><rect width="10" height="10"/><text>%s</text></g>' % (nid, r, extra, nid)
+
+
+def E(src, dst, label="送る", extra=""):
+    """線（data-edge・data-from・data-to・data-label）。label が None なら data-label を書かない。"""
+    lab = ' data-label="%s"' % label if label is not None else ""
+    return ('<g data-edge="1" data-from="%s" data-to="%s"%s%s><path d="M0 0H10"/><text>%s</text></g>'
+            % (src, dst, lab, extra, label or ""))
+
+
+def typed_svg(dtype, inner, title="種類の図", hidden=False):
+    h = ' aria-hidden="true"' if hidden else ""
+    return ('<svg viewBox="0 0 100 50" role="img" aria-labelledby="tt td" data-diagram-type="%s"%s>'
+            '<title id="tt">%s</title><desc id="td">説明</desc>%s</svg>' % (dtype, h, title, inner))
+
+
+def typed_page(svg):
+    """E1〜E10 が通る形の page（diagram-kind は index、svg は tabpanel の外で E7 に当たらない）。"""
+    return page(body=svg, sources=None, kind="index", reader=None)
+
+
+FLOW_OK = (N("s", "start") + N("p", "process") + N("d", "decision") + N("e", "end")
+           + E("s", "p") + E("p", "d") + E("d", "e", "はい") + E("d", "p", "いいえ"))
+DFD_OK = (N("x", "external") + N("p1", "process") + N("db", "store") + N("p2", "process") + N("y", "external")
+          + E("x", "p1", "注文") + E("p1", "db", "注文の記録") + E("db", "p2", "注文の記録") + E("p2", "y", "請求"))
+STATE_OK = (N("i", "initial") + N("a", "state") + N("f", "final")
+            + E("i", "a", "開始") + E("a", "f", "閉じる"))
+SEQ_OK = (N("u", "participant") + N("s", "participant")
+          + E("u", "s", "要求", ' data-order="1"') + E("s", "u", "応答", ' data-order="2"'))
+
+
+class TypedDiagramTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def write(self, html, name=None):
+        p = self.root / (name or "t%d.html" % next(_COUNTER))
+        p.write_text(html, encoding="utf-8")
+        return p
+
+    def check(self, html, allow_placeholders=False):
+        return cdh.check_file(self.write(html), self.root, False, (), allow_placeholders)
+
+    def warns(self, html):
+        return cdh.warnings_of(self.write(html))
+
+    def typed(self, errs):
+        return [e for e in errs if e.split(" ", 1)[0] in TYPED_CODES]
+
+    def assertCode(self, errs, code):
+        self.assertIn(code, codes(errs), errs)
+
+    # ---------- 後方互換と雛形 ----------
+    def test_untyped_svg_gets_no_typed_checks(self):
+        p = self.write(typed_page(SVG_OK))
+        self.assertEqual(self.typed(cdh.check_file(p, self.root, False, (), False)), [])
+        self.assertEqual([w for w in cdh.warnings_of(p) if w[:2] in ("W3", "W4")], [])
+
+    def test_concept_template_has_no_typed_errors(self):
+        self.assertEqual(cdh.check_file(TEMPLATE, REPO_ROOT, False, (), True), [])
+
+    def test_types_template_passes(self):
+        self.assertTrue(TYPES_TEMPLATE.is_file(), "templates/diagram_types.html が無い")
+        self.assertEqual(cdh.check_file(TYPES_TEMPLATE, REPO_ROOT, False, (), True), [])
+        self.assertEqual([w for w in cdh.warnings_of(TYPES_TEMPLATE) if w[:2] in ("W3", "W4")], [])
+
+    def test_types_template_has_four_typed_svgs(self):
+        self.assertTrue(TYPES_TEMPLATE.is_file(), "templates/diagram_types.html が無い")
+        c = cdh._collect(TYPES_TEMPLATE)
+        kinds = sorted(s["attrs"].get("data-diagram-type", "") for s in c.svgs if s["attrs"].get("data-diagram-type"))
+        self.assertEqual(kinds, ["dataflow", "flowchart", "sequence", "state"])
+
+    # ---------- E11 ----------
+    def test_e11_unknown_type(self):
+        errs = self.typed(self.check(typed_page(typed_svg("mindmap", N("a", "x")))))
+        self.assertEqual(len([e for e in errs if e.startswith("E11")]), 1, errs)
+        self.assertIn("data-diagram-type", errs[0])
+
+    def test_e11_node_id_empty_or_duplicate(self):
+        for inner in (N("", "start") + N("e", "end"), N("a", "start") + N("a", "end")):
+            with self.subTest(inner=inner[:40]):
+                self.assertCode(self.check(typed_page(typed_svg("flowchart", inner))), "E11")
+
+    def test_e11_role_not_in_type(self):
+        self.assertCode(self.check(typed_page(typed_svg("flowchart", N("s", "start") + N("x", "store")))), "E11")
+
+    def test_e11_missing_role(self):
+        for dtype in ("flowchart", "dataflow", "state", "sequence"):
+            with self.subTest(dtype=dtype):
+                self.assertCode(self.check(typed_page(typed_svg(dtype, N("a")))), "E11")
+
+    def test_structure_roles_are_free(self):
+        inner = N("a", "anything") + N("b") + E("a", "b")
+        self.assertNotIn("E11", codes(self.check(typed_page(typed_svg("structure", inner)))))
+
+    def test_e11_edge_to_missing_node(self):
+        self.assertCode(self.check(typed_page(typed_svg("structure", N("a") + E("a", "zz")))), "E11")
+
+    def test_e11_edge_without_from_or_to(self):
+        cases = ('<g data-edge="1" data-to="a" data-label="x"></g>', '<g data-edge="1" data-from="a" data-label="x"></g>')
+        for edge in cases:
+            with self.subTest(edge=edge):
+                self.assertCode(self.check(typed_page(typed_svg("structure", N("a") + edge))), "E11")
+
+    def test_e11_edge_label_empty(self):
+        for label in ("", None):
+            with self.subTest(label=label):
+                inner = N("a") + N("b") + E("a", "b", label)
+                self.assertCode(self.check(typed_page(typed_svg("structure", inner))), "E11")
+
+    def test_node_and_edge_on_one_element_is_an_edge(self):
+        both = '<g data-node="b" data-edge="1" data-from="a" data-to="a" data-label="x"></g>'
+        inner = N("a") + both + E("a", "b")
+        self.assertCode(self.check(typed_page(typed_svg("structure", inner))), "E11")
+
+    # ---------- E12・W4 ----------
+    def test_w4_flowchart_without_start_or_end_warns(self):
+        cases = (N("p", "process") + N("e", "end") + E("p", "e"), N("s", "start") + N("p", "process") + E("s", "p"))
+        for inner in cases:
+            with self.subTest(inner=inner[:40]):
+                html = typed_page(typed_svg("flowchart", inner))
+                self.assertTrue(any(w.startswith("W4") for w in self.warns(html)), self.warns(html))
+                self.assertNotIn("E12", codes(self.check(html)))
+
+    def test_e12_decision_needs_two_labeled_edges(self):
+        inner = N("s", "start") + N("d", "decision") + N("e", "end") + E("s", "d") + E("d", "e", "はい")
+        self.assertCode(self.check(typed_page(typed_svg("flowchart", inner))), "E12")
+
+    def test_e12_decision_edges_need_distinct_labels(self):
+        for a, b in (("はい", "はい"), ("はい", " はい "), ("は い", "は  い")):
+            with self.subTest(a=a, b=b):
+                inner = (N("s", "start") + N("d", "decision") + N("e", "end") + N("f", "end")
+                         + E("s", "d") + E("d", "e", a) + E("d", "f", b))
+                self.assertCode(self.check(typed_page(typed_svg("flowchart", inner))), "E12")
+
+    def test_e12_labels_differing_in_case_are_distinct(self):
+        inner = (N("s", "start") + N("d", "decision") + N("e", "end") + N("f", "end")
+                 + E("s", "d") + E("d", "e", "Yes") + E("d", "f", "yes"))
+        self.assertNotIn("E12", codes(self.check(typed_page(typed_svg("flowchart", inner)))))
+
+    def test_e12_valid_flowchart(self):
+        self.assertEqual(self.typed(self.check(typed_page(typed_svg("flowchart", FLOW_OK)))), [])
+
+    # ---------- E13・W3 ----------
+    def test_e13_edge_between_non_process(self):
+        inner = N("x", "external") + N("db", "store") + E("x", "db", "記録")
+        self.assertCode(self.check(typed_page(typed_svg("dataflow", inner))), "E13")
+
+    def test_w3_process_or_store_without_in_or_out_warns(self):
+        cases = (
+            ("p", N("x", "external") + N("p", "process") + E("x", "p", "入力")),                # 入るだけの process
+            ("p", N("p", "process") + N("y", "external") + E("p", "y", "出力")),                # 出るだけの process
+            ("db", N("p", "process") + N("db", "store") + E("p", "db", "記録")),                # 入るだけの store
+            ("db", N("db", "store") + N("p", "process") + E("db", "p", "読む")),                # 出るだけの store
+        )
+        for target, inner in cases:
+            with self.subTest(target=target, inner=inner[:50]):
+                html = typed_page(typed_svg("dataflow", inner))
+                ws = self.warns(html)
+                self.assertTrue(any(w.startswith("W3") and "'%s'" % target in w for w in ws), ws)
+                self.assertNotIn("E13", codes(self.check(html)))
+
+    def test_e13_valid_dataflow(self):
+        html = typed_page(typed_svg("dataflow", DFD_OK))
+        self.assertEqual(self.typed(self.check(html)), [])
+        self.assertEqual([w for w in self.warns(html) if w.startswith("W3")], [])
+
+    # ---------- E14 ----------
+    def test_e14_state_needs_initial(self):
+        inner = N("a", "state") + N("b", "state") + E("a", "b", "押す")
+        self.assertCode(self.check(typed_page(typed_svg("state", inner))), "E14")
+
+    def test_e14_initial_on_the_state_itself(self):
+        inner = N("a", "initial") + N("b", "state") + E("a", "b", "押す") + E("b", "a", "戻す")
+        self.assertNotIn("E14", codes(self.check(typed_page(typed_svg("state", inner)))))
+
+    def test_e14_state_without_final_is_ok(self):
+        inner = N("i", "initial") + N("a", "state") + E("i", "a", "開始") + E("a", "a", "繰り返す")
+        self.assertEqual(self.typed(self.check(typed_page(typed_svg("state", inner)))), [])
+
+    def test_e14_two_initials_are_ok(self):
+        inner = (N("i", "initial") + N("a", "state") + N("j", "initial") + N("b", "state")
+                 + E("i", "a", "開始") + E("j", "b", "開始") + E("a", "b", "入る"))
+        self.assertNotIn("E14", codes(self.check(typed_page(typed_svg("state", inner)))))
+
+    # ---------- E15 ----------
+    def test_e15_sequence_messages_need_order(self):
+        cases = ("", ' data-order="0"', ' data-order="a"', "dup", ' data-order="１"', ' data-order="+1"')
+        for extra in cases:
+            with self.subTest(extra=extra):
+                if extra == "dup":
+                    msgs = E("u", "s", "要求", ' data-order="1"') + E("s", "u", "応答", ' data-order="1"')
+                else:
+                    msgs = E("u", "s", "要求", extra)
+                inner = N("u", "participant") + N("s", "participant") + msgs
+                self.assertCode(self.check(typed_page(typed_svg("sequence", inner))), "E15")
+
+    def test_e15_order_with_spaces_is_accepted(self):
+        inner = N("u", "participant") + N("s", "participant") + E("u", "s", "要求", ' data-order=" 2 "')
+        self.assertNotIn("E15", codes(self.check(typed_page(typed_svg("sequence", inner)))))
+
+    def test_e15_valid_sequence(self):
+        self.assertEqual(self.typed(self.check(typed_page(typed_svg("sequence", SEQ_OK)))), [])
+
+    # ---------- 入れ子・hidden・値 ----------
+    def test_hidden_typed_svg_is_not_checked(self):
+        broken = typed_svg("flowchart", N("a", "store") + E("a", "zz", ""), hidden=True)
+        wrapped = ('<svg aria-hidden="true" viewBox="0 0 1 1">'
+                   + typed_svg("flowchart", N("a", "store") + E("a", "zz", "")) + "</svg>")
+        for body in (broken, wrapped):
+            with self.subTest(body=body[:40]):
+                self.assertEqual(self.typed(self.check(typed_page(body))), [])
+
+    def test_nested_svg_nodes_belong_to_inner_svg(self):
+        inner_svg = typed_svg("structure", N("b"), title="内の図").replace('"tt td"', '"it id"').replace(
+            'id="tt"', 'id="it"').replace('id="td"', 'id="id"')
+        outer = typed_svg("structure", N("a") + inner_svg + E("a", "b"), title="外の図")
+        errs = [e for e in self.check(typed_page(outer)) if e.startswith("E11")]
+        self.assertTrue(any("外の図" in e for e in errs), errs)
+        self.assertFalse(any("内の図" in e for e in errs), errs)
+
+    def test_values_are_stripped(self):
+        cases = (
+            ("structure", N("a") + N("b") + E(" a ", "b")),
+            (" flowchart ", FLOW_OK),
+            ("flowchart", FLOW_OK.replace('data-role="start"', 'data-role=" start "')),
+            ("structure", N("　a　") + N("b") + E("a", "b")),
+        )
+        for dtype, inner in cases:
+            with self.subTest(dtype=dtype, inner=inner[:40]):
+                self.assertNotIn("E11", codes(self.check(typed_page(typed_svg(dtype, inner)))))
+
+    def test_edge_attrs_without_data_edge_are_ignored(self):
+        stray = '<g data-from="zz" data-to="yy" data-label=""></g>'
+        self.assertNotIn("E11", codes(self.check(typed_page(typed_svg("structure", N("a") + stray)))))
+
+    def test_e9_placeholder_in_data_label(self):
+        inner = N("a") + N("b") + E("a", "b", "(例) 送る")
+        html = typed_page(typed_svg("structure", inner))
+        with self.subTest(case="template なし"):
+            self.assertIn("E9", codes(self.check(html)))
+        with self.subTest(case="template あり"):
+            self.assertNotIn("E9", codes(self.check(html, allow_placeholders=True)))
+        with self.subTest(case="hidden の svg"):
+            hidden = typed_page(typed_svg("structure", N("a") + N("b") + E("a", "b", "(例)"), hidden=True))
+            self.assertNotIn("E9", codes(self.check(hidden)))
+
+    # ---------- 文言 ----------
+    def test_control_chars_in_values_are_replaced(self):
+        bad = "x\n\x1by"
+        inner = N(bad) + N(bad)
+        errs = [e for e in self.check(typed_page(typed_svg("structure", inner))) if e.startswith("E11")]
+        self.assertTrue(errs, "重複の id で E11 が出ない")
+        for e in errs:
+            self.assertNotIn("\n", e)
+            self.assertNotIn("\x1b", e)
+        self.assertTrue(any("x y" in e for e in errs), errs)
+
+    def test_title_fragment_is_cleaned_and_cut_to_30(self):
+        title = "あいうえお\nかきくけこ\x1bさしすせそたちつてとなにぬねのはひふへほまみむめも"   # 40 字に改行と ESC
+        cleaned = " ".join(title.replace("\n", " ").replace("\x1b", " ").split())[:30]
+        errs = [e for e in self.check(typed_page(typed_svg("mindmap", N("a"), title=title))) if e.startswith("E11")]
+        self.assertTrue(errs, "E11 が出ない")
+        self.assertIn("E11 svg (%s)" % cleaned, errs[0])
+        self.assertNotIn("\n", errs[0])
+        self.assertNotIn("\x1b", errs[0])
+
+    def test_long_value_is_cut_to_60(self):
+        label = "あ" * 100
+        inner = (N("s", "start") + N("d", "decision") + N("e", "end") + N("f", "end")
+                 + E("s", "d") + E("d", "e", label) + E("d", "f", label))
+        errs = [e for e in self.check(typed_page(typed_svg("flowchart", inner))) if e.startswith("E12")]
+        self.assertTrue(errs, "ラベルの重複で E12 が出ない")
+        self.assertIn("あ" * 60, errs[0])
+        self.assertNotIn("あ" * 61, errs[0])
+
+    def test_cli_typed_error_exit1_warning_exit0(self):
+        bad = self.write(typed_page(typed_svg("flowchart", N("s", "start") + N("d", "decision") + E("s", "d"))))
+        warn_only = self.write(typed_page(typed_svg("dataflow", N("x", "external") + N("p", "process") + E("x", "p", "入力"))))
+        r1 = subprocess.run([sys.executable, "-B", str(SCRIPT), str(bad), "--root", str(self.root), "--no-sources"],
+                            capture_output=True, text=True, encoding="utf-8", env=clean_env())
+        self.assertEqual(r1.returncode, 1, r1.stdout + r1.stderr)
+        self.assertIn("E12", r1.stdout)
+        r2 = subprocess.run([sys.executable, "-B", str(SCRIPT), str(warn_only), "--root", str(self.root), "--no-sources"],
+                            capture_output=True, text=True, encoding="utf-8", env=clean_env())
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertIn("W3", r2.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
