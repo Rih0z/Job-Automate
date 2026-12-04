@@ -5,7 +5,7 @@ allowed-tools: Read Glob Grep Bash(git log:*) Bash(git ls-files:*) Bash(wc:*)
 argument-hint: "[作る物の説明 | 点検する対象のパス]"
 metadata:
   provenance: official-derived
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # 最小構成から始める開発
@@ -54,6 +54,7 @@ metadata:
 （部品の数・行数）
 ## 削る・畳む候補
 | 部品 | 分類 | 根拠 | 外した時に起きること | 観点 ID |
+|---|---|---|---|---|
 ```
 
 ## 判断に迷う時

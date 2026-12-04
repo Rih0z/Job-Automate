@@ -53,7 +53,7 @@
       "license": "unconfirmed",
       "url": "https://www.anthropic.com/engineering/building-effective-agents",
       "sha256": "88fb210a80942f959adeca1ff20d6c31ed95a86b5560990f63e60537f20b8e6a",
-      "note": "Anthropic の engineering の公開記事（製品の提供元が自社の名で出す設計の指針なので official-vendor とした。provenance.json の skill-test-first-development も同じ種類の記事を公式由来の source にしている）。LLM を使うアプリの設計の記事で、ここでは一般の設計の原則の根拠として引き、公式準拠の採点には使わない。"
+      "note": "Anthropic の engineering の公開記事（製品の提供元が自社の名で出す設計の指針なので official-vendor とした）。LLM を使うアプリの設計の記事で、ここでは一般の設計の原則の根拠として引き、公式準拠の採点には使わない。"
     },
     {
       "id": "agile-principles",

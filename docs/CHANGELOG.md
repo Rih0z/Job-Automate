@@ -8,6 +8,8 @@ Anthropic 公式ベストプラクティスへの逸脱・改善バックログ�
 
 ## 2026-12
 
+- **12-04**: `minimal-first-development` 1.2.1。手順 B の出力の表に区切り行を足した（移植先のレビューで見つかった誤り）。カタログの note から移植元にしか無いファイルへの言及を外した（CR-107）。
+- **12-04**: `stop-ai-slop-jp` を 0.2.5-local にした（CR-78 の段 D）。冗長の機械の検査 check_concision.py（言い回しの型 5 つと、技術文書だけの 1 文 100 字超え）を足し、採点の前に回して reduction 軸の証拠にする手順を足した。短い文と箇条は候補に出さない。試験 29 件（single-session-tdd）
 - **12-04**: `minimal-first-development` を 1.2.0 にし、他のリポジトリでもそのまま使える形にした（山括弧のプレースホルダを括弧に、この repo 固有の KH・AGENTS.md の文を外し、使わない場面を種類で書く。index.json の場所を正しく書き、依頼から出力までの例を足した）。カタログの adaptation の固有の文も一般化。KH-0020 の反映先は CLAUDE.md だけにした（CR-107）。
 - **12-04**: 説明の文書 2 本（設計思想・セットアップガイド）を md から入口のページ（docs/pages/design-philosophy.json・setup-guide.json）へ移し、md を消した（CR-106。中身は忠実さの検査で外れ 0、用語は別エージェントの事実確認の後に stamp）。説明はページ、更新の多い一覧・記録・計画の正本と移植用のキットは md のまま、という分け方を KH-0022 に足した。README・キットの link と、課題台帳の原則 3 つの evidence を張り替えた。
 - **12-04**: `architecture-diagram-docs` を 2.6.0 にした（CR-78 の段 C の C2）。図の種類を svg の属性（data-diagram-type・data-node・data-role・data-edge など）で表す決まりと、検査 E11〜E15（属性の形・フローチャートの判断の線・データフロー図の線の端・状態遷移図の開始の状態・シーケンス図の順の番号）と警告 W3・W4 を check_diagram_html.py に足した。属性の無い図には当てない（端末ローカルの既存の図 7 本で、前と後の結果が同じことを確かめた）。種類の部品集 templates/diagram_types.html を足した。試験 37 件（single-session-tdd）
