@@ -11,6 +11,7 @@
     "pages/article-html-kit.json",
     "pages/architecture-doc-kit.json",
     "pages/docs-portal-kit.json",
+    "pages/roadmap.json",
     "pages/glossary-review.json"
   ],
   "lead": {
@@ -74,14 +75,6 @@
       "summary": "実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。",
       "status": "final",
       "group": "rules",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "改善ロードマップ",
-      "href": "plans/harness-improvement-roadmap.md",
-      "summary": "harness と skill の改善の課題を、工程に分けて通しの順位で並べた長期計画。課題の順の正本。",
-      "status": "review",
-      "group": "plans",
       "reviewed": "2026-12-04"
     },
     {

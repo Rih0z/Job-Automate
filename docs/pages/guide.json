@@ -91,7 +91,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "課題の順の計画が 2 つある（<code>issue/ROADMAP.md</code> と <code>docs/plans/harness-improvement-roadmap.md</code>）。課題どうしの順は後者が正本で、前者は issue/ の票の中の段取りだけを持つ。2 つの置き場を 1 つに寄せるかは課題台帳の <code>CR-77</code> で決める。"
+          "html": "課題の順の計画が 2 つある（<code>issue/ROADMAP.md</code> と <code>docs/pages/roadmap.json</code>）。課題どうしの順は後者が正本で、前者は issue/ の票の中の段取りだけを持つ。2 つの置き場を 1 つに寄せるかは課題台帳の <code>CR-77</code> で決める。"
         }
       ]
     }

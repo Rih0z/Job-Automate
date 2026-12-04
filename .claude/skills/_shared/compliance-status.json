@@ -1004,7 +1004,7 @@
           "contains": "`decided_by: \"scale\"` または `\"user\"`"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 18
     },
     {
@@ -1057,7 +1057,7 @@
         "CR-05",
         "CR-54"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 17
     },
     {
@@ -1082,7 +1082,7 @@
         "CR-54",
         "CR-50"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 16
     },
     {
@@ -1099,7 +1099,7 @@
         "CR-52",
         "CR-54"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 19
     },
     {
@@ -1122,7 +1122,7 @@
           "contains": "対象ディレクトリを 1 回だけ聞き返す"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 20
     },
     {
@@ -1166,7 +1166,7 @@
         "CR-39",
         "CR-37"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 37
     },
     {
@@ -1189,7 +1189,7 @@
           "contains": "_closed_dirs_for"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 26
     },
     {
@@ -1208,7 +1208,7 @@
         "CR-11",
         "CR-29"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 48
     },
     {
@@ -1228,7 +1228,7 @@
         }
       ],
       "related": [],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 55
     },
     {
@@ -1251,7 +1251,7 @@
         "CR-48",
         "CR-49"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 5
     },
     {
@@ -1267,7 +1267,7 @@
       "related": [
         "CR-34"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 4
     },
     {
@@ -1289,7 +1289,7 @@
       "related": [
         "CR-45"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 6
     },
     {
@@ -1315,7 +1315,7 @@
       "related": [
         "CR-45"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 47
     },
     {
@@ -1333,7 +1333,7 @@
       "related": [
         "CR-28"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 39
     },
     {
@@ -1350,7 +1350,7 @@
         "CR-41",
         "CR-44"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 43
     },
     {
@@ -1368,7 +1368,7 @@
       "related": [
         "CR-02"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 49
     },
     {
@@ -1386,7 +1386,7 @@
       "related": [
         "CR-27"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 40
     },
     {
@@ -1404,7 +1404,7 @@
       "related": [
         "CR-02"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 50
     },
     {
@@ -1429,7 +1429,7 @@
           "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 36
     },
     {
@@ -1448,7 +1448,7 @@
         "CR-12",
         "CR-37"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 38
     },
     {
@@ -1462,7 +1462,7 @@
       "priority": "P3",
       "reviewed": "2026-11-12",
       "related": [],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 45
     },
     {
@@ -1478,7 +1478,7 @@
       "related": [
         "CR-56"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 51
     },
     {
@@ -1494,7 +1494,7 @@
       "related": [
         "CR-56"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 52
     },
     {
@@ -1545,7 +1545,7 @@
       "related": [
         "CR-60"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 27
     },
     {
@@ -1560,7 +1560,7 @@
       "related": [
         "CR-60"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 44
     },
     {
@@ -1588,7 +1588,7 @@
       "related": [
         "CR-63"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 53
     },
     {
@@ -1603,7 +1603,7 @@
       "related": [
         "CR-63"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 54
     },
     {
@@ -1618,7 +1618,7 @@
       "related": [
         "CR-63"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 25
     },
     {
@@ -1634,7 +1634,7 @@
         "CR-63",
         "CR-78"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 33
     },
     {
@@ -1655,7 +1655,7 @@
         "CR-11",
         "CR-29"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 31
     },
     {
@@ -1675,7 +1675,7 @@
         "CR-37",
         "CR-48"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 46
     },
     {
@@ -1692,7 +1692,7 @@
         "CR-69",
         "CR-12"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 30
     },
     {
@@ -1710,7 +1710,7 @@
       "related": [
         "CR-68"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 7
     },
     {
@@ -1739,7 +1739,7 @@
           "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 14
     },
     {
@@ -1766,7 +1766,7 @@
           "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 15
     },
     {
@@ -1802,7 +1802,7 @@
           "text": "（AskUserQuestion の回答）gate の範囲: 『push の時だけ照合 (推奨)』— 公開に出るのは push の時だけなので、未 push の全 commit の差分・file 名・メッセージを push の時に照合し、commit と push を 1 行で実行したら分けさせる。commit 時の照合はやめる。"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 1
     },
     {
@@ -1827,7 +1827,7 @@
           "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 24
     },
     {
@@ -1855,7 +1855,7 @@
           "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 28
     },
     {
@@ -1892,7 +1892,7 @@
           "text": "issue wo kisaisuru maeni kannrennno issue ganaika tyousasurukoto（2026-12-01。issue/ の票が related の検索に出ない点はこの CR の範囲）"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 10
     },
     {
@@ -1954,7 +1954,7 @@
           "text": "close made susumete"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 32,
       "acceptance": "次の 5 つを確かめたら閉じる。(1) 文書一般の書き方の観点が doc-practices.json に出典（URL・取得日・逐語の引用）つきで入り、採否の記録（adoption.tsv）が範囲の頁の全指針を振っている（段 B・B-2。check_doc_practices.py check が 0）。(2) 図の種類（構成図・フローチャート・データフロー図・状態遷移図・シーケンス図）ごとの描き方の観点が doc-practices.json にあり、種類ごとの HTML（インライン SVG）の雛形と check_diagram_html.py の検査が対応し、既存の HTML が新しい検査で落ちないことを試験で確かめた（段 C。画像の頁の (g) の行も図の HTML で前試しにかけて振り直した）。(3) stop-ai-slop-jp が冗長の機械の検査（check_concision.py）を持ち、根拠を DOC の観点 id で示し、短い文と箇条を指摘しないことを試験で確かめた（段 D）。(4) 他の repo へ展開する前に、この repo の監査（harness-compliance-audit・skills-audit・skill_review_gate.py --all --strict）と CLAUDE.md・AGENTS.md・rules の矛盾の確認を別エージェントで PASS し、その順序を KH に登録した（段 F）。(5) 端末ローカルの対象に architecture-diagram-docs の核を反映して commit・push し、local_propagation.py record に記録した（段 E）。各段で変えた skill は review-skill の PASS の記録を持つ。"
     },
@@ -1981,7 +1981,7 @@
           "text": "〈別のローカル repo B〉 ,  〈別のローカル repo C〉 no docs no index.html mo kono katani awasete kousinnsite kannryou sitosite for 〈組織名〉 mo"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 35
     },
     {
@@ -2008,7 +2008,7 @@
           "text": "dasi tuduketeii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "reviewed": "2026-12-02"
     },
     {
@@ -2047,7 +2047,7 @@
           "text": "tudukete yuusennjuniwo tukete yatteitte"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md"
+      "plan": "docs/pages/roadmap.json"
     },
     {
       "id": "CR-82",
@@ -2073,7 +2073,7 @@
           "text": "besuto purekutleisuha gennzai anthropic nominomono wo kaiteiruga, hiroku sohutowea kougaku zenntaino besuto purekutelisu wo atumeru dleirekutorinisite. housinnhenkousitai. sosite teigi suru json niha besuto purekutleisu no syutttenn motowo kanarzu meikisuruyounisitehosii. json no nakaani data tosite hozisuru kouzou tositehosii"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 34
     },
     {
@@ -2089,7 +2089,7 @@
         "CR-70",
         "CR-78"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 29
     },
     {
@@ -2128,7 +2128,7 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 59
     },
     {
@@ -2149,7 +2149,7 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 63
     },
     {
@@ -2170,7 +2170,7 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 61
     },
     {
@@ -2192,7 +2192,7 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 64
     },
     {
@@ -2213,7 +2213,7 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 60
     },
     {
@@ -2234,7 +2234,7 @@
           "text": "sohutowea kaihatu no besuto purakuteelisunado google nado kara sinnraidekriu mono wo sirabete issue wo kihyou siteoite.yoyuuga  arutokini torikomitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 62
     },
     {
@@ -2270,7 +2270,7 @@
           "text": "b de susumete（判断項目『git の pre-push hook のつなぎ直し』で (b) 私が .githooks/pre-push を直す、を選択）"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 3
     },
     {
@@ -2295,7 +2295,7 @@
           "text": "yuusenndo wo tukete torikumubeki junnbannwo kimetehosii. mata rule ha samazamana bamennde hannyoutekoini tukaeru youni json de teigisite sairiyoukanouna katatide sonnzaisubekidatoomou. kaihatu dakedehanaku skils no sakuseinado hannyoutekini tekiyou su beki tokorode tekiyou dekiruyouna katatide riyou siteikitai"
         }
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 9,
       "acceptance": [
         "場面の語彙（scenes.json）と規則の組（rulesets/<scene>.json）のスキーマ、選び出す命令（best_practices_catalog.py select --scene <名> --json）の設計が、別エージェントの設計ゲートで PASS している",
@@ -2318,7 +2318,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-57",
         ".claude/skills/_shared/compliance-status.json#CR-62"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 56,
       "acceptance": [
         "issue_tracker.py に finding と note を足すサブコマンドがあり、.lock の排他作成・書く直前の再読み込み・作業ツリーと履歴の最大値からの採番を行う",
@@ -2342,7 +2342,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-70",
         ".claude/skills/_shared/compliance-status.json#CR-74"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 57,
       "requests": [
         {
@@ -2368,7 +2368,7 @@
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 58,
       "acceptance": [
         "試験の中の git 呼び出しで動く hook を特定し、結果を CR の note に書いている",
@@ -2453,7 +2453,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-81"
       ],
       "requests": [],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 65
     },
     {
@@ -2474,7 +2474,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-58"
       ],
       "requests": [],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 66
     },
     {
@@ -2497,7 +2497,7 @@
       "requests": [],
       "note": "2026-12-02: CR-34 の note の次の一手 (1) を分けて起票した（session 55ac21af）。CR-72 の全体監査の手順で、このリポジトリ自身を対象に評価すると二度手間にならない。 順位は CR-72 の前に置いた（評価そのものは先に始めてよく、CR-72 の手順ができたらその形の記録にそろえる）。",
       "plan_rank": 13,
-      "plan": "docs/plans/harness-improvement-roadmap.md"
+      "plan": "docs/pages/roadmap.json"
     },
     {
       "id": "CR-101",
@@ -2524,7 +2524,7 @@
       "requests": [],
       "note": "2026-12-02: CR-34 の note の次の一手 (2) と、verified:false の残り 1 件を分けて起票した（session 55ac21af）。単独で行うと並行する全 session の commit と push が止まるので、skill-quality.json を変える CR（CR-92 の実装など）と同じ回にまとめる。",
       "plan_rank": 68,
-      "plan": "docs/plans/harness-improvement-roadmap.md"
+      "plan": "docs/pages/roadmap.json"
     },
     {
       "id": "CR-102",
@@ -2571,7 +2571,7 @@
       ],
       "note": "2026-12-02（session 55ac21af）: 起票。調べた結果、反映の向きの決まりは CLAUDE.md・knowhow.json・台帳のどこにも無かった（過去の依頼は監査・テストの対象としての登録〈CR-74〉と、1 回きりの還元〈CR-67〉）。対象側は利用者と別の session が作業中の未 commit の変更を持ち、1 つは origin から大きく遅れているので、反映は対象の作業を乱さない形（自分のパスだけを commit・fast-forward でない push は止めて判断項目にする）で行う。KH-0020 に従い、検査は最小の形から作る。 2026-12-02 段 1（検査）: 設計 .tmp/work/cr102/design.md（design ゲート rev.1 FAIL 60 → rev.2 FAIL 75 → rev.3 FAIL 80 → rev.4 PASS 90、記録 .tmp/work/cr102/design-review.md）。試験 .claude/hooks/test_local_propagation.py 73 件（Red 72 件すべて失敗を確かめ、test ゲート PASS 89 の指摘で 1 件足した）、Green 73 件 OK。実装 .claude/hooks/local_propagation.py（status・record・hook stop・hook session-start）と入口 2 つ、settings.json の Stop・SessionStart、.gitignore、KH-0021・CLAUDE.md、provenance.json の要素 local-propagation（agent-harness-bootstrap 1.8.9）。段 2（反映の作業）: 対象 2 つ（git のルート）とも、前回の移植（2026-11-11 の計画）の後の改善が未反映。1 つは選択記録 39 要素・未 commit 約 350 件・origin から遅れている、もう 1 つは選択記録が無い。段 2 は計画とレビューを経て、対象ごとに行う。 2026-12-02 登録の保留: 入口 2 本の settings.json への登録は外した（反映の手順〈段 2〉と基準が決まる前に新しい session を止めないため。利用者の判断に出した）。登録の前に直すこと（harness-compliance-audit の入口の監査 PASS 84 の指摘。.tmp/work/cr102/audit/summary.md）: 開始時刻の file が無い・import に失敗した時に Stop が systemMessage で未検証と知らせる、git の呼び出しの timeout、shell の profile の出力の混入への注意。直す時は設計 → Red → 実装の順。 2026-12-02 discovery-log から（どれも登録・段 2 の前に扱う low）: (1) agent-harness-bootstrap の SKILL.md:40 が hook の登録先に hooks-reference.md を案内するが、local-targets・local-propagation の hook の記述が無い。(2) Step 8 の hook 移植の箇条（SKILL.md:214-222）が本文に溜まっている。step8-step9-output-and-verify.md へ移す。(3) 入口 2 本の python の探し方の不揃いと WindowsApps の case の pattern のバックスラッシュが効かない（implementation ゲート 1 回目 F5。Red を取らずに直したので戻した。試験の継ぎ目から直す）。(4) BAD_CATEGORIES に Cs が無い（implementation ゲート 4 回目 L-A）。 2026-12-02 段 1 の審査: implementation ゲート 77 → 81 → 83 → 92 FAIL → 92 PASS（記録 .tmp/work/cr102/design-review.md）、試験 78 件 OK（green5.log）、review-skill agent-harness-bootstrap PASS 90（.claude/review-history/skill-review/agent-harness-bootstrap/20261202T083208Z-1e681337.json）、harness-compliance-audit は hook の入口 PASS 84・CLAUDE.md PASS 94（.tmp/work/cr102/audit/summary.md）。残り: (a) 登録の前に直すこと（上の 3 件と discovery-log の 4 件） (b) 入口の settings.json への登録（利用者の判断） (c) 段 2: 対象ごとの反映の計画（前回の移植 2026-11-11 の後の改善の差分、選択記録の有無、対象の未 commit と origin との差）と実施、record。 追記（2026-12-02、CR-78 の session）: Git Bash から local_propagation.py record --target に Windows の完全パスを渡すと「対象が local-targets.json に無い（git のルートで照合した）」で止まり、同じ引数を PowerShell から渡すと通った。Git Bash の git が返すルートの書き方（/c/... の形）と照合している疑い。登録の前に直すことに足す。 2026-12-03（session 55ac21af）: 段 1 は別の session の commit 82e2922（CR-78 の message）に KH-0017 どおり入り push 済み。追記の Git Bash の件は再現した: 引用符なしでバックスラッシュ区切りの Windows のパスを渡すと、bash が区切りを消して C:Users... の形になる（照合の誤りではない）。/c/... の形は MSYS が C:/... に直すので通る。登録の前に直すことは設計 rev.5（.tmp/work/cr102/design.md 末尾、F1〜F7）にまとめ、design ゲートへ出した。status の未反映 0 件は、別の session の not-applicable の記録が基準を 6f43c8d に進めたためで、2026-11-11 の移植の後の改善はまだ対象へ反映していない（段 2 で扱う）。 2026-12-03 登録の前に直すこと（rev.5、F1〜F7）を終えた: design ゲート 74 → 88 → 93 PASS、Red red5.log（14 件失敗）→ Green green6.log 90 件 OK、implementation ゲート PASS 96、review-skill agent-harness-bootstrap 1.8.11 PASS 92（記録 .claude/review-history/skill-review/agent-harness-bootstrap/20261203T060954Z-72eeeeaf.json）。経緯は .tmp/work/cr102/design-review.md。残り: (b) 入口の settings.json への登録（利用者の判断。登録の時は hook の timeout を明示する）、(c) 段 2 の反映、(d) review-skill の low（SKILL.md:85 の移した箇条の呼び方・provenance.json の所在の表記 SKILL.md Step 8-2/8-4 の 6 箇所）。 2026-12-03 利用者の判断①: (a) 登録は段 2 の後。順序は 段 2 の計画 → レビュー → 反映と record → 登録（hook の timeout を明示）。 2026-12-03 段 2 の計画: 事実 .tmp/work/cr102/stage2/facts.md、計画 .tmp/work/cr102/stage2/plan.md（r4.1。harness-plan のレビュー 65 → 72 → 82 → 88 PASS、記録 .tmp/work/cr102/stage2/plan-review.md）。要点: 正本の issue_tracker.py の新しい check-new の検査 3 つと handoff_lifecycle.py の追跡外の handoff の削除は、対象の今の振る舞いを変えるので、正本に設定の口（acceptance_heading: null・check_related_shape・check_json_acceptance・release_untracked）を足してから写す（1-1・1-2、TDD）。対象の commit は git commit --only で自分のパスだけ。利用者の判断待ち: D2（一方の対象が origin と分岐している時の push）・D3（11-11 の後に足した 9 要素の採否）。 2026-12-03 利用者の答え: D2 (a)・D3 (a)。 2026-12-03 段 2 の 1-1・1-2 を終えた: issue-lifecycle-tracking 1.9.0（設定 acceptance_heading: null・check_related_shape・check_json_acceptance で 1.8.0 の check-new の検査を外せる。design ゲート 60→81→88 PASS、implementation 95、review-skill 92）、agent-harness-bootstrap 1.8.12（handoff_lifecycle.py の release_untracked: archive / delete。design 54→85→87 PASS、implementation 88→94、review-skill 91）。記録は .tmp/work/cr102/stage2/1-1・1-2 の gate.md。次は B → A' → A の反映（plan.md r4.2 の 2 章・3 章）。 段 2 で直す残り: test_handoff_lifecycle.py の V16（remind の速さを 10 秒の壁時計で測る）が、端末の負荷が高い時に変更前の版でも 22 秒で落ちる（負荷に弱い時間の上限の試験） / handoff_lifecycle.py の docstring（:27）が release の移し先を .tmp/archive/handoffs/released/ と固定で書いている（実装と operational-knowhow.md は handoffs_dir の親の基準。review-skill 91 の low）。 2026-12-04: 段 2 の B は反映し記録した（issue_tracker.py は B の課題 #0312 で a2b0131、handoff_lifecycle.py と architecture-doc-kit は B の課題 #0309 の担当が 8440dd2・a9e8da9 で取り込み。record は applied）。A' は 2 つの script と設定を反映した（git の外。控えは対象の .tmp/backup-2026-12-04/）。残り: A（試験 2 本は正本の試験に A 用の差分 2 つを当てた写しなので、今の正本の試験に当て直す。D2 (a) で commit だけ）、A と A' の record（git のルートが同じ。A の push を待つ）。A' の試験 test_real_knowhow_passes は反映の前から「孤立したアンカー: KH-0011 in CLAUDE.md」で失敗している（A' の台帳の欠けで範囲の外。A' の側で直す）。結果は .tmp/work/cr102/stage2/results.md。 2026-12-04（CR-107 の作業中に発見）: `local_propagation.py record --source <commit>` は対象ごとの基準点をその commit まで進めるため、それより前の別の session の未反映の commit（端末ローカルの対象の 1 つで 6 件、もう 1 つで 1 件。どちらもこの repo の 3cc1643 などの commit）も、反映の判断をしないまま未反映 0 件に数えられた（後で確かめた: 6 件のうち a4659b8〈issue-lifecycle-tracking 1.9.0・agent-harness-bootstrap 1.8.12。CR-102 段 2 の 1-1・1-2〉は移植できる要素の変更で、1 つ目の対象には未反映のまま見えなくなった。もう 1 つの対象は 0660e25 で反映済みなので影響しない。基準点を手で戻すと検査が『基準が壊れている』と判定したので戻していない。段 2 で 1 つ目の対象への a4659b8 の反映を判断し直すこと）。record を commit ごとの記録にするか、未判断の commit が残る時は record を止めるかを段 2 で決める。",
       "plan_rank": 2,
-      "plan": "docs/plans/harness-improvement-roadmap.md"
+      "plan": "docs/pages/roadmap.json"
     },
     {
       "id": "CR-103",
@@ -2593,7 +2593,7 @@
       "requests": [],
       "note": "2026-12-02: discovery-log から起票（session 55ac21af）。CR-102 では以後の依頼文に『hook の照合を避ける書き方をしない。止められたら報告する』を書いて回避した。 2026-12-03（CR-91 の session の discovery-log から）: readonly-reviewer が検証用の一時 repo への cd に失敗し、続く git stash push が本体の repo で実行されて、別の session の未 commit の 8 ファイルが数秒退避された（本人が pop で戻した。CR-91 (c) の design ゲート 2 回目）。定義に、本体の repo で git の書き込み系（stash・add・commit・checkout・reset・update-index）を使わない、cd の失敗で止まる形（cd X && …、git -C <絶対パス>）にする、という決まりも無い。同じ定義の決まりの不足なので、この CR で扱う。",
       "plan_rank": 67,
-      "plan": "docs/plans/harness-improvement-roadmap.md"
+      "plan": "docs/pages/roadmap.json"
     },
     {
       "id": "CR-104",
@@ -2613,7 +2613,7 @@
       "requests": [],
       "note": "2026-12-02: CR-81 の段 3 の審査で、選択記録の path_map の値（絶対パス・../）も os.path.join(target, …) で対象の外を指せると分かった（provenance-check.sh:281-288）。同じ型なのでこの CR で一緒に扱う。 2026-12-02: discovery-log の queued（2026-12-01、別の session が気づいた行）を、handoff の前の drain で起票した（session 55ac21af）。場所 .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:304-318。skill の変更なので直す時は review-skill を通す。",
       "plan_rank": 69,
-      "plan": "docs/plans/harness-improvement-roadmap.md"
+      "plan": "docs/pages/roadmap.json"
     },
     {
       "id": "CR-105",
@@ -2633,7 +2633,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-44",
         ".claude/skills/_shared/compliance-status.json#CR-46"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 70,
       "note": "2026-12-02 に CR-81 の段 3 の design・implementation・review-skill の審査で見つかった別件（.tmp/discovery-log.md の 2 行を起票。@import・path_map の件は既存の CR-104 に足す）。",
       "requests": []
@@ -2658,7 +2658,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-79",
         ".claude/skills/_shared/compliance-status.json#CR-77"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 71,
       "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。端末ローカルの対象の 1 つが同じ要望（分類・読む順・古い文書の片付け）を自分の課題に分けて持ち、生成器への追加は移植元のここへ返すと書いている。ここで生成器を直し、対象へは版を反映するだけにして、対象の文書の中身の整理は対象の課題の流れに任せる。参考にした型（別の repo のイベントの入口）は分野ごとの見出しと状態の列を持つ。 進捗（2026-12-04）: docs-portal-html 1.1.0 で groups・reviewed・inventory を足した（design ゲート PASS 94・implementation ゲート 2 回目 PASS 95、試験 138 件）。implementation ゲートの low で次に直すもの 2 件: (1) href が # だけの link の stale の path が空になる（# を落として空なら元の href を出す）、(2) Windows で roots の大小を実際と変えて書くと ignore（fnmatchcase）に当たらない（走査した path の大小を照合の前にそろえる）。どちらも試験を足すので design ゲートからやり直す。hook の再検討の条件: 課題を終える時の棚卸しで unlisted が 2 回続けて出たら、commit 前の hook を CR として起票する。 段 1（c60e458）・段 2（1fce2de・9a05bb2。KH-0022、README の一覧の表を入口への段落に置き換え、手順 C の 4 に候補の扱い、review-skill PASS 92）は push 済み。段 3: 端末ローカルの対象のうち docs-portal-html を持たないものは当てはまらないと記録。持つ対象（1 つ）には 1.1.0 を作業ツリーに反映済み（試験 138 件 OK・0_docs の check と verify は 0・md の山括弧 0）だが、commit は移植元の PreToolUse の hook が、別の session の担当の architecture-diagram-docs の未レビューで止めるので保留（CR-91 の件。git -C は担当分の判定の形に当たらない）。その skill の PASS の後に、その対象で commit・push し、local_propagation.py record で記録する。md の HTML 化（2026-12-04 の依頼）: 説明の 2 本（設計思想・セットアップガイド）をページへ移して md を消した（計画 .tmp/work/cr-106/md-migration-plan.md は harness-plan ゲート PASS 93）。skills-index・CHANGELOG・順位表・キット 4 本は、更新が多いか移植の約束があるので md のまま残し、利用者の判断の項目にした。端末ローカルの対象の docs の同じ作業は、その対象の session で行う。残り: この対象への反映、上の low 2 件、review-skill の low（手順 C の --today を「inventory の」と書く）。",
       "requests": [
@@ -2705,7 +2705,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-102",
         ".claude/skills/_shared/compliance-status.json#CR-94"
       ],
-      "plan": "docs/plans/harness-improvement-roadmap.md",
+      "plan": "docs/pages/roadmap.json",
       "plan_rank": 72,
       "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。今回はカタログと skill だけを作り、review-gate の design 工程の simplicity 観点からの参照・既存の skill と hook の削減は行わない。削減は方針の大転換に当たるので、minimal-first-development の B で候補を出したうえで利用者が決める。次の出典の候補: Software Engineering at Google（abseil.io、CC BY-NC-ND 4.0）、Gall の法則。計画: .tmp/plans/cr-107-minimal-first-development.md（端末ローカル、計画レビュー 2 回目で PASS）。 2026-12-04 完了: commit b02bf9a（push 済み）。catalog check（本文 6 件の照合）・provenance-check・knowhow_check・check_skill_review_consistency・check-new がすべて exit 0。review-skill は minimal-first-development 95 点 PASS（.claude/review-history/skill-review/minimal-first-development/20261204T032521Z-b2fcdf6c.json）、agent-harness-bootstrap 90 点 PASS（同 agent-harness-bootstrap/20261204T033148Z-2513b76d.json）。CLAUDE.md の harness-compliance-audit は機械検査 FAIL 0・独立判定 97 点 PASS（minor の指摘に合わせ括弧の中を削った）。端末ローカルの対象 2 か所は not-applicable で記録（新しい要素の採用は利用者の判断）。試用: 手順 A を CR-107 自体に当て、手順 B を settings.json に登録の無い hook 6 本に当てた（記録は .tmp/plans/cr-107-minimal-first-development.md の末尾）。B では、呼び出し元の無い 2 本（CR-102 で登録を保留中）が『使われていない』、残り 4 本は実行する呼び出し元か手で使う決まりがあり『今使われている』になった。grep の件数は文書での言及も数えるので、実行する側で数える必要があると分かった。残りは利用者の判断: (1) 端末ローカルの対象にこの skill を入れるか (2) 手順 B で既存の skill・hook を点検し削減するか。 2026-12-04 追加の依頼で open に戻した（関連のベストプラクティスの追加。計画は同じ計画ファイルの改訂 3）。 2026-12-04 追加分も完了: カタログに 4 項目（fewest-elements-after-tests・monolith-first・design-for-10x・least-power）と出典 5 件、count-cost-of-carry に Software Engineering at Google 15 章の根拠。check --sources-dir は 11 bodies verified・exit 0。SKILL.md 1.1.0 の review-skill 90 点 PASS（.claude/review-history/skill-review/minimal-first-development/20261204T041145Z-76a6e588.json）。手順 A の記録は計画ファイルの改訂 3.1（計画レビュー 3 回目で PASS）。low の残り: design-for-10x の本文が may にしては強い言い方・B の出力に書かない物の制約が無い・通しの例が無い。次の出典の候補: Strangler Fig・Gall の法則。 2026-12-04 追加 2 の進み具合: 移植元を 1.2.0（1a17940、review-skill 91）→ 1.2.1（627b5c7、表の区切り行、92）にした。計画 .tmp/plans/cr-107-propagate.md は 3 周目で PASS。T1 は origin から分岐していたので一時 worktree で 2 commit を作り、対象の決まりの 2 本のレビューは HIGH 0 件。T2 は起票の commit の後、2 本のレビューが 95・93 点で Blocker 0、日本語の点検は 2 回目で確定。T1・T2 の commit・push は、移植元の別の session の skill が STALE で移植元の hook が止めているため待機中。移植先のレビューの残り（直さない理由）: description の長さ・A と B の 1 ファイル構成・$ARGUMENTS が無い・使わない場面に skill 名が無い。手順 B の点検の結果は .tmp/plans/cr-107-audit-B.md（候補のみ）。 2026-12-04 その後: stop-ai-slop-jp が PASS になり、T2 は起票 667ada8・完了 98b388b を push（SKILL.md・カタログの blob は 627b5c7 と一致、issue は pending_review）。T1 は worktree に 3 commit（d0b199e・cbc9815・83ef206、今の版の gate 18 件 PASS）を作ったが、push は未了: T1 の共有の作業ツリーの古い pre-push hook が FAIL するので T1 の決まりでは --no-verify で送るところ、移植元の local_targets.py の PreToolUse が、--no-verify・hookspath を含む push を送り先の repo を見ずに名前の照合で止める（別の repo への push でも止まる誤検出）。回避はせず、利用者の判断待ち。local_propagation の記録は、別の session が基準点を f160980 に進めて両対象とも未反映 0 になっていたので、巻き戻さず、反映の commit はこの note に残す。",
       "requests": [

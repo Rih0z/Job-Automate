@@ -55,6 +55,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <nav class="tabs subtabs" data-portal-subtabs><a href="#sec-s0" data-portal-subtab>はじめに</a><a href="#sec-s1" data-portal-subtab>主要スラッシュコマンド</a><a href="#sec-s2" data-portal-subtab>自動発動するSkills（ドメイン別）</a><a href="#sec-s3" data-portal-subtab>workflows/ ごとの推奨AIサービス</a></nav>
 <section id="sec-s0" data-portal-subpanel>
 <h3>はじめに</h3>
+<p class="note"><a href="index.html#g-34b33e00b1">skill</a> を足した時は、このページの正本 <code>docs/pages/skills-index.json</code> の表に足し、<code>build_portal.py render docs/site.json</code> をして、両方を commit する（生成した <code>HTML</code> は直接直さない）。</p>
 <p><a href="../README.md">← <code>README.md</code></a></p>
 <p>このリポジトリをクローンして Claude Code で開くだけで、リポジトリ直下の <code>.claude/</code> が自動検出されて使える。全 <a href="index.html#g-34b33e00b1">skill</a> が判定基準として参照する公式ベストプラクティスの構造化データは <a href="../.claude/skills/_shared/anthropic-best-practices.json">anthropic-best-practices.json</a>（原則は同ファイルの <code>principles</code>、取得日と再取得条件は <code>fetched</code> と <code>refetch_when</code>）。</p>
 </section>

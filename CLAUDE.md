@@ -60,7 +60,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
-課題の取り組む順番は長期計画 [docs/plans/harness-improvement-roadmap.md](docs/plans/harness-improvement-roadmap.md) の順位表が正本。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直す。 <!-- KH-0016 -->
+課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直す。 <!-- KH-0016 -->
 
 ベストプラクティスは Anthropic に限らずソフトウェア工学全体から登録簿 [.claude/skills/_shared/best-practices/](.claude/skills/_shared/best-practices/index.json) に出典つきで集める（形と規則は同 index.json の policy、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`）。一般の項目は公式準拠の採点には使わない。 <!-- KH-0015 -->
 

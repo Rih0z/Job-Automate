@@ -247,6 +247,75 @@
           "html": "全体の判定: 4 ページ・9 項目とも <code>OK</code>。"
         }
       ]
+    },
+    {
+      "id": "s6",
+      "heading": "改善ロードマップのページの glossary",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: 同上。対象: <code>docs/pages/roadmap.json</code>。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "語",
+            "判定",
+            "根拠"
+          ],
+          "rows": [
+            [
+              "<code>AIP</code>",
+              "<code>OK</code>",
+              "正式名と番号つきの文書で <code>API</code> 設計の決まりを出していることは <code>https://google.aip.dev/</code> と合い、本文の表の行「<code>API</code> の設計（Google <code>AIP</code>・Microsoft）」と合う。level expert"
+            ],
+            [
+              "<code>API</code>",
+              "<code>OK</code>",
+              "一般の定義どおり（<code>https://developer.mozilla.org/en-US/docs/Glossary/API</code>）。本文の「<code>API</code> の設計」と合う。level basic"
+            ],
+            [
+              "<code>BSD</code>",
+              "<code>OK</code>",
+              "macOS の date は <code>BSD</code> 由来で <code>GNU</code> の date と引数が違う（<code>https://ss64.com/mac/date.html</code>）。本文の「<code>BSD</code> の date でも日付を読める」と合う。level product"
+            ],
+            [
+              "<code>DORA</code>",
+              "<code>OK</code>",
+              "届け方を指標で測る研究という説明は <code>https://dora.dev/</code> と合う。本文の「信頼性と運用（<code>SRE</code>・<code>DORA</code>）」と合う。level expert"
+            ],
+            [
+              "<code>NIST</code>",
+              "<code>OK</code>",
+              "正式名と訳は正しく、セキュリティの枠組みを出している（<code>https://www.nist.gov/cyberframework</code>）。本文の「<code>OWASP</code>・<code>NIST</code>・<code>SLSA</code>」と合う。level product"
+            ],
+            [
+              "<code>OS</code>",
+              "<code>OK</code>",
+              "一般の定義どおり。本文の「3 つの <code>OS</code> で結果が一致」と合う。level basic"
+            ],
+            [
+              "<code>OWASP</code>",
+              "<code>OK</code>",
+              "2023 年に改めた正式名で正しく、非営利の団体（<code>https://owasp.org/about/</code>）。level product"
+            ],
+            [
+              "<code>SLSA</code>",
+              "<code>OK</code>",
+              "段階つきの要件で改ざん防止を確かめる枠組み（<code>https://slsa.dev/</code>）と合う。level expert"
+            ],
+            [
+              "<code>SRE</code>",
+              "<code>OK</code>",
+              "目標の値・自動化・振り返りで信頼性を保つ考え方で、Google が広めた（<code>https://sre.google/</code>）。level は確認者の任意の意見により product から expert に直した"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全体の判定: 9 語とも <code>OK</code>。"
+        }
+      ]
     }
   ],
   "glossary": []

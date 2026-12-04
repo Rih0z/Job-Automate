@@ -8,6 +8,7 @@ Anthropic 公式ベストプラクティスへの逸脱・改善バックログ�
 
 ## 2026-12
 
+- **12-04**: 改善ロードマップを md から入口のページ（`docs/pages/roadmap.json`、表示は `docs/roadmap.html`）へ移して md を消した。KH-0016・CLAUDE.md・CR の plan の欄（66 件）・issue/ の票 8 件の写しの path を直した（CR-106 の段 3）。
 - **12-04**: キット 4 本（資料作成・記事の生成・アーキテクチャ文書・docs の型）を md から入口のページ（`docs/pages/<キット>.json`）へ移して md を消した。由来台帳のキット 4 要素の files[] を生成した HTML（`docs/<キット>.html`）に張り替え、`agent-harness-bootstrap` を 1.8.14 にした。スライドの 3 skill と `article-html-from-json` の参照も直した（CR-106 の段 2）。
 - **12-04**: docs の skill の索引と用語の事実確認の記録を md から入口のページ（`docs/pages/skills-index.json`・`docs/pages/glossary-review.json`）へ移して md を消した。KH-0022 を「docs/ に md を新しく作らない。今ある md は順にページへ移す」に直した（CR-106 の段 1）。
 - **12-04**: `minimal-first-development` 1.2.1。手順 B の出力の表に区切り行を足した（移植先のレビューで見つかった誤り）。カタログの note から移植元にしか無いファイルへの言及を外した（CR-107）。

@@ -19,6 +19,10 @@
       "heading": "はじめに",
       "blocks": [
         {
+          "type": "note",
+          "html": "skill を足した時は、このページの正本 <code>docs/pages/skills-index.json</code> の表に足し、<code>build_portal.py render docs/site.json</code> をして、両方を commit する（生成した <code>HTML</code> は直接直さない）。"
+        },
+        {
           "type": "p",
           "html": "<a href=\"../README.md\">← <code>README.md</code></a>"
         },

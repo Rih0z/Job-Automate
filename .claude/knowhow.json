@@ -267,7 +267,7 @@
       "id": "KH-0016",
       "added": "2026-11-29",
       "source": "user",
-      "statement": "進行中の課題（台帳 compliance-status.json の CR と issue/ の票）には、長期計画 docs/plans/harness-improvement-roadmap.md のパスと通しの順位を必ず付ける。順位の正本は計画の順位表で、台帳の plan・plan_rank と票の『長期計画: …（通し順位 N）』の行はその写し。課題を足す・終える・順位を入れ替える時は、表と写しを同じ変更で直す。",
+      "statement": "進行中の課題（台帳 compliance-status.json の CR と issue/ の票）には、長期計画 docs/pages/roadmap.json のパスと通しの順位を必ず付ける。順位の正本は計画の順位表で、台帳の plan・plan_rank と票の『長期計画: …（通し順位 N）』の行はその写し。課題を足す・終える・順位を入れ替える時は、表と写しを同じ変更で直す。",
       "why": "課題が 60 件を超え、どれから取り組むかが課題ごとの優先度だけでは決まらなかったため（2026-11-29 の利用者の依頼『subete no issue fairuni tyoukitekina keikakuno kanzen path wo torikutukete yuusennjunniwo tukete』『tyoukiteki keikaku ha docs ikano tekisetun aforudani hozonsite』）。",
       "reflect_to": [
         {
