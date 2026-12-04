@@ -43,7 +43,9 @@ page.json を直して `P check` → `P render`。説明を直した語は記録
 1. 文書を作る前に、入口の一覧で同じ目的の文書を探す。あれば、その文書に節を足す。
 2. 新しく作ったら、同じ変更で site.json の `links`（生成するならページ）に、`group`・1 行の要約・状態・`reviewed`（最後に内容を確かめた日）つきで登録し、`P check` → `P render` する。内容を確かめたら、中身を変えなくても `reviewed` を書き直す。
 3. 課題を終えた時と引継ぎの資料を作る前に `P inventory <site.json>` を回す。候補は 4 種類（leftover 作業の残りの名前・unlisted 入口に載らない文書・missing リンク先が無い行・stale 確かめた日が `stale_days` より古いか無い）。検査は何も消さない。
-4. 候補の一覧を利用者に見せ、消す・まとめる・入口に載せる・`ignore` に理由つきで足す、のどれにするかを決めてもらう（削除は利用者の確認の後。人が読む文書でない置き場は `ignore` で外す）。
+4. 候補は完了報告に一覧で載せる（0 件なら「棚卸し 0 件」と 1 行書く）。入口に載せる・`ignore` に理由つきで足す（人が読む文書でない置き場）・`reviewed` を書き直す、は作業者が決めて行い、報告に書く。消す・移す・まとめるは破壊的な操作なので利用者の判断の項目にし、確認が無ければ何も消さない（既定は残す）。
+
+日付は `--today YYYY-MM-DD` で固定できる（試験と、記録を再現する時に使う。省くと今日）。
 
 `inventory` の終了コード 1 は、「check の ERROR で候補を出していない」（最後の行が `ERROR n / WARN m`）と「候補がある」（最後の行が `CANDIDATE n`）の両方に使う。区別は最後の行で行う。
 
@@ -57,7 +59,7 @@ page.json を直して `P check` → `P render`。説明を直した語は記録
 
 ## 試験
 
-`python -X utf8 -B <この skill のディレクトリ>/scripts/test_build_portal.py`（138 件。check・render・verify・stamp・conform・inventory と、分野の描画、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本を render してブラウザで確かめる。
+`python -X utf8 -B <この skill のディレクトリ>/scripts/test_build_portal.py`（全件の通過を条件にする。check・render・verify・stamp・conform・inventory と、分野の描画、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本を render してブラウザで確かめる。
 
 ## 例
 
