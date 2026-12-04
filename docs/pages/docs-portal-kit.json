@@ -1,0 +1,230 @@
+{
+  "id": "docs-portal-kit",
+  "title": "docs の型キット",
+  "status": "review",
+  "reviewed": "2026-12-04",
+  "group": "kits",
+  "summary": {
+    "text": "この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。",
+    "points": [
+      "はじめに",
+      "1. 目的",
+      "2. ファイル",
+      "3. 運用の流れ",
+      "4. 何が保証され、何が保証されないか",
+      "5. 他のプロジェクトへ入れる",
+      "6. そのまま貼れるルール"
+    ]
+  },
+  "sections": [
+    {
+      "id": "s0",
+      "heading": "はじめに",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "<a href=\"../README.md\">← <code>README.md</code></a>"
+        },
+        {
+          "type": "p",
+          "html": "docs を「入口の index.html ＋ タブで切り替える 1 ページ ＋ 初学者向けの用語解説」の形で作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う skill は <code>docs-portal-html</code> です。"
+        },
+        {
+          "type": "p",
+          "html": "この型は<strong>著者の好み</strong>です（由来台帳 <code>provenance.json</code> の区分は author-preference）。別のプロジェクトへ移す時は既定で入らず、選んだ時だけ入ります。講演の記録を <code>HTML</code> にまとめる運用から一般化した形で、<code>README</code>・手順書・設計の解説のような技術文書にも使えます。"
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "heading": "1. 目的",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "文書が増えると、次のことが起きがちです。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "どの文書に何が書いてあるか、どれが書きかけかが、開いてみないと分からない",
+            "専門の語が説明なしに出てきて、初めての人が読めない",
+            "AI に書かせた用語の説明に誤りがあっても、誰も確かめていない",
+            "手で直した <code>HTML</code> と元の原稿が食い違う",
+            "決まり無しに文書を足すと、似た文書が増え、更新されない文書が残り、何をどこで見ればよいか分からなくなる"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "この型は、次の 6 点でそれを防ぎます。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "<strong>入口の一覧</strong>: 全ページ（と、生成しない既存の文書）を、1 行の要約と状態（下書き・確認中・確定）つきで並べる。要約は各ページの「まとめ」から転記し、入口で書き直さない",
+            "<strong>決まったタブ</strong>: 各ページは「まとめ」「本文」「用語解説」「記録の情報」のタブで切り替える。<code>JS</code> が無くても全部読める",
+            "<strong>用語解説の確認の記録</strong>: 本文の略語は用語解説に無いと検査で止まる。説明は AI が書く前提で、全語を作成者と別のエージェントが事実確認して記録する。説明を直すと記録は失効し、画面に「事実確認 未了」が出る",
+            "<strong>正本は <code>JSON</code></strong>: <code>HTML</code> は生成器が毎回同じ形で作る。手で直した <code>HTML</code> は <code>verify</code> で見つかる",
+            "<strong>分野と読む順</strong>: 入口の一覧を分野（groups）ごとの見出しと表に分ける。分野の並びが読む順になる。入口に載っていない文書は正式な文書として扱わない",
+            "<strong>棚卸し</strong>: <code>inventory</code> が、置き場の中の作業の残り（.bak・out.txt など）・入口に載らない文書・リンク先が無い行・最後に確かめた日（reviewed）が古いか無い文書を候補に出す。何も消さず、片付けるかは利用者が決める"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "2. ファイル",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "ファイル",
+            "役割"
+          ],
+          "rows": [
+            [
+              "<code>site.json</code>",
+              "題名・記録の日付・出力先・ページの並び・案内の行・既存の文書（links）・site 全体の用語・対象外の略語。任意で分野（groups）・棚卸しの設定（inventory）"
+            ],
+            [
+              "<code>pages/&lt;id&gt;.json</code>",
+              "1 ページの正本。まとめ・本文の節・任意のタブ・用語解説・出典・用語の確認の記録"
+            ],
+            [
+              "出力先の <code>index.html</code> と <code>&lt;id&gt;.html</code>",
+              "生成物（1 行目に生成物の注記）。手で直さない"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-35</code>）の正本は同じ skill の <code>criteria/portal-pattern.json</code> です。"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "3. 運用の流れ",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "作る:   site.json と page.json を書く → check → render\n確かめる: 別エージェントが用語を事実確認 → stamp で記録 → check --strict → verify\n直す:   page.json を直す → check → render（説明を直した語は確認をやり直す）\n足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render\n片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を利用者が見て、消す・まとめる・載せる・ignore（理由つき）を決める"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は人が先に移します",
+            "生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "4. 何が保証され、何が保証されないか",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "保証されること",
+            "保証されないこと"
+          ],
+          "rows": [
+            [
+              "同じ <code>JSON</code> なら同じバイト列の <code>HTML</code> ができ、手で直した <code>HTML</code> は verify で見つかる",
+              "用語の説明が正しいこと（別エージェントの確認で扱い、script は記録の有無と失効だけを見る）"
+            ],
+            [
+              "本文の略語（大文字 2 字以上）が用語解説に無ければ止まる",
+              "大文字と小文字が混ざる略語（iOS など）の取りこぼし（確認者が本文を読んで足りない語を挙げる）"
+            ],
+            [
+              "出力の全ての欄がエスケープされ、インラインは許可タグだけ、<code>URL</code> は http(s)・相対・# だけ",
+              "見た目の好み（<code>CSS</code> は暗色と印刷に対応した共通の 1 つ）"
+            ],
+            [
+              "出力先の手書きの <code>HTML</code> を上書きしない",
+              "同じ site に対する同時の実行"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "5. 他のプロジェクトへ入れる",
+      "blocks": [
+        {
+          "type": "h3",
+          "text": "依頼して入れる（推奨）"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "入れたいプロジェクトの直下にこのリポジトリを clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
+            "clone の中で Claude Code を起動し、「親ディレクトリに docs の型キットを入れて」のように依頼します",
+            "取り込む要素の選択で「docs の型キット」（<code>provenance.json</code> の <code>docs-portal-kit</code>）を選びます（著者の好みなので、選ばなければ入りません）。次が対象に入ります"
+          ]
+        },
+        {
+          "type": "ul",
+          "items": [
+            "<code>.claude/skills/docs-portal-html/</code>（生成器・試験・見本・型の要件を含む）",
+            "この文書（<code>docs/docs-portal-kit.html</code>）",
+            "下の「そのまま貼れるルール」を、対象の <code>CLAUDE.md</code> に貼ったもの"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "手でコピーする"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "コピーするもの",
+            "用途"
+          ],
+          "rows": [
+            [
+              "<code>.claude/skills/docs-portal-html/</code>",
+              "skill 一式（<code>SKILL.md</code>・criteria・scripts・examples）"
+            ],
+            [
+              "<code>docs/docs-portal-kit.html</code>",
+              "この文書"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "コピーしたら Claude Code を起動し直します。依存は Python 3.8 以上だけです。試験は <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py</code> です。生成物を git で管理するなら、出力先に <code>*.html text eol=lf</code> の <code>.gitattributes</code> を置きます。"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "6. そのまま貼れるルール",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "## docs を作る・直すとき\n\n- docs は site.json と各ページの page.json を正本にし、`docs-portal-html` skill の生成器で入口の index.html とタブのページを作る（手順の詳細は docs/docs-portal-kit.html）\n- HTML を直接編集しない。直すのは JSON。生成済みの HTML を手で直したかは verify で確かめる\n- 用語解説は全語を、作成者と別のエージェントが事実確認して stamp で記録してから確定にする（作成者が自分で記録しない）\n- 生成器を別に持つ docs は、その生成器の出力に conform を当てて型に合わせる\n- 文書を作る前に入口（index.html）で同じ目的の文書を探し、あればそこに足す。新しく作ったら、同じ変更で site.json に分野（group）・1 行の要約・状態・最後に確かめた日（reviewed）つきで登録する。入口に載らない文書は正式な文書として扱わない\n- 課題を終えた時と引継ぎの資料を作る前に `inventory` で棚卸しをし、候補（作業の残り・入口に無い文書・リンク切れ・古い文書）を利用者に見せて扱いを決める。検査は消さない。消すのは利用者の確認の後"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "AI",
+      "full_name": "artificial intelligence",
+      "explanation": "人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。",
+      "level": "basic"
+    }
+  ],
+  "glossary_checks": {
+    "AI": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "77fc34cfc134809250f83739db958828d2c4adba",
+      "evidence": "pages/glossary-review.json"
+    }
+  }
+}

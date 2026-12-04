@@ -2649,7 +2649,7 @@
       "acceptance": [
         "docs-portal-html の site.json に分野（groups）と読む順を書ける。groups の無い site.json は今と同じバイト列の HTML を作り（試験で確かめる）、conform の今の判定も変わらない",
         "docs-portal-html に、宣言した文書の置き場のうち入口に載らず除外にも無いファイル・作業の残り・指定の日数を超えて更新の無い文書を候補として一覧にする検査があり、試験の fixture で .bak と out.txt と未登録の md が候補に出る。削除はせず候補を出すだけ",
-        "docs/docs-portal-kit.md の『そのまま貼れるルール』に、文書を作る前に入口を探し、作ったら同じ変更で site.json に登録する決まりがある",
+        "docs/pages/docs-portal-kit.json の『そのまま貼れるルール』に、文書を作る前に入口を探し、作ったら同じ変更で site.json に登録する決まりがある",
         "このリポジトリの docs/site.json と生成した docs/index.html があり、人が読む文書（README・AGENTS・docs/・workflows/README・issue/README・計画）が分野つきで並び、検査が exit 0。用語の事実確認は別エージェントが stamp している",
         "docs-portal-html の review-skill の PASS の記録があり、端末ローカルの対象のうちこの skill を使うものへ反映した記録（local_propagation.py record）がある"
       ],

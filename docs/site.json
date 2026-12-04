@@ -7,6 +7,10 @@
     "pages/skills-index.json",
     "pages/design-philosophy.json",
     "pages/setup-guide.json",
+    "pages/slide-creation-kit.json",
+    "pages/article-html-kit.json",
+    "pages/architecture-doc-kit.json",
+    "pages/docs-portal-kit.json",
     "pages/glossary-review.json"
   ],
   "lead": {
@@ -70,38 +74,6 @@
       "summary": "実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。",
       "status": "final",
       "group": "rules",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "資料作成キット",
-      "href": "slide-creation-kit.md",
-      "summary": "スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。",
-      "status": "final",
-      "group": "kits",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "記事の生成キット",
-      "href": "article-html-kit.md",
-      "summary": "記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。",
-      "status": "final",
-      "group": "kits",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "アーキテクチャ文書キット",
-      "href": "architecture-doc-kit.md",
-      "summary": "部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。",
-      "status": "review",
-      "group": "kits",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "docs の型キット",
-      "href": "docs-portal-kit.md",
-      "summary": "この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。",
-      "status": "review",
-      "group": "kits",
       "reviewed": "2026-12-04"
     },
     {

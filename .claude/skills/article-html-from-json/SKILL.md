@@ -93,4 +93,4 @@ render は次の時に止まる（理由は stderr）。止まったら JSON か
 
 - 変換器が検査するのは形（タグ・台帳・アンカー・絵文字）だけで、文章の正しさ・事実かどうかは検査しない。内容の点検は別のレビュー（例: review-blog）で行う。
 - 本文の文言を JSON 以外の原稿（Markdown など）にも持つ場合、両方を同じに保つのは書く側の責任（台帳の `source_sync` で記録する）。
-- 他プロジェクトでの使い方・CLAUDE.md へ貼るルールは `docs/article-html-kit.md`。
+- 他プロジェクトでの使い方・CLAUDE.md へ貼るルールは `docs/article-html-kit.html`。

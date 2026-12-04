@@ -1,0 +1,182 @@
+{
+  "id": "architecture-doc-kit",
+  "title": "アーキテクチャ文書キット",
+  "status": "review",
+  "reviewed": "2026-12-04",
+  "group": "kits",
+  "summary": {
+    "text": "部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。",
+    "points": [
+      "はじめに",
+      "1. 目的",
+      "2. 入っているもの",
+      "3. 他のプロジェクトへ入れる",
+      "4. そのまま貼れるルール"
+    ]
+  },
+  "sections": [
+    {
+      "id": "s0",
+      "heading": "はじめに",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "<a href=\"../README.md\">← <code>README.md</code></a>"
+        },
+        {
+          "type": "p",
+          "html": "アーキテクチャの概要や、部品の関係・データの流れ・処理の分かれ道・設計の決定を、読み手が図で理解できる文書にするための手引きです。使う skill は <code>architecture-diagram-docs</code> です。手順の本体は skill の <code>SKILL.md</code> にあり、この文書は「いつ使うか」「何が入っているか」「他のプロジェクトへの入れ方」だけを書きます。"
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "heading": "1. 目的",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "文章と表だけの設計文書では、読み手が部品のつながりやデータの順序を頭の中で組み立てるしかなく、仕組みの違いや設計の判断を追えません。一方、図を足すだけでは、題も凡例も矢印のラベルも無い「箱と線」になりがちです。このキットは次の 3 点でそれを防ぎます。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "<strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件 143 項目を、Google Tech Writing・C4 model・arc42・ADR・W3C（WCAG）・OpenSSF・Anthropic・OpenAI・Google の公開資料と skill、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の skill から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>must_pass</code>）と推奨を分け、判定のしかたも書いてある",
+            "<strong>描く前に問いを決める</strong>: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める",
+            "<strong>機械の検査と、別エージェントの確認</strong>: <code>HTML</code> の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかと事実の照合は別のエージェントが確かめる"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "2. 入っているもの",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "ファイル",
+            "役割"
+          ],
+          "rows": [
+            [
+              "<code>.claude/skills/architecture-diagram-docs/SKILL.md</code>",
+              "手順（問いと読み手 → 図か文か → 骨組み → 図の種類 → 事実 → 描く → 決定 → 検査 → 同期）"
+            ],
+            [
+              "<code>criteria/doc-practices.json</code>",
+              "観点の正本（出典・逐語の引用・判定のしかた・vendor の skill から採った所と採らなかった所）"
+            ],
+            [
+              "<code>templates/concept_diagram.html</code>",
+              "1 概念 1 枚の図の <code>HTML</code> の雛形（タブ・dark mode・凡例・決定の欄・出典の欄）"
+            ],
+            [
+              "<code>templates/diagram_types.html</code>",
+              "図の種類（フローチャート・データフロー図・状態遷移図・シーケンス図）の部品集。属性つきの svg を写して使う"
+            ],
+            [
+              "<code>templates/architecture_overview.md</code>",
+              "アーキテクチャの概要文書の章立ての雛形"
+            ],
+            [
+              "<code>scripts/check_diagram_html.py</code>",
+              "図の <code>HTML</code> の検査（検査の一覧は <code>SKILL.md</code> の手順 8-1。図の種類の属性の検査 <code>E11</code>〜<code>E15</code> を含む）"
+            ],
+            [
+              "<code>scripts/check_doc_practices.py</code>",
+              "観点 <code>JSON</code> の検査（構造・参照・逐語の引用・sha256）と出典の取り直し"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "3. 他のプロジェクトへ入れる",
+      "blocks": [
+        {
+          "type": "h3",
+          "text": "依頼して入れる（推奨）"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
+            "<code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに、アーキテクチャ文書キットを入れて」のように依頼します",
+            "取り込む要素の選択で「アーキテクチャ文書キット」（由来台帳 <code>provenance.json</code> の <code>architecture-doc-kit</code>）を選びます"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "手でコピーする"
+        },
+        {
+          "type": "p",
+          "html": "<code>.claude/skills/architecture-diagram-docs/</code> とこの文書をコピーし、Claude Code を起動し直します。依存は Python 3.8 以上だけです（標準ライブラリのみ）。図の <code>HTML</code> の検査は git の追跡を見るので、git の repo の中で使います。"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "4. そのまま貼れるルール",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "## アーキテクチャの文書・図を作るとき\n\n- 概要文書・構成図・データフロー図・フローチャート・設計の決定は `architecture-diagram-docs` skill の手順で作る（観点の正本は同 skill の criteria/doc-practices.json）\n- 描く前に、その文書で答える問いを 1 文で決め、読み手テストの問いと正答を作る人とは別のエージェントに作らせて残す\n- 図の HTML は check_diagram_html.py を通し、読み手テスト（文脈を持たない別のエージェントが図だけで答える）と事実の照合（別のエージェント）を経てから確定する\n- 図が引くコードを変えたら、同じ commit で図も直す\n- repo に要る文書の組は、repo の `.claude/doc-tier.json`（T1〜T3）で宣言した段で決める。宣言が無ければ推測せず利用者に聞く"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "ADR",
+      "full_name": "architecture decision record",
+      "explanation": "設計の決定を 1 件ずつ、背景・決めたこと・その結果とともに短く書き残す記録。",
+      "level": "product"
+    },
+    {
+      "term": "C4",
+      "full_name": "C4 model",
+      "explanation": "ソフトウェアの構成を、システムの外との関係・コンテナ・コンポーネント・コードの 4 段の図で表す描き方。",
+      "level": "product"
+    },
+    {
+      "term": "W3C",
+      "full_name": "World Wide Web Consortium",
+      "explanation": "HTML やアクセシビリティなど、ウェブの標準を定める国際的な団体。",
+      "level": "basic"
+    },
+    {
+      "term": "WCAG",
+      "full_name": "Web Content Accessibility Guidelines",
+      "explanation": "W3C が定める、ウェブの内容を障害のある人も含めて使えるようにするための指針。",
+      "level": "product"
+    }
+  ],
+  "glossary_checks": {
+    "ADR": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "775b2a60bce71497e45030b61d8b52bdedacaec0",
+      "evidence": "pages/glossary-review.json"
+    },
+    "C4": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "bc02726770d6b2318a819d3aea6b6dc5f8e9b8ef",
+      "evidence": "pages/glossary-review.json"
+    },
+    "W3C": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "cf9b762364ba004538065ce0435645016c97b478",
+      "evidence": "pages/glossary-review.json"
+    },
+    "WCAG": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "29f04e84b1a1fefe25d126eb0a3cca5ba64b796d",
+      "evidence": "pages/glossary-review.json"
+    }
+  }
+}

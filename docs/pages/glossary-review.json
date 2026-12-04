@@ -168,6 +168,85 @@
           "html": "全体の判定: 6 語とも <code>OK</code>。"
         }
       ]
+    },
+    {
+      "id": "s5",
+      "heading": "キット 4 本のページの glossary",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: 同上。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "ページ",
+            "語",
+            "判定",
+            "根拠"
+          ],
+          "rows": [
+            [
+              "<code>docs/pages/slide-creation-kit.json</code>",
+              "<code>AI</code>",
+              "<code>OK</code>",
+              "本文の「<code>AI</code> に資料を作らせると」「別のエージェント（<code>AI</code> の作業担当）」と合う。51 字・2 文、level basic"
+            ],
+            [
+              "<code>docs/pages/slide-creation-kit.json</code>",
+              "<code>MIT</code>",
+              "<code>OK</code>",
+              "<code>MIT</code> License（https://opensource.org/license/mit ）の条件と合い、本文の同梱した第三者のソフトウェアの <code>LICENSE</code> の使い方と合う。48 字・2 文、level basic"
+            ],
+            [
+              "<code>docs/pages/slide-creation-kit.json</code>",
+              "<code>SNS</code>",
+              "<code>OK</code>",
+              "一般的な展開として正しく、本文の「<code>SNS</code> の投稿に添える正方形の画像 4 枚」と合う。55 字・2 文、level basic"
+            ],
+            [
+              "<code>docs/pages/article-html-kit.json</code>",
+              "<code>AI</code>",
+              "<code>OK</code>",
+              "本文の「<code>AI</code> に <code>HTML</code> を書かせ」や表の担当の列と合う。説明は slide-creation-kit と同じ文面"
+            ],
+            [
+              "<code>docs/pages/docs-portal-kit.json</code>",
+              "<code>AI</code>",
+              "<code>OK</code>",
+              "本文の「<code>AI</code> に書かせた用語の説明に誤りがあっても」と合う。説明は同じ文面"
+            ],
+            [
+              "<code>docs/pages/architecture-doc-kit.json</code>",
+              "<code>ADR</code>",
+              "<code>OK</code>",
+              "背景・決定・結果を書く記録（https://adr.github.io/ ）と合い、本文の出典の一つとしての使い方と矛盾しない。39 字・1 文、level product"
+            ],
+            [
+              "<code>docs/pages/architecture-doc-kit.json</code>",
+              "<code>C4</code>",
+              "<code>OK</code>",
+              "4 段の図で構成を表す描き方（https://c4model.com/ ）と合い、本文の「<code>C4</code> model」と合う。52 字・1 文、level product"
+            ],
+            [
+              "<code>docs/pages/architecture-doc-kit.json</code>",
+              "<code>W3C</code>",
+              "<code>OK</code>",
+              "ウェブの標準を作る国際的な団体（https://www.w3.org/about/ ）で、本文の「<code>W3C</code>（<code>WCAG</code>）」と合う。34 字・1 文、level basic"
+            ],
+            [
+              "<code>docs/pages/architecture-doc-kit.json</code>",
+              "<code>WCAG</code>",
+              "<code>OK</code>",
+              "<code>W3C</code> の <code>WAI</code> が定める指針（<code>https://www.w3.org/WAI/standards-guidelines/wcag/</code>）と合う。40 字・1 文、level product"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全体の判定: 4 ページ・9 項目とも <code>OK</code>。"
+        }
+      ]
     }
   ],
   "glossary": []

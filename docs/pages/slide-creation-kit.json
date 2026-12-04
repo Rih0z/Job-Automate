@@ -1,0 +1,399 @@
+{
+  "id": "slide-creation-kit",
+  "title": "資料作成キット",
+  "status": "final",
+  "reviewed": "2026-12-04",
+  "group": "kits",
+  "summary": {
+    "text": "スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。",
+    "points": [
+      "はじめに",
+      "1. 目的",
+      "2. 5 段階の流れ",
+      "3. 各 skill の役割と「1 skill 1 目的」の理由",
+      "4. 点数の決め方",
+      "5. 画像化の前提",
+      "6. 修正のルール",
+      "7. 他のプロジェクトへ入れる",
+      "8. そのまま貼れるルール"
+    ]
+  },
+  "sections": [
+    {
+      "id": "s0",
+      "heading": "はじめに",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "<a href=\"../README.md\">← <code>README.md</code></a>"
+        },
+        {
+          "type": "p",
+          "html": "このリポジトリの skill を組み合わせて、PowerPoint の資料を「構成を決める → 作る → 点検して直す」の順で作るための手引きです。この文書だけで、流れ・点数の決め方・他のプロジェクトへの入れ方が分かるように書いています。"
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "heading": "1. 目的",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "AI に資料を作らせると、見た目は整っていても「何を言いたいスライドか分からない」「強調している場所と主張がずれている」「日本語が不自然」といった問題が残りがちです。このキットは、次の 2 点でそれを防ぎます。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "作る前に、聞き手・結論・各スライドの主張を決めて、設計図（<code>deck-spec.json</code>）に固める",
+            "作った後に、作った担当とは別のエージェント（AI の作業担当）が、スライドを画像にして見ながら点検する"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "作成そのものは、Anthropic が標準で提供する PowerPoint 作成 skill（<code>pptx</code> skill）で行う前提です。組織の標準テンプレートを使う作成 skill がある場合は、作成の段階だけを差し替えて、前後の流れはそのまま使えます。"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "2. 5 段階の流れ",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "段階",
+            "何をするか",
+            "使う skill",
+            "担当"
+          ],
+          "rows": [
+            [
+              "1. 構成決定",
+              "聞き手・結論・各スライドの主張・図の型・強調する要素を決め、<code>deck-spec.json</code> に書く。検査スクリプトが終了コード 0 になるまで直す",
+              "<code>slide-composition-planner</code>",
+              "作成側"
+            ],
+            [
+              "2. 作成",
+              "設計図を渡して .pptx を作る。アウトライン（スライドごとの見出しの一覧）は設計図と突き合わせ、食い違えばどちらかを直す。ユーザーの承認はこの時点で 1 回だけ取る",
+              "作成 skill（標準の <code>pptx</code> skill など）",
+              "作成側"
+            ],
+            [
+              "3. 分かりやすさの点検",
+              "主張と構成・文章量・視覚設計・根拠と図表・読みやすさを、画像を見ながら採点する",
+              "<code>slide-clarity-review</code>",
+              "別のエージェント"
+            ],
+            [
+              "4. 日本語の点検",
+              "スライドの文面の日本語（主語と述語、用語の説明、重複、文体、言い回し、折り返し）を点検する。日本語を含む資料のときに行う",
+              "<code>slide-japanese-review</code>",
+              "別のエージェント"
+            ],
+            [
+              "5. 組織固有の検査（必要な場合）",
+              "組織の配色・フォント・ロゴなどの規定を検査する。規定と検査手段がある組織だけが行う",
+              "組織が用意する検査",
+              "別のエージェント"
+            ]
+          ]
+        },
+        {
+          "type": "ul",
+          "items": [
+            "段階 3 の <code>slide-clarity-review</code> は、利用者が <code>/slide-clarity-review</code> で起動します（Claude が自動では呼ばない設定です）",
+            "点検するエージェントには、作成時の会話を渡さず、ファイルの書き換えを禁止し、指摘だけを返させます。作る担当と点検する担当を分けるのは、自分で作ったものを自分で採点すると甘くなるためです",
+            "記事・報告書・メールなどの文章（散文）の日本語は、<code>stop-ai-slop-jp</code> で点検します。スライドには使いません（体言止めや箇条書きを減点する作りのため）"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "段階 1 の設計図は、<code>spec_version: 2</code> にすると、章立て（<code>sections</code>。同じ話題は 1 か所で説明する）、本文のスライドの目的と前提（<code>intent</code>）、改善の前後を示す例の型（<code>example</code>。前 → 起きたこと → 後 → 効果の順）、聴衆が使う素材の全文の置き場所（<code>exhibits</code>）、用語の一覧（<code>glossary</code>）、付録の順序（<code>role: appendix</code> と参考の区切り）も書けて、その整合が機械で検査されます。例や付録を含まない資料に、これらの項目を書く必要はありません。"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "3. 各 skill の役割と「1 skill 1 目的」の理由",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "skill",
+            "役割",
+            "担当しないこと"
+          ],
+          "rows": [
+            [
+              "<code>slide-composition-planner</code>",
+              "作る前の構成決定。設計図を出し、機械検査を通す",
+              ".pptx の作成、完成品の点検"
+            ],
+            [
+              "作成 skill（標準の <code>pptx</code> skill など）",
+              "設計図どおりに .pptx を作る",
+              "点検"
+            ],
+            [
+              "<code>slide-clarity-review</code>",
+              "完成品の分かりやすさの採点と、直し方の提案",
+              "日本語の文面、組織固有の規定"
+            ],
+            [
+              "<code>slide-japanese-review</code>",
+              "スライドの文面の日本語の点検",
+              "視覚設計、散文の日本語"
+            ],
+            [
+              "<code>stop-ai-slop-jp</code>",
+              "散文の日本語の点検",
+              "スライド"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "SNS の投稿に添える正方形の画像 4 枚は <code>sns-square-slides</code> で作ります（4 枚の役割と並びが決まっていて、章や付録を前提にした設計図と点検には乗せないため）。配色ファイルは同じ形式（<code>roles</code>）なので共用できます（ただし <code>focus</code> は暗い地のラベルにも使うため、明るい資料向けの濃い <code>focus</code> は明暗差の検査で落ちます。そのときは設定の <code>palette</code> で <code>focus</code> だけを明るい色に上書きします）。また、作った .pptx は段階 4 の <code>slide-japanese-review</code> に渡します。画像化の道具の探し方は <code>slide-clarity-review/scripts/render_deck.py</code> を使います。"
+        },
+        {
+          "type": "p",
+          "html": "skill を目的ごとに分けているのは、ソフトウェア開発でいう「単一責任の原則」（1 つの部品は 1 つの理由でだけ変更する）と、Unix の「1 つのことをうまくやる小さな道具を組み合わせる」という考え方に沿うためです。分けておくと、基準の見直しが他の点検に波及せず、作成 skill だけを組織のものに差し替える、といった組み替えもしやすくなります。"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "4. 点数の決め方",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "分かりやすさ（段階 3）と日本語（段階 4）は、どちらも 5 つの軸（観点）を各 20 点、合計 100 点で採点します。"
+        },
+        {
+          "type": "p",
+          "html": "<strong>分かりやすさ（<code>slide-clarity-review</code>）</strong>"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "根拠は、出典付きのベストプラクティス 33 項目（<code>.claude/skills/_shared/slide-best-practices.json</code>）です。そのうち 28 項目を完成品の点検で使い、残りの 5 項目は設計図の段階で検査します",
+            "一部の項目には適用条件があります（例: 「改善の前後を示す資料のみ」「外部の根拠を使う資料のみ」）。条件に当たらない資料では、その項目は対象外になり、減点も加点もしません。対象外にするには理由が要り、機械で条件が成り立つと分かる資料（例: 出典番号がある資料）では対象外にできません",
+            "機械検査は、点数に入る違反とは別に「候補」（空の枠、図形の重なり、所在の無い出典番号、複数の章に出る語、表のはみ出し）を出します。候補は点数に入れず、点検員が画像で確かめる手がかりにします",
+            "軸の点数は、「その軸が参照する項目の合否から計算した点」と「点検員が付けた点」の低い方です。計算は、20 点から、必須（must）の項目の不合格で 6 点、点検員が判定する推奨（should）の項目の不合格で 3 点、機械検査の推奨の項目の不合格で 2 点（違反したスライドが 3 枚以上なら 4 点）を引きます。点検員は根拠を引用して点を下げられますが、計算した点より上げることはできません",
+            "合格は「必須の項目の違反が 1 件もない」かつ「合計 80 点以上」です。95 点でも必須の違反があれば不合格です",
+            "合計が 70〜90 点（合格線の ±10 点以内）のときは、別の点検員にもう 1 回独立に採点させ、低い方を採ります。同じ版でも、点検員によって 10 点以上ずれることがあるためです"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "<strong>日本語（<code>slide-japanese-review</code>）</strong>"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "ブロッカー（1 件で不合格になる重大な問題: 意味が取れない文、作業メモの露出、同じスライド内の意味の食い違い）が 0 件、かつ 80 点以上で合格です",
+            "75〜84 点のときは、別の点検員にもう 1 回採点させ、低い方を採ります"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "減点の大きさや合格線は暫定値で、実績を見て見直します。報告では、スクリプトが出した結果と、点検員が付けた点を分けて書きます。"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "heading": "5. 画像化の前提",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "スライドを画像にして見ないと、文字の不自然な折り返し、空白の多さ、同じ見た目の連続、強調と主張のずれを見落とします。そのため点検は画像を見て行います。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "自動で画像にするには、LibreOffice（無償のオフィスソフト）と poppler（<code>PDF</code> を画像にする道具。<code>pdftoppm</code> を含む）が要ります。<code>slide-clarity-review/scripts/render_deck.py</code> が、<code>PDF</code> を経由してスライドごとの <code>PNG</code> 画像を作ります。場所は環境変数 <code>SOFFICE</code> / <code>PDFTOPPM</code>、または <code>PATH</code> から探します",
+            "PowerPoint がある環境では、PowerPoint で <code>PDF</code> または画像として書き出したものを点検員に渡す方法もあります（このスクリプトは PowerPoint を自動では操作しません）",
+            "どちらも使えない場合は、構造と文字だけで点検し、「描画未確認」と報告します。このとき、視覚設計と読みやすさの軸は 14 点を上限にします",
+            "LibreOffice の描画は、フォントの置き換えなどで PowerPoint と折り返しが少し違うことがあります。折り返しの指摘には「描画ソフトの差の可能性」を添えます"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "heading": "6. 修正のルール",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "不合格なら、指摘を直し、新しい版名で保存して、もう一度点検します。回数で止めず、合格まで続けます",
+            "ここで「重い指摘」は、分かりやすさでは必須の項目の違反、日本語ではブロッカー、組織固有の検査ではその検査が合否を止めるとする違反を指します",
+            "次のどれかが起きたら、直しを重ねる前に、別のエージェントに点検の基準と資料が合っているかを見直させます（以下、兆候 <code>S1</code>〜<code>S5</code>）",
+            "<code>S1</code> 食い違い: 指摘が、利用者の指示・規則・点検の別の項目・資料の種類と食い違い、点検の仕組みの上で満たせない（最初に気づいた回で見直す）",
+            "<code>S2</code> 再発: 同じ重い指摘が、直した後にまた出る",
+            "<code>S3</code> 減らない: 重い指摘の件数が、直した後の 2 回とも減らない（重い指摘が無い時は、直した後の 2 回とも点がそれまでの最高点を超えない）",
+            "<code>S4</code> 直しが生む不合格: 直したことで、新しい重い指摘が出る",
+            "<code>S5</code> 範囲の広がり: 新しい指摘の半数以上が、直していない所から出る",
+            "見直しの後、合格までに、すでに見直しを始めた記号の兆候（<code>S1</code>〜<code>S5</code> のどれか）がまた出たら、利用者に聞きます。数えるのは、その記号で始めた直近の見直しより後に出たものです。<code>S1</code> は、見直し役が食い違いを認めたものだけを数えます。まだ見直しを始めていない記号の兆候なら、新しく見直させます。見直しの最中に当たった兆候も、その記号の見直しを始めたものとして数えます。見直しの後は、<code>S3</code> の回数を最初から数え直します",
+            "判定の正本は <code>.claude/skills/_shared/review-conflict-policy.json</code> の loop_policy（<code>S1</code>〜<code>S5</code>・<code>R5</code>）です",
+            "直す担当も、スライドを画像にして見ながら直します",
+            "機械検査の数値を満たすことを目的にしません。次の抜け道は使いません: 順序や流れの図（矢印型の図・時系列）を表に置き換える、文字を表のセルへ移して文字量の検査を避ける、フォントを小さくして収める、重なりを消すために文字を画像にする、出典番号を消して候補を避ける、空の枠に意味の無い文字を入れる、条件に当たる資料で対象外を使う。直し方は、項目を減らす、文言を短くする、図を大きくする、スライドを分ける、所在を書く、枠を消す、のいずれかです",
+            "<strong>直すたびに点検し直します</strong>。部分的な修正やユーザーの指摘による修正でも、どの点検の指摘で直した場合でも、直した後は、その資料に当てはまる確定前の点検（分かりやすさ・日本語・組織固有の検査）をすべて別のエージェントで通し直します",
+            "確定する前に、<code>finalize_review.py --verify-latest &lt;確定する .pptx&gt;</code> で、その版のハッシュと一致する <code>PASS</code> の記録があるかを確かめます。無ければ、その版は未点検として扱います。日本語と組織固有の検査は記録の仕組みが無いので、最終版に対して実行したことを報告に書きます"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "heading": "7. 他のプロジェクトへ入れる",
+      "blocks": [
+        {
+          "type": "h3",
+          "text": "依頼して入れる（推奨）"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
+            "<code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに資料作成キットを入れて」のように依頼します",
+            "移植の手順（<a href=\"setup-guide.html\">setup-guide.html</a>）のうち、取り込む要素の選択で「資料作成キット」（由来台帳 <code>provenance.json</code> の <code>slide-creation-kit</code>）を選びます。次が対象に入ります"
+          ]
+        },
+        {
+          "type": "ul",
+          "items": [
+            "<code>.claude/skills/</code> の <code>slide-composition-planner</code>・<code>slide-clarity-review</code>・<code>slide-japanese-review</code>・<code>sns-square-slides</code> と、共有のデータ・スクリプト",
+            "この文書（<code>docs/slide-creation-kit.html</code>）",
+            "下の「そのまま貼れるルール」を、対象の <code>CLAUDE.md</code>（Claude Code が毎回読む指示ファイル）に貼ったもの"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "手でコピーする"
+        },
+        {
+          "type": "p",
+          "html": "コピー先のプロジェクトのルートを基準に、同じ相対パスへ置きます。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "コピーするもの",
+            "用途"
+          ],
+          "rows": [
+            [
+              "<code>.claude/skills/slide-composition-planner/</code>",
+              "段階 1"
+            ],
+            [
+              "<code>.claude/skills/slide-clarity-review/</code>",
+              "段階 3（画像化のスクリプトを含む）"
+            ],
+            [
+              "<code>.claude/skills/slide-japanese-review/</code>",
+              "段階 4"
+            ],
+            [
+              "<code>.claude/skills/sns-square-slides/</code>",
+              "SNS 投稿用の正方形の画像 4 枚（<code>slide-clarity-review/scripts/render_deck.py</code> を使う）"
+            ],
+            [
+              "<code>.claude/skills/_shared/slide-best-practices.json</code> と <code>.claude/skills/_shared/slide-sources/</code>",
+              "点検の根拠（出典付き）"
+            ],
+            [
+              "<code>.claude/skills/_shared/scripts/</code> の <code>slide_checks.py</code>・<code>validate_slide_data.py</code>・<code>append_review_record.py</code>（試験を回すなら <code>test_slide_skills.py</code> も）",
+              "検査と記録"
+            ],
+            [
+              "<code>.claude/skills/_shared/review-record.schema.json</code>・<code>.claude/skills/_shared/review-rubrics.yaml</code>",
+              "記録の形式と点数ランクの定義"
+            ],
+            [
+              "<code>docs/slide-creation-kit.html</code>",
+              "この文書"
+            ],
+            [
+              "<code>.claude/agents/readonly-reviewer.md</code>（任意）",
+              "書き込みを禁止した点検用エージェント。無ければ <code>general-purpose</code> に「ファイルを作成・変更・削除しない」と明記して使う"
+            ],
+            [
+              "<code>.claude/skills/stop-ai-slop-jp/</code>（任意）",
+              "散文の日本語の点検。第三者のソフトウェアを同梱したもので、同じフォルダの <code>LICENSE</code>（MIT）と出自の表記を必ず一緒にコピーする"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "コピーしたら、Claude Code を起動し直します（起動中に足した skill は読み込まれません）。スクリプトは、そのプロジェクトのルートから実行します。依存は Python と python-pptx（<code>pip install python-pptx</code>。完成品の文字の抽出は標準ライブラリだけで動きます）です。"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "heading": "8. そのまま貼れるルール",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "他のプロジェクトの <code>CLAUDE.md</code> に、次の節をそのまま貼れます。"
+        },
+        {
+          "type": "code",
+          "text": "## 資料（スライド）を作るとき\n\n流れ（手順の詳細は docs/slide-creation-kit.html）:\n1. 作成前: `slide-composition-planner` で設計図（deck-spec.json）を作り、検査が終了コード 0 になるまで直す\n2. 作成: 作成 skill（標準の `pptx` skill、または組織のテンプレート用の skill）で作る。ユーザーの承認はアウトライン提示時に 1 回\n3. 作成後: `/slide-clarity-review` で、別のエージェントにスライドを画像にして点検させる\n4. 日本語を含むときは `slide-japanese-review` で文面を別のエージェントに点検させる（散文は `stop-ai-slop-jp`）\n5. 組織固有の配色・フォント等の規定があれば、その検査を別のエージェントで行う\n\n守ること:\n- 作る担当と点検する担当を分ける。点検役には作成時の会話を渡さず、書き換えを禁止し、指摘だけを返させる\n- 合格は、必須の違反なし かつ 80 点以上。合格線の近く（分かりやすさは ±10 点、日本語は 75〜84 点）は別の点検員に再判定させ、低い方を採る\n- 不合格なら直し、新しい版名で保存して点検し直す。回数で止めず合格まで続ける\n- 次のどれかが起きたら、直しを重ねる前に、別のエージェントに点検の基準と資料が合っているかを見直させる（重い指摘 = 必須の項目の違反・ブロッカー・組織固有の検査で合否を止める違反）\n  - S1 食い違い: 指摘が、利用者の指示・規則・点検の別の項目・資料の種類と食い違い、点検の仕組みの上で満たせない（最初に気づいた回で見直す）\n  - S2 再発: 同じ重い指摘が、直した後にまた出る\n  - S3 減らない: 重い指摘の件数が、直した後の 2 回とも減らない（重い指摘が無い時は、直した後の 2 回とも点がそれまでの最高点を超えない）\n  - S4 直しが生む不合格: 直したことで、新しい重い指摘が出る\n  - S5 範囲の広がり: 新しい指摘の半数以上が、直していない所から出る\n- 見直しの後、合格までに、すでに見直しを始めた記号の兆候がまた出たら（その記号で始めた直近の見直しより後に出たもの。S1 は見直し役が食い違いを認めたものだけ）、利用者に聞く。まだ見直していない記号なら、新しく見直させる。見直しの最中に当たった兆候も、その記号の見直しを始めたものとして数え、見直しの後は S3 を数え直す\n- 直すたびに点検し直し、確定前に `finalize_review.py --verify-latest` で最終版の PASS の記録を確かめる\n- 直すときも画像を見る。検査の数値を満たすために、図を表に置き換えない・文字を表に移さない・フォントを下げない"
+        },
+        {
+          "type": "p",
+          "html": "---"
+        },
+        {
+          "type": "p",
+          "html": "注: 「1 skill 1 目的」の理由として挙げた単一責任の原則と Unix の考え方は、一般的なソフトウェア設計の原則です。Anthropic の公式文書に同じ記述があることは確認できていません。点数の減点の大きさ・合格線・再判定の範囲は、2026 年 11 月時点の暫定値です。"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "AI",
+      "full_name": "artificial intelligence",
+      "explanation": "人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。",
+      "level": "basic"
+    },
+    {
+      "term": "MIT",
+      "full_name": "MIT License",
+      "explanation": "ソフトウェアの利用許諾の一つ。著作権の表示と許諾の文を残せば、複製・改変・再配布を自由にできる。",
+      "level": "basic"
+    },
+    {
+      "term": "SNS",
+      "full_name": "social networking service",
+      "explanation": "利用者どうしが投稿を見せ合い、つながりを作るウェブのサービス。X・Instagram・Facebook など。",
+      "level": "basic"
+    }
+  ],
+  "glossary_checks": {
+    "AI": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "77fc34cfc134809250f83739db958828d2c4adba",
+      "evidence": "pages/glossary-review.json"
+    },
+    "MIT": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "388817b94c866f1bbe669ad65e9bf247072d500f",
+      "evidence": "pages/glossary-review.json"
+    },
+    "SNS": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "894f7e869ab3fbb2c69459de40f87ef8c12279df",
+      "evidence": "pages/glossary-review.json"
+    }
+  }
+}

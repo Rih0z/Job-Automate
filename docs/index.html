@@ -58,7 +58,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="design-philosophy.html">このプロンプト集の設計思想</a></td><td>作成のプロンプトは目標と制約と品質の基準だけを示し、手順は任せるという、このプロンプト集の考え方。価値の中心はレビューのプロンプトに置く。</td><td>確定</td></tr><tr><td><a href="../CLAUDE.md">Claude Code への指示（CLAUDE.md）</a></td><td>Claude Code が毎回読み込む決まり。公開の範囲、応答の決まり、作り方の基本、各種の作業の決まりを持つ。</td><td>確定</td></tr><tr><td><a href="../AGENTS.md">エージェント分離の決まり</a></td><td>実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。</td><td>確定</td></tr></tbody></table></div>
 <h3 id="grp-kits">作業の手引き（キット）</h3>
 <p class="muted">成果物の種類ごとの作り方。他のプロジェクトへ入れる手順も各キットにある。</p>
-<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="setup-guide.html">セットアップガイド: 別プロジェクトへ移植する</a></td><td>このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素は必ず入り、著者の運用嗜好は選んだものだけ入る。</td><td>確定</td></tr><tr><td><a href="slide-creation-kit.md">資料作成キット</a></td><td>スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。</td><td>確定</td></tr><tr><td><a href="article-html-kit.md">記事の生成キット</a></td><td>記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。</td><td>確定</td></tr><tr><td><a href="architecture-doc-kit.md">アーキテクチャ文書キット</a></td><td>部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。</td><td>確認中</td></tr><tr><td><a href="docs-portal-kit.md">docs の型キット</a></td><td>この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。</td><td>確認中</td></tr></tbody></table></div>
+<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="setup-guide.html">セットアップガイド: 別プロジェクトへ移植する</a></td><td>このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素は必ず入り、著者の運用嗜好は選んだものだけ入る。</td><td>確定</td></tr><tr><td><a href="slide-creation-kit.html">資料作成キット</a></td><td>スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。</td><td>確定</td></tr><tr><td><a href="article-html-kit.html">記事の生成キット</a></td><td>記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。</td><td>確定</td></tr><tr><td><a href="architecture-doc-kit.html">アーキテクチャ文書キット</a></td><td>部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。</td><td>確認中</td></tr><tr><td><a href="docs-portal-kit.html">docs の型キット</a></td><td>この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。</td><td>確認中</td></tr></tbody></table></div>
 <h3 id="grp-plans">計画と課題</h3>
 <p class="muted">課題どうしの順は改善ロードマップが正本。</p>
 <div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="plans/harness-improvement-roadmap.md">改善ロードマップ</a></td><td>harness と skill の改善の課題を、工程に分けて通しの順位で並べた長期計画。課題の順の正本。</td><td>確認中</td></tr><tr><td><a href="../issue/README.md">公式ガイドとの照合の課題</a></td><td>公式ガイドとの照合で見つかった改善の課題の票の一覧。</td><td>確認中</td></tr><tr><td><a href="../issue/ROADMAP.md">公式ガイドに沿った改善の計画（票の段取り）</a></td><td>上の課題の票の中の作業の段取り。課題どうしの順は改善ロードマップに従う。</td><td>確認中</td></tr></tbody></table></div>
@@ -68,10 +68,20 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="tab-glossary" data-portal-panel>
 <h2>用語集</h2>
 <div class="lv-filter lv-ui">難易度で絞る: <button type="button" data-lvf="">すべて</button><button type="button" data-lvf="basic">基礎</button><button type="button" data-lvf="product">製品名</button><button type="button" data-lvf="expert">専門</button></div>
+<div class="gl-item" id="g-d121dbfb8b" data-level="product">
+<h3>ADR</h3>
+<p class="muted">architecture decision record</p><p><span class="tag lv-ui">難易度: 製品名</span></p>
+<p>設計の決定を 1 件ずつ、背景・決めたこと・その結果とともに短く書き残す記録。</p><p class="muted">定義のあるページ: <a href="architecture-doc-kit.html#g-d121dbfb8b">アーキテクチャ文書キット</a></p>
+</div>
 <div class="gl-item" id="g-141a92417f" data-level="basic">
 <h3>AI</h3>
 <p class="muted">artificial intelligence</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
-<p>人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-141a92417f">skill の索引</a> <a href="design-philosophy.html#g-141a92417f">このプロンプト集の設計思想</a></p>
+<p>人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-141a92417f">skill の索引</a> <a href="design-philosophy.html#g-141a92417f">このプロンプト集の設計思想</a> <a href="slide-creation-kit.html#g-141a92417f">資料作成キット</a> <a href="article-html-kit.html#g-141a92417f">記事の生成キット</a> <a href="docs-portal-kit.html#g-141a92417f">docs の型キット</a></p>
+</div>
+<div class="gl-item" id="g-e4666a670f" data-level="product">
+<h3>C4</h3>
+<p class="muted">C4 model</p><p><span class="tag lv-ui">難易度: 製品名</span></p>
+<p>ソフトウェアの構成を、システムの外との関係・コンテナ・コンポーネント・コードの 4 段の図で表す描き方。</p><p class="muted">定義のあるページ: <a href="architecture-doc-kit.html#g-e4666a670f">アーキテクチャ文書キット</a></p>
 </div>
 <div class="gl-item" id="g-5a4fe08359" data-level="basic">
 <h3>CI</h3>
@@ -91,7 +101,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <div class="gl-item" id="g-5977a55c75" data-level="basic">
 <h3>MIT</h3>
 <p class="muted">MIT License</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
-<p>ソフトウェアの利用許諾の一つ。著作権の表示と許諾の文を残せば、複製・改変・再配布を自由にできる。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-5977a55c75">skill の索引</a></p>
+<p>ソフトウェアの利用許諾の一つ。著作権の表示と許諾の文を残せば、複製・改変・再配布を自由にできる。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-5977a55c75">skill の索引</a> <a href="slide-creation-kit.html#g-5977a55c75">資料作成キット</a></p>
 </div>
 <div class="gl-item" id="g-6e153e0b00" data-level="basic">
 <h3>OSS</h3>
@@ -111,7 +121,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <div class="gl-item" id="g-c727632c30" data-level="basic">
 <h3>SNS</h3>
 <p class="muted">social networking service</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
-<p>利用者どうしが投稿を見せ合い、つながりを作るウェブのサービス。X・Instagram・Facebook など。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-c727632c30">skill の索引</a></p>
+<p>利用者どうしが投稿を見せ合い、つながりを作るウェブのサービス。X・Instagram・Facebook など。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-c727632c30">skill の索引</a> <a href="slide-creation-kit.html#g-c727632c30">資料作成キット</a></p>
 </div>
 <div class="gl-item" id="g-89e0fc5261" data-level="basic">
 <h3>TDD</h3>
@@ -122,6 +132,16 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <h3>UX</h3>
 <p class="muted">user experience</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
 <p>利用者が製品やサービスを使う時の体験。使いやすさや分かりやすさ、使って感じることを含む。</p><p class="muted">定義のあるページ: <a href="skills-index.html#g-796384e694">skill の索引</a></p>
+</div>
+<div class="gl-item" id="g-a7ab22daac" data-level="basic">
+<h3>W3C</h3>
+<p class="muted">World Wide Web Consortium</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
+<p>HTML やアクセシビリティなど、ウェブの標準を定める国際的な団体。</p><p class="muted">定義のあるページ: <a href="architecture-doc-kit.html#g-a7ab22daac">アーキテクチャ文書キット</a></p>
+</div>
+<div class="gl-item" id="g-0c7f4a65d3" data-level="product">
+<h3>WCAG</h3>
+<p class="muted">Web Content Accessibility Guidelines</p><p><span class="tag lv-ui">難易度: 製品名</span></p>
+<p>W3C が定める、ウェブの内容を障害のある人も含めて使えるようにするための指針。</p><p class="muted">定義のあるページ: <a href="architecture-doc-kit.html#g-0c7f4a65d3">アーキテクチャ文書キット</a></p>
 </div>
 </section>
 <footer>記録の日付: 2026-12-04。この HTML は site.json と各ページの JSON から生成した。</footer>

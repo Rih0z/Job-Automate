@@ -191,7 +191,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 生成 skill への渡し方
 
-依頼文に `deck-spec.json` の絶対パスを添え、「各スライドの `action_title` を見出しに、`layout_hint` を自分のレイアウトに、`emphasis_role` を自分の配色体系の役割に対応づけて作る」と伝える。語彙が合わない項目は生成側が最も近いものを選ぶ。**ブランドの準拠検査は生成側のゲートで行う**（この skill は関与しない）。生成後は `slide-clarity-review` に渡し、日本語の文面は続けて `slide-japanese-review` で点検する（5 段階の流れの全体は `docs/slide-creation-kit.md`。その文書が無い環境では読み飛ばす）。
+依頼文に `deck-spec.json` の絶対パスを添え、「各スライドの `action_title` を見出しに、`layout_hint` を自分のレイアウトに、`emphasis_role` を自分の配色体系の役割に対応づけて作る」と伝える。語彙が合わない項目は生成側が最も近いものを選ぶ。**ブランドの準拠検査は生成側のゲートで行う**（この skill は関与しない）。生成後は `slide-clarity-review` に渡し、日本語の文面は続けて `slide-japanese-review` で点検する（5 段階の流れの全体は `docs/slide-creation-kit.html`。その文書が無い環境では読み飛ばす）。
 
 ## エラー時
 

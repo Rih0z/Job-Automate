@@ -127,19 +127,19 @@ research/proposal/report 系の成果物が外部情報・過去データに基�
 
 ## 資料（スライド）を作るとき
 
-PowerPoint の資料は [docs/slide-creation-kit.md](docs/slide-creation-kit.md) の 5 段階（`slide-composition-planner` で構成決定 → 作成 skill で作成 → 別エージェントの `slide-clarity-review` → 日本語なら `slide-japanese-review` → 必要なら組織固有の検査）で作る。点数の決め方・修正のルール（不合格の後の進め方）・他プロジェクトへ貼るルール断片も同文書にある。
+PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.html) の 5 段階（`slide-composition-planner` で構成決定 → 作成 skill で作成 → 別エージェントの `slide-clarity-review` → 日本語なら `slide-japanese-review` → 必要なら組織固有の検査）で作る。点数の決め方・修正のルール（不合格の後の進め方）・他プロジェクトへ貼るルール断片も同文書にある。
 
 ## アーキテクチャの文書・図を作るとき
 
-手順は [architecture-diagram-docs](.claude/skills/architecture-diagram-docs/SKILL.md) skill（流れは [docs/architecture-doc-kit.md](docs/architecture-doc-kit.md)）。文書・資料の整備で使う観点とベストプラクティスは、出典（URL・取得日・逐語の引用）つきの JSON に保存して skill から参照し、他社の skill から取り込む時は良い所だけを抜いて採否と理由・ライセンスを残す（例: 同 skill の `criteria/doc-practices.json`）。 <!-- KH-0011 -->
+手順は [architecture-diagram-docs](.claude/skills/architecture-diagram-docs/SKILL.md) skill（流れは [docs/architecture-doc-kit.html](docs/architecture-doc-kit.html)）。文書・資料の整備で使う観点とベストプラクティスは、出典（URL・取得日・逐語の引用）つきの JSON に保存して skill から参照し、他社の skill から取り込む時は良い所だけを抜いて採否と理由・ライセンスを残す（例: 同 skill の `criteria/doc-practices.json`）。 <!-- KH-0011 -->
 
 ## 記事の HTML を JSON から作るとき
 
-記事の HTML は `article.json` を正本にし、[article-html-from-json](.claude/skills/article-html-from-json/SKILL.md) skill の変換器で作る。HTML は直接直さず、修正の依頼は `fix-ledger.json` に原文で記録して JSON に反映し、全件反映後に作り直す。流れ・他プロジェクトへ貼るルール断片は [docs/article-html-kit.md](docs/article-html-kit.md)。
+記事の HTML は `article.json` を正本にし、[article-html-from-json](.claude/skills/article-html-from-json/SKILL.md) skill の変換器で作る。HTML は直接直さず、修正の依頼は `fix-ledger.json` に原文で記録して JSON に反映し、全件反映後に作り直す。流れ・他プロジェクトへ貼るルール断片は [docs/article-html-kit.html](docs/article-html-kit.html)。
 
 ## docs を入口とタブの形で作るとき
 
-著者の好みの型（provenance: author-preference）。docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認して記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.md](docs/docs-portal-kit.md)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（手順と候補の扱いは同 skill の手順 C）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する。今ある md は CR-106 で順に移す）。 <!-- KH-0022 -->
+著者の好みの型（provenance: author-preference）。docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認して記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（手順と候補の扱いは同 skill の手順 C）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する。今ある md は CR-106 で順に移す）。 <!-- KH-0022 -->
 
 ## モデルの選び方
 

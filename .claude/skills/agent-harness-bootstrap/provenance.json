@@ -1341,7 +1341,7 @@
         "slide-composition-planner SKILL.md「エラー時」",
         "thumbnail-generation SKILL.md「レビュー判定と戻り先」「失敗時の判定と対処」",
         "issue-lifecycle-tracking references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」",
-        "docs/slide-creation-kit.md「6. 修正のルール」と「そのまま貼れるルール」",
+        "docs/slide-creation-kit.html「6. 修正のルール」と「そのまま貼れるルール」",
         "agent-harness-bootstrap SKILL.md・step7-reviewer-procedure.md・step8-step9-output-and-verify.md・selection-flow.md の不合格時の共通の 1 行",
         "harness-setup-review SKILL.md 手順の共通の 1 行"
       ],
@@ -1829,9 +1829,9 @@
       "id": "slide-creation-kit",
       "kind": "skill",
       "provenance": "domain-prompt",
-      "summary": "資料作成キット: PowerPoint を「構成決定（slide-composition-planner）→ 作成（標準の pptx skill など、差し替え可）→ 分かりやすさの点検（slide-clarity-review）→ 日本語の点検（slide-japanese-review）→ 組織固有の検査（任意）」の順で作る。点検は別エージェントがスライドを画像にして行う。SNS の投稿に添える正方形の画像 4 枚（構成と投稿文の分担、1080x1080 の JPEG の生成）は sns-square-slides。流れ・点数の決め方・CLAUDE.md に貼るルール断片は docs/slide-creation-kit.md。",
+      "summary": "資料作成キット: PowerPoint を「構成決定（slide-composition-planner）→ 作成（標準の pptx skill など、差し替え可）→ 分かりやすさの点検（slide-clarity-review）→ 日本語の点検（slide-japanese-review）→ 組織固有の検査（任意）」の順で作る。点検は別エージェントがスライドを画像にして行う。SNS の投稿に添える正方形の画像 4 枚（構成と投稿文の分担、1080x1080 の JPEG の生成）は sns-square-slides。流れ・点数の決め方・CLAUDE.md に貼るルール断片は docs/slide-creation-kit.html。",
       "applies_to": [
-        "CLAUDE.md 資料（スライド）を作るとき（docs/slide-creation-kit.md の「そのまま貼れるルール」節が移植用の版）"
+        "CLAUDE.md 資料（スライド）を作るとき（docs/slide-creation-kit.html の「そのまま貼れるルール」節が移植用の版。正本は docs/pages/slide-creation-kit.json）"
       ],
       "skills": [
         "slide-composition-planner",
@@ -1840,7 +1840,7 @@
         "sns-square-slides"
       ],
       "files": [
-        "docs/slide-creation-kit.md",
+        "docs/slide-creation-kit.html",
         ".claude/skills/_shared/slide-best-practices.json",
         ".claude/skills/_shared/slide-sources/README.md",
         ".claude/skills/_shared/slide-sources/fetch-log.json",
@@ -1855,61 +1855,61 @@
         "skill-stop-ai-slop-jp",
         "shared-review-conflict-policy"
       ],
-      "note": "選んだ時は、docs/slide-creation-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
+      "note": "選んだ時は、docs/slide-creation-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
     },
     {
       "id": "article-html-kit",
       "kind": "skill",
       "provenance": "domain-prompt",
-      "summary": "記事 HTML キット: 記事の HTML を article.json（正本）から article-html-from-json の変換器で決定的に作る。HTML は直接直さず、修正の依頼は fix-ledger.json に原文で記録して JSON に反映し、全件が反映済みか理由つき却下になるまで再生成しない。流れ・CLAUDE.md に貼るルール断片は docs/article-html-kit.md。",
+      "summary": "記事 HTML キット: 記事の HTML を article.json（正本）から article-html-from-json の変換器で決定的に作る。HTML は直接直さず、修正の依頼は fix-ledger.json に原文で記録して JSON に反映し、全件が反映済みか理由つき却下になるまで再生成しない。流れ・CLAUDE.md に貼るルール断片は docs/article-html-kit.html。",
       "applies_to": [
-        "CLAUDE.md 記事の HTML を JSON から作るとき（docs/article-html-kit.md の「そのまま貼れるルール」節が移植用の版）"
+        "CLAUDE.md 記事の HTML を JSON から作るとき（docs/article-html-kit.html の「そのまま貼れるルール」節が移植用の版。正本は docs/pages/article-html-kit.json）"
       ],
       "skills": [
         "article-html-from-json"
       ],
       "files": [
-        "docs/article-html-kit.md"
+        "docs/article-html-kit.html"
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/article-html-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）。"
+      "note": "選んだ時は、docs/article-html-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。"
     },
     {
       "id": "docs-portal-kit",
       "kind": "skill",
       "provenance": "author-preference",
-      "summary": "docs の型キット（著者の好み）: docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、site.json と page.json を正本に docs-portal-html の生成器で作る。用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器の出力は conform で型に合うかを確かめる。講演の記録の HTML から一般化した型で、技術文書にも使う。流れ・CLAUDE.md に貼るルール断片は docs/docs-portal-kit.md。",
+      "summary": "docs の型キット（著者の好み）: docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、site.json と page.json を正本に docs-portal-html の生成器で作る。用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器の出力は conform で型に合うかを確かめる。講演の記録の HTML から一般化した型で、技術文書にも使う。流れ・CLAUDE.md に貼るルール断片は docs/docs-portal-kit.html。",
       "applies_to": [
-        "CLAUDE.md docs を作るとき（docs/docs-portal-kit.md の「そのまま貼れるルール」節が移植用の版）"
+        "CLAUDE.md docs を作るとき（docs/docs-portal-kit.html の「そのまま貼れるルール」節が移植用の版。正本は docs/pages/docs-portal-kit.json）"
       ],
       "skills": [
         "docs-portal-html"
       ],
       "files": [
-        "docs/docs-portal-kit.md"
+        "docs/docs-portal-kit.html"
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "著者の好みの型なので既定で非採用。選んだ時は、docs/docs-portal-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）。CR-79 で追加（2026-11-28）。"
+      "note": "著者の好みの型なので既定で非採用。選んだ時は、docs/docs-portal-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。CR-79 で追加（2026-11-28）。"
     },
     {
       "id": "architecture-doc-kit",
       "kind": "skill",
       "provenance": "domain-prompt",
-      "summary": "アーキテクチャ文書キット: アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・比較図・設計の決定（ADR）の図を、1 概念 1 枚の自己完結 HTML（インライン SVG）で作り、検査 script・読み手テスト（文脈を持たない別エージェント）・事実照合の別エージェントで確かめる。観点の正本は出典（Google Tech Writing・C4・arc42・ADR・W3C・Anthropic・OpenAI・Google の公開資料と skill）の逐語引用つき JSON（criteria/doc-practices.json）。流れ・CLAUDE.md に貼るルール断片は docs/architecture-doc-kit.md。",
+      "summary": "アーキテクチャ文書キット: アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・比較図・設計の決定（ADR）の図を、1 概念 1 枚の自己完結 HTML（インライン SVG）で作り、検査 script・読み手テスト（文脈を持たない別エージェント）・事実照合の別エージェントで確かめる。観点の正本は出典（Google Tech Writing・C4・arc42・ADR・W3C・Anthropic・OpenAI・Google の公開資料と skill）の逐語引用つき JSON（criteria/doc-practices.json）。流れ・CLAUDE.md に貼るルール断片は docs/architecture-doc-kit.html。",
       "applies_to": [
-        "CLAUDE.md アーキテクチャの文書・図を作るとき（docs/architecture-doc-kit.md の「そのまま貼れるルール」節が移植用の版）"
+        "CLAUDE.md アーキテクチャの文書・図を作るとき（docs/architecture-doc-kit.html の「そのまま貼れるルール」節が移植用の版。正本は docs/pages/architecture-doc-kit.json）"
       ],
       "skills": [
         "architecture-diagram-docs"
       ],
       "files": [
-        "docs/architecture-doc-kit.md"
+        "docs/architecture-doc-kit.html"
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/architecture-doc-kit.md の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。"
+      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。"
     },
     {
       "id": "model-selection-policy",
