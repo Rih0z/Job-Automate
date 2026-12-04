@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.5-local] - 2026-12-04
+
+- 冗長の機械の検査 `scripts/check_concision.py` と型 `criteria/concision.json`（言い回し CN-01〜05、技術文書だけの 1 文 100 字超え LN-01）、試験 `scripts/test_check_concision.py` を足した（CR-78 の段 D）。出力は採点の reduction 軸の証拠になる候補で、合否を決めない。短い文の連続と箇条は候補に出さない（Google の短文・箇条の勧めと、この skill の短文・箇条の減点がぶつからないように）。根拠は architecture-diagram-docs の doc-practices.json の DOC-57・60・63・65。`SKILL.md` の「採点」に手順を 1 段落、`references/tech-writing.md` の「冗長の排除」と上書き表の 9 の行に 1 文ずつ足した。上流の本文は変えていない。
+
 ## [0.2.4-local] 追記 - 2026-12-01
 
 - `criteria/calque-terms.json` に CT-05 を足した。PC・サーバー・仮想マシンなどのコンピューターを指す時は「機械」と書かず「マシン」(または PC・サーバー・端末) と書く。英語の machine を字面で訳すと工場の機械のような物理的な装置に読めるため。工作機械・機械学習・機械翻訳・「機械的に」は対象外。AI が日本語で直接書いた文でも起きる誤読なので、CT-05 には `source_required: false` を付け、元の英語の資料が採点入力に無くても判定する（`calque-terms.json` の note、`scoring.json` の blocker_checks の note と calque_wording の条件、`references/fact-integrity.md` に、この例外を書き足した）。利用者の指示 (2026-12-01「機械ではなくマシンと書いて」)。

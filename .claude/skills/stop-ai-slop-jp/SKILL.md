@@ -7,7 +7,7 @@ metadata:
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.4-local"
+  version: "0.2.5-local"
 ---
 
 # Stop AI Slop(日本語版)
@@ -154,6 +154,8 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 ## 採点
 
 観点定義(SoT) = このスキルの `criteria/scoring.json`(5軸の質問文・1/5/10点アンカー・合格閾値・BLOCKERチェックを保持、本文へ prose 重複記載しない)。5軸を1〜10で採点し合計35/50を下回ったら書き直す(中間点は両隣アンカーの間で判断)。`blocker_checks`(帰属誤り・属性の過小断定・指示文のメモ書き化・意味の一意性・意味の伝達の 5 項目)はスコア対象外・事実の誤りとしてスコアに関わらず最優先で是正する。
+
+採点の前に、冗長の機械の検査 `python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> --mode tech|prose` を回し、出力を reduction 軸の証拠として採点者に渡す（型は `criteria/concision.json`。言い回しの型 CN-01〜05 と、技術文書だけの 1 文 100 字超え LN-01）。出力は候補で、合否を決めない（直すかは書き手が決める）。短い文の連続と箇条は候補に出さない。mode: 技術文書モードの対象（書籍の章・記事・解説文）と技術的な手順書・README・分析レポートは `--mode tech`、ブログ・体験記・随筆は `--mode prose`。終了コードは 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤り。試験は `python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py`。
 
 ### 採点結果の出力形式
 

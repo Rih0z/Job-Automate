@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""check_concision.py — 日本語の原稿の、機械で見つけられる冗長の候補を出す（stop-ai-slop-jp の採点の証拠）。
+
+使い方:
+  python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> [<file> ...] --mode tech|prose
+
+型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx と、技術文書だけの文の長さ LN-01）。
+出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
+  <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
+  最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。
+見ない所: 囲いのコード（``` か ~~~ から同じ印まで。閉じなければ file の終わりまで）・行頭が > の引用・インラインコード。
+表の行（|）と見出し（#）と、仮名も漢字も含まない行は文の長さを見ない。照合の前に書式の制御文字（Unicode の Cf）を除く。
+終了コード: 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤り・想定外の例外（stderr に 1 行）。
+file を書かず、ネットワーク・外部コマンド・環境変数を使わない。標準ライブラリだけを使う（Python 3.8 以上）。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+RULES_PATH = Path(__file__).resolve().parent.parent / "criteria" / "concision.json"
+MODES = ("tech", "prose")
+JA = re.compile(r"[ぁ-んァ-ヶ一-龥々]")
+SPLIT = re.compile(r"[。！？!?]")
+INLINE = re.compile(r"(`+)(.+?)(?<!`)\1(?!`)")
+# Unicode 15.1 の DerivedCoreProperties.txt の Default_Ignorable_Code_Point（既定で無視する字）。照合の前に除く。
+DEFAULT_IGNORABLE = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160), (0x17B4, 0x17B5),
+    (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F), (0x3164, 0x3164),
+    (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF), (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3),
+    (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
+)
+BULLET = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+")
+PATTERN_KEYS = ("id", "regex", "fix", "basis", "modes", "hits", "misses")
+LENGTH_KEYS = ("id", "max_chars", "fix", "modes", "basis")
+
+
+class RulesError(Exception):
+    """concision.json の誤り。"""
+
+
+class _Usage(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise _Usage(message)
+
+
+def load_rules(path) -> dict:
+    """concision.json を読み、設計の形を確かめる。正規表現はコンパイルして `_re` に持つ。"""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except OSError:
+        raise RulesError("concision.json が読めない")
+    except ValueError as e:
+        raise RulesError("concision.json が JSON でない (%s)" % e.__class__.__name__)
+    if not isinstance(data, dict) or data.get("schema") != "concision/v1":
+        raise RulesError("concision.json の schema が concision/v1 でない")
+    pats = data.get("patterns")
+    if not isinstance(pats, list) or not pats:
+        raise RulesError("concision.json の patterns が無いか空")
+    for p in pats:
+        if not isinstance(p, dict) or any(k not in p for k in PATTERN_KEYS):
+            raise RulesError("concision.json の型に必須のキーが無い (%s)" % ", ".join(PATTERN_KEYS))
+        try:
+            p["_re"] = re.compile(p["regex"])
+        except re.error:
+            raise RulesError("concision.json の %s の正規表現がコンパイルできない" % p["id"])
+        if not p["modes"] or any(m not in MODES for m in p["modes"]):
+            raise RulesError("concision.json の %s の modes が tech・prose でない" % p["id"])
+        if not p["hits"] or not p["misses"]:
+            raise RulesError("concision.json の %s の hits か misses が空" % p["id"])
+    lr = data.get("length_rule")
+    if not isinstance(lr, dict) or any(k not in lr for k in LENGTH_KEYS):
+        raise RulesError("concision.json の length_rule に必須のキーが無い (%s)" % ", ".join(LENGTH_KEYS))
+    if not isinstance(lr["max_chars"], int) or any(m not in MODES for m in lr["modes"]):
+        raise RulesError("concision.json の length_rule の max_chars か modes が違う")
+    return data
+
+
+def _clean(text: str, limit: int | None = None) -> str:
+    """出力の断片: 制御文字（Cc）・書式の制御文字（Cf）・行と段落の区切り（Zl・Zp）を空白に替え、空白を詰める。"""
+    s = "".join(" " if unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp") else ch for ch in text)
+    s = " ".join(s.split())
+    return s[:limit] if limit else s
+
+
+def _ignorable(ch: str) -> bool:
+    cp = ord(ch)
+    return unicodedata.category(ch) == "Cf" or any(a <= cp <= b for a, b in DEFAULT_IGNORABLE)
+
+
+def normalize(text: str) -> str:
+    """照合の前の整え（設計 4 節）: 既定で無視する字と Cf を除いてから NFC にする（改行は残す）。"""
+    return unicodedata.normalize("NFC", "".join(ch for ch in text if not _ignorable(ch)))
+
+
+def _code_content(m) -> str:
+    body = m.group(2)
+    if len(body) >= 2 and body[0] == " " and body[-1] == " " and body.strip():
+        body = body[1:-1]
+    return body
+
+
+def lines_to_check(text: str):
+    """(行番号, 型を見る文字列, 長さを見る文字列 or None) を返す。コードのかたまりと引用は返さない。"""
+    out = []
+    fence = None
+    for no, line in enumerate(text.split("\n"), 1):
+        st = line.lstrip()
+        mark = st[:3] if st[:3] in ("```", "~~~") else None
+        if fence is not None:
+            if mark == fence:
+                fence = None
+            continue
+        if mark is not None:
+            fence = mark
+            continue
+        if st.startswith(">"):
+            continue
+        for_patterns = unicodedata.normalize("NFKC", INLINE.sub("", line))
+        for_length = None
+        if not st.startswith(("|", "#")) and JA.search(line):
+            for_length = BULLET.sub("", INLINE.sub(_code_content, line), count=1)
+        out.append((no, for_patterns, for_length))
+    return out
+
+
+def sentences(text: str):
+    """(行番号, 文) を返す（長さを見る行だけ）。区切りの記号は字数に含めない。"""
+    out = []
+    for no, _p, s in lines_to_check(text):
+        if s is None:
+            continue
+        for sent in SPLIT.split(s):
+            sent = sent.strip()
+            if sent:
+                out.append((no, sent))
+    return out
+
+
+def find(text: str, rules: dict, mode: str):
+    """指摘の一覧 [(行番号, id, 断片, 直し方, 根拠)]。text は照合の前に整える（normalize）。"""
+    text = normalize(text)
+    found = []
+    for no, s, _l in lines_to_check(text):
+        for p in rules["patterns"]:
+            if mode not in p["modes"]:
+                continue
+            for m in p["_re"].finditer(s):
+                frag = _clean(s[max(0, m.start() - 10): m.end() + 10])
+                found.append((no, p["id"], "「%s」" % frag, p["fix"], p["basis"]))
+    lr = rules["length_rule"]
+    if mode in lr["modes"]:
+        for no, sent in sentences(text):
+            if len(sent) > lr["max_chars"]:
+                found.append((no, lr["id"], "「%s…」(%d 字)" % (_clean(sent, 20), len(sent)), lr["fix"], lr["basis"]))
+    found.sort(key=lambda f: f[0])
+    return found
+
+
+def display_path(arg: str) -> str:
+    p = Path(arg)
+    try:
+        rel = os.path.relpath(str(p.resolve()), str(Path.cwd().resolve()))
+    except ValueError:
+        return p.name
+    if rel == ".." or rel.startswith(".." + os.sep) or os.path.isabs(rel):
+        return p.name
+    return rel.replace(os.sep, "/")
+
+
+def _read(arg: str) -> str:
+    try:
+        raw = Path(arg).read_bytes()
+    except FileNotFoundError:
+        raise RulesError("file が無い: %s" % display_path(arg))
+    except OSError:
+        raise RulesError("file が読めない: %s" % display_path(arg))
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise RulesError("UTF-8 で読めない: %s" % display_path(arg))
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def main(argv=None) -> int:
+    for st in (sys.stdout, sys.stderr):
+        if hasattr(st, "reconfigure"):
+            try:
+                st.reconfigure(encoding="utf-8")
+            except (ValueError, OSError):
+                pass
+    try:
+        ap = _Parser(prog="check_concision.py", add_help=True)
+        ap.add_argument("files", nargs="+")
+        ap.add_argument("--mode", required=True, choices=MODES)
+        try:
+            args = ap.parse_args(argv)
+        except _Usage as e:
+            sys.stderr.write("check_concision: 引数の誤り: %s\n" % _clean(str(e)))
+            return 2
+        rules = load_rules(RULES_PATH)
+        texts = [(f, _read(f)) for f in args.files]
+        total = 0
+        for f, text in texts:
+            name = _clean(display_path(f))
+            for no, rid, frag, fix, basis in find(text, rules, args.mode):
+                print("%s:%d: %s %s → %s（根拠 %s）" % (name, no, rid, frag, fix, "・".join(basis)))
+                total += 1
+        print("指摘 %d 件" % total)
+        return 1 if total else 0
+    except RulesError as e:
+        sys.stderr.write("check_concision: %s\n" % _clean(str(e)))
+        return 2
+    except Exception as e:  # noqa: BLE001 - 想定外の例外も 1 行で exit 2（traceback を出さない）
+        sys.stderr.write("check_concision: 内部の誤り (%s)\n" % e.__class__.__name__)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

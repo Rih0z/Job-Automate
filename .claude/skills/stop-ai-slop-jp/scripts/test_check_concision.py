@@ -1,0 +1,446 @@
+#!/usr/bin/env python3
+"""check_concision.py（冗長の機械の検査）の試験（標準ライブラリ unittest。Python 3.8 の構文で読める）。
+
+実行: python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py（repo のルートから）
+正本 = .tmp/plans/2026-12-04-doc-d-concision-check-design.md の 3〜7 節（CR-78 の段 D）。期待は設計の表と
+concision.json の例文から手で決めた。basis の確かめ（basis_problems）は本番の検査が使わないので、この file に置く。
+"""
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+SKILL = HERE.parent
+SCRIPT = HERE / "check_concision.py"
+RULES = SKILL / "criteria" / "concision.json"
+REPO_ROOT = SKILL.parents[2]
+DOC_CHECK = REPO_ROOT / ".claude" / "skills" / "architecture-diagram-docs" / "scripts" / "check_doc_practices.py"
+
+
+def _load(path, name):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+VIEWPOINT_ID = _load(DOC_CHECK, "check_doc_practices_for_concision").VIEWPOINT_ID if DOC_CHECK.is_file() else None
+
+
+def basis_problems(rules, repo_root):
+    """concision.json の basis の形と実在を確かめる。(errors, skip_reason) を返す（設計 6 節）。"""
+    errors, ids = [], []
+    entries = list(rules.get("patterns", [])) + [rules.get("length_rule", {})]
+    for e in entries:
+        basis = e.get("basis") or []
+        if not basis:
+            errors.append("%s: basis が空" % e.get("id"))
+        ids += [(e.get("id"), b) for b in basis]
+    if VIEWPOINT_ID is None:
+        return errors, "check_doc_practices.py が無いので形と実在を確かめない"
+    for eid, b in ids:
+        if not (isinstance(b, str) and VIEWPOINT_ID.fullmatch(b)):
+            errors.append("%s: basis の形が違う: %r" % (eid, b))
+    root = Path(repo_root)
+    index = root / ".claude" / "skills" / "_shared" / "best-practices" / "index.json"
+    target = None
+    if index.is_file():
+        for c in json.loads(index.read_text(encoding="utf-8")).get("catalogs", []):
+            if c.get("id") == "doc-practices":
+                target = root / c["path"]
+                if not target.is_file():
+                    errors.append("登録簿の doc-practices の path に file が無い: %s" % c["path"])
+                    return errors, None
+    if target is None:
+        skill_dir = root / ".claude" / "skills" / "architecture-diagram-docs"
+        if not skill_dir.is_dir():
+            return errors, "architecture-diagram-docs が無い repo なので実在を確かめない"
+        target = skill_dir / "criteria" / "doc-practices.json"
+        if not target.is_file():
+            errors.append("architecture-diagram-docs があるのに criteria/doc-practices.json が無い")
+            return errors, None
+    have = {v["id"] for v in json.loads(target.read_text(encoding="utf-8")).get("viewpoints", [])}
+    for eid, b in ids:
+        if isinstance(b, str) and VIEWPOINT_ID.fullmatch(b) and b not in have:
+            errors.append("%s: basis の観点が無い: %s" % (eid, b))
+    return errors, None
+
+
+def clean_env():
+    return {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+
+
+class ConcisionTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.n = 0
+
+    # ---------- 部品 ----------
+    def need_script(self):
+        if not SCRIPT.is_file():
+            self.fail("check_concision.py が無い")
+
+    def need_rules(self):
+        if not RULES.is_file():
+            self.fail("criteria/concision.json が無い")
+        return json.loads(RULES.read_text(encoding="utf-8"))
+
+    def module(self):
+        self.need_script()
+        return _load(SCRIPT, "check_concision_under_test")
+
+    def write(self, text, name=None, raw=None, where=None):
+        self.n += 1
+        p = (where or self.tmp) / (name or "f%d.md" % self.n)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if raw is not None:
+            p.write_bytes(raw)
+        else:
+            p.write_bytes(text.encode("utf-8"))
+        return p
+
+    def run_cli(self, *args, cwd=None, script=None):
+        self.need_script()
+        r = subprocess.run([sys.executable, "-B", str(script or SCRIPT)] + [str(a) for a in args],
+                           capture_output=True, cwd=str(cwd or self.tmp), env=clean_env())
+        return r.returncode, r.stdout.decode("utf-8"), r.stderr.decode("utf-8")
+
+    def ids(self, text, mode="tech"):
+        rc, out, err = self.run_cli(self.write(text), "--mode", mode)
+        self.assertIn(rc, (0, 1), err)
+        return set(re.findall(r": ((?:CN|LN)-\d\d) ", out))
+
+    # ---------- 型の例文 ----------
+    def test_each_pattern_hits_its_example(self):
+        rules = self.need_rules()
+        for p in rules["patterns"]:
+            with self.subTest(id=p["id"]):
+                for h in p["hits"]:
+                    self.assertIn(p["id"], self.ids(h), h)
+
+    def test_each_pattern_misses_its_counter_example(self):
+        rules = self.need_rules()
+        for p in rules["patterns"]:
+            with self.subTest(id=p["id"]):
+                for m in p["misses"]:
+                    self.assertNotIn(p["id"], self.ids(m), m)
+
+    def test_cn05_single_negation_is_not_flagged(self):
+        self.assertNotIn("CN-05", self.ids("危なくはない。\n変更しないことはなぜ必要か。\n"))
+
+    # ---------- 短い文・箇条・長さ ----------
+    def test_short_sentences_and_bullets_never_flagged(self):
+        para = "短い文です。" * 10 + "\n"
+        bullets = "".join("- 短い箇条%d\n" % i for i in range(10))
+        for mode in ("tech", "prose"):
+            with self.subTest(mode=mode):
+                rc, out, err = self.run_cli(self.write(para + bullets), "--mode", mode)
+                self.assertEqual(rc, 0, out + err)
+
+    def test_length_rule_only_in_tech_mode(self):
+        text = "あ" * 120 + "。\n"
+        with self.subTest(mode="tech"):
+            self.assertIn("LN-01", self.ids(text, "tech"))
+        with self.subTest(mode="prose"):
+            self.assertNotIn("LN-01", self.ids(text, "prose"))
+
+    def test_length_boundary(self):
+        with self.subTest(n=100):
+            self.assertNotIn("LN-01", self.ids("あ" * 100 + "。\n"))
+        with self.subTest(n=101):
+            self.assertIn("LN-01", self.ids("あ" * 101 + "。\n"))
+
+    def test_sentence_split_marks(self):
+        for mark in ("。", "！", "？", "!", "?"):
+            with self.subTest(mark=mark):
+                self.assertNotIn("LN-01", self.ids("あ" * 60 + mark + "い" * 60 + "。\n"))
+
+    def test_inline_code_counted_by_content(self):
+        with self.subTest(case="中身 99 字"):
+            self.assertNotIn("LN-01", self.ids("あ" * 89 + "`" + "b" * 10 + "`。\n"))
+        with self.subTest(case="中身 101 字"):
+            self.assertIn("LN-01", self.ids("あ" * 91 + "`" + "b" * 10 + "`。\n"))
+        with self.subTest(case="二重の囲い 99 字"):
+            self.assertNotIn("LN-01", self.ids("あ" * 89 + "`` " + "b" * 10 + " ``。\n"))
+        with self.subTest(case="二重の囲い 101 字"):
+            self.assertIn("LN-01", self.ids("あ" * 91 + "`` " + "b" * 10 + " ``。\n"))
+
+    def test_long_bullet_hits_length(self):
+        for mark in ("- ", "* ", "1. "):
+            with self.subTest(mark=mark):
+                rc, out, err = self.run_cli(self.write(mark + "あ" * 110 + "\n"), "--mode", "tech")
+                self.assertIn("LN-01", out)
+                self.assertIn("(110 字)", out)
+
+    def test_code_blocks_and_quotes_ignored(self):
+        hit = "設定を確認することができる。"
+        cases = (
+            "```\n%s\n```\n" % hit,
+            "~~~\n%s\n~~~\n" % hit,
+            "> %s\n" % hit,
+            "値は `%s` と書く。\n" % hit,
+            "```\n%s\n" % hit,
+            "  ```\n  %s\n  ```\n" % hit,
+            "```\n~~~\n%s\n```\n" % hit,
+            "値は ``%s`` と書く。\n" % hit,
+        )
+        for text in cases:
+            with self.subTest(text=text[:20]):
+                rc, out, err = self.run_cli(self.write(text), "--mode", "tech")
+                self.assertEqual(rc, 0, out + err)
+
+    def test_english_lines_skip_length(self):
+        cases = (("a" * 10 + " ") * 14 + "\n", "python run.py " + "--option value " * 8 + "\n")
+        for text in cases:
+            with self.subTest(text=text[:20]):
+                self.assertNotIn("LN-01", self.ids(text))
+
+    def test_cr_only_newlines(self):
+        rc, out, err = self.run_cli(self.write(None, raw="一行目。\r設定を確認することができる。\r".encode("utf-8")), "--mode", "tech")
+        self.assertEqual(len(re.findall(r":2: CN-01 ", out)), 1, out + err)
+
+    def test_table_and_heading_skip_length_only(self):
+        text = "| " + "あ" * 120 + " |\n# " + "あ" * 120 + "\n| 設定を確認することができる。 |\n"
+        ids = self.ids(text)
+        self.assertNotIn("LN-01", ids)
+        self.assertIn("CN-01", ids)
+
+    def test_bom_and_crlf(self):
+        raw = b"\xef\xbb\xbf" + "一行目。\r\n設定を確認することができる。\r\n".encode("utf-8")
+        rc, out, err = self.run_cli(self.write(None, raw=raw), "--mode", "tech")
+        self.assertEqual(len(re.findall(r":2: CN-01 ", out)), 1, out + err)
+
+    def test_cf_is_removed_before_matching(self):
+        self.assertIn("CN-01", self.ids("設定を確認することが\u200bできる。\n"))
+
+    def test_invisible_and_nfd_are_normalized(self):
+        import unicodedata
+        cases = (
+            ("NFD", unicodedata.normalize("NFD", "設定を確認することができる。"), "CN-01"),
+            ("FE00", "設定を確認することが\ufe00できる。", "CN-01"),
+            ("3164", "設定を確認することが\u3164できる。", "CN-01"),
+            ("E0100", "設定を確認することが\U000e0100できる。", "CN-01"),
+            ("034F", "設定を確認することが\u034fできる。", "CN-01"),
+            ("ZWSP+濁点", "設定を確認することか\u200b\u3099できる。", "CN-01"),
+            ("康熙部首", "設定の確認を\u2f8fう。", "CN-02"),
+        )
+        for name, text, want in cases:
+            with self.subTest(case=name):
+                self.assertIn(want, self.ids(text + "\n"))
+
+    def test_cn02_is_fast_on_long_kanji_run(self):
+        p = self.write("漢" * 100000 + "\n")
+        t = time.time()
+        rc, out, err = self.run_cli(p, "--mode", "prose")
+        self.assertLess(time.time() - t, 5.0)
+        self.assertEqual(rc, 0, out + err)
+
+    # ---------- 終了コード・出力 ----------
+    def test_exit_codes(self):
+        clean = self.write("短い文です。\n")
+        hit = self.write("設定を確認することができる。\n")
+        bad = self.write(None, raw=b"\xff\xfe\x00bad")
+        cases = (
+            ((clean, "--mode", "tech"), 0),
+            ((hit, "--mode", "tech"), 1),
+            ((self.tmp / "nothing.md", "--mode", "tech"), 2),
+            ((bad, "--mode", "tech"), 2),
+            ((clean,), 2),
+            ((clean, "--mode", "x"), 2),
+            (("--mode", "tech"), 2),
+        )
+        for args, want in cases:
+            with self.subTest(args=[str(a)[-12:] for a in args]):
+                rc, out, err = self.run_cli(*args)
+                self.assertEqual(rc, want, out + err)
+                if want == 2:
+                    self.assertEqual(len(err.strip().splitlines()), 1, err)
+                    self.assertTrue(err.startswith("check_concision: "), err)
+                    self.assertNotIn("Traceback", err)
+
+    def test_broken_rules_exit2(self):
+        good = self.need_rules()
+        broken_regex = json.loads(json.dumps(good)); broken_regex["patterns"][0]["regex"] = "(unclosed"
+        bad_mode = json.loads(json.dumps(good)); bad_mode["patterns"][0]["modes"] = ["blog"]
+        bodies = (None, "{not json", json.dumps({"schema": "concision/v1"}), json.dumps(broken_regex), json.dumps(bad_mode))
+        doc = self.write("設定を確認することができる。\n")
+        for i, body in enumerate(bodies):
+            with self.subTest(case=i):
+                skill = self.tmp / ("skill%d" % i)
+                (skill / "scripts").mkdir(parents=True)
+                (skill / "criteria").mkdir()
+                self.need_script()
+                shutil.copy(str(SCRIPT), str(skill / "scripts" / "check_concision.py"))
+                if body is not None:
+                    (skill / "criteria" / "concision.json").write_text(body, encoding="utf-8")
+                rc, out, err = self.run_cli(doc, "--mode", "tech", script=skill / "scripts" / "check_concision.py")
+                self.assertEqual(rc, 2, out + err)
+                self.assertEqual(len(err.strip().splitlines()), 1, err)
+                self.assertNotIn("Traceback", err)
+
+    def test_unexpected_exception_exit2(self):
+        mod = self.module()
+        doc = self.write("設定を確認することができる。\n")
+
+        def boom(*a, **k):
+            raise RuntimeError("想定外")
+        mod.find = boom
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                rc = mod.main([str(doc), "--mode", "tech"])
+            except SystemExit as e:
+                rc = e.code
+        self.assertEqual(rc, 2)
+        self.assertEqual(len(err.getvalue().strip().splitlines()), 1, err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
+    def test_stderr_path_is_display_path(self):
+        other = tempfile.TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        missing = Path(other.name) / "missing_file.md"
+        rc, out, err = self.run_cli(missing, "--mode", "tech")
+        self.assertEqual(rc, 2)
+        self.assertNotIn(str(Path(other.name)), err)
+        self.assertNotIn(other.name.replace("\\", "/"), err)
+        self.assertIn("missing_file.md", err)
+
+    def test_output_is_utf8(self):
+        doc = self.write("設定を確認することができる。\n")
+        with self.subTest(stream="stdout"):
+            rc, out, err = self.run_cli(doc, "--mode", "tech")
+            self.assertEqual(rc, 1, err)
+            self.assertIn("することができ", out)
+        with self.subTest(stream="stderr"):
+            rc, out, err = self.run_cli(doc, "--mode", "x")
+            self.assertEqual(rc, 2)
+            self.assertIn("引数の誤り", err)
+
+    def test_multiple_files_and_silent_clean_file(self):
+        a = self.write("設定を確認することができる。\n")
+        b = self.write("短い文です。\n")
+        c = self.write("設定を確認することができる。\n処理を行う。\n")
+        rc, out, err = self.run_cli(a, b, c, "--mode", "tech")
+        self.assertEqual(rc, 1, err)
+        self.assertNotIn(b.name, out)
+        self.assertEqual(out.strip().splitlines()[-1], "指摘 3 件")
+
+    def test_unreadable_among_many_stops_before_output(self):
+        hit = self.write("設定を確認することができる。\n")
+        bad = self.write(None, raw=b"\xff\xfe\x00bad")
+        for other in (self.tmp / "nothing.md", bad):
+            with self.subTest(other=other.name):
+                rc, out, err = self.run_cli(hit, other, "--mode", "tech")
+                self.assertEqual(rc, 2)
+                self.assertNotIn("CN-01", out)
+
+    def test_output_line_format(self):
+        with self.subTest(case="CN-01"):
+            p = self.write("設定を確認することができる。\n", name="fmt.md")
+            rc, out, err = self.run_cli(p, "--mode", "tech")
+            self.assertIn("fmt.md:1: CN-01 「設定を確認することができる。」 → できる（根拠 DOC-65）", out.splitlines())
+            self.assertEqual(out.strip().splitlines()[-1], "指摘 1 件")
+        with self.subTest(case="LN-01"):
+            p = self.write("あ" * 120 + "。\n", name="len.md")
+            rc, out, err = self.run_cli(p, "--mode", "tech")
+            self.assertRegex(out, r"len\.md:1: LN-01 「%s…」\(120 字\) → .+（根拠 DOC-57" % ("あ" * 20))
+
+    def test_display_path_is_relative(self):
+        with self.subTest(case="中"):
+            p = self.write("設定を確認することができる。\n", name="sub/in.md")
+            rc, out, err = self.run_cli(p, "--mode", "tech", cwd=self.tmp)
+            self.assertTrue(out.startswith("sub/in.md:1:"), out)
+        with self.subTest(case="外"):
+            other = tempfile.TemporaryDirectory()
+            self.addCleanup(other.cleanup)
+            p = self.write("設定を確認することができる。\n", name="out.md", where=Path(other.name))
+            rc, out, err = self.run_cli(p, "--mode", "tech", cwd=self.tmp)
+            self.assertTrue(out.startswith("out.md:1:"), out)
+            self.assertNotIn(other.name, out)
+
+    def test_control_chars_are_cleaned(self):
+        for ch in ("\x1b", "\u202e", "\u2028"):
+            with self.subTest(ch=repr(ch)):
+                rc, out, err = self.run_cli(self.write("設定を%sすることができる。\n" % ch), "--mode", "tech")
+                self.assertIn("CN-01", out)
+                self.assertNotIn(ch, out)
+
+    # ---------- concision.json と basis ----------
+    def test_basis_ids_exist(self):
+        errors, skip = basis_problems(self.need_rules(), REPO_ROOT)
+        self.assertEqual(errors, [])
+        self.assertIsNone(skip)
+
+    def test_basis_problems_branches(self):
+        good = {"patterns": [{"id": "CN-01", "basis": ["DOC-65"]}], "length_rule": {"id": "LN-01", "basis": ["DOC-57"]}}
+        vp = json.dumps({"viewpoints": [{"id": "DOC-65"}, {"id": "DOC-57"}]})
+
+        def root(name, skill_json=None, skill_dir=False, registry=None):
+            r = self.tmp / name
+            r.mkdir()
+            if skill_dir or skill_json is not None:
+                d = r / ".claude" / "skills" / "architecture-diagram-docs" / "criteria"
+                d.mkdir(parents=True)
+                if skill_json is not None:
+                    (d / "doc-practices.json").write_text(skill_json, encoding="utf-8")
+            if registry is not None:
+                d = r / ".claude" / "skills" / "_shared" / "best-practices"
+                d.mkdir(parents=True)
+                (d / "index.json").write_text(json.dumps({"catalogs": registry}), encoding="utf-8")
+            return r
+
+        def with_basis(b):
+            return {"patterns": [{"id": "CN-01", "basis": b}], "length_rule": {"id": "LN-01", "basis": ["DOC-57"]}}
+
+        cases = (
+            ("無し", good, root("r1"), "skip"),
+            ("json 無し", good, root("r2", skill_dir=True), "criteria/doc-practices.json が無い"),
+            ("登録簿の path 無し", good, root("r3", registry=[{"id": "doc-practices", "path": "x/doc-practices.json"}]), "path に file が無い"),
+            ("登録簿に無く skill に有り", good, root("r4", skill_json=vp, registry=[{"id": "other", "path": "y.json"}]), "ok"),
+            ("空の basis", with_basis([]), root("r5", skill_json=vp), "basis が空"),
+            ("形の誤り", with_basis(["DOC44"]), root("r6", skill_json=vp), "basis の形が違う"),
+            ("無い id", with_basis(["DOC-999"]), root("r7", skill_json=vp), "basis の観点が無い"),
+        )
+        if VIEWPOINT_ID is None:
+            self.skipTest("check_doc_practices.py が無い")
+        for name, rules, r, want in cases:
+            with self.subTest(case=name):
+                errors, skip = basis_problems(rules, r)
+                if want == "skip":
+                    self.assertEqual(errors, [])
+                    self.assertTrue(skip)
+                elif want == "ok":
+                    self.assertEqual(errors, [])
+                    self.assertIsNone(skip)
+                else:
+                    self.assertTrue(any(want in e for e in errors), (name, errors))
+
+    def test_concision_json_schema(self):
+        rules = self.need_rules()
+        mod = self.module()
+        mod.load_rules(RULES)
+        # 設計 3 節の表から書いた期待（型の集合・mode・根拠・長さの値）
+        want = {"CN-01": ["DOC-65"], "CN-02": ["DOC-65"], "CN-03": ["DOC-65"], "CN-04": ["DOC-65"], "CN-05": ["DOC-60"]}
+        self.assertEqual({p["id"]: p["basis"] for p in rules["patterns"]}, want)
+        for p in rules["patterns"]:
+            self.assertEqual(sorted(p["modes"]), ["prose", "tech"], p["id"])
+        lr = rules["length_rule"]
+        self.assertEqual((lr["id"], lr["max_chars"], lr["modes"], lr["basis"]), ("LN-01", 100, ["tech"], ["DOC-57", "DOC-63"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
