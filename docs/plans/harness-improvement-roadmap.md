@@ -115,6 +115,7 @@
 | 69 | CR-104 | provenance-check.sh の @import と link の先を対象のルートの中に限る | P3 | 7 |  | CR-102・CR-74 |
 | 70 | CR-105 | provenance-check.sh が壊れた選択記録で落ちる件と、template.md の公式の行数を直す | P3 | 6 |  | CR-81 の段 3 から分けた・CR-104・CR-46 |
 | 71 | CR-106 | docs を入口の index.html で一元管理する（分野と読む順・入口に無い文書と古い文書の候補の検査・作る前に探して登録する決まり）。このリポジトリの docs で試す | P2 | 6 |  | CR-102（端末ローカルの対象への反映）・CR-79・CR-77 |
+| 72 | CR-107 | 最小構成から始める開発の出典つきカタログと skill（minimal-first-development）。既存の削減は利用者の判断 | P2 | 7 |  | CR-82・CR-102・CR-94 |
 
 issue/anthropic-01 は完了済みなので、順位を付けない。
 

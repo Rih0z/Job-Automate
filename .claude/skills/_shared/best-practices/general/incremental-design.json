@@ -1,0 +1,220 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "incremental-design",
+  "title": "最小構成から始める設計（今の問題だけを解き、必要になってから足す）",
+  "sources": [
+    {
+      "id": "google-looking-for",
+      "title": "What to look for in a code review",
+      "publisher": "Google (eng-practices)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+      "sha256": "5946a2fa713dbafed9a2846e187be7705e3f3240c2b925f13d45530791c0e4af",
+      "note": "ライセンスは github.com/google/eng-practices の LICENSE（Creative Commons Attribution 3.0 Unported）で確かめた。"
+    },
+    {
+      "id": "sre-simplicity",
+      "title": "Site Reliability Engineering, Chapter 9: Simplicity",
+      "publisher": "Google (O'Reilly Media)",
+      "authority": "book",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/simplicity/",
+      "sha256": "a7cba2a6ee39961fdd370312f632d3cd61778b50d2a64a739032af49102c23e6",
+      "note": "ページ末尾の表示（Copyright 2017 Google, Inc. Licensed under CC BY-NC-ND 4.0）で確かめた。改変禁止なので、引用は短い逐語にとどめ、説明は自分の言葉で書く。"
+    },
+    {
+      "id": "dora-small-batches",
+      "title": "Capabilities: Working in small batches",
+      "publisher": "DORA (Google Cloud)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://dora.dev/capabilities/working-in-small-batches/",
+      "sha256": "b85db1afeed3c9884ff7a75208f32a059d6751cbdb5bd18f27d9e82372568f57",
+      "note": "ページの表示（All content on this site is licensed by Google LLC under CC BY 4.0）で確かめた。"
+    },
+    {
+      "id": "anthropic-effective-agents",
+      "title": "Building effective agents",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "sha256": "88fb210a80942f959adeca1ff20d6c31ed95a86b5560990f63e60537f20b8e6a",
+      "note": "Anthropic の engineering の公開記事（製品の提供元が自社の名で出す設計の指針なので official-vendor とした。provenance.json の skill-test-first-development も同じ種類の記事を公式由来の source にしている）。LLM を使うアプリの設計の記事で、ここでは一般の設計の原則の根拠として引き、公式準拠の採点には使わない。"
+    },
+    {
+      "id": "agile-principles",
+      "title": "Principles behind the Agile Manifesto",
+      "publisher": "agilemanifesto.org",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://agilemanifesto.org/principles.html",
+      "sha256": "efe1d58c7729d5698a3aa25a7bb991aa3f74edd387734c77db29798f1b9c89ee"
+    },
+    {
+      "id": "fowler-yagni",
+      "title": "Yagni",
+      "publisher": "Martin Fowler (martinfowler.com)",
+      "authority": "article",
+      "retrieved_on": "2026-12-04",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/Yagni.html",
+      "sha256": "fe2f104853017aa63ddb279d6922e6876af165046875fa8b97d019c009d0c9a4"
+    }
+  ],
+  "practices": [
+    {
+      "id": "incremental-design.solve-current-problem",
+      "title": "今わかっている問題だけを解き、推測した将来の問題は解かない",
+      "statement": "必要以上に汎用にしたり、今は使われない機能を足したりしない。将来の問題は、実際に起きて形と要件が見えてから解く。",
+      "check": "足す部品・設定・分岐ごとに、今それを必要としている具体的な場面（利用者の依頼・失敗した試験・運用で起きた事象）を挙げられるかを見る。挙げられない物は推測で足した物とする。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-looking-for",
+          "locator": "Complexity",
+          "quote": "Encourage developers to solve the problem they know needs to be solved now , not the problem that the developer speculates might need to be solved in the future.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-yagni",
+          "locator": "(本文の冒頭)",
+          "quote": "some capability we presume our software needs in the future should not be built now",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.start-simplest-add-when-needed",
+      "title": "最も単純な形から始め、足りないと分かった時だけ複雑にする",
+      "statement": "最初の版は、目的を満たす最も単純な形で作る。層・仕組み・自動化を足すのは、単純な形で足りないことが試験や運用で分かった時に限る。",
+      "check": "設計や計画に、より単純な代案（仕組みを作らない案を含む）と、それでは足りない理由（観測した事実）が書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-effective-agents",
+          "locator": "When (and when not) to use agents",
+          "quote": "we recommend finding the simplest solution possible, and only increasing complexity when needed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "agile-principles",
+          "locator": "(12 原則の 10 番目)",
+          "quote": "Simplicity--the art of maximizing the amount of work not done--is essential.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.count-cost-of-carry",
+      "title": "推測で足した物は、使われなくても維持の費用がかかると数える",
+      "statement": "今使わない機能を先に作ると、作る費用に加えて、その後のすべての変更が複雑さの分だけ重くなる費用（cost of carry）を払い続ける。足すかどうかは、この維持の費用を含めて決める。",
+      "check": "足す提案に、作る手間だけでなく、以後の変更・レビュー・試験・文書の手間がどれだけ増えるかが書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-yagni",
+          "locator": "cost of carry",
+          "quote": "this complexity makes it harder to modify and debug that software, thus increasing the cost of other features.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.keep-easy-to-change",
+      "title": "後から足せるように、変えやすさ（試験・リファクタリング）には先に手間をかける",
+      "statement": "推測の機能を作らないことと、コードを変えやすく保つことは別である。後で足す前提が成り立つよう、自動の試験とリファクタリングは惜しまない。",
+      "check": "最小の版に、後から足す時の安全網（自動の試験・変えやすい構造）が入っているかを見る。試験を省いて小さくしたものは最小の版と認めない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-yagni",
+          "locator": "(誤解についての節)",
+          "quote": "it does not apply to effort to make the software easier to modify.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-yagni",
+          "locator": "(誤解についての節)",
+          "quote": "Yagni is only a viable strategy if the code is easy to change",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.ship-small-batches",
+      "title": "小さな単位で出して、早く反応を得る",
+      "statement": "変更は小さな単位で出し、仮説が正しいかを早く確かめる。大きくまとめて出すと、反応が遅れ、捨てるべき物を捨てにくくなる。",
+      "check": "1 回に出す単位が、1 つの仮説・1 つの目的で確かめられる大きさかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "dora-small-batches",
+          "locator": "(本文の冒頭)",
+          "quote": "Working in small batches allows you to rapidly test hypotheses about whether a particular improvement is likely to have the effect",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-small-batches",
+          "locator": "(利点の一覧)",
+          "quote": "It prevents your organization from succumbing to the sunk-cost fallacy.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.remove-unused",
+      "title": "使われなくなった物と、取り除ける複雑さを消す",
+      "statement": "問題に本来ある複雑さと、作り方が持ち込んだ複雑さを分け、後者は持ち込ませず、見つけたら減らす。使われなくなったコードや仕組みは定期的に消す。",
+      "check": "点検の対象の各部品に、今の利用者・利用の場面が言えるかを見る。言えない物は削る候補に挙げる（削るかどうかは人が決める）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-simplicity",
+          "locator": "System Stability Versus Agility / Essential complexity",
+          "quote": "Push back when accidental complexity is introduced into the systems for which they are responsible",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-simplicity",
+          "locator": "The \"Negative Lines of Code\" Metric",
+          "quote": "routinely removing dead code",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "incremental-design.minimal-interface",
+      "title": "外に見せる口（API・設定・引数）は最小にする",
+      "statement": "利用者に見せる関数・引数・設定項目は少ないほど理解しやすい。足す前に、無くても目的を満たせないかを確かめる。",
+      "check": "新しく足す引数・設定・コマンドの 1 つずつに、それが無いと満たせない要件があるかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sre-simplicity",
+          "locator": "Minimal APIs",
+          "quote": "Writing clear, minimal APIs is an essential aspect of managing simplicity in a software system.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    }
+  ]
+}

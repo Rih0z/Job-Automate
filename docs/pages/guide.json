@@ -1,0 +1,100 @@
+{
+  "id": "guide",
+  "title": "docs の歩き方と管理の決まり",
+  "status": "review",
+  "reviewed": "2026-12-04",
+  "group": "start",
+  "summary": {
+    "text": "このリポジトリの文書を、何をどこで見ればよいかと、文書を足す・直す・片付ける時の決まりをまとめる。入口に載っていない文書は、正式な文書として扱わない。",
+    "points": [
+      "探す: まず入口の一覧を見る。分野の順が読む順",
+      "足す: 似た文書が入口に無いかを先に探し、作ったら同じ変更で site.json に登録する",
+      "直す: 内容を確かめたら reviewed の日付を書き直す",
+      "片付ける: 棚卸しの検査（inventory）の候補を利用者が見て決める"
+    ]
+  },
+  "sections": [
+    {
+      "id": "where",
+      "heading": "何をどこで見るか",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "知りたいこと",
+            "見る文書"
+          ],
+          "rows": [
+            [
+              "このリポジトリが何か",
+              "<code>README.md</code>（分野「はじめに読む」）"
+            ],
+            [
+              "Claude Code が守る決まり",
+              "<code>CLAUDE.md</code> と <code>AGENTS.md</code>（Claude Code が毎回読み込む）"
+            ],
+            [
+              "別のプロジェクトへ仕組みを入れる",
+              "セットアップガイド"
+            ],
+            [
+              "使える skill",
+              "skill の索引"
+            ],
+            [
+              "スライド・記事・図・docs を作る流れ",
+              "分野「作業の手引き（キット）」の 5 つのキット"
+            ],
+            [
+              "次に取り組む課題の順",
+              "改善ロードマップ（順位の正本）"
+            ],
+            [
+              "何がいつ変わったか",
+              "変更履歴"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "heading": "文書を足す時",
+      "blocks": [
+        {
+          "type": "ol",
+          "items": [
+            "入口の一覧で、同じ目的の文書が無いかを探す。あれば、その文書に節を足す",
+            "無ければ <code>docs/</code> の下に作り、同じ変更で <code>docs/site.json</code> の links に、分野（group）・1 行の要約・状態・最後に確かめた日（reviewed）つきで 1 行を足す",
+            "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py check docs/site.json</code> と <code>render</code> を実行し、生成した入口も一緒に commit する"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "heading": "古さを保つ・片付ける",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "各文書の行には、最後に内容を確かめた日（reviewed）を書く。中身を変えなくても、今も正しいと確かめたら日付だけ書き直す。"
+        },
+        {
+          "type": "p",
+          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>build_portal.py inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。消す・まとめるかは、候補の一覧を見て利用者が決める。"
+        }
+      ]
+    },
+    {
+      "id": "known",
+      "heading": "いま分かっている重なり",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "課題の順の計画が 2 つある（<code>issue/ROADMAP.md</code> と <code>docs/plans/harness-improvement-roadmap.md</code>）。課題どうしの順は後者が正本で、前者は issue/ の票の中の段取りだけを持つ。2 つの置き場を 1 つに寄せるかは課題台帳の <code>CR-77</code> で決める。"
+        }
+      ]
+    }
+  ],
+  "glossary": []
+}

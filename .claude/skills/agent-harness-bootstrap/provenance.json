@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -1561,6 +1561,24 @@
       "rubric_items": [],
       "depends_on": [],
       "note": "観点 JSON の古典的 TDD（Beck・Fowler・Martin 等）の観点は、公式の『合否の返る確認を先に用意する』をテストの書き方に落とすための出典つきの知識で、各観点の origin 欄で由来を区別する。作業中に届いた要望をその場で台帳に足す決まりは公式に記載が無いため、この要素に含めず claude-md-requirements-midwork-capture（author-preference）に分けた（2026-11-12、CR-56）。"
+    },
+    {
+      "id": "skill-minimal-first-development",
+      "kind": "skill",
+      "provenance": "official-derived",
+      "source": [
+        "https://www.anthropic.com/engineering/building-effective-agents"
+      ],
+      "summary": "作る前に、解く問題・今起きている証拠・より単純な代案・最小の版・足さない物ごとの『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す（削除はしない）。公式の『最も単純な解から始め、必要な時だけ複雑にする』を手順に落としたもの。出典つきのカタログ _shared/best-practices/general/incremental-design.json（Google eng-practices・Google SRE 本・DORA・アジャイル宣言・Fowler を含む）を観点にする。",
+      "skills": [
+        "minimal-first-development"
+      ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/incremental-design.json"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "2026-12-04 追加（CR-107）。カタログの Google・DORA・Fowler・アジャイル宣言の項目は一般のソフトウェア工学の出典で、公式準拠の採点には使わない（index.json の policy）。CLAUDE.md の KH-0020（作り方の基本）の手順にあたる。"
     },
     {
       "id": "skill-single-session-tdd",

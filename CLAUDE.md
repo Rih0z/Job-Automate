@@ -35,7 +35,7 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 
 session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者の指示は hook が全件を原文で `.tmp/session-ledger/<session_id>.json` に記録し、`[session-ledger] U-xxx を記録` の 1 行が届く。その turn のうちに `session_ledger.py set` で振り分け、完了を報告する前に `report` の表を貼って in-scope を残さず（satisfied・issued のほか、該当すれば knowhow・requirement に振り分け直す）、session を区切る時に一時ファイルを done/keep にしてから `close` する（Stop hook が未振り分けと、完了と報告したのに満たしていない指示を止める）。状態の意味・コマンド・限界は agent-harness-bootstrap の hooks-reference.md「session-ledger」節。
 
-作り方の基本 <!-- KH-0020 -->: 実装は最初は可能な限り単純な形で作り、重い仕組み（新しい層・汎用化・推測の機能・独自の判定）は、試験や実際の運用で必要と分かってから必要に応じて足す（Google eng-practices の「今必要な問題を解く。将来要るかもしれない問題を推測して解かない」と同じ向き）。単純は場当たりではない: 根本原因を直し、影響先を確かめる。
+作り方の基本 <!-- KH-0020 -->: 実装は最初は可能な限り単純な形で作り、重い仕組み（新しい層・汎用化・推測の機能・独自の判定）は、試験や実際の運用で必要と分かってから必要に応じて足す（Google eng-practices の「今必要な問題を解く。将来要るかもしれない問題を推測して解かない」と同じ向き）。単純は場当たりではない: 根本原因を直し、影響先を確かめる。作る前の判断と既存の点検の手順は [minimal-first-development](.claude/skills/minimal-first-development/SKILL.md) skill。
 
 バグ修正時: エラーメッセージが修正箇所を明確に示している単純な修正はそのまま直接修正する。依存関係や他ファイルとの整合確認が必要な修正は、着手前に対象が依存する workflow・skill・設定ファイルを洗い出し、その旨を明示する。複数ファイルにまたがる変更や設計判断を伴う複雑な修正は、実装に入る前に Plan Mode で依存関係の洗い出しと計画・レビューを行ってから着手する。洗い出した依存関係は、関連する `workflows/<name>/README.md` に一言残し、後から参照できるようにする。
 

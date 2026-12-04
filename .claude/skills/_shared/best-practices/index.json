@@ -29,6 +29,14 @@
       "cr": null
     },
     {
+      "id": "incremental-design",
+      "path": ".claude/skills/_shared/best-practices/general/incremental-design.json",
+      "domain": "incremental-design",
+      "owner_skill": "minimal-first-development",
+      "conformance": "conformant",
+      "cr": "CR-107"
+    },
+    {
       "id": "anthropic-principles",
       "path": ".claude/skills/_shared/anthropic-principles",
       "domain": "claude-code-harness",

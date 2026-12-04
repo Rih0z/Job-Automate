@@ -1,0 +1,198 @@
+{
+  "title": "Job-Automate の文書の入口",
+  "date": "2026-12-04",
+  "output_dir": ".",
+  "pages": [
+    "pages/guide.json"
+  ],
+  "lead": {
+    "text": "初めての人は、まず「docs の歩き方と管理の決まり」を読む。文書を足す・片付ける時の決まりもここにある。",
+    "href": "guide.html"
+  },
+  "groups": [
+    {
+      "id": "start",
+      "title": "はじめに読む",
+      "note": "このリポジトリが何かと、文書の探し方。"
+    },
+    {
+      "id": "rules",
+      "title": "決まりと仕組み",
+      "note": "Claude Code が毎回読み込む決まりと、その背景の考え方。"
+    },
+    {
+      "id": "kits",
+      "title": "作業の手引き（キット）",
+      "note": "成果物の種類ごとの作り方。他のプロジェクトへ入れる手順も各キットにある。"
+    },
+    {
+      "id": "plans",
+      "title": "計画と課題",
+      "note": "課題どうしの順は改善ロードマップが正本。"
+    },
+    {
+      "id": "records",
+      "title": "変更の記録"
+    }
+  ],
+  "links": [
+    {
+      "title": "README（リポジトリの概要）",
+      "href": "../README.md",
+      "summary": "このリポジトリの目的、ディレクトリの構成、skill を変えた時のレビューの決まりを示す。",
+      "status": "final",
+      "group": "start",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "skill の索引",
+      "href": "skills-index.md",
+      "summary": "使える skill とコマンドを、何をするかの 1 行つきで並べる。",
+      "status": "final",
+      "group": "start",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "業務ワークフローの一覧",
+      "href": "../workflows/README.md",
+      "summary": "プロンプトを業務の流れごとに束ねた workflows/ の考え方と一覧。",
+      "status": "final",
+      "group": "start",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "Claude Code への指示（CLAUDE.md）",
+      "href": "../CLAUDE.md",
+      "summary": "Claude Code が毎回読み込む決まり。公開の範囲、応答の決まり、作り方の基本、各種の作業の決まりを持つ。",
+      "status": "final",
+      "group": "rules",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "エージェント分離の決まり",
+      "href": "../AGENTS.md",
+      "summary": "実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。",
+      "status": "final",
+      "group": "rules",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "設計思想",
+      "href": "design-philosophy.md",
+      "summary": "作成のプロンプトは目標と制約と品質の基準だけを示し、手順は任せるという、このプロンプト集の考え方。",
+      "status": "final",
+      "group": "rules",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "セットアップガイド",
+      "href": "setup-guide.md",
+      "summary": "このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素と著者の好みの要素の選び方を含む。",
+      "status": "final",
+      "group": "kits",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "資料作成キット",
+      "href": "slide-creation-kit.md",
+      "summary": "スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。",
+      "status": "final",
+      "group": "kits",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "記事の生成キット",
+      "href": "article-html-kit.md",
+      "summary": "記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。",
+      "status": "final",
+      "group": "kits",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "アーキテクチャ文書キット",
+      "href": "architecture-doc-kit.md",
+      "summary": "部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。",
+      "status": "review",
+      "group": "kits",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "docs の型キット",
+      "href": "docs-portal-kit.md",
+      "summary": "この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。",
+      "status": "review",
+      "group": "kits",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "改善ロードマップ",
+      "href": "plans/harness-improvement-roadmap.md",
+      "summary": "harness と skill の改善の課題を、工程に分けて通しの順位で並べた長期計画。課題の順の正本。",
+      "status": "review",
+      "group": "plans",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "公式ガイドとの照合の課題",
+      "href": "../issue/README.md",
+      "summary": "公式ガイドとの照合で見つかった改善の課題の票の一覧。",
+      "status": "review",
+      "group": "plans",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "公式ガイドに沿った改善の計画（票の段取り）",
+      "href": "../issue/ROADMAP.md",
+      "summary": "上の課題の票の中の作業の段取り。課題どうしの順は改善ロードマップに従う。",
+      "status": "review",
+      "group": "plans",
+      "reviewed": "2026-12-04"
+    },
+    {
+      "title": "変更履歴",
+      "href": "CHANGELOG.md",
+      "summary": "決まりと skill への変更を、日付つきの 1 行で記録する。",
+      "status": "final",
+      "group": "records",
+      "reviewed": "2026-12-04"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "skill",
+      "explanation": "Claude Code が依頼の内容に合わせて読み込む、作業の手順の束。.claude/skills/ の下に 1 つずつフォルダで置く。",
+      "level": "product"
+    },
+    {
+      "term": "harness",
+      "explanation": "AI に作業させる時の決まり・手順・自動の検査の一式。このリポジトリでは CLAUDE.md・skill・hook などを指す。",
+      "level": "basic"
+    }
+  ],
+  "inventory": {
+    "roots": [
+      "."
+    ],
+    "ignore": [
+      {
+        "path": "pages/glossary-review.md",
+        "reason": "用語の事実確認の作業記録で、入口に並べる文書でない"
+      }
+    ],
+    "stale_days": 90
+  },
+  "glossary_checks": {
+    "skill": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "24eb204c393006d3914a195553135845096b2ad3",
+      "evidence": "pages/glossary-review.md"
+    },
+    "harness": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-04",
+      "sha1": "449f00e718eb7ee34db27092b2686ba8ae23a396",
+      "evidence": "pages/glossary-review.md"
+    }
+  }
+}
