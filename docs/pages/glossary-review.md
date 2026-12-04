@@ -19,3 +19,14 @@
 | CI | OK | full_name の continuous integration は正しい。説明は Martin Fowler の定義（https://martinfowler.com/articles/continuousIntegration.html 、統合のたびに自動ビルドとテストで検証する）と一致し、本文の「CI 閾値」の使い方とつながる。2 文・150 字以内、level basic |
 
 全体の判定: 2 語とも OK。
+
+## docs/pages/setup-guide.json の glossary
+
+確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: 同上。
+
+| 語 | 判定 | 根拠 |
+|---|---|---|
+| LLM | OK | full_name の large language model は正しい（https://en.wikipedia.org/wiki/Large_language_model ）。説明は一般の定義と合い、本文の「LLM レビュアの判定」の使い方と食い違わない。約 50 字・2 文、level basic |
+| SDK | OK | full_name の software development kit は正しい（https://en.wikipedia.org/wiki/Software_development_kit ）。Agent SDK を Claude Code をライブラリとして動かすものとする公式の説明（https://code.claude.com/docs/en/agent-sdk/overview ）と合い、本文の「claude -p や SDK から起動した場合」と一致する。約 75 字・2 文、level basic（任意の意見: 正式名は Claude Agent SDK） |
+
+全体の判定: 2 語とも OK。

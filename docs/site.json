@@ -4,7 +4,8 @@
   "output_dir": ".",
   "pages": [
     "pages/guide.json",
-    "pages/design-philosophy.json"
+    "pages/design-philosophy.json",
+    "pages/setup-guide.json"
   ],
   "lead": {
     "text": "初めての人は、まず「docs の歩き方と管理の決まり」を読む。文書を足す・片付ける時の決まりもここにある。",
@@ -75,14 +76,6 @@
       "summary": "実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。",
       "status": "final",
       "group": "rules",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "セットアップガイド",
-      "href": "setup-guide.md",
-      "summary": "このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素と著者の好みの要素の選び方を含む。",
-      "status": "final",
-      "group": "kits",
       "reviewed": "2026-12-04"
     },
     {

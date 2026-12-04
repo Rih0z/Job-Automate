@@ -19,15 +19,16 @@
 | `.claude/skills/architecture-diagram-docs/SKILL.md` | 手順（問いと読み手 → 図か文か → 骨組み → 図の種類 → 事実 → 描く → 決定 → 検査 → 同期） |
 | `criteria/doc-practices.json` | 観点の正本（出典・逐語の引用・判定のしかた・vendor の skill から採った所と採らなかった所） |
 | `templates/concept_diagram.html` | 1 概念 1 枚の図の HTML の雛形（タブ・dark mode・凡例・決定の欄・出典の欄） |
+| `templates/diagram_types.html` | 図の種類（フローチャート・データフロー図・状態遷移図・シーケンス図）の部品集。属性つきの svg を写して使う |
 | `templates/architecture_overview.md` | アーキテクチャの概要文書の章立ての雛形 |
-| `scripts/check_diagram_html.py` | 図の HTML の検査（E1〜E6） |
+| `scripts/check_diagram_html.py` | 図の HTML の検査（検査の一覧は SKILL.md の手順 8-1。図の種類の属性の検査 E11〜E15 を含む） |
 | `scripts/check_doc_practices.py` | 観点 JSON の検査（構造・参照・逐語の引用・sha256）と出典の取り直し |
 
 ## 3. 他のプロジェクトへ入れる
 
 ### 依頼して入れる（推奨）
 
-1. 入れたいプロジェクトの直下に、このリポジトリを `.setup-automate/` という名前で clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.md](setup-guide.md)）
+1. 入れたいプロジェクトの直下に、このリポジトリを `.setup-automate/` という名前で clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.html](setup-guide.html)）
 2. `.setup-automate/` の中で Claude Code を起動し、「親ディレクトリに、アーキテクチャ文書キットを入れて」のように依頼します
 3. 取り込む要素の選択で「アーキテクチャ文書キット」（由来台帳 `provenance.json` の `architecture-doc-kit`）を選びます
 

@@ -56,7 +56,7 @@ AI に HTML を書かせ、修正のたびに HTML を直接直していると�
 
 ### 依頼して入れる（推奨）
 
-1. 入れたいプロジェクトの直下に、このリポジトリを `.setup-automate/` という名前で clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.md](setup-guide.md)）
+1. 入れたいプロジェクトの直下に、このリポジトリを `.setup-automate/` という名前で clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.html](setup-guide.html)）
 2. `.setup-automate/` の中で Claude Code を起動し、「親ディレクトリに、HTML を JSON から作るキットを入れて」のように依頼します
 3. 取り込む要素の選択で「記事 HTML キット」（由来台帳 `provenance.json` の `article-html-kit`）を選びます。次が対象に入ります
    - `.claude/skills/article-html-from-json/`（変換器・試験・見本を含む）

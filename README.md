@@ -1,6 +1,6 @@
 # Job-Automate
 
-**このリポジトリの本質は「他のプロジェクトの `CLAUDE.md` / rules / skills を、Anthropic 公式ベストプラクティスに準拠した状態へセットアップできること」である。** 対象プロジェクト直下に clone し、Claude Code から「セットアップして」と伝えるだけで、公式基準への準拠を別エージェントが検証しながら CLAUDE.md と harness 一式を生成する（[docs/setup-guide.md](docs/setup-guide.md)）。
+**このリポジトリの本質は「他のプロジェクトの `CLAUDE.md` / rules / skills を、Anthropic 公式ベストプラクティスに準拠した状態へセットアップできること」である。** 対象プロジェクト直下に clone し、Claude Code から「セットアップして」と伝えるだけで、公式基準への準拠を別エージェントが検証しながら CLAUDE.md と harness 一式を生成する（[docs/setup-guide.html](docs/setup-guide.html)）。
 
 副次的に、このリポジトリ自身も AI活用業務自動化のためのプロンプトライブラリとして機能する（[workflows/README.md](workflows/README.md)）。
 

@@ -154,7 +154,7 @@
     "claude-md.ancestor-concatenation": {
       "status": "adopted",
       "evidence": [
-        "docs/setup-guide.md"
+        "docs/pages/setup-guide.json"
       ],
       "cr": null,
       "note": ""
@@ -276,7 +276,7 @@
       "status": "adopted",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
-        "docs/setup-guide.md"
+        "docs/pages/setup-guide.json"
       ],
       "cr": null,
       "note": ""
@@ -428,7 +428,7 @@
       "status": "adopted",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
-        "docs/setup-guide.md"
+        "docs/pages/setup-guide.json"
       ],
       "cr": null,
       "note": ""
@@ -2660,7 +2660,7 @@
       ],
       "plan": "docs/plans/harness-improvement-roadmap.md",
       "plan_rank": 71,
-      "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。端末ローカルの対象の 1 つが同じ要望（分類・読む順・古い文書の片付け）を自分の課題に分けて持ち、生成器への追加は移植元のここへ返すと書いている。ここで生成器を直し、対象へは版を反映するだけにして、対象の文書の中身の整理は対象の課題の流れに任せる。参考にした型（別の repo のイベントの入口）は分野ごとの見出しと状態の列を持つ。 進捗（2026-12-04）: docs-portal-html 1.1.0 で groups・reviewed・inventory を足した（design ゲート PASS 94・implementation ゲート 2 回目 PASS 95、試験 138 件）。implementation ゲートの low で次に直すもの 2 件: (1) href が # だけの link の stale の path が空になる（# を落として空なら元の href を出す）、(2) Windows で roots の大小を実際と変えて書くと ignore（fnmatchcase）に当たらない（走査した path の大小を照合の前にそろえる）。どちらも試験を足すので design ゲートからやり直す。hook の再検討の条件: 課題を終える時の棚卸しで unlisted が 2 回続けて出たら、commit 前の hook を CR として起票する。 段 1（c60e458）・段 2（1fce2de・9a05bb2。KH-0022、README の一覧の表を入口への段落に置き換え、手順 C の 4 に候補の扱い、review-skill PASS 92）は push 済み。段 3: 端末ローカルの対象のうち docs-portal-html を持たないものは当てはまらないと記録。持つ対象（1 つ）には 1.1.0 を作業ツリーに反映済み（試験 138 件 OK・0_docs の check と verify は 0・md の山括弧 0）だが、commit は移植元の PreToolUse の hook が、別の session の担当の architecture-diagram-docs の未レビューで止めるので保留（CR-91 の件。git -C は担当分の判定の形に当たらない）。その skill の PASS の後に、その対象で commit・push し、local_propagation.py record で記録する。残り: この対象への反映、上の low 2 件、review-skill の low（手順 C の --today を「inventory の」と書く）。",
+      "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。端末ローカルの対象の 1 つが同じ要望（分類・読む順・古い文書の片付け）を自分の課題に分けて持ち、生成器への追加は移植元のここへ返すと書いている。ここで生成器を直し、対象へは版を反映するだけにして、対象の文書の中身の整理は対象の課題の流れに任せる。参考にした型（別の repo のイベントの入口）は分野ごとの見出しと状態の列を持つ。 進捗（2026-12-04）: docs-portal-html 1.1.0 で groups・reviewed・inventory を足した（design ゲート PASS 94・implementation ゲート 2 回目 PASS 95、試験 138 件）。implementation ゲートの low で次に直すもの 2 件: (1) href が # だけの link の stale の path が空になる（# を落として空なら元の href を出す）、(2) Windows で roots の大小を実際と変えて書くと ignore（fnmatchcase）に当たらない（走査した path の大小を照合の前にそろえる）。どちらも試験を足すので design ゲートからやり直す。hook の再検討の条件: 課題を終える時の棚卸しで unlisted が 2 回続けて出たら、commit 前の hook を CR として起票する。 段 1（c60e458）・段 2（1fce2de・9a05bb2。KH-0022、README の一覧の表を入口への段落に置き換え、手順 C の 4 に候補の扱い、review-skill PASS 92）は push 済み。段 3: 端末ローカルの対象のうち docs-portal-html を持たないものは当てはまらないと記録。持つ対象（1 つ）には 1.1.0 を作業ツリーに反映済み（試験 138 件 OK・0_docs の check と verify は 0・md の山括弧 0）だが、commit は移植元の PreToolUse の hook が、別の session の担当の architecture-diagram-docs の未レビューで止めるので保留（CR-91 の件。git -C は担当分の判定の形に当たらない）。その skill の PASS の後に、その対象で commit・push し、local_propagation.py record で記録する。md の HTML 化（2026-12-04 の依頼）: 説明の 2 本（設計思想・セットアップガイド）をページへ移して md を消した（計画 .tmp/work/cr-106/md-migration-plan.md は harness-plan ゲート PASS 93）。skills-index・CHANGELOG・順位表・キット 4 本は、更新が多いか移植の約束があるので md のまま残し、利用者の判断の項目にした。端末ローカルの対象の docs の同じ作業は、その対象の session で行う。残り: この対象への反映、上の low 2 件、review-skill の low（手順 C の --today を「inventory の」と書く）。",
       "requests": [
         {
           "at": "2026-12-04",
@@ -2669,6 +2669,10 @@
         {
           "at": "2026-12-04",
           "text": "（要旨）〈端末ローカルの対象〉にある課題と計画も読んでほしい。このディレクトリと〈端末ローカルの対象〉の docs を整理して分かりやすくしてほしい"
+        },
+        {
+          "at": "2026-12-04",
+          "text": "huyouna docs ikano md wo sakujosite html wo tougou sinaosite（続けて確かめた答え: 対象は両方〈このリポジトリの docs/ と〈端末ローカルの対象〉の docs〉、形は md の中身を HTML〈入口のページ〉へ移して元の md を消す）"
         }
       ]
     },
@@ -2678,14 +2682,15 @@
       "finding": "『最初は単純に作り、必要になってから足す』は CLAUDE.md の KH-0020 に 1 行あるだけで、出典つきの根拠も、作る前に何を決めるか・既存の物をどう点検するかの手順も無い。実際にハーネスは大きくなっている（2026-12-04 の計測: skill 69・hook のファイル 26（7,267 行）・skills 配下の md/json/py/sh 約 7.5 万行・CR 72 件のうち done 8 件・CLAUDE.md 約 30KB）。",
       "principles": [],
       "severity": "Medium",
-      "status": "done",
+      "status": "open",
       "priority": "P2",
       "acceptance": [
         "出典つきのカタログ .claude/skills/_shared/best-practices/general/incremental-design.json が登録簿に conformant で載り、`python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <取得した本文の置き場>` が exit 0（出典 6 件の本文と引用を照合済み）",
         "skill minimal-first-development があり、作る前の判断（A）と既存の点検（B、削除はしない）の手順と出力の形を持ち、review-skill の PASS の記録が .claude/review-history/skill-review/ にある。provenance.json を変えた agent-harness-bootstrap の PASS の記録もある",
         "`bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh`・`python .claude/skills/agent-harness-bootstrap/scripts/knowhow_check.py`・`python .claude/skills/review-skill/scripts/check_skill_review_consistency.py` がすべて exit 0",
         "端末ローカルの対象ごとに `local_propagation.py record` の記録がある（新しい要素の採用は利用者が決めるので、入れない時は理由つきの not-applicable）",
-        "（2026-12-04 追加）カタログに関連の 5 項目（code-is-liability・fewest-elements-after-tests・monolith-first・design-for-10x・least-power）と出典 5 件が入り、`best_practices_catalog.py check --sources-dir` が exit 0。SKILL.md から新しい項目を引き、review-skill の PASS の記録がある。追加の前に minimal-first-development の手順 A をこの追加自体に当てた記録がある"
+        "（2026-12-04 追加）カタログに関連の 5 項目（code-is-liability・fewest-elements-after-tests・monolith-first・design-for-10x・least-power）と出典 5 件が入り、`best_practices_catalog.py check --sources-dir` が exit 0。SKILL.md から新しい項目を引き、review-skill の PASS の記録がある。追加の前に minimal-first-development の手順 A をこの追加自体に当てた記録がある",
+        "追加 2（2026-12-04）: 移植元の SKILL.md を山括弧のプレースホルダと Job-Automate 固有の文の無い 1.2.0 にして review-skill PASS。端末ローカルの対象 2 か所の SKILL.md・カタログが移植元とバイト一致し、各対象の決まり（登録・レビュー）を満たして push 済みで、local_propagation.py status の未反映が 0。手順 B の点検の結果（候補の表）を利用者に報告済み。"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-82",
@@ -2711,6 +2716,10 @@
         {
           "at": "2026-12-04",
           "text": "zissouno isaisyo ni zisennsite（実装の際、最初に実践して）"
+        },
+        {
+          "text": "1 nika syo ni iretekudasai. 2 tennkenn site kudasai（意味: 1: skill とカタログを端末ローカルの対象 2 か所へ入れる。2: 手順 B でこのリポジトリの skill・hook を点検する（候補を出すだけ））",
+          "at": "2026-12-04"
         }
       ]
     }

@@ -93,9 +93,9 @@ skill を目的ごとに分けているのは、ソフトウェア開発でい�
 
 ### 依頼して入れる（推奨）
 
-1. 入れたいプロジェクトの直下に、このリポジトリを `.setup-automate/` という名前で clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.md](setup-guide.md)）
+1. 入れたいプロジェクトの直下に、このリポジトリを `.setup-automate/` という名前で clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.html](setup-guide.html)）
 2. `.setup-automate/` の中で Claude Code を起動し、「親ディレクトリに資料作成キットを入れて」のように依頼します
-3. 移植の手順（[setup-guide.md](setup-guide.md)）のうち、取り込む要素の選択で「資料作成キット」（由来台帳 `provenance.json` の `slide-creation-kit`）を選びます。次が対象に入ります
+3. 移植の手順（[setup-guide.html](setup-guide.html)）のうち、取り込む要素の選択で「資料作成キット」（由来台帳 `provenance.json` の `slide-creation-kit`）を選びます。次が対象に入ります
    - `.claude/skills/` の `slide-composition-planner`・`slide-clarity-review`・`slide-japanese-review`・`sns-square-slides` と、共有のデータ・スクリプト
    - この文書（`docs/slide-creation-kit.md`）
    - 下の「そのまま貼れるルール」を、対象の `CLAUDE.md`（Claude Code が毎回読む指示ファイル）に貼ったもの

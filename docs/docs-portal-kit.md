@@ -61,7 +61,7 @@ docs を「入口の index.html ＋ タブで切り替える 1 ページ ＋ 初
 
 ### 依頼して入れる（推奨）
 
-1. 入れたいプロジェクトの直下にこのリポジトリを clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.md](setup-guide.md)）
+1. 入れたいプロジェクトの直下にこのリポジトリを clone し、`.gitignore` に登録します（手順の詳細は [setup-guide.html](setup-guide.html)）
 2. clone の中で Claude Code を起動し、「親ディレクトリに docs の型キットを入れて」のように依頼します
 3. 取り込む要素の選択で「docs の型キット」（`provenance.json` の `docs-portal-kit`）を選びます（著者の好みなので、選ばなければ入りません）。次が対象に入ります
    - `.claude/skills/docs-portal-html/`（生成器・試験・見本・型の要件を含む）
