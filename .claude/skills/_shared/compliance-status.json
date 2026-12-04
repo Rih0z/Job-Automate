@@ -2660,7 +2660,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 71,
-      "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。端末ローカルの対象の 1 つが同じ要望（分類・読む順・古い文書の片付け）を自分の課題に分けて持ち、生成器への追加は移植元のここへ返すと書いている。ここで生成器を直し、対象へは版を反映するだけにして、対象の文書の中身の整理は対象の課題の流れに任せる。参考にした型（別の repo のイベントの入口）は分野ごとの見出しと状態の列を持つ。 進捗（2026-12-04）: docs-portal-html 1.1.0 で groups・reviewed・inventory を足した（design ゲート PASS 94・implementation ゲート 2 回目 PASS 95、試験 138 件）。implementation ゲートの low で次に直すもの 2 件: (1) href が # だけの link の stale の path が空になる（# を落として空なら元の href を出す）、(2) Windows で roots の大小を実際と変えて書くと ignore（fnmatchcase）に当たらない（走査した path の大小を照合の前にそろえる）。どちらも試験を足すので design ゲートからやり直す。hook の再検討の条件: 課題を終える時の棚卸しで unlisted が 2 回続けて出たら、commit 前の hook を CR として起票する。 段 1（c60e458）・段 2（1fce2de・9a05bb2。KH-0022、README の一覧の表を入口への段落に置き換え、手順 C の 4 に候補の扱い、review-skill PASS 92）は push 済み。段 3: 端末ローカルの対象のうち docs-portal-html を持たないものは当てはまらないと記録。持つ対象（1 つ）には 1.1.0 を作業ツリーに反映済み（試験 138 件 OK・0_docs の check と verify は 0・md の山括弧 0）だが、commit は移植元の PreToolUse の hook が、別の session の担当の architecture-diagram-docs の未レビューで止めるので保留（CR-91 の件。git -C は担当分の判定の形に当たらない）。その skill の PASS の後に、その対象で commit・push し、local_propagation.py record で記録する。md の HTML 化（2026-12-04 の依頼）: 説明の 2 本（設計思想・セットアップガイド）をページへ移して md を消した（計画 .tmp/work/cr-106/md-migration-plan.md は harness-plan ゲート PASS 93）。skills-index・CHANGELOG・順位表・キット 4 本は、更新が多いか移植の約束があるので md のまま残し、利用者の判断の項目にした。端末ローカルの対象の docs の同じ作業は、その対象の session で行う。残り: この対象への反映、上の low 2 件、review-skill の low（手順 C の --today を「inventory の」と書く）。",
+      "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。端末ローカルの対象の 1 つが同じ要望（分類・読む順・古い文書の片付け）を自分の課題に分けて持ち、生成器への追加は移植元のここへ返すと書いている。ここで生成器を直し、対象へは版を反映するだけにして、対象の文書の中身の整理は対象の課題の流れに任せる。参考にした型（別の repo のイベントの入口）は分野ごとの見出しと状態の列を持つ。 進捗（2026-12-04）: docs-portal-html 1.1.0 で groups・reviewed・inventory を足した（design ゲート PASS 94・implementation ゲート 2 回目 PASS 95、試験 138 件）。implementation ゲートの low で次に直すもの 2 件: (1) href が # だけの link の stale の path が空になる（# を落として空なら元の href を出す）、(2) Windows で roots の大小を実際と変えて書くと ignore（fnmatchcase）に当たらない（走査した path の大小を照合の前にそろえる）。どちらも試験を足すので design ゲートからやり直す。hook の再検討の条件: 課題を終える時の棚卸しで unlisted が 2 回続けて出たら、commit 前の hook を CR として起票する。 段 1（c60e458）・段 2（1fce2de・9a05bb2。KH-0022、README の一覧の表を入口への段落に置き換え、手順 C の 4 に候補の扱い、review-skill PASS 92）は push 済み。段 3: 端末ローカルの対象のうち docs-portal-html を持たないものは当てはまらないと記録。持つ対象（1 つ）には 1.1.0 を作業ツリーに反映済み（試験 138 件 OK・0_docs の check と verify は 0・md の山括弧 0）だが、commit は移植元の PreToolUse の hook が、別の session の担当の architecture-diagram-docs の未レビューで止めるので保留（CR-91 の件。git -C は担当分の判定の形に当たらない）。その skill の PASS の後に、その対象で commit・push し、local_propagation.py record で記録する。md の HTML 化（2026-12-04 の依頼）: 説明の 2 本（設計思想・セットアップガイド）をページへ移して md を消した（計画 .tmp/work/cr-106/md-migration-plan.md は harness-plan ゲート PASS 93）。skills-index・CHANGELOG・順位表・キット 4 本は、更新が多いか移植の約束があるので md のまま残し、利用者の判断の項目にした。端末ローカルの対象の docs の同じ作業は、その対象の session で行う。残り: この対象への反映、上の low 2 件、review-skill の low（手順 C の --today を「inventory の」と書く）。　2026-12-04 追記（利用者の判断「md は消して HTML に移して」「古い情報は削除して」「整理して」）: 残りの md 8 本もページへ移して消した。docs/ の md は 0 本（計画 .tmp/work/cr-106/md8-migration-plan.md、harness-plan ゲート PASS 84）。段 1 skills-index と用語の事実確認の記録（354e622）、段 2 キット 4 本（9a3e149、由来台帳の files[] を HTML に、agent-harness-bootstrap 1.8.14）、段 3 改善ロードマップ（27ea817、CR の plan 66 件と issue/ 8 件の写しの path を docs/pages/roadmap.json に）、段 4 変更履歴（2b3422f、2026-10 以前の節を消した。古い記録は git show 27ea817:docs/CHANGELOG.md）。古い情報の削除: 変更履歴の 2026-10 以前の節。順位表には終わった課題の行が無く、キットに古い path は無かった。各段で、整えた md の差分を別エージェントが判定（全 PASS）、fidelity 0・link 切れ 0、新しい語の事実確認を別エージェントで行って stamp。残り: 上の段 3 の対象への反映（hook で保留）と low 2 件。",
       "requests": [
         {
           "at": "2026-12-04",
@@ -2730,6 +2730,25 @@
           "at": "2026-12-04"
         }
       ]
+    },
+    {
+      "id": "CR-108",
+      "date": "2026-12-04",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "finding": "append_skill_review_record.py は principle_evidence の location に「path:行」（1 行の番号）だけを受け、行の範囲や括弧の注記（適用外の理由）を拒否する。review-skill の SKILL.md のレビュアーへの依頼文は「適用外なら判断根拠の対象行を記録する」とだけ書いて形を縛らないので、レビュアーが範囲や注記を返し、保存が拒まれて出し直しになる（2026-12-04 の CR-106 の段 1・段 2 で 2 回。範囲と注記、ファイルの行数を超える番号）。",
+      "acceptance": [
+        "review-skill の SKILL.md のレビュアーへの依頼文が、principle_evidence の location の形（`path:行`、1 以上でファイルの行数以内の 1 つの番号、範囲と注記は不可）を保存の script の検査と同じ言葉で書いている",
+        "review-skill の review-skill による PASS の記録が .claude/review-history/skill-review/review-skill/ にある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-103"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 73,
+      "note": "2026-12-04 に CR-106 の作業中に見つけた（discovery-log）。直す先は依頼文で、script の検査は今の形を保つ。"
     }
   ],
   "audit_log": [

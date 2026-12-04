@@ -797,6 +797,15 @@
               "7",
               "",
               "<code>CR-102</code>・<code>CR-94</code>"
+            ],
+            [
+              "73",
+              "<code>CR-108</code>",
+              "review-skill の依頼文に、principle_evidence の location の形（1 行の番号）を保存の検査と同じ言葉で書く",
+              "<code>P3</code>",
+              "7",
+              "",
+              ""
             ]
           ]
         },
