@@ -4,8 +4,10 @@
   "output_dir": ".",
   "pages": [
     "pages/guide.json",
+    "pages/skills-index.json",
     "pages/design-philosophy.json",
-    "pages/setup-guide.json"
+    "pages/setup-guide.json",
+    "pages/glossary-review.json"
   ],
   "lead": {
     "text": "初めての人は、まず「docs の歩き方と管理の決まり」を読む。文書を足す・片付ける時の決まりもここにある。",
@@ -42,14 +44,6 @@
       "title": "README（リポジトリの概要）",
       "href": "../README.md",
       "summary": "このリポジトリの目的、ディレクトリの構成、skill を変えた時のレビューの決まりを示す。",
-      "status": "final",
-      "group": "start",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "skill の索引",
-      "href": "skills-index.md",
-      "summary": "使える skill とコマンドを、何をするかの 1 行つきで並べる。",
       "status": "final",
       "group": "start",
       "reviewed": "2026-12-04"
@@ -159,12 +153,6 @@
     "roots": [
       "."
     ],
-    "ignore": [
-      {
-        "path": "pages/glossary-review.md",
-        "reason": "用語の事実確認の作業記録で、入口に並べる文書でない"
-      }
-    ],
     "stale_days": 90
   },
   "glossary_checks": {
@@ -172,13 +160,13 @@
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "24eb204c393006d3914a195553135845096b2ad3",
-      "evidence": "pages/glossary-review.md"
+      "evidence": "pages/glossary-review.json"
     },
     "harness": {
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "449f00e718eb7ee34db27092b2686ba8ae23a396",
-      "evidence": "pages/glossary-review.md"
+      "evidence": "pages/glossary-review.json"
     }
   }
 }

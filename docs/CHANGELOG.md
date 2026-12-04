@@ -8,6 +8,7 @@ Anthropic 公式ベストプラクティスへの逸脱・改善バックログ�
 
 ## 2026-12
 
+- **12-04**: docs の skill の索引と用語の事実確認の記録を md から入口のページ（`docs/pages/skills-index.json`・`docs/pages/glossary-review.json`）へ移して md を消した。KH-0022 を「docs/ に md を新しく作らない。今ある md は順にページへ移す」に直した（CR-106 の段 1）。
 - **12-04**: `minimal-first-development` 1.2.1。手順 B の出力の表に区切り行を足した（移植先のレビューで見つかった誤り）。カタログの note から移植元にしか無いファイルへの言及を外した（CR-107）。
 - **12-04**: `stop-ai-slop-jp` を 0.2.5-local にした（CR-78 の段 D）。冗長の機械の検査 check_concision.py（言い回しの型 5 つと、技術文書だけの 1 文 100 字超え）を足し、採点の前に回して reduction 軸の証拠にする手順を足した。短い文と箇条は候補に出さない。試験 30 メソッド・87 件（single-session-tdd）
 - **12-04**: `minimal-first-development` を 1.2.0 にし、他のリポジトリでもそのまま使える形にした（山括弧のプレースホルダを括弧に、この repo 固有の KH・AGENTS.md の文を外し、使わない場面を種類で書く。index.json の場所を正しく書き、依頼から出力までの例を足した）。カタログの adaptation の固有の文も一般化。KH-0020 の反映先は CLAUDE.md だけにした（CR-107）。

@@ -125,7 +125,7 @@
         },
         {
           "type": "p",
-          "html": "このリポジトリ自身をセットアップする場合（対象＝このリポジトリの中で作業したいだけの場合）は、上記は不要。clone して Claude Code で開けば <code>.claude/skills/</code> は自動検出される（<a href=\"skills-index.md\">docs/skills-index.md</a> 参照）。"
+          "html": "このリポジトリ自身をセットアップする場合（対象＝このリポジトリの中で作業したいだけの場合）は、上記は不要。clone して Claude Code で開けば <code>.claude/skills/</code> は自動検出される（<a href=\"skills-index.html\">docs/skills-index.html</a> 参照）。"
         }
       ]
     }
@@ -149,13 +149,13 @@
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "41b4d823e44c2fdfc683eb3d8c7d596f0b4320b3",
-      "evidence": "pages/glossary-review.md"
+      "evidence": "pages/glossary-review.json"
     },
     "SDK": {
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "0b667fa134b931227b7d8d11ce956a4b0da26d42",
-      "evidence": "pages/glossary-review.md"
+      "evidence": "pages/glossary-review.json"
     }
   }
 }

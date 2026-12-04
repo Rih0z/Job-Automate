@@ -147,13 +147,13 @@
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "77fc34cfc134809250f83739db958828d2c4adba",
-      "evidence": "pages/glossary-review.md"
+      "evidence": "pages/glossary-review.json"
     },
     "CI": {
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "cd1b364bc691328d6944387a845e4514fccacd6a",
-      "evidence": "pages/glossary-review.md"
+      "evidence": "pages/glossary-review.json"
     }
   }
 }

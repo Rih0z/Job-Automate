@@ -90,7 +90,7 @@ cd .setup-automate   # ← ここで Claude Code を起動する</code></pre>
 <pre><code>bash .setup-automate/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh \
   --selection &quot;$PWD/.claude/harness-selection.json&quot;</code></pre>
 <p>このリポジトリが更新されたら <code>.setup-automate/</code> 内で <code>git pull</code> し、同じ指示をもう一度伝える。前回 <code>selected: false</code> にした要素は再提案されず、台帳に増えた新要素だけが提示される。<code>.setup-automate/</code> は gitignore されているので、他のメンバーが再同期する時は同じ場所に再 clone する（<code>.claude/harness-selection.json</code> がコミットされていれば選択は引き継がれる）。</p>
-<p>このリポジトリ自身をセットアップする場合（対象＝このリポジトリの中で作業したいだけの場合）は、上記は不要。clone して Claude Code で開けば <code>.claude/skills/</code> は自動検出される（<a href="skills-index.md">docs/skills-index.md</a> 参照）。</p>
+<p>このリポジトリ自身をセットアップする場合（対象＝このリポジトリの中で作業したいだけの場合）は、上記は不要。clone して Claude Code で開けば <code>.claude/skills/</code> は自動検出される（<a href="skills-index.html">docs/skills-index.html</a> 参照）。</p>
 </section>
 </section>
 <section id="tab-glossary" data-portal-panel>

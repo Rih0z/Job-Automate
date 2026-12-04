@@ -1,0 +1,174 @@
+{
+  "id": "glossary-review",
+  "title": "用語の事実確認の記録",
+  "status": "final",
+  "reviewed": "2026-12-04",
+  "group": "records",
+  "summary": {
+    "text": "入口とページの用語解説を、別エージェントが事実確認した判定と根拠の記録。",
+    "points": [
+      "docs/site.json の glossary",
+      "docs/pages/design-philosophy.json の glossary",
+      "docs/pages/setup-guide.json の glossary"
+    ]
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "heading": "docs/site.json の glossary",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: docs-portal-html の criteria/portal-pattern.json の <code>DP-20</code>・<code>DP-23</code>。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "語",
+            "判定",
+            "根拠"
+          ],
+          "rows": [
+            [
+              "skill",
+              "<code>OK</code>",
+              "公式 https://code.claude.com/docs/en/skills の「Claude uses skills when relevant, or you can invoke one directly」と、<code>SKILL.md</code> を含むフォルダを .claude/skills/&lt;skill-name&gt;/ に置くという記述。このリポジトリの .claude/skills/ もフォルダ単位。約 55 字・2 文、level product"
+            ],
+            [
+              "harness",
+              "<code>OK</code>",
+              "<code>README.md</code>・<code>CLAUDE.md</code> が <code>CLAUDE.md</code>・rules・skills・hook の一式を harness と呼んでいる。約 60 字・2 文、level basic（product の方が合うかもしれないという任意の意見あり。差し戻しではない）"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全体の判定: 2 語とも <code>OK</code>。"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "heading": "docs/pages/design-philosophy.json の glossary",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: 同上。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "語",
+            "判定",
+            "根拠"
+          ],
+          "rows": [
+            [
+              "<code>AI</code>",
+              "<code>OK</code>",
+              "full_name の artificial intelligence は正式名として正しい（https://www.britannica.com/technology/artificial-intelligence ）。説明は一般の定義とこのページでの意味の限定を分けて書き、本文の「手順は <code>AI</code> に委ねる」「<code>AI</code>の進化に合わせて陳腐化する」の使い方と合う。2 文・150 字以内、level basic"
+            ],
+            [
+              "<code>CI</code>",
+              "<code>OK</code>",
+              "full_name の continuous integration は正しい。説明は Martin Fowler の定義（https://martinfowler.com/articles/continuousIntegration.html 、統合のたびに自動ビルドとテストで検証する）と一致し、本文の「<code>CI</code> 閾値」の使い方とつながる。2 文・150 字以内、level basic"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全体の判定: 2 語とも <code>OK</code>。"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "heading": "docs/pages/setup-guide.json の glossary",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: 同上。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "語",
+            "判定",
+            "根拠"
+          ],
+          "rows": [
+            [
+              "<code>LLM</code>",
+              "<code>OK</code>",
+              "full_name の large language model は正しい（https://en.wikipedia.org/wiki/Large_language_model ）。説明は一般の定義と合い、本文の「<code>LLM</code> レビュアの判定」の使い方と食い違わない。約 50 字・2 文、level basic"
+            ],
+            [
+              "<code>SDK</code>",
+              "<code>OK</code>",
+              "full_name の software development kit は正しい（https://en.wikipedia.org/wiki/Software_development_kit ）。Agent <code>SDK</code> を Claude Code をライブラリとして動かすものとする公式の説明（https://code.claude.com/docs/en/agent-sdk/overview ）と合い、本文の「claude -p や <code>SDK</code> から起動した場合」と一致する。約 75 字・2 文、level basic（任意の意見: 正式名は Claude Agent <code>SDK</code>）"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全体の判定: 2 語とも <code>OK</code>。"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "heading": "docs/pages/skills-index.json の glossary",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "確認者: 別エージェント（readonly-reviewer、作成者とは別）。日付: 2026-12-04。基準: 同上。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "語",
+            "判定",
+            "根拠"
+          ],
+          "rows": [
+            [
+              "<code>AI</code>",
+              "<code>OK</code>",
+              "full_name の artificial intelligence は正しい。本文の見出し「workflows/ ごとの推奨<code>AI</code>サービス」の表に並ぶ Claude・ChatGPT・Gemini などは大規模言語モデルを使うサービスで、説明の限定と合う。2 文・51 字、level basic"
+            ],
+            [
+              "<code>MIT</code>",
+              "<code>OK</code>",
+              "説明は <code>MIT</code> License の条文（https://opensource.org/license/mit 、複製・改変・頒布を許し、著作権の表示と許諾の文を残す条件）と一致し、本文のライセンスの意味の使い方と合う。2 文・48 字、level basic（任意の意見: 略語としての <code>MIT</code> は大学名の略で、<code>MIT</code> License は正式名）"
+            ],
+            [
+              "<code>OSS</code>",
+              "<code>OK</code>",
+              "<code>OSI</code> のオープンソースの定義（https://opensource.org/osd ）と合い、本文の「<code>OSS</code>前例調査」の使い方と合う。1 文・39 字、level basic"
+            ],
+            [
+              "<code>SNS</code>",
+              "<code>OK</code>",
+              "一般の定義と合い、例の 3 つも実在の代表的なサービス。本文の「<code>SNS</code> 投稿に添える正方形のスライド」と合う。2 文・55 字、level basic"
+            ],
+            [
+              "<code>TDD</code>",
+              "<code>OK</code>",
+              "Red-Green-Refactor の手順（https://martinfowler.com/bliki/TestDrivenDevelopment.html ）と一致し、本文の「出典つき <code>TDD</code> 観点」「<code>TDD</code>運用の各流儀」と合う。2 文・49 字、level basic（任意の意見: 一般の読者向けなら product）"
+            ],
+            [
+              "<code>UX</code>",
+              "<code>OK</code>",
+              "<code>ISO</code> 9241-210 の定義（https://www.iso.org/standard/77520.html 、確認者は今回このページを取得しておらず記憶による）と同じ趣旨で、本文の評価の軸の名前の使い方と合う。2 文・44 字、level basic"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全体の判定: 6 語とも <code>OK</code>。"
+        }
+      ]
+    }
+  ],
+  "glossary": []
+}

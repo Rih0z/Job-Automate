@@ -25,7 +25,7 @@ metadata:
 
 - git リポジトリ内で実行する（git diff / git log が使える状態）。
 - 評価基準は下記「既定の評価基準」（4 軸・配点・軸ごとの採点目安）を SKILL.md 内に持つ。この手順には Git、Python、固定対象の読取り手順を実行できる環境が必要。プロジェクトに評価基準ファイル（例: `workflows/software-development/review-changes.md`）があれば任意の補助として渡すが、軸・配点・判定表は既定のまま変えない。
-- この skill はフォルダ外の共有ファイル `.claude/skills/_shared/scripts/review_target_snapshot.py` と `.claude/skills/_shared/review-snapshot-reader.md` に依存する。別のプロジェクトへ移すときは skill フォルダと一緒にこの 2 つも同じ相対パスで写す（`docs/skills-index.md` の `cp -r` は skill フォルダだけを写すので、2 つは別に写す）。
+- この skill はフォルダ外の共有ファイル `.claude/skills/_shared/scripts/review_target_snapshot.py` と `.claude/skills/_shared/review-snapshot-reader.md` に依存する。別のプロジェクトへ移すときは skill フォルダと一緒にこの 2 つも同じ相対パスで写す（`docs/skills-index.html`〈正本 `docs/pages/skills-index.json`〉の `cp -r` は skill フォルダだけを写すので、2 つは別に写す）。
 - 親は Bash で対象を固定し、別の読取り専用セッションを起動する。固定対象の読取り手順で制限した Read のみをレビュアーに許可する。
 
 ## 既定の評価基準
