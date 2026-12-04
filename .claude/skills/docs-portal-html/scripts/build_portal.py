@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """docs-portal-html: JSON（site.json と各ページの page.json）から、入口の index.html とタブで切り替える各ページの HTML を作る。
 
-コマンド: check / render / verify / stamp / conform（終了コード 0 成功・1 内容の不合格・2 入力と使い方の誤り・3 想定外の例外）。
+コマンド: check / render / verify / stamp / conform / inventory（終了コード 0 成功・1 内容の不合格・2 入力と使い方の誤り・3 想定外の例外）。
 標準ライブラリだけで動く（Python 3.8 以上）。ネットワーク・環境変数・subprocess を使わない。
 型の要件の正本は ../criteria/portal-pattern.json（実行時には読まない）。使い方は ../SKILL.md。
 """
 import argparse
+import datetime
+import fnmatch
 import hashlib
 import html
 import html.entities as html_entities
 import json
 import os
+import posixpath
 import re
+import stat
 import sys
 import unicodedata
 from html.parser import HTMLParser
@@ -33,6 +37,11 @@ ACRONYM_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]{1,}(?![A-Za-z0-9])")
 ACRONYM_TERM_RE = re.compile(r"^[A-Z][A-Z0-9]{1,}$")
 RESERVED_PREFIX = ("g-", "tab-", "sec-")
 INLINE_TAGS = {"a", "code", "strong", "em"}
+GROUP_NOTE_EMPTY = "この分野の文書は無い。"
+INV_DEFAULT_EXT = [".md", ".html"]
+INV_SKIP_DIRS = {".git", "node_modules", ".tmp", "__pycache__"}
+LEFTOVER_END_RE = re.compile(r"(\.bak[0-9_].*|\.bak|\.orig|\.tmp|~)$", re.I)
+LEFTOVER_IN = (" - コピー", " - copy", " (1)")
 TMP_RE = re.compile(r"^\.(index|[a-z0-9-]+)\.html\.tmp-[0-9]+$")
 _SANITIZE = []  # [(絶対 path の形, 置き換え後)]
 
@@ -677,6 +686,91 @@ def validate_site(site):
     return rep
 
 
+def _valid_date(s):
+    """YYYY-MM-DD の形で、暦にある日付なら datetime.date を返す（無ければ None）。"""
+    if not (isinstance(s, str) and DATE_RE.match(s)):
+        return None
+    try:
+        return datetime.date(int(s[:4]), int(s[5:7]), int(s[8:10]))
+    except ValueError:
+        return None
+
+
+def _check_groups(site, pages, rep):
+    """DP-34: 分野（groups）と、ページ・links の group と reviewed。"""
+    groups = site.get("groups")
+    rows = [(f"site.json links[{i}]", ln) for i, ln in enumerate(_list(site.get("links"))) if isinstance(ln, dict)]
+    rows += [(shown, pg) for shown, _p, pg in pages if isinstance(pg, dict)]
+    for where, row in rows:
+        if "reviewed" in row and _valid_date(row["reviewed"]) is None:
+            rep.err(where, "DP-34", "reviewed は暦にある日付 YYYY-MM-DD")
+    if groups is None:
+        for where, row in rows:
+            if "group" in row:
+                rep.err(where, "DP-34", "groups が無いのに group を書いている")
+        return
+    if not isinstance(groups, list):
+        rep.err("site.json", "DP-34", "groups は配列")
+        return
+    known, seen = [], set()
+    for i, g in enumerate(groups):
+        where = f"site.json groups[{i}]"
+        if not isinstance(g, dict):
+            rep.err(where, "DP-34", "object でない")
+            continue
+        gid = g.get("id")
+        if isinstance(gid, str):
+            known.append(gid)
+        if not (isinstance(gid, str) and ID_RE.match(gid)):
+            rep.err(where, "DP-34", "id は英小文字・数字・- だけの文字列")
+        elif gid in seen:
+            rep.err(where, "DP-34", f"id が重なる: {gid}")
+        if isinstance(gid, str):
+            seen.add(gid)
+        if not (isinstance(g.get("title"), str) and g["title"].strip()):
+            rep.err(where, "DP-34", "title が空")
+        if "note" in g and not isinstance(g["note"], str):
+            rep.err(where, "DP-34", "note は文字列")
+    used = set()
+    for where, row in rows:
+        gv = row.get("group")
+        if gv is None:
+            rep.err(where, "DP-34", "groups があるので group が要る")
+        elif not isinstance(gv, str) or gv not in known:
+            rep.err(where, "DP-34", f"知らない分野: {gv}" if isinstance(gv, str) else "group は文字列")
+        else:
+            used.add(gv)
+    for gid in dict.fromkeys(known):
+        if gid not in used:
+            rep.warn("site.json", "DP-34", f"中身の無い分野: {gid}")
+
+
+def _check_inventory_conf(site, rep):
+    """DP-35: inventory の欄の型と範囲。"""
+    if "inventory" not in site:
+        return
+    inv, w = site["inventory"], "site.json inventory"
+    if not isinstance(inv, dict):
+        rep.err(w, "DP-35", "inventory は object")
+        return
+    roots = inv.get("roots")
+    if not (isinstance(roots, list) and roots and all(isinstance(r, str) and r.strip() for r in roots)):
+        rep.err(w, "DP-35", "roots は空でない文字列の、空でない配列")
+    if "extensions" in inv:
+        ex = inv["extensions"]
+        if not (isinstance(ex, list) and ex and all(isinstance(x, str) and x.startswith(".") and len(x) >= 2 for x in ex)):
+            rep.err(w, "DP-35", "extensions は . で始まる 2 字以上の文字列の、空でない配列")
+    if "ignore" in inv:
+        ig = inv["ignore"]
+        if not (isinstance(ig, list) and all(isinstance(x, dict) and isinstance(x.get("path"), str) and x["path"].strip()
+                                             and isinstance(x.get("reason"), str) and x["reason"].strip() for x in ig)):
+            rep.err(w, "DP-35", "ignore の各項目は {path, reason}（どちらも空でない）")
+    if "stale_days" in inv:
+        sd = inv["stale_days"]
+        if not (isinstance(sd, int) and not isinstance(sd, bool) and sd >= 1):
+            rep.err(w, "DP-35", "stale_days は 1 以上の整数")
+
+
 def validate_page(page, ctx):
     w = ctx["where"]
     rep = shape_page(page, w)
@@ -937,10 +1031,25 @@ def render_index(site, pages, ctx):
     lead = ""
     if site.get("lead"):
         lead = f'<p class="lead" data-portal="lead"><a href="{e(rewrite(site["lead"]["href"], ctx))}">{e(site["lead"]["text"])}</a></p>'
-    rows = "".join(f'<tr><td><a href="{e(pg["id"])}.html">{e(pg["title"])}</a></td><td>{e(pg["summary"]["text"])}</td><td>{e(STATUS[pg["status"]])}</td></tr>' for pg in pages)
-    rows += "".join(f'<tr><td><a href="{e(rewrite(ln["href"], ctx))}">{e(ln["title"])}</a></td><td>{e(ln["summary"])}</td><td>{e(STATUS[ln["status"]])}</td></tr>' for ln in site.get("links") or [])
-    table = ('<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th>'
-             f'<th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    list_rows = [(pg.get("group"), f'<tr><td><a href="{e(pg["id"])}.html">{e(pg["title"])}</a></td><td>{e(pg["summary"]["text"])}</td><td>{e(STATUS[pg["status"]])}</td></tr>') for pg in pages]
+    list_rows += [(ln.get("group"), f'<tr><td><a href="{e(rewrite(ln["href"], ctx))}">{e(ln["title"])}</a></td><td>{e(ln["summary"])}</td><td>{e(STATUS[ln["status"]])}</td></tr>') for ln in site.get("links") or []]
+
+    def list_table(rows):
+        return ('<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th>'
+                f'<th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    if site.get("groups"):
+        groups = site["groups"]
+        nav = '<ol data-portal="group-nav">' + "".join(f'<li><a href="#grp-{e(g["id"])}">{e(g["title"])}</a></li>' for g in groups) + "</ol>"
+        parts = [nav]
+        for g in groups:
+            rows = "".join(h for gid, h in list_rows if gid == g["id"])
+            parts.append(f'<h3 id="grp-{e(g["id"])}">{e(g["title"])}</h3>')
+            if g.get("note"):
+                parts.append(f'<p class="muted">{e(g["note"])}</p>')
+            parts.append(list_table(rows) if rows else f'<p class="muted">{e(GROUP_NOTE_EMPTY)}</p>')
+        table = "\n".join(parts)
+    else:
+        table = list_table("".join(h for _, h in list_rows))
     recs = site.get("glossary_checks") or {}
     items = []
     for k, anc, v in merged_glossary(site, pages):
@@ -1187,6 +1296,9 @@ def run_checks(site, pages):
         for g in _list(page.get("glossary")) if ctx.get("shape_ok") else []:
             if isinstance(g, dict) and isinstance(g.get("term"), str):
                 by_key.setdefault(term_key(g["term"]), []).append((shown, g))
+    if site_ok:
+        _check_groups(site, pages, rep)
+        _check_inventory_conf(site, rep)
     for g in site_items:
         by_key.setdefault(term_key(g["term"]), []).insert(0, ("site.json", g))
     for k, lst in by_key.items():
@@ -1360,6 +1472,153 @@ def cmd_conform(a):
     return 1 if total else 0
 
 
+# ---------------- inventory（棚卸し。読むだけで、何も書き換えない） ----------------
+def _is_link(entry):
+    """項目そのものの属性だけで、symlink か junction かを見る（親の path の 8.3 の名前や symlink に左右されない）。"""
+    if entry.is_symlink():
+        return True
+    try:
+        st = entry.stat(follow_symlinks=False)
+    except OSError:
+        return False
+    if getattr(st, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0):
+        tags = (getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None), getattr(stat, "IO_REPARSE_TAG_SYMLINK", None))
+        return getattr(st, "st_reparse_tag", None) in tags
+    return False
+
+
+def _walk(d, rel, out):
+    with os.scandir(d) as it:
+        entries = sorted(it, key=lambda x: x.name)
+    for ent in entries:
+        if _is_link(ent):
+            continue
+        r = f"{rel}/{ent.name}" if rel else ent.name
+        if ent.is_dir(follow_symlinks=False):
+            if ent.name not in INV_SKIP_DIRS:
+                _walk(ent.path, r, out)
+        elif ent.is_file(follow_symlinks=False):
+            out.add(r)
+
+
+def scan_roots(site_dir, roots):
+    """roots（site.json からの相対）の下のファイルを、site.json からの相対 path（/ 区切り・NFC）の昇順で返す。"""
+    out = set()
+    for r in roots:
+        target = _inside(site_dir, r, "inventory.roots の要素")
+        base = posixpath.normpath(r.replace("\\", "/"))
+        base = "" if base == "." else base
+        name = posixpath.basename(base) or "."
+        try:
+            if not target.exists():
+                raise InputError("path", f"inventory.roots の要素が無い（{name}）")
+            if target.is_file():
+                out.add(base)
+            else:
+                _walk(str(target), base, out)
+        except OSError as x:
+            raise InputError("path", f"inventory.roots を読めない（{type(x).__name__}、{name}）")
+    return sorted(unicodedata.normalize("NFC", p) for p in out)
+
+
+def _inv_key(p):
+    """比べるための鍵: canon_ref、? と # 以降を落とす、NFC、/ 区切りの正規化、Windows では小文字。% は解かない。"""
+    v = re.split(r"[?#]", canon_ref(p), 1)[0]
+    v = posixpath.normpath(unicodedata.normalize("NFC", v)) if v else ""
+    return v.lower() if os.name == "nt" else v
+
+
+def _file_key(p):
+    """走査したファイルの鍵: ? と # を落とさない（名前の一部）。NFC・/ 区切りの正規化・Windows では小文字。"""
+    v = posixpath.normpath(unicodedata.normalize("NFC", p.replace(chr(92), "/")))
+    return v.lower() if os.name == "nt" else v
+
+
+def _is_leftover(name):
+    n = unicodedata.normalize("NFC", name)
+    low = n.lower()
+    return bool(LEFTOVER_END_RE.search(n)) or low == "out.txt" or any(x in low for x in LEFTOVER_IN)
+
+
+def classify(files, listed, generated, link_rows, page_rows, today, conf):
+    """棚卸しの判定（ファイルシステムに触らない）。[(種類, path, 理由)] を種類の順・path の昇順で返す。"""
+    gen = {_inv_key(p) for p in generated}
+    lst = {_inv_key(p) for p in listed} | gen
+    exts = tuple(x.lower() for x in (INV_DEFAULT_EXT if conf.get("extensions") is None else conf["extensions"]))
+    ign = [g["path"] for g in conf.get("ignore") or []]
+    found = {"leftover": set(), "unlisted": set(), "missing": set(), "stale": set()}
+    for f in sorted(set(files)):
+        if _is_leftover(f.rsplit("/", 1)[-1]):
+            found["leftover"].add((f, "作業の残りの形の名前"))
+        elif f.lower().endswith(exts) and _file_key(f) not in lst and not any(fnmatch.fnmatchcase(f, g) for g in ign):
+            found["unlisted"].add((f, "入口に載っていない"))
+    for r in link_rows:
+        if not r["exists"] and _inv_key(r["path"]) not in gen:
+            found["missing"].add((r["path"], "リンク先が無い"))
+    days = conf.get("stale_days")
+    if days:
+        for r in [x for x in link_rows if x.get("check_stale", True)] + list(page_rows):
+            d = _valid_date(r.get("reviewed"))
+            if d is None:
+                found["stale"].add((r["path"], "確かめた日が無い"))
+            elif (today - d).days > days:
+                found["stale"].add((r["path"], f"最後に確かめた日 {r['reviewed']} から {(today - d).days} 日"))
+    return [(k, p, why) for k in ("leftover", "unlisted", "missing", "stale") for p, why in sorted(found[k])]
+
+
+def _esc_name(s):
+    out = []
+    for c in s:
+        if unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp"):  # 行を区切りうる文字と見えない文字
+            o = ord(c)
+            out.append(f"\\x{o:02x}" if o < 0x100 else f"\\u{o:04x}" if o < 0x10000 else f"\\U{o:08x}")
+        else:
+            out.append(c)
+    return "".join(out)
+
+
+def format_candidates(cands):
+    lines = [sanitize(f"CANDIDATE {k} {_esc_name(p)}: {why}") for k, p, why in cands]
+    lines.append(f"CANDIDATE {len(cands)}")
+    return lines
+
+
+def cmd_inventory(a):
+    site, site_dir, out_dir, pages = load_site(a.site)
+    rep, _, _ = run_checks(site, pages)
+    if rep.errors:
+        return _print_report(rep)
+    inv = site.get("inventory")
+    if not isinstance(inv, dict):
+        raise InputError("inventory", "site.json に inventory の欄が無い")
+    if a.today is None:
+        today = datetime.date.today()
+    else:
+        today = _valid_date(a.today)
+        if today is None:
+            raise InputError("args", "--today は暦にある日付 YYYY-MM-DD にする")
+    files = scan_roots(site_dir, inv["roots"])
+    rel_out = os.path.relpath(out_dir, site_dir).replace(os.sep, "/")
+    generated = [posixpath.join(rel_out, f"{pg['id']}.html") for _, _, pg in pages] + [posixpath.join(rel_out, "index.html")]
+    listed = [shown for shown, _p, _pg in pages]
+    rows = []
+    refs = ([(site["lead"]["href"], None, False)] if isinstance(site.get("lead"), dict) else [])
+    refs += [(ln["href"], ln.get("reviewed"), True) for ln in _list(site.get("links"))]
+    for href, reviewed, chk in refs:
+        listed.append(href)
+        remote = bool(re.match(r"^(https?:|#)", canon_ref(href), re.I))
+        path = canon_ref(href).split("#", 1)[0] if remote else re.split(r"[?#]", canon_ref(href), 1)[0]
+        exists = remote or os.path.exists(os.path.join(site_dir, path))
+        rows.append({"path": path, "exists": exists, "reviewed": reviewed, "check_stale": chk})
+    for _shown, _p, pg in pages:
+        listed += [s["path"] for s in _list(pg.get("sources")) if isinstance(s, dict) and isinstance(s.get("path"), str)]
+    page_rows = [{"path": shown, "reviewed": pg.get("reviewed")} for shown, _p, pg in pages]
+    cands = classify(files, listed, generated, rows, page_rows, today, inv)
+    for line in format_candidates(cands):
+        print(line)
+    return 1 if cands else 0
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         raise InputError("args", message)
@@ -1385,6 +1644,9 @@ def _parser():
     st.add_argument("--by", required=True)
     st.add_argument("--at", required=True)
     st.add_argument("--evidence", required=True)
+    iv = sub.add_parser("inventory")
+    iv.add_argument("site")
+    iv.add_argument("--today")
     cf = sub.add_parser("conform")
     cf.add_argument("html", nargs="+")
     cf.add_argument("--kind", choices=["index", "page"], required=True)
@@ -1402,7 +1664,7 @@ def main(argv=None):
     _SANITIZE[:] = []
     try:
         a = _parser().parse_args(argv)
-        return {"check": cmd_check, "render": cmd_render, "verify": cmd_verify, "stamp": cmd_stamp, "conform": cmd_conform}[a.cmd](a)
+        return {"check": cmd_check, "render": cmd_render, "verify": cmd_verify, "stamp": cmd_stamp, "conform": cmd_conform, "inventory": cmd_inventory}[a.cmd](a)
     except InputError as x:
         print(sanitize(f"INPUT ERROR {x.kind}: {x}"), file=sys.stderr)
         return 2

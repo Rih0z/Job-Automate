@@ -189,13 +189,13 @@
       "evidence": [
         {
           "source_id": "sre-simplicity",
-          "locator": "System Stability Versus Agility / Essential complexity",
+          "locator": "The Virtue of Boring",
           "quote": "Push back when accidental complexity is introduced into the systems for which they are responsible",
           "quote_kind": "verbatim"
         },
         {
           "source_id": "sre-simplicity",
-          "locator": "The \"Negative Lines of Code\" Metric",
+          "locator": "I Won’t Give Up My Code!",
           "quote": "routinely removing dead code",
           "quote_kind": "verbatim"
         }

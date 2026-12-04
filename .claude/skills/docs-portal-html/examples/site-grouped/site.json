@@ -1,0 +1,19 @@
+{
+  "title": "チームの文書の入口",
+  "date": "2026-11-28",
+  "output_dir": "out",
+  "pages": ["pages/start.json"],
+  "lead": {"text": "最初に読む", "href": "out/start.html"},
+  "groups": [
+    {"id": "start", "title": "はじめに読む", "note": "初めての人はこの順に読む。"},
+    {"id": "rules", "title": "決まり"}
+  ],
+  "links": [
+    {"title": "決まりの一覧", "href": "docs/policy.md", "summary": "チームで守る決まりを 1 か所にまとめた既存の文書。", "status": "final", "group": "rules", "reviewed": "2026-11-28"}
+  ],
+  "inventory": {
+    "roots": ["docs"],
+    "ignore": [{"path": "docs/old-notes.md", "reason": "移す先を決めるまで残す古いメモ"}],
+    "stale_days": 90
+  }
+}

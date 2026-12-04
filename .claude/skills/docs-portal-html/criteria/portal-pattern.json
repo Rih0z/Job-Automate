@@ -160,6 +160,22 @@
       "statement": "出力に入る全ての欄をエスケープし、インラインは許可タグ（a[href]・code・strong・em）だけを通す。URL の欄は http(s)・相対・# だけを許す。",
       "check": "validate_page",
       "origin": "共有される HTML の安全性（生成器の設計で決めた）"
+    },
+    {
+      "id": "DP-34",
+      "level": "should",
+      "statement": "入口の一覧を分野（groups）ごとの見出しと表に分け、分野の並びを読む順にする（目次は番号つきの ol）。groups がある時は全ページ・全 links が既知の分野に属し、中身の無い分野は WARN。各文書に最後に内容を確かめた日（reviewed、暦にある日付）を書ける。groups が無い site の出力は変えない。",
+      "check": "_check_groups",
+      "origin": "CR-106 の設計で決めた（文書の分類と読む順が無く、どこを見ればよいか分からない問題への対策）",
+      "sources": []
+    },
+    {
+      "id": "DP-35",
+      "level": "should",
+      "statement": "棚卸しの検査（inventory）は、宣言した置き場（roots）の中で、作業の残り（.bak・out.txt など）・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書を候補として一覧にし、何も消さない。除外（ignore）は理由つき。symlink と junction はたどらない。",
+      "check": "cmd_inventory",
+      "origin": "CR-106 の設計で決めた（似た文書が増え、古い文書が残る問題への対策）",
+      "sources": []
     }
   ]
 }

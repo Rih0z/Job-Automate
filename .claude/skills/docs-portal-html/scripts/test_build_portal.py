@@ -1590,5 +1590,431 @@ class MoreTests(Base):
         self.assertEqual(B.anchor_of("API", 2), anchor("API", 2))
 
 
+# ======================= CR-106: 分野（groups）と棚卸し（inventory） =======================
+GROUPED = SKILL / "examples" / "site-grouped"
+BASE_SHA = {  # 変更前の生成器で examples/site を render した値（設計書 §6 T120）
+    "backup.html": "e0a5dce200205d0e089821e87fa78b60e8bb1d983a339628c9518fa8764f035a",
+    "index.html": "1c781ce1745aa3db2c45fac54a3cf8aa16423e3b66e5a2c54ba723d862d08a8a",
+    "wiki.html": "ca98897cb2e0fa26c8fe3555d469d2e2e05745154039b308e3926b77a858be29",
+}
+
+
+def cand_lines(out):
+    return [ln for ln in out.splitlines() if ln.startswith("CANDIDATE ") and not re.match(r"^CANDIDATE \d+$", ln)]
+
+
+def dp_count(out, dp, level="ERROR"):
+    return sum(1 for ln in out.splitlines() if ln.startswith(level + " ") and f" {dp} " in ln)
+
+
+class GroupedBase(Base):
+    def g(self):
+        """見本 G を self.tmp に写し、site.json の path を返す。"""
+        shutil.copytree(str(GROUPED), str(self.tmp), dirs_exist_ok=True)
+        return self.tmp / "site.json"
+
+    def gsite(self):
+        return json.loads(self.read(self.tmp / "site.json"))
+
+    def gsave(self, site):
+        wtext(self.tmp / "site.json", json.dumps(site, ensure_ascii=False, indent=2))
+
+    def gpage(self):
+        return json.loads(self.read(self.tmp / "pages" / "start.json"))
+
+    def gsave_page(self, pg):
+        wtext(self.tmp / "pages" / "start.json", json.dumps(pg, ensure_ascii=False, indent=2))
+
+    def link(self, title, href, group, reviewed="2026-11-28"):
+        d = {"title": title, "href": href, "summary": "補足の文書。", "status": "draft", "group": group}
+        if reviewed:
+            d["reviewed"] = reviewed
+        return d
+
+    def inv(self, sp, today="2026-12-04"):
+        return self.run_cli("inventory", sp, "--today", today)
+
+
+class GroupsTests(GroupedBase):
+    def test_groups_absent_output_unchanged(self):  # T120（特性テスト: 実装前から通る）
+        shutil.copytree(str(EXAMPLE.parent), str(self.tmp), dirs_exist_ok=True)
+        out = self.render(self.tmp / "site.json")
+        got = {n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in BASE_SHA}
+        self.assertEqual(got, BASE_SHA)
+
+    def test_groups_render_sections_in_order(self):  # T121
+        sp = self.g()
+        site = self.gsite()
+        site["links"].append(self.link("補足", "docs/policy.md#a", "start"))
+        self.gsave(site)
+        html = self.read(self.render(sp) / "index.html")
+        navs = re.findall(r'<ol[^>]*data-portal="group-nav"[^>]*>(.*?)</ol>', html, re.S)
+        self.assertEqual(len(navs), 1)
+        self.assertEqual(re.findall(r'href="(#grp-[a-z0-9-]+)"', navs[0]), ["#grp-start", "#grp-rules"])
+        self.assertLess(html.index('id="grp-start"'), html.index('id="grp-rules"'))
+        tables = re.findall(r'<table data-portal="page-list">(.*?)</table>', html, re.S)
+        self.assertEqual(len(tables), 2)
+        names = [re.findall(r"<tr><td><a [^>]*>(.*?)</a>", t) for t in tables]
+        self.assertEqual(names, [["この入口の使い方", "補足"], ["決まりの一覧"]])
+
+    def test_groups_conform_still_passes(self):  # T122
+        sp = self.g()
+        site = self.gsite()
+        site["links"].append(self.link("補足", "docs/policy.md#a", "start"))
+        self.gsave(site)
+        out = self.render(sp)
+        rc, so, _ = self.run_cli("conform", out / "index.html", "--kind", "index")
+        self.assertExit(rc, 0, so)
+
+    def test_groups_missing_or_unknown_group_errors(self):  # T123
+        sp = self.g()
+        site = self.gsite()
+        site["links"].append(self.link("補足 1", "docs/policy.md#s", "start"))
+        site["links"].append(self.link("補足 2", "docs/policy.md#r", "rules"))
+        del site["links"][0]["group"]
+        self.gsave(site)
+        pg = self.gpage()
+        pg["group"] = "nope"
+        self.gsave_page(pg)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 1, out)
+        self.assertEqual(dp_count(out, "DP-34"), 2, out)
+
+    def test_group_without_groups_errors(self):  # T124
+        shutil.copytree(str(EXAMPLE.parent), str(self.tmp), dirs_exist_ok=True)
+        sp = self.tmp / "site.json"
+        site = json.loads(self.read(sp))
+        site["links"][0]["group"] = "x"
+        wtext(sp, json.dumps(site, ensure_ascii=False))
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 1, out)
+        self.assertEqual(dp_count(out, "DP-34"), 1, out)
+
+    def test_groups_shape_errors(self):  # T125
+        sp = self.g()
+        site = self.gsite()
+        site["groups"] += [{"id": "start", "title": "重複"}, {"id": "Bad", "title": "形の誤り"}, {"id": "t3", "title": ""}]
+        site["links"] += [self.link("b", "docs/policy.md#b", "Bad"), self.link("t", "docs/policy.md#t", "t3")]
+        self.gsave(site)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 1, out)
+        self.assertEqual(dp_count(out, "DP-34"), 3, out)
+
+    def test_empty_group_warns_and_strict_errors(self):  # T126
+        sp = self.g()
+        site = self.gsite()
+        site["groups"].append({"id": "empty", "title": "空の分野"})
+        self.gsave(site)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 0, out)
+        self.assertEqual(dp_count(out, "DP-34", "WARN"), 1, out)
+        rc, out, _ = self.run_cli("check", sp, "--strict")
+        self.assertExit(rc, 1, out)
+        self.assertEqual(dp_count(out, "DP-34", "WARN"), 1, out)  # --strict は WARN を合否に数える（今の check と同じ）
+        html = self.read(self.render(sp) / "index.html")
+        self.assertEqual(len(re.findall(r'<table data-portal="page-list">', html)), 2)  # 空の分野に表を出さない
+        self.assertIn('id="grp-empty"', html)
+        self.assertIn("この分野の文書は無い。", html)
+
+    def test_reviewed_date_must_be_calendar_date(self):  # T127
+        for bad in ("2026/12/04", "2026-02-30"):
+            sp = self.g()
+            site = self.gsite()
+            site["links"][0]["reviewed"] = bad
+            self.gsave(site)
+            rc, out, _ = self.run_cli("check", sp)
+            self.assertExit(rc, 1, bad + out)
+            self.assertEqual(dp_count(out, "DP-34"), 1, bad + out)
+
+    def test_groups_title_escaped(self):  # T128
+        sp = self.g()
+        site = self.gsite()
+        site["groups"][1]["title"] = "<b>x</b>"
+        self.gsave(site)
+        html = self.read(self.render(sp) / "index.html")
+        self.assertIn("&lt;b&gt;x&lt;/b&gt;", html)
+        self.assertNotIn("<b>x</b>", html)
+
+    def test_section_id_grp_prefix_still_allowed(self):  # T129
+        sp = self.g()
+        pg = self.gpage()
+        pg["sections"][0]["id"] = "grp-a"
+        self.gsave_page(pg)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 0, out)
+
+
+class InventoryTests(GroupedBase):
+    def test_inventory_config_shape_errors(self):  # T130
+        cases = {"stale_days": ("stale_days", 0), "ext": ("extensions", ["md"]),
+                 "ignore": ("ignore", [{"path": "docs/x.md", "reason": "  "}]), "roots": ("roots", [])}
+        for name, (k, v) in cases.items():
+            sp = self.g()
+            site = self.gsite()
+            site["inventory"][k] = v
+            self.gsave(site)
+            rc, out, _ = self.run_cli("check", sp)
+            self.assertExit(rc, 1, name + out)
+            self.assertEqual(dp_count(out, "DP-35"), 1, name + out)
+            rc, out, _ = self.inv(sp)
+            self.assertExit(rc, 1, name + out)
+            self.assertEqual(cand_lines(out), [], name)
+            self.assertRegex(out.strip().splitlines()[-1], r"^ERROR \d+ / WARN \d+$", name)
+
+    def test_inventory_requires_config(self):  # T131
+        shutil.copytree(str(EXAMPLE.parent), str(self.tmp), dirs_exist_ok=True)
+        rc, _, err = self.inv(self.tmp / "site.json")
+        self.assertExit(rc, 2, err)
+        self.assertIn("INPUT ERROR inventory", err)
+
+    def test_inventory_bad_today(self):  # T132
+        sp = self.g()
+        rc, out, err = self.inv(sp, today="2026-12-04")  # 正しい日付なら 2 にならない（サブコマンドの無さで通らないため）
+        self.assertExit(rc, 0, out + err)
+        rc, _, err = self.inv(sp, today="2026-13-01")
+        self.assertExit(rc, 2, err)
+        self.assertIn("INPUT ERROR args", err)
+        self.assertIn("today", err)
+
+    def test_inventory_clean_example_exit0(self):  # T133
+        rc, out, err = self.inv(self.g())
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual(out.strip().splitlines()[-1], "CANDIDATE 0")
+
+    def _t134_tree(self):
+        sp = self.g()
+        for n in ("old.md.bak", "out.txt", "new.md"):
+            wtext(self.tmp / "docs" / n, "x\n")
+        site = self.gsite()
+        site["links"].append(self.link("消えた文書", "docs/gone.md", "rules"))
+        self.gsave(site)
+        return sp
+
+    T134_EXPECT = ["CANDIDATE leftover docs/old.md.bak", "CANDIDATE leftover docs/out.txt",
+                   "CANDIDATE unlisted docs/new.md", "CANDIDATE missing docs/gone.md"]
+
+    def test_inventory_reports_kinds_in_order(self):  # T134
+        rc, out, err = self.inv(self._t134_tree())
+        self.assertExit(rc, 1, out + err)
+        self.assertEqual([ln.split(":")[0] for ln in cand_lines(out)], self.T134_EXPECT)
+        self.assertEqual(out.strip().splitlines()[-1], "CANDIDATE 4")
+
+    def test_inventory_leftover_not_double_reported(self):  # T135
+        sp = self.g()
+        for n in ("a.md.bak_20261023", "b - コピー.md"):
+            wtext(self.tmp / "docs" / n, "x\n")
+        rc, out, _ = self.inv(sp)
+        heads = [ln.split(":")[0] for ln in cand_lines(out)]
+        self.assertEqual(sorted(heads), sorted(["CANDIDATE leftover docs/a.md.bak_20261023", "CANDIDATE leftover docs/b - コピー.md"]), out)
+
+    def test_classify_stale_boundary(self):  # T136
+        import datetime
+        rows = [{"path": "docs/a.md", "exists": True, "reviewed": "2026-09-05"},
+                {"path": "docs/b.md", "exists": True, "reviewed": "2026-09-04"},
+                {"path": "docs/c.md", "exists": True, "reviewed": None}]
+        pages = [{"path": "pages/p.json", "reviewed": None}]
+        files = ["docs/a.md", "docs/b.md", "docs/c.md"]
+        got = B.classify(files, set(files) | {"pages/p.json"}, set(), rows, pages, datetime.date(2026, 12, 4),
+                         {"extensions": [".md", ".html"], "ignore": [], "stale_days": 90})
+        stale = [(k, p) for k, p, _ in got if k == "stale"]
+        self.assertEqual(stale, [("stale", "docs/b.md"), ("stale", "docs/c.md"), ("stale", "pages/p.json")])
+        reasons = {p: r for k, p, r in got if k == "stale"}
+        self.assertEqual(reasons["docs/b.md"], "最後に確かめた日 2026-09-04 から 91 日")
+        self.assertEqual(reasons["docs/c.md"], "確かめた日が無い")
+        self.assertEqual(reasons["pages/p.json"], "確かめた日が無い")
+
+    def test_inventory_root_outside_rejected(self):  # T137
+        for roots in (["../x"], [str(self.outer)]):
+            sp = self.g()
+            site = self.gsite()
+            site["inventory"]["roots"] = roots
+            self.gsave(site)
+            rc, _, err = self.inv(sp)
+            self.assertExit(rc, 2, err)
+            self.assertIn("INPUT ERROR path", err)
+
+    def test_inventory_generated_outputs_count_as_listed(self):  # T138
+        sp = self.g()
+        self.render(sp)
+        site = self.gsite()
+        site["inventory"]["roots"] = ["docs", "out"]
+        self.gsave(site)
+        rc, out, err = self.inv(sp)
+        self.assertExit(rc, 0, out + err)
+
+    def test_inventory_does_not_modify_files(self):  # T139
+        sp = self._t134_tree()
+
+        def snap():
+            return {(str(p.relative_to(self.tmp)), hashlib.sha256(p.read_bytes()).hexdigest())
+                    for p in self.tmp.rglob("*") if p.is_file()}
+        before = snap()
+        rc, out, _ = self.inv(sp)
+        self.assertExit(rc, 1, out)  # 走査と判定が実際に走ったことを確かめる
+        self.assertEqual(out.strip().splitlines()[-1], "CANDIDATE 4")
+        self.assertEqual(snap(), before)
+
+    def _make_dir_link(self, target, link):
+        try:
+            os.symlink(str(target), str(link), target_is_directory=True)
+            return True
+        except (OSError, NotImplementedError):
+            pass
+        try:
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+            return True
+        except (ImportError, OSError, AttributeError):
+            return False
+
+    def test_inventory_skips_fixed_dirs_and_links(self):  # T140
+        sp = self.g()
+        for rel in (".tmp/x.md", "node_modules/y.md"):
+            p = self.tmp / "docs" / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            wtext(p, "x\n")
+        rc, out, err = self.inv(sp)
+        self.assertExit(rc, 0, out + err)
+        ext = self.outer / "ext"
+        ext.mkdir()
+        wtext(ext / "z.md", "x\n")
+        if not self._make_dir_link(ext, self.tmp / "docs" / "linked"):
+            self.skipTest("ディレクトリのリンクを作れない環境")
+        rc, out, err = self.inv(sp)
+        self.assertExit(rc, 0, out + err)
+
+    def test_inventory_control_chars_in_names_escaped(self):  # T141
+        import datetime
+        name = "docs/a\nCANDIDATE 0.md"
+        got = B.classify([name], set(), set(), [], [], datetime.date(2026, 12, 4),
+                         {"extensions": [".md"], "ignore": [], "stale_days": None})
+        lines = B.format_candidates(got)
+        body = [ln for ln in lines if not re.match(r"^CANDIDATE \d+$", ln)]
+        self.assertEqual(len(body), 1, lines)
+        self.assertIn("\\x0a", body[0])
+        self.assertNotIn("\n", body[0])
+        self.assertEqual(lines[-1], "CANDIDATE 1")
+
+    def test_ignore_glob_is_case_sensitive_and_crosses_slash(self):  # T142
+        import datetime
+        got = B.classify(["docs/data/a/b.md", "docs/DATA/c.md"], set(), set(), [], [], datetime.date(2026, 12, 4),
+                         {"extensions": [".md"], "ignore": [{"path": "docs/data/*", "reason": "r"}], "stale_days": None})
+        self.assertEqual([(k, p) for k, p, _ in got], [("unlisted", "docs/DATA/c.md")])
+
+    def test_inventory_counts_files_under_short_or_linked_parent(self):  # T144
+        sp = self._t134_tree()  # self.tmp は mkdtemp の下（この端末では 8.3 の短い名前を含む）
+        rc, out, _ = self.inv(sp)
+        self.assertEqual([ln.split(":")[0] for ln in cand_lines(out)], self.T134_EXPECT)
+        via = self.outer / "via"
+        if not self._make_dir_link(self.tmp, via):
+            self.skipTest("ディレクトリのリンクを作れない環境")
+        rc, out, _ = self.inv(via / "site.json")
+        self.assertEqual([ln.split(":")[0] for ln in cand_lines(out)], self.T134_EXPECT)
+        self.assertEqual(out.strip().splitlines()[-1], "CANDIDATE 4")
+
+    def test_inventory_root_missing_or_file(self):  # T145
+        sp = self.g()
+        site = self.gsite()
+        site["inventory"]["roots"] = ["docs/nope"]
+        self.gsave(site)
+        rc, _, err = self.inv(sp)
+        self.assertExit(rc, 2, err)
+        self.assertIn("INPUT ERROR path", err)
+        self.assertNotIn("INTERNAL ERROR", err)
+        site["inventory"]["roots"] = ["docs/policy.md"]
+        self.gsave(site)
+        rc, out, err = self.inv(sp)
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual(out.strip().splitlines()[-1], "CANDIDATE 0")
+
+    def test_inventory_href_query_and_fragment_not_missing(self):  # T146
+        sp = self.g()
+        site = self.gsite()
+        site["links"][0]["href"] = "docs/policy.md?x=1#a"
+        self.gsave(site)
+        rc, out, err = self.inv(sp)
+        self.assertExit(rc, 0, out + err)
+
+    def test_inventory_unicode_line_separators_escaped(self):  # T147
+        import datetime
+        names = ["docs/a" + chr(0x2028) + "CANDIDATE x.md", "docs/b" + chr(0x2029) + "y.md", "docs/c" + chr(0xE0001) + ".md"]
+        got = B.classify(names, set(), set(), [], [], datetime.date(2026, 12, 4),
+                         {"extensions": [".md"], "ignore": [], "stale_days": None})
+        text = "\n".join(B.format_candidates(got))
+        body = [ln for ln in text.splitlines() if not re.match(r"^CANDIDATE \d+$", ln)]
+        self.assertEqual(len(body), 3, ascii(body))
+        for ln, esc in zip(body, (chr(92) + "u2028", chr(92) + "u2029", chr(92) + "U000e0001")):
+            self.assertIn(esc, ln)
+        for raw in (chr(0x2028), chr(0x2029), chr(0xE0001)):
+            self.assertNotIn(raw, text)
+
+    def test_groups_non_string_fields_error(self):  # T148
+        sp = self.g()
+        site = self.gsite()
+        site["groups"] += [{"id": ["x"], "title": "t"}, {"id": {"a": 1}, "title": "t"},
+                           {"id": "m", "title": 1}, {"id": "n", "title": "t", "note": 1}]
+        site["links"] += [self.link("m の文書", "docs/policy.md#m", "m"), self.link("n の文書", "docs/policy.md#n", "n")]
+        self.gsave(site)
+        rc, out, err = self.run_cli("check", sp)
+        self.assertExit(rc, 1, out + err)
+        self.assertEqual(dp_count(out, "DP-34"), 4, out)
+
+    def test_inventory_file_names_with_hash_or_query_not_hidden(self):  # T149
+        import datetime
+        sp = self.g()
+        wtext(self.tmp / "docs" / "policy.md#copy.md", "x\n")
+        rc, out, _ = self.inv(sp)
+        self.assertExit(rc, 1, out)
+        self.assertIn("CANDIDATE unlisted docs/policy.md#copy.md", [ln.split(":")[0] for ln in cand_lines(out)])
+        got = B.classify(["docs/policy.md?x.md"], {"docs/policy.md"}, set(), [], [], datetime.date(2026, 12, 4),
+                         {"extensions": [".md"], "ignore": [], "stale_days": None})
+        self.assertEqual([(k, p) for k, p, _ in got], [("unlisted", "docs/policy.md?x.md")])
+
+    def test_inventory_empty_extensions_error(self):  # T150
+        sp = self.g()
+        site = self.gsite()
+        site["inventory"]["extensions"] = []
+        self.gsave(site)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 1, out)
+        self.assertEqual(dp_count(out, "DP-35"), 1, out)
+
+    def test_inventory_remote_link_stale_path_drops_fragment(self):  # T151
+        sp = self.g()
+        site = self.gsite()
+        site["links"].append(self.link("外の文書", "https://example.com/x#y", "rules", reviewed=None))
+        self.gsave(site)
+        rc, out, _ = self.inv(sp)
+        self.assertExit(rc, 1, out)
+        self.assertIn("CANDIDATE stale https://example.com/x: 確かめた日が無い", out.splitlines())
+
+    def test_classify_rules_table(self):  # T152（後付けの確認: Red は取らない）
+        import datetime
+        today = datetime.date(2026, 12, 4)
+        conf = {"extensions": [".md", ".html"], "ignore": [], "stale_days": None}
+        left = ["docs/x.orig", "docs/x.tmp", "docs/x~", "docs/x.bak2", "docs/x - Copy.md", "docs/x (1).md", "docs/OUT.TXT"]
+        got = B.classify(left, set(), set(), [], [], today, conf)
+        self.assertEqual(sorted((k, p) for k, p, _ in got), sorted(("leftover", p) for p in left))
+        got = B.classify(["docs/y.MD"], set(), set(), [], [], today, conf)
+        self.assertEqual([(k, p) for k, p, _ in got], [("unlisted", "docs/y.MD")])
+        got = B.classify(["docs/が.md"], {"docs/が.md"}, set(), [], [], today, conf)
+        self.assertEqual(got, [])
+        rows = [{"path": "docs/z.md", "exists": True, "reviewed": None}]
+        got = B.classify([], {"docs/z.md"}, set(), rows, [{"path": "pages/p.json", "reviewed": None}], today, conf)
+        self.assertEqual(got, [])  # stale_days が None なら stale を出さない。exists が True なら missing にしない
+
+    def test_inventory_scan_oserror_is_input_error(self):  # T153（後付けの確認: Red は取らない）
+        sp = self.g()
+        with mock.patch.object(B.os, "scandir", side_effect=PermissionError("denied")):
+            rc, _, err = self.inv(sp)
+        self.assertExit(rc, 2, err)
+        self.assertIn("INPUT ERROR path", err)
+        self.assertNotIn("INTERNAL ERROR", err)
+
+    def test_pattern_json_has_dp34_dp35(self):  # T143
+        ids = {r["id"] for r in json.loads(PATTERN.read_text(encoding="utf-8"))["requirements"]}
+        self.assertTrue({"DP-34", "DP-35"} <= ids)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
