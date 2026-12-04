@@ -4,7 +4,7 @@
   "purpose": "技術文書（アーキテクチャの概要・図・設計の決定）を整える時の重要な観点。出典の逐語の引用で根拠を示し、architecture-diagram-docs skill の手順とレビューの正本にする。",
   "method": {
     "how_read": "各出典を curl で取得した生の本文（HTML または raw の Markdown）からタグを除き、実体参照を展開し、空白を 1 つに詰めた文字列に対して、quote_kind が verbatim の引用の部分一致を機械で確かめた（scripts/check_doc_practices.py --sources-dir）。要約を返す取得手段（WebFetch 等）の出力は証拠にしていない。",
-    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF）。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
+    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・公開の図の skill（diagram-design・claude-code-skills））。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
     "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
     "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。sources[].license は取得時にページで観察した表示で、法的な確認ではない。",
     "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる時は scripts/check_doc_practices.py fetch <この JSON> --out .tmp/doc-sources で取り直し、check <この JSON> --sources-dir .tmp/doc-sources を実行する。sha256 が合わない時は出典が改版されたので、引用がまだ本文にあれば fetched_on と sha256 を更新し、無ければ観点の引用を差し替える。",
@@ -888,6 +888,174 @@
       "sha256": "7381ffc3dd2fc3f7d9ae4c1a4fbab1ebdbb67fb4913504354de031af956ab15a",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
+    },
+    {
+      "id": "wiki-flowchart",
+      "title": "Flowchart",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Flowchart",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "d4e8eac379eaef957e7f29b2ecfe228ec6a32ddfeeb4e62baa684da819e7a726",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "wiki-dfd",
+      "title": "Data-flow diagram",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Data-flow_diagram",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "449e71f0eba6be54cd93d94ae92b50dd87240523d2eeada52b076fd4a8e1a5ae",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "wiki-state-diagram",
+      "title": "State diagram",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/State_diagram",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "9b81be9f773de6cd63a31756fca3475325c6380e3e159807188c9bb55c484bee",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "wiki-sequence-diagram",
+      "title": "Sequence diagram",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Sequence_diagram",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "dc97ce3bec591fd9638f4511a8f3a663561230ca94754622f9ad2e1feda94757",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "wiki-timing-diagram",
+      "title": "Timing diagram (Unified Modeling Language)",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Timing_diagram_(Unified_Modeling_Language)",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "7933c4c87b835e7c1787aa18e710f2abb55bf565fc3ad864c960e350fec7a73e",
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（ページの表示）"
+    },
+    {
+      "id": "mermaid-sequence",
+      "title": "Sequence diagrams (syntax)",
+      "publisher": "Mermaid (mermaid-js/mermaid)",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/sequenceDiagram.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "6a6b0b0d7e8d161cfe197e7a372dbe0c864e30b91459892e68652aca1fbe8b13",
+      "read_status": "verbatim",
+      "license": "MIT（mermaid-js/mermaid リポジトリ）"
+    },
+    {
+      "id": "dd-semantic-patterns",
+      "title": "semantic-patterns.md (diagram-design skill)",
+      "publisher": "Cathryn Lavery (cathrynlavery/diagram-design)",
+      "url": "https://raw.githubusercontent.com/cathrynlavery/diagram-design/main/skills/diagram-design/references/semantic-patterns.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "3a93421378e1f291b5d349e4c8d875da305e24bc389cc6e093352941265e0822",
+      "read_status": "verbatim",
+      "license": "MIT（リポジトリの LICENSE。Copyright (c) 2025 Cathryn Lavery）"
+    },
+    {
+      "id": "ln25-skill",
+      "title": "ln-25-architecture-diagram-builder (SKILL.md)",
+      "publisher": "levnikolaevich/claude-code-skills",
+      "url": "https://raw.githubusercontent.com/levnikolaevich/claude-code-skills/master/plugins/architecture-suite/skills/ln-25-architecture-diagram-builder/SKILL.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "fd4b404355857088855cc3881bf67594141d723ca41513850e949f799353d25c",
+      "read_status": "verbatim",
+      "license": "MIT（リポジトリの LICENSE）"
+    },
+    {
+      "id": "c4-code",
+      "title": "Code diagram",
+      "publisher": "C4 model (Simon Brown)",
+      "url": "https://c4model.com/diagrams/code",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "5c8ea540e73c3f35995b9943108d5ba08a12d1280776f2baa3fbfaf10816ab42",
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページの表示）"
+    },
+    {
+      "id": "design-docs-google",
+      "title": "Design Docs at Google",
+      "publisher": "Malte Ubl (industrialempathy.com)",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "8f811692813338bb9c7fdbfd55f478e0eb2746749bf1e318149d8856fb690c5f",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用しない）"
+    },
+    {
+      "id": "dd-adr-0005",
+      "title": "ADR 0005 — Label placement is verified geometrically (diagram-design)",
+      "publisher": "Cathryn Lavery (cathrynlavery/diagram-design)",
+      "url": "https://raw.githubusercontent.com/cathrynlavery/diagram-design/main/docs/adr/0005-label-geometry-is-verified.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "5087ee6c5626e757737dbde7603862d0cb4d4b7e56c89928784fd0da8058b10c",
+      "read_status": "verbatim",
+      "license": "MIT（リポジトリの LICENSE。Copyright (c) 2025 Cathryn Lavery）"
+    },
+    {
+      "id": "mermaid-flowchart",
+      "title": "Flowcharts (syntax)",
+      "publisher": "Mermaid (mermaid-js/mermaid)",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/flowchart.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "17b696bb3bc17b371415d0c8217e2a81aab47df4c868b0d1ceb536d56d57ae56",
+      "read_status": "verbatim",
+      "license": "MIT（mermaid-js/mermaid リポジトリ）"
+    },
+    {
+      "id": "mermaid-state",
+      "title": "State diagrams (syntax)",
+      "publisher": "Mermaid (mermaid-js/mermaid)",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/stateDiagram.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "ec7a967deccb1cdb1c54c30c384194da8f9b9e19584bae4f1d941627f1cbbbbe",
+      "read_status": "verbatim",
+      "license": "MIT（mermaid-js/mermaid リポジトリ）"
+    },
+    {
+      "id": "excalidraw-skill",
+      "title": "excalidraw-diagram-skill (SKILL.md)",
+      "publisher": "coleam00/excalidraw-diagram-skill",
+      "url": "https://raw.githubusercontent.com/coleam00/excalidraw-diagram-skill/main/SKILL.md",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-03",
+      "method": "raw-http",
+      "sha256": "f737a9720455fddca9532fbaeb148e49e2746fd37250fa4cf54aa48a807ce1a5",
+      "read_status": "verbatim",
+      "license": "無し（リポジトリに license の表示が無い。考え方だけを言い換えて使い、本文は複製しない）"
     }
   ],
   "viewpoints": [
@@ -3823,6 +3991,518 @@
         }
       ],
       "adaptation_ja": "行やリストの項目で分かれたリンクは、間に区切りがあり読み上げでも分かれるので、出典の「間に文字を置く」と同じ扱いにした（試しの判定で割れたため）。"
+    },
+    {
+      "id": "DOC-123",
+      "phase": "notation",
+      "statement_ja": "フローチャートは、開始と終了を角の丸い端子の形、処理の段を四角、判断をひし形、入力と出力を平行四辺形で描き分ける。形を変える時は凡例で示す。",
+      "check_ja": "フローチャートの各要素の形を数える。開始・終了・処理・判断のどれかが同じ形で区別できない時、または別の形を使っていて凡例が無い時は fail。入力と出力の段が無い図では、平行四辺形の決まりを見ない。凡例の有無そのものは核 DOC-23 で見る。ここでは形の描き分けを見る。出る線の無い段（流れの行き着く先）を終了の段とみる。終了の段が処理と同じ四角で、凡例で区別していない時も fail。処理の段が無い図でも、開始か終了のどちらか一方でも端子の形でなく、凡例で区別していない時は fail。ここでいうフローチャートは、判断（ひし形）か開始・終了の段を持つ、段が順に進む流れの描かれた図（名乗りは問わない）。状態遷移図（状態と出来事による遷移の図）は含めない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。凡例とは、その頁の凡例か、その頁が参照する索引の頁の読み方のうち、形（端子・四角など）の意味を述べたもの。色だけを述べる凡例は、形の区別に数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-flowchart",
+          "quote": "Indicates the beginning and ending of a program or sub-process.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-flowchart",
+          "quote": "A decision is usually denoted by a diamond.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-flowchart",
+          "quote": "Represents a set of operations that changes value, form, or location of data.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-flowchart",
+          "quote": "Indicates the process of receiving and sending data",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は各記号の意味を述べる百科事典の説明で、記号の規格（ISO 5807）は有料のため引用しない。凡例で別の形を許すのは、核 DOC-23 と同じく読み手が形の意味を図から読めればよいため。出る線の無い段を終了の段とみなすのは判定のための運用で、出典は端子の意味だけを述べる。"
+    },
+    {
+      "id": "DOC-124",
+      "phase": "notation",
+      "statement_ja": "フローチャートの判断は、はい・いいえで答えられる問いの形で書き、そこから出る 2 本以上の線に、互いに違う答え（はい・いいえ、条件の値）のラベルを付ける。",
+      "check_ja": "判断（ひし形）ごとに、出る線の数とラベルを見る。出る線が 1 本だけ、ラベルの無い線がある、2 本のラベルが同じ、のどれかがあれば fail。判断の中の文が問いの形でない（名詞だけ）も fail。線のラベル一般は核 DOC-25 で見る。ここでは判断から出る線の組を見る。問いの形とは、文末が問いの印（全角の「？」か半角の「?」）か「か」の文で、名詞に問いの印を付けた文を含む。比べる式・条件の式（「残り > 0」のような真偽の判定）も問いの形に数える。文末に問いの印も「か」も無い名詞だけの文は、出る線のラベルが答えの形でも問いに数えない。状態遷移図の分岐の点（choice）には当てない。ここでいうフローチャートは、判断（ひし形）か開始・終了の段を持つ、段が順に進む流れの描かれた図（名乗りは問わない）。状態遷移図（状態と出来事による遷移の図）は含めない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。ひし形の中の文は、注記（file:行・丸括弧と角括弧の中）と、問いの形の文の後に続く説明の行を除いて、行をつないだ 1 つの文として読み、その終わりを文末とみる。ひし形が問いを 2 つ以上含む時は、どれか 1 つが問いの形なら問いとみる。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-flowchart",
+          "quote": "Shows a conditional operation that determines which one of the two paths the program will take.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-flowchart",
+          "quote": "The operation is commonly a yes/no question or true/false test.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は 2 本の道を述べるが、3 つ以上の値に分かれる判断（例: 段の数ごとの行き先）もあるので、2 本以上とし、ラベルが互いに違うことを求める。出典は判断を yes/no の問いか真偽の判定とするので、条件の式も問いの形に数える。"
+    },
+    {
+      "id": "DOC-125",
+      "phase": "notation",
+      "statement_ja": "フローチャートの流れは、上から下、左から右を基本の向きにする。戻る線など基本でない向きの線には矢印の先を付け、長く入り組んだ線は、ラベルの付いた結合子の対で置き換えることを考える。",
+      "check_ja": "流れの線の向きを見る。基本の向きに逆らう線に矢印の先が無い時は fail。他の線と 2 回以上交わる長い線があり、結合子でも配置の見直しでも避けていない時は fail。ここでいうフローチャートは、判断（ひし形）か開始・終了の段を持つ、段が順に進む流れの描かれた図（名乗りは問わない）。状態遷移図（状態と出来事による遷移の図）は含めない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。線の矢印とラベル一般は核 DOC-25 で見る。ここでは流れの向きと、入り組んだ線の結合子を見る。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-flowchart",
+          "quote": "Generally, flowcharts flow from top to bottom and left to right.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-flowchart",
+          "quote": "Arrowheads are added if the flow is not the standard top-to-bottom, left-to right.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-flowchart",
+          "quote": "Pairs of labeled connectors replace long or confusing lines on a flowchart page.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は基本の向きでない時だけ矢印の先を付けるとするが、核 DOC-25 が全ての線に一方向の矢印を求めるので、ここでは基本でない向きの線に矢印が欠けていないことだけを見る。「長く入り組んだ」の目安（他の線と 2 回以上交わる）は判定のための運用の値。"
+    },
+    {
+      "id": "DOC-126",
+      "phase": "diagram",
+      "statement_ja": "受け持ち（人・別のエージェント・script など）の違う段が混ざる流れは、受け持ちごとの縦か横の区画（レーン）に分けて描くか、各段に受け持ちを書く。",
+      "check_ja": "受け持ちの違う段が 2 種類以上あるフローチャートで、区画でも段の中の文字でも受け持ちが読めない段がある時は fail。受け持ちが 1 つだけの流れでは N/A。受け持ちとは、段を行う主体（人・エージェント・script・外部のシステム）。図か本文から主体が 2 種類以上と読める時だけ当てる。主体の書かれていない段は、同じ区画の主体か、入る線の元の段の主体を引き継ぐと読む。元がひし形の時は、ひし形に入る線の元の段までさかのぼり、主体の書かれた段に当たるまで何段でもたどる（たどっても主体に当たらない段だけを数える）。ここでいうフローチャートは、判断（ひし形）か開始・終了の段を持つ、段が順に進む流れの描かれた図（名乗りは問わない）。状態遷移図（状態と出来事による遷移の図）は含めない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。題が図全体の主体を 1 つ述べる時は、主体の書かれていない段をその主体の段と読む。判断（ひし形）の段の主体は数えない。段とは、流れの線（入る線か出る線）でつながる箱。流れの線を持たない注記の箱は段に数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-flowchart",
+          "quote": "A cross-functional flowchart allows the author to correctly locate the responsibility for performing an action or making a decision",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は区画（cross-functional）の図の利点を述べる。段の中に受け持ちを書く方法も、責任の所在を読める点で同じなので許す。出典の単位は組織の部署。人・エージェント・script・外部のシステムに広げ、主体が 2 種類以上の時だけ求め、判断の段を数えない（判断の主体は前後の段で読めることが多く、再試しで判定が割れた）のは、この skill の読み替え。"
+    },
+    {
+      "id": "DOC-127",
+      "phase": "diagram",
+      "statement_ja": "図の種類の決まりを混ぜない。データフロー図には判断の分岐や繰り返し（制御の流れ）を描かず、判断はフローチャートで描く。状態遷移図は出来事に応じた状態の移り変わりを描き、段が順に進む流れはフローチャートで描く。",
+      "check_ja": "データフロー図に、ひし形の判断か、条件のラベルで分かれる線がある時は fail。状態遷移図の状態の名前の半分以上が動作の段（「〜する」「〜を実行」）の時は fail（状態でなく段を描いているので、フローチャートとして描き直す）。遷移のラベルの有無は DOC-132 で見る。図の種類を分けること自体（静的な構造・動き・配置）は核 DOC-15 で見る。ここでは動きの図の中の種類の混ざりを見る。ここでいうデータフロー図は、題・見出し・キャプションでデータの流れの図（データフロー図）と名乗る図だけ。部品の関係図（構成図）には当てない（構成図の要素と線は核 DOC-24・25 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-dfd",
+          "quote": "A data-flow diagram has no control flow",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "there are no decision rules and no loops.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-state-diagram",
+          "quote": "often confuse state diagrams with flowcharts",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-state-diagram",
+          "quote": "A state machine (panel (a)) performs actions in response to explicit events.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "状態の名前の半分以上が動作の段なら fail、という数の目安は判定のための運用の値で、出典は状態遷移図とフローチャートを混同しやすいと述べるだけ。"
+    },
+    {
+      "id": "DOC-128",
+      "phase": "notation",
+      "statement_ja": "データフロー図は、外部の相手・処理・データ置き場・データの流れの 4 つの要素で描き、外部の相手（系の外にあって系とやり取りする人・組織・システム）を系の中の処理と見分けられる形で描く。",
+      "check_ja": "データフロー図の各要素が 4 つのどれかに見分けられるかを見る。外部の相手と処理が同じ形で区別できない時、データ置き場が処理と同じ形の時は fail。要素の種類と説明を書くこと一般は核 DOC-24 で見る。ここでいうデータフロー図は、題・見出し・キャプションでデータの流れの図（データフロー図）と名乗る図だけ。部品の関係図（構成図）には当てない（構成図の要素と線は核 DOC-24・25 で見る）。形の違いが角の丸みの大きさだけの時は、見分けられる形に数えない。データの中身を表す要素（「〜の出力」「〜の一覧」）は流れの名前とみなして数えない。それ以外で 4 つのどれにも当たらない要素があれば fail。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-dfd",
+          "quote": "DFD consists of processes, flows, warehouses, and terminators.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "The terminator is an external entity that communicates with the system and stands outside of the system.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は 4 つの要素と記法ごとの形を述べる。形で見分けられることを求めるのは、読み手が要素の種類を図から読めるようにするための、この skill の読み替え。"
+    },
+    {
+      "id": "DOC-129",
+      "phase": "notation",
+      "statement_ja": "データフロー図では、データの流れの両端の少なくとも片方を処理にする（外部の相手とデータ置き場、置き場と置き場を直接つながない）。各処理は入る流れと出る流れを持ち、系の中のデータ置き場は入る流れと出る流れを持つ。",
+      "check_ja": "データフロー図の線と要素を数える。両端とも処理でない線、入るか出るかの流れが無い処理、入るか出るかの流れが無い系の中の置き場があれば fail。入る流れか出る流れが別の図にあると図の中で書いてあれば、その要素は数えない。ここでいうデータフロー図は、題・見出し・キャプションでデータの流れの図（データフロー図）と名乗る図だけ。部品の関係図（構成図）には当てない（構成図の要素と線は核 DOC-24・25 で見る）。要素の種類が形で見分けられない時（DOC-128 で fail の図）は、名前が動作（「〜する」「〜を作る」と、「〜の実行」のような名詞の形の動作）の要素を処理、人・組織・外のシステムやサービス（言語モデルを含む）の要素を外部の相手、file・記録・データベースの要素を置き場とみなして数える。データの中身を表す要素（「〜の出力」「〜の一覧」）は流れの名前とみなし、数える要素に入れない。形で見分けられる時は形で、見分けられない時（DOC-128 で fail の時）は名前で種類を決める。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-dfd",
+          "quote": "For each data flow, at least one of the endpoints (source and / or destination) must exist in a process.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "Each process must have its name, inputs and outputs.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "Each Data store must have input and output flow.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は、入る流れと出る流れは同じ系を描く別の図にあってもよいとし、系の外の置き場を除く。その例外を check_ja に入れた。別の図にあることを「図の中で書いてあれば」とし、形で見分けられない時に名前から種類をみなすのは、判定を 1 つに決めるための運用。"
+    },
+    {
+      "id": "DOC-130",
+      "phase": "notation",
+      "statement_ja": "データフロー図の流れには、何の情報が動くかを述べる名前を付け、1 本の流れには 1 種類の情報だけを運ばせる。",
+      "check_ja": "名前の無い流れ、名前が動く情報でなく動作（「送る」だけ）の流れ、1 本に 2 種類以上の情報を並べた流れを数える。1 本でもあれば fail。つないだ 2 つの要素の一方が置き場で、流れがその置き場の中身の読み書きだけの時は、情報が明らかとして名前の無い流れを数えない。それ以外の名前の無い流れは数える。線のラベル一般は核 DOC-25 で見る。ここでは流れの名前が情報を述べることと、1 本 1 種類を見る。ここでいうデータフロー図は、題・見出し・キャプションでデータの流れの図（データフロー図）と名乗る図だけ。部品の関係図（構成図）には当てない（構成図の要素と線は核 DOC-24・25 で見る）。問いと答えのように論理で結びつく 2 つの情報は、2 本の流れに分けて描けば 1 本 1 種類に数える（双方向の線は核 DOC-25 で fail）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-dfd",
+          "quote": "The flow should have a name that determines what information (or what material) is being moved.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "Flow should only transmit one type of information (material).",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の例外（つないだ要素から運ぶ情報が明らかな流れは名前を省ける）を check_ja に入れた。例外を置き場の読み書きに狭めたのは、「明らか」を判定で決めるための運用（再試しで基準が無いと判定が割れた）。出典は論理で結びつく情報に双方向の流れを認めるが、核 DOC-25（一方向の矢印、must_pass）を保ち、2 本に分ける。"
+    },
+    {
+      "id": "DOC-131",
+      "phase": "diagram",
+      "statement_ja": "データフロー図の処理には番号を付け、詳しくする図（下の段）では親の番号を引き継ぐ。1 枚の処理は 6〜9 個までを目安にし、多い時は段に分ける。",
+      "check_ja": "処理に番号の無いデータフロー図、下の段の図で親の番号を引き継がない図、処理が 10 個以上ある図は fail。処理が 1 つの文脈の図（最上位の図）は番号と個数の決まりを見ない。1 枚の情報量一般は核 DOC-17 で見る。ここでいうデータフロー図は、題・見出し・キャプションでデータの流れの図（データフロー図）と名乗る図だけ。部品の関係図（構成図）には当てない（構成図の要素と線は核 DOC-24・25 で見る）。要素の名前の分かりやすさは核 DOC-24（種類と短い説明）で見る。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-dfd",
+          "quote": "Processes should be numbered for easier mapping and referral to specific processes.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "the maximum number of processes in one DFD is recommended to be from 6 to 9",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-dfd",
+          "quote": "Entity names should be comprehensible without further comments.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は最少 3 個とも述べるが、小さな系の図を不合格にしないため上限だけを判定に使う。処理が 1 つの文脈の図の例外は出典による。出典の「要素の名前は説明なしで分かるものにする」は、核 DOC-24 と同じ向きなので、この観点では判定しない（引用は番号と段の文脈として残す）。"
+    },
+    {
+      "id": "DOC-132",
+      "phase": "notation",
+      "statement_ja": "状態遷移図は、開始の状態を元の無い矢印（または開始の印からの矢印）で示し、状態に互いに違う名前を付け、各遷移の線にその遷移を起こす出来事（入力）を書く。",
+      "check_ja": "開始の状態が示されていない、同じ名前の状態が 2 つある（入れ子の中で区別できるものを除く）、出来事のラベルの無い遷移がある、のどれかがあれば fail。終わりの無い系（常に動き続ける）では終了の状態を求めない。線のラベル一般は核 DOC-25 で見る。ここでは遷移のラベルが出来事（入力）を述べるかを見る。本文かキャプションで開始の状態を名指していれば、図に開始の印が無くても数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-state-diagram",
+          "quote": "is usually represented by an arrow with no origin pointing to the state.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-state-diagram",
+          "quote": "labeled with unique designator symbols or words written inside them",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-state-diagram",
+          "quote": "Each edge is labeled with the input.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は有限オートマトンの記法を述べる。ソフトウェアの状態遷移図に当てはめ、入力を出来事と読んだ。出来事なしで自動で移る遷移（完了の遷移）は、ラベルに条件か「完了」を書く。出典は開始の印を usually とし、古い文献では本文から推すとする。その例外を check_ja に入れた。"
+    },
+    {
+      "id": "DOC-133",
+      "phase": "notation",
+      "statement_ja": "シーケンス図は、参加者を上に並べて縦の生存線を引き、やり取りを横の矢印で、起きた順に上から下へ並べる。各メッセージに順の番号を付ける。",
+      "check_ja": "参加者が上に無い、メッセージが時間の順に上から並んでいない、番号の無いメッセージがある、のどれかがあれば fail。番号は 1 つの図の中で通しにする。動きの図に番号を付けることは核 DOC-15 の出典（C4 の dynamic）と同じ向きで、ここではシーケンス図の並べ方と番号を見る。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-sequence-diagram",
+          "quote": "the messages exchanged between them in the order in which they occur.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "mermaid-sequence",
+          "quote": "It is possible to get a sequence number attached to each arrow in a sequence diagram.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "番号は Mermaid の sequenceNumbers（各矢印に通し番号を付ける機能）と、C4 の dynamic の番号付きのやり取りによる。出典は番号を必須とは述べないので、must_pass にしない。"
+    },
+    {
+      "id": "DOC-134",
+      "phase": "notation",
+      "statement_ja": "シーケンス図では、同期の呼び出し・非同期のメッセージ・応答を矢印の形（塗った矢じり・開いた矢じり・破線）で描き分け、戻り値と繰り返しの範囲を示す。線の型を別の意味（推定など）に使う時は凡例で示し、応答の破線と混ぜない。",
+      "check_ja": "応答を呼び出しと同じ形で描いた、戻り値がある呼び出しに応答が無い、繰り返しを範囲で示していない、破線を応答以外の意味にも使っていて凡例で区別していない、のどれかがあれば fail。推定を線の型で区別することは核 DOC-35、凡例の有無そのものは核 DOC-23、同じ記法の 2 つの意味の一般は DOC-140 で見る。ここではシーケンス図の矢印の形と、応答の破線が別の意味と混ざらないかを見る。ここでいうシーケンス図は、参加者の縦の生存線と、その間の横のメッセージの矢印を持ち、時間が下へ進む図（名乗りは問わない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-sequence-diagram",
+          "quote": "Solid arrow heads represent synchronous calls, open arrow heads represent asynchronous messages",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-sequence-diagram",
+          "quote": "dashed lines represent reply messages.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-sequence-diagram",
+          "quote": "Return values (if any) associated with previous messages",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-sequence-diagram",
+          "quote": "Indication of any loops or iteration area",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "この skill は確かめていない事実を点線で描く（核 DOC-35）。シーケンス図の応答の破線と意味がぶつかるので、凡例で区別することを足した。戻り値と繰り返しの範囲の引用は、システムのシーケンス図に求める項目の文脈。この skill は全部のシーケンス図に広げた。"
+    },
+    {
+      "id": "DOC-135",
+      "phase": "plan",
+      "statement_ja": "図ごとに、その図が答える読み手の問い（設計の判断に効く問い）を描く前に決め、問いに答える段（文脈・部品・実装）と範囲を選ぶ。",
+      "check_ja": "図ごとに、答える問いが図の近く（見出し・問いの欄・キャプション）に書かれているかを見る。問いの無い図、「何があるか」だけの問いの図は fail。文書全体の問いは核 DOC-02、読み手テストの問いは核 DOC-04 で見る。ここでは図ごとの問いを見る。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。記法を説明するための例の図（実在の系を描かない図）は N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "ln25-skill",
+          "quote": "Resolve audience, question, current or target state, scope, approved destination, and required notation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "ln25-skill",
+          "quote": "choose the context, container, or component level that answers the requested question",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は問いと範囲を決めることを述べる。「設計の判断に効く問い」に絞るのは、この skill の手順 1-3 の運用（判断に効かない問いでは図の確かめにならないため）。2 つ目の引用は静的な構造の図で段（文脈・部品）を選ぶ話。この skill は実装の段（L3）を足し、段を選ぶことを全部の図に広げた。問いを図の近く（見出し・問いの欄・キャプション）に置くことも、この skill の手順 1-3 の運用。"
+    },
+    {
+      "id": "DOC-136",
+      "phase": "accuracy",
+      "statement_ja": "図の中の量には単位と値を書き、「多い」「近い」「一定」のような量の無い語で止めない。",
+      "check_ja": "図の中の量を表す語を数える。量の語とは、値を持ちうる量を指す語（上限・下限・長さ・回数・時間・大きさ・割合・得点など、閾値や条件として比べる量と、多い・少ない・高い・近い・一定・適宜などの程度の語。括弧の中は例）。図の中にもキャプションにも値か単位の無い量の語が 1 つでもあれば fail。値が分からない量は「未確認」と書いてあれば数えない。本文の数の書き方は核 DOC-120 で見る。ここでは図の中を見る。同じ頁の別の図か本文に、その量の値があれば数えない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。主観の語と数値にできる形容の一般は核 DOC-50 で見る。ここでは図の中とキャプションの量の語を見る。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "dd-semantic-patterns",
+          "quote": "Label units (`8/hour`, `3 slots`), not just “high.”",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は待ち行列の図の作法の 1 行。この skill の検査 W1（量の無い語の警告）と同じ向きなので、図の全体に広げた。"
+    },
+    {
+      "id": "DOC-137",
+      "phase": "diagram",
+      "statement_ja": "時刻・間隔・回数（時間に沿って数える量）で動く実行時の振る舞い（再試行・timeout・回数の上限で止めるなど）は、時間か回数を横軸にして、閾値の線や発動する点と、量や状態の変化を描く。",
+      "check_ja": "時刻・間隔・回数で発動する実行時の振る舞いを主題として説明する文書で、時間か回数を横軸にし、閾値か発動する点（上限・既定の値を、軸の上の線・帯の端・印で示したものを含む）を描いた図が無い時は fail。時間が下へ進むだけのシーケンス図は、この図に数えない。字数・大きさの上限（時間に沿わない量）と、採点の閾値のような実行時でない決まりには当てない（N/A）。そうした振る舞いを主題にしない文書では N/A。振る舞いが 1〜2 文で言い切れる時（例:「3 回再試行して止める」）は、核 DOC-03 のとおり文で足りるので当てない（N/A）。主題とは、見出しか図の問いが、その振る舞い（時刻・間隔・回数で発動すること）そのものを扱っていること。見出しの扱う別の振る舞いの一部に回数の上限が出るだけの時と、キャプションが設定の値を挙げるだけの時は、主題に数えない。実行時とは、プログラムかエージェントが動いている間のこと（人が採点や点検で当てる決まりは含めない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "wiki-timing-diagram",
+          "quote": "Timing diagrams are used to explore the behaviors of objects throughout a given period of time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "wiki-timing-diagram",
+          "quote": "the axes are reversed so that the time increases from left to right",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は UML の timing diagram の説明（二次情報）。閾値・回数で動く振る舞いに図を必須とするのは、この skill の手順 4 の運用で、出典は描き方だけを述べる。"
+    },
+    {
+      "id": "DOC-138",
+      "phase": "accuracy",
+      "statement_ja": "図に描く要素と関係は、描く前に source（実装・設定・正本の文書）を読んで確かめたものに限り、関係を推測で足さない。詳しい根拠は要素の中に詰め込まず、図の横（キャプション・出典の欄）に置く。",
+      "check_ja": "根拠を示している図で、根拠が要素の名前（か番号）と対になっていない（頁の meta や頁末の file の一覧だけで、どの要素の根拠か読めない）時は fail。根拠とは、キャプションか出典の欄か要素の中で、要素の名前（か番号）と file:行・正本の path・URL を対で示したもの。要素の中に長い根拠の文（1 行を超える）を詰めた時も fail。記法を説明するための例の図（実在の系を描かない図）は N/A。要素ごとの根拠の有無と、推定の区別は核 DOC-35 で見る。ここでは根拠の置き場（要素の外）と形（名前と file:行の対）を見る。核 DOC-35 の決まりで推定・未確認と区別した要素と、案・目標の状態の要素でそうと明記したものは数えない。図の中の文字の長さ一般は核 DOC-30 で見る。ここでは根拠の文が要素の中にあるかを見る。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "ln25-skill",
+          "quote": "do not invent relationships",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "ln25-skill",
+          "quote": "Keep detailed evidence beside the diagram rather than crowding nodes and relationships.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "根拠を要素の名前と file:行・path・URL の対にすること、1 つでも欠ければ fail にすること、要素の中の根拠の文を 1 行で区切ることは、この skill の運用の形と値で、出典は関係を推測で足さないことと根拠を図の横に置くことだけを述べる。描く前に source を読んで確かめること、関係だけでなく要素にも広げることは、この skill の運用（考え方は license の表示の無い excalidraw-skill の Research Mandate から言い換えた）。"
+    },
+    {
+      "id": "DOC-139",
+      "phase": "diagram",
+      "statement_ja": "コードの段の図（クラス・関数の図）は、最も重要か込み入った部品だけに描き、できれば道具で起こす。",
+      "check_ja": "コードの段の図が、重要でも込み入ってもいない部品にある時、または手で描いたクラス図が道具で起こせる範囲を超えずに置かれている時は fail。コードの段の図が無い文書では N/A。コードの段の図とは、関数・クラス・メソッドを要素にした図（実装の段と明示した図を含む）。文書がその部品を主題と述べるか、図がその部品の判定の条件を描く時は、重要な部品とみなす。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "c4-code",
+          "quote": "This level of detail is not recommended for anything but the most important or complex components.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "c4-code",
+          "quote": "Ideally this diagram would be automatically generated using tooling",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は道具で起こすことを ideally とし、長く保つ文書には載せないことを勧める。手で描いたクラス図を fail にすることと、重要な部品のみなし規則（主題と述べる・判定の条件を描く）は、この skill の運用。長く保つ文書に載せない所は採否の記録（c4-code の行）に残した。"
+    },
+    {
+      "id": "DOC-140",
+      "phase": "notation",
+      "statement_ja": "読み手に分かる既存の記法を保ち、新しい記法（独自の記号・色の意味）は、読み手の問いにより良く答える時だけ使い、凡例で示す。",
+      "check_ja": "記法とは、形・線の型・色・記号。同じ文書（その頁と、その頁から凡例を参照する索引の頁）の中で、同じ記法に 2 つ以上の意味を当てて凡例かキャプションで区別していない時、同じ意味に違う記法を使う時、一般の記法（フローチャートの形・UML の矢印）と違う独自の記法を凡例なしで使う時は fail。凡例の有無そのものは核 DOC-23 で見る。フローチャートの各要素の形（端子・処理・判断・入出力）は DOC-123、データフロー図の要素の形は DOC-128、シーケンス図の矢印の形は DOC-134 で見るので、ここでは数えない。色は、枠・線・塗りのどれに使っても同じ記法とみる（同じ色を枠では「失敗」、線では「警告」の意味に使えば 2 つの意味）。記法を説明するための例の図（実在の系を描かない図）は N/A。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "ln25-skill",
+          "quote": "Preserve an understandable existing notation; introduce a new notation only when it answers the audience question better.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典の条件（読み手の問いにより良く答える時だけ新しい記法を使う）は判定で確かめにくいので、凡例で意味を示すことに置き換えた。色を枠・線・塗りで同じ記法とみること、同じ意味に違う記法を数えることは、この skill の運用の定義。"
+    },
+    {
+      "id": "DOC-141",
+      "phase": "accessibility",
+      "statement_ja": "代替テキスト（短い説明）は、画像の中身の羅列でなく、周りの本文の中でその図が果たす役割に合わせて書き、「〜の画像」「〜の写真」のような媒体の語を入れない。短い文か名詞の句にして句読点を入れ、複雑な図は代替テキストを短くして、長い説明を本文か別の所に置く。同じ図が繰り返し出る時は同じ代替テキストにする。",
+      "check_ja": "各図の代替テキスト（svg の title、img の alt、Mermaid の accTitle）を見る。「〜の画像」「〜の写真」「〜の絵」のような媒体の語で始まる・終わる、155 字を超える、役割でなく要素の羅列だけ、同じ図に違う代替テキスト、のどれかがあれば fail。代替テキストと長い説明を持つこと自体は核 DOC-27 で見る。ここでは代替テキストの書き方を見る。図の種類の語（フローチャート・部品の関係図など）は、核 DOC-22 が題に求めるので数えない。中身の無い仮の文（例の文・置き場所の文字）も fail。図の種類の語だけで、役割も範囲も述べない代替テキストも fail。飾りの画像と、本文で既に述べた内容だけを示す画像は、代替テキストを空にしてよく（alt=\"\"）、この観点では数えない。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-images",
+          "quote": "Alt text should consider the context of the image, not just its content.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "Don't include phrases like Image of or Photo of .",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "Write short, descriptive alt text in 155 characters or less.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-accessibility-self-study-write-alt-text",
+          "quote": "For repeated images, use consistent alt text.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "採否の記録の下書きの id（draft_id。核の観点の id ではない）DOC-129・130・132・133・134 と、「-」の行（画像の代替テキストの指針）の一部を束ねた。155 字は出典の英語の目安（155 文字）を日本語でも上限にしたもので、日本語の字数に合わせた根拠は無い。出典は完全な文か名詞の句を認める。中身の無い仮の文と、図の種類の語だけの代替テキストを fail にするのは、「画像の文脈を考える」を判定に当てた読み替え。"
+    },
+    {
+      "id": "DOC-142",
+      "phase": "diagram",
+      "statement_ja": "図の前に、その図が何を示すかを述べる完全な文を置く。図に番号を付けたら、本文からは一貫して番号で指し、図を指す文の中にキャプションの文言を繰り返さない。同じ頁の図へのリンクは、長い頁で遠く離れている時の他は張らない。",
+      "check_ja": "導入の文が無いまま始まる図、番号と名前（「下の図」など）を混ぜて指す文、キャプションの文言を写した参照の文、近くの図へのリンクがあれば fail。方向の語で図を指すこと（「下の図」）は核 DOC-89 で見る。図の導入を代替テキストでなく本文で行うことは核 DOC-72 で見る。導入の文とは、図の直前（見出しや問いの欄の後でもよい）に置いた、図が何を示すかを述べる完全な文。見出しと問いの欄だけは導入に数えない。タブの名前で図を指すのは、名前で指すのと同じに扱う。番号の無い図を名前で指すのは核 DOC-89 のとおりよい。番号を付けた図だけ、番号で指すことを求める。手順の直後に置いた画面の画像は、手順が導入を兼ねるので数えない。導入の文と図の間に注記の段落を挟むのはよい。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。記法を説明するための例の図（実在の系を描かない図）は N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "google-images",
+          "quote": "Always introduce an image with a complete sentence.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "If you used figure numbers, consistently refer to the figure by number.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "Don't include the figure caption in a sentence referencing the",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "google-images",
+          "quote": "Don't link to the figure from within the same page unless it",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "採否の記録の下書きの id（draft_id。核の観点の id ではない）DOC-85・293・333・334 を束ねた。"
+    },
+    {
+      "id": "DOC-143",
+      "phase": "diagram",
+      "statement_ja": "グラフ（量を描いた図）には、同じ頁か別の頁に、元の数値の表を付ける。",
+      "check_ja": "数値の軸に量（長さ・高さ・帯）を描いた図ごとに、元の数値の表か表への道案内があるか、図の中に全部の値を文字で添えているかを見る。どれも無い時は fail。出来事の時点だけを軸に置き、量を描かない図には当てない。グラフの無い文書では N/A。図の中の文字だけで値を示した図は、本文にも要る値があるかを核 DOC-72 で見る。ここでは表か値の文字の有無を見る。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "tw-accessibility-self-study-write-alt-text",
+          "quote": "For graphs, you can provide a data table on the same page or on a separate",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "採否の記録の下書きの id（draft_id。核の観点の id ではない）DOC-126。全部の値を図の中の文字で添えた図を許すのは、表と同じく値を文字で読めるため（出典は表を例として勧めるだけで、必須としていない）。"
     }
   ],
   "vendor_skills": [

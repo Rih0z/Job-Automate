@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -23,7 +23,7 @@ metadata:
 
 ## 手順
 
-### 1. 問いと読み手を決める（DOC-01・02・04・05）
+### 1. 問いと読み手を決める（DOC-01・02・04・05・135）
 
 1. 読み手を役割で書き、読み手が既に知っていることと、この文書で新しく知ることを分ける。
 2. この文書（または図の page）1 つで答える問いを 1 文で書く。範囲外も書く。
@@ -44,10 +44,10 @@ metadata:
 - 冒頭に範囲・読み手・要点。見出しは中身を述べ、見出しの直後に概要の段落を置く。段落の最初の文に要点を置く。
 - 文章と図のラベルの決まり（DOC-11〜14）: 新しい語は初出で定義し、同じものは文書と図の全体で同じ語で呼ぶ（図の箱の名前と本文の名前をそろえる）。1 文に 1 つの考え、指示語を避ける。必須と推奨を文末で書き分ける。日付で古くなる情報は時点を添える。
 - 文の観点（推奨。中身は doc-practices.json）: 語と言葉づかい（DOC-46〜56・77・79）、文（DOC-57〜63・66）、段落と簡潔さ（DOC-64・65・78）、用語集（DOC-104）、読み手（DOC-67）、時間と書式（DOC-68〜71・120）、図・手順・リンク・見出し・表示の書き方（DOC-72〜76・89・90・92〜102・117〜119・121・122）、コードと placeholder（DOC-106〜116）。要素の無い文書では N/A。
-- 構造と要素の観点（推奨。中身は doc-practices.json）: 文書の組み立て（DOC-80〜82・105）、リストと表（DOC-83〜88）、例（DOC-91）、注記（DOC-103）。要素の無い文書では N/A。
+- 構造と要素の観点（推奨。中身は doc-practices.json）: 文書の組み立て（DOC-80〜82・105）、リストと表（DOC-83〜88）、例（DOC-91）、注記（DOC-103）、図の導入と参照・代替テキストの書き方・グラフの値（DOC-141〜143）。図の種類ごとの描き方は、DOC-123〜126・128〜134・137 が手順 4 の表の各行、DOC-127（種類を混ぜない）が手順 4 の見出し。要素の無い文書では N/A。
 - 図の元（HTML/SVG・Mermaid の source）は描画結果ではなく元を版管理し、レビューと検査の対象にする（DOC-38）。
 
-### 4. 図の種類を選ぶ（DOC-15〜17）
+### 4. 図の種類を選ぶ（DOC-15〜17・127・140）
 
 1 枚の図には 1 つの抽象度と範囲だけを置く。静的な構造・動き・配置は別の図にする。
 
@@ -55,19 +55,20 @@ metadata:
 |---|---|
 | 全体の文脈 | 利用者・外部システムと、このシステムの境界 |
 | 部品の関係図 | プロセス・配置物の分かれ目と中の部品。線に通信の形 |
-| データの流れ | 何がどこに入り、どの順に流れるか（番号で順序） |
-| 処理の流れ（フローチャート） | 判定の分かれ道（ひし形）と行き先（四角） |
-| 時間の流れ（シーケンス） | 誰と誰がどの順にやり取りしたか |
+| データの流れ | 何がどこに入り、どの順に流れるか（番号で順序）。データフロー図と名乗る時は DOC-128〜131 |
+| 処理の流れ（フローチャート） | 判定の分かれ道（ひし形）と行き先（四角）。DOC-123〜126 |
+| 時間の流れ（シーケンス） | 誰と誰がどの順にやり取りしたか。DOC-133・134 |
+| 状態の移り変わり（状態遷移図） | どの出来事で、どの状態からどの状態へ移るか。DOC-132 |
 | 起動と配置 | どのプロセスがどの機械・場所で動くか |
 | 実装: 判定の条件 | 判定する関数・比べる式・既定値と計算例・呼ぶ場所・強制の条件。各要素に `data-impl` |
-| 実装: 時間の振る舞い | 横軸 = 時間か回数、縦軸 = 量。閾値の線と式・発動点・発動の後の量。「いつ動くか」を判断する図 |
+| 実装: 時間の振る舞い | 横軸 = 時間か回数、縦軸 = 量。閾値の線と式・発動点・発動の後の量。「いつ動くか」を判断する図。DOC-137 |
 | 決定 | 選択肢・採った案・理由・結果（良い面と悪い面）・状態。案ごとの違いが値や流れの差なら、案ごとに同じ型の小さな図を並べ、差の値を書く |
 
 - 動きの図は代表の場面を少数だけ、骨格で描く。1 枚の図の説明に 5 項目を超える箇条が要るなら分ける。
 - クラス図の段は手で描かない（IDE が出せる）。実装の段（下の 4-2 の L3）はクラス図ではなく、振る舞いの条件と値を描く。
 - 閾値・回数・間隔・時刻で発動する振る舞い（圧縮・再試行・timeout・反復の上限など）を持つ概念は、「実装: 時間の振る舞い」の図を必ず置く。
 
-### 4-2. 詳しさの段を決める（概念 → 部品 → 実装）
+### 4-2. 詳しさの段を決める（概念 → 部品 → 実装。DOC-136・139）
 
 | 段 | 描く物 | 必須か |
 |---|---|---|
@@ -80,7 +81,7 @@ metadata:
 - L3 の各要素（`<g>`）に `data-impl="repo 相対 path:行[-行]@commit"` を付け、その中の `<text>` に `<file 名>:<行>` を表示する（E8 が path の追跡・commit での実在・行数の範囲・表示を照合する）。L3 は判断に効く所だけを描き、描かない物は caption に書く。
 - 量の無い語（近い・多い・少ない・一定・適宜・など・等）で止めず、式・値・回数・時点に置き換える。計算例は「計算例（実測ではない）」と書く（検査 W1 は警告。日本語の語だけを見る）。
 
-### 5. 事実を集めて結びつける（DOC-35・36）
+### 5. 事実を集めて結びつける（DOC-35・36・138）
 
 - **描く前に事実の表を作る**: 図に載せる要素ごとに「要素 → 記号（関数・設定名）→ `file:line@commit` → 値（既定値・式・計算例）→ 確かめ方」の表を作業用に作り、表に無い物を図に描かない。表は source を読んで作る（要約の文書から写すと実装の値が落ちる）。
 
@@ -159,7 +160,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 - 観点を足す・直す時は、出典を `curl` で取得した生の本文から逐語で引用する（要約を返す取得手段の出力は証拠にしない）。引用は 30 語以内で、出典の文・雛形を翻訳・複製しない。出典の無い運用は `origin: repo-practice`・`must_pass: false`・`rationale_ja` 必須。
 - 検査 script が確かめるのは「引用が出典の本文に逐語で在る」ことまで。引用が観点の文を支えているか（出典の主張を超えていないか）は、別のエージェントに観点と引用を読ませて判定させる。超えた部分は `adaptation_ja` に書くか `repo-practice` にする。`check_method: machine` は同梱の script が判定する観点だけに付ける（JSON の `method.check_method_rule`）。
 - 検査（repo のルートで実行）: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json`（構造）。逐語と sha256 も確かめる時は `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources` で取り直してから `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources`。sha256 が合わないのは出典の改版で、引用がまだ本文にあれば `fetched_on` と `sha256` を更新する。
-- Google の資料の文の観点と構造と要素の観点（DOC-46〜122）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。
+- Google の資料の文の観点と構造と要素の観点（DOC-46〜122）と、図の種類と図の作り方の観点（DOC-123〜143）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。
 - Anthropic・OpenAI・Google の skill から取り込んだ所と取り込まなかった所・理由・ライセンスは、JSON の `vendor_skills` と `not_found` が正本。
 
 ## 試験

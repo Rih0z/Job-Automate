@@ -196,21 +196,21 @@ DOC-325	style/notices	adopted	DOC-103
 -	style/examples	not_adopted		(a) 英語に固有: 例の人物の姓を名の後の頭文字（Quinn N.）で書く指針。英語の人名の書き方の決まり
 -	style/notices	not_adopted		(b) 既存の観点と同じ: 前の文を言い直すだけの情報を注記にしない指針。言い直しは削れる情報として核 DOC-65 で数える
 DOC-84	style/code-samples tech-writing/two/sample-code	adopted	DOC-106	
-DOC-85	style/images	not_adopted		(g) 未検証: 画像の前に、完全な文の導入を置く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-85	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
 DOC-87	style/accessibility	adopted	DOC-117	
 DOC-118	style/images	adopted	DOC-121	
 DOC-122	style/accessibility tech-writing/accessibility/self-study/visual-cues	not_adopted		(g) 未検証: 色・大きさ・位置などの見た目の手がかりを情報を伝える主な手段にせず、説明の文を添える指針。再試しの最後の回で 4 本とも N/A（本文に見た目だけで意味を伝える要素が無い。図の中の色は核 DOC-28 で見る）。その要素を持つ文書で試せた時に足す
 DOC-125	tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-72	
-DOC-126	tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: グラフには、同じ頁か別の頁に、数値の表を付ける。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-126	tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-143	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-143 に入れた（前は (g)）
 DOC-127	style/accessibility style/images	not_adopted		(b) 既存の観点と同じ: 核 DOC-89 と同じ決まり
-DOC-129	style/images tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 画像の代替テキストは、中身だけでなく、周りの本文の中でその画像が果たす役割に合わせて書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-130	style/images tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 代替テキストに「〜の画像」「〜の写真」のような余分な語を入れない。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-131	style/accessibility style/images tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 飾りの画像と、本文と同じ情報を示す画像は、代替テキストを空にする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-132	style/images	not_adopted		(g) 未検証: 代替テキストは 155 字以内の短い文にし、読み上げの区切りのため句読点を入れる。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-133	style/images tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 同じ画像が繰り返し出る時は、同じ代替テキストにする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-134	tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 複雑な図は、代替テキストを短くし、長い説明は本文か別の頁に書く。説明が離れている時は、その場所を代替テキストで示す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-129	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-130	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-131	style/accessibility style/images tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 飾りの画像と、本文と同じ情報を示す画像は、代替テキストを空にする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない。飾りの画像と本文で既に述べた画像の代替テキストを空にしてよい所は、DOC-141 の check_ja の除外として取り込んだ
+DOC-132	style/images	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-133	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-134	tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
 DOC-135	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-72	
-DOC-136	tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 人物の年齢・性別などの属性は、画像の要点に欠かせない時だけ代替テキストに書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-136	tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 人物の年齢・性別などの属性は、画像の要点に欠かせない時だけ代替テキストに書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-137	style/accessibility tech-writing/accessibility/self-study/sufficient-contrast	not_adopted		(i) 判定できるかが文書で割れた: 文字の色を背景に対して 4.5:1 以上にする指針。色を指定しない Markdown では判定の対象が無く、HTML でも描画した色を測らないと判定できない。図の線と記号の 3:1 は DOC-29 で見る。大きい文字の 3:1 と、道具でコントラストを測る勧めも同じ（切り分け 2b の棚卸し）
 DOC-140	style/accessibility	adopted	DOC-117	
 DOC-145	style/accessibility	adopted	DOC-118	
@@ -220,7 +220,7 @@ DOC-148	style/accessibility	adopted	DOC-119
 DOC-149	style/accessibility	not_adopted		(g) 未検証: メニューの道筋を記号でつなぐ時は、スクリーンリーダー向けのラベルを付ける。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-150	style/accessibility	not_adopted		(g) 未検証: 音声と動画には字幕・書き起こし・説明を付け、字幕は主要な言語に翻訳できる形にする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-151	style/accessibility	not_adopted		(g) 未検証: 製品にアクセシビリティの機能があれば、それを明示して書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-163	style/images	not_adopted		(g) 未検証: 画面写真の個人情報は、ぼかしでなく不透明の塗りで隠す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-163	style/images	not_adopted		(g) 未検証: 画面写真の個人情報は、ぼかしでなく不透明の塗りで隠す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-168	style/dates-times	not_adopted		(g) 未検証: 例の日付は、月と紛れないよう日を 12 より大きくする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-169	style/dates-times	not_adopted		(g) 未検証: 日付と時刻を並べる時は、日付を先に書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-170	style/dates-times	not_adopted		(g) 未検証: 時刻はできるだけ正確に書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
@@ -268,22 +268,22 @@ DOC-221	style/placeholders	adopted	DOC-113
 DOC-222	style/placeholders	adopted	DOC-114	
 DOC-223	style/code-syntax style/placeholders	adopted	DOC-114	
 DOC-224	style/placeholders	not_adopted		(g) 未検証: 出力例に出てくるプレースホルダーも、説明する。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。出力例の後に placeholder の一覧を出てくる順に置く指針も同じ（切り分け 2b の棚卸し）
-DOC-243	style/images	not_adopted		(g) 未検証: 画像の file に中身の分かる名前を付ける指針。再試しで 4 本とも N/A（画像の file が無い）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-244	style/images	not_adopted		(g) 未検証: 1 つの文書（群）の画面写真は、OS も見た目も揃える。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-243	style/images	not_adopted		(g) 未検証: 画像の file に中身の分かる名前を付ける指針。再試しで 4 本とも N/A（画像の file が無い）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
+DOC-244	style/images	not_adopted		(g) 未検証: 1 つの文書（群）の画面写真は、OS も見た目も揃える。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-269	style/numbers	adopted	DOC-120	
 DOC-279	style/accessibility	adopted	DOC-60	
-DOC-293	style/images	not_adopted		(g) 未検証: 同じ頁の図へのリンクは、長い頁で遠く離れている時の他は張らない。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-293	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
 DOC-309	style/accessibility	adopted	DOC-122	
 DOC-317	style/accessibility	adopted	DOC-102	
-DOC-326	style/accessibility style/images	not_adopted		(g) 未検証: 文字・コード例・端末の出力を画像にせず文字で載せる指針。再試しで 4 本とも N/A（画像が無い）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-327	style/images	not_adopted		(g) 未検証: 画面写真は、要る所に切り詰める。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-326	style/accessibility style/images	not_adopted		(g) 未検証: 文字・コード例・端末の出力を画像にせず文字で載せる指針。段 C の C1（2026-12-03）で、前試しでは当たると見たが、再試しで、端末ローカルの試しの文書 F1〜F7・P1 と前の 4 本の全部が N/A（画像の file が無く、図はインライン SVG の text）。その要素（画像にした文字）を持つ文書で試せた時に足す
+DOC-327	style/images	not_adopted		(g) 未検証: 画面写真は、要る所に切り詰める。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-328	style/accessibility style/images tech-writing/two/illustrations	not_adopted		(e) 範囲外（段 C に回す）: 図をできれば SVG にする指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-329	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像の背景を透明にしない指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-330	style/images	not_adopted		(e) 範囲外（段 C に回す）: 動く画像を GIF でなく動画の形式にする指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-331	style/images	not_adopted		(e) 範囲外（段 C に回す）: 層を持つ形式で書き出す時に層を統合する指針。画像の形式と HTML での表し方は段 C で扱う
-DOC-332	style/images	not_adopted		(g) 未検証: 画像の領域リンクを使わず、画像の後に文字の参照の一覧を置く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-333	style/images	not_adopted		(g) 未検証: 図に番号を付けたら、図は一貫して番号で指す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
-DOC-334	style/images	not_adopted		(g) 未検証: 図を参照する文の中に、キャプションの文言を入れない。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す
+DOC-332	style/images	not_adopted		(g) 未検証: 画像の領域リンクを使わず、画像の後に文字の参照の一覧を置く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
+DOC-333	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
+DOC-334	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
 DOC-335	style/images	not_adopted		(e) 範囲外（段 C に回す）: 高解像度の画像を別に用意する指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-336	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像の配置を個別に調整せず中央にも寄せない指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-337	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像の大きさを本文の段の幅に合わせる指針。画像の形式と HTML での表し方は段 C で扱う
@@ -302,12 +302,12 @@ DOC-348	style/images	adopted	DOC-121
 -	style/code-syntax style/images	not_adopted		(c) 指針を持たない: 図や画面写真を作る道具は何でもよい、の指針。文書の書き方の決まりを持たない
 -	style/accessibility	not_adopted		(d) 文書でない対象: form の指針（入力欄に label の要素を付ける、ラベルを欄の外に置く、検証のエラーで何が誤りかと直し方を書く）と、site の標準のスタイル・JavaScript を使う指針。文書でなく画面の部品と表示する site の決まり
 -	style/accessibility	not_adopted		(b) 既存の観点と同じ: 疑問符をできるだけ避ける指針。出典の理由は、スクリーンリーダーが全部の句読点を読み上げるとは限らないことで、核 DOC-119（記号が読み上げられないと意味が変わる文を数える。疑問符を含む）と同じ
--	style/accessibility style/images tech-writing/accessibility/self-study/visual-cues	not_adopted		(g) 未検証: 画像の代替テキストの指針（全部の画像に alt の属性を付ける、img の alt は必須、図でない画像にも説明を付ける、キャプションで代替テキストを代えない、代替テキストを文か名詞句にする、図の説明の文に句読点を使う、表の中の画像・記号に alt を付ける）。試しの 4 本に画像が無い（図の代替テキストは核 DOC-27・41）。段 C で中身の入った図の HTML を作った時に、その文書で試す
+-	style/accessibility style/images tech-writing/accessibility/self-study/visual-cues	not_adopted		(g) 未検証: 画像の代替テキストの指針（全部の画像に alt の属性を付ける、img の alt は必須、図でない画像にも説明を付ける、キャプションで代替テキストを代えない、代替テキストを文か名詞句にする、図の説明の文に句読点を使う、表の中の画像・記号に alt を付ける）。試しの 4 本に画像が無い（図の代替テキストは核 DOC-27・41）。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。代替テキストの書き方の部分（キャプションで代替テキストを代えない・文か名詞句・句読点）は DOC-141 に入れた。全部の画像に alt を付けることは核 DOC-27・41
 -	style/images tech-writing/two/illustrations	not_adopted		(b) 既存の観点と逆: キャプションは任意（style/images）・数語でよい（two/illustrations）とする指針。核 DOC-19 はキャプションを先に書いて完全な文にする決まりで、核 DOC-01〜45 は変えないので DOC-19 のまま。キャプションの文末の句点は DOC-19 の完全な文に含まれる
 -	style/images	not_adopted		(b) 既存の観点と同じ: 図に番号の吹き出しを使って説明を書く指針は核 DOC-20（吹き出し）と同じ。番号が使えない時に図を再掲する指針は (g) 下書き DOC-333 と同じく、試しの 4 本に番号の付いた図が無い
 -	tech-writing/two/illustrations	not_adopted		(e) 範囲外（段 C に回す）: 図の中の文字の読みやすさ（大きさ・字形）とコントラストの指針。図の描き方は段 C で扱う
 -	style/units-of-measure	not_adopted		(b) 既存の観点と同じ: 割合をスラッシュでなく語（per）で書く指針は、核 DOC-56 の語の代わりの記号を語で書く決まりと同じ
--	style/accessibility style/images	not_adopted		(g) 未検証: 画面写真の指針（議論に要る UI だけを写す）。試しの 4 本に画面写真が無い。段 C で中身の入った図の HTML を作った時に、その文書で試す
+-	style/accessibility style/images	not_adopted		(g) 未検証: 画面写真の指針（議論に要る UI だけを写す）。試しの 4 本に画面写真が無い。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 -	style/accessibility	not_adopted		(b) 既存の観点と同じ: まれにしか出ない略語を定義する指針（style/accessibility の Define acronyms and abbreviations on first usage and if they're used infrequently）は、核 DOC-55（初出で正式名を書く）と DOC-56（略語を定める条件）の範囲と同じ
 -	style/code-in-text	not_adopted		(g) 未検証: 読み手が入力欄に入力する文字列（Text input）をコードの書体にする指針。試しの 4 本に入力欄へ値を入力する手順が無い。その要素を持つ文書で試せた時に足す
 -	tech-writing/two/sample-code	not_adopted		(g) 未検証: コード例の説明の書き方の指針（コメントは短く、ただし明快さを優先する・熟練の読み手には何をするかでなくなぜそうするかをコメントで説明する・本番に使える形を犠牲にした時はその理由をコメントで書く・初心者向けの例では引数の名前を省かない）。試しの 4 本のコードのかたまりは、ディレクトリの木・コマンド・図の元データ・貼るための文章で、説明のコメントを要するプログラムの例が無い。その要素を持つ文書で試せた時に足す（自明なコメントを避けることは DOC-108）
@@ -315,3 +315,64 @@ DOC-348	style/images	adopted	DOC-121
 -	tech-writing/two/sample-code	not_adopted		(b) 既存の観点と同じ: コード例の一部を太字や色で強調する時は控えめにする指針は、核 DOC-118（要らない字の装飾を避ける）と同じ
 -	style/accessibility	not_adopted		(b) 既存の観点と同じ: mouseover の事象をできるだけ使わず、focus と blur の代わりを足す指針は、核 DOC-117（キーボードだけで届くようにする）と同じ
 -	style/code-syntax	not_adopted		(h) 書き手の作業: 載せる引数を製品の担当や技術支援の担当に確かめる指針。文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
+-	wiki-flowchart	adopted	DOC-123	段 C の C1 の指針 G01: フローチャートの開始と終了を端子の記号（角丸・楕円）で示す。
+-	wiki-flowchart	adopted	DOC-124	段 C の C1 の指針 G02: 判断はひし形で示し、そこから出る道（はい/いいえ など）を分ける。
+-	wiki-flowchart	adopted	DOC-123	段 C の C1 の指針 G03: 処理の段は四角で示す。
+-	wiki-flowchart	adopted	DOC-125	段 C の C1 の指針 G04: 流れは上から下・左から右を基本にし、それ以外の向きには矢印の先を付ける。
+-	wiki-flowchart	adopted	DOC-125	段 C の C1 の指針 G05: 長く入り組んだ線は、ラベルの付いた結合子の対で置き換える。
+-	wiki-flowchart	adopted	DOC-126	段 C の C1 の指針 G06: 受け持ちの違う段は、縦か横の区画（cross-functional）に分けて置く。
+-	wiki-flowchart	adopted	DOC-123	段 C の C1 の指針 G07: 入力と出力の段は、平行四辺形で示す。
+-	wiki-dfd	adopted	DOC-127	段 C の C1 の指針 G08: データフロー図には制御の流れ（判断の規則・ループ）を描かない。判断はフローチャートで描く。
+-	wiki-dfd	adopted	DOC-129	段 C の C1 の指針 G09: データの流れの両端の少なくとも片方は処理にする（外部と置き場、置き場と置き場を直接つながない）。
+-	wiki-dfd	adopted	DOC-130	段 C の C1 の指針 G10: データの流れに、何の情報が動くかを述べる名前を付ける。1 本の流れは 1 種類の情報だけを運ぶ。
+-	wiki-dfd	adopted	DOC-129	段 C の C1 の指針 G11: 各処理は、名前・入力・出力を持つ。処理が名前を持つことは DOC-129 の文に無く、要素の名前一般は核 DOC-24（種類と短い説明）で見る（段 C の C1 の棚卸し）
+-	wiki-dfd	adopted	DOC-129	段 C の C1 の指針 G12: データ置き場は、入る流れと出る流れを持つ（系の外の置き場を除く）。
+-	wiki-dfd	not_adopted		(b) 既存の観点と同じ: 処理の名前を本質を表す短い句にし、要素の名前を説明なしで分かるものにする指針（段 C の C1 の指針 G13）は、核 DOC-24（各要素に種類と短い説明を書く）と、核 DOC-11（同じものは同じ語で呼ぶ）の範囲。DOC-131 は番号・段・処理の数だけを判定する（段 C の C1 の棚卸しと成果物レビュー）
+-	wiki-dfd	adopted	DOC-131	段 C の C1 の指針 G14: 処理に番号を付け、段をまたいで番号をそろえる。
+-	wiki-dfd	adopted	DOC-131	段 C の C1 の指針 G15: 1 枚の処理は 6〜9 個までにし、多い時は段に分ける。
+-	wiki-dfd	adopted	DOC-128	段 C の C1 の指針 G16: 外部の相手（系の外にあって系とやり取りする人・組織・システム）を系の中の処理と分けて描く。
+-	wiki-state-diagram	adopted	DOC-132	段 C の C1 の指針 G17: 開始の状態を、元の無い矢印で示す。
+-	wiki-state-diagram	adopted	DOC-132	段 C の C1 の指針 G18: 遷移の線に、その遷移を起こす入力（きっかけ）を書く。
+-	wiki-state-diagram	adopted	DOC-132	段 C の C1 の指針 G19: 状態には互いに違う名前を付ける。
+-	wiki-state-diagram	adopted	DOC-127	段 C の C1 の指針 G20: 状態遷移図とフローチャートを混ぜない（状態遷移図は出来事への応答、フローチャートは段の進行）。
+-	wiki-sequence-diagram	adopted	DOC-133	段 C の C1 の指針 G21: 参加者を平行な縦の線（生存線）にし、やり取りを横の矢印で、起きた順に上から並べる。
+-	wiki-sequence-diagram	adopted	DOC-134	段 C の C1 の指針 G22: 外部の相手・送るメッセージ・戻り値・繰り返しの範囲を示す。
+-	wiki-sequence-diagram	adopted	DOC-134	段 C の C1 の指針 G23: 同期の呼び出し・非同期のメッセージ・応答を、矢印の形で描き分ける。
+-	wiki-sequence-diagram	not_adopted		(b) 既存の観点と同じ: 主な成功の場面と、多いか複雑な別の場面を描く指針（wiki-sequence-diagram）は、核 DOC-16（動きの図は代表的な場面を少数だけ）と同じ向き。別の場面を足す所は DOC-16 の「代表的な場面」の範囲
+-	mermaid-sequence	adopted	DOC-133	段 C の C1 の指針 G25: メッセージに通し番号を付ける（autonumber）。
+-	ln25-skill	adopted	DOC-135	段 C の C1 の指針 G26: 図ごとに読み手の問いを決め、その問いに答える段・範囲を選ぶ。
+-	dd-semantic-patterns	adopted	DOC-136	段 C の C1 の指針 G27: 量には単位と値を付ける（「多い」で止めない）。
+-	dd-semantic-patterns	not_adopted		(b) 既存の観点と同じ: 部品に安定した識別子と実装への対応を持たせる指針（dd-semantic-patterns の traceable block decomposition）は、核 DOC-35（各主張を根拠の file と行に結びつける）と、この skill の検査 E8（data-impl）と同じ
+-	wiki-timing-diagram	adopted	DOC-137	段 C の C1 の指針 G29: 時間で変わる振る舞いは、時間を横軸にして状態・量の変化と時間の制約を描く。
+-	excalidraw-skill	adopted	DOC-138	段 C の C1 の指針 G30: 描く前に、実際の形式・名前・値を調べて図に入れる（箱に名前を貼るだけにしない）。（出典 excalidraw-skill は license の表示が無いので、Research Mandate の考え方だけを言い換えて使い、文は写さない）
+-	design-docs-google	not_adopted		(b) 既存の観点と同じ: 選択肢を並べ trade-off を示す指針（design-docs-google）は、核 DOC-18（案ごとの差分を描く）と DOC-34（検討した案を並べる）と同じ
+-	ln25-skill	not_adopted		(b) 既存の観点と同じ: 自己申告・exit 0 を証拠にしない指針（ln25-skill）は、核 DOC-40（読み手テスト）と DOC-42（独立レビュー）と同じ
+-	c4-code	adopted	DOC-139	段 C の C1 の指針 G33: コードの段の図は、最も重要か複雑な部品だけに描き、できれば道具で起こす。
+-	dd-adr-0005	not_adopted		(b) 既存の観点と同じ: 文だけにある描き方の決まりを検査で守る指針（dd-adr-0005）は、核 DOC-41（機械で判定できる決まりは検査 script で確かめる）と同じ。この指針の文は、2026-12-03 に取得した ADR 0005 の本文の Consequences の節に在る（改行をまたぐ）
+-	ln25-skill	adopted	DOC-138	段 C の C1 の指針 G35: 詳しい根拠は、要素に詰め込まず図の横に置く。
+-	ln25-skill	adopted	DOC-140	段 C の C1 の指針 G36: 分かりやすい既存の記法を保ち、新しい記法は読み手の問いにより良く答える時だけ使う。
+-	wiki-flowchart	not_adopted		(g) 未検証: フローチャートの拡張の記号の指針（端子に開始・終了の語を書く、頁をまたぐ結合子、注記の記号、定義済みの処理、円柱のデータ、文書の記号、手作業と手入力の記号、準備の六角形）。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本のフローチャートは、これらの段を記号でなく名前で描いており、記号の決まりで判定できる要素が無い。C2 の雛形で記号を決める時に試す（段 C の C1 の棚卸し）
+-	wiki-flowchart	not_adopted		(g) 未検証: 並行して進む区間を横棒の fork と join で示し、join は全部の完了を待つ指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本に並行の区間を持つフローチャートが無い（段 C の C1 の棚卸し）
+-	wiki-dfd	not_adopted		(b) 既存の観点と逆: 情報が論理で結びつく時は双方向の流れを認める指針は、核 DOC-25（線は一方向の矢印。must_pass）と向きが逆。核を保ち、データフロー図でも問いと答えは 2 本の流れに分ける（段 C の C1 の棚卸し）
+-	wiki-dfd	not_adopted		(a) 英語に固有: データ置き場の名前を複数の名詞にする指針（例 orders）。日本語には名詞の数の区別が無い（段 C の C1 の棚卸し）
+-	wiki-dfd	not_adopted		(g) 未検証: データフロー図の細部の指針（置き場を実装でなく論理の単位で描く、置き場から出る流れは読み出し・入る流れは書き込み、名前を特定の個人に依らない一般の名にする、他の模型〈ER 図・状態遷移図・データ辞書〉と食い違わない、最も下の段は処理の仕様が A4 1 枚ほどに収まるまで分ける、段の階層を見渡す図、置き場は最初に使う段とその下に描く）。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本のデータフロー図は 2 枚で段の階層も置き場の読み書きの区別も無く、判定できる要素が無い。処理の数の下限（3）は DOC-131 の adaptation_ja のとおり判定に使わない（段 C の C1 の棚卸し）
+-	wiki-state-diagram	not_adopted		(g) 未検証: 状態遷移図の細部の指針（終了の状態の二重丸、遷移に入力/出力を書く Mealy 型、状態に出力を書く Moore 型、出力を全部示す、1 枚に 1 種類の対象、状態が増えすぎる時の入れ子と直交の領域）。状態遷移図は P1 の例だけで、出力・入れ子の判定に使える要素が足りない（段 C の C1 の棚卸し）
+-	wiki-sequence-diagram	not_adopted		(g) 未検証: シーケンス図の細部の指針（系を 1 つの黒箱にする system sequence diagram、生存線の名前の書き方、処理している間の活性の箱、自分への呼び出し、消滅の X とその原因のメッセージ、図の外から来るメッセージ、並行・分岐・任意の区間〈combined fragment〉）。シーケンス図は F2 の 1 枚だけで、これらの要素が無い（段 C の C1 の棚卸し）
+-	wiki-timing-diagram	not_adopted		(g) 未検証: 時間の図で参加者ごとの区画を縦に並べる指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本の時間の図は参加者が 1 つで、区画を判定できない（段 C の C1 の棚卸し）
+-	mermaid-flowchart	not_adopted		(d) 文書でない対象: Mermaid の元の text を読みやすく書く指針（連結の書き方を使いすぎない）は、図の元データの書き方で、読み手が読む文書の決まりでない（段 C の C1 の棚卸し）
+-	mermaid-flowchart	not_adopted		(e) 範囲外（C2 に回す）: 動きで順序を見せる時も番号を表示し止まった状態で読めるようにする指針と、まとまりを畳んで外とのつながりだけを見せる指針は、HTML での表し方（動き・畳む操作）で、段 C の C2（雛形と検査）で扱う（段 C の C1 の棚卸し）
+-	mermaid-flowchart	not_adopted		(g) 未検証: 戻る線を線の型で見分ける指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本の戻る線は線の型を変えておらず、見分けの決まり（DOC-125 は矢印の先だけを見る）で判定した記録が無い。C2 の雛形で線の型を決める時に試す（段 C の C1 の棚卸し）
+-	mermaid-flowchart mermaid-state mermaid-sequence	not_adopted		(d) 文書でない対象: Mermaid の文書の構文の説明（形・線・向き・subgraph・style・click・設定・参加者・活性・note・loop/alt/par）は記法の構文で、描き方の指針でない。番号（sequenceNumbers）は DOC-133、代替テキスト（accTitle・accDescr）は核 DOC-27（段 C の C1 の棚卸し）
+-	c4-code	not_adopted		(g) 未検証: コードの段の図の細部の指針（話に要る属性とメソッドだけを残す、1 枚の範囲は部品 1 つ、長く保つ文書には載せない〈IDE でその都度起こせる〉）。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本のコードの段の図（F1・F6 の実装の段）はクラス図でなく判定の条件の図で、属性とメソッドの要素が無い。長く保つ文書に載せない所は DOC-139 の「道具で起こす」と同じ向き（段 C の C1 の棚卸し）
+-	dd-semantic-patterns	not_adopted		(g) 未検証: 意味の型ごとの要る部品と避ける形（待ち行列〈順のある slot と数、容量を箱の大きさだけで示さない、線を追える前にまとめない、飾りの積み上げ〉・段と欄〈一貫した slot の格子、位置だけで slot の意味を示さない〉・入力から記録〈代表の文から欄への出所〉・評価の 2 本の比較〈同じ順の規則、最初に分かれる所の印、飛ばしたと届かなかったを分ける〉・信頼の境界〈名前の付いた境界、禁じた入口は境界で止める、秘密と身元を書く、迂回の道〉・統制の一覧〈統制する所ごとの群、願いと実際の統制を分ける〉・防御の層〈層の間の残る危険、面積だけで示さない、最後の層で危険 0 と見せない、監査を防止と見せない〉・木の分解〈ICOM の箱、兄弟の間の入出力の線、動詞の句の名前〉・段の地図〈主の段の横の軸、割り込みと終わりの帯、生存線を段に見せない、要求と応答はシーケンス図へ〉）と、図を描く前に型を選ぶ指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本にこれらの型の図が無い。色だけに頼らないことは核 DOC-28、量の単位は DOC-136、出所は DOC-138（段 C の C1 の棚卸し）
+-	dd-semantic-patterns	not_adopted		(e) 範囲外（C2 に回す）: 止まった 1 枚（印刷・動きを止めた表示）でラベルと結果を全部読めるようにし、事実を hover の中に隠さない指針は、HTML での表し方（動き・hover）で、段 C の C2 で扱う（段 C の C1 の棚卸し）
+-	dd-adr-0005	not_adopted		(e) 範囲外（C2 に回す）: 描画した形の決まり（線のラベルが箱に隠れない、線が端点でない箱の裏を通らない、ラベルと自分の線の間をあける）と、描画しないと見えない欠陥を描画で確かめる指針は、検査 script と見た目の確かめ（references/browser-check.md）の受け持ちで、段 C の C2 で扱う（段 C の C1 の棚卸し）
+-	dd-adr-0005	not_adopted		(d) 文書でない対象: 決まりを検査する script に、両極（落ちるべき例と通るべき例）の試験を持たせる指針は、検査 script の試験の作り方で、文書の決まりでない。この repo では single-session-tdd の試験の決まりが受け持つ（段 C の C1 の棚卸し）
+-	ln25-skill	not_adopted		(b) 既存の観点と逆: 既存の文脈で足りる時は前提の全体図を作らない指針は、核 DOC-07（全体像を先に 1 枚で示す）と向きが逆。核を保つ（段 C の C1 の棚卸し）
+-	ln25-skill	not_adopted		(g) 未検証: 改訂の差分を読めるように、図の要素に安定した識別子と短い表示名を付ける指針。目的は核 DOC-38（図の元を版管理しレビューの対象にする）と同じだが、DOC-38 は識別子の決まりを持たない。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本は改訂の前後の版を持たず、判定できる要素が無い（段 C の C1 の棚卸し）
+-	ln25-skill	not_adopted		(b) 既存の観点と同じ: 1 つの図に抽象度を混ぜない指針は、核 DOC-15（静的な構造・動き・配置を分ける）・DOC-17（1 枚の情報量）と、DOC-135（問いに答える段を選ぶ）と同じ向き（段 C の C1 の棚卸し）
+-	ln25-skill	not_adopted		(g) 未検証: 根拠どうしが食い違う時に、図の中で黙って解かず、食い違いを見せる指針。核 DOC-35（推定を区別する）は根拠の食い違いを扱わない。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本に食い違う根拠を描いた図が無く、判定できる要素が無い（段 C の C1 の棚卸し）
+-	ln25-skill	not_adopted		(e) 範囲外（C2 に回す）: 構文の検査は描画の証拠でない（描画して確かめる）指針は、見た目の確かめ（references/browser-check.md、SKILL.md の手順 8-2）の受け持ちで、段 C の C2 で扱う（段 C の C1 の棚卸し）
+-	ln25-skill	not_adopted		(g) 未検証: 今の形・目標の形・移る途中の図を見分けて示す指針と、安全・個人情報・所在に関わる時に data-flow か信頼の境界の図を作る指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本に目標の形の図と信頼の境界の図が無い（段 C の C1 の棚卸し）
+-	excalidraw-skill	not_adopted		(b) 既存の観点と逆: 1 枚に要約の流れ・区画・区画の中の詳細の段を持たせる考え方（excalidraw-skill の Multi-Zoom。license の表示が無いので考え方だけを書く）は、SKILL.md の手順 4 と核 DOC-15・17（1 枚に 1 つの抽象度）と向きが逆。この skill は段ごとにタブを分ける（段 C の C1 の棚卸し）
+-	-	not_adopted		(b) 既存の観点と同じ: 概念図の密度の基準（ノードの数で分ける）を実装の段の図にそのまま当てない、という運用の判断（出典の無い判断）は、核 DOC-17（1 枚の情報量の目安）の範囲の運用で、新しい指針でない（段 C の C1 の棚卸し）
