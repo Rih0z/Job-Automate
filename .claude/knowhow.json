@@ -368,7 +368,7 @@
       "id": "KH-0022",
       "added": "2026-12-04",
       "source": "user",
-      "statement": "このリポジトリの文書（docs/ と、入口に並べる上の階の README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理する。作る前に入口で同じ目的の文書を探し、作ったら同じ変更で site.json に登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（手順と候補の扱いは docs-portal-html の手順 C）。",
+      "statement": "このリポジトリの文書（docs/ と、入口に並べる上の階の README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理する。作る前に入口で同じ目的の文書を探し、作ったら同じ変更で site.json に登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（手順と候補の扱いは docs-portal-html の手順 C）。 説明の文書（更新が稀な読み物）は md を作らず入口のページ（docs/pages/*.json）で書き、更新の多い一覧・記録・計画の正本と移植用のキットは md のまま links に載せる（2026-12-04、利用者の依頼「不要な md を消して HTML に統合し直して」による）。",
       "why": "利用者の指示（2026-12-04。原文は端末ローカルの session の台帳と CR-106 の requests）の要旨: 統一された決まり無しに Markdown を作ると、似た文書が増え、更新されない文書が残り、何をどこで見ればよいか分からなくなる。統一された index.html を基盤にした docs の管理の方法を確立したい。入口を作っただけでは、次に文書を足す人（AI）が登録しないので、決まりにする（CR-106）。",
       "reflect_to": [
         {

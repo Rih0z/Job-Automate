@@ -3,7 +3,8 @@
   "date": "2026-12-04",
   "output_dir": ".",
   "pages": [
-    "pages/guide.json"
+    "pages/guide.json",
+    "pages/design-philosophy.json"
   ],
   "lead": {
     "text": "初めての人は、まず「docs の歩き方と管理の決まり」を読む。文書を足す・片付ける時の決まりもここにある。",
@@ -72,14 +73,6 @@
       "title": "エージェント分離の決まり",
       "href": "../AGENTS.md",
       "summary": "実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。",
-      "status": "final",
-      "group": "rules",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "設計思想",
-      "href": "design-philosophy.md",
-      "summary": "作成のプロンプトは目標と制約と品質の基準だけを示し、手順は任せるという、このプロンプト集の考え方。",
       "status": "final",
       "group": "rules",
       "reviewed": "2026-12-04"

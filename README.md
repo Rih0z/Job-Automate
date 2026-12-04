@@ -22,7 +22,7 @@ Job-Automate/
 
 ## ドキュメント
 
-文書の一覧・分野・読む順は入口 [docs/index.html](docs/index.html)（正本 [docs/site.json](docs/site.json)。GitHub の画面では site.json を読む）にある。文書を足す・直す・片付ける時の決まりも、入口の「docs の歩き方と管理の決まり」（[docs/pages/guide.json](docs/pages/guide.json)）にある。
+文書の一覧・分野・読む順は入口 [docs/index.html](docs/index.html)（正本 [docs/site.json](docs/site.json)。GitHub の画面では site.json を読む）にある。文書を足す・直す・片付ける時の決まりも、入口の「docs の歩き方と管理の決まり」（[docs/pages/guide.json](docs/pages/guide.json)）にある。GitHub の画面では HTML が整形されずに出るので、入口のページになった文書は docs/pages/*.json を読む（本文が節ごとに入っている）。
 
 ## 不具合の報告
 

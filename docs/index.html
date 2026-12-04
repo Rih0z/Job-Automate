@@ -55,7 +55,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="guide.html">docs の歩き方と管理の決まり</a></td><td>このリポジトリの文書を、何をどこで見ればよいかと、文書を足す・直す・片付ける時の決まりをまとめる。入口に載っていない文書は、正式な文書として扱わない。</td><td>確認中</td></tr><tr><td><a href="../README.md">README（リポジトリの概要）</a></td><td>このリポジトリの目的、ディレクトリの構成、skill を変えた時のレビューの決まりを示す。</td><td>確定</td></tr><tr><td><a href="skills-index.md">skill の索引</a></td><td>使える skill とコマンドを、何をするかの 1 行つきで並べる。</td><td>確定</td></tr><tr><td><a href="../workflows/README.md">業務ワークフローの一覧</a></td><td>プロンプトを業務の流れごとに束ねた workflows/ の考え方と一覧。</td><td>確定</td></tr></tbody></table></div>
 <h3 id="grp-rules">決まりと仕組み</h3>
 <p class="muted">Claude Code が毎回読み込む決まりと、その背景の考え方。</p>
-<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="../CLAUDE.md">Claude Code への指示（CLAUDE.md）</a></td><td>Claude Code が毎回読み込む決まり。公開の範囲、応答の決まり、作り方の基本、各種の作業の決まりを持つ。</td><td>確定</td></tr><tr><td><a href="../AGENTS.md">エージェント分離の決まり</a></td><td>実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。</td><td>確定</td></tr><tr><td><a href="design-philosophy.md">設計思想</a></td><td>作成のプロンプトは目標と制約と品質の基準だけを示し、手順は任せるという、このプロンプト集の考え方。</td><td>確定</td></tr></tbody></table></div>
+<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="design-philosophy.html">このプロンプト集の設計思想</a></td><td>作成のプロンプトは目標と制約と品質の基準だけを示し、手順は任せるという、このプロンプト集の考え方。価値の中心はレビューのプロンプトに置く。</td><td>確定</td></tr><tr><td><a href="../CLAUDE.md">Claude Code への指示（CLAUDE.md）</a></td><td>Claude Code が毎回読み込む決まり。公開の範囲、応答の決まり、作り方の基本、各種の作業の決まりを持つ。</td><td>確定</td></tr><tr><td><a href="../AGENTS.md">エージェント分離の決まり</a></td><td>実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。</td><td>確定</td></tr></tbody></table></div>
 <h3 id="grp-kits">作業の手引き（キット）</h3>
 <p class="muted">成果物の種類ごとの作り方。他のプロジェクトへ入れる手順も各キットにある。</p>
 <div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="setup-guide.md">セットアップガイド</a></td><td>このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素と著者の好みの要素の選び方を含む。</td><td>確定</td></tr><tr><td><a href="slide-creation-kit.md">資料作成キット</a></td><td>スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。</td><td>確定</td></tr><tr><td><a href="article-html-kit.md">記事の生成キット</a></td><td>記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。</td><td>確定</td></tr><tr><td><a href="architecture-doc-kit.md">アーキテクチャ文書キット</a></td><td>部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。</td><td>確認中</td></tr><tr><td><a href="docs-portal-kit.md">docs の型キット</a></td><td>この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。</td><td>確認中</td></tr></tbody></table></div>
@@ -68,6 +68,16 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="tab-glossary" data-portal-panel>
 <h2>用語集</h2>
 <div class="lv-filter lv-ui">難易度で絞る: <button type="button" data-lvf="">すべて</button><button type="button" data-lvf="basic">基礎</button><button type="button" data-lvf="product">製品名</button><button type="button" data-lvf="expert">専門</button></div>
+<div class="gl-item" id="g-141a92417f" data-level="basic">
+<h3>AI</h3>
+<p class="muted">artificial intelligence</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
+<p>人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。</p><p class="muted">定義のあるページ: <a href="design-philosophy.html#g-141a92417f">このプロンプト集の設計思想</a></p>
+</div>
+<div class="gl-item" id="g-5a4fe08359" data-level="basic">
+<h3>CI</h3>
+<p class="muted">continuous integration</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
+<p>継続的インテグレーション。変更を共有の場所へ入れるたびに、試験や検査を自動で走らせる仕組み。</p><p class="muted">定義のあるページ: <a href="design-philosophy.html#g-5a4fe08359">このプロンプト集の設計思想</a></p>
+</div>
 <div class="gl-item" id="g-0a4ca4ce7e" data-level="basic">
 <h3>harness</h3>
 <p><span class="tag lv-ui">難易度: 基礎</span><span class="muted">事実確認 済（確認者（別エージェント）・2026-12-04）</span></p>
