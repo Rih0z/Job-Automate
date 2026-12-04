@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.5-local] 追記 - 2026-12-04
+
+- review-skill の指摘で 3 か所を直した。architecture-diagram-docs の無いリポジトリへ移すと `test_basis_ids_exist` が落ちたので、basis の実在を確かめられない時は skip にした。試験の docstring から skill の外の設計ファイルへの参照を外した。`SKILL.md` の終了コード 2 に想定外の例外を足した。
+
 ## [0.2.5-local] - 2026-12-04
 
 - 冗長の機械の検査 `scripts/check_concision.py` と型 `criteria/concision.json`（言い回し CN-01〜05、技術文書だけの 1 文 100 字超え LN-01）、試験 `scripts/test_check_concision.py` を足した（CR-78 の段 D）。出力は採点の reduction 軸の証拠になる候補で、合否を決めない。短い文の連続と箇条は候補に出さない（Google の短文・箇条の勧めと、この skill の短文・箇条の減点がぶつからないように）。根拠は architecture-diagram-docs の doc-practices.json の DOC-57・60・63・65。`SKILL.md` の「採点」に手順を 1 段落、`references/tech-writing.md` の「冗長の排除」と上書き表の 9 の行に 1 文ずつ足した。上流の本文は変えていない。

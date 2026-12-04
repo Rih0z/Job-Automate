@@ -2,8 +2,7 @@
 """check_concision.py（冗長の機械の検査）の試験（標準ライブラリ unittest。Python 3.8 の構文で読める）。
 
 実行: python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py（repo のルートから）
-正本 = .tmp/plans/2026-12-04-doc-d-concision-check-design.md の 3〜7 節（CR-78 の段 D）。期待は設計の表と
-concision.json の例文から手で決めた。basis の確かめ（basis_problems）は本番の検査が使わないので、この file に置く。
+期待は concision.json の例文と SKILL.md の「採点」の節の決まりから手で決めた。basis の確かめ（basis_problems）は本番の検査が使わないので、この file に置く。
 """
 import contextlib
 import importlib.util
@@ -383,7 +382,8 @@ class ConcisionTest(unittest.TestCase):
     def test_basis_ids_exist(self):
         errors, skip = basis_problems(self.need_rules(), REPO_ROOT)
         self.assertEqual(errors, [])
-        self.assertIsNone(skip)
+        if skip:
+            self.skipTest(skip)  # architecture-diagram-docs の無いリポジトリへ移した時（分岐は次の試験で確かめる）
 
     def test_basis_problems_branches(self):
         good = {"patterns": [{"id": "CN-01", "basis": ["DOC-65"]}], "length_rule": {"id": "LN-01", "basis": ["DOC-57"]}}
