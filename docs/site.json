@@ -12,6 +12,7 @@
     "pages/architecture-doc-kit.json",
     "pages/docs-portal-kit.json",
     "pages/roadmap.json",
+    "pages/changelog.json",
     "pages/glossary-review.json"
   ],
   "lead": {
@@ -91,14 +92,6 @@
       "summary": "上の課題の票の中の作業の段取り。課題どうしの順は改善ロードマップに従う。",
       "status": "review",
       "group": "plans",
-      "reviewed": "2026-12-04"
-    },
-    {
-      "title": "変更履歴",
-      "href": "CHANGELOG.md",
-      "summary": "決まりと skill への変更を、日付つきの 1 行で記録する。",
-      "status": "final",
-      "group": "records",
       "reviewed": "2026-12-04"
     }
   ],

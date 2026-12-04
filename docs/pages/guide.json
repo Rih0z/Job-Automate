@@ -65,7 +65,7 @@
           "type": "ol",
           "items": [
             "入口の一覧で、同じ目的の文書が無いかを探す。あれば、その文書に節を足す",
-            "無ければ作る。<code>docs/</code> に md は作らず、説明・一覧・記録・計画の正本・キットのどれも <code>docs/pages/</code> にページ（page.json）を作って <code>docs/site.json</code> の pages に足す。同じ変更で、分野（group）・1 行の要約・状態・最後に確かめた日（reviewed）をつける。一覧や記録に 1 行足す時は、その page.json の該当の表か箇条書きに足す（今ある md は順にページへ移している）",
+            "無ければ作る。<code>docs/</code> に md は作らず、説明・一覧・記録・計画の正本・キットのどれも <code>docs/pages/</code> にページ（page.json）を作って <code>docs/site.json</code> の pages に足す。同じ変更で、分野（group）・1 行の要約・状態・最後に確かめた日（reviewed）をつける。一覧や記録に 1 行足す時は、その page.json の該当の表か箇条書きに足す",
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py check docs/site.json</code> と <code>render</code> を実行し、生成した入口も一緒に commit する"
           ]
         }

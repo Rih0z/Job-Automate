@@ -118,12 +118,12 @@
             "<strong>行の要否判定 / Include・Exclude 判定</strong>: 各セクション候補に Anthropic 公式の判定基準（「削除したらClaudeが間違えるか」を問い、コードを読めば分かることは書かない・推測で誤動作しうる手順だけ残す 等）を適用してから採用する",
             "<strong>Adversarial review step</strong>: 生成した <code>CLAUDE.md</code>・skills・hooks を、生成した本人と会話履歴を共有しない別エージェントに構造化データ基準で採点させ、全項目合格するまで再生成する（自己レビュー不可の具体形）",
             "<strong>数値目標の単一 SoT 化</strong>: カバレッジ%・合格率等の数値目標は、それを実際に強制する設定ファイル（CI 閾値・validator 定数等）のみを SoT とし、<code>CLAUDE.md</code> や docs へ数値を重複記載しない",
-            "<strong>変更履歴の一元化</strong>: harness への変更は <code>CHANGELOG.md</code> に1行で追記し、本文中に日付注記を散在させない（著者の運用嗜好。詳細: <a href=\"CHANGELOG.md\"><code>CHANGELOG.md</code></a>）"
+            "<strong>変更履歴の一元化</strong>: harness への変更は <code>CHANGELOG.md</code> に1行で追記し、本文中に日付注記を散在させない（著者の運用嗜好。詳細: <a href=\"changelog.html\"><code>CHANGELOG.md</code></a>）"
           ]
         },
         {
           "type": "p",
-          "html": "変更履歴は <a href=\"CHANGELOG.md\"><code>CHANGELOG.md</code></a> を参照。"
+          "html": "変更履歴は <a href=\"changelog.html\"><code>CHANGELOG.md</code></a> を参照。"
         }
       ]
     }
