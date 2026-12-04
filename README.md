@@ -14,7 +14,7 @@ skill を作成・変更したときの別エージェントレビュー（`/rev
 Job-Automate/
 ├── .claude/skills/    Claude Code Skills（自動検出）
 ├── workflows/         業務ワークフロー単位のハーネス（詳細: workflows/README.md）
-├── docs/              このリポジトリ自身のドキュメント（下表）
+├── docs/              このリポジトリ自身のドキュメント（入口は docs/index.html）
 ├── archive/           現行ワークフロー非採用の旧プロンプト（履歴参照用）
 ├── AGENTS.md          エージェント分離アーキテクチャ
 └── CLAUDE.md          Claude Code 向けリファレンスマニュアル
@@ -22,19 +22,7 @@ Job-Automate/
 
 ## ドキュメント
 
-| ファイル | 何が書いてあるか |
-|---|---|
-| [docs/setup-guide.md](docs/setup-guide.md) | 別プロジェクトへの移植手順・品質の保証範囲・検証と再同期 |
-| [docs/skills-index.md](docs/skills-index.md) | 同梱スラッシュコマンド／Skills の一覧、移植時にサンプル扱いになるものの区別 |
-| [docs/slide-creation-kit.md](docs/slide-creation-kit.md) | 資料作成キット: PowerPoint を構成決定 → 作成 → 別エージェントの点検（分かりやすさ・日本語）の順で作る流れ、点数の決め方、他プロジェクトへの入れ方 |
-| [docs/architecture-doc-kit.md](docs/architecture-doc-kit.md) | アーキテクチャ文書キット: 概要文書と構成図・データフロー図・フローチャート・設計の決定の図を 1 概念 1 枚の HTML で作り、出典つきの観点 JSON と検査 script で確かめる流れ（`architecture-diagram-docs` skill） |
-| [docs/docs-portal-kit.md](docs/docs-portal-kit.md) | docs の型キット（著者の好み）: 入口の index.html とタブのページと用語解説を JSON から作り、用語の事実確認を記録する流れ、他プロジェクトへの入れ方 |
-| [docs/article-html-kit.md](docs/article-html-kit.md) | 記事 HTML キット: 記事の HTML を JSON（正本）から決定的に作り、修正の依頼は指摘台帳に記録して JSON に反映し、全件反映後に作り直す流れ、他プロジェクトへの入れ方 |
-| [docs/design-philosophy.md](docs/design-philosophy.md) | 作成/レビュープロンプトの設計思想、ハーネス自体の組み立て方 |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | 変更履歴 |
-| [workflows/README.md](workflows/README.md) | 業務ワークフロー（プロンプト本体）の一覧・追加手順 |
-| [CLAUDE.md](CLAUDE.md) | Claude Code 向けリファレンスマニュアル。アップロードポリシー・応答ルールもここ |
-| [AGENTS.md](AGENTS.md) | エージェント分離アーキテクチャ（レビューの客観性確保） |
+文書の一覧・分野・読む順は入口 [docs/index.html](docs/index.html)（正本 [docs/site.json](docs/site.json)。GitHub の画面では site.json を読む）にある。文書を足す・直す・片付ける時の決まりも、入口の「docs の歩き方と管理の決まり」（[docs/pages/guide.json](docs/pages/guide.json)）にある。
 
 ## 不具合の報告
 
