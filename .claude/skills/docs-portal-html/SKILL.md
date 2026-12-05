@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "<site.json の path> [check | render | verify | stamp | conform | inventory]"
 metadata:
   provenance: author-preference
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -29,24 +29,31 @@ metadata:
 2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` か site の `glossary` に入れる。説明は 150 字以内・3 文以内。符号のような語は本文で `<code>` に入れるか、`exempt` に理由つきで入れる。
 3. `P check <site.json>` を ERROR 0 にする（終了コード 0）。WARN の「事実確認の記録が無い」は手順 5 で消える。
 4. `P render <site.json>`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、利用者が先にそのファイルを移すか消す。
-5. `P check --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp <site.json> --page <id> --term <語> --by <役割名> --at <YYYY-MM-DD> --evidence <記録の site.json からの相対 path>`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページの全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
+5. `P check <site.json> --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp <site.json> --page <id> --term <語> --by <役割名> --at <YYYY-MM-DD> --evidence <記録の site.json からの相対 path>`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページ（`--site` なら site）の全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
 6. `P check <site.json> --strict` が 0、`P render <site.json>`、`P verify <site.json>` が 0 になったら確定。
 
 ### B. 直す
 
-page.json を直して `P check` → `P render`。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。
+page.json を直して `P check <site.json>` → `P render <site.json>`。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify <site.json>` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。
 
 ### C. 文書を足す・片付ける（入口で一元管理する）
 
 入口に載っていない文書は正式な文書として扱わない。site.json に `groups`（分野。並びが読む順）と `inventory`（棚卸しの置き場）を書いておく。
 
 1. 文書を作る前に、入口の一覧で同じ目的の文書を探す。あれば、その文書に節を足す。
-2. 新しく作ったら、同じ変更で site.json の `links`（生成するならページ）に、`group`・1 行の要約・状態・`reviewed`（最後に内容を確かめた日）つきで登録し、`P check` → `P render` する。内容を確かめたら、中身を変えなくても `reviewed` を書き直す。
+2. 新しく作ったら、同じ変更で site.json の `links`（生成するならページ）に、`group`・1 行の要約・状態・`reviewed`（最後に内容を確かめた日）つきで登録し、`P check <site.json>` → `P render <site.json>` する。内容を確かめたら、中身を変えなくても `reviewed` を書き直す。
 3. 課題を終えた時と引継ぎの資料を作る前に `P inventory <site.json>` を回す。候補は 4 種類（leftover 作業の残りの名前・unlisted 入口に載らない文書・missing リンク先が無い行・stale 確かめた日が `stale_days` より古いか無い）。検査は何も消さない。
-4. 候補は完了報告に一覧で載せる（0 件なら「棚卸し 0 件」と 1 行書く）。入口に載せる・`ignore` に理由つきで足す（人が読む文書でない置き場）・`reviewed` を書き直す、は作業者が決めて行い、報告に書く。消す・移す・まとめるは破壊的な操作なので利用者の判断の項目にし、確認が無ければ何も消さない（既定は残す）。ページの中の古い記録を消すのも利用者の依頼か承認の後で、消す直前の commit を `git show <commit>:<path>` で読めると確かめ、そのコマンドをページに書く。例外: 自分の変更で名前を変えたか消したページの古い生成物（render の DP-31 の WARN に出る、生成物の注記を持つ HTML）は、作業者が同じ変更で消す。正本の JSON か git の版から作り直せ・戻せるので破壊的・不可逆な操作に当たらず、消さないと verify が ERROR のまま進めないため。
-5. ページの名前を変えるのは作業者が行い、消す・移すのは利用者の承認の後に行う。名前を変える時は page.json の `id`（出力の HTML の名前を決める）とファイル名と site.json の `pages` を一緒に変える。古い名前（`<id>.html`・`pages/<id>.json`・節の見出し）をリポジトリ全体で grep し（入口の links と lead・各ページの href と用語の記録の evidence・プロジェクトの指示文書・skill の参照を含む）、同じ変更で全部張り替え、ページを消す時は `pages/<id>.json` も消す（pages から外した page.json の残りはどの検査も見つけない）。`P check --strict` → `P render` の順に行う。render の「古い生成物（消すのは人）」は、生成器が消さないという意味で、誰が消すかは手順 C の 4 による。最後に `P verify` を 0 にし、`P inventory` で自分の変更で出た候補を 0 にする（それ以外の候補は手順 C の 4 のとおり報告に載せる）。
+4. 候補は完了報告に一覧で載せる（0 件なら「棚卸し 0 件」と 1 行書く）。
+   - 入口に載せる・`ignore` に理由つきで足す（人が読む文書でない置き場）・`reviewed` を書き直す、は作業者が決めて行い、報告に書く。
+   - 消す・移す・まとめるは破壊的な操作なので利用者の判断の項目にし、確認が無ければ何も消さない（既定は残す）。ページの中の古い記録を消すのも利用者の依頼か承認の後で、消す直前の commit を `git show <commit>:<path>` で読めると確かめ、そのコマンドをページに書く。
+   - 例外: 自分の変更で名前を変えたか消したページの古い生成物（render の DP-31 の WARN に出る、生成物の注記を持つ HTML）は、作業者が同じ変更で消す。正本の JSON か git の版から作り直せ・戻せるので破壊的・不可逆な操作に当たらず、消さないと verify が ERROR のまま進めないため。
+5. ページの名前を変えるのは作業者が行い、消す・移すのは利用者の承認の後に行う。
+   - 名前を変える時は page.json の `id`（出力の HTML の名前を決める）とファイル名と site.json の `pages` を一緒に変える。
+   - 古い名前（`<id>.html`・`pages/<id>.json`・節の見出し）をリポジトリ全体で grep し（入口の links と lead・各ページの href と用語の記録の evidence・プロジェクトの指示文書・skill の参照を含む）、同じ変更で全部張り替える。ページを消す時は `pages/<id>.json` も消す（inventory の既定の拡張子〈.md・.html〉では、pages から外した page.json の残りは見つからない）。
+   - `P check <site.json> --strict` → `P render <site.json>` の順に行う。render の「古い生成物（消すのは人）」は、生成器が消さないという意味で、誰が消すかは手順 C の 4 による。
+   - 最後に `P verify <site.json>` を 0 にし、`P inventory <site.json>` で自分の変更で出た候補を 0 にする（それ以外の候補は手順 C の 4 のとおり報告に載せる）。
 
-日付は `--today YYYY-MM-DD` で固定できる（試験と、記録を再現する時に使う。省くと今日）。
+inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記録を再現する時に使う。省くと今日）。
 
 `inventory` の終了コード 1 は、「check の ERROR で候補を出していない」（最後の行が `ERROR n / WARN m`）と「候補がある」（最後の行が `CANDIDATE n`）の両方に使う。区別は最後の行で行う。
 
@@ -64,4 +71,4 @@ page.json を直して `P check` → `P render`。説明を直した語は記録
 
 ## 例
 
-ユーザー「この docs の書き方の型で、手順書を 3 本まとめた入口を作って」 → 手順 A で site.json と 3 つの page.json を書き、check → render → 別エージェントの用語の確認と stamp → check --strict → verify。報告に出力の index.html の path と、確認済の語の数を書く。
+ユーザー「この docs の書き方の型で、手順書を 3 本まとめた入口を作って」 → 手順 A で site.json と 3 つの page.json を書き、check → render → check --strict の WARN に出た語を別エージェントが確認 → 可の語だけを --term で stamp → render し直す → check --strict → verify。報告に出力の index.html の path と、確認済の語の数を書く。

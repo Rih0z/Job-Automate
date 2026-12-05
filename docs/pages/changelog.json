@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-05</strong>: <code>docs-portal-html</code> 1.1.3。端末ローカルの対象の session のレビューの指摘で、手順のコマンドに抜けていた site の引数を足し（書いたとおりに打つと exit 2 だった）、例の流れを確認済みの語だけを stamp する形に直し、手順 C の 4・5 を箇条に分けた（<code>CR-106</code>）。",
             "<strong>12-05</strong>: docs の整備の決まりの 5 か所（<code>CLAUDE.md</code>・<code>KH-0022</code>・<code>docs/pages/guide.json</code>・キットの貼る断片・<code>docs-portal-html</code> の手順 C）を、別エージェントのレビューの指摘で揃えた。guide に用語の確認と stamp の手順、消す・名前を変える手順、決まりの対象の範囲を足し、棚卸しの候補の扱い（作業者が行う所と利用者が決める所）を揃えた。記録と stamp は確認者の判定のとおりに作成者が行う（<code>docs-portal-html</code> 1.1.1）。<code>CLAUDE.md</code> の skill を足す時の追記先を <code>docs/pages/skills-index.json</code> に直した（<code>CR-106</code>）。 続けて再レビューの指摘で、用語の記録を確認済みの語だけを <code>--term</code> で行う形にし、ページを消す時の page.json の扱い・名前を変える時の <code>id</code> と render の順・キットを出力先と同じ所へ入れる時の扱いを足した（<code>docs-portal-html</code> 1.1.2）。 キットを出力先と同じ所へ入れる時の扱いは、由来台帳のキット 4 要素の note にも書いた（<code>agent-harness-bootstrap</code> 1.8.15）。",
             "<strong>12-04</strong>: 変更履歴を md から入口のページ（<code>docs/pages/changelog.json</code>）へ移して md を消し、2026-10 以前の節を消した（<code>git show 27ea817:docs/CHANGELOG.md</code> で読める）。これで <code>docs/</code> の md は 0 本になり、<code>KH-0022</code> から移行中の文を外した（<code>CR-106</code> の段 4）。",
             "<strong>12-04</strong>: 改善ロードマップを md から入口のページ（<code>docs/pages/roadmap.json</code>、表示は <code>docs/roadmap.html</code>）へ移して md を消した。<code>KH-0016</code>・<code>CLAUDE.md</code>・<code>CR</code> の plan の欄（66 件）・issue/ の票 8 件の写しの path を直した（<code>CR-106</code> の段 3）。",
