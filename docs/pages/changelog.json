@@ -27,7 +27,7 @@
         },
         {
           "type": "p",
-          "html": "harness（<code>CLAUDE.md</code> / <code>.claude/rules/</code> / <code>.claude/skills/</code>）への変更を、日付付きの1行で記録する。本文中に「(<code>2026-09-XX</code> 追加)」のような日付注記を散在させる代わりに、変更履歴はここに一元化する。この運用自体は Anthropic 公式ベストプラクティスに直接の根拠を持たない、著者の運用嗜好（<code>changelog-practice</code>、<code>provenance.json</code> 登録）。"
+          "html": "harness（<code>CLAUDE.md</code> / <code>.claude/knowhow.json</code> / <code>.claude/skills/</code>）への変更を、日付付きの1行で記録する。本文中に「(<code>2026-09-XX</code> 追加)」のような日付注記を散在させる代わりに、変更履歴はここに一元化する。この運用自体は Anthropic 公式ベストプラクティスに直接の根拠を持たない、著者の運用嗜好（<code>changelog-practice</code>、<code>provenance.json</code> 登録）。"
         },
         {
           "type": "p",
