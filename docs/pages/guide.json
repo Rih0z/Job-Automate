@@ -70,9 +70,9 @@
           "items": [
             "入口の一覧で、同じ目的の文書が無いかを探す。あれば、その文書に節を足す",
             "無ければ作る。<code>docs/</code> に md は作らず、説明・一覧・記録・計画の正本・キットのどれも <code>docs/pages/</code> にページ（page.json）を作り、<code>docs/site.json</code> の pages に足す。分野・1 行の要約・状態・最後に確かめた日は、ページなら page.json の group・summary・status・reviewed に、既存の文書なら site.json の links の行に書く",
-            "本文の略語（大文字 2 字以上）は、ページの glossary に入れる。<code>CR-xx</code>・<code>KH-xxxx</code>・ファイル名のような符号は <code>&lt;code&gt;</code> に入れる（どちらも無いと検査の <code>DP-22</code> で止まる）",
-            "新しく glossary に入れた語は、作成者と別のエージェント（readonly-reviewer）に事実確認を頼む。渡すのは page.json の path と、<code>.claude/skills/docs-portal-html/criteria/portal-pattern.json</code> の <code>DP-20</code>・<code>DP-23</code> だけ。確認者は語ごとの判定と根拠を返す",
-            "作成者が、確認者の判定のとおりに <code>docs/pages/glossary-review.json</code> に節を足し、<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>stamp docs/site.json --page &lt;id&gt; --all-terms --by \"確認者（別エージェント）\" --at &lt;日付&gt; --evidence pages/glossary-review.json</code> で記録する。判定を作成者が作らない",
+            "本文の略語（大文字 2 字以上）は、そのページの glossary に入れる（複数のページで使う語は <code>docs/site.json</code> の glossary に入れる）。<code>CR-xx</code>・<code>KH-xxxx</code>・ファイル名のような符号は <code>&lt;code&gt;</code> に入れる（どちらも無いと検査の <code>DP-22</code> で止まる）",
+            "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>check docs/site.json --strict</code> の <code>WARN</code> に「記録が無い」「失効」と出た語を、作成者と別のエージェント（readonly-reviewer）に事実確認してもらう。渡すのは page.json（site の語なら site.json）の path と、<code>.claude/skills/docs-portal-html/criteria/portal-pattern.json</code> の <code>DP-20</code>・<code>DP-23</code>。確認者には、語ごとの判定と根拠に加えて、本文の中で用語解説に足りない語も挙げてもらう",
+            "作成者が、確認者の判定のとおりに <code>docs/pages/glossary-review.json</code> に節を足し、可の語だけを <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>stamp docs/site.json --page &lt;id&gt; --term &lt;語&gt; --by \"確認者（別エージェント）\" --at &lt;日付&gt; --evidence pages/glossary-review.json</code> で 1 語ずつ記録する（site の語は <code>--page</code> の代わりに <code>--site</code>。その回にページの全語を確認してもらった時だけ <code>--all-terms</code> を使ってよい）。不可の語は説明を直して確認を頼み直す。判定を作成者が作らない",
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code>・<code>render docs/site.json</code>・<code>verify docs/site.json</code> がどれも 0 になってから、page.json と生成した <code>HTML</code> を一緒に commit する"
           ]
         },
@@ -92,21 +92,26 @@
         },
         {
           "type": "p",
-          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。候補は完了報告に一覧で載せ、0 件なら「棚卸し 0 件」と書く。入口に載せる・理由つきで ignore に足す・reviewed を書き直すは作業者が行って報告に書く。消す・移す・まとめるは利用者の判断の項目にし、確認が無ければ残す。古い記録を消した時は、読める git の版（<code>git show &lt;commit&gt;:&lt;path&gt;</code>）をそのページに書く。"
+          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。候補は完了報告に一覧で載せ、0 件なら「棚卸し 0 件」と書く。入口に載せる・理由つきで ignore に足す・reviewed を書き直すは作業者が行って報告に書く。文書やページを消す・移す・まとめる、ページの中の古い記録を消すのは、利用者の依頼か承認の後に行う（確認が無ければ残す）。古い記録を消した時は、消す直前の commit を引いて <code>git show &lt;commit&gt;:&lt;path&gt;</code> で読めることを確かめ、そのコマンドをそのページに書く。"
         }
       ]
     },
     {
       "id": "rename",
-      "heading": "消す・名前を変える・移す時",
+      "heading": "名前を変える・消す・移す時",
       "blocks": [
+        {
+          "type": "p",
+          "html": "名前を変えるだけなら作業者が行う。ページを消す・移す・まとめるのは、利用者の依頼か承認の後に行う。"
+        },
         {
           "type": "ol",
           "items": [
+            "名前を変える時は、page.json の <code>id</code> とファイル名（<code>pages/&lt;id&gt;.json</code>）と <code>docs/site.json</code> の pages を一緒に変える（生成する <code>HTML</code> の名前は <code>id</code> で決まる）",
             "古い名前（<code>&lt;id&gt;.html</code>・<code>pages/&lt;id&gt;.json</code>・節の見出し）をリポジトリ全体で grep する（例: <code>CLAUDE.md</code>・<code>AGENTS.md</code>・<code>README.md</code>・<code>workflows/</code>・<code>docs/site.json</code> の links と lead・<code>docs/pages/*.json</code> の href と evidence・<code>.claude/knowhow.json</code>・<code>.claude/skills/</code> の下〈<code>SKILL.md</code>・<code>provenance.json</code> の files[]・<code>compliance-status.json</code>〉・<code>issue/</code>）",
-            "見つかった参照を、同じ変更で全部張り替える",
-            "render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
-            "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code>・<code>verify docs/site.json</code>・<code>inventory docs/site.json</code> を 0 にする"
+            "見つかった参照を、同じ変更で全部張り替える。ページを消す時は、<code>pages/&lt;id&gt;.json</code> も同じ変更で消す（どの検査も、pages から外した page.json の残りを見つけない）",
+            "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code> → <code>render docs/site.json</code> の順に行う。render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
+            "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる"
           ]
         }
       ]

@@ -2,7 +2,7 @@
   "id": "docs-portal-kit",
   "title": "docs の型キット",
   "status": "review",
-  "reviewed": "2026-12-04",
+  "reviewed": "2026-12-05",
   "group": "kits",
   "summary": {
     "text": "この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。",
@@ -107,7 +107,7 @@
       "blocks": [
         {
           "type": "code",
-          "text": "作る:   site.json と page.json を書く → check → render\n確かめる: 別エージェントが用語を事実確認して判定を返す → 作成者が判定のとおりに記録と stamp → check --strict → verify\n直す:   page.json を直す → check → render（説明を直した語は確認をやり直す）\n足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render\n片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を完了報告に載せる。載せる・ignore（理由つき）・reviewed の書き直しは作業者、消す・移す・まとめるは利用者が決める\n消す・改名: 古い名前を全体で grep して同じ変更で張り替え、自分の変更で残った古い生成物は消す → check --strict → verify → inventory"
+          "text": "作る:   site.json と page.json を書く → check → render\n確かめる: 別エージェントが用語を事実確認して判定を返す → 作成者が判定のとおりに記録と stamp → check --strict → verify\n直す:   page.json を直す → check → render（説明を直した語は確認をやり直す）\n足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render\n片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を完了報告に載せる。載せる・ignore（理由つき）・reviewed の書き直しは作業者、消す・移す・まとめるは利用者が決める\n消す・改名: 古い名前を全体で grep して同じ変更で張り替える → check --strict → render → 自分の変更で残った古い生成物を消す → verify → inventory（消すのは利用者の承認の後）"
         },
         {
           "type": "ul",
@@ -197,6 +197,10 @@
         {
           "type": "p",
           "html": "コピーしたら Claude Code を起動し直します。依存は Python 3.8 以上だけです。試験は <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py</code> です。生成物を git で管理するなら、出力先に <code>*.html text eol=lf</code> の <code>.gitattributes</code> を置きます。"
+        },
+        {
+          "type": "p",
+          "html": "入れる先の出力先が、この文書を置くディレクトリと同じ（例: どちらも <code>docs/</code>）の時は、<code>docs/docs-portal-kit.html</code> を写さず、正本の <code>docs/pages/docs-portal-kit.json</code> を入れる先の pages に足して render します。生成物の注記を持つ <code>HTML</code> をそのまま写すと、render と verify が「今の site から作られない古い生成物」と判定し、下のルールの最後の項でキットを消すことになるためです。"
         }
       ]
     },
@@ -206,7 +210,7 @@
       "blocks": [
         {
           "type": "code",
-          "text": "## docs を作る・直すとき\n\n- docs は site.json と各ページの page.json を正本にし、`docs-portal-html` skill の生成器で入口の index.html とタブのページを作る（手順の詳細は docs/docs-portal-kit.html）\n- HTML を直接編集しない。直すのは JSON。生成済みの HTML を手で直したかは verify で確かめる\n- 用語解説は全語を、作成者と別のエージェントが事実確認してから確定にする。確認者は判定と根拠を返し、記録と stamp は作成者が判定のとおりに行う（判定を作成者が作らない）\n- 生成器を別に持つ docs は、その生成器の出力に conform を当てて型に合わせる\n- 文書を作る前に入口（index.html）で同じ目的の文書を探し、あればそこに足す。新しく作ったら、同じ変更で site.json に分野（group）・1 行の要約・状態・最後に確かめた日（reviewed）つきで登録する。入口に載らない文書は正式な文書として扱わない\n- 内容を確かめたら、中身を変えなくても reviewed（最後に確かめた日）を書き直す。一覧や記録に 1 行足す時も JSON に足して render し、JSON と HTML を一緒に commit する\n- 課題を終えた時と引継ぎの資料を作る前に `inventory` で棚卸しをし、候補（作業の残り・入口に無い文書・リンク切れ・古い文書）を完了報告に一覧で載せる（0 件なら「棚卸し 0 件」）。入口に載せる・理由つきで ignore に足す・reviewed の書き直しは作業者が行う。消す・移す・まとめるは利用者の確認の後。検査は消さない\n- ページの名前を変える・消す時は、古い名前をリポジトリ全体で grep して同じ変更で張り替え、自分の変更で残った古い生成物（render の DP-31 の WARN に出る HTML）は同じ変更で消す"
+          "text": "## docs を作る・直すとき\n\n- docs は site.json と各ページの page.json を正本にし、`docs-portal-html` skill の生成器で入口の index.html とタブのページを作る（手順の詳細は docs/docs-portal-kit.html）\n- HTML を直接編集しない。直すのは JSON。生成済みの HTML を手で直したかは verify で確かめる\n- 用語解説は全語を、作成者と別のエージェントが事実確認してから確定にする。確認者は判定と根拠（と、用語解説に足りない語）を返し、記録と stamp は作成者が判定のとおりに、可の語だけを `--term` で行う（判定を作成者が作らない。`--all-terms` はその回に全語を確認してもらった時だけ）\n- 生成器を別に持つ docs は、その生成器の出力に conform を当てて型に合わせる\n- 文書を作る前に入口（index.html）で同じ目的の文書を探し、あればそこに足す。新しく作ったら、同じ変更で site.json に分野（group）・1 行の要約・状態・最後に確かめた日（reviewed）つきで登録する。入口に載らない文書は正式な文書として扱わない\n- 内容を確かめたら、中身を変えなくても reviewed（最後に確かめた日）を書き直す。一覧や記録に 1 行足す時も JSON に足して render し、JSON と HTML を一緒に commit する\n- site.json に分野（`groups`）と棚卸しの置き場（`inventory` の `roots`）を書いておく。課題を終えた時と引継ぎの資料を作る前に `inventory` で棚卸しをし、候補（作業の残り・入口に無い文書・リンク切れ・古い文書）を完了報告に一覧で載せる（0 件なら「棚卸し 0 件」）。入口に載せる・理由つきで ignore に足す・reviewed の書き直しは作業者が行う。消す・移す・まとめるは利用者の確認の後。検査は消さない\n- ページの名前を変える時は page.json の `id` とファイル名と site.json の pages を一緒に変え、古い名前をリポジトリ全体で grep して同じ変更で張り替える。ページを消す・移すのは利用者の承認の後で、消す時は page.json も消す。check --strict → render の後、自分の変更で残った古い生成物（render の DP-31 の WARN に出る HTML）は同じ変更で消し、verify を 0 にする"
         }
       ]
     }

@@ -139,7 +139,7 @@ PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.h
 
 ## docs を入口とタブの形で作るとき
 
-docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認して記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（足す・消す・名前を変える手順と候補の扱いは docs/guide.html と同 skill の手順 C）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
+docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認し、その判定を作成者が記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/README と ROADMAP）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（足す・消す・名前を変える手順と候補の扱いは docs/guide.html と同 skill の手順 C）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
 
 ## モデルの選び方
 

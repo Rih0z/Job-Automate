@@ -364,7 +364,7 @@
       "id": "KH-0022",
       "added": "2026-12-04",
       "source": "user",
-      "statement": "このリポジトリの文書（docs/ と、入口に並べる上の階の README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理する。作る前に入口で同じ目的の文書を探し、作ったら同じ変更で site.json に登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（足す・消す・名前を変える手順と候補の扱いは docs/guide.html と docs-portal-html の手順 C）。 docs/ に md を新しく作らない。説明・一覧・記録・計画の正本・移植用のキットのどれも入口のページ（docs/pages/*.json）で書き、一覧や記録に 1 行足す時は page.json に足して render し、両方を commit する。",
+      "statement": "このリポジトリの文書（docs/ と、入口に並べる上の階の README・AGENTS・workflows/README・issue/README と ROADMAP）は入口 docs/index.html（正本 docs/site.json）で一元管理する。作る前に入口で同じ目的の文書を探し、作ったら同じ変更で site.json に登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（足す・消す・名前を変える手順と候補の扱いは docs/guide.html と docs-portal-html の手順 C）。 docs/ に md を新しく作らない。説明・一覧・記録・計画の正本・移植用のキットのどれも入口のページ（docs/pages/*.json）で書き、一覧や記録に 1 行足す時は page.json に足して render し、両方を commit する。",
       "why": "利用者の指示（2026-12-04。原文は端末ローカルの session の台帳と CR-106 の requests）の要旨: 統一された決まり無しに Markdown を作ると、似た文書が増え、更新されない文書が残り、何をどこで見ればよいか分からなくなる。統一された index.html を基盤にした docs の管理の方法を確立したい。入口を作っただけでは、次に文書を足す人（AI）が登録しないので、決まりにする（CR-106）。 docs/ の md は CR-106 ですべてページへ移した（2026-12-04、利用者の依頼「不要な md を消して HTML に統合し直して」「md は消して HTML に移して」による）。 2026-12-05 に、決まりの 5 か所（CLAUDE.md・この KH・docs/pages/guide.json・docs/pages/docs-portal-kit.json の貼る断片・docs-portal-html の手順 C）を別エージェントのレビューの指摘で揃え、用語の確認・消す・名前を変える手順を guide に足した。",
       "reflect_to": [
         {
