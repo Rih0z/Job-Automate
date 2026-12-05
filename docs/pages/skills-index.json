@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "note",
-          "html": "skill を足した時は、このページの正本 <code>docs/pages/skills-index.json</code> の表に足し、<code>build_portal.py render docs/site.json</code> をして、両方を commit する（生成した <code>HTML</code> は直接直さない）。"
+          "html": "直す時は、このページの正本 <code>docs/pages/skills-index.json</code> の表を直し、<code>CR-xx</code> などの符号は <code>&lt;code&gt;</code> に入れ、新しい略語は用語の確認を受ける（手順は <a href=\"guide.html\">docs の歩き方と管理の決まり</a> の「文書を足す時」）。生成した <code>HTML</code> は直接直さない。"
         },
         {
           "type": "p",

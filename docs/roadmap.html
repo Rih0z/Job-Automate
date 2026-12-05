@@ -55,7 +55,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <nav class="tabs subtabs" data-portal-subtabs><a href="#sec-s0" data-portal-subtab>はじめに</a><a href="#sec-s1" data-portal-subtab>次の一手</a><a href="#sec-s2" data-portal-subtab>順位の決め方</a><a href="#sec-s3" data-portal-subtab>工程</a><a href="#sec-s4" data-portal-subtab>順位表</a><a href="#sec-s5" data-portal-subtab>守る決まりと、ぶつかる所</a><a href="#sec-s6" data-portal-subtab>この計画の更新</a></nav>
 <section id="sec-s0" data-portal-subpanel>
 <h3>はじめに</h3>
-<p class="note">順位表を直す時は、このページの正本 <code>docs/pages/roadmap.json</code> の表の行を直し、<code>build_portal.py render docs/site.json</code> をして、両方を commit する（生成した <code>HTML</code> は直接直さない）。</p>
+<p class="note">直す時は、このページの正本 <code>docs/pages/roadmap.json</code> の表の行を直し、<code>CR-xx</code> などの符号は <code>&lt;code&gt;</code> に入れ、新しい略語は用語の確認を受ける（手順は <a href="guide.html">docs の歩き方と管理の決まり</a> の「文書を足す時」）。生成した <code>HTML</code> は直接直さない。</p>
 <p><a href="../README.md">← <code>README.md</code></a></p>
 <p>このリポジトリ（Job-Automate）の <a href="index.html#g-0a4ca4ce7e">harness</a>・<a href="index.html#g-34b33e00b1">skill</a>・カタログの改善課題のうち、進行中のもの全部を、工程に分けて通しの順位で並べた長期計画。課題の置き場は 2 つある（<a href="../.claude/skills/_shared/compliance-status.json">課題台帳 compliance-status.json の <code>CR</code></a> と <a href="../issue/README.md">issue/ の票</a>）。両方の課題を 1 つの順位表に載せ、各課題にはこの計画のパス（<code>docs/pages/roadmap.json</code>）と順位を書く。台帳では各 <code>CR</code> の <code>plan</code> と <code>plan_rank</code> の欄に、issue/ の票では先頭の「優先度」の次の行に書く。</p>
 <p><a href="../issue/ROADMAP.md"><code>issue/ROADMAP.md</code></a> の工程 A〜D は、issue/ の票の中の作業の段取りとして残す。課題どうしの順番は、この計画を正本とする（2 つの置き場を 1 つに寄せるかは <code>CR-77</code> で決める）。</p>

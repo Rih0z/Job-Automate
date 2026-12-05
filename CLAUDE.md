@@ -7,7 +7,7 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 
 プロンプトは成果物の種類ではなく**業務ワークフロー単位**で `workflows/<name>/` に束ねる（ハーネスの考え方は [workflows/README.md](workflows/README.md)）。Claude Code が自動検出する実行可能な Skills はリポジトリ直下 `.claude/skills/` に置く。
 
-**別プロジェクトのセットアップに使いたい場合 (2026-09-01)**: このリポジトリを対象プロジェクト直下の `.setup-automate/`（gitignore 対象）に clone し、その中で Claude Code を起動して「親ディレクトリ（`..`）をセットアップして」「ここのやり方を `<対象>` にも入れて」等、**目的が伝われば表現は問わない**旨をこの CLAUDE.md 自体が常時 context にロードされることで保証する（clone しただけで自動実行はされない — Claude Code は明示的な指示なしにファイルを実行しない設計のため、開始の一言だけは必要）。詳細手順は下記「他プロジェクトのセットアップ依頼への対応」節、配置・gitignore・再同期は [README.md](README.md) 冒頭「クイックスタート: 別プロジェクトへ移植する」に掲載。
+**別プロジェクトのセットアップに使いたい場合 (2026-09-01)**: このリポジトリを対象プロジェクト直下の `.setup-automate/`（gitignore 対象）に clone し、その中で Claude Code を起動して「親ディレクトリ（`..`）をセットアップして」「ここのやり方を `<対象>` にも入れて」等、**目的が伝われば表現は問わない**旨をこの CLAUDE.md 自体が常時 context にロードされることで保証する（clone しただけで自動実行はされない — Claude Code は明示的な指示なしにファイルを実行しない設計のため、開始の一言だけは必要）。詳細手順は下記「他プロジェクトのセットアップ依頼への対応」節、配置・gitignore・再同期は [docs/setup-guide.html](docs/setup-guide.html)（正本 docs/pages/setup-guide.json）に掲載。
 
 ---
 
@@ -39,7 +39,7 @@ session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者�
 
 バグ修正時: エラーメッセージが修正箇所を明確に示している単純な修正はそのまま直接修正する。依存関係や他ファイルとの整合確認が必要な修正は、着手前に対象が依存する workflow・skill・設定ファイルを洗い出し、その旨を明示する。複数ファイルにまたがる変更や設計判断を伴う複雑な修正は、実装に入る前に Plan Mode で依存関係の洗い出しと計画・レビューを行ってから着手する。洗い出した依存関係は、関連する `workflows/<name>/README.md` に一言残し、後から参照できるようにする。
 
-作業中に本題と別件の問題・改善点（バグ・逸脱・想定外の挙動を含む）に気づいたら、[README.md「ハーネスを組むループ」](README.md#ハーネスを組むループ--作成プロンプトも人間は書かない)の原則どおりその場で修正せず、何を見つけたかを応答で一言報告し、その場で `.tmp/discovery-log.md` に 1 行足す（後回しにすると長い作業の中で埋もれる）。
+作業中に本題と別件の問題・改善点（バグ・逸脱・想定外の挙動を含む）に気づいたら、[docs/design-philosophy.html](docs/design-philosophy.html)「ハーネス自体の組み立て方」の原則どおりその場で修正せず、何を見つけたかを応答で一言報告し、その場で `.tmp/discovery-log.md` に 1 行足す（後回しにすると長い作業の中で埋もれる）。
 
 - **書式**: 1 行 1 つの JSON。パスは `/` 区切りで書く（`\` は JSON のエスケープになり、行を読めなくする）。
   `{"ts": "<ISO8601日時>", "summary": "<気づいた内容を1文で>", "location": "<ファイル:行 または文脈>", "status": "queued"}`
@@ -56,7 +56,7 @@ session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者�
 
 ## レビュースキル一覧
 
-Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧（用途・評価軸）は [README.md](README.md)「Claude Code スラッシュコマンド／Skills」節に、エージェント分離の起動手順は [AGENTS.md](AGENTS.md) に集約されている（本ファイルでは重複記載しない）。個別の一覧は `.claude/skills/` を `ls` するか `/skills` コマンドで確認。Claude Code 以外（Claude.ai 等）で使う場合の元プロンプト直接貼り付けの対応表は README.md「レビュープロンプトの違い」表を参照。
+Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧（用途・評価軸）は [docs/skills-index.html](docs/skills-index.html)（正本 docs/pages/skills-index.json）に、エージェント分離の起動手順は [AGENTS.md](AGENTS.md) に集約されている（本ファイルでは重複記載しない）。個別の一覧は `.claude/skills/` を `ls` するか `/skills` コマンドで確認。
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
@@ -92,13 +92,13 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 1. `workflows/<workflow-name>/` を作成する
 2. 対応する作成プロンプト（`<対象>.md`）とレビュープロンプト（`review-<対象>.md`）をペアで管理する
 3. `workflows/<workflow-name>/README.md` に目的・使用順序・関連skills/commandsを書く
-4. `workflows/README.md` の一覧表と `README.md` のテーブルに追記する（この step の追記漏れは `.claude/skills/workflow-coverage-and-structure/SKILL.md` で機械検査できる、2026-09-02 追加）
+4. `workflows/README.md` の一覧表に追記する（この step の追記漏れは `.claude/skills/workflow-coverage-and-structure/SKILL.md` で機械検査できる、2026-09-02 追加）
 
 ### Claude Code プロジェクトスキルとして追加（推奨 — git 共有される）
 
 1. `.claude/skills/[skill-name]/SKILL.md` を作成する（YAML frontmatter 必須。`.claude/commands/*.md` の旧形式は使わない — commands は skills に統合済み）
 2. スキルを自己完結にする（他ワークフローのパスをハードコードしない）
-3. `README.md` のスキル一覧テーブルに追記する
+3. `docs/pages/skills-index.json` の表に足して render する（手順は docs/guide.html「文書を足す時」）
 4. 詳細な評価基準は該当ワークフローの `review-[対象].md` に分離して記述する
 5. エージェント分離が必要な場合は `AGENTS.md` のエージェント一覧にも追記する
 6. 他プロジェクトでも使いたい場合は `~/.claude/skills/` にもコピーする
@@ -139,7 +139,7 @@ PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.h
 
 ## docs を入口とタブの形で作るとき
 
-著者の好みの型（provenance: author-preference）。docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認して記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（手順と候補の扱いは同 skill の手順 C）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
+docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認して記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（足す・消す・名前を変える手順と候補の扱いは docs/guide.html と同 skill の手順 C）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
 
 ## モデルの選び方
 
@@ -155,4 +155,4 @@ PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.h
 
 トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `archive/`（旧プロンプト）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
 
-**「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。上記「新しいワークフロー・スキルを追加するルール」step 4（README 追記）の機械検査として使う。
+**「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。上記「新しいワークフロー・スキルを追加するルール」step 4（workflows/README.md への追記）の機械検査として使う。
