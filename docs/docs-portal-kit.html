@@ -87,13 +87,13 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </section>
 <section id="sec-s5" data-portal-subpanel>
 <h3>5. 他のプロジェクトへ入れる</h3>
+<p>入れる先の出力先が、この文書を置くディレクトリと同じ（例: どちらも <code>docs/</code>）の時は、<code>docs/docs-portal-kit.html</code> を写さず、正本の <code>docs/pages/docs-portal-kit.json</code> を入れる先の pages に足して render します（依頼して入れる時も、手でコピーする時も同じです）。その時は group を入れる先の分野に直し、入れる先に無いリンクと用語の記録（glossary_checks）を外して、入れる先で用語の確認をやり直します。生成物の注記を持つ <code>HTML</code> をそのまま写すと、render と verify が「今の site から作られない古い生成物」と判定し、下のルールの最後の項でキットを消すことになるためです。</p>
 <h3>依頼して入れる（推奨）</h3>
 <ol><li>入れたいプロジェクトの直下にこのリポジトリを clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href="setup-guide.html">setup-guide.html</a>）</li><li>clone の中で Claude Code を起動し、「親ディレクトリに docs の型キットを入れて」のように依頼します</li><li>取り込む要素の選択で「docs の型キット」（<code>provenance.json</code> の <code>docs-portal-kit</code>）を選びます（著者の好みなので、選ばなければ入りません）。次が対象に入ります</li></ol>
 <ul><li><code>.claude/skills/docs-portal-html/</code>（生成器・試験・見本・型の要件を含む）</li><li>この文書（<code>docs/docs-portal-kit.html</code>）</li><li>下の「そのまま貼れるルール」を、対象の <code>CLAUDE.md</code> に貼ったもの</li></ul>
 <h3>手でコピーする</h3>
 <div class="tablewrap"><table><thead><tr><th>コピーするもの</th><th>用途</th></tr></thead><tbody><tr><td><code>.claude/skills/docs-portal-html/</code></td><td><a href="index.html#g-34b33e00b1">skill</a> 一式（<code>SKILL.md</code>・criteria・scripts・examples）</td></tr><tr><td><code>docs/docs-portal-kit.html</code></td><td>この文書</td></tr></tbody></table></div>
 <p>コピーしたら Claude Code を起動し直します。依存は Python 3.8 以上だけです。試験は <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py</code> です。生成物を git で管理するなら、出力先に <code>*.html text eol=lf</code> の <code>.gitattributes</code> を置きます。</p>
-<p>入れる先の出力先が、この文書を置くディレクトリと同じ（例: どちらも <code>docs/</code>）の時は、<code>docs/docs-portal-kit.html</code> を写さず、正本の <code>docs/pages/docs-portal-kit.json</code> を入れる先の pages に足して render します。生成物の注記を持つ <code>HTML</code> をそのまま写すと、render と verify が「今の site から作られない古い生成物」と判定し、下のルールの最後の項でキットを消すことになるためです。</p>
 </section>
 <section id="sec-s6" data-portal-subpanel>
 <h3>6. そのまま貼れるルール</h3>

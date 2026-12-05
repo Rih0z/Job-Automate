@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-05 (1.8.15): 由来台帳のキット 4 要素の note に、対象が docs-portal-html で出力先がキットの置き場と同じ時は HTML を写さず page.json を入れて render する扱いを足した（写すと verify が古い生成物と判定するため。CR-106 の docs の整備の決まりの再レビュー）。
 - 2026-12-04 (1.8.14): 由来台帳のキット 4 要素（slide-creation-kit・article-html-kit・docs-portal-kit・architecture-doc-kit）の files[]・summary・applies_to・note を、md から移した生成済みの HTML（docs/<キット>.html。正本は docs/pages/<キット>.json）に張り替え、shared-review-conflict-policy の applies_to の path も直した（CR-106。md で移植した対象は再同期の時に HTML に入れ替える）。
 - 2026-12-04 (1.8.13): 由来台帳に要素 `skill-minimal-first-development`（official-derived。CR-107・KH-0020。作る前に最小の版と『どうなったら足すか』の合図を決め、既存の物から削る候補を出す skill と、出典つきのカタログ `_shared/best-practices/general/incremental-design.json`）を足した。既定では採用。既に選択記録（`.claude/harness-selection.json`）を持つ移植先は、全要素の網羅の検査（C11）を通すために、`skill-minimal-first-development` を足す（使わない時は `selected: false`）。
 - 2026-12-03 (1.8.12): `handoff_lifecycle.py release` に config の `release_untracked`（`archive` / `delete`、既定 `delete`）を足し、追跡中として stage しない handoff を削除でなく `.tmp/archive/handoffs/released/` へ移せるようにした（移植先の戻せる運用を保って今の版を写すため。CR-102。試験 RU1〜RU10・SRC1）。operational-knowhow.md の release の節と hooks-reference.md の config のキーの一覧（`release` と `release_untracked`）を直した

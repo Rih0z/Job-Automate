@@ -154,6 +154,10 @@
       "heading": "5. 他のプロジェクトへ入れる",
       "blocks": [
         {
+          "type": "p",
+          "html": "入れる先の出力先が、この文書を置くディレクトリと同じ（例: どちらも <code>docs/</code>）の時は、<code>docs/docs-portal-kit.html</code> を写さず、正本の <code>docs/pages/docs-portal-kit.json</code> を入れる先の pages に足して render します（依頼して入れる時も、手でコピーする時も同じです）。その時は group を入れる先の分野に直し、入れる先に無いリンクと用語の記録（glossary_checks）を外して、入れる先で用語の確認をやり直します。生成物の注記を持つ <code>HTML</code> をそのまま写すと、render と verify が「今の site から作られない古い生成物」と判定し、下のルールの最後の項でキットを消すことになるためです。"
+        },
+        {
           "type": "h3",
           "text": "依頼して入れる（推奨）"
         },
@@ -197,10 +201,6 @@
         {
           "type": "p",
           "html": "コピーしたら Claude Code を起動し直します。依存は Python 3.8 以上だけです。試験は <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py</code> です。生成物を git で管理するなら、出力先に <code>*.html text eol=lf</code> の <code>.gitattributes</code> を置きます。"
-        },
-        {
-          "type": "p",
-          "html": "入れる先の出力先が、この文書を置くディレクトリと同じ（例: どちらも <code>docs/</code>）の時は、<code>docs/docs-portal-kit.html</code> を写さず、正本の <code>docs/pages/docs-portal-kit.json</code> を入れる先の pages に足して render します。生成物の注記を持つ <code>HTML</code> をそのまま写すと、render と verify が「今の site から作られない古い生成物」と判定し、下のルールの最後の項でキットを消すことになるためです。"
         }
       ]
     },

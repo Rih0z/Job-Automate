@@ -1855,7 +1855,7 @@
         "skill-stop-ai-slop-jp",
         "shared-review-conflict-policy"
       ],
-      "note": "選んだ時は、docs/slide-creation-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
+      "note": "選んだ時は、docs/slide-creation-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
     },
     {
       "id": "article-html-kit",
@@ -1873,7 +1873,7 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/article-html-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。"
+      "note": "選んだ時は、docs/article-html-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
     },
     {
       "id": "docs-portal-kit",
@@ -1891,7 +1891,7 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "著者の好みの型なので既定で非採用。選んだ時は、docs/docs-portal-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。CR-79 で追加（2026-11-28）。"
+      "note": "著者の好みの型なので既定で非採用。選んだ時は、docs/docs-portal-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。CR-79 で追加（2026-11-28）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
     },
     {
       "id": "architecture-doc-kit",
@@ -1909,7 +1909,7 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。"
+      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
     },
     {
       "id": "model-selection-policy",
