@@ -2818,6 +2818,29 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 75,
       "note": "2026-12-06 に CR-109 の依頼（文書の整理のベストプラクティスの還元）の作業で、置き方の機械の検査を inventory に足す価値を判断した。3 種類とも候補を出すだけで消さない形なら DP-35 の向きと合うが、build_portal.py の走査の対象（拡張子）を広げる設計・試験と docs-portal-html の再レビューが要り、1 つの作業の範囲を超えるので分けた。"
+    },
+    {
+      "id": "CR-111",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "finding": "利用者の要望（2026-12-06、原文）:「mata hurui dokyumentoga itumademo nokori tudukenaiyounisitehosii」「hitomukeno dokhumenntoha html , ai mukeno dokyumenntoha json ka md wo tetteisitehosii」。今の仕組みでは、棚卸し（docs-portal-html の inventory）は docs/ の中しか見ず、docs/ の外の archive/old-prompts/（40 本、使われていない）や、消した docs の md への workflows の参照が残り続けた。人向けの文書にも md（README.md・workflows/ の README・issue/README.md・issue/ROADMAP.md）が残っていて、人向け＝HTML・AI 向け＝JSON か md の区別を決める決まりも検査も無い。",
+      "acceptance": [
+        "人向けの文書は HTML（正本は JSON から生成）、AI 向けの文書は JSON か md という決まりが KH と CLAUDE.md にあり、どの path が人向けか AI 向けかを 1 つの JSON で引ける",
+        "リポジトリ全体で、人向けの md・退避用のディレクトリ（archive など）・消したファイルへの参照・入口に登録していない文書を見つける検査があり、commit か session の終わりに走る",
+        "今ある人向けの md を HTML に移したか、移さない理由（例: GitHub の表示に要る README.md）を決まりの例外に書いた",
+        "計画と成果物が別エージェントのレビューで PASS"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-110",
+        ".claude/skills/_shared/compliance-status.json#CR-109",
+        ".claude/skills/_shared/compliance-status.json#CR-106"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 76,
+      "note": "2026-12-06 起票。計画は .tmp/work/cr-111/plan.md。別の session が同じ日に起こした CR-110（inventory が文書の置き方の崩れを見ない）と重なるので、その session と分担を決める。"
     }
   ],
   "audit_log": [

@@ -824,6 +824,15 @@
               "7",
               "",
               "<code>CR-109</code>・<code>CR-106</code>"
+            ],
+            [
+              "76",
+              "<code>CR-111</code>",
+              "人向けの文書は <code>HTML</code>、エージェント向けは <code>JSON</code> か <code>md</code> に揃え、古い文書がリポジトリのどこにも残り続けない検査を入れる",
+              "<code>P2</code>",
+              "7",
+              "",
+              "<code>CR-109</code>・<code>CR-110</code>"
             ]
           ]
         },
