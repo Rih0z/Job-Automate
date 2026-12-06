@@ -61,7 +61,7 @@ class TestGate(unittest.TestCase):
                         DOC_HYGIENE_TODAY="2026-12-06")
         self.mark = self.top / "inv_called.txt"
         self.env["FAKE_INV_MARK"] = str(self.mark)
-        for k in ("DOC_HYGIENE_TEST_RAISE", "DOC_HYGIENE_TIMEOUT_SEC", "FAKE_INV_OUT", "FAKE_INV_CODE"):
+        for k in ("DOC_HYGIENE_TEST_RAISE", "DOC_HYGIENE_TEST_GIT_FAIL", "DOC_HYGIENE_TIMEOUT_SEC", "FAKE_INV_OUT", "FAKE_INV_CODE"):
             self.env.pop(k, None)
 
     def tearDown(self):
@@ -137,6 +137,14 @@ class TestGate(unittest.TestCase):
         out = self.run_hook(GC + " -m x", env={"FAKE_INV_OUT": "INPUT ERROR\n", "FAKE_INV_CODE": "2"})
         self.assertFalse(self.denied(out))
         self.assertIn("評価できない", out["systemMessage"])
+
+    def test_inventory_git_diff_failure_is_unevaluable(self):  # G33
+        self.r.write("docs/b.html", "<p>b</p>\n"); self.r.add()
+        out = self.run_hook(GC + " -m x", env={"DOC_HYGIENE_TEST_GIT_FAIL": "diff"})
+        self.assertIsNotNone(out)
+        self.assertFalse(self.denied(out))
+        self.assertIn("docs の棚卸しの前の git diff を評価できない", out["systemMessage"])
+        self.assertFalse(self.mark.exists())
 
     def test_python_missing_passes_with_message(self):  # G10
         self.stage_violation()

@@ -19,8 +19,10 @@
 #   `git -C <別の repo> commit` でも、この repo（ROOT）を検査する。コマンドの照合は引用符の直後の git も拾うので、
 #   `rg "git commit" .` のような読むだけのコマンドでも検査が走り、stage 済みの違反があれば止める（pre-git-ledger-gate.sh と同じ形）。
 # 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TODAY（inventory の日付）、DOC_HYGIENE_TIMEOUT_SEC（検査 1 つを
-#   待つ秒数。既定 20。検査 2 つと git の 2 回〈各 5 秒まで〉で計 50 秒、settings.json の timeout 60 に収める）、DOC_HYGIENE_INVENTORY
-#   （inventory の script の代わり）。検査の側の DOC_HYGIENE_TEST_RAISE は doc_hygiene.py の先頭のコメント。
+#   待つ秒数。既定 20。検査 2 つと git の 2 回〈各 5 秒まで〉で計 50 秒、settings.json の timeout 60 に収める。
+#   時間切れの時に kill するのは直接の子だけで、孫のプロセスがパイプを持ったまま残ると上限より長く待つことがある）、
+#   DOC_HYGIENE_INVENTORY（inventory の script の代わり）、DOC_HYGIENE_TEST_GIT_FAIL（git の副コマンド名。その git を失敗と扱う）。
+#   rev-parse が失敗した時は空の木と比べるので、docs/ の棚卸しは余計に走る（止めすぎの側。知らせはしない）。検査の側の DOC_HYGIENE_TEST_RAISE は doc_hygiene.py の先頭のコメント。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
 
@@ -183,6 +185,8 @@ GIT_ENV = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
 
 def git_ok(*a):
     # 読むだけ: index の stat を更新しない（diff.autoRefreshIndex=false）・index.lock を取らない（GIT_OPTIONAL_LOCKS=0）
+    if a and os.environ.get("DOC_HYGIENE_TEST_GIT_FAIL") == a[0]:
+        return 1, ""  # 試験用: 時間切れ・失敗を模す
     try:
         p = subprocess.run(["git", "-C", root, "-c", "diff.autoRefreshIndex=false", *a], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", env=GIT_ENV, timeout=min(TIMEOUT, 5.0))
@@ -214,7 +218,9 @@ if os.path.isfile(site):
     dargs = ["diff", "--name-only", "-z"] + (["--cached"] if mode == "staged" else []) + \
         [base or "4b825dc642cb6eb9a060e54bf8d69288fbee4904"]
     rc, out = git_ok(*dargs)
-    if rc == 0 and any(x.startswith("docs/") for x in out.split("\0")):
+    if rc != 0:
+        notes.append("docs の棚卸しの前の git diff を評価できない（時間切れか失敗）ので、棚卸しをしていない")
+    elif any(x.startswith("docs/") for x in out.split("\0")):
         today = os.environ.get("DOC_HYGIENE_TODAY") or datetime.date.today().isoformat()
         try:
             q = run([sys.executable, inventory, "inventory", "docs/site.json", "--today", today], root)
