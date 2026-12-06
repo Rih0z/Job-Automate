@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-05 (1.8.17): 由来台帳の claude-md-porting-rule（portable:false）の summary と history に、CLAUDE.md の同じ節の末尾に足した小見出し『他のリポジトリに触れる前の自己確認』（KH-0023）を受け持つことを足した。要素は足さないので、移植先の選択記録（C11）・template.md・--target の試験は変わらない（CR-78 の段 F）。
 - 2026-12-05 (1.8.16): skill レビューの Stop hook を、その session が編集した skill に絞った（CR-91 の (d)。review-skill の hook-skill-review-gate.sh が PostToolUse で session の編集を記録する）のに合わせ、selection-flow.md の hook 登録に PostToolUse（`Write|Edit|MultiEdit|NotebookEdit`）を足し、由来台帳の `skill-review-gate-hook` の summary に絞り込みを書き、files[] に gate と hook が読む `skill_review_source.py`・`skill_review_scope.py`・`skill_review_own.py` を足した。
 - 2026-12-05 (1.8.15): 由来台帳のキット 4 要素の note に、対象が docs-portal-html で出力先がキットの置き場と同じ時は HTML を写さず page.json を入れて render する扱いを足した（写すと verify が古い生成物と判定するため。CR-106 の docs の整備の決まりの再レビュー）。
 - 2026-12-04 (1.8.14): 由来台帳のキット 4 要素（slide-creation-kit・article-html-kit・docs-portal-kit・architecture-doc-kit）の files[]・summary・applies_to・note を、md から移した生成済みの HTML（docs/<キット>.html。正本は docs/pages/<キット>.json）に張り替え、shared-review-conflict-policy の applies_to の path も直した（CR-106。md で移植した対象は再同期の時に HTML に入れ替える）。

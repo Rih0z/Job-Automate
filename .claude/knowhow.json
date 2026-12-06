@@ -1,6 +1,6 @@
 {
   "schema": "knowhow/v1",
-  "updated": "2026-12-01",
+  "updated": "2026-12-05",
   "description": "このリポジトリで今後も守る決まりの台帳（1 件 1 文）。反映先の file に ID のアンカー（md は HTML コメントの KH-xxxx、json は knowhow 配列）を置き、knowhow_check.py（.claude/skills/agent-harness-bootstrap/scripts/）が反映を確かめる。git commit の前は .claude/hooks/pre-git-ledger-gate.sh が全件を、Stop では stop-handoff-knowhow-gate.sh が増えた queued を見る。形は knowhow.schema.json。",
   "entries": [
     {
@@ -370,6 +370,21 @@
         {
           "path": "CLAUDE.md",
           "must_contain": "KH-0022"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0023",
+      "added": "2026-12-05",
+      "source": "user",
+      "statement": "他のリポジトリを監査・テストすること、または他のリポジトリへ展開することが目的の課題では、計画を書き、その計画の中で、他のリポジトリに触れる段より前に、このリポジトリ自身を確かめる段を置き、その段を別エージェントの審査で PASS してから他のリポジトリに触れる。確かめる段には、少なくとも、このリポジトリの監査・試験・見つけた問題の直し・CLAUDE.md と AGENTS.md と関連の決まり（knowhow.json・settings.json の hook の登録・_shared の規則の JSON など）の矛盾の確認の 4 つを入れ、具体的な道具と合格の条件はその課題の計画に書いて計画の審査で決める。目的の課題かどうかは、課題の finding か requests（issue/ の票では本文と「## 完了条件」）が、他のリポジトリを監査・テスト・展開の対象として挙げているかで決める（決まり〈KH-0021〉に従って課題の終わりに行うふつうの反映は、それだけでは目的に当たらない。目的の課題の中の展開の段は、ふつうの反映と同じ手順で行う時も、この順序に従う）。『触れる』は、他のリポジトリのファイルを変える・commit・push すること、または他のリポジトリについて監査・テストの判定を出すことで、読むだけ（試しの文書として使う等）は含めない。課題の無い依頼（別プロジェクトのセットアップの依頼など）はこの決まりの対象の外とする（移植の結果は harness-setup-review が検証する）。登録より前にすでに他のリポジトリに触れる段に入っている課題は、まだ始めていない段から当てる。",
+      "why": "利用者の依頼（2026-11-28。原文は CR-78 の requests。端末ローカルの repo の名前は伏せる）の要旨: 他のリポジトリを監査する前と展開する前に、このリポジトリ自身を監査・試験・最適化し、CLAUDE.md と関連の決まりの矛盾を確かめる段を挟む。範囲は 2026-12-05 に利用者が『課題だけ』と決めた（反映のたびに確かめの段を課すと、課題の完了ごと・commit ごとに反映する KH-0021 の運用と両立せず、セットアップは既に harness-setup-review が移植の結果を検証するため）。決まりは順序だけにし、確かめの中身は課題ごとの計画で決める（常設の周期や記録の仕組みは、必要と分かってから足す。KH-0020）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0023"
         }
       ],
       "status": "reflected",
