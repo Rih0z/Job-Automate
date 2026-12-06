@@ -157,6 +157,6 @@ docs を入口の index.html とタブのページとして作る時は、[docs-
 
 ## プロジェクト構成
 
-トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `archive/`（旧プロンプト）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
+トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `docs/`（入口は docs/index.html）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
 
 **「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。上記「新しいワークフロー・スキルを追加するルール」step 4（workflows/README.md への追記）の機械検査として使う。

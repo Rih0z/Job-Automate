@@ -70,16 +70,12 @@
 
 **このシステムはすべての開発の起点**です。プロジェクト開始時は必ず three-agent システムを使って進めてください。
 
-細かい実装の詳細が必要になった場合は、以下の専用プロンプトを参照してください（現行の `rules/` `mcp/` は継続利用。`bugfix/` `architecture/` `workflow/` `testing/` は現行ワークフロー非採用の旧世代プロンプトで、履歴参照用に `archive/old-prompts/` へ退避済み）：
+細かい実装の詳細が必要になった場合は、以下の専用プロンプトを参照してください（旧世代の `bugfix/` `architecture/` `workflow/` `testing/` のプロンプトは 2026-12-06 に削除した。読む時は `git show f7fd757:archive/old-prompts/README.md` のように削除前の版から読む）：
 
 | 用途 | 参照先 |
 |---|---|
 | コーディング規約 | [software-development/rules/coding-principles.md](../rules/coding-principles.md) |
 | MCPツール（Playwright等） | [software-development/mcp/](../mcp/) |
-| バグ修正・機能追加（旧・履歴参照） | [archive/old-prompts/bugfix/](../../../archive/old-prompts/bugfix/) の 1〜6ステップ |
-| アーキテクチャ文書化（旧・履歴参照） | [archive/old-prompts/architecture/](../../../archive/old-prompts/architecture/) |
-| 実装フロー全般（旧・履歴参照） | [archive/old-prompts/workflow/](../../../archive/old-prompts/workflow/) |
-| テスト基盤（旧・履歴参照） | [archive/old-prompts/testing/](../../../archive/old-prompts/testing/) |
 
 ## 実行手順（各ターミナル）
 1. **ターミナル1**: ユーザー要望 + リーダープロンプトを入力し、最新のイテレーション計画と実行指示を取得。

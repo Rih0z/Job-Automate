@@ -67,9 +67,9 @@
 |---|---|
 | [cost-optimization.md](cost-optimization.md) | モデル選択・委任のコスト最適化方針 |
 
-## archive/old-prompts/
+## 旧世代のプロンプト
 
-試行錯誤の過程で生まれた旧世代プロンプト群は [archive/old-prompts/](../../archive/old-prompts/) に退避してある（現行ワークフローでは非使用・履歴参照専用）。
+試行錯誤の過程で生まれた旧世代のプロンプト群（bugfix・architecture・workflow・testing）は 2026-12-06 に削除した。読む時は `git show f7fd757:archive/old-prompts/README.md` のように、削除前の版から読む。
 
 ---
 
