@@ -239,7 +239,7 @@
 
 ## 次のアクション推奨
 
-（S/A判定の場合）→ `docs/business-proposal.md` を使って事業計画書に発展させる
+（S/A判定の場合）→ `workflows/business-planning/business-proposal.md` を使って事業計画書に発展させる
 （B以下の場合）→ 上記改善提案を反映してから再レビュー
 
 ## 補足コメント
@@ -261,12 +261,12 @@
 
 1. このプロンプトと一緒に、レビュー対象のビジネスアイデア文書を貼り付ける
 2. 「このビジネスアイデアをレビューしてください」と依頼する
-3. S/A判定であれば `docs/business-proposal.md` を使って事業計画書に発展させることを推奨する
+3. S/A判定であれば `workflows/business-planning/business-proposal.md` を使って事業計画書に発展させることを推奨する
 4. B以下の場合は改善提案を反映してから再レビューを実施する
 
 ---
 
 ## 参照ドキュメント
 
-- ビジネスアイデア作成: `docs/business-idea.md`
-- 次ステップ（事業計画書）: `docs/business-proposal.md`
+- ビジネスアイデア作成: `workflows/business-planning/business-idea.md`
+- 次ステップ（事業計画書）: `workflows/business-planning/business-proposal.md`

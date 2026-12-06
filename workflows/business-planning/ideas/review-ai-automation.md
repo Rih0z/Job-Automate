@@ -328,5 +328,5 @@
 ## 参照ドキュメント
 
 - ビジネスモデル生成: `business/ideas/ai-automation.md`
-- ビジネスアイデア汎用レビュー: `docs/review-business-idea.md`
-- 事業計画書作成（次ステップ）: `docs/review-proposal.md`
+- ビジネスアイデア汎用レビュー: `workflows/business-planning/review-business-idea.md`
+- 事業計画書作成（次ステップ）: `workflows/business-planning/review-proposal.md`

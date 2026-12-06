@@ -256,4 +256,4 @@
 - ニュース収集プロンプト（クラフトビール）: `business/news/craft-beer.md`
 - SEO分析プロンプト（ベース）: `business/seo/base.md`
 - SEO分析プロンプト（トレンドキーワード）: `business/seo/trend-keywords.md`
-- ビジネスアイデアレビュー: `docs/review-business-idea.md`
+- ビジネスアイデアレビュー: `workflows/business-planning/review-business-idea.md`

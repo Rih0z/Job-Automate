@@ -268,6 +268,6 @@
 
 ## 参照ドキュメント
 
-- 事業提案書作成: `docs/business-proposal.md`
-- IT提案書作成: `docs/it-proposal.md`
-- 汎用提案書作成: `docs/generic-proposal.md`
+- 事業提案書作成: `workflows/business-planning/business-proposal.md`
+- IT提案書作成: `workflows/business-planning/it-proposal.md`
+- 汎用提案書作成: `workflows/business-planning/generic-proposal.md`

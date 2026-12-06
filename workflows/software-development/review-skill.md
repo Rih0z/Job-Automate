@@ -2,7 +2,7 @@
 
 > **対象**: Claude Code スラッシュコマンド（`.claude/commands/*.md`）および Claude.ai Skills（SKILL.md）
 > **目的**: 作成済みの Skill / コマンドが Anthropic のベストプラクティスに沿っているか、5軸で100点満点評価する。
-> **参照マニュアル**: `docs/skills-building-guide.md`（Anthropic公式 "The Complete Guide to Building Skills for Claude" に基づく）
+> **参照マニュアル**: `workflows/software-development/skills-building-guide.md`（Anthropic公式 "The Complete Guide to Building Skills for Claude" に基づく）
 
 ---
 
@@ -15,7 +15,7 @@
 | **スキルの形式** | Claude Code コマンド（`.claude/commands/*.md`）か SKILL.md 形式か |
 | **対象ユースケース** | どのカテゴリか（Document Creation / Workflow Automation / MCP Enhancement） |
 | **評価基準ファイルの有無** | `docs/review-*.md` 等の詳細基準ファイルがあるか |
-| **スキル作成マニュアル** | `docs/skills-building-guide.md` を読み込んで評価基準として使用する |
+| **スキル作成マニュアル** | `workflows/software-development/skills-building-guide.md` を読み込んで評価基準として使用する |
 
 ---
 
@@ -197,7 +197,7 @@
 - レビュー日：
 - スキル形式：（Claude Code コマンド / SKILL.md）
 - ユースケースカテゴリ：（Document Creation / Workflow Automation / MCP Enhancement / Review）
-- 参照マニュアル：docs/skills-building-guide.md
+- 参照マニュアル：workflows/software-development/skills-building-guide.md
 
 ## 総合評価
 - **総合点：XX点 / 100点**
@@ -278,6 +278,6 @@
 
 | ドキュメント | 用途 |
 |------------|------|
-| `docs/skills-building-guide.md` | Anthropic公式スキル作成マニュアル（評価の根拠） |
+| `workflows/software-development/skills-building-guide.md` | Anthropic公式スキル作成マニュアル（評価の根拠） |
 | `CLAUDE.md` | スキル一覧・追加ルール |
 | `AGENTS.md` | エージェント分離アーキテクチャ |

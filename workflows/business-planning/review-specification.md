@@ -232,4 +232,4 @@
 
 ## 参照ドキュメント
 
-- 技術仕様書作成: `docs/specification.md`
+- 技術仕様書作成: `workflows/business-planning/specification.md`
