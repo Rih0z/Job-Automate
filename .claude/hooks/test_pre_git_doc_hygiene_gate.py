@@ -263,6 +263,12 @@ class TestGate(unittest.TestCase):
         self.r.rm("workflows/a.md"); self.r.commit("delete")
         self.assertTrue(self.denied(self.run_hook(GC + " -m 'a -> b' --amend --no-edit")))
 
+    def test_escaped_quote_in_message_keeps_all(self):  # G32
+        self.unstaged_violation()
+        out = self.run_hook(GC + ' -a -m "say \\"hi"')
+        self.assertTrue(self.denied(out))
+        self.assertNotIn("読めなかった", self.reason(out))
+
     def test_checker_exit1_without_lines_is_unevaluable(self):  # G29
         self.stage_violation()
         out = self.run_hook(GC + " -m x", env={"DOC_HYGIENE_TEST_RAISE": "exit1"})

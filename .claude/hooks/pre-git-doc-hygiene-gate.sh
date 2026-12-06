@@ -19,7 +19,7 @@
 #   `git -C <別の repo> commit` でも、この repo（ROOT）を検査する。コマンドの照合は引用符の直後の git も拾うので、
 #   `rg "git commit" .` のような読むだけのコマンドでも検査が走り、stage 済みの違反があれば止める（pre-git-ledger-gate.sh と同じ形）。
 # 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TODAY（inventory の日付）、DOC_HYGIENE_TIMEOUT_SEC（検査 1 つを
-#   待つ秒数。既定 25。検査は最大 2 つで計 50 秒、settings.json の timeout 60 に収める）、DOC_HYGIENE_INVENTORY
+#   待つ秒数。既定 20。検査 2 つと git の 2 回〈各 5 秒まで〉で計 50 秒、settings.json の timeout 60 に収める）、DOC_HYGIENE_INVENTORY
 #   （inventory の script の代わり）。検査の側の DOC_HYGIENE_TEST_RAISE は doc_hygiene.py の先頭のコメント。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
@@ -84,17 +84,20 @@ MSG_PATHSPEC = "path を指定した commit なので、stage 済みの変更だ
 
 def first_line(rest):
     """引用符の外の最初の改行までを返す。引用符が閉じない時は None。"""
-    q = None
-    for i, ch in enumerate(rest):
+    q, i = None, 0
+    while i < len(rest):
+        ch = rest[i]
         if q:
+            if ch == "\\" and q == '"':
+                i += 2  # 二重引用符の中のエスケープは次の 1 文字ごと飛ばす（\" で引用符を閉じない）
+                continue
             if ch == q:
                 q = None
-            elif ch == "\\" and q == '"':
-                continue
         elif ch in "'\"":
             q = ch
         elif ch == "\n":
             return rest[:i]
+        i += 1
     return None if q else rest
 
 
@@ -164,9 +167,9 @@ def choose(rest):
 
 mode, amend, notice = choose(cmd[m.end():])
 try:
-    TIMEOUT = float(os.environ.get("DOC_HYGIENE_TIMEOUT_SEC") or 25)
+    TIMEOUT = float(os.environ.get("DOC_HYGIENE_TIMEOUT_SEC") or 20)
 except ValueError:
-    TIMEOUT = 25.0
+    TIMEOUT = 20.0
 denies, notes = [], []
 
 
@@ -182,7 +185,7 @@ def git_ok(*a):
     # 読むだけ: index の stat を更新しない（diff.autoRefreshIndex=false）・index.lock を取らない（GIT_OPTIONAL_LOCKS=0）
     try:
         p = subprocess.run(["git", "-C", root, "-c", "diff.autoRefreshIndex=false", *a], capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", env=GIT_ENV, timeout=TIMEOUT)
+                           encoding="utf-8", errors="replace", env=GIT_ENV, timeout=min(TIMEOUT, 5.0))
     except Exception:
         return 1, ""
     return p.returncode, p.stdout
