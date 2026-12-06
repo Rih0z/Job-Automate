@@ -1,0 +1,34 @@
+{
+  "schema": "doc-audience/v1",
+  "description": "文書の読み手の分類（人向けは docs/ の HTML と、その正本の JSON。エージェント向けは md か JSON）と、古い文書の残りの検査の規則。検査は .claude/hooks/doc_hygiene.py、commit の前の hook は .claude/hooks/pre-git-doc-hygiene-gate.sh。課題 CR-111。",
+  "extensions": [".md", ".html"],
+  "rules": [
+    {"glob": "docs/**", "audience": "human", "formats": [".html", ".json"], "reason": "人向けの文書は入口 docs/index.html から辿る HTML にし、正本は docs/pages/*.json（KH-0022）"},
+    {"glob": "README.md", "audience": "exempt", "formats": null, "reason": "GitHub がリポジトリの入口として表示する。Pages を使わないので md のまま置く"},
+    {"glob": "LICENSE", "audience": "exempt", "formats": null, "reason": "ライセンスの決まった置き場"},
+    {"glob": ".claude/skills/*/templates/**", "audience": "exempt", "formats": null, "reason": "skill が生成物の雛形として配る HTML・md"},
+    {"glob": ".claude/skills/*/examples/**", "audience": "exempt", "formats": null, "reason": "skill の出力の見本"},
+    {"glob": "CLAUDE.md", "audience": "ai", "formats": [".md", ".json"], "reason": "Claude Code が読むプロジェクトの指示"},
+    {"glob": "AGENTS.md", "audience": "ai", "formats": [".md", ".json"], "reason": "Codex などが読むエージェントの指示"},
+    {"glob": ".claude/**", "audience": "ai", "formats": [".md", ".json"], "reason": "skill・hook・台帳などエージェントが読む仕組み"},
+    {"glob": "workflows/**", "audience": "ai", "formats": [".md", ".json"], "reason": "エージェントに渡すプロンプト"},
+    {"glob": "issue/**", "audience": "ai", "formats": [".md", ".json"], "reason": "エージェントが読み書きする課題の票"}
+  ],
+  "retired_dir_names": ["archive", "archives", "old", "backup", "backups", "deprecated", "legacy", "trash", "退避", "旧"],
+  "reference_exclude": [
+    {"glob": ".claude/review-history/**", "reason": "過去のレビューの記録。当時の path をそのまま残す"},
+    {"glob": "docs/pages/changelog.json", "reason": "変更の履歴。消した path を書くのが役目"},
+    {"glob": "docs/*.html", "reason": "docs/pages/*.json から生成した物。正本の JSON の方を見る"},
+    {"glob": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md", "reason": "版ごとの変更の記録"},
+    {"glob": ".claude/skills/review-gate/references/history.md", "reason": "版ごとの変更の記録"},
+    {"glob": ".claude/skills/issue-lifecycle-tracking/references/changelog.md", "reason": "版ごとの変更の記録"},
+    {"glob": ".claude/skills/stop-ai-slop-jp/CHANGELOG.md", "reason": "版ごとの変更の記録"},
+    {"glob": ".claude/skills/_shared/compliance-status.json", "json_fields": ["note", "finding", "acceptance"], "reason": "課題の経緯・見つけた事実・合格の条件は当時の path を書く。それ以外の欄は今の path を指す"},
+    {"glob": ".claude/knowhow.json", "json_fields": ["why"], "reason": "決まりを作った理由は当時の経緯を書く"}
+  ],
+  "orphan_scope": ["workflows/**", "issue/**"],
+  "orphan_exclude": [
+    {"glob": "**/README.md", "reason": "ディレクトリの入口で、親から案内される"},
+    {"glob": "workflows/**/examples/**", "reason": "README はディレクトリ単位で案内する（workflow-doc-coverage-check.sh と同じ扱い）"}
+  ]
+}

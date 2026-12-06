@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -1895,6 +1895,59 @@
       "rubric_items": [],
       "depends_on": [],
       "note": "著者の好みの型なので既定で非採用。選んだ時は、docs/docs-portal-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。CR-79 で追加（2026-11-28）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
+    },
+    {
+      "id": "doc-hygiene",
+      "kind": "hooks",
+      "provenance": "author-preference",
+      "summary": "文書の読み手の分類と古い文書の残りの検査（著者の好み）: 人向けの文書は HTML（JSON を正本に生成）、エージェント向けは md か JSON とし、どの path がどちらかを .claude/doc-audience.json に理由つきで書く。検査 .claude/hooks/doc_hygiene.py が、分類の外の文書（H-1）・退避用のディレクトリ（H-2）・消した・移した path への参照（H-3）・どこからも参照されない文書（H-4）を見つけ、commit の前の hook .claude/hooks/pre-git-doc-hygiene-gate.sh が止める（docs/ を変えた commit では docs-portal-html の inventory も走らせる）。hook は Claude の Bash ツールの commit しか見ないので、課題を終えた時と引継ぎの前に check --all を走らせる。",
+      "applies_to": [
+        ".claude/doc-audience.json（分類と除外の規則。規則ごとに reason）",
+        ".claude/hooks/doc_hygiene.py（check --staged / --worktree / --all）と test_doc_hygiene.py",
+        ".claude/hooks/pre-git-doc-hygiene-gate.sh（PreToolUse, Bash）と test_pre_git_doc_hygiene_gate.py",
+        "CLAUDE.md docs を入口とタブの形で作るとき（KH-0024 の行）"
+      ],
+      "files": [
+        ".claude/doc-audience.json",
+        ".claude/hooks/doc_hygiene.py",
+        ".claude/hooks/pre-git-doc-hygiene-gate.sh"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [
+        "docs-portal-kit",
+        "knowhow-ledger"
+      ],
+      "note": "著者の好みなので既定で非採用。選んだ時は、doc-audience.json の rules・reference_exclude・orphan_scope を対象の置き場に合わせて書き直し（このリポジトリの path をそのまま写さない）、先に check --all で H-1・H-2・H-4 を 0 にしてから settings.json の PreToolUse に hook を登録する。docs-portal-html を使わない対象では hook の inventory の段は動かない（docs/site.json が無い時は呼ばない）。依存は Python 3.8 以上（標準ライブラリのみ）と git。CR-111 で追加（2026-12-06）。",
+      "history": "2026-12-06: 新設（CR-111。利用者の依頼「古いドキュメントがいつまでも残り続けないようにしてほしい」「人向けのドキュメントは html、AI 向けのドキュメントは json か md を徹底してほしい」）。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/doc-audience.json"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/doc_hygiene.py"
+          },
+          {
+            "type": "grep",
+            "path": "CLAUDE.md",
+            "pattern": "doc-audience\\.json"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/doc-audience.json"
+          },
+          {
+            "type": "grep_absent",
+            "path": "CLAUDE.md",
+            "pattern": "doc-audience\\.json"
+          }
+        ]
+      }
     },
     {
       "id": "architecture-doc-kit",

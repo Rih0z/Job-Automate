@@ -2,7 +2,7 @@
   "id": "guide",
   "title": "docs の歩き方と管理の決まり",
   "status": "review",
-  "reviewed": "2026-12-05",
+  "reviewed": "2026-12-06",
   "group": "start",
   "summary": {
     "text": "このリポジトリの文書を、何をどこで見ればよいかと、文書を足す・直す・片付ける時の決まりをまとめる。入口に載っていない文書は、正式な文書として扱わない。",
@@ -34,6 +34,10 @@
               "<code>CLAUDE.md</code> と <code>AGENTS.md</code>（Claude Code が毎回読み込む）"
             ],
             [
+              "人向けとエージェント向けの文書の分け方",
+              "<code>.claude/doc-audience.json</code>（人向けは <code>docs/</code> の <code>HTML</code>、エージェント向けは md か <code>JSON</code>。決まりは <code>KH-0024</code>）"
+            ],
+            [
               "別のプロジェクトへ仕組みを入れる",
               "セットアップガイド"
             ],
@@ -57,7 +61,7 @@
         },
         {
           "type": "p",
-          "html": "この決まりの対象は <code>docs/</code> と、入口の links に載せた上の階の文書。skill の中の文書・<code>workflows/&lt;name&gt;/README.md</code>・issue/ の個々の票は、それぞれ skill・<code>workflows/README.md</code>・<code>issue/README.md</code> が一覧を持つので入口には載せない。"
+          "html": "この決まりの対象は <code>docs/</code> と、入口の links に載せた上の階の文書。skill の中の文書・<code>workflows/&lt;name&gt;/README.md</code>・issue/ の個々の票は、それぞれ skill・<code>workflows/README.md</code>・<code>issue/README.md</code> が一覧を持つので入口には載せない。上の階の md（<code>CLAUDE.md</code>・<code>AGENTS.md</code>・<code>workflows/README.md</code>・<code>issue/README.md</code>・<code>issue/ROADMAP.md</code>）はエージェント向けの文書なので、入口では分野「エージェント向けの文書」に置く。"
         }
       ]
     },
@@ -111,7 +115,8 @@
             "古い名前（<code>&lt;id&gt;.html</code>・<code>pages/&lt;id&gt;.json</code>・節の見出し）をリポジトリ全体で grep する（例: <code>CLAUDE.md</code>・<code>AGENTS.md</code>・<code>README.md</code>・<code>workflows/</code>・<code>docs/site.json</code> の links と lead・<code>docs/pages/*.json</code> の href と evidence・<code>.claude/knowhow.json</code>・<code>.claude/skills/</code> の下〈<code>SKILL.md</code>・<code>provenance.json</code> の files[]・<code>compliance-status.json</code>〉・<code>issue/</code>）",
             "見つかった参照を、同じ変更で全部張り替える。ページを消す時は、<code>pages/&lt;id&gt;.json</code> も同じ変更で消す（どの検査も、pages から外した page.json の残りを見つけない）",
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code> → <code>render docs/site.json</code> の順に行う。render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
-            "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる"
+            "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる",
+            "消す・移すと、それを指す参照が残りやすい。<code>docs/</code> の外も含めて、同じ変更で参照を直す。退避用のディレクトリ（<code>archive/</code>・<code>old/</code> など）には移さず、消した物は git の履歴から読む。commit の前の hook（<code>.claude/hooks/pre-git-doc-hygiene-gate.sh</code>）が、分類の外の文書・退避用のディレクトリ・消した path への参照・この変更で孤立した文書を止める。課題を終えた時と引継ぎの前に <code>python .claude/hooks/doc_hygiene.py check --all</code> で違反を 0 にする（誤検知の直し方は <code>KH-0024</code>）"
           ]
         }
       ]
