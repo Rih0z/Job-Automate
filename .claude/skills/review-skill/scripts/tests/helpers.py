@@ -405,11 +405,14 @@ def write_skill(repo, name, files=None):
     return d
 
 
-def write_settings(repo, stop=True, session=True):
+def write_settings(repo, stop=True, session=True, post=True):
+    """偽 repo の settings.json。post=True なら PostToolUse（Write|Edit|MultiEdit|NotebookEdit）にも本 hook を登録する（CR-91 の (d)）。"""
     cmd = 'bash "$CLAUDE_PROJECT_DIR"/.claude/skills/review-skill/scripts/hook-skill-review-gate.sh'
     other = 'bash "$CLAUDE_PROJECT_DIR"/.claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh'
     hooks = {"SessionStart": [{"matcher": "startup", "hooks": [{"type": "command", "command": other, "timeout": 30}]}],
              "Stop": [{"hooks": [{"type": "command", "command": other, "timeout": 30}]}]}
+    if post:
+        hooks["PostToolUse"] = [{"matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": cmd, "timeout": 30}]}]
     if stop:
         hooks["Stop"].append({"hooks": [{"type": "command", "command": cmd, "timeout": 30}]})
     if session:

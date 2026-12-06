@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-05 (1.8.16): skill レビューの Stop hook を、その session が編集した skill に絞った（CR-91 の (d)。review-skill の hook-skill-review-gate.sh が PostToolUse で session の編集を記録する）のに合わせ、selection-flow.md の hook 登録に PostToolUse（`Write|Edit|MultiEdit|NotebookEdit`）を足し、由来台帳の `skill-review-gate-hook` の summary に絞り込みを書き、files[] に gate と hook が読む `skill_review_source.py`・`skill_review_scope.py`・`skill_review_own.py` を足した。
 - 2026-12-05 (1.8.15): 由来台帳のキット 4 要素の note に、対象が docs-portal-html で出力先がキットの置き場と同じ時は HTML を写さず page.json を入れて render する扱いを足した（写すと verify が古い生成物と判定するため。CR-106 の docs の整備の決まりの再レビュー）。
 - 2026-12-04 (1.8.14): 由来台帳のキット 4 要素（slide-creation-kit・article-html-kit・docs-portal-kit・architecture-doc-kit）の files[]・summary・applies_to・note を、md から移した生成済みの HTML（docs/<キット>.html。正本は docs/pages/<キット>.json）に張り替え、shared-review-conflict-policy の applies_to の path も直した（CR-106。md で移植した対象は再同期の時に HTML に入れ替える）。
 - 2026-12-04 (1.8.13): 由来台帳に要素 `skill-minimal-first-development`（official-derived。CR-107・KH-0020。作る前に最小の版と『どうなったら足すか』の合図を決め、既存の物から削る候補を出す skill と、出典つきのカタログ `_shared/best-practices/general/incremental-design.json`）を足した。既定では採用。既に選択記録（`.claude/harness-selection.json`）を持つ移植先は、全要素の網羅の検査（C11）を通すために、`skill-minimal-first-development` を足す（使わない時は `selected: false`）。

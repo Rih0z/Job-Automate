@@ -73,17 +73,25 @@ class Consistency(ConsistencyBase):
             self.assertEqual((code, bad), (1, ["principles"]))
             code, by = self.check()
             self.assertIn("no.such.principle", by["principles"]["message"])
-        for n, (label, kw) in enumerate((("Stop の登録が無い", {"stop": False}), ("SessionStart の登録が無い", {"session": False}))):
+        for n, (label, kw) in enumerate((("Stop の登録が無い", {"stop": False}), ("SessionStart の登録が無い", {"session": False}),
+                                         ("PostToolUse の登録が無い", {"post": False}))):  # C1（CR-91 の (d)）
             with self.subTest(case=label):
                 repo = h.make_repo(self.tmp / ("hk-%d" % n), skills=("alpha",), consistent=True)
                 h.write_settings(repo, **kw)
                 code, bad = self.failing(repo)
                 self.assertEqual((code, bad), (1, ["hook_registration"]))
+                if kw == {"post": False}:
+                    self.assertIn("PostToolUse", self.check(repo)[1]["hook_registration"]["message"])
+        with self.subTest(case="3 つとも登録あり"):
+            repo = h.make_repo(self.tmp / "hk-all", skills=("alpha",), consistent=True)
+            by = self.check(repo)[1]
+            self.assertTrue(by["hook_registration"]["ok"])
+            self.assertIn("PostToolUse", by["hook_registration"]["message"])
 
     def test_removing_the_hook_registration_is_detected_only_when_the_consistency_check_is_run_manually(self):  # T27（negative）
         repo = self.mk(("alpha",), consistent=True)
         self.assertEqual(self.failing(), (0, []))  # 登録あり: 整合
-        h.write_settings(repo, stop=False, session=False)  # settings.json から本 hook の登録を外す
+        h.write_settings(repo, stop=False, session=False, post=False)  # settings.json から本 hook の登録を外す
         settings = json.loads((repo / h.SETTINGS_REL).read_text(encoding="utf-8"))
         commands = [x.get("command", "") for ev in settings["hooks"].values() for blk in ev for x in blk.get("hooks", [])]
         # 注意: 次の assert は被試験物を通らない（試験が書いた偽の settings.json の内容の確認）。「登録を外した状態を正しく再現できた」前提の確認に

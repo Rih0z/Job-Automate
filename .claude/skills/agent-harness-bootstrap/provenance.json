@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -563,7 +563,7 @@
       "id": "skill-review-gate-hook",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "skill の変更後に別エージェントのレビュー記録があるかを turn の終了時に検査する仕組み。Stop hook が未レビューの skill 名を挙げて最大 3 回 block し、SessionStart hook が件数と整合検査の結果を表示する。内容 hash と criteria の sha256 で記録を照合する。",
+      "summary": "skill の変更後に別エージェントのレビュー記録があるかを turn の終了時に検査する仕組み。Stop hook が未レビューの skill 名を挙げて最大 3 回 block し（PostToolUse で session の編集を記録し、Stop はその skill だけで止める。記録が無い・登録が無い時は全件）、SessionStart hook が件数と整合検査の結果を表示する。内容 hash と criteria の sha256 で記録を照合する。",
       "applies_to": [
         "review-skill/SKILL.md gate と hook"
       ],
@@ -577,6 +577,9 @@
         ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh",
         ".claude/skills/review-skill/scripts/skill_review_gate.py",
         ".claude/skills/review-skill/scripts/skill_review_lib.py",
+        ".claude/skills/review-skill/scripts/skill_review_own.py",
+        ".claude/skills/review-skill/scripts/skill_review_scope.py",
+        ".claude/skills/review-skill/scripts/skill_review_source.py",
         ".claude/skills/review-skill/scripts/append_skill_review_record.py",
         ".claude/skills/review-skill/scripts/check_skill_review_consistency.py",
         ".claude/skills/review-skill/scripts/render_review_skill_md.py",

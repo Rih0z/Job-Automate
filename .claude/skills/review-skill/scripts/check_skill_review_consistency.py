@@ -98,7 +98,7 @@ def chk_hook(root, *_):
     except (OSError, ValueError, AttributeError) as e:
         return False, "settings.json を読めない: %s" % e
     missing = []
-    for ev in ("Stop", "SessionStart"):
+    for ev in ("Stop", "SessionStart", "PostToolUse"):  # PostToolUse は session の編集の記録（CR-91 の (d)）。matcher は見ない（Stop の skill_review_own.registered は見る）
         cmds = []
         for blk in hooks.get(ev, []) if isinstance(hooks, dict) else []:
             for h in blk.get("hooks", []) if isinstance(blk, dict) else []:
@@ -108,7 +108,7 @@ def chk_hook(root, *_):
             missing.append(ev)
     if missing:
         return False, "settings.json に %s の登録が無い: %s" % (lib.HOOK_NAME, "・".join(missing))
-    return True, "Stop・SessionStart の両方に登録済み"
+    return True, "Stop・SessionStart・PostToolUse に登録済み"
 
 
 def chk_schema(root, *_):

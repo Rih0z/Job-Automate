@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
-# hook-skill-review-gate.sh — skill のレビュー記録の gate（Stop と SessionStart の両方を 1 本で扱う）
+# hook-skill-review-gate.sh — skill のレビュー記録の gate（Stop・SessionStart・PostToolUse を 1 本で扱う）
 #
 # イベントは stdin の hook_event_name で判別する。
+#   PostToolUse  : Write・Edit・MultiEdit・NotebookEdit で編集したファイルが skill（scope_from_paths の範囲）なら、
+#                  その session の記録 <root>/.tmp/skill-review-gate/edits-<sid>/ に 1 回 1 ファイル（e-*.json）で skill 名を残す（CR-91 の (d)）。
+#                  何も出さない。記録できない時は fail を残して systemMessage で知らせる（止めない）。
 #   Stop         : skill_review_gate.py --strict が exit 1（未レビュー・要再レビューの skill がある）、または
 #                  --verify-ledger が exit 1（負債台帳の改ざん）なら {"decision":"block","reason":...} を返す。
+#                  block するのは、その session の記録にある skill だけ（記録に無い skill は systemMessage に挙げて通す）。
+#                  session_id が無い・記録が無い（SessionStart が start.json を作っていない）・settings.json に PostToolUse の登録が無い・
+#                  記録が読めない・記録に all か fail がある・skill_review_own を読めない時は、全件で判定する（今までと同じ）。
+#                  記録の穴: Bash の書き込み、resume・fork・clear の前の編集、PostToolUse が打ち切られた回。commit・push の時は
+#                  PreToolUse の hook（pre-git-skill-review-gate.sh）が、その commit・push に入る skill で止める。
 #                  block は 1 turn に最大 3 回。上限に達したら block せず systemMessage に未レビュー skill 名を列挙して通す。
 #                  カウンタは独自の state（<root>/.tmp/skill-review-gate/state.json の stop_blocks）。本 hook が block したときだけ加算し、
 #                  新しい turn（stop_hook_active が false）で 0 に戻す。既存の setup gate の state は読み書きしない。
 #                  --verify-ledger が UNVERIFIABLE（exit 2）のときは systemMessage で WARN を出して通す。
-#   SessionStart : block しない。「PASS n／未レビューの負債 m（台帳）／要レビュー k」を 1 行の systemMessage で出し、
+#   SessionStart : block しない。session_id があれば記録 edits-<sid>/start.json を作る（あれば何もしない）。
+#                  「PASS n／未レビューの負債 m（台帳）／要レビュー k」を 1 行の systemMessage で出し、
 #                  あわせて check_skill_review_consistency.py を実行して失敗があれば要約を足す。
 # 評価できないとき（python が無い・gate が exit 0/1 以外・20 秒の打ち切り）は、block せず systemMessage で通知して通す（無音で通さない）。
 # リポジトリのルート: SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > この script の位置から計算。
@@ -37,7 +46,7 @@ if [[ -z "$PYTHON" ]]; then
 fi
 export PYTHONUTF8=1
 # 入力 JSON（last_assistant_message が非常に長いことがある）は引数でなく stdin で python に渡す（引数の長さ上限で無音に落ちるのを避ける）。
-# python の本体は -c で渡す（約 10K 文字。引数の上限に十分収まる）。
+# python の本体は -c で渡す（約 11K バイト。引数の上限に十分収まる）。
 IFS= read -r -d '' PYSCRIPT <<'PY'
 import json
 import os
@@ -48,6 +57,8 @@ import time
 from pathlib import Path
 
 script_dir = Path(sys.argv[1])
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(script_dir))  # skill_review_own（と skill_review_scope）を同じ置き場から読む
 try:
     raw = sys.stdin.buffer.read().decode("utf-8", "replace")
 except Exception:
@@ -61,8 +72,11 @@ def emit(obj):
     sys.exit(0)
 
 
+SS_NOTE = ""  # SessionStart で記録を始められなかった時の注記（どの通知の経路でも足す）
+
+
 def notice(msg):
-    emit({"systemMessage": PFX + msg})
+    emit({"systemMessage": PFX + msg + SS_NOTE})
 
 
 try:
@@ -109,8 +123,38 @@ try:
 except ValueError:
     ev = {}
 event = ev.get("hook_event_name")
+sid = re.sub(r"[^A-Za-z0-9_-]", "", str(ev.get("session_id") or ""))[:64]
+REC = root / ".tmp" / "skill-review-gate" / ("edits-%s" % sid)  # sid が空の時は使わない
+
+
+def create_once(path, obj):
+    """排他の作成で 1 回だけ書く（同じファイルを複数のプロセスが編集しない）。あれば FileExistsError。"""
+    with open(str(path), "x", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(obj))
+
+
+def new_entry(obj):
+    """記録のディレクトリに 1 回 1 ファイルで書く。名前が重なったら 1 回だけ作り直す。"""
+    REC.mkdir(parents=True, exist_ok=True)
+    for _ in range(2):
+        try:
+            create_once(REC / ("e-%d-%d-%s.json" % (time.time_ns(), os.getpid(), os.urandom(4).hex())), obj)
+            return
+        except FileExistsError:
+            continue
+    raise FileExistsError("記録のファイル名が重なった")
+
 
 if event == "SessionStart":
+    if sid:
+        try:
+            REC.mkdir(parents=True, exist_ok=True)
+            try:
+                create_once(REC / "start.json", {"start": True})
+            except FileExistsError:
+                pass  # compact・resume で同じ session の SessionStart が来た
+        except OSError:
+            SS_NOTE = " この session の skill の編集の記録を始められませんでした。Stop は全件で見ます。"
     try:
         code, out, err = run(GATE, "--json")
         if code != 0:
@@ -134,9 +178,30 @@ if event == "SessionStart":
     except Timeout:
         notice("skill のレビュー記録の評価が時間切れ（%g 秒）のため、評価せずに通します。" % timeout_total)
 
+if event == "PostToolUse":
+    if ev.get("tool_name") not in ("Write", "Edit", "MultiEdit", "NotebookEdit") or not sid:
+        sys.exit(0)
+    try:
+        import skill_review_own
+        ti = ev.get("tool_input")
+        if not isinstance(ti, dict):
+            raise TypeError("tool_input")
+        path = ti.get("file_path") or ti.get("notebook_path")
+        rel = skill_review_own.rel_in_root(str(root), path, ev.get("cwd")) if path else None
+        obj = skill_review_own.record_obj(rel) if rel else None
+        if obj is not None:
+            new_entry(obj)
+        sys.exit(0)
+    except Exception as e:  # 止めない。fail を残して全件に倒し、無音で落とさない
+        kind = type(e).__name__
+        try:
+            new_entry({"fail": kind})
+        except Exception:
+            pass
+        emit({"systemMessage": PFX + "この session の skill の編集を記録できませんでした（%s）。Stop は全件で見ます（記録も書けない時は記録に無い skill を止めません）。--all --strict で確かめてください。" % kind})
+
 # ---- Stop（イベント名が不明な場合も Stop として扱う）
 active = bool(ev.get("stop_hook_active"))
-sid = re.sub(r"[^A-Za-z0-9_-]", "", str(ev.get("session_id") or ""))[:64]
 state_path = root / ".tmp" / "skill-review-gate" / ("state-%s.json" % sid if sid else "state.json")  # session ごとに分ける（session_id が無ければ従来のキー）
 
 
@@ -190,12 +255,50 @@ if code == 0 and lcode != 1:
         notice(warn.strip())
     sys.exit(0)
 
-names = ", ".join("%s（%s）" % (n, s) if s else n for n, s in needs)
+
+def own_scope():
+    """この session の記録 → casefold した skill 名の集合か "*"（範囲を決められない時は全件）。"""
+    if not sid:
+        return "*"
+    try:
+        import skill_review_own
+        try:
+            settings = json.loads((root / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return "*"
+        if not skill_review_own.registered(settings):
+            return "*"
+        if not (REC / "start.json").is_file():
+            return "*"
+        texts = [p.read_text(encoding="utf-8") for p in sorted(REC.iterdir())]
+        return skill_review_own.read_own(texts)
+    except Exception:
+        return "*"
+
+
+own = own_scope() if code == 1 else "*"
+if own == "*":
+    mine, others = list(needs), []  # skill_review_own を読めない時もここを通る
+else:
+    import skill_review_own  # own が集合なら読み込めている
+    mine, others = skill_review_own.split(needs, own)
+
+
+def fmt(items):
+    return ", ".join("%s（%s）" % (n, s) if s else n for n, s in items)
+
+
+review_needed = code == 1 and (bool(mine) or not needs)
 parts = []
-if code == 1:
-    parts.append("レビュー記録が無い・失効している・FAIL の skill: %s" % (names or "（gate の出力を参照）"))
+if review_needed:
+    parts.append("レビュー記録が無い・失効している・FAIL の skill: %s" % (fmt(mine) or "（gate の出力を参照）"))
 if lcode == 1:
     parts.append("負債台帳に基準 commit と矛盾するエントリ: %s" % (", ".join(tampered) or "（台帳そのものを読めない）"))
+if others:
+    parts.append("この session が編集していないので止めない skill: %s" % fmt(others))
+if not review_needed and lcode != 1:
+    # この session の分は無く、別の session の未レビューだけ: block せず名前を挙げて通す
+    notice("この session が編集していない未レビューの skill（止めません。担当の session がレビューする）: %s。%s" % (fmt(others), warn.strip()))
 
 if active and blocks >= CAP:
     notice("この turn で %d 回 block したため終了を許可します。%s。%s次の turn で再び block されます。" % (CAP, "／".join(parts), warn))
@@ -203,7 +306,7 @@ if active and blocks >= CAP:
 blocks += 1
 write_blocks(blocks)
 steps = ""
-if code == 1:
+if review_needed:
     steps = ("readonly-reviewer に review-skill を実行させ（事前に skill_review_gate.py --hash で content_hash を得て、"
              "結果を append_skill_review_record.py --expected-hash 付きで保存する）、記録が保存されてから終了する。"
              "1 turn に 1 skill ずつ進める（複数をまとめて依頼しない）。")
