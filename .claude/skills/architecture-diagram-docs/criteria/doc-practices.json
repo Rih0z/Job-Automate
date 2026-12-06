@@ -4,7 +4,7 @@
   "purpose": "技術文書（アーキテクチャの概要・図・設計の決定）を整える時の重要な観点。出典の逐語の引用で根拠を示し、architecture-diagram-docs skill の手順とレビューの正本にする。",
   "method": {
     "how_read": "各出典を curl で取得した生の本文（HTML または raw の Markdown）からタグを除き、実体参照を展開し、空白を 1 つに詰めた文字列に対して、quote_kind が verbatim の引用の部分一致を機械で確かめた（scripts/check_doc_practices.py --sources-dir）。要約を返す取得手段（WebFetch 等）の出力は証拠にしていない。",
-    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・公開の図の skill（diagram-design・claude-code-skills））。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
+    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・GitLab の文書の手引き・公開の図の skill（diagram-design・claude-code-skills））。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
     "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
     "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。sources[].license は取得時にページで観察した表示で、法的な確認ではない。",
     "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる時は scripts/check_doc_practices.py fetch <この JSON> --out .tmp/doc-sources で取り直し、check <この JSON> --sources-dir .tmp/doc-sources を実行する。sha256 が合わない時は出典が改版されたので、引用がまだ本文にあれば fetched_on と sha256 を更新し、無ければ観点の引用を差し替える。",
@@ -1056,6 +1056,54 @@
       "sha256": "f737a9720455fddca9532fbaeb148e49e2746fd37250fa4cf54aa48a807ce1a5",
       "read_status": "verbatim",
       "license": "無し（リポジトリに license の表示が無い。考え方だけを言い換えて使い、本文は複製しない）"
+    },
+    {
+      "id": "swe-book-ch10",
+      "title": "Software Engineering at Google, Chapter 10: Documentation",
+      "publisher": "Google（書籍 Software Engineering at Google、abseil.io で公開）",
+      "url": "https://abseil.io/resources/swe-book/html/ch10.html",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-06",
+      "method": "raw-http",
+      "sha256": "0adb3e9dc551b76badcf383e252bd2bff7f5292637c5347003f10716d6eb6940",
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0（ページの表示）"
+    },
+    {
+      "id": "diataxis-how-to-use",
+      "title": "Diátaxis as a guide to work",
+      "publisher": "Diátaxis (Daniele Procida)",
+      "url": "https://diataxis.fr/how-to-use-diataxis/",
+      "kind": "community-standard",
+      "fetched_on": "2026-12-06",
+      "method": "raw-http",
+      "sha256": "a6c8aac02ed50a2dd861fc7f32e053b2a97660fc3622f571d31fdd19861a68fb",
+      "read_status": "verbatim",
+      "license": "未確認（著作権表示 Daniele Procida のみ確認）"
+    },
+    {
+      "id": "gitlab-topic-types",
+      "title": "Documentation topic types (CTRT)",
+      "publisher": "GitLab",
+      "url": "https://docs.gitlab.com/development/documentation/topic_types/",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-06",
+      "method": "raw-http",
+      "sha256": "d5ae98edf9026ddaa37e1c16a372794299d6a22ebe640dddb9bd41c3c14ee0bb",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "gitlab-redirects",
+      "title": "Redirects in GitLab documentation",
+      "publisher": "GitLab",
+      "url": "https://docs.gitlab.com/development/documentation/redirects/",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-06",
+      "method": "raw-http",
+      "sha256": "b9e66e2cc3992b376827f1029634c62a8e620c1b32a8732cc94850293eeb07fb",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
     }
   ],
   "viewpoints": [
@@ -1754,8 +1802,8 @@
     {
       "id": "DOC-37",
       "phase": "accuracy",
-      "statement_ja": "古く使われない文書は消す。少数の新しく正確な文書は、荒れた大量の文書に勝る。",
-      "check_ja": "誰も参照せず内容が実装と食い違う文書が残っていないか。",
+      "statement_ja": "役目を終えた文書は、消すか、廃止と分かる表示を書いて残し、新しい情報の在りかがあればそれも書く。少数の新しく正確な文書は、荒れた大量の文書に勝る。",
+      "check_ja": "誰も参照せず内容が実装と食い違う文書が残っていないか。残す文書に、廃止の表示と新しい情報の在りか（あれば）が書かれているか。",
       "check_method": "agent",
       "must_pass": false,
       "origin": "google",
@@ -1768,6 +1816,11 @@
         {
           "id": "google-docguide",
           "quote": "Dead docs are bad.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "swe-book-ch10",
+          "quote": "when a document no longer serves any purpose, either remove it or identify it as obsolete (and, if available, indicate where to go for new information)",
           "quote_kind": "verbatim"
         }
       ]
@@ -4503,6 +4556,145 @@
         }
       ],
       "adaptation_ja": "採否の記録の下書きの id（draft_id。核の観点の id ではない）DOC-126。全部の値を図の中の文字で添えた図を許すのは、表と同じく値を文字で読めるため（出典は表を例として勧めるだけで、必須としていない）。"
+    },
+    {
+      "id": "DOC-144",
+      "phase": "structure",
+      "statement_ja": "同じ話題を扱う文書が複数ある時は、正本の文書を 1 つ決め、他の文書の中身を正本にまとめるか、他の文書を廃止にする。",
+      "check_ja": "同じ問いに答える文書が 2 つ以上あり、どれが正本かが入口・目次・文書の冒頭から分からない所が無いかを agent が見る。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "swe-book-ch10",
+          "quote": "designate canonical documentation: determine the primary source and consolidate other associated documents into that primary source (or deprecate the duplicates)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "swe-book-ch10",
+          "quote": "The document was also canonical: there was only one C++ style guide.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "まとめた後、他の文書からは中身を写さず正本へリンクする（DOC-94・96・97 の当てはめ）。正本の置き場は repo の入口か目次に載せる。"
+    },
+    {
+      "id": "DOC-145",
+      "phase": "accuracy",
+      "statement_ja": "文書ごとに持ち主（保守に責任を持つ人・チーム・役割）を決め、文書の中に書く。持ち主が決まっていない文書は保守されず、内容が古びていく。",
+      "check_ja": "各文書から、その文書の持ち主が分かるかを agent が見る（持ち主を文書の一覧で持つ repo では一覧から）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "google",
+      "sources": [
+        {
+          "id": "swe-book-ch10",
+          "quote": "Like code, documents should also have owners.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "swe-book-ch10",
+          "quote": "Documents without owners become stale and difficult to maintain.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "swe-book-ch10",
+          "quote": "including the owner of a document in this freshness date within the document itself",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "公開する repo では、個人名でなく役割・チーム・skill の名前で持ち主を書く。最後に確かめた日（reviewed など）と並べて書く。持ち主を文書の中でなく文書の一覧（入口・目次・page の記録の欄）で持つのは、この skill の当てはめ。"
+    },
+    {
+      "id": "DOC-146",
+      "phase": "structure",
+      "statement_ja": "文書の分類の枠（種類ごとの節・フォルダ・分野）を中身より先に作らない。中身の無い枠を置かず、直せる所から小さく直し、構造は中身に合わせて育てる。",
+      "check_ja": "中身の無い節・フォルダ・分野が無いかを agent が見る（頁の中の中身の無い見出しは DOC-102 で見て、ここでは数えない。docs-portal-html の入口の分野は、DP-34 が中身の無い分野を WARN で出す）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "diataxis-how-to-use",
+          "quote": "It certainly does not mean that you should create empty structures for tutorials/howto guides/reference/explanation with nothing in them.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "diataxis-how-to-use",
+          "quote": "Use Diátaxis as a guide, not a plan",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "diataxis-how-to-use",
+          "quote": "make changes where you see opportunities for improvement according to Diátaxis",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は Diátaxis の 4 種類の枠についての文。種類以外の分類の枠（フォルダ・入口の分野）へ広げるのは、この skill の当てはめ。"
+    },
+    {
+      "id": "DOC-147",
+      "phase": "structure",
+      "statement_ja": "1〜2 文しかない話題（節）を独立させず、関係する話題の中に入れる。その文が他の頁へのリンクなら、関連する話題のリンクの一覧に移す。他の頁へのリンクだけの頁は、道案内の頁（入口・目次）の他は作らない。",
+      "check_ja": "本文が 1〜2 文だけの節・頁と、道案内の頁でないのにリンクだけの頁が無いかを agent が見る（1 文の段落は DOC-78 で見て、ここでは数えない）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "gitlab-topic-types",
+          "quote": "Topics that have one or two sentences only.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gitlab-topic-types",
+          "quote": "Incorporate the information in another topic.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gitlab-topic-types",
+          "quote": "If the sentence links to another page, use a Related topics link instead.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gitlab-topic-types",
+          "quote": "Pages that are exclusively links to other pages. The only exceptions are top-level pages that aid with navigation.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-148",
+      "phase": "accuracy",
+      "statement_ja": "文書（頁）を移す・名前を変える・消す時は、古い置き場への参照を、完全な URL・path だけ・相対 path の全ての書き方で探して直す。公開した site では、古い URL から新しい頁への転送を、移す変更と同じ変更で置く。",
+      "check_ja": "移す・名前を変える・消す変更で、古い path を全ての書き方で探した結果（残りが 0 件か、残す理由）が変更の記録にあるか、公開した site では転送があるかを agent が見る（見出しの変更は DOC-39 で見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "gitlab-redirects",
+          "quote": "When you move, rename, or delete a page, you must add a redirect.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gitlab-redirects",
+          "quote": "Search for all variations, including full URL and just the path.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gitlab-redirects",
+          "quote": "You might need to try variations of relative links",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "gitlab-redirects",
+          "quote": "These must be added in the same MR that renames or moves a doc.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "repo の中の参照の張り替えも同じ変更に入れるのは、DOC-36（文書は説明する物と同じ変更で直す）と同じ向きの当てはめ。探した結果を変更の記録に残すのも、この skill の当てはめ。転送の仕組みの無い置き場（repo の中の file だけ）では転送は N/A。"
     }
   ],
   "vendor_skills": [

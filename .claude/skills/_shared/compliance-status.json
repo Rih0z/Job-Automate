@@ -2788,7 +2788,35 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 74,
-      "note": "2026-12-06 利用者の問い「古いドキュメントはもう残ってない?文書作成、整理のベストプラクティスはすべてスキルに還元できてる?調べた?」から起こした。同日、workflows/ の 6 ファイルに残っていた消した docs の md への参照 15 行を張り替えた（14a70b5）。low の要点: L1 Diátaxis の種類、L2 同じ語で呼ぶ、L3 site とページの glossary の選び方、L4 キットの貼る断片に git show の確かめと改名後の inventory が無い、L5 reviewed は日数だけ、L6 作る前に探すは判断だけ、L7 写さない・重複させない、L8 登録簿の変更履歴 3 項目、L9 DP-34・DP-35 の sources が空、L10 md を page.json に移す手順。R1 inventory の終了コード 1 の 2 つの意味、R2 --by に個人名を書かない、R3 説明の字数、R4 .gitattributes など、R5 図の置き場。"
+      "note": "2026-12-06 利用者の問い「古いドキュメントはもう残ってない?文書作成、整理のベストプラクティスはすべてスキルに還元できてる?調べた?」から起こした。同日、workflows/ の 6 ファイルに残っていた消した docs の md への参照 15 行を張り替えた（14a70b5）。low の要点: L1 Diátaxis の種類、L2 同じ語で呼ぶ、L3 site とページの glossary の選び方、L4 キットの貼る断片に git show の確かめと改名後の inventory が無い、L5 reviewed は日数だけ、L6 作る前に探すは判断だけ、L7 写さない・重複させない、L8 登録簿の変更履歴 3 項目、L9 DP-34・DP-35 の sources が空、L10 md を page.json に移す手順。R1 inventory の終了コード 1 の 2 つの意味、R2 --by に個人名を書かない、R3 説明の字数、R4 .gitattributes など、R5 図の置き場。 2026-12-06 の利用者の依頼（requests）で、外部の出典から文書の整理の観点を足した: architecture-diagram-docs 2.7.0 の DOC-144（正本を 1 つ）・145（持ち主）・146（中身の無い枠を先に作らない）・147（1〜2 文の話題を独立させない）・148（移す・消す時に全ての書き方で参照を直す）、DOC-37 に廃止の表示。毎回守らせる決まりを機械で強制するのは既存（hooks.deterministic-zero-exceptions・DOC-41）なので足さない。手順 9 の文を「消すか廃止の表示。承認が要る repo はその決まりに従う」に直した（M3 に当たる文。M3 の判定はこの課題の残りで行う）。docs-portal-html の inventory に置き方の検査を足す案は CR-110 に分けた。",
+      "requests": [
+        {
+          "at": "2026-12-06T12:08:50+09:00",
+          "text": "文書作成、整理のベストプラクティスを検索して、還元して。親フォルダにあるgithub/job-automateリポジトリにも反映して"
+        }
+      ]
+    },
+    {
+      "id": "CR-110",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "finding": "docs-portal-html の棚卸しの検査（inventory、DP-35）は、作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古い文書だけを候補に出し、文書の置き方の崩れを見ない。(1) 文書の置き場（roots）に実行するコード（.py・.sh・.ps1 など）が置かれている、(2) 中身が同じ文書が 2 つ以上ある（DOC-144 の正本を 1 つにする観点に当たる重複）、(3) 同じ番号で始まる兄弟のフォルダがある（01_a と 01_b のような番号の重なり）を候補に出さない。inventory は inventory.extensions の拡張子だけを走査するので、(1) は今の走査の対象の外にある。",
+      "acceptance": [
+        "3 つの候補の種類それぞれについて、入れるか入れないかを決め、入れない物は理由を note に書いている",
+        "入れる物は、build_portal.py の変更を設計 → テスト設計 → Red → Green の順に review-gate で通し、test_build_portal.py が全部通る",
+        "portal-pattern.json の DP-35 と docs-portal-html の SKILL.md の手順 C が候補の種類を同じ言葉で書き、docs-portal-html の review-skill の PASS の記録がある",
+        "このリポジトリの docs/site.json で inventory を実行し、新しい候補の一覧（0 件ならその旨）を記録している"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-109",
+        ".claude/skills/_shared/compliance-status.json#CR-106"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 75,
+      "note": "2026-12-06 に CR-109 の依頼（文書の整理のベストプラクティスの還元）の作業で、置き方の機械の検査を inventory に足す価値を判断した。3 種類とも候補を出すだけで消さない形なら DP-35 の向きと合うが、build_portal.py の走査の対象（拡張子）を広げる設計・試験と docs-portal-html の再レビューが要り、1 つの作業の範囲を超えるので分けた。"
     }
   ],
   "audit_log": [

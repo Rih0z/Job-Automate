@@ -2,7 +2,7 @@
   "id": "roadmap",
   "title": "改善ロードマップ",
   "status": "review",
-  "reviewed": "2026-12-04",
+  "reviewed": "2026-12-06",
   "group": "plans",
   "summary": {
     "text": "harness と skill の改善の課題を、工程に分けて通しの順位で並べた長期計画。課題の順の正本。",
@@ -815,6 +815,15 @@
               "7",
               "",
               "<code>CR-106</code>"
+            ],
+            [
+              "75",
+              "<code>CR-110</code>",
+              "docs の棚卸しの検査に、置き場の中の実行コード・中身が同じ文書・同じ番号の兄弟のフォルダを候補に出すかを決めて入れる",
+              "<code>P3</code>",
+              "7",
+              "",
+              "<code>CR-109</code>・<code>CR-106</code>"
             ]
           ]
         },

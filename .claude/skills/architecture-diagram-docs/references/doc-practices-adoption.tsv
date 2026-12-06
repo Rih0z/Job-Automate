@@ -376,3 +376,10 @@ DOC-348	style/images	adopted	DOC-121
 -	ln25-skill	not_adopted		(g) 未検証: 今の形・目標の形・移る途中の図を見分けて示す指針と、安全・個人情報・所在に関わる時に data-flow か信頼の境界の図を作る指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本に目標の形の図と信頼の境界の図が無い（段 C の C1 の棚卸し）
 -	excalidraw-skill	not_adopted		(b) 既存の観点と逆: 1 枚に要約の流れ・区画・区画の中の詳細の段を持たせる考え方（excalidraw-skill の Multi-Zoom。license の表示が無いので考え方だけを書く）は、SKILL.md の手順 4 と核 DOC-15・17（1 枚に 1 つの抽象度）と向きが逆。この skill は段ごとにタブを分ける（段 C の C1 の棚卸し）
 -	-	not_adopted		(b) 既存の観点と同じ: 概念図の密度の基準（ノードの数で分ける）を実装の段の図にそのまま当てない、という運用の判断（出典の無い判断）は、核 DOC-17（1 枚の情報量の目安）の範囲の運用で、新しい指針でない（段 C の C1 の棚卸し）
+-	swe-book-ch10	adopted	DOC-144	(a) 話題ごとに正本を 1 つ決め、他はまとめるか廃止にする。リンクで指す部分は既存の DOC-94・96・97 の当てはめ（2026-12-06 の文書の整理の還元）
+-	swe-book-ch10	adopted	DOC-145	(b) 文書の持ち主。既存の観点に無かった（DOC-38 は版管理・レビューまで）
+-	swe-book-ch10	adopted	DOC-37	(c) 役目を終えた文書は消すか廃止の表示。消すだけの DOC-37 に、廃止の表示と新しい在りかを足した（新しい番号にしない）
+-	diataxis-how-to-use	adopted	DOC-146	(d) 中身の無い分類の枠を先に作らない。DOC-102（頁の中の中身の無い見出し）・DP-34（入口の中身の無い分野の WARN）と範囲が違う（文書の組の枠と、作り方の順）
+-	gitlab-topic-types	adopted	DOC-147	(e) 1〜2 文の話題を独立させない・リンクだけの頁を作らない。DOC-78（1 文の段落）・DOC-80（節は 1 つの概念）と単位が違う（話題・頁）
+-	gitlab-redirects	adopted	DOC-148	(f) 移す・名前を変える・消す時に古い path を全ての書き方で探して直し、転送を同じ変更で置く。DOC-39 は見出しの変更だけ
+-	claude-code-bp	not_adopted		(g) 毎回守らせる決まりは機械で強制する: 既存と同じ。公式原則カタログの hooks.deterministic-zero-exceptions と、機械で判定できる決まりを検査 script で確かめる DOC-41 にある。出典 https://code.claude.com/docs/en/best-practices の逐語は一致を確かめた（2026-12-06）が、文書の観点としては足さない
