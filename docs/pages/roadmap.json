@@ -827,15 +827,6 @@
             ],
             [
               "76",
-              "<code>CR-111</code>",
-              "人向けの文書は <code>HTML</code>、エージェント向けは <code>JSON</code> か <code>md</code> に揃え、古い文書がリポジトリのどこにも残り続けない検査を入れる",
-              "<code>P2</code>",
-              "7",
-              "",
-              "<code>CR-109</code>・<code>CR-110</code>"
-            ],
-            [
-              "77",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -844,7 +835,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "78",
+              "77",
               "<code>CR-113</code>",
               "skills-audit の判定の揺れ（更新履歴・範囲の無い Bash の扱い）を基準の閾値で止める",
               "<code>P3</code>",
@@ -853,7 +844,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "79",
+              "78",
               "<code>CR-114</code>",
               "architecture-diagram-docs の出典の取り直しで固定した本文が上書きされる・404 の出典を直す",
               "<code>P3</code>",
@@ -862,7 +853,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "80",
+              "79",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
