@@ -1,6 +1,6 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-11-29",
+  "updated": "2026-12-06",
   "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連する課題の配列。各要素はリポジトリ相対パスで、台帳の課題は <パス>#<id>〈例 .claude/skills/_shared/compliance-status.json#CR-62〉、md の課題はそのパス。無ければ []。2026-12-01 より前の finding には id だけの要素が残る）と acceptance（合格の条件。何を確かめたら終わりかを、確かめ方の分かる文で書いた配列）。新しい finding で related・acceptance が無い、または related の要素が相対パスでない・index に無い・id が無いと、git commit の前に pre-git-ledger-gate.sh の check-new が止める（CR-96・KH-0005・KH-0018）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
@@ -2841,6 +2841,93 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 76,
       "note": "2026-12-06 起票。計画は .tmp/work/cr-111/plan.md。別の session が同じ日に起こした CR-110（inventory が文書の置き方の崩れを見ない）と重なるので、その session と分担を決める。"
+    },
+    {
+      "id": "CR-112",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "finding": "CR-78 の段 F-2 の skills-audit（70 件、2026-12-06）で、直す範囲（architecture-diagram-docs・stop-ai-slop-jp）の外の 32 件が IMPROVE だった。特に目立つもの: creative-text-art が市販キャラクター名と読める語（ゴンベ）を固定している（公開リポジトリの方針と skill 自身の決まりに反する疑い）・mcp-server-setup と playwright-mcp-e2e-testing は .mcp.json の作成・変更などの副作用があるのに自動起動のまま・範囲の無い allowed-tools の Bash（article-html-from-json・harness-setup-review・select-slop-viewpoints・workflow-coverage-and-structure など）。一覧全体の検査では用途の重なり（TDD の 3 件・news の 3 件・slides-pro と PPTX の流れ ほか）と一覧の予算の超過の兆候（名前だけの項目）が出た。",
+      "acceptance": [
+        "note の表の各 skill が skills-audit の再監査で GOOD になるか、指摘ごとに直さない理由が note に書かれている",
+        "creative-text-art の固有名の扱いを利用者に確かめ、結論どおりに直したか残した理由が note にある",
+        "mcp-server-setup と playwright-mcp-e2e-testing の自動起動の扱いが決まり、各 skill の review-skill の PASS の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-78",
+        ".claude/skills/_shared/compliance-status.json#CR-113"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 77,
+      "note": "IMPROVE の skill と主な理由（判定の原文は CR-78 の作業の置き場の skills-audit/<skill>.json。端末ローカル）: article-html-from-json（未達 allowed-tools（Bash の範囲指定なし SKILL.md:4））、blog-seo-growth-planner（3 曖昧な記述（SKILL.md:148,166,83-84,160））、business-idea（4 不要な定型文（SKILL.md:19,23,135-139。:137 の 8 節と :3 の 9 節が食い違う））、customer-persona-design（3 完了の条件 :26 と Phase 5 の出力 :59-77 が食い違う。:52 の『4-1 の仮値ルール』の参照先）、creative-text-art（3 市販キャラクター名と読める『ゴンベ』を固定（SKILL.md:4,17,19・parts-catalog.md:27）、debate-proposal（未達 allowed-tools（:6 の Bash は不要、Step 5 の追記に要る Edit が無い））、docs-portal-html（未達 argument-hint（:5 は site.json だが :62 の conform は HTML の pa）、generic-proposal（3 汎用の記述（:47-51、:98 の 500 単語）。4 定型文（:12,:52-53,:93））、general-news-research（4 本文の更新履歴 :93-97）、investment-portfolio-analysis（4 定型文（:21 役割の宣言、:149-157 言い直し））、harness-setup-review（未達 allowed-tools（:4 の Bash に範囲なし））、issue-lifecycle-tracking（3 相互リンクの書き場所が :100 と :59・:70・issue-template.md:20 で食い違う）、it-tech-news-research（3 曖昧（:73 50 字と :87 原文のまま、:39/:51 の期間、カテゴリの用語の揺れ））、mcp-server-setup（未達 disable-model-invocation なし（.mcp.json を作成・変更・削除）、allowed-）、model-cost-optimization-routing（3 CLAUDE.md と Claude.md の揺れ（routing-policy.md）、対象が無い時の扱いが :9）、multi-tenant-template-injector（3 :50 の一文追記の例外が :51・:57 の逐語一致と両立しない、記事と成果物の用語の揺れ）、playwright-mcp-e2e-testing（未達 disable-model-invocation なし（.mcp.json 編集・CRUD・負荷テスト））、progress-report-format（未達 allowed-tools（Bash(python:*) が広い））、repo-hygiene-patrol（3 checks.json:15 の os_artifacts は 3 つの find を ; でつなぎ、:31・:35）、review-business-idea（3 :22 のルーブリックが無い時の扱いが :67 とテンプレート :157・:172 と食い違う）、review-changes（未達 allowed-tools（Bash(claude -p *) が固定のオプションより広い））、review-gate（4 日付つきの経緯の注記（:123,:125,:141,:145-147）と時点で古くなる条件（:26,:107））、review-thumbnail（未達 allowed-tools を制限として説明（:40,:87））、select-slop-viewpoints（未達 allowed-tools（:12 の Bash に範囲なし））、server-automation（3 範囲の食い違い（:14,:34-37 と :4,:74）、failure-patterns.md:45 の手順番号の）、seo-keyword-article-planner（4 定型文（:176 利用者向けのコツ、:186-190 更新履歴、:135 重複））、slide-japanese-review（未達 allowed-tools（:4 の Write は手順上不要））、slides-pro（3 原本の扱いが :13・:46 と :23,:57,:82,:93 で食い違う。4 宣伝調 :19-21、重複 :25）、staged-investigation-workflow（3 argument-hint（:6）を宣言したのに本文に $ARGUMENTS が無く :85・:133 が固定の文字）、workflow-coverage-and-structure（3 :13・:55 の既存結果と :23・:25 の毎回実行が食い違う。4 :92-94 の更新履歴）、year-end-adjustment-csv（3 :96 の案内文と :88-94 の目的の食い違い、:149 と :172 の範囲の食い違い、:174-175 の置）、ui-design-guidelines（4 :409-412 の更新履歴、:42-47 の一般論と出典の無い企業名）。一覧全体の検査の issue（用途の重なり 10 組・600 字超の description 8 件・予算の確認）も同じ置き場の _roster-r2.json にある。"
+    },
+    {
+      "id": "CR-113",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "finding": "skills-audit のレビュアーの間で判定が割れる。本文の更新履歴・役割の宣言を基準 4 の未達にする回（general-news-research・investment-portfolio-analysis・review-gate など）としない回（craft-beer-news-research・research-deliverable-review など）があり、範囲の無い Bash を基準 2 の未達にする回（article-html-from-json など）と GOOD のまま通す回（blind-eval-harness）がある。criteria.md の基準 2・4 に閾値が無いのが原因の候補。あわせて、背景の Agent の出力ファイル（tasks/<id>.output）が 0 バイトで、SubagentHandback の最終報告を後から機械で取り出せず、session の jsonl から取り出した（2026-12-06、CR-78 の段 F-2）。",
+      "acceptance": [
+        "skills-audit の criteria.md の基準 2（allowed-tools の範囲）と基準 4（不要な定型文・更新履歴）に、未達とする条件が具体的に書かれている",
+        "同じ型の 2 つの skill を別のレビュアーで監査して判定がそろうことを、確かめた記録が note にある",
+        "skills-audit の review-skill の PASS の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-112",
+        ".claude/skills/_shared/compliance-status.json#CR-70"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 78,
+      "note": "CR-78 の段 F-2 の discovery-log の 19:05 の 2 件から起票。"
+    },
+    {
+      "id": "CR-114",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "finding": "architecture-diagram-docs の観点 JSON の出典の扱いに 3 つの不備がある。(1) SKILL.md の手順どおり fetch --out .tmp/doc-sources を回すと、固定した本文が今の版で上書きされ、改版された出典の sha256 がそろって割れる（2026-12-06 に 61 件。引用は全件が本文に残っていたので sha256 と fetched_on を取り直した）。試験 test_real_criteria_file_passes が git の外の置き場の中身に依存している。(2) 22e3265 で足した出典 4 件の本文が取得されないまま commit され、この作業ツリーでは試験が既に落ちていた。(3) mermaid の出典 4 件（mermaid-a11y・mermaid-sequence・mermaid-flowchart・mermaid-state）が HTTP 404 で、clone の直後の環境では取り直せない。",
+      "acceptance": [
+        "fetch が既存の本文を黙って上書きしない（別の置き場に取るか、上書きの前に差分を出す）か、SKILL.md に取り直しの手順と sha256 の更新の手順が 1 か所にまとまっている",
+        "出典を足す commit で本文の取得と test_check_doc_practices.py の実行を求める決まりが SKILL.md にある",
+        "mermaid の 4 件の URL が今の置き場に直され、check --sources-dir が exit 0",
+        "architecture-diagram-docs の review-skill の PASS の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-109",
+        ".claude/skills/_shared/compliance-status.json#CR-78"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 79,
+      "note": "CR-78 の段 F-2 の discovery-log の 20:10 の 3 件から起票。"
+    },
+    {
+      "id": "CR-115",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "finding": "CR-78 の段 F-2 の harness-compliance-audit と指示の文書の矛盾の確認で、直す範囲の外の指摘が残った。agent-harness-bootstrap の maintainer-checklist.md:17 が公式原則の更新で集約 JSON を直接直させる（正本は anthropic-principles/<id>.json で、手順どおりだと --check が落ちる。major）。台帳と local-targets の PreToolUse の hook は Bash だけに登録され script も Bash 以外を読み飛ばすので、PowerShell のツールでの commit は台帳と名前の混入の検査なしで通る（AGENTS.md に限界として書いただけ）。AGENTS.md の review-changes の分離ルールと手動での分離実行の節が review-changes 1.3.0 と合っていない。review-gate の SKILL.md:118 の PASS の行を入れる commit の時機が書かれていない。試験の時間を測る 3 本（test_pre_git_skill_review_gate.py・test_session_ledger_hooks.py・test_handoff_lifecycle.py）が監査の負荷の中で落ち、test_local_targets.py が 1800 秒で打ち切られた（単独の回し直しで確かめる）。指示の文書どうしの矛盾（issue の振り分け）は note に並べる。",
+      "acceptance": [
+        "maintainer-checklist.md:17 が正本の項目ファイルを直して --render・--check する手順になり、agent-harness-bootstrap の review-skill の PASS の記録がある",
+        "台帳と local-targets の hook が PowerShell のツールの commit も検査するか、検査しない理由と代わりの守りが hooks-reference.md に書かれている",
+        "note の矛盾の各項目が直されたか、両立する読み方が文書に明記されている",
+        "時間を測る 3 本と test_local_targets.py を単独で回した結果が note にあり、落ちるものは直されている"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-78",
+        ".claude/skills/_shared/compliance-status.json#CR-102",
+        ".claude/skills/_shared/compliance-status.json#CR-91"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 80,
+      "note": "矛盾の確認の issue（files と要旨）: README.md:3・CLAUDE.md:110: README は対象プロジェクトに clone して『「セットアップして」と伝えるだけで』セットアップされると書くが、CLAUDE.md は『対象が明示されない「セットアップして」「使えるようにして」は本節を発火させない / AGENTS.md:37・AGENTS.md:38: AGENTS.md の readonly-reviewer の行は『各 skill が subagent_type: readonly-reviewer で起動』とするが、同じファイルの review-changes の / README.md:9: README は『既存 54 skill は負債台帳で免除しており、全件レビューは未実施』と書くが、skill_review_gate.py --all の結果は PASS=70 BASELINE_DEBT=0 NEED / AGENTS.md:141・CLAUDE.md:59: AGENTS.md は新しいエージェントを足したら『CLAUDE.md のスキルテーブルに追記する』とするが、CLAUDE.md は一覧を『本ファイルでは重複記載しない』とし、登録先を docs/pages/skills / .claude/agents/readonly-reviewer.md:4・AGENTS.md:152: AGENTS.md と TD-09 は 1 subagent の tool を目安の 4〜5 個・単一の役割に絞るとするが、readonly-reviewer は Read・Grep・Glob・Bash・WebFetch / .claude/session-boundary.json:191-201・.claude/session-boundary.json:99: 判定表 R5（SB-07）は『同じ指摘を 2 回直しても直らない』という回数をきっかけに /clear と依頼文の出し直しを提案させるが、loop_policy R1（KH-0014）は回数を直しの停止にも見直しの開始に / CLAUDE.md:104・.claude/skills/_shared/tool-and-description-rules.json:277: CLAUDE.md は他プロジェクトで使う skill を ~/.claude/skills/ にも『コピーする』よう指示するが、TD-13 は同じ名前の skill を project と personal に置かず  / CLAUDE.md:150・.claude/knowhow.json:58: KH-0004 と CLAUDE.md は subagent に判定表のモデルを Agent の model 引数で渡すとするが、operator.json の reviewers は readonly-reviewer / .claude/knowhow.json:300・.claude/knowhow.json:73: KH-0018 の statement は issue/ の票を含む課題の合格の条件の欠けを『check-new が止める』とし、KH-0005 は起票の前に issue_tracker.py related で探すとす / CLAUDE.md:86・CLAUDE.md:76: KH-0012 の節は N/A の按分を認めず、N/A を変更に無い成果物を見る観点だけに限るが、同じ CLAUDE.md の /review-implementation の表は収益モデルが無ければマネタイズ観点を N / workflows/README.md:11・workflows/README.md:31: workflows/README.md は Skill/Command の置き場として .claude/commands/ を挙げて追加を案内し、CLAUDE.md は『.claude/commands/*.md の旧形"
     }
   ],
   "audit_log": [
