@@ -1686,7 +1686,7 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P2",
-      "note": "計画 .tmp/plans/2026-11-28-review-profiles-and-exceptions.md（v7）。範囲外として残すもの: (1) 他の工程（spec・test・implementation・release）の criteria の profile 化と legacy の N/A の移行、service の移行中の除外 4 件（info_and_secrets・cli_contract_env・defaults_and_assumptions・side_effect_safety）の解消。(2) design.json の構造の規則（profile_rules）を常設の検査 script にすること（TDD の手順で別に作る。今回は .tmp の使い捨ての検査で確かめた）。(3) check 単位の種類分け。(4) CLAUDE.md の矛盾の段落の provenance 要素の登録（移植の雛形の文面）。(5) exception_catalog の candidate 6 件の受け持ち先の実装（一覧全体の検査ができたら external-managed-copy・link-reference・sanctioned-port-copy の受け持ち先になる）と、記録しなかった型（documented-non-adoption・generated-artifact・統合で検証を移す型・誤検出の時に検査を外すスイッチ）。(6) single-session-tdd に profile を宣言する一文を足すこと。(7) stop-ai-slop-jp の conflict_policy は third-party の skill にこの repo が後から足したもので、無改変の前提と食い違う。vendored の範囲から外すかを決める。 2026-11-28 review-skill（review-gate 92 点 PASS）の残りの指摘で、次に review-gate を直す時に扱うもの: (a) 手順 4 の括弧書き「profile ごとの合計 100」が、直後の承認制の項と並んで、その場で weight を変えてよいと読める（承認制の項を参照する形にする）。(b) 「観点定義に無い指摘は missing_perspectives だけに書く」が profiles を持つ時だけの範囲に入っている（全工程の依頼文に移す）。(c) 確定を保留する閾値 30 の根拠を書く。",
+      "note": "計画 .tmp/plans/2026-11-28-review-profiles-and-exceptions.md（v7）。範囲外として残すもの: (1) 他の工程（spec・test・implementation・release）の criteria の profile 化と legacy の N/A の移行、service の移行中の除外 4 件（info_and_secrets・cli_contract_env・defaults_and_assumptions・side_effect_safety）の解消。(2) design.json の構造の規則（profile_rules）を常設の検査 script にすること（TDD の手順で別に作る。今回は .tmp の使い捨ての検査で確かめた）。(3) check 単位の種類分け。(4) CLAUDE.md の矛盾の段落の provenance 要素の登録（移植の雛形の文面）。(5) exception_catalog の candidate 6 件の受け持ち先の実装（一覧全体の検査ができたら external-managed-copy・link-reference・sanctioned-port-copy の受け持ち先になる）と、記録しなかった型（documented-non-adoption・generated-artifact・統合で検証を移す型・誤検出の時に検査を外すスイッチ）。(6) single-session-tdd に profile を宣言する一文を足すこと。(7) stop-ai-slop-jp の conflict_policy は third-party の skill にこの repo が後から足したもので、無改変の前提と食い違う。vendored の範囲から外すかを決める。 2026-11-28 review-skill（review-gate 92 点 PASS）の残りの指摘で、次に review-gate を直す時に扱うもの: (a) 手順 4 の括弧書き「profile ごとの合計 100」が、直後の承認制の項と並んで、その場で weight を変えてよいと読める（承認制の項を参照する形にする）。(b) 「観点定義に無い指摘は missing_perspectives だけに書く」が profiles を持つ時だけの範囲に入っている（全工程の依頼文に移す）。(c) 確定を保留する閾値 30 の根拠を書く。 2026-12-06: CR-111 のテストの審査で、criteria/test.json にも local-cli の profile が無い（認可・DB の check がサーバー前提）、red_evidence に「Red で偶然通ったテストが 0 本」、strictness に「出力全体の一致」の check が無い、と missing_perspectives に挙がった。design.json と同じ形で test.json にも profile を足す範囲に含める。",
       "related": [
         "CR-68",
         "CR-69",
@@ -2916,7 +2916,7 @@
       "finding": "CR-78 の段 F-2 の harness-compliance-audit と指示の文書の矛盾の確認で、直す範囲の外の指摘が残った。agent-harness-bootstrap の maintainer-checklist.md:17 が公式原則の更新で集約 JSON を直接直させる（正本は anthropic-principles/<id>.json で、手順どおりだと --check が落ちる。major）。台帳と local-targets の PreToolUse の hook は Bash だけに登録され script も Bash 以外を読み飛ばすので、PowerShell のツールでの commit は台帳と名前の混入の検査なしで通る（AGENTS.md に限界として書いただけ）。AGENTS.md の review-changes の分離ルールと手動での分離実行の節が review-changes 1.3.0 と合っていない。review-gate の SKILL.md:118 の PASS の行を入れる commit の時機が書かれていない。試験の時間を測る 3 本（test_pre_git_skill_review_gate.py・test_session_ledger_hooks.py・test_handoff_lifecycle.py）が監査の負荷の中で落ち、test_local_targets.py が 1800 秒で打ち切られた（単独の回し直しで確かめる）。指示の文書どうしの矛盾（issue の振り分け）は note に並べる。",
       "acceptance": [
         "maintainer-checklist.md:17 が正本の項目ファイルを直して --render・--check する手順になり、agent-harness-bootstrap の review-skill の PASS の記録がある",
-        "台帳と local-targets の hook が PowerShell のツールの commit も検査するか、検査しない理由と代わりの守りが hooks-reference.md に書かれている",
+        "台帳・local-targets・doc-hygiene（CR-111 で足した pre-git-doc-hygiene-gate.sh）の hook が PowerShell のツールの commit も検査するか、検査しない理由と代わりの守りが hooks-reference.md に書かれている",
         "note の矛盾の各項目が直されたか、両立する読み方が文書に明記されている",
         "時間を測る 3 本と test_local_targets.py を単独で回した結果が note にあり、落ちるものは直されている"
       ],
@@ -2927,7 +2927,27 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 79,
-      "note": "矛盾の確認の issue（files と要旨）: README.md:3・CLAUDE.md:110: README は対象プロジェクトに clone して『「セットアップして」と伝えるだけで』セットアップされると書くが、CLAUDE.md は『対象が明示されない「セットアップして」「使えるようにして」は本節を発火させない / AGENTS.md:37・AGENTS.md:38: AGENTS.md の readonly-reviewer の行は『各 skill が subagent_type: readonly-reviewer で起動』とするが、同じファイルの review-changes の / README.md:9: README は『既存 54 skill は負債台帳で免除しており、全件レビューは未実施』と書くが、skill_review_gate.py --all の結果は PASS=70 BASELINE_DEBT=0 NEED / AGENTS.md:141・CLAUDE.md:59: AGENTS.md は新しいエージェントを足したら『CLAUDE.md のスキルテーブルに追記する』とするが、CLAUDE.md は一覧を『本ファイルでは重複記載しない』とし、登録先を docs/pages/skills / .claude/agents/readonly-reviewer.md:4・AGENTS.md:152: AGENTS.md と TD-09 は 1 subagent の tool を目安の 4〜5 個・単一の役割に絞るとするが、readonly-reviewer は Read・Grep・Glob・Bash・WebFetch / .claude/session-boundary.json:191-201・.claude/session-boundary.json:99: 判定表 R5（SB-07）は『同じ指摘を 2 回直しても直らない』という回数をきっかけに /clear と依頼文の出し直しを提案させるが、loop_policy R1（KH-0014）は回数を直しの停止にも見直しの開始に / CLAUDE.md:104・.claude/skills/_shared/tool-and-description-rules.json:277: CLAUDE.md は他プロジェクトで使う skill を ~/.claude/skills/ にも『コピーする』よう指示するが、TD-13 は同じ名前の skill を project と personal に置かず  / CLAUDE.md:150・.claude/knowhow.json:58: KH-0004 と CLAUDE.md は subagent に判定表のモデルを Agent の model 引数で渡すとするが、operator.json の reviewers は readonly-reviewer / .claude/knowhow.json:300・.claude/knowhow.json:73: KH-0018 の statement は issue/ の票を含む課題の合格の条件の欠けを『check-new が止める』とし、KH-0005 は起票の前に issue_tracker.py related で探すとす / CLAUDE.md:86・CLAUDE.md:76: KH-0012 の節は N/A の按分を認めず、N/A を変更に無い成果物を見る観点だけに限るが、同じ CLAUDE.md の /review-implementation の表は収益モデルが無ければマネタイズ観点を N / workflows/README.md:11・workflows/README.md:31: workflows/README.md は Skill/Command の置き場として .claude/commands/ を挙げて追加を案内し、CLAUDE.md は『.claude/commands/*.md の旧形"
+      "note": "矛盾の確認の issue（files と要旨）: README.md:3・CLAUDE.md:110: README は対象プロジェクトに clone して『「セットアップして」と伝えるだけで』セットアップされると書くが、CLAUDE.md は『対象が明示されない「セットアップして」「使えるようにして」は本節を発火させない / AGENTS.md:37・AGENTS.md:38: AGENTS.md の readonly-reviewer の行は『各 skill が subagent_type: readonly-reviewer で起動』とするが、同じファイルの review-changes の / README.md:9: README は『既存 54 skill は負債台帳で免除しており、全件レビューは未実施』と書くが、skill_review_gate.py --all の結果は PASS=70 BASELINE_DEBT=0 NEED / AGENTS.md:141・CLAUDE.md:59: AGENTS.md は新しいエージェントを足したら『CLAUDE.md のスキルテーブルに追記する』とするが、CLAUDE.md は一覧を『本ファイルでは重複記載しない』とし、登録先を docs/pages/skills / .claude/agents/readonly-reviewer.md:4・AGENTS.md:152: AGENTS.md と TD-09 は 1 subagent の tool を目安の 4〜5 個・単一の役割に絞るとするが、readonly-reviewer は Read・Grep・Glob・Bash・WebFetch / .claude/session-boundary.json:191-201・.claude/session-boundary.json:99: 判定表 R5（SB-07）は『同じ指摘を 2 回直しても直らない』という回数をきっかけに /clear と依頼文の出し直しを提案させるが、loop_policy R1（KH-0014）は回数を直しの停止にも見直しの開始に / CLAUDE.md:104・.claude/skills/_shared/tool-and-description-rules.json:277: CLAUDE.md は他プロジェクトで使う skill を ~/.claude/skills/ にも『コピーする』よう指示するが、TD-13 は同じ名前の skill を project と personal に置かず  / CLAUDE.md:150・.claude/knowhow.json:58: KH-0004 と CLAUDE.md は subagent に判定表のモデルを Agent の model 引数で渡すとするが、operator.json の reviewers は readonly-reviewer / .claude/knowhow.json:300・.claude/knowhow.json:73: KH-0018 の statement は issue/ の票を含む課題の合格の条件の欠けを『check-new が止める』とし、KH-0005 は起票の前に issue_tracker.py related で探すとす / CLAUDE.md:86・CLAUDE.md:76: KH-0012 の節は N/A の按分を認めず、N/A を変更に無い成果物を見る観点だけに限るが、同じ CLAUDE.md の /review-implementation の表は収益モデルが無ければマネタイズ観点を N / workflows/README.md:11・workflows/README.md:31: workflows/README.md は Skill/Command の置き場として .claude/commands/ を挙げて追加を案内し、CLAUDE.md は『.claude/commands/*.md の旧形 2026-12-06: CR-111 で足した pre-git-doc-hygiene-gate.sh も matcher が Bash だけで、同じ扱いにする（CR-111 の settings.json の公式準拠の監査の minor）。"
+    },
+    {
+      "id": "CR-116",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-111",
+        ".claude/skills/_shared/compliance-status.json#CR-110"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 80,
+      "finding": "doc_hygiene.py check --all の REPORT（実在しない path への参照）が今の木で 589 件ある。大半は試験の仮の path・gitignore 済みの物だが、.claude/skills/_shared/harness-compliance-roadmap.md（7 件）・docs/requirements.json（8 件）など、消した・移した文書への本物の古い参照らしい物が混ざる。CR-111 の hook は変えた行だけを止めるので、前からある古い参照は残り続ける。",
+      "note": "全件の一覧は CR-111 の作業で取った .tmp/work/cr-111/check-all.txt（端末ローカル。取り直しは python .claude/hooks/doc_hygiene.py check --all）。",
+      "acceptance": [
+        "check --all の REPORT を本物の古い参照と、試験の仮の path・gitignore 済みの物に分けた結果が note にある",
+        "本物の古い参照は直されるか、doc-audience.json の reference_exclude に理由つきで入り、再実行の REPORT にそれが出ない"
+      ]
     }
   ],
   "audit_log": [

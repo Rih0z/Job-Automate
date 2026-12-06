@@ -860,6 +860,15 @@
               "7",
               "",
               "<code>CR-78</code>"
+            ],
+            [
+              "80",
+              "<code>CR-116</code>",
+              "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
+              "<code>P3</code>",
+              "7",
+              "",
+              "<code>CR-111</code>・<code>CR-110</code>"
             ]
           ]
         },
