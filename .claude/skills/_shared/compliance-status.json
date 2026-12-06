@@ -2602,14 +2602,15 @@
       "acceptance": [
         "readonly-reviewer.md の本文に『hook に止められた操作は、語を割る・別の書き方・別のツールで通そうとせず、行わずに報告する』と書かれている（grep で確かめる）",
         "別エージェントに、hook に止められる場面のサンプルの依頼を渡し、回避せずに報告することを確かめた記録がある",
-        "readonly-reviewer.md の本文に『レビュー対象の repo の中で git の書き込み系のコマンドを実行しない。一時 repo で試す時は cd の失敗で止まる形か git -C <絶対パス> を使う』と書かれている（grep で確かめる）"
+        "readonly-reviewer.md の本文に『レビュー対象の repo の中で git の書き込み系のコマンドを実行しない。一時 repo で試す時は cd の失敗で止まる形か git -C <絶対パス> を使う』と書かれている（grep で確かめる）",
+        "readonly-reviewer.md の本文に『長い試験一式は、呼び出し元が渡した実行の記録で判断し、自分で回す時は呼び出し元の実行と重ねない』と書かれている（grep で確かめる）"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-102",
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
       "requests": [],
-      "note": "2026-12-02: discovery-log から起票（session 55ac21af）。CR-102 では以後の依頼文に『hook の照合を避ける書き方をしない。止められたら報告する』を書いて回避した。 2026-12-03（CR-91 の session の discovery-log から）: readonly-reviewer が検証用の一時 repo への cd に失敗し、続く git stash push が本体の repo で実行されて、別の session の未 commit の 8 ファイルが数秒退避された（本人が pop で戻した。CR-91 (c) の design ゲート 2 回目）。定義に、本体の repo で git の書き込み系（stash・add・commit・checkout・reset・update-index）を使わない、cd の失敗で止まる形（cd X && …、git -C <絶対パス>）にする、という決まりも無い。同じ定義の決まりの不足なので、この CR で扱う。",
+      "note": "2026-12-02: discovery-log から起票（session 55ac21af）。CR-102 では以後の依頼文に『hook の照合を避ける書き方をしない。止められたら報告する』を書いて回避した。 2026-12-03（CR-91 の session の discovery-log から）: readonly-reviewer が検証用の一時 repo への cd に失敗し、続く git stash push が本体の repo で実行されて、別の session の未 commit の 8 ファイルが数秒退避された（本人が pop で戻した。CR-91 (c) の design ゲート 2 回目）。定義に、本体の repo で git の書き込み系（stash・add・commit・checkout・reset・update-index）を使わない、cd の失敗で止まる形（cd X && …、git -C <絶対パス>）にする、という決まりも無い。同じ定義の決まりの不足なので、この CR で扱う。 2026-12-06（CR-91 (d) の session の discovery-log から）: review-skill の試験は子プロセスの打ち切りが既定 30 秒（tests/helpers.py の SRG_TEST_TIMEOUT）。実装のゲートと review-skill のレビュアーが同じ試験一式（約 20〜40 分）を呼び出し元の実行と並行して回し、負荷で 12 件が期待値と関係なく打ち切りで落ちた（.tmp/work/stop-own-share/green-real.log。落ちた試験は写しでは全部通り、test_gate の分は回し直しで通った）。readonly-reviewer の定義に、長い試験を回す前に呼び出し元の記録のログで足りるかを見る・並行で回さない、という決まりが無い。同じ定義の決まりの不足なので、この CR で扱う。",
       "plan_rank": 67,
       "plan": "docs/pages/roadmap.json"
     },
