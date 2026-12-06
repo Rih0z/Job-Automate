@@ -111,7 +111,18 @@
     "roots": [
       "."
     ],
-    "stale_days": 90
+    "stale_days": 90,
+    "extensions": [
+      ".md",
+      ".html",
+      ".json"
+    ],
+    "ignore": [
+      {
+        "path": "site.json",
+        "reason": "入口そのものの正本。pages/ の page.json の登録漏れを見つけるために .json を棚卸しの対象にしたので、これだけを外す"
+      }
+    ]
   },
   "glossary_checks": {
     "skill": {

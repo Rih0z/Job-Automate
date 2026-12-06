@@ -1952,6 +1952,14 @@
         {
           "at": "2026-12-03",
           "text": "close made susumete"
+        },
+        {
+          "at": "2026-12-05",
+          "text": "（段 F の KH-0023 の範囲を AskUserQuestion で確かめた答え）課題だけ (推奨): 他のリポジトリを監査・展開すること自体が目的の課題だけに当てる。課題の終わりのふつうの反映と、.setup-automate からのセットアップの依頼は対象の外（セットアップは既存の harness-setup-review が検証する）"
+        },
+        {
+          "at": "2026-12-05",
+          "text": "（段 F-2 の範囲を AskUserQuestion で確かめた答え）直す範囲: 展開分だけ直す (推奨)（展開する architecture-diagram-docs・stop-ai-slop-jp と、CLAUDE.md・AGENTS.md など指示の文書の矛盾〈展開に関わる物〉は直し、その他の skill・試験の問題は課題として起票して担当の session に任せる）。skills-audit: 全件実行する (推奨)（70 件を 1 件ずつ監査し、一覧全体の検査も行う）"
         }
       ],
       "plan": "docs/pages/roadmap.json",
@@ -2749,6 +2757,28 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 73,
       "note": "2026-12-04 に CR-106 の作業中に見つけた（discovery-log）。直す先は依頼文で、script の検査は今の形を保つ。"
+    },
+    {
+      "id": "CR-109",
+      "date": "2026-12-06",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "finding": "文書の作成と整理のベストプラクティス（docs/pages/guide.json・docs-portal-kit.json・KH-0022・design-philosophy.json・architecture-diagram-docs の doc-practices.json・登録簿）が skill に漏れなく入っているかを別エージェント（readonly-reviewer）で監査した結果、high 2・medium 11・low 15 の漏れが見つかった。high: H1 pages に登録し忘れた page.json をどの検査も見つけない（2026-12-06 に docs/site.json の inventory.extensions に .json を足して直した。skill の手順 C-5 への反映は未了）、H2 architecture-diagram-docs の md の雛形と「docs/ に md を作らず page.json にする」（CLAUDE.md の KH-0022・guide）がぶつかり、アーキテクチャ文書の置き場が決まっていない。medium: M1 docs-portal-html の手順 C-2 に用語の確認・verify・JSON と HTML を一緒に commit が無い、M2 本文のリンクとアンカーの実在を検査しない、M3 architecture-diagram-docs の SKILL.md:120 が承認無しで文書を消すと読める（guide は利用者の判断）、M4 棚卸しの実行と報告を守らせる仕組みが無い、M5 links に載せた docs/*.md を止めない、M6 文書を説明する skill・コードと同じ変更で直す（DOC-36）が guide と docs-portal に無い、M7 用語の確認の evidence の実在を確かめない、M8 docs-portal-html の description に棚卸し・改名の発動語が無い、M9 同じ決まりが 5 か所にあり KH-0022 の reflect_to が CLAUDE.md だけ、M10 読み手・範囲・範囲外を冒頭に書く手順が無い（DOC-01・02）、M11 design-philosophy.json:121・126 と provenance の changelog-practice が存在しない CHANGELOG.md を指す。low は L1〜L10 と、skill にだけあって guide に足すもの R1〜R5（監査の全文の要点は note）。",
+      "acceptance": [
+        "H2: guide.json と architecture-diagram-docs の SKILL.md が、このリポジトリでアーキテクチャ文書をどこに置き入口にどう載せるかを同じ言葉で書いている",
+        "M1・M3・M8: docs-portal-html と architecture-diagram-docs の SKILL.md を直し、review-skill の PASS の記録がある",
+        "M11: docs/pages/design-philosophy.json と provenance.json の changelog-practice が docs/pages/changelog.json を指し、provenance-check.sh が PASS",
+        "M2・M7・H1（skill 側）: build_portal.py を直すなら設計 → テスト設計 → Red → Green を review-gate で通し、試験が全部通る。直さないなら理由を note に書く",
+        "残りの medium と low は、直したか、直さない理由を note に書いた"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-106"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 74,
+      "note": "2026-12-06 利用者の問い「古いドキュメントはもう残ってない?文書作成、整理のベストプラクティスはすべてスキルに還元できてる?調べた?」から起こした。同日、workflows/ の 6 ファイルに残っていた消した docs の md への参照 15 行を張り替えた（14a70b5）。low の要点: L1 Diátaxis の種類、L2 同じ語で呼ぶ、L3 site とページの glossary の選び方、L4 キットの貼る断片に git show の確かめと改名後の inventory が無い、L5 reviewed は日数だけ、L6 作る前に探すは判断だけ、L7 写さない・重複させない、L8 登録簿の変更履歴 3 項目、L9 DP-34・DP-35 の sources が空、L10 md を page.json に移す手順。R1 inventory の終了コード 1 の 2 つの意味、R2 --by に個人名を書かない、R3 説明の字数、R4 .gitattributes など、R5 図の置き場。"
     }
   ],
   "audit_log": [
