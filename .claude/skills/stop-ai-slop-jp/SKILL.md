@@ -1,13 +1,13 @@
 ---
 name: stop-ai-slop-jp
-description: "AI で書いた日本語の文章を、AI 臭(AI slop)の観点で直して人間が書いた文章に戻す。下書きの修正、編集、確定前のレビューと採点に使う。全角ダッシュや偏愛語だけでなく、主体の不在、命題型 H2、壮大化、両論併記、リズムの均一さも直す。Use when the user asks 'AI臭い日本語を直して', '校正して', 'slopチェック', '文章を人間らしく', '日本語をレビューして'. 英語の文章、翻訳そのもの、事実の裏取り(source-verification-scan を使う)、観点の選択だけをしたい場合(select-slop-viewpoints を使う)、スライド(pptx)の文面(slide-japanese-review を使う)には使わない。"
+description: "AI で書いた日本語の文章を、AI 臭(AI slop)の観点で直して人間が書いた文章に戻す。下書きの修正、編集、確定前のレビューと採点に使う。全角ダッシュや偏愛語だけでなく、主体の不在、命題型 H2、壮大化、両論併記、リズムの均一さも直す。Use when the user asks 'AI臭い日本語を直して', '校正して', 'slopチェック', '文章を人間らしく', '日本語をレビューして'. 使わない場面: 英語の文章、翻訳そのもの、事実の裏取り(source-verification-scan)、観点の選択だけ(select-slop-viewpoints)、スライド(pptx)の文面(slide-japanese-review)、文書の内容や品質の総合採点(review-blog・research-deliverable-review・review-proposal)。"
 metadata:
   provenance: third-party
   trigger: 日本語の執筆、編集、レビュー、AI臭の検出と修正
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.5-local"
+  version: "0.2.6-local"
 ---
 
 # Stop AI Slop(日本語版)
@@ -78,7 +78,7 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 
 採点基準と、採点対象のディレクトリや生成物の条件が矛盾することがある。矛盾の型と、見つけた時の手順は `criteria/scoring.json` の `conflict_policy` にある（ここには複写しない）。矛盾に気づいたら、文書の修正と再採点を重ねる前に、矛盾しない設計へ見直す必要があるかを先に判断する。見直す場合は、生成側と採点側のどちらを直すかを根拠付きで決める。
 
-## 分析レポート・調査報告モード(2026-09-01 追加)
+## 分析レポート・調査報告モード
 
 対象が調査・分析レポート(根拠の確度が案件ごとに異なる報告書)のときは、以下をslop扱いしない:
 

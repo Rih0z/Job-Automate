@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.6-local] - 2026-12-06
+
+- skills-audit（CR-78 の段 F-2）の指摘で直した。description の使わない場面を「使わない場面:」の形にそろえ、文書の内容や品質の総合採点（review-blog・research-deliverable-review・review-proposal）を足した（「校正して」「日本語をレビューして」で総合採点の skill と取り違えないように。trigger の語は変えていない）。`SKILL.md` の見出し「分析レポート・調査報告モード」の追加日（2026-09-01）と、`references/fact-integrity.md` の冒頭の追加日（2026-08-31）を本文から外し、この記録に移した。
+- 直さなかった指摘: `references/upstream-readme.ja.md`・`upstream-readme.en.md`（各 156 行）に目次を置く提案。上流の README の写しで、上流との差分を増やさないため変えない。
+
 ## [0.2.5-local] 追記 - 2026-12-04
 
 - review-skill の指摘で 3 か所を直した。architecture-diagram-docs の無いリポジトリへ移すと `test_basis_ids_exist` が落ちたので、basis の実在を確かめられない時は skip にした。試験の docstring から skill の外の設計ファイルへの参照を外した。`SKILL.md` の終了コード 2 に想定外の例外を足した。

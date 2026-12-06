@@ -1,11 +1,11 @@
 ---
 name: architecture-diagram-docs
-description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。観点の正本は出典（Google Tech Writing・C4・arc42・ADR・WCAG・OpenSSF・Anthropic・OpenAI・Google の公開資料と skill）の逐語引用つき JSON（criteria/doc-practices.json）。1 概念 1 枚の自己完結 HTML（インライン SVG）の雛形、概要文書の雛形、HTML と観点 JSON の検査 script（標準ライブラリのみ）を同梱。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャート（データの可視化）。"
-allowed-tools: Read Write Edit Glob Grep Bash
+description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャート（データの可視化）。"
+allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*)
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.7.0"
+  version: "2.7.1"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
