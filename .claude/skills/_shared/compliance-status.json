@@ -1693,7 +1693,13 @@
         "CR-12"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 30
+      "plan_rank": 30,
+      "requests": [
+        {
+          "at": "2026-12-06T11:19:30+09:00",
+          "text": "（CR-78 の段 D の作業中の発見。利用者の発言ではない）review-gate の implementation.json の trust_boundary の check 2・5（書き手以外が混ぜうる入力の形を範囲の外にしない・黙って通さない）をそのまま読むと、候補を出す検査（linter）の検出の網羅性の限界（言い換え・見た目の似た字）まで対象になり、どの経験則の検査でも満たせない。段 D では check を出力の無害化とパスに当てて判定した。local-cli の profile に『候補を出す検査では、検出の網羅性の限界は check 2・5 の対象外（出力の無害化・入力の読み方は対象）』を足すか、例外の型として review-conflict-policy.json に置くかを決める（観点と対象の矛盾の型。KH-0012）。"
+        }
+      ]
     },
     {
       "id": "CR-71",
