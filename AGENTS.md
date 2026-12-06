@@ -11,7 +11,7 @@
 
 - **対象**: `.claude/skills/<name>/` 配下（SKILL.md・scripts・criteria・references・サンプル）を作成・変更・削除したとき、毎回。誤字の修正でも、内容（改行を正規化した後のバイト列）が変われば記録は失効して再レビューが要る。`_shared/` を変えて skill の動作が変わるときは、影響を受ける skill も同じ手順で再レビューする（記録の hash は `_shared/` を含まないので、gate は検出しない。自分で洗い出す）。
 - **手順**: [review-skill](.claude/skills/review-skill/SKILL.md) skill で、別エージェント（`readonly-reviewer`）に採点させ、PASS の記録を `.claude/review-history/skill-review/` に保存する（`skill_review_gate.py --hash` で得た content_hash を `--expected-hash` に付ける）。作成者本人は採点しない・採点を代行しない。FAIL なら直して再レビューする（回数で止めない）。
-- **作業を終える前に**: 自分が変更した skill の PASS の記録が保存されるまで、完了報告・コミット・push をしない。git の hook（`.githooks/`）は基本的に使わない（`core.hooksPath` を設定しない）。 <!-- KH-0019 -->commit と push は PreToolUse の hook が検査する。全件で未レビューの skill があっても、Bash のツールの単独の `git commit -m '…'`（git add は別のコマンドにし、commit の文は単一引用符の `-m` を重ねる）と今の branch の単独の `git push` は、その commit・push に入る skill だけで判定する（CR-91）。レビューは担当の session が自分の分を行い、別の session が担当する skill を代わりにレビューしない（記録も commit する）。区切りごとに commit と push をして、戻せる保存点にする。push は利用者に毎回の判断を聞かずに行う。作業はすべて commit・push する（別の session の作業が区切れるのを待って commit・push を保留しない。同じファイルに混ざる別の session の変更も一緒に入れる。例外は、今の content_hash に対する PASS の記録が無い skill だけで、その skill のディレクトリごと commit から外し、担当の session が PASS を得てから commit・push する）。 <!-- KH-0017 -->hook を外す・弱める操作と負債台帳への追加はしない。Stop の hook は、その session が Write・Edit などで編集した skill だけで止め、別の session の未レビューの skill は名前を知らせて通す（編集は PostToolUse の hook が session ごとに記録する。記録が無い・登録が無い時は全件で止める。Bash で編集した skill は記録されないので、commit の時に PreToolUse の hook が止める。CR-91）。全件の確認は手動の `python .claude/skills/review-skill/scripts/skill_review_gate.py --all --strict`。`git commit` は台帳の欠け（新しい CR の `related`・knowhow の未反映）でも別の hook が止める。hook が通したことをレビュー済みと読まない（PreToolUse と Stop の hook は評価できない時に通し、別名・スクリプト経由の git を見ず、Stop hook は 1 turn に 3 回止めた後は通す）。hook の登録を外すのは人の判断であり、エージェントが回避しない（skill レビューの hook の限界は `.claude/hooks/pre-git-skill-review-gate.sh` と `.claude/skills/review-skill/scripts/hook-skill-review-gate.sh` の先頭のコメント、台帳と handoff の hook は agent-harness-bootstrap の hooks-reference.md）。
+- **作業を終える前に**: 自分が変更した skill の PASS の記録が保存されるまで、完了報告・コミット・push をしない。git の hook（`.githooks/`）は基本的に使わない（`core.hooksPath` を設定しない。例外は、端末ローカルの対象の名前の混入を止める `.git/hooks/pre-push`〈CLAUDE.md の KH-0013〉で、外さない）。 <!-- KH-0019 -->commit と push は PreToolUse の hook が検査する。全件で未レビューの skill があっても、Bash のツールの単独の `git commit -m '…'`（git add は別のコマンドにし、commit の文は単一引用符の `-m` を重ねる）と今の branch の単独の `git push` は、その commit・push に入る skill だけで判定する（CR-91）。レビューは担当の session が自分の分を行い、別の session が担当する skill を代わりにレビューしない（記録も commit する）。区切りごとに commit と push をして、戻せる保存点にする（工程の審査が commit の前の PASS を求める作業〈review-gate の実装の工程など〉では、その PASS の後を区切りにする）。push は利用者に毎回の判断を聞かずに行う。作業はすべて commit・push する（別の session の作業が区切れるのを待って commit・push を保留しない。同じファイルに混ざる別の session の変更も一緒に入れる。例外は、今の content_hash に対する PASS の記録が無い skill だけで、その skill のディレクトリごと commit から外し、担当の session が PASS を得てから commit・push する）。 <!-- KH-0017 -->hook を外す・弱める操作と負債台帳への追加はしない。Stop の hook は、その session が Write・Edit などで編集した skill だけで止め、別の session の未レビューの skill は名前を知らせて通す（編集は PostToolUse の hook が session ごとに記録する。記録が無い・登録が無い時は全件で止める。Bash で編集した skill は記録されないので、commit の時に PreToolUse の hook が止める。CR-91）。全件の確認は手動の `python .claude/skills/review-skill/scripts/skill_review_gate.py --all --strict`。`git commit` は台帳の欠け（新しい CR の `related`・knowhow の未反映）でも別の hook が止める。hook が通したことをレビュー済みと読まない（PreToolUse と Stop の hook は評価できない時に通し、別名・スクリプト経由の git を見ず、Stop hook は 1 turn に 3 回止めた後は通す。台帳と local-targets の hook は Bash のツールだけを見るので、PowerShell のツールの git commit は台帳の欠けでは止まらない）。hook の登録を外すのは人の判断であり、エージェントが回避しない（skill レビューの hook の限界は `.claude/hooks/pre-git-skill-review-gate.sh` と `.claude/skills/review-skill/scripts/hook-skill-review-gate.sh` の先頭のコメント、台帳と handoff の hook は agent-harness-bootstrap の hooks-reference.md）。
 - **完了報告**には、レビューした skill 名・点数・記録のパスを書く。レビューを省いた場合は省いたと明記する（省いたまま完了とは報告しない）。
 
 > 実装とレビューを**別エージェント（別セッション）**で実行し、客観的な品質保証を行うための設計。
@@ -34,8 +34,8 @@
 
 | エージェント | 役割 | 起動方法 | コンテキスト分離 |
 |-------------|------|----------|----------------|
-| **readonly-reviewer**（subagent 定義） | 上記・下記の各レビュアー／論者が共通で使う独立レビュアーの定義（`.claude/agents/readonly-reviewer.md`）。`tools` / `disallowedTools` で Edit・Write・NotebookEdit を持たせず、ファイル編集ツールによる書き込みを依頼文でなくツール制限で止める（Bash は検査のため残すので、Bash 経由の書き込みは定義本文の指示で抑える） | 各 skill が Agent ツールの `subagent_type: readonly-reviewer` で起動（定義が無い環境・新設直後で未読込のセッションは `general-purpose` + 書き込み禁止の明記で代替） | 対象の完全パスと評価基準のみ。保存が必要な結果は応答で返し、保存は呼び出し元が行う |
-| **review-changes** | 変更差分のテスト・実装レビュー | `/review-changes` → Agent ツールで自動起動 | 実装コンテキストを遮断。コード差分のみ渡す |
+| **readonly-reviewer**（subagent 定義） | 上記・下記の各レビュアー／論者が共通で使う独立レビュアーの定義（`.claude/agents/readonly-reviewer.md`）。`tools` / `disallowedTools` で Edit・Write・NotebookEdit を持たせず、ファイル編集ツールによる書き込みを依頼文でなくツール制限で止める（Bash は検査のため残すので、Bash 経由の書き込みは定義本文の指示で抑える） | 各 skill が Agent ツールの `subagent_type: readonly-reviewer` で起動（review-changes は除く。別の `claude -p` セッションで読ませる）（定義が無い環境・新設直後で未読込のセッションは `general-purpose` + 書き込み禁止の明記で代替） | 対象の完全パスと評価基準のみ。保存が必要な結果は応答で返し、保存は呼び出し元が行う |
+| **review-changes** | 変更差分のテスト・実装レビュー | `/review-changes`（手動専用。対象を固定し、制限付きの別の `claude -p` セッションに読ませる。Agent ツールの subagent では起動しない） | 実装コンテキストを遮断。固定した差分の写しと評価基準だけを渡す |
 | **review-gate** | 工程別（仕様・設計・テスト・実装・リリース）の成果物レビュー。PASSするまで次工程に進ませない | `review-gate` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象ファイルのパスと観点JSON（`criteria/*.json`）のみ渡す。実装意図・設計判断は渡さない |
 | **review-chatbot-operation-design** | 顧客対応チャットボットの運用設計書を 10 観点（有人への引き継ぎ・ガードレール・評価など）で採点する | `/review-chatbot-operation-design` → Agent ツール（`readonly-reviewer`）で起動 | 設計書の完全パスと観点 JSON（`criteria/chatbot-operation.json`）のみ渡す。作成時の会話履歴は渡さない |
 | **debate-proposal** | 新規提案の採否を、推進側/反対側/OSS前例調査+中立裁定の3エージェントで議論させ、本セッションは統合と裁定のみ行う | `/debate-proposal` → Agent ツールで3本を並列起動 | 中立に書き直した提案ファイルと一次資料の path 一覧・役割のみ渡す。発案経緯・会話履歴・期待する結論は渡さない |
@@ -97,24 +97,9 @@
 - 渡すもの: `git diff`（コード差分）・変更ファイル一覧・テスト設定ファイル・`workflows/software-development/review-changes.md`（評価基準）
 - 渡さないもの: 上記「渡してはいけないもの」に同じ
 
-### 起動手順（自動）
+### 起動手順
 
-`/review-changes` コマンドを実行すると、以下が自動で行われる：
-
-1. **情報収集**（実装セッション側）
-   - `git diff HEAD~1` / `git diff --cached` / `git diff` を取得
-   - 変更ファイル一覧を取得
-   - テスト設定ファイルを検出
-   - `workflows/software-development/review-changes.md` の内容を取得
-
-2. **レビューエージェント起動**（Agent ツール）
-   - 収集した情報のみをプロンプトに含める
-   - `workflows/software-development/review-changes.md` の評価基準をプロンプトに含める
-   - Agent ツールの `subagent_type: "general-purpose"` で起動
-
-3. **結果の返却**
-   - レビューエージェントの評価結果を実装セッションに返す
-   - ユーザーに構造化されたレビューレポートを表示する
+`/review-changes` で起動する。手順の正本は `.claude/skills/review-changes/SKILL.md`（対象を `review_target_snapshot.py` で固定し、制限付きの別の `claude -p` セッションに読ませる）。ここには重ねて書かない。
 
 ### 手動での分離実行
 
@@ -138,7 +123,7 @@
 2. `.claude/skills/[skill-name]/SKILL.md` を作成する（オーケストレーター。YAML frontmatter 必須）
 3. 評価基準を `workflows/<ワークフロー名>/review-[対象].md` に作成する
 4. 分離ルール（何を渡すか・何を渡さないか）を明記する
-5. `CLAUDE.md` のスキルテーブルに追記する
+5. `docs/pages/skills-index.json` の表に足して render する（CLAUDE.md の「Claude Code プロジェクトスキルとして追加」の手順 3。CLAUDE.md には一覧を重ねて書かない）
 
 ### エージェント設計の原則
 
