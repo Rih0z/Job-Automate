@@ -63,7 +63,7 @@ svg .ahd { fill: var(--edge); }
 .decision { border-left: 4px solid var(--a); background: var(--a-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
 .questions { margin: 6px 0; padding: 8px 12px 8px 28px; background: var(--neutral-bg); border-radius: 6px; font-size: .9rem; }
 .questions::before { content: "この図から判断できること"; display: block; margin-left: -16px; font-weight: 600; }
-svg .thr { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 8 4; fill: none; }   /* 閾値の線 (色だけに頼らず点線と文字を併用) */
+svg .thr { stroke: var(--bad); stroke-width: 2; fill: none; }   /* 閾値の線 (実線。点線は凡例で未確認・推定・想定の意味なので使わない。色だけに頼らず線の横の文字を併用) */
 svg .series { stroke: var(--a); stroke-width: 2; fill: none; }
 svg .fire { fill: var(--bad); stroke: var(--card); stroke-width: 2; }                  /* 発動点 (丸 + 文字) */
 svg .axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
@@ -121,7 +121,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
   <rect class="n" x="40" y="50" width="200" height="56" rx="6"/><text x="140" y="83" text-anchor="middle">1. 入力</text>
   <rect class="n a" x="380" y="50" width="200" height="56" rx="6"/><text x="480" y="83" text-anchor="middle">2. 処理</text>
   <rect class="n dash" x="720" y="50" width="200" height="56" rx="6"/><text x="820" y="76" text-anchor="middle">3. 出力</text><text class="ts" x="820" y="94" text-anchor="middle">（推定の例: 点線）</text>
-  <path class="e" d="M240 78 H376"/><path class="e dash" d="M580 78 H716"/>
+  <path class="e" d="M240 78 H376"/><text class="ts" x="308" y="70" text-anchor="middle">（例）依頼を渡す</text><path class="e dash" d="M580 78 H716"/><text class="ts" x="648" y="70" text-anchor="middle">（例）結果を返す（推定）</text>
 </svg>
 </div>
 <p class="cap">図 2. （caption）</p>
@@ -135,7 +135,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
   <title id="f3-t">（処理の流れ: 判定の分かれ道）</title>
   <desc id="f3-d">（条件と、それぞれの行き先を文で）</desc>
   <rect class="n" x="380" y="16" width="200" height="36" rx="18"/><text x="480" y="39" text-anchor="middle">始まり</text>
-  <path class="e" d="M480 52 V70"/>
+  <path class="e" d="M480 52 V70"/><text class="ts" x="488" y="65">（例）入力を渡す</text>
   <polygon class="n a" points="480,72 580,108 480,144 380,108"/><text x="480" y="112" text-anchor="middle">条件?</text>
   <path class="e" d="M580 108 H690"/><text class="ts" x="600" y="100">はい</text>
   <rect class="n" x="694" y="88" width="160" height="40" rx="6"/><text x="774" y="113" text-anchor="middle">行き先 1</text>
@@ -160,7 +160,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
     <text class="code" x="180" y="46" text-anchor="middle">caller() (例: 毎 iteration、呼出の前)</text>
     <text class="ts" x="180" y="68" text-anchor="middle">path/to/caller.py:1</text>
   </g>
-  <path class="e" d="M330 52 H356"/>
+  <path class="e" d="M330 52 H356"/><text class="ts" x="356" y="14" text-anchor="end">（例）呼ぶ</text>
   <g data-impl="path/to/judge.py:1@0000000">
     <polygon class="n a" points="560,14 760,52 560,90 360,52"/>
     <text class="code" x="560" y="42" text-anchor="middle">should_x(): 条件 1 かつ 条件 2 (例)</text>
@@ -172,7 +172,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
     <text class="code" x="560" y="146" text-anchor="middle">閾値 = max(A − B − 1024, 512) (例)</text>
     <text class="ts" x="560" y="168" text-anchor="middle">既定 A = (例) → 閾値 = (計算例)。path/to/config.py:1</text>
   </g>
-  <path class="e dash" d="M560 90 V116"/>
+  <path class="e dash" d="M560 90 V116"/><text class="ts" x="568" y="108">（例）閾値を読む（推定）</text>
   <path class="e" d="M760 52 H826"/><text class="ts" x="770" y="44">はい</text>
   <rect class="n" x="830" y="30" width="110" height="44" rx="6"/><text x="885" y="57" text-anchor="middle">行き先 1</text>
   <text class="ts" x="30" y="230">強制の条件 (例): 誤りが 2 回続いた時は式に関係なく行き先 1</text>

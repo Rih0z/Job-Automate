@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-07</strong>: <code>architecture-diagram-docs</code> 2.7.3。雛形 2 本でラベルの無かった矢印 6 本にラベルを足し（<code>DOC-25</code>）、閾値の線 <code>.thr</code> を実線にして凡例の「点線 = 未確認・推定・想定」との食い違いを無くし、<code>SKILL.md</code> の「手順 8-3 の記録」（8-3 は file を定めていない）を「読み手テストの記録（置き場は前提の節）」に直し、試験の <code>user.email</code> をメール形でない値にした。端末ローカルの対象から戻された指摘（<code>CR-120</code>）。",
             "<strong>12-07</strong>: <code>local_propagation.py</code> の record を commit ごとの判断にした（記録は基準を動かさず、基準より前の commit も後から記録でき、<code>--source</code> を繰り返せる。移植しない台帳 4 file を数えず、床の行を <code>floor_at</code> で固定し、壊れの理由に応じた回復の案内を出す）。<code>agent-harness-bootstrap</code> 1.8.19 で説明を合わせた（<code>CR-102</code> 段 2）。status の要素の名前の表示と小さな直し 3 つは <code>CR-117</code> に移した。",
             "<strong>12-06</strong>: 人向けの文書は <code>HTML</code>、エージェント向けは md か <code>JSON</code> の分類を <code>.claude/doc-audience.json</code> に置き、commit の前の hook（<code>pre-git-doc-hygiene-gate.sh</code>）と <code>doc_hygiene.py check --all</code> で、分類の外の文書・退避用のディレクトリ・消した path への参照・孤立した文書を止めるようにした（<code>CR-111</code>・<code>KH-0024</code>）。入口では上の階の md を分野「エージェント向けの文書」に移した",
             "<strong>12-06</strong>: <code>CR-78</code> の段 F-2 の矛盾の確認で、<code>architecture-diagram-docs</code> を 2.7.2 にした（commit はその repo の決まりに従う・段を聞く時機はその repo の質問の決まりに従う）。<code>AGENTS.md</code> に、<code>.git/hooks/pre-push</code> が git の hook を使わない決まりの例外であること、台帳の hook が <code>PowerShell</code> のツールを見ないこと、工程の審査に合格してから commit する作業では、その合格の後を区切りにすることを書き、<code>review-changes</code> の起動手順を skill の正本を指す形に直した。",

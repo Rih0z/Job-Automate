@@ -61,7 +61,7 @@ svg .ahd { fill: var(--edge); }
 .decision { border-left: 4px solid var(--a); background: var(--a-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; }
 .questions { margin: 6px 0; padding: 8px 12px 8px 28px; background: var(--neutral-bg); border-radius: 6px; font-size: .9rem; }
 .questions::before { content: "この図から判断できること"; display: block; margin-left: -16px; font-weight: 600; }
-svg .thr { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 8 4; fill: none; }   /* 閾値の線 (色だけに頼らず点線と文字を併用) */
+svg .thr { stroke: var(--bad); stroke-width: 2; fill: none; }   /* 閾値の線 (実線。点線は凡例で未確認・推定・想定の意味なので使わない。色だけに頼らず線の横の文字を併用) */
 svg .series { stroke: var(--a); stroke-width: 2; fill: none; }
 svg .fire { fill: var(--bad); stroke: var(--card); stroke-width: 2; }                  /* 発動点 (丸 + 文字) */
 svg .axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
@@ -109,7 +109,7 @@ svg .dot { fill: var(--fg); }                                                   
   <g data-node="start" data-role="start"><rect class="term" x="400" y="10" width="160" height="36" rx="18"/><text x="480" y="33" text-anchor="middle">開始 (例)</text></g>
   <g data-edge="1" data-from="start" data-to="proc" data-label="(例) 受け取る"><path class="e" d="M480 46 V66"/><text class="ts" x="488" y="60">(例) 受け取る</text></g>
   <g data-node="proc" data-role="process"><rect class="n" x="400" y="68" width="160" height="40" rx="4"/><text x="480" y="93" text-anchor="middle">処理 (例)</text></g>
-  <g data-edge="1" data-from="proc" data-to="dec" data-label="(例) 結果"><path class="e" d="M480 108 V124"/></g>
+  <g data-edge="1" data-from="proc" data-to="dec" data-label="(例) 結果"><path class="e" d="M480 108 V124"/><text class="ts" x="488" y="122">(例) 結果</text></g>
   <g data-node="dec" data-role="decision"><polygon class="n a" points="480,126 580,160 480,194 380,160"/><text x="480" y="164" text-anchor="middle">(例) 合格か?</text></g>
   <g data-edge="1" data-from="dec" data-to="end" data-label="はい"><path class="e" d="M580 160 H690"/><text class="ts" x="600" y="152">はい</text></g>
   <g data-node="end" data-role="end"><rect class="term" x="694" y="142" width="160" height="36" rx="18"/><text x="774" y="165" text-anchor="middle">終了 (例)</text></g>

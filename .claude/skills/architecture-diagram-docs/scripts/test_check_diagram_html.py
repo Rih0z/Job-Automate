@@ -430,7 +430,7 @@ class DiagramHtmlTest(unittest.TestCase):
                               capture_output=True)
 
     def commit(self, msg, *extra):
-        self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+        self.git("-c", "user.name=t", "-c", "user.email=test-user", "-c", "commit.gpgsign=false",
                  "commit", "-q", "-m", msg, *extra)
 
     def head(self):

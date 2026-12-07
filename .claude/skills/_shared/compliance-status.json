@@ -3038,6 +3038,37 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 9,
       "note": "2026-12-06 起票（CR-74 の gate の部分を締めた時に、残りの指摘のうち止めすぎ・その他の側を分けた。計画 .tmp/plans/2026-12-06-cr74-gate-close.md）。P3 なので工程 1 の末尾に置くが、工程 1 の終わりを待たせない。元の記録は discovery-log の 79・81・83・85・87・129 行。"
+    },
+    {
+      "id": "CR-120",
+      "date": "2026-12-07",
+      "finding": "architecture-diagram-docs 2.7.2 の不備 3 点（端末ローカルの対象から戻された指摘）: (1) templates/concept_diagram.html の矢印（svg .e）の一部にラベルが無く DOC-25 に反する (2) concept_diagram.html の閾値の線 .thr が点線で、凡例の「点線 = 未確認・推定・想定」と意味が食い違う (3) 手順 1-4・8-7・文書の組の 4 が「手順 8-3 の記録と同じ file」を指すが、8-3 は記録の file を定めていない。あわせて scripts/test_check_diagram_html.py:433 の試験用の user.email がメール形で、対象の機微情報の検査に止まる。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "雛形 2 本の全ての svg .e の線にラベルの text がある（「使う」だけでない）ことを、各 path の同じ行か次の行に text があるかの走査で確かめる",
+        "雛形 2 本の svg .thr の CSS に stroke-dasharray が無いことを grep で確かめる",
+        "SKILL.md に「8-3 の記録」が 0 件で、記録の置き場が前提の節を指すことを grep で確かめる",
+        "scripts/test_check_diagram_html.py に @example が 0 件であることを grep で確かめる",
+        "試験 2 本と check_diagram_html.py --template --no-sources が通り、review-skill が PASS である",
+        "直した commit の hash を端末ローカルの対象の session に送った"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-78",
+        ".claude/skills/_shared/compliance-status.json#CR-107"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 82,
+      "note": "2026-12-07 起票。CR-78 の担当の session が終了していたため、利用者の指示でこの session が引き取った。試験の件数の古い記述は 2.7.2 には無く、指摘元が取り下げた。 2026-12-07 直した（2.7.3）: 雛形 2 本のラベルの無い矢印 6 本にラベル（ブラウザの bbox で箱・文字との重なり 0 を確認）、.thr を実線、SKILL.md の「手順 8-3 の記録」3 か所を読み手テストの記録（前提の節）に置き換え 8-3 に記録への書き込みを足した、試験の user.email を test-user に。計画 .tmp/plans/cr-120-arch-diagram-fixes.md は別エージェントで PASS（HIGH 0）。試験 155 件・35 件 OK、雛形の検査 exit 0、review-skill 90 PASS。残りの low の指摘（「省く」と雛形の「省略: 理由」の表現、ラベル「（例）呼ぶ」と線の距離、TSV の目次）は直さない。範囲外の閾値の文字の重なりは discovery log。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "hikitotte syuuseisite",
+          "note": "architecture-diagram-docs の不備の戻しを引き取って直す"
+        }
+      ]
     }
   ],
   "audit_log": [
