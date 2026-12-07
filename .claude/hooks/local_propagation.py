@@ -4,8 +4,10 @@
 
 命令:
   status [--json] [--root R]          対象ごとの基準の状態と未反映の commit を出す（書き換えない）
-  record --target P --source C (--target-commit T | --not-applicable "理由") [--reset-baseline] [--root R]
-                                    反映の記録を .claude/local-propagation.json（gitignore）に足す
+  record --target P --source C [--source C2 ...] (--target-commit T | --not-applicable "理由") [--reset-baseline] [--root R]
+                                    反映の記録を .claude/local-propagation.json（gitignore）に足す。1 行は source の
+                                    commit 1 つだけを判断した記録（rev.6）。基準（床）は動かさない。基準が無い時と
+                                    --reset-baseline の時だけ、source（1 つだけ）を床に置き、floor_at を書く
   hook stop [--root R]                Stop の hook（stdin に hook の入力）。この session の開始後の移植できる要素の
                                     commit に記録が無ければ {"decision":"block"} を出す
   hook session-start [--root R]       SessionStart の hook。開始時刻を書き、前からある未反映を stdout で知らせる
@@ -18,7 +20,11 @@ hook は常に 0。
 試験の継ぎ目: LOCAL_PROPAGATION_TEST_RAISE=1 で処理の始めに RuntimeError を起こす（本番では設定しない）。
 モジュールの属性 GIT_CMD・GIT_TIMEOUT_SEC（git() が呼ぶたびに読む。試験は mock.patch.object で差し替える）。
 Python 3.8 以上・標準ライブラリのみ。git 2.31 以上。対象のパスは伏せない（反映の作業の道具なので。出す先は端末ローカル）。
-設計: .tmp/work/cr102/design.md（端末ローカル）。試験: .claude/hooks/test_local_propagation.py
+移植できる要素の範囲: 定数 PORTABLE の下で、NOT_PORTABLE（このリポジトリ専用の台帳など）を除く。移植先で範囲が
+違う時は、この 2 つの定数を書き換える。
+未反映 = 床（synced）より後の範囲の commit のうち、記録の行（source）が無いもの。別の session の commit も数える。
+設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5。端末ローカル）。
+試験: .claude/hooks/test_local_propagation.py
 """
 import argparse
 import json
@@ -39,6 +45,12 @@ SCHEMA = "local-propagation/v1"
 REL = ".claude/local-propagation.json"
 START_DIR = ".tmp/local-propagation"
 PORTABLE = (".claude/skills/", ".claude/hooks/", ".claude/agents/")
+NOT_PORTABLE = (".claude/skills/_shared/compliance-status.json",  # provenance.json で repo-specific・portable: false
+                ".claude/skills/_shared/scripts/check_compliance_status.py",
+                ".claude/skills/_shared/scripts/test_check_compliance_status.py",
+                ".claude/skills/_shared/compliance-roadmap.md")
+ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+SHOW_SHAS = 10
 STATUSES = ("applied", "not-applicable")
 SID_RE = re.compile(r"[A-Za-z0-9_.-]{1,128}")
 SHA_RE = re.compile(r"[0-9a-f]{40}")
@@ -47,10 +59,20 @@ PRUNE_SEC = 7 * 86400
 GIT_CMD = ["git"]
 GIT_TIMEOUT_SEC = 10  # PORTABLE の git log は 473 commit で 0.46 秒（2026-12-03）。その 20 倍の余裕
 PREFIX = "local-propagation: "
-RECORD_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source HEAD '
-               '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")')
+_CHOICE = '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")'
+RECORD_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source <未反映の commit> '
+               '[--source <未反映の commit> ...] ' + _CHOICE)
+BASELINE_HINT = 'python .claude/hooks/local_propagation.py record --target "{path}" --source HEAD ' + _CHOICE
 RESET_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source HEAD '
               '--not-applicable "<理由>" --reset-baseline')
+RESET_KEEP_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source {synced} '
+                   '--not-applicable "<理由>" --reset-baseline')
+OTHER_SESSION = ("別の session の commit を含みうる。判断していない別の session の commit を代わりに record しない"
+                 "（その session が record するか、この session が終わるまで、1 turn に 1 回止まる）。"
+                 "その session がもう無く、誰も判断しない時は、運用者に判断を求める")
+MORE = "ほか {n} 件（status で全件）"
+SAME_SEC = "床の行を 1 つに決められない（同じ秒の記録）"
+ONE_SOURCE = "基準を作る record は --source を 1 つにする"
 
 
 class UsageError(Exception):
@@ -132,6 +154,8 @@ def _check_state(raw):
             continue
         if "synced" in e and not (isinstance(e["synced"], str) and SHA_RE.fullmatch(e["synced"])):
             errs.append(f"{shown(k)}: synced が 40 桁の sha でない")
+        if "floor_at" in e and not (isinstance(e["floor_at"], str) and ISO_RE.fullmatch(e["floor_at"])):
+            errs.append(f"{shown(k)}: floor_at が ISO8601（YYYY-MM-DDTHH:MM:SSZ）でない")
         log = e.get("log", [])
         if not isinstance(log, list):
             errs.append(f"{shown(k)}: log が配列でない")
@@ -139,6 +163,8 @@ def _check_state(raw):
         for i, row in enumerate(log, 1):
             if not isinstance(row, dict) or set(row) != {"source", "status", "target_commit", "reason", "at"}:
                 errs.append(f"{shown(k)}: log #{i} の欄が違う")
+            elif not (isinstance(row["source"], str) and SHA_RE.fullmatch(row["source"])):
+                errs.append(f"{shown(k)}: log #{i} の source が 40 桁の sha でない")
             elif row["status"] not in STATUSES:
                 errs.append(f"{shown(k)}: log #{i} の status が未知")
             elif row["reason"] is not None and not (isinstance(row["reason"], str) and not bad_text(row["reason"])):
@@ -159,24 +185,56 @@ def load_state(conf):
     return (None, errs) if errs else (raw, [])
 
 
+def usable(proj, rev):
+    """rev を 40 桁に解決でき、HEAD の祖先か HEAD 自身なら 40 桁を、そうでなければ None を返す。"""
+    head = resolve(proj, "HEAD")
+    sha = resolve(proj, rev) if rev else None
+    return sha if sha and head and is_ancestor(proj, sha, head) else None
+
+
+def floor_rows(entry):
+    fa = entry.get("floor_at")
+    return [r for r in entry.get("log") or [] if fa and r.get("at") == fa]
+
+
 def base_state(proj, entry):
-    """none / ok / broken。entry は記録の対象 1 件の dict。"""
+    """none / ok / broken。entry は記録の対象 1 件の dict。
+    ok = synced が HEAD の祖先か自身で、floor_at があり、source == synced かつ at == floor_at の行が 1 つ以上ある（rev.6.2）。"""
     synced = entry.get("synced")
     if not synced:
         return "none"
-    head = resolve(proj, "HEAD")
-    sha = resolve(proj, synced)
-    if not sha or not head or not is_ancestor(proj, sha, head):
+    if not usable(proj, synced):
         return "broken"
-    log = entry.get("log") or []
-    if not log or log[-1].get("source") != synced:
+    if not any(r.get("source") == synced for r in floor_rows(entry)):
         return "broken"
     return "ok"
 
 
+def reset_hint(proj, entry, path):
+    """broken の時の回復の案内（rev.6.4）。1 床の行が 1 つ残る（synced の書き換え）→ 元の床、2 floor_at が無い（rev.5 の記録）
+    → 今の synced、3 それ以外 → --source HEAD。床の行が同じ秒で 2 つ以上なら 3 に注記を添える。"""
+    if entry.get("floor_at"):
+        rows = floor_rows(entry)
+        if len(rows) == 1:
+            src = usable(proj, rows[0].get("source"))
+            if src:
+                return RESET_KEEP_HINT.format(path=path, synced=src)
+        elif len(rows) >= 2:
+            return RESET_HINT.format(path=path) + f"（{SAME_SEC}）"
+    else:
+        src = usable(proj, entry.get("synced"))
+        if src:
+            return RESET_KEEP_HINT.format(path=path, synced=src)
+    return RESET_HINT.format(path=path)
+
+
+def _pathspec():
+    return ["--", *PORTABLE, *(f":(exclude){p}" for p in NOT_PORTABLE)]
+
+
 def portable_commits(proj, since=None):
     rng = f"{since}..HEAD" if since else "HEAD"
-    rc, out = git(proj, "log", "--format=%H %ct", rng, "--", *PORTABLE)
+    rc, out = git(proj, "log", "--format=%H %ct", rng, *_pathspec())
     if rc != 0:
         return []
     res = []
@@ -185,6 +243,16 @@ def portable_commits(proj, since=None):
         if len(parts) == 2 and parts[1].isdigit():
             res.append((parts[0], int(parts[1])))
     return res
+
+
+def judged(entry):
+    return {r.get("source") for r in entry.get("log") or []}
+
+
+
+def short_list(shas):
+    s = " ".join(x[:8] for x in shas[:SHOW_SHAS])
+    return s + (f" {MORE.format(n=len(shas) - SHOW_SHAS)}" if len(shas) > SHOW_SHAS else "")
 
 
 # ---------- 設定 ----------
@@ -215,9 +283,10 @@ def load_targets(conf):
 
 
 def candidates(proj, entry, bs):
-    if bs == "ok":
-        return portable_commits(proj, entry["synced"])
-    return portable_commits(proj)
+    """記録の行の無い範囲の commit（(sha, epoch) の列）。ok なら床より後だけ。"""
+    done = judged(entry)
+    commits = portable_commits(proj, entry["synced"]) if bs == "ok" else portable_commits(proj)
+    return [(s, t) for s, t in commits if s not in done]
 
 
 def last_of(entry):
@@ -248,33 +317,39 @@ def cmd_status(root, as_json):
             continue
         entry = state["targets"].get(key, {"log": []})
         bs = base_state(proj, entry)
-        pending = [s for s, _ in portable_commits(proj, entry["synced"])] if bs == "ok" else None
+        pending = [s for s, _ in candidates(proj, entry, bs)] if bs == "ok" else None
         rows.append({"path": path, "key": key, "base": bs, "synced": entry.get("synced"), "pending": pending,
-                     "last": last_of(entry), "error": None})
+                     "last": last_of(entry), "error": None, "_entry": entry})
+    entries = [r.pop("_entry", None) for r in rows]
     if as_json:
         print(json.dumps({"targets": rows}, ensure_ascii=False))
         return 0
     if not rows:
         print("対象なし（.claude/local-targets.json が無いか、対象が 0 件）")
         return 0
-    for r in rows:
+    for r, entry in zip(rows, entries):
+        detail = []
         if r["error"]:
             line = f"- 対象: {r['path']}: {r['error']}"
         elif r["base"] == "none":
-            line = f"- 対象: {r['path']}: 基準が無いので件数を出さない。記録: {RECORD_HINT.format(path=r['path'])}"
+            line = f"- 対象: {r['path']}: 基準が無いので件数を出さない。記録: {BASELINE_HINT.format(path=r['path'])}"
         elif r["base"] == "broken":
-            line = f"- 対象: {r['path']}: 基準が壊れている。回復: {RESET_HINT.format(path=r['path'])}"
+            line = f"- 対象: {r['path']}: 基準が壊れている。回復: {reset_hint(proj, entry, r['path'])}"
         else:
-            short = " ".join(s[:8] for s in r["pending"])
-            line = f"- 対象: {r['path']}: 未反映 {len(r['pending'])} 件" + (f"（{short}）" if short else "")
+            line = f"- 対象: {r['path']}: 未反映 {len(r['pending'])} 件"
+            if r["pending"]:
+                detail = [f"  - {s[:8]}" for s in r["pending"]]
+                detail.append(f"  記録: {RECORD_HINT.format(path=r['path'])}")
         if r["last"]:
             line += f" / 最後の記録: {r['last']['status']}" + (f"（{r['last']['reason']}）" if r["last"]["reason"] else "")
         print(line)
+        for d in detail:
+            print(d)
     return 0
 
 
 # ---------- record ----------
-def cmd_record(root, target, source, target_commit, reason, reset):
+def cmd_record(root, target, sources, target_commit, reason, reset):
     maybe_raise()
     proj, conf = roots(root)
     targets, err = load_targets(conf)
@@ -289,11 +364,14 @@ def cmd_record(root, target, source, target_commit, reason, reset):
             msg += "。シェルが \\ を消した可能性。引用符で囲むか / で書く"
         raise UsageError(msg)
     head = resolve(proj, "HEAD")
-    src = resolve(proj, source)
-    if not src:
-        raise UsageError("--source をこのリポジトリの commit に解決できない")
-    if not head or not is_ancestor(proj, src, head):
-        raise UsageError("--source が HEAD の祖先でない")
+    srcs = []
+    for source in sources:
+        src = resolve(proj, source)
+        if not src:
+            raise UsageError("--source をこのリポジトリの commit に解決できない")
+        if not head or not is_ancestor(proj, src, head):
+            raise UsageError("--source が HEAD の祖先でない")
+        srcs.append(src)
     if reason is not None and not reason.strip():
         raise UsageError("--not-applicable の理由が空")
     if reason is not None and bad_text(reason):
@@ -306,20 +384,24 @@ def cmd_record(root, target, source, target_commit, reason, reset):
     if bs == "ok":
         if reset:
             raise UsageError("--reset-baseline は基準が無い・壊れている時だけ使う")
-        if src != entry["synced"] and not is_ancestor(proj, entry["synced"], src):
-            raise UsageError("--source が今の基準の子孫でない")
     elif bs == "broken" and not reset:
-        raise UsageError("基準が壊れている。回復: " + RESET_HINT.format(path=target))
+        raise UsageError("基準が壊れている。回復: " + reset_hint(proj, entry, target))
+    new_floor = bs != "ok"   # none、または broken で --reset-baseline
+    if new_floor and len(srcs) > 1:
+        raise UsageError(ONE_SOURCE)
     if target_commit is not None:
         top = toplevel(target)
         if not top or not resolve(top, target_commit):
             raise UsageError("--target-commit が対象のリポジトリに無い")
         target_commit = resolve(top, target_commit)
-    entry.setdefault("log", []).append({
-        "source": src, "status": "applied" if target_commit else "not-applicable",
-        "target_commit": target_commit, "reason": reason,
-        "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
-    entry["synced"] = src
+    at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for src in srcs:
+        entry.setdefault("log", []).append({
+            "source": src, "status": "applied" if target_commit else "not-applicable",
+            "target_commit": target_commit, "reason": reason, "at": at})
+    if new_floor:
+        entry["synced"] = srcs[0]
+        entry["floor_at"] = at
     state["targets"][key] = entry
     lt.atomic_write(Path(conf) / REL, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
     if reason is not None:
@@ -386,14 +468,16 @@ def hook_stop(root, ev):
             if not hits:
                 continue
             if bs == "broken":
-                lines.append(f"- 対象: {path}: この session の開始後の移植できる要素の commit {len(hits)} 件。"
-                             f"基準が壊れている。回復: {RESET_HINT.format(path=path)}")
+                lines.append(f"- 対象: {path}: この session の開始後の移植できる要素の commit {len(hits)} 件（{short_list(hits)}）。"
+                             f"基準が壊れている。回復: {reset_hint(proj, entry, path)}")
             else:
-                lines.append(f"- 対象: {path}: この session の開始後の移植できる要素の commit {len(hits)} 件に反映の記録が無い。"
-                             f"反映して対象で commit・push してから記録: {RECORD_HINT.format(path=path)}")
+                hint = BASELINE_HINT if bs == "none" else RECORD_HINT
+                lines.append(f"- 対象: {path}: この session の開始後の移植できる要素の commit {len(hits)} 件"
+                             f"（{short_list(hits)}）に反映の記録が無い。"
+                             f"反映して対象で commit・push してから記録: {hint.format(path=path)}")
         if not lines:
             return None
-        head = "反映の記録が無い（CLAUDE.md の KH-0021）。"
+        head = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OTHER_SESSION + "。"
         if corrupt:
             head = f"{REL} の記録が壊れている（直してから記録する）。" + head
         return {"decision": "block", "reason": head + "\n" + "\n".join(lines)}
@@ -435,13 +519,14 @@ def hook_session_start(root, ev):
             entry = state["targets"].get(key, {"log": []})
             bs = base_state(proj, entry)
             if bs == "none":
-                print(f"- 対象: {path}: 反映の基準が無い。記録: {RECORD_HINT.format(path=path)}")
+                print(f"- 対象: {path}: 反映の基準が無い。記録: {BASELINE_HINT.format(path=path)}")
             elif bs == "broken":
-                print(f"- 対象: {path}: 反映の基準が壊れている。回復: {RESET_HINT.format(path=path)}")
+                print(f"- 対象: {path}: 反映の基準が壊れている。回復: {reset_hint(proj, entry, path)}")
             else:
-                n = len(portable_commits(proj, entry["synced"]))
-                if n:
-                    print(f"- 対象: {path}: 未反映の移植できる要素の commit {n} 件（KH-0021）。記録: {RECORD_HINT.format(path=path)}")
+                shas = [s for s, _ in candidates(proj, entry, bs)]
+                if shas:
+                    print(f"- 対象: {path}: 未反映の移植できる要素の commit {len(shas)} 件（{short_list(shas)}。KH-0021）。"
+                          f"記録: {RECORD_HINT.format(path=path)}")
     except GitTimeout as ex:
         sys.stderr.write(f"{PREFIX}{ex}\n")
     except Exception as ex:
@@ -468,7 +553,7 @@ def main(argv=None):
     st.add_argument("--root", default=None)
     rc = sub.add_parser("record")
     rc.add_argument("--target", required=True)
-    rc.add_argument("--source", required=True)
+    rc.add_argument("--source", required=True, action="append")
     g = rc.add_mutually_exclusive_group(required=True)
     g.add_argument("--target-commit")
     g.add_argument("--not-applicable", dest="reason")

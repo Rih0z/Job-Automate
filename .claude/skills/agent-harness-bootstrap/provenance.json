@@ -2540,7 +2540,7 @@
       "id": "local-propagation",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "端末ローカルの対象への反映: 移植できる要素（.claude/skills・hooks・agents）を変えた commit を、local-targets の各対象（git のルートごと）へ反映したか（または当てはまらないか）を gitignore した .claude/local-propagation.json に記録する（local_propagation.py record）。Stop の hook が、この session の開始後の該当 commit に記録が無ければ 1 turn に 1 回止め、SessionStart の hook が開始時刻を書いて前からある未反映・基準の無い対象・壊れた基準を知らせる。commit の gate にはしない（別の session の commit を止めない）。",
+      "summary": "端末ローカルの対象への反映: 移植できる要素（.claude/skills・hooks・agents）を変えた commit を、local-targets の各対象（git のルートごと）へ反映したか（または当てはまらないか）を gitignore した .claude/local-propagation.json に記録する（local_propagation.py record）。記録の 1 行は、その commit 1 つを判断した記録で、記録は基準（床）を動かさない（別の session の未判断の commit を判断済みにしない。基準より前の commit も後から記録できる）。範囲から、このリポジトリ専用の台帳（定数 NOT_PORTABLE）を除く。Stop の hook が、この session の開始後の該当 commit に記録が無ければ 1 turn に 1 回止め、SessionStart の hook が開始時刻を書いて前からある未反映・基準の無い対象・壊れた基準を知らせる。commit の gate にはしない（別の session の commit を止めない）。",
       "applies_to": [
         ".claude/hooks/local_propagation.py（CLI: status・record・hook stop・hook session-start）",
         ".claude/hooks/stop-local-propagation-gate.sh（Stop の入口）・session-start-local-propagation.sh（SessionStart の入口）",
@@ -2559,7 +2559,7 @@
       "soft_depends_on": [
         "claude-md-upload-policy"
       ],
-      "note": "local-targets を選んだ移植先で、改善を自分の端末の別のリポジトリへも届けたい時に選ぶ。files[] は同じ相対パスへコピーし、settings.json の Stop と SessionStart に入口を 1 つずつ登録する（timeout 60）。.gitignore に .claude/local-propagation.json を足す。移植できる要素の範囲は local_propagation.py の定数 PORTABLE で変える。local-targets.json が無い端末では何もしない。",
+      "note": "local-targets を選んだ移植先で、改善を自分の端末の別のリポジトリへも届けたい時に選ぶ。files[] は同じ相対パスへコピーし、settings.json の Stop と SessionStart に入口を 1 つずつ登録する（timeout 60）。.gitignore に .claude/local-propagation.json を足す。移植できる要素の範囲は local_propagation.py の定数 PORTABLE と、除外の NOT_PORTABLE（移植元の repo-specific な台帳 4 file）で変える。local-targets.json が無い端末では何もしない。",
       "history": "2026-12-02: 新設（CR-102・KH-0021）。",
       "target_contract": {
         "when_selected": [

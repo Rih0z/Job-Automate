@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-07 (1.8.19): 要素 local-propagation の summary・note と hooks-reference.md・step8-step9-output-and-verify.md を、local_propagation.py の rev.6（記録の 1 行は commit 1 つの判断で基準を動かさない・基準より前の commit も後から記録できる・`--source` を繰り返せる・移植しない台帳を除く定数 NOT_PORTABLE・壊れの理由に応じた回復の案内）に合わせた（CR-102 段 2）。files[] は変わらない。
 - 2026-12-06 (1.8.18): 由来台帳に要素 doc-hygiene（author-preference。文書の読み手の分類 .claude/doc-audience.json、検査 .claude/hooks/doc_hygiene.py、commit の前の hook .claude/hooks/pre-git-doc-hygiene-gate.sh、CLAUDE.md の KH-0024 の行）を足した。既定で非採用なので template.md と既定の選択は変わらない（CR-111）。
 - 2026-12-05 (1.8.17): 由来台帳の claude-md-porting-rule（portable:false）の summary と history に、CLAUDE.md の同じ節の末尾に足した小見出し『他のリポジトリに触れる前の自己確認』（KH-0023）を受け持つことを足した。要素は足さないので、移植先の選択記録（C11）・template.md・--target の試験は変わらない（CR-78 の段 F）。
 - 2026-12-05 (1.8.16): skill レビューの Stop hook を、その session が編集した skill に絞った（CR-91 の (d)。review-skill の hook-skill-review-gate.sh が PostToolUse で session の編集を記録する）のに合わせ、selection-flow.md の hook 登録に PostToolUse（`Write|Edit|MultiEdit|NotebookEdit`）を足し、由来台帳の `skill-review-gate-hook` の summary に絞り込みを書き、files[] に gate と hook が読む `skill_review_source.py`・`skill_review_scope.py`・`skill_review_own.py` を足した。

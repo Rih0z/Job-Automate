@@ -2,7 +2,8 @@
 
 改善を端末ローカルの対象（gitignore した .claude/local-targets.json）へ反映したかを記録し、
 記録の無いまま session を終えようとしたら止める仕組みを確かめる。パスはすべて一時ディレクトリの架空のもの。
-対応: 設計 .tmp/work/cr102/design.md rev.5 のテスト戦略（CR-102）。
+対応: 設計 .tmp/work/cr102/design.md rev.5 のテスト戦略（CR-102）と、
+.tmp/work/cr102/stage2/record-v2/design-rev6.md rev.6〜rev.6.5 のテスト戦略（record を commit ごとの判断にする）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -10,6 +11,7 @@ import contextlib
 import io
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -30,6 +32,30 @@ SID = "sess-1"
 T0 = 1_700_000_000          # 開始時刻の前の commit の時刻
 START = T0 + 1000           # session の開始時刻
 T1 = T0 + 2000              # 開始時刻の後の commit の時刻
+BASE_AT = "2026-12-02T00:00:00Z"  # write_state の基準の行の at（rev.6.3 M-H）
+AUTO = object()                    # write_state の floor_at の既定の番兵（rev.6.4 L-J）
+
+# 設計の逐語（design-rev6.md）。rev.6.1 M-4・rev.6.3・rev.6.2 M-A・rev.6.5 L-K・rev.6.1 H-1・L-1・L-2
+RECORD_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{path}" --source <未反映の commit> '
+                 '[--source <未反映の commit> ...] '
+                 '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")')
+BASELINE_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{path}" --source HEAD '
+                   '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")')
+RESET_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{path}" --source HEAD '
+                '--not-applicable "<理由>" --reset-baseline')
+RESET_KEEP_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{path}" --source {synced} '
+                     '--not-applicable "<理由>" --reset-baseline')
+TARGET_CHOICE_V = '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")'
+OTHER_SESSION_V = ("別の session の commit を含みうる。判断していない別の session の commit を代わりに record しない"
+                   "（その session が record するか、この session が終わるまで、1 turn に 1 回止まる）。"
+                   "その session がもう無く、誰も判断しない時は、運用者に判断を求める")
+MORE_V = "ほか {n} 件（status で全件）"
+SAME_SEC_V = "床の行を 1 つに決められない（同じ秒の記録）"
+ONE_SOURCE_V = "基準を作る record は --source を 1 つにする"
+NOT_PORTABLE_V = (".claude/skills/_shared/compliance-status.json",
+                  ".claude/skills/_shared/scripts/check_compliance_status.py",
+                  ".claude/skills/_shared/scripts/test_check_compliance_status.py",
+                  ".claude/skills/_shared/compliance-roadmap.md")
 
 
 def find_bash():
@@ -76,6 +102,21 @@ def commit(repo, rel, when, text="x"):
     return git(repo, "rev-parse", "HEAD")
 
 
+def commit_files(repo, rels, when, text="x"):
+    """複数の file を 1 つの commit で変える（T13。CR-117 へ移した T15 も使う）。"""
+    for rel in rels:
+        f = Path(repo) / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f"{text}{when}\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", f"c {len(rels)} files {when}", when=when)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def row_of(source, at, status="applied"):
+    return {"source": source, "status": status, "target_commit": None, "reason": None, "at": at}
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -103,7 +144,9 @@ class Base(unittest.TestCase):
     def state_path(self, root=None):
         return Path(root or self.src) / ".claude" / "local-propagation.json"
 
-    def write_state(self, synced=None, log=None, raw=None, key=None, root=None):
+    def write_state(self, synced=None, log=None, raw=None, key=None, root=None, floor_at=AUTO):
+        """floor_at（rev.6.4 L-J）: 既定の AUTO は synced がある時に基準の行の at（BASE_AT）を書く。
+        None なら書かない。文字列ならその値を書く。"""
         p = self.state_path(root)
         p.parent.mkdir(parents=True, exist_ok=True)
         if raw is not None:
@@ -113,14 +156,37 @@ class Base(unittest.TestCase):
         k = key or lp.target_key(str(self.tgt))
         if log is None:
             log = [{"source": synced, "status": "not-applicable", "target_commit": None,
-                    "reason": "基準", "at": "2026-12-02T00:00:00Z"}] if synced else []
+                    "reason": "基準", "at": BASE_AT}] if synced else []
         entry = {"log": log}
         if synced:
             entry["synced"] = synced
+        if floor_at is AUTO:
+            floor_at = BASE_AT if synced else None
+        if floor_at is not None:
+            entry["floor_at"] = floor_at
         p.write_text(json.dumps({"schema": "local-propagation/v1", "targets": {k: entry}}), encoding="utf-8")
 
     def read_state(self, root=None):
         return json.loads(self.state_path(root).read_text(encoding="utf-8"))
+
+    def entry(self, root=None):
+        return list(self.read_state(root)["targets"].values())[0]
+
+    def status_json(self):
+        p = self.run_cli("status", "--json")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return json.loads(p.stdout)["targets"][0]
+
+    def run_hint(self, cmd):
+        """案内の命令を --root なしで動かす（CLAUDE_PROJECT_DIR = src。相対の script は SCRIPT に差し替える）。"""
+        toks = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] == '"' else t for t in shlex.split(cmd, posix=False)]
+        self.assertEqual(toks[:3], ["python", ".claude/hooks/local_propagation.py", "record"], cmd)
+        return subprocess.run([sys.executable, str(SCRIPT), *toks[2:]], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", env=base_env({"CLAUDE_PROJECT_DIR": str(self.src)}))
+
+    def run_record(self, *args):
+        """--source を繰り返す record（R24〜R27）。"""
+        return self.run_cli("record", "--target", str(self.tgt), *args)
 
     def write_start(self, started=START, root=None, sid=SID, raw=None):
         p = Path(root or self.src) / ".tmp" / "local-propagation" / f"session-{sid}.json"
@@ -184,6 +250,23 @@ class TestPure(Base):
             self.assertIsNone(st, b)
             self.assertTrue(err, b)
 
+    def test_load_state_rejects_non_sha_source_and_hook_blocks(self):  # U14
+        """rev.6.6 M-1: 行の source が 40 桁の sha の文字列でない記録は壊れた記録。hook stop は H10 と同じく止める。"""
+        import local_propagation as lp
+        self.write_targets()
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.write_start()
+        for src in ([], {}, "abc"):
+            row = {"source": src, "status": "applied", "target_commit": None, "reason": None, "at": BASE_AT}
+            self.write_state(synced=self.base_commit, log=[row], floor_at=BASE_AT)
+            st, err = lp.load_state(self.src)
+            self.assertIsNone(st, src)
+            self.assertTrue(any("source" in e for e in err), err)
+            d = self.out_json(self.hook())
+            self.assertEqual(d["decision"], "block", src)
+            self.assertIn("記録が壊れている", d["reason"])
+        self.assertTrue(c)
+
     def test_bad_text_surrogate(self):  # U10
         import local_propagation as lp
         self.assertTrue(lp.bad_text("a" + chr(0xD800)))
@@ -219,17 +302,43 @@ class TestPure(Base):
             self.assertNotIn(chr(0x2028), p.stderr)
 
     def test_base_state_none_ok_broken(self):  # U4
+        """rev.6（rev.6.1 M-1・rev.6.2・rev.6.5 M-J）: floor_at があり、source == synced かつ at == floor_at の行があれば ok。
+        最後の行が基準と違っても ok。synced だけを別の行の source に書き換えると broken。
+        entry は手で作り、行ごとに別の ISO8601 の at を書く。"""
         import local_propagation as lp
         head = commit(self.src, ".claude/skills/x.md", T0)
+        c2 = commit(self.src, ".claude/skills/y.md", T0 + 1)
         git(self.src, "checkout", "-q", "-b", "side")
-        side = commit(self.src, "side.txt", T0 + 1)
+        side = commit(self.src, "side.txt", T0 + 2)
         git(self.src, "checkout", "-q", "main")
-        log_for = lambda s: [{"source": s, "status": "applied", "target_commit": None, "reason": None, "at": "z"}]
+        at0, at1 = "2026-12-02T00:00:00Z", "2026-12-02T00:00:01Z"
+        log_for = lambda s: [row_of(s, at0)]
+        two = [row_of(head, at0), row_of(c2, at1)]
         self.assertEqual(lp.base_state(self.src, {"log": []}), "none")
-        self.assertEqual(lp.base_state(self.src, {"synced": head, "log": log_for(head)}), "ok")
-        self.assertEqual(lp.base_state(self.src, {"synced": "f" * 40, "log": log_for("f" * 40)}), "broken")
-        self.assertEqual(lp.base_state(self.src, {"synced": side, "log": log_for(side)}), "broken")
-        self.assertEqual(lp.base_state(self.src, {"synced": head, "log": []}), "broken")
+        self.assertEqual(lp.base_state(self.src, {"synced": head, "floor_at": at0, "log": log_for(head)}), "ok")
+        self.assertEqual(lp.base_state(self.src, {"synced": head, "floor_at": at0, "log": two}), "ok")
+        self.assertEqual(lp.base_state(self.src, {"synced": c2, "floor_at": at0, "log": two}), "broken")
+        self.assertEqual(lp.base_state(self.src, {"synced": "f" * 40, "floor_at": at0, "log": log_for("f" * 40)}),
+                         "broken")
+        self.assertEqual(lp.base_state(self.src, {"synced": side, "floor_at": at0, "log": log_for(side)}), "broken")
+        self.assertEqual(lp.base_state(self.src, {"synced": head, "floor_at": at0, "log": []}), "broken")
+
+    def test_load_state_rejects_bad_floor_at(self):  # U12
+        """rev.6.1 M-1: floor_at があれば ISO8601（YYYY-MM-DDTHH:MM:SSZ）の文字列であることを読み込みで確かめる。"""
+        import local_propagation as lp
+
+        def st(fa):
+            return {"schema": "local-propagation/v1", "targets": {"k": {
+                "synced": "a" * 40, "floor_at": fa, "log": [row_of("a" * 40, BASE_AT)]}}}
+        self.state_path().parent.mkdir(parents=True, exist_ok=True)
+        for bad in (123, "z", "2026-12-02"):
+            self.state_path().write_text(json.dumps(st(bad)), encoding="utf-8")
+            got, err = lp.load_state(self.src)
+            self.assertIsNone(got, bad)
+            self.assertTrue(err, bad)
+        self.state_path().write_text(json.dumps(st(BASE_AT)), encoding="utf-8")
+        got, err = lp.load_state(self.src)
+        self.assertIsNotNone(got, err)
 
 
 # ---------- status ----------
@@ -296,6 +405,7 @@ class TestStatus(Base):
         p = self.run_cli("status")
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("--reset-baseline", p.stdout)
+        self.assertIn(RESET_HINT_V.format(path=str(self.tgt)), p.stdout)   # rev.6.4: 解決できない synced は --source HEAD
         self.assertEqual(json.loads(self.run_cli("status", "--json").stdout)["targets"][0]["base"], "broken")
 
     def test_status_unexpected_error_exit3(self):  # T9
@@ -314,6 +424,34 @@ class TestStatus(Base):
         last = json.loads(self.run_cli("status", "--json").stdout)["targets"][0]["last"]
         self.assertEqual(last, {"status": "not-applicable", "reason": "対象に skill が無い"})
 
+    def test_status_and_hook_ignore_not_portable_ledger(self):  # T12
+        """rev.6 D3・rev.6.1 L-1: NOT_PORTABLE の file だけを変えた commit は status・hook とも数えない（4 つのうち 2 つ）。"""
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        self.write_start()
+        commit(self.src, NOT_PORTABLE_V[0], T1)
+        commit(self.src, NOT_PORTABLE_V[2], T1 + 1)
+        self.assertEqual(self.status_json()["pending"], [])
+        self.assertIsNone(self.out_json(self.hook()))
+
+    def test_status_counts_commit_with_ledger_and_skill(self):  # T13
+        """rev.6 D3: 台帳と skill を両方変えた commit は数える。"""
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        self.write_start()
+        c = commit_files(self.src, [NOT_PORTABLE_V[0], ".claude/skills/x/SKILL.md"], T1)
+        self.assertEqual(self.status_json()["pending"], [c])
+        self.assertEqual(self.out_json(self.hook())["decision"], "block")
+
+    def test_status_missing_floor_at_is_broken_with_keep_hint(self):  # U13
+        """rev.6.2・rev.6.4 M-I の分岐 2: floor_at の無い記録（rev.5）は broken。案内は今の synced の 40 桁で置き直す。"""
+        import local_propagation as lp
+        self.write_targets()
+        self.write_state(synced=self.base_commit, floor_at=None)
+        self.assertEqual(lp.base_state(self.src, self.entry()), "broken")
+        self.assertIn(RESET_KEEP_HINT_V.format(path=str(self.tgt), synced=self.base_commit),
+                      self.run_cli("status").stdout)
+
 
 # ---------- record ----------
 class TestRecord(Base):
@@ -321,14 +459,17 @@ class TestRecord(Base):
         super().setUp()
         self.write_targets()
 
-    def test_record_applied_advances_synced(self):  # R1
+    def test_record_applied_keeps_baseline_and_clears_pending(self):  # R1
+        """rev.6（D1）: record は行を 1 つ足し、基準（ok）を動かさない。その commit は status の未反映から消える。"""
+        self.write_state(synced=self.base_commit)
         head = commit(self.src, ".claude/skills/x.md", T0)
-        p = self.record("--target-commit", self.tgt_commit)
+        p = self.record("--target-commit", self.tgt_commit, source=head)
         self.assertEqual(p.returncode, 0, p.stderr)
-        e = list(self.read_state()["targets"].values())[0]
-        self.assertEqual(e["synced"], head)
-        self.assertEqual(len(e["log"]), 1)
-        row = e["log"][0]
+        e = self.entry()
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(len(e["log"]), 2)
+        self.assertEqual(self.status_json()["pending"], [])
+        row = e["log"][-1]
         self.assertEqual((row["source"], row["status"], row["target_commit"], row["reason"]),
                          (head, "applied", self.tgt_commit, None))
         self.assertRegex(row["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
@@ -343,14 +484,23 @@ class TestRecord(Base):
     def test_record_first_sets_baseline(self):  # R3
         self.assertFalse(self.state_path().exists())
         self.assertEqual(self.record("--not-applicable", "基準").returncode, 0)
-        self.assertEqual(list(self.read_state()["targets"].values())[0]["synced"], self.base_commit)
+        e = self.entry()
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(e.get("floor_at"), e["log"][-1]["at"])   # rev.6.2 M-B
 
     def test_record_same_source_twice(self):  # R4
-        self.assertEqual(self.record("--not-applicable", "a").returncode, 0)
-        self.assertEqual(self.record("--not-applicable", "b").returncode, 0)
-        e = list(self.read_state()["targets"].values())[0]
-        self.assertEqual(len(e["log"]), 2)
+        """rev.6: 同じ source を 2 回 record しても誤りにならず 2 行残る。基準は動かず、未反映は増えない。"""
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T0)
+        before = self.status_json()["pending"]
+        self.assertEqual(self.record("--not-applicable", "a", source=c).returncode, 0)
+        self.assertEqual(self.record("--not-applicable", "b", source=c).returncode, 0)
+        e = self.entry()
+        self.assertEqual([r["source"] for r in e["log"][1:]], [c, c])
         self.assertEqual(e["synced"], self.base_commit)
+        after = self.status_json()["pending"]
+        self.assertEqual(before, [c])
+        self.assertEqual(after, [])
 
     def test_record_rejects_unknown_target(self):  # R5
         other = self.tmp / "other"
@@ -368,11 +518,19 @@ class TestRecord(Base):
         self.assertExit2(self.record("--target-commit", "e" * 40))
         self.assertFalse(self.state_path().exists())
 
-    def test_record_rejects_non_descendant_source(self):  # R8
+    def test_record_accepts_late_source_below_baseline(self):  # R8
+        """rev.6（D1 遅れた record）: 基準の祖先の source を受け付けて行を足す。基準は動かず、未反映は変わらない。"""
         old = self.base_commit
         new = commit(self.src, ".claude/skills/x.md", T0)
         self.write_state(synced=new)
-        self.assertExit2(self.record("--not-applicable", "x", source=old))
+        commit(self.src, ".claude/skills/y.md", T0 + 1)
+        before = self.status_json()["pending"]
+        p = self.record("--not-applicable", "x", source=old)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        e = self.entry()
+        self.assertEqual(e["synced"], new)
+        self.assertEqual([r["source"] for r in e["log"]], [new, old])
+        self.assertEqual(self.status_json()["pending"], before)
 
     def test_record_unknown_target_shows_given_path(self):  # R21
         self.write_targets()
@@ -410,7 +568,10 @@ class TestRecord(Base):
         self.assertExit2(self.record("--not-applicable", "x"))
         p = self.record("--not-applicable", "置き直し", "--reset-baseline")
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(list(self.read_state()["targets"].values())[0]["synced"], self.base_commit)
+        e = self.entry()
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(e.get("floor_at"), e["log"][-1]["at"])   # rev.6.2 M-B
+        self.assertEqual(self.status_json()["base"], "ok")
 
     def test_record_ok_rejects_reset(self):  # R13
         self.write_state(synced=self.base_commit)
@@ -423,7 +584,9 @@ class TestRecord(Base):
 
     def test_record_none_accepts_reset(self):  # R15
         self.assertEqual(self.record("--not-applicable", "x", "--reset-baseline").returncode, 0)
-        self.assertEqual(list(self.read_state()["targets"].values())[0]["synced"], self.base_commit)
+        e = self.entry()
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(e.get("floor_at"), e["log"][-1]["at"])   # rev.6.2 M-B
 
     def test_record_rejects_source_not_in_head(self):  # R16
         git(self.src, "checkout", "-q", "-b", "side")
@@ -437,11 +600,18 @@ class TestRecord(Base):
         self.assertEqual(len([x for x in p.stderr.splitlines() if "対象に skill が無い" in x]), 1)
 
     def test_record_hint_runs_without_root(self):  # R19
-        p = subprocess.run([sys.executable, str(SCRIPT), "record", "--target", str(self.tgt), "--source", "HEAD",
-                            "--not-applicable", "x"], capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", env=base_env({"CLAUDE_PROJECT_DIR": str(self.src)}))
+        """rev.6.1 M-4: RECORD_HINT は設計の逐語。<未反映の commit> を実在の sha に、[--source …] を消し、
+        <対象の commit> を実在の対象の commit にした命令が（--root なしで）exit 0。"""
+        import local_propagation as lp
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T0)
+        self.assertEqual(getattr(lp, "RECORD_HINT", None), RECORD_HINT_V)
+        cmd = (RECORD_HINT_V.format(path=str(self.tgt)).replace(" [--source <未反映の commit> ...]", "")
+               .replace("<未反映の commit>", c).replace(TARGET_CHOICE_V, f"--target-commit {self.tgt_commit}"))
+        p = self.run_hint(cmd)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(list(self.read_state()["targets"].values())[0]["synced"], self.base_commit)
+        self.assertEqual(self.entry()["synced"], self.base_commit)
+        self.assertEqual(self.status_json()["pending"], [])
 
     def test_record_rejects_control_chars_in_reason(self):  # R20
         for r in ("a" + chr(10) + "- 対象: x", "a" + chr(13) + "b", "a" + chr(27) + "[2Kb", "a" + chr(0x7F) + "b",
@@ -454,6 +624,129 @@ class TestRecord(Base):
         self.assertExit2(self.record("--not-applicable", "x"))
         self.write_targets()
         self.assertExit2(self.record("--not-applicable", "x", root=self.tmp / "nope"))
+
+    def test_record_one_of_two_keeps_other_pending(self):  # R23
+        """rev.6 問題 1 の回帰: 2 つの未反映 c1・c2 のうち c2 だけを record すると、c1 は未反映に残る。"""
+        self.write_state(synced=self.base_commit)
+        c1 = commit(self.src, ".claude/skills/a.md", T0)
+        c2 = commit(self.src, ".claude/skills/b.md", T0 + 1)
+        p = self.record("--target-commit", self.tgt_commit, source=c2)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.status_json()["pending"], [c1])
+
+    def test_record_multiple_sources(self):  # R24
+        """rev.6 D4: --source c1 --source c2 で 2 行（同じ status・target_commit・at）。両方が未反映から消える。"""
+        self.write_state(synced=self.base_commit)
+        c1 = commit(self.src, ".claude/skills/a.md", T0)
+        c2 = commit(self.src, ".claude/skills/b.md", T0 + 1)
+        p = self.run_record("--source", c1, "--source", c2, "--target-commit", self.tgt_commit)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        e = self.entry()
+        rows = e["log"][1:]
+        self.assertEqual(sorted(r["source"] for r in rows), sorted([c1, c2]))
+        self.assertEqual({(r["status"], r["target_commit"], r["reason"], r["at"]) for r in rows},
+                         {("applied", self.tgt_commit, None, rows[0]["at"])})
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(self.status_json()["pending"], [])
+
+    def test_record_multiple_sources_all_or_nothing(self):  # R25
+        """rev.6 D4: 1 つでも解決できない source があれば exit 2 で何も書かない（順序を問わない）。"""
+        self.write_state(synced=self.base_commit)
+        c1 = commit(self.src, ".claude/skills/a.md", T0)
+        before = self.state_path().read_bytes()
+        for srcs in ((c1, "nosuch"), ("nosuch", c1)):
+            p = self.run_record("--source", srcs[0], "--source", srcs[1], "--not-applicable", "x")
+            self.assertExit2(p)
+            self.assertEqual(self.state_path().read_bytes(), before, srcs)
+
+    def test_record_baseline_none_requires_single_source(self):  # R26
+        """rev.6.1 H-1: 基準が none の時に --source が 2 つ以上なら exit 2 で何も書かない。"""
+        self.write_state(raw=json.dumps({"schema": "local-propagation/v1", "targets": {}}))
+        c1 = commit(self.src, ".claude/skills/a.md", T0)
+        c2 = commit(self.src, ".claude/skills/b.md", T0 + 1)
+        before = self.state_path().read_bytes()
+        p = self.run_record("--source", c1, "--source", c2, "--not-applicable", "x")
+        self.assertExit2(p)
+        self.assertIn(ONE_SOURCE_V, p.stderr)
+        self.assertEqual(self.state_path().read_bytes(), before)
+
+    def test_record_reset_requires_single_source(self):  # R27
+        """rev.6.1 H-1: broken で --reset-baseline の時に --source が 2 つ以上なら exit 2 で何も書かない。"""
+        self.write_state(synced="f" * 40)
+        c1 = commit(self.src, ".claude/skills/a.md", T0)
+        c2 = commit(self.src, ".claude/skills/b.md", T0 + 1)
+        before = self.state_path().read_bytes()
+        p = self.run_record("--source", c1, "--source", c2, "--not-applicable", "x", "--reset-baseline")
+        self.assertExit2(p)
+        self.assertIn(ONE_SOURCE_V, p.stderr)
+        self.assertEqual(self.state_path().read_bytes(), before)
+
+    def test_record_baseline_hint_runs(self):  # R29
+        """rev.6.1 M-4: 基準が none の時の案内は BASELINE_HINT（逐語）。<対象の commit> を実在の対象の commit にした
+        命令が exit 0 で、床（synced = HEAD・floor_at = その行の at）を作る。"""
+        import local_propagation as lp
+        c = commit(self.src, ".claude/skills/x.md", T0)
+        self.assertEqual(getattr(lp, "BASELINE_HINT", None), BASELINE_HINT_V)
+        self.assertIn(BASELINE_HINT_V.format(path=str(self.tgt)), self.run_cli("status").stdout)
+        cmd = BASELINE_HINT_V.format(path=str(self.tgt)).replace(TARGET_CHOICE_V, f"--target-commit {self.tgt_commit}")
+        p = self.run_hint(cmd)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        e = self.entry()
+        self.assertEqual(e["synced"], c)
+        self.assertEqual(e.get("floor_at"), e["log"][-1]["at"])
+
+    def test_record_reset_replaces_old_floor_at(self):  # R30
+        """rev.6.2 M-B: floor_at のある記録を、synced を祖先でない commit にして broken にし --reset-baseline →
+        floor_at が新しい床の行の at になり（古い floor_at が残らない）、base_state が ok。"""
+        git(self.src, "checkout", "-q", "-b", "side")
+        side = commit(self.src, "side.txt", T0)
+        git(self.src, "checkout", "-q", "main")
+        self.write_targets()   # side の commit が local-targets.json を持ち去るので main で書き直す
+        self.write_state(synced=side)
+        self.assertEqual(self.status_json()["base"], "broken")
+        p = self.record("--not-applicable", "置き直し", "--reset-baseline")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        e = self.entry()
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(e.get("floor_at"), e["log"][-1]["at"])
+        self.assertNotEqual(e.get("floor_at"), BASE_AT)
+        self.assertEqual(self.status_json()["base"], "ok")
+
+    def test_record_keep_hint_reset_keeps_floor(self):  # R31
+        """rev.6.3: floor_at の無い記録に、案内どおり --source <今の synced> --reset-baseline で record → ok。
+        床（synced）は変わらず、床より後の未反映の件数も変わらない。"""
+        self.write_state(synced=self.base_commit, floor_at=None)
+        c = commit(self.src, ".claude/skills/x.md", T0)
+        p = self.record("--not-applicable", "rev.6 の移行", "--reset-baseline", source=self.base_commit)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        e = self.entry()
+        self.assertEqual(e["synced"], self.base_commit)
+        self.assertEqual(e.get("floor_at"), e["log"][-1]["at"])
+        t = self.status_json()
+        self.assertEqual((t["base"], t["pending"]), ("ok", [c]))
+
+    def test_record_hint_head_when_floor_row_not_ancestor(self):  # R32
+        """rev.6.4 M-I: 分岐 1 で元の床（at == floor_at の行の source）が HEAD の祖先でない → 案内は --source HEAD。"""
+        git(self.src, "checkout", "-q", "-b", "side")
+        side = commit(self.src, "side.txt", T0)
+        git(self.src, "checkout", "-q", "main")
+        self.write_targets()   # side の commit が local-targets.json を持ち去るので main で書き直す
+        mid = commit(self.src, ".claude/skills/a.md", T0 + 1)
+        self.write_state(synced=mid, log=[row_of(side, BASE_AT)], floor_at=BASE_AT)
+        out = self.run_cli("status").stdout
+        self.assertIn(RESET_HINT_V.format(path=str(self.tgt)), out)
+        self.assertNotIn(f"--source {side}", out)
+        self.assertNotIn(f"--source {mid}", out)
+
+    def test_record_hint_head_when_floor_row_ambiguous(self):  # R33
+        """rev.6.5 L-K: floor_at に合う行が 2 つ（source が違う）ある記録で synced を 3 つ目の commit に書き換える →
+        案内は --source HEAD と「床の行を 1 つに決められない（同じ秒の記録）」。"""
+        c1 = commit(self.src, ".claude/skills/a.md", T0)
+        c2 = commit(self.src, ".claude/skills/b.md", T0 + 1)
+        self.write_state(synced=c2, log=[row_of(self.base_commit, BASE_AT), row_of(c1, BASE_AT)], floor_at=BASE_AT)
+        out = self.run_cli("status").stdout
+        self.assertIn(RESET_HINT_V.format(path=str(self.tgt)), out)
+        self.assertIn(SAME_SEC_V, out)
 
 
 # ---------- hook stop ----------
@@ -505,12 +798,13 @@ class TestHookStop(Base):
     def test_hook_blocks_on_portable_commit_after_session_start(self):  # H4
         self.write_targets()
         self.write_state(synced=self.base_commit)
-        commit(self.src, ".claude/skills/x.md", T1)
+        c = commit(self.src, ".claude/skills/x.md", T1)
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn(f"- 対象: {self.tgt}", d["reason"])
         self.assertIn("1 件", d["reason"])
         self.assertIn("local_propagation.py record", d["reason"])
+        self.assertIn(c[:8], d["reason"])   # rev.6.1 M-4: 記録の無い commit の短い sha
 
     def test_hook_blocks_without_baseline(self):  # H5
         self.write_targets()
@@ -529,12 +823,54 @@ class TestHookStop(Base):
         commit(self.src, "docs/a.md", T1)
         self.assertIsNone(self.out_json(self.hook()))
 
-    def test_hook_passes_after_record(self):  # H8
+    def test_hook_passes_after_recording_that_commit(self):  # H8
+        """rev.6: この session の commit を --source <その commit> で record した後は止めない。基準は動かない（D1）。"""
         self.write_targets()
         self.write_state(synced=self.base_commit)
-        commit(self.src, ".claude/skills/x.md", T1)
-        self.assertEqual(self.record("--target-commit", self.tgt_commit).returncode, 0)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.assertEqual(self.record("--target-commit", self.tgt_commit, source=c).returncode, 0)
         self.assertIsNone(self.out_json(self.hook()))
+        self.assertEqual(self.entry()["synced"], self.base_commit)
+
+    def test_hook_blocks_on_remaining_unrecorded_commit(self):  # H28
+        """rev.6: この session の commit が 2 つ、1 つだけ record → 残りの 1 件で止める。"""
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        c1 = commit(self.src, ".claude/skills/a.md", T1)
+        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.assertEqual(self.record("--target-commit", self.tgt_commit, source=c2).returncode, 0)
+        d = self.out_json(self.hook())
+        self.assertIsNotNone(d)
+        self.assertEqual(d["decision"], "block")
+        self.assertIn("1 件", d["reason"])
+        self.assertIn(c1[:8], d["reason"])
+        self.assertNotIn(c2[:8], d["reason"])
+
+    def test_hook_other_session_commit_until_recorded(self):  # H29
+        """rev.6.1 M-3・rev.6.2 M-A: 開始後の別の session 役の commit で止まり、reason に設計の逐語の 1 文がある。
+        別の session 役が --source <その commit> で record した後は止まらない。"""
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        clone = self.tmp / "clone"
+        git(self.tmp, "clone", "-q", str(self.src), str(clone))
+        c_other = commit(clone, ".claude/agents/a.md", T1)
+        git(self.src, "pull", "-q", "--ff-only", str(clone), "main")
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        self.assertIn(OTHER_SESSION_V, d["reason"])
+        self.assertEqual(self.record("--not-applicable", "別の session 役の判断", source=c_other).returncode, 0)
+        self.assertIsNone(self.out_json(self.hook()))
+
+    def test_hook_lists_ten_short_shas(self):  # H30
+        """rev.6.2 M-B: この session の開始後の記録の無い commit が 11 件 → reason に短い sha が 10 個と
+        「ほか 1 件（status で全件）」。どの 10 個かは設計に無いので数で見る。"""
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        shas = [commit(self.src, f".claude/skills/s{i:02d}.md", T1 + i) for i in range(11)]
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(sum(s[:8] in d["reason"] for s in shas), 10, d["reason"])
+        self.assertIn(MORE_V.format(n=1), d["reason"])
 
     def test_hook_passes_without_session_start_file(self):  # H9
         self.write_targets()
@@ -618,12 +954,17 @@ class TestHookStop(Base):
     def test_hook_tampered_synced_is_broken(self):  # H21
         self.write_targets()
         mid = commit(self.src, ".claude/skills/a.md", T0)
-        log = [{"source": self.base_commit, "status": "applied", "target_commit": None, "reason": None, "at": "z"}]
-        self.write_state(synced=mid, log=log)
+        log = [{"source": self.base_commit, "status": "applied", "target_commit": None, "reason": None,
+                "at": "2026-12-02T00:00:00Z"}]
+        self.write_state(synced=mid, log=log, floor_at="2026-12-02T00:00:00Z")
         commit(self.src, ".claude/skills/x.md", T1)
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn("--reset-baseline", d["reason"])
+        # rev.6.4 M-I の分岐 1: 元の床（基準の行の source）で置き直す案内
+        self.assertIn(RESET_KEEP_HINT_V.format(path=str(self.tgt), synced=self.base_commit), d["reason"])
+        self.assertNotIn(f"--source {mid}", d["reason"])
+        self.assertNotIn("--source HEAD", d["reason"])
 
     def test_hook_main_after_branch_record(self):  # H22
         self.write_targets()
@@ -636,6 +977,7 @@ class TestHookStop(Base):
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn("--reset-baseline", d["reason"])
+        self.assertIn(RESET_HINT_V.format(path=str(self.tgt)), d["reason"])   # rev.6.4: 祖先でない床は --source HEAD
 
     def test_hook_blocks_on_other_session_commit(self):  # H23
         self.write_targets()
@@ -729,11 +1071,14 @@ class TestHookSessionStart(Base):
     def test_session_start_reports_pending(self):  # S2
         self.write_targets()
         self.write_state(synced=self.base_commit)
-        commit(self.src, ".claude/skills/x.md", T0)
-        commit(self.src, ".claude/hooks/y.sh", T0 + 1)
+        c1 = commit(self.src, ".claude/skills/x.md", T0)
+        c2 = commit(self.src, ".claude/hooks/y.sh", T0 + 1)
         p = self.hook("session-start")
         self.assertIn(str(self.tgt), p.stdout)
         self.assertIn("2 件", p.stdout)
+        for c in (c1, c2):   # rev.6.1 M-4: 記録の無い commit の短い sha
+            self.assertIn(c[:8], p.stdout)
+        self.assertIn(RECORD_HINT_V.format(path=str(self.tgt)), p.stdout)  # 表示される案内が逐語どおり（試験の審査 MEDIUM）
 
     def test_session_start_reports_none_and_broken(self):  # S3
         other = self.tmp / "tgt2"
@@ -795,9 +1140,24 @@ class TestHookSessionStart(Base):
     def test_session_start_tampered_is_broken(self):  # S10
         self.write_targets()
         mid = commit(self.src, ".claude/skills/a.md", T0)
-        log = [{"source": self.base_commit, "status": "applied", "target_commit": None, "reason": None, "at": "z"}]
-        self.write_state(synced=mid, log=log)
-        self.assertIn("--reset-baseline", self.hook("session-start").stdout)
+        log = [{"source": self.base_commit, "status": "applied", "target_commit": None, "reason": None,
+                "at": "2026-12-02T00:00:00Z"}]
+        self.write_state(synced=mid, log=log, floor_at="2026-12-02T00:00:00Z")
+        out = self.hook("session-start").stdout
+        self.assertIn("--reset-baseline", out)
+        # rev.6.4 M-I の分岐 1: 元の床（基準の行の source）で置き直す案内
+        self.assertIn(RESET_KEEP_HINT_V.format(path=str(self.tgt), synced=self.base_commit), out)
+        self.assertNotIn(f"--source {mid}", out)
+        self.assertNotIn("--source HEAD", out)
+
+    def test_session_start_lists_ten_short_shas(self):  # S12
+        """rev.6.2 M-B: session-start で未反映が 11 件 → 行に短い sha が 10 個と「ほか 1 件（status で全件）」。"""
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        shas = [commit(self.src, f".claude/skills/s{i:02d}.md", T0 + i) for i in range(11)]
+        out = self.hook("session-start").stdout
+        self.assertEqual(sum(s[:8] in out for s in shas), 10, out)
+        self.assertIn(MORE_V.format(n=1), out)
 
     def test_session_start_skips_clean_and_unevaluable(self):  # S11
         self.write_targets([str(self.tgt), str(self.tmp / "missing")])

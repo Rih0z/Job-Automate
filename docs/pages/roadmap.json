@@ -869,6 +869,15 @@
               "7",
               "",
               "<code>CR-111</code>・<code>CR-110</code>"
+            ],
+            [
+              "81",
+              "<code>CR-117</code>",
+              "反映の記録の道具（<code>local_propagation.py</code>）の status の要素の名前の表示と、表示の小さな直し 3 つを、試験を先に書いてから入れ直す",
+              "<code>P3</code>",
+              "7",
+              "",
+              "<code>CR-102</code>・<code>CR-99</code>"
             ]
           ]
         },
