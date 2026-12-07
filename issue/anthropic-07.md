@@ -1,7 +1,7 @@
 # 常時読み込む指示と用途別の手順を見直す
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 41）
+長期計画: `docs/pages/roadmap.json`（通し順位 39）
 
 ## 現状と問題
 
