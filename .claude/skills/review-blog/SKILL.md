@@ -9,14 +9,14 @@ description: |
   手動専用（自動起動しない）。利用者が `/review-blog` に記事ファイルの絶対パスを付けて起動する。
   利用者がこういう依頼をしたときは、この skill を自動で実行せず `/review-blog` の使い方を案内する例:
   「ブログ記事をレビューして」「記事を採点して」「公開前レビュー」「ブログ記事のコンプライアンスチェック」。
-  使わない場面: 記事の執筆・構成づくり、SEO 設計（blog-seo-growth-planner 等）、
+  使わない場面: 記事の執筆・構成づくりと読み手テスト（readable-tech-docs）、SEO 設計（blog-seo-growth-planner 等）、
   提案書・スライド・仕様書など記事以外の文書のレビュー（review-proposal / review-slides / review-specification 等）。
 disable-model-invocation: true
 allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象記事ファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # 汎用ブログ記事レビュープロンプト（エージェント分離実行）
@@ -173,6 +173,7 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.6.0: description の使わない場面に、記事の執筆・構成づくりと読み手テスト（readable-tech-docs）を足した。
 - 1.5.0: 手動専用であることを description と本文に書き、起動を `/review-blog <パス>` に統一した。レビュアーに記事の絶対パスも渡し、絵文字検出コマンドを実行させるようにした。Phase 4b（公式の反論・否認の検索）を呼び出し元が別エージェントで行うステップ2a に分け、実施できなければ 4-gate は未判定とした。references の参照を skill ディレクトリの絶対パスに統一し、前提条件の重複と「レビュアー」の表記を整理した。
 - 1.4.0: 第4項目（事実の正確性と参考情報）、第5項目（事実と所感の分離）、第7項目（冗長性の排除と一貫性）で見落としやすい型を `references/fact-check-patterns.md` にまとめ、レビュアーが常に読むようにした。修正の文案の事実確認、修正後の差分の再レビュー、文案の作者以外による再採点を加えた。採点構造の正本を references に揃え、原本の絶対パスをステップ1で確かめてテンプレートに埋め込むようにし、description に対象のファイル形式を書いた。rubric の絵文字検出コマンドに GNU grep と UTF-8 ロケールの前提を書いた。
 - 1.3.0: references/rubric.md に Must 項目の印、絵文字検出コマンド、プラットフォーム別制約表、業界規制トリガー表、第11項目のチェック ID の定義を取り込み、原本の有無で採点構造が変わらないようにした。製品レビューの満点を 106 に訂正。

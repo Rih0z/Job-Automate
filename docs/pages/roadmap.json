@@ -1013,6 +1013,42 @@
               "3",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
+            ],
+            [
+              "99",
+              "<code>CR-138</code>",
+              "技術文書を、書く前に核心を決め、文脈を持たない読み手で確かめる仕組み（<code>readable-tech-docs</code>）と、端末ローカルの対象への反映",
+              "<code>P2</code>",
+              "3",
+              "",
+              "<code>CR-109</code>・<code>CR-102</code>"
+            ],
+            [
+              "100",
+              "<code>CR-139</code>",
+              "図の読み手テスト（architecture-diagram-docs の手順 8-3）を、文脈を持たない制限付きの <code>claude -p</code> で起動する",
+              "<code>P3</code>",
+              "3",
+              "",
+              "<code>CR-138</code>"
+            ],
+            [
+              "101",
+              "<code>CR-140</code>",
+              "article-html-kit のまとめのタブに核心と判断できることを書き、読み手テストで確かめる",
+              "<code>P3</code>",
+              "3",
+              "",
+              "<code>CR-138</code>"
+            ],
+            [
+              "102",
+              "<code>CR-141</code>",
+              "review-blog の出力の形に、4-gate の未判定（Phase 4b 未実施）と総合判定の扱いを足す",
+              "<code>P3</code>",
+              "3",
+              "",
+              "<code>CR-138</code>"
             ]
           ]
         },

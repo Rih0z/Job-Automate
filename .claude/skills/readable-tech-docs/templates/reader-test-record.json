@@ -1,0 +1,28 @@
+{
+  "schema": "reader-test-record/v1",
+  "document": "（例）文書の repo 相対 path",
+  "document_version": "（例）commit の sha、または確定前の版の日時",
+  "existing_document_exception": false,
+  "questions_fixed": {
+    "at": "（例）2026-01-01T00:00:00+09:00（文書の確定より前。既にある文書の例外なら、その旨）",
+    "by": "（例）作る人とは別のエージェント",
+    "source": ["（例）文書が説明する元の資料の repo 相対 path"]
+  },
+  "core_conflict": "（例）問いを固めた側の核心と doc-brief の核心の食い違いが無ければ「無し」。あれば、どちらに合わせたかと理由",
+  "questions": [
+    {"id": "Q1", "text": "（例）この文書の核心を自分の言葉で 1 文で言い直してください", "rounds": ["summary", "full"], "answer": "（例）正答", "answer_basis": "（例）source の file:line"}
+  ],
+  "rounds": [
+    {
+      "round": "summary",
+      "given": ["（例）要約だけの写しの file 名"],
+      "launch": "（例）claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose",
+      "loaded_instructions": "（例）init の行の tools は Read だけ、skills は組み込みだけ。tool_use で読んだ file は写しの 2 つだけ",
+      "answers": [{"id": "Q1", "reader_answer": "（例）読み手の答えの原文"}],
+      "judged_by": "（例）問いを固めたエージェント、または第三のエージェント",
+      "judgement": [{"id": "Q1", "result": "（例）pass または fail", "reason": "（例）理由"}]
+    }
+  ],
+  "fixes": ["（例）外れた問いと、直した所。直した後の回は rounds に足す"],
+  "result": "（例）pass（全回の全問が pass）または fail"
+}

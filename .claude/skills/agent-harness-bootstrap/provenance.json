@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -2551,6 +2551,24 @@
       ],
       "note": "表を含む文書を書く移植先で選ぶ。形式の規則を同じ正本から引くので、architecture-doc-kit も選ぶと参照が切れない。",
       "history": "2026-12-07: skill は 94f6962 で新設され台帳に未登録だった（provenance-check の C6 が FAIL）。skill の metadata.provenance に合わせて登録した。"
+    },
+    {
+      "id": "skill-readable-tech-docs",
+      "kind": "skill",
+      "provenance": "domain-prompt",
+      "summary": ".claude/skills/readable-tech-docs — 技術文書（記事・報告書・検証や比較の結果・説明の文書）を、書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手（制限付きの claude -p）が自分の言葉で言い直せるかで確かめる。観点の正本は architecture-diagram-docs の doc-practices.json（DOC-152〜160 はこの skill の文書にだけ当てる組）。",
+      "skills": [
+        "readable-tech-docs"
+      ],
+      "rubric_items": [],
+      "depends_on": [
+        "architecture-doc-kit"
+      ],
+      "soft_depends_on": [
+        "skill-table-message-design"
+      ],
+      "note": "観点の id を doc-practices.json から引くので、architecture-doc-kit を一緒に選ぶ。読み手テストは制限付きの claude -p（.claude/skills/_shared/review-snapshot-reader.md の分離）を使うので、claude CLI がある環境で使う。",
+      "history": "2026-12-07: CR-138 で新設。"
     },
     {
       "id": "local-propagation",

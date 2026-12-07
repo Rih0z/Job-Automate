@@ -1,13 +1,13 @@
 ---
 name: stop-ai-slop-jp
-description: "AI で書いた日本語の文章を、AI 臭(AI slop)の観点で直して人間が書いた文章に戻す。下書きの修正、編集、確定前のレビューと採点に使う。全角ダッシュや偏愛語だけでなく、主体の不在、命題型 H2、壮大化、両論併記、リズムの均一さも直す。Use when the user asks 'AI臭い日本語を直して', '校正して', 'slopチェック', '文章を人間らしく', '日本語をレビューして'. 使わない場面: 英語の文章、翻訳そのもの、事実の裏取り(source-verification-scan)、観点の選択だけ(select-slop-viewpoints)、スライド(pptx)の文面(slide-japanese-review)、文書の内容や品質の総合採点(review-blog・research-deliverable-review・review-proposal)。"
+description: "AI で書いた日本語の文章を、AI 臭(AI slop)の観点で直して人間が書いた文章に戻す。下書きの修正、編集、確定前のレビューと採点に使う。全角ダッシュや偏愛語だけでなく、主体の不在、命題型 H2、壮大化、両論併記、リズムの均一さも直す。Use when the user asks 'AI臭い日本語を直して', '校正して', 'slopチェック', '文章を人間らしく', '日本語をレビューして'. 使わない場面: 英語の文章、翻訳そのもの、事実の裏取り(source-verification-scan)、観点の選択だけ(select-slop-viewpoints)、スライド(pptx)の文面(slide-japanese-review)、文書の内容や品質の総合採点(review-blog・research-deliverable-review・review-proposal)、技術文書の組み立て・図表・読み手テスト(readable-tech-docs)。"
 metadata:
   provenance: third-party
   trigger: 日本語の執筆、編集、レビュー、AI臭の検出と修正
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.6-local"
+  version: "0.2.7-local"
 ---
 
 # Stop AI Slop(日本語版)

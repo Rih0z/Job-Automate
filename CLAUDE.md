@@ -138,6 +138,10 @@ PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.h
 
 手順は [architecture-diagram-docs](.claude/skills/architecture-diagram-docs/SKILL.md) skill（流れは [docs/architecture-doc-kit.html](docs/architecture-doc-kit.html)）。文書・資料の整備で使う観点とベストプラクティスは、出典（URL・取得日・逐語の引用）つきの JSON に保存して skill から参照し、他社の skill から取り込む時は良い所だけを抜いて採否と理由・ライセンスを残す（例: 同 skill の `criteria/doc-practices.json`）。 <!-- KH-0011 -->
 
+## 技術文書を作るとき
+
+記事・報告書・検証や比較の結果・説明の文書は [readable-tech-docs](.claude/skills/readable-tech-docs/SKILL.md) skill で作る: 書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、内容に合う表・グラフ・図を選び、文脈を持たない別の読み手（制限付きの `claude -p`）が自分の言葉で言い直せるかで確かめる。読みにくいと言われたら、規則を足す前に読み手テストを回して外れた所を直す。 <!-- KH-0026 -->
+
 ## 記事の HTML を JSON から作るとき
 
 記事の HTML は `article.json` を正本にし、[article-html-from-json](.claude/skills/article-html-from-json/SKILL.md) skill の変換器で作る。HTML は直接直さず、修正の依頼は `fix-ledger.json` に原文で記録して JSON に反映し、全件反映後に作り直す。流れ・他プロジェクトへ貼るルール断片は [docs/article-html-kit.html](docs/article-html-kit.html)。

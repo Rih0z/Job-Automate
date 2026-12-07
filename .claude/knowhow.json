@@ -419,6 +419,21 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0026",
+      "added": "2026-12-07",
+      "source": "user",
+      "statement": "技術文書（記事・報告書・検証や比較の結果・説明の文書）を作る・直す・レビューする時は、readable-tech-docs skill の手順で、書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、伝えたい内容に合う表・グラフ・図を選び、文脈を持たない別の読み手（制限付きの claude -p）が自分の言葉で言い直せるかの読み手テストで確かめる。症状ごとの規則を足す前に、読み手テストで外れた所を直す。",
+      "why": "利用者の依頼（2026-12-07。原文は CR-138 の requests）: 「gijutu dokyumennto nituite sakusei kennsyou rebyu- suru tokini , yori honnsitutekini hito ga yonnde rikaidekiruyouna dokyumennto wo sakuseidekiruyouninaritai」。端末ローカルの対象では、記事ごとの指摘に合わせて要約・図表の規則を 1 つずつ足しており、規則が増えても読み手に核心が伝わるかを確かめる手段が無かった。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0026"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }

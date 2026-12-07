@@ -3558,8 +3558,8 @@
         ".claude/skills/_shared/compliance-status.json#CR-79"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": null,
-      "note": "2026-12-07 起票（session cae05ca3）。計画は .tmp/plans/cr-138-reader-first-docs.md（端末ローカル）。",
+      "plan_rank": 99,
+      "note": "2026-12-07 起票（session cae05ca3）。計画は .tmp/plans/cr-138-reader-first-docs.md（端末ローカル）。 2026-12-07: 計画 rev.3 が別エージェントの審査で PASS。段 1（readable-tech-docs 1.0.0・doc-practices の DOC-152〜160・check_doc_practices.py の origin に government）と段 2（実地の読み手テスト。記録 .claude/review-history/reader-test/20261207-article-html-kit.json、文書の要約が核心を伝えず fail。手順の不備 1 件を直した）を終えた。KH-0026 を登録。 2026-12-07: 出典の確かめ（別エージェント）で、要約の順を「問い → 数字つきの結論 → 方法 → 意味」に直した（finding の「問い→方法→数字つきの結論→意味」は起票の時の案で、出典の『結論を先に・背景は後に』と逆だったため。DOC-153 と readable-tech-docs の手順 3）。DOC-154 の check を人の読み手でも通るように、DOC-155・158・159 の adaptation・rationale を出典の事実に合わせた。discovery-log の drain で CR-139・CR-140・CR-141 を起票。",
       "requests": [
         {
           "at": "2026-12-07",
@@ -3570,6 +3570,62 @@
           "text": "job automate no siryou sakuseino skills wo update sitanotini sono dlirekutori oyobi for nec no delirekutorini kanngenn sitehosii"
         }
       ]
+    },
+    {
+      "id": "CR-139",
+      "date": "2026-12-07",
+      "finding": "architecture-diagram-docs の手順 8-3 の図の読み手テストは Agent ツールの subagent で起動するが、subagent にはリポジトリの CLAUDE.md などが読み込まれるので、文脈を持たない読み手にならない。readable-tech-docs の手順 6(a) は制限付きの claude -p で分離しており、2 つの skill で読み手の分離の強さが違う。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "architecture-diagram-docs の手順 8-3 が、読み手を制限付きの claude -p（_shared/review-snapshot-reader.md）で起動する形になり、読み込まれた指示を記録する欄があり、review-skill の PASS の記録がある",
+        "または、Agent ツールのままにする理由（図の読み手テストでは文脈が判定に効かない根拠）を手順に書き、別エージェントの審査で PASS している"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-138"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 100,
+      "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の作業中に、readable-tech-docs と分離の強さを比べて気づいた。"
+    },
+    {
+      "id": "CR-140",
+      "date": "2026-12-07",
+      "finding": "docs/article-html-kit（正本 docs/pages/article-html-kit.json）のまとめのタブが 1 行と目次だけで、文脈の無い読み手（制限付きの claude -p）が、この型の利点と、読んだ後に判断できることを答えられなかった。運用の流れに、台帳の id の連番と、複数の依頼の分け方も書かれていない（読み手テストの記録 .claude/review-history/reader-test/20261207-article-html-kit.json の doc_findings）。",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "article-html-kit のまとめのタブに、核心の 1 文・だから何か・読んだ後に判断できることがあり、readable-tech-docs の手順 6(a) の読み手テストを要約の回と全文の回で回して合格の記録が残っている",
+        "doc_findings の残り 2 件（台帳の id の連番、複数依頼の分け方）が本文に入っているか、入れない理由が記録にある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-138"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 101,
+      "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の段 2 の実地の読み手テストで見つかった。"
+    },
+    {
+      "id": "CR-141",
+      "date": "2026-12-07",
+      "finding": "review-blog の SKILL.md（手順 2a と採点の依頼）は、Phase 4b を行えなかった時に 4-gate を「未判定（Phase 4b 未実施）」と報告させるが、出力の正本 references/output-format.md の 4-gate の選択肢は「トリガー語なし（N/A）／公式反論検索済みで両論併記済み／違反あり（判定 D 固定）」の 3 つだけで、未判定の状態と、その時の総合判定（S〜D）の扱いが無い。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "references/output-format.md の 4-gate の選択肢に未判定（Phase 4b 未実施）があり、その時の総合判定の扱いが書かれ、SKILL.md の記述と食い違わず、review-skill の PASS の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-138"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 102,
+      "note": "2026-12-07 起票（session cae05ca3）。CR-138 で review-blog の description を直した時の review-skill の再レビュー（93 点 PASS）の medium の指摘。今回の差分の前からある。"
     }
   ],
   "audit_log": [

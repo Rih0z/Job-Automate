@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.7-local] - 2026-12-07
+
+- description の使わない場面に、技術文書の組み立て・図表・読み手テストの行き先 (readable-tech-docs) を足した。本文の規則は変えていない。
+
 ## [0.2.6-local] - 2026-12-06
 
 - skills-audit（CR-78 の段 F-2）の指摘で直した。description の使わない場面を「使わない場面:」の形にそろえ、文書の内容や品質の総合採点（review-blog・research-deliverable-review・review-proposal）を足した（「校正して」「日本語をレビューして」で総合採点の skill と取り違えないように。trigger の語は変えていない）。`SKILL.md` の見出し「分析レポート・調査報告モード」の追加日（2026-09-01）と、`references/fact-integrity.md` の冒頭の追加日（2026-08-31）を本文から外し、この記録に移した。

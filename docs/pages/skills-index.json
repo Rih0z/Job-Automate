@@ -129,7 +129,7 @@
             ],
             [
               "software-development (design/mcp/その他)",
-              "<code>architecture-diagram-docs</code>（アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 <code>HTML</code> で作り検査する。観点は出典の逐語引用つき <code>JSON</code> <code>criteria/doc-practices.json</code> 143 件。流れは <a href=\"architecture-doc-kit.html\">architecture-doc-kit.html</a>）/ <code>ui-design-guidelines</code> / <code>ibm-carbon-design-system</code> / <code>avoid-ai-generated-design-look</code> / <code>customer-persona-design</code> / <code>review-persona-analysis</code> / <code>playwright-mcp-e2e-testing</code> / <code>mcp-server-setup</code> / <code>model-cost-optimization-routing</code> / <code>three-agent-tdd-workflow</code>（単一セッション版は <code>single-session-tdd</code>）"
+              "<code>architecture-diagram-docs</code>（アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 <code>HTML</code> で作り検査する。観点は出典の逐語引用つき <code>JSON</code> <code>criteria/doc-practices.json</code> 160 件。流れは <a href=\"architecture-doc-kit.html\">architecture-doc-kit.html</a>）/ <code>readable-tech-docs</code>（記事・報告書・結果の比較などの技術文書を、書く前に核心の 1 文と「だから何か」を決め、内容に合う表・グラフ・図を選び、文脈を持たない別の読み手が言い直せるかの読み手テストで確かめる）/ <code>table-message-design</code>（表を、結論が 1 秒で伝わる形に作る）/ <code>ui-design-guidelines</code> / <code>ibm-carbon-design-system</code> / <code>avoid-ai-generated-design-look</code> / <code>customer-persona-design</code> / <code>review-persona-analysis</code> / <code>playwright-mcp-e2e-testing</code> / <code>mcp-server-setup</code> / <code>model-cost-optimization-routing</code> / <code>three-agent-tdd-workflow</code>（単一セッション版は <code>single-session-tdd</code>）"
             ]
           ]
         },

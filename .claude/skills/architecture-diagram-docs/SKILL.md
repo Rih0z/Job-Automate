@@ -1,11 +1,11 @@
 ---
 name: architecture-diagram-docs
-description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャート（データの可視化）。"
+description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャートと、記事・報告書の文書全体の読みやすさ（readable-tech-docs）。"
 allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*)
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.7.3"
+  version: "2.8.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -110,7 +110,7 @@ metadata:
 3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。問い・答え・照らした結果は読み手テストの記録（E10。置き場は「前提」の節）に書く。答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
    - 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
 4. 事実の照合: 図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントに任せる。
-5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点を全部判定させる。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
+5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点のうち DOC-01〜151 を全部判定させる（DOC-152〜160 は readable-tech-docs の文書にだけ当てる観点の組で、図の page と概要文書には当てない。JSON の `must_pass_rule`）。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
 6. 大きな図を足す・作り直す時は、図の段階で依頼者に見せて確かめてから、説明文や配置に進む。
 7. 結果（検査の出力・問いと答え・判定）は、読み手テストの記録（E10。置き場は「前提」の節）に書き足し、その path を対象 repo の issue か commit message から指す。
 

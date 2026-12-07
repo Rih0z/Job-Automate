@@ -1,0 +1,23 @@
+{
+  "schema": "doc-brief/v1",
+  "document": "（例）文書の repo 相対 path",
+  "written_at": "（例）2026-01-01T00:00:00+09:00",
+  "reader": {
+    "role": "（例）検証の結果から使う道具を選ぶ開発者",
+    "already_knows": ["（例）道具 A と B の名前と用途"],
+    "learns_here": ["（例）同じ条件で比べた時の速さと正しさの差"]
+  },
+  "question": "（例）A と B のどちらを使えばよいか",
+  "core_message": "（例）同じ入力 100 件で、A は B と同じ正答率で約 3 倍速いので、速さが要る場面では A を選ぶ",
+  "so_what": "（例）処理時間は B の約 1/3、正答率は同じ（どちらも 95%）",
+  "key_points": [
+    {"point": "（例）速さの差", "section": "（例）2. 結果"},
+    {"point": "（例）正答率は差が無い", "section": "（例）2. 結果"},
+    {"point": "（例）A が向かない場面", "section": "（例）3. 限界"}
+  ],
+  "out_of_scope": ["（例）費用の比較"],
+  "visuals": [
+    {"question": "（例）どちらが何倍速いか", "form": "（例）横棒グラフ（0 から）＋元の値の表", "place": "（例）要約の次の節の頭"}
+  ],
+  "summary_budget_chars": 1500
+}

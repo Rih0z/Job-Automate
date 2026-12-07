@@ -4,7 +4,7 @@
   "purpose": "技術文書（アーキテクチャの概要・図・設計の決定）を整える時の重要な観点。出典の逐語の引用で根拠を示し、architecture-diagram-docs skill の手順とレビューの正本にする。",
   "method": {
     "how_read": "各出典を curl で取得した生の本文（HTML または raw の Markdown）からタグを除き、実体参照を展開し、空白を 1 つに詰めた文字列に対して、quote_kind が verbatim の引用の部分一致を機械で確かめた（scripts/check_doc_practices.py --sources-dir）。要約を返す取得手段（WebFetch 等）の出力は証拠にしていない。",
-    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・GitLab の文書の手引き・公開の図の skill（diagram-design・claude-code-skills））。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
+    "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・GitLab の文書の手引き・公開の図の skill（diagram-design・claude-code-skills））。government = 各国政府の公開の手引き（Digital.gov・英国政府 Analysis Function など）。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
     "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
     "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。sources[].license は取得時にページで観察した表示で、法的な確認ではない。",
     "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる時は scripts/check_doc_practices.py fetch <この JSON> --out .tmp/doc-sources で取り直し、check <この JSON> --sources-dir .tmp/doc-sources を実行する。sha256 が合わない時は出典が改版されたので、引用がまだ本文にあれば fetched_on と sha256 を更新し、無ければ観点の引用を差し替える。",
@@ -79,9 +79,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/summary",
       "kind": "official-vendor",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "1c77968de2497452be616acfb11fa86647e69e4646a157bbdb37bef03cacade4",
+      "sha256": "030ce842ef7e35ea7293731c8c6c08ee9f65adeaf39b5a2a32eebbc359574ce6",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -91,9 +91,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/two/summary",
       "kind": "official-vendor",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "0c077a5366671b48a51530387f3e0fed402b391c0ef309e06dbfb4628df3aa4d",
+      "sha256": "6e5f4892a571d63bd36dd30c3d629e96112a5427f1f4f35bf72a2a222c62b0ae",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -103,9 +103,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/audience",
       "kind": "official-vendor",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "38149779d6e7aa6fd48684942416fae312d7f83a2f121bab8348db1a3859612c",
+      "sha256": "d539552e1a227abd58e91b75e25d325ca1ba28e50407461391159cce907a6ad6",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -115,9 +115,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/two/illustrations",
       "kind": "official-vendor",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "b112b36fc9320b8663b54a542171ce00ffc3cc71fad5ebea9fc60766632c2478",
+      "sha256": "a23a63089251dfe8cb827efabd2a96ee1a131a8e81849dc998fff3f1446298e2",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -127,9 +127,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/two/large-docs",
       "kind": "official-vendor",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "06b04f3d1d36c18cb6f358d74313a4202acc557d11b81089d155b72450b63e3f",
+      "sha256": "6e5539c73490fc9b37d41f7b9a4a7cb9f5ae8d0339ecea2bb89b0374e65595bc",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -139,9 +139,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/images",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "60dc8154764b0df46d4fde8c04ae0d1baea4e128b83cef50ca421f5ec42771fd",
+      "sha256": "f6129ac6c9db7747ed38d0a3186c12be333fae8448da9e8ca474a175fb5bab54",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -391,9 +391,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/abbreviations",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "0e83bf9d65fc9d46dc4a47b71b34e4b7a7ccba51f3a2c2467dd20f6d38156daf",
+      "sha256": "174d9cc91ffa715eb1f979a489ede4ab99e21166de20591ede3e7dad6a3d32b2",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -403,9 +403,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/anthropomorphism",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "d715f0a3c28527c12833993d58f901a7fbf0bd98b09ef18db3bdf245ae89957b",
+      "sha256": "22ceeb6cb08b333bb8b1b49c5d770ff633b4a347595ddd69dd9cb70ed42bd861",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -415,9 +415,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/excessive-claims",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "cabecfd780a07dad3204ef39d91cb9cec2d13716d226ed632de869f365e28983",
+      "sha256": "6cfcdf871b97a2ebecccf8aeff13d28eb34e23b5607619e7ea111204e73121be",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -427,9 +427,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/future",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "34988d9920a619aced3493d5f0985a628dc915f600c1cd110a70f99a6c4bbada",
+      "sha256": "60c954ec1b3cf260efc2abd65565d7b3aa63344561148ce2666630374237e657",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -439,9 +439,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/inclusive-documentation",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "666cac2597997534d86b67b805fc33fb6c290eb25bb499177a599d522b05b43c",
+      "sha256": "e6f6bffa4cd65d425d8b58c0ffa1b8140616ab43958cb3171eecd825aed19d70",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -451,9 +451,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/jargon",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "b8b9663bf7fe757126b70ce65ab1692b9bda4d759ca50dd418007352b97ffcab",
+      "sha256": "6f7868011e796add45ddedfd9f5648f2c3a06cf059528fa35a7618d4858c81e8",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -463,9 +463,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/paragraph-structure",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "241ec27f10ff904207f7b4452c92d404fc3be96ee4b824d44daf23efa0b55fae",
+      "sha256": "e794a50d8acc13f7ada0deb80f6c2bbf13a23fcd284fceed4d0ca9d6e3e1332a",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -475,9 +475,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/parentheses",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "0da7ab4af77977abc6e4d63a88c41bd977b828a14822826790ec60ba9dcccbb0",
+      "sha256": "344e8ab921049d43d021e1f153f38e0326196e75c675a3b9f45d8c2a24ba3ea6",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -487,9 +487,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/prescriptive-documentation",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "2671faa9636189e1737c7d0a7d7ca9133c675e0a647a337ef5e9c1fee6241a7a",
+      "sha256": "e4b1f9cc73c5cc7c605a825380b5f39c81a1df7f9b232cee84200232d6417b37",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -499,9 +499,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/sentence-structure",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "2647f5decf24b2ee263656fd52e0b290dda1cb1393595a9878c3d22ad9f645b6",
+      "sha256": "ce4992c596b91a28ec67ad1ee2a21b3edfc08a4080ad78695318a854376ad401",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -511,9 +511,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/timeless-documentation",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "e8bf93326bc478f2df93720ffc5b5e8d929cdb77a9aec126e424e9372917a56e",
+      "sha256": "4529f9cf6fdacd350afda1647d0a9667ab1b253eb23423723050f5eba0919fc6",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -523,9 +523,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/tone",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "40b67d8c917a1d9fb669326f5e524257796302ceac1cdcd61576c9f9ef9f3eb9",
+      "sha256": "be88d6b67e3f8abcdbf4191b8140b1ebb733287a965dc7f2aa51c74053a099ea",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -535,9 +535,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/translation",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "244005557c690452534b95d79e403cf78e708c935b09d8c81831c7da97259bb0",
+      "sha256": "15d98c6cfd0de0eb7ce80a1b74d71cb5b647cadc90d07f48335829653a9be47a",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -547,9 +547,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/voice",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "e9751233df5a3ac094d75ad1432c4ef24b69b15390874e8cee0c210c0579aedb",
+      "sha256": "74e2f0680b55a731f590113b66953a2a2a9487c0ced6fe731febc4548235fbca",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -559,9 +559,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/accessibility/self-study/editing-accessibility",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "7cf0a8cfebc358fe61463fd2598ae1f6cc5c4da57f6ca63a0250da1497d6801a",
+      "sha256": "a224612eca3a051d919cdcc63b502f0cd4a2e95e7b84f364c543dcd3f3dd0a24",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -571,9 +571,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/accessibility/self-study/inclusive-design",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "4fa1a864b7e8f85a43cc4aa777bc1ab5dbbca1dc2658f8f14e1a62ab510e60b4",
+      "sha256": "3a6c624aba38424cd853d0841a8557547b8fffbe1d428ce5858d89cb6ae063c1",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -583,9 +583,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/accessibility/self-study/inclusive-language",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "e42de1b491a71ceaaad56cba45fde7ddb986fffea2d8ffe4f0a476af2b0cffa1",
+      "sha256": "f2f728b3e0baa48f6456aaa2e54a2e5cc29c032182236edb040c7d2ac36fffb7",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -595,9 +595,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/active-voice",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "e75f9a99d3608fb598e0b49d2cbc72def924cc5765c166cacdd25dd6ce3fbf13",
+      "sha256": "6a80f0b72686c1d16ec5aebbc29973fd36d7dc0f68e921b0cb2cf642d1a09bc6",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -607,9 +607,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/clear-sentences",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "b70784060f6a3923ad38efddc0045a8b78453882a2cb609827acb6c29637cc01",
+      "sha256": "819ee91368a61eb2ae16d971750e83c095f641977ebb327cb1b81d76c25116f3",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -619,9 +619,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/paragraphs",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "33daacbaa40d4e16eedc7e3f2970aa5b5f61dedb692c922d46f95b14487573eb",
+      "sha256": "080d17176519ae949575b80d59fb900459e0cfb5f0b523ce1d07ef75d5cb2871",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -631,9 +631,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/short-sentences",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "36c3f42bcaeae2cba5629c2b88607c5f06cb8e3d28329222d06b66b030e47c9d",
+      "sha256": "1d1f4bf618e8f16d4f87fd5004a8210ca701aa2b08edd72c8d18fd194ed9a13b",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -643,9 +643,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/words",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "de9ae5635032afdafe33558e3ea3ad44ea7626011c1609ecd776d5049d89c9a9",
+      "sha256": "64709ec2ca43727b77a3eda40d2a84646149df6cb2f83924c121a005dad1bc8d",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -655,9 +655,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/two/editing",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "9984c2c0460ad54a7a54069ce42c7bc1cbbdafb0494407e1ad9eb0f63168f0da",
+      "sha256": "f42094cfab56f96f77f374029a9dbe0ff16ba10f84fb2d78f1d72cd5f70c1fb8",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -667,9 +667,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/accessibility",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "e0f41ea1c9239a9bb4049e450078e0d93dae9f99ede9c42df29e4a350a949eb2",
+      "sha256": "82cd38d17e84215f198e34f52b596281b06de43209dd5c301ed0c6d43bd34877",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -679,9 +679,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/cross-references",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "4ded8b10aa6f66d8e4547881a8c6f4a2c157fb3c931ae45421222ff20f828264",
+      "sha256": "7e59bda09abfa63a3e318d6ba9591eec8fdeac7bfa591bfeede88865b015199b",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -691,9 +691,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/examples",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "ebeaee16d5054d31ac4d337b7ef0d2ac562649e428564057838d6b02a8c07c6c",
+      "sha256": "bc86451b020ac6ebacee31daa9c702c943dbb244b6b0980dc7c758a7ec91f727",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -703,9 +703,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/headings",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "9de6ba9786ba50f2ca6abe8c326e093d5c921f9b4b970af61284c9b7bc8e8e98",
+      "sha256": "2f4c9099d1de7093ae370581f3ab99f32e8d28789740c69dcf568f029555ec29",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -715,9 +715,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/lists",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "dd301491167935fe7c6ad17714af20a04916b3edce93338a5597cc6758020e81",
+      "sha256": "13315a442a34ea32e68c68b61838889af2eb1ac41bbdecdff61aba48ac5d77f7",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -727,9 +727,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/notices",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "751acb21c2b0bc870e52132c3dd4270f59d928071739a18d19c0e6b70d556903",
+      "sha256": "6fc0d3b5dd8feecf70758faebd6355f66386d76ae826ecf0402bd48360f8822d",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -739,9 +739,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/other-sources",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "419cc8f258856db08a9b1e3de2bd879df69de06d05a9b07d06b5e11d90db0c08",
+      "sha256": "7b811fe86651a43164c022344ab9ee6a6af42de5a40e9005c619722f0fc99c26",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -751,9 +751,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/procedures",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "409d0d481b30583f950f9a7da9b81633d511950ccbe2f99b16a54b4a93b7cd31",
+      "sha256": "aec37bb422dc1e254069803ffa8d0e503345a950d75d193e216a1c96ee7a4a13",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -763,9 +763,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/tables",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "828aed5f998dfff88a1e7e81f8de9cbd5e97e6cb8545e3785a98822c9a6162cc",
+      "sha256": "2b173e7a18049de10306385dbffa30e65f2ca7cc41864c3945815d95b712df67",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -775,9 +775,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/documents",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "df46c5d5247ab24cf4ebbf779a63a139f4ba8abf6e64c8952cc6c0009342c1a9",
+      "sha256": "d0dbb85e89d7bdce3d60c49c0196b2c27d18661be08c953923fe0f00ac376d07",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -787,9 +787,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/one/lists-and-tables",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "3bdd66898ee8fe95435478a51002008f6571d55362d22c28dbb872954a74a0bc",
+      "sha256": "a3704cf406073994755755458691eb411a36278b5da32ad0ee8ddb98d7e3dbaa",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -799,9 +799,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/two/sample-code",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "a88fdd0160caa4510bc5c9030cfeedc69390e96ac564e0e2ef6881d89386b5cf",
+      "sha256": "cbe8d4f4ae6d97eda07bcdeddf51bc2e2625bf0da0999991a0f6e3db3c0a4203",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -811,9 +811,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/code-samples",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "7d145bcdb110b66e0eb6550e8944b172db120f7d6a6bef585fdcbfecc55e4526",
+      "sha256": "37c73b7d8b7f10cd2b4c9b3ff6d0645d8260fbc941795e0d22e2ef891ea41c53",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -823,9 +823,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/code-in-text",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "2aa77ff366b90721d34241532b4f8c2fe075c4bd6e5b41a0a72fa88e6785a83a",
+      "sha256": "65341c6eaef4fc49bdbad53041af733dbc305ac8b076e5e193227663a336bda9",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -835,9 +835,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/code-syntax",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "c477ea85f1ee41e6d2090a18fad728a0c12fa685918eac5fffd726d36b896ccb",
+      "sha256": "431773bcb748c02309e07886ef11dce9b676f74e307e8815bf35861f1bb920e1",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -847,9 +847,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/dates-times",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "916d517d336c588ca0e9e9ee942f606829a43f6661d132314ff26bc034937b04",
+      "sha256": "338cfa252c2441494c3939e433df05476dba3d5e4e0d17da8873aff403437d3e",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -859,9 +859,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/numbers",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "2f6d04af06d865a30f6f80c7750fb9ccc0d4441fcb25f972c11df3250ff78bee",
+      "sha256": "b83c726db3e118ba194a02fd865caefec3e7db4d1e82f531e6c14e156152cd4a",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -871,9 +871,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/style/placeholders",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "8fa639ac1ec128a9ca893efd2ffda94c792b82c35ea381269c6a757e96b77666",
+      "sha256": "23f49049d61674541e3c772f63053c0188e55adfd78bf71887c56a9886e1a236",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -883,9 +883,9 @@
       "publisher": "Google for Developers",
       "url": "https://developers.google.com/tech-writing/accessibility/self-study/write-alt-text",
       "kind": "style-guide",
-      "fetched_on": "2026-12-06",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "4848856dbc431f9db5663ebfeb17deab847a7c3816aa95bb8b8054d59351da6d",
+      "sha256": "3b27505ce057e6eb92f9e68c8951d7408dd443aa44bdbeca6471fbadc3872c55",
       "read_status": "verbatim",
       "license": "CC BY 4.0（ページ末尾の表示）"
     },
@@ -919,9 +919,9 @@
       "publisher": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/State_diagram",
       "kind": "community-standard",
-      "fetched_on": "2026-12-03",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "9b81be9f773de6cd63a31756fca3475325c6380e3e159807188c9bb55c484bee",
+      "sha256": "aecf540ec5eba5ce1ca21975ea9d9b685b3fb441e1b8f551a047d3a55f312ef1",
       "read_status": "verbatim",
       "license": "CC BY-SA 4.0（ページの表示）"
     },
@@ -931,9 +931,9 @@
       "publisher": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Sequence_diagram",
       "kind": "community-standard",
-      "fetched_on": "2026-12-03",
+      "fetched_on": "2026-12-07",
       "method": "raw-http",
-      "sha256": "dc97ce3bec591fd9638f4511a8f3a663561230ca94754622f9ad2e1feda94757",
+      "sha256": "4ec060d7118f543afb0ea4359097e28467b5e1713ac8e0be717b42e7d6b43dee",
       "read_status": "verbatim",
       "license": "CC BY-SA 4.0（ページの表示）"
     },
@@ -1128,6 +1128,54 @@
       "sha256": "7b856b7c729b303302fa718fe7fea4c4b966323221c29b4aa9f055e8af560ca3",
       "read_status": "verbatim",
       "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "dg-pl-organize",
+      "title": "Organize your content",
+      "publisher": "Digital.gov (U.S. General Services Administration)",
+      "url": "https://digital.gov/guides/plain-language/principles/organize",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-07",
+      "method": "raw-http",
+      "sha256": "48ff9e12ff8c5258d5c7f88bd85e76ddde87b8b02445a59b94fc62a7bfa35409",
+      "read_status": "verbatim",
+      "license": "未確認（取得した本文に表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "dg-pl-paraphrase",
+      "title": "Paraphrase testing",
+      "publisher": "Digital.gov (U.S. General Services Administration)",
+      "url": "https://digital.gov/guides/plain-language/test/paraphrase-testing",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-07",
+      "method": "raw-http",
+      "sha256": "b7f8f81e5258a51791189d7414f6336e107d1e370112bb299eaf4cb0b52414df",
+      "read_status": "verbatim",
+      "license": "未確認（取得した本文に表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "dg-pl-test",
+      "title": "Test for understanding",
+      "publisher": "Digital.gov (U.S. General Services Administration)",
+      "url": "https://digital.gov/guides/plain-language/test",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-07",
+      "method": "raw-http",
+      "sha256": "a5cfc7d52df42bad61648dcbf787309196db699df6d615cbef64195150b807a0",
+      "read_status": "verbatim",
+      "license": "未確認（取得した本文に表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "af-dataviz-charts",
+      "title": "Data visualisation: charts",
+      "publisher": "Analysis Function (UK Government)",
+      "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-07",
+      "method": "raw-http",
+      "sha256": "fa2a24dec89d29dc650a09fe286ddd447a5557440bd24da85de632f8ae6aef59",
+      "read_status": "verbatim",
+      "license": "未確認（取得した本文に表示を見つけられなかった。引用は短い逐語のみ）"
     }
   ],
   "viewpoints": [
@@ -4772,6 +4820,154 @@
           "quote_kind": "verbatim"
         }
       ]
+    },
+    {
+      "id": "DOC-152",
+      "phase": "plan",
+      "statement_ja": "書く前に、読み手の要の問いと、その答え（核心）を 1 文で書く。文書の冒頭で、目的と核心を述べてその問いに答える。",
+      "check_ja": "文書の冒頭（要約か最初の段落）の最初の数文に、目的と、読み手の要の問いへの答え（核心）が書かれているか。書く前の設計の記録（readable-tech-docs の doc-brief）があれば、その核心と冒頭の文が同じ意味か。冒頭が背景・経緯・条件の説明で始まり、答えが後ろの節にしか無ければ fail。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "government",
+      "sources": [
+        {
+          "id": "dg-pl-organize",
+          "quote": "Start by stating your purpose and the bottom line.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "tw-one-documents",
+          "quote": "answers your readers' essential questions",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は冒頭で目的と結論を述べ、要の問いに答えることを求める。「書く前に核心を 1 文で書いておく」は、冒頭で答えるための作り方として本 repo が足した手順で、判定は冒頭の文で行う。"
+    },
+    {
+      "id": "DOC-153",
+      "phase": "structure",
+      "statement_ja": "最も大事な情報（結論）を先頭に置き、背景は必要な時だけ後ろに置く。要約は「読み手の問い → 数字つきの結論 → 何をどう調べたか（対象・規模） → 意味と他への使い道」の順に書く。",
+      "check_ja": "文書全体と要約で、結論が背景・方法・条件より前にあるか。要約に問い・数字つきの結論・方法・意味の 4 つがこの順であるか（数字の無い文書では数字を求めない）。文書の冒頭か要約で、背景・方法の説明が結論より前に長く続けば fail。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "government",
+      "sources": [
+        {
+          "id": "dg-pl-organize",
+          "quote": "Put the most important information at the beginning.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "dg-pl-organize",
+          "quote": "Include background information (when necessary) toward the end.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "要約の 4 つの要素の順は、出典の「目的と結論を先に・大事な情報を先に・背景は後に」を要約の書き方に当てはめた本 repo の具体化で、方法は結論の後ろ（背景の側）に置く。判定は文書全体と要約に当て、各節の中の順には当てない。"
+    },
+    {
+      "id": "DOC-154",
+      "phase": "verification",
+      "statement_ja": "文脈を持たない読み手に、要約と、要点に対応する節ごとに自分の言葉で言い直させ、先に固めた正答と照らす。読み違えた所を直して、もう一度確かめる。",
+      "check_ja": "読み手テストの記録があり、(1) 問いと正答を固めた日時が文書の確定より前か（既にある文書の確かめは例外として記録にそう書く）、(2) 読み手が作者の文脈を持たないことが記録で分かるか（エージェントなら文書の写しだけを読める分離の起動と、読み込まれた指示。人なら文書を初めて読む人であること）、(3) 要約と要点ごとの節の言い直しが正答と照らされ、外れた所を直した後の回し直しの結果があるか。どれかが無ければ fail。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "government",
+      "sources": [
+        {
+          "id": "dg-pl-paraphrase",
+          "quote": "ask them to tell you in their own words what that section means.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "dg-pl-test",
+          "quote": "Test, make corrections based on feedback, and test again.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "出典は人の参加者に面談で言い直させる。本 repo は、文書の作者と文脈を共有しない別のエージェント（制限付きの別セッション）を読み手に使い、固めた正答と照らす形にした。人の読み手で確かめられる時は、その方が出典に近い。"
+    },
+    {
+      "id": "DOC-155",
+      "phase": "diagram",
+      "statement_ja": "棒グラフの数値の軸は 0 から始め、途中を切らない。0 からでは差が伝わらない時は、別の形のグラフか表にする。",
+      "check_ja": "棒グラフごとに、数値の軸が 0 から始まり途中が切られていないか。切られていれば fail。棒グラフが無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": true,
+      "origin": "government",
+      "sources": [
+        {
+          "id": "af-dataviz-charts",
+          "quote": "should never be broken on a bar chart",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "af-dataviz-charts",
+          "quote": "If starting the numerical axis at zero stops you from telling the story clearly, consider an alternative chart",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "af-dataviz-charts",
+          "quote": "a well structured table can often be as powerful as a chart",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation_ja": "軸の節の出典が勧める代わりは別の形のグラフ（点の図など）。「表にする」は、同じ出典が値のラベルの文脈で述べる「よく組んだ表はグラフと同じくらい強い」を軸の場面に広げた本 repo の判断。判定は軸が 0 から始まり切られていないかだけで行う。"
+    },
+    {
+      "id": "DOC-156",
+      "phase": "plan",
+      "statement_ja": "「だから何か」を、何が・何と比べて・どれだけかの数字の対比で 1 文にし、要約の最初の数文に置く。",
+      "check_ja": "要約の最初の数文に、比べる相手と差（数字か倍率）を含む「だから何か」の 1 文があるか。読み手が要約だけで、結果の意味を 1 文で言い直せるか（読み手テストの答えで見る）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "要約が条件・用語の説明で埋まり、読み手が結果の意味を言い直せなかった記事が続いた運用の経験から。出典は無い。"
+    },
+    {
+      "id": "DOC-157",
+      "phase": "writing",
+      "statement_ja": "要約の分量は読む時間で決める。既定は日本語約 500 字/分で、3 分の上限 1,500 字、要点を拾える 1〜2 分の約 600〜1,000 字を目安にする。本文を直したら、同じ作業で要約を読み直す。",
+      "check_ja": "要約の字数（タグを除いた表示の文字）が上限以内か。repo や依頼者が別の値を決めていればその値で見る。本文を直した変更で、要約も読み直した記録（直した、または直す必要が無いと確かめた）があるか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "要約に上限が無いと、手直しのたびに足されて長くなり、本文を直しても要約が古いまま残った運用の経験から。500 字/分は日本語の黙読の速さの目安として置いた値で、出典は無い。"
+    },
+    {
+      "id": "DOC-158",
+      "phase": "structure",
+      "statement_ja": "結果を示す図表を 1 つ、要約の次の節の頭に置き、要約から指す。1 つの図表は 1 つの問いに答える。同じ数字を 3 か所以上に書かない。",
+      "check_ja": "結果を示す文書で、結果の図表が要約の次の節の頭にあり、要約から番号か名前で指されているか。図表ごとに答える問いを 1 文で言えるか。同じ数字が本文・図表・要約の 3 か所以上に繰り返されていないか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "「1 つの図表は 1 つの問いに答える」は、af-dataviz-charts の「1 つのグラフに多すぎるメッセージを入れていないか」と DOC-135 に近い。結果の図表の置き場所（要約の次の節の頭）と、同じ数字の繰り返しの上限は、図表が増えて同じ数字が何か所にも出ると、どれが結論か分からなくなった本 repo の運用の経験からで、出典は無い。"
+    },
+    {
+      "id": "DOC-159",
+      "phase": "structure",
+      "statement_ja": "伝えたい内容の型で形を選ぶ。値の比較は差の列つきの表か棒グラフ、時間の変化は折れ線、内訳は積み上げの棒か表、仕組み・流れ・分岐は図、1 次元の並びは箇条、1〜2 文で言えることは文にする。",
+      "check_ja": "図表ごとに、伝えたい内容の型と形が合っているか（例: 時間の変化を表だけで示していないか、1 次元の一覧を表にしていないか、文で足りることを図にしていないか）。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "時系列は折れ線・量の比較は棒は、af-dataviz-charts の型とグラフの対応表に出典がある。積み上げの棒は、同じ出典の Stacked bar charts の節に、複数の内訳を 1 つのグラフで比べる時の形として出典がある（内訳 1 つの時は対応表が棒・円などを挙げる）。表・箇条・文・図を含む対応の全体は、DOC-03（図にするのは文で伝えにくい時だけ）・DOC-85（表は 2 次元のデータだけ）と合わせた本 repo の運用で、全体を述べる出典は無い。"
+    },
+    {
+      "id": "DOC-160",
+      "phase": "writing",
+      "statement_ja": "何の値か・何が強いかが文の中で決まらない語は、同じ文の中で言い換える。結論に要らない回数・条件は要約に書かず本文へ回す。技術の語を比喩だけで言い換えない。",
+      "check_ja": "要約と結論の文に、何の点・何の値かが文の中で決まらない語（「点が低い」「強い」など）、結論に要らない回数・条件、比喩だけで技術の語を置き換えた文が無いか。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "repo-practice",
+      "sources": [],
+      "rationale_ja": "DOC-11・12 と図の検査の W1（量の無い語）を、要約の語に当てはめた本 repo の運用。読み手が何の値かを取り違えた運用の経験から。出典は無い。"
     }
   ],
   "vendor_skills": [
@@ -4984,5 +5180,5 @@
       ]
     }
   ],
-  "must_pass_rule": "must_pass: true の観点が 1 件でも満たされなければ不合格。false の観点は推奨で、満たさない時は理由を残す。対象に当てはまらない観点（例: 決定の記録が無い文書の decision）は N/A とし、理由を書く。"
+  "must_pass_rule": "must_pass: true の観点が 1 件でも満たされなければ不合格。false の観点は推奨で、満たさない時は理由を残す。対象に当てはまらない観点（例: 決定の記録が無い文書の decision）は N/A とし、理由を書く。 観点の組: DOC-152〜160 は readable-tech-docs が作る・確かめる文書（記事・報告書・結果の比較・説明の文書）にだけ当て、architecture-diagram-docs の図の page と概要文書の判定（同 skill の手順 8-5）には当てない（N/A ではなく範囲の外）。観点を足す時は、どちらの組に入るかを同じ変更でこの文に書く。"
 }

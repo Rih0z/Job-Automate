@@ -43,7 +43,7 @@ ENUMS = {
     "phase": ("plan", "structure", "writing", "diagram", "notation", "accessibility", "decision", "accuracy",
               "verification"),
     "check_method": ("machine", "agent", "human"),
-    "origin": ("anthropic", "openai", "google", "standard", "community", "repo-practice"),
+    "origin": ("anthropic", "openai", "google", "standard", "community", "government", "repo-practice"),
     "quote_kind": ("verbatim", "paraphrase"),
     "vendor": ("anthropic", "openai", "google"),
 }

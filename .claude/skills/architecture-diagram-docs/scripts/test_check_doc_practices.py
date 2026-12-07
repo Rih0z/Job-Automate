@@ -243,6 +243,12 @@ class ValidateTest(TmpCase):
         d["viewpoints"][0]["sources"] = []
         self.assertTrue(hit(C.validate(d), "DOC-01", "sources", "missing"))
 
+    def test_origin_government_accepted(self):
+        # 各国政府の公開の手引きを出典にする観点は origin を government にできる（CR-138）。
+        d = minimal()
+        d["viewpoints"][0]["origin"] = "government"
+        self.assertEqual(C.validate(d), [])
+
     def test_invalid_enums(self):
         cases = [
             (lambda d: d["sources"][0].__setitem__("kind", "blog"), "src-a", "kind"),
