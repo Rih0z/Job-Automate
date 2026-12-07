@@ -3095,7 +3095,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 82,
-      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。 2026-12-07（CR-138 の段 4）: T1 の architecture-diagram-docs に、移植元に有って T1 に無い file（criteria/doc-practices.json・scripts/check_doc_practices.py・その試験）だけを足した。T1 の古い SKILL.md は観点 JSON を読まないので、T1 の判定は変わらない。違う中身の SKILL.md・check_diagram_html.py などは、この課題で扱う。",
+      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。 2026-12-07（CR-138 の段 4）: T1 の architecture-diagram-docs に、移植元に有って T1 に無い file（criteria/doc-practices.json・scripts/check_doc_practices.py・その試験）だけを足した。T1 の古い SKILL.md は観点 JSON を読まないので、T1 の判定は変わらない。違う中身の SKILL.md・check_diagram_html.py などは、この課題で扱う。 2026-12-07（CR-139）: 3b3a623 で architecture-diagram-docs が 2.9.0 になり、手順 8-3 の図の読み手を制限付きの claude -p で起動する形にした（前提に _shared/review-snapshot-reader.md の依存）。T1 の同じ skill は中身が違うので、3b3a623 の反映もこの課題で 2.7.3 の直しと一緒に取り込む（T1 は review-blog を持たない）。",
       "requests": [
         {
           "at": "2026-12-07",

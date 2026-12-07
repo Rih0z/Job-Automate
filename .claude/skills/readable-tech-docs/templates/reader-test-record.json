@@ -20,9 +20,11 @@
       "loaded_instructions": "（例）init の行の tools は Read だけ、skills は組み込みだけ。tool_use で読んだ file は写しの 2 つだけ",
       "answers": [{"id": "Q1", "reader_answer": "（例）読み手の答えの原文"}],
       "judged_by": "（例）問いを固めたエージェント、または第三のエージェント",
-      "judgement": [{"id": "Q1", "result": "（例）pass または fail", "reason": "（例）理由"}]
+      "judgement": [{"id": "Q1", "result": "（例）pass または fail", "reason": "（例）理由。問いの範囲をどう決めたかも書く"}],
+      "answer_additions": [{"id": "（例）Q3", "added": "（例）照合役が source から足した正答の要素", "basis": "（例）source の file:line", "by": "（例）照合役"}]
     }
   ],
+  "doc_findings": ["（例）「問いの外」の節や、問いが聞いていない付け足しから分かった文書の直すべき所（合否には入れない）"],
   "fixes": ["（例）外れた問いと、直した所。直した後の回は rounds に足す"],
   "result": "（例）pass（全回の全問が pass）または fail"
 }

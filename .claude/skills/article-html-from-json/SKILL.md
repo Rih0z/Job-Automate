@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "<article.json の絶対パス（無ければ作る記事フォルダ）> [render | check | verify | init-ledger | compare]"
 metadata:
   provenance: domain-prompt
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # 記事 HTML を JSON から作る（指摘台帳つき）
@@ -32,7 +32,7 @@ metadata:
 
 ### B. 修正の依頼を受けた（本体）
 
-1. 依頼を受けたら、`fix-ledger.json` の `fixes` に追記する: `id`（`F-001` から連番）・`received`（日付）・`request`（**原文のまま**。要約・言い換えをしない。1 つの発言に複数の依頼があれば分ける）・`status: "open"`。
+1. 依頼を受けたら、`fix-ledger.json` の `fixes` に追記する: `id`（`F-001` から連番）・`received`（日付）・`request`（**原文のまま**。要約・言い換えをしない。1 つの発言に複数の依頼があれば、発言の順に分けて、それぞれに連番を振る）・`status: "open"`。
 2. `article.json` を直す。同じ種類の箇所が他にもあれば全部直す。
 3. 台帳を更新する: 直したら `status: "applied"`・`targets`（直したブロックの bid を全部）・`change`（何をどう変えたか）・`applied`（日付）・`source_sync`（JSON 以外に同じ本文を持つ原稿があり、そちらにも反映したら `done`、無ければ `not-needed`）。直さないと決めたら `status: "rejected"` と `reason`。
 4. 依頼者が「指示は以上」と示すまで 1〜3 を繰り返す。その間は render しない。
