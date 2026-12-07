@@ -40,13 +40,26 @@ VIEWPOINT_ID = _load(DOC_CHECK, "check_doc_practices_for_concision").VIEWPOINT_I
 
 def basis_problems(rules, repo_root):
     """concision.json の basis の形と実在を確かめる。(errors, skip_reason) を返す（設計 6 節）。"""
-    errors, ids = [], []
+    errors, ids, jw_ids = [], [], []
     entries = list(rules.get("patterns", [])) + [rules.get("length_rule", {})]
+    if rules.get("comma_rule"):
+        entries.append(rules["comma_rule"])
     for e in entries:
         basis = e.get("basis") or []
         if not basis:
             errors.append("%s: basis が空" % e.get("id"))
-        ids += [(e.get("id"), b) for b in basis]
+        for b in basis:
+            (jw_ids if isinstance(b, str) and b.startswith("japanese-writing.") else ids).append((e.get("id"), b))
+    # japanese-writing.* の根拠は、skill が持つカタログ（criteria/japanese-writing.json）にあるかを確かめる（repo の外へ移しても有効）
+    if jw_ids:
+        cat = SKILL / "criteria" / "japanese-writing.json"
+        if not cat.is_file():
+            errors.append("criteria/japanese-writing.json が無い")
+        else:
+            have_jw = {x["id"] for x in json.loads(cat.read_text(encoding="utf-8")).get("practices", [])}
+            for eid, b in jw_ids:
+                if b not in have_jw:
+                    errors.append("%s: basis の項目がカタログに無い: %s" % (eid, b))
     if VIEWPOINT_ID is None:
         return errors, "check_doc_practices.py が無いので形と実在を確かめない"
     for eid, b in ids:
@@ -121,7 +134,7 @@ class ConcisionTest(unittest.TestCase):
     def ids(self, text, mode="tech"):
         rc, out, err = self.run_cli(self.write(text), "--mode", mode)
         self.assertIn(rc, (0, 1), err)
-        return set(re.findall(r": ((?:CN|LN)-\d\d) ", out))
+        return set(re.findall(r": ((?:CN|LN|CM)-\d\d) ", out))
 
     # ---------- 型の例文 ----------
     def test_each_pattern_hits_its_example(self):
@@ -377,6 +390,51 @@ class ConcisionTest(unittest.TestCase):
                 rc, out, err = self.run_cli(self.write("設定を%sすることができる。\n" % ch), "--mode", "tech")
                 self.assertIn("CN-01", out)
                 self.assertNotIn(ch, out)
+
+    # ---------- 読点の数（CM-01） ----------
+    def test_comma_rule_hits_and_misses_its_examples(self):
+        cr = self.need_rules()["comma_rule"]
+        for mode in cr["modes"]:
+            for h in cr["hits"]:
+                with self.subTest(mode=mode, hit=h):
+                    self.assertIn(cr["id"], self.ids(h + "\n", mode))
+            for m in cr["misses"]:
+                with self.subTest(mode=mode, miss=m):
+                    self.assertNotIn(cr["id"], self.ids(m + "\n", mode))
+
+    def test_comma_boundary(self):
+        three = "あ、い、う、えおかき。\n"
+        four = "あ、い、う、え、おかき。\n"
+        with self.subTest(n=3):
+            self.assertNotIn("CM-01", self.ids(three))
+        with self.subTest(n=4):
+            self.assertIn("CM-01", self.ids(four))
+
+    def test_comma_rule_skips_tables_headings_and_code(self):
+        sent = "あ、い、う、え、おかき。"
+        for text in ("| " + sent + " |\n", "# " + sent + "\n", "```\n" + sent + "\n```\n", "> " + sent + "\n"):
+            with self.subTest(text=text[:6]):
+                self.assertNotIn("CM-01", self.ids(text))
+
+    def test_comma_rule_counts_per_sentence_not_per_line(self):
+        self.assertNotIn("CM-01", self.ids("あ、い、うえ。か、き、くけ。さ、し、すせ。\n"))
+
+    def test_broken_comma_rule_raises(self):
+        mod = self.module()
+        base = self.need_rules()
+        cr = base["comma_rule"]
+        bads = (("キー欠け", {k: v for k, v in cr.items() if k != "max_commas"}),
+                ("max_commas が文字", dict(cr, max_commas="3")),
+                ("max_commas が負", dict(cr, max_commas=-1)),
+                ("modes が空", dict(cr, modes=[])))
+        for i, (name, bad) in enumerate(bads):
+            with self.subTest(case=name):
+                d = dict(base)
+                d["comma_rule"] = bad
+                p = self.tmp / ("bad_%d.json" % i)
+                p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+                with self.assertRaises(mod.RulesError):
+                    mod.load_rules(p)
 
     # ---------- concision.json と basis ----------
     def test_basis_ids_exist(self):

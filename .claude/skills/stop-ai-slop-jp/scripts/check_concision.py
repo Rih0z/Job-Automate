@@ -4,7 +4,7 @@
 使い方:
   python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> [<file> ...] --mode tech|prose
 
-型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx と、技術文書だけの文の長さ LN-01）。
+型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
 出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
   <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
   最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。
@@ -38,6 +38,7 @@ DEFAULT_IGNORABLE = (
 BULLET = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+")
 PATTERN_KEYS = ("id", "regex", "fix", "basis", "modes", "hits", "misses")
 LENGTH_KEYS = ("id", "max_chars", "fix", "modes", "basis")
+COMMA_KEYS = ("id", "max_commas", "fix", "modes", "basis", "hits", "misses")
 
 
 class RulesError(Exception):
@@ -82,6 +83,12 @@ def load_rules(path) -> dict:
         raise RulesError("concision.json の length_rule に必須のキーが無い (%s)" % ", ".join(LENGTH_KEYS))
     if not isinstance(lr["max_chars"], int) or any(m not in MODES for m in lr["modes"]):
         raise RulesError("concision.json の length_rule の max_chars か modes が違う")
+    cr = data.get("comma_rule")
+    if cr is not None:
+        if not isinstance(cr, dict) or any(k not in cr for k in COMMA_KEYS):
+            raise RulesError("concision.json の comma_rule に必須のキーが無い (%s)" % ", ".join(COMMA_KEYS))
+        if not isinstance(cr["max_commas"], int) or isinstance(cr["max_commas"], bool) or cr["max_commas"] < 0                 or not cr["modes"] or any(m not in MODES for m in cr["modes"]):
+            raise RulesError("concision.json の comma_rule の max_commas か modes が違う")
     return data
 
 
@@ -162,6 +169,12 @@ def find(text: str, rules: dict, mode: str):
         for no, sent in sentences(text):
             if len(sent) > lr["max_chars"]:
                 found.append((no, lr["id"], "「%s…」(%d 字)" % (_clean(sent, 20), len(sent)), lr["fix"], lr["basis"]))
+    cr = rules.get("comma_rule")
+    if cr and mode in cr["modes"]:
+        for no, sent in sentences(text):
+            n = sent.count("、")
+            if n > cr["max_commas"]:
+                found.append((no, cr["id"], "「%s…」(読点 %d 個)" % (_clean(sent, 20), n), cr["fix"], cr["basis"]))
     found.sort(key=lambda f: f[0])
     return found
 

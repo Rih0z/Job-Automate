@@ -37,6 +37,14 @@
       "cr": "CR-107"
     },
     {
+      "id": "japanese-writing",
+      "path": ".claude/skills/stop-ai-slop-jp/criteria/japanese-writing.json",
+      "domain": "japanese-writing",
+      "owner_skill": "stop-ai-slop-jp",
+      "conformance": "conformant",
+      "cr": null
+    },
+    {
       "id": "anthropic-principles",
       "path": ".claude/skills/_shared/anthropic-principles",
       "domain": "claude-code-harness",

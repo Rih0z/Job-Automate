@@ -7,7 +7,7 @@ metadata:
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.7-local"
+  version: "0.2.8-local"
 ---
 
 # Stop AI Slop(日本語版)
@@ -56,6 +56,15 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 ### D. 事実整合性（BLOCKER相当、slopとは別レイヤ）
 
 文体の良し悪し（slop採点）ではなく**事実の誤り**であり、スコアに関わらず最優先で是正する。チェック項目は `criteria/scoring.json` の `blocker_checks`（5 項目: 帰属誤り `misattribution`・属性の過小断定 `audience_underassertion`・指示文のメモ書き化 `instruction_echo`・意味の一意性 `single_meaning`・意味の伝達 `conveyance`）を SoT とする。各項目の定義、`conveyance` の 4 つの型、誤検出率の数え方は `references/fact-integrity.md` に書いた。
+
+### E. 文の組み立てと読点（読みやすい日本語の基準）
+
+基準の正本は `criteria/japanese-writing.json`（出典つきの 16 項目。文化庁「公用文作成の考え方」と JTF 日本語標準スタイルガイドの原文の引用つき）。この節は使い方だけを書き、基準の文を写さない。出典に数値のない運用の値は `criteria/concision.json` の CM-01 に、測定つきで置く。
+
+15. **読点は、係り受けをはっきりさせるために打つ。数は 1 文に 3 個までを目安にする**。4 個以上の文は `check_concision.py` の CM-01 が候補に出す。直し方は 3 つ。(a) 句点で切る。(b) 「が」や連用形（〜し、）でつないだ節を切る。(c) 並列が 3 つ以上なら箇条にする。出典は読点の数を決めていない（3 個は運用の値）。読点を外しても意味が変わらない読点は、外す。
+16. **1 文は 50〜60 字で見直し、論点は 1 つにする**。主語と述語を取り出して、対応しているかを確かめる。主語は文の途中で変えない。主語と述語の組が 2 つ以上ある文は、切る。
+17. **係る語と受ける語は近くに置く。修飾が重なる時は、長い修飾を先に置くか、文を分ける**。同じ助詞（の・に・も・て）を続けない。受身と二重否定は、必要な時だけ使う。
+18. **結論を先に書き、専門用語・外来語は読み手に通じる語にする**。伝えることを絞り、副次的な内容は別に扱う。
 
 ## 採点範囲(文体のみ。事実の実測はしない)
 
@@ -155,7 +164,7 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 
 観点定義(SoT) = このスキルの `criteria/scoring.json`(5軸の質問文・1/5/10点アンカー・合格閾値・BLOCKERチェックを保持、本文へ prose 重複記載しない)。5軸を1〜10で採点し合計35/50を下回ったら書き直す(中間点は両隣アンカーの間で判断)。`blocker_checks`(帰属誤り・属性の過小断定・指示文のメモ書き化・意味の一意性・意味の伝達の 5 項目)はスコア対象外・事実の誤りとしてスコアに関わらず最優先で是正する。
 
-採点の前に、冗長の機械の検査 `python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> --mode tech|prose` を回し、出力を reduction 軸の証拠として採点者に渡す（型は `criteria/concision.json`。言い回しの型 CN-01〜05 と、技術文書だけの 1 文 100 字超え LN-01）。出力は候補で、合否を決めない（直すかは書き手が決める）。短い文の連続と箇条は候補に出さない。mode: 技術文書モードの対象（書籍の章・記事・解説文）と技術的な手順書・README・分析レポートは `--mode tech`、ブログ・体験記・随筆は `--mode prose`。終了コードは 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤りと想定外の例外（stderr に 1 行）。試験は `python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py`。
+採点の前に、冗長の機械の検査 `python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> --mode tech|prose` を回し、出力を reduction 軸の証拠として採点者に渡す（型は `criteria/concision.json`。言い回しの型 CN-01〜05 と、技術文書だけの 1 文 100 字超え LN-01、技術文書と散文の 1 文の読点 4 個以上 CM-01）。出力は候補で、合否を決めない（直すかは書き手が決める）。短い文の連続と箇条は候補に出さない。mode: 技術文書モードの対象（書籍の章・記事・解説文）と技術的な手順書・README・分析レポートは `--mode tech`、ブログ・体験記・随筆は `--mode prose`。終了コードは 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤りと想定外の例外（stderr に 1 行）。試験は `python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py`。
 
 ### 採点結果の出力形式
 

@@ -1,0 +1,302 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "japanese-writing",
+  "title": "読みやすい日本語の書き方（文の長さ・主語と述語・係り受け・読点・語順）",
+  "sources": [
+    {
+      "id": "bunka-koyoubun",
+      "title": "公用文作成の考え方（建議）と解説（付）",
+      "publisher": "文化審議会（文化庁）",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-08",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf",
+      "sha256": "5762b22f0f5c10e1071ec1909717beb68e3987ffb18ba0e18a45d3623e1fc5e9",
+      "note": "令和4年1月7日の建議。政府の手引として周知された文書。章「Ⅲ 伝わる公用文のために」の「文の書き方」「文書の構成」を使う。公用文向けだが、文の組み立ての原則は一般の文章にも当てはまる。"
+    },
+    {
+      "id": "jtf-style-guide",
+      "title": "JTF日本語標準スタイルガイド（翻訳用）第4.0版",
+      "publisher": "一般社団法人 日本翻訳連盟（JTF）翻訳品質委員会",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-08",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.jtf.jp/jp/style_guide/pdf/jtf_style_guide.pdf",
+      "sha256": "7d6375f294bfa10c3bef3931033c5861c5c11d29212319b3049f833968c3077e",
+      "note": "3.1.2 読点（、）を使う。この PDF は要約版で、読点の数の上限は書かれていない。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "japanese-writing.sentence-length",
+      "title": "一文を短くし、50〜60 字で見直す",
+      "statement": "一文を短くする。50〜60 字ほどになったら、読みにくくなっていないかを見直す。長い文は、句点や接続詞で区切るか、長い修飾語・修飾節を別の文に移す。",
+      "check": "1 文の字数を数える。50〜60 字を超える文は、分けられないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ ア 一文を短くする",
+          "quote": "50～60字ほどになってきたら読みにくくなっていないか意識するとよい",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ ア 一文を短くする",
+          "quote": "長い修飾語・修飾節を別文に移すなどして複数の文に区切る",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.one-point-per-sentence",
+      "title": "一文の論点は一つにする",
+      "statement": "一つの文で扱う論点は一つにする。一文の中に、主語と述語の組を幾つも作らない。論点が変わる所で文を切る。",
+      "check": "1 文の中に、主語と述語の組が 2 つ以上ないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ イ",
+          "quote": "一文の中に主語述語の関係を幾つも作らないようにする",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.subject-predicate",
+      "title": "主語と述語の関係が分かるようにする",
+      "statement": "「何が（は）」と「どうする・どんなだ・何だ」の呼応が読み取れるようにする。主語を省いても関係は明らかにし、主語は文の途中でできるだけ変えない。",
+      "check": "文ごとに、主語と述語を取り出して対応するかを確かめる。文の途中で主語が替わっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ オ",
+          "quote": "主語と述語の関係が明らかに分かるようにする",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ オ",
+          "quote": "主語は、文の途中でできるだけ変えない",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.keep-related-words-close",
+      "title": "係る語と受ける語は近くに置く",
+      "statement": "主語と述語、修飾語と被修飾語、目的語と述語のように係り受けの関係がある語は、近くに置く。指示語も、指される内容の近くに置く。",
+      "check": "係る語と受ける語の間に長い修飾が挟まっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ サ",
+          "quote": "係り受けの関係がある語は、近くに置くと関係が分かりやすい",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.no-ambiguous-attachment",
+      "title": "言葉の係り方で意味が二通りにならないようにする",
+      "statement": "修飾の係り先が 2 通りに読める表現を避け、必要なら語順を変えるか括弧で示す。",
+      "check": "一つの修飾語が、前後どちらの語にも係るように読めないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ シ",
+          "quote": "言葉の係り方によって複数の意味にとれる表現を避ける",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.comma-purpose",
+      "title": "読点は、係り受けをはっきりさせるために打つ",
+      "statement": "読点は、文の切れ目や語句の係り受けをはっきりさせ、読みやすくし、意味を正しく伝えるために打つ。読点の位置で意味が変わる場合は、位置に気を付けるか、文を書き換える。",
+      "check": "読点を外すか動かして、意味が変わらないかを見る。係り受けの役に立っていない読点は外す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "3.1.2 読点（、）",
+          "quote": "読点は、文章の切れ目や語句の係り受けをはっきりさせて、文章を読みやすくし、意味を正しく伝えるために使用します",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ ス",
+          "quote": "読点をどこに打つかによって、文の意味が変わることがある",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.avoid-chained-clauses",
+      "title": "接続助詞「が」と中止法で文をつなぎ続けない",
+      "statement": "接続助詞の「が」や、述語を連用形にして文を切らずに続ける言い方（中止法）で、節をつなぎ続けない。切って短い文にする。読点が増える文の多くが、この型。",
+      "check": "1 文の読点が多い時は、「が」「〜し、」で節がつながっていないかを見る。切れる所で句点にする。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ カ",
+          "quote": "接続助詞の「が」や中止法（述語の用言を連用形にして、文を切らずに続ける方法）を多用する書き方は避ける",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.list-three-or-more-as-bullets",
+      "title": "三つ以上を並べる時は箇条書きにする",
+      "statement": "1 文の中に、並立する情報を 3 つ以上並べる時は、箇条書きなどにして分かりやすく示す。読点でつなぐ列挙が、文を長くする。",
+      "check": "1 文に、読点でつないだ並列が 3 つ以上ないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ ウ",
+          "quote": "三つ以上の情報を並べるときには、箇条書を利用する",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.long-modifier-first",
+      "title": "長い修飾節を先に置くか、文を分ける",
+      "statement": "複数の修飾節が述部に掛かる時は、長いものから示す。長い修飾節を含む文は、分けるとさらに読みやすくなることが多い。",
+      "check": "述語の前に修飾が重なる文で、短い修飾が長い修飾の後にならないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ ク",
+          "quote": "複数の修飾節が述部に掛かるときには、長いものから示すか、できれば文を分ける",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.no-repeated-particle",
+      "title": "同じ助詞を続けて使わない",
+      "statement": "「の」「に」「も」「て」などを連続して使うと、文が長くなり、稚拙な印象になる。",
+      "check": "「〜の〜の〜の」のように同じ助詞が続く所を探す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ キ",
+          "quote": "同じ助詞を連続して使わない",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.limit-passive",
+      "title": "受身形をむやみに使わない",
+      "statement": "「言われる」「述べられる」のような受身は、文の構造を難しくし、責任の所在を曖昧にすることがある。主体を示す必要がない時や、対象を目立たせたい時は使ってよい。",
+      "check": "受身形の文で、行為の主体を書いた方が分かりやすくならないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ ケ",
+          "quote": "受身形をむやみに使わない",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.avoid-double-negative",
+      "title": "二重否定を避ける",
+      "statement": "二重否定は、肯定か否定か分かりにくくなる。強調が要る時以外は避ける。",
+      "check": "「〜しないわけではない」型を探す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ コ",
+          "quote": "二重否定はどうしても必要なとき以外には使わない",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.basic-word-order",
+      "title": "基本の語順で書く",
+      "statement": "「いつ」「どこで」「誰が」「何を」「どうした」の順で書くと、おおむね読み取りやすい。条件や強調したい要素は、最初に置く方が効果的な場合もある。",
+      "check": "語順がこの型から大きく外れた文で、読み取りにくくなっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－３ エ",
+          "quote": "基本的な語順（「いつ」「どこで」「誰が」「何を」「どうした」）を踏まえて書く",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.conclusion-first",
+      "title": "結論を早く示し、理由と詳細を続ける",
+      "statement": "結論は、できれば最初の段落で示し、次の段落から理由や根拠などの詳細を説明する。",
+      "check": "最初の段落だけを読んで、結論が分かるかを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－４ イ",
+          "quote": "結論は早めに示し、続けて理由や詳細を説明する",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.plain-words",
+      "title": "専門用語・外来語をむやみに使わず、読み手に通じる言葉にする",
+      "statement": "専門用語や外来語をむやみに用いず、読み手に通じる言葉を選ぶ。遠回しな書き方を避け、主旨を明確に示す。",
+      "check": "読み手が知らない語が説明なしで出ていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ（２）分かりやすく書く",
+          "quote": "専門用語や外来語をむやみに用いないようにし、読み手に通じる言葉を選ぶ",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ（２）分かりやすく書く",
+          "quote": "遠回しな書き方を避け、主旨を明確に示す",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "japanese-writing.narrow-the-message",
+      "title": "伝えることを絞る",
+      "statement": "伝えることを絞り、副次的な内容は別に扱う。",
+      "check": "1 つの文書・段落が、複数の用件を同時に運んでいないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ（２）分かりやすく書く",
+          "quote": "伝えることを絞る。副次的な内容は、別に対応する",
+          "quote_kind": "verbatim"
+        }
+      ]
+    }
+  ],
+  "ext": {
+    "scope_note": "1 文の読点の数の上限は、どの出典にも数値の規定が無い。stop-ai-slop-jp の check_concision.py の CM-01（1 文に読点 4 個以上を候補にする）は、このカタログの comma-purpose・avoid-chained-clauses・one-point-per-sentence を根拠にした運用の値で、criteria/concision.json にその測定を書く。出典の無い運用判断は、ここに入れない。"
+  }
+}
