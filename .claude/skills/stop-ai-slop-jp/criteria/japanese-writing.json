@@ -1,7 +1,7 @@
 {
   "schema": "best-practice-catalog/v1",
   "domain": "japanese-writing",
-  "title": "読みやすい日本語の書き方（文の長さ・主語と述語・係り受け・読点・語順）",
+  "title": "読みやすい日本語の書き方（文・用語・文体と敬語・構成・表記・記号）",
   "sources": [
     {
       "id": "bunka-koyoubun",
@@ -27,7 +27,33 @@
       "license": "unconfirmed",
       "url": "https://www.jtf.jp/jp/style_guide/pdf/jtf_style_guide.pdf",
       "sha256": "7d6375f294bfa10c3bef3931033c5861c5c11d29212319b3049f833968c3077e",
-      "note": "3.1.2 読点（、）を使う。この PDF は要約版で、読点の数の上限は書かれていない。"
+      "note": "第4.0版（翻訳用）。「12の基本ルール」と、1 基本文型・2 文字の表記・3 記号の表記と用途・4 単位の表記を使う。"
+    },
+    {
+      "id": "bunka-keigo",
+      "title": "敬語の指針（文化審議会答申）",
+      "publisher": "文化審議会（文化庁）",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-08",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/keigo_tosin.pdf",
+      "sha256": "3a567c6d85e990e0f90f0698c1403ba5826c7c6f9e7e50c93ea5d4da9336882d",
+      "note": "平成19年2月2日の答申。敬語を、相互尊重と自己表現の考え方で説明する。本文の句読点は「，」。"
+    },
+    {
+      "id": "bunka-yasashii",
+      "title": "在留支援のためのやさしい日本語ガイドライン",
+      "publisher": "出入国在留管理庁・文化庁",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-08",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.bunka.go.jp/koho_hodo_oshirase/hodohappyo/pdf/92488301_03.pdf",
+      "sha256": "f9ad77277a6bb06786fbf97c5db8ab44c4cb46bf124d868c48b841b97044859d",
+      "note": "2020年8月。日本語が母語でない読み手に向けた書き方（ステップ1 日本人にわかりやすい文章、ステップ2 外国人にもわかりやすい文章）。出入国在留管理庁のサイトは自動取得を 403 で拒否するため、同じ文書を文化庁の公表ページ（https://www.bunka.go.jp/koho_hodo_oshirase/hodohappyo/92488301.html）の PDF から取得した。"
     }
   ],
   "practices": [
@@ -50,7 +76,10 @@
           "quote": "長い修飾語・修飾節を別文に移すなどして複数の文に区切る",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.one-point-per-sentence",
@@ -65,7 +94,10 @@
           "quote": "一文の中に主語述語の関係を幾つも作らないようにする",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.subject-predicate",
@@ -86,7 +118,10 @@
           "quote": "主語は、文の途中でできるだけ変えない",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.keep-related-words-close",
@@ -101,7 +136,10 @@
           "quote": "係り受けの関係がある語は、近くに置くと関係が分かりやすい",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.no-ambiguous-attachment",
@@ -116,7 +154,10 @@
           "quote": "言葉の係り方によって複数の意味にとれる表現を避ける",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.comma-purpose",
@@ -137,7 +178,10 @@
           "quote": "読点をどこに打つかによって、文の意味が変わることがある",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "punctuation"
+      }
     },
     {
       "id": "japanese-writing.avoid-chained-clauses",
@@ -152,7 +196,10 @@
           "quote": "接続助詞の「が」や中止法（述語の用言を連用形にして、文を切らずに続ける方法）を多用する書き方は避ける",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.list-three-or-more-as-bullets",
@@ -167,7 +214,10 @@
           "quote": "三つ以上の情報を並べるときには、箇条書を利用する",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.long-modifier-first",
@@ -182,7 +232,10 @@
           "quote": "複数の修飾節が述部に掛かるときには、長いものから示すか、できれば文を分ける",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.no-repeated-particle",
@@ -197,7 +250,10 @@
           "quote": "同じ助詞を連続して使わない",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.limit-passive",
@@ -212,7 +268,10 @@
           "quote": "受身形をむやみに使わない",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.avoid-double-negative",
@@ -227,7 +286,10 @@
           "quote": "二重否定はどうしても必要なとき以外には使わない",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.basic-word-order",
@@ -242,7 +304,10 @@
           "quote": "基本的な語順（「いつ」「どこで」「誰が」「何を」「どうした」）を踏まえて書く",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "sentence"
+      }
     },
     {
       "id": "japanese-writing.conclusion-first",
@@ -257,7 +322,10 @@
           "quote": "結論は早めに示し、続けて理由や詳細を説明する",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "structure"
+      }
     },
     {
       "id": "japanese-writing.plain-words",
@@ -278,7 +346,10 @@
           "quote": "遠回しな書き方を避け、主旨を明確に示す",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "words"
+      }
     },
     {
       "id": "japanese-writing.narrow-the-message",
@@ -293,10 +364,1144 @@
           "quote": "伝えることを絞る。副次的な内容は、別に対応する",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.jargon-by-nature",
+      "title": "専門用語は、言い換えるか、説明を付けるか、そのまま使う",
+      "statement": "専門用語は、語の性質や使う場面に応じて、言い換える、説明を付けて使う、普及を図るべき用語は工夫してそのまま使う、のどれかにする。",
+      "check": "読み手が知らない専門用語が、説明も言い換えも無く出ていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ 用語の使い方 ２",
+          "quote": "専門用語は、語の性質や使う場面に応じて、次のように対応する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.loanword-handling",
+      "title": "外来語は、定着したものだけそのまま使い、他は言い換えるか説明する",
+      "statement": "日本語に十分定着した外来語はそのまま使う。そうでないものは、日常使う漢語や和語に言い換える。言い換えが難しいものは説明を付ける。",
+      "check": "初見の外来語が、言い換えも説明も無く使われていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ３ ア",
+          "quote": "日本語に十分定着しているものは、そのまま使う",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ３ イ",
+          "quote": "日常使う漢語や和語に言い換える",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ３ ウ",
+          "quote": "分かりやすく言い換えることが困難なものは、説明を付ける",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.explain-step-by-step",
+      "title": "専門用語・外来語の説明は、段階を踏み、日常の別の意味との混同を避ける",
+      "statement": "説明は段階を踏んで行い、意味がよく知られていない語は内容を明確にし、日常では別の意味で使われる語は混同を避ける。",
+      "check": "説明が、読み手の知っている語から順に組み立てられているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ４ ア",
+          "quote": "段階を踏んで説明する",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ４ ウ",
+          "quote": "日常では別の意味で使われる語は、混同を避けるようにする",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.avoid-homophone-confusion",
+      "title": "同音の言葉による混同と、異字同訓の取り違えを避ける",
+      "statement": "同音の言葉で読み手が混同しないようにし、異字同訓の漢字は使い分ける。",
+      "check": "同音語が文脈で取り違えられないか、異字同訓（例: 計る・測る・量る）の使い分けが合っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ５ ア",
+          "quote": "同音の言葉による混同を避ける",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.vague-degree-and-time",
+      "title": "程度・時期・期間を表す言葉を、具体的な値にする",
+      "statement": "「幾つか」「少人数」「早めに」のような程度や時期の言葉は、数や期限など具体的な値にする。",
+      "check": "程度・時期の語を探し、数や日付に置き換えられないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ５ イ（イ）",
+          "quote": "程度や時期、期間を表す言葉に注意する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.careful-with-nado",
+      "title": "「等」「など」は慎重に使い、前には代表的なものを挙げる",
+      "statement": "「等」「など」を使う時は、具体的に挙げるべき内容を想定しておき、前に代表的・典型的なものを挙げる。",
+      "check": "「など」の前に挙げた物が、代表的な物か、「など」の中身を読み手が想像できるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ５ イ（ウ）",
+          "quote": "「等」「など」の類は、慎重に使う",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.kara-yori",
+      "title": "「から」と「より」を使い分ける",
+      "statement": "起点には「から」、比較には「より」を使う。",
+      "check": "「より」を起点の意味で使っていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ５ イ（ア）",
+          "quote": "「から」と「より」を使い分ける",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.avoid-redundancy",
+      "title": "表現の重複と、回りくどい言い方・不要な繰り返しを避ける",
+      "statement": "同じ意味の語を重ねない（例: 各都道府県ごとに）。「利用することができる」は「利用できる」、「調査を実施した」は「調査した」にする。",
+      "check": "「することができる」「を行う」「を実施する」と、意味の重なる語を探す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ５ ウ（ア）",
+          "quote": "表現の重複に留意する",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ５ ウ（イ）",
+          "quote": "回りくどい言い方や不要な繰り返しはしない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      },
+      "adaptation": "機械の検査は check_concision.py の CN-01〜05。"
+    },
+    {
+      "id": "japanese-writing.choose-words-for-reader",
+      "title": "誰に向けた文書かで用語を選ぶ",
+      "statement": "読み手に合わせて用語を選ぶ（例: 喫緊の課題 → すぐに対応すべき重要な課題）。",
+      "check": "読み手の知識で読み取れない硬い語が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ６ ア",
+          "quote": "誰に向けた文書であるかに留意して用語を選択する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.no-discriminatory-expression",
+      "title": "偏見や差別につながる表現、読み手に違和感や不快感を与える言葉を避ける",
+      "statement": "特定の語を避けるだけでなく、読み手がどう感じるかを考える。過度に規制や禁止を加えない。",
+      "check": "読み手が不快に感じうる表現が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ７ ア",
+          "quote": "偏見や差別につながる表現を避ける",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ７ イ",
+          "quote": "特定の用語を避けるだけでなく読み手がどう感じるかを考える",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.replace-hard-kango",
+      "title": "聞き取りにくく難しい漢語を言い換える",
+      "statement": "難しい漢語は日常の語に言い換える（例: 橋梁 → 橋）。「漢字1字＋する」型の動詞を多用しない。",
+      "check": "読み手が音で聞いて分からない漢語が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ８ ア",
+          "quote": "聞き取りにくく難しい漢語を言い換える",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ８ イ",
+          "quote": "「漢字１字＋する」型の動詞を多用しない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.verb-choice-kango-or-kun",
+      "title": "重厚さが要る時は漢語の述部、親しみやすさが要る時は訓読みの動詞",
+      "statement": "重厚さや正確さを高めるには述部に漢語を、分かりやすさや親しみやすさを高めるには述部に訓読みの動詞を使う（例: 進捗する → はかどる）。",
+      "check": "文書の性格に合わせて、述部の語が漢語か訓読みかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ８ ウ",
+          "quote": "重厚さや正確さを高めるには、述部に漢語を用いる",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ８ エ",
+          "quote": "分かりやすさや親しみやすさを高めるには、述部に訓読みの動詞を用いる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.avoid-stock-phrases",
+      "title": "紋切り型の表現は、効果が期待される時にだけ使う",
+      "statement": "型どおりの表現（紋切り型）は、効果が期待される時だけ使う。",
+      "check": "挨拶や前置きなど、中身の無い定型句が混じっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ８ オ",
+          "quote": "紋切り型の表現（型どおりの表現）は、効果が期待されるときにのみ用いる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "words"
+      }
+    },
+    {
+      "id": "japanese-writing.one-style-per-document",
+      "title": "常体と敬体のどちらかに統一する",
+      "statement": "一つの文・文書内では、文末を敬体（です・ます）か常体（だ・である）のどちらかに統一する。引用・従属節・箇条書きの部分は例外。",
+      "check": "文末が「です・ます」と「だ・である」で混ざっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ １ イ",
+          "quote": "一つの文・文書内では、常体と敬体のどちらかで統一する",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "1.1 文体",
+          "quote": "本文を、敬体（ですます調）あるいは常体（である調）のどちらかに統一する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.choose-style-by-purpose",
+      "title": "文書の目的と相手に合わせて、常体か敬体かを選ぶ",
+      "statement": "法令・告示・訓令などは常体、通知・依頼・回答など特定の相手に向けた文書は敬体。解説・広報では、敬体を基調にする。",
+      "check": "文体の選択が、読み手との関係に合っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ １ ア",
+          "quote": "文書の目的や相手に合わせ、常体と敬体を適切に選択する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      },
+      "adaptation": "この repo の記事・報告は敬体（です・ます）。"
+    },
+    {
+      "id": "japanese-writing.keigo-register-for-explanations",
+      "title": "解説・広報の文末は「です・ます」を基調にし、「ございます」は用いない",
+      "statement": "解説・広報などの文末は「です・ます」を基調にする。「ございます」は用いない。「申します」「参ります」は特別な場合以外は使わず、「おります」「いたします」は必要に応じて使うが多用しない。",
+      "check": "文末に「ございます」「おります」「いたします」が多くないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅱ ６ ウ",
+          "quote": "解説・広報等における文末は「です・ます」を基調とし、「ございます」は用いない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.replace-classical-forms",
+      "title": "文語の名残の言い方は、分かりやすい口語体にする",
+      "statement": "「〜のごとく」は「〜のように」、「進まんとする」は「進もうとする」、「大いなる進歩」は「大きな進歩」にする。",
+      "check": "文語調の言い回しが無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ １ エ",
+          "quote": "文語の名残に当たる言い方は、分かりやすい口語体に言い換える",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.beki-usage",
+      "title": "「べき」は「すべき」の形で使い、「べく」「べし」は使わない",
+      "statement": "「べき」は「用いるべき手段」のように使う。「する」に続く時は「するべき」でなく「すべき」とする。文末は「すべきである」の形にする。",
+      "check": "「べし」「べく」「するべき」「〜すべき。」で終わる文を探す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ １ オ",
+          "quote": "「べき」は、「用いるべき手段」「考えるべき問題」のような場合には用いるが「べく」「べし」の形は用いない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.keigo-moderate",
+      "title": "敬語は過剰でなく適度に使う",
+      "statement": "敬語をたくさん使えば丁寧になるわけではない。相手への配慮が無ければ、敬語を重ねても失礼に感じられる。",
+      "check": "敬語の数でなく、読み手への配慮が文面に現れているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-keigo",
+          "locator": "第3章 第1 基本的な認識 ４ 敬語は過剰でなく適度に使う",
+          "quote": "敬語をたくさん使えば丁寧になるというわけではない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.keigo-no-double",
+      "title": "二重敬語を避ける",
+      "statement": "一つの語に同じ種類の敬語を重ねない（例: 「お読みになられる」）。習慣として定着した例（お召し上がりになる・お見えになる・お伺いする）は使ってよい。",
+      "check": "「お〜になられる」型の二重敬語を探す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-keigo",
+          "locator": "第2章 敬語の仕組み（二重敬語）",
+          "quote": "「二重敬語」は，一般に適切ではないとされている",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.keigo-mutual-respect",
+      "title": "敬語は、相互尊重の精神で、相手と場面に配慮して使い分ける",
+      "statement": "敬語や敬語以外の表現から、相手の人格や立場を尊重して、適切なものを自分の表現として選ぶ。",
+      "check": "読み手との関係に合う丁寧さになっているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-keigo",
+          "locator": "はじめに（敬意表現の定義）",
+          "quote": "相互尊重の精神に基づき，相手や場面に配慮して使い分けている言葉遣いを意味する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      }
+    },
+    {
+      "id": "japanese-writing.title-states-subject-and-nature",
+      "title": "標題は、主題と文書の性格を示す",
+      "statement": "標題は、主題に加えて、報告・提案・回答・確認・開催などの語で文書の性格を示す（例: 新国立体育館について → 新国立体育館建設の進捗状況に関する報告）。",
+      "check": "標題を読んで、何についての何の文書かが分かるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ ２ ア",
+          "quote": "標題（タイトル）では、主題と文書の性格を示す",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.headings-carry-the-argument",
+      "title": "見出しは論点を端的に示し、見出しを追えば全体が分かるようにする",
+      "statement": "分量の多い文書では、見出しを活用して論点を端的に示す。標題と見出しを呼応させ、見出しを目立たせる。",
+      "check": "見出しだけを並べて読み、文書の流れが分かるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ ２ イ",
+          "quote": "分量の多い文書では、見出しを活用し、論点を端的に示す",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ ２ エ",
+          "quote": "見出しを追えば全体の内容がつかめるようにする",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ ２ オ",
+          "quote": "標題と見出しを呼応させる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.structure-by-document-nature",
+      "title": "文書を書き始める前に、目的・根拠・読み手を整理して構成を決める",
+      "statement": "何を、どのような目的で、どのような根拠に基づいて、誰に向けて発信するのかを整理し、その都度構成を工夫する。",
+      "check": "書き始める前に、目的・根拠・読み手を 1 文ずつ書けるかを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ－４ ア 解説",
+          "quote": "どのような根拠（法令、通知、調査・統計データ等）に基づいて、誰に向けて発信しようとしているのか、整理しておく",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.reader-viewpoint-structure",
+      "title": "解説・広報では、読み手の視点で構成を考える",
+      "statement": "自分が伝えたいことを優先せず、読み手の立場で、求められる情報を整理する。する必要のないことも明示すると、読み手の不安を減らせる。",
+      "check": "読み手が次に取る行動の順に、情報が並んでいるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ ４ エ",
+          "quote": "解説・広報等では、読み手の視点で構成を考える",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.set-length-limit",
+      "title": "分量の限度を決めてから書き、見直しで必要性の低い情報を削る",
+      "statement": "何文字・何ページにするのかを決めてから書き始め、書き連ねたものは見直して、必要性の低い情報を削る。",
+      "check": "分量の目標があり、目標を超えた分を削ったかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅲ ４ オ",
+          "quote": "分量の限度を決めておく",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.script-mixed-kanji-kana",
+      "title": "漢字平仮名交じり文を基本にし、一般向けには仮名や振り仮名を使ってよい",
+      "statement": "現代仮名遣いによる漢字平仮名交じり文を基本とする。広く一般に向けた解説では、読み手に配慮して、漢字を使う語を仮名で書いたり、振り仮名を付けたりしてよい。",
+      "check": "読み手が読めない漢字語に、仮名書きか振り仮名があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ 表記の原則",
+          "quote": "現代仮名遣い」（昭和61 年内閣告示第１号）による漢字平仮名交じり文を基本とし",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ １ 漢字の使い方",
+          "quote": "読み手に配慮し、漢字を用いることになっている語についても、仮名で書いたり振り仮名を使ったりすることができる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.jouyou-kanji",
+      "title": "常用漢字表にある漢字と音訓を優先して使う",
+      "statement": "漢字は常用漢字表に基づいて使い、表にある漢字と音訓を優先する（例: おいしい・おおむね）。",
+      "check": "常用漢字表にない漢字や音訓が使われていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 3",
+          "quote": "常用漢字表にある漢字と音訓を優先的に使用する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.okurigana-honsoku",
+      "title": "動詞の送り仮名は本則に従う",
+      "statement": "動詞の送り仮名は、送り仮名の付け方の本則に従う（例: 取り消す・引き渡す）。",
+      "check": "「取消す」「引渡す」のような省いた送り仮名が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 4",
+          "quote": "動詞の送りがなは本則に従う",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.katakana-long-vowel",
+      "title": "カタカナ語の語尾の長音は省略しない",
+      "statement": "カタカナ語の語尾の長音は省略しない（コンピューター・ユーザー・メモリー）。同じ文書内で統一する。",
+      "check": "「コンピュータ」「ユーザ」「メモリ」のような語尾の長音の省略が混ざっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 5",
+          "quote": "カタカナ語の語尾の長音は省略しない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      },
+      "adaptation": "この repo は、技術語の「サーバ・メモリ」などの表記が混在する。省略するか否かは文書内で統一する（JTF の規則と実際の運用が違う場合は、統一を優先）。"
+    },
+    {
+      "id": "japanese-writing.katakana-compound",
+      "title": "カタカナ複合語の区切りは、中黒・空白・区切りなしのどれかに統一する",
+      "statement": "区切りなしにする場合も、誤読しそうな所は中黒を併用する。",
+      "check": "同じ文書内で、複合語の区切り方が揃っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 6",
+          "quote": "カタカナ複合語の区切りは、全角中黒、半角スペース、または区切りなしのいずれかに統一する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.fullwidth-japanese-halfwidth-alnum",
+      "title": "漢字・かな・カタカナは全角、数字とアルファベットは半角で書く",
+      "statement": "漢字・ひらがな・カタカナは全角で書く（半角カタカナは使わない）。横組みでは、数字とアルファベットは半角で書く。",
+      "check": "半角カタカナと、全角の数字・アルファベットが混ざっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 7",
+          "quote": "漢字、ひらがな、カタカナは全角で表記する",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 8",
+          "quote": "数字とアルファベットは半角で表記する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.fullwidth-symbols",
+      "title": "記号類は原則として全角で書く",
+      "statement": "？！：（）などの記号は、原則として全角で書く。欧文中のピリオドとカンマ、桁区切りのカンマは半角。",
+      "check": "和文中に半角の記号が混ざっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 9",
+          "quote": "原則として記号類は全角で表記する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      },
+      "adaptation": "この repo は、括弧に半角の ( ) を使う書き方がある。文書内で統一する。"
+    },
+    {
+      "id": "japanese-writing.no-space-between-width",
+      "title": "全角文字と半角文字の間に、半角スペースを入れない（JTF）",
+      "statement": "和文中の全角文字と半角文字の間に、原則として半角スペースを入れない（例: JTF標準）。",
+      "check": "全角と半角の境目の空白の有無を、文書内で揃える。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 10",
+          "quote": "半角文字と全角文字の間に半角スペースを入れない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      },
+      "adaptation": "この repo の記事は、「5 つ」「15.0 点」のように数字と日本語の間に空白を入れる。JTF と逆だが、文化庁の建議は規定していない。どちらかに文書内で統一する。"
+    },
+    {
+      "id": "japanese-writing.unit-notation-consistent",
+      "title": "単位の表記を統一する",
+      "statement": "単位は、記号か語のどちらかに統一する（2kg・354g と、3フィート・600グラムを混ぜない）。",
+      "check": "同じ文書内で、同じ単位の書き方が揃っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 12",
+          "quote": "単位の表記を統一する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.arabic-numerals-horizontal",
+      "title": "横書きでは算用数字を使う。大きな数は三桁ごとにコンマで区切り、万・億・兆は漢字にする",
+      "statement": "横書きでは算用数字を使い、大きな数は三桁ごとにコンマで区切る。兆・億・万の単位は漢字を使う（5 兆 100 億 30 万円）。概数は漢数字（数十人）。",
+      "check": "数の書き方（算用か漢数字か、桁区切り）が文書内で揃っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ４ ア",
+          "quote": "横書きでは、算用数字を使う",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ４ イ",
+          "quote": "大きな数は、三桁ごとにコンマで区切る",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ４ ウ",
+          "quote": "兆・億・万の単位は、漢字を使う",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.ka-sho-ka-getsu",
+      "title": "算用数字の横書きでは「か所」「か月」と書く",
+      "statement": "算用数字を使う横書きでは、「３か所」「７か月」と書く（漢数字なら「三箇所」「七箇月」）。",
+      "check": "「ヶ所」「ヵ月」「ケ月」の混在を探す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ４ ケ",
+          "quote": "算用数字を使う横書きでは、「○か所」「○か月」と書く",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.punctuation-unify",
+      "title": "句点は「。」、読点は「、」を使い、他の符号は用法を統一して濫用しない",
+      "statement": "句点は「。」、読点は「、」を使う（横書きで「，」を使ってもよいが、文書内で統一する）。ほかの符号は、用法を統一し、濫用を避ける。",
+      "check": "句読点の種類と、「？」「！」の使い方が文書内で揃っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ５（１）ア",
+          "quote": "ただし、一つの文書内でどちらかに統一する",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ５（２）イ",
+          "quote": "他の符号を用いる場合には、文書内で用法を統一し、濫用を避ける",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "jtf-style-guide",
+          "locator": "12の基本ルール 2",
+          "quote": "句読点は「、」と「。」を使う",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "punctuation"
+      }
+    },
+    {
+      "id": "japanese-writing.nakaguro-usage",
+      "title": "中黒は、並列する語・外来語や人名の区切り・箇条書きの冒頭に使う",
+      "statement": "「・」は、並列する語、外来語や人名などの区切り、箇条書きの冒頭などに使う。",
+      "check": "中黒が、文の区切りの代わりに使われていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ５（１）イ",
+          "quote": "「・」（ナカテン）は、並列する語、外来語や人名などの区切り、箇条書の冒頭等に用いる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "punctuation"
+      }
+    },
+    {
+      "id": "japanese-writing.brackets-usage",
+      "title": "括弧は丸括弧とかぎ括弧を基本にし、むやみに増やさない。括弧の中で文が終わる時は句点を打つ",
+      "statement": "括弧は（）と「」を基本とし、そのほかの括弧は、必要な場合だけ用法を統一して使う。括弧の中で文が終わる時は、句点を打つ（引用・名詞止め・単語は打たない）。",
+      "check": "括弧の種類が増えていないか、括弧内の文の句点が揃っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ５（１）ウ",
+          "quote": "括弧は、（）（丸括弧）と「」（かぎ括弧）を用いることを基本とする",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ５（１）エ",
+          "quote": "括弧の中で文が終わる場合には、句点（。）を打つ",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ５（１）キ",
+          "quote": "そのほかの括弧等はむやみに用いず、必要な場合は用法を統一して使用する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "punctuation"
+      }
+    },
+    {
+      "id": "japanese-writing.indent-and-repeat-mark",
+      "title": "文の書き出しは1字下げ。繰り返し符号は「々」だけ使う",
+      "statement": "文の書き出しや改行した時は、原則として1字下げする。繰り返し符号は「々」だけを使い、2字以上の繰り返しはそのまま書く。",
+      "check": "段落の字下げと、「ゝ」「〃」などの繰り返し符号が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ６ ア",
+          "quote": "文の書き出しや改行したときには、原則として１字下げする",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ６ イ",
+          "quote": "繰り返し符号は、「々」のみを用いる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "punctuation"
+      }
+    },
+    {
+      "id": "japanese-writing.abbreviations-define-first",
+      "title": "略語は、元の用語を示してから使い、必要なら説明を添える",
+      "statement": "略語は、初出で元の用語を示し、以降の略語を定義してから使う。",
+      "check": "略語の初出で、元の語が書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ６ ク",
+          "quote": "略語は、元になった用語を示してから用い、必要に応じて説明を添える",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "notation"
+      }
+    },
+    {
+      "id": "japanese-writing.figures-need-titles",
+      "title": "図表を効果的に使い、分かりやすい位置に標題を付ける",
+      "statement": "図表を効果的に用い、図表には分かりやすい位置に標題を付ける。",
+      "check": "各図表に標題があり、本文から指されているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "Ⅰ ６ ケ",
+          "quote": "図表を効果的に用いる。図表には、分かりやすい位置に標題を付ける",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "structure"
+      }
+    },
+    {
+      "id": "japanese-writing.information-triage",
+      "title": "伝えたいことを整理し、情報を取捨選択する",
+      "statement": "伝えたいことを先に整理し、読み手に要る情報だけを選ぶ。",
+      "check": "文書の情報が、伝えたいことに結び付いているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ1",
+          "quote": "伝えたいことを整理して、情報を取捨選択する",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.one-message-per-sentence",
+      "title": "一文で言いたいことは一つだけにする",
+      "statement": "一文を短くし、一文で言いたいことを一つにする。",
+      "check": "1 文に言いたいことが 2 つ以上ないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ1",
+          "quote": "一文を短くする(一文で言いたいことは１つだけ)",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.bullets-for-three-or-more",
+      "title": "三つ以上のことを言う時は箇条書きにする",
+      "statement": "三つ以上の事柄を言う時は、箇条書きを使う。",
+      "check": "1 文に 3 つ以上の並列がないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ1",
+          "quote": "３つ以上のことを言うときは箇条書きを使う",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.loanword-only-if-no-alternative",
+      "title": "外来語は、ほかに適切な表現がない時だけ使い、説明を補う",
+      "statement": "外来語は、ほかに適切な表現がない場合だけ使い、説明を補記する。",
+      "check": "外来語に言い換えか説明が付いているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ1",
+          "quote": "外来語はほかに適切な表現がない場合のみ使う(説明を補記する)",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.simple-words",
+      "title": "簡単な言葉を使う",
+      "statement": "対象とする読み手に合わせて、難しい言葉や専門用語はできる限り使わない。",
+      "check": "読み手が知らない語が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "簡単な言葉を使う(難しい言葉を使わない)",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.no-abbreviations",
+      "title": "略語は使わない",
+      "statement": "略語は使わず、正式な言い方で書く（例: 健診 → 健康診断）。",
+      "check": "略語・略称が説明なしで出ていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "略語は使わない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.no-vague-expressions",
+      "title": "曖昧な表現はできる限り使わない",
+      "statement": "「ごろ」「くらい」のような曖昧な時間や数を、具体的な値にする。複数の意味を持つ表現は使わない。",
+      "check": "時間・数の曖昧な語が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "曖昧な表現はできる限り使わない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.prefer-native-words",
+      "title": "和語を使い、漢語はできる限り使わない",
+      "statement": "漢語より和語を使う。",
+      "check": "硬い漢語を、和語や日常の言い方に置き換えられないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "和語を使う(漢語はできる限り使わない)",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.plain-no-double-negative",
+      "title": "二重否定を使わない",
+      "statement": "「〜ないことはない」「〜以外は必要ない」のような二重否定は、分かりにくくなる。肯定の形で言う。",
+      "check": "二重否定を探し、肯定の形にする。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "二重否定を使わない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.plain-limit-passive-causative",
+      "title": "受身形や使役表現をできる限り使わない",
+      "statement": "受身形や使役表現は、行動の主体が分かりにくくなるので、できる限り使わない。",
+      "check": "受身・使役の文で、主体を書けないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "受身形や使役表現をできる限り使わない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.no-romaji",
+      "title": "ローマ字は使わない",
+      "statement": "外国人は、ローマ字を日本語の発音どおりに読めるとは限らない。日本語の文字で書く。",
+      "check": "日本語の語がローマ字で書かれていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "ローマ字は使わない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.furigana-and-kanji-amount",
+      "title": "漢字の量に注意し、ふりがなをつける",
+      "statement": "漢字が多すぎないようにして、漢字にふりがなをつける。",
+      "check": "漢字の密度と、ふりがなの有無を見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-yasashii",
+          "locator": "ステップ2",
+          "quote": "漢字の量に注意し、ふりがなをつける",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
+      "ext": {
+        "category": "plain"
+      }
     }
   ],
   "ext": {
-    "scope_note": "1 文の読点の数の上限は、どの出典にも数値の規定が無い。stop-ai-slop-jp の check_concision.py の CM-01（1 文に読点 4 個以上を候補にする）は、このカタログの comma-purpose・avoid-chained-clauses・one-point-per-sentence を根拠にした運用の値で、criteria/concision.json にその測定を書く。出典の無い運用判断は、ここに入れない。"
+    "scope_note": "1 文の読点の数の上限は、どの出典にも数値の規定が無い。stop-ai-slop-jp の check_concision.py の CM-01（1 文に読点 4 個以上を候補にする）は、このカタログの comma-purpose・avoid-chained-clauses・one-point-per-sentence を根拠にした運用の値で、criteria/concision.json にその測定を書く。出典の無い運用判断は、ここに入れない。",
+    "categories": {
+      "sentence": "文の組み立て",
+      "punctuation": "句読点・記号",
+      "words": "用語・言葉の選び方",
+      "style": "文体・敬語",
+      "structure": "構成・見出し・図表",
+      "notation": "表記（漢字・仮名・数字・単位）",
+      "plain": "やさしい日本語（日本語が母語でない読み手向け）"
+    },
+    "not_covered": "常用漢字表・送り仮名の付け方・外来語の表記・現代仮名遣いの各内閣告示の本文は取得していない（建議と JTF の要約を経由して引いた）。木下是雄『理科系の作文技術』・本多勝一『日本語の作文技術』などの書籍は、本文を確かめられないので入れていない。"
   }
 }

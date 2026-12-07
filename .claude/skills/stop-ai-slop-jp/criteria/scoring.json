@@ -89,6 +89,84 @@
       }
     }
   ],
+  "evidence_catalog": {
+    "id": "japanese-writing",
+    "path": "criteria/japanese-writing.json",
+    "registry": ".claude/skills/_shared/best-practices/index.json",
+    "purpose": "採点とレビューが、読みやすい日本語の指摘に、同じ出典つきの項目（71 項目。文化庁の建議・JTF・敬語の指針・やさしい日本語ガイドラインの原文の引用つき）を使うための対応表。点数と合否の規則（pass_rule・confirm_rule）は変えない。",
+    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
+    "by_criterion": {
+      "stance": [
+        "japanese-writing.avoid-stock-phrases",
+        "japanese-writing.narrow-the-message"
+      ],
+      "rhythm": [
+        "japanese-writing.sentence-length",
+        "japanese-writing.one-point-per-sentence",
+        "japanese-writing.basic-word-order"
+      ],
+      "agency": [
+        "japanese-writing.subject-predicate",
+        "japanese-writing.limit-passive",
+        "japanese-writing.plain-limit-passive-causative"
+      ],
+      "concreteness": [
+        "japanese-writing.vague-degree-and-time",
+        "japanese-writing.careful-with-nado",
+        "japanese-writing.no-vague-expressions",
+        "japanese-writing.choose-words-for-reader"
+      ],
+      "reduction": [
+        "japanese-writing.avoid-redundancy",
+        "japanese-writing.avoid-chained-clauses",
+        "japanese-writing.list-three-or-more-as-bullets",
+        "japanese-writing.set-length-limit",
+        "japanese-writing.no-repeated-particle"
+      ]
+    },
+    "by_blocker": {
+      "single_meaning": [
+        "japanese-writing.no-ambiguous-attachment",
+        "japanese-writing.keep-related-words-close",
+        "japanese-writing.comma-purpose",
+        "japanese-writing.subject-predicate",
+        "japanese-writing.avoid-double-negative",
+        "japanese-writing.avoid-homophone-confusion"
+      ],
+      "conveyance": [
+        "japanese-writing.plain-words",
+        "japanese-writing.jargon-by-nature",
+        "japanese-writing.loanword-handling",
+        "japanese-writing.explain-step-by-step",
+        "japanese-writing.abbreviations-define-first",
+        "japanese-writing.reader-viewpoint-structure",
+        "japanese-writing.conclusion-first"
+      ]
+    },
+    "other_uses": {
+      "style_and_keigo": [
+        "japanese-writing.one-style-per-document",
+        "japanese-writing.choose-style-by-purpose",
+        "japanese-writing.keigo-register-for-explanations",
+        "japanese-writing.keigo-moderate",
+        "japanese-writing.keigo-no-double",
+        "japanese-writing.keigo-mutual-respect"
+      ],
+      "notation": [
+        "japanese-writing.jouyou-kanji",
+        "japanese-writing.katakana-long-vowel",
+        "japanese-writing.fullwidth-japanese-halfwidth-alnum",
+        "japanese-writing.unit-notation-consistent",
+        "japanese-writing.arabic-numerals-horizontal",
+        "japanese-writing.punctuation-unify"
+      ],
+      "plain_japanese_only_for_non_native_readers": [
+        "japanese-writing.simple-words",
+        "japanese-writing.prefer-native-words",
+        "japanese-writing.furigana-and-kanji-amount"
+      ]
+    }
+  },
   "blocker_checks": {
     "note": "スコア対象外・文体の良し悪しでなく事実の誤り。スコアに関わらず最優先で是正する(2026-08-31追加。instruction_echo は 2026-10-06 追加。事実の誤りではなく、依頼者の指示文が表示に漏れる誤りで、同じく最優先で是正する。single_meaning は 2026-10-08 追加。文体でなく、文の読み方が 2 通りに割れて読み手が別の事実に取る誤りで、同じく最優先で是正する。conveyance は 2026-10-08 追加。文体でなく、その文だけを読んだ非専門の読み手が誰が何をどうしたかを言い直せない誤りで、同じく最優先で是正する。語の意味の正誤と説明の有無を見るので、元の英語の行や用語の説明など、判定に使う資料が採点入力にある時だけ判定し、無い時は対象外として報告する（calque-terms.json で source_required が false の項目〈CT-05 など〉は、資料が無くても判定する）)",
     "items": [

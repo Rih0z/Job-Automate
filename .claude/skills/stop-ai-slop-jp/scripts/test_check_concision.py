@@ -436,6 +436,38 @@ class ConcisionTest(unittest.TestCase):
                 with self.assertRaises(mod.RulesError):
                     mod.load_rules(p)
 
+    # ---------- 日本語の基準のカタログ（japanese-writing.json）と採点の対応表 ----------
+    def test_scoring_evidence_catalog_ids_exist(self):
+        scoring = json.loads((SKILL / "criteria" / "scoring.json").read_text(encoding="utf-8"))
+        cat = json.loads((SKILL / "criteria" / "japanese-writing.json").read_text(encoding="utf-8"))
+        have = {p["id"] for p in cat["practices"]}
+        ec = scoring["evidence_catalog"]
+        ids = []
+        for group in ("by_criterion", "by_blocker", "other_uses"):
+            for k, v in ec[group].items():
+                ids += [(group + "." + k, i) for i in v]
+        self.assertTrue(ids)
+        self.assertEqual([x for x in ids if x[1] not in have], [])
+        criteria = {c["id"] for c in scoring["criteria"]}
+        blockers = {b["id"] for b in scoring["blocker_checks"]["items"]}
+        self.assertEqual(set(ec["by_criterion"]) - criteria, set())
+        self.assertEqual(set(ec["by_blocker"]) - blockers, set())
+
+    def test_catalog_has_sources_and_verbatim_evidence(self):
+        cat = json.loads((SKILL / "criteria" / "japanese-writing.json").read_text(encoding="utf-8"))
+        sids = {s["id"] for s in cat["sources"]}
+        self.assertEqual(sids, {"bunka-koyoubun", "jtf-style-guide", "bunka-keigo", "bunka-yasashii"})
+        for s in cat["sources"]:
+            self.assertTrue(s["url"].startswith("https://") and len(s["sha256"]) == 64, s["id"])
+        for p in cat["practices"]:
+            with self.subTest(id=p["id"]):
+                self.assertTrue(p["evidence"])
+                self.assertIn(p["ext"]["category"], cat["ext"]["categories"])
+                for e in p["evidence"]:
+                    self.assertIn(e["source_id"], sids)
+                    self.assertEqual(e["quote_kind"], "verbatim")
+                    self.assertLessEqual(len(e["quote"]), 150)
+
     # ---------- concision.json と basis ----------
     def test_basis_ids_exist(self):
         errors, skip = basis_problems(self.need_rules(), REPO_ROOT)
