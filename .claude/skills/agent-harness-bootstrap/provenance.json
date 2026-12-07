@@ -2537,19 +2537,36 @@
       }
     },
     {
+      "id": "skill-table-message-design",
+      "kind": "skill",
+      "provenance": "author-preference",
+      "summary": ".claude/skills/table-message-design — 記事・技術文書・報告書の表を、先に結論を 1 文で決め、基準との差・倍率・印の列と、見出し・表の下の 1 文で結論が伝わる形に作る・直す。表の形式の規則の正本は architecture-diagram-docs の doc-practices.json（DOC-83〜88・149〜151）で、この skill はその上に結論を伝えるための筆者の運用判断を足したもの（skill の metadata.provenance が author-preference）。",
+      "skills": [
+        "table-message-design"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [
+        "architecture-doc-kit"
+      ],
+      "note": "表を含む文書を書く移植先で選ぶ。形式の規則を同じ正本から引くので、architecture-doc-kit も選ぶと参照が切れない。",
+      "history": "2026-12-07: skill は 94f6962 で新設され台帳に未登録だった（provenance-check の C6 が FAIL）。skill の metadata.provenance に合わせて登録した。"
+    },
+    {
       "id": "local-propagation",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "端末ローカルの対象への反映: 移植できる要素（.claude/skills・hooks・agents）を変えた commit を、local-targets の各対象（git のルートごと）へ反映したか（または当てはまらないか）を gitignore した .claude/local-propagation.json に記録する（local_propagation.py record）。記録の 1 行は、その commit 1 つを判断した記録で、記録は基準（床）を動かさない（別の session の未判断の commit を判断済みにしない。基準より前の commit も後から記録できる）。範囲から、このリポジトリ専用の台帳（定数 NOT_PORTABLE）を除く。Stop の hook が、この session の開始後の該当 commit に記録が無ければ 1 turn に 1 回止め、SessionStart の hook が開始時刻を書いて前からある未反映・基準の無い対象・壊れた基準を知らせる。commit の gate にはしない（別の session の commit を止めない）。",
+      "summary": "端末ローカルの対象への反映: 移植できる要素（.claude/skills・hooks・agents）を変えた commit を、local-targets の各対象（git のルートごと）へ反映したか（または当てはまらないか）を gitignore した .claude/local-propagation.json に記録する（local_propagation.py record）。記録の 1 行は、その commit 1 つを判断した記録で、記録は基準（床）を動かさない（別の session の未判断の commit を判断済みにしない。基準より前の commit も後から記録できる）。範囲から、このリポジトリ専用の台帳（定数 NOT_PORTABLE）を除く。PostToolUse・PostToolUseFailure の hook が、この session のツールが実行した commit の sha を session ごとに記録し、Stop の hook が、この session が作った該当 commit に記録が無ければ 1 turn に 1 回止め（この session が作っていない開始後の commit は止めずに知らせる）、SessionStart の hook が開始時刻を書いて前からある未反映・基準の無い対象・壊れた基準を知らせる。commit の gate にはしない（別の session の commit を止めない）。",
       "applies_to": [
-        ".claude/hooks/local_propagation.py（CLI: status・record・hook stop・hook session-start）",
-        ".claude/hooks/stop-local-propagation-gate.sh（Stop の入口）・session-start-local-propagation.sh（SessionStart の入口）",
+        ".claude/hooks/local_propagation.py（CLI: status・record・hook stop・hook session-start・hook post-tool）",
+        ".claude/hooks/stop-local-propagation-gate.sh（Stop の入口）・session-start-local-propagation.sh（SessionStart の入口）・post-tool-local-propagation.sh（PostToolUse と PostToolUseFailure の入口）",
         "CLAUDE.md アップロードポリシーの local-targets の段落の次（KH-0021）"
       ],
       "files": [
         ".claude/hooks/local_propagation.py",
         ".claude/hooks/stop-local-propagation-gate.sh",
         ".claude/hooks/session-start-local-propagation.sh",
+        ".claude/hooks/post-tool-local-propagation.sh",
         ".claude/hooks/test_local_propagation.py"
       ],
       "rubric_items": [],
@@ -2559,8 +2576,8 @@
       "soft_depends_on": [
         "claude-md-upload-policy"
       ],
-      "note": "local-targets を選んだ移植先で、改善を自分の端末の別のリポジトリへも届けたい時に選ぶ。files[] は同じ相対パスへコピーし、settings.json の Stop と SessionStart に入口を 1 つずつ登録する（timeout 60）。.gitignore に .claude/local-propagation.json を足す。移植できる要素の範囲は local_propagation.py の定数 PORTABLE と、除外の NOT_PORTABLE（移植元の repo-specific な台帳 4 file）で変える。local-targets.json が無い端末では何もしない。",
-      "history": "2026-12-02: 新設（CR-102・KH-0021）。",
+      "note": "local-targets を選んだ移植先で、改善を自分の端末の別のリポジトリへも届けたい時に選ぶ。files[] は同じ相対パスへコピーし、settings.json の Stop と SessionStart に入口を 1 つずつ、PostToolUse と PostToolUseFailure（matcher Bash|PowerShell）に post-tool-local-propagation.sh を登録する（どれも timeout 60。PostToolUse の入口を登録しないと Stop は知らせるだけになる）。.gitignore に .claude/local-propagation.json と .tmp/local-propagation/（開始時刻とこの session の commit の記録。.tmp/ 全体を無視していれば不要）を足す。移植できる要素の範囲は local_propagation.py の定数 PORTABLE と、除外の NOT_PORTABLE（移植元の repo-specific な台帳 4 file）で変える。local-targets.json が無い端末では何もしない。",
+      "history": "2026-12-02: 新設（CR-102・KH-0021）。2026-12-07: Stop は、この session が作った commit（PostToolUse の入口が記録する）だけで止める形にした（rev.7。監査の major: 別の session の commit で止まり続ける）。",
       "target_contract": {
         "when_selected": [
           {

@@ -3,7 +3,9 @@
 改善を端末ローカルの対象（gitignore した .claude/local-targets.json）へ反映したかを記録し、
 記録の無いまま session を終えようとしたら止める仕組みを確かめる。パスはすべて一時ディレクトリの架空のもの。
 対応: 設計 .tmp/work/cr102/design.md rev.5 のテスト戦略（CR-102）と、
-.tmp/work/cr102/stage2/record-v2/design-rev6.md rev.6〜rev.6.5 のテスト戦略（record を commit ごとの判断にする）。
+.tmp/work/cr102/stage2/record-v2/design-rev6.md rev.6〜rev.6.5 のテスト戦略（record を commit ごとの判断にする）と、
+.tmp/work/cr102/stage2/stop-attribution/design.md rev.7 のテスト戦略（PostToolUse の入口でこの session の commit を
+記録し、Stop はその commit だけで止める。試験 A*）。入口は 3 本（Stop・SessionStart・PostToolUse）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -25,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "local_propagation.py"
 STOP_ENTRY = HERE / "stop-local-propagation-gate.sh"
+POST_ENTRY = HERE / "post-tool-local-propagation.sh"
 START_ENTRY = HERE / "session-start-local-propagation.sh"
 sys.path.insert(0, str(HERE))
 
@@ -46,9 +49,12 @@ RESET_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{pat
 RESET_KEEP_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{path}" --source {synced} '
                      '--not-applicable "<理由>" --reset-baseline')
 TARGET_CHOICE_V = '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")'
-OTHER_SESSION_V = ("別の session の commit を含みうる。判断していない別の session の commit を代わりに record しない"
-                   "（その session が record するか、この session が終わるまで、1 turn に 1 回止まる）。"
-                   "その session がもう無く、誰も判断しない時は、運用者に判断を求める")
+# rev.7（.tmp/work/cr102/stage2/stop-attribution/design.md D2）の逐語
+OWN_ONLY_V = ("この session が作った commit だけで止める。別の session の commit は代わりに record しない"
+              "（その session が record する。誰も判断しない時は運用者に判断を求める）")
+OTHERS_NOTICE_V = ("この session が作っていない移植できる要素の commit に反映の記録が無い"
+                   "（止めない。その session が record する。誰も判断しない時は運用者に判断を求める）")
+OTHER_LINE_V = "  - 別の session の commit（この session では止めない）: {path}: {n} 件（{shas}）"
 MORE_V = "ほか {n} 件（status で全件）"
 SAME_SEC_V = "床の行を 1 つに決められない（同じ秒の記録）"
 ONE_SOURCE_V = "基準を作る record は --source を 1 つにする"
@@ -194,6 +200,28 @@ class Base(unittest.TestCase):
         p.write_text(raw if raw is not None else json.dumps({"started_at": started}), encoding="utf-8")
         return p
 
+    # --- この session の commit の記録（rev.7 D1 の 5 と同じ形） ---
+    def commits_file(self, sid=SID, root=None):
+        return Path(root or self.src) / ".tmp" / "local-propagation" / f"commits-{sid}.txt"
+
+    def own(self, *shas, sid=SID, root=None):
+        f = self.commits_file(sid, root)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(f, "a", encoding="utf-8") as fh:
+            for sha in shas:
+                fh.write(sha + "\n")
+
+    def own_lines(self, sid=SID, root=None):
+        return self.commits_file(sid, root).read_text(encoding="utf-8").splitlines()
+
+    def post_tool(self, command, response, sid=SID, tool="Bash", event="PostToolUse", env=None, error=None):
+        ev = {"session_id": sid, "hook_event_name": event, "tool_name": tool, "tool_input": {"command": command}}
+        if response is not None:
+            ev["tool_response"] = response
+        if error is not None:
+            ev["error"] = error
+        return self.run_cli("hook", "post-tool", stdin=json.dumps(ev, ensure_ascii=False), env=env)
+
     # --- 実行 ---
     def run_cli(self, *args, root=None, stdin=None, env=None):
         p = subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(root or self.src)],
@@ -256,6 +284,7 @@ class TestPure(Base):
         self.write_targets()
         c = commit(self.src, ".claude/skills/x.md", T1)
         self.write_start()
+        self.own(c)                                  # rev.7: この session の commit
         for src in ([], {}, "abc"):
             row = {"source": src, "status": "applied", "target_commit": None, "reason": None, "at": BASE_AT}
             self.write_state(synced=self.base_commit, log=[row], floor_at=BASE_AT)
@@ -440,6 +469,7 @@ class TestStatus(Base):
         self.write_state(synced=self.base_commit)
         self.write_start()
         c = commit_files(self.src, [NOT_PORTABLE_V[0], ".claude/skills/x/SKILL.md"], T1)
+        self.own(c)                                  # rev.7: この session の commit
         self.assertEqual(self.status_json()["pending"], [c])
         self.assertEqual(self.out_json(self.hook())["decision"], "block")
 
@@ -799,6 +829,7 @@ class TestHookStop(Base):
         self.write_targets()
         self.write_state(synced=self.base_commit)
         c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn(f"- 対象: {self.tgt}", d["reason"])
@@ -808,7 +839,7 @@ class TestHookStop(Base):
 
     def test_hook_blocks_without_baseline(self):  # H5
         self.write_targets()
-        commit(self.src, ".claude/skills/x.md", T1)
+        self.own(commit(self.src, ".claude/skills/x.md", T1))
         self.assertEqual(self.out_json(self.hook())["decision"], "block")
 
     def test_hook_ignores_commits_before_session_start(self):  # H6
@@ -828,6 +859,7 @@ class TestHookStop(Base):
         self.write_targets()
         self.write_state(synced=self.base_commit)
         c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
         self.assertEqual(self.record("--target-commit", self.tgt_commit, source=c).returncode, 0)
         self.assertIsNone(self.out_json(self.hook()))
         self.assertEqual(self.entry()["synced"], self.base_commit)
@@ -838,6 +870,7 @@ class TestHookStop(Base):
         self.write_state(synced=self.base_commit)
         c1 = commit(self.src, ".claude/skills/a.md", T1)
         c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.own(c1, c2)
         self.assertEqual(self.record("--target-commit", self.tgt_commit, source=c2).returncode, 0)
         d = self.out_json(self.hook())
         self.assertIsNotNone(d)
@@ -847,8 +880,8 @@ class TestHookStop(Base):
         self.assertNotIn(c2[:8], d["reason"])
 
     def test_hook_other_session_commit_until_recorded(self):  # H29
-        """rev.6.1 M-3・rev.6.2 M-A: 開始後の別の session 役の commit で止まり、reason に設計の逐語の 1 文がある。
-        別の session 役が --source <その commit> で record した後は止まらない。"""
+        """rev.7: 開始後の別の session 役の commit では止めずに知らせる（OTHERS_NOTICE の逐語と短い sha）。
+        別の session 役が --source <その commit> で record した後は何も出さない。"""
         self.write_targets()
         self.write_state(synced=self.base_commit)
         clone = self.tmp / "clone"
@@ -856,8 +889,9 @@ class TestHookStop(Base):
         c_other = commit(clone, ".claude/agents/a.md", T1)
         git(self.src, "pull", "-q", "--ff-only", str(clone), "main")
         d = self.out_json(self.hook())
-        self.assertEqual(d["decision"], "block")
-        self.assertIn(OTHER_SESSION_V, d["reason"])
+        self.assertNotIn("decision", d)                       # rev.7 D2 の 3
+        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn(c_other[:8], d["systemMessage"])
         self.assertEqual(self.record("--not-applicable", "別の session 役の判断", source=c_other).returncode, 0)
         self.assertIsNone(self.out_json(self.hook()))
 
@@ -867,6 +901,7 @@ class TestHookStop(Base):
         self.write_targets()
         self.write_state(synced=self.base_commit)
         shas = [commit(self.src, f".claude/skills/s{i:02d}.md", T1 + i) for i in range(11)]
+        self.own(*shas)
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertEqual(sum(s[:8] in d["reason"] for s in shas), 10, d["reason"])
@@ -880,7 +915,7 @@ class TestHookStop(Base):
     def test_hook_blocks_on_corrupt_state(self):  # H10
         self.write_targets()
         self.write_state(raw="{bad")
-        commit(self.src, ".claude/skills/x.md", T1)
+        self.own(commit(self.src, ".claude/skills/x.md", T1))
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn("記録が壊れている", d["reason"])
@@ -907,7 +942,7 @@ class TestHookStop(Base):
         (self.tgt / "sub").mkdir()
         self.write_targets([str(self.tgt), str(self.tgt / "sub")])
         self.write_state(synced=self.base_commit)
-        commit(self.src, ".claude/skills/x.md", T1)
+        self.own(commit(self.src, ".claude/skills/x.md", T1))
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertEqual(d["reason"].count("- 対象: "), 1)
@@ -916,9 +951,12 @@ class TestHookStop(Base):
     def test_hook_blocks_on_broken_baseline(self):  # H15
         self.write_targets()
         self.write_state(synced="f" * 40)
-        commit(self.src, ".claude/skills/x.md", T1)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
+        self.assertIn(f"- 対象: {self.tgt}: この session が作った移植できる要素の commit 1 件（{c[:8]}）。"
+                      "基準が壊れている。回復: ", d["reason"])   # rev.7 D2 の broken の行
         self.assertIn("--reset-baseline", d["reason"])
 
     def test_hook_invalid_session_id_passes(self):  # H16
@@ -932,6 +970,7 @@ class TestHookStop(Base):
         commit(self.src, ".claude/skills/x.md", T1)
         ok, ng = "a" * 128, "a" * 129
         self.write_start(sid=ok)
+        self.own(git(self.src, "rev-parse", "HEAD"), sid=ok)
         self.assertEqual(self.out_json(self.hook(sid=ok))["decision"], "block")
         self.assertNoStartNotice(self.out_json(self.hook(sid=ng)))
 
@@ -957,7 +996,7 @@ class TestHookStop(Base):
         log = [{"source": self.base_commit, "status": "applied", "target_commit": None, "reason": None,
                 "at": "2026-12-02T00:00:00Z"}]
         self.write_state(synced=mid, log=log, floor_at="2026-12-02T00:00:00Z")
-        commit(self.src, ".claude/skills/x.md", T1)
+        self.own(commit(self.src, ".claude/skills/x.md", T1))
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn("--reset-baseline", d["reason"])
@@ -973,20 +1012,22 @@ class TestHookStop(Base):
         commit(wt, "side.txt", T0)
         self.assertEqual(self.record("--not-applicable", "x", root=wt).returncode, 0)
         self.assertIsNone(self.out_json(self.hook()))
-        commit(self.src, ".claude/skills/x.md", T1)
+        self.own(commit(self.src, ".claude/skills/x.md", T1))
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
         self.assertIn("--reset-baseline", d["reason"])
         self.assertIn(RESET_HINT_V.format(path=str(self.tgt)), d["reason"])   # rev.6.4: 祖先でない床は --source HEAD
 
-    def test_hook_blocks_on_other_session_commit(self):  # H23
+    def test_hook_notifies_on_other_session_commit(self):  # H23（rev.7 D2 の 3: 止めずに知らせる）
         self.write_targets()
         self.write_state(synced=self.base_commit)
         clone = self.tmp / "clone"
         git(self.tmp, "clone", "-q", str(self.src), str(clone))
         commit(clone, ".claude/agents/a.md", T1)
         git(self.src, "pull", "-q", "--ff-only", str(clone), "main")
-        self.assertEqual(self.out_json(self.hook())["decision"], "block")
+        d = self.out_json(self.hook())
+        self.assertNotIn("decision", d)
+        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
 
     def test_hook_worktree_uses_project_dir(self):  # H17
         self.write_targets()
@@ -995,10 +1036,258 @@ class TestHookStop(Base):
         git(self.src, "worktree", "add", "-q", "-b", "wtb", str(wt))
         self.write_start(root=wt)
         self.write_start(started=T1 + 100)                       # main 側の開始時刻は commit より後
-        commit(wt, ".claude/skills/x.md", T1)
+        self.own(commit(wt, ".claude/skills/x.md", T1), root=wt)
         self.assertIsNone(self.out_json(self.hook()))           # main の HEAD には無い
         self.assertEqual(self.out_json(self.hook(root=wt))["decision"], "block")
 
+
+# ---------- rev.7: この session の commit の記録（hook post-tool）と、それによる Stop の判定 ----------
+class TestPostTool(Base):
+    def setUp(self):
+        super().setUp()
+        self.write_start()
+
+    def test_post_tool_records_full_sha_from_bash_commit_output(self):  # A1
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        p = self.post_tool("git commit -m x", {"stdout": f"[main {c[:7]}] x\n 1 file changed"})
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_post_tool_ignores_command_without_commit(self):  # A2
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        p = self.post_tool("git log -1", {"stdout": f"[main {c[:7]}] x"})
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+        self.assertFalse(self.commits_file().exists())
+
+    def test_post_tool_ignores_unresolvable_sha(self):  # A3
+        p = self.post_tool("git -C other commit -m x", {"stdout": "[main 1234567] x"})
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+        self.assertFalse(self.commits_file().exists())
+
+    def test_post_tool_records_each_line_once(self):  # A4
+        c1 = commit(self.src, ".claude/skills/a.md", T1)
+        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        out = {"stdout": f"[main {c1[:7]}] a\n 1 file changed\n[main {c2[:7]}] b\n"}
+        for _ in range(2):
+            self.assertEqual(self.post_tool("git commit -m a && git commit -m b", out).returncode, 0)
+        self.assertEqual(self.own_lines(), [c1, c2])
+
+    def test_post_tool_reads_string_response(self):  # A5
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.assertEqual(self.post_tool("git commit -m x", f"[main {c[:7]}] x", tool="PowerShell").returncode, 0)
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_post_tool_root_commit_and_detached_forms(self):  # A6
+        self.write_start(started=T0 - 100)   # 基の commit（T0 - 10）も開始後にする
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        out = {"stdout": f"[main (root-commit) {self.base_commit[:7]}] a\n[detached HEAD {c[:7]}] b"}
+        self.assertEqual(self.post_tool("git commit -m a", out).returncode, 0)
+        self.assertEqual(self.own_lines(), [self.base_commit, c])
+
+    def test_post_tool_invalid_session_id_writes_nothing(self):  # A7
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        p = self.post_tool("git commit -m x", {"stdout": f"[main {c[:7]}] x"}, sid="../x")
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+        d = self.src / ".tmp" / "local-propagation"
+        self.assertEqual(sorted(x.name for x in d.glob("commits-*")), [])
+
+    def test_post_tool_unexpected_error_notice(self):  # A8
+        p = self.post_tool("git commit -m x", {"stdout": "[main 1234567] x"},
+                           env={"LOCAL_PROPAGATION_TEST_RAISE": "1"})
+        d = self.out_json(p)
+        self.assertNotIn("decision", d)
+        self.assertIn("この session の commit を記録できなかった", d["systemMessage"])
+
+    def test_post_tool_failure_event_records_from_error(self):  # A19
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        p = self.post_tool("git commit -m x && git push", None, event="PostToolUseFailure",
+                           error=f"[main {c[:7]}] x\nerror: failed to push some refs")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_post_tool_ignores_commit_before_session_start(self):  # A20
+        c0 = commit(self.src, ".claude/skills/x.md", T0)
+        p = self.post_tool("git commit --dry-run; cat log", {"stdout": f"[main {c0[:7]}] x"})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertFalse(self.commits_file().exists())
+
+    def test_post_tool_records_cherry_pick(self):  # A21
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.assertEqual(self.post_tool("git cherry-pick abc", {"stdout": f"[main {c[:7]}] x"}).returncode, 0)
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_post_tool_git_timeout_notice(self):  # A22
+        import local_propagation as lp
+        for attr, value in (("GIT_CMD", SLEEPER), ("GIT_TIMEOUT_SEC", 0.5)):
+            pt = mock.patch.object(lp, attr, value)
+            pt.start()
+            self.addCleanup(pt.stop)
+        ev = {"session_id": SID, "tool_name": "Bash", "tool_input": {"command": "git commit -m x"},
+              "tool_response": {"stdout": "[main 1234567] x"}}
+        d = lp.hook_post_tool(str(self.src), ev)
+        self.assertNotIn("decision", d)
+        self.assertIn("この session の commit を記録できなかった", d["systemMessage"])
+        self.assertIn("応答しない", d["systemMessage"])
+
+    def test_commit_hexes_pure(self):  # A25
+        import local_propagation as lp
+        ev = {"tool_response": {"stdout": "[main abc1234] a\n  x [main 9999999] not at line start",
+                                "nested": [["[x (root-commit) def5678] b"], {"k": "[main abc1234] again"}]},
+              "error": "[detached HEAD 0123456789abcdef] c",
+              "tool_input": {"command": "[main 7777777] in command"}}
+        self.assertEqual(lp.commit_hexes(ev), ["abc1234", "def5678", "0123456789abcdef"])
+
+    def test_post_tool_without_start_file_keeps_old_commit(self):  # A26
+        c0 = commit(self.src, ".claude/skills/x.md", T0)
+        self.assertEqual(self.post_tool("git commit -m x", {"stdout": f"[main {c0[:7]}] x"},
+                                        sid="nostart").returncode, 0)
+        self.assertEqual(self.own_lines(sid="nostart"), [c0])
+
+
+class TestStopAttribution(Base):
+    def setUp(self):
+        super().setUp()
+        self.write_start()
+        self.write_targets()
+
+    def other_commit(self, rel=".claude/agents/a.md", when=T1):
+        clone = self.tmp / f"clone{when}"
+        git(self.tmp, "clone", "-q", str(self.src), str(clone))
+        c = commit(clone, rel, when)
+        git(self.src, "pull", "-q", "--ff-only", str(clone), "main")
+        return c
+
+    def test_stop_blocks_on_own_commit_only(self):  # A10
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        expected = ("反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY_V + "。\n"
+                    f"- 対象: {self.tgt}: この session が作った移植できる要素の commit 1 件（{c[:8]}）に反映の記録が無い。"
+                    "反映して対象で commit・push してから記録: " + RECORD_HINT_V.format(path=str(self.tgt)))
+        self.assertEqual(d["reason"], expected)   # 逐語（D2）。旧い文（別の session の commit を含みうる…）も残らない
+
+    def test_stop_notifies_on_other_session_commit(self):  # A11
+        self.write_state(synced=self.base_commit)
+        c = self.other_commit()
+        d = self.out_json(self.hook())
+        self.assertNotIn("decision", d)
+        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
+
+    def test_stop_mixed_blocks_own_and_lists_other(self):  # A12
+        self.write_state(synced=self.base_commit)
+        c2 = self.other_commit()
+        c1 = commit(self.src, ".claude/skills/x.md", T1 + 5)
+        self.own(c1)
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        own_line = next(x for x in d["reason"].splitlines() if x.startswith(f"- 対象: {self.tgt}:"))
+        self.assertIn(f"この session が作った移植できる要素の commit 1 件（{c1[:8]}）", own_line)
+        self.assertNotIn(c2[:8], own_line)
+        self.assertIn(OTHER_LINE_V.format(path=self.tgt, n=1, shas=c2[:8]), d["reason"])
+
+    def test_stop_own_commit_without_start_file_blocks(self):  # A13
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c, sid="nostart")
+        d = self.out_json(self.hook(sid="nostart"))
+        self.assertEqual(d["decision"], "block")
+        self.assertIn(c[:8], d["reason"])
+
+    def test_stop_broken_baseline_other_only_notifies(self):  # A14
+        self.write_state(synced="f" * 40)
+        self.other_commit()
+        d = self.out_json(self.hook())
+        self.assertNotIn("decision", d)
+        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn("基準が壊れている。回復:", d["systemMessage"])
+        self.assertIn("--reset-baseline", d["systemMessage"])
+
+    def test_stop_corrupt_state_other_only_notifies(self):  # A15
+        self.write_state(raw="{bad")
+        commit(self.src, ".claude/skills/x.md", T1)
+        d = self.out_json(self.hook())
+        self.assertNotIn("decision", d)
+        self.assertTrue(d["systemMessage"].startswith(
+            "local-propagation: .claude/local-propagation.json の記録が壊れている。" + OTHERS_NOTICE_V), d)
+
+    def test_stop_own_entry_not_portable_or_recorded_passes(self):  # A16
+        self.write_state(synced=self.base_commit)
+        n = commit(self.src, "docs/a.md", T1)
+        c = commit(self.src, ".claude/skills/x.md", T1 + 1)
+        self.own(n, c)
+        self.assertEqual(self.record("--target-commit", self.tgt_commit, source=c).returncode, 0)
+        self.assertIsNone(self.out_json(self.hook()))
+
+    def test_stop_cross_target_others_line_in_block(self):  # A24
+        tgt2 = self.tmp / "tgt2"
+        tgt2.mkdir()
+        git(tgt2, "init", "-q", "-b", "main")
+        t2c = commit(tgt2, "a.txt", T0 - 10)
+        self.write_targets([str(self.tgt), str(tgt2)])
+        self.write_state(synced=self.base_commit)
+        p = self.run_cli("record", "--target", str(tgt2), "--source", self.base_commit, "--not-applicable", "基準")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        c1 = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c1)
+        c2 = self.other_commit(when=T1 + 5)
+        p = self.run_cli("record", "--target", str(tgt2), "--source", c1, "--target-commit", t2c)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.record("--not-applicable", "別の session 役", source=c2).returncode, 0)
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        self.assertIn(f"- 対象: {self.tgt}:", d["reason"])
+        self.assertNotIn(f"- 対象: {tgt2}:", d["reason"])
+        self.assertIn(OTHER_LINE_V.format(path=tgt2, n=1, shas=c2[:8]), d["reason"])
+
+
+class TestPostToolEntry(Base):
+    def run_post_entry(self, ev, env=None, drop=()):
+        e = base_env(dict(env or {}, CLAUDE_PROJECT_DIR=str(self.src)))
+        for k in drop:
+            e.pop(k, None)
+        return subprocess.run([BASH, str(POST_ENTRY)], input=json.dumps(ev, ensure_ascii=False).encode("utf-8"),
+                              capture_output=True, env=e)
+
+    def test_post_tool_entry_python_missing_notice(self):  # A9
+        p = self.run_post_entry({"session_id": SID, "tool_input": {"command": "git commit -m x"}},
+                                env={"LOCAL_PROPAGATION_PYTHON": str(self.tmp / "no-python")})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(p.stdout.decode("utf-8"))["systemMessage"],
+                         "local-propagation: python が見つからないので、この session の commit を記録していない")
+
+    def test_post_tool_entry_skips_without_commit(self):  # A9
+        self.assertTrue(POST_ENTRY.exists())
+        p = self.run_post_entry({"session_id": SID, "tool_input": {"command": "ls"}},
+                                env={"LOCAL_PROPAGATION_PYTHON": str(self.tmp / "no-python")})
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, b""))
+
+    def test_post_tool_entry_python_nonzero_notice(self):  # A23
+        fake = self.tmp / "fakepy"
+        fake.write_text("#!/bin/sh\nexit 3\n", encoding="utf-8")
+        fake.chmod(0o755)
+        p = self.run_post_entry({"session_id": SID, "tool_input": {"command": "git commit -m x"}},
+                                env={"LOCAL_PROPAGATION_PYTHON": str(fake)})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(p.stdout.decode("utf-8"))["systemMessage"],
+                         "local-propagation: commit の記録が異常終了した（exit 3）")
+
+    def test_post_tool_entry_records_real_git_output_with_japanese_subject(self):  # A18
+        self.write_start(started=T0)
+        git(self.src, "checkout", "-q", "-b", "feature/長い-名前")
+        f = self.src / ".claude" / "skills" / "j.md"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("j\n", encoding="utf-8")
+        git(self.src, "add", "-A")
+        out = git(self.src, "commit", "-m", "日本語の件名")
+        head = git(self.src, "rev-parse", "HEAD")
+        ev = {"session_id": SID, "hook_event_name": "PostToolUse", "tool_name": "Bash",
+              "tool_input": {"command": 'git commit -m "日本語の件名"'}, "tool_response": {"stdout": out}}
+        p = self.run_post_entry(ev, drop=("PYTHONUTF8",))
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, b""), p.stderr)
+        self.assertEqual(self.own_lines(), [head])
 
 # ---------- git の timeout（rev.5 F3） ----------
 SLEEPER = [sys.executable, "-c", "import time; time.sleep(5)"]
@@ -1114,6 +1403,18 @@ class TestHookSessionStart(Base):
         now = time.time()
         os.utime(old, (now - 8 * 86400, now - 8 * 86400))
         os.utime(new, (now - 1 * 86400, now - 1 * 86400))
+        self.hook("session-start")
+        self.assertFalse(old.exists())
+        self.assertTrue(new.exists())
+
+    def test_session_start_prunes_old_commit_records(self):  # A17（rev.7 D4）
+        d = self.src / ".tmp" / "local-propagation"
+        d.mkdir(parents=True)
+        old, new = d / "commits-old.txt", d / "commits-new.txt"
+        for f in (old, new):
+            f.write_text("f" * 40 + "\n", encoding="utf-8")
+        now = time.time()
+        os.utime(old, (now - 8 * 86400, now - 8 * 86400))
         self.hook("session-start")
         self.assertFalse(old.exists())
         self.assertTrue(new.exists())
@@ -1266,7 +1567,7 @@ class TestEntriesRev5(Base):
         self.write_start()
         self.write_targets()
         self.write_state(synced=self.base_commit)
-        commit(self.src, ".claude/skills/x.md", T1)
+        self.own(commit(self.src, ".claude/skills/x.md", T1))   # rev.7: この session の commit
         p = self.run_entry_nopy(STOP_ENTRY, {"session_id": SID, "stop_hook_active": False},
                                 self.fake_path_env())
         self.assertEqual(p.returncode, 0, p.stderr)

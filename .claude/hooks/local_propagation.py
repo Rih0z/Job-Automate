@@ -8,9 +8,13 @@
                                     反映の記録を .claude/local-propagation.json（gitignore）に足す。1 行は source の
                                     commit 1 つだけを判断した記録（rev.6）。基準（床）は動かさない。基準が無い時と
                                     --reset-baseline の時だけ、source（1 つだけ）を床に置き、floor_at を書く
-  hook stop [--root R]                Stop の hook（stdin に hook の入力）。この session の開始後の移植できる要素の
-                                    commit に記録が無ければ {"decision":"block"} を出す
+  hook stop [--root R]                Stop の hook（stdin に hook の入力）。この session が作った移植できる要素の
+                                    commit に記録が無ければ {"decision":"block"} を出す。この session が作っていない
+                                    commit（開始後のもの）は止めずに systemMessage で知らせる（rev.7）
   hook session-start [--root R]       SessionStart の hook。開始時刻を書き、前からある未反映を stdout で知らせる
+  hook post-tool [--root R]           PostToolUse・PostToolUseFailure の hook。この session のツールが実行した commit の
+                                    出力（[<branch> <sha>] の行）から sha を取り、.tmp/local-propagation/commits-<id>.txt
+                                    に足す（rev.7。Stop はここにある commit だけで止める）
 
 --root を省いた時は CLAUDE_PROJECT_DIR、無ければこの script の 2 つ上（hook の案内する命令は --root を書かない）。
 置き場: 設定（local-targets.json・local-propagation.json）は main の作業ツリー（main_root）、
@@ -23,7 +27,15 @@ Python 3.8 以上・標準ライブラリのみ。git 2.31 以上。対象のパ
 移植できる要素の範囲: 定数 PORTABLE の下で、NOT_PORTABLE（このリポジトリ専用の台帳など）を除く。移植先で範囲が
 違う時は、この 2 つの定数を書き換える。
 未反映 = 床（synced）より後の範囲の commit のうち、記録の行（source）が無いもの。別の session の commit も数える。
-設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5。端末ローカル）。
+Stop が止めるのは、そのうち commits-<id>.txt にある（この session が作った）もの。限界（rev.7）: 帰属するのは
+Bash・PowerShell のツールで、コマンドに commit・cherry-pick・revert の語があり、出力に [<branch> <sha>] の行が出た
+commit だけ（-q・出力を捨てたもの・スクリプトや別名の中・rebase・merge は帰属せず知らせになる）。開始時刻の file が
+読める時は、開始時刻より前の committer の時刻の commit を記録しない（GIT_COMMITTER_DATE を過去にした commit や時計の
+ずれでは自分の commit も知らせになる）。別の session の sha が commits-<id>.txt に入ると、その session が record するか
+運用者が判断する（その行を消すか、担当として record する）まで止まる。PostToolUse の入口を登録しないと、Stop は
+知らせるだけになる。
+設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5）と
+.tmp/work/cr102/stage2/stop-attribution/design.md（rev.7。どれも端末ローカル）。
 試験: .claude/hooks/test_local_propagation.py
 """
 import argparse
@@ -67,9 +79,14 @@ RESET_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}
               '--not-applicable "<理由>" --reset-baseline')
 RESET_KEEP_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source {synced} '
                    '--not-applicable "<理由>" --reset-baseline')
-OTHER_SESSION = ("別の session の commit を含みうる。判断していない別の session の commit を代わりに record しない"
-                 "（その session が record するか、この session が終わるまで、1 turn に 1 回止まる）。"
-                 "その session がもう無く、誰も判断しない時は、運用者に判断を求める")
+OWN_ONLY = ("この session が作った commit だけで止める。別の session の commit は代わりに record しない"
+            "（その session が record する。誰も判断しない時は運用者に判断を求める）")
+OTHERS_NOTICE = ("この session が作っていない移植できる要素の commit に反映の記録が無い"
+                 "（止めない。その session が record する。誰も判断しない時は運用者に判断を求める）")
+OTHER_LINE = "  - 別の session の commit（この session では止めない）: {path}: {n} 件（{shas}）"
+COMMIT_WORD_RE = re.compile(r"\b(commit|cherry-pick|revert)\b")
+COMMIT_LINE_RE = re.compile(r"^\[[^\]\n]* ([0-9a-f]{7,40})\]", re.M)
+NOT_RECORDED = "この session の commit を記録できなかった（{why}）。Stop はその commit で止めず、知らせるだけになる"
 MORE = "ほか {n} 件（status で全件）"
 SAME_SEC = "床の行を 1 つに決められない（同じ秒の記録）"
 ONE_SOURCE = "基準を作る record は --source を 1 つにする"
@@ -436,6 +453,83 @@ def read_started(proj, sid):
     return v if isinstance(v, int) else None
 
 
+def commits_file(proj, sid):
+    return Path(proj) / START_DIR / f"commits-{sid}.txt"
+
+
+def read_own(proj, sid):
+    """この session が作った commit の集合（40 桁の行だけ。書きかけ・壊れた行は捨てる）。無い・読めなければ空。"""
+    if not valid_sid(sid):
+        return set()
+    try:
+        text = commits_file(proj, sid).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return set()
+    return {x.strip() for x in text.splitlines() if SHA_RE.fullmatch(x.strip())}
+
+
+def commit_hexes(ev):
+    """ev の tool_response と error の中の文字列から、行頭の [<branch> <hex>] の hex を出た順・重複なしで返す。"""
+    found, seen = [], set()
+
+    def walk(o):
+        if isinstance(o, str):
+            for m in COMMIT_LINE_RE.finditer(o):
+                if m.group(1) not in seen:
+                    seen.add(m.group(1))
+                    found.append(m.group(1))
+        elif isinstance(o, dict):
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for key in ("tool_response", "error"):
+        if key in ev:
+            walk(ev[key])
+    return found
+
+
+def hook_post_tool(root, ev):
+    try:
+        maybe_raise()
+        ti = ev.get("tool_input")
+        cmd = ti.get("command") if isinstance(ti, dict) else None
+        if not isinstance(cmd, str) or not COMMIT_WORD_RE.search(cmd):
+            return None
+        sid = ev.get("session_id")
+        if not valid_sid(sid):
+            return None
+        hexes = commit_hexes(ev)
+        if not hexes:
+            return None
+        proj = Path(root)
+        started = read_started(proj, sid)
+        found = []
+        for h in hexes:
+            sha = resolve(proj, h)
+            if sha is None:
+                continue
+            if started is not None:
+                rc, t = git(proj, "log", "-1", "--format=%ct", sha)
+                if rc != 0 or not t.isdigit() or int(t) < started:
+                    continue
+            found.append(sha)
+        have = read_own(proj, sid)
+        new = [x for x in found if x not in have]
+        if new:
+            f = commits_file(proj, sid)
+            f.parent.mkdir(parents=True, exist_ok=True)
+            with open(f, "a", encoding="utf-8", newline="\n") as fh:
+                fh.write("".join(x + "\n" for x in new))
+        return None
+    except GitTimeout as ex:
+        return {"systemMessage": PREFIX + NOT_RECORDED.format(why=ex)}
+    except Exception as ex:  # PostToolUse の hook でツールの結果を壊さない
+        return {"systemMessage": PREFIX + NOT_RECORDED.format(why=type(ex).__name__)}
+
+
 def hook_stop(root, ev):
     if ev.get("stop_hook_active") is True:
         return None
@@ -448,36 +542,50 @@ def hook_stop(root, ev):
         evaluable = [(p, k) for p, k in targets or [] if k]
         if not evaluable:
             return None
-        started = read_started(proj, ev.get("session_id"))
+        sid = ev.get("session_id")
+        started = read_started(proj, sid)
+        own = read_own(proj, sid)
         state, _serr = load_state(conf)
         corrupt = state is None
-        if started is None:
-            n = 0
-            for _path, key in evaluable:
-                entry = {"log": []} if corrupt else state["targets"].get(key, {"log": []})
-                n += len(candidates(proj, entry, "none" if corrupt else base_state(proj, entry)))
-            if not n:
-                return None
-            return {"systemMessage": f"{PREFIX}開始時刻を確かめられないので、この session の commit を確かめていない"
-                                     f"（未反映の候補 {n} 件）"}
-        lines = []
+        rows, n_all = [], 0
         for path, key in evaluable:
             entry = {"log": []} if corrupt else state["targets"].get(key, {"log": []})
             bs = "none" if corrupt else base_state(proj, entry)
-            hits = decide(candidates(proj, entry, bs), started)
-            if not hits:
-                continue
-            if bs == "broken":
-                lines.append(f"- 対象: {path}: この session の開始後の移植できる要素の commit {len(hits)} 件（{short_list(hits)}）。"
-                             f"基準が壊れている。回復: {reset_hint(proj, entry, path)}")
-            else:
-                hint = BASELINE_HINT if bs == "none" else RECORD_HINT
-                lines.append(f"- 対象: {path}: この session の開始後の移植できる要素の commit {len(hits)} 件"
-                             f"（{short_list(hits)}）に反映の記録が無い。"
-                             f"反映して対象で commit・push してから記録: {hint.format(path=path)}")
-        if not lines:
-            return None
-        head = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OTHER_SESSION + "。"
+            cands = candidates(proj, entry, bs)
+            n_all += len(cands)
+            mine = [x for x, _t in cands if x in own]
+            others = [x for x in decide(cands, started) if x not in own] if started is not None else []
+            rows.append((path, entry, bs, mine, others))
+        if not any(r[3] for r in rows):
+            if started is None:
+                if not n_all:
+                    return None
+                return {"systemMessage": f"{PREFIX}開始時刻を確かめられないので、この session の commit を確かめていない"
+                                         f"（未反映の候補 {n_all} 件）"}
+            notes = []
+            for path, entry, bs, _mine, others in rows:
+                if others:
+                    note = f"- 対象: {path}: {len(others)} 件（{short_list(others)}）"
+                    if bs == "broken":
+                        note += f"。基準が壊れている。回復: {reset_hint(proj, entry, path)}"
+                    notes.append(note)
+            if not notes:
+                return None
+            head = PREFIX + (f"{REL} の記録が壊れている。" if corrupt else "") + OTHERS_NOTICE
+            return {"systemMessage": head + "\n" + "\n".join(notes)}
+        lines = []
+        for path, entry, bs, mine, others in rows:
+            if mine:
+                what = f"- 対象: {path}: この session が作った移植できる要素の commit {len(mine)} 件（{short_list(mine)}）"
+                if bs == "broken":
+                    lines.append(f"{what}。基準が壊れている。回復: {reset_hint(proj, entry, path)}")
+                else:
+                    hint = BASELINE_HINT if bs == "none" else RECORD_HINT
+                    lines.append(f"{what}に反映の記録が無い。反映して対象で commit・push してから記録: "
+                                 f"{hint.format(path=path)}")
+            if others:
+                lines.append(OTHER_LINE.format(path=path, n=len(others), shas=short_list(others)))
+        head = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY + "。"
         if corrupt:
             head = f"{REL} の記録が壊れている（直してから記録する）。" + head
         return {"decision": "block", "reason": head + "\n" + "\n".join(lines)}
@@ -498,7 +606,7 @@ def hook_session_start(root, ev):
             if not f.exists():
                 lt.atomic_write(f, json.dumps({"started_at": int(time.time())}) + "\n")
             now = time.time()
-            for old in d.glob("session-*.json"):
+            for old in [*d.glob("session-*.json"), *d.glob("commits-*.txt")]:
                 try:
                     if now - old.stat().st_mtime > PRUNE_SEC:
                         old.unlink()
@@ -560,7 +668,7 @@ def main(argv=None):
     rc.add_argument("--reset-baseline", action="store_true")
     rc.add_argument("--root", default=None)
     hk = sub.add_parser("hook")
-    hk.add_argument("kind", choices=["stop", "session-start"])
+    hk.add_argument("kind", choices=["stop", "session-start", "post-tool"])
     hk.add_argument("--root", default=None)
     a = ap.parse_args(argv)
     if a.root is None:
@@ -568,8 +676,8 @@ def main(argv=None):
 
     if a.cmd == "hook":
         ev = read_event()
-        if a.kind == "stop":
-            out = hook_stop(a.root, ev)
+        if a.kind in ("stop", "post-tool"):
+            out = (hook_stop if a.kind == "stop" else hook_post_tool)(a.root, ev)
             if out:
                 print(json.dumps(out, ensure_ascii=False))
         else:
