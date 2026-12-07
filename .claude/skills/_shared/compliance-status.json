@@ -3069,6 +3069,467 @@
           "note": "architecture-diagram-docs の不備の戻しを引き取って直す"
         }
       ]
+    },
+    {
+      "id": "CR-121",
+      "date": "2026-12-07",
+      "finding": "CR-120 の architecture-diagram-docs 2.7.3 の直し（雛形の矢印のラベル・.thr の実線・読み手テストの記録の参照・試験の email）が、端末ローカルの対象 T1 に入っていない。T1 の同じ skill は 4 ファイルとも移植元と中身が違う。利用者は T1 の生成した HTML（claude.html 等）を常に最新に保ちたい。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "T1 の architecture-diagram-docs の 4 ファイル（SKILL.md・templates 2 本・scripts/test_check_diagram_html.py）に CR-120 の 4 点が入ったことを、grep（.thr に dasharray が無い・「8-3 の記録」が 0 件・@example が 0 件）とラベルの走査で確かめる",
+        "T1 固有の変更が消えていないことを、取り込み前後の diff で確かめる",
+        "T1 の決まりのレビュー（2 本以上、HIGH 0）が通り、T1 の claude.html・claude.en.html が generate_claude_html.py --check で in sync",
+        "T1 の origin に入ったことを merge-base --is-ancestor で確かめ、local_propagation.py record で T1 の dd4f6e2 を記録する"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-120",
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-102"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 82,
+      "note": "2026-12-07 起票。利用者の指示で着手する。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-122",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: hooks/session-start-local-propagation.sh・stop-local-propagation-gate.sh。登録を保留した hook 2 本（settings.json に無い）。外すか、CR-102 の手順が決まった時に登録するか。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
+        "外す・統合する・残すのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで削除しない）",
+        "外す・統合する時は、参照（README・docs の入口・provenance.json・索引）を全て直し、skill_review_gate と provenance-check が通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-102"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 83,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-123",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: review-skill/scripts/skill_review_githook.py・.claude/hooks/test_skill_review_githook.py・.githooks/。core.hooksPath を設定しない（KH-0019）ので使われない git の hook 一式。外すか残すか。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
+        "外す・統合する・残すのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで削除しない）",
+        "外す・統合する時は、参照（README・docs の入口・provenance.json・索引）を全て直し、skill_review_gate と provenance-check が通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-91"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 84,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-124",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: skill multi-tenant-template-injector。手動専用で呼び出し元が 0、保守の commit だけ。外すか残すか。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
+        "外す・統合する・残すのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで削除しない）",
+        "外す・統合する時は、参照（README・docs の入口・provenance.json・索引）を全て直し、skill_review_gate と provenance-check が通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-69"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 85,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-125",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: skill blind-eval-harness。手動専用で呼び出し元が 0。外すか残すか。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
+        "外す・統合する・残すのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで削除しない）",
+        "外す・統合する時は、参照（README・docs の入口・provenance.json・索引）を全て直し、skill_review_gate と provenance-check が通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-113"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 86,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-126",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: skill staged-investigation-workflow。呼び出し元も文書の言及も 0。外すか残すか。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
+        "外す・統合する・残すのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで削除しない）",
+        "外す・統合する時は、参照（README・docs の入口・provenance.json・索引）を全て直し、skill_review_gate と provenance-check が通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-112"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 87,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-127",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: skill model-cost-optimization-routing。.claude/model-selection.json（KH-0004）が正本で、この skill は参照しない（重複）。外すか、正本を参照する形に直すか。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
+        "外す・統合する・残すのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで削除しない）",
+        "外す・統合する時は、参照（README・docs の入口・provenance.json・索引）を全て直し、skill_review_gate と provenance-check が通る"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-41"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 88,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-128",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: TDD の 3 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 89,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-129",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: skill の公式準拠の審査の 4 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 90,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-130",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: 実装の採点の 3 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 91,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-131",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: 日本語の AI 臭の 3 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 92,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-132",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: スライドの作成・採点の 2 系統。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 93,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-133",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: ニュース調査の 3 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 94,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-134",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: 企画の採点の 4 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 95,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-135",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: UI デザインの 2 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 96,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-136",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: 調査の確定前検査の 2 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 97,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-137",
+      "date": "2026-12-07",
+      "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: サーバーの 2 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
+      "principles": [],
+      "severity": "Low",
+      "status": "backlog",
+      "priority": "P3",
+      "acceptance": [
+        "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
+        "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-107",
+        ".claude/skills/_shared/compliance-status.json#CR-68"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 98,
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "requests": [
+        {
+          "date": "2026-12-07",
+          "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
     }
   ],
   "audit_log": [
