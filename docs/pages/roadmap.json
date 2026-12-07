@@ -878,15 +878,6 @@
               "7",
               "",
               "<code>CR-102</code>・<code>CR-99</code>"
-            ],
-            [
-              "82",
-              "<code>CR-120</code>",
-              "architecture-diagram-docs の雛形の矢印のラベル・閾値の線の線種・記録の置き場の参照・試験のメール形の値を直し、直した commit を端末ローカルの対象へ返す",
-              "<code>P2</code>",
-              "2",
-              "",
-              "<code>CR-78</code>・<code>CR-107</code>"
             ]
           ]
         },

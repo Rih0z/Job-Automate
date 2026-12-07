@@ -3045,7 +3045,7 @@
       "finding": "architecture-diagram-docs 2.7.2 の不備 3 点（端末ローカルの対象から戻された指摘）: (1) templates/concept_diagram.html の矢印（svg .e）の一部にラベルが無く DOC-25 に反する (2) concept_diagram.html の閾値の線 .thr が点線で、凡例の「点線 = 未確認・推定・想定」と意味が食い違う (3) 手順 1-4・8-7・文書の組の 4 が「手順 8-3 の記録と同じ file」を指すが、8-3 は記録の file を定めていない。あわせて scripts/test_check_diagram_html.py:433 の試験用の user.email がメール形で、対象の機微情報の検査に止まる。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "雛形 2 本の全ての svg .e の線にラベルの text がある（「使う」だけでない）ことを、各 path の同じ行か次の行に text があるかの走査で確かめる",
@@ -3061,7 +3061,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 82,
-      "note": "2026-12-07 起票。CR-78 の担当の session が終了していたため、利用者の指示でこの session が引き取った。試験の件数の古い記述は 2.7.2 には無く、指摘元が取り下げた。 2026-12-07 直した（2.7.3）: 雛形 2 本のラベルの無い矢印 6 本にラベル（ブラウザの bbox で箱・文字との重なり 0 を確認）、.thr を実線、SKILL.md の「手順 8-3 の記録」3 か所を読み手テストの記録（前提の節）に置き換え 8-3 に記録への書き込みを足した、試験の user.email を test-user に。計画 .tmp/plans/cr-120-arch-diagram-fixes.md は別エージェントで PASS（HIGH 0）。試験 155 件・35 件 OK、雛形の検査 exit 0、review-skill 90 PASS。残りの low の指摘（「省く」と雛形の「省略: 理由」の表現、ラベル「（例）呼ぶ」と線の距離、TSV の目次）は直さない。範囲外の閾値の文字の重なりは discovery log。",
+      "note": "2026-12-07 起票。CR-78 の担当の session が終了していたため、利用者の指示でこの session が引き取った。試験の件数の古い記述は 2.7.2 には無く、指摘元が取り下げた。 2026-12-07 直した（2.7.3）: 雛形 2 本のラベルの無い矢印 6 本にラベル（ブラウザの bbox で箱・文字との重なり 0 を確認）、.thr を実線、SKILL.md の「手順 8-3 の記録」3 か所を読み手テストの記録（前提の節）に置き換え 8-3 に記録への書き込みを足した、試験の user.email を test-user に。計画 .tmp/plans/cr-120-arch-diagram-fixes.md は別エージェントで PASS（HIGH 0）。試験 155 件・35 件 OK、雛形の検査 exit 0、review-skill 90 PASS。残りの low の指摘（「省く」と雛形の「省略: 理由」の表現、ラベル「（例）呼ぶ」と線の距離、TSV の目次）は直さない。範囲外の閾値の文字の重なりは discovery log。 2026-12-07 dd4f6e2 で push し、hash を端末ローカルの対象の session に送った（対象側の取り込みは対象の session が行う）。",
       "requests": [
         {
           "date": "2026-12-07",
