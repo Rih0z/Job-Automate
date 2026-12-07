@@ -61,7 +61,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s1" data-portal-subpanel>
 <h3>1. 目的</h3>
 <p>文章と表だけの設計文書では、読み手が部品のつながりやデータの順序を頭の中で組み立てるしかなく、仕組みの違いや設計の判断を追えません。一方、図を足すだけでは、題も凡例も矢印のラベルも無い「箱と線」になりがちです。このキットは次の 3 点でそれを防ぎます。</p>
-<ul><li><strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件 143 項目を、Google Tech Writing・<a href="#g-e4666a670f">C4</a> model・arc42・<a href="#g-d121dbfb8b">ADR</a>・<a href="#g-a7ab22daac">W3C</a>（<a href="#g-0c7f4a65d3">WCAG</a>）・OpenSSF・Anthropic・OpenAI・Google の公開資料と <a href="index.html#g-34b33e00b1">skill</a>、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の <a href="index.html#g-34b33e00b1">skill</a> から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>must_pass</code>）と推奨を分け、判定のしかたも書いてある</li><li><strong>描く前に問いを決める</strong>: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める</li><li><strong>機械の検査と、別エージェントの確認</strong>: <code>HTML</code> の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかと事実の照合は別のエージェントが確かめる</li></ul>
+<ul><li><strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件 143 項目を、Google Tech Writing・<a href="#g-e4666a670f">C4</a> model・arc42・<a href="#g-d121dbfb8b">ADR</a>・<a href="#g-a7ab22daac">W3C</a>（<a href="#g-0c7f4a65d3">WCAG</a>）・OpenSSF・Anthropic・OpenAI・Google の公開資料と <a href="index.html#g-34b33e00b1">skill</a>、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の <a href="index.html#g-34b33e00b1">skill</a> から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>must_pass</code>）と推奨を分け、判定のしかたも書いてある</li><li><strong>描く前に問いを決める</strong>: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める</li><li><strong>機械の検査と、別エージェントの確認</strong>: <code>HTML</code> の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかは、リポジトリの外の一時フォルダで起動した制限付きの <code>claude -p</code>（文脈を持たない読み手）が確かめ、事実の照合は別のエージェントが確かめる</li></ul>
 </section>
 <section id="sec-s2" data-portal-subpanel>
 <h3>2. 入っているもの</h3>
@@ -80,7 +80,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 
 - 概要文書・構成図・データフロー図・フローチャート・設計の決定は `architecture-diagram-docs` skill の手順で作る（観点の正本は同 skill の criteria/doc-practices.json）
 - 描く前に、その文書で答える問いを 1 文で決め、読み手テストの問いと正答を作る人とは別のエージェントに作らせて残す
-- 図の HTML は check_diagram_html.py を通し、読み手テスト（文脈を持たない別のエージェントが図だけで答える）と事実の照合（別のエージェント）を経てから確定する
+- 図の HTML は check_diagram_html.py を通し、読み手テスト（リポジトリの外で起動した制限付きの `claude -p` が、図だけで答える）と事実の照合（別のエージェント）を経てから確定する
 - 図が引くコードを変えたら、同じ commit で図も直す
 - repo に要る文書の組は、repo の `.claude/doc-tier.json`（T1〜T3）で宣言した段で決める。宣言が無ければ推測せず利用者に聞く</code></pre>
 </section>

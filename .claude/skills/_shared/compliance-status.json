@@ -3577,7 +3577,7 @@
       "finding": "architecture-diagram-docs の手順 8-3 の図の読み手テストは Agent ツールの subagent で起動するが、subagent にはリポジトリの CLAUDE.md などが読み込まれるので、文脈を持たない読み手にならない。readable-tech-docs の手順 6(a) は制限付きの claude -p で分離しており、2 つの skill で読み手の分離の強さが違う。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "architecture-diagram-docs の手順 8-3 が、読み手を制限付きの claude -p（_shared/review-snapshot-reader.md）で起動する形になり、読み込まれた指示を記録する欄があり、review-skill の PASS の記録がある",
@@ -3587,8 +3587,8 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 99,
-      "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の作業中に、readable-tech-docs と分離の強さを比べて気づいた。"
+      "plan_rank": null,
+      "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の作業中に、readable-tech-docs と分離の強さを比べて気づいた。 2026-12-07: architecture-diagram-docs 2.9.0 で手順 8-3 の読み手を、リポジトリの外の一時ディレクトリで起動する制限付きの claude -p にした（_shared/review-snapshot-reader.md を参照。読み込まれた指示を記録に書く・推測の答えは外れ・未完了の扱い・一時ディレクトリの削除）。docs/pages/architecture-doc-kit.json の説明も合わせた。review-skill 91 点 PASS（.claude/review-history/skill-review/architecture-diagram-docs/20261207T142706Z-efbd92a5.json）。low の指摘 4 件（cp の事前承認が広い、版の注記など）は任意で残す。"
     },
     {
       "id": "CR-140",
@@ -3606,7 +3606,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 100,
+      "plan_rank": 99,
       "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の段 2 の実地の読み手テストで見つかった。"
     },
     {
@@ -3615,7 +3615,7 @@
       "finding": "review-blog の SKILL.md（手順 2a と採点の依頼）は、Phase 4b を行えなかった時に 4-gate を「未判定（Phase 4b 未実施）」と報告させるが、出力の正本 references/output-format.md の 4-gate の選択肢は「トリガー語なし（N/A）／公式反論検索済みで両論併記済み／違反あり（判定 D 固定）」の 3 つだけで、未判定の状態と、その時の総合判定（S〜D）の扱いが無い。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "references/output-format.md の 4-gate の選択肢に未判定（Phase 4b 未実施）があり、その時の総合判定の扱いが書かれ、SKILL.md の記述と食い違わず、review-skill の PASS の記録がある"
@@ -3624,8 +3624,8 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 101,
-      "note": "2026-12-07 起票（session cae05ca3）。CR-138 で review-blog の description を直した時の review-skill の再レビュー（93 点 PASS）の medium の指摘。今回の差分の前からある。"
+      "plan_rank": null,
+      "note": "2026-12-07 起票（session cae05ca3）。CR-138 で review-blog の description を直した時の review-skill の再レビュー（93 点 PASS）の medium の指摘。今回の差分の前からある。 2026-12-07: review-blog 1.7.0 で references/output-format.md の 4-gate に「未判定（Phase 4b 未実施）」を足し、その時の判定は「（暫定。4-gate 未判定）」と書いて確定の判定として扱わない（公開の可否に使わない）と決めた。SKILL.md の手順 2a から参照。review-skill 93 点 PASS（.claude/review-history/skill-review/review-blog/20261207T142512Z-fd2bcd99.json）。low の指摘 5 件（発動なしとトリガー語なしの表記の不一致など）は任意で残す。"
     }
   ],
   "audit_log": [
