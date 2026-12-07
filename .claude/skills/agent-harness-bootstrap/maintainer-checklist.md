@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-07 (1.8.21): hooks-reference.md の local-propagation の Stop の説明と限界を、帰属を確かめられない commit の知らせの文（local_propagation.py rev.7.4）と、開始時刻より前の commit は止めも知らせもしない事実に合わせた。ledger-gate の行に「検査の python が途中で落ちた時」、handoff-knowhow の Stop の行に評価できない時の振る舞いを足し、冒頭の SKILL.md の節の名前を今の「本スキル独自の運用ノウハウ（索引）」に直した。provenance.json の local-propagation の summary と history を合わせた（CR-102）。
 - 2026-12-07 (1.8.20): 要素 local-propagation に PostToolUse・PostToolUseFailure の入口 post-tool-local-propagation.sh を足し（files[]・applies_to・summary・note・history）、hooks-reference.md・step8-step9-output-and-verify.md を、Stop がこの session の作った commit だけで止め、他の commit は知らせる形（local_propagation.py rev.7、CR-102 段 2・監査の major）に合わせた。あわせて、94f6962 で新設されて台帳に無かった table-message-design を要素 skill-table-message-design（author-preference）として登録した（provenance-check の C6 の FAIL を解消）。
 - 2026-12-07 (1.8.19): 要素 local-propagation の summary・note と hooks-reference.md・step8-step9-output-and-verify.md を、local_propagation.py の rev.6（記録の 1 行は commit 1 つの判断で基準を動かさない・基準より前の commit も後から記録できる・`--source` を繰り返せる・移植しない台帳を除く定数 NOT_PORTABLE・壊れの理由に応じた回復の案内）に合わせた（CR-102 段 2）。files[] は変わらない。
 - 2026-12-06 (1.8.18): 由来台帳に要素 doc-hygiene（author-preference。文書の読み手の分類 .claude/doc-audience.json、検査 .claude/hooks/doc_hygiene.py、commit の前の hook .claude/hooks/pre-git-doc-hygiene-gate.sh、CLAUDE.md の KH-0024 の行）を足した。既定で非採用なので template.md と既定の選択は変わらない（CR-111）。

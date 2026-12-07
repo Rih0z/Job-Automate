@@ -14,7 +14,8 @@
 #   - どちらかがあれば {"decision":"block","reason":...} を出す。
 # 限界: 同じ repo で並行する session の受領は時刻でしか分けられないので、別 session の受領が混じることがある。
 #   block は 1 回だけなので、混じった時は Claude が「自分の受領でない」と判断して終われる（hooks-reference.md に記載）。
-#   python が見つからない時は評価できない旨を systemMessage で出して通す。
+#   python が見つからない時・検査の python が異常終了した時は、評価できない旨を systemMessage で出して通す。
+# 入力: Stop の hook の JSON を stdin で受け、python にも stdin で渡す（argv だと長い入力で溢れ、黙って通るため）。
 # データの置き場（repo のルート）: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 
 set -uo pipefail

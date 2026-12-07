@@ -2556,7 +2556,7 @@
       "id": "local-propagation",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "端末ローカルの対象への反映: 移植できる要素（.claude/skills・hooks・agents）を変えた commit を、local-targets の各対象（git のルートごと）へ反映したか（または当てはまらないか）を gitignore した .claude/local-propagation.json に記録する（local_propagation.py record）。記録の 1 行は、その commit 1 つを判断した記録で、記録は基準（床）を動かさない（別の session の未判断の commit を判断済みにしない。基準より前の commit も後から記録できる）。範囲から、このリポジトリ専用の台帳（定数 NOT_PORTABLE）を除く。PostToolUse・PostToolUseFailure の hook が、この session のツールが実行した commit の sha を session ごとに記録し、Stop の hook が、この session が作った該当 commit に記録が無ければ 1 turn に 1 回止め（この session が作っていない開始後の commit は止めずに知らせる）、SessionStart の hook が開始時刻を書いて前からある未反映・基準の無い対象・壊れた基準を知らせる。commit の gate にはしない（別の session の commit を止めない）。",
+      "summary": "端末ローカルの対象への反映: 移植できる要素（.claude/skills・hooks・agents）を変えた commit を、local-targets の各対象（git のルートごと）へ反映したか（または当てはまらないか）を gitignore した .claude/local-propagation.json に記録する（local_propagation.py record）。記録の 1 行は、その commit 1 つを判断した記録で、記録は基準（床）を動かさない（別の session の未判断の commit を判断済みにしない。基準より前の commit も後から記録できる）。範囲から、このリポジトリ専用の台帳（定数 NOT_PORTABLE）を除く。PostToolUse・PostToolUseFailure の hook が、この session のツールが実行した commit の sha を session ごとに記録し、Stop の hook が、この session が作った該当 commit に記録が無ければ 1 turn に 1 回止め（この session が作ったと確かめられない開始後の commit は止めずに知らせ、自分の物なら record するよう案内する）、SessionStart の hook が開始時刻を書いて前からある未反映・基準の無い対象・壊れた基準を知らせる。commit の gate にはしない（別の session の commit を止めない）。",
       "applies_to": [
         ".claude/hooks/local_propagation.py（CLI: status・record・hook stop・hook session-start・hook post-tool）",
         ".claude/hooks/stop-local-propagation-gate.sh（Stop の入口）・session-start-local-propagation.sh（SessionStart の入口）・post-tool-local-propagation.sh（PostToolUse と PostToolUseFailure の入口）",
@@ -2577,7 +2577,7 @@
         "claude-md-upload-policy"
       ],
       "note": "local-targets を選んだ移植先で、改善を自分の端末の別のリポジトリへも届けたい時に選ぶ。files[] は同じ相対パスへコピーし、settings.json の Stop と SessionStart に入口を 1 つずつ、PostToolUse と PostToolUseFailure（matcher Bash|PowerShell）に post-tool-local-propagation.sh を登録する（どれも timeout 60。PostToolUse の入口を登録しないと Stop は知らせるだけになる）。.gitignore に .claude/local-propagation.json と .tmp/local-propagation/（開始時刻とこの session の commit の記録。.tmp/ 全体を無視していれば不要）を足す。移植できる要素の範囲は local_propagation.py の定数 PORTABLE と、除外の NOT_PORTABLE（移植元の repo-specific な台帳 4 file）で変える。local-targets.json が無い端末では何もしない。",
-      "history": "2026-12-02: 新設（CR-102・KH-0021）。2026-12-07: Stop は、この session が作った commit（PostToolUse の入口が記録する）だけで止める形にした（rev.7。監査の major: 別の session の commit で止まり続ける）。",
+      "history": "2026-12-02: 新設（CR-102・KH-0021）。2026-12-07: Stop は、この session が作った commit（PostToolUse の入口が記録する）だけで止める形にした（rev.7。監査の major: 別の session の commit で止まり続ける）。2026-12-07: 知らせと止める時の文を「この session が作ったと確かめられない」に直した（rev.7.4。-q などの自分の commit を別の session の担当と言わないため）。",
       "target_contract": {
         "when_selected": [
           {
