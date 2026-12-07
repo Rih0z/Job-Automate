@@ -3095,7 +3095,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 82,
-      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。",
+      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。 2026-12-07（CR-138 の段 4）: T1 の architecture-diagram-docs に、移植元に有って T1 に無い file（criteria/doc-practices.json・scripts/check_doc_practices.py・その試験）だけを足した。T1 の古い SKILL.md は観点 JSON を読まないので、T1 の判定は変わらない。違う中身の SKILL.md・check_diagram_html.py などは、この課題で扱う。",
       "requests": [
         {
           "at": "2026-12-07",
@@ -3545,7 +3545,7 @@
       "finding": "技術文書（記事・報告書・説明文書）を、人が読んで本質を理解できる形で作り・確かめ・レビューする通しの仕組みが無い。表は table-message-design、図は architecture-diagram-docs、文体は stop-ai-slop-jp と部品ごとにはあるが、(1) 書く前に読み手・問い・核心の 1 文・「だから何か」を決める手順、(2) 伝えたい内容の型から表・グラフ・図・文のどれにするかを選ぶ手順（グラフはどの skill の範囲にも入っていない）、(3) 要約を先頭に置き、問い→方法→数字つきの結論→意味の順で書き、本文を直したら要約を読み直す決まり、(4) 文書全体の読み手テスト（文脈を持たない別エージェントが文書だけを読んで核心を言い直し、先に固めた問いに答える。今は図だけにある）が無い。端末ローカルの対象では、記事ごとに利用者の指摘を受けて要約・図表の規則を 1 つずつ足しており、症状ごとの規則が増え続けていた。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "書く前の設計（読み手・問い・核心の 1 文・だから何か・要点）、図表の選び方、要約の決まり、文書全体の読み手テスト、レビューの観点が、skill の手順と出典つきの観点 JSON にあり、review-skill の PASS の記録がある",
@@ -3558,8 +3558,8 @@
         ".claude/skills/_shared/compliance-status.json#CR-79"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 99,
-      "note": "2026-12-07 起票（session cae05ca3）。計画は .tmp/plans/cr-138-reader-first-docs.md（端末ローカル）。 2026-12-07: 計画 rev.3 が別エージェントの審査で PASS。段 1（readable-tech-docs 1.0.0・doc-practices の DOC-152〜160・check_doc_practices.py の origin に government）と段 2（実地の読み手テスト。記録 .claude/review-history/reader-test/20261207-article-html-kit.json、文書の要約が核心を伝えず fail。手順の不備 1 件を直した）を終えた。KH-0026 を登録。 2026-12-07: 出典の確かめ（別エージェント）で、要約の順を「問い → 数字つきの結論 → 方法 → 意味」に直した（finding の「問い→方法→数字つきの結論→意味」は起票の時の案で、出典の『結論を先に・背景は後に』と逆だったため。DOC-153 と readable-tech-docs の手順 3）。DOC-154 の check を人の読み手でも通るように、DOC-155・158・159 の adaptation・rationale を出典の事実に合わせた。discovery-log の drain で CR-139・CR-140・CR-141 を起票。",
+      "plan_rank": null,
+      "note": "2026-12-07 起票（session cae05ca3）。計画は .tmp/plans/cr-138-reader-first-docs.md（端末ローカル）。 2026-12-07: 計画 rev.3 が別エージェントの審査で PASS。段 1（readable-tech-docs 1.0.0・doc-practices の DOC-152〜160・check_doc_practices.py の origin に government）と段 2（実地の読み手テスト。記録 .claude/review-history/reader-test/20261207-article-html-kit.json、文書の要約が核心を伝えず fail。手順の不備 1 件を直した）を終えた。KH-0026 を登録。 2026-12-07: 出典の確かめ（別エージェント）で、要約の順を「問い → 数字つきの結論 → 方法 → 意味」に直した（finding の「問い→方法→数字つきの結論→意味」は起票の時の案で、出典の『結論を先に・背景は後に』と逆だったため。DOC-153 と readable-tech-docs の手順 3）。DOC-154 の check を人の読み手でも通るように、DOC-155・158・159 の adaptation・rationale を出典の事実に合わせた。discovery-log の drain で CR-139・CR-140・CR-141 を起票。 2026-12-07: 段 4 を終えた。T1 に readable-tech-docs・table-message-design と、architecture-diagram-docs の観点 JSON・検査器・試験を足しただけで入れ（SKILL.md と check_diagram_html.py の差は CR-121 に残す）、harness-selection に 2 要素を記録して push（local_propagation.py record 済み）。T1 の下の追跡外の文書の場所（T1 の下の記事のフォルダ）に 2 つの skill と依存の file を写し、記事の作成とレビューの skill に対の規則 RT.1 と KH を足し、対象の試験 5 本と knowhow の検査が通り、そこから起動した claude -p の skill の一覧に 2 つが出ることを確かめた。T3 は当てはまらないと理由つきで記録。合格の条件 3 つを満たしたので done。",
       "requests": [
         {
           "at": "2026-12-07",
@@ -3587,7 +3587,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 100,
+      "plan_rank": 99,
       "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の作業中に、readable-tech-docs と分離の強さを比べて気づいた。"
     },
     {
@@ -3606,7 +3606,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 101,
+      "plan_rank": 100,
       "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の段 2 の実地の読み手テストで見つかった。"
     },
     {
@@ -3624,7 +3624,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 102,
+      "plan_rank": 101,
       "note": "2026-12-07 起票（session cae05ca3）。CR-138 で review-blog の description を直した時の review-skill の再レビュー（93 点 PASS）の medium の指摘。今回の差分の前からある。"
     }
   ],
