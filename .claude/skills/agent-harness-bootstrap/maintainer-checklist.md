@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-07 (1.8.23): hooks-reference.md の local-propagation の Stop の説明と限界、provenance.json の summary を直した。止めない時の systemMessage は利用者に表示されるだけで Claude の context に入らず、Claude には次の SessionStart の知らせで届く。帰属しない形の自分の commit は、エージェントが status を見て record する。:172 の「後」を実装（>=）に合わせて「以後」にした（CR-102 段 2、監査の major）。
 - 2026-12-07 (1.8.22): 由来台帳に要素 skill-readable-tech-docs（domain-prompt。技術文書を、書く前に核心を決め、文脈を持たない読み手で確かめる skill。depends_on architecture-doc-kit、soft_depends_on skill-table-message-design）を足した。既定で非採用。既に選択記録（.claude/harness-selection.json）を持つ移植先は、C11 の全要素の網羅でこの要素が欠けて FAIL するので、次の再同期で selected: false の行を足す（CR-138）。
 - 2026-12-07 (1.8.21): hooks-reference.md の local-propagation の Stop の説明と限界を、帰属を確かめられない commit の知らせの文（local_propagation.py rev.7.4）と、開始時刻より前の commit は止めも知らせもしない事実に合わせた。ledger-gate の行に「検査の python が途中で落ちた時」、handoff-knowhow の Stop の行に評価できない時の振る舞いを足し、冒頭の SKILL.md の節の名前を今の「本スキル独自の運用ノウハウ（索引）」に直した。provenance.json の local-propagation の summary と history を合わせた（CR-102）。
 - 2026-12-07 (1.8.20): 要素 local-propagation に PostToolUse・PostToolUseFailure の入口 post-tool-local-propagation.sh を足し（files[]・applies_to・summary・note・history）、hooks-reference.md・step8-step9-output-and-verify.md を、Stop がこの session の作った commit だけで止め、他の commit は知らせる形（local_propagation.py rev.7、CR-102 段 2・監査の major）に合わせた。あわせて、94f6962 で新設されて台帳に無かった table-message-design を要素 skill-table-message-design（author-preference）として登録した（provenance-check の C6 の FAIL を解消）。
