@@ -7,6 +7,8 @@
 .tmp/work/cr102/stage2/stop-attribution/design.md rev.7 のテスト戦略（PostToolUse の入口でこの session の commit を
 記録し、Stop はその commit だけで止める。試験 A*）と、.tmp/work/cr102/stage2/register-hooks/plan.md §3 rev.7.4 の
 テスト戦略（帰属を確かめられない commit の知らせと止める時の文。試験 A27・A28）。入口は 3 本（Stop・SessionStart・PostToolUse）。
+さらに .tmp/work/cr102/stage2/transcript-recovery/design.md rev.7.5 のテスト戦略（中断された PostToolUse の記録を
+Stop で transcript から拾い直す。試験 P1〜P11・T1〜T16。transcript は試験の中で合成した物だけ）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -1607,6 +1609,311 @@ class TestEntriesRev5(Base):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(json.loads(p.stdout)["decision"], "block")
 
+
+# ---------- rev.7.5: Stop で transcript から拾い直す ----------
+CMT = "git " + "commit -m x"   # 試験の中のコマンドの文字（PreToolUse の hook がこのファイルを書く時の文字を拾わないよう分けて書く）
+
+
+def tx_pair(uid, name, command, content, is_error=False):
+    """合成した transcript の 2 行（tool_use の行と tool_result の行）。"""
+    use = {"type": "assistant", "message": {"role": "assistant", "content": [
+        {"type": "tool_use", "id": uid, "name": name, "input": {"command": command}}]}}
+    res = {"type": "user", "message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": uid, "content": content, "is_error": is_error}]}}
+    return [json.dumps(use, ensure_ascii=False), json.dumps(res, ensure_ascii=False)]
+
+
+def tx_commit(uid, hexes, subject="x", name="Bash", command=CMT):
+    return tx_pair(uid, name, command, "".join(f"[main {h}] {subject}\n 1 file changed\n" for h in hexes))
+
+
+class TestTranscriptHexes(unittest.TestCase):
+    def setUp(self):
+        import local_propagation as lp
+        self.lp = lp
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_lines_pick_hex_from_bash_commit_result(self):  # P1
+        self.assertEqual(self.lp.transcript_hexes_from_lines(tx_commit("u1", ["abc1234"])), ["abc1234"])
+
+    def test_lines_pick_from_list_content_and_powershell(self):  # P2
+        lines = tx_pair("u1", "PowerShell", CMT, [{"type": "text", "text": "[main abc1234] x"}])
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), ["abc1234"])
+
+    def test_lines_pick_from_error_result(self):  # P3
+        lines = tx_pair("u1", "Bash", CMT + " && git push",
+                        "Exit code 1\n[main abc1234] x\n 1 file changed\nerror: failed to push", is_error=True)
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), ["abc1234"])
+
+    def test_lines_ignore_non_shell_tool(self):  # P4
+        lines = tx_pair("u1", "Read", CMT, "[main abc1234] x")
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), [])
+
+    def test_lines_ignore_command_without_commit_word(self):  # P5
+        lines = tx_pair("u1", "Bash", "cat log.txt", "[main abc1234] x")
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), [])
+
+    def test_lines_skip_broken_and_foreign_lines(self):  # P6
+        use, res = tx_commit("u1", ["abc1234"])
+        foreign = json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "zz", "content": "[main def5678] y"}]}})
+        # どの壊れた行も "tool_use" か "tool_result" の印を含み、解析の前の絞り込みを通って解析・形の確かめまで届く
+        lines = [use, '{"type": "tool_use",', '["tool_use"]', json.dumps({"message": {"content": {"type": "tool_result"}}}),
+                 json.dumps({"type": "tool_use"}), json.dumps({"message": {"content": ["tool_use", 3]}}), foreign, res]
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), ["abc1234"])
+
+    def test_lines_dedupe_by_last_occurrence(self):  # P7
+        lines = tx_commit("u1", ["aaaaaaa"]) + tx_commit("u2", ["bbbbbbb"]) + tx_commit("u3", ["aaaaaaa"])
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), ["bbbbbbb", "aaaaaaa"])
+
+    def test_reader_tolerates_invalid_utf8(self):  # P8
+        f = self.tmp / "t.jsonl"
+        body = "\n".join(tx_commit("u1", ["abc1234"], subject="日本語の件名")) + "\n"
+        f.write_bytes(b'\xff\xfe{"type": "tool_use"}\xff\n' + body.encode("utf-8"))   # 印を含む不正なバイト列の行
+        self.assertEqual(self.lp.transcript_hexes(str(f), self.lp._now() + 60), ["abc1234"])
+
+    def test_reader_returns_partial_on_oserror(self):  # P9
+        lines = [x + "\n" for x in tx_commit("u1", ["abc1234"])]
+
+        class Broken:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def __iter__(self):
+                yield from lines
+                raise OSError("disk")
+
+        f = self.tmp / "t.jsonl"
+        f.write_text("x", encoding="utf-8")
+        with mock.patch.object(self.lp, "open", return_value=Broken(), create=True):
+            got = self.lp.transcript_hexes(str(f), self.lp._now() + 60)
+        self.assertEqual(got, ["abc1234"])
+
+    def test_reader_missing_path_or_non_string(self):  # P10
+        for path in (str(self.tmp / "none.jsonl"), None, 3):
+            with self.subTest(path=path):
+                self.assertEqual(self.lp.transcript_hexes(path, self.lp._now() + 60), [])
+
+    def test_reader_stops_at_deadline(self):  # P11
+        f = self.tmp / "t.jsonl"
+        f.write_text("\n".join(tx_commit("u1", ["abc1234"])) + "\n", encoding="utf-8")
+        self.assertEqual(self.lp.transcript_hexes(str(f), self.lp._now() - 1), [])
+
+
+class TestTranscriptRecovery(Base):
+    def setUp(self):
+        super().setUp()
+        import local_propagation as lp
+        self.lp = lp
+        self.write_start()
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+
+    def transcript(self, lines):
+        f = self.tmp / f"tx-{uuid.uuid4().hex}.jsonl"
+        f.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return str(f)
+
+    def stop(self, transcript=AUTO):
+        ev = {"session_id": SID, "hook_event_name": "Stop", "stop_hook_active": False}
+        if transcript is not AUTO:
+            ev["transcript_path"] = transcript
+        return self.run_cli("hook", "stop", stdin=json.dumps(ev, ensure_ascii=False))
+
+    def stop_inproc(self, transcript):
+        return self.lp.hook_stop(str(self.src), {"session_id": SID, "stop_hook_active": False,
+                                                  "transcript_path": transcript})
+
+    def expected_block(self, c):
+        return (BLOCK_HEAD_V +
+                f"- 対象: {self.tgt}: この session が作った移植できる要素の commit 1 件（{c[:8]}）に反映の記録が無い。"
+                "反映して対象で commit・push してから記録: " + RECORD_HINT_V.format(path=str(self.tgt)))
+
+    def expected_block_with_other(self, own, other):
+        return self.expected_block(own) + "\n" + OTHER_LINE_V.format(path=self.tgt, n=1, shas=other[:8])
+
+    def patch(self, target, attr, new):
+        pt = mock.patch.object(target, attr, new)
+        pt.start()
+        self.addCleanup(pt.stop)
+
+    def spy_resolve(self, prefix, fail=None):
+        """引数が prefix で始まる resolve の呼び出しだけを数え（fail があればその例外を起こし）、他は元の関数に通す。"""
+        orig, calls = self.lp.resolve, []
+
+        def spy(proj, rev):
+            if isinstance(rev, str) and rev.startswith(prefix):
+                calls.append(rev)
+                if fail is not None:
+                    raise fail
+            return orig(proj, rev)
+        self.patch(self.lp, "resolve", spy)
+        return calls
+
+    def fake_clock(self):
+        clock = [1000.0]
+        self.patch(self.lp, "_now", lambda: clock[0])
+        return clock
+
+    def wrap_git(self, after):
+        orig = self.lp.git
+
+        def wrapped(cwd, *args):
+            out = orig(cwd, *args)
+            after(args)
+            return out
+        self.patch(self.lp, "git", wrapped)
+
+    def test_stop_recovers_commit_missing_from_commits_file(self):  # T1
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]]))))
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(d["reason"], self.expected_block(c))
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_stop_recovers_japanese_subject_utf8(self):  # T2
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]], subject="日本語の件名"))))
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(d["reason"], self.expected_block(c))
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_stop_ignores_commit_before_start(self):  # T3
+        c = commit(self.src, ".claude/skills/x.md", T0 - 5)
+        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]]))))
+        self.assertIsNone(d)
+        self.assertFalse(self.commits_file().exists())
+
+    def test_stop_ignores_unresolvable_hex(self):  # T4
+        p = self.stop(self.transcript(tx_commit("u1", ["deadbee"])))
+        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+        self.assertFalse(self.commits_file().exists())
+
+    def test_stop_no_duplicate_when_already_recorded(self):  # T5
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
+        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]]))))
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_stop_missing_or_broken_transcript_behaves_as_before(self):  # T6
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        cases = {"missing": str(self.tmp / "none.jsonl"),
+                 "broken": self.transcript(['{"type": "tool_use",', '["tool_result"]']), "absent": AUTO}
+        for name, tx in cases.items():
+            with self.subTest(case=name):
+                d = self.out_json(self.stop(tx))
+                self.assertNotIn("decision", d)
+                self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
+                self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
+                self.assertNotIn("想定外の誤り", d["systemMessage"])
+                self.assertFalse(self.commits_file().exists())
+
+    def test_stop_no_recovery_without_start_file(self):  # T7
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        (self.src / ".tmp" / "local-propagation" / f"session-{SID}.json").unlink()
+        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]]))))
+        self.assertNotIn("decision", d)
+        self.assertIn("開始時刻を確かめられないので", d["systemMessage"])
+        self.assertFalse(self.commits_file().exists())
+
+    def test_stop_recovery_git_timeout_keeps_existing_block(self):  # T8
+        c1 = commit(self.src, ".claude/skills/a.md", T1)
+        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.own(c1)
+        calls = self.spy_resolve(c2[:7], fail=self.lp.GitTimeout("t"))
+        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]])))
+        self.assertEqual(calls, [c2[:7]])   # 失敗の経路を通った
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
+        self.assertNotIn("systemMessage", d)
+        self.assertEqual(self.own_lines(), [c1])
+
+    def test_stop_skips_git_for_recorded_prefix(self):  # T9
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
+        calls = self.spy_resolve(c[:7])
+        self.stop_inproc(self.transcript(tx_commit("u1", [c[:7]])))
+        self.assertEqual(calls, [])
+
+    def test_post_tool_records_commit_from_bash_output(self):  # T10
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        p = self.post_tool(CMT, {"stdout": f"[main {c[:7]}] x\n 1 file changed"})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.own_lines(), [c])
+
+    def test_stop_recovery_other_exception_keeps_existing_block(self):  # T11
+        c1 = commit(self.src, ".claude/skills/a.md", T1)
+        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.own(c1)
+        calls = self.spy_resolve(c2[:7], fail=RuntimeError("x"))
+        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]])))
+        self.assertEqual(calls, [c2[:7]])   # 失敗の経路を通った
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
+        self.assertNotIn("systemMessage", d)
+        self.assertEqual(self.own_lines(), [c1])
+
+    def test_stop_keeps_shas_added_before_failure(self):  # T12
+        c2 = commit(self.src, ".claude/skills/b.md", T1)
+        c1 = commit(self.src, ".claude/skills/a.md", T1 + 1)
+        calls = self.spy_resolve(c2[:7], fail=self.lp.GitTimeout("t"))
+        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]]) + tx_commit("u2", [c1[:7]])))
+        self.assertEqual(calls, [c2[:7]])   # c1 の後に c2 で失敗した
+        self.assertEqual(self.own_lines(), [c1])
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
+
+    def test_stop_recovery_stops_at_budget(self):  # T13
+        c1 = commit(self.src, ".claude/skills/a.md", T1)
+        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.own(c1)
+        self.patch(self.lp, "RECOVER_BUDGET_SEC", 0)
+        self.fake_clock()   # 時計を止める: 期限 = 今。比べ方が >= なら最初の確かめで止まり、> なら進んでしまう
+        calls = self.spy_resolve(c2[:7])
+        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]])))
+        self.assertEqual(calls, [])
+        self.assertEqual(d["decision"], "block")
+        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
+        self.assertEqual(self.own_lines(), [c1])
+
+    def test_attribute_checks_deadline_before_git(self):  # T14
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        calls = self.spy_resolve(c[:7])
+        with self.assertRaises(self.lp.BudgetOver):
+            self.lp.attribute(self.src, SID, START, [c[:7]], deadline=self.lp._now() - 1)
+        self.assertEqual(calls, [])
+        self.assertFalse(self.commits_file().exists())
+
+    def test_stop_recovery_prefers_newest_when_budget_runs_out(self):  # T15
+        c2 = commit(self.src, ".claude/skills/b.md", T1)
+        c1 = commit(self.src, ".claude/skills/a.md", T1 + 1)
+        clock = self.fake_clock()
+        self.wrap_git(lambda args: clock.__setitem__(0, 1e9) if args and args[0] == "log" and c1 in args else None)
+        calls = self.spy_resolve(c2[:7])
+        self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]]) + tx_commit("u2", [c1[:7]])))
+        self.assertEqual(self.own_lines(), [c1])
+        self.assertEqual(calls, [])
+
+    def test_attribute_checks_deadline_between_resolve_and_log(self):  # T16
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        clock = self.fake_clock()
+        logs = []
+
+        def after(args):
+            if args and args[0] == "rev-parse" and any(str(a).startswith(c[:7]) for a in args):
+                clock[0] = 1e9
+            if args and args[0] == "log":
+                logs.append(args)
+        self.wrap_git(after)
+        with self.assertRaises(self.lp.BudgetOver):
+            self.lp.attribute(self.src, SID, START, [c[:7]], deadline=clock[0] + 10)
+        self.assertEqual(logs, [])
+        self.assertFalse(self.commits_file().exists())
 
 if __name__ == "__main__":
     unittest.main()
