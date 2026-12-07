@@ -404,6 +404,21 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0025",
+      "added": "2026-12-06",
+      "source": "user",
+      "statement": "このリポジトリの commit の作者・committer のメールに会社のアドレスを使わない。repo の git config に個人用の user.email と user.name を設定し、user.useConfigOnly=true にして、設定が無い時に git が OS のアカウントからアドレスを自動で作らないようにする。commit の前に `git var GIT_AUTHOR_IDENT` と `git var GIT_COMMITTER_IDENT` が個人用のアドレスかを確かめ（global・system の config と環境変数 GIT_AUTHOR_EMAIL・GIT_COMMITTER_EMAIL に会社のアドレスを置かない。useConfigOnly はそれらを止めない）、別の場所に clone した時は同じ設定をし直す。公開済みの履歴は書き換えない。",
+      "why": "利用者の判断（2026-12-06。原文は CR-80 の requests）: 「1 kozinnyouno me-ru adoresuniite kaisya no adoresuha kesite moudasitesimattamonoha iiga , kongoha zettaini yurusanai」。user.email が未設定のまま、git が自動で作った会社のアドレスが公開リポジトリの履歴に出続けていた。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0025"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }
