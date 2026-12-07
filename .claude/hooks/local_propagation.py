@@ -9,8 +9,8 @@
                                     commit 1 つだけを判断した記録（rev.6）。基準（床）は動かさない。基準が無い時と
                                     --reset-baseline の時だけ、source（1 つだけ）を床に置き、floor_at を書く
   hook stop [--root R]                Stop の hook（stdin に hook の入力）。この session が作った移植できる要素の
-                                    commit に記録が無ければ {"decision":"block"} を出す。この session が作っていない
-                                    commit（開始後のもの）は止めずに systemMessage で知らせる（rev.7）
+                                    commit に記録が無ければ {"decision":"block"} を出す。この session が作ったと確かめられない
+                                    commit（開始後のもの）は止めずに systemMessage で知らせる（rev.7・rev.7.4）
   hook session-start [--root R]       SessionStart の hook。開始時刻を書き、前からある未反映を stdout で知らせる
   hook post-tool [--root R]           PostToolUse・PostToolUseFailure の hook。この session のツールが実行した commit の
                                     出力（[<branch> <sha>] の行）から sha を取り、.tmp/local-propagation/commits-<id>.txt
@@ -29,13 +29,15 @@ Python 3.8 以上・標準ライブラリのみ。git 2.31 以上。対象のパ
 未反映 = 床（synced）より後の範囲の commit のうち、記録の行（source）が無いもの。別の session の commit も数える。
 Stop が止めるのは、そのうち commits-<id>.txt にある（この session が作った）もの。限界（rev.7）: 帰属するのは
 Bash・PowerShell のツールで、コマンドに commit・cherry-pick・revert の語があり、出力に [<branch> <sha>] の行が出た
-commit だけ（-q・出力を捨てたもの・スクリプトや別名の中・rebase・merge は帰属せず知らせになる）。開始時刻の file が
-読める時は、開始時刻より前の committer の時刻の commit を記録しない（GIT_COMMITTER_DATE を過去にした commit や時計の
-ずれでは自分の commit も知らせになる）。別の session の sha が commits-<id>.txt に入ると、その session が record するか
+commit だけ（コマンドに commit の語が無い・出力に commit の行が出ない commit〈-q・出力を捨てたもの・スクリプトや
+別名の中・rebase・merge〉は帰属せず、開始後のものは知らせになる）。開始時刻の file が読める時は、開始時刻より前の
+committer の時刻の commit を記録しない（GIT_COMMITTER_DATE を過去にした commit や時計のずれでは自分の commit も
+記録されず、開始時刻より前なので Stop は止めも知らせもしない）。別の session の sha が commits-<id>.txt に入ると、その session が record するか
 運用者が判断する（その行を消すか、担当として record する）まで止まる。PostToolUse の入口を登録しないと、Stop は
 知らせるだけになる。
 設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5）と
-.tmp/work/cr102/stage2/stop-attribution/design.md（rev.7。どれも端末ローカル）。
+.tmp/work/cr102/stage2/stop-attribution/design.md（rev.7）と .tmp/work/cr102/stage2/register-hooks/plan.md §3
+（rev.7.4。どれも端末ローカル）。
 試験: .claude/hooks/test_local_propagation.py
 """
 import argparse
@@ -79,11 +81,16 @@ RESET_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}
               '--not-applicable "<理由>" --reset-baseline')
 RESET_KEEP_HINT = ('python .claude/hooks/local_propagation.py record --target "{path}" --source {synced} '
                    '--not-applicable "<理由>" --reset-baseline')
-OWN_ONLY = ("この session が作った commit だけで止める。別の session の commit は代わりに record しない"
+OWN_ONLY = ("この session が作ったと確かめた commit だけで止める。確かめられない commit は、この session が作った物なら"
+            "反映して record し、別の session の物は代わりに record しない"
             "（その session が record する。誰も判断しない時は運用者に判断を求める）")
-OTHERS_NOTICE = ("この session が作っていない移植できる要素の commit に反映の記録が無い"
-                 "（止めない。その session が record する。誰も判断しない時は運用者に判断を求める）")
-OTHER_LINE = "  - 別の session の commit（この session では止めない）: {path}: {n} 件（{shas}）"
+UNSURE = ("確かめられないのは、コマンドに commit の語が無い・出力に commit の行が出ない commit"
+          "（-q・出力を捨てたもの・スクリプトや別名の中・rebase・merge など）")
+OTHERS_NOTICE = ("この session が作ったと確かめられない移植できる要素の commit に反映の記録が無い"
+                 "（止めない。この session が作った物なら反映して record する。別の session の物は代わりに record せず、"
+                 "その session が record する。誰も判断しない時は運用者に判断を求める）")
+OTHER_LINE = ("  - この session が作ったと確かめられない commit（止めない。この session が作った物なら record する）: "
+              "{path}: {n} 件（{shas}）")
 COMMIT_WORD_RE = re.compile(r"\b(commit|cherry-pick|revert)\b")
 COMMIT_LINE_RE = re.compile(r"^\[[^\]\n]* ([0-9a-f]{7,40})\]", re.M)
 NOT_RECORDED = "この session の commit を記録できなかった（{why}）。Stop はその commit で止めず、知らせるだけになる"
@@ -571,7 +578,7 @@ def hook_stop(root, ev):
                     notes.append(note)
             if not notes:
                 return None
-            head = PREFIX + (f"{REL} の記録が壊れている。" if corrupt else "") + OTHERS_NOTICE
+            head = PREFIX + (f"{REL} の記録が壊れている。" if corrupt else "") + OTHERS_NOTICE + "。" + UNSURE + "。"
             return {"systemMessage": head + "\n" + "\n".join(notes)}
         lines = []
         for path, entry, bs, mine, others in rows:
@@ -585,7 +592,7 @@ def hook_stop(root, ev):
                                  f"{hint.format(path=path)}")
             if others:
                 lines.append(OTHER_LINE.format(path=path, n=len(others), shas=short_list(others)))
-        head = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY + "。"
+        head = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY + "。" + UNSURE + "。"
         if corrupt:
             head = f"{REL} の記録が壊れている（直してから記録する）。" + head
         return {"decision": "block", "reason": head + "\n" + "\n".join(lines)}

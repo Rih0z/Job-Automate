@@ -5,7 +5,8 @@
 対応: 設計 .tmp/work/cr102/design.md rev.5 のテスト戦略（CR-102）と、
 .tmp/work/cr102/stage2/record-v2/design-rev6.md rev.6〜rev.6.5 のテスト戦略（record を commit ごとの判断にする）と、
 .tmp/work/cr102/stage2/stop-attribution/design.md rev.7 のテスト戦略（PostToolUse の入口でこの session の commit を
-記録し、Stop はその commit だけで止める。試験 A*）。入口は 3 本（Stop・SessionStart・PostToolUse）。
+記録し、Stop はその commit だけで止める。試験 A*）と、.tmp/work/cr102/stage2/register-hooks/plan.md §3 rev.7.4 の
+テスト戦略（帰属を確かめられない commit の知らせと止める時の文。試験 A27・A28）。入口は 3 本（Stop・SessionStart・PostToolUse）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -49,12 +50,18 @@ RESET_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{pat
 RESET_KEEP_HINT_V = ('python .claude/hooks/local_propagation.py record --target "{path}" --source {synced} '
                      '--not-applicable "<理由>" --reset-baseline')
 TARGET_CHOICE_V = '(--target-commit <対象の commit> | --not-applicable "<何を見て当てはまらないと判断したか>")'
-# rev.7（.tmp/work/cr102/stage2/stop-attribution/design.md D2）の逐語
-OWN_ONLY_V = ("この session が作った commit だけで止める。別の session の commit は代わりに record しない"
+# rev.7.4（.tmp/work/cr102/stage2/register-hooks/plan.md §3）の逐語
+OWN_ONLY_V = ("この session が作ったと確かめた commit だけで止める。確かめられない commit は、この session が作った物なら"
+              "反映して record し、別の session の物は代わりに record しない"
               "（その session が record する。誰も判断しない時は運用者に判断を求める）")
-OTHERS_NOTICE_V = ("この session が作っていない移植できる要素の commit に反映の記録が無い"
-                   "（止めない。その session が record する。誰も判断しない時は運用者に判断を求める）")
-OTHER_LINE_V = "  - 別の session の commit（この session では止めない）: {path}: {n} 件（{shas}）"
+UNSURE_V = ("確かめられないのは、コマンドに commit の語が無い・出力に commit の行が出ない commit"
+            "（-q・出力を捨てたもの・スクリプトや別名の中・rebase・merge など）")
+OTHERS_NOTICE_V = ("この session が作ったと確かめられない移植できる要素の commit に反映の記録が無い"
+                   "（止めない。この session が作った物なら反映して record する。別の session の物は代わりに record せず、"
+                   "その session が record する。誰も判断しない時は運用者に判断を求める）")
+OTHER_LINE_V = "  - この session が作ったと確かめられない commit（止めない。この session が作った物なら record する）: {path}: {n} 件（{shas}）"
+NOTICE_HEAD_V = OTHERS_NOTICE_V + "。" + UNSURE_V + "。\n"
+BLOCK_HEAD_V = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY_V + "。" + UNSURE_V + "。\n"
 MORE_V = "ほか {n} 件（status で全件）"
 SAME_SEC_V = "床の行を 1 つに決められない（同じ秒の記録）"
 ONE_SOURCE_V = "基準を作る record は --source を 1 つにする"
@@ -890,7 +897,7 @@ class TestHookStop(Base):
         git(self.src, "pull", "-q", "--ff-only", str(clone), "main")
         d = self.out_json(self.hook())
         self.assertNotIn("decision", d)                       # rev.7 D2 の 3
-        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
         self.assertIn(c_other[:8], d["systemMessage"])
         self.assertEqual(self.record("--not-applicable", "別の session 役の判断", source=c_other).returncode, 0)
         self.assertIsNone(self.out_json(self.hook()))
@@ -1027,7 +1034,7 @@ class TestHookStop(Base):
         git(self.src, "pull", "-q", "--ff-only", str(clone), "main")
         d = self.out_json(self.hook())
         self.assertNotIn("decision", d)
-        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
 
     def test_hook_worktree_uses_project_dir(self):  # H17
         self.write_targets()
@@ -1163,7 +1170,7 @@ class TestStopAttribution(Base):
         self.own(c)
         d = self.out_json(self.hook())
         self.assertEqual(d["decision"], "block")
-        expected = ("反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY_V + "。\n"
+        expected = (BLOCK_HEAD_V +
                     f"- 対象: {self.tgt}: この session が作った移植できる要素の commit 1 件（{c[:8]}）に反映の記録が無い。"
                     "反映して対象で commit・push してから記録: " + RECORD_HINT_V.format(path=str(self.tgt)))
         self.assertEqual(d["reason"], expected)   # 逐語（D2）。旧い文（別の session の commit を含みうる…）も残らない
@@ -1173,7 +1180,7 @@ class TestStopAttribution(Base):
         c = self.other_commit()
         d = self.out_json(self.hook())
         self.assertNotIn("decision", d)
-        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
         self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
 
     def test_stop_mixed_blocks_own_and_lists_other(self):  # A12
@@ -1201,7 +1208,7 @@ class TestStopAttribution(Base):
         self.other_commit()
         d = self.out_json(self.hook())
         self.assertNotIn("decision", d)
-        self.assertIn(OTHERS_NOTICE_V, d["systemMessage"])
+        self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
         self.assertIn("基準が壊れている。回復:", d["systemMessage"])
         self.assertIn("--reset-baseline", d["systemMessage"])
 
@@ -1211,7 +1218,7 @@ class TestStopAttribution(Base):
         d = self.out_json(self.hook())
         self.assertNotIn("decision", d)
         self.assertTrue(d["systemMessage"].startswith(
-            "local-propagation: .claude/local-propagation.json の記録が壊れている。" + OTHERS_NOTICE_V), d)
+            "local-propagation: .claude/local-propagation.json の記録が壊れている。" + NOTICE_HEAD_V), d)
 
     def test_stop_own_entry_not_portable_or_recorded_passes(self):  # A16
         self.write_state(synced=self.base_commit)
@@ -1241,6 +1248,33 @@ class TestStopAttribution(Base):
         self.assertIn(f"- 対象: {self.tgt}:", d["reason"])
         self.assertNotIn(f"- 対象: {tgt2}:", d["reason"])
         self.assertIn(OTHER_LINE_V.format(path=tgt2, n=1, shas=c2[:8]), d["reason"])
+
+    def test_stop_notifies_unsure_on_own_quiet_commit(self):  # A27
+        """rev.7.4: この session の -q の commit（出力に [<branch> <sha>] の行が無い）は記録されず、Stop は止めずに
+        「確かめられない」と知らせる（振る舞いは rev.7 のまま。新しいのは文）。"""
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.assertEqual(self.post_tool("git commit -q -m x", {"stdout": "", "stderr": ""}).returncode, 0)
+        self.assertFalse(self.commits_file().exists())
+        d = self.out_json(self.hook())
+        self.assertNotIn("decision", d)
+        self.assertTrue(d["systemMessage"].startswith("local-propagation: " + NOTICE_HEAD_V), d)
+        self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
+
+    def test_stop_mixed_reason_says_how_to_handle_unsure(self):  # A28
+        """rev.7.4: 帰属した commit と確かめられない commit が混ざった時の reason は、先頭で確かめられない commit の
+        扱いと理由を言い、自分の行、確かめられない commit の行の順に並ぶ（逐語の完全一致）。"""
+        self.write_state(synced=self.base_commit)
+        c2 = self.other_commit()
+        c1 = commit(self.src, ".claude/skills/x.md", T1 + 5)
+        self.own(c1)
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        expected = (BLOCK_HEAD_V
+                    + f"- 対象: {self.tgt}: この session が作った移植できる要素の commit 1 件（{c1[:8]}）に反映の記録が無い。"
+                    "反映して対象で commit・push してから記録: " + RECORD_HINT_V.format(path=str(self.tgt)) + "\n"
+                    + OTHER_LINE_V.format(path=self.tgt, n=1, shas=c2[:8]))
+        self.assertEqual(d["reason"], expected)
 
 
 class TestPostToolEntry(Base):
