@@ -3085,7 +3085,8 @@
         "T1 の architecture-diagram-docs の 4 ファイル（SKILL.md・templates 2 本・scripts/test_check_diagram_html.py）に CR-120 の 4 点が入ったことを、grep（.thr に dasharray が無い・「8-3 の記録」が 0 件・@example が 0 件）とラベルの走査で確かめる",
         "T1 固有の変更が消えていないことを、取り込み前後の diff で確かめる",
         "T1 の決まりのレビュー（2 本以上、HIGH 0）が通り、T1 の claude.html・claude.en.html が generate_claude_html.py --check で in sync",
-        "T1 の origin に入ったことを merge-base --is-ancestor で確かめ、local_propagation.py record で T1 の dd4f6e2 を記録する"
+        "T1 の origin に入ったことを merge-base --is-ancestor で確かめ、local_propagation.py record で T1 の dd4f6e2 を記録する",
+        "T1 の CR-121 の commit の作者・committer が個人用のアドレスで、T1・T2 の local config に個人用の user.email と user.useConfigOnly=true がある（git var GIT_AUTHOR_IDENT で確かめる）。"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-120",
@@ -3094,11 +3095,15 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 82,
-      "note": "2026-12-07 起票。利用者の指示で着手する。",
+      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。",
       "requests": [
         {
           "at": "2026-12-07",
           "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        },
+        {
+          "at": "2026-12-07",
+          "text": "kaisya no adoresu ha nokosanaide koukyuu tekini souiu rule nisite（対象の repo の commit の作者が、自動で作られた会社のアドレスだった件への指示。KH-0025 を他のリポジトリに広げた）"
         }
       ]
     },
@@ -3531,6 +3536,38 @@
         {
           "at": "2026-12-07",
           "text": "kouho gotoni kihyou site sintyouni kanngaeteiikitai 2, t1 niirete html ha tekigi tuneni aiinnojoutainiistai"
+        }
+      ]
+    },
+    {
+      "id": "CR-138",
+      "date": "2026-12-07",
+      "finding": "技術文書（記事・報告書・説明文書）を、人が読んで本質を理解できる形で作り・確かめ・レビューする通しの仕組みが無い。表は table-message-design、図は architecture-diagram-docs、文体は stop-ai-slop-jp と部品ごとにはあるが、(1) 書く前に読み手・問い・核心の 1 文・「だから何か」を決める手順、(2) 伝えたい内容の型から表・グラフ・図・文のどれにするかを選ぶ手順（グラフはどの skill の範囲にも入っていない）、(3) 要約を先頭に置き、問い→方法→数字つきの結論→意味の順で書き、本文を直したら要約を読み直す決まり、(4) 文書全体の読み手テスト（文脈を持たない別エージェントが文書だけを読んで核心を言い直し、先に固めた問いに答える。今は図だけにある）が無い。端末ローカルの対象では、記事ごとに利用者の指摘を受けて要約・図表の規則を 1 つずつ足しており、症状ごとの規則が増え続けていた。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "書く前の設計（読み手・問い・核心の 1 文・だから何か・要点）、図表の選び方、要約の決まり、文書全体の読み手テスト、レビューの観点が、skill の手順と出典つきの観点 JSON にあり、review-skill の PASS の記録がある",
+        "このリポジトリの実在の人向け文書 1 本で、文脈を持たない別エージェントの読み手テストを実際に回し、問い・正答・読み手の答え・判定の記録が残っている",
+        "端末ローカルの対象（local-targets）へ反映し、対象側の記事作成・レビューの skill から新しい skill を参照する形にして、対象の試験と local_propagation.py record の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-109",
+        ".claude/skills/_shared/compliance-status.json#CR-102",
+        ".claude/skills/_shared/compliance-status.json#CR-79"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": null,
+      "note": "2026-12-07 起票（session cae05ca3）。計画は .tmp/plans/cr-138-reader-first-docs.md（端末ローカル）。",
+      "requests": [
+        {
+          "at": "2026-12-07",
+          "text": "gijutu dokyumennto nituite sakusei kennsyou rebyu- suru tokini , yori honnsitutekini hito ga yonnde rikaidekiruyouna dokyumennto wo sakuseidekiruyouninaritai. kono hikitugi siryou wo yonnde, tekisetunigijutu dokyumenntowo tukureru sikumiwo totonoetehosii. zuhyou nadomo tekisetuni irete rikai siyasui younisitehosii."
+        },
+        {
+          "at": "2026-12-07",
+          "text": "job automate no siryou sakuseino skills wo update sitanotini sono dlirekutori oyobi for nec no delirekutorini kanngenn sitehosii"
         }
       ]
     }
