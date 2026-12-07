@@ -1104,6 +1104,30 @@
       "sha256": "b9e66e2cc3992b376827f1029634c62a8e620c1b32a8732cc94850293eeb07fb",
       "read_status": "verbatim",
       "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "ms-tables",
+      "title": "Tables",
+      "publisher": "Microsoft Writing Style Guide",
+      "url": "https://learn.microsoft.com/en-us/style-guide/scannable-content/tables",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-07",
+      "method": "raw-http",
+      "sha256": "1d28be0f45f8df59e13dc4ddafddf7cd77998fba0a725015ba6f17ae63598843",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
+    },
+    {
+      "id": "govuk-table",
+      "title": "Table",
+      "publisher": "GOV.UK Design System",
+      "url": "https://design-system.service.gov.uk/components/table/",
+      "kind": "style-guide",
+      "fetched_on": "2026-12-07",
+      "method": "raw-http",
+      "sha256": "7b856b7c729b303302fa718fe7fea4c4b966323221c29b4aa9f055e8af560ca3",
+      "read_status": "verbatim",
+      "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
     }
   ],
   "viewpoints": [
@@ -4695,6 +4719,59 @@
         }
       ],
       "adaptation_ja": "repo の中の参照の張り替えも同じ変更に入れるのは、DOC-36（文書は説明する物と同じ変更で直す）と同じ向きの当てはめ。探した結果を変更の記録に残すのも、この skill の当てはめ。転送の仕組みの無い置き場（repo の中の file だけ）では転送は N/A。"
+    },
+    {
+      "id": "DOC-149",
+      "phase": "structure",
+      "statement_ja": "表のセルを空欄にしない。ダッシュで「なし」を示さず、「なし」「該当なし」などの語を書く。",
+      "check_ja": "表がある文書で、空欄のセル、ダッシュだけのセルが無いか（見出しの行・列を除く）。表が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "ms-tables",
+          "quote": "Don’t leave a cell blank or use an em dash to indicate there’s no entry for that cell.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-150",
+      "phase": "structure",
+      "statement_ja": "数字の列を比べる表は、数字をセルの右に揃える。",
+      "check_ja": "数字だけの列がある表で、数字が右に揃っていない列が無いか。数字だけの列が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "govuk-table",
+          "quote": "When comparing columns of numbers, align the numbers to the right in table cells.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "DOC-151",
+      "phase": "structure",
+      "statement_ja": "表の題（caption）は、見出しと同じように、表が何を示すかを述べる。行と列の見出しは、行と列が何を表すかを示す。",
+      "check_ja": "表がある文書で、題の無い表、題を読んでも表の内容が分からない表、行や列が何を表すか分からない見出しが無いか（近くに複数の表がある時の番号つきの題は DOC-88 で見る）。表が無ければ N/A。",
+      "check_method": "agent",
+      "must_pass": false,
+      "origin": "community",
+      "sources": [
+        {
+          "id": "govuk-table",
+          "quote": "Use the <caption> element to describe a table in the same way you would use a heading.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "id": "govuk-table",
+          "quote": "Use table headers to tell users what the rows and columns represent.",
+          "quote_kind": "verbatim"
+        }
+      ]
     }
   ],
   "vendor_skills": [
