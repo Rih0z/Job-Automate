@@ -1,7 +1,7 @@
 # 公式原則の変更を既存のレビュー記録に反映する
 
 優先度 P1
-長期計画: `docs/pages/roadmap.json`（通し順位 11）
+長期計画: `docs/pages/roadmap.json`（通し順位 12）
 
 ## 現状と問題
 

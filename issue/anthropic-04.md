@@ -1,7 +1,7 @@
 # ルール変更にも再利用できる独立レビューを用意する
 
 優先度 P1
-長期計画: `docs/pages/roadmap.json`（通し順位 22）
+長期計画: `docs/pages/roadmap.json`（通し順位 24）
 
 ## 現状と問題
 
