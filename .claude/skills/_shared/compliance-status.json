@@ -3113,7 +3113,7 @@
       "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の削る・畳む候補: hooks/session-start-local-propagation.sh・stop-local-propagation-gate.sh。登録を保留した hook 2 本（settings.json に無い）。外すか、CR-102 の手順が決まった時に登録するか。",
       "principles": [],
       "severity": "Low",
-      "status": "backlog",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "使われ方（呼び出し元・登録・文書の言及・利用者の利用）を grep と利用者への確認で確かめ、結果を note に書く",
@@ -3126,7 +3126,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 83,
-      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。 2026-12-07（CR-102 の段 2 で結論）: 残す。(1) 使われ方: grep（stop-local-propagation-gate・session-start-local-propagation）で、CLAUDE.md の KH-0021、agent-harness-bootstrap の hooks-reference.md・provenance.json（要素 local-propagation）・step8-step9-output-and-verify.md、.claude/hooks/ の入口・試験から参照され、.claude/settings.json に登録する（下の (2)。docs/pages/roadmap.json の行は同じ commit で外した）。(2) 利用者は 2026-12-07 に「入口 3 本の settings.json への登録を段 2 の残りより前に繰り上げる」と判断し（CR-102 の requests の 2026-12-07 の項。原文「a de susumete」は、登録を繰り上げるかの問いへの答え）、CR-122 を done にするのと同じ commit で .claude/settings.json に Stop・SessionStart（と PostToolUse・PostToolUseFailure の post-tool-local-propagation.sh）を登録したので、外す選択肢は無くなった。正本は CR-102。(3) 外す・統合する時の参照の直しは、残すので当たらない。順位表の行を外した（順位は振り直さない）。",
       "requests": [
         {
           "at": "2026-12-07",

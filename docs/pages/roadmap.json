@@ -880,15 +880,6 @@
               "<code>CR-120</code>・<code>CR-107</code>・<code>CR-102</code>"
             ],
             [
-              "83",
-              "<code>CR-122</code>",
-              "手順 B の候補: hooks/session-start-local-propagation.sh・stop-local-propagation-gate.sh を外すか残すかを決める",
-              "<code>P3</code>",
-              "3",
-              "",
-              "<code>CR-107</code>・<code>CR-102</code>"
-            ],
-            [
               "84",
               "<code>CR-123</code>",
               "手順 B の候補: review-skill/scripts/skill_review_githook.py・.claude/hooks/test_skill_review_githook.py・.githooks/ を外すか残すかを決める",

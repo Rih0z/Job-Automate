@@ -349,8 +349,8 @@
       "id": "KH-0021",
       "added": "2026-12-02",
       "source": "user",
-      "statement": "課題を終えた時と、ベストプラクティス・移植できる要素（.claude/skills・hooks・agents）を変えて commit した時は、端末ローカルの対象（.claude/local-targets.json の各 git ルート）へ反映し、対象で commit・push して、local_propagation.py record で記録する（当てはまらない時は理由つきで記録）。記録の無い終了を止める Stop の hook と未反映を知らせる SessionStart の hook は用意済みで、settings.json への登録は対象ごとの反映の手順が決まるまで保留（CR-102）。",
-      "why": "利用者の指示（2026-12-02。原文は端末ローカルの session の台帳。対象の名前を伏せた要旨）『issue が完了したら他のプロジェクトに還元するルールはなぜ有効になっていないの』『その rule も強制して』『ベストプラクティスを更新したら各ディレクトリに反映する』『反映先で push まで』。それまで対象は監査・テストの対象として登録されているだけで（KH-0013・CR-74）、反映の向きの決まりも検査も無く、漏れに誰も気づかなかった（CR-102）。",
+      "statement": "課題を終えた時と、ベストプラクティス・移植できる要素（.claude/skills・hooks・agents）を変えて commit した時は、端末ローカルの対象（.claude/local-targets.json の各 git ルート）へ反映し、対象で commit・push して、local_propagation.py record で記録する（当てはまらない時は理由つきで記録）。記録の無い終了を止める Stop の hook（この session が作ったと確かめた commit だけで止め、確かめられない commit は知らせる）と、commit を session ごとに記録する PostToolUse の hook、未反映を知らせる SessionStart の hook を settings.json に登録している（CR-102）。",
+      "why": "利用者の指示（2026-12-02。原文は端末ローカルの session の台帳。対象の名前を伏せた要旨）『issue が完了したら他のプロジェクトに還元するルールはなぜ有効になっていないの』『その rule も強制して』『ベストプラクティスを更新したら各ディレクトリに反映する』『反映先で push まで』。それまで対象は監査・テストの対象として登録されているだけで（KH-0013・CR-74）、反映の向きの決まりも検査も無く、漏れに誰も気づかなかった（CR-102）。 登録は当初、対象ごとの反映の手順が決まるまで保留したが、2026-12-07 に利用者の判断で繰り上げた（Stop がこの session の commit だけで止める形になったため。CR-102 の requests）。",
       "reflect_to": [
         {
           "path": "CLAUDE.md",
