@@ -242,6 +242,18 @@
               "<code>WCAG</code>",
               "<code>OK</code>",
               "<code>W3C</code> の <code>WAI</code> が定める指針（<code>https://www.w3.org/WAI/standards-guidelines/wcag/</code>）と合う。40 字・1 文、level product"
+            ],
+            [
+              "<code>docs/pages/article-html-kit.json</code>",
+              "<code>HTML</code>",
+              "<code>OK</code>",
+              "2026-12-08 の確認。HyperText Markup Language は正しく、「変換器が article.json から作る記事のページのファイル」は本文 s1・s3・s4 の使い方と合う。約 50 字・2 文、level basic"
+            ],
+            [
+              "<code>docs/pages/article-html-kit.json</code>",
+              "<code>JSON</code>",
+              "<code>OK</code>",
+              "2026-12-08 の確認。JavaScript Object Notation は正しく、article.json と fix-ledger.json がこの形式という説明は本文 s2 と合う（「名前と値の組」はオブジェクトの説明で、配列には触れていない。任意の補足）。約 70 字・2 文、level basic"
             ]
           ]
         },

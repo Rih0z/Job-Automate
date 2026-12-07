@@ -5,15 +5,13 @@
   "reviewed": "2026-12-04",
   "group": "kits",
   "summary": {
-    "text": "記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。",
+    "text": "この仕組み（台帳と変換器を含む流れ全体）の核心: 記事の HTML を手で直さず、正本の article.json を直して変換器で作り直し、修正の依頼は原文のまま台帳（fix-ledger.json）に 1 件ずつ記録し、変換器は、台帳に未反映の依頼が残っている時と、台帳に書かれていない変更が article.json にある時は HTML を作らずに止まるので、HTML を手で直す時に起きがちな直し漏れと記録の無い書き換えが機械で見つかります。読み手（この流れを自分のプロジェクトに入れるか決める人と、入れた後に修正の依頼を受けて動く人・エージェント）は、読み終えると、この流れを使うかどうかと入れ方、修正の依頼を受けた時の動き方、仕組みに任せられる所と人が別に確かめる所を判断できます。",
     "points": [
-      "はじめに",
-      "1. 目的",
-      "2. 3 つのファイル",
-      "3. 運用の流れ",
-      "4. 何が保証され、何が保証されないか",
-      "5. 他のプロジェクトへ入れる",
-      "6. そのまま貼れるルール"
+      "HTML を手で直すやり方と比べて良くなること（2 点）と、その代わりに増える負担が無いこと（1 点）: (1) 手で直すと依頼の一部が直らずに残っても気づけないが、未反映の依頼や台帳に無い変更があると変換器が止まる。(2) 手で直すと直した人ごとに形がぶれるが、同じ入力からは毎回同じ HTML ができ、verify で手で直された HTML を見つけられる。(3) 負担が増えない点として、変換器は Python の標準ライブラリだけで動くので、仕組みを入れても、追加で入れる物（ライブラリ）は増えない",
+      "使う場面: 1 本の記事の HTML を作り、依頼を受けて何度も直す時。使わない場面: スライド、ブログ記事の採点（review-blog という別の skill の役目）、HTML 以外の形式、入口とタブのある複数ページの docs（docs-portal-html という別の skill の役目）",
+      "動き方: 依頼を台帳に原文で記録 → article.json を直す → 台帳に直したブロックを書く（直さない依頼は理由をつけて却下）→ 依頼者が「指示は以上」と示したら check（形と台帳の検査）→ render（HTML を作る）→ 反映した依頼と出力の場所を依頼者に伝える。verify は流れの外で、手で直された疑いがある時と作り直しを忘れていないか確かめる時に使う",
+      "保証しないこと: 文章の正しさと事実（別のレビューで人やエージェントが確かめる）、article.json の外にある原稿との同期（台帳に、合わせたかどうかを書くだけで、合わせるのは人）",
+      "入れ方: このリポジトリを入れたいプロジェクトに clone して依頼する方法（推奨。要素の選択と、移した後の検査までエージェントが行う）と、skill のフォルダを手でコピーする方法（clone できない時。対象の決まりの文書へのルールの貼り付けも自分で行う）の 2 つがある"
     ]
   },
   "sections": [
@@ -27,7 +25,7 @@
         },
         {
           "type": "p",
-          "html": "記事の <code>HTML</code> を、構造化した <code>JSON</code>（<code>article.json</code>）を正本にして作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う skill は <code>article-html-from-json</code> です。"
+          "html": "記事の <code>HTML</code> を、構造化した <code>JSON</code>（<code>article.json</code>）を正本にして作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う skill は <code>article-html-from-json</code> です。 核心は、<code>HTML</code> を手で直さず、正本の <code>article.json</code> を直して変換器で作り直すことです。修正の依頼は原文のまま台帳に記録し、全件を反映するまで変換器は <code>HTML</code> を作らず、台帳と合わない変更（台帳に書かれていない変更）があっても止まります。"
         }
       ]
     },
@@ -49,14 +47,15 @@
         },
         {
           "type": "p",
-          "html": "このキットは、次の 3 点でそれを防ぎます。"
+          "html": "このキットは、次の 4 点でそれを防ぎます。"
         },
         {
           "type": "ul",
           "items": [
-            "<strong>正本は <code>JSON</code></strong>: <code>HTML</code> は <code>JSON</code> から変換器（<code>render_article.py</code>）が毎回同じ形で作る。<code>HTML</code> は直接直さない",
-            "<strong>指摘台帳</strong>: 修正の依頼を <code>fix-ledger.json</code> に原文のまま記録し、どのブロックをどう直したかを残す",
-            "<strong>全件反映してから再生成</strong>: 台帳に未反映の依頼が残っている間、変換器は <code>HTML</code> を作らない"
+            "<strong>正本は <code>JSON</code></strong>: <code>HTML</code> は <code>JSON</code> から変換器（<code>render_article.py</code>）が毎回同じ形で作る。<code>HTML</code> は直接直さないので、<code>HTML</code> への手直しが次の作り直しで消えることが起きない",
+            "<strong>指摘台帳</strong>: 修正の依頼を <code>fix-ledger.json</code> に原文のまま記録し、どのブロックをどう直したかを残す。同じ修正が二重にかかった・前の修正が後の修正で消えたは、この記録から追える（変換器はそこまでは検査しない）",
+            "<strong>全件反映してから再生成</strong>: 台帳に未反映の依頼が残っている間、変換器は <code>HTML</code> を作らない。依頼の直し漏れはここで止まる",
+            "<strong>部品の逐語の差し込み</strong>: 組織の定型文は <code>partials/</code> の部品から逐語のまま差し込むので、修正のついでに書き換わらない"
           ]
         }
       ]
@@ -92,6 +91,10 @@
         },
         {
           "type": "p",
+          "html": "変換器は、この 3 つから出力の <code>HTML</code> を作ります。向きは一方向で、出力の <code>HTML</code> は生成物なので手で直しません。"
+        },
+        {
+          "type": "p",
           "html": "ブロックの種類と台帳の書式の正本は <code>.claude/skills/article-html-from-json/criteria/article-schema.json</code>、見本は同じ skill の <code>examples/</code> です。"
         }
       ]
@@ -102,14 +105,18 @@
       "blocks": [
         {
           "type": "code",
-          "text": "最初の版:  原稿 → article.json → init-ledger → check → render → HTML\n修正:      依頼を受ける → 台帳に原文で追記（open）→ JSON を直す → 台帳を applied\n           （直さないなら rejected と理由）→ …依頼が一通り終わるまで繰り返す…\n           → check → render（未反映が 1 件でもあれば止まる）→ HTML"
+          "text": "最初の版:  原稿 → article.json → init-ledger → check → render → HTML\n修正:      依頼を受ける → 台帳に原文で追記（open）→ JSON を直す → 台帳を applied\n           （直さないなら rejected と理由）→ …依頼者が「指示は以上」と示すまで繰り返す（その間は render しない）…\n           → check → render（未反映が 1 件でもあれば止まる）→ HTML\n           → 反映した id と出力の path を依頼者に伝える（ここで HTML を渡す）\n確かめ:    verify（流れの外。手で直された疑いがある時と、作り直しを忘れていないか確かめる時）"
         },
         {
           "type": "ul",
           "items": [
             "依頼者は修正点を自由な言葉で伝えればよく、<code>JSON</code> を読む必要はありません。AI が台帳と <code>JSON</code> を管理します",
+            "1 回の発言に複数の依頼があれば、発言の順に、依頼ごとに 1 件に分けて記録し、各件にも原文のまま書きます（要約・言い換えをしない）。<code>id</code> は <code>F-001</code> からの連番で（台帳に <code>F-004</code> まであれば、次は <code>F-005</code>、その次は <code>F-006</code>）、新しく記録した件の状態は <code>open</code> です（既にある件の状態は、追記しても変わりません）",
+            "<code>applied</code> にする時は、直したブロックの <code>bid</code>（<code>targets</code>）と変更の内容を書きます。<code>render</code> の後、依頼者に反映した <code>id</code> と出力の path を伝えます",
+            "<code>check</code> は、<code>article.json</code> の形（ブロックの種類と必須の欄・許可外のタグ・絵文字）と、台帳との食い違いを検査します。終了コード 0 で終わるまで直してから <code>render</code> します",
             "変換器は次の時に <code>HTML</code> を作りません: 台帳が無い、未反映（open）がある、反映済みなのに直したブロックの記録が無い、台帳に書かれていない変更が <code>JSON</code> にある",
-            "<code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作ったものと同じかを確かめられます（手で直された <code>HTML</code> を見つける）"
+            "<code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作ったものと同じかを確かめられます（手で直された <code>HTML</code> を見つける）",
+            "<code>verify</code> は、<code>HTML</code> が手で直された疑いがある時と、<code>JSON</code> を直した後の作り直しを忘れていないかを確かめる時に実行します"
           ]
         }
       ]
@@ -126,6 +133,14 @@
           ],
           "rows": [
             [
+              "台帳が無い時と、台帳に書かれていない変更が <code>JSON</code> にある時は、変換器が止まる（<code>HTML</code> を作らない）",
+              "依頼の中身が正しく <code>JSON</code> に反映されたか（台帳は直したブロックと変更の内容を記録するだけ）"
+            ],
+            [
+              "<code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作った物と同じかを確かめられる（手で直された <code>HTML</code> を見つける）",
+              "手で直された <code>HTML</code> を自動で戻すこと（<code>verify</code> は見つけるだけ）"
+            ],
+            [
               "同じ <code>JSON</code>・同じ部品・同じ年なら、同じバイト列の <code>HTML</code> ができる",
               "文章の正しさ・事実かどうか（別のレビューで点検する）"
             ],
@@ -138,7 +153,7 @@
               "<code>JSON</code> 以外の原稿（Markdown など）との本文の一致（台帳の <code>source_sync</code> で記録するだけ）"
             ],
             [
-              "<code>HTML</code> に許可外のタグ・絵文字・行き先の無いアンカーが入らない",
+              "本文の項目（段落・見出し・表など）には許可外のタグが入らず、出力の <code>HTML</code> には絵文字と行き先の無いアンカーが入らない（<code>raw_html</code> と <code>partials/</code> の中身はタグを検査しない）",
               "見た目の好み（<code>CSS</code> は <code>page</code> テンプレートの最小限だけ）"
             ]
           ]
@@ -191,12 +206,16 @@
             [
               "<code>docs/article-html-kit.html</code>",
               "この文書"
+            ],
+            [
+              "下の「そのまま貼れるルール」",
+              "対象の <code>CLAUDE.md</code> に貼る（依頼して入れる時に入るものと同じ）"
             ]
           ]
         },
         {
           "type": "p",
-          "html": "コピーしたら Claude Code を起動し直します（起動中に足した skill は読み込まれません）。依存は Python 3.8 以上だけです（標準ライブラリのみ）。試験は <code>python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py</code> です。組織固有の <code>HTML</code> の形（決まった class 名や定型の箱）が要る場合は、変換器を書き換えるより先に <code>partials/</code> と <code>raw_html</code> で足りるかを確かめてください。"
+          "html": "<strong>必要なもの（どちらの入れ方でも）</strong>: 上の skill のフォルダ・この文書・ルールの貼り付けに加えて、動かすのに Python 3.8 以上だけが要ります（標準ライブラリのみ）。<strong>気をつけること（どちらの入れ方でも）</strong>: Windows では日本語の出力で落ちないよう、<code>python -X utf8</code> で実行します。試験は <code>python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py</code> です。組織固有の <code>HTML</code> の形（決まった class 名や定型の箱）が要る場合は、変換器を書き換えるより先に <code>partials/</code> と <code>raw_html</code> で足りるかを確かめてください。"
         }
       ]
     },
@@ -214,7 +233,7 @@
         },
         {
           "type": "p",
-          "html": "注: このキットは、記事を作ってから修正の依頼をまとめて受ける運用を想定しています。依頼が 1 件ずつすぐ反映されればよい場合も、同じ手順（台帳に 1 件追記して render）で使えます。"
+          "html": "注: このキットは、記事を作ってから修正の依頼をまとめて受ける運用を想定しています。依頼を 1 件ずつすぐ反映したい場合は、依頼者が 1 件ごとに「以上」と示す運用にすれば、同じ手順（台帳に 1 件追記して反映し、render）で使えます。"
         }
       ]
     }
@@ -225,6 +244,18 @@
       "full_name": "artificial intelligence",
       "explanation": "人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。",
       "level": "basic"
+    },
+    {
+      "term": "HTML",
+      "full_name": "HyperText Markup Language",
+      "explanation": "ウェブページを書くための言語。このページでは、変換器が article.json から作る記事のページのファイルを指す。",
+      "level": "basic"
+    },
+    {
+      "term": "JSON",
+      "full_name": "JavaScript Object Notation",
+      "explanation": "データを名前と値の組で書く、文字だけのファイルの形式。このページでは、記事の正本 article.json と台帳 fix-ledger.json がこの形式。",
+      "level": "basic"
     }
   ],
   "glossary_checks": {
@@ -232,6 +263,18 @@
       "checked_by": "確認者（別エージェント）",
       "at": "2026-12-04",
       "sha1": "77fc34cfc134809250f83739db958828d2c4adba",
+      "evidence": "pages/glossary-review.json"
+    },
+    "HTML": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-08",
+      "sha1": "082f689b54463ad798f48ae7a9f1ef9e44311ad6",
+      "evidence": "pages/glossary-review.json"
+    },
+    "JSON": {
+      "checked_by": "確認者（別エージェント）",
+      "at": "2026-12-08",
+      "sha1": "fe6a8381282881b2efd5e6e1f9717e3662fa1949",
       "evidence": "pages/glossary-review.json"
     }
   }

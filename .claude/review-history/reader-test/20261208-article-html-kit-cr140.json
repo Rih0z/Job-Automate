@@ -1,0 +1,203 @@
+{
+ "schema": "reader-test-record/v1",
+ "purpose": "CR-140: article-html-kit のまとめのタブに核心・だから何か・判断できることを書き、readable-tech-docs の手順 6(a) の読み手テストを要約の回と全文の回で回して合格を確かめる。問いと正答は 20261207-article-html-kit.json で先に固めた物を使う（Q-値だけ手順 6 で固め直した）",
+ "document": "docs/article-html-kit.html（正本 docs/pages/article-html-kit.json）",
+ "document_version": "CR-140 を done にする commit",
+ "existing_document_exception": true,
+ "questions_fixed": {
+  "at": "2026-12-07（読み手を起動する前）",
+  "by": "作る人とは別のエージェント（readonly-reviewer）。対象文書は読まず、題と節の見出しだけを受け取った",
+  "source": [
+   ".claude/skills/article-html-from-json/SKILL.md",
+   ".claude/skills/article-html-from-json/criteria/article-schema.json"
+  ],
+  "note": "Q1〜Q8 は 2026-12-07 に固めた物をそのまま使う。Q-値は 2026-12-08 に固め直した（questions の refixed）"
+ },
+ "core_conflict": "既にある文書の確かめなので doc-brief は無い。問いを固めた側の核心を正答とした",
+ "questions": [
+  {
+   "id": "Q1",
+   "text": "この文書が説明している仕組みの核心を、自分の言葉で 1 文で言い直してください。",
+   "rounds": [
+    "summary",
+    "full"
+   ],
+   "answer": "HTML を直接直さず、正本の article.json を直して変換器で HTML を作り直す。修正依頼は原文のまま台帳に記録して JSON に反映し、全件が片付いてから作り直す。台帳と合わない変更があると生成が止まる。"
+  },
+  {
+   "id": "Q2",
+   "text": "HTML を直接手で直すやり方と比べて、この仕組みを使うと何がどう良くなりますか。",
+   "rounds": [
+    "summary",
+    "full"
+   ],
+   "answer": "直し漏れと記録の無い変更があると render が止まり機械で見つけられる、同じ入力なら同じバイト列、verify で手直しを見つけられる、標準ライブラリだけで動く（質的な比較でよい）"
+  },
+  {
+   "id": "Q3",
+   "text": "この文書を読んだ後、読み手は何を判断・決定できるようになりますか。",
+   "rounds": [
+    "summary",
+    "full"
+   ],
+   "answer": "この仕組みを使うべきか（使わない場面を含む）、修正依頼を受けた時の動き方、仕組みに任せられる範囲と別に確かめる範囲"
+  },
+  {
+   "id": "Q4",
+   "text": "「1. 目的」の節で、この仕組みが何のためにあるかを自分の言葉で説明してください。",
+   "rounds": [
+    "full"
+   ],
+   "answer": "article.json を正本に毎回同じ結果を作り、HTML の手直しをやめ、依頼を原文で漏れなく記録して全部反映してから作り直すため"
+  },
+  {
+   "id": "Q5",
+   "text": "「2. 3 つのファイル」の節で、3 つのファイルはそれぞれ何で、どういう役割の関係にあるかを自分の言葉で説明してください。",
+   "rounds": [
+    "full"
+   ],
+   "answer": "article.json（正本）・fix-ledger.json（台帳）・出力 HTML（生成物、手で直さない）の一方向の関係。partials を挙げても可"
+  },
+  {
+   "id": "Q6",
+   "text": "「3. 運用の流れ」の節で、修正の依頼を受けてから HTML を渡すまでの流れを、自分の言葉で順に説明してください。",
+   "rounds": [
+    "full"
+   ],
+   "answer": "台帳に原文で open 追記 → JSON を直す → applied（targets 等）か理由つき rejected → 以上と言われるまで繰り返し render しない → check → render → 反映した id と出力の path を伝える"
+  },
+  {
+   "id": "Q7",
+   "text": "「4. 何が保証され、何が保証されないか」の節で、この仕組みが機械的に保証することと、保証しないことをそれぞれ自分の言葉で説明してください。",
+   "rounds": [
+    "full"
+   ],
+   "answer": "保証: 台帳の欠け・open の残り・紐づかない変更で render が止まる、同じ入力で同じバイト列、verify、形の検査。保証しない: 文章の正しさ・事実、JSON 以外の原稿との同期"
+  },
+  {
+   "id": "Q8",
+   "text": "「5. 他のプロジェクトへ入れる」の節で、別のプロジェクトでこの仕組みを使い始めるために何が必要で、何に気をつけるかを自分の言葉で説明してください。",
+   "rounds": [
+    "full"
+   ],
+   "answer": "skill のフォルダと Python 3.8 以上（標準ライブラリだけ）、Windows は -X utf8、CLAUDE.md にルールを貼る（2 点以上で一致）"
+  },
+  {
+   "id": "Q-値",
+   "text": "fix-ledger.json の fixes には F-001 から F-004 までの 4 件がすでに記録されている。依頼者が 1 回の発言で「表の 2 行目の数字を直して。あと見出しを短く」と言った。この発言を台帳に記録し終えた直後で、まだどちらの修正も article.json に反映していない時点について、次の 3 点に答えよ。(1) この発言で台帳に追記する件数。(2) 「表の 2 行目の数字を直して」に振る id と、「見出しを短く」に振る id。(3) この発言で新しく追記した各件の status。",
+   "rounds": [
+    "full"
+   ],
+   "answer": "(1) 2 件。(2) 「表の 2 行目の数字を直して」が F-005、「見出しを短く」が F-006。(3) どちらも open。",
+   "answer_basis": [
+    ".claude/skills/article-html-from-json/SKILL.md:35",
+    ".claude/skills/article-html-from-json/SKILL.md:13",
+    ".claude/skills/article-html-from-json/criteria/article-schema.json:44",
+    ".claude/skills/article-html-from-json/criteria/article-schema.json:47",
+    ".claude/skills/article-html-from-json/criteria/article-schema.json:69"
+   ],
+   "refixed": "2026-12-08: 照合役の指摘（「各件」「その時点」が曖昧、id の対応が正答に無い）を受け、問いを固める役の別エージェント（文書を読まない）が source だけから問いと正答を直した（手順 6(a)-6）。作者は直していない"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "date": "2026-12-07",
+   "result": "invalid",
+   "note": "照合役への依頼に、SKILL.md に無い例外（問いの外の推測は数えない）を作者が足していた。照合役がこれを指摘したので、この回は無効にした。決まりの側は別のレビューを経て readable-tech-docs 1.2.0（a678b84）で直した"
+  },
+  {
+   "round": "2-5",
+   "date": "2026-12-07",
+   "result": "fail",
+   "note": "文書に根拠の無い主張と DP-22 の誤りを直した。5 回目は 1.2.0 の決まりで照合し、文書の欠け（使う場面・止まる条件の対応・verify の時機など）が出た"
+  },
+  {
+   "round": "6-12",
+   "date": "2026-12-08",
+   "result": "fail",
+   "note": "7 回目: 要約は合格、全文は Q1・Q6・Q-値が fail（流れの図の終点・核心の文・既存の件の状態）。9 回目: 要約 Q1・全文 Q2/Q8 が fail（止まる条件・良くなることの 3 点目・注意点の名指し）。Q-値は問いを固める役が source から固め直した。12 回目は render が DP-11 で止まり古い写しを試したので数えない"
+  },
+  {
+   "round": 13,
+   "date": "2026-12-08",
+   "result": "fail",
+   "summary_round": "fail（Q1: まとめにどれが核心か書いていない）",
+   "full_round": "pass",
+   "loaded_instructions": "init の tools は Read だけ、mcp_servers 空、skills は組み込み 20 件だけ（repo と利用者の skill 無し）、cwd はリポジトリの外の一時ディレクトリ、tool_use は questions.txt と document.txt の Read だけ。起動の旗と指示の文は呼び出し元の申告"
+  },
+  {
+   "round": 14,
+   "date": "2026-12-08",
+   "result": "pass",
+   "summary_round": "pass（Q1〜Q3）",
+   "full_round": "pass（Q1〜Q8・Q-値）",
+   "loaded_instructions": "init の tools は Read だけ、mcp_servers 空、skills は組み込み 20 件だけ（repo と利用者の skill 無し）、cwd はリポジトリの外の一時ディレクトリ、tool_use は questions.txt と document.txt の Read だけ。起動の旗と指示の文は呼び出し元の申告",
+   "scope_judgments": [
+    "要約 Q3 の読み手と判断の対応の推測は問いの外",
+    "全文 Q5 の台帳の中身が HTML に出るかの分からないは問いの外（境目。範囲内と読めば fail）"
+   ],
+   "answer_additions": [],
+   "judge": "別エージェント（readonly-reviewer、作者とは別）"
+  }
+ ],
+ "doc_findings": [
+  {
+   "id": 1,
+   "text": "「各件にも原文のまま書く」で、つなぎの語（あと）をどちらに含めるかが読めない",
+   "status": "open"
+  },
+  {
+   "id": 2,
+   "text": "init-ledger が何をするか書いていない",
+   "status": "open"
+  },
+  {
+   "id": 3,
+   "text": "verify で手直しを見つけた後の手順が無い（source では内容を article.json と台帳に移して render し直す）",
+   "status": "open"
+  },
+  {
+   "id": 4,
+   "text": "年号の置き換えの中身（{{YEAR}}）が無い",
+   "status": "open"
+  },
+  {
+   "id": 5,
+   "text": "source_sync の書き方が無い（done・not-needed）",
+   "status": "open"
+  },
+  {
+   "id": 6,
+   "text": "止まる条件の数が、まとめ 2・3 節 4 でずれる（まとめが省略していると書いていない）",
+   "status": "open"
+  },
+  {
+   "id": 7,
+   "text": "2 節の「この 3 つから HTML を作る」で台帳も入力に読める（台帳は生成の可否の検査に使う）",
+   "status": "open"
+  },
+  {
+   "id": 8,
+   "text": "まとめで、2 種類の読み手と 3 つの判断の対応が無い。「対象の決まりの文書」が何か要約だけでは分からない",
+   "status": "open"
+  }
+ ],
+ "fixes": [
+  "要約に核心・読み手・判断できること・止まる 2 つの条件を書いた",
+  "良くなること 2 点と負担が増えない 1 点を書き分けた",
+  "1 節に問題と対策の対応（二重の修正は記録で追う）",
+  "3 節の流れの終点（id と path を伝える）と verify の時機",
+  "4 節の表に台帳が無い・台帳に無い変更で止まる、verify",
+  "5 節に必要なものと気をつけること（どちらの入れ方でも）",
+  "6 節の注と決まりの食い違いを解消",
+  "用語 HTML・JSON を足し、別エージェントの事実確認を glossary-review に記録",
+  "事実の照合（別エージェント）で食い違い 1 件・根拠の無い主張を直した"
+ ],
+ "result": "pass（14 回目で要約の回・全文の回とも合格。doc_findings 8 件は合否の外で open）",
+ "answer_key_notes": [
+  "Q5 の正答は 3 つ目を出力 HTML とするが、文書の 2 節の 3 つは partials（正答は partials も可で吸収。discovery-log の 2026-12-07T23:40 の件）",
+  "Q2 の正答は標準ライブラリを良くなる点に数えるが、文書は負担が増えない点として分ける",
+  "Q-値は文書の 3 節に近い例があり、次に固める時は数を変える"
+ ]
+}

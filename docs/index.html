@@ -58,7 +58,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="design-philosophy.html">このプロンプト集の設計思想</a></td><td>作成のプロンプトは目標と制約と品質の基準だけを示し、手順は任せるという、このプロンプト集の考え方。価値の中心はレビューのプロンプトに置く。</td><td>確定</td></tr></tbody></table></div>
 <h3 id="grp-kits">作業の手引き（キット）</h3>
 <p class="muted">成果物の種類ごとの作り方。他のプロジェクトへ入れる手順も各キットにある。</p>
-<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="setup-guide.html">セットアップガイド: 別プロジェクトへ移植する</a></td><td>このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素は必ず入り、著者の運用嗜好は選んだものだけ入る。</td><td>確定</td></tr><tr><td><a href="slide-creation-kit.html">資料作成キット</a></td><td>スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。</td><td>確定</td></tr><tr><td><a href="article-html-kit.html">記事の生成キット</a></td><td>記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。</td><td>確定</td></tr><tr><td><a href="architecture-doc-kit.html">アーキテクチャ文書キット</a></td><td>部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。</td><td>確認中</td></tr><tr><td><a href="docs-portal-kit.html">docs の型キット</a></td><td>この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。</td><td>確認中</td></tr></tbody></table></div>
+<div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="setup-guide.html">セットアップガイド: 別プロジェクトへ移植する</a></td><td>このリポジトリの仕組みを別のプロジェクトへ移す手順。公式由来の要素は必ず入り、著者の運用嗜好は選んだものだけ入る。</td><td>確定</td></tr><tr><td><a href="slide-creation-kit.html">資料作成キット</a></td><td>スライドを、構成を決める、作る、点検して直す、の順で作る流れと点数の決め方。</td><td>確定</td></tr><tr><td><a href="article-html-kit.html">記事の生成キット</a></td><td>この仕組み（台帳と変換器を含む流れ全体）の核心: 記事の HTML を手で直さず、正本の article.json を直して変換器で作り直し、修正の依頼は原文のまま台帳（fix-ledger.json）に 1 件ずつ記録し、変換器は、台帳に未反映の依頼が残っている時と、台帳に書かれていない変更が article.json にある時は HTML を作らずに止まるので、HTML を手で直す時に起きがちな直し漏れと記録の無い書き換えが機械で見つかります。読み手（この流れを自分のプロジェクトに入れるか決める人と、入れた後に修正の依頼を受けて動く人・エージェント）は、読み終えると、この流れを使うかどうかと入れ方、修正の依頼を受けた時の動き方、仕組みに任せられる所と人が別に確かめる所を判断できます。</td><td>確定</td></tr><tr><td><a href="architecture-doc-kit.html">アーキテクチャ文書キット</a></td><td>部品の関係やデータの流れを図で理解できる文書を、出典つきの観点で作る流れ。</td><td>確認中</td></tr><tr><td><a href="docs-portal-kit.html">docs の型キット</a></td><td>この入口の作り方。分野つきの一覧、用語解説の確認の記録、棚卸しの検査、他のプロジェクトへ貼る決まり。</td><td>確認中</td></tr></tbody></table></div>
 <h3 id="grp-plans">計画と課題</h3>
 <p class="muted">課題どうしの順は改善ロードマップが正本。</p>
 <div class="tablewrap"><table data-portal="page-list"><thead><tr><th data-col="page">ページ</th><th data-col="summary">要約</th><th data-col="status">状態</th></tr></thead><tbody><tr><td><a href="roadmap.html">改善ロードマップ</a></td><td>harness と skill の改善の課題を、工程に分けて通しの順位で並べた長期計画。課題の順の正本。</td><td>確認中</td></tr></tbody></table></div>
@@ -115,6 +115,16 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <h3>harness</h3>
 <p><span class="tag lv-ui">難易度: 基礎</span><span class="muted">事実確認 済（確認者（別エージェント）・2026-12-04）</span></p>
 <p>AI に作業させる時の決まり・手順・自動の検査の一式。このリポジトリでは CLAUDE.md・skill・hook などを指す。</p><p class="muted">site 全体の用語</p>
+</div>
+<div class="gl-item" id="g-950a39b6c2" data-level="basic">
+<h3>HTML</h3>
+<p class="muted">HyperText Markup Language</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
+<p>ウェブページを書くための言語。このページでは、変換器が article.json から作る記事のページのファイルを指す。</p><p class="muted">定義のあるページ: <a href="article-html-kit.html#g-950a39b6c2">記事の生成キット</a></p>
+</div>
+<div class="gl-item" id="g-05d97e6e98" data-level="basic">
+<h3>JSON</h3>
+<p class="muted">JavaScript Object Notation</p><p><span class="tag lv-ui">難易度: 基礎</span></p>
+<p>データを名前と値の組で書く、文字だけのファイルの形式。このページでは、記事の正本 article.json と台帳 fix-ledger.json がこの形式。</p><p class="muted">定義のあるページ: <a href="article-html-kit.html#g-05d97e6e98">記事の生成キット</a></p>
 </div>
 <div class="gl-item" id="g-4cddc093d5" data-level="basic">
 <h3>LLM</h3>

@@ -48,7 +48,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <nav class="tabs" data-portal-tabs><a href="#tab-summary" data-portal-tab>まとめ</a><a href="#tab-body" data-portal-tab>本文</a><a href="#tab-glossary" data-portal-tab>用語解説</a><a href="#tab-info" data-portal-tab>記録の情報</a></nav>
 <section id="tab-summary" data-portal-panel>
 <h2>まとめ</h2>
-<p>記事を構造化したデータを正本にして作り、修正を台帳つきで反映する流れ。</p><ul><li>はじめに</li><li>1. 目的</li><li>2. 3 つのファイル</li><li>3. 運用の流れ</li><li>4. 何が保証され、何が保証されないか</li><li>5. 他のプロジェクトへ入れる</li><li>6. そのまま貼れるルール</li></ul>
+<p>この仕組み（台帳と変換器を含む流れ全体）の核心: 記事の <a href="#g-950a39b6c2">HTML</a> を手で直さず、正本の article.json を直して変換器で作り直し、修正の依頼は原文のまま台帳（fix-ledger.json）に 1 件ずつ記録し、変換器は、台帳に未反映の依頼が残っている時と、台帳に書かれていない変更が article.json にある時は <a href="#g-950a39b6c2">HTML</a> を作らずに止まるので、<a href="#g-950a39b6c2">HTML</a> を手で直す時に起きがちな直し漏れと記録の無い書き換えが機械で見つかります。読み手（この流れを自分のプロジェクトに入れるか決める人と、入れた後に修正の依頼を受けて動く人・エージェント）は、読み終えると、この流れを使うかどうかと入れ方、修正の依頼を受けた時の動き方、仕組みに任せられる所と人が別に確かめる所を判断できます。</p><ul><li><a href="#g-950a39b6c2">HTML</a> を手で直すやり方と比べて良くなること（2 点）と、その代わりに増える負担が無いこと（1 点）: (1) 手で直すと依頼の一部が直らずに残っても気づけないが、未反映の依頼や台帳に無い変更があると変換器が止まる。(2) 手で直すと直した人ごとに形がぶれるが、同じ入力からは毎回同じ <a href="#g-950a39b6c2">HTML</a> ができ、verify で手で直された <a href="#g-950a39b6c2">HTML</a> を見つけられる。(3) 負担が増えない点として、変換器は Python の標準ライブラリだけで動くので、仕組みを入れても、追加で入れる物（ライブラリ）は増えない</li><li>使う場面: 1 本の記事の <a href="#g-950a39b6c2">HTML</a> を作り、依頼を受けて何度も直す時。使わない場面: スライド、ブログ記事の採点（review-blog という別の <a href="index.html#g-34b33e00b1">skill</a> の役目）、<a href="#g-950a39b6c2">HTML</a> 以外の形式、入口とタブのある複数ページの docs（docs-portal-html という別の <a href="index.html#g-34b33e00b1">skill</a> の役目）</li><li>動き方: 依頼を台帳に原文で記録 → article.json を直す → 台帳に直したブロックを書く（直さない依頼は理由をつけて却下）→ 依頼者が「指示は以上」と示したら check（形と台帳の検査）→ render（<a href="#g-950a39b6c2">HTML</a> を作る）→ 反映した依頼と出力の場所を依頼者に伝える。verify は流れの外で、手で直された疑いがある時と作り直しを忘れていないか確かめる時に使う</li><li>保証しないこと: 文章の正しさと事実（別のレビューで人やエージェントが確かめる）、article.json の外にある原稿との同期（台帳に、合わせたかどうかを書くだけで、合わせるのは人）</li><li>入れ方: このリポジトリを入れたいプロジェクトに clone して依頼する方法（推奨。要素の選択と、移した後の検査までエージェントが行う）と、<a href="index.html#g-34b33e00b1">skill</a> のフォルダを手でコピーする方法（clone できない時。対象の決まりの文書へのルールの貼り付けも自分で行う）の 2 つがある</li></ul>
 </section>
 <section id="tab-body" data-portal-panel>
 <h2>本文</h2>
@@ -56,31 +56,34 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s0" data-portal-subpanel>
 <h3>はじめに</h3>
 <p><a href="../README.md">← <code>README.md</code></a></p>
-<p>記事の <code>HTML</code> を、構造化した <code>JSON</code>（<code>article.json</code>）を正本にして作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う <a href="index.html#g-34b33e00b1">skill</a> は <code>article-html-from-json</code> です。</p>
+<p>記事の <code>HTML</code> を、構造化した <code>JSON</code>（<code>article.json</code>）を正本にして作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う <a href="index.html#g-34b33e00b1">skill</a> は <code>article-html-from-json</code> です。 核心は、<code>HTML</code> を手で直さず、正本の <code>article.json</code> を直して変換器で作り直すことです。修正の依頼は原文のまま台帳に記録し、全件を反映するまで変換器は <code>HTML</code> を作らず、台帳と合わない変更（台帳に書かれていない変更）があっても止まります。</p>
 </section>
 <section id="sec-s1" data-portal-subpanel>
 <h3>1. 目的</h3>
 <p><a href="#g-141a92417f">AI</a> に <code>HTML</code> を書かせ、修正のたびに <code>HTML</code> を直接直していると、次のことが起きがちです。</p>
 <ul><li>依頼した修正の一部が反映されないまま残る（どこまで直したか追えない）</li><li>同じ修正が二重にかかる、または前の修正が後の修正で消える</li><li>組織の定型文（免責や連絡先など）が、修正のついでに少しずつ書き換わる</li></ul>
-<p>このキットは、次の 3 点でそれを防ぎます。</p>
-<ul><li><strong>正本は <code>JSON</code></strong>: <code>HTML</code> は <code>JSON</code> から変換器（<code>render_article.py</code>）が毎回同じ形で作る。<code>HTML</code> は直接直さない</li><li><strong>指摘台帳</strong>: 修正の依頼を <code>fix-ledger.json</code> に原文のまま記録し、どのブロックをどう直したかを残す</li><li><strong>全件反映してから再生成</strong>: 台帳に未反映の依頼が残っている間、変換器は <code>HTML</code> を作らない</li></ul>
+<p>このキットは、次の 4 点でそれを防ぎます。</p>
+<ul><li><strong>正本は <code>JSON</code></strong>: <code>HTML</code> は <code>JSON</code> から変換器（<code>render_article.py</code>）が毎回同じ形で作る。<code>HTML</code> は直接直さないので、<code>HTML</code> への手直しが次の作り直しで消えることが起きない</li><li><strong>指摘台帳</strong>: 修正の依頼を <code>fix-ledger.json</code> に原文のまま記録し、どのブロックをどう直したかを残す。同じ修正が二重にかかった・前の修正が後の修正で消えたは、この記録から追える（変換器はそこまでは検査しない）</li><li><strong>全件反映してから再生成</strong>: 台帳に未反映の依頼が残っている間、変換器は <code>HTML</code> を作らない。依頼の直し漏れはここで止まる</li><li><strong>部品の逐語の差し込み</strong>: 組織の定型文は <code>partials/</code> の部品から逐語のまま差し込むので、修正のついでに書き換わらない</li></ul>
 </section>
 <section id="sec-s2" data-portal-subpanel>
 <h3>2. 3 つのファイル</h3>
 <div class="tablewrap"><table><thead><tr><th>ファイル</th><th>役割</th><th>誰が書くか</th></tr></thead><tbody><tr><td><code>article.json</code></td><td>記事の正本。見出し・段落・表・コード・用語解説・参考文献などをブロックの配列で持つ。各ブロックに固定の <code>bid</code> を付ける</td><td><a href="#g-141a92417f">AI</a>（依頼者の指示で）</td></tr><tr><td><code>fix-ledger.json</code></td><td>指摘台帳。依頼の原文・状態（open / applied / rejected）・直したブロック・変更内容・作り直しの記録</td><td><a href="#g-141a92417f">AI</a>（依頼を受けるたび）</td></tr><tr><td><code>partials/&lt;名前&gt;.html</code></td><td>組織の定型文など、記事をまたいで同じ文面を使う部品。<code>include</code> ブロックで逐語のまま差し込む</td><td>組織の担当者</td></tr></tbody></table></div>
+<p>変換器は、この 3 つから出力の <code>HTML</code> を作ります。向きは一方向で、出力の <code>HTML</code> は生成物なので手で直しません。</p>
 <p>ブロックの種類と台帳の書式の正本は <code>.claude/skills/article-html-from-json/criteria/article-schema.json</code>、見本は同じ <a href="index.html#g-34b33e00b1">skill</a> の <code>examples/</code> です。</p>
 </section>
 <section id="sec-s3" data-portal-subpanel>
 <h3>3. 運用の流れ</h3>
 <pre><code>最初の版:  原稿 → article.json → init-ledger → check → render → HTML
 修正:      依頼を受ける → 台帳に原文で追記（open）→ JSON を直す → 台帳を applied
-           （直さないなら rejected と理由）→ …依頼が一通り終わるまで繰り返す…
-           → check → render（未反映が 1 件でもあれば止まる）→ HTML</code></pre>
-<ul><li>依頼者は修正点を自由な言葉で伝えればよく、<code>JSON</code> を読む必要はありません。<a href="#g-141a92417f">AI</a> が台帳と <code>JSON</code> を管理します</li><li>変換器は次の時に <code>HTML</code> を作りません: 台帳が無い、未反映（open）がある、反映済みなのに直したブロックの記録が無い、台帳に書かれていない変更が <code>JSON</code> にある</li><li><code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作ったものと同じかを確かめられます（手で直された <code>HTML</code> を見つける）</li></ul>
+           （直さないなら rejected と理由）→ …依頼者が「指示は以上」と示すまで繰り返す（その間は render しない）…
+           → check → render（未反映が 1 件でもあれば止まる）→ HTML
+           → 反映した id と出力の path を依頼者に伝える（ここで HTML を渡す）
+確かめ:    verify（流れの外。手で直された疑いがある時と、作り直しを忘れていないか確かめる時）</code></pre>
+<ul><li>依頼者は修正点を自由な言葉で伝えればよく、<code>JSON</code> を読む必要はありません。<a href="#g-141a92417f">AI</a> が台帳と <code>JSON</code> を管理します</li><li>1 回の発言に複数の依頼があれば、発言の順に、依頼ごとに 1 件に分けて記録し、各件にも原文のまま書きます（要約・言い換えをしない）。<code>id</code> は <code>F-001</code> からの連番で（台帳に <code>F-004</code> まであれば、次は <code>F-005</code>、その次は <code>F-006</code>）、新しく記録した件の状態は <code>open</code> です（既にある件の状態は、追記しても変わりません）</li><li><code>applied</code> にする時は、直したブロックの <code>bid</code>（<code>targets</code>）と変更の内容を書きます。<code>render</code> の後、依頼者に反映した <code>id</code> と出力の path を伝えます</li><li><code>check</code> は、<code>article.json</code> の形（ブロックの種類と必須の欄・許可外のタグ・絵文字）と、台帳との食い違いを検査します。終了コード 0 で終わるまで直してから <code>render</code> します</li><li>変換器は次の時に <code>HTML</code> を作りません: 台帳が無い、未反映（open）がある、反映済みなのに直したブロックの記録が無い、台帳に書かれていない変更が <code>JSON</code> にある</li><li><code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作ったものと同じかを確かめられます（手で直された <code>HTML</code> を見つける）</li><li><code>verify</code> は、<code>HTML</code> が手で直された疑いがある時と、<code>JSON</code> を直した後の作り直しを忘れていないかを確かめる時に実行します</li></ul>
 </section>
 <section id="sec-s4" data-portal-subpanel>
 <h3>4. 何が保証され、何が保証されないか</h3>
-<div class="tablewrap"><table><thead><tr><th>保証されること</th><th>保証されないこと</th></tr></thead><tbody><tr><td>同じ <code>JSON</code>・同じ部品・同じ年なら、同じバイト列の <code>HTML</code> ができる</td><td>文章の正しさ・事実かどうか（別のレビューで点検する）</td></tr><tr><td>台帳の依頼がすべて反映済みか理由つきで却下されるまで、<code>HTML</code> を作り直さない</td><td>依頼者の原文を <a href="#g-141a92417f">AI</a> が正しく台帳に写したか（台帳を依頼者が読み返せる形で残す）</td></tr><tr><td>部品（partials）の文面は逐語で入る（年号の置き換えだけが例外）</td><td><code>JSON</code> 以外の原稿（Markdown など）との本文の一致（台帳の <code>source_sync</code> で記録するだけ）</td></tr><tr><td><code>HTML</code> に許可外のタグ・絵文字・行き先の無いアンカーが入らない</td><td>見た目の好み（<code>CSS</code> は <code>page</code> テンプレートの最小限だけ）</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>保証されること</th><th>保証されないこと</th></tr></thead><tbody><tr><td>台帳が無い時と、台帳に書かれていない変更が <code>JSON</code> にある時は、変換器が止まる（<code>HTML</code> を作らない）</td><td>依頼の中身が正しく <code>JSON</code> に反映されたか（台帳は直したブロックと変更の内容を記録するだけ）</td></tr><tr><td><code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作った物と同じかを確かめられる（手で直された <code>HTML</code> を見つける）</td><td>手で直された <code>HTML</code> を自動で戻すこと（<code>verify</code> は見つけるだけ）</td></tr><tr><td>同じ <code>JSON</code>・同じ部品・同じ年なら、同じバイト列の <code>HTML</code> ができる</td><td>文章の正しさ・事実かどうか（別のレビューで点検する）</td></tr><tr><td>台帳の依頼がすべて反映済みか理由つきで却下されるまで、<code>HTML</code> を作り直さない</td><td>依頼者の原文を <a href="#g-141a92417f">AI</a> が正しく台帳に写したか（台帳を依頼者が読み返せる形で残す）</td></tr><tr><td>部品（partials）の文面は逐語で入る（年号の置き換えだけが例外）</td><td><code>JSON</code> 以外の原稿（Markdown など）との本文の一致（台帳の <code>source_sync</code> で記録するだけ）</td></tr><tr><td>本文の項目（段落・見出し・表など）には許可外のタグが入らず、出力の <code>HTML</code> には絵文字と行き先の無いアンカーが入らない（<code>raw_html</code> と <code>partials/</code> の中身はタグを検査しない）</td><td>見た目の好み（<code>CSS</code> は <code>page</code> テンプレートの最小限だけ）</td></tr></tbody></table></div>
 <p>事実を直す依頼を台帳で反映した後は、直したブロックだけでなく、同じ主張を持つ別のブロック（タイトル、説明文、要約、表の注記）と、記事の外にある画像の文字も確かめます。説明文や画像は本文と別に書かれていることが多く、本文を直しても古い表現が残ります。修正で書き足した文は新しい主張なので、変換器に渡す前に事実のレビューへ回します。見落としやすい型の一覧は、review-blog <a href="index.html#g-34b33e00b1">skill</a> の <code>references/fact-check-patterns.md</code> にあります（このキットだけを入れた環境には含まれません）。</p>
 </section>
 <section id="sec-s5" data-portal-subpanel>
@@ -89,8 +92,8 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <ol><li>入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href="setup-guide.html">setup-guide.html</a>）</li><li><code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに、<code>HTML</code> を <code>JSON</code> から作るキットを入れて」のように依頼します</li><li>取り込む要素の選択で「記事 <code>HTML</code> キット」（由来台帳 <code>provenance.json</code> の <code>article-html-kit</code>）を選びます。次が対象に入ります</li></ol>
 <ul><li><code>.claude/skills/article-html-from-json/</code>（変換器・試験・見本を含む）</li><li>この文書（<code>docs/article-html-kit.html</code>）</li><li>下の「そのまま貼れるルール」を、対象の <code>CLAUDE.md</code> に貼ったもの</li></ul>
 <h3>手でコピーする</h3>
-<div class="tablewrap"><table><thead><tr><th>コピーするもの</th><th>用途</th></tr></thead><tbody><tr><td><code>.claude/skills/article-html-from-json/</code></td><td><a href="index.html#g-34b33e00b1">skill</a> 一式（<code>SKILL.md</code>・criteria・scripts・examples）</td></tr><tr><td><code>docs/article-html-kit.html</code></td><td>この文書</td></tr></tbody></table></div>
-<p>コピーしたら Claude Code を起動し直します（起動中に足した <a href="index.html#g-34b33e00b1">skill</a> は読み込まれません）。依存は Python 3.8 以上だけです（標準ライブラリのみ）。試験は <code>python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py</code> です。組織固有の <code>HTML</code> の形（決まった class 名や定型の箱）が要る場合は、変換器を書き換えるより先に <code>partials/</code> と <code>raw_html</code> で足りるかを確かめてください。</p>
+<div class="tablewrap"><table><thead><tr><th>コピーするもの</th><th>用途</th></tr></thead><tbody><tr><td><code>.claude/skills/article-html-from-json/</code></td><td><a href="index.html#g-34b33e00b1">skill</a> 一式（<code>SKILL.md</code>・criteria・scripts・examples）</td></tr><tr><td><code>docs/article-html-kit.html</code></td><td>この文書</td></tr><tr><td>下の「そのまま貼れるルール」</td><td>対象の <code>CLAUDE.md</code> に貼る（依頼して入れる時に入るものと同じ）</td></tr></tbody></table></div>
+<p><strong>必要なもの（どちらの入れ方でも）</strong>: 上の <a href="index.html#g-34b33e00b1">skill</a> のフォルダ・この文書・ルールの貼り付けに加えて、動かすのに Python 3.8 以上だけが要ります（標準ライブラリのみ）。<strong>気をつけること（どちらの入れ方でも）</strong>: Windows では日本語の出力で落ちないよう、<code>python -X utf8</code> で実行します。試験は <code>python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py</code> です。組織固有の <code>HTML</code> の形（決まった class 名や定型の箱）が要る場合は、変換器を書き換えるより先に <code>partials/</code> と <code>raw_html</code> で足りるかを確かめてください。</p>
 </section>
 <section id="sec-s6" data-portal-subpanel>
 <h3>6. そのまま貼れるルール</h3>
@@ -101,7 +104,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 - 修正の依頼は、受けた時点で fix-ledger.json に原文のまま記録する。依頼者が「以上」と示すまで HTML を作り直さない
 - 全件を反映（applied）か理由つきで却下（rejected）にしてから render する。render が止まったら、台帳を事実どおりに直して通す（記録をごまかして通さない）</code></pre>
 <p>---</p>
-<p>注: このキットは、記事を作ってから修正の依頼をまとめて受ける運用を想定しています。依頼が 1 件ずつすぐ反映されればよい場合も、同じ手順（台帳に 1 件追記して render）で使えます。</p>
+<p>注: このキットは、記事を作ってから修正の依頼をまとめて受ける運用を想定しています。依頼を 1 件ずつすぐ反映したい場合は、依頼者が 1 件ごとに「以上」と示す運用にすれば、同じ手順（台帳に 1 件追記して反映し、render）で使えます。</p>
 </section>
 </section>
 <section id="tab-glossary" data-portal-panel>
@@ -112,10 +115,20 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p class="muted">artificial intelligence</p><p><span class="tag lv-ui">難易度: 基礎</span><span class="muted">事実確認 済（確認者（別エージェント）・2026-12-04）</span></p>
 <p>人工知能。このページでは、プロンプトを受けて成果物を作る大規模言語モデル（Claude など）を指す。</p>
 </div>
+<div class="gl-item" id="g-950a39b6c2" data-level="basic">
+<h3>HTML</h3>
+<p class="muted">HyperText Markup Language</p><p><span class="tag lv-ui">難易度: 基礎</span><span class="muted">事実確認 済（確認者（別エージェント）・2026-12-08）</span></p>
+<p>ウェブページを書くための言語。このページでは、変換器が article.json から作る記事のページのファイルを指す。</p>
+</div>
+<div class="gl-item" id="g-05d97e6e98" data-level="basic">
+<h3>JSON</h3>
+<p class="muted">JavaScript Object Notation</p><p><span class="tag lv-ui">難易度: 基礎</span><span class="muted">事実確認 済（確認者（別エージェント）・2026-12-08）</span></p>
+<p>データを名前と値の組で書く、文字だけのファイルの形式。このページでは、記事の正本 article.json と台帳 fix-ledger.json がこの形式。</p>
+</div>
 </section>
 <section id="tab-info" data-portal-panel>
 <h2>記録の情報</h2>
-<dl><dt>正本</dt><dd>pages/article-html-kit.json</dd><dt>記録の日付</dt><dd>2026-12-04</dd><dt>状態</dt><dd>確定</dd><dt>用語の確認</dt><dd>確認済 1 / 全 1 語</dd></dl>
+<dl><dt>正本</dt><dd>pages/article-html-kit.json</dd><dt>記録の日付</dt><dd>2026-12-04</dd><dt>状態</dt><dd>確定</dd><dt>用語の確認</dt><dd>確認済 3 / 全 3 語</dd></dl>
 </section>
 <footer>この HTML は pages/article-html-kit.json から生成した。直す時は JSON を直して作り直す。</footer>
 </main>

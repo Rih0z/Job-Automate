@@ -3596,7 +3596,7 @@
       "finding": "docs/article-html-kit（正本 docs/pages/article-html-kit.json）のまとめのタブが 1 行と目次だけで、文脈の無い読み手（制限付きの claude -p）が、この型の利点と、読んだ後に判断できることを答えられなかった。運用の流れに、台帳の id の連番と、複数の依頼の分け方も書かれていない（読み手テストの記録 .claude/review-history/reader-test/20261207-article-html-kit.json の doc_findings）。",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "article-html-kit のまとめのタブに、核心の 1 文・だから何か・読んだ後に判断できることがあり、readable-tech-docs の手順 6(a) の読み手テストを要約の回と全文の回で回して合格の記録が残っている",
@@ -3606,8 +3606,8 @@
         ".claude/skills/_shared/compliance-status.json#CR-138"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 99,
-      "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の段 2 の実地の読み手テストで見つかった。"
+      "plan_rank": null,
+      "note": "2026-12-07 起票（session cae05ca3、discovery-log の drain）。CR-138 の段 2 の実地の読み手テストで見つかった。 2026-12-08: まとめのタブに核心・読み手・だから何か・判断できること・止まる条件を書き、本文の 1・3・4・5・6 節を直した（事実の照合と用語 HTML・JSON の事実確認は別エージェント）。読み手テストは 14 回目で要約の回・全文の回とも合格（記録 .claude/review-history/reader-test/20261208-article-html-kit-cr140.json。1 回目は照合の依頼に作者が例外を足していたので無効、Q-値は問いを固める役が固め直した）。合格の条件 2 の id の連番と複数依頼の分け方は 3 節に入れた（article-html-from-json 1.0.1 で発言の順と書いた）。合否の外の doc_findings 8 件は記録に open で残す。"
     },
     {
       "id": "CR-141",
