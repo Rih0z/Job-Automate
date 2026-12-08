@@ -978,6 +978,110 @@
       "evidence": [],
       "cr": "CR-100",
       "note": "2026-12-01 の再取得で新設。このリポジトリでの採用状況は未評価"
+    },
+    "placement.one-problem-per-extension": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘（常時の場所に手順の本文）"
+    },
+    "placement.build-setup-over-time": {
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": null,
+      "note": "判定表の trigger 列と手順 A で使う"
+    },
+    "placement.claude-md-vs-skill": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P01・P02"
+    },
+    "placement.rules-vs-skills": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P03"
+    },
+    "placement.skill-vs-subagent": {
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": null,
+      "note": "readonly-reviewer を定義し、調査とレビューを委ねる"
+    },
+    "placement.subagent-vs-dynamic-workflow": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P14（minor）"
+    },
+    "placement.output-style-vs-claude-md": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P13（minor）"
+    },
+    "placement.mcp-vs-skill": {
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": null,
+      "note": "試運転で P09・P10 の指摘なし"
+    },
+    "placement.hook-vs-skill": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P04・P05"
+    },
+    "placement.context-cost-by-feature": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P01・P08"
+    },
+    "plugins.package-for-reuse": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-160",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P11。plugin への切り替えは利用者の判断"
+    },
+    "plugins.enabled-plugin-costs-every-session": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは plugin を有効にしていない"
+    },
+    "plugins.root-claude-md-not-loaded": {
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": null,
+      "note": "このリポジトリは plugin を作っていない"
     }
   },
   "findings": [
@@ -4042,6 +4146,50 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 113,
       "note": "2026-12-08 起票（session cae05ca3、discovery-log の drain）。CR-142 の直しを対象へ写した時のレビューの minor で、移植元にも同じ所がある。"
+    },
+    {
+      "id": "CR-159",
+      "date": "2026-12-08",
+      "finding": "決まり・手順・連携を CLAUDE.md・rules・skill・subagent・hook・permissions・MCP・plugin 等のどれに置くかを公式に照らして振り分ける仕組みが無く、rules・skills に置き場の合わないものが溜まっていた。公式原則カタログには各仕組みの中の書き方の原則はあったが、仕組みの選び方の公式ページ（features-overview『Extend Claude Code』・plugins・plugins-reference）が出典に無かった。利用者の依頼の原文（ローマ字）: 「gennzai subetewo rule, claude.md skills hook puraguinn mcp sa-ba- nado tekisetuni huriwakeru sikumiganaku rule ya skills ni amarikireidehanaikatratide nattesimatteiru monogaoi, user no youbou wokiite, besutjo purekutelisuni terasiawasete soreazorewo tekisetuna katatini sitari, gennzaino ha-nesu wo rebyu- suru sikumiga hituyou . mazu anthropic no besutopurakutelisu wo siabete json nimatome, skills kasite teigisite kannsasuru sikumi wo tukuttehosii」「skills mcp sa-ba- plugin no teigi nadomo vbesuto praukutelisuni sitehosii.」「tekisetuni plugin ni suru taiminngu rule nisurutaiminngunado」",
+      "principles": [],
+      "severity": "Medium",
+      "status": "done",
+      "priority": "P2",
+      "acceptance": [
+        "anthropic_catalog.py --check が成功し、test_anthropic_catalog.py と test_anthropic_review_manifest.py が通る",
+        "新しい原則 13 件（placement.* と plugins.*）の quote が出典ページと逐語一致することを別エージェントが確かめている",
+        "criteria/placement-matrix.json の mechanisms に CLAUDE.md・rules・skill・subagent・hook・permissions・MCP・plugin・output style の定義があり、plugin 行と rules 行に公式出典つきの契機（trigger）がある",
+        "手順 A を 3 例（毎回守らせたい禁止・ときどき使う手順・別リポジトリでも使う一式）で試し、置き場が permissions と hook・skill・plugin になる",
+        "手順 B の試運転で群ごとの棚卸しの件数と判定の件数が一致し（未判定 0）、結果が .tmp/placement-review/ に保存されている",
+        "review-skill の PASS の記録が保存されている"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-160",
+        ".claude/skills/_shared/compliance-status.json#CR-82"
+      ],
+      "note": "2026-12-08 起票・同日 done（session cc586238）。新 skill harness-placement-review（判定表 criteria/placement-matrix.json、手順 A・B）と公式原則カタログへの placement.* 10 件・plugins.* 3 件・出典 3 件の追加。既存の監査（harness-compliance-audit・skills-audit）は種類ごとの書き方を見るもので、置き場そのものは見ないので新 skill にした。試運転の指摘は CR-160。"
+    },
+    {
+      "id": "CR-160",
+      "date": "2026-12-08",
+      "finding": "harness-placement-review の手順 B をこのリポジトリにかけた試運転（.tmp/placement-review/20261208-trial.json、指摘 29 件・major 9 件）で、置き場の合わないものが見つかった。major: CLAUDE.md が @AGENTS.md の取り込みで常時 338 行（公式の目安 200 行）、CLAUDE.md の 6 節と AGENTS.md の 2 節に、ときどきしか要らない複数段階の手順・参照資料の本文がある（アップロードポリシーの local-targets と反映、応答ルールの起票・台帳・discovery-log・TDD、skill 追加の手順、他プロジェクトのセットアップの手順、docs の手順、AGENTS.md の review-skill の 1 行と長時間 subagent の節）、model が呼べる skill 55 件の description の合計 25,880 字が一覧の予算を超える疑い。minor: 例外の無い決まりで hook・ask が無いもの（会社のアドレス・hook の登録を外さない・docs の HTML を直接直さない・queued を残して完了報告しない）、運用者の好みを強制する hook 4 本、副作用のある model 自動起動の skill 2 件、頻度の低い・重なる skill の description、同じ一式を複数リポジトリへ写して配る形（plugin の契機に当たる）、人向けの経緯の文の常駐。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "CLAUDE.md と取り込む AGENTS.md の常時の合計が 200 行以下になるか、超える理由が節ごとに書かれている",
+        "試運転の major 9 件それぞれが、移した先のパス・残した理由・利用者の判断待ちのどれかで記録されている",
+        "model が呼べる skill の一覧の文字数を /context か /skill-doctor で実測し、予算を超えていない（超えるなら user-only・skillOverrides・統合で減らした）",
+        "harness-placement-review の手順 B をもう一度かけ、major が 0 件か、残る major に理由が書かれている"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-159",
+        ".claude/skills/_shared/compliance-status.json#CR-153"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 115,
+      "note": "2026-12-08 起票（session cc586238）。移すのは別の作業として行う。plugin への配布の切り替え（P11）は方針の転換なので利用者の判断。"
     }
   ],
   "audit_log": [

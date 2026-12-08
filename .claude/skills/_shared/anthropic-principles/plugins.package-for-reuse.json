@@ -1,0 +1,23 @@
+{
+  "id": "plugins.package-for-reuse",
+  "category": "plugins",
+  "source": "plugins",
+  "section": "Decide whether you need a plugin",
+  "statement": "skill・subagent・hook・MCP server は plugin 無しでも単独で動く。複数を 1 つの単位として束ねたい時、他人の構成を 1 コマンドで入れて更新を受けたい時、自分の構成を共有・多数のプロジェクトへ導入・版を付けて配布したい時に plugin にする。features-overview の契機は『2 つ目のリポジトリが同じ構成を要する時』。",
+  "quote": "Use a plugin when you want several skills, subagents, hooks, or MCP servers packaged as one unit.",
+  "check": "複数のリポジトリで同じ skill・hook・subagent の一式を使う時、写しを配らず plugin（または同等の 1 か所の正本からの配布）にしている。1 つのリポジトリだけで使う構成を plugin にしていない",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "source_url": "https://code.claude.com/docs/en/plugins",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/plugins#decide-whether-you-need-a-plugin",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/features-overview#build-your-setup-over-time"
+  ]
+}

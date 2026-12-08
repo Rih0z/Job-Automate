@@ -1,0 +1,21 @@
+{
+  "id": "placement.hook-vs-skill",
+  "category": "placement",
+  "source": "features-overview",
+  "section": "Compare similar features",
+  "statement": "毎回同じように起こすべきで Claude の判断が要らない動作は hook、Claude が手順の当て方を決める仕事や知識は skill。CLAUDE.md や skill の『.env を編集しない』は依頼であって保証ではないので、毎回守る必要のある決まりは hook にする。hook と skill は組み合わせられる。",
+  "quote": "Use a hook when the action must happen the same way every time and doesn't need Claude to think.",
+  "check": "毎回例外なく守らせる決まりが指示文だけでなく hook（または deny）で強制され、判断の要る手順は hook でなく skill にある",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）",
+  "source_url": "https://code.claude.com/docs/en/features-overview",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+}

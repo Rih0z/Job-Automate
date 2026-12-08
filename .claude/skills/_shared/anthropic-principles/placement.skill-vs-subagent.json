@@ -1,0 +1,21 @@
+{
+  "id": "placement.skill-vs-subagent",
+  "category": "placement",
+  "source": "features-overview",
+  "section": "Compare similar features",
+  "statement": "skill は文脈をまたいで再利用する内容で、主の文脈に足される。subagent は自分の文脈を持つ分離された作業者で、要約だけを返す。文脈の分離が要る時や context が埋まりそうな時は subagent を使う。",
+  "quote": "Use a subagent when you need context isolation or when your context window is getting full.",
+  "check": "多くのファイルを読む調査・並列作業が subagent に、参照資料と起動して使う手順が skill に置かれている",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）",
+  "source_url": "https://code.claude.com/docs/en/features-overview",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+}

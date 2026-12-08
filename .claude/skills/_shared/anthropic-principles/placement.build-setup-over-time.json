@@ -1,0 +1,20 @@
+{
+  "id": "placement.build-setup-over-time",
+  "category": "placement",
+  "source": "features-overview",
+  "section": "Build your setup over time",
+  "statement": "仕組みは最初から全部入れず、契機が来たら足す。同じ誤りが 2 回で CLAUDE.md、同じ手順を 3 回貼ったら skill、外部の画面から写し続けるなら MCP、出力が会話を埋めるなら subagent、毎回確実に起こしたいなら hook、別のリポジトリでも同じ構成が要るなら plugin。同じ契機は既存の更新の合図にもなる。",
+  "quote": "A repeated mistake or a recurring review comment is a CLAUDE.md edit, not a one-off correction in chat.",
+  "check": "新しい仕組みを足した理由が公式の契機（2 回の誤り・3 回目の手順・外部の写し・会話の氾濫・毎回の実行・2 つ目のリポジトリ）のどれかで説明できる",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "source_url": "https://code.claude.com/docs/en/features-overview",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/features-overview#build-your-setup-over-time"
+}

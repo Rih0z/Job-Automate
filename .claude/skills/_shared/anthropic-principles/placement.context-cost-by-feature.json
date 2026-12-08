@@ -1,0 +1,24 @@
+{
+  "id": "placement.context-cost-by-feature",
+  "category": "placement",
+  "source": "features-overview",
+  "section": "Understand context costs",
+  "statement": "仕組みはどれも context を使い、多すぎると窓を埋めるだけでなく雑音で skill が発火しにくくなり規約も見失われる。費用: CLAUDE.md と output style は毎リクエスト、skill は description が毎リクエストで本文は使う時、MCP は tool 名だけで本体は必要時、subagent は主から分離、hook は出力を返さない限り 0。",
+  "quote": "Every feature you add consumes some of Claude's context.",
+  "check": "常時読み込まれる仕組み（CLAUDE.md・rules・output style・model が呼べる skill の description）に、常には要らない内容を置いていない",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）",
+  "source_url": "https://code.claude.com/docs/en/features-overview",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/features-overview#understand-context-costs",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/features-overview#context-cost-by-feature"
+  ]
+}

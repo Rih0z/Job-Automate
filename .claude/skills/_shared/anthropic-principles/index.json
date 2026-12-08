@@ -80,6 +80,18 @@
       "common-workflows": {
         "url": "https://code.claude.com/docs/en/common-workflows",
         "fetched": "2026-12-02"
+      },
+      "features-overview": {
+        "url": "https://code.claude.com/docs/en/features-overview",
+        "fetched": "2026-12-08"
+      },
+      "plugins": {
+        "url": "https://code.claude.com/docs/en/plugins",
+        "fetched": "2026-12-08"
+      },
+      "plugins-reference": {
+        "url": "https://code.claude.com/docs/en/plugins-reference",
+        "fetched": "2026-12-08"
       }
     },
     "used_by_index": {
@@ -212,7 +224,20 @@
     "authoring.state-dependencies",
     "authoring.script-execute-or-read",
     "tools.semantic-stable-identifiers",
-    "subagents.focused-single-task"
+    "subagents.focused-single-task",
+    "placement.one-problem-per-extension",
+    "placement.build-setup-over-time",
+    "placement.claude-md-vs-skill",
+    "placement.rules-vs-skills",
+    "placement.skill-vs-subagent",
+    "placement.subagent-vs-dynamic-workflow",
+    "placement.output-style-vs-claude-md",
+    "placement.mcp-vs-skill",
+    "placement.hook-vs-skill",
+    "placement.context-cost-by-feature",
+    "plugins.package-for-reuse",
+    "plugins.enabled-plugin-costs-every-session",
+    "plugins.root-claude-md-not-loaded"
   ],
   "by_kind": {
     "claude-md": [
@@ -416,6 +441,23 @@
       "authoring.plan-validate-execute",
       "authoring.state-dependencies",
       "authoring.script-execute-or-read"
+    ],
+    "placement": [
+      "placement.one-problem-per-extension",
+      "placement.build-setup-over-time",
+      "placement.claude-md-vs-skill",
+      "placement.rules-vs-skills",
+      "placement.skill-vs-subagent",
+      "placement.subagent-vs-dynamic-workflow",
+      "placement.output-style-vs-claude-md",
+      "placement.mcp-vs-skill",
+      "placement.hook-vs-skill",
+      "placement.context-cost-by-feature"
+    ],
+    "plugins": [
+      "plugins.package-for-reuse",
+      "plugins.enabled-plugin-costs-every-session",
+      "plugins.root-claude-md-not-loaded"
     ]
   }
 }

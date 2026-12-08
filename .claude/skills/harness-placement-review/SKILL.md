@@ -1,0 +1,80 @@
+---
+name: harness-placement-review
+description: "決まり・手順・連携を CLAUDE.md・rules・skill・subagent・hook・permissions・MCP・plugin・output style のどれに置くかを、Anthropic 公式の判定表で決める。新しい要望の置き場を決めて形を整えた案を出す手順 A と、今の harness 全体を棚卸しして置き違い・肥大を別エージェントが判定する手順 B を持つ。Use when the user asks 'このルールはどこに置くべき', 'skill にするか hook にするか', 'plugin にするタイミング', 'rule にするべきか', 'CLAUDE.md が肥大化した', 'ハーネスの振り分けをレビューして'. 使わない場面: 変更したファイルが種類ごとの書き方に従うかの監査（harness-compliance-audit）、skill 1 件の採点（review-skill）、skill の品質の一括監査（skills-audit）、CLAUDE.md の生成（agent-harness-bootstrap）。"
+argument-hint: "[A <要望・決まりの文> | B [対象リポジトリのパス]]"
+allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
+metadata:
+  provenance: official-derived
+  version: "1.0.0"
+---
+
+# harness-placement-review — 仕組みの置き場の判定と棚卸し
+
+判定表は [criteria/placement-matrix.json](criteria/placement-matrix.json)。中身は 3 つ。
+
+- `mechanisms[]`: 各仕組みの定義・読み込み時期・context の費用・強制力・使う場面・使わない場面・その仕組みにする契機（`trigger`）・肥大の兆候
+- `signals[]`: 要望の性質から置き場への対応。`signal_order` の順に当てる
+- `audit_checks[]`: 置き違いの観点。どの群に当てるかは `audit_groups[]` に書いてある
+
+各行の `principles` は `.claude/skills/_shared/anthropic-principles/` の ID で、逐語の quote と出典 URL はそちらにある。`basis: operator` の行は公式に無い運用者の判断なので、公式準拠の合否には数えない。
+
+**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）と `.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 2 つを同じ相対パスに置くか、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
+
+始める前に、カタログの `index.json` の `legacy.fetched` を確かめる。`max_age_days` を超えていたら、`refetch_when` に従って出典を取り直してから判定する。
+
+## 手順 A: 新しい要望・決まりの置き場を決める
+
+1. **聞き取る。** 利用者の要望を原文のまま控える。リポジトリに要望の台帳（CR・KH 等）がある時、起票はその決まりの手順で別に行う。この手順は置き場を決めるだけ。次の 4 点が原文から読み取れない時だけ、`AskUserQuestion` で 1 問にまとめて聞く。
+   - 毎回要るか、ときどき要るか
+   - 破られたら困るか（強制が要るか）
+   - 外部のシステムが関わるか
+   - 他のリポジトリでも使うか
+2. **置き場を決める。** `signals[]` を上から当て、最初に当たった置き場を主にする。複数に当たる時は組み合わせる（例: hook で止め、CLAUDE.md には 1 行の説明だけ残す）。出力の `place` と `signals` は、当たったものを全部、主を先頭にして並べる。
+   - 禁止（S01）は二段で考える。ファイルの tool（Read・Edit・Write）の禁止は permissions の deny で表し、Bash 経由の操作は引数の pattern では塞ぎきれないので PreToolUse hook（または sandbox）で止める。
+   - 新しい置き場を決める前に、同じ内容が既に別の場所にないかを Grep で確かめる。あれば移すか 1 か所にまとめる案にする（`audit_checks` の P11・P15）。
+3. **形を整える。** 置き場の書き方は、その種類の原則で確かめる。読む原則は、当たった `signals[]` と `mechanisms[]` の行の `principles` を先にし、ID から原則ファイルを `--resolve --id` で引く。`--resolve --kind` は、その種類の原則を全部出すので、要望に関係する `check` を探す時に使う（`placement` は仕組みの選び方そのものの原則）。
+
+   ```bash
+   python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --id placement.hook-vs-skill --id hooks.deterministic-zero-exceptions
+   python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind <placement|claude-md|rules|skills|subagents|hooks|permissions|mcp|plugins>
+   ```
+
+   出たファイルの `check` を満たす形で案を書く。例: rule なら `paths` の frontmatter、skill なら description と副作用の有無、hook ならイベント・matcher・exit code。
+4. **案を出す。** 次の JSON を応答に出す。ファイルへの書き込みは、利用者が了承した時だけ行う。
+
+```json
+{"request": "<原文>", "place": ["hook"], "signals": ["S01"], "principles": ["placement.hook-vs-skill"], "draft": "<形を整えた案。パスと中身>", "also": "<組み合わせる置き場と理由。無ければ空>"}
+```
+
+例: 「`.env` は絶対に編集させないで」は S01 に当たる。置き場は permissions の deny か PreToolUse hook で、CLAUDE.md の文だけでは守らせない。
+
+## 手順 B: 今の harness を棚卸しして判定する
+
+1. **棚卸しする。** 対象リポジトリ（既定は今のリポジトリ）で、`audit_groups[]` の 4 群の項目を列挙し、群ごとに件数を数える。使うのは `git ls-files`・`wc -l`・Glob。
+   - G1: CLAUDE.md・AGENTS.md・rules の各ファイルの `##` 見出しの節を 1 項目として数える（見出しの前の冒頭も 1 項目）。ファイルごとの行数も控える。
+   - G2: `.claude/skills/*/SKILL.md`。行数と、`disable-model-invocation` の有無を控える。
+   - G3: settings の hooks の登録数と permissions の規則数。
+   - G4: agents の数、`.mcp.json` の server の数、`enabledPlugins` の数。
+2. **群ごとに判定させる。** 群 1 つに `readonly-reviewer` を 1 体起動する（4 体まで。並列で可。互いの結果は渡さない）。渡すのは次のものだけで、会話の経緯や期待する結論は渡さない。
+   - 対象の項目の一覧と件数（G1 は節ごとに「ファイルの絶対パス#見出し」と開始行、G2〜G4 は絶対パスか登録の名前）
+   - 判定表の絶対パス、その群の観点 ID
+   - 観点の `principles` を `--resolve --id` で解決した原則ファイルの絶対パス
+   - 下の出力形式
+
+   依頼文には次を書く。「全項目を判定し、指摘の無い項目も `ok` として数える。`item` には渡した一覧の名前をそのまま書く。指摘には観点 ID・principle ID・対象の file:line・今の置き場・勧める置き場・根拠の文を付ける。`basis: operator` の観点は `operator` と印を付ける。編集しない」。
+3. **照合して保存する。** 群ごとに、棚卸しの件数と、`judged` の中の異なる `item` の数が一致することを確かめる（1 つの項目に指摘が複数あると `judged` の要素は項目より多くなるので、要素の数では比べない）。一致しない群は、漏れた項目だけを渡して判定させ直す。結果は `.tmp/placement-review/<YYYYMMDD-HHMM>.json` に保存する（`.tmp/` が無い環境では応答に出す）。
+4. **報告する。** 指摘を重い順に並べる（blocker・major・minor）。移すかどうかは別の作業として扱い、この手順では直さない。大きな方針の転換になる移動（配布の仕方を plugin に変える等）は、利用者の判断の項目として分けて出す。
+
+例: 「ハーネスの振り分けをレビューして」と頼まれた。棚卸しは G1 が 25 節（CLAUDE.md 16・AGENTS.md 9）、G2 が 73 skill、G3 が 29（hook 22・permissions の規則 7）、G4 が 3 だった。4 体の判定で異なる item の数がどれも棚卸しと一致した。指摘は 29 件で、major は 9 件。そのうち 8 件は P02（常時読み込まれる場所に手順の本文がある）で、1 件は P08（skill の一覧の文字数）だった。報告では major を先に並べ、plugin への切り替え（P11）は利用者の判断の項目に分けた。
+
+reviewer の出力:
+
+```json
+{"schema": "placement-review/v1", "group": "G1", "inventory_count": 25, "judged": [{"item": "<path>#<見出し>", "result": "ok"}, {"item": "<path>#<見出し>", "result": "finding", "check": "P02", "principles": ["claude-md.move-procedures-out"], "location": "<path>:<line>", "current": "claude-md", "recommend": ["skill"], "severity": "major", "basis": "official", "evidence": "<該当箇所の要約>"}]}
+```
+
+## エラー時
+
+- 判定表やカタログが無い時は判定しない。どのファイルが無いかを報告して終える。
+- `--resolve` が失敗した時（ID が無い）は、その観点を「判定不能」として報告に残す。PASS には数えない。
+- Agent ツールが使えない環境では手順 B を行わない。自分で判定すると自己レビューになるため、手順 B は未実施と報告する。

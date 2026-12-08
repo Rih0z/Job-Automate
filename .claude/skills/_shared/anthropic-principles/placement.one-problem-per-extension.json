@@ -1,0 +1,24 @@
+{
+  "id": "placement.one-problem-per-extension",
+  "category": "placement",
+  "source": "features-overview",
+  "section": "Combine features",
+  "statement": "拡張の仕組みはそれぞれ別の問題を解く。CLAUDE.md は常に要る文脈、skill は必要時の知識と手順、MCP は外部への接続、subagent は文脈の分離、hook は自動化を受け持つ。plugin はこれらを束ねる包装の層。",
+  "quote": "Each extension solves a different problem: CLAUDE.md handles always-on context, skills handle on-demand knowledge and workflows, MCP handles external connections, subagents handle isolation, and hooks handle automation.",
+  "check": "各決まり・手順・連携が、受け持つ問題に合った仕組み（常時の文脈・必要時の知識・外部接続・分離・自動化）に置かれている",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）",
+  "source_url": "https://code.claude.com/docs/en/features-overview",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/features-overview#combine-features",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/features-overview#match-features-to-your-goal"
+  ]
+}

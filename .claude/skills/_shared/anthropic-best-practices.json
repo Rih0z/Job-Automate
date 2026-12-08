@@ -79,6 +79,18 @@
     "common-workflows": {
       "url": "https://code.claude.com/docs/en/common-workflows",
       "fetched": "2026-12-02"
+    },
+    "features-overview": {
+      "url": "https://code.claude.com/docs/en/features-overview",
+      "fetched": "2026-12-08"
+    },
+    "plugins": {
+      "url": "https://code.claude.com/docs/en/plugins",
+      "fetched": "2026-12-08"
+    },
+    "plugins-reference": {
+      "url": "https://code.claude.com/docs/en/plugins-reference",
+      "fetched": "2026-12-08"
     }
   },
   "used_by_index": {
@@ -1872,6 +1884,186 @@
       "verified": true,
       "used_by": [],
       "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "placement.one-problem-per-extension",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Combine features",
+      "statement": "拡張の仕組みはそれぞれ別の問題を解く。CLAUDE.md は常に要る文脈、skill は必要時の知識と手順、MCP は外部への接続、subagent は文脈の分離、hook は自動化を受け持つ。plugin はこれらを束ねる包装の層。",
+      "quote": "Each extension solves a different problem: CLAUDE.md handles always-on context, skills handle on-demand knowledge and workflows, MCP handles external connections, subagents handle isolation, and hooks handle automation.",
+      "check": "各決まり・手順・連携が、受け持つ問題に合った仕組み（常時の文脈・必要時の知識・外部接続・分離・自動化）に置かれている",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.build-setup-over-time",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Build your setup over time",
+      "statement": "仕組みは最初から全部入れず、契機が来たら足す。同じ誤りが 2 回で CLAUDE.md、同じ手順を 3 回貼ったら skill、外部の画面から写し続けるなら MCP、出力が会話を埋めるなら subagent、毎回確実に起こしたいなら hook、別のリポジトリでも同じ構成が要るなら plugin。同じ契機は既存の更新の合図にもなる。",
+      "quote": "A repeated mistake or a recurring review comment is a CLAUDE.md edit, not a one-off correction in chat.",
+      "check": "新しい仕組みを足した理由が公式の契機（2 回の誤り・3 回目の手順・外部の写し・会話の氾濫・毎回の実行・2 つ目のリポジトリ）のどれかで説明できる",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ]
+    },
+    {
+      "id": "placement.claude-md-vs-skill",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Compare similar features",
+      "statement": "Claude が常に知っているべきこと（規約・ビルドコマンド・構成・『X をしない』）は CLAUDE.md、ときどき要る参照資料や /<name> で起動する手順は skill に置く。CLAUDE.md は 200 行未満を目安にし、増えたら参照資料を skill へ移すか .claude/rules/ に分ける。",
+      "quote": "Put it in CLAUDE.md if Claude should always know it",
+      "check": "CLAUDE.md に、ときどきしか要らない参照資料や起動して使う手順の本文が無い",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.rules-vs-skills",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Compare similar features",
+      "statement": "rules は CLAUDE.md を絞るために使う。paths を付けた rule は一致するファイルを扱う時だけ読み込まれる。rules も毎セッションか一致時に読み込まれるので、常には要らないタスク固有の指示は skill に置く。言語・ディレクトリ固有の指針は rule、参照資料や繰り返す手順は skill。",
+      "quote": "Use rules to keep CLAUDE.md focused.",
+      "check": "特定の言語・ディレクトリにだけ当てはまる指針が paths 付きの rule にあり、タスク固有の手順が rule でなく skill にある",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.skill-vs-subagent",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Compare similar features",
+      "statement": "skill は文脈をまたいで再利用する内容で、主の文脈に足される。subagent は自分の文脈を持つ分離された作業者で、要約だけを返す。文脈の分離が要る時や context が埋まりそうな時は subagent を使う。",
+      "quote": "Use a subagent when you need context isolation or when your context window is getting full.",
+      "check": "多くのファイルを読む調査・並列作業が subagent に、参照資料と起動して使う手順が skill に置かれている",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.subagent-vs-dynamic-workflow",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Compare similar features",
+      "statement": "調べる・確かめる・1 ファイルを見るといった素早い単独の作業は subagent。少数の subagent に収まらない仕事や、見る前に結果を突き合わせたい仕事（全体の監査・大きな移行）は dynamic workflow。",
+      "quote": "Use a dynamic workflow when a job outgrows a handful of subagents, or when you want the findings cross-checked before you see them",
+      "check": "多数の作業者と結果の突き合わせが要る仕事が、手で多数の subagent を起動する手順でなく workflow として設計されている",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.output-style-vs-claude-md",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Compare similar features",
+      "statement": "CLAUDE.md はプロジェクトの事実と決まり、output style は応答の役割・口調・形式を持つ。応答そのものに関すること（長さ・形式・説明の量・別の役割）で、外したくなる可能性があるものは output style にする。どちらも指示なので強制はされない。",
+      "quote": "Use an output style if it's about the response itself and you might want it off again",
+      "check": "応答の長さ・形式・口調だけを決める指示が CLAUDE.md に常駐しておらず、output style か、プロジェクトの事実として必要な理由がある",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.mcp-vs-skill",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Combine features",
+      "statement": "MCP は外部サービスへ接続するプロトコルで、tool とデータへのアクセスを与える。skill は知識・手順・参照資料を与える。組み合わせる時は MCP が接続を、skill がその使い方を受け持つ。",
+      "quote": "MCP provides the connection; a skill teaches Claude how to use it well",
+      "check": "外部のデータ・操作は MCP（または CLI）で接続され、その使い方（スキーマ・問い合わせの型）は skill に書かれている。skill の本文に接続処理を抱え込んでいない",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.hook-vs-skill",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Compare similar features",
+      "statement": "毎回同じように起こすべきで Claude の判断が要らない動作は hook、Claude が手順の当て方を決める仕事や知識は skill。CLAUDE.md や skill の『.env を編集しない』は依頼であって保証ではないので、毎回守る必要のある決まりは hook にする。hook と skill は組み合わせられる。",
+      "quote": "Use a hook when the action must happen the same way every time and doesn't need Claude to think.",
+      "check": "毎回例外なく守らせる決まりが指示文だけでなく hook（または deny）で強制され、判断の要る手順は hook でなく skill にある",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "placement.context-cost-by-feature",
+      "category": "placement",
+      "source": "features-overview",
+      "section": "Understand context costs",
+      "statement": "仕組みはどれも context を使い、多すぎると窓を埋めるだけでなく雑音で skill が発火しにくくなり規約も見失われる。費用: CLAUDE.md と output style は毎リクエスト、skill は description が毎リクエストで本文は使う時、MCP は tool 名だけで本体は必要時、subagent は主から分離、hook は出力を返さない限り 0。",
+      "quote": "Every feature you add consumes some of Claude's context.",
+      "check": "常時読み込まれる仕組み（CLAUDE.md・rules・output style・model が呼べる skill の description）に、常には要らない内容を置いていない",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "plugins.package-for-reuse",
+      "category": "plugins",
+      "source": "plugins",
+      "section": "Decide whether you need a plugin",
+      "statement": "skill・subagent・hook・MCP server は plugin 無しでも単独で動く。複数を 1 つの単位として束ねたい時、他人の構成を 1 コマンドで入れて更新を受けたい時、自分の構成を共有・多数のプロジェクトへ導入・版を付けて配布したい時に plugin にする。features-overview の契機は『2 つ目のリポジトリが同じ構成を要する時』。",
+      "quote": "Use a plugin when you want several skills, subagents, hooks, or MCP servers packaged as one unit.",
+      "check": "複数のリポジトリで同じ skill・hook・subagent の一式を使う時、写しを配らず plugin（または同等の 1 か所の正本からの配布）にしている。1 つのリポジトリだけで使う構成を plugin にしていない",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ]
+    },
+    {
+      "id": "plugins.enabled-plugin-costs-every-session",
+      "category": "plugins",
+      "source": "plugins",
+      "section": "What an enabled plugin adds to your sessions",
+      "statement": "有効な plugin は使わない session も含めて毎 session に入る。Claude が自分で呼べる skill・agent・command の名前と description が毎 turn context に載り、MCP server は並走し hook は発火する。plugin が実行するものは利用者の権限で動く。使わない plugin は無効にする。",
+      "quote": "An enabled plugin is part of every session, not only the sessions where you use it.",
+      "check": "有効な plugin が実際に使われており、使わない plugin は無効にしている。plugin に入れる skill を必要最小限にしている",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "plugins.root-claude-md-not-loaded",
+      "category": "plugins",
+      "source": "plugins-reference",
+      "section": "Standard layout",
+      "statement": "plugin の root に置いた CLAUDE.md は context に読み込まれない。plugin から context に入れたい指示は skill に置く。新しい plugin では commands/ より skills/ を使う。",
+      "quote": "To include instructions that load into Claude's context, put them in a skill.",
+      "check": "plugin の指示が root の CLAUDE.md でなく skill にあり、新しい起動用の手順が commands/ でなく skills/ にある",
+      "verified": true,
+      "used_by": [
+        "harness-placement-review"
+      ],
+      "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
     }
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "id": "placement.rules-vs-skills",
+  "category": "placement",
+  "source": "features-overview",
+  "section": "Compare similar features",
+  "statement": "rules は CLAUDE.md を絞るために使う。paths を付けた rule は一致するファイルを扱う時だけ読み込まれる。rules も毎セッションか一致時に読み込まれるので、常には要らないタスク固有の指示は skill に置く。言語・ディレクトリ固有の指針は rule、参照資料や繰り返す手順は skill。",
+  "quote": "Use rules to keep CLAUDE.md focused.",
+  "check": "特定の言語・ディレクトリにだけ当てはまる指針が paths 付きの rule にあり、タスク固有の手順が rule でなく skill にある",
+  "verified": true,
+  "used_by": [
+    "harness-placement-review"
+  ],
+  "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）",
+  "source_url": "https://code.claude.com/docs/en/features-overview",
+  "fetched": "2026-12-08",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "recommendation",
+  "section_url": "https://code.claude.com/docs/en/features-overview#compare-similar-features",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/"
+  ]
+}
