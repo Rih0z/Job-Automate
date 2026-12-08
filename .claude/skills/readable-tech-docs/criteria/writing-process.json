@@ -1,0 +1,119 @@
+{
+  "schema": "writing-process/v1",
+  "title": "伝わる記事を作る工程",
+  "source": {
+    "title": "文化審議会「公用文作成の考え方」(令和 4 年 1 月 7 日建議)。主に Ⅲ「伝わる公用文のために」",
+    "url": "https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf",
+    "note": "各項目の原文の引用は practices の catalog にある。この file は工程の順と、どの項目をどこで使うかだけを持つ (本文を写さない)。公用文向けの建議を記事に当てるのは、この repo の運用の判断。"
+  },
+  "catalog": "../../stop-ai-slop-jp/criteria/japanese-writing.json",
+  "stages": [
+    {
+      "id": "W1",
+      "name": "書く前に整理する",
+      "ask": "何を、何の目的で、どの根拠で、誰に向けて伝えるか。読み手は読んだ後に何を判断できるか",
+      "practices": [
+        "japanese-writing.structure-by-document-nature",
+        "japanese-writing.choose-words-for-reader"
+      ],
+      "output": "doc-brief",
+      "check": "doc-brief の欄が埋まっている"
+    },
+    {
+      "id": "W2",
+      "name": "分量を先に決める",
+      "ask": "全体と要約を何字にするか。超えた時に何を削るか",
+      "practices": [
+        "japanese-writing.set-length-limit",
+        "japanese-writing.narrow-the-message"
+      ],
+      "output": "字数の上限",
+      "check": "字数の検査"
+    },
+    {
+      "id": "W3",
+      "name": "読み手の視点で組み立てる",
+      "ask": "読み手が知りたい順は何か。驚きと持ち帰る点は何か。著者が入れると指示した内容は何か",
+      "practices": [
+        "japanese-writing.reader-viewpoint-structure",
+        "japanese-writing.narrow-the-message"
+      ],
+      "output": "message-plan (author_required を含む)",
+      "check": "check_message_plan.py"
+    },
+    {
+      "id": "W4",
+      "name": "結論を先に書く",
+      "ask": "最初の段落だけで、何を言う記事かが分かるか",
+      "practices": [
+        "japanese-writing.conclusion-first"
+      ],
+      "output": "要約",
+      "check": "読み手テスト"
+    },
+    {
+      "id": "W5",
+      "name": "標題と見出しで中身を言う",
+      "ask": "題と見出しだけで主旨がたどれるか",
+      "practices": [
+        "japanese-writing.title-states-subject-and-nature",
+        "japanese-writing.headings-carry-the-argument",
+        "japanese-writing.figures-need-titles"
+      ],
+      "output": "題・見出し・図表の題",
+      "check": "レビュー担当が読む"
+    },
+    {
+      "id": "W6",
+      "name": "文を短くする",
+      "ask": "1 文の論点は 1 つか。接続詞で区切れるか。主語と述語は対応するか",
+      "practices": [
+        "japanese-writing.sentence-length",
+        "japanese-writing.one-point-per-sentence",
+        "japanese-writing.avoid-chained-clauses",
+        "japanese-writing.subject-predicate",
+        "japanese-writing.keep-related-words-close",
+        "japanese-writing.list-three-or-more-as-bullets"
+      ],
+      "output": "本文",
+      "check": "check_concision.py の LN・CM"
+    },
+    {
+      "id": "W7",
+      "name": "語を読み手に合わせる",
+      "ask": "専門用語は文で説明したか。程度や時の曖昧な語は数字にしたか",
+      "practices": [
+        "japanese-writing.jargon-by-nature",
+        "japanese-writing.explain-step-by-step",
+        "japanese-writing.vague-degree-and-time",
+        "japanese-writing.careful-with-nado",
+        "japanese-writing.plain-words"
+      ],
+      "output": "本文・用語解説",
+      "check": "レビュー担当が読む"
+    },
+    {
+      "id": "W8",
+      "name": "文体と符号をそろえる",
+      "ask": "書き言葉で、文体は 1 つか。丸括弧で説明を足していないか",
+      "practices": [
+        "japanese-writing.one-style-per-document",
+        "japanese-writing.brackets-usage",
+        "japanese-writing.replace-classical-forms"
+      ],
+      "output": "本文",
+      "check": "check_concision.py の PN・SP"
+    },
+    {
+      "id": "W9",
+      "name": "削って見直す",
+      "ask": "必要性の低い情報を削ったか。著者が指示した内容は残っているか。全文を日本語の採点にかけたか",
+      "practices": [
+        "japanese-writing.set-length-limit",
+        "japanese-writing.avoid-redundancy"
+      ],
+      "output": "確定版",
+      "check": "stop-ai-slop-jp の全文の採点と読み手テスト"
+    }
+  ]
+}

@@ -120,6 +120,29 @@ class TextTests(unittest.TestCase):
         self.assertEqual(errs(M.check_text(p, good)), [])
 
 
+class AuthorRequiredTests(unittest.TestCase):
+    def test_author_required_content_cannot_be_dropped(self):
+        p = plan()
+        p["author_required"] = [{"point": "費用の驚き", "source": "F-1", "must_include": ["40 万円"]}]
+        text = "この検証は 100 件で比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        self.assertTrue(any("著者が指示した内容が無い" in x[2] for x in errs(M.check_text(p, text))))
+        ok = "この検証は 100 件で比べました。A は約 3 倍速かったです。急ぐ場面では 40 万円の A を選べます。"
+        self.assertFalse(any("著者が指示した" in x[2] for x in errs(M.check_text(p, ok))))
+
+
+class WritingProcessTests(unittest.TestCase):
+    def test_stage_practices_exist_in_catalog(self):
+        base = HERE.parent / "criteria"
+        proc = json.loads((base / "writing-process.json").read_text(encoding="utf-8"))
+        cat = (base / proc["catalog"]).resolve()
+        if not cat.is_file():
+            self.skipTest("stop-ai-slop-jp が無い repo")
+        have = {x["id"] for x in json.loads(cat.read_text(encoding="utf-8"))["practices"]}
+        used = [i for s in proc["stages"] for i in s["practices"]]
+        self.assertEqual([i for i in used if i not in have], [])
+        self.assertEqual([s["id"] for s in proc["stages"]], ["W%d" % n for n in range(1, len(proc["stages"]) + 1)])
+
+
 class CliTests(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, "-I", str(HERE / "check_message_plan.py"), *args],
