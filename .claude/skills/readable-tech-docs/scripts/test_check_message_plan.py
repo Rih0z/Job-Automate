@@ -1,0 +1,140 @@
+import copy
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_message_plan as M  # noqa: E402
+
+TEMPLATE = HERE.parent / "templates" / "message-plan.json"
+
+
+def plan():
+    return {
+        "schema": "message-plan/v1",
+        "purpose": {"article_is": "A と B の比較", "reader_decision": "A を選ぶか決める", "takeaway": "A は速い"},
+        "constraints": {"max_sentences": 5, "max_commas_per_sentence": 3, "max_chars_per_sentence": 60},
+        "chain": [
+            {"id": "s1", "role": "question", "serves": "s2", "subject": "この検証", "predicate_stem": "比べ",
+             "claim": "100 件で比べた", "must_include": ["100 件"]},
+            {"id": "s2", "role": "result", "serves": "takeaway", "subject": "A", "predicate_stem": "速",
+             "claim": "A は約 3 倍速い", "must_include": ["約 3 倍"], "covers": ["速さ"]},
+            {"id": "s3", "role": "meaning", "serves": "s2", "subject": "急ぐ場面", "predicate_stem": "選",
+             "claim": "急ぐ場面では A を選べる", "must_include": []},
+        ],
+        "glossary_needed": [{"term": "ハーネス", "gloss": "試験の仕組み", "gloss_where": "inline"}],
+    }
+
+
+def errs(res):
+    return [r for r in res if r[0] == "ERROR"]
+
+
+class PlanTests(unittest.TestCase):
+    def test_valid_plan_has_no_error(self):
+        self.assertEqual(errs(M.check_plan(plan())), [])
+
+    def test_template_is_filled_with_valid_shape(self):
+        t = json.loads(TEMPLATE.read_text(encoding="utf-8"))
+        self.assertEqual(errs(M.check_plan(t)), [])
+
+    def test_missing_takeaway_route(self):
+        p = plan()
+        p["chain"][1]["serves"] = "s3"  # s2 -> s3 -> s2 の循環
+        r = errs(M.check_plan(p))
+        self.assertTrue(any("takeaway に着かない" in x[2] for x in r), r)
+
+    def test_role_order_reversed(self):
+        p = plan()
+        p["chain"][0], p["chain"][2] = p["chain"][2], p["chain"][0]
+        self.assertTrue(any("役割の順" in x[2] for x in errs(M.check_plan(p))))
+
+    def test_result_needs_number(self):
+        p = plan()
+        p["chain"][1]["must_include"] = ["速い"]
+        self.assertTrue(any("数字" in x[2] for x in errs(M.check_plan(p))))
+
+    def test_required_roles(self):
+        p = plan()
+        p["chain"] = [c for c in p["chain"] if c["role"] != "meaning"]
+        self.assertTrue(any("meaning の段が無い" in x[2] for x in errs(M.check_plan(p))))
+
+    def test_brief_key_point_must_be_covered(self):
+        b = {"key_points": [{"point": "速さ"}, {"point": "費用"}]}
+        r = errs(M.check_plan(plan(), b))
+        self.assertEqual(len(r), 1)
+        self.assertIn("費用", r[0][2])
+        p = plan()
+        p["out_of_summary"] = [{"point": "費用", "reason": "本文へ"}]
+        self.assertEqual(errs(M.check_plan(p, b)), [])
+
+
+class TextTests(unittest.TestCase):
+    GOOD = "この検証は、100 件で比べました。\nA は約 3 倍速かったです。急ぐ場面では A を選べます。"
+
+    def test_good_text(self):
+        self.assertEqual(errs(M.check_text(plan(), self.GOOD)), [])
+
+    def test_sentence_count_mismatch(self):
+        r = errs(M.check_text(plan(), "A は約 3 倍速かったです。"))
+        self.assertTrue(any("1 文 = 1 段" in x[2] for x in r))
+
+    def test_missing_must_include(self):
+        t = "この検証は 100 件で比べました。A は速かったです。急ぐ場面では A を選べます。"
+        self.assertTrue(any("約 3 倍" in x[2] for x in errs(M.check_text(plan(), t))))
+
+    def test_predicate_before_subject(self):
+        t = "この検証は 100 件で比べました。約 3 倍速いのが A です。急ぐ場面では A を選べます。"
+        self.assertTrue(any("述語が主語より前" in x[2] for x in errs(M.check_text(plan(), t))))
+
+    def test_commas_and_length(self):
+        t = "この検証は、あ、い、う、えで、100 件で比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        r = [x[2] for x in errs(M.check_text(plan(), t))]
+        self.assertTrue(any("読点が" in x for x in r), r)
+        long = "この検証は" + "あ" * 70 + "100 件で比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        self.assertTrue(any("字（上限" in x[2] for x in errs(M.check_text(plan(), long))))
+
+    def test_unplanned_number_warns(self):
+        t = "この検証は 100 件で比べました。A は約 3 倍速く、正答率は 95% でした。急ぐ場面では A を選べます。"
+        w = [x for x in M.check_text(plan(), t) if x[0] == "WARN"]
+        self.assertTrue(w and "95" in w[0][2], w)
+
+    def test_model_name_digits_are_not_unplanned_numbers(self):
+        t = "この検証は 100 件で比べました。Qwen3.6 と Qwen4 は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        p = plan()
+        p["chain"][1]["subject"] = "Qwen3.6"
+        self.assertEqual([x for x in M.check_text(p, t) if x[0] == "WARN"], [])
+
+    def test_inline_glossary(self):
+        p = plan()
+        p["chain"][0]["must_include"] = ["100 件"]
+        bad = "この検証は、ハーネスで 100 件を比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        good = "この検証は、ハーネス (試験の仕組み) で 100 件を比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        self.assertTrue(any("括弧の説明" in x[2] for x in errs(M.check_text(p, bad))))
+        self.assertEqual(errs(M.check_text(p, good)), [])
+
+
+class CliTests(unittest.TestCase):
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, "-I", str(HERE / "check_message_plan.py"), *args],
+                              capture_output=True, text=True, encoding="utf-8")
+
+    def test_exit_codes(self):
+        with tempfile.TemporaryDirectory() as d:
+            ok = Path(d) / "ok.json"
+            ok.write_text(json.dumps(plan(), ensure_ascii=False), encoding="utf-8")
+            bad = copy.deepcopy(plan())
+            bad["purpose"]["takeaway"] = ""
+            bp = Path(d) / "bad.json"
+            bp.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(self.run_cli(str(ok)).returncode, 0)
+            self.assertEqual(self.run_cli(str(bp)).returncode, 1)
+            self.assertEqual(self.run_cli(str(Path(d) / "none.json")).returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

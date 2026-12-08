@@ -1,11 +1,11 @@
 ---
 name: readable-tech-docs
 description: "技術文書（記事・報告書・検証や比較の結果・説明の文書）を、人が読んで本質を理解できる形で作る・確かめる・レビューする。書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、伝えたい内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手が自分の言葉で言い直せるかで確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', 'グラフを作って', '報告書を読みやすく'. 使わない場面: 表だけを直す（table-message-design）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、ブログ記事の採点（review-blog）、ニュース・SEO の成果物の採点（research-deliverable-review）、記事 HTML の生成（article-html-from-json）、docs の入口とタブ（docs-portal-html）。"
-allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(cp *)
+allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(cp *) Bash(python .claude/skills/readable-tech-docs/scripts/check_message_plan.py *)
 argument-hint: "<文書の path、または書きたい文書の読み手と問い>"
 metadata:
   provenance: domain-prompt
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -19,7 +19,7 @@ metadata:
 - 読み手テスト（手順 6）は、制限付きの別セッション `claude -p` を使う。Agent ツールの subagent はリポジトリの CLAUDE.md などが読み込まれ、文書を読まずに答えられてしまうので、読み手にしない。`claude -p` が使えない環境では、読み手テストは未完了として記録し、合格にしない。
 - 文書の置き場・書式・生成の決まり（JSON を正本にする等）が repo にあれば、そちらに従う。この skill は置き場を決めない。
 - 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。この skill を別の場所へ写す時は、この 2 つも写す（無いと観点の id を引けず、読み手テストの分離の根拠を読めない）。
-- 雛形: [templates/doc-brief.json](templates/doc-brief.json)（書く前の設計）、[templates/reader-test-record.json](templates/reader-test-record.json)（読み手テストの記録）。記録は git で追跡される場所に置く（repo に決まりがあればその場所）。
+- 雛形: [templates/doc-brief.json](templates/doc-brief.json)（書く前の設計）、[templates/message-plan.json](templates/message-plan.json)（伝えたいことから逆算した、要約の文の計画）、[templates/reader-test-record.json](templates/reader-test-record.json)（読み手テストの記録）。記録は git で追跡される場所に置く（repo に決まりがあればその場所）。
 
 ## 手順
 
@@ -29,6 +29,21 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 - 核心と「だから何か」が書けない時は、書き始めない。調べ直すか、問いを絞る。
 - 対立する軸が複数ある時は、どれが原因でどれが結果かを分け、上位の軸を核心にする（例: 配り方の違いより、利用者が制御できるかの違いが上位）。
+
+### 1b. 伝えたいことから逆算して、要約の文の計画を作る（DOC-153・157・160、message-plan）
+
+文を先に書き、後から数字と括弧で足していくと、事実が詰まって何も伝わらない要約になる。次の順で、**持ち帰ってほしい 1 文から逆に**組み立てる。雛形は [templates/message-plan.json](templates/message-plan.json)。
+
+1. **何の記事か（1 文）・読み手が読んだ後に判断できること・持ち帰る 1 文**（takeaway）を、doc-brief の核心から決める。takeaway は、読み手が自分の言葉で言い直す文そのもの（手順 6 の Q1 の正答）。
+2. **takeaway を支える段を、後ろから決める。** まず「結果」（数字つきで、takeaway に直接つながる）。次に「だから何か」（意味）。次に、結果を信じてよい最小の条件（方法・対象・限界）。最後に、読み手の問い。各段に `serves`（どの段・どれを支えるか）を書き、全ての段が takeaway に着くようにする。行き先のない段は要約に置かない（本文へ回す）。
+3. **段 = 1 文 = 1 主張。** 段ごとに、主語・述語の語幹・1 つの主張・必ず入れる数字と固有名詞（must_include）・根拠になる本文の節（evidence）を書く。主語と述語を先に決めると、文の途中で主語が替わらない。
+4. **初出の用語は、要約の中で説明するか、用語解説に任せるかを段ごとに決める**（glossary_needed。要約は単独で読まれるので、既定は文中の括弧で説明する）。
+5. doc-brief の要点は、どれかの段の covers に置くか、out_of_summary に理由つきで置く（落とした要点を残さない）。
+6. 役割の順は `question → method → result → contrast → meaning → limit → next`。この順で並べる（結論を先に出す repo の決まりがあれば、role_order をその順に直す）。
+
+**文は計画から書く。** 計画に無い数字・条件・用語を足さない。足したくなったら、計画に段か must_include を足し直し、それが takeaway に着くかを確かめる。
+
+**検査:** `python .claude/skills/readable-tech-docs/scripts/check_message_plan.py <plan.json> --brief <doc-brief.json> [--text-file <要約の文を 1 行 1 段落で書いた file>]`。計画の形・逆算の筋（takeaway に着く）・役割の順・要点の取りこぼしと、書いた文との突き合わせ（文の数 = 段の数、must_include、主語と述語の順、読点・字数、用語の初出の説明、計画に無い数字の警告）を機械で見る。誤り 0 になってから、手順 6 の読み手テストへ進む。
 
 ### 2. 読み手テストの問いを先に固める（DOC-04・154）
 
@@ -74,6 +89,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 ### 5. 書く（DOC-11・12・160）
 
+- 要約の文は、手順 1b の計画から書く（段 = 1 文）。計画に無い数字・条件を足さない。
 - 新しい語は初出で定義する。技術の語を比喩だけで言い換えない。
 - 何の値か・何が強いかが文の中で決まらない語は、同じ文の中で言い換える。結論に要らない回数・条件は要約に書かず本文へ回す。
 - **本文を直したら、同じ作業で要約を読み直す**（DOC-157）。
@@ -93,7 +109,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 **(b) 観点の判定**: 別のエージェント（`readonly-reviewer`）に、doc-practices の must_pass のうちこの skill の組（DOC-01〜151 の must_pass と DOC-152〜155）を判定させる。返す形は観点ごとに `{"id", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na は理由が必須）。fail があれば直す。DOC-156〜160 は推奨で、満たさない時は理由を残す。判定の結果は、読み手テストの記録と同じ所に `<日付>-<文書名>-viewpoints.json` として置く。
 
-**(c) 部品の検査**: 表は table-message-design、図は architecture-diagram-docs の手順 8、文体は stop-ai-slop-jp。
+**(c) 部品の検査**: 表は table-message-design、図は architecture-diagram-docs の手順 8、文体は stop-ai-slop-jp。要約の文は、手順 1b の check_message_plan.py（誤り 0）。
 
 ## 終わった時の報告
 
@@ -123,4 +139,4 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 ## 制約
 
 - 読み手テストと観点の判定はエージェントの判定で、機械では保証しない。人の読み手で確かめられる時は、その方が出典（言い直しの面談）に近い。
-- この skill は script を持たない（要約の字数などの機械の検査は、必要と分かってから足す）。
+- script は `scripts/check_message_plan.py`（要約の文の計画の検査と、書いた文との突き合わせ）だけを持つ。計画が takeaway に着くか・文が計画どおりかは機械で見られるが、文が読み手に伝わるかは手順 6 の読み手テストで確かめる。

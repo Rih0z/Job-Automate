@@ -1,0 +1,53 @@
+{
+  "schema": "message-plan/v1",
+  "document": "（例）文書の repo 相対 path",
+  "brief_ref": "（例）doc-brief の path",
+  "purpose": {
+    "article_is": "（例）道具 A と B を同じ入力 100 件で比べた検証の報告",
+    "reader_decision": "（例）速さが要る場面で A を選んでよいかを決められる",
+    "takeaway": "（例）A は B と同じ正答率で約 3 倍速いので、速さが要る場面では A を選ぶ"
+  },
+  "role_order": ["question", "method", "result", "contrast", "meaning", "limit", "next"],
+  "constraints": {"max_sentences": 5, "max_commas_per_sentence": 3, "max_chars_per_sentence": 120},
+  "chain": [
+    {
+      "id": "s1",
+      "role": "question",
+      "serves": "s2",
+      "subject": "この検証",
+      "predicate_stem": "比べ",
+      "claim": "（例）同じ入力 100 件で A と B を比べた",
+      "must_include": ["100 件"],
+      "covers": [],
+      "evidence": "（例）2. 測定の条件"
+    },
+    {
+      "id": "s2",
+      "role": "result",
+      "serves": "takeaway",
+      "subject": "A",
+      "predicate_stem": "速",
+      "claim": "（例）A は B と同じ正答率で約 3 倍速かった",
+      "must_include": ["約 3 倍", "95%"],
+      "covers": ["（例）速さの差", "（例）正答率は差が無い"],
+      "evidence": "（例）3. 結果の表 1"
+    },
+    {
+      "id": "s3",
+      "role": "meaning",
+      "serves": "s2",
+      "subject": "速さが要る場面",
+      "predicate_stem": "選",
+      "claim": "（例）速さが要る場面では A を選べる",
+      "must_include": [],
+      "covers": [],
+      "evidence": "（例）4. 使い分け"
+    }
+  ],
+  "glossary_needed": [
+    {"term": "（例）ハーネス", "gloss": "（例）解析の手順とツールをまとめた仕組み", "gloss_where": "inline"}
+  ],
+  "out_of_summary": [
+    {"point": "（例）A が向かない場面", "reason": "（例）要約の字数に収まらない。本文の限界の節で書く"}
+  ]
+}
