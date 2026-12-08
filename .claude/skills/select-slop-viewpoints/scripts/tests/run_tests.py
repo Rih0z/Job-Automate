@@ -187,7 +187,7 @@ def main():
     for t in BASE_TYPES:
         _, out, _ = run(["--doc-type", t])
         sel = json.loads(out)
-        check("select %s: blocker 5 種（instruction_echo・single_meaning・conveyance を含む）" % t, {b["id"] for b in sel["blockers"]} == {"misattribution", "audience_underassertion", "instruction_echo", "single_meaning", "conveyance"})
+        check("select %s: blocker は scoring.json の blocker_checks の全件（事実整合性の 5 種と規則 20〜22 の 3 種）" % t, {b["id"] for b in sel["blockers"]} == sb == {"misattribution", "audience_underassertion", "instruction_echo", "single_meaning", "conveyance", "parenthetical_note", "spoken_language", "repeated_caveat"}, {b["id"] for b in sel["blockers"]} ^ sb)
         check("select %s: 手順（独立 3 回の中央値）と採点範囲（文体のみ・範囲外メモ）が入る" % t,
               sel["procedure"]["verdict_rule"]["runs"] == 3 and sel["procedure"]["verdict_rule"]["method"] == "median" and sel["procedure"]["scoring_scope"], sel.get("procedure"))
     _, out, _ = run(["--doc-type", "tech-doc"])

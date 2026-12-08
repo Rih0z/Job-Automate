@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.10-local] - 2026-12-09
+
+- 同じ内容の注意書きを 1 か所だけにする規則 22（機械の候補 RC-01、文書全体で数える。2026-12-08 の commit で足した分）を、`criteria/scoring.json` の `blocker_checks` に `repeated_caveat` として足した。これで `blocker_checks` は 8 項目になる（事実整合性の 5 項目と、規則 20〜22 の 3 項目）。
+- 数の記述をそろえた。SKILL.md の D 節・採点の節・リファレンスと `references/fact-integrity.md` で、blocker 全体の 8 項目と事実整合性の 5 項目を書き分けた。`confirm_rule.relation_to_pass_rule` の他の blocker の列挙は、全項目を指す書き方にした。
+- 採点の節の機械の検査の型に PN-01・SP-01・RC-01 を足し、`check_concision.py` の説明に RC-01 を足した（判定のコードは変えていない）。
+- `references/phrases.md` と `references/structures.md` の既存の目次に `## 目次` の見出しを付けた。
+- きっかけ: skill のレビューで、SKILL.md と SoT の blocker の数が食い違うと指摘された。
+
 ## [0.2.9-local] - 2026-12-08
 
 - 丸括弧で説明や但し書きを足す書き方を禁止した（blocker `parenthetical_note`、機械の候補 PN-01、SKILL.md 規則 20）。必要な説明は文にする。

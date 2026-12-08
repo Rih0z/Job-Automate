@@ -22,7 +22,7 @@
       }
     ],
     "reporting": "採点者は指摘を 2 つに分けて返す。確定条件に影響する指摘（上の 3 条件を満たせない原因）と、軽微な指摘（1 点未満の好みの差。確定を妨げない）。軽微な指摘は逐語引用付きで別記し、直すかは呼び出し元が決める。確定条件に影響しない指摘のために、再採点を重ねない。",
-    "relation_to_pass_rule": "pass_rule の合否（5 軸の合計が min_total 以上）は従来どおり。confirm_rule は、合格した資料を確定する時の追加の条件で、pass_rule の合格点は緩めない。他の blocker（misattribution・audience_underassertion・instruction_echo・parenthetical_note・spoken_language）は、従来どおり点に関わらず是正する。"
+    "relation_to_pass_rule": "pass_rule の合否（5 軸の合計が min_total 以上）は従来どおり。confirm_rule は、合格した資料を確定する時の追加の条件で、pass_rule の合格点は緩めない。confirm_rule の 2 つ（single_meaning・conveyance）を除く全ての blocker（blocker_checks.items）は、従来どおり点に関わらず是正する。"
   },
   "scope_note": "採点範囲は文体のみ。事実主張の実測・突合はしない。範囲の定義は SKILL.md「採点範囲」節を参照",
   "conflict_policy": {
@@ -223,6 +223,11 @@
         "id": "spoken_language",
         "name": "話し言葉",
         "check": "説明の文を書き言葉で書いているか。話し言葉 (だけど・なので・してる・じゃない・ちゃんと・すごく・ちょっと等) が地の文に無いか。発言の引用と、会話を再現する台詞は対象外"
+      },
+      {
+        "id": "repeated_caveat",
+        "name": "注意書きの繰り返し",
+        "check": "同じ内容の注意書き・但し書き（「概算です」「測っていません」「条件が違います」等）を、要約・表の題・本文・まとめなど 2 か所以上に書いていないか。その内容を扱う節の 1 か所に残し、ほかは削る。機械の候補は check_concision.py の RC-01（文書全体で数える）。言い換えた繰り返しは、採点する人が逐語引用で挙げる"
       }
     ]
   }

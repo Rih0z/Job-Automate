@@ -1,7 +1,7 @@
 {
   "schema": "slop-doc-types/v1",
   "updated": "2026-11-26",
-  "description": "資料の種類ごとに、stop-ai-slop-jp のどの観点をどう使うかを決める。規則は R01〜R14 の全てに扱い（apply / skip / modify / conditional）を付ける。skip には受け持ち先（covered_by）、modify と conditional には条件（condition）を付ける。軸は 5 つ、blocker は 5 種（misattribution・audience_underassertion・instruction_echo・single_meaning・conveyance）を全ての種類が持つ（検査が落とすのは、先頭 2 種のどちらかが欠ける場合）。軸の調整（axis_overrides）には根拠（ground）・緩めない点（keeps）・減点が残る反例（counter_examples、2 件以上）を付ける。扱いは提案値で、使って食い違えば、根拠を付けてこのファイルを直す。",
+  "description": "資料の種類ごとに、stop-ai-slop-jp のどの観点をどう使うかを決める。規則は R01〜R14 の全てに扱い（apply / skip / modify / conditional）を付ける。skip には受け持ち先（covered_by）、modify と conditional には条件（condition）を付ける。軸は 5 つ、blocker は 8 種（misattribution・audience_underassertion・instruction_echo・single_meaning・conveyance・parenthetical_note・spoken_language・repeated_caveat）を全ての種類が持つ（検査が落とすのは、先頭 2 種のどちらかが欠ける場合）。軸の調整（axis_overrides）には根拠（ground）・緩めない点（keeps）・減点が残る反例（counter_examples、2 件以上）を付ける。扱いは提案値で、使って食い違えば、根拠を付けてこのファイルを直す。",
   "doc_types": [
     {
       "id": "blog",
@@ -64,7 +64,10 @@
         "audience_underassertion",
         "instruction_echo",
         "single_meaning",
-        "conveyance"
+        "conveyance",
+        "parenthetical_note",
+        "spoken_language",
+        "repeated_caveat"
       ],
       "notes": [
         "全ての規則と 5 軸を、stop-ai-slop-jp の定義どおりに使う。"
@@ -139,7 +142,10 @@
         "audience_underassertion",
         "instruction_echo",
         "single_meaning",
-        "conveyance"
+        "conveyance",
+        "parenthetical_note",
+        "spoken_language",
+        "repeated_caveat"
       ],
       "notes": [
         "報告された内容の節は attribution 軸、所感・示唆の節は R02 の条件付き適用で見る。stance 軸は使わない。",
@@ -238,7 +244,10 @@
         "audience_underassertion",
         "instruction_echo",
         "single_meaning",
-        "conveyance"
+        "conveyance",
+        "parenthetical_note",
+        "spoken_language",
+        "repeated_caveat"
       ],
       "notes": [
         "上記 2 点以外（構造・語彙・記号レベル）は通常のコアルールをそのまま適用する。"
@@ -311,7 +320,10 @@
         "audience_underassertion",
         "instruction_echo",
         "single_meaning",
-        "conveyance"
+        "conveyance",
+        "parenthetical_note",
+        "spoken_language",
+        "repeated_caveat"
       ],
       "notes": [
         "整形（一文一改行、脚注、太字と「」の使い分け）は stop-ai-slop-jp/references/tech-writing.md に従う。",

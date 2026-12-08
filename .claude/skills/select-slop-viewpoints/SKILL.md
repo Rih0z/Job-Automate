@@ -13,7 +13,7 @@ allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.1.0"
+  version: "1.1.1"
   history: |
     1.1.0 (2026-11-26) 確定の判定で軸を置き換えた種類の読み替えを event-report の notes と本文に追記。instruction_echo の位置づけを scoring.json の事実に合わせて訂正。使用例・終了コード・評価シナリオを追加。
     1.0.0 (2026-10-07) 初版。
@@ -76,7 +76,7 @@ metadata:
 - 合格点は `scoring.json` の `pass_rule.min_total` と同値で、種類ごとに変えない。確定の条件（`confirm_rule`）も種類ごとに変えない。
 - `agency`・`concreteness` は読み替えない規定（`stop-ai-slop-jp` の G3）がある repo では、その軸を調整する種類を `scoring.json` の G3 の `exceptions` に根拠付きで残す。残っていなければ検査が落とす。
 - 種類が `inherit_profile` を持つ時は、その profile の `guards`・`finding_labels`・`scope`・`rebuttal_rule` が出力 JSON の `inherited_profile` に入り、採点者に渡す JSON だけで足りる。
-- blocker は全ての種類で残る。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の `blocker_checks` と同じ文。指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）も `blocker_checks` にある項目だが、この skill の文は定義を言い換えて広げたもの（差分: 作業中の呼び名・生成物の内部の語・生成 script の固定文を対象に加え、直し方を足した）。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。
+- blocker は全ての種類で残る。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の `blocker_checks` と同じ文。指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）も `blocker_checks` にある項目だが、この skill の文は定義を言い換えて広げたもの（差分: 作業中の呼び名・生成物の内部の語・生成 script の固定文を対象に加え、直し方を足した）。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。丸括弧の補足（`parenthetical_note`）・話し言葉（`spoken_language`）・注意書きの繰り返し（`repeated_caveat`）も同じ定義で、`stop-ai-slop-jp` のコアルールの規則 20〜22 にあたる。
 - `skip` にできるのは最大 5 規則。false agency・偏愛語・横文字メタファー・記号のアーティファクト（R01・R11・R12・R14）は、`skip` にも `modify`・`conditional` にもできない（`apply` のみ）。基本の 5 軸を別の軸に置き換える時は、根拠（`axis_replacements`）が要る。
 - 種類の調整は根拠と反例が無ければ検査が落とす。基準を緩めるだけで合格させない（`scoring.json` に `conflict_policy` があればそれに従い、無ければ `procedure.scoring_scope` の 3 項目目に従う）。
 

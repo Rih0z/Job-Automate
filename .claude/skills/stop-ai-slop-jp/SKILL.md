@@ -7,7 +7,7 @@ metadata:
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.9-local"
+  version: "0.2.10-local"
 ---
 
 # Stop AI Slop(日本語版)
@@ -55,7 +55,7 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 
 ### D. 事実整合性（BLOCKER相当、slopとは別レイヤ）
 
-文体の良し悪し（slop採点）ではなく**事実の誤り**であり、スコアに関わらず最優先で是正する。チェック項目は `criteria/scoring.json` の `blocker_checks`（5 項目: 帰属誤り `misattribution`・属性の過小断定 `audience_underassertion`・指示文のメモ書き化 `instruction_echo`・意味の一意性 `single_meaning`・意味の伝達 `conveyance`）を SoT とする。各項目の定義、`conveyance` の 4 つの型、誤検出率の数え方は `references/fact-integrity.md` に書いた。
+文体の良し悪し（slop採点）ではなく**事実の誤り**であり、スコアに関わらず最優先で是正する。チェック項目は `criteria/scoring.json` の `blocker_checks` を SoT とする。`blocker_checks` は 8 項目で、そのうち事実整合性は次の 5 項目（帰属誤り `misattribution`・属性の過小断定 `audience_underassertion`・指示文のメモ書き化 `instruction_echo`・意味の一意性 `single_meaning`・意味の伝達 `conveyance`）。残り 3 項目（`parenthetical_note`・`spoken_language`・`repeated_caveat`）は、コアルールの規則 20〜22 の書き方の必須で、点に関わらず同じく是正する。各項目の定義、`conveyance` の 4 つの型、誤検出率の数え方は `references/fact-integrity.md` に書いた。
 
 ### E. 読みやすい日本語の基準（出典つき・JSON で管理）
 
@@ -165,7 +165,7 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 - [ ] アカデミック自称(「本稿」「本記事」「筆者」)を地の文で使っていないか?
 
 ### 事実整合性(スコア対象外・BLOCKER)
-- 5 項目のうち、ここでは先頭 2 項目を挙げる。残り 3 項目（指示文のメモ書き化・意味の一意性・意味の伝達）は下の「強度と立場」節の末尾 3 行にある。
+- 事実整合性の 5 項目のうち、ここでは先頭 2 項目を挙げる。残り 3 項目（指示文のメモ書き化・意味の一意性・意味の伝達）は下の「強度と立場」節の末尾 3 行にある。
 - [ ] 帰属誤り: 方針・決定を、実際の発案者・決定者ではない第三者に帰属させていないか?読み手を勝手な肩書で呼んでいないか?
 - [ ] 属性の過小断定: ツール・製品・サービスの対象者を、提供元の位置づけだけから「〜専用」と狭く断定していないか?
 
@@ -183,9 +183,9 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 
 ## 採点
 
-観点定義(SoT) = このスキルの `criteria/scoring.json`(5軸の質問文・1/5/10点アンカー・合格閾値・BLOCKERチェックを保持、本文へ prose 重複記載しない)。5軸を1〜10で採点し合計35/50を下回ったら書き直す(中間点は両隣アンカーの間で判断)。`blocker_checks`(帰属誤り・属性の過小断定・指示文のメモ書き化・意味の一意性・意味の伝達の 5 項目)はスコア対象外・事実の誤りとしてスコアに関わらず最優先で是正する。
+観点定義(SoT) = このスキルの `criteria/scoring.json`(5軸の質問文・1/5/10点アンカー・合格閾値・BLOCKERチェックを保持、本文へ prose 重複記載しない)。5軸を1〜10で採点し合計35/50を下回ったら書き直す(中間点は両隣アンカーの間で判断)。`blocker_checks`(事実整合性の 5 項目〈帰属誤り・属性の過小断定・指示文のメモ書き化・意味の一意性・意味の伝達〉と、規則 20〜22 の 3 項目〈丸括弧の補足・話し言葉・注意書きの繰り返し〉の計 8 項目)はスコア対象外・事実の誤りとしてスコアに関わらず最優先で是正する。
 
-採点の前に、冗長の機械の検査 `python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> --mode tech|prose` を回し、出力を reduction 軸の証拠として採点者に渡す（型は `criteria/concision.json`。言い回しの型 CN-01〜05 と、技術文書だけの 1 文 100 字超え LN-01、技術文書と散文の 1 文の読点 4 個以上 CM-01）。出力は候補で、合否を決めない（直すかは書き手が決める）。短い文の連続と箇条は候補に出さない。mode: 技術文書モードの対象（書籍の章・記事・解説文）と技術的な手順書・README・分析レポートは `--mode tech`、ブログ・体験記・随筆は `--mode prose`。終了コードは 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤りと想定外の例外（stderr に 1 行）。試験は `python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py`。
+採点の前に、冗長の機械の検査 `python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> --mode tech|prose` を回し、出力を reduction 軸の証拠として採点者に渡す（型は `criteria/concision.json`。言い回しの型 CN-01〜05 と、技術文書だけの 1 文 100 字超え LN-01、技術文書と散文の 1 文の読点 4 個以上 CM-01、丸括弧の補足 PN-01、話し言葉 SP-01、文書全体で数える注意書きの繰り返し RC-01）。出力は候補で、合否を決めない（直すかは書き手が決める）。短い文の連続と箇条は候補に出さない。mode: 技術文書モードの対象（書籍の章・記事・解説文）と技術的な手順書・README・分析レポートは `--mode tech`、ブログ・体験記・随筆は `--mode prose`。終了コードは 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤りと想定外の例外（stderr に 1 行）。試験は `python -X utf8 -B .claude/skills/stop-ai-slop-jp/scripts/test_check_concision.py`。
 
 ### 採点結果の出力形式
 
@@ -224,7 +224,7 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 
 - `references/structures.md` — 避けるべき構造パターン6系統。false agency、必殺技造語、全方位肯定など。
 - `references/phrases.md` — 撲滅すべき語彙の禁止リスト8系統。偏愛語、横文字メタファー、ヘッジ、絵文字撒布など。
-- `references/fact-integrity.md` — 事実整合性（BLOCKER 5 項目）の詳細と、採点範囲（文体のみ・事実は実測しない）の運用。
+- `references/fact-integrity.md` — 事実整合性（BLOCKER のうち 5 項目）の詳細と、採点範囲（文体のみ・事実は実測しない）の運用。
 - `references/examples.md` — AI版/人間版の対比例17本。
 - `references/upstream-readme.ja.md` / `references/upstream-readme.en.md` — 上流 OSS の README(利用例と構成)。
 - `select-slop-viewpoints` スキル(同じリポジトリの `.claude/skills/select-slop-viewpoints/`) — 資料の種類に応じて使う観点を選ぶ。使わなくても本スキル単体で動く。
