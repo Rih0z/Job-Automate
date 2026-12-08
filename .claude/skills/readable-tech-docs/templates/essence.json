@@ -1,0 +1,30 @@
+{
+  "schema": "article-essence/v1",
+  "takeaway": "読み手が自分の言葉で言い直せる 1 文",
+  "reader": "誰が読むか",
+  "reader_decision": "読んだ後に判断できること",
+  "reviewed_through": "F-000",
+  "concepts": [
+    {
+      "id": "C1",
+      "kind": "finding | surprise | merit | evaluation | policy | limit",
+      "concept": "伝える中身を 1 文",
+      "why": "読み手にとっての意味",
+      "source": [
+        "F-001"
+      ],
+      "places": [
+        "summary",
+        "結びのブロックの bid"
+      ],
+      "must_include": [
+        "本文に必ず残る語"
+      ],
+      "claim_words": [
+        "この主張を述べた文が必ず含む語"
+      ],
+      "max_statements": 2,
+      "status": "active"
+    }
+  ]
+}

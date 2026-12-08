@@ -179,11 +179,6 @@ def check_text(plan, text):
         if extra:
             out.append(("WARN", cid, "計画に無い数字が入っている（本文へ回すか、計画に足す）: %s" % "・".join(extra)))
     body = _squash("".join(sents))
-    # 著者が入れると指示した内容。書き直しで落とさない（計画の都合で out_of_summary へ移せない）
-    for a in plan.get("author_required") or []:
-        missing = [w for w in a.get("must_include") or [] if _squash(w) not in body]
-        if missing or not a.get("must_include"):
-            out.append(("ERROR", "all", "著者が指示した内容が無い: %s（%s。欠けた語: %s）" % (a.get("point", ""), a.get("source", ""), "・".join(missing) or "must_include が空")))
     for g in plan.get("glossary_needed") or []:
         term = _s(g.get("term"))
         if not term or g.get("gloss_where") != "inline":

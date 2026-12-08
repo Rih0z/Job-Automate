@@ -120,16 +120,6 @@ class TextTests(unittest.TestCase):
         self.assertEqual(errs(M.check_text(p, good)), [])
 
 
-class AuthorRequiredTests(unittest.TestCase):
-    def test_author_required_content_cannot_be_dropped(self):
-        p = plan()
-        p["author_required"] = [{"point": "費用の驚き", "source": "F-1", "must_include": ["40 万円"]}]
-        text = "この検証は 100 件で比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
-        self.assertTrue(any("著者が指示した内容が無い" in x[2] for x in errs(M.check_text(p, text))))
-        ok = "この検証は 100 件で比べました。A は約 3 倍速かったです。急ぐ場面では 40 万円の A を選べます。"
-        self.assertFalse(any("著者が指示した" in x[2] for x in errs(M.check_text(p, ok))))
-
-
 class WritingProcessTests(unittest.TestCase):
     def test_stage_practices_exist_in_catalog(self):
         base = HERE.parent / "criteria"
