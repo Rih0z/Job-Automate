@@ -38,6 +38,7 @@ DEFAULT_IGNORABLE = (
 BULLET = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+")
 PATTERN_KEYS = ("id", "regex", "fix", "basis", "modes", "hits", "misses")
 LENGTH_KEYS = ("id", "max_chars", "fix", "modes", "basis")
+REPEAT_KEYS = ("id", "max_sentences", "groups", "fix", "modes", "basis", "hits", "misses")
 COMMA_KEYS = ("id", "max_commas", "fix", "modes", "basis", "hits", "misses")
 
 
@@ -89,6 +90,15 @@ def load_rules(path) -> dict:
             raise RulesError("concision.json の comma_rule に必須のキーが無い (%s)" % ", ".join(COMMA_KEYS))
         if not isinstance(cr["max_commas"], int) or isinstance(cr["max_commas"], bool) or cr["max_commas"] < 0                 or not cr["modes"] or any(m not in MODES for m in cr["modes"]):
             raise RulesError("concision.json の comma_rule の max_commas か modes が違う")
+    rr = data.get("repeat_rule")
+    if rr is not None:
+        if not isinstance(rr, dict) or any(k not in rr for k in REPEAT_KEYS) or not rr["groups"]                 or any(m not in MODES for m in rr["modes"]) or not isinstance(rr["max_sentences"], int):
+            raise RulesError("concision.json の repeat_rule の形が違う (%s)" % ", ".join(REPEAT_KEYS))
+        for g in rr["groups"]:
+            try:
+                g["_re"] = re.compile(g["regex"])
+            except (re.error, KeyError):
+                raise RulesError("concision.json の repeat_rule の正規表現がコンパイルできない")
     return data
 
 
@@ -175,6 +185,14 @@ def find(text: str, rules: dict, mode: str):
             n = sent.count("、")
             if n > cr["max_commas"]:
                 found.append((no, cr["id"], "「%s…」(読点 %d 個)" % (_clean(sent, 20), n), cr["fix"], cr["basis"]))
+    rr = rules.get("repeat_rule")
+    if rr and mode in rr["modes"]:
+        all_sentences = sentences(text)
+        for g in rr["groups"]:
+            hits = [(no, s) for no, s in all_sentences if g["_re"].search(s)]
+            for no, sent in hits[rr["max_sentences"]:]:
+                frag = "「%s…」(注意書き「%s」が %d 行目と重なる)" % (_clean(sent, 20), g["name"], hits[0][0])
+                found.append((no, rr["id"], frag, rr["fix"], rr["basis"]))
     found.sort(key=lambda f: f[0])
     return found
 

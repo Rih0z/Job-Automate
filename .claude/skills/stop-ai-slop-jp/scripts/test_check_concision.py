@@ -531,6 +531,15 @@ class ConcisionTest(unittest.TestCase):
         lr = rules["length_rule"]
         self.assertEqual((lr["id"], lr["max_chars"], lr["modes"], lr["basis"]), ("LN-01", 100, ["tech"], ["DOC-57", "DOC-63"]))
 
+    def test_repeated_caveat_is_reported_once_per_extra_sentence(self):
+        mod = self.module()
+        rules = mod.load_rules(RULES)
+        rr = rules["repeat_rule"]
+        for text in rr["hits"]:
+            self.assertEqual([f[1] for f in mod.find(text, rules, "tech") if f[1] == "RC-01"], ["RC-01"], text)
+        for text in rr["misses"]:
+            self.assertEqual([f for f in mod.find(text, rules, "tech") if f[1] == "RC-01"], [], text)
+
 
 if __name__ == "__main__":
     unittest.main()
