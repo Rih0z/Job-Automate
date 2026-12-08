@@ -3123,7 +3123,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 1,
-      "note": "2026-12-06 起票（CR-74 の gate の部分を締めた時に、残りの指摘のうち漏れの側を分けた。計画 .tmp/plans/2026-12-06-cr74-gate-close.md、計画の審査 PASS 88・差分の審査 PASS 88、記録 .tmp/work/cr74/close-gate/reviews.md）。順位の決め方 1（外部への漏れを先に塞ぐ）で 1 位に置く。元の記録は discovery-log の 52・77・84 行。 2026-12-08（session a5c3fbe0 が discovery-log から移した）: 同じ型の穴がもう 1 か所ある。provenance.json の要素 local-propagation の target_contract も、settings.json への入口 3 本の登録を見ていない。"
+      "note": "2026-12-06 起票（CR-74 の gate の部分を締めた時に、残りの指摘のうち漏れの側を分けた。計画 .tmp/plans/2026-12-06-cr74-gate-close.md、計画の審査 PASS 88・差分の審査 PASS 88、記録 .tmp/work/cr74/close-gate/reviews.md）。順位の決め方 1（外部への漏れを先に塞ぐ）で 1 位に置く。元の記録は discovery-log の 52・77・84 行。 2026-12-08（session a5c3fbe0 が discovery-log から移した）: 同じ型の穴がもう 1 か所ある。provenance.json の要素 local-propagation の target_contract も、settings.json への入口 3 本の登録を見ていない。 2026-12-08 discovery-log の drain で追加（session cc586238、別の session の記録）: (a) worktree で core.hooksPath が相対パスの時、local_targets.py の hooks_state が置き場を解く基準（main の作業ツリー）と git が解く基準が違いうる（未確認）。(b) hook_install_decision（hook-status）は POSIX で実行の権限の無い pre-push を有効と判定しうる（中身だけを見る）。"
     },
     {
       "id": "CR-119",
