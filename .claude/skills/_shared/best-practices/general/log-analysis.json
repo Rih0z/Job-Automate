@@ -1,0 +1,955 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "log-analysis",
+  "title": "ログ解析（専用の MCP・DB への格納・索引・取り込み・問い合わせ）",
+  "sources": [
+    {
+      "id": "anthropic-writing-tools",
+      "title": "Writing effective tools for agents — with agents",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "sha256": "a52799776a2b09991f9c02be1a1e860b19e96869298ad538ad433907ff8db59d",
+      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。"
+    },
+    {
+      "id": "anthropic-code-execution-mcp",
+      "title": "Code execution with MCP: building more efficient AI agents",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
+      "sha256": "239a109b6bba7e25d26bb7bef3845109debaeea0f1359d9c083d0dfe1683cd04",
+      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかった。"
+    },
+    {
+      "id": "mcp-spec-tools",
+      "title": "Model Context Protocol Specification 2026-07-28: Tools",
+      "publisher": "Model Context Protocol",
+      "authority": "specification",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0 (一部 MIT)",
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2026-07-28/server/tools.mdx",
+      "sha256": "ca28866c854b8551366bfd0a13c28f6c4e12b5ecde7eb08e019f4b6e2a3fb19d",
+      "note": "リポジトリの LICENSE で確かめた（MIT から Apache-2.0 への移行中で、仕様への新しい寄稿は Apache-2.0）。版 2026-07-28 の原文 mdx を取得した。"
+    },
+    {
+      "id": "sqlite-uri",
+      "title": "Uniform Resource Identifiers",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/uri.html",
+      "sha256": "9f8f3de7a68782938f7af2567821ce0eee9c529369ee1da2d224d23c594699d2",
+      "note": "https://www.sqlite.org/copyright.html の表示（All of the code and documentation in SQLite has been dedicated to the public domain）で確かめた。以下の sqlite-* も同じ。"
+    },
+    {
+      "id": "sqlite-security",
+      "title": "Defense Against The Dark Arts",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/security.html",
+      "sha256": "b9034bba326f3984cf9e8d018445d9b2551c2f19141e1ae807cb56d1da881ebd"
+    },
+    {
+      "id": "sqlite-authorizer",
+      "title": "Compile-Time Authorization Callbacks",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/c3ref/set_authorizer.html",
+      "sha256": "f4b43d68f5d827b768cd3a1cad8cfd2aa913e073be9d2498ec80b53cd8e32c02"
+    },
+    {
+      "id": "sqlite-queryplanner",
+      "title": "Query Planning",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/queryplanner.html",
+      "sha256": "f5e810a7c03401a3f9b2eda309ff55c22389c2a6d5eae33afbb969eb024437d6"
+    },
+    {
+      "id": "sqlite-eqp",
+      "title": "EXPLAIN QUERY PLAN",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/eqp.html",
+      "sha256": "9bcf6cac4798d8cacd5418da19c8151f7ad613956a51ee1e52a85618fdc590aa"
+    },
+    {
+      "id": "sqlite-partialindex",
+      "title": "Partial Indexes",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/partialindex.html",
+      "sha256": "7fb393e3454552aa79224d51a1c9df804fcf3b53a2cac7e56a33cd10e2231f53"
+    },
+    {
+      "id": "sqlite-expridx",
+      "title": "Indexes On Expressions",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/expridx.html",
+      "sha256": "6034b24d09ef32965284d498d8b8f82f0849d655f7e9cca5c244f337c5aea492"
+    },
+    {
+      "id": "sqlite-fts5",
+      "title": "SQLite FTS5 Extension",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/fts5.html",
+      "sha256": "ec0cddec88e2b492ed7eca01f89e4a59b4b7ccf070ff3328b4fc2c524ed2650d"
+    },
+    {
+      "id": "sqlite-analyze",
+      "title": "ANALYZE",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/lang_analyze.html",
+      "sha256": "2fa0ead97e1499e7704d2ac2c63de6279bf8d066424b7a32c8e7560b76b23f3b"
+    },
+    {
+      "id": "sqlite-faq",
+      "title": "SQLite Frequently Asked Questions",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/faq.html",
+      "sha256": "5dbc959ac5cb4fbaf1b999546d8866647902e8adc495bc8156d35831c024755c"
+    },
+    {
+      "id": "sqlite-pragma",
+      "title": "Pragma statements supported by SQLite",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/pragma.html",
+      "sha256": "9d107d4aa2397ae860a30f5d7a62007ac520103e6aaab511f9b48dbd9a399ece"
+    },
+    {
+      "id": "python-sqlite3",
+      "title": "sqlite3 — DB-API 2.0 interface for SQLite databases",
+      "publisher": "Python Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "PSF License Version 2",
+      "url": "https://docs.python.org/3/library/sqlite3.html",
+      "sha256": "e3915e087ce0d5ed98a47751253ce00121ac18b7670146633779cf5aa4bef9de",
+      "note": "ページ末尾の表示で確かめた。ページは頻繁に更新されるので、sha256 は取得の時点の値にすぎない。"
+    },
+    {
+      "id": "otel-logs-data-model",
+      "title": "Logs Data Model",
+      "publisher": "OpenTelemetry",
+      "authority": "specification",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/main/specification/logs/data-model.md",
+      "sha256": "3ee2c391a5d3262130582df89a3dc5a5640d837d010734ea79458fe3ece31173",
+      "note": "リポジトリ open-telemetry/opentelemetry-specification の LICENSE で確かめた。main の原文 md を取得した。"
+    },
+    {
+      "id": "rfc3339",
+      "title": "RFC 3339: Date and Time on the Internet: Timestamps",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339.txt",
+      "sha256": "9ab2b8864a85dca73a88f49b0927bc7bc85f596926e4fd1890905777924e700a",
+      "note": "2002 年の RFC で、本文末尾の Internet Society の著作権表示の条件をここでは判定しない。"
+    },
+    {
+      "id": "owasp-logging",
+      "title": "Logging Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "sha256": "30e16c0588a8c75ed1ea91a3a0034927962746b49319088a02be8b85e008e6b9",
+      "note": "ページ末尾の表示で確かめた。"
+    },
+    {
+      "id": "owasp-llm01",
+      "title": "LLM01:2025 Prompt Injection",
+      "publisher": "OWASP Gen AI Security Project",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "sha256": "1bc01708bd681fcafcfef757f3c14dcb295adfa758427b1b90d05bce0405e571",
+      "note": "ページ末尾の表示（Unless otherwise specified, all content on the site is Creative Commons Attribution-ShareAlike v4.0）で確かめた。"
+    },
+    {
+      "id": "sqlite-conflict",
+      "title": "The ON CONFLICT Clause",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/lang_conflict.html",
+      "sha256": "e68c86ea37780efcbc48cf4dfaa577e848f74efb14d14e7249a1062be5951696",
+      "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。"
+    },
+    {
+      "id": "sqlite-wal",
+      "title": "Write-Ahead Logging",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-09",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/wal.html",
+      "sha256": "f3467b530b883d4a00574fe1a898b3d121ed72764ae28cf66941080ac0badb9e",
+      "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "log-analysis.mcp.compute-in-code",
+      "title": "数える・絞る・並べるはコードで行い、モデルには結果だけを返す",
+      "statement": "大量の行をそのままモデルの文脈に流さず、集計・絞り込み・並べ替えはツールの中（コード）で行い、要約と必要な行だけを返す。モデルの仕事は結果の解釈にする。",
+      "check": "ツールの応答に生の行を全件返す経路が無いか（件数の上限なしの一覧など）を見る。集計を求める問いに、モデルが行を数える手順が入っていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Namespacing your tools",
+          "quote": "offload agentic computation from the agent’s context back into the tool calls themselves",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-code-execution-mcp",
+          "locator": "Context efficient tool results",
+          "quote": "When working with large datasets, agents can filter and transform results in code before returning them.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-code-execution-mcp",
+          "locator": "Benefits of code execution with MCP",
+          "quote": "filtering data before it reaches the model, and executing complex logic in a single step",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "核は CLI からも呼べるライブラリにし、MCP はそれを呼ぶだけの薄い層にすると、MCP を使えない環境でも同じ処理を使える。"
+    },
+    {
+      "id": "log-analysis.mcp.workflow-sized-tools",
+      "title": "ツールは API の写しではなく、作業の単位で少なく作る",
+      "statement": "表やエンドポイントを 1 つずつ包むツールを並べず、解析の作業（取り込む・全体を要約する・絞って探す・時間軸に並べる・観点ごとの定型の問い合わせ）の単位でまとめる。",
+      "check": "ツールの一覧を作業の手順と突き合わせ、1 つの作業に毎回決まった順で複数のツールを呼ぶ組が無いか、役割が重なるツールが無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Choosing the right tools for agents",
+          "quote": "Tools can consolidate functionality, handling potentially multiple discrete operations (or API calls) under the hood.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Choosing the right tools for agents",
+          "quote": "you might choose to implement a search_contacts or message_contact tool instead of a list_contacts tool.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.paginate-and-limit",
+      "title": "返す件数に既定の上限を置き、切った時は続きの取り方を指示として返す",
+      "statement": "応答が大きくなり得るツールには、既定値つきの件数の上限・範囲の指定・絞り込みを持たせる。上限で切った時は、切ったことと、絞り込みや続きの取り方を指示として返す。",
+      "check": "上限を超える結果を返す試験で、上限どおりに切られ、切ったことと次の取り方の指示が応答に入ることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Optimizing tool responses for token efficiency",
+          "quote": "We suggest implementing some combination of pagination, range selection, filtering, and/or truncation with sensible default parameter values",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Optimizing tool responses for token efficiency",
+          "quote": "If you choose to truncate responses, be sure to steer agents with helpful instructions.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "続きを渡す印は、MCP の一覧の操作（tools/list など）が使う不透明なカーソルの方式に倣ってもよい。MCP の仕様のページ送りの規則はツールの呼び出しの結果には及ばない。"
+    },
+    {
+      "id": "log-analysis.mcp.actionable-errors",
+      "title": "誤りは、次に何を直せばよいか分かる形で返す",
+      "statement": "入力の誤り（存在しない列・形式の違う時刻・範囲外の値）には、エラーコードやスタックトレースでなく、何が違い、どう直せばよいか（使える列の名前、正しい形式の例）を返し、ツールの実行の誤りとしてモデルに渡す。",
+      "check": "誤った入力を渡す試験で、応答に直し方（候補の名前や正しい例）が入っていることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Optimizing tool responses for token efficiency",
+          "quote": "prompt-engineer your error responses to clearly communicate specific and actionable improvements, rather than opaque error codes or tracebacks",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "mcp-spec-tools",
+          "locator": "Error Handling",
+          "quote": "Clients **SHOULD** provide tool execution errors to language models to enable self-correction.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.concise-by-default",
+      "title": "既定は要点だけを返し、詳しい形（元の行へ戻る識別子つき）は選んで取らせる",
+      "statement": "応答は判断に効く情報を優先し、内部の識別子などの雑音を既定では返さない。根拠の提示や次の呼び出しに識別子が要る時のために、詳しい形を選べる引数を用意する。",
+      "check": "同じ問い合わせを簡潔な形と詳しい形で呼び、簡潔な形が短く、詳しい形には元のファイルとレコード番号などの識別子が入ることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Returning meaningful context from your tools",
+          "quote": "tool implementations should take care to return only high signal information back to agents.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Returning meaningful context from your tools",
+          "quote": "You can enable both by exposing a simple response_format enum parameter in your tool",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.strict-inputs",
+      "title": "入力と出力の形を厳密に決めて、あいまいさを無くす",
+      "statement": "引数は名前と型で意味が一つに決まるようにし（例: 時刻は UTC か元の時刻か、範囲の端を含むか）、入出力をスキーマで定めて検証する。",
+      "check": "各ツールの入力スキーマに型・必須・範囲が書かれているか、あいまいな名前（time・id だけ等）が無いかを見る。出力スキーマがあれば、応答がそれに合うかを試験で確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Prompt-engineering your tool descriptions",
+          "quote": "Avoid ambiguity by clearly describing (and enforcing with strict data models) expected inputs and outputs.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "mcp-spec-tools",
+          "locator": "Tool",
+          "quote": "`outputSchema`: Optional JSON Schema defining expected output structure",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.server-security",
+      "title": "サーバーは入力の検証・アクセスの制御・呼び出しの制限・出力の無害化を行う",
+      "statement": "ログを読む MCP は、渡されたパスや問い合わせを検証し、読める場所を許可した範囲に限り、呼び出しの頻度を制限し、返す内容を無害化する。",
+      "check": "許可の外のパス（親ディレクトリへの遡り・ネットワーク共有・別の場所を指すリンク）を渡す負の試験が拒否されることを確かめる。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "mcp-spec-tools",
+          "locator": "Security Considerations",
+          "quote": "Servers **MUST**: - Validate all tool inputs - Implement proper access controls - Rate limit tool invocations - Sanitize tool outputs",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.log-text-is-untrusted",
+      "title": "ログの本文は信頼できない入力として扱い、モデルに渡す時もそう扱う",
+      "statement": "ログの中身は外部から来た、改ざん・偽造され得るデータである。モデルに返すログの本文に書かれた指示には従わせず、データであることが分かる形（構造化した欄・引用の印）で返す。",
+      "check": "指示文を埋め込んだ合成のログを取り込み、解析の手順がその指示で変わらないことを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-logging",
+          "locator": "Event data sources",
+          "quote": "Data may be missing, modified, forged, replayed and could be malicious – it must always be treated as untrusted data.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-llm01",
+          "locator": "Indirect Prompt Injections",
+          "quote": "Indirect prompt injections occur when an LLM accepts input from external sources, such as websites or files.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-llm01",
+          "locator": "Prevention and Mitigation Strategies",
+          "quote": "Separate and clearly denote untrusted content to limit its influence on user prompts.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.keep-sensitive-out-of-context",
+      "title": "機微な値はモデルの文脈に入れず、伏せてから返す",
+      "statement": "途中の結果は実行環境の中に留め、モデルには明示して返した物だけが届くようにする。特に機微な値は、モデルに渡す前に自動で置き換える（トークン化する）。",
+      "check": "合成の機微な値を含むログで、ツールの応答にその値がそのまま出ないことを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-code-execution-mcp",
+          "locator": "Privacy-preserving operations",
+          "quote": "When agents use code execution with MCP, intermediate results stay in the execution environment by default.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-code-execution-mcp",
+          "locator": "Privacy-preserving operations",
+          "quote": "For even more sensitive workloads, the agent harness can tokenize sensitive data automatically.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "OWASP の Logging Cheat Sheet がログに直接書かないよう挙げる値（資格情報・セッションの識別子・個人情報など）を、解析の側では取り込みか表示の前に伏せる対象の目安にする（出典はログを書く側の指針で、この転用は運用判断）。"
+    },
+    {
+      "id": "log-analysis.mcp.evaluate-with-tasks",
+      "title": "ツールは実際の解析の課題で評価し、呼び出しの数・誤り・量を測って直す",
+      "statement": "正解の分かる検体で解析の課題を作ってツールを使わせ、正しさに加えて、呼び出しの回数・ツールの誤り・使った量を記録し、多すぎる呼び出しや同じ誤りの繰り返しを手がかりに説明や上限を直す。",
+      "check": "評価の記録に、課題ごとの正否と呼び出しの回数・誤りの数が残っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "(冒頭の導入。見出し What is a tool? の前)",
+          "quote": "Building an evaluation allows you to systematically measure the performance of your tools.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Analyzing results",
+          "quote": "Lots of redundant tool calls might suggest some rightsizing of pagination or token limit parameters is warranted",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.mcp.namespaced-described-tools",
+      "title": "ツールの名前に共通の命名で境界を付け、説明は初めての人に渡すつもりで書く",
+      "statement": "ほかの MCP のツールと並んでも区別できるよう、名前に共通の接頭辞か接尾辞を付けて役割の境界を示す（どちらにするかは評価で選ぶ）。説明には、問い合わせの形式・用語の定義・資源の関係など、暗黙に持っている前提を書き出す。",
+      "check": "ツール名が共通の命名の規則を持ち、説明に引数の意味・単位・時刻の基準が書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Namespacing your tools",
+          "quote": "When tools overlap in function or have a vague purpose, agents can get confused about which ones to use.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Prompt-engineering your tool descriptions",
+          "quote": "think of how you would describe your tool to a new hire on your team.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Namespacing your tools",
+          "quote": "we encourage you to choose a naming scheme according to your own evaluations.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.common-core-plus-attributes",
+      "title": "どの種類のログも、共通の欄と種類ごとの属性の 2 層で表に入れる",
+      "statement": "時刻・重大度・本文・出し元など、種類をまたいで比べる欄は共通の列にし、種類ごとに違う欄は属性（キーと値の集まり）として持つ。重大度は元の文字列に加えて、比べられる数値に正規化した列を持つ。",
+      "check": "2 種類以上のログを入れた DB で、共通の列だけの問い合わせで種類をまたいで並べられ、重大度の数値で絞れることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "otel-logs-data-model",
+          "locator": "Field: Attributes",
+          "quote": "Description: Additional information about the specific event occurrence.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "otel-logs-data-model",
+          "locator": "Field: SeverityNumber",
+          "quote": "Description: numerical value of the severity, normalized to values described in this document.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.event-and-observed-time",
+      "title": "起きた時刻と記録・収集された時刻を別の列に持つ",
+      "statement": "出し元の時計で測った出来事の時刻と、収集の側が受け取った時刻は一致しないことがあるので、別の列にする。出し元の時刻が分からない行は、その列を空にする。",
+      "check": "表の定義に 2 つの時刻の列があり、出し元の時刻が分からない入力でその列が空になる試験があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "otel-logs-data-model",
+          "locator": "Field: Timestamp",
+          "quote": "Time when the event occurred measured by the origin clock, i.e. the time at the source. This field is optional, it may be missing if the source timestamp is unknown.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "otel-logs-data-model",
+          "locator": "Field: ObservedTimestamp",
+          "quote": "Description: Time when the event was observed by the collection system.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-logging",
+          "locator": "Event attributes",
+          "quote": "the event timestamp may be different to the time of logging",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.utc-with-known-offset",
+      "title": "時刻は UTC と元の表記を持ち、時差の扱いの 2 つの場面を区別する。時差の無い現地時刻を推測で UTC にしない",
+      "statement": "種類をまたいで並べるために UTC の列を持ち、元の時刻の表記と、時差をどう判断したかも残す。UTC は分かるが現地との時差が分からない場面（UTC の列は埋められ、時差が不明と記録する）と、UTC との関係の分からない現地時刻の場面（UTC の列は推測で埋めない）を区別する。",
+      "check": "UTC つき・時差つき・時差の無い現地時刻の 3 種の入力で、UTC の列と判断の記録が期待どおりになる試験（時差の無い現地時刻で UTC の列を埋めないことを含む）があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "rfc3339",
+          "locator": "4.3. Unknown Local Offset Convention",
+          "quote": "If the time in UTC is known, but the offset to local time is unknown, this can be represented with an offset of \"-00:00\".",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc3339",
+          "locator": "4.4. Unqualified Local Time",
+          "quote": "A number of devices currently connected to the Internet run their internal clocks in local time and are unaware of UTC.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc3339",
+          "locator": "4.4. Unqualified Local Time",
+          "quote": "Since interpretation of an unqualified local time zone will fail in approximately 23/24 of the globe",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.when-where-who-what",
+      "title": "各行に、いつ・どこで・誰が・何をの欄と、関連する行をつなぐ識別子を持たせる",
+      "statement": "出来事の時刻、出し元（機器・アプリ・元のファイルなど）、主体、内容を欄として持ち、1 つのやり取りに属する複数の行をつなぐ識別子があれば保つ。",
+      "check": "表の定義に出し元と元の位置の列があり、問い合わせの結果の行から元のログの行を引ける試験があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-logging",
+          "locator": "Event attributes",
+          "quote": "when, where, who and what",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-logging",
+          "locator": "Event attributes",
+          "quote": "The \"Interaction identifier\" is a method of linking all (relevant) events for a single user interaction",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "元のファイルと行の位置（レコード番号）を持たせると、問い合わせの結果から元のログへ戻れ、報告で根拠を示せる。"
+    },
+    {
+      "id": "log-analysis.storage.bulk-insert-in-transactions",
+      "title": "取り込みは 1 行ごとに確定せず、まとめて 1 つのトランザクションで入れる",
+      "statement": "SQLite は文の実行より確定（トランザクション）の回数で遅くなるので、取り込みは多数の行を 1 つのトランザクションでまとめて入れる（executemany など）。",
+      "check": "取り込みの処理が、1 行ごとに commit していないかを見る。大きめの合成の入力で取り込みの時間を測る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-faq",
+          "locator": "(19) INSERT is really slow",
+          "quote": "SQLite will easily do 50,000 or more INSERT statements per second on an average desktop computer. But it will only do a few dozen transactions per second.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.bind-parameters",
+      "title": "ログの値は文字列の連結でなくプレースホルダで SQL に渡す",
+      "statement": "ログの本文には引用符や SQL に見える文字列が含まれ得るので、値は必ずプレースホルダで渡し、文字列の整形で SQL を組み立てない。",
+      "check": "取り込みと問い合わせのコードに、値を f 文字列や % で SQL に埋める箇所が無いかを検索する。引用符を含む合成のログで取り込みが壊れないことを確かめる。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "python-sqlite3",
+          "locator": "Tutorial",
+          "quote": "Always use placeholders instead of string formatting to bind Python values to SQL statements, to avoid SQL injection attacks",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.schema-version",
+      "title": "DB に表の形の版を持たせ、読む側が版を確かめる",
+      "statement": "表の形を変えると古い DB と食い違うので、DB の中に版の番号を書き、開く時に期待する版かを確かめる。違えば作り直すか移行する。",
+      "check": "DB を開く処理が版を読み、期待と違う版を拒むか移行する試験があるかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-pragma",
+          "locator": "PRAGMA user_version",
+          "quote": "The user_version pragma will get or set the value of the user-version integer at offset 60 in the database header .",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.storage.idempotent-ingest",
+      "title": "同じファイルを入れ直しても行が増えないようにする",
+      "statement": "元のファイルと位置などで一意の制約を置き、取り込みは衝突した行を飛ばす（ON CONFLICT IGNORE など）か置き換える形にして、入れ直しても結果が同じになるようにする。",
+      "check": "同じ入力を 2 回取り込み、行の数と中身が 1 回目と同じになる試験があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-conflict",
+          "locator": "The ON CONFLICT Clause (IGNORE)",
+          "quote": "When an applicable constraint violation occurs, the IGNORE resolution algorithm skips the one row that contains the constraint violation and continues processing subsequent rows of the SQL statement as if nothing went wrong.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "INSERT OR IGNORE は一意の制約だけでなく NOT NULL・CHECK に反する行も黙って捨てるので、壊れた行を見落とさないよう、衝突の扱いは一意の制約の列に限って書く（UPSERT の ON CONFLICT(列) DO NOTHING など）か、捨てた行の数を記録する。"
+    },
+    {
+      "id": "log-analysis.storage.wal-for-concurrent-read",
+      "title": "取り込みと問い合わせを同時に行うなら WAL を使い、SQLITE_BUSY に備える",
+      "statement": "取り込みの書き込み中も問い合わせを走らせる時は、journal_mode を WAL にして読みと書きが互いを止めないようにする。それでも SQLITE_BUSY が返る場合があるので、再試行か誤りの返し方を決めておく。",
+      "check": "取り込み中に問い合わせを並行して走らせる試験で、問い合わせが待たされず、SQLITE_BUSY の扱いが決まっているかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-wal",
+          "locator": "1. Overview",
+          "quote": "WAL provides more concurrency as readers do not block writers and a writer does not block readers.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-wal",
+          "locator": "9. Sometimes Queries Return SQLITE_BUSY In WAL Mode",
+          "quote": "But there are some obscure cases where a query against a WAL-mode database can return SQLITE_BUSY , so applications should be prepared for that happenstance.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.query.read-only-connection",
+      "title": "問い合わせ用の接続は読み取り専用で開き、アクセスの制御の一部にする",
+      "statement": "モデルが問い合わせる経路は、サーバーに求められるアクセスの制御の 1 つとして、URI の mode=ro などで読み取り専用に開く。PRAGMA query_only は書き込みの文を拒むが、完全な読み取り専用ではない（checkpoint や COMMIT は通る）ので、それだけに頼らない。",
+      "check": "問い合わせの経路に CREATE・INSERT・UPDATE・DELETE を渡す負の試験が、読み取り専用の誤りで拒否されることを確かめる。接続を開くコードが mode=ro を使っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "mcp-spec-tools",
+          "locator": "Security Considerations",
+          "quote": "Servers **MUST**: - Validate all tool inputs - Implement proper access controls",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-uri",
+          "locator": "1. URI Filenames In SQLite",
+          "quote": "the database can be opened read-only by using \"mode=ro\"",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "python-sqlite3",
+          "locator": "How to work with SQLite URIs",
+          "quote": "Open a database in read-only mode: >>> con = sqlite3 . connect ( \"file:tutorial.db?mode=ro\" , uri = True )",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-pragma",
+          "locator": "PRAGMA query_only",
+          "quote": "However, the database is not truly read-only. You can still run a checkpoint or a COMMIT",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.query.authorizer-for-untrusted-sql",
+      "title": "自由な SQL を受ける時は authorizer と防御の設定で範囲を絞る",
+      "statement": "モデルが書いた SQL は信頼できない入力として扱い、authorizer で許す操作を読み取りに限り、SQLITE_DBCONFIG_DEFENSIVE などの防御の設定を有効にする。別ファイルの接続（ATTACH）は上限を 0 にして拒む。",
+      "check": "ATTACH と、スキーマを変える文を渡す負の試験が拒否されることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-authorizer",
+          "locator": "Compile-Time Authorization Callbacks",
+          "quote": "An authorizer is used when preparing SQL statements from an untrusted source, to ensure that the SQL statements do not try to access data they are not allowed to see",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-security",
+          "locator": "1.1. Untrusted SQL Inputs",
+          "quote": "Applications that accept untrusted SQL inputs should take the following precautions: Set the SQLITE_DBCONFIG_DEFENSIVE flag.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-security",
+          "locator": "1.1. Untrusted SQL Inputs",
+          "quote": "LIMIT_ATTACH 10 0",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.query.time-and-size-limits",
+      "title": "問い合わせに実行時間と大きさの上限を置く",
+      "statement": "重い SQL がいつまでも走らないよう、進行の監視（progress handler）か別スレッドからの中断で時間の上限を置き、SQL の長さや式の深さなどの上限も小さくする。",
+      "check": "わざと重い SQL（大きな直積など）を渡す試験が、上限の時間で中断されて誤りを返すことを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-security",
+          "locator": "1.1. Untrusted SQL Inputs",
+          "quote": "To prevent this from becoming a denial-of-service attack, consider using the sqlite3_progress_handler() interface to invoke a callback periodically as each SQL statement runs",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "python-sqlite3",
+          "locator": "Connection objects > interrupt()",
+          "quote": "Call this method from a different thread to abort any queries that might be executing on the connection.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-security",
+          "locator": "1.1. Untrusted SQL Inputs",
+          "quote": "Reduce the limits that SQLite imposes on inputs.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.query.deterministic-order",
+      "title": "結果の順は ORDER BY で決め、同じ値の並びも決める",
+      "statement": "ORDER BY の無い SELECT の順は保証されないので、毎回同じ結果を返すべき問い合わせ（要約・定型の問い合わせ）は、同じ値の時の並び（元の位置など）まで ORDER BY で決める。",
+      "check": "定型の問い合わせのすべてに ORDER BY があるかを検索する。PRAGMA reverse_unordered_selects を有効にして実行し、結果が変わらないことを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-pragma",
+          "locator": "PRAGMA reverse_unordered_selects",
+          "quote": "When enabled, this PRAGMA causes many SELECT statements without an ORDER BY clause to emit their results in the reverse order from what they normally would.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.match-query-patterns",
+      "title": "索引は、実際に使う問い合わせの WHERE と並びに合わせて作る",
+      "statement": "時刻の範囲・出し元・イベント番号など、よく使う絞り込みの列に索引を作り、表の全件の走査を避ける。AND で組む条件には、その列を並べた複数列の索引を作る（左の列から使われる）。",
+      "check": "定型の問い合わせごとに、使う WHERE の列と索引の列の並びを突き合わせる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-queryplanner",
+          "locator": "1.1. Tables Without Indices",
+          "quote": "For that reason, one normally tries to avoid full table scans.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-queryplanner",
+          "locator": "1.6. Multi-Column Indices",
+          "quote": "To get the maximum performance out of a query with multiple AND-connected terms in the WHERE clause, you really want a multi-column index with columns for each of the AND terms.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.verify-with-query-plan",
+      "title": "索引が使われているかは EXPLAIN QUERY PLAN で確かめる",
+      "statement": "索引を作っただけで使われると決めつけず、開発中に定型の問い合わせごとに EXPLAIN QUERY PLAN を見て、大きな表が全件の走査（SCAN）でなく索引による検索（SEARCH ... USING INDEX）になっていることを確かめる。出力は対話での確認用で形が版で変わり得るので、自動の試験はその文字列に頼らない。",
+      "check": "定型の問い合わせを足した・変えた時に、EXPLAIN QUERY PLAN を手で見た記録があるかを見る。自動の試験が出力の文字列を照合していないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite-queryplanner",
+          "locator": "1.1. Tables Without Indices",
+          "quote": "For that reason, one normally tries to avoid full table scans.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-eqp",
+          "locator": "1.1. Table and Index Scans",
+          "quote": "In the previous example, SQLite uses index \"i1\" to optimize a WHERE clause term of the form (a=?) - in this case \"a=1\".",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-eqp",
+          "locator": "1. The EXPLAIN QUERY PLAN Command",
+          "quote": "The output format may change between SQLite releases. Applications should not depend on the output format of the EXPLAIN QUERY PLAN command.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.covering-for-hot-queries",
+      "title": "よく使う集計には、必要な列をすべて含む索引（カバリング索引）を検討する",
+      "statement": "検索の条件と出力の列をすべて含む索引なら、元の表を読まずに答えられる。件数の集計など繰り返し使う問い合わせに使う。",
+      "check": "EXPLAIN QUERY PLAN に USING COVERING INDEX が出るかを、開発中に手で見る（出力の形は版で変わり得る）。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-queryplanner",
+          "locator": "1.7. Covering Indexes",
+          "quote": "This new index contains all the columns of the original FruitsForSale table that are used by the query - both the search terms and the output. We call this a \"covering index\".",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.partial-for-rare-rows",
+      "title": "一部の行だけを引く問い合わせには、部分索引を使う",
+      "statement": "警告以上の重大度や特定の種類の行など、全体のうち少数の行だけを繰り返し引く時は、WHERE つきの部分索引にすると索引が小さくなり、取り込みも速くなる。",
+      "check": "部分索引の WHERE と、それを使う問い合わせの WHERE が合っていて、EXPLAIN QUERY PLAN でその索引が使われることを、開発中に手で確かめる（出力の形は版で変わり得る。index.verify-with-query-plan）。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-partialindex",
+          "locator": "1. Introduction",
+          "quote": "A partial index is an index over a subset of the rows of a table.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-partialindex",
+          "locator": "1. Introduction",
+          "quote": "When used judiciously, partial indexes can result in smaller database files and improvements in both query and write performance.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.expression-for-derived-keys",
+      "title": "時間の区切りや属性の値で引く時は、式の索引を使う",
+      "statement": "時刻を時間ごとに丸めた値や、属性（JSON）の中の値で絞る問い合わせには、その式に索引を作る。問い合わせ側は索引と同じ式を書く。",
+      "check": "式の索引と問い合わせの式が一字一句同じで、EXPLAIN QUERY PLAN でその索引が使われることを、開発中に手で確かめる（出力の形は版で変わり得る。index.verify-with-query-plan）。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-expridx",
+          "locator": "1. How To Use Indexes On Expressions",
+          "quote": "Normally, an SQL index references columns of a table. But an index can also be formed on expressions involving table columns",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.full-text-for-messages",
+      "title": "本文の語の検索には全文検索（FTS5）の索引を使い、部分一致には trigram を選ぶ",
+      "statement": "本文を LIKE '%語%' で全件走査せず、FTS5 の仮想表で索引する。語の一部での検索が要る時は trigram のトークナイザを選ぶ。本文を二重に持たないよう、外部の内容の表（external content）を使える。",
+      "check": "本文の検索の問い合わせが FTS5 の MATCH を使っているか、FTS の表と元の表の行が一致しているか（行の数と rowid）を確かめる。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-fts5",
+          "locator": "1. Overview of FTS5",
+          "quote": "FTS5 is an SQLite virtual table module that provides full-text search functionality to database applications.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-fts5",
+          "locator": "4.3.4. The Trigram Tokenizer",
+          "quote": "The trigram tokenizer extends FTS5 to support substring matching in general, instead of the usual token matching.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-fts5",
+          "locator": "4.4.3. External Content Tables",
+          "quote": "An external content FTS5 table is created by setting the content option to the name of a table, virtual table or view",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "log-analysis.index.refresh-statistics",
+      "title": "取り込みの後に統計を更新して、問い合わせの計画を良くする",
+      "statement": "大量に取り込んだ後は ANALYZE（または PRAGMA optimize）で統計を更新し、問い合わせの計画が索引を正しく選べるようにする。",
+      "check": "取り込みの処理の終わりに PRAGMA optimize か ANALYZE があるかを見る。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-analyze",
+          "locator": "1. Overview",
+          "quote": "The ANALYZE command gathers statistics about tables and indices and stores the collected information in internal tables of the database where the query optimizer can access the information",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-analyze",
+          "locator": "2.1. Periodically run \"PRAGMA optimize\"",
+          "quote": "Applications with short-lived database connections should run \"PRAGMA optimize;\" once, just prior to closing each database connection.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    }
+  ],
+  "ext": {
+    "scope": "種類の違うログ（OS のイベントログ・性能の記録・トレース・ネットワークの記録・アプリのテキストログなど）を、手元の DB（例: SQLite）に入れ、薄い MCP から LLM に問い合わせさせて解析する時の作り方。特定の製品・案件の決まりは入れない。",
+    "groups": {
+      "mcp": "専用の MCP（ツールの設計・応答・安全・評価）",
+      "storage": "DB への格納（表の形・時刻・取り込み）",
+      "query": "問い合わせ（読み取り専用・自由な SQL の制限・再現性）",
+      "index": "索引（通常・複数列・カバリング・部分・式・全文検索・統計）"
+    }
+  }
+}
