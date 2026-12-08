@@ -10,7 +10,7 @@ disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Agent
 metadata:
   provenance: domain-prompt
-  version: "1.2"
+  version: "1.3"
 ---
 
 # /review-implementation — 実装品質 総合レビュー
@@ -151,5 +151,6 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.3: 軸 2 に変更の最小性（推測で足した物・使われない口・1 か所だけの抽象を、要る理由と照らす）を incremental-design の ID を根拠にして足した（references/rubric.md と workflows の評価基準。CR-157）。配点は変えない。
 - 1.2: 固定パスに無い場合の探索手順（Glob による代替）、失敗・空応答・対象なしの使用例、出力への根拠引用の要求を追加。
 - 1.1: 評価軸・採点・出力フォーマットを `references/` に分離し、前提・環境依存の節を追加。

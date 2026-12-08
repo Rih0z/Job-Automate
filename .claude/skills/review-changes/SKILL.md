@@ -7,11 +7,11 @@ description: |
   使わない場面: プロジェクト全体の実装品質レビューは review-implementation、
   skill 定義の採点は review-skill を使う。
 disable-model-invocation: true
-allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py *) Bash(git show *) Bash(mkdir -p .tmp/work*) Bash(claude -p *)
+allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py *) Bash(git show *) Bash(git log *) Bash(mkdir -p .tmp/work*) Bash(claude -p *)
 argument-hint: "[ファイルパス | コミット範囲（例: HEAD~3..HEAD）]"
 metadata:
   provenance: official-derived
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # /review-changes — 変更レビュー（エージェント分離実行）
@@ -34,10 +34,12 @@ metadata:
 
 | 軸 | 配点 | 見る点 |
 |---|---|---|
-| 1. 実装の正確性 | 30 | ロジックの正しさ、エッジケース、エラーハンドリング、セキュリティ |
+| 1. 実装の正確性 | 30 | ロジックの正しさ、エッジケース、エラーハンドリング、セキュリティ、変更の最小性（表の下の注） |
 | 2. テストカバレッジの網羅性 | 30 | テストの存在、正常系・異常系・境界値、副作用のモック分離、回帰テスト |
 | 3. テスト品質・戦略 | 25 | 信頼性（フレーキーでないか）、アサーション品質、ハードコード検出、失敗シグナルの複数明示、テスト配置・実行経路の一意性 |
 | 4. 変更の追跡可能性 | 15 | コミットメッセージ、ドキュメント整合、影響範囲 |
+
+軸 1 の変更の最小性: 推測で足した機能、使われない引数・設定・分岐、1 か所でしか使わない抽象、分ける理由の無い部品・層、既存の仕組みで足りるのに作った独自の判定が差分に無いか。ある時は、今の要件か試験から要る理由が差分（コード・コメント・docstring・文書）か `aux/commits.txt` のコミットメッセージに書かれているか。理由の無い物は、試験を足して残すのでなく削る直しを示す（根拠: incremental-design.solve-current-problem・incremental-design.start-simplest-add-when-needed・incremental-design.minimal-interface・incremental-design.remove-unused・incremental-design.monolith-first）。
 
 軸ごとの採点目安（配点に対する割合）: 90〜100% = 問題なし、または軽微な指摘のみ。70〜89% = 改善余地はあるが重大な欠陥なし。50〜69% = 重要な欠落や誤りが複数ある。50% 未満 = 軸の目的を満たしていない。証拠が足りない軸は該当レンジの下限で採点する。
 
@@ -54,8 +56,9 @@ metadata:
 `manifest.json` の各モードの `entries` がすべて空なら対象なしと報告する。worktree に未追跡ファイルだけがある場合もレビューを起動する。固定に失敗した場合は未完了として終了する。
 
 専用ディレクトリへ次を置く。いずれも置いたファイルだけがレビュアーに見える。
-- 評価基準: 上の「既定の評価基準」の表と採点目安を `<出力先>/criteria.md` に書き出す。プロジェクトの評価基準ファイルがあれば、その固定コピーを `<出力先>/aux/` に置き、追加チェック項目としてだけ使う。
+- 評価基準: 上の「既定の評価基準」の節の全文（表・軸 1 の変更の最小性の注・採点目安）を `<出力先>/criteria.md` に書き出す。プロジェクトの評価基準ファイルがあれば、その固定コピーを `<出力先>/aux/` に置き、追加チェック項目としてだけ使う。
 - 差分外のテスト設定（package.json・pytest.ini 等）: `--include` は差分の絞り込みなので、差分外のファイルは固定できない。許可するパスごとに、`mkdir -p <出力先>/aux/<親ディレクトリ>` のあと `git show HEAD:<repo相対パス> > <出力先>/aux/<repo相対パス>` で、コミット済みの版のコピーを置く（スクリプトの変更は要らない）。
+- コミットメッセージ（軸 4 と軸 1 の変更の最小性の材料）: 引数なし・ファイルパスの時は `git log -1 --format=%H%n%B HEAD > <出力先>/aux/commits.txt`、コミット範囲の時は `git log --format=%H%n%B <始点>..<終点> > <出力先>/aux/commits.txt` で置き、固定した補助資料としてプロンプトに書く。index・worktree だけの変更はまだメッセージが無いので、その旨を報告に書く。
 - レビュー指示: 下のプロンプトテンプレートの角括弧部分を、専用ディレクトリ内の絶対パスで埋めて `<出力先>.prompt.md`（専用ディレクトリの外）に保存する。
 
 ### ステップ2: レビューエージェント起動
@@ -164,6 +167,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.4.0: 軸 1 に変更の最小性（推測で足した物・使われない口・1 か所だけの抽象を、要る理由と照らす）を incremental-design の ID を根拠にして足し、criteria.md へ書き出す範囲を節の全文にした。軸 4 と最小性の材料のコミットメッセージを `aux/commits.txt` に固定する手順と `Bash(git log *)` を足した（それまでは軸 4 のコミットメッセージがレビュアーに渡っていなかった。CR-157）。配点と軸は変えない。
 - 1.3.0: 変更の収集を `git diff` の貼り付けから `review_target_snapshot.py` による固定（スナップショット）方式へ移行し、レビュー起動を Agent ツールから制限付きの別 `claude -p` セッションへ変更。allowed-tools を Read のみに縮小したうえで、実行する Bash コマンドを絞って追加。
 - 1.2.0: 既定の評価基準（4 軸・配点・採点目安）を SKILL.md 内に明記し、外部基準ファイルと agents.md を任意参照に変更。使用例に失敗系を追加し、出力に根拠の引用を求める記述を追加。
 - 1.1.0: allowed-tools を他 skill と同じスペース区切りに統一。前提条件に必要ツールと単体動作の範囲を追記。version を追加。

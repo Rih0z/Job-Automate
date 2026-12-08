@@ -132,7 +132,8 @@
       "checks": [
         "プロジェクトのコーディング規約に準拠している",
         "不要な抽象化・重複・バージョン付きファイル名(_v2, _old等)がない",
-        "命名・構成が周囲のコードと一貫している"
+        "命名・構成が周囲のコードと一貫している",
+        "変更の最小性: 推測で足した機能、使われない引数・設定・分岐、1 か所でしか使わない抽象、分ける理由の無い部品・層、既存の仕組みで足りるのに作った独自の判定が差分に無いか。ある時は、今の要件か試験から要る理由が差分・設計・commit message に書かれているか。理由の無い物は、試験を足して残すのでなく削る直しを示す（抽象・重複の有無そのものは上の check で見る。この check は要る理由の有無を見る。根拠: incremental-design.solve-current-problem・incremental-design.start-simplest-add-when-needed・incremental-design.minimal-interface・incremental-design.remove-unused・incremental-design.monolith-first）"
       ]
     },
     {

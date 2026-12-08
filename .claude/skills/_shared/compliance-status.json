@@ -4121,7 +4121,7 @@
           "text": "hokani mo besuto purekutelisu syuusyuu no issue hanai? tougou site hikitugi siryou tukutte. tokuni zissou reby-u de saisyou kouseino zissou wo mezasu toiu noha zitugenn dekiteinaikigasuru"
         }
       ],
-      "note": "2026-12-08 起票。先にやる課題は CR-147（集めた項目の使われ方の検査）だが、観点を足すだけなら先に着手してよい。実装の採点の 3 本を畳む候補（CR-130）を決める時は、観点を足す先が減るので先に確かめる。"
+      "note": "2026-12-08 起票。先にやる課題は CR-147（集めた項目の使われ方の検査）だが、観点を足すだけなら先に着手してよい。実装の採点の 3 本を畳む候補（CR-130）を決める時は、観点を足す先が減るので先に確かめる。 2026-12-09: acceptance の 1〜3 を満たした。観点の文（推測で足した機能・使われない引数や設定・1 か所だけの抽象・分ける理由の無い層・既存で足りる独自の判定を、要る理由と照らし、理由の無い物は試験を足して残さず削る直しを示す。根拠 incremental-design.solve-current-problem・start-simplest-add-when-needed・minimal-interface・remove-unused・monolith-first）を、review-gate の implementation.json の code_quality（check の追加。weight と must_pass は不変、1.7）、review-changes の既定の評価基準の軸 1（1.4.0。criteria.md へ節の全文を書き出す）と workflows の評価基準、review-implementation の references/rubric.md の軸 2 と workflows の評価基準（1.3）に入れた。根拠の ID の欄は CR-92・CR-149 で決まるまで作らず、check の文の中に完全な ID で書いた。確かめたこと: わざと作りすぎた差分（要件に無い --encoding・--format json・FORMATTERS・使われない引数）を、変更の前と後で別エージェントに採点させた。前: review-gate は今の check でも削る直しを示したが、review-changes は『バグではない』と触れるだけで --encoding の試験を足せと求め、review-implementation は『基準外の好み』に回して同じく試験を足せと求めた。後: 2 本とも作りすぎを ID つきで減点し、削る直しを示した（review-changes は blocking）。review-skill: review-gate 90（.claude/review-history/skill-review/review-gate/20261208T183958Z-21cd651f.json）、review-changes 92（同 review-changes/20261208T184230Z-1d4f5edd.json）、review-implementation 90（同 review-implementation/20261208T181851Z-8e543728.json）。review-changes の初回は 88 で FAIL し、軸 4 のコミットメッセージがもとからレビュアーに渡っていなかった欠陥が見つかったので、aux/commits.txt に固定する手順と Bash(git log *) を足して直した。残り: acceptance 4（CR-147 の検査で数えられる）は、CR-147 の検査がまだ無いので open のまま。CR-130（3 本を畳むか）を決める時は、3 か所の文をそろえて寄せる。"
     },
     {
       "id": "CR-158",
@@ -4206,6 +4206,33 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 116,
       "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。T2 への反映（Job-Automate 92241a5 の原則 13 件）は T2 の index に staged のまま残っている。"
+    },
+    {
+      "id": "CR-162",
+      "date": "2026-12-09",
+      "finding": "ログ解析（種類の違うログを手元の DB に入れ、専用の MCP から LLM に問い合わせて解析する）に使える、出典つきのベストプラクティスが登録簿に無い。専用の MCP の作り方・DB への格納の仕方・索引の張り方を、端末ローカルの対象 T2 で進めているログの DB と MCP の課題でも引けるようにしたい。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "出典つきのカタログ .claude/skills/_shared/best-practices/general/log-analysis.json が登録簿に conformant で載り、`python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <取得した本文の置き場>` が exit 0（出典の本文と全項目の引用を照合済み）",
+        "カタログが専用の MCP（mcp.*）・DB への格納（storage.*）・問い合わせ（query.*）・索引（index.*）の 4 群を持ち、特定の企業名・製品名・案件名を含まない",
+        "別エージェント（readonly-reviewer）の審査で Blocker・Major が 0",
+        "端末ローカルの対象ごとに `local_propagation.py record` の記録がある（入れない対象は理由つきの not-applicable）"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-82",
+        ".claude/skills/_shared/compliance-status.json#CR-147",
+        ".claude/skills/_shared/compliance-status.json#CR-102"
+      ],
+      "note": "2026-12-09 起票（session d20ce6d0）。requests の原文の対象のリポジトリ名は T2 に置き換えた（KH-0013）。owner_skill は null（CR-147 の『どの skill からも引かれないカタログ』に当たる。T2 の課題から引く形は T2 の側の課題で決める）。",
+      "requests": [
+        {
+          "at": "2026-12-09",
+          "text": "log kaisekino besuot purakutelisu wo totonoete. sennoyuouno mcp wo tukuruhouhou, db ni dat awo kakunousuruhouhou , ssakuinnsuruhouhou T2 dleirekutorin de douyouno issue motatete kaiketuni mukete susumeteiru samazamana taipuno log wo kaisekisurutokini tukaeru besut opurakutelusu wo totonoete"
+        }
+      ]
     }
   ],
   "audit_log": [
