@@ -1168,6 +1168,15 @@
               "6",
               "",
               "<code>CR-159</code>"
+            ],
+            [
+              "116",
+              "<code>CR-161</code>",
+              "skill のレビューの hook が別のリポジトリへの <code>git -C</code> の commit を本リポジトリの状態で止める",
+              "<code>P3</code>",
+              "1",
+              "",
+              "<code>CR-91</code>・<code>CR-102</code>"
             ]
           ]
         },
