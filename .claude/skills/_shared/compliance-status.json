@@ -4129,7 +4129,7 @@
       "finding": "architecture-diagram-docs 2.9.2 の手順 8-3 に minor が 3 件ある（端末ローカルの対象へ写した時の別エージェントのレビュー 97 点で合格、の指摘）。(1) allowed-tools の Bash(claude -p --restricted --safe-mode --strict-mcp-config --tools Read *) は末尾の * で --add-dir や --tools へのツールの追加も事前承認で通す。事前承認は制限ではないので、安全は起動の出力の確かめで担保すると本文に書いていない。(2) 手順 8-3 の 4. は init の行の tools を記録に書くとだけ言い、tools が Read だけでない回や --add-dir を付けた回をやり直すとは書いていない。(3) 「そのディレクトリをカレントにして」は Bash のツールでは cd との複合コマンドになり、事前承認に当たらず毎回の許可になることが書かれていない。",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "SKILL.md の手順 8-3 に、事前承認は制限でなく、追加の引数で広がり得るので安全は起動の出力の確かめで担保する、と書かれている",
@@ -4141,9 +4141,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-142",
         ".claude/skills/_shared/compliance-status.json#CR-139"
       ],
-      "plan": "docs/pages/roadmap.json",
-      "plan_rank": 113,
-      "note": "2026-12-08 起票（session cae05ca3、discovery-log の drain）。CR-142 の直しを対象へ写した時のレビューの minor で、移植元にも同じ所がある。"
+      "note": "2026-12-08 起票（session cae05ca3、discovery-log の drain）。CR-142 の直しを対象へ写した時のレビューの minor で、移植元にも同じ所がある。 2026-12-09 完了（session cae05ca3）: architecture-diagram-docs 2.9.3 で、手順 8-3 の前置きに事前承認は制限でなく末尾の * で --add-dir やツールの追加も通るので起動の出力の確かめで担保すると書き、8-3-3 に事前承認が効くのは単独の claude -p のコマンドだけで cd とつないだ複合コマンドは毎回の許可になると書き、8-3-4 のやり直しの条件に init の行の tools が Read だけでない回と --add-dir を付けた回を足した。review-skill PASS 92 点（記録 .claude/review-history/skill-review/architecture-diagram-docs/20261208T172628Z-b8e6799f.json、指摘は low 5 件のみ）。test_check_doc_practices.py OK。長期計画の 113 位を外した。"
     },
     {
       "id": "CR-159",
