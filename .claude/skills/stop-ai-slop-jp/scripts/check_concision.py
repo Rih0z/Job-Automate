@@ -4,7 +4,7 @@
 使い方:
   python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> [<file> ...] --mode tech|prose
 
-型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
+型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01 と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
 出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
   <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
   最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。

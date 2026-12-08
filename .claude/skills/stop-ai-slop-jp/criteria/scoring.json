@@ -1,16 +1,28 @@
 {
   "stage": "ja-writing-quality",
   "stage_name": "日本語文章のAI臭スコアリング",
-  "pass_rule": { "min_total": 35, "max_total": 50 },
+  "pass_rule": {
+    "min_total": 35,
+    "max_total": 50
+  },
   "confirm_rule": {
     "purpose": "合格した資料を、確定して外に出してよいかを決める追加の条件。合格点（pass_rule）は変えず、満点を求めない。1 点未満の好みの差で確定が止まり続ける修正ループを避け、確定を止める誤りだけを条件にする。",
     "conditions": [
-      { "id": "agency_concreteness_full", "check": "agency と concreteness が各 10 点である（false agency と、具体の欠落の指摘が 0 件）" },
-      { "id": "other_axes_good", "check": "stance・rhythm・reduction が各 7 点以上である（各軸の anchor の「良」の帯）" },
-      { "id": "meaning_blockers_zero", "check": "blocker_checks の single_meaning と conveyance の指摘が 0 件である。全文が 1 通りにだけ読め、非専門の読み手が誰が何をどうしたかを言い直せる状態を、文書の種類を問わず確定の条件にする" }
+      {
+        "id": "agency_concreteness_full",
+        "check": "agency と concreteness が各 10 点である（false agency と、具体の欠落の指摘が 0 件）"
+      },
+      {
+        "id": "other_axes_good",
+        "check": "stance・rhythm・reduction が各 7 点以上である（各軸の anchor の「良」の帯）"
+      },
+      {
+        "id": "meaning_blockers_zero",
+        "check": "blocker_checks の single_meaning と conveyance の指摘が 0 件である。全文が 1 通りにだけ読め、非専門の読み手が誰が何をどうしたかを言い直せる状態を、文書の種類を問わず確定の条件にする"
+      }
     ],
     "reporting": "採点者は指摘を 2 つに分けて返す。確定条件に影響する指摘（上の 3 条件を満たせない原因）と、軽微な指摘（1 点未満の好みの差。確定を妨げない）。軽微な指摘は逐語引用付きで別記し、直すかは呼び出し元が決める。確定条件に影響しない指摘のために、再採点を重ねない。",
-    "relation_to_pass_rule": "pass_rule の合否（5 軸の合計が min_total 以上）は従来どおり。confirm_rule は、合格した資料を確定する時の追加の条件で、pass_rule の合格点は緩めない。他の blocker（misattribution・audience_underassertion・instruction_echo）は、従来どおり点に関わらず是正する。"
+    "relation_to_pass_rule": "pass_rule の合否（5 軸の合計が min_total 以上）は従来どおり。confirm_rule は、合格した資料を確定する時の追加の条件で、pass_rule の合格点は緩めない。他の blocker（misattribution・audience_underassertion・instruction_echo・parenthetical_note・spoken_language）は、従来どおり点に関わらず是正する。"
   },
   "scope_note": "採点範囲は文体のみ。事実主張の実測・突合はしない。範囲の定義は SKILL.md「採点範囲」節を参照",
   "conflict_policy": {
@@ -201,6 +213,16 @@
           "subject_predicate_fit"
         ],
         "wording_data": "criteria/calque-terms.json"
+      },
+      {
+        "id": "parenthetical_note",
+        "name": "丸括弧の補足",
+        "check": "丸括弧で説明・但し書き・注意を足していないか。例:「(費用は概算)」「ダンプ (停止時のメモリの記録)」。必要な説明は文にして書き、要らないものは消す。残してよいのは、箇条の記号・回数や版などの短いラベル・出典の番号・固有名の一部の括弧だけ"
+      },
+      {
+        "id": "spoken_language",
+        "name": "話し言葉",
+        "check": "説明の文を書き言葉で書いているか。話し言葉 (だけど・なので・してる・じゃない・ちゃんと・すごく・ちょっと等) が地の文に無いか。発言の引用と、会話を再現する台詞は対象外"
       }
     ]
   }

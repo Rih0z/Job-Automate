@@ -134,7 +134,7 @@ class ConcisionTest(unittest.TestCase):
     def ids(self, text, mode="tech"):
         rc, out, err = self.run_cli(self.write(text), "--mode", mode)
         self.assertIn(rc, (0, 1), err)
-        return set(re.findall(r": ((?:CN|LN|CM)-\d\d) ", out))
+        return set(re.findall(r": ((?:CN|LN|CM|PN|SP)-\d\d) ", out))
 
     # ---------- 型の例文 ----------
     def test_each_pattern_hits_its_example(self):
@@ -524,7 +524,7 @@ class ConcisionTest(unittest.TestCase):
         mod = self.module()
         mod.load_rules(RULES)
         # 設計 3 節の表から書いた期待（型の集合・mode・根拠・長さの値）
-        want = {"CN-01": ["DOC-65"], "CN-02": ["DOC-65"], "CN-03": ["DOC-65"], "CN-04": ["DOC-65"], "CN-05": ["DOC-60"]}
+        want = {"CN-01": ["DOC-65"], "CN-02": ["DOC-65"], "CN-03": ["DOC-65"], "CN-04": ["DOC-65"], "CN-05": ["DOC-60"], "PN-01": ["japanese-writing.brackets-usage"], "SP-01": ["japanese-writing.one-style-per-document"]}
         self.assertEqual({p["id"]: p["basis"] for p in rules["patterns"]}, want)
         for p in rules["patterns"]:
             self.assertEqual(sorted(p["modes"]), ["prose", "tech"], p["id"])

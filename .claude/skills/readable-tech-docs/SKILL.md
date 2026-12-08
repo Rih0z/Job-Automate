@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(c
 argument-hint: "<文書の path、または書きたい文書の読み手と問い>"
 metadata:
   provenance: domain-prompt
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -37,7 +37,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 1. **何の記事か（1 文）・読み手が読んだ後に判断できること・持ち帰る 1 文**（takeaway）を、doc-brief の核心から決める。takeaway は、読み手が自分の言葉で言い直す文そのもの（手順 6 の Q1 の正答）。
 2. **takeaway を支える段を、後ろから決める。** まず「結果」（数字つきで、takeaway に直接つながる）。次に「だから何か」（意味）。次に、結果を信じてよい最小の条件（方法・対象・限界）。最後に、読み手の問い。各段に `serves`（どの段・どれを支えるか）を書き、全ての段が takeaway に着くようにする。行き先のない段は要約に置かない（本文へ回す）。
 3. **段 = 1 文 = 1 主張。** 段ごとに、主語・述語の語幹・1 つの主張・必ず入れる数字と固有名詞（must_include）・根拠になる本文の節（evidence）を書く。主語と述語を先に決めると、文の途中で主語が替わらない。
-4. **初出の用語は、要約の中で説明するか、用語解説に任せるかを段ごとに決める**（glossary_needed。要約は単独で読まれるので、既定は文中の括弧で説明する）。
+4. **初出の用語は、要約の中で説明するか、用語解説に任せるかを段ごとに決める**（glossary_needed。要約は単独で読まれるので、既定は文で説明する。丸括弧で足さない）。
 5. doc-brief の要点は、どれかの段の covers に置くか、out_of_summary に理由つきで置く（落とした要点を残さない）。
 6. 役割の順は `question → method → result → contrast → meaning → limit → next`。この順で並べる（結論を先に出す repo の決まりがあれば、role_order をその順に直す）。
 

@@ -113,8 +113,10 @@ class TextTests(unittest.TestCase):
         p = plan()
         p["chain"][0]["must_include"] = ["100 件"]
         bad = "この検証は、ハーネスで 100 件を比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
-        good = "この検証は、ハーネス (試験の仕組み) で 100 件を比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
-        self.assertTrue(any("括弧の説明" in x[2] for x in errs(M.check_text(p, bad))))
+        good = "この検証は、試験の仕組みであるハーネスで 100 件を比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        paren = "この検証は、ハーネス (試験の仕組み) で 100 件を比べました。A は約 3 倍速かったです。急ぐ場面では A を選べます。"
+        self.assertTrue(any("説明の文が無い" in x[2] for x in errs(M.check_text(p, bad))))
+        self.assertTrue(any("丸括弧" in x[2] for x in errs(M.check_text(p, paren))))
         self.assertEqual(errs(M.check_text(p, good)), [])
 
 

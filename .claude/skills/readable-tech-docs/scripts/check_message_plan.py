@@ -14,7 +14,7 @@
   6. 文の数 = chain の段の数（1 文 = 1 段 = 1 主張）
   7. 各文に、その段の must_include が全て入り、subject が predicate_stem より前にある
   8. 1 文の読点・字数が constraints を超えない
-  9. gloss_where が inline の用語は、初出の直後に括弧の説明がある
+  9. gloss_where が inline の用語は、説明 (gloss) が文として本文にあり、用語の直後に丸括弧を付けない
   10. 計画に無い数字が文に入っていたら警告（詰め込みの検出）
 出力: `<ERROR|WARN> <段の id または all>: <内容>`、最後に `誤り <n> 件・警告 <m> 件`。
 終了コード: 0 = 誤りなし / 1 = 誤りあり / 2 = 引数・file・JSON の誤り。
@@ -187,8 +187,10 @@ def check_text(plan, text):
         if k < 0:
             continue
         after = body[k + len(term):k + len(term) + 1]
-        if after not in ("(", "（"):
-            out.append(("ERROR", "all", "用語の初出の直後に括弧の説明が無い: %s（%s）" % (term, g.get("gloss", ""))))
+        if after in ("(", "（"):
+            out.append(("ERROR", "all", "用語の説明を丸括弧で足している（文にする）: %s" % term))
+        elif not _s(g.get("gloss")) or _squash(g["gloss"]) not in body:
+            out.append(("ERROR", "all", "用語の説明の文が無い: %s（%s）" % (term, g.get("gloss", ""))))
     return out
 
 
