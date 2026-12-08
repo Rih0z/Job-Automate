@@ -383,3 +383,6 @@ DOC-348	style/images	adopted	DOC-121
 -	gitlab-topic-types	adopted	DOC-147	(e) 1〜2 文の話題を独立させない・リンクだけの頁を作らない。DOC-78（1 文の段落）・DOC-80（節は 1 つの概念）と単位が違う（話題・頁）
 -	gitlab-redirects	adopted	DOC-148	(f) 移す・名前を変える・消す時に古い path を全ての書き方で探して直し、転送を同じ変更で置く。DOC-39 は見出しの変更だけ
 -	claude-code-bp	not_adopted		(g) 毎回守らせる決まりは機械で強制する: 既存と同じ。公式原則カタログの hooks.deterministic-zero-exceptions と、機械で判定できる決まりを検査 script で確かめる DOC-41 にある。出典 https://code.claude.com/docs/en/best-practices の逐語は一致を確かめた（2026-12-06）が、文書の観点としては足さない
+-	ms-tables	adopted	DOC-149	(h) 表のセルを空欄・ダッシュにしない。既存の観点に表のセルの中身を見る物が無かった
+-	govuk-table	adopted	DOC-150	(i) 数字の列を右に揃える。既存の観点に表の列の揃えを見る物が無かった
+-	govuk-table	adopted	DOC-151	(j) 表の題と行・列の見出しが中身を述べる。番号つきの題の DOC-88 は近くに複数の表がある時だけを見るので、題の中身を見る観点として足した

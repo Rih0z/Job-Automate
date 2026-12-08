@@ -3087,7 +3087,8 @@
         "T1 固有の変更が消えていないことを、取り込み前後の diff で確かめる",
         "T1 の決まりのレビュー（2 本以上、HIGH 0）が通り、T1 の claude.html・claude.en.html が generate_claude_html.py --check で in sync",
         "T1 の origin に入ったことを merge-base --is-ancestor で確かめ、local_propagation.py record で T1 の dd4f6e2 を記録する",
-        "T1 の CR-121 の commit の作者・committer が個人用のアドレスで、T1・T2 の local config に個人用の user.email と user.useConfigOnly=true がある（git var GIT_AUTHOR_IDENT で確かめる）。"
+        "T1 の CR-121 の commit の作者・committer が個人用のアドレスで、T1・T2 の local config に個人用の user.email と user.useConfigOnly=true がある（git var GIT_AUTHOR_IDENT で確かめる）。",
+        "移植元の 3b3a623・a678b84（architecture-diagram-docs 2.9.0・2.9.1。図の読み手テストを制限付きの claude -p で起動する）が T1 の同じ skill の読み手の確認の手順に入ったことを、T1 の origin/main の SKILL.md の grep（--restricted --safe-mode と「問いの外」がある）で確かめ、local_propagation.py record で T1 の 2 件を applied に記録し直す"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-120",
@@ -3096,7 +3097,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 96,
-      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。 2026-12-07（CR-138 の段 4）: T1 の architecture-diagram-docs に、移植元に有って T1 に無い file（criteria/doc-practices.json・scripts/check_doc_practices.py・その試験）だけを足した。T1 の古い SKILL.md は観点 JSON を読まないので、T1 の判定は変わらない。違う中身の SKILL.md・check_diagram_html.py などは、この課題で扱う。 2026-12-07（CR-139）: 3b3a623 で architecture-diagram-docs が 2.9.0 になり、手順 8-3 の図の読み手を制限付きの claude -p で起動する形にした（前提に _shared/review-snapshot-reader.md の依存）。T1 の同じ skill は中身が違うので、3b3a623 の反映もこの課題で 2.7.3 の直しと一緒に取り込む（T1 は review-blog を持たない）。",
+      "note": "2026-12-07 起票。利用者の指示で着手する。 2026-12-07: 利用者の指示で KH-0025 を他のリポジトリに広げた。T1・T2 に個人用の user.name・user.email と useConfigOnly=true を設定し、未 push の T1 の commit の作者を個人用に付け直した（中身の tree は同じ）。push 済みの T1 の commit（570c4714 など）は利用者の指示どおり書き換えない。 2026-12-07（CR-138 の段 4）: T1 の architecture-diagram-docs に、移植元に有って T1 に無い file（criteria/doc-practices.json・scripts/check_doc_practices.py・その試験）だけを足した。T1 の古い SKILL.md は観点 JSON を読まないので、T1 の判定は変わらない。違う中身の SKILL.md・check_diagram_html.py などは、この課題で扱う。 2026-12-07（CR-139）: 3b3a623 で architecture-diagram-docs が 2.9.0 になり、手順 8-3 の図の読み手を制限付きの claude -p で起動する形にした（前提に _shared/review-snapshot-reader.md の依存）。T1 の同じ skill は中身が違うので、3b3a623 の反映もこの課題で 2.7.3 の直しと一緒に取り込む（T1 は review-blog を持たない）。 2026-12-08: CR-120 の直しの段は T1 の origin に入った（a48ebf37。merge-base --is-ancestor で確認、作者・committer は個人用のアドレス）。local_propagation.py で T1 の dd4f6e2 を applied に記録し、作業用の worktree を消した。当てはまったのは雛形の 2 点（矢印 5 本のラベル・.thr の実線）だけで、残りの 2 点（読み手テストの記録の置き場の参照・試験の email）は T1 の版に当てはまらない（記録の置き場を手順に書いてあり、試験の値もメールの形でない）。直さなかった指摘: MEDIUM 1 件（「閾値を読む」の向き。判定が設定を読みに行く向きとして成り立ち、移植元と文言をそろえるため）。続けて 2.9.0・2.9.1 の読み手テストの起動の仕方を T1 に入れる（段 2）。",
       "requests": [
         {
           "at": "2026-12-07",
@@ -3634,12 +3635,12 @@
       "finding": "architecture-diagram-docs 2.9.1 を端末ローカルの対象へ写した時の別エージェントのレビュー（93 点で合格）が、移植元にも当てはまる minor を 4 件挙げた。(1) allowed-tools の Bash(cp *)・Bash(claude -p *) が広く、制限フラグ無しの claude -p や任意の場所への cp も事前に承認される。手順 8-3 の一時ディレクトリの削除は事前承認に入っていない。(2) 手順 8-3 の起動文の例に「渡した物以外の file を読まない」の指示が無い。その一文が箇条の途中の段落にあり、どの段に当たるかが読みにくい。(3) _shared/review-snapshot-reader.md は manifest と読取りの拒否を前提にしているが、--restricted は Read の範囲を絞らず、手順 8-3 は manifest を作らない。(4) SKILL.md が足した DOC-149〜151 の採否の行が references/doc-practices-adoption.tsv に無い",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "SKILL.md の allowed-tools が手順 8-3 に要る形だけを事前承認し、一時ディレクトリの削除の扱いが手順に書かれている",
         "手順 8-3 の起動文の例に、渡した物以外を読まない指示が入り、箇条の段の位置がはっきりしている",
-        "review-snapshot-reader.md の書き方が --restricted の実態（Read の範囲は絞らない。読んだ file は stream-json で確かめる）と合っている",
+        "手順 8-3 と review-snapshot-reader.md の関係（manifest を作らず起動文で写しを名指しする・--restricted は file のツールを作業ディレクトリに絞る・読んだ file は stream-json で確かめる）が SKILL.md に書かれている",
         "references/doc-practices-adoption.tsv に DOC-149〜151 の採否と理由の行がある",
         "review-skill の PASS の記録が保存されている"
       ],
@@ -3648,8 +3649,8 @@
         ".claude/skills/_shared/compliance-status.json#CR-112"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 113,
-      "note": "2026-12-08 起票（session cae05ca3、discovery-log の drain）。対象への写しのレビューの minor から、移植元に当てはまる物を移した。"
+      "plan_rank": null,
+      "note": "2026-12-08 起票（session cae05ca3、discovery-log の drain）。対象への写しのレビューの minor から、移植元に当てはまる物を移した。 2026-12-08 完了（session cae05ca3）: architecture-diagram-docs 2.9.2 で、(1) allowed-tools を claude -p の制限フラグつきの形と mktemp -d だけにし、cp と一時ディレクトリの削除は事前承認から外して毎回の許可で行うと手順に書いた。(2) 手順 8-3 を 1〜8 の番号つきの段にし、起動文の例に「置いた file だけを読む。ほかの file は読まない」を入れた。(3) finding の前提は誤りだった: claude --help の --restricted の説明は「confines the file tools to the working directories」で、Read の範囲は絞られる。そのため _shared/review-snapshot-reader.md は直さず（review-changes が使う manifest の手順と合っている）、SKILL.md の前提の節に、手順 8-3 では manifest の代わりに起動文で写しを名指しすることと、読んだ file を起動の出力でも確かめることを書いた。acceptance の 3 つ目をこれに合わせて直した。(4) references/doc-practices-adoption.tsv に表の観点 DOC-149〜151 の採用の行を足し、SKILL.md の採否の参照の範囲に足した。試験 test_check_doc_practices.py OK、check_doc_practices.py check OK。長期計画の 113 位を外した。"
     },
     {
       "id": "CR-143",

@@ -1,11 +1,11 @@
 ---
 name: architecture-diagram-docs
 description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャートと、記事・報告書の文書全体の読みやすさ（readable-tech-docs）。"
-allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*) Bash(claude -p *) Bash(mktemp *) Bash(cp *)
+allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*) Bash(claude -p --restricted --safe-mode --strict-mcp-config --tools Read *) Bash(mktemp -d)
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.9.1"
+  version: "2.9.2"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -17,7 +17,7 @@ metadata:
 - 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける）。両方の書式の食い違いの扱いは JSON の `disagreements`。
 - 検査 script は Python 3.8 以上の標準ライブラリだけで動く。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
 - 読み手テストの記録（E10）の置き場の決まりがある repo は、skill フォルダの直下に `diagram-check.json` を置く（形は「設定」の節）。無ければ、git で追跡された file ならどこに置いてもよい。
-- 手順 8-3 の読み手テストには Claude Code の `claude -p` を使う（Agent ツールの subagent はリポジトリの CLAUDE.md などを読み込むので、文脈を持たない読み手にならない）。分離の考え方は [review-snapshot-reader.md](../_shared/review-snapshot-reader.md)（他の repo へ写す時は、この file も同じ相対の場所に写す）。
+- 手順 8-3 の読み手テストには Claude Code の `claude -p` を使う（Agent ツールの subagent はリポジトリの CLAUDE.md などを読み込むので、文脈を持たない読み手にならない）。分離の考え方は [review-snapshot-reader.md](../_shared/review-snapshot-reader.md)（他の repo へ写す時は、この file も同じ相対の場所に写す）。同資料の manifest は、手順 8-3 では作らず、起動文で写しの file 名を名指しして代える。`--restricted` は file のツールを作業ディレクトリの中に絞る（`claude --help`）が、読んだ file は起動の出力でも確かめる。
 - 手順 8-2 の見た目の確かめにはブラウザの自動操作（Playwright 等）を使う。無い環境では、ブラウザで開いて目で確かめ、その旨を結果に書く。
 - 対象 repo に文書の置き場・登録の決まり（README・目次・生成 script 等）があれば、そちらに従う。この skill は置き場を決めない。
 - repo 固有の値の置き場は 2 つある。図の検査の値は skill フォルダの `diagram-check.json`（「設定」の節）、文書の段の宣言は repo の `.claude/doc-tier.json`（「文書の組（規模の段）」の節）。段の宣言を skill フォルダの外に置くのは、review-skill の記録の hash が skill フォルダ内の全 file を含み、宣言のたびに記録が失効するため。
@@ -109,12 +109,14 @@ metadata:
 1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`。E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title・E7 図ごとの問い・E8 page の種類と実装の段（`data-impl` の path・commit・行数・箱への表示）・E9 雛形の置き場所の文字の残り・E10 読み手テストの記録・E11 図の種類の属性（種類の値・節点の id と role・線の行き先とラベル）・E12 フローチャートの判断の線（2 本以上・ラベルが違う）・E13 データフロー図の線の端（片方は処理）・E14 状態遷移図の開始の状態・E15 シーケンス図の順の番号（E11〜E15 は `data-diagram-type` を持つ svg だけ）、警告 W1 量の無い語・W2 diagram-sources の commit の欠け・W3 データフロー図の処理と置き場の入出力の欠け・W4 フローチャートの開始・終了の欠け。終了コードは 0 = 誤りなし（W は合否に影響しない）、1 = 要修正（引数の file が無い・UTF-8 でない時も 1 で、「NG <引数>:」の後の理由で見分ける）、2 = 引数・設定の誤り・想定外の例外（stderr に 1 行）。外れたら直して再実行する。出典をまだ書いていない下書きは `--no-sources` で E3 と実在の照合を外す（確定前には外さずに通す）。雛形そのものは `--template --no-sources` で検査する。E7〜E10 は形の必要条件で、通っても実装が読める図とは限らない（合否は 3）。
 2. ブラウザ（Playwright 等）で開き、各タブを表示して SVG の文字のはみ出し、dark、幅 390px で page が横にはみ出さないことを確かめ、目で見る（線と箱の重なり・矢印の向き）。測り方は [references/browser-check.md](references/browser-check.md)。
 3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。読み手の起動は次のとおり。
-   - リポジトリの外に空の一時ディレクトリ（OS の一時フォルダの下など。対象の repo を親に持たない場所）を作り、渡す物（caption を隠した screenshot と、補助の `--dump-text` の出力）と問いのファイルの写しだけを置く（正答は置かない）。
-   - そのディレクトリをカレントにして起動する: `claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose "<問いのファイルと図の写しを読み、各問いに、図から読めることで答える。問いが聞いていることを推測で補った所、図から分からない所は、その問いの答えの中に「推測」「分からない」と書く。問いの外で気づいた分からない所は、最後の「問いの外」の節にだけ書く>"`。
-   - 起動の出力（stream-json の init の行の tools・skills と、tool_use で読んだ file）から、読み込まれた指示を記録に書く。組み込みの skill は一覧に出ても問題にしない。repo・利用者の CLAUDE.md や skill が読み込まれた、または写し以外の file を読んだ回はやり直す。問いが聞いていることについて「推測」「分からない」と書いた答えは、値が合っていても外れにする（「問いの外」の節は合否に入れず所見に残す。範囲は照合役が決める。readable-tech-docs の手順 6(a)-4 と同じ）。
-   - 一時ディレクトリは、合否にかかわらず終わったら消す。`claude -p` が起動しない・認証に失敗する・途中で止まった回は未完了として記録し（原因の出力の 1 行を残す）、合格にしない。
-   問い・答え・照らした結果は読み手テストの記録（E10。置き場は「前提」の節）に書く。答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
-   - 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、読み込まれた指示、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
+   1. 一時ディレクトリを作る: リポジトリの外（OS の一時フォルダの下など。対象の repo を親に持たない場所）に `mktemp -d` で空のディレクトリを作る。
+   2. 写しを置く: 渡す物（caption を隠した screenshot と、補助の `--dump-text` の出力）と問いのファイルの写しだけを置く（正答は置かない）。写すコマンドは事前承認に入れていないので、毎回の許可で行う（置き先を誤ると repo の外の任意の場所へ写せてしまうため）。
+   3. 起動する: そのディレクトリをカレントにして `claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose "<起動文>"`。起動文の例: 「このディレクトリの questions.md と、図の写し（panel-1.png など、置いた file の名前を全部書く）だけを読む。ほかの file は読まない。各問いに、図から読めることで答える。問いが聞いていることを推測で補った所、図から分からない所は、その問いの答えの中に「推測」「分からない」と書く。問いの外で気づいた分からない所は、最後の「問いの外」の節にだけ書く。」
+   4. 読み込まれた物を確かめる: 起動の出力（stream-json の init の行の tools・skills と、tool_use で読んだ file）から、読み込まれた指示を記録に書く。組み込みの skill は一覧に出ても問題にしない。repo・利用者の CLAUDE.md や skill が読み込まれた、または写し以外の file を読んだ回はやり直す。
+   5. 照らす: 問いが聞いていることについて「推測」「分からない」と書いた答えは、値が合っていても外れにする（「問いの外」の節は合否に入れず所見に残す。範囲は照合役が決める。readable-tech-docs の手順 6(a)-4 と同じ）。`claude -p` が起動しない・認証に失敗する・途中で止まった回は未完了として記録し（原因の出力の 1 行を残す）、合格にしない。
+   6. 一時ディレクトリを消す: 合否にかかわらず、終わったら消す。消すコマンドも事前承認に入れていないので、消す前に path が 1. で作った場所かを確かめてから、毎回の許可で行う。
+   7. 記録して直す: 問い・答え・照らした結果を読み手テストの記録（E10。置き場は「前提」の節）に書き、答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
+   8. 記録の置き場と中身: 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、読み込まれた指示、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
 4. 事実の照合: 図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントに任せる。
 5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点のうち DOC-01〜151 を全部判定させる（DOC-152〜160 は readable-tech-docs の文書にだけ当てる観点の組で、図の page と概要文書には当てない。JSON の `must_pass_rule`）。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
 6. 大きな図を足す・作り直す時は、図の段階で依頼者に見せて確かめてから、説明文や配置に進む。
@@ -169,7 +171,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 - 観点を足す・直す時は、出典を `curl` で取得した生の本文から逐語で引用する（要約を返す取得手段の出力は証拠にしない）。引用は 30 語以内で、出典の文・雛形を翻訳・複製しない。出典の無い運用は `origin: repo-practice`・`must_pass: false`・`rationale_ja` 必須。
 - 検査 script が確かめるのは「引用が出典の本文に逐語で在る」ことまで。引用が観点の文を支えているか（出典の主張を超えていないか）は、別のエージェントに観点と引用を読ませて判定させる。超えた部分は `adaptation_ja` に書くか `repo-practice` にする。`check_method: machine` は同梱の script が判定する観点だけに付ける（JSON の `method.check_method_rule`）。
 - 検査（repo のルートで実行）: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json`（構造）。逐語と sha256 も確かめる時は `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources` で取り直してから `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources`。sha256 が合わないのは出典の改版で、引用がまだ本文にあれば `fetched_on` と `sha256` を更新する。
-- Google の資料の文の観点と構造と要素の観点（DOC-46〜122）と、図の種類と図の作り方の観点（DOC-123〜143）と、文書の組の整理の観点（DOC-144〜148）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。
+- Google の資料の文の観点と構造と要素の観点（DOC-46〜122）と、図の種類と図の作り方の観点（DOC-123〜143）と、文書の組の整理の観点（DOC-144〜148）と、表の観点（DOC-149〜151）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。
 - Anthropic・OpenAI・Google の skill から取り込んだ所と取り込まなかった所・理由・ライセンスは、JSON の `vendor_skills` と `not_found` が正本。
 
 ## 試験
