@@ -4233,6 +4233,30 @@
           "text": "log kaisekino besuot purakutelisu wo totonoete. sennoyuouno mcp wo tukuruhouhou, db ni dat awo kakunousuruhouhou , ssakuinnsuruhouhou T2 dleirekutorin de douyouno issue motatete kaiketuni mukete susumeteiru samazamana taipuno log wo kaisekisurutokini tukaeru besut opurakutelusu wo totonoete"
         }
       ]
+    },
+    {
+      "id": "CR-163",
+      "date": "2026-12-09",
+      "finding": "architecture-diagram-docs 2.9.3 の手順 8-3（SKILL.md:111-115）に、端末ローカルの対象 T1・T2 へ写した時の別エージェントのレビュー（T2 第17条 91 点、T1 第18条 2 本 HIGH 0）の LOW が残る。(a) やり直しの条件に init の行の cwd の照合が無い。--safe-mode では CLAUDE.md が読み込まれないので、repo を cwd にした誤起動を『CLAUDE.md が読み込まれた回』では拾えず、tool_use の『写し以外の file を読んだ回』でしか拾えない（直し方の表 SKILL.md:191 の症状も同じ理由で出ない）。(b) --append-system-prompt・--system-prompt・--settings・--agents・--plugin-dir など、tools が Read のままでも読み手に文脈を足せる引数を挙げていない。『手順 3 のコマンドに引数を足した・外した回はやり直す』と書けば漏れない。(c) 前置きの『4. の起動の出力の確かめで担保する』の『4.』が手順 8 の 4. とも読め、『担保』は検出してやり直す手順であって防止ではない。(d) 手順どおり cwd を repo の外にすると frontmatter の Bash(claude -p …*) の事前承認は実質効かず、誤って repo を cwd にした起動だけが無確認で通る非対称がある（事前承認を外すかの判断を含む）。",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "手順 8-3 の 4. のやり直しの条件に、init の行の cwd が 1. で作ったディレクトリでない回が入っている（直し方の表の該当の行も合わせてある）",
+        "やり直しの条件が、個別の引数でなく『3. のコマンドに引数を足した・外した回』で文脈を足す引数を漏れなく拾う形になっている",
+        "前置きの参照が『8-3 の 4.』と一意で、検出してやり直す手順だと読める文になっている",
+        "Bash(claude -p …*) の事前承認を残すか外すかを、cwd の非対称を踏まえて決め、決めた理由が SKILL.md か note にある",
+        "review-skill の PASS の記録が保存され、端末ローカルの対象ごとに local_propagation.py record の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-158",
+        ".claude/skills/_shared/compliance-status.json#CR-142",
+        ".claude/skills/_shared/compliance-status.json#CR-139"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 113,
+      "note": "2026-12-09 起票（session cae05ca3、discovery-log の drain）。CR-158 の直しを T1・T2 へ写した時のレビューの LOW のうち、移植元に当てはまる物を移した。"
     }
   ],
   "audit_log": [

@@ -1134,6 +1134,15 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
+              "113",
+              "<code>CR-163</code>",
+              "architecture-diagram-docs の手順 8-3 の読み手の起動に残る 4 件（cwd の照合・文脈を足す引数・参照の曖昧さ・事前承認の非対称）を直す",
+              "<code>P3</code>",
+              "3",
+              "",
+              "<code>CR-158</code>"
+            ],
+            [
               "114",
               "<code>CR-153</code>",
               "長期計画の手入れの残り（順位表の欠番と工程の順・<code>CR-78</code> の後に残った決まり）",
