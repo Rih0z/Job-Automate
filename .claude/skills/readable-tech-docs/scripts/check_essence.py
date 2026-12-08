@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_essence.py — 記事の本質 (essence.json) と本文を突き合わせる。
+"""check_essence.py — 記事の本質 (essence.json: 伝えることと、その事実の根拠) と本文を突き合わせる。
 
 使い方:
   python check_essence.py <essence.json> [--article <article.json>] [--ledger <fix-ledger.json>]
@@ -13,6 +13,10 @@ essence.json は、記事で伝えたいことの正本。要約の言い回し�
   3. 見直し: 台帳に reviewed_through より後の指摘があれば誤り。本文を直すたびに本質を見直す。
   4. 重複: 要約 (type summary) の外で、claim_words を全部含む文が max_statements (既定 2 = 本文の 1 か所とまとめ)
      を超えたら誤り。要約の外で、ほぼ同じ文が 2 つあれば警告。
+  5. 事実: 使う概念は facts (事実の id) か basis "author" (筆者の見解・方針。source に指示の番号) を持つ。
+     事実は basis ごとの根拠を持つ。measured = 記録の file と、その中の文字列。source = 本文に載せた URL・引用・確認日。
+     estimate = 計算の方法と、本文の「概算」。要約と fact_check_places の数値は、どれかの事実の values に載っている。
+根拠の文字列があることは機械で見る。根拠が主張を支えるかと、意味が伝わるかは、別の読み手が判定する。
 意味が伝わるかは機械で判定しない。--review-sheet の票で、別の読み手が概念ごとに判定する。
 終了コード: 0 = 誤りなし / 1 = 誤りあり / 2 = 引数・file の誤り。標準ライブラリだけを使う。
 """
@@ -99,12 +103,87 @@ def near_duplicates(article, threshold=0.6, min_len=25):
     return out
 
 
+BASES = ("measured", "source", "estimate", "author")
+
+
+def _numbers(text):
+    # 製品名の版番号 (Qwen4・Sonnet 5.5) は数値の主張に数えない
+    text = re.sub(r"[A-Za-z]+[- ]?\d+(?:\.\d+)?", " ", unicodedata.normalize("NFKC", str(text)))
+    return {n.replace(",", "").strip(".") for n in re.findall(r"\d[\d,.]*", text)}
+
+
+def check_evidence(fact, base):
+    errors, fid = [], fact.get("id", "?")
+    for e in fact.get("evidence") or []:
+        name, want = str(e.get("file") or ""), str(e.get("contains") or "")
+        if not name or not want:
+            errors.append("%s: evidence に file か contains が無い" % fid)
+        elif base is not None:
+            f = Path(base) / name
+            if not f.is_file():
+                errors.append("%s: 根拠の file が無い: %s" % (fid, name))
+            elif _squash(want) not in _squash(f.read_text(encoding="utf-8", errors="replace")):
+                errors.append("%s: 根拠の file に引用した文字列が無い: %s「%s」" % (fid, name, want))
+    return errors
+
+
+def check_facts(essence, article=None, base=None):
+    if not isinstance(essence.get("facts"), list):
+        return ["facts が無い（本文の事実と根拠を書く）"]
+    errors, ids = [], set()
+    raw = json.dumps(article, ensure_ascii=False) if article is not None else None
+    for f in essence["facts"]:
+        fid, basis = f.get("id", "?"), f.get("basis")
+        if fid in ids:
+            errors.append("%s: 事実の id が重なる" % fid)
+        ids.add(fid)
+        if not f.get("claim") or basis not in BASES:
+            errors.append("%s: claim が空か、basis が %s のどれでもない" % (fid, "/".join(BASES)))
+            continue
+        if basis == "measured" and not f.get("evidence"):
+            errors.append("%s: 実測の事実に根拠の記録 (evidence) が無い" % fid)
+        if basis == "source":
+            if not (f.get("url") and f.get("quote") and f.get("checked")):
+                errors.append("%s: 出典の事実に url・quote・checked のどれかが無い" % fid)
+            elif raw is not None and f["url"] not in raw:
+                errors.append("%s: 出典の URL が本文に載っていない: %s" % (fid, f["url"]))
+        if basis == "estimate":
+            if not f.get("method"):
+                errors.append("%s: 概算の事実に計算の方法 (method) が無い" % fid)
+            if raw is not None and "概算" not in raw:
+                errors.append("%s: 概算の値なのに、本文に「概算」が無い" % fid)
+        if basis == "author" and not f.get("source"):
+            errors.append("%s: 筆者の見解に指示の番号 (source) が無い" % fid)
+        errors += check_evidence(f, base)
+    for c in essence.get("concepts") or []:
+        if c.get("status", "active") == "retired":
+            continue
+        refs = c.get("facts") or []
+        if not refs and not (c.get("basis") == "author" and c.get("source")):
+            errors.append("%s: 伝える内容に事実の裏付けが無い（facts か、basis \"author\" と source）" % c.get("id"))
+        errors += ["%s: 無い事実を参照している: %s" % (c.get("id"), r) for r in refs if r not in ids]
+    if article is not None:
+        known = set()
+        for f in essence["facts"]:
+            for v in f.get("values") or []:
+                known |= _numbers(v)
+        places = ["summary"] + list(essence.get("fact_check_places") or [])
+        for i, b in enumerate(article.get("body") or []):
+            if isinstance(b, dict) and (b.get("type") == "summary" or b.get("bid") in places):
+                # 読者向けの案内 (対象読者・読了時間) は事実の主張に数えない
+                body = {k: v for k, v in b.items() if k != "audience_html"}
+                extra = sorted(_numbers(" ".join(_strings(body))) - known)
+                if extra:
+                    errors.append("%s: 根拠の無い数値がある（facts の values に載せる）: %s" % (b.get("bid") or "#%d" % i, "・".join(extra)))
+    return errors
+
+
 def _num(fix_id):
     m = re.search(r"(\d+)$", str(fix_id))
     return int(m.group(1)) if m else -1
 
 
-def check(essence, article=None, ledger=None):
+def check(essence, article=None, ledger=None, base=None):
     errors = []
     if essence.get("schema") != SCHEMA:
         errors.append("schema が %s でない" % SCHEMA)
@@ -142,6 +221,7 @@ def check(essence, article=None, ledger=None):
                 errors.append("%s: 「%s」が %s に伝わっていない（欠けた語: %s）" % (cid, c.get("concept"), place, "・".join(missing)))
     if article is not None:
         errors += repeated_claims(essence, article)
+    errors += check_facts(essence, article, base)
     if ledger is not None:
         done = _num(essence.get("reviewed_through"))
         newer = [f.get("id") for f in ledger.get("fixes") or [] if _num(f.get("id")) > done]
@@ -160,6 +240,12 @@ def review_sheet(essence):
         if c.get("status", "active") != "retired":
             lines.append("- %s [%s] %s（読み手にとっての意味: %s。置き場所: %s）"
                          % (c.get("id"), c.get("kind", ""), c.get("concept"), c.get("why", ""), "・".join(c.get("places") or [])))
+    lines += ["", "## 事実の確認", "",
+              "事実ごとに根拠を開き、「合う / 合わない / 確かめられない」を判定する。本文の言い方が根拠より強い場合も指摘する。", ""]
+    for f in essence.get("facts") or []:
+        where = [e.get("file", "") + "「" + e.get("contains", "") + "」" for e in f.get("evidence") or []]
+        where += [x for x in (f.get("url"), f.get("method")) if x]
+        lines.append("- %s [%s] %s（根拠: %s）" % (f.get("id"), f.get("basis"), f.get("claim"), " / ".join(where) or "筆者の指示"))
     return "\n".join(lines) + "\n"
 
 
@@ -183,7 +269,7 @@ def main(argv=None):
             sys.stdout.write(review_sheet(essence))
             return 0
         article = _load(a.article) if a.article else None
-        errors = check(essence, article, _load(a.ledger) if a.ledger else None)
+        errors = check(essence, article, _load(a.ledger) if a.ledger else None, Path(a.essence).resolve().parent)
         for w in near_duplicates(article) if article else []:
             print("WARN %s" % w)
     except (OSError, ValueError, AttributeError, TypeError) as e:

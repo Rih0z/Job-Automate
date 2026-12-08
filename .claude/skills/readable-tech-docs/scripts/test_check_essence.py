@@ -13,7 +13,9 @@ import check_essence as E  # noqa: E402
 def essence():
     return {"schema": "article-essence/v1", "takeaway": "安い PC で足りる", "reader": "選ぶ人",
             "reader_decision": "使うか決める", "reviewed_through": "F-002",
-            "concepts": [{"id": "C1", "kind": "surprise", "concept": "費用の差", "why": "導入の判断",
+            "facts": [{"id": "F1", "claim": "PC は約 40 万円", "values": ["40 万円"], "basis": "measured",
+                       "evidence": [{"file": "r.md", "contains": "price 40"}]}],
+            "concepts": [{"facts": ["F1"], "id": "C1", "kind": "surprise", "concept": "費用の差", "why": "導入の判断",
                           "places": ["summary", "b2"], "must_include": ["40 万円"], "status": "active"}]}
 
 
@@ -74,6 +76,7 @@ class EssenceTests(unittest.TestCase):
             p, a = Path(d) / "e.json", Path(d) / "a.json"
             p.write_text(json.dumps(essence(), ensure_ascii=False), encoding="utf-8")
             a.write_text(json.dumps(article(), ensure_ascii=False), encoding="utf-8")
+            (Path(d) / "r.md").write_text("price 40", encoding="utf-8")
 
             def run(*args):
                 return subprocess.run([sys.executable, "-I", str(HERE / "check_essence.py"), *args],
@@ -82,6 +85,39 @@ class EssenceTests(unittest.TestCase):
             a.write_text(json.dumps(article(summary="x"), ensure_ascii=False), encoding="utf-8")
             self.assertEqual(run(str(p), "--article", str(a)), 1)
             self.assertEqual(run(str(Path(d) / "none.json")), 2)
+
+
+class FactTests(unittest.TestCase):
+    def test_evidence_file_and_quote_are_checked(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(any("根拠の file が無い" in x for x in E.check(essence(), article(), base=d)))
+            (Path(d) / "r.md").write_text("price 39", encoding="utf-8")
+            self.assertTrue(any("引用した文字列が無い" in x for x in E.check(essence(), article(), base=d)))
+            (Path(d) / "r.md").write_text("price 40", encoding="utf-8")
+            self.assertEqual(E.check(essence(), article(), base=d), [])
+
+    def test_number_without_fact_is_error(self):
+        r = E.check(essence(), article(summary="約 40 万円で 3 倍速い Qwen4 と Sonnet 5.5。"))
+        self.assertTrue(any("根拠の無い数値" in x and x.endswith(": 3") for x in r), r)
+
+    def test_concept_needs_fact_or_author_basis(self):
+        e = essence()
+        del e["concepts"][0]["facts"]
+        self.assertTrue(any("事実の裏付けが無い" in x for x in E.check(e, article())))
+        e["concepts"][0].update(basis="author", source=["F-001"])
+        self.assertEqual(E.check(e, article()), [])
+
+    def test_source_fact_needs_url_in_article_and_quote(self):
+        e = essence()
+        e["facts"][0] = {"id": "F1", "claim": "c", "values": ["40"], "basis": "source", "url": "https://example.com/p"}
+        self.assertTrue(any("quote" in x for x in E.check(e, article())))
+        e["facts"][0].update(quote="q", checked="2026-01-01")
+        self.assertTrue(any("URL が本文に載っていない" in x for x in E.check(e, article())))
+
+    def test_missing_facts_key_is_error(self):
+        e = essence()
+        del e["facts"]
+        self.assertTrue(any("facts が無い" in x for x in E.check(e, article())))
 
 
 if __name__ == "__main__":
