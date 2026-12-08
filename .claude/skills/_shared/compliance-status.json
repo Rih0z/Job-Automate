@@ -4194,7 +4194,7 @@
     {
       "id": "CR-161",
       "date": "2026-12-08",
-      "finding": "skill のレビューの PreToolUse hook（pre-git-skill-review-gate.sh・skill_review_narrow.py）が、Bash の git -C <別のリポジトリ> commit を本リポジトリの全 skill の状態で判定して止める。narrow の判定は -C 付きの commit を『サブコマンドが commit・push でない』として外す。このため、端末ローカルの対象への反映（KH-0021）の commit が、本リポジトリの別の session の STALE な skill で止まる（2026-12-08、dump への原則カタログの反映が staged のまま止まった）。Bash の cd は作業ディレクトリの外では戻るので、対象の中で単独の git commit を実行する経路も無い。",
+      "finding": "skill のレビューの PreToolUse hook（pre-git-skill-review-gate.sh・skill_review_narrow.py）が、Bash の git -C <別のリポジトリ> commit を本リポジトリの全 skill の状態で判定して止める。narrow の判定は -C 付きの commit を『サブコマンドが commit・push でない』として外す。このため、端末ローカルの対象への反映（KH-0021）の commit が、本リポジトリの別の session の STALE な skill で止まる（2026-12-08、端末ローカルの対象 T2 への原則カタログの反映が staged のまま止まった）。Bash の cd は作業ディレクトリの外では戻るので、対象の中で単独の git commit を実行する経路も無い。",
       "principles": [],
       "severity": "Medium",
       "status": "open",
@@ -4209,7 +4209,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 116,
-      "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。dump への反映（Job-Automate 92241a5 の原則 13 件）は dump の index に staged のまま残っている。"
+      "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。T2 への反映（Job-Automate 92241a5 の原則 13 件）は T2 の index に staged のまま残っている。"
     }
   ],
   "audit_log": [
