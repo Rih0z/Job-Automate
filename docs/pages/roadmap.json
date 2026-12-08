@@ -999,15 +999,6 @@
               "<code>CR-102</code>・<code>CR-99</code>"
             ],
             [
-              "96",
-              "<code>CR-121</code>",
-              "<code>architecture-diagram-docs</code> の <code>CR-120</code> の直しを端末ローカルの対象の 1 つ目に入れ、その対象の <code>claude.html</code> を最新に保つ",
-              "<code>P2</code>",
-              "2",
-              "",
-              "<code>CR-120</code>・<code>CR-107</code>・<code>CR-102</code>"
-            ],
-            [
               "98",
               "<code>CR-123</code>",
               "手順 B の候補: review-skill/scripts/skill_review_githook.py・.claude/hooks/test_skill_review_githook.py・.githooks/ を外すか残すかを決める",
