@@ -1,11 +1,11 @@
 ---
 name: readable-tech-docs
 description: "技術文書（記事・報告書・検証や比較の結果・説明の文書）を、人が読んで本質を理解できる形で作る・確かめる・レビューする。書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、伝えたい内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手が自分の言葉で言い直せるかで確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', 'グラフを作って', '報告書を読みやすく'. 使わない場面: 表だけを直す（table-message-design）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、ブログ記事の採点（review-blog）、ニュース・SEO の成果物の採点（research-deliverable-review）、記事 HTML の生成（article-html-from-json）、docs の入口とタブ（docs-portal-html）。"
-allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(cp *) Bash(python .claude/skills/readable-tech-docs/scripts/check_message_plan.py *)
+allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(cp *) Bash(python .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python .claude/skills/readable-tech-docs/scripts/check_message_plan.py *)
 argument-hint: "<文書の path、または書きたい文書の読み手と問い>"
 metadata:
   provenance: domain-prompt
-  version: "1.5.0"
+  version: "1.5.2"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -16,13 +16,13 @@ metadata:
 
 ## 伝わる記事を作る工程 (最初に読む)
 
-記事や解説を作る時は、`criteria/writing-process.json` の W1〜W9 を順に進める。工程は文化審議会「公用文作成の考え方」の考え方に沿う。各工程の問いに答えを書いてから次へ進み、項目の原文は `stop-ai-slop-jp` の `criteria/japanese-writing.json` で引く。レビューする側も同じ工程で確かめ、欠けた工程を番号で指摘する。
+記事や解説を作る時は、`criteria/writing-process.json` の W1〜W9 を順に進める。工程は文化審議会「公用文作成の考え方」の考え方に沿う。各工程の問いに答えを書いてから次へ進み、項目の原文は `stop-ai-slop-jp` の `criteria/japanese-writing.json` で引く。レビューする側も同じ工程で確かめ、欠けた工程を番号で指摘する。W1〜W9 は書く中身の問いで、下の手順 0〜6 は作業の順を決める。W1 は手順 1、W2 は手順 1 と手順 3 の要約の分量、W3 は手順 0（著者が指示した概念）と手順 1b、W4〜W9 は手順 3〜5 で書く時に当てる。
 
 ## 前提
 
 - 読み手テスト（手順 6）は、制限付きの別セッション `claude -p` を使う。Agent ツールの subagent はリポジトリの CLAUDE.md などが読み込まれ、文書を読まずに答えられてしまうので、読み手にしない。`claude -p` が使えない環境では、読み手テストは未完了として記録し、合格にしない。
 - 文書の置き場・書式・生成の決まり（JSON を正本にする等）が repo にあれば、そちらに従う。この skill は置き場を決めない。
-- 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。この skill を別の場所へ写す時は、この 2 つも写す（無いと観点の id を引けず、読み手テストの分離の根拠を読めない）。
+- 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py` にある。この skill を別の場所へ写す時は、この 4 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できない）。
 - 雛形: [templates/doc-brief.json](templates/doc-brief.json)（書く前の設計）、[templates/message-plan.json](templates/message-plan.json)（伝えたいことから逆算した、要約の文の計画）、[templates/reader-test-record.json](templates/reader-test-record.json)（読み手テストの記録）。記録は git で追跡される場所に置く（repo に決まりがあればその場所）。
 
 ## 手順
@@ -36,7 +36,7 @@ metadata:
 - **事実も持つ（伝えることと事実確認は両方必須）:** `facts` に本文の事実を、根拠の種類つきで書く。実測は記録の file とその中の文字列、出典は URL・原文の引用・確認日、概算は計算の方法、筆者の見解は指示の番号。概念は事実の id を参照するか、筆者の見解と明示する。要約と `fact_check_places` の数値は、事実に載っていないと誤りになる。機械が見るのは根拠の文字列があることまでで、根拠が主張を支えるかは、別の読み手が根拠を開いて判定する。
 - 重複を防ぐ: 同じ主張を述べ直してよいのは要約だけ。要約の外では、本文の 1 か所と結びの 1 か所まで（`claim_words` と `max_statements`）。図や表の読み上げ、考察やまとめでの言い直しを増やさない。
 - 見直し: 指摘を反映するたびに概念を見直し、`reviewed_through` を最後の指摘の番号にする。古いままだと検査が誤りにする。
-- 検査: `python .claude/skills/readable-tech-docs/scripts/check_essence.py essence.json --article <本文 JSON> --ledger <指摘の台帳>`
+- 検査: `python .claude/skills/readable-tech-docs/scripts/check_essence.py essence.json --article <本文 JSON> --ledger <指摘の台帳>`。本文がまだ無い新しい記事では `--article` と `--ledger` を省いて essence.json だけを検査し、本文を書いた後に付けて検査し直す。合格は終了コード 0（誤り 0）で、合格してから手順 1 へ進む。
 - 伝わるかの確認: `--review-sheet` の票を別の読み手（レビュー担当）に渡し、概念ごとに「伝わる / 弱い / 伝わらない」と重複を判定させる。レビューはこの票を基準にする。
 
 ### 1. 設計を書く（DOC-01・02・152・156）
@@ -129,11 +129,12 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 ## 終わった時の報告
 
-次の 4 つを返す。
-1. 核心の 1 文と、だから何かの 1 文
-2. 読み手テストの結果（回ごとの合否と、外れた問い）と記録のパス
-3. 観点の判定の結果（fail の id と直した所。推奨の観点で満たさない物と理由）と記録のパス
-4. 直した所と、直さなかった所と理由
+次の 5 つを返す。
+1. essence の検査の結果（check_essence.py の誤りの数）と、`--review-sheet` の票で概念ごとに判定した結果
+2. 核心の 1 文と、だから何かの 1 文
+3. 読み手テストの結果（回ごとの合否と、外れた問い）と記録のパス
+4. 観点の判定の結果（fail の id と直した所。推奨の観点で満たさない物と理由）と記録のパス
+5. 直した所と、直さなかった所と理由
 
 ## 例
 
@@ -142,17 +143,18 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 ## 評価のシナリオ
 
-この skill を直したら、次の 3 つで確かめる（期待する動きを満たすか）。
+この skill を直したら、次の 4 つで確かめる（期待する動きを満たすか）。
 
 | # | 依頼 | 期待する動き |
 |---|---|---|
 | 1 | 検証の結果を報告書にして | 書く前に核心とだから何かを doc-brief に書き、問いを先に固め、要約の次に結果の図表を置き、要約の回と全文の回の読み手テストを回す |
 | 2 | この文書、分かりにくいと言われた | 既にある文書の例外を記録に書き、読み手テストを先に回し、外れた問いの所から直す（規則を足さない） |
 | 3 | 時間による変化をグラフにして | 元の値の表を先に作り、折れ線を描き、題を結論の文にし、色だけで意味を伝えない |
+| 4 | 著者が入れると指示した概念を残して記事を書いて | 書く前に essence.json に概念と事実の根拠を書き、check_essence.py が誤り 0 になってから手順 1 へ進み、`--review-sheet` の票で概念が伝わるかを別の読み手に判定させる |
 
 比べる基準（skill を使わない時）: この skill を作る前の手順では、要約が 1 行と目次だけの文書が残っていた。実地の読み手テストで、要約の回は、核心は言い直せたが、だから何かと読んだ後に判断できることに答えられず fail になった（`.claude/review-history/reader-test/20261207-article-html-kit.json`。記録の置き場は repo ごとに違う）。
 
 ## 制約
 
 - 読み手テストと観点の判定はエージェントの判定で、機械では保証しない。人の読み手で確かめられる時は、その方が出典（言い直しの面談）に近い。
-- script は `scripts/check_message_plan.py`（要約の文の計画の検査と、書いた文との突き合わせ）だけを持つ。計画が takeaway に着くか・文が計画どおりかは機械で見られるが、文が読み手に伝わるかは手順 6 の読み手テストで確かめる。
+- script は `scripts/check_essence.py`（記事の本質の essence.json の検査と、`--review-sheet` の票）と `scripts/check_message_plan.py`（要約の文の計画の検査と、書いた文との突き合わせ）の 2 つを持つ。計画が takeaway に着くか・文が計画どおりかは機械で見られるが、文が読み手に伝わるかは手順 6 の読み手テストで確かめる。

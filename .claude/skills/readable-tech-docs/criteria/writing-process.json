@@ -27,8 +27,8 @@
         "japanese-writing.set-length-limit",
         "japanese-writing.narrow-the-message"
       ],
-      "output": "字数の上限",
-      "check": "字数の検査"
+      "output": "字数の上限（全体と要約。要約の分量は手順 3 の DOC-157）",
+      "check": "全体と要約の字数を数えて上限と比べる（数える道具は決めない）。1 文の長さは check_message_plan.py --text-file（要約の 1 文の字数）と check_concision.py の LN-01 で見る"
     },
     {
       "id": "W3",
@@ -38,8 +38,8 @@
         "japanese-writing.reader-viewpoint-structure",
         "japanese-writing.narrow-the-message"
       ],
-      "output": "message-plan (author_required を含む)",
-      "check": "check_message_plan.py"
+      "output": "message-plan（読み手の問いから takeaway までの段）と、著者が入れると指示した内容を載せた essence.json の概念",
+      "check": "check_message_plan.py（計画の筋）と check_essence.py（著者が指示した概念と事実の根拠）"
     },
     {
       "id": "W4",
