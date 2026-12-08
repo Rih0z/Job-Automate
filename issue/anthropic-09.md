@@ -1,7 +1,7 @@
 # 原則編集から影響確認までの保守手順を一つにする
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 55）
+長期計画: `docs/pages/roadmap.json`（通し順位 56）
 
 ## 現状と問題
 
