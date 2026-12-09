@@ -3433,7 +3433,7 @@
       "finding": "手順 B の点検（minimal-first-development、.tmp/plans/cr-107-audit-B.md（端末ローカル））の統合の候補: 実装の採点の 3 本。目的が近い skill が複数ある。点検の時は組の名前だけを出したので、どの skill が入るかは未確定。",
       "principles": [],
       "severity": "Low",
-      "status": "backlog",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
@@ -3444,9 +3444,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-107",
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
-      "plan": "docs/pages/roadmap.json",
-      "plan_rank": 105,
-      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。",
+      "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-09: 組は review-gate（実装の工程）・review-changes・review-implementation の 3 本。表: 起動（review-gate は自動、ほか 2 本は disable-model-invocation の手動専用）／対象（工程の成果物・差分・プロジェクト全体）／観点の置き場（criteria/*.json・SKILL.md 内の既定の表・references/rubric.md）／分離（Agent の readonly-reviewer・対象を固定して制限付きの claude -p・Agent）／合否（must_pass と min_score・点数・S〜D）。重なり: 正確性と、CR-157 で入れた変更の最小性。最小性の文は 5 か所にあるが、要る理由を探す場所が対象ごとに違う変種で、同じなのは incremental-design の ID の組だけ。違い: マネタイズ・ペルソナ・UX は review-implementation だけ、追跡可能性は review-changes だけ、tdd_evidence などの must_pass は review-gate だけ。結論（利用者の『長期的に最適な形に』『標準的な規則でベストプラクティスを当てたい』を受け、3 つの観点の別エージェントに独立に判断させた）: 3 本を残し、統合しない。境界は description に書く（review-changes に review-gate を足した。review-gate の description は 1,012 文字で TD-01 の上限まで 12 文字なので触らない）。共通の観点の JSON は作らない。正本は既存のカタログ incremental-design の ID で、文は対象ごとの変種のまま置く。ずれは CR-147 の検査に『3 本（5 ファイル）が同じ ID の組を引く』照合を足して見つける。理由: (1) 標準のやり方でも、工程の合否ゲート・差分のレビュー・全体の評価は目的で分けた別のレビュー（IEEE 1028 の区分〈https://en.wikipedia.org/wiki/Software_review〉、Phase-gate〈https://en.wikipedia.org/wiki/Phase-gate_process〉）で、共通なのはコードの規則の集合を範囲ごとに当てること（SonarQube の new code と overall code〈https://docs.sonarsource.com/sonarqube-server/latest/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates/〉）。(2) 統合すると、手動専用の 2 本と自動起動のゲートが 1 つの設定で両立せず（skills.side-effect-workflows-manual）、手動専用の 2 本は description が一覧の予算に入らないので統合の得も無い（skills.listing-budget・TD-06）。review-changes を工程ゲートに入れると tdd_evidence の must_pass が単発の差分で満たせない。(3) 共通の JSON を _shared/ に置くと、skill のレビューの記録の hash の外になり（AGENTS.md の YOU MUST の節）、review-gate の観点の自己更新がほかの 2 本の採点を知らずに変えるので、保守がかえって危うくなる（KH-0020・incremental-design.count-cost-of-carry）。考え直す条件: 同じ観点のそろえ直しがさらに 2 回以上起きる、または CR-147 の照合がずれを見つけた時に、共通の正本を考える（その時は hash の外と自己更新の問題を先に解く）。資料と判定: .tmp/work/cr130/proposal.md（端末ローカル）。",
       "requests": [
         {
           "at": "2026-12-07",
@@ -3871,16 +3869,19 @@
         "conformant の全カタログで owner_skill が null でないか、使い道が決まるまで項目を足さない旨が登録簿にある（CR-85〜CR-90 の取り込みはこの後にする）",
         "incremental-design の項目が review-gate の implementation の観点から完全な ID で 1 件以上引かれ、minimal-first-development の SKILL.md の短い ID が完全な ID に直っているか、検査が短い ID を解決できる",
         "japanese-writing の 71 項目すべてが scoring.json の対応表か not_covered のどちらかにあり、上の検査が scoring.json の evidence_catalog と concision.json の basis も読む",
-        "変えた skill の review-skill の PASS の記録がある"
+        "変えた skill の review-skill の PASS の記録がある",
+        "実装の採点の 3 本（review-gate の criteria/implementation.json、review-changes の SKILL.md と workflows/software-development/review-changes.md、review-implementation の references/rubric.md と workflows/software-development/review-implementation.md）の変更の最小性の観点が、同じ incremental-design の ID の組を引いていることを上の検査が確かめ、1 か所から ID を 1 つ抜いた入力で exit 1 になる試験がある（CR-130 の結論）"
       ],
       "related": [
-        ".claude/skills/_shared/compliance-status.json#CR-92",
         ".claude/skills/_shared/compliance-status.json#CR-107",
-        ".claude/skills/_shared/compliance-status.json#CR-85",
-        ".claude/skills/_shared/compliance-status.json#CR-64",
+        ".claude/skills/_shared/compliance-status.json#CR-130",
         ".claude/skills/_shared/compliance-status.json#CR-149",
         ".claude/skills/_shared/compliance-status.json#CR-155",
-        ".claude/skills/_shared/compliance-status.json#CR-156"
+        ".claude/skills/_shared/compliance-status.json#CR-156",
+        ".claude/skills/_shared/compliance-status.json#CR-157",
+        ".claude/skills/_shared/compliance-status.json#CR-64",
+        ".claude/skills/_shared/compliance-status.json#CR-85",
+        ".claude/skills/_shared/compliance-status.json#CR-92"
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 42,

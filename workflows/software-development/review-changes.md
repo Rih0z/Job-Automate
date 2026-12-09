@@ -43,7 +43,7 @@
 - セキュリティ（インジェクション、バリデーション、情報漏洩）
 - 依存関係の変更（package.json等）がある場合、バージョン互換性・脆弱性を確認
 - パフォーマンスに影響する変更（アルゴリズム変更・N+1クエリ等）がある場合、影響を評価
-- 変更の最小性: 推測で足した機能、使われない引数・設定・分岐、1 か所でしか使わない抽象、分ける理由の無い部品・層、既存の仕組みで足りるのに作った独自の判定が差分に無いか。ある時は、今の要件か試験から要る理由が差分（コード・コメント・docstring・文書）に書かれているか。理由の無い物は、試験を足して残すのでなく削る直しを示す（根拠: incremental-design.solve-current-problem・incremental-design.start-simplest-add-when-needed・incremental-design.minimal-interface・incremental-design.remove-unused・incremental-design.monolith-first）
+- 変更の最小性: 推測で足した機能、使われない引数・設定・分岐、1 か所でしか使わない抽象、分ける理由の無い部品・層、既存の仕組みで足りるのに作った独自の判定が差分に無いか。ある時は、今の要件か試験から要る理由が差分（コード・コメント・docstring・文書）かコミットメッセージに書かれているか。理由の無い物は、試験を足して残すのでなく削る直しを示す（根拠: incremental-design.solve-current-problem・incremental-design.start-simplest-add-when-needed・incremental-design.minimal-interface・incremental-design.remove-unused・incremental-design.monolith-first）
 
 **配点ガイド**:
 - 27-30: ロジック正確、エッジケース対応済、セキュリティ問題なし

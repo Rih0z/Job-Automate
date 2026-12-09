@@ -5,13 +5,14 @@ description: |
   テスト品質/戦略・追跡可能性の4軸・100点満点で客観評価させる（自己レビューしない）。
   変更差分のレビューが必要なときに /review-changes で手動起動する。
   使わない場面: プロジェクト全体の実装品質レビューは review-implementation、
+  工程（仕様・設計・テスト・実装・リリース）ごとの合否ゲートは review-gate、
   skill 定義の採点は review-skill を使う。
 disable-model-invocation: true
 allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py *) Bash(git show *) Bash(git log *) Bash(mkdir -p .tmp/work*) Bash(claude -p *)
 argument-hint: "[ファイルパス | コミット範囲（例: HEAD~3..HEAD）]"
 metadata:
   provenance: official-derived
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # /review-changes — 変更レビュー（エージェント分離実行）
@@ -167,6 +168,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.4.1: description の使わない場面に、工程ごとの合否ゲートは review-gate と足した（CR-130）。
 - 1.4.0: 軸 1 に変更の最小性（推測で足した物・使われない口・1 か所だけの抽象を、要る理由と照らす）を incremental-design の ID を根拠にして足し、criteria.md へ書き出す範囲を節の全文にした。軸 4 と最小性の材料のコミットメッセージを `aux/commits.txt` に固定する手順と `Bash(git log *)` を足した（それまでは軸 4 のコミットメッセージがレビュアーに渡っていなかった。CR-157）。配点と軸は変えない。
 - 1.3.0: 変更の収集を `git diff` の貼り付けから `review_target_snapshot.py` による固定（スナップショット）方式へ移行し、レビュー起動を Agent ツールから制限付きの別 `claude -p` セッションへ変更。allowed-tools を Read のみに縮小したうえで、実行する Bash コマンドを絞って追加。
 - 1.2.0: 既定の評価基準（4 軸・配点・採点目安）を SKILL.md 内に明記し、外部基準ファイルと agents.md を任意参照に変更。使用例に失敗系を追加し、出力に根拠の引用を求める記述を追加。
