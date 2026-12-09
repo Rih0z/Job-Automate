@@ -1168,6 +1168,15 @@
               "1",
               "",
               "<code>CR-91</code>・<code>CR-102</code>"
+            ],
+            [
+              "117",
+              "<code>CR-162</code>",
+              "ログ解析の出典つきカタログ <code>log-analysis</code> の、端末ローカルの対象への反映の残り（対象の 1 つで push が fast-forward にならず止まった）",
+              "<code>P2</code>",
+              "7",
+              "",
+              "<code>CR-82</code>・<code>CR-102</code>・<code>CR-147</code>"
             ]
           ]
         },

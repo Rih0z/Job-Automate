@@ -3455,6 +3455,10 @@
         {
           "at": "2026-12-09",
           "text": "tyoutyou kitekini saitekini narukatatinisitehosii（CR-157 で実装の採点の 3 本に同じ観点を入れた後、3 本を畳むかの判断項目への回答）"
+        },
+        {
+          "at": "2026-12-09",
+          "text": "hyoujunteknina rule de besuto purakutelisuwo tekiyou sitai（3 本の形を決める時、独自の決まりでなく標準的な規則としてベストプラクティスを当てたい）"
         }
       ]
     },
@@ -4230,13 +4234,15 @@
         ".claude/skills/_shared/compliance-status.json#CR-147",
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
-      "note": "2026-12-09 起票（session d20ce6d0）。requests の原文の対象のリポジトリ名は T2 に置き換えた（KH-0013）。owner_skill は null（CR-147 の『どの skill からも引かれないカタログ』に当たる。T2 の課題から引く形は T2 の側の課題で決める）。",
+      "note": "2026-12-09 起票（session d20ce6d0）。requests の原文の対象のリポジトリ名は T2 に置き換えた（KH-0013）。owner_skill は null（CR-147 の『どの skill からも引かれないカタログ』に当たる。T2 の課題から引く形は T2 の側の課題で決める）。 2026-12-09: カタログ 31 項目・出典 21 件を 2ec1e78 で入れた（check --sources-dir で 21 件 verified、別エージェントの審査は 2 回目 PASS で Blocker・Major 0）。T2 は 5ee0303 で push・記録済み。T1 は a90848aa を commit したが、origin が 6 件先にあり fast-forward にならず push を止めた（merge・rebase はしない。利用者の判断待ち）。",
       "requests": [
         {
           "at": "2026-12-09",
           "text": "log kaisekino besuot purakutelisu wo totonoete. sennoyuouno mcp wo tukuruhouhou, db ni dat awo kakunousuruhouhou , ssakuinnsuruhouhou T2 dleirekutorin de douyouno issue motatete kaiketuni mukete susumeteiru samazamana taipuno log wo kaisekisurutokini tukaeru besut opurakutelusu wo totonoete"
         }
-      ]
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 117
     },
     {
       "id": "CR-163",
