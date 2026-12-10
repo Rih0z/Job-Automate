@@ -4222,7 +4222,7 @@
       "finding": "ログ解析（種類の違うログを手元の DB に入れ、専用の MCP から LLM に問い合わせて解析する）に使える、出典つきのベストプラクティスが登録簿に無い。専用の MCP の作り方・DB への格納の仕方・索引の張り方を、端末ローカルの対象 T2 で進めているログの DB と MCP の課題でも引けるようにしたい。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "出典つきのカタログ .claude/skills/_shared/best-practices/general/log-analysis.json が登録簿に conformant で載り、`python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <取得した本文の置き場>` が exit 0（出典の本文と全項目の引用を照合済み）",
@@ -4235,15 +4235,13 @@
         ".claude/skills/_shared/compliance-status.json#CR-147",
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
-      "note": "2026-12-09 起票（session d20ce6d0）。requests の原文の対象のリポジトリ名は T2 に置き換えた（KH-0013）。owner_skill は null（CR-147 の『どの skill からも引かれないカタログ』に当たる。T2 の課題から引く形は T2 の側の課題で決める）。 2026-12-09: カタログ 31 項目・出典 21 件を 2ec1e78 で入れた（check --sources-dir で 21 件 verified、別エージェントの審査は 2 回目 PASS で Blocker・Major 0）。T2 は 5ee0303 で push・記録済み。T1 は a90848aa を commit したが、origin が 6 件先にあり fast-forward にならず push を止めた（merge・rebase はしない。利用者の判断待ち）。",
+      "note": "2026-12-09 起票（session d20ce6d0）。requests の原文の対象のリポジトリ名は T2 に置き換えた（KH-0013）。owner_skill は null（CR-147 の『どの skill からも引かれないカタログ』に当たる。T2 の課題から引く形は T2 の側の課題で決める）。 2026-12-09: カタログ 31 項目・出典 21 件を 2ec1e78 で入れた（check --sources-dir で 21 件 verified、別エージェントの審査は 2 回目 PASS で Blocker・Major 0）。T2 は 5ee0303 で push・記録済み。T1 は a90848aa を commit したが、origin が 6 件先にあり fast-forward にならず push を止めた（merge・rebase はしない。利用者の判断待ち）。 2026-12-10: 合格の条件 4 つを満たしたので done にし、長期計画の 117 位から外した。T1 には別の session が 41d48e2f で同じ内容（blob f1eab7c）を入れて origin にあり、local_propagation.py の記録は T1・T2 とも applied。この session が T1 に作った a90848aa は push していない同じ内容の commit で、次の rebase で落ちる（T1 の作業ツリーには別の session の変更があるので触らない）。記録として残すこと: (1) 取得できず外した出典が 2 件ある。MCP 仕様の Security Best Practices（raw の 2025-06-18・2025-11-25・draft の basic/security_best_practices.mdx がどれも 404）と、NIST SP 800-92（取得したページが要旨だけで、引ける本文が無い）。(2) 審査で抜けとして挙がったが入れなかった観点が 5 件ある。readOnlyHint などのツールの注釈（mcp-spec-tools の Tool の節。注釈は信頼しない前提も併記）、TraceId・SpanId（otel-logs-data-model）、属性を JSON で持ち関数で引く（sqlite json1。取得して外した）、複数列の索引で等号の列を先・範囲の列を後に置く順（sqlite optoverview）、大量の取り込みの前後で索引をいつ作るか。続きは CR-164。(3) 引用を照合した出典の本文は session の scratchpad にだけあり、git に無い（CR-151 の型）。MCP 仕様と OTel の URL は main の枝、python-sqlite3 のページは頻繁に更新されるので、取り直すと sha256 が合わなくなる見込み。続きは CR-164。(4) カタログはどの skill・観点からも引かれていない（owner_skill は null、CR-147 の型）。T2 でも #0405〜#0410 は ID を引いておらず、棚卸しの表 log_reading_inventory.json で not_log_reading に分類されているだけ。続きは CR-164。",
       "requests": [
         {
           "at": "2026-12-09",
           "text": "log kaisekino besuot purakutelisu wo totonoete. sennoyuouno mcp wo tukuruhouhou, db ni dat awo kakunousuruhouhou , ssakuinnsuruhouhou T2 dleirekutorin de douyouno issue motatete kaiketuni mukete susumeteiru samazamana taipuno log wo kaisekisurutokini tukaeru besut opurakutelusu wo totonoete"
         }
-      ],
-      "plan": "docs/pages/roadmap.json",
-      "plan_rank": 117
+      ]
     },
     {
       "id": "CR-163",
@@ -4268,6 +4266,36 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 113,
       "note": "2026-12-09 起票（session cae05ca3、discovery-log の drain）。CR-158 の直しを T1・T2 へ写した時のレビューの LOW のうち、移植元に当てはまる物を移した。"
+    },
+    {
+      "id": "CR-164",
+      "date": "2026-12-10",
+      "finding": "ログ解析のカタログ log-analysis（CR-162）が、まだ使われる形になっていない。(a) どの skill・観点からも引かれず、端末ローカルの対象 T2 のログの DB と MCP の課題（#0405 の子）も ID を引いていない（CR-147 の型）。(b) 出典のうち MCP 仕様と OpenTelemetry は main の枝の URL で、python-sqlite3 は頻繁に更新されるため、本文を取り直すと sha256 が合わず、引用の照合をやり直せない（CR-151 の型）。(c) 審査で抜けとして挙がった 5 観点（ツールの注釈・TraceId と SpanId・JSON の属性・複数列の索引の列の順・取り込みと索引を作る時機）を入れていない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "(b) 版を固定できる出典（MCP 仕様・OpenTelemetry の Logs Data Model）の url を commit か tag で固定した raw の URL に直し、取り直した本文で `python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <置き場>` が exit 0。固定できない出典（python-sqlite3 など）は note に、取り直す時は sha256 を更新し、引用の照合で合否を決める旨を書く",
+        "(a) T2 の #0405 の子の課題（#0399・#0406・#0407・#0408・#0410 のうち当てはまるもの）の受入基準か設計に、当てはまる項目の ID（例: log-analysis.query.read-only-connection）が引かれていることを、T2 の git grep で確かめる。T2 への書き込みは T2 の決まりに従い、T2 の担当の session と調整する（KH-0023 の順序。先にこの repo の側を確かめる）",
+        "(c) 5 観点のそれぞれについて、T2 の実装で必要になった（合図: 取り込みと問い合わせの並行・トレースとの突き合わせ・属性での絞り込み・時刻の範囲の問い合わせが遅い・大量取り込みが遅い）ものだけを、出典の本文と照合して足し（check --sources-dir が exit 0、別エージェントの審査で Blocker・Major 0）、足さないものは理由を note に書く",
+        "端末ローカルの対象へ反映し、`local_propagation.py record` の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-162",
+        ".claude/skills/_shared/compliance-status.json#CR-147",
+        ".claude/skills/_shared/compliance-status.json#CR-151",
+        ".claude/skills/_shared/compliance-status.json#CR-102"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 117,
+      "note": "2026-12-10 起票（session d20ce6d0。CR-162 の続き）。新しい skill は作らない（KH-0020。2 つ目の使い手が現れた時に考える）。T2 では別の session が 1_venders/logdb/ を実装中（2026-12-10 時点で commit 前の部品がある）なので、(a) はその session と調整してから行う。",
+      "requests": [
+        {
+          "at": "2026-12-10",
+          "text": "hikitugi siryou tukutte tyoutyou kitekini saitekinakatatini naruyounisite. zikanngakakattemoii"
+        }
+      ]
     }
   ],
   "audit_log": [

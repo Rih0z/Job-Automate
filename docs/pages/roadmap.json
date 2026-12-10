@@ -1162,12 +1162,12 @@
             ],
             [
               "117",
-              "<code>CR-162</code>",
-              "ログ解析の出典つきカタログ <code>log-analysis</code> の、端末ローカルの対象への反映の残り（対象の 1 つで push が fast-forward にならず止まった）",
+              "<code>CR-164</code>",
+              "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
               "7",
               "",
-              "<code>CR-82</code>・<code>CR-102</code>・<code>CR-147</code>"
+              "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ]
           ]
         },
