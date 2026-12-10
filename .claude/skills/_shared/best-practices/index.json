@@ -45,6 +45,14 @@
       "cr": "CR-164"
     },
     {
+      "id": "test-run-gating",
+      "path": ".claude/skills/_shared/best-practices/general/test-run-gating.json",
+      "domain": "test-run-gating",
+      "owner_skill": null,
+      "conformance": "conformant",
+      "cr": null
+    },
+    {
       "id": "japanese-writing",
       "path": ".claude/skills/stop-ai-slop-jp/criteria/japanese-writing.json",
       "domain": "japanese-writing",

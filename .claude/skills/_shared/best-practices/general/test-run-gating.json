@@ -1,0 +1,754 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "test-run-gating",
+  "title": "テストの流し方（重い全体の試験を流す前の条件・修正ごとの確認・不安定な試験・既知の失敗・実行の記録）",
+  "sources": [
+    {
+      "id": "google-just-say-no-e2e",
+      "title": "Just Say No to More End-to-End Tests",
+      "publisher": "Google Testing Blog",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://testing.googleblog.com/feeds/posts/default/1113306492226112011",
+      "sha256": "6a0e22167543ebdb3d0d7b2f46f1bc65989dc54883397d40cde17f86427771f6",
+      "note": "記事のページ https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html は本文を <noscript> と script の中にだけ置くので、同じ記事の Atom フィード (同じブログの記事 1 件) を取得して引用を照合した。"
+    },
+    {
+      "id": "google-flaky-tests-2016",
+      "title": "Flaky Tests at Google and How We Mitigate Them",
+      "publisher": "Google Testing Blog",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://testing.googleblog.com/feeds/posts/default/6277555988217606236",
+      "sha256": "01ff5314b8f8907255964cf3df9324b65fd6448596a3a934a67b98710b90c455",
+      "note": "記事のページ https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html は本文を <noscript> と script の中にだけ置くので、同じ記事の Atom フィード (同じブログの記事 1 件) を取得して引用を照合した。"
+    },
+    {
+      "id": "swe-book-testing-overview",
+      "title": "Software Engineering at Google, Chapter 11: Testing Overview",
+      "publisher": "Google / O'Reilly (abseil.io)",
+      "authority": "book",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "sha256": "d2cd97dde24435eec69ff864633bb4f1c6bde45e10d4d76b3661736242124fcf",
+      "note": "sha256 は 2026-12-10 の取得時の本文。配信のたびに版面の一部 (広告・目次・時刻など) が変わり、後の取得とは合わないことがある (2026-12-10 の独立レビューで確認)。"
+    },
+    {
+      "id": "swe-book-larger-testing",
+      "title": "Software Engineering at Google, Chapter 14: Larger Testing",
+      "publisher": "Google / O'Reilly (abseil.io)",
+      "authority": "book",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch14.html",
+      "sha256": "81f761306673a09eee9d74042ad941e089126655b0f573147ebfa55bb18138c2",
+      "note": "sha256 は 2026-12-10 の取得時の本文。配信のたびに版面の一部 (広告・目次・時刻など) が変わり、後の取得とは合わないことがある (2026-12-10 の独立レビューで確認)。"
+    },
+    {
+      "id": "swe-book-ci",
+      "title": "Software Engineering at Google, Chapter 23: Continuous Integration",
+      "publisher": "Google / O'Reilly (abseil.io)",
+      "authority": "book",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch23.html",
+      "sha256": "87cb768f97ea358592973d7f2de096d0490ce8ac9326d718c4c7c884bf782dc0",
+      "note": "sha256 は 2026-12-10 の取得時の本文。配信のたびに版面の一部 (広告・目次・時刻など) が変わり、後の取得とは合わないことがある (2026-12-10 の独立レビューで確認)。"
+    },
+    {
+      "id": "sre-book-testing",
+      "title": "Site Reliability Engineering, Chapter 17: Testing for Reliability",
+      "publisher": "Google / O'Reilly (sre.google)",
+      "authority": "book",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/testing-reliability/",
+      "sha256": "090d12e171de30b49c4228c54314af1f95e021c00270adcff0e5d5609c8e4c2e"
+    },
+    {
+      "id": "fowler-test-pyramid",
+      "title": "The Practical Test Pyramid",
+      "publisher": "martinfowler.com (Ham Vocke)",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "sha256": "5b3a505139d6f48afaa9b90755e0c074d9985b99d8029bf7359f04f735c0359d"
+    },
+    {
+      "id": "fowler-nondeterminism",
+      "title": "Eradicating Non-Determinism in Tests",
+      "publisher": "martinfowler.com (Martin Fowler)",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html",
+      "sha256": "fd0cf67595f3ec06115d82406b306b45668adc23786c3b7619076e1967a7d28a",
+      "note": "2011-04-14"
+    },
+    {
+      "id": "fowler-ci",
+      "title": "Continuous Integration",
+      "publisher": "martinfowler.com (Martin Fowler)",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "sha256": "3ad2de243def62892458a058b4e8b0a9b98a76b3507bdf0ecc835da551e9787d"
+    },
+    {
+      "id": "fowler-deployment-pipeline",
+      "title": "DeploymentPipeline",
+      "publisher": "martinfowler.com (Martin Fowler)",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/DeploymentPipeline.html",
+      "sha256": "ceb13b28a89cf0d80521dab604112afb32b6ad61dbf730986e5b9129db5e8299",
+      "note": "2013-05-30"
+    },
+    {
+      "id": "fowler-test-impact-analysis",
+      "title": "The Rise of Test Impact Analysis",
+      "publisher": "martinfowler.com (Paul Hammant)",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 3650,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/articles/rise-test-impact-analysis.html",
+      "sha256": "741cff2b439d0b8acf41d7251e308b0aac3314b9e71b61adb8cf1886535564e9",
+      "note": "2017-08-22"
+    },
+    {
+      "id": "istqb-entry-criteria",
+      "title": "ISTQB Glossary: entry criteria",
+      "publisher": "ISTQB",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://api.glossary.istqb.org/v1/terms/entry-criteria",
+      "sha256": "3fe8c289f7329c1f368c6cacf0e9d4bd84b73b618b3c2699aa5ad51a9916b474",
+      "note": "本文は同サイトの API の JSON (sha256 はこの本文)。人が読む Web 版 = https://glossary.istqb.org/en_US/term/entry-criteria (JS 描画で本文を持たない)。ISTQB は資格認定の団体で標準化団体ではないので community-guide にした。"
+    },
+    {
+      "id": "istqb-exit-criteria",
+      "title": "ISTQB Glossary: exit criteria",
+      "publisher": "ISTQB",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://api.glossary.istqb.org/v1/terms/exit-criteria",
+      "sha256": "9d8af46dd8b01a02278b1725ddf09ca10872f3916466564821b220775524f845",
+      "note": "本文は同サイトの API の JSON (sha256 はこの本文)。人が読む Web 版 = https://glossary.istqb.org/en_US/term/exit-criteria (JS 描画で本文を持たない)。ISTQB は資格認定の団体で標準化団体ではないので community-guide にした。"
+    },
+    {
+      "id": "pytest-skipping",
+      "title": "How to use skip and xfail to deal with tests that cannot succeed",
+      "publisher": "pytest-dev",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.pytest.org/en/stable/how-to/skipping.html",
+      "sha256": "2f1f27ed96dc0c3c6dd9a051fd6294bee5498ab2c8f2a6a8bc3c16b3fd884323",
+      "note": "ソフトウェア本体は MIT だが文書の利用条件はページ上で確認できず"
+    },
+    {
+      "id": "dora-ci",
+      "title": "Capabilities: Continuous integration",
+      "publisher": "DORA (Google Cloud)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://dora.dev/capabilities/continuous-integration/",
+      "sha256": "59dfdbb7780ba64e91f2186a7ac57bc5a7414a821f338559e653ff93946c1822"
+    },
+    {
+      "id": "dora-test-automation",
+      "title": "Capabilities: Test automation",
+      "publisher": "DORA (Google Cloud)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://dora.dev/capabilities/test-automation/",
+      "sha256": "5535776523d28f96b93feb8d7c9d319bc0b56ad520a3127bef0fd44a48ccfac3",
+      "note": "Last updated: July 17, 2025"
+    },
+    {
+      "id": "ms-shift-left",
+      "title": "Shift testing left with unit tests",
+      "publisher": "Microsoft Learn",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable",
+      "sha256": "565e99add227bc1cacd2ebbb01fdd3bd7935fd06a69f1b00aeaa933d5caab20f",
+      "note": "ms.date 2022-08-18 sha256 は 2026-12-10 の取得時の本文。配信のたびに版面の一部 (広告・目次・時刻など) が変わり、後の取得とは合わないことがある (2026-12-10 の独立レビューで確認)。"
+    },
+    {
+      "id": "ms-flaky-test-mgmt",
+      "title": "Manage flaky tests - Azure Pipelines",
+      "publisher": "Microsoft Learn",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/test/flaky-test-management",
+      "sha256": "69aee3eb1001d5fa0b873b0bb0eecef42961113ac851730d5e4f46e223925021",
+      "note": "ms.date 2020-08-31 sha256 は 2026-12-10 の取得時の本文。配信のたびに版面の一部 (広告・目次・時刻など) が変わり、後の取得とは合わないことがある (2026-12-10 の独立レビューで確認)。"
+    },
+    {
+      "id": "ms-test-impact-analysis",
+      "title": "Speed up testing by using Test Impact Analysis (TIA)",
+      "publisher": "Microsoft Learn",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/test/test-impact-analysis",
+      "sha256": "114242b6ebf0443a76e39064325f70660d8e163efdb3fea478f608fc6a54c10b",
+      "note": "sha256 は 2026-12-10 の取得時の本文。配信のたびに版面の一部 (広告・目次・時刻など) が変わり、後の取得とは合わないことがある (2026-12-10 の独立レビューで確認)。"
+    },
+    {
+      "id": "gitlab-unhealthy-tests",
+      "title": "Unhealthy tests (Flaky tests)",
+      "publisher": "GitLab Docs",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://docs.gitlab.com/development/testing_guide/unhealthy_tests/",
+      "sha256": "8364dce620269d934bc4a0dfcf2cf54b76e757f43fcf453f85d7c018c1c6bd7e",
+      "note": "旧 URL /testing_guide/flaky_tests/ は 404"
+    }
+  ],
+  "practices": [
+    {
+      "id": "test-run-gating.fix-known-breakage-before-full-e2e",
+      "title": "壊れを見つけたら直すことを先にし、既知の失敗の上に確認を積み重ねない",
+      "statement": "自動の試験が壊れたら、他の作業より先に直す。原因の分かっている失敗が残ったまま、その上に新しい作業や確認を積み重ねない。",
+      "check": "全体の試験の起動の記録ごとに、その時点で未解決の失敗の課題が無いか、残りが既知の失敗として明示されている (test-run-gating.known-failures-tagged-with-issue) ことを確かめる。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "dora-ci",
+          "locator": "How to implement CI",
+          "quote": "If these automated tests fail, the team stops what they are doing to fix the problem immediately.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-ci",
+          "locator": "How to implement CI",
+          "quote": "An agreement that when the build breaks, fixing it should take priority over any other work",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "CI at Google / Presubmit optimization",
+          "quote": "We have established a cultural norm that strongly discourages committing any new work on top of known failing tests, though flaky tests make this difficult.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-just-say-no-e2e",
+          "locator": "Analysis / What Went Wrong",
+          "quote": "Many smaller bugs were hidden behind bigger bugs.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "(推論) 重く時間のかかる全体の試験を、既知の失敗が残ったまま流し直しても、同じ失敗を確かめ直すだけになる。Google の E2E 中心の試験の振り返りでも、大きな不具合の陰に小さな不具合が隠れたことが欠点の 1 つに挙がっている (google-just-say-no-e2e)。このため、直してから全体を流すのが上の 2 つの引用からの適用になる。"
+    },
+    {
+      "id": "test-run-gating.written-entry-criteria-for-full-e2e",
+      "title": "全体 E2E の開始条件を文書で決める",
+      "statement": "全体の E2E を「いつ流してよいか」を、前段の試験の合格・未解決課題の扱いなどの条件として事前に書き、段ごとの関門として条件を満たした時だけ次の段へ進める。終わりの条件 (exit criteria) も同様に決める。",
+      "check": "開始条件の一覧が文書にあり、各 run の記録に条件ごとの充足 (yes/no と根拠) が残っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "istqb-entry-criteria",
+          "locator": "definition",
+          "quote": "The set of conditions for officially starting a defined task.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "istqb-exit-criteria",
+          "locator": "definition",
+          "quote": "The set of conditions for officially completing a defined task.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-shift-left",
+          "locator": "DevOps test taxonomy",
+          "quote": "developers always run through L2 tests before committing, a pull request automatically fails if the L3 test run fails",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "ISTQB の 2 件は開始条件・終了条件という語の定義で、規範の根拠は段ごとの関門の例 (MS Learn) にある。マシン状態 (熱・空きメモリーなど) を開始条件に入れるのは、本物の機械で長く流す試験への適用 (adaptation) で、出典の文ではない。"
+    },
+    {
+      "id": "test-run-gating.smoke-gate-before-expensive-run",
+      "title": "短い smoke を先に流し、落ちたら全体を流さない",
+      "statement": "全体 E2E の前に、重要で単純な挙動だけを確かめる短い smoke を流し、そこで落ちたら高価な全体試験を始めない。",
+      "check": "全体 E2E の起動手順に smoke の段があり、smoke 不合格時に全体が起動しない (または起動記録が無い) ことを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-book-testing",
+          "locator": "System tests / Smoke tests",
+          "quote": "serve to short-circuit additional and more expensive testing",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-testing",
+          "locator": "Creating a Test and Build Environment",
+          "quote": "It takes little effort to create a series of smoke tests to run for every release.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.staged-pipeline-fast-tests-first",
+      "title": "速い試験を前段、遅い試験を後段に置く",
+      "statement": "試験を速さと範囲で段に分け、速い段で先に落とし、遅く範囲の広い E2E は後段に置いて速い段の結果を待たせない。",
+      "check": "試験の段の定義 (順序と各段の所要時間) があり、前段が不合格なら後段が起動しない設定になっているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-deployment-pipeline",
+          "locator": "DeploymentPipeline",
+          "quote": "Early stages can find most problems yielding faster feedback, while later stages provide slower and more through probing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-test-pyramid",
+          "locator": "Putting Tests Into Your Deployment Pipeline",
+          "quote": "You don't want to wait an hour just to find out that your latest change broke some simple unit tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-test-automation",
+          "locator": "Common pitfalls (Having the wrong proportion of unit and acceptance tests)",
+          "quote": "This is why faster-running unit tests run before slower-running acceptance tests, and both are run before any manual testing.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.per-change-fast-reliable-tests-only",
+      "title": "修正ごとの確認は速く安定した試験に絞る",
+      "statement": "修正のたびに全体 E2E を流さず、修正ごとには速く安定した試験と、その変更の範囲の試験だけを流す。網羅しきれない分は後段の全体試験で拾う前提にする。",
+      "check": "修正ごとの確認記録に、流した試験の一覧と所要時間があり、全体 E2E を修正ごとに流していないことを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Continuous Testing / Presubmit versus post-submit",
+          "quote": "So, which tests should be run on presubmit? Our general rule of thumb is: only fast, reliable ones.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Continuous Testing / Why presubmit isn’t enough",
+          "quote": "why not just run all tests on presubmit? The main reason is that it’s too expensive.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Continuous Testing / Why presubmit isn’t enough",
+          "quote": "For example, the tests that are run can be restricted to certain scopes, or selected based on a model that predicts their likelihood of detecting a failure.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.select-affected-paths-with-safe-fallback",
+      "title": "影響のある経路だけ選び、判断できない変更は全体に倒す",
+      "statement": "変更から影響を受ける経路の試験だけを選んで流す。選択には影響のある試験に加え前回落ちた試験と新しく足した試験を含め、影響範囲を判断できない変更では全体を流す。",
+      "check": "変更→経路の対応表 (または選択ロジック) があり、選択結果に前回失敗分・新規分が入ること、対応不明の変更で全体実行になることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "ms-test-impact-analysis",
+          "locator": "Speed up testing by using Test Impact Analysis (TIA) (冒頭)",
+          "quote": "It automatically selects only the subset of tests required to validate the code being committed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-test-impact-analysis",
+          "locator": "Speed up testing by using Test Impact Analysis (TIA) (冒頭)",
+          "quote": "It includes existing impacted tests, previously failing tests, and newly added tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-test-impact-analysis",
+          "locator": "Speed up testing by using Test Impact Analysis (TIA) (冒頭)",
+          "quote": "For commits and scenarios that TIA can't understand, it falls back to running all tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-test-impact-analysis",
+          "locator": "導入部 (Conventional strategies の前)",
+          "quote": "this article will focus on reducing the number of tests to run, by identifying those most likely to identify a newly added bug.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.full-e2e-on-separate-cadence",
+      "title": "全体 E2E は開発の流れとは別の頻度で流す",
+      "statement": "重い全体 E2E は修正ごとの確認から外し、別の定期実行 (リリース前・一定間隔) として流し続ける。その時点で最後に前段を通った版を対象にする。",
+      "check": "全体 E2E の実行頻度と対象版の決め方が文書にあり、実行記録の対象版が前段合格済みの版であることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-book-testing-overview",
+          "locator": "Test Size / Large tests",
+          "quote": "Teams at Google will frequently isolate their large tests from their small or medium tests, running them only during the build and release process so as not to impact developer workflow.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-larger-testing",
+          "locator": "Large Tests and the Developer Workflow",
+          "quote": "What we do, then, is to have a separate post-submit continuous build for these.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-ci",
+          "locator": "Keep the Build Fast",
+          "quote": "it runs as often as it can, picking the last good build from the commit stage.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.push-e2e-findings-down-the-pyramid",
+      "title": "E2E で見つけた不具合は下の層の試験にする",
+      "statement": "全体 E2E で見つかった不具合には、それを捕まえる速い (下の層の) 試験を足し、次からは修正ごとの確認で捕まえる。E2E の数は少なく保つ。",
+      "check": "E2E で見つかった不具合の Issue ごとに、追加した unit/integration 試験の path が記録されているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-test-pyramid",
+          "locator": "Avoid Test Duplication",
+          "quote": "If a higher-level test spots an error and there's no lower-level test failing, you need to write a lower-level test",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-test-automation",
+          "locator": "Common pitfalls (Having the wrong proportion of unit and acceptance tests)",
+          "quote": "When you find an error in an acceptance test or during exploratory testing, add a unit test to make sure this error is caught faster, earlier, and cheaper next time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-ci",
+          "locator": "Keep the Build Fast",
+          "quote": "As much as possible we want to ensure that any later-stage failure leads to new tests in the commit build that would have caught the bug",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-just-say-no-e2e",
+          "locator": "Testing Pyramid",
+          "quote": "Even with both unit tests and integration tests, you probably still will want a small number of end-to-end tests to verify the system as a whole.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.do-not-tolerate-flaky-tests",
+      "title": "flaky な試験を放置しない",
+      "statement": "同条件で合否が揺れる試験を「たまに落ちるもの」として放置せず、原因を直す作業を優先度の高い課題として扱う。揺れる試験は本物の不具合を見逃させる。",
+      "check": "flaky と判定された経路ごとに、原因調査の Issue があり担当と期限が付いているかを見る。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "dora-test-automation",
+          "locator": "Common pitfalls (Tolerating unreliable tests)",
+          "quote": "In particular, don’t tolerate flaky tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-larger-testing",
+          "locator": "Driving out flakiness",
+          "quote": "Flakiness is bad enough for unit tests, but for larger tests, it can make them unusable. A team should view eliminating flakiness of such tests as a high priority.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-just-say-no-e2e",
+          "locator": "Building the Right Feedback Loop",
+          "quote": "Flaky tests reduce the developer's trust in the test, and as a result flaky tests are often ignored, even when they find real product issues.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.quarantine-flaky-with-limits",
+      "title": "flaky は隔離し、隔離に期限と上限を付ける",
+      "statement": "flaky な経路は合否判定に使う集合から外して別枠 (隔離) に置き、健全な経路の結果が信頼できる状態を保つ。隔離したまま忘れないよう、件数の上限や期限を決め、隔離時に課題を起票する。",
+      "check": "隔離一覧があり、各項目に起票済みの課題・隔離日・期限があり、期限超過や上限超過が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-nondeterminism",
+          "locator": "Quarantine",
+          "quote": "If you have non-deterministic tests keep them in a different test suite to your healthy tests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-nondeterminism",
+          "locator": "Quarantine",
+          "quote": "it's worthwhile to have a mechanism that ensures that tests don't stay in quarantine too long.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-flaky-tests-2016",
+          "locator": "本文 (Other mitigation strategies の段落)",
+          "quote": "Quarantining removes the test from the critical path and files a bug for developers to reduce the flakiness.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "gitlab-unhealthy-tests",
+          "locator": "Quarantined tests",
+          "quote": "it should be quarantined to prevent impacting other developers.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.retry-pass-is-not-a-pass",
+      "title": "再試行で通ったものを合格に数えない",
+      "statement": "落ちた経路を再試行して通っても、その経路を合格に数えず flaky として記録し、合格率から分けて扱う。flaky が少ないうちは再試行も妥当な取引だが、再試行は原因を直すことの代わりにはならない。",
+      "check": "結果の集計で、再試行後に通った経路が「合格」でなく「flaky」として別に数えられていることを確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-book-testing-overview",
+          "locator": "Test Size / Large tests (Case Study: Flaky Tests Are Expensive)",
+          "quote": "Just keep in mind that rerunning a test is only delaying the need to address the root cause of flakiness.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-flaky-test-mgmt",
+          "locator": "Flaky test detection",
+          "quote": "If a test case fails initially but passes on a rerun, it is marked as flaky.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-flaky-test-mgmt",
+          "locator": "Flaky test management and reporting",
+          "quote": "This option ensures flaky tests (both passed and failed) are removed from the pass percentage",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-flaky-tests-2016",
+          "locator": "本文 (presubmit の緩和策の段落)",
+          "quote": "This reduces false positives, but encourages developers to ignore flakiness in their own tests",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.measure-flake-rate-with-repeated-runs",
+      "title": "flaky の判定と修正確認は繰り返し実行の率で行う",
+      "statement": "flaky かどうか、直ったかどうかは 1 回の合否で決めず、同条件での繰り返し実行で失敗率を測って判断する。1 回通っただけでは直った証拠にならない。",
+      "check": "flaky の判定・修正確認の記録に、試行回数と失敗回数 (率) が書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-flaky-tests-2016",
+          "locator": "本文 (冒頭の定義)",
+          "quote": "We define a \"flaky\" test result as a test that exhibits both a passing and a failing result with the same code.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-testing",
+          "locator": "Testing Disaster / Using Statistical Tests",
+          "quote": "Simply rerunning such tests after a code change doesn’t definitively prove that the observed fault is fixed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-testing",
+          "locator": "Testing Disaster / Using Statistical Tests",
+          "quote": "The rate of nonfailure on replay tells you how hard it will be to later assert that the fault is fixed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "gitlab-unhealthy-tests",
+          "locator": "How to reproduce a flaky test locally?",
+          "quote": "in a loop again (and grab lunch) to verify it’s no longer flaky",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.known-failures-tagged-with-issue",
+      "title": "既知の失敗は課題に結びつけて明示する",
+      "statement": "直せないまま残る既知の失敗は、コメントアウト等で黙って外さず、対応する課題 ID を付けて「既知の失敗」として明示し、それ以外が通っていることを確かめられる形にする。流し直すかどうかは test-run-gating.fix-known-breakage-before-full-e2e に従う。",
+      "check": "既知の失敗の一覧があり、各項目に課題 ID が付き、結果の集計で既知の失敗とそれ以外が分かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Case Study: Google Takeout / Scenario #4 / What the team did",
+          "quote": "The team came up with a strategic way to disable failing tests by tagging them with an associated bug and filing that off to the responsible team",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Case Study: Google Takeout / Scenario #4: Keeping it green",
+          "quote": "The team could easily disable tests by commenting them out, but that would make the failures too easy to forget about.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "CI Challenges",
+          "quote": "there needs to be a mechanism to temporarily disable and keep track of them so that the release can go on.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Case Study: Google Takeout / Scenario #4 / Lessons learned",
+          "quote": "Disabling failing tests that can’t be immediately fixed is a practical approach to keeping your suite green, which gives confidence that you’re aware of all test failures.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "CI Challenges",
+          "quote": "Policies that say, “Nobody can commit if our latest CI results aren’t green” are probably misguided.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "「緑でなければ一切進めない」は行き過ぎで (同じ出典)、直せない失敗は課題に結んで明示し、それ以外が通ることを確かめられる形にするのが両立の手段になる。"
+    },
+    {
+      "id": "test-run-gating.skip-xfail-with-reason-and-strict",
+      "title": "skip・xfail には理由を書き、直ったら気付く設定にする",
+      "statement": "流さない試験 (skip) と落ちると分かっている試験 (xfail) には理由を書き、合格とは別に数えて一覧できるようにする。xfail は strict にして、直ったのに印が残る状態を失敗として検出する。",
+      "check": "skip/xfail の印すべてに reason があり、xfail が strict (または strict_xfail 設定) であることを検索で確かめる。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pytest-skipping",
+          "locator": "reason parameter",
+          "quote": "You can specify the motive of an expected failure with the reason parameter",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pytest-skipping",
+          "locator": "How to use skip and xfail",
+          "quote": "pytest counts and lists skip and xfail tests separately.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pytest-skipping",
+          "locator": "strict parameter",
+          "quote": "This will make XPASS (“unexpectedly passing”) results from this test to fail the test suite.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.clean-up-known-failure-marks",
+      "title": "既知の失敗の印を課題の状態に合わせて外す",
+      "statement": "既知の失敗・隔離の印が溜まり続けないよう、結びつけた課題が閉じた時や一定期間通り続けた時に印を外す仕組みを持つ。",
+      "check": "既知の失敗の各項目について、課題が close 済みなのに印が残っているものが無いかを定期的に照合する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Case Study: Google Takeout / Scenario #4 / What the team did",
+          "quote": "The tests would now check whether a bug was closed by querying our bug system’s API.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "Case Study: Google Takeout / Scenario #4 / What the team did",
+          "quote": "If a tagged-failing test actually passed and was passing for longer than a configured time limit, the test would prompt to clean up the tag",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-ci",
+          "locator": "CI Challenges",
+          "quote": "so the test suite remains useful and is not simply a growing pile of disabled, old tests.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-run-gating.record-run-context-with-results",
+      "title": "結果と一緒に実行情報と調べる材料を残す",
+      "statement": "各 run の結果に、対象の版・設定・乱数の種などの実行情報と、失敗の原因を辿れる成果物 (ログ・trace) を一緒に残し、失敗の内容が分かる文言を出す。run は番号で識別し再現できるようにする。",
+      "check": "run ごとの記録に版 (commit)・設定・実行時刻・ログ/成果物の path・失敗内容が揃っているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-book-testing",
+          "locator": "Testing Disaster / Using Statistical Tests",
+          "quote": "They can provide a log of all the randomly selected actions that are taken in a given run—sometimes simply by logging the random number generator seed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-larger-testing",
+          "locator": "Making tests understandable",
+          "quote": "Have a message that clearly identifies what the failure is",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-book-larger-testing",
+          "locator": "Making tests understandable",
+          "quote": "The test should produce some kind of artifact to this effect.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-ci",
+          "locator": "How to implement CI",
+          "quote": "These builds should be numbered and repeatable.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-deployment-pipeline",
+          "locator": "DeploymentPipeline",
+          "quote": "provide everyone visibility about the flow of changes in the system, together with a thorough audit trail.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    }
+  ]
+}
