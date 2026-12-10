@@ -57,7 +57,7 @@ session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者�
 
 ## レビュースキル一覧
 
-Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧（用途・評価軸）は [docs/skills-index.html](docs/skills-index.html)（正本 docs/pages/skills-index.json）に、エージェント分離の起動手順は [AGENTS.md](AGENTS.md) に集約されている（本ファイルでは重複記載しない）。個別の一覧は `.claude/skills/` を `ls` するか `/skills` コマンドで確認。
+Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧（用途・評価軸）は [docs/skills-index.html](docs/skills-index.html)（正本 docs/pages/skills-index.json）に、エージェント分離の起動手順は [.claude/agent-separation.md](.claude/agent-separation.md)（AGENTS.md の参照資料）に集約されている（本ファイルでは重複記載しない）。個別の一覧は `.claude/skills/` を `ls` するか `/skills` コマンドで確認。
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
@@ -101,7 +101,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 2. スキルを自己完結にする（他ワークフローのパスをハードコードしない）
 3. `docs/pages/skills-index.json` の表に足して render する（手順は docs/guide.html「文書を足す時」）
 4. 詳細な評価基準は該当ワークフローの `review-[対象].md` に分離して記述する
-5. エージェント分離が必要な場合は `AGENTS.md` のエージェント一覧にも追記する
+5. エージェント分離が必要な場合は `.claude/agent-separation.md` のエージェント一覧にも追記する
 6. 他プロジェクトでも使いたい場合は `~/.claude/skills/` にもコピーする
 
 ---

@@ -72,7 +72,7 @@
         },
         {
           "type": "p",
-          "html": "<code>/review-changes</code> は実装セッションとは別のエージェントを自動起動してレビューする（詳細は <a href=\"../AGENTS.md\"><code>AGENTS.md</code></a>）。すべて <code>disable-model-invocation: true</code> のため自動発動せず、スラッシュコマンドとしてのみ起動する。"
+          "html": "<code>/review-changes</code> は実装セッションとは別のエージェントを自動起動してレビューする（詳細は <a href=\"../.claude/agent-separation.md\"><code>.claude/agent-separation.md</code></a>）。すべて <code>disable-model-invocation: true</code> のため自動発動せず、スラッシュコマンドとしてのみ起動する。"
         },
         {
           "type": "p",

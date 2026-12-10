@@ -365,7 +365,7 @@
       "result": "operator の目安として残す。公式の数値ではないので違反として扱わない"
     },
     {
-      "where": "AGENTS.md（エージェント設計の原則）・agent-harness-bootstrap の operational-knowhow.md・provenance.json（agent-design-tool-scope-limit）・step8-step9-output-and-verify.md",
+      "where": ".claude/agent-separation.md（エージェント設計の原則）・agent-harness-bootstrap の operational-knowhow.md・provenance.json（agent-design-tool-scope-limit）・step8-step9-output-and-verify.md",
       "value": "1 エージェントの tool は 4〜5 個",
       "rule": "TD-09",
       "result": "operator の目安として残す。公式は subagent の tool の数値を定めない。API・MCP の tool の数は TD-11（30〜50 個で精度が落ちる、10 個以上で tool search）"

@@ -280,4 +280,4 @@
 |------------|------|
 | `workflows/software-development/skills-building-guide.md` | Anthropic公式スキル作成マニュアル（評価の根拠） |
 | `CLAUDE.md` | スキル一覧・追加ルール |
-| `AGENTS.md` | エージェント分離アーキテクチャ |
+| `.claude/agent-separation.md` | エージェント分離アーキテクチャ（AGENTS.md の参照資料） |

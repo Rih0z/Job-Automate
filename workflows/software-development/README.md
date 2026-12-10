@@ -73,4 +73,4 @@
 
 ---
 
-[← ワークフロー一覧に戻る](../README.md) ／ エージェント分離アーキテクチャは [AGENTS.md](../../AGENTS.md) を参照
+[← ワークフロー一覧に戻る](../README.md) ／ エージェント分離アーキテクチャは [.claude/agent-separation.md](../../.claude/agent-separation.md) を参照

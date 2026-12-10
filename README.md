@@ -15,7 +15,7 @@ Job-Automate/
 ├── .claude/skills/    Claude Code Skills（自動検出）
 ├── workflows/         業務ワークフロー単位のハーネス（詳細: workflows/README.md）
 ├── docs/              このリポジトリ自身のドキュメント（入口は docs/index.html）
-├── AGENTS.md          エージェント分離アーキテクチャ
+├── AGENTS.md          エージェントの共通の決まり（参照資料は .claude/agent-separation.md）
 └── CLAUDE.md          Claude Code 向けリファレンスマニュアル
 ```
 

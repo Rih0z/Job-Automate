@@ -76,12 +76,12 @@
       "reviewed": "2026-12-04"
     },
     {
-      "title": "エージェント分離の決まり",
+      "title": "エージェントの共通の決まり（skill のレビュー・公式準拠）",
       "href": "../AGENTS.md",
-      "summary": "実装とレビューを別のエージェントで行う理由、レビュアーに渡す物と渡さない物、skill のレビューの決まり。",
+      "summary": "skill を作る・変える時の review-skill の決まりと、公式準拠のレビューの共通ルール。分離の理由・エージェントの一覧・レビュアーに渡す物は参照資料 .claude/agent-separation.md。",
       "status": "final",
       "group": "agents",
-      "reviewed": "2026-12-04"
+      "reviewed": "2026-12-10"
     },
     {
       "title": "公式ガイドとの照合の課題",

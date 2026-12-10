@@ -183,7 +183,7 @@ it.todo('should handle edge case - blocked by #123')
 
 ### エージェント分離によるレビュー（推奨）
 
-**`/review-changes` は必ず別エージェントで実行される。** 詳細は `AGENTS.md` 参照。
+**`/review-changes` は必ず別エージェントで実行される。** 詳細は `.claude/agent-separation.md` 参照。
 
 **自動分離（推奨）:**
 ```
