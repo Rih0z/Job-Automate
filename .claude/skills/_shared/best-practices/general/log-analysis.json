@@ -8,26 +8,26 @@
       "title": "Writing effective tools for agents — with agents",
       "publisher": "Anthropic",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-09",
+      "retrieved_on": "2026-12-10",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
       "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
-      "sha256": "a52799776a2b09991f9c02be1a1e860b19e96869298ad538ad433907ff8db59d",
-      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。"
+      "sha256": "2a2b5a80f0ceea04c80a99b1c475a40e02a67aeef32f81567958d3ba78a9c87a",
+      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
     },
     {
       "id": "anthropic-code-execution-mcp",
       "title": "Code execution with MCP: building more efficient AI agents",
       "publisher": "Anthropic",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-09",
+      "retrieved_on": "2026-12-10",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
       "url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
-      "sha256": "239a109b6bba7e25d26bb7bef3845109debaeea0f1359d9c083d0dfe1683cd04",
-      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかった。"
+      "sha256": "d910cca167c99073eb15770a25341b7ae01b2a5ecada78ad77075f3d1afba813",
+      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかった。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
     },
     {
       "id": "mcp-spec-tools",
@@ -38,9 +38,9 @@
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "Apache-2.0 (一部 MIT)",
-      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2026-07-28/server/tools.mdx",
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2bbace557bbf2cb5d03d6f9b48905415cd7607b0/docs/specification/2026-07-28/server/tools.mdx",
       "sha256": "ca28866c854b8551366bfd0a13c28f6c4e12b5ecde7eb08e019f4b6e2a3fb19d",
-      "note": "リポジトリの LICENSE で確かめた（MIT から Apache-2.0 への移行中で、仕様への新しい寄稿は Apache-2.0）。版 2026-07-28 の原文 mdx を取得した。"
+      "note": "リポジトリの LICENSE で確かめた（MIT から Apache-2.0 への移行中で、仕様への新しい寄稿は Apache-2.0）。版 2026-07-28 の原文 mdx を、commit 2bbace5（2026-11-24。取得日に main の先頭だった、このファイルの最後の変更）に固定した URL で取得した（2026-12-10 に固定。本文の sha256 は main で取った時と同じ）。"
     },
     {
       "id": "sqlite-uri",
@@ -180,13 +180,13 @@
       "title": "sqlite3 — DB-API 2.0 interface for SQLite databases",
       "publisher": "Python Software Foundation",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-09",
+      "retrieved_on": "2026-12-10",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "PSF License Version 2",
       "url": "https://docs.python.org/3/library/sqlite3.html",
-      "sha256": "e3915e087ce0d5ed98a47751253ce00121ac18b7670146633779cf5aa4bef9de",
-      "note": "ページ末尾の表示で確かめた。ページは頻繁に更新されるので、sha256 は取得の時点の値にすぎない。"
+      "sha256": "21a7e39565af273ce1fcc81fc7bc45d897e38866ee1cf7c012afc58a99bb5ba1",
+      "note": "ページ末尾の表示で確かめた。ページは頻繁に更新され版を固定した URL が無いので、sha256 は取得の時点の値にすぎない。取り直して sha256 が合わない時は、引用の照合（check --sources-dir の verbatim の判定）で合否を決め、合えば sha256 と retrieved_on を更新する。"
     },
     {
       "id": "otel-logs-data-model",
@@ -197,9 +197,9 @@
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "Apache-2.0",
-      "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/main/specification/logs/data-model.md",
+      "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/cda67786e931171a4d1d7bda2085e75e2f8ee41f/specification/logs/data-model.md",
       "sha256": "3ee2c391a5d3262130582df89a3dc5a5640d837d010734ea79458fe3ece31173",
-      "note": "リポジトリ open-telemetry/opentelemetry-specification の LICENSE で確かめた。main の原文 md を取得した。"
+      "note": "リポジトリ open-telemetry/opentelemetry-specification の LICENSE で確かめた。原文 md を、commit cda6778（2026-08-07。取得日に main の先頭だった、このファイルの最後の変更）に固定した URL で取得した（2026-12-10 に固定。本文の sha256 は main で取った時と同じ）。"
     },
     {
       "id": "rfc3339",
@@ -219,26 +219,26 @@
       "title": "Logging Cheat Sheet",
       "publisher": "OWASP Cheat Sheet Series",
       "authority": "community-guide",
-      "retrieved_on": "2026-12-09",
+      "retrieved_on": "2026-12-10",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "CC BY-SA 4.0",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
-      "sha256": "30e16c0588a8c75ed1ea91a3a0034927962746b49319088a02be8b85e008e6b9",
-      "note": "ページ末尾の表示で確かめた。"
+      "sha256": "bb2b5c01be365eef283adaf1140c8ecb04502ec320db2b3dd078cc34da68fdfd",
+      "note": "ページ末尾の表示で確かめた。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
     },
     {
       "id": "owasp-llm01",
       "title": "LLM01:2025 Prompt Injection",
       "publisher": "OWASP Gen AI Security Project",
       "authority": "community-guide",
-      "retrieved_on": "2026-12-09",
+      "retrieved_on": "2026-12-10",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "CC BY-SA 4.0",
       "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
-      "sha256": "1bc01708bd681fcafcfef757f3c14dcb295adfa758427b1b90d05bce0405e571",
-      "note": "ページ末尾の表示（Unless otherwise specified, all content on the site is Creative Commons Attribution-ShareAlike v4.0）で確かめた。"
+      "sha256": "388ecd7df72de81f370d775037fd0a1e07f9e5deaa956a238a4c2cd98921de08",
+      "note": "ページ末尾の表示（Unless otherwise specified, all content on the site is Creative Commons Attribution-ShareAlike v4.0）で確かめた。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
     },
     {
       "id": "sqlite-conflict",
