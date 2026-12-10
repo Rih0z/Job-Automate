@@ -1,6 +1,6 @@
 {
   "schema": "knowhow/v1",
-  "updated": "2026-12-06",
+  "updated": "2026-12-10",
   "description": "このリポジトリで今後も守る決まりの台帳（1 件 1 文）。反映先の file に ID のアンカー（md は HTML コメントの KH-xxxx、json は knowhow 配列）を置き、knowhow_check.py（.claude/skills/agent-harness-bootstrap/scripts/）が反映を確かめる。git commit の前は .claude/hooks/pre-git-ledger-gate.sh が全件を、Stop では stop-handoff-knowhow-gate.sh が増えた queued を見る。形は knowhow.schema.json。",
   "entries": [
     {
@@ -430,6 +430,25 @@
         {
           "path": "CLAUDE.md",
           "must_contain": "KH-0026"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0027",
+      "added": "2026-12-10",
+      "source": "user",
+      "statement": "利用者が他の場所へ貼るために求めた文面（メール本文・返信案・チャットの投稿など）は、行頭に引用の記号を付けず、貼る文面だけを text のコードブロックに入れて、そのまま貼れる形で出す。",
+      "why": "利用者の指示（2026-12-10。原文は「kono youni yokeina senn wo dasazuni me-ru bunnha dasuyouna rule teigisite」「hokanimo nanikano syuturyokuwo tanonndatokiha kopipe de sonomama tukaeru kotowotetteisitehosii」）。LLM が補った理由: 返信案を引用の縦線つきで出すと、コピーしてそのまま使えない。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0027"
+        },
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "貼るために求めた文面"
         }
       ],
       "status": "reflected",
