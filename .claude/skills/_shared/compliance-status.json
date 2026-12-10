@@ -4296,6 +4296,36 @@
           "text": "hikitugi siryou tukutte tyoutyou kitekini saitekinakatatini naruyounisite. zikanngakakattemoii"
         }
       ]
+    },
+    {
+      "id": "CR-165",
+      "date": "2026-12-10",
+      "finding": "ブログ記事を書くノウハウのうち、別のローカル repo の記事作成の skill（特定の組織の社内ブログ向け）に本文の中に埋め込まれて溜まったもので、組織に依存しない決まりが、このリポジトリに無い。日本語の整え方（stop-ai-slop-jp）・記事の本質を JSON に持つ手順（readable-tech-docs の essence.json）・表（table-message-design）は両方の repo で同じ内容になっている（diff で readable-tech-docs の 1 行の違いだけ）。一方、本文の字数の目安と記事の分け方（シリーズ化）、段落を答えから書き一次情報を書き写さない、注意書きの置き場、著者・関係者の事例は本人から得た情報だけで書く、多当事者の話題は全当事者の一次情報を確かめる、所感と考察の出所（AI か著者か）を分ける、新規性の主張を過去記事と照合する、具体例の調達の順、比較・速報記事の観点、読者価値の必須項目、用語解説に入れる語の基準などは、このリポジトリの記事を書く skill（readable-tech-docs）にも、レビューの review-blog にも無い。字数を目で数えない道具も無い。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "readable-tech-docs に、組織に依存しない記事執筆の決まりを、規則・見分け方・例・既存の skill との関係つきの JSON（criteria/blog-article-rules.json）として置き、SKILL.md から引く。既にこのリポジトリの skill にある決まりは写さず、JSON の coverage に置き場（skill と項目）を書く。組織名・社名と、.claude/local-targets.json の対象名を grep して 0 件（push 前の local-targets の hook も通る）件",
+        "本文の字数の目安（既定 1,500 字・分けるのが既定になる 3,000 字）を JSON の 1 か所だけに運用者の既定として書き、字数を決めた計画（seo-keyword-article-planner の想定文字数など）がある記事はその計画に従うと書く",
+        "本文の字数を数えるスクリプトを single-session-tdd の工程（設計とテスト設計の審査 → Red → Green → 実装の審査）で作り、試験が通る。数える物と数えない物（表・コード・図・用語解説・参考文献・要約）を設計書に書く",
+        "readable-tech-docs の今の content_hash に対する review-skill の PASS の記録が .claude/review-history/skill-review/readable-tech-docs/ にある",
+        "端末ローカルの対象へ反映し、`local_propagation.py record` の記録がある（対象側に同じ決まりが別の ID である時は、対象側の決まりを優先すると JSON に書いてあり、対象側の 1 行の違いを上書きしない）"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-156",
+        ".claude/skills/_shared/compliance-status.json#CR-102",
+        ".claude/skills/_shared/compliance-status.json#CR-69"
+      ],
+      "requests": [
+        {
+          "at": "2026-12-10",
+          "text": "kizi sippituno skills ga 〈別のローカル repo の docs の〈組織名〉向けのディレクトリ〉 nonakani sorotteiru. 〈組織名〉 mukeno skills ha torinozoite, nihonngowo totonoeru ya itikiziatarino mozisuu kizi bunnkatu, kizino honnsitu jouhou wo json ni hozisite tutaetaikotowo tutaeru youni suru nado tekisetuni kiziga sippitu dekiru youni suru tameno nouhau ga matomerareteiru. kono delirekutorinimo blog kizi sippitunotameno nouhauwo kanngennsitehosii"
+        }
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 118,
+      "note": "2026-12-10 起票（session 53e53299）。新しい skill は作らず readable-tech-docs を広げる（review-blog の description が記事の執筆を readable-tech-docs に任せている。TD-07。trigger の語が重なる skill を増やさない）。段 1 = 決まりの JSON と SKILL.md、段 2 = 字数を数えるスクリプト（TDD の工程）。レビュー側の差（別の repo の review-blog の写しには criteria/scoring.json がある）は段 2 の後に見て、要れば別の CR にする。"
     }
   ],
   "audit_log": [
