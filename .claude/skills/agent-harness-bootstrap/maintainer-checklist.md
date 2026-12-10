@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-08 (1.8.26): provenance-check.sh の C12 に check の種類 `git_pre_push_hook`（git が使う pre-push の hook を local_targets.py の hook_install_decision と同じ判定で確かめる。core.hooksPath・worktree は git に解かせ、受け継いだ GIT_DIR などを外し、対象の外の置き場は名前を出さない）と `settings_hook`（settings.json の hooks.<event> の command を正規表現で確かめる）を足し、provenance.json の check_types と local-targets の target_contract（3 件）・note・history、step8-step9-output-and-verify.md の local-targets の手順（hook-status を見てから ensure、core.hooksPath の時に呼ぶもの）を直した。試験は provenance-check.test.sh の T93〜T119（CR-118 の L2）。
 - 2026-12-08 (1.8.25): hooks-reference.md の local-propagation の Stop の説明に、判定の前に transcript から commit の記録を拾い直すこと（PostToolUse の hook が負荷で timeout により中断されて記録が落ちた物を戻す。時間の予算・取り出すのは sha だけ）と、その限界（transcript の形は公式の契約でない・最後の turn の Stop の中断・subagent の transcript・開始時刻の file）を足した（CR-102 の次の一手 (iv)、local_propagation.py rev.7.5）。あわせて、限界の「PostToolUse を登録しないと Stop は知らせるだけ」と step8-step9-output-and-verify.md の同じ記述を、拾い直しが空・失敗の時に限ると直した。
 - 2026-12-08 (1.8.24): hooks-reference.md の local-propagation の限界から「subagent の PostToolUse が親と同じ session_id で届くかは確かめていない」を外し、実機で確かめた結果（同じ session_id に agent_id・agent_type が足される）に直した（CR-102 段 2 の次の一手 2）。
 - 2026-12-07 (1.8.23): hooks-reference.md の local-propagation の Stop の説明と限界、provenance.json の summary を直した。止めない時の systemMessage は利用者に表示されるだけで Claude の context に入らず、Claude には次の SessionStart の知らせで届く。帰属しない形の自分の commit は、エージェントが status を見て record する。:172 の「後」を実装（>=）に合わせて「以後」にした（CR-102 段 2、監査の major）。

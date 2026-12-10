@@ -105,7 +105,7 @@ cd "$ROOT" || { echo "FAIL: ROOT $ROOT に cd できない" >&2; exit 1; }
 # Python 側で C1〜C11 をまとめて判定し、違反行を stdout に出す（1 行 1 違反。WARN 行は違反に数えない）。
 # 末尾に "SUMMARY elements=<n> skills=<n> violations=<n>" を出す。
 OUT=$("$PYTHON" - "$MANIFEST" "$RUBRIC" "$SKILLS_DIR" "$COMMANDS_DIR" "$KNOWHOW" "$SELECTION" "$TARGET" <<'PY'
-import json, os, re, sys
+import json, os, re, subprocess, sys
 manifest, rubric, skills_dir, commands_dir, knowhow, selection, target = sys.argv[1:8]
 v = []
 warns = []
@@ -317,6 +317,91 @@ if target and selection:
         ip = os.path.join(target, m_.group(1))
         if os.path.isfile(ip):
             import_files.append(ip)
+    def _fields_ok(c, names):
+        return all(isinstance(c.get(k), str) and c.get(k) for k in names)
+    def _inside(root, p):
+        # p が root の下か（normcase して commonpath で比べる。Windows でドライブが違う時の ValueError は外とする）
+        try:
+            r, q = os.path.normcase(root), os.path.normcase(p)
+            return os.path.commonpath([r, q]) == r
+        except ValueError:
+            return False
+    def _place(path):
+        # 違反の時だけ作る置き場の表示（設計 design-l2l3.md rev.5 の (a)〜(c)）。表示は git が返した置き場から作り、
+        # symlink をたどらない（追跡対象の symlink の先の名前を報告に入れない）。realpath は (b) の判定にだけ使う
+        lt, lp = os.path.normpath(os.path.abspath(target)), os.path.normpath(os.path.abspath(path))
+        if _inside(lt, lp):
+            return os.path.relpath(lp, lt).replace(os.sep, "/")              # (a) 字の上で対象の中
+        if _inside(os.path.realpath(target), os.path.realpath(path)):
+            return "対象の中の置き場（綴りが対象と違う）"                     # (b) 8.3 の短い名前など綴りの違い
+        return "対象の外の置き場"                                            # (c) ユーザー名を含む絶対パスを写さない
+    def check_git_pre_push_hook(c):
+        # local_targets.py の hook_install_decision と同じ判定（違反の文を選ぶ順は CR-118 の設計）
+        if not _fields_ok(c, ("entry", "mark", "chained_pattern")):
+            return False, "check の欄が不正"
+        try:
+            rx = re.compile(c["chained_pattern"])
+        except re.error:
+            return False, "check の欄が不正"
+        try:
+            env = {k: x for k, x in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")}
+            def git(*a):
+                return subprocess.run(["git", "-C", target, *a], capture_output=True, text=True, encoding="utf-8",
+                                      errors="replace", env=env, timeout=10)
+            hp = git("config", "--get", "core.hooksPath")
+            hooks_path_set = hp.returncode == 0 and hp.stdout.strip() != ""
+            r = git("rev-parse", "--git-path", "hooks/pre-push")
+            if r.returncode != 0 or not r.stdout.strip():
+                return False, "git の hook を確かめられない"
+            hook = r.stdout.strip()
+            if not os.path.isabs(hook):
+                hook = os.path.join(target, hook)
+            entry = tp(c["entry"])
+            if not _inside(os.path.realpath(target), os.path.realpath(entry)):
+                return False, f"入口が対象の外（{c['entry']}）"                # (3a) path_map や symlink で対象の外の file を読まない
+            if not os.path.isfile(entry):
+                return False, f"入口が無い（{c['entry']}）"
+            if not os.path.exists(hook):
+                return False, f"pre-push の hook が無い（{_place(hook)}）"
+            def rd(f):
+                with open(f, "rb") as fh:
+                    return fh.read().decode("utf-8", errors="replace").replace("\r\n", "\n")
+            text = rd(hook)
+            if os.name != "nt" and not os.access(hook, os.X_OK):
+                return False, f"pre-push の hook に実行の権限が無い（{_place(hook)}）"
+            if hooks_path_set:
+                if rx.search(text):
+                    return True, ""
+                return False, f"pre-push の hook が入口を呼んでいない（{_place(hook)}）"
+            if c["mark"] in text and text == rd(entry):
+                return True, ""
+            return False, f"pre-push の hook が入口と違う（古い版か別の hook）（{_place(hook)}）"
+        except Exception as e:
+            return False, f"git の hook を確かめられない（{type(e).__name__}）"
+    def check_settings_hook(c):
+        if not _fields_ok(c, ("event", "pattern")):
+            return False, "check の欄が不正"
+        try:
+            rx = re.compile(c["pattern"])
+        except re.error:
+            return False, "check の欄が不正"
+        base = f"settings.json の {c['event']} に /{c['pattern']}/ に当たる登録が無い"
+        sp = os.path.join(target, ".claude", "settings.json")   # 固定の場所。path_map で読み替えない（移植で共有し、Claude Code が project の設定として読む file はここ。設計 design-l2l3.md rev.4）
+        if not os.path.isfile(sp):
+            return False, base + "（settings.json が無い）"
+        try:
+            with open(sp, encoding="utf-8-sig") as fh:
+                doc = json.load(fh)
+        except Exception:
+            return False, base + "（JSON として読めない）"
+        hooks = doc.get("hooks") if isinstance(doc, dict) else None
+        groups = hooks.get(c["event"]) if isinstance(hooks, dict) else None
+        for g in groups if isinstance(groups, list) else []:        # 形が違う要素は読み飛ばす
+            hs = g.get("hooks") if isinstance(g, dict) else None
+            for h in hs if isinstance(hs, list) else []:
+                if isinstance(h, dict) and isinstance(h.get("command"), str) and rx.search(h["command"]):
+                    return True, ""
+        return False, base
     def run_check(c, eid, mode):
         ty = c.get("type"); p = c.get("path", ""); pat = c.get("pattern", "")
         ok, msg = True, ""
@@ -362,6 +447,10 @@ if target and selection:
             if os.path.isfile(gi):
                 ok = any(l.strip() == pat for l in open(gi, encoding="utf-8", errors="ignore"))
             msg = f".gitignore に '{pat}' の行が無い"
+        elif ty == "git_pre_push_hook":
+            ok, msg = check_git_pre_push_hook(c)
+        elif ty == "settings_hook":
+            ok, msg = check_settings_hook(c)
         else:
             ok = False; msg = f"未知の check type '{ty}'"
         if not ok:

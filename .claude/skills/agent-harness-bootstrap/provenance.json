@@ -2481,8 +2481,8 @@
       "soft_depends_on": [
         "claude-md-upload-policy"
       ],
-      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash、timeout 60）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は step8-step9-output-and-verify.md の「Step 8 記録と検査の script・hook の移植」節）。git の pre-push の hook は local_targets.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-push に入口を置く。移植先が core.hooksPath を設定している時は ensure は書き込まず、その hooks の pre-push から入口を呼ぶ 1 行を足す（呼ぶまで hook-status が 0 以外を返し、補助の gate が全件で照合する）。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
-      "history": "2026-11-28: 新設（CR-74・KH-0013）。 2026-12-01: v4（CR-74）。照合の主体を PreToolUse から git の pre-push の hook に移し、入口 git-pre-push-local-targets.sh を files に足した。圧縮された file・UTF-16・cp932 の照合と hook-status を足した。",
+      "note": "公開リポジトリで、非公開の実リポジトリを監査・テストの対象にしたい移植先向け。files[] は同じ相対パスへコピーし、settings.json の PreToolUse（matcher Bash、timeout 60）に pre-git-local-targets-gate.sh、SessionStart に session-start-local-targets.sh を登録する（手順は step8-step9-output-and-verify.md の「Step 8 記録と検査の script・hook の移植」節）。git の pre-push の hook は local_targets.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-push に入口を置く。移植先が core.hooksPath を設定している時は ensure は書き込まず、その hooks の pre-push から入口を呼ぶ 1 行を足す（呼ぶまで hook-status が 0 以外を返し、補助の gate が全件で照合する）。契約（provenance-check.sh --target）は git の pre-push の hook（git_pre_push_hook）と settings.json の 2 本の登録（settings_hook）も確かめる（CR-118）。移植先の .gitattributes に `*.sh text eol=lf` を足すと、core.autocrlf=true の端末で hook の script が CRLF で checkout されるのを防げる。.claude/local-targets.json 自体は移植しない（端末ごとに SessionStart が雛形と .gitignore の行を作り、利用者に聞く）。claude-md-upload-policy を選ばない移植先では、CLAUDE.md の段落を独立した節にし、理由は『非公開の対象名を共有する repo に書かない』の 1 文にする。",
+      "history": "2026-11-28: 新設（CR-74・KH-0013）。 2026-12-01: v4（CR-74）。照合の主体を PreToolUse から git の pre-push の hook に移し、入口 git-pre-push-local-targets.sh を files に足した。圧縮された file・UTF-16・cp932 の照合と hook-status を足した。 2026-12-08: target_contract に git_pre_push_hook 1 件と settings_hook 2 件を足した（CR-118 の L2。移植の検証が hook の未設置・登録の欠けを見逃していた）。",
       "target_contract": {
         "when_selected": [
           {
@@ -2509,6 +2509,22 @@
           {
             "type": "gitignore",
             "pattern": ".claude/local-targets.json"
+          },
+          {
+            "type": "git_pre_push_hook",
+            "entry": ".claude/hooks/git-pre-push-local-targets.sh",
+            "mark": "# local-targets pre-push v1",
+            "chained_pattern": "local_targets\\.py|git-pre-push-local-targets\\.sh"
+          },
+          {
+            "type": "settings_hook",
+            "event": "PreToolUse",
+            "pattern": "pre-git-local-targets-gate\\.sh"
+          },
+          {
+            "type": "settings_hook",
+            "event": "SessionStart",
+            "pattern": "session-start-local-targets\\.sh"
           }
         ],
         "when_unselected": [
@@ -2640,6 +2656,26 @@
           }
         ]
       }
+    },
+    {
+      "id": "skill-harness-placement-review",
+      "kind": "skill",
+      "provenance": "official-derived",
+      "source": [
+        "https://code.claude.com/docs/en/features-overview",
+        "https://code.claude.com/docs/en/plugins",
+        "https://code.claude.com/docs/en/memory"
+      ],
+      "summary": "決まり・手順・連携を CLAUDE.md・rules・skill・subagent・dynamic workflow・hook・permissions・MCP・plugin・output style のどれに置くかを、公式の判定表（features-overview の Build your setup over time・Compare similar features、plugins の Decide whether you need a plugin）で決める。新しい要望の置き場を決めて形を整えた案を出す手順 A と、harness 全体を 4 群に分けて棚卸しし、置き違い・肥大を別エージェントが判定する手順 B を持つ。各仕組みの定義・その仕組みにする契機（plugin 化・rule 化のタイミングを含む）は criteria/placement-matrix.json。",
+      "skills": [
+        "harness-placement-review"
+      ],
+      "files": [
+        ".claude/skills/_shared/anthropic-principles/placement.one-problem-per-extension.json"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。"
     }
   ],
   "target_contract_schema": {
@@ -2654,7 +2690,9 @@
       "frontmatter_paths": "path の frontmatter に paths: がある（path-scope rules）",
       "no_frontmatter_paths": "path が存在し、その frontmatter に paths: が無い（起動時に常時 load される rules）。本文中の paths: は対象外",
       "emphasis_max": "path 内の IMPORTANT / YOU MUST の出現が max 以下",
-      "gitignore": ".gitignore に pattern の行がある"
+      "gitignore": ".gitignore に pattern の行がある",
+      "git_pre_push_hook": "対象の git が使う pre-push の hook（git -C <対象> rev-parse --git-path hooks/pre-push。core.hooksPath と worktree を git が解く）が、core.hooksPath の設定が無い時は entry（対象の中の写し）と同じ（改行の CRLF は LF にそろえて比べる。mark を含む）、設定がある時は chained_pattern（正規表現）に当たる行を持つ。欄 entry・mark・chained_pattern は必須の文字列。POSIX では hook に実行の権限も求める。入口が無い・入口が対象の外（path_map や symlink で外を指す）・hook が無い・git が使えない・欄が不正の時は違反。違反の文の置き場は、git が返した置き場の対象からの相対パスか固定の文で出し、symlink の先の名前を出さない。local_targets.py の hook_install_decision と同じ判定（CR-118）",
+      "settings_hook": "対象の .claude/settings.json の hooks.<event>[*].hooks[*].command のどれかが pattern（正規表現）に当たる。欄 event・pattern は必須の文字列。file が無い・JSON でない・当たらない時は違反（形が違う要素は読み飛ばす。matcher は見ない）。settings.json は対象の .claude/settings.json の固定の場所で読み、path_map で読み替えない（移植で共有し、Claude Code が project の設定として読む file はその場所のため）"
     }
   }
 }

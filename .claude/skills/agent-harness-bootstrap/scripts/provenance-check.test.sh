@@ -29,6 +29,7 @@
 #   T50-T52 deferred（長期計画）: issue 実在の要求・契約 skip・selected:true 必須
 #   T53-T55 実台帳の claude-md-tdd-order: CLAUDE.md の工程順序の段落の契約 (C12) と depends_on (C11)
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
+#   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
 #   T85-T92（T86b 含む）実台帳の review-cycle-parameters の --target 契約: 「進まない兆候」「進まない時の扱い」の有無、converged-autonomy の /収束/ と issue-lifecycle の括弧書きとの干渉 (C12)
 # 実行: bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh
 
@@ -478,6 +479,249 @@ printf '%b' "$RC_NEW_CLAUDE" > rc/CLAUDE.md
 t "T91 issue-lifecycle を選ばず括弧書きを削った review.md なら違反は出ない" 0 "$(( $(runid review-cycle-parameters --target rc) + $(runid issue-lifecycle --target rc) ))"
 printf '# review\n\n独立 2〜4 本並列 + converged findings。直しが進まない兆候が出たら見直し、同じ兆候なら利用者に報告する（issue-lifecycle を選んだ時は issues/open/ に起票する）。\n' > rc/.claude/rules/review.md
 t "T92 issue-lifecycle を選ばないのに review.md に起票の括弧書きが残ると違反 1 件" 1 "$(runid issue-lifecycle --target rc)"
+
+# ---------- CR-118 L2: git_pre_push_hook と settings_hook（設計 .tmp/work/cr118/design-l2l3.md rev.5.2 のテスト戦略） ----------
+# fixture の git は端末の設定から隔離する（global の core.hooksPath などで期待値が崩れないように）
+: > "$FIX/gitconfig-empty"
+export GIT_CONFIG_GLOBAL="$FIX/gitconfig-empty" GIT_CONFIG_NOSYSTEM=1
+mkdir -p "$FIX/ghroot"
+printf '| # | 項目 | 要素 id | Y/N |\n|---|------|--------|-----|\n' > harness/gh-rubric.md
+GH_GIT='{"type":"git_pre_push_hook","entry":"entry.sh","mark":"# mark v1","chained_pattern":"runner\\.py|entry\\.sh"}'
+GH_SET='{"type":"settings_hook","event":"PreToolUse","pattern":"gate\\.sh"}'
+gh_manifest() { # $1 = when_selected の中身
+  cat > harness/gh.json <<EOF
+{"schema": "harness-provenance/v1", "provenance_levels": {"author-preference": {"default_selection": "ask"}},
+ "elements": [{"id": "gh", "provenance": "author-preference", "target_contract": {"when_selected": [ $1 ], "when_unselected": []}}]}
+EOF
+}
+gh_manifest "$GH_GIT,$GH_SET"
+ENTRY_TXT=$'#!/bin/sh\n# mark v1\n'
+gh_settings() { # $1=dir $2=JSON
+  printf '%s\n' "$2" > "$1/.claude/settings.json"
+}
+GH_SETTINGS_OK='{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash x/gate.sh"}]}]}}'
+GH_SEL='{"schema":"harness-selection/v1","decided_by":"user","selections":{"gh":{"selected":true,"decided_by":"user"}}}'
+gh_setup() { # $1=dir（git init・entry.sh・settings.json・選択記録。hook は置かない）
+  rm -rf "$1"; mkdir -p "$1/.claude"
+  git init -q "$1"
+  printf '%s' "$ENTRY_TXT" > "$1/entry.sh"
+  gh_settings "$1" "$GH_SETTINGS_OK"
+  printf '%s' "$GH_SEL" > "$1/.claude/harness-selection.json"
+}
+gh_hook() { # $1=hook の file $2=中身（printf の %b）
+  mkdir -p "$(dirname "$1")"; printf '%b' "$2" > "$1"; chmod +x "$1"
+}
+gh_run() { # $1=dir。残りは env の代入。出力は $FIX/gh.out、exit を返す
+  local d="$1"; shift
+  env "$@" PROVENANCE_ROOT="$FIX/ghroot" PROVENANCE_MANIFEST=harness/gh.json PROVENANCE_RUBRIC=harness/gh-rubric.md \
+    bash "$CHECK" --target "$d" > "$FIX/gh.out" 2>&1; echo $?
+}
+gh_has() { grep -qF -- "$1" "$FIX/gh.out" && echo yes || echo no; }   # 固定の文字列で照合する（'.' を任意の 1 字にしない）
+
+gh_setup gh1; gh_hook gh1/.git/hooks/pre-push "$ENTRY_TXT"
+t "T93 hook と登録が揃えば PASS" 0 "$(gh_run gh1)"
+rm -f gh1/.git/hooks/pre-push
+t "T94 pre-push が無ければ FAIL" 1 "$(gh_run gh1)"
+t "T94 出力に「pre-push の hook が無い」と対象からの相対パスがあり、fixture の絶対パスを含まない" "yes yes no" "$(gh_has 'pre-push の hook が無い') $(gh_has .git/hooks/pre-push) $(gh_has "$(basename "$FIX")")"
+gh_hook gh1/.git/hooks/pre-push "${ENTRY_TXT}echo extra\n"
+t "T95 印はあるが入口と違う（古い版）なら「pre-push の hook が入口と違う」と置き場の表示で FAIL" "1 yes yes" "$(gh_run gh1) $(gh_has 'pre-push の hook が入口と違う') $(gh_has .git/hooks/pre-push)"
+gh_hook gh1/.git/hooks/pre-push '#!/bin/sh\necho other\n'
+t "T96 印の無い別の hook なら「pre-push の hook が入口と違う」と置き場の表示で FAIL" "1 yes yes" "$(gh_run gh1) $(gh_has 'pre-push の hook が入口と違う') $(gh_has .git/hooks/pre-push)"
+gh_hook gh1/.git/hooks/pre-push '#!/bin/sh\r\n# mark v1\r\n'
+t "T97 CRLF の写しは同じとみなして PASS" 0 "$(gh_run gh1)"
+if [[ "$(python -c 'import os;print(os.name)' 2>/dev/null)" == "nt" ]]; then
+  echo "skip - T97b POSIX で実行の権限が無ければ FAIL（os.name が nt の端末では見ない）"
+else
+  gh_hook gh1/.git/hooks/pre-push "$ENTRY_TXT"; chmod 644 gh1/.git/hooks/pre-push
+  t "T97b POSIX で実行の権限が無ければ FAIL" 1 "$(gh_run gh1)"
+  t "T97b 出力に「実行の権限が無い」" yes "$(gh_has 実行の権限が無い)"
+fi
+gh_setup gh2; git -C gh2 config core.hooksPath .githooks
+gh_hook gh2/.githooks/pre-push '#!/bin/sh\nexec .claude/hooks/entry.sh "$@"\n'
+t "T98 core.hooksPath の先から入口を呼べば PASS" 0 "$(gh_run gh2)"
+gh_hook gh2/.githooks/pre-push '#!/bin/sh\npython runner.py githook pre-push "$@"\n'
+t "T99 core.hooksPath の先から runner を直接呼べば PASS" 0 "$(gh_run gh2)"
+rm -f gh2/.githooks/pre-push; gh_hook gh2/.git/hooks/pre-push "$ENTRY_TXT"
+t "T100 core.hooksPath を設定したのに .git/hooks にだけあれば「pre-push の hook が無い」で FAIL（git が使わない置き場は数えない）" "1 yes" "$(gh_run gh2) $(gh_has 'pre-push の hook が無い')"
+gh_hook gh2/.githooks/pre-push '#!/bin/sh\necho nothing\n'
+t "T100b core.hooksPath の先の pre-push が入口を呼ばなければ「pre-push の hook が入口を呼んでいない」と置き場の表示で FAIL" "1 yes yes" "$(gh_run gh2) $(gh_has 'pre-push の hook が入口を呼んでいない') $(gh_has .githooks/pre-push)"
+rm -rf ghmain ghwt; git init -q ghmain
+git -C ghmain -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m init
+git -C ghmain worktree add -q "$FIX/ghwt" 2>/dev/null
+mkdir -p ghwt/.claude; printf '%s' "$ENTRY_TXT" > ghwt/entry.sh; gh_settings ghwt "$GH_SETTINGS_OK"
+printf '%s' "$GH_SEL" > ghwt/.claude/harness-selection.json
+gh_hook ghmain/.git/hooks/pre-push "$ENTRY_TXT"
+t "T101 worktree の対象は common dir の hook で PASS" 0 "$(gh_run ghwt)"
+rm -f ghmain/.git/hooks/pre-push
+t "T101b worktree の対象で hook が無ければ FAIL" 1 "$(gh_run ghwt)"
+t "T101b 出力に「対象の外の置き場」があり本体の dir の名前を含まない" "yes no" "$(gh_has 対象の外の置き場) $(gh_has ghmain)"
+gh_setup gh3; rm -rf gh3/.git
+t "T102 git のリポジトリでなければ FAIL" 1 "$(gh_run gh3)"
+t "T102 出力に「確かめられない」があり git の stderr（fatal:）を含まない" "yes no" "$(gh_has 確かめられない) $(gh_has fatal:)"
+gh_setup gh4; gh_setup gh5; gh_hook gh5/.git/hooks/pre-push "$ENTRY_TXT"
+t "T102b 受け継いだ GIT_DIR の repo の hook では PASS せず、対象の「pre-push の hook が無い」で FAIL" "1 yes" "$(gh_run gh4 GIT_DIR="$FIX/gh5/.git") $(gh_has 'pre-push の hook が無い')"
+OUTSIDE="$FIX/ghoutside-$$"; rm -rf "$OUTSIDE"; mkdir -p "$OUTSIDE"; gh_setup gh6; git -C gh6 config core.hooksPath "$OUTSIDE"
+t "T104 対象の外の置き場の hook が無ければ FAIL" 1 "$(gh_run gh6)"
+t "T104 出力に「対象の外の置き場」があり外の dir の名前を含まない" "yes no" "$(gh_has 対象の外の置き場) $(gh_has "$(basename "$OUTSIDE")")"
+rm -rf "$OUTSIDE"
+# T104d 置き場の表示は大文字と小文字を保つ（rev.8。nt では normcase した path から作ると小文字になる）
+gh_setup gh9; git -C gh9 config core.hooksPath MyHooks; mkdir -p gh9/MyHooks
+t "T104d core.hooksPath の先に hook が無ければ FAIL" 1 "$(gh_run gh9)"
+t "T104d 出力に MyHooks/pre-push がそのままの表記である" yes "$(gh_has MyHooks/pre-push)"
+gh_setup gh7; gh_hook gh7/.git/hooks/pre-push "$ENTRY_TXT"; rm -f gh7/entry.sh
+t "T104b 入口が無ければ FAIL" 1 "$(gh_run gh7)"
+t "T104b 出力に「入口が無い」" yes "$(gh_has 入口が無い)"
+# T104c 壊れた入力は違反になり落ちない（1 本の規則の表）
+gh_case() { # $1=名前 $2=期待する語
+  local rc; rc=$(gh_run gh8)
+  t "T104c $1 は FAIL で Traceback を出さず「$2」" "1 no yes" "$rc $(gh_has Traceback) $(gh_has "$2")"
+}
+gh_setup gh8; mkdir -p gh8/.git/hooks/pre-push
+gh_case "(a) pre-push が dir" 確かめられない
+gh_setup gh8; gh_hook gh8/.git/hooks/pre-push "$ENTRY_TXT"
+gh_manifest '{"type":"git_pre_push_hook","entry":"entry.sh","chained_pattern":"x"},'"$GH_SET"
+gh_case "(b) mark が無い" "check の欄が不正"
+gh_manifest '{"type":"git_pre_push_hook","entry":"entry.sh","mark":"# mark v1","chained_pattern":"("},'"$GH_SET"
+gh_case "(c) chained_pattern がコンパイルできない" "check の欄が不正"
+gh_manifest "$GH_GIT"',{"type":"settings_hook","event":"PreToolUse","pattern":5}'
+gh_case "(d) settings_hook の pattern が数" "check の欄が不正"
+gh_manifest "$GH_GIT,$GH_SET"
+rm -f gh8/.claude/settings.json
+gh_case "(e) settings.json が無い" "に当たる登録が無い"
+t "T104c (e) 出力に「settings.json が無い」を添える" yes "$(gh_has 'settings.json が無い')"
+gh_settings gh8 '{"hooks": []}'
+gh_case "(f) hooks が配列" "に当たる登録が無い"
+gh_settings gh8 '{"hooks":{"PreToolUse":{"hooks":[{"command":"gate.sh"}]}}}'
+gh_case "(g) hooks.PreToolUse が object" "に当たる登録が無い"
+gh_settings gh8 '{"hooks":{"PreToolUse":[{"matcher":"Bash"}]}}'
+gh_case "(h) 要素に hooks が無い" "に当たる登録が無い"
+gh_settings gh8 '{"hooks":{"PreToolUse":[{"hooks":[{"command":5}]}]}}'
+gh_case "(i) command が数" "に当たる登録が無い"
+gh_setup gh9; gh_hook gh9/.git/hooks/pre-push "$ENTRY_TXT"; gh_settings gh9 '{"hooks":{"PreToolUse":[]}}'
+t "T105 settings.json に登録が無ければ「に当たる登録が無い」で FAIL" "1 yes" "$(gh_run gh9) $(gh_has 'に当たる登録が無い')"
+gh_settings gh9 '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"bash x/gate.sh"}]}]}}'
+t "T106 別の event に登録しても「に当たる登録が無い」で FAIL" "1 yes" "$(gh_run gh9) $(gh_has 'に当たる登録が無い')"
+printf '{"hooks": ' > gh9/.claude/settings.json
+t "T107 settings.json が JSON でなければ「JSON として読めない」で FAIL" "1 yes" "$(gh_run gh9) $(gh_has 'JSON として読めない')"
+
+# T110-T116（設計 .tmp/work/cr118/design-l2l3.md rev.2〜rev.4 で足した。基準の HEAD では新しい種類が「未知の check type」になり Red。記録は .tmp/work/cr118/evidence/red-l2l3-r3-head.log、rev.5 の T117〜T119 は red-l2l3-r5.log）
+gh_setup gh11; printf '%b' "${ENTRY_TXT}\xff\n" > gh11/entry.sh; gh_hook gh11/.git/hooks/pre-push "${ENTRY_TXT}\xff\n"
+t "T110 不正な UTF-8 の行が hook と入口の両方にあれば、置換して読んで同じとみなし PASS" 0 "$(gh_run gh11)"
+gh_setup gh12; git -C gh12 config core.hooksPath ""; gh_hook gh12/.git/hooks/pre-push "$ENTRY_TXT"
+t "T111 空の core.hooksPath では git が .git/hooks を使わないので「pre-push の hook が無い」「対象の外の置き場」で FAIL" "1 yes yes" "$(gh_run gh12) $(gh_has 'pre-push の hook が無い') $(gh_has 対象の外の置き場)"
+gh_setup gh13; gh_hook gh13/.git/hooks/pre-push '#!/bin/sh\r# mark v1\n'
+t "T112 1 行目の改行が単独の CR なら、CRLF だけを直す規則では入口と違うので「入口と違う」で FAIL（splitlines で比べる実装なら同じとみなして通る）" "1 yes" "$(gh_run gh13) $(gh_has 入口と違う)"
+gh_setup gh14; mkdir -p gh14/tools; mv gh14/entry.sh gh14/tools/entry.sh; gh_hook gh14/.git/hooks/pre-push "$ENTRY_TXT"
+printf '%s' '{"schema":"harness-selection/v1","decided_by":"user","path_map":{"entry.sh":"tools/entry.sh"},"selections":{"gh":{"selected":true,"decided_by":"user"}}}' > gh14/.claude/harness-selection.json
+t "T113 (a) path_map で entry を読み替えれば PASS" 0 "$(gh_run gh14)"
+mkdir -p gh14/alt; gh_settings gh14 '{"hooks":{"PreToolUse":[]}}'; printf '%s\n' "$GH_SETTINGS_OK" > gh14/alt/settings.json
+printf '%s' '{"schema":"harness-selection/v1","decided_by":"user","path_map":{"entry.sh":"tools/entry.sh",".claude/settings.json":"alt/settings.json"},"selections":{"gh":{"selected":true,"decided_by":"user"}}}' > gh14/.claude/harness-selection.json
+t "T113 (b) settings.json は path_map で読み替えず、固定の場所に登録が無ければ「に当たる登録が無い」で FAIL" "1 yes" "$(gh_run gh14) $(gh_has 'に当たる登録が無い')"
+gh_setup gh15; gh_hook gh15/.git/hooks/pre-push "$ENTRY_TXT"; printf '\xef\xbb\xbf%s\n' "$GH_SETTINGS_OK" > gh15/.claude/settings.json
+t "T114 BOM つきの settings.json も読んで PASS" 0 "$(gh_run gh15)"
+rm -rf gh16; git init -q gh16; mkdir -p gh16/sub/.claude; printf '%s' "$ENTRY_TXT" > gh16/sub/entry.sh
+gh_settings gh16/sub "$GH_SETTINGS_OK"; printf '%s' "$GH_SEL" > gh16/sub/.claude/harness-selection.json; gh_hook gh16/.git/hooks/pre-push "$ENTRY_TXT"
+t "T115 対象が別の repo の下の dir なら、git が返す外側の hooks で判定して PASS" 0 "$(gh_run gh16/sub)"
+gh_setup gh17; git -C gh17 config core.hooksPath .githooks; gh_hook gh17/.githooks/pre-push '#!/bin/sh\necho MARKER_ZZ9\n'
+gh_settings gh17 '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command","command":"bash MARKER_ZZ9.sh"}]}]}}'
+t "T116 目的の 2 つの違反の文と置き場の表示を出し、追跡対象の file の中身（目印の文字列）は写さずに FAIL" "1 yes yes yes no" "$(gh_run gh17) $(gh_has 'pre-push の hook が入口を呼んでいない') $(gh_has .githooks/pre-push) $(gh_has 'に当たる登録が無い') $(gh_has MARKER_ZZ9)"
+# T117-T119（設計 .tmp/work/cr118/design-l2l3.md rev.5。implementation ゲート 1 回目の指摘: 表示を git が返した置き場から作り、symlink の先の名前を使わない・path_map の入口が対象の外なら違反）
+gh_symlink() { # $1=link の先 $2=link。作れなければ 1（この端末の Git Bash は既定で写しを作るので nativestrict で作る）
+  MSYS=winsymlinks:nativestrict ln -s "$1" "$2" 2>/dev/null && [[ -L "$2" ]]
+}
+gh_setup gh18; git -C gh18 config core.hooksPath .githooks; mkdir -p gh18/docs gh18/.githooks; printf '#!/bin/sh\necho other\n' > gh18/docs/NAME_ZZ8
+if gh_symlink "$PWD/gh18/docs/NAME_ZZ8" gh18/.githooks/pre-push; then
+  t "T117 symlink の pre-push では、表示は git の置き場で、link の先の名前を写さずに FAIL" "1 yes yes no" "$(gh_run gh18) $(gh_has 'pre-push の hook が入口を呼んでいない') $(gh_has .githooks/pre-push) $(gh_has NAME_ZZ8)"
+else echo "skip - T117 symlink を作れない端末では見ない（表示が realpath を使わないことはコードで確かめる）"; fi
+OUT118="$FIX/ghout118-$$"; rm -rf "$OUT118"; mkdir -p "$OUT118"; printf '%s' "$ENTRY_TXT" > "$OUT118/entry.sh"
+gh_setup gh19; gh_hook gh19/.git/hooks/pre-push "$ENTRY_TXT"
+printf '{"schema":"harness-selection/v1","decided_by":"user","path_map":{"entry.sh":"../%s/entry.sh"},"selections":{"gh":{"selected":true,"decided_by":"user"}}}' "$(basename "$OUT118")" > gh19/.claude/harness-selection.json
+t "T118 path_map の入口が対象の外なら「入口が対象の外」で FAIL し、外の dir の名前を含まない" "1 yes no" "$(gh_run gh19) $(gh_has 入口が対象の外) $(gh_has "$(basename "$OUT118")")"
+gh_setup gh20; gh_hook gh20/.git/hooks/pre-push "$ENTRY_TXT"; rm -f gh20/entry.sh
+if gh_symlink "$OUT118/entry.sh" gh20/entry.sh; then
+  t "T118b symlink の入口が対象の外なら「入口が対象の外」で FAIL し、外の dir の名前を含まない" "1 yes no" "$(gh_run gh20) $(gh_has 入口が対象の外) $(gh_has "$(basename "$OUT118")")"
+else echo "skip - T118b symlink を作れない端末では見ない"; fi
+gh_setup gh22; gh_hook gh22/.git/hooks/pre-push "$ENTRY_TXT"; mkdir -p gh22/tools; mv gh22/entry.sh gh22/tools/entry.sh
+if gh_symlink "$PWD/gh22/tools/entry.sh" gh22/entry.sh; then
+  t "T118c symlink の入口が対象の中を指すなら PASS（誤って「入口が対象の外」にしない）" "0 no" "$(gh_run gh22) $(gh_has 入口が対象の外)"
+else echo "skip - T118c symlink を作れない端末では見ない"; fi
+gh_setup gh23; gh_hook gh23/.git/hooks/pre-push "$ENTRY_TXT"
+printf '{"schema":"harness-selection/v1","decided_by":"user","path_map":{"entry.sh":"../gh23/entry.sh"},"selections":{"gh":{"selected":true,"decided_by":"user"}}}' > gh23/.claude/harness-selection.json
+t "T118d path_map が字の上で ../ でも、解くと対象の中なら PASS（誤って「入口が対象の外」にしない）" "0 no" "$(gh_run gh23) $(gh_has 入口が対象の外)"
+gh_setup gh21; mkdir -p gh21/.githooks
+SHORT21=""; [[ "$(python -c 'import os;print(os.name)')" == nt ]] && SHORT21=$(python -c "import ctypes,sys;b=ctypes.create_unicode_buffer(1024);ctypes.windll.kernel32.GetShortPathNameW(sys.argv[1],b,1024);print(b.value)" "$(cygpath -w "$PWD/gh21/.githooks")" 2>/dev/null)
+LONG21=$(cygpath -w "$PWD/gh21/.githooks" 2>/dev/null)
+if [[ -n "$SHORT21" && "$SHORT21" != "$LONG21" ]]; then
+  git -C gh21 config core.hooksPath "$SHORT21"
+  SHORT_PART21=$(python -c 'import sys; s=sys.argv[1].split(chr(92)); l=sys.argv[2].split(chr(92)); print(next(a for a, b in zip(s, l) if a != b))' "$SHORT21" "$LONG21")   # 短い名前と長い名前で違う最初の構成要素（短い名前の側）
+  t "T119 短い名前の構成要素（~ を含む）を取り出せた（取り出せないと下の否定の確かめが空振りする）" yes "$([[ "$SHORT_PART21" == *"~"* ]] && echo yes || echo no)"
+  t "T119 綴りが対象と違う置き場は「対象の中の置き場（綴りが対象と違う）」で FAIL し、短い名前を写さない" "1 yes yes no" "$(gh_run gh21) $(gh_has 'pre-push の hook が無い') $(gh_has '対象の中の置き場（綴りが対象と違う）') $(gh_has "$SHORT_PART21")"
+else echo "skip - T119 8.3 の短い名前を取れない端末では見ない"; fi
+
+# T108 hook-status と同じ判定（実物の台帳・local_targets.py・入口で 8 状態を比べる）
+REAL_DIR="$(cd "$(dirname "$CHECK")/.." && pwd)"
+REAL_LT="$REAL_DIR/../../hooks/local_targets.py"
+REAL_ENTRY="$REAL_DIR/../../hooks/git-pre-push-local-targets.sh"
+if [[ ! -f "$REAL_LT" || ! -f "$REAL_ENTRY" ]]; then
+  echo "skip - T108 移植元の local_targets.py が無い環境では見ない"
+else
+  REAL_CHECK=$(python - "$REAL_DIR/provenance.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+e = next(x for x in d["elements"] if x.get("id") == "local-targets")
+c = [c for c in e["target_contract"]["when_selected"] if c.get("type") == "git_pre_push_hook"]
+print(json.dumps(c[0]) if len(c) == 1 else "")
+PY
+)
+  if [[ -z "$REAL_CHECK" ]]; then
+    t "T108 実台帳の local-targets に git_pre_push_hook の check がある" yes no
+  else
+    gh_manifest "$REAL_CHECK"
+    ENTRY_REL=$(python -c 'import json,sys;print(json.loads(sys.argv[1])["entry"])' "$REAL_CHECK")
+    t108_mismatch=0
+    for st in same crlf extra other none hp_runner hp_entry hp_none; do
+      gh_setup gh10; mkdir -p "gh10/$(dirname "$ENTRY_REL")"; cp "$REAL_ENTRY" "gh10/$ENTRY_REL"
+      hp=0; hookf=gh10/.git/hooks/pre-push
+      case $st in hp_*) hp=1; git -C gh10 config core.hooksPath .githooks; hookf=gh10/.githooks/pre-push;; esac
+      case $st in
+        same) cp "$REAL_ENTRY" "$hookf"; chmod +x "$hookf";;
+        crlf) mkdir -p "$(dirname "$hookf")"; tr -d '\r' < "$REAL_ENTRY" | sed 's/$/\r/' > "$hookf"; chmod +x "$hookf";;
+        extra) cp "$REAL_ENTRY" "$hookf"; echo "echo extra" >> "$hookf"; chmod +x "$hookf";;
+        other) gh_hook "$hookf" '#!/bin/sh\necho other\n';;
+        none) :;;
+        hp_runner) gh_hook "$hookf" '#!/bin/sh\npython .claude/hooks/local_targets.py githook pre-push "$@"\n';;
+        hp_entry) gh_hook "$hookf" '#!/bin/sh\nexec .claude/hooks/git-pre-push-local-targets.sh "$@"\n';;
+        hp_none) gh_hook "$hookf" '#!/bin/sh\necho nothing\n';;
+      esac
+      want=$(python - "$REAL_LT" "$hp" "$hookf" "gh10/$ENTRY_REL" <<'PY'
+import importlib.util, os, sys
+spec = importlib.util.spec_from_file_location("lt_real", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+rd = lambda p: open(p, "rb").read().decode("utf-8", errors="replace") if os.path.isfile(p) else None
+st = m.hook_install_decision(sys.argv[2] == "1", rd(sys.argv[3]), m._lf(rd(sys.argv[4]) or ""))
+print(0 if st in ("keep", "chained") else 1)
+PY
+)
+      got=$(gh_run gh10)
+      case $st in same|crlf|hp_runner|hp_entry) design=0;; *) design=1;; esac   # 設計の表: keep 2・chained 2 は満たす、他は違反
+      [[ "$want" == "$got" && "$want" == "$design" ]] || { t108_mismatch=$((t108_mismatch+1)); echo "  T108 $st: 設計=$design hook_install_decision=$want provenance-check=$got"; }
+    done
+    t "T108 8 状態で設計の表・hook_install_decision・provenance-check の判定が一致" 0 "$t108_mismatch"
+  fi
+fi
+t "T109 実台帳の local-targets に git_pre_push_hook 1 件と settings_hook 2 件（PreToolUse・SessionStart）が設計の値で" yes "$(python - "$REAL_DIR/provenance.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+ws = next(x for x in d["elements"] if x.get("id") == "local-targets")["target_contract"]["when_selected"]
+want = [{"type": "git_pre_push_hook", "entry": ".claude/hooks/git-pre-push-local-targets.sh", "mark": "# local-targets pre-push v1",
+         "chained_pattern": "local_targets\\.py|git-pre-push-local-targets\\.sh"},
+        {"type": "settings_hook", "event": "PreToolUse", "pattern": "pre-git-local-targets-gate\\.sh"},
+        {"type": "settings_hook", "event": "SessionStart", "pattern": "session-start-local-targets\\.sh"}]
+got = [c for c in ws if c.get("type") in ("git_pre_push_hook", "settings_hook")]
+key = lambda c: json.dumps(c, sort_keys=True)
+print("yes" if sorted(map(key, got)) == sorted(map(key, want)) else "no")
+PY
+)"
+unset GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
 
 echo "---"
 echo "PASS=$PASS FAIL=$FAIL"
