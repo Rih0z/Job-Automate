@@ -42,7 +42,7 @@ def basis_problems(rules, repo_root):
     """concision.json の basis の形と実在を確かめる。(errors, skip_reason) を返す（設計 6 節）。"""
     errors, ids, jw_ids = [], [], []
     entries = list(rules.get("patterns", [])) + [rules.get("length_rule", {})]
-    for key in ("comma_rule", "repeat_rule", "ending_rule"):
+    for key in ("comma_rule", "density_rule", "repeat_rule", "ending_rule"):
         if rules.get(key):
             entries.append(rules[key])
     for e in entries:
@@ -410,6 +410,18 @@ class ConcisionTest(unittest.TestCase):
             self.assertNotIn("CM-01", self.ids(three))
         with self.subTest(n=4):
             self.assertIn("CM-01", self.ids(four))
+
+    def test_density_rule_hits_and_misses_its_examples(self):
+        dr = self.need_rules()["density_rule"]
+        for t in dr["hits"]:
+            self.assertIn("CM-02", self.ids(t + "\n"), t)
+        for t in dr["misses"]:
+            self.assertNotIn("CM-02", self.ids(t + "\n"), t)
+        four = "設定を開き、値を確かめ、変更し、保存し、閉じる。\n"
+        self.assertIn("CM-01", self.ids(four))
+        self.assertNotIn("CM-02", self.ids(four))  # 4 個以上は CM-01 だけが出す
+        self.assertNotIn("CM-02", self.ids("あ、い、う。か、き、く。\n"))  # 2 文の段落は平均を見ない
+        self.assertNotIn("CM-02", self.ids("あ、い、う。か、き。さ、し。\n", mode="prose"))  # 技術文書だけ
 
     def test_comma_rule_skips_tables_headings_and_code(self):
         sent = "あ、い、う、え、おかき。"

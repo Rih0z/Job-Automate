@@ -42,6 +42,7 @@ REPEAT_KEYS = ("id", "max_sentences", "groups", "fix", "modes", "basis", "hits",
 QUOTED = re.compile(r"「[^「」\n]*」")  # 鉤括弧の中の発言は、文末の連続に数えない
 ENDING_KEYS = ("id", "groups", "fix", "modes", "basis", "hits", "misses")
 COMMA_KEYS = ("id", "max_commas", "fix", "modes", "basis", "hits", "misses")
+DENSITY_KEYS = ("id", "max_sentence_commas", "max_avg", "min_sentences", "fix", "modes", "basis", "hits", "misses")
 
 
 class RulesError(Exception):
@@ -86,6 +87,12 @@ def load_rules(path) -> dict:
         raise RulesError("concision.json の length_rule に必須のキーが無い (%s)" % ", ".join(LENGTH_KEYS))
     if not isinstance(lr["max_chars"], int) or any(m not in MODES for m in lr["modes"]):
         raise RulesError("concision.json の length_rule の max_chars か modes が違う")
+    dr = data.get("density_rule")
+    if dr is not None:
+        if not isinstance(dr, dict) or any(k not in dr for k in DENSITY_KEYS):
+            raise RulesError("concision.json の density_rule に必須のキーが無い (%s)" % ", ".join(DENSITY_KEYS))
+        if not dr["modes"] or any(m not in MODES for m in dr["modes"]) or not dr["hits"] or not dr["misses"]                 or not isinstance(dr["max_sentence_commas"], int) or not isinstance(dr["min_sentences"], int)                 or not isinstance(dr["max_avg"], (int, float)) or dr["min_sentences"] < 2:
+            raise RulesError("concision.json の density_rule の値が違う")
     cr = data.get("comma_rule")
     if cr is not None:
         if not isinstance(cr, dict) or any(k not in cr for k in COMMA_KEYS):
@@ -199,6 +206,19 @@ def find(text: str, rules: dict, mode: str):
             n = sent.count("、")
             if n > cr["max_commas"]:
                 found.append((no, cr["id"], "「%s…」(読点 %d 個)" % (_clean(sent, 20), n), cr["fix"], cr["basis"]))
+    dr = rules.get("density_rule")
+    if dr and mode in dr["modes"]:
+        by_line = {}
+        for no, sent in sentences(text):
+            by_line.setdefault(no, []).append(sent)
+            n = sent.count("、")
+            if n > dr["max_sentence_commas"] and not (cr and mode in cr["modes"] and n > cr["max_commas"]):
+                found.append((no, dr["id"], "「%s…」(読点 %d 個)" % (_clean(sent, 20), n), dr["fix"], dr["basis"]))
+        for no, sents in by_line.items():
+            if len(sents) >= dr["min_sentences"]:
+                avg = sum(x.count("、") for x in sents) / len(sents)
+                if avg > dr["max_avg"]:
+                    found.append((no, dr["id"], "「%s…」の段落 (1 文あたり読点 %.2f 個)" % (_clean(sents[0], 20), avg), dr["fix"], dr["basis"]))
     rr = rules.get("repeat_rule")
     if rr and mode in rr["modes"]:
         all_sentences = sentences(text)
