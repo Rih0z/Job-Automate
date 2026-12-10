@@ -183,6 +183,40 @@ def _num(fix_id):
     return int(m.group(1)) if m else -1
 
 
+PREVIOUS_AXES = ("hardware", "performance", "cost")  # <!-- KH-0043 --> 題の語 (title_terms) と前の記事からの違い (since_previous)
+
+
+def check_title_and_previous(essence, article=None):
+    """題が本質を言い切っているか (title_terms) と、前の記事から何が変わったか (since_previous) を見る。"""
+    errors = []
+    terms = essence.get("title_terms")
+    if not isinstance(terms, list) or not [t for t in terms if str(t).strip()]:
+        errors.append("title_terms が空（題に入れる本質の語。題は何を試したかでなく、何が分かったかを短く言い切る）")
+    elif article is not None:
+        title = _squash((article.get("meta") or {}).get("title") or "")
+        missing = [t for t in terms if _squash(t) not in title]
+        if missing:
+            errors.append("題に本質の語が無い（欠けた語: %s）" % "・".join(map(str, missing)))
+    sp = essence.get("since_previous")
+    if not isinstance(sp, dict) or not isinstance(sp.get("articles"), list):
+        errors.append("since_previous が無い（前の記事から何が変わったか。前の記事が無ければ articles を空の list にする）")
+        return errors
+    if not sp["articles"]:
+        return errors
+    summary = place_texts(article).get("summary", "") if article is not None else None
+    for axis in PREVIOUS_AXES:
+        a = sp.get(axis)
+        if not isinstance(a, dict) or not str(a.get("change") or "").strip() or not a.get("must_include"):
+            errors.append("since_previous.%s に change か must_include が無い（前の記事から%sの面で何が変わったか）"
+                          % (axis, {"hardware": "ハードウェア", "performance": "性能", "cost": "費用"}[axis]))
+            continue
+        if summary is not None:
+            missing = [w for w in a["must_include"] if _squash(w) not in summary]
+            if missing:
+                errors.append("since_previous.%s が要約に伝わっていない（欠けた語: %s）" % (axis, "・".join(map(str, missing))))
+    return errors
+
+
 def check(essence, article=None, ledger=None, base=None):
     errors = []
     if essence.get("schema") != SCHEMA:
@@ -221,6 +255,7 @@ def check(essence, article=None, ledger=None, base=None):
                 errors.append("%s: 「%s」が %s に伝わっていない（欠けた語: %s）" % (cid, c.get("concept"), place, "・".join(missing)))
     if article is not None:
         errors += repeated_claims(essence, article)
+    errors += check_title_and_previous(essence, article)
     errors += check_facts(essence, article, base)
     if ledger is not None:
         done = _num(essence.get("reviewed_through"))

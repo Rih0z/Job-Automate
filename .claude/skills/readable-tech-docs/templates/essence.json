@@ -4,6 +4,42 @@
   "reader": "誰が読むか",
   "reader_decision": "読んだ後に判断できること",
   "reviewed_through": "F-000",
+  "title_terms": [
+    "題に必ず入れる本質の語 (金額・相手の名前・結果など)"
+  ],
+  "title_candidates": {
+    "chosen": "記事の完成後に選んだ題",
+    "why": "選んだ理由 (本質のどれを言い切ったか)",
+    "others": [
+      "ほかの候補"
+    ],
+    "pv_hint": "閲覧数の多い題の形から読み取った手がかり (相関で、因果は書かない)",
+    "decided_at": "決めた日"
+  },
+  "since_previous": {
+    "articles": [
+      "前に公開した関連記事の URL。無ければ空の一覧"
+    ],
+    "note": "点数の比べ方の注意など",
+    "hardware": {
+      "change": "ハードウェアの面で何が変わったか (変わらないことも書く)",
+      "must_include": [
+        "要約に入れる語"
+      ]
+    },
+    "performance": {
+      "change": "性能の面で何が変わったか",
+      "must_include": [
+        "要約に入れる語"
+      ]
+    },
+    "cost": {
+      "change": "費用の面で何が変わったか",
+      "must_include": [
+        "要約に入れる語"
+      ]
+    }
+  },
   "concepts": [
     {
       "id": "C1",

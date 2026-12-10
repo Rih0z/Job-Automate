@@ -28,7 +28,8 @@ import re
 import sys
 from pathlib import Path
 
-ROLES = ("question", "method", "result", "contrast", "meaning", "limit", "next")
+# lead = 要約の冒頭で本質 (最も驚いたこと・前回から何が変わったか) を先に言い切る段。使うなら最初に置く
+ROLES = ("lead", "question", "method", "result", "contrast", "meaning", "limit", "next")
 DEFAULTS = {"max_sentences": 5, "max_commas_per_sentence": 3, "max_chars_per_sentence": 120}
 SPLIT = re.compile(r"(?<=[。！？])")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")

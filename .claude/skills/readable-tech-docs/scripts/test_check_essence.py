@@ -13,6 +13,7 @@ import check_essence as E  # noqa: E402
 def essence():
     return {"schema": "article-essence/v1", "takeaway": "安い PC で足りる", "reader": "選ぶ人",
             "reader_decision": "使うか決める", "reviewed_through": "F-002",
+            "title_terms": ["40 万円"], "since_previous": {"articles": []},
             "facts": [{"id": "F1", "claim": "PC は約 40 万円", "values": ["40 万円"], "basis": "measured",
                        "evidence": [{"file": "r.md", "contains": "price 40"}]}],
             "concepts": [{"facts": ["F1"], "id": "C1", "kind": "surprise", "concept": "費用の差", "why": "導入の判断",
@@ -20,11 +21,35 @@ def essence():
 
 
 def article(summary="約 40 万円の PC で動く。", body="40 万円 で済む。"):
-    return {"body": [{"bid": "s", "type": "summary", "paragraphs": [summary]},
+    return {"meta": {"title": "40 万円の PC で足りる"},
+            "body": [{"bid": "s", "type": "summary", "paragraphs": [summary]},
                      {"bid": "b2", "type": "p", "html": body}]}
 
 
 class EssenceTests(unittest.TestCase):
+    def test_title_must_carry_the_essence(self):
+        self.assertEqual(E.check(essence(), article()), [])
+        a = article()
+        a["meta"]["title"] = "PC で AI を試してみた"  # 何を試したかだけで、本質の語が無い
+        self.assertTrue(any("題に本質の語が無い" in e for e in E.check(essence(), a)))
+        e = essence()
+        e["title_terms"] = []
+        self.assertTrue(any("title_terms が空" in x for x in E.check(e, article())))
+        e = essence()
+        del e["since_previous"]
+        self.assertTrue(any("since_previous が無い" in x for x in E.check(e, article())))
+
+    def test_since_previous_needs_hardware_performance_cost_in_summary(self):
+        e = essence()
+        e["since_previous"] = {"articles": ["https://example.org/prev"]}
+        errs = E.check(e, article())
+        for axis in ("hardware", "performance", "cost"):
+            self.assertTrue(any("since_previous.%s" % axis in x for x in errs), axis)
+        e["since_previous"].update({ax: {"change": "変化", "must_include": ["40 万円"]} for ax in ("hardware", "performance", "cost")})
+        self.assertEqual(E.check(e, article()), [])
+        e["since_previous"]["cost"]["must_include"] = ["60 倍"]
+        self.assertTrue(any("since_previous.cost が要約に伝わっていない" in x for x in E.check(e, article())))
+
     def test_present_in_all_places(self):
         self.assertEqual(E.check(essence(), article()), [])
 

@@ -7,7 +7,7 @@
     "reader_decision": "（例）速さが要る場面で A を選んでよいかを決められる",
     "takeaway": "（例）A は B と同じ正答率で約 3 倍速いので、速さが要る場面では A を選ぶ"
   },
-  "role_order": ["question", "method", "result", "contrast", "meaning", "limit", "next"],
+  "role_order": ["lead", "question", "method", "result", "contrast", "meaning", "limit", "next"],
   "constraints": {"max_sentences": 5, "max_commas_per_sentence": 3, "max_chars_per_sentence": 120},
   "chain": [
     {

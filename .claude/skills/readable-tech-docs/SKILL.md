@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(c
 argument-hint: "<文書の path、または書きたい文書の読み手と問い>"
 metadata:
   provenance: domain-prompt
-  version: "1.5.2"
+  version: "1.6.0"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -37,6 +37,8 @@ metadata:
 - 重複を防ぐ: 同じ主張を述べ直してよいのは要約だけ。要約の外では、本文の 1 か所と結びの 1 か所まで（`claim_words` と `max_statements`）。図や表の読み上げ、考察やまとめでの言い直しを増やさない。
 - 見直し: 指摘を反映するたびに概念を見直し、`reviewed_through` を最後の指摘の番号にする。古いままだと検査が誤りにする。
 - 検査: `python .claude/skills/readable-tech-docs/scripts/check_essence.py essence.json --article <本文 JSON> --ledger <指摘の台帳>`。本文がまだ無い新しい記事では `--article` と `--ledger` を省いて essence.json だけを検査し、本文を書いた後に付けて検査し直す。合格は終了コード 0（誤り 0）で、合格してから手順 1 へ進む。
+- **題と前の記事との違い (KH-0043):** `title_terms` に題に必ず入れる本質の語を書く。検査は語が題 (`meta.title`) に無いと誤りにする。`since_previous` に前に公開した関連記事と、ハードウェア・性能・費用の面で何が変わったかを書く。関連記事がある時は、各面の `must_include` の語が要約に無いと誤りにする。要約は冒頭の段 (計画の role `lead`) で、本質と前の記事からの違いを先に言い切る。<!-- KH-0043 -->
+- **記事の完成後に題を見直す (KH-0043):** 本文が固まったら、`takeaway`・`title_terms`・`since_previous` と、閲覧数の記録があれば、閲覧数の多い題の形 から題の候補を 2〜3 個作る。最も驚いたことを短く言い切る形を選び、`title_candidates` に候補と理由を残す。閲覧数が題で増えたとは書かない (相関しか分からない)。題は著者が決めた時点で更新してよい
 - 伝わるかの確認: `--review-sheet` の票を別の読み手（レビュー担当）に渡し、概念ごとに「伝わる / 弱い / 伝わらない」と重複を判定させる。レビューはこの票を基準にする。
 
 ### 1. 設計を書く（DOC-01・02・152・156）
