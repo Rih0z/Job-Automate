@@ -4325,7 +4325,38 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 118,
-      "note": "2026-12-10 起票（session 53e53299）。新しい skill は作らず readable-tech-docs を広げる（review-blog の description が記事の執筆を readable-tech-docs に任せている。TD-07。trigger の語が重なる skill を増やさない）。段 1 = 決まりの JSON と SKILL.md、段 2 = 字数を数えるスクリプト（TDD の工程）。レビュー側の差（別の repo の review-blog の写しには criteria/scoring.json がある）は段 2 の後に見て、要れば別の CR にする。 2026-12-10（session 53e53299）: 段 1 を 790b2d1 で push（review-skill PASS 92、記録 .claude/review-history/skill-review/readable-tech-docs/20261210T080907Z-5ee70857.json）。段 2: 字数を数える count_body_chars.py の設計とテスト戦略の 1 回目は review-gate design で FAIL 47（入力の最上位の鍵 blocks と body、JSON の要約の節、rules の鍵の置き場、文字コード、誤りの終了、試験の抜け）。直した設計の下書きは .tmp/rtd-review/count_body_chars.design.md（gitignore）で、次の一手は design ゲートの再審査 → rules の length に types・skip_bid_prefixes・sections を足す → Red → Green → 実装の審査 → review-skill → 端末ローカルの対象への反映。利用上限で中断。"
+      "note": "2026-12-10 起票（session 53e53299）。新しい skill は作らず readable-tech-docs を広げる（review-blog の description が記事の執筆を readable-tech-docs に任せている。TD-07。trigger の語が重なる skill を増やさない）。段 1 = 決まりの JSON と SKILL.md、段 2 = 字数を数えるスクリプト（TDD の工程）。レビュー側の差（別の repo の review-blog の写しには criteria/scoring.json がある）は段 2 の後に見て、要れば別の CR にする。 2026-12-10（session 53e53299）: 段 1 を 790b2d1 で push（review-skill PASS 92、記録 .claude/review-history/skill-review/readable-tech-docs/20261210T080907Z-5ee70857.json）。段 2: 字数を数える count_body_chars.py の設計とテスト戦略の 1 回目は review-gate design で FAIL 47（入力の最上位の鍵 blocks と body、JSON の要約の節、rules の鍵の置き場、文字コード、誤りの終了、試験の抜け）。直した設計の下書きは .tmp/rtd-review/count_body_chars.design.md（gitignore）で、次の一手は design ゲートの再審査 → rules の length に types・skip_bid_prefixes・sections を足す → Red → Green → 実装の審査 → review-skill → 端末ローカルの対象への反映。利用上限で中断。 2026-12-10: 利用者の新しい依頼 (CR-166) を先に進めるため、段 2 をここで止める。"
+    },
+    {
+      "id": "CR-166",
+      "date": "2026-12-10",
+      "finding": "ブログ記事を最適化するための、信頼できる出典に基づくベストプラクティスの登録簿のカタログが無い。CR-165 で入れた記事の決まり (readable-tech-docs の criteria/blog-article-rules.json の BA-01〜28) は運用者の経験だけが根拠で、出典を持たない。技術文書の書き方 (doc-practices の 97 出典) と日本語 (japanese-writing) はカタログがあるが、記事を読み手と検索に届ける面 (検索での題と説明文・見出し・画像の代替文・日付・AI で作った文の開示・人を第一にした内容)、Web での読まれ方 (流し読み・結論を先に)、出典と所感の扱い (報道の倫理の規範) の出典つきの項目が無い。端末ローカルの対象 (別の組織向けの記事の skill を持つ) とこのリポジトリの間で、出典つきの項目を互いに反映していない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "conformant のカタログ .claude/skills/_shared/best-practices/general/blog-article.json を index.json に登録し、`python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <取得した本文の置き場>` が exit 0。出典は公式の提供元・標準・公的機関・確立した共同体の指針・倫理綱領に限り、各項目は逐語の引用を持つ。doc-practices・japanese-writing に既にある項目は写さない",
+        "別エージェントの審査で、引用が出典の本文にあり、項目の statement が引用を超えて主張していないことを確かめ、Blocker・Major が 0",
+        "blog-article-rules.json の各 BA に、根拠になるカタログの項目 ID (あれば) を evidence で引き、出典の無い BA は運用者の経験と分かる形のまま残す。カタログにあって BA に無い面は、BA に足すか、足さない理由を note に書く。readable-tech-docs の今の content_hash に review-skill の PASS の記録がある",
+        "計画を書き、端末ローカルの対象に触れる前に、このリポジトリの確かめ (カタログの検査・skill の gate・文書の衛生・CLAUDE.md と AGENTS.md の決まりとの矛盾の確認) を置き、計画が別エージェントの審査 (review-gate の harness-plan) で PASS してから対象に触れる (KH-0023)",
+        "端末ローカルの対象のうち記事の skill を持つものへ、カタログと readable-tech-docs の変更を反映し (対象側の 1 行の違いを上書きしない)、対象の記事の決まりで出典つきの項目が当てはまる所に項目 ID を引く。対象から新しく取り込む決まりがあれば BA に足す。`local_propagation.py record` の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-165",
+        ".claude/skills/_shared/compliance-status.json#CR-82",
+        ".claude/skills/_shared/compliance-status.json#CR-149",
+        ".claude/skills/_shared/compliance-status.json#CR-102"
+      ],
+      "requests": [
+        {
+          "at": "2026-12-10",
+          "text": "blog kizi wo saitekikasuru tameno nouhau ya sinnyou dekiru soudata so0sukarano jouhou wo atumebe te besuto purekaluitesu oto tosite hozisite. sougoni kanngennsiatte hoii for 〈組織名〉 to douzini"
+        }
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 119,
+      "note": "2026-12-10 起票（session 53e53299）。CR-165 の段 2 (字数を数えるスクリプト) は直した設計の再審査の前で止めてあり、この課題を先に進める (利用者の新しい依頼)。端末ローカルの対象は git の追跡の外にあるので、対象では commit・push をしない。"
     }
   ],
   "audit_log": [

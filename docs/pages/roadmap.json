@@ -1177,6 +1177,15 @@
               "6",
               "",
               "<code>CR-156</code>"
+            ],
+            [
+              "119",
+              "<code>CR-166</code>",
+              "ブログ記事を最適化する出典つきのベストプラクティスのカタログを作り、記事の決まり（readable-tech-docs の blog-article-rules.json）から引き、端末ローカルの対象と互いに反映する",
+              "<code>P2</code>",
+              "7",
+              "<code>CR-165</code>",
+              "<code>CR-82</code>・<code>CR-149</code>"
             ]
           ]
         },
