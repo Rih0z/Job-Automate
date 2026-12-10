@@ -1,11 +1,11 @@
 ---
 name: architecture-diagram-docs
 description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャートと、記事・報告書の文書全体の読みやすさ（readable-tech-docs）。"
-allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*) Bash(claude -p --restricted --safe-mode --strict-mcp-config --tools Read *) Bash(mktemp -d)
+allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*) Bash(mktemp -d)
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.9.3"
+  version: "2.10.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -108,15 +108,20 @@ metadata:
 
 1. 機械の検査: `python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py <html ...> --root <repo のルート>`。E1 外部の読み込み・E2 svg の title と desc・E3 diagram-sources の実在と追跡・E4 タブの対応・E5 viewport と dark mode・E6 page の title・E7 図ごとの問い・E8 page の種類と実装の段（`data-impl` の path・commit・行数・箱への表示）・E9 雛形の置き場所の文字の残り・E10 読み手テストの記録・E11 図の種類の属性（種類の値・節点の id と role・線の行き先とラベル）・E12 フローチャートの判断の線（2 本以上・ラベルが違う）・E13 データフロー図の線の端（片方は処理）・E14 状態遷移図の開始の状態・E15 シーケンス図の順の番号（E11〜E15 は `data-diagram-type` を持つ svg だけ）、警告 W1 量の無い語・W2 diagram-sources の commit の欠け・W3 データフロー図の処理と置き場の入出力の欠け・W4 フローチャートの開始・終了の欠け。終了コードは 0 = 誤りなし（W は合否に影響しない）、1 = 要修正（引数の file が無い・UTF-8 でない時も 1 で、「NG <引数>:」の後の理由で見分ける）、2 = 引数・設定の誤り・想定外の例外（stderr に 1 行）。外れたら直して再実行する。出典をまだ書いていない下書きは `--no-sources` で E3 と実在の照合を外す（確定前には外さずに通す）。雛形そのものは `--template --no-sources` で検査する。E7〜E10 は形の必要条件で、通っても実装が読める図とは限らない（合否は 3）。
 2. ブラウザ（Playwright 等）で開き、各タブを表示して SVG の文字のはみ出し、dark、幅 390px で page が横にはみ出さないことを確かめ、目で見る（線と箱の重なり・矢印の向き）。測り方は [references/browser-check.md](references/browser-check.md)。
-3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。読み手の起動は次のとおり。frontmatter の allowed-tools の事前承認は、許可の確認を省くだけで制限ではない（末尾の `*` のため、`--add-dir` を付けた起動や `--tools` に Read 以外を足した起動も通る）。読み手が写し以外を読めないことは、4. の起動の出力の確かめで担保する。
+3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。読み手の起動は次のとおり。`claude -p` の起動は frontmatter の allowed-tools で事前承認しない（手順どおり repo の外をカレントにすると `cd <dir> && claude -p …` になり、Claude Code は `&&` の各部分を別々に照合し、作業ディレクトリの外への `cd` が許可を求めるので、事前承認は効かない。効くのは誤って repo をカレントにした単独の起動だけで、誤った起動だけを無確認で通してしまうため）。読み手が写し以外を読むことは手順では防げないので、8-3 の 4. で起動の出力を確かめ、外れた回を見つけてやり直す。
    1. 一時ディレクトリを作る: リポジトリの外（OS の一時フォルダの下など。対象の repo を親に持たない場所）に `mktemp -d` で空のディレクトリを作る。
    2. 写しを置く: 渡す物（caption を隠した screenshot と、補助の `--dump-text` の出力）と問いのファイルの写しだけを置く（正答は置かない）。写すコマンドは事前承認に入れていないので、毎回の許可で行う（置き先を誤ると repo の外の任意の場所へ写せてしまうため）。
-   3. 起動する: そのディレクトリをカレントにして（事前承認が効くのは `claude -p --restricted …` で始まる単独のコマンドだけ。Claude Code の Bash のツールでは作業ディレクトリの外へ移った `cd` が次の呼び出しに残らないので、`cd <dir> && claude -p …` の複合コマンドになり、事前承認に当たらず毎回の許可になる）`claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose "<起動文>"`。起動文の例: 「このディレクトリの questions.md と、図の写し（panel-1.png など、置いた file の名前を全部書く）だけを読む。ほかの file は読まない。各問いに、図から読めることで答える。問いが聞いていることを推測で補った所、図から分からない所は、その問いの答えの中に「推測」「分からない」と書く。問いの外で気づいた分からない所は、最後の「問いの外」の節にだけ書く。」
-   4. 読み込まれた物を確かめる: 起動の出力（stream-json の init の行の tools・skills と、tool_use で読んだ file）から、読み込まれた指示を記録に書く。組み込みの skill は一覧に出ても問題にしない。init の行の tools が Read だけでない回（`--tools` に Read 以外を足した回など）、起動の引数に `--add-dir` を付けた回（読める範囲が一時ディレクトリの外へ広がる）、repo・利用者の CLAUDE.md や skill が読み込まれた回、写し以外の file を読んだ回はやり直す。
+   3. 起動する: そのディレクトリをカレントにして（Claude Code の Bash のツールでは作業ディレクトリの外へ移った `cd` が次の呼び出しに残らないので、`cd <dir> && claude -p …` の 1 行にし、毎回の許可で行う）`claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose "<起動文>"`。起動文の例: 「このディレクトリの questions.md と、図の写し（panel-1.png など、置いた file の名前を全部書く）だけを読む。ほかの file は読まない。各問いに、図から読めることで答える。問いが聞いていることを推測で補った所、図から分からない所は、その問いの答えの中に「推測」「分からない」と書く。問いの外で気づいた分からない所は、最後の「問いの外」の節にだけ書く。」
+   4. 読み込まれた物を確かめる: 起動の出力（stream-json の init の行の tools・skills と、tool_use で読んだ file）から、読み込まれた指示を記録に書く。組み込みの skill は一覧に出ても問題にしない。次のどれかに当たる回はやり直す。
+      - init の行の cwd が 1. で作ったディレクトリでない回。比べる前に両方の path を同じ形にそろえ、そろえた後の path を記録に書く（Windows の Git Bash では `mktemp -d` が `/tmp/…` を返し、`cygpath -w` だけでは 8.3 の短い名前になるので `cygpath -w -l` で長い名前にする。他の OS では `realpath` で実体の path にする。macOS の `/var/folders/…` は `/private/var/…` へのリンク）。`--safe-mode` では CLAUDE.md が読み込まれないので、repo の下で起動した誤りはこの cwd と、写し以外の file を読んだかでしか見つからないことがある。
+      - init の行の tools が Read だけでない回。
+      - 実際に打った 1 行が、置き場所の字（`<dir>` と `"<起動文>"`）を埋める以外で 3. の 1 行と違う回。オプションとその値を足した・外した・変えた回のほか、前置きの環境変数・標準入力のパイプ・リダイレクトを足した回も入る（`--add-dir`・`--append-system-prompt`・`--settings`・`CLAUDE_CONFIG_DIR=…`・`cat x |` など。読める範囲や読み手の文脈が変わる）。
+      - repo・利用者の CLAUDE.md や skill が読み込まれた回。
+      - 写し以外の file を読んだ回。
    5. 照らす: 問いが聞いていることについて「推測」「分からない」と書いた答えは、値が合っていても外れにする（「問いの外」の節は合否に入れず所見に残す。範囲は照合役が決める。readable-tech-docs の手順 6(a)-4 と同じ）。`claude -p` が起動しない・認証に失敗する・途中で止まった回は未完了として記録し（原因の出力の 1 行を残す）、合格にしない。
    6. 一時ディレクトリを消す: 合否にかかわらず、終わったら消す。消すコマンドも事前承認に入れていないので、消す前に path が 1. で作った場所かを確かめてから、毎回の許可で行う。
    7. 記録して直す: 問い・答え・照らした結果を読み手テストの記録（E10。置き場は「前提」の節）に書き、答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
-   8. 記録の置き場と中身: 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、読み込まれた指示、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
+   8. 記録の置き場と中身: 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、起動したコマンドの原文、init の行の cwd（そろえた後の形）、読み込まれた指示、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
 4. 事実の照合: 図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントに任せる。
 5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点のうち DOC-01〜151 を全部判定させる（DOC-152〜160 は readable-tech-docs の文書にだけ当てる観点の組で、図の page と概要文書には当てない。JSON の `must_pass_rule`）。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
 6. 大きな図を足す・作り直す時は、図の段階で依頼者に見せて確かめてから、説明文や配置に進む。
@@ -188,7 +193,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 | E7〜E10 | 「1.x からの移行」の表のとおりに足す |
 | E11 | `data-diagram-type` の値・`data-node` の重複・`data-role` の値を、手順 6 の属性の決まりに合わせる。線の `data-from`・`data-to` を同じ svg の節点の id にし、`data-label` に線の意味を書く |
 | E12〜E15 | 判断から 2 本以上の、ラベルの違う線を出す（E12）。データフロー図の線は片方を処理にする（E13）。状態遷移図に開始の状態（`initial`）を置く（E14）。シーケンス図の線に 1 から一意の `data-order` を付ける（E15） |
-| 読み手テストで repo の CLAUDE.md・skill が読み込まれた | 一時ディレクトリが対象の repo の下にある。repo の外に作り直し、写しだけを置いてやり直す（手順 8-3） |
+| 読み手テストで init の行の cwd が一時ディレクトリでない・写し以外の file を読んだ・repo の CLAUDE.md や skill が読み込まれた | 一時ディレクトリが対象の repo の下にあるか、repo をカレントにして起動した。`--safe-mode` では CLAUDE.md が読み込まれないので、前の 2 つでしか出ないことがある。repo の外に作り直し、写しだけを置いてやり直す（手順 8-3 の 4.） |
 | W3・W4 | 流れが別の図にある・流れの断片なら、図の中かキャプションでそう書く（合否に影響しない） |
 | exit 2「設定の誤り: diagram-check.json: <キー>: …」 | 設定の該当のキーを「設定」の節の形に直す |
 | exit 2「引数の誤り」 | `--root` に repo のルートの directory を渡す |
