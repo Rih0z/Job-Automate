@@ -453,6 +453,25 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0028",
+      "added": "2026-12-10",
+      "source": "user",
+      "statement": "作業（イテレーション）を終える時に、その作業で起票した課題ごとに、長期計画（課題の順番の正本。このリポジトリでは docs/pages/roadmap.json）の足した時の位置のままでよいか、先に解くべきかを基準（他の課題を止めている・運用の前提を壊している・状態のずれや共通の試験の失敗）で見直して動かすものは正本を直し、作業の結果で正本が実態とずれたら直し、完了報告に課題ごとの結果を 1 行で書く（起票が無ければ「起票なし」）。",
+      "why": "利用者の指示（2026-12-10。原文は「sagyou owattara tyoukiteki keikakuwo kouinnsite, atarasiku kihyou sita mono ga yuusenntekini kaiketusubekimonoka kentousuru nomoirete」「job automate nimo kono sikumiha irete」。端末ローカルの対象で入れた仕組みを、このリポジトリにも入れる依頼）。LLM が補った理由: 新しく起票した課題は足した時の位置に置かれたままで、先に解くべきかを見直す時機が決まっておらず、運用を止める課題が後ろに残りうる。",
+      "reflect_to": [
+        {
+          "path": ".claude/skills/issue-lifecycle-tracking/SKILL.md",
+          "must_contain": "KH-0028"
+        },
+        {
+          "path": ".claude/skills/issue-lifecycle-tracking/SKILL.md",
+          "must_contain": "長期計画と新しい issue の位置を見直す"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }

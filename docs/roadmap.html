@@ -93,7 +93,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </section>
 <section id="sec-s6" data-portal-subpanel>
 <h3>この計画の更新</h3>
-<ul><li>課題を足した時は、この表に行を足して順位を決め、その課題に <code>plan</code> と <code>plan_rank</code> を書く。順位を入れ替えた時は、ずれた課題の <code>plan_rank</code> もすべて直す。</li><li>課題が終わったら、表から行を消し、残りの順位を詰める。</li><li>工程を 1 つ終えるたびに、順位の決め方に照らして表を見直す。</li><li>この表と台帳の <code>plan_rank</code> が食い違っていないかは、まだ機械では確かめていない（照合の script を作るかは <code>CR-77</code> で決める）。</li></ul>
+<ul><li>課題を足した時は、この表に行を足して順位を決め、その課題に <code>plan</code> と <code>plan_rank</code> を書く。順位を入れ替えた時は、ずれた課題の <code>plan_rank</code> もすべて直す。</li><li>課題が終わったら、表から行を消し、残りの順位を詰める。</li><li>工程を 1 つ終えるたびに、順位の決め方に照らして表を見直す。</li><li>作業を 1 つ終えるたびに、その作業で足した課題ごとに、足した時の位置（順位の決め方で決めた位置）のままでよいかを、issue-lifecycle-tracking <a href="index.html#g-34b33e00b1">skill</a> の「作業の完了時に、長期計画と新しい issue の位置を見直す」の基準で見直す。この表での当て方: 他の課題を止めているもの → 止めている課題の直前、運用の前提（commit・push・hook・この表の検査）を壊しているもの → 工程 1 の先頭、表や台帳の状態が実物とずれている・共通の試験が落ちたままのもの → 工程 1 の末尾、どれにも当たらないもの → 足した時の位置のまま。動かしたら <code>plan_rank</code> を直し、当たった基準を台帳の note に書く。作業の結果でこの表が実態とずれた時（終えた課題の行が残る・依存や工程の記述が変わった）も直す。完了報告には、足した課題ごとに見直しの結果を 1 行で書く（足していなければ「起票なし」）。利用者の判断を待つ課題は自分で上げず、上げるかを完了報告で聞く。</li><li>この表と台帳の <code>plan_rank</code> が食い違っていないかは、まだ機械では確かめていない（照合の script を作るかは <code>CR-77</code> で決める）。</li></ul>
 </section>
 </section>
 <section id="tab-glossary" data-portal-panel>
