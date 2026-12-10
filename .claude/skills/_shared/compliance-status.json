@@ -4356,7 +4356,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 119,
-      "note": "2026-12-10 起票（session 53e53299）。CR-165 の段 2 (字数を数えるスクリプト) は直した設計の再審査の前で止めてあり、この課題を先に進める (利用者の新しい依頼)。端末ローカルの対象は git の追跡の外にあるので、対象では commit・push をしない。"
+      "note": "2026-12-10 起票（session 53e53299）。CR-165 の段 2 (字数を数えるスクリプト) は直した設計の再審査の前で止めてあり、この課題を先に進める (利用者の新しい依頼)。端末ローカルの対象は git の追跡の外にあるので、対象では commit・push をしない。 2026-12-10 段 2 完了: カタログ .claude/skills/_shared/best-practices/general/blog-article.json（出典 11 件 = Google Search Central 8 件〈official-vendor〉・GOV.UK 3 件〈community-guide、acceptance 1 の公的機関〉、項目 14 件）を index.json に conformant で登録。check --sources-dir で 11 本文を照合して exit 0。別エージェントの審査は 3 回目で PASS（Blocker・Major 0）。Nielsen Norman Group の記事は acceptance 1 の区分の外（民間の記事・license 未確認）と審査役が判定したので外した。SPJ の倫理綱領は取得が 403 で使わない。WCAG と、doc-practices・japanese-writing と重なる項目（リンクの選び方・文書を短く保つ・題の固有さ・図の題）は写さず、各項目の rationale に重なる id を書いた。計画（.tmp の cr166-plan.md）は harness-plan の審査 rev.3 で PASS 85。端末ローカルの対象のうち、git のルートの対象は stop-ai-slop-jp を選んでいないため、readable-tech-docs を最新に揃えるかは利用者の判断待ち。次は段 3（BA に catalog_refs を足す）。"
     }
   ],
   "audit_log": [

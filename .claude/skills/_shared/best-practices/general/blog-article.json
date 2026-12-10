@@ -1,0 +1,441 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "blog-article",
+  "title": "ブログ記事を読み手と検索に届ける (人を第一にした内容・題と説明文・書き手と作り方の開示・日付と更新・画像の置き場所)",
+  "sources": [
+    {
+      "id": "google-helpful-content",
+      "title": "Creating helpful, reliable, people-first content",
+      "publisher": "Google Search Central",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "sha256": "4ec57d8ad1ec2a3974c8ff749ec72959996bd75e65c1ffb8a9c0317b06d08891"
+    },
+    {
+      "id": "google-ai-content",
+      "title": "Google Search's guidance about AI-generated content",
+      "publisher": "Google Search Central Blog",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/blog/2023/02/google-search-and-ai-content",
+      "sha256": "60ce03cac4520cbcc0b4cddd75d96c5d017ed9d455fd7d1cf491b8731dcd1972"
+    },
+    {
+      "id": "google-spam-policies",
+      "title": "Spam policies for Google web search",
+      "publisher": "Google Search Central",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies",
+      "sha256": "a0a1f388b96db97cfb93b66f91bd0d78508149f321f60d9ccc705f262e4daedd"
+    },
+    {
+      "id": "google-title-links",
+      "title": "Influencing title links in Google Search",
+      "publisher": "Google Search Central",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/docs/appearance/title-link",
+      "sha256": "928823806608625fcd3f59c8548c9d4bcc5dfe68eb71a1b09e4d3f1da2803b4a"
+    },
+    {
+      "id": "google-snippets",
+      "title": "Control your snippets in search results",
+      "publisher": "Google Search Central",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/docs/appearance/snippet",
+      "sha256": "2516696f10b4dcc69de86b12cb1b3e74824259a2b5ce39a5a4f3d6d7011037e3"
+    },
+    {
+      "id": "google-images",
+      "title": "Google image SEO best practices",
+      "publisher": "Google Search Central",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/docs/appearance/google-images",
+      "sha256": "b8ba32ac951a2611c805cc47f69ee50316dab13a528492d497eafdddf40d2a43"
+    },
+    {
+      "id": "google-byline-dates",
+      "title": "Influence your byline dates in Google Search",
+      "publisher": "Google Search Central",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://developers.google.com/search/docs/appearance/publication-dates",
+      "sha256": "6458b68cc2ff4523b6cd8acec4de80b17e0f75c171978914c6a49c7d95cc0165"
+    },
+    {
+      "id": "govuk-clear-titles",
+      "title": "Write clear titles (Writing to GOV.UK standards)",
+      "publisher": "Government Digital Service (GOV.UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-titles/",
+      "sha256": "6dd18df714f55835f28ea7f9dd8e59009bd856f8f085b14e55cf83a6c5b2e378"
+    },
+    {
+      "id": "govuk-summaries",
+      "title": "Write clear summaries (Writing to GOV.UK standards)",
+      "publisher": "Government Digital Service (GOV.UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/",
+      "sha256": "b0ab1364a5f607188530180f5bcf3a429c450924efba07b03006db3525afe9cc"
+    },
+    {
+      "id": "govuk-clear-structure",
+      "title": "Create a clear structure for your content (Writing to GOV.UK standards)",
+      "publisher": "Government Digital Service (GOV.UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/",
+      "sha256": "e2c7ca751ecead1060593c750a517056f492f4468db4c2551788e785b0b4ec81"
+    },
+    {
+      "id": "govuk-change-notes",
+      "title": "Write change notes (Writing to GOV.UK standards)",
+      "publisher": "Government Digital Service (GOV.UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/change-notes/",
+      "sha256": "a950b1dea1c03409d46bd797b52348e392edd919facd088da147efd3c6ce59e7"
+    }
+  ],
+  "practices": [
+    {
+      "id": "blog-article.original-value-not-summary",
+      "title": "他の出典の要約で終わらせず、独自の情報・分析を足す",
+      "statement": "記事は、独自の情報・報告・調査・分析を持ち、他の出典に拠る時も写したり書き直したりするだけにせず、価値を足す。",
+      "check": "記事として、出典の言い換えでない独自の情報 (自分の測定・経験・分析・比較) を持つか。記事全体が出典の内容を並べただけになっていないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Content and quality questions",
+          "quote": "Does the content provide original information, reporting, research, or analysis?",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Content and quality questions",
+          "quote": "If the content draws on other sources, does it avoid simply copying or rewriting those sources, and instead provide substantial additional value and originality?",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "出典は検索で評価される内容の自己点検の問いとして書く。記事の決まりでは、一次情報の中身を書き写さず答えと案内にする規則 (BA-04) がこれに当たる。"
+    },
+    {
+      "id": "blog-article.first-hand-experience",
+      "title": "実際に使った・行った経験から書いたことが分かるようにする",
+      "statement": "製品やサービスを実際に使った・場所に行ったなど、直接の経験と知識の深さが記事から分かるようにする。",
+      "check": "経験に基づく主張が、実際に使った・行ったことから書かれていると記事から分かるか。経験していないことを経験したように書いていないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Focus on people-first content",
+          "quote": "Does your content clearly demonstrate first-hand expertise and a depth of knowledge (for example, expertise that comes from having actually used a product or service, or visiting a place)?",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "記事の決まりでは、本人から得た情報だけで書く (BA-10) と、記事に載せた実行で確かめられる内容に限る (BA-07) が、この経験の示し方を偽らないための規則になる。"
+    },
+    {
+      "id": "blog-article.clear-sourcing-and-author",
+      "title": "出典と書き手の背景を示す",
+      "statement": "読み手が信頼できるように、出典を明示し、書き手の専門性と、書き手やサイトの背景 (書き手の紹介のページなど) を示す。",
+      "check": "事実の主張に出典があり、書き手の名前と背景を読み手がたどれるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Expertise questions",
+          "quote": "Does the content present information in a way that makes you want to trust it, such as clear sourcing, evidence of the expertise involved, background about the author or the site that publishes it",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "記事の決まりの全当事者の一次情報 (BA-13) と参考文献の URL と確認日 (BA-24) が出典の側、所感の帰属 (BA-11) が書き手の側に当たる。"
+    },
+    {
+      "id": "blog-article.byline-where-expected",
+      "title": "読み手が「誰が書いたか」を気にする記事には、正確な書き手の名前を付けることを考える",
+      "statement": "読み手が誰が書いたかを知りたいと思う記事には、正確な書き手の名前 (byline) を付けることを考え、名前から書き手の情報へたどれるようにする。偽りの書き手の情報は使わない。",
+      "check": "記事に書き手の名前があり、それが実際の書き手と一致するか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-ai-content",
+          "locator": "Should I add author bylines to all my content?",
+          "quote": "You should consider having accurate author bylines when readers would reasonably expect it, such as to any content where someone might think, \"Who wrote this?\"",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Who (created the content)",
+          "quote": "Do bylines lead to further information about the author or authors involved, giving background about them and the areas they write about?",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Who (created the content)",
+          "quote": "We strongly encourage adding accurate authorship information, such as bylines to content where readers might expect it.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Who (created the content)",
+          "quote": "However, avoid using deceptive authorship information.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "組織名義の記事でも、所感が誰のものかを示す規則 (BA-11) と合わせて当てる。"
+    },
+    {
+      "id": "blog-article.disclose-how-created",
+      "title": "AI や自動化で作った時は、読み手が作り方を気にする所で開示することを考える",
+      "statement": "読み手が「どうやって作ったのか」と思う内容には、AI や自動化を使ったことの開示を、読み手が当然に期待する所で付けることを考える。",
+      "check": "AI で書いた・分析した部分が、読み手に分かる形で示されているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-ai-content",
+          "locator": "Should I add AI or automation disclosures to my content?",
+          "quote": "AI or automation disclosures are useful for content where someone might think \"How was this created?\". Consider adding these when it would be reasonably expected.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "記事の決まりでは、AI の考察と著者の考察を囲みで分ける規則 (BA-12) が、考察の単位での開示に当たる。"
+    },
+    {
+      "id": "blog-article.no-scaled-unoriginal",
+      "title": "検索の順位のために、独自の価値の無い記事を量産しない",
+      "statement": "AI を含む自動化で、検索の順位を操作することを主な目的に、独自の価値の無い記事を大量に作らない。",
+      "check": "記事を作る動機が読み手の問いに答えることで、同じ型の中身の薄い記事を数だけ増やしていないか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "google-ai-content",
+          "locator": "How automation can create helpful content",
+          "quote": "Using automation—including AI—to generate content with the primary purpose of manipulating ranking in search results is a violation of our spam policies",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-spam-policies",
+          "locator": "Scaled content abuse",
+          "quote": "Scaled content abuse is when many pages are generated for the primary purpose of manipulating search rankings and not helping users.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "記事を AI に丸投げせず書き手が理解して作る規則 (BA-01) と、1 記事 1 問いで分ける規則 (BA-02・BA-03) は、分けた各回がそれぞれ独立の問いに答える時だけ量産にならない。中身を薄めて回数を増やすための分割はこの項目に反する。"
+    },
+    {
+      "id": "blog-article.title-descriptive-not-exaggerated",
+      "title": "題で誇張や驚かせる言い方をしない",
+      "statement": "記事の題と主な見出しで、誇張したり驚かせたりする言い方をしない。題が中身の要約であることは、既存の項目 (下の rationale) に任せる。",
+      "check": "題と主な見出しに、本文で裏付けていない最上級や煽りの語が無いか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-helpful-content",
+          "locator": "Content and quality questions",
+          "quote": "Does the main heading or page title avoid exaggerating or being shocking in nature?",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "題と見出しを中身の言葉にすることは doc-practices の DOC-101 (題は主目的で書く)・DOC-08 (見出しは中身を述べる) と japanese-writing.title-states-subject-and-nature (標題は主題と性格を示す) にあり、ここでは足さない。この項目が足すのは、誇張・驚かせる言い方の禁止だけ。記事の決まりの誇張の釣り合い (BA-25) は、題のつかみの適度な強調を許すが、根拠の無い最上級を避ける点でこの項目と同じ向きになる。"
+    },
+    {
+      "id": "blog-article.title-concise-no-stuffing",
+      "title": "題に同じ語を詰め込まない",
+      "statement": "題 (title 要素) に、同じ語句の繰り返し (キーワードの詰め込み) を入れない。少数の説明の語は役に立つことがある。",
+      "check": "題に同じ語が 2 回以上出ていないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-title-links",
+          "locator": "Best practices for influencing title links",
+          "quote": "It's sometimes helpful to have a few descriptive terms in the <title> element, but there's no reason to have the same words or phrases appear multiple times.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "題を頁ごとに固有にすることは doc-practices の DOC-101、題の長さは下の title-length にあり、この項目は語の詰め込みの禁止だけを受け持つ。連載にした記事 (BA-03) は、シリーズ名を全回で共有するので、シリーズ名を題に重ねて詰め込みにならないよう、回ごとの中身の語を選ぶ。"
+    },
+    {
+      "id": "blog-article.title-length",
+      "title": "題はできるだけ短くする",
+      "statement": "題はできるだけ短くする。ある公的機関の基準では空白を含め 65 文字以下を目安とし、検索の結果では長い題が端末の幅に合わせて途中で切られる。",
+      "check": "題の長さを数え、運用者の目安を超えていないか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "google-title-links",
+          "locator": "Best practices for influencing title links",
+          "quote": "Write descriptive and concise text for your <title> elements.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-clear-titles",
+          "locator": "Keep your title short, where possible",
+          "quote": "Your title should be 65 characters or less (including spaces).",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-title-links",
+          "locator": "Best practices for influencing title links",
+          "quote": "While there's no limit on how long a <title> element can be, the title link is truncated in Google Search results as needed, typically to fit the device width.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "65 は英語の文字数で、日本語の題にそのまま当てられない (検索の結果で切られる幅は文字の幅と端末で決まる)。日本語の目安の値は運用者が決める (adaptation)。"
+    },
+    {
+      "id": "blog-article.unique-summary",
+      "title": "検索の結果に出る説明文は、記事ごとに固有にし、要点を先頭に置く",
+      "statement": "記事の説明文 (meta description や記事の要約の欄) は記事ごとに固有にし、その記事の中身を正確に表し、要点を最初の部分に置く。",
+      "check": "説明文が他の記事と同じ定型になっていないか。最初の 1 文で記事が何に答えるか分かるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-snippets",
+          "locator": "Create unique descriptions for each page on your site",
+          "quote": "Identical or similar descriptions on every page of a site aren't helpful when individual pages appear in search results.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-snippets",
+          "locator": "Create unique descriptions for each page on your site",
+          "quote": "Wherever possible, create descriptions that accurately describe the specific page.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-summaries",
+          "locator": "Avoid redundant introductory words",
+          "quote": "Do not mention the content type in the summary.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-summaries",
+          "locator": "Keep your summary short",
+          "quote": "If your summary is longer, make sure you cover the main point of the page in the first 160 characters.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "記事の本文の先頭の要約 (readable-tech-docs の手順 3) とは別に、検索の結果と一覧に出る短い説明文のこと。160 は英語の文字数で、日本語の目安は運用者が決める。「この記事では〜を紹介します」のような種類の言及を避ける点は、日本語でもそのまま当てられる。"
+    },
+    {
+      "id": "blog-article.headings-not-questions",
+      "title": "問いの形の見出しを避ける",
+      "statement": "問いの形の見出しは要点を前に置きにくいので避ける。",
+      "check": "問いの形の見出しが無いか。使う時は、節の最初の文が答えになっているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "govuk-clear-structure",
+          "locator": "Break up the text with headings",
+          "quote": "be questions – they’re hard to frontload and users want answers, not questions",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "見出しを中身の言葉にし汎用の見出しを避けることは doc-practices の DOC-08 と japanese-writing.headings-carry-the-argument にあり、ここでは足さない。この項目が足すのは問いの形の見出しを避けることだけ。記事の決まり BA-04 は、問いの形の見出しの節の先頭の 1〜2 文を答えにすることを確かめる (問いの見出しを使う場合の確かめとして読める)。GOV.UK は問いの見出しを避けるとするので、避けるのを既定にし、使う時は BA-04 の確かめを当てる。"
+    },
+    {
+      "id": "blog-article.visible-labeled-dates",
+      "title": "公開日と更新日を、ラベルを付けて目に見える所に書く",
+      "statement": "記事に読み手から見える日付を目立つ所に置き、「公開」「最終更新」のようなラベルを付ける。",
+      "check": "記事の目立つ所に、公開日と (更新した時は) 最終更新日がラベルつきで見えるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-byline-dates",
+          "locator": "How to provide date information to Google",
+          "quote": "Add a user-visible date to the page and feature it prominently.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-byline-dates",
+          "locator": "How to provide date information to Google",
+          "quote": "Label your dates appropriately with text like \"Publish\" or \"Last updated\".",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "記事の決まりの検証結果の版と確認日 (BA-08) と、速報の日時 (BA-21) は、本文の中の事実の時点。この項目は記事そのものの公開と更新の時点を扱う。"
+    },
+    {
+      "id": "blog-article.specific-change-notes",
+      "title": "公開した記事を直したら、何をどこで変えたかを具体的に書く",
+      "statement": "公開した記事を、読み手の行動や知識に関わる形で直した時は、何が変わり、どこを変えたかを具体的に書き、「更新しました」だけで終えない。誤字や体裁の直しには要らない。",
+      "check": "更新の記録 (追記・訂正の欄) が、変えた中身と場所を文で書いているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "govuk-change-notes",
+          "locator": "Write clear change notes",
+          "quote": "Do not say the page has been updated without saying what has changed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-change-notes",
+          "locator": "Write change notes",
+          "quote": "added new information that means a user has to do something differently or know something new",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "続報の見出しを中身で書く規則 (BA-21) と、連載の案内を全回で直す規則 (BA-03) を、更新の記録の書き方で補う。"
+    },
+    {
+      "id": "blog-article.images-near-relevant-text",
+      "title": "画像は関係する本文の近くの、主題に関係するページに置く",
+      "statement": "画像は、関係する本文の近くの、画像の主題に関係するページに置く。",
+      "check": "図や画像が、それを説明する段落の直前か直後にあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-images",
+          "locator": "Use descriptive filenames, titles, and alt text",
+          "quote": "Wherever possible, make sure images are placed near relevant text and on pages that are relevant to the image subject matter.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "代替文の書き方は doc-practices の DOC-27・DOC-141、図の題とキャプションは DOC-22・DOC-19 と japanese-writing.figures-need-titles にあり、ここでは足さない。この項目が足すのは、記事の中での画像の置き場所だけ。"
+    }
+  ],
+  "ext": {
+    "related_catalogs": "Web の流し読み・結論を先に・文書を短く保つ・リンクの選び方と文字・代替文・題と見出しを中身の言葉にすること・題の固有さは architecture-diagram-docs の doc-practices (DOC-08・10・19・22・27・57・65・94・96・97・98・99・101・141・153) にあり、ここには写さない。日本語の文と標題・見出し・図表の標題の書き方は stop-ai-slop-jp の japanese-writing",
+    "used_by": ".claude/skills/readable-tech-docs/criteria/blog-article-rules.json の各規則の evidence"
+  }
+}

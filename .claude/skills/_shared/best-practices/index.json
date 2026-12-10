@@ -99,6 +99,14 @@
       "owner_skill": "review-chatbot-operation-design",
       "conformance": "migrating",
       "cr": "CR-82"
+    },
+    {
+      "id": "blog-article",
+      "path": ".claude/skills/_shared/best-practices/general/blog-article.json",
+      "domain": "blog-article",
+      "owner_skill": "readable-tech-docs",
+      "conformance": "conformant",
+      "cr": "CR-166"
     }
   ],
   "excluded": [
