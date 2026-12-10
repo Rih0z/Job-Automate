@@ -4214,7 +4214,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 116,
-      "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。T2 への反映（Job-Automate 92241a5 の原則 13 件）は T2 の index に staged のまま残っている。"
+      "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。T2 への反映（Job-Automate 92241a5 の原則 13 件）は T2 の index に staged のまま残っている。 2026-12-10 追記（session cc586238、discovery-log の drain）: local-targets の PreToolUse hook（KH-0013）も、Bash の文に対象のパスと push の語があるだけで止める（読むだけの grep のパターンでも止まり、対象のリポジトリの中の push も止まる）。対象への反映の push は、対象の中の worktree から本体の場所へ移って実行すると通った。直す時は、push 先が本リポジトリかどうかで判定するかを合わせて決める。"
     },
     {
       "id": "CR-162",
