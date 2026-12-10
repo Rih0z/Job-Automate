@@ -2894,7 +2894,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 87,
-      "note": "2026-12-04 に CR-106 の作業中に見つけた（discovery-log）。直す先は依頼文で、script の検査は今の形を保つ。 2026-12-10 discovery-log の drain で追加（session cc586238、別の session の記録 2026-12-09T04:00:00+09:00）: review-skill のレビュアーが principle_evidence の location に注記や範囲（例 SKILL.md:10（適用外…）、SKILL.md:1-15）を付けると append_skill_review_record.py が拒否する。固定の依頼文に location の形（パス:1 つの行番号）が書かれていない（.claude/skills/review-skill/criteria/skill-quality.json の reviewer_requirements と scripts/skill_review_lib.py:98）"
+      "note": "2026-12-04 に CR-106 の作業中に見つけた（discovery-log）。直す先は依頼文で、script の検査は今の形を保つ。 2026-12-10 discovery-log の drain で追加（session cc586238、別の session の記録 2026-12-09T04:00:00+09:00）: review-skill のレビュアーが principle_evidence の location に注記や範囲（例 SKILL.md:10（適用外…）、SKILL.md:1-15）を付けると append_skill_review_record.py が拒否する。固定の依頼文に location の形（パス:1 つの行番号）が書かれていない（.claude/skills/review-skill/criteria/skill-quality.json の reviewer_requirements と scripts/skill_review_lib.py:98） 2026-12-10（session abfc7ebf、前の session a5c3fbe0 の引継ぎから転記）: 再発の事例をもう 1 件。末尾の改行の後を数えた行番号（176 行目。実際は 175 行）が範囲外として拒否された。"
     },
     {
       "id": "CR-109",
