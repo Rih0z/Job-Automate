@@ -165,6 +165,23 @@ class TestLedger(Base):
             self.assertTrue(any(msg in p for p in R.validate_ledger(led, d)), (msg, R.validate_ledger(led, d)))
         self.assertTrue(any("無い" in p for p in R.validate_ledger(None, d)))
 
+    def test_skill_reflection_required_on_new_ledgers(self):
+        d = doc()
+        led = R.new_ledger(d)
+        self.assertTrue(led["skill_reflection_required"])
+        led["renders"][0]["kind"] = "baseline"
+        d["blocks"][4]["html"] = "直した本文。"
+        led["fixes"] = [self.fix()]
+        self.assertTrue(any("skill_reflection" in p for p in R.validate_ledger(led, d)))
+        led["fixes"] = [self.fix(skill_reflection="  ")]
+        self.assertTrue(any("skill_reflection" in p for p in R.validate_ledger(led, d)))  # 空白だけは不可
+        led["fixes"] = [self.fix(skill_reflection="stop-ai-slop-jp SKILL.md 規則 23 (EN-01)")]
+        self.assertFalse(any("skill_reflection" in p for p in R.validate_ledger(led, d)))
+        led["fixes"] = [self.fix()]
+        led["renders"][0]["fixes"] = ["F-001"]  # 生成済みの指摘には求めない
+        self.assertFalse(any("skill_reflection" in p for p in R.validate_ledger(led, d)))
+        self.assertNotIn("skill_reflection_required", R.new_ledger(d, kind="baseline"))
+
     def test_render_with_applied_fix_and_record(self):
         d = doc()
         led = R.new_ledger(d, kind="baseline")

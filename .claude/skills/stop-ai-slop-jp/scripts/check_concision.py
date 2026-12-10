@@ -4,7 +4,7 @@
 使い方:
   python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> [<file> ...] --mode tech|prose
 
-型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01 と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
+型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01・段落の中の同じ文末の連続 EN-01 と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
 出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
   <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
   最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。
@@ -39,6 +39,8 @@ BULLET = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+")
 PATTERN_KEYS = ("id", "regex", "fix", "basis", "modes", "hits", "misses")
 LENGTH_KEYS = ("id", "max_chars", "fix", "modes", "basis")
 REPEAT_KEYS = ("id", "max_sentences", "groups", "fix", "modes", "basis", "hits", "misses")
+QUOTED = re.compile(r"「[^「」\n]*」")  # 鉤括弧の中の発言は、文末の連続に数えない
+ENDING_KEYS = ("id", "groups", "fix", "modes", "basis", "hits", "misses")
 COMMA_KEYS = ("id", "max_commas", "fix", "modes", "basis", "hits", "misses")
 
 
@@ -99,6 +101,18 @@ def load_rules(path) -> dict:
                 g["_re"] = re.compile(g["regex"])
             except (re.error, KeyError):
                 raise RulesError("concision.json の repeat_rule の正規表現がコンパイルできない")
+    er = data.get("ending_rule")
+    if er is not None:
+        if not isinstance(er, dict) or any(k not in er for k in ENDING_KEYS) or not er["groups"] \
+                or not er["modes"] or any(m not in MODES for m in er["modes"]) or not er["hits"] or not er["misses"]:
+            raise RulesError("concision.json の ending_rule の形が違う (%s)" % ", ".join(ENDING_KEYS))
+        for g in er["groups"]:
+            try:
+                g["_re"] = re.compile(g["regex"])
+            except (re.error, KeyError):
+                raise RulesError("concision.json の ending_rule の正規表現がコンパイルできない")
+            if not isinstance(g.get("max_run"), int) or isinstance(g.get("max_run"), bool) or g["max_run"] < 1:
+                raise RulesError("concision.json の ending_rule の max_run が 1 以上の整数でない")
     return data
 
 
@@ -193,6 +207,21 @@ def find(text: str, rules: dict, mode: str):
             for no, sent in hits[rr["max_sentences"]:]:
                 frag = "「%s…」(注意書き「%s」が %d 行目と重なる)" % (_clean(sent, 20), g["name"], hits[0][0])
                 found.append((no, rr["id"], frag, rr["fix"], rr["basis"]))
+    er = rules.get("ending_rule")
+    if er and mode in er["modes"]:
+        for g in er["groups"]:
+            run, prev = 0, None
+            for no, sent in sentences(QUOTED.sub("「」", text)):
+                tail = re.sub(r"(?:[（(][^（）()]*[）)]\s*)+$", "", sent.strip())
+                tail = re.sub(r"[」』）)\]…―\s]+$", "", tail)
+                if g["_re"].search(tail):
+                    run = run + 1 if prev == no else 1
+                    if run == g["max_run"] + 1:
+                        frag = "「%s…」(%sが %d 文続く)" % (_clean(sent, 20), g["name"], run)
+                        found.append((no, er["id"], frag, er["fix"], er["basis"]))
+                else:
+                    run = 0
+                prev = no
     found.sort(key=lambda f: f[0])
     return found
 

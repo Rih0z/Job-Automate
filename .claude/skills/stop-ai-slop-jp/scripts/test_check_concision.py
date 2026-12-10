@@ -42,8 +42,9 @@ def basis_problems(rules, repo_root):
     """concision.json の basis の形と実在を確かめる。(errors, skip_reason) を返す（設計 6 節）。"""
     errors, ids, jw_ids = [], [], []
     entries = list(rules.get("patterns", [])) + [rules.get("length_rule", {})]
-    if rules.get("comma_rule"):
-        entries.append(rules["comma_rule"])
+    for key in ("comma_rule", "repeat_rule", "ending_rule"):
+        if rules.get(key):
+            entries.append(rules[key])
     for e in entries:
         basis = e.get("basis") or []
         if not basis:
@@ -427,10 +428,15 @@ class ConcisionTest(unittest.TestCase):
                 ("max_commas が文字", dict(cr, max_commas="3")),
                 ("max_commas が負", dict(cr, max_commas=-1)),
                 ("modes が空", dict(cr, modes=[])))
-        for i, (name, bad) in enumerate(bads):
+        er = base["ending_rule"]
+        bads += (("ending の modes が空", "ending_rule", dict(er, modes=[])),
+                 ("ending の hits が空", "ending_rule", dict(er, hits=[])),
+                 ("ending の max_run が 0", "ending_rule", dict(er, groups=[dict(er["groups"][0], max_run=0)])))
+        bads = tuple(b if len(b) == 3 else (b[0], "comma_rule", b[1]) for b in bads)
+        for i, (name, key, bad) in enumerate(bads):
             with self.subTest(case=name):
                 d = dict(base)
-                d["comma_rule"] = bad
+                d[key] = bad
                 p = self.tmp / ("bad_%d.json" % i)
                 p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
                 with self.assertRaises(mod.RulesError):
@@ -456,7 +462,7 @@ class ConcisionTest(unittest.TestCase):
     def test_catalog_has_sources_and_verbatim_evidence(self):
         cat = json.loads((SKILL / "criteria" / "japanese-writing.json").read_text(encoding="utf-8"))
         sids = {s["id"] for s in cat["sources"]}
-        self.assertEqual(sids, {"bunka-koyoubun", "jtf-style-guide", "bunka-keigo", "bunka-yasashii"})
+        self.assertEqual(sids, {"bunka-koyoubun", "jtf-style-guide", "bunka-keigo", "bunka-yasashii", "nakamura-gendai-2023"})
         for s in cat["sources"]:
             self.assertTrue(s["url"].startswith("https://") and len(s["sha256"]) == 64, s["id"])
         for p in cat["practices"]:
@@ -539,6 +545,17 @@ class ConcisionTest(unittest.TestCase):
             self.assertEqual([f[1] for f in mod.find(text, rules, "tech") if f[1] == "RC-01"], ["RC-01"], text)
         for text in rr["misses"]:
             self.assertEqual([f for f in mod.find(text, rules, "tech") if f[1] == "RC-01"], [], text)
+
+    def test_repeated_endings_reported_once_per_run(self):
+        mod = self.module()
+        rules = mod.load_rules(RULES)
+        er = rules["ending_rule"]
+        for text in er["hits"]:
+            self.assertEqual([f[1] for f in mod.find(text, rules, "tech") if f[1] == "EN-01"], ["EN-01"], text)
+        for text in er["misses"]:
+            self.assertEqual([f for f in mod.find(text, rules, "tech") if f[1] == "EN-01"], [], text)
+        five = "確かめました。解析させました。使わせました。作らせました。行いました。"
+        self.assertEqual(len([f for f in mod.find(five, rules, "tech") if f[1] == "EN-01"]), 1)
 
 
 if __name__ == "__main__":

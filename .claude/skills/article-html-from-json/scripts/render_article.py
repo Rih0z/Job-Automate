@@ -227,8 +227,11 @@ def block_hashes(doc):
 
 def new_ledger(doc, kind="draft"):
     """kind = draft（新規。最初の render までは執筆中として変更を照合しない）/ baseline（既存の記事を取り込んだ時点）。"""
-    return {"schema": LED["schema_id"], "article": doc["meta"].get("output", ""), "fixes": [],
-            "renders": [{"at": now_iso(), "kind": kind, "block_hashes": block_hashes(doc), "fixes": []}]}
+    led = {"schema": LED["schema_id"], "article": doc["meta"].get("output", ""), "fixes": [],
+           "renders": [{"at": now_iso(), "kind": kind, "block_hashes": block_hashes(doc), "fixes": []}]}
+    if kind == "draft":  # 新しい台帳は、指摘ごとに決まりへの反映先を求める（取り込んだ既存の台帳には課さない）
+        led["skill_reflection_required"] = True
+    return led
 
 
 def validate_ledger(led, doc):
@@ -260,6 +263,8 @@ def validate_ledger(led, doc):
             if f.get("source_sync") not in ("done", "not-needed"):
                 out.append("%s: source_sync が done / not-needed でない" % w)
             tg = f.get("targets") or []
+            if led.get("skill_reflection_required") and fid not in done and not str(f.get("skill_reflection") or "").strip():
+                out.append("%s: skill_reflection が無い（同じ誤りを防ぐ決まりを入れた skill・検査の場所か、決まりにしない理由を 1 文で書く）" % w)
             if fid not in done:
                 covered |= set(tg)
                 bad = [t for t in tg if t not in set(cur) | set(last or {})]

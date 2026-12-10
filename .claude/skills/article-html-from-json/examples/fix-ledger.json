@@ -12,7 +12,8 @@
       ],
       "change": "s1-p に「月末の集計にかかる時間を半分にする」の例と、目的を 1 文で書く旨を追加",
       "applied": "2026-11-05",
-      "source_sync": "not-needed"
+      "source_sync": "not-needed",
+      "skill_reflection": "決まりにしない: 具体例を足す依頼で、同じ誤りを防ぐ書き方の規則ではない"
     },
     {
       "id": "F-002",

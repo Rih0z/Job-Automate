@@ -54,6 +54,19 @@
       "url": "https://www.bunka.go.jp/koho_hodo_oshirase/hodohappyo/pdf/92488301_03.pdf",
       "sha256": "f9ad77277a6bb06786fbf97c5db8ab44c4cb46bf124d868c48b841b97044859d",
       "note": "2020年8月。日本語が母語でない読み手に向けた書き方（ステップ1 日本人にわかりやすい文章、ステップ2 外国人にもわかりやすい文章）。出入国在留管理庁のサイトは自動取得を 403 で拒否するため、同じ文書を文化庁の公表ページ（https://www.bunka.go.jp/koho_hodo_oshirase/hodohappyo/92488301.html）の PDF から取得した。"
+    },
+    {
+      "id": "nakamura-gendai-2023",
+      "title": "日本語の足もとをおしゃれに! 美しい文章の結び方 (文章作法講座 第四講)",
+      "publisher": "中村明 (早稲田大学名誉教授)・講談社 現代ビジネス",
+      "authority": "article",
+      "retrieved_on": "2026-12-10",
+      "max_age_days": 1095,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://gendai.media/articles/-/115922",
+      "note": "2023-09-15 掲載。文末の単調さの原因を、敬体では結びが「です」「ます」になる点に求める。何文まで続けてよいかの数は書いていない。 sha256 は 2026-12-10 に取得した 1 ページ目の HTML (動的なページのため、再取得で変わりうる)。",
+      "sha256": "47a32ecb9d0be96499ab1172844f3ce1d56d156a7ba6559962f40f2edc96c0fe"
     }
   ],
   "practices": [
@@ -1488,6 +1501,55 @@
       "adaptation": "日本語が母語でない読み手や、できるだけ平易に読ませたい文書で適用する。社内の技術記事全体の基準にはしない。",
       "ext": {
         "category": "plain"
+      }
+    },
+    {
+      "id": "japanese-writing.vary-repeated-endings",
+      "title": "同じ形の結びを続けない",
+      "statement": "段落の中で、同じ形の文末 (結び) を続けると単調になる。敬体では結びが「です」「ます」に偏りやすい。続いたら、文の役割に合わせて結びの形を変える。出典は単調さを指摘するが、何文まで続けてよいかの数は書いていない。",
+      "check": "同じ段落で、同じ形の結びが続いていないかを見る。機械の候補の対象 (どの形を何文から) は concision.json の ending_rule が持つ運用の基準。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nakamura-gendai-2023",
+          "locator": "第四講 1 ページ目",
+          "quote": "文末の表現がいかにも単調に感じられる。",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nakamura-gendai-2023",
+          "locator": "第四講 2 ページ目",
+          "quote": "それを丁寧な敬体に変えても、結びには必ず「です」や「ます」を伴うから、結局はどれもスという音で終わることになる。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
+      },
+      "adaptation": "出典は文末の変化に、ダ調とデアル調を交ぜることを勧め、デス・マス調を交ぜることは勧めない。この repo の記事は敬体に統一する (one-style-per-document) ため、敬体の中で結びの形 (過去・現在・「〜ています」・名詞の文) を変える。これは出典の勧めそのものではない。"
+    },
+    {
+      "id": "japanese-writing.do-not-chain-sentences",
+      "title": "文をつないで長くしない (接続助詞の「が」や中止法を多用しない)",
+      "statement": "文末の単調さを直す時も、文を読点や「が」でつないで長くしない。一文を短くし、50〜60 字ほどになったら読みにくくないかを見る。",
+      "check": "直した文が、接続助詞の「が」や連用形の中止法で 2 つ以上の内容をつないでいないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "解説 Ⅲ－３ カ",
+          "quote": "接続助詞の「が」や中止法（述語の用言を連用形にして、文を切らずに続ける方法）を多用する書き方は避ける。",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bunka-koyoubun",
+          "locator": "解説 Ⅲ－３ ア",
+          "quote": "適当な長さは一概に決められないが、50～60字ほどになってきたら読みにくくなっていないか意識するとよい。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "style"
       }
     }
   ],

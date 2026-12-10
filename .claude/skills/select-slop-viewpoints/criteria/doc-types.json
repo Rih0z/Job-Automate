@@ -70,7 +70,8 @@
         "repeated_caveat"
       ],
       "notes": [
-        "全ての規則と 5 軸を、stop-ai-slop-jp の定義どおりに使う。"
+        "全ての規則と 5 軸を、stop-ai-slop-jp の定義どおりに使う。",
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
       ]
     },
     {
@@ -150,7 +151,8 @@
       "notes": [
         "報告された内容の節は attribution 軸、所感・示唆の節は R02 の条件付き適用で見る。stance 軸は使わない。",
         "確定の判定の読み替え: confirm_rule の other_axes_good は stance・rhythm・reduction を各 7 点以上と定めるが、この種類では stance の代わりに attribution を使うので、attribution・rhythm・reduction を各 7 点以上として判定する（stance は採点しないので、stance の点を求めない）。agency と concreteness が各 10 点、single_meaning と conveyance の指摘が 0 件の条件は変えない。",
-        "報告資料の一部だけが報告で、残りがブログ調の所感である文書は、節ごとに種類を分けて採点してよい（依頼者が宣言する）。"
+        "報告資料の一部だけが報告で、残りがブログ調の所感である文書は、節ごとに種類を分けて採点してよい（依頼者が宣言する）。",
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
       ],
       "axis_replacements": {
         "attribution": {
@@ -250,7 +252,8 @@
         "repeated_caveat"
       ],
       "notes": [
-        "上記 2 点以外（構造・語彙・記号レベル）は通常のコアルールをそのまま適用する。"
+        "上記 2 点以外（構造・語彙・記号レベル）は通常のコアルールをそのまま適用する。",
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
       ]
     },
     {
@@ -289,7 +292,7 @@
         },
         "R09": {
           "treatment": "skip",
-          "covered_by": "段落は論証の一歩として揃える(パラグラフライティング)。揃え方の評価は rhythm 軸の調整(axis_overrides)が受け持つ。"
+          "covered_by": "段落は論証の一歩として揃える(パラグラフライティング)。揃え方の評価は rhythm 軸の調整(axis_overrides)が受け持つ。 文末の連続だけは規則 23 (EN-01) が受け持つ。"
         },
         "R10": {
           "treatment": "apply"
@@ -328,7 +331,8 @@
       "notes": [
         "整形（一文一改行、脚注、太字と「」の使い分け）は stop-ai-slop-jp/references/tech-writing.md に従う。",
         "アカデミック自称（phrases.md）の例外: 「本書」「本章」は可。ただし「本章では〜を探求する」型の空虚な予告は不可。",
-        "劇的な断片化（structures.md）の例外: 段落内の短い体言止めは、場面の山場に限り使ってよい（山場限定の条件付き許容）。"
+        "劇的な断片化（structures.md）の例外: 段落内の短い体言止めは、場面の山場に限り使ってよい（山場限定の条件付き許容）。",
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
       ],
       "axis_overrides": {
         "rhythm": {
