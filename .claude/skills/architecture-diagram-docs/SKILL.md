@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.10.0"
+  version: "2.10.1"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -111,17 +111,18 @@ metadata:
 3. 読み手テスト: 手順 1 で置いた問いを、文脈を持たない別のエージェントに、**caption を除いた図だけ**を渡して答えさせ、手順 1-4 で固定した答えと照らす。渡す物は panel ごとの screenshot（caption を隠して撮る）を基本にし、`check_diagram_html.py --dump-text <html> --root <repo>`（svg の中の文字だけを出す）は線と位置の関係を落とすので補助に限る。問いの 1 つ以上は、図の式から別の条件の値を導く問いにする。読み手の起動は次のとおり。`claude -p` の起動は frontmatter の allowed-tools で事前承認しない（手順どおり repo の外をカレントにすると `cd <dir> && claude -p …` になり、Claude Code は `&&` の各部分を別々に照合し、作業ディレクトリの外への `cd` が許可を求めるので、事前承認は効かない。効くのは誤って repo をカレントにした単独の起動だけで、誤った起動だけを無確認で通してしまうため）。読み手が写し以外を読むことは手順では防げないので、8-3 の 4. で起動の出力を確かめ、外れた回を見つけてやり直す。
    1. 一時ディレクトリを作る: リポジトリの外（OS の一時フォルダの下など。対象の repo を親に持たない場所）に `mktemp -d` で空のディレクトリを作る。
    2. 写しを置く: 渡す物（caption を隠した screenshot と、補助の `--dump-text` の出力）と問いのファイルの写しだけを置く（正答は置かない）。写すコマンドは事前承認に入れていないので、毎回の許可で行う（置き先を誤ると repo の外の任意の場所へ写せてしまうため）。
-   3. 起動する: そのディレクトリをカレントにして（Claude Code の Bash のツールでは作業ディレクトリの外へ移った `cd` が次の呼び出しに残らないので、`cd <dir> && claude -p …` の 1 行にし、毎回の許可で行う）`claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose "<起動文>"`。起動文の例: 「このディレクトリの questions.md と、図の写し（panel-1.png など、置いた file の名前を全部書く）だけを読む。ほかの file は読まない。各問いに、図から読めることで答える。問いが聞いていることを推測で補った所、図から分からない所は、その問いの答えの中に「推測」「分からない」と書く。問いの外で気づいた分からない所は、最後の「問いの外」の節にだけ書く。」
+   3. 起動する: そのディレクトリをカレントにして（Claude Code の Bash のツールでは作業ディレクトリの外へ移った `cd` が次の呼び出しに残らないので、次の 1 行で起動し、毎回の許可で行う）`cd <dir> && claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose "<起動文>"`。起動文 （変えてよいのは置いた file の名前だけ）: 「このディレクトリの questions.md と、図の写し（panel-1.png など、置いた file の名前を全部書く）だけを読む。ほかの file は読まない。各問いに、図から読めることで答える。問いが聞いていることを推測で補った所、図から分からない所は、その問いの答えの中に「推測」「分からない」と書く。問いの外で気づいた分からない所は、最後の「問いの外」の節にだけ書く。」
    4. 読み込まれた物を確かめる: 起動の出力（stream-json の init の行の tools・skills と、tool_use で読んだ file）から、読み込まれた指示を記録に書く。組み込みの skill は一覧に出ても問題にしない。次のどれかに当たる回はやり直す。
-      - init の行の cwd が 1. で作ったディレクトリでない回。比べる前に両方の path を同じ形にそろえ、そろえた後の path を記録に書く（Windows の Git Bash では `mktemp -d` が `/tmp/…` を返し、`cygpath -w` だけでは 8.3 の短い名前になるので `cygpath -w -l` で長い名前にする。他の OS では `realpath` で実体の path にする。macOS の `/var/folders/…` は `/private/var/…` へのリンク）。`--safe-mode` では CLAUDE.md が読み込まれないので、repo の下で起動した誤りはこの cwd と、写し以外の file を読んだかでしか見つからないことがある。
+      - init の行の cwd が 1. で作ったディレクトリでない回。比べる前に両方の path を同じ形にそろえ、一致したかを記録に書く（path そのものは利用者名を含むので書かない。Windows の Git Bash では `mktemp -d` が `/tmp/…` を返し、`cygpath -w` だけでは 8.3 の短い名前になることがある〈TEMP が短い名前の時〉ので `cygpath -w -l` で長い名前にする。他の OS では `realpath` で実体の path にする。macOS の `/var/folders/…` は `/private/var/…` へのリンク）。`--safe-mode` では CLAUDE.md が読み込まれないので、repo の下で起動した誤りはこの cwd と、写し以外の file を読んだかでしか見つからないことがある。
       - init の行の tools が Read だけでない回。
-      - 実際に打った 1 行が、置き場所の字（`<dir>` と `"<起動文>"`）を埋める以外で 3. の 1 行と違う回。オプションとその値を足した・外した・変えた回のほか、前置きの環境変数・標準入力のパイプ・リダイレクトを足した回も入る（`--add-dir`・`--append-system-prompt`・`--settings`・`CLAUDE_CONFIG_DIR=…`・`cat x |` など。読める範囲や読み手の文脈が変わる）。
+      - 実際に打った 1 行が 3. の 1 行と違う回。違いに数えないのは、置き場所の字（`<dir>` と `"<起動文>"`）を埋めることと、出力を一時ディレクトリの外 （repo の `.tmp/work/` などを絶対 path で指す。相対 path は `cd` の後では一時ディレクトリの中を指し、起動しないか読み手が読める場所に置かれる） に残すための `>`・`2>&1`・`| tee` だけ。オプションとその値を足した・外した・変えた回、前置きの環境変数（その shell で先に export した物を含む）、標準入力へのパイプ・`<` のリダイレクトを足した回は入る（`--add-dir`・`--append-system-prompt`・`--settings`・`CLAUDE_CONFIG_DIR=…`・`cat x |` など。読める範囲や読み手の文脈が変わる）。
+      - 起動文が、3. の起動文に置いた file の名前を書き入れた形と違う回（答えの手がかりや実装の説明を足すと、読み手が文脈を持つ）。
       - repo・利用者の CLAUDE.md や skill が読み込まれた回。
       - 写し以外の file を読んだ回。
    5. 照らす: 問いが聞いていることについて「推測」「分からない」と書いた答えは、値が合っていても外れにする（「問いの外」の節は合否に入れず所見に残す。範囲は照合役が決める。readable-tech-docs の手順 6(a)-4 と同じ）。`claude -p` が起動しない・認証に失敗する・途中で止まった回は未完了として記録し（原因の出力の 1 行を残す）、合格にしない。
    6. 一時ディレクトリを消す: 合否にかかわらず、終わったら消す。消すコマンドも事前承認に入れていないので、消す前に path が 1. で作った場所かを確かめてから、毎回の許可で行う。
    7. 記録して直す: 問い・答え・照らした結果を読み手テストの記録（E10。置き場は「前提」の節）に書き、答えられなかった所を直す。作成者自身の確認は読み手テストにならない。
-   8. 記録の置き場と中身: 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、起動したコマンドの原文、init の行の cwd（そろえた後の形）、読み込まれた指示、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
+   8. 記録の置き場と中身: 記録は git で追跡された file に置き（置き場の決まりがある repo はその場所。`diagram-check.json` で検査に伝える）、その repo 相対 path を page の `<meta name="diagram-reader-check" content="…">` に書く。記録には page の file 名と全ての問いの原文、固定した答え（根拠の `file:line`）、読み手の答えの原文、渡した物、起動したコマンド（一時ディレクトリの path を `<dir>` に戻した形）と起動文の原文、init の行の cwd が 1. のディレクトリと一致したか、起動の 1 行が 3. と一致したか（path そのものは書かない）、読み込まれた指示、判定を書く（E10 は記録の追跡と、file 名と問いの原文が記録にあることを見る）。
 4. 事実の照合: 図の主張を正本（実装・文書）と照らす独立レビューを、作った人とは別のエージェントに任せる。
 5. 観点の判定: `criteria/doc-practices.json` を別のエージェントに渡し、`must_pass: true` の観点のうち DOC-01〜151 を全部判定させる（DOC-152〜160 は readable-tech-docs の文書にだけ当てる観点の組で、図の page と概要文書には当てない。JSON の `must_pass_rule`）。返させる形は観点ごとに `{"id": "DOC-xx", "result": "pass" | "fail" | "na", "reason", "evidence": "<file>:<line> の引用"}`（na には理由が必須）。fail が 1 つでもあれば直す。
 6. 大きな図を足す・作り直す時は、図の段階で依頼者に見せて確かめてから、説明文や配置に進む。
