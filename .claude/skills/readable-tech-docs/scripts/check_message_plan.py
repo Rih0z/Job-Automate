@@ -10,6 +10,7 @@
   3. 役割の順: role_order の順に並ぶ。result と meaning の段が必須
   4. 結果の段は数字を持つ（must_include に数字を含む語が 1 つ以上）
   5. --brief があれば、doc-brief の key_points を全て、いずれかの段の covers か out_of_summary に置いてある
+  5b. 前提の順 (KH-0044): 段の uses に書いた語は、同じ段か前の段の defines か、plan の reader_knows に無いと誤り（説明より先に使わない）
 文との突き合わせ（--text-file あり。1 行 = 1 段落、句点で文に分ける）:
   6. 文の数 = chain の段の数（1 文 = 1 段 = 1 主張）
   7. 各文に、その段の must_include が全て入り、subject が predicate_stem より前にある
@@ -103,6 +104,12 @@ def check_plan(plan, brief=None):
             mi = c.get("must_include") or []
             if not any(NUM.search(_s(x)) for x in mi):
                 err(cid, "result の段に数字つきの must_include が無い")
+    known = {_s(x) for x in (plan.get("reader_knows") or [])}
+    for c in chain:  # <!-- KH-0044 --> 前提の順: 説明より先に語を使わない
+        known.update(_s(x) for x in (c.get("defines") or []))
+        for t in c.get("uses") or []:
+            if _s(t) not in known:
+                err(c.get("id", "?"), "前提の説明より先に使っている: %s（前の段の defines に入れるか、reader_knows に足す）" % t)
     roles = {c.get("role") for c in chain}
     for need in ("result", "meaning"):
         if need not in roles:
@@ -162,6 +169,9 @@ def check_text(plan, text):
         for x in c.get("must_include") or []:
             if _squash(_s(x)) not in sq:
                 out.append(("ERROR", cid, "must_include の語が文に無い: %s" % x))
+        for x in (c.get("defines") or []) + (c.get("uses") or []):
+            if _squash(_s(x)) not in sq:
+                out.append(("ERROR", cid, "defines・uses の語が文に無い: %s" % x))
         subj, pred = _squash(_s(c.get("subject"))), _squash(_s(c.get("predicate_stem")))
         if subj and pred:
             i, j = sq.find(subj), sq.rfind(pred)

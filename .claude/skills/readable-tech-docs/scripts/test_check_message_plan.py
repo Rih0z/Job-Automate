@@ -62,6 +62,18 @@ class PlanTests(unittest.TestCase):
         p["chain"] = p["chain"][1:] + [dict(lead, id="L2")]
         self.assertTrue([e for e in errs(M.check_plan(p)) if "役割の順" in str(e)])
 
+    def test_terms_must_be_defined_before_use(self):
+        p = plan()
+        p["chain"][0]["uses"] = ["報告書"]
+        self.assertTrue([e for e in errs(M.check_plan(p)) if "前提の説明より先" in str(e)])
+        p["chain"][0]["defines"] = ["報告書"]
+        self.assertFalse([e for e in errs(M.check_plan(p)) if "前提の説明より先" in str(e)])
+        p["chain"][0].pop("defines")
+        p["chain"][-1]["defines"] = ["報告書"]  # 後の段で説明しても、先に使った段は誤り
+        self.assertTrue([e for e in errs(M.check_plan(p)) if "前提の説明より先" in str(e)])
+        p["reader_knows"] = ["報告書"]
+        self.assertFalse([e for e in errs(M.check_plan(p)) if "前提の説明より先" in str(e)])
+
     def test_result_needs_number(self):
         p = plan()
         p["chain"][1]["must_include"] = ["速い"]
