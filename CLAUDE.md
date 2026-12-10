@@ -69,17 +69,6 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 ---
 
-## `/review-implementation` を使う前に準備しておくと精度が上がるもの
-
-| 準備 | ファイル例 | なければ |
-|------|-----------|---------|
-| ペルソナ定義 | `workflows/software-development/design/persona.md` | 推定ユーザーを仮定して評価（スコアに注記あり） |
-| 収益モデル | README に記載 | マネタイズ観点をN/Aとして除外し80点満点に換算 |
-| テスト基盤（ランナー設定） | `jest.config.*` 等 | テストファイルを探して判断 |
-| デザインガイドライン | `workflows/software-development/design/design-guidelines.md` | 一般的なUXベストプラクティスで評価 |
-
----
-
 ## 新しいワークフロー・スキルを追加するルール
 
 **追加前チェック（共通）**: 既存の `workflows/` 一覧・`.claude/skills/` 一覧を検索し、目的が重複する既存プロンプト/スキルがないか確認する（重複なら新設せず既存を拡張する）。skill・subagent・tool の数と description の書き方は [tool-and-description-rules.json](.claude/skills/_shared/tool-and-description-rules.json)に従い、数値を他のファイルに書く時は rule ID を併記する。skill を作成・変更したら、上の「YOU MUST: skill の作成・変更は review-skill を通す」に従う。
