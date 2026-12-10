@@ -1,6 +1,6 @@
 {
   "schema": "review-conflict-policy/v1",
-  "updated": "2026-12-02",
+  "updated": "2026-12-10",
   "purpose": "審査・採点（レビュー・監査・工程のゲート）で、採点基準と採点対象が食い違った時の扱いと、例外（profile・N/A・除外）の作り方を決める共通の参照。基準を緩めて合格させるためのものではなく、何を対象から外し、外した部分を誰が代わりに見るかを構造化データで明示するためのもの。",
   "roles": "審査・採点の矛盾の型と例外の作り方の共通の参照。review-gate の実際の手順は review-gate の SKILL.md と criteria/design.json にあり、このファイルが無くても動く。stop-ai-slop-jp/criteria/scoring.json の conflict_policy は、この手順を文章の採点に当てた具体例（third-party として取り込んだ skill の中に、この repo が後から足したもの。扱いは CR-70 に残す）。stop-ai-slop-jp が無い環境では example_ref を読み飛ばす。",
   "conflict_types": [
@@ -14,7 +14,8 @@
     {"id": "reference-source-mismatch", "general": "判定の根拠にする資料の版や所在が、審査する側と対象の側で食い違う"},
     {"id": "threat-model-undeclared", "general": "脅威の範囲（誰が入力を書くか、出力を誰が読むか、何を防ぐか）が無く、レビュアーが最も強い攻撃者を想定して、範囲の決まらない指摘を high にし続ける"},
     {"id": "unbounded-rereview", "general": "再レビューのたびに、変えていない箇所から新しい指摘が出て、直した所の確認より新しい探索で不合格になる"},
-    {"id": "fix-induced-process-failure", "general": "指摘を直すと手続きの記録（試験の追加に伴う設計の再審査など）が足りなくなり、must_pass の新しい不合格が生まれる"}
+    {"id": "fix-induced-process-failure", "general": "指摘を直すと手続きの記録（試験の追加に伴う設計の再審査など）が足りなくなり、must_pass の新しい不合格が生まれる"},
+    {"id": "rendered-only-content", "general": "検査がバイト列や文字列の照合なのに、対象の値が描画した結果としてだけ現れる形（画像の画素で描いた字など）を含む。扱いは観点の側の閉じた一覧で決める（このリポジトリでは review-gate の implementation.json の trust_boundary の check 5 のただし書きと、同じ全文を写した design.json の cli_contract_env の 5 番目の check）"}
   ],
   "exception_rules": [
     {"id": "profile", "use_when": "対象の種類が違い、観点の組そのものが合わない時。N/A の按分で代用しない", "record": "profile の applies_when（any か all）と、外した観点ごとの {reason, owner, pending}。must_pass の観点を外す時は owner も must_pass。owner を空にできるのは、open の課題を pending に書いた移行中の除外だけで、審査の出力に必ず列挙する。選んだ profile", "guard": "レビュアーが全 profile の applies_when を対象と照らし、宣言と食い違えば不合格、宣言していない profile にも当たれば、その profile でも合格を要する。profiles・default_profile・pass_rule の変更、採点に使う観点の must_pass・weight の変更、check の追加以外の書き換え、観点の追加は承認制（利用者の判断か別エージェントのレビュー）"},
@@ -39,7 +40,8 @@
     {"id": "OC-4", "type": "style-vs-directory-convention", "criteria_side": "参照の残りを 0 件にする検証", "target_side": "履歴は書き換えないという対象 repo の規約", "resolution": "0 件にする範囲と、履歴として残す範囲を分けて明記する"},
     {"id": "OC-5", "type": "reference-source-mismatch", "criteria_side": "移植元の公式原則の資料が持つ原則", "target_side": "対象 repo の写しの公式原則の資料には無い原則", "resolution": "審査の前に根拠の資料を決め、写しに足すか範囲を明記する"},
     {"id": "OC-6", "type": "vendored-content-modified", "criteria_side": "外部から取り込んだ skill の中に後から書き足した決まり", "target_side": "取り込んだ skill を無改変として扱う前提", "resolution": "矛盾の型と例外の作り方を自前の共有ファイル（このファイル）に書き、取り込んだ skill の中は具体例として扱う"},
-    {"id": "OC-7", "type": "threat-model-undeclared", "criteria_side": "実装の観点（implementation.json）が profile を持たず、security の check がサーバー前提。脅威の範囲・重さの決め方・再レビューの範囲・3 回の不合格の後の見直しで前提を問う段が無い", "target_side": "JSON から静的な HTML を作る手元の生成器（入力は書き手の JSON。貼り付けた文や AI の出力が混じる。出力は同僚がブラウザで読む）", "resolution": "implementation.json に service と local-cli の profile を足し、local-cli は security の代わりに trust_boundary（脅威の範囲の宣言と、その中での保証）と severity_rule で採点する。再レビューは写しの diff で範囲を決め、3 回の不合格の後の見直しは reexam_steps の順に前提を問う（CR-81、計画 .tmp/plans/review-mechanism-fix-plan.md）。6 回続けて FAIL した経緯から（当時の記録。2026-11-29 以降の見直しは、回数でなく loop_policy の R3 の兆候で始める）"}
+    {"id": "OC-7", "type": "threat-model-undeclared", "criteria_side": "実装の観点（implementation.json）が profile を持たず、security の check がサーバー前提。脅威の範囲・重さの決め方・再レビューの範囲・3 回の不合格の後の見直しで前提を問う段が無い", "target_side": "JSON から静的な HTML を作る手元の生成器（入力は書き手の JSON。貼り付けた文や AI の出力が混じる。出力は同僚がブラウザで読む）", "resolution": "implementation.json に service と local-cli の profile を足し、local-cli は security の代わりに trust_boundary（脅威の範囲の宣言と、その中での保証）と severity_rule で採点する。再レビューは写しの diff で範囲を決め、3 回の不合格の後の見直しは reexam_steps の順に前提を問う（CR-81、計画 .tmp/plans/review-mechanism-fix-plan.md）。6 回続けて FAIL した経緯から（当時の記録。2026-11-29 以降の見直しは、回数でなく loop_policy の R3 の兆候で始める）"},
+    {"id": "OC-8", "type": "rendered-only-content", "criteria_side": "implementation.json の trust_boundary の check 2・5 と design.json の cli_contract_env の 5 番目の check（範囲の外に書き手以外が混ぜうるものを入れない）", "target_side": "CR-118 の PDF の照合（画像の画素で描いた字は照合できない）", "resolution": "観点の文の側の境界として、閉じた一覧 [R-1] のただし書きを足した（条件: 設計の入力の形ごとの閉じた表・警告とその試験・利用者向けの文書）。exception_catalog には入れない（受け持ちの検査が repo に無く active にできない）。これは観点の文の範囲の境界を変えるもので、対象の一部を採点から外す除外（exclusion・exception_catalog）ではない。例外を使った設計も check 5 の下で表・警告・試験・文書が採点されるので、受け持ち先の検査が要るという exclusion の guard は当たらず、基準を緩めて合格させるものでもない。exception_rules の profile の guard は check の書き換えを利用者の判断か別エージェントのレビューで認めるが、この例外とその一覧は review-gate の SKILL.md の手順 4 と profile_rules の承認の文で利用者の承認だけに狭めてあり、guard より厳しい部分集合なので矛盾しない。承認: 利用者 2026-12-10（「suisyou de suumete hosii」「閉じた一覧にする」「警告して通す（検査つき）」「利用者だけ」「層を分ける」）"}
   ],
   "exception_catalog_rules": "status が active の項目だけを例外として使える。active の owner_check には、外した部分を実際に検査する repo の中の実在のファイルを書く。candidate は運用で必要になったが受け持ち先がまだ無い型の記録で、重さを下げる・対象から外すのには使えない。not_exception は例外にしない例。active の追加・candidate からの格上げ・active の項目のどの欄の変更も承認制（利用者の判断か別エージェントのレビューで、受け持ち先が外した部分を実際に検査することを確かめる）。承認済みの active の各欄の値は approved_active に書き、両者の一致を確かめる。",
   "exception_catalog": [
