@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(claude -p *) Bash(mktemp *) Bash(c
 argument-hint: "<文書の path、または書きたい文書の読み手と問い>"
 metadata:
   provenance: domain-prompt
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -20,12 +20,13 @@ metadata:
 
 ## ブログ記事を書く時 (criteria/blog-article-rules.json)
 
-ブログ・社内ブログ・解説記事は、下の手順に加えて [criteria/blog-article-rules.json](criteria/blog-article-rules.json) の規則 BA-01〜BA-28 を当てる。各規則の `stage` が当てる時 (plan = 骨子・draft = 本文・check = 確定の前)。repo や組織に記事の決まりがあれば、そちらを優先する (同 JSON の `precedence`)。
+ブログ・社内ブログ・解説記事は、下の手順に加えて [criteria/blog-article-rules.json](criteria/blog-article-rules.json) の規則 BA-01〜BA-30 を当てる。各規則の `stage` が当てる時 (plan = 骨子・draft = 本文・check = 確定の前。「plan+check」「draft+check」は前の段で当て、確定の前にもう一度確かめる)。規則の `catalog_refs` は、出典つきのカタログ [../_shared/best-practices/general/blog-article.json](../_shared/best-practices/general/blog-article.json) の項目 id で、その規則の根拠になる出典の引用をそこで読める。`catalog_refs` の無い規則は運用者の既定 (外部の出典は持たない)。repo や組織に記事の決まりがあれば、そちらを優先する (同 JSON の `precedence`)。
 
 - 長さ: 本文の目安と、分けるのが既定になる字数は、同 JSON の `length` にだけ書く (運用者の既定。記事の計画が字数を決めていればそちら)。骨子で問いの数から見積もり (BA-02)、下書きの後に `length.count_what` の数え方で数える。BA-04 で外せる文を外してから分けるかを決め、分ける時は BA-03 の連載の形にする。目安を超えても不合格にはしない。
 - 段落: 答えを先に書き、一次情報を書き写さない (BA-04)。注意書きは節末の注へ (BA-05)。
 - 事実と帰属: 本人から得た情報だけで書く・全当事者の一次情報・所感と考察の出所・新しさの主張 (BA-07〜BA-17)。
 - 記事の種類: 分析の読者価値 BA-19、比較 BA-20、速報 BA-21。
+- 公開の前: 題・説明文・日付 (BA-29)、図の置き場所と更新の記録 (BA-30)。
 - 確定の前: 当てはまる id を 1 つずつ確かめ、満たさない id を残して確定しない。記事への修正の指示が他の記事にも当てはまる時は、先に決まりへ入れる (BA-28)。
 - 本質の JSON・要約・日本語・表の決まりは既にこの skill と他の skill にあるので、同 JSON の `coverage` の置き場で当て、写さない。
 
@@ -33,7 +34,7 @@ metadata:
 
 - 読み手テスト（手順 6）は、制限付きの別セッション `claude -p` を使う。Agent ツールの subagent はリポジトリの CLAUDE.md などが読み込まれ、文書を読まずに答えられてしまうので、読み手にしない。`claude -p` が使えない環境では、読み手テストは未完了として記録し、合格にしない。
 - 文書の置き場・書式・生成の決まり（JSON を正本にする等）が repo にあれば、そちらに従う。この skill は置き場を決めない。
-- 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py` にある。この skill を別の場所へ写す時は、この 4 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できない）。
+- 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py` にある。ブログ記事の規則の出典は `../_shared/best-practices/general/blog-article.json`（BA の catalog_refs が引く）。この skill を別の場所へ写す時は、この 5 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できず、BA の根拠の引用を読めない）。
 - 雛形: [templates/doc-brief.json](templates/doc-brief.json)（書く前の設計）、[templates/message-plan.json](templates/message-plan.json)（伝えたいことから逆算した、要約の文の計画）、[templates/reader-test-record.json](templates/reader-test-record.json)（読み手テストの記録）。記録は git で追跡される場所に置く（repo に決まりがあればその場所）。
 
 ## 手順
