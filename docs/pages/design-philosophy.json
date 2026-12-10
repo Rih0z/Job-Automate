@@ -87,7 +87,7 @@
         },
         {
           "type": "p",
-          "html": "新しいワークフロー・スキルの追加手順そのものは <a href=\"../CLAUDE.md\"><code>CLAUDE.md</code></a>「新しいワークフロー・スキルを追加するルール」に一本化されている（本ファイルでは重複記載しない）。"
+          "html": "新しいワークフローの追加手順は <a href=\"../workflows/README.md\"><code>workflows/README.md</code></a>「新しいワークフローを追加する手順」に、skill の追加手順は <a href=\"../CLAUDE.md\"><code>CLAUDE.md</code></a>「新しいワークフロー・スキルを追加するルール」にある（本ファイルでは重複記載しない）。"
         }
       ]
     },

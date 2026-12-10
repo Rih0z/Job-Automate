@@ -24,7 +24,7 @@ Claude Code から自動検出される実行可能な Skills（`.claude/skills/
 ## 新しいワークフローを追加する手順
 
 1. `workflows/<workflow-name>/` を作成する
-2. 作成プロンプト（ゴール・制約・品質基準を簡潔に）を置く
+2. 作成プロンプト（`<対象>.md`。ゴール・制約・品質基準を簡潔に）を置く
 3. 対応するレビュープロンプト（`review-*.md`）をペアで作成する
 4. `workflows/<workflow-name>/README.md` に目的・使用順序・関連skills/commandsを書く
 5. 本ファイル（`workflows/README.md`）の一覧表と、ルート [README.md](../README.md) に追記する（追記漏れは `.claude/skills/workflow-coverage-and-structure/SKILL.md` で機械検査できる）

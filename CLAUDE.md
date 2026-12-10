@@ -90,10 +90,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 ### 業務ワークフローとして追加（プロンプトの本体）
 
-1. `workflows/<workflow-name>/` を作成する
-2. 対応する作成プロンプト（`<対象>.md`）とレビュープロンプト（`review-<対象>.md`）をペアで管理する
-3. `workflows/<workflow-name>/README.md` に目的・使用順序・関連skills/commandsを書く
-4. `workflows/README.md` の一覧表に追記する（この step の追記漏れは `.claude/skills/workflow-coverage-and-structure/SKILL.md` で機械検査できる、2026-09-02 追加）
+手順は [workflows/README.md](workflows/README.md) の「新しいワークフローを追加する手順」（作成とレビューのプロンプトをペアで置き、一覧表に追記する）。
 
 ### Claude Code プロジェクトスキルとして追加（推奨 — git 共有される）
 
@@ -148,7 +145,7 @@ PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.h
 
 ## docs を入口とタブの形で作るとき
 
-docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認し、その判定を作成者が記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/README と ROADMAP）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る前に入口で探し、作ったら同じ変更で登録して render し、課題を終えた時と引継ぎの前に inventory で棚卸しをする（足す・消す・名前を変える手順と候補の扱いは docs/guide.html と同 skill の手順 C）。上の階の md はエージェント向けなので、入口では「エージェント向けの文書」の分野に置く（README.md だけは GitHub の入口として「はじめに読む」に置く）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
+docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認し、その判定を作成者が記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/README と ROADMAP）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る・登録する・棚卸しをする・足す・消す・名前を変える手順と候補の扱いは、同 skill の手順 C と docs/guide.html に従う。上の階の md はエージェント向けなので、入口では「エージェント向けの文書」の分野に置く（README.md だけは GitHub の入口として「はじめに読む」に置く）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
 
 人向けの文書は HTML（docs/ の下、正本は JSON）、エージェント向けは md か JSON にし、分類の正本は `.claude/doc-audience.json` とする。退避用のディレクトリを作らず、消した物は git の履歴から読み、消す・移す時は参照を同じ変更で直す。commit の前の hook（`.claude/hooks/pre-git-doc-hygiene-gate.sh`）が分類の外の文書・退避用のディレクトリ・消した path への参照・孤立した文書を止め、hook は Claude の Bash ツールの commit しか見ないので、課題を終えた時と引継ぎの前に `python .claude/hooks/doc_hygiene.py check --all` で違反を 0 にする（誤検知の直し方と他の限界は KH-0024）。 <!-- KH-0024 -->
 
@@ -166,4 +163,4 @@ docs を入口の index.html とタブのページとして作る時は、[docs-
 
 トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `docs/`（入口は docs/index.html）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
 
-**「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。上記「新しいワークフロー・スキルを追加するルール」step 4（workflows/README.md への追記）の機械検査として使う。
+**「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。workflows/README.md の「新しいワークフローを追加する手順」の 5（一覧表への追記）の機械検査として使う。
