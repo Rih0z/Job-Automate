@@ -1122,5 +1122,406 @@ class SessionStart(Base):
         self.assertIn("無効", p.stdout)
 
 
+# ---------- CR-118 L1: PDF の辞書を、文字列・コメントを区別して前から読む（設計 .tmp/work/cr118/design.md のテスト戦略） ----------
+FLATE_HIT = zlib.compress(b"BT (Proj_x1) Tj ET")
+
+
+def pdf_obj_stream(dict_body, payload, before=b"", sep=b"\n"):
+    """1 つの stream の object を持つ PDF。dict_body は << と >> の中身（bytes）。sep は >> と stream の語の間。"""
+    return (b"%PDF-1.4\n" + before + b"1 0 obj\n<<" + dict_body + b">>" + sep + b"stream\n"
+            + payload + b"\nendstream\nendobj\n%%EOF\n")
+
+
+def pdf_body(body):
+    """stream を持たない PDF（本体の object 1 つ）。"""
+    return b"%PDF-1.4\n1 0 obj\n" + body + b"\nendobj\n%%EOF\n"
+
+
+class PdfLexer(unittest.TestCase):
+    def scan(self, data, name="f.pdf"):
+        return lt().scan_blob(data, name, ["Proj_x1", "架空案件", "上流案件"], 64 * 1024 * 1024, 10000)
+
+    def hit(self, name):
+        return [f"圧縮 file {name} の中に Proj_x1"]
+
+    def length(self, payload):
+        return f" /Length {len(payload)} ".encode()
+
+    def test_pdf_dict_string_with_open_brackets_and_fake_image_filter_is_not_misread(self):
+        d = b" /Filter /FlateDecode /T (<< /Filter /DCTDecode)" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "s.pdf")[0], self.hit("s.pdf"))
+
+    def test_pdf_dict_string_with_escaped_paren_and_close_brackets_is_not_misread(self):
+        d = b" /Filter /FlateDecode /T (a \\) >> << /Filter /DCTDecode)" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "s.pdf")[0], self.hit("s.pdf"))
+
+    def test_pdf_filter_name_inside_string_is_not_used_as_the_filter(self):
+        d = b" /T (/Filter /DCTDecode) /Filter /FlateDecode" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "s.pdf")[0], self.hit("s.pdf"))
+
+    def test_pdf_comment_with_brackets_is_skipped(self):
+        d = b" /Filter /FlateDecode % << /Filter /DCTDecode\n" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "s.pdf")[0], self.hit("s.pdf"))
+
+    def test_pdf_hex_string_next_to_dict_close_is_read(self):
+        # 回帰（HEAD でも通る）: 16 進文字列の > と辞書の >> を区別する
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT) + b"/K <AB>"
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "s.pdf")[0], self.hit("s.pdf"))
+
+    def test_pdf_image_stream_with_string_in_dict_is_still_accepted(self):
+        # 回帰: 画像は止めず検出もしない
+        payload = zlib.compress(b"Proj_x1")
+        d = b" /Subtype /Image /Name (img) /Filter /DCTDecode" + self.length(payload)
+        self.assertEqual(self.scan(pdf_obj_stream(d, payload), "i.pdf")[0], [])
+
+    def test_pdf_stream_keyword_inside_string_raises_cannot_evaluate(self):
+        # rev.9: 文字列の中の stream の語と改行は、HEAD が stream とみなす位置なので止める（旧名 ..._is_not_a_stream）
+        data = pdf_body(b"(text stream\n more Proj_x1)")
+        with self.assertRaisesRegex(lt().CannotEvaluate, "字句と合わない stream の語"):
+            self.scan(data, "b.pdf")
+
+    def test_pdf_stream_keyword_without_eol_raises_cannot_evaluate(self):
+        special = set(b"%()<>\\")
+        def rle(d):
+            c = zlib.compressobj(9, zlib.DEFLATED, 15, 8, zlib.Z_RLE)
+            return c.compress(d) + c.flush()
+        payload = next((p for p in (rle(str(i).encode() + b" Proj_x1") for i in range(5000))
+                        if not special & set(p)), None)          # 特別な字を含まない中身を決まった手順で選ぶ
+        if payload is None:
+            self.fail("試験の前提が作れない: この zlib では特別な字を含まない中身が見つからない（未実装の失敗ではない）")
+        self.assertFalse(special & set(payload), "試験の前提: 中身が特別な字を含まない")
+        d = b" /Filter /FlateDecode" + self.length(payload)
+        cases = {
+            "stream の後が CR だけ": b"%PDF-1.4\n1 0 obj\n<<" + d + b">>\nstream\r" + payload + b"\nendstream\nendobj\n%%EOF\n",
+            "stream の後に空白": b"%PDF-1.4\n1 0 obj\n<<" + d + b">>\nstream \n" + payload + b"\nendstream\nendobj\n%%EOF\n",
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "壊れた stream"):
+                    self.scan(data)
+
+    def test_pdf_unclosed_dict_without_stream_raises_cannot_evaluate(self):
+        with self.assertRaisesRegex(lt().CannotEvaluate, "壊れた PDF"):
+            self.scan(b"%PDF-1.4\n1 0 obj\n<< /A 1\n")
+
+    def test_pdf_unclosed_string_or_dict_raises_cannot_evaluate(self):
+        cases = {   # 文字列が閉じない形は中身に endstream を持つので、どちらの規則で止めてもよい
+            "文字列が閉じない": (b"%PDF-1.4\n1 0 obj\n<< /T (abc >>\nstream\nxyz\nendstream\nendobj\n",
+                          "壊れた PDF|object をまたぐ文字列"),
+            "最上位の辞書が閉じないまま stream": (b"%PDF-1.4\n1 0 obj\n<< /A << /B 1 >>\nstream\nxyz\nendstream\nendobj\n%%EOF\n",
+                                       "辞書を読めない stream"),
+        }
+        for label, (data, why) in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, why):
+                    self.scan(data)
+
+    def test_pdf_decodeparms_inside_string_is_not_used(self):
+        d = b" /T (/DecodeParms << /Predictor 99 >>) /Filter /FlateDecode" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "p.pdf")[0], self.hit("p.pdf"))
+
+    def test_pdf_token_between_dict_and_stream_raises_cannot_evaluate(self):
+        # 回帰（HEAD でも CannotEvaluate）
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        with self.assertRaisesRegex(lt().CannotEvaluate, "辞書を読めない stream"):
+            self.scan(pdf_obj_stream(d, FLATE_HIT, sep=b" 5 "))
+
+    def test_pdf_broken_hex_string_raises_cannot_evaluate(self):
+        cases = {"16 進文字列が閉じない": (b"%PDF-1.4\n1 0 obj\n<414243", "壊れた PDF"),
+                 "16 進でない字": (pdf_body(b"<41 4G>"), "壊れた 16 進文字列")}
+        for label, (data, why) in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, why):
+                    self.scan(data)
+
+    def test_pdf_stray_close_paren_backslash_and_gt_are_read_through(self):
+        # 回帰（HEAD でも通る）: 状態を変えない字は読み流す
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        data = pdf_obj_stream(d, FLATE_HIT, before=b"9 0 obj\n) \\ >\nendobj\n")
+        self.assertEqual(self.scan(data, "r.pdf")[0], self.hit("r.pdf"))
+
+    def test_pdf_comment_between_dict_and_stream_raises_cannot_evaluate(self):
+        # 回帰（HEAD でも CannotEvaluate）
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        with self.assertRaisesRegex(lt().CannotEvaluate, "辞書を読めない stream"):
+            self.scan(pdf_obj_stream(d, FLATE_HIT, sep=b" % c\n"))
+
+    def test_pdf_encrypted_raises_cannot_evaluate(self):
+        data = (b"%PDF-1.4\n1 0 obj\n<< /Length 3 >>\nstream\nxyz\nendstream\nendobj\n"
+                b"trailer\n<< /Root 2 0 R /Encrypt 5 0 R >>\n%%EOF\n")
+        with self.assertRaisesRegex(lt().CannotEvaluate, "暗号化された PDF"):
+            self.scan(data)
+
+    def test_pdf_string_spanning_objects_is_not_passed(self):
+        # 不変条件の回帰（HEAD は正規表現で stream を拾い検出する）: 検出か CannotEvaluate のどちらか（通らない）
+        d = b"<< /Filter /FlateDecode" + self.length(FLATE_HIT) + b">>"
+        cases = {
+            "文字列が stream を丸ごと飲み込む": (b"%PDF-1.4\n1 0 obj\n(\nendobj\n2 0 obj\n" + d + b"\nstream\n" + FLATE_HIT
+                                         + b"\nendstream\nendobj\n3 0 obj\n)\nendobj\n%%EOF\n"),
+            "文字列が stream の中身の中で閉じる": (b"%PDF-1.4\n1 0 obj\n(\n" + d + b"\nstream\n" + FLATE_HIT + b")"
+                                           + b"\nendstream\nendobj\n%%EOF\n"),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                try:
+                    hits = self.scan(data, "x.pdf")[0]
+                except lt().CannotEvaluate:
+                    continue
+                self.assertEqual(hits, self.hit("x.pdf"))
+
+    def test_pdf_nested_parens_in_string_are_balanced(self):
+        cases = {
+            "入れ子の後に辞書の始まり": b" /Filter /FlateDecode /T (x (y) << /Filter /DCTDecode)",
+            "入れ子の後に偽の filter": b" /T (a (b) /Filter /DCTDecode) /Filter /FlateDecode",   # 数えないと最初の /Filter が DCTDecode
+        }
+        for label, d in cases.items():
+            with self.subTest(label):
+                d = d + self.length(FLATE_HIT)
+                self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "s.pdf")[0], self.hit("s.pdf"))
+
+    def test_pdf_stream_keyword_with_crlf_is_accepted(self):
+        # 回帰（HEAD でも通る）: stream の後の CRLF を受ける
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        data = b"%PDF-1.4\r\n1 0 obj\r\n<<" + d + b">>\r\nstream\r\n" + FLATE_HIT + b"\r\nendstream\r\nendobj\r\n%%EOF\r\n"
+        self.assertEqual(self.scan(data, "c.pdf")[0], self.hit("c.pdf"))
+
+    def test_pdf_encrypt_metadata_and_encrypt_in_string_are_not_encryption(self):
+        # 回帰（HEAD でも通る）: 名前の境界つきの /Encrypt だけを暗号化と数える
+        d = b" /Filter /FlateDecode /EncryptMetadata false" + self.length(FLATE_HIT)
+        data = pdf_obj_stream(d, FLATE_HIT, before=b"9 0 obj\n(/Encrypt 5 0 R)\nendobj\n% /Encrypt 5 0 R\n")
+        self.assertEqual(self.scan(data, "e.pdf")[0], self.hit("e.pdf"))
+
+    def test_pdf_stream_without_endstream_raises_cannot_evaluate(self):
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        data = b"%PDF-1.4\n1 0 obj\n<<" + d + b">>\nstream\n" + FLATE_HIT + b"\n%%EOF\n"
+        with self.assertRaisesRegex(lt().CannotEvaluate, "壊れた stream"):
+            self.scan(data)
+
+    def test_pdf_stream_keyword_right_after_dict_close_is_accepted(self):
+        # 回帰（HEAD でも通る）: 前が > の stream の語を受ける
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT, sep=b""), "g.pdf")[0], self.hit("g.pdf"))
+
+    def rle_payload(self):
+        """特別な字（% ( ) \ < >）を含まない、Proj_x1 を Flate で包んだ中身（決まった手順で選ぶ）。"""
+        special = set(b"%()<>\\")
+        def rle(d):
+            c = zlib.compressobj(9, zlib.DEFLATED, 15, 8, zlib.Z_RLE)
+            return c.compress(d) + c.flush()
+        payload = next((p for p in (rle(str(i).encode() + b" BT (Proj_x1) Tj ET") for i in range(5000))
+                        if not special & set(p) and b"stream" not in p), None)
+        if payload is None:
+            self.fail("試験の前提が作れない: この zlib では特別な字を含まない中身が見つからない（未実装の失敗ではない）")
+        return payload
+
+    def test_pdf_endstream_glued_after_hidden_stream_is_not_passed(self):
+        # rev.8（implementation ゲート 1 回目の high）: stream の外の endstream は前後の字を問わず止める
+        P = self.rle_payload()
+        cases = {
+            "文字列が stream の語を隠し endstream の前が x": (b"%PDF-1.4\n1 0 obj\n(\n<< /Filter /FlateDecode >>\nstream\n" + P
+                                                         + b")x" + b"endstream\nendobj\n%%EOF\n"),
+            "コメントが stream の語を隠し endstream の前に改行が無い": (b"%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode >> % c stream\n" + P
+                                                               + b"endstream\nendobj\n%%EOF\n"),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "object をまたぐ文字列"):
+                    self.scan(data, "h.pdf")
+
+    def test_pdf_comment_hiding_endstream_raises_cannot_evaluate(self):
+        # rev.8.1（design ゲート 9 回目の high）。rev.9 で理由を位置の照合に変えた
+        P = self.rle_payload()
+        data = (b"%PDF-1.4\n1 0 obj\n(\n<< /Filter /FlateDecode >>\nstream\n" + P + b")%x" + b"endstream\nendobj\n%%EOF\n")
+        with self.assertRaisesRegex(lt().CannotEvaluate, "字句と合わない stream の語"):
+            self.scan(data, "z.pdf")
+
+    def test_pdf_hidden_stream_with_real_stream_after_raises_cannot_evaluate(self):
+        # rev.9（design ゲート 10 回目の high）: 隠された stream の endstream を後ろの本物の stream が使う形
+        P = self.rle_payload()
+        real = b"\n<< /Length 1 >>\nstream\nx\nendstream\nendobj\n%%EOF\n"
+        cases = {
+            "(a) 文字列が隠す": b"%PDF-1.4\n1 0 obj\n(\n<< /Filter /FlateDecode >>\nstream\n" + P + b")" + real,
+            "(b) コメントが隠す": b"%PDF-1.4\n1 0 obj\n<< /A 1 >> % << /Filter /FlateDecode >> stream\n" + P + real,
+            "(c) 語の一部の stream": b"%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode >>\n5stream\n" + P + real,
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "字句と合わない stream の語"):
+                    self.scan(data, "y.pdf")
+
+    def test_pdf_name_hex_escape_in_stream_dict_raises(self):
+        # rev.9（design ゲート 9・10 回目の指摘）: stream の辞書の名前に #xx があれば止める
+        dicts = {
+            "(a) 戻すと区切りが生まれる filter": b" /X#20/Filter#20/DCTDecode /Filter /FlateDecode",
+            "(b) 戻すと区切りが生まれる DecodeParms": b" /DecodeParms#20#3C#3C/Predictor#201#3E#3E /Filter /FlateDecode",
+            "(c) 戻すと画像の filter": b" /Filter /DCT#44ecode",
+            "(d) #2F は /": b" /X#2FFilter /DCTDecode /Filter /FlateDecode",
+        }
+        for label, d in dicts.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "名前に #xx のある stream の辞書"):
+                    self.scan(pdf_obj_stream(d + self.length(FLATE_HIT), FLATE_HIT), "x.pdf")
+
+    def test_pdf_name_hex_escape_filter_is_not_passed(self):
+        # rev.8（rev.9 で理由を変えた）: /F#69lter は戻すと /Filter
+        payload = b"Proj_x1".hex().encode() + b">"
+        d = b" /F#69lter /ASCIIHexDecode" + self.length(payload)
+        with self.assertRaisesRegex(lt().CannotEvaluate, "名前に #xx のある stream の辞書"):
+            self.scan(pdf_obj_stream(d, payload), "x.pdf")
+
+    def test_pdf_name_hex_space_outside_stream_dict_is_accepted(self):
+        # 回帰（rev.8.1）: stream の辞書の外のフォント名の #20 では止めない
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        data = pdf_obj_stream(d, FLATE_HIT, before=b"5 0 obj\n<< /Type /Font /BaseFont /Ab#20Cd >>\nendobj\n")
+        self.assertEqual(self.scan(data, "f.pdf")[0], self.hit("f.pdf"))
+
+    def test_pdf_name_hex_escape_encrypt_raises_cannot_evaluate(self):
+        # rev.8: #79 は y（/Encr#79pt は /Encrypt）
+        data = (b"%PDF-1.4\n1 0 obj\n<< /Length 3 >>\nstream\nxyz\nendstream\nendobj\n"
+                b"trailer\n<< /Root 2 0 R /Encr#79pt 5 0 R >>\n%%EOF\n")
+        with self.assertRaisesRegex(lt().CannotEvaluate, "暗号化された PDF"):
+            self.scan(data)
+
+    def test_pdf_dict_reading_differs_from_head_raises_cannot_evaluate(self):
+        # rev.9: HEAD が展開・照合した stream を、新しい辞書の読みが別の判断で扱う形（L1 の直しの鏡）
+        L = self.length(FLATE_HIT)
+        cases = {
+            "(a) 文字列の中の << から HEAD は FlateDecode": pdf_obj_stream(b" /Filter /DCTDecode /T (<< /Filter /FlateDecode)" + L, FLATE_HIT),
+            "(b) 文字列の中の最初の /Filter を HEAD は FlateDecode": pdf_obj_stream(b" /T (/Filter /FlateDecode) /Filter /DCTDecode" + L, FLATE_HIT),
+            "(c) HEAD は predictor 無し、新しい読みは predictor 12": pdf_obj_stream(
+                b" /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 4 >> /T (<< /X)" + L, FLATE_HIT),
+            "(d) HEAD は filter 無し + DecodeParms の配列で展開": pdf_obj_stream(b" /Filter /DCTDecode /T (<< /DecodeParms [1])" + L, FLATE_HIT),
+            "(e) HEAD は前の object まで遡る": pdf_obj_stream(b" /Filter /DCTDecode /T (>>)" + L, FLATE_HIT,
+                                                         before=b"5 0 obj\n(<< /Filter /FlateDecode)\nendobj\n"),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "辞書の読みが分かれる"):
+                    self.scan(data, "m.pdf")
+
+    def test_pdf_same_decision_with_different_dict_values_is_accepted(self):
+        # 回帰（rev.9。design ゲート 11 回目の high）: 値が違っても判断が同じ（展開）なら止めない
+        d = b" /Filter /FlateDecode /Title (a << b)" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "a.pdf")[0], self.hit("a.pdf"))
+
+    def test_pdf_stream_keyword_after_delimiter_or_at_start_is_a_keyword(self):
+        # 回帰（test ゲート 3 回目の指摘）: 区切りの直後の stream の語は keyword（辞書が無いので止める）。
+        # ファイルの先頭の枝は scan_blob が %PDF- で始まる入力だけを PDF とするので届かない
+        cases = {
+            "(a) ] の直後": b"%PDF-1.4\n1 0 obj\n[1]stream\nxyz\nendstream\nendobj\n%%EOF\n",
+            "(b) ) の直後": b"%PDF-1.4\n1 0 obj\n(a)stream\nxyz\nendstream\nendobj\n%%EOF\n",
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "辞書を読めない stream"):
+                    self.scan(data)
+
+    def test_pdf_lone_gt_after_empty_hex_raises_cannot_evaluate(self):
+        # rev.10（implementation ゲート 2 回目の high と medium）: 空の 16 進文字列の直後の単独の > で HEAD の読みが辞書の外へ出る
+        L = self.length(FLATE_HIT)
+        prev = b"5 0 obj\n(<< /Filter /FlateDecode)\nendobj\n"
+        cases = {
+            "(a) <>> と前の object": pdf_obj_stream(b" /Filter /DCTDecode" + L + b"/A <>> ", FLATE_HIT, before=prev),
+            "(b) < >> と前の object": pdf_obj_stream(b" /Filter /DCTDecode" + L + b"/A < >> ", FLATE_HIT, before=prev),
+            "(c) <>> だけ": pdf_obj_stream(b" /Filter /DCTDecode" + L + b"/A <>> ", FLATE_HIT),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "辞書の読みが分かれる"):
+                    self.scan(data, "g.pdf")
+
+    def test_pdf_string_with_unpaired_close_brackets_raises_cannot_evaluate(self):
+        # rev.10（照合 (b)）: 文字列の中の対にならない >> で HEAD の読みが辞書の外へ出る
+        d = b" /Filter /DCTDecode /T (>>)" + self.length(FLATE_HIT)
+        with self.assertRaisesRegex(lt().CannotEvaluate, "辞書の読みが分かれる"):
+            self.scan(pdf_obj_stream(d, FLATE_HIT), "u.pdf")
+
+    def test_pdf_out_of_dict_head_reading_with_stop_decision_is_stopped_by_caller(self):
+        # 回帰（rev.10。照合 (b) の新しい判断が止める枝）: 字句の側は止めず、呼び出し側が filter で止める
+        d = b" /Filter /LZWDecode /T (>>)" + self.length(FLATE_HIT)
+        with self.assertRaisesRegex(lt().CannotEvaluate, "中身を照合できない PDF の stream"):
+            self.scan(pdf_obj_stream(d, FLATE_HIT), "w.pdf")
+
+    def test_pdf_nested_or_valued_decodeparms_raises_cannot_evaluate(self):
+        # rev.10（design ゲート 15 回目の medium）: 入れ子の辞書の /DecodeParms と、DecodeParms の値の中の辞書
+        L = self.length(FLATE_HIT)
+        cases = {
+            "(a) 入れ子の辞書の /DecodeParms": (pdf_obj_stream(
+                b" /X << /DecodeParms << /Predictor 1 >> >> /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 4 >>" + L,
+                FLATE_HIT), "入れ子の辞書の /DecodeParms"),
+            "(b) DecodeParms の値の中の辞書": (pdf_obj_stream(
+                b" /Filter /FlateDecode /DecodeParms << /X << /Y 1 >> /Predictor 12 /Columns 4 >>" + L, FLATE_HIT),
+                "DecodeParms の値の中の辞書"),
+        }
+        for label, (data, why) in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, why):
+                    self.scan(data, "d.pdf")
+
+    def test_pdf_nested_dict_filter_raises_cannot_evaluate(self):
+        # rev.10（implementation ゲート 2 回目の medium）: 入れ子の辞書の /Filter が本来の /Filter より前にある
+        hexed = b"50726f6a5f7831>"
+        cases = {
+            "(a) 入れ子の DCTDecode と本来の ASCIIHexDecode": pdf_obj_stream(
+                b" /DP << /Filter /DCTDecode >> /Filter /ASCIIHexDecode" + self.length(hexed), hexed),
+            "(b) 入れ子の DCTDecode だけ": pdf_obj_stream(b" /DP << /Filter /DCTDecode >>" + self.length(FLATE_HIT), FLATE_HIT),
+            "(c) 入れ子の FlateDecode と本来の DCTDecode": pdf_obj_stream(
+                b" /DP << /Filter /FlateDecode >> /Filter /DCTDecode" + self.length(FLATE_HIT), FLATE_HIT),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "入れ子の辞書の /Filter"):
+                    self.scan(data, "e.pdf")
+
+    def test_pdf_decodeparms_dict_before_filter_is_accepted(self):
+        # 回帰（rev.10）: /Filter より前の /DecodeParms の << >> は対になるので入れ子と扱わない
+        d = b" /DecodeParms << /Predictor 1 >> /Filter /FlateDecode" + self.length(FLATE_HIT)
+        self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT), "q.pdf")[0], self.hit("q.pdf"))
+
+    def test_pdf_term_written_with_name_hex_escape_is_detected(self):
+        # rev.10（implementation ゲート 2 回目の medium）: 名前の #xx を戻した形も照合にかける
+        text = b"BT /Proj#5Fx1 1 Tf ET"
+        flate_name = zlib.compress(text)
+        png_name = zlib.compress(b"\x00" + text)         # PNG の predictor（行の先頭の filter 0、列は text の長さ）
+        cases = {
+            "(a) 本体の名前": pdf_obj_stream(b" /Length 3 ", b"xyz", before=b"5 0 obj\n<< /Type /X /N /Proj#5Fx1 >>\nendobj\n"),
+            "(b) 展開した stream の中身の名前": pdf_obj_stream(b" /Filter /FlateDecode" + self.length(flate_name), flate_name),
+            "(c) filter の無い stream の zlib の保険で展開した中身の名前": pdf_obj_stream(self.length(flate_name), flate_name),
+            "(d) PNG の predictor を戻した中身の名前": pdf_obj_stream(
+                b" /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns %d >>" % len(text) + self.length(png_name), png_name),
+            "(e) 文字列の中の名前": pdf_obj_stream(b" /Length 3 ", b"xyz", before=b"5 0 obj\n(see /Proj#5Fx1)\nendobj\n"),
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.scan(data, "n.pdf")[0], self.hit("n.pdf"))
+
+    def test_pdf_name_hex_escape_not_matching_a_term_is_accepted(self):
+        # 回帰（rev.10。test ゲート 4 回目の low）: 照合に当たらない #xx の名前は止めずに通す
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        data = pdf_obj_stream(d, FLATE_HIT, before=b"5 0 obj\n<< /Type /Font /BaseFont /A#42 >>\nendobj\n")
+        self.assertEqual(self.scan(data, "k.pdf")[0], self.hit("k.pdf"))
+
+    def test_pdf_nul_or_ff_between_dict_and_stream_raises_cannot_evaluate(self):
+        # 回帰（implementation ゲート 2 回目の low）: HEAD の飛ばす空白に NUL と FF は入らない
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+        for label, sep in {"(a) NUL": b"\x00", "(b) FF": b"\x0c"}.items():
+            with self.subTest(label):
+                with self.assertRaisesRegex(lt().CannotEvaluate, "辞書を読めない stream"):
+                    self.scan(pdf_obj_stream(d, FLATE_HIT, sep=sep))
+
+    def test_pdf_lexer_unexpected_error_becomes_cannot_evaluate(self):
+        from unittest import mock
+        mod = lt()
+        d = b" /Filter /FlateDecode" + self.length(FLATE_HIT)
+
+        def boom(data):
+            raise IndexError("x")
+            yield  # generator にする
+
+        with mock.patch.object(mod, "_pdf_lex", boom):
+            with self.assertRaisesRegex(mod.CannotEvaluate, "PDF の字句を読めない"):
+                self.scan(pdf_obj_stream(d, FLATE_HIT))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

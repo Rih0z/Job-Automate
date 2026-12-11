@@ -305,44 +305,208 @@ def _unpredict_png(data, columns, colors, bpc, name):
     return bytes(out)
 
 
+_PDF_INT = {k: re.compile(rb"/" + k + rb"\s+(\d+)") for k in (b"Predictor", b"Columns", b"Colors", b"BitsPerComponent")}
+
+
 def _pdf_int(dic, key, default):
-    m = re.search(rb"/" + key + rb"\s+(\d+)", dic)
+    m = _PDF_INT[key].search(dic)
     return int(m.group(1)) if m else default
 
 
-def _pdf_dict_before(data, close_end):
-    """data[close_end-2:close_end] の >> に対応する << を、<< と >> の数を数えて遡って探す。辞書の中身のバイト列。"""
+_PDF_WS = b"\x00\t\n\f\r "
+# 字句の特別な字と、endstream（前後を問わない）と stream の語（前が空白・区切り・先頭、後ろが空白・区切り・終わり）
+_PDF_TOKEN = re.compile(rb"[%()<>\\]|endstream|(?<![^\x00\t\n\f\r ()<>\[\]{}%])stream(?=[\x00\t\n\f\r ()<>\[\]{}/%]|\Z)")
+_PDF_HEAD_WS = b" \t\r\n"                 # HEAD が辞書と stream の語の間で飛ばす空白
+_PDF_HEAD_STREAM = re.compile(rb"(?<!end)stream\r?\n")    # HEAD が stream とみなした位置
+_PDF_NAME_HEX = re.compile(rb"#[0-9A-Fa-f]{2}")
+_PDF_NAME_WITH_HASH = re.compile(rb"/([^\x00\t\n\f\r ()<>\[\]{}/%]*#[^\x00\t\n\f\r ()<>\[\]{}/%]*)")
+_PDF_IN_STRING = re.compile(rb"[()\\]")
+_PDF_EOL = re.compile(rb"[\r\n]")
+_PDF_HEX = re.compile(rb"[0-9A-Fa-f\x00\t\n\f\r ]*")
+_PDF_ENCRYPT = re.compile(rb"/Encrypt(?=[\x00\t\n\f\r ()<>\[\]{}/%]|\Z)")
+
+
+def _pdf_head_dict(data, close_end, floor):
+    """HEAD（直す前）の後ろ向きの読み。data[close_end-2:close_end] の >> から << と >> を数えて遡る。
+    辞書の読みの照合だけに使う（CR-118 の rev.10）。floor（字句で読んだ辞書の << の位置）より前に出たら None。"""
     depth, i = 0, close_end
-    while i >= 2:
-        two = data[i - 2:i]
-        if two == b">>":
+    while True:                            # 1 バイトずつ戻る代わりに、手前で最も近い >> か << へ rfind で跳ぶ（結果は同じ）
+        gt, lt_ = data.rfind(b">>", floor, i), data.rfind(b"<<", floor, i)
+        if gt < 0 and lt_ < 0:
+            return None
+        if gt > lt_:
             depth += 1
-            i -= 2
-        elif two == b"<<":
+            i = gt
+        else:
             depth -= 1
             if depth == 0:
-                return data[i:close_end - 2]
-            i -= 2
-        else:
-            i -= 1
-    return None
+                return data[lt_ + 2:close_end - 2]
+            i = lt_
+
+
+_PDF_FILTER = re.compile(rb"/Filter\s*(\[[^\]]*\]|/\w+)")
+_PDF_FILTER_NAME = re.compile(rb"/(\w+)")
+_PDF_PARMS = re.compile(rb"/DecodeParms\s*(<<.*?>>|\[)", re.DOTALL)
+
+
+def _pdf_filter_parms(dic):                # 正規表現は HEAD の scan_blob と同じ（前もって compile するだけ）
+    filters = _PDF_FILTER_NAME.findall((_PDF_FILTER.search(dic) or [b"", b""])[1])
+    return filters, _PDF_PARMS.search(dic)
+
+
+def _pdf_decision(dic):
+    """呼び出し側（scan_blob）が stream の中身をどう扱うか。HEAD の scan_blob と同じ正規表現・同じ順。"""
+    filters, parms = _pdf_filter_parms(dic)
+    if any(f in IMAGE_FILTERS for f in filters):
+        return ("skip",)
+    if not filters:
+        return ("inflate",)                # zlib の保険（DecodeParms は見ない）
+    if filters != [b"FlateDecode"]:
+        return ("stop", "filter")
+    if not parms:
+        return ("inflate",)
+    if parms.group(1) == b"[":
+        return ("stop", "parms")
+    p = parms.group(1)
+    predictor = _pdf_int(p, b"Predictor", 1)
+    if 10 <= predictor <= 15:
+        return ("png", _pdf_int(p, b"Columns", 1), _pdf_int(p, b"Colors", 1), _pdf_int(p, b"BitsPerComponent", 8))
+    if predictor == 1:
+        return ("inflate",)
+    return ("stop", "predictor", predictor)
+
+
+def _pdf_lex(data):
+    """PDF を前から字句として読み（ISO 32000-1 の 7.2.3・7.3.4・7.3.7・7.3.8）、(辞書のバイト列, stream の中身) を順に返す。
+    辞書は外側の << >> を除き、文字列・16 進文字列・コメントの中身を空白にしたもの。見落としにつながる壊れ方は
+    CannotEvaluate、状態を変えない字（文字列の外の ) とバックスラッシュ、単独の >）は読み流す（規則は CR-118 の設計）。"""
+    san = bytearray(data)                  # 文字列・コメント・stream の中身を空白にした写し（辞書と暗号化の判定に使う）
+    stack, last, pos = [], None, 0         # last = 直前の最上位の辞書（中身の始まり, >> の位置）
+    keywords = set()                       # 字句として読んで返した stream の語の位置
+    while True:
+        m = _PDF_TOKEN.search(data, pos)
+        if m is None:
+            break
+        i, c = m.start(), m.group(0)
+        if c == b"%":
+            e = _PDF_EOL.search(data, i)
+            e = e.start() if e else len(data)
+            san[i:e] = b" " * (e - i)
+            pos = e
+        elif c == b"(":
+            depth, j = 1, i + 1
+            while depth:
+                k = _PDF_IN_STRING.search(data, j)
+                if k is None:
+                    raise CannotEvaluate("壊れた PDF（閉じない文字列）")
+                ch, j = k.group(0), k.end()
+                if ch == b"\\":
+                    j += 1                 # \ の次の 1 バイトは数えない
+                else:
+                    depth += 1 if ch == b"(" else -1
+            body = data[i + 1:j - 1]
+            if b"endstream" in body or b"endobj" in body:
+                raise CannotEvaluate("object をまたぐ文字列のある PDF")
+            san[i + 1:j - 1] = b" " * len(body)
+            pos = j
+        elif c in (b")", b"\\"):
+            pos = i + 1
+        elif c == b"<":
+            if data[i + 1:i + 2] == b"<":
+                stack.append(i + 2)
+                pos = i + 2
+                continue
+            e = data.find(b">", i + 1)
+            if e == -1:
+                raise CannotEvaluate("壊れた PDF（閉じない 16 進文字列）")
+            if not _PDF_HEX.fullmatch(data, i + 1, e):
+                raise CannotEvaluate("壊れた 16 進文字列のある PDF")
+            san[i + 1:e] = b" " * (e - i - 1)
+            pos = e + 1
+        elif c == b">":
+            if data[i + 1:i + 2] != b">":
+                pos = i + 1
+                continue
+            if not stack:
+                raise CannotEvaluate("壊れた PDF（>> に対応する << が無い）")
+            begin = stack.pop()
+            if not stack:
+                last = (begin, i)
+            pos = i + 2
+        elif c == b"endstream":
+            raise CannotEvaluate("object をまたぐ文字列のある PDF（stream の外の endstream）")
+        else:                              # stream の語
+            k = m.end()
+            if data[k:k + 2] == b"\r\n":
+                begin_payload = k + 2
+            elif data[k:k + 1] == b"\n":
+                begin_payload = k + 1
+            else:
+                raise CannotEvaluate("壊れた stream のある PDF（stream の語の後が改行でない）")
+            if stack or last is None or data[last[1] + 2:i].strip(_PDF_HEAD_WS):
+                raise CannotEvaluate("辞書を読めない stream のある PDF")
+            end = data.find(b"endstream", begin_payload)
+            if end == -1:
+                raise CannotEvaluate("壊れた stream のある PDF（endstream が無い）")
+            sdict = bytes(san[last[0]:last[1]])
+            if b"#" in sdict and _PDF_NAME_HEX.search(sdict):
+                raise CannotEvaluate("名前に #xx のある stream の辞書のある PDF")
+            f = _PDF_FILTER.search(sdict)
+            if f and sdict.count(b"<<", 0, f.start()) != sdict.count(b">>", 0, f.start()):
+                raise CannotEvaluate("入れ子の辞書の /Filter のある stream の辞書のある PDF")
+            pm = _PDF_PARMS.search(sdict)
+            if pm and sdict.count(b"<<", 0, pm.start()) != sdict.count(b">>", 0, pm.start()):
+                raise CannotEvaluate("入れ子の辞書の /DecodeParms のある stream の辞書のある PDF")
+            if pm and b"<<" in pm.group(1)[2:]:
+                raise CannotEvaluate("DecodeParms の値の中の辞書のある stream の辞書のある PDF")
+            # すべての stream で HEAD の読みと比べる（近道を置かない。CR-118 の rev.10）。(a) 文字列などを空白にした写しの上の
+            # HEAD の読みが字句の辞書と同じ（違いは文字列・コメントの中身だけから来る） (b) HEAD の生の読みが辞書の外へ出たら
+            # 新しい判断が止める (c) HEAD の判断が展開なら同じ判断か止める
+            floor = last[0] - 2
+            if _pdf_head_dict(san, last[1] + 2, floor) != sdict:
+                raise CannotEvaluate("辞書の読みが分かれる stream のある PDF")
+            head = _pdf_head_dict(data, last[1] + 2, floor)   # None は HEAD の読みが辞書の外へ出た（判断を決められない）
+            if head is None or _pdf_decision(head)[0] in ("inflate", "png"):
+                ndec = _pdf_decision(sdict)
+                if ndec[0] != "stop" and (head is None or ndec != _pdf_decision(head)):
+                    raise CannotEvaluate("辞書の読みが分かれる stream のある PDF")
+            keywords.add(i)
+            yield sdict, data[begin_payload:end]
+            san[begin_payload:end] = b" " * (end - begin_payload)
+            last, pos = None, end + len(b"endstream")
+    if stack:
+        raise CannotEvaluate("壊れた PDF（閉じない辞書）")
+    for m in _PDF_HEAD_STREAM.finditer(data):   # HEAD が stream とみなした位置は、すべて字句の stream の語であること
+        if m.start() not in keywords:
+            raise CannotEvaluate("字句と合わない stream の語のある PDF")
+    if _PDF_ENCRYPT.search(san):
+        raise CannotEvaluate("暗号化された PDF")
+    if b"#" in san:                            # 名前の #xx は名前ごとに戻して比べる
+        for m in _PDF_NAME_WITH_HASH.finditer(san):
+            if _PDF_NAME_HEX.sub(lambda x: bytes([int(x.group(0)[1:], 16)]), m.group(1)) == b"Encrypt":
+                raise CannotEvaluate("暗号化された PDF")
+
+
+def _pdf_decoded_names(data):
+    """名前の #xx を戻した形のうち、元と違うもの（対象の名前を #xx で書いた混入の照合に使う。CR-118 の rev.10）。"""
+    if b"#" not in data:
+        return []
+    out = []
+    for m in _PDF_NAME_WITH_HASH.finditer(data):
+        d = _PDF_NAME_HEX.sub(lambda x: bytes([int(x.group(0)[1:], 16)]), m.group(1))
+        if d != m.group(1):
+            out.append(d)
+    return out
 
 
 def _pdf_streams(data):
-    """(辞書のバイト列, stream の中身) の列。辞書は stream の行の直前の >> から遡って読む（入れ子の深さを問わない）。
-    endstream でない stream の行の辞書を読めなければ CannotEvaluate（読めた数と stream の数を合わせる）。"""
-    for m in re.finditer(rb"(?<!end)stream\r?\n", data):
-        j = m.start()
-        while j > 0 and data[j - 1:j] in b" \t\r\n":
-            j -= 1
-        dic = _pdf_dict_before(data, j) if data[j - 2:j] == b">>" else None
-        if dic is None:
-            raise CannotEvaluate("辞書を読めない PDF の stream")
-        start = m.end()
-        end = data.find(b"endstream", start)
-        if end == -1:
-            raise CannotEvaluate("壊れた PDF の stream")
-        yield dic, data[start:end]
+    """_pdf_lex の結果を送る。CannotEvaluate 以外の例外（字句の読みの誤り）は止める側に包む。"""
+    try:
+        yield from _pdf_lex(data)
+    except CannotEvaluate:
+        raise
+    except Exception as e:
+        raise CannotEvaluate(f"PDF の字句を読めない（{type(e).__name__}）") from e
 
 
 def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
@@ -407,10 +571,10 @@ def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
         return hits, used, count
 
     # pdf: 本体のバイト列と、stream を filter ごとに
-    add(find_hits_bytes([data], terms))
+    add(find_hits_bytes([data] + _pdf_decoded_names(data), terms))
     for dic, payload in _pdf_streams(data):
-        filters = re.findall(rb"/(\w+)", (re.search(rb"/Filter\s*(\[[^\]]*\]|/\w+)", dic) or [b"", b""])[1])
-        if any(f in IMAGE_FILTERS for f in filters):
+        decision = _pdf_decision(dic)                  # 判断の決め方は _pdf_lex の照合と共有する
+        if decision[0] == "skip":
             continue                                   # 画像の符号化は受け入れる形（zlib の保険も当てない）
         try:                                           # 保険: 辞書の読み違えで FlateDecode を見落としても中身を照合する
             content = _decompress(payload, "flate", remaining_bytes - used, name)
@@ -418,26 +582,21 @@ def scan_blob(data, name, terms, remaining_bytes, remaining_entries, depth=0):
             content = None
         if content is not None:
             used += len(content)                       # 1 回だけ数え、FlateDecode の規則でもこの結果を使う
-        if not filters:
+        if not _pdf_filter_parms(dic)[0]:
             if content is not None:
-                add(find_hits_bytes([content], terms))
+                add(find_hits_bytes([content] + _pdf_decoded_names(content), terms))
             continue                                   # 圧縮されていない stream は本体の照合で見ている
-        if filters != [b"FlateDecode"]:
+        if decision == ("stop", "filter"):
             raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
         if content is None:
             content = _decompress(payload, "flate", remaining_bytes - used, name)   # 失敗の理由を CannotEvaluate で送る
-        parms = re.search(rb"/DecodeParms\s*(<<.*?>>|\[)", dic, flags=re.DOTALL)
-        if parms:
-            if parms.group(1) == b"[":
-                raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
-            p = parms.group(1)
-            predictor = _pdf_int(p, b"Predictor", 1)
-            if 10 <= predictor <= 15:
-                content = _unpredict_png(content, _pdf_int(p, b"Columns", 1), _pdf_int(p, b"Colors", 1),
-                                         _pdf_int(p, b"BitsPerComponent", 8), name)
-            elif predictor != 1:
-                raise CannotEvaluate(f"中身を照合できない PDF の stream（predictor {predictor}。{name}）")
-        add(find_hits_bytes([content], terms))
+        if decision == ("stop", "parms"):
+            raise CannotEvaluate(f"中身を照合できない PDF の stream（{name}）")
+        if decision[0] == "stop":
+            raise CannotEvaluate(f"中身を照合できない PDF の stream（predictor {decision[2]}。{name}）")
+        if decision[0] == "png":
+            content = _unpredict_png(content, decision[1], decision[2], decision[3], name)
+        add(find_hits_bytes([content] + _pdf_decoded_names(content), terms))
     return hits, used, count
 
 
