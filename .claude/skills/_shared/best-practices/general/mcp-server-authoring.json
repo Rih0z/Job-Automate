@@ -1,0 +1,845 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "mcp-server-authoring",
+  "title": "MCP サーバーの作り方（ツールの設計・説明・入力・応答・誤り・安全・転送・評価・文書）",
+  "sources": [
+    {
+      "id": "anthropic-writing-tools",
+      "title": "Writing effective tools for agents — with agents",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+      "note": "Anthropic の engineering の公開記事（log-analysis.json と同じ出典。取得は別）。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。HTML のページで版を固定した URL が無く、取り直すたびにバイト列が変わる（2026-12-10 と 2026-12-11 の取り直しで sha256 が変わり、引用はどちらも本文に含まれた）ので、sha256 は持たず、合否は引用の照合で決める。"
+    },
+    {
+      "id": "anthropic-code-execution-mcp",
+      "title": "Code execution with MCP: building more efficient AI agents",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
+      "note": "Anthropic の engineering の公開記事（log-analysis.json と同じ出典。取得は別）。ライセンスの表示を見つけられなかった。版を固定した URL が無く、取り直すたびにバイト列が変わる（2026-12-10 と 2026-12-11 で sha256 が変わり、引用はどちらも本文に含まれた）ので、sha256 は持たず、合否は引用の照合で決める。"
+    },
+    {
+      "id": "claude-code-mcp-docs",
+      "title": "Connect Claude Code to tools via MCP",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "sha256": "8cf7e451a967147f4a596fe9cb67d37fa175afb4f325ba04bbb0a4af635a58d3",
+      "note": "Claude Code の公式文書（Markdown 版）。クライアント側の上限（出力の大きさ・説明の長さ）は版ごとに変わるので、期限を短くした。数値を設計に使う時は取り直して確かめる。版を固定した URL が無いので、合否は引用の照合で決める。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。"
+    },
+    {
+      "id": "claude-define-tools",
+      "title": "Define tools (Claude API docs: Best practices for tool definitions)",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+      "sha256": "9bdd0db1c3b33d8df31f1abbb2da3daa842bbb8ccfd609e70c7dd43ef8c895cb",
+      "note": "Claude API の公式文書（Markdown 版）。docs.claude.com の implement-tool-use はこの URL へ転送される。版を固定した URL が無いので、合否は引用の照合で決める。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。"
+    },
+    {
+      "id": "anthropic-mcp-builder-skill",
+      "title": "mcp-builder skill: MCP Server Development Guide (SKILL.md)",
+      "publisher": "Anthropic",
+      "authority": "vendor-skill",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/ca45fc496a3436251f191354091d557da31c15b5/skills/mcp-builder/SKILL.md",
+      "sha256": "b483b56d6673134497e45489c317f26ae0f1429c194db0297e43073e17e6748c",
+      "note": "Anthropic が公開する skill の実例。commit ca45fc4（取得日に skills/mcp-builder の最後の変更）で固定した raw の URL。ライセンスは同じディレクトリの LICENSE.txt（Apache License 2.0）。"
+    },
+    {
+      "id": "anthropic-mcp-builder-best-practices",
+      "title": "mcp-builder skill: MCP Server Best Practices (reference/mcp_best_practices.md)",
+      "publisher": "Anthropic",
+      "authority": "vendor-skill",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/ca45fc496a3436251f191354091d557da31c15b5/skills/mcp-builder/reference/mcp_best_practices.md",
+      "sha256": "80fb4369a349447cf18ecdd7494fe7938b6065377e9f08c077cec411093a3007",
+      "note": "mcp-builder skill の参照資料。commit ca45fc4 で固定。ライセンスは skills/mcp-builder/LICENSE.txt（Apache License 2.0）。"
+    },
+    {
+      "id": "anthropic-mcp-builder-evaluation",
+      "title": "mcp-builder skill: MCP Server Evaluation Guide (reference/evaluation.md)",
+      "publisher": "Anthropic",
+      "authority": "vendor-skill",
+      "retrieved_on": "2026-12-11",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/anthropics/skills/ca45fc496a3436251f191354091d557da31c15b5/skills/mcp-builder/reference/evaluation.md",
+      "sha256": "8c99479f8a2d22a636c38e274537aac3610879e26f34e0709825077c4576f427",
+      "note": "mcp-builder skill の評価の参照資料。commit ca45fc4 で固定。ライセンスは skills/mcp-builder/LICENSE.txt（Apache License 2.0）。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "mcp-server-authoring.design.workflow-sized-tools",
+      "title": "ツールの組（まとめるか分けるか）は、使うクライアントと評価の結果で決め、役割の重なりを無くす",
+      "statement": "関連する操作を少ないツールにまとめると選び間違いが減る一方、API を広く覆うと組み合わせの自由が増える。どちらに寄せるかは使うクライアントと評価の結果で決め、迷う時は API を広く覆う。どちらでも、役割が重なって選び間違えを起こすツールの組は作らない。",
+      "check": "まとめた・分けた判断の理由（対象のクライアント・評価の結果）が設計か説明に書いてあるか。役割が重なり、説明を読んでもどちらを使うか決まらないツールの組が無いか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "Fewer, more capable tools reduce selection ambiguity and make your tool surface easier for Claude to navigate.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Choosing the right tools for agents",
+          "quote": "Tools can consolidate functionality, handling potentially multiple discrete operations (or API calls) under the hood.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-skill",
+          "locator": "Phase 1 > 1.1 Understand Modern MCP Design > API Coverage vs. Workflow Tools",
+          "quote": "Balance comprehensive API endpoint coverage with specialized workflow tools.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-skill",
+          "locator": "Phase 1 > 1.1 Understand Modern MCP Design > API Coverage vs. Workflow Tools",
+          "quote": "When uncertain, prioritize comprehensive API coverage.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Namespacing your tools",
+          "quote": "When tools overlap in function or have a vague purpose, agents can get confused about which ones to use.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.design.namespaced-tool-names",
+      "title": "ツールの名前は、他のサーバーとぶつからない具体的な名前にし、動詞で始める",
+      "statement": "ほかの MCP サーバーと並んで使われることを前提に、他とぶつからない具体的な名前にし、動詞から始める。複数のサービスや資源にまたがる時はサービスの接頭辞を付ける。接頭辞か接尾辞かなどの付け方は評価で選ぶ。",
+      "check": "send_message のような他のサーバーとぶつかる一般的な名前が無いか。名前（接頭辞を付けた時は接頭辞を除いた部分）が動詞で始まるか。複数のサービス・資源にまたがるサーバーで、名前に境界を示す共通の付け方（接頭辞など）があり、その選び方の理由があるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Tool Naming and Design > Tool Naming",
+          "quote": "**Include service prefix**: Anticipate that your MCP server may be used alongside other MCP servers",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Tool Naming and Design > Tool Naming",
+          "quote": "**Be action-oriented**: Start with verbs (get, list, search, create, etc.)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "When your tools span multiple services or resources, prefix names with the service",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Namespacing your tools",
+          "quote": "we encourage you to choose a naming scheme according to your own evaluations.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.design.server-name",
+      "title": "サーバーの名前は、つなぐ対象が分かる一般的な名前にし、版の番号を入れない",
+      "statement": "サーバーの名前は、つなぐサービス（対象）を表し、作業の説明から推し量れる一般的なものにして、版の番号を含めない。",
+      "check": "サーバーの名前に版の番号（v2 など）が無く、名前から何につなぐサーバーかが分かるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Server Naming Conventions",
+          "quote": "The name should be general, descriptive of the service being integrated, easy to infer from the task description, and without version numbers.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.design.tool-annotations",
+      "title": "ツールの注釈（読み取りだけか・壊すか・繰り返してよいか・外とやり取りするか）を付ける",
+      "statement": "各ツールに readOnlyHint・destructiveHint・idempotentHint・openWorldHint の注釈を付け、クライアントがツールの振る舞いを分かるようにする。注釈は手がかりであり、安全の保証として頼らない。",
+      "check": "すべてのツールに 4 つの注釈があり、実際の振る舞いと一致するか（readOnlyHint: true のツールが書き込まないことを試験か読み合わせで確かめる）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Tool Naming and Design > Tool Design",
+          "quote": "Provide tool annotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Tool Annotations",
+          "quote": "**Important**: Annotations are hints, not security guarantees.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.description.accurate-and-narrow",
+      "title": "ツールの説明は、機能を狭く曖昧なく表し、実際の振る舞いと一致させる",
+      "statement": "説明は機能を狭く曖昧なく表し、実際の振る舞いと正確に一致させる。",
+      "check": "説明に書いた振る舞い（返す物・返さない物・副作用の有無）と実装の振る舞いが一致するか（試験か読み合わせで確かめる）。1 つの説明で複数の解釈ができる語（「データ」「情報」だけなど）で機能を書いていないか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Tool Naming and Design > Tool Design",
+          "quote": "Tool descriptions must narrowly and unambiguously describe functionality",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Tool Naming and Design > Tool Design",
+          "quote": "Descriptions must precisely match actual functionality",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.description.what-when-params-limits",
+      "title": "ツールの説明に、何をするか・いつ使うか・引数の意味・限界を書く",
+      "statement": "説明には、何をするか、いつ使うか（使わないか）、各引数の意味と振る舞いへの影響、注意と限界（返さない情報など）を書く。初めての人に渡すつもりで書く。文の数は 3〜4 文以上が目安で、合否は 4 つの中身が揃うかで決める。",
+      "check": "各ツールの説明に、何をするか・いつ使うか（使わないか）・引数の意味・限界の 4 つがあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "This is by far the most important factor in tool performance.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "Aim for at least 3–4 sentences for each tool description, more if the tool is complex.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Prompt-engineering your tool descriptions",
+          "quote": "think of how you would describe your tool to a new hire on your team.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.description.critical-first",
+      "title": "説明とサーバーの指示は、大事なことを先頭に置き、クライアントの長さの上限に収める",
+      "statement": "クライアントは長い説明やサーバーの指示を途中で切ることがあるので、簡潔にし、大事なことと検索で引かれる語を先頭に置く。",
+      "check": "各ツールの説明とサーバーの指示の先頭の数文に、何をするツールかと使う場面が入っているか。Claude Code の既定の上限（取得時点でサーバーの指示と最初から読み込まれる説明は 4,096 文字）を超えていないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Scale with MCP tool search > Tool search for MCP server authors",
+          "quote": "Keep descriptions and instructions concise, and put critical details near the start.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Scale with MCP tool search > Tool search for MCP server authors",
+          "quote": "Claude Code cuts a tool description or server instructions that run past these default limits",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Scale with MCP tool search > Tool search for MCP server authors",
+          "quote": "**Server instructions, and the description of a tool that loads upfront**: 4,096 characters",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.description.server-instructions",
+      "title": "サーバーの指示に、扱う作業の種類・使う場面・主な機能を書く",
+      "statement": "ツールの定義を後から読み込むクライアントでは、最初に読まれるのはツールの名前とサーバーの指示なので、指示に扱う作業の種類・いつツールを探すべきか・主な機能を書く。",
+      "check": "サーバーの instructions が空でなく、扱う作業の種類・使う場面・主な機能の 3 つが書いてあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Scale with MCP tool search > Tool search for MCP server authors",
+          "quote": "Server instructions help Claude understand when to search for your tools",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Scale with MCP tool search",
+          "quote": "Only tool names and server instructions load at session start",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.input.strict-schemas",
+      "title": "入力は制約つきのスキーマで厳密に決め、サーバーで検証する",
+      "statement": "入力と出力の形を厳密なデータモデルで決めて曖昧さを無くし、すべての入力をスキーマで検証する。引数の説明に制約と例を入れる。",
+      "check": "すべてのツールの入力に型・必須・範囲・列挙などの制約つきのスキーマがあり、サーバーが呼び出しのたびに検証しているか（スキーマに合わない入力で誤りを返す試験があるか）。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Input Validation",
+          "quote": "Use schema validation (Pydantic/Zod) for all inputs",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-skill",
+          "locator": "Phase 2 > 2.3 Implement Tools > Input Schema",
+          "quote": "Include constraints and clear descriptions",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Prompt-engineering your tool descriptions",
+          "quote": "Avoid ambiguity by clearly describing (and enforcing with strict data models) expected inputs and outputs.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.input.examples-for-complex-inputs",
+      "title": "入れ子や書式に厳しい入力には、入力の例を付ける",
+      "statement": "説明を優先したうえで、入れ子の物・書式に厳しい引数を持つツールには、スキーマに合う入力の例を付ける。",
+      "check": "入れ子の物や書式に厳しい引数（日時・正規表現など）を持つツールに、入力の例（input_examples か引数の説明の中の例）があるか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "Prioritize descriptions, but consider using `input_examples` for complex tools.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-skill",
+          "locator": "Phase 2 > 2.3 Implement Tools > Input Schema",
+          "quote": "Add examples in field descriptions",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.input.no-root-combinators",
+      "title": "入力のスキーマの最上位に anyOf・oneOf・allOf を置かない",
+      "statement": "Claude API はスキーマの最上位の組み合わせを受け付けない（クライアントが平らにして渡すことがある）ので、最上位は 1 つの object にし、引数の組み合わせの正しさはサーバーで確かめる。",
+      "check": "各ツールの inputSchema の最上位が type: object で、anyOf・oneOf・allOf が最上位に無いか。引数の組み合わせの検証がサーバーにあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Tool input schemas with a root-level combinator",
+          "quote": "The Claude API doesn't accept those keywords at the schema root.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "Tool input schemas with a root-level combinator",
+          "quote": "Your server receives whichever arguments Claude chose, so keep validating the combination server-side.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.input.explanation-not-reasoning",
+      "title": "呼び出しの理由を引数で求める時は、推論の過程ではなく短い説明か根拠を求める",
+      "statement": "呼び出しの理由を受け取る引数を作る時は、思考の過程や段階的な推論を求めず、短い説明か裏付けを求める。",
+      "check": "引数の名前と説明に「reasoning」「step-by-step」など推論の過程を求める語が無く、求めるのは短い説明か根拠か。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "If a parameter asks Claude why it is making the call, ask for a short explanation or the supporting evidence.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.high-signal",
+      "title": "応答は、次の判断に要る項目と意味のある安定した識別子だけを返す",
+      "statement": "応答には次の一手の判断に要る項目だけを入れ、内部の不透明な参照ではなく意味のある安定した識別子を返す。膨らんだ応答は文脈を無駄にする。",
+      "check": "応答の項目を 1 つずつ見て、次の判断に使わない内部の項目が既定で返っていないか。識別子が安定した物（slug・UUID など）で、内部の不透明な参照（配列の位置・一時的なハンドルなど）でないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-define-tools",
+          "locator": "Best practices for tool definitions",
+          "quote": "Return semantic, stable identifiers (for example, slugs or UUIDs) rather than opaque internal references",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Returning meaningful context from your tools",
+          "quote": "tool implementations should take care to return only high signal information back to agents.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.format-option",
+      "title": "要点だけの形と詳しい形を、引数で選べるようにする",
+      "statement": "既定は要点だけを返し、詳しい形や機械向けの JSON は response_format などの引数で選べるようにする。出典の強さは割れている（mcp-builder は should、engineering の記事は you can）ので、強い方の should を採る。",
+      "check": "データを返すツールに、返す形を選ぶ引数（例: response_format）があり、既定が要点だけの形か。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Returning meaningful context from your tools",
+          "quote": "You can enable both by exposing a simple response_format enum parameter in your tool",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Response Formats",
+          "quote": "All tools that return data should support multiple formats:",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.paginate-with-metadata",
+      "title": "一覧は既定の上限つきで小分けにし、続きの取り方を返す",
+      "statement": "一覧を返すツールは limit を必ず守り、既定の件数を控えめにし、全件をメモリに載せず、has_more・next_offset（か next_cursor）・total_count を返す。切った時は続きの取り方を指示として返す。",
+      "check": "一覧を返すすべてのツールに limit と offset（か cursor）があり、既定の上限があり、応答に has_more・次の位置・総数が入るか。上限なしで全件を返す経路が無いか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Pagination",
+          "quote": "**Always respect the `limit` parameter**",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Pagination",
+          "quote": "**Return pagination metadata**: Include `has_more`, `next_offset`/`next_cursor`, `total_count`",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Pagination",
+          "quote": "**Never load all results into memory**: Especially important for large datasets",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Optimizing tool responses for token efficiency",
+          "quote": "If you choose to truncate responses, be sure to steer agents with helpful instructions.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.structured-output",
+      "title": "構造のあるデータには出力のスキーマを定める",
+      "statement": "構造のあるデータを返すツールは、できる所で outputSchema を定め、構造化した内容（structuredContent）も返して、クライアントが出力を扱えるようにする。",
+      "check": "構造のあるデータを返すツールに outputSchema があり、応答がそれに合うか（試験で確かめる）。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-skill",
+          "locator": "Phase 2 > 2.3 Implement Tools > Output Schema",
+          "quote": "Define `outputSchema` where possible for structured data",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.fit-client-limits",
+      "title": "応答の大きさをクライアントの上限に収め、本当に大きい物だけ上限の注釈を付ける",
+      "statement": "クライアントは大きな応答を文脈に入れずファイルに逃がしたり、受け取りを止めたりするので、1 回の応答を小さく保つ。スキーマの全体のように本来大きく必要な応答だけ、ツールに上限の注釈を付ける。",
+      "check": "最大になりうる応答の大きさを見積もり、Claude Code の既定（取得時点で 25,000 トークン、文字の結果は 50,000 文字、HTTP の 1 応答は 16 MiB）を超えないか。超えるツールは小分けにするか、anthropic/maxResultSizeChars の注釈と理由があるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP output limits and warnings",
+          "quote": "**Default limit**: the default maximum is 25,000 tokens",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP output limits and warnings > Raise the limit for a specific tool",
+          "quote": "This is useful for tools that return inherently large but necessary outputs, such as database schemas or full file trees.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP output limits and warnings",
+          "quote": "once it's longer than 50,000 characters, whatever its token count",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP output limits and warnings > Raise the limit for a specific tool",
+          "quote": "by setting `_meta[\"anthropic/maxResultSizeChars\"]` in the tool's `tools/list` response entry",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP output limits and warnings",
+          "quote": "If you maintain the server, return less data per response to stay under",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.compute-in-code",
+      "title": "絞る・集める・変換するはサーバーのコードで行い、モデルには結果だけを返す",
+      "statement": "大量のデータをそのままモデルに流さず、絞り込み・集計・変換はツールの中で行って、結果だけを返す。",
+      "check": "大量のデータを扱うツールに、絞り込み・集計の引数があり、生のデータを全件返す経路が無いか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-code-execution-mcp",
+          "locator": "Context efficient tool results",
+          "quote": "When working with large datasets, agents can filter and transform results in code before returning them.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Namespacing your tools",
+          "quote": "offload agentic computation from the agent’s context back into the tool calls themselves",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.response.long-running-as-task",
+      "title": "長く掛かる呼び出しは、task で返せるようにする",
+      "statement": "時間の掛かるツールの呼び出しは、すぐ結果を返せない時に task で応え、クライアントが後から状態と結果を取れるようにする。",
+      "check": "すぐ結果を返せない（クライアントの時間の上限に近づきうる）ツールがあるか。あれば、クライアントが task の拡張を宣言した呼び出しに task で応える経路があるか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP tasks for server authors",
+          "quote": "If you build an MCP server, you can answer a long-running `tools/call` with a task.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.errors.actionable-in-result",
+      "title": "ツールの誤りは結果の中で返し、次に何をすればよいかを書く",
+      "statement": "ツールの実行の誤りはプロトコルの誤りではなく結果の中（isError）で返し、何を直せばよいか・次の一手を具体的に書く。クライアントは長い誤りの文の中ほどを削るので、大事なことを先頭に置き、上限より短くする。",
+      "check": "誤りの経路を 1 つずつ見て、isError: true の結果で返し、文に原因と次の一手（例: 絞り込みの引数を足す）があるか。誤りの文が約 11,000 文字（取得時点の Claude Code の上限）を超えないか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Error Handling",
+          "quote": "Report tool errors within result objects (not protocol-level errors)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Error Handling",
+          "quote": "Provide helpful, specific error messages with suggested next steps",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Optimizing tool responses for token efficiency",
+          "quote": "prompt-engineer your error responses to clearly communicate specific and actionable improvements, rather than opaque error codes or tracebacks",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "claude-code-mcp-docs",
+          "locator": "MCP output limits and warnings",
+          "quote": "Error text longer than about 11,000 characters keeps only its first 5,000 and last 5,000 characters",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.errors.no-internal-details",
+      "title": "誤りの文に内部の誤りや実装の詳細を出さず、資源を片付ける",
+      "statement": "内部の誤り（スタックトレース・内部のパスなど）をクライアントに出さず、安全に関わる誤りはサーバー側の記録に残し、誤りの後に資源を片付ける。",
+      "check": "誤りの文にスタックトレース・内部のファイルのパス・SQL 文・接続文字列が入る経路が無いか。誤りの後にファイル・接続などが閉じられるか（試験で確かめる）。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Error Handling",
+          "quote": "Don't expose internal errors to clients",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Error Handling",
+          "quote": "Log security-relevant errors server-side",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Error Handling",
+          "quote": "Clean up resources properly on errors",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.security.validate-inputs",
+      "title": "パス・URL・大きさを検証し、注入を防ぐ",
+      "statement": "ファイルのパスはディレクトリの外へ出ないように正規化し、URL と外部の識別子を検証し、引数の大きさと範囲を確かめ、システムの呼び出しへの注入を防ぐ。",
+      "check": "パスを受けるツールで、許した場所の外（../ など）を拒む試験があるか。URL・外部の識別子を受けるツールで、形を検証しているか。引数の大きさ・範囲の上限があるか。外部のコマンドに文字列をつないで渡す経路が無いか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Input Validation",
+          "quote": "Sanitize file paths to prevent directory traversal",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Input Validation",
+          "quote": "Check parameter sizes and ranges",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Input Validation",
+          "quote": "Prevent command injection in system calls",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Input Validation",
+          "quote": "Validate URLs and external identifiers",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.security.credentials",
+      "title": "鍵はコードに書かず、自分宛ての資格だけを受け付ける",
+      "statement": "API の鍵は環境変数などに置いてコードに書かず、起動時に確かめる。トークンは処理の前に検証し、自分のサーバー宛てのものだけを受け付ける。",
+      "check": "ソースに鍵・トークンの値が無いか（秘密の検査の道具で確かめる）。トークンの宛先（audience）を確かめているか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Authentication and Authorization",
+          "quote": "Store API keys in environment variables, never in code",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Authentication and Authorization",
+          "quote": "Only accept tokens specifically intended for your server",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Authentication and Authorization",
+          "quote": "Validate keys on server startup",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > Authentication and Authorization",
+          "quote": "Validate access tokens before processing requests",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.security.local-http-binding",
+      "title": "手元で動かす HTTP のサーバーは 127.0.0.1 に結び、Origin を確かめる",
+      "statement": "手元で動かす Streamable HTTP のサーバーは DNS の付け替えの攻撃を防ぐため、0.0.0.0 ではなく 127.0.0.1 に結び、すべての接続の Origin ヘッダーを確かめる。",
+      "check": "HTTP で待ち受けるサーバーの待ち受けの住所が 127.0.0.1 で、Origin を確かめる処理があるか。stdio だけのサーバーは当てはまらない（理由を書く）。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > DNS Rebinding Protection",
+          "quote": "Bind to `127.0.0.1` rather than `0.0.0.0`",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Security Best Practices > DNS Rebinding Protection",
+          "quote": "Validate the `Origin` header on all incoming connections",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.transport.choose-by-deployment",
+      "title": "転送は、手元なら stdio、離れた所・複数のクライアントなら Streamable HTTP にし、SSE を避ける",
+      "statement": "手元の統合とコマンドの道具には stdio、離れたサーバーと複数のクライアントには Streamable HTTP を使い、非推奨になった SSE を避ける。",
+      "check": "転送の選び方が配置（手元か離れた所か）とクライアントの数に合い、新しく SSE を使っていないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Quick Reference > Transport",
+          "quote": "Avoid SSE (deprecated in favor of streamable HTTP)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Transport Options > stdio",
+          "quote": "**Best for**: Local integrations, command-line tools",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.transport.stdio-logs-to-stderr",
+      "title": "stdio のサーバーは標準出力に記録を書かず、標準エラーに書く",
+      "statement": "stdio のサーバーは記録を標準出力に書かず、標準エラーに書く。",
+      "check": "stdio のサーバーのコードで print などが標準出力に書いていないか（記録の出力先が標準エラーか）。試験で、ツールを呼んだ時に標準出力にプロトコル以外が出ないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Transport Options > stdio",
+          "quote": "**Note**: stdio servers should NOT log to stdout (use stderr for logging)",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.evaluation.realistic-read-only-tasks",
+      "title": "実際の作業に近い、読み取りだけで答えが 1 つに決まる問いで評価する",
+      "statement": "ツールは評価を作って測る。問いは互いに独立し、読み取りだけで答えられ、複数のツールの呼び出しを要し、答えは確かめられる 1 つの値で時間がたっても変わらないものにする。結果の呼び出しの数や重複から、小分けや上限の引数を直す。評価で直したツールは、直しに使わなかった問い（held-out）でも確かめる。",
+      "check": "評価の問いの集まり（例: 10 問）があり、各問いが独立・読み取りだけ・答えが 1 つの確かめられる値か。評価の結果（正答・呼び出しの数・誤り）の記録があり、直しに使われているか。 評価で直したツールを、直しに使わなかった問い（held-out）でも確かめた記録があるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-evaluation",
+          "locator": "Quick Reference > Evaluation Requirements",
+          "quote": "Questions must be READ-ONLY, INDEPENDENT, NON-DESTRUCTIVE",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-evaluation",
+          "locator": "Quick Reference > Evaluation Requirements",
+          "quote": "Answers must be single, verifiable values",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "(冒頭の導入。見出し What is a tool? の前)",
+          "quote": "Building an evaluation allows you to systematically measure the performance of your tools.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Analyzing results",
+          "quote": "Lots of redundant tool calls might suggest some rightsizing of pagination or token limit parameters is warranted",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-writing-tools",
+          "locator": "Analyzing results",
+          "quote": "held-out test sets to ensure we did not overfit to our",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.testing.coverage",
+      "title": "試験は、正しい入力と誤った入力・安全・負荷・誤りの扱いまで覆う",
+      "statement": "試験は、正しい入力と誤った入力での振る舞い、外部とのつなぎ、安全（認証・入力の無害化・呼び出しの制限）、負荷と時間切れ、誤りの報告と後片付けを覆う。",
+      "check": "試験に、誤った入力・安全（許した場所の外・注入・呼び出しの上限）・時間切れ・誤りの後の片付けの例があるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Testing Requirements",
+          "quote": "**Security testing**: Validate auth, input sanitization, rate limiting",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Testing Requirements",
+          "quote": "**Functional testing**: Verify correct execution with valid/invalid inputs",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "mcp-server-authoring.docs.document-tools-and-limits",
+      "title": "すべてのツール・安全上の注意・権限・呼び出しの上限と性能を文書にする",
+      "statement": "すべてのツールと機能、動く例、安全上の注意、必要な権限、呼び出しの上限と性能の特徴を文書にする。",
+      "check": "README などに、全ツールの一覧と動く例、安全上の注意、必要な権限、呼び出しの上限と性能の特徴が書いてあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Documentation Requirements",
+          "quote": "Provide clear documentation of all tools and capabilities",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Documentation Requirements",
+          "quote": "Document rate limits and performance characteristics",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Documentation Requirements",
+          "quote": "Document security considerations",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-mcp-builder-best-practices",
+          "locator": "Documentation Requirements",
+          "quote": "Specify required permissions and access levels",
+          "quote_kind": "verbatim"
+        }
+      ]
+    }
+  ],
+  "ext": {
+    "scope": "MCP サーバーを作る・見直す時の一般のベストプラクティス。出典は Claude（Anthropic）の公式資料に限る（公式文書・engineering の記事・Anthropic が公開する skill の実例）。MCP の仕様（modelcontextprotocol.io）は Anthropic の外の版のある仕様なので、ここには入れず、必要になった時に authority を specification として別に足す。特定の製品・案件の決まりは入れない。ツールを中心に扱い、resources・prompts は範囲の外とする（必要になった時に足す）。機微な値を伏せる・トークンに置き換えるのはクライアント・ハーネスの機能なので、サーバーの規範には入れない。",
+    "groups": {
+      "design": "ツールの組・名前・注釈",
+      "description": "ツールの説明とサーバーの指示",
+      "input": "入力のスキーマ",
+      "response": "応答の形・量・計算の置き場",
+      "errors": "誤りの返し方",
+      "security": "安全（入力の検証・資格・待ち受け）",
+      "transport": "転送（stdio・Streamable HTTP）",
+      "evaluation": "評価",
+      "testing": "試験",
+      "docs": "文書"
+    },
+    "canonical_for": {
+      "note": "MCP サーバーの作り方の一般の正本はこのカタログとする。ログ解析に当てはめた log-analysis.json の mcp.* は、log-analysis.json の ext.general_catalog からこのカタログの ID を引く。"
+    }
+  }
+}

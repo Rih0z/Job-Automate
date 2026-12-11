@@ -45,6 +45,14 @@
       "cr": "CR-164"
     },
     {
+      "id": "mcp-server-authoring",
+      "path": ".claude/skills/_shared/best-practices/general/mcp-server-authoring.json",
+      "domain": "mcp-server-authoring",
+      "owner_skill": null,
+      "conformance": "conformant",
+      "cr": "CR-170"
+    },
+    {
       "id": "test-run-gating",
       "path": ".claude/skills/_shared/best-practices/general/test-run-gating.json",
       "domain": "test-run-gating",

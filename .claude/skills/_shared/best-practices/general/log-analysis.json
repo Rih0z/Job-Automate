@@ -950,6 +950,26 @@
       "storage": "DB への格納（表の形・時刻・取り込み）",
       "query": "問い合わせ（読み取り専用・自由な SQL の制限・再現性）",
       "index": "索引（通常・複数列・カバリング・部分・式・全文検索・統計）"
+    },
+    "general_catalog": {
+      "catalog": "mcp-server-authoring",
+      "note": "MCP サーバーの作り方の一般の正本は mcp-server-authoring.json。この表の mcp.* はログ解析に当てはめた項目なので、ログ解析の MCP を見る時は、下の対応の両方を当てる（重なる所を 2 回数えず、強さ〈normativity〉が違う時は強い方を採る）。only_here は一般の側に対応が無く、この表だけが持つ義務。 workflow-sized-tools は強さでなく向きが違う（一般の側はまとめる・分けるの両向き、この表はログ解析の作業に合わせてまとめる向き）。ログ解析の MCP ではこの表の向きを採る。",
+      "map": {
+        "log-analysis.mcp.compute-in-code": ["mcp-server-authoring.response.compute-in-code"],
+        "log-analysis.mcp.workflow-sized-tools": ["mcp-server-authoring.design.workflow-sized-tools"],
+        "log-analysis.mcp.paginate-and-limit": ["mcp-server-authoring.response.paginate-with-metadata"],
+        "log-analysis.mcp.actionable-errors": ["mcp-server-authoring.errors.actionable-in-result"],
+        "log-analysis.mcp.concise-by-default": ["mcp-server-authoring.response.high-signal", "mcp-server-authoring.response.format-option"],
+        "log-analysis.mcp.strict-inputs": ["mcp-server-authoring.input.strict-schemas", "mcp-server-authoring.response.structured-output"],
+        "log-analysis.mcp.server-security": ["mcp-server-authoring.security.validate-inputs"],
+        "log-analysis.mcp.evaluate-with-tasks": ["mcp-server-authoring.evaluation.realistic-read-only-tasks"],
+        "log-analysis.mcp.namespaced-described-tools": ["mcp-server-authoring.design.namespaced-tool-names", "mcp-server-authoring.description.what-when-params-limits"]
+      },
+      "only_here": {
+        "log-analysis.mcp.server-security": "アクセスの制御・呼び出しの頻度の制限・出力の無害化（MCP 仕様の MUST）は一般の側に対応が無い（一般の側は Anthropic の出典に限り、MCP 仕様を入れていないため）",
+        "log-analysis.mcp.log-text-is-untrusted": "ログの本文を信頼しない入力として扱う",
+        "log-analysis.mcp.keep-sensitive-out-of-context": "機微な値を文脈に入れない（一般の側はクライアント・ハーネスの機能として範囲の外にした）"
+      }
     }
   }
 }
