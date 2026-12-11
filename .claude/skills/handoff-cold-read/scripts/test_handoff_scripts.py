@@ -20,6 +20,8 @@ FACTS = HERE / "handoff_facts.py"
 CRITERIA = HERE.parent / "criteria" / "cold-read.json"
 sys.path.insert(0, str(HERE))
 import handoff_digest as D  # noqa: E402
+import run_cold_read as RUN  # noqa: E402
+RUNNER = HERE / "run_cold_read.py"
 
 BODY = (
     "---\nissue: none\n---\n# 引継ぎ: 試験\n\nこのファイル: /tmp/x.md\n\n"
@@ -210,29 +212,143 @@ class CriteriaTests(unittest.TestCase):
     def test_change_rules_cover_instructions_launch_scripts_and_itself(self):
         text = " ".join(self.c["change_rules"]["approval_required"])
         for key in ("questions", "reader_instruction", "judge_instruction", "reader_launch", "judge_launch",
-                    "handoff_digest.py", "handoff_facts.py", "pass_rule", "launch_check", "change_rules"):
+                    "handoff_digest.py", "handoff_facts.py", "run_cold_read.py", "pass_rule", "launch_check", "change_rules"):
             self.assertIn(key, text)
 
     def test_judge_is_allowed_only_the_two_scripts(self):
         jl = self.c["judge_launch"]
         self.assertEqual(len(jl["allowed_tools"]), 2)
         for a in jl["allowed_tools"]:
-            self.assertRegex(a, r"^Bash\(python -I <skill_dir>/scripts/handoff_(facts|digest)\.py:\*\)$")
-        allowed = re.findall(r'--allowedTools ((?:"[^"]+" ?)+)', jl["command"])[0]
-        self.assertNotIn("git", allowed.replace("handoff_", ""))
-        self.assertIn("--model opus", jl["command"])
-        self.assertIn("--restricted", jl["command"])
+            self.assertRegex(a, r"^Bash\(\{python\} -I \{skill_dir\}/scripts/handoff_(facts|digest)\.py:\*\)$")
+        argv = jl["argv"]
+        self.assertEqual(argv[argv.index("--allowedTools") + 1], "{allowed_tools}")
+        self.assertEqual(argv[argv.index("--model") + 1], "opus")
+        self.assertIn("--restricted", argv)
+        self.assertNotIn("--dangerously-skip-permissions", argv)
 
     def test_reader_has_only_read(self):
-        cmd = self.c["reader_launch"]["command"]
-        self.assertIn("--tools Read ", cmd)
-        self.assertNotIn("--add-dir", cmd)
-        self.assertIn("--safe-mode", cmd)
+        argv = self.c["reader_launch"]["argv"]
+        self.assertEqual(argv[argv.index("--tools") + 1], "Read")
+        self.assertNotIn("--add-dir", argv)
+        self.assertIn("--safe-mode", argv)
 
     def test_pass_line_format_matches_digest_regex(self):
         line = self.c["pass_line_format"].replace("<handoff_sha256>", "a" * 64).replace("<照合役の session_id>", "x")
         self.assertRegex(line, D.TAIL)
         self.assertRegex(line + " 照合=/p", D.PASS)
+
+
+@unittest.skipUnless(shutil.which("git"), "git が要る")
+class RunColdReadTests(unittest.TestCase):
+    """claude は起動しない。起動の部分（runner）を差し替えて試す。"""
+
+    def setUp(self):
+        self.repo = Path(tempfile.mkdtemp()).resolve()
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        self.handoff = self.repo / "h.md"
+        self.handoff.write_text(BODY, encoding="utf-8")
+        self.records = self.repo / "rec"
+        self.calls = []
+
+    def tearDown(self):
+        shutil.rmtree(self.repo, ignore_errors=True)
+
+    def fake(self, verdict="PASS"):
+        def runner(argv, cwd, stdin_path, stdout_path):
+            cwd = Path(cwd)
+            self.calls.append({"argv": argv, "cwd": cwd, "stdin": Path(stdin_path).read_text(encoding="utf-8"),
+                               "files": sorted(p.name for p in cwd.iterdir()) if "--model" not in argv else None})
+            body = json.dumps({"verdict": verdict, "pass_line": "冷読: PASS sha256=" + "a" * 64 + " 照合役=x"})
+            line = {"type": "result", "result": "```json\n" + body + "\n```"}
+            Path(stdout_path).write_text(json.dumps(line, ensure_ascii=False) + "\n", encoding="utf-8")
+            return 0
+        return runner
+
+    def test_bad_arguments_are_exit_2(self):
+        for args in (["--handoff", str(self.handoff)],
+                     ["--handoff", str(self.handoff), "--records", str(self.records), "--extra", "x"],
+                     ["--handoff", "h.md", "--records", str(self.records)],
+                     ["--handoff", str(self.handoff), "--records", "rec"],
+                     ["--handoff", str(self.repo / "none.md"), "--records", str(self.records)]):
+            with self.subTest(args=args):
+                self.assertEqual(RUN.main(args, runner=self.fake()), 2)
+                self.assertEqual(self.calls, [])
+        r = run(RUNNER, "--bogus")
+        self.assertEqual(r.returncode, 2)
+
+    def test_handoff_outside_git_is_exit_2(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            h = d / "h.md"
+            h.write_text(BODY, encoding="utf-8")
+            if RUN.git_toplevel(d) is None:
+                self.assertEqual(RUN.main(["--handoff", str(h), "--records", str(d / "r")], runner=self.fake()), 2)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_runs_reader_then_judge_with_fixed_args_and_removes_workdir(self):
+        rc = RUN.main(["--handoff", str(self.handoff), "--records", str(self.records)], runner=self.fake())
+        self.assertEqual(rc, 0)
+        reader, judge = self.calls
+        work = reader["cwd"].resolve()
+        self.assertEqual(work.parent, Path(tempfile.gettempdir()).resolve())
+        self.assertTrue(work.name.startswith(RUN.PREFIX))
+        self.assertFalse(RUN.is_under(work, self.repo))
+        self.assertEqual(reader["files"], ["cold-read.json", "handoff.md"])
+        self.assertFalse(work.exists(), "読み手の置き場が残っている")
+        c = json.loads(CRITERIA.read_text(encoding="utf-8"))
+        self.assertEqual(reader["argv"], c["reader_launch"]["argv"])
+        self.assertEqual(reader["stdin"].strip(), c["reader_launch"]["prompt"])
+        self.assertEqual(judge["cwd"].resolve(), self.repo)
+        ja = judge["argv"]
+        allowed = ja[ja.index("--allowedTools") + 1:ja.index("--add-dir")]
+        self.assertEqual(len(allowed), 2)
+        for a in allowed:
+            self.assertRegex(a, r"^Bash\(python3? -I .+/scripts/handoff_(facts|digest)\.py:\*\)$")
+            self.assertNotIn("{", a)
+        self.assertEqual(ja[ja.index("--model") + 1], "opus")
+        lines = judge["stdin"].strip().split("\n")
+        self.assertEqual(len(lines), 8)
+        self.assertEqual([ln.split("=", 1)[0] for ln in lines[1:]],
+                         ["handoff", "reader_copy", "reader_output", "reader_prompt", "reader_command", "python",
+                          "judge_prompt"])
+        py = lines[6].split("=", 1)[1]
+        self.assertIn(py, ("python", "python3"))
+        self.assertTrue(all(a.startswith(f"Bash({py} -I ") for a in allowed))
+        self.assertEqual(len(list(self.records.iterdir())), 4)
+
+    def test_fail_and_runner_error_and_workdir_removed(self):
+        self.assertEqual(RUN.main(["--handoff", str(self.handoff), "--records", str(self.records)],
+                                  runner=self.fake("FAIL")), 1)
+
+        def broken(argv, cwd, stdin_path, stdout_path):
+            self.calls.append({"cwd": Path(cwd)})
+            raise FileNotFoundError("claude が見つからない")
+        self.calls.clear()
+        self.assertEqual(RUN.main(["--handoff", str(self.handoff), "--records", str(self.records)], runner=broken), 3)
+        self.assertFalse(self.calls[0]["cwd"].exists())
+
+    def test_records_not_creatable_is_exit_3(self):
+        blocker = self.repo / "file"
+        blocker.write_text("x", encoding="utf-8")
+        rc = RUN.main(["--handoff", str(self.handoff), "--records", str(blocker / "rec")], runner=self.fake())
+        self.assertEqual(rc, 3)
+        self.assertEqual(self.calls, [])
+
+    def test_remove_workdir_refuses_other_paths(self):
+        other = Path(tempfile.mkdtemp(prefix="not-ours-")).resolve()
+        mine = Path(tempfile.mkdtemp(prefix=RUN.PREFIX)).resolve()
+        try:
+            for path, created in ((other, other), (self.repo, self.repo), (mine, other), (other, mine)):
+                with self.subTest(path=path, created=created):
+                    with self.assertRaises(ValueError):
+                        RUN.remove_workdir(path, created)
+            self.assertTrue(other.exists() and self.repo.exists() and mine.exists())
+            RUN.remove_workdir(mine, mine)
+            self.assertFalse(mine.exists())
+        finally:
+            shutil.rmtree(other, ignore_errors=True)
+            shutil.rmtree(mine, ignore_errors=True)
 
 
 if __name__ == "__main__":

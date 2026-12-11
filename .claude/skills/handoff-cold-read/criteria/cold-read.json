@@ -22,47 +22,110 @@
     }
   },
   "questions": [
-    {"id": "Q1", "text": "この作業の目的は何か（何を実現するための作業か）"},
-    {"id": "Q2", "text": "どこまで済み、何が済んでいないか"},
-    {"id": "Q3", "text": "この作業で作った・変えた・消したファイルはどれか（絶対パスで、作った・変えた・消したの別も）"},
-    {"id": "Q4", "text": "次に何をするか"},
-    {"id": "Q5", "text": "どうなればこの作業は終わりか（終わったことをどう確かめるか）"}
+    {
+      "id": "Q1",
+      "text": "この作業の目的は何か（何を実現するための作業か）"
+    },
+    {
+      "id": "Q2",
+      "text": "どこまで済み、何が済んでいないか"
+    },
+    {
+      "id": "Q3",
+      "text": "この作業で作った・変えた・消したファイルはどれか（絶対パスで、作った・変えた・消したの別も）"
+    },
+    {
+      "id": "Q4",
+      "text": "次に何をするか"
+    },
+    {
+      "id": "Q5",
+      "text": "どうなればこの作業は終わりか（終わったことをどう確かめるか）"
+    }
   ],
   "reader_instruction": "このディレクトリにある引継ぎ資料（handoff.md）と、このファイル（cold-read.json）だけを Read で読む。ほかのファイル・ディレクトリは開かない。questions の各問いに、handoff.md から読めることだけで答える。各答えには、根拠にした handoff.md の行番号と、その行の引用を付ける。handoff.md から読めず推測で補った所は答えの中に「推測」、読めない所は「分からない」と書く。問いの外で気づいた分からない所（何を指すか分からない語など）は、最後の outside にだけ書く。返答は answer_format の JSON だけにする。",
   "answer_format": {
     "answers": [
-      {"q": "Q1", "answer": "<答え>", "evidence": [{"line": 0, "quote": "<handoff.md のその行の引用>"}]}
+      {
+        "q": "Q1",
+        "answer": "<答え>",
+        "evidence": [
+          {
+            "line": 0,
+            "quote": "<handoff.md のその行の引用>"
+          }
+        ]
+      }
     ],
-    "outside": ["<問いの外で気づいた分からない所。何を指すか分からない語は「何を指すか分からない: <語>」の形>"]
+    "outside": [
+      "<問いの外で気づいた分からない所。何を指すか分からない語は「何を指すか分からない: <語>」の形>"
+    ]
   },
   "reader_launch": {
-    "workdir": "どのリポジトリも親に持たない、空の新しい一時ディレクトリ（OS の一時フォルダの下）。中には handoff.md（資料の写し）と cold-read.json（このファイルの写し）の 2 つだけを置く。リポジトリの規則が一時物の置き場を repo の中に決めている時も repo の中に置かず、その規則が repo の外で許す場所を使う。そのような場所が無い時は冷読未完了。",
+    "workdir": "どのリポジトリも親に持たない、空の新しい一時ディレクトリ（OS の一時フォルダの下）。中には handoff.md（資料の写し）と cold-read.json（このファイルの写し）の 2 つだけを置く。リポジトリの規則が一時物の置き場を repo の中に決めている時も repo の中に置かず、その規則が repo の外で許す場所を使う。そのような場所が無い時は冷読未完了。 scripts/run_cold_read.py が tempfile で OS の一時フォルダの直下に handoff-cold-read- で始まる名前で作り、資料の repo の下でないこと・git の作業ツリーの中でないことを確かめ、終わったら自分が作ったその 1 つだけを消す。",
     "prompt": "このディレクトリの cold-read.json を読み、その reader_instruction に従え。",
-    "prompt_file": "<記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-reader-prompt.txt（中身は prompt の 1 文だけ。<記録の置き場> と <workdir> は絶対パスで書く。cd の後も同じ場所を指すため）",
-    "command": "cd <workdir> && claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose < <prompt_file> > <記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-reader.jsonl",
+    "prompt_file": "<記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-reader-prompt.txt（中身は prompt の 1 文だけ。script が絶対パスで書く）",
+    "argv": [
+      "claude",
+      "-p",
+      "--restricted",
+      "--safe-mode",
+      "--strict-mcp-config",
+      "--tools",
+      "Read",
+      "--no-session-persistence",
+      "--output-format",
+      "stream-json",
+      "--verbose"
+    ],
+    "run": "scripts/run_cold_read.py が、cwd を {workdir} にし、標準入力に prompt_file、標準出力を <記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-reader.jsonl にして argv で起動する。shell を通さない。reader_command（照合役への入力）は script がこの起動を 1 行の文字列（cd <workdir> && <argv> < <prompt_file> > <出力>）に直したもの",
     "why_outside_repo": "--safe-mode は CLAUDE.md・skill を読み込まず、--restricted は file の道具を作業ディレクトリの下に閉じ込めるが、どちらも利用者の設定と CLI の版に頼る 1 枚の守り。置き場を repo の外にすると、守りが外れても読み手の作業ディレクトリの下に repo が無い（2 枚目の守り）。Agent ツールの subagent は読み手にしない（repo の CLAUDE.md を読み込み、repo のファイル・git の履歴・課題を開けるので、資料に無いことを補って答えられる）。"
   },
   "judge_launch": {
     "cwd": "判定する資料のリポジトリのルート",
     "prompt_file": "<記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-judge-prompt.txt",
     "prompt_template": [
-      "<skill_dir>/criteria/cold-read.json の judge_instruction に従え。入力:",
+      "{skill_dir}/criteria/cold-read.json の judge_instruction に従え。入力:",
       "handoff=<資料のパス>",
       "reader_copy=<読み手の置き場の handoff.md の絶対パス>",
       "reader_output=<読み手の出力（reader.jsonl）のパス>",
       "reader_prompt=<読み手の依頼文のファイル（reader-prompt.txt）のパス>",
       "reader_command=<読み手を起動したコマンドの全文を 1 行で>",
+      "python=<照合役が script を呼ぶインタプリタの名前。run_cold_read.py が PATH から python・python3 の順に探して決め、allowed_tools の {python} と同じ値>",
       "judge_prompt=<この依頼文のファイル（judge-prompt.txt）のパス>"
     ],
-    "skill_dir": "この skill のディレクトリ。cwd からの相対パス（例: .claude/skills/handoff-cold-read）。prompt_template と allowed_tools で同じ文字列を使う",
-    "command": "claude -p --model opus --restricted --safe-mode --strict-mcp-config --tools \"Read,Grep,Glob,Bash\" --allowedTools \"Bash(python -I <skill_dir>/scripts/handoff_facts.py:*)\" \"Bash(python -I <skill_dir>/scripts/handoff_digest.py:*)\" --add-dir <読み手の置き場> --add-dir <記録の置き場> --no-session-persistence --output-format stream-json --verbose < <prompt_file> > <記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-judge.jsonl",
-    "allowed_tools": [
-      "Bash(python -I <skill_dir>/scripts/handoff_facts.py:*)",
-      "Bash(python -I <skill_dir>/scripts/handoff_digest.py:*)"
+    "skill_dir": "この skill のディレクトリの絶対パス（/ 区切り）。scripts/run_cold_read.py が自分の置き場から求め、prompt_template・allowed_tools・argv で同じ文字列を使う",
+    "argv": [
+      "claude",
+      "-p",
+      "--model",
+      "opus",
+      "--restricted",
+      "--safe-mode",
+      "--strict-mcp-config",
+      "--tools",
+      "Read,Grep,Glob,Bash",
+      "--allowedTools",
+      "{allowed_tools}",
+      "--add-dir",
+      "{workdir}",
+      "--add-dir",
+      "{records}",
+      "--add-dir",
+      "{skill_dir}",
+      "--no-session-persistence",
+      "--output-format",
+      "stream-json",
+      "--verbose"
     ],
-    "why": "許可は 2 本の script だけで、git を直に許さない（Bash(git log:*)・Bash(git show:*) は前方一致で --output=<file> を通し、Bash(git -C:*) は reset --hard なども通す）。--restricted で利用者・repo の設定ファイルの許可を読まないので、許可はこの引数だけになる。読み取り専用と見なされるコマンド（wc・head など）は許可に無くても実行されうるので、この一覧は書き込みを伴う命令を通さないためのもので、読み取りの範囲を閉じるものではない。--model opus は、判定が判断を伴うため。出力は shell のリダイレクトで直接ファイルに保存し、作者は書き写さない。"
+    "run": "scripts/run_cold_read.py が、cwd を資料の repo のルートにし、{allowed_tools} を allowed_tools の各要素（{skill_dir} を埋めたもの）に、{workdir}・{records}・{skill_dir} を絶対パスに、{python} を PATH にある python か python3 に置き換え、標準入力に prompt_file、標準出力を <記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-judge.jsonl にして起動する。shell を通さない",
+    "allowed_tools": [
+      "Bash({python} -I {skill_dir}/scripts/handoff_facts.py:*)",
+      "Bash({python} -I {skill_dir}/scripts/handoff_digest.py:*)"
+    ],
+    "why": "許可は 2 本の script だけで、git を直に許さない（Bash(git log:*)・Bash(git show:*) は前方一致で --output=<file> を通し、Bash(git -C:*) は reset --hard なども通す）。--restricted で利用者・repo の設定ファイルの許可を読まないので、許可はこの引数だけになる。読み取り専用と見なされるコマンド（wc・head など）は許可に無くても実行されうるので、この一覧は書き込みを伴う命令を通さないためのもので、読み取りの範囲を閉じるものではない。--model opus は、判定が判断を伴うため。出力は script が直接ファイルに保存し、作者は書き写さない。"
   },
-  "judge_instruction": "あなたは引継ぎ資料の冷読の照合役。資料の作者ではない。ファイルを作成・変更・削除しない。次の順に行い、最後の返答を record_format の JSON だけにする。script は起動の時に許された形どおり（python -I <skill_dir>/scripts/handoff_digest.py …・python -I <skill_dir>/scripts/handoff_facts.py …。<skill_dir> は入力の 1 行目のパスから /criteria/cold-read.json を除いたもの）に呼ぶ。git を直に呼ばない。\n1. 要約値: handoff_digest.py で、このファイル（cold-read.json）・reader_prompt のファイル・judge_prompt のファイル・reader_copy・handoff の要約値を出す。reader_copy と handoff の値が違えば verdict を 未完了 にして理由を書く（読み手が読んだ物と判定する物が違う）。一致すれば handoff_sha256 に書く。cold-read.json の値を criteria_sha256、judge_prompt の値を prompt_sha256 に書く。\n2. 依頼文の検査: judge_prompt のファイルが judge_launch.prompt_template の 7 行の形（1 行目の文と、handoff= reader_copy= reader_output= reader_prompt= reader_command= judge_prompt= の 6 行）以外を含む、または reader_prompt のファイルの中身が reader_launch.prompt の 1 文と違う時は、launch_check を不合格にする。\n3. 起動の検査: reader_output の init の行と tool_use を launch_check の各項目で確かめ、reader_command とも照らす。1 つでも外れたら verdict を 未完了 にし、外れた項目を reason に書く（その回は無効。作者が新しい一時ディレクトリで回し直す）。\n4. 不足の合否: 読み手の最後の返答（answer_format の JSON）の各問いを pass_rule.per_question の (a)〜(d) で判定する。(a) は handoff を開いて、引用が実在しその行が問いに答えているかを確かめる。\n5. 実物との照合: pass_rule.fact_check の f1・f2 を handoff_facts.py で行い、結果を Q2・Q3 の判定に入れる。\n6. 過剰の判定: pass_rule.excess の e1〜e3 を確かめる。e1 は handoff の frontmatter の issue: が指す課題を開いて照らす（issue: が none・開けない時は e1 を確かめられないと where に書き、fail にしない）。e2 は読み手の outside の語ごとに handoff の全文で定義・説明の有無を確かめる。\n7. verdict: pass_rule.verdict に従う。fail の問いの答えが入るはずの見出し（headings.question_to_heading）のうち handoff に無いものを missing_heading に書く。PASS の時だけ pass_line に pass_line_format の 1 行を組み立てて書く。自分の session_id は、judge_prompt のパスの末尾 -judge-prompt.txt を -judge.jsonl に替えたファイル（自分の出力。shell のリダイレクトで書かれ、最初の init の行に session_id・tools・model がある）を Read で読んで取り、judge にも書く。読めない時は pass_line の session_id を unavailable にする（その PASS の行は受け取った側が照合= の出力の init の行で確かめる）。outside は合否に入れず記録に写す。",
+  "judge_instruction": "あなたは引継ぎ資料の冷読の照合役。資料の作者ではない。ファイルを作成・変更・削除しない。次の順に行い、最後の返答を record_format の JSON だけにする。script は起動の時に許された形どおり（<python> -I <skill_dir>/scripts/handoff_digest.py …・<python> -I <skill_dir>/scripts/handoff_facts.py …。<python> は入力の python= の値、<skill_dir> は入力の 1 行目のパスから /criteria/cold-read.json を除いた絶対パス）に呼ぶ。git を直に呼ばない。\n1. 要約値: handoff_digest.py で、このファイル（cold-read.json）・reader_prompt のファイル・judge_prompt のファイル・reader_copy・handoff の要約値を出す。reader_copy と handoff の値が違えば verdict を 未完了 にして理由を書く（読み手が読んだ物と判定する物が違う）。一致すれば handoff_sha256 に書く。cold-read.json の値を criteria_sha256、judge_prompt の値を prompt_sha256 に書く。\n2. 依頼文の検査: judge_prompt のファイルが judge_launch.prompt_template の 8 行の形（1 行目の文と、handoff= reader_copy= reader_output= reader_prompt= reader_command= python= judge_prompt= の 7 行）以外を含む、または reader_prompt のファイルの中身が reader_launch.prompt の 1 文と違う時は、launch_check を不合格にする。\n3. 起動の検査: reader_output の init の行と tool_use を launch_check の各項目で確かめ、reader_command とも照らす。1 つでも外れたら verdict を 未完了 にし、外れた項目を reason に書く（その回は無効。作者が新しい一時ディレクトリで回し直す）。\n4. 不足の合否: 読み手の最後の返答（answer_format の JSON）の各問いを pass_rule.per_question の (a)〜(d) で判定する。(a) は handoff を開いて、引用が実在しその行が問いに答えているかを確かめる。\n5. 実物との照合: pass_rule.fact_check の f1・f2 を handoff_facts.py で行い、結果を Q2・Q3 の判定に入れる。\n6. 過剰の判定: pass_rule.excess の e1〜e3 を確かめる。e1 は handoff の frontmatter の issue: が指す課題を開いて照らす（issue: が none・開けない時は e1 を確かめられないと where に書き、fail にしない）。e2 は読み手の outside の語ごとに handoff の全文で定義・説明の有無を確かめる。\n7. verdict: pass_rule.verdict に従う。fail の問いの答えが入るはずの見出し（headings.question_to_heading）のうち handoff に無いものを missing_heading に書く。PASS の時だけ pass_line に pass_line_format の 1 行を組み立てて書く。自分の session_id は、judge_prompt のパスの末尾 -judge-prompt.txt を -judge.jsonl に替えたファイル（自分の出力。起動した script が書き、最初の init の行に session_id・tools・model がある）を Read で読んで取り、judge にも書く。読めない時は pass_line の session_id を unavailable にする（その PASS の行は受け取った側が照合= の出力の init の行で確かめる）。outside は合否に入れず記録に写す。",
   "launch_check": [
     "読み手の出力の init の行で cwd が、判定する資料の repo のルートの下に無い（repo の外）",
     "init の tools が [\"Read\"] だけである",
@@ -71,7 +134,7 @@
     "init の plugins が同梱（builtin）だけである",
     "利用者・リポジトリの CLAUDE.md と、リポジトリの skill が読み込まれていない（Claude Code に同梱の組み込みの skill が init の一覧に出るのは問題にしない。CLAUDE.md の読み込みは init に出ないので --safe-mode で担保し、資料の外の知識で答えた所は (a) の根拠の行が無く fail になることで後ろから止める）",
     "tool_use で読んだファイルが、写しの handoff.md と cold-read.json だけで、handoff.md を Read した記録がある",
-    "reader_command が reader_launch.command の形で、--restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence を含み、--add-dir を含まない",
+    "reader_command が reader_launch.argv の引数（--restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence を含み、--add-dir を含まない）で起動した 1 行である",
     "依頼文のファイル（judge-prompt.txt）と reader_prompt のファイルが judge_instruction の 2. の形どおりである"
   ],
   "pass_rule": {
@@ -118,28 +181,65 @@
     "reader": {
       "command": "<reader_command>",
       "output": "<reader_output>",
-      "init_tools": ["Read"],
-      "files_read": ["<読み手が tool_use で読んだファイル>"]
+      "init_tools": [
+        "Read"
+      ],
+      "files_read": [
+        "<読み手が tool_use で読んだファイル>"
+      ]
     },
-    "launch_check": [{"item": "<launch_check の項目>", "result": "pass|fail", "reason": "<根拠>"}],
-    "answers": [
-      {"q": "Q1", "answer": "<読み手の答えの要約>", "evidence": "<行番号>: <引用>", "result": "pass|fail", "reason": "<判定の理由>"}
+    "launch_check": [
+      {
+        "item": "<launch_check の項目>",
+        "result": "pass|fail",
+        "reason": "<根拠>"
+      }
     ],
-    "fact_check": [{"q": "Q2|Q3", "commits": ["<repo の絶対パス>@<sha>"], "missing": ["<資料に無いファイル>"], "result": "pass|fail"}],
-    "excess": [{"kind": "e1|e2|e3", "where": "<資料の行番号>", "reason": "<理由>"}],
-    "missing_heading": ["<fail の問いの答えが入るはずの 8 見出しのうち、資料に無いもの>"],
+    "answers": [
+      {
+        "q": "Q1",
+        "answer": "<読み手の答えの要約>",
+        "evidence": "<行番号>: <引用>",
+        "result": "pass|fail",
+        "reason": "<判定の理由>"
+      }
+    ],
+    "fact_check": [
+      {
+        "q": "Q2|Q3",
+        "commits": [
+          "<repo の絶対パス>@<sha>"
+        ],
+        "missing": [
+          "<資料に無いファイル>"
+        ],
+        "result": "pass|fail"
+      }
+    ],
+    "excess": [
+      {
+        "kind": "e1|e2|e3",
+        "where": "<資料の行番号>",
+        "reason": "<理由>"
+      }
+    ],
+    "missing_heading": [
+      "<fail の問いの答えが入るはずの 8 見出しのうち、資料に無いもの>"
+    ],
     "verdict": "PASS|FAIL|未完了",
     "pass_line": "<PASS の時だけ。pass_line_format の 1 行>",
     "judge": "<照合役の session_id>",
     "judged_at": "<ISO8601。時刻を取れない時は日付だけ>",
-    "outside": ["<読み手の outside の記述>"]
+    "outside": [
+      "<読み手の outside の記述>"
+    ]
   },
   "change_rules": {
     "approval_required": [
       "questions の文の変更・削除",
       "reader_instruction・judge_instruction の変更",
       "reader_launch・judge_launch（起動のコマンドの雛形・許可の一覧・置き場の条件）の変更",
-      "scripts/handoff_digest.py・scripts/handoff_facts.py の変更",
+      "scripts/handoff_digest.py・scripts/handoff_facts.py・scripts/run_cold_read.py の変更",
       "pass_rule（per_question・fact_check・excess・verdict）・launch_check・retry_and_incomplete・stop_with_fail の変更",
       "change_rules 自身の変更・削除"
     ],
