@@ -26,6 +26,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 | **review-changes** | 変更差分のテスト・実装レビュー | `/review-changes`（手動専用。対象を固定し、制限付きの別の `claude -p` セッションに読ませる。Agent ツールの subagent では起動しない） | 実装コンテキストを遮断。固定した差分の写しと評価基準だけを渡す |
 | **handoff-cold-read**（読み手と照合役） | 引継ぎ資料を、会話の履歴を持たない読み手が資料だけで再開できるかで確かめる冷読。読み手が 5 問に答え、照合役が資料の行・commit・過剰で判定する | 読み手も照合役も制限付きの別の `claude -p` セッション（Agent ツールの subagent では起動しない）。起動のコマンドの正本は `.claude/skills/handoff-cold-read/criteria/cold-read.json` の `reader_launch`・`judge_launch` | 読み手は repo の外の一時ディレクトリで資料の写しと問いの JSON だけを Read で読む。照合役は資料の repo のルートで起動し、許可は読み取り専用の 2 本の script（`handoff_facts.py`・`handoff_digest.py`）だけで git を直に許さない。依頼文は固定の形（作者の判断を渡さない） |
 | **review-gate** | 工程別（仕様・設計・テスト・実装・リリース）の成果物レビュー。PASSするまで次工程に進ませない | `review-gate` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象ファイルのパスと観点JSON（`criteria/*.json`）のみ渡す。実装意図・設計判断は渡さない |
+| **mcp-server-review** | MCP サーバー（ソース・README・ツールの定義）が、ベストプラクティスのカタログ（mcp-server-authoring.json。ログ解析の MCP は log-analysis.json も）に沿っているかを項目ごとに PASS・FAIL・N/A で判定する | `mcp-server-review` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象のパス・観点の組の JSON・カタログのパスだけを渡し、作った時の考えと会話の履歴は渡さない |
 | **review-chatbot-operation-design** | 顧客対応チャットボットの運用設計書を 10 観点（有人への引き継ぎ・ガードレール・評価など）で採点する | `/review-chatbot-operation-design` → Agent ツール（`readonly-reviewer`）で起動 | 設計書の完全パスと観点 JSON（`criteria/chatbot-operation.json`）のみ渡す。作成時の会話履歴は渡さない |
 | **debate-proposal** | 新規提案の採否を、推進側/反対側/OSS前例調査+中立裁定の3エージェントで議論させ、本セッションは統合と裁定のみ行う | `/debate-proposal` → Agent ツールで3本を並列起動 | 中立に書き直した提案ファイルと一次資料の path 一覧・役割のみ渡す。発案経緯・会話履歴・期待する結論は渡さない |
 

@@ -1,0 +1,60 @@
+{
+  "schema": "mcp-server-review-profiles/v1",
+  "purpose": "MCP サーバーのレビューで、どの観点（カタログの項目 ID）をどう当てるかを決める。観点の中身（statement・check・出典）はカタログが正本で、ここには写さない。",
+  "catalogs": {
+    "general": ".claude/skills/_shared/best-practices/general/mcp-server-authoring.json",
+    "log-analysis": ".claude/skills/_shared/best-practices/general/log-analysis.json"
+  },
+  "verdicts": [
+    "PASS",
+    "FAIL",
+    "N/A"
+  ],
+  "na_policy": {
+    "rule": "N/A にできるのは、観点が見る物そのものが対象に無い時だけで、下の allowed の項目と条件に限る（review-conflict-policy.json の absent_artifact_only）。それ以外の項目は N/A 不可。",
+    "allowed": {
+      "mcp-server-authoring.security.local-http-binding": "HTTP で待ち受けない（stdio だけ）",
+      "mcp-server-authoring.transport.stdio-logs-to-stderr": "stdio の転送を持たない（HTTP だけ）"
+    },
+    "conditional_checks": "check が『〜があるか。あれば…』の形の項目は、条件に当たる物が無ければ PASS とし、根拠に『当たる物無し』と書く（N/A にしない）。例: input.examples-for-complex-inputs、response.structured-output、response.long-running-as-task、response.paginate-with-metadata の一覧を返すツール、security.credentials の後半（トークンの宛先。前半のソースに秘密が無いかは常に判定する）",
+    "missing_artifact": "観点が求める成果物（試験・評価の問い・文書・説明・スキーマ・サーバーの指示など）が無い時は N/A ではなく FAIL"
+  },
+  "pass_rule": {
+    "overall_pass": "must の FAIL が 0、かつ should の FAIL のすべてに『直さない理由』が記録にあり、レビュアーがその理由を妥当と判定している",
+    "overall_fail": "must の FAIL が 1 件以上、または理由が無いか妥当でないと判定された should の FAIL が 1 件以上",
+    "may": "may の FAIL は全体の合否に数えず、指摘として残す",
+    "loop": "不合格は回数で止めず、直して回す（review-conflict-policy.json の loop_policy）",
+    "should_reason_source": "直さない理由は、対象の repo に書いてある物（設計の文書・README・issue など）だけを数える。会話で伝えた理由は数えない"
+  },
+  "profiles": {
+    "general": {
+      "applies_when": "ツールを出す MCP サーバー全般",
+      "items": "general のカタログの practices[] の全 ID",
+      "excluded": {},
+      "reading_notes": {
+        "mcp-server-authoring.security.credentials": "秘密の検査の道具（gitleaks など）が使えない時は、鍵・トークン・パスワードらしい文字列を grep で探し、使った方法と探した語を根拠に書く（試しの採点で、道具を使わずに判定した例があったため）"
+      }
+    },
+    "log-analysis": {
+      "applies_when": "ログを DB に入れて、ツールで問い合わせさせる MCP サーバー",
+      "items": "general の全 ID に、extra_items の 3 つを足す",
+      "extra_items": [
+        "log-analysis.mcp.server-security",
+        "log-analysis.mcp.log-text-is-untrusted",
+        "log-analysis.mcp.keep-sensitive-out-of-context"
+      ],
+      "extra_items_note": "log-analysis.mcp.server-security は、log-analysis.json の ext.general_catalog.only_here にある分（アクセスの制御・呼び出しの頻度の制限・出力の無害化）だけを判定する。入力の検証の分は一般の security.validate-inputs で判定する。",
+      "overlap": "log-analysis.json の ext.general_catalog.map にあるログ側の項目は、対応する一般の ID の判定に含める（ログ側の check も合わせて当て、記録は一般の ID で 1 回だけ。ログ側で足した確かめは根拠に書く）",
+      "normativity_override": {
+        "mcp-server-authoring.response.structured-output": "should（ログ側の strict-inputs が出力も厳密にと求めるため、強い方を採る）"
+      },
+      "direction_override": {
+        "mcp-server-authoring.design.workflow-sized-tools": "log-analysis.mcp.workflow-sized-tools の check（まとめる向き）で判定する（log-analysis.json の ext.general_catalog.note）"
+      },
+      "excluded": {},
+      "reading_notes": {
+        "mcp-server-authoring.security.credentials": "秘密の検査の道具（gitleaks など）が使えない時は、鍵・トークン・パスワードらしい文字列を grep で探し、使った方法と探した語を根拠に書く（試しの採点で、道具を使わずに判定した例があったため）"
+      }
+    }
+  }
+}
