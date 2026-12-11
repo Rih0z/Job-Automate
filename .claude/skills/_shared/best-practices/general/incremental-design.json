@@ -159,6 +159,12 @@
           "quote_kind": "verbatim"
         },
         {
+          "source_id": "google-looking-for",
+          "locator": "Complexity",
+          "quote": "Reviewers should be especially vigilant about over-engineering.",
+          "quote_kind": "verbatim"
+        },
+        {
           "source_id": "fowler-yagni",
           "locator": "(本文の冒頭)",
           "quote": "some capability we presume our software needs in the future should not be built now",

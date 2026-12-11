@@ -1,16 +1,16 @@
 ---
 name: minimal-first-development
-description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。根拠は Google（eng-practices・SRE 本・Software Engineering at Google・DORA）・Anthropic・W3C・アジャイル宣言・Fowler などから逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順、工程ごとの合否の審査、変更差分の採点、skill 一覧全体の一括監査、ファイル構造・置き場の検査（それぞれ専用の skill があればそちらを使う）。"
+description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。根拠は Google（eng-practices・SRE 本・Software Engineering at Google・DORA）・Anthropic・W3C・アジャイル宣言・Fowler などから逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', 'レビューの指摘を直すたびに大きくなっていないか見て', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順、工程ごとの合否の審査、変更差分の採点、skill 一覧全体の一括監査、ファイル構造・置き場の検査（それぞれ専用の skill があればそちらを使う）。"
 allowed-tools: Read Glob Grep Bash(git log:*) Bash(git ls-files:*) Bash(wc:*)
 argument-hint: "[作る物の説明 | 点検する対象のパス]"
 metadata:
   provenance: official-derived
-  version: "1.2.1"
+  version: "1.3.0"
 ---
 
 # 最小構成から始める開発
 
-最初は目的を満たす最も単純な形で作り、足りないと分かってから足す。この skill は、その判断を作る前と作った後の 2 か所で、出典つきの観点に照らして行う。観点の正本はカタログ `.claude/skills/_shared/best-practices/general/incremental-design.json` で、以下の `ID` はその項目 ID（接頭辞 `incremental-design.` を省く）。カタログの 1 つ上のフォルダ（`.claude/skills/_shared/best-practices/`）に `index.json` があれば、カタログの読み方はその policy に従う。カタログが無い環境では、各手順の括弧の観点名と本文の説明だけで進めてよい（判断の中身は本文に書いてある）。
+最初は目的を満たす最も単純な形で作り、足りないと分かってから足す。この skill は、その判断を作る前・直している途中・作った後の 3 か所で、出典つきの観点に照らして行う。観点の正本はカタログ `.claude/skills/_shared/best-practices/general/incremental-design.json` で、以下の `ID` はその項目 ID（接頭辞 `incremental-design.` を省く）。カタログの 1 つ上のフォルダ（`.claude/skills/_shared/best-practices/`）に `index.json` があれば、カタログの読み方はその policy に従う。カタログが無い環境では、各手順の括弧の観点名と本文の説明だけで進めてよい（判断の中身は本文に書いてある）。
 
 ## A. 作る前（新しい物を足す時）
 
@@ -54,6 +54,23 @@ metadata:
 （部品の数・行数）
 ## 削る・畳む候補
 | 部品 | 分類 | 根拠 | 外した時に起きること | 観点 ID |
+|---|---|---|---|---|
+```
+
+## C. 直している途中（レビューの指摘や追加の要望で大きくなる時） <!-- KH-0030 -->
+
+過剰設計は、作る時だけでなく、レビューの指摘に 1 件ずつ答えて直す間にも入る（`solve-current-problem`）。計画や変更を直すたびに次を行う。
+
+1. **指摘を 2 つに分ける。** 観測した事実（失敗した試験・再現した不具合・実在のコードの行）に基づく指摘と、「〜の恐れ」「将来〜」の推測の指摘に分ける。推測の指摘は、A の 4 の表に「どうなったら足すか」を書いて記録し、今は足さない（`solve-current-problem`）。安全・セキュリティ・データの消失を防ぐ指摘は、下の「判断に迷う時」の 3 つ目に従い推測として扱わない。
+2. **事実の指摘には最小の直しで答える。** 新しい設定・層・汎用の仕組みを足す前に、既存の部品の 1 か所の変更や 1 行の決まりで足りないかを確かめる（`start-simplest-add-when-needed`・`minimal-interface`）。
+3. **周ごとに大きさを比べる。** 直した後の部品・設定・分岐の数（または行数）を、A の 3 で決めた最小の版と、参照する実装（同じ問題を解いている OSS・既存の仕組み）に並べる。増えた物は、増えた維持の費用を 1 行で書く（`count-cost-of-carry`）。
+4. **大きくなっていたら A からやり直す。** 最小の版より部品や設定が増え、増えた物の多くが 1 の推測の指摘に答えたものなら、指摘への部分的な直しを重ねず、A の 1〜4 で最小の版を決め直す。決め直した版で事実の指摘が解けているかだけを次のレビューで確かめる。
+
+出力（計画のレビューの記録の節に書く）:
+
+```markdown
+## 直しの大きさ
+| 周 | 部品・設定の数（または行数） | 最小の版との差 | 参照する実装との差 | 足した物と答えた指摘（事実／推測） |
 |---|---|---|---|---|
 ```
 
