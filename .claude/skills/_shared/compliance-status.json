@@ -4527,13 +4527,13 @@
       "status": "open",
       "priority": "P1",
       "acceptance": [
-        "skill parallel-push-queue（送る道具 push_own_commits.py・作者の記録の reference-transaction・Stop hook stop_push_own.py・設定 .claude/push-queue.json）があり、計画 6 節の試験が全部通り、実装の前に FAIL を確かめた記録がある",
-        "他の担当の未 push commit は送らず、他の担当の未 push の変更を戻す自分の commit（テキスト・バイナリ・実行権限・日本語名・下位フォルダからの起動）は送らずに失敗にすることを試験で確かめている",
-        "gate の無い repo（.claude/push-queue.json が無いか auto_push が false）では裏で自動送信せず、Stop で差分を確かめてから送る道具で送るよう止める。rebase を案内しない",
+        "skill parallel-push-queue（送る道具 push_own_commits.py・作者の記録の reference-transaction・Stop の判定 stop_push_own.py・設定 .claude/push-queue.json）があり、計画 8 節の試験が全部通り、実装の前に FAIL を確かめた記録がある",
+        "名指し（--sha）が無い時は他の担当の未 push commit を送らず、名指しした commit は送り、送る commit の外の他の担当の未 push の変更を戻す commit（テキスト・バイナリ・実行権限・日本語名・下位フォルダからの起動）は送らずに失敗にすることを試験で確かめている",
+        "裏で自動送信せず、Stop で差分を確かめてから送る道具（--sha 付き）で送るよう止める。rebase を案内しない。作り直して送った自分の commit では止めない",
         "別エージェントの実装のレビューと review-skill が PASS し、provenance.json に要素 skill-parallel-push-queue があって provenance-check が通り、skills-index.json に載っている",
         "他のリポジトリに触れる前に、このリポジトリ自身の確かめ（harness_check.sh が悪くならない・試験・CLAUDE.md と AGENTS.md との矛盾の確認）が別エージェントの審査で PASS している（KH-0023）",
-        "端末ローカルの対象 T2 で、自分の commit が Stop で止まり送る道具で送れたことを実機で確かめ、local_propagation.py record の記録がある",
-        "利用者全体の Stop hook（~/.claude/scripts/hook-stop-push.ps1）が、.claude/push-queue.json のある repo では何もしない"
+        "端末ローカルの対象 T2 と Job-Automate で、自分の commit が Stop で止まり送る道具で送れたことを実機で確かめ、T2 の local_propagation.py record の記録がある",
+        "利用者全体の Stop hook（~/.claude/scripts/hook-stop-push.ps1）が、設定と判定の script のある repo ではその判定を使い、無い repo では今までどおり動く。設定に sensitive_check のある repo では、送る道具が実際に送る範囲に機微情報の検査を掛け、当たれば送らない。変える前の写しと戻し方が記録にある"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-102",
@@ -4541,7 +4541,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 1,
-      "note": "2026-12-11 起票（session c5549fa7）。T1 で同じ仕組みを先に作り、別エージェントのレビュー 7 周で重大 0、実機で送れた（T1 の名前は公開側に書かない。KH-0013）。計画は .tmp/plans/2026-12-11-cr173-parallel-push-queue-plan.md。順位は roadmap の s6『運用の前提（commit・push・hook）を壊しているもの → 工程 1 の先頭』で 1 位にした。",
+      "note": "2026-12-11 起票（session c5549fa7）。T1 で同じ仕組みを先に作り、別エージェントのレビュー 7 周で重大 0、実機で送れた（T1 の名前は公開側に書かない。KH-0013）。計画は .tmp/plans/2026-12-11-cr173-parallel-push-queue-plan.md。順位は roadmap の s6『運用の前提（commit・push・hook）を壊しているもの → 工程 1 の先頭』で 1 位にした。 2026-12-11（session c5549fa7）: 計画を criteria/harness-plan.json で別エージェントが審査し、rev.1〜6 は FAIL（57・59・70・75・73・73）、rev.7 で PASS 80（重大 0）。主な直し: Job-Automate 自身にも入れる・Stop の『自分の未 push commit』の判定（E1・E2・dropped）と止め続けの打ち切り・部品の境目のやり取りの形・機微情報の検査を道具の中で実際に送る範囲に掛ける（利用者全体の git の gate は範囲が作業ツリーとずれるため変えない）・裏の自動送信は最小の版から外す。PASS の後の MEDIUM 4・LOW 6 を rev.8 で直し、acceptance の 1・2・3・6・7 を計画 9 節の文に合わせた。版の控えと審査の要点は .tmp/work/CR-173/。次は段 1（design ゲート）。",
       "requests": [
         {
           "at": "2026-12-11",
