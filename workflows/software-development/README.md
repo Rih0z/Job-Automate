@@ -61,6 +61,12 @@
 | [review-skill.md](review-skill.md) | Skills品質レビュー（5軸100点満点）。ルート `/review-skill` コマンドの評価基準本体 |
 | [skills-building-guide.md](skills-building-guide.md) | Anthropic公式Skills作成マニュアル（`review-skill.md` の評価根拠） |
 
+## OS をまたぐ試験
+
+| ファイル | レビュー | 用途 |
+|---|---|---|
+| [cross-os-testing.md](cross-os-testing.md) | [review-cross-os-testing.md](review-cross-os-testing.md) | ログのファイルを読む道具を Windows と Linux の両方で同じ結果にする作り方（OS に頼る書き出しと頼らない取り込みの 2 段、文字コード、時刻、版の違い）と、経路を変えた比較・正解の分かる検体での試し方 |
+
 ## その他
 
 | ファイル | 用途 |
