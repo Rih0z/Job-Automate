@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-11 (1.8.27): provenance.json の自由文の場所を、CR-160 で移した先に合わせて直した（shared-tool-and-description-rules の applies_to は .claude/agent-separation.md「ツールスコープの限定」、claude-md-review-skill-index から /review-implementation の準備物の表を外し、claude-md-workflow-structure は workflows/README.md「新しいワークフローを追加する手順」）。判定・契約は変えていない
 - 2026-12-08 (1.8.26): provenance-check.sh の C12 に check の種類 `git_pre_push_hook`（git が使う pre-push の hook を local_targets.py の hook_install_decision と同じ判定で確かめる。core.hooksPath・worktree は git に解かせ、受け継いだ GIT_DIR などを外し、対象の外の置き場は名前を出さない）と `settings_hook`（settings.json の hooks.<event> の command を正規表現で確かめる）を足し、provenance.json の check_types と local-targets の target_contract（3 件）・note・history、step8-step9-output-and-verify.md の local-targets の手順（hook-status を見てから ensure、core.hooksPath の時に呼ぶもの）を直した。試験は provenance-check.test.sh の T93〜T119（CR-118 の L2）。
 - 2026-12-08 (1.8.25): hooks-reference.md の local-propagation の Stop の説明に、判定の前に transcript から commit の記録を拾い直すこと（PostToolUse の hook が負荷で timeout により中断されて記録が落ちた物を戻す。時間の予算・取り出すのは sha だけ）と、その限界（transcript の形は公式の契約でない・最後の turn の Stop の中断・subagent の transcript・開始時刻の file）を足した（CR-102 の次の一手 (iv)、local_propagation.py rev.7.5）。あわせて、限界の「PostToolUse を登録しないと Stop は知らせるだけ」と step8-step9-output-and-verify.md の同じ記述を、拾い直しが空・失敗の時に限ると直した。
 - 2026-12-08 (1.8.24): hooks-reference.md の local-propagation の限界から「subagent の PostToolUse が親と同じ session_id で届くかは確かめていない」を外し、実機で確かめた結果（同じ session_id に agent_id・agent_type が足される）に直した（CR-102 段 2 の次の一手 2）。

@@ -1378,7 +1378,7 @@
       "applies_to": [
         "skills-audit scripts/skill_roster_check.py の既定の規則",
         "CLAUDE.md「新しいワークフロー・スキルを追加するルール」の追加前チェック",
-        "AGENTS.md「ツールスコープの限定」"
+        ".claude/agent-separation.md「ツールスコープの限定」（AGENTS.md の参照資料）"
       ],
       "files": [
         ".claude/skills/_shared/tool-and-description-rules.json"
@@ -2262,9 +2262,9 @@
       "id": "claude-md-review-skill-index",
       "kind": "claude-md-section",
       "provenance": "repo-specific",
-      "summary": "CLAUDE.md『レビュースキル一覧』『/review-implementation を使う前に準備』『プロジェクト構成』: Job-Automate の索引。対象プロジェクトでは agent-harness-bootstrap が対象固有の索引を生成する。",
+      "summary": "CLAUDE.md『レビュースキル一覧』『プロジェクト構成』: Job-Automate の索引（/review-implementation の準備物の表は review-implementation の skill へ移した）。対象プロジェクトでは agent-harness-bootstrap が対象固有の索引を生成する。",
       "applies_to": [
-        "CLAUDE.md レビュースキル一覧 / 準備 / プロジェクト構成"
+        "CLAUDE.md レビュースキル一覧 / プロジェクト構成"
       ],
       "rubric_items": [],
       "depends_on": []
@@ -2273,9 +2273,9 @@
       "id": "claude-md-workflow-structure",
       "kind": "claude-md-section",
       "provenance": "repo-specific",
-      "summary": "CLAUDE.md『新しいワークフロー・スキルを追加するルール』の workflows/ 配置・README 追記・workflow-coverage-and-structure による機械検査。Job-Automate のプロンプトライブラリ構造に依存。",
+      "summary": "CLAUDE.md『新しいワークフロー・スキルを追加するルール』が参照する workflows/README.md「新しいワークフローを追加する手順」の workflows/ 配置・一覧表への追記・workflow-coverage-and-structure による機械検査。Job-Automate のプロンプトライブラリ構造に依存。",
       "applies_to": [
-        "CLAUDE.md 新しいワークフロー・スキルを追加するルール（workflows/ 配置）"
+        "workflows/README.md 新しいワークフローを追加する手順（CLAUDE.md 新しいワークフロー・スキルを追加するルールから参照）"
       ],
       "skills": [
         "workflow-coverage-and-structure"
