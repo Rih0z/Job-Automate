@@ -4192,8 +4192,6 @@
         ".claude/skills/_shared/compliance-status.json#CR-159",
         ".claude/skills/_shared/compliance-status.json#CR-153"
       ],
-      "plan": "docs/pages/roadmap.json",
-      "plan_rank": 115,
       "note": "2026-12-08 起票（session cc586238）。移すのは別の作業として行う。plugin への配布の切り替え（P11）は方針の転換なので利用者の判断。 2026-12-10 discovery-log の drain で追加（session 8fb3917e、別の session の記録 2026-12-10T00:00:00+09:00）: .githooks/pre-commit:9 と pre-push:9 のコメントは --no-verify で hook を飛ばさない決まりの出典を AGENTS.md と書くが、AGENTS.md にその文は無い（決まりは CLAUDE.md の KH-0013）。CR-160 の計画の審査で見つかった、前からの不備（.githooks/pre-commit:9） 2026-12-10（session c3f1fe4b、計画 .tmp/plans/cr160-always-loaded-trim.md、harness-plan の審査 PASS 83 点）: C1（c6a0824）で AGENTS.md の参照資料を .claude/agent-separation.md へ移し、C2（f6e7e7f）で CLAUDE.md の手順の重複を正本へのリンクに替えた。常時は 338 行 → 185 行（合格の条件 1 を満たす）。major 9 件の行き先: P01・AGENTS.md:141-160・AGENTS.md:14 → .claude/agent-separation.md と review-skill の SKILL.md:51-52（移した）。CLAUDE.md:91-96 → workflows/README.md（移した）、98-105 は残す（このリポジトリだけの手順で、移す先の skill-authoring-guide は他のリポジトリへ配る汎用の skill）。CLAUDE.md:151 の手順 C の再掲 → docs-portal-html の手順 C（移した）、残りと 153 はこのリポジトリだけの決まりで残す。応答ルールは毎 turn・commit ごとに効く決まりと、issue-lifecycle-tracking が書式と時機の正本に指定する discovery-log なので残す。アップロードポリシー 22-23 と他プロジェクトのセットアップ 113-121 は、移す先の agent-harness-bootstrap を別の session（CR-118）が編集中のため残し、CR-118 の commit の後に判定し直す。P08（skill の一覧 25,880 字）は利用者の /context か /skill-doctor の実測待ち（合格の条件 3）。残り: 合格の条件 3 と 4（手順 B の G1 のかけ直し）、provenance.json:1381・2276・2278 の自由文の場所を CR-118 の後に直す、agent-separation.md の長時間 subagent と原則 3 は operational-knowhow.md と前から重なる（範囲の外）。T1・T2 は not-applicable を記録済み。 2026-12-10 合格の条件 4: 手順 B の G1 をかけ直した（.tmp/placement-review/20261210-g1-recheck.json。19 項目すべて判定、ok 9・指摘 13、major 4・minor 9）。major のうち CLAUDE.md:72-79（/review-implementation の準備物の表）は review-implementation の skill に同じ中身があるので外した（常時 174 行）。残る major 3 件の理由: P04 CLAUDE.md:18 の会社のアドレスの hook は新しい hook の実装で TDD の工程が要る別の課題、P02 CLAUDE.md:95-102 の skill の追加の手順はこのリポジトリだけの手順で汎用の skill-authoring-guide に混ぜない、P02 CLAUDE.md:108-118 のセットアップの細則は CR-118 の後に判定し直す。provenance.json:2265（claude-md-review-skill-index の summary）も外した節の名前を持つので、CR-118 の後に直す。 2026-12-11（session 88e25b46、引継ぎ .tmp/handoffs/20261210_handoff_cr160_waiting.md を受領）: 合格の条件 3 を claude -p --debug の警告で実測した: 「Skill listing over budget: 91 skills, 58535 chars > 30000 budget」（claude-opus-5-5、context 400k。記録 .tmp/work/cr160/warn-baseline.txt）。--settings の skillOverrides と SLASH_COMMAND_TOOL_CHAR_BUDGET=100 で内訳を測った（道具 .tmp/work/cr160/dryrun.sh）: 本リポジトリの 55 件をすべて name-only にすると 20,735 字、9 件を on・46 件を name-only にすると 26,742 字。計画 .tmp/plans/cr160-skill-listing-budget.md（.claude/settings.json に skillOverrides）を審査中。provenance.json の場所の文字列 3 要素（shared-tool-and-description-rules・claude-md-review-skill-index・claude-md-workflow-structure）を直し agent-harness-bootstrap 1.8.27（CR-118 の session に確認済み、review-skill 待ち）。次の一手: 計画の PASS の後に settings.json を直して警告が消えることを確かめる → commit・push → アップロードポリシーとセットアップの細則を agent-harness-bootstrap へ移すかの判定し直し。 2026-12-11 の続き（同 session）: 合格の条件 3 を満たした。計画 v2（.tmp/plans/cr160-skill-listing-budget.md、harness-plan の審査 v1 FAIL 68 → v2 PASS 91）のとおり .claude/settings.json に skillOverrides を足し、本リポジトリの model が呼べる 55 件のうち 45 件を name-only にした（on は stop-ai-slop-jp・select-slop-viewpoints・slide-composition-planner・slide-japanese-review・research-deliverable-review・harness-placement-review・skill-authoring-guide・progress-report-format・issue-lifecycle-tracking・review-gate の 10 件。name-only は CLAUDE.md・AGENTS.md が呼ぶ時機とパスを書く 12 件と業務のプロンプト 33 件）。変更後、既定の予算・hooks 有効で claude -p --debug を opus・sonnet・haiku・fable で実行し、どれも「Skill listing over budget」の警告が出ない（.tmp/work/cr160/verify-after.txt）。一覧は 58,535 字 → 27,662 字で、予算 30,000（TD-06 の context の 1%）の 92%（size-after.txt）。/context の Skills は 10k → 8.3k tokens（context-after.md）。name-only の creative-text-art を Skill ツールで呼べた（invoke-after.txt）。差分は skillOverrides の追加だけ（HEAD との比較）、hook_registration OK、harness_check.sh FAIL 0、harness-compliance-audit PASS 97（minor: CLAUDE.md に書かれた言い回しの外で name-only の skill が選ばれる率を運用で見る）。保守: skillOverrides に無い skill は on として扱われ、残りは約 2,300 字なので、model が呼べる skill を足した時と、context の小さいモデルを使う時は .tmp/work/cr160/verify.sh の手順で測り直し、超えるなら name-only の候補を決める。name-only の skill が呼べなくなったら案を見直す。残っていた判定し直し（CR-118 の d7b5159 の後）: アップロードポリシーの local-targets と反映（CLAUDE.md の KH-0013・KH-0021）は、このリポジトリの commit・push・課題の終わりに毎回効く決まりで、hook（pre-push・Stop）が名指しする説明の正本なので常時に残す。agent-harness-bootstrap は他のリポジトリへ配る skill で、このリポジトリだけの決まりを混ぜない。他プロジェクトのセットアップの節は、利用者の言い回しで発火させるために常時のロードが要る（節の冒頭がその保証を書く）。手順の本体はすでに selection-flow.md・harness-setup-review にあり、常時に残るのは発火条件と 3 つの決まりだけなので残す。provenance.json の場所の文字列は da801ee で直した。合格の条件 1〜4 を満たしたので done。"
     },
     {
@@ -4388,6 +4386,50 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 120,
       "note": "2026-12-11 起票（端末ローカルの対象の session から。対象側の計画は第18条の計画レビューを 4 周で合格済み）。新しい skill を作るか既存の skill を拡張するかは計画の審査で決める。skill の一覧の文字数の予算を超えている件（CR-160）があるので、新設する時は description を短く保つ。作業ごとのレビューの表と採点の撤去は対象の repo だけの変更で、このリポジトリへは還元しない（このリポジトリは点数を合否に使う）。ホームの ~/.claude/commands/ の写しを local-propagation の配布先に入れるかは、この CR の中で判断する。"
+    },
+    {
+      "id": "CR-168",
+      "date": "2026-12-11",
+      "finding": "CLAUDE.md の KH-0025（commit の作者・committer に会社のアドレスを使わない）は、指示と git の user.useConfigOnly=true だけで守っていて、commit の前に作者のアドレスを確かめて止める hook が無い。例外の無い決まりなのに機械の止めが無い（CR-160 の試運転 .tmp/placement-review/20261208-trial.json の P04。2026-12-10 の G1 の再棚卸しでも major として残り、CR-160 では「新しい hook の実装で TDD の工程が要る別の課題」として理由だけを記録した）。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "Claude の Bash と PowerShell のツールで commit する前に、git var GIT_AUTHOR_IDENT と GIT_COMMITTER_IDENT のアドレスを、gitignore した端末ローカルの設定（公開側には置き場と形だけ）に書いた会社のドメインと照らし、当たれば止める PreToolUse の hook があり、settings.json に timeout つきで登録されている",
+        "single-session-tdd の順（設計とテスト設計の審査 → Red → test の審査 → Green → implementation の審査）で作り、当たる・当たらない・設定が無い（止めずに知らせる）・git の外の 4 つの場合の試験が Red を経て通る",
+        "CLAUDE.md の KH-0025 の文と .claude/knowhow.json に hook の存在と限界（別名・スクリプト経由の git を見ない等）を書き、knowhow_check.py が OK",
+        "会社のドメインの値が公開リポジトリの差分に入っていないことを git grep で確かめる"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-160",
+        ".claude/skills/_shared/compliance-status.json#CR-121",
+        ".claude/skills/_shared/compliance-status.json#CR-74"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 121,
+      "note": "2026-12-11 起票（session 88e25b46。CR-160 を閉じる時に残った major の受け皿）。"
+    },
+    {
+      "id": "CR-169",
+      "date": "2026-12-11",
+      "finding": "article-html-from-json 1.1.0 で新しい台帳の関門が隣の skill（stop-ai-slop-jp の check_concision.py・readable-tech-docs の check_essence.py）を使うようになったが、由来台帳の要素 article-html-kit は依存を「Python 3.8 以上（標準ライブラリのみ）」とだけ書き soft_depends_on も無い。docs/pages/article-html-kit.json の流れと貼るルール断片も関門・essence.json・記事の登録簿に触れていない（provenance.json は別の session の未 commit があるため今回は触れていない）",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "provenance.json の article-html-kit の要素が、article-html-from-json の台帳の関門が使う隣の skill の script（stop-ai-slop-jp の check_concision.py・readable-tech-docs の check_essence.py）を依存（soft_depends_on か依存の記載）として持ち、provenance-check.sh が PASS",
+        "docs/pages/article-html-kit.json の流れと貼るルール断片が、台帳の関門・essence.json・記事の登録簿に触れ、build_portal.py の check --strict・render・verify が 0",
+        "agent-harness-bootstrap の review-skill の PASS の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-106",
+        ".claude/skills/_shared/compliance-status.json#CR-166"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 122,
+      "note": "2026-12-11 起票（session 88e25b46）。discovery-log の 2026-12-11T09:45 の queued（持ち主の session は分からない。job-automate-c1・b0・d0 は違うと返答）を原文のまま finding に移した。記録が「別の session の未 commit」と書いた provenance.json の変更は session 88e25b46 のもので、da801ee で commit 済み。作業ツリーにある article-html-from-json 1.1.0 の未 commit の変更の持ち主が commit した後に着手する。"
     }
   ],
   "audit_log": [

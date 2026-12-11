@@ -1186,6 +1186,24 @@
               "5",
               "",
               "<code>CR-97</code>・<code>CR-138</code>・<code>CR-160</code>"
+            ],
+            [
+              "121",
+              "<code>CR-168</code>",
+              "commit の作者に会社のアドレスを使わない決まりを、commit の前に確かめて止める hook にする",
+              "<code>P3</code>",
+              "6",
+              "",
+              "<code>CR-160</code>"
+            ],
+            [
+              "122",
+              "<code>CR-169</code>",
+              "由来台帳の <code>article-html-kit</code> とキットの文書に、記事の台帳の関門が使う隣の skill への依存と新しい関門を書く",
+              "<code>P3</code>",
+              "6",
+              "",
+              "<code>CR-106</code>"
             ]
           ]
         },
