@@ -5,7 +5,7 @@ allowed-tools: Bash(python -I *run_cold_read.py:*) Bash(python -I *handoff_diges
 argument-hint: "[引継ぎ資料の絶対パス]"
 metadata:
   provenance: author-preference
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # handoff-cold-read — 引継ぎ資料の冷読
