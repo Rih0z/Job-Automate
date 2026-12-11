@@ -1,6 +1,6 @@
 {
   "schema": "knowhow/v1",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "description": "このリポジトリで今後も守る決まりの台帳（1 件 1 文）。反映先の file に ID のアンカー（md は HTML コメントの KH-xxxx、json は knowhow 配列）を置き、knowhow_check.py（.claude/skills/agent-harness-bootstrap/scripts/）が反映を確かめる。git commit の前は .claude/hooks/pre-git-ledger-gate.sh が全件を、Stop では stop-handoff-knowhow-gate.sh が増えた queued を見る。形は knowhow.schema.json。",
   "entries": [
     {
@@ -319,8 +319,8 @@
       "id": "KH-0019",
       "added": "2026-12-01",
       "source": "user",
-      "statement": "skill のレビューの検査に git の hook（.githooks・core.hooksPath）は基本的に使わない。core.hooksPath を設定せず、commit と push の検査は Claude Code の PreToolUse の hook で行う。.githooks/ とその検査のコードは消さずに残す。",
-      "why": "利用者の指示『git hook ha kihonnttekini tukawanai』（2026-12-01）。CR-91 で検査を git の hook に移したが、運用者は git の hook を基本の仕組みにしない方針を選んだ（2026-11-29 の『git 自身の hook に移す』の選択を改めた）。",
+      "statement": "skill のレビューの検査に git の hook（.githooks・core.hooksPath）は基本的に使わない。core.hooksPath を設定せず、commit と push の検査は Claude Code の PreToolUse の hook で行う。.githooks/ とその検査のコードは消さずに残す。例外: 端末ローカルの対象の名前の混入を止める .git/hooks/pre-push（KH-0013）と、ベストプラクティスのカタログの検査の .git/hooks/pre-commit（CR-143。commit される index をそのまま検査するため。SessionStart の hook が入れる）。",
+      "why": "利用者の指示『git hook ha kihonnttekini tukawanai』（2026-12-01）。CR-91 で検査を git の hook に移したが、運用者は git の hook を基本の仕組みにしない方針を選んだ（2026-11-29 の『git 自身の hook に移す』の選択を改めた）。カタログの検査の pre-commit は利用者の判断（2026-12-11、CR-143 で『git pre-commit hook』を選んだ。PreToolUse の hook でコマンドの文字列から commit される内容を予測する方式が 11 回の審査で収束しなかったため）。",
       "reflect_to": [
         {
           "path": "AGENTS.md",
@@ -468,6 +468,24 @@
         {
           "path": ".claude/skills/issue-lifecycle-tracking/SKILL.md",
           "must_contain": "長期計画と新しい issue の位置を見直す"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0029",
+      "added": "2026-12-11",
+      "source": "user",
+      "statement": "引継ぎ資料は固定の 8 見出し（目的 / 現在の状態 / 得られた成果と証拠 / 作業したファイル / データ・証跡の置き場 / 決めたこと・理由・試して駄目だったこと / 次の一手と完了条件 / 注意点）と過不足の基準で書き、commit・共有の前に handoff-cold-read で冷読し、未完了・FAIL のまま合格と書かない。",
+      "why": "利用者の依頼（2026-12-10。端末ローカルの対象の課題が原文の正本で、CR-167 の requests はその言い換え）: 引継ぎ資料は、引継ぎに必要な要素・データ・作業したファイルの完全パス・目的と得られた成果が分かることが重要で、AI 向けに過不足の無いデータになっているかを確かめたい。LLM が補った理由: 旧い構成（ゴール・完了したこと・残課題・関連ファイル・落とし穴）には完全パスの一覧・成果の証拠・データの置き場・完了条件の欄が無く、書いた本人の確認では会話の文脈で補って読むので不足に気づけない（既存の資料 2 件の冷読で、2 件とも目的と絶対パスの問いに資料で答えられなかった）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0029"
+        },
+        {
+          "path": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md"
         }
       ],
       "status": "reflected",

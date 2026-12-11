@@ -50,3 +50,4 @@ id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機�
 | 34 | 公式（best-practices / skills / hooks）の文言・テーブル・数値・API 契約を本プロンプトに焼き込まず、`_shared/anthropic-best-practices.json`（取得日 `fetched` + `refetch_when` 付き）を参照し、該当時は WebFetch で現行版と突合する設計（日付・再取得条件の無い転記が残っていない） | shared-anthropic-best-practices |  |
 | 35 | reviewer への過剰報告抑制（reviewer は gap を過剰報告しがち → correctness と明示要件に関わる gap のみ採用）が明記されている | official-adversarial-review |  |
 | 36 | `test-verify.md` に数値目標の単一 SoT 化条文（閾値は強制する設定ファイルのみを SoT とし prose に重複記載しない。カバレッジ%が無い場合は合格率等に読み替え）があり、生成 CLAUDE.md / rules の prose に閾値の重複記載が無い | numeric-target-single-sot |  |
+| 37 | handoff の本文の固定の 8 見出し（目的 / 現在の状態 / 得られた成果と証拠 / 作業したファイル / データ・証跡の置き場 / 決めたこと・理由・試して駄目だったこと / 次の一手と完了条件 / 注意点）と過不足の基準（目的・次の一手・完了条件を資料に自分の言葉で書く・会話でしか分からない語を使わない・作業したファイルは絶対パス）が `issue-workflow.md` に明記されている。`skill-handoff-cold-read` を選んだ時は、資料を書いた後・commit の前の冷読と「未完了・FAIL のまま合格と書かない」も明記されている | handoff-management |  |

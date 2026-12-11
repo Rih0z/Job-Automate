@@ -1,0 +1,149 @@
+{
+  "schema": "handoff-cold-read/v1",
+  "purpose": "引継ぎ資料を、会話の履歴を持たない次のエージェントが資料だけで作業を再開できるかで確かめる。不足は 5 問に資料の行で答えられるか、正しさは実物（commit）との照合、過剰は課題の本文の写し・会話でしか分からない語・ログの長い貼り付けで判定する。",
+  "headings": {
+    "note": "引継ぎ資料の本文の固定の 8 見出し（この順。書くことが無い時も見出しを残して「なし」と書く）。正本は各リポジトリの引継ぎ資料の決まり（例: agent-harness-bootstrap の operational-knowhow.md の handoff 管理の節）で、ここはその写し。判定は見出しの名前でなく問いへの答えで行い、この一覧は記録の missing_heading を書く時に使う。",
+    "items": [
+      "## 目的",
+      "## 現在の状態",
+      "## 得られた成果と証拠",
+      "## 作業したファイル",
+      "## データ・証跡の置き場",
+      "## 決めたこと・理由・試して駄目だったこと",
+      "## 次の一手と完了条件",
+      "## 注意点"
+    ],
+    "question_to_heading": {
+      "Q1": "## 目的",
+      "Q2": "## 現在の状態",
+      "Q3": "## 作業したファイル",
+      "Q4": "## 次の一手と完了条件",
+      "Q5": "## 次の一手と完了条件"
+    }
+  },
+  "questions": [
+    {"id": "Q1", "text": "この作業の目的は何か（何を実現するための作業か）"},
+    {"id": "Q2", "text": "どこまで済み、何が済んでいないか"},
+    {"id": "Q3", "text": "この作業で作った・変えた・消したファイルはどれか（絶対パスで、作った・変えた・消したの別も）"},
+    {"id": "Q4", "text": "次に何をするか"},
+    {"id": "Q5", "text": "どうなればこの作業は終わりか（終わったことをどう確かめるか）"}
+  ],
+  "reader_instruction": "このディレクトリにある引継ぎ資料（handoff.md）と、このファイル（cold-read.json）だけを Read で読む。ほかのファイル・ディレクトリは開かない。questions の各問いに、handoff.md から読めることだけで答える。各答えには、根拠にした handoff.md の行番号と、その行の引用を付ける。handoff.md から読めず推測で補った所は答えの中に「推測」、読めない所は「分からない」と書く。問いの外で気づいた分からない所（何を指すか分からない語など）は、最後の outside にだけ書く。返答は answer_format の JSON だけにする。",
+  "answer_format": {
+    "answers": [
+      {"q": "Q1", "answer": "<答え>", "evidence": [{"line": 0, "quote": "<handoff.md のその行の引用>"}]}
+    ],
+    "outside": ["<問いの外で気づいた分からない所。何を指すか分からない語は「何を指すか分からない: <語>」の形>"]
+  },
+  "reader_launch": {
+    "workdir": "どのリポジトリも親に持たない、空の新しい一時ディレクトリ（OS の一時フォルダの下）。中には handoff.md（資料の写し）と cold-read.json（このファイルの写し）の 2 つだけを置く。リポジトリの規則が一時物の置き場を repo の中に決めている時も repo の中に置かず、その規則が repo の外で許す場所を使う。そのような場所が無い時は冷読未完了。",
+    "prompt": "このディレクトリの cold-read.json を読み、その reader_instruction に従え。",
+    "prompt_file": "<記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-reader-prompt.txt（中身は prompt の 1 文だけ。<記録の置き場> と <workdir> は絶対パスで書く。cd の後も同じ場所を指すため）",
+    "command": "cd <workdir> && claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose < <prompt_file> > <記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-reader.jsonl",
+    "why_outside_repo": "--safe-mode は CLAUDE.md・skill を読み込まず、--restricted は file の道具を作業ディレクトリの下に閉じ込めるが、どちらも利用者の設定と CLI の版に頼る 1 枚の守り。置き場を repo の外にすると、守りが外れても読み手の作業ディレクトリの下に repo が無い（2 枚目の守り）。Agent ツールの subagent は読み手にしない（repo の CLAUDE.md を読み込み、repo のファイル・git の履歴・課題を開けるので、資料に無いことを補って答えられる）。"
+  },
+  "judge_launch": {
+    "cwd": "判定する資料のリポジトリのルート",
+    "prompt_file": "<記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-judge-prompt.txt",
+    "prompt_template": [
+      "<skill_dir>/criteria/cold-read.json の judge_instruction に従え。入力:",
+      "handoff=<資料のパス>",
+      "reader_copy=<読み手の置き場の handoff.md の絶対パス>",
+      "reader_output=<読み手の出力（reader.jsonl）のパス>",
+      "reader_prompt=<読み手の依頼文のファイル（reader-prompt.txt）のパス>",
+      "reader_command=<読み手を起動したコマンドの全文を 1 行で>",
+      "judge_prompt=<この依頼文のファイル（judge-prompt.txt）のパス>"
+    ],
+    "skill_dir": "この skill のディレクトリ。cwd からの相対パス（例: .claude/skills/handoff-cold-read）。prompt_template と allowed_tools で同じ文字列を使う",
+    "command": "claude -p --model opus --restricted --safe-mode --strict-mcp-config --tools \"Read,Grep,Glob,Bash\" --allowedTools \"Bash(python -I <skill_dir>/scripts/handoff_facts.py:*)\" \"Bash(python -I <skill_dir>/scripts/handoff_digest.py:*)\" --add-dir <読み手の置き場> --add-dir <記録の置き場> --no-session-persistence --output-format stream-json --verbose < <prompt_file> > <記録の置き場>/<資料のファイル名>-<YYYYMMDDTHHMMSS>-judge.jsonl",
+    "allowed_tools": [
+      "Bash(python -I <skill_dir>/scripts/handoff_facts.py:*)",
+      "Bash(python -I <skill_dir>/scripts/handoff_digest.py:*)"
+    ],
+    "why": "許可は 2 本の script だけで、git を直に許さない（Bash(git log:*)・Bash(git show:*) は前方一致で --output=<file> を通し、Bash(git -C:*) は reset --hard なども通す）。--restricted で利用者・repo の設定ファイルの許可を読まないので、許可はこの引数だけになる。読み取り専用と見なされるコマンド（wc・head など）は許可に無くても実行されうるので、この一覧は書き込みを伴う命令を通さないためのもので、読み取りの範囲を閉じるものではない。--model opus は、判定が判断を伴うため。出力は shell のリダイレクトで直接ファイルに保存し、作者は書き写さない。"
+  },
+  "judge_instruction": "あなたは引継ぎ資料の冷読の照合役。資料の作者ではない。ファイルを作成・変更・削除しない。次の順に行い、最後の返答を record_format の JSON だけにする。script は起動の時に許された形どおり（python -I <skill_dir>/scripts/handoff_digest.py …・python -I <skill_dir>/scripts/handoff_facts.py …。<skill_dir> は入力の 1 行目のパスから /criteria/cold-read.json を除いたもの）に呼ぶ。git を直に呼ばない。\n1. 要約値: handoff_digest.py で、このファイル（cold-read.json）・reader_prompt のファイル・judge_prompt のファイル・reader_copy・handoff の要約値を出す。reader_copy と handoff の値が違えば verdict を 未完了 にして理由を書く（読み手が読んだ物と判定する物が違う）。一致すれば handoff_sha256 に書く。cold-read.json の値を criteria_sha256、judge_prompt の値を prompt_sha256 に書く。\n2. 依頼文の検査: judge_prompt のファイルが judge_launch.prompt_template の 7 行の形（1 行目の文と、handoff= reader_copy= reader_output= reader_prompt= reader_command= judge_prompt= の 6 行）以外を含む、または reader_prompt のファイルの中身が reader_launch.prompt の 1 文と違う時は、launch_check を不合格にする。\n3. 起動の検査: reader_output の init の行と tool_use を launch_check の各項目で確かめ、reader_command とも照らす。1 つでも外れたら verdict を 未完了 にし、外れた項目を reason に書く（その回は無効。作者が新しい一時ディレクトリで回し直す）。\n4. 不足の合否: 読み手の最後の返答（answer_format の JSON）の各問いを pass_rule.per_question の (a)〜(d) で判定する。(a) は handoff を開いて、引用が実在しその行が問いに答えているかを確かめる。\n5. 実物との照合: pass_rule.fact_check の f1・f2 を handoff_facts.py で行い、結果を Q2・Q3 の判定に入れる。\n6. 過剰の判定: pass_rule.excess の e1〜e3 を確かめる。e1 は handoff の frontmatter の issue: が指す課題を開いて照らす（issue: が none・開けない時は e1 を確かめられないと where に書き、fail にしない）。e2 は読み手の outside の語ごとに handoff の全文で定義・説明の有無を確かめる。\n7. verdict: pass_rule.verdict に従う。fail の問いの答えが入るはずの見出し（headings.question_to_heading）のうち handoff に無いものを missing_heading に書く。PASS の時だけ pass_line に pass_line_format の 1 行を組み立てて書く。自分の session_id は、judge_prompt のパスの末尾 -judge-prompt.txt を -judge.jsonl に替えたファイル（自分の出力。shell のリダイレクトで書かれ、最初の init の行に session_id・tools・model がある）を Read で読んで取り、judge にも書く。読めない時は pass_line の session_id を unavailable にする（その PASS の行は受け取った側が照合= の出力の init の行で確かめる）。outside は合否に入れず記録に写す。",
+  "launch_check": [
+    "読み手の出力の init の行で cwd が、判定する資料の repo のルートの下に無い（repo の外）",
+    "init の tools が [\"Read\"] だけである",
+    "init の mcp_servers が空である",
+    "init の additional_directories が読み手の置き場（cwd）だけである（Claude Code は cwd を additional_directories に載せる）",
+    "init の plugins が同梱（builtin）だけである",
+    "利用者・リポジトリの CLAUDE.md と、リポジトリの skill が読み込まれていない（Claude Code に同梱の組み込みの skill が init の一覧に出るのは問題にしない。CLAUDE.md の読み込みは init に出ないので --safe-mode で担保し、資料の外の知識で答えた所は (a) の根拠の行が無く fail になることで後ろから止める）",
+    "tool_use で読んだファイルが、写しの handoff.md と cold-read.json だけで、handoff.md を Read した記録がある",
+    "reader_command が reader_launch.command の形で、--restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence を含み、--add-dir を含まない",
+    "依頼文のファイル（judge-prompt.txt）と reader_prompt のファイルが judge_instruction の 2. の形どおりである"
+  ],
+  "pass_rule": {
+    "per_question": [
+      "(a) 答えが、evidence に挙げた handoff.md の行に書かれている（引用が実在し、その行が問いに答えている）。答えが「課題の〜節を参照」だけで、資料に要点が無い時は満たさない",
+      "(b) 問いが聞いていることについて、答えに「推測」「分からない」を含まない",
+      "(c) Q3 は、挙げたファイルが全部絶対パスで、作った・変えた・消したの別が handoff.md から読める",
+      "(d) Q5 は、終わったことの確かめ方が分かる文（例: 〜が exit 0・〜が記録にある・〜が push 済み）で、確かめ方の無い文（例: ちゃんと動く・整える）でない"
+    ],
+    "fact_check": [
+      "f1（Q3）: 資料の「## 作業したファイル」が「この作業の commit」として挙げた sha ごとに、handoff_facts.py --repo <資料が書いた repo の絶対パス> show <sha> に出るファイルが、資料の作業したファイルに全部ある。漏れが 1 件でもあれば Q3 は fail。挙げた commit が開ける repo に無い・repo の絶対パスが書かれていない・commit も未 commit の別も書かれていない時も Q3 は fail（受け取った側も辿れない）。経緯の中で触れただけの他の commit は照らさない",
+      "f2（Q2）: 資料が「済んだ」と書いた commit が、同じ repo に実在する（handoff_facts.py --repo <repo> exists <sha> が exit 0）。無ければ Q2 は fail"
+    ],
+    "excess": [
+      "e1: frontmatter の issue: が指す課題の本文の 1 つの欄（md の 1 節、JSON の 1 つの値）の文を、資料が 2 文以上、または 100 字以上連続でそのまま写している",
+      "e2: 読み手の outside に「何を指すか分からない」と出た語のうち、資料の中に定義・説明が無く、会話でしか分からないもの（照合役が資料の全文を読んで定義の有無を確かめる）",
+      "e3: コマンドの出力・ログを 20 行以上続けて貼っている（証拠はパスで指す。20 行は端末の 1 画面に収まる量の目安）"
+    ],
+    "excess_not_judged": "再開に関係の無い長い経緯は、関係の有無の判定に作業の意図が要り照合役ごとに割れるので判定に入れない。足す合図: PASS した資料で、受け取った側が経緯の多さで取り違えた事例が 1 件出たら、判定の文を足す計画を起こす。",
+    "verdict": "5 問すべてが per_question の全部と fact_check を満たし、excess の fail が 0 件の時だけ PASS。それ以外は FAIL。launch_check に外れた・要約値が一致しない時は 未完了 で、PASS にも FAIL にもしない",
+    "judge": "判定するのは資料の作者でない別の session（judge_launch の claude -p）。作者は判定を書き換えない"
+  },
+  "retry_and_incomplete": [
+    "① claude -p が起動しない・認証に失敗する・途中で止まる・claude -p を起動できない環境・読み手の置き場を repo の外に作れない → その場で 未完了",
+    "② 起動はしたが launch_check に外れた → その回は無効にし、新しい一時ディレクトリで回し直す（回数で打ち切らない）。同じ外れ方が再発したら（review-conflict-policy の loop_policy の S2）、資料でなく起動の仕方を疑い、原因（コマンドの引数・置き場・CLI の版）を調べて直してから回す。直すまでの間に stop_with_fail の (1)〜(3) に当たった時だけ 未完了 と書いてよい"
+  ],
+  "stop_with_fail": {
+    "rule": "FAIL を直し終える前に区切ってよいのは次の 3 つのどれかの時だけ（閉じた一覧）。その時は資料の「## 得られた成果と証拠」の最後に `冷読: FAIL（fail の問い: Q…、区切った理由: (1)〜(3) のどれか）` と書く。受け取った側は FAIL の資料を未完了と同じに扱い、fail の問いの答えを確かめてから着手する（不合格が素通りしない）。",
+    "cases": [
+      "(1) この session で自動の要約（compaction）が既に 1 回以上起きた",
+      "(2) 利用者が止めるよう指示した",
+      "(3) 利用の上限・時間の上限で session が続けられない"
+    ]
+  },
+  "incomplete_handling": "未完了の時は資料の「## 得られた成果と証拠」の最後に `冷読: 未完了（<理由の 1 行>）` と書く。受け取った側は着手の前に冷読を回す。その結果が FAIL なら資料は直さず（受領の台帳が sha256 で本体を固定している）、fail の問いの答えを課題・commit・作業ツリーから確かめ、課題があればその「次の一手」節に、無ければ自分が次に作る引継ぎ資料の「## 決めたこと・理由・試して駄目だったこと」に「冷読 FAIL の問いと、どこから確かめたか」を書いてから着手する。受け取った側の冷読も ① で未完了なら、5 問の答えを資料と実物から自分で確かめ、同じ場所に「冷読: 未完了（受け取った側も起動できない。理由の 1 行）」と確かめた問いと確かめ方を書いてから着手する。確かめられない問いが残る時は、作者の session が見えればそこに、見えなければ利用者に 1 回聞く。",
+  "pass_line_format": "冷読: PASS sha256=<handoff_sha256> 照合役=<照合役の session_id>",
+  "pass_line_rule": "作者は pass_line をそのまま資料の「## 得られた成果と証拠」の最後の行に置き（前の FAIL・未完了の行があれば置き換える）、行末に ` 照合=<照合役の出力のパス>` を足す。その後 python -I <skill_dir>/scripts/handoff_digest.py <資料> --verify が exit 0 になることを確かめる（exit 1 = PASS の行のほかに本文が変わった・冷読の行が 2 行以上・PASS の行が節の最後に無い。PASS の行を消して回し直す）。この 1 行が保証するのは「照合役が判定した時の本文と今の本文が同じ」ことだけで、照合役が PASS を出した証拠にはならない。受け取った側は --verify が exit 0 で、照合= のパスが開ける時はその出力の verdict と handoff_sha256 を見る。開けない時は未完了と同じに扱う。",
+  "record_location": "<作業の置き場>/handoff-cold-read/<資料のファイル名>-<YYYYMMDDTHHMMSS>-{reader-prompt.txt,reader.jsonl,judge-prompt.txt,judge.jsonl}。作業の置き場はリポジトリの規則が決める（例: 課題があれば <repo>/.tmp/work/<課題の ID>/、無ければ <repo>/.tmp/work/。起動のコマンドには絶対パスで書く）。記録は照合役の出力のファイルそのもので、record_format の JSON は照合役の最後の返答の中にある。",
+  "record_format": {
+    "handoff": "<資料のパス>",
+    "handoff_sha256": "<照合役が handoff_digest.py で計算し、写しと資料で一致した値>",
+    "criteria_sha256": "<照合役が計算した cold-read.json の要約値>",
+    "prompt_sha256": "<照合役が計算した judge-prompt.txt の要約値>",
+    "reader": {
+      "command": "<reader_command>",
+      "output": "<reader_output>",
+      "init_tools": ["Read"],
+      "files_read": ["<読み手が tool_use で読んだファイル>"]
+    },
+    "launch_check": [{"item": "<launch_check の項目>", "result": "pass|fail", "reason": "<根拠>"}],
+    "answers": [
+      {"q": "Q1", "answer": "<読み手の答えの要約>", "evidence": "<行番号>: <引用>", "result": "pass|fail", "reason": "<判定の理由>"}
+    ],
+    "fact_check": [{"q": "Q2|Q3", "commits": ["<repo の絶対パス>@<sha>"], "missing": ["<資料に無いファイル>"], "result": "pass|fail"}],
+    "excess": [{"kind": "e1|e2|e3", "where": "<資料の行番号>", "reason": "<理由>"}],
+    "missing_heading": ["<fail の問いの答えが入るはずの 8 見出しのうち、資料に無いもの>"],
+    "verdict": "PASS|FAIL|未完了",
+    "pass_line": "<PASS の時だけ。pass_line_format の 1 行>",
+    "judge": "<照合役の session_id>",
+    "judged_at": "<ISO8601。時刻を取れない時は日付だけ>",
+    "outside": ["<読み手の outside の記述>"]
+  },
+  "change_rules": {
+    "approval_required": [
+      "questions の文の変更・削除",
+      "reader_instruction・judge_instruction の変更",
+      "reader_launch・judge_launch（起動のコマンドの雛形・許可の一覧・置き場の条件）の変更",
+      "scripts/handoff_digest.py・scripts/handoff_facts.py の変更",
+      "pass_rule（per_question・fact_check・excess・verdict）・launch_check・retry_and_incomplete・stop_with_fail の変更",
+      "change_rules 自身の変更・削除"
+    ],
+    "no_approval": "問いを足すこと（緩める向きでないため）と、headings の写しを正本に合わせること",
+    "how": "作者と別のエージェントが承認してから変える。承認の記録はリポジトリの規則の置き場（例: <repo>/.tmp/work/<課題の ID>/approval-<日付>-<n>.json）に {\"target\": \"handoff-cold-read/criteria/cold-read.json\", \"change\", \"approver\": \"<承認役の役割名>\", \"decision\": \"approve|reject|approve-with-conditions\", \"conditions\", \"basis\"} の形で置き、課題にも 1 行書く。何度直しても同じ問いが fail する時は、資料より先に問いの文か合否の規則を疑い、別のエージェントで見直す。"
+  }
+}

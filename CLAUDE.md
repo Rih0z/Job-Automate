@@ -148,7 +148,7 @@ docs を入口の index.html とタブのページとして作る時は、[docs-
 
 同じ session で続けるか、区切るか（`/clear`・新しい session・後日 `--resume`）、引継ぎメモを書くかは [.claude/session-boundary.json](.claude/session-boundary.json) の判定表（上から順に当てはめる）で決める。デプロイ・commit などの後始末や同じ作業の続きは同じ session で続け、引継ぎメモは作らない（次の行の常時の指示を除く）。 <!-- KH-0003 -->
 課題は 1 件ずつ解決し（1 つの session が同時に着手する課題は 1 件）、課題を終えた時と途中で区切る時は、次の session 向けの引継ぎ資料を作る（判定表 R1 の常時の指示。進捗は課題にも書き、CR では `note`。資料の保ち方と `issue:` の書き方は `.claude/knowhow.json` の KH-0007）。 <!-- KH-0007 -->
-このリポジトリでは、引継ぎメモ（判定表 R1・R2 と、issue が無い R3）は `.tmp/handoffs/` に置いて上の「引継ぎ資料作成時の gate」を当てる。受領した handoff は使い終わったら `handoff_lifecycle.py done` で消す（Stop hook〈`.claude/hooks/stop-handoff-knowhow-gate.sh`〉が、この session で受領して done していないものがあれば 1 回止める）。`/compact` を提案する時は、上の「`/compact` 実行時は必ず以下を残す」の 3 点を焦点に入れる。
+このリポジトリでは、引継ぎメモ（判定表 R1・R2 と、issue が無い R3）は `.tmp/handoffs/` に置いて上の「引継ぎ資料作成時の gate」を当てる。受領した handoff は使い終わったら `handoff_lifecycle.py done` で消す（Stop hook〈`.claude/hooks/stop-handoff-knowhow-gate.sh`〉が、この session で受領して done していないものがあれば 1 回止める）。`/compact` を提案する時は、上の「`/compact` 実行時は必ず以下を残す」の 3 点を焦点に入れる。引継ぎ資料の書き方は agent-harness-bootstrap の operational-knowhow.md の handoff 管理の節（本文の 8 見出しと過不足の基準）に従い、commit の前に handoff-cold-read で冷読する。 <!-- KH-0029 -->
 
 ## プロジェクト構成
 

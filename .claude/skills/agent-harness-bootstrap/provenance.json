@@ -885,29 +885,37 @@
       "summary": "handoff の命名規約（[YYYY-MM-DD]-issue-[ID]-[識別単語].md）・保持・issue 連携・user 明示指示でのみ受領・stale 注記・archive ローテーション。",
       "applies_to": [
         "operational-knowhow.md handoff 受領 / handoff 管理",
+        "operational-knowhow.md handoff 管理の構成（本文の固定の 8 見出しと過不足の基準・handoff-cold-read を選んだ時の冷読の 1 文）",
         "scripts/handoff_lifecycle.py（受領の台帳・done・sweep）",
         "scripts/handoff_lifecycle.py release（閉じた issue の handoff の片付け）・remind --received-since（Stop hook 用）",
         "template.md 起動時手順 4・5",
-        "生成 rules issue-workflow.md"
+        "生成 rules issue-workflow.md",
+        "rubric.md 37・step8-step9-output-and-verify.md の issue-workflow.md の行"
       ],
       "rubric_items": [
         8,
         9,
         10,
-        33
+        33,
+        37
       ],
       "depends_on": [],
       "soft_depends_on": [
         "issue-lifecycle"
       ],
       "note": "issue-lifecycle 非採用時は issue 紐付けなしの命名 [YYYY-MM-DD]-[識別単語].md のみを使う",
-      "history": "2026-11-11: 受領は利用者が貼った・指定したものだけ、完了時に done で削除する方式にした。同日、未受領で 30 日を超えたものは確認なしで sweep --apply により archive へ退避する標準動作にした（sweep の既定を 90 日から 30 日へ。hook は通知だけ）。同日、repo ごとの config、issue から参照されているものの除外、git で追跡している handoff の stage を足した（別 repo へ入れる時の前提）。2026-11-11 (1.6.0): issue を閉じた時に handoff を片付ける release --issue（候補は issue の handoff 欄と frontmatter の issue: の一致だけ。別 repo のパス・参照されているもの・作業中・受領済みは残す）、handoff の frontmatter の issue: 欄（無ければ警告）、Stop hook 用の remind --received-since と session の開始時刻の記録、参照の検査を退避の候補がある時だけ候補の名前に絞って行う変更を足した。長時間の作業の進捗は issue があれば issue に書き、handoff を作らない（session-boundary.json R3）。 2026-11-20 (CR-60): release は close した issue の handoff を archive へ退避せず削除する（使い終わったことが確かなものだけを消す。未受領で古いものの sweep --apply は退避のまま）。",
+      "history": "2026-11-11: 受領は利用者が貼った・指定したものだけ、完了時に done で削除する方式にした。同日、未受領で 30 日を超えたものは確認なしで sweep --apply により archive へ退避する標準動作にした（sweep の既定を 90 日から 30 日へ。hook は通知だけ）。同日、repo ごとの config、issue から参照されているものの除外、git で追跡している handoff の stage を足した（別 repo へ入れる時の前提）。2026-11-11 (1.6.0): issue を閉じた時に handoff を片付ける release --issue（候補は issue の handoff 欄と frontmatter の issue: の一致だけ。別 repo のパス・参照されているもの・作業中・受領済みは残す）、handoff の frontmatter の issue: 欄（無ければ警告）、Stop hook 用の remind --received-since と session の開始時刻の記録、参照の検査を退避の候補がある時だけ候補の名前に絞って行う変更を足した。長時間の作業の進捗は issue があれば issue に書き、handoff を作らない（session-boundary.json R3）。 2026-11-20 (CR-60): release は close した issue の handoff を archive へ退避せず削除する（使い終わったことが確かなものだけを消す。未受領で古いものの sweep --apply は退避のまま）。 2026-12-11 (1.8.29, CR-167): 構成の行（ゴール・完了したこと・残課題・関連ファイル・落とし穴）を、本文の固定の 8 見出し（目的 / 現在の状態 / 得られた成果と証拠 / 作業したファイル / データ・証跡の置き場 / 決めたこと・理由・試して駄目だったこと / 次の一手と完了条件 / 注意点）と過不足の基準に置き換え、rubric 37 と target_contract.when_selected の issue-workflow.md の「得られた成果と証拠」の grep を足した。冷読は別の要素 skill-handoff-cold-read。",
       "target_contract": {
         "when_selected": [
           {
             "type": "grep",
             "path": ".claude/rules/issue-workflow.md",
             "pattern": "handoff"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/rules/issue-workflow.md",
+            "pattern": "得られた成果と証拠"
           },
           {
             "type": "grep",
@@ -2567,6 +2575,21 @@
       ],
       "note": "表を含む文書を書く移植先で選ぶ。形式の規則を同じ正本から引くので、architecture-doc-kit も選ぶと参照が切れない。",
       "history": "2026-12-07: skill は 94f6962 で新設され台帳に未登録だった（provenance-check の C6 が FAIL）。skill の metadata.provenance に合わせて登録した。"
+    },
+    {
+      "id": "skill-handoff-cold-read",
+      "kind": "skill",
+      "provenance": "author-preference",
+      "summary": ".claude/skills/handoff-cold-read — 引継ぎ資料を、会話の履歴を持たない読み手（OS の一時フォルダの下に写し 2 つだけを置き、制限付きの claude -p で Read だけを許した別 session）が資料だけで再開できるかで確かめる冷読。5 問（目的・済んだこと・作業したファイル・次の一手・完了条件）の答えを、作者でない照合役（claude -p。許可は scripts/handoff_facts.py・handoff_digest.py の 2 本だけ）が資料の行・commit（f1・f2）・過剰（e1〜e3）で判定し、PASS の時だけ要約値つきの 1 行を資料に置く。正本は criteria/cold-read.json。",
+      "skills": [
+        "handoff-cold-read"
+      ],
+      "rubric_items": [],
+      "depends_on": [
+        "handoff-management"
+      ],
+      "note": "引継ぎ資料の決まり（handoff-management）が無い移植先では、資料も冷読を呼ぶ決まりも置けないので depends_on にする。handoff-management を選びこの要素を選ばない移植先には、冷読の 1 文を載せない（step8 の issue-workflow.md の行の条件）。claude CLI がある環境で使い、無い環境では冷読未完了と書く（合格にしない）。target_contract は持たない（既存の kind: skill の要素と同じく、skill の実在は C12 の skills の自動検査で確かめる）。",
+      "history": "2026-12-11: CR-167 で新設。"
     },
     {
       "id": "skill-readable-tech-docs",

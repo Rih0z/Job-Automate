@@ -30,6 +30,7 @@
 #   T53-T55 実台帳の claude-md-tdd-order: CLAUDE.md の工程順序の段落の契約 (C12) と depends_on (C11)
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
+#   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
 #   T85-T92（T86b 含む）実台帳の review-cycle-parameters の --target 契約: 「進まない兆候」「進まない時の扱い」の有無、converged-autonomy の /収束/ と issue-lifecycle の括弧書きとの干渉 (C12)
 # 実行: bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh
 
@@ -380,7 +381,7 @@ t "T67 session-boundary-policy を選ばずに JSON と CLAUDE.md の参照が�
 # 実台帳の handoff-management / session-restore-hook の script 契約（移植先に script が無ければ検出する）
 rm -rf hm && mkdir -p hm/.claude/rules hm/.claude/scripts
 printf '# CLAUDE.md\n\nhandoff は利用者が貼った時だけ受領する。\n' > hm/CLAUDE.md
-printf 'handoff の規約\n' > hm/.claude/rules/issue-workflow.md
+printf 'handoff の規約。本文の見出しに「得られた成果と証拠」を持つ\n' > hm/.claude/rules/issue-workflow.md
 printf '.tmp/\n' > hm/.gitignore
 printf '{"hooks": {"SessionStart": []}}\n' > hm/.claude/settings.json
 gen_real_sel hm/.claude/harness-selection.json handoff-management,session-restore-hook ""
@@ -389,6 +390,10 @@ t "T70 session-restore-hook を選んだのに .claude/scripts/handoff-remind.sh
 printf '# x\n' > hm/.claude/scripts/handoff_lifecycle.py
 printf '# x\n' > hm/.claude/scripts/handoff-remind.sh
 t "T71 script が両方あれば handoff-management と session-restore-hook の違反は出ない" 0 "$(( $(runid handoff-management --target hm) + $(runid session-restore-hook --target hm) ))"
+printf 'handoff の規約\n' > hm/.claude/rules/issue-workflow.md
+t "T120 handoff-management を選んだのに issue-workflow.md に本文の 8 見出しの「得られた成果と証拠」が無ければ違反 1 件（CR-167）" 1 "$(runid handoff-management --target hm)"
+printf 'handoff の規約。本文の見出しに「得られた成果と証拠」を持つ\n' > hm/.claude/rules/issue-workflow.md
+t "T121 issue-workflow.md に「得られた成果と証拠」があれば handoff-management の違反は出ない" 0 "$(runid handoff-management --target hm)"
 printf '# CLAUDE.md\n' > hm/CLAUDE.md
 rm -rf hm/.claude/rules
 printf '{}\n' > hm/.claude/settings.json

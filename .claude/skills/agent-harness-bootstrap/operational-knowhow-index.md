@@ -22,7 +22,7 @@ SKILL.md から分離した索引。各項目の詳細本文は `operational-kno
 - **並走 agent 痕跡 4 軸 recheck** — session 開始時 / plan 起票前に commit・handoff/plan・worktree・uncommitted Edit の 4 軸を確認
 - **issue ライフサイクル管理**（open → processing → closed）— close 前検証 4 段、問題発見即起票ルール、1 issue = 1 目的
 - **PC 再起動・session 復元の自動化** — SessionStart hook でポインタのみ通知、本文 Read は user 選択後
-- **handoff 管理** — 命名規約・保持・issue 連携
+- **handoff 管理** — 命名規約・本文の 8 見出し・冷読・保持・issue 連携
 - **起票前の関連 issue の確認** — `issue_tracker.py related` で近い issue を探し、新規には相対パスの「関連:」欄と合格の条件を書く（commit 前に check-new が検査）
 - **ノウハウの台帳** — 決まりを `.claude/knowhow.json` に 1 件 1 文で持ち、反映先の ID アンカーを `knowhow_check.py` が確かめる
 - **規約の hooks 化判断** — advisory → deterministic 昇格の判断基準（詳細は `hooks-reference.md`）
