@@ -4430,6 +4430,47 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 122,
       "note": "2026-12-11 起票（session 88e25b46）。discovery-log の 2026-12-11T09:45 の queued（持ち主の session は分からない。job-automate-c1・b0・d0 は違うと返答）を原文のまま finding に移した。記録が「別の session の未 commit」と書いた provenance.json の変更は session 88e25b46 のもので、da801ee で commit 済み。作業ツリーにある article-html-from-json 1.1.0 の未 commit の変更の持ち主が commit した後に着手する。"
+    },
+    {
+      "id": "CR-170",
+      "date": "2026-12-11",
+      "finding": "MCP サーバーを作る・見直す時の拠り所が無い。(1) MCP を作るベストプラクティスを Claude（Anthropic）の公式資料から集めた出典つきの JSON が無い（log-analysis.json の mcp.* 11 項目はログ解析に寄せた 2 出典だけ）。(2) ある MCP がそのベストプラクティスに沿っているかを別エージェントがレビューする観点と手順が無い。(3) ログは種類ごとに形が違うのに、ログの種類を差し替えて使い回せる MCP の型（共通の保存の形・ログの種類ごとの読み取り部品・共通のツール）が無く、対象ごとに一から作っている（端末ローカルの対象 T2 では、ログの DB と MCP を作り直している最中）。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "(1) Claude（Anthropic）の公式資料から MCP サーバーを作るベストプラクティスを集めたカタログ（JSON、catalog.schema.json に conformant）があり、best-practices/index.json に登録され、各項目に出典の逐語の引用がある。取り直した本文で `python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <置き場>` が exit 0、別エージェントの審査で Blocker・Major 0。MCP 仕様など Anthropic 以外の出典は authority を分けて区別する。log-analysis.json の mcp.* と重なる項目は、どちらかを正本にして他方から ID で引く",
+        "(2) ある MCP サーバー（コードと説明）が (1) に沿っているかを別エージェントが採点できる観点の JSON と手順があり、各観点が (1) の項目 ID を引く。T2 の MCP（作り直しの後）か、この repo の型の見本で 1 回レビューを回し、結果を記録する",
+        "(3) ログの種類を差し替えて使える MCP の型（ログの種類の宣言の形・読み取り部品の約束・共通のツールの組・試験）が、T2 の担当の session と相談した結果を反映して、この repo に一般化した形で置かれる（T2 の固有名を含まない）。新しい skill にする時は追加前の重複確認・single-session-tdd の工程・review-skill の PASS・skills-index と provenance.json への登録を済ませる",
+        "端末ローカルの対象へ反映し、`local_propagation.py record` の記録がある"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-164",
+        ".claude/skills/_shared/compliance-status.json#CR-162",
+        ".claude/skills/_shared/compliance-status.json#CR-102"
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 123,
+      "note": "2026-12-11 起票（session 47e0928c）。CR-164 の note の『新しい skill は作らない（KH-0020。2 つ目の使い手が現れた時に考える）』は、利用者が (3) の型を求めたので、この CR では型を作る方向に改める（最小の版から始める判断は KH-0020 のまま）。T2 では MCP の入口（#0399）を dump-14 の session が担当していて実装中（未 commit）。型の設計はその session と相談してから決め、並行して別の設計を作らない。",
+      "requests": [
+        {
+          "at": "2026-12-11",
+          "text": "mcp ha log ni yottte tigau toomounode hannyou tekini tukaeru kata noyounamonowo tukuttehosii"
+        },
+        {
+          "at": "2026-12-11",
+          "text": "dump ga wano ripozitori de tukurikakaete irunode soudannsiainagara susumetehosii"
+        },
+        {
+          "at": "2026-12-11",
+          "text": "mcp sakuseino besuto purakuteliusu ha claude no kousiki siryou kara atumete .json de kakunousitehosii"
+        },
+        {
+          "at": "2026-12-11",
+          "text": "mcp no besuto purakutelusiu nisotteiruka rebyu- dekiruyounajoutainisirtehosii"
+        }
+      ]
     }
   ],
   "audit_log": [
