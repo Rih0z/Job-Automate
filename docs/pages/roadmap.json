@@ -1143,15 +1143,6 @@
               "<code>CR-77</code>・<code>CR-78</code>"
             ],
             [
-              "115",
-              "<code>CR-160</code>",
-              "置き場の試運転の指摘を直す（<code>CLAUDE.md</code> と取り込み先の常時の行数、常駐する手順の本文、skill の一覧の文字数）",
-              "<code>P3</code>",
-              "6",
-              "",
-              "<code>CR-159</code>"
-            ],
-            [
               "116",
               "<code>CR-161</code>",
               "skill のレビューの hook が別のリポジトリへの <code>git -C</code> の commit を本リポジトリの状態で止める",
