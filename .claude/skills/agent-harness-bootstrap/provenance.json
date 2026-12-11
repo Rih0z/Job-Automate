@@ -2592,6 +2592,29 @@
       "history": "2026-12-11: CR-167 で新設。"
     },
     {
+      "id": "skill-mcp-server-review",
+      "kind": "skill",
+      "provenance": "official-derived",
+      "summary": ".claude/skills/mcp-server-review — MCP サーバー（ソース・README・ツールの定義）が、Anthropic の公式資料から集めたカタログ _shared/best-practices/general/mcp-server-authoring.json に沿っているかを、別エージェント（readonly-reviewer）に項目ごとの PASS・FAIL・N/A で判定させ、review-record/v1 の JSON で残す。ログを DB に入れて問い合わせる MCP には log-analysis.json の 3 項目を足した観点の組（criteria/profiles.json の log-analysis）を当てる。",
+      "skills": [
+        "mcp-server-review"
+      ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/mcp-server-authoring.json",
+        ".claude/skills/_shared/best-practices/general/log-analysis.json",
+        ".claude/skills/_shared/review-record.schema.json"
+      ],
+      "rubric_items": [],
+      "depends_on": [
+        "separate-agent-review-cycle"
+      ],
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "note": "一般の観点の組（general）は Anthropic の公式資料だけを出典にするので official-derived。log-analysis の観点の組は MCP 仕様・OWASP など Anthropic の外の出典を含む。どちらも AGENTS.md の公式準拠の採点（principles[]）ではない。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、SKILL.md の N/A と合否の文だけで動く。",
+      "history": "2026-12-11: CR-170 の (2) で新設。"
+    },
+    {
       "id": "skill-readable-tech-docs",
       "kind": "skill",
       "provenance": "domain-prompt",
