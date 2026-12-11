@@ -4357,6 +4357,37 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 119,
       "note": "2026-12-10 起票（session 53e53299）。CR-165 の段 2 (字数を数えるスクリプト) は直した設計の再審査の前で止めてあり、この課題を先に進める (利用者の新しい依頼)。端末ローカルの対象は git の追跡の外にあるので、対象では commit・push をしない。 2026-12-10 段 2 完了: カタログ .claude/skills/_shared/best-practices/general/blog-article.json（出典 11 件 = Google Search Central 8 件〈official-vendor〉・GOV.UK 3 件〈community-guide、acceptance 1 の公的機関〉、項目 14 件）を index.json に conformant で登録。check --sources-dir で 11 本文を照合して exit 0。別エージェントの審査は 3 回目で PASS（Blocker・Major 0）。Nielsen Norman Group の記事は acceptance 1 の区分の外（民間の記事・license 未確認）と審査役が判定したので外した。SPJ の倫理綱領は取得が 403 で使わない。WCAG と、doc-practices・japanese-writing と重なる項目（リンクの選び方・文書を短く保つ・題の固有さ・図の題）は写さず、各項目の rationale に重なる id を書いた。計画（.tmp の cr166-plan.md）は harness-plan の審査 rev.3 で PASS 85。端末ローカルの対象のうち、git のルートの対象は stop-ai-slop-jp を選んでいないため、readable-tech-docs を最新に揃えるかは利用者の判断待ち。次は段 3（BA に catalog_refs を足す）。 2026-12-10 段 3 完了: readable-tech-docs 1.9.0。blog-article-rules.json の BA-01・02・03・04・07・10・11・12・13・21・24・25 に catalog_refs（カタログの項目 id）を足し、カタログにあって BA に無かった面を BA-29（題・説明文・日付）と BA-30（図の置き場所・更新の記録）として足した（カタログの 14 項目は全部どれかの BA から引かれる）。review-skill PASS 92（.claude/review-history/skill-review/readable-tech-docs/20261210T094812Z-0c846d46.json。low の指摘 5 件: BA-30 の stage・description の seo-keyword-article-planner との境目・BA の確かめの記録の形・coverage の参照先が写す一覧に無い・SKILL.md の長さ）。provenance.json の skill-readable-tech-docs に stop-ai-slop-jp を depends_on として足す変更は保留: provenance.json は agent-harness-bootstrap の skill の中にあり、他の session の未 commit の変更があって PASS の記録が無いので、今変えるとその session の審査の hash を動かす。agent-harness-bootstrap が commit された後に行う。 2026-12-10 段 4 のうち対象 F（端末ローカルの対象の 3 件目、git の追跡の外）を反映: (F5) 対象 F の knowhow の台帳は CR-165 の段 1 で見た KH-0046 が最後で、増えた決まりは無い（KH-0041〜0046 は BA-28・stop-ai-slop-jp・essence.json・計画の段・BA-18・組織固有の文面に対応済み）ので、BA に足す物は無い。(F1・F2) readable-tech-docs のディレクトリ全体を 1.9.0 に揃え、対象 F だけの 1 行（題を見直す手順の閲覧数の台帳の path）を戻した。写す直前の diff で、1.7.0 との違いはその 1 行だけと確かめた。写した後の diff もその 1 行だけ。(F3) カタログを参照の資料として置いた（このリポジトリの版と diff 0。写しの由来は diff 0 を優先して ext に書かず、ここに書く）。(F4) 対象 F の記事を作る skill に「出典つきの外部の実践」の節を足し、対象 F の規則とカタログの 14 項目の対応を表にした（規則の中身は変えない。表に 14 項目すべてがあることを確かめた）。依存の閉包: 写した SKILL.md と criteria が引く path は対象 F に全部ある。coverage の対応表が名を挙げる review-blog と article-html-from-json は対象 F に無いが、この表は「このリポジトリの skill の置き場」を示す参照で手順は引かない（対象 F では組織の skill が受け持ち、precedence で組織の決まりが優先）ので、持ち込まない。対象 F の CLAUDE.md（7〜45 行）に skill の変更のレビューの決まりは無い。変える前の写しは .tmp/rtd-review/f-backup/。対象 R（git のルート）は利用者の判断待ち（stop-ai-slop-jp が非採用のため）。対象 D は not-applicable で記録済み（790b2d1・0ca4d17・3f4e592）。"
+    },
+    {
+      "id": "CR-167",
+      "date": "2026-12-11",
+      "finding": "引継ぎ資料（handoff）の中身の決まりは agent-harness-bootstrap の operational-knowhow.md の handoff 管理の節の「構成: ゴール / 完了したこと / 残課題 / 関連ファイル（path:line）/ 落とし穴」の 1 行だけで、作業したファイルの完全パスの一覧・得られた成果とその証拠・データと証跡の置き場・決めたことと試して駄目だったこと・完了の条件を書く欄が無い。さらに、引継ぎ資料を『会話の履歴を持たない次のエージェントが資料だけで再開できるか』で確かめる手順がどこにも無い（handoff_lifecycle.py は受領・削除の台帳で中身を見ない。readable-tech-docs の読み手テストは人が読む技術文書の核心の言い直しを見るもので、引継ぎ資料の問いを持たない）。端末ローカルの対象 2 件も同じ型の構成の行を写して持ち、同じ欠けがある。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "operational-knowhow.md の handoff 管理の節の構成の行を、固定の 8 見出し（目的 / 現在の状態 / 得られた成果と証拠 / 作業したファイル / データ・証跡の置き場 / 決めたこと・理由・試して駄目だったこと / 次の一手と完了条件 / 注意点）と過不足の基準（課題の本文を書き写さず指す・会話でしか分からない語を使わない・作業したファイルは新規・変更・削除を分けた絶対パス）に置き換え、旧い構成の行が git grep で 0 件",
+        "引継ぎ資料の冷読の手順と観点（5 問: 目的・どこまで済んだか・触ったファイル・次の一手・完了の条件。各問に資料の行で答えられなければ不合格）を持つ skill があり、読み手は制限付きの別 session claude -p（_shared/review-snapshot-reader.md の分離）で、照合は作者でない別のエージェントが行う。review-skill の PASS の記録がある",
+        "新しい見出しで書いた実物の引継ぎ資料で冷読が合格し、同じ資料から『目的』を抜いた版と『作業したファイル』を抜いた版が不合格になる（元・目的抜き・ファイル抜きの 3 版の判定を記録に残す）",
+        "計画を書き、端末ローカルの対象に触れる前に、このリポジトリの確かめ（CLAUDE.md・AGENTS.md・KH-0007・issue-lifecycle-tracking・session-boundary.json と新しい見出しの矛盾の確認、既存の引継ぎ資料 2 件への冷読）を置き、計画が別エージェントの審査（review-gate の harness-plan）で PASS してから対象に触れる（KH-0023）",
+        "端末ローカルの対象のうち引継ぎ資料の決まりを持つものへ反映し、local_propagation.py record の記録がある（反映しない対象は理由を記録）"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-97",
+        ".claude/skills/_shared/compliance-status.json#CR-138",
+        ".claude/skills/_shared/compliance-status.json#CR-102",
+        ".claude/skills/_shared/compliance-status.json#CR-160"
+      ],
+      "requests": [
+        {
+          "at": "2026-12-10",
+          "text": "（端末ローカルの対象の利用者の依頼の言い換え。原文は対象の課題に残す）レビューの仕組みに過剰・不足が無いか。作業ごとに本質的に必要なレビューは何で、それに対応できているか。例えば引継ぎ資料は、引継ぎに必要な要素・データ・作業したファイルの完全パス・何が目的で、どういう成果が得られたかが分かることが重要で、AI 向けに過不足の無いデータになっているか。この内容はこのリポジトリと、もう 1 つの端末ローカルの対象にも還元したい。"
+        }
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 120,
+      "note": "2026-12-11 起票（端末ローカルの対象の session から。対象側の計画は第18条の計画レビューを 4 周で合格済み）。新しい skill を作るか既存の skill を拡張するかは計画の審査で決める。skill の一覧の文字数の予算を超えている件（CR-160）があるので、新設する時は description を短く保つ。作業ごとのレビューの表と採点の撤去は対象の repo だけの変更で、このリポジトリへは還元しない（このリポジトリは点数を合否に使う）。ホームの ~/.claude/commands/ の写しを local-propagation の配布先に入れるかは、この CR の中で判断する。"
     }
   ],
   "audit_log": [
