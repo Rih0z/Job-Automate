@@ -1,0 +1,22 @@
+{
+  "schema": "article-essence/v1",
+  "takeaway": "自動化の結果の確かめ方は、作り始める前に決めて書いておく",
+  "reader": "定型作業の自動化を任された担当者",
+  "reader_decision": "作り始める前に何を書き出しておくか",
+  "reviewed_through": "F-000",
+  "title_terms": ["確かめ方", "作る前"],
+  "since_previous": {"articles": []},
+  "concepts": [
+    {
+      "id": "C1",
+      "kind": "policy",
+      "concept": "確かめ方は作る前に決める",
+      "why": "作った後に決めると、作った物に合わせた甘い確かめ方になる",
+      "places": ["summary", "why-p"],
+      "must_include": ["確か"],
+      "basis": "author",
+      "source": ["見本の筆者の方針"]
+    }
+  ],
+  "facts": []
+}

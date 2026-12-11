@@ -1,0 +1,33 @@
+{
+  "schema": "fix-ledger/v1",
+  "article": "article.html",
+  "fixes": [],
+  "renders": [
+    {
+      "at": "2026-12-11T00:29:47Z",
+      "kind": "draft",
+      "block_hashes": {
+        "meta": "868ae23bd33c663e",
+        "intro": "80c4ca645e5b8a34",
+        "toc": "c357b96cea84d451",
+        "why": "17a53c9bfbc582c1",
+        "why-p": "013cc36818bb00a9",
+        "what": "da647e9d7bf9fecb",
+        "what-l": "29d4ed82de2cf08d",
+        "what-p": "d723539a6c2bb214",
+        "related": "9eea036d91a662fd"
+      },
+      "fixes": [],
+      "gates": [
+        "skill_reflection_required",
+        "writing_gate",
+        "essence_required",
+        "related_links_required"
+      ]
+    }
+  ],
+  "skill_reflection_required": true,
+  "writing_gate": true,
+  "essence_required": true,
+  "related_links_required": true
+}

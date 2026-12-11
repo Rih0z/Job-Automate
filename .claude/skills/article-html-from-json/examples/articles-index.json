@@ -1,0 +1,18 @@
+{
+  "schema": "article-index/v1",
+  "selection": {
+    "related_heading": "関連記事",
+    "related_max": 2,
+    "popular_heading": "よく読まれている記事",
+    "popular_max": 2,
+    "guarantee_latest_genre": "automation",
+    "all_link": {"text": "記事の一覧", "url": "https://example.com/articles/"}
+  },
+  "articles": [
+    {"id": 1, "title": "定型作業を自動化する前に決めておく 3 つのこと", "url": "https://example.com/articles/1", "genre": "automation", "pv": 1200, "date": "2026-11-05", "blurb": "目的・範囲・確認方法の決め方"},
+    {"id": 2, "title": "集計の結果を自動で突き合わせる", "url": "https://example.com/articles/2", "genre": "automation", "pv": 800, "date": "2026-11-20", "blurb": "件数と合計値で差を見つける"},
+    {"id": 3, "title": "自動化の確かめ方は作る前に決める", "url": "", "genre": "automation", "pv": 0, "date": "", "pinned_related_ids": [1]},
+    {"id": 4, "title": "会議の記録を短く書く", "url": "https://example.com/articles/4", "genre": "writing", "pv": 3000, "date": "2026-10-01", "blurb": "決まったことを先に書く"},
+    {"id": 5, "title": "表で結論を伝える", "url": "https://example.com/articles/5", "genre": "writing", "pv": 500, "date": "2026-12-01", "blurb": "差と倍率の列を足す"}
+  ]
+}

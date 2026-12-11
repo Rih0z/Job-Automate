@@ -1,0 +1,22 @@
+{
+  "schema": "article-json/v1",
+  "meta": {
+    "title": "自動化の確かめ方は作る前に決める",
+    "output": "article.html",
+    "lang": "ja",
+    "template": "page",
+    "articles_index": "../articles-index.json",
+    "self_id": 3,
+    "summary_bids": ["intro"]
+  },
+  "blocks": [
+    {"bid": "intro", "type": "p", "html": "自動化の結果を確かめる方法は、作る前に決めます。目的と範囲の決め方は{{article:1}}で紹介しました。"},
+    {"bid": "toc", "type": "toc"},
+    {"bid": "why", "type": "heading", "level": 2, "id": "why", "html": "先に決める理由"},
+    {"bid": "why-p", "type": "p", "html": "作った後で確かめ方を考えると、作った物に合わせた甘い確かめ方になります。期待する結果を先に書いておけば、作った物をそれと比べられます。"},
+    {"bid": "what", "type": "heading", "level": 2, "id": "what", "html": "決めておく内容"},
+    {"bid": "what-l", "type": "list", "items": ["期待する結果", "件数や合計値で比べる方法", "合わない時に止める条件"]},
+    {"bid": "what-p", "type": "p", "html": "件数と合計値で突き合わせる例は{{article:2}}にあります。"},
+    {"bid": "related", "type": "related_articles", "select": "auto"}
+  ]
+}

@@ -5,13 +5,14 @@
     "schema_id": "article-json/v1",
     "top_level": {
       "schema": "\"article-json/v1\"",
-      "meta": "object。必須: title, output。任意: lang（既定 ja）, template（fragment | page。既定 fragment）, partials_dir（既定 partials）, glossary_links（真なら本文の用語を用語解説へリンク。既定 true）, labels（toc / glossary / references の見出し文言）",
+      "meta": "object。必須: title, output。任意: lang（既定 ja）, template（fragment | page。既定 fragment）, partials_dir（既定 partials）, glossary_links（真なら本文の用語を用語解説へリンク。既定 true）, labels（toc / glossary / references / related の見出し文言）, articles_index（記事の登録簿の JSON。記事フォルダからの相対パス。../ は可、絶対パスは不可。本文の {{article:N}} と related_articles に要る）, self_id（登録簿でのこの記事の id。整数。登録前の下書きは書かず、related_articles に genre を書く）, summary_bids（要約にあたるブロックの bid の配列。essence.json の場所 summary と since_previous はこのブロックを読む）",
       "blocks": "配列。文書順にブロックを並べる"
     },
     "label_defaults": {
       "toc": "目次",
       "glossary": "用語解説",
-      "references": "参考文献"
+      "references": "参考文献",
+      "related": "ほかの記事"
     },
     "bid_pattern": "^[a-z0-9][a-z0-9-]*$",
     "bid_rule": "全ブロックに固定の bid を付ける（台帳の targets が指す）。一度付けた bid は変えない。後から足すブロックには、既存と重ならない値を付ける",
@@ -125,7 +126,55 @@
         ],
         "optional": [],
         "note": "上で表せない要素だけ。check が件数を出す。script タグは不可"
+      },
+      "related_articles": {
+        "required": [
+          "select"
+        ],
+        "optional": [
+          "genre",
+          "related_heading",
+          "related_max",
+          "popular_heading",
+          "popular_max",
+          "guarantee_genre",
+          "guarantee_latest_genre",
+          "all_link"
+        ],
+        "note": "select は auto だけ。一覧は書かず、render が登録簿（meta.articles_index）から選ぶ。選び方の値（article_index.selection の項目）はブロックに書くと登録簿の selection より優先し、null を書くとその項目を使わない。genre は自記事が登録簿に無い時の自記事の genre。meta.articles_index が要る。ちょうど 1 つまで"
       }
+    },
+    "article_token": {
+      "pattern": "\\{\\{article:(\\d+)\\}\\}",
+      "rule": "本文で別の記事を案内する時は {{article:N}}（N = 登録簿の id）と書く。render が <a href=\"url\">題</a> に置き換える。登録簿に無い・url が空・自記事（meta.self_id）・meta.articles_index が無い時は止める。見出しには置かない（目次の中でリンクが入れ子になるため）。置けるのは限定インラインの欄の見える文字の中だけで、属性の値・既存の <a> の中・raw_html・画像の src と alt・コード・コメントに書くと止める（読み手に見えないリンクで関門を通さないため）",
+      "literal_url_rule": "references と related_articles を除く全ブロック（用語解説・raw_html を含む）に、登録簿の記事の URL を href で直接書くと止める（URL と題を書き写さず {{article:N}} で書く）。比べる時は scheme の http と https・host の大小文字・末尾の /・fragment（#…）の差を無視する。query が違えば別の URL",
+      "link_count_rule": "related_links_required の判定で本文のリンクに数えるのは、related_articles・references・glossary・toc・code・include の外の、見える文字の中の {{article:N}} だけ"
+    },
+    "article_index": {
+      "schema_id": "article-index/v1",
+      "fields": {
+        "articles[].id": "整数。重ならない",
+        "articles[].title": "題（素の文字列。render がエスケープする）",
+        "articles[].url": "公開先の URL（http・https だけ。他の scheme は止める）。空なら公開前として、選ばない・リンクできない",
+        "articles[].genre": "分類の名前（文字列）",
+        "articles[].pv": "閲覧数（整数。無ければ 0 として扱う）",
+        "articles[].date": "公開日 YYYY-MM-DD（guarantee_latest_genre の直近の判定に使う）",
+        "articles[].blurb": "任意。関連記事の一覧で題の下に出す紹介文（素の文字列）",
+        "articles[].pinned_related_ids": "任意。この記事の関連記事に必ず先に入れる記事の id。登録簿に無い・url が空・自記事の id は無視する",
+        "selection.related_heading": "必須（ここかブロックに）。関連記事の群の見出し",
+        "selection.related_max": "必須（ここかブロックに）。関連記事の上限（1 以上の整数）",
+        "selection.popular_heading": "任意。人気記事の群の見出し。無ければ人気記事の群を出さない",
+        "selection.popular_max": "popular_heading がある時は必須。人気記事の上限（1 以上の整数）",
+        "selection.guarantee_genre": "任意。人気記事にこの genre が 1 件も無ければ、その genre の PV 最上位を 1 件足す",
+        "selection.guarantee_latest_genre": "任意。この genre の直近（date が最も新しい）記事が無ければ足す",
+        "selection.all_link": "任意。{text, url}（url は http・https）。全記事の一覧へのリンクを群の後ろに出す"
+      },
+      "selection_steps": [
+        "候補 = url が空でなく、自記事でない記事",
+        "関連記事 = 自記事の pinned_related_ids（有効な物）→ 自記事と同じ genre を PV の多い順（同じ PV は id の小さい順）。related_max まで。足りなくても他の genre から補わない",
+        "人気記事 = 関連記事を除く全 genre を PV の多い順に popular_max まで。続けて guarantee_genre と guarantee_latest_genre の保証を足す（既にあれば足さない）",
+        "同じ入力からは同じ一覧（決定的）"
+      ]
     },
     "inline_html": {
       "allowed_tags": {
@@ -146,7 +195,8 @@
       "rules": [
         "html を持つ項目は上のタグと属性だけを使う。閉じ忘れは不可",
         "用語リンク（a.term）は書かない。render が付ける",
-        "外部リンクの target / rel は render が付ける（http で始まる href に target=_blank rel=noopener）"
+        "外部リンクの target / rel は render が付ける（http で始まる href に target=_blank rel=noopener）",
+        "href の scheme は http・https・mailto だけ（相対パスと #… は可。javascript: などは止める）"
       ]
     },
     "forbidden_everywhere": [
@@ -167,10 +217,23 @@
       "fixes[].applied": "applied のとき必須。反映した日",
       "fixes[].reason": "rejected のとき必須。直さない理由",
       "fixes[].source_sync": "applied のとき必須。done | not-needed（JSON 以外に同じ本文を持つ原稿があれば、そちらにも反映したか）",
-      "renders[]": "render が追記する記録（at, kind=baseline|render, year, json_sha256, output, block_hashes, fixes）",
+      "renders[]": "init-ledger と render が追記する記録（at, kind=draft|baseline|render, year, json_sha256, output, block_hashes, fixes, gates）",
       "skill_reflection_required": "init-ledger (draft) で作った台帳は true。true の時、未生成の applied に skill_reflection を求める",
-      "fixes[].skill_reflection": "skill_reflection_required が true の台帳で applied のとき必須。同じ誤りを防ぐ決まりを入れた skill・検査の場所か、決まりにしない理由（1 文）。その場で直すだけの修正を残さないため"
+      "fixes[].skill_reflection": "skill_reflection_required が true の台帳で applied のとき必須。同じ誤りを防ぐ決まりを入れた skill・検査の場所か、決まりにしない理由（1 文）。その場で直すだけの修正を残さないため",
+      "writing_gate": "init-ledger の台帳は true。true の時、本文（読者が読む欄と meta.title）に ../stop-ai-slop-jp/scripts/check_concision.py（tech）を掛け、指摘が 1 件でも残れば check・render・verify を止める。読まないもの: code・references・include・related_articles のブロック、インラインの code と sup、raw_html の中の図（svg）・埋め込み（iframe）・pre",
+      "writing_waivers[]": "{rule, contains, reason}。直さない文章の指摘。rule は指摘の id と完全一致、contains は指摘の断片の一部（8 字以上）で、ちょうど 1 件の指摘に当たる。reason は空にしない。当たらない・2 件以上に当たる項目も止める",
+      "essence_required": "init-ledger の台帳は true。true の時、記事フォルダの essence.json（形は ../readable-tech-docs/templates/essence.json）が要り、../readable-tech-docs/scripts/check_essence.py の誤りが 1 件でも残れば check・render・verify を止める",
+      "related_links_required": "init-ledger の台帳は true。true で meta.articles_index のある記事では、related_articles が要り、関連記事の群に選ばれた記事（人気記事は数えない）へ本文から {{article:N}} が 1 本も無ければ check・render・verify を止める",
+      "related_links_waiver": "{reason}（15 字以上）。題材の合う関連記事が無い記事だけが使う。本文にリンクがあるのに残っていれば止める",
+      "renders[].gates": "init-ledger と render が、その時に true だった関門の旗を記録する。記録にある旗は台帳で false にしたり消したりできない"
     },
+    "gates": [
+      "skill_reflection_required",
+      "writing_gate",
+      "essence_required",
+      "related_links_required"
+    ],
+    "gates_compat": "true でなければならない旗は、台帳の記録（renders[].gates）に残った旗。init-ledger と毎回の render が記録するので、旗を外すには全部の記録の書き換えが要る。記録の無い台帳（前の版の init-ledger で作った台帳・取り込んだ台帳）には、作った日に関わらず、旗が無ければ新しい関門を課さない（互換）。記録を書き換えて外すことは機械では止められないので、台帳を事実と違う内容に書き換えない",
     "render_blocked_when": [
       "台帳が無い",
       "status が open の指摘がある",
@@ -179,7 +242,12 @@
       "targets に、現在にも前回記録にも無い bid がある",
       "前回の記録以降に applied にした指摘の targets のブロックが、前回の記録から変わっていない",
       "id が無い・重複している、request が空",
-      "skill_reflection_required が true の台帳で、まだ生成に使っていない applied に skill_reflection が無い"
+      "skill_reflection_required が true の台帳で、まだ生成に使っていない applied に skill_reflection が無い",
+      "記録（renders の gates）にある関門の旗が true でない",
+      "writing_gate が true で、文章の指摘が waiver の外に残る",
+      "essence_required が true で、essence.json が無いか check_essence の誤りが残る",
+      "related_links_required が true で meta.articles_index のある記事に、関連記事への本文リンクが無い（waiver を除く）",
+      "旗に関わらず: {{article:N}} が解決できない・本文に登録簿の記事の URL を直書き・related_articles の選定に誤りがある"
     ],
     "init_ledger_refused_when": "出力 HTML が既にある（台帳を消して作り直すことでゲートを避けられないように）"
   },
@@ -188,7 +256,7 @@
       "HTML は直接編集しない。直すのは常に article.json で、HTML は render が作る",
       "修正の依頼は、受けた時点で台帳に原文のまま記録する（status open）",
       "依頼が一通り終わったと依頼者が示すまで render しない。全件が applied か理由つき rejected になってから render する",
-      "同じ JSON・同じ partials・同じ年なら、出力は同じバイト列になる"
+      "同じ JSON・同じ partials・同じ登録簿（meta.articles_index がある時）・同じ年なら、出力は同じバイト列になる"
     ]
   }
 }
