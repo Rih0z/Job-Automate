@@ -8,7 +8,7 @@
 - [hooks 化候補の判断基準](#hooks-化候補の判断基準) / [hooks 設計指針](#hooks-設計指針) / [hooks のセキュリティと信頼](#hooks-のセキュリティと信頼)
 - [出力の使い分け（通知・継続・block）](#出力の使い分け通知継続block)
 - [参考 hook 構成](#参考-hook-構成6-hook-例すべて任意採用) / [外部規約のキャッシュ運用](#外部規約のキャッシュ運用任意posttooluse-レビュー系-hook-向け) / [hooks 監査](#hooks-監査定期点検)
-- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用) / [local-targets・local-propagation](#local-targetslocal-propagation端末ローカルの対象任意採用)
+- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用) / [local-targets・local-propagation](#local-targetslocal-propagation端末ローカルの対象任意採用) / [catalog-gate](#catalog-gateカタログの検査を-commit-の前に回す任意採用)
 
 SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と生成手順 Step 8-3 から参照する。**hooks は「確実に毎回実行したい規律」が実在する時だけ導入する**（単発・並走なしの小規模開発では省略してよい）。各 hook イベントの出力契約（どの stdout が context 注入されるか / `additionalContext` JSON の要否 / `systemMessage` / `exit 2` の意味 / Stop の連続 block 上限）は **hook 生成直前に hooks reference を WebFetch で確認**する（焼き込まず現行仕様に従う）。
 
@@ -176,3 +176,29 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
   - 試験: `python .claude/hooks/test_local_propagation.py`。
 - 共通の注意（shell の起動時の出力）: hook は非対話の bash で動くので、通常は `~/.bashrc` などの profile を読まない。`BASH_ENV` を設定していて、その file が何かを出力すると、hook の stdout の JSON に混ざって Claude Code が読めなくなる。hook が働かない時は `BASH_ENV` と、その file の出力を確かめる。
 - 限界: 止めるのは、その commit を作った session だけ（帰属は post-tool の入口の記録と、Stop の transcript からの拾い直し）。帰属するのは Bash・PowerShell のツールで出力に `[<branch> <sha>]` の行が出た commit だけで、`-q`・出力を捨てたもの・スクリプトや別名の中・rebase・merge の commit は帰属せず知らせになる。その中の自分の commit は、Stop の知らせが Claude に届かないので、エージェントが自分で `local_propagation.py status` を見て record する（PostToolUse の入口を登録しない時は、帰属は Stop の拾い直しだけになり、拾い直しが空・失敗・予算切れの時は Stop は利用者に知らせるだけになる）。committer の時刻が開始時刻より前の commit は記録しない（時計のずれや GIT_COMMITTER_DATE では自分の commit も記録されず、開始時刻より前なので Stop は止めも知らせもしない）。別の session の sha が `commits-<id>.txt` に入ると（同じ session の時間内に別の session が作った commit の行を表示した時）、その session が record するか運用者が判断するまで止まる。運用者の回復: その sha が別の session の物と確かめたら `commits-<id>.txt` からその行を消すか、その commit の担当として record する。別の session の commit は代わりに record しない。subagent のツールの PostToolUse は親と同じ session_id で届く（`agent_id`・`agent_type` が足される）ので、subagent が作った commit も親の session の記録に入る。Stop の拾い直しの限界: transcript の形は Claude Code の内部の形で公式の契約ではなく、変わると拾い直しは黙って空になる（Claude Code を上げた時は、PostToolUse を登録せずに commit させる実機の確認で、Stop が拾い直すかを見る）。最後の turn の Stop の hook も中断されると戻らない。subagent の transcript は読まない。開始時刻の file が無い session では拾い直さない。前からある未反映は SessionStart が知らせるだけ。反映の中身の良し悪しと push したかどうかは見ない。Git Bash で `record --target` に Windows のパスを渡す時は引用符で囲む（囲まないと bash が `\` を消す。誤りの文が受け取った値と、その可能性を示す）。
+
+## catalog-gate（カタログの検査を commit の前に回す・任意採用）
+
+> provenance: author-preference · id: catalog-gate（運用者の好み。Anthropic の公式ベストプラクティスにこの形は無い）
+
+ベストプラクティスのカタログ（`.claude/skills/_shared/best-practices/` の下と `index.json` の `catalogs[].path` が指すファイル・`anthropic-principles/`・`anthropic-best-practices.json`）を壊す commit を止める git の pre-commit hook。移植の手順は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節。
+
+- 振る舞い: 入口 `git-pre-commit-catalog.sh`（`catalog_gate.py ensure` が `.git/hooks/pre-commit` に置く。SessionStart の `session-start-catalog-gate.sh` も ensure を呼ぶ）が、main の作業ツリーの HEAD（無ければ `main`・`master` の branch）の版の `catalog_gate.py` と 3 つの検査 script を一時ディレクトリへ書き出して起動する。本体は commit される index の変更のパスから検査を割り当て（`best_practices_catalog.py check`・`anthropic_catalog.py --check`・`check_doc_practices.py check`）、index の写しに対して並べて回す。カタログに触れない commit では検査を起動しない。
+- 止める時: 検査が通らない時は「[catalog-gate] カタログの検査（<名前>）が通らない: <誤り>。次の操作: `<検査のコマンド>` を手で実行して直し、stage し直して commit する」。評価できない時（python が無い・本体や検査の script が commit に無い・時間切れ・想定外の終了コード・symlink のカタログ・検査の前後で index が変わった）も「評価できない」の文で止める（fail-closed）。出力は 700 字で切り、写しのパスは `<写し>` に置き換える。
+- 待ち時間: `CATALOG_GATE_TIMEOUT_SEC`（既定 40 秒、上限 90 秒）。Claude Code の hook ではないので、settings.json の `timeout`・onFailure の扱いには当たらない。
+- python: 入口は `CATALOG_GATE_PYTHON`（ファイルのパスかコマンドの名前。どちらも名前が `python`・`python3`・`python3.N`・`py` の物だけを受け付ける）か、PATH の python3・python・py（この順。WindowsApps の物は飛ばす）を使い、本体と検査を `python -S` で起動する（site の読み込みを省き、起動を速くする）。
+- 状態: `python .claude/hooks/catalog_gate.py hook-status --root .`（0 = 有効、3 = 別の pre-commit がある・`core.hooksPath` を使うなど人の判断が要る、2 = 誤り）。試験: `python .claude/hooks/test_catalog_gate.py`（一時 repo だけで回す）。
+- 限界:
+  1. `git commit --no-verify`（`-n`）は pre-commit hook を飛ばす（hook の回避は決まりで禁じ、ここでは止めない）。
+  2. hook が入っていない clone・端末では効かない（`.git/hooks` は git の管理の外）。SessionStart の hook が入れ、入らない時は session の始めに知らせる。python の無い端末では SessionStart の hook も何もしない。
+  3. 本体と検査の script は main の HEAD の版を使うので、検査の script 自体を直す commit は直す前の版で検査される（直した版が効くのは次の commit から）。worktree の branch が main と違う形のカタログを持つ時も main の版で検査する。
+  4. 検査に要る入力が repo に無い時のカタログの変更と、入力を index と作業ツリーの両方から消す commit。
+  5. `merge`（pre-merge-commit が動く）・`cherry-pick`・`revert`・`am`・`rebase` は pre-commit を呼ばない形がある。
+  6. 課題台帳だけを変える commit では、登録簿の migrating のカタログの `cr` が閉じても検査を起動しない（次にカタログに触れる commit が止まる）。
+  7. 検査の後に index を取り直してから、git が hook の後に index を読み直すまでの数ミリ秒の間に別の session が add した物は、検査されずに commit に入りうる（普通の commit では git が hook の間 index の lock を持たない）。検査の前後で index の指紋を比べるので、検査の間の add は「評価できない」で止まる。
+  8. HEAD の `index.json` が壊れている時は固定の接頭辞だけで割り当てるので、その外の `catalogs[].path`（doc_practices）だけに触れる commit は通る。同じ commit で登録簿から外したファイルにも検査を割り当てない。
+  9. submodule の中のカタログは見ない。
+  10. 外から中断された時（Ctrl-C・ツールの待ちの上限）は一時ディレクトリ `catalog-gate-*` と子のプロセスが残りうる（repo は変わらない）。次に入口が動いた時に 1 日より古い一時ディレクトリを消す。
+  11. `core.hooksPath` を設定した端末では `.git/hooks` の入口は動かない（hook-status が not-chained を返して知らせる）。同じ repo の `.githooks/pre-commit`（skill のレビューの gate）とは別の入口で、つながない。
+  12. main の HEAD にも `main`・`master` の branch にも `catalog_gate.py` が無い repo では、登録簿のある作業ツリーの commit は止まる。python が見つからない時は、入口がカタログに触れない commit も含めて全部止める（`CATALOG_GATE_PYTHON` で指定する案内を出す）。入口が入ったまま main から `catalog_gate.py` を消した時は、それを戻す commit も同じ入口で止まるので、運用者が `.git/hooks/pre-commit` を退けてから戻し、戻した後に `catalog_gate.py ensure` で入れ直す（hook を外すのは人の判断）。
+  13. ensure・hook-status の判定は `local_targets.py` と同じ形を 2 か所に持つ。

@@ -2685,6 +2685,59 @@
       }
     },
     {
+      "id": "catalog-gate",
+      "kind": "hooks",
+      "provenance": "author-preference",
+      "summary": "ベストプラクティスのカタログの検査を commit の前に回す: git の pre-commit hook（入口 git-pre-commit-catalog.sh、catalog_gate.py ensure が .git/hooks/pre-commit に置く）が、commit される index の写しに対して best_practices_catalog.py check・anthropic_catalog.py --check・check_doc_practices.py check のうち変更に当たるものだけを回し、通らない時と評価できない時（python が無い・時間切れ・想定外の終了・検査の前後で index が変わった）は commit を止める。カタログに触れない commit では検査を起動しない。本体と検査の script は main の作業ツリーの HEAD（無ければ main・master の branch）の版を一時ディレクトリへ書き出して使う。SessionStart の hook が入口を入れ、入らない時は知らせる。",
+      "applies_to": [
+        ".claude/hooks/catalog_gate.py（CLI: ensure・hook-status・githook pre-commit）",
+        ".claude/hooks/git-pre-commit-catalog.sh（git の pre-commit の入口）・session-start-catalog-gate.sh（SessionStart の入口）",
+        "AGENTS.md の KH-0019（git の hook を使わない決まりの例外）"
+      ],
+      "files": [
+        ".claude/hooks/catalog_gate.py",
+        ".claude/hooks/git-pre-commit-catalog.sh",
+        ".claude/hooks/session-start-catalog-gate.sh",
+        ".claude/hooks/test_catalog_gate.py"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [],
+      "note": "ベストプラクティスのカタログ（.claude/skills/_shared/best-practices/ と anthropic-principles/ と anthropic-best-practices.json）と 3 つの検査 script を持つ移植先向け。カタログの無い移植先では割り当てが空になり何も検査しないので選ばない。files[] は同じ相対パスへコピーし、settings.json の SessionStart（timeout 30）に session-start-catalog-gate.sh を登録する（手順は step8-step9-output-and-verify.md の「Step 8 記録と検査の script・hook の移植」節）。git の pre-commit の hook は catalog_gate.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-commit に入口を置く。別の pre-commit がある時・core.hooksPath を設定している時は ensure は書き込まず、hook-status が 0 以外を返して session の始めに知らせる。core.hooksPath の時は、その hooks の pre-commit から入口を呼ぶ 1 行を足すと chained になる。.git/hooks の別の pre-commit との衝突（conflict）は、行を足しても解けないので人が既存の hook のまとめ方を決める。前提のカタログと 3 つの検査 script はこの要素の files[] に入らない（移植先にある時だけ選ぶ）。入口は main の作業ツリーの HEAD の版の本体を使うので、本体を直した commit を main に入れてから ensure する。移植先の .gitattributes に `*.sh text eol=lf` を足す。振る舞いと限界は hooks-reference.md の「catalog-gate」節。",
+      "history": "2026-12-11: 新設（CR-143）。利用者の判断（2026-12-11）で、PreToolUse の hook でコマンドの文字列から commit の中身を予測する方式でなく、git の pre-commit で commit される index を検査する方式にした。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/catalog_gate.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/git-pre-commit-catalog.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/session-start-catalog-gate.sh"
+          },
+          {
+            "type": "settings_hook",
+            "event": "SessionStart",
+            "pattern": "session-start-catalog-gate\\.sh"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/catalog_gate.py"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/git-pre-commit-catalog.sh"
+          }
+        ]
+      }
+    },
+    {
       "id": "skill-harness-placement-review",
       "kind": "skill",
       "provenance": "official-derived",

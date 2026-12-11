@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.30
+  version: 1.8.31
 ---
 
 # CLAUDE.md 生成 harness
@@ -37,7 +37,7 @@ metadata:
 | `template.md` | CLAUDE.md 本体の出力テンプレート（雛形・ブロックごとに要素 id マーカー付き） | Step 4 |
 | `rubric.md` | 自己評価ルーブリック（Y/N・要素 id 列付き。非選択要素の項目は opt-out 宣言で Y） | Step 5 / Step 7 |
 | `scripts/session_ledger.py` | session ごとの指示と一時ファイルの台帳（記録・振り分け・完了の確認・close で消す）。試験は `scripts/test_session_ledger.py` | Step 8（`session-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
-| `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash）・session-ledger の hook 5 本・local-targets と local-propagation の hook | Step 8（hook の登録） |
+| `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash）・session-ledger の hook 5 本・local-targets と local-propagation の hook・catalog-gate（カタログの検査の git の pre-commit）| Step 8（hook の登録） |
 | `operational-knowhow.md` | 本スキル独自の運用ノウハウの詳細本文（スケール調整・標準セット・governance.md 項目群・handoff/issue 運用・レビューサイクル等、下記索引の全項目） | Step 1〜8 全般。索引だけで足りない時に参照 |
 | `official-sources.md` | 公式 URL ごとの確認項目表と構造化データの再取得条件 | 公式準拠の核 |
 | `operational-knowhow-index.md` | 独自運用ノウハウの項目一覧（索引） | Step 1 / Step 2 |
@@ -207,7 +207,7 @@ Step 7 に合格した下書き dir の生成物（選択記録を含む）を�
 
 script の移植（検証の前に置く。Step 9 の `--target` は、選んだ要素の script と台帳が対象に在ることを確かめる）: 対象で `handoff-management` が選択済みなら `scripts/handoff_lifecycle.py` を対象の `.claude/scripts/` にコピーする（`session-restore-hook` も選択済みなら `scripts/handoff-remind.sh` も同じディレクトリにコピーして SessionStart に登録する）。
 
-記録と検査の script・hook の移植（`knowhow-ledger`・`issue-tracker`・機械で止める hook・`session-ledger`・`local-targets`・`local-propagation` を選んだ時と、hook を持ち込まない時）は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節の手順で行う。
+記録と検査の script・hook の移植（`knowhow-ledger`・`issue-tracker`・機械で止める hook・`session-ledger`・`local-targets`・`local-propagation`・`catalog-gate` を選んだ時と、hook を持ち込まない時）は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節の手順で行う。
 
 ### Step 9: setup 後レビュー（対象が別プロジェクトの時は必須・省略不可）
 

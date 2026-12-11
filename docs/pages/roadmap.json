@@ -477,15 +477,6 @@
               "<code>CR-78</code>"
             ],
             [
-              "37",
-              "<code>CR-143</code>",
-              "ベストプラクティスのカタログの検査を commit の前の hook で回す（公式原則の集約と項目別の同期も）",
-              "<code>P2</code>",
-              "4",
-              "",
-              "<code>CR-82</code>・<code>CR-77</code>・<code>CR-37</code>・<code>CR-145</code>・<code>CR-146</code>"
-            ],
-            [
               "38",
               "<code>CR-144</code>",
               "公式原則のうち監査の区分で届かない 28 件を、区分・観点・適用外のどれかに振る",
