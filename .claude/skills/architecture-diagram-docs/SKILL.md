@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.10.1"
+  version: "2.10.2"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る

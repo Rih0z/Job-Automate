@@ -386,6 +386,17 @@ def codes(errs):
     return {e.split(" ", 1)[0] for e in errs}
 
 
+def isolate_skill_dir(test, base):
+    """この process の中で回す検査（config= を渡さない check_file・warnings_of・main）が読む skill フォルダを、
+    設定 file の無い tmp の dir に差し替える。試験を、その repo の skill フォルダに置いた diagram-check.json に依らせない
+    （設定を置いた repo へ写すと、合成の置き場の試験が実物の設定で落ちるため）。"""
+    empty = Path(base) / "skill_without_config"
+    empty.mkdir()
+    patcher = mock.patch.object(cdh, "SKILL_DIR", empty)
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
+
 def clean_env():
     """GIT_ で始まる変数を除いた環境（hook の中から走らされても外側の index に書かない）。"""
     return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -405,6 +416,7 @@ class DiagramHtmlTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
+        isolate_skill_dir(self, self.base)
         self.repo = self.base / "repo"
         (self.repo / "src").mkdir(parents=True)
         (self.repo / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -1503,6 +1515,7 @@ class TypedDiagramTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        isolate_skill_dir(self, self.root)
 
     def write(self, html, name=None):
         p = self.root / (name or "t%d.html" % next(_COUNTER))
