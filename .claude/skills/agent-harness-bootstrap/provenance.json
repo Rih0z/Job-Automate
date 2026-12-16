@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-11",
+  "updated": "2026-12-17",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -1420,6 +1420,11 @@
       "skills": [
         "review-gate"
       ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/loop-engineering.json",
+        ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json",
+        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json"
+      ],
       "rubric_items": [],
       "depends_on": [
         "separate-agent-review-cycle"
@@ -1427,7 +1432,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。"
     },
     {
       "id": "skill-skills-audit",
@@ -2774,11 +2779,16 @@
         "harness-placement-review"
       ],
       "files": [
-        ".claude/skills/_shared/anthropic-principles/placement.one-problem-per-extension.json"
+        ".claude/skills/_shared/anthropic-principles/placement.one-problem-per-extension.json",
+        ".claude/skills/_shared/anthropic-principles/index.json",
+        ".claude/skills/_shared/scripts/anthropic_catalog.py",
+        ".claude/skills/_shared/best-practices/general/loop-engineering.json",
+        ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json",
+        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json"
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。"
+      "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。"
     }
   ],
   "target_contract_schema": {

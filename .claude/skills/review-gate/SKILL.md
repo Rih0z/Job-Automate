@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.9.0"
+  version: "1.10.0"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -145,5 +145,6 @@ metadata:
 - **観点と対象の矛盾 (2026-11-28 追加)**: FAIL のたびに、N/A の weight の合計・繰り返す missing_perspectives・直しても上がらない点を確かめる。profiles を持つ観点定義では、種類が合わなければ profile を選び直し、合う profile が無ければ手順 4 のとおり追加を記録して判断を仰ぐ。profiles を持たない観点定義では、矛盾を共通の規則の S1 として見直しに回す。背景と型は `.claude/skills/_shared/review-conflict-policy.json`（このファイルが無い環境では、この段落だけで扱う）。サーバー前提の観点をローカルの CLI の設計に当てて 7 回 FAIL した経緯から足した。
 - **不合格の後の進め方 (2026-11-29 改訂)**: 不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 - **手続きとcriteriaの突き合わせ (2026-09-11 追加)**: 規則文書が別ゲートの通過を手続きとして指示する場合、そのゲートの criteria の must_pass と両立するか(指示どおり進めると必ずFAILする順序になっていないか)を突き合わせる。
+- **ループの観点の範囲**: 自律して繰り返し動くループの観点（loop-engineering のカタログ）を見るのは harness-plan の審査だけ。ループを製品のコードや定期実行の設定として作り、design・implementation の審査に回す時は見られないので、設計の前に harness-placement-review の手順 A で項目ごとの案を作る（この skill が無い環境では、カタログの項目を設計書に 1 つずつ書く）。
 - **強制の限界**: このゲートはレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトにコピーした場合、このファイルは無いので読み飛ばしてよい。
 - 単一セッションでの開発フロー全体は `single-session-tdd` skill、3ターミナル分離で回す場合は `three-agent-tdd-workflow` skill を参照。

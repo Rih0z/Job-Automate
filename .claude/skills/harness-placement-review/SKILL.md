@@ -1,11 +1,11 @@
 ---
 name: harness-placement-review
-description: "決まり・手順・連携を CLAUDE.md・rules・skill・subagent・hook・permissions・MCP・plugin・output style のどれに置くかを、Anthropic 公式の判定表で決める。新しい要望の置き場を決めて形を整えた案を出す手順 A と、今の harness 全体を棚卸しして置き違い・肥大を別エージェントが判定する手順 B を持つ。Use when the user asks 'このルールはどこに置くべき', 'skill にするか hook にするか', 'plugin にするタイミング', 'rule にするべきか', 'CLAUDE.md が肥大化した', 'ハーネスの振り分けをレビューして'. 使わない場面: 変更したファイルが種類ごとの書き方に従うかの監査（harness-compliance-audit）、skill 1 件の採点（review-skill）、skill の品質の一括監査（skills-audit）、CLAUDE.md の生成（agent-harness-bootstrap）。"
-argument-hint: "[A <要望・決まりの文> | B [対象リポジトリのパス]]"
+description: "決まり・手順・連携を CLAUDE.md・rules・skill・subagent・hook・permissions・MCP・plugin・output style のどれに置くかを、Anthropic 公式の判定表で決める。新しい要望の置き場を決めて形を整えた案を出す手順 A（定期実行など、自律して繰り返し動くエージェントの設計の確かめを含む）と、今の harness 全体を棚卸しして置き違い・肥大を別エージェントが判定する手順 B を持つ。Use when the user asks 'このルールはどこに置くべき', 'skill にするか hook にするか', 'plugin にするタイミング', 'rule にするべきか', 'CLAUDE.md が肥大化した', 'ハーネスの振り分けをレビューして', '定期実行のエージェントの設計を見て'. 使わない場面: 変更したファイルが種類ごとの書き方に従うかの監査（harness-compliance-audit）、skill 1 件の採点（review-skill）、skill の品質の一括監査（skills-audit）、CLAUDE.md の生成（agent-harness-bootstrap）。"
+argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス（省略可）]"
 allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し
@@ -18,9 +18,9 @@ metadata:
 
 各行の `principles` は `.claude/skills/_shared/anthropic-principles/` の ID で、逐語の quote と出典 URL はそちらにある。`basis: operator` の行は公式に無い運用者の判断なので、公式準拠の合否には数えない。
 
-**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）と `.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 2 つを同じ相対パスに置くか、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
+**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）と `.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 2 つを同じ相対パスに置くか（ループの要望も扱うなら `.claude/skills/_shared/best-practices/general/loop-engineering.json` も置く）、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
 
-始める前に、カタログの `index.json` の `legacy.fetched` を確かめる。`max_age_days` を超えていたら、`refetch_when` に従って出典を取り直してから判定する。
+始める前に、カタログの `index.json` の `legacy.fetched` を確かめる。`max_age_days` を超えていたら、`refetch_when` に従って出典を取り直してから判定する。ループの要望では、loop-engineering のカタログの `sources[]` の `retrieved_on` と `max_age_days` も同じように確かめる。
 
 ## 手順 A: 新しい要望・決まりの置き場を決める
 
@@ -40,13 +40,30 @@ metadata:
    ```
 
    出たファイルの `check` を満たす形で案を書く。例: rule なら `paths` の frontmatter、skill なら description と副作用の有無、hook ならイベント・matcher・exit code。
+
+   要望が自律して繰り返し動くループ（人が改めて頼まずに次の回が始まるエージェントの仕組み）なら、`.claude/skills/_shared/best-practices/general/loop-engineering.json` を読む。当たるかの細目は `ext.scope` の対象と対象の外で決める。当たる時は、`practices` の全項目と `ext.scope.official_companion` の公式の原則（`--resolve --id` で引く）について、案がどう満たすか、当てはまらないならその理由を、出力の `loop` に ID ごとに書く。新しい設計で、止まる条件の数か、人が手で止める手段が決まらない時は案を出さず、その 2 つを利用者に聞く。既にある設計を見る依頼では JSON を出し、欠けている項目を `loop` に「未決: 決めること」と書く。
+
+   - 置き場: 1 回分の手順は skill（主）、止まる条件と触れてよい範囲の強制は hook と permissions に置く。次の回を始める物（定期実行やイベントの設定）は `place` の ID に無いので、`also` に書く。`signals` には当たったものだけを書く（無ければ空の配列）。
+   - skill の `disable-model-invocation: true` は起動の方法で決める。session 内の定期実行（`/loop` など）は、この設定の skill を実行せず文字列として渡すので（公式の scheduled-tasks の文書）、その時は付けず、副作用は permissions と hook で絞る。ほかの起動方法では、その方法で skill が実行されることを公式の文書で確かめてから付ける。
+   - 既にある設計を見る依頼では、`draft` に今の設計から変える所だけを書き、`loop` に今の設計の状態を書く。
+   - まだ決まっていない項目は「未決: 決めること」と書き、満たしたように書かない。
+
+   `practices` は記事に基づく一般の観点なので、公式準拠の合否には数えない（公式の原則は数える）。
 4. **案を出す。** 次の JSON を応答に出す。ファイルへの書き込みは、利用者が了承した時だけ行う。
 
 ```json
-{"request": "<原文>", "place": ["hook"], "signals": ["S01"], "principles": ["placement.hook-vs-skill"], "draft": "<形を整えた案。パスと中身>", "also": "<組み合わせる置き場と理由。無ければ空>"}
+{"request": "<原文>", "place": ["hook"], "signals": ["S01"], "principles": ["placement.hook-vs-skill"], "draft": "<形を整えた案。パスと中身>", "also": "<組み合わせる置き場と理由。無ければ空>", "loop": {"<ID>": "<どう満たすか、当てはまらない理由、または「未決: 決めること」>"}}
 ```
 
-例: 「`.env` は絶対に編集させないで」は S01 に当たる。置き場は permissions の deny か PreToolUse hook で、CLAUDE.md の文だけでは守らせない。
+ループに当たらない要望では `loop` を省く。
+
+例: 「`.env` は絶対に編集させないで」は S01 に当たる。置き場は二段で、Read・Edit・Write は permissions の deny（Read も止めるのは、読んだ値を別のファイルへ写させないため）、Bash 経由は PreToolUse hook で止める。CLAUDE.md の文だけでは守らせない。
+
+例（ループ）: 「毎晩、古い課題の候補を出して。未確認が 10 件たまったら休んで、停止ファイルを置いたら止めて」は、`place` が `["skill", "hook", "permissions"]`、`also` に毎晩の起動の置き場（定期実行の設定）、`loop` は全 ID を書き、その一部は次のとおり。
+
+```json
+{"loop": {"loop-engineering.backpressure": "未確認が 10 件で休み、10 件を下回ったら再開する", "loop-engineering.stop-triggers-and-kill-switch": "未確認 10 件で休む。停止ファイルがあれば起動の最初に終わる", "loop-engineering.close-the-loop": "未決: 候補の採用・却下をどこに記録し、次の回が読むか"}}
+```
 
 ## 手順 B: 今の harness を棚卸しして判定する
 
@@ -76,5 +93,6 @@ reviewer の出力:
 ## エラー時
 
 - 判定表やカタログが無い時は判定しない。どのファイルが無いかを報告して終える。
+- ループの要望で loop-engineering のカタログが無い時は、案を出さず、無いことを報告する。
 - `--resolve` が失敗した時（ID が無い）は、その観点を「判定不能」として報告に残す。PASS には数えない。
 - Agent ツールが使えない環境では手順 B を行わない。自分で判定すると自己レビューになるため、手順 B は未実施と報告する。

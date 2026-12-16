@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-16 (1.8.33): 要素 skill-review-gate と skill-harness-placement-review の files に、自律して繰り返し動くループの設計のカタログ `_shared/best-practices/general/loop-engineering.json` と公式の原則 2 件（workflow.unattended-run-checklist・verification.gate-strength）を足した（CR-179）。この 2 要素を選択済みの移植先は、3 つのファイルを写すまで `provenance-check.sh --target` が不足を報告する。同じ版で、skill-harness-placement-review の files に、手順の `--resolve` が要る `anthropic-principles/index.json` と `anthropic_catalog.py` も足した。operational-knowhow.md の handoff の gitignore の手順（`.tmp/` を除外したままでは否定行が効かない）と `issues/closed/` の表記を直した。
 - 2026-12-11 (1.8.32): 由来台帳に要素 skill-mcp-server-review（official-derived。MCP サーバーがベストプラクティスのカタログに沿っているかを別エージェントが項目ごとに判定する skill。depends_on separate-agent-review-cycle、soft_depends_on shared-review-conflict-policy、files にカタログ 2 つと review-record.schema.json）を足した（CR-170 の (2)）。
 - 2026-12-11 (1.8.31): 要素 catalog-gate（ベストプラクティスのカタログの検査を git の pre-commit hook で commit される index に対して回す）を provenance.json に足し、hooks-reference.md に「catalog-gate」節、step8 の移植の手順に 1 項目を足した（CR-143）。
 - 2026-12-11 (1.8.30): handoff-management の構成の行の「次の一手と完了条件」の括弧に、確かめ方は資料だけで行える形で書く（script・見るファイル・repo は絶対パスか資料の中で決まる形、引数・見る所も書く。git などの一般のコマンドは名前でよい）を足し、rubric 37 の過不足の基準の列挙に揃えた（CR-167 段 3 で、冷読の合否の規則 (d) の細かさの読みが照合役ごとに割れ、承認制で (d) を直したのに合わせた）。

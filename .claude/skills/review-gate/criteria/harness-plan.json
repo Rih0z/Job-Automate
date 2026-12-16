@@ -48,7 +48,8 @@
         "解釈に依存する表現（『適切に』『必要に応じて』『など』で範囲が決まらない書き方）で、規則の範囲が決まらない所が無い",
         "未決の事項は未決と明記され、勝手に埋められていない（決める段・決める人が書かれている）",
         "文言の位置と言い回し（行番号・説明の文の一字一句）は実装の段階で決めてよい。ただし、機械の検査が一致を見る文字列（provenance の grep_absent・grep_present の pattern、hook や script が照合する文字列、JSON のキー名と値）は、この扱いに含めず、計画の時点で決まっていることを求める",
-        "変更ごとに、検証の手段（hook と script の試験、provenance-check、skill_review_gate、knowhow_check、意図的に壊した例で FAIL することの確認など）と、それを実行する時点が書かれている"
+        "変更ごとに、検証の手段（hook と script の試験、provenance-check、skill_review_gate、knowhow_check、意図的に壊した例で FAIL することの確認など）と、それを実行する時点が書かれている",
+        "計画が、自律して繰り返し動くループ（人が改めて頼まずに次の回が始まるエージェントの仕組み。細目は `.claude/skills/_shared/best-practices/general/loop-engineering.json` の `ext.scope` の `applies_to` に当たり、`not_applies_to` のどれにも当たらないもの）を足す・変える時は、同じファイルの `practices` の全項目と `ext.scope.official_companion` の公式の原則（`.claude/skills/_shared/anthropic-principles/<ID>.json`）について、確かめを満たす箇所か、当てはまらない理由が、ID ごとに計画に書かれている。止まる条件の数か、人が手で止める手段が書かれていない時は high で返す。ループを足す・変える計画なのにこれらのファイルが無い環境では、判定できないので high で返し、ファイルを置くよう求める。ループに当たらない計画には、この check を当てない（満たしたものとして扱う）"
       ]
     },
     {
