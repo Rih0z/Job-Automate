@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.8.1"
+  version: "1.9.0"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -113,7 +113,7 @@ metadata:
 3. **判定**: must_pass の criterion がすべて合格、かつ score ≥ pass_rule.min_score で PASS。pass_rule に `max_high_findings` がある観点定義（harness-plan.json）では、加えて severity high の findings がその数以下であること（依頼文の文は手順 2 のとおり）。profiles を持つ観点定義では、加えて profile_mismatch が null で、other_matching_profiles が空か、そこに挙がった全 profile でも同じ対象が PASS 済みであること（must_pass は宣言した profile の criteria のもの）。profile で外した（excluded の）観点は N/A ではなく、採点の分母に入らない。
    - **確定の保留**: 「この変更に存在しない成果物」として宣言していない N/A の weight の合計が 30 以上の時、または PASS でも high の missing_perspectives が残った時は、確定させずに記録し、別エージェントか利用者に profile が対象に合っているかを確かめてもらう（呼び出し元が自分で確定しない）。
    - **must_pass を N/A にできる条件**: その criterion が対象とする成果物の種類が、その変更に存在しない場合に限る(例: 設計書を持たないスクリプト1本の修正)。依頼時に「この変更に存在しない成果物」として宣言し、レビュアーが N/A と判定し、**`na_criteria` に理由つきで現れている**ものだけを合格扱いとする。存在するのに書いていない場合は N/A にせず FAIL とする。
-   - **範囲の外の指摘と持ち越し（implementation）**: must_pass の観点の合否は severity と独立に決める。new_in_unchanged は課題の note（課題が無ければ写しの置き場の `carried.json`）に持ち越し、FAIL の間は次の回に「持ち越しの指摘」として渡す。PASS した時は、完了を報告する前に、持ち越しを 1 件ずつ「直した」か「起票した（課題の ID）」にする。PASS した回に out_of_scope_findings が残ったら、別のレビュアー（readonly-reviewer）に、指摘・脅威の範囲を宣言した文書・実装のパス・試験の記録・利用者向けの文書を渡し、1 件ずつ trust_boundary の check 5 で止まるか、書き手以外が混ぜえない入力の既知の限界に当たるか、check 5 のただし書きの一覧に当たり条件 (1)〜(3) をすべて満たすか〈範囲の宣言・警告の試験・利用者向けの文書の記載を読む〉を確かめさせて、記録を課題の置き場に残す。どれにも当たらない指摘があれば findings に戻し、FAIL として扱う。
+   - **範囲の外の指摘と持ち越し（implementation）**: must_pass の観点の合否は severity と独立に決める。new_in_unchanged は課題の note（課題が無ければ写しの置き場の `carried.json`）に持ち越し、FAIL の間は次の回に「持ち越しの指摘」として渡す。PASS した時は、完了を報告する前に、持ち越しを 1 件ずつ「直した」か「起票した（課題の ID）」にする。PASS した回に out_of_scope_findings が残ったら、別のレビュアー（readonly-reviewer）に、指摘・脅威の範囲を宣言した文書・実装のパス・試験の記録・利用者向けの文書を渡し、1 件ずつ trust_boundary の check 5 で止まるか、書き手以外が混ぜえない入力の既知の限界に当たるか、check 5 のただし書きの一覧の項目に当たりその項目の条件をすべて満たすか〈R-1 は範囲の宣言・警告の試験・利用者向けの文書の記載、R-2 は範囲の宣言・解いて照合する表記ごとの試験・利用者向けの文書の記載を読む〉を確かめさせて、記録を課題の置き場に残す。どれにも当たらない指摘があれば findings に戻し、FAIL として扱う。
    - FAIL → findings を修正して同じ工程を再レビュー。PASSするまで次工程に進まない。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
    - PASS → 次工程へ。コミットメッセージ末尾に `review-gate:<stage> PASS <score>` を1行入れる（profiles を持つ観点定義では `review-gate:<stage>(<profile>) PASS <score>`。宣言なしで既定を使った時も profile 名を付ける）。
 4. **観点の自己更新**: レビュアーの `missing_perspectives` に妥当な提案があれば、または開発中に観点の抜け漏れに気づいたら、その場で criteria JSON に criterion を追加してコミットする(weightは既存とのバランスで調整し合計100を維持。profiles を持つ観点定義では profile ごとの合計 100)。スキルは育てるもの。
