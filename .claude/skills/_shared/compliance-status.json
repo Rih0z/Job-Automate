@@ -4746,7 +4746,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 7,
-      "note": "2026-12-16 起票（session 08103c81）。利用者の直接の依頼なので順位を待たずに着手し、工程 1 の CR-179 の直後（7 位）に置いた。計画は .tmp/work/CR-180/plan.md、審査の経過は .tmp/work/CR-180/gate/rounds.json（rev.1〜8 は FAIL。打ち切りの判定・記録・失効を持つ重い仕組みを選んだのが原因で、rev.7 でやめた）。見直し gate/reexam-7.json: 観点どうしの矛盾は無い。過剰だった物は、打ち切りの仕組み一式と目録の全行の列挙。はじめ CR-179 の番号で進めていたが、別の session の CR-179 と重なったので移した。"
+      "note": "2026-12-16 起票（session 08103c81）。利用者の直接の依頼なので順位を待たずに着手し、工程 1 の CR-179 の直後（7 位）に置いた。計画は .tmp/work/CR-180/plan.md、審査の経過は .tmp/work/CR-180/gate/rounds.json（rev.1〜8 は FAIL。打ち切りの判定・記録・失効を持つ重い仕組みを選んだのが原因で、rev.7 でやめた）。見直し gate/reexam-7.json: 観点どうしの矛盾は無い。過剰だった物は、打ち切りの仕組み一式と目録の全行の列挙。はじめ CR-179 の番号で進めていたが、別の session の CR-179 と重なったので移した。 2026-12-17 段 1 済み: 計画 rev.14（PASS 91）、見本 12/12 を期待を伏せた別エージェントで一致、承認役の承認（.tmp/work/CR-180/approval-2026-12-16-1.json。点の数え方を変えるので承認制とした）、loop_policy を指す skill との食い違いの確認 PASS の後に、review-conflict-policy.json の R5 を置き換えて harm_rule（text・applies_to。範囲は review-gate/criteria/*.json だけ）を足し、CLAUDE.md・KH-0014・slide-creation-kit・changelog を揃えた。次の一手: 段 2（agent-harness-bootstrap の step7-reviewer-procedure.md・SKILL.md・maintainer-checklist.md・operational-knowhow.md の前書き、review-gate/SKILL.md の早見表、issue-lifecycle-tracking の related-practices.md、provenance の note。review-skill を通す）。agent-harness-bootstrap と review-gate を変えている CR-179 の session の commit と PASS の後に始める。その後に端末ローカルの対象へ反映する。"
     }
   ],
   "audit_log": [

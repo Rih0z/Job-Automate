@@ -77,7 +77,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 **採点基準と採点対象の矛盾**: レビュー・採点系の skill を新設・改修する時は、採点対象のディレクトリや生成物の条件（規約、生成 script の固定文、文書の構造）と採点基準が矛盾しないか確かめる。矛盾することがあり、その場合は矛盾しない設計に見直す。採点を運用している途中でも、FAIL のたびに（loop_policy の R2）矛盾の兆候を確かめ、観点の組が対象に合わない時は N/A の按分で採点を続けず（変更に無い成果物だけを見る観点の N/A は可）、対象の種類ごとの観点の組（profile）か受け持ち先を書いた除外で扱う。矛盾の型と例外の作り方は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json)（文章の採点の具体例は [stop-ai-slop-jp](.claude/skills/stop-ai-slop-jp/SKILL.md) の `criteria/scoring.json` の `conflict_policy`）。 <!-- KH-0012 -->
 
-**不合格を回数で打ち切らない**: レビュー・点検の不合格は回数で止めず、直して PASS まで回す（FAIL のまま進まない）。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候が出たら、別エージェントで仕組みを見直し、例外にすべき項目を探す。利用者に聞くのは人の判断の 7 種に当たる時だけ。正本は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json) の `loop_policy`（各 skill への展開は CR-81）。 <!-- KH-0014 -->
+**不合格を回数で打ち切らない**: レビュー・点検の不合格は回数で止めず、直して PASS まで回す（FAIL のまま進まない）。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候が出たら、別エージェントで仕組みを見直し、例外にすべき項目を探す。利用者に聞くのは人の判断の 7 種に当たる時だけ。見直しの後も続く時も回数で止めず、続け方は R5 に従う。正本は [review-conflict-policy.json](.claude/skills/_shared/review-conflict-policy.json) の `loop_policy`（各 skill への展開は CR-81）。 <!-- KH-0014 -->
 
 ### 業務ワークフローとして追加（プロンプトの本体）
 
