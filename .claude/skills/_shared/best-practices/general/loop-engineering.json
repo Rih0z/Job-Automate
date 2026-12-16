@@ -1,0 +1,317 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "loop-engineering",
+  "title": "自律して繰り返し動くループの設計（止め方・持ち主・目的・反応の戻し方）",
+  "sources": [
+    {
+      "id": "nen-loop-engineering",
+      "title": "Principles of Loop Engineering",
+      "publisher": "jonathannen.com",
+      "authority": "article",
+      "retrieved_on": "2026-12-16",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://jonathannen.com/principles-of-loop-engineering/",
+      "note": "個人のサイトの記事 1 本で、著者の実践に基づく。ページにライセンスの表示が無いので unconfirmed とし、引用は短い逐語にとどめる。記事の 9 原則に、冒頭の前提 2 つ（目標・退行の許容）を足して 11 項目にした。1 節の、人が確認できる量と自動の取り込みの割合から処理量を見積もる式は、中心の原則でないので項目にしていない。ここでのループは自律して繰り返し動くエージェントの仕組みで、審査の不合格を直して回す周回とは別の物。公式準拠の採点には使わない。本文のバイト列は取得のたびに変わる（同じ日の 2 回で sha256 が違った）ので sha256 は持たず、合否は引用の照合で決める。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "loop-engineering.measurable-goal",
+      "title": "何に向かって繰り返すのかを、できれば測れるか観測できる形で、はっきりさせてから始める",
+      "statement": "ループを作る前に、向かう先の目標をはっきり理解しておく。目標は、直接か間接に、測れるか観測できるものが望ましい。",
+      "check": "ループの設計に、目標と、それを測るか観測する方法（指標・記録・試験の名前）が書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(本文の冒頭)",
+          "quote": "a strong understanding of what you are iterating towards",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(本文の冒頭)",
+          "quote": "directly or indirectly measurable or observable",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "loop-engineering.tolerate-measured-regression",
+      "title": "ある程度の退行を許し、測って戻せるようにしておく",
+      "statement": "完璧に向かって少しずつ進むことより、変化に適応できることを重くみる。ある程度の退行は許し、その影響を理解して測れるようにし、変更を試験し、制御し、元に戻せる（打ち消す変更を新しく足すか、変更そのものを取り消す）ようにしておく。小さな改善だけでは抜け出せない、そこそこの状態（局所的な最適）に落ち着いたままにしない。",
+      "check": "許す退行の範囲と、それを測る方法と、変更を戻す手順が設計に書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(本文の冒頭)",
+          "quote": "tolerance for a level of regression",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(本文の冒頭)",
+          "quote": "you have the ability to test, control, and revert changes",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(本文の冒頭)",
+          "quote": "you do not want a system that sits happily in a local maximum",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "許すのはループが出す変更の退行であって、審査の合格の条件ではない。このリポジトリの審査の不合格は、共通の規則（review-conflict-policy.json の loop_policy）のとおり直して合格まで回す。"
+    },
+    {
+      "id": "loop-engineering.backpressure",
+      "title": "未処理が上限に達したら、減るまで新しい出力を止める",
+      "statement": "後ろの工程（人の確認や取り込み）が追いつかない時は、前の工程を待たせる。最も簡単な方法は、ループごとに未処理の出力の上限を持ち、達したらそのループを一時停止することである。",
+      "check": "ループごとに、未処理の出力（確認待ちの変更・課題など）の上限の数と、達した時に一時停止する仕組みと、減った時に再開する条件があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(原則の一覧)",
+          "quote": "Stop making PRs when the queue is full.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "1. Backpressure",
+          "quote": "If the number of open PRs reaches that limit that loop is paused",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "溜まった量が一定を超えると、変更どうしの衝突と詰まりを招くため。"
+    },
+    {
+      "id": "loop-engineering.single-owner-per-output",
+      "title": "1 つの出力を書くループは 1 つにし、ループの間で循環させない",
+      "statement": "ループごとに自分だけが書く出力を持たせ、出力は次のループへ一方向に流すのを理想とする。同じ物を 2 つのエージェントが書くと、互いの変更を戻し合うおそれがある。持ち主を分けきれない時は、変更を取り込む時の衝突（merge conflict）の数を代わりの指標にし、閾値に達したら一時停止する。",
+      "check": "ループごとに書く対象の一覧があり、ほかのループと重なっていないか、ループの間の入力と出力の流れが循環していないかを見る。重なる時は、衝突を数えて一時停止する閾値があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "2. Avoid cycles",
+          "quote": "Each loop should have an output it owns in particular.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "2. Avoid cycles",
+          "quote": "If two agents own the same asset, you have the chance of oscillation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "2. Avoid cycles",
+          "quote": "If they hit a threshold, the loop pauses.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "loop-engineering.close-the-loop",
+      "title": "出した物の結果を受け取り、次の回に戻す",
+      "statement": "出して終わりにせず、出した物がどう使われ、どう壊れたかの反応を受け取る。最初は利用の状況や不具合など、信頼できる指標から始め、反応が流れるようになってから足す。",
+      "check": "出した後の結果を集める手段と、それを読んで次の回の入力にする段が設計にあるかを見る。作る段だけで終わっていれば満たさない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "3. Close the loop",
+          "quote": "A feature that ships and never gets feedback is an open loop.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "3. Close the loop",
+          "quote": "Pick measures you trust, like usage and bugs, and anchor on those.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "loop-engineering.single-measurable-purpose",
+      "title": "ループの目的は、測れるものを 1 つにする",
+      "statement": "1 つのループには、測れる目的を 1 つだけ持たせる。探す・作る・文書を書く・測るを 1 つに詰め込むと、扱いにくくなり、目的がぼやける。別の目的は別のループに分ける。",
+      "check": "目的が 1 つだけ書かれ、対応する指標があるかを見る。探す・作る・文書を書く・測るのような別の目的が並んでいれば満たさない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "4. Give loops a purpose",
+          "quote": "Give each loop a single, measurable purpose.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "4. Give loops a purpose",
+          "quote": "Resist the temptation to have \"mega loops\".",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "loop-engineering.harness-in-repo",
+      "title": "ループの指示・道具・確かめを、対象のリポジトリの中に置く",
+      "statement": "ループを動かす仕組み（指示・道具・審査）は対象のコードと同じリポジトリに置き、対象と一緒に育てる。個別の不具合の直しは 1 件を直すだけだが、指示の直しはその後のすべての変更に効く。",
+      "check": "ループの指示・道具・検査が、対象のコードと同じリポジトリの中にあるかを見る（パスを言えるか）。不具合を直した時に、同じ不具合を防ぐ指示や検査の直しも検討する段があるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "5. The codebase is the harness",
+          "quote": "the harness improves as the codebase does",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "5. The codebase is the harness",
+          "quote": "A change to the instructions applies to every change after it",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "loop-engineering.able-to-subtract",
+      "title": "足すだけでなく、減らす働きを持たせる",
+      "statement": "コードを消す・機能を廃止する・重複をまとめる・古い課題を片づける働きを、どれかのループに持たせる。ループを支える仕組み自体も、要らなくなったら消す。",
+      "check": "減らすことを担うループがどれかを言えるかを見る。1 つも無ければ満たさない。ループを支える指示・検査・道具を見直して消す段があるかも見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(原則の一覧)",
+          "quote": "If no loop can remove code, the loop is incomplete.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "6. A loop has to be able to subtract",
+          "quote": "The harness needs subtracting too.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "incremental-design.remove-unused は、使われない物を消すことそのものを扱う。この項目は、消す役がループの構成の中にあるかを問う。",
+      "adaptation": "このリポジトリでは、既存の仕組み（skill・hook・script など）を外すのは利用者の判断なので、その時だけは、ループの働きを削る候補を出すところまでにする。"
+    },
+    {
+      "id": "loop-engineering.fast-feedback",
+      "title": "反応が返るまでの時間を短くする",
+      "statement": "反応が遅いと、まだ測れていない退行の上に変更を積み重ね、戻す量が増える。例えば、書いた直後の検査、組み立てと試験、変更の説明を見ていない別の読み手の確認のように、早い段から順に反応を返す。不安定になるかは、1 回の直しの大きさと頻度にもよる。",
+      "check": "変更を出してから最初の反応が返るまでの段と時間が書かれているかを見る。安くて速い検査が、遅い確認より前にあるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "7. Slow feedback makes a loop unstable",
+          "quote": "A loop that gets its feedback late keeps building on a regression it hasn't measured yet.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "7. Slow feedback makes a loop unstable",
+          "quote": "By the time the measure arrives there's more to revert.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "7. Slow feedback makes a loop unstable",
+          "quote": "An agent that hasn't seen the PR description describes the change from the diff",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "7. Slow feedback makes a loop unstable",
+          "quote": "the size of each correction and how often corrections are made",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "loop-engineering.no-self-rewrite",
+      "title": "ループに自分自身の指示を書き換えさせない",
+      "statement": "ループは自分が従う指示を書き換えない。指示を直すのは、それを監督する別のループか人にする。作った者と確かめる者も同じように分ける。",
+      "check": "ループが書ける対象に、そのループ自身の指示が入っていないかを見る。指示を直す役と、出した物を確かめる役が、作る役と別に決まっているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(原則の一覧)",
+          "quote": "The loop cannot rewrite its own instructions",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "8. The loop cannot rewrite its own instructions",
+          "quote": "The loop that changes the instructions is a different loop from the one that follows them.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "8. The loop cannot rewrite its own instructions",
+          "quote": "The agents that review a PR didn't write it",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "このリポジトリでは、合格の基準と停止の条件も、ループが従う指示に含めて扱い、ループ自身に書き換えさせない。"
+    },
+    {
+      "id": "loop-engineering.stop-triggers-and-kill-switch",
+      "title": "数で止まる条件と、人の確認を待つ条件と、人が手で止める手段を持つ",
+      "statement": "許す退行を、ループが自分で確かめられる数（未処理の件数、衝突の件数など）で書き、達したら一時停止する。構造・セキュリティ・インターフェースの変更は、自動で取り込まずに、その変更だけを止めて人の確認を待つ。それとは別に、人が手で止める手段を用意し、止めた時は原因になった道具を直してから再開する。本番への反映（deploy）は手間と費用を小さくし、簡単に元へ戻せるようにする。",
+      "check": "止まる条件が数で書かれ、ループの中で判定されるかを見る。人の確認を待つ変更の種類、人が止める手順（何をすれば、どこで止まるか）と再開の条件、反映したものを戻す手順が書かれているかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "(原則の一覧)",
+          "quote": "A number that pauses the loop, and a way to stop it by hand.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "9. Make sure you have stop triggers and a kill switch",
+          "quote": "A change to the architecture, to security or to an interface stops there and waits for me.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "9. Make sure you have stop triggers and a kill switch",
+          "quote": "stop the line when a PR goes wrong, and fix the tool before carrying on",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nen-loop-engineering",
+          "locator": "9. Make sure you have stop triggers and a kill switch",
+          "quote": "Make sure deploys are cheap and rollback is easy.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "止めることは、合格とみなすことではない。審査の不合格を回数で打ち切る根拠には使わない（review-conflict-policy.json の loop_policy）。"
+    }
+  ],
+  "ext": {
+    "scope": {
+      "basis": "この repo の運用の判断（出典には対象の定義が無い）。この定義の正本はここだけに置き、引く側の skill には写さない",
+      "applies_to": "1 回の依頼や課題が終わっても、人が改めて頼まずに次の回が始まるエージェントの仕組み。定期に起動するもの、イベント（課題の起票・変更の提出など）を受けて起動するもの、終わりを決めずに回り続けるものの 3 つ",
+      "not_applies_to": [
+        "1 回の依頼や課題の中で終わる反復（試験を先に書く開発の工程、終了条件のある調査の反復、並列に起動する subagent）",
+        "審査の不合格を直して合格まで回す周回（review-conflict-policy.json の loop_policy）",
+        "エージェントを起動しない定期の処理（バックアップなど）",
+        "session の中の Stop などの hook（エージェントを新しく起動しないもの）"
+      ],
+      "official_companion": [
+        "workflow.unattended-run-checklist",
+        "verification.gate-strength"
+      ],
+      "official_companion_note": "無人で動かす時の完了条件・検証・触れてよい範囲・ターン数か費用の上限・最後に人が承認する段は、公式の原則が持つ。このカタログは代わりにならないので、一緒に見る"
+    }
+  }
+}

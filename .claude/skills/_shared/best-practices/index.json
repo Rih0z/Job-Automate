@@ -115,6 +115,14 @@
       "owner_skill": "readable-tech-docs",
       "conformance": "conformant",
       "cr": "CR-166"
+    },
+    {
+      "id": "loop-engineering",
+      "path": ".claude/skills/_shared/best-practices/general/loop-engineering.json",
+      "domain": "loop-engineering",
+      "owner_skill": null,
+      "conformance": "conformant",
+      "cr": "CR-179"
     }
   ],
   "excluded": [
