@@ -3154,7 +3154,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 14,
-      "note": "2026-12-06 起票（CR-74 の gate の部分を締めた時に、残りの指摘のうち止めすぎ・その他の側を分けた。計画 .tmp/plans/2026-12-06-cr74-gate-close.md）。P3 なので工程 1 の末尾に置くが、工程 1 の終わりを待たせない。元の記録は discovery-log の 79・81・83・85・87・129 行。 2026-12-10 discovery-log の drain で追加（session cc586238、別の session の記録 2026-12-09T15:39:04+09:00）: CR-118 rev.10 は、辞書の文字列に対にならない >> を持つ stream（/T (>>) など）を、HEAD の後ろ向きの読みが辞書の外へ出るので止める（止めすぎの側の決定。HEAD も止めていた形）。CR-119 の止めすぎの側に記録する（.claude/hooks/local_targets.py _pdf_lex の照合 (b)（CR-118 design.md rev.10））"
+      "note": "2026-12-06 起票（CR-74 の gate の部分を締めた時に、残りの指摘のうち止めすぎ・その他の側を分けた。計画 .tmp/plans/2026-12-06-cr74-gate-close.md）。P3 なので工程 1 の末尾に置くが、工程 1 の終わりを待たせない。元の記録は discovery-log の 79・81・83・85・87・129 行。 2026-12-10 discovery-log の drain で追加（session cc586238、別の session の記録 2026-12-09T15:39:04+09:00）: CR-118 rev.10 は、辞書の文字列に対にならない >> を持つ stream（/T (>>) など）を、HEAD の後ろ向きの読みが辞書の外へ出るので止める（止めすぎの側の決定。HEAD も止めていた形）。CR-119 の止めすぎの側に記録する（.claude/hooks/local_targets.py _pdf_lex の照合 (b)（CR-118 design.md rev.10）） 2026-12-17: O6 の同じ型をもう 1 件観察した。読むだけのコマンドでも、文に push と core.hooksPath などの迂回の語が並ぶと、PreToolUse の hook_pre_git が push とみなして止めた（CR-183 の計画を書く subagent）。"
     },
     {
       "id": "CR-120",
