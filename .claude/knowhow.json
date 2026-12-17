@@ -114,8 +114,8 @@
       "id": "KH-0007",
       "added": "2026-11-11",
       "source": "user",
-      "statement": "課題は 1 件ずつ解決する（1 つの session が同時に着手するのは 1 件）。進捗と次の一手は課題に書き、課題を 1 件終えた時と途中で区切る時は、次の session 向けの引継ぎ資料を作る。作る側は session ごとに 1 件のファイルを上書きして保ち（未受領の handoff は done で消せないため）、frontmatter の issue: に次に取り組む課題の <パス>#<id> か none を書く。受け取った側が done で消す。",
-      "why": "2026-12-01 の利用者の指示『issue ha hitotuzutu kaiketusite ihkitugi siryou wo tukurukoto』と、判断項目への答え『a de susumete』による（CR-97）。以前の依頼『handoff が残らないようにする』（旧: issue があれば handoff を作らない）は、作る側が session ごとに 1 件を上書きし、受け取った側が done で消すことで守る。",
+      "statement": "課題は 1 件ずつ解決する（1 つのエージェントが同時に着手するのは 1 件。担当が重ならない課題は、別のエージェントが並行して進めてよい。手順は issue-lifecycle-tracking の parallel-work.md）。進捗と次の一手は課題に書き、課題を 1 件終えた時と途中で区切る時は、次の session 向けの引継ぎ資料を作る。作る側は session ごとに 1 件のファイルを上書きして保ち（未受領の handoff は done で消せないため）、frontmatter の issue: に次に取り組む課題の <パス>#<id> か none を書く。受け取った側が done で消す。",
+      "why": "2026-12-01 の利用者の指示『issue ha hitotuzutu kaiketusite ihkitugi siryou wo tukurukoto』と、判断項目への答え『a de susumete』による（CR-97）。以前の依頼『handoff が残らないようにする』（旧: issue があれば handoff を作らない）は、作る側が session ごとに 1 件を上書きし、受け取った側が done で消すことで守る。 2026-12-17 に利用者の依頼で、担当が重ならない課題を別のエージェントが並行して進めてよいと直した（CR-185。原文: 「tyoukitekikeikakuwo tatetara sagyou ga kyougou sinaiteidoni agent gotono yakuwariwo tatete douzi sinnkoudekiruyounisitehosii」「job automate no issue kannrino sikumi kousinnsite」「heiretu side dekiru sagyou ha heiretusiteyatte tyouhukusinai」）。",
       "reflect_to": [
         {
           "path": "CLAUDE.md",
