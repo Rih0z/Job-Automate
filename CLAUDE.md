@@ -34,7 +34,7 @@ Claude Code でプロンプトを開発・改善するときのガイドです�
 
 利用者の新しい要望の扱い <!-- KH-0006 -->: 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue（このリポジトリでは `compliance-status.json` の CR）に原文を残し、今後も守る決まりなら `.claude/knowhow.json` に KH として入れて反映する（手順は issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節。knowhow の反映は commit 前の hook が確かめる）。この作業だけの 1 回きりの指示で関係する issue も無いなら issue は作らない（指示そのものは session の間、下の台帳に記録される）。完了報告に「要望の反映先」（issue のパス・KH-ID・なし）を書く。
 
-課題の起票の形 <!-- KH-0005 --> <!-- KH-0018 -->: issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節に加えて、課題には合格の条件（何を確かめたら終わりかを、確かめ方の分かる文で）と、関連する課題のリポジトリ相対パスを書く。台帳の CR は `acceptance` と `related: [".claude/skills/_shared/compliance-status.json#CR-xx", ...]` で、新しい CR の欠けは commit の前に check-new が止める。issue/ の票は「## 完了条件」の節がこれにあたり、関連は `.claude/skills/_shared/compliance-status.json#CR-xx` や `issue/anthropic-0x.md` の形で書く（issue/ は related の検索と check-new の対象の外なので、`grep` で確かめて手で書く。置き場を寄せるのは CR-77）。手順は issue-lifecycle-tracking。
+課題の起票の形 <!-- KH-0005 --> <!-- KH-0018 -->: issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」節に加えて、課題には合格の条件（何を確かめたら終わりかを、確かめ方の分かる文で）と、関連する課題のリポジトリ相対パスを書く。台帳の CR は `acceptance` と `related: [".claude/skills/_shared/compliance-status.json#CR-xx", ...]` で、新しい CR の欠けは commit の前に check-new が止める。issue/ の票は「## 完了条件」の節がこれにあたり、関連は先頭の長期計画の行の次の `関連: <パス>、<パス>` の 1 行に、`.claude/skills/_shared/compliance-status.json#CR-xx` や `issue/anthropic-0x.md` の形で書く（書き方は issue-lifecycle-tracking の「関連:」欄と同じ。issue/ は related の検索と check-new の対象の外なので、`grep` で確かめて手で書く。置き場を寄せるのは CR-77）。手順は issue-lifecycle-tracking。
 
 session の指示の台帳（運用者の好み） <!-- KH-0010 -->: 利用者の指示は hook が全件を原文で `.tmp/session-ledger/<session_id>.json` に記録し、`[session-ledger] U-xxx を記録` の 1 行が届く。その turn のうちに `session_ledger.py set` で振り分け、完了を報告する前に `report` の表を貼って in-scope を残さず（satisfied・issued のほか、該当すれば knowhow・requirement に振り分け直す）、session を区切る時に一時ファイルを done/keep にしてから `close` する（Stop hook が未振り分けと、完了と報告したのに満たしていない指示を止める）。状態の意味・コマンド・限界は agent-harness-bootstrap の hooks-reference.md「session-ledger」節。
 
@@ -63,7 +63,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
-課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直す。 <!-- KH-0016 -->
+課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、関連する課題の一覧も必ず書く。課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直し、終えた課題は表の行を消して残りの順位を詰め、その課題の写しを完了の形にする（台帳は plan_rank を null〈plan は残してよい〉、票は「（完了。順位なし）」）。 <!-- KH-0016 -->
 
 ベストプラクティスは Anthropic に限らずソフトウェア工学全体から登録簿 [.claude/skills/_shared/best-practices/](.claude/skills/_shared/best-practices/index.json) に出典つきで集める（形と規則は同 index.json の policy、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`）。一般の項目は公式準拠の採点には使わない。 <!-- KH-0015 -->
 
