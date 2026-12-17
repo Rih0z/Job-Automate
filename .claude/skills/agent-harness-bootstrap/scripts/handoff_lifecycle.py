@@ -27,6 +27,11 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
                                               .tmp/archive/handoffs/released/ へ移す（既定 delete）。issue が closed の状態ディレクトリに無ければ exit 2 で何もしない。closed の
                                               名前は .claude/issue-tracker.json（あれば。issue の所属する source の closed と
                                               merged_dir）、無ければ config の release.closed_dirs から読む。
+                                              --config が無ければ、cwd の git の作業ツリーの root（git の外なら cwd）の
+                                              .claude/handoff-lifecycle.json を自動で読む（親へは辿らない。1.8.36）。見つからなければ
+                                              exit 2 で何もしない（--keep-referenced だけの呼び出しも同じ）。自動で読んだ config の時は、
+                                              config の link を解いた先の .claude/ の親が探した作業ツリーの root と違うか、
+                                              handoffs_dir（--dir を含む）が作業ツリーの外なら exit 2。
 receive は frontmatter に issue: <path> か issue: none が無ければ警告を出し、remind は「issue 未記載」と付ける。
 
 除外: --keep-referenced（または config の keep_referenced）の配下（再帰、.md .json .yaml .yml .txt）の本文に
@@ -742,10 +747,75 @@ def _resolve_under(base, value, handoffs_dir=None):
     return (p if p.is_absolute() else base / p).resolve(strict=False)
 
 
+CONFIG_REL = Path(".claude") / "handoff-lifecycle.json"
+
+
+def _git_toplevel(start):
+    """start が属する git の作業ツリーの root。git が無い・git の外・出力が空なら None。"""
+    try:
+        p = _git(start, "rev-parse", "--show-toplevel")
+    except OSError:
+        return None
+    if p.returncode != 0 or not p.stdout.strip():
+        return None
+    return Path(p.stdout.strip())
+
+
+def _config_candidates(start, toplevel):
+    """自動で探す config の候補。作業ツリーの中ならその root だけ、git の外なら start だけ（親へ辿らない）。"""
+    return [(toplevel if toplevel is not None else start) / CONFIG_REL]
+
+
+def _discover_config(start):
+    """--config が無い release のために repo の config を探す。(見つけたパス または None, 候補) を返す。"""
+    cands = _config_candidates(start, _git_toplevel(start))
+    for c in cands:
+        try:  # link のループ・権限の誤り（PermissionError）・3.12 までの resolve の RuntimeError は見つからない扱い
+            if c.is_file():
+                return c.resolve(), cands
+        except (OSError, RuntimeError):
+            continue
+    return None, cands
+
+
+def _safe_resolve(p):
+    """resolve する。link のループなどで解けなければ絶対パスのまま返す（表示と、作業ツリーの dir の正規化に使う）。"""
+    try:
+        return p.resolve(strict=False)
+    except (OSError, RuntimeError):
+        return Path(os.path.abspath(p))
+
+
+def _is_under(child, base):
+    """child が base と同じか配下なら True（どちらも resolve 済み。大文字・小文字と区切りは normcase でそろえる）。"""
+    c, b = os.path.normcase(str(child)), os.path.normcase(str(base))
+    return c == b or c.startswith(b if b.endswith(os.sep) else b + os.sep)
+
+
 def cmd_release(a):
+    a.config_discovered = False
+    if not getattr(a, "config", None):
+        found, cands = _discover_config(Path.cwd())
+        if found is None:
+            raise CliError(2, "release は config が要る: --config で渡すか、repo の .claude/handoff-lifecycle.json を置く"
+                              "（参照中の handoff を消さないため。見た所: "
+                              + ", ".join(str(_safe_resolve(c)) for c in cands) + "）")
+        worktree = _safe_resolve(cands[0].parent.parent)  # 候補を見つけた dir（作業ツリーの root か cwd）
+        # 相対パスの基準（解いた先の .claude/ の親にあたる dir）が作業ツリーの root と同じであることを確かめる
+        # （root より下でも、keep_referenced と issue の相対パスが別の dir で解かれて参照の検査が空振りする）
+        if os.path.normcase(str(found.parent.parent)) != os.path.normcase(str(worktree)):
+            raise CliError(2, f"自動で見つけた config の link の先の相対パスの基準 {found.parent.parent} が作業ツリーの root と違う"
+                              f"（作業ツリーの外か、root より下）:"
+                              f" {found}（作業ツリー: {worktree}）")
+        a.config = str(found)
+        a.config_discovered = True
+        print(f"config を自動で読んだ: {found}", file=sys.stderr)
     cfg = load_config(a)
-    base = _abs(a.config).resolve().parent.parent if getattr(a, "config", None) else Path.cwd().resolve()
+    base = _abs(a.config).resolve().parent.parent
     d = check_dir(a.dir)
+    if a.config_discovered and not _is_under(d.resolve(), worktree):
+        raise CliError(2, f"handoffs_dir が repo の外（作業ツリーの外）を指している（自動で読んだ config の時は作業ツリーの中だけを"
+                          f"片付ける）: {d}（作業ツリー: {worktree}）")
     ip = _abs(a.issue)
     if not ip.is_absolute() or not ip.exists():
         ip = base / a.issue

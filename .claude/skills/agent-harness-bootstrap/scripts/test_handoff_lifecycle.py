@@ -1151,5 +1151,331 @@ class TestReleaseUntracked(ReleaseBase):
         self.assertIn(data.get("release_untracked", "delete"), ("delete",))
 
 
+def _load_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("handoff_lifecycle_under_test", SCRIPT)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class TestReleaseConfigDiscovery(ReleaseBase):
+    """RC: --config 無しの release が repo の config を自動で探す（1.8.36）。設計は変更計画の 4 節のテスト戦略。"""
+
+    REF = "最新 handoff: .tmp/handoffs/a.md\n"
+    AUTO = "config を自動で読んだ"
+    NEED = "release は config が要る"
+
+    def setUp(self):
+        super().setUp()
+        self.cfg_path = self.root / ".claude" / "handoff-lifecycle.json"
+        (self.root / ".claude" / "issue-tracker.json").write_text(json.dumps(
+            {"sources": [{"type": "md_dirs", "root": "issues", "closed": ["closed"]}]}), encoding="utf-8")
+        self.cfg_path.unlink()
+        self.extra_dirs = []
+
+    def tearDown(self):
+        for d in self.extra_dirs:
+            shutil.rmtree(d, ignore_errors=True)
+        super().tearDown()
+
+    def write_cfg(self, **kw):
+        d = dict(handoffs_dir=".tmp/handoffs", keep_referenced=[{"path": "issues/open", "required": False}])
+        d.update(kw)
+        self.cfg_path.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        return self.cfg_path
+
+    def closed(self, text=None):
+        return self.issue("issues/closed/0201.md", "# Issue 0201\n\n" + (text or self.REF))
+
+    def open_ref(self):
+        return self.issue("issues/open/0202.md", "# Issue 0202\n\n" + self.REF)
+
+    def rel(self, issue, *extra, cwd=None):
+        return self.run_cli("release", "--issue", str(issue), *extra, cwd=cwd)
+
+    def outside_handoff(self):
+        other = Path(tempfile.mkdtemp())
+        self.extra_dirs.append(other)
+        hd = other / ".tmp" / "handoffs"
+        hd.mkdir(parents=True)
+        h = hd / "a.md"
+        h.write_text(body(), encoding="utf-8")
+        return h
+
+    def test_RC1_autodiscovered_config_keeps_referenced_handoff(self):
+        self.write_cfg()
+        a = self.mk("a.md")
+        i = self.closed(); self.open_ref()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(a.exists(), out + err)
+        self.assertIn("残す（別の active な issue から参照されている）: a.md", out)
+        self.assertIn(f"{self.AUTO}: {self.cfg_path.resolve()}", err)
+
+    def test_RC2_no_config_is_exit_2_and_keeps_handoff(self):
+        a = self.mk("a.md")
+        i = self.closed()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertFalse(self.released_dir.exists())
+        self.assertIn(self.NEED, err)
+        self.assertIn(str((self.root / ".claude" / "handoff-lifecycle.json").resolve()), err)
+
+    def test_RC3_autodiscovered_release_untracked_archive_moves(self):
+        self.write_cfg(release_untracked="archive")
+        a = self.mk("a.md"); before = a.read_bytes()
+        i = self.closed()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 0, out + err)
+        self.assertFalse(a.exists())
+        dest = self.released_dir / "a.md"
+        self.assertTrue(dest.exists(), out + err)
+        self.assertEqual(dest.read_bytes(), before)
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_RC4_subdir_of_worktree_reads_root_config(self):
+        git(self.root, "init", "-q")
+        self.write_cfg()
+        a = self.mk("a.md")
+        i = self.closed(); self.open_ref()
+        rc, out, err = self.rel(i, cwd=self.root / "issues")
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(a.exists(), out + err)
+        self.assertIn(f"{self.AUTO}: {self.cfg_path.resolve()}", err)
+
+    def test_RC5_outside_git_parent_config_is_not_read(self):
+        self.write_cfg()
+        a = self.mk("a.md")
+        i = self.closed()
+        sub = self.root / "sub"; sub.mkdir()
+        rc, out, err = self.rel(i, cwd=sub)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertIn(self.NEED, err)
+        self.assertIn(str((sub / ".claude" / "handoff-lifecycle.json").resolve()), err)
+
+    def test_RC6_explicit_config_does_not_autodiscover(self):
+        self.write_cfg()
+        a = self.mk("a.md")
+        i = self.closed(); self.open_ref()
+        rc, out, err = self.rel(i, "--config", str(self.cfg_path))
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(a.exists())
+        self.assertNotIn(self.AUTO, err)
+
+    def test_RC7_keep_referenced_only_without_config_is_exit_2(self):
+        a = self.mk("a.md")
+        i = self.closed()
+        self.issue("issues/open/0202.md", "# Issue 0202\n\n参照なし\n")
+        rc, out, err = self.rel(i, "--keep-referenced", "issues/open")
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertIn(self.NEED, err)
+
+    def test_RC8_config_path_is_directory_is_exit_2(self):
+        self.cfg_path.mkdir()
+        a = self.mk("a.md")
+        i = self.closed()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertIn(self.NEED, err)
+
+    def test_RC9_broken_config_is_exit_2(self):
+        self.cfg_path.write_text("{", encoding="utf-8")
+        a = self.mk("a.md")
+        i = self.closed()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertIn("config を読めない", err)
+
+    def test_RC10_git_unavailable_reads_cwd_config(self):
+        probe = subprocess.run([sys.executable, "-c",
+                                "import subprocess,sys\ntry:\n subprocess.run(['git','--version'],capture_output=True)\n"
+                                "except FileNotFoundError:\n sys.exit(3)\nsys.exit(0)"],
+                               env=dict(os.environ, PATH=""), capture_output=True)
+        if probe.returncode != 3:
+            self.skipTest("PATH を空にしても git が見つかる環境")
+        self.write_cfg()
+        a = self.mk("a.md")
+        i = self.closed(); self.open_ref()
+        self.env_extra = dict(self.env_extra, PATH="")
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(a.exists(), out + err)
+        self.assertIn(self.AUTO, err)
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_RC11_config_only_in_subdir_of_worktree_is_exit_2(self):
+        git(self.root, "init", "-q")
+        sub = self.root / "sub"
+        (sub / ".claude").mkdir(parents=True)
+        (sub / ".claude" / "handoff-lifecycle.json").write_text(json.dumps({"handoffs_dir": ".tmp/handoffs"}),
+                                                               encoding="utf-8")
+        a = self.mk("a.md")
+        i = self.closed()
+        rc, out, err = self.rel(i, cwd=sub)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertIn(self.NEED, err)
+        self.assertIn(str((self.root / ".claude" / "handoff-lifecycle.json").resolve()), err)
+        self.assertNotIn(str((sub / ".claude" / "handoff-lifecycle.json").resolve()), err)
+
+    def test_RC12_autodiscovered_handoffs_dir_outside_repo_is_exit_2(self):
+        h = self.outside_handoff()
+        self.write_cfg(handoffs_dir=str(h.parent))
+        i = self.closed("最新 handoff: " + str(h) + "\n")
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(h.exists())
+        self.assertIn("repo の外", err)
+        self.assertNotIn("released:", out)
+
+    def test_RC13_config_symlink_loop_is_exit_2(self):
+        try:
+            os.symlink(str(self.cfg_path), str(self.cfg_path))
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink を作れない環境")
+        a = self.mk("a.md")
+        i = self.closed()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists())
+        self.assertIn(self.NEED, err)
+
+    def test_RC14_explicit_config_outside_handoffs_dir_unchanged(self):
+        h = self.outside_handoff()
+        self.write_cfg(handoffs_dir=str(h.parent))
+        i = self.closed("最新 handoff: " + str(h) + "\n")
+        rc, out, err = self.rel(i, "--config", str(self.cfg_path))
+        self.assertEqual(rc, 0, out + err)
+        self.assertFalse(h.exists(), out + err)
+        self.assertIn("released:", out)
+        self.assertNotIn("repo の外", err)
+
+    def test_RC15_autodiscovered_config_with_outside_dir_is_exit_2(self):
+        h = self.outside_handoff()
+        self.write_cfg()
+        i = self.closed("最新 handoff: " + str(h) + "\n")
+        rc, out, err = self.rel(i, "--dir", str(h.parent))
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(h.exists())
+        self.assertIn("repo の外", err)
+        self.assertNotIn("released:", out)
+
+    def test_RC16_config_link_outside_worktree_is_exit_2(self):
+        h = self.outside_handoff()
+        other = h.parent.parent.parent
+        real = other / ".claude" / "real.json"
+        real.parent.mkdir(parents=True)
+        real.write_text(json.dumps({"handoffs_dir": ".tmp/handoffs", "release": {"closed_dirs": ["closed"]}}),
+                        encoding="utf-8")
+        try:
+            os.symlink(str(real), str(self.cfg_path))
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink を作れない環境")
+        i = self.closed("最新 handoff: " + str(h) + "\n")
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(h.exists(), out + err)
+        self.assertIn("作業ツリーの外", err)
+        self.assertNotIn("released:", out)
+
+    def test_RC17_config_link_inside_worktree_is_read(self):
+        real = self.root / "conf" / "real.json"
+        real.parent.mkdir()
+        real.write_text(json.dumps({"handoffs_dir": ".tmp/handoffs",
+                                    "keep_referenced": [{"path": "issues/open", "required": False}]}), encoding="utf-8")
+        try:
+            os.symlink(str(real), str(self.cfg_path))
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink を作れない環境")
+        # 解いた先は root/conf/real.json。基準（.claude の親にあたる dir）は root なので、handoffs_dir は root/.tmp/handoffs
+        a = self.mk("a.md")
+        i = self.closed(); self.open_ref()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(a.exists(), out + err)
+        self.assertIn("残す（別の active な issue から参照されている）: a.md", out)
+        self.assertIn(f"{self.AUTO}: {real.resolve()}", err)
+
+    def test_RC18_config_link_to_worktree_top_file_is_exit_2(self):
+        real = self.root / "real.json"
+        # handoffs_dir は作業ツリーの中の絶対パス。相対パスの基準（root の親）では keep_referenced が空振りする置き方
+        real.write_text(json.dumps({"handoffs_dir": str(self.hd),
+                                    "keep_referenced": [{"path": "issues/open", "required": False}],
+                                    "release": {"closed_dirs": ["closed"]}}), encoding="utf-8")
+        try:
+            os.symlink(str(real), str(self.cfg_path))
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink を作れない環境")
+        # 解いた先の基準（.claude の親にあたる dir）は root の親で、作業ツリーの外。handoff 欄は絶対パス
+        a = self.mk("a.md")
+        i = self.closed("最新 handoff: " + str(a) + "\n"); self.open_ref()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists(), out + err)
+        self.assertIn("作業ツリーの外", err)
+        self.assertNotIn("released:", out)
+
+    def test_RC19_config_link_with_base_below_worktree_is_exit_2(self):
+        deep = self.root / "a" / "b"
+        deep.mkdir(parents=True)
+        real = deep / "real.json"
+        # 相対パスの基準は root/a（作業ツリーの中だが作業ツリーの root と違う）。keep_referenced が空振りする置き方
+        real.write_text(json.dumps({"handoffs_dir": str(self.hd),
+                                    "keep_referenced": [{"path": "issues/open", "required": False}],
+                                    "release": {"closed_dirs": ["closed"]}}), encoding="utf-8")
+        try:
+            os.symlink(str(real), str(self.cfg_path))
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink を作れない環境")
+        a = self.mk("a.md")
+        i = self.closed("最新 handoff: " + str(a) + "\n"); self.open_ref()
+        rc, out, err = self.rel(i)
+        self.assertEqual(rc, 2, out + err)
+        self.assertTrue(a.exists(), out + err)
+        self.assertIn("作業ツリーの外", err)
+        self.assertNotIn("released:", out)
+
+    def test_RCU1_config_candidates(self):
+        m = _load_module()
+        self.assertEqual(m._config_candidates(Path("/a/b"), Path("/a")),
+                         [Path("/a/.claude/handoff-lifecycle.json")])
+        self.assertEqual(m._config_candidates(Path("/a/b"), None),
+                         [Path("/a/b/.claude/handoff-lifecycle.json")])
+
+    def test_RCU2_git_toplevel(self):
+        m = _load_module()
+
+        class R:
+            def __init__(self, rc, out):
+                self.returncode, self.stdout, self.stderr = rc, out, ""
+
+        def raise_os(*a):
+            raise FileNotFoundError("git")
+        cases = [(raise_os, None),
+                 (lambda *a: R(128, ""), None),
+                 (lambda *a: R(0, "  \n"), None),
+                 (lambda *a: R(0, "C:/x/r\n"), Path("C:/x/r"))]
+        for fake, want in cases:
+            with self.subTest(want=want):
+                m._git = fake
+                self.assertEqual(m._git_toplevel(Path(".")), want)
+
+    def test_RCU3_is_under(self):
+        m = _load_module()
+        self.assertTrue(m._is_under(Path("/a/r/x"), Path("/a/r")))
+        self.assertTrue(m._is_under(Path("/a/r"), Path("/a/r")))
+        self.assertFalse(m._is_under(Path("/a/r-x/y"), Path("/a/r")))
+        self.assertFalse(m._is_under(Path("/b/y"), Path("/a/r")))
+        if os.name == "nt":
+            self.assertTrue(m._is_under(Path("C:\\x"), Path("C:\\")))
+            self.assertTrue(m._is_under(Path("c:\\A\\R\\x"), Path("C:\\a\\r")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
