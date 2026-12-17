@@ -20,7 +20,7 @@
 
 ## 長期計画と配下スキルへの反映
 
-工程 C。先行課題は [anthropic-01](anthropic-01.md)、[anthropic-03](anthropic-03.md)。
+先行課題は [anthropic-01](anthropic-01.md)、[anthropic-03](anthropic-03.md)。
 
 1. CLAUDE.md、パス付きルール、workflows内のルールと適用先を列挙。
 2. 配置・読込範囲別の項目JSONを参照し、別エージェントの指摘と根拠を永続化する。

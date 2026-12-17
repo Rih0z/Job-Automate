@@ -61,7 +61,7 @@
         },
         {
           "type": "p",
-          "html": "この決まりの対象は <code>docs/</code> と、入口の links に載せた上の階の文書。skill の中の文書・<code>workflows/&lt;name&gt;/README.md</code>・issue/ の個々の票は、それぞれ skill・<code>workflows/README.md</code>・<code>issue/README.md</code> が一覧を持つので入口には載せない。上の階の md（<code>CLAUDE.md</code>・<code>AGENTS.md</code>・<code>workflows/README.md</code>・<code>issue/README.md</code>・<code>issue/ROADMAP.md</code>）はエージェント向けの文書なので、入口では分野「エージェント向けの文書」に置く。"
+          "html": "この決まりの対象は <code>docs/</code> と、入口の links に載せた上の階の文書。skill の中の文書・<code>workflows/&lt;name&gt;/README.md</code>・issue/ の個々の票は、それぞれ skill・<code>workflows/README.md</code>・<code>issue/README.md</code> が一覧を持つので入口には載せない。上の階の md（<code>CLAUDE.md</code>・<code>AGENTS.md</code>・<code>workflows/README.md</code>・<code>issue/README.md</code>）はエージェント向けの文書なので、入口では分野「エージェント向けの文書」に置く。"
         }
       ]
     },
@@ -127,7 +127,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "課題の順の計画が 2 つある（<code>issue/ROADMAP.md</code> と <code>docs/pages/roadmap.json</code>）。課題どうしの順は後者が正本で、前者は issue/ の票の中の段取りだけを持つ。2 つの置き場を 1 つに寄せるかは課題台帳の <code>CR-77</code> で決める。"
+          "html": "課題の順の計画は <code>docs/pages/roadmap.json</code> の 1 つだけ（<code>CR-186</code> で、issue/ の中にあった 2 つ目の計画を消し、票の進め方は <code>issue/README.md</code> へ移した）。課題の置き場（issue/ と台帳）を 1 つに寄せるかは課題台帳の <code>CR-77</code> で決める。"
         }
       ]
     }

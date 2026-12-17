@@ -36,7 +36,7 @@
         },
         {
           "type": "p",
-          "html": "<a href=\"../issue/ROADMAP.md\"><code>issue/ROADMAP.md</code></a> の工程 A〜D は、issue/ の票の中の作業の段取りとして残す。課題どうしの順番は、この計画を正本とする（2 つの置き場を 1 つに寄せるかは <code>CR-77</code> で決める）。"
+          "html": "課題の順番を持つ文書はこの計画だけ（<code>CR-186</code>）。票の進め方は <a href=\"../issue/README.md\"><code>issue/README.md</code></a> にある。2 つの置き場を 1 つに寄せるかは <code>CR-77</code> で決める。"
         }
       ]
     },
@@ -454,7 +454,7 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
-              "",
+              "issue/anthropic-03",
               "<code>CR-37</code>"
             ],
             [
@@ -944,7 +944,7 @@
               "<code>P2</code>",
               "5",
               "<code>未割当</code>",
-              "",
+              "issue/anthropic-04・06",
               ""
             ],
             [

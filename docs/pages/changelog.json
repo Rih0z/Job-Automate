@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-17</strong>: 長期計画を <code>docs/pages/roadmap.json</code> の 1 つにし、issue/ の中の 2 つ目の計画を消して票の進め方を <code>issue/README.md</code> へ移した。<code>KH-0016</code> に「課題の順番を持つ文書を他に作らない」「関連の一覧」「終えた課題の写しの扱い」を足した（<code>CR-186</code>。<code>CLAUDE.md</code>・<code>KH-0022</code> も揃えた）",
             "<strong>12-17</strong>: 審査の不合格を直す周回の決まり（<code>loop_policy</code> の <code>R5</code>）を、見直しの後に同じ兆候がまた出ても回数で止めず、別エージェントの見直しを続け、直さずに残すと出る害で点の数え方と利用者に聞く場合を決める形にし、<code>harm_rule</code> を足した（<code>CR-180</code>。<code>CLAUDE.md</code>・<code>KH-0014</code>・資料作りのキットも揃えた）",
             "<strong>12-07</strong>: <code>architecture-diagram-docs</code> 2.7.3。雛形 2 本でラベルの無かった矢印 6 本にラベルを足し（<code>DOC-25</code>）、閾値の線 <code>.thr</code> を実線にして凡例の「点線 = 未確認・推定・想定」との食い違いを無くし、<code>SKILL.md</code> の「手順 8-3 の記録」（8-3 は file を定めていない）を「読み手テストの記録（置き場は前提の節）」に直し、試験の <code>user.email</code> をメール形でない値にした。端末ローカルの対象から戻された指摘（<code>CR-120</code>）。",
             "<strong>12-07</strong>: <code>local_propagation.py</code> の record を commit ごとの判断にした（記録は基準を動かさず、基準より前の commit も後から記録でき、<code>--source</code> を繰り返せる。移植しない台帳 4 file を数えず、床の行を <code>floor_at</code> で固定し、壊れの理由に応じた回復の案内を出す）。<code>agent-harness-bootstrap</code> 1.8.19 で説明を合わせた（<code>CR-102</code> 段 2）。status の要素の名前の表示と小さな直し 3 つは <code>CR-117</code> に移した。",

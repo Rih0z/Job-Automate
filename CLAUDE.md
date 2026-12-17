@@ -63,7 +63,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
-課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、関連する課題の一覧も必ず書く。課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直し、終えた課題は表の行を消して残りの順位を詰め、その課題の写しを完了の形にする（台帳は plan_rank を null〈plan は残してよい〉、票は「（完了。順位なし）」）。 <!-- KH-0016 -->
+課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本で、課題の順番を持つ文書を他に作らない（各課題の順位の写しは除く）。進行中の課題（CR と issue/ の票）には計画のパスと順位を写し、関連する課題の一覧も必ず書く。課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直し、終えた課題は表の行を消して残りの順位を詰め、その課題の写しを完了の形にする（台帳は plan_rank を null〈plan は残してよい〉、票は「（完了。順位なし）」）。 <!-- KH-0016 -->
 
 ベストプラクティスは Anthropic に限らずソフトウェア工学全体から登録簿 [.claude/skills/_shared/best-practices/](.claude/skills/_shared/best-practices/index.json) に出典つきで集める（形と規則は同 index.json の policy、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`）。一般の項目は公式準拠の採点には使わない。 <!-- KH-0015 -->
 
@@ -136,7 +136,7 @@ PowerPoint の資料は [docs/slide-creation-kit.html](docs/slide-creation-kit.h
 
 ## docs を入口とタブの形で作るとき
 
-docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認し、その判定を作成者が記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/README と ROADMAP）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る・登録する・棚卸しをする・足す・消す・名前を変える手順と候補の扱いは、同 skill の手順 C と docs/guide.html に従う。上の階の md はエージェント向けなので、入口では「エージェント向けの文書」の分野に置く（README.md だけは GitHub の入口として「はじめに読む」に置く）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
+docs を入口の index.html とタブのページとして作る時は、[docs-portal-html](.claude/skills/docs-portal-html/SKILL.md) skill で site.json・page.json を正本にして生成し、HTML は直接直さず、用語解説は全語を別エージェントが事実確認し、その判定を作成者が記録する。流れ・他プロジェクトへ貼るルール断片は [docs/docs-portal-kit.html](docs/docs-portal-kit.html)。このリポジトリの文書（docs/ と入口に並べる README・AGENTS・workflows/README・issue/README）は入口 docs/index.html（正本 docs/site.json）で一元管理し、作る・登録する・棚卸しをする・足す・消す・名前を変える手順と候補の扱いは、同 skill の手順 C と docs/guide.html に従う。上の階の md はエージェント向けなので、入口では「エージェント向けの文書」の分野に置く（README.md だけは GitHub の入口として「はじめに読む」に置く）。docs/ に md を新しく作らず、説明・一覧・記録・計画の正本・キットのどれも入口のページ（docs/pages/*.json）で書く（1 行足す時も page.json に足して render する）。 <!-- KH-0022 -->
 
 人向けの文書は HTML（docs/ の下、正本は JSON）、エージェント向けは md か JSON にし、分類の正本は `.claude/doc-audience.json` とする。退避用のディレクトリを作らず、消した物は git の履歴から読み、消す・移す時は参照を同じ変更で直す。commit の前の hook（`.claude/hooks/pre-git-doc-hygiene-gate.sh`）が分類の外の文書・退避用のディレクトリ・消した path への参照・孤立した文書を止め、hook は Claude の Bash ツールの commit しか見ないので、課題を終えた時と引継ぎの前に `python .claude/hooks/doc_hygiene.py check --all` で違反を 0 にする（誤検知の直し方と他の限界は KH-0024）。 <!-- KH-0024 -->
 

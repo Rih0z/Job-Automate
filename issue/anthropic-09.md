@@ -16,7 +16,7 @@
 
 ## 長期計画と配下スキルへの反映
 
-工程 D。先行課題は [anthropic-01](anthropic-01.md)、[anthropic-02](anthropic-02.md)、[anthropic-03](anthropic-03.md)、[anthropic-04](anthropic-04.md)、[anthropic-05](anthropic-05.md)、[anthropic-06](anthropic-06.md)、[anthropic-07](anthropic-07.md)、[anthropic-08](anthropic-08.md)。
+先行課題は [anthropic-01](anthropic-01.md)、[anthropic-02](anthropic-02.md)、[anthropic-03](anthropic-03.md)、[anthropic-04](anthropic-04.md)、[anthropic-05](anthropic-05.md)、[anthropic-06](anthropic-06.md)、[anthropic-07](anthropic-07.md)、[anthropic-08](anthropic-08.md)。
 
 1. 逆引きの入力と出力、既存参照索引・CR台帳との関係を設計。
 2. 原則の変更から影響対象・検証・再レビューに辿る入口を作り、引継ぎ資料で再現する。

@@ -90,14 +90,6 @@
       "status": "review",
       "group": "agents",
       "reviewed": "2026-12-04"
-    },
-    {
-      "title": "公式ガイドに沿った改善の計画（票の段取り）",
-      "href": "../issue/ROADMAP.md",
-      "summary": "上の課題の票の中の作業の段取り。課題どうしの順は改善ロードマップに従う。",
-      "status": "review",
-      "group": "agents",
-      "reviewed": "2026-12-04"
     }
   ],
   "glossary": [

@@ -20,7 +20,7 @@
 
 ## 長期計画と配下スキルへの反映
 
-工程 D。先行課題は [anthropic-04](anthropic-04.md)、[anthropic-06](anthropic-06.md)。
+先行課題は [anthropic-04](anthropic-04.md)、[anthropic-06](anthropic-06.md)。
 
 1. CLAUDE.mdの段落を利用タスクと読込条件に対応付ける。
 2. 必要に応じてスキルやパス付きルールに移し、入口から辿れる状態を保つ。
