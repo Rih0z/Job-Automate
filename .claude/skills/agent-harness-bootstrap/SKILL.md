@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.33
+  version: 1.8.34
 ---
 
 # CLAUDE.md 生成 harness
@@ -234,7 +234,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 | `provenance-check.sh` が FAIL | 出力された検査 id の指摘（台帳と実体の不整合）を直して再実行。台帳を書き換えて通すのは、実体が正しいと確認できた場合のみ |
 | `--selection` / `--target` 検証が FAIL | 非選択要素の混入か選択要素の欠落。`harness-selection.json` と生成物を突き合わせて修正し再検証 |
 | 対話不可で `AskUserQuestion` が使えない | `default_selection` のみ採用し、最終報告の冒頭に明記（好みを推測で補わない） |
-| Step 7 / Step 9 のレビューが見直しの後も進まない（loop_policy の R5） | 利用者に報告（起票の条件は `step7-reviewer-procedure.md` の「不合格時」に従う） |
+| Step 7 / Step 9 のレビューで loop_policy の R5 により利用者に聞く（(3) に当たる・見直しの decision が人の判断に当たる） | 利用者に報告（起票の条件は `step7-reviewer-procedure.md` の「不合格時」に従う） |
 | Stop hook が終了を block | `harness-setup-state.sh` の現在 phase を確認し、Step 9 を PASS させて `done` にする |
 
 ## 更新履歴

@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.10.0"
+  version: "1.10.1"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -103,6 +103,8 @@ metadata:
    | implementation（local-cli）1 回目 | なし | なし | 入れる | 入れる | なし |
    | implementation（local-cli）2 回目以降で写しあり | なし | なし | 入れる | 入れる | 入れる |
    | harness-plan | 入れる | 入れる | なし | なし | なし |
+
+   loop_policy の R5 の (1) に当たる回: harm_rule の text（`_shared/review-conflict-policy.json` が無い環境では入れない）。どの観点定義でも、依頼文の最後に足す。
 
    **写しの保存（implementation の工程）**: 呼び出し元は、implementation の審査を回すたびに、審査した対象のファイルを `.tmp/work/<課題>/gate-snapshots/implementation-<回>/`（課題の置き場が無ければ `.tmp/work/gate-snapshots/<対象の名前>/implementation-<回>/`）に写し、各ファイルの sha256 を同じ課題の審査の記録に書く。写しが無い回（この仕組みの前の回など）の次の回は、写しの行を入れず全体を見させる。
 

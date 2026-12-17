@@ -34,7 +34,7 @@
 - [ ] 並走 agent 痕跡 4 軸 recheck が独自運用 + hook 仕様 + テンプレートに含まれているか
 - [ ] 成果物の生成主体明示が独自運用 + test-verify.md 生成指示に含まれているか
 - [ ] close 前検証 4 段（再現→pass / negative test / regression smoke / 証拠アーカイブ）が含まれているか
-- [ ] 別エージェントレビューが 2〜4 本並列 + 進まない時の見直しで記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか。operational-knowhow.md の「進まない時」の項が `_shared/review-conflict-policy.json` の loop_policy の R1〜R3・R5 と食い違っていないか（S5 と R4 の細目は写さない決まり）
+- [ ] 別エージェントレビューが 2〜4 本並列 + 進まない時の見直しで記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか。operational-knowhow.md の「進まない時」の項が `_shared/review-conflict-policy.json` の loop_policy の R1〜R3 と食い違っていないか（S5 と R4 の細目は写さない決まり。同じ兆候がまた出たら利用者に報告する文は、移植先で固定し、R5 を変えても写し直さない）
 - [ ] stale handoff 誤受領防止が含まれているか
 - [ ] 特定の社内プロダクト名・実在企業/製品名が本文に混入していないか（汎用・匿名の維持）
 - [ ] Progressive Disclosure が維持されているか（SKILL.md 本体 500 行未満・出力テンプレート/ルーブリック/hooks/メンテ checklist は supporting files に分離）
@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-17 (1.8.34): loop_policy の R5 の置き換え（CR-180）に合わせ、step7-reviewer-procedure.md の起票の条件と SKILL.md の表を「R5 で利用者に聞く時（(3) に当たる時と、見直しの decision が人の判断に当たる時）」に、maintainer-checklist.md と operational-knowhow.md の写し直しの対象を R1〜R3 に直した（移植先へ写す「進まない時」の文は変えない）。
 - 2026-12-16 (1.8.33): 要素 skill-review-gate と skill-harness-placement-review の files に、自律して繰り返し動くループの設計のカタログ `_shared/best-practices/general/loop-engineering.json` と公式の原則 2 件（workflow.unattended-run-checklist・verification.gate-strength）を足した（CR-179）。この 2 要素を選択済みの移植先は、3 つのファイルを写すまで `provenance-check.sh --target` が不足を報告する。同じ版で、skill-harness-placement-review の files に、手順の `--resolve` が要る `anthropic-principles/index.json` と `anthropic_catalog.py` も足した。operational-knowhow.md の handoff の gitignore の手順（`.tmp/` を除外したままでは否定行が効かない）と `issues/closed/` の表記を直した。
 - 2026-12-11 (1.8.32): 由来台帳に要素 skill-mcp-server-review（official-derived。MCP サーバーがベストプラクティスのカタログに沿っているかを別エージェントが項目ごとに判定する skill。depends_on separate-agent-review-cycle、soft_depends_on shared-review-conflict-policy、files にカタログ 2 つと review-record.schema.json）を足した（CR-170 の (2)）。
 - 2026-12-11 (1.8.31): 要素 catalog-gate（ベストプラクティスのカタログの検査を git の pre-commit hook で commit される index に対して回す）を provenance.json に足し、hooks-reference.md に「catalog-gate」節、step8 の移植の手順に 1 項目を足した（CR-143）。

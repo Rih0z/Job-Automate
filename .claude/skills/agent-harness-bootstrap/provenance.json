@@ -1432,7 +1432,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。"
     },
     {
       "id": "skill-skills-audit",

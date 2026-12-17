@@ -4744,7 +4744,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 6,
-      "note": "2026-12-16 起票（session 08103c81）。利用者の直接の依頼なので順位を待たずに着手し、工程 1 の CR-179 の直後（7 位）に置いた。計画は .tmp/work/CR-180/plan.md、審査の経過は .tmp/work/CR-180/gate/rounds.json（rev.1〜8 は FAIL。打ち切りの判定・記録・失効を持つ重い仕組みを選んだのが原因で、rev.7 でやめた）。見直し gate/reexam-7.json: 観点どうしの矛盾は無い。過剰だった物は、打ち切りの仕組み一式と目録の全行の列挙。はじめ CR-179 の番号で進めていたが、別の session の CR-179 と重なったので移した。 2026-12-17 段 1 済み: 計画 rev.14（PASS 91）、見本 12/12 を期待を伏せた別エージェントで一致、承認役の承認（.tmp/work/CR-180/approval-2026-12-16-1.json。点の数え方を変えるので承認制とした）、loop_policy を指す skill との食い違いの確認 PASS の後に、review-conflict-policy.json の R5 を置き換えて harm_rule（text・applies_to。範囲は review-gate/criteria/*.json だけ）を足し、CLAUDE.md・KH-0014・slide-creation-kit・changelog を揃えた。次の一手: 段 2（agent-harness-bootstrap の step7-reviewer-procedure.md・SKILL.md・maintainer-checklist.md・operational-knowhow.md の前書き、review-gate/SKILL.md の早見表、issue-lifecycle-tracking の related-practices.md、provenance の note。review-skill を通す）。agent-harness-bootstrap と review-gate を変えている CR-179 の session の commit と PASS の後に始める。その後に端末ローカルの対象へ反映する。"
+      "note": "2026-12-17 段 2: 計画 rev.14 の表は step7-reviewer-procedure.md と SKILL.md の表を「R5 の (3) に当たる時」とだけしていたが、review-skill の medium の指摘（R5 は見直しの decision が人の判断に当たる時にも利用者に聞くので、起票の条件から漏れる）が正しいので、両方を「(3) に当たる時と、見直しの decision が人の判断に当たる時」にした（計画からの差分）。 2026-12-16 起票（session 08103c81）。利用者の直接の依頼なので順位を待たずに着手し、工程 1 の CR-179 の直後（7 位）に置いた。計画は .tmp/work/CR-180/plan.md、審査の経過は .tmp/work/CR-180/gate/rounds.json（rev.1〜8 は FAIL。打ち切りの判定・記録・失効を持つ重い仕組みを選んだのが原因で、rev.7 でやめた）。見直し gate/reexam-7.json: 観点どうしの矛盾は無い。過剰だった物は、打ち切りの仕組み一式と目録の全行の列挙。はじめ CR-179 の番号で進めていたが、別の session の CR-179 と重なったので移した。 2026-12-17 段 1 済み: 計画 rev.14（PASS 91）、見本 12/12 を期待を伏せた別エージェントで一致、承認役の承認（.tmp/work/CR-180/approval-2026-12-16-1.json。点の数え方を変えるので承認制とした）、loop_policy を指す skill との食い違いの確認 PASS の後に、review-conflict-policy.json の R5 を置き換えて harm_rule（text・applies_to。範囲は review-gate/criteria/*.json だけ）を足し、CLAUDE.md・KH-0014・slide-creation-kit・changelog を揃えた。次の一手: 段 2（agent-harness-bootstrap の step7-reviewer-procedure.md・SKILL.md・maintainer-checklist.md・operational-knowhow.md の前書き、review-gate/SKILL.md の早見表、issue-lifecycle-tracking の related-practices.md、provenance の note。review-skill を通す）。agent-harness-bootstrap と review-gate を変えている CR-179 の session の commit と PASS の後に始める。その後に端末ローカルの対象へ反映する。"
     },
     {
       "id": "CR-181",
@@ -4796,7 +4796,7 @@
     {
       "id": "CR-183",
       "date": "2026-12-17",
-      "finding": "CR-179（ループの設計の観点: loop-engineering のカタログ、review-gate の harness-plan の check、harness-placement-review の手順 A の欄）と CR-180（loop_policy の R5 と harm_rule）が、端末ローカルの対象 2 つに届いていない。CR-179 は、対象が変えた skill を持たないので not-applicable と記録した。CR-180 は、対象の 1 つ（T2）へは反映したが、もう 1 つ（T1）では一時の作業ツリーから push すると対象の pre-push の一時の checkout が空になり、全部の gate が file の欠けで落ちて送れていない（反映の commit は対象の側で作成済み）。利用者は、この課題を長期計画に含めて対象へ展開するよう求めた。",
+      "finding": "CR-179（ループの設計の観点: loop-engineering のカタログ、review-gate の harness-plan の check、harness-placement-review の手順 A の欄）と CR-180（loop_policy の R5 と harm_rule）が、端末ローカルの対象 2 つに届いていない。CR-179 は、対象が変えた skill を持たないので not-applicable と記録した。CR-180 は、対象の 1 つ（T2）へは反映したが、もう 1 つ（T1）では、一時の作業ツリーから push した 3 回目に、対象の pre-push のほぼ全部の gate が、一時の checkout に file が無いとして 1 秒未満で落ちて送れていない（反映の commit は対象の側で作成済み）。同じ作業ツリーからの 1・2 回目は大半の gate が通っており、原因は確かめていない（観察: その作業ツリーに sparse-checkout の設定が付いている、対象の .git に作業ツリーの登録が 110 件ある）。利用者は、この課題を長期計画に含めて対象へ展開するよう求めた。",
       "principles": [],
       "severity": "Medium",
       "status": "open",
@@ -4805,7 +4805,7 @@
         "計画が KH-0023 の順序（このリポジトリ自身の確かめの段を先に置き、別エージェントの審査で PASS してから対象に触れる）で書かれ、review-gate の harness-plan で PASS している",
         "CR-180 の loop_policy の変更が両方の対象の origin に入り、local_propagation.py record の記録がある",
         "CR-179 の要素について、対象ごとに、展開する物（skill の導入・カタログ・check）と展開しない物とその理由が、対象の選択記録（harness-selection.json）か計画に書かれ、展開した物は対象の検査（harness-setup-review の突合と provenance-check）を通っている",
-        "対象 T1 の pre-push が linked worktree から push すると全 gate が落ちる件を、原因を確かめて対象の課題に起票するか直し、反映がその件で止まらない送り方が決まっている"
+        "対象 T1 の pre-push で全 gate が file の欠けで落ちた件を、原因を確かめて対象の課題に起票するか直し、反映がその件で止まらない送り方が決まっている"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-179",
