@@ -1,9 +1,9 @@
 ---
 name: issue-lifecycle-tracking
-description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
+description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.10.1
+  version: 1.11.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -22,6 +22,7 @@ metadata:
 | commit 前の hook（`.claude/hooks/pre-git-ledger-gate.sh`） | 無ければ commit は止まらない。commit の前に `IT check-new` を手で実行し、exit 1 なら出た行のとおり「関連:」欄（相対パス）と合格の条件を書く |
 | 検証記録の置き場（著者の運用例は `state/close-verify/`） | `issues/records/close-verify/<id>.md` など repo 内の任意の場所。最初に使う時に `mkdir -p` |
 | handoff の片付け（agent-harness-bootstrap の `handoff_lifecycle.py`） | handoff を使わない repo では読み飛ばす |
+| 長期計画の担当の表（[references/parallel-work.md](references/parallel-work.md)） | 無ければ並行の手順を使わず、課題は 1 件ずつ進める |
 
 ## 状態遷移
 
@@ -144,4 +145,4 @@ close 時の検証結果は、確かめた条件を 1 文で書く（例: 「修
 - 高頻度・低リスクな自動実行（定期バッチ等）の失敗記録: ログ集約とアラートの方が適する
 - 単一開発者・短命のプロジェクト: `open/` と `closed/` の 2 状態で足りることが多い
 
-関連する運用（数値目標の置き場、レビューが続けて FAIL した時の起票）は [references/related-practices.md](references/related-practices.md)、更新履歴は [references/changelog.md](references/changelog.md)。
+長期計画に担当を付けて重ならない課題を別のエージェントに並行して進めさせる手順は [references/parallel-work.md](references/parallel-work.md)。関連する運用（数値目標の置き場、レビューが続けて FAIL した時の起票）は [references/related-practices.md](references/related-practices.md)、更新履歴は [references/changelog.md](references/changelog.md)。

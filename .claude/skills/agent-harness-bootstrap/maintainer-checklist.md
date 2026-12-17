@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-17 (1.8.35): 由来台帳の要素 issue-lifecycle の applies_to に、issue-lifecycle-tracking の並行の手順（references/parallel-work.md。担当の表を持つ移植先だけ）を足した（CR-185）。要素・依存・target_contract は変えない。
 - 2026-12-17 (1.8.34): loop_policy の R5 の置き換え（CR-180）に合わせ、step7-reviewer-procedure.md の起票の条件と SKILL.md の表を「R5 で利用者に聞く時（(3) に当たる時と、見直しの decision が人の判断に当たる時）」に、maintainer-checklist.md と operational-knowhow.md の写し直しの対象を R1〜R3 に直した（移植先へ写す「進まない時」の文は変えない）。
 - 2026-12-16 (1.8.33): 要素 skill-review-gate と skill-harness-placement-review の files に、自律して繰り返し動くループの設計のカタログ `_shared/best-practices/general/loop-engineering.json` と公式の原則 2 件（workflow.unattended-run-checklist・verification.gate-strength）を足した（CR-179）。この 2 要素を選択済みの移植先は、3 つのファイルを写すまで `provenance-check.sh --target` が不足を報告する。同じ版で、skill-harness-placement-review の files に、手順の `--resolve` が要る `anthropic-principles/index.json` と `anthropic_catalog.py` も足した。operational-knowhow.md の handoff の gitignore の手順（`.tmp/` を除外したままでは否定行が効かない）と `issues/closed/` の表記を直した。
 - 2026-12-11 (1.8.32): 由来台帳に要素 skill-mcp-server-review（official-derived。MCP サーバーがベストプラクティスのカタログに沿っているかを別エージェントが項目ごとに判定する skill。depends_on separate-agent-review-cycle、soft_depends_on shared-review-conflict-policy、files にカタログ 2 つと review-record.schema.json）を足した（CR-170 の (2)）。

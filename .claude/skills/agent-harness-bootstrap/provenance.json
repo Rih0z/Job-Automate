@@ -795,7 +795,8 @@
       "applies_to": [
         "operational-knowhow.md issue ライフサイクル管理",
         "生成 rules issue-workflow.md",
-        "生成 rules review.md の起票の括弧書き（review-cycle-parameters 採用時）"
+        "生成 rules review.md の起票の括弧書き（review-cycle-parameters 採用時）",
+        "issue-lifecycle-tracking の並行の手順 references/parallel-work.md（担当の表を持つ移植先だけ）"
       ],
       "skills": [
         "issue-lifecycle-tracking"
