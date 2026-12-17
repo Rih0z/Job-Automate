@@ -4949,9 +4949,21 @@
         {
           "at": "2026-12-17",
           "text": "4 tainisite ittaiha kizonno zissou to docs kano hanneinisurunohadou? mata, docs ni hanneidekiteiru zissou to hannei dekiteinai zissou wo kannrisuru sikumihaaru? tekisetuni zissouwo docs ikano dokhyumenntoni hanneisuru sikumiga donoripozitorinimonaiyounakigasuru"
+        },
+        {
+          "at": "2026-12-17",
+          "text": "file:///…/〈T2〉/0_docs/4_about_system/diagrams/log_analysis_paths.html kono siryou mo zureteiru. naniwo henkousitara dono siryou wo kaenaitoikenaitoitta taiouhyou nadowo json de hozisiteinaino? mata, nitayouna jouhou gaabetuno doocs ni bunnsannsiteiru. toutiu tsitehosii. tekisetuna kouseki, siryou html nokazunisitehosii imaha mcp tukatteiruhazu"
+        },
+        {
+          "at": "2026-12-17",
+          "text": "koremo juutdaii docs kaisyuu issuennisite. mata kono issue hajob aoutomate ni kanngenn suru kotomo meikisite"
+        },
+        {
+          "at": "2026-12-17",
+          "text": "mata, 〈T1〉 gawade sintyokuha issue forudano sitani html wo hozonnsuru kotonisiteiruga soudehanakute docs ikano tekisetuna basyo , a-kitekutya nara a-kitekutya dokyumenntono html wo kousinnsite html nokousinn to zissouga taiou duki, sinnthoku kakuninnto docs nokousinnwo kyouyuu suruyouna sikumiwotukuttehosii"
         }
       ],
-      "note": "2026-12-17 起票。KH-0016（計画のパスと順位の写し）と KH-0018（関連・合格の条件）はあるが、既存の課題の欠けと 2 つ目の計画の文書が残る。利用者の指示で、この課題に限り T1・T2 にも起票でなく反映まで行う（CR-185 の判断 1「起票まで」より新しい指示で、この課題の範囲ではこちらを優先）。 起票時の観察: 台帳の CR-107・CR-120・CR-122・CR-143 の plan_rank が、起票の前から順位表の同じ順位の行と一致していない（表から外れた後も写しが残っているとみられる）。この課題の (1) で直す。 順序: CR-185 の段 2 の T1 の段と CR-183 の段 3b より先に、この課題の T1・T2 の長期計画の正本を決める。T1・T2 への commit は、Job-Automate の skill-review-gate の hook が stop-ai-slop-jp の STALE で止めている間は進められない（CR-183 の段 3 と同じ）。 2026-12-17 起点の決定: T2 の長期計画の正本は実行順の表（0_docs の下の 1 ファイル。進行中の全 issue に行がある）とし、長期ロードマップは Phase の説明として残して「順序の正本は表」と書き換える。理由: 利用者の「docs の下の決まった 1 つのファイル」に合い、表を JSON へ移す案や 2 つを統合する案より壊す所が少ない。T2 では新しい issue を作らず、同じ目的の既存の issue に原文と節を足して反映する（T2 の第12条）。 2026-12-17 利用者の判断: 判断 2（issue/ROADMAP.md を消して長期計画を 1 つに統合）承認。判断 3（T1 の長期計画を docs の 1 つの JSON に集める）承認。判断 4（T1 で作業報告 HTML を 1 枚作り、長期計画も HTML にする）承認。新しい要望（すべての依頼を長期計画に巻き込み、独立して重ならない作業は並列でエージェントに任せるか実行中の施策と組み合わせる、を CLAUDE.md が参照する最新の決まりに組み込む／HTML は JSON を参照し、JSON を更新したら決まった形で自動的に更新される）は計画の追補で扱う。 2026-12-17 利用者の判断: 並行に任せるエージェントの同時の数は 3 体まで、各エージェントがレビューのエージェントを孫として起動するのは許可（孫は 3 体に数えない）。 2026-12-17 利用者の判断: 並行の上限は 4 体に変更（前の 3 体を上書き。孫のレビュアーは数えない）、うち 1 体は既存の実装を docs へ反映する役に充てる。実装と docs の反映状況を管理する仕組み（3 つのリポジトリ共通の不足）は別の CR として起票する。"
+      "note": "2026-12-17 起票。KH-0016（計画のパスと順位の写し）と KH-0018（関連・合格の条件）はあるが、既存の課題の欠けと 2 つ目の計画の文書が残る。利用者の指示で、この課題に限り T1・T2 にも起票でなく反映まで行う（CR-185 の判断 1「起票まで」より新しい指示で、この課題の範囲ではこちらを優先）。 起票時の観察: 台帳の CR-107・CR-120・CR-122・CR-143 の plan_rank が、起票の前から順位表の同じ順位の行と一致していない（表から外れた後も写しが残っているとみられる）。この課題の (1) で直す。 順序: CR-185 の段 2 の T1 の段と CR-183 の段 3b より先に、この課題の T1・T2 の長期計画の正本を決める。T1・T2 への commit は、Job-Automate の skill-review-gate の hook が stop-ai-slop-jp の STALE で止めている間は進められない（CR-183 の段 3 と同じ）。 2026-12-17 起点の決定: T2 の長期計画の正本は実行順の表（0_docs の下の 1 ファイル。進行中の全 issue に行がある）とし、長期ロードマップは Phase の説明として残して「順序の正本は表」と書き換える。理由: 利用者の「docs の下の決まった 1 つのファイル」に合い、表を JSON へ移す案や 2 つを統合する案より壊す所が少ない。T2 では新しい issue を作らず、同じ目的の既存の issue に原文と節を足して反映する（T2 の第12条）。 2026-12-17 利用者の判断: 判断 2（issue/ROADMAP.md を消して長期計画を 1 つに統合）承認。判断 3（T1 の長期計画を docs の 1 つの JSON に集める）承認。判断 4（T1 で作業報告 HTML を 1 枚作り、長期計画も HTML にする）承認。新しい要望（すべての依頼を長期計画に巻き込み、独立して重ならない作業は並列でエージェントに任せるか実行中の施策と組み合わせる、を CLAUDE.md が参照する最新の決まりに組み込む／HTML は JSON を参照し、JSON を更新したら決まった形で自動的に更新される）は計画の追補で扱う。 2026-12-17 利用者の判断: 並行に任せるエージェントの同時の数は 3 体まで、各エージェントがレビューのエージェントを孫として起動するのは許可（孫は 3 体に数えない）。 2026-12-17 利用者の判断: 並行の上限は 4 体に変更（前の 3 体を上書き。孫のレビュアーは数えない）、うち 1 体は既存の実装を docs へ反映する役に充てる。実装と docs の反映状況を管理する仕組み（3 つのリポジトリ共通の不足）は別の CR として起票する。 2026-12-17 の 3 件（T2 の図のずれと対応表・統合、重大 docs 改修の issue と Job-Automate への還元、T1 の進捗を docs の HTML の更新で見る仕組み）は、起票予定の実装と docs の対応表の CR で扱う。起票したらその CR の requests に移す。"
     }
   ],
   "audit_log": [
