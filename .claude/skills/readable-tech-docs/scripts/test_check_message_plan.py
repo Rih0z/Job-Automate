@@ -53,6 +53,17 @@ class PlanTests(unittest.TestCase):
         p["chain"][0], p["chain"][2] = p["chain"][2], p["chain"][0]
         self.assertTrue(any("役割の順" in x[2] for x in errs(M.check_plan(p))))
 
+    def test_method_after_result_by_default(self):
+        p = plan()
+        p.pop("role_order", None)
+        res = [c for c in p["chain"] if c["role"] == "result"][0]
+        k = p["chain"].index(res)
+        p["chain"].insert(k + 1, dict(res, id="M1", role="method"))
+        self.assertFalse([e for e in errs(M.check_plan(p)) if "役割の順" in str(e)])
+        p["chain"].remove(p["chain"][k + 1])
+        p["chain"].insert(k, dict(res, id="M1", role="method"))
+        self.assertTrue([e for e in errs(M.check_plan(p)) if "役割の順" in str(e)])
+
     def test_lead_comes_first(self):
         p = plan()
         p["role_order"] = list(M.ROLES)

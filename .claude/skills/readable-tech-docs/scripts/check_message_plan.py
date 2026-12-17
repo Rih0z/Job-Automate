@@ -10,7 +10,7 @@
   3. 役割の順: role_order の順に並ぶ。result と meaning の段が必須
   4. 結果の段は数字を持つ（must_include に数字を含む語が 1 つ以上）
   5. --brief があれば、doc-brief の key_points を全て、いずれかの段の covers か out_of_summary に置いてある
-  5b. 前提の順 (KH-0044): 段の uses に書いた語は、同じ段か前の段の defines か、plan の reader_knows に無いと誤り（説明より先に使わない）
+  5b. 前提の順: 段の uses に書いた語は、同じ段か前の段の defines か、plan の reader_knows に無いと誤り（説明より先に使わない）
 文との突き合わせ（--text-file あり。1 行 = 1 段落、句点で文に分ける）:
   6. 文の数 = chain の段の数（1 文 = 1 段 = 1 主張）
   7. 各文に、その段の must_include が全て入り、subject が predicate_stem より前にある
@@ -30,7 +30,8 @@ import sys
 from pathlib import Path
 
 # lead = 要約の冒頭で本質 (最も驚いたこと・前回から何が変わったか) を先に言い切る段。使うなら最初に置く
-ROLES = ("lead", "question", "method", "result", "contrast", "meaning", "limit", "next")
+# 方法 (method) は結果の後ろ (DOC-153: 問い → 数字つきの結論 → 何をどう調べたか → 意味)
+ROLES = ("lead", "question", "result", "method", "contrast", "meaning", "limit", "next")
 DEFAULTS = {"max_sentences": 5, "max_commas_per_sentence": 3, "max_chars_per_sentence": 120}
 SPLIT = re.compile(r"(?<=[。！？])")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -105,7 +106,7 @@ def check_plan(plan, brief=None):
             if not any(NUM.search(_s(x)) for x in mi):
                 err(cid, "result の段に数字つきの must_include が無い")
     known = {_s(x) for x in (plan.get("reader_knows") or [])}
-    for c in chain:  # <!-- KH-0044 --> 前提の順: 説明より先に語を使わない
+    for c in chain:  # 前提の順: 説明より先に語を使わない
         known.update(_s(x) for x in (c.get("defines") or []))
         for t in c.get("uses") or []:
             if _s(t) not in known:

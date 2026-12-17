@@ -183,7 +183,7 @@ def _num(fix_id):
     return int(m.group(1)) if m else -1
 
 
-PREVIOUS_AXES = ("hardware", "performance", "cost")  # <!-- KH-0043 --> 題の語 (title_terms) と前の記事からの違い (since_previous)
+PREVIOUS_AXES = ("hardware", "performance", "cost")  # 題の語 (title_terms) と前の記事からの違い (since_previous)
 
 
 def check_title_and_previous(essence, article=None):
