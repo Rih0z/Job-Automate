@@ -4877,6 +4877,10 @@
         {
           "at": "2026-12-17",
           "text": "sorewo <T2> ya <T1> ni kanngennsite（原文の端末ローカルの対象の名前を、KH-0013 により <T1>・<T2> に置き換えた）"
+        },
+        {
+          "at": "2026-12-17",
+          "text": "heiretu side dekiru sagyou ha heiretusiteyatte tyouhukusinai"
         }
       ],
       "plan": "docs/pages/roadmap.json",
