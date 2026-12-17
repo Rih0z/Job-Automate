@@ -505,6 +505,21 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0031",
+      "added": "2026-12-17",
+      "source": "user",
+      "statement": "作業の完了・区切りの報告では、編集・作成した全ファイルの完全パスの一覧の後に、引継ぎ資料の完全パス（作らなかった時はその旨）、次の session への prompt（貼って使う文面として KH-0027 の形）、長期計画の HTML の完全パス（絶対パス）を出す（trivial な修正の報告を除く）。判断をお願いする項目はその後で、応答の最後に置く。",
+      "why": "利用者の依頼（2026-12-17、原文『mata sagyouno syuturyokuno saigoniha hikitugisiryou no kannzennpath, zikai sessyonnheno prompt, tyoukitekikeikakuno html no kannzennpath wo syuturyoksuite』。CR-186）。LLM が補った理由: 区切りの報告から、次の session を始める人がどの資料を渡し何と頼めばよいか、課題の順番をどこで見るかを、資料を探さずに分かるようにするため。判断をお願いする項目を最後に置く既存の決まりと並べる順を決めた。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0031"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }
