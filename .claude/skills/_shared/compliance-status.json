@@ -4885,7 +4885,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 8,
-      "note": "2026-12-17 起票（session 08103c81）。利用者の直接の依頼なので CR-183 の直後（8 位、工程 1）に置いた。CR-173（並走する session の push を 1 本にまとめる）は同じ並行の作業の土台なので関係に入れた。 2026-12-17: 計画（.tmp/work/CR-185/plan.md）は rev.1〜rev.6 が FAIL し、loop_policy の R3 の見直し（decision plan_premise_change: claim・manifest・工程ごとの委任などを消し既存の規則を指す）の後、rev.8 が harness-plan 83 で PASS。段 1 を push（f506134 skill・4ace8da 長期計画の担当の列と節・KH-0007 と CLAUDE.md:150）。段 0: 機械の検査 6 つ PASS、矛盾の確認で KH-0016 との食い違い 1 件を見つけて parallel-work.md を直し（a65cd48）、再確認 0 件 PASS。起動の文に反映しない旨を足した（8a2b94a）。review-skill: issue-lifecycle-tracking 90、agent-harness-bootstrap 91。残り: 段 2（T1・T2 への対案の計画を .tmp/work/CR-185/stage2/ で下書き中 → 審査 → 反映と record）、6 節の試し。"
+      "note": "2026-12-17 起票（session 08103c81）。利用者の直接の依頼なので CR-183 の直後（8 位、工程 1）に置いた。CR-173（並走する session の push を 1 本にまとめる）は同じ並行の作業の土台なので関係に入れた。 2026-12-17: 計画（.tmp/work/CR-185/plan.md）は rev.1〜rev.6 が FAIL し、loop_policy の R3 の見直し（decision plan_premise_change: claim・manifest・工程ごとの委任などを消し既存の規則を指す）の後、rev.8 が harness-plan 83 で PASS。段 1 を push（f506134 skill・4ace8da 長期計画の担当の列と節・KH-0007 と CLAUDE.md:150）。段 0: 機械の検査 6 つ PASS、矛盾の確認で KH-0016 との食い違い 1 件を見つけて parallel-work.md を直し（a65cd48）、再確認 0 件 PASS。起動の文に反映しない旨を足した（8a2b94a）。review-skill: issue-lifecycle-tracking 90、agent-harness-bootstrap 91。残り: 段 2（T1・T2 への対案の計画を .tmp/work/CR-185/stage2/ で下書き中 → 審査 → 反映と record）、6 節の試し。 段 2 の下書きで観察: T2 では同じ利用者の原文で別の session が担当の仕組みを入れており、担当ごとに書ける場所を制限する案が既存の義務と審査で 5 回矛盾して、担当を課題の属性に変えた。parallel-work.md と roadmap の s8 で同じ型の矛盾（起票・棚卸し・記録のファイルを書く義務）が出ないかを、6 節の試しで確かめる。"
     }
   ],
   "audit_log": [
