@@ -42,7 +42,7 @@ def basis_problems(rules, repo_root):
     """concision.json の basis の形と実在を確かめる。(errors, skip_reason) を返す（設計 6 節）。"""
     errors, ids, jw_ids = [], [], []
     entries = list(rules.get("patterns", [])) + [rules.get("length_rule", {})]
-    for key in ("comma_rule", "density_rule", "repeat_rule", "ending_rule"):
+    for key in ("comma_rule", "density_rule", "repeat_rule", "ending_rule", "notation_rule"):
         if rules.get(key):
             entries.append(rules[key])
     for e in entries:
@@ -135,7 +135,7 @@ class ConcisionTest(unittest.TestCase):
     def ids(self, text, mode="tech"):
         rc, out, err = self.run_cli(self.write(text), "--mode", mode)
         self.assertIn(rc, (0, 1), err)
-        return set(re.findall(r": ((?:CN|LN|CM|PN|SP)-\d\d) ", out))
+        return set(re.findall(r": ((?:CN|LN|CM|PN|SP|NV)-\d\d) ", out))
 
     # ---------- 型の例文 ----------
     def test_each_pattern_hits_its_example(self):
@@ -391,6 +391,40 @@ class ConcisionTest(unittest.TestCase):
                 rc, out, err = self.run_cli(self.write("設定を%sすることができる。\n" % ch), "--mode", "tech")
                 self.assertIn("CN-01", out)
                 self.assertNotIn(ch, out)
+
+    # ---------- 表記ゆれ（NV-01） ----------
+    def test_notation_rule_hits_and_misses_its_examples(self):
+        nr = self.need_rules()["notation_rule"]
+        for mode in nr["modes"]:
+            for h in nr["hits"]:
+                with self.subTest(mode=mode, hit=h):
+                    self.assertIn("NV-01", self.ids(h + "\n", mode))
+            for m in nr["misses"]:
+                with self.subTest(mode=mode, miss=m):
+                    self.assertNotIn("NV-01", self.ids(m + "\n", mode))
+
+    def test_notation_rule_skips_paths_urls_quotes_and_english_sentences(self):
+        for text in ("vLLM を入れる。設定は vllm/config.py にある。\n",
+                     "vLLM を入れる。手順は https://docs.vllm.ai/en にある。\n",
+                     "Token を使う。原文は「the token is used」です。\n",
+                     "Token を使う。\nThe server can use the token for many users at once.\n",
+                     "Token を使う。原文は The server can use token at once と書く。\n",
+                     "```\ntoken\n```\nToken を使う。\n"):
+            with self.subTest(text=text[:20]):
+                self.assertNotIn("NV-01", self.ids(text))
+
+    def test_notation_rule_reports_once_per_group_at_minority_line(self):
+        mod = self.module()
+        text = "Token Factory を使う。\ntoken factory は仕組み。\ntoken factory の手順。\n"
+        found = [f for f in mod.find(text, mod.load_rules(RULES), "tech") if f[1] == "NV-01"]
+        self.assertEqual(1, len(found), found)
+        self.assertEqual(1, found[0][0])
+        self.assertIn("「token factory」(2 回)", found[0][2])
+        self.assertIn("「Token Factory」(1 回)", found[0][2])
+
+    def test_notation_rule_katakana_long_vowel(self):
+        self.assertIn("NV-01", self.ids("メモリを足す。\nメモリーは 8 GB。\n"))
+        self.assertNotIn("NV-01", self.ids("ユーザーとサーバーを分ける。\n"))
 
     # ---------- 読点の数（CM-01） ----------
     def test_comma_rule_hits_and_misses_its_examples(self):

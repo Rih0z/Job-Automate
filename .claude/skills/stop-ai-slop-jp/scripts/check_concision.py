@@ -4,7 +4,7 @@
 使い方:
   python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> [<file> ...] --mode tech|prose
 
-型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01・段落の中の同じ文末の連続 EN-01 と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
+型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01・段落の中の同じ文末の連続 EN-01・文書全体の表記ゆれ NV-01 と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
 出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
   <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
   最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。
@@ -43,6 +43,13 @@ QUOTED = re.compile(r"「[^「」\n]*」")  # 鉤括弧の中の発言は、文�
 ENDING_KEYS = ("id", "groups", "fix", "modes", "basis", "hits", "misses")
 COMMA_KEYS = ("id", "max_commas", "fix", "modes", "basis", "hits", "misses")
 DENSITY_KEYS = ("id", "max_sentence_commas", "max_avg", "min_sentences", "fix", "modes", "basis", "hits", "misses")
+NOTATION_KEYS = ("id", "fix", "modes", "basis", "hits", "misses")
+URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://\S+")
+# 英字の語句: 空白で区切った 1〜3 語。前後に英数字・記号 (_ . / \\ : @ # -) が続くもの (パス・識別子・版) は数えない。
+# 4 語以上は英語の文の引用とみなして数えない (文の頭の大文字を表記ゆれと取り違えないため)
+ASCII_PHRASE = re.compile(r"(?<![A-Za-z0-9_./\\:@#-])[A-Za-z][A-Za-z0-9]*(?: [A-Za-z][A-Za-z0-9]*)*(?![A-Za-z0-9_/\\:@#-]|\.[A-Za-z0-9])")
+QUOTES = re.compile(r"「[^「」\n]*」|『[^『』\n]*』|\"[^\"\n]*\"|“[^”\n]*”")
+KATAKANA_RUN = re.compile(r"[ァ-ヴー]+")
 
 
 class RulesError(Exception):
@@ -120,7 +127,39 @@ def load_rules(path) -> dict:
                 raise RulesError("concision.json の ending_rule の正規表現がコンパイルできない")
             if not isinstance(g.get("max_run"), int) or isinstance(g.get("max_run"), bool) or g["max_run"] < 1:
                 raise RulesError("concision.json の ending_rule の max_run が 1 以上の整数でない")
+    nr = data.get("notation_rule")
+    if nr is not None:
+        if not isinstance(nr, dict) or any(k not in nr for k in NOTATION_KEYS) or not nr["modes"] \
+                or any(m not in MODES for m in nr["modes"]) or not nr["hits"] or not nr["misses"]:
+            raise RulesError("concision.json の notation_rule の形が違う (%s)" % ", ".join(NOTATION_KEYS))
     return data
+
+
+def notation_variants(text: str):
+    """文書全体の表記ゆれ: [(行番号, 断片)]。英字の語句 (1〜3 語) の大文字・小文字の違いと、カタカナの語尾の長音の有無を見る。仮名・漢字を含む行だけを見る。"""
+    groups = {}
+    for no, s, _l in lines_to_check(text):
+        if not JA.search(s):
+            continue  # 英語だけの行 (引用・コード片) は見ない
+        s = QUOTES.sub(" ", URL.sub(" ", s))  # URL と、括弧・引用符の中の引用は見ない
+        for m in ASCII_PHRASE.finditer(s):
+            w = m.group(0)
+            if len(w) >= 2 and w.count(" ") <= 2:
+                groups.setdefault(("a", w.lower()), {}).setdefault(w, []).append(no)
+        for m in KATAKANA_RUN.finditer(s):
+            w = m.group(0)
+            key = w.rstrip("ー")
+            if len(key) >= 2 and not key.endswith("ー"):
+                groups.setdefault(("k", key), {}).setdefault(w, []).append(no)
+    out = []
+    for (_kind, _key), forms in groups.items():
+        if len(forms) < 2:
+            continue
+        ranked = sorted(forms.items(), key=lambda kv: (-len(kv[1]), kv[1][0]))
+        minority = ranked[-1]
+        frag = " と ".join("「%s」(%d 回)" % (w, len(nos)) for w, nos in ranked)
+        out.append((minority[1][0], "%s が混在" % _clean(frag)))
+    return out
 
 
 def _clean(text: str, limit: int | None = None) -> str:
@@ -242,6 +281,10 @@ def find(text: str, rules: dict, mode: str):
                 else:
                     run = 0
                 prev = no
+    nr = rules.get("notation_rule")
+    if nr and mode in nr["modes"]:
+        for no, frag in notation_variants(text):
+            found.append((no, nr["id"], frag, nr["fix"], nr["basis"]))
     found.sort(key=lambda f: f[0])
     return found
 
