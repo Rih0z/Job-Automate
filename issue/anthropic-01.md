@@ -1,6 +1,8 @@
 # 公式原則を項目別JSONに分け、レビューで参照する
 
 優先度 P1
+長期計画: `docs/pages/roadmap.json`（完了。順位なし）
+関連: issue/anthropic-02.md、issue/anthropic-03.md、issue/anthropic-04.md、issue/anthropic-05.md、issue/anthropic-06.md、issue/anthropic-08.md、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題
 
