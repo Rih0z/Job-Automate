@@ -2,19 +2,16 @@
   "id": "roadmap",
   "title": "改善ロードマップ",
   "status": "review",
-  "reviewed": "2026-12-06",
+  "reviewed": "2026-12-17",
   "group": "plans",
   "summary": {
-    "text": "harness と skill の改善の課題を、工程に分けて通しの順位で並べた長期計画。課題の順の正本。",
+    "text": "このリポジトリ（Job-Automate）の harness・skill・ベストプラクティスのカタログの改善課題のうち、終えていない課題全部を 7 つの工程に分けて通しの順位で 1 つの表に並べた長期計画で、課題の取り組む順番はこの表が正本である。今すぐ着手できるのは工程 1（外部への漏れ・鮮度・並走の問題を塞ぐ工程）の 1〜18 位。表の各行には課題の状態（未着手・進行中・保留）と課題を説明する docs へのリンクの列があり、進行中と保留の課題には課題ごとのタブがある。",
     "points": [
-      "はじめに",
-      "次の一手",
-      "順位の決め方",
-      "工程",
-      "順位表",
-      "ベストプラクティスの参照と運用の改善",
-      "守る決まりと、ぶつかる所",
-      "この計画の更新"
+      "順位は、外部への漏れと並走する作業を止める問題を先に塞ぎ、他の作業の前提になる設計と優先度の高い課題を次に置く規則で決める。",
+      "工程は 1 から 7 まであり、各工程の終わりの条件を観測できたら次の工程へ進む。最後の工程 7（一般の出典の取り込み）は余裕がある時に行う。",
+      "状態の列は、課題を進める session が始めた・止めた・再開した時に同じ変更で書き直し、終えた課題は行ごと消す。",
+      "担当の列は課題が変えるファイルの範囲の名前で、担当が重ならない工程 1 の課題は別のエージェントが同時に進めてよい。",
+      "利用者の確認を待っている課題が 2 件ある（評価のシナリオの実施の範囲と、claude.ai へ配布するか）。"
     ]
   },
   "sections": [
@@ -24,7 +21,7 @@
       "blocks": [
         {
           "type": "note",
-          "html": "直す時は、このページの正本 <code>docs/pages/roadmap.json</code> の表の行を直し、<code>CR-xx</code> などの符号は <code>&lt;code&gt;</code> に入れ、新しい略語は用語の確認を受ける（手順は <a href=\"guide.html\">docs の歩き方と管理の決まり</a> の「文書を足す時」）。生成した <code>HTML</code> は直接直さない。"
+          "html": "直す時は、このページの正本 <code>docs/pages/roadmap.json</code> の表の行を直し、<code>CR-xx</code> などの符号は <code>&lt;code&gt;</code> に入れ、新しい略語は用語の確認を受ける（手順は <a href=\"guide.html\">docs の歩き方と管理の決まり</a> の「文書を足す時」。page の <code>JSON</code> を直し、render と verify を通してから、<code>JSON</code> と生成した <code>HTML</code> を一緒に commit する）。生成した <code>HTML</code> は直接直さない。"
         },
         {
           "type": "p",
@@ -32,11 +29,19 @@
         },
         {
           "type": "p",
-          "html": "このリポジトリ（Job-Automate）の harness・skill・カタログの改善課題のうち、進行中のもの全部を、工程に分けて通しの順位で並べた長期計画。課題の置き場は 2 つある（<a href=\"../.claude/skills/_shared/compliance-status.json\">課題台帳 compliance-status.json の <code>CR</code></a> と <a href=\"../issue/README.md\">issue/ の票</a>）。両方の課題を 1 つの順位表に載せ、各課題にはこの計画のパス（<code>docs/pages/roadmap.json</code>）と順位を書く。台帳では各 <code>CR</code> の <code>plan</code> と <code>plan_rank</code> の欄に、issue/ の票では先頭の「優先度」の次の行に書く。"
+          "html": "この文書は、このリポジトリ（Job-Automate）の harness（エージェントに守らせる決まり・hook・設定）・skill・ベストプラクティスのカタログの改善課題のうち、終えていない課題全部を、7 つの工程に分けて通しの順位で並べた長期計画である。読み手が知りたいのは「次にどの課題をやるか」と「今どこまで進んでいるか」で、前者には節「順位表」の順位が、後者には同じ表の「状態」の列と、課題ごとのタブが答える。"
         },
         {
           "type": "p",
-          "html": "課題の順番を持つ文書はこの計画だけ（<code>CR-186</code>）。票の進め方は <a href=\"../issue/README.md\"><code>issue/README.md</code></a> にある。2 つの置き場を 1 つに寄せるかは <code>CR-77</code> で決める。"
+          "html": "課題の置き場は 2 つある。1 つは <a href=\"../.claude/skills/_shared/compliance-status.json\">課題台帳 compliance-status.json の <code>CR</code></a>（1 件ずつ番号を持つ記録で、何が問題か〈finding〉・合格の条件〈acceptance〉・進み具合のメモ〈note〉を持つ）、もう 1 つは <a href=\"../issue/README.md\">issue/ の票</a>（anthropic-02〜09 の 1 件 1 ファイルの文書）である。両方の課題を 1 つの順位表に載せ、各課題にはこの計画のパス（<code>docs/pages/roadmap.json</code>）と順位を写す。台帳では各 <code>CR</code> の <code>plan</code> と <code>plan_rank</code> の欄に、issue/ の票では先頭の「優先度」の次の行に書く。"
+        },
+        {
+          "type": "p",
+          "html": "順位表には「状態」と「正本の docs」の列がある。状態は、未着手（まだ始めていない）・進行中（始めて、今進めている）・保留（始めたが、利用者の判断や他の課題を待って止めている）の 3 つで、終えた課題は表から行ごと消す。「正本の docs」は、その課題の仕組みを人向けに説明する docs/ の下のページへのリンクである。進行中と保留の課題には、ページ上部に課題の番号をラベルにしたタブがあり、正本の docs・状態と日付・課題の内容の 3 行を置く。書き方の決まりは節「この計画の更新」にある。"
+        },
+        {
+          "type": "p",
+          "html": "課題の順番を持つ文書はこの計画だけである（各課題に関連の一覧と計画のパスを書き、計画を 1 つのファイルにまとめる課題 <code>CR-186</code> で決めた）。票の進め方は <a href=\"../issue/README.md\"><code>issue/README.md</code></a> にある。2 つの置き場を 1 つに寄せるかは、課題の置き場を寄せる課題 <code>CR-77</code> で決める。"
         }
       ]
     },
@@ -45,17 +50,24 @@
       "heading": "次の一手",
       "blocks": [
         {
+          "type": "p",
+          "html": "今どの課題から手を付けるかと、順位を待たずに着手した課題・利用者の確認を待つ課題をまとめる。この節の「端末ローカルの対象」は、この端末にだけ登録した、監査と展開の対象の別のリポジトリである（公開リポジトリなので名前は書かない）。"
+        },
+        {
           "type": "ul",
           "items": [
-            "今すぐ着手できるのは 1 位〜18 位（工程 1）。1 位の <code>CR-187</code>（実装と docs の対応表）は 2026-12-17 に利用者の最優先の指示で起票し、<code>CR-186</code> を 2 位にした（ほかは 2 つずつ下がった）。3 位の <code>CR-173</code>（並走する session の push を 1 本の経路にまとめる）は 2026-12-11 に別の session が起票して計画の審査を通した。<code>CR-91</code> の直後の <code>CR-168</code>（commit の作者の会社のアドレスを止める hook）は、2026-12-14 の棚卸しで工程 6 から工程 1 へ上げた（公開リポジトリへの漏れの側）。<code>CR-118</code>・<code>CR-168</code>・<code>CR-91</code> はどれも git の hook と settings.json の登録に触れるので、続けて行う。",
-            "<code>CR-180</code>（審査の不合格を回数で止めない決まり）は 2026-12-16 に、利用者の直接の依頼で工程 1 の 7 位に置き（<code>CR-179</code> の完了と <code>CR-187</code>・<code>CR-186</code> の繰り上げで今は 8 位）、順位を待たずに着手した。",
-            "<code>CR-183</code>（<code>CR-179</code>・<code>CR-180</code> の端末ローカルの対象への展開）は 2026-12-17 に、利用者の直接の依頼で工程 1 の 7 位に置いた（今は 9 位）。",
-            "<code>CR-185</code>（長期計画に担当を付けて並行して進める手順）は 2026-12-17 に、利用者の直接の依頼で工程 1 の 8 位に置いた（今は 10 位）。",
-            "<code>CR-106</code>（docs の一元管理）は 2026-12-04 に、<code>CR-170</code>（エージェントにツールを渡すサーバーのベストプラクティスとレビューと型）は 2026-12-11 に、どちらも利用者の直接の依頼で順位を待たずに着手した。<code>CR-170</code> は (1) を終え、(2) は端末ローカルの対象でのレビューの記録の commit 待ち、(3) は未着手。",
-            "利用者の確認を待っているもの: <code>CR-79</code> の案の採否、<code>CR-27</code> の実施の範囲、<code>CR-11</code> の claude.ai へ配布するか。",
-            "工程 2 の先頭の <code>CR-92</code> は、設計とレビューだけで、実装はしない。",
-            "2026-12-08 のベストプラクティスの監査で起票した <code>CR-143</code>〜<code>CR-152</code> と、日本語の基準の追加の <code>CR-155</code>・<code>CR-156</code>・<code>CR-157</code> は工程 4 に置いた。段 A の <code>CR-143</code>・<code>CR-144</code> は先にやる課題が無いだけで、着手は順位どおりにする。進め方は節『ベストプラクティスの参照と運用の改善』。",
-            "2026-12-14 の棚卸し: 確認から 30 日を過ぎた 5 件を今のファイルで確かめ、<code>CR-47</code>・<code>CR-52</code> は直っていたので done にし、<code>CR-41</code>・<code>CR-44</code>・<code>CR-54</code> は残ることを台帳の note に書いた。終えた課題の行を消した後の順位の欠けを詰めた。"
+            "今すぐ着手できるのは 1 位〜18 位で、工程 1（外部への漏れ・鮮度・並走の問題を塞ぎ、公式カタログの検査を直す工程）にあたる。",
+            "1 位の <code>CR-187</code>（実装と docs の対応表を作り、長期計画から各課題の docs へリンクで辿れるようにする課題）は 2026-12-17 に利用者の最優先の指示で起票し、<code>CR-186</code>（各課題に関連の一覧と計画のパスを書き、計画を 1 つのファイルにまとめる課題）を 2 位にした（ほかは 2 つずつ下がった）。",
+            "3 位の <code>CR-173</code>（並走する session の push を 1 本の経路にまとめる）は 2026-12-11 に別の session が起票して計画の審査を通した。",
+            "<code>CR-91</code>（skill のレビューの gate を、その session が担当する skill だけに絞る）の直後の <code>CR-168</code>（commit の作者に会社のアドレスを使っていないかを commit の前に確かめて止める hook）は、2026-12-14 の棚卸しで工程 6 から工程 1 へ上げた（公開リポジトリへの漏れを防ぐ側の課題のため）。<code>CR-118</code>（端末ローカルの対象の名前が公開側に出るのを止める gate の、漏れの側の残り）・<code>CR-168</code>・<code>CR-91</code> はどれも git の hook と settings.json の登録に触れるので、続けて行う。",
+            "<code>CR-180</code>（審査の不合格を直す周回を、回数でなく直さずに残すと出る害で決める）は 2026-12-16 に、利用者の直接の依頼で工程 1 の 7 位に置き（<code>CR-179</code>〈ループの設計の観点を登録簿に入れる課題。終えた〉の完了と <code>CR-187</code>・<code>CR-186</code> の繰り上げで今は 8 位）、順位を待たずに着手した。今の状態は保留。",
+            "<code>CR-183</code>（ループの設計の観点〈<code>CR-179</code>〉と、審査の不合格を回数で止めない決まり〈<code>CR-180</code>〉を、端末ローカルの対象 2 つへ展開する）は 2026-12-17 に、利用者の直接の依頼で工程 1 の 7 位に置いた（今は 9 位）。",
+            "<code>CR-185</code>（長期計画に担当を付け、作業が重ならない課題を別のエージェントに並行して進めさせる手順を作り、端末ローカルの対象 2 つへ展開する）は 2026-12-17 に、利用者の直接の依頼で工程 1 の 8 位に置いた（今は 10 位）。",
+            "<code>CR-106</code>（docs を入口の index.html で一元管理する）は 2026-12-04 に、<code>CR-170</code>（エージェントにツールを渡すサーバーのベストプラクティスとレビューと型）は 2026-12-11 に、どちらも利用者の直接の依頼で順位を待たずに着手した。<code>CR-170</code> は 3 つの部分のうち (1) ベストプラクティスの収集を終え、(2) レビューの観点は 2026-12-14 に終え、(3) サーバーの型が残る。",
+            "利用者の確認を待っているもの: <code>CR-27</code>（skill ごとの評価のシナリオと、skill 無しとの比較）の実施の範囲、<code>CR-11</code>（frontmatter の山括弧のプレースホルダを直す）で claude.ai へ配布するか。どちらも今は未着手。<code>CR-79</code>（文書の見せ方の型〈入口の index とタブ〉）の案の採否は 2026-11-29 に決まって問いを取り下げ、今は進行中。",
+            "工程 2（他の作業の前提の設計と、優先度が一番高い <code>P1</code> の課題を片づける工程）の先頭の <code>CR-92</code>（規則を作業の場面で選んで再利用する仕組み）は、設計とレビューだけで、実装はしない。",
+            "2026-12-08 のベストプラクティスの監査で起票した <code>CR-143</code>〜<code>CR-152</code>（集めたベストプラクティスを、作る側とレビューする側が同じ形で引き、検査を通して使うための 10 件）と、<code>CR-155</code>（日本語の基準の重なりの点検）・<code>CR-156</code>（日本語を扱うほかの skill に基準の番号を持たせる）・<code>CR-157</code>（実装のレビューに最小の構成を目指す観点を持たせる）は、工程 4（カタログを共通の形にし、文書の観点を整える工程）に置いた。その進め方を 3 段に分けたうちの段 A（先にやる課題が無い段）の <code>CR-143</code>（カタログの検査を commit の前の hook に入れる）・<code>CR-144</code>（公式原則のうち監査の区分で届かない 28 件を振り分ける）は、先にやる課題が無いだけで、着手は順位どおりにする（<code>CR-143</code> は終えたので表に行は無い）。進め方の全体は節「ベストプラクティスの参照と運用の改善」。",
+            "2026-12-14 の棚卸し: 確認から 30 日を過ぎた 5 件を今のファイルで確かめ、<code>CR-47</code>（agent-harness-bootstrap の Step 0 の適用範囲が 2 通りに読める）・<code>CR-52</code>（同じ skill の使用例が <code>CLAUDE.md</code> の決まりと食い違う）は直っていたので done にし、<code>CR-41</code>（モデル選択の方針の移植の判定）・<code>CR-44</code>（移植の契約を、移植先の配置の規則に合わせて判定する）・<code>CR-54</code>（rubric の判定での opt-out の記録の扱い）は残ることを台帳の note に書いた。終えた課題の行を消した後の順位の欠けを詰めた。"
           ]
         }
       ]
@@ -66,22 +78,22 @@
       "blocks": [
         {
           "type": "p",
-          "html": "上から順に当てはめて並べる。"
+          "html": "順位表の順位は、次の 6 つの規則を上から順に当てはめて決める。優先度は <code>P1</code>（高）〜<code>P3</code>（低）、重大度は High〜Low で、どちらも各課題の記録に書いてある。"
         },
         {
           "type": "ol",
           "items": [
             "外部への漏れ（公開リポジトリへの固有名など）と、並走する作業を止める問題を先に塞ぐ。不可逆な被害か、毎日の作業を止めるものだからである。",
             "他の作業の前提になる設計と、<code>P1</code>・High の課題を先にする。",
-            "依存の向きに従う。台帳の note・related と、票の「先行課題」に書かれた依存だけを「先にやる課題」に書き、それ以外のつながりは「関係」に書く。",
+            "依存の向きに従う。台帳の note（進み具合のメモ）・related（関連する課題の一覧）と、票の「先行課題」に書かれた依存だけを順位表の「先にやる課題」の列に書き、それ以外のつながりは「関係」の列に書く。",
             "同じ条件なら、優先度（<code>P1</code> → <code>P3</code>）、重大度（High → Low）の順にする。",
-            "同じ skill を直す課題は、続けて並べる。skill の再レビューを 1 回で済ませるためである。このため、同じ skill の <code>P2</code>・<code>P3</code> の課題が <code>P1</code> の課題の間に入ることがある。工程は、この 1〜5 で並べた結果を目的ごとに区切ったもので、優先度より上には来ない。",
-            "<code>P3</code> の一般の出典の取り込みは、利用者の意向（余裕がある時に取り込む）に従って最後の工程にまとめる。中の並びは「このリポジトリにその場面があるか」を第一、「ライセンスの制約の軽さ」を第二の基準にする。"
+            "同じ skill を直す課題は、続けて並べる。skill を直すたびに要る別のエージェントの再レビューを、1 回で済ませるためである。このため、同じ skill の <code>P2</code>・<code>P3</code> の課題が <code>P1</code> の課題の間に入ることがある。工程は、この 1〜5 で並べた結果を目的ごとに区切ったもので、優先度より上には来ない。",
+            "<code>P3</code> の一般の出典（ソフトウェア工学全体の公開資料）の取り込みは、利用者の意向（余裕がある時に取り込む）に従って最後の工程にまとめる。中の並びは「このリポジトリにその場面があるか」を第一、「ライセンスの制約の軽さ」を第二の基準にする。"
           ]
         },
         {
           "type": "p",
-          "html": "ベストプラクティスの登録簿にかかわる課題（<code>CR-34</code>・<code>CR-74</code>・<code>CR-78</code>・<code>CR-82</code>・<code>CR-85</code>〜<code>CR-90</code>・<code>CR-92</code>）の並びは、2026-11-29 の独立レビューの結論をもとにした。"
+          "html": "ベストプラクティスの登録簿（ソフトウェア工学全体から出典つきで集めた項目の置き場）にかかわる課題（<code>CR-34</code>〈公式 docs の新しい原則の取り込み。終えた〉・<code>CR-74</code>〈移植先の担当者の feedback で観点を直すループ〉・<code>CR-78</code>〈文書一般の書き方の観点。終えた〉・<code>CR-82</code>〈既存のカタログを共通の形に移す〉・<code>CR-85</code>〜<code>CR-90</code>〈一般の出典の取り込み〉・<code>CR-92</code>〈規則を場面で選んで再利用する仕組みの設計〉）の並びは、2026-11-29 の独立レビューの結論をもとにした。"
         }
       ]
     },
@@ -89,6 +101,10 @@
       "id": "s3",
       "heading": "工程",
       "blocks": [
+        {
+          "type": "p",
+          "html": "工程は、順位表の課題を目的ごとに 7 つに区切ったもの。工程 1 から順に進め、右の列の条件を観測できたら次の工程へ進む。順位表の「工程」の列は、この表の番号である。"
+        },
         {
           "type": "table",
           "columns": [
@@ -100,22 +116,22 @@
             [
               "1",
               "漏れと鮮度と並走の問題を塞ぎ、公式カタログの検査を直す",
-              "対象名の gate が push の時に働く（hook の試験が通る。2026-12-06 に済み）。<code>CR-118</code> の 3 件の合格の条件を満たす（文書ファイルの辞書の読み違い・移植の契約・hook の改行コード）。skill のレビューの gate が担当分の skill を見る（<code>CR-91</code> の試験が通る）。<code>harness_check.sh</code> の <code>BP02</code> が <code>WARN</code> でなく、BSD の date でも日付を読める（<code>CR-45</code> の試験）。公式原則の件数を散文に固定する行を検査が止める（<code>CR-46</code> の試験）。<code>CR-81</code> の規則が各 skill から消える（grep で 0 件）。issue/anthropic-05 の完了条件（3 つの OS で結果が一致）を満たす。commit の作者のアドレスを commit の前に確かめて止める hook の試験が通る（<code>CR-168</code>）。ループの設計の観点が登録簿にあり、設計する側と審査する側の skill から引かれている（<code>CR-179</code>。利用者の指定でこの工程に置いた。2026-12-17 に済み）。"
+              "対象名の gate（端末ローカルの対象の名前が公開側に出るのを push の時に止める検査）が push の時に働く（hook の試験が通る。2026-12-06 に済み）。<code>CR-118</code>（その gate の漏れの側の残り）の 3 件の合格の条件を満たす（文書ファイルの辞書の読み違い・移植の契約・hook の改行コード）。skill のレビューの gate が担当分の skill を見る（<code>CR-91</code> の試験が通る）。<code>harness_check.sh</code> の <code>BP02</code>（公式原則のキャッシュの鮮度の検査）が <code>WARN</code> でなく、BSD の date でも日付を読める（<code>CR-45</code> の試験）。公式原則の件数を散文に固定する行を検査が止める（<code>CR-46</code> の試験）。<code>CR-81</code>（レビューの不合格を回数で打ち切る規則をなくす課題。終えた）の規則が各 skill から消える（grep で 0 件）。issue/anthropic-05（公式ソースの更新を、どのレビューの経路でも同じに扱う票）の完了条件（3 つの OS で結果が一致）を満たす。commit の作者のアドレスを commit の前に確かめて止める hook の試験が通る（<code>CR-168</code>）。ループの設計の観点が登録簿にあり、設計する側と審査する側の skill から引かれている（<code>CR-179</code>。利用者の指定でこの工程に置いた。2026-12-17 に済み）。"
             ],
             [
               "2",
               "他の作業の前提の設計と、<code>P1</code> の課題を片づける（規則の再利用の設計、他のリポジトリの監査とセットアップの入口、基準の統一・ルール変更のレビュー・行動評価）",
-              "<code>CR-92</code> の設計が別エージェントのゲートを通る。clone した直後に全体の監査を実行でき、対象側に原則ごとの課題と改善計画のファイルができる。<code>P1</code> の課題がすべて done になる"
+              "<code>CR-92</code>（規則を作業の場面で選んで再利用する仕組み）の設計が別エージェントのゲートを通る。clone した直後に全体の監査を実行でき、対象側に原則ごとの課題と改善計画のファイルができる。<code>P1</code> の課題がすべて done になる"
             ],
             [
               "3",
-              "review-gate の観点の基準をそろえる",
-              "review-gate の観点で N/A の按分をしなくなる（profile ごとの観点の組が criteria にある）。基準の数値が 1 か所にある（<code>check_skill_review_consistency.py</code> が exit 0）"
+              "review-gate（工程ごとに別のエージェントが審査する skill）の観点の基準をそろえる",
+              "review-gate の観点で、当てはまらない観点を N/A にして点を按分しなくなる（対象の種類〈profile〉ごとの観点の組が criteria にある）。基準の数値が 1 か所にある（<code>check_skill_review_consistency.py</code> が exit 0）"
             ],
             [
               "4",
               "カタログを共通の形にし、文書の観点を整える",
-              "登録簿の <code>migrating_allowlist</code> が空になり、<code>best_practices_catalog.py check</code> が exit 0。あわせて、ベストプラクティスの参照と運用の改善（<code>CR-143</code>〜<code>CR-152</code>・<code>CR-155</code>・<code>CR-156</code>）の合格の条件を満たす（節『ベストプラクティスの参照と運用の改善』）"
+              "登録簿の <code>migrating_allowlist</code>（共通の形への移行が済んでいないカタログの一覧）が空になり、<code>best_practices_catalog.py check</code> が exit 0。あわせて、ベストプラクティスの参照と運用の改善（<code>CR-143</code>〜<code>CR-152</code>・<code>CR-155</code>・<code>CR-156</code>）の合格の条件を満たす（節『ベストプラクティスの参照と運用の改善』）"
             ],
             [
               "5",
@@ -130,7 +146,7 @@
             [
               "7",
               "一般のソフトウェア工学の出典を取り込む",
-              "取り込んだ領域ごとに <code>check --sources-dir</code> が exit 0。余裕がある時に 1 回に 1 領域ずつ行い、終わりは定めない"
+              "取り込んだ領域ごとに <code>check --sources-dir</code>（引用が出典の本文にあるかの照合）が exit 0。余裕がある時に 1 回に 1 領域ずつ行い、終わりは定めない"
             ]
           ]
         }
@@ -142,7 +158,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "順位は、この表が正本。台帳の <code>plan_rank</code> と issue/ の票の順位の行は、この表の写しである。"
+          "html": "順位は、この表が正本。台帳の <code>plan_rank</code> と issue/ の票の順位の行は、この表の写しである。列「状態」は未着手（まだ始めていない）・進行中（始めて、今進めている）・保留（始めたが止めて、何かを待っている）のどれかで、進行中と保留の課題にはページ上部に課題ごとのタブがある。列「正本の docs」は、その課題を説明する docs/ の下のページへのリンクで、まだ決まっていない進行中・保留の課題には「まだ無い（置き場を確かめ中）」と書き、正本の docs の無い未着手の課題は空けている。「担当」は節「担当」の範囲の名前、「先にやる課題」は終わるまで着手しない課題（ただし利用者の直接の依頼で順位を待たずに着手した課題は、先にやる課題が終わる前に進行中・保留になっていることがある）、「関係」はそれ以外のつながりである。"
         },
         {
           "type": "table",
@@ -153,6 +169,8 @@
             "優先度",
             "工程",
             "担当",
+            "状態",
+            "正本の docs",
             "先にやる課題",
             "関係"
           ],
@@ -164,6 +182,8 @@
               "<code>P1</code>",
               "1",
               "<code>docs</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-186</code>・<code>CR-185</code>・<code>CR-109</code>"
             ],
@@ -174,6 +194,8 @@
               "<code>P1</code>",
               "1",
               "<code>rules</code> + <code>docs</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-185</code>・<code>CR-183</code>・<code>CR-77</code>"
             ],
@@ -184,6 +206,8 @@
               "<code>P1</code>",
               "1",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
@@ -194,6 +218,8 @@
               "<code>P1</code>",
               "1",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-74</code>・<code>CR-119</code>"
             ],
@@ -204,6 +230,8 @@
               "<code>P1</code>",
               "1",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-74</code>・<code>CR-67</code>・<code>CR-72</code>・<code>CR-73</code>"
             ],
@@ -214,6 +242,8 @@
               "<code>P1</code>",
               "1",
               "<code>未割当</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               ""
             ],
@@ -224,6 +254,8 @@
               "<code>P3</code>",
               "1",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-160</code>"
             ],
@@ -234,6 +266,8 @@
               "<code>P1</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-81</code>・<code>CR-173</code>"
             ],
@@ -244,6 +278,8 @@
               "<code>P1</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "<code>CR-180</code>",
               "<code>CR-179</code>・<code>CR-180</code>・<code>CR-182</code>"
             ],
@@ -254,6 +290,8 @@
               "<code>P1</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "<code>CR-186</code>",
               "<code>CR-173</code>・<code>CR-183</code>・<code>CR-77</code>"
             ],
@@ -264,6 +302,8 @@
               "<code>P2</code>",
               "1",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "<code>CR-34</code>",
               ""
             ],
@@ -274,6 +314,8 @@
               "<code>P2</code>",
               "1",
               "<code>未割当</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-48</code>・<code>CR-71</code>（同じ harness-compliance-audit。台帳の note どおり同時に直す）・issue/anthropic-05"
             ],
@@ -284,6 +326,8 @@
               "<code>P2</code>",
               "1",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-45</code>・<code>CR-71</code>"
             ],
@@ -294,6 +338,8 @@
               "<code>P3</code>",
               "1",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-45</code>・<code>CR-48</code>"
             ],
@@ -304,6 +350,8 @@
               "<code>P2</code>",
               "1",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
             ],
@@ -314,6 +362,8 @@
               "<code>P3</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-74</code>・<code>CR-118</code>"
             ],
@@ -324,6 +374,8 @@
               "<code>P2</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-94</code>・<code>CR-91</code>・<code>CR-95</code>・<code>CR-143</code>"
             ],
@@ -334,6 +386,8 @@
               "<code>P3</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-91</code>・<code>CR-102</code>"
             ],
@@ -344,6 +398,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-78</code>・<code>CR-82</code>・<code>CR-74</code> がこの設計に合わせる"
             ],
@@ -354,6 +410,8 @@
               "<code>P2</code>",
               "2",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-72</code>〜<code>CR-74</code> の詳しい計画の置き場をこの決定で決める（台帳の note）"
             ],
@@ -364,6 +422,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "issue/anthropic-08 の先行課題"
             ],
@@ -374,6 +434,8 @@
               "<code>P2</code>",
               "2",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "issue/anthropic-03",
               "<code>CR-72</code> が再開の形（manifest）を使う"
             ],
@@ -384,6 +446,8 @@
               "<code>P2</code>",
               "2",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-34</code> から分けた・<code>CR-72</code> の監査の手順で行う"
             ],
@@ -394,6 +458,8 @@
               "<code>P1</code>",
               "2",
               "<code>docs</code> + <code>rules</code>",
+              "未着手",
+              "",
               "<code>CR-34</code>・<code>CR-77</code>",
               "issue/anthropic-08"
             ],
@@ -404,6 +470,8 @@
               "<code>P1</code>",
               "2",
               "<code>rules</code>",
+              "未着手",
+              "",
               "<code>CR-72</code>",
               ""
             ],
@@ -414,6 +482,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "<code>CR-72</code>・<code>CR-73</code>",
               "<code>CR-80</code>・<code>CR-118</code>・<code>CR-119</code>"
             ],
@@ -424,6 +494,8 @@
               "<code>P1</code>",
               "2",
               "<code>rules</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-41</code>・<code>CR-05</code>"
             ],
@@ -434,6 +506,8 @@
               "<code>P1</code>",
               "2",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-44</code>"
             ],
@@ -444,6 +518,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-47</code>・<code>CR-52</code>"
             ],
@@ -454,6 +530,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-68</code>"
             ],
@@ -464,6 +542,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "issue/anthropic-03",
               "<code>CR-37</code>"
             ],
@@ -474,6 +554,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-27</code>・<code>CR-28</code>"
             ],
@@ -484,6 +566,8 @@
               "<code>P2</code>",
               "2",
               "<code>docs</code> + <code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-44</code>・<code>CR-72</code>"
             ],
@@ -494,6 +578,8 @@
               "<code>P2</code>",
               "2",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "agent-harness-bootstrap の <code>P1</code> 群（<code>CR-44</code>・<code>CR-54</code>・<code>CR-47</code>・<code>CR-52</code>）と再レビューをまとめる"
             ],
@@ -504,6 +590,8 @@
               "<code>P2</code>",
               "2",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-44</code>・<code>CR-54</code>（台帳の note: <code>P1</code> 群の再レビューに間に合えば一緒に直す）"
             ],
@@ -514,6 +602,8 @@
               "<code>P2</code>",
               "2",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "agent-harness-bootstrap の <code>P1</code> 群と再レビューをまとめる"
             ],
@@ -524,6 +614,8 @@
               "<code>P2</code>",
               "2",
               "<code>docs</code> + <code>rules</code>",
+              "未着手",
+              "",
               "<code>CR-72</code>・<code>CR-73</code>・<code>CR-75</code>",
               "<code>CR-74</code>（feedback の段も流れに入る）"
             ],
@@ -534,6 +626,8 @@
               "<code>P2</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-70</code>"
             ],
@@ -544,6 +638,8 @@
               "<code>P2</code>",
               "3",
               "<code>rules</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-83</code>"
             ],
@@ -554,6 +650,8 @@
               "<code>P2</code>",
               "3",
               "<code>rules</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "issue/anthropic-02・<code>CR-02</code>"
             ],
@@ -564,6 +662,8 @@
               "<code>P3</code>",
               "3",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-91</code>"
             ],
@@ -574,6 +674,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-69</code>"
             ],
@@ -584,6 +686,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-113</code>"
             ],
@@ -594,6 +698,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-112</code>"
             ],
@@ -604,6 +710,8 @@
               "<code>P3</code>",
               "3",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-41</code>"
             ],
@@ -614,6 +722,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -624,6 +734,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -634,6 +746,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -644,6 +758,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -654,6 +770,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -664,6 +782,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -674,6 +794,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -684,6 +806,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -694,6 +818,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -704,6 +830,8 @@
               "<code>P3</code>",
               "3",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-163</code>"
             ],
@@ -714,6 +842,8 @@
               "<code>P3</code>",
               "3",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-166</code>"
             ],
@@ -724,6 +854,8 @@
               "<code>P3</code>",
               "3",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-172</code>・<code>CR-176</code>"
             ],
@@ -734,6 +866,8 @@
               "<code>P3</code>",
               "3",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-179</code>"
             ],
@@ -744,6 +878,8 @@
               "<code>P3</code>",
               "3",
               "<code>rules</code> + <code>skill:agent-harness-bootstrap</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-102</code>・<code>CR-178</code>"
             ],
@@ -754,6 +890,8 @@
               "<code>P3</code>",
               "3",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-180</code>・<code>CR-181</code>"
             ],
@@ -764,6 +902,8 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "<code>CR-34</code>",
               "<code>CR-78</code>・<code>CR-92</code>"
             ],
@@ -774,6 +914,8 @@
               "<code>P2</code>",
               "4",
               "<code>未割当</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-78</code>"
             ],
@@ -784,6 +926,8 @@
               "<code>P2</code>",
               "4",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-100</code>・<code>CR-72</code>・<code>CR-34</code>・issue/anthropic-09"
             ],
@@ -794,6 +938,8 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>",
               "<code>CR-82</code>・<code>CR-143</code>・<code>CR-146</code>"
             ],
@@ -804,6 +950,8 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-45</code>・issue/anthropic-05・<code>CR-143</code>"
             ],
@@ -814,6 +962,8 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code> + <code>rules</code> + <code>skill:stop-ai-slop-jp</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-147</code>・<code>CR-156</code>・<code>CR-82</code>"
             ],
@@ -824,6 +974,8 @@
               "<code>P2</code>",
               "4",
               "<code>workflows</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>・<code>CR-145</code>・<code>CR-155</code>",
               "<code>CR-107</code>・<code>CR-85</code>・<code>CR-64</code>・<code>CR-149</code>・<code>CR-156</code>"
             ],
@@ -834,6 +986,8 @@
               "<code>P2</code>",
               "4",
               "<code>skill:review-changes</code> + <code>skill:review-gate</code> + <code>workflows</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>",
               "<code>CR-82</code>・<code>CR-56</code>・<code>CR-70</code>・<code>CR-83</code>・<code>CR-59</code>・issue/anthropic-02・<code>CR-149</code>"
             ],
@@ -844,6 +998,8 @@
               "<code>P2</code>",
               "4",
               "<code>rules</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>・<code>CR-147</code>",
               "<code>CR-101</code>・issue/anthropic-02・<code>CR-148</code>"
             ],
@@ -854,6 +1010,8 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code> + <code>skill:review-gate</code> + <code>workflows</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "<code>CR-147</code>",
               "<code>CR-107</code>・<code>CR-149</code>・<code>CR-123</code>〜<code>CR-137</code>"
             ],
@@ -864,6 +1022,8 @@
               "<code>P2</code>",
               "4",
               "<code>skill:readable-tech-docs</code> + <code>skill:select-slop-viewpoints</code> + <code>skill:slide-japanese-review</code>",
+              "未着手",
+              "",
               "<code>CR-155</code>・<code>CR-149</code>",
               "<code>CR-147</code>・<code>CR-92</code>"
             ],
@@ -874,6 +1034,8 @@
               "<code>P3</code>",
               "4",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-81</code>・issue/anthropic-09"
             ],
@@ -884,6 +1046,8 @@
               "<code>P3</code>",
               "4",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-114</code>"
             ],
@@ -894,6 +1058,8 @@
               "<code>P3</code>",
               "4",
               "<code>catalog</code> + <code>rules</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-146</code>"
             ],
@@ -904,6 +1070,8 @@
               "<code>P3</code>",
               "5",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "issue/anthropic-04・<code>CR-12</code>・<code>CR-39</code>"
             ],
@@ -914,6 +1082,8 @@
               "<code>P2</code>",
               "5",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-37</code>・<code>CR-39</code>"
             ],
@@ -924,6 +1094,8 @@
               "<code>P3</code>",
               "5",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-37</code>・<code>CR-12</code>"
             ],
@@ -934,6 +1106,8 @@
               "<code>P3</code>",
               "5",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "issue/anthropic-06・<code>CR-28</code>"
             ],
@@ -944,6 +1118,8 @@
               "<code>P3</code>",
               "5",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-27</code>"
             ],
@@ -954,6 +1130,8 @@
               "<code>P2</code>",
               "5",
               "<code>未割当</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "issue/anthropic-04・06",
               ""
             ],
@@ -964,6 +1142,8 @@
               "<code>P2</code>",
               "5",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "issue/anthropic-02・03・04・05・06・07・08",
               "<code>CR-77</code>"
             ],
@@ -974,6 +1154,8 @@
               "<code>P2</code>",
               "5",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-97</code>・<code>CR-138</code>・<code>CR-160</code>"
             ],
@@ -984,6 +1166,8 @@
               "<code>P3</code>",
               "6",
               "<code>skill:agent-harness-bootstrap</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-41</code>・<code>CR-44</code>"
             ],
@@ -994,6 +1178,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-77</code>"
             ],
@@ -1004,6 +1190,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               ""
             ],
@@ -1014,6 +1202,8 @@
               "<code>P2</code>",
               "6",
               "<code>rules</code> + <code>workflows</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-68</code>"
             ],
@@ -1024,6 +1214,8 @@
               "<code>P2</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               ""
             ],
@@ -1034,6 +1226,8 @@
               "<code>P2</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-68</code>・<code>CR-11</code>・<code>CR-29</code>"
             ],
@@ -1044,6 +1238,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-02</code>"
             ],
@@ -1054,6 +1250,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-02</code>"
             ],
@@ -1064,6 +1262,8 @@
               "<code>P2</code>",
               "6",
               "<code>workflows</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-59</code>"
             ],
@@ -1074,6 +1274,8 @@
               "<code>P2</code>",
               "6",
               "<code>docs</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-58</code>"
             ],
@@ -1084,6 +1286,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-78</code>"
             ],
@@ -1094,6 +1298,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               ""
             ],
@@ -1104,6 +1310,8 @@
               "<code>P2</code>",
               "6",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               ""
             ],
@@ -1114,6 +1322,8 @@
               "<code>P2</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-91</code>・<code>CR-77</code>"
             ],
@@ -1124,6 +1334,8 @@
               "<code>P3</code>",
               "6",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-70</code>"
             ],
@@ -1134,6 +1346,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-91</code>"
             ],
@@ -1144,6 +1358,8 @@
               "<code>P3</code>",
               "6",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-81</code> の段 3 から分けた・<code>CR-104</code>・<code>CR-46</code>"
             ],
@@ -1154,6 +1370,8 @@
               "<code>P2</code>",
               "6",
               "<code>docs</code> + <code>targets:T1</code> + <code>targets:T2</code> + <code>workflows</code>",
+              "進行中",
+              "<a href=\"docs-portal-kit.html\">docs の型キット</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>",
               "",
               "<code>CR-102</code>（端末ローカルの対象への反映）・<code>CR-79</code>・<code>CR-77</code>"
             ],
@@ -1164,6 +1382,8 @@
               "<code>P2</code>",
               "6",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-156</code>"
             ],
@@ -1174,6 +1394,8 @@
               "<code>P3</code>",
               "6",
               "<code>docs</code>",
+              "未着手",
+              "<a href=\"article-html-kit.html\">記事の生成キット</a>",
               "",
               "<code>CR-106</code>"
             ],
@@ -1184,6 +1406,8 @@
               "<code>P3</code>",
               "6",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-102</code>"
             ],
@@ -1194,6 +1418,8 @@
               "<code>P3</code>",
               "6",
               "<code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-102</code>"
             ],
@@ -1204,6 +1430,8 @@
               "<code>P3</code>",
               "6",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               ""
             ],
@@ -1214,6 +1442,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1224,6 +1454,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1234,6 +1466,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-147</code>",
               "<code>CR-82</code> の tdd-practices の移し替え"
             ],
@@ -1244,6 +1478,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1254,6 +1490,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1264,6 +1502,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-147</code>",
               "<code>CR-82</code>・<code>CR-72</code>"
             ],
@@ -1274,6 +1514,8 @@
               "<code>P3</code>",
               "7",
               "<code>docs</code> + <code>workflows</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-81</code>"
             ],
@@ -1284,6 +1526,8 @@
               "<code>P2</code>",
               "7",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-81</code> の段 2b から分けた・<code>CR-58</code>"
             ],
@@ -1294,6 +1538,8 @@
               "<code>P2</code>",
               "7",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-102</code> で起きた・<code>CR-91</code>"
             ],
@@ -1304,6 +1550,8 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
+              "未着手",
+              "",
               "<code>CR-92</code>",
               "<code>CR-34</code> から分けた"
             ],
@@ -1314,6 +1562,8 @@
               "<code>P3</code>",
               "7",
               "<code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
@@ -1324,6 +1574,8 @@
               "<code>P3</code>",
               "7",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               ""
             ],
@@ -1334,6 +1586,8 @@
               "<code>P2</code>",
               "7",
               "<code>docs</code> + <code>rules</code>",
+              "進行中",
+              "<a href=\"design-philosophy.html\">このプロンプト集の設計思想</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>",
               "",
               "<code>CR-106</code>"
             ],
@@ -1344,6 +1598,8 @@
               "<code>P3</code>",
               "7",
               "<code>docs</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-109</code>・<code>CR-106</code>"
             ],
@@ -1354,6 +1610,8 @@
               "<code>P2</code>",
               "7",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-78</code>"
             ],
@@ -1364,6 +1622,8 @@
               "<code>P3</code>",
               "7",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-78</code>"
             ],
@@ -1374,6 +1634,8 @@
               "<code>P3</code>",
               "7",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-78</code>"
             ],
@@ -1384,6 +1646,8 @@
               "<code>P2</code>",
               "7",
               "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-78</code>"
             ],
@@ -1394,6 +1658,8 @@
               "<code>P3</code>",
               "7",
               "<code>docs</code> + <code>rules</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-111</code>・<code>CR-110</code>"
             ],
@@ -1404,6 +1670,8 @@
               "<code>P3</code>",
               "7",
               "<code>未割当</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-102</code>・<code>CR-99</code>"
             ],
@@ -1414,6 +1682,8 @@
               "<code>P2</code>",
               "7",
               "<code>catalog</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "保留",
+              "まだ無い（置き場を確かめ中）",
               "",
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
@@ -1424,6 +1694,8 @@
               "<code>P2</code>",
               "7",
               "<code>catalog</code> + <code>targets:T1</code> + <code>targets:T2</code>",
+              "進行中",
+              "まだ無い（置き場を確かめ中）",
               "<code>CR-164</code>",
               "<code>CR-162</code>"
             ],
@@ -1434,6 +1706,8 @@
               "<code>P3</code>",
               "7",
               "<code>skill:issue-lifecycle-tracking</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-186</code>・<code>CR-77</code>"
             ],
@@ -1444,6 +1718,8 @@
               "<code>P3</code>",
               "7",
               "<code>skill:readable-tech-docs</code>",
+              "未着手",
+              "",
               "",
               "<code>CR-172</code>・<code>CR-156</code>"
             ]
@@ -1451,7 +1727,7 @@
         },
         {
           "type": "p",
-          "html": "issue/anthropic-01 は完了済みなので、順位を付けない。"
+          "html": "issue/anthropic-01（公式原則を項目別の <code>JSON</code> に分け、レビューで参照する票）は完了済みなので、順位を付けない。"
         }
       ]
     },
@@ -1461,7 +1737,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "順位表の「担当」は人ではなく、その課題が変えるファイルの範囲の名前。担当が重ならず、先にやる課題が全部終わっている課題どうしは、別のエージェントが同時に進めてよい。選び方と渡し方の手順は issue-lifecycle-tracking skill の <code>references/parallel-work.md</code>。同時に選べるのは工程 1 の課題だけ。"
+          "html": "順位表の「担当」は人ではなく、その課題が変えるファイルの範囲の名前。担当が重ならず、先にやる課題が全部終わっている課題どうしは、別のエージェントが同時に進めてよい。選び方と渡し方の手順は issue-lifecycle-tracking skill の <code>references/parallel-work.md</code> にある。同時に選べるのは工程 1（外部への漏れ・鮮度・並走の問題を塞ぐ工程）の課題だけ。"
         },
         {
           "type": "table",
@@ -1492,7 +1768,7 @@
             ],
             [
               "<code>targets:T1</code>・<code>targets:T2</code>",
-              "端末ローカルの対象での作業（対象ごと）"
+              "端末ローカルの対象（この端末にだけ登録した、監査と展開の対象の別のリポジトリ）での作業（対象ごと）"
             ],
             [
               "<code>未割当</code>",
@@ -1506,15 +1782,19 @@
         },
         {
           "type": "p",
-          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code> に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code> の受け持ち。"
+          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code>（区切りごとに自分が変えたパスだけを commit・push し、別の session の未 commit の変更を混ぜない決まり）に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code>（台帳と discovery-log の書き込みに排他が無い問題）の受け持ち。"
         },
         {
           "type": "p",
-          "html": "終えた課題の対象への反映（<code>KH-0021</code>）は、組の中では起点のエージェントが対象ごとに 1 つずつ行う。受け手は反映の記録に「組の反映は起点が順に行う」と理由を書く。"
+          "html": "終えた課題の対象への反映（<code>KH-0021</code>。課題を終えた時と skill・hook を変えた時に、端末ローカルの対象へ同じ改善を入れて記録する決まり）は、組の中では起点のエージェントが対象ごとに 1 つずつ行う。受け手は反映の記録に「組の反映は起点が順に行う」と理由を書く。"
         },
         {
           "type": "p",
           "html": "今の担当の値は、課題の本文に書かれたパスから機械で当てたもの（本文にパスが無い課題は <code>未割当</code>）。着手する前に、その課題の計画で担当を確かめて直す。"
+        },
+        {
+          "type": "p",
+          "html": "順位表の「状態」の列は、着手の印（<code>parallel-work.md</code> でいう claim。どのエージェントが課題を取ったかを示す印で、今は置いていない）ではなく、並行の組を選ぶ判定には使わない。組は、担当と先にやる課題で選ぶ。"
         }
       ]
     },
@@ -1524,7 +1804,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "2026-12-08 に、定義ファイルで集めたベストプラクティスを、作る側とレビューする側が同じものを引けているか、レビューが使えているか、統一した規則で回っているかを別エージェントが読み取り専用で監査した。判定は、作る側とレビューする側の共有が『一部』、レビューでの活用が『一部』、統一した規則での運用が『いいえ』だった。見つけた 16 件を、新しい課題 10 件（<code>CR-143</code>〜<code>CR-152</code>）と、既存の <code>CR-82</code>・<code>CR-92</code> の note、issue/anthropic-09 の範囲に振り分けた。同じ日に、日本語の基準（stop-ai-slop-jp の japanese-writing、71 項目）を確かめ直し、前回の監査が見ていなかった 2 件（<code>CR-155</code>・<code>CR-156</code>）を足した。"
+          "html": "この節は、工程 4 の中心になる、集めたベストプラクティスの使い方を直す課題の進め方である。2026-12-08 に、定義ファイルで集めたベストプラクティスを、作る側とレビューする側が同じものを引けているか、レビューが使えているか、統一した規則で回っているかを別エージェントが読み取り専用で監査した。判定は、作る側とレビューする側の共有が『一部』、レビューでの活用が『一部』、統一した規則での運用が『いいえ』だった。見つけた 16 件を、新しい課題 10 件（<code>CR-143</code>〜<code>CR-152</code>）と、既存の <code>CR-82</code>（既存のカタログを共通の形に移す）・<code>CR-92</code>（規則を場面で選んで再利用する仕組みの設計）の note、issue/anthropic-09（原則の編集から影響の確認までの保守の手順を 1 つにする票）の範囲に振り分けた。同じ日に、日本語の基準（stop-ai-slop-jp の japanese-writing、71 項目）を確かめ直し、前回の監査が見ていなかった 2 件（<code>CR-155</code>・<code>CR-156</code>）を足した。"
         },
         {
           "type": "p",
@@ -1533,8 +1813,8 @@
         {
           "type": "ol",
           "items": [
-            "段 A（先にやる課題が無い）: <code>CR-143</code>（commit の前の hook）→ <code>CR-144</code>（公式原則の届かない 28 件）。hook を先にするのは、以後の直しが壊れたカタログを入れないようにするためである。",
-            "段 B（<code>CR-92</code> の設計ゲートの後）: <code>CR-145</code>・<code>CR-146</code>・<code>CR-147</code> のうち <code>best_practices_catalog.py</code> と <code>catalog.schema.json</code> を変える部分は、『守る決まり』のとおり <code>CR-92</code> の段 (b) の実装の 1 回にまとめ（<code>CR-92</code> の合格の条件に足した）、各課題の残り（データの直し・移行の 1 本目・登録）はその後にこの順で行う。日本語の基準の <code>CR-155</code>（並行の項目の組を、読み手と資料の種類ごとの観点の組にするなどの整理）は <code>CR-92</code> に依存しないが、<code>CR-147</code> が残りの 27 項目を採点の対応表に割り振る前に終える。続けて review-gate を変える <code>CR-148</code>（テストの観点の結線）と <code>CR-149</code>（全観点に根拠の番号）を並べ、review-gate の再レビューを 1 回にまとめる。その後に <code>CR-156</code>（日本語を扱うほかの skill の観点に日本語の基準の項目の番号を入れる。根拠の欄は <code>CR-149</code> が作る）を行う。",
+            "段 A（先にやる課題が無い）: <code>CR-143</code>（カタログの検査を commit の前の hook に入れる。終えた）→ <code>CR-144</code>（公式原則のうち、監査の区分で届かない 28 件を、区分・観点・適用外のどれかに振る）。hook を先にするのは、以後の直しが壊れたカタログを入れないようにするためである。",
+            "段 B（<code>CR-92</code> の設計ゲートの後）: <code>CR-145</code>（移行中のカタログにも最小の共通の検査を当てる）・<code>CR-146</code>（出典の取得日と期限の欄をそろえ、期限切れで止まる検査にする）・<code>CR-147</code>（観点が引く番号の実在と、集めた項目が使われているかの検査）のうち <code>best_practices_catalog.py</code> と <code>catalog.schema.json</code> を変える部分は、節『守る決まりと、ぶつかる所』のとおり（この 2 つのファイルは 1 回の実装でまとめて変える）、<code>CR-92</code> の段 (b)（設計ゲートの後の実装の回）の 1 回にまとめ（<code>CR-92</code> の合格の条件に足した）、各課題の残り（データの直し・移行の 1 本目・登録）はその後にこの順で行う。日本語の基準の <code>CR-155</code>（並行の項目の組を、読み手と資料の種類ごとの観点の組にするなどの整理）は <code>CR-92</code> に依存しないが、<code>CR-147</code> が残りの 27 項目を採点の対応表に割り振る前に終える。続けて review-gate を変える <code>CR-148</code>（テストの観点の結線）と <code>CR-149</code>（全観点に根拠の番号）を並べ、review-gate の再レビューを 1 回にまとめる。その後に <code>CR-156</code>（日本語を扱うほかの skill の観点に日本語の基準の項目の番号を入れる。根拠の欄は <code>CR-149</code> が作る）を行う。",
             "段 C（優先度 <code>P3</code>）: <code>CR-150</code>（利用先の一覧）・<code>CR-151</code>（引用の照合の厳格な選択肢）・<code>CR-152</code>（登録簿の外の出典）。<code>CR-151</code>・<code>CR-152</code> の検査の部分も <code>CR-92</code> の段 (b) にまとめる。そのあと <code>CR-82</code> の移行の残りを進める。<code>CR-85</code>〜<code>CR-90</code>（一般の出典の取り込み）は、<code>CR-147</code> で使い道を決めてから行う。"
           ]
         },
@@ -1549,12 +1829,16 @@
       "heading": "守る決まりと、ぶつかる所",
       "blocks": [
         {
+          "type": "p",
+          "html": "この計画と課題を直す時に守る、リポジトリ全体の決まりと、課題どうしが同じファイルを変えてぶつかる所。"
+        },
+        {
           "type": "ul",
           "items": [
-            "アップロードポリシー（<code>CLAUDE.md</code>）: この計画と課題には、企業名・製品名・顧客名・端末の絶対パスを書かない。パスはリポジトリのルートからの相対パスで書く。",
-            "skill を変える課題は、変えた skill ごとに別エージェントの review-skill を通してから完了にする（<code>AGENTS.md</code>）。<code>CLAUDE.md</code> を変える課題は、harness-compliance-audit を通す。",
+            "アップロードポリシー（<code>CLAUDE.md</code>）: このリポジトリは公開されているので、この計画と課題には、企業名・製品名・顧客名・端末の絶対パスを書かない。パスはリポジトリのルートからの相対パスで書く。",
+            "skill を変える課題は、変えた skill ごとに別エージェントの review-skill（skill を採点する skill）を通してから完了にする（<code>AGENTS.md</code>）。<code>CLAUDE.md</code> を変える課題は、harness-compliance-audit（変えたファイルを公式のベストプラクティスに照らす監査）を通す。",
             "<code>compliance-status.json</code> は複数の session が同時に書き換える。課題を足す時は、書き込む直前に読み直して小さく追記し、ファイル全体を古い内容で書き戻さない。",
-            "<code>.claude/skills/_shared/best-practices/catalog.schema.json</code> と <code>best_practices_catalog.py</code> は、<code>CR-92</code> の実装の 1 回にまとめて変える。<code>CR-85</code>〜<code>CR-90</code> はスキーマを変えないので、その後に行う。"
+            "<code>.claude/skills/_shared/best-practices/catalog.schema.json</code> と <code>best_practices_catalog.py</code> は、<code>CR-92</code>（規則を場面で選んで再利用する仕組み）の実装の 1 回にまとめて変える。<code>CR-85</code>〜<code>CR-90</code>（一般の出典の取り込み）はスキーマを変えないので、その後に行う。"
           ]
         }
       ]
@@ -1564,14 +1848,848 @@
       "heading": "この計画の更新",
       "blocks": [
         {
+          "type": "p",
+          "html": "この節は、順位表とタブを直す時の決まりの要約である。決まりの正本は <code>CLAUDE.md</code> の <code>KH-0016</code>（長期計画は 1 つだけにし、表と各課題の順位の写しと状態の列を同じ変更で直す決まり）。決まりを直す時は <code>KH-0016</code> を直し、同じ変更でこの節と、<a href=\"guide.html\">docs の歩き方と管理の決まり</a> の順位表に 1 行足す時の手順を合わせる。"
+        },
+        {
           "type": "ul",
           "items": [
             "課題を足した時は、この表に行を足して順位を決め、その課題に <code>plan</code> と <code>plan_rank</code> を書く。順位を入れ替えた時は、ずれた課題の <code>plan_rank</code> もすべて直す。",
-            "行を足す時は、節「担当」の決め方で担当の列も書く（空欄にしない。決まらなければ <code>未割当</code>）。",
-            "課題が終わったら、表から行を消し、残りの順位を詰める。",
+            "行を足す時は、節「担当」の決め方で担当の列も書く（空欄にしない。決まらなければ <code>未割当</code>）。状態と正本の docs の列にも値を入れ（未着手で正本の docs が無ければ空）、進行中・保留ならその課題のタブも足す。",
+            "課題が終わったら、表から行を消し、残りの順位を詰める。その課題のタブも消す。",
             "工程を 1 つ終えるたびに、順位の決め方に照らして表を見直す。",
             "作業を 1 つ終えるたびに、その作業で足した課題ごとに、足した時の位置（順位の決め方で決めた位置）のままでよいかを、issue-lifecycle-tracking skill の「作業の完了時に、長期計画と新しい issue の位置を見直す」の基準で見直す。この表での当て方: 他の課題を止めているもの → 止めている課題の直前、運用の前提（commit・push・hook・この表の検査）を壊しているもの → 工程 1 の先頭、表や台帳の状態が実物とずれている・共通の試験が落ちたままのもの → 工程 1 の末尾、どれにも当たらないもの → 足した時の位置のまま。動かしたら <code>plan_rank</code> を直し、当たった基準を台帳の note に書く。作業の結果でこの表が実態とずれた時（終えた課題の行が残る・依存や工程の記述が変わった）も直す。完了報告には、足した課題ごとに見直しの結果を 1 行で書く（足していなければ「起票なし」）。利用者の判断を待つ課題は自分で上げず、上げるかを完了報告で聞く。",
-            "この表と台帳の <code>plan_rank</code> が食い違っていないかは、まだ機械では確かめていない（照合の script を作るかは <code>CR-77</code> で決める）。"
+            "この表と台帳の <code>plan_rank</code> が食い違っていないかは、まだ機械では確かめていない（照合の script を作るかは、課題の置き場を 1 つに寄せる <code>CR-77</code> で決める）。"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "状態の値"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "値",
+            "意味",
+            "タブ"
+          ],
+          "rows": [
+            [
+              "未着手",
+              "まだ始めていない（計画・設計・試験・実装の最初の成果物が無い）",
+              "作らない"
+            ],
+            [
+              "進行中",
+              "始めて、今進めている",
+              "作る"
+            ],
+            [
+              "保留",
+              "始めたが、利用者の指示・判断や、他の課題・session を待って止めている",
+              "作る（進行中から変わった時は残す）"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "終えた課題は状態の値にせず、行ごと消す。"
+        },
+        {
+          "type": "h3",
+          "text": "状態を書く時点と書く人"
+        },
+        {
+          "type": "p",
+          "html": "状態を書くのは、その課題を進める session である。次の時点で、同じ変更の中で状態の列・タブ・日付を直し、台帳の note に始めた・止めた記録を足すのと同じ commit で行う。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "時点",
+            "状態の列",
+            "タブ",
+            "タブの日付"
+          ],
+          "rows": [
+            [
+              "始めた（その課題の計画・設計・試験・実装の最初の成果物を作った）",
+              "未着手 → 進行中",
+              "足す",
+              "その日"
+            ],
+            [
+              "止めた・待つことにした（利用者の指示・判断待ち、他の課題や session の待ち）",
+              "進行中 → 保留",
+              "残す",
+              "その日"
+            ],
+            [
+              "再開した",
+              "保留 → 進行中",
+              "残す",
+              "その日"
+            ],
+            [
+              "終えた",
+              "行を消し、残りの順位を詰める",
+              "消す",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "正本の docs の列の決め方"
+        },
+        {
+          "type": "p",
+          "html": "リンクにするのは、次の 2 つを両方満たす時だけにする。人が「説明されているか」を判断せず、grep で決まる形にしている。複数ある時は「・」で並べる。"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "ページが許可リストにある。許可リストは、仕組みの正本になり得る次の 7 ページ: architecture-doc-kit・article-html-kit・design-philosophy・docs-portal-kit・guide・setup-guide・slide-creation-kit。一覧・記録・長期計画自身のページ（skills-index・changelog・glossary-review・roadmap）は、仕組みを説明する正本ではないので入れない。リストを変える時は、計画を直して別のエージェントの審査を受ける。",
+            "課題の finding（何が問題か）・acceptance（合格の条件）・note（進み具合のメモ）、票では本文が、そのページを <code>docs/pages/&lt;名前&gt;.json</code> か <code>docs/&lt;名前&gt;.html</code> か <code>&lt;名前&gt;.html</code> の形で名指ししている。接頭辞の無い <code>&lt;名前&gt;.json</code> と、他のリポジトリを指すパスは数えない。<code>#sec-…</code> は、名指しに節の id がある時だけ付ける。"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "リンクにならない行は、進行中・保留なら <code>まだ無い（置き場を確かめ中）</code>（正本の docs がまだ無く、置き場を確かめている意味）、未着手なら空にする。<code>人向けの docs を作らない課題（エージェント向けの文書だけ）</code> は、<code>CR-187</code> の後の段で作る実装と docs の対応表でエージェント向けの文書だけと決めた課題にだけ使い、今は使わない。対応表ができた時に、未着手を含む全行へこの決め方を当て直し、<code>置き場を確かめ中</code> を 0 件にする。"
+        },
+        {
+          "type": "h3",
+          "text": "課題のタブの形"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "並びはタブを足した順にする。順位の順には並べ直さない（順位は動くので、タブに順位の写しを持たない）。",
+            "id と label: 台帳の課題は id <code>issue-cr-&lt;番号&gt;</code>・label <code>CR-&lt;番号&gt;</code>、票は id <code>issue-&lt;票の名前&gt;</code>（例 <code>issue-anthropic-03</code>）・label <code>anthropic-03</code>。",
+            "節は 1 つで、id は <code>&lt;タブの id&gt;-s</code>、見出しは「この課題の要約」。",
+            "中身は 3 行だけで、新しい文を足さない。1 行目は「正本の docs: 」の後ろに、順位表の同じ課題の「正本の docs」のセルと同じ文字列を置く。2 行目は「状態: 進行中（か保留）　日付: <code>YYYY-MM-DD</code>」で、日付は状態を書いた日。3 行目は順位表の「内容」のセルの写し。",
+            "順位表の「内容」か「正本の docs」のセルを直した時は、同じ変更でタブの 3 行目か 1 行目も直す。"
+          ]
+        },
+        {
+          "type": "h3",
+          "text": "棚卸しの時の確かめと限界"
+        },
+        {
+          "type": "p",
+          "html": "状態の列とタブのずれを常に見る機械の検査は、まだ無い（<code>CR-187</code> の後の段で作る）。それまでは、<code>issue_tracker.py triage</code> で台帳の課題を棚卸しする時（作業中に気づいた別件を振り分ける時と、起票で課題が増えた時）に、次の 2 つを行う。"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "形の確かめ（人が見る）: 全行のセルが 10 個で、状態の列が 3 つの値のどれかか。進行中・保留の行とタブが 1 対 1 か。タブの 1 行目・2 行目・3 行目が、それぞれ「正本の docs」・状態・「内容」の列と同じか。「正本の docs」の列が上の決め方（許可リストと名指し。名指しの語を grep で引く）に合うか。リンクが開け、<code>#sec-…</code> の先があるか。",
+            "人の確かめ: 状態が進行中・保留の各行について、台帳の note の一番新しい作業の記録の日付と、タブの日付を比べる。note の方が新しく、その記録が状態を変えるもの（止めた・再開した）なら、状態を直す。"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "限界: 棚卸しと棚卸しの間に、session が「止めた」を書かずに去った行は、次の棚卸しまで古い状態のまま残る。読み手は、タブの日付で状態の鮮度を判断する。"
+        },
+        {
+          "type": "p",
+          "html": "状態の列は、着手の印（issue-lifecycle-tracking skill の <code>references/parallel-work.md</code> でいう claim。どのエージェントが課題を取ったかを示す印）ではなく、並行して進める課題の組を選ぶ判定には使わない。"
+        }
+      ]
+    }
+  ],
+  "extra_tabs": [
+    {
+      "id": "issue-cr-187",
+      "label": "CR-187",
+      "sections": [
+        {
+          "id": "issue-cr-187-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "実装と docs の対応表（正本のデータ）と、反映済み・未反映の一覧と、変更の commit の検査を作る。長期計画から実行の段階ごとに関連 docs へ相対パスでリンクし、各段階の進捗はリンク先の docs で確かめる。docs の入口の一番上に長期計画へのリンクを置く。このリポジトリと端末ローカルの対象 2 つに当て、対象で決まった形をこのリポジトリへ戻す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-186",
+      "label": "CR-186",
+      "sections": [
+        {
+          "id": "issue-cr-186-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "各課題に関連する課題の一覧と長期計画のパスを書き、長期計画を docs の下の決まった 1 つのファイルにまとめる。Job-Automate と端末ローカルの対象 2 つで、起票だけでなく反映まで行う"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-173",
+      "label": "CR-173",
+      "sections": [
+        {
+          "id": "issue-cr-173-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-16"
+            },
+            {
+              "type": "p",
+              "html": "並走する session の push を 1 本の経路にまとめる skill（自分の commit だけを作業ツリーに触らずに載せ直して 1 本ずつ送る道具・作者の記録・作業の終わりの hook）を作り、端末ローカルの対象へ配る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-118",
+      "label": "CR-118",
+      "sections": [
+        {
+          "id": "issue-cr-118-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-11"
+            },
+            {
+              "type": "p",
+              "html": "local-targets の gate の漏れの側の残り（文書ファイルの辞書の読み違い・移植の契約が gate の有効を見ない・hook の改行コード）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-102",
+      "label": "CR-102",
+      "sections": [
+        {
+          "id": "issue-cr-102-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-14"
+            },
+            {
+              "type": "p",
+              "html": "改善を端末ローカルの対象へ反映する決まり（<code>KH-0021</code>）と、記録の無い終了を止める検査。段 1 は検査、段 2 は対象ごとの反映の計画と実施"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-91",
+      "label": "CR-91",
+      "sections": [
+        {
+          "id": "issue-cr-91-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-05"
+            },
+            {
+              "type": "p",
+              "html": "skill のレビューの gate を担当分の skill に絞る（<code>CR-84</code> を統合）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-180",
+      "label": "CR-180",
+      "sections": [
+        {
+          "id": "issue-cr-180-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "審査の不合格を直す周回を、回数でなく「直さずに残すと出る害」で決める"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-183",
+      "label": "CR-183",
+      "sections": [
+        {
+          "id": "issue-cr-183-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "ループ設計の観点（<code>CR-179</code>）と、審査の不合格を回数で止めない決まり（<code>CR-180</code>）を、端末ローカルの対象 2 つへ展開する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-185",
+      "label": "CR-185",
+      "sections": [
+        {
+          "id": "issue-cr-185-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "長期計画に担当（エージェントの役割）を付け、作業が重ならない課題を別のエージェントに並行して進めさせる手順と課題の管理を作り、端末ローカルの対象 2 つへ展開する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-45",
+      "label": "CR-45",
+      "sections": [
+        {
+          "id": "issue-cr-45-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "<code>BP02</code> の日付の読み取りを、BSD の date でも動くようにする"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-92",
+      "label": "CR-92",
+      "sections": [
+        {
+          "id": "issue-cr-92-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-10"
+            },
+            {
+              "type": "p",
+              "html": "規則を場面で選んで再利用する仕組みの設計（実装は設計ゲートの後）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-anthropic-03",
+      "label": "anthropic-03",
+      "sections": [
+        {
+          "id": "issue-anthropic-03-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-26"
+            },
+            {
+              "type": "p",
+              "html": "公式原則の変更を、既存のレビュー記録に反映する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-74",
+      "label": "CR-74",
+      "sections": [
+        {
+          "id": "issue-cr-74-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-06"
+            },
+            {
+              "type": "p",
+              "html": "移植先の担当者からの feedback を受けて観点を直すループ（受け取る形・振り分けの手順・実践由来の観点の層・再監査の周期と指標）。対象名の gate（push の時の照合）の部分は 2026-12-06 に終え、残りの指摘は <code>CR-118</code>・<code>CR-119</code> へ移した"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-44",
+      "label": "CR-44",
+      "sections": [
+        {
+          "id": "issue-cr-44-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-17"
+            },
+            {
+              "type": "p",
+              "html": "移植の契約を、移植先の配置の規則に合わせて判定できるようにする"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-anthropic-02",
+      "label": "anthropic-02",
+      "sections": [
+        {
+          "id": "issue-anthropic-02-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-26"
+            },
+            {
+              "type": "p",
+              "html": "レビューの経路ごとに食い違う基準を統一する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-anthropic-04",
+      "label": "anthropic-04",
+      "sections": [
+        {
+          "id": "issue-anthropic-04-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-25"
+            },
+            {
+              "type": "p",
+              "html": "ルールの変更にも使える独立レビュー"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-anthropic-06",
+      "label": "anthropic-06",
+      "sections": [
+        {
+          "id": "issue-anthropic-06-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-11-26"
+            },
+            {
+              "type": "p",
+              "html": "改善の前後を行動で比べる評価"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-70",
+      "label": "CR-70",
+      "sections": [
+        {
+          "id": "issue-cr-70-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-28"
+            },
+            {
+              "type": "p",
+              "html": "review-gate の設計の観点を、対象の種類（profile）に合わせる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-68",
+      "label": "CR-68",
+      "sections": [
+        {
+          "id": "issue-cr-68-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-28"
+            },
+            {
+              "type": "p",
+              "html": "tool・skill の数と description の基準の統一を、各 skill に反映する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-82",
+      "label": "CR-82",
+      "sections": [
+        {
+          "id": "issue-cr-82-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-28"
+            },
+            {
+              "type": "p",
+              "html": "既存カタログを共通の形に移す。順番は tdd-practices → chatbot-operation → slide → doc-practices（<code>CR-78</code> の後）→ anthropic-principles（<code>CR-34</code> の後に 1 回だけ）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-79",
+      "label": "CR-79",
+      "sections": [
+        {
+          "id": "issue-cr-79-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-29"
+            },
+            {
+              "type": "p",
+              "html": "文書の見せ方の型（入口の index とタブ）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-157",
+      "label": "CR-157",
+      "sections": [
+        {
+          "id": "issue-cr-157-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-09"
+            },
+            {
+              "type": "p",
+              "html": "実装のレビュー（工程の審査の実装・変更のレビュー・実装の総合レビュー）に、最小の構成を目指す観点を、集めた項目（incremental-design）の番号を根拠にして持たせる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-anthropic-07",
+      "label": "anthropic-07",
+      "sections": [
+        {
+          "id": "issue-anthropic-07-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-11-25"
+            },
+            {
+              "type": "p",
+              "html": "常に読み込む指示と、用途別の手順を見直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-167",
+      "label": "CR-167",
+      "sections": [
+        {
+          "id": "issue-cr-167-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-11"
+            },
+            {
+              "type": "p",
+              "html": "引継ぎ資料を固定の 8 見出しにし、会話の履歴を持たない読み手が資料だけで再開できるかを確かめる冷読の手順を作り、端末ローカルの対象へ反映する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-106",
+      "label": "CR-106",
+      "sections": [
+        {
+          "id": "issue-cr-106-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"docs-portal-kit.html\">docs の型キット</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-05"
+            },
+            {
+              "type": "p",
+              "html": "docs を入口の index.html で一元管理する（分野と読む順・入口に無い文書と古い文書の候補の検査・作る前に探して登録する決まり）。このリポジトリの docs で試す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-165",
+      "label": "CR-165",
+      "sections": [
+        {
+          "id": "issue-cr-165-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-10"
+            },
+            {
+              "type": "p",
+              "html": "ブログ記事を書くノウハウ（字数の目安と記事の分け方・段落の書き方・事実と所感の帰属など）を readable-tech-docs に入れ、本文の字数を数えるスクリプトを作る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-109",
+      "label": "CR-109",
+      "sections": [
+        {
+          "id": "issue-cr-109-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html\">このプロンプト集の設計思想</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-06"
+            },
+            {
+              "type": "p",
+              "html": "文書の作成と整理のベストプラクティスの skill への還元の漏れ（high 2・medium 11・low 15）を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-164",
+      "label": "CR-164",
+      "sections": [
+        {
+          "id": "issue-cr-164-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-11"
+            },
+            {
+              "type": "p",
+              "html": "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-170",
+      "label": "CR-170",
+      "sections": [
+        {
+          "id": "issue-cr-170-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-14"
+            },
+            {
+              "type": "p",
+              "html": "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る"
+            }
           ]
         }
       ]
