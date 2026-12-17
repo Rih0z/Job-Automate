@@ -152,6 +152,7 @@
             "内容",
             "優先度",
             "工程",
+            "担当",
             "先にやる課題",
             "関係"
           ],
@@ -162,6 +163,7 @@
               "並走する session の push を 1 本の経路にまとめる skill（自分の commit だけを作業ツリーに触らずに載せ直して 1 本ずつ送る道具・作者の記録・作業の終わりの hook）を作り、端末ローカルの対象へ配る",
               "<code>P1</code>",
               "1",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
@@ -171,6 +173,7 @@
               "local-targets の gate の漏れの側の残り（文書ファイルの辞書の読み違い・移植の契約が gate の有効を見ない・hook の改行コード）",
               "<code>P1</code>",
               "1",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-74</code>・<code>CR-119</code>"
             ],
@@ -180,6 +183,7 @@
               "改善を端末ローカルの対象へ反映する決まり（<code>KH-0021</code>）と、記録の無い終了を止める検査。段 1 は検査、段 2 は対象ごとの反映の計画と実施",
               "<code>P1</code>",
               "1",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-74</code>・<code>CR-67</code>・<code>CR-72</code>・<code>CR-73</code>"
             ],
@@ -189,6 +193,7 @@
               "skill のレビューの gate を担当分の skill に絞る（<code>CR-84</code> を統合）",
               "<code>P1</code>",
               "1",
+              "<code>未割当</code>",
               "",
               ""
             ],
@@ -198,6 +203,7 @@
               "commit の作者に会社のアドレスを使わない決まりを、commit の前に確かめて止める hook にする",
               "<code>P3</code>",
               "1",
+              "<code>rules</code>",
               "",
               "<code>CR-160</code>"
             ],
@@ -207,6 +213,7 @@
               "審査の不合格を直す周回を、回数でなく「直さずに残すと出る害」で決める",
               "<code>P1</code>",
               "1",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-81</code>・<code>CR-173</code>"
             ],
@@ -216,6 +223,7 @@
               "ループ設計の観点（<code>CR-179</code>）と、審査の不合格を回数で止めない決まり（<code>CR-180</code>）を、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
               "1",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "<code>CR-180</code>",
               "<code>CR-179</code>・<code>CR-180</code>・<code>CR-182</code>"
             ],
@@ -225,6 +233,7 @@
               "長期計画に担当（エージェントの役割）を付け、作業が重ならない課題を別のエージェントに並行して進めさせる手順と課題の管理を作り、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
               "1",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-173</code>・<code>CR-183</code>・<code>CR-77</code>"
             ],
@@ -234,6 +243,7 @@
               "公式原則の件数を散文に固定する行を、機械で止める",
               "<code>P2</code>",
               "1",
+              "<code>未割当</code>",
               "<code>CR-34</code>",
               ""
             ],
@@ -243,6 +253,7 @@
               "<code>BP02</code> の日付の読み取りを、BSD の date でも動くようにする",
               "<code>P2</code>",
               "1",
+              "<code>未割当</code>",
               "",
               "<code>CR-48</code>・<code>CR-71</code>（同じ harness-compliance-audit。台帳の note どおり同時に直す）・issue/anthropic-05"
             ],
@@ -252,6 +263,7 @@
               "harness-compliance-audit の起票の指示と、道具の制限の食い違い",
               "<code>P2</code>",
               "1",
+              "<code>未割当</code>",
               "",
               "<code>CR-45</code>・<code>CR-71</code>"
             ],
@@ -261,6 +273,7 @@
               "harness_check.sh の文字数の数え方と、回帰試験を直す（harness-compliance-audit）",
               "<code>P3</code>",
               "1",
+              "<code>未割当</code>",
               "",
               "<code>CR-45</code>・<code>CR-48</code>"
             ],
@@ -270,6 +283,7 @@
               "公式ソースの更新を、どのレビュー経路でも同じに扱う",
               "<code>P2</code>",
               "1",
+              "<code>未割当</code>",
               "",
               "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
             ],
@@ -279,6 +293,7 @@
               "local-targets の gate の止めすぎ・その他の残り（文書ファイルの stream・chained の判定・呼び先の書き方・別のリポジトリへの push・mask・時間切れ）。<code>P3</code> なので工程 1 の終わりを待たせない",
               "<code>P3</code>",
               "1",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-74</code>・<code>CR-118</code>"
             ],
@@ -288,6 +303,7 @@
               "負荷の高い時に hook が時間切れで中断され、gate を評価しないまま commit・push が通る・編集の記録が落ちる",
               "<code>P2</code>",
               "1",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-94</code>・<code>CR-91</code>・<code>CR-95</code>・<code>CR-143</code>"
             ],
@@ -297,6 +313,7 @@
               "skill のレビューの hook が別のリポジトリへの <code>git -C</code> の commit を本リポジトリの状態で止める",
               "<code>P3</code>",
               "1",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-91</code>・<code>CR-102</code>"
             ],
@@ -306,6 +323,7 @@
               "規則を場面で選んで再利用する仕組みの設計（実装は設計ゲートの後）",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-78</code>・<code>CR-82</code>・<code>CR-74</code> がこの設計に合わせる"
             ],
@@ -315,6 +333,7 @@
               "課題の置き場（issue/ と台帳）を 1 つに寄せる",
               "<code>P2</code>",
               "2",
+              "<code>rules</code>",
               "",
               "<code>CR-72</code>〜<code>CR-74</code> の詳しい計画の置き場をこの決定で決める（台帳の note）"
             ],
@@ -324,6 +343,7 @@
               "公式原則の変更を、既存のレビュー記録に反映する",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "issue/anthropic-08 の先行課題"
             ],
@@ -333,6 +353,7 @@
               "一括監査を中断から再開し、改善の前後を比べる",
               "<code>P2</code>",
               "2",
+              "<code>未割当</code>",
               "issue/anthropic-03",
               "<code>CR-72</code> が再開の形（manifest）を使う"
             ],
@@ -342,6 +363,7 @@
               "2026-12-01 に新設した公式の 24 原則の、このリポジトリでの採用状況を評価し、観点への組み込みを決める",
               "<code>P2</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-34</code> から分けた・<code>CR-72</code> の監査の手順で行う"
             ],
@@ -351,6 +373,7 @@
               "clone した直後に、対象全体を公式原則ごとに監査する入口",
               "<code>P1</code>",
               "2",
+              "<code>docs</code> + <code>rules</code>",
               "<code>CR-34</code>・<code>CR-77</code>",
               "issue/anthropic-08"
             ],
@@ -360,6 +383,7 @@
               "監査の結果を、対象側に原則ごとの課題と改善計画として残す",
               "<code>P1</code>",
               "2",
+              "<code>rules</code>",
               "<code>CR-72</code>",
               ""
             ],
@@ -369,6 +393,7 @@
               "移植先の担当者からの feedback を受けて観点を直すループ（受け取る形・振り分けの手順・実践由来の観点の層・再監査の周期と指標）。対象名の gate（push の時の照合）の部分は 2026-12-06 に終え、残りの指摘は <code>CR-118</code>・<code>CR-119</code> へ移した",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "<code>CR-72</code>・<code>CR-73</code>",
               "<code>CR-80</code>・<code>CR-118</code>・<code>CR-119</code>"
             ],
@@ -378,6 +403,7 @@
               "移植の契約を、移植先の配置の規則に合わせて判定できるようにする",
               "<code>P1</code>",
               "2",
+              "<code>rules</code>",
               "",
               "<code>CR-41</code>・<code>CR-05</code>"
             ],
@@ -387,6 +413,7 @@
               "モデル選択の方針の移植の判定を直す",
               "<code>P1</code>",
               "2",
+              "<code>rules</code>",
               "",
               "<code>CR-44</code>"
             ],
@@ -396,6 +423,7 @@
               "rubric の判定で、opt-out の記録の扱いを直す（<code>CR-47</code>・<code>CR-52</code> と同時に直して、再レビューを 1 回で済ませる）",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-47</code>・<code>CR-52</code>"
             ],
@@ -405,6 +433,7 @@
               "レビューの経路ごとに食い違う基準を統一する",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-68</code>"
             ],
@@ -414,6 +443,7 @@
               "ルールの変更にも使える独立レビュー",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-37</code>"
             ],
@@ -423,6 +453,7 @@
               "改善の前後を行動で比べる評価",
               "<code>P1</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-27</code>・<code>CR-28</code>"
             ],
@@ -432,6 +463,7 @@
               "clone の置き場の名前を自由にする（<code>C12</code> の契約に触れる）",
               "<code>P2</code>",
               "2",
+              "<code>docs</code> + <code>rules</code>",
               "",
               "<code>CR-44</code>・<code>CR-72</code>"
             ],
@@ -441,6 +473,7 @@
               "採用セットを書き出す時点を、文書の間でそろえる（agent-harness-bootstrap）",
               "<code>P2</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "agent-harness-bootstrap の <code>P1</code> 群（<code>CR-44</code>・<code>CR-54</code>・<code>CR-47</code>・<code>CR-52</code>）と再レビューをまとめる"
             ],
@@ -450,6 +483,7 @@
               "handoff の closed の判定を、状態ディレクトリの深さに合わせる",
               "<code>P2</code>",
               "2",
+              "<code>未割当</code>",
               "",
               "<code>CR-44</code>・<code>CR-54</code>（台帳の note: <code>P1</code> 群の再レビューに間に合えば一緒に直す）"
             ],
@@ -459,6 +493,7 @@
               "session の台帳の残りの課題",
               "<code>P2</code>",
               "2",
+              "<code>rules</code>",
               "",
               "agent-harness-bootstrap の <code>P1</code> 群と再レビューをまとめる"
             ],
@@ -468,6 +503,7 @@
               "<code>README</code>・docs に、監査から始まる移植の流れを書く",
               "<code>P2</code>",
               "2",
+              "<code>docs</code> + <code>rules</code>",
               "<code>CR-72</code>・<code>CR-73</code>・<code>CR-75</code>",
               "<code>CR-74</code>（feedback の段も流れに入る）"
             ],
@@ -477,6 +513,7 @@
               "review-gate の設計の観点で、何を 1 つの振る舞いと数えるかを決める",
               "<code>P2</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-70</code>"
             ],
@@ -486,6 +523,7 @@
               "review-gate の設計の観点を、対象の種類（profile）に合わせる",
               "<code>P2</code>",
               "3",
+              "<code>rules</code>",
               "",
               "<code>CR-83</code>"
             ],
@@ -495,6 +533,7 @@
               "tool・skill の数と description の基準の統一を、各 skill に反映する",
               "<code>P2</code>",
               "3",
+              "<code>rules</code>",
               "",
               "issue/anthropic-02・<code>CR-02</code>"
             ],
@@ -504,6 +543,7 @@
               "手順 B の候補: review-skill/scripts/skill_review_githook.py・.claude/hooks/test_skill_review_githook.py・.githooks/ を外すか残すかを決める",
               "<code>P3</code>",
               "3",
+              "<code>rules</code>",
               "",
               "<code>CR-107</code>・<code>CR-91</code>"
             ],
@@ -513,6 +553,7 @@
               "手順 B の候補: skill multi-tenant-template-injector を外すか残すかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-69</code>"
             ],
@@ -522,6 +563,7 @@
               "手順 B の候補: skill blind-eval-harness を外すか残すかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-113</code>"
             ],
@@ -531,6 +573,7 @@
               "手順 B の候補: skill staged-investigation-workflow を外すか残すかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-112</code>"
             ],
@@ -540,6 +583,7 @@
               "手順 B の候補: skill model-cost-optimization-routing を外すか残すかを決める",
               "<code>P3</code>",
               "3",
+              "<code>rules</code>",
               "",
               "<code>CR-107</code>・<code>CR-41</code>"
             ],
@@ -549,6 +593,7 @@
               "手順 B の統合の候補: テストを先に書く開発の 3 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -558,6 +603,7 @@
               "手順 B の統合の候補: skill の公式準拠の審査の 4 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -567,6 +613,7 @@
               "手順 B の統合の候補: 日本語の文体の点検の 3 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -576,6 +623,7 @@
               "手順 B の統合の候補: スライドの作成・採点の 2 系統 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -585,6 +633,7 @@
               "手順 B の統合の候補: ニュース調査の 3 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -594,6 +643,7 @@
               "手順 B の統合の候補: 企画の採点の 4 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -603,6 +653,7 @@
               "手順 B の統合の候補: 画面のデザインの 2 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -612,6 +663,7 @@
               "手順 B の統合の候補: 調査の確定前検査の 2 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -621,6 +673,7 @@
               "手順 B の統合の候補: サーバーの 2 本 をどうするかを決める",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
@@ -630,6 +683,7 @@
               "architecture-diagram-docs の手順 8-3 の読み手の起動に残る軽い指摘 6 件（記録の出力先の path・環境変数・一時ディレクトリの置き場所・shell の前提・allowed-tools の注記・空白）を直す",
               "<code>P3</code>",
               "3",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-163</code>"
             ],
@@ -639,6 +693,7 @@
               "readable-tech-docs と stop-ai-slop-jp の写しが移植先に無い skill・登録簿・検査を無条件に名指す所と、移植元の決まりの番号の目印が移植先の台帳の番号と衝突しうる所を直す",
               "<code>P3</code>",
               "3",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-166</code>"
             ],
@@ -648,6 +703,7 @@
               "skill の試験を端末ローカルの対象へ写す時の可搬性（対象の試験の置き場の決まりを確かめる段が移植の手順に無い、別 process の試験が skill フォルダの実物の設定を読む）",
               "<code>P3</code>",
               "3",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-172</code>・<code>CR-176</code>"
             ],
@@ -657,6 +713,7 @@
               "<code>CR-179</code> の review-skill で残った中・軽の指摘（依頼文に指摘を絞る文が無い・移植の注記の依存の欠け・表記のゆれ・評価のシナリオの欠け）を直す",
               "<code>P3</code>",
               "3",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-179</code>"
             ],
@@ -666,6 +723,7 @@
               "端末ローカルの対象の 1 つの選択記録を移植元の台帳に合わせ、移植の契約の検査の違反 40 件（前からある物）を 0 にするか理由を残す",
               "<code>P3</code>",
               "3",
+              "<code>rules</code> + <code>skill:agent-harness-bootstrap</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-102</code>・<code>CR-178</code>"
             ],
@@ -675,6 +733,7 @@
               "<code>review-gate</code> の観点と依頼文の改善（計画の膨らみ・解く表記の実データの記録・重大な観点の漏れの保留・形式の書き方の境界）",
               "<code>P3</code>",
               "3",
+              "<code>未割当</code>",
               "",
               "<code>CR-180</code>・<code>CR-181</code>"
             ],
@@ -684,6 +743,7 @@
               "既存カタログを共通の形に移す。順番は tdd-practices → chatbot-operation → slide → doc-practices（<code>CR-78</code> の後）→ anthropic-principles（<code>CR-34</code> の後に 1 回だけ）",
               "<code>P2</code>",
               "4",
+              "<code>catalog</code>",
               "<code>CR-34</code>",
               "<code>CR-78</code>・<code>CR-92</code>"
             ],
@@ -693,6 +753,7 @@
               "文書の見せ方の型（入口の index とタブ）",
               "<code>P2</code>",
               "4",
+              "<code>未割当</code>",
               "",
               "<code>CR-78</code>"
             ],
@@ -702,6 +763,7 @@
               "公式原則のうち監査の区分で届かない 28 件を、区分・観点・適用外のどれかに振る",
               "<code>P2</code>",
               "4",
+              "<code>rules</code>",
               "",
               "<code>CR-100</code>・<code>CR-72</code>・<code>CR-34</code>・issue/anthropic-09"
             ],
@@ -711,6 +773,7 @@
               "移行中のカタログにも最小の共通検査を当て、移行中のカタログへの追加の扱いを決め、移行の 1 本目を終える",
               "<code>P2</code>",
               "4",
+              "<code>catalog</code>",
               "<code>CR-92</code>",
               "<code>CR-82</code>・<code>CR-143</code>・<code>CR-146</code>"
             ],
@@ -720,6 +783,7 @@
               "出典の取得日・期限の欄をそろえ、期限切れで止まる検査にする（Anthropic のカタログの読み込みは issue/anthropic-05）",
               "<code>P2</code>",
               "4",
+              "<code>catalog</code>",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-45</code>・issue/anthropic-05・<code>CR-143</code>"
             ],
@@ -729,6 +793,7 @@
               "日本語の基準 71 項目の中身の重なりを点検し、重なる項目をまとめるか書き分ける（採点の対応表に割り振る前に）",
               "<code>P2</code>",
               "4",
+              "<code>catalog</code> + <code>rules</code> + <code>skill:stop-ai-slop-jp</code>",
               "",
               "<code>CR-147</code>・<code>CR-156</code>・<code>CR-82</code>"
             ],
@@ -738,6 +803,7 @@
               "観点が引く番号 の実在と、集めた項目が使われているかの検査（使われないカタログ・作る側だけの項目・対応表に無い項目）",
               "<code>P2</code>",
               "4",
+              "<code>workflows</code>",
               "<code>CR-92</code>・<code>CR-145</code>・<code>CR-155</code>",
               "<code>CR-107</code>・<code>CR-85</code>・<code>CR-64</code>・<code>CR-149</code>・<code>CR-156</code>"
             ],
@@ -747,6 +813,7 @@
               "テストの書き方の観点（tdd-practices）を review-gate の観点とレビュアーへ結び、必須の食い違いを必須に上げる側で解消する",
               "<code>P2</code>",
               "4",
+              "<code>skill:review-changes</code> + <code>skill:review-gate</code> + <code>workflows</code>",
               "<code>CR-92</code>",
               "<code>CR-82</code>・<code>CR-56</code>・<code>CR-70</code>・<code>CR-83</code>・<code>CR-59</code>・issue/anthropic-02・<code>CR-149</code>"
             ],
@@ -756,6 +823,7 @@
               "観点の定義 の全観点に根拠の番号 か運用判断の明示を持たせる",
               "<code>P2</code>",
               "4",
+              "<code>rules</code>",
               "<code>CR-92</code>・<code>CR-147</code>",
               "<code>CR-101</code>・issue/anthropic-02・<code>CR-148</code>"
             ],
@@ -765,6 +833,7 @@
               "実装のレビュー（工程の審査の実装・変更のレビュー・実装の総合レビュー）に、最小の構成を目指す観点を、集めた項目（incremental-design）の番号を根拠にして持たせる",
               "<code>P2</code>",
               "4",
+              "<code>catalog</code> + <code>skill:review-gate</code> + <code>workflows</code>",
               "<code>CR-147</code>",
               "<code>CR-107</code>・<code>CR-149</code>・<code>CR-123</code>〜<code>CR-137</code>"
             ],
@@ -774,6 +843,7 @@
               "日本語を扱うほかの skill（スライドの日本語・技術文書・観点の選択）の観点に、日本語の基準の項目の番号を根拠として持たせる",
               "<code>P2</code>",
               "4",
+              "<code>skill:readable-tech-docs</code> + <code>skill:select-slop-viewpoints</code> + <code>skill:slide-japanese-review</code>",
               "<code>CR-155</code>・<code>CR-149</code>",
               "<code>CR-147</code>・<code>CR-92</code>"
             ],
@@ -783,6 +853,7 @@
               "review-conflict-policy.json の利用先の一覧の欠けを直し、手書きの一覧と実参照を照合する",
               "<code>P3</code>",
               "4",
+              "<code>rules</code>",
               "",
               "<code>CR-81</code>・issue/anthropic-09"
             ],
@@ -792,6 +863,7 @@
               "出典の本文が無い時に引用の照合を飛ばして合格にしない厳格な選択肢",
               "<code>P3</code>",
               "4",
+              "<code>catalog</code>",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-114</code>"
             ],
@@ -801,6 +873,7 @@
               "出典を持つのに登録簿の外にある 定義ファイル を登録し、全体を探す検査を足す",
               "<code>P3</code>",
               "4",
+              "<code>catalog</code> + <code>rules</code>",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-146</code>"
             ],
@@ -810,6 +883,7 @@
               "skill 以外の harness ファイルにレビュー記録と検査を持たせる",
               "<code>P3</code>",
               "5",
+              "<code>rules</code>",
               "",
               "issue/anthropic-04・<code>CR-12</code>・<code>CR-39</code>"
             ],
@@ -819,6 +893,7 @@
               "工程の順序（設計 → テスト → 実装）を機械で確かめる",
               "<code>P2</code>",
               "5",
+              "<code>未割当</code>",
               "",
               "<code>CR-37</code>・<code>CR-39</code>"
             ],
@@ -828,6 +903,7 @@
               "レビュー結果を自動で保存する",
               "<code>P3</code>",
               "5",
+              "<code>未割当</code>",
               "",
               "<code>CR-37</code>・<code>CR-12</code>"
             ],
@@ -837,6 +913,7 @@
               "skill ごとの評価のシナリオと、skill 無しとの比較",
               "<code>P3</code>",
               "5",
+              "<code>未割当</code>",
               "",
               "issue/anthropic-06・<code>CR-28</code>"
             ],
@@ -846,6 +923,7 @@
               "モデルごとの試験の記録",
               "<code>P3</code>",
               "5",
+              "<code>未割当</code>",
               "",
               "<code>CR-27</code>"
             ],
@@ -855,6 +933,7 @@
               "常に読み込む指示と、用途別の手順を見直す",
               "<code>P2</code>",
               "5",
+              "<code>未割当</code>",
               "",
               ""
             ],
@@ -864,6 +943,7 @@
               "原則の編集から影響の確認までの保守の手順を 1 つにする",
               "<code>P2</code>",
               "5",
+              "<code>未割当</code>",
               "issue/anthropic-02・03・04・05・06・07・08",
               "<code>CR-77</code>"
             ],
@@ -873,6 +953,7 @@
               "引継ぎ資料を固定の 8 見出しにし、会話の履歴を持たない読み手が資料だけで再開できるかを確かめる冷読の手順を作り、端末ローカルの対象へ反映する",
               "<code>P2</code>",
               "5",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-97</code>・<code>CR-138</code>・<code>CR-160</code>"
             ],
@@ -882,6 +963,7 @@
               "provenance.json の大きさを減らす",
               "<code>P3</code>",
               "6",
+              "<code>skill:agent-harness-bootstrap</code>",
               "",
               "<code>CR-41</code>・<code>CR-44</code>"
             ],
@@ -891,6 +973,7 @@
               "issue_tracker.py の出力の形をそろえる",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-77</code>"
             ],
@@ -900,6 +983,7 @@
               "消した <code>CR</code> の番号を使い回さない",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               ""
             ],
@@ -909,6 +993,7 @@
               "全 skill の再レビューで残った medium の指摘を直す",
               "<code>P2</code>",
               "6",
+              "<code>rules</code> + <code>workflows</code>",
               "",
               "<code>CR-68</code>"
             ],
@@ -918,6 +1003,7 @@
               "review-skill の試験が macOS で落ちる",
               "<code>P2</code>",
               "6",
+              "<code>未割当</code>",
               "",
               ""
             ],
@@ -927,6 +1013,7 @@
               "description の長さを、統一した基準に合わせる",
               "<code>P2</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-68</code>・<code>CR-11</code>・<code>CR-29</code>"
             ],
@@ -936,6 +1023,7 @@
               "frontmatter の山括弧のプレースホルダを直す",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-02</code>"
             ],
@@ -945,6 +1033,7 @@
               "<code>SKILL.md</code> の本文の日付の注記を <code>CHANGELOG</code> に寄せる",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-02</code>"
             ],
@@ -954,6 +1043,7 @@
               "three-agent-tdd-workflow を test-first-development に合わせる",
               "<code>P2</code>",
               "6",
+              "<code>workflows</code>",
               "",
               "<code>CR-59</code>"
             ],
@@ -963,6 +1053,7 @@
               "test-first-development の low の指摘を直す",
               "<code>P2</code>",
               "6",
+              "<code>docs</code>",
               "",
               "<code>CR-58</code>"
             ],
@@ -972,6 +1063,7 @@
               "仕様書の構成図の観点を、図の skill の正本に合わせる",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-78</code>"
             ],
@@ -981,6 +1073,7 @@
               "図の <code>HTML</code> の検査を commit 前の hook に入れる",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               ""
             ],
@@ -990,6 +1083,7 @@
               "home の claude-md skill の旧い handoff の規約を直す",
               "<code>P2</code>",
               "6",
+              "<code>rules</code>",
               "",
               ""
             ],
@@ -999,6 +1093,7 @@
               "課題台帳と discovery-log の書き込みに排他が無い（並行の session が追記を消しうる）",
               "<code>P2</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-91</code>・<code>CR-77</code>"
             ],
@@ -1008,6 +1103,7 @@
               "review-gate の設計の観点に、gate の閉じ方（fail-closed / fail-open）を問う観点が無い",
               "<code>P3</code>",
               "6",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-70</code>"
             ],
@@ -1017,6 +1113,7 @@
               "子プロセスを起動する試験が遅い（hook が動いている疑い）",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-91</code>"
             ],
@@ -1026,6 +1123,7 @@
               "provenance-check.sh が壊れた選択記録で落ちる件と、template.md の公式の行数を直す",
               "<code>P3</code>",
               "6",
+              "<code>未割当</code>",
               "",
               "<code>CR-81</code> の段 3 から分けた・<code>CR-104</code>・<code>CR-46</code>"
             ],
@@ -1035,6 +1133,7 @@
               "docs を入口の index.html で一元管理する（分野と読む順・入口に無い文書と古い文書の候補の検査・作る前に探して登録する決まり）。このリポジトリの docs で試す",
               "<code>P2</code>",
               "6",
+              "<code>docs</code> + <code>targets:T1</code> + <code>targets:T2</code> + <code>workflows</code>",
               "",
               "<code>CR-102</code>（端末ローカルの対象への反映）・<code>CR-79</code>・<code>CR-77</code>"
             ],
@@ -1044,6 +1143,7 @@
               "ブログ記事を書くノウハウ（字数の目安と記事の分け方・段落の書き方・事実と所感の帰属など）を readable-tech-docs に入れ、本文の字数を数えるスクリプトを作る",
               "<code>P2</code>",
               "6",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-156</code>"
             ],
@@ -1053,6 +1153,7 @@
               "由来台帳の <code>article-html-kit</code> とキットの文書に、記事の台帳の関門が使う隣の skill への依存と新しい関門を書く",
               "<code>P3</code>",
               "6",
+              "<code>docs</code>",
               "",
               "<code>CR-106</code>"
             ],
@@ -1062,6 +1163,7 @@
               "端末ローカルの対象で先に進んだ skill（docs-portal-html・progress-report-format）の改善のうち汎用のものを、このリポジトリへ戻す",
               "<code>P3</code>",
               "6",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-102</code>"
             ],
@@ -1071,6 +1173,7 @@
               "minimal-first-development 1.3.0 の節 C に残る軽い指摘 6 件（閾値・レビューの範囲・最小の版が無い時・書き先・description・節の順）を直す",
               "<code>P3</code>",
               "6",
+              "<code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-102</code>"
             ],
@@ -1080,6 +1183,7 @@
               "文書の整理の検査を手で実行すると、端末の既定の文字コードでは日本語の報告の行を出せずに落ちる所を直す",
               "<code>P3</code>",
               "6",
+              "<code>rules</code>",
               "",
               ""
             ],
@@ -1089,6 +1193,7 @@
               "コードレビュー（Google）と、Python・Shell のスタイル",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1098,6 +1203,7 @@
               "セキュリティとサプライチェーン（OWASP・NIST・SLSA）",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1107,6 +1213,7 @@
               "大規模な開発の実践（Software Engineering at Google）",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-147</code>",
               "<code>CR-82</code> の tdd-practices の移し替え"
             ],
@@ -1116,6 +1223,7 @@
               "アプリの構成と配置（Twelve-Factor）",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1125,6 +1233,7 @@
               "信頼性と運用（SRE・DORA）",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
@@ -1134,6 +1243,7 @@
               "API の設計（Google AIP・Microsoft）",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-147</code>",
               "<code>CR-82</code>・<code>CR-72</code>"
             ],
@@ -1143,6 +1253,7 @@
               "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる",
               "<code>P3</code>",
               "7",
+              "<code>docs</code> + <code>workflows</code>",
               "",
               "<code>CR-81</code>"
             ],
@@ -1152,6 +1263,7 @@
               "実装や直しを Red より先に書いた時の進め方（入り直し・commit 済みの出口・記録での検証の限界）を決める",
               "<code>P2</code>",
               "7",
+              "<code>未割当</code>",
               "",
               "<code>CR-81</code> の段 2b から分けた・<code>CR-58</code>"
             ],
@@ -1161,6 +1273,7 @@
               "別エージェントのレビュアーが hook に止められた操作を書き方を変えて通さないよう、readonly-reviewer の定義に決まりを書く",
               "<code>P2</code>",
               "7",
+              "<code>rules</code>",
               "",
               "<code>CR-102</code> で起きた・<code>CR-91</code>"
             ],
@@ -1170,6 +1283,7 @@
               "skill-quality.json が参照する原則 4 件の判定の項目を現行の公式にそろえる（全 skill の記録が失効するので基準の変更と同じ回）",
               "<code>P3</code>",
               "7",
+              "<code>catalog</code>",
               "<code>CR-92</code>",
               "<code>CR-34</code> から分けた"
             ],
@@ -1179,6 +1293,7 @@
               "provenance-check.sh の @import と link の先を対象のルートの中に限る",
               "<code>P3</code>",
               "7",
+              "<code>rules</code>",
               "",
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
@@ -1188,6 +1303,7 @@
               "review-skill の依頼文に、principle_evidence の location の形（1 行の番号）を保存の検査と同じ言葉で書く",
               "<code>P3</code>",
               "7",
+              "<code>未割当</code>",
               "",
               ""
             ],
@@ -1197,6 +1313,7 @@
               "文書の作成と整理のベストプラクティスの skill への還元の漏れ（high 2・medium 11・low 15）を直す",
               "<code>P2</code>",
               "7",
+              "<code>docs</code> + <code>rules</code>",
               "",
               "<code>CR-106</code>"
             ],
@@ -1206,6 +1323,7 @@
               "docs の棚卸しの検査に、置き場の中の実行コード・中身が同じ文書・同じ番号の兄弟のフォルダを候補に出すかを決めて入れる",
               "<code>P3</code>",
               "7",
+              "<code>docs</code>",
               "",
               "<code>CR-109</code>・<code>CR-106</code>"
             ],
@@ -1215,6 +1333,7 @@
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
               "7",
+              "<code>未割当</code>",
               "",
               "<code>CR-78</code>"
             ],
@@ -1224,6 +1343,7 @@
               "skills-audit の判定の揺れ（更新履歴・範囲の無い Bash の扱い）を基準の閾値で止める",
               "<code>P3</code>",
               "7",
+              "<code>未割当</code>",
               "",
               "<code>CR-78</code>"
             ],
@@ -1233,6 +1353,7 @@
               "architecture-diagram-docs の出典の取り直しで固定した本文が上書きされる・404 の出典を直す",
               "<code>P3</code>",
               "7",
+              "<code>未割当</code>",
               "",
               "<code>CR-78</code>"
             ],
@@ -1242,6 +1363,7 @@
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
               "7",
+              "<code>rules</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-78</code>"
             ],
@@ -1251,6 +1373,7 @@
               "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
               "<code>P3</code>",
               "7",
+              "<code>docs</code> + <code>rules</code>",
               "",
               "<code>CR-111</code>・<code>CR-110</code>"
             ],
@@ -1260,6 +1383,7 @@
               "反映の記録の道具（<code>local_propagation.py</code>）の status の要素の名前の表示と、表示の小さな直し 3 つを、試験を先に書いてから入れ直す",
               "<code>P3</code>",
               "7",
+              "<code>未割当</code>",
               "",
               "<code>CR-102</code>・<code>CR-99</code>"
             ],
@@ -1269,6 +1393,7 @@
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
               "7",
+              "<code>catalog</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "",
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
@@ -1278,6 +1403,7 @@
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
               "7",
+              "<code>catalog</code> + <code>targets:T1</code> + <code>targets:T2</code>",
               "<code>CR-164</code>",
               "<code>CR-162</code>"
             ]
@@ -1286,6 +1412,69 @@
         {
           "type": "p",
           "html": "issue/anthropic-01 は完了済みなので、順位を付けない。"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "heading": "担当",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "順位表の「担当」は人ではなく、その課題が変えるファイルの範囲の名前。担当が重ならず、先にやる課題が全部終わっている課題どうしは、別のエージェントが同時に進めてよい。選び方と渡し方の手順は issue-lifecycle-tracking skill の <code>references/parallel-work.md</code>。同時に選べるのは工程 1 の課題だけ。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "担当",
+            "変える範囲"
+          ],
+          "rows": [
+            [
+              "<code>rules</code>",
+              "リポジトリの直下のファイル（<code>README.md</code> を除く）・<code>.claude/</code> の下で他の行に無い物全部（settings・hooks・agents・commands・直下のファイル・<code>.claude/skills/_shared/</code> の下で <code>catalog</code> の行に無い物）・<code>.githooks/</code>"
+            ],
+            [
+              "<code>catalog</code>",
+              "<code>.claude/skills/_shared/best-practices/</code>・<code>.claude/skills/_shared/anthropic-principles/</code>・<code>.claude/skills/_shared/anthropic-best-practices.json</code>・<code>.claude/skills/_shared/scripts/</code>・<code>issue/criteria/</code>"
+            ],
+            [
+              "<code>skill:&lt;名前&gt;</code>",
+              "<code>.claude/skills/&lt;名前&gt;/</code>（skill ごとに別の担当。<code>_shared</code> を含まない）"
+            ],
+            [
+              "<code>docs</code>",
+              "<code>docs/</code> の下全部（生成したページを含む。<code>docs/roadmap.html</code> だけは記録のファイル）・<code>README.md</code>"
+            ],
+            [
+              "<code>workflows</code>",
+              "<code>workflows/</code>"
+            ],
+            [
+              "<code>targets:T1</code>・<code>targets:T2</code>",
+              "端末ローカルの対象での作業（対象ごと）"
+            ],
+            [
+              "<code>未割当</code>",
+              "決めていない、または表に当たらないパスを含む。どの課題とも同時に動かさない"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "決め方: 課題の本文（finding・合格の条件・計画）が挙げるパスを上の表に当て、当たった担当を全部 <code>+</code> でつなぐ。1 つでも当たらなければ <code>未割当</code>。<code>issue/criteria/</code> は記録のファイルより <code>catalog</code> を優先する。<code>.claude/worktrees/</code> と gitignore したローカルのファイルは数えない。"
+        },
+        {
+          "type": "p",
+          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code> に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code> の受け持ち。"
+        },
+        {
+          "type": "p",
+          "html": "終えた課題の対象への反映（<code>KH-0021</code>）は、組の中では起点のエージェントが対象ごとに 1 つずつ行う。受け手は反映の記録に「組の反映は起点が順に行う」と理由を書く。"
+        },
+        {
+          "type": "p",
+          "html": "今の担当の値は、課題の本文に書かれたパスから機械で当てたもの（本文にパスが無い課題は <code>未割当</code>）。着手する前に、その課題の計画で担当を確かめて直す。"
         }
       ]
     },
@@ -1338,6 +1527,7 @@
           "type": "ul",
           "items": [
             "課題を足した時は、この表に行を足して順位を決め、その課題に <code>plan</code> と <code>plan_rank</code> を書く。順位を入れ替えた時は、ずれた課題の <code>plan_rank</code> もすべて直す。",
+            "行を足す時は、節「担当」の決め方で担当の列も書く（空欄にしない。決まらなければ <code>未割当</code>）。",
             "課題が終わったら、表から行を消し、残りの順位を詰める。",
             "工程を 1 つ終えるたびに、順位の決め方に照らして表を見直す。",
             "作業を 1 つ終えるたびに、その作業で足した課題ごとに、足した時の位置（順位の決め方で決めた位置）のままでよいかを、issue-lifecycle-tracking skill の「作業の完了時に、長期計画と新しい issue の位置を見直す」の基準で見直す。この表での当て方: 他の課題を止めているもの → 止めている課題の直前、運用の前提（commit・push・hook・この表の検査）を壊しているもの → 工程 1 の先頭、表や台帳の状態が実物とずれている・共通の試験が落ちたままのもの → 工程 1 の末尾、どれにも当たらないもの → 足した時の位置のまま。動かしたら <code>plan_rank</code> を直し、当たった基準を台帳の note に書く。作業の結果でこの表が実態とずれた時（終えた課題の行が残る・依存や工程の記述が変わった）も直す。完了報告には、足した課題ごとに見直しの結果を 1 行で書く（足していなければ「起票なし」）。利用者の判断を待つ課題は自分で上げず、上げるかを完了報告で聞く。",
