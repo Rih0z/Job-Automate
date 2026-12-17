@@ -1,7 +1,7 @@
 # 公式ソース更新をどのレビュー経路でも同じように扱う
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 12）
+長期計画: `docs/pages/roadmap.json`（通し順位 13）
 
 ## 現状と問題
 
