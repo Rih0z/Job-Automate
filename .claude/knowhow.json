@@ -1,6 +1,6 @@
 {
   "schema": "knowhow/v1",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "description": "このリポジトリで今後も守る決まりの台帳（1 件 1 文）。反映先の file に ID のアンカー（md は HTML コメントの KH-xxxx、json は knowhow 配列）を置き、knowhow_check.py（.claude/skills/agent-harness-bootstrap/scripts/）が反映を確かめる。git commit の前は .claude/hooks/pre-git-ledger-gate.sh が全件を、Stop では stop-handoff-knowhow-gate.sh が増えた queued を見る。形は knowhow.schema.json。",
   "entries": [
     {
@@ -531,6 +531,25 @@
         {
           "path": "AGENTS.md",
           "must_contain": "KH-0032"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0033",
+      "added": "2026-12-18",
+      "source": "user",
+      "statement": "利用者に向けた応答で課題（CR・issue/ の票）・決まり（KH）・計画の段や小段の記号を挙げる時は、番号だけで書かず、何をする物かが分かる短い題名を付ける。",
+      "why": "利用者の指示（2026-12-18、原文『cr187 dakedehanaku naniwo siteirunoka issue nitaiousuru taitorumo konngoha tukete hitokoto taitoru nanini ntorikundeirunoka wakaruyounisite tuubanndakededasunohakinnsi』。CR-187）。LLM が補った理由: 番号だけでは、台帳を開かないと何に取り組んでいるか分からない。LLM の補い: 対象を KH と段の記号まで広げたこと、対象の応答に次の session への prompt や要望の反映先まで含めたこと、同じ応答の 2 回目からは番号だけでよいとしたこと（進捗の表と判断をお願いする項目では毎回付ける）、進捗の表の「問題」を番号を知らない人にも分かる文にすること、題名の出所を順位表・台帳・本文の要約としたこと。共通の決まりとして ~/.claude/CLAUDE.md と端末ローカルの対象にも入れる（利用者の指示、2026-12-18）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "KH-0033"
+        },
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "番号だけで書かず"
         }
       ],
       "status": "reflected",
