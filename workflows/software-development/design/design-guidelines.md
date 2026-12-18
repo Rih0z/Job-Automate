@@ -31,9 +31,9 @@
 ```css
 /* テキスト */
 --contrast-normal-text: 4.5:1;    /* 本文 */
---contrast-large-text: 3:1;       /* 18px以上 or 14px太字 */
+--contrast-large-text: 3:1;       /* 24px以上、または18.66px以上の太字 */
 
-/* UI要素（WCAG 2.2新基準） */
+/* UI要素（WCAG 1.4.11。2.1 からある基準） */
 --contrast-ui-components: 3:1;    /* ボタン、入力欄、アイコン */
 --contrast-focus-indicator: 3:1;  /* フォーカス枠 */
 ```
@@ -41,12 +41,13 @@
 **実装チェック（参考値 — ペルソナ分析で上書き可）**:
 ```css
 /* ライトモード */
-background: #ffffff; color: #1a1f36; /* 12.5:1（AAA準拠） */
-background: #0066cc; color: #ffffff; /* 4.6:1（AA準拠） */
+background: #ffffff; color: #1a1f36; /* 16.2:1（AAA準拠） */
+background: #0066cc; color: #ffffff; /* 5.6:1（AA準拠） */
 
 /* ダークモード */
-background: #0f1117; color: #e4e6eb; /* 12.1:1（AAA準拠） */
-background: #3385db; color: #ffffff; /* 5.2:1（AA準拠） */
+background: #0f1117; color: #e4e6eb; /* 15.1:1（AAA準拠） */
+background: #1a6fc4; color: #ffffff; /* 5.1:1（AA準拠） */
+/* 注意: #3385db に白文字は 3.8:1 で AA 不合格 */
 ```
 
 #### 2. Focus Indicators（WCAG 2.2新基準）
@@ -65,10 +66,12 @@ button:focus:not(:focus-visible) {
 }
 ```
 
-#### 3. Touch Target Size（WCAG 2.2新基準）
+#### 3. Touch Target Size
+
+WCAG 2.2 の AA 基準（2.5.8）は最小 24x24 CSS px。ここでは、より厳しい 44x44px（AAA 2.5.5 相当）を標準にする。
 
 ```css
-/* 最小44x44px */
+/* 標準44x44px */
 .icon-button {
   padding: 10px; /* 24px icon + 20px padding = 44px */
   min-width: 44px;
@@ -102,8 +105,9 @@ button:focus:not(:focus-visible) {
   --shadow-color: rgba(26, 31, 54, 1);
 }
 
+/* OS がダークで、利用者がライトを選んでいない場合 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg-primary: #0f1117;
     --bg-secondary: #1a1f36;
     --text-primary: #e4e6eb;

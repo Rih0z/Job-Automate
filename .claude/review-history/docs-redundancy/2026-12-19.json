@@ -1,0 +1,3204 @@
+{
+ "schema": "docs-redundancy/v1",
+ "date": "2026-12-19",
+ "issue": ".claude/skills/_shared/compliance-status.json#CR-187",
+ "judged_by": "別エージェント（readonly-reviewer）",
+ "source_version": "5ce4d13（行番号はこの版）",
+ "how": [
+  "1 回目: 対応表と、見出しが 3 つ以上同じ 2 文書の組（4 つ以上の文書に出る見出しは除く）で出した 54 組を判定した（pairs）",
+  "2 回目: 見出しだけでは写しを見落とすと審査で分かったので、12 字以上の同じ行の数でも探し、workflows/ のプロンプト 50 本は 1 本ずつ対の skill と突き合わせた（workflows）。件数はこちらを使う"
+ ],
+ "plan_changes": [
+  "計画の候補の規則「見出しの一方が他方を含む」は、定型の見出しで 600 組を超えたので外した",
+  "比べる範囲は、ai の分類の md に絞らず、git にある md 全部にした"
+ ],
+ "counts": {
+  "pairs": {
+   "統合": 31,
+   "残す": 19,
+   "別の主題": 4
+  },
+  "workflows": {
+   "統合": 39,
+   "残す": 11
+  }
+ },
+ "recheck": [
+  {
+   "path": "workflows/software-development/skills-building-guide.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/content-creation/review-slides.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/research-intelligence/review-research.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/business-planning/it-proposal.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/business-planning/specification.md",
+   "verdict_ok": true,
+   "problem": "前回の理由の文の食い違いは直っている"
+  },
+  {
+   "path": ".claude/skills/review-slides/SKILL.md | .claude/skills/review-specification/SKILL.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": ".claude/skills/review-oss-contribution/references/rubric.md | .claude/skills/review-specification/references/reviewer-fallback.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "docs/pages/guide.json#impl-docs | docs/pages/guide.json#rename",
+   "verdict_ok": true,
+   "problem": "節 impl-docs の本文は開かず、理由の文と節 rename で見た"
+  },
+  {
+   "path": "workflows/software-development/cost-optimization.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/ops-management/hr/year-end-adjustment.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/software-development/design/design-guidelines.md",
+   "verdict_ok": true,
+   "problem": "参照元に provenance.json:1563（note の中の言及）が無い"
+  },
+  {
+   "path": "workflows/customer-support/chatbot-operation-design.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/ops-management/server/windows-standard.md",
+   "verdict_ok": true,
+   "problem": "参照元の漏れ（review-ops/SKILL.md:48、review-ops.md:241,334、test_fm_get.sh:204）と、W にしか無い 38-46 行が挙がっていない"
+  },
+  {
+   "path": "workflows/business-planning/generic-proposal.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/content-creation/creative.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/research-intelligence/news/investment.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/content-creation/examples/beer-project-blog.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/software-development/three-agent/leader.md",
+   "verdict_ok": true,
+   "problem": "参照元に three-agent-tdd-workflow/SKILL.md:111（ファイル名だけの言及）が無い。残す物なので影響は小さい"
+  },
+  {
+   "path": "workflows/software-development/review-changes.md",
+   "verdict_ok": true,
+   "problem": ""
+  },
+  {
+   "path": "workflows/software-development/three-agent/reviewer.md",
+   "verdict_ok": true,
+   "problem": "参照元に three-agent-tdd-workflow/SKILL.md:111（ファイル名だけの言及）が無い。残す物なので影響は小さい"
+  }
+ ],
+ "name_mentions_note": "workflows の name_mentions は、同じファイル名が出る行を機械で拾った物で、別の場所にある同名の文書や、過去の記録の中の言及も入る。日本語の題や拡張子なしの言及は入らない。消す前に、もう一度ファイル名で探し直す",
+ "remaining": "直さずに残した誤り（article-outline-template.md の E-A-T と、残す 11 本の中の食い違い）の受け持ちは .claude/skills/_shared/compliance-status.json#CR-69",
+ "workflows": [
+  {
+   "path": "workflows/business-planning/business-idea.md",
+   "skill": "business-idea",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ対話プロンプトの手写し。互いに逆を指示する箇所は無く、S が節を足した。W の対話例は S では references/dialogue-example.md に分けて書き直した。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/business-idea/SKILL.md:106-107",
+     "b_line": "記載なし",
+     "difference": "最終出力の第 9 節「未確認・保留案」は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/business-idea/SKILL.md:131",
+    "workflows/business-planning/README.md:6",
+    "workflows/business-planning/README.md:21",
+    "workflows/business-planning/review-business-idea.md:3",
+    "workflows/business-planning/review-business-idea.md:17",
+    "workflows/business-planning/review-business-idea.md:271"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/business-proposal.md",
+   "skill": "business-proposal",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ対話手順の手写し。本文どうしの食い違いは見つからなかった。S が進め方の決まりを足した。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/business-proposal/SKILL.md:21-28",
+     "b_line": "記載なし",
+     "difference": "次へ進む条件、答えが無い時の扱い、数値を事実と推計に分ける決まりは S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/business-proposal/SKILL.md:183",
+    "workflows/business-planning/README.md:10",
+    "workflows/business-planning/README.md:22",
+    "workflows/business-planning/review-business-idea.md:242",
+    "workflows/business-planning/review-business-idea.md:264",
+    "workflows/business-planning/review-business-idea.md:272",
+    "workflows/business-planning/review-proposal.md:3",
+    "workflows/business-planning/review-proposal.md:271"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/generic-proposal.md",
+   "skill": "generic-proposal",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じプロンプトの手写し。ひな形は S の references/proposal-template.md にあり、W26-376 と比べた範囲で違う行は囲みの記号だけだった。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/generic-proposal/SKILL.md:46",
+     "b_line": "379",
+     "difference": "出し方。W「アーティファクトとして提供」、S「チャットに Markdown で出す」"
+    },
+    {
+     "a_line": ".claude/skills/generic-proposal/SKILL.md:95-99",
+     "b_line": "記載なし",
+     "difference": "出力の制約（前置きなし・長さ・該当なしの書き方）は S だけ"
+    }
+   ],
+   "referenced_by": [
+    "workflows/business-planning/README.md:10",
+    "workflows/business-planning/README.md:24",
+    "workflows/business-planning/review-proposal.md:3",
+    "workflows/business-planning/review-proposal.md:273"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/ideas/ai-automation.md",
+   "skill": "ai-automation",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じプロンプトの手写し。互いに逆を指示する箇所は無いが、S が確認の決まりと手順を足した。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/ai-automation/SKILL.md:101",
+     "b_line": "65",
+     "difference": "無料枠の数値を、S は出す前に公式で確認するか「要確認」と書く。W に断りが無い"
+    },
+    {
+     "a_line": ".claude/skills/ai-automation/SKILL.md:13-24",
+     "b_line": "記載なし",
+     "difference": "手順・出力形式・出す前の確認は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/ai-automation/SKILL.md:157",
+    "workflows/business-planning/README.md:31",
+    "workflows/business-planning/ideas/review-ai-automation.md:14",
+    "workflows/business-planning/ideas/review-ai-automation.md:20",
+    "workflows/business-planning/ideas/review-ai-automation.md:292",
+    "workflows/business-planning/ideas/review-ai-automation.md:293",
+    "workflows/business-planning/ideas/review-ai-automation.md:294",
+    "workflows/business-planning/ideas/review-ai-automation.md:324"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": [
+    "workflows/business-planning/ideas/review-ai-automation.md:3",
+    "workflows/business-planning/ideas/review-ai-automation.md:319",
+    "workflows/business-planning/ideas/review-ai-automation.md:330"
+   ]
+  },
+  {
+   "path": "workflows/business-planning/ideas/review-ai-automation.md",
+   "skill": "review-ai-automation",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ採点基準の手写し。配点は同じ。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-ai-automation/references/rubric.md:12",
+     "b_line": "33",
+     "difference": "W は無料枠の上限の数値を固定。S は採点の時に公式で確認した数値で照らす"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3",
+     "difference": "W は今は無い古いパス business/ideas/ で対象を示す（W319、W330 も同じ）"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-ai-automation/SKILL.md:21",
+    ".claude/skills/review-ai-automation/SKILL.md:147",
+    "workflows/business-planning/README.md:31"
+   ],
+   "only_in_workflow": [
+    "186-192: 判定の文言（最優先で実装、ほかの案を優先、採用を見送る、など）",
+    "317-324: 貼って使う手順"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/it-proposal.md",
+   "skill": "it-proposal",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ企画書のひな形と指針の手写し。S が、数値に出典か「仮置き」の明記を求める形と、禁止表現に合う価格の書き方に直した。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/it-proposal/references/proposal-template.md:58",
+     "b_line": "141",
+     "difference": "W は 4.1〜4.5 と第 3 章で測定・検証の話が二重に出る。S は第 3 章「体験価値の測定と品質保証」に 1 つにまとめた"
+    },
+    {
+     "a_line": ".claude/skills/it-proposal/references/proposal-template.md:82",
+     "b_line": "177",
+     "difference": "節番号。W は「4.5+」の下に 4.6 と続く。S は 4.3 に振り直した"
+    },
+    {
+     "a_line": ".claude/skills/it-proposal/references/proposal-template.md:130",
+     "b_line": "227",
+     "difference": "W「価格競争力」を評価で埋める。S「価格水準（金額と出典）」"
+    },
+    {
+     "a_line": ".claude/skills/it-proposal/references/proposal-template.md:197",
+     "b_line": "294",
+     "difference": "W「価格競争力」の星。S「価格水準（価格帯の相対位置）」"
+    },
+    {
+     "a_line": ".claude/skills/it-proposal/references/proposal-template.md:3",
+     "b_line": "記載なし",
+     "difference": "数値の欄に出典か「仮置き」を書く決まりは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/it-proposal/SKILL.md:116-119",
+     "b_line": "460",
+     "difference": "W は「コストが安い」を禁じながら、W227・W294 で価格競争力の評価を求める（W の中の矛盾）。S は価格を金額と出典で書く決まりを足して解いた"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/it-proposal/SKILL.md:16",
+    "workflows/business-planning/README.md:10",
+    "workflows/business-planning/README.md:23",
+    "workflows/business-planning/review-proposal.md:3",
+    "workflows/business-planning/review-proposal.md:272"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/review-business-idea.md",
+   "skill": "review-business-idea",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ観点と配点の手写し。観点のずれは見つからなかった。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-business-idea/references/review-prompt-template.md:209",
+     "b_line": "242",
+     "difference": "次の手順の参照先だけ違う。W は workflows の文書、S は business-proposal skill"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-business-idea/SKILL.md:24",
+    ".claude/skills/review-business-idea/SKILL.md:92",
+    "workflows/business-planning/README.md:8",
+    "workflows/business-planning/README.md:21",
+    "workflows/business-planning/ideas/review-ai-automation.md:331",
+    "workflows/research-intelligence/review-research.md:259",
+    "workflows/software-development/review-implementation.md:307"
+   ],
+   "only_in_workflow": [
+    "判定の文言と、貼って使う手順だけ（価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/review-proposal.md",
+   "skill": "review-proposal",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ 6 観点の手写し。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-proposal/references/rubric.md:31-33",
+     "b_line": "55-57",
+     "difference": "用語の補足の書き方だけ。実質のずれなし"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-proposal/SKILL.md:21",
+    ".claude/skills/review-proposal/SKILL.md:117",
+    "workflows/business-planning/README.md:12",
+    "workflows/business-planning/README.md:22",
+    "workflows/business-planning/README.md:23",
+    "workflows/business-planning/README.md:24",
+    "workflows/business-planning/ideas/review-ai-automation.md:332",
+    "workflows/software-development/review-implementation.md:308"
+   ],
+   "only_in_workflow": [
+    "判定の文言と、貼って使う手順だけ（価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/review-specification.md",
+   "skill": "review-specification",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ 5 観点の手写し。行の突き合わせで、S の 73 行のうち 71 行が W と同じ。ずれなし。",
+   "drift": [],
+   "referenced_by": [
+    ".claude/skills/review-specification/SKILL.md:171",
+    "workflows/business-planning/README.md:16",
+    "workflows/business-planning/README.md:25"
+   ],
+   "only_in_workflow": [
+    "判定の文言と、貼って使う手順だけ（価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/business-planning/specification.md",
+   "skill": "specification",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ生成プロンプトの手写し。互いに逆を指示する箇所は無いが、ずれはある。考慮事項の 4 項目は、W が心構えだけで、S は判定できる条件に書き直してある。入力の確認などの手順は S だけにある。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/specification/SKILL.md:216-219",
+     "b_line": "187-190",
+     "difference": "W は心構えだけ、S は判定できる条件"
+    },
+    {
+     "a_line": ".claude/skills/specification/SKILL.md:182",
+     "b_line": "記載なし",
+     "difference": "入力の確認などの手順は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/specification/SKILL.md:223",
+    "workflows/business-planning/README.md:14",
+    "workflows/business-planning/README.md:25",
+    "workflows/business-planning/review-specification.md:3",
+    "workflows/business-planning/review-specification.md:18",
+    "workflows/business-planning/review-specification.md:235"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/content-creation/creative.md",
+   "skill": "creative-text-art",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ顔文字の部品集の手写し。S は W を名前で挙げない。S が部品を足し、例を直している。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/creative-text-art/references/parts-catalog.md:127-128,134-136,142",
+     "b_line": "118-119,125-127,133",
+     "difference": "例の装飾の数。S は数え方の決まりに合うように記号を足した"
+    },
+    {
+     "a_line": ".claude/skills/creative-text-art/references/parts-catalog.md:69",
+     "b_line": "記載なし",
+     "difference": "目の部品 `_ _` は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/creative-text-art/references/parts-catalog.md:185-191",
+     "b_line": "記載なし",
+     "difference": "「遊ぶ」の作り方は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/creative-text-art/SKILL.md:38",
+     "b_line": "213",
+     "difference": "S はキャラクターの商標名を勝手に付けない。W は英語のキャラクター名を出す"
+    }
+   ],
+   "referenced_by": [
+    "workflows/content-creation/README.md:50"
+   ],
+   "only_in_workflow": [
+    "201-203: エフェクトの追加、左右対称か非対称かの調整、独自の工夫、という手順の 3 段（価値は低い）"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/content-creation/examples/beer-project-blog.md",
+   "skill": "無し",
+   "relation": "対なし",
+   "verdict": "残す",
+   "reason": "プロンプトと回答の記録の例で、対の skill は無い。どの文書からも参照されていない（孤立）。写しではないので残すとしたが、要るかどうかは利用者の判断。",
+   "drift": [],
+   "referenced_by": [],
+   "only_in_workflow": [
+    "全体: プロンプトと回答の例の記録"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/content-creation/review-blog.md",
+   "skill": "review-blog",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "S は W を原本とし、第 1〜10 項目の詳しいチェックと、公式反論の検索（Phase 4b）の依頼文を W から読む（SKILL.md:31,34,84,110）。細部が食い違えば W を優先するので、W の中の誤りが採点に効く。まとめるなら、先に第 1〜10 項目のチェックと Phase 4b の依頼文を references/ へ移す。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-blog/references/rubric.md:87",
+     "b_line": "436",
+     "difference": "製品レビューの満点。S と W330・W516 は 106、W436 は 105。S の注は 106 を正しいとするが、SKILL.md:34 は食い違いで W を優先するとしており、どちらに従うかが割れる"
+    },
+    {
+     "a_line": ".claude/skills/review-blog/references/rubric.md:74",
+     "b_line": "498",
+     "difference": "W の例 3 は 100 点満点の 85 点を素点の帯（77〜87）で B とする。比率の帯では 80% 以上の A。例 2（W484-488）と例 5（W530-532）は比率で判定しており、W の中で使う帯が割れる"
+    },
+    {
+     "a_line": ".claude/skills/review-blog/references/rubric.md:73",
+     "b_line": "532",
+     "difference": "W は 90.2 点を「99〜100 点換算で S」と書く。S は「90% 以上」なら S で、W の説明の文が誤り"
+    },
+    {
+     "a_line": ".claude/skills/review-blog/SKILL.md:86",
+     "b_line": "記載なし",
+     "difference": "検索できない時に 4-gate を「未判定」とする扱いは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/review-blog/references/fact-check-patterns.md:1",
+     "b_line": "記載なし",
+     "difference": "見落としやすい型の一覧は S だけ（W167 はこのファイルを参照する）"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/review-rubrics.yaml:33",
+    ".claude/skills/_shared/review-rubrics.yaml:52",
+    ".claude/skills/review-blog/SKILL.md:31",
+    ".claude/skills/review-blog/SKILL.md:39",
+    ".claude/skills/review-blog/references/output-format.md:3",
+    ".claude/skills/review-blog/references/rubric.md:3",
+    "docs/changelog.html:68",
+    "docs/pages/changelog.json:113",
+    "workflows/content-creation/README.md:51"
+   ],
+   "only_in_workflow": [
+    "129-306: 第 1〜10 項目の詳しいチェック（S の rubric は要点だけ。実行時に使う）",
+    "787-833: 公式反論・否認の検索の依頼文と判定（SKILL.md:84 が使う）",
+    "444-451: 記事の種類別の採点時間の目安",
+    "466-534: 採点の例（例 3 と例 5 の説明は直してから）",
+    "681-694: 多段のレビューの段の分け方",
+    "724-754: 代替案の比較の依頼文",
+    "756-785: 一次ソースとの照合の依頼文",
+    "835-860: 複数の形式の間の同期を確かめる依頼文",
+    "862-885: 読者が止まる所を探す依頼文",
+    "887-911: 掲載先への適合を確かめる依頼文",
+    "913-929: レビューの運用の原則 15 項（一部は SKILL.md:171-172 にある）",
+    "933-946: サイト別に直す時の指針"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/_shared/compliance-status.json:1772"
+   ]
+  },
+  {
+   "path": "workflows/content-creation/review-slides.md",
+   "skill": "review-slides",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ観点の手写しで、S は圧縮してある。落ちた観点は見つからなかった。文字の大きさの最小値と色の指定も S の review-criteria.md:51,53 にある。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-slides/SKILL.md:83",
+     "b_line": "19",
+     "difference": "不明な事がある時。W は作成者へ確認してから始める、S は「不明」と書いて続ける"
+    },
+    {
+     "a_line": ".claude/skills/review-slides/references/review-criteria.md:100-105",
+     "b_line": "記載なし",
+     "difference": "重大指摘と最上帯の線引きの決まりは S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-slides/SKILL.md:25",
+    "workflows/content-creation/README.md:11",
+    "workflows/content-creation/README.md:28"
+   ],
+   "only_in_workflow": [
+    "318: 採点結果を .tmp/ に review-<スライド名>-<日付>.md の名前で保存する決まり（価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/content-creation/review-thumbnail.md",
+   "skill": "review-thumbnail",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ点検表の手写し。S は本文だけで判定が完結し、W は補足。食い違えば S の本文を優先すると書く（SKILL.md:23）。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-thumbnail/SKILL.md:40",
+     "b_line": "34",
+     "difference": "W は可読性のスクリプトがあれば実行する、S はスクリプトを使わない"
+    },
+    {
+     "a_line": ".claude/skills/review-thumbnail/SKILL.md:48",
+     "b_line": "記載なし",
+     "difference": "照合できない項目だけが残る時の扱いは S だけ（51-55 も）"
+    },
+    {
+     "a_line": ".claude/skills/review-thumbnail/SKILL.md:38",
+     "b_line": "9-18",
+     "difference": "重大な項目。S は「記事との不一致」を足して 11 項目"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-thumbnail/SKILL.md:23",
+    "workflows/content-creation/README.md:12",
+    "workflows/content-creation/README.md:40",
+    "workflows/content-creation/thumbnail-generation.md:5",
+    "workflows/content-creation/thumbnail-generation.md:51"
+   ],
+   "only_in_workflow": [
+    "20: 同じチャットでの 1 往復の修正は軽微な時だけ試み、ほかは新しいセッションでやり直す決まり",
+    "24: CTR の観点の根拠は公開研究とする文（出典なし。移すなら出典が要る）"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/content-creation/slides-pro.md",
+   "skill": "slides-pro",
+   "relation": "実行時に参照",
+   "verdict": "統合",
+   "reason": "S は自前の完全なひな形を持つが、W があれば併せて読み、そのひな形と指針を適用してよいとする（SKILL.md:15）。そのため W の有無で配色と HTML の構造が変わる。統合が妥当だが、W を消す前に直す物がある。review-slides の基準（references/review-criteria.md:79,89-90）は .key-point・.highlight・.cta-box・.roadmap・.card.accent・.card.success・.animate-item を前提にし、これらは W だけにあって slides-pro のひな形に無い。先に、基準を S のひな形に合わせるか、部品を S に移す。SKILL.md:15 と 23 も直す。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/slides-pro/references/output-structure.md:49-67",
+     "b_line": "261,271,319",
+     "difference": "配色。S は #1a3a6b、W は #003366 と #0066cc"
+    },
+    {
+     "a_line": ".claude/skills/slides-pro/SKILL.md:34",
+     "b_line": "82",
+     "difference": "作成日。S は実行環境の日付を優先、W は Web 検索"
+    },
+    {
+     "a_line": ".claude/skills/slides-pro/references/output-structure.md:69-70",
+     "b_line": "550-573",
+     "difference": "CTA の部品。S は .cta、W は .cta-box"
+    },
+    {
+     "a_line": ".claude/skills/slides-pro/references/output-structure.md:61-64",
+     "b_line": "427-481",
+     "difference": "カード。S は .cards と .card だけ、W は .card.accent と .card.success も持つ"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "485,518,613,671,830,869",
+     "difference": ".key-point・.highlight・.roadmap・.participant-grid・.glossary-grid・.animate-item は W だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/slides-pro/SKILL.md:15",
+    "workflows/content-creation/README.md:11",
+    "workflows/content-creation/README.md:14"
+   ],
+   "only_in_workflow": [
+    "31-37: 文字の最小の大きさの表（S の output-structure.md は推奨値だけ。審査側の review-criteria.md:51 にはある）",
+    "67-73: 情報量別のレイアウトの選び方",
+    "427-573, 613-733, 830-878: 強調・CTA・ロードマップ・参加者・用語集・動きの部品の CSS（審査の基準が前提にする物を含む）",
+    "1337-1353: 背景の色ごとの文字色の組み合わせ",
+    "1376-1512: まとめスライドの書式と CSS（S にも別のクラス名の物がある）"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/slides-pro/SKILL.md:40",
+    ".claude/skills/slides-pro/SKILL.md:48",
+    "workflows/content-creation/review-slides.md:325"
+   ]
+  },
+  {
+   "path": "workflows/content-creation/thumbnail-generation.md",
+   "skill": "thumbnail-generation",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ 3 ラウンドの手順の手写し。S は SKILL.md だけで動くと書き、W は詳しい背景として挙げるだけ（SKILL.md:16）。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/thumbnail-generation/SKILL.md:63",
+     "b_line": "70",
+     "difference": "生成 AI が続けて 2 回拒否した時。W は Round 2 からやり直す、S は拒否が出たラウンドの入力を作り直す"
+    },
+    {
+     "a_line": ".claude/skills/thumbnail-generation/SKILL.md:33",
+     "b_line": "53",
+     "difference": "W は機械チェックも使う、S は別の機械チェックを使わない"
+    },
+    {
+     "a_line": ".claude/skills/thumbnail-generation/SKILL.md:21",
+     "b_line": "記載なし",
+     "difference": "第三者の生成 AI へ送る前の承認は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/compliance-status.json:2160",
+    ".claude/skills/review-thumbnail/SKILL.md:95",
+    ".claude/skills/thumbnail-generation/SKILL.md:16",
+    "docs/changelog.html:68",
+    "docs/pages/changelog.json:98",
+    "workflows/content-creation/README.md:12",
+    "workflows/content-creation/README.md:36",
+    "workflows/content-creation/review-thumbnail.md:1",
+    "workflows/content-creation/review-thumbnail.md:3"
+   ],
+   "only_in_workflow": [
+    "29: 過去の生成の不具合と対策のメモを先に読み、新しい型を見つけたら足してから次へ進む運用（S に無い。移す価値がある）",
+    "11-18: 設計の理由（要点は S の 52-57 にある）"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/customer-support/chatbot-operation-design.md",
+   "skill": "chatbot-operation-design",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ設計書の作り方の手写しで、矛盾は無い。W3 と SKILL.md:55 の両方が「Claude.ai 等に貼る場合」の版と用途を書くので、消す前に、貼る版が今も要るかを利用者に確かめる。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/chatbot-operation-design/SKILL.md:25",
+     "b_line": "記載なし",
+     "difference": "保存先と、上書きしない決まりは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/chatbot-operation-design/SKILL.md:26",
+     "b_line": "記載なし",
+     "difference": "各章に聞き取りの根拠を添える決まりは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/chatbot-operation-design/SKILL.md:27",
+     "b_line": "記載なし",
+     "difference": "引き継ぎの表の「引き継ぎ先」の列は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/chatbot-operation-design/SKILL.md:55",
+    "workflows/customer-support/README.md:9"
+   ],
+   "only_in_workflow": [
+    "36: 品質指標と事業指標の名前の列挙（S の本文 45 には無いが、review-chatbot-operation-design の criteria/chatbot-operation.json:415,423 にほぼある）"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/customer-support/review-chatbot-operation-design.md",
+   "skill": "review-chatbot-operation-design",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "採点の手順の手写し。基準の JSON は S の criteria を使うので、写しは手順の文だけ。W3 と SKILL.md:93 の両方が貼って使う用途を書くので、消す前に、貼る版が今も要るかを利用者に確かめる。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-chatbot-operation-design/SKILL.md:57",
+     "b_line": "14",
+     "difference": "必須の観点が全部「該当なし」で外れた時。S は「未判定」とし、W に決まりが無い"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-chatbot-operation-design/SKILL.md:93",
+    "workflows/customer-support/README.md:10",
+    "workflows/customer-support/README.md:20",
+    "workflows/customer-support/chatbot-operation-design.md:41"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/ops-management/hr/year-end-adjustment.md",
+   "skill": "year-end-adjustment-csv",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ CSV 変換のプロンプトの手写し。S は W を名前で挙げない。W は支給額の方式を 1 つに固定し、中に食い違いもあるので、S を正本にする。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/year-end-adjustment-csv/SKILL.md:30-38,126-129",
+     "b_line": "106",
+     "difference": "支給額合計。W は課税支給額計に固定、S は最初に方式を確かめる"
+    },
+    {
+     "a_line": ".claude/skills/year-end-adjustment-csv/SKILL.md:141-167",
+     "b_line": "120-124",
+     "difference": "社会保険料等 04〜06。S は割り当ての決定表を持つ"
+    },
+    {
+     "a_line": ".claude/skills/year-end-adjustment-csv/SKILL.md:94",
+     "b_line": "74",
+     "difference": "控除内訳の範囲。W74 は 03〜06、W130 と S は 02〜06（W の中の矛盾）"
+    },
+    {
+     "a_line": ".claude/skills/year-end-adjustment-csv/SKILL.md:179",
+     "b_line": "140",
+     "difference": "W は「3 点で検査」と書いて 2 点しか挙げない。S は 2 点"
+    },
+    {
+     "a_line": ".claude/skills/year-end-adjustment-csv/SKILL.md:50,182-209",
+     "b_line": "記載なし",
+     "difference": "差引支給額を必須とし、方式ごとに再計算して突き合わせるのは S だけ"
+    }
+   ],
+   "referenced_by": [
+    "workflows/ops-management/README.md:19"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/ops-management/review-ops.md",
+   "skill": "review-ops",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "S 側が「採点の正本は references/、workflows 版は Claude Code 以外で貼って使う版」と書く（SKILL.md:154）。統合する前に、貼る版が今も要るかを利用者に確かめる。customer-support の 2 本も同じ。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-ops/references/rubric.md:159-161",
+     "b_line": "記載なし",
+     "difference": "OS 別の読み替えは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/review-ops/SKILL.md:52",
+     "b_line": "15",
+     "difference": "確認項目の「目的」。W にはあり、S は外した（SKILL.md:160）"
+    },
+    {
+     "a_line": ".claude/skills/review-ops/SKILL.md:52",
+     "b_line": "20",
+     "difference": "不明な時。W は作成者へ確認、S は「不明」と書いて進める"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3",
+     "difference": "W は今は無い古いパス ops/server/（W16 も同じ）"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/compliance-status.json:1772",
+    ".claude/skills/review-ops/SKILL.md:154",
+    "workflows/ops-management/README.md:7"
+   ],
+   "only_in_workflow": [
+    "15: 目的を確かめる項目（S は意図して外した。SKILL.md:52,160）",
+    "323-326: 貼って使う手順"
+   ],
+   "judged_before": true,
+   "name_mentions": [
+    ".claude/skills/workflow-coverage-and-structure/SKILL.md:17"
+   ]
+  },
+  {
+   "path": "workflows/ops-management/server/automation.md",
+   "skill": "server-automation",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ運用手順の手写しだが、W は自分の中で矛盾し、S は承認つきの手順に直っている。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/server-automation/SKILL.md:51",
+     "b_line": "28",
+     "difference": "W は「自動処理システムを作り全記事に適用」と書き、W168 で「自動更新スクリプトは使用しない」とする（W の中の矛盾）。S は 1 記事ずつ承認を取る"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/SKILL.md:51",
+     "b_line": "49-53",
+     "difference": "W は使わないはずの処理・更新スクリプトを主要スクリプトに挙げる"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/SKILL.md:59",
+     "b_line": "36",
+     "difference": "直す対象。W は HTML ファイル（W157 も同じ。W165 は DB 上の投稿と言い換える）、S は投稿の本文"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/SKILL.md:60",
+     "b_line": "37",
+     "difference": "更新の主な手段。W は DB の直接更新（W221 も同じ。W291 では管理画面を推奨）、S は管理画面が主で DB は代替"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/references/failure-patterns.md:39",
+     "b_line": "295",
+     "difference": "W は「全選択して削除し貼り付け」と書き、W263 の「削除・置き換えは禁止」と紛らわしい。S は承認済みの全文での置き換えに限る"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/references/failure-patterns.md:47",
+     "b_line": "302",
+     "difference": "W「必ずトランザクション」。S は使えない経路があるとし、事前の控えと 1 記事ずつの確認で代える"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "270",
+     "difference": "Base64 で安全にする指示は W だけ"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/references/prompt-system.md:9-16",
+     "b_line": "84-115",
+     "difference": "W は 8 本をファイル名つきで並べる、S は名前なしの 7 本の例"
+    },
+    {
+     "a_line": ".claude/skills/server-automation/references/prompt-system.md:20-21",
+     "b_line": "124",
+     "difference": "W は新規の HTML ファイルの作成を許す（W33 の「新しいHTMLファイルの作成・公開は禁止」と紛らわしい）、S は別の依頼に限る"
+    }
+   ],
+   "referenced_by": [
+    "workflows/ops-management/README.md:11",
+    "workflows/ops-management/review-ops.md:16"
+   ],
+   "only_in_workflow": [
+    "70: 重要度の高い記事から順に更新する",
+    "74-76: 対象を絞る、小さい単位で進める、本番の前に試験の環境で確かめる（S は 1 記事ずつの承認と控えで代えるが、試験の環境の話は無い）",
+    "270: 問い合わせの文を Base64 にして渡し、文字化けを防ぐ方法（SET NAMES の方は S にある）",
+    "277: キャラクター名と画像 ID の対応表を保つ運用（S は「正確な対応を書く」まで）",
+    "49-59, 86-114: 固有のスクリプト名・フォルダ名・プロンプトのファイル名（その環境だけの物）"
+   ],
+   "judged_before": true,
+   "fixed_in_same_change": "自動で更新するかどうかの矛盾を直した。直す対象と更新の手段の書き方は残る",
+   "name_mentions": [
+    ".claude/skills/harness-compliance-audit/scripts/test_fm_get.sh:204",
+    ".claude/skills/review-ops/SKILL.md:48",
+    ".claude/skills/workflow-coverage-and-structure/SKILL.md:17",
+    "workflows/ops-management/review-ops.md:241",
+    "workflows/ops-management/review-ops.md:333"
+   ]
+  },
+  {
+   "path": "workflows/ops-management/server/init.md",
+   "skill": "server-init",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "5 行のプロンプト。S がその内容に、鍵・控え・承認などの手順を足した。S は W を名前で挙げない。矛盾なし。",
+   "drift": [],
+   "referenced_by": [
+    "workflows/ops-management/README.md:12",
+    "workflows/ops-management/review-ops.md:16"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/harness-compliance-audit/scripts/test_fm_get.sh:204",
+    ".claude/skills/review-ops/SKILL.md:48",
+    ".claude/skills/workflow-coverage-and-structure/SKILL.md:17",
+    "workflows/ops-management/review-ops.md:241",
+    "workflows/ops-management/review-ops.md:332"
+   ]
+  },
+  {
+   "path": "workflows/ops-management/server/windows-standard.md",
+   "skill": "server-windows-standard",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じクラッシュダンプの解析の手順だが、S は公式の構文と照らして大幅に書き直した。W には合わない命令や分類が残るので、S を正本にする。S は W を名前で挙げない。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/server-windows-standard/SKILL.md:93",
+     "b_line": "90",
+     "difference": "停止コード 0x25 の分類。W は競合系、S は I/O・ファイルシステム系"
+    },
+    {
+     "a_line": ".claude/skills/server-windows-standard/references/phase2-categories.md:45-51",
+     "b_line": "191",
+     "difference": "W の !critical_section・!mutex・!for_each_thread を、S は !cs・!critsec・!stacks などに直した"
+    },
+    {
+     "a_line": ".claude/skills/server-windows-standard/SKILL.md:131",
+     "b_line": "305",
+     "difference": "稼働時間。W は !uptime、S は .time"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "110",
+     "difference": "!privileges は W だけ"
+    },
+    {
+     "a_line": ".claude/skills/server-windows-standard/references/final-evaluation.md:17",
+     "b_line": "339-346",
+     "difference": "CVE 形式などの項目。W は必須、S は当てはまる時だけ"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "329",
+     "difference": "W は満たしたか確かめられない社内の品質基準を求める"
+    },
+    {
+     "a_line": ".claude/skills/server-windows-standard/SKILL.md:36",
+     "b_line": "396",
+     "difference": "確からしさ。W は %、S は 4 段階の語"
+    }
+   ],
+   "referenced_by": [
+    "workflows/ops-management/README.md:13",
+    "workflows/ops-management/review-ops.md:16"
+   ],
+   "only_in_workflow": [
+    "38-46: 別の AI に照合を頼む依頼文の型（価値は低い）",
+    "129-133, 167-171, 203-207, 239-243: 分析の入力を書き込む型（価値は低い）",
+    "402-409: 再発防止の固定の列挙（S は根拠のある提案だけに変えた）"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/harness-compliance-audit/scripts/test_fm_get.sh:204",
+    ".claude/skills/review-ops/SKILL.md:48",
+    ".claude/skills/workflow-coverage-and-structure/SKILL.md:17",
+    "workflows/ops-management/review-ops.md:241",
+    "workflows/ops-management/review-ops.md:334"
+   ]
+  },
+  {
+   "path": "workflows/research-intelligence/news/craft-beer.md",
+   "skill": "craft-beer-news-research",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ収集のプロンプトの手写し。S は W を名前で挙げない。W は検索語が 2025 年に固定で古い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/craft-beer-news-research/SKILL.md:39-40",
+     "b_line": "17-18",
+     "difference": "検索語の年月。W は 2025 年 5 月に固定、S は実行日"
+    },
+    {
+     "a_line": ".claude/skills/craft-beer-news-research/SKILL.md:57-59",
+     "b_line": "31,36",
+     "difference": "特集記事。W は 2025 年版を名指し、S は実行日の年の版を探す"
+    },
+    {
+     "a_line": ".claude/skills/craft-beer-news-research/SKILL.md:48",
+     "b_line": "23",
+     "difference": "S は 2025 年の行を書式の例と断る。W に断りが無い"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:10",
+    ".claude/skills/research-deliverable-review/SKILL.md:47",
+    "workflows/research-intelligence/review-research.md:256"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/research-intelligence/news/investment.md",
+   "skill": "investment-portfolio-analysis",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ分析のプロンプトの手写し。S は W を名前で挙げない。入力が無い時の扱いが逆なので、両方を残すと使う方で結果が変わる。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/investment-portfolio-analysis/SKILL.md:40,47",
+     "b_line": "8-9",
+     "difference": "入力が無い時。W は例のデータで分析する、S は例を使わず尋ねる（矛盾）"
+    },
+    {
+     "a_line": ".claude/skills/investment-portfolio-analysis/SKILL.md:49-50",
+     "b_line": "13-32",
+     "difference": "例の構成。W は具体の銘柄と比率、S は一般名の仮の比率"
+    },
+    {
+     "a_line": ".claude/skills/investment-portfolio-analysis/SKILL.md:80-83",
+     "b_line": "記載なし",
+     "difference": "出典と免責の節は S だけ"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:12",
+    ".claude/skills/research-deliverable-review/SKILL.md:47",
+    "workflows/research-intelligence/review-research.md:255"
+   ],
+   "only_in_workflow": [
+    "13-32: 具体の銘柄と比率の例（古くなるうえ、例で分析する誤りを招くので残す価値は低い）"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/research-intelligence/news/it.md",
+   "skill": "it-tech-news-research",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ収集のプロンプトの手写し。S は W を名前で挙げない。W は検索語が 2025 年に固定で古い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/it-tech-news-research/SKILL.md:43-44",
+     "b_line": "15",
+     "difference": "検索語の年月。W は 2025 年 5 月に固定、S は実行日"
+    },
+    {
+     "a_line": ".claude/skills/it-tech-news-research/SKILL.md:69",
+     "b_line": "21",
+     "difference": "出力例の行"
+    },
+    {
+     "a_line": ".claude/skills/it-tech-news-research/SKILL.md:51",
+     "b_line": "記載なし",
+     "difference": "公開日の確認は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/it-tech-news-research/SKILL.md:56-61",
+     "b_line": "記載なし",
+     "difference": "失敗した時の扱いは S だけ"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:9",
+    ".claude/skills/research-deliverable-review/SKILL.md:31",
+    ".claude/skills/research-deliverable-review/SKILL.md:47",
+    "workflows/research-intelligence/review-research.md:253"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/research-deliverable-review/SKILL.md:84",
+    ".claude/skills/research-deliverable-review/SKILL.md:174",
+    "workflows/research-intelligence/review-research.md:171"
+   ]
+  },
+  {
+   "path": "workflows/research-intelligence/news/trends.md",
+   "skill": "general-news-research",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ収集のプロンプトの手写し。S は W を名前で挙げない。W は検索語が 2025 年に固定で古い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/general-news-research/SKILL.md:45-46",
+     "b_line": "13",
+     "difference": "検索語の年月。W は 2025 年 5 月に固定、S は実行日"
+    },
+    {
+     "a_line": ".claude/skills/general-news-research/SKILL.md:61",
+     "b_line": "20",
+     "difference": "見出し。W は 50 字以内、S は原文のまま（長い時は切ってよい）"
+    },
+    {
+     "a_line": ".claude/skills/general-news-research/SKILL.md:48-50",
+     "b_line": "記載なし",
+     "difference": "数値を記事の本文で確かめる決まりは S だけ"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:11",
+    ".claude/skills/research-deliverable-review/SKILL.md:48",
+    "workflows/research-intelligence/review-research.md:254"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/research-intelligence/review-research.md",
+   "skill": "research-deliverable-review",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ 5 観点・各 20 点の採点基準を書き直した写し。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/research-deliverable-review/references/criteria.md:26-31",
+     "b_line": "記載なし",
+     "difference": "数値の系列・時点・出典、不在の主張などの確認は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/research-deliverable-review/references/criteria.md:45",
+     "b_line": "記載なし",
+     "difference": "直近の一次データの確認は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/research-deliverable-review/references/criteria.md:59-61",
+     "b_line": "記載なし",
+     "difference": "差の片付け方・除外条件・件数の水増しの確認は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/research-deliverable-review/references/criteria.md:94",
+     "b_line": "232-238",
+     "difference": "重視する観点。W は評価コメントに重みを書く、S は配点を変えず、迷った時に低い帯を採る"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3",
+     "difference": "W は今は無い古いパス business/news・business/seo（W14、W171、W234 も同じ）"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:3"
+   ],
+   "only_in_workflow": [
+    "46-49, 70-73, 94-97, 118-121, 142-145: 採点目安の詳しい文（S は同じ帯を短くした。価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/research-intelligence/seo/base.md",
+   "skill": "seo-keyword-article-planner",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ記事構成の手写し。W は 1 つのテーマに固定され、S はテーマを入力にした。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/seo-keyword-article-planner/references/article-outline-template.md:50",
+     "b_line": "67",
+     "difference": "W は特定の業務ソフトへの誘導に固定、S は {テーマ}（固定は W5、W15-16 にもある）"
+    },
+    {
+     "a_line": ".claude/skills/seo-keyword-article-planner/SKILL.md:131",
+     "b_line": "116",
+     "difference": "W は 2024-2025 年の情報に固定、S は実行した時点の情報"
+    },
+    {
+     "a_line": ".claude/skills/seo-keyword-article-planner/references/article-outline-template.md:63",
+     "b_line": "80",
+     "difference": "両方とも E-A-T のまま。ずれではないが、blog-seo-growth-planner/SKILL.md:165 の E-E-A-T と合わず、正本にする S も直す必要がある"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:18",
+    ".claude/skills/research-deliverable-review/SKILL.md:48",
+    "workflows/research-intelligence/review-research.md:257"
+   ],
+   "only_in_workflow": [
+    "143-146: 使い方のコツ 4 つ（1 段ずつ頼む、例を求める、追加で尋ねる、検索数を別の道具で確かめる。価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/research-intelligence/seo/trend-keywords.md",
+   "skill": "blog-seo-growth-planner",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ分析手順の手写し。S は期間・頻度・出典を決めて書き直している。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/blog-seo-growth-planner/SKILL.md:165",
+     "b_line": "124",
+     "difference": "W は E-A-T、S は E-E-A-T（経験を足した）"
+    },
+    {
+     "a_line": ".claude/skills/blog-seo-growth-planner/SKILL.md:82",
+     "b_line": "41",
+     "difference": "S は直近 12 か月・出典 URL を求める"
+    },
+    {
+     "a_line": ".claude/skills/blog-seo-growth-planner/SKILL.md:146",
+     "b_line": "105",
+     "difference": "更新頻度。W「最適な頻度」、S は競合の頻度と使える時間から数値を出す"
+    },
+    {
+     "a_line": ".claude/skills/blog-seo-growth-planner/SKILL.md:236",
+     "b_line": "193",
+     "difference": "報告の頻度。W「最適な頻度」、S 原則月 1 回"
+    },
+    {
+     "a_line": ".claude/skills/blog-seo-growth-planner/SKILL.md:255-259",
+     "b_line": "197",
+     "difference": "注意事項を S は日付・再計測の条件で書き直した"
+    }
+   ],
+   "referenced_by": [
+    "workflows/research-intelligence/README.md:19",
+    ".claude/skills/research-deliverable-review/SKILL.md:48",
+    "workflows/research-intelligence/review-research.md:258"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/cost-optimization.md",
+   "skill": "model-cost-optimization-routing",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ振り分け方針の手写し。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/model-cost-optimization-routing/references/routing-policy.md:23-29",
+     "b_line": "14-20",
+     "difference": "W はモデル名を固定、S は役割の名前"
+    },
+    {
+     "a_line": ".claude/skills/model-cost-optimization-routing/references/routing-policy.md:45",
+     "b_line": "36",
+     "difference": "対象が無い時。W は必ず issue に起票、S は構成案を示し、起票は手順がある時だけ（S19）"
+    },
+    {
+     "a_line": ".claude/skills/model-cost-optimization-routing/references/routing-policy.md:129-131",
+     "b_line": "120-122",
+     "difference": "大きな設計変更。W は上位モデルに任せる、S は調査と案まで（決定は司令塔）"
+    },
+    {
+     "a_line": ".claude/skills/model-cost-optimization-routing/references/routing-policy.md:239-240",
+     "b_line": "227",
+     "difference": "安いモデルで足りない理由の欄は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/model-cost-optimization-routing/SKILL.md:111",
+    "workflows/software-development/README.md:74"
+   ],
+   "only_in_workflow": [
+    "5: 当てはめる業務の列挙（価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/cross-os-testing.md",
+   "skill": "無し",
+   "relation": "対なし",
+   "verdict": "残す",
+   "reason": "Windows と Linux で同じ結果にする道具の作り方と試し方。対の skill は無く、ここだけにある。",
+   "drift": [],
+   "referenced_by": [
+    "workflows/software-development/README.md:68",
+    "workflows/software-development/review-cross-os-testing.md:3",
+    "workflows/software-development/review-cross-os-testing.md:4"
+   ],
+   "only_in_workflow": [
+    "全体"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/design/design-guidelines.md",
+   "skill": "ui-design-guidelines",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ指針の手写し。W の比の値と文字の大きさの条件が誤っており、その W を別の skill の review-implementation/SKILL.md:44 が採点の材料として読む。参照元が生きているので直す優先度が一番高い。消す時は、その 44 行目と review-implementation.md・review-changes.md の参照も直す。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:72",
+     "b_line": "44",
+     "difference": "白と #1a1f36。W 12.5:1、S 16.2:1（計算値 16.24）"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:73",
+     "b_line": "45",
+     "difference": "#0066cc と白。W 4.6:1、S 5.6:1（計算値 5.57）"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:76",
+     "b_line": "48",
+     "difference": "ダークの本文。W 12.1:1、S 15.1:1（計算値 15.11）"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:77-78",
+     "b_line": "49",
+     "difference": "W は #3385db に白文字を 5.2:1 で AA 準拠と書くが、計算値は 3.81:1 で不合格。S は #1a6fc4 に替え、使わないよう注意を書いた"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:65",
+     "b_line": "34",
+     "difference": "大きい文字の条件。W「18px 以上 or 14px 太字」、S「24px 以上、または 18.66px 以上の太字」"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:66-67",
+     "b_line": "36",
+     "difference": "W は UI 要素の 3:1 を WCAG 2.2 の新基準とする。S は 1.4.11（2.1 から）"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:103",
+     "b_line": "68",
+     "difference": "W は触る領域を 2.2 の新基準として示す。S は AA の最小 24px と、標準にする 44px（AAA 相当）を分ける"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:143-144",
+     "b_line": "105-106",
+     "difference": "OS がダークの時、W は利用者がライトを選んでも打ち消せない。S は data-theme=light を除く"
+    },
+    {
+     "a_line": ".claude/skills/ui-design-guidelines/SKILL.md:269",
+     "b_line": "224",
+     "difference": "W は CDN の @latest。S は版の固定を求める"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-implementation/SKILL.md:44",
+    ".claude/skills/ui-design-guidelines/SKILL.md:407",
+    "workflows/software-development/README.md:38",
+    "workflows/software-development/design/README.md:12",
+    "workflows/software-development/design/README.md:21",
+    "workflows/software-development/design/design-research.md:16",
+    "workflows/software-development/review-changes.md:221",
+    "workflows/software-development/review-implementation.md:163",
+    "workflows/software-development/review-implementation.md:305"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "fixed_in_same_change": "色の比・文字の大きさ・基準の番号・触る領域・OS がダークの時の指定を直した。@latest は残る",
+   "name_mentions": [
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1563",
+    ".claude/skills/ui-design-guidelines/SKILL.md:3"
+   ]
+  },
+  {
+   "path": "workflows/software-development/design/design-research.md",
+   "skill": "avoid-ai-generated-design-look",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "W を、観点と手順（principles.md）と資料（design-notes.md）の 2 つに分けて写した物。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/avoid-ai-generated-design-look/references/design-notes.md:51",
+     "b_line": "181",
+     "difference": "W は見出しが「10 ヒューリスティック」なのに 5 件（W183-203）だけ。S は 10 件"
+    },
+    {
+     "a_line": ".claude/skills/avoid-ai-generated-design-look/references/design-notes.md:97",
+     "b_line": "241-242",
+     "difference": "W は年つきのトレンド記事へのリンク。S はリンクを固定しない"
+    },
+    {
+     "a_line": ".claude/skills/avoid-ai-generated-design-look/references/principles.md:29",
+     "b_line": "45",
+     "difference": "見出しの書体。W はセリフに固定、S は別を問わない"
+    },
+    {
+     "a_line": ".claude/skills/avoid-ai-generated-design-look/references/principles.md:57",
+     "b_line": "71",
+     "difference": "W の見出しは「2026年トレンド」つき"
+    },
+    {
+     "a_line": ".claude/skills/avoid-ai-generated-design-look/references/principles.md:96",
+     "b_line": "110",
+     "difference": "例の主色。W #0066cc、S #0b5fa5"
+    },
+    {
+     "a_line": ".claude/skills/avoid-ai-generated-design-look/references/principles.md:139-148",
+     "b_line": "記載なし",
+     "difference": "動きを減らす設定、アイコンと文言の決まりは S だけ"
+    }
+   ],
+   "referenced_by": [
+    "workflows/software-development/README.md:39",
+    "workflows/software-development/design/README.md:22"
+   ],
+   "only_in_workflow": [
+    "241-242: 流行のデザインを紹介する外部の記事へのリンク 2 件（古くなるので価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/design/design-system.md",
+   "skill": "ibm-carbon-design-system",
+   "relation": "実行時に参照",
+   "verdict": "統合",
+   "reason": "同じ仕様の手写し。W の色と WCAG の基準に誤りがある。SKILL.md:35 は、W があれば差を確かめて利用者に尋ねるので、古い W が残る限り余計な確認が起きうる。消す時はこの 35 行目も直す（skill の再レビューが要る）。このため関係を、前の報告の「独立の写し」から「実行時に参照」に直した。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:54",
+     "b_line": "84",
+     "difference": "成功の色に白文字。W #16a34a は計算値 3.30:1 で AA 不合格、S #15803d は 5.02:1"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:55",
+     "b_line": "86",
+     "difference": "警告の色に白文字。W #ea580c は 3.56:1 で不合格、S #c2410c は 5.18:1"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:73",
+     "b_line": "93",
+     "difference": "ダークの主色の上の文字。W は白（3.81:1 で不合格。W107 も同じ）、S は #0f1117"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:48",
+     "b_line": "77",
+     "difference": "補足の文字色。W #6b7280、S #4b5563"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:65",
+     "b_line": "90-91",
+     "difference": "W は OS の設定だけで切り替え、利用者のライトの選択を打ち消せない"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:85-86",
+     "b_line": "125-126",
+     "difference": "大型テキストの条件。W 18px / 14px 太字、S 約 24px / 約 18.66px 太字"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:361",
+     "b_line": "127",
+     "difference": "UI 要素の 3:1。W は WCAG 2.2 の新基準、S は 1.4.11"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:367",
+     "b_line": "538",
+     "difference": "2.4.13。W は AA（W129 も同じ）、S は AAA"
+    },
+    {
+     "a_line": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md:363",
+     "b_line": "539",
+     "difference": "2.5.8。W は 44px、S は 24px（44px は推奨で 2.5.5 AAA）"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "300-302",
+     "difference": "W は出典 URL の無い統計を根拠に置く（W498 も同じ）。S には無い"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/ibm-carbon-design-system/SKILL.md:35",
+    "workflows/software-development/README.md:37",
+    "workflows/software-development/design/README.md:10",
+    "workflows/software-development/design/README.md:20",
+    "workflows/software-development/review-implementation.md:304"
+   ],
+   "only_in_workflow": [
+    "139-146: 書体を選んだ理由（Google の研究という根拠に出典が無い）",
+    "188-189: 8px の単位にする理由（出典なし）",
+    "239-246: アイコン集の比較の表",
+    "556: 入力欄の部品（S は対象外と明記）"
+   ],
+   "judged_before": true,
+   "fixed_in_same_change": "色・基準の番号と段階・OS がダークの時の指定を直した。出典の無い統計は残る",
+   "name_mentions": [
+    ".claude/skills/ibm-carbon-design-system/SKILL.md:3"
+   ]
+  },
+  {
+   "path": "workflows/software-development/design/persona.md",
+   "skill": "customer-persona-design",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "記入用のひな形の手写し。対の skill は実行時に読まないが、別の skill の review-implementation/SKILL.md:40 と review-persona-analysis/SKILL.md:34 が読む。記入済みのペルソナの置き場として読まれているので、W を消す時は、利用先のプロジェクトのどこに記入済みの結果を置くかを先に決める。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/customer-persona-design/references/phase-templates.md:126",
+     "b_line": "127",
+     "difference": "コメントの言い回しだけ（S は「--brand-light 上の」と明記）。実質のずれなし"
+    },
+    {
+     "a_line": ".claude/skills/customer-persona-design/SKILL.md:59",
+     "b_line": "185",
+     "difference": "W「記入してください」、S「最終成果物として出力」（読み手が人か AI かの違い）"
+    },
+    {
+     "a_line": ".claude/skills/customer-persona-design/SKILL.md:20-27",
+     "b_line": "記載なし",
+     "difference": "入力の集め方・承認の段は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/customer-persona-design/SKILL.md:42-48",
+     "b_line": "記載なし",
+     "difference": "色の比の計算手順は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/customer-persona-design/SKILL.md:95",
+    ".claude/skills/review-implementation/SKILL.md:40",
+    ".claude/skills/review-persona-analysis/SKILL.md:34",
+    "workflows/software-development/README.md:36",
+    "workflows/software-development/design/README.md:8",
+    "workflows/software-development/design/README.md:19",
+    "workflows/software-development/design/design-guidelines.md:3",
+    "workflows/software-development/design/design-research.md:108",
+    "workflows/software-development/design/design-system.md:4",
+    "workflows/software-development/design/design-system.md:52",
+    "workflows/software-development/design/design-system.md:137",
+    "workflows/software-development/design/design-system.md:548",
+    "workflows/software-development/design/review-persona.md:16",
+    "workflows/software-development/review-implementation.md:15",
+    "workflows/software-development/review-implementation.md:125",
+    "workflows/software-development/review-implementation.md:208",
+    "workflows/software-development/review-implementation.md:283",
+    "workflows/software-development/review-implementation.md:303"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": [
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1551",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1563",
+    ".claude/skills/review-persona-analysis/SKILL.md:3",
+    "workflows/software-development/design/review-persona.md:3",
+    "workflows/software-development/design/review-persona.md:243"
+   ]
+  },
+  {
+   "path": "workflows/software-development/design/review-persona.md",
+   "skill": "review-persona-analysis",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ 5 観点・各 20 点の採点の手写し。S は元の文書として挙げるだけで、採点の正本は references/rubric.md とし、食い違えばそちらを優先すると書く（SKILL.md:18,126、rubric.md:3）。ただし S は項目を要約したので、細目を移してから消すのがよい。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-persona-analysis/references/output-format.md:40-48",
+     "b_line": "200-210",
+     "difference": "重要な項目の表。W は 9 項目（ペルソナ 3 人以上を含む）、S は 5 項目"
+    },
+    {
+     "a_line": ".claude/skills/review-persona-analysis/references/rubric.md:29",
+     "b_line": "86",
+     "difference": "IBM Carbon などの準拠の明記は W だけ"
+    },
+    {
+     "a_line": ".claude/skills/review-persona-analysis/references/rubric.md:54-56",
+     "b_line": "記載なし",
+     "difference": "根拠のデータが無い時の扱いは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/review-persona-analysis/SKILL.md:40",
+     "b_line": "19",
+     "difference": "情報が足りない時。W は作成者に確かめてから始める、S は「不明」と書いて続けてよい"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3,243",
+     "difference": "W は今は無い古いパス dev/design/persona.md を挙げる"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/review-persona-analysis/SKILL.md:18",
+    ".claude/skills/review-persona-analysis/SKILL.md:126",
+    ".claude/skills/review-persona-analysis/references/rubric.md:3",
+    "workflows/software-development/README.md:36"
+   ],
+   "only_in_workflow": [
+    "36-38: IT の習熟度・意思決定の基準・年収帯と生活環境の項目",
+    "58-62: 潜在的なニーズ、強度の数値づけ、いらだちの場面の項目",
+    "83-86: 端末と利用環境、感情の設計、情報の配置、準拠する基準の項目",
+    "108-110: 事業への影響による優先順位、ニーズがぶつかる時の判断、ペルソナの数の項目",
+    "128-134: 検証の予定、テストの筋書き、利用者の物語への展開、引き継ぎの情報の項目"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/mcp/playwright.md",
+   "skill": "playwright-mcp-e2e-testing",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "元は同じだが、S は大幅に書き直してあり、S の 141 行のうち W と同じ行は 17 行だけ。W は実行できない項目を求めている。試験の分類（W97-170）は S の 134-161 にある。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md:63",
+     "b_line": "223-226",
+     "difference": "W はコードを書く例、S はコードを書かずツールを呼ぶ"
+    },
+    {
+     "a_line": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md:107-108",
+     "b_line": "130",
+     "difference": "同時接続数と SQL インジェクション（W143）の試験。W は求める、S は実行手段なしとする"
+    },
+    {
+     "a_line": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md:147-151",
+     "b_line": "記載なし",
+     "difference": "許可のある環境だけで行うなどのセキュリティ試験の制約は S だけ"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "24",
+     "difference": "W は「40年の経験を持つ天才エンジニア」の役割づけ（W241、W247 も同種）"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/playwright-mcp-e2e-testing/SKILL.md:205",
+    "workflows/software-development/README.md:51"
+   ],
+   "only_in_workflow": [
+    "223-238: コードの例（S はコードを書かずにツールを呼ぶ作りなので、残す価値は低い）"
+   ],
+   "judged_before": true,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/mcp/serena.md",
+   "skill": "mcp-server-setup",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "設定の手写し。S は原文として挙げるだけ（SKILL.md:110）。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/mcp-server-setup/SKILL.md:37",
+     "b_line": "15",
+     "difference": "W は args に日本語の指示文が入ったままで、そのまま貼ると動かない。S は置き換える印にした"
+    },
+    {
+     "a_line": ".claude/skills/mcp-server-setup/SKILL.md:47",
+     "b_line": "記載なし",
+     "difference": "版を固定する注意は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/mcp-server-setup/SKILL.md:110",
+    "workflows/software-development/README.md:52"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/mcp-server-setup/SKILL.md:3"
+   ]
+  },
+  {
+   "path": "workflows/software-development/mcp/windows-setup.md",
+   "skill": "mcp-server-setup",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "設定の手写しで、値は同じ。S は原文として挙げるだけ（SKILL.md:110）。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/mcp-server-setup/SKILL.md:68-71",
+     "b_line": "記載なし",
+     "difference": "許可するパスなどの注意は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/mcp-server-setup/SKILL.md:110",
+    "workflows/software-development/README.md:53"
+   ],
+   "only_in_workflow": [],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/mcp-server-setup/SKILL.md:3"
+   ]
+  },
+  {
+   "path": "workflows/software-development/review-changes.md",
+   "skill": "review-changes",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "S は、軸・配点・採点目安を自分の表に固定し、W があれば追加のチェック項目としてだけ使う（SKILL.md:28,34,60）。W にはその細目と、提案の観点がある。ただし W の点数の帯と「0 点」の決まりは S と違うので、W から除くか合わせる。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-changes/SKILL.md:91",
+     "b_line": "210",
+     "difference": "テスト基盤が見つからない時。W は軸 2・軸 3 を 0 点、S は「未確認」とし、未導入と確かめられた時だけ 0 点"
+    },
+    {
+     "a_line": ".claude/skills/review-changes/SKILL.md:45",
+     "b_line": "49-52,65-68,84-87,100-103",
+     "difference": "採点の帯。W は軸ごとの点数、S は配点に対する割合（50〜69% など）で、境目が違う"
+    }
+   ],
+   "referenced_by": [
+    ".claude/agent-separation.md:87",
+    ".claude/agent-separation.md:103",
+    ".claude/skills/_shared/compliance-status.json:3883",
+    ".claude/skills/_shared/compliance-status.json:3913",
+    ".claude/skills/_shared/compliance-status.json:4124",
+    ".claude/skills/_shared/compliance-status.json:4131",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1524",
+    ".claude/skills/review-changes/SKILL.md:28",
+    "workflows/software-development/README.md:60"
+   ],
+   "only_in_workflow": [
+    "41-45, 59-62, 75-81, 94-97: 軸ごとの追加のチェック項目（実行時に使う）",
+    "107-128: テストの最適化の提案の観点",
+    "132-169: ハードコードとごまかしの例",
+    "173-182: 使う時機の目安"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/hooks/test_doc_hygiene.py:294",
+    ".claude/hooks/test_doc_hygiene.py:295",
+    ".claude/hooks/test_doc_hygiene.py:296"
+   ]
+  },
+  {
+   "path": "workflows/software-development/review-cross-os-testing.md",
+   "skill": "無し",
+   "relation": "対なし",
+   "verdict": "残す",
+   "reason": "cross-os-testing.md の審査の基準（必須 10 項目）。対の skill は無く、ここだけにある。",
+   "drift": [],
+   "referenced_by": [
+    "workflows/software-development/README.md:68",
+    "workflows/software-development/cross-os-testing.md:5"
+   ],
+   "only_in_workflow": [
+    "全体"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/review-implementation.md",
+   "skill": "review-implementation",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "S が実行時に中身を埋め込み、詳しいチェックリストとして使う（SKILL.md:49-50,103-104）。配点と判定の帯は同じ。W163 は design-guidelines.md、S の 40・44 行目は persona.md と design-guidelines.md を読ませるので、それらを消す時はこちらも直す。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-implementation/references/rubric.md:66",
+     "b_line": "187-195",
+     "difference": "収益モデルが無い時に 80 点満点から換算する決まりは S だけ。W は 100 点満点だけを書く"
+    },
+    {
+     "a_line": ".claude/skills/review-implementation/references/rubric.md:37-54",
+     "b_line": "27-183",
+     "difference": "重い減点と軽い減点の例の表は S だけ"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/compliance-status.json:3883",
+    ".claude/skills/_shared/compliance-status.json:4124",
+    ".claude/skills/_shared/compliance-status.json:4131",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1560",
+    ".claude/skills/review-implementation/SKILL.md:49",
+    ".claude/skills/review-implementation/SKILL.md:103",
+    "workflows/software-development/README.md:59",
+    "workflows/software-development/review-changes.md:218"
+   ],
+   "only_in_workflow": [
+    "27-183: 5 観点の詳しいチェック項目（実行時に使う）",
+    "287-296: レビューの時機の目安"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1551"
+   ]
+  },
+  {
+   "path": "workflows/software-development/review-skill.md",
+   "skill": "review-skill",
+   "relation": "生成",
+   "verdict": "残す",
+   "reason": "22〜172 行は criteria/skill-quality.json から render_review_skill_md.py が作る。その外は手書きで、S と合わない所がある。生成の試験とライブラリも、このパスを使う。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-skill/criteria/skill-quality.json:272",
+     "b_line": "182-183,241",
+     "difference": "合格は 90 点以上かつ必須を全部満たす時（W26 も同じ）。手書きの部分は A（80〜89 点）も「配布可能」とする"
+    },
+    {
+     "a_line": ".claude/skills/review-skill/SKILL.md:27",
+     "b_line": "257",
+     "difference": "引数なしの時。W は全部の skill、S は未レビュー・不合格・失効などの skill だけ"
+    },
+    {
+     "a_line": ".claude/skills/review-skill/SKILL.md:21",
+     "b_line": "3,255-264",
+     "difference": "W は古い形の .claude/commands も対象に挙げ、プロンプトをセッションに貼って採点する手順を書く。S は必ず別エージェントに採点させる"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1525",
+    ".claude/skills/review-skill/SKILL.md:18",
+    ".claude/skills/review-skill/criteria/skill-quality.json:3",
+    ".claude/skills/review-skill/scripts/render_review_skill_md.py:6",
+    ".claude/skills/review-skill/scripts/skill_review_lib.py:26",
+    ".claude/skills/review-skill/scripts/tests/helpers.py:17",
+    ".claude/skills/review-skill/scripts/tests/helpers.py:123",
+    ".claude/skills/review-skill/scripts/tests/test_render.py:4",
+    "workflows/software-development/README.md:61",
+    "workflows/software-development/README.md:62"
+   ],
+   "only_in_workflow": [
+    "192-247: 人が読む出力の書式（S は JSON で返す）",
+    "266-273: レビューの時機の目安"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/review-skill/scripts/check_skill_review_consistency.py:4",
+    ".claude/skills/review-skill/scripts/render_review_skill_md.py:2",
+    ".claude/skills/review-skill/scripts/render_review_skill_md.py:35",
+    ".claude/skills/review-skill/scripts/tests/helpers.py:426"
+   ]
+  },
+  {
+   "path": "workflows/software-development/rules/coding-principles.md",
+   "skill": "無し（review-implementation と three-agent-tdd-workflow が参照する）",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "対の skill は無い固有の文書で、review-implementation が採点の材料として読む（SKILL.md:46）。後半（513-649）は汎用の規則だが、前半（4-506）は特定のアプリの構成・パス・推論エンジンの設定を多く含み、ほかのプロジェクトの採点に渡すと合わない。W の中の矛盾もある。前半を外して汎用の規則だけにするかは、別の課題として判断が要る。",
+   "drift": [
+    {
+     "a_line": "記載なし",
+     "b_line": "14,323,417-432,455",
+     "difference": "宣言する条の数。W14 は第 16 条まで、W323 と W455 は第 10 条まで、W417-432 の例は第 12 条まで（W の中の矛盾）"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "20,585",
+     "difference": "W20 はモックを一切禁止、W585 は外部の依存を適切にモック化する（W の中の矛盾）"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "172-177,500",
+     "difference": "埋め込みのモデル。W172-177 は BGE-M3 を優先、W500 は別のモデル（W の中の矛盾）"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "210,506",
+     "difference": "ベクトル DB。W210 はローカルの 1 つだけ、W506 は本番に別の物（W の中の矛盾）"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/compliance-status.json:2819",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1561",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1636",
+    ".claude/skills/review-implementation/SKILL.md:46",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:105",
+    "issue/anthropic-04.md:9",
+    "workflows/software-development/README.md:45",
+    "workflows/software-development/review-changes.md:220",
+    "workflows/software-development/review-implementation.md:306",
+    "workflows/software-development/three-agent/README.md:77"
+   ],
+   "only_in_workflow": [
+    "513-649: 汎用のコード規則 16 節（実行時に使う）"
+   ],
+   "judged_before": false,
+   "name_mentions": []
+  },
+  {
+   "path": "workflows/software-development/skills-building-guide.md",
+   "skill": "skill-authoring-guide",
+   "relation": "独立の写し",
+   "verdict": "統合",
+   "reason": "同じ作り方の手引きの手写し。W には公式の今の扱いと違う説明が残る。review-skill.md の 5・18・200・281 行目（どれも生成区間の外の手書き部分）と、移植台帳・共有の規則の JSON が参照するので、消す時はそれらも直す。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/skill-authoring-guide/SKILL.md:92",
+     "b_line": "37",
+     "difference": "W は名前に特定の語を含めないのを一律に予約語とする。S は公開の条件と Claude Code の予約名を分ける"
+    },
+    {
+     "a_line": ".claude/skills/skill-authoring-guide/SKILL.md:245-247",
+     "b_line": "280-291",
+     "difference": "W は commands を別の形式として対応表を置く。S は commands を skills に統合済みと書く"
+    },
+    {
+     "a_line": ".claude/skills/skill-authoring-guide/SKILL.md:218",
+     "b_line": "290",
+     "difference": "詳細の置き場。W の対応表は docs/review-*.md、S は references/"
+    },
+    {
+     "a_line": ".claude/skills/skill-authoring-guide/references/use-case-patterns.md:61",
+     "b_line": "記載なし",
+     "difference": "Pattern 6 は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/skill-authoring-guide/references/testing-and-checklist.md:36-39",
+     "b_line": "記載なし",
+     "difference": "評価を先に作る手順は S だけ"
+    },
+    {
+     "a_line": ".claude/skills/skill-authoring-guide/references/testing-and-checklist.md:69-79",
+     "b_line": "記載なし",
+     "difference": "点検の項目の追加は S だけ（S82-83、S90 も同じ）"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/anthropic-best-practices.json:36",
+    ".claude/skills/_shared/anthropic-principles/index.json:37",
+    ".claude/skills/_shared/tool-and-description-rules.json:374",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1526",
+    ".claude/skills/skill-authoring-guide/SKILL.md:25",
+    ".claude/skills/skill-authoring-guide/SKILL.md:275",
+    "workflows/software-development/README.md:62",
+    "workflows/software-development/review-skill.md:5",
+    "workflows/software-development/review-skill.md:18",
+    "workflows/software-development/review-skill.md:200",
+    "workflows/software-development/review-skill.md:281"
+   ],
+   "only_in_workflow": [],
+   "judged_before": true,
+   "name_mentions": [
+    "docs/pages/skills-index.json:87"
+   ]
+  },
+  {
+   "path": "workflows/software-development/three-agent/executor.md",
+   "skill": "three-agent-tdd-workflow",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "S は要約と索引で、実行時に W の全文をターミナルへ貼って使う（SKILL.md:60,77）。新版の工程の順と保存先は S と合う。折りたたみの中の旧版は、S が固定しないとした段階別の進め方なので、全文を貼ると両方が渡る。旧版を消すかを別に判断するとよい（SKILL.md:72 も旧版に触れている）。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/three-agent-tdd-workflow/SKILL.md:20",
+     "b_line": "158,181,203,227",
+     "difference": "旧版の保存先は .tmp/要件定義_[日時]/ など。S と W27 は .tmp/execution/"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1634",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:60",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:77",
+    "workflows/software-development/README.md:27",
+    "workflows/software-development/three-agent/README.md:65",
+    "workflows/software-development/three-agent/README.md:125"
+   ],
+   "only_in_workflow": [
+    "34-102: 出力の型（実行時に使う）",
+    "255-289: ハードコードと甘いテストの例（旧版の中。旧版を消すなら移す）"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/_shared/compliance-status.json:2587",
+    ".claude/skills/_shared/compliance-status.json:3001",
+    ".claude/skills/model-cost-optimization-routing/SKILL.md:76",
+    ".claude/skills/model-cost-optimization-routing/SKILL.md:78",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:111"
+   ]
+  },
+  {
+   "path": "workflows/software-development/three-agent/leader.md",
+   "skill": "three-agent-tdd-workflow",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "S は要約と索引で、実行時に W の全文をターミナルへ貼って使う（SKILL.md:59,76）。新版の工程の順と保存先は S と合う。旧版の扱いは executor.md と同じ。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/three-agent-tdd-workflow/SKILL.md:30",
+     "b_line": "205-457",
+     "difference": "旧版は要件定義からテストまでの 5 段階で進める。S は大きな段階を固定しない"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1633",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:59",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:76",
+    "workflows/software-development/README.md:26",
+    "workflows/software-development/three-agent/README.md:64",
+    "workflows/software-development/three-agent/README.md:124"
+   ],
+   "only_in_workflow": [
+    "53-196: 計画・実行指示・完了の出力の型（実行時に使う）",
+    "24-51: 長期計画の進捗の書き方と変更の決まり"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:111"
+   ]
+  },
+  {
+   "path": "workflows/software-development/three-agent/reviewer.md",
+   "skill": "three-agent-tdd-workflow",
+   "relation": "実行時に参照",
+   "verdict": "残す",
+   "reason": "S は要約と索引で、実行時に W の全文をターミナルへ貼って使う（SKILL.md:61,78）。新版の保存先と 100 点満点は S と合う。旧版の扱いは executor.md と同じ。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/three-agent-tdd-workflow/SKILL.md:21",
+     "b_line": "508-509,573-574",
+     "difference": "旧版の保存先は .tmp/要件定義_[日時]_review/ など。S と W164 は .tmp/review/"
+    },
+    {
+     "a_line": ".claude/skills/three-agent-tdd-workflow/SKILL.md:70",
+     "b_line": "134-154",
+     "difference": "100 点の時の文書の更新依頼の節は W だけ。S の必須の項目の表に無い"
+    }
+   ],
+   "referenced_by": [
+    ".claude/skills/_shared/compliance-status.json:1577",
+    ".claude/skills/_shared/compliance-status.json:2587",
+    ".claude/skills/agent-harness-bootstrap/provenance.json:1635",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:61",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:78",
+    "workflows/software-development/README.md:28",
+    "workflows/software-development/review-changes.md:17",
+    "workflows/software-development/review-changes.md:219",
+    "workflows/software-development/review-implementation.md:291",
+    "workflows/software-development/review-implementation.md:302",
+    "workflows/software-development/three-agent/README.md:66",
+    "workflows/software-development/three-agent/README.md:126"
+   ],
+   "only_in_workflow": [
+    "16-24: 6 つの観点と配点（実行時に使う）",
+    "34-160: 出力の型（実行時に使う）",
+    "168-171: ハードコードとごまかしの見つけ方"
+   ],
+   "judged_before": false,
+   "name_mentions": [
+    ".claude/skills/_shared/compliance-status.json:2595",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:49",
+    ".claude/skills/three-agent-tdd-workflow/SKILL.md:111"
+   ]
+  }
+ ],
+ "workflows_not_checked": [
+  "読み方: a_line は skill 側で「パス:行」、b_line は path の文書の行番号。only_in_workflow の先頭も path の行番号。S は skill 側、W は workflows 側。reason の中の SKILL.md は対の skill の物。",
+  "relation は対の skill から見た関係。別の skill が読む物（design-guidelines.md と persona.md）は reason に書いた。",
+  "前の報告の訂正 1: 「W を残す理由が書かれているのは review-ops だけ」は誤り。customer-support の 2 本も、W3 と skill 側（chatbot-operation-design/SKILL.md:55、review-chatbot-operation-design/SKILL.md:93）に貼る用途を書いている。",
+  "前の報告の訂正 2: docs/pages/skills-index.json:97 の「workflows 配下のプロンプトは全て skill 化されている」は正しくない。cross-os-testing・review-cross-os-testing・coding-principles・examples/beer-project-blog に対の skill が無い。",
+  "前の報告の訂正 3: skills-building-guide.md を消す時に「review-skill.md は生成元を直して作り直す」と書いたのは誤り。参照している 5・18・200・281 行目は生成区間（22〜172 行）の外で、手で直す。",
+  "見つけた別件: workflows/ops-management/review-ops.md:16 は windows-standard.md を「Windows標準化」と書くが、中身はクラッシュダンプの解析。workflows/research-intelligence/review-research.md:253-258 は今は無い business/ のパスで news と seo を挙げる。",
+  "referenced_by は、git で管理する md・json・py・sh・yaml・html・js の中の .md のパスを機械で拾い、短い書き方の分（research-deliverable-review/SKILL.md:31,47-48、review-research.md:253-258、review-ops.md:16）を手で足した物。対の skill と、同じく統合とした W からの参照も入る。ルートの README.md と CLAUDE.md からの直接の参照は 0 件。.claude/review-history と .tmp、フォルダ名だけの言及、拡張子なしの言及は含めない。",
+  "compliance-status.json と changelog の参照は、過去の記録かどうかを 1 件ずつは見分けていない。消した時に hook や検査（provenance.json の照合、doc_hygiene など）が実際に止めるかは、実行して確かめていない。",
+  "drift と only_in_workflow は読み比べで見つけた主な物で、言い回しの違いまで全部は挙げていない。「無い」は対の skill のフォルダの中を探した範囲で、ほかの skill は一部しか見ていない。空の only_in_workflow は、残す価値のある記述が見つからなかったという意味。",
+  "three-agent の executor と reviewer の旧版の部分は、見出しと主な行だけを読んだ（reviewer は新版の部分も主な行だけ）。",
+  "windows-standard の命令の正しさ、serena の今の引数、根拠の書かれていない研究などの主張は、外部の資料で確かめ直していない。",
+  "貼って使う版が今も使われているかは、文書からは分からない。"
+ ],
+ "patterns": [
+  {
+   "id": "P1",
+   "description": "skill と、その元になった workflows のプロンプト。skill は W を実行時に読まない",
+   "relation": "独立の写し",
+   "evidence": "workflows の初版は 2026-07-31、対の skill の多くは 2026-08-27 以降で、更新は skill 側に集まる（git log）。多くの skill は W を「元プロンプト（任意。無くても動く）」と挙げるだけ（例 .claude/skills/review-specification/SKILL.md:171、.claude/skills/it-proposal/SKILL.md:16）。blog-seo-growth-planner・avoid-ai-generated-design-look・server-automation・seo-keyword-article-planner・generic-proposal・research-deliverable-review は、対の W の名を挙げてもいない（grep）。生成の仕組みは無い。貼って使う W は skill への参照に置き換えられず、skill は自己完結の決まり（CLAUDE.md）があるので、統合は W を消す・まとめることになり、利用者の承認が要る"
+  },
+  {
+   "id": "P2",
+   "description": "P1 と同じ手写しだが、W を別の skill か自分の skill が読む、または台帳・規則・生成物が参照する",
+   "relation": "独立の写し",
+   "evidence": "design-guidelines.md と persona.md は .claude/skills/review-implementation/SKILL.md:40,44 が読む（persona.md は review-persona-analysis/SKILL.md:34 も）。design-system.md は ibm-carbon-design-system/SKILL.md:35 が差を確かめる。skills-building-guide.md は移植台帳 provenance.json と _shared の規則・原則の JSON、review-skill.md が参照する。W の誤りが使う時に効き、消す時は参照の直しも要る"
+  },
+  {
+   "id": "P3",
+   "description": "レビュー系 skill どうしの、採点結果の定型の書式",
+   "relation": "その他",
+   "evidence": "対象と観点は別。.claude/skills/review-slides/SKILL.md、.claude/skills/review-changes/SKILL.md:105-135、.claude/skills/review-specification/SKILL.md:81-135"
+  },
+  {
+   "id": "P4",
+   "description": "分野が違う兄弟の skill",
+   "relation": "その他",
+   "evidence": ".claude/skills/general-news-research/SKILL.md:42 と .claude/skills/it-tech-news-research/SKILL.md:41"
+  },
+  {
+   "id": "P5",
+   "description": "共有の定義が無い移植先のための代わりの写し",
+   "relation": "独立の写し",
+   "evidence": "正本は .claude/skills/_shared/review-rubrics.yaml:18-50,78-90。使う条件は .claude/skills/review-specification/SKILL.md:148"
+  },
+  {
+   "id": "P6",
+   "description": "skill が workflows の原文を実行時に使う",
+   "relation": "参照",
+   "evidence": ".claude/skills/three-agent-tdd-workflow/SKILL.md:59-61。候補の外でも review-implementation/SKILL.md:49,103 が workflows の review-implementation.md を埋め込む"
+  },
+  {
+   "id": "P7",
+   "description": "見出しの語や書式だけが同じ",
+   "relation": "その他",
+   "evidence": "同じ行が 2〜11 行か、書式の行だけ（42 番は 25 行）"
+  },
+  {
+   "id": "P8",
+   "description": "docs のページどうし。読む場面の違う節が、同じ実装に触れる",
+   "relation": "その他",
+   "evidence": "考え方・手順・一覧・計画・手引きの前書きに分かれる。どれも 1〜数行の言及で、本文の写しではない"
+  },
+  {
+   "id": "P9",
+   "description": "正本の JSON から作る（候補の組には無い。直し方の前例）",
+   "relation": "生成",
+   "evidence": "workflows/software-development/review-skill.md の採点の区間は .claude/skills/review-skill/criteria/skill-quality.json から render_review_skill_md.py が作る"
+  }
+ ],
+ "pairs": [
+  {
+   "a": ".claude/skills/it-proposal/references/proposal-template.md",
+   "b": "workflows/business-planning/it-proposal.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/it-proposal/references/proposal-template.md",
+   "reason": "同じ企画書のひな形を手で写した物。skill 側が、数値に出典か「仮置き」の明記を求める形と、禁止表現に合う価格の書き方に直っている。W は workflows の review-proposal.md からも名前で参照されている。",
+   "drift": [
+    {
+     "a_line": "58",
+     "b_line": "141",
+     "difference": "W は 4.1〜4.5 と第 3 章で測定・検証の話が二重に出る。S は第 3 章「体験価値の測定と品質保証」に 1 つにまとめた"
+    },
+    {
+     "a_line": "82",
+     "b_line": "177",
+     "difference": "節番号。W は「4.5+」の下に 4.6 と続く。S は 4.3 に振り直した"
+    },
+    {
+     "a_line": "130",
+     "b_line": "227",
+     "difference": "W「価格競争力」を評価で埋める。S「価格水準（金額と出典）」"
+    },
+    {
+     "a_line": "197",
+     "b_line": "294",
+     "difference": "W「価格競争力」の星。S「価格水準（価格帯の相対位置）」"
+    },
+    {
+     "a_line": "3",
+     "b_line": "記載なし",
+     "difference": "数値の欄に出典か「仮置き」を書く決まりは S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/ui-design-guidelines/SKILL.md",
+   "b": "workflows/software-development/design/design-guidelines.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/ui-design-guidelines/SKILL.md",
+   "reason": "同じ指針の手写し。W の比の値と文字の大きさの条件が誤っており（WCAG の式で再計算し、S の値と一致した）、その W を review-implementation/SKILL.md:44 が採点の材料として読む。参照元が生きているので直す優先度が一番高い。消す時は review-implementation の SKILL.md:44 と workflows の review-implementation.md・review-changes.md の参照も直す。",
+   "drift": [
+    {
+     "a_line": "72",
+     "b_line": "44",
+     "difference": "白と #1a1f36。W 12.5:1、S 16.2:1（計算値 16.24）"
+    },
+    {
+     "a_line": "73",
+     "b_line": "45",
+     "difference": "#0066cc と白。W 4.6:1、S 5.6:1（計算値 5.57）"
+    },
+    {
+     "a_line": "76",
+     "b_line": "48",
+     "difference": "ダークの本文。W 12.1:1、S 15.1:1（計算値 15.11）"
+    },
+    {
+     "a_line": "77-78",
+     "b_line": "49",
+     "difference": "W は #3385db に白文字を 5.2:1 で AA 準拠と書くが、計算値は 3.81:1 で不合格。S は #1a6fc4 に替え、使わないよう注意を書いた"
+    },
+    {
+     "a_line": "65",
+     "b_line": "34",
+     "difference": "大きい文字の条件。W「18px 以上 or 14px 太字」、S「24px 以上、または 18.66px 以上の太字」"
+    },
+    {
+     "a_line": "66-67",
+     "b_line": "36",
+     "difference": "W は UI 要素の 3:1 を WCAG 2.2 の新基準とする。S は 1.4.11（2.1 から）"
+    },
+    {
+     "a_line": "103",
+     "b_line": "68",
+     "difference": "W は触る領域を 2.2 の新基準として示す。S は AA の最小 24px と、標準にする 44px（AAA 相当）を分ける"
+    },
+    {
+     "a_line": "143-144",
+     "b_line": "105-106",
+     "difference": "OS がダークの時、W は利用者がライトを選んでも打ち消せない。S は data-theme=light を除く"
+    },
+    {
+     "a_line": "269",
+     "b_line": "224",
+     "difference": "W は CDN の @latest。S は版の固定を求める"
+    }
+   ],
+   "action": "ページを消す・まとめる",
+   "fixed_in_same_change": "色の比・文字の大きさ・基準の番号・触る領域・OS がダークの時の指定を直した。@latest は残る"
+  },
+  {
+   "a": ".claude/skills/blog-seo-growth-planner/SKILL.md",
+   "b": "workflows/research-intelligence/seo/trend-keywords.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/blog-seo-growth-planner/SKILL.md",
+   "reason": "同じ分析手順の手写し。S は期間・頻度・出典を決めて書き直している。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": "165",
+     "b_line": "124",
+     "difference": "W は E-A-T、S は E-E-A-T（経験を足した）"
+    },
+    {
+     "a_line": "82",
+     "b_line": "41",
+     "difference": "S は直近 12 か月・出典 URL を求める"
+    },
+    {
+     "a_line": "146",
+     "b_line": "105",
+     "difference": "更新頻度。W「最適な頻度」、S は競合の頻度と使える時間から数値を出す"
+    },
+    {
+     "a_line": "236",
+     "b_line": "193",
+     "difference": "報告の頻度。W「最適な頻度」、S 原則月 1 回"
+    },
+    {
+     "a_line": "255-259",
+     "b_line": "197",
+     "difference": "注意事項を S は日付・再計測の条件で書き直した"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/avoid-ai-generated-design-look/references/design-notes.md",
+   "b": "workflows/software-development/design/design-research.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/avoid-ai-generated-design-look/references/design-notes.md",
+   "reason": "design-research.md を、観点と手順（principles.md）と資料（design-notes.md）の 2 つに分けて写した物。S から W への参照は無い。27 番の組と一緒に扱う。",
+   "drift": [
+    {
+     "a_line": "51",
+     "b_line": "181",
+     "difference": "W は見出しが「10 ヒューリスティック」なのに 5 件（W183-203）だけ。S は 10 件"
+    },
+    {
+     "a_line": "97",
+     "b_line": "241-242",
+     "difference": "W は年つきのトレンド記事へのリンク。S はリンクを固定しない"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/business-proposal/SKILL.md",
+   "b": "workflows/business-planning/business-proposal.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/business-proposal/SKILL.md",
+   "reason": "同じ対話手順の手写し。本文どうしの食い違いは見つからなかった。",
+   "drift": [
+    {
+     "a_line": "21-28",
+     "b_line": "記載なし",
+     "difference": "次へ進む条件、答えが無い時の扱い、数値を事実と推計に分ける決まりは S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/customer-persona-design/references/phase-templates.md",
+   "b": "workflows/software-development/design/persona.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/customer-persona-design/references/phase-templates.md",
+   "reason": "記入用のひな形の手写し。W は review-implementation/SKILL.md:40 と review-persona-analysis/SKILL.md:34 が読む。ただし記入済みのペルソナの置き場として読まれているので、W を消す時は、利用先のプロジェクトのどこに記入済みの結果を置くかを先に決める。32 番の組と一緒に扱う。",
+   "drift": [
+    {
+     "a_line": "126",
+     "b_line": "127",
+     "difference": "コメントの言い回しだけ（S は「--brand-light 上の」と明記）。実質のずれなし"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/ai-automation/SKILL.md",
+   "b": "workflows/business-planning/ideas/ai-automation.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/ai-automation/SKILL.md",
+   "reason": "同じプロンプトの手写し。食い違いは見つからなかった。",
+   "drift": [
+    {
+     "a_line": "101",
+     "b_line": "65",
+     "difference": "無料枠の数値を、S は出す前に公式で確認するか「要確認」と書く。W に断りが無い"
+    },
+    {
+     "a_line": "13-24",
+     "b_line": "記載なし",
+     "difference": "手順・出力形式・出す前の確認は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/it-proposal/references/proposal-template.md",
+   "b": "workflows/business-planning/generic-proposal.md",
+   "pattern": "P7",
+   "verdict": "別の主題",
+   "canonical": "",
+   "reason": "重なるのは企画書の定型の見出しだけで、同じ行は 9〜10 行。片方は IT の体験価値、もう片方は分野を問わない企画書。ずれとして数える共通の記述なし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "workflows/business-planning/generic-proposal.md",
+   "b": "workflows/business-planning/it-proposal.md",
+   "pattern": "P7",
+   "verdict": "別の主題",
+   "canonical": "",
+   "reason": "どちらも workflows のプロンプトで、汎用と IT 向け。同じ見出しは企画書の定型で、同じ行は 11 行。ずれとして数える共通の記述なし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/skill-authoring-guide/SKILL.md",
+   "b": "workflows/software-development/skills-building-guide.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/skill-authoring-guide/SKILL.md",
+   "reason": "同じ作り方の手引きの手写し。W には公式の今の扱いと違う説明が残る。W は review-skill.md（一部が生成物）と、移植台帳・共有の規則 JSON の出典の注記から参照されるので、消す時はそれらも直す（review-skill.md の生成の区間は生成元を直して作り直す）。12・14 番の組と一緒に扱う。",
+   "drift": [
+    {
+     "a_line": "92",
+     "b_line": "37",
+     "difference": "W は名前に特定の語を含めないのを一律に予約語とする。S は公開の条件と Claude Code の予約名を分ける"
+    },
+    {
+     "a_line": "245-247",
+     "b_line": "280-291",
+     "difference": "W は commands を別の形式として対応表を置く。S は commands を skills に統合済みと書く"
+    },
+    {
+     "a_line": "218",
+     "b_line": "290",
+     "difference": "詳細の置き場。W の対応表は docs/review-*.md、S は references/"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/server-automation/SKILL.md",
+   "b": "workflows/ops-management/server/automation.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/server-automation/SKILL.md",
+   "reason": "同じ運用手順の手写しだが、W は自分の中で矛盾し、S は承認つきの手順に直っている。S から W への参照は無い。13・39 番の組と一緒に扱う。",
+   "drift": [
+    {
+     "a_line": "51",
+     "b_line": "28",
+     "difference": "W は「自動処理システムを作り全記事に適用」と書き、W168 で「自動更新スクリプトは使用しない」とする（W の中の矛盾）。S は 1 記事ずつ承認を取る"
+    },
+    {
+     "a_line": "51",
+     "b_line": "49-53",
+     "difference": "W は使わないはずの処理・更新スクリプトを主要スクリプトに挙げる"
+    },
+    {
+     "a_line": "59",
+     "b_line": "36",
+     "difference": "直す対象。W は HTML ファイル（W157 も同じ。W165 は DB 上の投稿と言い換える）、S は投稿の本文"
+    },
+    {
+     "a_line": "60",
+     "b_line": "37",
+     "difference": "更新の主な手段。W は DB の直接更新（W221 も同じ。W291 では管理画面を推奨）、S は管理画面が主で DB は代替"
+    }
+   ],
+   "action": "ページを消す・まとめる",
+   "fixed_in_same_change": "自動で更新するかどうかの矛盾を直した。直す対象と更新の手段の書き方は残る"
+  },
+  {
+   "a": ".claude/skills/skill-authoring-guide/references/use-case-patterns.md",
+   "b": "workflows/software-development/skills-building-guide.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/skill-authoring-guide/references/use-case-patterns.md",
+   "reason": "W の第 5・6 章を切り出した写し。共通の部分に食い違いなし。",
+   "drift": [
+    {
+     "a_line": "61",
+     "b_line": "記載なし",
+     "difference": "Pattern 6 は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/server-automation/references/failure-patterns.md",
+   "b": "workflows/ops-management/server/automation.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/server-automation/references/failure-patterns.md",
+   "reason": "W の失敗例の章を切り出して直した写し。",
+   "drift": [
+    {
+     "a_line": "39",
+     "b_line": "295",
+     "difference": "W は「全選択して削除し貼り付け」と書き、W263 の「削除・置き換えは禁止」と紛らわしい。S は承認済みの全文での置き換えに限る"
+    },
+    {
+     "a_line": "47",
+     "b_line": "302",
+     "difference": "W「必ずトランザクション」。S は使えない経路があるとし、事前の控えと 1 記事ずつの確認で代える"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "270",
+     "difference": "Base64 で安全にする指示は W だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる",
+   "fixed_in_same_change": "自動で更新するかどうかの矛盾を直した。直す対象と更新の手段の書き方は残る"
+  },
+  {
+   "a": ".claude/skills/skill-authoring-guide/references/testing-and-checklist.md",
+   "b": "workflows/software-development/skills-building-guide.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/skill-authoring-guide/references/testing-and-checklist.md",
+   "reason": "W の試験と点検表の章を切り出して足した写し。共通の部分に食い違いなし。",
+   "drift": [
+    {
+     "a_line": "36-39",
+     "b_line": "記載なし",
+     "difference": "評価を先に作る手順は S だけ"
+    },
+    {
+     "a_line": "69-79",
+     "b_line": "記載なし",
+     "difference": "点検の項目の追加は S だけ（S82-83、S90 も同じ）"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/business-idea/SKILL.md",
+   "b": "workflows/business-planning/business-idea.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/business-idea/SKILL.md",
+   "reason": "同じ対話プロンプトの手写し。食い違いなし。W の対話例は S では references/dialogue-example.md に分けて書き直した。",
+   "drift": [
+    {
+     "a_line": "106-107",
+     "b_line": "記載なし",
+     "difference": "最終出力の第 9 節「未確認・保留案」は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md",
+   "b": "workflows/software-development/design/design-system.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/ibm-carbon-design-system/references/design-system-spec.md",
+   "reason": "同じ仕様の手写し。W の色と WCAG の基準に誤りがある。ibm-carbon-design-system/SKILL.md:35 は、W があれば差を確かめて利用者に尋ねるので、古い W が残る限り使うたびに余計な確認が起きうる。消す時はこの 35 行目も直す（skill の再レビューが要る）。",
+   "drift": [
+    {
+     "a_line": "54",
+     "b_line": "84",
+     "difference": "成功の色に白文字。W #16a34a は計算値 3.30:1 で AA 不合格、S #15803d は 5.02:1"
+    },
+    {
+     "a_line": "55",
+     "b_line": "86",
+     "difference": "警告の色に白文字。W #ea580c は 3.56:1 で不合格、S #c2410c は 5.18:1"
+    },
+    {
+     "a_line": "73",
+     "b_line": "93",
+     "difference": "ダークの主色の上の文字。W は白（3.81:1 で不合格。W107 も同じ）、S は #0f1117"
+    },
+    {
+     "a_line": "48",
+     "b_line": "77",
+     "difference": "補足の文字色。W #6b7280、S #4b5563"
+    },
+    {
+     "a_line": "65",
+     "b_line": "90-91",
+     "difference": "W は OS の設定だけで切り替え、利用者のライトの選択を打ち消せない"
+    },
+    {
+     "a_line": "85-86",
+     "b_line": "125-126",
+     "difference": "大型テキストの条件。W 18px / 14px 太字、S 約 24px / 約 18.66px 太字"
+    },
+    {
+     "a_line": "361",
+     "b_line": "127",
+     "difference": "UI 要素の 3:1。W は WCAG 2.2 の新基準、S は 1.4.11"
+    },
+    {
+     "a_line": "367",
+     "b_line": "538",
+     "difference": "2.4.13。W は AA（W129 も同じ）、S は AAA"
+    },
+    {
+     "a_line": "363",
+     "b_line": "539",
+     "difference": "2.5.8。W は 44px、S は 24px（44px は推奨で 2.5.5 AAA）"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "300-302",
+     "difference": "W は出典 URL の無い統計を根拠に置く（W498 も同じ）。S には無い"
+    }
+   ],
+   "action": "ページを消す・まとめる",
+   "fixed_in_same_change": "色・基準の番号と段階・OS がダークの時の指定を直した。出典の無い統計は残る"
+  },
+  {
+   "a": ".claude/skills/review-ai-automation/references/rubric.md",
+   "b": "workflows/business-planning/ideas/review-ai-automation.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/review-ai-automation/references/rubric.md",
+   "reason": "同じ採点基準の手写し。配点は同じ。",
+   "drift": [
+    {
+     "a_line": "12",
+     "b_line": "33",
+     "difference": "W は無料枠の上限の数値を固定。S は採点の時に公式で確認した数値で照らす"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3",
+     "difference": "W は今は無い古いパス business/ideas/ で対象を示す（W319、W330 も同じ）"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/review-slides/SKILL.md",
+   "b": ".claude/skills/review-specification/SKILL.md",
+   "pattern": "P3",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "共通なのは採点結果の定型の書式（基本情報・総合評価・観点別採点・Keep / Problem・Try）だけで、対象と観点は別。skill は単体で移せる形が要るので、書式を 1 か所に出す利点が小さい。判定の意味は両方とも _shared/review-rubrics.yaml を読む。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/review-slides/references/review-criteria.md",
+   "b": "workflows/content-creation/review-slides.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/review-slides/references/review-criteria.md",
+   "reason": "同じ観点の手写しで、S は圧縮してある。W の「質疑応答を促す問いかけ」（W216）は S96 にもあり、落ちた観点は見つからなかった。",
+   "drift": [
+    {
+     "a_line": ".claude/skills/review-slides/SKILL.md:83",
+     "b_line": "19",
+     "difference": "不明な事がある時。W は作成者へ確認してから始める、S は「不明」と書いて続ける"
+    },
+    {
+     "a_line": "100-105",
+     "b_line": "記載なし",
+     "difference": "重大指摘と最上帯の線引きの決まりは S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/seo-keyword-article-planner/references/article-outline-template.md",
+   "b": "workflows/research-intelligence/seo/base.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/seo-keyword-article-planner/references/article-outline-template.md",
+   "reason": "同じ記事構成の手写し。W は 1 つのテーマに固定され、S はテーマを入力にした。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": "50",
+     "b_line": "67",
+     "difference": "W は特定の業務ソフトへの誘導に固定、S は {テーマ}（固定は W5、W15-16 にもある）"
+    },
+    {
+     "a_line": ".claude/skills/seo-keyword-article-planner/SKILL.md:131",
+     "b_line": "116",
+     "difference": "W は 2024-2025 年の情報に固定、S は実行した時点の情報"
+    },
+    {
+     "a_line": "63",
+     "b_line": "80",
+     "difference": "両方とも E-A-T のまま。ずれではないが、blog-seo-growth-planner/SKILL.md:165 の E-E-A-T と合わず、正本にする S も直す必要がある"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/model-cost-optimization-routing/references/routing-policy.md",
+   "b": "workflows/software-development/cost-optimization.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/model-cost-optimization-routing/references/routing-policy.md",
+   "reason": "同じ振り分け方針の手写し。",
+   "drift": [
+    {
+     "a_line": "23-29",
+     "b_line": "14-20",
+     "difference": "W はモデル名を固定、S は役割の名前"
+    },
+    {
+     "a_line": "45",
+     "b_line": "36",
+     "difference": "対象が無い時。W は必ず issue に起票、S は構成案を示し、起票は手順がある時だけ（S19）"
+    },
+    {
+     "a_line": "129-131",
+     "b_line": "120-122",
+     "difference": "大きな設計変更。W は上位モデルに任せる、S は調査と案まで（決定は司令塔）"
+    },
+    {
+     "a_line": "239-240",
+     "b_line": "227",
+     "difference": "安いモデルで足りない理由の欄は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/research-deliverable-review/references/criteria.md",
+   "b": "workflows/research-intelligence/review-research.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/research-deliverable-review/references/criteria.md",
+   "reason": "同じ 5 観点・各 20 点の採点基準を書き直した写し。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": "26-31",
+     "b_line": "記載なし",
+     "difference": "数値の系列・時点・出典、不在の主張などの確認は S だけ"
+    },
+    {
+     "a_line": "45",
+     "b_line": "記載なし",
+     "difference": "直近の一次データの確認は S だけ"
+    },
+    {
+     "a_line": "59-61",
+     "b_line": "記載なし",
+     "difference": "差の片付け方・除外条件・件数の水増しの確認は S だけ"
+    },
+    {
+     "a_line": "94",
+     "b_line": "232-238",
+     "difference": "重視する観点。W は評価コメントに重みを書く、S は配点を変えず、迷った時に低い帯を採る"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3",
+     "difference": "W は今は無い古いパス business/news・business/seo（W14、W171、W234 も同じ）"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/review-business-idea/references/review-prompt-template.md",
+   "b": "workflows/business-planning/review-business-idea.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/review-business-idea/references/review-prompt-template.md",
+   "reason": "同じ観点と配点の手写し。観点のずれは見つからなかった。",
+   "drift": [
+    {
+     "a_line": "209",
+     "b_line": "242",
+     "difference": "次の手順の参照先だけ違う。W は workflows の文書、S は business-proposal skill"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/review-ops/references/rubric.md",
+   "b": "workflows/ops-management/review-ops.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/review-ops/references/rubric.md",
+   "reason": "S 側が「採点の正本は references/、workflows 版は Claude Code 以外で貼って使う版」と明記する（review-ops/SKILL.md:154）。W を残す理由が書かれているただ 1 つの例なので、統合する前に、貼って使う版が今も要るかを利用者に確かめる。",
+   "drift": [
+    {
+     "a_line": "159-161",
+     "b_line": "記載なし",
+     "difference": "OS 別の読み替えは S だけ"
+    },
+    {
+     "a_line": ".claude/skills/review-ops/SKILL.md:52",
+     "b_line": "15",
+     "difference": "確認項目の「目的」。W にはあり、S は外した（SKILL.md:160）"
+    },
+    {
+     "a_line": ".claude/skills/review-ops/SKILL.md:52",
+     "b_line": "20",
+     "difference": "不明な時。W は作成者へ確認、S は「不明」と書いて進める"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "3",
+     "difference": "W は今は無い古いパス ops/server/（W16 も同じ）"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/review-proposal/references/rubric.md",
+   "b": "workflows/business-planning/review-proposal.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/review-proposal/references/rubric.md",
+   "reason": "同じ 6 観点の手写し。",
+   "drift": [
+    {
+     "a_line": "31-33",
+     "b_line": "55-57",
+     "difference": "用語の補足の書き方だけ。実質のずれなし"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/review-specification/references/review-criteria.md",
+   "b": "workflows/business-planning/review-specification.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/review-specification/references/review-criteria.md",
+   "reason": "同じ 5 観点の手写し。行の突き合わせで、S の 73 行のうち 71 行が W と同じ。ずれなし。",
+   "drift": [],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/avoid-ai-generated-design-look/references/principles.md",
+   "b": "workflows/software-development/design/design-research.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/avoid-ai-generated-design-look/references/principles.md",
+   "reason": "design-research.md の手写し（4 番の組と同じ元）。S から W への参照は無い。",
+   "drift": [
+    {
+     "a_line": "29",
+     "b_line": "45",
+     "difference": "見出しの書体。W はセリフに固定、S は別を問わない"
+    },
+    {
+     "a_line": "57",
+     "b_line": "71",
+     "difference": "W の見出しは「2026年トレンド」つき"
+    },
+    {
+     "a_line": "96",
+     "b_line": "110",
+     "difference": "例の主色。W #0066cc、S #0b5fa5"
+    },
+    {
+     "a_line": "139-148",
+     "b_line": "記載なし",
+     "difference": "動きを減らす設定、アイコンと文言の決まりは S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/generic-proposal/SKILL.md",
+   "b": "workflows/business-planning/generic-proposal.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/generic-proposal/SKILL.md",
+   "reason": "同じプロンプトの手写し。ひな形は S の references/proposal-template.md にあり、W26-376 と比べた範囲で違う行は囲みの記号だけだった。",
+   "drift": [
+    {
+     "a_line": "46",
+     "b_line": "379",
+     "difference": "出し方。W「アーティファクトとして提供」、S「チャットに Markdown で出す」"
+    },
+    {
+     "a_line": "95-99",
+     "b_line": "記載なし",
+     "difference": "出力の制約（前置きなし・長さ・該当なしの書き方）は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/it-proposal/SKILL.md",
+   "b": "workflows/business-planning/it-proposal.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/it-proposal/SKILL.md",
+   "reason": "同じ指針の手写し。1 番の組と一緒に扱う。",
+   "drift": [
+    {
+     "a_line": "116-119",
+     "b_line": "460",
+     "difference": "W は「コストが安い」を禁じながら、W227・W294 で価格競争力の評価を求める（W の中の矛盾）。S は価格を金額と出典で書く決まりを足して解いた"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/specification/SKILL.md",
+   "b": "workflows/business-planning/specification.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/specification/SKILL.md",
+   "reason": "同じ生成プロンプトの手写し。互いに逆を指示する箇所は無いが、ずれはある。考慮事項の 4 項目は、W が心構えだけで、S は判定できる条件に書き直してある。入力の確認などの手順は S だけにある。",
+   "drift": [
+    {
+     "a_line": "216-219",
+     "b_line": "187-190",
+     "difference": "W は心構えだけ、S は判定できる条件"
+    },
+    {
+     "a_line": "182",
+     "b_line": "記載なし",
+     "difference": "入力の確認などの手順は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/business-proposal/references/engagement-design.md",
+   "b": "workflows/business-planning/generic-proposal.md",
+   "pattern": "P7",
+   "verdict": "別の主題",
+   "canonical": "",
+   "reason": "引き留めの設計の細目と、企画書の章のひな形。重なるのは見出しの語だけで、同じ行は 2 行。ずれとして数える共通の記述なし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/customer-persona-design/SKILL.md",
+   "b": "workflows/software-development/design/persona.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/customer-persona-design/SKILL.md",
+   "reason": "同じプロンプトの手写し（6 番の組と同じ元）。食い違いなし。",
+   "drift": [
+    {
+     "a_line": "59",
+     "b_line": "185",
+     "difference": "W「記入してください」、S「最終成果物として出力」（読み手が人か AI かの違い）"
+    },
+    {
+     "a_line": "20-27",
+     "b_line": "記載なし",
+     "difference": "入力の集め方・承認の段は S だけ"
+    },
+    {
+     "a_line": "42-48",
+     "b_line": "記載なし",
+     "difference": "色の比の計算手順は S だけ"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/general-news-research/SKILL.md",
+   "b": ".claude/skills/it-tech-news-research/SKILL.md",
+   "pattern": "P4",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "対象の分野と件数が違う兄弟の skill で、それぞれ単体で動く必要がある。件数の違い（a42 の 3 件、b41 の 2 件）は意図した違いと読める。片方だけに足された確認の決まりを b にも足すかは任意。",
+   "drift": [
+    {
+     "a_line": "48-50",
+     "b_line": "記載なし",
+     "difference": "数値を記事本文で確かめる・時点の語を残す・署名を確かめる決まりは a だけ。b の分野でも当てはまる"
+    },
+    {
+     "a_line": "61",
+     "b_line": "73",
+     "difference": "見出し。a は原文のまま（長ければ切る）、b は 50 字以内"
+    }
+   ],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md",
+   "b": "workflows/software-development/mcp/playwright.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md",
+   "reason": "元は同じだが、S は大幅に書き直してあり、S の 141 行のうち W と同じ行は 17 行だけ。W は実行できない項目を求めている。",
+   "drift": [
+    {
+     "a_line": "63",
+     "b_line": "223-226",
+     "difference": "W はコードを書く例、S はコードを書かずツールを呼ぶ"
+    },
+    {
+     "a_line": "107-108",
+     "b_line": "130",
+     "difference": "同時接続数と SQL インジェクション（W143）の試験。W は求める、S は実行手段なしとする"
+    },
+    {
+     "a_line": "147-151",
+     "b_line": "記載なし",
+     "difference": "許可のある環境だけで行うなどのセキュリティ試験の制約は S だけ"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "24",
+     "difference": "W は「40年の経験を持つ天才エンジニア」の役割づけ（W241、W247 も同種）"
+    }
+   ],
+   "action": "ページを消す・まとめる"
+  },
+  {
+   "a": ".claude/skills/review-changes/SKILL.md",
+   "b": ".claude/skills/review-slides/SKILL.md",
+   "pattern": "P3",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "共通なのは採点結果の定型の書式（基本情報・総合評価・観点別採点）だけで、対象と観点は別。skill は単体で移せる形が要るので、書式を 1 か所に出す利点が小さい。review-changes は判定の表を自分で持つ（a97-101）が、点数の帯は共有の定義と同じで、意味はマージの可否に合わせてある。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/review-changes/SKILL.md",
+   "b": ".claude/skills/review-specification/SKILL.md",
+   "pattern": "P3",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "共通なのは採点結果の定型の書式（基本情報・総合評価・観点別採点）だけで、対象と観点は別。skill は単体で移せる形が要るので、書式を 1 か所に出す利点が小さい。判定の帯は、a は自分の表（a97-101）、b は共有の定義を読む（b77）。点数の帯は同じ。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/review-oss-contribution/references/rubric.md",
+   "b": ".claude/skills/review-specification/references/reviewer-fallback.md",
+   "pattern": "P5",
+   "verdict": "残す",
+   "canonical": ".claude/skills/_shared/review-rubrics.yaml",
+   "reason": "共有の定義が無い移植先のための代わりの写しで、残す理由がある。対象に合わせた言い換えだけで、ずれなし。共有の定義を直す時は、代わりの写しも同じ変更で直す。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/review-slides/references/reviewer-fallback.md",
+   "b": ".claude/skills/review-specification/references/reviewer-fallback.md",
+   "pattern": "P5",
+   "verdict": "残す",
+   "canonical": ".claude/skills/_shared/review-rubrics.yaml",
+   "reason": "37 番と同じ型。対象に合わせて最高の判定の意味と重大な指摘の欄が違うだけで、ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": ".claude/skills/server-automation/references/prompt-system.md",
+   "b": "workflows/ops-management/server/automation.md",
+   "pattern": "P1",
+   "verdict": "統合",
+   "canonical": ".claude/skills/server-automation/references/prompt-system.md",
+   "reason": "W のプロンプト一覧の章を、一般の例に直した写し。",
+   "drift": [
+    {
+     "a_line": "9-16",
+     "b_line": "84-115",
+     "difference": "W は 8 本をファイル名つきで並べる、S は名前なしの 7 本の例"
+    },
+    {
+     "a_line": "20-21",
+     "b_line": "124",
+     "difference": "W は新規の HTML ファイルの作成を許す（W33 の「新しいHTMLファイルの作成・公開は禁止」と紛らわしい）、S は別の依頼に限る"
+    }
+   ],
+   "action": "ページを消す・まとめる",
+   "fixed_in_same_change": "自動で更新するかどうかの矛盾を直した。直す対象と更新の手段の書き方は残る"
+  },
+  {
+   "a": ".claude/skills/three-agent-tdd-workflow/SKILL.md",
+   "b": "workflows/software-development/three-agent/README.md",
+   "pattern": "P6",
+   "verdict": "残す",
+   "canonical": "workflows/software-development/three-agent/README.md",
+   "reason": "S は要約と索引で、実行時に three-agent の leader・executor・reviewer の全文を貼って使う（S59-61）。参照なので統合しない。ただし README の中でパスが食い違うので、README の側を直す（文書を消す・まとめる変更ではない）。",
+   "drift": [
+    {
+     "a_line": "20",
+     "b_line": "10",
+     "difference": "保存先。README の表は .tmp/実行/、S と README52・executor.md:27 は .tmp/execution/"
+    },
+    {
+     "a_line": "21",
+     "b_line": "11",
+     "difference": "保存先。README の表は .tmp/レビュー/、S と README53 は .tmp/review/"
+    },
+    {
+     "a_line": "30",
+     "b_line": "17",
+     "difference": "S はイテレーションの中の工程順を固定する（S34-43）。README は固定の大きな工程を使わないとだけ書き、中の順序に触れない"
+    },
+    {
+     "a_line": "記載なし",
+     "b_line": "186-193",
+     "difference": "README の「開発フェーズ」の図は要件定義→基本設計→詳細設計と進み、README17 の「固定フェーズは使わず」と食い違う"
+    }
+   ],
+   "action": "なし",
+   "fixed_in_same_change": "保存先とコア原則 4 を直した。「開発フェーズ」の図は、折りたたんだ旧版の中の物なので元のまま残し、今は使わないと書いた"
+  },
+  {
+   "a": ".claude/skills/ui-design-guidelines/references/brand-identity.md",
+   "b": "workflows/software-development/design/design-guidelines.md",
+   "pattern": "P2",
+   "verdict": "統合",
+   "canonical": ".claude/skills/ui-design-guidelines/references/brand-identity.md",
+   "reason": "design-guidelines.md の画像の指示の章を切り出した写し。違うのは見出しと前書きだけで、実質のずれなし。2 番の組と一緒に扱う。",
+   "drift": [],
+   "action": "ページを消す・まとめる",
+   "fixed_in_same_change": "色の比・文字の大きさ・基準の番号・触る領域・OS がダークの時の指定を直した。@latest は残る"
+  },
+  {
+   "a": "workflows/software-development/review-implementation.md",
+   "b": "workflows/software-development/review-skill.md",
+   "pattern": "P7",
+   "verdict": "別の主題",
+   "canonical": "",
+   "reason": "片方はアプリの実装、もう片方は skill の採点。重なるのは使い方の見出しと書式。review-skill.md の採点の区間は JSON からの生成物なので、手で合わせない。ずれとして数える共通の記述なし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/guide.json#impl-docs",
+   "b": "docs/pages/guide.json#rename",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "仕組みの説明（impl-docs）と、名前を変える時の手順の 1 項（rename）。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/guide.json#add",
+   "b": "docs/pages/guide.json#impl-docs + docs/pages/roadmap.json#s6",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "足す時の手順、仕組みの説明、計画の更新の要約。s6 は正本を KH-0016（課題の順番は長期計画の順位表を正本にする決まり）と示す要約。読んだ範囲でずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/design-philosophy.json#harness-building",
+   "b": "docs/pages/setup-guide.json#steps + docs/pages/skills-index.json#s2",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "考え方・実行の手順・一覧の 1 行。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/design-philosophy.json#harness-building",
+   "b": "docs/pages/setup-guide.json#scope + docs/pages/setup-guide.json#verify",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "考え方・範囲の一覧・検証の手順。",
+   "drift": [
+    {
+     "a_line": "docs/pages/setup-guide.json:54（b の scope）",
+     "b_line": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:11-28",
+     "difference": "ページは「11 検査」。スクリプトの説明は C1〜C12 の 12 項目（C11 は --selection、C12 は --target を付けた時だけ）。数え方の注記が無く、古い数と見える。数を書かない形にすると再びずれない"
+    }
+   ],
+   "action": "なし",
+   "fixed_in_same_change": "数を書かない形に直した"
+  },
+  {
+   "a": "docs/pages/architecture-doc-kit.json#s0",
+   "b": "docs/pages/skills-index.json#s2",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "手引きの前書きと、一覧の 1 行（skills-index.json:434 は手引きへリンクする）。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/article-html-kit.json#s0",
+   "b": "docs/pages/skills-index.json#s2",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "手引きの前書きと、一覧の 1 行（skills-index.json:282 は手引きへリンクする）。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/docs-portal-kit.json#s0",
+   "b": "docs/pages/skills-index.json#s2",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "手引きの前書きと、一覧の 1 行（skills-index.json:286）。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/guide.json#add",
+   "b": "docs/pages/guide.json#keep + docs/pages/guide.json#rename",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "足す・残す・名前を変えるの 3 場面で、使うサブコマンドが違う。「消す・まとめるのは承認の後」は keep と rename の両方にあるが、内容は同じ。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/setup-guide.json#scope",
+   "b": "docs/pages/setup-guide.json#steps + docs/pages/skills-index.json#s2",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "範囲・手順・一覧。合格まで終了を止める点は一致。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/setup-guide.json#scope",
+   "b": "docs/pages/setup-guide.json#steps",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "範囲の一覧と、手順の中の 1 段。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/skills-index.json#s2",
+   "b": "docs/pages/slide-creation-kit.json#s3",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "用途別の一覧（skills-index.json:269-278,293）と、作成の流れの中の役割分担。skills-index.json:308 が手引きへリンクする。ずれなし。",
+   "drift": [],
+   "action": "なし"
+  },
+  {
+   "a": "docs/pages/slide-creation-kit.json#s2",
+   "b": "docs/pages/slide-creation-kit.json#s3",
+   "pattern": "P8",
+   "verdict": "残す",
+   "canonical": "",
+   "reason": "同じページの中で「散文用で、スライドには使わない」を 2 回述べる。内容は同じで、ずれなし。1 回に縮めるのは任意。",
+   "drift": [],
+   "action": "なし"
+  }
+ ],
+ "pairs_recommendation": "結論: 統合と判定した 31 組は、どれも skill を正本にし、workflows の写しをなくす案 B を勧める。文書を消す・まとめるので、利用者の承認の後に行う。\n\n読み方: S は skill 側、W は workflows 側。「n 番の組」は items の並び順で、1〜42 が pairs、43〜54 が same_impl_in_pages。drift の a_line・b_line は、数字だけなら a・b のファイルの行、別のファイルの時はパスつき。\n\n選択肢と起きること\n案 A（写しを残し、誤りだけ直す）: 承認は要らず早い。ただし 2 か所を手で合わせる形は変わらず、またずれる。\n案 B（W の写しを消し、workflows の各 README から skill へリンクする。推奨）: ずれの元がなくなる。参照元・移植台帳 provenance.json・workflows/README.md の「作成とレビューの組を置く」決まりの直しが要る。Claude Code 以外で貼って使う人は skill の本文を貼ることになり、W だけにある記述は先に skill へ移すか捨てるかを決める。\n案 C（W を skill から生成する）: 貼って使う版を残せてずれない。前例は review-skill.md。生成器と検査を作って保つ手間が増える。\n案 D（W を、ゴール・制約・品質基準だけの短いプロンプトに縮める。workflows/README.md:8 の考え方に合う）: 重なりは減るが、何を残すかを 1 本ずつ人が決め、短い版も少しはずれる。\n\n利用者に先に聞くこと: workflows を Claude Code 以外に貼って使うことが今もあるか。あるなら、その文書だけ案 C か D にする。書かれた理由があるのは review-ops だけ（.claude/skills/review-ops/SKILL.md:154）。\n\n順番: (1) design-guidelines.md・persona.md・design-system.md・skills-building-guide.md は参照の行き先を先に決める。(2) skill からの参照が無い物（trend-keywords.md・design-research.md・automation.md・seo/base.md など）から消す。workflows の README からの相対リンクは別にあるので、同じ変更で直す。1 つの W に複数の組がある物は、組を全部まとめて扱う。\n\n承認を待たずに直せる誤り（文書は消さない）\n1. workflows/software-development/design/design-guidelines.md:34,36,44-49,68,105-106。実装レビューが読むので最優先。review-implementation/SKILL.md:44 の行き先を ui-design-guidelines に替える手もあるが、skill の再レビューが要る。\n2. workflows/software-development/design/design-system.md:84,86,93,107,125-129,538-539。\n3. workflows/software-development/three-agent/README.md:10-11 のパスと、17 と 186-193 の食い違い。\n4. workflows/ops-management/server/automation.md:28,49-53 と 168 の矛盾。\n5. docs/pages/setup-guide.json:54 の「11 検査」。\n6. .claude/skills/seo-keyword-article-planner/references/article-outline-template.md:63 の E-A-T（正本にする側の古い記述。skill の再レビューが要る）。\n案 B がすぐ承認されるなら、1・2・4 は直さず消すだけで済む。\n\n残すと判定した組と docs のページどうしは、参照の張り替えも統合も要らない。",
+ "pairs_not_checked": [
+  "比の値は WCAG の式で計算して確かめたが、出典の無い統計（design-system.md:300-302,498 など）と無料枠の今の数値は、外部で確かめていない",
+  "同じ行の数は、書式を揃えた行の突き合わせによる。drift は読み比べで見つけた主な物で、言い回しの違いまで全部は挙げていない",
+  "「S だけにある」「W だけにある」は対の skill のフォルダの中を読んだ範囲の判定で、ほかの skill に同じ内容があるかは見ていない",
+  "docs/pages/skills-index.json#s2 は、関係する skill の行だけを読んだ。docs/pages/roadmap.json#s6 は末尾を読んでいない",
+  "skills-index.json:97 の「workflows 配下のプロンプトは全て skill 化されている」が正しいかは確かめていない。案 B で対の無い W を消さないよう、実施の前に確かめる必要がある",
+  "workflows を Claude Code 以外に貼る使い方が今もあるかは、文書からは分からない",
+  "workflows の各 README からの相対リンクは洗い出していない",
+  "provenance.json の target_contract など、消した時に落ちる検査や hook は実行して確かめていない",
+  "候補に無い重なりは探していない。.claude/worktrees/ の写しは対象にしていない"
+ ]
+}

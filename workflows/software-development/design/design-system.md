@@ -74,23 +74,23 @@ Material Design 3の「Color Roles」概念を採用。色を**役割**で定義
   --color-surface: #ffffff;
   --color-on-surface: var(--brand-dark);
   --color-surface-variant: var(--brand-light);
-  --color-on-surface-variant: #6b7280;
+  --color-on-surface-variant: #4b5563;
   --color-outline: var(--brand-dark);
   --color-shadow: rgba(26, 31, 54, 1);
 
   /* Functional Colors */
   --color-error: #dc2626;
   --color-on-error: #ffffff;
-  --color-success: #16a34a;
+  --color-success: #15803d;
   --color-on-success: #ffffff;
-  --color-warning: #ea580c;
+  --color-warning: #c2410c;
   --color-on-warning: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --color-primary: var(--brand-primary-light);
-    --color-on-primary: #ffffff;
+    --color-on-primary: #0f1117;
     --color-secondary: var(--brand-primary-light);
     --color-on-secondary: #0f1117;
     --color-surface: #0f1117;
@@ -104,7 +104,7 @@ Material Design 3の「Color Roles」概念を採用。色を**役割**で定義
 
 [data-theme='dark'] {
   --color-primary: var(--brand-primary-light);
-  --color-on-primary: #ffffff;
+  --color-on-primary: #0f1117;
   --color-secondary: var(--brand-primary-light);
   --color-on-secondary: #0f1117;
   --color-surface: #0f1117;
@@ -122,11 +122,11 @@ WCAG 2.2準拠の最新基準:
 
 | 要素種別 | 最小コントラスト比 | 準拠レベル | 検証方法 |
 |---------|------------------|-----------|---------|
-| 通常テキスト（18px未満） | 4.5:1 | AA | WebAIM Contrast Checker |
-| 大型テキスト（18px以上/14px太字） | 3:1 | AA | 同上 |
-| UI要素（ボタン、入力欄） | 3:1 | AA（WCAG 2.2新基準） | Chrome DevTools |
+| 通常テキスト（下の大型テキストに当たらないもの） | 4.5:1 | AA | WebAIM Contrast Checker |
+| 大型テキスト（約24px以上、または約18.66px以上の太字） | 3:1 | AA | 同上 |
+| UI要素（ボタン、入力欄） | 3:1 | AA（1.4.11。WCAG 2.1 から） | Chrome DevTools |
 | グラフィック要素 | 3:1 | AA | 同上 |
-| フォーカスインジケーター | 3:1 | AA（2.4.13新基準） | 手動検証 |
+| フォーカスインジケーター | 3:1 | AA（1.4.11） | 手動検証 |
 
 ---
 
@@ -535,8 +535,12 @@ export function Card({ icon: Icon, title, description, href, children }: CardPro
 
 - [ ] **1.4.3** — テキスト4.5:1、UI要素3:1
 - [ ] **2.4.7** — フォーカス時に視覚的インジケーター表示
+- [ ] **2.5.8** — タッチターゲット24x24px以上（WCAG 2.2新基準）
+
+#### レベルAAA（任意。この仕様の推奨）
+
 - [ ] **2.4.13** — フォーカス枠2px以上、3:1コントラスト（WCAG 2.2新基準）
-- [ ] **2.5.8** — タッチターゲット44x44px以上（WCAG 2.2新基準）
+- [ ] **2.5.5** — タッチターゲット44x44px以上
 
 ---
 

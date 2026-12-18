@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-19</strong>: 重なった文書を見つけて片付ける手順を <a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a> に足し、1 回目の判定を記録した。<code>workflows/software-development/design/design-guidelines.md</code> の色の比と基準の誤り、<code>workflows/software-development/three-agent/README.md</code> の保存先と工程の順、<code>design-system.md</code> の色と基準、<code>automation.md</code> の矛盾も直した（<code>CR-187</code>）。",
             "<strong>12-19</strong>: 未説明の実装の説明を書き足す役の手順を <code>issue-lifecycle-tracking</code> に足し、最初の 1 回分を書いた。<a href=\"skills-index.html#sec-s2\">skill の一覧</a> を、分野ごとの表（1 行に skill 1 つ）に組み替え、説明がまだ無い物が見て分かるようにした（<code>CR-187</code>）。",
             "<strong>12-19</strong>: 長期計画の未着手の課題のうち、仕組みを説明する節がある 41 件に、正本の docs のリンクと進み具合の欄を付けた（<code>CR-187</code>）。",
             "<strong>12-19</strong>: 長期計画の進行中・保留の課題 26 件について、正本の docs の置き場を決めた。仕組みの説明の節 8 つを図つきで <a href=\"guide.html#sec-plan-and-owner\">docs の歩き方と管理の決まり</a>・<a href=\"design-philosophy.html#sec-review-loop\">このプロンプト集の設計思想</a>・<a href=\"article-html-kit.html#sec-writing-rules\">記事の生成キット</a> に足し、課題ごとの進み具合の欄を置いた。正本の docs の列の決め方も直した（<code>CR-187</code>）。",

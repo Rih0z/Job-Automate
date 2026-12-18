@@ -94,7 +94,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "<code>workflows/</code> 配下のプロンプトは全て <code>.claude/skills/&lt;name&gt;/SKILL.md</code> として skill 化されている。該当する話題を話した時に自動で動くか、<code>/&lt;name&gt;</code> で直接呼び出せる（打った時だけ動く物もある）。下の表は、何をする物かと、似た skill との使い分けだけを書く。動き出す言葉と細かい手順は、skill の名前から開ける <code>SKILL.md</code> にある。「（説明はまだ無い）」の行は、<a href=\"impl-docs-status.html\">実装と説明の文書の対応</a> の一覧に沿って順に書き足している。"
+          "html": "<code>workflows/</code> のプロンプトの多くは、<code>.claude/skills/&lt;name&gt;/SKILL.md</code> として skill にもなっている（対の skill が無い物もある）。該当する話題を話した時に自動で動くか、<code>/&lt;name&gt;</code> で直接呼び出せる（打った時だけ動く物もある）。下の表は、何をする物かと、似た skill との使い分けだけを書く。動き出す言葉と細かい手順は、skill の名前から開ける <code>SKILL.md</code> にある。「（説明はまだ無い）」の行は、<a href=\"impl-docs-status.html\">実装と説明の文書の対応</a> の一覧に沿って順に書き足している。"
         },
         {
           "type": "h3",

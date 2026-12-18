@@ -51,7 +51,7 @@
             ],
             [
               "台帳と実体の整合",
-              "<code>provenance-check.sh</code> の 11 検査 + regression test"
+              "<code>provenance-check.sh</code> の検査（項目は script の先頭にある）と回帰試験"
             ]
           ]
         },
