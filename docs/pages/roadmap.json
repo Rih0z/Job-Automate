@@ -259,7 +259,7 @@
               "1",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-160</code>"
             ],
@@ -355,7 +355,7 @@
               "1",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
             ],
@@ -367,7 +367,7 @@
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-74</code>・<code>CR-118</code>"
             ],
@@ -379,7 +379,7 @@
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-94</code>・<code>CR-91</code>・<code>CR-95</code>・<code>CR-143</code>"
             ],
@@ -391,7 +391,7 @@
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-91</code>・<code>CR-102</code>"
             ],
@@ -403,7 +403,7 @@
               "1",
               "未定",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-187</code>（実装と docs の対応を管理する）で見つけて分けた。<code>CR-161</code>（別の repo への commit を止める）と同じ hook を直すので、続けて行うとよい"
             ],
@@ -427,7 +427,7 @@
               "2",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>",
               "",
               "<code>CR-72</code>〜<code>CR-74</code> の詳しい計画の置き場をこの決定で決める（台帳の note）"
             ],
@@ -451,7 +451,7 @@
               "2",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "issue/anthropic-03",
               "<code>CR-72</code> が再開の形（manifest）を使う"
             ],
@@ -523,7 +523,7 @@
               "2",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-44</code>"
             ],
@@ -535,7 +535,7 @@
               "2",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-47</code>・<code>CR-52</code>"
             ],
@@ -583,7 +583,7 @@
               "2",
               "<code>docs</code> + <code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-placement\">移植元の配置と gitignore</a>",
               "",
               "<code>CR-44</code>・<code>CR-72</code>"
             ],
@@ -595,7 +595,7 @@
               "2",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-steps\">別プロジェクトへ移す手順</a>",
               "",
               "agent-harness-bootstrap の <code>P1</code> 群（<code>CR-44</code>・<code>CR-54</code>・<code>CR-47</code>・<code>CR-52</code>）と再レビューをまとめる"
             ],
@@ -631,7 +631,7 @@
               "2",
               "<code>docs</code> + <code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-steps\">別プロジェクトへ移す手順</a>",
               "<code>CR-72</code>・<code>CR-73</code>・<code>CR-75</code>",
               "<code>CR-74</code>（feedback の段も流れに入る）"
             ],
@@ -643,7 +643,7 @@
               "3",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-70</code>"
             ],
@@ -847,7 +847,7 @@
               "3",
               "<code>targets:T1</code> + <code>targets:T2</code>",
               "未着手",
-              "",
+              "<a href=\"architecture-doc-kit.html#sec-s1\">アーキテクチャ文書キットの目的</a>",
               "",
               "<code>CR-163</code>"
             ],
@@ -871,7 +871,7 @@
               "3",
               "<code>targets:T1</code> + <code>targets:T2</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
               "<code>CR-172</code>・<code>CR-176</code>"
             ],
@@ -907,7 +907,7 @@
               "3",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-180</code>・<code>CR-181</code>"
             ],
@@ -943,7 +943,7 @@
               "4",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-100</code>・<code>CR-72</code>・<code>CR-34</code>・issue/anthropic-09"
             ],
@@ -955,7 +955,7 @@
               "4",
               "<code>catalog</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>",
               "<code>CR-82</code>・<code>CR-143</code>・<code>CR-146</code>"
             ],
@@ -967,7 +967,7 @@
               "4",
               "<code>catalog</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-45</code>・issue/anthropic-05・<code>CR-143</code>"
             ],
@@ -991,7 +991,7 @@
               "4",
               "<code>workflows</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>・<code>CR-145</code>・<code>CR-155</code>",
               "<code>CR-107</code>・<code>CR-85</code>・<code>CR-64</code>・<code>CR-149</code>・<code>CR-156</code>"
             ],
@@ -1003,7 +1003,7 @@
               "4",
               "<code>skill:review-changes</code> + <code>skill:review-gate</code> + <code>workflows</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "<code>CR-92</code>",
               "<code>CR-82</code>・<code>CR-56</code>・<code>CR-70</code>・<code>CR-83</code>・<code>CR-59</code>・issue/anthropic-02・<code>CR-149</code>"
             ],
@@ -1015,7 +1015,7 @@
               "4",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>・<code>CR-147</code>",
               "<code>CR-101</code>・issue/anthropic-02・<code>CR-148</code>"
             ],
@@ -1039,7 +1039,7 @@
               "4",
               "<code>skill:readable-tech-docs</code> + <code>skill:select-slop-viewpoints</code> + <code>skill:slide-japanese-review</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-155</code>・<code>CR-149</code>",
               "<code>CR-147</code>・<code>CR-92</code>"
             ],
@@ -1063,7 +1063,7 @@
               "4",
               "<code>catalog</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-114</code>"
             ],
@@ -1075,7 +1075,7 @@
               "4",
               "<code>catalog</code> + <code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>・<code>CR-145</code>",
               "<code>CR-82</code>・<code>CR-146</code>"
             ],
@@ -1087,7 +1087,7 @@
               "5",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "issue/anthropic-04・<code>CR-12</code>・<code>CR-39</code>"
             ],
@@ -1099,7 +1099,7 @@
               "5",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-37</code>・<code>CR-39</code>"
             ],
@@ -1111,7 +1111,7 @@
               "5",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-37</code>・<code>CR-12</code>"
             ],
@@ -1123,7 +1123,7 @@
               "5",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "issue/anthropic-06・<code>CR-28</code>"
             ],
@@ -1159,7 +1159,7 @@
               "5",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "issue/anthropic-02・03・04・05・06・07・08",
               "<code>CR-77</code>"
             ],
@@ -1315,7 +1315,7 @@
               "6",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               ""
             ],
@@ -1339,7 +1339,7 @@
               "6",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>",
               "",
               "<code>CR-91</code>・<code>CR-77</code>"
             ],
@@ -1351,7 +1351,7 @@
               "6",
               "<code>targets:T1</code> + <code>targets:T2</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-70</code>"
             ],
@@ -1375,7 +1375,7 @@
               "6",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-81</code> の段 3 から分けた・<code>CR-104</code>・<code>CR-46</code>"
             ],
@@ -1447,7 +1447,7 @@
               "6",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-impl-docs\">実装と説明の文書をそろえる仕組み</a>",
               "",
               ""
             ],
@@ -1579,7 +1579,7 @@
               "7",
               "<code>rules</code>",
               "未着手",
-              "",
+              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
@@ -1615,7 +1615,7 @@
               "7",
               "<code>docs</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>",
               "",
               "<code>CR-109</code>・<code>CR-106</code>"
             ],
@@ -1639,7 +1639,7 @@
               "7",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-78</code>"
             ],
@@ -1651,7 +1651,7 @@
               "7",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"architecture-doc-kit.html#sec-s2\">アーキテクチャ文書キットに入っているもの</a>",
               "",
               "<code>CR-78</code>"
             ],
@@ -1687,7 +1687,7 @@
               "7",
               "<code>未割当</code>",
               "未着手",
-              "",
+              "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
               "<code>CR-102</code>・<code>CR-99</code>"
             ],
@@ -1960,7 +1960,7 @@
         },
         {
           "type": "p",
-          "html": "「正本の docs」にリンクのある課題は、最初のリンクの節の最後に、進み具合の欄を 1 つ置く。欄は note の block で、<code>&lt;strong&gt;&lt;code&gt;CR-番号&lt;/code&gt;（短い題名）の進み具合&lt;/strong&gt;　状態: 進行中　日付: YYYY-MM-DD。</code> で始め、済んだこと・残り・この計画へ戻るリンクを続ける。名前は、<code>issue/</code> の票では <code>anthropic-03</code> のように票の名前だけを書く。状態と日付は、順位表とタブに書いた物と同じにし、上の表のどの時点でも同じ変更で直す。未着手の課題はタブが無いので、日付は起票した日にし、戻るリンクは順位表の節（<code>roadmap.html#sec-s4</code>）にする。終えた課題の欄は、状態を <code>終えた</code>、日付を終えた日にして残し、タブが消えるので戻るリンクも順位表の節に付け替える。"
+          "html": "「正本の docs」にリンクのある課題は、最初のリンクの節の最後に、進み具合の欄を 1 つ置く。節に未着手の課題がある時は、小見出し「まだ始めていない課題」を（進行中・保留の欄があればその後に）置き、その下に順位の順に並べる。始めたら、欄を小見出しの上へ移す。欄は note の block で、<code>&lt;strong&gt;&lt;code&gt;CR-番号&lt;/code&gt;（短い題名）の進み具合&lt;/strong&gt;　状態: 進行中　日付: YYYY-MM-DD。</code> で始め、済んだこと・残り・この計画へ戻るリンクを続ける。名前は、<code>issue/</code> の票では <code>anthropic-03</code> のように票の名前だけを書く。状態と日付は、順位表とタブに書いた物と同じにし、上の表のどの時点でも同じ変更で直す。未着手の課題はタブが無いので、日付は起票した日（票に書かれていなければ、票が履歴に入った日）にし、戻るリンクは順位表の節（<code>roadmap.html#sec-s4</code>）にする。終えた課題の欄は、状態を <code>終えた</code>、日付を終えた日にして残し、タブが消えるので戻るリンクも順位表の節に付け替える。"
         },
         {
           "type": "h3",

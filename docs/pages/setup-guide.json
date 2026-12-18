@@ -62,6 +62,30 @@
         {
           "type": "note",
           "html": "<strong><code>CR-44</code>（移した先の置き場に合わせて検査する）の進み具合</strong>　状態: 保留　日付: 2026-12-17。済んだこと: 公開した直しはまだ無い（今は、移した先の選択の記録に例外として書いて避けている）。残り: 引継ぎの道具の置き場と、引継ぎ資料を履歴に残すかを、設定から読んで判定する。設定の誤りは違反にする。秘密のファイルを読ませない設定は、同じ意味の書き方を認め、禁止の欄だけを見る。引継ぎ資料の扱いで割れている 4 か所の説明をそろえる。設計の審査からやり直す。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-44\">長期計画のこの課題のタブ</a>。"
+        },
+        {
+          "type": "h3",
+          "text": "まだ始めていない課題"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>anthropic-05</code>（公式資料の更新をどの審査でも同じに扱う）の進み具合</strong>　状態: 未着手　日付: 2026-11-27。済んだこと: まだ無い。残り: 公式資料の取得日や期限の読み方が、審査の入口ごとに違う。読み方をそろえ、取れない時は対象と古さを記録する。<code>Windows</code>・<code>Linux</code>・<code>macOS</code> で同じ結果になるか確かめる。全 skill に反映し、別のエージェントの審査を通す。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-41</code>（選ばなかった部品の参照を見つける）の進み具合</strong>　状態: 未着手　日付: 2026-11-11。済んだこと: まだ無い。残り: モデルの選び方の決まりを選ばなかったのに、参照だけが残った状態を検査が見逃す。契約に条件を足し、試験で確かめる。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-54</code>（外した部品の判定が終わらないのを直す）の進み具合</strong>　状態: 未着手　日付: 2026-11-12。済んだこと: まだ無い。残り: 利用者に聞かずに移すと、既定で外した部品が不合格のままになり、判定が終わらない。外した記録の認め方を決め、3 つの文書と試験をそろえる。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-105</code>（壊れた選択の記録で落ちるのを直す）の進み具合</strong>　状態: 未着手　日付: 2026-12-02。済んだこと: まだ無い。残り: 選択の記録が壊れている時に、理由を出して止まるようにする。雛形に書き込まれた公式の行数を除き、今の値を使う指示にする。<code>Windows</code> のドライブ名つきのパスで落ちるのを直す。説明の番号の食い違いなど、小さな指摘も直す。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-104</code>（検査が読む範囲を対象の中に限る）の進み具合</strong>　状態: 未着手　日付: 2026-12-02。済んだこと: まだ無い。残り: 移した先の検査が、取り込み・リンク・選択の記録に書かれた置き場をたどって対象の外のファイルまで読み、合格にしうる。対象の中だけを読む形にし、試験で確かめる。違反の文に記録の値がそのまま出るのも直す。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
         }
       ]
     },
@@ -92,6 +116,14 @@
         {
           "type": "p",
           "html": "<strong>上位の <code>CLAUDE.md</code> も一緒に読み込まれる</strong>: Claude Code は起動ディレクトリより上にある <code>CLAUDE.md</code> / <code>CLAUDE.local.md</code> をすべて連結して読み込む（上書きではない）。<code>.setup-automate/</code> 内で起動すると、このリポジトリの <code>CLAUDE.md</code> に加えて、対象プロジェクト（<code>..</code>）やホームディレクトリの <code>CLAUDE.md</code> も context に入る。指示が衝突して setup の手順が乱れる場合は、<code>.setup-automate/.claude/settings.local.json</code> に <code>claudeMdExcludes</code>（除外するファイルのパスまたは glob）を書いて上位の <code>CLAUDE.md</code> を外す。読み込まれているファイルは <code>/context</code> の Memory files で確認できる。"
+        },
+        {
+          "type": "h3",
+          "text": "まだ始めていない課題"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-75</code>（複製の置き場の名前を自由にする）の進み具合</strong>　状態: 未着手　日付: 2026-11-28。済んだこと: まだ無い。残り: このリポジトリを複製した置き場の名前を変えると、公開から外す設定の検査が素通りする。名前でなく中身で見つける形に、試験から直す。文書の例もそろえ、監査から始める時の頼み方の例を足す。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
         }
       ]
     },
@@ -108,6 +140,18 @@
             "完了後、対象側で <code>CLAUDE.md</code>・<code>.claude/</code>・（採用時）<code>workflows/software-development/</code> をコミットする。<code>.setup-automate/</code> と <code>.tmp/</code> はコミットしない。",
             "対象ルートで Claude Code を新しく起動して <code>/context</code> を実行し、Memory files に生成した <code>CLAUDE.md</code> と常時 load の rules（frontmatter に <code>paths:</code> の無いもの）が載っていることを確かめる。"
           ]
+        },
+        {
+          "type": "h3",
+          "text": "まだ始めていない課題"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-66</code>（部品を書き出す時点をそろえる）の進み具合</strong>　状態: 未着手　日付: 2026-11-25。済んだこと: まだ無い。残り: 選んだ部品を対象へ書き出すのが審査の前か後かが、文書ごとに違う。順序を 1 つに決めて全部の文書をそろえる。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-76</code>（移す手順に監査と改善の段を書く）の進み具合</strong>　状態: 未着手　日付: 2026-11-28。済んだこと: まだ無い。残り: 先に対象を監査し、課題と改善の計画を残し、現場の声で基準を直すまでの流れを書き足す。その仕組みを作る課題と同じ変更で行う。順位: <a href=\"roadmap.html#sec-s4\">長期計画の順位表</a>。"
         }
       ]
     },

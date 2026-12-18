@@ -62,10 +62,14 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <h3>1. 目的</h3>
 <p>文章と表だけの設計文書では、読み手が部品のつながりやデータの順序を頭の中で組み立てるしかなく、仕組みの違いや設計の判断を追えません。一方、図を足すだけでは、題も凡例も矢印のラベルも無い「箱と線」になりがちです。このキットは次の 3 点でそれを防ぎます。</p>
 <ul><li><strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件 143 項目を、Google Tech Writing・<a href="#g-e4666a670f">C4</a> model・arc42・<a href="#g-d121dbfb8b">ADR</a>・<a href="#g-a7ab22daac">W3C</a>（<a href="#g-0c7f4a65d3">WCAG</a>）・OpenSSF・Anthropic・OpenAI・Google の公開資料と <a href="index.html#g-34b33e00b1">skill</a>、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の <a href="index.html#g-34b33e00b1">skill</a> から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>must_pass</code>）と推奨を分け、判定のしかたも書いてある</li><li><strong>描く前に問いを決める</strong>: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める</li><li><strong>機械の検査と、別エージェントの確認</strong>: <code>HTML</code> の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかは、リポジトリの外の一時フォルダで起動した制限付きの <code>claude -p</code>（文脈を持たない読み手）が確かめ、事実の照合は別のエージェントが確かめる</li></ul>
+<h3>まだ始めていない課題</h3>
+<p class="note"><strong><code>CR-171</code>（読み手の確かめの手順の不足を補う）の進み具合</strong>　状態: 未着手　日付: 2026-12-11。済んだこと: まだ無い。残り: 文脈を持たない読み手を起動する手順に残る軽い指摘 6 件を直す。一時フォルダの場所の確かめ、環境の設定の確かめ、記録に残る場所の書き方など。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 </section>
 <section id="sec-s2" data-portal-subpanel>
 <h3>2. 入っているもの</h3>
 <div class="tablewrap"><table><thead><tr><th>ファイル</th><th>役割</th></tr></thead><tbody><tr><td><code>.claude/skills/architecture-diagram-docs/SKILL.md</code></td><td>手順（問いと読み手 → 図か文か → 骨組み → 図の種類 → 事実 → 描く → 決定 → 検査 → 同期）</td></tr><tr><td><code>criteria/doc-practices.json</code></td><td>観点の正本（出典・逐語の引用・判定のしかた・vendor の <a href="index.html#g-34b33e00b1">skill</a> から採った所と採らなかった所）</td></tr><tr><td><code>templates/concept_diagram.html</code></td><td>1 概念 1 枚の図の <code>HTML</code> の雛形（タブ・dark mode・凡例・決定の欄・出典の欄）</td></tr><tr><td><code>templates/diagram_types.html</code></td><td>図の種類（フローチャート・データフロー図・状態遷移図・シーケンス図）の部品集。属性つきの svg を写して使う</td></tr><tr><td><code>templates/architecture_overview.md</code></td><td>アーキテクチャの概要文書の章立ての雛形</td></tr><tr><td><code>scripts/check_diagram_html.py</code></td><td>図の <code>HTML</code> の検査（検査の一覧は <code>SKILL.md</code> の手順 8-1。図の種類の属性の検査 <code>E11</code>〜<code>E15</code> を含む）</td></tr><tr><td><code>scripts/check_doc_practices.py</code></td><td>観点 <code>JSON</code> の検査（構造・参照・逐語の引用・sha256）と出典の取り直し</td></tr></tbody></table></div>
+<h3>まだ始めていない課題</h3>
+<p class="note"><strong><code>CR-114</code>（図の観点の出典を安全に取り直す）の進み具合</strong>　状態: 未着手　日付: 2026-12-06。済んだこと: まだ無い。残り: 出典を取り直すと、確かめ済みの本文が黙って上書きされる。上書きを防ぐか手順をまとめ、開けない出典 4 件の置き場を直す。出典を足す時に、本文の取得と試験を求める決まりを書く。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 </section>
 <section id="sec-s3" data-portal-subpanel>
 <h3>3. 他のプロジェクトへ入れる</h3>

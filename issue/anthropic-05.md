@@ -14,6 +14,10 @@
 
 [Anthropic公式ガイド](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 
+## 正本の docs（2026-12-19）
+
+この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-01](anthropic-01.md)。

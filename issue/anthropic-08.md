@@ -14,6 +14,10 @@
 
 [Anthropic公式ガイド](https://code.claude.com/docs/en/sub-agents)
 
+## 正本の docs（2026-12-19）
+
+この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-01](anthropic-01.md)、[anthropic-03](anthropic-03.md)。
