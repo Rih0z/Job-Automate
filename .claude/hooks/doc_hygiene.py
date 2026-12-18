@@ -7,6 +7,26 @@
   H-3 消した・移した path への参照: この変更で消した path（と、空になったディレクトリ）を指す参照が残っている。
       --all では代わりに、実在しない path への参照を REPORT として出す（終了コードに数えない）。
   H-4 どこからも参照されない文書: orphan_scope の .md で、他のファイルのどこからも参照されない物。
+  実装と docs の対応表（課題 CR-187 段 B の B1。設計 .tmp/work/CR-187/ja/b1-design.md）。doc-audience.json に
+  鍵 coverage_config（表のリポジトリ相対のパス）がある時だけ当てる:
+  H-5  未登録: 表の kinds に当たる追跡中のファイルで entries に無い物（--staged・--worktree は、この変更で足した
+       ファイルと、この変更で表から消した項目のうち実装が残る物。--all は全件。SUMMARY に unregistered=<件数>）。
+  H-5b 項目の形: status ごとの必須（reflected は docs/pages/<id>.json#<節>、pending は docs か issue、agent-doc は
+       名前の出るエージェント向けの文書と reason、exempt は reason）・欄の型・実在・kinds の外・verified の形。
+       --staged・--worktree は、この変更で足した・変えた項目と消した実装の項目だけ。--all は全件。
+  H-5c 表を読めない: 無い・JSON でない・最上位の形が違う・鍵の値が文字列でないかリポジトリ相対でない・対応表の検査の
+       中の想定外の例外と git の失敗。exit 2・3 にせず違反に数える（gate が評価できないとして通さないため）。
+       この時も H-1〜H-4 は走る。
+  H-5e 検査を弱める変更: 基準に鍵があるのに、doc-audience.json を消した・読めなくした・鍵を消した・鍵の値を変えた、
+       または表の kind を消した・当たるファイルを減らした（基準の木とこの変更の後の木のファイルで、kind ごとの集合の差で
+       見る）。--all では、鍵が無いのに表 .claude/doc-coverage.json がある時。範囲を狭める変更が要る時は、利用者の判断の
+       項目にする。
+  限界: --staged の H-5b は変えた項目しか見ないので、page の節を消す・agent-doc の文書から名前を消すと、既存の
+  項目が壊れても commit は止まらない（page ごと消した時は H-3 が拾う。課題を終えた時の --all が拾う）。
+  設定（規則・鍵）と表の読み元: --staged と --all は index、--worktree は作業ツリー、--config はそのパス。index にも
+  基準の木にも設定が無い時だけ作業ツリーから読み、その時は鍵を無いものとして扱う（書きかけの鍵で止めない）。
+  --config を指定した時は H-5e を当てない（無い時 0、読めない時 2）。表は reference_exclude の json_fields で
+  kinds を H-3 の入力から外す（glob は参照でない。entries のキーは値でないので H-3 の入力にならない）。
 
 使い方:
   python doc_hygiene.py check (--staged | --worktree | --all) [--base REV] [--root R] [--config C]
@@ -19,7 +39,8 @@
 読むだけで、ファイルも index も書かない（GIT_OPTIONAL_LOCKS=0 と diff.autoRefreshIndex=false で、index の stat の更新も index.lock も行わない）。
 出力に出すのはリポジトリ相対の path・行番号・規則の ID だけ（絶対パスや行の中身は出さない）。
 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TEST_RAISE=1 で想定外の例外（exit 3）、=exit1 で何も出さずに exit 1 で終わる
-（hook が「違反の行の無い exit 1」を評価できないと扱うかの試験用）。
+（hook が「違反の行の無い exit 1」を評価できないと扱うかの試験用）。=coverage・=coverage-git は、対応表の検査で鍵の値を
+読んだ後に RuntimeError・InputError を起こす（H-5c になることの試験用）。
 Python 3.8 以上・標準ライブラリだけ。
 """
 import argparse
@@ -43,6 +64,24 @@ MSG_H2 = "VIOLATION H-2 {d}/: 退避用のディレクトリ。消した物は g
 MSG_H3 = "VIOLATION H-3 {g}: 消した {p} を参照している"
 MSG_H3R = "REPORT H-3 {g}: 実在しない {c}"
 MSG_H4 = "VIOLATION H-4 {p}: どこからも参照されない（消すか、入口から案内する）"
+MSG_H5 = "VIOLATION H-5 {p}: 実装と docs の対応表（doc-coverage.json）に無い。pending と issue を足せば通る"
+MSG_H5B = "VIOLATION H-5b {p}: {r}"
+MSG_H5C = "VIOLATION H-5c {k}: 対応表を読めない（{r}）"
+MSG_H5C_EXC = "VIOLATION H-5c {k}: 対応表の検査で想定外の例外（{e}）"
+MSG_H5E = "VIOLATION H-5e {a}: {r}"
+WHY_TABLE_ONLY = "対応表があるのに coverage_config が無い"
+MSG_H5E_NARROW = "VIOLATION H-5e {k}: 対象の範囲を狭めた（{i}）"
+COV_KEY = "coverage_config"
+COV_DEFAULT = ".claude/doc-coverage.json"  # --all で、鍵が無いのに表があるかを見るパス
+COV_SCHEMA = "doc-coverage/v1"
+STATUSES = ("reflected", "pending", "agent-doc", "exempt")
+ENTRY_FIELDS = ("status", "docs", "issue", "reason", "verified")
+VERIFIED_FIELDS = {"date", "commit_scope", "why"}
+PAGE_SEC_RE = re.compile(r"docs/pages/[A-Za-z0-9_-]+\.json#[A-Za-z0-9_-]+")
+PAGE_RE = re.compile(r"docs/pages/[A-Za-z0-9_-]+\.json(#[A-Za-z0-9_-]+)?")
+ISSUE_RE = re.compile(r"CR-[0-9]+|issue/[A-Za-z0-9_.-]+\.md")
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+SKILL_MD_RE = re.compile(r"\.claude/skills/([^/]+)/SKILL\.md")
 
 
 class ConfigError(ValueError):
@@ -50,6 +89,14 @@ class ConfigError(ValueError):
 
 
 class InputError(Exception):
+    pass
+
+
+class NotARepoError(InputError):
+    """git のリポジトリの外。"""
+
+
+class CoverageError(ValueError):
     pass
 
 
@@ -118,6 +165,171 @@ def load_config(d):
         "orphan_scope": [glob_to_regex(g) for g in _str_list(d["orphan_scope"], "orphan_scope")],
         "orphan_exclude": _reasoned(d["orphan_exclude"], "orphan_exclude"),
     }
+
+
+# ------------------------------------------------------------------ 対応表の純粋な関数
+def _is_str_list(v):
+    return isinstance(v, list) and all(isinstance(x, str) for x in v)
+
+
+def load_coverage(d):
+    """doc-coverage/v1 の辞書の最上位の形を確かめ、{'kinds': [...], 'entries': {...}} を返す。誤りは CoverageError。"""
+    if not isinstance(d, dict):
+        raise CoverageError("最上位が object でない")
+    if d.get("schema") != COV_SCHEMA:
+        raise CoverageError("schema が doc-coverage/v1 でない")
+    if not isinstance(d.get("kinds"), list):
+        raise CoverageError("kinds が配列でない")
+    kinds, seen = [], set()
+    for i, k in enumerate(d["kinds"]):
+        if not (isinstance(k, dict) and isinstance(k.get("id"), str) and k["id"].strip()
+                and _is_str_list(k.get("include")) and _is_str_list(k.get("exclude"))):
+            raise CoverageError(f"kinds の {i} 番目の形が違う")
+        if k["id"] in seen:
+            raise CoverageError(f"kinds の id {k['id']} が重なる")
+        seen.add(k["id"])
+        kinds.append({"id": k["id"], "include": [glob_to_regex(g) for g in k["include"]],
+                      "exclude": [glob_to_regex(g) for g in k["exclude"]]})
+    note = d.get("excluded_kinds_note")
+    if not (isinstance(note, str) and note.strip()):
+        raise CoverageError("excluded_kinds_note が空")
+    if not isinstance(d.get("entries"), dict):
+        raise CoverageError("entries が object でない")
+    for key, v in d["entries"].items():
+        if not isinstance(v, dict):
+            raise CoverageError(f"entries の {key} が object でない")
+    return {"kinds": kinds, "entries": d["entries"]}
+
+
+def _kind_hits(path, k):
+    return any(r.fullmatch(path) for r in k["include"]) and not any(r.fullmatch(path) for r in k["exclude"])
+
+
+def kind_of(path, kinds):
+    for k in kinds:
+        if _kind_hits(path, k):
+            return k["id"]
+    return None
+
+
+def _impl_name(path):
+    m = SKILL_MD_RE.fullmatch(path)
+    return m.group(1) if m else posixpath.basename(path)
+
+
+def entry_problems(path, e, ctx):
+    """表の 1 項目の誤りの理由の並び（b1-design.md 3 節の順）。ctx: tree・kinds・sections(page)・text(path)。"""
+    out = [f"知らない欄 {f}" for f in e if f not in ENTRY_FIELDS]
+    docs = e.get("docs", [])
+    if not _is_str_list(docs):
+        out.append("docs が文字列の配列でない")
+        docs = []
+    issue = e.get("issue")
+    if "issue" in e and not isinstance(issue, str):
+        out.append("issue が文字列でない")
+        issue = None
+    reason = e.get("reason", "")
+    if not isinstance(reason, str):
+        out.append("reason が文字列でない")
+        reason = ""
+    verified = e.get("verified", [])
+    if not isinstance(verified, list):
+        out.append("verified が配列でない")
+        verified = []
+    status = e.get("status")
+    valid = isinstance(status, str) and status in STATUSES
+    if not valid:
+        out.append("status が reflected・pending・agent-doc・exempt のどれでもない")
+    tree = ctx["tree"]
+    if path not in tree:
+        out.append("実在しないパス")
+    elif kind_of(path, ctx["kinds"]) is None:
+        out.append("対象の種類（kinds）の外のパス")
+    if valid and status == "reflected":
+        if not docs:
+            out.append("docs が無い")
+        for d in docs:
+            if not PAGE_SEC_RE.fullmatch(d):
+                out.append(f"docs の {d} の形が docs/pages/<id>.json#<節の id> でない")
+                continue
+            page, sid = d.split("#", 1)
+            secs = ctx["sections"](page) if page in tree else None
+            if secs is None:
+                out.append(f"docs の {d} が実在しない")
+            elif sid not in secs:
+                out.append(f"docs の {d} の節が無い")
+    elif valid and status == "pending":
+        if not docs and not issue:
+            out.append("docs も issue も無い")
+        for d in docs:
+            if not PAGE_RE.fullmatch(d):
+                out.append(f"docs の {d} の形が docs/pages/<id>.json でない")
+        if issue and not ISSUE_RE.fullmatch(issue):
+            out.append("issue の形が CR-<番号> か issue/<名前>.md でない")
+    elif valid and status == "agent-doc":
+        outside = [d for d in docs if not d.startswith("docs/") and d != path]
+        if not outside:
+            out.append("docs/ の外の文書が無い")
+        if path in docs:
+            out.append("docs にキー自身がある")
+        name = _impl_name(path)
+        for d in outside:
+            body = ctx["text"](d) if d in tree else None
+            if body is None:
+                out.append(f"docs の {d} が実在しない")
+            elif name not in body:
+                out.append(f"docs の {d} に {name} が出ない")
+        if not reason.strip():
+            out.append("reason が空")
+    elif valid and status == "exempt":
+        if not reason.strip():
+            out.append("reason が空")
+    for i, v in enumerate(verified):
+        ok = (isinstance(v, dict) and set(v) == VERIFIED_FIELDS
+              and isinstance(v["date"], str) and DATE_RE.fullmatch(v["date"])
+              and v["commit_scope"] == path
+              and isinstance(v["why"], str) and v["why"].strip())
+        if not ok:
+            out.append(f"verified の {i} 番目の形が違う")
+    return out
+
+
+def narrowed(base_cov, new_cov, files):
+    """基準の kind のうち、新しい表で消えたか、当たるファイルが減った物の id の並び。"""
+    new = {k["id"]: k for k in new_cov["kinds"]}
+    out = []
+    for k in base_cov["kinds"]:
+        nk = new.get(k["id"])
+        if nk is None or any(_kind_hits(f, k) and not _kind_hits(f, nk) for f in files):
+            out.append(k["id"])
+    return out
+
+
+def is_repo_relative(v):
+    return (isinstance(v, str) and v != "" and not v.startswith("/") and "\\" not in v
+            and not re.match(r"^[A-Za-z]:", v) and ".." not in v.split("/"))
+
+
+def _json_or_none(text):
+    if text is None:
+        return None
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+def _has_key(aud):
+    return isinstance(aud, dict) and COV_KEY in aud
+
+
+def _section_ids(page):
+    """page の JSON の節の id（タブの中の節を含む）。page がオブジェクトでない時は None。"""
+    if not isinstance(page, dict):
+        return None
+    groups = [page] + [t for t in page.get("extra_tabs") or [] if isinstance(t, dict)]
+    return {sec["id"] for g in groups for sec in g.get("sections") or []
+            if isinstance(sec, dict) and isinstance(sec.get("id"), str)}
 
 
 def classify(path, rules):
@@ -248,7 +460,7 @@ class GitView:
     def check_repo(self):
         code, out = self.run("rev-parse", "--is-inside-work-tree", ok=(0, 128))
         if code != 0 or out.strip() != "true":
-            raise InputError("git のリポジトリでない")
+            raise NotARepoError("git のリポジトリでない")
 
     def has_rev(self, rev):
         code, _ = self.run("rev-parse", "--verify", "-q", rev + "^{commit}", ok=(0, 1, 128))
@@ -323,11 +535,47 @@ class GitView:
         code, out = self.run("show", spec, ok=(0, 128))
         return out if code == 0 else None
 
+    def read_many(self, paths, where):
+        """複数の path を 1 回の git cat-file --batch で読む（{path: 本文 か None}）。表の項目ごとに git を呼ぶと、
+        実物の規模で gate の時間の上限（20 秒）を超えて検査が外れるため（CR-187 B1 の実装の審査 rev.1）。"""
+        paths = list(dict.fromkeys(paths))
+        if where == "worktree":
+            return {p: self.read(p, "worktree") for p in paths}
+        out = {p: None for p in paths}
+        ok = [p for p in paths if "\n" not in p and "\r" not in p]
+        if not ok:
+            return out
+        prefix = ":" if where == "cached" else f"{where}:"
+        stdin = "".join(prefix + p + "\n" for p in ok).encode("utf-8")
+        try:
+            r = subprocess.run(["git", "-c", "core.quotepath=off", "cat-file", "--batch"], cwd=self.root, input=stdin,
+                               capture_output=True, env=self.env)
+        except FileNotFoundError:
+            raise InputError("git が見つからない")
+        if r.returncode != 0:
+            raise InputError(f"git cat-file が失敗した（終了コード {r.returncode}）")
+        buf, i = r.stdout, 0
+        for p in ok:
+            j = buf.index(b"\n", i)
+            head = buf[i:j].rsplit(b" ", 2)  # 「<sha> <種類> <大きさ>」か「<名前> missing」（名前は空白を含みうる）
+            i = j + 1
+            if head[-1] in (b"missing", b"ambiguous"):
+                continue
+            size = int(head[2])
+            if head[1] == b"blob":  # ほか（ディレクトリなど）は読めない扱い
+                out[p] = buf[i:i + size].decode("utf-8", "replace")
+            i += size + 1
+        return out
+
 
 # ------------------------------------------------------------------ 検査
 class Checker:
-    def __init__(self, git, cfg, config_rel):
+    def __init__(self, git, cfg, config_rel, config_text, keyed=True, explicit=False):
+        """config_text: 設定の本文。keyed: 鍵を見るか（commit していない設定では見ない）。explicit: --config の指定。"""
         self.git, self.cfg, self.config_rel = git, cfg, config_rel
+        self.config_text, self.keyed, self.explicit = config_text, keyed, explicit
+        self.unregistered = None  # 対応表の鍵がある時だけ件数（SUMMARY の unregistered=）
+        self.cov_subject = COV_KEY  # H-5c の行の主語
 
     def exclusion(self, path):
         """参照元として見ない時は 'skip'、JSON の鍵を外して見る時は json_fields の集合、普通に見る時は None。"""
@@ -446,7 +694,99 @@ class Checker:
         reports = sum(1 for _, s in lines_h3 if s.startswith("REPORT"))
         out = lines_h1 + lines_h2 + [s for _, s in lines_h3] + lines_h4
         nviol = len(lines_h1) + len(lines_h2) + violations + len(lines_h4)
+        cov_lines = self.coverage(mode, base_ref, set(head_files), tree, added, deleted)
+        out += cov_lines
+        nviol += len(cov_lines)
         return out, nviol, reports
+
+    # -------------------------------------------------------------- 対応表（H-5・H-5b・H-5c・H-5e）
+    def coverage(self, mode, base_ref, head_files, tree, added, deleted):
+        self.cov_subject = COV_KEY
+        try:
+            return self._coverage(mode, base_ref, head_files, tree, added, deleted)
+        except Exception as x:  # noqa: BLE001 — 表は信頼しない書き手が書くので、例外でも止める側に倒す
+            return [sanitize(MSG_H5C_EXC.format(k=self.cov_subject, e=type(x).__name__))]
+
+    def _key_lines(self, mode, base_ref, tree):
+        """(この変更の後の設定, 基準の設定, H-5e の行)。鍵の無い設定は None。"""
+        aud = self.config_rel
+        new = _json_or_none(self.config_text) if self.keyed else None
+        new = new if _has_key(new) else None
+        if self.explicit:
+            return new, None, []
+        if mode == "all":
+            lost = new is None and COV_DEFAULT in tree
+            return new, None, [MSG_H5E.format(a=aud, r=WHY_TABLE_ONLY)] if lost else []
+        base = _json_or_none(self.git.read(aud, base_ref)) if base_ref else None
+        if not _has_key(base):
+            return new, None, []
+        if new is None:
+            return new, base, [MSG_H5E.format(a=aud, r="coverage_config を消した")]
+        if new[COV_KEY] != base[COV_KEY]:
+            return new, base, [MSG_H5E.format(a=aud, r="coverage_config の値を変えた")]
+        return new, base, []
+
+    def _load_table(self, val, where):
+        """(表, None) か (None, 読めない理由)。"""
+        text = self.git.read(val, where)
+        if text is None:
+            return None, "無い"
+        try:
+            return load_coverage(json.loads(text)), None
+        except CoverageError as x:
+            return None, str(x)
+        except ValueError:
+            return None, "JSON として読めない"
+
+    def _entry_lines(self, scope, entries, kinds, tree, where):
+        """scope の項目の H-5b の行。page と文書は 1 回の read_many で読む。"""
+        need = set()
+        for k in scope:
+            docs = entries[k].get("docs")
+            need |= {d.split("#", 1)[0] for d in docs if isinstance(d, str)} if isinstance(docs, list) else set()
+        cache = self.git.read_many(sorted(need & tree), where)
+        ctx = {"tree": tree, "kinds": kinds, "sections": lambda page: _section_ids(_json_or_none(cache.get(page))),
+               "text": cache.get}
+        return [MSG_H5B.format(p=k, r=r) for k in sorted(scope) for r in entry_problems(k, entries[k], ctx)]
+
+    def _coverage(self, mode, base_ref, head_files, tree, added, deleted):
+        where = "worktree" if mode == "worktree" else "cached"
+        new_aud, base_aud, lines_e = self._key_lines(mode, base_ref, tree)
+        if new_aud is None:
+            return [sanitize(x) for x in lines_e]
+        self.unregistered = 0  # 鍵がある時だけ SUMMARY に unregistered を付ける（この後の例外でも付く）
+        val, why = new_aud[COV_KEY], None
+        if '"' + COV_KEY + '"' not in self.config_text:  # gate は生の文字列で鍵を見る
+            why = "鍵の名前を素の文字で書いていない"
+        elif not isinstance(val, str):
+            why = "coverage_config が文字列でない"
+        elif not is_repo_relative(val):
+            why = "coverage_config がリポジトリ相対でない"
+        if why:
+            return [sanitize(x) for x in lines_e + [MSG_H5C.format(k=COV_KEY, r=why)]]
+        self.cov_subject = val
+        seam = os.environ.get("DOC_HYGIENE_TEST_RAISE")
+        if seam == "coverage":
+            raise RuntimeError("test")
+        if seam == "coverage-git":
+            raise InputError("test")
+        new_cov, why = self._load_table(val, where)
+        if why:
+            return [sanitize(x) for x in lines_e + [MSG_H5C.format(k=val, r=why)]]
+        base_cov = None
+        if base_aud is not None and is_repo_relative(base_aud[COV_KEY]):
+            base_cov = self._load_table(base_aud[COV_KEY], base_ref)[0]
+        kinds, entries = new_cov["kinds"], new_cov["entries"]
+        candidates, scope = (tree if mode == "all" else added & tree), set(entries)
+        if base_cov is not None:
+            old = base_cov["entries"]
+            lines_e += [MSG_H5E_NARROW.format(k=val, i=kid) for kid in narrowed(base_cov, new_cov, head_files | tree)]
+            candidates = candidates | (set(old) & tree)
+            scope = {k for k in entries if k not in old or entries[k] != old[k]} | (set(entries) & deleted)
+        unreg = {f for f in candidates if f not in entries and kind_of(f, kinds)}
+        self.unregistered = len(unreg)
+        return [sanitize(x) for x in lines_e + [MSG_H5.format(p=f) for f in sorted(unreg)]
+                + self._entry_lines(scope, entries, kinds, tree, where)]
 
     def orphans(self, tree, where, toplevel):
         cfg = self.cfg
@@ -474,6 +814,65 @@ def _loc_key(loc):
     return (m.group(1), int(m.group(2)), "") if m else (loc.split("#", 1)[0], 0, loc)
 
 
+def _blocked(rel, why):
+    """設定が無い・読めないので H-1〜H-4 を走らせられない時の H-5e。"""
+    print(sanitize(MSG_H5E.format(a=rel, r=why)))
+    print("SUMMARY violations=1 reports=0 unregistered=0")
+    return 1
+
+
+def _find_config(gv, rel, mode, base):
+    """--config の無い時の設定。(本文 か None, commit していない設定か, 基準の木に鍵があるか)。"""
+    text = gv.read(rel, "worktree" if mode == "worktree" else "cached")
+    old = gv.read(rel, base) if gv.has_rev(base) else None
+    if text is None and old is None and mode != "worktree":
+        return gv.read(rel, "worktree"), True, False
+    return text, False, _has_key(_json_or_none(old))
+
+
+def _check(a, root, config):
+    rel = os.path.relpath(os.path.abspath(config), os.path.abspath(root)).replace(os.sep, "/")
+    gv = GitView(root)
+    uncommitted = base_key = False
+    if a.config:
+        if not os.path.isfile(config):
+            return 0
+        with open(config, "rb") as f:
+            text = f.read().decode("utf-8", "replace")
+        gv.check_repo()
+    else:
+        try:
+            gv.check_repo()
+        except NotARepoError:
+            if os.path.isfile(config):
+                raise
+            return 0
+        try:
+            text, uncommitted, base_key = _find_config(gv, rel, a.mode, "HEAD" if a.mode == "all" else a.base or "HEAD")
+        except Exception as x:  # noqa: BLE001 — 確かめられない時は黙って 0 にせず、評価できないとして知らせる
+            print(f"doc_hygiene: 基準の木の doc-audience.json を確かめられない（{type(x).__name__}）", file=sys.stderr)
+            return 2
+        if text is None:
+            if a.mode == "all":
+                return _blocked(rel, WHY_TABLE_ONLY) if COV_DEFAULT in gv.ls_files() else 0
+            return _blocked(rel, "消した") if base_key else 0
+    try:
+        cfg = load_config(json.loads(text))
+    except ValueError as x:
+        if base_key and a.mode != "all":
+            return _blocked(rel, "読めない")
+        reason = x if isinstance(x, ConfigError) else type(x).__name__
+        print(f"doc_hygiene: {os.path.basename(config)} を読めない（{reason}）", file=sys.stderr)
+        return 2
+    checker = Checker(gv, cfg, rel, text, keyed=not uncommitted, explicit=bool(a.config))
+    out, nviol, reports = checker.run(a.mode, a.base)
+    for line in out:
+        print(line)
+    unreg = checker.unregistered
+    print(f"SUMMARY violations={nviol} reports={reports}" + (f" unregistered={unreg}" if unreg is not None else ""))
+    return 1 if nviol else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="doc_hygiene.py")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -493,29 +892,13 @@ def main(argv=None):
             sys.exit(1)
         if os.environ.get("DOC_HYGIENE_TEST_RAISE") == "1":
             raise RuntimeError("test")
-        if not os.path.isfile(config):
-            return 0
-        try:
-            with open(config, encoding="utf-8") as f:
-                cfg = load_config(json.load(f))
-        except (ValueError, OSError) as x:
-            reason = x if isinstance(x, ConfigError) else type(x).__name__
-            print(f"doc_hygiene: {os.path.basename(config)} を読めない（{reason}）", file=sys.stderr)
-            return 2
-        gv = GitView(root)
-        gv.check_repo()
-        rel = os.path.relpath(os.path.abspath(config), os.path.abspath(root)).replace(os.sep, "/")
-        out, nviol, reports = Checker(gv, cfg, rel).run(a.mode, a.base)
+        return _check(a, root, config)
     except InputError as x:
         print(f"doc_hygiene: {x}", file=sys.stderr)
         return 2
     except Exception as x:  # noqa: BLE001 — 想定外は型の名前だけを出して 3
         print(f"doc_hygiene: 想定外の例外（{type(x).__name__}）", file=sys.stderr)
         return 3
-    for line in out:
-        print(line)
-    print(f"SUMMARY violations={nviol} reports={reports}")
-    return 1 if nviol else 0
 
 
 if __name__ == "__main__":

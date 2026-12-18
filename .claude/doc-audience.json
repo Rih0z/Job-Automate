@@ -24,8 +24,10 @@
     {"glob": ".claude/skills/issue-lifecycle-tracking/references/changelog.md", "reason": "版ごとの変更の記録"},
     {"glob": ".claude/skills/stop-ai-slop-jp/CHANGELOG.md", "reason": "版ごとの変更の記録"},
     {"glob": ".claude/skills/_shared/compliance-status.json", "json_fields": ["note", "finding", "acceptance"], "reason": "課題の経緯・見つけた事実・合格の条件は当時の path を書く。それ以外の欄は今の path を指す"},
-    {"glob": ".claude/knowhow.json", "json_fields": ["why"], "reason": "決まりを作った理由は当時の経緯を書く"}
+    {"glob": ".claude/knowhow.json", "json_fields": ["why"], "reason": "決まりを作った理由は当時の経緯を書く"},
+    {"glob": ".claude/doc-coverage.json", "json_fields": ["kinds"], "reason": "kinds は対象の種類の glob で、ファイルへの参照ではない。entries のキーは値でないので H-3 の入力にならず、実在は H-5b が見る"}
   ],
+  "coverage_config": ".claude/doc-coverage.json",
   "orphan_scope": ["workflows/**", "issue/**"],
   "orphan_exclude": [
     {"glob": "**/README.md", "reason": "ディレクトリの入口で、親から案内される"},

@@ -1,43 +1,80 @@
 #!/usr/bin/env bash
-# pre-git-doc-hygiene-gate.sh — git commit の前に、文書の読み手の分類と古い文書の残りを確かめる（PreToolUse, Bash）
+# pre-git-doc-hygiene-gate.sh — git commit の前に、文書の読み手の分類と古い文書の残りを確かめる（PreToolUse, Bash と PowerShell）
 #
 # 規則の本体: .claude/doc-audience.json（人向けは docs/ の HTML・JSON、エージェント向けは md か JSON）と、
-#   課題 CR-111（設計は .tmp/work/cr-111/design.md 第 7 版の 7 節）。検査は隣の doc_hygiene.py。
-# 動作:
-#   - Bash ツール以外、git commit を含まないコマンド、doc-audience.json の無い repo では何もしない。
-#   - commit のコマンドからモードを選ぶ: -a・--all は --worktree、path の指定・-o・-i は --staged（知らせる）、
-#     それ以外は --staged。--amend は差分の基準を HEAD^ にする。読めないコマンド（引用符の閉じ忘れ・heredoc）は
-#     --staged にして知らせる。
-#   - doc_hygiene.py check が exit 1 なら止める。commit に docs/ の変更があり docs/site.json があれば、
-#     build_portal.py inventory も呼び、CANDIDATE leftover・unlisted・missing の行があれば止める。
-#   - 評価できない時（python が無い・時間切れ・exit 2・3 など）は止めず、systemMessage で知らせて通す。
-# 既知の限界: Claude の Bash ツールのコマンド文字列だけを見る（git の別名・変数・スクリプト経由・人の端末・Codex は見ない）。
-#   同じ Bash の呼び出しの中で git rm・git mv・git add をしてから commit すると、hook の時点では変更が無く見逃す
-#   （git rm と commit は別の呼び出しにし、課題を終えた時に check --all で拾う）。inventory は作業ツリーを見るので、
-#   別の session が docs/ に置いた未追跡のファイルで止まることがある。path を指定した commit は stage 済みだけを見る
-#   （作業ツリーの差分は見逃し、関係ない stage 済みの変更で止めることがある）。
-#   `git -C <別の repo> commit` でも、この repo（ROOT）を検査する。コマンドの照合は引用符の直後の git も拾うので、
-#   `rg "git commit" .` のような読むだけのコマンドでも検査が走り、stage 済みの違反があれば止める（pre-git-ledger-gate.sh と同じ形）。
-# 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TODAY（inventory の日付）、DOC_HYGIENE_TIMEOUT_SEC（検査 1 つを
-#   待つ秒数。既定 20。検査 2 つと git の 2 回〈各 5 秒まで〉で計 50 秒、settings.json の timeout 60 に収める。
-#   時間切れの時に kill するのは直接の子だけで、孫のプロセスがパイプを持ったまま残ると上限より長く待つことがある）、
-#   DOC_HYGIENE_INVENTORY（inventory の script の代わり）、DOC_HYGIENE_TEST_GIT_FAIL（git の副コマンド名。その git を失敗と扱う）。
-#   rev-parse が失敗した時は空の木と比べるので、docs/ の棚卸しは余計に走る（止めすぎの側。知らせはしない）。検査の側の DOC_HYGIENE_TEST_RAISE は doc_hygiene.py の先頭のコメント。
+#   課題 CR-111・CR-187（実装と docs の対応表 .claude/doc-coverage.json）。検査は隣の doc_hygiene.py。
+# 2 つの動き: この repo（ROOT）の HEAD か index の doc-audience.json に対応表の鍵 "coverage_config": があるかで分かれる。
+#
+# 鍵がある時（.git が壊れていて決められない時も）:
+#   - 対象は、Bash か PowerShell のツールのコマンドで、1 行の中に語 git、その後ろに語 commit がある物（引用符などを外した写しでも見る）。
+#   - Bash のツールで単独で打った `git commit -m '…'`（-q と -m だけ。別の木は `git -C '<完全パス>' commit -m '…'`）だけを検査して通し、
+#     ほかの対象（-a・--amend・path の指定・つないだ書き方・PowerShell など）は検査せずに止める。形の判定は skill_review_narrow.py と同じ物を使う。
+#   - 検査するのは commit する木（-C か cwd）の index。この repo の別の worktree はその木を見る。別の repo は通す。
+#   - 検査の script は index の版を一時ディレクトリに出して動かす（他の session の編集の途中の版で止まらず、壊れた版の commit は止まる）。
+#   - 評価できない時（python が無い・doc_hygiene.py の exit 2・3・時間切れ・全体の期限 45 秒・この python の異常終了など）は止める。
+#   - docs/ の変更があり docs/site.json があれば build_portal.py inventory も呼び、leftover・unlisted・missing で止める。index に無い
+#     ファイルの leftover・unlisted は知らせるだけ。棚卸しは作業ツリーを読むので、他の session が site.json を書きかけにした時や、
+#     links・lead の指すファイルを作業ツリーで消した時に、docs/ を変える自分の commit が止まることがある。棚卸しが評価できない時は知らせて通す。
+#   範囲の外（事故を防ぐもので、意図した回避は防がない）: (1) 1 行の中に語 git・語 commit の順で字のまま並ばない物（変数・glob・別名・
+#     スクリプトの中・文字コードの引用・`echo commit | xargs git`・複数行に分けた引数の配列など）と、git merge・revert・cherry-pick・rebase・am・pull。
+#     (2) 人の端末と Codex。(3) この判定から commit までの間に別の session が index を変えること。(4) Bash のツールの環境だけに入った
+#     GIT_INDEX_FILE・GIT_DIR・GIT_WORK_TREE。受け持ちは、課題を終えた時と引継ぎの前の `doc_hygiene.py check --all`（H-1〜H-5c と、鍵が無いのに
+#     表がある時の H-5e。範囲を狭める変更と棚卸しには受け持ちが無い）。この sh と build_portal.py は作業ツリーの版で動く。
+#     文字列に git と commit が並ぶだけの読むコマンド（`rg "git commit"` など）も止まるので、Grep・Read・Write のツールを使う。
+#
+# 鍵が無い時（評価できない時は知らせて通す。--staged と --all の検査は、設定も作業ツリーでなく index の版を読む）:
+#   - Bash ツール以外、git commit を含まないコマンドでは何もしない。commit のコマンドからモードを選ぶ: -a・--all は --worktree、
+#     path の指定・-o・-i は --staged（知らせる）、それ以外は --staged。--amend は差分の基準を HEAD^ にする。読めないコマンドは --staged にして知らせる。
+#   - doc_hygiene.py check が exit 1 なら止める。docs の棚卸しも同じ。評価できない時は止めず、systemMessage で知らせて通す。
+#   - 限界: 同じ Bash の呼び出しの中で git rm・git add をしてから commit すると、hook の時点では変更が無く見逃す。`git -C <別の repo> commit` でも ROOT を検査する。
+# doc-audience.json が作業ツリー・index・HEAD のどこにも無い repo では何もしない。
+# 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TODAY（inventory の日付）、DOC_HYGIENE_TIMEOUT_SEC（検査 1 つを待つ秒数。既定 20）、
+#   DOC_HYGIENE_DEADLINE_SEC（鍵がある時の全体の期限。既定 45。settings.json の timeout 60 より短くする）、DOC_HYGIENE_INVENTORY（inventory の代わり）、
+#   DOC_HYGIENE_CHECKER（doc_hygiene.py の代わり）、DOC_HYGIENE_PYTHONS（探す python の名前）、DOC_HYGIENE_TEST_GATE_CRASH（この python を 7 で終わらせる）、
+#   DOC_HYGIENE_TEST_GIT_FAIL（git の副コマンド名。棚卸しの前後のその git を失敗と扱う）。検査の側の DOC_HYGIENE_TEST_RAISE は doc_hygiene.py の先頭のコメント。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
+# hook の外で通る時: bash が起動できない時、settings.json の timeout 60 秒を超えた時、この sh が壊れて 2 でない終了コードで終わった時（bash の構文の
+#   誤りは 2 で終わるので、逆に全 session の commit が止まる）。上に書いた受け持ちの範囲は、check --all が後から拾う。
+# 登録に onFailure: "block" を付けない理由: matcher が Bash と PowerShell の全部なので、bash や hook の起動の失敗だけで、直すためのコマンドも含めて
+#   全 session のコマンドが止まるのを避ける。
 # 緊急時に外すのは人（リポジトリの管理者）が行う: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
 
 set -uo pipefail
+SECONDS=0
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CHECKER="$HERE/doc_hygiene.py"
+CHECKER="${DOC_HYGIENE_CHECKER:-$HERE/doc_hygiene.py}"
 INVENTORY="${DOC_HYGIENE_INVENTORY:-$HERE/../skills/docs-portal-html/scripts/build_portal.py}"
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && pwd)}"
+DEADLINE="${DOC_HYGIENE_DEADLINE_SEC:-45}"
+AUD=".claude/doc-audience.json"
 INPUT="$(cat)"
-case "$INPUT" in *git*) ;; *) exit 0 ;; esac
-case "$INPUT" in *commit*) ;; *) exit 0 ;; esac
-[[ -f "$ROOT/.claude/doc-audience.json" ]] || exit 0
+# 前段: 引用符などを消して小文字にした写しに git と commit が無ければ、何も起動せずに終わる
+LOW="${INPUT,,}"
+for ch in '"' "'" '`' '^' "\\"; do LOW="${LOW//"$ch"/}"; done
+case "$LOW" in *git*) ;; *) exit 0 ;; esac
+case "$LOW" in *commit*) ;; *) exit 0 ;; esac
+
+# hook の環境の GIT_INDEX_FILE などに左右されずに ROOT を見る
+root_git() { (unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE; git -C "$ROOT" "$@" 2>/dev/null); }
+KEYED=""
+KEY_RE='"coverage_config"[[:space:]]*:'  # 値の文に鍵の名前が出るだけの時は当たらない
+if root_git rev-parse --git-dir >/dev/null; then
+  [[ -f "$ROOT/$AUD" ]] || root_git cat-file -e ":$AUD" || root_git cat-file -e "HEAD:$AUD" || exit 0
+  for spec in "HEAD:$AUD" ":$AUD"; do
+    [[ "$(root_git show "$spec")" =~ $KEY_RE ]] && KEYED=1
+  done
+elif [[ ! -e "$ROOT/.git" && ! -f "$ROOT/$AUD" ]]; then
+  exit 0  # git の repo でなく、設定も無い所
+else
+  KEYED=1  # .git が壊れているなど、確かめられない時は、鍵があるとみなす
+fi
+
+stop_json() {  # 鍵がある時に止める。$1 は固定の文（引用符と \\ を含めない）
+  printf '%s\n' "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"[doc-hygiene] 対応表の鍵が有効なので、評価できない commit を止めます: $1。python .claude/hooks/doc_hygiene.py check --staged を手で走らせて原因を直し、commit し直してください。原因が分からない時は利用者に報告してください（hook の登録を外すのは人だけです）。\"}}"
+}
 
 PYTHON=""
-for cand in python3 python py; do
+for cand in ${DOC_HYGIENE_PYTHONS:-python3 python py}; do
   p="$(command -v "$cand" 2>/dev/null)" || continue
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
@@ -47,26 +84,321 @@ for cand in python3 python py; do
   fi
 done
 if [[ -z "$PYTHON" ]]; then
-  echo '{"systemMessage": "[doc-hygiene] python が見つからないため、git commit の前の文書の検査を評価できない（止めていません）。"}'
+  if [[ -n "$KEYED" ]]; then
+    stop_json "python が無い"
+  else
+    echo '{"systemMessage": "[doc-hygiene] python が見つからないため、git commit の前の文書の検査を評価できない（止めていません）。"}'
+  fi
   exit 0
 fi
 export PYTHONUTF8=1
 
 IFS= read -r -d '' PYSCRIPT <<'PY'
-import datetime, json, os, re, shlex, subprocess, sys
-root, checker, inventory = sys.argv[1:4]
+import datetime, json, os, posixpath, re, shlex, shutil, signal, subprocess, sys, tempfile, time, unicodedata
+T0 = time.monotonic()
+root, checker, inventory, keyed, total, used = sys.argv[1:7]
+sys.dont_write_bytecode = True
+if os.environ.get("DOC_HYGIENE_TEST_GATE_CRASH"):
+    sys.exit(7)  # 試験用: 異常終了を模す
 PFX = "[doc-hygiene] "
+AUD = ".claude/doc-audience.json"
+try:
+    TIMEOUT = float(os.environ.get("DOC_HYGIENE_TIMEOUT_SEC") or 20)
+except ValueError:
+    TIMEOUT = 20.0
+
+
+def deny(reason):
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                             "permissionDecisionReason": reason}}, ensure_ascii=False))
+    sys.exit(0)
+
+
+def emit(denies, notes, notice=None):
+    if denies:
+        shown = denies[:10] + ([f"ほか {len(denies) - 10} 件"] if len(denies) > 10 else [])
+        deny(PFX + "git commit の前に直すものがあります。\n" + "\n".join(shown)
+             + "\n直し方: 参照を直すか消す。規則が合わない時は .claude/doc-audience.json を理由つきで直す（hook の登録を外すのは人）。"
+             + ("\n" + notice if notice else ""))
+    msgs = notes + ([notice] if notice else [])
+    if msgs:
+        print(json.dumps({"systemMessage": PFX + " / ".join(msgs) + "（止めていません）"}, ensure_ascii=False))
+    sys.exit(0)
+
+
+def stop(why):
+    if why.endswith(("（TimeoutExpired）", "秒を過ぎた")):
+        why += "（機械の負荷による時間切れのことがあるので、まず同じ commit を打ち直す。続く時だけ次のとおりにする）"
+    deny(PFX + "対応表の鍵が有効なので、評価できない commit を止めます: " + why
+         + "。python .claude/hooks/doc_hygiene.py check --staged を手で走らせて原因を直し、commit し直してください。"
+         "原因が分からない時は利用者に報告してください（hook の登録を外すのは人だけです）。")
+
+
+def stop_form(why):
+    deny(PFX + "この repo の commit は、Bash のツールで git commit -m '…' を単独で打つ形だけを検査して通します（" + why + "）。"
+         "git add は別の呼び出しにし、つなぐ・-a・--amend・path の指定・包む書き方はやめて打ち直してください。"
+         "別の repo と別の worktree は git -C '<C:/ から始まる完全パス>' commit -m '…'。"
+         "index の全部が commit されるので、先に git diff --cached --name-only で自分の物だけかを確かめてください"
+         "（他の session の物がある時の手順は AGENTS.md）。commit を打つつもりが無く、文字列に git と commit が並んだだけの時は、"
+         "Grep・Read・Write のツールを使ってください。")
+
+
+# >>> is_target
+GIT_WORD = re.compile(r"(?<![\w.-])git(?:\.exe)?(?![\w./-])", re.ASCII)
+COMMIT_WORD = re.compile(r"(?<![\w./-])commit(?![\w./-])", re.ASCII)
+
+
+def is_target(cmd):
+    """1 行の中に語 git、その後ろに語 commit があるか。引用符などを消した・空白に替えた・\\ を / に替えた写しの 3 つで見る。"""
+    s = cmd.replace("\\\r\n", " ").replace("\\\n", " ").lower()
+    copies = (re.sub(r"[\"'`^\\]", "", s), re.sub(r"[\"'`^\\]", " ", s), re.sub(r"[\"'`^]", "", s.replace("\\", "/")))
+    for line in "\n".join(copies).split("\n"):
+        m = GIT_WORD.search(line)
+        if m and COMMIT_WORD.search(line, m.end()):
+            return True
+    return False
+# <<< is_target
+
+
+def keyed_main(ev):
+    """鍵がある時の判定。止める・知らせる・何も出さないのどれかで終わる。"""
+    tool = ev.get("tool_name") if isinstance(ev, dict) else None
+    if ev is None or (tool in ("Bash", "PowerShell") and not isinstance((ev.get("tool_input") or {}).get("command"), str)):
+        stop("hook の入力を読めない")
+    if tool not in ("Bash", "PowerShell"):
+        sys.exit(0)
+    cmd = ev["tool_input"]["command"]
+    if not is_target(cmd):
+        sys.exit(0)
+    if tool == "PowerShell":
+        stop_form("PowerShell のツールで打っている")
+    for k in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE"):
+        if os.environ.get(k):
+            stop(f"hook の環境に {k} がある")
+
+    deadline = T0 + float(total) - float(used)
+
+    def run(args, cwd, most):
+        """(stdout の bytes, 終了コード)。most 秒か全体の期限を過ぎたら、子のプロセスの木ごと止めて TimeoutExpired。"""
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise subprocess.TimeoutExpired(args[0], 0)
+        p = subprocess.Popen(args, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                             env=dict(os.environ, GIT_OPTIONAL_LOCKS="0"), start_new_session=os.name != "nt")
+        try:
+            return p.communicate(timeout=min(most, left))[0], p.returncode
+        except subprocess.TimeoutExpired:
+            kill_tree(p)
+            raise
+
+    def timeout_why(what):
+        late = deadline - time.monotonic() <= 0
+        return f"全体の期限 {float(total):g} 秒を過ぎた" if late else what + " を評価できない（TimeoutExpired）"
+
+    def git(cwd, *a):
+        out, rc = run(["git", "-C", cwd, "-c", "diff.autoRefreshIndex=false", "-c", "core.quotepath=off", *a], None, 5.0)
+        return rc, out
+
+    def index_text(tree, rel):
+        """index の版の bytes。index に無い時は None。衝突中・読めない時は stop。"""
+        rc, out = git(tree, "ls-files", "-s", "-z", "--", rel)
+        rows = [r.split(b"\t", 1)[0].split(b" ") for r in out.split(b"\0") if r]
+        if rc == 0 and not rows:
+            return None
+        if rc == 0 and [r[2] for r in rows] == [b"0"]:
+            rc, out = git(tree, "cat-file", "blob", rows[0][1].decode("ascii"))
+            if rc == 0:
+                return out
+        stop(f"検査の script を読めない（{posixpath.basename(rel)}）")
+
+    def script(rel, trees, td):
+        """trees の index の版を順に探し、無ければその木の作業ツリーの版を使う。一時ディレクトリに写したパスを返す。"""
+        for t in trees:
+            data = index_text(t, rel)
+            if data is not None:
+                break
+        else:
+            try:
+                with open(os.path.join(trees[0], rel), "rb") as f:
+                    data = f.read()
+            except OSError:
+                stop(f"検査の script を読めない（{posixpath.basename(rel)}）")
+        path = os.path.join(td, posixpath.basename(rel))
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+
+    td = tempfile.mkdtemp(prefix="doc-hygiene-")
+    try:
+        where = commit_place(cmd, load_narrow(script(".claude/hooks/skill_review_narrow.py", [root], td)))
+        tree = find_tree(where, ev.get("cwd"), git)
+        if tree is None:
+            sys.exit(0)  # 別の repo
+        texts = [git(tree, "show", spec + AUD) for spec in ("HEAD:", ":")]
+        tree_key = any(rc == 0 and re.search(rb'"coverage_config"\s*:', out) for rc, out in texts)
+        if all(rc != 0 for rc, _ in texts) and not os.path.isfile(os.path.join(tree, AUD)):
+            sys.exit(0)
+        chk = os.environ.get("DOC_HYGIENE_CHECKER") or script(".claude/hooks/doc_hygiene.py", [tree, root], td)
+        denies, notes = check_staged(chk, tree, tree_key, lambda args: run(args, tree, TIMEOUT), timeout_why)
+        take_inventory(tree, tree_key, git, lambda args: run(args, tree, TIMEOUT),
+                       lambda: deadline - time.monotonic(), denies, notes)
+    except subprocess.TimeoutExpired:
+        stop(timeout_why("git"))
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+    emit(denies, notes)
+
+
+def kill_tree(p):
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+        else:
+            os.killpg(p.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        p.kill()
+    try:
+        p.communicate(timeout=1)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+
+
+def load_narrow(path):
+    import importlib.util
+    try:
+        spec = importlib.util.spec_from_file_location("skill_review_narrow", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod._words, mod.plain_git
+        return mod
+    except (Exception, SystemExit):
+        stop("検査の script を読めない（skill_review_narrow.py）")
+
+
+def commit_place(cmd, narrow):
+    """決まった形なら -C のパス（無ければ None）を返す。ほかは止める。"""
+    words, path = narrow._words(cmd), None
+    if isinstance(words, str):
+        stop_form(words)
+    if words[:1] == [("git", False)] and words[1:2] == [("-C", False)] and len(words) > 2:
+        if words[3:4] != [("commit", False)]:
+            stop_form("-C のパスの後ろが commit でない")
+        path = words[2][0]
+        cmd = "git commit " + " ".join("'" + w.replace("'", "'\"'\"'") + "'" for w, _quoted in words[4:])
+    kind, why = narrow.plain_git(cmd)
+    if kind != "commit":
+        stop_form(why or "commit でない")
+    return path
+
+
+def find_tree(path, cwd, git):
+    """commit する木の一番上。別の repo なら None。決められない時は止める。"""
+    def top_and_common(at):
+        rc, out = git(at, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir")
+        rows = out.decode("utf-8", "replace").splitlines()
+        if rc != 0 or len(rows) != 2:
+            stop("木を決められない")
+        return rows[0], os.path.normcase(os.path.realpath(rows[1]))
+    if not isinstance(cwd, str) or not os.path.isdir(cwd):
+        stop("木を決められない")
+    if path is not None and os.name == "nt":
+        path = re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", path)
+        path += "/" if path.endswith(":") else ""
+    top, common = top_and_common(cwd if path is None else os.path.join(cwd, path))
+    return top if common == top_and_common(root)[1] else None
+
+
+def check_staged(chk, tree, tree_key, run, timeout_why):
+    """(止める行, 知らせる文)。木に鍵がある時、評価できなければここで止める。"""
+    try:
+        out, rc = run([sys.executable, chk, "check", "--staged", "--root", tree])
+    except subprocess.TimeoutExpired:
+        why = timeout_why("doc_hygiene.py")
+    else:
+        lines = out.decode("utf-8", "replace").splitlines()
+        found = [x for x in lines if x.startswith("VIOLATION ")]
+        if rc == 1 and found:
+            return found, []
+        if rc == 1:
+            why = "doc_hygiene.py が違反の行を出さずに終了コード 1 で終わった"
+        elif rc != 0:
+            why = f"doc_hygiene.py が終了コード {rc} で終わった"
+        elif tree_key and not any(x.startswith("SUMMARY ") and " unregistered=" in x for x in lines):
+            why = "doc_hygiene.py が対応表を検査していない（古い版の可能性）"
+        else:
+            return [], []
+    if tree_key:
+        stop(why)
+    return [], [why + "ので評価できない"]
+
+
+def take_inventory(tree, tree_key, git, run, left, denies, notes):
+    """docs の棚卸し。denies と notes に足す。評価できない時は知らせるだけ。"""
+    def seam_git(*a):
+        if os.environ.get("DOC_HYGIENE_TEST_GIT_FAIL") == a[0]:
+            return 1, b""  # 試験用: 失敗を模す
+        try:
+            return git(tree, *a)
+        except subprocess.TimeoutExpired:
+            return 1, b""
+
+    def key(p):
+        p = unicodedata.normalize("NFC", p)
+        return p.lower() if os.name == "nt" else p
+    if not os.path.isfile(os.path.join(tree, "docs", "site.json")):
+        return
+    if left() <= 0:
+        notes.append("時間が足りないので、docs の棚卸しをしていない")
+        return
+    base = "HEAD" if seam_git("rev-parse", "--verify", "-q", "HEAD^{commit}")[0] == 0 else "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+    rc, out = seam_git("diff", "--name-only", "-z", "--cached", base)
+    if rc != 0:
+        notes.append("docs の棚卸しの前の git diff を評価できない（時間切れか失敗）ので、棚卸しをしていない")
+        return
+    if not any(x.startswith(b"docs/") for x in out.split(b"\0")):
+        return
+    today = os.environ.get("DOC_HYGIENE_TODAY") or datetime.date.today().isoformat()
+    if left() <= 0:
+        notes.append("時間が足りないので、docs の棚卸しをしていない")
+        return
+    try:
+        out, rc = run([sys.executable, inventory, "inventory", "docs/site.json", "--today", today])
+    except subprocess.TimeoutExpired:
+        notes.append("docs の棚卸しを評価できない（TimeoutExpired）")
+        return
+    lines = out.decode("utf-8", "replace").splitlines()
+    found = [x for x in lines if re.match(r"CANDIDATE (leftover|unlisted|missing) ", x)]
+    if rc not in (0, 1) or (rc == 1 and not any(x.startswith("CANDIDATE ") for x in lines)):
+        notes.append(f"docs の棚卸し（build_portal.py inventory）が終了コード {rc} で終わったので評価できない")
+        return
+    tracked = None
+    if found and tree_key:
+        rc, out = seam_git("ls-files", "-z")
+        tracked = {key(x) for x in out.decode("utf-8", "replace").split("\0") if x} if rc == 0 else None
+    for x in found:
+        m = re.match(r"CANDIDATE (?:leftover|unlisted) (.+): ", x)
+        loose = (tracked is not None and m and "\\" not in m.group(1)
+                 and key(posixpath.normpath("docs/" + m.group(1))) not in tracked)
+        (notes if loose else denies).append("docs の棚卸し: " + x + ("（index に無いファイル）" if loose else ""))
+
+
 raw = sys.stdin.read()
 try:
     ev = json.loads(raw) if raw.strip() else {}
 except ValueError:
-    sys.exit(0)
+    ev = None
+if keyed:
+    keyed_main(ev)
 if not isinstance(ev, dict) or ev.get("tool_name") != "Bash":
     sys.exit(0)
 ti = ev.get("tool_input")
 cmd = ti.get("command") if isinstance(ti, dict) else None
 if not isinstance(cmd, str):
     sys.exit(0)
+
+
+# ---------------------------------------------------------------- 鍵が無い時（今までどおり）
 VAL = r"""(?:"[^"]*"|'[^']*'|\S+)"""
 GIT = re.compile(r"(?:^|[\s;&|(`\"'])git"
                  r"(?:\s+(?:-[Cc]\s+" + VAL + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+" + VAL + r"|--?[\w-]+(?:=\S+)?))*"
@@ -168,10 +500,6 @@ def choose(rest):
 
 
 mode, amend, notice = choose(cmd[m.end():])
-try:
-    TIMEOUT = float(os.environ.get("DOC_HYGIENE_TIMEOUT_SEC") or 20)
-except ValueError:
-    TIMEOUT = 20.0
 denies, notes = [], []
 
 
@@ -235,25 +563,17 @@ if os.path.isfile(site):
         except Exception as ex:
             notes.append(f"docs の棚卸しを評価できない（{type(ex).__name__}）")
 
-if denies:
-    shown = denies[:10]
-    if len(denies) > 10:
-        shown.append(f"ほか {len(denies) - 10} 件")
-    reason = (PFX + "git commit の前に直すものがあります。\n" + "\n".join(shown)
-              + "\n直し方: 参照を直すか消す。規則が合わない時は .claude/doc-audience.json を理由つきで直す（hook の登録を外すのは人）。")
-    if notice:
-        reason += "\n" + notice
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                             "permissionDecisionReason": reason}}, ensure_ascii=False))
-else:
-    msgs = notes + ([notice] if notice else [])
-    if msgs:
-        print(json.dumps({"systemMessage": PFX + " / ".join(msgs) + "（止めていません）"}, ensure_ascii=False))
-sys.exit(0)
+emit(denies, notes, notice)
 PY
-"$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$CHECKER" "$INVENTORY" <<<"$INPUT"
+OUT="$("$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$CHECKER" "$INVENTORY" "$KEYED" "$DEADLINE" "$SECONDS" <<<"$INPUT")"
 rc=$?
-if [[ $rc -ne 0 ]]; then
-  echo "{\"systemMessage\": \"[doc-hygiene] 検査の python が終了コード $rc で終わったため、git commit の前の文書の検査を評価できない（止めていません）。\"}"
+if [[ $rc -ne 0 ]] || [[ -n "$OUT" && "$OUT" != "{"* ]]; then
+  if [[ -n "$KEYED" ]]; then
+    stop_json "gate の python が終了コード $rc で終わった"
+  else
+    echo "{\"systemMessage\": \"[doc-hygiene] 検査の python が終了コード $rc で終わったため、git commit の前の文書の検査を評価できない（止めていません）。\"}"
+  fi
+elif [[ -n "$OUT" ]]; then
+  printf '%s\n' "$OUT"
 fi
 exit 0

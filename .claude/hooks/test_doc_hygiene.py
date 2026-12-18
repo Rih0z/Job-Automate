@@ -4,7 +4,9 @@
 対応: .tmp/work/cr-111/design.md（第 7 版）の 9.1〜9.3。課題は compliance-status.json の CR-111。
 実行: python .claude/hooks/test_doc_hygiene.py
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -13,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "doc_hygiene.py"
@@ -472,7 +475,7 @@ class TestOtherModes(unittest.TestCase):
 
     def test_bad_config_json_exit2(self):  # E1
         self.r.write(".claude/doc-audience.json", "{not json")
-        code, out, err = self.r.check("--staged")
+        code, out, err = self.r.check("--worktree")
         self.assertEqual(code, 2)
         self.assertIn("doc-audience.json", err)
         self.assertNotIn(str(self.r.root), err)
@@ -480,7 +483,7 @@ class TestOtherModes(unittest.TestCase):
 
     def test_missing_config_exit0(self):  # E2
         os.remove(self.r.root / ".claude" / "doc-audience.json")
-        self.assertEqual(self.r.check("--staged")[:2], (0, ""))
+        self.assertEqual(self.r.check("--worktree")[:2], (0, ""))
 
     def assert_clean_error(self, out, err, root):
         self.assertEqual(out, "")
@@ -556,6 +559,545 @@ class TestOtherModes(unittest.TestCase):
     def test_config_file_is_not_a_referrer(self):  # A3
         code, out, _ = self.r.check("--all")
         self.assertEqual((code, out.splitlines()), (0, ["SUMMARY violations=0 reports=0"]))
+
+
+
+# ---------------------------------------------------------------- 対応表（CR-187 段 B の B1。設計 .tmp/work/CR-187/ja/b1-design.md rev.5 の 4 節）
+COV_REL = ".claude/doc-coverage.json"
+CONFIG_COV = dict(json.loads(json.dumps(CONFIG)), coverage_config=COV_REL)
+COV_REF_EXCLUDE = {"glob": COV_REL, "json_fields": ["kinds"], "reason": "kinds は glob で参照ではない"}
+CONFIG_COV["reference_exclude"] = CONFIG_COV["reference_exclude"] + [COV_REF_EXCLUDE]
+KIND_HOOK = {"id": "hook", "include": [".claude/hooks/*"], "exclude": [".claude/hooks/test_*"]}
+KIND_SKILL = {"id": "skill", "include": [".claude/skills/*/SKILL.md"], "exclude": []}
+COVERAGE = {
+    "schema": "doc-coverage/v1",
+    "kinds": [KIND_HOOK, KIND_SKILL],
+    "excluded_kinds_note": "試験は種類に入れない",
+    "entries": {".claude/hooks/a.py": {"status": "pending", "issue": "CR-1"}},
+}
+H5 = "VIOLATION H-5 {p}: 実装と docs の対応表（doc-coverage.json）に無い。pending と issue を足せば通る"
+H5B = "VIOLATION H-5b {p}: {r}"
+H5C = "VIOLATION H-5c {k}: 対応表を読めない（{r}）"
+H5C_EXC = "VIOLATION H-5c {k}: 対応表の検査で想定外の例外（{e}）"
+H5E_AUD = "VIOLATION H-5e .claude/doc-audience.json: {r}"
+H5E_NARROW = "VIOLATION H-5e .claude/doc-coverage.json: 対象の範囲を狭めた（{k}）"
+H1X = "VIOLATION H-1 docs/x.md: 分類の外（doc-audience.json の rules）"
+
+
+def cov_text(cov):
+    """1 項目 1 行の書き方（実物の表と同じ）。"""
+    if not isinstance(cov, dict) or not isinstance(cov.get("entries"), dict):
+        return json.dumps(cov, ensure_ascii=False, indent=2) + "\n"
+    head = {k: v for k, v in cov.items() if k != "entries"}
+    lines = ["{"] + [f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}," for k, v in head.items()]
+    lines.append('  "entries": {')
+    items = sorted(cov["entries"].items())
+    lines += [f"    {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" + ("," if i < len(items) - 1 else "")
+              for i, (k, v) in enumerate(items)]
+    lines += ["  }", "}"]
+    return "\n".join(lines) + "\n"
+
+
+def cov(**changes):
+    d = json.loads(json.dumps(COVERAGE))
+    d.update(changes)
+    return d
+
+
+def summary(v, r=0, u=0, key=True):
+    return f"SUMMARY violations={v} reports={r}" + (f" unregistered={u}" if key else "")
+
+
+class TestCoveragePure(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_module()
+
+    def ctx(self, extra_tree=(), texts=None):
+        texts = dict({".claude/notes.md": "a.py を使う"}, **(texts or {}))
+        tree = {".claude/hooks/a.py", "docs/pages/p.json", ".claude/notes.md", "README.md", *extra_tree, *texts}
+        kinds = self.m.load_coverage(cov())["kinds"]
+        return {"tree": tree, "kinds": kinds,
+                "sections": lambda pg: {"s1"} if pg == "docs/pages/p.json" else None,
+                "text": lambda path: texts.get(path)}
+
+    def reasons_of_load(self, d):
+        with self.assertRaises(self.m.CoverageError) as cm:
+            self.m.load_coverage(d)
+        return str(cm.exception)
+
+    def test_load_coverage_rejects_wrong_schema(self):  # P1
+        self.assertEqual(self.reasons_of_load(cov(schema="x")), "schema が doc-coverage/v1 でない")
+
+    def test_load_coverage_rejects_bad_kinds_and_entries(self):  # P2
+        self.assertEqual(self.reasons_of_load(cov(kinds={})), "kinds が配列でない")
+        self.assertEqual(self.reasons_of_load(cov(kinds=[dict(KIND_HOOK, id="h"), dict(KIND_SKILL, id="h")])), "kinds の id h が重なる")
+        self.assertEqual(self.reasons_of_load(cov(entries=[])), "entries が object でない")
+
+    def test_load_coverage_reasons_table(self):  # P10
+        cases = [
+            ([], "最上位が object でない"),
+            (cov(kinds=[{"id": "h", "include": "x", "exclude": []}]), "kinds の 0 番目の形が違う"),
+            (cov(kinds=[{"id": "h", "include": ["x"]}]), "kinds の 0 番目の形が違う"),
+            (cov(kinds=[{"id": "h", "include": ["x"], "exclude": [1]}]), "kinds の 0 番目の形が違う"),
+            (cov(excluded_kinds_note=""), "excluded_kinds_note が空"),
+            (cov(entries={"a": 1}), "entries の a が object でない"),
+        ]
+        for d, want in cases:
+            with self.subTest(want=want, d=d):
+                self.assertEqual(self.reasons_of_load(d), want)
+
+    def test_kind_of_respects_exclude(self):  # P3
+        kinds = self.m.load_coverage(cov())["kinds"]
+        self.assertIsNone(self.m.kind_of(".claude/hooks/test_x.py", kinds))
+        self.assertEqual(self.m.kind_of(".claude/hooks/x.py", kinds), "hook")
+
+    def test_entry_problems_reflected_needs_section(self):  # P4
+        c = self.ctx()
+        k = ".claude/hooks/a.py"
+        self.assertEqual(self.m.entry_problems(k, {"status": "reflected", "docs": ["docs/pages/p.json"]}, c),
+                         ["docs の docs/pages/p.json の形が docs/pages/<id>.json#<節の id> でない"])
+        self.assertEqual(self.m.entry_problems(k, {"status": "reflected", "docs": ["docs/pages/p.json#s9"]}, c),
+                         ["docs の docs/pages/p.json#s9 の節が無い"])
+        self.assertEqual(self.m.entry_problems(k, {"status": "reflected", "docs": ["docs/pages/p.json#s1"]}, c), [])
+
+    def test_entry_problems_agent_doc_rejects_self_and_uses_skill_dir_name(self):  # P5
+        k = ".claude/hooks/a.py"
+        self.assertEqual(self.m.entry_problems(k, {"status": "agent-doc", "docs": [k], "reason": "r"}, self.ctx()),
+                         ["docs/ の外の文書が無い", "docs にキー自身がある"])
+        sk = ".claude/skills/foo/SKILL.md"
+        c = self.ctx(extra_tree=[sk], texts={".claude/notes2.md": "SKILL.md を読む"})
+        self.assertEqual(self.m.entry_problems(sk, {"status": "agent-doc", "docs": [".claude/notes2.md"], "reason": "r"}, c),
+                         ["docs の .claude/notes2.md に foo が出ない"])
+
+    def test_entry_problems_unknown_status_stops_further_checks(self):  # P6
+        self.assertEqual(self.m.entry_problems(".claude/hooks/a.py", {"status": "done"}, self.ctx()),
+                         ["status が reflected・pending・agent-doc・exempt のどれでもない"])
+
+    def test_narrowed_detects_rewritten_include(self):  # P7
+        base = self.m.load_coverage(cov())
+        files = {".claude/hooks/a.py"}
+        narrow = self.m.load_coverage(cov(kinds=[dict(KIND_HOOK, include=[".claude/hooks/x*"]), KIND_SKILL]))
+        self.assertEqual(self.m.narrowed(base, narrow, files), ["hook"])
+        wide = self.m.load_coverage(cov(kinds=[KIND_HOOK, KIND_SKILL, {"id": "wf", "include": ["workflows/*.py"], "exclude": []}]))
+        self.assertEqual(self.m.narrowed(base, wide, files), [])
+
+    def test_entry_problems_verified_shape(self):  # P8
+        e = {"status": "pending", "issue": "CR-1",
+             "verified": [{"date": "2026/12/18", "commit_scope": ".claude/hooks/a.py", "why": "w"}]}
+        self.assertEqual(self.m.entry_problems(".claude/hooks/a.py", e, self.ctx()), ["verified の 0 番目の形が違う"])
+
+    def test_entry_problems_reasons_table(self):  # P9
+        a = ".claude/hooks/a.py"
+        v = lambda **kw: [dict({"date": "2026-12-18", "commit_scope": a, "why": "w"}, **kw)]
+        cases = [
+            (a, {"status": "pending", "issue": "CR-1", "x": 1}, ["知らない欄 x"]),
+            (a, {"status": "reflected"}, ["docs が無い"]),
+            (a, {"status": "reflected", "docs": ["docs/pages/q.json#s1"]}, ["docs の docs/pages/q.json#s1 が実在しない"]),
+            (a, {"status": "reflected", "docs": "docs/pages/p.json#s1"}, ["docs が文字列の配列でない", "docs が無い"]),
+            (a, {"status": "reflected", "docs": [1]}, ["docs が文字列の配列でない", "docs が無い"]),
+            (a, {"status": "pending"}, ["docs も issue も無い"]),
+            (a, {"status": "pending", "docs": ["docs/p.html"]}, ["docs の docs/p.html の形が docs/pages/<id>.json でない"]),
+            (a, {"status": "pending", "issue": "#5"}, ["issue の形が CR-<番号> か issue/<名前>.md でない"]),
+            (a, {"status": "pending", "issue": 5}, ["issue が文字列でない", "docs も issue も無い"]),
+            (a, {"status": "agent-doc", "docs": ["docs/pages/p.json"], "reason": "r"}, ["docs/ の外の文書が無い"]),
+            (a, {"status": "agent-doc", "docs": [".claude/hooks/nope.md"], "reason": "r"}, ["docs の .claude/hooks/nope.md が実在しない"]),
+            (a, {"status": "agent-doc", "docs": [".claude/notes.md"]}, ["reason が空"]),
+            (a, {"status": "exempt", "reason": 5}, ["reason が文字列でない", "reason が空"]),
+            (a, {"status": "exempt", "reason": " "}, ["reason が空"]),
+            (a, {"status": 5}, ["status が reflected・pending・agent-doc・exempt のどれでもない"]),
+            (a, {"status": "pending", "issue": "CR-1", "verified": {}}, ["verified が配列でない"]),
+            (a, {"status": "pending", "issue": "CR-1", "verified": v(commit_scope=".claude/hooks/b.py")}, ["verified の 0 番目の形が違う"]),
+            (a, {"status": "pending", "issue": "CR-1", "verified": v(why="")}, ["verified の 0 番目の形が違う"]),
+            (a, {"status": "pending", "issue": "CR-1", "verified": v(x=1)}, ["verified の 0 番目の形が違う"]),
+            (a, {"status": "pending", "issue": "CR-1", "verified": v(commit_scope=5)}, ["verified の 0 番目の形が違う"]),
+            ("README.md", {"status": 5, "issue": "CR-1"},
+             ["status が reflected・pending・agent-doc・exempt のどれでもない", "対象の種類（kinds）の外のパス"]),
+            (a, {"status": "agent-doc", "docs": ["C:/x/README.md"], "reason": "r"}, ["docs の C:/x/README.md が実在しない"]),
+            (a, {"status": "pending", "issue": "CR-1", "verified": v()}, []),
+        ]
+        for key, e, want in cases:
+            with self.subTest(key=key, e=e):
+                self.assertEqual(self.m.entry_problems(key, e, self.ctx()), want)
+
+
+class CovRepoMixin:
+    def make_repo(self, config=CONFIG_COV, table=COVERAGE, commit=True):
+        self.top = Path(tempfile.mkdtemp())
+        self.r = Repo(self.top, config=config)
+        self.r.write("README.md", "# r\n")
+        self.r.write("docs/pages/p.json", json.dumps({"sections": [{"id": "s1"}]}) + "\n")
+        self.r.write(".claude/hooks/a.py", "print(1)\n")
+        self.r.write(".claude/notes.md", "a.py を使う\n")
+        if table is not None:
+            self.r.write(COV_REL, cov_text(table))
+        if commit:
+            self.r.commit("base")
+
+    def tearDown(self):
+        shutil.rmtree(self.top, ignore_errors=True)
+
+    def set_table(self, table, stage=True):
+        self.r.write(COV_REL, cov_text(table) if not isinstance(table, str) else table)
+        if stage:
+            self.r.add(COV_REL)
+
+    def set_config(self, config):
+        self.r.write(".claude/doc-audience.json", json.dumps(config, ensure_ascii=False, indent=2))
+        self.r.add(".claude/doc-audience.json")
+
+    def lines(self, *args, env=None):
+        code, out, _ = self.r.check(*args, env=env)
+        return code, out.splitlines()
+
+    def entries(self, **upd):
+        e = json.loads(json.dumps(COVERAGE["entries"]))
+        for k, v in upd.items():
+            e[k.replace("__", "/").replace("_DOT_", ".")] = v
+        return e
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestCoverageStaged(CovRepoMixin, unittest.TestCase):
+    def setUp(self):
+        self.make_repo()
+
+    def with_entries(self, entries):
+        return cov(entries=entries)
+
+    def test_new_hook_not_in_table_is_h5(self):  # C1
+        self.r.write(".claude/hooks/b.py", "b\n"); self.r.add()
+        self.assertEqual(self.lines("--staged"), (1, [H5.format(p=".claude/hooks/b.py"), summary(1, u=1)]))
+
+    def test_new_hook_registered_pending_passes(self):  # C2
+        self.r.write(".claude/hooks/b.py", "b\n")
+        e = self.entries(); e[".claude/hooks/b.py"] = {"status": "pending", "issue": "CR-2"}
+        self.set_table(self.with_entries(e)); self.r.add()
+        self.assertEqual(self.lines("--staged"), (0, [summary(0)]))
+
+    def test_new_test_file_is_not_a_kind(self):  # C3
+        self.r.write(".claude/hooks/test_b.py", "b\n"); self.r.add()
+        self.assertEqual(self.lines("--staged"), (0, [summary(0)]))
+
+    def test_staged_h5b_reports_only_changed_entries(self):  # C4b
+        self.r.write(".claude/hooks/x.py", "x\n")
+        e = self.entries(); e[".claude/hooks/x.py"] = {"status": "exempt"}
+        self.set_table(self.with_entries(e)); self.r.commit("broken x")
+        e[".claude/hooks/a.py"] = {"status": "exempt"}
+        self.set_table(self.with_entries(e))
+        self.assertEqual(self.lines("--staged"), (1, [H5B.format(p=".claude/hooks/a.py", r="reason が空"), summary(1)]))
+
+    def test_reflected_with_missing_section_is_h5b(self):  # C4
+        e = self.entries(); e[".claude/hooks/a.py"] = {"status": "reflected", "docs": ["docs/pages/p.json#s9"]}
+        self.set_table(self.with_entries(e))
+        self.assertEqual(self.lines("--staged"),
+                         (1, [H5B.format(p=".claude/hooks/a.py", r="docs の docs/pages/p.json#s9 の節が無い"), summary(1)]))
+
+    def test_removing_entry_of_existing_file_is_h5(self):  # C5
+        self.set_table(self.with_entries({}))
+        self.assertEqual(self.lines("--staged"), (1, [H5.format(p=".claude/hooks/a.py"), summary(1, u=1)]))
+
+    def test_entry_outside_kinds_is_h5b(self):  # C6
+        e = self.entries(); e["README.md"] = {"status": "pending", "issue": "CR-1"}
+        self.set_table(self.with_entries(e))
+        self.assertEqual(self.lines("--staged"),
+                         (1, [H5B.format(p="README.md", r="対象の種類（kinds）の外のパス"), summary(1)]))
+
+    def test_deleting_impl_but_keeping_entry_is_h5b(self):  # C7
+        self.r.rm(".claude/hooks/a.py")
+        self.assertEqual(self.lines("--staged"), (1, [H5B.format(p=".claude/hooks/a.py", r="実在しないパス"), summary(1)]))
+
+    def test_deleting_page_referenced_by_entry_is_h3(self):  # C7b
+        e = self.entries(); e[".claude/hooks/a.py"] = {"status": "reflected", "docs": ["docs/pages/p.json#s1"]}
+        self.set_table(self.with_entries(e)); self.r.commit("reflected")
+        self.r.rm("docs/pages/p.json")
+        self.assertEqual(self.lines("--staged"), (1, [
+            H3.format(g=f"{COV_REL}#entries..claude/hooks/a.py.docs[0]", p="docs/pages/p.json"), summary(1)]))
+
+    def test_existing_bad_entry_does_not_block_unrelated_commit(self):  # C8
+        self.r.write(".claude/hooks/x.py", "x\n")
+        e = self.entries(); e[".claude/hooks/x.py"] = {"status": "exempt"}
+        self.set_table(self.with_entries(e)); self.r.commit("broken x")
+        self.r.write("README.md", "# r2\n"); self.r.add()
+        self.assertEqual(self.lines("--staged"), (0, [summary(0)]))
+
+    def test_missing_table_is_h5c_and_h1_still_runs(self):  # C9
+        self.r.rm(COV_REL); self.r.write("docs/x.md", "x\n"); self.r.add()
+        self.assertEqual(self.lines("--staged"), (1, [H1X, H5C.format(k=COV_REL, r="無い"), summary(2)]))
+
+    def test_conflict_markers_in_table_is_h5c_and_h1_still_runs(self):  # C10
+        self.set_table("<<<<<<< ours\n{}\n=======\n{}\n>>>>>>> theirs\n"); self.r.write("docs/x.md", "x\n"); self.r.add()
+        self.assertEqual(self.lines("--staged"), (1, [H1X, H5C.format(k=COV_REL, r="JSON として読めない"), summary(2)]))
+
+    def test_wrong_schema_is_h5c_and_h1_still_runs(self):  # C11
+        self.set_table(cov(schema="x")); self.r.write("docs/x.md", "x\n"); self.r.add()
+        self.assertEqual(self.lines("--staged"),
+                         (1, [H1X, H5C.format(k=COV_REL, r="schema が doc-coverage/v1 でない"), summary(2)]))
+
+    def test_entry_type_error_is_violation_not_exit3(self):  # C11b
+        e = self.entries(); e[".claude/hooks/a.py"] = {"status": "exempt", "reason": 5}
+        self.set_table(self.with_entries(e))
+        self.assertEqual(self.lines("--staged"), (1, [
+            H5B.format(p=".claude/hooks/a.py", r="reason が文字列でない"),
+            H5B.format(p=".claude/hooks/a.py", r="reason が空"), summary(2)]))
+
+    def test_unexpected_exception_in_coverage_is_h5c(self):  # C11c
+        self.r.write("docs/x.md", "x\n"); self.r.add()
+        self.assertEqual(self.lines("--staged", env={"DOC_HYGIENE_TEST_RAISE": "coverage"}), (1, [
+            H1X, H5C_EXC.format(k=COV_REL, e="RuntimeError"), summary(2)]))
+
+    def test_git_failure_in_coverage_is_h5c(self):  # C11e
+        self.assertEqual(self.lines("--staged", env={"DOC_HYGIENE_TEST_RAISE": "coverage-git"}), (1, [
+            H5C_EXC.format(k=COV_REL, e="InputError"), summary(1)]))
+
+    def test_key_outside_repo_is_h5c(self):  # C11d
+        self.set_config(dict(CONFIG_COV, coverage_config="../x.json"))
+        self.assertEqual(self.lines("--staged"), (1, [
+            H5E_AUD.format(r="coverage_config の値を変えた"),
+            H5C.format(k="coverage_config", r="coverage_config がリポジトリ相対でない"), summary(2)]))
+
+    def test_non_string_key_value_is_h5c(self):  # C12
+        self.set_config(dict(CONFIG_COV, coverage_config=1))
+        self.assertEqual(self.lines("--staged"), (1, [
+            H5E_AUD.format(r="coverage_config の値を変えた"),
+            H5C.format(k="coverage_config", r="coverage_config が文字列でない"), summary(2)]))
+
+    def test_removing_key_is_h5e(self):  # C13
+        self.set_config(CONFIG)
+        self.assertEqual(self.lines("--staged"),
+                         (1, [H5E_AUD.format(r="coverage_config を消した"), summary(1, key=False)]))
+
+    def test_deleting_doc_audience_is_h5e(self):  # C14
+        self.r.rm(".claude/doc-audience.json")
+        self.assertEqual(self.lines("--staged"), (1, [H5E_AUD.format(r="消した"), summary(1)]))
+
+    def test_unstaging_doc_audience_is_h5e(self):  # C14b
+        git(self.r.root, "rm", "-q", "--cached", "--", ".claude/doc-audience.json")
+        self.assertEqual(self.lines("--staged"), (1, [H5E_AUD.format(r="消した"), summary(1)]))
+
+    def test_changing_key_value_is_h5e(self):  # C15
+        self.r.write(".claude/other.json", cov_text(COVERAGE)); self.r.add()
+        self.set_config(dict(CONFIG_COV, coverage_config=".claude/other.json"))
+        self.assertEqual(self.lines("--staged"), (1, [H5E_AUD.format(r="coverage_config の値を変えた"), summary(1)]))
+
+    def test_narrowing_exclude_is_h5e(self):  # C16
+        self.set_table(cov(kinds=[dict(KIND_HOOK, exclude=KIND_HOOK["exclude"] + [".claude/hooks/a*"]), KIND_SKILL]))
+        self.assertEqual(self.lines("--staged"), (1, [H5E_NARROW.format(k="hook"), summary(1)]))
+
+    def test_new_file_excluded_in_same_change_is_h5e(self):  # C16b
+        self.r.write(".claude/hooks/b.py", "b\n")
+        self.set_table(cov(kinds=[dict(KIND_HOOK, exclude=KIND_HOOK["exclude"] + [".claude/hooks/b*"]), KIND_SKILL])); self.r.add()
+        self.assertEqual(self.lines("--staged"), (1, [H5E_NARROW.format(k="hook"), summary(1)]))
+
+    def test_removing_kind_is_h5e(self):  # C16c
+        self.set_table(cov(kinds=[KIND_HOOK]))
+        self.assertEqual(self.lines("--staged"), (1, [H5E_NARROW.format(k="skill"), summary(1)]))
+
+    def test_widening_kinds_passes(self):  # C17
+        self.set_table(cov(kinds=[KIND_HOOK, KIND_SKILL, {"id": "wf", "include": ["workflows/*.py"], "exclude": []}]))
+        self.assertEqual(self.lines("--staged"), (0, [summary(0)]))
+
+    def test_json_strings_in_output_are_sanitized(self):  # S1
+        self.set_table(cov(kinds=[KIND_HOOK, KIND_SKILL, {"id": "w\u0007", "include": ["workflows/*.py"], "exclude": []}]))
+        self.r.commit("odd id")
+        self.set_table(cov())
+        self.assertEqual(self.lines("--staged"), (1, [H5E_NARROW.format(k="w\\u0007"), summary(1)]))
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestCoverageFirstAndOther(CovRepoMixin, unittest.TestCase):
+    def test_first_commit_with_key_checks_all_entries(self):  # C18
+        self.make_repo(config=CONFIG, table=None)
+        e = {".claude/hooks/a.py": {"status": "exempt"}}
+        self.set_table(cov(entries=e)); self.set_config(CONFIG_COV)
+        self.assertEqual(self.lines("--staged"), (1, [H5B.format(p=".claude/hooks/a.py", r="reason が空"), summary(1)]))
+
+    def test_all_counts_unregistered(self):  # A5
+        self.make_repo()
+        self.r.write(".claude/hooks/b.py", "b\n"); self.r.write(".claude/hooks/c.py", "c\n"); self.r.commit()
+        self.assertEqual(self.lines("--all"), (1, [H5.format(p=".claude/hooks/b.py"), H5.format(p=".claude/hooks/c.py"), summary(2, u=2)]))
+
+    def test_all_checks_every_entry_shape(self):  # A6
+        self.make_repo()
+        self.r.write(".claude/hooks/x.py", "x\n")
+        e = json.loads(json.dumps(COVERAGE["entries"])); e[".claude/hooks/x.py"] = {"status": "exempt"}
+        self.set_table(cov(entries=e)); self.r.commit()
+        self.assertEqual(self.lines("--all"), (1, [H5B.format(p=".claude/hooks/x.py", r="reason が空"), summary(1)]))
+
+    def test_all_missing_table_is_h5c_and_h1_still_runs(self):  # A7
+        self.make_repo()
+        self.r.rm(COV_REL); self.r.write("docs/x.md", "x\n"); self.r.commit()
+        self.assertEqual(self.lines("--all"), (1, [H1X, H5C.format(k=COV_REL, r="無い"), summary(2)]))
+
+    def test_worktree_reads_table_from_worktree(self):  # W3
+        self.make_repo()
+        self.set_table(cov(entries={}), stage=False)
+        self.assertEqual(self.lines("--staged"), (0, [summary(0)]))
+        self.assertEqual(self.lines("--worktree"), (1, [H5.format(p=".claude/hooks/a.py"), summary(1, u=1)]))
+
+    def test_missing_doc_audience_in_worktree_with_key_in_head_is_h5e(self):  # M1
+        self.make_repo()
+        os.remove(self.r.root / ".claude" / "doc-audience.json")
+        self.assertEqual(self.lines("--worktree"), (1, [H5E_AUD.format(r="消した"), summary(1)]))
+
+    def test_broken_doc_audience_in_worktree_with_key_in_head_is_h5e(self):  # M2
+        self.make_repo()
+        (self.r.root / ".claude" / "doc-audience.json").write_text("{broken", encoding="utf-8")
+        self.assertEqual(self.lines("--worktree"), (1, [H5E_AUD.format(r="読めない"), summary(1)]))
+
+    def test_broken_doc_audience_without_key_in_head_stays_exit2(self):  # M3
+        self.make_repo(config=CONFIG, table=None)
+        (self.r.root / ".claude" / "doc-audience.json").write_text("{broken", encoding="utf-8")
+        self.assertEqual(self.r.check("--worktree")[0], 2)
+        self.r.add(".claude/doc-audience.json")
+        self.assertEqual(self.r.check("--staged")[0], 2)
+
+    def stage_readme(self):
+        self.r.write("README.md", "# r\nmore\n"); self.r.add("README.md")
+
+    def test_staged_ignores_worktree_only_config_damage(self):  # M8
+        self.make_repo()
+        self.stage_readme()
+        aud = self.r.root / ".claude" / "doc-audience.json"
+        for label, damage in (("消す", lambda: os.remove(aud)), ("壊す", lambda: aud.write_text("{", encoding="utf-8"))):
+            with self.subTest(label):
+                damage()
+                self.assertEqual(self.lines("--staged"), (0, [summary(0)]))
+
+    def test_staged_and_all_ignore_worktree_only_valid_rules(self):  # M8b（作業ツリーだけにある、正しいが中身の違う設定）
+        self.make_repo()
+        self.r.write("workflows/README.md", "# w\n"); self.r.commit("wf")
+        self.r.write("workflows/README.md", "# w\nmore\n"); self.r.add("workflows/README.md")
+        self.r.write("workflows/new/README.md", "# n\n"); self.r.add("workflows/new/README.md")
+        strict = dict(CONFIG_COV, rules=[x for x in CONFIG_COV["rules"] if x["glob"] != "workflows/**"])
+        loose = dict(CONFIG_COV, rules=CONFIG_COV["rules"] + [{"glob": "**", "audience": "exempt", "formats": None, "reason": "x"}])
+        aud = self.r.root / ".claude" / "doc-audience.json"
+        aud.write_text(json.dumps(strict), encoding="utf-8")
+        for mode in ("--staged", "--all"):
+            with self.subTest("厳しくする " + mode):
+                code, lines = self.lines(mode)
+                self.assertEqual((code, [x for x in lines if x.startswith("VIOLATION ")]), (0, []))
+        self.r.write("notes.html", "<p>n</p>\n"); self.r.add("notes.html")
+        aud.write_text(json.dumps(loose), encoding="utf-8")
+        for mode in ("--staged", "--all"):
+            with self.subTest("緩める " + mode):
+                code, lines = self.lines(mode)
+                self.assertEqual((code, [x for x in lines if x.startswith("VIOLATION ")]),
+                                 (1, ["VIOLATION H-1 notes.html: 分類の外（doc-audience.json の rules）"]))
+
+    def test_staged_config_damage_is_denied(self):  # M9
+        self.make_repo()
+        git(self.r.root, "rm", "-q", "--cached", "--", ".claude/doc-audience.json")
+        with self.subTest("消す"):
+            self.assertEqual(self.lines("--staged"), (1, [H5E_AUD.format(r="消した"), summary(1)]))
+        self.r.write(".claude/doc-audience.json", "{"); self.r.add(".claude/doc-audience.json")
+        with self.subTest("壊す"):
+            self.assertEqual(self.lines("--staged"), (1, [H5E_AUD.format(r="読めない"), summary(1)]))
+
+    def test_all_table_without_key_is_h5e(self):  # M10
+        why = H5E_AUD.format(r="対応表があるのに coverage_config が無い")
+        self.make_repo(config=CONFIG)
+        with self.subTest("鍵だけ無い"):
+            code, lines = self.lines("--all")
+            self.assertEqual((code, [x for x in lines if x.startswith("VIOLATION ")]), (1, [why]))
+        with self.subTest("--staged は今までどおり"):
+            self.assertEqual(self.lines("--staged"), (0, [summary(0, key=False)]))
+        self.tearDown(); self.make_repo(config=None)
+        with self.subTest("設定が無い"):
+            self.assertEqual(self.lines("--all"), (1, [why, summary(1)]))
+        self.tearDown(); self.make_repo(config=None, table=None)
+        with self.subTest("設定も表も無い"):
+            self.assertEqual(self.lines("--all"), (0, []))
+
+    def test_config_option_never_judges_h5e(self):  # M11
+        self.make_repo()
+        aud = self.r.root / ".claude" / "doc-audience.json"  # 基準の木では鍵を持つパス
+        os.remove(aud)
+        for mode in ("--staged", "--worktree", "--all"):
+            with self.subTest("無い " + mode):
+                self.assertEqual(self.r.check(mode, "--config", str(aud))[:2], (0, ""))
+        aud.write_text("{", encoding="utf-8")
+        for mode in ("--staged", "--worktree", "--all"):
+            with self.subTest("読めない " + mode):
+                self.assertEqual(self.r.check(mode, "--config", str(aud))[:2], (2, ""))
+
+    def test_uncommitted_config_is_read_from_worktree(self):  # M12
+        self.make_repo(config=None, table=None)
+        self.r.write(".claude/doc-audience.json", json.dumps(CONFIG))
+        self.r.write("docs/x.md", "x\n"); self.r.add("docs/x.md")
+        with self.subTest("H-1"):
+            self.assertEqual(self.lines("--staged"), (1, [H1X, summary(1, key=False)]))
+        git(self.r.root, "rm", "-q", "-f", "--", "docs/x.md")
+        self.r.write(".claude/doc-audience.json", json.dumps(CONFIG_COV)); self.stage_readme()
+        self.assertEqual(self.lines("--staged"), (0, [summary(0, key=False)]))
+
+    def test_escaped_key_name_is_h5c(self):  # M13
+        self.make_repo()
+        text = json.dumps(CONFIG_COV, ensure_ascii=False, indent=2)
+        self.r.write(".claude/doc-audience.json", text.replace('"coverage_config"', '"coverage\\u005fconfig"'))
+        self.r.add(".claude/doc-audience.json")
+        self.assertEqual(self.lines("--staged"), (1, [
+            H5C.format(k="coverage_config", r="鍵の名前を素の文字で書いていない"), summary(1)]))
+
+    def test_missing_config_outside_git_is_exit0(self):  # M5
+        self.top = Path(tempfile.mkdtemp())
+        self.r = Repo(self.top, config=None, init=False)
+        for mode in ("--staged", "--worktree", "--all"):
+            with self.subTest(mode):
+                self.assertEqual(self.r.check(mode), (0, "", ""))
+
+    def test_base_unverifiable_is_exit2(self):  # M7
+        self.make_repo(config=None, table=None)
+        m, out, err = load_module(), io.StringIO(), io.StringIO()
+        with mock.patch.object(m.GitView, "has_rev", side_effect=RuntimeError("x")), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = m.main(["check", "--staged", "--root", str(self.r.root)])
+        self.assertEqual((code, out.getvalue()), (2, ""))
+        self.assertIn("基準の木の doc-audience.json を確かめられない（RuntimeError）", err.getvalue())
+
+    def test_read_many_handles_space_in_missing_path(self):  # GV2
+        self.make_repo()
+        got = load_module().GitView(str(self.r.root)).read_many(["docs/pages/a b.json", "README.md"], "cached")
+        self.assertEqual(got, {"docs/pages/a b.json": None, "README.md": "# r\n"})
+
+    def test_coverage_reads_docs_in_one_batch(self):  # GV3
+        self.make_repo()
+        e = json.loads(json.dumps(COVERAGE["entries"]))
+        self.r.write("docs/pages/q.json", json.dumps({"sections": [{"id": "s1"}]}) + "\n")
+        for i in range(5):
+            self.r.write(f".claude/hooks/h{i}.py", "x\n")
+            e[f".claude/hooks/h{i}.py"] = {"status": "reflected", "docs": [f"docs/pages/{'pq'[i % 2]}.json#s1"]}
+        self.set_table(cov(entries=e)); self.r.add()
+        m = load_module()
+        many, one = [], []
+        rm, rd = m.GitView.read_many, m.GitView.read
+        with mock.patch.object(m.GitView, "read_many", lambda s, ps, w: many.append(list(ps)) or rm(s, ps, w)), \
+                mock.patch.object(m.GitView, "read", lambda s, p, w: one.append(p) or rd(s, p, w)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            code = m.main(["check", "--staged", "--root", str(self.r.root)])
+        self.assertEqual((code, len(many), [p for p in one if p.startswith("docs/pages/")]), (0, 1, []))
+
+    def test_read_many_reads_index_and_rev_in_one_call(self):  # GV1
+        self.make_repo()
+        m = load_module()
+        gv = m.GitView(str(self.r.root))
+        self.r.write("README.md", "# new\n"); self.r.add("README.md")
+        got = gv.read_many(["README.md", ".claude/notes.md", "nope.md"], "cached")
+        self.assertEqual(got, {"README.md": "# new\n", ".claude/notes.md": "a.py を使う\n", "nope.md": None})
+        self.assertEqual(gv.read_many(["README.md"], "HEAD"), {"README.md": "# r\n"})
+
+    def test_real_doc_audience_has_coverage_key_and_loadable_table(self):  # R1
+        m = load_module()
+        root = HERE.parent.parent
+        aud = json.loads((root / ".claude" / "doc-audience.json").read_text(encoding="utf-8"))
+        self.assertEqual(aud.get("coverage_config"), COV_REL)
+        table = json.loads((root / aud["coverage_config"]).read_text(encoding="utf-8"))
+        self.assertIsInstance(m.load_coverage(table), dict)
+        self.assertIn(["kinds"], [e.get("json_fields") for e in aud["reference_exclude"] if e.get("glob") == COV_REL])
+
+    def tearDown(self):
+        if hasattr(self, "top"):
+            shutil.rmtree(self.top, ignore_errors=True)
 
 
 if __name__ == "__main__":

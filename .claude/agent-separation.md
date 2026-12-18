@@ -149,6 +149,32 @@ Claude Code の `Workflow` ツール自体が持つ `resumeFromRunId`（完了�
 
 ---
 
+## 他の session の stage 済みの物を外して戻す
+
+index に別の session の stage 済みの物があり、尋ねても返事が無いか、すぐには commit できないと言われた時だけ使う。作業ツリーのファイルには触らない。`<相手のパス>` は `git diff --cached --name-status --no-renames` で見つけた物を並べ、どの手順でも同じに書く。衝突中（status が U）のファイルがある時は使わない。
+
+1. 控えてから外す。前の控えが残っていれば止まるので、使った session に確かめてから進む（上書きすると、戻す物が分からなくなる）。
+
+   ```bash
+   mkdir -p .tmp && [ ! -e .tmp/keep.raw ] && git rev-parse HEAD > .tmp/keep.head &&
+   git diff --cached --raw --no-renames --no-abbrev -- <相手のパス> > .tmp/keep.raw &&
+   git restore --staged -- <相手のパス>
+   ```
+
+2. `git diff --cached --name-only` で自分の物だけになったのを確かめ、単独の `git commit -m` を打つ。hook に止められたら、1 はやり直さず、直して打ち直すか、3・4 で先に戻す。
+3. 戻す前に、外している間に相手が進めていないかを確かめる。終了コードが 0 でなければ（控えが空か、相手が stage し直したか commit した）、戻さない。`.tmp/keep.raw` を `.tmp/keep-<日時>.raw` に移し、そのパスを相手の session に知らせる。そのまま戻すと、相手の新しい版が古い版に戻る。
+
+   ```bash
+   [ -s .tmp/keep.raw ] && git diff --cached --quiet -- <相手のパス> && git diff --quiet "$(cat .tmp/keep.head)" HEAD -- <相手のパス>
+   ```
+
+4. 戻して、控えと同じかを確かめる。同じ時だけ「戻した」と出て、控えが消える。
+
+   ```bash
+   sed -E 's/^:[0-7]+ ([0-7]+) [0-9a-f]+ ([0-9a-f]+) [A-Z]\t/\1 \2\t/' .tmp/keep.raw | git update-index --index-info
+   git diff --cached --raw --no-renames --no-abbrev -- <相手のパス> | cmp - .tmp/keep.raw && rm .tmp/keep.raw .tmp/keep.head && echo 戻した
+   ```
+
 ## 制約と限界
 
 | 制約 | 説明 | 緩和策 |
