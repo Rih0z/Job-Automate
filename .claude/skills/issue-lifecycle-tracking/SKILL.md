@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.11.2
+  version: 1.12.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -145,4 +145,4 @@ close 時の検証結果は、確かめた条件を 1 文で書く（例: 「修
 - 高頻度・低リスクな自動実行（定期バッチ等）の失敗記録: ログ集約とアラートの方が適する
 - 単一開発者・短命のプロジェクト: `open/` と `closed/` の 2 状態で足りることが多い
 
-長期計画に担当を付けて重ならない課題を別のエージェントに並行して進めさせる手順は [references/parallel-work.md](references/parallel-work.md)。関連する運用（数値目標の置き場、レビューが続けて FAIL した時の起票）は [references/related-practices.md](references/related-practices.md)、更新履歴は [references/changelog.md](references/changelog.md)。
+長期計画に担当を付けて重ならない課題を別のエージェントに並行して進めさせる手順と、実装の説明を docs に書き足す役の手順は [references/parallel-work.md](references/parallel-work.md)。関連する運用（数値目標の置き場、レビューが続けて FAIL した時の起票）は [references/related-practices.md](references/related-practices.md)、更新履歴は [references/changelog.md](references/changelog.md)。
