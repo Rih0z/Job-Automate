@@ -67,7 +67,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 既知の公式ベストプラクティス逸脱・改善バックログ（公式原則ごとの採用状況と CR-xx）は構造化データ [.claude/skills/_shared/compliance-status.json](.claude/skills/_shared/compliance-status.json)、再監査手順は [.claude/skills/_shared/compliance-roadmap.md](.claude/skills/_shared/compliance-roadmap.md) を参照。
 
-課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本で、課題の順番を持つ文書を他に作らない（各課題の順位の写しは除く）。終えていない課題（CR と issue/ の票）には計画のパスと順位を写し、関連する課題の一覧も必ず書く。課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直し、終えた課題は表の行を消して残りの順位を詰め、その課題の写しを完了の形にする（台帳は plan_rank を null〈plan は残してよい〉、票は「（完了。順位なし）」）。順位表の状態の列（未着手・進行中・保留）と正本の docs の列と、進行中・保留の課題のタブは、課題を始めた・止めた・再開した時に、その課題を進める session が同じ変更で直す（終えたら行とタブを消す）。順位表の「内容」と「正本の docs」のセルを直した時は、同じ変更でタブの 3 行目（内容）と先頭の行（正本の docs）も直す（状態の列は着手の印ではない。書き方の要約は長期計画の節「この計画の更新」）。 <!-- KH-0016 -->
+課題の取り組む順番は長期計画 [docs/pages/roadmap.json](docs/pages/roadmap.json)（表示は docs/roadmap.html） の順位表が正本で、課題の順番を持つ文書を他に作らない（各課題の順位の写しは除く）。終えていない課題（CR と issue/ の票）には計画のパスと順位を写し、関連する課題の一覧も必ず書く。課題を足す・終える・順位を入れ替える時は表と写しを同じ変更で直し、終えた課題は表の行を消して残りの順位を詰め、その課題の写しを完了の形にする（台帳は plan_rank を null〈plan は残してよい〉、票は「（完了。順位なし）」）。順位表の状態の列（未着手・進行中・保留）と正本の docs の列と、進行中・保留の課題のタブは、課題を始めた・止めた・再開した時に、その課題を進める session が同じ変更で直す（終えたら行とタブを消す）。正本の docs にリンクのある課題は、同じ変更で、最初のリンクの節にある進み具合の欄の状態と日付も直す（終えた課題の欄は「終えた」にして残す）。順位表の「内容」と「正本の docs」のセルを直した時は、同じ変更でタブの 3 行目（内容）と先頭の行（正本の docs）も直す（状態の列は着手の印ではない。書き方の要約は長期計画の節「この計画の更新」）。 <!-- KH-0016 -->
 
 ベストプラクティスは Anthropic に限らずソフトウェア工学全体から登録簿 [.claude/skills/_shared/best-practices/](.claude/skills/_shared/best-practices/index.json) に出典つきで集める（形と規則は同 index.json の policy、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`）。一般の項目は公式準拠の採点には使わない。 <!-- KH-0015 -->
 

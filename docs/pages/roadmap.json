@@ -187,7 +187,7 @@
               "1",
               "<code>docs</code>",
               "進行中",
-              "まだ無い（置き場を確かめ中）",
+              "<a href=\"guide.html#sec-impl-docs\">実装と説明の文書をそろえる仕組み</a>",
               "",
               "<code>CR-186</code>・<code>CR-185</code>・<code>CR-109</code>"
             ],
@@ -1387,7 +1387,7 @@
               "6",
               "<code>docs</code> + <code>targets:T1</code> + <code>targets:T2</code> + <code>workflows</code>",
               "進行中",
-              "<a href=\"docs-portal-kit.html\">docs の型キット</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>",
+              "<a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>・<a href=\"docs-portal-kit.html#sec-s0\">docs の型キット</a>",
               "",
               "<code>CR-102</code>（端末ローカルの対象への反映）・<code>CR-79</code>・<code>CR-77</code>"
             ],
@@ -1411,7 +1411,7 @@
               "6",
               "<code>docs</code>",
               "未着手",
-              "<a href=\"article-html-kit.html\">記事の生成キット</a>",
+              "<a href=\"article-html-kit.html#sec-s3\">記事の生成キット</a>",
               "",
               "<code>CR-106</code>"
             ],
@@ -1603,7 +1603,7 @@
               "7",
               "<code>docs</code> + <code>rules</code>",
               "進行中",
-              "<a href=\"design-philosophy.html\">このプロンプト集の設計思想</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>",
+              "<a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>・<a href=\"design-philosophy.html#sec-harness-building\">このプロンプト集の設計思想</a>",
               "",
               "<code>CR-106</code>"
             ],
@@ -1798,7 +1798,7 @@
         },
         {
           "type": "p",
-          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>.claude/doc-coverage.json</code>・<code>docs/impl-docs-status.html</code>・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code>（区切りごとに自分が変えたパスだけを commit・push し、別の session の未 commit の変更を混ぜない決まり）に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code>（台帳と discovery-log の書き込みに排他が無い問題）の受け持ち。"
+          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>.claude/doc-coverage.json</code>・<code>docs/impl-docs-status.html</code>・各ページの進み具合の欄・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code>（区切りごとに自分が変えたパスだけを commit・push し、別の session の未 commit の変更を混ぜない決まり）に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code>（台帳と discovery-log の書き込みに排他が無い問題）の受け持ち。"
         },
         {
           "type": "p",
@@ -1956,6 +1956,14 @@
         },
         {
           "type": "h3",
+          "text": "進み具合の欄"
+        },
+        {
+          "type": "p",
+          "html": "「正本の docs」にリンクのある課題は、最初のリンクの節の最後に、進み具合の欄を 1 つ置く。欄は note の block で、<code>&lt;strong&gt;&lt;code&gt;CR-番号&lt;/code&gt;（短い題名）の進み具合&lt;/strong&gt;　状態: 進行中　日付: YYYY-MM-DD。</code> で始め、済んだこと・残り・この計画へ戻るリンクを続ける。名前は、<code>issue/</code> の票では <code>anthropic-03</code> のように票の名前だけを書く。状態と日付は、順位表とタブに書いた物と同じにし、上の表のどの時点でも同じ変更で直す。未着手の課題はタブが無いので、日付は起票した日にし、戻るリンクは順位表の節（<code>roadmap.html#sec-s4</code>）にする。終えた課題の欄は、状態を <code>終えた</code>、日付を終えた日にして残し、タブが消えるので戻るリンクも順位表の節に付け替える。"
+        },
+        {
+          "type": "h3",
           "text": "正本の docs の列の決め方"
         },
         {
@@ -1966,7 +1974,7 @@
           "type": "ol",
           "items": [
             "ページが許可リストにある。許可リストは、仕組みの正本になり得るページの一覧で、<code>file_issue.py</code> の定数 <code>DOCS_PAGES</code> に置く。一覧・記録・長期計画自身のページ（skills-index・changelog・glossary-review・roadmap）は、仕組みを説明する正本ではないので入れない。リストを変える時は、計画を直して別のエージェントの審査を受ける。",
-            "課題の finding（何が問題か）・acceptance（合格の条件）・note（進み具合のメモ）、票では本文が、そのページを <code>docs/pages/&lt;名前&gt;.json</code> か <code>docs/&lt;名前&gt;.html</code> か <code>&lt;名前&gt;.html</code> の形で名指ししている。接頭辞の無い <code>&lt;名前&gt;.json</code> と、他のリポジトリを指すパスは数えない。<code>#sec-…</code> は、名指しに節の id がある時だけ付ける。"
+            "課題の finding（何が問題か）・acceptance（合格の条件）・note（進み具合のメモ）、票では本文が、そのページを <code>docs/pages/&lt;名前&gt;.json</code> か <code>docs/&lt;名前&gt;.html</code> か <code>&lt;名前&gt;.html</code> の形で名指ししている。接頭辞の無い <code>&lt;名前&gt;.json</code> と、他のリポジトリを指すパスは数えない。リンクには <code>#sec-…</code> を付け、その課題が扱う仕組みを説明する節を指す。最初のリンクの節が、進み具合の欄の置き場になる。"
           ]
         },
         {
@@ -1984,7 +1992,7 @@
             "id と label: 台帳の課題は id <code>issue-cr-&lt;番号&gt;</code>・label <code>CR-&lt;番号&gt;</code>、票は id <code>issue-&lt;票の名前&gt;</code>（例 <code>issue-anthropic-03</code>）・label <code>anthropic-03</code>。",
             "節は 1 つで、id は <code>&lt;タブの id&gt;-s</code>、見出しは「この課題の要約」。",
             "中身は 3 行だけで、新しい文を足さない。1 行目は「正本の docs: 」の後ろに、順位表の同じ課題の「正本の docs」のセルと同じ文字列を置く。2 行目は「状態: 進行中（か保留）　日付: <code>YYYY-MM-DD</code>」で、日付は状態を書いた日。3 行目は順位表の「内容」のセルの写し。",
-            "順位表の「内容」か「正本の docs」のセルを直した時は、同じ変更でタブの 3 行目か 1 行目も直す。"
+            "順位表の「内容」か「正本の docs」のセルを直した時は、同じ変更でタブの 3 行目か 1 行目も直す。最初のリンクを変えた時は、進み具合の欄も新しい節へ移す。"
           ]
         },
         {
@@ -1998,7 +2006,7 @@
         {
           "type": "ol",
           "items": [
-            "検査の知らせを見る: <code>python .claude/skills/_shared/scripts/file_issue.py check</code> を打ち、<code>VIOLATION</code> が無いことと、<code>REPORT</code> に出る <code>置き場を確かめ中</code> の課題を見る。",
+            "検査の知らせを見る: <code>python .claude/skills/_shared/scripts/file_issue.py check</code> を打ち、<code>VIOLATION</code> が無いことと、<code>REPORT</code> に出る <code>置き場を確かめ中</code> の課題と、進み具合の欄のずれを見る。",
             "人の確かめ: 「正本の docs」の列のリンクが上の決め方の名指しに合うかを、名指しの語を grep で引いて見る。状態が進行中・保留の各行について、台帳の note の一番新しい作業の記録の日付と、タブの日付を比べる。note の方が新しく、その記録が状態を変えるもの（止めた・再開した）なら、状態を直す。"
           ]
         },
@@ -2024,7 +2032,7 @@
           "blocks": [
             {
               "type": "p",
-              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+              "html": "正本の docs: <a href=\"guide.html#sec-impl-docs\">実装と説明の文書をそろえる仕組み</a>"
             },
             {
               "type": "p",
@@ -2600,7 +2608,7 @@
           "blocks": [
             {
               "type": "p",
-              "html": "正本の docs: <a href=\"docs-portal-kit.html\">docs の型キット</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>"
+              "html": "正本の docs: <a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>・<a href=\"docs-portal-kit.html#sec-s0\">docs の型キット</a>"
             },
             {
               "type": "p",
@@ -2648,7 +2656,7 @@
           "blocks": [
             {
               "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html\">このプロンプト集の設計思想</a>・<a href=\"guide.html\">docs の歩き方と管理の決まり</a>"
+              "html": "正本の docs: <a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>・<a href=\"design-philosophy.html#sec-harness-building\">このプロンプト集の設計思想</a>"
             },
             {
               "type": "p",

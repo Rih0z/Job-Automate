@@ -30,10 +30,16 @@ check は何も書かず、順位表・課題のタブ・順位の写しの形�
     P5 タブの 3 行が、順位表の 正本の docs・状態（と実在する日付）・内容 と同じでない
     P6 正本の docs のセルが、空（未着手だけ）・DOCS_TODO（進行中・保留だけ）・DOCS_NONE・リンクを「・」でつないだ物の
        どれでもない。リンクは DOCS_PAGES のページか、その #sec-<節の id>（page.json に節があること）
-  REPORT P7 DOCS_TODO の課題（終了コードには、--strict の時だけ数える）
+  REPORT <規則> <課題>: <説明>（終了コードには、--strict の時だけ数える。P7 だけは 1 行にまとめる）
+    P7 DOCS_TODO の課題
+    P8 正本の docs の最初のリンクの節に、課題の進み具合の欄（PROGRESS_RE の形の note）がちょうど 1 つ無いか、
+       欄の始めの形が違う・状態が順位表と違う・日付が暦に無いかタブと違う（1 つの欄から出すのは最初の 1 つだけ）
+    P9 最初のリンクに #sec- が無い（欄の場所が決まらない）
+    P10 順位表に無い課題の欄が「終えた」でないか、課題の欄が最初のリンクの節でない所にある
+    P8〜P10 は DOCS_PAGES のページの最上位の節だけを見る。P6 の出た課題には出さない
   最後に SUMMARY violations=<VIOLATION の行の数> reports=<REPORT の行の数>
   check の終了コード: 0 誤り無し / 1 VIOLATION がある / 2 引数の誤り / 3 git か読み込みの失敗・想定外の例外
-  限界: 形と一致だけを見る。状態と日付が本当か、リンク先が課題の本文の名指しに合うかは見ない。
+  限界: 形と一致だけを見る。欄に書いた「済んだこと・残り」が本当かは見ない。状態と日付が本当か、リンク先が課題の本文の名指しに合うかは見ない。
 
 add と move の終了コード: 0 正常 / 2 入力の誤り / 3 写しの食い違い・形の違い / 4 未 commit の変更・git で確かめられない・
           読んだ後の変更 / 5 書き込みに失敗し、元に戻した / 6 元に戻せなかった
@@ -67,6 +73,10 @@ ACTIVE = ("進行中", "保留")
 STATES = ("未着手", *ACTIVE)
 TAB_HEADING = "この課題の要約"
 LINK_RE = re.compile(r'<a href="([^"#<>]*)\.html(?:#sec-([^"<>]+))?">')
+DONE = "終えた"  # 進み具合の欄だけに書く状態（順位表では行ごと消す）
+# 課題の進み具合の欄の始まり。.claude/hooks/doc_hygiene.py の PROGRESS_RE と同じ式
+PROGRESS_RE = re.compile(r"^<strong><code>([^<]+)</code>（(?:[^<]|</?code>)*）の進み具合</strong>")
+PROGRESS_STATE_RE = re.compile(r"　状態: ([^　。]*)　日付: ([^　。]*)。")
 TEXT_MAX = 60  # 出力に出す場所とセルの文の長さ
 LINE_MAX = 300  # 出力の 1 行に出す説明の長さ
 GIT_TIMEOUT = 10
@@ -585,6 +595,79 @@ def clip(text, size=TEXT_MAX):
     return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", text[:size])
 
 
+def progress_blocks(page, body):
+    """ページの最上位の節にある進み具合の欄を [(課題, (ページ, 節), 見出しの後の文)] にする。読めない物・形の違う物は飛ばす。"""
+    try:
+        sections = json.loads(body.decode("utf-8"))["sections"]
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return []
+    out = []
+    for s in sections if isinstance(sections, list) else []:
+        for b in s["blocks"] if isinstance(s, dict) and isinstance(s.get("blocks"), list) else []:
+            if isinstance(b, dict) and b.get("type") == "note" and isinstance(b.get("html"), str):
+                m = PROGRESS_RE.match(b["html"])
+                if m:
+                    out.append((m.group(1), (page, s.get("id")), b["html"][m.end():]))
+    return out
+
+
+def progress_error(rest, state, date):
+    """進み具合の欄の、見出しの後の文の誤りか None（P8）。date はタブの日付。タブが無ければ None。"""
+    m = PROGRESS_STATE_RE.match(rest)
+    if not m:
+        return "欄の始めが「状態: …　日付: YYYY-MM-DD。」でない"
+    if m.group(1) != state:
+        return f"欄の状態が順位表と違う: {clip(m.group(1))}"
+    if not is_date(m.group(2)):
+        return f"欄の日付が暦に無い: {clip(m.group(2))}"
+    if date is not None and m.group(2) != date:
+        return f"欄の日付がタブと違う: {m.group(2)}"
+    return None
+
+
+def tab_dates(tabs):
+    """{課題: タブの 2 行目の日付}。形の違うタブは P4・P5 が出すので飛ばす。"""
+    found = ((t["label"], re.search(r"　日付: ([0-9-]+)$", t["sections"][0]["blocks"][1]["html"]))
+             for t in tabs if tab_error(t) is None)
+    return {name: m.group(1) for name, m in found if m}
+
+
+def progress_notes(rows, tabs, blocks, skip):
+    """P8〜P10 の知らせ (規則, 課題, 説明)。skip は、正本の docs のセルが誤りの課題。"""
+    out, homes, dates, unread = [], {}, tab_dates(tabs), False
+    for r in rows:
+        name = row_name(r) if isinstance(r, list) and len(r) > 1 and isinstance(r[1], str) else None
+        if name is None:
+            unread = True
+            continue
+        homes[name] = None
+        if name in skip or len(r) != len(COLUMNS) or not all(isinstance(c, str) for c in r):
+            skip = skip | {name}
+            continue
+        link = LINK_RE.match(r[7])
+        if link and link.group(2) is None:
+            out.append(("P9", name, "最初のリンクに #sec- が無い"))
+        elif link:
+            homes[name] = home = link.groups()
+            here = [rest for who, at, rest in blocks if who == name and at == home]
+            place = f"{home[0]}#{home[1]} に進み具合の欄が"
+            if len(here) == 1:
+                why = progress_error(here[0], r[6], dates.get(name))
+            else:
+                why = f"{place} {len(here)} 個ある" if here else f"{place}無い"
+            if why:
+                out.append(("P8", name, why))
+    for name, at, rest in blocks:
+        if name in homes:
+            if name not in skip and at != homes[name]:
+                out.append(("P10", name, f"{at[0]}#{at[1]} の欄は、最初のリンクの節でない"))
+        elif not unread:
+            m = PROGRESS_STATE_RE.match(rest)
+            if not m or m.group(1) != DONE:
+                out.append(("P10", name, f"順位表に無い課題の欄が「{DONE}」でない: {clip(m.group(1) if m else rest)}"))
+    return out
+
+
 def section_ids(body):
     try:
         return {s["id"] for s in json.loads(body.decode("utf-8"))["sections"]}
@@ -599,7 +682,7 @@ def unreadable(x, rel):
 
 
 def check_tree(raw):
-    """読んだ物から、誤りと P7 の一覧を作る。読めない・形が違う時は P1 だけを返す。"""
+    """読んだ物から、誤りと知らせの一覧 (規則, 課題, 説明) を作る。読めない・形が違う時は P1 だけを返す。"""
     missing = [("P1", rel, "無いか、衝突中で決まった版が無い") for rel in (LEDGER, ROADMAP) if rel not in raw]
     if missing:
         return missing, []
@@ -632,19 +715,22 @@ def check_tree(raw):
             cache[page] = None if body is None else section_ids(body)
         return cache[page]
     bad, todo = plan_errors(rows, plan["extra_tabs"], sections_of)
-    return [("P2", "順位", why) for why in copy_errors(rows, ranks)] + bad, todo
+    notes = [("P7", DOCS_TODO, f"{len(todo)} 件: {'・'.join(todo)}")] if todo else []
+    blocks = [b for page, rel in PAGE_FILES.items() if rel in raw for b in progress_blocks(page, raw[rel])]
+    notes += progress_notes(rows, plan["extra_tabs"], blocks, {name for rule, name, _ in bad if rule == "P6"})
+    return [("P2", "順位", why) for why in copy_errors(rows, ranks)] + bad, notes
 
 
 def cmd_check(a):
     root = Path(a.root or DEFAULT_ROOT).resolve()
     rels = [LEDGER, ROADMAP, *list_tickets(root, a.staged), *PAGE_FILES.values()]
-    bad, todo = check_tree(read_tree(root, a.staged, rels))
+    bad, notes = check_tree(read_tree(root, a.staged, rels))
     for rule, place, why in bad:
         print(f"VIOLATION {rule} {clip(place)}: {clip(why, LINE_MAX)}")  # 値の長さと制御文字は、ここで必ず抑える
-    if todo:
-        print(f"REPORT P7 {DOCS_TODO} {len(todo)} 件: {'・'.join(todo)}")
-    print(f"SUMMARY violations={len(bad)} reports={1 if todo else 0}")
-    return 1 if bad or (a.strict and todo) else 0
+    for rule, place, why in notes:
+        print(f"REPORT {rule} {place} {why}" if rule == "P7" else f"REPORT {rule} {clip(place)}: {clip(why, LINE_MAX)}")
+    print(f"SUMMARY violations={len(bad)} reports={len(notes)}")
+    return 1 if bad or (a.strict and notes) else 0
 
 
 def run_check(a):

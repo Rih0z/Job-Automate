@@ -1120,6 +1120,11 @@ def page_text(*sections, note=""):
     return json.dumps({"sections": [{"id": s} for s in sections], "lead": "説明の本文。" * 40 + note}, ensure_ascii=False) + "\n"
 
 
+def progress(text, type="note", before=""):
+    """進み具合の欄（CR-187 の B5a の設計 2 節の形）。"""
+    return {"type": type, "html": f"{before}<strong><code>CR-1</code>（題名と <code>B5</code>）の進み具合</strong>　状態: 進行中　日付: 2026-12-19。済んだこと: {text}。"}
+
+
 class TestStalePure(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1420,6 +1425,89 @@ class TestCoverageStale(CovRepoMixin, unittest.TestCase):
         with mock.patch.object(m, "rows_changed", side_effect=RuntimeError("x"), create=True), contextlib.redirect_stdout(out):
             code = m.main(["check", "--staged", "--root", str(self.r.root)])
         self.assertEqual((code, out.getvalue().splitlines()), (1, [H5C_EXC.format(k=COV_REL, e="RuntimeError"), summary(1)]))
+
+    # ---- 進み具合の欄（CR-187 の B5a）----
+    def page(self, *blocks, lead="説明の本文。" * 40, sections=None, **rest):
+        return json.dumps({"sections": sections if sections is not None else [{"id": "s1", "blocks": list(blocks)}], "lead": lead, **rest},
+                          ensure_ascii=False) + "\n"
+
+    def change_page(self, old, new, *want, rel=P, mode=("--staged",)):
+        """基準の page を old、この変更の後を new にし、実装も変えて、出る行を見る。"""
+        git(self.r.root, "reset", "-q", "--hard")
+        self.r.write(P, old); self.r.add(P); self.r.commit("base page")
+        self.r.write(P, new); self.r.add(P); self.edit(A)
+        self.expect(*want, mode=mode)
+
+    def test_h6_progress_only_is_stopped(self):  # S31
+        text, stop = {"type": "p", "html": "本文"}, h6(A, P)
+        for name, old, new in (("変える", [text, progress("a")], [text, progress("b")]), ("足す", [text], [text, progress("a")]),
+                               ("消す", [text, progress("a")], [text])):
+            with self.subTest(name):
+                self.change_page(self.page(*old), self.page(*new), stop)
+
+    def test_h6_body_with_progress_passes(self):  # S32
+        self.change_page(self.page({"type": "p", "html": "本文"}, progress("a")), self.page({"type": "p", "html": "直した本文"}, progress("b")))
+
+    def test_h6_lookalike_is_body(self):  # S33
+        def tab(x):
+            return [{"id": "t", "label": "t", "sections": [{"id": "s9", "blocks": [progress(x)]}]}]
+        for name, old, new in (
+                ("type が p", self.page(progress("a", type="p")), self.page(progress("b", type="p"))),
+                ("途中から始まる", self.page(progress("a", before="注意: ")), self.page(progress("b", before="注意: "))),
+                ("任意のタブ", self.page(extra_tabs=tab("a")), self.page(extra_tabs=tab("b")))):
+            with self.subTest(name):
+                self.change_page(old, new)
+
+    def test_h6_unusual_shapes_are_skipped(self):  # S34
+        def odd(x, body="本文"):
+            return self.page(sections=[5, {"id": "s1"}, {"id": "s2", "blocks": 5},
+                                       {"id": "s3", "blocks": [5, {"type": "note"}, {"type": "note", "html": 5}, {"type": "p", "html": body}, progress(x)]}])
+        with self.subTest("欄だけ"):
+            self.change_page(odd("a"), odd("b"), h6(A, P))
+        with self.subTest("本文"):
+            self.change_page(odd("a"), odd("a", body="直した"))
+        with self.subTest("sections が数"):
+            self.change_page(self.page(sections=5), self.page(sections=6))
+
+    def test_h6_rename_with_progress_only_is_stopped(self):  # S35
+        new = "docs/pages/p2.json"
+        self.r.write(P, self.page(progress("a"))); self.r.add(P); self.r.commit("base page")
+        self.r.mv(P, new); self.r.write(new, self.page(progress("b"))); self.r.add(new)
+        self.assertRegex(self.status_line(), rf"R\d+\t{P}\t{new}")
+        self.relink(new); self.edit(A)
+        self.expect(h6(A, P))
+
+    def test_h6_broken_page_is_counted_as_before(self):  # S36
+        good = self.page(progress("a"))
+        for name, old, new in (("直した", "{\n", good), ("壊れた", good, "{\n"), ("最上位が配列", "[1]\n", "[2]\n")):
+            with self.subTest(name):
+                self.change_page(old, new)
+
+    def test_duplicate_key_is_h5c(self):  # S37
+        good = cov_text(self.table())
+        item = json.dumps(A) + ": "
+        self.assertEqual((good.count(item), good.count('"schema"'), good.count('"pending"')), (1, 1, 1))
+        for name, text in (("entries", good.replace(item, item + '{"status": "pending", "issue": "CR-9"}, ' + item)),
+                           ("最上位", good.replace('"schema"', '"schema": "x", "schema"')),
+                           ("項目の中", good.replace('"pending"', '"exempt", "status": "pending"'))):
+            with self.subTest(name):
+                json.loads(text)  # JSON としては読める
+                self.set_table(text)
+                self.expect(H5C.format(k=COV_REL, r="同じキーが 2 回ある"))
+        with self.subTest("基準の表だけが重なる"):
+            self.set_table(good.replace(item, item + '{"status": "pending", "issue": "CR-9"}, ' + item)); self.r.commit("twice")
+            self.set_table(self.table()); self.edit(A)
+            self.expect(h6(A, P))
+
+    def test_h6_progress_only_in_worktree_mode(self):  # S38
+        self.r.write(P, self.page(progress("a"))); self.r.add(P); self.r.commit("base page")
+        self.r.write(P, self.page(progress("b"))); self.r.write(A, body("a") + "x\n")
+        self.expect(h6(A, P), mode=("--worktree",))
+
+    def test_h6_progress_only_is_compared_with_the_given_base(self):  # S39
+        self.r.write(P, self.page(progress("a"))); self.r.add(P); self.r.commit("base page")
+        self.r.write(P, self.page(progress("b"))); self.r.add(P); self.edit(A); self.r.commit("impl and progress")
+        self.expect(h6(A, P), mode=("--staged", "--base", "HEAD~1"))
 
 
 if __name__ == "__main__":

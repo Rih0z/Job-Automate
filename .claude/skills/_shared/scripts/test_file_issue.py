@@ -650,7 +650,7 @@ def tab(name, docs, state, content, date="2026-01-02"):
         {"type": "p", "html": content}]}]}
 
 
-LINK = '<a href="guide.html">手引き</a>'
+LINK = '<a href="guide.html#sec-keep">手引き</a>'
 NO_DOCS = "人向けの docs を作らない課題（エージェント向けの文書だけ）"
 GUIDE = "docs/pages/guide.json"
 
@@ -667,8 +667,16 @@ def good_plan():
     return d
 
 
+def progress(name, state="進行中", date="2026-01-02", type="note"):
+    """進み具合の欄（CR-187 の B5a の設計 2 節の形）。"""
+    return {"type": type, "html": f"<strong><code>{name}</code>（題名と <code>B5</code>）の進み具合</strong>　状態: {state}　日付: {date}。残り: x。"}
+
+
 def guide():
-    return {"id": "guide", "sections": [{"id": "keep", "heading": "h", "blocks": []}]}
+    """good_plan の 4 つのリンクの先に、課題ごとの欄を置く。"""
+    return {"id": "guide", "sections": [{"id": "keep", "heading": "h", "blocks": [
+        {"type": "p", "html": "本文"}, progress("CR-3", "未着手"), progress("CR-4", "進行中"),
+        progress("anthropic-02", "進行中"), progress("CR-5", "保留")]}]}
 
 
 class CheckTests(Base):
@@ -933,6 +941,9 @@ class CheckTests(Base):
         d = good_plan()
         self.set_docs(2, DOCS_TODO)(d, d["sections"][1]["blocks"][0]["rows"], d["extra_tabs"])
         self.write(d)
+        g = guide()
+        g["sections"][0]["blocks"] = [b for b in g["sections"][0]["blocks"] if "CR-4" not in b["html"]]
+        self.path(GUIDE).write_bytes(dump(g))
         self.both(0, [])
         self.assertRegex(self.out, r"(?m)^REPORT P7 .*1 件: CR-4$")
         self.assertIn("SUMMARY violations=0 reports=1", self.out)
@@ -1028,7 +1039,7 @@ class CheckTests(Base):
                 lines = self.out.rstrip("\n").split("\n")
                 self.assertLessEqual(max(map(len, lines)), 400)
                 self.assertNotRegex(self.out, "[\x00-\x09\x0b-\x1f\x7f-\x9f\u2028\u2029]")
-                self.assertTrue(all(x.startswith(("VIOLATION P", "REPORT P7 ", "SUMMARY ")) for x in lines), lines)
+                self.assertTrue(all(x.startswith(("VIOLATION P", "REPORT P7 ", "REPORT P8 ", "REPORT P9 ", "REPORT P10 ", "SUMMARY ")) for x in lines), lines)
         with self.subTest(case="blanks"):  # 改行の無い長い空白でも、hook の待ち時間を使い切らない
             self.reset()
             d = good_plan()
@@ -1053,6 +1064,147 @@ class CheckTests(Base):
         self.put(ROADMAP, dump(d))
         self.assert_refused(3, self.add)
         self.assert_refused(3, lambda: self.run_main("move", "CR-5", "--rank", "1"))
+
+    # ---- 進み具合の欄（CR-187 の B5a）----
+    def reports(self, want, **kw):
+        """guide の節 keep の欄と順位表を変え、REPORT の行の全部を見る。"""
+        with self.subTest(want=want):
+            self.see(want, **kw)
+
+    def see(self, want, blocks=None, plan=None, pages=None, code=0, rules=()):
+        self.reset()
+        g, d = guide(), good_plan()
+        if blocks:
+            blocks(g["sections"][0]["blocks"])
+        if pages:
+            pages(g)
+        if plan:
+            plan(d, d["sections"][1]["blocks"][0]["rows"], d["extra_tabs"])
+        self.path(GUIDE).write_bytes(dump(g))
+        self.write(d)
+        self.both(code, list(rules))
+        got = [x for x in self.out.splitlines() if x.startswith("REPORT ")]
+        self.assertEqual(sorted(got), sorted(want))
+        self.assertIn(f"reports={len(want)}", self.out)
+
+    def swap(self, name, *new):
+        """課題 name の欄を new に替える。"""
+        def change(b):
+            i = next(i for i, x in enumerate(b) if f"<code>{name}</code>" in x["html"])
+            b[i:i + 1] = new
+        return change
+
+    def test_R01_matching_blocks_and_finished_issue_pass(self):
+        self.reports([], blocks=lambda b: b.append(progress("CR-1", "終えた", "2025-12-31")))
+        self.assertEqual(self.check("--strict")[0], 0)
+
+    def test_R02_missing_and_twice(self):
+        at = "guide#keep に進み具合の欄が"
+        self.reports([f"REPORT P8 CR-4: {at}無い"], blocks=self.swap("CR-4"))
+        self.reports([f"REPORT P8 CR-4: {at} 2 個ある"],
+                     blocks=self.swap("CR-4", progress("CR-4", "進行中"), progress("CR-4", "保留", "x")))
+
+    def test_R03_mismatch(self):
+        shape = "欄の始めが「状態: …　日付: YYYY-MM-DD。」でない"
+        for name, new, why in (
+                ("CR-4", dict(progress("CR-4"), html=progress("CR-4")["html"].replace("状態: ", "状態 ")), shape),
+                ("CR-4", dict(progress("CR-4"), html=progress("CR-4")["html"].split("　")[0]), shape),
+                ("CR-4", progress("CR-4", "保留"), "欄の状態が順位表と違う: 保留"),
+                ("CR-3", progress("CR-3", "終えた"), "欄の状態が順位表と違う: 終えた"),
+                ("CR-3", progress("CR-3", "未着手", "2026-02-30"), "欄の日付が暦に無い: 2026-02-30"),
+                ("CR-5", progress("CR-5", "保留", "2026-01-03"), "欄の日付がタブと違う: 2026-01-03"),
+                ("CR-5", progress("CR-5", "進行中", "2026-01-03"), "欄の状態が順位表と違う: 進行中"),  # 出すのは先の 1 つだけ
+                ("CR-5", progress("CR-5", "保留", "2026-02-30"), "欄の日付が暦に無い: 2026-02-30")):
+            with self.subTest(why=why, name=name):
+                self.reports([f"REPORT P8 {name}: {why}"], blocks=self.swap(name, new))
+
+    def test_R04_link_without_section(self):
+        bare = '<a href="guide.html">手引き</a>'
+        self.reports(["REPORT P9 CR-4: 最初のリンクに #sec- が無い"], blocks=self.swap("CR-4"), plan=self.set_docs(2, bare))
+        self.reports([], plan=self.set_docs(2, f"{LINK}・{bare}"))
+
+    def test_R05_misplaced(self):
+        away = "guide#{} の欄は、最初のリンクの節でない"
+
+        def other_section(g):
+            g["sections"].append({"id": "add", "heading": "h", "blocks": [progress("CR-4", "進行中")]})
+        self.reports([f"REPORT P10 CR-4: {away.format('add')}"], pages=other_section)
+
+        def moved(g):  # 欄が 2 つ目のリンクの節にだけある
+            other_section(g)
+            self.swap("CR-4")(g["sections"][0]["blocks"])
+        self.reports(["REPORT P8 CR-4: guide#keep に進み具合の欄が無い", f"REPORT P10 CR-4: {away.format('add')}"],
+                     pages=moved, plan=self.set_docs(2, f"{LINK}・{LINK.replace('keep', 'add')}"))
+        stay = f"REPORT P10 {{}}: {away.format('keep')}"
+        self.reports([stay.format("CR-3")], plan=self.set_docs(1, ""))
+        self.reports([stay.format("CR-4")], plan=self.set_docs(2, NO_DOCS))
+        self.reports([f"REPORT P7 {DOCS_TODO} 1 件: CR-4", stay.format("CR-4")], plan=self.set_docs(2, DOCS_TODO))
+        self.reports(["REPORT P9 CR-4: 最初のリンクに #sec- が無い", stay.format("CR-4")],
+                     plan=self.set_docs(2, '<a href="guide.html">手引き</a>'))
+        with self.subTest(case="other-page"):
+            self.reset()
+            self.path("docs/pages/setup-guide.json").write_bytes(dump(
+                {"id": "setup-guide", "sections": [{"id": "s1", "heading": "h", "blocks": [progress("CR-4", "進行中")]}]}))
+            self.both(0, [])
+            self.assertIn("REPORT P10 CR-4: setup-guide#s1 の欄は、最初のリンクの節でない\n", self.out)
+            self.assertIn("reports=1", self.out)
+
+    def test_R06_leftover(self):
+        why = "REPORT P10 CR-1: 順位表に無い課題の欄が「終えた」でない: "
+        self.reports([why + "進行中"], blocks=lambda b: b.append(progress("CR-1", "進行中")))
+        cut = dict(progress("CR-1"), html=progress("CR-1")["html"].split("　")[0] + "おわり")
+        self.reports([why + "おわり"], blocks=lambda b: b.append(cut))
+
+    def test_R07_only_strict_counts_reports(self):
+        self.reports(["REPORT P8 CR-4: guide#keep に進み具合の欄が無い"], blocks=self.swap("CR-4"))
+        for args in ((), ("--staged",)):
+            self.assertEqual(self.check(*args)[0], 0)
+            self.assertEqual(self.check("--strict", *args)[0], 1)
+
+    def test_R08_unreadable_pages_and_shapes(self):
+        with self.subTest(case="broken"):
+            self.reset()
+            self.path(GUIDE).write_bytes(b"{")
+            self.both(1, ["P6"])
+            self.assertNotIn("REPORT", self.out)
+        with self.subTest(case="no-section"):
+            self.reports([], plan=self.set_docs(2, LINK.replace("keep", "none")), code=1, rules=["P6"])
+
+        def odd(g):
+            g["sections"][0]["blocks"] += [5, {"type": "note"}, {"type": "note", "html": 5}, progress("CR-1", "進行中", type="p")]
+            g["sections"] += [{"id": "s1"}, {"id": "s2", "blocks": 5}]
+            g["extra_tabs"] = [{"id": "t", "label": "t", "sections": [{"id": "s3", "blocks": [progress("CR-1", "進行中")]}]}]
+        with self.subTest(case="odd"):
+            self.reports([], pages=odd)
+
+    def test_R09_values_are_bounded(self):
+        long = "あ\n\x1b[31m\u2028" + "う" * 2000
+        cut = "あ [31m " + "う" * 52  # 始めの 60 字。続く制御文字は 1 つの空白になる
+        for want, name, block in (
+                (f"REPORT P10 {cut}: 順位表に無い課題の欄が「終えた」でない: 進行中", None, progress(long, "進行中")),
+                (f"REPORT P10 CR-1: 順位表に無い課題の欄が「終えた」でない: {cut}", None, progress("CR-1", long)),
+                (f"REPORT P8 CR-4: 欄の状態が順位表と違う: {cut}", "CR-4", progress("CR-4", long)),
+                (f"REPORT P8 CR-3: 欄の日付が暦に無い: {cut}", "CR-3", progress("CR-3", "未着手", long))):
+            with self.subTest(want=want[:30]):
+                self.reset()
+                g = guide()
+                (self.swap(name, block) if name else lambda b: b.append(block))(g["sections"][0]["blocks"])
+                self.path(GUIDE).write_bytes(dump(g))
+                self.assertEqual(self.check()[0], 0)
+                self.assertEqual(self.out.rstrip("\n").split("\n"), [want, "SUMMARY violations=0 reports=1"])
+
+    def test_R10_unread_row_does_not_call_its_block_a_leftover(self):
+        def broken(d, rows, tabs):
+            rows[2] = 5
+        self.reports([], plan=broken, code=1, rules=["P2"])
+
+    def test_R11_both_scripts_share_the_pattern(self):
+        hook = SCRIPT.parents[3] / "hooks" / "doc_hygiene.py"
+        spec = importlib.util.spec_from_file_location("doc_hygiene_for_r11", hook)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        self.assertEqual(m.PROGRESS_RE.pattern, self.mod.PROGRESS_RE.pattern)
+        self.assertEqual(m.PROGRESS_RE.flags, self.mod.PROGRESS_RE.flags)
 
 
 if __name__ == "__main__":

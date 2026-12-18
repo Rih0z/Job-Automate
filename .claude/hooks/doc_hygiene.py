@@ -14,8 +14,8 @@
   H-5b 項目の形: status ごとの必須（reflected は docs/pages/<id>.json#<節>、pending は docs か issue、agent-doc は
        名前の出るエージェント向けの文書と reason、exempt は reason）・欄の型・実在・kinds の外・verified の形。
        --staged・--worktree は、この変更で足した・変えた項目と消した実装の項目だけ。--all は全件。
-  H-5c 表を読めない: 無い・JSON でない・最上位の形が違う・鍵の値が文字列でないかリポジトリ相対でない・対応表の検査の
-       中の想定外の例外と git の失敗。exit 2・3 にせず違反に数える（gate が評価できないとして通さないため）。
+  H-5c 表を読めない: 無い・JSON でない・同じキーが 2 回ある（この変更の後の表だけ）・最上位の形が違う・
+       鍵の値が文字列でないかリポジトリ相対でない・対応表の検査の中の想定外の例外と git の失敗。exit 2・3 にせず違反に数える（gate が評価できないとして通さないため）。
        この時も H-1〜H-4 は走る。
   H-5e 検査を弱める変更: 基準に鍵があるのに、doc-audience.json を消した・読めなくした・鍵を消した・鍵の値を変えた、
        または表の kind を消した・当たるファイルを減らした（基準の木とこの変更の後の木のファイルで、kind ごとの集合の差で
@@ -23,14 +23,16 @@
        項目にする。
   H-6  反映先の直し忘れ（CR-187）: 基準の表で reflected の実装を変えたのに、反映先の page
        （基準の表の docs と、新しい表でも reflected ならその docs）をどれも変えず、新しい verified も無い。
+       page の違いが、課題の進み具合の欄（PROGRESS_RE の形の note）だけの時は「変えた」に数えない。
        skill は、scripts/ の外のどのファイルを変えても SKILL.md の行として見る。消した物と kinds の外へ移した物は除く。
        同じ変更で状態を倒しても当たる。--staged・--worktree だけ。
        通し方: docs を直すか、表の項目に "verified": [{"date": "YYYY-MM-DD", "commit_scope": "<キー>", "why": "<何を見て、
        なぜ docs を変えないか>"}] を書く（改名した物は新しいパスのキーに）。verified は最新の 1 件に置き換える（前の記録と
        date・why が同じ物は数えない。古い記録は git の履歴から読む）。why に組織・案件・個人の名前を書かない。
   H-6d reflected から別の状態へ倒した項目の知らせ（REPORT。違反に数えない。H-6 の出た項目には出さない）。
-  H-6 の限界: page のどこを直したかは見ない（無関係な直しや改名でも通る）。大きく書き直して改名すると git が改名と見なさず
-       当たらない。1 つの実装を kinds の中と外の 2 つに同時に分けると、git が外の方を改名の先と見なすことが
+  H-6 の限界: 進み具合の欄のほかは、page のどこを直したかを見ない（無関係な直し・整形・改名でも通る。page を壊した時も
+       通り、項目を変えなければ H-5b にも出ない。--all と生成器の check が見つける）。
+       大きく書き直して改名すると git が改名と見なさず当たらない。1 つの実装を kinds の中と外の 2 つに同時に分けると、git が外の方を改名の先と見なすことが
        あり、その時も当たらない。先の commit で状態を倒せば次の commit では当たらない。--worktree は、中身が同じで
        更新時刻だけが変わったファイルも変わったと数える（git add で stat をそろえる）。この検査を通らない commit は後から --all でも拾えない
        （--staged --base <前の commit> で見られる）。
@@ -65,6 +67,8 @@ import subprocess
 import sys
 from collections import namedtuple
 
+# 課題の進み具合の欄の始まり。file_issue.py の PROGRESS_RE と同じ式（同じことは test_file_issue.py が確かめる）
+PROGRESS_RE = re.compile(r"^<strong><code>([^<]+)</code>（(?:[^<]|</?code>)*）の進み具合</strong>")
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 AUDIENCES = {"human", "ai", "exempt"}
 SEP_RE = re.compile(r"[^\s`'\"()\[\]|,;:=→<>{}、。，：・（）〈〉「」『』【】]+")
@@ -366,6 +370,34 @@ def _json_or_none(text):
         return json.loads(text)
     except ValueError:
         return None
+
+
+def _unique_pairs(pairs):
+    """json は同じキーの後の物だけを残すので、並行の session が同じ行を足しても気づかない。"""
+    if len({k for k, _ in pairs}) != len(pairs):
+        raise CoverageError("同じキーが 2 回ある")
+    return dict(pairs)
+
+
+def _is_progress(block):
+    return (isinstance(block, dict) and block.get("type") == "note" and isinstance(block.get("html"), str)
+            and PROGRESS_RE.match(block["html"]) is not None)
+
+
+def _without_progress(page):
+    """page から、最上位の節の進み具合の欄を除く。形の違う節と block はそのまま残す。"""
+    if not isinstance(page.get("sections"), list):
+        return page
+    return dict(page, sections=[
+        dict(s, blocks=[b for b in s["blocks"] if not _is_progress(b)])
+        if isinstance(s, dict) and isinstance(s.get("blocks"), list) else s for s in page["sections"]])
+
+
+def only_progress_changed(old, new):
+    """page の本文 2 つの違いが、進み具合の欄だけか。どちらかを読めない時と、値が同じ時は False。"""
+    old, new = _json_or_none(old), _json_or_none(new)
+    return (isinstance(old, dict) and isinstance(new, dict) and old != new
+            and _without_progress(old) == _without_progress(new))
 
 
 def _has_key(aud):
@@ -782,13 +814,13 @@ class Checker:
             return new, base, [MSG_H5E.format(a=aud, r="coverage_config の値を変えた")]
         return new, base, []
 
-    def _load_table(self, val, where):
+    def _load_table(self, val, where, hook=None):
         """(表, None) か (None, 読めない理由)。"""
         text = self.git.read(val, where)
         if text is None:
             return None, "無い"
         try:
-            return load_coverage(json.loads(text)), None
+            return load_coverage(json.loads(text, object_pairs_hook=hook)), None
         except CoverageError as x:
             return None, str(x)
         except ValueError:
@@ -805,12 +837,22 @@ class Checker:
                "text": cache.get}
         return [MSG_H5B.format(p=k, r=r) for k in sorted(scope) for r in entry_problems(k, entries[k], ctx)]
 
-    @staticmethod
-    def _stale_lines(diff, old, entries, kinds):
+    def _progress_only(self, pages, diff, base_ref, where):
+        """pages のうち、この変更の違いが進み具合の欄だけの物。"""
+        if not pages:
+            return set()
+        before = {new: was for was, new in diff.renamed.items()}
+        olds = self.git.read_many(sorted(before.get(p, p) for p in pages), base_ref)
+        news = self.git.read_many(sorted(pages), where)
+        return {p for p in pages if only_progress_changed(olds[before.get(p, p)], news[p])}
+
+    def _stale_lines(self, diff, old, entries, kinds, base_ref, where):
         """H-6 と H-6d の行。old は基準の表の項目、entries・kinds はこの変更の後の表の物。"""
         gone = {p for p in diff.deleted if kind_of(diff.renamed.get(p, ""), kinds) is None}
         fixed = diff.changed - diff.deleted  # 消した page と、改名した page の古いパスは直しに数えない
         rows = rows_changed(diff.changed, gone, set(old))
+        linked = {p for k in rows for e in (old[k], entries.get(diff.renamed.get(k, k))) if e for p in pages_of(e)}
+        fixed -= self._progress_only(linked & fixed, diff, base_ref, where)
         stale, notes = [], []
         for key in sorted(k for k in old if old[k].get("status") == "reflected"):
             write = diff.renamed.get(key, key)
@@ -845,7 +887,7 @@ class Checker:
             raise RuntimeError("test")
         if seam == "coverage-git":
             raise InputError("test")
-        new_cov, why = self._load_table(val, where)
+        new_cov, why = self._load_table(val, where, _unique_pairs)
         if why:
             return [sanitize(x) for x in lines_e + [MSG_H5C.format(k=val, r=why)]]
         base_cov = None
@@ -858,7 +900,7 @@ class Checker:
             lines_e += [MSG_H5E_NARROW.format(k=val, i=kid) for kid in narrowed(base_cov, new_cov, head_files | tree)]
             candidates = candidates | (set(old) & tree)
             scope = {k for k in entries if k not in old or entries[k] != old[k]} | (set(entries) & diff.deleted)
-            stale = self._stale_lines(diff, old, entries, kinds)
+            stale = self._stale_lines(diff, old, entries, kinds, base_ref, where)
         unreg = {f for f in candidates if f not in entries and kind_of(f, kinds)}
         self.unregistered = len(unreg)
         return [sanitize(x) for x in lines_e + [MSG_H5.format(p=f) for f in sorted(unreg)]

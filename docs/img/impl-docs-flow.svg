@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 284" width="680" height="284" role="img" aria-label="実装を直してから説明の文書がそろうまでの流れ" font-family="'Yu Gothic UI','Hiragino Sans','Noto Sans JP',sans-serif" font-size="14" fill="#1a1a1a">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#44546a"/></marker></defs>
+<rect width="680" height="284" rx="8" fill="#ffffff"/>
+<rect x="20" y="40" width="150" height="64" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="95" y="67" text-anchor="middle" font-weight="700">実装を直して commit</text>
+<text x="95" y="87" text-anchor="middle">検査・skill・script</text>
+<rect x="250" y="40" width="180" height="64" rx="6" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="340" y="67" text-anchor="middle" font-weight="700">commit の前の検査</text>
+<text x="340" y="87" text-anchor="middle">自動で走る</text>
+<rect x="510" y="40" width="150" height="64" rx="6" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="585" y="77" text-anchor="middle" font-weight="700">commit が通る</text>
+<rect x="250" y="180" width="180" height="64" rx="6" fill="#fff8e1" stroke="#8a6d00" stroke-width="1.5"/>
+<text x="340" y="207" text-anchor="middle" font-weight="700">対応表</text>
+<text x="340" y="227" text-anchor="middle">実装と文書の節の組</text>
+<rect x="510" y="180" width="150" height="64" rx="6" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="585" y="207" text-anchor="middle" font-weight="700">一覧のページ</text>
+<text x="585" y="227" text-anchor="middle">説明済み・未説明</text>
+<rect x="20" y="180" width="150" height="84" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="1.5"/>
+<text x="95" y="207" text-anchor="middle" font-weight="700">止まったら直す</text>
+<text x="95" y="227" text-anchor="middle">文書・対応表・</text>
+<text x="95" y="247" text-anchor="middle">確かめた記録</text>
+<path d="M170 72 H242" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430 72 H502" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="466" y="62" text-anchor="middle" fill="#44546a">漏れなし</text>
+<path d="M340 180 V112" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="350" y="150" text-anchor="start" fill="#44546a">表を引く</text>
+<path d="M285 104 V140 H95 V172" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="190" y="132" text-anchor="middle" fill="#44546a">登録漏れ・直し忘れ</text>
+<path d="M60 180 V112" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430 212 H502" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="466" y="202" text-anchor="middle" fill="#44546a">表から作る</text>
+</svg>
