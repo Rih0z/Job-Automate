@@ -1,0 +1,476 @@
+{
+ "schema": "reader-test-record/v1",
+ "purpose": "CR-187 の acceptance 11: 長期計画からリンクする docs のうち、前からあった 8 節の読み手テスト",
+ "document": [
+  "docs/pages/architecture-doc-kit.json",
+  "docs/pages/design-philosophy.json",
+  "docs/pages/docs-portal-kit.json",
+  "docs/pages/guide.json",
+  "docs/pages/setup-guide.json"
+ ],
+ "document_version": "この記録を足した commit",
+ "existing_document_exception": true,
+ "questions_fixed": {
+  "at": "2026-12-19（読み手を起動する前。既にある文書の例外）",
+  "by": "作者とは別のエージェント（readonly-reviewer）",
+  "source": [
+   ".claude/skills/agent-harness-bootstrap/SKILL.md",
+   ".claude/skills/agent-harness-bootstrap/provenance.json",
+   ".claude/skills/agent-harness-bootstrap/scripts/harness-setup-state.sh",
+   ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh",
+   ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh",
+   ".claude/skills/agent-harness-bootstrap/selection-flow.md",
+   ".claude/skills/agent-harness-bootstrap/step7-reviewer-procedure.md",
+   ".claude/skills/architecture-diagram-docs/SKILL.md",
+   ".claude/skills/docs-portal-html/SKILL.md",
+   ".claude/skills/docs-portal-html/criteria/portal-pattern.json",
+   ".claude/skills/docs-portal-html/scripts/build_portal.py",
+   ".claude/skills/harness-setup-review/SKILL.md",
+   "CLAUDE.md"
+  ]
+ },
+ "core_conflict": "既にある文書の確かめなので doc-brief は無い。問いを固めた側の核心を正答とした",
+ "questions": [
+  {
+   "id": "S1",
+   "section": "setup-guide#scope",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) このリポジトリの決まりや skill を別のプロジェクトへ移す時に、公式に由来する物は必ず入れ、著者の好みの物は利用者が選んだ物だけを入れる。(2) 選んだ物の抜けと、選んでいない物の混入が無いかを、機械の検査と別のエージェントの審査で確かめる。検査の道具の名前、公式の資料を取り直す条件、前からある skill の監査は、答えていなくてもよい。『全部をそのまま写す』は誤答。",
+   "answer_basis": ".claude/skills/agent-harness-bootstrap/provenance.json:6-19、.claude/skills/harness-setup-review/SKILL.md:25-36,42-49、CLAUDE.md:107-109"
+  },
+  {
+   "id": "S2",
+   "section": "setup-guide#scope",
+   "text": "2 つのプロジェクトを、この手順でそれぞれセットアップし、どちらも検証に合格しました。同僚が『では 2 つの CLAUDE.md は同じ中身で、書かれた決まりの良し悪しも機械が保証したのですね』と言います。どう答えますか。",
+   "answer": "必須の要素は次の 2 つ。(1) 中身は同じとは限らない。著者の好みの物はプロジェクトごとに選ぶので、選んだ物で差が出る（そろうのは公式に沿った土台）。(2) 機械が確かめるのは、決めた語句やファイルの有無などの形まで。文の良し悪しは別のエージェント（AI）の判定で、機械の保証ではない。セットアップの後に生じたずれが、条件によっては見つからないことは、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/agent-harness-bootstrap/provenance.json:6-19、.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:23,28、.claude/skills/harness-setup-review/SKILL.md:25-36、.claude/skills/agent-harness-bootstrap/step7-reviewer-procedure.md:14-23"
+  },
+  {
+   "id": "S3",
+   "section": "setup-guide#placement",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) このリポジトリの複製を、対象のプロジェクトの直下の決まった場所に置き、対象の git の管理からは外す。(2) 作られた物と、何を選んだかの記録は、対象の側の git に残す（commit する）。検証が済む前に終えようとすると止められること、Python が要ること、上の階の CLAUDE.md も読み込まれることは、答えていなくてもよい。『複製も一緒に commit する』は誤答。",
+   "answer_basis": "CLAUDE.md:10、.claude/skills/agent-harness-bootstrap/selection-flow.md:60、.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:31"
+  },
+  {
+   "id": "S4",
+   "section": "setup-guide#placement",
+   "text": "セットアップを途中まで進めましたが、都合で取りやめることにしました。Claude に終わってもらおうとすると、まだ確かめが済んでいないと言って続けようとします。完成させずにやめるには、どうしますか。",
+   "answer": "必須の要素は次の 2 つ。(1) 中断すると Claude に伝え、セットアップの進み具合の記録を消す（harness-setup-state.sh clear）。(2) その結果は、検証を済ませていない物として扱う。『検証に合格したことにする』『hook の登録を外す』は誤答。命令の名前は、答えていなくてもよい。1 回の応答の中で止めるのは 3 回までで、その後は未完了と表示して終われることも、答えていなくてもよい。注: やめ方は節に書かれていない（mismatches に挙げた）ので、今の節の読み手は『分からない』と答える見込み。",
+   "answer_basis": ".claude/skills/harness-setup-review/SKILL.md:85、.claude/skills/agent-harness-bootstrap/scripts/harness-setup-state.sh:15,66-68、.claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh:9-12,60-74,81"
+  },
+  {
+   "id": "S5",
+   "section": "setup-guide#steps",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) 複製の中で Claude Code を起動して頼むと、別のプロジェクト向けの CLAUDE.md や skill を、Claude が用意する。(2) 何を取り込むかは利用者が選び、入れた結果は検証してから完了にする。commit する物の区分と、最後に読み込みを確かめることは、答えていなくてもよい。『複製すれば自動で全部入る』は誤答。",
+   "answer_basis": "CLAUDE.md:10,103,107-109、.claude/skills/agent-harness-bootstrap/SKILL.md:102-113,212-214"
+  },
+  {
+   "id": "S6",
+   "section": "setup-guide#steps",
+   "text": "対象のプロジェクトの中に、このリポジトリを複製しました。しばらく待っても、何も作られません。故障でしょうか。次に何をしますか。",
+   "answer": "必須の要素は次の 2 つ。(1) 故障ではない。複製しただけでは何も始まらない。(2) 複製したフォルダの中で Claude Code を起動し、どのプロジェクトをセットアップするか（例: 親のディレクトリ）が分かる言い方で頼む。決まった言い回しでなくてよいことは、答えていなくてもよい。『対象のプロジェクトの直下で起動する』は誤答。",
+   "answer_basis": "CLAUDE.md:10,103、.claude/skills/agent-harness-bootstrap/SKILL.md:4,227"
+  },
+  {
+   "id": "S7",
+   "section": "architecture-doc-kit#s1",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) 設計の文書で、読み手が図から仕組みや設計の判断を理解できるようにする。(2) そのために、描く前に答える問いを決め、出典のある基準と、機械の検査や別の読み手で確かめる（『先に問いを決める』『出典のある基準』『検査や別の読み手での確かめ』のうち 2 つ以上の意味があれば正答）。観点の数と、出典の資料の名前は、答えていなくてもよい。『図を自動で作る道具』だけの答えは誤答。",
+   "answer_basis": ".claude/skills/architecture-diagram-docs/SKILL.md:3,13,31-32,109-127"
+  },
+  {
+   "id": "S8",
+   "section": "architecture-doc-kit#s1",
+   "text": "図を描き終え、検査の script も通りました。描いた本人が見ても分かりやすい図です。これで完成としてよいですか。まだなら、何が残っていますか。",
+   "answer": "必須の要素は次の 2 つ。(1) まだ完成ではない。文脈を持たない別の読み手が、図だけで問いに答えられるかを確かめる。(2) 図の内容が事実と合っているかを、描いた本人とは別のエージェントが照らす。『本人が見直せば足りる』は誤答。読み手の起動のしかた、ブラウザで見た目を確かめること、観点の判定は、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/architecture-diagram-docs/SKILL.md:109,111,124,126"
+  },
+  {
+   "id": "S9",
+   "section": "architecture-doc-kit#s2",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素: 設計の文書と図を作るための一式で、作る手順、良し悪しの基準（観点）、写して使う雛形、確かめる script がそろっている。4 種類のうち 3 つ以上と、『設計の文書や図を作るため』の意味があれば正答。ファイルの名前は、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/architecture-diagram-docs/SKILL.md:3,13,43,96-97,109,179"
+  },
+  {
+   "id": "S10",
+   "section": "architecture-doc-kit#s2",
+   "text": "注文が『受付』から『発送済み』までどう移り変わるかを、図にしたいです。白紙から描かずに済ませるには、どのファイルから始めますか。描いた後は、どれで確かめますか。",
+   "answer": "必須の要素は次の 2 つ。(1) 図の種類ごとの部品集 templates/diagram_types.html から、状態遷移図の svg を写して始める。(2) scripts/check_diagram_html.py で検査する。check_doc_practices.py で図を確かめる答えは誤り（それは観点の JSON の検査）。ページの枠に concept_diagram.html も使うことと、読み手テストは、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/architecture-diagram-docs/SKILL.md:87,96-97,109,179"
+  },
+  {
+   "id": "S11",
+   "section": "docs-portal-kit#s1",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) 文書が増えても、どこに何があるかと、今どの状態かが分かるように、1 つの入口にまとめて管理する。(2) ページは元のデータ（JSON）から決まった形で作る。用語の説明を別のエージェントが確かめること、タブ、分野と読む順、棚卸しは、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/docs-portal-html/SKILL.md:3,13,45、.claude/skills/docs-portal-html/criteria/portal-pattern.json:5,33,144,165,173"
+  },
+  {
+   "id": "S12",
+   "section": "docs-portal-kit#s1",
+   "text": "公開しているページで、用語の説明に誤りを見つけました。急いでいたので、ページの HTML を開いて、その 1 文を直接書き換えました。この直し方で問題はありますか。正しくは何をしますか。",
+   "answer": "必須の要素は次の 2 つ。(1) 問題がある。HTML は作られる物なので、元の JSON を直して作り直す（直接の書き換えは検査で食い違いとして見つかる）。(2) 説明を変えると前の事実確認は無効になるので、作成者とは別のエージェントにもう一度確かめてもらい、記録する。命令の名前と、画面に出る『事実確認 未了』の表示は、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/docs-portal-html/SKILL.md:13,32,41、.claude/skills/docs-portal-html/criteria/portal-pattern.json:116,144、.claude/skills/docs-portal-html/scripts/build_portal.py:538,1039"
+  },
+  {
+   "id": "S13",
+   "section": "design-philosophy#harness-building",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) エージェント向けの指示や skill など（harness）は、AI に作らせる。(2) それで良いかは、作った本人でない側（人の監査か、別のエージェント）が基準に照らして確かめる。公式に由来する物と著者の好みを分けること、要らない物を作らないこと、読み込む量を減らすことは、答えていなくてもよい。『AI に作らせて、その AI の判断で完成にする』は誤答。",
+   "answer_basis": ".claude/skills/agent-harness-bootstrap/SKILL.md:12-14,102,185-189、.claude/skills/agent-harness-bootstrap/step7-reviewer-procedure.md:14-23"
+  },
+  {
+   "id": "S14",
+   "section": "design-philosophy#harness-building",
+   "text": "エージェントに CLAUDE.md を作らせ、同じ会話の中で見直しも頼んだら、『問題ありません』と返ってきました。これを合格としてよいですか。よくないなら、どうしますか。",
+   "answer": "必須の要素は次の 2 つ。(1) 合格にしない。作った本人の見直しは判定にならない。(2) 作った時の会話を共有しない別のエージェントに、基準に照らして判定させ、満たさない項目があれば直してもう一度判定を受ける。基準のファイルの名前は、答えていなくてもよい。『同じ会話でもう一度、念入りに見直させる』は誤答。",
+   "answer_basis": ".claude/skills/agent-harness-bootstrap/SKILL.md:185-189、.claude/skills/agent-harness-bootstrap/step7-reviewer-procedure.md:21-27"
+  },
+  {
+   "id": "S15",
+   "section": "guide#keep",
+   "text": "この仕組みは、何のためにある、どんな仕組みですか。核心を自分の言葉で 1 文で言い直してください。",
+   "answer": "必須の要素は次の 2 つ。(1) 古くなった文書や、入口に無い文書などが残り続けないように、決まった時機に検査して候補を見つける。(2) 候補は勝手に消さず、消す・まとめるは利用者の承認を得てから行う。重なった文書を探す手順、最後に確かめた日を書くことは、答えていなくてもよい。『古い文書を自動で消す』は誤答。",
+   "answer_basis": ".claude/skills/docs-portal-html/SKILL.md:43-52、.claude/skills/docs-portal-html/scripts/build_portal.py:1699-1722,1742-1775、CLAUDE.md:143（KH-0022）"
+  },
+  {
+   "id": "S16",
+   "section": "guide#keep",
+   "text": "棚卸しの検査をしたら、長く見直していない文書が 1 つ、候補に出ました。読んでみると、書いてあることは今も正しいです。エージェントは何をしますか。逆に、もう要らない文書だと思った時は、その場で消してよいですか。",
+   "answer": "必須の要素は次の 2 つ。(1) 今も正しいなら、中身は変えず、最後に確かめた日（reviewed）を書き直す。(2) 要らないと思っても、その場では消さない。利用者の依頼か承認を得てから消す（確認が無ければ残す）。候補と、したことを完了報告に書くことは、答えていれば加点で、無くても正答。何日で古いとするかは、答えていなくてもよい。",
+   "answer_basis": ".claude/skills/docs-portal-html/SKILL.md:48,50-52、.claude/skills/docs-portal-html/scripts/build_portal.py:1715-1721"
+  }
+ ],
+ "mismatches_fixed_before_test": [
+  {
+   "section": "setup-guide#placement",
+   "text": "（節に無い。S4 の問い）検証に合格する前に終えようとすると block する、とだけ書いてあり、セットアップを途中でやめる方法が無い。",
+   "actual": "中断する時は harness-setup-state.sh clear で進み具合の記録を消し、未検証であることを利用者に報告する。docs/pages/setup-guide.json の全体を『clear』『中断』で検索しても記載は無かった。",
+   "source": ".claude/skills/harness-setup-review/SKILL.md:85、.claude/skills/agent-harness-bootstrap/scripts/harness-setup-state.sh:15,66-68、節: docs/pages/setup-guide.json:110"
+  },
+  {
+   "section": "setup-guide#placement",
+   "text": "検証を PASS する前に Claude が終了しようとすると block する（#scope の『両方 PASS するまで…Stop hook が終了を block する』と、#steps の同じ文も同じ）。",
+   "actual": "block は 1 turn あたり 3 回まで。上限に達すると、検証が未完了だと画面に出して終了を許す（次の turn では数え直して再び働く）。",
+   "source": ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh:9-12,60-74、.claude/skills/harness-setup-review/SKILL.md:85、節: docs/pages/setup-guide.json:110,139"
+  },
+  {
+   "section": "setup-guide#placement",
+   "text": "この clone の settings.json には SessionStart / Stop の hook が登録されている。setup の進行中だけ動き…setup をしていない時は何もしない。",
+   "actual": "セットアップ用の 2 本の説明としても不正確で、SessionStart の hook は、進行中の記録を見る前に session の開始時刻を .tmp/session-start/ に書く。また同じ settings.json には PreToolUse・PostToolUse・PostToolUseFailure・UserPromptSubmit・SessionEnd と、別の SessionStart・Stop の hook も登録されていて、セットアップの有無に関係なく起動する。",
+   "source": ".claude/skills/agent-harness-bootstrap/scripts/hook-session-start-setup.sh:16-30、.claude/settings.json:10-197、節: docs/pages/setup-guide.json:110"
+  },
+  {
+   "section": "setup-guide#placement",
+   "text": "配置の図の『settings.json  # hooks を選んだ時のみ』。",
+   "actual": "hook を選ばなくても作られる。既定で推奨（事前に選択済み）の permissions-deny-sensitive（秘密のファイルを読ませない設定）も、対象の .claude/settings.json に設定を書くことを契約にしている。",
+   "source": ".claude/skills/agent-harness-bootstrap/provenance.json:11-13,2328-2343、.claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md:32、節: docs/pages/setup-guide.json:102"
+  },
+  {
+   "section": "setup-guide#steps",
+   "text": "選択を対象の .claude/harness-selection.json に記録 → 対象 CLAUDE.md を生成 → 選択した skills をコピー → harness-setup-review。",
+   "actual": "選択の記録も CLAUDE.md も、まず対象の外の下書きの置き場に作る。別のエージェントの審査（Step 7）に合格した後、書くファイルの一覧を示し、対話できる時は利用者に可否を確かめてから（Step 8）対象へ写す。節には、下書き・写す前の審査・利用者への確認の 3 つが無い。書き出す時点が文書ごとに違うことは、同じ節の CR-66（部品を書き出す時点をそろえる）の欄に残りとして書かれている。",
+   "source": ".claude/skills/agent-harness-bootstrap/SKILL.md:20,111,185-193、.claude/skills/agent-harness-bootstrap/selection-flow.md:35、節: docs/pages/setup-guide.json:139"
+  },
+  {
+   "section": "setup-guide#scope",
+   "text": "setup 前から対象にある skills を skills-audit が監査し tier を報告する（#steps の『既存 skills があれば skills-audit で公式準拠を監査』も同じ）。",
+   "actual": "自動では監査されない。skills-audit は利用者が明示して起動する設定（disable-model-invocation: true）で、セットアップの検証は、既存の skill の名前を挙げ、利用者が /skills-audit を起動して渡した結果だけを報告に添える。無ければ『未実施』とし、合否には入れない。",
+   "source": ".claude/skills/harness-setup-review/SKILL.md:41、.claude/skills/skills-audit/SKILL.md:4、.claude/skills/agent-harness-bootstrap/selection-flow.md:82、節: docs/pages/setup-guide.json:50,139"
+  },
+  {
+   "section": "setup-guide#scope",
+   "text": "WebFetch は『毎回』ではなく、データが古くなった時など、条件に当たる時にだけ行う。",
+   "actual": "実物の中で割れている。refetch_when は条件つきだが、生成の skill は『実行時 WebFetch 必須』『生成・レビュー開始時に必ず…WebFetch で現行版を取得する』とし、Step 7 の審査も WebFetch を試みていなければ再依頼にする。新しい対象に初めて当てる時は条件に入るので結果は同じだが、2 回目以降の扱いが食い違う。どちらに合わせるかを決める必要がある。",
+   "source": ".claude/skills/_shared/anthropic-best-practices.json:6-11、.claude/skills/agent-harness-bootstrap/SKILL.md:50-56、.claude/skills/agent-harness-bootstrap/step7-reviewer-procedure.md:16,23、節: docs/pages/setup-guide.json:31"
+  },
+  {
+   "section": "architecture-doc-kit#s1",
+   "text": "良い文書・図の条件 143 項目を criteria/doc-practices.json に持つ。",
+   "actual": "今は 160 項目（DOC-01〜DOC-160）。このうち図の page と概要文書の判定に当てるのは DOC-01〜151 の 151 項目で、DOC-152〜160 は readable-tech-docs の文書だけに当てる。件数を書くとまた古くなるので、数を書かない形も考えられる。",
+   "source": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1181（viewpoints の始まり）,4804（DOC-151）,4825（DOC-152）,4962（DOC-160）、.claude/skills/architecture-diagram-docs/SKILL.md:127、節: docs/pages/architecture-doc-kit.json:43"
+  },
+  {
+   "section": "architecture-doc-kit#s2",
+   "text": "『入っているもの』の表は、SKILL.md・観点の JSON・雛形 3 つ・script 2 つの 7 行。",
+   "actual": "手順が使う references/browser-check.md（ブラウザでの見た目の測り方）と、観点の採否を書いた references/ の tsv 2 つ、script の試験 2 つが表に無い。ほかのリポジトリへ写す時に一緒に要る .claude/skills/_shared/review-snapshot-reader.md も、このページのどこにも書かれていない。",
+   "source": ".claude/skills/architecture-diagram-docs/SKILL.md:20,110,180,185、節: docs/pages/architecture-doc-kit.json:59"
+  },
+  {
+   "section": "design-philosophy#harness-building",
+   "text": "harness への変更は CHANGELOG.md に 1 行で追記する。変更履歴は CHANGELOG.md を参照（リンク先は changelog.html）。",
+   "actual": "このリポジトリに CHANGELOG.md は無い（直下にも docs/ にも無いことを確かめた）。2026-12-04 に docs/pages/changelog.json へ移し、md は消した。CHANGELOG.md に書くのは、移植先で変更履歴の要素を選んだ時の形。",
+   "source": "docs/pages/changelog.json:22,69、.claude/skills/agent-harness-bootstrap/operational-knowhow.md:356、節: docs/pages/design-philosophy.json:122,127"
+  },
+  {
+   "section": "design-philosophy#harness-building",
+   "text": "AI が別の問題を見つけたら事実だけを報告させ、直すかどうか・いつ直すかは人間が判断してから着手させる。",
+   "actual": "その場で直さず報告する所は同じ。ただし今の決まりでは、報告と同時に .tmp/discovery-log.md に記録し、区切りの見返しで、エージェントが対応済み・起票・決まりとして登録のどれかに振り分ける。基本は人間に聞かずに進め、人間の判断を求めるのは決めた 7 種だけ。",
+   "source": "CLAUDE.md:35,49-53、.claude/skills/issue-lifecycle-tracking/SKILL.md:97-106、節: docs/pages/design-philosophy.json:107"
+  },
+  {
+   "section": "design-philosophy#harness-building",
+   "text": "『作成プロンプトは AI に書かせ、人間は基準と監査に集中する』と『別の問題をその場で直させない』の 2 点を含む考え方は、agent-harness-bootstrap に体系化されている。",
+   "actual": "同 skill の中を『AI に書かせ』『人間の役割』『人間が評価』『別の問題』『scope creep』などの語で検索した範囲では、1 点めに当たる記述は見つからなかった。2 点めに近いのは、issue の要素を選んだ時の『問題発見即起票（scope creep 禁止・現タスクで触らない）』の観点などに限られる。言い換えて書かれている可能性は残る。",
+   "source": ".claude/skills/agent-harness-bootstrap/rubric.md:28、.claude/skills/agent-harness-bootstrap/operational-knowhow.md:227、節: docs/pages/design-philosophy.json:108"
+  }
+ ],
+ "rounds": [
+  {
+   "round": "section-1",
+   "given": [
+    "対象の節の表示の文字だけの写し（document.txt）",
+    "問い（questions.txt）"
+   ],
+   "launch": "claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose（リポジトリの外の空のフォルダで、ページごとに起動）",
+   "loaded_instructions": "読んだ file は写しの 2 つだけ。['Read'] mcp [] model claude-sonnet-5-5",
+   "answers": [
+    {
+     "id": "S1",
+     "reader_answer": "この仕組みは、本リポジトリのレビュー基準やエージェント分離などを別のプロジェクトでも使えるように、公式由来の要素は必ず入れ、著者の嗜好は選んだものだけを入れて移し、その構成と品質を機械の検査と別のエージェントの判定で確かめるものです。"
+    },
+    {
+     "id": "S2",
+     "reader_answer": "「どちらもそうとは言えません」と答えます。\n\n- **同じ中身とは限りません。** 選ぶ著者嗜好はプロジェクトごとに違ってよく、揃うのは「公式準拠の土台 + 記録された差分」です。何が違うかは、それぞれの `.claude/harness-selection.json`（取り込んだ物と外した物の記録）で確認できます。\n- **決まりの良し悪しは、機械が保証したのではありません。** 決定的に検査されるのは、構造と語句の契約です（必要な語句やファイルがあるか、選んでいない物が混ざっていないか）。条文の中身の良し悪しは LLM レビュアがルーブリックで Y/N を判定したもので、完全な決定性はありません。"
+    },
+    {
+     "id": "S3",
+     "reader_answer": "この仕組みは、移植元の clone を対象直下の `.setup-automate/` に道具として置いて gitignore し、生成物と選択記録だけを対象側にコミットすると決め、clone 内の hook で検証に合格しないまま終わるのを防ぐものです。"
+    },
+    {
+     "id": "S4",
+     "reader_answer": "Claude に「**セットアップを中断して**」と伝えます。Claude は `harness-setup-state.sh clear` で進み具合の記録を消し、検証していないことを報告します。\n\nすでに対象へ書き出した後なら、残ったファイルは検証に合格していない物として扱ってください。"
+    },
+    {
+     "id": "S5",
+     "reader_answer": "この仕組みは、clone の中で Claude Code にセットアップを一言頼むと、取り込む要素を自分で選び、対象の外に作った下書きを別のエージェントが審査し、了承を経て対象へ写してから、抜けと混入がないかを確かめる、という流れで移植するものです。"
+    },
+    {
+     "id": "S6",
+     "reader_answer": "故障ではありません。clone しただけでは何も自動実行されません。なお、まだ Claude Code に依頼していないというのは、問いの状況からの推測です。\n\n次の順で進めます。\n\n1. 複製先が対象直下の `.setup-automate/` で、`.gitignore` に入っていることを確かめます（どちらも済んでいるかは、問いからは分かりません）。\n2. `.setup-automate/` の**中で** Claude Code を起動します。対象ルートで起動すると、このリポジトリの指示が読み込まれません。\n3. 「親ディレクトリ（..）をセットアップして」と伝えます。\n\n依頼した後も、下書きは対象の外に作られます。審査に合格し、書くファイルの一覧を了承するまで、対象に生成物が現れないのは手順どおりです（対話できない実行では、了承の代わりに控えを取ってから写します）。"
+    },
+    {
+     "id": "S7",
+     "reader_answer": "この仕組みは、設計文書が「読み手が頭の中で組み立てるしかない文章と表」や「題も凡例もラベルも無い箱と線」にならないように、出典つきの観点、描く前に決める問い、機械と別のエージェントによる確認を組み合わせて、仕組みや設計の判断が読み手に伝わる文書を作らせるキットです。"
+    },
+    {
+     "id": "S8",
+     "reader_answer": "**まだ完成とはしません。** 検査の script が見るのは HTML の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）で、描いた本人が分かりやすいと感じることは確認の代わりになりません。残っているのは次の確認です。\n\n- **読み手テスト**: 文脈を持たない読み手（リポジトリの外の一時フォルダで起動した制限付きの `claude -p`）が、図だけで問いに答えられるかを確かめます。問いと正答は、描く前に作る人とは別のエージェントが決めたものを使います。まだ決めていなければ、それも必要です。\n- **事実の照合**: 図の内容が事実と合っているかを、別のエージェントが確かめます。\n- **観点の必須項目**: `criteria/doc-practices.json` の必須（must_pass）を満たすかを、そこに書かれた判定のしかたで確かめます。\n- **同期**: 節 2 の手順では、検査の後に「同期」があります。何を何に合わせるのかは分かりません。\n\nこれらをすべて満たすことが「完成」の条件だというのは、文書に明記が無いので推測です。"
+    },
+    {
+     "id": "S9",
+     "reader_answer": "この仕組みは、図を使ったアーキテクチャ文書を作るための、手順・観点・雛形・図の部品・検査の script をそろえた一式です。\n\n何のためかは節 2 のファイル一覧には書かれていないので、節 1 から補うと、読み手が部品のつながりやデータの順序、設計の判断を追える文書にするためです。"
+    },
+    {
+     "id": "S10",
+     "reader_answer": "- **始めるファイル**: `templates/diagram_types.html` です。状態遷移図の部品があるので、属性つきの svg を写して使います。ページ全体の枠（タブ・凡例など）には `templates/concept_diagram.html` を使うとよい、というのは推測です。\n- **確かめるもの**: `scripts/check_diagram_html.py` です。図の種類の属性の検査（E11〜E15）も含みます。これに加えて、S8 の読み手テストと事実の照合も行います。"
+    },
+    {
+     "id": "S11",
+     "reader_answer": "複数の文書の中身や状態が開かないと分からない、用語の説明が確かめられない、原稿と HTML が食い違う、といった混乱を防ぐために、JSON を正本として同じ形のページを生成し、入口の一覧・用語の事実確認の記録・検査・棚卸しで文書をまとめて管理する仕組みです。"
+    },
+    {
+     "id": "S12",
+     "reader_answer": "**問題があります。** 正本は HTML ではなく JSON で、HTML は生成器が作るものです。手で直した HTML は verify で見つかり、JSON には誤りが残ったままになります。作り直せば直した文が元に戻るはずです（これは推測です）。急いでいた場合の例外があるかは、文書からは分からないです。\n\n正しい直し方は次のとおりです。ここでは、誤りが「用語解説」の説明にあるものと推測しています。\n\n1. 正本の JSON の説明を直します。\n2. 生成器で HTML を作り直し、verify で確かめます（この手順の組み立ては推測です）。\n3. 説明を直すと事実確認の記録は失効し、画面に「事実確認 未了」が出ます。\n4. 作成者とは別のエージェントに事実確認をしてもらい、その判定のとおりに作成者が記録します。\n\nJSON のファイルの場所、実行するコマンド、公開中のページへの反映方法は分からないです。再確認が直した 1 語だけでよいのかも分からないです。"
+    },
+    {
+     "id": "S13",
+     "reader_answer": "**AI に作らせた指示類（CLAUDE.md・README・Skills）が、AI の自己判定や勝手な作業拡大、不要な書き込みで崩れないように、人間は「何を良しとするか」と監査・レビューに集中し、生成は AI、合否判定は別のエージェントが担う形で harness を組み立てる仕組みです。**\n\n「この仕組み」は、節の中の個別の仕組み（由来台帳など）ではなく、節全体の harness の組み立て方を指すと**推測**しました。「崩れないように」という目的のまとめ方も、各原則の理由からの**推測**を含みます。"
+    },
+    {
+     "id": "S14",
+     "reader_answer": "**合格にしてはいけません。** 生成した本人（同一セッション）は合格判定を下さない、と定められているためです。「問題ありません」は判定として扱わず、次のようにします。\n\n1. 生成した本人と会話履歴を共有しない別のエージェントに、CLAUDE.md を検証させる。\n2. 構造化データの基準で採点させる。\n3. 不合格の項目があれば再生成し、全項目が合格するまで繰り返す。\n4. 人間も生成物を監査・レビューする。\n\nこれらの原則は、文書では「ほかのプロジェクト向け」に作る skill の原則として書かれています。問いの CLAUDE.md がその skill で作ったものかは**分からない**ため、同じやり方を当てはめるのは**推測**です。採点に使う「構造化データ基準」が `anthropic-best-practices.json` を指すというのも**推測**です。"
+    },
+    {
+     "id": "S15",
+     "reader_answer": "文書が古いまま残ったり、同じことを書いた文書どうしが食い違ったりしないように、確かめた日の記録と検査で手直しの候補を洗い出し、消す・移す・まとめる操作は利用者の依頼や承認を得てから行う仕組みです。\n\n「何のためにあるか」のうち、重複による食い違いを防ぐ点は本文に理由が書かれています。仕組み全体の目的をまとめて述べた文はないので、「古いまま残らないようにする」という部分は、節の見出しと中身からの推測です。"
+    },
+    {
+     "id": "S16",
+     "reader_answer": "**今も正しい場合:** その文書の行の reviewed（最後に内容を確かめた日）を書き直します。中身は変える必要がありません。完了報告には候補を一覧で載せ、日付を書き直したことも書きます。文書では「作業者が行う」とされていて、エージェントがこの作業者に当たるというのは私の推測です。\n\n**もう要らないと思った場合:** その場で消してはいけません。文書を消すのは利用者の依頼か承認の後で、確認が取れなければ残します。"
+    }
+   ],
+   "judged_by": "問いを固めたエージェント（readonly-reviewer。作者とは別）",
+   "judgement": [
+    {
+     "id": "S1",
+     "result": "pass",
+     "reason": "公式由来は必ず、著者の嗜好は選んだ物だけ、機械の検査と別のエージェントの判定で確かめる、の両方がある。推測なし。"
+    },
+    {
+     "id": "S2",
+     "result": "pass",
+     "reason": "選ぶ物が違うので同じ中身とは限らないこと、機械が見るのは構造と語句までで、良し悪しは LLM の判定であることの両方がある。推測なし。"
+    },
+    {
+     "id": "S3",
+     "result": "pass",
+     "reason": "複製を .setup-automate/ に置いて gitignore すること、生成物と選択記録を対象側に commit することの両方がある。"
+    },
+    {
+     "id": "S4",
+     "result": "pass",
+     "reason": "中断を伝えて進み具合の記録を消すこと、未検証の物として扱うことの両方がある。書き出し済みのファイルの戻し方が分からないという記述は『問いの外』の節にあり、合否に入れない。"
+    },
+    {
+     "id": "S5",
+     "result": "pass",
+     "reason": "複製の中で頼むと用意されること、取り込む物を選び、審査と抜け・混入の確かめを経ることの両方がある。『自分で選び』の主語はやや曖昧だが、頼む側（利用者）と読むのが自然と判断した。"
+    },
+    {
+     "id": "S6",
+     "result": "pass",
+     "reason": "故障ではなく複製だけでは始まらないこと、複製の中で起動して対象を伝えることの両方がある。『まだ依頼していない』の推測と『済んでいるかは分からない』は、問いの場面の前提についてで、文書から読む中身ではないので合否に入れない。"
+    },
+    {
+     "id": "S9",
+     "result": "pass",
+     "reason": "アーキテクチャ文書を作るための一式であることと、手順・観点・雛形・検査の script の 4 種類がある。目的を節 1 から補ったと書いているが、渡した文書の中から読んだもので、推測ではない。"
+    },
+    {
+     "id": "S10",
+     "result": "pass",
+     "reason": "diagram_types.html の状態遷移図を写すこと、check_diagram_html.py で確かめることを推測なしで答えている。推測は concept_diagram.html をページの枠に使う点だけで、正答で『答えていなくてもよい』とした付け足し。"
+    }
+   ]
+  },
+  {
+   "round": "section-2",
+   "given": [
+    "対象の節の表示の文字だけの写し（document.txt）",
+    "問い（questions.txt）"
+   ],
+   "launch": "claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose（リポジトリの外の空のフォルダで、ページごとに起動）",
+   "loaded_instructions": "読んだ file は写しの 2 つだけ。['Read'] mcp [] model claude-sonnet-5-5",
+   "answers": [
+    {
+     "id": "S7",
+     "reader_answer": "このキットは、設計文書で部品のつながりやデータの順序、設計の判断を読み手が追えるように、出典つきの観点、描く前に決める問い、機械の検査と別エージェントの確認を使って、文章と表だけの文書や説明の欠けた「箱と線」の図になるのを防ぐ仕組みです。"
+    },
+    {
+     "id": "S8",
+     "reader_answer": "**まだ完成ではありません。** 検査の script に通っただけでは完成とせず、描いた本人にとって分かりやすいことも完成の条件に挙げられていません。残っているのは次の確認です。\n\n1. **読み手の確かめ:** 文脈を持たない読み手（リポジトリの外の一時フォルダで起動した制限付きの `claude -p`）が、図だけで問いに答えられるかを確かめます。\n2. **事実の確認:** 別のエージェントが事実を照合します。\n3. **観点の確認:** 別のエージェントが観点に照らして確かめます。\n\n読み手テストの問いと正答は、描く前に、作る人とは別のエージェントが決めておく決まりです。今回それが済んでいるかは、問いの状況説明からは分かりません。"
+    },
+    {
+     "id": "S11",
+     "reader_answer": "文書が増えても、どこに何があってどこまで確定したかが分かり、初めての人にも読め、誤り・食い違い・放置が残らないように、文書を決まった型で作り、入口の一覧にまとめ、検査と棚卸しで保つ仕組みです。"
+    },
+    {
+     "id": "S12",
+     "reader_answer": "**問題があります。** 正本は HTML ではなく JSON です。HTML だけを直すと verify で手直しとして見つかり、次に作り直した時には元の誤った説明に戻ります。急いでいた場合の例外は、この文書には書かれていません。\n\n正しい手順は次のとおりです。\n\n1. JSON の該当する用語の説明を直します。\n2. 説明を直すと事実確認の記録が失効するので、作成者とは別のエージェントに事実確認をしてもらいます。\n3. 作成者が、その判定のとおりに記録します。記録するまでは画面に「事実確認 未了」が出ます。\n4. render で HTML を作り直します。直接書き換えた HTML は、この作り直しで置き換わります。\n\n手順の 2〜4 の順番は、文書に指定がないため推測です（記録した後に render すれば、記録が画面に反映されると考えました）。JSON の場所、render の実行方法、作り直したページを公開し直す手順は、この文書からは分からないです。"
+    },
+    {
+     "id": "S13",
+     "reader_answer": "人間は「何を良しとするか」の基準づくりと監査・レビューに集中し、エージェントに読ませる指示や手順（harness）はAIに作らせながら、人間と別のエージェントの確かめでその質を保つための組み立て方です。"
+    },
+    {
+     "id": "S14",
+     "reader_answer": "**合格にしてはいけません。** 作った本人（同じセッション）は合格判定を下さない、と決められているためです。同じ会話で返った「問題ありません」は、合格の根拠になりません。\n\n代わりに、次のようにします。\n1. 作った本人と会話履歴を共有しない別のエージェントに、構造化データの基準で採点させます。\n2. 不合格の項目があれば再生成し、全項目が合格するまで繰り返します。\n3. 人間も生成物を監査・レビューします。\n\n採点に使う「構造化データ」は、`.claude/skills/_shared/anthropic-best-practices.json` のことだと思われます（推測）。文書はこのファイルを公式内容の構造化データとしていますが、採点基準がこれだとは明記していません。"
+    },
+    {
+     "id": "S15",
+     "reader_answer": "文書が古いまま残ったり、似た文書どうしが食い違ったりするのを防ぐために、決まった時に検査などで候補を出してエージェントが確かめて直し、消す・まとめる操作だけは利用者の承認を得てから行う仕組みです。"
+    },
+    {
+     "id": "S16",
+     "reader_answer": "- **今も正しい場合:** エージェントは中身を変えず、確かめた日（reviewed）を書き直します。そのうえで、完了報告の候補一覧にこの文書を載せ、日付を書き直したことも書きます。この操作に承認は要りません。\n- **もう要らないと思った場合:** その場で消してはいけません。消すのは利用者の依頼か承認の後で、確認が取れなければ残します。"
+    }
+   ],
+   "judged_by": "問いを固めたエージェント（readonly-reviewer。作者とは別）",
+   "judgement": [
+    {
+     "id": "S7",
+     "result": "pass",
+     "reason": "読み手が部品のつながりや設計の判断を追えるようにする目的と、出典つきの観点・先に決める問い・検査と別エージェントの確認の 3 つがある。推測なし。"
+    },
+    {
+     "id": "S8",
+     "result": "pass",
+     "reason": "未完成であること、文脈を持たない読み手が図だけで答えられるかの確かめ、別のエージェントによる事実の照合がある。『今回済んでいるかは分からない』は問いの場面の前提についてなので合否に入れない。"
+    },
+    {
+     "id": "S11",
+     "result": "fail",
+     "reason": "前の回の結果（最終ではない）。入口にまとめて状態が分かることはあるが、必須の要素 (2) の『元のデータ（JSON）から作る』が無い。"
+    },
+    {
+     "id": "S13",
+     "result": "pass",
+     "reason": "harness を AI に作らせること、人間と別のエージェントが確かめることの両方がある。推測なし。"
+    },
+    {
+     "id": "S14",
+     "result": "pass",
+     "reason": "合格にしないこと、会話履歴を共有しない別のエージェントに基準で採点させ、全項目の合格まで繰り返すことの両方がある。推測は基準のファイルがどれかだけで、正答で『答えていなくてもよい』とした点。"
+    }
+   ]
+  },
+  {
+   "round": "section-3",
+   "given": [
+    "対象の節の表示の文字だけの写し（document.txt）",
+    "問い（questions.txt）"
+   ],
+   "launch": "claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose（リポジトリの外の空のフォルダで、ページごとに起動）",
+   "loaded_instructions": "読んだ file は写しの 2 つだけ。['Read'] mcp [] model claude-sonnet-5-5",
+   "answers": [
+    {
+     "id": "S11",
+     "reader_answer": "これは、文書の中身を JSON に書いて同じ形の HTML ページを作り、1 つの入口に並べて管理することで、文書が増えても中身や状態が分からなくなったり、誤りや食い違い、古い文書が放置されたりしないようにする仕組みです。"
+    },
+    {
+     "id": "S12",
+     "reader_answer": "**問題があります。** 正本は HTML ではなく JSON です。HTML だけを直すと、次に作り直した時に誤った文へ戻ります。また、手で直した HTML は verify（検査）で見つかります。\n\n誤りが「用語解説」の説明にあるとすると（問いには場所が書かれていないので、これは**推測**です）、正しい手順は次のとおりです。\n\n1. JSON の説明を直します。これで以前の事実確認の記録は失効し、画面に「事実確認 未了」が出ます。\n2. 作成者とは別のエージェントに事実確認をしてもらいます。\n3. その判定のとおりに、作成者が記録します。\n4. render でページを作り直します。\n\n急いでいる場合の例外は、この文書には書かれていません。各手順の具体的な実行方法はリンク先の「運用の流れ」にあるため、この文書だけでは**分からない**です。作り直した HTML を公開先へ反映する方法も**分からない**です。"
+    },
+    {
+     "id": "S15",
+     "reader_answer": "文書が古いまま残ったり、似た文書どうしが食い違ったりしないように、決まった時に検査などで候補を出してエージェントが確かめて直し、消す・まとめる操作だけは利用者の承認を得てから行う仕組みです。"
+    },
+    {
+     "id": "S16",
+     "reader_answer": "**今も正しい文書が候補に出た場合**\n\n- 内容を確かめたうえで、中身は変えずに、その文書の行の reviewed（最後に内容を確かめた日）を書き直します。承認は要りません。\n- 候補は完了報告に一覧で載せ、reviewed を書き直したことも報告に書きます。\n\n**もう要らないと思った場合**\n\n- その場で消してはいけません。消すのは、利用者の依頼か承認の後です。\n- 確認が取れなければ、残します。"
+    }
+   ],
+   "judged_by": "問いを固めたエージェント（readonly-reviewer。作者とは別）",
+   "judgement": [
+    {
+     "id": "S11",
+     "result": "pass",
+     "reason": "最終。中身を JSON に書いて同じ形の HTML を作ること、1 つの入口に並べて管理し、文書が増えても中身や状態が分からなくならないようにすることの両方がある。推測なし。答えの言い方は、足した核心の 1 文に近い。"
+    },
+    {
+     "id": "S12",
+     "result": "pass",
+     "reason": "最終。問題があること、JSON を直して作り直すこと、確認が失効するので別のエージェントに確かめてもらい記録することがあり、run 2 で推測だった順番も文書どおりに答えている。『推測』は誤りのある場所（用語解説の説明か）で、問いの場面の前提についてなので合否に入れない。『分からない』は具体的な実行方法と公開先への反映で、前者は正答で必須にしていない命令の名前にあたり、後者は正答の要素に無い付け足し。"
+    },
+    {
+     "id": "S15",
+     "result": "pass",
+     "reason": "最終。決まった時に検査で候補を出すこと、消す・まとめるは利用者の承認の後であることの両方がある。推測なし。"
+    },
+    {
+     "id": "S16",
+     "result": "pass",
+     "reason": "最終。中身を変えず reviewed を書き直すこと、その場で消さず依頼か承認の後に消すことの両方がある。完了報告に載せることも答えている。推測なし。"
+    }
+   ]
+  }
+ ],
+ "doc_findings": [
+  "進み具合の欄の日付が、済んだことの日付より古く見える。docs-portal-kit の CR-79（日付 2026-11-29、済んだこと 2026-11-30）は run 1〜3 の読み手が、design-philosophy の anthropic-07（日付 2026-11-25、済んだこと 2026-11-27）は run 1・2 の読み手が、食い違いとして挙げた。日付は状態を書いた日という決まり（docs/pages/roadmap.json:1999）なので欄は直さないが、その意味は欄からは読めない。",
+  "guide の重なった文書の手順 4 で、その場で直せる『文を正本へ寄せる』と、承認の要る『移す・まとめる』の境目が分からないと、run 2・3 の読み手が挙げた。",
+  "guide の消す・移す時の手順は #sec-rename を指すだけなので中身が分からないと、run 1〜3 の読み手が挙げた。節だけを渡した試験の影響が大きく、ページ全体を読む人には問題になりにくい。",
+  "docs-portal-kit で、作り直した HTML を公開先へ反映する方法が分からないと、run 1〜3 の読み手が S12 の答えの中で挙げた。",
+  "docs-portal-kit の CR-79 の欄の『決めた 3 か所の入口のページ』がどこを指すか分からないと、run 1〜3 の読み手が挙げた。",
+  "architecture-doc-kit の CR-171 の『軽い指摘 6 件』の全部の中身が分からないと、run 1・2 の読み手が挙げた。"
+ ],
+ "fixes": [
+  "1 回目で読み手が聞かれた所を推測で補った S8・S12・S13・S14・S15 の節に、完成の条件、誤りの直し方、harness の意味と当てる範囲、手順の目的を書き足し、同じ問いを 2 回目で回した",
+  "2 回目の S11（JSON から作ることが答えに無い）で外れたので、docs-portal-kit の節の頭に核心の 1 文を足し、3 回目で S11・S12 を回した。guide の節に 90 日の基準を足したので S15・S16 も回した",
+  "setup-guide の節は、1 回目の後に『次の応答では数え直して、また止める』と、節 scope の表の hook の説明（回数は配置の節を見る）の 2 か所だけを直した。問いの正答に関わらないので回し直していない"
+ ],
+ "result": "pass"
+}

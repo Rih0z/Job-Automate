@@ -97,15 +97,19 @@
     },
     {
       "id": "keep",
-      "heading": "古さを保つ・片付ける",
+      "heading": "新しく保つ・片付ける",
       "blocks": [
+        {
+          "type": "p",
+          "html": "文書が古いまま残ることと、似た文書が増えて食い違うことを防ぐための手順。決まった時に検査で候補を出し、エージェントが確かめて直す（最後に確かめてから 90 日を過ぎた文書も候補に出る。日数は <code>docs/site.json</code> の <code>stale_days</code>）。ただし、消す・まとめる操作は利用者の承認を得てから行う。"
+        },
         {
           "type": "p",
           "html": "各文書の行には、最後に内容を確かめた日（reviewed）を書く。中身を変えなくても、今も正しいと確かめたら日付だけ書き直す。"
         },
         {
           "type": "p",
-          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。候補は完了報告に一覧で載せ、0 件なら「棚卸し 0 件」と書く。入口に載せる・理由つきで ignore に足す・reviewed を書き直すは作業者が行って報告に書く。文書やページを消す・移す・まとめる、ページの中の古い記録を消すのは、利用者の依頼か承認の後に行う（確認が無ければ残す）。古い記録を消した時は、消す直前の commit を引いて <code>git show &lt;commit&gt;:&lt;path&gt;</code> で読めることを確かめ、そのコマンドをそのページに書く。"
+          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。候補は完了報告に一覧で載せ、0 件なら「棚卸し 0 件」と書く。入口に載せる・理由つきで ignore に足す・reviewed を書き直すは、作業しているエージェントが行って報告に書く。文書やページを消す・移す・まとめる、ページの中の古い記録を消すのは、利用者の依頼か承認の後に行う（確認が無ければ残す）。古い記録を消した時は、消す直前の commit を引いて <code>git show &lt;commit&gt;:&lt;path&gt;</code> で読めることを確かめ、そのコマンドをそのページに書く。"
         },
         {
           "type": "h3",

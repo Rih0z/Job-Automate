@@ -40,10 +40,14 @@
         {
           "type": "ul",
           "items": [
-            "<strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件 143 項目を、Google Tech Writing・C4 model・arc42・ADR・W3C（WCAG）・OpenSSF・Anthropic・OpenAI・Google の公開資料と skill、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の skill から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>must_pass</code>）と推奨を分け、判定のしかたも書いてある",
+            "<strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件を、Google Tech Writing・C4 model・arc42・ADR・W3C（WCAG）・OpenSSF・Anthropic・OpenAI・Google の公開資料と skill、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の skill から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>must_pass</code>）と推奨を分け、判定のしかたも書いてある",
             "<strong>描く前に問いを決める</strong>: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める",
             "<strong>機械の検査と、別エージェントの確認</strong>: <code>HTML</code> の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかは、リポジトリの外の一時フォルダで起動した制限付きの <code>claude -p</code>（文脈を持たない読み手）が確かめ、事実の照合は別のエージェントが確かめる"
           ]
+        },
+        {
+          "type": "p",
+          "html": "検査の script に通っただけでは完成としません。読み手の確かめと、別のエージェントによる事実と観点の確認が済んで、完成です。"
         },
         {
           "type": "h3",
@@ -92,7 +96,19 @@
             ],
             [
               "<code>scripts/check_doc_practices.py</code>",
-              "観点 <code>JSON</code> の検査（構造・参照・逐語の引用・sha256）と出典の取り直し"
+              "観点 <code>JSON</code> の検査（構造・参照・逐語の引用・sha256）と出典の取り直し（図の検査には使わない）"
+            ],
+            [
+              "<code>scripts/test_*.py</code>",
+              "上の 2 つの script の試験。script を直したら両方を通す"
+            ],
+            [
+              "<code>references/</code>",
+              "ブラウザでの見た目の測り方（<code>browser-check.md</code>）と、観点を採った理由・採らなかった理由の表（<code>tsv</code> 2 つ）"
+            ],
+            [
+              "<code>.claude/skills/_shared/review-snapshot-reader.md</code>",
+              "読み手テストの読み手を、会話の文脈から切り離す考え方。skill のフォルダの外にあるので、ほかのプロジェクトへ写す時は一緒に写す"
             ]
           ]
         },
