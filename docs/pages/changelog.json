@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-19</strong>: 長期計画の進行中・保留の課題 26 件について、正本の docs の置き場を決めた。仕組みの説明の節 8 つを図つきで <a href=\"guide.html#sec-plan-and-owner\">docs の歩き方と管理の決まり</a>・<a href=\"design-philosophy.html#sec-review-loop\">このプロンプト集の設計思想</a>・<a href=\"article-html-kit.html#sec-writing-rules\">記事の生成キット</a> に足し、課題ごとの進み具合の欄を置いた。正本の docs の列の決め方も直した（<code>CR-187</code>）。",
             "<strong>12-19</strong>: 実装と説明の文書をそろえる仕組みの説明と図を <a href=\"guide.html#sec-impl-docs\">docs の歩き方と管理の決まり</a> に足し、課題の進み具合を、課題が扱う仕組みの節の最後の欄で見られるようにした。長期計画のリンクは節まで指す。欄だけを直した変更は、文書を直したと数えない。欄の書き忘れや状態のずれは <code>file_issue.py check</code> が知らせる（<code>CR-187</code> の段 B の <code>B5a</code>）",
             "<strong>12-19</strong>: 実装（hook・skill・スクリプト）が人向けの文書で説明済みかの一覧のページ <code>docs/impl-docs-status.html</code> を足した。対応表 <code>.claude/doc-coverage.json</code> から <code>docs-portal-html</code> 1.2.0 の新しいブロック <code>doc_coverage</code> が作る。説明済みとしていた 18 件を見直し、名前だけで働きの説明が無い 5 件を「まだ説明していない」に直した（<code>CR-187</code> 段 B の 4 番目に作った小段）",
             "<strong>12-18</strong>: <code>file_issue.py</code> に <code>check</code> を足し、長期計画の順位表・課題のタブ・順位の写しの形と一致がずれた変更を <code>commit</code> の前に止めるようにした（<code>CR-187</code> 段 B の 3 番目に作った小段、<code>agent-harness-bootstrap</code> 1.8.40）",

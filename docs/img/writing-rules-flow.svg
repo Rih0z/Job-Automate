@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 234" width="680" height="234" role="img" aria-label="記事の骨子を作ってから、HTML ができるまでの流れ" font-family="'Yu Gothic UI','Hiragino Sans','Noto Sans JP',sans-serif" font-size="14" fill="#1b1b1b">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#44546a"/></marker></defs>
+<rect width="680" height="234" rx="8" fill="#ffffff"/>
+<rect x="20" y="28" width="180" height="64" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="110" y="55" text-anchor="middle" font-weight="700">骨子を作る</text>
+<text x="110" y="75" text-anchor="middle">長さの見積もりと分割</text>
+<rect x="250" y="28" width="180" height="64" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="340" y="55" text-anchor="middle" font-weight="700">本文を書く</text>
+<text x="340" y="75" text-anchor="middle">答えから・考察を分ける</text>
+<rect x="480" y="28" width="180" height="64" rx="6" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="570" y="55" text-anchor="middle" font-weight="700">確定の前に見直す</text>
+<text x="570" y="75" text-anchor="middle">決まりに当てる</text>
+<rect x="480" y="146" width="180" height="64" rx="6" fill="#fff8e1" stroke="#8a6d00" stroke-width="1.5"/>
+<text x="570" y="173" text-anchor="middle" font-weight="700">正本に入れる</text>
+<text x="570" y="193" text-anchor="middle">article.json</text>
+<rect x="250" y="146" width="180" height="64" rx="6" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="340" y="173" text-anchor="middle" font-weight="700">変換器で作る</text>
+<text x="340" y="193" text-anchor="middle">このキット</text>
+<rect x="20" y="146" width="180" height="64" rx="6" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="110" y="183" text-anchor="middle" font-weight="700">記事の HTML</text>
+<path d="M200 60 H244" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430 60 H474" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M570 92 V140" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 178 H436" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M250 178 H206" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

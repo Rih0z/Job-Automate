@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 234" width="680" height="234" role="img" aria-label="出典を読んでから、作業と審査で使うまでの流れ" font-family="'Yu Gothic UI','Hiragino Sans','Noto Sans JP',sans-serif" font-size="14" fill="#1b1b1b">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#44546a"/></marker></defs>
+<rect width="680" height="234" rx="8" fill="#ffffff"/>
+<rect x="20" y="28" width="180" height="64" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="110" y="55" text-anchor="middle" font-weight="700">出典を読む</text>
+<text x="110" y="75" text-anchor="middle">公式の資料・書籍など</text>
+<rect x="250" y="28" width="180" height="64" rx="6" fill="#fff8e1" stroke="#8a6d00" stroke-width="1.5"/>
+<text x="340" y="55" text-anchor="middle" font-weight="700">カタログに書く</text>
+<text x="340" y="75" text-anchor="middle">出典と根拠の引用つき</text>
+<rect x="480" y="28" width="180" height="64" rx="6" fill="#fff8e1" stroke="#8a6d00" stroke-width="1.5"/>
+<text x="570" y="55" text-anchor="middle" font-weight="700">登録簿に載せる</text>
+<text x="570" y="75" text-anchor="middle">index.json</text>
+<rect x="480" y="146" width="180" height="64" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="1.5"/>
+<text x="570" y="173" text-anchor="middle" font-weight="700">検査する</text>
+<text x="570" y="193" text-anchor="middle">出典の欠けで止まる</text>
+<rect x="250" y="146" width="180" height="64" rx="6" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="340" y="173" text-anchor="middle" font-weight="700">作業と審査で使う</text>
+<text x="340" y="193" text-anchor="middle">観点として当てる</text>
+<path d="M200 60 H244" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430 60 H474" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M570 92 V140" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 178 H436" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="458" y="170" text-anchor="middle" font-size="11" fill="#44546a">欠けなし</text>
+</svg>

@@ -22,6 +22,10 @@
 
 変更後の `review-skill` は独立採点92点で PASS。公式照合の手動起動、段階的な参照、ツール事前承認も PASS。[独立採点記録](../.claude/review-history/skill-review/review-skill/20261127T003508Z-55cc170d.json)
 
+## 正本の docs（2026-12-19）
+
+この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。無効になっていた記録の再レビューは 2026-11-27 に済んだ（352399f）。ほかの監査の入口への適用は残る。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-01](anthropic-01.md)。

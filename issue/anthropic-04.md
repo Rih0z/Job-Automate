@@ -18,6 +18,10 @@
 
 状態は一部実施。 [AGENTS.md](../AGENTS.md) と [公式準拠監査](../.claude/skills/harness-compliance-audit/SKILL.md) から、該当する [観点JSON](criteria/anthropic-best-practices-audit.json) の ID を独立レビュアーに渡す。選択した全観点に根拠付きの PASS が必要。機械検査の対象に AGENTS.md と `.codex/` を追加した。パス付き・ワークフロー内ルールの適用範囲と判定の永続化は残る。
 
+## 正本の docs（2026-12-19）
+
+この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-01](anthropic-01.md)、[anthropic-03](anthropic-03.md)。

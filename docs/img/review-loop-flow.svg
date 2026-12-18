@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 234" width="680" height="234" role="img" aria-label="成果物を採点してから、合格して次の工程へ進むまでの流れ" font-family="'Yu Gothic UI','Hiragino Sans','Noto Sans JP',sans-serif" font-size="14" fill="#1b1b1b">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#44546a"/></marker></defs>
+<rect width="680" height="234" rx="8" fill="#ffffff"/>
+<rect x="20" y="28" width="180" height="64" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="110" y="55" text-anchor="middle" font-weight="700">工程の成果物</text>
+<text x="110" y="75" text-anchor="middle">設計・試験・実装など</text>
+<rect x="250" y="28" width="180" height="64" rx="6" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="340" y="55" text-anchor="middle" font-weight="700">別のエージェントが</text>
+<text x="340" y="75" text-anchor="middle">基準で採点する</text>
+<rect x="480" y="28" width="180" height="64" rx="6" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="570" y="65" text-anchor="middle" font-weight="700">次の工程へ</text>
+<rect x="20" y="146" width="180" height="64" rx="6" fill="#ffffff" stroke="#1f4e79" stroke-width="1.5"/>
+<text x="110" y="183" text-anchor="middle" font-weight="700">成果物を直す</text>
+<rect x="250" y="146" width="180" height="64" rx="6" fill="#fff8e1" stroke="#8a6d00" stroke-width="1.5"/>
+<text x="340" y="173" text-anchor="middle" font-weight="700">兆候を確かめる</text>
+<text x="340" y="193" text-anchor="middle">同じ指摘が戻るなど</text>
+<rect x="480" y="146" width="180" height="64" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="1.5"/>
+<text x="570" y="173" text-anchor="middle" font-weight="700">審査の側を見直す</text>
+<text x="570" y="193" text-anchor="middle">その後に採点し直す</text>
+<path d="M200 60 H244" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M430 60 H474" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="452" y="52" text-anchor="middle" font-size="11" fill="#44546a">合格</text>
+<path d="M340 92 V140" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="348" y="120" font-size="12" fill="#44546a">不合格</text>
+<path d="M250 178 H206" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="228" y="170" text-anchor="middle" font-size="11" fill="#44546a">なし</text>
+<path d="M430 178 H474" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="452" y="170" text-anchor="middle" font-size="11" fill="#44546a">あり</text>
+<path d="M110 146 V98" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

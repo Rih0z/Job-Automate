@@ -18,6 +18,10 @@
 
 状態は入口を先行実施。共通のレビュー規則を [AGENTS.md](../AGENTS.md) に置き、[CLAUDE.md](../CLAUDE.md) の `@AGENTS.md` から取り込む。CLAUDE.md を置かない一時リポジトリでも `codex debug prompt-input` で共通ルールの読み込みを確認した。残る段落の読込条件・用途別の再配置と、典型タスクでの適用確認は未実施。
 
+## 正本の docs（2026-12-19）
+
+この課題の正本の docs は docs/pages/design-philosophy.json の節 harness-building に置く。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-04](anthropic-04.md)、[anthropic-06](anthropic-06.md)。
