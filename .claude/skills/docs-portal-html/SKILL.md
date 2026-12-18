@@ -5,14 +5,14 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "<site.json の path> [check | render | verify | stamp | conform | inventory]"
 metadata:
   provenance: author-preference
-  version: "1.1.3"
+  version: "1.2.0"
 ---
 
 # docs の入口とタブのページを JSON から作る
 
 **最重要: HTML を手で直さない。** 直すのは site.json と各ページの page.json で、HTML は `scripts/build_portal.py` が作る。用語解説は AI が書くので、全語を作成者と別のエージェントが事実確認し、`stamp` で記録してから確定にする（判定は確認者が出す。記録と stamp は、書き込みのできない確認者に代わって作成者が判定のとおりに行い、判定を自分で作らない）。
 
-型の要件（DP-01〜DP-35）の正本は `criteria/portal-pattern.json`。欄の形は `examples/site/`（site.json と 2 ページ・既存の文書へのリンク 1 行・site 全体の用語 1 語）と、分野（groups）・確かめた日（reviewed）・棚卸し（inventory）の欄を持つ `examples/site-grouped/` を見本にする。この SKILL.md に要件や欄の一覧を書き写さない。
+型の要件（DP-01〜DP-36）の正本は `criteria/portal-pattern.json`。欄の形は `examples/site/`（site.json と 2 ページ・既存の文書へのリンク 1 行・site 全体の用語 1 語）と、分野（groups）・確かめた日（reviewed）・棚卸し（inventory）の欄を持つ `examples/site-grouped/` を見本にする。この SKILL.md に要件や欄の一覧を書き写さない。
 
 ## 前提
 
@@ -31,6 +31,10 @@ metadata:
 4. `P render <site.json>`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、利用者が先にそのファイルを移すか消す。
 5. `P check <site.json> --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp <site.json> --page <id> --term <語> --by <役割名> --at <YYYY-MM-DD> --evidence <記録の site.json からの相対 path>`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページ（`--site` なら site）の全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
 6. `P check <site.json> --strict` が 0、`P render <site.json>`、`P verify <site.json>` が 0 になったら確定。
+
+### 実装と説明の文書の対応の一覧を出す（任意）
+
+対応表（`schema` が `doc-coverage/v1` の JSON。実装のパスごとに reflected・pending・agent-doc・exempt と、説明している場所か理由を持つ）がある時、page.json の block に `{"type": "doc_coverage", "source": "<site.json からの相対 path>.json"}` を書くと、状態ごとの件数と一覧を render の時に作る。`source` だけは site.json の上の階も指せるが、同じ repo（`.git` がある所。無ければ site.json の 1 つ上）の中に限る。対応表を直したら render し直す（忘れると verify がその page を ERROR にする）。受ける形と出す物は DP-36。
 
 ### B. 直す
 

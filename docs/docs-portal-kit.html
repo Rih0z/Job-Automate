@@ -56,7 +56,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s0" data-portal-subpanel>
 <h3>はじめに</h3>
 <p><a href="../README.md">← <code>README.md</code></a></p>
-<p>docs を「入口の index.html ＋ タブで切り替える 1 ページ ＋ 初学者向けの用語解説」の形で作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う <a href="index.html#g-34b33e00b1">skill</a> は <code>docs-portal-html</code> です。</p>
+<p>docs を「入口の index.html ＋ タブで切り替える 1 ページ ＋ 初学者向けの用語解説」の形で作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う <a href="index.html#g-34b33e00b1">skill</a> は <code>docs-portal-html</code> です。実装と説明の文書の対応表（<code>doc-coverage/v1</code> の形の <code>JSON</code>）を持つプロジェクトでは、説明済み・未説明の一覧を表から自動で作るブロック <code>doc_coverage</code> も使えます。</p>
 <p>この型は<strong>著者の好み</strong>です（由来台帳 <code>provenance.json</code> の区分は author-preference）。別のプロジェクトへ移す時は既定で入らず、選んだ時だけ入ります。講演の記録を <code>HTML</code> にまとめる運用から一般化した形で、<code>README</code>・手順書・設計の解説のような技術文書にも使えます。</p>
 </section>
 <section id="sec-s1" data-portal-subpanel>
@@ -69,7 +69,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s2" data-portal-subpanel>
 <h3>2. ファイル</h3>
 <div class="tablewrap"><table><thead><tr><th>ファイル</th><th>役割</th></tr></thead><tbody><tr><td><code>site.json</code></td><td>題名・記録の日付・出力先・ページの並び・案内の行・既存の文書（links）・site 全体の用語・対象外の略語。任意で分野（groups）・棚卸しの設定（inventory）</td></tr><tr><td><code>pages/&lt;id&gt;.json</code></td><td>1 ページの正本。まとめ・本文の節・任意のタブ・用語解説・出典・用語の確認の記録</td></tr><tr><td>出力先の <code>index.html</code> と <code>&lt;id&gt;.html</code></td><td>生成物（1 行目に生成物の注記）。手で直さない</td></tr></tbody></table></div>
-<p>形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-35</code>）の正本は同じ <a href="index.html#g-34b33e00b1">skill</a> の <code>criteria/portal-pattern.json</code> です。</p>
+<p>形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-36</code>）の正本は同じ <a href="index.html#g-34b33e00b1">skill</a> の <code>criteria/portal-pattern.json</code> です。</p>
 </section>
 <section id="sec-s3" data-portal-subpanel>
 <h3>3. 運用の流れ</h3>

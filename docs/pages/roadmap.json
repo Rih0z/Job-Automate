@@ -1798,7 +1798,7 @@
         },
         {
           "type": "p",
-          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code>（区切りごとに自分が変えたパスだけを commit・push し、別の session の未 commit の変更を混ぜない決まり）に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code>（台帳と discovery-log の書き込みに排他が無い問題）の受け持ち。"
+          "html": "担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>.claude/doc-coverage.json</code>・<code>docs/impl-docs-status.html</code>・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code>（区切りごとに自分が変えたパスだけを commit・push し、別の session の未 commit の変更を混ぜない決まり）に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code>（台帳と discovery-log の書き込みに排他が無い問題）の受け持ち。"
         },
         {
           "type": "p",

@@ -262,6 +262,7 @@ BLOCK_SPEC = {
     "p": {"html": "str"}, "note": {"html": "str"}, "ul": {"items": "list[str]"}, "ol": {"items": "list[str]"},
     "table": {"columns": "list[str]", "rows": "list[list[str]]"}, "code": {"text": "str", "lang?": "str"},
     "h3": {"text": "str"}, "img": {"src": "str", "alt": "str", "caption?": "str"},
+    "doc_coverage": {"source": "str"},
 }
 
 
@@ -609,6 +610,8 @@ def _check_block(b, where, rep):
             _check_display_path(b["src"], where, rep, "img の src", dp="DP-30", mode="path")
         if not (isinstance(b.get("alt"), str) and b["alt"].strip()):
             rep.err(where, "形", "img の alt が要る")
+    elif t == "doc_coverage":
+        pass  # source の値と対応表の中身は run_checks が読んで確かめる（DP-36）
     else:
         rep.err(where, "形", f"知らない block の type: {t}")
 
@@ -927,8 +930,72 @@ def _panel(pid, title, inner, attr="data-portal-panel"):
     return f'<section id="{e(pid)}" {attr}>\n<h2>{e(title)}</h2>\n{inner}\n</section>'
 
 
+COVERAGE_STATES = (  # (status, 表の状態, 意味)。件数の表の行の順
+    ("reflected", "説明済み", "人向けの文書の節に、働きの説明がある"),
+    ("pending", "まだ説明していない", "説明をこれから書く"),
+    ("agent-doc", "エージェント向けの文書で説明", "人が読む必要が無い物。理由を添えてある"),
+    ("exempt", "説明しないと決めた", "説明が要らない物。理由を添えてある"),
+)
+
+
+def _code(v):
+    return f"<code>{e(v)}</code>"
+
+
+def _doc_page(doc, ctx):
+    """対応表の docs の値（repo の根からの path）が指す page と節の id。site.json に載っていなければ page は None。"""
+    path, _, sec = doc.partition("#")
+    return ctx["page_index"].get(os.path.normcase(os.path.normpath(os.path.join(ctx["repo_root"], path)))), sec
+
+
+def _doc_link(doc, ctx):
+    page, sec = _doc_page(doc, ctx)
+    if page is None or sec not in page["sections"]:
+        return _code(doc)
+    out = os.path.relpath(ctx["out_dir"], ctx["site_dir"]).replace(os.sep, "/")  # インラインの href は site.json 基準で書く
+    return f'<a href="{e(out)}/{e(page["id"])}.html#sec-{e(sec)}">{e(page["title"])}の「{e(page["sections"][sec])}」</a>'
+
+
+def _pending_blocks(items, ctx):
+    groups = {}
+    for path, it in items:
+        key = it["docs"][0].partition("#")[0] if it.get("docs") else ""  # 予定が 2 つ以上なら 1 つ目に数える
+        groups.setdefault(key, []).append(_code(path) + (f"（{_code(it['issue'])}）" if not key and it.get("issue") else ""))
+    out = []
+    for key, rows in sorted(groups.items(), key=lambda x: (not x[0], -len(x[1]), x[0])):  # 置き場が未定（空のキー）は最後
+        page = _doc_page(key, ctx)[0] if key else None
+        name = "置き場が未定" if not key else e(page["title"]) if page else _code(key)
+        out += [{"type": "p", "html": f"{name}: {len(rows)} 件"}, {"type": "ul", "items": rows}]
+    return out
+
+
+def coverage_blocks(entries, ctx):
+    """対応表の entries を、今ある型の block（table・h3・p・ul）の並びにする。"""
+    by = {st: [(p, entries[p]) for p in sorted(entries) if entries[p]["status"] == st] for st, _, _ in COVERAGE_STATES}
+    rows = [[f"{label}（{_code(st)}）", mean, str(len(by[st]))] for st, label, mean in COVERAGE_STATES]
+    out = [{"type": "table", "columns": ["状態", "意味", "件数"], "rows": rows + [["合計", "", str(len(entries))]]}]
+
+    def part(title, items, blocks):
+        out.append({"type": "h3", "text": f"{title}（{len(items)} 件）"})
+        out.extend(blocks if items else [{"type": "p", "html": "無い。"}])
+
+    part("まだ説明していない実装", by["pending"], _pending_blocks(by["pending"], ctx))
+    part("説明済みの実装", by["reflected"], [{"type": "table", "columns": ["実装", "説明している所"], "rows": [
+        [_code(p), "、".join(_doc_link(d, ctx) for d in it["docs"])] for p, it in by["reflected"]]}])
+    part("エージェント向けの文書で説明している実装", by["agent-doc"], [{"type": "table", "columns": ["実装", "文書", "理由"], "rows": [
+        [_code(p), "、".join(_code(d) for d in it["docs"]), e(it["reason"])] for p, it in by["agent-doc"]]}])
+    part("説明しないと決めた実装", by["exempt"], [{"type": "table", "columns": ["実装", "理由"], "rows": [
+        [_code(p), e(it["reason"])] for p, it in by["exempt"]]}])
+    dates = [v["date"] for it in entries.values() for v in it.get("verified", [])]
+    text = f"は {len(dates)} 件。一番古い日付は {min(dates)}。" if dates else "は、まだ無い。"
+    out.append({"type": "p", "html": "docs を直さなくてよいと確かめた記録（verified）" + text})
+    return out
+
+
 def _render_block(b, ctx):
     t = b["type"]
+    if t == "doc_coverage":
+        return "\n".join(_render_block(x, ctx) for x in coverage_blocks(ctx["coverage"][b["source"]], ctx))
     if t == "p":
         return f"<p>{render_inline(b['html'], ctx)}</p>"
     if t == "note":
@@ -1172,20 +1239,32 @@ def conform_html(text, kind):
 
 
 # ---------------- 読み書き ----------------
-def load_json(path, shown):
+def load_json(path, shown, unique_keys=False):
+    def pairs(kv):
+        d = {}
+        for k, v in kv:
+            if k in d:  # json は後の物だけを残すので、黙って件数が変わる
+                raise InputError("json", f"{shown} に同じキーが 2 回ある（{_quoted(k)}）")
+            d[k] = v
+        return d
+
     p = Path(path)
     if not p.is_file():
         raise InputError("missing", f"{shown} が無い・読めない")
     if p.stat().st_size > MAX_BYTES:
         raise InputError("size", f"{shown} が 5 MB を超える")
     try:
-        data = json.loads(p.read_bytes().decode("utf-8-sig"))
+        data = json.loads(p.read_bytes().decode("utf-8-sig"), object_pairs_hook=pairs if unique_keys else None)
         json.dumps(data, ensure_ascii=False).encode("utf-8")  # 孤立サロゲートなど、書く段で落ちる文字を読む段で止める
     except (UnicodeError, ValueError, RecursionError) as x:
         raise InputError("json", f"{shown} を JSON として読めない・書けない文字がある（{type(x).__name__}）")
     if not isinstance(data, dict):
         raise InputError("json", f"{shown} の最上位が object でない")
     return data
+
+
+def _quoted(v):
+    return json.dumps(v, ensure_ascii=False)[:120]
 
 
 def replace_file(src, dst):
@@ -1222,6 +1301,76 @@ def _inside(site_dir, rel, label):
     if not (r == b or r.startswith(b.rstrip(os.sep) + os.sep)):
         raise InputError("path", f"{label} が site.json のディレクトリの外を指す（{name}）")
     return target
+
+
+def _repo_root(site_dir):
+    """site.json から親へ辿って最初に .git（directory か、worktree のファイル）がある所。無ければ 1 つ上。"""
+    here = Path(site_dir).resolve()
+    return next((d for d in (here, *here.parents) if (d / ".git").exists()), here.parent)
+
+
+COVERAGE_NEEDS = {"reflected": ("docs",), "pending": ("docs", "issue"), "agent-doc": ("docs", "reason"), "exempt": ("reason",)}
+
+
+def read_coverage(site_dir, source):
+    """実装と説明の文書の対応表（doc-coverage/v1）を読み、形を確かめて entries を返す。外れたら InputError。"""
+    label = "doc_coverage の source"
+
+    def bad(why):
+        raise InputError("coverage", f"{label} {why}")
+
+    if not source:
+        bad("が空")
+    name = _quoted(source.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1])  # 値の全部は出さず、ファイル名だけを出す
+    if is_abs_like(source) or "\\" in source:
+        bad(f"は site.json からの / 区切りの相対 path にする（{name}）")
+    if not source.endswith(".json"):
+        bad(f"の拡張子は .json にする（{name}）")
+    try:
+        root, real = _repo_root(site_dir), (Path(site_dir) / source).resolve()
+        if os.path.normcase(str(root)) not in [os.path.normcase(str(d)) for d in real.parents]:
+            bad(f"が repo の外を指す（{name}）")
+        data = load_json(real, f"{label}（{name}）", unique_keys=True)
+    except (OSError, RuntimeError, ValueError) as x:
+        bad(f"を読めない（{type(x).__name__}、{name}）")
+    if data.get("schema") != "doc-coverage/v1":
+        bad("の schema が doc-coverage/v1 でない")
+    entries = data.get("entries")
+    if not isinstance(entries, dict):
+        bad("の entries が object でない")
+    text = lambda v: isinstance(v, str) and v != ""  # noqa: E731
+    for key, it in entries.items():
+        at = f"の entries[{_quoted(key)}]"
+        if not key:
+            bad(f"{at} のキーが空")
+        if not isinstance(it, dict):
+            bad(f"{at} が object でない")
+        st = it.get("status")
+        if not (isinstance(st, str) and st in COVERAGE_NEEDS):
+            bad(f"{at} の status は {'・'.join(COVERAGE_NEEDS)} のどれか")
+        if "docs" in it and not (isinstance(it["docs"], list) and all(text(d) for d in it["docs"])):
+            bad(f"{at} の docs は空でない文字列の配列")
+        for k in ("reason", "issue"):
+            if k in it and not text(it[k]):
+                bad(f"{at} の {k} は空でない文字列")
+        have = [k for k in COVERAGE_NEEDS[st] if it.get(k)]
+        if not have or (st != "pending" and len(have) < len(COVERAGE_NEEDS[st])):
+            bad(f"{at} は {st} なので {(' か ' if st == 'pending' else ' と ').join(COVERAGE_NEEDS[st])} が要る")
+        if "verified" in it and not (isinstance(it["verified"], list) and all(
+                isinstance(v, dict) and _valid_date(v.get("date")) for v in it["verified"])):
+            bad(f"{at} の verified は、暦にある日付 date を持つ object の配列")
+    return entries
+
+
+def _read_coverages(page, ctx, site_dir, rep):
+    """page の doc_coverage の block が指す対応表を、source ごとに 1 回読んで ctx に置く。"""
+    ctx["coverage"] = {}
+    secs = page["sections"] + [s for x in page.get("extra_tabs") or [] for s in x["sections"]]
+    for src in dict.fromkeys(b["source"] for _, b in _iter_blocks(secs) if b["type"] == "doc_coverage"):
+        try:
+            ctx["coverage"][src] = read_coverage(site_dir, src)
+        except InputError as x:
+            rep.err(ctx["where"], "DP-36", str(x))
 
 
 def _set_sanitize(site_dir):
@@ -1267,7 +1416,7 @@ def _list(v):
     return v if isinstance(v, list) else []
 
 
-def run_checks(site, pages):
+def run_checks(site, pages, site_dir):
     rep = validate_site(site)
     site_ok = not rep.errors
     site_items = _check_glossary_items(site.get("glossary") if "glossary" in site else [], "site.json", rep) if site_ok else []
@@ -1293,6 +1442,8 @@ def run_checks(site, pages):
             rep.err(shown, "形", f"page の id が他のページと重なる: {pid}")
         ids.add(pid)
         ctxs.append(ctx)
+        if ctx.get("shape_ok"):
+            _read_coverages(page, ctx, site_dir, rep)
         for g in _list(page.get("glossary")) if ctx.get("shape_ok") else []:
             if isinstance(g, dict) and isinstance(g.get("term"), str):
                 by_key.setdefault(term_key(g["term"]), []).append((shown, g))
@@ -1312,12 +1463,17 @@ def build_outputs(site, site_dir, out_dir, pages, ctxs, site_items):
     site_anchor = {g["term"]: anchor_of(g["term"]) for g in site_items}
     outputs = []
     plist = [pg for _, _, pg in pages]
+    page_index = {}
+    for _, p, pg in pages:
+        secs = pg["sections"] + [s for x in pg.get("extra_tabs") or [] for s in x["sections"]]
+        page_index[os.path.normcase(str(Path(p).resolve()))] = {"id": pg["id"], "title": pg["title"], "sections": {s["id"]: s["heading"] for s in secs}}
+    repo_root = str(_repo_root(site_dir))
     for (shown, _p, page), ctx in zip(pages, ctxs):
         terms = {g["term"]: "#" + anchor_of(g["term"]) for g in page["glossary"]}
         for t, a in site_anchor.items():
             terms.setdefault(t, "index.html#" + a)
         ctx.update({"terms": sorted(terms.items(), key=lambda x: -len(x[0])), "site_dir": site_dir, "out_dir": out_dir,
-                    "page_rel": shown, "date": site["date"], "site_title": site["title"]})
+                    "page_rel": shown, "date": site["date"], "site_title": site["title"], "page_index": page_index, "repo_root": repo_root})
         outputs.append((f"{page['id']}.html", render_page(page, ctx)))
     ictx = {"terms": [], "site_dir": site_dir, "out_dir": out_dir}
     outputs.append(("index.html", render_index(site, plist, ictx)))
@@ -1341,7 +1497,7 @@ def _print_report(rep, strict=False):
 
 def cmd_check(a):
     site, site_dir, out_dir, pages = load_site(a.site)
-    rep, _, _ = run_checks(site, pages)
+    rep, _, _ = run_checks(site, pages, site_dir)
     return _print_report(rep, a.strict)
 
 
@@ -1355,7 +1511,7 @@ def _stale(out_dir, names):
 
 def cmd_render(a):
     site, site_dir, out_dir, pages = load_site(a.site)
-    rep, ctxs, site_items = run_checks(site, pages)
+    rep, ctxs, site_items = run_checks(site, pages, site_dir)
     if rep.errors:
         return _print_report(rep)
     names = [f"{pg['id']}.html" for _, _, pg in pages] + ["index.html"]
@@ -1396,7 +1552,7 @@ def cmd_render(a):
 
 def cmd_verify(a):
     site, site_dir, out_dir, pages = load_site(a.site)
-    rep, ctxs, site_items = run_checks(site, pages)
+    rep, ctxs, site_items = run_checks(site, pages, site_dir)
     if rep.errors:
         return _print_report(rep)
     outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items)
@@ -1585,7 +1741,7 @@ def format_candidates(cands):
 
 def cmd_inventory(a):
     site, site_dir, out_dir, pages = load_site(a.site)
-    rep, _, _ = run_checks(site, pages)
+    rep, _, _ = run_checks(site, pages, site_dir)
     if rep.errors:
         return _print_report(rep)
     inv = site.get("inventory")

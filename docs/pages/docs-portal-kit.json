@@ -27,7 +27,7 @@
         },
         {
           "type": "p",
-          "html": "docs を「入口の index.html ＋ タブで切り替える 1 ページ ＋ 初学者向けの用語解説」の形で作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う skill は <code>docs-portal-html</code> です。"
+          "html": "docs を「入口の index.html ＋ タブで切り替える 1 ページ ＋ 初学者向けの用語解説」の形で作るための手引きです。この文書だけで、仕組み・運用の流れ・他のプロジェクトへの入れ方が分かるように書いています。使う skill は <code>docs-portal-html</code> です。実装と説明の文書の対応表（<code>doc-coverage/v1</code> の形の <code>JSON</code>）を持つプロジェクトでは、説明済み・未説明の一覧を表から自動で作るブロック <code>doc_coverage</code> も使えます。"
         },
         {
           "type": "p",
@@ -97,7 +97,7 @@
         },
         {
           "type": "p",
-          "html": "形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-35</code>）の正本は同じ skill の <code>criteria/portal-pattern.json</code> です。"
+          "html": "形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-36</code>）の正本は同じ skill の <code>criteria/portal-pattern.json</code> です。"
         }
       ]
     },

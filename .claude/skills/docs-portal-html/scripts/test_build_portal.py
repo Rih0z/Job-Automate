@@ -16,6 +16,7 @@ import tempfile
 import unicodedata
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from html import unescape
 from pathlib import Path
 from unittest import mock
 
@@ -2014,6 +2015,398 @@ class InventoryTests(GroupedBase):
     def test_pattern_json_has_dp34_dp35(self):  # T143
         ids = {r["id"] for r in json.loads(PATTERN.read_text(encoding="utf-8"))["requirements"]}
         self.assertTrue({"DP-34", "DP-35"} <= ids)
+
+
+# ======================= doc_coverage（CR-187 の B3。V01〜V12） =======================
+GOOD_DATE = [{"date": "2026-12-18", "commit_scope": "a", "why": "b"}]
+
+
+def plain(inner):
+    return unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+
+
+def blocks_of(html):
+    """見出し・段落・箇条書き・表を、出た順の (タグ, 中身) にする。"""
+    return re.findall(r"<(h3|p|ul|table)(?: [^>]*)?>(.*?)</\1>", html, re.S)
+
+
+def part(html, heading):
+    """heading で始まる見出しの (全文, 次の見出しまでの block)。"""
+    bl = blocks_of(html)
+    at = [i for i, (t, x) in enumerate(bl) if t == "h3" and plain(x).startswith(heading)]
+    if len(at) != 1:
+        raise AssertionError(f"見出し {heading} が {len(at)} 個")
+    rest = bl[at[0] + 1:]
+    end = next((i for i, (t, _) in enumerate(rest) if t == "h3"), len(rest))
+    return plain(bl[at[0]][1]), rest[:end]
+
+
+def rows_of(table):
+    return [re.findall(r"<td>(.*?)</td>", r, re.S) for r in re.findall(r"<tr>(.*?)</tr>", table, re.S)][1:]
+
+
+def items_of(ul):
+    return [plain(x) for x in re.findall(r"<li>(.*?)</li>", ul, re.S)]
+
+
+PENDING, REFLECTED = "まだ説明していない実装", "説明済みの実装"
+AGENT, EXEMPT = "エージェント向けの文書で説明している実装", "説明しないと決めた実装"
+
+
+class CoverageTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.n = 0
+
+    def guide(self):
+        return {"id": "guide", "title": "歩き方", "status": "final", "summary": {"text": "歩き方をまとめる。"},
+                "sections": [{"id": "add", "heading": "足す時", "blocks": [{"type": "p", "html": "足す。"}]}],
+                "extra_tabs": [{"id": "more", "label": "補足", "sections": [
+                    {"id": "deep", "heading": "詳しい話", "blocks": [{"type": "p", "html": "話す。"}]}]}],
+                "glossary": [{"term": "台帳", "explanation": "課題を並べた表。", "level": "basic"}]}
+
+    def kit(self):
+        return {"id": "kit", "title": "手引き", "status": "final", "summary": {"text": "手引きをまとめる。"},
+                "sections": [{"id": "s0", "heading": "初め", "blocks": [{"type": "p", "html": "始める。"}]}], "glossary": []}
+
+    def status(self, block):
+        return {"id": "status", "title": "一覧", "status": "final", "summary": {"text": "一覧を出す。"},
+                "sections": [{"id": "list", "heading": "対応", "blocks": [block]}],
+                "glossary": [{"term": "台帳", "explanation": "課題を並べた表。", "level": "basic"}]}
+
+    def table(self, entries):
+        return {"schema": "doc-coverage/v1", "kinds": [], "entries": entries}
+
+    def repo(self, cov, source="../.claude/doc-coverage.json", out=".", pages=None, block=None, git="dir", docs="docs"):
+        """repo/.claude/doc-coverage.json と repo/<docs>/site.json を新しい directory に作り、site.json の場所を返す。"""
+        self.n += 1
+        root = self.outer / f"r{self.n}" / "repo"
+        sd = root / docs
+        (sd / "pages").mkdir(parents=True)
+        (root / ".claude").mkdir()
+        if git == "dir":
+            (root / ".git").mkdir()
+        elif git == "file":
+            wtext(root / ".git", "gitdir: ../x\n")
+        raw = cov if isinstance(cov, (bytes, type(None))) else (cov if isinstance(cov, str) else json.dumps(cov, ensure_ascii=False)).encode("utf-8")
+        if raw is not None:
+            (root / ".claude" / "doc-coverage.json").write_bytes(raw)
+        block = {"type": "doc_coverage", "source": source} if block is None else block
+        pages = [self.guide(), self.kit(), self.status(block)] if pages is None else pages
+        for pg in pages:
+            wtext(sd / "pages" / f"{pg['id']}.json", json.dumps(pg, ensure_ascii=False))
+        wtext(sd / "site.json", json.dumps({
+            "title": "見本", "date": "2026-12-19", "output_dir": out, "pages": [f"pages/{pg['id']}.json" for pg in pages],
+            "inventory": {"roots": ["pages"], "stale_days": 90}}, ensure_ascii=False))
+        return sd / "site.json"
+
+    def html(self, sp, out=".", page="status"):
+        rc, o, e = self.run_cli("render", sp)
+        self.assertEqual(rc, 0, o + e)
+        return self.read(sp.parent / out / f"{page}.html")
+
+    def counts(self, html):
+        first = next(x for t, x in blocks_of(html) if t == "table")
+        return [(plain(r[0]), plain(r[-1])) for r in rows_of(first)]
+
+    def assert_counts(self, html, reflected, pending, agent, exempt):
+        want = [("説明済み", "reflected", reflected), ("まだ説明していない", "pending", pending), ("エージェント向けの文書で説明", "agent-doc", agent),
+                ("説明しないと決めた", "exempt", exempt), ("合計", "", reflected + pending + agent + exempt)]
+        got = self.counts(html)
+        self.assertEqual(len(got), 5, got)
+        for (name, n), (label, code, count) in zip(got, want):
+            self.assertIn(label, name)
+            self.assertIn(code, name)
+            self.assertEqual(n, str(count), name)
+
+    def assert_refused(self, sp, why, out="."):
+        """check と render が 1 で終わり、DP-36 が 1 行だけ出て、HTML を書かない。出力を返す。"""
+        rc, o, e = self.run_cli("check", sp)
+        self.assertEqual(rc, 1, o + e)
+        lines = [x for x in o.splitlines() if " DP-36 " in x]
+        self.assertEqual(len(lines), 1, o + e)
+        where, text = lines[0].split(" DP-36 ", 1)
+        self.assertIn("pages/status.json", where)
+        self.assertTrue(text.startswith("doc_coverage の source"), text)
+        self.assertIn(why, text)
+        rc, o2, e2 = self.run_cli("render", sp)
+        self.assertEqual(rc, 1, o2 + e2)
+        self.assertEqual(list((sp.parent / out).glob("*.html")), [])
+        return o + e + o2 + e2
+
+    def assert_no_path(self, text):
+        for form in {str(self.outer), self.outer.as_posix(), str(self.outer.resolve()), self.outer.resolve().as_posix(), self.outer.name}:
+            self.assertNotIn(form.lower(), text.lower())
+
+    GOOD = {"tools/a.py": {"status": "reflected", "docs": ["docs/pages/guide.json#add"]}}
+
+    def test_V01_counts_and_order(self):
+        sp = self.repo(self.table({
+            "tools/z.py": {"status": "pending", "docs": ["docs/pages/kit.json"]},
+            "tools/y.py": {"status": "pending", "docs": ["docs/pages/kit.json", "docs/pages/guide.json"], "later": {"x": 1}},
+            "tools/x.py": {"status": "pending", "docs": ["docs/pages/zoo.json"]},
+            "tools/w.py": {"status": "pending", "docs": ["docs/pages/guide.json"]},
+            "tools/v.py": {"status": "pending", "issue": "CR-9"},
+            "tools/v3.py": {"status": "pending", "issue": "CR-8"},
+            "tools/v2.py": {"status": "pending", "issue": "CR-7"},
+            "tools/u.py": {"status": "reflected", "docs": ["docs/pages/guide.json#add"]},
+            "tools/t.py": {"status": "reflected", "docs": ["docs/pages/kit.json#s0"]},
+            "tools/s.py": {"status": "agent-doc", "docs": ["skills/s.md"], "reason": "中の部品"},
+            "tools/q.py": {"status": "agent-doc", "docs": ["skills/q.md", "skills/q2.md"], "reason": "下請け"},
+            "tools/r.py": {"status": "exempt", "reason": "見本"},
+            "tools/p.py": {"status": "exempt", "reason": "練習"},
+        }))
+        html = self.html(sp)
+        self.assert_counts(html, 2, 7, 2, 2)
+        heads = [plain(x) for t, x in blocks_of(html) if t == "h3"]
+        at = [next(i for i, h in enumerate(heads) if h.startswith(want)) for want in (PENDING, REFLECTED, AGENT, EXEMPT)]
+        self.assertEqual(at, sorted(at))
+        self.assertEqual([[plain(c) for c in re.findall(r"<th>(.*?)</th>", x, re.S)] for t, x in blocks_of(html) if t == "table"],
+                         [["状態", "意味", "件数"], ["実装", "説明している所"], ["実装", "文書", "理由"], ["実装", "理由"]])
+        texts = [plain(x) for _, x in blocks_of(html)]
+        verified = next(i for i, x in enumerate(texts) if "（verified）" in x)
+        self.assertLess([t for t, _ in blocks_of(html)].index("table"), texts.index(heads[at[0]]))  # 件数の表が先頭
+        self.assertLess(texts.index(heads[at[-1]]), verified)  # 確かめた記録の段落が最後
+        head, bl = part(html, PENDING)
+        self.assertIn("（7 件）", head)
+        self.assertEqual([t for t, _ in bl], ["p", "ul"] * 4)
+        names = [plain(x) for t, x in bl if t == "p"]
+        for name, title, n in zip(names, ("手引き", "歩き方", "docs/pages/zoo.json", "置き場が未定"), (2, 1, 1, 3)):
+            self.assertIn(title, name)
+            self.assertIn(f"{n} 件", name)
+        lists = [items_of(x) for t, x in bl if t == "ul"]
+        self.assertEqual(lists[:3], [["tools/y.py", "tools/z.py"], ["tools/w.py"], ["tools/x.py"]])
+        self.assertEqual(len(lists[3]), 3)
+        for text, path, issue in zip(lists[3], ("tools/v.py", "tools/v2.py", "tools/v3.py"), ("CR-9", "CR-7", "CR-8")):
+            self.assertTrue(text.startswith(path), text)
+            self.assertIn(issue, text)
+        for heading, n, first in ((REFLECTED, 2, ["tools/t.py", "tools/u.py"]), (AGENT, 2, ["tools/q.py", "tools/s.py"]), (EXEMPT, 2, ["tools/p.py", "tools/r.py"])):
+            head, bl = part(html, heading)
+            self.assertIn(f"（{n} 件）", head)
+            self.assertEqual([plain(r[0]) for r in rows_of(bl[0][1])], first)
+        q, row = rows_of(part(html, AGENT)[1][0][1])
+        self.assertEqual([plain(c) for c in row[1:]], ["skills/s.md", "中の部品"])
+        self.assertEqual(re.findall(r"<code>(.*?)</code>", q[1]), ["skills/q.md", "skills/q2.md"])
+        self.assertEqual([plain(r[1]) for r in rows_of(part(html, EXEMPT)[1][0][1])], ["練習", "見本"])
+
+    def test_V02_links(self):
+        cov = self.table({
+            "tools/a.py": {"status": "reflected", "docs": ["docs/pages/guide.json#add", "docs/pages/guide.json#deep"]},
+            "tools/b.py": {"status": "reflected", "docs": ["docs/pages/guide.json#none"]},
+            "tools/c.py": {"status": "reflected", "docs": ["docs/pages/zoo.json#s1"]}})
+        block = {"type": "doc_coverage", "source": "../.claude/doc-coverage.json"}
+        page = self.status(block)
+        page["extra_tabs"] = [{"id": "again", "label": "もう一度", "sections": [{"id": "list2", "heading": "対応 2", "blocks": [
+            dict(block, source="../.claude/./doc-coverage.json")]}]}]  # 本文と別の書き方にして、タブの側も読むことを確かめる
+        for out in (".", "out"):
+            html = self.html(self.repo(cov, out=out, pages=[self.guide(), self.kit(), page]), out)
+            body, again = html.split('id="tab-x-again"', 1)
+            for where, text in (("本文", body), ("任意のタブ", again)):
+                with self.subTest(out=out, where=where):
+                    a, b, c = rows_of(part(text, REFLECTED)[1][0][1])
+                    links = re.findall(r'<a href="([^"]*)">(.*?)</a>', a[1], re.S)
+                    self.assertEqual([h for h, _ in links], ["guide.html#sec-add", "guide.html#sec-deep"])
+                    for (_, x), heading in zip(links, ("足す時", "詳しい話")):
+                        self.assertIn("歩き方", x)
+                        self.assertIn(heading, x)
+                    for cell, value in ((b[1], "docs/pages/guide.json#none"), (c[1], "docs/pages/zoo.json#s1")):
+                        self.assertNotIn("<a", cell)
+                        self.assertIn(f"<code>{value}</code>", cell)
+
+    def test_V03_change_is_seen(self):
+        sp = self.repo(self.table({"tools/a.py": {"status": "pending", "docs": ["docs/pages/guide.json"]}}))
+        self.assert_counts(self.html(sp), 0, 1, 0, 0)
+        self.assertEqual(self.run_cli("verify", sp)[0], 0)
+        wtext(sp.parent.parent / ".claude" / "doc-coverage.json", json.dumps(self.table(self.GOOD)))
+        rc, o, _ = self.run_cli("verify", sp)
+        self.assertEqual(rc, 1)
+        bad = [x for x in o.splitlines() if "DP-31" in x]
+        self.assertEqual(len(bad), 1, o)
+        self.assertIn("status.html", bad[0])
+        html = self.html(sp)
+        self.assert_counts(html, 1, 0, 0, 0)
+        self.assertEqual(plain(rows_of(part(html, REFLECTED)[1][0][1])[0][0]), "tools/a.py")
+        self.assertEqual(self.run_cli("verify", sp)[0], 0)
+
+    def test_V04_other_pages_unchanged(self):
+        a, b = self.repo(self.table(self.GOOD)), self.repo(None, pages=[self.guide(), self.kit()])
+        for page in ("guide", "kit"):
+            self.assertEqual(self.html(a, page=page), self.html(b, page=page))
+
+    def source_cases(self):
+        """(場面, site.json, 理由の文)。無い物のほかは、正しい中身の対応表を指す。"""
+        good = self.table(self.GOOD)
+        yield "missing", self.repo(None), "無い"
+        yield "empty", self.repo(good, source=""), "空"
+        sp = self.repo(good)
+        absolute = (sp.parent.parent / ".claude" / "doc-coverage.json").as_posix()
+        for name, src in (("absolute", absolute), ("root", "/" + absolute.split(":", 1)[-1].lstrip("/")),
+                          ("slashes", "//" + absolute.split(":", 1)[-1].lstrip("/")), ("drive", "C:/x/doc-coverage.json"),
+                          ("backslash", "..\\.claude\\doc-coverage.json")):
+            yield name, self.repo(good, source=src), "相対"
+        sp = self.repo(good, source="../.claude/doc-coverage.txt")
+        shutil.copy(sp.parent.parent / ".claude" / "doc-coverage.json", sp.parent.parent / ".claude" / "doc-coverage.txt")
+        yield "extension", sp, "拡張子"
+        sp = self.repo(good, source="../../other.json")
+        shutil.copy(sp.parent.parent / ".claude" / "doc-coverage.json", sp.parent.parent.parent / "other.json")
+        yield "outside", sp, "repo の外"
+        sp = self.repo(good, source="../.claude/dir.json")
+        (sp.parent.parent / ".claude" / "dir.json").mkdir()
+        yield "directory", sp, "読めない"
+
+    def test_V05_bad_source(self):
+        for name, sp, why in self.source_cases():
+            with self.subTest(case=name):
+                self.assert_refused(sp, why)
+        for target, err in (("read_bytes", lambda p: PermissionError(13, "denied", str(p))),
+                            ("resolve", lambda p: RuntimeError(f"Symlink loop from {str(p)!r}"))):  # 実物と同じく、文に絶対パスを持つ
+            real = getattr(Path, target)
+
+            def fake(p, *a, **k):
+                if p.name == "doc-coverage.json":
+                    raise err(p)
+                return real(p, *a, **k)
+            with self.subTest(case=target), mock.patch.object(Path, target, fake):
+                text = self.assert_refused(self.repo(self.table(self.GOOD)), type(err(Path("x"))).__name__)
+                self.assert_no_path(text)
+                self.assertNotIn("denied", text)
+                self.assertNotIn("Symlink loop", text)
+        sp = self.repo(None)
+        with self.subTest(case="verify"):
+            rc, o, _ = self.run_cli("verify", sp)
+            self.assertEqual((rc, o.count(" DP-36 ")), (1, 1), o)
+        with self.subTest(case="inventory"):
+            rc, o, _ = self.run_cli("inventory", sp)
+            self.assertEqual((rc, o.count(" DP-36 "), o.splitlines()[-1].startswith("ERROR 1")), (1, 1, True), o)
+        with self.subTest(case="stamp"):
+            rc, o, e = self.run_cli("stamp", sp, "--page", "guide", "--term", "台帳", "--by", "確認者 A", "--at", "2026-12-19", "--evidence", "r.md")
+            self.assertEqual(rc, 0, o + e)
+        for name, block in (("no-source", {"type": "doc_coverage"}), ("number", {"type": "doc_coverage", "source": 5})):
+            with self.subTest(case=name):
+                rc, o, _ = self.run_cli("check", self.repo(self.table(self.GOOD), block=block))
+                self.assertEqual((rc, " DP-36 " in o), (1, False), o)
+                self.assertTrue(any(" 形 " in x and "source" in x for x in o.splitlines()), o)
+
+    def table_cases(self):
+        """(場面, 対応表の中身, 理由の文)。正しい表の 1 か所だけを壊す。"""
+        good = json.dumps(self.table(self.GOOD))
+        yield "too-big", good + " " * (5 * 1024 * 1024), "5 MB"
+        yield "not-json", good[:-1], "JSON"
+        yield "not-utf8", good.replace("tools/a.py", "tools/あ.py").encode("cp932"), "JSON"
+        yield "top-array", "[" + good + "]", "object"
+        item = '{"status": "reflected", "docs": ["docs/pages/guide.json#add"]}'
+        self.assertEqual(good.count(item), 1)
+        yield "twice-entry", good.replace('"tools/a.py": ' + item, f'"tools/a.py": {item}, "tools/a.py": {item}'), "キー"
+        yield "twice-field", good.replace('"status": "reflected"', '"status": "pending", "status": "reflected"'), "キー"
+        yield "twice-top", good.replace('"kinds": []', '"kinds": [], "kinds": []'), "キー"
+        yield "schema", good.replace("/v1", "/v2"), "schema"
+        yield "entries-array", self.table([]), "entries"
+        yield "empty-key", self.table({"": self.GOOD["tools/a.py"]}), "キー"
+        ok = {"docs": ["docs/pages/guide.json#add"], "reason": "r", "issue": "CR-9"}
+        for name, entry, why in (
+                ("entry-string", "x", "object"), ("no-status", dict(ok), "status"), ("unknown-status", dict(ok, status="done"), "status"),
+                ("status-list", dict(ok, status=["reflected"]), "status"),
+                ("docs-string", dict(ok, status="pending", docs="docs/pages/guide.json"), "docs"),
+                ("docs-number", dict(ok, status="pending", docs=["a", 5]), "docs"), ("docs-blank", dict(ok, status="pending", docs=["a", ""]), "docs"),
+                ("reason-number", dict(ok, status="pending", reason=5), "reason"), ("reason-blank", dict(ok, status="pending", reason=""), "reason"),
+                ("issue-number", dict(ok, status="reflected", issue=5), "issue"), ("issue-blank", dict(ok, status="reflected", issue=""), "issue"),
+                ("need-reflected", {"status": "reflected", "docs": [], "issue": "CR-9", "reason": "r"}, "docs"),
+                ("need-pending", {"status": "pending", "reason": "r"}, "docs"),
+                ("need-agent-docs", {"status": "agent-doc", "reason": "r"}, "docs"), ("need-agent-reason", {"status": "agent-doc", "docs": ["a"]}, "reason"),
+                ("need-exempt", {"status": "exempt", "docs": ["a"]}, "reason"),
+                ("verified-object", dict(ok, status="reflected", verified={"date": "2026-12-18"}), "verified"),
+                ("verified-empty-object", dict(ok, status="reflected", verified={}), "verified"),
+                ("verified-item", dict(ok, status="reflected", verified=["2026-12-18"]), "verified"),
+                ("verified-no-date", dict(ok, status="reflected", verified=[{"why": "x"}]), "verified"),
+                ("verified-unreal", dict(ok, status="reflected", verified=[{"date": "2026-02-30"}]), "verified")):
+            yield name, self.table({"tools/a.py": entry}), why
+
+    def test_V06_bad_table(self):
+        for name, cov, why in self.table_cases():
+            with self.subTest(case=name):
+                self.assert_refused(self.repo(cov), why)
+
+    def need_no_outer_git(self, kw):
+        if "git" in kw and kw["git"] is None and any((p / ".git").exists() for p in self.outer.resolve().parents):
+            self.skipTest("一時の directory の親に .git があるので、.git の無い場面を作れない")
+
+    def test_V07_repo_boundary(self):
+        good = self.table(self.GOOD)
+        for name, kw in (("dir", {}), ("file", {"git": "file", "docs": "a/docs", "source": "../../.claude/doc-coverage.json"}), ("two-up", {"docs": "a/docs", "source": "../../.claude/doc-coverage.json"}),
+                         ("no-git", {"git": None})):
+            with self.subTest(case=name):
+                self.need_no_outer_git(kw)
+                self.assert_counts(self.html(self.repo(good, **kw)), 1, 0, 0, 0)
+        with self.subTest(case="no-git-two-up"):
+            self.need_no_outer_git({"git": None})
+            self.assert_refused(self.repo(good, git=None, docs="a/docs", source="../../.claude/doc-coverage.json"), "repo の外")
+        with self.subTest(case="inner-git"):
+            sp = self.repo(good)
+            (sp.parent / ".git").mkdir()
+            self.assert_refused(sp, "repo の外")
+
+    def test_V08_link_to_outside(self):
+        sp = self.repo(None)
+        other = sp.parent.parent.parent / "other.json"
+        wtext(other, json.dumps(self.table(self.GOOD)))
+        try:
+            os.symlink(other, sp.parent.parent / ".claude" / "doc-coverage.json")
+        except (OSError, NotImplementedError) as x:
+            self.skipTest(f"この端末では symlink を作れない（{type(x).__name__}）")
+        self.assert_refused(sp, "repo の外")
+
+    def test_V09_escape(self):
+        x = '<script>"&'
+        guide = self.guide()
+        guide["title"] = "題" + x
+        guide["sections"][0]["heading"] = "節" + x
+        html = self.html(self.repo(self.table({
+            "p1" + x: {"status": "reflected", "docs": ["docs/pages/guide.json#add"]},
+            "p2" + x: {"status": "reflected", "docs": ["docB" + x]},
+            "p3" + x: {"status": "pending", "issue": "CR7" + x},
+            "p4" + x: {"status": "pending", "docs": ["docD" + x]},
+            "p5" + x: {"status": "agent-doc", "docs": ["docE" + x], "reason": "理由 XYZ 台帳" + x},
+            "p6" + x: {"status": "exempt", "reason": "見本" + x}}),
+            pages=[guide, self.kit(), self.status({"type": "doc_coverage", "source": "../.claude/doc-coverage.json"})]))
+        self.assertEqual(html.split("<body>", 1)[1].count("<script>"), 1)  # 雛形の 1 つだけ
+        a, b = rows_of(part(html, REFLECTED)[1][0][1])  # タグを除いて戻した文が元の値と同じ = エスケープされ、捨てられてもいない
+        self.assertEqual((plain(a[0]), plain(b[0]), plain(b[1])), ("p1" + x, "p2" + x, "docB" + x))
+        self.assertIn("題" + x, plain(a[1]))
+        self.assertIn("節" + x, plain(a[1]))
+        bl = part(html, PENDING)[1]
+        self.assertIn("docD" + x, plain(bl[0][1]))
+        self.assertEqual(items_of(bl[1][1]), ["p4" + x])
+        self.assertIn("p3" + x, items_of(bl[3][1])[0])
+        self.assertIn("CR7" + x, items_of(bl[3][1])[0])
+        agent = rows_of(part(html, AGENT)[1][0][1])[0]
+        self.assertEqual([plain(c) for c in agent], ["p5" + x, "docE" + x, "理由 XYZ 台帳" + x])
+        self.assertRegex(agent[2], r'<a href="#g-[0-9a-f]+">台帳</a>')
+        self.assertEqual([plain(c) for c in rows_of(part(html, EXEMPT)[1][0][1])[0]], ["p6" + x, "見本" + x])
+
+    def test_V10_empty(self):
+        html = self.html(self.repo(self.table({})))
+        self.assert_counts(html, 0, 0, 0, 0)
+        for heading in (PENDING, REFLECTED, AGENT, EXEMPT):
+            head, bl = part(html, heading)
+            self.assertIn("（0 件）", head)
+            self.assertEqual((bl[0][0], plain(bl[0][1])), ("p", "無い。"))
+        self.assertTrue(any(t == "p" and "verified" in plain(x) and "まだ無い" in plain(x) for t, x in blocks_of(html)))
+
+    def test_V11_verified(self):
+        d = lambda *v: [{"date": x} for x in v]  # noqa: E731
+        html = self.html(self.repo(self.table({
+            "a": {"status": "exempt", "reason": "r", "verified": d("2026-12-18", "2026-11-30")},
+            "b": {"status": "exempt", "reason": "r", "verified": d("2026-12-01")}, "c": {"status": "exempt", "reason": "r"}})))
+        line = [plain(x) for t, x in blocks_of(html) if t == "p" and "verified" in plain(x)]
+        self.assertEqual(len(line), 1)
+        self.assertIn("3 件", line[0])
+        self.assertIn("一番古い日付は 2026-11-30", line[0])
+
+    def test_V12_messages_hide_paths(self):
+        cases = [(n, sp, why) for n, sp, why in self.source_cases()] + [(n, self.repo(cov), why) for n, cov, why in self.table_cases()]
+        for name, sp, why in cases:
+            with self.subTest(case=name):
+                self.assert_no_path(self.assert_refused(sp, why))
 
 
 if __name__ == "__main__":

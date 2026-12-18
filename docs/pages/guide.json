@@ -2,7 +2,7 @@
   "id": "guide",
   "title": "docs の歩き方と管理の決まり",
   "status": "review",
-  "reviewed": "2026-12-06",
+  "reviewed": "2026-12-19",
   "group": "start",
   "summary": {
     "text": "このリポジトリの文書を、何をどこで見ればよいかと、文書を足す・直す・片付ける時の決まりをまとめる。入口に載っていない文書は、正式な文書として扱わない。",
@@ -46,6 +46,10 @@
               "skill の索引"
             ],
             [
+              "どの実装が説明済みで、どれがまだか",
+              "実装と説明の文書の対応（分野「決まりと仕組み」）。正本は <code>.claude/doc-coverage.json</code>"
+            ],
+            [
               "スライド・記事・図・docs を作る流れ",
               "分野「作業の手引き（キット）」の 5 つのキット"
             ],
@@ -83,6 +87,10 @@
         {
           "type": "p",
           "html": "一覧や記録（順位表・変更履歴・skill の索引など）に 1 行足す時も、その page.json の表か箇条書きに足して、上の 3〜6 を同じように行う。長期計画の順位表に課題を 1 行足す時は、手で書かずに <code>.claude/skills/_shared/scripts/file_issue.py</code> の <code>add</code> を使う（台帳と表と順位の写しを 1 回で書く。置く位置は長期計画の節「順位の決め方」）。手で直す時は、状態と正本の docs の列にも値を入れ（未着手で docs が無ければ正本の docs は空）、進行中・保留ならその課題のタブも足す（決まりの正本は <code>CLAUDE.md</code> の <code>KH-0016</code>、書き方は長期計画の節「この計画の更新」）。形と一致のずれは <code>commit</code> の前の hook が止める。先に見る時は <code>python .claude/skills/_shared/scripts/file_issue.py check</code> を打つ。生成した <code>HTML</code> は直接直さない。"
+        },
+        {
+          "type": "p",
+          "html": "実装と説明の文書の対応の一覧（<code>docs/impl-docs-status.html</code>）は、render の時に対応表 <code>.claude/doc-coverage.json</code> から作る。対応表、またはページの題名か節の見出しを直したら、render して、変わったこの <code>HTML</code> も同じ commit に入れる。ただし、対応表に自分の物でない未 commit の変更がある時（<code>git diff -- .claude/doc-coverage.json</code> で見る）は入れず、その session に尋ねて任せる。render を忘れた物は commit の前には止まらず、<code>verify</code> がこのページだけを <code>ERROR</code> にする。気づいた人が、同じ条件を確かめて render し、この <code>HTML</code> だけを commit する。"
         }
       ]
     },
@@ -117,7 +125,7 @@
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code> → <code>render docs/site.json</code> の順に行う。render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
             "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる",
             "消す・移すと、それを指す参照が残りやすい。<code>docs/</code> の外も含めて、同じ変更で参照を直す。退避用のディレクトリ（<code>archive/</code>・<code>old/</code> など）には移さず、消した物は git の履歴から読む。commit の前の hook（<code>.claude/hooks/pre-git-doc-hygiene-gate.sh</code>）が、分類の外の文書・退避用のディレクトリ・消した path への参照・この変更で孤立した文書を止める。課題を終えた時と引継ぎの前に <code>python .claude/hooks/doc_hygiene.py check --all</code> で違反を 0 にする（誤検知の直し方は <code>KH-0024</code>）",
-          "hook・skill・skill の scripts を足す・名前を変える・消す時は、実装と説明の文書の対応表 <code>.claude/doc-coverage.json</code> も同じ変更で直す。同じ hook が、表に無い実装と、表で <code>reflected</code>（説明済み）の実装だけを直して反映先のページを直さない変更を止める（直し忘れは <code>check --all</code> では見つからない）。ページを直すか、直さなくてよいと確かめた時は、表のその項目の <code>verified</code> に、日付・対象・何を見てなぜ変えないかを 1 件書く（前の記録は置き換える）。説明がまだ無い実装は <code>pending</code> と課題の番号で登録する"
+            "hook・skill・skill の scripts を足す・名前を変える・消す時は、実装と説明の文書の対応表 <code>.claude/doc-coverage.json</code> も同じ変更で直す。同じ hook が、表に無い実装と、表で <code>reflected</code>（説明済み）の実装だけを直して反映先のページを直さない変更を止める（直し忘れは <code>check --all</code> では見つからない）。ページを直すか、直さなくてよいと確かめた時は、表のその項目の <code>verified</code> に、日付・対象・何を見てなぜ変えないかを 1 件書く（前の記録は置き換える）。説明がまだ無い実装は <code>pending</code> と課題の番号で登録する。対応表を直したら、一覧の <code>HTML</code> も作り直す（条件は「文書を足す時」の最後）"
           ]
         }
       ]
