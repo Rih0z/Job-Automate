@@ -1720,7 +1720,7 @@
       "severity": "Medium",
       "status": "backlog",
       "priority": "P2",
-      "note": "2026-11-25 の review-skill の medium 指摘。部分的に直すと別の箇所と矛盾したため差し戻した。全体で順序を 1 つに決めて揃える。",
+      "note": "2026-11-25 の review-skill の medium 指摘。部分的に直すと別の箇所と矛盾したため差し戻した。全体で順序を 1 つに決めて揃える。 2026-12-18（気づきの記録から。skill レビューの medium、前からある食い違い）: Step 7 が審査する rules・hooks の下書きを作る手順が SKILL.md の Step 8 の節から案内され、Step 7 の前に作ることが参照先を開くまで分からない。書き出す時を決める時に一緒に直す。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-63"
       ],
