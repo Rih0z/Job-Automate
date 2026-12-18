@@ -1,4 +1,4 @@
-"""file_issue.py の試験（設計: CR-190 の計画 rev.5 の M2 と 5 節の F01〜F18）。
+"""file_issue.py の試験（設計: CR-190 の計画 rev.5 の M2 と 5 節の F01〜F18。check は CR-187 の段 B の B4 の K01〜K23 と K12b）。
 
 一時ディレクトリに、作り物の小さな台帳・順位表・票を置いて git の repo にし、main() を同じプロセスで呼ぶ
 （F15・F18 だけは子プロセスで起動する）。実物の台帳と長期計画には触れない。
@@ -11,10 +11,12 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -639,6 +641,418 @@ class SafetyTests(Base):
         for needle in ("CR-10", "3 位", "build_portal.py render docs/site.json",
                        "build_portal.py verify docs/site.json", "commit"):
             self.assertIn(needle, out)
+
+
+def tab(name, docs, state, content, date="2026-01-02"):
+    tid = "issue-" + name.lower()
+    return {"id": tid, "label": name, "sections": [{"id": tid + "-s", "heading": "この課題の要約", "blocks": [
+        {"type": "p", "html": f"正本の docs: {docs}"}, {"type": "p", "html": f"状態: {state}　日付: {date}"},
+        {"type": "p", "html": content}]}]}
+
+
+LINK = '<a href="guide.html">手引き</a>'
+NO_DOCS = "人向けの docs を作らない課題（エージェント向けの文書だけ）"
+GUIDE = "docs/pages/guide.json"
+
+
+def good_plan():
+    """順位 2 は未着手でリンクあり、3 は進行中、4 は進行中の票、5 は保留。"""
+    d = roadmap()
+    rows = d["sections"][1]["blocks"][0]["rows"]
+    rows[1][7] = LINK
+    d["extra_tabs"] = []
+    for i, name, state in ((2, "CR-4", "進行中"), (3, "anthropic-02", "進行中"), (4, "CR-5", "保留")):
+        rows[i][6], rows[i][7] = state, LINK
+        d["extra_tabs"].append(tab(name, LINK, state, rows[i][2]))
+    return d
+
+
+def guide():
+    return {"id": "guide", "sections": [{"id": "keep", "heading": "h", "blocks": []}]}
+
+
+class CheckTests(Base):
+    """check（CR-187 の段 B の B4。設計: 長期計画の形の検査）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write(good_plan())
+        self.path(GUIDE).write_bytes(dump(guide()))
+        self.stage()
+        git(self.root, "commit", "-q", "-m", "good")
+
+    def write(self, plan):
+        self.path(ROADMAP).write_bytes(dump(plan))
+
+    def stage(self):
+        git(self.root, "add", "-A")
+
+    def check(self, *args):
+        code = self.run_main("check", *args)
+        self.assertNotIn("Traceback", self.out + self.err)
+        return code, sorted(set(re.findall(r"^VIOLATION (P[0-9]) ", self.out, re.M)))
+
+    def both(self, want_code, want_rules):
+        """作業ツリーと index の両方で、終了コードと規則が同じになる。"""
+        self.stage()
+        for args in ((), ("--staged",)):
+            self.assertEqual(self.check(*args), (want_code, want_rules), (args, self.out, self.err))
+            n = len(re.findall(r"(?m)^VIOLATION ", self.out))
+            self.assertRegex(self.out, rf"(?m)^SUMMARY violations={n} reports=[0-9]+$")
+
+    def reset(self):
+        git(self.root, "reset", "-q", "--hard")
+
+    def plans(self, rules, cases, code=1, names=None):
+        """正しい計画から 1 か所だけを変えた場面を順に見る。names は、誤りの行に出るはずの課題。"""
+        for name, change in cases.items():
+            with self.subTest(case=name):
+                self.reset()
+                d = good_plan()
+                rows = d["sections"][1]["blocks"][0]["rows"]
+                change(d, rows, d["extra_tabs"])
+                self.write(d)
+                self.both(code, rules)
+                if name in (names or {}):
+                    self.assertRegex(self.out, rf"(?m)^VIOLATION .*{names[name]}(?![0-9])")
+
+    def test_K01_good_tree_passes(self):
+        self.both(0, [])
+        self.assertIn("SUMMARY violations=0 reports=0", self.out)
+
+    def test_K02_unreadable_files_are_p1(self):
+        def body(rel):
+            return self.path(rel).read_bytes()
+        cases = {
+            "conflict": lambda b: b"<<<<<<< HEAD\n" + b + b"=======\n>>>>>>> x\n",
+            "cut": lambda b: b[:len(b) // 2], "not-utf8": lambda b: b.replace(b"CR-2", b"\xff\xfe"),
+            "mixed-newlines": lambda b: b.replace(b"\n", b"\r\n", 1),
+            "indent": lambda b: json.dumps(json.loads(b), ensure_ascii=False, indent=1).encode("utf-8"),
+            "deep": lambda b: b"[" * 100000 + b"]" * 100000, "missing": None}
+        for rel in (ROADMAP, LEDGER):
+            for name, change in cases.items():
+                with self.subTest(file=rel, case=name):
+                    self.reset()
+                    if change:
+                        self.path(rel).write_bytes(change(body(rel)))
+                    else:
+                        self.path(rel).unlink()
+                    self.both(1, ["P1"])
+                    self.assertIn(f"VIOLATION P1 {rel}: ", self.out)
+        with self.subTest(case="both-broken"):  # 壊れたファイルごとに 1 行
+            self.reset()
+            for rel in (ROADMAP, LEDGER):
+                self.path(rel).write_bytes(b"{")
+            self.both(1, ["P1"])
+            for rel in (ROADMAP, LEDGER):
+                self.assertIn(f"VIOLATION P1 {rel}: ", self.out)
+            self.assertIn("SUMMARY violations=2 ", self.out)
+        line = "長期計画: `docs/pages/roadmap.json`（通し順位 4）\n"
+        for name, b in (("ticket-not-utf8", b"\xff\xfe"), ("ticket-two-ranks", (line * 2).encode("utf-8")),
+                        ("ticket-long-rank", line.replace("4", "4" * 5000).encode("utf-8"))):
+            with self.subTest(case=name):
+                self.reset()
+                self.path(TICKET).write_bytes(b)
+                self.both(1, ["P1"])
+                self.assertIn(f"VIOLATION P1 {TICKET}: ", self.out)
+
+    def test_K03_wrong_shapes_are_p1(self):
+        def table(d):
+            return d["sections"][1]["blocks"][0]
+        self.plans(["P1"], {
+            "column-name": lambda d, r, t: table(d)["columns"].__setitem__(6, "状態の値"),
+            "two-tables": lambda d, r, t: d["sections"][1]["blocks"].append(copy.deepcopy(table(d))),
+            "empty-table": lambda d, r, t: table(d).update(rows=[]),
+            "rows-is-int": lambda d, r, t: table(d).update(rows=5),
+            "extra-tabs-is-object": lambda d, r, t: d.update(extra_tabs={}),
+            "extra-tabs-has-int": lambda d, r, t: t.append(5),
+            "section-is-null": lambda d, r, t: d["sections"].append(None),
+            "block-is-int": lambda d, r, t: d["sections"][0]["blocks"].append(5),
+            "blocks-is-null": lambda d, r, t: d["sections"][0].update(blocks=None)})
+        bad_id = cr(2, 1, REQ)
+        bad_id["id"] = 2
+        cases = {"no-findings": {"schema": "x"}, "finding-is-int": {"findings": [5]}, "top-is-array": [1],
+                 "id-is-int": {"findings": [bad_id]}, "findings-is-object": {"findings": {}},
+                 "same-id-twice": {"findings": ledger()["findings"] + [cr(2, 1, REQ)]}}
+        for name, d in cases.items():
+            with self.subTest(case=name):
+                self.reset()
+                self.path(LEDGER).write_bytes(dump(d))
+                self.both(1, ["P1"])
+        with self.subTest(case="plan-is-array"):
+            self.reset()
+            self.write([1])
+            self.both(1, ["P1"])
+
+    def test_K04_unmerged_roadmap_is_p1(self):
+        sha = git(self.root, "hash-object", ROADMAP).strip()
+        git(self.root, "rm", "-q", "--cached", ROADMAP)
+        subprocess.run(["git", "-C", str(self.root), "update-index", "--index-info"], check=True, input="".join(
+            f"100644 {sha} {n}\t{ROADMAP}\n" for n in (1, 2, 3)).encode("utf-8"))
+        self.assertEqual(self.check("--staged"), (1, ["P1"]), (self.out, self.err))
+
+    def test_K05_bad_row_does_not_hide_other_rows(self):
+        def bad(i, value):
+            def change(d, r, t):
+                r[1][6] = "完了"
+                r[i] = value(r[i])
+            return change
+        self.plans(["P2", "P3"], {
+            "nine": bad(2, lambda r: r[:9]), "eleven": bad(2, lambda r: r + [""]), "int": bad(2, lambda r: 5),
+            "null": bad(2, lambda r: None), "ten-letters": bad(2, lambda r: "0123456789"),
+            "cell-is-int": bad(2, lambda r: r[:9] + [5])})
+
+    def test_K06_ranks_and_copies_are_p2(self):
+        self.plans(["P2"], {
+            "gap": lambda d, r, t: r[4].__setitem__(0, "6"),
+            "same-issue-twice": lambda d, r, t: r.append(["6", *r[0][1:]]),
+            "unreadable-issue": lambda d, r, t: r[0].__setitem__(1, "CR-2"),
+            "ledger-copy": lambda d, r, t: (r[0].__setitem__(0, "2"), r[1].__setitem__(0, "1"),
+                                            r.insert(0, r.pop(1)))},
+            names={"same-issue-twice": "CR-2", "ledger-copy": "CR-3"})
+        with self.subTest(case="ticket-copy"):
+            self.reset()
+            self.path(TICKET).write_text("長期計画: `docs/pages/roadmap.json`（通し順位 5）\n", encoding="utf-8")
+            self.both(1, ["P2"])
+        with self.subTest(case="only-in-ledger"):
+            self.reset()
+            d = ledger()
+            d["findings"].append(cr(10, 6))
+            self.path(LEDGER).write_bytes(dump(d))
+            self.both(1, ["P2"])
+
+    def test_K07_unknown_state_is_p3(self):
+        def state(i, value):
+            return lambda d, r, t: r[i].__setitem__(6, value)
+
+        def with_tab(d, r, t):
+            r[2][6] = "完了"
+            t[0]["sections"][0]["blocks"][1]["html"] = "状態: 完了　日付: 2026-01-02"
+
+        def unknown_docs(d, r, t):
+            r[1][6], r[1][7] = "完了", "あとで決める"
+
+        def wrong_content(d, r, t):
+            r[2][6], r[2][2] = "完了", "違う内容"
+        self.plans(["P3"], {"done": state(1, "完了"), "empty": state(1, ""), "trailing-space": state(1, "進行中 "),
+                            "empty-docs": state(0, "完了"), "tab-says-active": state(2, "完了"), "tab-says-done": with_tab})
+        self.plans(["P3", "P6"], {"unknown-docs": unknown_docs})
+        self.plans(["P3", "P5"], {"tab-content-differs": wrong_content})
+
+    def test_K08_rows_and_tabs_are_one_to_one(self):
+        self.plans(["P4"], {
+            "active-without-tab": lambda d, r, t: t.pop(0), "ticket-without-tab": lambda d, r, t: t.pop(1),
+            "held-without-tab": lambda d, r, t: t.pop(2),
+            "tab-of-not-started": lambda d, r, t: t.append(tab("CR-3", LINK, "未着手", r[1][2])),
+            "tab-of-unknown-issue": lambda d, r, t: t.append(tab("CR-9", LINK, "進行中", "x")),
+            "same-label-twice": lambda d, r, t: t.append(copy.deepcopy(t[0]))},
+            names={"active-without-tab": "CR-4", "ticket-without-tab": "anthropic-02", "held-without-tab": "CR-5",
+                   "tab-of-not-started": "CR-3", "tab-of-unknown-issue": "CR-9", "same-label-twice": "CR-4"})
+
+    def test_K09_tab_shape_is_p4(self):
+        def sec(t):
+            return t[0]["sections"][0]
+        self.plans(["P4"], {
+            "tab-id": lambda d, r, t: t[0].update(id="issue-CR-4"),
+            "section-id": lambda d, r, t: sec(t).update(id="issue-cr-4"),
+            "heading": lambda d, r, t: sec(t).update(heading="要約"),
+            "two-sections": lambda d, r, t: t[0]["sections"].append(copy.deepcopy(sec(t))),
+            "four-blocks": lambda d, r, t: sec(t)["blocks"].append({"type": "p", "html": "x"}),
+            "two-blocks": lambda d, r, t: sec(t)["blocks"].pop(),
+            "block-type": lambda d, r, t: sec(t)["blocks"][0].update(type="note"),
+            "block-key": lambda d, r, t: sec(t)["blocks"][0].update(x="y"),
+            "label-is-array": lambda d, r, t: t[0].update(label=["CR-4"]),
+            "no-label": lambda d, r, t: t[0].pop("label"),
+            "sections-is-object": lambda d, r, t: t[0].update(sections={}),
+            "blocks-is-null": lambda d, r, t: sec(t).update(blocks=None),
+            "html-is-int": lambda d, r, t: sec(t)["blocks"][2].update(html=5)})
+
+    def test_K10_tab_lines_must_match_the_row(self):
+        def line(n, text):
+            return lambda d, r, t: t[0]["sections"][0]["blocks"][n].update(html=text)
+        self.plans(["P5"], {
+            "docs": line(0, "正本の docs: x"), "state": line(1, "状態: 保留　日付: 2026-01-02"),
+            "no-date": line(1, "状態: 進行中"), "no-such-day": line(1, "状態: 進行中　日付: 2026-02-30"),
+            "after-date": line(1, "状態: 進行中　日付: 2026-01-02 ごろ"), "content": line(2, "違う内容"),
+            "held-state": lambda d, r, t: t[2]["sections"][0]["blocks"][1].update(html="状態: 進行中　日付: 2026-01-02")},
+            names={"docs": "CR-4", "content": "CR-4", "held-state": "CR-5"})
+
+    def set_docs(self, i, cell):
+        """行 i の正本の docs のセルと、あればタブの 1 行目を同じ値にする。"""
+        def change(d, r, t):
+            r[i][7] = cell
+            if i >= 2:
+                t[i - 2]["sections"][0]["blocks"][0]["html"] = f"正本の docs: {cell}"
+        return change
+
+    def test_K11_invalid_docs_cells_are_p6(self):
+        a = '<a href="{}">文</a>'
+        self.plans(["P6"], {
+            "active-empty": self.set_docs(2, ""), "held-empty": self.set_docs(4, ""),
+            "not-started-todo": self.set_docs(0, DOCS_TODO), "unknown-text": self.set_docs(2, "あとで決める"),
+            "page-not-listed": self.set_docs(2, a.format("roadmap.html")),
+            "page-file-missing": self.set_docs(2, a.format("setup-guide.html")),
+            "no-such-section": self.set_docs(2, a.format("guide.html#sec-none")),
+            "other-anchor": self.set_docs(2, a.format("guide.html#keep")), "only-hash": self.set_docs(2, a.format("#")),
+            "absolute": self.set_docs(2, a.format("/docs/guide.html")), "parent": self.set_docs(2, a.format("../guide.html")),
+            "trailing-text": self.set_docs(2, LINK + " など"), "other-separator": self.set_docs(2, f"{LINK}、{LINK}"),
+            "ends-with-dot": self.set_docs(2, LINK + "・"), "empty-text": self.set_docs(2, '<a href="guide.html"></a>'),
+            "bold": self.set_docs(2, '<a href="guide.html"><b>x</b></a>'),
+            "nested-code": self.set_docs(2, '<a href="guide.html"><code><code>x</code></code></a>'),
+            "open-code": self.set_docs(2, '<a href="guide.html"><code>x</a>')})
+        with self.subTest(case="long"):
+            for text in ("<a" * 50000, '<a href="guide.html">' + "x・" * 50000, LINK + "・" + "<code>" * 20000):
+                d = good_plan()
+                self.set_docs(2, text)(d, d["sections"][1]["blocks"][0]["rows"], d["extra_tabs"])
+                self.write(d)
+                start = time.monotonic()
+                self.assertEqual(self.check(), (1, ["P6"]))
+                self.assertLess(time.monotonic() - start, 2)
+
+    def test_K12_valid_docs_cells_pass(self):
+        code = '<a href="guide.html#sec-keep">A・<code>b</code>・C</a>'
+        self.plans([], {
+            "section": self.set_docs(2, '<a href="guide.html#sec-keep">文</a>'), "two": self.set_docs(2, f"{LINK}・{code}"),
+            "dot-in-text": self.set_docs(2, code), "no-docs-not-started": self.set_docs(0, NO_DOCS),
+            "no-docs-active": self.set_docs(2, NO_DOCS)}, code=0)
+
+    def test_K12b_listed_pages_are_the_seven_of_the_plan(self):
+        self.assertEqual(sorted(self.mod.DOCS_PAGES), [
+            "architecture-doc-kit", "article-html-kit", "design-philosophy", "docs-portal-kit", "guide", "setup-guide",
+            "slide-creation-kit"])
+
+    def test_K13_broken_linked_page_is_p6(self):
+        for name, b in (("broken", b"{"), ("no-sections", b"{}"), ("array", b"[]"), ("sections-int", b'{"sections": [5]}'),
+                        ("deep", b"[" * 100000)):
+            with self.subTest(case=name):
+                self.reset()
+                self.path(GUIDE).write_bytes(b)
+                self.both(1, ["P6"])
+
+    def test_K14_todo_is_reported_and_fails_only_with_strict(self):
+        d = good_plan()
+        self.set_docs(2, DOCS_TODO)(d, d["sections"][1]["blocks"][0]["rows"], d["extra_tabs"])
+        self.write(d)
+        self.both(0, [])
+        self.assertRegex(self.out, r"(?m)^REPORT P7 .*1 件: CR-4$")
+        self.assertIn("SUMMARY violations=0 reports=1", self.out)
+        self.assertEqual(self.check("--strict")[0], 1)
+        self.reset()
+        self.assertEqual(self.check("--strict")[0], 0)
+
+    def test_K15_staged_reads_the_index(self):
+        good = self.path(ROADMAP).read_bytes()
+        self.path(ROADMAP).write_bytes(b"{")
+        self.assertEqual(self.check("--staged"), (0, []), self.err)
+        self.assertEqual(self.check(), (1, ["P1"]))
+        self.stage()
+        self.path(ROADMAP).write_bytes(good)
+        self.assertEqual(self.check("--staged"), (1, ["P1"]))
+        self.assertEqual(self.check(), (0, []))
+
+    def test_K16_filing_tool_output_passes(self):
+        for name, call, reports in (("add", lambda: self.add(), 0), ("add-active", lambda: self.add(state="進行中"), 1),
+                                    ("move", lambda: self.run_main("move", "CR-5", "--rank", "1"), 0)):
+            with self.subTest(case=name):
+                self.reset()
+                self.assertEqual(call(), 0, self.err)
+                self.both(0, [])
+                self.assertIn(f"reports={reports}", self.out)
+
+    def test_K17_tool_failures_exit_3_without_paths(self):
+        def quiet():
+            for s in (str(self.root), self.root.as_posix(), self.root.parent.name):
+                self.assertNotIn(s, self.out + self.err)
+        boom = PermissionError(13, "denied", str(self.root / ROADMAP))
+        with self.subTest(case="permission"), mock.patch.object(self.mod, "read_bytes", side_effect=boom):
+            self.assertEqual(self.check()[0], 3)
+            quiet()
+        with self.subTest(case="bug"), mock.patch.object(self.mod, "plan_errors", side_effect=RuntimeError(str(self.root))):
+            self.assertEqual(self.check()[0], 3)
+            self.assertIn("RuntimeError", self.err)
+            quiet()
+        with self.subTest(case="no-git"), mock.patch.object(self.mod.subprocess, "run", side_effect=FileNotFoundError(2, str(self.root))):
+            self.assertEqual(self.check("--staged")[0], 3)
+            quiet()
+        late = subprocess.TimeoutExpired(["git", str(self.root)], 10)
+        with self.subTest(case="git-timeout"), mock.patch.object(self.mod.subprocess, "run", side_effect=late):
+            self.assertEqual(self.check("--staged")[0], 3)
+            quiet()
+        with self.subTest(case="not-a-repo"), mock.patch.dict(
+                os.environ, GIT_CEILING_DIRECTORIES=str(self.root.parent)):
+            (self.root / ".git").rename(self.root / "moved")
+            self.assertEqual(self.check("--staged")[0], 3)
+            self.assertIn("git ls-files が失敗した", self.err)
+            quiet()
+
+    def test_K18_unknown_option_is_2(self):
+        self.assertEqual(self.run_main("check", "--rank", "1"), 2)
+
+    def test_K19_unlinked_page_is_not_checked(self):
+        self.path("docs/pages/setup-guide.json").write_bytes(b"{")
+        self.both(0, [])
+
+    def test_K20_output_is_bounded(self):
+        d = good_plan()
+        d["extra_tabs"][0]["sections"][0]["blocks"][2]["html"] = "あ\nい\r\t\x1b" + "う" * 1000  # 誤りの行に出る側
+        self.write(d)
+        self.assertEqual(self.check(), (1, ["P5"]))
+        lines = [x for x in self.out.split("\n") if x.startswith("VIOLATION")]
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(self.out.strip().split("\n")), 2, self.out)
+        self.assertNotRegex(self.out, "[\r\t\x1b]")
+        self.assertIn("う" * 40, self.out)
+        self.assertNotIn("う" * 61, self.out)
+
+    def test_K22_every_rule_bounds_its_values(self):
+        long = "あ\n\x1b[31m\u2028" + "う" * 2000
+
+        def first_row(d):
+            return d["sections"][1]["blocks"][0]["rows"][0]
+        cases = {
+            "rank-cell": (["P2"], lambda d, g: first_row(d).__setitem__(0, long)),
+            "name-cell": (["P2"], lambda d, g: first_row(d).__setitem__(1, long)),
+            "ledger-rank": (["P2"], lambda d, g: next(f for f in g["findings"] if f.get("plan_rank")).update(plan_rank=long)),
+            "same-ids": (["P1"], lambda d, g: g["findings"].extend({"id": long} for _ in range(2))),
+            "tab-label": (["P4"], lambda d, g: d["extra_tabs"][0].update(label=long)),
+            "state": (["P3"], lambda d, g: first_row(d).__setitem__(6, long)),
+            "docs-cell": (["P6"], lambda d, g: first_row(d).__setitem__(7, long))}
+        for name, (rules, change) in cases.items():
+            with self.subTest(case=name):
+                self.reset()
+                d, g = good_plan(), json.loads(self.path(LEDGER).read_text(encoding="utf-8"))
+                change(d, g)
+                self.write(d)
+                self.put(LEDGER, dump(g), commit=False)
+                self.assertEqual(self.check(), (1, rules), self.out)
+                lines = self.out.rstrip("\n").split("\n")
+                self.assertLessEqual(max(map(len, lines)), 400)
+                self.assertNotRegex(self.out, "[\x00-\x09\x0b-\x1f\x7f-\x9f\u2028\u2029]")
+                self.assertTrue(all(x.startswith(("VIOLATION P", "REPORT P7 ", "SUMMARY ")) for x in lines), lines)
+        with self.subTest(case="blanks"):  # 改行の無い長い空白でも、hook の待ち時間を使い切らない
+            self.reset()
+            d = good_plan()
+            first_row(d)[1] = " " * 60000 + "x"
+            self.write(d)
+            start = time.monotonic()
+            self.assertEqual(self.check(), (1, ["P2"]))
+            self.assertLess(time.monotonic() - start, 2)
+
+    def test_K23_gitlink_does_not_shift_other_files(self):
+        head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},issue/anthropic-000.md")
+        self.assertEqual(self.check("--staged"), (0, []), self.out + self.err)
+        git(self.root, "rm", "-q", "--cached", ROADMAP)
+        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},{ROADMAP}")
+        self.assertEqual(self.check("--staged"), (1, ["P1"]), self.out + self.err)
+        self.assertIn(f"VIOLATION P1 {ROADMAP}: ", self.out)
+
+    def test_K21_add_and_move_refuse_a_row_that_is_not_an_array(self):
+        d = good_plan()
+        d["sections"][1]["blocks"][0]["rows"][2] = 5
+        self.put(ROADMAP, dump(d))
+        self.assert_refused(3, self.add)
+        self.assert_refused(3, lambda: self.run_main("move", "CR-5", "--rank", "1"))
 
 
 if __name__ == "__main__":

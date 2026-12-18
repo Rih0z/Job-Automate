@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-18 (1.8.40): `pre-git-ledger-gate.sh` が、長期計画の形の検査（`file_issue.py check --staged`）も呼ぶようにした（CR-187 段 B の B4）。`.claude/request-intake.json` のある repo（移植元）だけで動き、移植先で変わるのは 2 点: 検査 1 つの待ち時間の既定が 20 秒から 15 秒になる。commit を見つける照合が、オプションを多く並べたコマンドでも遅くならない（前は時間切れで検査なしに通った。どの書き方を commit と読むかは変わらない）。hooks-reference.md・step8-step9-output-and-verify.md・由来台帳の request-intake を合わせた。
 - 2026-12-18 (1.8.39): 由来台帳の要素 doc-hygiene に、doc_hygiene.py の検査 H-6（対応表で reflected の実装を直したのに、反映先の docs を直さず、新しい verified も書かない変更を止める）を足した（CR-187 段 B の B2）。summary・note・history を直した。対応表と同じく、鍵 coverage_config がある時だけ動く。target_contract は変えない。
 - 2026-12-18 (1.8.38): 由来台帳の要素 doc-hygiene に、実装（hook・skill・skill の scripts）と docs の対応表 `.claude/doc-coverage.json` と、doc_hygiene.py の検査 H-5（未登録）・H-5b（項目の形）・H-5c（表を読めない）・H-5e（検査を弱める変更）を足した（CR-187 段 B の B1）。summary・applies_to・note・history を直した。対応表は doc-audience.json の鍵 coverage_config がある時だけ動くので、doc-hygiene を選んだ移植先でも鍵も表も置かなければ対応表の検査は動かない（表は files に入れず、任意の物として note に書いた。表だけを置くと H-5e、鍵だけを残すと H-5c で止まる）。鍵が無くても変わるのは、check --staged と --all が設定を作業ツリーでなく index から読むこと。target_contract は変えない。
 - 2026-12-18 (1.8.37): `session_ledger.py` に、新しい指示が届いた時に未完の前の指示を知らせる出力、issued への振り分けで長期計画の順位を見る確かめ、report の reason を足した。由来台帳に要素 `request-intake`（repo-specific。依頼の受け方の判定表と `file_issue.py`）を足した（CR-190）

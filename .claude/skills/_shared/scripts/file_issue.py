@@ -4,6 +4,7 @@
 使い方:
   file_issue.py add  <entry.json> [--rank N] [--dry-run] [--root DIR]
   file_issue.py move <CR-xx か anthropic-NN> [--rank N] [--dry-run] [--root DIR]
+  file_issue.py check [--staged] [--strict] [--root DIR]
 
 直すもの: .claude/skills/_shared/compliance-status.json（台帳）・docs/pages/roadmap.json（順位表とタブ）・
           issue/anthropic-*.md（通し順位の写し）。HTML は、出力に出る build_portal.py の命令で作り直す。
@@ -19,7 +20,22 @@ entry.json のキー:
        after（先にやる課題）・relation（関係）・note: 文字列（既定は空）
   content・owner・after・relation に使えるタグは <code>…</code> だけ。
 
-終了コード: 0 正常 / 2 入力の誤り / 3 写しの食い違い・形の違い / 4 未 commit の変更・git で確かめられない・
+check は何も書かず、順位表・課題のタブ・順位の写しの形と一致を確かめる（CR-187。規則の正本はこの一覧）。
+  読むのは作業ツリー。--staged では index。commit の前に pre-git-ledger-gate.sh が --staged で呼ぶ。
+  VIOLATION <規則> <場所>: <説明>（1 件でもあれば終了コード 1）
+    P1 台帳・長期計画・票を読めないか、形が違う（無い・衝突の印・JSON や UTF-8 の誤り・型の違い）。ほかの規則は見ない
+    P2 順位表の行が 10 個の文字列でない、順位が通し番号でない、課題の重なり、台帳・票の順位の写しとの違い
+    P3 状態が 未着手・進行中・保留 のどれでもない
+    P4 進行中・保留の行と課題のタブが 1 対 1 でないか、タブの形が違う
+    P5 タブの 3 行が、順位表の 正本の docs・状態（と実在する日付）・内容 と同じでない
+    P6 正本の docs のセルが、空（未着手だけ）・DOCS_TODO（進行中・保留だけ）・DOCS_NONE・リンクを「・」でつないだ物の
+       どれでもない。リンクは DOCS_PAGES のページか、その #sec-<節の id>（page.json に節があること）
+  REPORT P7 DOCS_TODO の課題（終了コードには、--strict の時だけ数える）
+  最後に SUMMARY violations=<VIOLATION の行の数> reports=<REPORT の行の数>
+  check の終了コード: 0 誤り無し / 1 VIOLATION がある / 2 引数の誤り / 3 git か読み込みの失敗・想定外の例外
+  限界: 形と一致だけを見る。状態と日付が本当か、リンク先が課題の本文の名指しに合うかは見ない。
+
+add と move の終了コード: 0 正常 / 2 入力の誤り / 3 写しの食い違い・形の違い / 4 未 commit の変更・git で確かめられない・
           読んだ後の変更 / 5 書き込みに失敗し、元に戻した / 6 元に戻せなかった
 限界: 強制終了で書きかけが残った時は、次の実行が 3 で止まる。git diff で自分の分だけかを見てから git checkout で戻す。
 """
@@ -32,6 +48,7 @@ import re
 import subprocess
 import sys
 import time
+import traceback
 from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[4]
@@ -42,6 +59,17 @@ ENTRY_MAX = 1024 * 1024
 RETRIES = 10
 RETRY_WAIT = 0.05
 DOCS_TODO = "まだ無い（置き場を確かめ中）"
+DOCS_NONE = "人向けの docs を作らない課題（エージェント向けの文書だけ）"
+DOCS_PAGES = ("architecture-doc-kit", "article-html-kit", "design-philosophy", "docs-portal-kit", "guide", "setup-guide",
+              "slide-creation-kit")  # 仕組みの正本になり得るページ。変える時は長期計画の節「この計画の更新」の決まりに従う
+PAGE_FILES = {p: f"docs/pages/{p}.json" for p in DOCS_PAGES}
+ACTIVE = ("進行中", "保留")
+STATES = ("未着手", *ACTIVE)
+TAB_HEADING = "この課題の要約"
+LINK_RE = re.compile(r'<a href="([^"#<>]*)\.html(?:#sec-([^"<>]+))?">')
+TEXT_MAX = 60  # 出力に出す場所とセルの文の長さ
+LINE_MAX = 300  # 出力の 1 行に出す説明の長さ
+GIT_TIMEOUT = 10
 COLUMNS = ["順位", "課題", "内容", "優先度", "工程", "担当", "状態", "正本の docs", "先にやる課題", "関係"]
 CELL_RE = re.compile(r"<code>(CR-[0-9]+)</code>|issue/(anthropic-[0-9]+)")
 TICKET_RE = re.compile(r"^(長期計画: `docs/pages/roadmap\.json`（通し順位 )([0-9]+)(）)", re.M)
@@ -133,16 +161,23 @@ def load_state(root):
             raw[p.relative_to(root).as_posix()] = read_bytes(p)
         texts = {rel: b.decode("utf-8") for rel, b in raw.items()}
         ledger, plan = (parse_json(rel, texts[rel]) for rel in (LEDGER, ROADMAP))
-        rows = find_rows(plan)
-        ids = [f["id"] for f in ledger["findings"]]
-        twice = sorted({i for i in ids if ids.count(i) > 1})
-        if twice:
-            raise Refuse(3, f"台帳に同じ番号が 2 件以上ある: {twice}")
-        ranks = {f["id"]: f["plan_rank"] for f in ledger["findings"] if f.get("plan_rank") is not None}
-        if not isinstance(plan["extra_tabs"], list):
-            raise Refuse(3, "extra_tabs が配列でない")
+        rows, ranks = read_rows(texts, ledger, plan)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as x:
         raise Refuse(3, f"台帳か長期計画を読めない: {type(x).__name__}: {x}")
+    check_copies(rows, ranks)
+    return {"raw": raw, "texts": texts, "ledger": ledger, "plan": plan}
+
+
+def read_rows(texts, ledger, plan):
+    """順位表の行と、台帳と票が持つ順位の写し。"""
+    rows = find_rows(plan)
+    ids = [f["id"] for f in ledger["findings"]]
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    if twice:
+        raise Refuse(3, f"台帳に同じ番号が 2 件以上ある: {twice}")
+    ranks = {f["id"]: f["plan_rank"] for f in ledger["findings"] if f.get("plan_rank") is not None}
+    if not isinstance(plan["extra_tabs"], list):
+        raise Refuse(3, "extra_tabs が配列でない")
     for rel, t in texts.items():
         if rel in (LEDGER, ROADMAP):
             continue
@@ -151,8 +186,7 @@ def load_state(root):
             raise Refuse(3, f"{rel}: 通し順位の行が 2 つ以上ある")
         if hits:
             ranks[Path(rel).stem] = int(hits[0][1])
-    check_copies(rows, ranks)
-    return {"raw": raw, "texts": texts, "ledger": ledger, "plan": plan}
+    return rows, ranks
 
 
 def parse_json(rel, text):
@@ -182,9 +216,15 @@ def row_name(row):
 
 
 def check_copies(rows, ranks):
+    bad = copy_errors(rows, ranks)
+    if bad:
+        raise Refuse(3, "順位の写しが食い違う:\n  " + "\n  ".join(bad))
+
+
+def copy_errors(rows, ranks):
     bad, table = [], {}
     for i, r in enumerate(rows, 1):
-        if len(r) != len(COLUMNS) or not all(isinstance(c, str) for c in r):
+        if not isinstance(r, list) or len(r) != len(COLUMNS) or not all(isinstance(c, str) for c in r):
             bad.append(f"順位表の {i} 行目が {len(COLUMNS)} 列の文字列でない")
             continue
         name = row_name(r)
@@ -200,8 +240,7 @@ def check_copies(rows, ranks):
         a, b = table.get(name), ranks.get(name)
         if type(b) is not int or a != b:
             bad.append(f"{name}: 順位表 {a} / 写し {b!r}")
-    if bad:
-        raise Refuse(3, "順位の写しが食い違う:\n  " + "\n  ".join(bad))
+    return bad
 
 
 # ---------- 新しい内容を作る（書かない） ----------
@@ -250,7 +289,7 @@ def plan_add(state, entry, rank, today):
     if active:
         tab = f"issue-cr-{number}"
         plan["extra_tabs"].append({"id": tab, "label": name, "sections": [
-            {"id": f"{tab}-s", "heading": "この課題の要約", "blocks": [
+            {"id": f"{tab}-s", "heading": TAB_HEADING, "blocks": [
                 {"type": "p", "html": f"正本の docs: {DOCS_TODO}"},
                 {"type": "p", "html": f"状態: 進行中　日付: {today}"},
                 {"type": "p", "html": entry["content"]}]}]})
@@ -367,6 +406,258 @@ def write_all(root, raw, files):
         raise Refuse(5, f"書き込みに失敗し、元に戻した（{why}）")
 
 
+# ---------- 形と一致の検査（check。何も書かない） ----------
+
+class ToolError(Exception):
+    """中身の誤りでなく、読む道具の失敗。文に絶対パスを入れない。"""
+
+
+def run_git(root, what, *args, **kw):
+    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=GIT_TIMEOUT, **kw)
+    if r.returncode != 0:
+        raise ToolError(f"git {what} が失敗した")
+    return r.stdout
+
+
+def list_tickets(root, staged):
+    if not staged:
+        return sorted(p.relative_to(root).as_posix() for p in (root / "issue").glob("anthropic-*.md"))
+    names = run_git(root, "ls-files", "ls-files", "-z", "--", "issue/").decode("utf-8", "replace").split("\0")
+    return sorted({n for n in names if re.fullmatch(r"issue/anthropic-[^/\n]*\.md", n)})
+
+
+def read_tree(root, staged, rels):
+    """相対パス → bytes。無いファイルと、衝突中で決まった版の無いファイルは入れない。"""
+    raw = {}
+    if not staged:
+        for rel in rels:
+            try:
+                raw[rel] = read_bytes(root / rel)
+            except (FileNotFoundError, NotADirectoryError):
+                pass
+        return raw
+    out = run_git(root, "cat-file", "cat-file", "--batch", input="".join(f":{r}\n" for r in rels).encode("utf-8"))
+    at = 0
+    for rel in rels:
+        end = out.index(b"\n", at)
+        head = out[at:end].split(b" ")
+        at = end + 1
+        if head[-1].isdigit():  # 中身がある。ファイルでない物（gitlink）も、その分だけ読み飛ばす
+            size = int(head[-1])
+            if head[-2] == b"blob":
+                raw[rel] = out[at:at + size]
+            at += size + 1
+    return raw
+
+
+def shape_errors(ledger, plan):
+    """P1 のうち型の確かめ。この後の処理が型を気にせず読めるようにする。"""
+    def dicts(v):
+        return isinstance(v, list) and all(isinstance(x, dict) for x in v)
+    if not isinstance(ledger, dict) or not dicts(ledger.get("findings")):
+        return [(LEDGER, "findings が object の配列でない")]
+    if not all(isinstance(f.get("id"), str) and f["id"] for f in ledger["findings"]):
+        return [(LEDGER, "id が空でない文字列でない課題がある")]
+    if not isinstance(plan, dict) or not dicts(plan.get("sections")) \
+            or not all(dicts(s.get("blocks")) for s in plan["sections"]):
+        return [(ROADMAP, "sections か blocks が object の配列でない")]
+    if not all(isinstance(b.get("rows"), list) for s in plan["sections"] for b in s["blocks"]
+               if b.get("type") == "table" and b.get("columns") == COLUMNS):
+        return [(ROADMAP, "順位表の rows が配列でない")]
+    if not dicts(plan.get("extra_tabs")):
+        return [(ROADMAP, "extra_tabs が object の配列でない")]
+    return []
+
+
+def tab_error(tab):
+    """タブの形（P4）。誤りの文か None。"""
+    label, sections = tab.get("label"), tab.get("sections")
+    if not isinstance(label, str) or not isinstance(tab.get("id"), str):
+        return "id か label が文字列でない"
+    tid = "issue-" + label.lower()
+    if tab["id"] != tid:
+        return f"id が {tid} でない"
+    if not isinstance(sections, list) or len(sections) != 1 or not isinstance(sections[0], dict):
+        return "節が 1 つでない"
+    if sections[0].get("id") != tid + "-s" or sections[0].get("heading") != TAB_HEADING:
+        return f"節の id が {tid}-s でないか、見出しが「{TAB_HEADING}」でない"
+    blocks = sections[0].get("blocks")
+    if not isinstance(blocks, list) or len(blocks) != 3 or not all(
+            isinstance(b, dict) and set(b) == {"type", "html"} and b["type"] == "p" and isinstance(b["html"], str)
+            for b in blocks):
+        return "中身が p の 3 行でない"
+    return None
+
+
+def tab_line_errors(tab, row):
+    """タブの 3 行と、順位表の行の一致（P5）。状態の値が決まっていない行では、2 行目の状態は比べない。"""
+    first, second, third = (b["html"] for b in tab["sections"][0]["blocks"])
+    out = []
+    if first != f"正本の docs: {row[7]}":
+        out.append(f"1 行目が「正本の docs: 」と順位表のセルでない: {clip(first)}")
+    m = re.fullmatch(r"状態: (.*)　日付: ([0-9-]+)", second)
+    if not m or not is_date(m.group(2)) or (row[6] in STATES and m.group(1) != row[6]):
+        out.append(f"2 行目が「状態: {clip(row[6])}　日付: YYYY-MM-DD」でない: {clip(second)}")
+    if third != row[2]:
+        out.append(f"3 行目が順位表の「内容」と違う: {clip(third)}")
+    return out
+
+
+def docs_error(cell, state, sections_of):
+    """正本の docs のセル（P6）。誤りの文か None。状態の値が決まっていない行では、状態の条件を見ない。"""
+    if cell == "":
+        return "空にできるのは未着手だけ" if state in ACTIVE else None
+    if cell == DOCS_TODO:
+        return "この値は進行中・保留だけ" if state == "未着手" else None
+    if cell == DOCS_NONE:
+        return None
+    at = 0
+    while True:  # リンクを 1 つ読む → 「・」を 1 つ読む、を繰り返す
+        m = LINK_RE.match(cell, at)
+        end = cell.find("</a>", m.end()) if m else -1
+        if end < 0:
+            return f"決まった文かリンクでない: {clip(cell[at:at + TEXT_MAX])}"
+        text = cell[m.end():end]
+        tags = re.findall(r"</?code>|[<>]", text)
+        if not text.strip() or tags != ["<code>", "</code>"] * (len(tags) // 2):
+            return f"リンクの文が空か、<code>…</code> の対でない < か > がある: {clip(text)}"
+        page, section = m.group(1), m.group(2)
+        if page not in DOCS_PAGES:
+            return f"正本にできるページの一覧（DOCS_PAGES）に無い: {clip(page)}"
+        ids = sections_of(page)
+        if ids is None:
+            return f"docs/pages/{page}.json が無いか、読めない"
+        if section is not None and section not in ids:
+            return f"docs/pages/{page}.json に節 {clip(section)} が無い"
+        at = end + len("</a>")
+        if at == len(cell):
+            return None
+        if cell[at] != "・":
+            return f"リンクの後ろが「・」でない: {clip(cell[at:at + TEXT_MAX])}"
+        at += 1
+
+
+def plan_errors(rows, tabs, sections_of):
+    """P3〜P6 の誤り (規則, 場所, 説明) と、P7 の課題の一覧を返す。"""
+    bad, todo, by_label, broken = [], [], {}, set()
+    for tab in tabs:
+        label = tab.get("label")
+        place = f"タブ {clip(label)}" if isinstance(label, str) else "タブ"
+        why = tab_error(tab)
+        if why:
+            bad.append(("P4", place, why))
+        if isinstance(label, str):
+            if label in by_label:
+                bad.append(("P4", place, "同じ label のタブが 2 つある"))
+            by_label.setdefault(label, tab)
+            if why:
+                broken.add(label)
+    names, unread = set(), False
+    for r in rows:
+        name = row_name(r) if isinstance(r, list) and len(r) > 1 and isinstance(r[1], str) else None
+        if name is None:
+            unread = True
+            continue
+        names.add(name)
+        if len(r) != len(COLUMNS) or not all(isinstance(c, str) for c in r):
+            continue  # P2 で出している
+        state, tab = r[6], by_label.get(name)
+        if state not in STATES:
+            bad.append(("P3", name, f"状態が {' / '.join(STATES)} のどれでもない: {clip(state)}"))
+        elif state in ACTIVE and tab is None:
+            bad.append(("P4", name, f"{state}なのにタブが無い"))
+        elif state not in ACTIVE and tab is not None:
+            bad.append(("P4", name, "未着手なのにタブがある"))
+        if tab is not None and name not in broken and state != "未着手":
+            bad += [("P5", f"タブ {name}", why) for why in tab_line_errors(tab, r)]
+        why = docs_error(r[7], state, sections_of)
+        if why:
+            bad.append(("P6", name, why))
+        if r[7] == DOCS_TODO:
+            todo.append(name)
+    if not unread:
+        bad += [("P4", f"タブ {clip(n)}", "順位表に無い課題のタブ") for n in by_label if n not in names]
+    return bad, todo
+
+
+def clip(text, size=TEXT_MAX):
+    """出力を 1 行に収める: 先に切ってから、制御文字と改行を空白にする（長い値でも時間がかからない）。"""
+    return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", text[:size])
+
+
+def section_ids(body):
+    try:
+        return {s["id"] for s in json.loads(body.decode("utf-8"))["sections"]}
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return None
+
+
+def unreadable(x, rel):
+    """例外を P1 の行にする。Refuse の文は「<相対パス>: 」で始まることがあるので、場所と重ねない。"""
+    why = str(x)[len(rel) + 2:] if str(x).startswith(f"{rel}: ") else str(x)
+    return "P1", rel, why if isinstance(x, Refuse) else f"読めない（{type(x).__name__}: {why}）"
+
+
+def check_tree(raw):
+    """読んだ物から、誤りと P7 の一覧を作る。読めない・形が違う時は P1 だけを返す。"""
+    missing = [("P1", rel, "無いか、衝突中で決まった版が無い") for rel in (LEDGER, ROADMAP) if rel not in raw]
+    if missing:
+        return missing, []
+    texts, data, wrong = {}, {}, []
+    for rel in (r for r in raw if r not in PAGE_FILES.values()):
+        try:
+            texts[rel] = raw[rel].decode("utf-8")
+            if rel in (LEDGER, ROADMAP):
+                data[rel] = parse_json(rel, texts[rel])
+            else:
+                for hit in TICKET_RE.findall(texts[rel]):
+                    int(hit[1])  # 桁が多すぎる数字を、この票の誤りとして出す
+        except (Refuse, ValueError, RecursionError) as x:
+            wrong.append(unreadable(x, rel))
+    if wrong:
+        return wrong, []
+    ledger, plan = data[LEDGER], data[ROADMAP]
+    wrong = shape_errors(ledger, plan)
+    if wrong:
+        return [("P1", rel, why) for rel, why in wrong], []
+    try:
+        rows, ranks = read_rows(texts, ledger, plan)
+    except (Refuse, ValueError) as x:
+        return [unreadable(x, next((r for r in texts if str(x).startswith(f"{r}: ")), "台帳と長期計画"))], []
+    cache = {}
+
+    def sections_of(page):
+        if page not in cache:
+            body = raw.get(PAGE_FILES[page])
+            cache[page] = None if body is None else section_ids(body)
+        return cache[page]
+    bad, todo = plan_errors(rows, plan["extra_tabs"], sections_of)
+    return [("P2", "順位", why) for why in copy_errors(rows, ranks)] + bad, todo
+
+
+def cmd_check(a):
+    root = Path(a.root or DEFAULT_ROOT).resolve()
+    rels = [LEDGER, ROADMAP, *list_tickets(root, a.staged), *PAGE_FILES.values()]
+    bad, todo = check_tree(read_tree(root, a.staged, rels))
+    for rule, place, why in bad:
+        print(f"VIOLATION {rule} {clip(place)}: {clip(why, LINE_MAX)}")  # 値の長さと制御文字は、ここで必ず抑える
+    if todo:
+        print(f"REPORT P7 {DOCS_TODO} {len(todo)} 件: {'・'.join(todo)}")
+    print(f"SUMMARY violations={len(bad)} reports={1 if todo else 0}")
+    return 1 if bad or (a.strict and todo) else 0
+
+
+def run_check(a):
+    """中身と関係の無い失敗は 3。例外の文は絶対パスを含みうるので、型と行だけを出す。"""
+    try:
+        return cmd_check(a)
+    except Exception as x:
+        line = [f.lineno for f in traceback.extract_tb(x.__traceback__) if f.filename == __file__][-1:]
+        why = str(x) if isinstance(x, ToolError) else type(x).__name__
+        print(f"エラー: 想定外: {why}（file_issue.py の {line[0] if line else '?'} 行）", file=sys.stderr)
+        return 3
+
+
 def run(a):
     root = Path(a.root or DEFAULT_ROOT).resolve()
     entry = load_entry(a.entry) if a.cmd == "add" else None
@@ -411,7 +702,13 @@ def main(argv=None):
         p.add_argument("--rank", type=int)
         p.add_argument("--dry-run", action="store_true")
         p.add_argument("--root")
+    p = sub.add_parser("check", help="順位表・タブ・順位の写しの形と一致を確かめる（書かない）")
+    p.add_argument("--staged", action="store_true", help="作業ツリーでなく index を読む")
+    p.add_argument("--strict", action="store_true", help="REPORT も終了コードに数える")
+    p.add_argument("--root")
     a = ap.parse_args(argv)
+    if a.cmd == "check":
+        return run_check(a)
     try:
         return run(a)
     except Refuse as e:

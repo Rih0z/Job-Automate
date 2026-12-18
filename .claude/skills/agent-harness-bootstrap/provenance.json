@@ -2477,7 +2477,7 @@
       "id": "request-intake",
       "kind": "asset",
       "provenance": "repo-specific",
-      "summary": "利用者の依頼の受け方（CR-190・KH-0034）: 依頼が届くたびに返事・好みややり方の指定・小さな直し・始まり・続き・独立に分け、独立した依頼は起票と長期計画の更新を同時に済ませて別の session へ案内する判定表と、それを 1 回で行う script。Job-Automate の課題台帳と長期計画の順位表の形に依存する。",
+      "summary": "利用者の依頼の受け方（CR-190・KH-0034）: 依頼が届くたびに返事・好みややり方の指定・小さな直し・始まり・続き・独立に分け、独立した依頼は起票と長期計画の更新を同時に済ませて別の session へ案内する判定表と、それを 1 回で行う script。script の check は、順位表・課題のタブ・順位の写しの形と一致を確かめ、commit の前の hook（pre-git-ledger-gate.sh）が呼ぶ（CR-187）。Job-Automate の課題台帳と長期計画の順位表の形に依存する。",
       "files": [
         ".claude/request-intake.json",
         ".claude/skills/_shared/scripts/file_issue.py"

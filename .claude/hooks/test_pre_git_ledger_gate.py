@@ -2,16 +2,20 @@
 
 一時ディレクトリに git repo・.claude/issue-tracker.json・.claude/knowhow.json を作り、PreToolUse の入力 JSON を
 stdin で hook に渡す。script（issue_tracker.py・knowhow_check.py）はこのリポジトリの実物を使う。
-対応: 計画 2026-11-11-issue-handoff-knowhow-redesign.md r3 の J3。
+対応: 計画 2026-11-11-issue-handoff-knowhow-redesign.md r3 の J3。長期計画の検査（L01〜L17、J3m・J3n）は CR-187 の段 B の B4。
 実行: python .claude/hooks/test_pre_git_ledger_gate.py
 """
+import importlib.util
 import json
 import os
+import random
+import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 HOOK = HERE / "pre-git-ledger-gate.sh"
@@ -80,7 +84,7 @@ class TestLedgerGate(unittest.TestCase):
         self.assertIsNone(out, out)
         self.ledger("queued")
         rc, out, err = self.run_hook("git commit -m x")
-        self.assertTrue(self.denied(out), "検査が失敗すれば止める（対の確認）")
+        self.assertTrue(self.denied(out), f"検査が失敗すれば止める（対の確認）: {out}")
 
     def test_J3b_denies_new_issue_without_related_line(self):
         (self.root / "issues" / "open" / "0002.md").write_text("# 新規\n", encoding="utf-8")
@@ -122,6 +126,39 @@ class TestLedgerGate(unittest.TestCase):
             self.assertIsNone(out, cmd)
         rc, out, err = self.run_hook("git commit -m x")
         self.assertTrue(self.denied(out), "同じ状態で git commit なら止める")
+
+    def test_J3m_option_forms_before_the_subcommand(self):
+        """commit を見つける式は、全部の検査の入口。オプションの形ごとに、読む・読まないを確かめる。"""
+        self.ledger("queued")
+        cases = {"git --no-pager commit": True, "git -p commit -m x": True, "git --git-dir=.git commit": True,
+                 "git --git-dir .git --work-tree . commit": True, "git --namespace 'a b' commit": True,
+                 "git -C '.' -c a=b --no-pager commit": True, 'cd . && git  -C "."/x commit': True, "(git commit)": True,
+                 # オプションの値が commit の命令は、commit でないのに止まる（公開済みの版と同じ。hook の既知の限界）
+                 "git -C commit status": True, "git -C commit -p": True, "git -C -C a=b commit": True,
+                 "git -c a=b commit-tree x": False, "git log commit": False}
+        for cmd, read in cases.items():
+            with self.subTest(case=cmd):
+                rc, out, err = self.run_hook(cmd)
+                self.assertTrue(self.denied(out) if read else out is None, (out, err))
+
+    def test_J3n_matches_the_published_pattern(self):
+        """commit を見つける照合は、CR-187 の前の 1 本の式（個数の指数で遅い）と、同じ所に同じ範囲で当たる。"""
+        val = r"""(?:"[^"]*"|'[^']*'|\S+)"""
+        before = re.compile(r"(?:^|[\s;&|(`\"'])git(?:\s+(?:-[Cc]\s+" + val + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+"
+                            + val + r"|--?[\w-]+(?:=\S+)?))*\s+commit(?![\w-])")
+        part = re.search(r"(?ms)^VAL = .*?(?=^if not )", HOOK.read_text(encoding="utf-8")).group(0)
+        ns = {"re": re}
+        exec(part, ns)
+        words = ["git", "commit", "-C", "-c", "a=b", '"a b"', "'a b'", '"a"/b', "x/'a b'", "--no-pager", "-p", "--git-dir",
+                 "--git-dir=x", "--work-tree", "--namespace", "status", ";", "(git", '"git', '"', "'", "commit-tree", "commit;", "--",
+                 "-C=x", "\n", "-Cx", "\\", "git -C", "git -c"]
+        rnd, hits = random.Random(187), 0
+        for _ in range(30000):
+            text = "".join(rnd.choice(words) + rnd.choice((" ", " ", " ", "  ", "\t", "")) for _ in range(rnd.randint(2, 9)))
+            want = [m.group(0) for m in before.finditer(text)]
+            hits += bool(want)
+            self.assertEqual(list(ns["find_commits"](text)), want, repr(text))
+        self.assertGreater(hits, 1000)
 
     def test_J3e_broken_ledger_is_denied(self):
         (self.root / ".claude" / "knowhow.json").write_text("{broken", encoding="utf-8")
@@ -215,6 +252,277 @@ class TestLedgerGate(unittest.TestCase):
         self.ledger("queued")
         rc, out, err = self.run_hook("git commit -m x")
         self.assertTrue(self.denied(out), "台帳を置けば検査する（対の確認）")
+
+
+PLAN_TESTS = HERE.parent / "skills" / "_shared" / "scripts" / "test_file_issue.py"
+CHECK = "file_issue.py check"
+
+
+def msys(path):
+    p = Path(path).as_posix()
+    return f"/{p[0].lower()}{p[2:]}" if p[1:2] == ":" else p
+
+
+@unittest.skipUnless(GIT and PLAN_TESTS.is_file(), "長期計画の検査が無い（この repo 専用）")
+class TestPlanGate(unittest.TestCase):
+    """長期計画の形の検査（CR-187 の段 B の B4）。fixture は file_issue.py の試験と同じ作り物。"""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("plan_fixture", PLAN_TESTS)
+        cls.fx = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.fx)
+        cls.tpl = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.tpl, True)
+        root = cls.tpl / "proj"
+        fx = cls.fx
+        files = {".claude/issue-tracker.json": fx.dump({
+                     "sources": [{"type": "md_dirs", "root": "issues", "active": ["open"], "closed": ["closed"]}],
+                     "related_field": "関連:"}),
+                 ".claude/knowhow.json": fx.dump({"schema": "knowhow/v1", "entries": [kh("reflected")]}),
+                 ".claude/request-intake.json": b"{}\n", "CLAUDE.md": "<!-- KH-0001 -->\n".encode(),
+                 "issues/open/0001.md": "# 既存\n".encode(), "sub/other.txt": b"x\n",
+                 fx.LEDGER: fx.dump(fx.ledger()), fx.ROADMAP: fx.dump(fx.good_plan()), fx.GUIDE: fx.dump(fx.guide()),
+                 fx.TICKET: "長期計画: `docs/pages/roadmap.json`（通し順位 4）\n".encode()}
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(body)
+        cls.init(root)
+
+    @staticmethod
+    def init(root):
+        root.mkdir(parents=True, exist_ok=True)
+        git(root, "init", "-q")
+        git(root, "config", "core.autocrlf", "false")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "base")
+        git(root, "tag", "base")
+
+    def setUp(self):
+        self.top = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.top, True)
+        self.root = self.top / "proj"
+        shutil.copytree(self.tpl / "proj", self.root)
+        self.env = dict(os.environ, PYTHONUTF8="1", CLAUDE_PROJECT_DIR=str(self.root),
+                        GIT_CEILING_DIRECTORIES=str(self.top))
+        self.hook = HOOK
+
+    def run_hook(self, command, cwd=None):
+        payload = {"tool_name": "Bash", "tool_input": {"command": command}, "hook_event_name": "PreToolUse",
+                   "cwd": str(cwd or self.root)}
+        if cwd is False:
+            del payload["cwd"]
+        p = subprocess.run([BASH, str(self.hook)], input=json.dumps(payload), cwd=self.root, capture_output=True,
+                           text=True, encoding="utf-8", env=self.env, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return json.loads(p.stdout) if p.stdout.strip() else None
+
+    def put(self, rel, body, stage=True):
+        (self.root / rel).write_bytes(body)
+        if stage:
+            git(self.root, "add", "--", rel)
+
+    def break_plan(self):
+        self.put(self.fx.ROADMAP, b"{")
+
+    def assert_denied(self, out, *words):
+        h = (out or {}).get("hookSpecificOutput", {})
+        self.assertEqual(h.get("permissionDecision"), "deny", out)
+        for w in (CHECK, *words):
+            self.assertIn(f"VIOLATION {w} " if w in ("P1", "P2", "P4", "P6") else w, h["permissionDecisionReason"])
+
+    def assert_notified(self, out):
+        self.assertNotIn("hookSpecificOutput", out or {}, out)
+        self.assertIn(CHECK, (out or {}).get("systemMessage", ""), out)
+
+    def other_repo(self, name="other"):
+        self.init(self.top / name)
+        return self.top / name
+
+    def copy_hook(self, body):
+        """hook を別の場所へ写し、ほかの 2 つの検査はすぐ 0 で終わる物に、3 つ目は body（None なら置かない）にする。"""
+        base = self.top / "copy" / ".claude"
+        shutil.rmtree(base, ignore_errors=True)
+        (base / "hooks").mkdir(parents=True)
+        self.hook = base / "hooks" / HOOK.name
+        shutil.copy(HOOK, self.hook)
+        for rel, text in (("issue-lifecycle-tracking/scripts/issue_tracker.py", ""),
+                          ("agent-harness-bootstrap/scripts/knowhow_check.py", ""), ("_shared/scripts/file_issue.py", body)):
+            if text is not None:
+                p = base / "skills" / rel
+                p.parent.mkdir(parents=True)
+                p.write_text(text, encoding="utf-8")
+
+    def test_L01_good_roadmap_commits(self):
+        d = self.fx.good_plan()
+        d["sections"][2]["blocks"][0]["html"] = "直した文"
+        self.put(self.fx.ROADMAP, self.fx.dump(d))
+        self.assertIsNone(self.run_hook("git commit -m x"))
+
+    def test_L02_broken_plan_is_denied(self):
+        def plan(change):
+            d = self.fx.good_plan()
+            change(d, d["sections"][1]["blocks"][0])
+            return self.fx.dump(d)
+        for name, rule, body in (
+                ("conflict", "P1", b"<<<<<<< HEAD\n{}\n"), ("broken", "P1", b"{"),
+                ("column-name", "P1", plan(lambda d, t: t["columns"].__setitem__(6, "x"))),
+                ("rows-is-int", "P1", plan(lambda d, t: t.update(rows=5))),
+                ("no-tab", "P4", plan(lambda d, t: d["extra_tabs"].pop(0)))):
+            with self.subTest(case=name):
+                self.put(self.fx.ROADMAP, body)
+                self.assert_denied(self.run_hook("git commit -m x"), rule, "長期計画は file_issue.py check")
+
+    def test_L03_unrelated_commit_is_not_checked(self):
+        self.break_plan()
+        git(self.root, "commit", "-q", "-m", "broken")
+        self.put("sub/other.txt", b"y\n")
+        self.assertIsNone(self.run_hook("git commit -m x"))
+
+    def test_L04_worktree_only_breakage_is_ignored(self):
+        self.put(self.fx.ROADMAP, b"{", stage=False)
+        d = self.fx.ledger()
+        d["findings"][1]["note"] = "直した"
+        self.put(self.fx.LEDGER, self.fx.dump(d))
+        self.assertIsNone(self.run_hook("git commit -m x"))
+
+    def test_L05_dash_C_inside_the_message_still_checks(self):
+        self.break_plan()
+        self.assert_denied(self.run_hook("git commit -m 'git -C の扱いを直した'"), "P1")
+
+    def test_L16_many_options_do_not_use_up_the_time(self):
+        """オプションの並びの読み方が 1 通りに決まらない式だと、個数の指数で遅くなり、hook の時間切れで素通りする。"""
+        self.break_plan()
+        for name, pad, n in (("value", "-c a=b ", 26), ("same-letter", "-c -c ", 13), ("quoted", '-c "a" ', 17),  # ここまでは、前の式で 17〜33 秒
+                             ("same-letter-more", "-c -c ", 16), ("quoted-more", '-c "a" ', 22)):  # 調べた位置を覚えないと 14〜17 秒
+            with self.subTest(case=name):
+                self.assert_denied(self.run_hook(f"git {pad * n}status; git commit -m x"), "P1")
+
+    def test_L17_value_named_commit_is_read_as_cwd(self):
+        self.break_plan()
+        self.assert_denied(self.run_hook("git -C commit status"), "P1")
+
+    def test_L06_dash_C_to_the_main_tree_checks(self):
+        self.break_plan()
+        other = self.other_repo()
+        main = self.root.as_posix()
+        cases = {"full": (f"git -C '{main}' commit -m x", other), "nested": (f"git -C '{self.top.as_posix()}' -C proj commit -m x", other),
+                 "sub-directory": (f"git -C '{main}/sub' commit -m x", other), "config": ("git -c user.name=x commit -m x", self.root),
+                 "double-quote": (f'git -C "{main}" commit -m x', other), "no-quote": (f"git -C {main} commit -m x", other),
+                 "quote-then-rest": (f'git -C "{self.top.as_posix()}"/proj commit -m x', other),
+                 "rest-then-quote": (f"git -C {self.top.as_posix()}/'proj' commit -m x", other),
+                 "no-cwd": ("git commit -m x", False), "cwd-does-not-exist": ("git commit -m x", self.top / "none")}
+        if os.name == "nt":
+            cases.update({"msys": (f"git -C '{msys(main)}' commit -m x", other), "case": (f"git -C '{main.upper()}' commit -m x", other),
+                          "msys-cwd": ("git commit -m x", msys(main))})
+        if " " in main:
+            # 引用符が無いとシェルでも別の引数になる。引用符の後ろに続きがある形は hook の既知の限界
+            del cases["no-quote"], cases["rest-then-quote"], cases["quote-then-rest"]
+        for name, (cmd, cwd) in cases.items():
+            with self.subTest(case=name):
+                self.assert_denied(self.run_hook(cmd, cwd), "P1")
+
+    def test_L07_other_trees_are_not_checked(self):
+        other = self.other_repo()
+        wt = self.top / "wt"
+        git(self.root, "worktree", "add", "-q", str(wt))
+        self.break_plan()
+        cases = {"dash-C": (f"git -C '{other.as_posix()}' commit -m x", self.root), "cwd": ("git commit -m x", other),
+                 "worktree": ("git commit -m x", wt), "config": ("git -c C=x commit -m x", other)}
+        if os.name == "nt":
+            cases["msys"] = (f"git -C '{msys(other)}' commit -m x", self.root)
+            cases["msys-cwd"] = ("git commit -m x", msys(other))
+        for name, (cmd, cwd) in cases.items():
+            with self.subTest(case=name):
+                self.assertIsNone(self.run_hook(cmd, cwd))
+
+    def test_L08_repo_without_the_marker_is_silent(self):
+        git(self.root, "rm", "-q", ".claude/request-intake.json")
+        self.break_plan()
+        self.assertIsNone(self.run_hook("git commit -m x"))
+
+    def test_L09_missing_script_notifies(self):
+        self.break_plan()
+        self.copy_hook(None)
+        out = self.run_hook("git commit -m x")
+        self.assert_notified(out)
+        self.assertIn(".claude/skills/_shared/scripts/file_issue.py", out["systemMessage"])
+        self.assertNotIn(self.top.name, out["systemMessage"])
+
+    def test_L10_check_failure_notifies(self):
+        self.break_plan()
+        for name, body in (("exit-3", "import sys\nprint('SUMMARY violations=1 reports=0')\nsys.exit(3)\n"),
+                           ("syntax-error", "def (\n"), ("exit-1-without-summary", "import sys\nsys.exit(1)\n"),
+                           ("exit-2", "import sys\nprint('SUMMARY violations=1 reports=0')\nsys.exit(2)\n"), ("sleep", "import time\ntime.sleep(30)\n")):
+            with self.subTest(case=name):
+                if name == "sleep":
+                    self.env["LEDGER_GATE_TIMEOUT_SEC"] = "2"
+                self.copy_hook(body)
+                out = self.run_hook("git commit -m x")
+                self.assert_notified(out)
+                self.assertEqual("TimeoutExpired" in out["systemMessage"], name == "sleep", out)
+                self.assertNotIn("確かめられない", out["systemMessage"])  # commit する木を求められない時（L12）の文
+
+    def test_L11_deleting_and_renaming_are_checked(self):
+        fx = self.fx
+        linked = fx.good_plan()
+        linked["sections"][1]["blocks"][0]["rows"][1][7] = '<a href="guide.html#sec-keep">文</a>'
+
+        def rename():
+            (self.root / "other").mkdir()
+            git(self.root, "mv", fx.ROADMAP, "other/roadmap.json")
+
+        def ledger_rank():
+            d = fx.ledger()
+            d["findings"][1]["plan_rank"] = 2
+            self.put(fx.LEDGER, fx.dump(d))
+
+        def drop_section():
+            self.put(fx.ROADMAP, fx.dump(linked))
+            git(self.root, "commit", "-q", "-m", "linked")
+            self.put(fx.GUIDE, b'{"sections": []}\n')
+        for name, rule, change in (
+                ("delete", "P1", lambda: git(self.root, "rm", "-q", fx.ROADMAP)), ("rename", "P1", rename),
+                ("ticket-rank", "P2", lambda: self.put(fx.TICKET, "長期計画: `docs/pages/roadmap.json`（通し順位 5）\n".encode())),
+                ("ledger-rank", "P2", ledger_rank), ("section", "P6", drop_section)):
+            with self.subTest(case=name):
+                git(self.root, "reset", "-q", "--hard", "base")
+                git(self.root, "clean", "-fdq")
+                change()
+                self.assert_denied(self.run_hook("git commit -m x"), rule)
+
+    def test_L12_unresolvable_tree_notifies(self):
+        self.break_plan()
+        out = self.run_hook(f"git -C '{self.top.as_posix()}/none' commit -m x")
+        self.assert_notified(out)
+        self.assertIn("commit する木か stage した物を確かめられない", out["systemMessage"])  # 検査の時間切れと見分けられる
+
+    def test_L13_one_of_several_commits_hits_the_main_tree(self):
+        other = self.other_repo()
+        self.break_plan()
+        a, b = f"git -C '{other.as_posix()}' commit -m x", f"git -C '{self.root.as_posix()}' commit -m x"
+        for name, cmd in (("main-last", f"{a}; {b}"), ("main-first", f"{b}; {a}")):
+            with self.subTest(case=name):
+                self.assert_denied(self.run_hook(cmd, other), "P1")
+
+    def test_L14_git_failure_notifies(self):
+        self.copy_hook("print('SUMMARY violations=0 reports=0')\n")
+        with self.subTest(case="broken-index"):
+            (self.root / ".git" / "index").write_bytes(b"broken")
+            self.assert_notified(self.run_hook("git commit -m x"))
+        with self.subTest(case="not-a-repo"):
+            (self.root / ".git").rename(self.root / "moved")
+            self.assert_notified(self.run_hook("git commit -m x"))
+
+    def test_L15_outer_git_env_is_ignored(self):
+        good = self.top / "good-index"
+        shutil.copy(self.root / ".git" / "index", good)
+        self.break_plan()
+        other = self.other_repo()
+        self.copy_hook((PLAN_TESTS.parent / "file_issue.py").read_text(encoding="utf-8"))  # ほかの検査は環境変数の影響を受ける
+        for name, value in (("GIT_INDEX_FILE", good), ("GIT_DIR", other / ".git"), ("GIT_WORK_TREE", other)):
+            with self.subTest(case=name), mock.patch.dict(self.env, {name: str(value)}):
+                self.assert_denied(self.run_hook("git commit -m x"), "P1")
 
 
 if __name__ == "__main__":
