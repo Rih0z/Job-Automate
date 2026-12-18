@@ -5185,7 +5185,7 @@
         "計画が review-gate の harness-plan で PASS している",
         "満たしていない指示がある session に新しい指示が届いた時、前の指示の U-id と要約が Claude に知らされることを、hook の試験で確かめる",
         "指示を issued に振り分ける時、参照先の CR が長期計画の順位を持たなければ拒まれることを、試験で確かめる（終えた CR の扱いも試験に含める）",
-        "独立した依頼の見分け方と、届いた時に起票と長期計画の更新を同時に済ませ、引継ぎ資料に課題のパスを書き、別の session に貼る文面を示して案内する手順が CLAUDE.md と knowhow.json（KH）にあり、knowhow の反映の検査が通る",
+        "依頼の見分け方（返事・好みややり方の指定・小さな直し・始まり・続き・独立）・起票と長期計画の更新を同時に済ませる手順・引継ぎ資料に課題のパスを書くこと・別の session に貼る文面を示して案内することが `.claude/request-intake.json` にあり、CLAUDE.md がその要約と参照を、knowhow.json が KH-0034 を持ち、knowhow の反映の検査が通る",
         "KH-0006・KH-0007・KH-0016・session-boundary.json と矛盾しないことを、別エージェントの公式準拠監査で確かめる",
         "変えた skill に review-skill の PASS の記録がある",
         "端末ローカルの対象へ反映したか、当てはまらない理由の記録が local_propagation.py にある"

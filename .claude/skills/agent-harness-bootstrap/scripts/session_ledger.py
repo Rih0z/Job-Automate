@@ -6,11 +6,13 @@
 「全件消化済み」を確かめてから台帳と使い終わった一時ファイルを消す。消すのは台帳に done と記録されたものだけ。
 
 使い方（--root の既定は CLAUDE_PROJECT_DIR、無ければ cwd）:
-  capture                                     stdin の hook 入力（session_id・prompt）を untriaged で記録する
+  capture                                     stdin の hook 入力（session_id・prompt）を untriaged で記録する。
+                                              まだ終えていない前の指示があれば、2 行目で知らせる
   register --session S <path>...              .tmp/ の下の一時ファイルを in-use で台帳に足す（同じ path は 1 件）
   set --session S <U-id> --status X [--ref R] [--evidence E] [--reason T]
         X: untriaged / in-scope / satisfied（evidence に ':'・'$ '・'exit' のどれか）/ issued（ref CR-<n>）/
-           knowhow（ref KH-<4桁>）/ requirement（ref R-<3桁>）/ no-action（reason）。ref は実在を確かめる
+           knowhow（ref KH-<4桁>）/ requirement（ref R-<3桁>）/ no-action（reason）。ref は実在を確かめる。
+           issued は、終えていない CR に長期計画の順位（plan_rank）があることも確かめる
   file --session S <path> --status done|keep [--reason T]   一時ファイルの状態を変える（keep は reason 必須）
   list --session S [--open]                   1 行 1 件（--open は未消化だけ。spool の分も数える）
   report --session S                          完了報告に貼る表
@@ -19,7 +21,7 @@
   orphans --current S [--stale-hours 24]      他 session の孤児（ended か 24 時間更新なし）を close し、未消化を知らせる
   hook capture|register|stop|end|orphans      hook 用（stdin の hook 入力を読む）
 
-終了コード: 0 正常 / 2 引数・台帳が不正 / 3 未消化がある・ref が見つからない / 4 lock が取れない
+終了コード: 0 正常 / 2 引数・台帳が不正 / 3 未消化がある・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
 限界: Bash で作ったファイルは PostToolUse（Write）で拾えないので register する。crash で SessionEnd が走らない時は
       次の SessionStart の orphans が拾う。並行 session の生死は ended と last_seen（時刻）で見分ける。
 """
@@ -56,10 +58,16 @@ REF_SOURCES = {
     "knowhow": (".claude/knowhow.json", "entries"),
     "requirement": ("docs/requirements.json", "requirements"),
 }
+# 課題の終わった状態の値。.claude/issue-tracker.json の closed_values と同じ値にする。移植先ではここを合わせる
+CLOSED_VALUES = ("done", "false-positive", "obsolete")
+PENDING_MAX = 10  # 知らせる前の指示の数
+NOTICE_PATH = ".claude/request-intake.json"  # 任意。hook_notice があれば 3 行目に出す
+NOTICE_MAX = 200
 COMPLETION_RE = re.compile(r"^\|\s*状態\s*\|\s*完了|^\|\s*U-id\s*\|", re.M)
-# Claude Code が自動で始めた turn（バックグラウンドの終了通知・別エージェントの報告）の開きタグと閉じタグ。
+# Claude Code が自動で始めた turn（バックグラウンドの終了通知・別エージェントの報告・別の session からの連絡）の開きタグと閉じタグ。
 # prompt の全体がこのブロックの並びと空白だけの時に限り自動の turn とみなす（is_auto_turn。先頭から線形に読む）
-AUTO_BLOCKS = (("<task-notification>", "</task-notification>"), ("<agent-message", "</agent-message>"))
+AUTO_BLOCKS = (("<task-notification>", "</task-notification>"), ("<agent-message", "</agent-message>"),
+               ("<cross-session-message", "</cross-session-message>"))
 AUTO_REASON = "自動の turn（利用者の入力ではない）"
 
 
@@ -378,15 +386,22 @@ def check_sid(sid):
     return sid
 
 
-def ref_exists(root, status, ref):
-    root = Path(root)
+def load_refs(root, status):
+    """ref の照合先の一覧。読めない時は空（どの ref も見つからない）。"""
     rel, key = REF_SOURCES[status]
     try:
-        d = json.loads((root / rel).read_text(encoding="utf-8"))
-        ids = [e.get("id") for e in d.get(key, [])]
-    except (OSError, ValueError, AttributeError):
+        d = json.loads((Path(root) / rel).read_text(encoding="utf-8"))
+        return [e for e in d.get(key, []) if isinstance(e, dict)]
+    except (OSError, ValueError, AttributeError, TypeError):
+        return []
+
+
+def lacks_plan_rank(found, issue):
+    """終えていない CR に長期計画の順位が無いか。順位を使わない repo（どの finding にもキーが無い）では確かめない。"""
+    if not any("plan_rank" in f for f in found):
         return False
-    return ref in ids
+    rank = issue.get("plan_rank")
+    return issue.get("status") not in CLOSED_VALUES and not (type(rank) is int and rank >= 1)
 
 
 # ---------- 書き込み操作 ----------
@@ -400,6 +415,7 @@ def locked(store):
 
 
 def do_capture(store, sid, text):
+    text = writable(text)  # 以後の全経路（台帳・spool・別ファイル）がこの文を使う
     msg_rec = "[session-ledger] {rid} を記録: .tmp/session-ledger/{sid}.json（session {sid}）"
     lk = Lock(store.lock_path, capture_wait())
     if not lk.acquire():
@@ -430,11 +446,44 @@ def _capture_locked(store, sid, text, msg_rec):
         store.commit(sid, d, merged)
         f = store.write_spool(sid, text)
         return f"[session-ledger] 記録を保留（件数の上限 {REQ_MAX} 件）: {store.rel(f)}"
+    pending = [r for r in d["requests"] if r.get("status") in OPEN]
     rid = store.add_request(sid, d, text)
     store.commit(sid, d, merged)
     if is_auto_turn(text):
         return None  # 自動の turn は記録だけ残し、1 行は出さない
-    return msg_rec.format(rid=rid, sid=sid)
+    lines = [msg_rec.format(rid=rid, sid=sid)]
+    try:
+        lines += pending_notice(store.root, pending)
+    except Exception as e:  # 付け足しの知らせの失敗で、記録の 1 行目まで失わない（指示は保存済み）
+        print(f"[session-ledger] 前の指示の知らせを作れなかった: {type(e).__name__}", file=sys.stderr)
+    return "\n".join(lines)
+
+
+def writable(text):
+    """UTF-8 で書けない文字（対になっていないサロゲート）を ? にする。"""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
+def one_line(text):
+    """改行と見なされる文字をすべて空白にする。文字列でない物（手で壊した台帳）は空にする。"""
+    return writable(" ".join(text.splitlines())) if isinstance(text, str) else ""
+
+
+def pending_notice(root, pending):
+    """まだ終えていない前の指示を知らせる行。新しい指示が届いた時に、前の指示を忘れないため（CR-190）。"""
+    if not pending:
+        return []
+    items = "、".join(f"{r.get('id')}（{r.get('status')}）「{one_line(r.get('text'))[:SHOW]}」" for r in pending[:PENDING_MAX])
+    more = f"、ほか {len(pending) - PENDING_MAX} 件" if len(pending) > PENDING_MAX else ""
+    lines = [f"[session-ledger] まだ終えていない前の指示が {len(pending)} 件: {items}{more}。"
+             "新しい指示で置き換えず、両方を扱う"]
+    try:
+        notice = json.loads((Path(root) / NOTICE_PATH).read_text(encoding="utf-8"))["hook_notice"]
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        notice = None
+    if isinstance(notice, str) and notice.strip():
+        lines.append("[session-ledger] " + one_line(notice)[:NOTICE_MAX])
+    return lines
 
 
 def is_auto_turn(text):
@@ -449,7 +498,8 @@ def is_auto_turn(text):
         for opener, closer in AUTO_BLOCKS:
             if text.startswith(opener, i):
                 gt = text.find(">", i + len(opener) - 1)
-                if gt < 0 or (opener == "<agent-message" and gt != i + len(opener) and not text[i + len(opener)].isspace()):
+                if gt < 0 or (not opener.endswith(">") and gt != i + len(opener)
+                              and not text[i + len(opener)].isspace()):
                     return False
                 end = text.find(closer, gt + 1)
                 if end < 0:
@@ -505,8 +555,12 @@ def cmd_set(store, a):
     if st in REF_RE:
         if not a.ref or not REF_RE[st].match(a.ref):
             raise CliError(2, f"{st} には --ref（{REF_RE[st].pattern}）が要る")
-        if not ref_exists(store.root, st, a.ref):
+        found = load_refs(store.root, st)
+        issue = next((e for e in found if e.get("id") == a.ref), None)
+        if issue is None:
             raise CliError(3, f"ref が見つからない: {a.ref}")
+        if st == "issued" and lacks_plan_rank(found, issue):
+            raise CliError(3, f"長期計画の順位が無い: {a.ref}")
     if not store.ledger_path(sid).exists() and not store.spool_files(sid):
         raise CliError(2, f"台帳が無い: .tmp/session-ledger/{sid}.json")
     lk = locked(store)
@@ -726,7 +780,8 @@ def _rows(store, sid, only_open=False):
     for r in (d or {}).get("requests", []):
         if only_open and r.get("status") not in OPEN:
             continue
-        rows.append((r["id"], r.get("status"), r.get("ref") or "-", short(r.get("text", "")), r.get("evidence") or "-"))
+        rows.append((r["id"], r.get("status"), r.get("ref") or "-", short(r.get("text", "")),
+                     r.get("evidence") or r.get("reason") or "-"))
     for _, _, text in store.spool_items(sid):
         rows.append(("(spool)", "untriaged", "-", short(text), "-"))
     return d, rows

@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-18 (1.8.37): `session_ledger.py` に、新しい指示が届いた時に未完の前の指示を知らせる出力、issued への振り分けで長期計画の順位を見る確かめ、report の reason を足した。由来台帳に要素 `request-intake`（repo-specific。依頼の受け方の判定表と `file_issue.py`）を足した（CR-190）
 - 2026-12-17 (1.8.36): `handoff_lifecycle.py release` は、`--config` が無い時に cwd の git の作業ツリーの root（git の外なら cwd）の `.claude/handoff-lifecycle.json` を自動で読むようにした（親へは辿らない）。見つからない時（link のループ・権限の誤りを含む）は exit 2 で何もしない。`--keep-referenced` だけの呼び出しも exit 2 になる（移行: config を置くか `--config` を渡す）。自動で読んだ config の時は、config の link を解いた先の相対パスの基準（解いた先の `.claude/` の親）が探した作業ツリーの root と違うか、handoffs_dir（`--dir` を含む）が作業ツリーの外なら exit 2（link で別の repo の config を指して、その repo の handoff を消すのを防ぐ）。相対パスの基準は今までどおり config の `.claude/` の親。理由: 写し先の repo で `--config` を付けずに release を実行し、config の keep_referenced と release_untracked が効かないまま、別の active な issue から参照されていた追跡外の handoff を消した事故があった。`--config` を付けるよう案内する文が無い呼び出し元（issue-lifecycle-tracking の issue_tracker.py の統合の後の案内）でも安全に動くようにした。他の副コマンドは変えない（done の試験を含む既存の 86 件は改修の後も通る）。試験 RC1〜RC19・RCU1〜RCU3（全 108 件）。operational-knowhow.md の release の項と hooks-reference.md の config の説明に 1 文ずつ足した
 - 2026-12-17 (1.8.35): 由来台帳の要素 issue-lifecycle の applies_to に、issue-lifecycle-tracking の並行の手順（references/parallel-work.md。担当の表を持つ移植先だけ）を足した（CR-185）。要素・依存・target_contract は変えない。
 - 2026-12-17 (1.8.34): loop_policy の R5 の置き換え（CR-180）に合わせ、step7-reviewer-procedure.md の起票の条件と SKILL.md の表を「R5 で利用者に聞く時（(3) に当たる時と、見直しの decision が人の判断に当たる時）」に、maintainer-checklist.md と operational-knowhow.md の写し直しの対象を R1〜R3 に直した（移植先へ写す「進まない時」の文は変えない）。

@@ -554,6 +554,24 @@
       ],
       "status": "reflected",
       "retired_reason": null
+    },
+    {
+      "id": "KH-0034",
+      "added": "2026-12-18",
+      "source": "user",
+      "statement": "利用者の依頼は .claude/request-intake.json に従い、返事と小さな直しはその場で終え、好みややり方の指定には直ちに従い（今後も守る決まりなら KH-0006）、それ以外で今の課題が無ければ起票して長期計画に載せてから始め、今の課題の続きでない独立した依頼は届いた turn のうちに課題の起票（既にある課題なら原文の追加と順位の引き上げ）と長期計画の更新を同時に済ませ、その session では着手せず、引継ぎ資料から参照し、新しい session で頼むよう利用者に案内する。",
+      "why": "同じ session で依頼が続くと前の依頼が忘れられたため（2026-12-18 の利用者の依頼、CR-190）。",
+      "reflect_to": [
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "request-intake.json"
+        },
+        {
+          "path": ".claude/request-intake.json"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
     }
   ]
 }

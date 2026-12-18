@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -1047,7 +1047,7 @@
         "knowhow-ledger",
         "issue-tracker"
       ],
-      "note": "claude-md-response-rules を選び、この要素を選ばない移植先では、drain の判断は done と issued の 2 つだけを書く（knowhow の 3 つ目を書かない）。",
+      "note": "claude-md-response-rules を選び、この要素を選ばない移植先では、drain の判断は done と issued の 2 つだけを書く（knowhow の 3 つ目を書かない）。 KH-0006 の段落の「（独立した依頼は次の KH-0034 に従う）」は、この repo だけの決まり（要素 request-intake）への参照なので、移植の時に外す。",
       "target_contract": {
         "when_selected": [
           {
@@ -2389,7 +2389,7 @@
       "id": "session-ledger",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "利用者の指示を session ごとの台帳（.tmp/session-ledger/<session_id>.json）に hook で全件・原文のまま記録し、Claude が振り分け（in-scope / satisfied / issued / knowhow / requirement / no-action）、Stop hook が未振り分けと『完了と報告したのに満たしていない指示』を 1 回の block で止め、session の区切りで未消化を issue 等に移してから台帳と使い終わった一時ファイル（.tmp/ の下で done と記録したものだけ）を消す。close し忘れは SessionEnd と次の SessionStart（孤児の検査）が拾う。",
+      "summary": "利用者の指示を session ごとの台帳（.tmp/session-ledger/<session_id>.json）に hook で全件・原文のまま記録し、新しい指示が届くたびにまだ終えていない前の指示を Claude に知らせ、Claude が振り分け（in-scope / satisfied / issued / knowhow / requirement / no-action）、Stop hook が未振り分けと『完了と報告したのに満たしていない指示』を 1 回の block で止め、session の区切りで未消化を issue 等に移してから台帳と使い終わった一時ファイル（.tmp/ の下で done と記録したものだけ）を消す。close し忘れは SessionEnd と次の SessionStart（孤児の検査）が拾う。",
       "applies_to": [
         "scripts/session_ledger.py（台帳の CLI と hook の処理）",
         ".claude/hooks/user-prompt-capture.sh・post-write-tmp-register.sh・stop-session-ledger-gate.sh・session-end-ledger.sh・session-start-ledger-orphans.sh",
@@ -2401,8 +2401,8 @@
         "issue-tracker",
         "knowhow-ledger"
       ],
-      "note": "公式の要件一覧（最初に作り、以後は状態だけを変える）を、作業中に届く指示の全件記録へ広げた著者の拡張。作業中に割り込んで届いた指示で UserPromptSubmit が発火することは公式 docs に書かれていないので、移植先で実機で確かめる。ref の参照先（compliance-status.json の findings・knowhow.json・docs/requirements.json）が移植先で違う時は session_ledger.py 先頭の REF_SOURCES を合わせる。",
-      "history": "2026-11-20: 新設（CR-60）。",
+      "note": "公式の要件一覧（最初に作り、以後は状態だけを変える）を、作業中に届く指示の全件記録へ広げた著者の拡張。作業中に割り込んで届いた指示で UserPromptSubmit が発火することは公式 docs に書かれていないので、移植先で実機で確かめる。ref の参照先（compliance-status.json の findings・knowhow.json・docs/requirements.json）が移植先で違う時は session_ledger.py 先頭の REF_SOURCES を合わせる。 課題の終わった状態の値が違う時は、その隣の CLOSED_VALUES も合わせる。issued への振り分けで長期計画の順位（plan_rank）を見るのは、台帳のどれかの finding に plan_rank がある repo だけ。3 行目の案内は .claude/request-intake.json の hook_notice がある repo だけで出る（要素 request-intake は移植しないので、移植先では出ない）。",
+      "history": "2026-11-20: 新設（CR-60）。 2026-12-18: 未完の前の指示の知らせ・issued の順位の確かめ・report の reason を足した（CR-190）。",
       "target_contract": {
         "when_selected": [
           {
@@ -2471,6 +2471,21 @@
           }
         ]
       }
+    },
+    {
+      "id": "request-intake",
+      "kind": "asset",
+      "provenance": "repo-specific",
+      "summary": "利用者の依頼の受け方（CR-190・KH-0034）: 依頼が届くたびに返事・好みややり方の指定・小さな直し・始まり・続き・独立に分け、独立した依頼は起票と長期計画の更新を同時に済ませて別の session へ案内する判定表と、それを 1 回で行う script。Job-Automate の課題台帳と長期計画の順位表の形に依存する。",
+      "files": [
+        ".claude/request-intake.json",
+        ".claude/skills/_shared/scripts/file_issue.py"
+      ],
+      "applies_to": [
+        "CLAUDE.md 応答ルール（依頼の受け方）"
+      ],
+      "rubric_items": [],
+      "depends_on": []
     },
     {
       "id": "local-targets",

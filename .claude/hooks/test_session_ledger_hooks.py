@@ -244,5 +244,16 @@ class HookTests(Base):
         self.assertEqual(j["decision"], "block")
 
 
+    def test_H16_prompt_hook_lists_open_earlier_requests(self):
+        self.write_ledger("s1", ["in-scope", "satisfied"])
+        r = self.hook("user-prompt-capture.sh",
+                      {"session_id": "s1", "hook_event_name": "UserPromptSubmit", "prompt": "新しい指示"},
+                      utf8_env=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[1:], [
+            "[session-ledger] まだ終えていない前の指示が 1 件: U-001（in-scope）「指示その1」"
+            "。新しい指示で置き換えず、両方を扱う"])
+
+
 if __name__ == "__main__":
     unittest.main()

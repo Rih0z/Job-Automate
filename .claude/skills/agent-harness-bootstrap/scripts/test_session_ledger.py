@@ -6,7 +6,9 @@ CLI は subprocess で起動し、--root に一時ディレクトリを渡す。
 lock の待ち時間は環境変数 SESSION_LEDGER_LOCK_WAIT（秒）で短くする（既定 5 秒。試験の時間を縮めるだけで判定は変えない）。
 実行: python .claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -16,6 +18,7 @@ import threading
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 CLI = HERE / "session_ledger.py"
@@ -596,7 +599,7 @@ class V5V6Tests(Base):
                  "<task-notification>\n<task-id>x</task-id>\n"]
         for i, c in enumerate(cases, 1):
             r = self.capture("s1", c)
-            self.assertEqual(r.stdout.strip(),
+            self.assertEqual(r.stdout.splitlines()[0],
                              f"[session-ledger] U-{i:03d} を記録: .tmp/session-ledger/s1.json（session s1）", c)
         self.assertEqual([e["status"] for e in self.ledger("s1")["requests"]], ["untriaged"] * 3)
 
@@ -687,7 +690,7 @@ class LockTests(Base):
         proc.kill()
         proc.wait()
         r = self.capture("s1", "b", env_extra={"SESSION_LEDGER_LOCK_WAIT": "1"})
-        self.assertEqual(r.stdout.strip(),
+        self.assertEqual(r.stdout.splitlines()[0],
                          "[session-ledger] U-002 を記録: .tmp/session-ledger/s1.json（session s1）")
 
     def test_L21_capture_spools_when_lock_held_and_next_write_merges(self):
@@ -696,6 +699,7 @@ class LockTests(Base):
         r = self.capture("s1", "保留される")
         self.assertEqual(r.returncode, 0)
         self.assertTrue(r.stdout.startswith("[session-ledger] 記録を保留（lock 待ち）:"), r.stdout)
+        self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)  # spool の時は未完の前の指示を出さない
         proc.kill()
         proc.wait()
         self.run_cli("set", "--session", "s1", "U-001", "--status", "no-action", "--reason", "x")
@@ -836,6 +840,193 @@ class FailureTests(Base):
         self.assertFalse(mod.is_auto_turn(text))
         self.assertLess(_t.monotonic() - t0, 1.0)
         self.assertTrue(mod.is_auto_turn("<task-notification>n</task-notification>\n" * 200))
+
+
+REC = "[session-ledger] U-{:03d} を記録: .tmp/session-ledger/s1.json（session s1）"
+TAIL = "。新しい指示で置き換えず、両方を扱う"
+
+
+class PendingNoticeTests(Base):
+    """CR-190 の M1: 新しい指示が届いた時に、まだ終えていない前の指示を知らせる。"""
+
+    def set_intake(self, body):
+        (self.root / ".claude" / "request-intake.json").write_text(body, encoding="utf-8")
+
+    def test_L44_capture_lists_open_earlier_requests_in_order(self):
+        self.write_ledger("s1", requests=["in-scope", "satisfied", "untriaged"])
+        r = self.capture("s1", "新しい指示")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines(), [
+            REC.format(4),
+            "[session-ledger] まだ終えていない前の指示が 2 件: U-001（in-scope）「指示1」、U-003（untriaged）「指示3」" + TAIL])
+
+    def test_L44b_earlier_requests_are_cut_at_sixty_characters(self):
+        self.capture("s1", "あ" * 60)
+        self.capture("s1", "い" * 60 + "X")
+        line = self.capture("s1", "新しい指示").stdout.splitlines()[1]
+        self.assertIn("「" + "あ" * 60 + "」", line)
+        self.assertIn("「" + "い" * 60 + "」", line)
+        self.assertNotIn("X", line)
+
+    def test_L45_capture_prints_one_line_when_nothing_is_open(self):
+        self.assertEqual(self.capture("s1", "最初の指示").stdout.splitlines(), [REC.format(1)])
+        self.write_ledger("s1", requests=["satisfied", "issued", "no-action"])
+        self.assertEqual(self.capture("s1", "次の指示").stdout.splitlines(), [REC.format(4)])
+
+    def test_L46_capture_lists_at_most_ten(self):
+        self.write_ledger("s1", requests=["in-scope"] * 10)
+        line = self.capture("s1", "新しい指示").stdout.splitlines()[1]
+        self.assertIn("前の指示が 10 件: ", line)
+        self.assertIn("U-010（in-scope）「指示10」" + TAIL, line)
+        self.assertNotIn("ほか", line)
+        self.write_ledger("s1", requests=["in-scope"] * 11)
+        line = self.capture("s1", "新しい指示").stdout.splitlines()[1]
+        self.assertIn("前の指示が 11 件: U-001（in-scope）", line)
+        self.assertIn("U-010（in-scope）「指示10」、ほか 1 件" + TAIL, line)
+        self.assertNotIn("U-011", line)
+
+    def test_L47_hook_notice_is_printed_only_when_configured(self):
+        def lines():
+            self.write_ledger("s1", requests=["in-scope"])
+            r = self.capture("s1", "新しい指示")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout.splitlines()
+        base = lines()  # ファイルが無い
+        self.assertEqual(len(base), 2)
+        for body in ("{}", '{"hook_notice": ""}', '{"hook_notice": 3}', '{"hook_notice": ["x"]}', "[]", "{壊れた"):
+            self.set_intake(body)
+            self.assertEqual(lines(), base, body)
+        (self.root / ".claude" / "request-intake.json").write_bytes(b'{"hook_notice": "\xff"}')
+        self.assertEqual(lines(), base, "UTF-8 で読めない")
+        self.set_intake(json.dumps({"hook_notice": "独立なら\n先に起票する"}, ensure_ascii=False))
+        self.assertEqual(lines(), base + ["[session-ledger] 独立なら 先に起票する"])
+        self.set_intake(json.dumps({"hook_notice": "あ" * 200}))
+        self.assertEqual(lines()[2], "[session-ledger] " + "あ" * 200)
+        self.set_intake(json.dumps({"hook_notice": "あ" * 200 + "い"}))
+        self.assertEqual(lines()[2], "[session-ledger] " + "あ" * 200)
+        self.write_ledger("s1", requests=["satisfied"])  # 未完が無ければ、設定があっても出さない
+        self.assertEqual(self.capture("s1", "新しい指示").stdout.splitlines(), [REC.format(2)])
+
+    def test_L48_cross_session_message_alone_is_an_auto_turn(self):
+        msg = '<cross-session-message from="uds:x" from-name="別の session">\n違う。\n</cross-session-message>'
+        r = self.capture("s1", msg)
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        self.assertEqual(self.ledger("s1")["requests"][0]["status"], "no-action")
+        for text in (msg + "\nこれも直して", "<cross-session-messages>\nx\n</cross-session-message>"):
+            self.capture("s1", text)
+            self.assertEqual(self.ledger("s1")["requests"][-1]["status"], "untriaged", text)
+
+    def test_L52_newlines_in_an_earlier_request_do_not_add_lines(self):
+        self.capture("s1", "一行目\n[session-ledger] 偽の行\n三行目")
+        out = self.capture("s1", "新しい指示").stdout.splitlines()
+        self.assertEqual(len(out), 2, out)
+        self.assertTrue(out[1].startswith("[session-ledger] まだ終えていない前の指示が 1 件: U-001（untriaged）「一行目"), out)
+
+
+    def test_L54_a_broken_notice_does_not_lose_the_first_line(self):
+        self.write_ledger("s1", requests=["in-scope"])
+        self.set_intake('{"hook_notice": "独立\\ud800なら"}')  # 単独のサロゲートは UTF-8 で出せない
+        r = self.capture("s1", "新しい指示")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0], REC.format(2))
+        self.assertEqual(r.stdout.splitlines()[2], "[session-ledger] 独立?なら")
+        d = self.ledger("s1")
+        d["requests"][0]["text"] = None  # 手で壊した台帳
+        (self.root / ".tmp" / "session-ledger" / "s1.json").write_text(json.dumps(d), encoding="utf-8")
+        r = self.capture("s1", "その次")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0], REC.format(3))
+        self.assertIn("前の指示が 2 件: U-001（in-scope）「」、U-002（untriaged）「新しい指示」", r.stdout.splitlines()[1])
+
+    def test_L56_a_lone_surrogate_in_a_request_is_replaced_not_lost(self):
+        event = json.dumps({"session_id": "s1", "prompt": "直して\ud800ください 😀"})  # ASCII の JSON で渡す
+        want = "直して?ください 😀"
+        r = self.run_cli("capture", stdin=event)
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [REC.format(1)]), r.stderr)
+        self.assertEqual([(q["text"], q["status"]) for q in self.ledger("s1")["requests"]], [(want, "untriaged")])
+        self.assertEqual(list((self.root / LD).glob("*.tmp*")), [])
+        r = self.run_cli("capture", stdin=json.dumps({"session_id": "s1", "prompt": "あ" * 20000 + "\ud800"}))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        full = self.ledger("s1")["requests"][1]["full_text"]  # 長い文は別ファイルにも書く
+        self.assertEqual((self.root / full).read_text(encoding="utf-8"), "あ" * 20000 + "?")
+        self.hold_lock()
+        r = self.run_cli("capture", stdin=event, env_extra={"SESSION_LEDGER_CAPTURE_WAIT": "0.2"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        spooled = [json.loads(f.read_text(encoding="utf-8"))["text"] for f in (self.root / LD / "s1.spool").glob("*.json")]
+        self.assertEqual(spooled, [want])
+
+    def test_L57_a_failed_notice_is_reported_on_stderr(self):
+        self.write_ledger("s1", requests=["in-scope"])
+        mod, err = load_module(), io.StringIO()
+        mod.pending_notice = mock.Mock(side_effect=ValueError("失敗"))
+        with contextlib.redirect_stderr(err):
+            msg = mod.do_capture(mod.Store(self.root), "s1", "新しい指示")
+        self.assertEqual(msg, REC.format(2))
+        self.assertEqual(len(err.getvalue().splitlines()), 1, err.getvalue())
+        self.assertTrue(err.getvalue().startswith("[session-ledger] "), err.getvalue())
+
+    def test_L55_other_line_separators_do_not_add_lines(self):
+        self.set_intake(json.dumps({"hook_notice": "a\u2028b\x85c"}))
+        self.capture("s1", "一\u2028二\x85三")
+        out = self.capture("s1", "新しい指示").stdout.splitlines()
+        self.assertEqual(len(out), 3, out)
+        self.assertIn("「一 二 三」", out[1])
+        self.assertEqual(out[2], "[session-ledger] a b c")
+
+
+class PlannedIssueTests(Base):
+    """CR-190 の M3: 長期計画の順位が無い課題への振り分けを拒む。"""
+
+    def setUp(self):
+        super().setUp()
+        self.capture("s1", "a")
+
+    def set_findings(self, *findings):
+        (self.root / ".claude" / "skills" / "_shared" / "compliance-status.json").write_text(
+            json.dumps({"schema": "compliance-status/v1", "findings": list(findings)}), encoding="utf-8")
+
+    ARGS = ("set", "--session", "s1", "U-001", "--status", "issued", "--ref", "CR-7")
+
+    def test_L49_issued_requires_a_plan_rank_unless_closed(self):
+        for status in ("open", "backlog"):
+            for rank in (None, 0, -1, True, "3"):
+                self.set_findings({"id": "CR-7", "status": status, "plan_rank": rank})
+                r = self.assert_unchanged_after("s1", *self.ARGS, code=3)
+                self.assertIn("長期計画の順位が無い: CR-7", r.stderr)
+            self.set_findings({"id": "CR-7", "status": status}, {"id": "CR-8", "plan_rank": 1})  # キーが無い
+            self.assert_unchanged_after("s1", *self.ARGS, code=3)
+            self.set_findings({"id": "CR-7", "status": status, "plan_rank": 1})
+            self.assertEqual(self.run_cli(*self.ARGS).returncode, 0)
+            self.run_cli("set", "--session", "s1", "U-001", "--status", "in-scope")
+        for status in ("done", "obsolete", "false-positive"):
+            self.set_findings({"id": "CR-7", "status": status, "plan_rank": None})
+            r = self.run_cli(*self.ARGS)
+            self.assertEqual(r.returncode, 0, (status, r.stderr))
+
+    def test_L50_repo_without_plan_ranks_is_not_checked(self):
+        self.set_findings({"id": "CR-7", "status": "open"}, {"id": "CR-8", "status": "done"})
+        self.assertEqual(self.run_cli(*self.ARGS).returncode, 0)
+
+    def test_L51_closed_values_match_the_issue_tracker_config(self):
+        cfg = next((p / ".claude" / "issue-tracker.json" for p in HERE.parents
+                    if (p / ".claude" / "issue-tracker.json").exists()), None)
+        if cfg is None:
+            self.skipTest("issue-tracker.json が無い環境")
+        spec = importlib.util.spec_from_file_location("session_ledger_l51", CLI)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        src = json.loads(cfg.read_text(encoding="utf-8"))["sources"]
+        values = next(s["closed_values"] for s in src if s["path"] == mod.REF_SOURCES["issued"][0])
+        self.assertEqual(sorted(mod.CLOSED_VALUES), sorted(values))
+
+    def test_L53_report_shows_the_reason_when_there_is_no_evidence(self):
+        self.capture("s1", "b")
+        self.capture("s1", "c")
+        self.run_cli("set", "--session", "s1", "U-001", "--status", "no-action", "--reason", "質問への答え")
+        self.run_cli("set", "--session", "s1", "U-002", "--status", "satisfied", "--evidence", "t: exit 0",
+                     "--reason", "出ない")
+        rows = self.run_cli("report", "--session", "s1").stdout.splitlines()[2:5]
+        self.assertEqual([x.split(" | ")[-1] for x in rows], ["質問への答え |", "t: exit 0 |", "- |"])
 
 
 if __name__ == "__main__":

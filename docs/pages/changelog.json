@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-18</strong>: 利用者の依頼を忘れずに残す仕組みを足した（<code>CR-190</code>・<code>KH-0034</code>）。新しい指示が届くたびに、まだ終えていない前の指示を Claude に知らせる。起票と長期計画の順位の更新は <code>.claude/skills/_shared/scripts/file_issue.py</code> で 1 回で行い、長期計画に載っていない課題へは指示を振り分けられないようにした。今の課題と独立した依頼は、起票したうえで新しい session で頼むよう案内する（判定表は <code>.claude/request-intake.json</code>）",
             "<strong>12-17</strong>: 長期計画の順位表に列「状態」（未着手・進行中・保留）と「正本の docs」を足し、進行中・保留の課題 29 件にタブを作った。各章を、他の文書を読まずに分かる形に書き直した（<code>CR-187</code> の段 A）",
             "<strong>12-17</strong>: 実装と docs の対応表の課題（<code>CR-187</code>）を起票して長期計画の順位 1 にし（<code>CR-186</code> は 2）、入口の一番上の案内を長期計画へのリンクにした",
             "<strong>12-17</strong>: 長期計画を <code>docs/pages/roadmap.json</code> の 1 つにし、issue/ の中の 2 つ目の計画を消して票の進め方を <code>issue/README.md</code> へ移した。<code>KH-0016</code> に「課題の順番を持つ文書を他に作らない」「関連の一覧」「終えた課題の写しの扱い」を足した（<code>CR-186</code>。<code>CLAUDE.md</code>・<code>KH-0022</code> も揃えた）",
