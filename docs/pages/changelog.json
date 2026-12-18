@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-18</strong>: <code>doc_hygiene.py</code> に、説明済みの実装だけを直して反映先のページを直さない変更を <code>commit</code> の前に止める検査（<code>H-6</code>）を足した。ページを直すか、対応表の <code>verified</code> に確かめた記録を書けば通る（<code>CR-187</code> 段 B の 2 番目の小段、<code>agent-harness-bootstrap</code> 1.8.39）",
             "<strong>12-18</strong>: 実装（hook・skill・skill の scripts、151 件）と docs の対応表 <code>.claude/doc-coverage.json</code> を置き、<code>doc_hygiene.py</code> に登録漏れ（<code>H-5</code>）・項目の形（<code>H-5b</code>）・表を読めない（<code>H-5c</code>）・検査を弱める変更（<code>H-5e</code>）の検査を足した。<code>doc-audience.json</code> の鍵 <code>coverage_config</code> がある時だけ動く（<code>CR-187</code> 段 B の最初の小段、<code>agent-harness-bootstrap</code> 1.8.38）",
             "<strong>12-18</strong>: 利用者の依頼を忘れずに残す仕組みを足した（<code>CR-190</code>・<code>KH-0034</code>）。新しい指示が届くたびに、まだ終えていない前の指示を Claude に知らせる。起票と長期計画の順位の更新は <code>.claude/skills/_shared/scripts/file_issue.py</code> で 1 回で行い、長期計画に載っていない課題へは指示を振り分けられないようにした。今の課題と独立した依頼は、起票したうえで新しい session で頼むよう案内する（判定表は <code>.claude/request-intake.json</code>）",
             "<strong>12-17</strong>: 長期計画の順位表に列「状態」（未着手・進行中・保留）と「正本の docs」を足し、進行中・保留の課題 29 件にタブを作った。各章を、他の文書を読まずに分かる形に書き直した（<code>CR-187</code> の段 A）",

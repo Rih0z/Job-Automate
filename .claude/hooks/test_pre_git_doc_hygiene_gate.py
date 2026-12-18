@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 HOOK = HERE / "pre-git-doc-hygiene-gate.sh"
 GIT = shutil.which("git")
 sys.path.insert(0, str(HERE))
-from test_doc_hygiene import CONFIG, CONFIG_COV, COV_REL, COVERAGE, Repo, cov_text, git  # noqa: E402
+from test_doc_hygiene import CONFIG, CONFIG_COV, COV_REL, COVERAGE, Repo, cov_text, git, h6, page_text  # noqa: E402
 
 GC = "git " + "commit"
 
@@ -410,6 +410,24 @@ class TestGateCoverage(KeyRepoBase):
     def test_gate_staged_deeply_nested_config_denied(self):  # G38
         self.r.write(".claude/doc-audience.json", "[" * 100000 + "]" * 100000); self.r.add(".claude/doc-audience.json")
         self.assert_denied(self.hook(GC + " -m x"))
+
+    def reflect_a(self):
+        self.r.write("docs/pages/p.json", page_text("s1"))
+        self.r.write(COV_REL, cov_text(dict(COVERAGE, entries=dict(
+            self.ENTRIES, **{".claude/hooks/a.py": {"status": "reflected", "docs": ["docs/pages/p.json#s1"]}}))))
+        self.r.commit("reflected")
+
+    def test_gate_h6_denied(self):  # G60
+        self.reflect_a()
+        self.r.write(".claude/hooks/a.py", "print(2)\n"); self.r.add(".claude/hooks/a.py")
+        self.assert_denied(self.hook(GC + " -m 'x'"), h6(".claude/hooks/a.py", "docs/pages/p.json"))
+        self.r.write("docs/pages/p.json", page_text("s1", note="直した")); self.r.add("docs/pages/p.json")
+        self.assertIsNone(self.hook(GC + " -m 'x'"))
+
+    def test_gate_h6d_only_passes(self):  # G61
+        self.reflect_a()
+        self.r.write(COV_REL, cov_text(dict(COVERAGE, entries=self.ENTRIES))); self.r.add(COV_REL)
+        self.assertIsNone(self.hook(GC + " -m 'x'"))
 
 
 @unittest.skipUnless(GIT, "git が無い")

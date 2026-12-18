@@ -1100,5 +1100,327 @@ class TestCoverageFirstAndOther(CovRepoMixin, unittest.TestCase):
             shutil.rmtree(self.top, ignore_errors=True)
 
 
+# ---------------------------------------------------------------- 反映先の直し忘れ（CR-187 段 B の B2。設計 .tmp/work/CR-187/ja/b2-design.md の 4 節）
+A, SKILL = ".claude/hooks/a.py", ".claude/skills/k/SKILL.md"
+P, Q, S_PAGE = "docs/pages/p.json", "docs/pages/q.json", "docs/pages/s.json"
+H6D = "REPORT H-6d {p}: reflected から {s} へ"
+VERIFIED = {"date": "2026-12-18", "commit_scope": A, "why": "出力は変わらないので docs は直さない"}
+
+
+def h6(key, pages, write=None):
+    return (f"VIOLATION H-6 {key}: 反映先 {pages} を直していない"
+            f"（直すか、doc-coverage.json の {write or key} の verified に、前の記録と違う新しい確かめの記録を書く）")
+
+
+def body(tag, n=20):
+    return "".join(f"{tag} の {i} 行目\n" for i in range(n))
+
+
+def page_text(*sections, note=""):
+    return json.dumps({"sections": [{"id": s} for s in sections], "lead": "説明の本文。" * 40 + note}, ensure_ascii=False) + "\n"
+
+
+class TestStalePure(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load_module()
+
+    def test_rows_changed_table(self):  # P20
+        x = ".claude/skills/k/scripts/x.py"
+        cases = [
+            ("SKILL.md が表に無い", {".claude/skills/_shared/x.json"}, set(), {A}, set()),
+            ("script のキーが無い", {x}, set(), {SKILL}, set()),
+            ("script のキーがある", {x}, set(), {SKILL, x}, {x}),
+            ("references は代表の行", {".claude/skills/k/references/r.md"}, set(), {SKILL, A}, {SKILL}),
+            ("SKILL.md が消えた", {SKILL, ".claude/skills/k/references/r.md"}, {SKILL}, {SKILL}, set()),
+            ("消えた実装", {A}, {A}, {A}, set()),
+            ("変わった実装", {A, "README.md"}, set(), {A, SKILL}, {A}),
+        ]
+        for name, changed, gone, keys, want in cases:
+            with self.subTest(name):
+                self.assertEqual(self.m.rows_changed(changed, gone, keys), want)
+
+    def test_new_verified_table(self):  # P21
+        v, v2 = VERIFIED, dict(VERIFIED, why="別の理由")
+        cases = [
+            ("項目が無い", None, {}, False),
+            ("verified が無い", {}, {}, False),
+            ("配列でない", {"verified": {}}, {}, False),
+            ("新しい", {"verified": [v]}, {}, True),
+            ("元の項目が無い", {"verified": [v]}, None, True),
+            ("前と同じ", {"verified": [v]}, {"verified": [v]}, False),
+            ("日付だけ違う", {"verified": [dict(v, date="2026-12-19")]}, {"verified": [v]}, True),
+            ("commit_scope だけ違う", {"verified": [v]}, {"verified": [dict(v, commit_scope="x")]}, False),
+            ("commit_scope がキーと違う", {"verified": [dict(v, commit_scope="x")]}, {}, False),
+            ("前の項目が文字列", {"verified": [v]}, {"verified": ["x"]}, True),
+            ("前の verified が object", {"verified": [v]}, {"verified": {"x": 1}}, True),
+            ("前の date と why が配列", {"verified": [v]}, {"verified": [{"date": [], "why": []}]}, True),
+            ("古い物と新しい物", {"verified": [v, v2]}, {"verified": [v]}, True),
+            ("新しい物と古い物", {"verified": [v2, v]}, {"verified": [v]}, True),
+            ("前の 2 件めと同じ", {"verified": [v2]}, {"verified": [v, v2]}, False),
+        ]
+        for name, entry, old, want in cases:
+            with self.subTest(name):
+                self.assertIs(self.m.new_verified(A, entry, old), want)
+
+    def test_pages_of_dedup_keeps_order(self):  # P22
+        self.assertEqual(self.m.pages_of({"docs": [Q + "#s1", S_PAGE + "#s1", Q + "#s2"]}), [Q, S_PAGE])
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestCoverageStale(CovRepoMixin, unittest.TestCase):
+    ENTRIES = {
+        A: {"status": "reflected", "docs": [P + "#s1"]},
+        SKILL: {"status": "reflected", "docs": [Q + "#s1", S_PAGE + "#s1", Q + "#s2"]},
+        ".claude/hooks/c.py": {"status": "pending", "issue": "CR-1"},
+        ".claude/hooks/d.py": {"status": "agent-doc", "docs": [".claude/notes.md"], "reason": "内部の部品"},
+        ".claude/hooks/e.py": {"status": "exempt", "reason": "説明は要らない"},
+    }
+    SKILL_PAGES = Q + "、" + S_PAGE
+
+    def setUp(self):
+        self.make_repo(table=None)
+        self.r.write(P, page_text("s1")); self.r.write(Q, page_text("s1", "s2")); self.r.write(S_PAGE, page_text("s1"))
+        for n in "acde":
+            self.r.write(f".claude/hooks/{n}.py", body(n))
+        self.r.write(SKILL, body("skill")); self.r.write(".claude/skills/k/references/r.md", body("ref"))
+        self.r.write(".claude/skills/k/scripts/x.py", body("script"))
+        self.r.write(".claude/notes.md", "d.py を使う\n")
+        self.set_table(self.table()); self.r.commit("fixture")
+
+    def table(self, drop=(), **upd):
+        e = json.loads(json.dumps(self.ENTRIES))
+        for k in drop:
+            del e[k]
+        e.update(upd.get("entries", {}))
+        return cov(entries=e)
+
+    def entry_a(self, **upd):
+        return {A: dict(self.ENTRIES[A], **upd)}
+
+    def edit(self, *rels):
+        for rel in rels:
+            p = self.r.root / rel
+            p.write_text(p.read_text(encoding="utf-8") + ("x\n" if not rel.endswith(".json") else "\n"), encoding="utf-8", newline="\n")
+            self.r.add(rel)
+
+    def base_verified(self):
+        self.set_table(self.table(entries=self.entry_a(verified=[VERIFIED]))); self.r.commit("verified")
+
+    def expect(self, *rows, mode=("--staged",), r=0):
+        v = sum(1 for x in rows if x.startswith("VIOLATION"))
+        self.assertEqual(self.lines(*mode), (1 if v else 0, [*rows, summary(v, r=r)]))
+
+    def status_line(self):
+        return git(self.r.root, "diff", "--cached", "--name-status", "-M", "-C", "HEAD")
+
+    def test_h6_impl_only_is_stopped(self):  # S01
+        self.edit(A); self.expect(h6(A, P))
+
+    def test_h6_page_changed_passes(self):  # S02
+        self.edit(A, P); self.expect()
+
+    def test_h6_one_of_two_pages_is_enough(self):  # S03
+        self.edit(SKILL, S_PAGE); self.expect()
+
+    def test_h6_message_lists_pages_once_in_order(self):  # S04
+        self.edit(SKILL); self.expect(h6(SKILL, self.SKILL_PAGES))
+
+    def test_h6_new_verified_passes(self):  # S05
+        self.edit(A); self.set_table(self.table(entries=self.entry_a(verified=[VERIFIED]))); self.expect()
+
+    def test_h6_old_verified_does_not_count(self):  # S06
+        self.base_verified(); self.edit(A); self.expect(h6(A, P))
+
+    def test_h6_replaced_verified_passes(self):  # S07
+        self.base_verified(); self.edit(A)
+        self.set_table(self.table(entries=self.entry_a(verified=[dict(VERIFIED, why="別の理由")]))); self.expect()
+
+    def test_h6_malformed_verified_does_not_count(self):  # S08
+        self.edit(A); self.set_table(self.table(entries=self.entry_a(verified=[dict(VERIFIED, date="2026/12/18")])))
+        self.expect(H5B.format(p=A, r="verified の 0 番目の形が違う"), h6(A, P))
+
+    def test_h6_demotion_in_same_change_is_stopped(self):  # S09
+        self.edit(A); self.set_table(self.table(entries={A: {"status": "pending", "issue": "CR-1"}}))
+        with self.subTest("docs なし"):
+            self.expect(h6(A, P))
+        self.edit(Q); self.set_table(self.table(entries={A: {"status": "pending", "docs": [Q]}}))
+        with self.subTest("変わった page を予定に書く"):
+            self.expect(h6(A, P))
+
+    def test_h6d_unknown_status_is_only_h5b(self):  # S10b
+        self.set_table(self.table(entries={A: {"status": "done"}}))
+        self.expect(H5B.format(p=A, r="status が reflected・pending・agent-doc・exempt のどれでもない"))
+
+    def test_h6d_demotion_without_impl_change_is_report(self):  # S10
+        self.set_table(self.table(entries={A: {"status": "pending", "issue": "CR-1"}}))
+        self.expect(H6D.format(p=A, s="pending"), r=1)
+
+    def test_h6d_with_page_change_is_report(self):  # S11
+        with self.subTest("同じキー"):
+            self.edit(A, P); self.set_table(self.table(entries={A: {"status": "pending", "issue": "CR-1"}}))
+            self.expect(H6D.format(p=A, s="pending"), r=1)
+        git(self.r.root, "reset", "-q", "--hard")
+        with self.subTest("改名"):
+            self.r.mv(A, ".claude/hooks/a2.py"); self.edit(P)
+            self.set_table(self.table(drop=[A], entries={".claude/hooks/a2.py": {"status": "pending", "issue": "CR-1"}}))
+            self.expect(H6D.format(p=".claude/hooks/a2.py", s="pending"), r=1)
+
+    def test_h6_skill_reference_counts_as_skill(self):  # S12
+        self.edit(".claude/skills/k/references/r.md"); self.expect(h6(SKILL, self.SKILL_PAGES))
+
+    def test_h6_skill_reference_added_or_deleted_counts(self):  # S13
+        with self.subTest("足す"):
+            self.r.write(".claude/skills/k/references/n.md", body("new")); self.r.add()
+            self.expect(h6(SKILL, self.SKILL_PAGES))
+        git(self.r.root, "reset", "-q", "--hard")
+        with self.subTest("消す"):
+            self.r.rm(".claude/skills/k/references/r.md"); self.expect(h6(SKILL, self.SKILL_PAGES))
+
+    def test_h6_skill_script_does_not_count_as_skill(self):  # S14
+        self.edit(".claude/skills/k/scripts/x.py"); self.expect()
+
+    def test_h6_other_status_is_not_checked(self):  # S15
+        for n in "cde":
+            git(self.r.root, "reset", "-q", "--hard")
+            with self.subTest(n):
+                self.edit(f".claude/hooks/{n}.py"); self.expect()
+
+    def test_h6_rename_writes_verified_on_new_key(self):  # S16
+        new = ".claude/hooks/a2.py"
+        self.r.mv(A, new); self.set_table(self.table(drop=[A], entries={new: self.ENTRIES[A]}))
+        with self.subTest("記録なし"):
+            self.expect(h6(A, P, new))
+        self.set_table(self.table(drop=[A], entries={new: dict(self.ENTRIES[A], verified=[dict(VERIFIED, commit_scope=new)])}))
+        with self.subTest("新しいキーに記録"):
+            self.expect()
+
+    def test_h6_rename_with_rescoped_old_verified_is_stopped(self):  # S16b
+        new = ".claude/hooks/a2.py"
+        self.base_verified(); self.r.mv(A, new)
+        self.set_table(self.table(drop=[A], entries={new: dict(self.ENTRIES[A], verified=[dict(VERIFIED, commit_scope=new)])}))
+        self.expect(h6(A, P, new))
+
+    def test_h6_deleted_impl_is_not_h6(self):  # S17
+        self.r.rm(A); self.set_table(self.table(drop=[A])); self.expect()
+
+    def test_h6_move_out_of_kinds_is_not_h6(self):  # S17b
+        for name, new in (("対象の外へ", ".claude/tools/a.py"), ("似た試験を足す", ".claude/hooks/test_a.py")):
+            git(self.r.root, "reset", "-q", "--hard")
+            with self.subTest(name):
+                (self.r.root / new).parent.mkdir(exist_ok=True)
+                self.r.mv(A, new); self.set_table(self.table(drop=[A]))
+                self.assertIn(f"R100\t{A}\t{new}", self.status_line())
+                self.expect()
+
+    def test_h6_move_into_widened_kind_is_checked(self):  # S17c
+        new, kinds = ".claude/tools/a.py", [KIND_HOOK, KIND_SKILL, {"id": "tool", "include": [".claude/tools/*"], "exclude": []}]
+        (self.r.root / new).parent.mkdir()
+        self.r.mv(A, new); self.set_table(dict(self.table(drop=[A], entries={new: self.ENTRIES[A]}), kinds=kinds))
+        self.expect(h6(A, P, new))
+
+    def test_h6_deleted_skill_is_not_h6(self):  # S18
+        self.r.rm(".claude/skills/k"); self.set_table(self.table(drop=[SKILL])); self.expect()
+
+    def test_h6_deleted_page_does_not_count_as_fix(self):  # S19
+        rows = [H3.format(g=f"{COV_REL}#entries..claude/hooks/a.py.docs[0]", p=P), h6(A, P)]
+        with self.subTest("消す"):
+            self.r.rm(P); self.edit(A); self.expect(*rows)
+        git(self.r.root, "reset", "-q", "--hard")
+        with self.subTest("表を直さずに改名"):
+            self.r.mv(P, "docs/pages/p2.json"); self.edit(A); self.expect(*rows)
+
+    def relink(self, page):
+        self.set_table(self.table(entries={A: {"status": "reflected", "docs": [page + "#s1"]}}))
+
+    def test_h6_page_rename_with_relinked_table_passes(self):  # S20
+        self.r.mv(P, "docs/pages/p2.json"); self.relink("docs/pages/p2.json"); self.edit(A); self.expect()
+
+    def test_h6_explanation_moved_to_new_page_passes(self):  # S20c
+        self.r.write("docs/pages/n.json", page_text("s1", note="新しい")); self.r.add()
+        with self.subTest("新しい page"):
+            self.relink("docs/pages/n.json"); self.edit(A); self.expect()
+        git(self.r.root, "reset", "-q", "--hard")
+        with self.subTest("付け替えて元の page を直す"):
+            self.relink(Q); self.edit(A, P); self.expect()
+
+    def test_h6_worktree_mode(self):  # S21
+        self.r.write(A, body("a") + "x\n")
+        with self.subTest("実装だけ"):
+            self.expect(h6(A, P), mode=("--worktree",)); self.expect()
+        self.set_table(self.table(entries=self.entry_a(verified=[VERIFIED])), stage=False)
+        with self.subTest("作業ツリーの記録"):
+            self.expect(mode=("--worktree",))
+        self.set_table(self.table(), stage=False)
+        self.r.write(P, page_text("s1", note="直した"))
+        with self.subTest("page も直す"):
+            self.expect(mode=("--worktree",))
+
+    def test_h6_all_mode_does_not_judge(self):  # S22
+        self.edit(A)
+        code, out = self.lines("--all")
+        self.assertEqual((code, [x for x in out if "H-6" in x]), (0, []))
+
+    def fresh_repo(self, **kw):
+        shutil.rmtree(self.top, ignore_errors=True)
+        self.make_repo(**kw)
+
+    def test_h6_first_commit_with_table_is_not_judged(self):  # S23
+        self.fresh_repo(config=CONFIG, table=None)
+        self.set_config(CONFIG_COV); self.set_table(cov(entries={A: self.ENTRIES[A]})); self.edit(A); self.expect()
+
+    def test_h6_unreadable_base_table_is_not_judged(self):  # S23b
+        self.fresh_repo(table=None)
+        self.set_table("{not json\n"); self.r.commit("broken")
+        self.set_table(cov(entries={A: self.ENTRIES[A]})); self.edit(A); self.expect()
+
+    def test_h6_base_range(self):  # S24
+        self.edit(A); self.r.commit("impl")
+        with self.subTest("実装の直後"):
+            self.expect(h6(A, P), mode=("--staged", "--base", "HEAD~1"))
+        self.edit(P); self.r.commit("page")
+        for base in ("HEAD~2", "HEAD~1"):
+            with self.subTest(base):
+                self.expect(mode=("--staged", "--base", base))
+
+    def test_h6_other_session_worktree_change_is_ignored(self):  # S25
+        self.r.write(A, body("a") + "x\n"); self.edit("README.md"); self.expect()
+
+    def test_h6_copy_is_like_add(self):  # S26
+        b = ".claude/hooks/b.py"
+        self.r.write(b, body("a")); self.r.add(b)
+        self.set_table(self.table(entries={b: {"status": "pending", "issue": "CR-1"}}))
+        with self.subTest("元は変えない"):
+            self.expect()
+        self.edit(A)
+        with self.subTest("元も変える"):
+            self.assertIn(f"C100\t{A}\t{b}", self.status_line())
+            self.expect(h6(A, P))
+
+    def test_h6_mode_only_change_counts(self):  # S27
+        git(self.r.root, "update-index", "--chmod=+x", A); self.expect(h6(A, P))
+
+    def test_h6_type_change_counts(self):  # S28
+        blob = git(self.r.root, "rev-parse", "HEAD:" + A).strip()
+        git(self.r.root, "update-index", "--cacheinfo", f"120000,{blob},{A}")
+        self.assertIn("T\t" + A, self.status_line())
+        self.expect(h6(A, P))
+
+    def test_h6_lines_are_sorted_and_before_h6d(self):  # S29
+        f, g = ".claude/hooks/f.py", ".claude/hooks/g.py"
+        self.r.write(f, body("f")); self.r.write(g, body("g"))
+        self.set_table(self.table(entries={f: self.ENTRIES[A], g: self.ENTRIES[A]})); self.r.commit("f g")
+        self.edit(".claude/skills/k/references/r.md", A)
+        self.set_table(self.table(entries={k: {"status": "pending", "issue": "CR-1"} for k in (f, g)}))
+        self.expect(h6(A, P), h6(SKILL, self.SKILL_PAGES), H6D.format(p=f, s="pending"), H6D.format(p=g, s="pending"), r=2)
+
+    def test_h6_exception_is_h5c(self):  # S30
+        self.edit(A)
+        m, out = load_module(), io.StringIO()
+        with mock.patch.object(m, "rows_changed", side_effect=RuntimeError("x"), create=True), contextlib.redirect_stdout(out):
+            code = m.main(["check", "--staged", "--root", str(self.r.root)])
+        self.assertEqual((code, out.getvalue().splitlines()), (1, [H5C_EXC.format(k=COV_REL, e="RuntimeError"), summary(1)]))
+
+
 if __name__ == "__main__":
     unittest.main()

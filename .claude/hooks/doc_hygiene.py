@@ -21,6 +21,19 @@
        または表の kind を消した・当たるファイルを減らした（基準の木とこの変更の後の木のファイルで、kind ごとの集合の差で
        見る）。--all では、鍵が無いのに表 .claude/doc-coverage.json がある時。範囲を狭める変更が要る時は、利用者の判断の
        項目にする。
+  H-6  反映先の直し忘れ（CR-187）: 基準の表で reflected の実装を変えたのに、反映先の page
+       （基準の表の docs と、新しい表でも reflected ならその docs）をどれも変えず、新しい verified も無い。
+       skill は、scripts/ の外のどのファイルを変えても SKILL.md の行として見る。消した物と kinds の外へ移した物は除く。
+       同じ変更で状態を倒しても当たる。--staged・--worktree だけ。
+       通し方: docs を直すか、表の項目に "verified": [{"date": "YYYY-MM-DD", "commit_scope": "<キー>", "why": "<何を見て、
+       なぜ docs を変えないか>"}] を書く（改名した物は新しいパスのキーに）。verified は最新の 1 件に置き換える（前の記録と
+       date・why が同じ物は数えない。古い記録は git の履歴から読む）。why に組織・案件・個人の名前を書かない。
+  H-6d reflected から別の状態へ倒した項目の知らせ（REPORT。違反に数えない。H-6 の出た項目には出さない）。
+  H-6 の限界: page のどこを直したかは見ない（無関係な直しや改名でも通る）。大きく書き直して改名すると git が改名と見なさず
+       当たらない。1 つの実装を kinds の中と外の 2 つに同時に分けると、git が外の方を改名の先と見なすことが
+       あり、その時も当たらない。先の commit で状態を倒せば次の commit では当たらない。--worktree は、中身が同じで
+       更新時刻だけが変わったファイルも変わったと数える（git add で stat をそろえる）。この検査を通らない commit は後から --all でも拾えない
+       （--staged --base <前の commit> で見られる）。
   限界: --staged の H-5b は変えた項目しか見ないので、page の節を消す・agent-doc の文書から名前を消すと、既存の
   項目が壊れても commit は止まらない（page ごと消した時は H-3 が拾う。課題を終えた時の --all が拾う）。
   設定（規則・鍵）と表の読み元: --staged と --all は index、--worktree は作業ツリー、--config はそのパス。index にも
@@ -50,6 +63,7 @@ import posixpath
 import re
 import subprocess
 import sys
+from collections import namedtuple
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 AUDIENCES = {"human", "ai", "exempt"}
@@ -71,6 +85,9 @@ MSG_H5C_EXC = "VIOLATION H-5c {k}: 対応表の検査で想定外の例外（{e}
 MSG_H5E = "VIOLATION H-5e {a}: {r}"
 WHY_TABLE_ONLY = "対応表があるのに coverage_config が無い"
 MSG_H5E_NARROW = "VIOLATION H-5e {k}: 対象の範囲を狭めた（{i}）"
+MSG_H6 = ("VIOLATION H-6 {p}: 反映先 {d} を直していない"
+          "（直すか、doc-coverage.json の {w} の verified に、前の記録と違う新しい確かめの記録を書く）")
+MSG_H6D = "REPORT H-6d {p}: reflected から {s} へ"
 COV_KEY = "coverage_config"
 COV_DEFAULT = ".claude/doc-coverage.json"  # --all で、鍵が無いのに表があるかを見るパス
 COV_SCHEMA = "doc-coverage/v1"
@@ -82,6 +99,9 @@ PAGE_RE = re.compile(r"docs/pages/[A-Za-z0-9_-]+\.json(#[A-Za-z0-9_-]+)?")
 ISSUE_RE = re.compile(r"CR-[0-9]+|issue/[A-Za-z0-9_.-]+\.md")
 DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 SKILL_MD_RE = re.compile(r"\.claude/skills/([^/]+)/SKILL\.md")
+SKILL_PART_RE = re.compile(r"(\.claude/skills/[^/]+/)(?!scripts/).+")
+# git の差分。changed は変わった全部のパス（R は古い方と新しい方、C は新しい方）、renamed は {古いパス: 新しいパス}
+DiffResult = namedtuple("DiffResult", "added deleted changed renamed")
 
 
 class ConfigError(ValueError):
@@ -217,6 +237,14 @@ def _impl_name(path):
     return m.group(1) if m else posixpath.basename(path)
 
 
+def verified_ok(v, path):
+    """verified の 1 項目の形が正しいか。"""
+    return bool(isinstance(v, dict) and set(v) == VERIFIED_FIELDS
+                and isinstance(v["date"], str) and DATE_RE.fullmatch(v["date"])
+                and v["commit_scope"] == path
+                and isinstance(v["why"], str) and v["why"].strip())
+
+
 def entry_problems(path, e, ctx):
     """表の 1 項目の誤りの理由の並び（b1-design.md 3 節の順）。ctx: tree・kinds・sections(page)・text(path)。"""
     out = [f"知らない欄 {f}" for f in e if f not in ENTRY_FIELDS]
@@ -285,11 +313,7 @@ def entry_problems(path, e, ctx):
         if not reason.strip():
             out.append("reason が空")
     for i, v in enumerate(verified):
-        ok = (isinstance(v, dict) and set(v) == VERIFIED_FIELDS
-              and isinstance(v["date"], str) and DATE_RE.fullmatch(v["date"])
-              and v["commit_scope"] == path
-              and isinstance(v["why"], str) and v["why"].strip())
-        if not ok:
+        if not verified_ok(v, path):
             out.append(f"verified の {i} 番目の形が違う")
     return out
 
@@ -303,6 +327,31 @@ def narrowed(base_cov, new_cov, files):
         if nk is None or any(_kind_hits(f, k) and not _kind_hits(f, nk) for f in files):
             out.append(k["id"])
     return out
+
+
+def rows_changed(changed, gone, keys):
+    """変わったパスから、変わった表の行（キー）の集合。skill は scripts/ の外の全部を SKILL.md の行で代表する。"""
+    rows = set(changed)
+    for p in changed:
+        m = SKILL_PART_RE.fullmatch(p)
+        if m:
+            rows.add(m.group(1) + "SKILL.md")
+    return (rows & set(keys)) - set(gone)
+
+
+def pages_of(entry):
+    """docs の page（# の前）を、順を保って重なりを除く。"""
+    docs = entry.get("docs")
+    return list(dict.fromkeys(d.split("#", 1)[0] for d in docs if isinstance(d, str))) if isinstance(docs, list) else []
+
+
+def new_verified(path, entry, old_entry):
+    """entry に、形が正しく、old_entry のどの記録とも date・why の組が違う verified があるか。"""
+    def items(e):
+        v = (e or {}).get("verified")
+        return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    old = [(x.get("date"), x.get("why")) for x in items(old_entry)]
+    return any(verified_ok(v, path) and (v["date"], v["why"]) not in old for v in items(entry))
 
 
 def is_repo_relative(v):
@@ -480,23 +529,27 @@ class GitView:
             args.append("--cached")
         args.append(base)
         toks = self.run(*args)[1].split("\0")
-        added, deleted, i = set(), set(), 0
+        added, deleted, changed, renamed, i = set(), set(), set(), {}, 0
         while i < len(toks) and toks[i]:
             st = toks[i]
             if st[0] in "RC":
                 old, new = toks[i + 1], toks[i + 2]
                 added.add(new)
+                changed.add(new)
                 if st[0] == "R":
                     deleted.add(old)
+                    changed.add(old)
+                    renamed[old] = new
                 i += 3
             else:
                 path = toks[i + 1]
+                changed.add(path)
                 if st[0] == "A":
                     added.add(path)
                 elif st[0] == "D":
                     deleted.add(path)
                 i += 2
-        return added, deleted
+        return DiffResult(added, deleted, changed, renamed)
 
     def grep(self, words, where, fixed=True):
         """where: 'cached' | 'worktree' | rev。[(path, 行番号, 行)] を返す。"""
@@ -621,13 +674,14 @@ class Checker:
         lines_h1, lines_h2, lines_h3, lines_h4 = [], [], [], []
         if mode == "all":
             tree = set(index)
-            head_files, base_ref, added, deleted = [], None, set(), set()
+            head_files, base_ref, diff = [], None, DiffResult(set(), set(), set(), {})
         else:
             base_rev = base or "HEAD"
             base_ref = base_rev if git.has_rev(base_rev) else None
             head_files = git.tree_files(base_ref)
-            added, deleted = git.diff(base_ref or EMPTY_TREE, cached=(mode == "staged"))
-            tree = (set(index) | added) - deleted
+            diff = git.diff(base_ref or EMPTY_TREE, cached=(mode == "staged"))
+            tree = (set(index) | diff.added) - diff.deleted
+        added, deleted = diff.added, diff.deleted
         where = "worktree" if mode == "worktree" else "cached"
         tree_dirs = _dirs_of(tree)
         toplevel = {p.split("/", 1)[0] for p in (head_files or tree)}
@@ -694,16 +748,18 @@ class Checker:
         reports = sum(1 for _, s in lines_h3 if s.startswith("REPORT"))
         out = lines_h1 + lines_h2 + [s for _, s in lines_h3] + lines_h4
         nviol = len(lines_h1) + len(lines_h2) + violations + len(lines_h4)
-        cov_lines = self.coverage(mode, base_ref, set(head_files), tree, added, deleted)
+        cov_lines = self.coverage(mode, base_ref, set(head_files), tree, diff)
         out += cov_lines
-        nviol += len(cov_lines)
+        cov_reports = sum(1 for x in cov_lines if x.startswith("REPORT "))
+        nviol += len(cov_lines) - cov_reports
+        reports += cov_reports
         return out, nviol, reports
 
-    # -------------------------------------------------------------- 対応表（H-5・H-5b・H-5c・H-5e）
-    def coverage(self, mode, base_ref, head_files, tree, added, deleted):
+    # -------------------------------------------------------------- 対応表（H-5・H-5b・H-5c・H-5e・H-6・H-6d）
+    def coverage(self, mode, base_ref, head_files, tree, diff):
         self.cov_subject = COV_KEY
         try:
-            return self._coverage(mode, base_ref, head_files, tree, added, deleted)
+            return self._coverage(mode, base_ref, head_files, tree, diff)
         except Exception as x:  # noqa: BLE001 — 表は信頼しない書き手が書くので、例外でも止める側に倒す
             return [sanitize(MSG_H5C_EXC.format(k=self.cov_subject, e=type(x).__name__))]
 
@@ -749,7 +805,26 @@ class Checker:
                "text": cache.get}
         return [MSG_H5B.format(p=k, r=r) for k in sorted(scope) for r in entry_problems(k, entries[k], ctx)]
 
-    def _coverage(self, mode, base_ref, head_files, tree, added, deleted):
+    @staticmethod
+    def _stale_lines(diff, old, entries, kinds):
+        """H-6 と H-6d の行。old は基準の表の項目、entries・kinds はこの変更の後の表の物。"""
+        gone = {p for p in diff.deleted if kind_of(diff.renamed.get(p, ""), kinds) is None}
+        fixed = diff.changed - diff.deleted  # 消した page と、改名した page の古いパスは直しに数えない
+        rows = rows_changed(diff.changed, gone, set(old))
+        stale, notes = [], []
+        for key in sorted(k for k in old if old[k].get("status") == "reflected"):
+            write = diff.renamed.get(key, key)
+            new = entries.get(write)
+            status = new.get("status") if new else None
+            pages = pages_of(old[key])
+            also = pages_of(new) if status == "reflected" else []
+            if key in rows and not fixed.intersection(pages + also) and not new_verified(write, new, old[key]):
+                stale.append(MSG_H6.format(p=key, d="、".join(pages), w=write))
+            elif status in STATUSES and status != "reflected":
+                notes.append(MSG_H6D.format(p=write, s=status))
+        return stale + notes
+
+    def _coverage(self, mode, base_ref, head_files, tree, diff):
         where = "worktree" if mode == "worktree" else "cached"
         new_aud, base_aud, lines_e = self._key_lines(mode, base_ref, tree)
         if new_aud is None:
@@ -777,16 +852,17 @@ class Checker:
         if base_aud is not None and is_repo_relative(base_aud[COV_KEY]):
             base_cov = self._load_table(base_aud[COV_KEY], base_ref)[0]
         kinds, entries = new_cov["kinds"], new_cov["entries"]
-        candidates, scope = (tree if mode == "all" else added & tree), set(entries)
+        candidates, scope, stale = (tree if mode == "all" else diff.added & tree), set(entries), []
         if base_cov is not None:
             old = base_cov["entries"]
             lines_e += [MSG_H5E_NARROW.format(k=val, i=kid) for kid in narrowed(base_cov, new_cov, head_files | tree)]
             candidates = candidates | (set(old) & tree)
-            scope = {k for k in entries if k not in old or entries[k] != old[k]} | (set(entries) & deleted)
+            scope = {k for k in entries if k not in old or entries[k] != old[k]} | (set(entries) & diff.deleted)
+            stale = self._stale_lines(diff, old, entries, kinds)
         unreg = {f for f in candidates if f not in entries and kind_of(f, kinds)}
         self.unregistered = len(unreg)
         return [sanitize(x) for x in lines_e + [MSG_H5.format(p=f) for f in sorted(unreg)]
-                + self._entry_lines(scope, entries, kinds, tree, where)]
+                + self._entry_lines(scope, entries, kinds, tree, where) + stale]
 
     def orphans(self, tree, where, toplevel):
         cfg = self.cfg

@@ -19,7 +19,7 @@
 #     スクリプトの中・文字コードの引用・`echo commit | xargs git`・複数行に分けた引数の配列など）と、git merge・revert・cherry-pick・rebase・am・pull。
 #     (2) 人の端末と Codex。(3) この判定から commit までの間に別の session が index を変えること。(4) Bash のツールの環境だけに入った
 #     GIT_INDEX_FILE・GIT_DIR・GIT_WORK_TREE。受け持ちは、課題を終えた時と引継ぎの前の `doc_hygiene.py check --all`（H-1〜H-5c と、鍵が無いのに
-#     表がある時の H-5e。範囲を狭める変更と棚卸しには受け持ちが無い）。この sh と build_portal.py は作業ツリーの版で動く。
+#     表がある時の H-5e。範囲を狭める変更・実装だけを直した変更（H-6）・棚卸しには受け持ちが無い）。この sh と build_portal.py は作業ツリーの版で動く。
 #     文字列に git と commit が並ぶだけの読むコマンド（`rg "git commit"` など）も止まるので、Grep・Read・Write のツールを使う。
 #
 # 鍵が無い時（評価できない時は知らせて通す。--staged と --all の検査は、設定も作業ツリーでなく index の版を読む）:
