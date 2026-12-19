@@ -2,7 +2,7 @@
 
 ## 公式準拠レビューで使う共通ルール
 
-- スキル・エージェント・プロジェクト指示・評価手順を変更したとき、または公式準拠の確認を依頼されたときは、作業完了前に [公式準拠監査](.claude/skills/harness-compliance-audit/SKILL.md) の該当手順を実行する。スキルの採点には [review-skill](.claude/skills/review-skill/SKILL.md) の手順を適用する。手動専用のコマンドは利用者が明示的に指定したときに起動する。
+- スキル・エージェント・プロジェクト指示・評価手順を変更したとき、または公式準拠の確認を依頼されたときは、作業完了前に [公式準拠監査](.claude/skills/harness-compliance-audit/SKILL.md) の該当手順を実行する。スキルの採点には [review-skill](.claude/skills/review-skill/SKILL.md) の手順を適用する。手動専用のコマンドは利用者が明示的に指定したときに起動する（CLAUDE.md・AGENTS.md とそこから参照する手順が実行を求める手動専用の skill〈review-skill・slide-clarity-review など〉は、その場面で SKILL.md を読んで手順を行うので、この限りでない）。
 - [公式照合の観点JSON](issue/criteria/anthropic-best-practices-audit.json) の `checks[].target` と変更対象・依頼内容を照合する。該当する観点はすべて独立レビュアーに渡す。行動評価を変更・検証するときは `paired-evaluation` も適用する。採点は [採点JSON](.claude/skills/review-skill/criteria/skill-quality.json) の観点を使う。
 - 観点は JSON に保存し、各 `principles[]` は [公式原則カタログ](.claude/skills/_shared/anthropic-best-practices.json) の ID を参照する。観点を追加・変更したら `python .claude/skills/review-skill/scripts/check_skill_review_consistency.py` を実行する。該当観点の ID、判定、根拠位置を記録し、実行できない観点は理由とともに保留にする。
 - Codex などではこのファイルをプロジェクト指示として使う。Claude Code ではルートの `CLAUDE.md` からこのファイルを取り込む。Codex で上記手順を使う場合はリンク先の手順を読み、別セッションまたは同等の読み取り専用レビューを起動する。

@@ -94,7 +94,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 3. `docs/pages/skills-index.json` の表に足して render する（手順は docs/guide.html「文書を足す時」）
 4. 詳細な評価基準は該当ワークフローの `review-[対象].md` に分離して記述する
 5. エージェント分離が必要な場合は `.claude/agent-separation.md` のエージェント一覧にも追記する
-6. 他プロジェクトでも使いたい場合は `~/.claude/skills/` にもコピーする
+6. 他プロジェクトでもそのまま使う時は、`~/.claude/skills/` に link を置く（同じ名前の写しは置かない。TD-13）。中身を変えて使う時だけ、skill-authoring-guide の手順で別名で写す
 
 ---
 
