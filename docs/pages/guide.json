@@ -456,7 +456,7 @@
         },
         {
           "type": "p",
-          "html": "<code>workflows/</code> のプロンプト 50 本（<code>README.md</code> を除く）のうち 39 本は、それを元に作った skill と中身が重なっている（<code>2026-12-19</code> の判定）。手で写した別々の文で、直しは主に skill の側に入っているので、食い違う時は skill の側を見る。残りの 11 本は、skill が動く時に読む物・生成した物・対の skill が無い物で、残す。1 本ごとの対の skill・食い違い・参照元・<code>workflows/</code> にしか無い記述は <code>.claude/review-history/docs-redundancy/2026-12-19.json</code> にある。39 本を消すか、skill から作る形にするかは、利用者の判断の後に <code>CR-187</code> で片付ける。"
+          "html": "<code>workflows/</code> のプロンプト 50 本（<code>README.md</code> を除く）のうち 39 本は、それを元に作った skill と中身が重なっている（<code>2026-12-19</code> の判定）。手で写した別々の文で、直しは主に skill の側に入っているので、食い違う時は skill の側を見る。残りの 11 本は、skill が動く時に読む物・生成した物・対の skill が無い物で、残す。1 本ごとの対の skill・食い違い・参照元・<code>workflows/</code> にしか無い記述は <code>.claude/review-history/docs-redundancy/2026-12-19.json</code> にある。39 本は、利用者の判断（<code>2026-12-19</code>）で、消さず、書き換えもせずに残す。"
         }
       ]
     }
