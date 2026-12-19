@@ -5390,7 +5390,7 @@
         "compliance-status.json の principles で、cr がこの課題を指す行が 0 になっている（各行が直されて adopted になるか、直さない理由を note に書いて別の status になっている）。確かめ方: python で principles を読み、cr がこの課題の行を数える",
         "止める役の hook の onFailure について、付けた hook と付けない hook の理由が hooks-reference.md にあり、付けた hook は、壊した状態で止まることを試験で確かめた結果が note にある",
         "agent-harness-bootstrap の template.md から古いモデル向けの急かす語が消え、agent-harness-bootstrap の review-skill の PASS の記録がある",
-        "deny の 18 行が provenance.json の要素になり（target_contract は deny の行の grep）、provenance-check.sh --self が exit 0 で、端末ローカルの対象への反映が local_propagation.py に記録されている",
+        "deny の 18 行が provenance.json の要素になり（target_contract は deny の行の grep）、provenance-check.sh（引数なし）が PASS を出し で、端末ローカルの対象への反映が local_propagation.py に記録されている",
         "check_compliance_status.py・best_practices_catalog.py check・anthropic_catalog.py --check・check_skill_review_consistency.py が exit 0",
         "deny をすり抜ける形（git -C <パス> push --force、git -C <パス> reset --hard、git -c x=y reset --hard、git push -uf、git push origin +main）が止まることを、使い捨ての repo で実測した結果が note にある"
       ],
