@@ -1082,6 +1082,24 @@
       ],
       "cr": null,
       "note": "このリポジトリは plugin を作っていない"
+    },
+    "permissions.narrow-allow-skips-classifier": {
+      "status": "backlog",
+      "evidence": [],
+      "cr": "CR-100",
+      "note": "2026-12-19 の取り直し（CR-100）で新設。採用状況は CR-100 の手順 4 で判定する（それまでは未判定で、判定の根拠に使わない）。"
+    },
+    "permissions.automode-prose-user-scope": {
+      "status": "backlog",
+      "evidence": [],
+      "cr": "CR-100",
+      "note": "2026-12-19 の取り直し（CR-100）で新設。採用状況は CR-100 の手順 4 で判定する（それまでは未判定で、判定の根拠に使わない）。"
+    },
+    "claude-md.drop-older-model-prompting": {
+      "status": "backlog",
+      "evidence": [],
+      "cr": "CR-100",
+      "note": "2026-12-19 の取り直し（CR-100）で新設。採用状況は CR-100 の手順 4 で判定する（それまでは未判定で、判定の根拠に使わない）。"
     }
   },
   "findings": [

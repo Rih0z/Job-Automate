@@ -3,8 +3,8 @@
   "category": "hooks",
   "source": "hooks",
   "section": "Hook locations / Reference scripts by path",
-  "statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR はセッション開始時のプロジェクトルート。",
-  "quote": "`${CLAUDE_PROJECT_DIR}`: the project root where the session started.",
+  "statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR は session を始めたディレクトリ（--worktree で始めた時はその worktree）。",
+  "quote": "`${CLAUDE_PROJECT_DIR}`: the directory the session started in",
   "check": "共有したい hook は .claude/settings.json にあり、スクリプトは ${CLAUDE_PROJECT_DIR} を基準に呼ばれている",
   "verified": true,
   "used_by": [
@@ -12,7 +12,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/hooks",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-19",
   "applies_to": [
     "claude-code"
   ],
@@ -21,5 +21,6 @@
   "current_statement": "設定ファイルのユーザー・プロジェクト・ローカル・管理スコープ、プラグイン、スキルやエージェントの frontmatter に hook を定義できる。",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/hooks#reference-scripts-by-path"
-  ]
+  ],
+  "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
 }

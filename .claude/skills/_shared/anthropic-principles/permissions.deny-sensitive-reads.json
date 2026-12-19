@@ -13,14 +13,16 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/permissions",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-19",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
   "section_url": "https://code.claude.com/docs/en/permissions#read-and-edit",
-  "current_statement": "組み込みファイルツールの機密パスは Read の deny ルールで指定する。Grep と Glob などへの適用はベストエフォート。シェル全体で制限する場合はサンドボックスのファイル制限を設定し、未隔離での再試行を無効にする。",
+  "current_statement": "組み込みファイルツールの機密パスは Read の deny ルールで指定する。Grep と Glob などへの適用はベストエフォート。シェル全体で制限する場合はサンドボックスのファイル制限を設定し、未隔離での再試行を無効にする。`Read(./.env)` は今のディレクトリの .env に、`Read(.env)` はどの深さの .env にも当たる。script が開く読み取りは止めない。",
   "additional_section_urls": [
-    "https://code.claude.com/docs/en/sandboxing"
-  ]
+    "https://code.claude.com/docs/en/sandboxing",
+    "https://code.claude.com/docs/en/permissions#how-deep-a-pattern-matches"
+  ],
+  "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
 }

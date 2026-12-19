@@ -13,7 +13,7 @@
     "sources": {
       "best-practices": {
         "url": "https://code.claude.com/docs/en/best-practices",
-        "fetched": "2026-12-01"
+        "fetched": "2026-12-19"
       },
       "skills": {
         "url": "https://code.claude.com/docs/en/skills",
@@ -21,7 +21,7 @@
       },
       "hooks": {
         "url": "https://code.claude.com/docs/en/hooks",
-        "fetched": "2026-12-01"
+        "fetched": "2026-12-19"
       },
       "hooks-guide": {
         "url": "https://code.claude.com/docs/en/hooks-guide",
@@ -29,7 +29,7 @@
       },
       "memory": {
         "url": "https://code.claude.com/docs/en/memory",
-        "fetched": "2026-12-01"
+        "fetched": "2026-12-19"
       },
       "skills-guide-pdf": {
         "title": "The Complete Guide to Building Skills for Claude (Anthropic, PDF)",
@@ -46,7 +46,7 @@
       },
       "permissions": {
         "url": "https://code.claude.com/docs/en/permissions",
-        "fetched": "2026-12-01"
+        "fetched": "2026-12-19"
       },
       "skill-authoring": {
         "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
@@ -75,7 +75,7 @@
       },
       "permission-modes": {
         "url": "https://code.claude.com/docs/en/permission-modes",
-        "fetched": "2026-12-02"
+        "fetched": "2026-12-19"
       },
       "common-workflows": {
         "url": "https://code.claude.com/docs/en/common-workflows",
@@ -92,6 +92,10 @@
       "plugins-reference": {
         "url": "https://code.claude.com/docs/en/plugins-reference",
         "fetched": "2026-12-08"
+      },
+      "auto-mode-config": {
+        "url": "https://code.claude.com/docs/en/auto-mode-config",
+        "fetched": "2026-12-19"
       }
     },
     "used_by_index": {
@@ -237,7 +241,10 @@
     "placement.context-cost-by-feature",
     "plugins.package-for-reuse",
     "plugins.enabled-plugin-costs-every-session",
-    "plugins.root-claude-md-not-loaded"
+    "plugins.root-claude-md-not-loaded",
+    "permissions.narrow-allow-skips-classifier",
+    "permissions.automode-prose-user-scope",
+    "claude-md.drop-older-model-prompting"
   ],
   "by_kind": {
     "claude-md": [
@@ -259,7 +266,8 @@
       "claude-md.html-comments-stripped",
       "claude-md.prompt-audit",
       "claude-md.contradictions-picked-arbitrarily",
-      "claude-md.imports-dont-reduce-cost"
+      "claude-md.imports-dont-reduce-cost",
+      "claude-md.drop-older-model-prompting"
     ],
     "hooks": [
       "hooks.deterministic-zero-exceptions",
@@ -361,7 +369,9 @@
       "permissions.deny-sensitive-reads",
       "permissions.bash-arg-patterns-fragile",
       "permissions.preapprove-and-sandbox",
-      "permissions.never-rules-in-deny"
+      "permissions.never-rules-in-deny",
+      "permissions.narrow-allow-skips-classifier",
+      "permissions.automode-prose-user-scope"
     ],
     "settings": [
       "settings.schema-line",

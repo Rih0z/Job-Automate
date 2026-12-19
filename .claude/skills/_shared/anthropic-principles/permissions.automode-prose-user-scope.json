@@ -1,0 +1,22 @@
+{
+  "id": "permissions.automode-prose-user-scope",
+  "category": "permissions",
+  "source": "auto-mode-config",
+  "section": "Override the block and allow rules / Where the classifier reads configuration",
+  "statement": "autoMode の allow・soft_deny・hard_deny は、自然文の規則の一覧として書く（ツールの形で止める物は permissions.deny に置く）。既定の規則を残すには \"$defaults\" を一覧に入れる。分類器は project の .claude/settings.json と .claude/settings.local.json の autoMode を読まない。",
+  "quote": "Each is an array of prose descriptions, read as natural-language rules.",
+  "check": "autoMode を個人の設定（~/.claude/settings.json）か managed settings に置き、各一覧に \"$defaults\" を残し、ツールの形の禁止は permissions.deny にある",
+  "verified": true,
+  "used_by": [],
+  "source_url": "https://code.claude.com/docs/en/auto-mode-config",
+  "fetched": "2026-12-19",
+  "applies_to": [
+    "claude-code"
+  ],
+  "normativity": "requirement",
+  "section_url": "https://code.claude.com/docs/en/auto-mode-config#override-the-block-and-allow-rules",
+  "additional_section_urls": [
+    "https://code.claude.com/docs/en/auto-mode-config#where-the-classifier-reads-configuration"
+  ],
+  "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。"
+}

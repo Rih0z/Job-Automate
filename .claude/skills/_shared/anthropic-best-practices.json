@@ -12,7 +12,7 @@
   "sources": {
     "best-practices": {
       "url": "https://code.claude.com/docs/en/best-practices",
-      "fetched": "2026-12-01"
+      "fetched": "2026-12-19"
     },
     "skills": {
       "url": "https://code.claude.com/docs/en/skills",
@@ -20,7 +20,7 @@
     },
     "hooks": {
       "url": "https://code.claude.com/docs/en/hooks",
-      "fetched": "2026-12-01"
+      "fetched": "2026-12-19"
     },
     "hooks-guide": {
       "url": "https://code.claude.com/docs/en/hooks-guide",
@@ -28,7 +28,7 @@
     },
     "memory": {
       "url": "https://code.claude.com/docs/en/memory",
-      "fetched": "2026-12-01"
+      "fetched": "2026-12-19"
     },
     "skills-guide-pdf": {
       "title": "The Complete Guide to Building Skills for Claude (Anthropic, PDF)",
@@ -45,7 +45,7 @@
     },
     "permissions": {
       "url": "https://code.claude.com/docs/en/permissions",
-      "fetched": "2026-12-01"
+      "fetched": "2026-12-19"
     },
     "skill-authoring": {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
@@ -74,7 +74,7 @@
     },
     "permission-modes": {
       "url": "https://code.claude.com/docs/en/permission-modes",
-      "fetched": "2026-12-02"
+      "fetched": "2026-12-19"
     },
     "common-workflows": {
       "url": "https://code.claude.com/docs/en/common-workflows",
@@ -91,6 +91,10 @@
     "plugins-reference": {
       "url": "https://code.claude.com/docs/en/plugins-reference",
       "fetched": "2026-12-08"
+    },
+    "auto-mode-config": {
+      "url": "https://code.claude.com/docs/en/auto-mode-config",
+      "fetched": "2026-12-19"
     }
   },
   "used_by_index": {
@@ -115,7 +119,8 @@
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
     },
     {
       "id": "claude-md.include-exclude",
@@ -145,7 +150,8 @@
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
     },
     {
       "id": "claude-md.emphasis-single-line",
@@ -345,14 +351,15 @@
       "category": "hooks",
       "source": "hooks",
       "section": "Hook locations / Reference scripts by path",
-      "statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR はセッション開始時のプロジェクトルート。",
-      "quote": "`${CLAUDE_PROJECT_DIR}`: the project root where the session started.",
+      "statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR は session を始めたディレクトリ（--worktree で始めた時はその worktree）。",
+      "quote": "`${CLAUDE_PROJECT_DIR}`: the directory the session started in",
       "check": "共有したい hook は .claude/settings.json にあり、スクリプトは ${CLAUDE_PROJECT_DIR} を基準に呼ばれている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
     },
     {
       "id": "skills.file-location-and-precedence",
@@ -503,7 +510,7 @@
       "source": "best-practices",
       "section": "Give Claude a check to run",
       "statement": "完了扱いにする前に、会話を見ていない新しい subagent が diff と基準（spec）だけを見てレビューする。生成の推論に引きずられないので結果を独立に評価できる。",
-      "quote": "reviews the diff in a fresh subagent that never saw your conversation",
+      "quote": "reviews the diff in a fresh subagent that hasn't seen your conversation",
       "check": "レビュアには対象の完全パスと評価基準（skill / criteria JSON）だけを渡し、会話履歴・実装意図・生成過程を渡していない（rubric 7, 32）",
       "verified": true,
       "used_by": [
@@ -512,7 +519,8 @@
         "review-skill",
         "skills-audit",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
     },
     {
       "id": "review.over-report-caution",
@@ -603,7 +611,8 @@
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
     },
     {
       "id": "interview.askuserquestion-spec",
@@ -639,15 +648,16 @@
       "category": "claude-md",
       "source": "memory",
       "section": "AGENTS.md",
-      "statement": "AGENTS.md があるリポジトリでは、CLAUDE.md に @AGENTS.md を書いて取り込む（言葉で『AGENTS.md を読め』と書くだけでは Claude が開くとは限らない）。@AGENTS.md の import は二重読み込みにならない。",
-      "quote": "Keeping the import never makes Claude read `AGENTS.md` twice",
+      "statement": "AGENTS.md があるリポジトリでは、CLAUDE.md に @AGENTS.md を書いて取り込む（言葉で『AGENTS.md を読め』と書くだけでは Claude が開くとは限らない）。CLAUDE.md がある時は AGENTS.md を直接は読まないので、import で取り込む。",
+      "quote": "Your `CLAUDE.md`, with `AGENTS.md` included through the import",
       "check": "移植・生成先に AGENTS.md がある場合、CLAUDE.md に @AGENTS.md がある",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
     },
     {
       "id": "claude-md.ancestor-concatenation",
@@ -832,13 +842,14 @@
       "source": "hooks",
       "section": "Common fields",
       "statement": "hook の timeout は既定で command / http / mcp_tool が 600 秒（UserPromptSubmit は 30 秒）。",
-      "quote": "Defaults: 600 for `command`, `http`, and `mcp_tool`",
+      "quote": "By default, a `command`, `http`, or `mcp_tool` hook can run for 600 seconds",
       "check": "外部プロセスを起動する hook の timeout を、既定値を知ったうえで決めている",
       "verified": true,
       "used_by": [
         "agent-harness-bootstrap",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
     },
     {
       "id": "hooks.exit0-stderr-debug-only",
@@ -925,7 +936,8 @@
         "agent-harness-bootstrap",
         "harness-setup-review",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
     },
     {
       "id": "permissions.bash-arg-patterns-fragile",
@@ -1607,7 +1619,7 @@
       "check": "止める役（gate）の hook に onFailure: \"block\" が付いているか、失敗時に通ることを承知した理由が書かれている",
       "verified": true,
       "used_by": [],
-      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+      "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。 2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
     },
     {
       "id": "hooks.posttoolbatch-for-batch-context",
@@ -2064,6 +2076,42 @@
         "harness-placement-review"
       ],
       "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）"
+    },
+    {
+      "id": "permissions.narrow-allow-skips-classifier",
+      "category": "permissions",
+      "source": "auto-mode-config",
+      "section": "Suspend shell allow rules",
+      "statement": "auto mode は Bash(*) のような広い allow ルールを外す。一方で Bash(npm test) のような狭い allow ルールは分類器より先に通し、ルールの前方一致が想定しなかった危険な引数も、分類器に見せずに通しうる。",
+      "quote": "A narrow rule can still let a destructive argument through without the classifier seeing it",
+      "check": "狭い allow ルール（例: Bash(git push:*)）が、止めたい形（例: --force）を通さないか確かめ、止めたい形は deny ルールに置いている",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "permissions.automode-prose-user-scope",
+      "category": "permissions",
+      "source": "auto-mode-config",
+      "section": "Override the block and allow rules / Where the classifier reads configuration",
+      "statement": "autoMode の allow・soft_deny・hard_deny は、自然文の規則の一覧として書く（ツールの形で止める物は permissions.deny に置く）。既定の規則を残すには \"$defaults\" を一覧に入れる。分類器は project の .claude/settings.json と .claude/settings.local.json の autoMode を読まない。",
+      "quote": "Each is an array of prose descriptions, read as natural-language rules.",
+      "check": "autoMode を個人の設定（~/.claude/settings.json）か managed settings に置き、各一覧に \"$defaults\" を残し、ツールの形の禁止は permissions.deny にある",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。"
+    },
+    {
+      "id": "claude-md.drop-older-model-prompting",
+      "category": "claude-md",
+      "source": "best-practices",
+      "section": "What you can stop doing",
+      "statement": "think hard・be thorough や「最後まで続けろ・手を抜くな」のような古いモデル向けの指示を書かない。深さは effort で決め、続けさせる保証が要る時は /goal か Stop hook を使う。1 回の turn だけ深く考えさせる ultrathink は今も働く。通すべき検査を渡すのは別で、今も勧める。",
+      "quote": "Current models usually carry on through an agreed task without being told",
+      "check": "毎回読み込まれる指示と他のプロジェクトへ配る雛形に、毎回の深さを指定する語や、検査を伴わずに続けさせる・急かす語が無い（ultrathink と、合否の検査を通るまで回す決まりは当たりにしない）",
+      "verified": true,
+      "used_by": [],
+      "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。"
     }
   ]
 }
