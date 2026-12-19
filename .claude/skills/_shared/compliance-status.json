@@ -1549,6 +1549,10 @@
         {
           "at": "2026-11-28",
           "text": "kono delirekutorino tukurikatawo totonoetai. kibantonaru yousou ga doredake dekiteiru kawo tyousasitutu, saitekika suruyouni issue wo tatete. mata, readme.md ya kannrenndocs mo awasete kousin suruyouni issue nikaite. mazu json nokimerarete houhou de besuto prakuseilsu wo hozonnsuru . tugini kannsa taisyou no ripozitorini kono delirekutori wo clone suru. clone sitara .job-aotomate nadono namaede kono foruda wo ripozitorinaini  ireru namae h aninni. tugini kannsa no skills wo saisyo ni kidousuru. anthropic no besuto purekutelisuni doredake junkyo dekiteiruka eripozitorino zennyou wo kannsasuru. sosite besuto purekutelisu gotoni yarubeki issue wo hapkkou site tyou kiteki kaizennkeikaku wo taterareruyounisuru. saitenn housikide naniga ikenaika douarubekikawo dasu. mata, besutopurekutelsu no tukurikatani tuitemo saisyo ha anthropic no kousiki kara tottekuruga, soredakedeha umaku mawaranakattari, rebyu- no kanntgennni mo re gaattari reigaiwo yurusenai tukurini narutoomou. konotame, zissenntekina ripozitori to mituni rennkeisi, totono etara tanntolusya kara feedback wo morai sorewo motoni kaizenn siteiku loop no sikumimo tukuriagetehosii"
+        },
+        {
+          "at": "2026-12-19T14:33:20+09:00",
+          "text": "re thinking claude code bespractice https://claude.dev/blog/rethinking-claude-code-best-practices/ を読んで、本リポジトリのベストプラクティスを見直して（2026-12-19。CR-100 の見直しで、記事の項目 9「新しい session でレビューする」は skill では採用済みだが、hook・settings・CLAUDE.md の変更にはレビューの記録が残らない、と判定した。この課題で扱う）"
         }
       ],
       "plan": "docs/pages/roadmap.json",
