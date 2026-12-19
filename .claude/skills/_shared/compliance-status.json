@@ -2635,14 +2635,21 @@
       "acceptance": [
         "24 件の principles[].status が backlog 以外（adopted・partial・not-applicable のどれか）で、adopted と partial は evidence にファイル、not-applicable は note に理由がある（check_compliance_status.py が exit 0）",
         "観点に組み込むと決めた原則は、組み込み先（criteria の ID か harness_check の検査名）が note にあり、組み込まないものは理由がある",
-        "評価は別エージェント（readonly-reviewer）が原則ごとに根拠のファイル:行を付けて行い、結果の置き場が note にある"
+        "評価は別エージェント（readonly-reviewer）が原則ごとに根拠のファイル:行を付けて行い、結果の置き場が note にある",
+        "記事「Rethinking Claude Code best practices」（2026-12-16）の 10 項目それぞれについて、このリポジトリで採るか・採らないかと理由が、根拠のファイル:行つきで記録にあり、採る物は直したか、直す課題の番号がある（判定は別エージェントが行い、記録のパスが note にある）",
+        "記事と公式 docs（code.claude.com）で変わった点は、公式 docs の原文で確かめてから公式カタログに反映し、check_compliance_status.py と best_practices_catalog.py check が exit 0"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-34",
         ".claude/skills/_shared/compliance-status.json#CR-72"
       ],
-      "requests": [],
-      "note": "2026-12-02: CR-34 の note の次の一手 (1) を分けて起票した（session 55ac21af）。CR-72 の全体監査の手順で、このリポジトリ自身を対象に評価すると二度手間にならない。 順位は CR-72 の前に置いた（評価そのものは先に始めてよく、CR-72 の手順ができたらその形の記録にそろえる）。",
+      "requests": [
+        {
+          "at": "2026-12-19",
+          "text": "re thinking claude code bespractice https://claude.dev/blog/rethinking-claude-code-best-practices/ を読んで、本リポジトリのベストプラクティスを見直して"
+        }
+      ],
+      "note": "2026-12-02: CR-34 の note の次の一手 (1) を分けて起票した（session 55ac21af）。CR-72 の全体監査の手順で、このリポジトリ自身を対象に評価すると二度手間にならない。 順位は CR-72 の前に置いた（評価そのものは先に始めてよく、CR-72 の手順ができたらその形の記録にそろえる）。 2026-12-19: 利用者の依頼（requests）で着手した（session 0ff144aa）。記事の中心の原則（prompt-audit・deny に置く決まり・強制する物を少なく保つ・無人実行の条件）が、この課題で未評価のまま残っていた物と重なるので、新しい課題を作らずここに載せた。",
       "plan_rank": 24,
       "plan": "docs/pages/roadmap.json"
     },
