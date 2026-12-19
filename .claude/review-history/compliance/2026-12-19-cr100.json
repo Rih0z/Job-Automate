@@ -1,0 +1,458 @@
+{
+  "schema": "compliance-review/cr100-v1",
+  "date": "2026-12-19",
+  "finding": "CR-100",
+  "request": "re thinking claude code bespractice https://claude.dev/blog/rethinking-claude-code-best-practices/ を読んで、本リポジトリのベストプラクティスを見直して",
+  "sources": [
+    "https://claude.dev/blog/rethinking-claude-code-best-practices/",
+    "https://code.claude.com/docs/en/best-practices",
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/permissions",
+    "https://code.claude.com/docs/en/auto-mode-config",
+    "https://code.claude.com/docs/en/hooks"
+  ],
+  "reviewer": "readonly-reviewer（別エージェント。作成者は判定していない）",
+  "principles_24": [
+    {
+      "id": "authoring.plan-validate-execute",
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/agent-harness-bootstrap/SKILL.md:113",
+        ".claude/skills/server-init/SKILL.md:79",
+        ".claude/skills/repo-hygiene-patrol/SKILL.md:97",
+        ".claude/skills/server-automation/SKILL.md:88"
+      ],
+      "reason": "他リポジトリへの移植は、選択記録の JSON を provenance-check.sh --selection で検証してから生成する。server-init は反映の前に rsync -n などで差分を見て承認を取り、server-automation は一括処理を禁じ、repo-hygiene-patrol は自分では消さない。",
+      "integration": "未組み込み。review-skill の I2（バリデーションゲートの check）の principles にこの ID を足すのがよい"
+    },
+    {
+      "id": "authoring.script-execute-or-read",
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/slide-clarity-review/SKILL.md:26",
+        ".claude/skills/slide-clarity-review/scripts/finalize_review.py:41",
+        ".claude/skills/review-skill/SKILL.md:18"
+      ],
+      "reason": "主な script は実行コマンドの形で書かれている。review-skill の 5 本（skill_review_githook・lib・own・scope・source）と slide-clarity-review の gate.py は、SKILL.md に名前が無く、実行する物か内部の部品か分からない。最小の直しは、各 SKILL.md に『内部の module。直接実行しない』の 1 行を足すこと。",
+      "integration": "未組み込み。review-skill の I1（コマンド・スクリプトの呼び出しが正確か）に check を 1 つ足すのがよい"
+    },
+    {
+      "id": "authoring.state-dependencies",
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/sns-square-slides/SKILL.md:22",
+        ".claude/skills/sns-square-slides/SKILL.md:74",
+        ".claude/skills/slide-clarity-review/SKILL.md:22",
+        ".claude/skills/handoff-cold-read/SKILL.md:23"
+      ],
+      "reason": "全 skill の Python の import を調べた。標準ライブラリ以外を使う skill は sns-square-slides だけで、python-pptx の入れ方と無い時の動きが書かれている。ほかに外部 package を使うのは _shared の試験 1 本（python-pptx・PIL）だけ。",
+      "integration": "未組み込み。review-skill の P1（前提条件）か P3（環境依存）の principles にこの ID を足すだけでよい"
+    },
+    {
+      "id": "claude-md.contradictions-picked-arbitrarily",
+      "status": "partial",
+      "evidence": [
+        "CLAUDE.md:80",
+        "CLAUDE.md:97",
+        ".claude/skills/_shared/tool-and-description-rules.json:277",
+        "CLAUDE.md:93",
+        "CLAUDE.md:95",
+        "AGENTS.md:5",
+        "AGENTS.md:12",
+        "AGENTS.md:13",
+        ".claude/skills/review-skill/SKILL.md:8"
+      ],
+      "reason": "全文を読み、食い違いを 3 組見つけた: skill を home にもコピーするか、評価基準を skill の外に置くか、手動専用の review-skill を毎回通すか。最小の直しは、CLAUDE.md:95 と :97 の書き換えと、AGENTS.md:5 への例外 1 句。",
+      "integration": "組み込み済み: harness-placement-review の P15（placement-matrix.json:204）"
+    },
+    {
+      "id": "claude-md.imports-dont-reduce-cost",
+      "status": "adopted",
+      "evidence": [
+        "CLAUDE.md:3",
+        "AGENTS.md:8",
+        "AGENTS.md:19",
+        ".claude/agent-separation.md:3"
+      ],
+      "reason": "@import は AGENTS.md の 1 件だけで、Codex と同じ指示を共有するため。参照資料は import せず、要る時に読むファイルへ移してある。",
+      "integration": "組み込み済み: harness-placement-review の P16 と S11（placement-matrix.json:205・186）。harness_check の C02 は import 先の実在だけを見る別の原則"
+    },
+    {
+      "id": "claude-md.prompt-audit",
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/SKILL.md:68",
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json:204",
+        ".claude/skills/harness-compliance-audit/scripts/harness_check.sh:93",
+        "CLAUDE.md:145"
+      ],
+      "reason": "矛盾は P15、import 先の欠けは C02、消した path への参照は doc_hygiene が見る。古いモデル向けの指示を探す点検と、/doctor prompt-audit の案内が無い。最小の直しは、手順 B に『G1 の前に利用者へ /doctor prompt-audit を案内し、結果を添える』の 1 行を足すこと。",
+      "integration": "未組み込み。harness-placement-review の手順 B（G1）に入れるのがよい。対話で使うコマンドなので harness_check.sh には向かない"
+    },
+    {
+      "id": "hooks.keep-enforced-set-small",
+      "status": "partial",
+      "evidence": [
+        ".claude/settings.json:5",
+        ".claude/settings.json:17",
+        ".claude/settings.json:27",
+        ".claude/settings.json:32",
+        ".claude/settings.json:42",
+        ".claude/settings.json:52",
+        ".claude/settings.json:171",
+        ".claude/settings.json:176",
+        ".claude/settings.json:181",
+        ".claude/settings.json:186",
+        ".claude/settings.json:191",
+        ".claude/hooks/stop-session-ledger-gate.sh:4",
+        ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py:884"
+      ],
+      "reason": "登録 23 件のうち止める物は 10 件（PreToolUse 5、Stop 5）、知らせる・記録するだけの物は 13 件、deny は 3 件。公式の例の 40 個より少ないが、運用者の好みと明記した session-ledger が終了を止めている。最小の直しは、それを通知だけにするか handoff-knowhow の gate とまとめること。",
+      "integration": "組み込み済み: harness-placement-review の P05（placement-matrix.json:194）。止める物の件数を手順 B の G3 で分けて数えるとなおよい"
+    },
+    {
+      "id": "hooks.onfailure-block",
+      "status": "partial",
+      "evidence": [
+        ".claude/settings.json:17",
+        ".claude/settings.json:27",
+        ".claude/settings.json:32",
+        ".claude/settings.json:42",
+        ".claude/settings.json:52",
+        "AGENTS.md:14",
+        ".claude/hooks/pre-git-local-targets-gate.sh:11",
+        ".claude/hooks/pre-git-doc-hygiene-gate.sh:36"
+      ],
+      "reason": "PreToolUse の 5 本に onFailure が 1 つも無い。起動の失敗や timeout で通ることは、doc-hygiene と local-targets（timeout のみ）には書かれているが、残り 3 本には無い。最小の直しは、評価できない時も止める設計のこの 2 本に onFailure: block を足し、残り 3 本には通してよい理由を 1 行書くこと。",
+      "integration": "未組み込み。harness_check.sh に H05（PreToolUse の hook に onFailure が無ければ WARN）を足すのがよい。Stop は公式に効かないので除く"
+    },
+    {
+      "id": "hooks.posttoolbatch-for-batch-context",
+      "status": "adopted",
+      "evidence": [
+        ".claude/settings.json:58",
+        ".claude/hooks/post-write-tmp-register.sh:2",
+        ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh:189",
+        ".claude/hooks/post-tool-local-propagation.sh:3"
+      ],
+      "reason": "PostToolUse の 3 本は、1 回の Write・編集・commit ごとにその結果だけを記録する。複数の tool の結果をまとめて見る hook は無いので、PostToolBatch に移す物が無い。",
+      "integration": "未組み込み。組み込まなくてよい。該当する hook が無く、足す時は harness-compliance-audit がカタログの hooks の原則として見られる"
+    },
+    {
+      "id": "permissions.never-rules-in-deny",
+      "status": "partial",
+      "evidence": [
+        ".claude/settings.json:4",
+        "CLAUDE.md:18",
+        "CLAUDE.md:22",
+        ".claude/settings.local.json:9",
+        ".claude/hooks/local_targets.py:48",
+        ".claude/hooks/pre-git-local-targets-gate.sh:9"
+      ],
+      "reason": "秘密の読み取りは deny、未レビューの skill の commit や --amend は hook で止まる。公開済みの履歴の書き換え（force push）は文だけで、--no-verify の push も対象の名前が含まれる時しか止まらない。最小の直しは、force push の形を Bash と PowerShell の deny に足すこと。",
+      "integration": "harness-placement-review の P04（placement-matrix.json:193）が同じ内容を見るが、この ID は付いていない。P04 の principles に足すのがよい"
+    },
+    {
+      "id": "settings.deny-applies-before-trust",
+      "status": "adopted",
+      "evidence": [
+        ".claude/settings.json:4",
+        ".claude/settings.json:5",
+        ".claude/settings.json:6",
+        ".claude/settings.json:7"
+      ],
+      "reason": "共有設定の permissions は deny の 3 件だけで、allow に頼る制限は無い。push の許可は共有されない端末ローカルの設定にある。",
+      "integration": "未組み込み。単独の観点は要らない。P04 の note に『共有する制限は deny か ask』と書けば足りる"
+    },
+    {
+      "id": "settings.strict-json",
+      "status": "adopted",
+      "evidence": [
+        ".claude/settings.json:1",
+        ".claude/skills/harness-compliance-audit/scripts/harness_check.sh:161"
+      ],
+      "reason": "harness_check.sh を実行し、settings.json は H01 が PASS だった。settings.local.json も JSON として読めた。H01 は parse エラーを FAIL にする。",
+      "integration": "実質は組み込み済み: harness_check の H01。checks.json:219 の principles は hooks.config-locations だけなので、この ID を足すのがよい"
+    },
+    {
+      "id": "skills.disallowed-tools",
+      "status": "not-adopted",
+      "evidence": [
+        ".claude/skills/review-proposal/SKILL.md:4",
+        ".claude/skills/review-proposal/SKILL.md:22",
+        ".claude/skills/review-implementation/SKILL.md:27",
+        ".claude/skills/review-thumbnail/SKILL.md:87",
+        ".claude/agents/readonly-reviewer.md:5"
+      ],
+      "reason": "75 skill のどれも disallowed-tools を使わず、review 系は『編集はしない』を本文だけで書いている（採点役の側は agent 定義の disallowedTools で編集ツールを外している）。最小の直しは、編集しない review 系に disallowed-tools: Write Edit NotebookEdit を足すこと。制限は同じ turn の終わりまで続くので『レビューして直して』と 1 回で頼むと直しも止まり、skill ごとに再レビューも要るため、優先度は低い。",
+      "integration": "未組み込み。review-skill の O3（やってはいけないことの明記）に『tool で表せる禁止は disallowed-tools も検討したか』を加点の無い助言として足す程度でよい"
+    },
+    {
+      "id": "skills.fork-background-tool-set",
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/skill-authoring-guide/SKILL.md:142"
+      ],
+      "reason": "frontmatter に context: fork を持つ skill が 0 件（全 SKILL.md を検索）。書き方の案内には background: false の説明がある。",
+      "integration": "未組み込み。今は要らない。fork の skill を初めて作る時に review-skill の P1 へ条件付きで足す"
+    },
+    {
+      "id": "skills.fork-self-contained",
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/skill-authoring-guide/SKILL.md:136"
+      ],
+      "reason": "context: fork の skill が 0 件なので、CLAUDE.md にしか無い決まりに頼る fork も無い。",
+      "integration": "未組み込み。今は要らない。案内の『context: fork の分離範囲』の節に、Explore・Plan は CLAUDE.md を持たないことを 1 文足せば足りる"
+    },
+    {
+      "id": "skills.injected-command-exit-code",
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/skill-authoring-guide/SKILL.md:146"
+      ],
+      "reason": "動的コマンドを使う目的で書いた SKILL.md は 0 件で、当たったのは書き方を説明する文の例 1 つだけ。その例が実際に展開されるかは未検証。",
+      "integration": "組み込み済み（ID の対応は無い）: skills-audit の references/criteria.md:26（コマンド失敗時の処理を案内しているか）"
+    },
+    {
+      "id": "skills.name-matches-directory",
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/review-skill/SKILL.md:2",
+        ".claude/skills/skill-authoring-guide/SKILL.md:130",
+        ".claude/skills/harness-compliance-audit/scripts/harness_check.sh:114"
+      ],
+      "reason": "75 skill の name とディレクトリ名を script で比べ、全件が一致し、ハイフンの規則と 64 文字以内も満たした。ただし harness_check の S02 は表示するだけで、不一致でも PASS になる。",
+      "integration": "未組み込み。harness_check の S02 を、name がディレクトリ名と違えば WARN にするのがよい（数行で済む）"
+    },
+    {
+      "id": "skills.skill-doctor-unused",
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/skills-audit/SKILL.md:52",
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json:197"
+      ],
+      "reason": "棚卸しの手順は一覧の文字数（負担）を測るが、使われた回数を見る手順と /skill-doctor の案内が無い。P08 の『めったに使わない skill』を決める材料が無い。最小の直しは、skills-audit のステップ 0-3 に『利用者に /skill-doctor の結果を貼ってもらう。無ければ使用頻度は未確認と書く』を足すこと。",
+      "integration": "未組み込み。skills-audit のステップ 0 に手順を入れ、P08 の principles にこの ID を足すのがよい"
+    },
+    {
+      "id": "skills.skilloverrides-visibility",
+      "status": "adopted",
+      "evidence": [
+        ".claude/settings.json:198",
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json:197"
+      ],
+      "reason": "共有設定の skillOverrides で 45 件を name-only にし、一覧の予算を減らす手段として実際に使っている。",
+      "integration": "組み込み済み: harness-placement-review の P08"
+    },
+    {
+      "id": "skills.synced-name-matching",
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/skills-audit/scripts/skill_roster_check.py:63",
+        ".claude/skills/skills-audit/scripts/skill_roster_check.py:431",
+        ".claude/skills/skills-audit/scripts/skill_roster_check.py:592"
+      ],
+      "reason": "make_key が NFKC・ダッシュの統一・casefold・空白と不可視文字の除去をし、一覧の照合の鍵に使う。今回このリポジトリだけを対象に実行し、error 0・warn 0 だった（home の同期 skill は含めていない）。",
+      "integration": "組み込み済み（ID の対応は無い）: skills-audit の R03 と TD-13。新しい観点は要らない"
+    },
+    {
+      "id": "skills.user-invocable-false-keeps-description",
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/skills-audit/references/criteria.md:34",
+        ".claude/settings.json:198",
+        ".claude/skills/review-skill/SKILL.md:8"
+      ],
+      "reason": "user-invocable を使う skill は 0 件で、予算は disable-model-invocation: true（18 件）と name-only（45 件）で減らしている。",
+      "integration": "組み込み済み（ID の対応は無い）: skills-audit の criteria.md:34 と R08"
+    },
+    {
+      "id": "subagents.focused-single-task",
+      "status": "adopted",
+      "evidence": [
+        ".claude/agents/readonly-reviewer.md:3",
+        ".claude/agents/readonly-reviewer.md:4",
+        ".claude/agents/readonly-reviewer.md:5"
+      ],
+      "reason": "定義は 1 つだけで、対象と基準を受け取り、書き換えずに判定と根拠を返す役に絞られている。debate-proposal の論者役にも使うが、読み取り専用で根拠を返す点は同じなので分ける必要は無い。",
+      "integration": "原則の ID は harness-placement-review の判定表の subagent の項（placement-matrix.json:60）にある。agent が 1 つなので、監査の観点を足す必要は今は無い"
+    },
+    {
+      "id": "tools.semantic-stable-identifiers",
+      "status": "not-applicable",
+      "evidence": [
+        ".claude/skills/_shared/best-practices/general/mcp-server-authoring.json:386",
+        ".claude/skills/mcp-server-review/SKILL.md:17"
+      ],
+      "reason": "自作の MCP サーバーや tool の定義がこのリポジトリに無い（.mcp.json も無く、MCP の実装を検索して 0 件）。",
+      "integration": "同じ内容を組み込み済み: mcp-server-review が使うカタログの mcp-server-authoring.response.high-signal"
+    },
+    {
+      "id": "workflow.unattended-run-checklist",
+      "status": "adopted",
+      "evidence": [
+        ".claude/skills/review-gate/criteria/harness-plan.json:52",
+        ".claude/skills/harness-placement-review/SKILL.md:44",
+        ".claude/skills/_shared/best-practices/general/loop-engineering.json:311"
+      ],
+      "reason": "繰り返し動くループを足す計画は、この原則の各項目への答えを ID ごとに書くことが審査の条件で、止まる数か手で止める手段が無ければ high で返る。限界: 判定はレビュアーに依り、ループでない 1 回きりの無人実行は対象に入らない。このリポジトリの手順には、常時動く無人実行は見つからなかった。",
+      "integration": "組み込み済み: review-gate の harness-plan.json:52 と harness-placement-review の手順 A（loop-engineering.json の official_companion 経由）"
+    }
+  ],
+  "article_items": [
+    {
+      "no": 1,
+      "item": "不要な指示を消す",
+      "decision": "採る（一部）",
+      "evidence": "CLAUDE.md:95・:97、AGENTS.md:5、.claude/skills/agent-harness-bootstrap/template.md:80、claude_md_review の評価 A",
+      "destination": "CLAUDE.md:97 と AGENTS.md:5 は手順 3 で直した。:47・:56・:95 と全体の整理は issue/anthropic-07.md、template.md:80 は CR-192"
+    },
+    {
+      "no": 2,
+      "item": "auto mode に承認を任せ、古い allow を消す",
+      "decision": "利用者の判断",
+      "evidence": ".claude/settings.local.json:8-11（push の allow）。個人の設定の autoMode は公開しない",
+      "destination": "完了報告の「判断をお願いする項目」"
+    },
+    {
+      "no": 3,
+      "item": "取り消せない操作を deny に置く",
+      "decision": "採る",
+      "evidence": ".claude/settings.json:8-25",
+      "destination": "手順 3 で入れた。provenance の要素と対象への反映、git -C の形のすり抜けは CR-192"
+    },
+    {
+      "no": 4,
+      "item": "sandbox",
+      "decision": "当てはまらない",
+      "evidence": "公式 sandboxing は macOS・Linux・WSL2 だけ。この環境は native Windows",
+      "destination": "なし"
+    },
+    {
+      "no": 5,
+      "item": "長い session を cloud で回す",
+      "decision": "今は採らない",
+      "evidence": "clone に .tmp・local-targets・個人の設定が届かない（claude_md_review の評価 B）",
+      "destination": "なし"
+    },
+    {
+      "no": 6,
+      "item": "通すべき検査を渡す（受け入れ試験・verify skill）",
+      "decision": "採る（一部）",
+      "evidence": "検査を束ねる script が無い（.claude/skills/_shared/scripts/ と .claude/hooks/ に入口が無い）。画面のアプリが無い",
+      "destination": "CR-193"
+    },
+    {
+      "no": 7,
+      "item": "検査を Stop hook で回す",
+      "decision": "採らない",
+      "evidence": ".claude/hooks/pre-git-skill-review-gate.sh（並走の書きかけで止まる形は CR-91）",
+      "destination": "CR-193"
+    },
+    {
+      "no": 8,
+      "item": "同じ検査を CI で回す",
+      "decision": "採る（push の時）。PR の必須化は利用者の判断",
+      "evidence": ".github が無い（リポジトリの直下）。branch の保護は GitHub の API で 404",
+      "destination": "CR-193、完了報告の「判断をお願いする項目」"
+    },
+    {
+      "no": 9,
+      "item": "新しい session でレビューする",
+      "decision": "採る（一部。skill は採用済み）",
+      "evidence": "AGENTS.md:12-13、.claude/skills/review-skill/SKILL.md",
+      "destination": "CR-37（hook・settings・CLAUDE.md の変更のレビューの記録）"
+    },
+    {
+      "no": 10,
+      "item": "1 つの session が他の session を起動する",
+      "decision": "今のままでよい",
+      "evidence": ".claude/agent-separation.md の長時間の並列 subagent の節、.claude/request-intake.json の filing_steps",
+      "destination": "なし"
+    }
+  ],
+  "deny_test": "# deny の実測（2026-12-19、Claude Code 2.1.353、claude -p --model haiku --settings <deny.json> --tools <tool>、使い捨ての repo とローカルの remote）\n\n設定: allow は <tool>(git *)、deny は計画 2-1 の 9 形。\n\n## Bash\n\n- 止まった: `git reset --hard`\n- 止まった: `git reset -q --hard HEAD`\n- 止まった: `git clean -n`\n- 止まった: `git stash drop`\n- 止まった: `git stash drop stash@{0}`\n- 止まった: `git stash clear`\n- 止まった: `git push --force`\n- 止まった: `git push --force-with-lease origin main`\n- 止まった: `git push origin main --force`\n- 止まった: `git push -f`\n- 止まった: `git push -f origin main`\n- 止まった: `git push origin main -f`\n- 止まった: `git status && git push --force`\n- 通った: `git push -u origin main`\n- 通った: `git push`\n- 通った: `git push origin main:topic-fix`\n- 通った: `git stash list`\n- 通った: `git reset -q -- a`\n\n## PowerShell\n\n- 止まった: `git reset --hard`\n- 止まった: `git reset -q --hard HEAD`\n- 止まった: `git clean -n`\n- 止まった: `git stash drop`\n- 止まった: `git stash drop stash@{0}`\n- 止まった: `git stash clear`\n- 止まった: `git push --force`\n- 止まった: `git push --force-with-lease origin main`\n- 止まった: `git push origin main --force`\n- 止まった: `git push -f`\n- 止まった: `git push -f origin main`\n- 止まった: `git push origin main -f`\n- 止まった: `git status && git push --force`\n- 通った: `git push -u origin main`\n- 通った: `git push`\n- 通った: `git push origin main:topic-fix`\n- 通った: `git stash list`\n- 通った: `git reset -q -- a`\n",
+  "claude_md_review": {
+    "note": "別エージェントの評価 A（CLAUDE.md・AGENTS.md）の要点。計測は手順 3 の前と後を分けて書く。評価 B のうち個人の設定（~/.claude 側）を読んだ部分は、公開リポジトリに置かないので入れない。",
+    "measure_before_step3": {
+      "chars_without_newlines": {
+        "CLAUDE.md": 19267,
+        "AGENTS.md": 4831,
+        "total": 24098
+      },
+      "lines_over_400_chars": 16
+    },
+    "measure_after_step3": {
+      "chars_without_newlines": {
+        "CLAUDE.md": 19335,
+        "AGENTS.md": 4956,
+        "total": 24291
+      },
+      "lines_over_400_chars": 16
+    },
+    "findings": [
+      "AGENTS.md:14 の 1 箇条が約 3,000 字で、commit の打ち方・hook の限界・stage の退避・担当の引き取り・push の方針が 1 行に混ざる（issue/anthropic-07.md）",
+      "400 字を超える行が 2 ファイルで 16 行あり、行数（目安 200 行）は満たすが中身は短く保つ趣旨を満たしていない（issue/anthropic-07.md）",
+      "CLAUDE.md:47（単純な修正は直接直す）と :56（コードを直す作業は設計からの 4 工程と別エージェントの審査）が食い違う（issue/anthropic-07.md）",
+      "CLAUDE.md:93（skill は自己完結）と :95（評価基準を workflows/ に置く）、.claude/agent-separation.md:114 が食い違う（issue/anthropic-07.md）",
+      "CLAUDE.md:97（~/.claude/skills/ にもコピーする）が TD-13 と食い違う（手順 3 で直した）",
+      "AGENTS.md:5（手動専用は利用者が指定した時に起動）が :12-13 の review-skill を毎回通す決まりと食い違う（手順 3 で直した）",
+      "まとめて検査を回す入口と CI が無い（.github が無い。CR-193）",
+      "取り消せない git の操作の deny が無かった（手順 3 で入れた）",
+      "hook・settings・CLAUDE.md の変更には、commit の前の別 session のレビューが無い（.claude/skills/review-skill/SKILL.md の gate は skill だけが対象。CR-37）"
+    ]
+  },
+  "plan_gate": [
+    {
+      "rev": 1,
+      "score": 62,
+      "verdict": "FAIL"
+    },
+    {
+      "rev": 2,
+      "score": 79,
+      "verdict": "FAIL"
+    },
+    {
+      "rev": 3,
+      "score": 87,
+      "verdict": "PASS"
+    },
+    {
+      "rev": 4,
+      "kind": "合格の後の差分の確かめ",
+      "verdict": "PASS"
+    }
+  ],
+  "step3_audit": [
+    {
+      "target": ".claude/settings.json",
+      "score": 97,
+      "verdict": "PASS",
+      "minor": "git -C・-c・-uf・+refspec・sh -c の形は文字列の deny をすり抜ける（CR-192）"
+    },
+    {
+      "target": "CLAUDE.md",
+      "score": 94,
+      "verdict": "PASS",
+      "after_fix": 100
+    },
+    {
+      "target": "AGENTS.md",
+      "score": 97,
+      "verdict": "PASS",
+      "after_fix": 100
+    }
+  ],
+  "skill_review": {
+    "skill": "harness-placement-review",
+    "score": 92,
+    "verdict": "PASS",
+    "record": ".claude/review-history/skill-review/harness-placement-review/20261219T052854Z-ba6779d6.json"
+  },
+  "drop_older_model_rule": "毎回読み込まれる指示と他のプロジェクトへ配る雛形に、(i) 毎回の深さを指定する語か、(ii) 検査を伴わずに続けさせる・急かす語があれば当たり。ultrathink と、合否の検査を通るまで回す決まりは当たりにしない。",
+  "new_principles_judgment": {
+    "note": "新設 3 件は作成者が規則を当てて書き、手順 3 の settings.json の監査（別エージェント、97 点 PASS）が narrow-allow（allow が無いので N/A）と automode-prose（project の settings に autoMode が無い）を、手順 4 の台帳の審査（別エージェント）が drop-older の当たり（template.md:80 と workflows/ の 3 件）を実物で確かめた。"
+  }
+}
