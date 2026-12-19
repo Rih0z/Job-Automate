@@ -1,7 +1,7 @@
 # レビュー経路で食い違う基準を統一する
 
 優先度 P1
-長期計画: `docs/pages/roadmap.json`（通し順位 31）
+長期計画: `docs/pages/roadmap.json`（通し順位 32）
 関連: issue/anthropic-01.md（先行課題）、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-02、.claude/skills/_shared/compliance-status.json#CR-46（本文が引く）、.claude/skills/_shared/compliance-status.json#CR-68（長期計画の関係の列）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題

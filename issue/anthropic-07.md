@@ -1,7 +1,7 @@
 # 常時読み込む指示と用途別の手順を見直す
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 81）
+長期計画: `docs/pages/roadmap.json`（通し順位 82）
 関連: issue/anthropic-04.md、issue/anthropic-06.md（先行課題）、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題

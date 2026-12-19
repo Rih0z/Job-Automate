@@ -1,7 +1,7 @@
 # 改善前後を比較できる行動評価を用意する
 
 優先度 P1
-長期計画: `docs/pages/roadmap.json`（通し順位 33）
+長期計画: `docs/pages/roadmap.json`（通し順位 34）
 関連: issue/anthropic-01.md（先行課題）、issue/anthropic-07.md、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-27、.claude/skills/_shared/compliance-status.json#CR-28（本文と長期計画の関係の列）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題
