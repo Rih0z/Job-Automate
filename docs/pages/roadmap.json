@@ -217,6 +217,18 @@
             ],
             [
               "4",
+              "<code>CR-100</code>",
+              "2026-12-01 に新設した公式の 24 原則と、2026-12-16 の記事「Rethinking Claude Code best practices」の 10 項目の、このリポジトリでの採用状況を評価し、直す物と観点への組み込みを決める",
+              "<code>P2</code>",
+              "1",
+              "<code>rules</code>",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
+              "",
+              "<code>CR-34</code> から分けた・<code>CR-72</code> の監査の手順で行う"
+            ],
+            [
+              "5",
               "<code>CR-118</code>",
               "local-targets の gate の漏れの側の残り（文書ファイルの辞書の読み違い・移植の契約が gate の有効を見ない・hook の改行コード）",
               "<code>P1</code>",
@@ -228,7 +240,7 @@
               "<code>CR-74</code>・<code>CR-119</code>"
             ],
             [
-              "5",
+              "6",
               "<code>CR-102</code>",
               "改善を端末ローカルの対象へ反映する決まり（<code>KH-0021</code>）と、記録の無い終了を止める検査。段 1 は検査、段 2 は対象ごとの反映の計画と実施",
               "<code>P1</code>",
@@ -240,7 +252,7 @@
               "<code>CR-74</code>・<code>CR-67</code>・<code>CR-72</code>・<code>CR-73</code>"
             ],
             [
-              "6",
+              "7",
               "<code>CR-91</code>",
               "skill のレビューの gate を担当分の skill に絞る（<code>CR-84</code> を統合）",
               "<code>P1</code>",
@@ -252,7 +264,7 @@
               ""
             ],
             [
-              "7",
+              "8",
               "<code>CR-168</code>",
               "commit の作者に会社のアドレスを使わない決まりを、commit の前に確かめて止める hook にする",
               "<code>P3</code>",
@@ -264,7 +276,7 @@
               "<code>CR-160</code>"
             ],
             [
-              "8",
+              "9",
               "<code>CR-180</code>",
               "審査の不合格を直す周回を、回数でなく「直さずに残すと出る害」で決める",
               "<code>P1</code>",
@@ -276,7 +288,7 @@
               "<code>CR-81</code>・<code>CR-173</code>"
             ],
             [
-              "9",
+              "10",
               "<code>CR-183</code>",
               "ループ設計の観点（<code>CR-179</code>）と、審査の不合格を回数で止めない決まり（<code>CR-180</code>）を、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
@@ -288,7 +300,7 @@
               "<code>CR-179</code>・<code>CR-180</code>・<code>CR-182</code>"
             ],
             [
-              "10",
+              "11",
               "<code>CR-185</code>",
               "長期計画に担当（エージェントの役割）を付け、作業が重ならない課題を別のエージェントに並行して進めさせる手順と課題の管理を作り、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
@@ -300,7 +312,7 @@
               "<code>CR-173</code>・<code>CR-183</code>・<code>CR-77</code>"
             ],
             [
-              "11",
+              "12",
               "<code>CR-46</code>",
               "公式原則の件数を散文に固定する行を、機械で止める",
               "<code>P2</code>",
@@ -312,7 +324,7 @@
               ""
             ],
             [
-              "12",
+              "13",
               "<code>CR-45</code>",
               "<code>BP02</code> の日付の読み取りを、BSD の date でも動くようにする",
               "<code>P2</code>",
@@ -324,7 +336,7 @@
               "<code>CR-48</code>・<code>CR-71</code>（同じ harness-compliance-audit。台帳の note どおり同時に直す）・issue/anthropic-05"
             ],
             [
-              "13",
+              "14",
               "<code>CR-48</code>",
               "harness-compliance-audit の起票の指示と、道具の制限の食い違い",
               "<code>P2</code>",
@@ -336,7 +348,7 @@
               "<code>CR-45</code>・<code>CR-71</code>"
             ],
             [
-              "14",
+              "15",
               "<code>CR-71</code>",
               "harness_check.sh の文字数の数え方と、回帰試験を直す（harness-compliance-audit）",
               "<code>P3</code>",
@@ -348,7 +360,7 @@
               "<code>CR-45</code>・<code>CR-48</code>"
             ],
             [
-              "15",
+              "16",
               "issue/anthropic-05",
               "公式ソースの更新を、どのレビュー経路でも同じに扱う",
               "<code>P2</code>",
@@ -360,7 +372,7 @@
               "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
             ],
             [
-              "16",
+              "17",
               "<code>CR-119</code>",
               "local-targets の gate の止めすぎ・その他の残り（文書ファイルの stream・chained の判定・呼び先の書き方・別のリポジトリへの push・mask・時間切れ）。<code>P3</code> なので工程 1 の終わりを待たせない",
               "<code>P3</code>",
@@ -372,7 +384,7 @@
               "<code>CR-74</code>・<code>CR-118</code>"
             ],
             [
-              "17",
+              "18",
               "<code>CR-154</code>",
               "負荷の高い時に hook が時間切れで中断され、gate を評価しないまま commit・push が通る・編集の記録が落ちる",
               "<code>P2</code>",
@@ -384,7 +396,7 @@
               "<code>CR-94</code>・<code>CR-91</code>・<code>CR-95</code>・<code>CR-143</code>"
             ],
             [
-              "18",
+              "19",
               "<code>CR-161</code>",
               "skill のレビューの hook が別のリポジトリへの <code>git -C</code> の commit を本リポジトリの状態で止める",
               "<code>P3</code>",
@@ -396,7 +408,7 @@
               "<code>CR-91</code>・<code>CR-102</code>"
             ],
             [
-              "19",
+              "20",
               "<code>CR-191</code>",
               "commit の前の hook が commit を見つける照合の遅さと読み違い（時間切れで検査なしに通る・無関係な命令を止める）を直す",
               "<code>P2</code>",
@@ -408,7 +420,7 @@
               "<code>CR-187</code>（実装と docs の対応を管理する）で見つけて分けた。<code>CR-161</code>（別の repo への commit を止める）と同じ hook を直すので、続けて行うとよい"
             ],
             [
-              "20",
+              "21",
               "<code>CR-92</code>",
               "規則を場面で選んで再利用する仕組みの設計（実装は設計ゲートの後）",
               "<code>P1</code>",
@@ -420,7 +432,7 @@
               "<code>CR-78</code>・<code>CR-82</code>・<code>CR-74</code> がこの設計に合わせる"
             ],
             [
-              "21",
+              "22",
               "<code>CR-77</code>",
               "課題の置き場（issue/ と台帳）を 1 つに寄せる",
               "<code>P2</code>",
@@ -432,7 +444,7 @@
               "<code>CR-72</code>〜<code>CR-74</code> の詳しい計画の置き場をこの決定で決める（台帳の note）"
             ],
             [
-              "22",
+              "23",
               "issue/anthropic-03",
               "公式原則の変更を、既存のレビュー記録に反映する",
               "<code>P1</code>",
@@ -444,7 +456,7 @@
               "issue/anthropic-08 の先行課題"
             ],
             [
-              "23",
+              "24",
               "issue/anthropic-08",
               "一括監査を中断から再開し、改善の前後を比べる",
               "<code>P2</code>",
@@ -454,18 +466,6 @@
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "issue/anthropic-03",
               "<code>CR-72</code> が再開の形（manifest）を使う"
-            ],
-            [
-              "24",
-              "<code>CR-100</code>",
-              "2026-12-01 に新設した公式の 24 原則の、このリポジトリでの採用状況を評価し、観点への組み込みを決める",
-              "<code>P2</code>",
-              "2",
-              "<code>未割当</code>",
-              "未着手",
-              "",
-              "",
-              "<code>CR-34</code> から分けた・<code>CR-72</code> の監査の手順で行う"
             ],
             [
               "25",
@@ -2718,6 +2718,30 @@
             {
               "type": "p",
               "html": "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-100",
+      "label": "CR-100",
+      "sections": [
+        {
+          "id": "issue-cr-100-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-19"
+            },
+            {
+              "type": "p",
+              "html": "2026-12-01 に新設した公式の 24 原則と、2026-12-16 の記事「Rethinking Claude Code best practices」の 10 項目の、このリポジトリでの採用状況を評価し、直す物と観点への組み込みを決める"
             }
           ]
         }
