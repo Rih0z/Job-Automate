@@ -287,7 +287,7 @@
             ],
             [
               "<a href=\"../.claude/skills/progress-report-format/SKILL.md\"><code>progress-report-format</code></a>",
-              "進捗報告を固定の章立てで出力する。形式は <code>JSON</code> <code>criteria/report-format.json</code>、データを検証して整形する。報告から詳しく見る資料を指す時は <code>HTML</code> を指す。"
+              "進捗報告を固定の章立てで出力する。形式は <code>JSON</code> <code>criteria/report-format.json</code>、データを検証して整形する。別の章立て（依頼ごとの節など）を使う repo は、scripts を変えずに自分の criteria で形を変えられる。報告から詳しく見る資料を指す時は <code>HTML</code> を指す。"
             ],
             [
               "<a href=\"../.claude/skills/sns-square-slides/SKILL.md\"><code>sns-square-slides</code></a>",
