@@ -67,7 +67,7 @@
     ".claude/skills/customer-persona-design/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/debate-proposal/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"]},
     ".claude/skills/docs-portal-html/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2", "docs/pages/docs-portal-kit.json#s0"]},
-    ".claude/skills/docs-portal-html/scripts/build_portal.py": {"status": "reflected", "docs": ["docs/pages/guide.json#add", "docs/pages/guide.json#keep", "docs/pages/guide.json#rename"]},
+    ".claude/skills/docs-portal-html/scripts/build_portal.py": {"status": "reflected", "docs": ["docs/pages/guide.json#add", "docs/pages/guide.json#keep", "docs/pages/guide.json#rename"], "verified": [{"date": "2026-12-21", "commit_scope": ".claude/skills/docs-portal-html/scripts/build_portal.py", "why": "1.5.0 で足したのは資料全体の目次（toc）・下位サイト（subsites）・入口の案内の配列で、説明は docs-portal-kit と skills-index の行に足した。guide の 3 節が書く文書の足し方・保ち方・名前の変え方の手順（check → render → inventory）は変わらない"}]},
     ".claude/skills/general-news-research/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/generic-proposal/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/handoff-cold-read/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},

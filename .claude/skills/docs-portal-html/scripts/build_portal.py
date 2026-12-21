@@ -356,12 +356,26 @@ def shape_page(page, where):
     return rep
 
 
+def _leads(site):
+    """入口の冒頭の案内を、1 件の形でも配列でも、{text, href} の list で返す（形の崩れた物は除く）。"""
+    v = site.get("lead")
+    return [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)]
+
+
+def _lead_items(v):
+    """検査で使う (場所の名前, 中身) の組。1 件の形の名前は lead、配列は lead[0]。"""
+    return [(f"lead[{i}]", x) for i, x in enumerate(v)] if isinstance(v, list) else [("lead", v)]
+
+
 def shape_site(site):
     rep, w = Report(), "site.json"
-    _fields(site, {"title": "str", "date": "str", "lead?": "dict", "links?": "list", "glossary?": "list",
-                   "glossary_checks?": "dict", "exempt?": "list"}, w, rep, "site")
-    if isinstance(site.get("lead"), dict):
-        _fields(site["lead"], {"text": "str", "href": "str"}, w, rep, "lead")
+    _fields(site, {"title": "str", "date": "str", "links?": "list", "glossary?": "list",
+                   "glossary_checks?": "dict", "exempt?": "list", "toc?": "dict", "subsites?": "list[str]"}, w, rep, "site")
+    if site.get("lead") == []:
+        rep.err(w, "形", "lead が空")
+    elif "lead" in site:
+        for label, x in _lead_items(site["lead"]):
+            _fields(x, {"text": "str", "href": "str"}, w, rep, label)
     if isinstance(site.get("links"), list):
         _shape_list(site["links"], w, rep, "links",
                     lambda x, lab: _fields(x, {"title": "str", "href": "str", "summary": "str", "status": "str"}, w, rep, lab))
@@ -389,7 +403,7 @@ class Report:
 def _req_str(d, key, where, rep, dp="形"):
     v = d.get(key) if isinstance(d, dict) else None
     if not isinstance(v, str) or not v.strip():
-        rep.err(where, dp, f"{key} が無いか、空の文字列でない")
+        rep.err(where, dp, f"{key} が無いか、空でない文字列になっていない")
         return False
     return True
 
@@ -666,10 +680,11 @@ def validate_site(site):
         rep.err(w, "DP-13", "date は YYYY-MM-DD")
     lead = site.get("lead")
     if lead is not None:
-        if not isinstance(lead, dict) or not _req_str(lead, "text", w, rep, "DP-03") or not _req_str(lead, "href", w, rep, "DP-03"):
-            rep.err(w, "DP-03", "lead は {text, href}")
-        else:
-            _check_display_path(lead["href"], w, rep, "lead.href")
+        for label, x in _lead_items(lead):
+            if not isinstance(x, dict) or not _req_str(x, "text", w, rep, "DP-03") or not _req_str(x, "href", w, rep, "DP-03"):
+                rep.err(w, "DP-03", f"{label} は {{text, href}}")
+            else:
+                _check_display_path(x["href"], w, rep, f"{label}.href")
     links = site.get("links") or []
     if not isinstance(links, list):
         rep.err(w, "DP-01", "links が配列でない")
@@ -957,16 +972,34 @@ Array.prototype.forEach.call(d.querySelectorAll('.lv-filter button'),function(b)
 })();
 """
 
+TOC_CSS = """
+.doc-toc{max-width:50rem;margin:0 auto;padding:.8rem 1rem 0;font-size:.9rem}
+.doc-toc.wide{max-width:72rem}
+.doc-toc details{border:1px solid var(--line);background:var(--card);padding:.3rem .8rem}
+.doc-toc summary{cursor:pointer;color:var(--accent);font-weight:700}
+.doc-toc ul,.doc-toc ol{margin:.3rem 0;padding-left:1.4rem}
+.doc-toc-group{font-weight:700;color:var(--muted)}
+.doc-toc a[aria-current="page"]{color:var(--fg);font-weight:700}
+@media print{.doc-toc{display:none}}
+"""
+TOC_TITLE = "資料全体の目次"
+TOC_TOP = "資料全体の入口"
+
 
 def e(v):
     return html.escape(str(v), quote=True)
 
 
-def _page_shell(title, body, wide=False):
+def _page_shell(title, body, wide=False, toc=None):
+    """toc（資料全体の目次の nav）が None の時は、目次の機能を足す前と同じバイト列を返す（DP-39・T176）。"""
     main_open = '<main class="wide">' if wide else "<main>"
+    style = "<style>" + CSS + "</style>\n"
+    if toc:
+        style += "<style>" + TOC_CSS + "</style>\n"
+        main_open = toc + "\n" + main_open
     return (HEADER + "\n<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + e(title) + "</title>\n"
-            "<style>" + CSS + "</style>\n</head>\n<body>\n" + main_open + "\n" + body + "\n</main>\n<script>" + JS
+            + style + "</head>\n<body>\n" + main_open + "\n" + body + "\n</main>\n<script>" + JS
             + "</script>\n</body>\n</html>\n")
 
 
@@ -1116,7 +1149,7 @@ def render_page(page, ctx):
     body = (f'<p class="crumb"><a href="index.html">{e(ctx["site_title"])}</a></p>\n<h1>{e(page["title"])}</h1>\n'
             + _tabs_nav(tabs) + "\n" + "\n".join(panels)
             + f'\n<footer>この HTML は {e(ctx["page_rel"])} から生成した。直す時は JSON を直して作り直す。</footer>')
-    return _page_shell(f"{page['title']} — {ctx['site_title']}", body)
+    return _page_shell(f"{page['title']} — {ctx['site_title']}", body, toc=ctx.get("toc"))
 
 
 def merged_glossary(site, pages):
@@ -1144,9 +1177,7 @@ def merged_glossary(site, pages):
 
 
 def render_index(site, pages, ctx):
-    lead = ""
-    if site.get("lead"):
-        lead = f'<p class="lead" data-portal="lead"><a href="{e(rewrite(site["lead"]["href"], ctx))}">{e(site["lead"]["text"])}</a></p>'
+    lead = "\n".join(f'<p class="lead" data-portal="lead"><a href="{e(rewrite(x["href"], ctx))}">{e(x["text"])}</a></p>' for x in _leads(site))
     list_rows = [(pg.get("group"), f'<tr><td><a href="{e(pg["id"])}.html">{e(pg["title"])}</a></td><td>{e(pg["summary"]["text"])}</td><td>{e(STATUS[pg["status"]])}</td></tr>') for pg in pages]
     list_rows += [(ln.get("group"), f'<tr><td><a href="{e(rewrite(ln["href"], ctx))}">{e(ln["title"])}</a></td><td>{e(ln["summary"])}</td><td>{e(STATUS[ln["status"]])}</td></tr>') for ln in site.get("links") or []]
 
@@ -1179,7 +1210,72 @@ def render_index(site, pages, ctx):
             + _tabs_nav([("tab-list", "一覧"), ("tab-glossary", "用語集")]) + "\n"
             + _panel("tab-list", "一覧", table) + "\n" + _panel("tab-glossary", "用語集", gl)
             + f'\n<footer>記録の日付: {e(site["date"])}。この HTML は site.json と各ページの JSON から生成した。</footer>')
-    return _page_shell(site["title"], body, wide=True)
+    return _page_shell(site["title"], body, wide=True, toc=ctx.get("toc"))
+
+
+def _real(p):
+    """link を解いた絶対 path（解けない時は abspath）。"""
+    try:
+        return str(Path(p).resolve())
+    except (OSError, RuntimeError, ValueError):
+        return os.path.abspath(p)
+
+
+def _real_key(p):
+    return os.path.normcase(_real(p))
+
+
+def _same_path(a, b):
+    """link を解いた path で比べる（自分か・root を指すか・重複か・今のページか）。"""
+    return _real_key(a) == _real_key(b)
+
+
+def toc_model(src):
+    """目次の元の site から、目次の行を作る。{"index": 入口の絶対 path, "sections": [(分野の題名か None, [(題名, 行き先)])]}。
+
+    行き先は ("file", 絶対 path, ? と # 以降) か ("raw", href)。ページは元の output_dir、links は元の site.json の dir が基準。
+    """
+    site, out, src_dir = src["site"], _real(src["out_dir"]), _real(src["dir"])
+    rows = [(pg.get("group"), pg["title"], ("file", os.path.join(out, f"{pg['id']}.html"), "")) for _s, _p, pg in src["pages"]]
+    for ln in _list(site.get("links")):
+        h = canon_ref(ln["href"])
+        m = re.match(r"^([^?#]*)(.*)$", h, re.S)
+        if h.startswith("#") or re.match(r"^[A-Za-z][A-Za-z0-9+.\-]*:", h) or not m.group(1):
+            target = ("raw", h)
+        else:
+            target = ("file", os.path.normpath(os.path.join(src_dir, m.group(1))), m.group(2))
+        rows.append((ln.get("group"), ln["title"], target))
+    if site.get("groups"):
+        sections = [(g["title"], [(t, x) for gid, t, x in rows if gid == g["id"]]) for g in site["groups"]]
+        sections = [s for s in sections if s[1]]  # 中身の無い分野は目次に出さない
+    else:
+        sections = [(None, [(t, x) for _g, t, x in rows])]
+    return {"index": os.path.join(out, "index.html"), "sections": sections}
+
+
+def toc_targets(model):
+    return {os.path.normcase(os.path.normpath(x[1])) for _t, rows in model["sections"] for _n, x in rows if x[0] == "file"}
+
+
+def render_toc(model, out_dir, current, wide=False):
+    """資料全体の目次（nav）を作る。href は今描くページの置き場（out_dir）からの相対。今のページの行に aria-current を付ける。"""
+    base = _real(out_dir)
+
+    def a(title, target):
+        if target[0] == "raw":
+            return f'<a href="{e(target[1])}">{e(title)}</a>'
+        href = os.path.relpath(target[1], base).replace(os.sep, "/") + target[2]
+        cur = ' aria-current="page"' if _same_path(target[1], current) else ""
+        return f'<a href="{e(href)}"{cur}>{e(title)}</a>'
+    top = f'<ul class="doc-toc-top"><li>{a(TOC_TOP, ("file", model["index"], ""))}</li></ul>'
+    parts = []
+    for title, rows in model["sections"]:
+        lis = "".join(f"<li>{a(t, x)}</li>" for t, x in rows)
+        parts.append(f"<ul>{lis}</ul>" if title is None else f'<li><span class="doc-toc-group">{e(title)}</span><ul>{lis}</ul></li>')
+    grouped = model["sections"] and model["sections"][0][0] is not None
+    body = ('<ol class="doc-toc-groups">' + "".join(parts) + "</ol>") if grouped else "".join(parts)
+    cls = "doc-toc wide" if wide else "doc-toc"
+    return f'<nav class="{cls}" data-portal="doc-toc"><details><summary>{TOC_TITLE}</summary>\n{top}\n{body}\n</details></nav>'
 
 
 # ---------------- conform ----------------
@@ -1196,10 +1292,22 @@ class _Scan(HTMLParser):
         self._in_list_table = False
         self.image_refs = []
         self.res_refs = []
+        self._after_body = False
+        self.body_first = None  # body の最初の要素 (tag, attrs)
+        self._toc_depth = 0
+        self.toc_summary = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.els.append((tag, a))
+        if self._after_body and self.body_first is None:
+            self.body_first = (tag, a)
+        if tag == "body":
+            self._after_body = True
+        if tag == "nav" and (self._toc_depth or a.get("data-portal") == "doc-toc"):
+            self._toc_depth += 1
+        if tag == "summary" and self._toc_depth:
+            self.toc_summary = True
         if "id" in a:
             self.ids.setdefault(a["id"], (tag, a))
         if tag == "section":
@@ -1227,6 +1335,8 @@ class _Scan(HTMLParser):
                 self.image_refs += [canon_ref(p) for p in parts]
 
     def handle_endtag(self, tag):
+        if tag == "nav" and self._toc_depth:
+            self._toc_depth -= 1
         if tag == "section" and self.sec_stack:
             self.sec_stack.pop()
         if tag == "script":
@@ -1244,8 +1354,8 @@ def _subseq(want, have):
     return all(w in it for w in want)
 
 
-def conform_html(text, kind):
-    """生成器に依らず、HTML が型に合うかを見る。[(DP, 内容)] を返す（空なら合格）。"""
+def conform_html(text, kind, require_toc=False):
+    """生成器に依らず、HTML が型に合うかを見る。[(DP, 内容)] を返す（空なら合格）。require_toc は資料全体の目次も求める（DP-39）。"""
     s = _Scan()
     s.feed(text)
     s.close()
@@ -1284,6 +1394,12 @@ def conform_html(text, kind):
             break
     if "prefers-color-scheme: dark" not in text or "@media print" not in text:
         out.append(("DP-30", "暗色（prefers-color-scheme: dark）と印刷（@media print）の CSS が無い"))
+    if require_toc:
+        bf = s.body_first
+        if not bf or bf[0] != "nav" or bf[1].get("data-portal") != "doc-toc":
+            out.append(("DP-39", '資料全体の目次（nav[data-portal="doc-toc"]）が body の最初の要素でない'))
+        elif not s.toc_summary:
+            out.append(("DP-39", "資料全体の目次に summary が無い"))
     return out
 
 
@@ -1344,7 +1460,7 @@ def _inside(site_dir, rel, label):
     try:
         real = target.resolve()
         base = Path(site_dir).resolve()
-    except (OSError, RuntimeError) as x:
+    except (OSError, RuntimeError, ValueError) as x:
         raise InputError("path", f"{label} の path を解決できない（{type(x).__name__}、{name}）")
     b, r = os.path.normcase(str(base)), os.path.normcase(str(real))
     if not (r == b or r.startswith(b.rstrip(os.sep) + os.sep)):
@@ -1466,6 +1582,143 @@ def _list(v):
     return v if isinstance(v, list) else []
 
 
+# ---------------- 資料全体の目次（toc）と下位サイト（subsites）・DP-39 ----------------
+def _git_root(start_dir):
+    """start_dir から親へ辿って最初に .git（directory か、worktree のファイル）がある所。無ければ None。
+
+    _repo_root と違い「無ければ 1 つ上」を既定にしない（site ごとに根が変わると、入れ子の深さで境界が食い違うため）。
+    """
+    here = Path(start_dir).resolve()
+    return next((d for d in (here, *here.parents) if (d / ".git").exists()), None)
+
+
+def _side_path(base_dir, rel, label):
+    """toc.source・subsites の値を、link を解いた絶対 path にする（DP-39）。
+
+    .. を含む相対 path は許すが、値を書いた site.json の git の repo の根の外は指せない。絶対 path・network-path・scheme・
+    \\ 区切り・? と #・拡張子が .json でない値・repo の外・無いファイルは INPUT ERROR path（外の path の値は出さず、ファイル名だけを出す）。
+    """
+    if not isinstance(rel, str) or not rel.strip():
+        raise InputError("path", f"{label} が無いか、空でない文字列になっていない")
+    name = os.path.basename(rel.replace("\\", "/").rstrip("/")) or "?"
+    if "\\" in rel:
+        raise InputError("path", f"{label} は / 区切りの相対 path にする（{name}）")
+    prob = ref_problem(rel, "path")
+    if prob:
+        raise InputError("path", f"{label} は site.json のディレクトリからの相対 path にする: {prob}（{name}）")
+    if "?" in rel or "#" in rel:
+        raise InputError("path", f"{label} に ? と # は書かない（{name}）")
+    if not rel.endswith(".json"):
+        raise InputError("path", f"{label} の拡張子は .json にする（{name}）")
+    try:
+        root = _git_root(base_dir)
+        if root is None:
+            raise InputError("path", f"{label}: toc.source と subsites は git の repo の中でだけ使える（{name}）")
+        real = (Path(base_dir) / rel).resolve()
+    except (OSError, RuntimeError, ValueError) as x:
+        raise InputError("path", f"{label} の path を解決できない（{type(x).__name__}、{name}）")
+    if os.path.normcase(str(root)) not in [os.path.normcase(str(d)) for d in real.parents]:
+        raise InputError("path", f"{label} が repo の外を指す（{name}）")
+    try:
+        found = real.is_file()
+    except (OSError, ValueError):
+        found = False
+    if not found:
+        raise InputError("path", f"{label} が指すファイルが無い（{name}）")
+    return str(real)
+
+
+def _load_source(path):
+    """目次の元の site を読む。今の site の sanitize は変えず、元の subsites もたどらない。"""
+    name = os.path.basename(path)
+    site = load_json(path, f"目次の元の {name}")
+    src_dir = os.path.dirname(path)
+    pages_rel = site.get("pages")
+    if not isinstance(pages_rel, list) or not pages_rel or not all(isinstance(p, str) for p in pages_rel):
+        raise InputError("json", f"目次の元の {name} の pages は page.json の相対 path の配列")
+    out_dir = _inside(src_dir, site.get("output_dir"), "目次の元の output_dir")
+    pages = []
+    for rel in pages_rel:
+        p = _inside(src_dir, rel, "目次の元の pages の要素")
+        shown = rel.replace("\\", "/")
+        pages.append((shown, p, load_json(p, f"目次の元の {shown}")))
+    return {"site": site, "dir": src_dir, "out_dir": os.path.abspath(str(out_dir)), "pages": pages, "self": False}
+
+
+def load_toc(site, site_path, site_dir, out_dir, pages):
+    """site.json の toc を読む（無ければ None）。toc.source が自分なら、読み込み済みの site をそのまま使う。"""
+    toc = site.get("toc")
+    if not isinstance(toc, dict):
+        return None  # toc の型の誤りは check の形の ERROR に出る
+    src = _side_path(site_dir, toc.get("source"), "toc.source")
+    if _same_path(src, site_path):
+        return {"site": site, "dir": site_dir, "out_dir": out_dir, "pages": pages, "self": True}
+    return _load_source(src)
+
+
+def validate_toc(site, toc, out_dir, pages, rep):
+    """DP-39: 目次の元の site の検査と、目次に出ないページの WARN。目次の行（toc_model）を返す（作れない時は None）。"""
+    if toc is None:
+        return None
+    w = "site.json toc"
+    if toc["self"]:
+        return None if rep.errors else toc_model(toc)
+    src_rep = validate_site(toc["site"])
+    if not src_rep.errors:
+        for shown, _p, pg in toc["pages"]:
+            if not (isinstance(pg, dict) and isinstance(pg.get("id"), str) and ID_RE.match(pg["id"])
+                    and isinstance(pg.get("title"), str) and pg["title"].strip()):
+                src_rep.err(shown, "形", "page の id か title が読めない")
+        _check_groups(toc["site"], toc["pages"], src_rep)
+    if src_rep.errors:
+        rep.err(w, "DP-39", f"目次の元になる site.json に ERROR が {len(src_rep.errors)} 件ある（元の site で check を回して直す）: "
+                + src_rep.errors[0])
+        return None
+    model = toc_model(toc)
+    targets = toc_targets(model)
+    base = _real(out_dir)
+    for shown, _p, pg in pages:
+        pid = pg.get("id") if isinstance(pg, dict) else None
+        if isinstance(pid, str) and ID_RE.match(pid):
+            if os.path.normcase(os.path.normpath(os.path.join(base, f"{pid}.html"))) not in targets:
+                rep.warn(shown, "DP-39", f"{pid}.html が目次の元になる site の links に無いので、資料全体の目次に出ない")
+    return model
+
+
+def check_subsites(site, site_path, site_dir, out_dir, rep):
+    """root の subsites を読み、各下位の site.json に toc があり、toc.source がこの root を指すか、
+    同じ下位を 2 回書いていないか、出力先の dir が root か他の下位と重ならないかを見る（DP-39）。(見出し, 下位の site.json の絶対 path) を返す。
+
+    下位の site.json は output_dir と toc だけを読む（page.json は読まない）。
+    """
+    subs = []
+    if not _is(site.get("subsites", []), "list[str]"):
+        return subs  # 型の誤りは形の ERROR に出る
+    seen, outs = set(), {_real_key(out_dir)}
+    for i, rel in enumerate(site.get("subsites", [])):
+        where = f"site.json subsites[{i}]"
+        path = _side_path(site_dir, rel, "subsites の要素")
+        if _same_path(path, site_path):
+            rep.err(where, "DP-39", "subsites に自分の site.json を書いている")
+            continue
+        if _real_key(path) in seen:
+            rep.err(where, "DP-39", "同じ下位サイトを 2 回書いている")
+            continue
+        seen.add(_real_key(path))
+        sub = load_json(path, f"subsites の {os.path.basename(path)}")
+        toc = sub.get("toc")
+        if not isinstance(toc, dict) or not isinstance(toc.get("source"), str):
+            rep.err(where, "DP-39", f"下位の site.json（{rel}）に toc.source が無い")
+        elif not _same_path(_side_path(os.path.dirname(path), toc["source"], "下位の toc.source"), site_path):
+            rep.err(where, "DP-39", f"下位の site.json（{rel}）の toc.source が、この root の site.json を指していない")
+        key = _real_key(_inside(os.path.dirname(path), sub.get("output_dir"), "下位の output_dir"))
+        if key in outs:
+            rep.err(where, "DP-39", "出力先の dir が root か他の下位サイトと同じ")
+        outs.add(key)
+        subs.append((rel, path))
+    return subs
+
+
 def run_checks(site, pages, site_dir):
     rep = validate_site(site)
     site_ok = not rep.errors
@@ -1478,9 +1731,10 @@ def run_checks(site, pages, site_dir):
         if isinstance(ln, dict) and isinstance(ln.get("summary"), str):
             for a in sorted(set(ACRONYM_RE.findall(ln["summary"])) - site_terms - exempt):
                 rep.err(f"site.json links[{i}]", "DP-22", f"略語 {a} が site 全体の用語集に無い")
-    if site_ok and isinstance(site.get("lead"), dict) and isinstance(site["lead"].get("text"), str):
-        for a in sorted(set(ACRONYM_RE.findall(site["lead"]["text"])) - site_terms - exempt):
-            rep.err("site.json lead", "DP-22", f"略語 {a} が site 全体の用語集に無い")
+    for label, x in _lead_items(site["lead"]) if site_ok and "lead" in site else []:
+        if isinstance(x, dict) and isinstance(x.get("text"), str):
+            for a in sorted(set(ACRONYM_RE.findall(x["text"])) - site_terms - exempt):
+                rep.err(f"site.json {label}", "DP-22", f"略語 {a} が site 全体の用語集に無い")
     ids, ctxs, by_key = set(), [], {}
     for shown, _p, page in pages:
         ctx = {"where": shown, "site_terms": site_terms, "exempt": exempt, "site_ok": site_ok}
@@ -1509,7 +1763,8 @@ def run_checks(site, pages, site_dir):
     return rep, ctxs, site_items
 
 
-def build_outputs(site, site_dir, out_dir, pages, ctxs, site_items):
+def build_outputs(site, site_dir, out_dir, pages, ctxs, site_items, toc=None):
+    """toc は目次の行（toc_model の戻り値）。None なら目次を出さない。"""
     site_anchor = {g["term"]: anchor_of(g["term"]) for g in site_items}
     outputs = []
     plist = [pg for _, _, pg in pages]
@@ -1524,8 +1779,12 @@ def build_outputs(site, site_dir, out_dir, pages, ctxs, site_items):
             terms.setdefault(t, "index.html#" + a)
         ctx.update({"terms": sorted(terms.items(), key=lambda x: -len(x[0])), "site_dir": site_dir, "out_dir": out_dir,
                     "page_rel": shown, "date": site["date"], "site_title": site["title"], "page_index": page_index, "repo_root": repo_root})
+        if toc is not None:
+            ctx["toc"] = render_toc(toc, out_dir, os.path.join(out_dir, f"{page['id']}.html"))
         outputs.append((f"{page['id']}.html", render_page(page, ctx)))
     ictx = {"terms": [], "site_dir": site_dir, "out_dir": out_dir}
+    if toc is not None:
+        ictx["toc"] = render_toc(toc, out_dir, os.path.join(out_dir, "index.html"), wide=True)
     outputs.append(("index.html", render_index(site, plist, ictx)))
     return outputs
 
@@ -1610,11 +1869,15 @@ def _term_hits(text, terms, gloss_keys):
 
 
 class _OutputScan(HTMLParser):
-    """生成した HTML から、読み手に見える文の部分と alt、a の href と img の src を順に集める（入れ子を数えず再帰しない）。"""
+    """生成した HTML から、読み手に見える文の部分と alt、a の href と img の src を順に集める（入れ子を数えず再帰しない）。
+
+    資料全体の目次（nav[data-portal=doc-toc]）の中は集めない（DP-39。目次の行は元の site の入口の一覧と同じで、元の site の check が知らせる）。
+    """
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.texts, self.links, self.cur, self.skip, self.nav = [], [], [], None, 0
+        self.toc = 0  # 目次の nav の深さ（入れ子の nav を数える）
 
     def _cut(self):
         if self.cur:
@@ -1629,6 +1892,12 @@ class _OutputScan(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if self.toc or (tag == "nav" and a.get("data-portal") == "doc-toc"):
+            if not self.toc:
+                self._cut()
+            if tag == "nav":
+                self.toc += 1
+            return
         if tag in ("script", "style"):
             self._cut()
             self.skip = tag
@@ -1645,6 +1914,10 @@ class _OutputScan(HTMLParser):
                 self.texts.append(re.sub(r"\s+", " ", unicodedata.normalize("NFKC", a["alt"])))
 
     def handle_endtag(self, tag):
+        if self.toc:
+            if tag == "nav":
+                self.toc -= 1
+            return
         if tag == self.skip:
             self.skip = None
             return
@@ -1655,7 +1928,7 @@ class _OutputScan(HTMLParser):
         self._boundary(tag)
 
     def handle_data(self, data):
-        if not self.skip:
+        if not self.skip and not self.toc:
             self.cur.append(data)
 
     def close(self):
@@ -1709,13 +1982,47 @@ def _print_report(rep, strict=False):
     return 1 if rep.errors or (strict and rep.warns) else 0
 
 
-def cmd_check(a):
-    site, site_dir, out_dir, pages = load_site(a.site)
+def _prepare(site_path):
+    """1 つの site を読み、検査する（書かない）。目次の元の site と subsites の向きの検査（DP-39）と、
+    ERROR が無ければ生成した HTML の照合（DP-37・DP-38）も含む。"""
+    site, site_dir, out_dir, pages = load_site(site_path)
+    sp = os.path.abspath(str(site_path))
     rep, ctxs, site_items = run_checks(site, pages, site_dir)
+    toc = load_toc(site, sp, site_dir, out_dir, pages)
+    model = validate_toc(site, toc, out_dir, pages, rep)
+    subs = check_subsites(site, sp, site_dir, out_dir, rep)
+    outputs = None
     if not rep.errors:
-        outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items)
+        outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items, model)
         _output_findings(outputs, ctxs, site, site_items, site_dir, out_dir, rep)
-    return _print_report(rep, a.strict)
+    return {"site_dir": site_dir, "out_dir": out_dir, "pages": pages, "rep": rep, "subs": subs, "outputs": outputs}
+
+
+def _sites(a):
+    """a.site と、--no-subsites が無ければ root の subsites を順に準備する。(見出し, 状態) を返す（root の見出しは None）。
+
+    下位サイトの subsites はたどらない（連鎖は root から 1 段）。
+    """
+    root = _prepare(a.site)
+    yield None, root
+    if not a.no_subsites:
+        for rel, path in root["subs"]:
+            yield rel, _prepare(path)
+
+
+def _say(label, st):
+    """出力の path を伏せる基準をその site に合わせ、下位サイトなら見出しの行を出す。"""
+    _set_sanitize(st["site_dir"])
+    if label is not None:
+        print(f"== 下位サイト {label}")
+
+
+def cmd_check(a):
+    rc = 0
+    for label, st in _sites(a):
+        _say(label, st)
+        rc = max(rc, _print_report(st["rep"], a.strict))
+    return rc
 
 
 def _stale(out_dir, names):
@@ -1726,19 +2033,7 @@ def _stale(out_dir, names):
                   and _first_line(os.path.join(out_dir, n)) == HEADER)
 
 
-def cmd_render(a):
-    site, site_dir, out_dir, pages = load_site(a.site)
-    rep, ctxs, site_items = run_checks(site, pages, site_dir)
-    if rep.errors:
-        return _print_report(rep)
-    names = [f"{pg['id']}.html" for _, _, pg in pages] + ["index.html"]
-    if os.path.isdir(out_dir):
-        low = {n.lower(): n for n in names}
-        for n in sorted(os.listdir(out_dir)):
-            if n.lower() in low and _first_line(os.path.join(out_dir, n)) != HEADER:
-                raise InputError("overwrite", f"出力先に手書きの {n} がある（生成物の注記が無い）。移すか消してから render する")
-    outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items)
-    _output_findings(outputs, ctxs, site, site_items, site_dir, out_dir, rep)
+def _write_outputs(out_dir, names, outputs):
     os.makedirs(out_dir, exist_ok=True)
     for n in os.listdir(out_dir):
         m = TMP_RE.match(n)
@@ -1757,39 +2052,63 @@ def cmd_render(a):
         for tmp, _ in tmps:
             if os.path.exists(tmp):
                 os.remove(tmp)
-    rel_out = os.path.relpath(out_dir, site_dir).replace(os.sep, "/")
-    for name, _ in outputs:
-        print(f"生成 {rel_out}/{name}")
-    for n in _stale(out_dir, names):
-        rep.warn(f"{rel_out}/{n}", "DP-31", f"今の site から作られない古い生成物（消すのは人）: {n}")
-    for line in rep.warns:
-        print(sanitize(line))
-    for line in rep.infos:
-        print(line)
-    print(f"ERROR 0 / WARN {len(rep.warns)}")
+
+
+def cmd_render(a):
+    plan = []  # root と全下位サイトの検査と overwrite の確認を全部終えてから、最初の書き込みをする
+    for label, st in _sites(a):
+        if st["rep"].errors:
+            _say(label, st)
+            return _print_report(st["rep"])
+        out_dir = st["out_dir"]
+        names = [f"{pg['id']}.html" for _, _, pg in st["pages"]] + ["index.html"]
+        if os.path.isdir(out_dir):
+            low = {n.lower(): n for n in names}
+            for n in sorted(os.listdir(out_dir)):
+                if n.lower() in low and _first_line(os.path.join(out_dir, n)) != HEADER:
+                    raise InputError("overwrite", f"出力先に手書きの {n} がある（生成物の注記が無い）。移すか消してから render する")
+        plan.append((label, st, names))
+    for _label, st, names in plan:
+        _write_outputs(st["out_dir"], names, st["outputs"])
+    for label, st, names in plan:
+        _say(label, st)
+        rep, out_dir = st["rep"], st["out_dir"]
+        rel_out = os.path.relpath(out_dir, st["site_dir"]).replace(os.sep, "/")
+        for name, _ in st["outputs"]:
+            print(f"生成 {rel_out}/{name}")
+        for n in _stale(out_dir, names):
+            rep.warn(f"{rel_out}/{n}", "DP-31", f"今の site から作られない古い生成物（消すのは人）: {n}")
+        for line in rep.warns:
+            print(sanitize(line))
+        for line in rep.infos:
+            print(line)
+        print(f"ERROR 0 / WARN {len(rep.warns)}")
     return 0
 
 
 def cmd_verify(a):
-    site, site_dir, out_dir, pages = load_site(a.site)
-    rep, ctxs, site_items = run_checks(site, pages, site_dir)
-    if rep.errors:
-        return _print_report(rep)
-    outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items)
-    rel_out = os.path.relpath(out_dir, site_dir).replace(os.sep, "/")
-    bad = []
-    for name, text in outputs:
-        p = os.path.join(out_dir, name)
-        if not os.path.isfile(p):
-            bad.append(f"ERROR {rel_out}/{name}: DP-31 HTML が無い")
-        elif Path(p).read_bytes() != text.encode("utf-8"):
-            bad.append(f"ERROR {rel_out}/{name}: DP-31 JSON から作り直した結果と違う（手で直したか、作り直していない）")
-    for n in _stale(out_dir, [n for n, _ in outputs]):
-        bad.append(f"ERROR {rel_out}/{n}: DP-31 今の site から作られない古い生成物")
-    for line in bad:
-        print(line)
-    print(f"ERROR {len(bad)} / WARN 0")
-    return 1 if bad else 0
+    rc = 0
+    for label, st in _sites(a):
+        _say(label, st)
+        if st["rep"].errors:
+            rc = max(rc, _print_report(st["rep"]))
+            continue
+        out_dir = st["out_dir"]
+        rel_out = os.path.relpath(out_dir, st["site_dir"]).replace(os.sep, "/")
+        bad = []
+        for name, text in st["outputs"]:
+            p = os.path.join(out_dir, name)
+            if not os.path.isfile(p):
+                bad.append(f"ERROR {rel_out}/{name}: DP-31 HTML が無い")
+            elif Path(p).read_bytes() != text.encode("utf-8"):
+                bad.append(f"ERROR {rel_out}/{name}: DP-31 JSON から作り直した結果と違う（手で直したか、作り直していない）")
+        for n in _stale(out_dir, [n for n, _ in st["outputs"]]):
+            bad.append(f"ERROR {rel_out}/{n}: DP-31 今の site から作られない古い生成物")
+        for line in bad:
+            print(line)
+        print(f"ERROR {len(bad)} / WARN 0")
+        rc = max(rc, 1 if bad else 0)
+    return rc
 
 
 def cmd_stamp(a):
@@ -1841,7 +2160,7 @@ def cmd_conform(a):
             text = p.read_bytes().decode("utf-8-sig")
         except UnicodeDecodeError:
             raise InputError("missing", f"{path} を UTF-8 として読めない")
-        for dp, msg in conform_html(text, a.kind):
+        for dp, msg in conform_html(text, a.kind, a.require_toc):
             print(f"ERROR {path}: {dp} {msg}")
             total += 1
     print(f"ERROR {total} / WARN 0")
@@ -1978,7 +2297,7 @@ def cmd_inventory(a):
     generated = [posixpath.join(rel_out, f"{pg['id']}.html") for _, _, pg in pages] + [posixpath.join(rel_out, "index.html")]
     listed = [shown for shown, _p, _pg in pages]
     rows = []
-    refs = ([(site["lead"]["href"], None, False)] if isinstance(site.get("lead"), dict) else [])
+    refs = [(x["href"], None, False) for x in _leads(site)]
     refs += [(ln["href"], ln.get("reviewed"), True) for ln in _list(site.get("links"))]
     for href, reviewed, chk in refs:
         listed.append(href)
@@ -2007,6 +2326,7 @@ def _parser():
     for name in ("check", "render", "verify"):
         sp = sub.add_parser(name)
         sp.add_argument("site")
+        sp.add_argument("--no-subsites", action="store_true")
         if name == "check":
             sp.add_argument("--strict", action="store_true")
     st = sub.add_parser("stamp")
@@ -2026,6 +2346,7 @@ def _parser():
     cf = sub.add_parser("conform")
     cf.add_argument("html", nargs="+")
     cf.add_argument("--kind", choices=["index", "page"], required=True)
+    cf.add_argument("--require-toc", action="store_true")
     return ap
 
 

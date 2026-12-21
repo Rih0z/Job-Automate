@@ -1,6 +1,6 @@
 {
   "schema": "portal-pattern/v1",
-  "version_note": "docs-portal-html の SKILL.md の版 1.4.0 で DP-37・DP-38 を足した。1.3.0 は写し先の repo で別の変更（入口の冒頭の案内を複数にする）に使われたので、この repo では飛ばした（同じ番号で中身が違うと写す時に取り違える）。",
+  "version_note": "docs-portal-html の SKILL.md の版 1.4.0 で DP-37・DP-38 を足した。1.3.0 は写し先の repo で別の変更（入口の冒頭の案内を複数にする）に使われたので、この repo では飛ばした（同じ番号で中身が違うと写す時に取り違える）。1.5.0 は写し先の repo の 1.3.0 から、資料全体の目次（toc）・下位サイト（subsites）・入口の案内の配列（lead の配列）を取り込んだ。写し先で DP-36 だった目次の要件は、この repo の DP-36（対応表）とぶつかるので DP-39 に付け直した。",
   "requirements": [
     {
       "id": "DP-01",
@@ -19,7 +19,7 @@
     {
       "id": "DP-03",
       "level": "should",
-      "statement": "入口の冒頭に案内の行（lead: 重要なページへのリンクと 1 文）を置ける。",
+      "statement": "入口の冒頭に案内の行（lead: 重要なページへのリンクと 1 文）を置ける。2 つ以上の時は配列で書き、書いた順に 1 件 1 段落で出す。",
       "check": "render_index",
       "origin": "入口の冒頭で報告のページへ案内していた形"
     },
@@ -189,7 +189,7 @@
     {
       "id": "DP-37",
       "level": "should",
-      "statement": "ページと入口から「詳しく見る資料」として指すリンク（a の href と img の src）は、docs の下に正本を持つ HTML を指し、md を指さない。check と render は生成した HTML のリンクを照らし、md を指すものを WARN にする。エージェント向けの md など人向けの詳しく見る資料でない置き場は、site.json の md_link_allow に site.json から見た path の頭と理由を書いて外す（20 件まで。成分の境界で当てる）。",
+      "statement": "ページと入口から「詳しく見る資料」として指すリンク（a の href と img の src）は、docs の下に正本を持つ HTML を指し、md を指さない。check と render は生成した HTML のリンクを照らし、md を指すものを WARN にする。エージェント向けの md など人向けの詳しく見る資料でない置き場は、site.json の md_link_allow に site.json から見た path の頭と理由を書いて外す（20 件まで。成分の境界で当てる）。資料全体の目次（DP-39）の nav の中は除く（元の site の入口で知らせる）。",
       "check": "_md_target",
       "origin": "CR-187 の 2026-12-21 の要望（状況の表から詳しく見る資料が md で HTML でなかった）",
       "sources": []
@@ -197,9 +197,17 @@
     {
       "id": "DP-38",
       "level": "should",
-      "statement": "他の資料を読まないと意味が決まらない語（基準の名前、計画の段や波の番号など）は、その場で言い換えるか用語解説に入れ、番号だけの参照には直後に括弧で短い題名を添える。site.json の context_terms に語（numbered なら後ろの番号も）と理由を書くと、check と render が生成した HTML の読み手に見える文字と img の alt を照らし、題名も用語解説も無い出現を WARN にする。欄が無い時は INFO を 1 行出す。",
+      "statement": "他の資料を読まないと意味が決まらない語（基準の名前、計画の段や波の番号など）は、その場で言い換えるか用語解説に入れ、番号だけの参照には直後に括弧で短い題名を添える。site.json の context_terms に語（numbered なら後ろの番号も）と理由を書くと、check と render が生成した HTML の読み手に見える文字と img の alt を照らし、題名も用語解説も無い出現を WARN にする。欄が無い時は INFO を 1 行出す。資料全体の目次（DP-39）の nav の中は除く（元の site の入口で知らせる）。",
       "check": "_term_hits",
       "origin": "CR-187 の 2026-12-21 の要望（exit 基準など、その資料だけでは意味が決まらない語が使われていた）",
+      "sources": []
+    },
+    {
+      "id": "DP-39",
+      "level": "should",
+      "statement": "site.json の toc（source は目次の元の site.json への相対 path）を書いた site では、入口とページの全ての HTML の body の最初の要素に、閉じた状態の『資料全体の目次』（nav[data-portal=\"doc-toc\"] と summary）を置く。目次には、元の site の入口の行と、分野の順のページと links を並べる。href は今のページからの相対にする。今のページの行には aria-current を付ける。印刷では出さない。元の site に ERROR があれば下位の site も ERROR で止め、元の links に無いページは WARN。root の subsites に載せた下位の site は toc を持ち、その root を指す。同じ下位を 2 回書くことと、出力先の dir が root か他の下位と同じことは ERROR。toc.source と subsites は、値を書いた site.json の git の repo の中の .json を / 区切りの相対 path で指し（.. は使える）、repo の外・絶対 path・scheme・? と # を含む値は INPUT ERROR にする。toc を書かない site の出力は変えない（DP-34 の『groups が無い site の出力は変えない』とは別の決まり）。",
+      "check": "validate_toc",
+      "origin": "写し先の repo の利用者の要望（すべての HTML の冒頭に資料全体の目次）",
       "sources": []
     }
   ]

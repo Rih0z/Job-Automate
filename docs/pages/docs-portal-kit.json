@@ -87,21 +87,21 @@
           "rows": [
             [
               "<code>site.json</code>",
-              "題名・記録の日付・出力先・ページの並び・案内の行・既存の文書（links）・site 全体の用語・対象外の略語。任意で分野（groups）・棚卸しの設定（inventory）"
+              "題名・記録の日付・出力先・ページの並び・案内の行・既存の文書（links）・site 全体の用語・対象外の略語。任意で分野（groups）・棚卸しの設定（inventory）・資料全体の目次（toc）・下位サイト（subsites）"
             ],
             [
-              "<code>pages/&lt;id&gt;.json</code>",
+              "<code>pages/{id}.json</code>",
               "1 ページの正本。まとめ・本文の節・任意のタブ・用語解説・出典・用語の確認の記録"
             ],
             [
-              "出力先の <code>index.html</code> と <code>&lt;id&gt;.html</code>",
+              "出力先の <code>index.html</code> と <code>{id}.html</code>",
               "生成物（1 行目に生成物の注記）。手で直さない"
             ]
           ]
         },
         {
           "type": "p",
-          "html": "形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-38</code>）の正本は同じ skill の <code>criteria/portal-pattern.json</code> です。"
+          "html": "形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、資料全体の目次と下位サイトを持つ <code>examples/site-toc/</code>、型の要件（<code>DP-01</code>〜<code>DP-39</code>）の正本は同じ skill の <code>criteria/portal-pattern.json</code> です。"
         }
       ]
     },
@@ -117,6 +117,7 @@
           "type": "ul",
           "items": [
             "出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は利用者が先に移します",
+            "全ページの冒頭に資料全体の目次を出す時は、root の <code>site.json</code> に toc と subsites を、下位の <code>site.json</code> に root を指す toc を書きます。root に掛けた check・render・verify は下位にも続けて掛かり、検査が全部通ってから書きます（toc と subsites は同じ git の repo の中だけを指せます）",
             "生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）"
           ]
         }

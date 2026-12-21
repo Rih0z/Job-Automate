@@ -3009,5 +3009,587 @@ class CoverageTests(Base):
                          [("WARN pages/status.json", "段 5")], out)
 
 
+
+# ======================= 資料全体の目次（toc）と下位サイト（subsites）・DP-39 =======================
+TOC_EXAMPLE = SKILL / "examples" / "site-toc"
+TOC_NAV_RE = re.compile(r'<nav class="doc-toc[^"]*" data-portal="doc-toc">(.*?)</nav>', re.S)
+
+
+def simple_page(pid, title, group=None):
+    pg = {"id": pid, "title": title, "status": "final", "summary": {"text": f"{title}の要約。"},
+          "sections": [{"id": "a", "heading": "本文", "blocks": [{"type": "p", "html": "中身。"}]}], "glossary": []}
+    if group:
+        pg["group"] = group
+    return pg
+
+
+class TocBase(Base):
+    """root（self.tmp/site.json・出力は同じフォルダ）と下位サイト（self.tmp/sub/site.json・出力は同じフォルダ）を作る。
+
+    toc.source と subsites は git の repo の中でだけ使えるので（設計 2 節）、self.tmp に .git の dir を作って repo にする。
+    """
+
+    def setUp(self):
+        super().setUp()
+        (self.tmp / ".git").mkdir()
+
+    def root_doc(self):
+        return {
+            "title": "資料の入口", "date": "2026-12-07", "output_dir": ".", "pages": ["_portal/about.json"],
+            "toc": {"source": "site.json"}, "subsites": ["sub/site.json"],
+            "groups": [{"id": "start", "title": "はじめに"}, {"id": "sys", "title": "仕組み"}],
+            "links": [
+                {"title": "外の説明", "href": "https://example.com/x", "summary": "外の説明。", "status": "draft", "group": "start"},
+                {"title": "保守の手引き", "href": "sub/guide.html", "summary": "保守の手順。", "status": "final", "group": "sys"},
+                {"title": "<b>x</b>", "href": "notes.md", "summary": "メモ。", "status": "draft", "group": "sys"},
+            ],
+        }
+
+    def sub_doc(self):
+        return {"title": "仕組み", "date": "2026-12-07", "output_dir": ".", "pages": ["_portal/guide.json"],
+                "toc": {"source": "../site.json"}}
+
+    def save(self, rel, doc):
+        p = self.tmp / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        wtext(p, json.dumps(doc, ensure_ascii=False, indent=2))
+        return p
+
+    def make_toc(self, root=None, sub=None):
+        self.save("_portal/about.json", simple_page("about", "このリポジトリについて", "start"))
+        self.save("sub/_portal/guide.json", simple_page("guide", "保守の手引き"))
+        self.save("sub/site.json", self.sub_doc() if sub is None else sub)
+        return self.save("site.json", self.root_doc() if root is None else root), self.tmp / "sub" / "site.json"
+
+    def nav(self, html):
+        navs = TOC_NAV_RE.findall(html)
+        self.assertEqual(len(navs), 1, html[:400])
+        return navs[0]
+
+    def toc_hrefs(self, html):
+        return [a["href"] for tag, a, _ in elements(self.nav(html)) if tag == "a"]
+
+    def current(self, html):
+        return [a["href"] for tag, a, _ in elements(self.nav(html)) if tag == "a" and a.get("aria-current") == "page"]
+
+    def first_body_element(self, html):
+        items = elements(html)
+        i = next(n for n, (tag, _a, _t) in enumerate(items) if tag == "body")
+        return items[i + 1]
+
+    def html_files(self, d):
+        return sorted(n for n in os.listdir(d) if n.endswith(".html")) if os.path.isdir(d) else []
+
+    def no_html_anywhere(self, msg=""):
+        self.assertEqual(self.html_files(self.tmp), [], msg)
+        self.assertEqual(self.html_files(self.tmp / "sub"), [], msg)
+
+    def outside_site(self):
+        """repo（self.tmp）の外に、中身の正しい site.json を置く。"""
+        d = self.outer / "ext"
+        (d / "p").mkdir(parents=True)
+        wtext(d / "p" / "x.json", json.dumps(simple_page("x", "外のページ"), ensure_ascii=False))
+        wtext(d / "site.json", json.dumps({"title": "外", "date": "2026-12-07", "output_dir": ".", "pages": ["p/x.json"]},
+                                          ensure_ascii=False))
+        return d / "site.json"
+
+
+class TocTests(TocBase):
+    def test_toc_root_first_element_order_and_current(self):  # T160
+        rp, _sp = self.make_toc()
+        rc, out, err = self.run_cli("render", rp)
+        self.assertExit(rc, 0, out + err)
+        for name, cur in (("about.html", ["about.html"]), ("index.html", ["index.html"])):
+            html = self.read(self.tmp / name)
+            tag, attrs, _ = self.first_body_element(html)
+            self.assertEqual((tag, attrs.get("data-portal")), ("nav", "doc-toc"), name)
+            nav = self.nav(html)
+            self.assertIn("<details><summary>資料全体の目次</summary>", nav)
+            self.assertNotIn("<details open", nav)  # 閉じた状態で出す
+            links = [(a["href"], t.strip()) for tag, a, t in elements(nav) if tag == "a"]
+            self.assertEqual(links[0], ("index.html", "資料全体の入口"), name)
+            self.assertEqual([h for h, _ in links], ["index.html", "about.html", "https://example.com/x", "sub/guide.html", "notes.md"], name)
+            self.assertEqual(self.current(html), cur, name)
+            self.assertLess(nav.index("はじめに"), nav.index("仕組み"))
+            self.assertIn("&lt;b&gt;x&lt;/b&gt;", nav)
+            self.assertNotIn("<b>x</b>", nav)
+            self.assertIn("@media print{.doc-toc{display:none}}", html)
+            self.assertIn("var(--", html.split("</style>", 1)[1].split("</head>", 1)[0])  # 目次の CSS は既存の色の変数を使う別の style
+        rc, so, _ = self.run_cli("conform", self.tmp / "about.html", "--kind", "page")
+        self.assertExit(rc, 0, so)
+
+    def test_toc_subsite_hrefs_relative_to_subsite(self):  # T161
+        rp, sp = self.make_toc()
+        rc, out, err = self.run_cli("render", rp)
+        self.assertExit(rc, 0, out + err)
+        html = self.read(self.tmp / "sub" / "guide.html")
+        self.assertEqual(self.toc_hrefs(html), ["../index.html", "../about.html", "https://example.com/x", "guide.html", "../notes.md"])
+        self.assertEqual(self.current(html), ["guide.html"])
+        idx = self.read(self.tmp / "sub" / "index.html")
+        self.assertEqual(self.toc_hrefs(idx)[0], "../index.html")
+        self.assertEqual(self.current(idx), [])
+
+    def test_toc_root_only_render_makes_subsite_stale(self):  # T162
+        rp, sp = self.make_toc()
+        self.assertExit(self.run_cli("render", rp)[0], 0)
+        self.assertExit(self.run_cli("verify", sp)[0], 0)
+        root = self.root_doc()
+        root["links"][0]["title"] = "外の説明（改）"
+        self.save("site.json", root)
+        rc, out, err = self.run_cli("render", rp, "--no-subsites")
+        self.assertExit(rc, 0, out + err)
+        rc, out, _ = self.run_cli("verify", sp)
+        self.assertExit(rc, 1, out)
+        rc, out, _ = self.run_cli("verify", rp, "--no-subsites")
+        self.assertExit(rc, 0, out)
+        rc, out, _ = self.run_cli("verify", rp)  # 連鎖の verify は下位の古さを見つける
+        self.assertExit(rc, 1, out)
+        rc, out, err = self.run_cli("render", rp)
+        self.assertExit(rc, 0, out + err)
+        self.assertExit(self.run_cli("verify", sp)[0], 0)
+        self.assertExit(self.run_cli("verify", rp)[0], 0)
+
+    def test_toc_source_with_bad_link_or_group_stops_subsite(self):  # T163
+        for name, change in (("javascript", lambda r: r["links"].append(
+                {"title": "危ない", "href": "javascript:alert(1)", "summary": "x", "status": "draft", "group": "sys"})),
+                             ("unknown-group", lambda r: r["links"][1].__setitem__("group", "nope"))):
+            root = self.root_doc()
+            change(root)
+            rp, sp = self.make_toc(root=root)
+            rc, out, err = self.run_cli("render", sp)
+            self.assertExit(rc, 1, name + out + err)
+            self.assertEqual(len([ln for ln in out.splitlines() if "DP-39 目次の元になる site.json に ERROR が" in ln]), 1, name + out)
+            self.assertEqual(self.html_files(self.tmp / "sub"), [], name)
+            rc, out, _ = self.run_cli("check", sp)
+            self.assertExit(rc, 1, name + out)
+
+    def test_toc_source_input_errors(self):  # T164
+        wtext(self.tmp / "broken.json", "{")  # 壊れた JSON は repo（境界）の中に置く
+        cases = (("missing", "../nope.json", "path"), ("broken", "../broken.json", "json"),
+                 ("abs", (self.tmp / "site.json").as_posix(), "path"), ("network", "//host/share/site.json", "path"),
+                 ("scheme", "https://example.com/site.json", "path"), ("empty", "", "path"),
+                 ("backslash", "..\\site.json", "path"), ("txt", "../site.txt", "path"), ("upper", "../site.JSON", "path"),
+                 ("query", "../site.json?x=1", "path"), ("fragment", "../site.json#s", "path"),
+                 ("no-source", None, "path"), ("number", 1, "path"))
+        for name, src, kind in cases:
+            with self.subTest(case=name):
+                sub = self.sub_doc()
+                sub["toc"] = {} if src is None else {"source": src}
+                rp, sp = self.make_toc(sub=sub)
+                for cmd in ("check", "render", "verify"):
+                    rc, out, err = self.run_cli(cmd, sp)
+                    self.assertExit(rc, 2, f"{name} {cmd} " + out + err)
+                    self.assertIn(f"INPUT ERROR {kind}", err, f"{name} {cmd}")
+                self.no_html_anywhere(name)
+
+    def test_subsite_toc_must_point_to_root(self):  # T165
+        self.save("alt/site.json", {"title": "別", "date": "2026-12-07", "output_dir": ".", "pages": ["p.json"]})
+        self.save("alt/p.json", simple_page("p", "別のページ"))
+        for name, sub in (("other", dict(self.sub_doc(), toc={"source": "../alt/site.json"})),
+                          ("no-toc", {k: v for k, v in self.sub_doc().items() if k != "toc"})):
+            rp, sp = self.make_toc(sub=sub)
+            for extra in ((), ("--no-subsites",)):
+                rc, out, err = self.run_cli("check", rp, *extra)
+                self.assertExit(rc, 1, f"{name} {extra} " + out + err)
+                self.assertEqual(dp_count(out, "DP-39"), 1, f"{name} {extra} " + out)
+
+    def test_chain_render_overwrite_writes_nothing(self):  # T166
+        rp, sp = self.make_toc()
+        wtext(self.tmp / "sub" / "guide.html", "<p>手書き</p>\n")
+        rc, out, err = self.run_cli("render", rp)
+        self.assertExit(rc, 2, out + err)
+        self.assertIn("INPUT ERROR overwrite", err)
+        self.assertEqual(self.html_files(self.tmp), [])
+        self.assertEqual(self.html_files(self.tmp / "sub"), ["guide.html"])
+        self.assertEqual(self.read(self.tmp / "sub" / "guide.html"), "<p>手書き</p>\n")
+
+    def test_subsite_page_not_in_root_links_warns(self):  # T167
+        root = self.root_doc()
+        del root["links"][1]
+        rp, sp = self.make_toc(root=root)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 0, out)
+        self.assertEqual(dp_count(out, "DP-39", "WARN"), 1, out)
+        rc, out, _ = self.run_cli("check", sp, "--strict")
+        self.assertExit(rc, 1, out)
+
+    def test_conform_require_toc(self):  # T168
+        rp, sp = self.make_toc()
+        self.assertExit(self.run_cli("render", rp)[0], 0)
+        for p, kind in ((self.tmp / "about.html", "page"), (self.tmp / "index.html", "index"), (self.tmp / "sub" / "guide.html", "page")):
+            rc, so, se = self.run_cli("conform", p, "--kind", kind, "--require-toc")
+            self.assertExit(rc, 0, str(p) + so + se)
+        plain = self.outer / "plain"
+        shutil.copytree(str(EXAMPLE.parent), str(plain))
+        rc, out, err = self.run_cli("render", plain / "site.json")
+        self.assertExit(rc, 0, out + err)
+        rc, so, _ = self.run_cli("conform", plain / "out" / "backup.html", "--kind", "page")
+        self.assertExit(rc, 0, so)  # オプションなしは今のまま
+        rc, so, se = self.run_cli("conform", plain / "out" / "backup.html", "--kind", "page", "--require-toc")
+        self.assertExit(rc, 1, so + se)
+        self.assertGreaterEqual(dp_count(so, "DP-39"), 1, so)
+        no_summary = self.read(self.tmp / "about.html").replace("<summary>資料全体の目次</summary>", "")
+        wtext(self.outer / "nosum.html", no_summary)
+        rc, so, _ = self.run_cli("conform", self.outer / "nosum.html", "--kind", "page", "--require-toc")
+        self.assertExit(rc, 1, so)
+
+    def test_example_site_toc_passes(self):  # T169
+        dst = self.outer / "ex"
+        shutil.copytree(str(TOC_EXAMPLE), str(dst))
+        (dst / ".git").mkdir()  # 写した先は repo の外なので、repo にする（見本そのものは repo の中にある）
+        rp = dst / "site.json"
+        rc, out, err = self.run_cli("check", rp, "--strict")
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual([ln for ln in out.splitlines() if ln.startswith(("WARN ", "ERROR ")) and " / WARN " not in ln], [], out)
+        self.assertIn("== 下位サイト team/site.json", out)  # root の check は下位にも続けて掛かる
+        rc, out, err = self.run_cli("render", rp)
+        self.assertExit(rc, 0, out + err)
+        rc, out, err = self.run_cli("verify", rp)
+        self.assertExit(rc, 0, out + err)
+        ex = json.loads(self.read(rp))
+        self.assertEqual(ex["toc"], {"source": "site.json"})
+        self.assertEqual(json.loads(self.read(dst / "team" / "site.json"))["toc"], {"source": "../site.json"})
+
+    def test_pattern_json_has_dp39(self):  # T170
+        reqs = {r["id"]: r for r in json.loads(PATTERN.read_text(encoding="utf-8"))["requirements"]}
+        self.assertIn("DP-39", reqs)
+        self.assertEqual(reqs["DP-39"]["check"], "validate_toc")
+        self.assertIn("toc", reqs["DP-39"]["statement"])
+        self.assertEqual(reqs["DP-36"]["check"], "read_coverage")  # DP-36 は対応表のまま
+        for dp in ("DP-37", "DP-38"):
+            self.assertIn("DP-39", reqs[dp]["statement"], dp)
+
+    def test_chain_check_reports_subsite_errors(self):  # T171
+        rp, sp = self.make_toc()
+        pg = simple_page("guide", "保守の手引き")
+        pg["status"] = "done"
+        self.save("sub/_portal/guide.json", pg)
+        rc, out, _ = self.run_cli("check", rp)
+        self.assertExit(rc, 1, out)
+        rc, out, _ = self.run_cli("check", rp, "--no-subsites")
+        self.assertExit(rc, 0, out)
+        rc, out, _ = self.run_cli("render", rp)
+        self.assertExit(rc, 1, out)
+        self.assertEqual(self.html_files(self.tmp), [])  # 下位の ERROR で root も書かない
+
+    def test_toc_md_link_is_reported_once_at_source_index(self):  # T172
+        rp, sp = self.make_toc()
+        rc, out, _ = self.run_cli("check", rp, "--no-subsites")
+        self.assertExit(rc, 0, out)
+        self.assertEqual([(ln.split(":")[0], ln.rsplit(": ", 1)[1]) for ln in warn_lines(out, "DP-37")],
+                         [("WARN site.json", "notes.md")], out)
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertExit(rc, 0, out)
+        self.assertEqual(warn_lines(out, "DP-37"), [], out)
+
+    def test_toc_titles_are_not_context_terms(self):  # T173
+        root = self.root_doc()
+        root["context_terms"] = [{"term": "手引き", "numbered": False, "reason": "r"}]
+        rp, sp = self.make_toc(root=root)
+        rc, out, _ = self.run_cli("check", rp, "--no-subsites")
+        self.assertExit(rc, 0, out)
+        self.assertEqual([ln.split(":")[0] for ln in warn_lines(out, "DP-38")], ["WARN site.json"], out)
+        self.assertEqual(where_terms38(out, "_portal/about.json"), [], out)
+
+    def test_toc_source_outside_repo_is_input_error(self):  # T174
+        ext = self.outside_site()
+        sub = self.sub_doc()
+        sub["toc"]["source"] = os.path.relpath(str(ext), str(self.tmp / "sub")).replace(os.sep, "/")
+        self.assertTrue(sub["toc"]["source"].startswith("../../"))
+        rp, sp = self.make_toc(sub=sub)
+        rc, out, err = self.run_cli("check", sp)
+        self.assertExit(rc, 2, out + err)
+        self.assertIn("INPUT ERROR path", err)
+        for form in {str(self.outer), self.outer.as_posix(), self.outer.name, str(ext.parent)}:
+            self.assertNotIn(form, out + err)
+
+    def test_subsites_path_errors(self):  # T175
+        ext = self.outside_site()
+        outside_rel = os.path.relpath(str(ext), str(self.tmp)).replace(os.sep, "/")
+        for name, val in (("outside", outside_rel), ("abs", (self.tmp / "sub" / "site.json").as_posix()),
+                          ("backslash", "sub\\site.json"), ("txt", "sub/site.txt"), ("scheme", "https://example.com/site.json"),
+                          ("fragment", "sub/site.json#s"), ("query", "sub/site.json?x=1")):
+            with self.subTest(case=name):
+                root = self.root_doc()
+                root["subsites"] = [val]
+                rp, sp = self.make_toc(root=root)
+                for cmd in ("check", "render"):
+                    rc, out, err = self.run_cli(cmd, rp)
+                    self.assertExit(rc, 2, f"{name} {cmd} " + out + err)
+                    self.assertIn("INPUT ERROR path", err, f"{name} {cmd}")
+                self.no_html_anywhere(name)
+
+    def test_site_without_toc_output_unchanged(self):  # T176
+        dst = self.outer / "plain"
+        shutil.copytree(str(EXAMPLE.parent), str(dst))
+        rc, out, err = self.run_cli("render", dst / "site.json")
+        self.assertExit(rc, 0, out + err)
+        for n in os.listdir(dst / "out"):
+            if n.endswith(".html"):
+                self.assertNotIn("doc-toc", self.read(dst / "out" / n), n)
+        self.assertEqual(B._page_shell("題", "<p>本文</p>"), B._page_shell("題", "<p>本文</p>", toc=None))
+
+    def test_toc_md_link_still_warns_outside_toc_nav(self):  # T188
+        rp, sp = self.make_toc()
+        about = simple_page("about", "このリポジトリについて", "start")
+        about["extra_tabs"] = [{"id": "more", "label": "補足", "sections": [
+            {"id": "deep", "heading": "詳しい話", "blocks": [{"type": "p", "html": '<a href="docs/plan.md">計画</a>を見る。'}]}]}]
+        self.save("_portal/about.json", about)
+        rc, out, _ = self.run_cli("check", rp, "--no-subsites")
+        self.assertExit(rc, 0, out)
+        self.assertEqual([ln.split(":")[0] for ln in warn_lines(out, "DP-37") if "plan.md" in ln], ["WARN _portal/about.json"], out)
+
+    def test_chain_output_dir_overlap_is_error(self):  # T178
+        root = self.root_doc()
+        root["output_dir"] = "sub"  # 下位の output_dir（"."）と同じ dir
+        rp, sp = self.make_toc(root=root)
+        for extra in ((), ("--no-subsites",)):
+            rc, out, _ = self.run_cli("check", rp, *extra)
+            self.assertExit(rc, 1, f"{extra} " + out)
+            self.assertEqual(len([ln for ln in out.splitlines() if ln.startswith("ERROR site.json subsites[0]:")
+                                  and " DP-39 " in ln and "同じ" in ln]), 1, f"{extra} " + out)
+        rc, out, _ = self.run_cli("render", rp)
+        self.assertExit(rc, 1, out)
+        self.no_html_anywhere()
+
+    def test_subsites_self_or_duplicate_is_error(self):  # T179
+        for name, subs, word in (("self", ["site.json"], "自分"), ("twice", ["sub/site.json", "sub/site.json"], "2 回")):
+            with self.subTest(case=name):
+                root = self.root_doc()
+                root["subsites"] = subs
+                rp, sp = self.make_toc(root=root)
+                rc, out, _ = self.run_cli("check", rp)
+                self.assertExit(rc, 1, out)
+                self.assertEqual(len([ln for ln in warn_or_error(out) if ln.startswith("ERROR ") and " DP-39 " in ln and word in ln]), 1, out)
+
+    def test_source_subsites_are_not_followed(self):  # T180
+        root = self.root_doc()
+        root["subsites"] = ["sub/site.json", "nope/site.json"]
+        rp, sp = self.make_toc(root=root)
+        rc, out, err = self.run_cli("check", sp, "--no-subsites")
+        self.assertNotEqual(rc, 2, out + err)
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, out + err)
+
+    def test_toc_model_drops_empty_groups_and_lists_ungrouped(self):  # T181
+        d = str(self.tmp)
+        p = ("p.json", str(self.tmp / "p.json"), {"id": "p", "title": "頁", "group": "a"})
+        site = {"groups": [{"id": "a", "title": "分野 A"}, {"id": "b", "title": "空の分野"}],
+                "links": [{"title": "外", "href": "x.html", "group": "a"}]}
+        model = B.toc_model({"site": site, "dir": d, "out_dir": d, "pages": [p], "self": True})
+        html = B.render_toc(model, d, os.path.join(d, "p.html"))
+        self.assertIn("分野 A", html)
+        self.assertNotIn("空の分野", html)
+        site = {"links": [{"title": "外", "href": "x.html"}]}
+        p = ("p.json", str(self.tmp / "p.json"), {"id": "p", "title": "頁"})
+        model = B.toc_model({"site": site, "dir": d, "out_dir": d, "pages": [p], "self": True})
+        html = B.render_toc(model, d, os.path.join(d, "p.html"))
+        self.assertEqual([(a["href"], t.strip()) for tag, a, t in elements(html) if tag == "a"],
+                         [("index.html", "資料全体の入口"), ("p.html", "頁"), ("x.html", "外")])
+        self.assertEqual(len(B.toc_targets(model)), 2)  # 頁と外（入口は行に数えない）
+
+    def test_toc_keeps_query_and_fragment(self):  # T182
+        root = self.root_doc()
+        root["links"] += [{"title": "節", "href": "guide.html?x=1#s2", "summary": "節。", "status": "draft", "group": "sys"},
+                          {"title": "上", "href": "#top", "summary": "上。", "status": "draft", "group": "sys"}]
+        rp, sp = self.make_toc(root=root)
+        rc, out, err = self.run_cli("render", rp)
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual(self.toc_hrefs(self.read(self.tmp / "about.html"))[-2:], ["guide.html?x=1#s2", "#top"])
+        self.assertEqual(self.toc_hrefs(self.read(self.tmp / "sub" / "guide.html"))[-2:], ["../guide.html?x=1#s2", "#top"])
+
+    def test_chain_output_hides_paths(self):  # T183
+        rp, sp = self.make_toc()
+        for cmd in ("check", "render", "verify"):
+            rc, out, err = self.run_cli(cmd, rp)
+            self.assertExit(rc, 0, cmd + out + err)
+            self.assertIn("== 下位サイト sub/site.json", out, cmd)
+            for form in {str(self.outer), self.outer.as_posix(), self.outer.name, str(Path.home()), Path.home().as_posix()}:
+                self.assertNotIn(form, out + err, cmd)
+
+    def test_toc_needs_git_repo(self):  # T184
+        if any((p / ".git").exists() for p in self.outer.resolve().parents):
+            self.skipTest("一時の directory の親に .git があるので、.git の無い場面を作れない")
+        rp, sp = self.make_toc()
+        (self.tmp / ".git").rmdir()
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, out + err)
+        self.assertIn("INPUT ERROR path", err)
+        self.assertIn("git の repo の中でだけ", err)
+
+    def test_toc_and_subsites_shape(self):  # T185
+        for name, change, code in (("toc-str", lambda r: r.__setitem__("toc", "site.json"), 1),
+                                   ("subsites-num", lambda r: r.__setitem__("subsites", [1]), 1),
+                                   ("toc-extra", lambda r: r["toc"].__setitem__("memo", "x"), 0)):
+            with self.subTest(case=name):
+                root = self.root_doc()
+                change(root)
+                rp, sp = self.make_toc(root=root)
+                rc, out, _ = self.run_cli("check", rp)
+                self.assertExit(rc, code, out)
+                if code:
+                    self.assertGreaterEqual(dp_count(out, "形"), 1, out)
+
+    def test_chain_stops_at_subsite_input_error(self):  # T187
+        root = self.root_doc()
+        root["subsites"] = ["sub/site.json", "sub2/site.json"]
+        rp, sp = self.make_toc(root=root)
+        self.save("sub2/site.json", dict(self.sub_doc(), pages=["_portal/guide2.json"]))
+        self.save("sub2/_portal/guide2.json", simple_page("guide2", "二つ目"))
+        wtext(self.tmp / "sub" / "_portal" / "guide.json", "{")
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, out + err)
+        self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR 0 / WARN ")], out)
+        self.assertNotIn("== 下位サイト sub2/site.json", out)
+        self.assertIn("INPUT ERROR json", err)
+
+    def test_subsites_empty_string_is_input_error(self):  # T189
+        root = self.root_doc()
+        root["subsites"] = [""]
+        rp, sp = self.make_toc(root=root)
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, out + err)
+        self.assertIn("INPUT ERROR path", err)
+
+    def test_query_and_fragment_rejected_even_with_json_extension(self):  # T191
+        for name, where, val in (("src-q", "toc", "../a?b.json"), ("src-f", "toc", "../a#b.json"),
+                                 ("sub-q", "subsites", "sub/a?b.json"), ("sub-f", "subsites", "sub/a#b.json")):
+            with self.subTest(case=name):
+                root, sub = self.root_doc(), self.sub_doc()
+                if where == "toc":
+                    sub["toc"] = {"source": val}
+                else:
+                    root["subsites"] = [val]
+                rp, sp = self.make_toc(root=root, sub=sub)
+                rc, out, err = self.run_cli("check", sp if where == "toc" else rp)
+                self.assertExit(rc, 2, f"{name} " + out + err)
+                self.assertIn("INPUT ERROR path", err, name)
+                self.assertIn("? と # は書かない", err, name)
+
+    def test_value_error_on_path_is_not_internal_error(self):  # T192
+        sub = self.sub_doc()
+        sub["toc"] = {"source": "../site\u0000.json"}
+        rp, sp = self.make_toc(sub=sub)
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, "a " + out + err)
+        self.assertIn("INPUT ERROR path", err)
+        root = self.root_doc()
+        root["links"].append({"title": "x", "href": "x\u0000y.html", "summary": "x。", "status": "draft", "group": "sys"})
+        rp, sp = self.make_toc(root=root)
+        for cmd in ("check", "render"):
+            rc, out, err = self.run_cli(cmd, rp)
+            self.assertExit(rc, 0, f"b {cmd} " + out + err)
+        sub = self.sub_doc()
+        sub["output_dir"] = "a\u0000b"
+        rp, sp = self.make_toc(sub=sub)
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, "c " + out + err)
+        self.assertIn("INPUT ERROR path", err)
+
+    def test_broken_subsite_json_stops_before_root_result(self):  # T190
+        rp, sp = self.make_toc()
+        wtext(sp, "{")
+        rc, out, err = self.run_cli("check", rp)
+        self.assertExit(rc, 2, out + err)
+        self.assertIn("INPUT ERROR", err)
+        self.assertEqual([ln for ln in out.splitlines() if ln.startswith("ERROR ")], [], out)
+
+
+def warn_or_error(out):
+    return [ln for ln in out.splitlines() if ln.startswith(("WARN ", "ERROR "))]
+
+
+class ReqStrMessageTests(Base):
+    def test_req_str_message(self):  # T186
+        site = site_doc()
+        site["title"] = ""
+        rc, out, _ = self.run_cli("check", self.make(site=site))
+        self.assertExit(rc, 1, out)
+        self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR ") and "空でない文字列になっていない" in ln], out)
+
+
+class LeadListTests(GroupedBase):
+    """lead に {text, href} の配列を書いた時。1 件の形の動きは、今ある試験が見る。"""
+
+    FIRST = {"text": "まずバックアップの手順を読む。", "href": "out/backup.html"}
+
+    def two(self, second):
+        site = site_doc()
+        site["lead"] = [self.FIRST, second]
+        return self.make(site=site)
+
+    def test_lead_list_renders_paragraphs_in_order(self):
+        html = self.read(self.render(self.two({"text": "次に計画を見る。", "href": "docs/a.html#sec"})) / "index.html")
+        self.assertEqual(re.findall(r'<p class="lead" data-portal="lead"><a href="([^"]*)">([^<]*)</a></p>', html),
+                         [("backup.html", "まずバックアップの手順を読む。"), ("../docs/a.html#sec", "次に計画を見る。")])
+
+    def test_lead_list_text_is_escaped(self):
+        html = self.read(self.render(self.two({"text": "<b>x</b>", "href": "docs/a.html"})) / "index.html")
+        self.assertNotIn("<b>x</b>", html)
+        self.assertIn('<a href="../docs/a.html">&lt;b&gt;x&lt;/b&gt;</a>', html)
+
+    def test_lead_list_reports_each_bad_item(self):
+        def second(item):
+            return [self.FIRST, item]
+        cases = [([], "形", "lead が空"), (["x"], "形", "lead[0]"),
+                 (second({"text": "計画。"}), "形", "lead[1].href"),
+                 (second({"text": "", "href": "docs/a.html"}), "DP-03", "lead[1]"),
+                 (second({"text": "計画。", "href": "//host/x"}), "DP-33", "lead[1].href")]
+        for lead, rule, place in cases:
+            with self.subTest(lead=lead):
+                site = site_doc()
+                site["lead"] = lead
+                rc, out, err = self.run_cli("check", self.make(site=site))
+                self.assertExit(rc, 1, f"{out} {err}")
+                hits = [ln for ln in out.splitlines() if ln.startswith("ERROR ") and f" {rule} " in ln
+                        and re.search(re.escape(place) + r"(?![\[.\w])", ln)]
+                self.assertTrue(hits, out)
+
+    def test_lead_list_unknown_acronym_in_second_item(self):
+        rc, out, _ = self.run_cli("check", self.two({"text": "QZX の計画を見る。", "href": "docs/a.html"}))
+        self.assertExit(rc, 1, out)
+        self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR site.json lead[1]:") and " DP-22 " in ln and "QZX" in ln], out)
+
+    def test_single_lead_unknown_acronym_still_errors(self):  # 回帰（1 件の形）
+        site = site_doc()
+        site["lead"] = {"text": "QZX の計画を見る。", "href": "docs/a.html"}
+        rc, out, _ = self.run_cli("check", self.make(site=site))
+        self.assertExit(rc, 1, out)
+        self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR site.json lead:") and " DP-22 " in ln and "QZX" in ln], out)
+
+    def test_lead_extra_field_is_not_an_error(self):
+        extra = dict(self.FIRST, memo="x")
+        for lead in (extra, [extra]):
+            with self.subTest(lead=lead):
+                site = site_doc()
+                site["lead"] = lead
+                rc, out, _ = self.run_cli("check", self.make(site=site))
+                self.assertExit(rc, 0, out)
+
+    def test_lead_list_second_href_is_inventoried(self):
+        sp = self.g()
+        site = self.gsite()
+        missing = {"text": "計画を見る。", "href": "docs/no-such-plan.md"}
+        site["lead"] = missing
+        self.gsave(site)
+        _, single, _ = self.inv(sp)
+        self.assertIn("docs/no-such-plan.md", single)  # 比べる元: 1 件の形の時の候補
+        site["lead"] = [{"text": "決まりを見る。", "href": "docs/policy.md"}, missing]
+        self.gsave(site)
+        _, listed, _ = self.inv(sp)
+        self.assertEqual([ln for ln in listed.splitlines() if "no-such-plan" in ln],
+                         [ln for ln in single.splitlines() if "no-such-plan" in ln])
+
+
+class LeadListDetailLinkTests(DocRuleBase):
+    def test_second_lead_md_link_warns(self):  # T177
+        sp = self.site([pg("a")], lead=[{"text": "手順を読む。", "href": "a.html"}, {"text": "x", "href": "docs/policy.md"}])
+        rc, out, _ = self.chk(sp)
+        self.assertExit(rc, 0, out)
+        self.assertEqual([ln for ln in warn_lines(out, "DP-37") if "policy.md" in ln and ln.startswith("WARN site.json:")],
+                         [ln for ln in warn_lines(out, "DP-37") if "policy.md" in ln], out)
+        self.assertEqual(len([ln for ln in warn_lines(out, "DP-37") if "policy.md" in ln]), 1, out)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

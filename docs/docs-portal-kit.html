@@ -69,8 +69,8 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </section>
 <section id="sec-s2" data-portal-subpanel>
 <h3>2. ファイル</h3>
-<div class="tablewrap"><table><thead><tr><th>ファイル</th><th>役割</th></tr></thead><tbody><tr><td><code>site.json</code></td><td>題名・記録の日付・出力先・ページの並び・案内の行・既存の文書（links）・site 全体の用語・対象外の略語。任意で分野（groups）・棚卸しの設定（inventory）</td></tr><tr><td><code>pages/&lt;id&gt;.json</code></td><td>1 ページの正本。まとめ・本文の節・任意のタブ・用語解説・出典・用語の確認の記録</td></tr><tr><td>出力先の <code>index.html</code> と <code>&lt;id&gt;.html</code></td><td>生成物（1 行目に生成物の注記）。手で直さない</td></tr></tbody></table></div>
-<p>形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、型の要件（<code>DP-01</code>〜<code>DP-38</code>）の正本は同じ <a href="index.html#g-34b33e00b1">skill</a> の <code>criteria/portal-pattern.json</code> です。</p>
+<div class="tablewrap"><table><thead><tr><th>ファイル</th><th>役割</th></tr></thead><tbody><tr><td><code>site.json</code></td><td>題名・記録の日付・出力先・ページの並び・案内の行・既存の文書（links）・site 全体の用語・対象外の略語。任意で分野（groups）・棚卸しの設定（inventory）・資料全体の目次（toc）・下位サイト（subsites）</td></tr><tr><td><code>pages/{id}.json</code></td><td>1 ページの正本。まとめ・本文の節・任意のタブ・用語解説・出典・用語の確認の記録</td></tr><tr><td>出力先の <code>index.html</code> と <code>{id}.html</code></td><td>生成物（1 行目に生成物の注記）。手で直さない</td></tr></tbody></table></div>
+<p>形の見本は <code>.claude/skills/docs-portal-html/examples/site/</code> と、分野・確かめた日・棚卸しの欄を持つ <code>examples/site-grouped/</code>、資料全体の目次と下位サイトを持つ <code>examples/site-toc/</code>、型の要件（<code>DP-01</code>〜<code>DP-39</code>）の正本は同じ <a href="index.html#g-34b33e00b1">skill</a> の <code>criteria/portal-pattern.json</code> です。</p>
 </section>
 <section id="sec-s3" data-portal-subpanel>
 <h3>3. 運用の流れ</h3>
@@ -80,7 +80,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render
 片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を完了報告に載せる。載せる・ignore（理由つき）・reviewed の書き直しは作業者、消す・移す・まとめるは利用者が決める
 消す・改名: 古い名前を全体で grep して同じ変更で張り替える → check --strict → render → 自分の変更で残った古い生成物を消す → verify → inventory（消すのは利用者の承認の後）</code></pre>
-<ul><li>出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は利用者が先に移します</li><li>生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）</li></ul>
+<ul><li>出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は利用者が先に移します</li><li>全ページの冒頭に資料全体の目次を出す時は、root の <code>site.json</code> に toc と subsites を、下位の <code>site.json</code> に root を指す toc を書きます。root に掛けた check・render・verify は下位にも続けて掛かり、検査が全部通ってから書きます（toc と subsites は同じ git の repo の中だけを指せます）</li><li>生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）</li></ul>
 </section>
 <section id="sec-s4" data-portal-subpanel>
 <h3>4. 何が保証され、何が保証されないか</h3>

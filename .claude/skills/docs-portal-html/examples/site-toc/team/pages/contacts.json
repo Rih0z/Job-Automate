@@ -1,0 +1,12 @@
+{
+  "id": "contacts",
+  "title": "チームの連絡先",
+  "status": "final",
+  "summary": {"text": "チームの連絡先と、当番の決め方をまとめる。"},
+  "sections": [
+    {"id": "who", "heading": "連絡先", "blocks": [
+      {"type": "p", "html": "困った時は、その週の当番に連絡する。当番は月曜の朝会で決める。"}
+    ]}
+  ],
+  "glossary": []
+}

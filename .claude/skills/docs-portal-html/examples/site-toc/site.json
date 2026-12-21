@@ -1,0 +1,15 @@
+{
+  "title": "部署の文書の入口",
+  "date": "2026-12-07",
+  "output_dir": "out",
+  "pages": ["pages/start.json"],
+  "toc": {"source": "site.json"},
+  "subsites": ["team/site.json"],
+  "groups": [
+    {"id": "start", "title": "はじめに読む"},
+    {"id": "team", "title": "チームの文書"}
+  ],
+  "links": [
+    {"title": "チームの連絡先", "href": "team/out/contacts.html", "summary": "チームの連絡先と当番の決め方をまとめた下位の site のページ。", "status": "final", "group": "team", "reviewed": "2026-12-07"}
+  ]
+}
