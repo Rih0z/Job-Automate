@@ -66,7 +66,7 @@ def page_backup():
             {"term": "NAS", "full_name": "Network Attached Storage", "explanation": "ネットワークにつないで使う記憶装置。", "level": "basic"},
             {"term": "バックアップ", "explanation": "壊れた時に戻せるよう、データの写しを取っておくこと。", "level": "basic"},
         ],
-        "sources": [{"label": "運用の決まり", "path": "rules/backup.md"}],
+        "sources": [{"label": "運用の決まり", "path": "rules/backup.html"}],
     }
 
 
@@ -1103,7 +1103,7 @@ class MoreTests(Base):
         sp = self.make(site=site, pages=[pg, page_wiki()])
         out = self.render(sp)
         self.assertIn('href="../docs/a.html#sec"', self.read(out / "index.html"))
-        self.assertIn('href="../rules/backup.md"', self.read(out / "backup.html"))
+        self.assertIn('href="../rules/backup.html"', self.read(out / "backup.html"))
         site["lead"]["href"] = "//host/x"
         rc, _, _ = self.run_cli("check", self.make(site=site))
         self.assertExit(rc, 1)
@@ -2021,6 +2021,596 @@ class InventoryTests(GroupedBase):
 GOOD_DATE = [{"date": "2026-12-18", "commit_scope": "a", "why": "b"}]
 
 
+# ======================= DP-37・DP-38（CR-187 の 2026-12-21 の要望。設計は作業の置き場の design.md rev.5.4 の 5 章） =======================
+TERMS = [{"term": "段", "numbered": True, "reason": "計画"}]
+
+
+def dp_lines(out, dp):
+    return [ln for ln in out.splitlines() if (ln.startswith("WARN ") or ln.startswith("ERROR ")) and f" {dp} " in ln]
+
+
+def warn_lines(out, dp):
+    return [ln for ln in out.splitlines() if ln.startswith("WARN ") and f" {dp} " in ln]
+
+
+def vals37(out):
+    return [ln.rsplit(": ", 1)[1] for ln in warn_lines(out, "DP-37")]
+
+
+def terms38(out):
+    return [re.search("「(.*?)」", ln).group(1) for ln in warn_lines(out, "DP-38")]
+
+
+def where_terms38(out, where):
+    return [re.search("「(.*?)」", ln).group(1) for ln in warn_lines(out, "DP-38") if ln.startswith(f"WARN {where}:")]
+
+
+def info_lines(out):
+    return [ln for ln in out.splitlines() if ln.startswith("INFO DP-38")]
+
+
+def pg(pid="a", blocks=None, **kw):
+    d = {"id": pid, "title": f"頁 {pid}", "status": "final", "summary": {"text": "頁のまとめ。"},
+         "sections": [{"id": "s1", "heading": "本文", "blocks": blocks if blocks is not None else [{"type": "p", "html": "文。"}]}],
+         "glossary": []}
+    d.update(kw)
+    return d
+
+
+def para(html):
+    return {"type": "p", "html": html}
+
+
+class DocRuleBase(Base):
+    def site(self, pages, **extra):
+        site = {"title": "見本の入口", "date": "2026-12-21", "output_dir": ".", "pages": [f"pages/{x['id']}.json" for x in pages]}
+        site.update(extra)
+        return self.make(site, pages)
+
+    def chk(self, sp, *a):
+        return self.run_cli("check", sp, *a)
+
+    def body(self, *htmls, **extra):
+        """1 ページの本文に p を並べた site を作って check し、(rc, 出力) を返す。"""
+        rc, out, err = self.chk(self.site([pg("a", [para(h) for h in htmls])], **extra))
+        return rc, out + err
+
+
+class DetailLinkTests(DocRuleBase):
+    def test_md_link_in_paragraph_warns(self):  # L01
+        sp = self.site([pg("a", [para('<a href="docs/x.md">資料</a>を読む。')])])
+        rc, out, _ = self.chk(sp)
+        self.assertExit(rc, 0, out)
+        lines = warn_lines(out, "DP-37")
+        self.assertEqual(len(lines), 1, out)
+        self.assertTrue(lines[0].startswith("WARN pages/a.json: DP-37 "), lines[0])
+        self.assertEqual(lines[0], "WARN pages/a.json: DP-37 詳しく見る資料へのリンクが md を指す（docs の下に正本を持つ HTML を指す。エージェント向けの md なら site.json の md_link_allow に理由つきで足す）: docs/x.md")
+        rc, _, _ = self.chk(sp, "--strict")
+        self.assertExit(rc, 1)
+        rc, out, err = self.run_cli("render", sp)
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual(vals37(out), ["docs/x.md"])
+
+    def test_md_link_in_every_inline_block_warns(self):  # L02
+        a = lambda n: f'<a href="a{n}.md">資料</a>'  # noqa: E731
+        page = pg("a", [{"type": "note", "html": a(1)}, {"type": "ul", "items": [a(2)]}, {"type": "ol", "items": [a(3)]},
+                        {"type": "table", "columns": ["名前"], "rows": [[a(4)]]}])
+        page["extra_tabs"] = [{"id": "more", "label": "補足", "sections": [{"id": "m1", "heading": "補足の節", "blocks": [para(a(5))]}]}]
+        rc, out, _ = self.chk(self.site([page]))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["a1.md", "a2.md", "a3.md", "a4.md", "a5.md"])
+
+    def test_same_md_link_twice_is_one_line(self):  # L03
+        rc, out = self.body('<a href="a.md">一</a>', '<a href="./a.md">二</a>')
+        self.assertEqual(vals37(out), ["a.md"], out)
+
+    def test_md_link_forms_that_match(self):  # L04
+        rc, out = self.body('<a href="X.MD">一</a>', '<a href="b.md#s">二</a>', '<a href="c.md?x=1">三</a>', '<a href="e\\f.md">四</a>')
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["X.MD", "b.md", "c.md", "e/f.md"])
+
+    def test_non_md_links_do_not_warn(self):  # L05
+        hrefs = ["a.html", "a.md.html", "a.mdx", "#a.md", "y%2Emd", "?x.md", "https://example.md"]
+        rc, out = self.body(*[f'<a href="{h}">資料</a>' for h in hrefs + ["ctl.md"]])  # ctl.md は当たる側の対照
+        self.assertExit(rc, 0, out)
+        self.assertIn("ERROR 0", out)
+        self.assertEqual(vals37(out), ["ctl.md"], out)
+
+    def test_md_target_skips_other_schemes(self):  # L05b
+        self.assertIsNone(B._md_target("mailto:a@example.com?b.md", []))
+        self.assertIsNone(B._md_target("ftp://example.com/c.md", []))
+
+    def test_sources_and_img_are_checked(self):  # L06
+        page = pg("a", [{"type": "img", "src": "img/x.md", "alt": "図"}])
+        page["sources"] = [{"label": "決まり", "path": "docs/p.md"}, {"label": "外の資料", "url": "https://example.com/a.md"}]
+        rc, out, _ = self.chk(self.site([page]))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(sorted(vals37(out)), sorted(["img/x.md", "docs/p.md", "https://example.com/a.md"]))
+        self.assertTrue(all(ln.startswith("WARN pages/a.json:") for ln in warn_lines(out, "DP-37")), out)
+
+    def test_index_links_are_checked(self):  # L07
+        sp = self.site([pg("a")], lead={"text": "入口の案内", "href": "docs/x.md"},
+                       links=[{"title": "手書きの資料", "href": "docs/y.md", "summary": "手書きの資料。", "status": "final"}])
+        rc, out, _ = self.chk(sp)
+        self.assertExit(rc, 0, out)
+        lines = warn_lines(out, "DP-37")
+        self.assertEqual(len(lines), 2, out)
+        self.assertTrue(all(ln.startswith("WARN site.json: DP-37 ") for ln in lines), out)
+        self.assertEqual(sorted(vals37(out)), ["docs/x.md", "docs/y.md"])
+
+    def test_allow_prefix_exempts(self):  # L08
+        allow = [{"prefix": "../.claude/skills/", "reason": "エージェント向けの skill の本文"}]
+        rc, out = self.body('<a href="../.claude/skills/a/SKILL.md">一</a>', '<a href="../README.md">二</a>',
+                            '<a href="./../.claude/skills/b.md">三</a>', md_link_allow=allow)
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["../README.md"])
+
+    def test_allow_prefix_is_case_sensitive(self):  # L09
+        rc, out = self.body('<a href="Docs/x.md">一</a>', md_link_allow=[{"prefix": "docs/", "reason": "r"}])
+        self.assertEqual(vals37(out), ["Docs/x.md"], out)
+
+    def test_allow_prefix_matches_on_segment(self):  # L09b
+        rc, out = self.body('<a href="docs/x.md">一</a>', md_link_allow=[{"prefix": "d", "reason": "r"}])
+        self.assertEqual(vals37(out), ["docs/x.md"], out)
+        rc, out = self.body('<a href="docs/x.md">一</a>', md_link_allow=[{"prefix": "docs", "reason": "r"}])
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), [], out)
+
+    def test_allow_exact_file(self):  # L27
+        rc, out = self.body('<a href="../README.md">一</a>', '<a href="../README.md#x">二</a>', '<a href="../README.md.bak/a.md">三</a>',
+                            md_link_allow=[{"prefix": "../README.md", "reason": "入口"}])
+        self.assertEqual(vals37(out), ["../README.md.bak/a.md"], out)
+
+    def test_allow_shape_errors(self):  # L10
+        bad = [{"prefix": "docs/"}, ["docs/"], [{"prefix": "docs/"}], [{"prefix": "", "reason": "r"}], [{"prefix": 5, "reason": "r"}],
+               [{"prefix": "../", "reason": "r"}], [{"prefix": "./", "reason": "r"}], [{"prefix": "a/..", "reason": "r"}],
+               [{"prefix": "/abs/", "reason": "r"}], [{"prefix": "https://example.com", "reason": "r"}],
+               [{"prefix": "ftp://example.com/", "reason": "r"}], [{"prefix": f"p{i}/", "reason": "r"} for i in range(21)],
+               [{"prefix": "docs/", "reason": ""}], [{"prefix": "docs/", "reason": 5}]]
+        for v in bad:
+            with self.subTest(v=str(v)[:60]):
+                rc, out = self.body('<a href="docs/x.md">一</a>', md_link_allow=v)
+                self.assertExit(rc, 1, out)
+                self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR site.json: DP-37 ")], out)
+                self.assertEqual(warn_lines(out, "DP-37"), [], out)
+
+    def test_allow_limit_boundary(self):  # L10b
+        allow = [{"prefix": f"p{i}/", "reason": "r"} for i in range(19)] + [{"prefix": "docs/", "reason": "r"}]
+        rc, out = self.body('<a href="docs/x.md">一</a>', '<a href="other/y.md">二</a>', md_link_allow=allow)
+        self.assertExit(rc, 0, out)
+        self.assertIn("ERROR 0", out)
+        self.assertEqual(vals37(out), ["other/y.md"], out)  # 20 件目の docs/ が効く
+
+    def test_allow_duplicate_prefix_is_ok(self):  # L11
+        one = [{"prefix": "docs/", "reason": "r"}]
+        rc1, out1 = self.body('<a href="docs/x.md">一</a>', '<a href="other/y.md">二</a>', md_link_allow=one)
+        rc2, out2 = self.body('<a href="docs/x.md">一</a>', '<a href="other/y.md">二</a>', md_link_allow=one + one)
+        self.assertExit(rc2, 0, out2)
+        self.assertIn("ERROR 0", out2)
+        self.assertEqual(vals37(out2), vals37(out1))
+        self.assertEqual(vals37(out2), ["other/y.md"])
+
+    def test_md_link_charref_is_decoded(self):  # L14
+        rc, out = self.body('<a href="x&#46;md">一</a>', '<a href="z&#x2E;MD">二</a>', '<a href="n&period;md">三</a>')
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["x.md", "z.MD", "n.md"])
+
+    def test_md_link_json_escape_is_decoded(self):  # L15
+        sp = self.site([pg("a", [para('<a href="w.md">一</a>')])])
+        p = self.tmp / "pages" / "a.json"
+        raw = self.read(p)
+        self.assertIn("w.md", raw)
+        wtext(p, raw.replace("w.md", "w\\u002emd"))
+        rc, out, _ = self.chk(sp)
+        self.assertEqual(vals37(out), ["w.md"], out)
+
+    def test_md_link_whitespace_is_removed(self):  # L16
+        rc, out = self.body('<a href=" docs/s.md ">一</a>', '<a href="docs/t&#9;.md">二</a>')
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["docs/s.md", "docs/t.md"])
+
+    def test_md_link_control_and_newlines_are_removed(self):  # L16b
+        links = [{"title": f"資料 {i}", "href": h, "summary": "資料。", "status": "final"}
+                 for i, h in enumerate(["\u0001docs/u.md", "docs/v\n.md", "docs/w\r.md"])]
+        rc, out, _ = self.chk(self.site([pg("a")], links=links))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(sorted(vals37(out)), ["docs/u.md", "docs/v.md", "docs/w.md"])
+        self.assertTrue(all(ln.startswith("WARN site.json:") for ln in warn_lines(out, "DP-37")), out)
+
+    def test_dotdot_cannot_escape_allow(self):  # L17
+        rc, out = self.body('<a href="../.claude/skills/x/../../../docs/foo.md">一</a>',
+                            md_link_allow=[{"prefix": "../.claude/skills/", "reason": "r"}])
+        self.assertEqual(vals37(out), ["../docs/foo.md"], out)
+
+    def test_absolute_url_md_warns(self):  # L18
+        rc, out = self.body('<a href="https://example.com/r/guide.md?x#y">一</a>', '<a href="https://other.example/r/guide.md">二</a>',
+                            '<a href="HTTP://example.com/c.md">三</a>')
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["https://example.com/r/guide.md", "https://other.example/r/guide.md", "HTTP://example.com/c.md"])
+
+    def test_bad_url_does_not_crash(self):  # L18b
+        rc, out = self.body('<a href="http://[x/a.md">一</a>')
+        self.assertExit(rc, 0, out)
+        self.assertEqual(vals37(out), ["http://[x/a.md"])
+
+    def test_shape_error_means_no_dp37_dp38(self):  # L19
+        page = pg("a", [para('<a href="docs/x.md">一</a>段 5 を終えた。')])
+        del page["summary"]
+        ok_page = pg("b", [para('<a href="docs/y.md">一</a>段 6 を終えた。')])  # 形の誤りの無いページも照合しない
+        rc, out, _ = self.chk(self.site([page, ok_page], context_terms=TERMS))
+        self.assertExit(rc, 1, out)
+        self.assertEqual(warn_lines(out, "DP-37") + warn_lines(out, "DP-38"), [], out)
+        self.assertEqual(info_lines(out), [], out)
+
+    def test_allow_url_prefix(self):  # L21
+        rc, out = self.body('<a href="https://example.com/r/a.md">一</a>', '<a href="https://example.com/s/b.md">二</a>',
+                            md_link_allow=[{"prefix": "https://example.com/r/", "reason": "r"}])
+        self.assertEqual(vals37(out), ["https://example.com/s/b.md"], out)
+
+    def test_dp37_units_are_per_file(self):  # L22
+        rc, out, _ = self.chk(self.site([pg("a", [para('<a href="docs/x.md">一</a>')]), pg("b", [para('<a href="docs/x.md">一</a>')])]))
+        self.assertEqual(vals37(out), ["docs/x.md", "docs/x.md"], out)
+
+    def test_deep_unknown_field_does_not_crash(self):  # L23
+        page = pg("a")
+        deep = cur = {}
+        for _ in range(900):
+            cur["k"] = {}
+            cur = cur["k"]
+        page["x_extra"] = deep
+        rc, out, err = self.chk(self.site([page]))
+        self.assertExit(rc, 0, out + err)
+        self.assertIn("ERROR 0", out)
+        self.assertEqual(dp_lines(out, "DP-37") + dp_lines(out, "DP-38"), [])
+
+    def test_allow_prefix_is_site_relative(self):  # L24
+        def run(prefix):
+            site = {"title": "見本の入口", "date": "2026-12-21", "output_dir": "out", "pages": ["pages/a.json"],
+                    "md_link_allow": [{"prefix": prefix, "reason": "r"}]}
+            return self.chk(self.make(site, [pg("a", [para('<a href="docs/x.md">一</a>')])]))[1]
+        self.assertEqual(vals37(run("docs/")), [])
+        self.assertEqual(vals37(run("../docs/")), ["../docs/x.md"])
+
+    def test_allow_prefix_with_nested_output(self):  # L28（実装の審査 1 回目: 書き換えた prefix が .. や . に潰れる場合）
+        def run(out_dir, prefix, hrefs):
+            site = {"title": "見本の入口", "date": "2026-12-21", "output_dir": out_dir, "pages": ["pages/a.json"],
+                    "md_link_allow": [{"prefix": prefix, "reason": "r"}]}
+            body = "".join(f'<a href="{h}">一</a>' for h in hrefs)
+            return vals37(self.chk(self.make(site, [pg("a", [para(body)])]))[1])
+        # output_dir が docs/site で allow が docs/: docs の外の README.md は当たり、docs/site/x.md は外れる
+        self.assertEqual(run("docs/site", "docs/", ["README.md", "docs/site/x.md"]), ["../../README.md"])
+        # output_dir が docs で allow が docs/: docs/x.md は外れ、docs の外は当たる
+        self.assertEqual(run("docs", "docs/", ["docs/x.md", "other/y.md"]), ["../other/y.md"])
+
+    def test_warn_values_escape_control_chars(self):  # L29（実装の審査 1 回目: 改行と制御文字で偽の行を作らせない）
+        rc, out = self.t_terms("段 5 を終えた。", [{"term": "段", "numbered": True, "reason": "r\nERROR 0 / WARN 0\u001b[2K\u2028ERROR 0 / WARN 0\u202e"}],
+                               '<a href="docs/x\u001b[2K.md">一</a>')
+        self.assertExit(rc, 0, out)
+        lines = out.splitlines()
+        self.assertEqual([ln for ln in lines if ln.startswith("ERROR ")], ["ERROR 0 / WARN 2"], out)  # 偽の数の行が無い
+        self.assertEqual(lines[-1], "ERROR 0 / WARN 2", out)
+        self.assertNotIn("\u001b", out)
+        self.assertNotIn("\u2028", out)  # str.splitlines が行を分ける文字（設計の審査 7 回目）
+        self.assertNotIn("\u202e", out)
+        self.assertIn("\\x0a", warn_lines(out, "DP-38")[0])
+        self.assertIn("\\u2028", warn_lines(out, "DP-38")[0])
+        self.assertIn("\\x1b", warn_lines(out, "DP-37")[0])
+
+    def test_error_values_escape_control_chars(self):  # L30（実装の審査 2 回目: ERROR と INPUT ERROR の行も同じく無害にする）
+        rc, out = self.body("文。", md_link_allow=[{"prefix": "/abs\nERROR 0 / WARN 0\u001b[2K", "reason": "r"}])
+        self.assertExit(rc, 1, out)
+        self.assertNotIn("\u001b", out)
+        self.assertEqual([ln for ln in out.splitlines() if ln.startswith("ERROR 0 / WARN")], [], out)
+        bad = [ln for ln in out.splitlines() if ln.startswith("ERROR site.json: DP-37 ")]
+        self.assertTrue(bad and "/abs\\x0aERROR 0 / WARN 0\\x1b[2K" in bad[0], out)  # 値は捨てずに escape した形で残す
+        sp = self.site([pg("a", [para('<a href="docs/x\u001b[2K.html">一</a>')])])
+        real = os.path.relpath
+
+        def fake(path, start=os.curdir):
+            if "x\u001b" in str(path):
+                raise ValueError("path is on mount")
+            return real(path, start)
+        with mock.patch.object(B.os.path, "relpath", side_effect=fake):
+            rc, out, err = self.run_cli("check", sp)
+        self.assertExit(rc, 2, out + err)
+        self.assertIn("INPUT ERROR path:", err)
+        self.assertNotIn("\u001b", err)
+        self.assertIn("\\x1b", err)
+
+    def t_terms(self, text, terms, html):
+        rc, out, err = self.chk(self.site([pg("a", [para(text), para(html)])], context_terms=terms))
+        return rc, out + err
+
+    def test_allow_prefix_is_normalized(self):  # L25
+        for prefix in ("./docs/", "docs/sub/../"):
+            with self.subTest(prefix=prefix):
+                rc, out = self.body('<a href="docs/x.md">一</a>', '<a href="other/y.md">二</a>', md_link_allow=[{"prefix": prefix, "reason": "r"}])
+                self.assertExit(rc, 0, out)
+                self.assertEqual(vals37(out), ["other/y.md"], out)
+
+    def test_os_rejected_path_is_input_error(self):  # L26
+        sp = self.site([pg("a", [para('<a href="docs/x.html">一</a>')])])
+        real = os.path.relpath
+
+        def fake(path, start=os.curdir):
+            if str(path).replace("\\", "/").endswith("docs/x.html"):
+                raise ValueError("path is on mount")
+            return real(path, start)
+        for cmd in ("check", "render", "verify"):
+            with self.subTest(cmd=cmd), mock.patch.object(B.os.path, "relpath", side_effect=fake):
+                rc, out, err = self.run_cli(cmd, sp)
+                self.assertExit(rc, 2, out + err)
+                self.assertIn("INPUT ERROR path:", err)
+                self.assertIn("docs/x.html", err)
+
+    def test_examples_expectations(self):  # L12
+        rc, out, _ = self.chk(EXAMPLE)
+        self.assertExit(rc, 0, out)
+        self.assertIn("ERROR 0", out)
+        self.assertEqual(sorted((ln.split(":")[0], ln.rsplit(": ", 1)[1]) for ln in warn_lines(out, "DP-37")),
+                         sorted([("WARN site.json", "../docs/contacts.md"), ("WARN pages/backup.json", "../docs/rules.md")]))
+        self.assertEqual(len(info_lines(out)), 1, out)
+        grouped = SKILL / "examples" / "site-grouped" / "site.json"
+        rc, out, _ = self.chk(grouped)
+        self.assertExit(rc, 0, out)
+        self.assertIn("ERROR 0", out)
+        self.assertEqual([(ln.split(":")[0], ln.rsplit(": ", 1)[1]) for ln in warn_lines(out, "DP-37")], [("WARN site.json", "../docs/policy.md")])
+        self.assertEqual(dp_lines(out, "DP-38"), [], out)
+        self.assertEqual(info_lines(out), [], out)
+        site = json.loads(self.read(grouped))
+        self.assertEqual([x["prefix"] for x in site["md_link_allow"]], ["../.claude/skills/"])
+        self.assertEqual([x["term"] for x in site["context_terms"]], ["手順"])
+
+    def test_new_fields_do_not_change_render(self):  # L13
+        shutil.copytree(str(EXAMPLE.parent), str(self.tmp), dirs_exist_ok=True)
+        sp = self.tmp / "site.json"
+        site = json.loads(self.read(sp))
+        site.pop("md_link_allow", None)
+        site.pop("context_terms", None)
+        wtext(sp, json.dumps(site, ensure_ascii=False, indent=2))
+        out_dir = self.render(sp)
+        before = {n: (out_dir / n).read_bytes() for n in os.listdir(out_dir)}
+        site["md_link_allow"] = [{"prefix": "docs/", "reason": "r"}]
+        site["context_terms"] = TERMS
+        wtext(sp, json.dumps(site, ensure_ascii=False, indent=2))
+        out_dir = self.render(sp)
+        after = {n: (out_dir / n).read_bytes() for n in os.listdir(out_dir)}
+        self.assertEqual(before, after)
+
+    def test_pattern_json_has_dp37_dp38(self):  # L20
+        doc = json.loads(PATTERN.read_text(encoding="utf-8"))
+        got = {r["id"]: r for r in doc["requirements"]}
+        self.assertEqual(got["DP-37"]["check"], "_md_target")
+        self.assertEqual(got["DP-38"]["check"], "_term_hits")
+        self.assertTrue(callable(getattr(B, "_md_target", None)) and callable(getattr(B, "_term_hits", None)))
+
+
+class ContextTermTests(DocRuleBase):
+    def t(self, *htmls, terms=TERMS, **extra):
+        return self.body(*htmls, context_terms=terms, **extra)
+
+    def test_numbered_term_without_title_warns(self):  # C01
+        rc, out = self.t("段 5 を終えた。")
+        self.assertExit(rc, 0, out)
+        lines = warn_lines(out, "DP-38")
+        self.assertEqual(len(lines), 1, out)
+        self.assertIn("「段 5」", lines[0])
+        self.assertIn("計画", lines[0])
+        self.assertEqual(lines[0], "WARN pages/a.json: DP-38 他の資料で意味が決まる語「段 5」に題名（直後の（…））も用語解説も無い（計画）")
+
+    def test_numbered_term_with_title_is_ok(self):  # C02
+        rc, out = self.t("段 5（試験を足す）を終えた。", "段 6(試験)を終えた。", "段 7.1（小段）を終えた。", "段 B-1（小段）を終えた。", "段 9 を終えた。")
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["段 9"], out)  # 段 9 は題名の無い対照
+
+    def test_term_in_glossary_is_ok(self):  # C03
+        g = {"term": "段 5", "explanation": "試験を足す段。", "level": "basic"}
+        rc, out, _ = self.chk(self.site([pg("a", [para("段 5 を終えた。"), para("段 6 を終えた。")], glossary=[g])], context_terms=TERMS))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["段 6"], out)  # 段 6 は用語解説に無い対照
+        rc, out, _ = self.chk(self.site([pg("a", [para("段 5 を終えた。"), para("段 6 を終えた。")])], context_terms=TERMS, glossary=[g]))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(where_terms38(out, "pages/a.json"), ["段 6"], out)
+
+    def test_term_inside_tags(self):  # C04
+        rc, out = self.t("<code>段 5</code>（題名）", "<code>段 6</code> だけ", '<a href="x.html">段 7</a>', "段 <em>8</em>", "段 <strong>9</strong>")
+        self.assertExit(rc, 0, out)
+        self.assertEqual(sorted(terms38(out)), ["段 6", "段 7", "段 8", "段 9"], out)
+
+    def test_block_boundary_is_not_joined(self):  # C04b
+        rc, out = self.t("段 5", "（題名）")
+        self.assertEqual(terms38(out), ["段 5"], out)
+
+    def test_term_in_any_rendered_text(self):  # C05
+        page = pg("a", [{"type": "img", "src": "img/x.png", "alt": "段 2", "caption": "段 3"}, {"type": "code", "text": "段 4"}],
+                  glossary=[{"term": "記録", "explanation": "段 5 で残す物。", "level": "basic"}],
+                  sources=[{"label": "段 6", "path": "docs/r.html"}])
+        page["sections"][0]["heading"] = "段 1"
+        page["extra_tabs"] = [{"id": "more", "label": "段 7", "sections": [{"id": "m1", "heading": "補足", "blocks": [para("文。")]}]}]
+        rc, out, _ = self.chk(self.site([page], context_terms=TERMS))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(sorted(where_terms38(out, "pages/a.json")), [f"段 {i}" for i in range(1, 8)], out)
+        self.assertEqual(where_terms38(out, "site.json"), ["段 5"], out)
+
+    def test_invisible_attributes_are_not_scanned(self):  # C05b
+        page = pg("a", [{"type": "code", "lang": "python", "text": "x = 1"}],
+                  glossary=[{"term": "バックアップ", "explanation": "写しを取ること。", "level": "product"}])
+        page["sections"][0]["blocks"].append(para("見本語を使う。"))  # 見本語は当たる側の対照（除外する語と重ならない）
+        sp = self.site([page], context_terms=[{"term": "product", "reason": "r"}, {"term": "python", "reason": "r"}, {"term": "見本語", "reason": "r"}])
+        rc, out, _ = self.chk(sp)
+        self.assertEqual(terms38(out), ["見本語"], out)
+        self.render_here(sp)
+        h = self.read(self.tmp / "a.html")
+        self.assertIn('data-lvf="product"', h)
+        self.assertIn("language-python", h)
+
+    def render_here(self, sp):
+        rc, out, err = self.run_cli("render", sp)
+        self.assertExit(rc, 0, out + err)
+
+    def test_script_style_comment_are_not_scanned(self):  # C21
+        words = ("ArrowRight", "generated", "border")
+        sp = self.site([pg("a", [para("見本語を使う。")])], context_terms=[{"term": w, "reason": "r"} for w in words + ("見本語",)])
+        rc, out, _ = self.chk(sp)
+        self.assertEqual(terms38(out), ["見本語"], out)  # 見本語は当たる側の対照（除外する 3 語と重ならない）
+        self.render_here(sp)
+        h = self.read(self.tmp / "a.html")
+        self.assertIn("ArrowRight", h.split("<script>", 1)[1])
+        self.assertIn("border", h.split("<style>", 1)[1].split("</style>", 1)[0])
+        self.assertIn("generated", h.split("-->", 1)[0])
+        self.assertNotIn("border", h.split("<body>", 1)[1].split("<script>", 1)[0])
+
+    def test_term_fullwidth_is_normalized(self):  # C06
+        rc, out = self.t("段５を終えた。", "段\u3000６（題名）を終えた。")
+        self.assertEqual(terms38(out), ["段5"], out)
+
+    def test_first_term_reason_wins(self):  # C07
+        rc, out = self.t("段 5 を終えた。", terms=[{"term": "段", "numbered": True, "reason": "理由 A"}, {"term": "段 5", "reason": "理由 B"}])
+        lines = warn_lines(out, "DP-38")
+        self.assertEqual(len(lines), 1, out)
+        self.assertIn("理由 A", lines[0])
+        self.assertNotIn("理由 B", lines[0])
+
+    def test_duplicate_term_uses_first(self):  # C22
+        rc, out = self.t("段 5 を終えた。", terms=[{"term": "段", "numbered": True, "reason": "理由 A"}, {"term": "段", "numbered": True, "reason": "理由 B"}])
+        self.assertIn("ERROR 0", out)
+        lines = warn_lines(out, "DP-38")
+        self.assertEqual(len(lines), 1, out)
+        self.assertIn("理由 A", lines[0])
+        self.assertNotIn("理由 B", lines[0])
+
+    def test_dp38_order_is_document_order(self):  # C23
+        rc, out = self.t("段 7 を終えた。", "段 3 を終えた。")
+        self.assertEqual(terms38(out), ["段 7", "段 3"], out)
+
+    def test_no_context_terms_means_info_only(self):  # C08
+        for extra in ({}, {"context_terms": []}):
+            with self.subTest(extra=extra):
+                rc, out = self.body("段 5 を終えた。", **extra)
+                self.assertExit(rc, 0, out)
+                self.assertEqual(dp_lines(out, "DP-38"), [], out)
+                self.assertEqual(info_lines(out), ["INFO DP-38 context_terms が無いので、他の資料で意味が決まる語は見ていない"], out)
+        rc, out = self.body("文。", context_terms=[{"term": "波", "numbered": True, "reason": "r"}])
+        self.assertEqual(info_lines(out), [], out)
+        page = pg("a")
+        del page["summary"]
+        rc, out, _ = self.chk(self.site([page]))
+        self.assertExit(rc, 1, out)
+        self.assertEqual(info_lines(out), [], out)
+        rc, out, err = self.run_cli("render", self.site([pg("a")]))
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual(len(info_lines(out)), 1, out)
+
+    def test_info_is_not_counted(self):  # C26
+        rc, out = self.body("文。")
+        lines = out.splitlines()
+        self.assertEqual(lines[-1], "ERROR 0 / WARN 0", out)
+        self.assertEqual(len(info_lines(out)), 1, out)
+        self.assertTrue(lines[-2].startswith("INFO DP-38"), out)
+
+    def test_term_in_index(self):  # C09
+        links = [{"title": "段 7", "href": "x.html", "summary": "段 6 の資料。", "status": "final", "group": "g1"}]
+        page = pg("a", group="g1")
+        rc, out, _ = self.chk(self.site([page], context_terms=TERMS, lead={"text": "段 5 の案内", "href": "a.html"}, links=links,
+                                        groups=[{"id": "g1", "title": "段 8 の資料"}]))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(sorted(where_terms38(out, "site.json")), ["段 5", "段 6", "段 7", "段 8"], out)
+
+    def test_page_title_hits_page_and_index(self):  # C09b
+        page = pg("a")
+        page["summary"]["text"] = "段 5 をまとめる。"
+        rc, out, _ = self.chk(self.site([page], context_terms=TERMS))
+        self.assertEqual(sorted(ln.split(":")[0] for ln in warn_lines(out, "DP-38")), ["WARN pages/a.json", "WARN site.json"], out)
+
+    def test_context_terms_shape_errors(self):  # C10
+        bad = [{"term": "段"}, ["段"], [{"term": "", "reason": "r"}], [{"term": 5, "reason": "r"}], [{"term": "x" * 51, "reason": "r"}],
+               [{"term": "段"}], [{"term": "段", "numbered": "yes", "reason": "r"}], [{"term": f"t{i}", "reason": "r"} for i in range(21)],
+               [{"term": "段", "reason": ""}], [{"term": "段", "reason": 5}]]
+        for v in bad:
+            with self.subTest(v=str(v)[:60]):
+                rc, out = self.t("段 5 を終えた。", terms=v)
+                self.assertExit(rc, 1, out)
+                self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR site.json: DP-38 ")], out)
+                self.assertEqual(warn_lines(out, "DP-38"), [], out)
+
+    def test_context_terms_limit_boundary(self):  # C10b
+        long = "長" * 50
+        terms = [{"term": f"t{i}", "reason": "r"} for i in range(19)] + [{"term": long, "reason": "r"}]
+        rc, out = self.t(f"{long}を使う。", terms=terms)
+        self.assertExit(rc, 0, out)
+        self.assertIn("ERROR 0", out)
+        self.assertEqual(terms38(out), [long], out)  # 20 件目の 50 字の語が効く
+
+    def test_unnumbered_term(self):  # C11
+        rc, out = self.t("exit 基準を満たす。", "exit 基準（受入の条件）を満たす。", terms=[{"term": "exit 基準", "reason": "r"}])
+        self.assertEqual(terms38(out), ["exit 基準"], out)
+
+    def test_index_uses_merged_glossary(self):  # C12
+        g = {"term": "段 5", "explanation": "試験を足す段。", "level": "basic"}
+        rc, out, _ = self.chk(self.site([pg("a", glossary=[g])], context_terms=TERMS, lead={"text": "段 5 と段 6 の案内", "href": "a.html"}))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["段 6"], out)  # 段 6 はどの用語解説にも無い対照
+
+    def test_term_charref_and_json_escape(self):  # C13
+        sp = self.site([pg("a", [para("&#x6BB5; 5 を終えた。"), para("&#27573; 6 を終えた。"), para("段 7 を終えた。"), para("段&nbsp;8 を終えた。")])],
+                       context_terms=TERMS)
+        p = self.tmp / "pages" / "a.json"
+        wtext(p, self.read(p).replace("段 7", "\\u6bb5 7"))
+        self.assertIn("\\u6bb5 7", self.read(p))
+        rc, out, _ = self.chk(sp)
+        self.assertEqual(sorted(terms38(out)), ["段 5", "段 6", "段 7", "段 8"], out)
+
+    def test_term_units_are_per_file(self):  # C14
+        sp = self.site([pg("a", [para("段 5 を終えた。"), para("段 5 をまた見る。")]), pg("b", [para("段 5 を終えた。")])],
+                       context_terms=TERMS, lead={"text": "段 5 の案内", "href": "a.html"})
+        rc, out, _ = self.chk(sp)
+        self.assertEqual(sorted(ln.split(":")[0] for ln in warn_lines(out, "DP-38")), ["WARN pages/a.json", "WARN pages/b.json", "WARN site.json"], out)
+
+    def test_numbered_term_needs_number(self):  # C15
+        rc, out = self.t("段階を踏む。", "段の数。", "Phase out する。", "Phase 2 に入る。", terms=TERMS + [{"term": "Phase", "numbered": True, "reason": "r"}])
+        self.assertEqual(terms38(out), ["Phase 2"], out)  # Phase 2 は番号のある対照
+
+    def test_term_case_insensitive(self):  # C17
+        rc, out = self.t("Exit 基準を満たす。", terms=[{"term": "exit 基準", "reason": "r"}])
+        self.assertEqual(terms38(out), ["Exit 基準"], out)
+
+    def test_glossary_match_ignores_case_and_space(self):  # C24
+        gl = [{"term": "Exit 基準", "explanation": "出る条件。", "level": "basic"}, {"term": "段 5", "explanation": "試験を足す段。", "level": "basic"}]
+        terms = [{"term": "exit 基準", "reason": "r"}] + TERMS
+        rc, out, _ = self.chk(self.site([pg("a", [para("exit 基準を満たす。"), para("段5 を終えた。"), para("段6 を終えた。")], glossary=gl)], context_terms=terms))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["段6"], out)  # 段6 は用語解説に無い対照
+
+    def test_rule_fields_are_not_rendered(self):  # C18
+        rc, out = self.t("見本語を使う。", terms=[{"term": "exit 基準", "reason": "exit 基準 を決めた資料"}, {"term": "見本語", "reason": "r"}],
+                         md_link_allow=[{"prefix": "docs/", "reason": "exit 基準 の置き場"}])
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["見本語"], out)  # 見本語は当たる側の対照。欄の reason の「exit 基準」は描かれないので当たらない
+
+    def test_term_in_attribute(self):  # C20
+        rc, out, _ = self.chk(self.site([pg("a", [{"type": "img", "src": "img/x.png", "alt": "段 5"}])], context_terms=TERMS))
+        self.assertEqual(terms38(out), ["段 5"], out)
+
+    def test_whitespace_runs_are_collapsed(self):  # C25
+        rc, out = self.t("段  5 を終えた。", "段\n6 を終えた。")
+        self.assertEqual(terms38(out), ["段 5", "段 6"], out)
+
+    def test_cells_are_not_joined(self):  # C27
+        page = pg("a", [{"type": "table", "columns": ["語", "番号"], "rows": [["段", "5"], ["段 4", "対照"]]}])
+        page["sections"].append({"id": "s2", "heading": "段", "blocks": [para("5 日目に終える。")]})
+        rc, out, _ = self.chk(self.site([page], context_terms=TERMS))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["段 4"], out)  # 段 4 は 1 つのセルの中の対照
+
+    def test_tab_nav_is_not_joined(self):  # C28
+        heads = ["段", "5 日目", "段 6（記録）", "2 日目", "段 7"]  # nav でつなぐと「段5 日目」が当たる
+        page = pg("a")
+        page["sections"] = [{"id": f"s{i}", "heading": h, "blocks": [para("文。")]} for i, h in enumerate(heads)]
+        rc, out, _ = self.chk(self.site([page], context_terms=TERMS))
+        self.assertExit(rc, 0, out)
+        self.assertEqual(terms38(out), ["段 7"], out)  # 段 7 は題名の無い対照
+
+
 def plain(inner):
     return unescape(re.sub(r"<[^>]+>", "", inner)).strip()
 
@@ -2407,6 +2997,16 @@ class CoverageTests(Base):
         for name, sp, why in cases:
             with self.subTest(case=name):
                 self.assert_no_path(self.assert_refused(sp, why))
+
+    def test_coverage_table_strings_are_scanned(self):  # C19
+        cov = self.table({"tools/x.py": {"status": "exempt", "reason": "段 5 の試しに使う"}})
+        sp = self.repo(cov)
+        site = json.loads(self.read(sp))
+        site["context_terms"] = TERMS
+        wtext(sp, json.dumps(site, ensure_ascii=False))
+        rc, out, _ = self.run_cli("check", sp)
+        self.assertEqual([(ln.split(":")[0], re.search("「(.*?)」", ln).group(1)) for ln in warn_lines(out, "DP-38")],
+                         [("WARN pages/status.json", "段 5")], out)
 
 
 if __name__ == "__main__":

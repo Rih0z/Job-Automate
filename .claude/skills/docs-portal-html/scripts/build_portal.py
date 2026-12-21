@@ -30,6 +30,9 @@ STATUS_NOTE = "状態の意味: 下書きは書いている途中、確認中は
 LEVELS = {"basic": "基礎", "product": "製品名", "expert": "専門"}
 MAX_CHARS, MAX_SENTENCES, MAX_EXEMPT, SECTION_TAB_MIN = 150, 3, 20, 4
 MAX_INLINE_DEPTH = 100
+MAX_DOC_RULE_ITEMS, MAX_CONTEXT_TERM = 20, 50  # md_link_allow・context_terms の件数と語の長さの上限（DP-37・DP-38）
+NUMBER_SUFFIX = r"[ ]?(?:[0-9]+|[A-Z][0-9a-z]*)(?:[.\-][0-9A-Za-z]+)*(?![0-9A-Za-z])"
+INFO_NO_TERMS = "INFO DP-38 context_terms が無いので、他の資料で意味が決まる語は見ていない"
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SHA1_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -234,8 +237,11 @@ def rewrite(href, ctx):
     path, tail = m.group(1), m.group(2)
     if not path:  # ?q=1・#x は今のページを指すので書き換えない
         return href
-    target = os.path.normpath(os.path.join(ctx["site_dir"], path))
-    rel = os.path.relpath(target, ctx["out_dir"]).replace(os.sep, "/")
+    try:
+        target = os.path.normpath(os.path.join(ctx["site_dir"], path))
+        rel = os.path.relpath(target, ctx["out_dir"]).replace(os.sep, "/")
+    except ValueError:  # Windows の nul などの装置名・別のドライブ（DP-37 の設計 1.1）
+        raise InputError("path", f"OS が path として受け付けない値: {href}")
     return rel + tail
 
 
@@ -371,7 +377,7 @@ def shape_site(site):
 # ---------------- 検査 ----------------
 class Report:
     def __init__(self):
-        self.errors, self.warns = [], []
+        self.errors, self.warns, self.infos = [], [], []  # infos は数と終了コードに入れない
 
     def err(self, where, dp, msg):
         self.errors.append(f"ERROR {where}: {dp} {msg}")
@@ -686,7 +692,50 @@ def validate_site(site):
         for e in ex:
             if not (isinstance(e, dict) and isinstance(e.get("term"), str) and e["term"] and isinstance(e.get("reason"), str) and e["reason"].strip()):
                 rep.err(w, "DP-22", "exempt の各項目は {term, reason}（reason は空でない）")
+    _check_md_link_allow(site, w, rep)
+    _check_context_terms(site, w, rep)
     return rep
+
+
+def _nonempty_str(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _check_md_link_allow(site, w, rep):
+    if "md_link_allow" not in site:
+        return
+    v = site["md_link_allow"]
+    if not isinstance(v, list) or len(v) > MAX_DOC_RULE_ITEMS:
+        rep.err(w, "DP-37", f"md_link_allow は {MAX_DOC_RULE_ITEMS} 件までの配列")
+        return
+    for i, x in enumerate(v):
+        if not (isinstance(x, dict) and _nonempty_str(x.get("prefix")) and _nonempty_str(x.get("reason"))):
+            rep.err(w, "DP-37", f"md_link_allow[{i}] は {{prefix, reason}}（どちらも空でない文字列）")
+            continue
+        pre = x["prefix"]
+        if _is_http_prefix(pre):
+            ok = ref_problem(pre, "url") is None and re.match(r"^https?://[^/?#]+/", canon_ref(pre), re.I)
+        else:
+            ok = ref_problem(pre, "path") is None and any(
+                c not in ("", ".", "..") for c in posixpath.normpath(canon_ref(pre)).split("/"))
+        if not ok:
+            rep.err(w, "DP-37", f"md_link_allow[{i}].prefix は site.json から見た相対 path（名前の成分を持つ）か、host と / を持つ http(s) の URL: {pre}")
+
+
+def _check_context_terms(site, w, rep):
+    if "context_terms" not in site:
+        return
+    v = site["context_terms"]
+    if not isinstance(v, list) or len(v) > MAX_DOC_RULE_ITEMS:
+        rep.err(w, "DP-38", f"context_terms は {MAX_DOC_RULE_ITEMS} 件までの配列")
+        return
+    for i, x in enumerate(v):
+        if not (isinstance(x, dict) and _nonempty_str(x.get("term")) and _nonempty_str(x.get("reason"))):
+            rep.err(w, "DP-38", f"context_terms[{i}] は {{term, reason}}（どちらも空でない文字列）")
+        elif len(unicodedata.normalize("NFKC", x["term"])) > MAX_CONTEXT_TERM:
+            rep.err(w, "DP-38", f"context_terms[{i}].term は {MAX_CONTEXT_TERM} 字まで（NFKC の後）")
+        elif "numbered" in x and not isinstance(x["numbered"], bool):
+            rep.err(w, "DP-38", f"context_terms[{i}].numbered は true か false")
 
 
 def _valid_date(s):
@@ -1387,10 +1436,11 @@ def _set_sanitize(site_dir):
 
 
 def sanitize(msg):
+    """出力の 1 行を作る: home と site の絶対 path を伏せ、利用者の値の改行と制御文字を \\x0a・\\x1b の形にする（偽の行・端末の制御を出さない）。"""
     flags = re.IGNORECASE if os.name == "nt" else 0
     for f, rep in _SANITIZE:
         msg = re.sub(re.escape(f), lambda _m, r=rep: r, msg, flags=flags)
-    return msg
+    return _one_line(msg)
 
 
 def load_site(site_path):
@@ -1488,16 +1538,183 @@ def _first_line(p):
         return ""
 
 
+def _abs_parts(base, rel):
+    """base（絶対 path）から見た相対 path を、たたんだ絶対 path の成分の list にする（allow の比べ方。.. に潰れても包含が崩れない）。"""
+    return posixpath.normpath(posixpath.join(base.replace(os.sep, "/"), rel)).split("/")
+
+
+def _md_target(value, allow, base="/"):
+    """DP-37: リンクの値が md を指せば、照合に使った値 P を返す（外す物は None）。例外を出さない。
+
+    allow は ("url", 頭の文字列) か ("path", 成分の list)。path の頭は site.json のディレクトリから、P は base（output_dir）から絶対にして成分で比べる。
+    """
+    v = canon_ref(value)
+    if not v or v.startswith("#"):
+        return None
+    sm = re.match(r"^([A-Za-z][A-Za-z0-9+.\-]*):", v)
+    if sm and sm.group(1).lower() not in ("http", "https"):
+        return None
+    p = re.split(r"[?#]", v, 1)[0]
+    if not p:
+        return None
+    if sm:
+        rest = p.split("://", 1)[1] if "://" in p else ""
+        if "/" not in rest or not rest.split("/", 1)[1].lower().endswith(".md"):
+            return None  # host だけの URL（https://example.md）は当てない
+    else:
+        p = posixpath.normpath(p)
+        if p == "." or not p.lower().endswith(".md"):
+            return None
+    parts = None if sm else _abs_parts(base, p)
+    for kind, pre in allow:
+        if kind == "url" and sm and p.startswith(pre) and (len(p) == len(pre) or pre.endswith("/") or p[len(pre)] == "/"):
+            return None
+        if kind == "path" and parts is not None and parts[:len(pre)] == pre:
+            return None
+    return p
+
+
+def _is_http_prefix(v):
+    return re.match(r"^https?:", canon_ref(v), re.I) is not None
+
+
+def _one_line(v):
+    """出力の 1 行に入れる利用者の値の改行と制御文字・行の区切り・見えない書式の文字を \\x0a や \\u2028 の形にする（偽の行や端末の制御を出さない）。"""
+    return _esc_name(v)  # inventory の名前と同じ範囲（Cc・Cf・Zl・Zp）。行の区切りの Unicode と双方向の制御も含む
+
+
+def _compile_terms(items):
+    out = []
+    for i, x in enumerate(items):
+        pat = "(?i:" + re.escape(unicodedata.normalize("NFKC", x["term"])) + ")"
+        if x.get("numbered"):
+            pat += NUMBER_SUFFIX
+        out.append((re.compile(pat), x["reason"], i))
+    return out
+
+
+def _gloss_key(term):
+    return re.sub(r"\s", "", term_key(term))
+
+
+def _term_hits(text, terms, gloss_keys):
+    """DP-38: 文（NFKC と空白の詰めの後）の中の当たり (m, reason, 欄の順番) を出た順に返す。直後が ( か、用語解説の語なら可。"""
+    hits = []
+    for rx, reason, idx in terms:
+        for mo in rx.finditer(text):
+            m = mo.group(0)
+            if text[mo.end():mo.end() + 1] == "(" or _gloss_key(m) in gloss_keys:
+                continue
+            hits.append((mo.start(), idx, m, reason))
+    return [(m, reason, idx) for _, idx, m, reason in sorted(hits)]
+
+
+class _OutputScan(HTMLParser):
+    """生成した HTML から、読み手に見える文の部分と alt、a の href と img の src を順に集める（入れ子を数えず再帰しない）。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.texts, self.links, self.cur, self.skip, self.nav = [], [], [], None, 0
+
+    def _cut(self):
+        if self.cur:
+            t = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", "".join(self.cur)))
+            if t.strip():
+                self.texts.append(t)
+            self.cur = []
+
+    def _boundary(self, tag):
+        if tag not in INLINE_TAGS or self.nav:
+            self._cut()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("script", "style"):
+            self._cut()
+            self.skip = tag
+            return
+        self._boundary(tag)
+        if tag == "nav":
+            self.nav += 1
+        if tag == "a" and a.get("href") is not None:
+            self.links.append(a["href"])
+        if tag == "img":
+            if a.get("src") is not None:
+                self.links.append(a["src"])
+            if a.get("alt"):
+                self.texts.append(re.sub(r"\s+", " ", unicodedata.normalize("NFKC", a["alt"])))
+
+    def handle_endtag(self, tag):
+        if tag == self.skip:
+            self.skip = None
+            return
+        if tag == "nav" and self.nav:
+            self._cut()
+            self.nav -= 1
+            return
+        self._boundary(tag)
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.cur.append(data)
+
+    def close(self):
+        super().close()
+        self._cut()
+
+
+def _output_findings(outputs, ctxs, site, site_items, site_dir, out_dir, rep):
+    """DP-37・DP-38 を生成した HTML で照らし、WARN を rep.warns に、INFO を rep.infos に足す（今の検査が ERROR 0 の時だけ呼ぶ）。"""
+    allow = []
+    for x in site.get("md_link_allow") or []:
+        pre = canon_ref(x["prefix"])
+        allow.append(("url", pre) if _is_http_prefix(pre) else ("path", _abs_parts(os.path.abspath(site_dir), pre)))
+    base = os.path.abspath(out_dir)
+    items = site.get("context_terms") or []
+    terms = _compile_terms(items)
+    if not items:
+        rep.infos.append(INFO_NO_TERMS)
+    site_keys = {_gloss_key(g["term"]) for g in site_items}
+    page_keys = [{_gloss_key(t) for t, _ in ctx["terms"]} | site_keys for ctx in ctxs]  # ctx["terms"] は build_outputs が入れる
+    index_keys = set(site_keys).union(*page_keys) if page_keys else set(site_keys)
+    for i, (name, text) in enumerate(outputs):
+        where, keys = (ctxs[i]["where"], page_keys[i]) if i < len(ctxs) else ("site.json", index_keys)
+        sc = _OutputScan()
+        sc.feed(text)
+        sc.close()
+        seen = set()
+        for href in sc.links:
+            p = _md_target(href, allow, base)
+            if p is not None and p not in seen:
+                seen.add(p)
+                rep.warn(where, "DP-37", "詳しく見る資料へのリンクが md を指す（docs の下に正本を持つ HTML を指す。"
+                         f"エージェント向けの md なら site.json の md_link_allow に理由つきで足す）: {p}")
+        if not terms:
+            continue
+        found = {}  # m → 欄で先に書いた語の reason（同じ m に複数の語が当たる時）
+        for t in sc.texts:
+            for m, reason, idx in _term_hits(t, terms, keys):
+                if m not in found or idx < found[m][0]:
+                    found[m] = (idx, reason)  # 値を替えても辞書の順（最初に出た順）は変わらない
+        for m, (_, reason) in found.items():
+            rep.warn(where, "DP-38", f"他の資料で意味が決まる語「{m}」に題名（直後の（…））も用語解説も無い（{reason}）")
+
+
 def _print_report(rep, strict=False):
     for line in rep.errors + rep.warns:
         print(sanitize(line))
+    for line in rep.infos:
+        print(line)
     print(f"ERROR {len(rep.errors)} / WARN {len(rep.warns)}")
     return 1 if rep.errors or (strict and rep.warns) else 0
 
 
 def cmd_check(a):
     site, site_dir, out_dir, pages = load_site(a.site)
-    rep, _, _ = run_checks(site, pages, site_dir)
+    rep, ctxs, site_items = run_checks(site, pages, site_dir)
+    if not rep.errors:
+        outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items)
+        _output_findings(outputs, ctxs, site, site_items, site_dir, out_dir, rep)
     return _print_report(rep, a.strict)
 
 
@@ -1521,6 +1738,7 @@ def cmd_render(a):
             if n.lower() in low and _first_line(os.path.join(out_dir, n)) != HEADER:
                 raise InputError("overwrite", f"出力先に手書きの {n} がある（生成物の注記が無い）。移すか消してから render する")
     outputs = build_outputs(site, site_dir, out_dir, pages, ctxs, site_items)
+    _output_findings(outputs, ctxs, site, site_items, site_dir, out_dir, rep)
     os.makedirs(out_dir, exist_ok=True)
     for n in os.listdir(out_dir):
         m = TMP_RE.match(n)
@@ -1546,6 +1764,8 @@ def cmd_render(a):
         rep.warn(f"{rel_out}/{n}", "DP-31", f"今の site から作られない古い生成物（消すのは人）: {n}")
     for line in rep.warns:
         print(sanitize(line))
+    for line in rep.infos:
+        print(line)
     print(f"ERROR 0 / WARN {len(rep.warns)}")
     return 0
 

@@ -135,5 +135,15 @@
       "sha1": "449f00e718eb7ee34db27092b2686ba8ae23a396",
       "evidence": "pages/glossary-review.json"
     }
-  }
+  },
+  "md_link_allow": [
+    {"prefix": "../.claude/skills/", "reason": "エージェント向けの skill の本文（SKILL.md と参照資料）。人向けの説明は docs のページに書く"},
+    {"prefix": "../.claude/agents/", "reason": "エージェント向けの subagent の定義"},
+    {"prefix": "../.claude/agent-separation.md", "reason": "エージェント向けの参照資料（AGENTS.md から読む）"},
+    {"prefix": "../CLAUDE.md", "reason": "エージェント向けのプロジェクト指示（入口の「エージェント向けの文書」に置く）"},
+    {"prefix": "../AGENTS.md", "reason": "エージェント向けの共通の決まり（入口の「エージェント向けの文書」に置く）"},
+    {"prefix": "../workflows/README.md", "reason": "エージェント向けのワークフローの一覧（入口の「エージェント向けの文書」に置く）"},
+    {"prefix": "../issue/README.md", "reason": "エージェント向けの課題の票の決まり（入口の「エージェント向けの文書」に置く）"},
+    {"prefix": "../README.md", "reason": "GitHub の入口として md のまま置く決まり（KH-0022）。docs からは戻り先としてだけ指す"}
+  ]
 }

@@ -1,5 +1,6 @@
 {
   "schema": "portal-pattern/v1",
+  "version_note": "docs-portal-html の SKILL.md の版 1.4.0 で DP-37・DP-38 を足した。1.3.0 は写し先の repo で別の変更（入口の冒頭の案内を複数にする）に使われたので、この repo では飛ばした（同じ番号で中身が違うと写す時に取り違える）。",
   "requirements": [
     {
       "id": "DP-01",
@@ -183,6 +184,22 @@
       "statement": "実装と説明の文書の対応表（doc-coverage/v1）を持つ時は、block の型 doc_coverage で、状態ごとの件数（0 件も）・まだ説明していない物（予定のページごと、件数の多い順、置き場が未定は最後）・説明済みの物（ページの題名と節への link）・エージェント向けの文書で説明する物・説明しない物（理由つき）・確かめた記録の件数を、表から作る。表は同じ repo の中の .json に限り、読めない・形が違う・同じキーが 2 回ある表は ERROR にして、違う件数の一覧を黙って作らない。値は全部エスケープする。",
       "check": "read_coverage",
       "origin": "CR-187 の設計で決めた（どの実装が説明済みかを、人が開いて分かる所が無かった問題への対策）",
+      "sources": []
+    },
+    {
+      "id": "DP-37",
+      "level": "should",
+      "statement": "ページと入口から「詳しく見る資料」として指すリンク（a の href と img の src）は、docs の下に正本を持つ HTML を指し、md を指さない。check と render は生成した HTML のリンクを照らし、md を指すものを WARN にする。エージェント向けの md など人向けの詳しく見る資料でない置き場は、site.json の md_link_allow に site.json から見た path の頭と理由を書いて外す（20 件まで。成分の境界で当てる）。",
+      "check": "_md_target",
+      "origin": "CR-187 の 2026-12-21 の要望（状況の表から詳しく見る資料が md で HTML でなかった）",
+      "sources": []
+    },
+    {
+      "id": "DP-38",
+      "level": "should",
+      "statement": "他の資料を読まないと意味が決まらない語（基準の名前、計画の段や波の番号など）は、その場で言い換えるか用語解説に入れ、番号だけの参照には直後に括弧で短い題名を添える。site.json の context_terms に語（numbered なら後ろの番号も）と理由を書くと、check と render が生成した HTML の読み手に見える文字と img の alt を照らし、題名も用語解説も無い出現を WARN にする。欄が無い時は INFO を 1 行出す。",
+      "check": "_term_hits",
+      "origin": "CR-187 の 2026-12-21 の要望（exit 基準など、その資料だけでは意味が決まらない語が使われていた）",
       "sources": []
     }
   ]

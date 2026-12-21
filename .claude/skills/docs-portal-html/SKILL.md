@@ -5,14 +5,14 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "<site.json の path> [check | render | verify | stamp | conform | inventory]"
 metadata:
   provenance: author-preference
-  version: "1.2.0"
+  version: "1.4.0"
 ---
 
 # docs の入口とタブのページを JSON から作る
 
 **最重要: HTML を手で直さない。** 直すのは site.json と各ページの page.json で、HTML は `scripts/build_portal.py` が作る。用語解説は AI が書くので、全語を作成者と別のエージェントが事実確認し、`stamp` で記録してから確定にする（判定は確認者が出す。記録と stamp は、書き込みのできない確認者に代わって作成者が判定のとおりに行い、判定を自分で作らない）。
 
-型の要件（DP-01〜DP-36）の正本は `criteria/portal-pattern.json`。欄の形は `examples/site/`（site.json と 2 ページ・既存の文書へのリンク 1 行・site 全体の用語 1 語）と、分野（groups）・確かめた日（reviewed）・棚卸し（inventory）の欄を持つ `examples/site-grouped/` を見本にする。この SKILL.md に要件や欄の一覧を書き写さない。
+型の要件（DP-01〜DP-38）の正本は `criteria/portal-pattern.json`。欄の形は `examples/site/`（site.json と 2 ページ・既存の文書へのリンク 1 行・site 全体の用語 1 語）と、分野（groups）・確かめた日（reviewed）・棚卸し（inventory）の欄を持つ `examples/site-grouped/` を見本にする。この SKILL.md に要件や欄の一覧を書き写さない。
 
 ## 前提
 
@@ -25,8 +25,10 @@ metadata:
 
 ### A. 新しく作る
 
-1. `examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
+1. `examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`・`md_link_allow`・`context_terms`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
 2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` か site の `glossary` に入れる。説明は 150 字以内・3 文以内。符号のような語は本文で `<code>` に入れるか、`exempt` に理由つきで入れる。
+   - ページと入口から「詳しく見る資料」として指すリンクは、docs の下に正本を持つ HTML を指し、md を指さない（DP-37。正本の決まりは readable-tech-docs の前提にあり、直す時は `詳しく見る資料` で grep して全部を同じ変更で直す）。エージェント向けの md など、人向けの詳しく見る資料でない置き場だけを site.json の `md_link_allow` に site.json から見た path の頭と理由で書く。
+   - 他の資料を読まないと意味が決まらない語（基準の名前、計画の段や波の番号など）は、その場で 1 文で言い換えるか用語解説に入れ、番号だけの参照には直後に括弧で短い題名を添える（例: 「段 5（試験を足す）」）。repo で決めた語は site.json の `context_terms` に書くと check が見る（DP-38）。
 3. `P check <site.json>` を ERROR 0 にする（終了コード 0）。WARN の「事実確認の記録が無い」は手順 5 で消える。
 4. `P render <site.json>`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、利用者が先にそのファイルを移すか消す。
 5. `P check <site.json> --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp <site.json> --page <id> --term <語> --by <役割名> --at <YYYY-MM-DD> --evidence <記録の site.json からの相対 path>`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページ（`--site` なら site）の全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
@@ -64,6 +66,17 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 ### D. 別の生成器を持つ repo の docs を型に合わせる
 
 生成器を持つ repo では、その repo の生成器を直し、出力に `P conform <index.html> --kind index`・`P conform <page.html> --kind page` を当てて 0 にする。conform は日本語のラベルでなく、固定の id と data 属性で判定する（タブ `a[data-portal-tab]` の href が `#tab-summary`・`#tab-body`・`#tab-glossary`・`#tab-info`〈入口は `#tab-list`・`#tab-glossary`〉の順、パネルは見出しを持つ `section[data-portal-panel]`、静的な HTML に role を書かず script が付ける、入口の表は `table[data-portal="page-list"]` の `th[data-col]` が page・summary・status の順、暗色と印刷の CSS、外部の資源を読まない）。
+
+## 制約
+
+- DP-37・DP-38 は、今の検査が ERROR 0 の時に、render と同じ関数で HTML を記憶の中に作って照らす（check は何も書かない。render と同じくらい時間がかかる）。照らすのは読み手に見える文字と img の alt、a の href と img の src。CSS・JS・注記と、他の属性は見ない。
+- 解いて照らす表記: JSON の escape、HTML の文字参照、前後と途中の空白・制御文字（リンク）、`\` と `/`、`?` と `#` の後ろ、`./` と途中の `..`、拡張子 `.md` の大文字と小文字、http(s) の URL（host を含む全体）、全角の英数字と空白（NFKC）、語の大文字と小文字、連続した空白。解かない表記: percent-encoding（`x%2Emd`）、`.markdown` などの別の拡張子、語の一覧に無い書き方（「第 5 段」）、base64 などの符号化。リンク先の中身は開かないので、転送のページを経て md に着くリンクは見ない。
+- `md_link_allow` に人向けの文書の置き場を書けば WARN は消える。prefix はエージェント向けか入口として md のまま置く決まりの所だけにし、reason に根拠を書く（機械では照らさない）。見本の 3 つの md（`examples/site` の contacts・rules と `examples/site-grouped` の policy）は、決まりの前からある人向けの文書の例で、DP-37 の WARN が出るのが見本の期待（直し方は HTML にすること。allow で外さない）。
+- DP-38 の誤検出: 前の文で言い換えた番号、別の語の一部に当たる物（「電波 5」に「波」）、大文字で始まる英語の語（「Phase In」）、題名の前に空白を置いた「段 5 （…）」、そのページの中で定義した番号、生成器の固定の文。直し方は、題名を直後に添えるか用語解説に入れる。見逃し: 直後の括弧が題名でない場合（「段 5（済み）」も通る）。同じ文が複数の出力に描かれる時（ページの題名とまとめは入口にも出る）は出力ごとに 1 行。
+- 用語解説との一致は、NFKC と casefold の後に空白を除いて比べる。語の照合は大文字と小文字を区別しない。英字と日本語では同じ結果で、違いが出るのは ß のような一部の字だけ。
+- OS が path として受け付けない値（Windows の `nul` など）は `INPUT ERROR path`（終了コード 2）で止まる。
+- 出力の行（ERROR・WARN・INPUT ERROR）に入る値の改行・制御文字・行の区切り（U+2028 など）・見えない書式の文字は `\x0a`・`\x1b`・`\u2028` の形で出す（貼り付けた文などで偽の行や端末の制御が出ないように）。
+- `md_link_allow` の path は大文字と小文字を区別する。output_dir を入れ子にした site で、href と output_dir の綴りの大文字と小文字が違うと（`Docs/x.md` と `docs`）、Windows と POSIX で結果が割れうる。同じ綴りで書く。
 
 ## 終了コード
 

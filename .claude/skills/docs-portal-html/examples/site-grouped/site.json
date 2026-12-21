@@ -15,5 +15,7 @@
     "roots": ["docs"],
     "ignore": [{"path": "docs/old-notes.md", "reason": "移す先を決めるまで残す古いメモ"}],
     "stale_days": 90
-  }
+  },
+  "md_link_allow": [{"prefix": "../.claude/skills/", "reason": "エージェント向けの skill の本文の置き場の見本（この見本の中には当たるリンクが無い）"}],
+  "context_terms": [{"term": "手順", "numbered": true, "reason": "見本の運用の決まりで番号を付けた手順"}]
 }
