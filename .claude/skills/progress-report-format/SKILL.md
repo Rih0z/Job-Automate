@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python:*) Bash(git log:*)
 argument-hint: "[期間 YYYY-MM-DD〜YYYY-MM-DD（省略時は直近 1 週間）]"
 metadata:
   provenance: domain-prompt
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # 進捗報告の形式
@@ -56,5 +56,6 @@ metadata:
 
 ## 更新履歴
 
+- 1.3.0: 書き方の決まり（criteria の writing_rules）に w-link-html（報告から詳しく見る資料を指す時は HTML を指す）を足した。
 - 1.2.0: 終了日の指定（`--until`）と終了コード 2・commit 0 件の対処を追記。別エージェントの点検を手順に追加。使用例・評価シナリオ・前提を追加。allowed-tools を使うコマンドに絞る。
 - 1.1.0: 以前の版。

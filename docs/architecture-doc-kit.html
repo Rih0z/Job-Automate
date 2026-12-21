@@ -87,7 +87,8 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 - 描く前に、その文書で答える問いを 1 文で決め、読み手テストの問いと正答を作る人とは別のエージェントに作らせて残す
 - 図の HTML は check_diagram_html.py を通し、読み手テスト（リポジトリの外で起動した制限付きの `claude -p` が、図だけで答える）と事実の照合（別のエージェント）を経てから確定する
 - 図が引くコードを変えたら、同じ commit で図も直す
-- repo に要る文書の組は、repo の `.claude/doc-tier.json`（T1〜T3）で宣言した段で決める。宣言が無ければ推測せず利用者に聞く</code></pre>
+- repo に要る文書の組は、repo の `.claude/doc-tier.json`（T1〜T3）で宣言した段で決める。宣言が無ければ推測せず利用者に聞く
+- 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、本文の文字を減らして図（1 概念 1 枚）を先に見せる。md だけの詳細資料を新しく作らない</code></pre>
 </section>
 </section>
 <section id="tab-glossary" data-portal-panel>

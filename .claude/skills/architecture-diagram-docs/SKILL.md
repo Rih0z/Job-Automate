@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.10.2"
+  version: "2.11.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -14,12 +14,12 @@ metadata:
 
 ## 前提
 
-- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける）。両方の書式の食い違いの扱いは JSON の `disagreements`。
+- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける）。ただし「詳しく見る資料」として指される詳細資料には Mermaid を使わない（詳細資料は docs の下に正本を置いて HTML で公開する）。両方の書式の食い違いの扱いは JSON の `disagreements`。
 - 検査 script は Python 3.8 以上の標準ライブラリだけで動く。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
 - 読み手テストの記録（E10）の置き場の決まりがある repo は、skill フォルダの直下に `diagram-check.json` を置く（形は「設定」の節）。無ければ、git で追跡された file ならどこに置いてもよい。
 - 手順 8-3 の読み手テストには Claude Code の `claude -p` を使う（Agent ツールの subagent はリポジトリの CLAUDE.md などを読み込むので、文脈を持たない読み手にならない）。分離の考え方は [review-snapshot-reader.md](../_shared/review-snapshot-reader.md)（他の repo へ写す時は、この file も同じ相対の場所に写す）。同資料の manifest は、手順 8-3 では作らず、起動文で写しの file 名を名指しして代える。`--restricted` は file のツールを作業ディレクトリの中に絞る（`claude --help`）が、読んだ file は起動の出力でも確かめる。
 - 手順 8-2 の見た目の確かめにはブラウザの自動操作（Playwright 等）を使う。無い環境では、ブラウザで開いて目で確かめ、その旨を結果に書く。
-- 対象 repo に文書の置き場・登録の決まり（README・目次・生成 script 等）があれば、そちらに従う。この skill は置き場を決めない。
+- 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、md だけの詳細資料を新しく作らない。docs の下のどこに置くか・登録の仕方（README・目次・生成 script 等）・HTML の作り方は repo の決まりに従う。正本は readable-tech-docs の前提の同じ決まりで、直す時は `詳しく見る資料` で grep して全部を同じ変更で直す（課題の台帳の要望の記録は写しではないので数えない）。
 - repo 固有の値の置き場は 2 つある。図の検査の値は skill フォルダの `diagram-check.json`（「設定」の節）、文書の段の宣言は repo の `.claude/doc-tier.json`（「文書の組（規模の段）」の節）。段の宣言を skill フォルダの外に置くのは、review-skill の記録の hash が skill フォルダ内の全 file を含み、宣言のたびに記録が失効するため。
 
 ## 手順
@@ -36,11 +36,12 @@ metadata:
 ### 2. 図にするか文で足りるかを決める（DOC-03・18）
 
 - 図にするのは、文章では伝えにくい仕組み（データの流れ・部品のつながり・選択肢の差・状態の移り変わり）がある時だけ。1〜2 文で言えることは文で書く。
+- 詳細資料（他の頁から「詳しく見る資料」として指される、1 つの仕組みや課題を詳しく説明する資料）は、本文の文字を減らし、まず図（1 概念 1 枚）で見せ、文は図の読み方と図に描けない条件の補足にとどめる。上の「1〜2 文で言えることは文」は、図にする仕組みの無い事柄に当てる。
 - 選択肢を比べる時は、各案が足す・消す部品や線を描く。案ごとの箱を並べるだけの図は比較にならない。
 
 ### 3. 文書の骨組みを作る（DOC-06〜10）
 
-- アーキテクチャの概要文書は [templates/architecture_overview.md](templates/architecture_overview.md) を写して始める。要らない章は理由を書いて省く。
+- アーキテクチャの概要文書は [templates/architecture_overview.md](templates/architecture_overview.md) を写して始める。要らない章は理由を書いて省く。概要文書も「詳しく見る資料」として指されるので、雛形（md）の章立てを docs の下の HTML のページに写して作り、md の写しを別に作らない。
 - 全体像を 1 枚で先に示し、部分の図へ掘り下げる。複数の概念がある時は索引の page から概念ごとの page へリンクする。
 - 冒頭に範囲・読み手・要点。見出しは中身を述べ、見出しの直後に概要の段落を置く。段落の最初の文に要点を置く。
 - 文章と図のラベルの決まり（DOC-11〜14）: 新しい語は初出で定義し、同じものは文書と図の全体で同じ語で呼ぶ（図の箱の名前と本文の名前をそろえる）。1 文に 1 つの考え、指示語を避ける。必須と推奨を文末で書き分ける。日付で古くなる情報は時点を添える。
