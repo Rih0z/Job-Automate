@@ -4711,7 +4711,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 105,
-      "note": "2026-12-14 起票（session ab5e813d、discovery-log の drain）。棚卸しで 3 件の対象と skill を origin/main の中身で比べた時に、逆向きの差として見つけた。工程 6（skill の品質の残り）の末尾に置いた: 決め方 1〜3 に当たらず P3・Low なので、s6 の「どれにも当たらないもの → 足した時の位置のまま」。 2026-12-19: CR-187 の段 B の B3 で、このリポジトリの docs-portal-html を 1.2.0 にし、要件 DP-36 を対応表の一覧（doc_coverage）に使った。T2 の 1.2.0 は DP-36 を目次（toc）に使っているので、版の番号も要件の番号も中身が違う。T2 の目次と下位サイトの機能を戻す時は、要件の番号を振り直し、版は両方より大きい番号にする。"
+      "note": "2026-12-14 起票（session ab5e813d、discovery-log の drain）。棚卸しで 3 件の対象と skill を origin/main の中身で比べた時に、逆向きの差として見つけた。工程 6（skill の品質の残り）の末尾に置いた: 決め方 1〜3 に当たらず P3・Low なので、s6 の「どれにも当たらないもの → 足した時の位置のまま」。 2026-12-19: CR-187 の段 B の B3 で、このリポジトリの docs-portal-html を 1.2.0 にし、要件 DP-36 を対応表の一覧（doc_coverage）に使った。T2 の 1.2.0 は DP-36 を目次（toc）に使っているので、版の番号も要件の番号も中身が違う。T2 の目次と下位サイトの機能を戻す時は、要件の番号を振り直し、版は両方より大きい番号にする。 2026-12-21（session 24217e04、CR-187 の分業）: T2 にしか無かった変更を 4 つの skill の正本へ取り込んだ。architecture-diagram-docs 2.12.0（87c0043）、readable-tech-docs 1.14.0（2574e2d）、docs-portal-html 1.5.0（88dbbf6。T2 の DP-36 は DP-39）、progress-report-format 2.3.0（729f4eb）。行ごとの振り分けは .tmp/work/CR-187/t2-intake/plan.md。T2 への写しは T2 の #0486 が受け持つ。残りは T1 の側で先に進んだ skill の確認と、3 つの対象への反映の記録（KH-0021）。"
     },
     {
       "id": "CR-175",
