@@ -431,7 +431,7 @@
             ],
             [
               "<a href=\"../.claude/skills/architecture-diagram-docs/SKILL.md\"><code>architecture-diagram-docs</code></a>",
-              "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 <code>HTML</code> で作り検査する。観点は出典の逐語引用つき <code>JSON</code> <code>criteria/doc-practices.json</code> 160 件。詳しく見る資料は docs の下に <code>HTML</code> で置き、図を先に見せて文を減らす。流れは <a href=\"architecture-doc-kit.html\">architecture-doc-kit.html</a>。"
+              "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 <code>HTML</code> で作り検査する。観点は出典の逐語引用つき <code>JSON</code> <code>criteria/doc-practices.json</code> 160 件。詳しく見る資料は docs の下に <code>HTML</code> で置き、図を先に見せて文を減らす。実装のコードが無い図の種類は偽らず、図と文書の日本語は、日本語の点検の skill がある repo ではそれで点検する。流れは <a href=\"architecture-doc-kit.html\">architecture-doc-kit.html</a>。"
             ],
             [
               "<a href=\"../.claude/skills/readable-tech-docs/SKILL.md\"><code>readable-tech-docs</code></a>",
