@@ -272,7 +272,7 @@
         },
         {
           "type": "note",
-          "html": "<strong><code>CR-196</code>（自前のレビュー skill と Anthropic の物を比べて寄せる）の進み具合</strong>　状態: 進行中　日付: 2026-12-23。済んだこと: まだ無い。残り: 同じ対象で両方を動かして見つけた欠陥・誤った指摘・トークンを比べ、組ごとに任せる先を決める。<code>prompt-audit</code>（古い指示と食い違いを探す公式の点検）を普段の流れに入れる。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-196\">長期計画のタブ</a>。"
+          "html": "<strong><code>CR-196</code>（自前のレビュー skill と Anthropic の物を比べて寄せる）の進み具合</strong>　状態: 終えた　日付: 2026-12-23。欠陥を仕込んだ同じ対象で両方を動かし、ふだんの欠陥探しは公式の <code>/code-review</code> に任せ、点数・記録・門・分野の軸が要る時に自前の skill を使う形に決めた。公式が見落としやすい観点は <code>REVIEW.md</code> で足す。<code>prompt-audit</code>（古い指示と食い違いを探す公式の点検）を再監査の手順に入れた。選び方の表は <a href=\"skills-index.html\">レビュースキル一覧</a>から辿れる。"
         }
       ]
     },
