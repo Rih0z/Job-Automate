@@ -3,7 +3,7 @@ name: customer-persona-design
 description: "Guides a structured customer-persona analysis (demographics, Jobs-to-be-Done, pain points) and converts the findings into concrete IBM Carbon-based design decisions (color palette, typography, UX patterns, information architecture). Use when the user asks to 'ペルソナ分析して', '顧客ペルソナを作って', 'ターゲットユーザーからデザイン方針を決めて', or is starting a new product/UI design from scratch. Do not use for reviewing an existing persona analysis (use review-persona-analysis), for implementing UI components (use ibm-carbon-design-system / ui-design-guidelines), or for marketing or business-plan personas (use business-proposal)."
 metadata:
   provenance: domain-prompt
-  version: "1.2"
+  version: "1.3"
 ---
 
 # 顧客ペルソナ分析 → デザイン設計プロンプト
@@ -21,10 +21,10 @@ IBM Carbon Design Systemを準拠基準として、顧客ペルソナ分析か�
 
 - 入手元: まずユーザーが提示した資料（要件、既存の調査、アンケート、問い合わせ記録）を読む。無い項目はユーザーに質問する。質問は 1 回に 3 項目までとし、Phase 1-1 の表の 6 項目を最優先で聞く。
 - 事実と仮定の区別: ユーザーの資料に基づく内容と、AI が補った仮説を区別し、仮説には「（仮説）」を付ける。実在の統計や調査結果を出典なしで書かない。
-- ゲート: Phase 3 完了後に、ペルソナとペインポイントの要約を示してユーザーの承認を得てから Phase 4 に進む。承認が得られないときは Phase 1〜3 の該当箇所を直す。
+- ゲート: Phase 3 完了後に、ペルソナとペインポイントの要約を応答に示し、そのまま Phase 4 に進む。ユーザーが直しを求めたら、Phase 1〜3 の該当箇所と、その影響を受ける Phase 4 以降を直す。
 - 情報が不足してペルソナが決まらない場合: 「仮ペルソナ」として 1 人だけ作り、検証が必要な前提を列挙して Phase 4 は暫定として出す。
 - 完了判定: Phase 5 のサマリーの全項目が埋まり、各デザイン決定に Phase 1〜3 のどの記述に基づくかの根拠が 1 行付いている。
-- 使用例: ユーザー「中小企業の経営者向けの経費精算アプリのペルソナを作って」→ Phase 1-1 の不足項目を質問 → 3 人のペルソナと JTBD・ペインポイントを提示 → 承認後にカラー・フォント・UX パターンを決定 → Phase 5 のサマリーを出力。
+- 使用例: ユーザー「中小企業の経営者向けの経費精算アプリのペルソナを作って」→ Phase 1-1 の不足項目を質問 → 3 人のペルソナと JTBD・ペインポイントを提示 → 続けてカラー・フォント・UX パターンを決定 → Phase 5 のサマリーを出力。
 
 ---
 
@@ -100,3 +100,4 @@ IBM Carbon準拠 デザイン方針:
 
 - 1.1: 進め方（入手元・ゲート・完了判定）と使用例を追加。
 - 1.2: Phase 1〜4 のひな形を `references/phase-templates.md` に分離し、コントラスト比の算出手順と Carbon skill 不在時の代替を追加。
+- 1.3: Phase 3 の後の承認待ちをやめ、要約を示して Phase 4 へ続ける形にした。
