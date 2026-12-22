@@ -5574,7 +5574,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 4,
-      "note": "2026-12-22: 起票。prompt-audit を点検の手順に入れる件は CR-192 の (2) からこの課題へ移す（CR-192 の残りの行はそのまま）。"
+      "note": "2026-12-22: 起票。prompt-audit を点検の手順に入れる件は CR-192 の (2) からこの課題へ移す（CR-192 の残りの行はそのまま）。 2026-12-23: 着手（session eb97ac8a）。計画は .tmp/plans/cr196-review-skill-comparison.md（1 回目の審査は FAIL で、直して再審査中）。対応表と全文読みの報告は .claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/。題材・正解表・走らせる script は .tmp/work/cr196/（run.py、grade.py）。次の一手: 計画の PASS を得て run.py で残りを走らせ、grade.py で採点し、組ごとの決定案を審査に出す。skill を消す・まとめる変更は行う前に利用者に聞く。"
     }
   ],
   "audit_log": [
