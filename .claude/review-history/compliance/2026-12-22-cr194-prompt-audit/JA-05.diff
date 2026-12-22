@@ -1,0 +1,52 @@
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -7,7 +7,7 @@
+ 
+ プロンプトは成果物の種類ではなく**業務ワークフロー単位**で `workflows/<name>/` に束ねる（ハーネスの考え方は [workflows/README.md](workflows/README.md)）。Claude Code が自動検出する実行可能な Skills はリポジトリ直下 `.claude/skills/` に置く。
+ 
+-**別プロジェクトのセットアップに使いたい場合 (2026-09-01)**: このリポジトリを対象プロジェクト直下の `.setup-automate/`（gitignore 対象）に clone し、その中で Claude Code を起動して「親ディレクトリ（`..`）をセットアップして」「ここのやり方を `<対象>` にも入れて」等、**目的が伝われば表現は問わない**旨をこの CLAUDE.md 自体が常時 context にロードされることで保証する（clone しただけで自動実行はされない — Claude Code は明示的な指示なしにファイルを実行しない設計のため、開始の一言だけは必要）。詳細手順は下記「他プロジェクトのセットアップ依頼への対応」節、配置・gitignore・再同期は [docs/setup-guide.html](docs/setup-guide.html)（正本 docs/pages/setup-guide.json）に掲載。
++**別プロジェクトのセットアップに使いたい場合**: このリポジトリを対象プロジェクト直下の `.setup-automate/`（gitignore 対象）に clone し、その中で Claude Code を起動して「親ディレクトリ（`..`）をセットアップして」「ここのやり方を `<対象>` にも入れて」等、**目的が伝われば表現は問わない**旨をこの CLAUDE.md 自体が常時 context にロードされることで保証する（clone しただけで自動実行はされない — Claude Code は明示的な指示なしにファイルを実行しない設計のため、開始の一言だけは必要）。詳細手順は下記「他プロジェクトのセットアップ依頼への対応」節、配置・gitignore・再同期は [docs/setup-guide.html](docs/setup-guide.html)（正本 docs/pages/setup-guide.json）に掲載。
+ 
+ ---
+ 
+@@ -71,7 +71,7 @@
+ 
+ ベストプラクティスは Anthropic に限らずソフトウェア工学全体から登録簿 [.claude/skills/_shared/best-practices/](.claude/skills/_shared/best-practices/index.json) に出典つきで集める（形と規則は同 index.json の policy、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`）。一般の項目は公式準拠の採点には使わない。 <!-- KH-0015 -->
+ 
+-調査系レビュー結果の構造化永続化（観点別合否・出典・要約をJSONで保存し後から見返す仕組み）は、対象 skill 自身（`research-deliverable-review` 等）と [.claude/skills/_shared/review-record.schema.json](.claude/skills/_shared/review-record.schema.json) を参照（2026-09-14 追加）。
++調査系レビュー結果の構造化永続化（観点別合否・出典・要約をJSONで保存し後から見返す仕組み）は、対象 skill 自身（`research-deliverable-review` 等）と [.claude/skills/_shared/review-record.schema.json](.claude/skills/_shared/review-record.schema.json) を参照。
+ 
+ ---
+ 
+@@ -98,9 +98,9 @@
+ 
+ ---
+ 
+-## 他プロジェクトのセットアップ依頼への対応 — 完全列挙 + 由来別選択ルール (2026-09-01 制定・2026-09-04 改訂)
++## 他プロジェクトのセットアップ依頼への対応 — 完全列挙 + 由来別選択ルール
+ 
+-**発火条件 (2026-09-01 拡張)**: 「このリポジトリを使って `<対象>` をセットアップして」のような精密な言い回しに限定しない。ただし**必須条件は「このリポジトリ以外の別ディレクトリ/別リポジトリが対象と明確に読み取れること」**（対象パスの明示、「別プロジェクト」「他のリポジトリ」等の明示、のいずれか）。この条件を満たす依頼は表現を問わず本節を適用する: 「親ディレクトリ（`..`）をセットアップして」（推奨配置: このリポジトリが対象の `.setup-automate/` に clone されている場合。対象 = `..` の絶対パス）「ここの仕組みを別プロジェクトにも入れて」「このリポジトリの CLAUDE.md/skills/rules を〈他リポジトリ〉に移植して」「clone した内容を〈対象パス〉で使えるようにして」等。**対象が明示されない「セットアップして」「使えるようにして」は本節を発火させない**（このリポジトリ自身の中で作業したいだけの依頼と区別できないため。この場合は通常の応答＝リポジトリ内での作業支援として扱う）。対象は明示されたが依頼が曖昧な場合のみ「対象ディレクトリはどこか」を確認する（適用するかどうか自体は聞き返さない）。
++**発火条件**: 「このリポジトリを使って `<対象>` をセットアップして」のような精密な言い回しに限定しない。ただし**必須条件は「このリポジトリ以外の別ディレクトリ/別リポジトリが対象と明確に読み取れること」**（対象パスの明示、「別プロジェクト」「他のリポジトリ」等の明示、のいずれか）。この条件を満たす依頼は表現を問わず本節を適用する: 「親ディレクトリ（`..`）をセットアップして」（推奨配置: このリポジトリが対象の `.setup-automate/` に clone されている場合。対象 = `..` の絶対パス）「ここの仕組みを別プロジェクトにも入れて」「このリポジトリの CLAUDE.md/skills/rules を〈他リポジトリ〉に移植して」「clone した内容を〈対象パス〉で使えるようにして」等。**対象が明示されない「セットアップして」「使えるようにして」は本節を発火させない**（このリポジトリ自身の中で作業したいだけの依頼と区別できないため。この場合は通常の応答＝リポジトリ内での作業支援として扱う）。対象は明示されたが依頼が曖昧な場合のみ「対象ディレクトリはどこか」を確認する（適用するかどうか自体は聞き返さない）。
+ 
+ このリポジトリには **Anthropic 公式ベストプラクティス由来の要素**と**著者の運用嗜好**（issue フォルダ管理・handoff 規約・並走 4 軸 recheck・SessionStart hook 等）が同居している。別プロジェクトへ移す時に両者を混ぜたまま持ち込まないため、要素ごとの由来は `.claude/skills/agent-harness-bootstrap/provenance.json` を唯一の SoT として管理し（各 SKILL.md の frontmatter `metadata.provenance` は台帳の写し）、次の 3 点を守って「何を取り込み、何を取り込まないか」を**ユーザーが決める**:
+ 
+@@ -116,11 +116,11 @@
+ 
+ 他のリポジトリを監査・テストすること、または他のリポジトリへ展開することが目的の課題では、計画を書き、その中で、他のリポジトリに触れる段（ファイルを変える・commit・push する、または監査・テストの判定を出す。読むだけは含めない）より前に、このリポジトリ自身を確かめる段（監査・試験・見つけた問題の直し・CLAUDE.md と AGENTS.md と関連の決まりの矛盾の確認）を置き、別エージェントの審査で PASS してから触れる。確かめの具体的な道具と合格の条件は、その課題の計画に書いて計画の審査で決める。目的かどうかは、課題の finding か利用者の依頼の原文（issue の票では本文と完了条件）が他のリポジトリを対象に挙げているかで決める。課題の終わりのふつうの反映（KH-0021）は、それだけでは目的の判定に数えない（目的の課題の中の展開の段は、ふつうの反映と同じ手順で行う時もこの順序に従う）。課題の無い依頼（この節の上のセットアップの依頼など。移植の結果は harness-setup-review が検証する）はこの決まりの対象の外とする。登録より前にすでに他のリポジトリに触れる段に入っている課題は、まだ始めていない段から当てる。理由: 他のリポジトリを監査・展開する前に、このリポジトリの不備を先に直しておくため（利用者の依頼、CR-78）。
+ 
+-## 根拠明記の推奨 (2026-08-31)
++## 根拠明記の推奨
+ 
+ research/proposal/report 系の成果物が外部情報・過去データに基づく事実主張をする場合、根拠となる資料の完全パス (ローカルファイル) または URL (外部情報源) を近接記載することを推奨する。適用対象は成果物テンプレート出力および `review-*` skill のレビュー結果 (既存の `citation_required` は変更しない)。事実主張でない意見・提案・戦略考察には適用しない。
+ 
+-本 repo は自動 CI 機械検証を持たないため、本項目は **advisory な推奨** であり必須ゲートではない (2026-08-31 時点。将来 review-* skill への組み込みが進めば昇格を検討)。
++本 repo は自動 CI 機械検証を持たないため、本項目は **advisory な推奨** であり必須ゲートではない (将来 review-* skill への組み込みが進めば昇格を検討)。
+ 
+ ## 資料（スライド）を作るとき
+ 
+@@ -158,4 +158,4 @@
+ 
+ トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `docs/`（入口は docs/index.html）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
+ 
+-**「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答 (2026-09-02 追加)**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。workflows/README.md の「新しいワークフローを追加する手順」の 5（一覧表への追記）の機械検査として使う。
++**「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。workflows/README.md の「新しいワークフローを追加する手順」の 5（一覧表への追記）の機械検査として使う。
