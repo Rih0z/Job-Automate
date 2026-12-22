@@ -15,7 +15,7 @@ description: >
 allowed-tools: WebSearch WebFetch Read
 metadata:
   provenance: domain-prompt
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # SEO キーワード選定→記事構成一括出力
@@ -185,6 +185,7 @@ skill 無しの素の応答との比較で見る。
 
 ## 更新履歴
 
+- 1.5.0: references/competitor-deep-dive-template.md の戦略の「3点以内」を、効果の大きい順に記事の構成に使う物だけにする書き方に替えた
 - 1.4.0: ステップ3の出力形式を `references/competitor-deep-dive-template.md` に分離、効果測定と手動確認項目を出力順序に追加、description をステップ3の条件に揃え、見出し階層・allowed-tools の注記・実行時の注意・評価シナリオを整理。
 - 1.3.0: 記事構成テンプレート A〜F を `references/article-outline-template.md` に分離し、A〜F の完成度を測る採点表(`references/outline-scorecard.md`)を追加。テーマを入力として受ける形に一般化(会計SaaS・確定申告は既定の例として残す)。使用例を4件(失敗系を含む)に増やした。
 - 1.2.0: 見出し階層をステップ1〜3の順に整理、allowed-tools を宣言、キーワード採否表と競合調査記録表を追加、一括出力と段階実行の記述の矛盾を解消、トリガーフレーズと使用例を追加

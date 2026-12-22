@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.42
+  version: 1.8.43
 ---
 
 # CLAUDE.md 生成 harness
@@ -192,12 +192,12 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 
 Step 7 に合格した下書き dir の生成物（選択記録を含む）を対象へ写す。写す前に、作る・書き換えるファイルの絶対パスの一覧を示し、対話できる時は `AskUserQuestion` で可否を確かめる。対話できない時は、書き換える既存ファイルを `<作業の置き場>/setup-backup/<日時>/` に写してから書く（冒頭の「起動と副作用」）。
 
-採用セットの実生成（CLAUDE.md 本体・`.claude/rules/*.md`・hooks・roadmap・CHANGELOG）と最終報告の項目は `step8-step9-output-and-verify.md`。最終報告は次の項目を必ず含める: プロジェクト概要（大まかな説明・細かな説明・進捗状況）/ 生成内容の要約 3 行以内 / `> [要確認]` 残項目 / 生成ファイルのフルパス一覧 / 対象側のコミット・gitignore の区分 / 由来別の選択結果 / スケール調整で落とした要素と理由 / レビュア合格の事実と WebFetch 取得日時。見出しと順序は次で固定する（該当なしの節も「なし」と書いて残す）:
+採用セットの実生成（CLAUDE.md 本体・`.claude/rules/*.md`・hooks・roadmap・CHANGELOG）と最終報告の項目は `step8-step9-output-and-verify.md`。最終報告は次の項目を必ず含める: プロジェクト概要（大まかな説明・細かな説明・進捗状況）/ 生成内容の要約 / `> [要確認]` 残項目 / 生成ファイルのフルパス一覧 / 対象側のコミット・gitignore の区分 / 由来別の選択結果 / スケール調整で落とした要素と理由 / レビュア合格の事実と WebFetch 取得日時。見出しと順序は次で固定する（該当なしの節も「なし」と書いて残す）:
 
 ```markdown
 ## harness セットアップ結果: <対象の絶対パス>
 ### 1. プロジェクト概要（大まかな説明 / 細かな説明 / 進捗状況）
-### 2. 生成内容の要約（3 行以内）
+### 2. 生成内容の要約（何が変わったかが先に分かる要点だけ）
 ### 3. 生成ファイル（フルパス一覧。対象側でコミットするもの / gitignore するものを分けて書く）
 ### 4. 由来別の選択結果（official / official-derived / author-preference / third-party / domain-prompt / repo-specific ごとに、採用・非採用と decided_by）
 ### 5. スケール調整で落とした要素と理由

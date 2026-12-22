@@ -3,7 +3,7 @@ name: business-proposal
 description: "基本コンセプト（一文サマリー・課題・ターゲット・解決策）とチームリソース（人数・スキル・稼働時間）の入力から、ペルソナ分析・TAM/SAM/SOM市場規模分析・競合分析（SWOT/モート）・実現可能性・収益モデル・フェーズ計画・エンゲージメント/リテンション設計を含む現実的な事業計画書（MD形式）を対話形式で生成する。「事業計画書を作りたい」「ビジネスアイデアを事業計画に発展させたい」「事業提案書を書いて」「収益モデルとフェーズ計画をまとめたい」等で使用。アイデア出しの壁打ちは business-idea、完成した計画の採点は review-proposal、技術仕様書は specification、汎用の提案書は generic-proposal を使い、本 skill では扱わない。"
 metadata:
   provenance: domain-prompt
-  version: "1.2"
+  version: "1.3"
 ---
 
 # ビジネスアイデア開発プロンプト
@@ -186,5 +186,6 @@ AIが以下の項目を調査・分析します：
 
 ## 更新履歴
 
+- 1.3: references/plan-template.md の 13 章の「3 行以内」を「要点だけ」に替えた。
 - 1.2: 事業計画書の章ごとの必須フィールドを references/plan-template.md に追加、対話例とエンゲージメント設計の細目を references/ に分離。
 - 1.1: 進行ルール（ゲートと入力不足時の対処）、数字の扱い、出力の書き方を追加。

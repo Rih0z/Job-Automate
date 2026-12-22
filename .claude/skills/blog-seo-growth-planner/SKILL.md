@@ -11,7 +11,7 @@ description: >
 allowed-tools: WebSearch, WebFetch
 metadata:
   provenance: domain-prompt
-  version: "1.2"
+  version: "1.3"
 ---
 
 # ブログ強化支援プロンプト
@@ -273,6 +273,7 @@ skill なしとの比較の観点: 出典付きの記述の割合、未調査項
 ---
 
 更新履歴:
+- 1.3: references/output-template.md の節 3 の「各 3 行以内」を、次の節に使う要点だけにする書き方に替えた。
 - 1.2: ヒアリングに週あたりの時間・予算を追加（未回答時は仮定値）、未調査項目の置き場を節1『前提』に統一、ロードマップに完了条件を対応付け、注意事項を skill 固有の行動に置換、評価シナリオ節を追加。
 - 1.1: version と allowed-tools を追加、E-A-T を E-E-A-T に修正、最終出力の節ごとのひな形を references/output-template.md に追加。
 - 1.0 以降: 実行前提・出力構成・エラー対処・使用例を追記（調査と提案の手順自体は変更なし）。
