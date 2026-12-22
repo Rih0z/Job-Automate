@@ -9,6 +9,7 @@
     {"glob": ".claude/skills/*/templates/**", "audience": "exempt", "formats": null, "reason": "skill が生成物の雛形として配る HTML・md"},
     {"glob": ".claude/skills/*/examples/**", "audience": "exempt", "formats": null, "reason": "skill の出力の見本"},
     {"glob": "CLAUDE.md", "audience": "ai", "formats": [".md", ".json"], "reason": "Claude Code が読むプロジェクトの指示"},
+    {"glob": "REVIEW.md", "audience": "ai", "formats": [".md", ".json"], "reason": "公式の /code-review がリポジトリの直下で読むレビューの観点（CR-196）"},
     {"glob": "AGENTS.md", "audience": "ai", "formats": [".md", ".json"], "reason": "Codex などが読むエージェントの指示"},
     {"glob": ".claude/**", "audience": "ai", "formats": [".md", ".json"], "reason": "skill・hook・台帳などエージェントが読む仕組み"},
     {"glob": "workflows/**", "audience": "ai", "formats": [".md", ".json"], "reason": "エージェントに渡すプロンプト"},

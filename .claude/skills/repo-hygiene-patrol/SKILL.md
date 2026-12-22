@@ -32,7 +32,7 @@ metadata:
 - git 管理外のディレクトリ: `gitignore_gaps` は precheck の `git rev-parse --is-inside-work-tree` が 0 以外で終わるので「対象外(git 管理外)」として報告し、他の項目は実行する。
 - `numeric_target_drift` の対象パス(`CLAUDE.md`・`.claude/`・`docs/`)が無いプロジェクト: precheck の `ls -d CLAUDE.md .claude docs` で存在を確かめ（無いパスの `ls` エラーはここでは想定内）、存在するパスだけを grep に渡す（無いパスを渡すと終了コードが 2 になる）。全て無ければ「対象外」と報告する。
 - ヒットが数百件を超えるとき: 先頭 20 件程度を示し、総件数を併記する。
-- `os_artifacts` の `find . -iname "nul"` は Git Bash(MSYS)前提の検査。終了コード 0 で出力が無ければ「ヒット無し」、0 以外なら `[WARN] 検査不能(理由)` とする。
+- `os_artifacts` の `find` は Git Bash(MSYS)前提の検査。終了コード 0 で出力が無ければ「ヒット無し」、0 以外なら `[WARN] 検査不能(理由)` とする。
 
 ## 出力フォーマット
 

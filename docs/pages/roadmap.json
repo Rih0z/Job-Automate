@@ -1453,8 +1453,20 @@
             ],
             [
               "107",
+              "<code>CR-197</code>",
+              "レビュー skill の全文読みと採点で残った指摘（採点の基準・門・合否の条件・観点の食い違い・落ちる試験）を、直すか直さないか 1 件ずつ決める",
+              "<code>P2</code>",
+              "6",
+              "レビュー系の skill（<code>.claude/skills/review-*</code> ほか）・<code>skill:stop-ai-slop-jp</code>・<code>skill:agent-harness-bootstrap</code>",
+              "未着手",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
+              "<code>CR-196</code>",
+              "<code>CR-113</code>・<code>CR-175</code>・<code>CR-195</code>"
+            ],
+            [
+              "108",
               "<code>CR-175</code>",
-              "minimal-first-development 1.3.0 の節 C に残る軽い指摘 6 件（閾値・レビューの範囲・最小の版が無い時・書き先・description・節の順）を直す",
+              "minimal-first-development 1.3.0 の節 C に残る軽い指摘 7 件（閾値・レビューの範囲・最小の版が無い時・書き先・description・節の順・「推測」に分けた指摘の扱い）を直す",
               "<code>P3</code>",
               "6",
               "<code>targets:T1</code> + <code>targets:T2</code>",
@@ -1464,7 +1476,7 @@
               "<code>CR-102</code>"
             ],
             [
-              "108",
+              "109",
               "<code>CR-177</code>",
               "文書の整理の検査を手で実行すると、端末の既定の文字コードでは日本語の報告の行を出せずに落ちる所を直す",
               "<code>P3</code>",
@@ -1476,7 +1488,7 @@
               ""
             ],
             [
-              "109",
+              "110",
               "<code>CR-85</code>",
               "コードレビュー（Google）と、Python・Shell のスタイル",
               "<code>P3</code>",
@@ -1488,7 +1500,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "110",
+              "111",
               "<code>CR-89</code>",
               "セキュリティとサプライチェーン（OWASP・NIST・SLSA）",
               "<code>P3</code>",
@@ -1500,7 +1512,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "111",
+              "112",
               "<code>CR-87</code>",
               "大規模な開発の実践（Software Engineering at Google）",
               "<code>P3</code>",
@@ -1512,7 +1524,7 @@
               "<code>CR-82</code> の tdd-practices の移し替え"
             ],
             [
-              "112",
+              "113",
               "<code>CR-90</code>",
               "アプリの構成と配置（Twelve-Factor）",
               "<code>P3</code>",
@@ -1524,7 +1536,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "113",
+              "114",
               "<code>CR-86</code>",
               "信頼性と運用（SRE・DORA）",
               "<code>P3</code>",
@@ -1536,7 +1548,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "114",
+              "115",
               "<code>CR-88</code>",
               "API の設計（Google AIP・Microsoft）",
               "<code>P3</code>",
@@ -1548,7 +1560,7 @@
               "<code>CR-82</code>・<code>CR-72</code>"
             ],
             [
-              "115",
+              "116",
               "<code>CR-98</code>",
               "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる",
               "<code>P3</code>",
@@ -1560,7 +1572,7 @@
               "<code>CR-81</code>"
             ],
             [
-              "116",
+              "117",
               "<code>CR-99</code>",
               "実装や直しを Red より先に書いた時の進め方（入り直し・commit 済みの出口・記録での検証の限界）を決める",
               "<code>P2</code>",
@@ -1572,7 +1584,7 @@
               "<code>CR-81</code> の段 2b から分けた・<code>CR-58</code>"
             ],
             [
-              "117",
+              "118",
               "<code>CR-103</code>",
               "別エージェントのレビュアーが hook に止められた操作を書き方を変えて通さないよう、readonly-reviewer の定義に決まりを書く",
               "<code>P2</code>",
@@ -1584,7 +1596,7 @@
               "<code>CR-102</code> で起きた・<code>CR-91</code>"
             ],
             [
-              "118",
+              "119",
               "<code>CR-101</code>",
               "skill-quality.json が参照する原則 4 件の判定の項目を現行の公式にそろえる（全 skill の記録が失効するので基準の変更と同じ回）",
               "<code>P3</code>",
@@ -1596,7 +1608,7 @@
               "<code>CR-34</code> から分けた"
             ],
             [
-              "119",
+              "120",
               "<code>CR-104</code>",
               "provenance-check.sh の @import と link の先を対象のルートの中に限る",
               "<code>P3</code>",
@@ -1608,7 +1620,7 @@
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
             [
-              "120",
+              "121",
               "<code>CR-108</code>",
               "review-skill の依頼文に、principle_evidence の location の形（1 行の番号）を保存の検査と同じ言葉で書く",
               "<code>P3</code>",
@@ -1620,7 +1632,7 @@
               ""
             ],
             [
-              "121",
+              "122",
               "<code>CR-109</code>",
               "文書の作成と整理のベストプラクティスの skill への還元の漏れ（high 2・medium 11・low 15）を直す",
               "<code>P2</code>",
@@ -1632,7 +1644,7 @@
               "<code>CR-106</code>"
             ],
             [
-              "122",
+              "123",
               "<code>CR-110</code>",
               "docs の棚卸しの検査に、置き場の中の実行コード・中身が同じ文書・同じ番号の兄弟のフォルダを候補に出すかを決めて入れる",
               "<code>P3</code>",
@@ -1644,7 +1656,7 @@
               "<code>CR-109</code>・<code>CR-106</code>"
             ],
             [
-              "123",
+              "124",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -1656,7 +1668,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "124",
+              "125",
               "<code>CR-113</code>",
               "skills-audit の判定の揺れ（更新履歴・範囲の無い Bash の扱い）を基準の閾値で止める",
               "<code>P3</code>",
@@ -1668,7 +1680,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "125",
+              "126",
               "<code>CR-114</code>",
               "architecture-diagram-docs の出典の取り直しで固定した本文が上書きされる・404 の出典を直す",
               "<code>P3</code>",
@@ -1680,7 +1692,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "126",
+              "127",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
@@ -1692,7 +1704,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "127",
+              "128",
               "<code>CR-116</code>",
               "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
               "<code>P3</code>",
@@ -1704,7 +1716,7 @@
               "<code>CR-111</code>・<code>CR-110</code>"
             ],
             [
-              "128",
+              "129",
               "<code>CR-117</code>",
               "反映の記録の道具（<code>local_propagation.py</code>）の status の要素の名前の表示と、表示の小さな直し 3 つを、試験を先に書いてから入れ直す",
               "<code>P3</code>",
@@ -1716,7 +1728,7 @@
               "<code>CR-102</code>・<code>CR-99</code>"
             ],
             [
-              "129",
+              "130",
               "<code>CR-164</code>",
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
@@ -1728,7 +1740,7 @@
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
             [
-              "130",
+              "131",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1740,7 +1752,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "131",
+              "132",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -1752,7 +1764,7 @@
               "<code>CR-186</code>・<code>CR-77</code>"
             ],
             [
-              "132",
+              "133",
               "<code>CR-189</code>",
               "readable-tech-docs の、節の頭に置く物（前提の説明・結果の図表・要点・答え）の優先の順を書く",
               "<code>P3</code>",

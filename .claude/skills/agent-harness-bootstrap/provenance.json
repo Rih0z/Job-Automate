@@ -1542,7 +1542,7 @@
       "depends_on": [
         "separate-agent-review-cycle"
       ],
-      "note": "設計判断を伴う議論のため、対象プロジェクトで最上位モデルの subagent が使える場合はそれを指定する。実装は行わず裁定のみ (採用時は review-gate の設計工程へ接続)。"
+      "note": "モデルは対象プロジェクトのモデル選択の判定表に従い、無ければ本体を継承する。実装は行わず裁定のみ (採用時は review-gate の設計工程へ接続)。"
     },
     {
       "id": "command-review-implementation",

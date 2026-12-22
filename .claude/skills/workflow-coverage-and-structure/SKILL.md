@@ -1,6 +1,6 @@
 ---
 name: workflow-coverage-and-structure
-description: このリポジトリの「テストカバレッジ」「プロジェクト構成」に相当する質問に即答する。プロンプトライブラリのため実コードのカバレッジ%は測定せず、代わりに workflows/ 配下の各ファイルが category README にドキュメント化されているか（drift 検出）を機械検査する。本リポジトリの workflows/ 構成専用（他 repo では前提不足で止まる）。Use when user asks "テストカバレッジは?", "test coverage", "プロジェクト構成は?", "project structure", "workflows の網羅性", or after adding a new workflow prompt file / category. Not for measuring real code coverage of an application (this repo has none), reviewing the quality of a skill (use review-skill), or auditing the skill system as a whole (use skills-audit).
+description: このリポジトリの「テストカバレッジ」「プロジェクト構成」に相当する質問に即答する。コードのカバレッジ%は測らず、代わりに workflows/ 配下の各ファイルが category README にドキュメント化されているか（drift 検出）を機械検査する。本リポジトリの workflows/ 構成専用（他 repo では前提不足で止まる）。Use when user asks "テストカバレッジは?", "test coverage", "プロジェクト構成は?", "project structure", "workflows の網羅性", or after adding a new workflow prompt file / category. Not for measuring real code coverage of an application (this skill does not measure it), reviewing the quality of a skill (use review-skill), or auditing the skill system as a whole (use skills-audit).
 argument-hint: "[report|check] (省略時は report)"
 allowed-tools: Read Bash
 metadata:
@@ -10,7 +10,7 @@ metadata:
 
 # ワークフロー ドキュメント網羅性・構成 Skill
 
-「テストカバレッジは?」「プロジェクト構成は?」に相当する質問に既存の監査結果から即答する。このリポジトリはプロンプトライブラリであり実行コードがほぼ存在しないため、コードの line/branch coverage は測定対象にならない。代わりに、このリポジトリの実質的な品質指標である「workflows/ 配下の各ファイルが対応する category README.md にドキュメント化されているか」を機械検査する。
+「テストカバレッジは?」「プロジェクト構成は?」に相当する質問に既存の監査結果から即答する。このリポジトリの中心はプロンプトで、hook と skill の script のコードと試験もあるが、この skill はコードの line/branch coverage を測らない。代わりに、このリポジトリの実質的な品質指標である「workflows/ 配下の各ファイルが対応する category README.md にドキュメント化されているか」を機械検査する。
 
 ## なぜこの指標か
 
@@ -65,7 +65,7 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 
 ## 使用例
 
-- 「テストカバレッジは?」→ `--report` を実行 → 「このリポジトリはプロンプトライブラリなので line/branch カバレッジは対象外です。代わりに workflows の README 記載率を見ています: ファイル N 件、review M 件、skill K 件、未記載 0 件」と出力値を引用して回答。
+- 「テストカバレッジは?」→ `--report` を実行 → 「コードの line/branch カバレッジはこの skill では測っていません。代わりに workflows の README 記載率を見ています: ファイル N 件、review M 件、skill K 件、未記載 0 件」と出力値を引用して回答。
 - 「新しい workflow を追加した」→ 無引数で check → FAIL で `workflows/<category>/foo.md` が出たら、その category の README.md の表に行を追加して再実行し、PASS を確認する。
 
 ## エラー時の対処

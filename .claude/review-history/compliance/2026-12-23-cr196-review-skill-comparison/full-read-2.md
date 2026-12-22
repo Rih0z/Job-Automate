@@ -1,6 +1,6 @@
-# 全文読みの報告 2 / 3（CR-196: 自前と Anthropic のレビュー skill を比べて寄せる）
+# 全文読みの報告 2 / 4（CR-196: 自前と Anthropic のレビュー skill を比べて寄せる）
 
-公式の prompt-audit の手引き（Claude Code 2.1.354 に同梱。sha256 は summary.md）を別エージェントに全文読ませて実行した返り。文は返りのままで、端末の絶対パスだけ相対に直した。当てた物と当てなかった物は decisions.md。
+公式の prompt-audit の手引き（Claude Code 2.1.354 に同梱。sha256 は comparison.md）を別エージェントに全文読ませて実行した返り。文は返りのままで、端末の絶対パスだけ相対に直した。当てた物と当てなかった物は decisions.md。
 
 # prompt-audit の結果（自前のレビュー skill 11 本）
 

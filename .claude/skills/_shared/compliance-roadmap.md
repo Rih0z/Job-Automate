@@ -13,6 +13,24 @@
   純粋にパス・内容ベースの決定的チェックなので、全件実行しても軽い。実行日と FAIL/WARN 件数を `compliance-status.json` の `audit_log` に 1 件追加する。
 - **フル判定スイープ（別エージェント判定つき・低頻度）**: 四半期に一度、または軽量スイープで新規 FAIL が出た時。`skills-audit`（リポジトリ全体）または `harness-compliance-audit`（特定ファイル指定）を実行し、新規の finding を `compliance-status.json` の `findings` に追加する。公式 docs を再取得して `anthropic-best-practices.json` に原則を足した時は、同じ id を `compliance-status.json` の `principles` にも追加する。
 
+## 指示の文面の点検（prompt-audit）
+
+公式の prompt-audit は、古いモデル向けの書き方・無い物への参照・file どうしの食い違いを探す。機械検査や review-skill の採点では見つけにくい物を受け持つ。
+
+- **いつ**: 次のどれか。使うモデルの版を変えた時。1 つの課題で CLAUDE.md・AGENTS.md・規則・skill の指示の file を 5 本以上変えた時。フル判定スイープの時。手引き（prompt-audit.md）の sha256 が前の報告の値から変わった時（フル判定スイープのたびに見る）。
+- **誰が**: 気づいた session が課題を起票し、点検は別エージェントに任せる。
+- **起動文**: `/claude-api prompt-audit <対象のパス>` に続けて次を書く。「In the same report, also list what the skill itself lacks: the usual errors and how to handle them (missing, empty or broken input), examples where the output depends on them, and wrong results from its scripts.」（この 1 文が無いと、skill の作りの不足を見落とす。CR-196 の比較で確かめた）
+- **報告の置き場**: `.claude/review-history/compliance/<日付>-<課題>-prompt-audit/`。モデル、Claude Code の版、手引き（prompt-audit.md）の sha256、読んだ file、読まなかった file と理由を書く。
+- **差分案の当て方**: 確度が High か Medium で動きを変えない物は session が当てる。skill を変えたら review-skill を通す。門・上限・承認・禁止・合否の条件を変える物と、手引きが flag にした物は、一覧にして利用者に聞く。
+
+## 公式のレビューとの比べ直し
+
+自前のレビュー skill と公式の物の役割は、`.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/` の比較で決めた。次のどれかが起きたら、変わった所に関わる腕だけを `fixtures/` で走らせ、`decisions.md` の決定が変わるかを見る。
+
+- 使うモデルの版を変えた。
+- 公式の説明が変わった。見る所は、[commands](https://code.claude.com/docs/en/commands) の `/code-review`・`/security-review`・`/simplify`・`/claude-api` の行と、[code-review-local](https://code.claude.com/docs/en/code-review-local) の REVIEW.md の節。前に見たのは 2026-12-23（Claude Code 2.1.355）。フル判定スイープのたびに見て、この日付を直す。
+- prompt-audit の手引きの sha256 が変わった（フル判定スイープのたびに見る。2.1.354 の値は `comparison.md`）。
+
 ## 状況ファイルの整合検査
 
 `compliance-status.json` を編集したら次を実行する（cache の全 principle と状況の全単射・evidence パスの実在・status / severity の enum・backlog と partial の cr 必須を検査。違反があれば exit 1）:

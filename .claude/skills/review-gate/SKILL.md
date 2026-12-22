@@ -23,7 +23,7 @@ metadata:
 
 工程の順序は **仕様 → 設計 → テスト設計 → テスト実装(Red) → 実装(Green→Refactor) → リリース** に固定する。用語は「工程名 = テスト設計、その成果物として設計書に書く節名 = テスト戦略」。
 
-テスト設計(どのケースを検証するか・テスト名・期待値とその独立導出・E2E/手動確認に回す範囲)は設計工程の成果物なので、**design ゲートは設計とテスト戦略の節が揃ってから1回だけ回す**(`test_strategy` は must_pass のため、テスト設計前に回すと必ずFAILする)。PASSしないうちはテストコードを書かない。次のいずれかに当たる場合は design ゲートを再実行する: 本規則の導入前にPASSさせた設計にテスト設計を足す/`test_strategy` を N/A としてPASSさせた設計にテスト設計を足す/**PASS後にテスト戦略のケースを追加・変更した**(運用ノート「PASS後のfindings対応」の再レビュー不要の例外には当たらない: 新しい判断を足す修正のため)。テストゲートは Red の失敗ログ(`red_evidence` 観点)がなければPASSさせない。
+テスト設計(どのケースを検証するか・テスト名・期待値とその独立導出・E2E/手動確認に回す範囲)は設計工程の成果物なので、**design ゲートは設計とテスト戦略の節が揃ってから1回だけ回す**(`test_strategy` は must_pass のため、テスト設計前に回すと必ずFAILする)。PASSしないうちはテストコードを書かない。次のいずれかに当たる場合は design ゲートを再実行する: テスト戦略の節が無いままPASSした設計にテスト設計を足す/`test_strategy` を N/A としてPASSさせた設計にテスト設計を足す/**PASS後にテスト戦略のケースを追加・変更した**(運用ノート「PASS後のfindings対応」の再レビュー不要の例外には当たらない: 新しい判断を足す修正のため)。テストゲートは Red の失敗ログ(`red_evidence` 観点)がなければPASSさせない。
 
 ## 手順
 
@@ -106,7 +106,7 @@ metadata:
 
    loop_policy の R5 の (1) に当たる回: harm_rule の text（`_shared/review-conflict-policy.json` が無い環境では入れない）。どの観点定義でも、依頼文の最後に足す。
 
-   **写しの保存（implementation の工程）**: 呼び出し元は、implementation の審査を回すたびに、審査した対象のファイルを `.tmp/work/<課題>/gate-snapshots/implementation-<回>/`（課題の置き場が無ければ `.tmp/work/gate-snapshots/<対象の名前>/implementation-<回>/`）に写し、各ファイルの sha256 を同じ課題の審査の記録に書く。写しが無い回（この仕組みの前の回など）の次の回は、写しの行を入れず全体を見させる。
+   **写しの保存（implementation の工程）**: 呼び出し元は、implementation の審査を回すたびに、審査した対象のファイルを `.tmp/work/<課題>/gate-snapshots/implementation-<回>/`（課題の置き場が無ければ `.tmp/work/gate-snapshots/<対象の名前>/implementation-<回>/`）に写し、各ファイルの sha256 を同じ課題の審査の記録に書く。前の回の写しが無い時は、写しの行を入れず全体を見させる。
 
    写しを渡した回は、呼び出し元が結果を機械的に確かめる。findings に area が無い指摘、または area が unchanged で severity が high でも must_pass の観点でもない指摘があれば、手順どおりでない応答として、その指摘を示して同じプロンプトで 1 回だけ再起動する（再度同じなら、その指摘を new_in_unchanged に移したうえで、点はレビュアーの値のまま記録し、ずれを審査の記録に残す）。
 

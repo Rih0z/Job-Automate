@@ -35,7 +35,7 @@ dispatch 時に、括弧の箇所に対応する絶対パスを入れる。
   "frontmatter": "基準2のその他項目の結果",
   "checks": { "1": "達成 / 未達（項目と引用）", "2": "...", "3": "...", "4": "..." },
   "principle_evidence": [{"id": "公式原則 ID", "source_url": "section_url", "location": "対象ファイル:行"}],
-  "suggestions": ["具体的な修正提案（最大 3 件、優先度順）"]
+  "suggestions": ["具体的な修正提案（未達の項目ごとに 1 件、優先度順）"]
 }
 
 ## 含めないもの

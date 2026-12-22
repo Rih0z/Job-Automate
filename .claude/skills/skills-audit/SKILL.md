@@ -19,6 +19,7 @@ metadata:
 
 ## 前提
 
+- 見る範囲は skill ごとの公式準拠と一覧全体。古いモデル向けの書き方と file どうしの食い違いは、`.claude/skills/_shared/compliance-roadmap.md` の「指示の文面の点検（prompt-audit）」で見る（CR-196 の比較で、食い違いは prompt-audit の方がよく見つけた）
 - 基準は `.claude/skills/_shared/anthropic-principles/` と `.claude/skills/_shared/scripts/anthropic_catalog.py`。旧形式だけが配布された環境では `anthropic-best-practices.json` を使う
 - `.claude/agents/readonly-reviewer.md`（書き込みツールを持たない監査用 agent）があると望ましい（無くても下記 fallback で動く）
 - Agent ツールが使える環境であること
@@ -91,7 +92,7 @@ Agent ツールの設定:
 - frontmatter: 基準 2 のその他項目の結果。`OK`、または未達の項目名
 - 行数: 整数
 - 判定: GOOD / MIGRATE / IMPROVE / SPLIT のいずれか 1 つ。監査できなかった行だけは、判定の列に `監査未実施（起動失敗）` か `判定不能` と書き、description・frontmatter・行数・改善点の列は `-` にする
-- 改善点: 監査エージェントの suggestions を優先度順に最大 3 件、1 件 1 文。GOOD なら `なし`
+- 改善点: 監査エージェントの suggestions を優先度順に、1 件 1 文。GOOD なら `なし`
 - 公式根拠: 表の列にはせず、表の下に監査 JSON の `principle_evidence` を対象別に添える（下の例）
 
 記入例（架空のスキル名）:

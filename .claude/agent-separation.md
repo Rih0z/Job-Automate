@@ -18,6 +18,29 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 ---
 
+## レビューの選び方（公式と自前）
+
+公式の `/code-review` をふだんの欠陥探しに使い、自前の skill は点数・記録・門・分野の軸が要る時に使う。`/code-review` はリポジトリの直下の `REVIEW.md` を読む。読むのは作業ツリーの版でなく、origin の既定 branch を最後に fetch した時の版なので、`REVIEW.md` を変えたら push するまで効かない（https://code.claude.com/docs/en/code-review-local 、2026-12-23 に確認）。この表と起動文がここだけにある正本で、各 skill と docs/skills-index.html はここを指す。根拠と数字は `.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/`（CR-196）。
+
+公式の起動文: `/code-review medium --include-nits --include-pre-existing --max-findings all <対象>`
+
+| 場面 | 使う物 |
+|---|---|
+| コードか script を変えた。review-gate の工程の審査はしない | 公式の起動を、commit の後、push の前に 1 回。対象は `origin/main...HEAD`。push した後に見る時は `<課題の最初の commit>^..HEAD` |
+| 工程ごとに進める作業 | review-gate だけ。公式を重ねない |
+| 変更に点数と判定が要る、読む物を固定したい | `/review-changes`（利用者が起動） |
+| ディレクトリ全体の欠陥の一覧が要る | 公式の起動。対象はそのパス |
+| 全体を点数・マネタイズ・ペルソナ・UX まで見る | `/review-implementation`（利用者が起動） |
+| 運用 script に点数・性能の軸が要る、git に無い設定や手順書を見る | `/review-ops`（利用者が起動） |
+| skill を作った・変えた | review-skill（AGENTS.md の必須の手順） |
+| CLAUDE.md・規則・hook などを変えた直後 | harness-compliance-audit |
+| モデルの版を変えた、指示の file を大きく変えた、四半期の点検 | prompt-audit（`.claude/skills/_shared/compliance-roadmap.md`） |
+| 全 skill の仕分け、一覧の費用 | `/skills-audit`（利用者が起動） |
+| 変えたコードを整理して直す | `/simplify`。当てた差分を読んでから commit する |
+| 作る前に、要るかを決める。指摘で膨らむのを止める | minimal-first-development の節 A・C |
+
+2 つ以上の行に当たる時（hook や skill の script を変えた時など）は、当たる行を全部行う。公式の起動は門ではなく、点数も付かない。文書だけの変更には使わない。`/code-review ultra` は有料で cloud に送るので、利用者が自分で起動する時だけ使う。
+
 ## エージェント一覧
 
 | エージェント | 役割 | 起動方法 | コンテキスト分離 |
@@ -34,7 +57,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 ## エージェントへの入力設計（何を渡す/渡さないか・汎用原則）
 
-**このリポジトリで新しいレビューエージェントを追加する場合、以下2原則は特定のエージェント固有ではなく全エージェント共通の設計原則として適用する。**
+**このリポジトリで新しいレビューエージェントを追加する場合、以下の原則は特定のエージェント固有ではなく全エージェント共通の設計原則として適用する。**
 
 ### 原則1: 実装コンテキストの遮断
 
@@ -82,28 +105,14 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 ### 概要
 直近の変更に対して、実装の正確性とテストの網羅性を客観的に100点満点で評価する。
 
-### 分離ルール（上記2原則の review-changes への適用）
+### 分離ルール（上記の原則1・2 の review-changes への適用）
 
-- 渡すもの: `git diff`（コード差分）・変更ファイル一覧・テスト設定ファイル・`workflows/software-development/review-changes.md`（評価基準）
+- 渡すもの: `review_target_snapshot.py` で固定した差分の写し・差分の外にある既存の試験とテスト設定の写し・コミットメッセージ・`workflows/software-development/review-changes.md`（評価基準）
 - 渡さないもの: 上記「渡してはいけないもの」に同じ
 
 ### 起動手順
 
 `/review-changes` で起動する。手順の正本は `.claude/skills/review-changes/SKILL.md`（対象を `review_target_snapshot.py` で固定し、制限付きの別の `claude -p` セッションに読ませる）。ここには重ねて書かない。
-
-### 手動での分離実行
-
-自動起動ではなく手動で分離したい場合：
-
-```
-ターミナル1（実装セッション）:
-  → コードを実装する
-
-ターミナル2（レビューセッション — 別の Claude Code を起動）:
-  → workflows/software-development/review-changes.md を読み込ませる
-  → 「このプロジェクトの直近の変更をレビューしてください」と依頼
-  → レビューエージェントは git diff を自分で取得してレビューする
-```
 
 ---
 
@@ -179,7 +188,7 @@ index に別の session の stage 済みの物があり、尋ねても返事が�
 
 | 制約 | 説明 | 緩和策 |
 |------|------|--------|
-| **コンテキスト遮断はベストエフォート** | Agent ツールは別プロセスだが、完全な情報遮断を技術的に保証するものではない | 手動分離（別ターミナル）を併用することで確実性を上げる |
+| **コンテキスト遮断はベストエフォート** | Agent ツールは別プロセスだが、完全な情報遮断を技術的に保証するものではない | 固定した写しと、道具を絞った別の `claude -p` で読ませる（review-changes の手順） |
 | **静的分析のみ** | テストの実行結果（パス/フェイル）は確認できない | CI結果やテスト実行ログがあれば併せて渡す |
 | **LLMの非決定性** | 同じ入力でも毎回微妙に異なる評価になりうる | 複数回実行して傾向を確認する。スコアの±5点は誤差範囲と捉える |
 | **プロンプト依存** | レビュー品質はプロンプトの指示に依存する | 定期的にレビュー結果を人間が検証し、プロンプトを改善する |

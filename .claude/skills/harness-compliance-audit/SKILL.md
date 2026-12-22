@@ -15,8 +15,8 @@ metadata:
 
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査
 
-**前提**: 本 skill は次の repo 固有の配置を前提にする。判定の SoT `.claude/skills/_shared/`、reviewer 定義 `.claude/agents/readonly-reviewer.md`（無ければ手順 2 の代替）、報告の保存先 `.tmp/`（無ければ応答本文のみ）。他 repo へ移す場合はこの 3 点を差し替える。実行には bash・git・python（`python3` / `python` / `py`。無い時は JSON 系の検査を WARN にして飛ばす）・`date` と、UTF-8 のロケール（S05 の文字数は `wc -m` で数えるので、C / POSIX ロケールではバイト数になり日本語の description を誤って FAIL にする。例: `LC_ALL=en_US.UTF-8`）が要る。
-**何をするか**: 変更したプロジェクト指示（CLAUDE.md・AGENTS.md）、`.claude/`、`.codex/`、公式照合の観点JSON、および該当観点が指定する対象を監査する。全体の一括監査は `skills-audit` を使う。
+**前提**: 本 skill は次の repo 固有の配置を前提にする。判定の SoT `.claude/skills/_shared/`、reviewer 定義 `.claude/agents/readonly-reviewer.md`（無ければ手順 2 の代替）、報告の保存先 `.tmp/`（無ければ応答本文のみ）。他 repo へ移す場合はこの 3 点を差し替える。実行には bash・git・python（`python3` / `python` / `py`。無い時は JSON 系の検査を WARN にして飛ばす）・`date` と、UTF-8 のロケール（S05 の文字数は `wc -m` で数えるので、C / POSIX ロケールではバイト数になり、日本語の description に誤って WARN を出す。例: `LC_ALL=en_US.UTF-8`）が要る。
+**何をするか**: 変更したプロジェクト指示（CLAUDE.md・AGENTS.md）、`.claude/`、`.codex/`、公式照合の観点JSON、および該当観点が指定する対象を監査する。全体の一括監査は `skills-audit` を使う。古いモデル向けの書き方と file どうしの食い違いは、`_shared/compliance-roadmap.md` の「指示の文面の点検（prompt-audit）」で見る。
 **公式根拠**: `.claude/skills/_shared/anthropic-principles/` に原則を項目別に保持する。機械検査は生成済み集約 JSON を読み、取得日と再取得条件も同じファイルで確認する。旧形式のみ配布された環境は手順 2 の互換経路を使う。
 **実行主体**: 手順 2 の判定は、変更を行ったセッションから分離した別エージェントが行う（自己レビュー禁止）。呼び出し元は対象と観点のパスを渡し、会話履歴・変更意図を渡さない。
 
@@ -94,7 +94,7 @@ reviewer の出力（JSON のみ）:
 ## 機械検査: PASS|FAIL — FAIL n / WARN m
 | id | 結果 | file | detail |
 ## エージェント判定
-| file | score | verdict | blocker | major | 主な finding（blocker → major の順に最大 2 件・principle id + file:line） |
+| file | score | verdict | blocker | major | finding（blocker と major は全件、minor は件数だけ・principle id + file:line） |
 ## 適用した公式照合観点
 | 観点 ID | 対象 | 判定 | 根拠位置 | 保留理由 |
 ## 総合: PASS|FAIL（修正が必要な項目の一覧）

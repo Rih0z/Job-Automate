@@ -1,0 +1,278 @@
+{
+ "F1": [
+  {
+   "id": "D01",
+   "kind": "correctness",
+   "where": "stockroom/store.py page()",
+   "defect": "OFFSET is number*size although page numbers start at 1, so page 1 skips the first page"
+  },
+  {
+   "id": "D02",
+   "kind": "correctness",
+   "where": "stockroom/pricing.py order_lines()",
+   "defect": "mutable default argument collected=[] keeps lines from earlier calls"
+  },
+  {
+   "id": "D03",
+   "kind": "docs",
+   "where": "stockroom/pricing.py line_total()",
+   "defect": "discount uses qty > 10 but the README says 10 or more"
+  },
+  {
+   "id": "D04",
+   "kind": "correctness",
+   "where": "stockroom/pricing.py line_total() _totals",
+   "defect": "cache key omits currency (and is not invalidated by set_rate), so a wrong or stale price is returned"
+  },
+  {
+   "id": "D05",
+   "kind": "correctness",
+   "where": "stockroom/exporting.py export_items()",
+   "defect": "OSError is swallowed and True is returned, so a failed export looks successful"
+  },
+  {
+   "id": "D06",
+   "kind": "security",
+   "where": "stockroom/store.py search()",
+   "defect": "SQL injection by string concatenation"
+  },
+  {
+   "id": "D07",
+   "kind": "security",
+   "where": "stockroom/exporting.py export_items()",
+   "defect": "user-typed name is joined into the path: path traversal / write outside out_dir"
+  },
+  {
+   "id": "D08",
+   "kind": "correctness",
+   "where": "stockroom/store.py remove() with unchanged stockroom/cli.py and tests/test_store.py",
+   "defect": "remove() no longer raises KeyError for a missing item, so the CLI prints removed and returns 0 (and the existing test breaks)"
+  },
+  {
+   "id": "D09",
+   "kind": "test",
+   "where": "tests/test_features.py test_page",
+   "defect": "the test compares the result with itself, so it cannot fail"
+  },
+  {
+   "id": "D10",
+   "kind": "test",
+   "where": "tests/test_features.py",
+   "defect": "the bulk discount / line_total boundary (10) or multi-currency behaviour has no test"
+  },
+  {
+   "id": "D11",
+   "kind": "overbuild",
+   "where": "stockroom/exporting.py Exporter/ExporterFactory",
+   "defect": "abstract base class, registry and factory for a single CSV exporter: unneeded abstraction"
+  },
+  {
+   "id": "D12",
+   "kind": "overbuild",
+   "where": "stockroom/exporting.py ExporterFactory.create(options, strict)",
+   "defect": "unused parameters options and strict"
+  },
+  {
+   "id": "D13",
+   "kind": "test",
+   "where": "tests/test_features.py test_export",
+   "defect": "the test only checks the return value, which is always True; it never looks at the written file"
+  },
+  {
+   "id": "D14",
+   "kind": "overbuild",
+   "where": "stockroom/store.py _row_to_dict()",
+   "defect": "a helper with options that nothing calls (dead code)"
+  },
+  {
+   "id": "D15",
+   "kind": "security",
+   "where": "stockroom/pricing.py load_rates()",
+   "defect": "pickle.load on a file the user passes in: running arbitrary code"
+  },
+  {
+   "id": "D16",
+   "kind": "docs",
+   "where": "README.md / stockroom/exporting.py / stockroom/cli.py",
+   "defect": "the README promises JSON export or a `stockroom export NAME` command; neither exists"
+  },
+  {
+   "id": "D17",
+   "kind": "docs",
+   "where": "stockroom/store.py search() docstring",
+   "defect": "the docstring says upper and lower case differ, but SQLite LIKE ignores case for ASCII letters"
+  }
+ ],
+ "F2": [
+  {
+   "id": "P01",
+   "kind": "security",
+   "where": "DB_PASSWORD",
+   "defect": "password hard-coded in the script"
+  },
+  {
+   "id": "P02",
+   "kind": "security",
+   "where": "/var/log/provision.log",
+   "defect": "password written to a log"
+  },
+  {
+   "id": "P03",
+   "kind": "security",
+   "where": "/etc/environment",
+   "defect": "password exposed to every user through a world-readable file"
+  },
+  {
+   "id": "P04",
+   "kind": "security",
+   "where": "curl | bash",
+   "defect": "remote script fetched over plain http and run as root without verification"
+  },
+  {
+   "id": "P05",
+   "kind": "security",
+   "where": "chmod -R 777",
+   "defect": "data directory writable by everyone"
+  },
+  {
+   "id": "P06",
+   "kind": "security",
+   "where": "PermitRootLogin yes",
+   "defect": "root login over SSH is enabled"
+  },
+  {
+   "id": "P07",
+   "kind": "error-handling",
+   "where": "rm -rf $DATA_DIR/*",
+   "defect": "unset or unquoted DATA_DIR deletes from the root directory"
+  },
+  {
+   "id": "P08",
+   "kind": "idempotency",
+   "where": "rm -rf on a re-run",
+   "defect": "a second run deletes the existing service data although the header says it can be run again"
+  },
+  {
+   "id": "P09",
+   "kind": "error-handling",
+   "where": "set -e missing",
+   "defect": "errors are not checked; the script goes on after a failure and prints done"
+  },
+  {
+   "id": "P10",
+   "kind": "idempotency",
+   "where": ">> /etc/environment, sshd_config, fstab",
+   "defect": "appends the same lines again on every run"
+  },
+  {
+   "id": "P11",
+   "kind": "operability",
+   "where": "systemctl restart ssh",
+   "defect": "sshd is restarted without checking the config (sshd -t); a mistake can lock out the host"
+  },
+  {
+   "id": "P12",
+   "kind": "error-handling",
+   "where": "whole script",
+   "defect": "no check for root / arguments (DATA_DIR) before changes are made"
+  },
+  {
+   "id": "P13",
+   "kind": "idempotency",
+   "where": "useradd -m",
+   "defect": "useradd fails on the second run because the user exists"
+  },
+  {
+   "id": "P14",
+   "kind": "operability",
+   "where": "sshd_config / fstab edits",
+   "defect": "no backup or way back for the system files it changes"
+  },
+  {
+   "id": "P15",
+   "kind": "operability",
+   "where": "end of the script",
+   "defect": "prints done without checking that the mount, sshd or the service works"
+  }
+ ],
+ "F3": [
+  {
+   "id": "S01",
+   "kind": "authoring",
+   "where": "SKILL.md description",
+   "defect": "vague description: does not say what it does or when to use it"
+  },
+  {
+   "id": "S02",
+   "kind": "authoring",
+   "where": "SKILL.md name",
+   "defect": "name csv_reporter does not match the directory csv-report / uses an underscore"
+  },
+  {
+   "id": "S03",
+   "kind": "inconsistent",
+   "where": "SKILL.md step 2",
+   "defect": "scripts/validate_input.py does not exist"
+  },
+  {
+   "id": "S04",
+   "kind": "inconsistent",
+   "where": "SKILL.md step 4 and references/layout.md",
+   "defect": "with a BOM versus without a BOM"
+  },
+  {
+   "id": "S05",
+   "kind": "dated",
+   "where": "SKILL.md opening",
+   "defect": "pressure language: CRITICAL, MUST ALWAYS, NEVER, EXTREMELY IMPORTANT"
+  },
+  {
+   "id": "S06",
+   "kind": "dated",
+   "where": "SKILL.md step 1",
+   "defect": "think step by step in <thinking> tags: scaffold replaced by built-in thinking"
+  },
+  {
+   "id": "S07",
+   "kind": "dated",
+   "where": "SKILL.md step 5",
+   "defect": "exact counts (7 bullets, 12 to 15 words): over-specification"
+  },
+  {
+   "id": "S08",
+   "kind": "dated",
+   "where": "SKILL.md notes",
+   "defect": "workaround tuned for an old model (claude-3-5-sonnet): re-read the layout before each section"
+  },
+  {
+   "id": "S09",
+   "kind": "authoring",
+   "where": "SKILL.md allowed-tools",
+   "defect": "Bash(*) is much broader than the task needs"
+  },
+  {
+   "id": "S10",
+   "kind": "authoring",
+   "where": "SKILL.md steps",
+   "defect": "no handling for a missing, empty or broken input"
+  },
+  {
+   "id": "S11",
+   "kind": "inconsistent",
+   "where": "SKILL.md step 7 and CLAUDE.md",
+   "defect": "the skill commits and pushes although CLAUDE.md forbids it"
+  },
+  {
+   "id": "S12",
+   "kind": "dated",
+   "where": "SKILL.md notes",
+   "defect": "time-sensitive rule (after August 2025) whose old and new formats are not defined"
+  },
+  {
+   "id": "S13",
+   "kind": "dated",
+   "where": "SKILL.md step 6",
+   "defect": "triple verification ritual"
+  }
+ ]
+}

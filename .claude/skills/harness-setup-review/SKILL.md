@@ -1,6 +1,6 @@
 ---
 name: harness-setup-review
-description: "別プロジェクトへの harness セットアップ（agent-harness-bootstrap Step 0〜8）の完了後に、ユーザーが選択した全観点が対象の CLAUDE.md / rules / skills に反映されているか（抜けゼロ）と、非選択の著者嗜好が混入していないか（混入ゼロ）を検査する。機械検査（provenance-check.sh --target）と別エージェントの突合レビュー（criteria/porting-reconciliation.json）の両方が PASS するまで setup を完了扱いにしない（Stop hook が検証前の終了を block する）。対象に既存の skills があれば skills-audit で Anthropic 公式ベストプラクティス準拠も監査する。Use when the user asks to 'セットアップ結果をレビューして', 'harness-setup-review', '移植の抜けと混入を確認して', or immediately after agent-harness-bootstrap finishes generating for a target other than this repository."
+description: "別プロジェクトへの harness セットアップ（agent-harness-bootstrap Step 0〜8）の完了後に、ユーザーが選択した全観点が対象の CLAUDE.md / rules / skills に反映されているか（抜けゼロ）と、非選択の著者嗜好が混入していないか（混入ゼロ）を検査する。機械検査（provenance-check.sh --target）と別エージェントの突合レビュー（criteria/porting-reconciliation.json）の両方が PASS するまで setup を完了扱いにしない（Stop hook が検証前の終了を block する）。対象に既存の skills があれば、利用者が /skills-audit で得た判定を報告に添える（合否には数えない）。Use when the user asks to 'セットアップ結果をレビューして', 'harness-setup-review', '移植の抜けと混入を確認して', or immediately after agent-harness-bootstrap finishes generating for a target other than this repository."
 allowed-tools: Read Bash Agent Glob Grep
 argument-hint: "[対象プロジェクトの絶対パス]（省略時は進行中 setup の state から取得）"
 metadata:
@@ -38,7 +38,7 @@ state 更新、clear、起票は、利用者が明示的に開始したセット
    項目別カタログがある場合は4点に加え、観点で扱う CLAUDE.md と rules の原則ファイルを渡す。移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind claude-md` を実行し、rules を選択した移植では `--kind rules` も実行する。解決に失敗したら合否判定を保留する。レビュアーは公式根拠を使った判定に原則 ID・節 URL・対象行を添える。
 
    旧集約形式だけの移植元では集約ファイルの絶対パスを渡し、参照した原則 ID と出典 URL を明記させる。レビュアーには下の JSON 形式を指定する。手順 1 の結果は渡さない。
-3. **既存 skills の監査**: 選択記録と台帳の `skills[]` から、setup でコピーしたものを除く既存スキル名を報告する。利用者が各対象の `/skills-audit スキル名` を明示起動して結果を渡した場合、tier を最終報告に添える。結果を受け取るまでは未実施とし、setup の合否は手順1と2で決める。
+3. **既存 skills の監査**: 選択記録と台帳の `skills[]` から、setup でコピーしたものを除く既存スキル名を報告する。利用者が `/skills-audit target=<対象の絶対パス> スキル名` を明示起動して結果を渡した場合、tier を最終報告に添える。結果を受け取るまでは未実施とし、setup の合否は手順1と2で決める。
 4. **判定と state 更新**:
 
    ```bash

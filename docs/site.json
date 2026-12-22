@@ -144,6 +144,8 @@
     {"prefix": "../AGENTS.md", "reason": "エージェント向けの共通の決まり（入口の「エージェント向けの文書」に置く）"},
     {"prefix": "../workflows/README.md", "reason": "エージェント向けのワークフローの一覧（入口の「エージェント向けの文書」に置く）"},
     {"prefix": "../issue/README.md", "reason": "エージェント向けの課題の票の決まり（入口の「エージェント向けの文書」に置く）"},
+    {"prefix": "../REVIEW.md", "reason": "公式の /code-review が読むエージェント向けの指示"},
+    {"prefix": "../.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/", "reason": "比較の数字とやり直し方の記録（エージェント向け）。結論は skills-index と agent-separation.md に書く"},
     {"prefix": "../README.md", "reason": "GitHub の入口として md のまま置く決まり（KH-0022）。docs からは戻り先としてだけ指す"}
   ]
 }

@@ -55,6 +55,7 @@ Agent ツールの設定:
 - criterion の得点 = weight ×（満たす 1・一部 0.5・満たさない 0 の平均。該当なしは母数から除く）
 - 該当なしにできるのは次の 2 つだけ。どちらも理由を書く: (1) その check の前提が設計の範囲に無い（例: ツール連携をしないボットの tools.*）、(2) provenance が practice の check を、設計書が理由を書いたうえで採らないと決めている（理由の妥当性は任意の提案として扱う）。official / official-derived の check を採らないのは「満たさない」
 - criterion 内の check がすべて該当なしなら、その criterion は採点から外し、合計は残りの weight の合計を 100 に換算する（must_pass の criterion が外れた場合は、その criterion を合格として扱わず、判定欄に「未判定（該当なし）」と理由を書く。他の must_pass と合計が基準を満たしても PASS と断定せず、pass_rule の must_pass_all を満たしたとは言わない。全 criterion が該当なしなら採点不能として判定を出さない）
+- 判定は自分で行い、得点・合計・100 への換算は Bash で計算して、式と結果を載せる（Bash が使えなければ、check ごとの判定と式を書く）
 - must_pass の criterion に「満たさない」が 1 つでもあれば、その criterion は不合格
 - 判定: must_pass の criterion がすべて合格、かつ合計が pass_rule.min_score 以上なら PASS
 - 指摘には check の id を付ける。provenance が practice の check への指摘は「公式根拠なし（運用慣行）」と明記し、official / official-derived と区別する

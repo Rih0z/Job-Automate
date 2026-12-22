@@ -6,14 +6,14 @@ description: |
   workflows/ops-management/server/*.md 系プロンプトの成果物) を、セキュリティ・冪等性/再現性・
   エラーハンドリング/ロバスト性・運用性/保守性・パフォーマンス/スケーラビリティ の5軸・100点満点で、
   別エージェントに客観評価させる（この session では採点しない）。
-  使わない場面: 運用スクリプトを新規に作る・直す (server-init / server-automation /
+  使わない場面: 点数の要らない欠陥探し (/code-review)、運用スクリプトを新規に作る・直す (server-init / server-automation /
   server-windows-standard)、直近の変更差分のレビュー (review-changes)、アプリ実装の総合評価 (review-implementation)。
 disable-model-invocation: true
 allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象スクリプト/設定ファイルのパス]"
 metadata:
   provenance: domain-prompt
-  version: "1.2"
+  version: "1.3"
 ---
 
 # 運用スクリプト・サーバー設定 品質レビュー（エージェント分離実行）
@@ -30,9 +30,14 @@ metadata:
 > **目的**: 「セキュリティ」「冪等性・再現性」「エラーハンドリング・ロバスト性」「運用性・保守性」
 > 「パフォーマンス・スケーラビリティ」の5軸でサーバー運用成果物を100点満点で評価する。
 
+## 公式の `/code-review` との使い分け
+
+- この skill を使う: 5 軸の点数と判定が要る時、性能・スケーラビリティを見たい時、git の差分になっていない設定や手順書を見る時。
+- `/code-review` を使う: script の欠陥の一覧だけが要る時。リポジトリの直下の `REVIEW.md` が無い環境では、元に戻す手順や終わりの確かめを見落としやすい（CR-196 の比較）。使い分けの全体と起動文は `.claude/agent-separation.md` の「レビューの選び方」が正本。
+
 ## 前提と環境依存
 
-- この repo 固有のパス: `workflows/ops-management/`、`.claude/skills/_shared/review-rubrics.yaml`、`.claude/agents/readonly-reviewer.md`、`server-*` skill。無い環境では、rubrics はステップ2 の代替（判定帯の明記）、エージェントは `general-purpose` で代替し、SKILL.md と `references/` だけで動かす。
+- この repo 固有のパス: `workflows/ops-management/`、`.claude/skills/_shared/review-rubrics.yaml`、`.claude/agents/readonly-reviewer.md`、`.claude/agent-separation.md`（使い分けの正本。無い環境では上の節の 2 行だけで選ぶ）、`server-*` skill。無い環境では、rubrics はステップ2 の代替（判定帯の明記）、エージェントは `general-purpose` で代替し、SKILL.md と `references/` だけで動かす。
 - 必要なツール: Read / Glob / Grep（収集）、Agent（レビュー起動）。対象ファイルの編集・スクリプトの実行はしない。
 - 観点は Linux（bash）の例が中心。Windows 等が対象のときは `references/rubric.md` の「6. OS 別の読み替え」を使う。
 
@@ -156,5 +161,6 @@ skill ありと無し（同じ対象を依頼文だけで頼む）を比べる�
 
 ## 更新履歴
 
+- 1.3: 公式の `/code-review` との使い分けを足した（CR-196）。
 - 1.2: description をトリガー文言なしの手動専用の説明にし、起動方法・評価シナリオを追記。採点の正本を references/ と明記。rubrics 無しのフォールバックをステップ2 へ移動。「使用した skill」欄の呼び方を統一。
 - 1.1: 5軸のチェック項目・出力テンプレートを `references/` に分離。ステップ1 の確認項目から「目的」を外し、前提・環境依存と OS 別の読み替えを追加。

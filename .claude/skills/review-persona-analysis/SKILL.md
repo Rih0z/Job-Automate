@@ -123,7 +123,7 @@ Agent ツールの設定:
 
 ## 出典・関連 Skill
 
-原文: `workflows/software-development/design/review-persona.md`（採点の正本はこの skill の `references/rubric.md`）。レビュー対象の作成元: `customer-persona-design`。エージェント分離レビューの構造は `/review-changes` コマンドに準拠。
+原文: `workflows/software-development/design/review-persona.md`（採点の正本はこの skill の `references/rubric.md`）。レビュー対象の作成元: `customer-persona-design`。
 
 ## 更新履歴
 

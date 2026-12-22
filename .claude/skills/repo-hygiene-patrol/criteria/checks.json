@@ -12,7 +12,7 @@
     {
       "id": "os_artifacts",
       "name": "OS由来のゴミファイル",
-      "command": "find . -iname \"nul\" -not -path \"*/node_modules/*\" -not -path \"*/.git/*\"; find . -maxdepth 1 -name \"C:*\"; find . -name \".DS_Store\" -not -path \"*/node_modules/*\" -not -path \"*/.git/*\"",
+      "command": "find . -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" \\( -iname \"nul\" -o -name \".DS_Store\" -o \\( -path \"./C:*\" ! -path \"./*/*\" \\) \\)",
       "severity": "HIGH",
       "rationale": ".DS_Store は .gitignore への追記も併せて提案する。ルート直下の `C:*` は Windows パスが誤ってディレクトリ名になった残骸の検出用。find は検査が走れば終了コード 0 で、ヒット無しは出力が空"
     },
