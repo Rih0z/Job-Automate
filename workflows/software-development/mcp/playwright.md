@@ -244,4 +244,3 @@ console.log('Response time:', responseTime);
 - エラーハンドリングとパフォーマンスは品質の要、手を抜かない
 - スクリーンショットは「問題発生時の証拠」として必ず残す
 - テスト結果は「次の開発」に活かせる形で残す
-- Ultrathink. Don't hold back. give it your all！

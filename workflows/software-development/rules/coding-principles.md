@@ -272,8 +272,6 @@ ai_coding_principles:
 
   mindset:
     philosophy:
-      - "Ultrathink - 深く考え抜く"
-      - "Don't hold back. Give it your all! - 全力で取り組む"
       - "継続的改善の実践"
       - "コードレビューの徹底"
 
@@ -505,8 +503,6 @@ related_sections: [bug_tracking, testing_standards, file_structure.temporary_fil
 - **エージェント**: CrewAI / AutoGen
 - **ベクトルDB**: Chroma (開発) / Pinecone (本番)
 
----
-*Ultrathink. Don't hold back. Give it your all!*
 
 ---
 

@@ -77,5 +77,4 @@ frontmatter に `paths:` の無い rules（`meta.md` / `code-quality.md` / `test
 
 ---
 *[行数] 行 / [KB] KB*
-*[Optional: チーム鼓舞 1 行 — 例: "Ultrathink. Don't hold back. Give it your all!"]*
 ````

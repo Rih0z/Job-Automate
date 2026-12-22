@@ -302,7 +302,7 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 | 実装コード | プロジェクト規約 + テスト戦略 | コード変更レビュー用コマンド |
 | 提案書・docs | プロジェクト個別の評価基準（`docs/review-*.md`） | 該当 review プロンプト |
 
-**IMPORTANT** — skills 更新時のレビュー要件:
+skills 更新時のレビュー要件:
 - skills（`.claude/skills/`、`~/.claude/skills/`、`.claude/commands/` 含む）を新規作成または更新したら、別エージェントに skill レビュー用の skill / コマンドでレビューを依頼する
 - レビュアは公式 Skills 作成ガイド（[skills](https://code.claude.com/docs/en/skills)）を WebFetch で取得して判定する（記憶ベースで判定しない）。構造・トリガー設計・命令品質・出力設計・実用性の 5 軸で 100 点満点採点
 - 90 点以上で合格。不合格の後は上の「進まない時」の項に従う（review-cycle-parameters を選ばない時は、この 2 文を削り「不合格なら修正して再レビュー」に置き換える）

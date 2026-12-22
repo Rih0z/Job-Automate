@@ -4,11 +4,11 @@
 
 | 構成要素 | 内容 |
 |---|---|
-| `README.md` | そのワークフローの目的・使用プロンプトの順序（作成→レビュー）・関連する `.claude/skills` / `.claude/commands` |
+| `README.md` | そのワークフローの目的・使用プロンプトの順序（作成→レビュー）・関連する `.claude/skills` |
 | 作成プロンプト | ゴール・制約・品質基準のみを簡潔に示す `.md`（詳細手順はAIに委ねる設計思想。詳しくは[ルートREADME](../README.md#このプロンプト集の設計思想)） |
 | レビュープロンプト | 利用者の実力・チームのノウハウ・失敗経験を凝縮した評価基準（`review-*.md`） |
 
-Claude Code から自動検出される実行可能な Skills（`.claude/skills/`）・Commands（`.claude/commands/`）はリポジトリ直下に置き、各ワークフローの `README.md` からリンクする（Claude Code は `<repo>/.claude/` 配下のみを自動検出するため、ワークフロー配下には置かない）。
+Claude Code から自動検出される実行可能な Skills（`.claude/skills/`）はリポジトリ直下に置き、各ワークフローの `README.md` からリンクする（Claude Code は `<repo>/.claude/` 配下のみを自動検出するため、ワークフロー配下には置かない）。
 
 ## 一覧
 
@@ -28,7 +28,7 @@ Claude Code から自動検出される実行可能な Skills（`.claude/skills/
 3. 対応するレビュープロンプト（`review-*.md`）をペアで作成する
 4. `workflows/<workflow-name>/README.md` に目的・使用順序・関連skills/commandsを書く
 5. 本ファイル（`workflows/README.md`）の一覧表と、ルート [README.md](../README.md) に追記する（追記漏れは `.claude/skills/workflow-coverage-and-structure/SKILL.md` で機械検査できる）
-6. 汎用的に自動判定・自動レビューさせたい場合のみ、リポジトリ直下 `.claude/skills/` or `.claude/commands/` に対応する Skill/Command を追加する（[software-development/README.md](software-development/README.md#claude-code-harness-構築claudeskills) 参照）
+6. 汎用的に自動判定・自動レビューさせたい場合のみ、リポジトリ直下 `.claude/skills/` に対応する Skill を追加する（[software-development/README.md](software-development/README.md#claude-code-harness-構築claudeskills) 参照）
 
 ---
 

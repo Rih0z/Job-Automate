@@ -1,9 +1,9 @@
 ---
 name: skill-authoring-guide
-description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing, structuring, and testing SKILL.md files and Claude Code slash commands: folder structure, YAML frontmatter rules, progressive disclosure, instruction-quality patterns, and a pre-publish checklist. Use when the user asks to 'Skillを作りたい', 'SKILL.mdの書き方を教えて', 'スキル作成のベストプラクティスを確認して', 'descriptionの書き方', 'frontmatterに何を書く？', 'スキルを新規設計したい', or is the evaluation basis for /review-skill. Not for: auditing a just-edited skill against official practices (use harness-compliance-audit), scoring a skill or command after an update (use /review-skill), or whole skill-system audits (use skills-audit); this guide is a reference to consult while writing, not an executor."
+description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing, structuring, and testing SKILL.md files and Claude Code slash commands: folder structure, YAML frontmatter rules, progressive disclosure, instruction-quality patterns, and a pre-publish checklist. Use when the user asks to 'Skillを作りたい', 'SKILL.mdの書き方を教えて', 'スキル作成のベストプラクティスを確認して', 'descriptionの書き方', 'frontmatterに何を書く？', 'スキルを新規設計したい'. Not for: auditing a just-edited skill against official practices (use harness-compliance-audit), scoring a skill or command after an update (use /review-skill), or whole skill-system audits (use skills-audit); this guide is a reference to consult while writing, not an executor."
 metadata:
   provenance: official-derived
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Claude Skills 作成マニュアル
@@ -11,7 +11,7 @@ metadata:
 > **出典**: Anthropic "The Complete Guide to Building Skills for Claude" (PDF)
 > **構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/` にある。説明する機能に対応する項目の現行記述、適用先、規範性、公式節を確認する。索引の `legacy.refetch_when` に該当したら公式文書を照合し、差分と原則 ID を報告する。
 > **目次**: 1 基本構造 / 2 Progressive Disclosure / 3 YAML フロントマター / 4 命令の書き方 / 5 詳細リファレンス（references/） / 6 Claude Code での扱い / 困ったとき / 出典・関連
-> **用途**: Skills の設計・作成・テスト・配布のリファレンス。`/review-skill` の評価基準として参照する。
+> **用途**: Skills の設計・作成・テスト・配布のリファレンス。`/review-skill` の採点基準は `.claude/skills/review-skill/criteria/skill-quality.json` で、この guide ではない。
 
 > **この guide の使い方と出力**: 質問への回答の形式は「回答テンプレートと完了条件」の 4 見出し固定が唯一の指定。新規 skill の設計相談だけは、4 見出しの代わりに `## 4` の推奨構造に沿った SKILL.md の骨子を示す。
 > **行動原則**: 公式原則の出典 (本文または構造化データ) に無いことを「公式の決まり」として断定しない。分からない点は `refetch_when` に従って公式 docs を確認する。他の skill や設定ファイルは、依頼されない限り編集しない。
@@ -224,7 +224,7 @@ Solution: [How to fix]
 Make sure to validate things properly
 
 # 良い
-CRITICAL: Before calling create_project, verify:
+Before calling create_project, verify:
 - Project name is non-empty
 - At least one team member assigned
 - Start date is not in the past
@@ -258,7 +258,7 @@ Claude Code では custom commands は skills に統合されている。`.claud
 | フロントマターのエラーになる | description に `<` `>` や YAML 的に危険な記号 (コロン等) を含む | 山括弧を外し、複数行は block scalar か引用符で囲む |
 | 発火しない / 発火しすぎる | description のトリガー不足または広すぎる | references/testing-and-checklist.md の反復の表に従い、フレーズ追加またはネガティブトリガー追加 |
 | 構造化データと本文が食い違う | 本文が古い | 項目別カタログの現行記述と公式節を確認し、本文を直す |
-| 参照パス (`_shared/...` 等) が無い | 他プロジェクトにコピーした | 上記「他プロジェクトで使う場合」のとおり公式 docs で読み替える |
+| 参照パス (`_shared/...` 等) が無い | 他プロジェクトにコピーした | 上の「前提と代替」のとおり公式 docs で読み替える |
 
 ---
 
@@ -272,11 +272,12 @@ Claude Code では custom commands は skills に統合されている。`.claud
 
 ## 出典・関連
 
-原文: `workflows/software-development/skills-building-guide.md`。`.claude/skills/review-skill/SKILL.md`（`/review-skill`）の評価基準本体としても参照される。本リポジトリの `.claude/skills/skills-audit/SKILL.md` と役割が近接するため、重複が疑われる場合はメンテナンスIssueで整理すること。
+原文: `workflows/software-development/skills-building-guide.md`。本リポジトリの `.claude/skills/skills-audit/SKILL.md` と役割が近接するため、重複が疑われる場合はメンテナンスIssueで整理すること。
 
 ---
 
 ## 更新履歴
 
-- 1.0（現行）: SKILL.md 本文（1 基本構造〜6 Claude Code での扱い、困ったとき）と references/ 3 ファイル（instruction-design.md / use-case-patterns.md / testing-and-checklist.md）で構成。回答は 4 見出し固定のテンプレートで返す。
+- 1.1（2026-12-22、現行）: `/review-skill` の評価基準だという記述を、実際の採点基準（skill-quality.json）に合わせて直した。良い例から強調語（CRITICAL）を外し、参照先の節名のずれを直した。
+- 1.0: SKILL.md 本文（1 基本構造〜6 Claude Code での扱い、困ったとき）と references/ 3 ファイル（instruction-design.md / use-case-patterns.md / testing-and-checklist.md）で構成。回答は 4 見出し固定のテンプレートで返す。
 - 2026-10-30: 回答テンプレート・完了条件・採点目安・使用例・前提と代替の表を追加（version は据え置き）

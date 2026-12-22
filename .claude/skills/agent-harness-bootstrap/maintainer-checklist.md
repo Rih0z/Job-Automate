@@ -44,6 +44,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-22 (1.8.42): template.md の末尾の任意の行（古いモデル向けの急かす語の例）を消し、operational-knowhow.md の skills 更新時のレビュー要件の見出しから強調語を外した（CR-194 の prompt-audit。前者は CR-192 の (6) に当たる）。移植済みの対象では、対象の CLAUDE.md の末尾に同じ行があれば消してよい
 - 2026-12-19 (1.8.41): 由来台帳の要素 doc-hygiene の summary と history に、H-6 が課題の進み具合の欄（note の block）だけの違いを「直した」と数えないことと、H-5c が対応表の重なったキーを止めることを足した（CR-187 段 B の B5a）。hooks-reference.md と target_contract は変えない。
 - 2026-12-18 (1.8.40): `pre-git-ledger-gate.sh` が、長期計画の形の検査（`file_issue.py check --staged`）も呼ぶようにした（CR-187 段 B の B4）。`.claude/request-intake.json` のある repo（移植元）だけで動き、移植先で変わるのは 2 点: 検査 1 つの待ち時間の既定が 20 秒から 15 秒になる。commit を見つける照合が、オプションを多く並べたコマンドでも遅くならない（前は時間切れで検査なしに通った。どの書き方を commit と読むかは変わらない）。hooks-reference.md・step8-step9-output-and-verify.md・由来台帳の request-intake を合わせた。
 - 2026-12-18 (1.8.39): 由来台帳の要素 doc-hygiene に、doc_hygiene.py の検査 H-6（対応表で reflected の実装を直したのに、反映先の docs を直さず、新しい verified も書かない変更を止める）を足した（CR-187 段 B の B2）。summary・note・history を直した。対応表と同じく、鍵 coverage_config がある時だけ動く。target_contract は変えない。

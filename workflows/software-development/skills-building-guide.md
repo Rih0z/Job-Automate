@@ -151,7 +151,7 @@ Solution: [How to fix]
 Make sure to validate things properly
 
 # 良い
-CRITICAL: Before calling create_project, verify:
+Before calling create_project, verify:
 - Project name is non-empty
 - At least one team member assigned
 - Start date is not in the past
