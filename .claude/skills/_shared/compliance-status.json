@@ -4544,7 +4544,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 8,
-      "note": "2026-12-11 起票（session 88e25b46。CR-160 を閉じる時に残った major の受け皿）。 2026-12-14（棚卸し、session ab5e813d）: 長期計画の 122 位（工程 6）から工程 1 の CR-91 の直後へ上げた。順位の決め方 1（公開リポジトリへの漏れを先に塞ぐ）に当たる。CR-91 の直後に置くのは、CR-118・CR-91 と同じく git の hook を足す課題で、続けて行うため（決め方 5 と同じ考え）。工程 1 の次へ進む条件にこの hook の試験を足した。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。"
+      "note": "2026-12-11 起票（session 88e25b46。CR-160 を閉じる時に残った major の受け皿）。 2026-12-14（棚卸し、session ab5e813d）: 長期計画の 122 位（工程 6）から工程 1 の CR-91 の直後へ上げた。順位の決め方 1（公開リポジトリへの漏れを先に塞ぐ）に当たる。CR-91 の直後に置くのは、CR-118・CR-91 と同じく git の hook を足す課題で、続けて行うため（決め方 5 と同じ考え）。工程 1 の次へ進む条件にこの hook の試験を足した。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。 2026-12-23 着手（session 4a5eb930）。計画と設計・試験の設計は .tmp/work/CR-168/plan.md（git の管理外）。次の一手: 計画の審査（review-gate の harness-plan と design〈local-cli〉）を PASS させ、計画の 6 節の順（試験の Red → test の審査 → 実装 → implementation の審査 → 決まりと説明の変更）で進める。"
     },
     {
       "id": "CR-169",
