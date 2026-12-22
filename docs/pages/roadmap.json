@@ -270,7 +270,7 @@
               "<code>P3</code>",
               "1",
               "<code>rules</code>",
-              "未着手",
+              "進行中",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-160</code>"
@@ -2214,6 +2214,30 @@
             {
               "type": "p",
               "html": "skill のレビューの gate を担当分の skill に絞る（<code>CR-84</code> を統合）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-168",
+      "label": "CR-168",
+      "sections": [
+        {
+          "id": "issue-cr-168-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-23"
+            },
+            {
+              "type": "p",
+              "html": "commit の作者に会社のアドレスを使わない決まりを、commit の前に確かめて止める hook にする"
             }
           ]
         }
