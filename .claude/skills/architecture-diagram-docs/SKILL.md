@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.12.0"
+  version: "2.13.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -18,9 +18,10 @@ metadata:
 - 検査 script は Python 3.8 以上の標準ライブラリだけで動く。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
 - 読み手テストの記録（E10）の置き場の決まりがある repo は、skill フォルダの直下に `diagram-check.json` を置く（形は「設定」の節）。無ければ、git で追跡された file ならどこに置いてもよい。
 - 手順 8-3 の読み手テストには Claude Code の `claude -p` を使う（Agent ツールの subagent はリポジトリの CLAUDE.md などを読み込むので、文脈を持たない読み手にならない）。分離の考え方は [review-snapshot-reader.md](../_shared/review-snapshot-reader.md)（他の repo へ写す時は、この file も同じ相対の場所に写す）。同資料の manifest は、手順 8-3 では作らず、起動文で写しの file 名を名指しして代える。`--restricted` は file のツールを作業ディレクトリの中に絞る（`claude --help`）が、読んだ file は起動の出力でも確かめる。
+- subagent を起動できない環境では、別のエージェントが要る段（手順 1-4 の答えの固定、8-3 の問いへの答えの照合、8-4、8-5）を未完了として課題の「次の一手」に残し、起動できる環境の session が回して合格するまで、図を確定しない。`claude -p` が使えない環境の読み手テスト（8-3）も同じ。
 - 手順 8-2 の見た目の確かめにはブラウザの自動操作（Playwright 等）を使う。無い環境では、ブラウザで開いて目で確かめ、その旨を結果に書く。
 - 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、md だけの詳細資料を新しく作らない。docs の下のどこに置くか・登録の仕方（README・目次・生成 script 等）・HTML の作り方は repo の決まりに従う。正本は readable-tech-docs の前提の同じ決まりで、直す時は `詳しく見る資料` で grep して全部を同じ変更で直す（課題の台帳の要望の記録は写しではないので数えない）。
-- repo 固有の値の置き場は 2 つある。図の検査の値は skill フォルダの `diagram-check.json`（「設定」の節）、文書の段の宣言は repo の `.claude/doc-tier.json`（「文書の組（規模の段）」の節）。段の宣言を skill フォルダの外に置くのは、review-skill の記録の hash が skill フォルダ内の全 file を含み、宣言のたびに記録が失効するため。
+- repo 固有の値の置き場は 2 つある。図の検査の値は skill フォルダの `diagram-check.json`（「設定」の節）、文書の段の宣言は repo の `.claude/doc-tier.json`（「文書の組（規模の段）」の節）。段の宣言を skill フォルダの外に置くのは、skill フォルダの全 file の hash でレビューの記録を管理する repo（この skill の正本の repo など）では、フォルダの中に置くと宣言のたびに記録が失効するため。
 
 ## 手順
 
@@ -210,4 +211,5 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.13.0: 雛形 2 つの script を、`#` の先がタブでない時はその要素を含むタブを開いて送る形にした（写し先の repo にあった改善）。subagent を起動できない環境の扱いと、段の宣言を skill フォルダの外に置く理由の条件を書いた。試験の C-46 は SKILL.md を見ない（写し先は SKILL.md を自分の決まりに合わせて直すため）。
 - 2.12.0: 写し先の repo の 2.10.2 にしか無かった変更を取り込んだ（実装のコードが無い図の種類の扱い、照合の範囲を作成者が決めない、日本語の点検の段と利用者への返し方、1.x からの移行の表を references へ、置き場所の印を `{…}` に、HTML の要素名を山括弧なしで書く）。

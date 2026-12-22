@@ -1,12 +1,15 @@
 """render_report.py の試験。実行: python .claude/skills/progress-report-format/scripts/test_render_report.py"""
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -579,6 +582,187 @@ class Spec23(unittest.TestCase):
         sp["sections"].append({"id": "t", "heading": "表", "kind": "table"})
         sp["max_line_chars"] = 0
         self.assertEqual(self.m.check_spec(sp), ["title_template", "kind", "max_line_chars"])
+
+    # ---------- 2.4.0: criteria の型と置き場所の印・終了コード 3 ----------
+    def detail_spec(self):
+        return dict(copy.deepcopy(self.spec), detail_prefix="　- ")
+
+    def test_R38_spec_errors_name_the_field_and_reason(self):
+        s, q = self.spec, req_spec()
+        text = "（文字列にする）"
+        title = "使えるのは {start}・{end}・{start_md}・{end_md}"
+        cases = [
+            (s, lambda x: x.__setitem__("title_template", 5), "title_template" + text),
+            (s, lambda x: x.__setitem__("heading_prefix", None), "heading_prefix" + text),
+            (s, lambda x: x.__setitem__("bullet_prefix", []), "bullet_prefix" + text),
+            (s, lambda x: x.__setitem__("initiative_line", {}), "initiative_line" + text),
+            (s, lambda x: x.__setitem__("data_schema", 1), "data_schema" + text),
+            (s, lambda x: x.__setitem__("note_prefix", 1), "note_prefix" + text),  # 使わない kind の欄も、書いてあれば見る
+            (q, lambda x: x.__setitem__("group_prefix", 1), "group_prefix" + text),
+            (q, lambda x: x.__setitem__("empty_text", 1), "empty_text" + text),
+            (q, lambda x: x.__setitem__("detail_prefix", 1), "detail_prefix" + text),
+            (s, lambda x: x.__setitem__("sections", []), "sections（object の 1 件以上の配列にする）"),
+            (s, lambda x: x.__setitem__("sections", {}), "sections（object の 1 件以上の配列にする）"),
+            (s, lambda x: x["sections"].append("x"), "sections（object の 1 件以上の配列にする）"),
+            (s, lambda x: x["sections"][1].pop("id"), "sections[1].id" + text),
+            (s, lambda x: x["sections"][1].__setitem__("id", ["a"]), "sections[1].id" + text),
+            (s, lambda x: x["sections"][0].pop("heading"), "sections[0].heading" + text),
+            (s, lambda x: x["sections"][0].__setitem__("heading", 5), "sections[0].heading" + text),
+            (s, lambda x: x["sections"][3].__setitem__("id", "achieved"), "sections[3].id（前の章と同じ）"),
+            (q, lambda x: x["sections"][0]["groups"].__setitem__("done", 1), "groups"),
+            (q, lambda x: x["sections"][0]["groups"].__setitem__("ongoing", None), "groups"),
+            (q, lambda x: x["sections"][0]["parts"][0].__setitem__("id", ["a"]), "parts"),
+            (q, lambda x: x["sections"][0]["parts"][0].__setitem__("heading", 1), "parts"),
+            (s, lambda x: x.__setitem__("stages", "設計"), "stages（文字列の配列にする）"),
+            (s, lambda x: x.__setitem__("stages", ["設計", 1]), "stages（文字列の配列にする）"),
+            (s, lambda x: x.__setitem__("progress_phrases", ["途中"]), "progress_phrases（値が文字列の object にする）"),
+            (s, lambda x: x["progress_phrases"].__setitem__("途中", 1), "progress_phrases（値が文字列の object にする）"),
+            (s, lambda x: x.__setitem__("note_wrap", ["（"]), "note_wrap（文字列 2 つの配列にする）"),
+            (s, lambda x: x.__setitem__("note_wrap", ["（", "）", ""]), "note_wrap（文字列 2 つの配列にする）"),
+            (s, lambda x: x.__setitem__("note_wrap", ["（", 1]), "note_wrap（文字列 2 つの配列にする）"),
+            (s, lambda x: x.__setitem__("note_wrap", "（）"), "note_wrap（文字列 2 つの配列にする）"),
+            (q, lambda x: x["sections"][0].__setitem__("heading", "全 {totl} 件"),
+             "sections[0].heading（使えない置き場所の印 {totl}。使えるのは {total}・{done}・{ongoing}）"),
+            (s, lambda x: x["sections"][0].__setitem__("heading", "{total}"),
+             "sections[0].heading（使えない置き場所の印 {total}。使えるのは {stages}）"),
+            (s, lambda x: x.__setitem__("initiative_line", "{name}{note[0]}"),
+             "initiative_line（使えない置き場所の印 {note[0]}。使えるのは {name}・{phrase}・{note}）"),
+            (s, lambda x: x["progress_phrases"].__setitem__("途中", "{stge}の途中"),
+             "progress_phrases.途中（使えない置き場所の印 {stge}。使えるのは {stage}）"),
+        ]
+        for mark in ("{0}", "{}", "{start.x}", "{start!r}", "{start:9}"):
+            cases.append((s, lambda x, m=mark: x.__setitem__("title_template", "a" + m + "{x}"),
+                          "title_template（使えない置き場所の印 %s。%s）" % (mark, title)))
+        for mark in ("{", "}"):
+            cases.append((s, lambda x, m=mark: x.__setitem__("title_template", "a" + m),
+                          "title_template（置き場所の印の括弧が対になっていない）"))
+        for base, mutate, want in cases:
+            with self.subTest(want=want):
+                sp = copy.deepcopy(base)
+                mutate(sp)
+                self.assertEqual(self.m.check_spec(sp), [want])
+        # 今ある規則 B（URL の scheme の形）にも当たる値は 2 件になる
+        sp = dict(self.spec, title_template="{start:>9}")
+        self.assertEqual(self.m.check_spec(sp), ["記法（title_template）", "title_template（使えない置き場所の印 {start:>9}。%s）" % title])
+
+    def test_R38b_cli_prints_reason_once_and_no_traceback(self):
+        new, old, grp = copy.deepcopy(self.spec), copy.deepcopy(self.spec), req_spec()
+        new["note_wrap"] = ["（"]
+        old["max_line_chars"] = 0
+        grp["sections"][0]["groups"]["done"] = 1
+        with tempfile.TemporaryDirectory() as d:
+            rep = self.write_json(d, "r.json", self.report)
+            for sp, want in ((new, "criteria の誤り: note_wrap（文字列 2 つの配列にする）\n"),
+                             (old, "criteria の誤り: max_line_chars（正の整数にする）\n"),
+                             (grp, "criteria の誤り: groups（requests の章の groups は ongoing と done の 2 つの鍵に文字列の値を持つ object）\n")):
+                with self.subTest(want=want):
+                    p = self.run_cli(rep, "--spec", self.write_json(d, "s.json", sp))
+                    self.assertEqual((p.returncode, p.stdout, p.stderr), (2, "", want))
+
+    def test_R39_accepted_criteria_never_raise(self):
+        """criteria の欄を 1 つずつ崩す総当たり: check_spec が止めるか、通ったら validate も render も例外を出さない。"""
+        rep = copy.deepcopy(self.report)
+        rep["sections"]["initiatives"] += [{"name": "A", "stage": "設計", "progress": "途中"}]  # 1 字の名前・note 無し
+        rep["sections"]["initiatives"] += [{"name": "B", "stage": "設計", "progress": p} for p in self.spec["progress_phrases"]]
+        det = copy.deepcopy(rep)
+        det["sections"]["achieved"][0] = {"text": "a", "details": ["b"]}
+        drop, skip = object(), {"writing_rules", "guidance", "origin", "placement", "example_note", "version", "schema"}
+        values = [drop, None, 5, "", [], {}, "{", "{note[0]}", "{name[4]}", "{start:>9}", "{x}"]
+
+        def paths(v, at=()):
+            if at:
+                yield at
+            for k in (v if isinstance(v, dict) else range(len(v)) if isinstance(v, list) else ()):
+                if k not in skip:
+                    yield from paths(v[k], at + (k,))
+        rendered = {}
+        for name, base, data in (("既定", self.spec, rep), ("requests", req_spec(), req_report()), ("detail", self.detail_spec(), det)):
+            base = {k: v for k, v in base.items() if k not in skip}  # render が使わない説明の欄は、試験を軽くするため外す
+            self.assertEqual(self.m.validate(data, base), [])
+            for path in paths(base):
+                for v in values:
+                    sp = copy.deepcopy(base)
+                    at = sp
+                    for k in path[:-1]:
+                        at = at[k]
+                    if v is drop:
+                        del at[path[-1]]
+                    else:
+                        at[path[-1]] = copy.deepcopy(v)
+                    with self.subTest(base=name, path=path, value="drop" if v is drop else v):
+                        if self.m.check_spec(sp):
+                            continue
+                        if not self.m.validate(data, sp):
+                            self.m.render(data, sp)
+                            rendered[name] = rendered.get(name, 0) + 1
+        self.assertEqual(set(rendered), {"既定", "requests", "detail"})  # 3 組とも render まで届いた物がある
+
+    def test_R40_valid_criteria_have_no_errors(self):
+        braces = dict(self.spec, title_template="{{今週}} {start}")  # 字としての括弧
+        for name, sp in (("既定", self.spec), ("requests", req_spec()), ("detail", self.detail_spec()), ("括弧", braces)):
+            with self.subTest(name=name):
+                self.assertEqual(self.m.check_spec(sp), [])
+
+    def test_R41_non_string_progress_is_a_data_error(self):
+        for v in ([], {}, 5):
+            with self.subTest(v=v):
+                r = copy.deepcopy(self.report)
+                r["sections"]["initiatives"][0]["progress"] = v
+                self.assertEqual(self.errs(r, self.spec), ["initiatives[0].progress は 未着手・途中・ほぼ完了・完了・完走せず のいずれか"])
+
+    def test_R42_unexpected_exception_exits_3(self):
+        err, out = io.StringIO(), io.StringIO()
+        with mock.patch.object(self.m, "render", side_effect=RuntimeError("C:/secret/path")), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            rc = self.m.main([EXAMPLE])
+        self.assertEqual((rc, out.getvalue(), err.getvalue()), (3, "", "想定外の例外: RuntimeError\n"))
+
+    def test_R43_output_path_error_exits_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.run_cli(EXAMPLE, "-o", os.path.join(d, "none\u0430", "out.txt"))
+        self.assertEqual((p.returncode, p.stdout), (2, ""), p.stderr)
+        self.assertTrue(p.stderr.startswith("書き込めない: "), p.stderr)
+        self.assertEqual(len(p.stderr.splitlines()), 1, p.stderr)
+        self.assertNotIn("\u0430", p.stderr)  # 通す字の表の外の字は _safe で U+XXXX にする
+        self.assertIn("U+0430", p.stderr)
+
+    def test_R44_oversized_or_too_deep_input_exits_2(self):
+        limit = 5 * 1024 * 1024
+        with tempfile.TemporaryDirectory() as d:
+            def padded(name, src, size):
+                with open(src, "rb") as f:
+                    raw = f.read()
+                p = os.path.join(d, name)
+                with open(p, "wb") as f:
+                    f.write(raw + b" " * (size - len(raw)))
+                return p
+            deep = os.path.join(d, "deep.json")
+            with open(deep, "w", encoding="utf-8") as f:
+                f.write("[" * 200000 + "]" * 200000)
+            bad_utf8, broken = os.path.join(d, "utf8.json"), os.path.join(d, "broken.json")
+            with open(bad_utf8, "wb") as f:
+                f.write(b'{"a": "\xff"}')
+            with open(broken, "wb") as f:
+                f.write(b'{"a": ')
+            ok = self.run_cli(padded("ok.json", EXAMPLE, limit), "--spec", padded("okspec.json", SPEC, limit))
+            self.assertEqual((ok.returncode, ok.stdout), (0, GOLDEN), ok.stderr)
+            for name, args in (("data", [padded("big.json", EXAMPLE, limit + 1)]),
+                               ("criteria", [EXAMPLE, "--spec", padded("bigspec.json", SPEC, limit + 1)]),
+                               ("deep", [deep]), ("deep criteria", [EXAMPLE, "--spec", deep]),
+                               ("utf8", [bad_utf8]), ("broken", [broken]), ("missing", [os.path.join(d, "\u0430.json")])):
+                with self.subTest(name=name):
+                    p = self.run_cli(*args)
+                    self.assertEqual((p.returncode, p.stdout), (2, ""), p.stderr[-300:])
+                    self.assertTrue(p.stderr.startswith("読み込めない: "), p.stderr[-300:])
+                    self.assertEqual(len(p.stderr.splitlines()), 1, p.stderr[-300:])
+                    if name == "missing":
+                        self.assertNotIn("\u0430", p.stderr)
+                        self.assertIn("U+0430", p.stderr)
+
+    def test_R45_unknown_initiative_key_is_a_data_error(self):
+        r = copy.deepcopy(self.report)
+        r["sections"]["initiatives"][0]["notes"] = "note の書き間違い"
+        self.assertEqual(self.errs(r, self.spec), ["initiatives[0]: 未定義のキー notes"])
 
     def ach(self, text):
         r = copy.deepcopy(self.report)

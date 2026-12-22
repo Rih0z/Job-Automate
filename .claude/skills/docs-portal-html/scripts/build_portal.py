@@ -728,13 +728,15 @@ def _check_md_link_allow(site, w, rep):
             rep.err(w, "DP-37", f"md_link_allow[{i}] は {{prefix, reason}}（どちらも空でない文字列）")
             continue
         pre = x["prefix"]
-        if _is_http_prefix(pre):
+        if re.search(r"[?#]", canon_ref(pre)):
+            ok = False  # _md_target は ? と # の前だけを比べるので、含む prefix は何にも当たらない
+        elif _is_http_prefix(pre):
             ok = ref_problem(pre, "url") is None and re.match(r"^https?://[^/?#]+/", canon_ref(pre), re.I)
         else:
             ok = ref_problem(pre, "path") is None and any(
                 c not in ("", ".", "..") for c in posixpath.normpath(canon_ref(pre)).split("/"))
         if not ok:
-            rep.err(w, "DP-37", f"md_link_allow[{i}].prefix は site.json から見た相対 path（名前の成分を持つ）か、host と / を持つ http(s) の URL: {pre}")
+            rep.err(w, "DP-37", f"md_link_allow[{i}].prefix は site.json から見た相対 path（名前の成分を持つ）か、host と / を持つ http(s) の URL（? と # は使えない）: {pre}")
 
 
 def _check_context_terms(site, w, rep):
@@ -1538,9 +1540,12 @@ def _read_coverages(page, ctx, site_dir, rep):
             rep.err(ctx["where"], "DP-36", str(x))
 
 
-def _set_sanitize(site_dir):
+def _set_sanitize(site_dir=None):
+    """伏せる path を決める。site_dir が無い時（conform）は home だけを伏せる。"""
     pairs = []
     for raw, rep in ((site_dir, "<site>"), (str(Path.home()), "~")):
+        if raw is None:
+            continue
         forms = {os.path.abspath(raw)}
         try:
             forms.add(str(Path(raw).resolve()))
@@ -2144,11 +2149,12 @@ def cmd_stamp(a):
     doc["glossary_checks"] = recs
     write_atomic(target, json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
     for g in chosen:
-        print(f"記録 {shown}: {g['term']}")
+        print(sanitize(f"記録 {shown}: {g['term']}"))
     return 0
 
 
 def cmd_conform(a):
+    _set_sanitize()
     total = 0
     for path in a.html:
         p = Path(path)
@@ -2161,7 +2167,7 @@ def cmd_conform(a):
         except UnicodeDecodeError:
             raise InputError("missing", f"{path} を UTF-8 として読めない")
         for dp, msg in conform_html(text, a.kind, a.require_toc):
-            print(f"ERROR {path}: {dp} {msg}")
+            print(sanitize(f"ERROR {path}: {dp} {msg}"))
             total += 1
     print(f"ERROR {total} / WARN 0")
     return 1 if total else 0

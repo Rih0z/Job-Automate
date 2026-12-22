@@ -189,7 +189,7 @@
     {
       "id": "DP-37",
       "level": "should",
-      "statement": "ページと入口から「詳しく見る資料」として指すリンク（a の href と img の src）は、docs の下に正本を持つ HTML を指し、md を指さない。check と render は生成した HTML のリンクを照らし、md を指すものを WARN にする。エージェント向けの md など人向けの詳しく見る資料でない置き場は、site.json の md_link_allow に site.json から見た path の頭と理由を書いて外す（20 件まで。成分の境界で当てる）。資料全体の目次（DP-39）の nav の中は除く（元の site の入口で知らせる）。",
+      "statement": "ページと入口から「詳しく見る資料」として指すリンク（a の href と img の src）は、docs の下に正本を持つ HTML を指し、md を指さない。check と render は生成した HTML のリンクを照らし、md を指すものを WARN にする。エージェント向けの md など人向けの詳しく見る資料でない置き場は、site.json の md_link_allow に site.json から見た path の頭と理由を書いて外す（20 件まで。成分の境界で当てる。? と # は使えない）。資料全体の目次（DP-39）の nav の中は除く（元の site の入口で知らせる）。",
       "check": "_md_target",
       "origin": "CR-187 の 2026-12-21 の要望（状況の表から詳しく見る資料が md で HTML でなかった）",
       "sources": []

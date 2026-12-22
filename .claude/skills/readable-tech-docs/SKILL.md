@@ -1,11 +1,11 @@
 ---
 name: readable-tech-docs
 description: "技術文書（記事・ブログ・報告書・検証や比較の結果・説明の文書）を、人が読んで本質を理解できる形で作る・確かめる・レビューする。書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、伝えたい内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手が自分の言葉で言い直せるかで確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', '技術文書のグラフを作って', '報告書を読みやすく', 'ブログ記事を書いて', '記事が長すぎる', '記事を分けてシリーズにして'. 使わない場面: 表だけを直す（table-message-design）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、ブログ記事の採点（review-blog）、ニュース・SEO の成果物の採点（research-deliverable-review）、記事 HTML の生成（article-html-from-json）、docs の入口とタブ（docs-portal-html）。"
-allowed-tools: Read Write Edit Glob Grep Bash(mktemp *) Bash(cp *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py *)
+allowed-tools: Read Write Edit Glob Grep Bash(mktemp *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py *)
 argument-hint: "文書の path、または書きたい文書の読み手と問い"
 metadata:
   provenance: domain-prompt
-  version: "1.14.0"
+  version: "1.15.0"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -26,14 +26,16 @@ metadata:
 - 段落: 答えを先に書き、一次情報を書き写さない (BA-04)。注意書きは節末の注へ (BA-05)。節の文が `length.section_prose_max_chars` を超えたら、図で示せる説明を図に任せ、問いと核心に答えない要素を外す (BA-31)。
 - 事実と帰属: 本人から得た情報だけで書く・全当事者の一次情報・所感と考察の出所・新しさの主張 (BA-07〜BA-17)。質問に答えるために調べた結果は、まず応答で答え、記事に入れるかは別のエージェントに判定させる (BA-32)。
 - 記事の種類: 分析の読者価値 BA-19、比較 BA-20、速報 BA-21。
-- 公開の前: 題・説明文・日付 (BA-29)、図の置き場所と更新の記録 (BA-30)。
+- 図の置き場所と更新の記録: 本文を書く時に当てる (BA-30)。
+- 公開の前: 題・説明文・日付 (BA-29)。
 - 確定の前: 当てはまる id を 1 つずつ確かめ、満たさない id を残して確定しない。記事への修正の指示が他の記事にも当てはまる時は、先に決まりへ入れる (BA-28)。
 - 本質の JSON・要約・日本語・表の決まりは既にこの skill と他の skill にあるので、同 JSON の `coverage` の置き場で当て、写さない。
 
 ## 前提
 
 - 読み手テスト（手順 6）は、制限付きの別セッション `claude -p` を使う。Agent ツールの subagent はリポジトリの CLAUDE.md などが読み込まれ、文書を読まずに答えられてしまうので、読み手にしない。`claude -p` が使えない環境では、読み手テストは未完了として記録し、合格にしない。subagent を起動できない環境では、別のエージェントが要る段（手順 2 の問い作り、手順 6 の (a)・(b)・(c) の事実の照合）を未完了として課題の「次の一手」に残し、起動できる環境の session が回して合格するまで、課題を閉じない。
-- 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、md だけの詳細資料を新しく作らない。docs の下のどこに置くかと、HTML の作り方（生成器・JSON の正本など）は repo の決まりに従う（この決まりを repo の他の skill や docs に写している時は、直す時に `詳しく見る資料` で grep して全部を同じ変更で直す。課題の台帳の要望の記録に当たる物は写しではないので数えない）。
+- 文書の置き場・書式・生成の仕方は、どの文書でも repo の決まりに従う。この skill は置き場を決めない。
+- 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、md だけの詳細資料を新しく作らない。docs の下のどこに置くか・登録の仕方（README・目次・生成 script 等）・HTML の作り方（生成器・JSON の正本など）は repo の決まりに従う（この決まりを repo の他の skill や docs に写している時は、直す時に `詳しく見る資料` で grep して全部を同じ変更で直す。課題の台帳の要望の記録に当たる物は写しではないので数えない）。
 - 検査の script は Python 3 の標準ライブラリだけで動き、repo のルートから `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/...` で呼ぶ（`-X utf8` は Windows の既定の文字コードで落ちないため、`-B` は `__pycache__` を作らないため）（skill を別の場所に置いた時は、その場所の scripts を呼ぶ）。終了コードは 0 = 合格、1 = 誤りあり、2 = 引数の誤りか file を読めない。2 の時は内容の合否ではないので、出力の理由を読んで呼び方か file を直して呼び直す。
 - 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py` にある。ブログ記事の規則の出典は `../_shared/best-practices/general/blog-article.json`（BA の catalog_refs が引く）。この skill を別の場所へ写す時は、この 5 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できず、BA の根拠の引用を読めない）。
 - 雛形: [templates/doc-brief.json](templates/doc-brief.json)（書く前の設計）、[templates/message-plan.json](templates/message-plan.json)（伝えたいことから逆算した、要約の文の計画）、[templates/reader-test-record.json](templates/reader-test-record.json)（読み手テストの記録）。記録は git で追跡される場所に置く（repo に決まりがあればその場所）。決まりが無ければ、文書ごとに 1 つの置き場を決め、設計（doc-brief・message-plan・essence）と確かめの記録（読み手テストの記録・`viewpoints.json`）を同じ所に置く。
@@ -142,12 +144,14 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 4. 問いが聞いていること（正答の要素と、問いの文が直接求める中身）について「推測」「分からない」と書いた答えは、答えの値が合っていても fail にする（文書から読めなかった証拠）。「問いの外」の節と、問いが聞いていない付け足しの推測は合否に入れず、記録の doc_findings に残す。どこまでが問いの範囲かは照合役（5）が決め、作者は決めない。
 5. 照合は作者でなく、問いを固めたエージェントか第三のエージェントが行う。Q1 が正答と同じ意味で、全問が正しければ合格。正答が問いの文より狭い時（例: 「それぞれ」を聞くのに対応を書いていない）は、照合役が source から正答を問いに合わせて足してから照合し、足したことを記録に書く（作者は正答を直さない）。
 6. 外れた問いの所を直し、要約を読み直し、もう一度回す（回数で止めない）。何度直しても外れる時は、問いの正答か核心の決め方を疑い、手順 1〜2 に戻る。
-7. 一時ディレクトリは、合否にかかわらず、終わったら `rm -r {一時ディレクトリ}` で消す（途中で失敗した時も消す）。手順 2 の `claude -p` の起動（`cd` を伴う）と、この削除は allowed-tools の事前の許可に入れていない。repo の外の場所を動かす・消す操作を自動で通さないためで、毎回利用者の許可を取る。
+7. 一時ディレクトリは、合否にかかわらず、終わったら `rm -r {一時ディレクトリ}` で消す（途中で失敗した時も消す）。写しを置くコマンド（この (a) の 1）、`claude -p` の起動（(a) の 2。`cd` を伴う）、この削除の 3 つは、allowed-tools の事前の許可に入れていない。Bash のコマンドで repo の外へ書く・外で動かす・外の物を消す操作を自動で通さないためで、毎回利用者の許可を取る（Write は事前の許可にあるので、Write で作る file はこの扱いに入らない）。
 8. `claude -p` が起動しない・認証に失敗する・途中で止まった時は、その回を未完了として記録し（原因の出力の 1 行を残す）、合格にしない。直せない時は利用者に伝える。
 
 **(b) 観点の判定と、本質の票**: 別のエージェント（`readonly-reviewer`）に、次の 2 つを判定させる。渡す物は、文書の本文、essence.json、`check_essence.py {essence.json} --review-sheet` の出力、doc-practices.json と、あれば指摘の一覧。
 1. doc-practices の must_pass のうちこの skill の組（DOC-01〜151 の must_pass と DOC-152〜155）。返す形は観点ごとに `{"id", "result": "pass" | "fail" | "na", "reason", "evidence": "{file}:{line} の引用"}`（na は理由が必須）。DOC-156〜160 は推奨で、満たさない時は理由を残す。
 2. 本質の票。概念ごとに「伝わる / 弱い / 伝わらない」と重複、事実ごとに「合う / 合わない / 確かめられない」を、引用つきで判定する。手順 0 の検査で `--article`・`--ledger` を渡せなかった時は、そこに挙げた 7 つも、essence.json と本文を見比べて判定する。
+
+事実の判定はここでは essence.json の `facts` だけを、書いてある根拠（`evidence`）と照らす。本文の主張の全部を実物と照らすのは (c) の事実の照合で、見る範囲が違うのでどちらも省かない。同じエージェントに 1 回で頼んでよいが、両方の材料（essence.json と根拠、本文と実物）を渡し、結果を分けて残す。
 
 fail・「弱い」・「伝わらない」・「合わない」・「確かめられない」があれば直す。結果は、読み手テストの記録と同じ所に `{日付}-{文書名}-viewpoints.json` として置く。1 は `results`、2 は `essence_review` に `{"concepts": [{"id", "result", "evidence"}], "facts": [同じ形], "repeats": [{"concept", "where", "quote", "note"}], "manual_checks": [{"item", "result": "pass" | "fail" | "na", "reason"}]}` の形で書く。
 
@@ -189,4 +193,5 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 
 ## 版の履歴
 
-- 1.14.0: 写し先の repo の 1.0.0（この repo の 1.12.0 から作った写し）にしか無かった変更を取り込んだ（`--article`・`--ledger` を渡せない文書の確かめ方、`evidence.file` と `since_previous` の書き方、手順 6 (b) の本質の票と `viewpoints.json` の形、事実の照合を文体の点検より先にする順、一時ディレクトリの短縮形と init の行の cwd の確かめ、subagent を起動できない環境の扱い、`python -X utf8 -B` の呼び方、allowed-tools から `claude -p` を外す、置き場所の印を `{…}` に）。
+- 1.15.0: 写し先への反映で見つかった不備を直した（置き場・書式・生成の一般の文を前提に戻す、詳細資料の登録の仕方、手順 6 (a) の 7 の参照先、(b) の事実の判定と (c) の事実の照合の違い）。allowed-tools から `cp` を外した。
+- 1.14.0: 写し先の repo の 1.0.0（正本の Job-Automate の 1.12.0 から作った写し）にしか無かった変更を取り込んだ（`--article`・`--ledger` を渡せない文書の確かめ方、`evidence.file` と `since_previous` の書き方、手順 6 (b) の本質の票と `viewpoints.json` の形、事実の照合を文体の点検より先にする順、一時ディレクトリの短縮形と init の行の cwd の確かめ、subagent を起動できない環境の扱い、`python -X utf8 -B` の呼び方、allowed-tools から `claude -p` を外す、置き場所の印を `{…}` に）。

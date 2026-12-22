@@ -2,10 +2,10 @@
 name: docs-portal-html
 description: "docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、JSON を正本に作る。初学者向けの用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器が作った HTML がこの型に合うかの検査（conform）も持つ。著者の好みの型（講演の記録の HTML から一般化し、技術文書に使う）。Use when the user asks 'docs の入口の index.html を作って', 'docs をタブと用語集の形にして', 'この docs の型に合わせて', '用語解説つきの docs を JSON から作って', 'docs の index がこの型に合うか確かめて'. 使わない場面: 記事 1 本の HTML（article-html-from-json）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文章の文体の点検（stop-ai-slop-jp）、スライド。"
 allowed-tools: Read Write Edit Glob Grep Bash
-argument-hint: "{site.json の path} [check | render | verify | stamp | conform | inventory] [--no-subsites] [--require-toc]"
+argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -17,6 +17,7 @@ metadata:
 ## 前提
 
 - Python 3.8 以上（標準ライブラリだけ）。コマンドの書き方（以下 `P` と略す）: `python -X utf8 -B {この skill のディレクトリ}/scripts/build_portal.py`
+- subagent を起動できない環境では、手順 A-5 の別エージェントによる事実確認を未完了として課題の「次の一手」に残し、起動できる環境の session が行う。済むまで `stamp` で記録せず、確定しない。
 - 置き場: site.json の隣に page.json を置き（例 `pages/*.json`）、`output_dir`（site.json の下）に `index.html` と `{page id}.html` が平らに出る。site.json に書く相対 path は全て site.json のディレクトリが基準で、生成時に output_dir からの相対に書き換わる。例外として `toc.source` と `subsites` の要素は、site.json の外（`..` を含む `/` 区切りの相対 path）の `.json` を指せる。ただし site.json と同じ git の repo（`.git` がある所）の中に限り、`.git` が見つからない・repo の外・絶対 path・network-path・scheme 付き・`\`・`?`・`#` を含む値は INPUT ERROR path。
 - 生成物を git で管理する時は、output_dir に `*.html text eol=lf` の `.gitattributes` を置く（Windows の改行の変換で verify が全部不一致になるのを防ぐ。script は repo の設定を変えない）。
 - 同じ site に対して 2 つの render を同時に走らせない（片方が残りの一時ファイルを消し、もう片方が exit 3 で止まって新旧が混ざりうる）。root の render は `subsites` に載せた下位サイトにも書く（root と全下位サイトの検査を全部終えてから書き、どこかで ERROR・INPUT ERROR なら何も書かない）。root だけにするのは `--no-subsites`。連鎖は root から 1 段で、下位サイトの `subsites` はたどらない。書き込みの途中で止まった時（exit 3）は、先に書いた site だけが新しくなるので、原因を直して root で render し直す。
@@ -72,16 +73,16 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 - DP-37・DP-38 は、今の検査が ERROR 0 の時に、render と同じ関数で HTML を記憶の中に作って照らす（check は何も書かない。render と同じくらい時間がかかる）。照らすのは読み手に見える文字と img の alt、a の href と img の src。CSS・JS・注記と、他の属性は見ない。
 - 解いて照らす表記: JSON の escape、HTML の文字参照、前後と途中の空白・制御文字（リンク）、`\` と `/`、`?` と `#` の後ろ、`./` と途中の `..`、拡張子 `.md` の大文字と小文字、http(s) の URL（host を含む全体）、全角の英数字と空白（NFKC）、語の大文字と小文字、連続した空白。解かない表記: percent-encoding（`x%2Emd`）、`.markdown` などの別の拡張子、語の一覧に無い書き方（「第 5 段」）、base64 などの符号化。リンク先の中身は開かないので、転送のページを経て md に着くリンクは見ない。
-- `md_link_allow` に人向けの文書の置き場を書けば WARN は消える。prefix はエージェント向けか入口として md のまま置く決まりの所だけにし、reason に根拠を書く（機械では照らさない）。見本の 3 つの md（`examples/site` の contacts・rules と `examples/site-grouped` の policy）は、決まりの前からある人向けの文書の例で、DP-37 の WARN が出るのが見本の期待（直し方は HTML にすること。allow で外さない）。
+- `md_link_allow` に人向けの文書の置き場を書けば WARN は消える。prefix に `?` と `#` は使えない（照合は `?`・`#` の前だけを比べるので、書くと check が ERROR にする）。prefix はエージェント向けか入口として md のまま置く決まりの所だけにし、reason に根拠を書く（機械では照らさない）。見本の 3 つの md（`examples/site` の contacts・rules と `examples/site-grouped` の policy）は、決まりの前からある人向けの文書の例で、DP-37 の WARN が出るのが見本の期待（直し方は HTML にすること。allow で外さない）。
 - DP-38 の誤検出: 前の文で言い換えた番号、別の語の一部に当たる物（「電波 5」に「波」）、大文字で始まる英語の語（「Phase In」）、題名の前に空白を置いた「段 5 （…）」、そのページの中で定義した番号、生成器の固定の文。直し方は、題名を直後に添えるか用語解説に入れる。見逃し: 直後の括弧が題名でない場合（「段 5（済み）」も通る）。同じ文が複数の出力に描かれる時（ページの題名とまとめは入口にも出る）は出力ごとに 1 行。
 - 用語解説との一致は、NFKC と casefold の後に空白を除いて比べる。語の照合は大文字と小文字を区別しない。英字と日本語では同じ結果で、違いが出るのは ß のような一部の字だけ。
 - OS が path として受け付けない値（Windows の `nul` など）は `INPUT ERROR path`（終了コード 2）で止まる。
-- 出力の行（ERROR・WARN・INPUT ERROR）に入る値の改行・制御文字・行の区切り（U+2028 など）・見えない書式の文字は `\x0a`・`\x1b`・`\u2028` の形で出す（貼り付けた文などで偽の行や端末の制御が出ないように）。
+- 出力の行（ERROR・WARN・INPUT ERROR・stamp の「記録」）に入る値の改行・制御文字・行の区切り（U+2028 など）・見えない書式の文字は `\x0a`・`\x1b`・`\u2028` の形で出す（貼り付けた文などで偽の行や端末の制御が出ないように）。
 - `md_link_allow` の path は大文字と小文字を区別する。output_dir を入れ子にした site で、href と output_dir の綴りの大文字と小文字が違うと（`Docs/x.md` と `docs`）、Windows と POSIX で結果が割れうる。同じ綴りで書く。
 
 ## 終了コード
 
-0 成功／1 内容の不合格（check の ERROR、`--strict` の WARN、verify の不一致、conform の不合格）／2 入力と使い方の誤り（stderr は `INPUT ERROR {種類}: …`。種類は args・missing・json・size・path・overwrite・stamp・inventory）／3 想定外の例外（`INTERNAL ERROR: …`。何も書かないか、置き換え済みのファイルだけが残る）。出力の path は site.json からの相対で、絶対 path・ホームのディレクトリは伏せる。
+0 成功／1 内容の不合格（check の ERROR、`--strict` の WARN、verify の不一致、conform の不合格）／2 入力と使い方の誤り（stderr は `INPUT ERROR {種類}: …`。種類は args・missing・json・size・path・overwrite・stamp・inventory）／3 想定外の例外（`INTERNAL ERROR: …`。何も書かないか、置き換え済みのファイルだけが残る）。出力の path は site.json からの相対で、絶対 path・ホームのディレクトリは伏せる（conform は site.json を持たないので、引数の path をそのまま出し、ホームだけを `~` にする）。
 
 ## 試験
 

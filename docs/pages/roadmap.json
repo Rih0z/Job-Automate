@@ -1442,12 +1442,12 @@
             [
               "106",
               "<code>CR-174</code>",
-              "端末ローカルの対象で先に進んだ skill（docs-portal-html・progress-report-format）の改善のうち汎用のものを、このリポジトリへ戻す",
+              "端末ローカルの対象で先に進んだ skill（readable-tech-docs・architecture-diagram-docs・docs-portal-html・progress-report-format）の改善のうち汎用のものを、このリポジトリへ戻す",
               "<code>P3</code>",
               "6",
               "<code>targets:T1</code> + <code>targets:T2</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
               "<code>CR-102</code>"
             ],
@@ -2766,6 +2766,30 @@
             {
               "type": "p",
               "html": "Claude Code の prompt-audit（古い指示・無くなったファイルへの参照・矛盾する指示の点検）を、このリポジトリと端末ローカルの対象 2 つの <code>CLAUDE.md</code> と skill に当て、報告と差分案を出す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-174",
+      "label": "CR-174",
+      "sections": [
+        {
+          "id": "issue-cr-174-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-22"
+            },
+            {
+              "type": "p",
+              "html": "端末ローカルの対象で先に進んだ skill（readable-tech-docs・architecture-diagram-docs・docs-portal-html・progress-report-format）の改善のうち汎用のものを、このリポジトリへ戻す"
             }
           ]
         }

@@ -152,7 +152,7 @@
             ],
             [
               "詳しく見る資料へのリンクが md を指す所（<code>DP-37</code>）と、site.json の context_terms に書いた語の、題名も用語解説も無い番号だけの参照（<code>DP-38</code>）は、check と render が生成した <code>HTML</code> を照らして <code>WARN</code> で知らせる（context_terms が無い時は、見ていないと 1 行知らせる）",
-              "percent-encoding・md の別の拡張子・語の一覧に無い書き方（「第 5 段」など）・リンク先を経て md に着くリンクは見ない。md_link_allow に人向けの文書の置き場を書けば <code>WARN</code> は消える（理由は機械で照らさない）。直後の括弧が題名でなくても通り、前の文で言い換えた番号は誤って知らせる"
+              "percent-encoding・md の別の拡張子・語の一覧に無い書き方（「第 5 段」など）・リンク先を経て md に着くリンクは見ない。md_link_allow に人向けの文書の置き場を書けば <code>WARN</code> は消える（理由は機械で照らさない）。md_link_allow の prefix に <code>?</code> と <code>#</code> は使えない。直後の括弧が題名でなくても通り、前の文で言い換えた番号は誤って知らせる"
             ]
           ]
         }

@@ -103,6 +103,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import quote
 from unittest import mock
 
 sys.dont_write_bytecode = True
@@ -110,7 +111,6 @@ HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 SCRIPT = HERE / "check_diagram_html.py"
 TEMPLATE = SKILL / "templates" / "concept_diagram.html"
-SKILL_MD = SKILL / "SKILL.md"
 REPO_ROOT = SKILL.parents[2]
 THIS_FILE = Path(__file__).resolve()
 
@@ -1426,8 +1426,11 @@ class DiagramHtmlTest(unittest.TestCase):
 
     # ---------- 変える file の性質（C-46〜C-48）----------
     def test_no_repo_specific_words(self):
-        """C-46: 変える file に、規則の条番号と 2 桁の番号で始まる dir 名の形の文字が無い（正規表現の定義の行は除く）。"""
-        for path in (SCRIPT, TEMPLATE, SKILL_MD, THIS_FILE):
+        """C-46: script・雛形・試験に、規則の条番号と 2 桁の番号で始まる dir 名の形の文字が無い（正規表現の定義の行は除く）。
+
+        SKILL.md は見ない: 写し先の repo は、SKILL.md を自分の決まり（条番号を含む）に合わせて直して使う。
+        """
+        for path in (SCRIPT, TEMPLATE, TYPES_TEMPLATE, THIS_FILE):
             text = path.read_text(encoding="utf-8")
             if path == THIS_FILE:
                 text = "\n".join(ln for ln in text.splitlines() if "C46-DEF" not in ln)
@@ -1769,6 +1772,81 @@ class TypedDiagramTest(unittest.TestCase):
                             capture_output=True, text=True, encoding="utf-8", env=clean_env())
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
         self.assertIn("W3", r2.stdout)
+
+
+# ---------- 雛形の script: # の先を含むタブを開く（C-49）----------
+def _inline_script(path):
+    found = re.findall(r"<script>(.*?)</script>", path.read_text(encoding="utf-8").replace("\r\n", "\n"), re.DOTALL)
+    return found[0] if len(found) == 1 else None
+
+
+def _chromium():
+    """(playwright, browser)。無い環境では (None, 理由)。"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None, "Playwright が無い"
+    pw = sync_playwright().start()
+    try:
+        return pw, pw.chromium.launch()
+    except Exception as x:  # ブラウザの実体が無い
+        pw.stop()
+        return None, "chromium を起動できない（%s）" % type(x).__name__
+
+
+class TemplateTabHashTest(unittest.TestCase):
+    TEMPLATES = (TEMPLATE, TYPES_TEMPLATE)
+
+    def test_both_templates_share_the_same_script(self):
+        a, b = (_inline_script(p) for p in self.TEMPLATES)
+        self.assertIsNotNone(a)
+        self.assertEqual(a, b)
+
+    def open_browser(self):
+        pw, browser = _chromium()
+        if pw is None:
+            self.skipTest(browser)
+        self.addCleanup(pw.stop)
+        self.addCleanup(browser.close)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return browser.new_page(), Path(tmp.name)
+
+    def page_copy(self, src, dst):
+        """雛形の写しの、2 つ目の panel の末尾に行き先の要素を、全 panel の外に要素を 1 つ足す。(写し, タブの id の一覧) を返す。"""
+        text = src.read_text(encoding="utf-8")
+        tabs = re.findall(r'<button role="tab" id="([^"]+)" aria-controls="([^"]+)"', text)
+        at = text.index("</section>", text.index('id="%s" aria-labelledby' % tabs[1][1]))
+        text = text[:at] + '<div style="height:3000px"></div><p id="inner">先</p><p id="図の先">先</p>' + text[at:]
+        text = text.replace("</main>", '<p id="outside">外</p></main>', 1)
+        p = dst / src.name
+        p.write_text(text, encoding="utf-8")
+        return p, [t for t, _ in tabs]
+
+    def test_hash_opens_the_tab_that_contains_the_target(self):
+        page, tmp = self.open_browser()
+        for src in self.TEMPLATES:
+            p, tabs = self.page_copy(src, tmp)
+            cases = [("", 0), ("#" + tabs[1], 1), ("#none", 0), ("#%E0%A4%A", 0), ("#outside", 0),
+                     ("#inner", 1), ("#" + quote("図の先"), 1)]
+            for frag, want in cases:
+                with self.subTest(template=src.name, frag=frag):
+                    page.goto("about:blank")  # # だけの違いでは読み直さないので、毎回別の頁から開く
+                    page.goto(p.as_uri() + frag)
+                    got = page.eval_on_selector_all('[role="tab"][aria-selected="true"]', "a => a.map(t => t.id)")
+                    shown = page.eval_on_selector_all('[role="tabpanel"]:not([hidden])', "a => a.map(t => t.getAttribute('aria-labelledby'))")
+                    self.assertEqual((got, shown), ([tabs[want]], [tabs[want]]))
+
+    def test_hash_target_is_scrolled_into_view(self):
+        """見える結果だけを見る（ブラウザ自身の送りと scrollIntoView のどちらで届いたかは分けない）。"""
+        page, tmp = self.open_browser()
+        for src in self.TEMPLATES:
+            with self.subTest(template=src.name):
+                p, _ = self.page_copy(src, tmp)
+                page.goto(p.as_uri() + "#inner")
+                box = page.evaluate("() => { const r = document.getElementById('inner').getBoundingClientRect(); return [r.height, r.top, r.bottom, innerHeight]; }")
+                self.assertGreater(box[0], 0)
+                self.assertTrue(0 <= box[1] and box[2] <= box[3] + 1, box)
 
 
 if __name__ == "__main__":

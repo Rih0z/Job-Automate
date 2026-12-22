@@ -246,8 +246,18 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
         if (j !== null) { ev.preventDefault(); show(tabs[j], true); }
       });
     });
-    var start = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-    show(start && tabs.indexOf(start) >= 0 ? start : tabs[0], false);
+    /* # の先がタブの button でない時は、その要素を含むタブを開いてそこへ送る (図の中の要素への link)。
+       読めない # (URIError) や見つからない時は最初のタブ */
+    var target = null;
+    try { target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; }
+    catch (e) { target = null; }
+    var start = target && tabs.indexOf(target) >= 0 ? target : null;
+    if (!start && target) {
+      var panel = target.closest('[role="tabpanel"]');
+      start = panel ? tabs.filter(function (t) { return t.getAttribute('aria-controls') === panel.id; })[0] || null : null;
+    }
+    show(start || tabs[0], false);
+    if (start && target !== start) target.scrollIntoView();
   });
 })();
 </script>

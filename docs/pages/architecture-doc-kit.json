@@ -80,7 +80,7 @@
             ],
             [
               "<code>templates/concept_diagram.html</code>",
-              "1 概念 1 枚の図の <code>HTML</code> の雛形（タブ・dark mode・凡例・決定の欄・出典の欄）"
+              "1 概念 1 枚の図の <code>HTML</code> の雛形（タブ・dark mode・凡例・決定の欄・出典の欄。図の中の要素への link は、その要素を含むタブを開く）"
             ],
             [
               "<code>templates/diagram_types.html</code>",

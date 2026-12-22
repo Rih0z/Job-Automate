@@ -2,12 +2,13 @@
 """進捗報告データ（既定は progress-report/v1。criteria の data_schema で変わる）を検証し、criteria の形式で整形して出力する。
 
 使い方: python render_report.py <report.json> [--spec <report-format.json>] [-o <out.txt>]
-終了コード: 0=出力した / 1=データか整形した行が形式に合わない（理由は stderr、stdout は空） / 2=読み込み・引数・criteria の欄の誤り
+終了コード: 0=出力した / 1=データか整形した行が形式に合わない（理由は stderr、stdout は空） / 2=読み込み・書き込み・引数・criteria の欄の誤り / 3=想定外の例外
 """
 import argparse
 import json
 import os
 import re
+import string
 import sys
 import unicodedata
 from datetime import date
@@ -15,6 +16,7 @@ from datetime import date
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_SPEC = os.path.join(os.path.dirname(HERE), "criteria", "report-format.json")
 ISO = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+MAX_BYTES = 5 * 1024 * 1024  # 読む file の大きさの上限
 LEADING_MARKS = ("・", "■", "-", "*", "•")
 
 
@@ -148,8 +150,8 @@ REQUEST_KEYS = ("group_prefix", "note_prefix", "empty_text", "detail_prefix")
 
 SPEC_ERR_REASON = {
     "kind": "章の kind は bullets・initiatives・requests のどれか",
-    "groups": "requests の章の groups は ongoing と done の 2 つの鍵を持つ object",
-    "parts": "requests の章の parts は {id, heading} の 1 件以上の配列で、id は title・notes・details 以外",
+    "groups": "requests の章の groups は ongoing と done の 2 つの鍵に文字列の値を持つ object",
+    "parts": "requests の章の parts は文字列の {id, heading} の 1 件以上の配列で、id は title・notes・details 以外",
     "object": "criteria は JSON の object にする",
     "max_line_chars": "正の整数にする",
 }
@@ -157,11 +159,75 @@ SPEC_ERR_REASON = {
 
 def _part_ok(p):
     """parts の 1 件が {id, heading} で、id が依頼の要素の固定の鍵とぶつからないか。"""
-    return isinstance(p, dict) and "id" in p and "heading" in p and p["id"] not in ("title", "notes", "details")
+    return isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("heading"), str) and p["id"] not in ("title", "notes", "details")
+
+
+STRING_KEYS = ("title_template", "heading_prefix", "bullet_prefix", "initiative_line", "group_prefix", "note_prefix",
+               "empty_text", "detail_prefix", "data_schema")
+TITLE_MARKS = ("start", "end", "start_md", "end_md")
+REQUEST_HEADING_MARKS = ("total", "done", "ongoing")
+
+
+def _strings(v):
+    return isinstance(v, list) and all(isinstance(x, str) for x in v)
+
+
+def _bad_mark(v, names):
+    """置き場所の印のうち、許す名前だけの形（変換・書式指定・属性・添字なし）でない最初の物の理由を返す（無ければ None）。"""
+    try:
+        for _, name, fmt, conv in string.Formatter().parse(v):
+            if name is not None and (name not in names or fmt or conv):
+                mark = "{%s%s%s}" % (name, "!" + conv if conv else "", ":" + fmt if fmt else "")
+                return "使えない置き場所の印 %s。使えるのは %s" % (mark, "・".join("{%s}" % n for n in names))
+    except ValueError:
+        return "置き場所の印の括弧が対になっていない"
+    return None
+
+
+def _type_errors(spec):
+    """書いてある欄の型と置き場所の印の誤りを `欄（理由）` の一覧で返す。空なら、validate を通ったデータの render は例外を出さない。"""
+    errs = []
+
+    def text(where, v, marks=None):
+        why = "文字列にする" if not isinstance(v, str) else _bad_mark(v, marks) if marks else None
+        if why:
+            errs.append("%s（%s）" % (where, why))
+
+    marks = {"title_template": TITLE_MARKS, "initiative_line": ("name", "phrase", "note")}
+    for key in STRING_KEYS:
+        if key in spec:
+            text(key, spec[key], marks.get(key))
+    if "sections" in spec:
+        sections = spec["sections"]
+        if not (isinstance(sections, list) and sections and all(isinstance(s, dict) for s in sections)):
+            errs.append("sections（object の 1 件以上の配列にする）")
+        else:
+            seen = set()
+            for n, s in enumerate(sections):
+                sid = s.get("id")
+                text("sections[%d].id" % n, sid)
+                if isinstance(sid, str):
+                    if sid in seen:
+                        errs.append("sections[%d].id（前の章と同じ）" % n)
+                    seen.add(sid)
+                text("sections[%d].heading" % n, s.get("heading"),
+                     REQUEST_HEADING_MARKS if s.get("kind") == "requests" else ("stages",))
+    if "stages" in spec and not _strings(spec["stages"]):
+        errs.append("stages（文字列の配列にする）")
+    if "progress_phrases" in spec:
+        phrases = spec["progress_phrases"]
+        if not (isinstance(phrases, dict) and _strings(list(phrases.values()))):
+            errs.append("progress_phrases（値が文字列の object にする）")
+        else:
+            for k, v in phrases.items():
+                text("progress_phrases.%s" % k, v, ("stage",))
+    if "note_wrap" in spec and not (_strings(spec["note_wrap"]) and len(spec["note_wrap"]) == 2):
+        errs.append("note_wrap（文字列 2 つの配列にする）")
+    return errs
 
 
 def check_spec(spec):
-    """criteria の欄の要否を見る。含む章の kind に要る欄が無い時の誤りの一覧を返す（空なら合格）。"""
+    """criteria の欄の要否・型・置き場所の印を見て、誤りの一覧を返す（空なら合格）。"""
     errs = []
     for key in ("title_template", "heading_prefix", "bullet_prefix", "sections"):
         if key not in spec:
@@ -179,7 +245,7 @@ def check_spec(spec):
             if not isinstance(s, dict) or s.get("kind") != "requests":
                 continue
             g = s.get("groups")
-            if not (isinstance(g, dict) and "ongoing" in g and "done" in g):
+            if not (isinstance(g, dict) and isinstance(g.get("ongoing"), str) and isinstance(g.get("done"), str)):
                 errs.append("groups")
             parts = s.get("parts")
             if not (isinstance(parts, list) and parts and all(_part_ok(p) for p in parts)):
@@ -193,7 +259,7 @@ def check_spec(spec):
     m = spec.get("max_line_chars")
     if m is not None and not (isinstance(m, int) and not isinstance(m, bool) and m > 0):
         errs.append("max_line_chars")
-    return errs
+    return errs + _type_errors(spec)
 
 
 def _too_long(spec, line):
@@ -296,12 +362,15 @@ def _check_initiatives(errs, spec, sid, items):
             errs.append("%s: オブジェクトにする" % where)
             continue
         n = len(errs)
+        extra = set(it) - {"name", "stage", "progress", "note"}
+        if extra:
+            errs.append("%s: 未定義のキー %s" % (where, ", ".join(sorted(extra))))
         why = _bad_text(it.get("name"))
         if why:
             errs.append("%s.name: %s" % (where, why))
         if it.get("stage") not in spec["stages"]:
             errs.append("%s.stage は %s のいずれか" % (where, "・".join(spec["stages"])))
-        if it.get("progress") not in spec["progress_phrases"]:
+        if not isinstance(it.get("progress"), str) or it["progress"] not in spec["progress_phrases"]:
             errs.append("%s.progress は %s のいずれか" % (where, "・".join(spec["progress_phrases"])))
         if "note" in it and it["note"] is not None:
             why = _bad_text(it["note"])
@@ -410,7 +479,28 @@ def render(report, spec):
     return "\n".join(out).rstrip("\n") + "\n"
 
 
+def _read_json(path):
+    """UTF-8 の JSON を読む。大きすぎる file と深すぎる入れ子は ValueError にする。"""
+    with open(path, "rb") as f:
+        raw = f.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("%s: 5 MB を超える" % path)
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except RecursionError:
+        raise ValueError("%s: 入れ子が深すぎる" % path)
+
+
 def main(argv=None):
+    """終了コードを返す。想定外の例外は型の名前だけを出して 3（1 のデータの誤りと区別する）。"""
+    try:
+        return _run(argv)
+    except Exception as e:
+        print("想定外の例外: %s" % type(e).__name__, file=sys.stderr)
+        return 3
+
+
+def _run(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("report")
     ap.add_argument("--spec", default=DEFAULT_SPEC)
@@ -422,17 +512,15 @@ def main(argv=None):
         except Exception:
             pass
     try:
-        with open(args.spec, encoding="utf-8") as f:
-            spec = json.load(f)
-        with open(args.report, encoding="utf-8") as f:
-            report = json.load(f)
+        spec = _read_json(args.spec)
+        report = _read_json(args.report)
     except (OSError, ValueError) as e:
-        print("読み込めない: %s" % e, file=sys.stderr)
+        print(_safe("読み込めない: %s" % e), file=sys.stderr)
         return 2
     bad = check_spec(spec) if isinstance(spec, dict) else ["object"]
     if bad:
         for k in bad:
-            if k.startswith(("文字", "記法")):
+            if "（" in k:  # 名前が理由を含む誤り
                 print(_safe("criteria の誤り: %s" % k), file=sys.stderr)
             else:
                 print(_safe("criteria の誤り: %s（%s）" % (k, SPEC_ERR_REASON.get(k, "含む章の kind に要る欄が無い"))), file=sys.stderr)
@@ -449,8 +537,12 @@ def main(argv=None):
             print(_safe("形式に合わない: " + e), file=sys.stderr)
         return 1
     if args.output:
-        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
+        try:
+            with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        except OSError as e:
+            print(_safe("書き込めない: %s" % e), file=sys.stderr)
+            return 2
     else:
         sys.stdout.write(text)
     return 0

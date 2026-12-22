@@ -753,6 +753,20 @@ class VerifyStampConformTests(Base):
         self.assertExit(rc, 0, out + err)
         self.assertIn("VPN", json.loads(self.read(sp))["glossary_checks"])
 
+    def test_stamp_record_line_escapes_control_chars(self):  # T41b（語の改行で偽の「記録」の行を作らせない）
+        term = "偽\n記録 x\u001b[2K\u2028y"
+        page = page_backup()
+        page["glossary"][0]["term"] = term
+        page["glossary"] = page["glossary"][:1]
+        page.pop("glossary_checks", None)
+        sp = self.make()
+        p = self.tmp / "pages" / "backup.json"
+        p.write_text(json.dumps(page, ensure_ascii=False), encoding="utf-8")
+        rc, out, err = self.run_cli("stamp", sp, "--page", "backup", "--all-terms", "--by", "確認者 A", "--at", "2026-11-28", "--evidence", "w.md")
+        self.assertExit(rc, 0, out + err)
+        self.assertEqual(out, "記録 pages/backup.json: 偽\\x0a記録 x\\x1b[2K\\u2028y\n")
+        self.assertEqual(list(json.loads(self.read(p))["glossary_checks"]), [term])  # JSON の鍵は元の語のまま
+
     def test_stamp_all_terms(self):  # T42
         sp = self.make()
         rc, _, _ = self.run_cli("stamp", sp, "--page", "backup", "--all-terms", "--by", "確認者 A", "--at", "2026-11-28", "--evidence", "w.md")
@@ -825,6 +839,30 @@ class VerifyStampConformTests(Base):
         self.assertIn("DP-02", so)
         rc, so, _ = self._mutate("index.html", lambda h: re.sub(r"(<a\b[^>]*data-portal-tab[^>]*>)\s*一覧", r"\1List", re.sub(r"(<a\b[^>]*data-portal-tab[^>]*>)\s*用語集", r"\1Glossary", h)), "index")
         self.assertExit(rc, 0, so)
+
+    def test_conform_output_escapes_values_and_hides_home(self):  # T49b
+        out = self.render(self.make())
+        p = out / "backup.html"
+        wtext(p, self.read(p).replace("</body>", '<img alt="x" src="https://x.example/a\x1b[31m\u2028ERROR fake"></body>'))
+        forms = {p.as_posix(), str(p)}
+        for given in sorted(forms):
+            with self.subTest(given=given), mock.patch.object(B.Path, "home", return_value=out):
+                rc, so, _ = self.run_cli("conform", given, "--kind", "page")
+                self.assertExit(rc, 1, so)
+                for raw in ("\x1b", "\u2028", str(out), out.as_posix()):
+                    self.assertNotIn(raw, so)
+                self.assertIn("\\x1b", so)
+                self.assertIn("\\u2028", so)
+                self.assertIn("ERROR ~" + given[-len("/backup.html"):] + ": ", so)
+
+    def test_conform_missing_file_hides_home(self):  # T49c
+        out = self.render(self.make())
+        with mock.patch.object(B.Path, "home", return_value=out):
+            rc, so, se = self.run_cli("conform", out / "none.html", "--kind", "page")
+        self.assertExit(rc, 2, se)
+        self.assertEqual(so, "")
+        self.assertIn("INPUT ERROR missing: ~" + os.sep + "none.html", se)
+        self.assertNotIn(str(out), se)
 
 
 # ======================= 追加の契約 =======================
@@ -2166,13 +2204,23 @@ class DetailLinkTests(DocRuleBase):
                [{"prefix": "../", "reason": "r"}], [{"prefix": "./", "reason": "r"}], [{"prefix": "a/..", "reason": "r"}],
                [{"prefix": "/abs/", "reason": "r"}], [{"prefix": "https://example.com", "reason": "r"}],
                [{"prefix": "ftp://example.com/", "reason": "r"}], [{"prefix": f"p{i}/", "reason": "r"} for i in range(21)],
-               [{"prefix": "docs/", "reason": ""}], [{"prefix": "docs/", "reason": 5}]]
+               [{"prefix": "docs/", "reason": ""}], [{"prefix": "docs/", "reason": 5}],
+               # 照合は ? と # の前だけを比べるので、含む prefix は何にも当たらない
+               [{"prefix": "docs/?x", "reason": "r"}], [{"prefix": "docs/#x", "reason": "r"}], [{"prefix": "docs/x.md?", "reason": "r"}],
+               [{"prefix": "https://example.com/r/?q", "reason": "r"}], [{"prefix": "https://example.com/r/#a", "reason": "r"}]]
         for v in bad:
             with self.subTest(v=str(v)[:60]):
                 rc, out = self.body('<a href="docs/x.md">一</a>', md_link_allow=v)
                 self.assertExit(rc, 1, out)
                 self.assertTrue([ln for ln in out.splitlines() if ln.startswith("ERROR site.json: DP-37 ")], out)
                 self.assertEqual(warn_lines(out, "DP-37"), [], out)
+
+    def test_allow_prefix_error_says_query_and_hash_are_not_allowed(self):  # L10c
+        rc, out = self.body('<a href="docs/x.md">一</a>', md_link_allow=[{"prefix": "docs/?x", "reason": "r"}])
+        self.assertExit(rc, 1, out)
+        bad = [ln for ln in out.splitlines() if ln.startswith("ERROR site.json: DP-37 ")]
+        self.assertEqual(len(bad), 1, out)
+        self.assertTrue(bad[0].endswith("（? と # は使えない）: docs/?x"), bad[0])
 
     def test_allow_limit_boundary(self):  # L10b
         allow = [{"prefix": f"p{i}/", "reason": "r"} for i in range(19)] + [{"prefix": "docs/", "reason": "r"}]
