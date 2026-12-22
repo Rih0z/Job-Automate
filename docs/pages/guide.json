@@ -342,7 +342,7 @@
         },
         {
           "type": "note",
-          "html": "<strong><code>CR-168</code>（作者のアドレスを commit の前に確かめる）の進み具合</strong>　状態: 進行中　日付: 2026-12-23。済んだこと: まだ無い。残り: 作者か記録者（<code>committer</code>）のアドレスが会社の物なら <code>commit</code> を止める検査を、試験から作って登録する。照らす会社のアドレスの値は、公開しない設定に置く。検査で見えない書き方を決まりに書く。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-168\">長期計画のこの課題のタブ</a>。"
+          "html": "<strong><code>CR-168</code>（作者のアドレスを commit の前に確かめる）の進み具合</strong>　状態: 終えた　日付: 2026-12-23。作者か記録者（<code>committer</code>）のアドレスが会社の物なら <code>commit</code> を止める検査を、試験から作って登録した。公開しない一時のリポジトリで、会社のアドレスなら止まり、個人用なら通ることも確かめた。この検査が見ない <code>commit</code> は、<code>CR-198</code>（push の前に作者のアドレスを確かめる）で見る。"
         },
         {
           "type": "h3",
