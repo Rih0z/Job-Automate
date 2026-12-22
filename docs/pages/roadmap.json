@@ -222,8 +222,8 @@
               "<code>P1</code>",
               "1",
               "レビュー系の skill（<code>.claude/skills/review-*</code> ほか）・<code>harness-compliance-audit</code>・<code>skills-audit</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "<code>CR-194</code>",
               "<code>CR-192</code> の (2) を引き取る"
             ],
@@ -2118,6 +2118,30 @@
             {
               "type": "p",
               "html": "並走する session の push を 1 本の経路にまとめる skill（自分の commit だけを作業ツリーに触らずに載せ直して 1 本ずつ送る道具・作者の記録・作業の終わりの hook）を作り、端末ローカルの対象へ配る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-196",
+      "label": "CR-196",
+      "sections": [
+        {
+          "id": "issue-cr-196-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-23"
+            },
+            {
+              "type": "p",
+              "html": "自前のレビュー skill と Anthropic のレビュー skill を同じ対象で比べ、良い方に寄せて重なりを減らし、prompt-audit などの公式の点検を普段の流れに組み込む"
             }
           ]
         }
