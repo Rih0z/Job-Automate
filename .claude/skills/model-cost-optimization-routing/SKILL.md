@@ -3,8 +3,8 @@ name: model-cost-optimization-routing
 description: "Audits and updates a project's CLAUDE.md, rules, Skills, and custom agent configs to enforce cost-optimal model routing (orchestrator model decides difficulty/scope/risk/cost and delegates simple work to a cheap model, complex work to a high-capability model, using the high-cost model only when necessary). Use when the user asks to 'モデル選択を最適化して', 'Claudeのコストを最適化して', 'サブエージェントの役割分担を整理して', 'コスト削減のため Sonnet と Opus の使い分けを決めて', 'orchestrator/executor/specialist の振り分けルールを作って', or wants a model-routing policy added to CLAUDE.md. 使わない場面: 個々の作業をどのモデルで実行するかをその場で決めるだけの依頼（このまま委任すればよい）、skill 単体の品質採点（review-skill）、skill 体系全体の点検（skills-audit）。プロジェクトに既にモデル振り分けの rules がある場合は、新規作成せず、その内容との差分の確認にとどめる。"
 metadata:
   provenance: domain-prompt
-  version: "1.3"
-  updated: "2026-10-30"
+  version: "1.4"
+  updated: "2026-12-22"
 ---
 
 # モデル選択・委任コスト最適化
@@ -79,7 +79,7 @@ metadata:
 | 変更したファイル | 変更なし(更新案のみ) |
 | 未達の項目 | 第6節の 5 項目が委任テンプレートに無い |
 
-- 依頼: 「`.claude/agents/` が無いプロジェクトで振り分けルールを作って」。「エラー時の対処」に従い、構成案(CLAUDE.md への追記案とエージェント定義の雛形)だけを示し、ファイルは了承後に作る。
+- 依頼: 「`.claude/agents/` が無いプロジェクトで振り分けルールを作って」。「エラー時の対処」に従い、CLAUDE.md への追記とエージェント定義を作り、作ったファイルを報告に書く。
 
 ### 報告形式
 
@@ -93,7 +93,7 @@ metadata:
 
 ## エラー時の対処
 
-- `.claude/agents/` や `.claude/skills/` が存在しない: 無いことを報告に書き、必要なファイル構成案を示す。ファイルは、ユーザーの了承を得てから作る。
+- `.claude/agents/` や `.claude/skills/` が存在しない: 無いことを報告に書く。手順 2 で更新すると決まった時（作成や更新の明示の依頼）は、了承を待たずに必要なファイルを作り、作ったパスを報告に書く。案だけ・確認だけの依頼と曖昧な依頼では、構成案を示して止める。
 - CLAUDE.md が存在しない: 新規作成の案だけを示して止める。
 - ルール同士が矛盾していて、どちらが正しいか判断できない: 変更せず、矛盾の箇所を示してユーザーに確認する。
 
@@ -113,3 +113,4 @@ metadata:
 - 1.1: 手順・完了の判定・報告形式を追加
 - 1.2: 詳細な第1〜9節を references/routing-policy.md へ分離し、前提と方針の要点を追加
 - 1.3: 低コスト / 高コストの判定を閾値表に置き換え、報告表の記入例と使用例を追加。サブエージェントの仕組みが無い環境での読み替えを前提に追記
+- 1.4: `.claude/agents/` などが無い時に、了承を待たずに必要なファイルを作って報告する形にした（案だけを求められた時は案で止める）
