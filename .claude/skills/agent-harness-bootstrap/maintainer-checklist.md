@@ -2,6 +2,12 @@
 
 本スキル（`SKILL.md` + supporting files）を更新する人向け。**生成される CLAUDE.md の評価には関係しない**（生成物の評価は `rubric.md` を使う）。
 
+## 目次
+
+- [更新時の確認](#更新時の確認) / [更新履歴](#更新履歴)
+
+## 更新時の確認
+
 - [ ] Step 7 で WebFetch が要件化されているか
 - [ ] Step 8 で `/clear` + handoff 保存が指示されているか
 - [ ] handoff 規約（ファイル名 `[YYYY-MM-DD]-issue-[ID]-[識別単語].md`、受領を台帳に記録し完了時に `done` で削除、未受領で 30 日超は確認なしで `sweep --apply` で退避、issue ファイルへの完全パス記載）が一貫しているか
@@ -44,6 +50,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-23 (1.8.44): 由来台帳に要素 commit-identity-gate（author-preference、既定で非採用。commit の作者のアドレスを会社のドメインと照らして止める hook）を足し、hooks-reference.md と step8-step9-output-and-verify.md に説明と移植の手順を、`scripts/provenance-check.test.sh` に契約の試験 T122〜T124 を足した（CR-168）。選択の記録 `.claude/harness-selection.json` を持つ移植済みの対象では、要素の網羅の検査（C11）に落ちるので、次の再同期で `selected: false`・`decided_by: "default"` の行を足す
 - 2026-12-22 (1.8.43): 最終報告の「生成内容の要約」の「3 行以内」を、要点だけという目的の言葉に替えた（CR-194 の prompt-audit。SKILL.md と step8-step9-output-and-verify.md）。移植済みの対象で直す物は無い
 - 2026-12-22 (1.8.42): template.md の末尾の任意の行（古いモデル向けの急かす語の例）を消し、operational-knowhow.md の skills 更新時のレビュー要件の見出しから強調語を外した（CR-194 の prompt-audit。前者は CR-192 の (6) に当たる）。移植済みの対象では、対象の CLAUDE.md の末尾に同じ行があれば消してよい
 - 2026-12-19 (1.8.41): 由来台帳の要素 doc-hygiene の summary と history に、H-6 が課題の進み具合の欄（note の block）だけの違いを「直した」と数えないことと、H-5c が対応表の重なったキーを止めることを足した（CR-187 段 B の B5a）。hooks-reference.md と target_contract は変えない。

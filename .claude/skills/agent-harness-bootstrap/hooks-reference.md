@@ -8,7 +8,7 @@
 - [hooks 化候補の判断基準](#hooks-化候補の判断基準) / [hooks 設計指針](#hooks-設計指針) / [hooks のセキュリティと信頼](#hooks-のセキュリティと信頼)
 - [出力の使い分け（通知・継続・block）](#出力の使い分け通知継続block)
 - [参考 hook 構成](#参考-hook-構成6-hook-例すべて任意採用) / [外部規約のキャッシュ運用](#外部規約のキャッシュ運用任意posttooluse-レビュー系-hook-向け) / [hooks 監査](#hooks-監査定期点検)
-- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用) / [local-targets・local-propagation](#local-targetslocal-propagation端末ローカルの対象任意採用) / [catalog-gate](#catalog-gateカタログの検査を-commit-の前に回す任意採用)
+- [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用) / [local-targets・local-propagation](#local-targetslocal-propagation端末ローカルの対象任意採用) / [catalog-gate](#catalog-gateカタログの検査を-commit-の前に回す任意採用) / [commit-identity-gate](#commit-identity-gate作者のアドレスを-commit-の前に確かめる任意採用)
 
 SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と生成手順 Step 8-3 から参照する。**hooks は「確実に毎回実行したい規律」が実在する時だけ導入する**（単発・並走なしの小規模開発では省略してよい）。各 hook イベントの出力契約（どの stdout が context 注入されるか / `additionalContext` JSON の要否 / `systemMessage` / `exit 2` の意味 / Stop の連続 block 上限）は **hook 生成直前に hooks reference を WebFetch で確認**する（焼き込まず現行仕様に従う）。
 
@@ -203,3 +203,23 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
   11. `core.hooksPath` を設定した端末では `.git/hooks` の入口は動かない（hook-status が not-chained を返して知らせる）。同じ repo の `.githooks/pre-commit`（skill のレビューの gate）とは別の入口で、つながない。
   12. main の HEAD にも `main`・`master` の branch にも `catalog_gate.py` が無い repo では、登録簿のある作業ツリーの commit は止まる。python が見つからない時は、入口がカタログに触れない commit も含めて全部止める（`CATALOG_GATE_PYTHON` で指定する案内を出す）。入口が入ったまま main から `catalog_gate.py` を消した時は、それを戻す commit も同じ入口で止まるので、運用者が `.git/hooks/pre-commit` を退けてから戻し、戻した後に `catalog_gate.py ensure` で入れ直す（hook を外すのは人の判断）。
   13. ensure・hook-status の判定は `local_targets.py` と同じ形を 2 か所に持つ。
+
+## commit-identity-gate（作者のアドレスを commit の前に確かめる・任意採用）
+
+> provenance: author-preference · id: commit-identity-gate（運用者の好み。Anthropic の公式ベストプラクティスにこの形は無い）
+
+commit の作者・committer のメールに会社のアドレスを使わない決まりを、commit の前に確かめて止める hook。入口は `.claude/hooks/pre-git-commit-identity-gate.sh`（PreToolUse の matcher `Bash|PowerShell`、timeout 30）、本体は `.claude/hooks/commit_identity.py`。移植の手順は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節。
+
+- 設定: gitignore した `.claude/commit-identity.local.json` に `{"blocked_domains": ["example.com"]}` の形で書く。値はドメインだけで、下位のドメインにも当たる。公開側のファイルと commit の文には値を書かない。起動したルートが worktree で設定が無ければ、主の作業ツリーの設定を見る。
+- 照らす物: commit を打つ場所での `git var GIT_AUTHOR_IDENT` と `git var GIT_COMMITTER_IDENT`。止める時の文に、アドレスも会社のドメインも出さない。
+- 設定が無い時は、確かめていないと知らせて通す。設定がある時に止めるのは、ドメインに当たる時、設定が開けない・形でない時、評価できない時（git が動かない、python が見つからない、など）、検査できる形でない commit の時。
+- 検査して通す形は、Bash のツールの単独の `git commit`（`-q`・`-m` と、その長い綴りだけ）と、`git -C '<完全パス>'` を付けた同じ形。`--amend`・`-a`・`--author`・path の指定・つないだ書き方・PowerShell のツールの commit は止める。
+- 限界:
+  1. コマンドの文字列に語が現れない書き方（変数・別名・script の中の commit など）は見ない。
+  2. commit を作るほかの命令（merge・revert・cherry-pick・rebase・am・pull）と、元の作者を引き継ぐ commit は見ない。
+  3. 人の端末、Codex、ほかのリポジトリから起動した session では働かない。
+  4. Bash のツールの環境だけに入った GIT_AUTHOR_EMAIL などは見えない。判定から commit までの間に設定が変わった時も同じ。
+  5. この hook が起動しない時と、30 秒の時間切れの時は、Claude Code の動きで検査なしに通る。
+  6. 照らすのは書いたドメインだけで、設定に足し忘れたドメインは通る。
+  7. commit という名前の branch の push や、git の後ろに commit の語があるだけの命令も止めることがある（文字列を探すだけなら Grep・Read・Write を使う）。
+  8. 1〜6 があるので、git config の `user.email` と `user.useConfigOnly=true` は省かない。

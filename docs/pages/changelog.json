@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-23</strong>: <code>commit</code> の作者か記録者のメールアドレスが会社の物なら止める検査 <code>.claude/hooks/pre-git-commit-identity-gate.sh</code> を足した。会社のドメインは、公開しない設定に書く。何を止め、何を見ないかは <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a> にある（<code>CR-168</code>、<code>agent-harness-bootstrap</code> 1.8.44）。",
             "<strong>12-19</strong>: 重なった文書を見つけて片付ける手順を <a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a> に足し、1 回目の判定を記録した。<code>workflows/software-development/design/design-guidelines.md</code> の色の比と基準の誤り、<code>workflows/software-development/three-agent/README.md</code> の保存先と工程の順、<code>design-system.md</code> の色と基準、<code>automation.md</code> の矛盾も直した（<code>CR-187</code>）。",
             "<strong>12-19</strong>: 未説明の実装の説明を書き足す役の手順を <code>issue-lifecycle-tracking</code> に足し、最初の 1 回分を書いた。<a href=\"skills-index.html#sec-s2\">skill の一覧</a> を、分野ごとの表（1 行に skill 1 つ）に組み替え、説明がまだ無い物が見て分かるようにした（<code>CR-187</code>）。",
             "<strong>12-19</strong>: 長期計画の未着手の課題のうち、仕組みを説明する節がある 41 件に、正本の docs のリンクと進み具合の欄を付けた（<code>CR-187</code>）。",

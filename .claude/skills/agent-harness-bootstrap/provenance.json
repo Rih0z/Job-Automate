@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-19",
+  "updated": "2026-12-23",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -2725,6 +2725,74 @@
             "type": "grep_absent",
             "path": "CLAUDE.md",
             "pattern": "local_propagation\\.py"
+          }
+        ]
+      }
+    },
+    {
+      "id": "commit-identity-gate",
+      "kind": "hooks",
+      "provenance": "author-preference",
+      "summary": "commit の作者・committer のメールに会社のアドレスを使わない決まりを、commit の前に確かめて止める hook: gitignore した .claude/commit-identity.local.json の blocked_domains と、git var GIT_AUTHOR_IDENT・GIT_COMMITTER_IDENT のアドレスのドメイン（下位のドメインを含む）を照らし、当たれば止める。設定が無い時は知らせるだけで止めない。設定がある時は、評価できない時も、決まった形（単独の git commit の -q と -m、または git -C '<完全パス>' を付けた同じ形）でない commit も止める。",
+      "applies_to": [
+        ".claude/hooks/pre-git-commit-identity-gate.sh（PreToolUse, Bash|PowerShell）",
+        ".claude/hooks/commit_identity.py（本体）",
+        "CLAUDE.md アップロードポリシー（KH-0025 の項の hook の括弧）"
+      ],
+      "files": [
+        ".claude/hooks/pre-git-commit-identity-gate.sh",
+        ".claude/hooks/commit_identity.py",
+        ".claude/hooks/test_pre_git_commit_identity_gate.py"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [
+        "claude-md-upload-policy"
+      ],
+      "note": "著者の好みなので既定で非採用。選んだ移植先では、決まった形以外の commit（--amend・-a・path の指定・つないだ書き方・PowerShell のツールの commit）が止まる。files[] を同じパスへ写し、commit の書き方の判定に使う .claude/hooks/skill_review_narrow.py も写す（files に入れないのは、要素 doc-hygiene も写すファイルで、入れると doc-hygiene だけを選んだ対象が混入と判定されるため）。.gitignore に .claude/commit-identity.local.json の行を足してから設定を作り、値は公開側に書かない。最後に settings.json の PreToolUse（matcher Bash|PowerShell、timeout 30）に登録する。手順は step8-step9-output-and-verify.md、限界は hooks-reference.md の「commit-identity-gate」節。試験の T27（照合の写しが元と同じか）は、文書の検査の hook がある時だけ動く。この要素を選ばない時は、CLAUDE.md の KH-0025 の項から hook の括弧を外す。止める時の文が指す決まりの番号（KH-0025）は、移植先の CLAUDE.md の決まりの項に付けた ASCII の目印に書き換える。依存は Python 3.8 以上（標準ライブラリのみ）と git（試験は 2.32 以上）。",
+      "history": "2026-12-23: 新設（CR-168。決まりが指示と user.useConfigOnly だけで守られていて、機械の止めが無かった）。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/pre-git-commit-identity-gate.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/commit_identity.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/hooks/skill_review_narrow.py"
+          },
+          {
+            "type": "grep",
+            "path": "CLAUDE.md",
+            "pattern": "commit-identity\\.local\\.json"
+          },
+          {
+            "type": "gitignore",
+            "pattern": ".claude/commit-identity.local.json"
+          },
+          {
+            "type": "settings_hook",
+            "event": "PreToolUse",
+            "pattern": "pre-git-commit-identity-gate\\.sh"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/pre-git-commit-identity-gate.sh"
+          },
+          {
+            "type": "file_absent",
+            "path": ".claude/hooks/commit_identity.py"
+          },
+          {
+            "type": "grep_absent",
+            "path": "CLAUDE.md",
+            "pattern": "commit-identity\\.local\\.json"
           }
         ]
       }

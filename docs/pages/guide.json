@@ -308,7 +308,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "このリポジトリは公開されているので、審査を受けていない skill や、出してはいけない名前が外へ出る前に止める検査を置いている。<code>commit</code> の前には、skill の審査の記録、課題の台帳・長期計画・決まりの台帳の書き漏れ、説明の文書の直し忘れ、ベストプラクティスの登録簿の形を見る。<code>push</code> の前には、skill の審査の記録と、この端末だけに登録したほかのリポジトリの名前が送る変更に入っていないかを見る。"
+          "html": "このリポジトリは公開されているので、審査を受けていない skill や、出してはいけない名前が外へ出る前に止める検査を置いている。<code>commit</code> の前には、skill の審査の記録、課題の台帳・長期計画・決まりの台帳の書き漏れ、説明の文書の直し忘れ、ベストプラクティスの登録簿の形、作者のメールアドレスを見る。<code>push</code> の前には、skill の審査の記録と、この端末だけに登録したほかのリポジトリの名前が送る変更に入っていないかを見る。"
         },
         {
           "type": "img",
@@ -319,6 +319,10 @@
         {
           "type": "p",
           "html": "skill の審査の検査は、単独で打った <code>commit</code> か <code>push</code> なら、そこに入る skill だけで判定し、ほかの書き方では全部の skill を見る。作業を終える時にも同じ検査があり、その session が編集した skill だけで止め、ほかの session の分は名前を知らせて通す。なお文書の検査は、<code>Bash</code> で単独に打った <code>git commit -m</code> だけ（別の作業ツリーや別のリポジトリへは、<code>git -C</code> を付けた同じ形）を通し、Claude がほかの書き方で打つ <code>commit</code> は止める。審査の記録がどう作られ、いつ無効になるかは <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a> にある。"
+        },
+        {
+          "type": "p",
+          "html": "作者のアドレスの検査は、<code>commit</code> に残る作者と記録者（<code>committer</code>）のメールアドレスを、会社のドメインの一覧と照らし、当たれば止める。会社のアドレスが公開の履歴に残るのを防ぐためで、一覧は公開しない設定 <code>.claude/commit-identity.local.json</code> に置く。この設定が無い端末では、確かめていないと知らせるだけで止めない。設定があるのに確かめられない時は止める。見ないのは、人が端末で打つ <code>commit</code>、別名やスクリプトの中の <code>commit</code>、取り込み（<code>merge</code> や <code>cherry-pick</code>）で作られる <code>commit</code>、ほかのリポジトリから始めた作業の <code>commit</code>。そのため、<code>git</code> の設定で個人用のアドレスを決めておくことは省けない。<code>push</code> の前にも作者を見る検査は、<code>CR-198</code>（送る範囲の作者のアドレスを確かめる）で作る。"
         },
         {
           "type": "p",

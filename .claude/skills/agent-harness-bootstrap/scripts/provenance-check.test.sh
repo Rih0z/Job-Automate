@@ -31,6 +31,7 @@
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
+#   T122-T124 実台帳の commit-identity-gate の契約 (C12。CR-168): 設計の値・1 つずつ欠いた時・非選択の時
 #   T85-T92（T86b 含む）実台帳の review-cycle-parameters の --target 契約: 「進まない兆候」「進まない時の扱い」の有無、converged-autonomy の /収束/ と issue-lifecycle の括弧書きとの干渉 (C12)
 # 実行: bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh
 
@@ -726,6 +727,51 @@ key = lambda c: json.dumps(c, sort_keys=True)
 print("yes" if sorted(map(key, got)) == sorted(map(key, want)) else "no")
 PY
 )"
+
+# ---------- CR-168: 実台帳の commit-identity-gate（設計 plan.md 4 節の P1〜P3） ----------
+CI_CONTRACT=$(python - "$REAL_DIR/provenance.json" harness/gh.json <<'PY'
+import json, sys
+man, out = sys.argv[1:3]
+e = next((x for x in json.load(open(man, encoding="utf-8"))["elements"] if x.get("id") == "commit-identity-gate"), {"target_contract": {}})
+json.dump({"schema": "harness-provenance/v1", "provenance_levels": {"author-preference": {"default_selection": "ask"}},
+           "elements": [{"id": "gh", "provenance": "author-preference", "target_contract": e["target_contract"]}]}, open(out, "w", encoding="utf-8"))
+H = ".claude/hooks/"
+grep = {"path": "CLAUDE.md", "pattern": "commit-identity\\.local\\.json"}
+want = {"when_selected": [{"type": "file_exists", "path": H + "pre-git-commit-identity-gate.sh"},
+                          {"type": "file_exists", "path": H + "commit_identity.py"},
+                          {"type": "file_exists", "path": H + "skill_review_narrow.py"},
+                          dict(grep, type="grep"),
+                          {"type": "gitignore", "pattern": ".claude/commit-identity.local.json"},
+                          {"type": "settings_hook", "event": "PreToolUse", "pattern": "pre-git-commit-identity-gate\\.sh"}],
+        "when_unselected": [{"type": "file_absent", "path": H + "pre-git-commit-identity-gate.sh"},
+                            {"type": "file_absent", "path": H + "commit_identity.py"},
+                            dict(grep, type="grep_absent")]}
+print("yes" if e["target_contract"] == want else "no")
+PY
+)
+t "T122 実台帳の commit-identity-gate の契約が設計の値と一致する" yes "$CI_CONTRACT"
+ci_setup() { # $1=dir（全部そろった対象）
+  gh_setup "$1"; mkdir -p "$1/.claude/hooks"
+  : > "$1/.claude/hooks/pre-git-commit-identity-gate.sh"; : > "$1/.claude/hooks/commit_identity.py"; : > "$1/.claude/hooks/skill_review_narrow.py"
+  printf '# x\n\n設定は .claude/commit-identity.local.json に書く。\n' > "$1/CLAUDE.md"
+  printf '.claude/commit-identity.local.json\n' > "$1/.gitignore"
+  gh_settings "$1" '{"hooks":{"PreToolUse":[{"matcher":"Bash|PowerShell","hooks":[{"type":"command","command":"bash .claude/hooks/pre-git-commit-identity-gate.sh"}]}]}}'
+}
+ci_setup ci1
+t "T123 選んだ対象に全部あれば PASS" 0 "$(gh_run ci1)"
+ci_setup ci2; : > ci2/.gitignore
+t "T123 .gitignore の行が無ければ FAIL し、その行を示す" "1 yes" "$(gh_run ci2) $(gh_has .claude/commit-identity.local.json)"
+ci_setup ci3; gh_settings ci3 "$GH_SETTINGS_OK"
+t "T123 settings.json の登録が無ければ FAIL し、hook の名前を示す" "1 yes" "$(gh_run ci3) $(gh_has pre-git-commit-identity-gate)"
+ci_setup ci4; printf '# x\n' > ci4/CLAUDE.md
+t "T123 CLAUDE.md に設定の置き場が無ければ FAIL し、CLAUDE.md を示す" "1 yes" "$(gh_run ci4) $(gh_has CLAUDE.md)"
+ci_setup ci5; rm -f ci5/.claude/hooks/skill_review_narrow.py
+t "T123 照合の部品が無ければ FAIL し、その名前を示す" "1 yes" "$(gh_run ci5) $(gh_has skill_review_narrow.py)"
+ci_unselect() { printf '{"schema":"harness-selection/v1","decided_by":"user","selections":{"gh":{"selected":false,"decided_by":"user"}}}' > "$1/.claude/harness-selection.json"; }
+ci_setup ci6; ci_unselect ci6; printf '# x\n' > ci6/CLAUDE.md; rm -f ci6/.claude/hooks/pre-git-commit-identity-gate.sh ci6/.claude/hooks/commit_identity.py
+t "T124 選ばない対象に照合の部品だけがあっても PASS" 0 "$(gh_run ci6)"
+: > ci6/.claude/hooks/commit_identity.py
+t "T124 選ばない対象に本体があれば FAIL し、その名前を示す" "1 yes" "$(gh_run ci6) $(gh_has commit_identity.py)"
 unset GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
 
 echo "---"

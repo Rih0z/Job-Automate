@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 .claude/local-targets.json
 .claude/local-propagation.json
+.claude/commit-identity.local.json
