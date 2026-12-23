@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -2854,6 +2854,22 @@
       ],
       "note": "一般の観点の組（general）は Anthropic の公式資料だけを出典にするので official-derived。log-analysis の観点の組は MCP 仕様・OWASP など Anthropic の外の出典を含む。どちらも AGENTS.md の公式準拠の採点（principles[]）ではない。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、SKILL.md の N/A と合否の文だけで動く。",
       "history": "2026-12-11: CR-170 の (2) で新設。"
+    },
+    {
+      "id": "skill-parallel-push-queue",
+      "kind": "skill",
+      "provenance": "author-preference",
+      "summary": ".claude/skills/parallel-push-queue — 1 つの repo（共有の作業ツリーや worktree）で複数の session を走らせる著者の運用から生まれた仕組み。名指しした自分の未 push の commit だけを、作業ツリー・index・branch を触らずに origin の既定の branch へ 1 本ずつ送る。先を越されたら最新の上に載せ直し、ぶつかる・ほかの担当の commit と重なる・レビューした中身と違う時は、送らずに理由と次の一手を出す。",
+      "skills": [
+        "parallel-push-queue"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "soft_depends_on": [
+        "skill-review-gate-hook"
+      ],
+      "note": "複数の session を同時に走らせない移植先では要らない。道具の中の push は、コマンドの文字列だけを見る hook には見えない。skill-review-gate-hook の hook はこの道具の起動も push とみなすが、移植先が自前の push の検査を持つ時は、道具の名前も拾うように直してから使う。設定 .claude/push-queue.json は任意（例は skill の references/）。依存は git 2.40 以上と Python 3.10 以上（標準ライブラリだけ）。",
+      "history": "2026-12-24: CR-173 で新設（skill は 4e6de94、台帳への登録は後の commit）。"
     },
     {
       "id": "skill-readable-tech-docs",
