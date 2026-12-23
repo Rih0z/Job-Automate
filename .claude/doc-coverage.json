@@ -106,7 +106,7 @@
     ".claude/skills/review-business-idea/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/review-changes/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"]},
     ".claude/skills/review-chatbot-operation-design/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
-    ".claude/skills/review-gate/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"], "verified": [{"date": "2026-12-23", "commit_scope": ".claude/skills/review-gate/SKILL.md", "why": "変えたのは、どの変更を通すかを repo の審査の重さの決まりに従わせる 1 文と版。page は skill を使った時の働きだけを書いていて変わらない（CR-202）"}]},
+    ".claude/skills/review-gate/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"], "verified": [{"date": "2026-12-24", "commit_scope": ".claude/skills/review-gate/SKILL.md", "why": "SKILL.md で変えたのは版だけ。観点は criteria/release.json に check を 2 つ足した。page は skill を使った時の働きだけを書いていて変わらない（CR-147）"}]},
     ".claude/skills/review-implementation/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"]},
     ".claude/skills/review-ops/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/review-oss-contribution/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},

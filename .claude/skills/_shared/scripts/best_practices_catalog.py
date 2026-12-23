@@ -8,11 +8,16 @@
                            その sha256 と、verbatim の引用が本文に含まれるかも確かめる。
   list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
   stale [--today DATE]     retrieved_on + max_age_days を過ぎた出典を出す（当日はまだ期限内）。
+  scan                     カタログごとに、引いている手順と観点の file を出す。どこからも引かれない物と、
+                           owner_skill の中から引かれない物があれば 1（書かれているかだけを見る）。
+                           読む場所は CONSUMER の一覧だけ。
+                           conformant はファイル名か項目 ID で照らす。migrating は項目の形が違うのでファイル名だけで照らし、
+                           見つからなくても違反にしない。
   fetch --catalog ID --out D  そのカタログの https の出典を取得して D/<catalog id>/<source id>.html に書く。
 
 共通: --root で repo ルートを指す（省けば script の位置から 4 階層上）。
 終了コード: 0 合格 / 1 不合格 / 2 入力・使い方の誤り / 3 想定外の例外。
-check・list・stale は何も書き換えず、ネットワークに出ない。どのサブコマンドも環境変数・資格情報を読まない
+check・list・stale・scan は何も書き換えず、ネットワークに出ない。どのサブコマンドも環境変数・資格情報を設定として読まない
 （fetch の既定の opener は環境変数のプロキシを読まず、https 以外への転送に従わない）。
 """
 
@@ -21,8 +26,10 @@ from datetime import date, timedelta
 import hashlib
 import html
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -60,6 +67,11 @@ INDEX_KEYS = {
     "migrating_allowlist": True, "note": False,
 }
 
+# scan が使う側として読む file。カタログ・試験・変更の記録・台帳・docs は数えない
+CONSUMER = re.compile(
+    r"\.claude/skills/(?!_shared/)[^/]+/(?:SKILL\.md|criteria/.+\.json"
+    r"|references/(?!(?:.*/)?(?i:changelog|history)[^/]*$).+\.md)"
+    r"|workflows/.+\.md|issue/criteria/.+\.json|CLAUDE\.md|AGENTS\.md|REVIEW\.md|\.claude/agent-separation\.md")
 SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -405,6 +417,34 @@ def stale_sources(catalogs, today):
     return out
 
 
+def mentions(text, name, ids):
+    """text に、カタログのファイル名か項目の完全な ID が 1 つでも書かれているか。"""
+    found = [r"(?<![A-Za-z0-9_.-])%s(?![A-Za-z0-9_-]|\.[A-Za-z0-9])" % re.escape(name)]
+    found += [r"(?<![A-Za-z0-9_.-])%s(?![A-Za-z0-9_-]|\.[A-Za-z0-9])" % re.escape(i) for i in ids]
+    return re.search("|".join(found), text) is not None
+
+
+def catalog_consumers(index, catalogs, texts):
+    """[(登録の行, 引いている file の一覧)] を返す。path の形が不正な行は一覧を None にする。
+
+    texts: {repo ルートからのパス: 本文}
+    """
+    data_by_id = dict(catalogs)
+    entries = [e if isinstance(e, dict) else {} for e in index.get("catalogs") or []]
+    own = {e["path"] for e in entries if _rel_path_ok(e.get("path"))}
+    out = []
+    for entry in entries:
+        if not _rel_path_ok(entry.get("path")):
+            out.append((entry, None))
+            continue
+        practices = (data_by_id.get(entry.get("id")) or {}).get("practices") or []
+        ids = [p["id"] for p in practices if isinstance(p, dict) and isinstance(p.get("id"), str)]
+        name = PurePosixPath(entry["path"]).name
+        out.append((entry, sorted(rel for rel, text in texts.items()
+                                  if rel not in own and mentions(text, name, ids))))
+    return out
+
+
 # ---------------------------------------------------------------- CLI
 
 def default_root():
@@ -502,6 +542,48 @@ def cmd_stale(args, root):
     return 0
 
 
+def consumer_texts(root):
+    """git に載っている file のうち、使う側になりうる物の本文を読む。
+
+    GIT_DIR・GIT_INDEX_FILE などを引き継ぐと root と別の repo を読むので、GIT_ で始まる環境変数は渡さない。
+    """
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    try:
+        done = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, timeout=60, env=env)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise InputError("scan: git ls-files を実行できない（%s）" % type(e).__name__) from None
+    if done.returncode != 0:
+        raise InputError("scan: git ls-files が失敗した（git の作業ツリーで実行する）")
+    texts = {}
+    for rel in done.stdout.decode("utf-8", "replace").split("\0"):
+        path = Path(root) / rel
+        if CONSUMER.fullmatch(rel) and path.is_file():
+            texts[rel] = path.read_text(encoding="utf-8", errors="replace")
+    return texts
+
+
+def cmd_scan(args, root):
+    index, _, catalogs = load_all(root)
+    errors = []
+    for entry, users in catalog_consumers(index, catalogs, consumer_texts(root)):
+        cid, owner = entry.get("id"), entry.get("owner_skill")
+        if users is None:
+            errors.append("%s: path: repo ルートからの / 区切りの相対パスにする" % cid)
+            continue
+        migrating = entry.get("conformance") == "migrating"
+        print("%s\t%s\t%s%s" % (cid, entry.get("domain"), ", ".join(users) or "-",
+                              "\t名前だけで照らした" if migrating else ""))
+        if migrating:
+            continue
+        if not users:
+            errors.append("%s: 使う側が無い（手順か観点から引くか、登録を外す）" % cid)
+        elif owner and not any(u.startswith(".claude/skills/%s/" % owner) for u in users):
+            errors.append("%s: owner_skill の %s から引かれていない" % (cid, owner))
+    for e in errors:
+        sys.stderr.write(e + "\n")
+    return 1 if errors else 0
+
+
 class NoDowngradeRedirectHandler(urllib.request.HTTPRedirectHandler):
     """https から https 以外への転送に従わない。"""
 
@@ -573,6 +655,7 @@ def build_parser():
     sub.add_parser("list", parents=[common])
     ps = sub.add_parser("stale", parents=[common])
     ps.add_argument("--today", type=_date_arg, default=None)
+    sub.add_parser("scan", parents=[common])
     pf = sub.add_parser("fetch", parents=[common])
     pf.add_argument("--catalog", required=True)
     pf.add_argument("--out", required=True)
@@ -589,7 +672,7 @@ def main(argv=None, opener=None):
     try:
         args = build_parser().parse_args(argv)
         if not args.cmd:
-            raise InputError("サブコマンドを指定する（check / list / stale / fetch）")
+            raise InputError("サブコマンドを指定する（check / list / stale / scan / fetch）")
         root = Path(args.root) if args.root else default_root()
         if args.cmd == "check":
             return cmd_check(args, root)
@@ -599,6 +682,8 @@ def main(argv=None, opener=None):
             if args.today is None:
                 args.today = date.today()
             return cmd_stale(args, root)
+        if args.cmd == "scan":
+            return cmd_scan(args, root)
         return cmd_fetch(args, root, opener=opener)
     except InputError as e:
         sys.stderr.write("input: %s\n" % e)

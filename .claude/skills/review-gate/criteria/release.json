@@ -32,7 +32,8 @@
       "must_pass": true,
       "checks": [
         "主要ユースケースの一連の流れが実環境で動く",
-        "対応環境(ブラウザ・デバイス・地域設定等)の代表ケースで確認済み"
+        "対応環境(ブラウザ・デバイス・地域設定等)の代表ケースで確認済み",
+        "自動の E2E を流した時は、再試行で通った経路を合格に数えず別に示している。結果に対象の版(commit)・設定・実行時刻・ログの場所が残っているかも見て、欠けは指摘に書く（記録の欠けだけでは不合格にしない。自動の E2E が無い時は満たしたものとする。根拠: test-run-gating.retry-pass-is-not-a-pass・test-run-gating.record-run-context-with-results）"
       ]
     },
     {
@@ -62,7 +63,8 @@
       "checks": [
         "仕様書・設計書が実装の現状と一致している",
         "READMEに利用方法が書かれている",
-        "進捗管理(チェックリスト等)が更新されている"
+        "進捗管理(チェックリスト等)が更新されている",
+        "版番号を付けて公開する物は、版の上げ方が変更の種類（互換性を壊す・機能の追加・不具合の直し）と合い、変更履歴にその版の項目があり、公開済みの版を上書きしない（版を付けない物は満たしたものとする。根拠: version-control.semantic-version-increment・version-control.changelog-per-version・version-control.immutable-releases）"
       ]
     }
   ]

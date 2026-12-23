@@ -13,6 +13,8 @@
   純粋にパス・内容ベースの決定的チェックなので、全件実行しても軽い。実行日と FAIL/WARN 件数を `compliance-status.json` の `audit_log` に 1 件追加する。
 - **フル判定スイープ（別エージェント判定つき・低頻度）**: 四半期に一度、または軽量スイープで新規 FAIL が出た時。`skills-audit`（リポジトリ全体）または `harness-compliance-audit`（特定ファイル指定）を実行し、新規の finding を `compliance-status.json` の `findings` に追加する。公式 docs を再取得して `anthropic-best-practices.json` に原則を足した時は、同じ id を `compliance-status.json` の `principles` にも追加する。
 
+フル判定スイープの時は、登録簿のカタログも見る: `python .claude/skills/_shared/scripts/best_practices_catalog.py stale`（移行中の 5 件は対象外。出た出典を取り直す）と、同じ script の `scan`（使う側の無いカタログをつなぐか外す）。
+
 ## 指示の文面の点検（prompt-audit）
 
 公式の prompt-audit は、古いモデル向けの書き方・無い物への参照・file どうしの食い違いを探す。機械検査や review-skill の採点では見つけにくい物を受け持つ。

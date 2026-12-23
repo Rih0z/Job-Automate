@@ -1026,7 +1026,7 @@
               "<code>P2</code>",
               "4",
               "<code>workflows</code>",
-              "未着手",
+              "保留",
               "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "<code>CR-92</code>・<code>CR-145</code>・<code>CR-155</code>",
               "<code>CR-107</code>・<code>CR-85</code>・<code>CR-64</code>・<code>CR-149</code>・<code>CR-156</code>"
@@ -1870,7 +1870,7 @@
           "type": "ol",
           "items": [
             "段 A（先にやる課題が無い）: <code>CR-143</code>（カタログの検査を commit の前の hook に入れる。終えた）→ <code>CR-144</code>（公式原則のうち、監査の区分で届かない 28 件を、区分・観点・適用外のどれかに振る）。hook を先にするのは、以後の直しが壊れたカタログを入れないようにするためである。",
-            "段 B（<code>CR-92</code> の設計ゲートの後）: <code>CR-145</code>（移行中のカタログにも最小の共通の検査を当てる）・<code>CR-146</code>（出典の取得日と期限の欄をそろえ、期限切れで止まる検査にする）・<code>CR-147</code>（観点が引く番号の実在と、集めた項目が使われているかの検査）のうち <code>best_practices_catalog.py</code> と <code>catalog.schema.json</code> を変える部分は、節『守る決まりと、ぶつかる所』のとおり（この 2 つのファイルは 1 回の実装でまとめて変える）、<code>CR-92</code> の段 (b)（設計ゲートの後の実装の回）の 1 回にまとめ（<code>CR-92</code> の合格の条件に足した）、各課題の残り（データの直し・移行の 1 本目・登録）はその後にこの順で行う。日本語の基準の <code>CR-155</code>（並行の項目の組を、読み手と資料の種類ごとの観点の組にするなどの整理）は <code>CR-92</code> に依存しないが、<code>CR-147</code> が残りの 27 項目を採点の対応表に割り振る前に終える。続けて review-gate を変える <code>CR-148</code>（テストの観点の結線）と <code>CR-149</code>（全観点に根拠の番号）を並べ、review-gate の再レビューを 1 回にまとめる。その後に <code>CR-156</code>（日本語を扱うほかの skill の観点に日本語の基準の項目の番号を入れる。根拠の欄は <code>CR-149</code> が作る）を行う。",
+            "段 B（<code>CR-92</code> の設計ゲートの後）: <code>CR-145</code>（移行中のカタログにも最小の共通の検査を当てる）・<code>CR-146</code>（出典の取得日と期限の欄をそろえ、期限切れで止まる検査にする）・<code>CR-147</code>（観点が引く番号の実在と、集めた項目が使われているかの検査）のうち <code>best_practices_catalog.py</code> と <code>catalog.schema.json</code> を変える部分は、節『守る決まりと、ぶつかる所』のとおり（この 2 つのファイルは 1 回の実装でまとめて変える）、<code>CR-92</code> の段 (b)（設計ゲートの後の実装の回）の 1 回にまとめ（<code>CR-92</code> の合格の条件に足した。<code>CR-147</code> の <code>scan</code> だけは先に足した）、各課題の残り（データの直し・移行の 1 本目・登録）はその後にこの順で行う。日本語の基準の <code>CR-155</code>（並行の項目の組を、読み手と資料の種類ごとの観点の組にするなどの整理）は <code>CR-92</code> に依存しないが、<code>CR-147</code> が残りの 27 項目を採点の対応表に割り振る前に終える。続けて review-gate を変える <code>CR-148</code>（テストの観点の結線）と <code>CR-149</code>（全観点に根拠の番号）を並べ、review-gate の再レビューを 1 回にまとめる。その後に <code>CR-156</code>（日本語を扱うほかの skill の観点に日本語の基準の項目の番号を入れる。根拠の欄は <code>CR-149</code> が作る）を行う。",
             "段 C（優先度 <code>P3</code>）: <code>CR-150</code>（利用先の一覧）・<code>CR-151</code>（引用の照合の厳格な選択肢）・<code>CR-152</code>（登録簿の外の出典）。<code>CR-151</code>・<code>CR-152</code> の検査の部分も <code>CR-92</code> の段 (b) にまとめる。そのあと <code>CR-82</code> の移行の残りを進める。<code>CR-85</code>〜<code>CR-90</code>（一般の出典の取り込み）は、<code>CR-147</code> で使い道を決めてから行う。"
           ]
         },
@@ -1894,7 +1894,7 @@
             "アップロードポリシー（<code>CLAUDE.md</code>）: このリポジトリは公開されているので、この計画と課題には、企業名・製品名・顧客名・端末の絶対パスを書かない。パスはリポジトリのルートからの相対パスで書く。",
             "skill を変える課題は、変えた skill ごとに別エージェントの review-skill（skill を採点する skill）を通してから完了にする（<code>AGENTS.md</code>）。<code>CLAUDE.md</code> を変える課題は、harness-compliance-audit（変えたファイルを公式のベストプラクティスに照らす監査）を通す。",
             "<code>compliance-status.json</code> は複数の session が同時に書き換える。課題を足す時は、書き込む直前に読み直して小さく追記し、ファイル全体を古い内容で書き戻さない。",
-            "<code>.claude/skills/_shared/best-practices/catalog.schema.json</code> と <code>best_practices_catalog.py</code> は、<code>CR-92</code>（規則を場面で選んで再利用する仕組み）の実装の 1 回にまとめて変える。<code>CR-85</code>〜<code>CR-90</code>（一般の出典の取り込み）はスキーマを変えないので、その後に行う。"
+            "<code>.claude/skills/_shared/best-practices/catalog.schema.json</code> と <code>best_practices_catalog.py</code> は、<code>CR-92</code>（規則を場面で選んで再利用する仕組み）の実装の 1 回にまとめて変える。例外として、使う側の無いカタログを見つける読むだけの命令 <code>scan</code> は、形と <code>check</code> の動きを変えないので、<code>2026-12-24</code> に <code>CR-147</code>（集めた項目が使われているかの検査）の一部として先に足した。<code>CR-85</code>〜<code>CR-90</code>（一般の出典の取り込み）はスキーマを変えないので、その後に行う。"
           ]
         }
       ]
@@ -2538,6 +2538,30 @@
             {
               "type": "p",
               "html": "文書の見せ方の型（入口の index とタブ）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-147",
+      "label": "CR-147",
+      "sections": [
+        {
+          "id": "issue-cr-147-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-24"
+            },
+            {
+              "type": "p",
+              "html": "観点が引く番号 の実在と、集めた項目が使われているかの検査（使われないカタログ・作る側だけの項目・対応表に無い項目）"
             }
           ]
         }

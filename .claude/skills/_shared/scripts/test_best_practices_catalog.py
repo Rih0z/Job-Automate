@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import urllib.error
 import urllib.request
 
@@ -570,6 +571,149 @@ class InputErrorTests(Base):
         self.tree.write()
         self.assertEqual(run_cli("nonsense").returncode, 2)
         self.assertEqual(run_cli("stale", "--root", self.tree.root, "--today", "2026/11/28").returncode, 2)
+
+
+class ScanTests(Base):
+    """scan: 登録したカタログが、どこかの手順か観点から引かれているか。"""
+
+    SKILL = ".claude/skills/foo/SKILL.md"
+
+    def write_text(self, rel, text):
+        p = self.tree.path(rel)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def scan(self, files, untracked=()):
+        """legacy は foo の SKILL.md から引かれている木に files を足し、git に載せてから scan する。"""
+        self.tree.write()
+        for rel, text in {self.SKILL: "legacy.json を読む", **files}.items():
+            self.write_text(rel, text)
+        for args in (["init", "-q"], ["add", "-A"]):
+            subprocess.run(["git", "-C", str(self.tree.root), *args], check=True, capture_output=True,
+                           env=self.clean_env())
+        for rel, text in dict(untracked).items():
+            self.write_text(rel, text)
+        return run_cli("scan", "--root", self.tree.root, env=self.clean_env())
+
+    @staticmethod
+    def clean_env(**extra):
+        return {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, **extra}
+
+    def test_scan_finds_reference_by_file_name(self):
+        process = self.scan({"workflows/dev/review.md": "分ける時は `general/vc.json` を読む",
+                             "CLAUDE.md": "legacy.json"})
+        self.assert_ok(process)
+        self.assertIn("vc\tvc\tworkflows/dev/review.md\n", process.stdout)
+        self.assertIn("legacy\tlegacy\t%s, CLAUDE.md\t名前だけで照らした\n" % self.SKILL, process.stdout)
+
+    def test_scan_finds_reference_by_full_id(self):
+        rel = ".claude/skills/bar/criteria/a.json"
+        process = self.scan({rel: '{"checks": ["小さい（根拠はother.x/vc.small-changes。）"]}'})
+        self.assert_ok(process)
+        self.assertIn("vc\tvc\t%s\n" % rel, process.stdout)
+
+    def test_scan_reports_unused_catalog(self):
+        other_rel = ".claude/skills/bar/criteria/other.json"
+        other = make_catalog(domain="other", practices=[make_practice(
+            id="other.x", adaptation="vc.small-changes と vc.json を見る")])
+        other_entry = {"id": "other", "path": other_rel, "domain": "other", "owner_skill": None,
+                       "conformance": "conformant", "cr": None}
+        # 1 つの木に「数えない物」を全部置く。どれか 1 つでも数えると合格になって落ちる
+        self.tree.index["catalogs"].append(other_entry)
+        process = self.scan({
+            other_rel: json.dumps(other, ensure_ascii=False),
+            "CLAUDE.md": "other.json",
+            ".claude/skills/bar/scripts/test_a.py": "vc.json",
+            ".claude/skills/bar/references/changelog.md": "vc.json",
+            ".claude/skills/bar/references/history.md": "vc.small-changes",
+            ".claude/skills/bar/provenance.json": "vc.json",
+            "docs/pages/a.json": "vc.json",
+            ".claude/skills/bar/SKILL.md": (
+                "my-vc.json vc.json-x vc.json.bak my-vc.small-changes vc.small-changes-more vc.small-changes.more"),
+        }, untracked={".claude/skills/baz/SKILL.md": "vc.json"})
+        self.assert_fails_with(process, "vc: 使う側が無い")
+        self.assertEqual(len(process.stderr.strip().splitlines()), 1, process.stderr)
+
+    def test_scan_requires_reference_inside_owner_skill(self):
+        self.tree.index["catalogs"][0]["owner_skill"] = "bar"
+        process = self.scan({"CLAUDE.md": "vc.json", ".claude/skills/bar/SKILL.md": "別の話"})
+        self.assert_fails_with(process, "vc: owner_skill の bar から引かれていない")
+
+    def test_scan_finds_directory_catalog(self):
+        self.tree.index["catalogs"][1]["path"] = LEGACY_DIR_REL
+        process = self.scan({self.SKILL: "`_shared/legacy-dir/` を読む", "CLAUDE.md": "vc.json"})
+        self.assert_ok(process)
+        self.assertIn("legacy\tlegacy\t%s\t" % self.SKILL, process.stdout)
+
+    def test_scan_outside_git_exits_2(self):
+        self.tree.write()
+        process = run_cli("scan", "--root", self.tree.root, env=self.clean_env())
+        self.assertEqual(process.returncode, 2, process.stderr)
+        self.assertIn("git ls-files", process.stderr)
+        self.assertNotIn(self.tree.root.name, process.stderr)
+
+    def test_scan_repository_has_no_unused_catalog(self):
+        if not (HERE.parents[3] / ".git").exists():
+            self.skipTest("git の作業ツリーでない")
+        self.assert_ok(run_cli("scan", env=self.clean_env()))
+
+    def test_scan_consumer_places(self):
+        consumer = load_module().CONSUMER
+        for rel, expected in {
+            ".claude/skills/a/SKILL.md": True,
+            ".claude/skills/a/criteria/b.json": True,
+            ".claude/skills/a/references/b.md": True,
+            ".claude/skills/a/references/sub/historical-notes.md": True,
+            ".claude/skills/a/references/history/b.md": True,
+            "workflows/a/b.md": True,
+            "issue/criteria/a.json": True,
+            "CLAUDE.md": True,
+            "AGENTS.md": True,
+            "REVIEW.md": True,
+            ".claude/agent-separation.md": True,
+            ".claude/skills/a/references/CHANGELOG.md": False,
+            ".claude/skills/a/references/changelog.md": False,
+            ".claude/skills/a/references/sub/history.md": False,
+            ".claude/skills/_shared/criteria/b.json": False,
+            ".claude/skills/a/CHANGELOG.md": False,
+            "issue/a.md": False,
+            "docs/CLAUDE.md": False,
+        }.items():
+            with self.subTest(rel):
+                self.assertEqual(consumer.fullmatch(rel) is not None, expected)
+
+    def test_scan_does_not_fail_migrating_without_name(self):
+        process = self.scan({self.SKILL: "LEG-01 を当てる", "CLAUDE.md": "vc.json"})
+        self.assert_ok(process)
+        self.assertIn("legacy\tlegacy\t-\t名前だけで照らした\n", process.stdout)
+
+    def test_scan_ignores_inherited_git_environment(self):
+        self.assert_ok(self.scan({"CLAUDE.md": "vc.json"}))
+        with tempfile.TemporaryDirectory() as other:
+            process = run_cli("scan", "--root", self.tree.root, env=self.clean_env(
+                GIT_DIR=other, GIT_INDEX_FILE=str(Path(other) / "index"), GIT_WORK_TREE=other))
+        self.assert_ok(process)
+
+    def test_scan_skips_tracked_file_missing_from_worktree(self):
+        self.assert_ok(self.scan({"CLAUDE.md": "vc.json"}))
+        self.tree.path("CLAUDE.md").unlink()
+        process = run_cli("scan", "--root", self.tree.root, env=self.clean_env())
+        self.assert_fails_with(process, "vc: 使う側が無い")
+
+    def test_scan_reports_bad_path(self):
+        self.tree.index["catalogs"][1]["path"] = "../legacy.json"
+        process = self.scan({"CLAUDE.md": "vc.json"})
+        self.assert_fails_with(process, "legacy: path:")
+
+    def test_scan_without_git_exits_2(self):
+        self.tree.write()
+        module = load_module()
+        stderr = io.StringIO()
+        with mock.patch.object(module.subprocess, "run", side_effect=FileNotFoundError("git")), \
+                contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+            code = module.main(["scan", "--root", str(self.tree.root)])
+        self.assertEqual(code, 2)
+        self.assertIn("git ls-files を実行できない", stderr.getvalue())
 
 
 class UnexpectedErrorTests(Base):
