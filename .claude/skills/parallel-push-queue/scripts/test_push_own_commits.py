@@ -74,6 +74,20 @@ def load_tool():
     return mod
 
 
+def expire_after(mark, limit):
+    """Popen.wait の代わり。上限が limit の待ちだけを、mark ができた時点で時間切れにする（PC の速さに頼らないため）。"""
+    real = subprocess.Popen.wait
+
+    def wait(self, timeout=None):
+        if timeout != limit:
+            return real(self, timeout)
+        end = time.monotonic() + 250
+        while not mark.exists() and time.monotonic() < end:
+            time.sleep(0.1)
+        raise subprocess.TimeoutExpired(self.args, timeout)
+    return wait
+
+
 class Base(unittest.TestCase):
     maxDiff = None
 
@@ -226,6 +240,22 @@ class SendingWay(Base):
         self.assertEqual(self.body(), "m\n\n(cherry picked from commit %s)" % a)
         self.assertEqual((git(self.r, "rev-parse", "HEAD"), git(self.r, "status", "--porcelain"), git(self.r, "ls-files", "-s")), before)
         self.assertEqual((self.r / "wip.txt").read_text(encoding="utf-8"), "書きかけ")
+
+    def test_rebuilt_message_keeps_trailers(self):
+        who = "A B <ab@example.com>"
+        git(self.r, "config", "trailer.separators", "#")        # 利用者の設定で判定が変わらない
+        for msg, gap, kept in (("題\n\n本文\n\nCo-Authored-By: %s\n" % who, "\n", who), ("題\n\nCo-Authored-By: %s" % who, "\n", who),
+                               ("題\n\n---\n本文\n\nCo-Authored-By: %s" % who, "\n", who),
+                               ("題\n\n本文の終わり", "\n\n", ""), ("fix: 題だけ", "\n\n", ""),
+                               ("題\n\n(cherry picked from commit %s)" % ("0" * 40), "\n\n", "")):
+            with self.subTest(msg=msg):
+                self.sync()
+                a = self.commit({"F": text(l1=msg.encode().hex())}, msg=msg)
+                self.advance()
+                self.assertPushed(self.send(a), a)
+                self.assertEqual(git(self.o, "log", "-1", "--format=%(trailers:key=Co-Authored-By,valueonly)", "main"), kept)
+                self.assertEqual(self.body(), "%s%s(cherry picked from commit %s)" % (msg.strip(), gap, a))
+                self.assertNothing(self.send(a), self.origin())
 
     def test_rebuilds_when_foreign_commit_below(self):
         foreign, mine = self.commit({"G": text(l1="x")}), self.commit({"F": text(l1="a")})
@@ -431,6 +461,31 @@ class Names(Base):
         good = self.commit({"sub/H": text(l1="h")})
         self.assertPushed(self.send(good), good)
         self.assertEqual(self.result()["dropped_shas"], [a])
+
+    def test_dropped_and_response_lost_is_nothing(self):
+        o, more = self.o.as_posix(), self.tmp / "more"
+        more.write_bytes(stream({"up": "u\n"}, "refs/heads/main^0", "refs/heads/main", None, "upstream"))
+        for after, added in (("", 1), ("git --git-dir='%s' fast-import --quiet < '%s'; " % (o, more.as_posix()), 2)):
+            with self.subTest(added=added):
+                self.sync()
+                a, _ = self.split_in_origin()
+                b = self.commit({"G": text(l1="b%d" % added)})
+                n = int(git(self.o, "rev-list", "--count", "main"))
+                (self.tmp / "count").unlink(missing_ok=True)
+                # hook の中で同じ sha を先に届けてから（2 回目は、別の session が続けて origin を進めてから）、push を失敗させる
+                self.pre_push(then="while read x sha b c; do git push -q --no-verify '%s' \"$sha:refs/heads/main\" </dev/null; done; %sexit 1" % (o, after))
+                p = self.send(a, b)
+                self.assertEqual((int(git(self.o, "rev-list", "--count", "main")), self.pushes()), (n + added, 1))
+                self.assertNothing(p, self.origin())
+                self.assertEqual(self.result()["dropped_shas"], [a])
+                self.advance({"F": text()})
+
+    def test_dropped_and_push_refused_fails(self):
+        a, up = self.split_in_origin()
+        b = self.commit({"G": text(l1="b")})
+        self.pre_push(then="echo 'hook の拒否' >&2; exit 1")
+        self.assertFailed(self.send(a, b), "git push", "hook の拒否", tip=up)
+        self.assertEqual((self.pushes(), self.result()["dropped_shas"]), (1, [a]))
 
     def test_push_response_lost_not_sent_twice(self):
         for way in ("元の sha", "作り直し"):
@@ -774,8 +829,10 @@ class Failures(Base):
 
     def test_push_timeout_after_delivery_is_sent(self):
         a = self.commit({"F": text(l1="a")})
-        self.pre_push(then="while read x sha b c; do git push -q --no-verify '%s' \"$sha:refs/heads/main\" </dev/null; done; sleep 90" % self.o.as_posix())
-        p = self.send_patched("m.PUSH_SEC = 30", a)     # 本物の上限は 1 時間
+        self.pre_push(then="while read x sha b c; do git push -q --no-verify '%s' \"$sha:refs/heads/main\" </dev/null; done; touch '%s'; sleep 90"
+                      % (self.o.as_posix(), (self.tmp / "sent").as_posix()))
+        p = self.send_patched("import subprocess, pathlib, test_push_own_commits as t\n"
+                              "subprocess.Popen.wait = t.expire_after(pathlib.Path(%r), m.PUSH_SEC)" % str(self.tmp / "sent"), a)
         self.assertNothing(p, a)
 
     def test_push_failure_reason_kept_when_fetch_fails(self):
@@ -786,6 +843,21 @@ class Failures(Base):
         self.assertEqual(p.returncode, 1, p.err)
         for word in ("push の失敗の文", "git fetch", "届いたかを確かめられない"):
             self.assertIn(word, self.result()["reason"])
+
+    def test_push_failure_reason_kept_when_ancestor_check_fails(self):
+        a = self.commit({"F": text(l1="a")})
+        self.pre_push(then="echo 'push の失敗の文' >&2; exit 1")
+        for how, said in (("return 128, b'', 'fatal: 壊れた'", "壊れた"),
+                          ("raise m.Failed('git merge-base が 600 秒で終わらなかった')", "終わらなかった")):
+            with self.subTest(how=how):
+                p = self.send_patched("run, seen = m.Git.run, []\n"
+                                      "def f(self, *a, **k):\n    seen.extend(a[:1])\n"
+                                      "    if a[:2] == ('merge-base', '--is-ancestor') and 'push' in seen:\n        " + how + "\n"
+                                      "    return run(self, *a, **k)\n"
+                                      "m.Git.run = f", a)
+                self.assertEqual((p.returncode, self.origin()), (1, self.base), p.err)
+                for word in ("push の失敗の文", "届いたかを確かめられない", said):
+                    self.assertIn(word, self.result()["reason"])
 
     def test_failure_reason_on_stderr(self):
         a = self.commit({"F": text(l1="a")})
@@ -847,6 +919,19 @@ class Failures(Base):
         self.assertNotIn("secret", log + p.out + p.err)
         self.assertIn(logs[0].name, p.err)
 
+    def test_pushed_kept_when_write_fails_once(self):
+        a = self.commit({"F": text(l1="a")})
+        # 記録の 1 度目の書き込みだけが失敗する（置き換えを拒まれ続けた時など）
+        fail_once = ("w, n = m.write_result, []\n"
+                     "def once(*a):\n    n.append(1)\n    if len(n) == 1:\n        raise PermissionError(13, 'x')\n    w(*a)\n"
+                     "m.write_result = once")
+        for status, pushed in (("pushed", [a]), ("nothing", [])):       # 2 回目は送り済み
+            with self.subTest(status=status):
+                p = self.send_patched(fail_once, a)
+                self.assertEqual((p.returncode, self.origin()), (4, a), p.err)
+                r = self.result()
+                self.assertEqual((r["status"], r["pushed_shas"], r["reason"]), (status, pushed, "想定外の例外: PermissionError"))
+
     def test_result_written_atomically(self):
         a = self.commit({"F": text(l1="a")})
         self.result_file.write_text('{"status": "pushed", "dropped_shas": []}', encoding="utf-8")
@@ -890,14 +975,14 @@ class Failures(Base):
 class Lock(Base):
     """順番待ち。"""
 
-    def hold(self, exits=False, seconds=120):
-        """別の process に lock を持たせる。exits なら、持ったまま落とす。"""
+    def hold(self, exits=False):
+        """別の process に lock を持たせる（標準入力を閉じると離す）。exits なら、持ったまま落とす。"""
         code = ("import importlib.util, os, sys, time\nfrom pathlib import Path\n"
                 "s = importlib.util.spec_from_file_location('t', sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
-                "k = m.QueueLock(Path(sys.argv[2])); k.acquire('other', 0); print('held', flush=True)\ntime.sleep(float(sys.argv[3])); k.release()\n")
-        p = subprocess.Popen([sys.executable, "-c", code, str(TOOL), str(self.r / ".git" / "push-queue.lock"), str(seconds)], stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE, env=ENV)
-        self.addCleanup(lambda: (p.kill(), p.wait(), p.stdout.close(), p.stderr.close()))
+                "k = m.QueueLock(Path(sys.argv[2])); k.acquire('other', 0); print('held', flush=True)\nsys.stdin.read(); k.release()\n")
+        p = subprocess.Popen([sys.executable, "-c", code, str(TOOL), str(self.r / ".git" / "push-queue.lock")], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=ENV)
+        self.addCleanup(lambda: (p.kill(), p.wait(), p.stdin.close(), p.stdout.close(), p.stderr.close()))
         line = p.stdout.readline().strip()
         self.assertEqual(line, b"held", b"" if line else p.stderr.read())
         if exits:
@@ -915,10 +1000,21 @@ class Lock(Base):
 
     def test_lock_released_while_waiting(self):
         a = self.commit({"F": text(l1="a")})
-        self.hold(seconds=8)
-        p = self.send(a, extra=("--wait-minutes", "2"))
-        self.assertPushed(p, a)
+        other = self.hold()
+        p = subprocess.Popen([sys.executable, str(TOOL), "--from", self.r.as_posix(), "--session", SID, "--sha", a, "--wait-minutes", "4"],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=ENV, cwd=str(self.tmp))
+        self.addCleanup(lambda: (p.kill(), p.wait(), p.stdout.close(), p.stderr.close()))
+        self.stamp, p.out = None, ""
+        for line in p.stdout:           # 待っていると言うまで読んでから、lock を離させる
+            p.out += line.decode("utf-8")
+            if "順番待ち" in p.out:
+                break
         self.assertIn("順番待ち", p.out)
+        self.assertEqual(self.origin(), self.base)
+        other.stdin.close()
+        out, err = p.communicate(timeout=300)
+        p.out, p.err = p.out + out.decode("utf-8"), err.decode("utf-8")
+        self.assertPushed(p, a)
 
     def test_lock_from_dead_process_free(self):
         a = self.commit({"F": text(l1="a")})
@@ -943,19 +1039,18 @@ class Lock(Base):
 class Bounded(unittest.TestCase):
     def test_lock_error_other_than_held_is_not_waited(self):
         lock = "msvcrt.locking" if os.name == "nt" else "fcntl.lockf"
-        with tempfile.TemporaryDirectory() as d, mock.patch(lock, side_effect=OSError(errno.ENOSYS, "x")):
-            start = time.monotonic()
+        with tempfile.TemporaryDirectory() as d, mock.patch(lock, side_effect=OSError(errno.ENOSYS, "x")), \
+                mock.patch("time.sleep", side_effect=AssertionError("待った")):
             with self.assertRaises(OSError):
                 load_tool().QueueLock(Path(d) / "lock").acquire("s", 0.05)
-            self.assertLess(time.monotonic() - start, 2)
 
     def test_run_bounded_kills_tree(self):
         with tempfile.TemporaryDirectory() as d:
             mark = Path(d) / "beat"
             child = "import time, pathlib\nwhile True:\n    pathlib.Path(%r).write_text(str(time.time()), encoding='utf-8')\n    time.sleep(0.1)\n" % str(mark)
             parent = "import subprocess, sys\nsubprocess.run([sys.executable, '-c', %r])\n" % child
-            with self.assertRaises(TimeoutError):
-                load_tool().run_bounded([sys.executable, "-c", parent], Path(d), dict(os.environ), 15)
+            with self.assertRaises(TimeoutError), mock.patch.object(subprocess.Popen, "wait", expire_after(mark, 7777)):
+                load_tool().run_bounded([sys.executable, "-c", parent], Path(d), dict(os.environ), 7777)
             self.assertTrue(mark.exists())      # 孫が動いていた
             time.sleep(0.5)
             last = mark.read_text(encoding="utf-8")
@@ -970,13 +1065,13 @@ class Recovery(Base):
         a, up = self.commit({"F": text(l1="a")}), self.advance({"F": text(l1="先")})
         return a, up, self.assertFailed(self.send(a), tip=up)
 
-    def rebuild(self, a, place):
+    def rebuild(self, a, place, *more):
         """理由に出た手順 1〜4 をそのまま行い、新しい sha を返す。"""
         git(self.r, "worktree", "add", "-q", "--detach", place, "origin/main")
         self.assertEqual(git(place, "cherry-pick", "--no-commit", a, ok=False).returncode, 1)
         Path(place, "F").write_bytes(text(l1="先と a").encode())
         git(place, "add", "--", "F")
-        git(place, "commit", "-q", "-m", "直した", "-m", "(cherry picked from commit %s)" % a)
+        git(place, "commit", "-q", "-m", "直した", "-m", "(cherry picked from commit %s)" % a, *more)
         return git(place, "rev-parse", "HEAD")
 
     def test_recovery_rebuilt_counts_as_pushed(self):
@@ -988,6 +1083,15 @@ class Recovery(Base):
         p = self.send(a)
         self.assertNothing(p, new)
         self.assertRegex(p.out, "%s.*%s" % (SENT, a[:12]))
+
+    def test_guide_places_trailers_last(self):
+        a, _, reason = self.conflict()
+        self.assertRegex(reason, "Co-Authored-By.*最後に -m をもう 1 つ")
+        place = self.place(reason)
+        new = self.rebuild(a, place, "-m", "Co-Authored-By: A B <ab@example.com>")
+        self.assertEqual(git(self.r, "log", "-1", "--format=%(trailers:key=Co-Authored-By,valueonly)", new), "A B <ab@example.com>")
+        self.assertPushed(self.send(new, src=Path(place)), new)
+        self.assertNothing(self.send(a), new)
 
     def test_rebuild_place_removed_after_push(self):
         a, _, reason = self.conflict()

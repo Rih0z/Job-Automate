@@ -3,7 +3,7 @@ name: parallel-push-queue
 description: "同じ repo で複数の session が commit している時に、名指しした自分の未 push commit だけを、作業ツリー・index・branch を触らずに origin の既定の branch へ送る。origin が先に進んでいれば最新の上に載せ直し、ぶつかる・他の担当の commit と重なる・レビューした中身と違う時は、送らずに理由と次の一手を出す。Use when 'push が拒否された', 'origin が先に進んで push できない', '自分の commit だけ push して', '他の session の commit を混ぜずに送って', or when a push is rejected as non-fast-forward in a shared repo. 使わない場面: pull request を作る、手元の branch を origin に揃える、merge・rebase をする、force push をする。"
 metadata:
   provenance: author-preference
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # parallel-push-queue — 並行する session の push を 1 本の経路で送る
@@ -36,7 +36,7 @@ metadata:
 
 例: 利用者「自分の commit だけ push して」→ 手順 1 で 2 件を選ぶ → 手順 3 → `結果: pushed <sha> <sha>` → 「2 件を送った」と sha を添えて報告する。
 
-例: 終了コード 1 で「載せ直すとぶつかる」と出た → 理由にある `git worktree add …` からの手順を上から順に打ち、中身を直して commit する → 作り直した作業ツリーを `--from` にして手順 3 → `結果: pushed <新しい sha>` → 元の sha と新しい sha を添えて報告する。
+例: 終了コード 1 で「載せ直すとぶつかる」と出た → 理由にある `git worktree add …` からの手順を上から順に打ち、中身を直して commit する（`Co-Authored-By` は案内のとおり最後の `-m` に書く）→ 作り直した作業ツリーを `--from` にして手順 3 → `結果: pushed <新しい sha>` → 元の sha と新しい sha を添えて報告する。
 
 | 終了コード | 意味 | 次にすること |
 |---|---|---|
@@ -44,7 +44,7 @@ metadata:
 | 1 | `failed` = 送れていない（届いたかを確かめられない時は、理由にそう書く）。`--dry-run` なら、今送れば失敗する | 標準エラーの理由にある次の一手に従う（下の表） |
 | 2 | 引数の誤り・環境の不足 | 出た文のとおり直す |
 | 3 | 他の送信の順番待ちが時間切れ | 後で同じ command を打つ |
-| 4 | 道具の想定外の例外 | 出た log を読む。同じ command を打ち直しても 2 回は送られない |
+| 4 | 道具の想定外の例外 | 出た log を読む。今回の記録があれば、送れたかは `status` と `pushed_shas` で分かる。同じ command を打ち直しても 2 回は送られない |
 
 ## 失敗の理由と次の一手
 
@@ -60,11 +60,11 @@ metadata:
 ## 出る物
 
 - 標準出力: 1 行に 1 件の `送り済み:`・`送らない commit:`・`中身が origin にあるので省いた:`・`注意:`・`他の送信の順番待ち:`・「N 回目は拒まれた」、最後に `結果: <status> <sha…>`。失敗の理由は標準エラー。`--dry-run` は、標準出力の最後の行が下の記録と同じ形の JSON。その `status` はいつも `dry_run` なので、見込みは終了コードと `reason` で読む。
-- 結果の記録 `<git-common-dir>/push-queue-result-<session>.json`: `status`・`candidates`・`pushed_shas`・`dropped_shas`（中身がもう origin にあり省いた物）・`origin_sha`・`reason`・`warnings`・`accepted`・`finished_at`。終了コード 2・3 と `--dry-run` では書かない。
+- 結果の記録 `<git-common-dir>/push-queue-result-<session>.json`: `status`・`candidates`・`pushed_shas`・`dropped_shas`（中身がもう origin にあり省いた物）・`origin_sha`・`reason`・`warnings`・`accepted`・`finished_at`。終了コード 2・3 と `--dry-run` では書かない。終了コード 4（想定外の例外）でも、順番が来る前に止まった時などは書けない。書かない回は前の回の記録が残るので、`finished_at` が今回の時刻かを見てから読む。
 
 ## 送り方
 
-- origin が動いておらず、間に送らない commit も無ければ、元の sha のまま送る。それ以外は origin の最新の上に載せ直す。載せ直した commit は sha が変わり、文の終わりに `(cherry picked from commit <元の sha>)` の段落が付く（元の文の終わりの `Co-Authored-By:` は、道具によって読まれなくなる）。元の commit は手元に残り、次からは「送り済み」と数える。
+- origin が動いておらず、間に送らない commit も無ければ、元の sha のまま送る。それ以外は origin の最新の上に載せ直す。載せ直した commit は sha が変わり、文の終わりに `(cherry picked from commit <元の sha>)` が付く（終わりが `Co-Authored-By:` などの段落なら同じ段落に続くので、そのまま読まれる）。元の commit は手元に残り、次からは「送り済み」と数える。
 - 送った後の手元の branch は動かさない。載せ直して送ると手元と origin は分かれたままになるので、揃えるのは別に行う。
 
 ## 設定（任意）
@@ -87,7 +87,7 @@ metadata:
 
 - merge の中で手で直した所は見分けない。名指ししない merge があれば「重なりを見ていない」と出す。
 - 並べるのは、同じ clone（作業ツリーを分けた物を含む）の中だけ。別の PC に先を越された時は、取り直してやり直す（既定 5 回）。
-- 送れたのに `failed` になることが 2 つある。一部の commit を省いた送信の応答だけが切れた時は、結果の行も記録も `failed`。送れた後に記録の書き込みで例外が起きた時（終了コード 4）は、結果の行は `pushed`、記録は `failed`。どちらも同じ command を打ち直すと `nothing` になる（2 回は送られない）。
+- 送れたのに `failed` になることがある。push の応答が切れ、続く確かめの fetch も失敗した時で、理由に「届いたかを確かめられない」と出る。通信が戻ってから同じ command を打ち直すと `nothing` になる（2 回は送られない）。
 - 道具の中の push は、コマンドの文字列だけを見る hook には見えない。`git push` を文字列で検査する hook のある repo では、この道具の名前も拾うように直してから使う。
 
 試験: `python '<この skill の絶対パス>/scripts/test_push_own_commits.py'`（どの dir からでも打てる。一時フォルダに bare の origin を作る。外との通信なし）。`Recovery` の試験は、この skill を置いた repo の `.claude/hooks/pre-git-*.sh` で案内の command が止まらないかを見るので、その hook の無い repo では落ちる。その時は `Recovery` のほかの class の名前を引数に並べて動かす。

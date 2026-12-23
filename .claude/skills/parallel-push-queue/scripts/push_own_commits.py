@@ -312,6 +312,13 @@ class Sender:
             sent |= {sha for pid, sha in self.patch_ids(mine) if pid in ids}
         return sent
 
+    def in_origin(self, sha: str) -> bool:
+        """sha が origin の履歴に入っているか。確かめられなければ Failed。"""
+        code, _, err = self.git.run("merge-base", "--is-ancestor", sha, self.origin)
+        if code not in (0, 1):
+            raise Failed("git merge-base が失敗した: " + tail(err))
+        return code == 0
+
     def patch_ids(self, patch: bytes) -> list:
         return [tuple(ln.split()) for ln in self.git.line("patch-id", "--verbatim", stdin=patch).splitlines()]
 
@@ -369,7 +376,8 @@ class Sender:
                       "git -C %s commit -m '<文>' -m '(cherry picked from commit %s)'" % (at, sha)]
         steps += ["この道具を --from %s --sha <新しい sha> で打つ" % at,
                   "送れた後、git -C %s status --porcelain が空なら git worktree remove %s" % (at, at)]
-        guide = "作り直しの手順:\n" + "\n".join("%d. %s" % (i, s) for i, s in enumerate(steps, 1))
+        guide = ("作り直しの手順:\n" + "\n".join("%d. %s" % (i, s) for i, s in enumerate(steps, 1))
+                 + "\nCo-Authored-By などを付ける時は、<文> の中でなく、commit の最後に -m をもう 1 つ足して書く（git は終わりの段落だけを読む）")
         if (self.git.cwd / SKILL_HOOK).exists():
             guide += ("\ncommit が未レビューの skill で止まった時: (1) 自分が変えた skill なら、レビューの PASS を保存して打ち直す。"
                       "(2) 違えば、見える session に担当を尋ね、レビューが済むのを待つ。"
@@ -444,7 +452,11 @@ class Sender:
     def recommit(self, sha: str, tree: str, parent: str) -> str:
         """作者と文を保ち、元の sha を文の終わりに残した commit を作る。committer は --from の git の設定。"""
         name, mail, date, body = text(self.git.out("show", "-s", "--no-show-signature", "--format=%an%x00%ae%x00%aI%x00%B", sha)).split("\0", 3)
-        body = body.rstrip() + "\n\n(cherry picked from commit %s)\n" % sha
+        body = body.rstrip() + "\n"
+        # 終わりの段落が Co-Authored-By などの trailer なら、同じ段落に続ける（空行を挟むと読まれなくなる）
+        trailers = self.git.out("interpret-trailers", "--parse", "--no-divider", stdin=body.encode("utf-8", "surrogateescape"),
+                                env={"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "trailer.separators", "GIT_CONFIG_VALUE_0": ":"})
+        body += "%s(cherry picked from commit %s)\n" % ("" if trailers.strip() else "\n", sha)
         code, out, err = self.git.run("commit-tree", tree, "-p", parent, "-F", "-", stdin=body.encode("utf-8", "surrogateescape"),
                                       env={"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": mail, "GIT_AUTHOR_DATE": date})
         if code:
@@ -526,17 +538,18 @@ class Sender:
     def send(self) -> tuple[str, list]:
         """(status, 送った sha) を返す。送れなければ Failed。"""
         tries, limit = 0, self.args.deadline_minutes
-        moved = refused = ""        # 直前の push が、先を越されて拒まれた行・やり直しても変わらない失敗の理由
+        moved = refused = tip = ""  # 直前の push が、先を越されて拒まれた行・やり直しても変わらない失敗の理由・送った先頭
         while True:
             if not refused and limit * 60 - (time.monotonic() - self.started) < ONE_TRY_SEC:
                 raise Failed("残りの時間が 1 回分（%d 分）に足りない（全体の上限 %g 分）。%s" % (ONE_TRY_SEC // 60, limit, moved))
             try:
                 self.refresh()
+                arrived = bool(refused and self.todo) and self.in_origin(tip)       # 省いた物は、届いた後も todo に残る
             except Failed as e:
                 raise Failed("%s\n届いたかを確かめられない: %s" % (refused, e) if refused else str(e)) from None
             if tries == 0:
                 self.report_range()
-            if not self.todo:
+            if arrived or not self.todo:
                 return "nothing", []        # 届いたのに応答だけが切れた時も、ここで終わる
             if refused:
                 raise Failed(refused)
@@ -708,6 +721,7 @@ def run(args: argparse.Namespace, session: str, started: float, state: dict) -> 
     lock.acquire(session, args.wait_minutes)
     try:
         before = read_dropped(path)
+        status, pushed = "failed", []
         try:
             raise_if("after_lock")
             status, pushed, reason = attempt(sender)
@@ -716,7 +730,7 @@ def run(args: argparse.Namespace, session: str, started: float, state: dict) -> 
             write_result(path, result(sender, status, pushed, reason, before))
         except Exception as e:
             try:
-                write_result(path, result(sender, "failed", [], "想定外の例外: " + type(e).__name__, before))
+                write_result(path, result(sender, status, pushed, "想定外の例外: " + type(e).__name__, before))
             except Exception:  # noqa: BLE001 — 記録も書けない時は、前の記録を残して log だけにする
                 pass
             raise
