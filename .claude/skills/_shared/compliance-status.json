@@ -206,8 +206,8 @@
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
         ".claude/skills/agent-harness-bootstrap/template.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。"
+      "cr": "issue/anthropic-07.md",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.line-necessity": {
       "status": "partial",
@@ -215,8 +215,8 @@
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
         ".claude/skills/agent-harness-bootstrap/rubric.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。"
+      "cr": "issue/anthropic-07.md",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.local-md-gitignore": {
       "status": "adopted",
@@ -232,8 +232,8 @@
         "CLAUDE.md",
         ".claude/skills/agent-harness-bootstrap/selection-flow.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。"
+      "cr": "issue/anthropic-07.md",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.on-demand-goes-to-skills": {
       "status": "partial",
@@ -241,8 +241,8 @@
         "CLAUDE.md",
         ".claude/skills/agent-harness-bootstrap/SKILL.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。"
+      "cr": "issue/anthropic-07.md",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.overspecified-prune-or-hook": {
       "status": "partial",
@@ -250,8 +250,8 @@
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
         ".claude/skills/agent-harness-bootstrap/operational-knowhow.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。"
+      "cr": "issue/anthropic-07.md",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.size-target-200": {
       "status": "adopted",
@@ -836,15 +836,13 @@
       "note": ""
     },
     "hooks.onfailure-block": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
-        ".claude/hooks/pre-git-doc-hygiene-gate.sh",
-        ".claude/hooks/pre-git-local-targets-gate.sh",
-        ".claude/settings.json",
-        "AGENTS.md"
+        ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
+        ".claude/settings.json"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: PreToolUse の 5 本に onFailure が 1 つも無い。起動の失敗や timeout で通ることは、doc-hygiene と local-targets（timeout のみ）には書かれているが、残り 3 本には無い。最小の直しは、評価できない時も止める設計のこの 2 本に onFailure: block を足し、残り 3 本には通してよい理由を 1 行書くこと。 組み込み先: 未組み込み。harness_check.sh に H05（PreToolUse の hook に onFailure が無ければ WARN）を足すのがよい。Stop は公式に効かないので除く"
+      "cr": null,
+      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: PreToolUse の 5 本に onFailure が 1 つも無い。起動の失敗や timeout で通ることは、doc-hygiene と local-targets（timeout のみ）には書かれているが、残り 3 本には無い。最小の直しは、評価できない時も止める設計のこの 2 本に onFailure: block を足し、残り 3 本には通してよい理由を 1 行書くこと。 組み込み先: 未組み込み。harness_check.sh に H05（PreToolUse の hook に onFailure が無ければ WARN）を足すのがよい。Stop は公式に効かないので除く 2026-12-23 CR-192: 止める hook 11 本のどれにも onFailure を付けず、付けない理由を hooks-reference.md の「止める hook の一覧と onFailure」に 1 本ずつ書いた。実測（Claude Code 2.1.356）では、付けると script 無し・終了コード 7・時間切れのどれも止まり、付けないとどれも通った。混雑した端末では正常な hook が 20 秒から 10 分かかり、付けると全 session のシェルが止まるため。"
     },
     "hooks.posttoolbatch-for-batch-context": {
       "status": "adopted",
@@ -860,20 +858,20 @@
     "hooks.keep-enforced-set-small": {
       "status": "partial",
       "evidence": [
-        ".claude/hooks/stop-session-ledger-gate.sh",
-        ".claude/settings.json",
-        ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py"
-      ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 登録 23 件のうち止める物は 10 件（PreToolUse 5、Stop 5）、知らせる・記録するだけの物は 13 件、deny は 3 件。公式の例の 40 個より少ないが、運用者の好みと明記した session-ledger が終了を止めている。最小の直しは、それを通知だけにするか handoff-knowhow の gate とまとめること。 組み込み先: 組み込み済み: harness-placement-review の P05（placement-matrix.json:194）。止める物の件数を手順 B の G3 で分けて数えるとなおよい"
-    },
-    "permissions.never-rules-in-deny": {
-      "status": "partial",
-      "evidence": [
+        ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
         ".claude/settings.json"
       ],
       "cr": "CR-192",
-      "note": "2026-12-19 CR-100（文字列の deny のすり抜けが残るので partial）: 取り消せない git の操作（reset --hard・clean・stash drop/clear・force push）を Bash と PowerShell の deny に置いた。別エージェントの判定 PASS（97 点、記録 .claude/review-history/compliance/2026-12-19-cr100.json）。git -C・-c・-uf・+refspec の形は文字列の deny ではすり抜ける（公式の permissions の docs の限界と同じ）ので、hook での判定は CR-192 で扱う。組み込み先: harness-placement-review の P04（ID は CR-192 で足す）。"
+      "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 登録 23 件のうち止める物は 10 件（PreToolUse 5、Stop 5）、知らせる・記録するだけの物は 13 件、deny は 3 件。公式の例の 40 個より少ないが、運用者の好みと明記した session-ledger が終了を止めている。最小の直しは、それを通知だけにするか handoff-knowhow の gate とまとめること。 組み込み先: 組み込み済み: harness-placement-review の P05（placement-matrix.json:194）。止める物の件数を手順 B の G3 で分けて数えるとなおよい 2026-12-23 CR-192: 止める hook 11 本を同じ節の表で 1 本ずつ確かめ、session-ledger の Stop のほかは、防ぐ害があり減らす物は無いと判断した。session-ledger は、利用者が好みとして頼んだ「要求を全部満たしたかを確実に確かめる仕組み」（2026-11-20、CR-60 の原文）で、終了を止めることまで利用者が決めた記録は無い。止めるまま残すか、知らせるだけにするかを利用者に聞いており、返事まで partial。"
+    },
+    "permissions.never-rules-in-deny": {
+      "status": "adopted",
+      "evidence": [
+        ".claude/settings.json",
+        ".claude/skills/agent-harness-bootstrap/provenance.json"
+      ],
+      "cr": null,
+      "note": "2026-12-19 CR-100（文字列の deny のすり抜けが残るので partial）: 取り消せない git の操作（reset --hard・clean・stash drop/clear・force push）を Bash と PowerShell の deny に置いた。別エージェントの判定 PASS（97 点、記録 .claude/review-history/compliance/2026-12-19-cr100.json）。git -C・-c・-uf・+refspec の形は文字列の deny ではすり抜ける（公式の permissions の docs の限界と同じ）ので、hook での判定は CR-192 で扱う。組み込み先: harness-placement-review の P04（ID は CR-192 で足す）。 2026-12-23 CR-192: -C・-c・-uf・-fu・+ の形を止める 18 行を足し、取り消せない git の操作の deny を 36 行にした。残る限界（sh -c・別名・変数、-C と -uf・+ の組み合わせ、-qf のような束ね、引用符で囲んだ +）は provenance.json の permissions-deny-irreversible-git の note。"
     },
     "workflow.unattended-run-checklist": {
       "status": "adopted",
@@ -903,8 +901,8 @@
         "AGENTS.md",
         "CLAUDE.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: CLAUDE.md:97（TD-13 との食い違い）と AGENTS.md:5（手動専用の skill の起動）を直し、別エージェントの判定は両方 PASS（記録 .claude/review-history/compliance/2026-12-19-cr100.json）。CLAUDE.md:47 と :56、:93 と :95（と agent-separation.md:114）の食い違いは issue/anthropic-07.md で直す。組み込み先: harness-placement-review の P15。"
+      "cr": "issue/anthropic-07.md",
+      "note": "2026-12-19 CR-100: CLAUDE.md:97（TD-13 との食い違い）と AGENTS.md:5（手動専用の skill の起動）を直し、別エージェントの判定は両方 PASS（記録 .claude/review-history/compliance/2026-12-19-cr100.json）。CLAUDE.md:47 と :56、:93 と :95（と agent-separation.md:114）の食い違いは issue/anthropic-07.md で直す。組み込み先: harness-placement-review の P15。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.imports-dont-reduce-cost": {
       "status": "adopted",
@@ -958,12 +956,12 @@
       "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 動的コマンドを使う目的で書いた SKILL.md は 0 件で、当たったのは書き方を説明する文の例 1 つだけ。その例が実際に展開されるかは未検証。 組み込み先: 組み込み済み（ID の対応は無い）: skills-audit の references/criteria.md:26（コマンド失敗時の処理を案内しているか）"
     },
     "skills.disallowed-tools": {
-      "status": "partial",
+      "status": "not-applicable",
       "evidence": [
         ".claude/agents/readonly-reviewer.md"
       ],
-      "cr": "CR-192",
-      "note": "判定は未採用。skill の disallowed-tools の使用は 0 件。台帳の enum に未採用が無いので partial と書く。同じ考え方は agent の disallowedTools で採っている。2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 75 skill のどれも disallowed-tools を使わず、review 系は『編集はしない』を本文だけで書いている（採点役の側は agent 定義の disallowedTools で編集ツールを外している）。最小の直しは、編集しない review 系に disallowed-tools: Write Edit NotebookEdit を足すこと。制限は同じ turn の終わりまで続くので『レビューして直して』と 1 回で頼むと直しも止まり、skill ごとに再レビューも要るため、優先度は低い。 組み込み先: 未組み込み。review-skill の O3（やってはいけないことの明記）に『tool で表せる禁止は disallowed-tools も検討したか』を加点の無い助言として足す程度でよい"
+      "cr": null,
+      "note": "判定は未採用。skill の disallowed-tools の使用は 0 件。台帳の enum に未採用が無いので partial と書く。同じ考え方は agent の disallowedTools で採っている。2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 75 skill のどれも disallowed-tools を使わず、review 系は『編集はしない』を本文だけで書いている（採点役の側は agent 定義の disallowedTools で編集ツールを外している）。最小の直しは、編集しない review 系に disallowed-tools: Write Edit NotebookEdit を足すこと。制限は同じ turn の終わりまで続くので『レビューして直して』と 1 回で頼むと直しも止まり、skill ごとに再レビューも要るため、優先度は低い。 組み込み先: 未組み込み。review-skill の O3（やってはいけないことの明記）に『tool で表せる禁止は disallowed-tools も検討したか』を加点の無い助言として足す程度でよい 2026-12-23 CR-192: 採らないと決めた（台帳の値に「採らない」が無いので not-applicable と読み替える）。制限は同じ turn の終わりまで続き、「レビューして直して」と 1 回で頼まれた時の直しまで止まるため。編集させない役は、agent の disallowedTools で外している。"
     },
     "skills.skilloverrides-visibility": {
       "status": "adopted",
@@ -993,13 +991,13 @@
       "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: make_key が NFKC・ダッシュの統一・casefold・空白と不可視文字の除去をし、一覧の照合の鍵に使う。今回このリポジトリだけを対象に実行し、error 0・warn 0 だった（home の同期 skill は含めていない）。 組み込み先: 組み込み済み（ID の対応は無い）: skills-audit の R03 と TD-13。新しい観点は要らない"
     },
     "skills.skill-doctor-unused": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
-        ".claude/skills/harness-placement-review/criteria/placement-matrix.json",
-        ".claude/skills/skills-audit/SKILL.md"
+        ".claude/skills/skills-audit/SKILL.md",
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 棚卸しの手順は一覧の文字数（負担）を測るが、使われた回数を見る手順と /skill-doctor の案内が無い。P08 の『めったに使わない skill』を決める材料が無い。最小の直しは、skills-audit のステップ 0-3 に『利用者に /skill-doctor の結果を貼ってもらう。無ければ使用頻度は未確認と書く』を足すこと。 組み込み先: 未組み込み。skills-audit のステップ 0 に手順を入れ、P08 の principles にこの ID を足すのがよい"
+      "cr": null,
+      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 棚卸しの手順は一覧の文字数（負担）を測るが、使われた回数を見る手順と /skill-doctor の案内が無い。P08 の『めったに使わない skill』を決める材料が無い。最小の直しは、skills-audit のステップ 0-3 に『利用者に /skill-doctor の結果を貼ってもらう。無ければ使用頻度は未確認と書く』を足すこと。 組み込み先: 未組み込み。skills-audit のステップ 0 に手順を入れ、P08 の principles にこの ID を足すのがよい 2026-12-23 CR-192: skills-audit のステップ 0 に、/skill-doctor の結果で使われた回数を確かめる手順（無ければ未確認と書く）を入れ、P08 に ID と文を足した。"
     },
     "skills.name-matches-directory": {
       "status": "adopted",
@@ -1033,14 +1031,13 @@
       "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 全 skill の Python の import を調べた。標準ライブラリ以外を使う skill は sns-square-slides だけで、python-pptx の入れ方と無い時の動きが書かれている。ほかに外部 package を使うのは _shared の試験 1 本（python-pptx・PIL）だけ。 組み込み先: 未組み込み。review-skill の P1（前提条件）か P3（環境依存）の principles にこの ID を足すだけでよい"
     },
     "authoring.script-execute-or-read": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
         ".claude/skills/review-skill/SKILL.md",
-        ".claude/skills/slide-clarity-review/SKILL.md",
-        ".claude/skills/slide-clarity-review/scripts/finalize_review.py"
+        ".claude/skills/slide-clarity-review/SKILL.md"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 主な script は実行コマンドの形で書かれている。review-skill の 5 本（skill_review_githook・lib・own・scope・source）と slide-clarity-review の gate.py は、SKILL.md に名前が無く、実行する物か内部の部品か分からない。最小の直しは、各 SKILL.md に『内部の module。直接実行しない』の 1 行を足すこと。 組み込み先: 未組み込み。review-skill の I1（コマンド・スクリプトの呼び出しが正確か）に check を 1 つ足すのがよい"
+      "cr": null,
+      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 主な script は実行コマンドの形で書かれている。review-skill の 5 本（skill_review_githook・lib・own・scope・source）と slide-clarity-review の gate.py は、SKILL.md に名前が無く、実行する物か内部の部品か分からない。最小の直しは、各 SKILL.md に『内部の module。直接実行しない』の 1 行を足すこと。 組み込み先: 未組み込み。review-skill の I1（コマンド・スクリプトの呼び出しが正確か）に check を 1 つ足すのがよい 2026-12-23 CR-192: review-skill の 5 本と slide-clarity-review の gate.py を、直接実行しない内部の部品と SKILL.md に書いた。"
     },
     "tools.semantic-stable-identifiers": {
       "status": "not-applicable",
@@ -1164,12 +1161,13 @@
       "note": "このリポジトリは plugin を作っていない"
     },
     "permissions.narrow-allow-skips-classifier": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
-        ".claude/settings.json"
+        ".claude/settings.json",
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 共有の設定に allow は無く、force push は deny で止まる。個人の設定の狭い allow（git push の 4 行）は残り、消すかは利用者の判断。組み込み先: harness-placement-review の P04 の note（CR-192 で足す）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。"
+      "cr": null,
+      "note": "2026-12-19 CR-100: 共有の設定に allow は無く、force push は deny で止まる。個人の設定の狭い allow（git push の 4 行）は残り、消すかは利用者の判断。組み込み先: harness-placement-review の P04 の note（CR-192 で足す）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。 2026-12-23 CR-192: 共有の設定に allow は無い。個人の設定の git push の 4 行が通していた force push の形のうち、測った形（-uf・-fu・+main・-C 付き）は足した deny で止まる。-qf のような束ねと引用符で囲んだ + は、照合の規則からは止まらない見込み。4 行を消すかは利用者の判断として聞いている。"
     },
     "permissions.automode-prose-user-scope": {
       "status": "not-applicable",
@@ -1180,12 +1178,13 @@
       "note": "2026-12-19 CR-100: autoMode は個人の設定か managed settings にだけ置く物で、リポジトリの設定には無い（project の settings の autoMode は読まれない）。組み込み先: 組み込まない（リポジトリに置き場が無い）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。"
     },
     "claude-md.drop-older-model-prompting": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
-        ".claude/skills/agent-harness-bootstrap/template.md"
+        ".claude/skills/agent-harness-bootstrap/template.md",
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100: 判定の規則は計画（記録のファイルに写した）のとおり。当たりは template.md:80 の「Don't hold back. Give it your all!」の 1 件で、CR-192 で直す。ultrathink は公式が今も 1 回の turn に働くとするので当たりにしない。workflows/ の 3 件は CR-187 で利用者が触らないと決めた範囲。組み込み先: harness_check（CR-192 で検査を足すか決める）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。"
+      "cr": null,
+      "note": "2026-12-19 CR-100: 判定の規則は計画（記録のファイルに写した）のとおり。当たりは template.md:80 の「Don't hold back. Give it your all!」の 1 件で、CR-192 で直す。ultrathink は公式が今も 1 回の turn に働くとするので当たりにしない。workflows/ の 3 件は CR-187 で利用者が触らないと決めた範囲。組み込み先: harness_check（CR-192 で検査を足すか決める）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。 2026-12-23 CR-192: template.md の急かす語は 7e3c899 で消えた。追跡ファイルを検索し（review-history と workflows/ を除く）、残りは台帳と provenance.json の引用だけ。P15 に ID と文を足した。"
     }
   },
   "findings": [
@@ -5437,7 +5436,7 @@
       "status": "open",
       "priority": "P2",
       "acceptance": [
-        "compliance-status.json の principles で、cr がこの課題を指す行が 0 になっている（各行が直されて adopted になるか、直さない理由を note に書いて別の status になっている）。確かめ方: python で principles を読み、cr がこの課題の行を数える",
+        "compliance-status.json の principles で、cr がこの課題を指す行が 0 になっている（各行が直されて adopted になるか、直さない理由を note に書いて別の status になっている）。確かめ方: python で principles を読み、cr がこの課題の行を数える。ただし claude-md.include-exclude・claude-md.line-necessity・claude-md.move-procedures-out・claude-md.on-demand-goes-to-skills・claude-md.overspecified-prune-or-hook・claude-md.contradictions-picked-arbitrarily の 6 行は、直しを持つ issue/anthropic-07.md を cr が指し、status が partial のままで、その票の完了条件に 6 行の始末が入っていればよい",
         "止める役の hook の onFailure について、付けた hook と付けない hook の理由が hooks-reference.md にあり、付けた hook は、壊した状態で止まることを試験で確かめた結果が note にある",
         "agent-harness-bootstrap の template.md から古いモデル向けの急かす語が消え、agent-harness-bootstrap の review-skill の PASS の記録がある",
         "deny の 18 行が provenance.json の要素になり（target_contract は deny の行の grep）、provenance-check.sh（引数なし）が PASS を出し で、端末ローカルの対象への反映が local_propagation.py に記録されている",
@@ -5454,7 +5453,7 @@
       "requests": [],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 12,
-      "note": "2026-12-19: CR-100 の手順 2 で起票。判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json（CR-100 の手順 4 で作る）と、作業の記録 .tmp/work/cr100/review-a-24-principles.json。CLAUDE.md の整理（line-necessity・move-procedures-out など 5 件と contradictions-picked-arbitrarily）の直しそのものは issue/anthropic-07.md で行い、この課題は台帳の行を閉じる。 2026-12-19: CR-100 の settings.json の判定（minor）: deny は git -C <path> push --force・git -c x=y reset --hard・git push -uf・git push origin +main・sh -c の形をすり抜ける。直し方の候補は deny に git -C の形を足すか、既にある PreToolUse の hook で文字列の形に依らずに判定すること（公式は後者を勧める）。 2026-12-19: CR-100 の手順 5 で、カタログを持つ端末ローカルの対象（1 件）へ公式カタログの変更（e6998a4）を写さなかった。対象のカタログの中身はこの repo の変更前の版と同じだが、写した版を記録する対象側の SOURCE のファイルは、それより古い commit と件数を指したままで、digest の作り方も対象の計画に無い。SOURCE を直す手順を決めてから写す。 2026-12-22（CR-194 の監査で直した・見つけた）: (6) の template.md:80 の急かす語は commit 7e3c899 で消した。残りに 1 件足す: .claude/model-selection.json の公式の文が Opus 5.5・Sonnet 5.5 世代の写しなので、公式のページを取り直して 5.6 の既定の effort と advisor の組み合わせに直し、T1・T2 の写しも合わせる（.claude/review-history/compliance/2026-12-22-cr194-prompt-audit/report.md の F-09）。 2026-12-22: (2) の prompt-audit を点検の手順に入れる件は CR-196（自前と Anthropic のレビュー skill を比べて寄せる）へ移した。 2026-12-22（CR-194 の採点者の報告。直す前に公式の今の文で確かめる）: 公式原則カタログの skills.description-key-use-case-first の note は「skillListingMaxDescChars も無い」と書くが、今の公式では設定できる。skills.reserved-names に予約名 synced が無い。"
+      "note": "2026-12-19: CR-100 の手順 2 で起票。判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json（CR-100 の手順 4 で作る）と、作業の記録 .tmp/work/cr100/review-a-24-principles.json。CLAUDE.md の整理（line-necessity・move-procedures-out など 5 件と contradictions-picked-arbitrarily）の直しそのものは issue/anthropic-07.md で行い、この課題は台帳の行を閉じる。 2026-12-19: CR-100 の settings.json の判定（minor）: deny は git -C <path> push --force・git -c x=y reset --hard・git push -uf・git push origin +main・sh -c の形をすり抜ける。直し方の候補は deny に git -C の形を足すか、既にある PreToolUse の hook で文字列の形に依らずに判定すること（公式は後者を勧める）。 2026-12-19: CR-100 の手順 5 で、カタログを持つ端末ローカルの対象（1 件）へ公式カタログの変更（e6998a4）を写さなかった。対象のカタログの中身はこの repo の変更前の版と同じだが、写した版を記録する対象側の SOURCE のファイルは、それより古い commit と件数を指したままで、digest の作り方も対象の計画に無い。SOURCE を直す手順を決めてから写す。 2026-12-22（CR-194 の監査で直した・見つけた）: (6) の template.md:80 の急かす語は commit 7e3c899 で消した。残りに 1 件足す: .claude/model-selection.json の公式の文が Opus 5.5・Sonnet 5.5 世代の写しなので、公式のページを取り直して 5.6 の既定の effort と advisor の組み合わせに直し、T1・T2 の写しも合わせる（.claude/review-history/compliance/2026-12-22-cr194-prompt-audit/report.md の F-09）。 2026-12-22: (2) の prompt-audit を点検の手順に入れる件は CR-196（自前と Anthropic のレビュー skill を比べて寄せる）へ移した。 2026-12-22（CR-194 の採点者の報告。直す前に公式の今の文で確かめる）: 公式原則カタログの skills.description-key-use-case-first の note は「skillListingMaxDescChars も無い」と書くが、今の公式では設定できる。skills.reserved-names に予約名 synced が無い。 2026-12-23（進行中）: 段 A〜E を作業ツリーに入れ、別エージェントの審査中。次の一手: 審査の指摘を直して commit し、端末ローカルの対象 2 つへ反映（段 G）してから閉じる（段 H）。段の中身は .tmp/plans/cr192-partial-principles.md。 2026-12-23: 計画 .tmp/plans/cr192-partial-principles.md（別エージェントの審査 PASS 86 点）で実施。観点に入れない原則 5 件と理由: hooks.posttoolbatch-for-batch-context（該当する hook が無い）、skills.fork-background-tool-set・skills.fork-self-contained（context: fork の skill が無い）、skills.injected-command-exit-code（本文でコマンドの出力を埋め込む skill が無い）、tools.semantic-stable-identifiers（自前の MCP の tool が無い。mcp-server-review の観点が受け持つ）。使う物ができた時に足す。 (3) 止める hook 11 本の要否は hooks.keep-enforced-set-small の note。session-ledger の 1 本だけ利用者の返事待ち。 onFailure の実測（Claude Code 2.1.356、使い捨ての repo）: 付けた hook は無い。block を付けた試しでは script 無し・終了コード 7・時間切れのどれも止まり、正常は通った。付けない試しではどれも通った。 deny の実測（同じ版、使い捨ての repo、36 行）: 止まるべき 10 形（git -C . push --force、git -C . reset --hard、git -c x.y=z reset --hard、git push -uf、git push origin +main、git push -fu、git -C . push -f、git -C . clean -fd、git -C . stash drop、git -C . stash clear）は、Bash と PowerShell の両方で全部止まった。通るべき 7 形も両方で全部通った。18 行だけの時は、Bash では 5 つのすり抜けの形が全部通った（PowerShell では 3 形が前から止まり、-uf は通り、+main は未確認）。"
     },
     {
       "id": "CR-193",
