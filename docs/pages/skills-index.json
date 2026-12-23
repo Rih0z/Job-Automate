@@ -133,7 +133,7 @@
             ],
             [
               "<a href=\"../.claude/skills/skills-audit/SKILL.md\"><code>skills-audit</code></a>",
-              "リポジトリの skill をまとめて点検し、1 つずつ、このまま使う・旧い形式から移す・直す・分けるのどれかに仕分ける。名前の重なりや古い写しなど、一覧全体の問題も調べる。<code>/skills-audit</code> と打った時だけ動く。1 つの skill を採点する時は <code>review-skill</code>。"
+              "リポジトリの skill をまとめて点検し、1 つずつ、このまま使う・旧い形式から移す・直す・分けるのどれかに仕分ける。名前の重なりや古い写しなど、一覧全体の問題も調べる。使われた回数は、利用者が <code>/skill-doctor</code> の結果を貼った時だけ材料にし、無ければ未確認と書く。<code>/skills-audit</code> と打った時だけ動く。1 つの skill を採点する時は <code>review-skill</code>。"
             ],
             [
               "<a href=\"../.claude/skills/skill-authoring-guide/SKILL.md\"><code>skill-authoring-guide</code></a>",

@@ -1,6 +1,6 @@
 {
   "schema": "anthropic-best-practices-audit/v1",
-  "checked_sources_on": "2026-11-25",
+  "checked_sources_on": "2026-12-23",
   "checks": [
     {
       "id": "manual-invocation",
@@ -56,6 +56,95 @@
         "authoring.evaluations-first"
       ],
       "check": "同一入力をスキル有効と無効の新規セッションで実行し、呼び出しと成果物の判定を個別に記録する。"
+    },
+    {
+      "id": "hook-onfailure-reason",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails",
+      "target": ".claude/settings.json",
+      "principles": [
+        "hooks.onfailure-block"
+      ],
+      "check": "止める役の hook に onFailure: \"block\" が付いているか、付けない理由（害が取り消せるか・ほかの守り・壊れた時に止まる範囲）が文書にある。"
+    },
+    {
+      "id": "settings-strict-json",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
+      "target": ".claude/settings.json",
+      "principles": [
+        "settings.strict-json"
+      ],
+      "check": "settings.json が、コメントや末尾のカンマの無い JSON として読める（harness_check の H01）。"
+    },
+    {
+      "id": "skill-name-matches-directory",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://agentskills.io/specification#name-field",
+      "target": ".claude/skills/*/SKILL.md",
+      "principles": [
+        "skills.name-matches-directory",
+        "skills.synced-name-matching"
+      ],
+      "check": "name がディレクトリ名と一致し、同期された skill と同じ名前とみなされる綴り（全角・大文字・空白の違い）が無い。"
+    },
+    {
+      "id": "skill-script-role",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts",
+      "target": ".claude/skills/*/SKILL.md",
+      "principles": [
+        "authoring.script-execute-or-read"
+      ],
+      "check": "scripts/ の各 script について、実行する物か、読む物・内部の部品かが SKILL.md から分かる。"
+    },
+    {
+      "id": "skill-plan-validate",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#create-verifiable-intermediate-outputs",
+      "target": ".claude/skills/*/SKILL.md",
+      "principles": [
+        "authoring.plan-validate-execute"
+      ],
+      "check": "多くの物をまとめて変える手順は、変更の計画を作り、機械で検証してから実行する。"
+    },
+    {
+      "id": "skill-dependencies",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+      "target": ".claude/skills/*/SKILL.md",
+      "principles": [
+        "authoring.state-dependencies"
+      ],
+      "check": "標準で入っていない package や道具を使う時は、入れ方と、無い時の動きが書いてある。"
+    },
+    {
+      "id": "skill-disallowed-tools",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+      "target": ".claude/skills/*/SKILL.md",
+      "principles": [
+        "skills.disallowed-tools"
+      ],
+      "check": "助言: 使わせない tool を本文だけで禁じている時は、disallowed-tools か subagent の disallowedTools で外せないかを検討した。制限は同じ turn の終わりまで続くので、同じ turn で直しもする skill には付けない。"
+    },
+    {
+      "id": "unattended-run",
+      "scope": "Claude Code",
+      "kind": "recommendation",
+      "source_url": "https://code.claude.com/docs/en/best-practices#let-claude-run-without-you",
+      "target": ".claude/skills/review-gate/criteria/harness-plan.json",
+      "principles": [
+        "workflow.unattended-run-checklist"
+      ],
+      "check": "無人で繰り返し動く仕組みの計画に、止まる条件・手で止める手段・確かめ方を求める check がある。"
     }
   ],
   "description": "公式原則は既存カタログの principles ID で参照する。source_url はこの観点に対応する公式文書の節を示す。"

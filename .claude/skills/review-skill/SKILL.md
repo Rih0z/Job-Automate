@@ -53,6 +53,7 @@ skill 1 つにつき、次を順に行う。
 - gate の exit 0 は、全 skill が別エージェントのレビュー済みという意味ではない。負債台帳（`.claude/review-history/skill-review/baseline-unreviewed.json`）にある skill は、内容が登録時と同じ間だけ免除される。
 - hook が想定外に block し続けるときは、整合検査と hook の出力から原因を特定する。hook の登録変更が必要なら、対象設定と理由を利用者に示して判断を求める。
 - 整合検査は `python .claude/skills/review-skill/scripts/check_skill_review_consistency.py`（criteria と生成 md のずれ、principle id、台帳、hook 登録、スキーマ）。
+- `scripts/` の `skill_review_lib.py`・`skill_review_own.py`・`skill_review_scope.py`・`skill_review_source.py`・`skill_review_githook.py` は、上の script と git の hook が読み込む内部の部品。直接実行しない。
 
 ## 負債台帳の修正
 

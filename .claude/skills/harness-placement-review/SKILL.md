@@ -5,7 +5,7 @@ argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス�
 allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し

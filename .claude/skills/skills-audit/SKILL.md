@@ -6,8 +6,8 @@ allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/a
 argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.3.0
-  history: "1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.3.1
+  history: "1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit
@@ -50,7 +50,7 @@ metadata:
 2. 移植元ルートで script を実行する。出力は OS の一時ディレクトリに置き、対象や公開リポジトリには保存しない（description の本文と、`--absolute-paths` を付けた時は利用者名を含むパスが入る）:
    `python .claude/skills/skills-audit/scripts/skill_roster_check.py --target <対象のルート> [--home ~/.claude] --out <一時ディレクトリ>/roster.json`
    終了コード: 0 = error なし、1 = error あり（どちらも続ける）、2 = 入力の誤り（標準エラーの 1 行を報告して、ステップ 0 だけを未実施にする）、3 = 想定外の例外（同じ）。
-3. 一覧の予算の材料を集める: (a) 出力の `totals` の `listed_chars_all_min`・`listed_chars_all_max`。(b) 対象と現在の作業ディレクトリが同じリポジトリの時だけ、この session の skill 一覧に description の無い（名前だけの）項目があるか（公式が書く予算超過の症状）。対象が別のリポジトリの時は (b) を使わず、対象で起動した session の `/context` か `/doctor` の Skills の行を見るよう利用者に案内する。利用者が予算の文字数を示した時だけ `--budget-chars N` を付けて再実行する。
+3. 一覧の予算の材料を集める: (a) 出力の `totals` の `listed_chars_all_min`・`listed_chars_all_max`。(b) 対象と現在の作業ディレクトリが同じリポジトリの時だけ、この session の skill 一覧に description の無い（名前だけの）項目があるか（公式が書く予算超過の症状）。対象が別のリポジトリの時は (b) を使わず、対象で起動した session の `/doctor` か `/skill-doctor` で予算の超過を見るよう利用者に案内する（`/context` は一覧の大きさを示すだけで、超過は分からない）。利用者が予算の文字数を示した時だけ `--budget-chars N` を付けて再実行する。(c) 使われた回数は、対象で `/skill-doctor` を動かした結果を利用者に貼ってもらう。無ければ「使用頻度は未確認」と報告の「予算の材料」の後に書き、使われていないことを理由に手動専用化や削除を勧めない。
 4. 出力の JSON と規則 JSON の `failure_modes[].review` を、別エージェント 1 本（`readonly-reviewer`）の一覧全体のレビューに渡す（依頼文と返す形は references/audit-prompt.md の「一覧全体のレビュー」）。レビュアーは全件の description から用途の重なりと境界（使わない場面）の有無を判断し、統合・境界の追記・手動専用化・name-only のどれを勧めるかを TD の ID つきで返す。起動に失敗したら 1 回だけ再起動し、なお失敗したら「一覧全体のレビュー未実施（起動失敗）」と報告する。このセッションで代わりに判断しない。
 
 ### ステップ1: 対象ファイルの検出（このセッションで行う）
