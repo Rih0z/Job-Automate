@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-24</strong>: このリポジトリと反映先の今の中身の差を両方の向きで出し、1 行ごとに決めを残す道具 <code>.claude/hooks/local_diff.py</code> を足した。課題を終える時に差を見て、後で反映する物は課題の番号と一緒に残す決まりを <code>KH-0021</code> に足した。形は <a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a> にある（<code>CR-203</code>（ほかのリポジトリとの差を一覧にして相互に展開する）、<code>agent-harness-bootstrap</code> 1.8.49）。",
             "<strong>12-24</strong>: 並行する session の <code>push</code> を 1 本ずつ送る skill <a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a> を足した（<code>CR-173</code>）。1.0.1 で、載せ直した <code>commit</code> でも <code>Co-Authored-By</code> の行が読まれるようにし、送れたのに失敗と記録する場合を減らした。",
             "<strong>12-24</strong>: <code>docs-portal-html</code> 1.8.0。生成する <code>HTML</code> を、キーボードと読み上げソフトで使いやすくした（<code>CR-205</code>（docs をキーボードと読み上げソフトで使えるようにする））。はみ出して横に送る表とコードの枠に <code>Tab</code> で入って矢印キーで送れるようにし、フォーカスのある枠を枠線で示す。タブの並びに名前を付け、タブから <code>Tab</code> で開いているパネルに入れるようにした。文中の英語などに <code>&lt;span lang=\"en\"&gt;</code> で言語の印を付けられるようにし、docs の英語の引用に付けた。",
             "<strong>12-24</strong>: どの手順や観点からも使われていないカタログを見つける命令 <code>best_practices_catalog.py scan</code> を足し、使われていなかった 3 件（コードの審査・版の管理・試験の回し方）を審査の観点から引いた。形は <a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a> にある（<code>CR-147</code>、<code>review-gate</code> 1.12.0）。",
