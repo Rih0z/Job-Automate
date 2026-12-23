@@ -43,14 +43,15 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 | 変えた物 | 審査と時機 |
 |---|---|
-| skill のディレクトリの中 | review-skill。commit の前に、skill ごと |
-| コード・script（skill と `_shared/scripts/` の中も） | `/code-review`。commit の後、push の前 |
-| 決まりの文と設定（CLAUDE.md・AGENTS.md・REVIEW.md・`issue/criteria/`・`.claude/` の md と JSON・`_shared/` の scripts 以外） | harness-compliance-audit の該当手順。commit の前 |
+| skill のディレクトリの中 | review-skill。commit の前に、skill ごと。script を変えた時は、下の行の `/code-review` で直した後に採点する。重い変更は harness-compliance-audit も当てる |
+| コード・script（skill と `_shared/scripts/` の中も。重い変更には当てない） | `/code-review`。commit の前に、作業ツリーの差分へ（commit した後に見る時は `origin/main...HEAD`、push した後は `<課題の最初の commit>^..HEAD`） |
+| 決まりの文と設定（CLAUDE.md・AGENTS.md・REVIEW.md・`issue/criteria/`・`.claude/` の md と JSON・`_shared/` の scripts 以外）と、hook の登録・止める条件 | harness-compliance-audit の該当手順。commit の前 |
 | `compliance-status.json`・`knowhow.json` だけの変更（上の行は当てない） | `readonly-reviewer` が、課題に残した原文の要望と照らす。commit の前 |
 | そのほかの文書（docs/pages・workflows・README・`issue/` の票など） | `readonly-reviewer` が、事実・リンク・意味の誤りを見る。commit の前 |
 
+- 同じ物を見る審査は、1 人の審査役に一度に頼む。依頼文は観点ごとに組み、観点ごとに JSON と合否を返させる。当たるのは次の 2 組だけ: 同じ計画書の harness-plan と design、1 つの commit の harness-compliance-audit の対象（JSON は file ごと）。1 つでも FAIL なら次へ進まず、直した後は両方の観点（監査は変えた file の全部）を見直させる。指摘が薄いと思ったら分けて頼んでよく、その時も 1 つでも FAIL なら FAIL。
 - 1 つの課題の skill の変更は 1 つの commit にまとめ、採点を 1 回にする。それまで作業ツリーに置き、Stop の hook が止めたら「CR-xx の途中。残り: …」と書いて続ける。session を終える時は、そこまでを採点して commit する。
-- 「1 回」は始める回数で、FAIL の後は PASS まで直す。PASS に残った指摘は review-gate の「PASS後のfindings対応」に従い、skill の分は直さず課題へ書く。`/code-review` の指摘で skill を直した時の採点は、別に数える。
+- 「1 回」は始める回数で、FAIL の後は PASS まで直す。PASS に残った指摘は review-gate の「PASS後のfindings対応」に従い、skill の分は直さず課題へ書く。
 
 **軽いの条件**
 - 説明文の直し: 誤字・言い換え・リンクの直しで、次の全部に合う。対象は skill の外の `.md` と `docs/pages/*.json` の本文（作り直した HTML も）。増減の合計が 5 行以内で、行が増えない。見出し・frontmatter・コード・番号の手順・JSON のキーに触れない。`readonly-reviewer` が差分だけを見て、手順・条件・承認の意味が変わらないと確かめ、commit の文に `light-check: <agent_id> 意味は変わらない` と残す。
@@ -61,23 +62,20 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 公式の `/code-review` をふだんの欠陥探しに使い、自前の skill は点数・記録・門・分野の軸が要る時に使う。`/code-review` はリポジトリの直下の `REVIEW.md` を読む。読むのは作業ツリーの版でなく、origin の既定 branch を最後に fetch した時の版なので、`REVIEW.md` を変えたら push するまで効かない（https://code.claude.com/docs/en/code-review-local 、2026-12-23 に確認）。この表と起動文がここだけにある正本で、各 skill と docs/skills-index.html はここを指す。根拠と数字は `.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/`（CR-196）。
 
 公式の起動文: `/code-review medium --include-nits --include-pre-existing --max-findings all <対象>`
+commit の前の差分に当てる時は `<対象>` を省く。origin の既定 branch より先の commit と、追跡中の file の未 commit の変更を見る（同じ文書、2026-12-24 に確認）。新しい file は先に `git add` し、ほかの担当の変更が混ざらない作業ツリーで行う。
 
 | 場面 | 使う物 |
 |---|---|
-| ふつうの重さで、コードか script を変えた（review-gate の工程の審査はしない） | 公式の起動を、commit の後、push の前に 1 回。対象は `origin/main...HEAD`。push した後に見る時は `<課題の最初の commit>^..HEAD` |
-| 重いの重さで、工程ごとに進める作業 | review-gate と、変えた物の種類ごとの審査（上の「重い」の行）。公式の `/code-review` は重ねない |
 | 変更に点数と判定が要る、読む物を固定したい | `/review-changes`（利用者が起動） |
 | ディレクトリ全体の欠陥の一覧が要る | 公式の起動。対象はそのパス |
 | 全体を点数・マネタイズ・ペルソナ・UX まで見る | `/review-implementation`（利用者が起動） |
 | 運用 script に点数・性能の軸が要る、git に無い設定や手順書を見る | `/review-ops`（利用者が起動） |
-| skill を作った・変えた（軽いには skill の中の変更は入らない） | review-skill（AGENTS.md の必須の手順） |
-| 上の表の「決まりの文と設定」を変えた時と、hook の登録か止める条件を変えた時（軽いなら当てない） | harness-compliance-audit |
 | モデルの版を変えた、指示の file を大きく変えた、四半期の点検 | prompt-audit（`.claude/skills/_shared/compliance-roadmap.md`） |
 | 全 skill の仕分け、一覧の費用 | `/skills-audit`（利用者が起動） |
 | 変えたコードを整理して直す | `/simplify`。当てた差分を読んでから commit する |
 | 作る前に、要るかを決める。指摘で膨らむのを止める | minimal-first-development の節 A・C |
 
-2 つ以上の行に当たる時（hook や skill の script を変えた時など）は、審査の重さで決めた審査の範囲で、当たる行を全部行う。公式の起動は門ではなく、点数も付かない。文書だけの変更には使わない。`/code-review ultra` は有料で cloud に送るので、利用者が自分で起動する時だけ使う。
+変えた時に必ず受ける審査は、上の「種類ごとの審査」で決める。公式の起動は門ではなく、点数も付かない。文書だけの変更には使わない。`/code-review ultra` は有料で cloud に送るので、利用者が自分で起動する時だけ使う。
 
 ## エージェント一覧
 
@@ -132,7 +130,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 複数の調査・取得系サブエージェント（web検索・文書分析等）の結果を、コーディネーターが**別の統合（synthesis）エージェント**へ引き渡す構成を設計する場合、各結果の出典（URL・ファイルパス・文書名等）を本文内容と分離した構造化データとして保持したまま渡す。コーディネーターが「要点だけ」を平文で抜き出して渡すと、統合エージェントには出典を引用する材料がそもそも無くなり、根拠のない主張を含む成果物が生成される。取得系サブエージェント自体が正しく出典付きの結果を返していても、この中継部分で構造が失われれば無意味になる。対策は統合エージェント側の指示強化ではなく、コーディネーターが中継時に `{content, source_url, source_path}` のような形でメタデータを本文と紐付けたまま渡すこと。
 
-（本リポジトリの現行スキルは「コーディネーターが事実を1回集めて単一エージェントへ渡す」または「1ファイル/1サンプル=1エージェントが完結した判定を返し、コーディネーターは結果を並べるだけ」のいずれかで、複数調査結果を単一の統合エージェントへ中継する構成は現状無い。新規に調査集約型のワークフローを設計する時のための予防原則。）
+（本リポジトリの現行スキルは「コーディネーターが事実を1回集めて単一エージェントへ渡す」または「1 エージェントが、受け持つ対象ごとに完結した判定を返し、コーディネーターは結果を並べるだけ」のいずれかで、複数調査結果を単一の統合エージェントへ中継する構成は現状無い。新規に調査集約型のワークフローを設計する時のための予防原則。）
 
 以下の「review-changes エージェント」は原則1・2を1つのエージェントに適用した具体例。新規エージェントを設計する際は、この具体例をテンプレートとして自分のエージェント用に書き換える。
 
@@ -171,7 +169,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 | **非破壊** | レビューエージェントはコードを編集しない。レビューのみ |
 | **再現性（ベストエフォート）** | 同じ入力に対して近い評価が得られること。LLMベースのため完全な再現性は保証されない |
 | **採点の厳格性** | 証拠不十分時は各レンジの下限で採点。好意的解釈をしない |
-| **ツールスコープの限定** | （数値は [tool-and-description-rules.json](skills/_shared/tool-and-description-rules.json) の TD-09 が正本。4〜5 個は運用者の目安で公式の数値ではない）1エージェントのツール（`.claude/agents/*.md` の `tools` / `disallowedTools`。skill の `allowed-tools` は事前承認であってツールを制限しない）は TD-09 の目安の数・単一ロールに絞る。全く異なる専門領域（例: コード分析・セキュリティスキャン・デプロイ検証）を1エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、1エージェントに多ツールを持たせるのではなく、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する（`harness-compliance-audit` の変更ファイル1件=1エージェント起動が具体例） |
+| **ツールスコープの限定** | （数値は [tool-and-description-rules.json](skills/_shared/tool-and-description-rules.json) の TD-09 が正本。4〜5 個は運用者の目安で公式の数値ではない）1エージェントのツール（`.claude/agents/*.md` の `tools` / `disallowedTools`。skill の `allowed-tools` は事前承認であってツールを制限しない）は TD-09 の目安の数・単一ロールに絞る。全く異なる専門領域（例: コード分析・セキュリティスキャン・デプロイ検証）を1エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、1エージェントに多ツールを持たせるのではなく、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する（`review-skill` の skill 1 つ=1エージェント起動が具体例。同じ物を見る審査を 1 人に頼む 2 組は「種類ごとの審査」に従う） |
 
 ---
 

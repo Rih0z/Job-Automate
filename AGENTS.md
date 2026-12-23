@@ -16,4 +16,4 @@
 
 ## 参照資料
 
-エージェントの一覧・分離する理由・レビュアーへの入力の原則（何を渡し、何を渡さないか）・レビューの選び方・review-changes の手順・エージェントを足す手順・長時間の並列 subagent の設計・他の session の stage 済みの物を外して戻す手順・制約は [.claude/agent-separation.md](.claude/agent-separation.md)。別エージェント・別セッションにレビューや調査を頼む時、どのレビューの道具を使うか（公式の `/code-review` か自前の skill か）を選ぶ時、コードか script の commit を push する前、新しいエージェントを足す時、長時間の並列 subagent を設計する時、index に別の session の stage 済みの物があって待てない時に読む。
+エージェントの一覧・分離する理由・レビュアーへの入力の原則（何を渡し、何を渡さないか）・レビューの選び方・review-changes の手順・エージェントを足す手順・長時間の並列 subagent の設計・他の session の stage 済みの物を外して戻す手順・制約は [.claude/agent-separation.md](.claude/agent-separation.md)。別エージェント・別セッションにレビューや調査を頼む時、どのレビューの道具を使うか（公式の `/code-review` か自前の skill か）を選ぶ時、コードか script を commit・push する前、新しいエージェントを足す時、長時間の並列 subagent を設計する時、index に別の session の stage 済みの物があって待てない時に読む。

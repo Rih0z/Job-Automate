@@ -9,8 +9,8 @@ argument-hint: "[git ref（省略時は未 commit 変更 + 直近 1 commit）| �
 allowed-tools: Read, Write, Glob, Grep, Bash, Agent
 metadata:
   provenance: official-derived
-  version: "1.1.3"
-  history: "1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
+  version: "1.1.4"
+  history: "1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
 ---
 
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査
@@ -31,6 +31,7 @@ bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh $ARGUMENTS
 ```
 
 - 引数なしでは未 commit 変更と直近 1 commit の変更ファイルを対象にする。git ref（例 `HEAD~3`）を渡すとその ref 以降、リポジトリ相対パスを渡すとそのファイルのみ。無効な指定は終了コード 2 で停止し、入力を訂正する。
+- `scripts/test_*.sh` は `harness_check.sh` の試験。監査の手順では実行しない。
 - 出力は 1 行 1 検査（`CHECK <id> <PASS|WARN|FAIL> <file> <detail>`）。check id と対応する公式原則の対応表は [reference/checks.md](reference/checks.md)。
 - FAIL が 1 件でもあれば終了コード 1。FAIL は手順 2 に進む前に呼び出し元へ修正を依頼するか、修正しない理由を報告に書く（本 skill 自身は対象を編集しない）。
 - 対象 0 件と表示されたときは `git log -1 --format='%h %ci'` と `git status --short` を報告に併記する（別 session の commit で差分が先に取り込まれたケースと「本当に変更なし」を見分けるため）。
@@ -40,23 +41,23 @@ bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh $ARGUMENTS
 
 ### 2. 独立エージェント判定（変更ファイルごと）
 
-変更ファイルと該当観点の `target` の和集合を監査する。対象ファイルごとに読み取り専用の別エージェントを起動する。Claude Code では `readonly-reviewer`、Codex では実装の会話履歴を引き継がない独立セッションを使う。専用定義が無い場合は依頼の先頭で書き込み禁止を明示する。渡す情報は以下のとおり。
+変更ファイルと該当観点の `target` の和集合を監査する。読み取り専用の別エージェント 1 人に対象を全部渡し、判定の JSON はファイルごとに 1 つ返させる（一部のファイルの指摘が薄いと思ったら、file が重ならないように分けて起動してよい）。Claude Code では `readonly-reviewer`、Codex では実装の会話履歴を引き継がない独立セッションを使う。専用定義が無い場合は依頼の先頭で書き込み禁止を明示する。渡す情報は以下のとおり。
 
 項目別カタログがある場合は、リポジトリルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve` に `--kind` と該当観点の `principles[]` ごとの `--id` を付け、絶対パスを解決する。区分は skills、commands、agents、rules、hooks、settings、claude-md のいずれか。区分の判別ができない対象では明示 ID だけで解決する。両方を指定できない対象は独立レビュアーに対象の種別と範囲を判定させ、根拠を特定できなければ対象外または判定不能の理由を記録する。解決失敗は総合 PASS にしない。旧形式だけの環境では集約ファイルの絶対パスを渡して互換経路を記録する。
 
 ```
-対象ファイルの絶対パス:
+対象ファイルの絶対パス（全部）:
 該当する公式原則ファイルの絶対パス一覧（互換経路のみ集約ファイル）:
 観点の絶対パス: 本 skill の reference/checks.md（「エージェント判定の観点」節）
 該当する場合: 公式照合の観点JSONの絶対パスと適用観点ID
-出力形式: review-result/v1（下記）
+出力形式: review-result/v1（下記）を対象ごとに 1 つ、JSON の配列で返す
 指示: 対象と渡された原則ファイルを Read する。current_statement（無ければ statement）、applies_to、normativity、section_url を照合する。互換経路では集約ファイルから対象種別の原則を読み、sources にある出典を使う。指摘には principle id、公式出典 URL、対象の file:line を付ける。correctness と明示要件に関わる gap のみ blocker/major とし、それ以外は minor/info（optional）にする。根拠は対象と指定資料から取る。編集はしない。
 ```
 
-reviewer の出力（JSON のみ）:
+reviewer の出力（JSON の配列のみ。対象ごとに 1 つ）:
 
 ```json
-{
+[{
   "schema": "review-result/v1",
   "target": "<path>",
   "criteria_file": "<SoT path>",
@@ -67,12 +68,12 @@ reviewer の出力（JSON のみ）:
   "findings": [{"criterion_id": "<principle id>", "severity": "blocker|major|minor|info", "source_url": "<公式出典 URL>", "location": "<file:line>", "comment": ""}],
   "missing_perspectives": [],
   "audit_checks": [{"id": "<観点 ID>", "verdict": "PASS | FAIL | INCOMPLETE", "location": "<file:line>", "reason": "<保留理由（INCOMPLETE のとき必須）>"}]
-}
+}]
 ```
 
 - `verdict` は blocker が 0 件で PASS。`must_pass_failures` には blocker の finding の principle id を並べる（verdict の判定は blocker の件数で行う）。score は 100 から blocker 20・major 10・minor 3 を減じ、下限を 0 とした値（info は減点しない）。
-- reviewer が JSON 以外を返した、または `review-result/v1` の必須キーを欠く場合は、その file を「判定不能」として表に載せ、同じ file だけ 1 回起動し直す。再度不正なら判定不能のまま報告し、総合は FAIL にする。
-- `Agent` の起動自体に失敗した場合は、該当 file を「判定不能（起動失敗）」とし、機械検査の結果だけを報告して総合は FAIL にする。自分で代わりに判定しない。
+- 応答の全体が JSON の配列でない場合は全 file を、要素が無いか `review-result/v1` の必須キーを欠く場合はその file を「判定不能」として表に載せ、判定不能の file だけ 1 回起動し直す。再度不正なら判定不能のまま報告し、総合は FAIL にする。
+- `Agent` の起動自体に失敗した場合は、渡した file の全部を「判定不能（起動失敗）」とし、機械検査の結果だけを報告して総合は FAIL にする。自分で代わりに判定しない。
 - 種別ごとの必須観点（reviewer が最低限見る項目）は [reference/checks.md](reference/checks.md) の「エージェント判定の観点」。
 
 ### 3. 統合（このセッションで実行）
