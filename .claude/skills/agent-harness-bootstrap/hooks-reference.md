@@ -186,6 +186,7 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
 公開リポジトリから、gitignore した `.claude/local-targets.json` に書いた端末ローカルの実在のリポジトリを扱う時の hook。移植の手順（コピーするファイル・登録・CLAUDE.md の段落）は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節。
 
 - local-targets（`.claude/hooks/local_targets.py`）: git の pre-push の hook（入口 `git-pre-push-local-targets.sh`、`local_targets.py ensure` が置く）が、送る範囲に対象のパス・名前・`private_terms` があれば止める（評価できない時も止める）。PreToolUse の `pre-git-local-targets-gate.sh`（matcher `Bash`、timeout 60）は git の hook が効いていない時の補助。SessionStart の `session-start-local-targets.sh` が .gitignore の行・雛形・pre-push の hook を用意する。状態は `local_targets.py hook-status`。
+  - 同じ pre-push の hook は、main の作業ツリーに `.claude/commit-identity.local.json`（形は下の commit-identity-gate の節）があれば、送る先にまだ無い commit と tag の作者・committer・tagger・文も会社のドメインと照らして止める。人の端末の push も見る。設定が無い時は知らせて通し、設定が読めない・`commit_identity.py` が無い・文字コードを読めない時などは止める。見つけるのは半角の `@` のすぐ後ろにドメインが続く形だけで、`%40`・全角の `＠`・base64・署名の中身・ドメインの直後に `.` と語が続く形・設定に無いドメイン・file の中身（`private_terms` に `@` とドメインを足した時だけ名前の照合が見る）は見つけない。
 - local-propagation（`.claude/hooks/local_propagation.py`）: 移植できる要素（定数 `PORTABLE`）を変えた commit を各対象へ反映したか（または当てはまらないか）を gitignore した `.claude/local-propagation.json` に `record` で記録する。記録の 1 行はその commit 1 つの判断で、記録は基準（床）を動かさない。未反映は「基準より後の範囲の commit のうち記録の行の無いもの」（別の session の commit も数えるが、代わりに record しない）。範囲は `PORTABLE` から `NOT_PORTABLE`（移植しない台帳）を除いたもの。`--source` は繰り返せる（基準を作る record だけは 1 つ）。基準が壊れた時の案内は、壊れの理由に応じて元の床・今の基準・HEAD のどれかを出す。
   - SessionStart の `session-start-local-propagation.sh`: 開始時刻（`.tmp/local-propagation/session-<id>.json`）を先に書き、前からある未反映・基準の無い対象・壊れた基準を stdout で知らせる（stdout は context に入る）。
   - PostToolUse と PostToolUseFailure の `post-tool-local-propagation.sh`（matcher `Bash|PowerShell`）: コマンドに commit・cherry-pick・revert の語があれば、出力（tool_response か error）の `[<branch> <sha>]` の行の sha を、この repo で解決できる物だけ（開始時刻を読める時は、committer の時刻が開始時刻以後の物だけ） `.tmp/local-propagation/commits-<id>.txt` に足す（この session が作った commit の記録）。PostToolUseFailure にも登録するのは、`git commit … && git push` で push が落ちても commit は残るため。python が無い・異常終了した時は systemMessage で知らせて通す。
@@ -240,4 +241,4 @@ commit の作者・committer のメールに会社のアドレスを使わない
   5. この hook が起動しない時と、30 秒の時間切れの時は、Claude Code の動きで検査なしに通る。
   6. 照らすのは書いたドメインだけで、設定に足し忘れたドメインは通る。
   7. commit という名前の branch の push や、git の後ろに commit の語があるだけの命令も止めることがある（文字列を探すだけなら Grep・Read・Write を使う）。
-  8. 1〜6 があるので、git config の `user.email` と `user.useConfigOnly=true` は省かない。
+  8. 1〜6 があるので、git config の `user.email` と `user.useConfigOnly=true` は省かない。要素 local-targets も採る時は、1〜5 で漏れた commit を、その pre-push の hook が公開の前に同じ設定で照らして止める。
