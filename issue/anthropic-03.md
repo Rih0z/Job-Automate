@@ -1,7 +1,7 @@
 # 公式原則の変更を既存のレビュー記録に反映する
 
 優先度 P1
-長期計画: `docs/pages/roadmap.json`（通し順位 27）
+長期計画: `docs/pages/roadmap.json`（通し順位 28）
 関連: issue/anthropic-01.md（先行課題）、issue/anthropic-04.md、issue/anthropic-08.md、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題
