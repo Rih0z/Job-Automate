@@ -20,5 +20,6 @@
   ],
   "normativity": "requirement",
   "section_url": "https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills",
-  "current_statement": "anthropic-skills 名前空間は claude.ai から同期したスキル用。プラグイン外では同名やその名前空間のフォルダとコマンドを読み込まない。"
+  "current_statement": "anthropic-skills 名前空間は claude.ai から同期したスキル用。プラグイン外では同名やその名前空間のフォルダとコマンドを読み込まない。",
+  "note": "2026-12-23 再取得: フォルダ名 synced も、大文字小文字を問わず予約名（Reserved name `synced`。enterprise・personal・project の置き場で読み飛ばされる）。harness_check の S04 は両方を見る。current_statement を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に statement へ入れる。"
 }

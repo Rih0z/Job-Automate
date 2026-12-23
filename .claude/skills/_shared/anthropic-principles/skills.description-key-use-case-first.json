@@ -24,5 +24,5 @@
   "additional_section_urls": [
     "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short"
   ],
-  "note": "2026-12-01 再取得: 『1,536 字の上限は設定で変えられる』は skills・mcp・tool-search・define-tools のどれにも無い（skillListingMaxDescChars も無い）。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
+  "note": "2026-12-23 再取得: 1,536 字の上限は設定 skillListingMaxDescChars で変えられる（skills の Skill descriptions are cut short の節と settings-reference）。2026-12-01 の『どこにも無い』の記述は誤り。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
 }

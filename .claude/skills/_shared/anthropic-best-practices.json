@@ -408,7 +408,7 @@
         "skill-authoring-guide",
         "harness-compliance-audit"
       ],
-      "note": "2026-12-01 再取得: 『1,536 字の上限は設定で変えられる』は skills・mcp・tool-search・define-tools のどれにも無い（skillListingMaxDescChars も無い）。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
+      "note": "2026-12-23 再取得: 1,536 字の上限は設定 skillListingMaxDescChars で変えられる（skills の Skill descriptions are cut short の節と settings-reference）。2026-12-01 の『どこにも無い』の記述は誤り。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
     },
     {
       "id": "skills.side-effect-workflows-manual",
@@ -1060,7 +1060,8 @@
         "skill-authoring-guide",
         "review-skill",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "2026-12-23 再取得: フォルダ名 synced も、大文字小文字を問わず予約名（Reserved name `synced`。enterprise・personal・project の置き場で読み飛ばされる）。harness_check の S04 は両方を見る。current_statement を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に statement へ入れる。"
     },
     {
       "id": "subagents.define-custom-for-repeated-workers",

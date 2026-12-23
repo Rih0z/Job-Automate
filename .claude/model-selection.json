@@ -1,6 +1,6 @@
 {
   "schema": "model-selection/v1",
-  "updated": "2026-11-10",
+  "updated": "2026-12-23",
   "purpose": "Claude のモデル・effort・advisor を選ぶときの要件の正本。Anthropic 公式文書に書かれていることだけを置く（全要件 origin: official）。運用者が決めた割り当ては .claude/model-selection.operator.json にあり、両方がある時は operator の割り当てが優先、operator が無い時は各 tier の official_recommendation に従う。",
   "related": {
     "operator_assignment": ".claude/model-selection.operator.json（無い環境では無視し、各 tier の official_recommendation に従う）",
@@ -11,26 +11,27 @@
       "id": "S1",
       "title": "Choosing the right model",
       "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
-      "fetched": "2026-11-10"
+      "fetched": "2026-12-23"
     },
     {
       "id": "S2",
       "title": "Optimizing for cost and intelligence",
       "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
-      "fetched": "2026-11-10"
+      "fetched": "2026-12-23"
     },
     {
       "id": "S3",
       "title": "Claude Code: Escalate hard decisions with the advisor tool",
       "url": "https://code.claude.com/docs/en/advisor",
-      "fetched": "2026-11-10"
+      "fetched": "2026-12-23"
     },
     {
       "id": "S4",
       "title": "Claude Code: Model configuration / Settings reference",
       "url": "https://code.claude.com/docs/en/model-config",
       "url_2": "https://code.claude.com/docs/en/settings-reference",
-      "fetched": "2026-11-10"
+      "url_3": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "fetched": "2026-12-23"
     },
     {
       "id": "S5",
@@ -44,13 +45,13 @@
       "id": "MS-01",
       "origin": "official",
       "source": "S1",
-      "rule": "大半の作業は Opus から始める（Most workloads start with Claude Opus 5.5）。"
+      "rule": "大半の作業は Opus から始める（Most workloads start with Claude Opus 5.6）。"
     },
     {
       "id": "MS-02",
       "origin": "official",
       "source": "S1",
-      "rule": "モデルを替える前に effort を調整する（Tuning effort is often a better lever than switching models）。既定の effort から始め、評価の結果で上下させる。"
+      "rule": "モデルを替える前に effort を調整する（Tuning effort often works better than switching models）。既定の effort から始め、評価の結果で上下させる。"
     },
     {
       "id": "MS-03",
@@ -74,13 +75,13 @@
       "id": "MS-06",
       "origin": "official",
       "source": "S2",
-      "rule": "2 つのモデルを組み合わせるのは、単一モデルの effort を振った時の点数とコストの曲線を上回る時だけ（Build a pairing only if it beats the single model's whole curve）。"
+      "rule": "2 つのモデルを組み合わせるのは、単一モデルの effort を振った時の点数とコストの曲線を上回る時だけ（Build a pairing only if it beats the single model’s whole curve of score against spend）。"
     },
     {
       "id": "MS-07",
       "origin": "official",
       "source": "S2",
-      "rule": "executor + advisor は、大半の手順が定型で、要所の判断だけが難しい直列の作業に向く。advisor は呼ばれた時だけ効き、ツール定義だけでもコストが乗る。consult rate を自分の作業で測り、モデルの更新ごとに見直す。executor の effort を下げて consult が減ったら effort を戻す。"
+      "rule": "executor + advisor は、大半の手順が定型で、要所の判断だけが難しい直列の作業に向く。advisor は呼ばれた時だけ効き、ツール定義だけでもコストが乗る。consult rate を自分の作業で測り、モデルの更新ごとに見直す。executor の effort を下げて consult が減ったら effort を戻す。Claude Code の advisor は廃止予定（advisor_facts の deprecation）。"
     },
     {
       "id": "MS-08",
@@ -92,7 +93,7 @@
       "id": "MS-09",
       "origin": "official",
       "source": "S4, S1",
-      "rule": "Claude Code の effort 既定は Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 で medium（API の既定は Fable 5.2 / Sonnet 5.5 が high、Opus 5.5 / Haiku 5.5 が medium で、Claude Code とは異なる）。project / local / managed settings の effortLevel は全モデルに効く。max は effortLevel に書けず、session 限定（/effort max）。"
+      "rule": "Claude Code の effort 既定は Fable 5.2 / Opus 5.5 以降 / Sonnet 5.5 以降 / Haiku 5.5 で medium（API の既定は Opus 5.6 / Opus 5.5 / Sonnet 5.6 / Haiku 5.5 が medium、ほかは Fable 5.2 / Sonnet 5.5 を含めて high で、Claude Code とは異なる）。effort の段の目盛りはモデルごとに違うので、5.5 から 5.6 に替えた時は選び直す。project / local / managed settings の effortLevel は全モデルに効く。max は effortLevel に書けず、session 限定（/effort max）。"
     },
     {
       "id": "MS-10",
@@ -104,7 +105,7 @@
       "id": "MS-11",
       "origin": "official",
       "source": "S3",
-      "rule": "advisor は Anthropic API または Claude Platform on AWS でのみ使える（Bedrock / Vertex / Foundry 不可）。advisor は本体と同等以上のモデルでなければ付かない。subagent も設定された advisor を継承し、自分のモデルで同じ組み合わせ検査を受ける。"
+      "rule": "Claude Code の advisor は廃止予定で、日付が来ると止まる（advisor_facts の deprecation）。使えるのは Anthropic API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed) だけ（Bedrock / Google Cloud's Agent Platform / Foundry 不可）。advisor は本体と同等以上のモデルでなければ付かない。subagent も設定された advisor を継承し、自分のモデルで同じ組み合わせ検査を受ける。"
     }
   ],
   "tiers": [
@@ -112,7 +113,7 @@
       "id": "default",
       "official_recommendation": {
         "model": "opus",
-        "effort": "medium（Opus 5.5 の既定）",
+        "effort": "medium（Opus 5.6 の既定）",
         "source": "S1"
       },
       "use_when": "下の 2 つに当たらない作業すべて。",
@@ -133,7 +134,7 @@
       "id": "everyday",
       "official_recommendation": {
         "model": "sonnet",
-        "effort": "medium（Claude Code の Sonnet 5.5 既定）",
+        "effort": "medium（Claude Code の Sonnet 5.6 既定）",
         "source": "S1"
       },
       "use_when": "日常のコード生成・データ分析・文書作成・ツール利用のうち、Opus の判断力が要らないもの。",
@@ -142,18 +143,20 @@
   ],
   "advisor_facts": {
     "source": "S3",
+    "deprecation": "Claude Code の advisor は廃止予定。止まる日: Claude の契約と Anthropic Console のアカウントは 2027-01-05 UTC（AWS Marketplace で請求する Enterprise は 2027-01-20 UTC）、Claude Platform on AWS と Claude Models on Google Cloud (Anthropic managed) は v2.1.353 以降で 2027-01-20 UTC。公式は、advisor 無しで動くよう最適化したとして、/model で強いモデルを 1 つ選ぶことを勧める。止まった後も使うには環境変数 CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1 を入れて再起動する（v2.1.353 以降）。",
     "settings": {
       "persistent": "settings ファイルの advisorModel（\"fable\" / \"opus\" / \"sonnet\" または完全なモデル ID）。どの settings ファイルでも有効",
       "one_session": "claude --advisor <model>",
       "in_session": "/advisor <model>（ユーザー設定の advisorModel に保存される）"
     },
     "pairing_for_opus_5_main": "Fable、または Opus 5 以上",
-    "pairing_for_sonnet_5_5_main": "Fable、Opus 5 以上、Sonnet 5.5",
+    "pairing_for_sonnet_5_6_main": "Fable、Opus 5 以上、Sonnet 5.6",
+    "pairing_for_sonnet_5_5_main": "Fable、Opus 5 以上、Sonnet 5.5 以上",
     "pairing_for_fable_main": "Fable（Opus / Sonnet の advisor は付かない）",
     "when_it_helps": "長い多段の作業で、大半の手順は定型だが計画の質が結果を決めるもの（大きなリファクタリング、同じエラーが繰り返すデバッグ、完了前の独立した確認）。短い作業、毎手順に最強モデルが要る作業では効果が小さい。",
     "cost": "advisor が呼ばれるたびに会話全体を advisor のモデルの単価で読む（advisor 側の読み込みはキャッシュされない）。サブスクリプションでは利用枠に数え、プランによって Fable の advisor は usage credits に課金される。/advisor の切替は本体のプロンプトキャッシュを壊さない。",
     "how_to_measure_consult_rate": "transcript に出る Advising 行（Reviewed / Declined / Unavailable）の数を session ごとに数え、/usage の Usage by model のうち advisor のモデル（Fable なら Fable）の行と並べる。/usage に advisor 専用の欄は無く、advisor の利用は session の合計に含まれる。",
     "how_to_turn_off": "/advisor off、または環境変数 CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1（advisorModel は無視される）",
-    "measured": "S2: Opus 5.5 high + Fable 5.1 advisor は +1.7 点・約 2.1 倍のコスト（Opus 自身の effort 曲線とほぼ同じ位置）。Opus 5.5 low + Fable 5.1 advisor は executor 単体より 7 点低い。Opus medium での計測は公開されていない。"
+    "measured": "S2: Opus 5.5 high + Fable 5.1 advisor は +1.7 点・約 2.1 倍のコスト（Opus 自身の effort 曲線とほぼ同じ位置）。Opus 5.5 low + Fable 5.1 advisor は executor 単体より 7 点低い。Opus medium での計測は公開されていない（どれも 5.5 世代の測定。5.6 の計測は S2 に無い）。"
   }
 }
