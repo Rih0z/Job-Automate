@@ -37,6 +37,20 @@ TARGETS=()
 for f in "${FILES[@]}"; do is_harness "$f" && [ -f "$f" ] && TARGETS+=("$f"); done
 if [ ${#TARGETS[@]} -eq 0 ]; then echo "対象のハーネスファイル変更なし"; exit 0; fi
 
+# YYYY-MM-DD → 通日。形が違う日・実在しない日は 1 を返す（date -d は GNU だけなので、暦の計算で求める）
+daynum() {
+  case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) return 1;; esac
+  local y=$((10#${1%%-*})) m=${1#*-} d=$((10#${1##*-})) last=31 a
+  m=$((10#${m%-*}))
+  case "$m" in
+    4|6|9|11) last=30;;
+    2) last=28; if [ $((y%4)) -eq 0 ] && { [ $((y%100)) -ne 0 ] || [ $((y%400)) -eq 0 ]; }; then last=29; fi;;
+  esac
+  [ "$m" -ge 1 ] && [ "$m" -le 12 ] && [ "$d" -ge 1 ] && [ "$d" -le "$last" ] || return 1
+  a=$(( (14-m)/12 )); y=$((y+4800-a)); m=$((m+12*a-3))
+  echo $(( d + (153*m+2)/5 + 365*y + y/4 - y/100 + y/400 - 32045 ))
+}
+
 # ---- SoT（公式原則キャッシュ）の鮮度 ----
 SOT=""
 for c in .claude/skills/_shared/anthropic-best-practices.yaml .claude/skills/_shared/anthropic-best-practices.json; do [ -f "$c" ] && SOT="$c" && break; done
@@ -45,8 +59,8 @@ if [ -z "$SOT" ]; then
 else
   fetched=$(grep -oE '"?fetched"?:? *"?[0-9]{4}-[0-9]{2}-[0-9]{2}' "$SOT" | head -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')
   maxage=$(grep -oE '"?max_age_days"?:? *[0-9]+' "$SOT" | head -1 | grep -oE '[0-9]+$')
-  if [ -n "$fetched" ] && [ -n "$maxage" ] && date -d "$fetched" +%s >/dev/null 2>&1; then
-    age=$(( ( $(date +%s) - $(date -d "$fetched" +%s) ) / 86400 ))
+  if [ -n "$maxage" ] && from=$(daynum "$fetched") && to=$(daynum "$(date +%Y-%m-%d)"); then
+    age=$((to-from))
     if [ "$age" -gt "$maxage" ]; then emit BP02 WARN "$SOT" "fetched=$fetched は max_age_days=$maxage を超過（${age} 日）。refetch_when 手順を先に実行"; else emit BP02 PASS "$SOT" "fetched=$fetched（${age} 日）"; fi
   else
     emit BP02 WARN "$SOT" "fetched / max_age_days を読めない（手動で鮮度を確認）"
@@ -71,7 +85,7 @@ fm_get() {
       if (rest ~ /^[|>][+-]?[[:space:]]*$/) { inblock=1; next }
       print rest; exit
     }
-    END { if (inblock) print out }
+    END { if (inblock) { sub(/ +$/, "", out); print out } }
   ' | sed -E '1 s/^"(.*)"$/\1/'
 }
 count_lines() { wc -l < "$1" | tr -d ' '; }
@@ -82,7 +96,13 @@ for c in python3 python py; do
   case "$cp_" in */WindowsApps/*) continue;; esac
   "$c" -c 'print(1)' >/dev/null 2>&1 && { PY="$c"; break; }
 done
-charlen() { printf '%s' "$1" | wc -m | tr -d ' '; }
+# UTF-16 の単位の数（skill_roster_check.py の u16 と同じ）。UTF-8 の先頭バイトの数 + 4 バイト文字の数で求め、ロケールに依らない
+u16len() {
+  local a b
+  a=$(printf '%s' "$1" | LC_ALL=C tr -d '\200-\277' | wc -c)
+  b=$(printf '%s' "$1" | LC_ALL=C tr -cd '\360-\367' | wc -c)
+  echo $((a+b))
+}
 
 for f in "${TARGETS[@]}"; do
   case "$f" in
@@ -118,12 +138,12 @@ for f in "${TARGETS[@]}"; do
       else emit S04 PASS "$f" "予約名なし"; fi
       d=$(fm_get "$f" description); w=$(fm_get "$f" when_to_use)
       if [ -z "$d" ]; then emit S05 WARN "$f" "description は推奨。省略時は本文の先頭行を使用"; else
-        len=$(charlen "$d$w"); [ "$len" -le 1536 ] && emit S05 PASS "$f" "description+when_to_use ${len} 文字" || emit S05 WARN "$f" "description+when_to_use ${len} 文字（一覧の既定上限 1536、設定で変更可）"
+        len=$(u16len "$d$w"); [ "$len" -le 1536 ] && emit S05 PASS "$f" "description+when_to_use ${len} 文字" || emit S05 WARN "$f" "description+when_to_use ${len} 文字（一覧の既定上限 1536、設定で変更可）"
         echo "$d" | grep -qiE 'use when|とき|時に|場合|依頼|when ' && emit S06 PASS "$f" "いつ使うかの記述あり" || emit S06 WARN "$f" "description に『いつ使うか』が読み取れない"
       fi
       n=$(count_lines "$f"); [ "$n" -lt 500 ] && emit S07 PASS "$f" "$n 行" || emit S07 WARN "$f" "$n 行（500 行未満を推奨）"
       body=$(awk 'NR==1 {if ($0=="---") {s=1;next} s=2} s==1&&/^---$/{s=2;next} s==2{print}' "$f")
-      if echo "$body" | grep -qiE 'git (commit|push)|deploy|rm -rf|Remove-Item|\.mcp\.json を(編集|登録)|上書き保存'; then
+      if echo "$body" | grep -qiE 'git (commit|push)|deploy([^m]|$)|rm -rf|Remove-Item|\.mcp\.json を(編集|登録)|上書き保存'; then
         frontmatter "$f" | grep -qE '^disable-model-invocation: *true' && emit S08 PASS "$f" "副作用あり・disable-model-invocation: true" || emit S08 WARN "$f" "副作用（commit/push/deploy 等）を含むが disable-model-invocation が無い（意図的なら根拠を記す）"
       else emit S08 PASS "$f" "副作用語なし"; fi
       if echo "$body" | grep -qE '\$ARGUMENTS|\$[0-9]'; then
@@ -159,11 +179,25 @@ for f in "${TARGETS[@]}"; do
       ;;
     .claude/settings.json|.claude/settings.local.json)
       if [ -n "$PY" ]; then "$PY" -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" >/dev/null 2>&1 && emit H01 PASS "$f" "JSON として妥当" || emit H01 FAIL "$f" "JSON parse エラー"; else emit H01 WARN "$f" "python 不在で JSON 検証をスキップ"; fi
-      while IFS= read -r cmd; do
-        p=$(echo "$cmd" | grep -oE '(\$CLAUDE_PROJECT_DIR"?/|\./)?\.claude/[^" ]+' | head -1 | sed -E 's#^\$CLAUDE_PROJECT_DIR"?/##; s#^\./##')
-        [ -z "$p" ] && continue
-        [ -f "$p" ] && emit H02 PASS "$f" "hook script $p 実在" || emit H02 FAIL "$f" "hook script $p が無い"
-      done < <(grep -oE '"command": *"[^"]+"' "$f")
+      if [ -n "$PY" ]; then
+        while IFS= read -r p; do
+          p="${p%$'\r'}"; [ -z "$p" ] && continue
+          [ -f "$p" ] && emit H02 PASS "$f" "hook script $p 実在" || emit H02 FAIL "$f" "hook script $p が無い"
+        done < <(PYTHONIOENCODING=utf-8 "$PY" -c 'import json,re,sys
+try: d=json.load(open(sys.argv[1],encoding="utf-8"))
+except Exception: sys.exit()
+# このリポジトリの .claude/ だけを拾う（~ や $HOME の下は外）。1 つの hook につき最初の 1 つ
+pat=re.compile(r"""(?:\$\{?CLAUDE_PROJECT_DIR\}?["\x27]?/|(?<![^\s"\x27=;&|(])(?:\./)?)(\.claude/[^\s"\x27;&|)<>]+)""")
+def walk(o):
+    if isinstance(o,dict):
+        if isinstance(o.get("command"),str):
+            m=pat.search("\n".join([o["command"]]+[a for a in o.get("args") or [] if isinstance(a,str)]))
+            if m: print(m[1])
+        for v in o.values(): walk(v)
+    elif isinstance(o,list):
+        for v in o: walk(v)
+walk(d)' "$f" 2>/dev/null)
+      else emit H02 WARN "$f" "python 不在で hook script の実在の検査をスキップ"; fi
       if [ "$(basename "$f")" = settings.json ]; then
         grep -q '"\$schema"' "$f" && emit H03 PASS "$f" "\$schema あり" || emit H03 WARN "$f" "\$schema が無い（エディタでの補完・検証が効かない）"
       fi

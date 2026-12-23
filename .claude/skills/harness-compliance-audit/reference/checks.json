@@ -110,7 +110,7 @@
     {
       "id": "S05",
       "target": "SKILL.md",
-      "check": "description 省略、または description+when_to_use が一覧の既定上限 1,536 文字を超える場合は WARN",
+      "check": "description 省略、または description+when_to_use が一覧の既定上限 1,536 文字（UTF-16 の単位で数える）を超える場合は WARN",
       "principles": [
         "skills.frontmatter-fields"
       ]
@@ -135,7 +135,7 @@
     {
       "id": "S08",
       "target": "SKILL.md",
-      "check": "副作用語（commit/push/deploy 等）があるのに disable-model-invocation が無ければ WARN",
+      "check": "副作用語（commit/push/deploy 等。名詞の deployment は数えない）があるのに disable-model-invocation が無ければ WARN",
       "principles": [
         "skills.side-effect-workflows-manual"
       ]

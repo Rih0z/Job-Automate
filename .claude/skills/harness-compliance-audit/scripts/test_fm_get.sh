@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # test_fm_get.sh — fm_get()/frontmatter() (harness_check.sh) の単体テスト（CR-09）。
 # harness_check.sh から frontmatter()/fm_get() の定義だけを抽出して読み込み、
-# 実行時に生成する合成フィクスチャ + 本リポジトリの実SKILL.mdに対して抽出結果を検証する。
+# 実行時に生成するフィクスチャに対して抽出結果を検証する（ほかの skill のファイルは読まない）。
 # 使い方: bash test_fm_get.sh
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/../../../.." && pwd)"
 SCRIPT="$HERE/harness_check.sh"
 PASS=0; FAIL=0
 
@@ -198,29 +197,87 @@ assert_eq "引用符つきの 1 行の description は引用符を外した全�
   "$(fm_get "$TMPDIR/quoted-oneline.md" description)" \
   "Alpha 'quoted' value: with colon."
 
-echo "== 実ファイル回帰 =="
-D_REVIEW_OPS="$(fm_get "$ROOT/.claude/skills/review-ops/SKILL.md" description)"
+# ---- 実在の skill の frontmatter の形を写した fixture（ほかの skill のファイルを読まない。CR-48・CR-71）----
+FX="$TMPDIR/skills"; mkdir -p "$FX"
+cat > "$FX/review-ops.md" <<'EOF'
+---
+name: review-ops
+description: |
+  運用スクリプト・サーバー初期設定・自動化構成・標準化手順 (server-init / server-automation) を、
+  セキュリティ・冪等性の観点で採点する。
+  Trigger phrases: '運用スクリプトをレビューして',
+  'init.md/automation.md/windows-standard.md の成果物レビュー'.
+metadata:
+  provenance: domain-prompt
+---
+EOF
+cat > "$FX/year-end-adjustment-csv.md" <<'EOF'
+---
+name: year-end-adjustment-csv
+description: |
+    給与明細データ・社員基本情報・企業独自項目情報を解析し、年末調整システムのインポート仕様に
+    準拠したCSVデータを作成する。
+    Trigger phrases: '年末調整 CSV作成', 'year-end adjustment csv'.
+metadata:
+  provenance: domain-prompt
+---
+EOF
+cat > "$FX/mcp-server-setup.md" <<'EOF'
+---
+name: mcp-server-setup
+description: "Adds Serena MCP (semantic codebase analysis via uvx) to a project's .mcp.json. 使わない場面: MCP サーバー自体の新規実装や既存サーバーの不具合修正。"
+allowed-tools: Read Write Edit Glob Bash
+---
+EOF
+cat > "$FX/skill-authoring-guide.md" <<'EOF'
+---
+name: skill-authoring-guide
+description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing SKILL.md files: folder structure and frontmatter rules."
+---
+EOF
+cat > "$FX/agent-harness-bootstrap.md" <<'EOF'
+---
+name: agent-harness-bootstrap
+description: 運用 harness（rules + hooks）を生成・剪定する。
+when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」等。**対象が明示された**依頼に限る (他の節と同じ条件)。対象が明示されない曖昧な「セットアップして」は対象外
+metadata:
+  provenance: mixed
+---
+EOF
+cat > "$FX/harness-compliance-audit.md" <<'EOF'
+---
+name: harness-compliance-audit
+description: "変更分を監査する。"
+when_to_use: >
+  skill を新しく作った直後、「公式準拠監査」と言われたとき、
+  公式レビューを促す PostToolUse hook を入れた環境で、その hook が促したとき。
+argument-hint: "[git ref]"
+---
+EOF
+
+echo "== 実在の形の fixture =="
+D_REVIEW_OPS="$(fm_get "$FX/review-ops.md" description)"
 assert_contains "review-ops: description(block, コロン含有)の先頭が取れる" "$D_REVIEW_OPS" "運用スクリプト・サーバー初期設定・自動化構成・標準化手順"
 assert_contains "review-ops: description(block)の末尾が取れる（本文欠落なし）" "$D_REVIEW_OPS" "init.md/automation.md/windows-standard.md の成果物レビュー'."
 
-D_NENMATSU="$(fm_get "$ROOT/.claude/skills/year-end-adjustment-csv/SKILL.md" description)"
+D_NENMATSU="$(fm_get "$FX/year-end-adjustment-csv.md" description)"
 assert_contains "year-end-adjustment-csv: description(block, インデント幅違い)の先頭が取れる" "$D_NENMATSU" "給与明細データ・社員基本情報・企業独自項目情報を解析し"
 assert_contains "year-end-adjustment-csv: description(block)の末尾が取れる" "$D_NENMATSU" "'year-end adjustment csv'."
 
-D_MCP="$(fm_get "$ROOT/.claude/skills/mcp-server-setup/SKILL.md" description)"
+D_MCP="$(fm_get "$FX/mcp-server-setup.md" description)"
 assert_contains "mcp-server-setup: description(quoted 1行)の先頭が取れる" "$D_MCP" "Adds Serena MCP (semantic codebase analysis via uvx)"
 assert_contains "mcp-server-setup: description(quoted 1行)の末尾が取れる（本文欠落なし）" "$D_MCP" "既存サーバーの不具合修正。"
 
-D_SKILLGUIDE="$(fm_get "$ROOT/.claude/skills/skill-authoring-guide/SKILL.md" description)"
+D_SKILLGUIDE="$(fm_get "$FX/skill-authoring-guide.md" description)"
 assert_contains "skill-authoring-guide: description(quoted 1行)は従来どおり返す（回帰）" "$D_SKILLGUIDE" "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude')"
 
 # 注意: このテストは fm_get() 単体を直接呼ぶ。harness_check.sh の S05 判定は description と
 # when_to_use をどちらも同じ fm_get() で取るので、ここで確かめた値がそのまま S05 に使われる。
-W_BOOTSTRAP="$(fm_get "$ROOT/.claude/skills/agent-harness-bootstrap/SKILL.md" when_to_use)"
+W_BOOTSTRAP="$(fm_get "$FX/agent-harness-bootstrap.md" when_to_use)"
 assert_contains "agent-harness-bootstrap: fm_get が when_to_use の1行値の先頭を返す（line82一本化後の前提）" "$W_BOOTSTRAP" "CLAUDE.md を作って"
 assert_contains "agent-harness-bootstrap: fm_get が when_to_use の1行値の末尾まで欠落させない（line82一本化後の前提）" "$W_BOOTSTRAP" "対象が明示されない曖昧な「セットアップして」は対象外"
 
-W_AUDIT="$(fm_get "$ROOT/.claude/skills/harness-compliance-audit/SKILL.md" when_to_use)"
+W_AUDIT="$(fm_get "$FX/harness-compliance-audit.md" when_to_use)"
 assert_contains "harness-compliance-audit: when_to_use(block >)の先頭が取れる" "$W_AUDIT" "skill を新しく作った直後"
 assert_contains "harness-compliance-audit: when_to_use(block >)の末尾が取れる" "$W_AUDIT" "その hook が促したとき。"
 
