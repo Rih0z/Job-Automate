@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -86,7 +86,9 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 ## 試験
 
-`python -X utf8 -B {この skill のディレクトリ}/scripts/test_build_portal.py`（全件の通過を条件にする。check・render・verify・stamp・conform・inventory と、分野の描画、資料全体の目次と下位サイトの連鎖、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本を render してブラウザで確かめる。
+`python -X utf8 -B {この skill のディレクトリ}/scripts/test_build_portal.py`（全件の通過を条件にする。check・render・verify・stamp・conform・inventory と、分野の描画、資料全体の目次と下位サイトの連鎖、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本（`examples/`）を skill の外の一時ディレクトリに写して render し、ブラウザで確かめる（その場で render すると生成物が skill の中に残り、レビューの記録が失効する。`site-toc` は `.git` のある所に写す）。
+
+生成器の HTML・CSS・JS を変えた時は、見本を開いて `.claude/skills/_shared/best-practices/general/web-accessibility.json` の全項目の `check` を確かめ、項目 ID ごとに合格・不合格・未確認・該当なし（理由つき）を報告に書く。このファイルが無い環境では、全項目を未確認と報告する。項目は WCAG 2.2 の一部なので、全部が合格でも「WCAG 2.2 に合う」と書かず、確かめた項目の ID を書く。
 
 ## 例
 

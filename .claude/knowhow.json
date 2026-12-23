@@ -252,7 +252,7 @@
       "id": "KH-0015",
       "added": "2026-11-28",
       "source": "user",
-      "statement": "ベストプラクティスは Anthropic 公式に限らず、ソフトウェア工学全体から登録簿 .claude/skills/_shared/best-practices/ に集める。定義する JSON には、出典（sources: 発行元・権威区分・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・逐語の引用）を必ずデータとして持たせ、best_practices_catalog.py check で確かめる。出典の無い運用判断はカタログに入れず、provenance.json と knowhow.json に置く。",
+      "statement": "ベストプラクティスは Anthropic 公式に限らず、ソフトウェア工学、仕事の進め方、文書の作り方から登録簿 .claude/skills/_shared/best-practices/ に集める。定義する JSON には、出典（sources: 発行元・権威区分・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・逐語の引用）を必ずデータとして持たせ、best_practices_catalog.py check で確かめる。出典の無い運用判断はカタログに入れず、provenance.json と knowhow.json に置く。",
       "why": "Anthropic の資料だけでは版管理・コードレビューなどソフトウェア工学一般の観点が抜け、出典の持ち方がカタログごとに違うと、出典の無い規則と区別できず、レビュアーに根拠つきで渡せないため（CR-82。KH-0011 を文書の観点から全領域に広げたもの）。",
       "reflect_to": [
         {
@@ -583,6 +583,29 @@
         {
           "path": "CLAUDE.md",
           "must_contain": "KH-0035"
+        }
+      ],
+      "status": "reflected",
+      "retired_reason": null
+    },
+    {
+      "id": "KH-0036",
+      "added": "2026-12-23",
+      "source": "user",
+      "statement": "審査の重さを変更の危なさで 3 段階に分ける。重い（止める hook、公開・送信・削除・秘密情報の処理、審査の合否とどの審査を使うかを決める文と観点を、新しく作る・変える時）は工程ごとに審査し、ふつうは試験を先に書いて変えた物の種類ごとに 1 回だけ審査し、軽い（意味の変わらない数行の説明文の直しと、課題の記録）は機械の検査と変えた所だけの確認で、全体の採点をしない。例外は 1 つで、動きが変わらないか守りを足すだけだと示せる時は、ふつう（止める hook は、動きが変わらない時だけ）。迷ったら重い方にする。分け方の正本は .claude/agent-separation.md の「審査の重さ」。",
+      "why": "利用者の選択（2026-12-23、原文『sinnsano sikumi kajouninatteinai? tekisetuni mawaseteiru?』『ann a de onegaisimasu』。CR-202）。LLM が補った理由: 審査の大半が合格する一方、数行の直しにも公開や削除と同じ審査を回していた。審査の合否を決める文と観点は、審査を減らす決まりを減らした審査で変えられないように足した。動きが変わらない・守りを足すだけの時をふつうにする例外も LLM の補いで、今の守りが減らないと試験か差分で示せる物に限る。",
+      "reflect_to": [
+        {
+          "path": ".claude/agent-separation.md",
+          "must_contain": "KH-0036"
+        },
+        {
+          "path": "CLAUDE.md",
+          "must_contain": "審査の重さ"
+        },
+        {
+          "path": "AGENTS.md",
+          "must_contain": "審査の重さ"
         }
       ],
       "status": "reflected",

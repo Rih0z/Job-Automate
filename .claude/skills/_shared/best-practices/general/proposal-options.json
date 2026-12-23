@@ -1,0 +1,238 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "proposal-options",
+  "title": "提案での案の比べ方と見積もり（選べる案・比べる基準・見積もりの幅・効果の確かめ方）",
+  "sources": [
+    {
+      "id": "greenbook",
+      "title": "The Green Book (2026)",
+      "publisher": "HM Treasury (UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0（ページの表示）",
+      "url": "https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026",
+      "note": "英国政府の公共の支出の提案の評価の手引き。第 2・4〜6・9・10 章の関係する節を読んだ。取得のたびにバイト列が変わるか、2 回目の取得で同じ値にならなかったので、sha256 を付けていない"
+    },
+    {
+      "id": "bcrc",
+      "title": "Checklist for Assessment of Project and Programme Business Cases",
+      "publisher": "HM Treasury (UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1072128/Business_Case_Reviewers_Checklist.pdf",
+      "note": "2026 年版の Green Book より前の版。PDF なので、pypdf で抜いた文字と引用を照合した。発行元の名は配布元と内容からの推定で、本文に表示は無い",
+      "sha256": "9765eb0376bfc695d9098eee133cefc51b5c39be18597311d3c0a08aec6a49ad"
+    }
+  ],
+  "practices": [
+    {
+      "id": "proposal-options.business-as-usual-baseline",
+      "title": "「今のまま続けた場合」を、比べる相手として必ず入れる",
+      "statement": "提案を実行しない時に起きることを書き、どの案もそれと比べる。目的を満たさなくても比較から外さない。",
+      "check": "案の比較に「今のまま続けた場合」の行があり、その場合の費用か結果が書いてある。「何も変わらない」だけなら不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "greenbook",
+          "locator": "Selecting a shortlist of options",
+          "quote": "The BAU should be taken through to shortlist appraisal regardless of whether or not it meets the objectives and critical success factors.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Business as usual",
+          "quote": "It provides a benchmark against which practitioners can compare proposals.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "企画書の比較表は競合の製品との比較で、実行しない場合の列が無い。判断をお願いする項目の「選んだ時に起きること」にも、選ばない・先に延ばす場合を入れる。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/review-proposal/references/rubric.md の 2. 実現可能性チェック",
+          ".claude/skills/generic-proposal/references/proposal-template.md の 6. ビジネスインパクト",
+          "CLAUDE.md の「判断をお願いする項目」の②"
+        ]
+      }
+    },
+    {
+      "id": "proposal-options.genuine-choices",
+      "title": "結論ありきの 1 案でなく、実際に選べる案を示す",
+      "statement": "決める人に、初めから決まった 1 案でなく、実際に選べる案を示す。目的をちょうど満たすだけの最小の案があると、上乗せの部分に価値があるかが見えやすい。",
+      "check": "勧める案のほかに、選ばれたら実行できる案が示してある。「やらない」「今のまま」も、実際に選べるなら案に数える。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "greenbook",
+          "locator": "Selecting a shortlist of options",
+          "quote": "It means that decision makers are presented with genuine choices rather than a single pre-determined outcome.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Selecting a shortlist of options",
+          "quote": "The do minimum option helps to show whether alternative options deliver genuinely worthwhile improvements or simply add unnecessary features.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "原文は 5 案ほどを勧めるが、公共の大きな支出の話なので、数は check に入れない。原文の候補には最小の案も入る。最小の案を挙げておくと、minimal-first-development の「最初は単純に作る」を選べる。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/review-proposal/references/rubric.md の 2. 実現可能性チェックの「競合・代替手段との比較」",
+          "CLAUDE.md の「判断をお願いする項目」の②（選択肢）"
+        ]
+      }
+    },
+    {
+      "id": "proposal-options.why-not-the-others",
+      "title": "勧める案の理由と、ほかの案を勧めない理由を、同じ項目で並べる",
+      "statement": "各案の費用・効果・危険を同じ項目で示し、勧める案がほかの案より良い理由を説明する。",
+      "check": "案の比較表のすべての案に、同じ項目（費用・効果・危険）が埋まっていて、選ばなかった案ごとに理由が 1 文以上ある。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "greenbook",
+          "locator": "Presentation of results > Introduction",
+          "quote": "The purpose of appraisal is to help decision makers understand the costs, benefits and risks of different options for meeting government objectives.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Presentation of results > Introduction",
+          "quote": "showing the value for money of alternative options in a consistent way",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Presentation of results > Introduction",
+          "quote": "They should also explain why the preferred option has been recommended over other potential options.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "設計の決定の記録では DOC-34（採った案と理由）が既に持つ。こちらは企画書と、判断をお願いする項目に当てる。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/review-proposal/references/rubric.md の 1. 構成・論理性と 4. 根拠の明確性",
+          "CLAUDE.md の「判断をお願いする項目」の③"
+        ]
+      }
+    },
+    {
+      "id": "proposal-options.estimates-as-ranges",
+      "title": "見積もりは 1 点でなく幅で示す",
+      "statement": "見積もりは、1 つの値でなく幅で示し、提案が進むにつれて幅を狭める。",
+      "check": "結論を左右する主な推計（費用・売上・効果の合計や、成り立つかを決める値）に、下限と上限（または最もありそうな値と幅）がある。その推計が 1 つの値だけなら不合格。内訳の欄・確定した価格・実績は対象外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "bcrc",
+          "locator": "冒頭の質問",
+          "quote": "Are estimates provided as ranges instead of point estimates (narrowing as the proposal progresses)?",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "事業計画の市場規模の表は「金額」の欄が 1 つで、幅を書く場所が無い。対象を主な推計に絞るのは当てはめで、月ごとの収支の全部の欄には求めない。it-proposal は、利用者が数値を持たない時に幅と前提で示す決まりを既に持つ。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/business-proposal/references/plan-template.md の 3 市場規模と 8 収益モデル",
+          ".claude/skills/review-proposal/references/rubric.md の 4. 根拠の明確性"
+        ]
+      }
+    },
+    {
+      "id": "proposal-options.adjust-for-optimism",
+      "title": "見積もりが楽観に寄ることを前提に、費用・期間・効果を直す",
+      "statement": "提案の見積もりは楽観に寄りやすいので、費用と期間は増やし、効果は減らす向きに直し、直したことを書く。",
+      "check": "費用・期間・効果の見積もりに、過去の似た例との比較か、楽観を直した幅と根拠が書いてある。何も直していない時は、その理由がある。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "greenbook",
+          "locator": "Shortlist appraisal",
+          "quote": "Practitioners should explicitly adjust their appraisals for optimism bias.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Shortlist appraisal",
+          "quote": "This is the proven tendency for appraisals to be over-optimistic about key assumptions.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Shortlist appraisal",
+          "quote": "Practitioners should account for optimism bias by increasing their estimates of social costs and project durations, and decreasing their estimates of social benefits.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "直す割合の数字は、原文が公共の事業向けなので写さない。根拠の無い割合を作らず、似た例が無い時は「比べる例なし」と書く。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/business-proposal/references/plan-template.md の 5 フェーズと 8 収益モデル",
+          ".claude/skills/review-proposal/references/rubric.md の 2. 市場分析・競合克服戦略"
+        ]
+      }
+    },
+    {
+      "id": "proposal-options.switching-value",
+      "title": "どの前提がどこまで変わったら結論が変わるかを書く",
+      "statement": "主な前提を動かして結果がどう変わるかを確かめ、結論が逆になる値を示す。",
+      "check": "不確かな主な前提を 1 つ以上挙げ、「この値が〜を下回ったら（上回ったら）勧める案は変わる」に当たる文がある。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "greenbook",
+          "locator": "Sensitivity analysis and switching values",
+          "quote": "A switching value is the value that a key variable would need to change to such that an option stops representing value for money.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "greenbook",
+          "locator": "Sensitivity analysis and switching values",
+          "quote": "Practitioners should stress-test assumptions that are uncertain or susceptible to change.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "事業計画の「事業成立性の結論（成立・条件付き・不成立）」の、条件付きの条件を数字で書く時に使う。debate-proposal の再検討条件にも使える。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/business-proposal/references/plan-template.md の 1 エグゼクティブサマリーと 3 市場規模",
+          ".claude/skills/debate-proposal/SKILL.md の Step 5 の再検討条件"
+        ]
+      }
+    },
+    {
+      "id": "proposal-options.evaluation-plan-before-approval",
+      "title": "承認の前に、効果をどう確かめるかを決める",
+      "statement": "案を決めたら効果の確かめ方の計画を作り、最後の承認を求める前に用意しておく。",
+      "check": "最後の承認を求める時の提案書か添えた資料に、効果をどう確かめるかの計画がある。無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "greenbook",
+          "locator": "Planning for evaluation in the appraisal process",
+          "quote": "Practitioners should develop an evaluation plan as soon as they have identified a preferred option, and ensure a robust plan is in place before the proposal is submitted for final approval.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "企画書の「導入効果と主要KPI」と「リテンション指標」は、目標値と測り方を持つ。計画に、測る時期・担当・どの値なら続ける・直す・やめるかも書くと使いやすいが、これは引用した文に無い当てはめなので、合否には入れない。",
+      "ext": {
+        "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
+        "used_by": [
+          ".claude/skills/generic-proposal/references/proposal-template.md の 3.5 導入効果と主要KPI",
+          ".claude/skills/review-proposal/references/rubric.md の 2. 実現可能性チェック"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "task-management",
+  "title": "課題の管理（分け方・同時に進める量・依存と優先・合格の条件）",
+  "sources": [
+    {
+      "id": "dora-wip",
+      "title": "Capabilities: Work in process limits",
+      "publisher": "DORA (Google Cloud)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://dora.dev/capabilities/wip-limits/",
+      "sha256": "6df3ce7cacb128255aea5f0d82374688efb50d2265e3a18e3ba533a186161c40",
+      "note": "ライセンスはページの下部の表記で確かめた。"
+    },
+    {
+      "id": "gao-schedule-guide",
+      "title": "GAO Schedule Assessment Guide: Best Practices for Project Schedules (GAO-16-89G)",
+      "publisher": "U.S. Government Accountability Office",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "public-domain (work of the U.S. government)",
+      "url": "https://www.gao.gov/assets/d1689G.pdf",
+      "sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+      "note": "米国の会計検査院の指針（最終版。2012 年の公開草案 GAO-12-120G ではない）。PDF なので引用は抽出した本文と照合した（best_practices_catalog.py check --sources-dir の HTML 向けの照合には掛からない）。ライセンスは本文の表記で確かめた（画像などに第三者の著作物を含みうるとの断りがある）。"
+    },
+    {
+      "id": "govuk-priorities",
+      "title": "Deciding on priorities (Service Manual)",
+      "publisher": "GOV.UK (UK Government)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://www.gov.uk/service-manual/agile-delivery/deciding-on-priorities",
+      "note": "ライセンスはページの下部の OGL へのリンクで確かめた。 このページは取得のたびに生のバイト列が変わるため sha256 を書かない。引用は本文と照合した。"
+    },
+    {
+      "id": "govuk-user-stories",
+      "title": "Writing user stories (Service Manual)",
+      "publisher": "GOV.UK (UK Government)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://www.gov.uk/service-manual/agile-delivery/writing-user-stories",
+      "note": "ライセンスはページの下部の OGL へのリンクで確かめた。 このページは取得のたびに生のバイト列が変わるため sha256 を書かない。引用は本文と照合した。"
+    },
+    {
+      "id": "invest",
+      "title": "INVEST in Good Stories, and SMART Tasks",
+      "publisher": "Bill Wake (XP123)",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 1095,
+      "read_status": "verbatim",
+      "license": "All Rights Reserved",
+      "url": "https://xp123.com/invest-in-good-stories-and-smart-tasks/",
+      "authors": [
+        "Bill Wake"
+      ],
+      "note": "2003 年の記事。INVEST の元の文章。再利用の許諾は無いので、引用は短くする。 このページは取得のたびに生のバイト列が変わるため sha256 を書かない。引用は本文と照合した。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "task-management.limit-wip-by-capacity",
+      "title": "上限は手を動かせる人の数で決め、手待ちが出ても緩めない",
+      "statement": "同時に進める量の上限は、その段で実際に働ける数に合わせる。待ちが出ても上限を上げず、待ちを生んでいる原因の側を直す。",
+      "check": "段（実装・審査・統合など）ごとに、同時に進める数が、その段で働ける数以下か。働ける数を超える段があるか、待ちを理由に上限を上げた記録があり、待ちの原因への手当てが無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "dora-wip",
+          "locator": "How to implement work in process limits",
+          "quote": "WIP limits can result in teams sitting idle, waiting for other tasks to be completed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-wip",
+          "locator": "How to implement work in process limits",
+          "quote": "Don’t increase WIP limits at this point.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dora-wip",
+          "locator": "Ways to improve work in process limits",
+          "quote": "Don’t allow more WIP in any given part of the process than you have people to work on tasks.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "issue-lifecycle-tracking の parallel-work.md の手順 3（同時の数は利用者が決める）で、利用者に示す推奨の数の根拠にする。働ける数が少なくなりやすい段は、別エージェントの審査・commit の index・利用者の判断の 3 つと見込まれる（出典の無い見立て）。"
+    },
+    {
+      "id": "task-management.acceptance-as-outcomes",
+      "title": "合格の条件は、作業ではなく結果の一覧で書く",
+      "statement": "合格の条件を付ける時は、できた物が役目を果たし、使う人の必要を満たしたことを確かめられる、結果の一覧として書く。",
+      "check": "合格の条件の各文が「〜になっている時に終わり」と読み替えられるか。作業名だけの条件が 1 つでもあれば不合格。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "govuk-user-stories",
+          "locator": "Acceptance criteria",
+          "quote": "Acceptance criteria are a list of outcomes that you use as a checklist to confirm that your service has done its job and is meeting that user need.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "issue-lifecycle-tracking の起票（KH-0018 の合格の条件）で使う。check-new は条件が有るかだけを見て、結果で書かれているかは見ないので、起票の審査の観点にする。出典は合格の条件を付けること自体を任意の勧め（You can also include）としているので may にした。このリポジトリで条件が必須なのは KH-0018 による。"
+    },
+    {
+      "id": "task-management.split-by-usable-slice",
+      "title": "課題は層ではなく、それだけで使い手に役立つ薄い切り口で分ける",
+      "statement": "大きな課題を分ける時は、1 つの層だけを作り切る分け方を避け、必要な層を少しずつ通した、それだけで使い手に役立つ切り口にする。",
+      "check": "分けた段ごとに、その段だけを終えて止めた時に誰が何をできるようになるかを 1 文で言えるか。言えない段（部品だけ・下準備だけ）が、その理由の説明も無く並んでいれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "invest",
+          "locator": "Valuable",
+          "quote": "the best way is to slice vertically through the layers",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "invest",
+          "locator": "Valuable",
+          "quote": "Making each slice valuable to the customer supports XP’s pay-as-you-go attitude toward infrastructure.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "CR の計画で段（段 1・段 2）を切る時に使う。例: カタログを全分野分集める段と使う skill へつなぐ段に分けると、前の段だけでは役に立たない。1 分野を集めてつなぐ所までを 1 段にする。incremental-design.ship-small-batches は出す単位の小ささ、こちらは切る向き。"
+    },
+    {
+      "id": "task-management.items-independent-of-each-other",
+      "title": "課題どうしは中身を重ねず、順番を入れ替えられる形にする",
+      "statement": "課題は、扱う中身が重ならず、どの順でも予定を組んで進められる形が望ましい。いつもできるとは限らない。",
+      "check": "新しい課題の範囲が既にある課題と重なっていないか。重なる時は、統合するか、どちらがどこまでを持つかが両方に書かれているか。どちらも無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "invest",
+          "locator": "Independent",
+          "quote": "we’d like them to not overlap in concept, and we’d like to be able to schedule and implement them in any order",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "invest",
+          "locator": "Specific",
+          "quote": "This helps keep other tasks from overlapping, and helps people understand whether the tasks add up to the full story.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "issue-lifecycle-tracking の「起票の前に関連 issue を確かめる」で、近い課題が見つかった時に、足す・分ける・統合するを決める問いにする。長期計画の「先にやる課題」の列が長い課題は、切り方を見直す候補になる。"
+    },
+    {
+      "id": "task-management.link-predecessors",
+      "title": "先に終わっていないといけない課題を、順番と一緒に書く",
+      "statement": "課題は行う順に並べるだけでなく、どれがどれの前提かを論理のつながりとして結ぶ。先行の課題は、後の課題より前に始まるか終わる。",
+      "check": "前提のある課題の全部に先行の課題が書かれ、先行の課題が実在して状態が分かるか。前提があるのに先行が書かれていないか、先行の課題が決めた条件（始まっていればよいか、終わっている必要があるか）を満たさないまま後の課題が進行中になっていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "gao-schedule-guide",
+          "locator": "Best Practice 2: Sequencing All Activities（PDF の 41 頁）",
+          "quote": "a predecessor activity must start or finish before its successor",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "長期計画の「先にやる課題」の列と、parallel-work.md の組の選び方で使う。長期計画は、利用者が直接頼んだ課題を依存より前に並べるので、順位と着手の順が逆になることがある。その行では順位でなくこの列に従っているかを見る。"
+    },
+    {
+      "id": "task-management.prioritize-regularly-with-clear-method",
+      "title": "優先順位は、はっきりした方法で、決めた間隔で付け直す",
+      "statement": "何をどの順でするかは、決まった間隔で見直し、根拠のある情報に基づいて、はっきりした方法で決める。",
+      "check": "順位の決め方が書かれ、いちばん最近の見直しの日付と、その時に動かした課題と理由が残っているか。決め方が無いか、見直しの間隔を過ぎていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "govuk-priorities",
+          "locator": "Deciding on priorities",
+          "quote": "Decisions about what to prioritise should be made regularly - for example, weekly to prioritise the sprint backlog, or quarterly to organise the service roadmap",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-priorities",
+          "locator": "Deciding on priorities",
+          "quote": "The person leading the exercise should use a clear prioritisation method and involve the delivery team and stakeholders.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "長期計画の「順位の決め方」と KH-0028（作業の完了時に位置を見直す）で使う。見直しは作業の完了がきっかけで、間隔は決まっていない。上位が長く動かない時に気づけるかを見る。"
+    },
+    {
+      "id": "task-management.balance-kinds-of-work",
+      "title": "新しい機能だけでなく、不具合・負債・支援の仕事も同じ一覧で優先順位を付ける",
+      "statement": "課題の一覧には、新しい機能のほかに支援の依頼や技術的負債の仕事も入るので、新しい機能以外にも順位を付ける。",
+      "check": "課題の一覧に、新しい機能以外の仕事（支援の依頼・技術的負債など）も入り、同じ方法で順位を付ける対象になっているか。順位付けが新しい機能だけを対象にしていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "govuk-priorities",
+          "locator": "Making sure you focus on more than just new features",
+          "quote": "It’s important to prioritise more than just work on new features.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "長期計画の棚卸しで、discovery-log や票に残ったまま順位表に載っていない不具合・負債を探す時に使う。順位表の上の方の偏りも見る時は、何件目までを見るかを先に決める（件数は出典に無い）。利用者の依頼を先頭に置く決まりの下では、使っていない skill や決まりを減らす仕事が下に溜まりやすい（出典の無い見立て）。"
+    }
+  ]
+}

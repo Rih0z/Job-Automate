@@ -3,12 +3,12 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.10.2"
+  version: "1.11.1"
 ---
 
 # review-gate — 工程別レビューゲート
 
-各工程の成果物は、**次のゲートに進む前に必ず別エージェントのレビューを受ける**（ゲートの単位は下表の工程の 5 つと、工程の外のハーネス・規則の変更計画の 1 つ。設計とテスト設計は design ゲート1回でまとめて審査する）。自分の成果物を自分でレビューして通過扱いにすることを禁止する（self-review 禁止）。
+各工程の成果物は、**次のゲートに進む前に必ず別エージェントのレビューを受ける**（ゲートの単位は下表の工程の 5 つと、工程の外のハーネス・規則の変更計画の 1 つ。設計とテスト設計は design ゲート1回でまとめて審査する）。自分の成果物を自分でレビューして通過扱いにすることを禁止する（self-review 禁止）。どの変更を通すかは、運用ノートの「どの変更をこのゲートに通すか」に従う。
 
 ## 工程と観点ファイルの対応
 
@@ -50,7 +50,7 @@ metadata:
    採点にも na_criteria にも入れない。excluded のうち pending のあるものは pending_exclusions に列挙する。
    N/A は profile の na_rule に従う。legacy なら下の N/A の文のとおり。absent_artifact_only なら、この変更に
    存在しない成果物を対象とする観点だけを N/A とし、対象が存在するのに当てはまらないと考える時も N/A にせず、
-   check をそのまま採点し（満たしたとはみなさない）、種類の食い違いなら profile_mismatch に書く。
+   check をそのまま採点し（満たしたとはみなさない。check の文に、当たらない時の扱いが書いてあれば、その文に従う）、種類の食い違いなら profile_mismatch に書く。
    観点定義に無い指摘は missing_perspectives だけに書き、どの観点の点にも含めない。
    （選んだ profile が severity_rule を持つ時だけ、次の行にその文をそのまま入れる。持たない profile と、profiles を持たない観点定義では入れない）
    重さと範囲の規則: <profile の severity_rule の文>
@@ -139,9 +139,9 @@ metadata:
 
 - **観点の変更の記録**: weight や profile を動かした経緯は [references/history.md](references/history.md) に残す。
 - **harness-plan.json の移植**: この観点定義は、このリポジトリの置き場（`.tmp/work/<課題>/`）と台帳（provenance.json・knowhow.json・skill_review_gate・knowhow_check）を前提にしている。移植先にこれらが無い時は、check の中の台帳の名前を移植先の台帳に読み替え、承認の記録の置き場を移植先の課題の置き場に変える（変えるのも change_rules の承認制）。ハーネスの計画を審査しない移植先では、このファイルを入れない。
-- **プロジェクトへの導入**: この skill をプロジェクトの `.claude/skills/` にコピーし、criteria JSON にそのプロジェクト固有の観点(ドメイン固有のセキュリティ要件・設計テーマ等)を追記して使う。汎用観点のまま使うより精度が大きく上がる。profiles を持つ観点定義に観点を足す時は、各 profile の criteria か excluded にも入れ、profile ごとの合計 100 を保つ（手順 4 の承認を経る）。移行中の除外の `pending` は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。
+- **プロジェクトへの導入**: この skill をプロジェクトの `.claude/skills/` にコピーし、check が指すカタログ（`.claude/skills/_shared/best-practices/general/`）が無い環境では、check の文に書かれた要約だけで採点する（check の文に、ファイルが無い時の扱いが書いてあれば、その文に従う。例: harness-plan.json のループの check は high で返す）。その環境では、この扱いの 1 行を手順 2 の依頼文に足して審査役へ渡す。criteria JSON にそのプロジェクト固有の観点(ドメイン固有のセキュリティ要件・設計テーマ等)を追記して使う。汎用観点のまま使うより精度が大きく上がる。profiles を持つ観点定義に観点を足す時は、各 profile の criteria か excluded にも入れ、profile ごとの合計 100 を保つ（手順 4 の承認を経る）。移行中の除外の `pending` は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。
 - **具体化の粒度(2026-09-03 追加)**: 「ドメイン固有のセキュリティ要件」のような抽象語のままcriteriaに残さず、実在する固有名詞に置き換える。例: `security` criterionの checks を「秘密情報がログに出ない」で止めず「〈そのプロジェクトが実際に扱う認証方式の名称〉のトークンが〜」のように、そのプロジェクトのREADME/設定ファイルから拾える具体名詞(認証方式・主要な外部サービス名・その業界特有の規制用語等)まで踏み込んで書く。抽象語のままのcriterionはレビュアーが一般論で採点してしまい、そのプロジェクト固有の失敗パターンを拾えない。design/implementationのcriteriaに「そのプロジェクトの設計テーマ(ドキュメントに明記された言葉)に反していないか」を1criterionとして持たせるのも同じ理由。
-- レビュー対象が小さい変更(typo・文言修正)でも工程をまたぐなら省略しない。ゲートを飛ばしてよい例外は docs 以外に影響しない誤字修正のみ。
+- どの変更をこのゲートに通すかは、その repo の審査の重さの決まり（Job-Automate では `.claude/agent-separation.md` の「審査の重さ」）に従う。決まりが無い環境では、小さい変更(typo・文言修正)でも工程をまたぐなら省略せず、飛ばしてよい例外は docs 以外に影響しない誤字修正のみ。
 - **PASS後のfindings対応**: PASSした上で残ったfindingsを修正する編集が「レビュアーの指摘をそのまま反映するだけで新しい意思決定を含まない」場合、即時の再レビューは不要。次にその工程を通るときのレビューで検証する(無限ループ防止)。新しい判断を足す修正はこの例外に当たらない。
 - レビュアーには結論だけでなく location を出させ、修正を機械的に適用できるようにする。
 - **観点と対象の矛盾 (2026-11-28 追加)**: FAIL のたびに、N/A の weight の合計・繰り返す missing_perspectives・直しても上がらない点を確かめる。profiles を持つ観点定義では、種類が合わなければ profile を選び直し、合う profile が無ければ手順 4 のとおり追加を記録して判断を仰ぐ。profiles を持たない観点定義では、矛盾を共通の規則の S1 として見直しに回す。背景と型は `.claude/skills/_shared/review-conflict-policy.json`（このファイルが無い環境では、この段落だけで扱う）。サーバー前提の観点をローカルの CLI の設計に当てて 7 回 FAIL した経緯から足した。

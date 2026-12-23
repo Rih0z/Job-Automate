@@ -1,0 +1,307 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "secure-development",
+  "title": "安全な開発（秘密情報・入力の信頼・依存する部品・最小の権限。守る側の観点）",
+  "sources": [
+    {
+      "id": "owasp-secrets-management",
+      "title": "Secrets Management Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "sha256": "4b314e118e5abae03e5469afda6e99469e0ec368b78f8726ab34d40f9d376b39",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "clig",
+      "title": "Command Line Interface Guidelines",
+      "publisher": "cli-guidelines",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://clig.dev/",
+      "sha256": "bca76d8cabed4663be150d5c21d3aa6ff16087f597d27f9e189a4186825d6110",
+      "note": "ライセンスは cli-guidelines/cli-guidelines の LICENSE で確かめた。"
+    },
+    {
+      "id": "github-actions-secure-use",
+      "title": "Secure use reference (GitHub Actions)",
+      "publisher": "GitHub",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "sha256": "f6d6543bc0e89f7ef9a92090be4895c76d538cd8128baf3ec6763f5e36ed6aa6",
+      "note": "ライセンスは github.com/github/docs の LICENSE で確かめた。"
+    },
+    {
+      "id": "owasp-input-validation",
+      "title": "Input Validation Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+      "sha256": "c7f28d968f47a75349078b385bb1573b5b06790ba07151c6e2d33cc7e3468b6c",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "python-subprocess",
+      "title": "subprocess — Subprocess management",
+      "publisher": "Python Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "PSF License Version 2",
+      "url": "https://docs.python.org/3/library/subprocess.html",
+      "sha256": "40b23df696c160c83ee52400ffe542aab745bb46f23a03f0d4b94ead7d610209",
+      "note": "ライセンスはページの末尾の表示で確かめた。取得時の版は 3.15。"
+    },
+    {
+      "id": "owasp-os-command-injection",
+      "title": "OS Command Injection Defense Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html",
+      "sha256": "2989a4700781fa2005f1a30719f63a363043ff3e76d435f28975833014ab47c6",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "posix-utility-conventions",
+      "title": "The Open Group Base Specifications Issue 8, XBD 12. Utility Conventions",
+      "publisher": "IEEE / The Open Group",
+      "authority": "standard",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html",
+      "sha256": "66e8986b1db75f5492b48e24adc057539473a64ada1391a2a18f9079cfba7f0b",
+      "note": "IEEE Std 1003.1-2024。ページの表示は All Rights Reserved で、引用の許諾は確かめていない。"
+    },
+    {
+      "id": "owasp-supply-chain",
+      "title": "Software Supply Chain Security Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+      "sha256": "71a19512f67d05c19f3bb2c2807e97bc0a53230ed8ad6c8db94a06b5f41360a0",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "openssf-scorecard-checks",
+      "title": "OpenSSF Scorecard: Check Documentation",
+      "publisher": "OpenSSF",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/ossf/scorecard/main/docs/checks.md",
+      "sha256": "19984eb3688ff0f676bddcc4a3ee8406f1214b596ce7a9b4eed2bde110994d49",
+      "note": "ライセンスは ossf/scorecard の LICENSE で確かめた。main branch の文書なので変わりうる。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "secure-development.no-secrets-in-arguments-or-environment",
+      "title": "秘密を、コマンドの引数で渡さない。環境変数もできる範囲で避ける",
+      "statement": "秘密をコマンドの引数で受け取ると、プロセスの一覧やシェルの履歴に漏れる。環境変数も、できる範囲で避ける。ファイルか標準入力で受け取ることを考える。",
+      "check": "秘密を扱うコマンド例と script を全部見て、値が引数に載る形（--password 値、-p値、URL の中の資格）が 1 つも無く、環境変数で渡す箇所には、避けられない理由が書いてあるか。引数に載る形が 1 つでもあるか、理由の無い環境変数があれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "clig",
+          "locator": "Arguments and flags",
+          "quote": "When a command accepts a secret, e.g. via a --password flag, the flag value will leak the secret into ps output and potentially shell history.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-secrets-management",
+          "locator": "2.7 Secret Lifecycle",
+          "quote": "Avoid passing secrets through environment variables where feasible, as environment variables risk exposure through process listing, child-process inheritance, crash dumps, and application diagnostic logs.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "Arguments and flags",
+          "quote": "Consider accepting sensitive data only via files, e.g. with a --password-file flag, or via stdin",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "review-ops の rubric は『環境変数・シークレットマネージャー等で安全に管理』と書き、環境変数を安全な置き場に数えている。"
+    },
+    {
+      "id": "secure-development.keep-secrets-out-of-logs",
+      "title": "秘密を記録に書かない。自動の伏せ字だけに頼らない",
+      "statement": "秘密はログに書かない。書く前に伏せるか暗号化する。値は形を変えて出ることがあるので、自動の伏せ字が必ず効くとは見なさない。",
+      "check": "記録・エラーの文・台帳に書く経路を挙げ、秘密を含みうる値を書く前に、伏せる・暗号化する・書かないのどれかをしているか。していない経路が 1 つでもあれば不合格。例外は、利用者の指示を原文で残す session_ledger.py の台帳だけで、置き場が git の追跡から外れ、使い終わりに消す手順がある時に限る（どちらかが欠ければ不合格）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-secrets-management",
+          "locator": "8.3 Detection lifecycle",
+          "quote": "Never be logged (must implement either an encryption or masking approach in place to avoid logging plaintext secrets)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Use secrets for sensitive information",
+          "quote": "Because there are multiple ways a secret value can be transformed, automatic redaction is not guaranteed.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "指示の台帳の例外は、原文を残すことが目的のため（CR-60）の、この repo だけの判断。出典は例外を認めていない。",
+      "ext": {
+        "related": [
+          "log-analysis.mcp.keep-sensitive-out-of-context"
+        ]
+      }
+    },
+    {
+      "id": "secure-development.accept-known-good-input",
+      "title": "受け付ける形を決め、外れた入力は拒む",
+      "statement": "受け付ける入力の形を決め、そこから外れた値を拒む。悪い文字列を並べて見分けようとしない。自由文では、広い文字を許して長さを制限する形でもよい。",
+      "check": "形の決まった入力（引数・設定・JSON の項目）は、受け付ける形がコードか schema に書かれ、外れた値を拒むか。禁止語の一覧だけで守っていれば不合格。自由文（コメント・記事の本文など）は、長さなどの上限があれば合格とし、文字の種類は絞らない。取ってきた文の中の指示の扱いは、この項目では見ない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-input-validation",
+          "locator": "Allowlist vs Denylist",
+          "quote": "Define what the application accepts and reject values outside those rules.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-input-validation",
+          "locator": "Allowlist vs Denylist",
+          "quote": "Do not try to recognize every malicious string.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-input-validation",
+          "locator": "Allowlist vs Denylist",
+          "quote": "For free-form comments, an allowlist can permit broad Unicode text while limiting its length",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "端末ローカルの対象の名前の照合のように、禁止する語を探すことが目的の検査は、入力の検証ではないので対象の外とする。",
+      "ext": {
+        "related": [
+          "mcp-server-authoring.security.validate-inputs"
+        ]
+      }
+    },
+    {
+      "id": "secure-development.run-commands-without-a-shell",
+      "title": "外部のコマンドは、できるだけシェルを通さず引数の配列で起動する",
+      "statement": "使えるなら、データと命令を自動で分けて渡す仕組み（引数の配列など）を使う。シェルを明示して呼ぶ時は、空白と特殊文字を正しく引用する責任が呼ぶ側にある。Windows の .bat・.cmd は、配列で渡してもシェルで動くことがある。",
+      "check": "script の中の外部コマンドの起動を検索し、文字列の連結・shell=True・eval・os.system で、変わる値を引用の処理なしに渡す所が 0 件か。Windows で .bat・.cmd（npx.cmd など）を起動する所は、配列で渡していても、外から来た値をそのまま渡していないか。どちらかに当たれば不合格。データと命令を分けて渡す仕組みが無い相手では、引用の処理と、値の形の検証があれば合格。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "python-subprocess",
+          "locator": "Security Considerations",
+          "quote": "it is the application’s responsibility to ensure that all whitespace and metacharacters are quoted appropriately to avoid shell injection vulnerabilities.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "python-subprocess",
+          "locator": "Security Considerations",
+          "quote": "may be launched by the operating system in a system shell regardless of the arguments passed to this library.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-os-command-injection",
+          "locator": "Defense option 3: Parameterization in conjunction with Input Validation",
+          "quote": "If available, use structured mechanisms that automatically enforce the separation between data and command.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "2026-12-23 に追跡中の Python（試験を除く）を構文木で調べ、subprocess の shell=True は 0 件だった。",
+      "ext": {
+        "related": [
+          "mcp-server-authoring.security.validate-inputs"
+        ]
+      }
+    },
+    {
+      "id": "secure-development.end-of-options-before-external-values",
+      "title": "外から来た値を渡す時は、-- でオプションの終わりを示す",
+      "statement": "対応するコマンドでは、値の前に -- を置いてオプションの解釈を終わらせる。-- の後の引数は、- で始まっていてもオプションでなく対象として扱われる。",
+      "check": "- で始まりうる外から来た値を、位置引数（ファイル名・検索の語など）として渡す所で、値の前に -- があるか、コマンドが対応しない時は - で始まる値を先に拒んでいるか。どちらも無ければ不合格。オプションの値（git commit の -m の文、--root のパスなど）と、値が - で始まらないと決まっている所は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-os-command-injection",
+          "locator": "Layer 2",
+          "quote": "For commands that support it, use -- to end option parsing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "posix-utility-conventions",
+          "locator": "12.2 Utility Syntax Guidelines, Guideline 10",
+          "quote": "Any following arguments should be treated as operands, even if they begin with the '-' character.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "git の ref には --end-of-options が使える（local_propagation.py の resolve に実例）。git の -- は、path の前の区切りになる。"
+    },
+    {
+      "id": "secure-development.pin-dependency-versions",
+      "title": "依存する部品と道具は、確かめた版に固定する",
+      "statement": "依存する部品は、正しく安全だと確かめた特定の版に絞る。lockfile を使うのがふつうのやり方。Scorecard は、変わりうる版や範囲でなく、hash を指定した物を固定と呼ぶ。",
+      "check": "依存の宣言と、実行のたびに取ってくる指定（npx・uvx・CDN・git の URL）を検索し、どれも、版・タグ・hash の指定か、範囲の指定と版を固定する lockfile の組になっているか。@latest、既定の branch、版の指定なし、lockfile の無い範囲の指定で、理由の書いていない物が 1 件でもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-supply-chain",
+          "locator": "Lockfile/Version Pinning",
+          "quote": "one should limit the application's dependencies to a specific version that has been previously verified as legitimate and secure.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-supply-chain",
+          "locator": "Lockfile/Version Pinning",
+          "quote": "This is commonly accomplished using lockfiles such as the package-lock.json file used by npm.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "openssf-scorecard-checks",
+          "locator": "Pinned-Dependencies",
+          "quote": "is a dependency that is explicitly set to a specific hash instead of allowing a mutable version or range of versions.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "Scorecard の言う固定は hash まで求める。手元で動かす MCP の道具では、版かタグの固定を下限とする（この repo の判断）。"
+    }
+  ],
+  "ext": {
+    "related_catalogs": {
+      "log-analysis": "ログの本文の扱いと、機微な値を伏せるのは log-analysis.mcp.* が持つ",
+      "mcp-server-authoring": "MCP サーバーの入力の検証・資格・待ち受けは mcp-server-authoring.security.* が持つ。このカタログは MCP でない script・hook・手順に当てる",
+      "anthropic-principles": "Claude Code の権限・hook の安全は permissions.* と hooks.security-best-practices が持つ"
+    },
+    "used_by": [
+      ".claude/skills/review-gate/criteria/implementation.json"
+    ]
+  }
+}

@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.12.0
+  version: 1.13.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -21,7 +21,7 @@ metadata:
 | `.claude/issue-tracker.json` | 無いと script は exit 2。references の md 用の例を写して作る。python が無ければ script を使わず、`issues/` の題名を grep して同じ判断をする |
 | commit 前の hook（`.claude/hooks/pre-git-ledger-gate.sh`） | 無ければ commit は止まらない。commit の前に `IT check-new` を手で実行し、exit 1 なら出た行のとおり「関連:」欄（相対パス）と合格の条件を書く |
 | 検証記録の置き場（著者の運用例は `state/close-verify/`） | `issues/records/close-verify/<id>.md` など repo 内の任意の場所。最初に使う時に `mkdir -p` |
-| handoff の片付け（agent-harness-bootstrap の `handoff_lifecycle.py`） | handoff を使わない repo では読み飛ばす |
+| handoff の片付け（agent-harness-bootstrap の `handoff_lifecycle.py` と、設定 `.claude/handoff-lifecycle.json`） | handoff を使わない repo では読み飛ばす。設定が無いと `release` は何も消さずに exit 2 で止まるので、その issue の handoff を grep で探し、受領して使い終わった物を `handoff_lifecycle.py done <パス>` で消す（受領していない物は `done` も消さないので、残して利用者に示す） |
 | 長期計画の担当の表（[references/parallel-work.md](references/parallel-work.md)） | 無ければ並行の手順を使わず、課題は 1 件ずつ進める |
 
 ## 状態遷移
@@ -59,6 +59,7 @@ metadata:
 2. 近いものがあれば新規にしない。利用者の要望なら `IT request <issue のパス> --text "<原文>"` で「## 利用者の要望」節に原文を足す。重複なら上の「取り下げ」の `IT merge`（拒否される条件と exit 2 は references/issue-tracker-config.md）。
 3. 新規にする時は、本文に「関連: <候補のパス>（別にした理由を 1 文）」か「関連: なし（related 確認済み）」を書く。パスは `.claude/` の親からの `/` 区切りの相対パス（JSON の課題は `related` の出力のとおり `<台帳のパス>#<id>`）で、index に追跡されたものを書く。理由は括弧に入れる（括弧の外の `/` を含む語はパスとして確かめられる。パスそのものに括弧を含むファイルは書けない）。JSON の issue（finding）なら `related: [<パス>#<id>, <md のパス>...]`（無ければ `[]`。id だけの要素は既存の課題でだけ読む）。あわせて合格の条件を、確かめ方の分かる文で書く: md は `## 合格の条件` の節（設定 `acceptance_heading` で見出しを変えられる）、JSON は `acceptance: [<文>, ...]`（設定の source の `acceptance` でキー名を変えられる）。 <!-- KH-0018 -->前提が特定のファイルの記述に依存するなら、JSON は `premise: [{"path": <リポジトリ相対か ~/ 始まり>, "contains": <その記述>}]`、md は本文に backtick でそのパスを書く（棚卸しで、前提が崩れた時に候補に出る）。
 4. `IT check-new` は index で新しく足された issue だけを見て、関連が無い・相対パスでない・index に無い・id が無い、または合格の条件が無ければ、1 件 1 行と案内の 1 行を出して exit 1、stage した台帳・index を読めなければ exit 2 になる。hook を登録した repo では commit が止まる。`IT triage` の「欄の欠け」は関連の欄があるかだけを見て、形は見ない（既存の課題の id だけの関連を一斉に欠けとして出さないため）。合格の条件の欠けは triage にも出る。
+5. 新規の issue は、合格の条件を作業名でなく結果で書く（`task-management.acceptance-as-outcomes`）。近い issue と範囲が重なるなら、統合するか、どちらがどこまで持つかを両方に書く（`task-management.items-independent-of-each-other`）。前提の issue があれば書く（`task-management.link-predecessors`）。段に分ける時は、その段だけで止めても誰が何をできるようになるかを段ごとに 1 文で書く（`task-management.split-by-usable-slice`）。ID の出典は `.claude/skills/_shared/best-practices/general/task-management.json`。
 
 作業中に利用者が新しい要望・好み・やり方の指定を述べたら、関係する issue を `related` で探して `request` で原文を残す。1 回きりの指示で関係する issue も無ければ記録しない（issue を乱立させない）。 <!-- KH-0006 -->
 
@@ -70,6 +71,7 @@ metadata:
 2. 前提が崩れた候補は実物を確かめ、(i) 今も成り立つ → `reviewed` を今日に（premise が古い書き方なら直す）、(ii) 前提が消えて不要 → JSON は `status: obsolete` と `resolution`、md は `withdrawn/` へ移して理由を書く、(iii) 別 issue に吸収 → JSON は `obsolete` + `resolution` + `superseded_by`、md は `IT merge`。
 3. 重複の候補は、同じ問題なら (iii)。別の問題なら両方の関連（md は「関連:」欄、JSON は `related`）に互いを書く。
 4. `priority` を付け直し、確かめたものの `reviewed` を今日にする。件数や数値を本文に書いた issue は数え直して note に足す。
+   - 順位は、不具合・負債・支援の依頼も新しい機能と同じ方法で付け（`task-management.balance-kinds-of-work`）、見直した日付と、動かした issue と理由を残す（`task-management.prioritize-regularly-with-clear-method`）。進行中の数が、実装・審査・統合のどの段でも、そこで働ける数を超えていないかも見る（`task-management.limit-wip-by-capacity`）。
 5. 他のデータから参照されている JSON の issue（finding）を obsolete にする時は、参照している側も見直す（例: このリポジトリの `compliance-status.json` の `principles[].cr`）。
 6. もう一度 `IT triage` を実行し、前提が崩れた候補と欄の欠けが、直したか利用者に聞くと決めたものだけになるまで 2〜5 を繰り返す。解釈が割れるもの（読み方次第のもの、方針の転換になるもの）は終端にせず利用者に聞く。
 
@@ -104,6 +106,8 @@ metadata:
   - 直す必要がある → 上の「起票の前に関連 issue を確かめる」で起票し、`"issued"` と発行した id（欄の名前は repo の CLAUDE.md が決める。例: `"cr"`）
   - 今後も守る決まり → `.claude/knowhow.json` に KH として入れ、反映先に書いてアンカー（`<!-- KH-<番号> -->` の形）を置いてから `reflected` にし（台帳の書き方は agent-harness-bootstrap の operational-knowhow.md）、`"knowhow"` と `"kh"`
 - 起票で active な issue が増えたら、上の棚卸しも行う。
+- 見返しで障害に当たる行は、行き先の issue か KH に、本人の不注意で終わらない原因（`incident-learning.system-causes-not-individual`）と、防ぐ・見つける・抑えるの 3 つの観点の対策（`incident-learning.prevent-detect-mitigate`）を書き、git に入る場所に残す（`incident-learning.keep-outage-history`）。作業には優先度・担当 1 つ・確かめられる終わりを付ける（`incident-learning.actionable-follow-ups`）。文を足して対処した問題が再発したなら、次は仕組みを変えるか、変えない理由を書く（`incident-learning.prefer-system-change-over-reminder`）。
+- 障害の対応そのものが本題で、影響が続いている時は、原因の全容を待たずに直前の版へ戻す commit などで先に止め（`incident-learning.mitigate-first-preserve-evidence`）、変更する者を 1 つに決めて、ほかの者は知らせるだけにする（`incident-learning.single-group-changes-system`）。hook を外して止めない。ID の出典は `.claude/skills/_shared/best-practices/general/incident-learning.json`。
 
 ## 起票の例
 
@@ -112,7 +116,7 @@ metadata:
 - close: 「#0012 を close して」→ 本文に検証結果（条件の 1 文と記録ファイルのパス）があれば `git mv issues/processing/0012-*.md issues/closed/` し、`status: closed` にして報告の表を返す。無ければ移さず「効果の実測が未記載のため processing のまま」と伝える。
 - 検証 FAIL: 「修正したが再現した」→ 上の「各遷移の条件」の検証 FAIL のとおり。
 - 重複: 「#0015 は #0009 と同じだった」→ `IT merge issues/open/0015-*.md --into issues/open/0009-*.md`。
-- close・取り下げ・統合の最後: handoff を使う repo（agent-harness-bootstrap の script がある repo）では repo のルートで `python .claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py release --issue <移動後のパス> --config .claude/handoff-lifecycle.json` を実行し、その issue の handoff を片付ける（残したものは理由が出る）。
+- close・取り下げ・統合の最後: handoff を使う repo（agent-harness-bootstrap の script がある repo）では repo のルートで `python .claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py release --issue <移動後のパス> --config .claude/handoff-lifecycle.json`（設定が無い repo では冒頭の依存の表のとおり `done`）を実行し、その issue の handoff を片付ける（残したものは理由が出る）。
 
 ## issue ファイルの必須項目
 

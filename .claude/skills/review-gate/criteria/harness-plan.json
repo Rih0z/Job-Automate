@@ -49,7 +49,9 @@
         "未決の事項は未決と明記され、勝手に埋められていない（決める段・決める人が書かれている）",
         "文言の位置と言い回し（行番号・説明の文の一字一句）は実装の段階で決めてよい。ただし、機械の検査が一致を見る文字列（provenance の grep_absent・grep_present の pattern、hook や script が照合する文字列、JSON のキー名と値）は、この扱いに含めず、計画の時点で決まっていることを求める",
         "変更ごとに、検証の手段（hook と script の試験、provenance-check、skill_review_gate、knowhow_check、意図的に壊した例で FAIL することの確認など）と、それを実行する時点が書かれている",
-        "計画が、自律して繰り返し動くループ（人が改めて頼まずに次の回が始まるエージェントの仕組み。細目は `.claude/skills/_shared/best-practices/general/loop-engineering.json` の `ext.scope` の `applies_to` に当たり、`not_applies_to` のどれにも当たらないもの）を足す・変える時は、同じファイルの `practices` の全項目と `ext.scope.official_companion` の公式の原則（`.claude/skills/_shared/anthropic-principles/<ID>.json`）について、確かめを満たす箇所か、当てはまらない理由が、ID ごとに計画に書かれている。止まる条件の数か、人が手で止める手段が書かれていない時は high で返す。ループを足す・変える計画なのにこれらのファイルが無い環境では、判定できないので high で返し、ファイルを置くよう求める。ループに当たらない計画には、この check を当てない（満たしたものとして扱う）"
+        "計画が、自律して繰り返し動くループ（人が改めて頼まずに次の回が始まるエージェントの仕組み。細目は `.claude/skills/_shared/best-practices/general/loop-engineering.json` の `ext.scope` の `applies_to` に当たり、`not_applies_to` のどれにも当たらないもの）を足す・変える時は、同じファイルの `practices` の全項目と `ext.scope.official_companion` の公式の原則（`.claude/skills/_shared/anthropic-principles/<ID>.json`）について、確かめを満たす箇所か、当てはまらない理由が、ID ごとに計画に書かれている。止まる条件の数か、人が手で止める手段が書かれていない時は high で返す。ループを足す・変える計画なのにこれらのファイルが無い環境では、判定できないので high で返し、ファイルを置くよう求める。ループに当たらない計画には、この check を当てない（満たしたものとして扱う）",
+        "計画が、エージェントに許す操作（permissions など）か、無人で動く仕組みを足す・変える時は、影響の大きい操作と戻せない操作が挙げられ、行う前に人の承認を通るか禁止されている（利用者が決めた例外は、決めた記録のパスがあればよい。`ai-agent-operation.approve-high-impact-before-act`）。人に承認を求める項目には、承認すると何が変わるかが書かれている（`ai-agent-operation.approval-rare-and-informative`）。無人で動く仕組みには、持ち主・権限を認める者・見張る者・事故を調べる者・止められる者（`ai-agent-operation.named-owner-and-stopper`）と、人が見ている状態で先に動かした結果か、それを得る段（`ai-agent-operation.widen-autonomy-after-manual-reliability`）が書かれている。当たらない計画には、この check を当てない（満たしたものとして扱う）",
+        "計画が、エージェントの指示・モデル・構成の変更の効き目を行動の評価で確かめるとしている時は、当たる物が決まっている: 失敗がきっかけなら、その失敗を再現する例の前後の結果（`ai-agent-operation.regression-cases-from-failures`）、直しに使わなかった例（`ai-agent-operation.keep-held-out-cases`）、条件ごとの試行の回数と全部の回で合格した件数（`ai-agent-operation.measure-consistency-over-repeats`）、構成やモデルを比べるなら費用と単純な基準の結果（`ai-agent-operation.report-cost-with-accuracy`）、2 つを並べて LLM に選ばせるなら順の偏りの打ち消し方（`ai-agent-operation.swap-order-in-pairwise-judging`）。行動の評価をしない計画には、この check を当てない（満たしたものとして扱う）。ID の出典は `.claude/skills/_shared/best-practices/general/ai-agent-operation.json`"
       ]
     },
     {
@@ -98,7 +100,8 @@
         "範囲が大きい時は段に分け、各段のレビューと commit が独立に終わる",
         "段の間で旧い規則と新しい規則が並ぶ間の扱い（どちらを優先し、何を当てるか）が書かれている",
         "他の repo や移植済みの対象に影響する段は、着手の前に人の判断が要るかを判定する手順がある",
-        "採点の観点・原則のカタログ・settings.json を変える計画は、変えた時に同じ作業ツリーで動作中のほかの session がどうなるか（採点の記録の失効、設定の即時の反映、混雑時の hook の時間切れ）と、その手当てが書かれている"
+        "採点の観点・原則のカタログ・settings.json を変える計画は、変えた時に同じ作業ツリーで動作中のほかの session がどうなるか（採点の記録の失効、設定の即時の反映、混雑時の hook の時間切れ）と、その手当てが書かれている",
+        "ほかの repo や移植済みの対象へ展開する段に、次が書かれている: 展開する commit で検証に通ること（`ci-release.test-the-exact-revision`）、戻し方（`ci-release.prepare-rollback-before-release`）、途中で止まった時のやり直し方（`ci-release.idempotent-release-steps`）、対象が 2 つ以上なら 1 つ目を確かめてから次へ進む順（`ci-release.roll-out-gradually`）、展開した先で動きを確かめる段（`ci-release.verify-after-release`）、元の commit と対象の commit の記録（`ci-release.trace-release-to-source`）。細目は `.claude/skills/_shared/best-practices/general/ci-release.json`。当たらない計画では満たしたものとする"
       ]
     }
   ]

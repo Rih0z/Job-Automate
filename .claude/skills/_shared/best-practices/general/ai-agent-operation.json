@@ -1,0 +1,533 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "ai-agent-operation",
+  "title": "AI エージェントへの仕事の任せ方（委任・並行・人の確認点・評価）",
+  "sources": [
+    {
+      "id": "scaling-agents",
+      "title": "Towards a Science of Scaling Agent Systems (v3)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "arXiv.org non-exclusive license（再利用の許諾は無い）",
+      "url": "https://arxiv.org/html/2512.08296v3",
+      "authors": [
+        "Yubin Kim et al."
+      ],
+      "sha256": "e19cfd16776f06ca693fc99e1ad4ef30335c5e063a3025acd0b62c8e8c09a39e",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。6 種の課題・5 種の構成・3 系統のモデルを比べた実験。数値は課題と予算の条件に依る。"
+    },
+    {
+      "id": "mast",
+      "title": "Why Do Multi-Agent LLM Systems Fail? (v3)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://arxiv.org/html/2503.13657v3",
+      "authors": [
+        "Mert Cemri et al."
+      ],
+      "sha256": "252e1c7721675e902c6ebd8f757134830ff99ef4258898935923e6164fb80183",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。翻案の配布は許されないので、要約は自分の言葉で書く。"
+    },
+    {
+      "id": "concurrent-prs",
+      "title": "AI Agent Pull Requests on GitHub: Frequency, Structure, and Merge Conflict Rates (v2)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://arxiv.org/html/2607.04697v2",
+      "sha256": "102d4e48ad3dbaf81882cbd519596d6097dd62e7908b6b29834cc2ebe9c6f147",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。衝突の率は、標本の組をマージし直して数えたもの。文の上の衝突だけで、意味の衝突は含まない。"
+    },
+    {
+      "id": "yolofs",
+      "title": "Don’t Let AI Agents YOLO Your Files (v5)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://arxiv.org/html/2604.13536v5",
+      "sha256": "ab81872f0779ff1f06b35bd860e0f750afada62bcbd96e25cf7184a070999ca7",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。公開の報告 290 件の分析と、著者が作ったファイルシステムの評価。報告は公開された物に限られ、事故の起きる率は示さない。"
+    },
+    {
+      "id": "tau-bench",
+      "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains (v1)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://arxiv.org/html/2406.12045v1",
+      "sha256": "ff6267f0519407656a247f62954deb979053ab495d2c4dc461e536a3f4788534",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。2024 年のモデルでの結果。"
+    },
+    {
+      "id": "agents-that-matter",
+      "title": "AI Agents That Matter (v1)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "arXiv.org non-exclusive license（再利用の許諾は無い）",
+      "url": "https://arxiv.org/html/2407.01502v1",
+      "sha256": "4f8cd01e973d17101acba0978279747798af59c5dfc9e320e9337a387dca6405",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。"
+    },
+    {
+      "id": "llm-as-judge",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (v4)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "arXiv.org non-exclusive license（再利用の許諾は無い）",
+      "url": "https://arxiv.org/html/2306.05685v4",
+      "sha256": "a1768d348815995e70fe3c49c1164e220a74fbd2c35211cffea1861b6ed4e30f",
+      "note": "査読の有無は確かめていない（arXiv の版を読んだ）。2023 年のモデルでの結果。"
+    },
+    {
+      "id": "azure-agent-patterns",
+      "title": "AI agent orchestration patterns (Azure Architecture Center)",
+      "publisher": "Microsoft",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns",
+      "sha256": "b75f4a28183de2e2d122225d901b25d45ddbdd7bc90118a72afba4d5a3859e58",
+      "note": "公開の原稿のリポジトリのライセンスのファイルを取得できず（404）、確かめられなかった。"
+    },
+    {
+      "id": "codex-subagents",
+      "title": "Subagents (Codex documentation)",
+      "publisher": "OpenAI",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+      "sha256": "b3895cdd3f80e32e138ad88477ae45a8fadfd49cef8bebaf55f08afe86e2785f",
+      "note": "developers.openai.com から転送される今の置き場。文書のライセンスの表記は見つからなかった。"
+    },
+    {
+      "id": "codex-best-practices",
+      "title": "Best practices (Codex documentation)",
+      "publisher": "OpenAI",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.chatgpt.com/guides/best-practices",
+      "sha256": "961189b4ada23024a8be42529f55e9fa864ab0a21237557446ef6b0e9ebd1eaa",
+      "note": "developers.openai.com から転送される今の置き場。文書のライセンスの表記は見つからなかった。"
+    },
+    {
+      "id": "openai-agents-sdk",
+      "title": "Agent orchestration (OpenAI Agents SDK documentation)",
+      "publisher": "OpenAI",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "MIT",
+      "url": "https://openai.github.io/openai-agents-python/multi_agent/",
+      "sha256": "8b42b5968f425b2347be81229d643cf459f39eda772e31b382a5a674c507186c",
+      "note": "文書と実装が同じリポジトリ（openai/openai-agents-python）にあり、その LICENSE（MIT）で確かめた。"
+    },
+    {
+      "id": "owasp-llm06",
+      "title": "LLM06:2025 Excessive Agency",
+      "publisher": "OWASP Gen AI Security Project",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+      "note": "ライセンスはページの下部の表記で確かめた。2026 年版の一覧への案内がページにあり、版が替わる見込み。 このページは取得のたびに生のバイト列が変わるため sha256 を書かない。引用は本文と照合した。"
+    },
+    {
+      "id": "ncsc-agentic-blog",
+      "title": "Thinking carefully before adopting agentic AI",
+      "publisher": "National Cyber Security Centre (UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0",
+      "url": "https://www.ncsc.gov.uk/blogs/thinking-carefully-before-adopting-agentic-ai",
+      "sha256": "52b099aec2ec4bdfc5eefadba03958c9d82a40d14dd06b9391be3525d06d733f",
+      "note": "国際共同の指針（Careful adoption of agentic AI services）を要約したブログ。指針の本体は取得できず読んでいない。ライセンスは同サイトの利用条件（特に断りの無い限り OGL v3.0）で確かめた。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "ai-agent-operation.parallelize-only-decomposable-work",
+      "title": "複数のエージェントに分けるのは、独立の部分に分けられる仕事だけにする",
+      "statement": "要求を満たす中で最も単純な構成を使う。複数のエージェントの効果は仕事の形に依り、独立に調べられる部分に分かれる仕事では上がり、前の手順の結果に次が依る仕事では下がったと報告されている。",
+      "check": "分ける前に、部分どうしが互いの途中の結果を要らないことを 1 文で言えるか。前の部分の結果が次の部分の入力になるのに並行にしているか、1 つのエージェントで足りない理由が無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "azure-agent-patterns",
+          "locator": "Start with the right level of complexity",
+          "quote": "Use the lowest level of complexity that reliably meets your requirements.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "scaling-agents",
+          "locator": "4.2 Main Results",
+          "quote": "coordination overhead becomes counterproductive when coordination complexity exceeds task complexity (PlanCraft), but provides substantial gains when tasks naturally decompose into parallel information streams (Finance Agent).",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "scaling-agents",
+          "locator": "4.2 Main Results",
+          "quote": "structured, decomposable domains show large gains while high-complexity sequential domains show consistent degradation",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": ".claude/agent-separation.md の「新しいエージェントを追加する方法」と、課題の中の作業を subagent に分けるかを決める時に使う。分野ごとの調査や観点ごとの点検は向き、設計から実装までの一続きの工程は向かない。独立の目で見るための分離（作成者と審査役）は、速さのための分割とは目的が別なので、この項目で減らさない。"
+    },
+    {
+      "id": "ai-agent-operation.no-overlapping-writes-in-parallel",
+      "title": "並行に書く時は、変える・消す・新しく作るパスの重なりを先に調べる",
+      "statement": "読む仕事（調査・試験・要約）は並行に向き、書く仕事の並行には注意が要る。同じ種類のエージェントが同時に出した変更の組の標本では 19.8%（601 組中 119 組）が文の上で衝突し、別の種類のエージェントの組も含めた衝突の報告の約 42% は、片方が消した物をもう片方が直す、同じ名前のファイルを両方が作る、という形だったと報告されている。",
+      "check": "並行に書く組ごとに、変えるパス・消すパス・新しく作るパスの 3 つの一覧があり、組の間で重なりが無いか。変えるパスだけを見て、消す・作るパスを見ていなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "codex-subagents",
+          "locator": "Why subagent workflows help",
+          "quote": "Be more careful with parallel write-heavy workflows, because agents editing code at once can create conflicts and increase coordination overhead.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "concurrent-prs",
+          "locator": "6.1 The Reality of Autonomous Software Engineering",
+          "quote": "Agents operate independently and in isolation, without knowledge that other agents of the same type are simultaneously accessing and altering the same files.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "concurrent-prs",
+          "locator": "5.3 RQ3",
+          "quote": "19.8% textual conflict rate (119/601, 95% CI [16.8%, 23.2%]).",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "concurrent-prs",
+          "locator": "6.1 The Reality of Autonomous Software Engineering",
+          "quote": "approximately 42% of conflict signals are structural (modify/delete or add/add operations)",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "parallel-work.md の組の選び方は担当（変えるファイルの範囲）の重なりを見るが、台帳・長期計画の表・ログは判定に数えない。その記録のファイルと、新しく作るファイル名（CR の番号・生成される HTML）の重なりを足すかを決める時に使う。loop-engineering.single-owner-per-output はループの出力の持ち主を 1 つにする項目で、こちらは人が起動する並行の組の、消す・作るまで含めた確かめ。"
+    },
+    {
+      "id": "ai-agent-operation.parallel-request-states-division-and-return",
+      "title": "並行を頼む指示には、分け方・全員を待つか・返す形を書く",
+      "statement": "親のエージェントに、下位のエージェントを使って並行に進めるよう頼む指示には、仕事の分け方、全員の結果を待ってから進むか、どんな要約や出力を返すかを書く。",
+      "check": "並行を頼む指示か、それを受けた親の計画に、仕事の分け方・全員を待つか・返す要約や出力の 3 つがあるか。1 つでも無ければ不合格。下位のエージェント 1 人ずつへの依頼文には当てない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "codex-subagents",
+          "locator": "Triggering subagent workflows",
+          "quote": "how to divide the work, whether Codex should wait for all agents before continuing, and what summary or output to return.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "parallel-work.md の組の計画と、skill の本文が親に並行の調査・審査を指示する所で使う。出典の例も、親に観点ごとの下位のエージェントを起動させ、全員を待って要約させる指示である。下位への依頼文に何を書くかは anthropic-principles の workflow.self-contained-spec の側で見る。"
+    },
+    {
+      "id": "ai-agent-operation.validate-output-before-handoff",
+      "title": "受け取った結果は、次の工程に渡す前に確かめ、失敗は隠さず返させる",
+      "statement": "エージェントの出力は、次のエージェントへ渡す前に確かめる。確かさの低い・形の崩れた・的外れな応答は、後の工程へ広がる。誤りは隠さず表に出し、呼び出し元が応じられるようにする。まとめて確かめる役のいない構成では誤りが広がりやすいと報告されている。",
+      "check": "複数のエージェントの結果をまとめる段の前に、結果ごとの確かめ（形の検査か、主張の標本の照合）と、失敗・未確認の欄があるか。結果をそのままつないで成果物にしていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "azure-agent-patterns",
+          "locator": "Reliability",
+          "quote": "Validate agent output before you pass it to the next agent.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-agent-patterns",
+          "locator": "Reliability",
+          "quote": "Surface errors instead of hiding them, so downstream agents and orchestrator logic can respond appropriately.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "scaling-agents",
+          "locator": "Abstract",
+          "quote": "architectures without centralized verification tend to propagate errors more than those with centralized coordination.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": ".claude/agent-separation.md の原則 3（中継で出典を落とさない）に、中継の前の確かめを足す時に使う。例: 調査役の作ったカタログの案を登録簿へ入れる前に、別のエージェントが引用と要約の対応を確かめる。"
+    },
+    {
+      "id": "ai-agent-operation.verify-against-objective",
+      "title": "確かめは、形の検査で終わらせず、もとの目的を満たすかまで見る",
+      "statement": "確かめる役を置いても、コンパイルが通るか・TODO が残っていないかのような表面の検査だけになりやすい。低い層の正しさと、上の層の目的の両方を見る。上の層の目的の確かめを足した試みで成功率が上がった、という報告がある。",
+      "check": "審査の依頼に、形の検査とは別に、もとの依頼（利用者の原文か合格の条件）を 1 つずつ成果物と照らす項目があるか。機械の検査の合格だけで完了としていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "mast",
+          "locator": "4 The Multi-Agent System Failure Taxonomy（FC3）",
+          "quote": "Current verifier implementations are often insufficient; sole reliance on final-stage, low-level checks is inadequate.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "mast",
+          "locator": "4 The Multi-Agent System Failure Taxonomy（FC3）",
+          "quote": "many existing verifiers perform only superficial checks, despite being prompted to perform thorough verification",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "mast",
+          "locator": "4 The Multi-Agent System Failure Taxonomy（FC3）",
+          "quote": "adding a high-level task objective verification step to ChatDev yields a +15.6% improvement in task success on ProgramDev",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "review-gate の implementation の観点と、課題を done にする前の確かめで使う。台帳の requests（依頼の原文）と成果物を照らす問いにする。hook と script の合格を審査の代わりにしない、という AGENTS.md の「hook が通したことをレビュー済みと読まない」と同じ向き。"
+    },
+    {
+      "id": "ai-agent-operation.approval-rare-and-informative",
+      "title": "承認を求める回数を絞り、コマンドではなく起きる結果を見せる",
+      "statement": "承認の求めが多すぎ、中身が分からないと、利用者はいつも許可する側へ流れる、と公開の事故報告の分析は述べる。コマンドの文字列ではなく、それで何が変わるかを示す。",
+      "check": "人に承認を求める各項目に、承認すると何が変わるか（起きる結果）が書かれているか。コマンドや作業の名前だけの項目が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "yolofs",
+          "locator": "3.5 The Overwhelmed Reviewer (Finding 6)",
+          "quote": "Excessive, uninformative approval prompts drive users to always allow.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "yolofs",
+          "locator": "3.5 The Overwhelmed Reviewer",
+          "quote": "Approval prompts show commands rather than their filesystem effects.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "「判断をお願いする項目」の②（選んだ時に起きること）と、harness-placement-review で permissions の ask に置くか deny に置くかを決める時に使う。push を毎回聞かない運用者の決まりとも合う。"
+    },
+    {
+      "id": "ai-agent-operation.approve-high-impact-before-act",
+      "title": "影響の大きい操作と、戻せない操作は、行う前に人の承認を通す",
+      "statement": "影響の大きい操作は、行う前に人が承認する仕組みにする。一度起きると戻せない影響（秘密を読むなど）は、起きる前に止める所を置く。",
+      "check": "エージェントに許す操作のうち、影響の大きい物と戻せない物が挙げられ、そのどれもが、行う前に人の承認を通る（または禁止されている）か。事前に何も通らない物が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-llm06",
+          "locator": "Prevention and Mitigation Strategies 6. Require user approval",
+          "quote": "Utilise human-in-the-loop control to require a human to approve high-impact actions before they are taken.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "yolofs",
+          "locator": "4.1 Primitives",
+          "quote": "once an agent reads a secret, it cannot unread it.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "CLAUDE.md の人の判断の 7 種（破壊的・不可逆な操作など）と、permissions の ask・allow の振り分けで使う。anthropic-principles の permissions.never-rules-in-deny は「絶対にしない操作を deny に置く」で、こちらは「することもある操作のうち、どれを事前の承認に回すか」を決める。この項目は、事前の承認を減らす根拠には使わない。自分の repo への push を毎回聞かないのは、運用者が決めた例外であり、出典の言う人の承認に当たる物ではない。"
+    },
+    {
+      "id": "ai-agent-operation.named-owner-and-stopper",
+      "title": "自律して動かす前に、持ち主・許可する人・見張る人・事故を調べる人・止められる人を決める",
+      "statement": "エージェントを実際の仕組みやデータにつなぐ前に、誰が持ち、誰が権限を認め、誰が振る舞いを見張り、誰が事故を調べ、最後に誰が止められるかを決める。",
+      "check": "定期実行や無人で動く仕組みごとに、持ち主・権限を認める者・振る舞いを見張る者・事故を調べる者・止められる者の 5 つが、実際の仕組みやデータにつなぐ前に書かれているか。1 つでも空なら不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "ncsc-agentic-blog",
+          "locator": "Insist on human accountability",
+          "quote": "You should be clear about who owns an agentic system, who approves its access, who monitors its behaviour, who reviews incidents, and ultimately who can stop it.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "harness-placement-review の手順 A（定期実行など、自律して動くエージェントの設計の確かめ）で使う。loop-engineering.stop-triggers-and-kill-switch は止める手段、こちらは止める人と権限を認めた人。1 人で運用する時も、5 つを同じ名前で埋めて空欄にしない。"
+    },
+    {
+      "id": "ai-agent-operation.widen-autonomy-after-manual-reliability",
+      "title": "任せる範囲は、手で回して安定したことを確かめてから、少しずつ広げる",
+      "statement": "エージェントの導入は、仕事をはっきり決めた小さな試行から始め、確信を持てた分だけ範囲を広げる。手で確かに動くようになる前に定期実行にするのは、よくある誤りとされる。",
+      "check": "定期実行・無人実行にした仕事について、その前に同じ手順を人が見ている状態で動かした回数と結果が残っているか。記録が無いまま定期実行にしていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "ncsc-agentic-blog",
+          "locator": "Approach adoption very carefully",
+          "quote": "deploy agentic AI incrementally, starting with tightly bounded pilots using clearly defined tasks, and build confidence in the system before you expand the scope",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "codex-best-practices",
+          "locator": "Common mistakes",
+          "quote": "Scheduling a recurring task before it’s reliable manually",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "/loop・schedule・Stop hook での自走を足す時と、repo-hygiene-patrol のような巡回を定期実行にするかを決める時に使う。他のリポジトリへ展開する前にこのリポジトリで確かめる決まり（KH-0023）と同じ向き。必要な回数は出典に無い。"
+    },
+    {
+      "id": "ai-agent-operation.measure-consistency-over-repeats",
+      "title": "1 回の成功で判断せず、同じ条件で繰り返して、全部成功する割合を見る",
+      "statement": "エージェントの評価では、同じ仕事を何度も行い、全部の回で成功する割合を見る。繰り返す回数を増やすほど、続けて成功する見込みは急に下がる、と報告されている。",
+      "check": "エージェントや skill の評価の記録に、条件ごとの試行の回数と、全部の回で合格した件数があるか。1 回ずつの結果だけで「良くなった」と結論していれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "tau-bench",
+          "locator": "Abstract",
+          "quote": "We also propose a new metric (pass^k) to evaluate the reliability of agent behavior over multiple trials.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "tau-bench",
+          "locator": "1 Introduction",
+          "quote": "which measures the consistency and robustness of the agent across",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "tau-bench",
+          "locator": "1 Introduction",
+          "quote": "the chance of consistently solving a task drops rapidly",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "blind-eval-harness と、改善の前後を行動で比べる評価（issue/anthropic-06）で使う。blind-eval-harness の results.md は sample ごとに 1 回の判定で、繰り返しの欄が無い。test-run-gating.measure-flake-rate-with-repeated-runs は試験の揺れの測定で、こちらはエージェントの仕事の合格の割合。"
+    },
+    {
+      "id": "ai-agent-operation.report-cost-with-accuracy",
+      "title": "評価の結果には、正しさと一緒に費用と、単純なやり方との比較を書く",
+      "statement": "エージェントの評価は費用をそろえるか、費用と一緒に示す。同じくらいの正しさで費用が 2 桁近く違うことがあり、単純な基準のやり方（同じモデルでの再試行・温度を上げながらの再試行・安いモデルから順に上げる）が、コード生成の試験で複雑な構成の多くを上回った、と報告されている。",
+      "check": "構成やモデルを比べた記録に、正しさ・費用（トークンか金額か時間）・単純な基準（同じモデルでの再試行、安いモデルから順に上げるなど）の結果の 3 つがあるか。正しさだけで複雑な構成を選んでいれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "agents-that-matter",
+          "locator": "2.3 Two-dimensional evaluation yields surprising insights",
+          "quote": "For substantially similar accuracy, the cost can differ by almost two orders of magnitude.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "agents-that-matter",
+          "locator": "1 Introduction",
+          "quote": "Therefore, agent evaluations must be cost-controlled; otherwise it will encourage researchers to develop extremely costly agents just to claim they topped the leaderboard.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "agents-that-matter",
+          "locator": "1 Introduction",
+          "quote": "empirically show that they outperform many SoTA complex agent architectures on HumanEval",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "agents-that-matter",
+          "locator": "2.1 Maximizing accuracy can lead to unbounded cost",
+          "quote": "We repeatedly invoke a model with the temperature set to zero, up to five times, if it fails the test cases provided with the problem description.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "agents-that-matter",
+          "locator": "2.1 Maximizing accuracy can lead to unbounded cost",
+          "quote": "We start with a cheap model (Llama-3 8B) and escalate to more expensive models",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": ".claude/model-selection.operator.json の割り当てを変える時と、審査の道具を比べる時（CR-196 の比較の形）に使う。審査を重ねる工程を足す提案にも、足さない時の見逃しの数と費用を並べさせる。"
+    },
+    {
+      "id": "ai-agent-operation.keep-held-out-cases",
+      "title": "直しに使った例と、効き目を確かめる例を分ける",
+      "statement": "取り分けた例が無いと、作り手は意図しなくても評価の例に合わせた近道をしてしまう。",
+      "check": "指示や観点を直すきっかけになった例とは別に、直しの間は見なかった例で確かめた記録があるか。直しに使った例の合格だけを効き目の根拠にしていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "agents-that-matter",
+          "locator": "1 Introduction",
+          "quote": "Without proper hold-outs, agent developers can take shortcuts, even unintentionally.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "観点 JSON や skill の指示を、見つかった失敗に合わせて直した時に使う（review-skill の観点・stop-ai-slop-jp の辞書・paired-evaluation）。直した例だけに効く文を足していないかを見る。"
+    },
+    {
+      "id": "ai-agent-operation.swap-order-in-pairwise-judging",
+      "title": "2 つを比べて判定させる時は、並べる順の偏りを打ち消す",
+      "statement": "LLM に 2 つの答えを比べさせると、位置による偏りが出る。順を入れ替えて 2 回判定させ、両方で勝った時だけ勝ちとし、食い違えば引き分けとする控えめなやり方がある。件数が多ければ、順を無作為に割り当てるやり方も有効になりうるとされる。",
+      "check": "2 つの版を LLM に比べさせた記録に、順を入れ替えた 2 回の判定（食い違いは引き分け）か、多くの件数で順を無作為に割り当てた跡があるか。どちらも無く、決まった 1 つの順だけで勝ち負けを決めていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "llm-as-judge",
+          "locator": "3.4 Addressing limitations",
+          "quote": "A conservative approach is to call a judge twice by swapping the order of two answers and only declare a win when an answer is preferred in both orders.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "llm-as-judge",
+          "locator": "3.4 Addressing limitations",
+          "quote": "Another more aggressive approach is to assign positions randomly, which can be effective at a large scale with the correct expectations.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "改善の前後の比較（issue/anthropic-06）、debate-proposal の裁定、審査の道具の比較で、2 つの成果物を 1 つの審査役に並べて見せる時に使う。1 つずつ基準に照らす採点（review-skill・review-gate）には当てない。"
+    },
+    {
+      "id": "ai-agent-operation.regression-cases-from-failures",
+      "title": "運用で見つけた失敗を評価の例に足し、変更の前後で同じ例を動かす",
+      "statement": "失敗を再現する例を足し、変更の前と後で同じ例を動かす。最後の答えだけでなく、使った道具・渡した引数・引き渡し先も見る。",
+      "check": "失敗がきっかけでエージェントの指示を直した変更に、その失敗を再現する例と、直す前（失敗）・直した後（成功）の結果があるか。文を直しただけで、再現する例が無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "openai-agents-sdk",
+          "locator": "Orchestrating via LLM",
+          "quote": "Add cases that reproduce failures you find in traces",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "openai-agents-sdk",
+          "locator": "Orchestrating via LLM",
+          "quote": "Run the same cases before and after a change.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "openai-agents-sdk",
+          "locator": "Orchestrating via LLM",
+          "quote": "Check the final answer, which tools the model selected, the arguments it supplied, and which agent received each handoff.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "skill・CLAUDE.md・観点の文を直す変更で、コードの試験（失敗してから直す）に当たる物として使う。今は、文の直しの確かめが別エージェントの採点に偏る。keep-held-out-cases と対にし、再現の例は直しの確認、取り分けた例は効き目の確認に使う。"
+    }
+  ]
+}

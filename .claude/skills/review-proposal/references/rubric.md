@@ -4,6 +4,8 @@
 
 6軸の配点合計 = 100点。判定帯（S〜D）は `.claude/skills/_shared/review-rubrics.yaml` の `verdict_scales.rank5_100`（無い環境では SKILL.md のエラー時の対処表に従う）。
 
+項目の扱い: N/A とした項目は減点しない。満たさない項目は、その軸の採点目安の帯の中で下げ、指摘に項目を書く。
+
 ## 1. 構成・論理性 【配点：15点】
 
 > 目的：提案書全体の流れが論理的であり、読者が内容を追いやすい構成になっているかを確認する。
@@ -37,6 +39,8 @@
 - [ ] 実装に必要なリソース（人員・予算・期間）が具体的に示されている
 - [ ] 主要なリスクと対策が記載されている
 - [ ] 競合・代替手段との比較が含まれている
+- [ ] 承認・採用などの決定を求める提案書では、`.claude/skills/_shared/best-practices/general/proposal-options.json` の business-as-usual-baseline・genuine-choices・why-not-the-others の `check` を満たすか（勧める 1 案しか書いていない時は、N/A でなく満たさないとする。決定を求めない文書だけ N/A）
+- [ ] 最後の承認を求める提案書では、同じカタログの evaluation-plan-before-approval の `check` を満たすか（最後の承認を求める文書でなければ N/A）
 - [ ] 段階的な実装計画（フェーズ分け）がある
 - [ ] 競合の強みに対するカウンター戦略が具体的に示されているか
 - [ ] 競合の弱みを突く攻めのポジショニングが定義されているか
@@ -79,6 +83,7 @@
 - [ ] 事実として断定している記述と、著者の見解・推測が区別されているか
 - [ ] 反論・リスク・制約条件が公平に取り上げられているか
 - [ ] 読者が「自分の環境でも試せる」または「独自に検証できる」情報があるか
+- [ ] 費用・期間・売上・効果の見積もりが、`.claude/skills/_shared/best-practices/general/proposal-options.json` の estimates-as-ranges・adjust-for-optimism・switching-value の `check` を満たすか（見積もりの無い文書では N/A）
 
 採点目安:
 | 点数 | 基準 |

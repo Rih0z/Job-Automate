@@ -1,0 +1,513 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "scripts-and-cli",
+  "title": "コマンド・script・hook の作り（終了コード・出力・安全な既定・時間切れ・移植性・記録）",
+  "sources": [
+    {
+      "id": "clig",
+      "title": "Command Line Interface Guidelines",
+      "publisher": "cli-guidelines",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://clig.dev/",
+      "sha256": "bca76d8cabed4663be150d5c21d3aa6ff16087f597d27f9e189a4186825d6110",
+      "note": "ライセンスは cli-guidelines/cli-guidelines の LICENSE で確かめた。"
+    },
+    {
+      "id": "gnu-coding-standards",
+      "title": "GNU Coding Standards",
+      "publisher": "Free Software Foundation",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "GFDL 1.3 以降",
+      "url": "https://www.gnu.org/prep/standards/standards.html",
+      "sha256": "4635ec70cf7326dba10597cee09e5ecdf1c52833b60112238bb87c8b61507d04",
+      "note": "ライセンスはページの先頭の表示で確かめた。"
+    },
+    {
+      "id": "google-shell-guide",
+      "title": "Shell Style Guide",
+      "publisher": "Google",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://google.github.io/styleguide/shellguide.html",
+      "sha256": "610627263b9fa8c05fb7549ddb6ac607bfe0923cf403df3ce340b4fec62e7166",
+      "note": "ライセンスは google/styleguide の LICENSE で確かめた。"
+    },
+    {
+      "id": "posix-utilities-intro",
+      "title": "The Open Group Base Specifications Issue 8, XCU 1. Introduction",
+      "publisher": "IEEE / The Open Group",
+      "authority": "standard",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap01.html",
+      "sha256": "9c010fcd7ff607111752fa6539357ba07b3799b80f47fc1cca5f91eb0b84b5b5",
+      "note": "IEEE Std 1003.1-2024。ページの表示は All Rights Reserved で、引用の許諾は確かめていない。"
+    },
+    {
+      "id": "bash-manual",
+      "title": "Bash Reference Manual",
+      "publisher": "Free Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "GFDL 1.3 以降",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "sha256": "78d0eefbe60cfe7345ffdafede7294f055b04e53bd520360ff699b24f81e2b4b",
+      "note": "ライセンスはページの表示で確かめた。"
+    },
+    {
+      "id": "aws-timeouts-retries",
+      "title": "Timeouts, retries, and backoff with jitter",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+      "sha256": "28065343336840448a58d022d10dae3eb090dd74360746c11ec13d09c575bc27",
+      "note": "ページの表示は All rights reserved。取り直すと HTML の一部が変わり sha256 は一致しないが、本文の文字は同じだった（2026-12-23 に 2 回取得）。"
+    },
+    {
+      "id": "coreutils-timeout",
+      "title": "GNU Coreutils: timeout invocation",
+      "publisher": "Free Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "GFDL 1.3 以降",
+      "url": "https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html",
+      "sha256": "8e0c74666b842b0f745455f9e853ba65f82776f379d57640d26291555e85259c",
+      "note": "ライセンスは coreutils の doc/coreutils.texi の copying の節で確かめた。"
+    },
+    {
+      "id": "sre-configuration-design",
+      "title": "The Site Reliability Workbook, Chapter 14: Configuration Design and Best Practices",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/workbook/configuration-design/",
+      "sha256": "3bac6f8ae464aca72f7be463ddc433d6a3abc2f53c6181368a626f51b50aa458",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "python-os",
+      "title": "os — Miscellaneous operating system interfaces",
+      "publisher": "Python Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "PSF License Version 2",
+      "url": "https://docs.python.org/3/library/os.html",
+      "sha256": "c288bee80fb4608e0c6dea54435d00e70a082fe069dddb2443a811252548acbd",
+      "note": "ライセンスはページの末尾の表示で確かめた。取得時の版は 3.15。"
+    },
+    {
+      "id": "python-tempfile",
+      "title": "tempfile — Generate temporary files and directories",
+      "publisher": "Python Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "PSF License Version 2",
+      "url": "https://docs.python.org/3/library/tempfile.html",
+      "sha256": "152f7f9e7baf357891459ec53ecc6b1b111fcf1d9c8dfb965e253d74b6eb9bb9",
+      "note": "ライセンスはページの末尾の表示で確かめた。取得時の版は 3.15。"
+    },
+    {
+      "id": "pep-597",
+      "title": "PEP 597 – Add optional EncodingWarning",
+      "publisher": "Python (PEP)",
+      "authority": "specification",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC0-1.0 または public domain",
+      "url": "https://peps.python.org/pep-0597/",
+      "sha256": "65d548e09eb08008abf8b14ef9d485087b953b2c69d1463cab2c43bdd7234276",
+      "note": "ライセンスはページの Copyright の節で確かめた。"
+    },
+    {
+      "id": "python-io",
+      "title": "io — Core tools for working with streams",
+      "publisher": "Python Software Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "PSF License Version 2",
+      "url": "https://docs.python.org/3/library/io.html",
+      "sha256": "f5ce5dca02f0eb010c957fb80daa8b507a573919e13181d2e25298d82853b2a5",
+      "note": "ライセンスはページの末尾の表示で確かめた。取得時の版は 3.15。この版から UTF-8 が既定で、前の版は端末の設定による。"
+    },
+    {
+      "id": "git-attributes",
+      "title": "gitattributes",
+      "publisher": "Git project",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "GPL-2.0",
+      "url": "https://git-scm.com/docs/gitattributes",
+      "sha256": "842624cc1f674018b01bc8a2a637aa179ac9d98102b3aa0d042e19809ebeb6a7",
+      "note": "ライセンスは git/git の COPYING で確かめた（文書も同じリポジトリにある）。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "scripts-and-cli.meaningful-exit-codes",
+      "title": "終了コードは、成功を 0、失敗を 0 以外にし、大事な失敗を分ける",
+      "statement": "成功なら 0、失敗なら 0 以外で終わる。大事な失敗の種類には別の値を割り当てる。見つけた誤りの件数を終了コードにしない。",
+      "check": "成功の時だけ 0 で終わり、失敗の時は 0 以外で終わり、誤りの件数をそのまま終了コードにしていないか。1 つでも外れれば不合格。呼ぶ側が失敗の種類で動きを変える script では、その種類が別の値になっているかも見る（呼ぶ側がどの失敗でも同じ動きをするなら、値は 1 つでよい）。Claude Code の hook の入口と、hook からだけ呼ぶ専用の subcommand（失敗でも元の操作を止めないため 0 で返すと文書に書いた物）は対象の外（hooks.* で見る）。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "clig",
+          "locator": "The Basics",
+          "quote": "Return zero exit code on success, non-zero on failure.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "The Basics",
+          "quote": "Map the non-zero exit codes to the most important failure modes.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "gnu-coding-standards",
+          "locator": "4.2 Writing Robust Programs",
+          "quote": "Do not use a count of errors as the exit status for a program.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "python は構文の誤りでも 1 で終わるので、1 を不合格と読む側は、最後まで動いた印も見る（pre-git-ledger-gate.sh の実例）。",
+      "ext": {
+        "related": [
+          "anthropic-principles の hooks.pretooluse-block-exit2"
+        ]
+      }
+    },
+    {
+      "id": "scripts-and-cli.data-to-stdout-messages-to-stderr",
+      "title": "結果は標準出力、知らせと誤りは標準エラーに出す",
+      "statement": "主な結果と、機械が読む出力は標準出力に出す。記録・誤りなどの知らせは標準エラーに出し、つないだ次のコマンドに混ざらないようにする。",
+      "check": "script の標準出力だけを取り、文書に書いた形（JSON など）としてそのまま読めるか。失敗の時に、誤りの文が標準エラーに出るか。知らせが標準出力に混ざって読めなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "clig",
+          "locator": "The Basics",
+          "quote": "Log messages, errors, and so on should all be sent to stderr",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-shell-guide",
+          "locator": "STDOUT vs STDERR",
+          "quote": "This makes it easier to separate normal status from actual issues.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "Claude Code の hook は、終了コード 0 の標準エラーが利用者に見えない。利用者に知らせる hook は systemMessage を使う（hooks-reference.md の出力の使い分け）。",
+      "ext": {
+        "related": [
+          "mcp-server-authoring.transport.stdio-logs-to-stderr"
+        ]
+      }
+    },
+    {
+      "id": "scripts-and-cli.partial-failure-is-failure",
+      "title": "一部だけ失敗した時も、終わりは失敗で返す",
+      "statement": "複数の対象を処理して一部で失敗したら、誤りを知らせて残りを続け、最後の終了コードは失敗を示す値にする。",
+      "check": "正しい対象の間に失敗する対象を 1 つ混ぜて流し、残りの対象も処理され、失敗した対象の名前が出て、終了コードが 0 以外になるか。0 で終わるか、失敗した対象が分からなければ不合格。最初の失敗で全部を止める作りは、その理由が書いてあれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "posix-utilities-intro",
+          "locator": "1.4 Utility Description Defaults, CONSEQUENCES OF ERRORS",
+          "quote": "the final exit status shall be one that indicates an error occurred.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "POSIX の決まりは標準の道具に向けた物で、この repo の script には目安として当てる。反映の手順などでは、最初の失敗で止める方が安全なことがある。"
+    },
+    {
+      "id": "scripts-and-cli.do-not-hide-failed-steps",
+      "title": "途中のコマンドの失敗を隠さない",
+      "statement": "呼んだコマンドの結果はいつも確かめる。パイプの終了コードは、pipefail を使わなければ最後のコマンドの物になる。set -e は、if の条件や、&& と || の途中の失敗では止まらない。",
+      "check": "失敗が結果に影響するコマンドのうち、if の条件・&& や || の途中・パイプの途中にある物と、-e を使わない script の物に、終了コードの確認（if・||・PIPESTATUS・pipefail など）があるか。確認が無く、失敗したまま成功として進む所が 1 つでもあれば不合格。set -e が効く単純なコマンドは、それだけで確認があるとする。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-shell-guide",
+          "locator": "Checking Return Values",
+          "quote": "Always check return values and give informative return values.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bash-manual",
+          "locator": "3.2.3 Pipelines",
+          "quote": "The exit status of a pipeline is the exit status of the last command in the pipeline, unless the pipefail option is enabled",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "bash-manual",
+          "locator": "4.3.1 The Set Builtin (-e)",
+          "quote": "The shell does not exit if the command that fails is part of the command list immediately following a while or until reserved word, part of the test in an if statement, part of any command executed in a && or || list except the command following the final && or ||",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "追跡中の hook は set -uo pipefail で、-e を使わない。review-ops の rubric は set -euo pipefail（または同等）を求める。-e の有無だけでは合否を決めない。"
+    },
+    {
+      "id": "scripts-and-cli.bound-every-external-call",
+      "title": "待たされうる外部の呼び出しに、時間の上限を付ける",
+      "statement": "離れた相手への呼び出しにはすべて、同じ機械の中の別のプロセスへの呼び出しにも原則として、時間の上限を付ける。ネットワークの上限には、変えられる指定と無理のない既定を用意する。",
+      "check": "ネットワークの呼び出し・ssh・認証や入力を待ちうるコマンドと、hook の中の長くなりうる処理に、時間の上限があるか。上限は、そのコマンド自身の指定でも、外側の timeout（hook の登録の timeout など）でもよい。どちらも無く、無い理由も書いていない物が 1 件でもあれば不合格。grep や手元だけで終わる git など、待つ相手の無い短い処理は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Timeouts",
+          "quote": "A best practice in Amazon is to set a timeout on any remote call, and generally on any call across processes even on the same box.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "Robustness",
+          "quote": "Allow network timeouts to be configured, and have a reasonable default so it doesn’t hang forever.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "coreutils-timeout",
+          "locator": "Exit status",
+          "quote": "124 if command times out, and --preserve-status is not specified",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "2026-12-23 に数えると、追跡中の Python（試験を除く）の subprocess の 43 件のうち 26 件に timeout の指定が無い。手元の git の呼び出しが多く、この数がそのまま不合格の数ではない。",
+      "ext": {
+        "related": [
+          "anthropic-principles の hooks.timeout-defaults",
+          "log-analysis.query.time-and-size-limits"
+        ]
+      }
+    },
+    {
+      "id": "scripts-and-cli.safe-default-for-destructive-commands",
+      "title": "元に戻しにくい操作は、確認か専用の指定なしに実行しない",
+      "statement": "危ない操作の前には確かめる。対話なら確認を求め、そうでなければ専用の指定（--force など）を要る形にすることが多い。小さな手元の変更や、名前が削除を表す命令では、確認が要らないこともある。試し実行を既定にする作りもある。",
+      "check": "ディレクトリごとの削除・外の資源の削除や上書き・元に戻しにくいまとめての変更をする命令が、確認か専用の指定（--force・--apply など）なしに実行されないか。されれば不合格。ふつうの追加や送信（git push など）は対象の外。小さな手元の変更と、名前が削除や片付けを表し、呼ぶ側が対象を指定して打つ命令（handoff_lifecycle.py done、session_ledger.py close など）は、確認が無くても合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "clig",
+          "locator": "Arguments and flags",
+          "quote": "Confirm before doing anything dangerous.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "Arguments and flags",
+          "quote": "A common convention is to prompt for the user to type y or yes if running interactively, or requiring them to pass -f or --force otherwise.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "Arguments and flags",
+          "quote": "You might want to prompt for confirmation, you might not.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "Arguments and flags",
+          "quote": "if the user is explicitly running a command called something like “delete,” you probably don’t need to ask.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-configuration-design",
+          "locator": "Mandatory and Optional Questions",
+          "quote": "instead of requiring the user to define whether an execution should be dry-run or not, we can simply do dry-run by default.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "scripts-and-cli.write-files-atomically",
+      "title": "失うと戻せないファイルは、別の名前に書いてから置き換える",
+      "statement": "Python の os.replace による置き換えは、成功すれば途中の状態の無い 1 回の操作になる（POSIX の条件）。元と先が別のファイルシステムにあると、失敗することがある。",
+      "check": "失うと作り直せない台帳・設定を上書きする所が、同じファイルシステムの一時ファイルに書き終えてから、os.replace か mv で置き換えているか、壊れた時に戻せる写しを先に取っているか。どちらも無ければ不合格。作り直せる生成物と、新しく作るだけのファイルは対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "python-os",
+          "locator": "os.replace",
+          "quote": "If successful, the renaming will be an atomic operation (this is a POSIX requirement).",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "python-os",
+          "locator": "os.replace",
+          "quote": "The operation may fail if src and dst are on different filesystems.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "上書きの前に別の名前へ書く手順は、この 2 つの引用から導いた当てはめで、出典の文ではない。Windows では、読み手が開いている間に失敗することがあり、session_ledger.py は待ってやり直している。"
+    },
+    {
+      "id": "scripts-and-cli.safe-temporary-files",
+      "title": "一時ファイルは、作成まで一度に行う道具で作り、後で消す",
+      "statement": "誰でも書けるディレクトリに一時ファイルを作るのは、守りの上で問題になりうる。名前を先に決めてから作らず、作成まで一度に行う mkstemp や、mktemp コマンドを使う。mkstemp と mkdtemp で作った物は、自分で消す。",
+      "check": "誰でも書ける共有の一時ディレクトリ（/tmp など）に一時ファイルを作る所が、作成まで一度に行う道具（mkstemp・mkdtemp・mktemp コマンド・O_EXCL・bash の set -C）を使っているか。決め打ちや PID だけの名前をふつうに開いて作っていれば不合格。手で消す必要がある道具で作った物に、片付け（trap・finally など）が無い時も不合格。自分の作業ディレクトリに、対象の隣の一時ファイルを作って置き換える書き方は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "python-tempfile",
+          "locator": "Deprecated functions and variables",
+          "quote": "The solution is to combine the two steps and create the file immediately.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "python-tempfile",
+          "locator": "tempfile（冒頭）",
+          "quote": "mkstemp() and mkdtemp() are lower-level functions which require manual cleanup.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "gnu-coding-standards",
+          "locator": "4.2 Writing Robust Programs",
+          "quote": "be aware that there is a possible security problem when creating temporary files in world-writable directories.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "gnu-coding-standards",
+          "locator": "4.2 Writing Robust Programs",
+          "quote": "In addition, the mktemp utility is a more general solution for creating temporary files from shell scripts",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "scripts-and-cli.state-text-encoding",
+      "title": "文字コードは、読む所・書く所で明示する",
+      "statement": "Python の既定の文字コードは、UTF-8 モードが無効なら端末の設定で変わる。UTF-8 と決めつけず、テキストを開く時に文字コードを書く。",
+      "check": "テキストを読み書きする所（open・read_text・write_text・subprocess の text）を検索し、encoding の無い物が 0 件か。既定の文字コードが UTF-8 でない Windows の端末で、日本語を含む入力と出力が化けず、例外も出ないか。1 つでも満たさなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pep-597",
+          "locator": "Motivation: Using the default encoding is a common mistake",
+          "quote": "Developers using macOS or Linux may forget that the default encoding is not always UTF-8.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "python-io",
+          "locator": "Text encoding",
+          "quote": "If Python UTF-8 Mode is disabled, the default encoding is locale-specific",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "Python 3.15 から UTF-8 が既定になったが、この端末の Python は 3.11 で、既定は cp1252 になる（この調査の中でも、日本語の print が UnicodeEncodeError で落ちた）。"
+    },
+    {
+      "id": "scripts-and-cli.fix-line-endings-for-scripts",
+      "title": "shell の script の改行は、リポジトリの設定で LF に決める",
+      "statement": "取り出した時の改行は、.gitattributes の eol で決められる。text だけで eol も git の設定も無いと、Windows では CRLF になる。",
+      "check": ".gitattributes に、shell の script と拡張子の無い hook の両方に当たる eol=lf の行があり、Windows で取り出した script に CR が無いか（git ls-files --eol で確かめる）。当たらない script が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "git-attributes",
+          "locator": "eol",
+          "quote": "This attribute marks a path to use a specific line-ending style in the working tree when it is checked out.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "git-attributes",
+          "locator": "eol",
+          "quote": "If text is set but neither of those variables is, the default is eol=crlf on Windows and eol=lf on all other platforms.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "この repo の .gitattributes は .githooks/* と *.sh を LF に決めていて合う。移植先に同じ行があるかは別に確かめる。"
+    },
+    {
+      "id": "scripts-and-cli.keep-shell-scripts-small",
+      "title": "shell は小さな道具とつなぎに限り、大きくなる物は別の言語で書く",
+      "statement": "shell は、小さな道具か簡単な包みにだけ使う。100 行を超えるか、制御の流れが入り組んできたら、構造のある言語に書き直す。",
+      "check": "新しく作る、または大きく書き直す shell の script が、100 行を超えるか入り組んだ制御の流れを持つ時、構造のある言語で書いたか、shell にする理由が script の先頭か課題に書いてあるか。どちらも無ければ不合格。今ある大きな script への小さな直しは対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-shell-guide",
+          "locator": "When to use Shell",
+          "quote": "Shell should only be used for small utilities or simple wrapper scripts.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-shell-guide",
+          "locator": "When to use Shell",
+          "quote": "If you are writing a script that is more than 100 lines long, or that uses non-straightforward control flow logic, you should rewrite it in a more structured language now",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "2026-12-23 の時点で、追跡中の .sh のうち 100 行を超える物が 15 件ある（試験を含む）。行数だけの理由で、動いている物を書き直さない。"
+    },
+    {
+      "id": "scripts-and-cli.report-what-changed",
+      "title": "状態を変えたら、何をどう変えたかを伝える",
+      "statement": "状態を変えるコマンドは、何が起きたかを利用者に伝える。出力が要らない時のために、静かにする指定を用意してよい。",
+      "check": "ファイル・台帳・外の状態を変える命令を流し、何をどう変えたかが出るか。黙って変えれば不合格。静かにする指定（-q など）を付けた時と、何も変えなかった時に出さないのは合格。無人で動く hook が自分の内部の記録に足すだけの時は、知らせなくても合格（後から一覧で見られること）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "clig",
+          "locator": "Output",
+          "quote": "When a command changes the state of a system, it’s especially valuable to explain what has just happened, so the user can model the state of the system in their head",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "clig",
+          "locator": "Output",
+          "quote": "you can provide a -q option to suppress all non-essential output.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "無人で動く hook の知らせ方は、hooks-reference.md の出力の使い分けに従う。",
+      "ext": {
+        "related": [
+          "log-analysis.storage.when-where-who-what"
+        ]
+      }
+    }
+  ],
+  "ext": {
+    "related_catalogs": {
+      "anthropic-principles": "Claude Code の hook に固有の終了コードと出力の意味・timeout の既定・変数の引用は hooks.* が持つ。このカタログは、hook から呼ぶ script と、手で打つ script に当てる",
+      "mcp-server-authoring": "MCP のツールの誤りの返し方は mcp-server-authoring.errors.* が持つ"
+    },
+    "used_by": [
+      ".claude/skills/review-gate/criteria/design.json",
+      ".claude/skills/review-gate/criteria/implementation.json"
+    ]
+  }
+}

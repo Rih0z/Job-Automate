@@ -1,0 +1,215 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "business-reporting",
+  "title": "調査の報告の書き方（結論・根拠・限界・仮定・勧めを、読み手が判断できるように書く）",
+  "sources": [
+    {
+      "id": "yellowbook",
+      "title": "Government Auditing Standards 2024 Revision (GAO-24-106786)",
+      "publisher": "U.S. Government Accountability Office",
+      "authority": "standard",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "米国政府の著作物で、米国内では著作権の保護の対象外（本文の表示）",
+      "url": "https://www.gao.gov/assets/gao-24-106786.pdf",
+      "note": "監査の報告の基準。PDF なので、pypdf で抜いた文字と引用を照合した。第 9 章を読んだ",
+      "sha256": "34738fa178b65351c9174bc378c778c712d64148f1a06096902f783435f7df76"
+    },
+    {
+      "id": "gaf-quc",
+      "title": "Communicating quality, uncertainty and change",
+      "publisher": "Government Analysis Function (UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/",
+      "note": "統計の作り手向け。ページに「見直し中」とある",
+      "sha256": "b4b5dc5b45e26e996f581ff6ece6e66be1e97865df3935f0f203d342e3b59172"
+    },
+    {
+      "id": "icd203",
+      "title": "Intelligence Community Directive 203: Analytic Standards",
+      "publisher": "Office of the Director of National Intelligence (US)",
+      "authority": "standard",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://archive.dni.gov/files/documents/ICD/ICD-203.pdf",
+      "note": "情報機関の分析の報告の基準。2022-01-21 の改正を含む版。保管用の site から取得した。PDF なので、pypdf で抜いた文字と引用を照合した。現行の版かは確かめていない",
+      "sha256": "7025e879b64a2e9a84530cfd4f5781776b0742451dc9ca491c531926a03baa02"
+    }
+  ],
+  "practices": [
+    {
+      "id": "business-reporting.recommendation-actionable",
+      "title": "勧めは、決められる人に向け、することを具体的に書く",
+      "statement": "勧めは、実行する権限のある相手に向けて書き、することを具体的で、実行でき、費用に見合い、測れる形にする。",
+      "check": "勧めの 1 件ごとに、(1) 決めるか実行する人、(2) すること、(3) 済んだと分かる目印、の 3 つを文から抜き出せる。1 つでも抜き出せない勧めがあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "yellowbook",
+          "locator": "9.28",
+          "quote": "Recommendations are effective when they are addressed to parties with the authority to act and when the recommended actions are specific, feasible, cost -effective, and measurable.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "調査の報告の「次のアクション」と、リサーチの採点の「実用性・アクション接続」で使う。",
+      "ext": {
+        "cited_from": ".claude/skills/readable-tech-docs/SKILL.md の手順 5（書く）と手順 6 の (b)（観点の判定）",
+        "used_by": [
+          ".claude/skills/readable-tech-docs/SKILL.md の手順 5（報告書の勧めと次の作業）",
+          ".claude/skills/research-deliverable-review/references/criteria.md の 5. 実用性・アクション接続"
+        ]
+      }
+    },
+    {
+      "id": "business-reporting.finding-with-denominator",
+      "title": "見つけた件数は、調べた総数と一緒に書く",
+      "statement": "調べて見つけた件数には、必要に応じて、調べた件数か母数を添え、どのくらいよくあることかを読み手が判断できるようにする。全体に広げられない結果なら、結論もその範囲にとどめる。",
+      "check": "調べた結果として件数を挙げた文（「調べたら N 件見つかった」）に、何件を調べたうちの N 件かが同じ文か隣の文にある。作業の量を数えた文（「不具合を 3 件直した」）と、母数を数えられない時は対象外。一部だけを調べた時に、全体についての結論を書いていない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "yellowbook",
+          "locator": "9.21",
+          "quote": "auditors should, as appropriate, relate the instances identified to the population or the number of cases examined",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "yellowbook",
+          "locator": "9.21",
+          "quote": "If the results cannot be projected, auditors should limit their conclusions appropriately.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "yellowbook",
+          "locator": "9.17 c. Complete",
+          "quote": "such as the frequency of occurrence relative to the number of cases or transactions tested",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "進捗報告の w-measured は、数字が実測であることだけを求め、母数を求めていない。報告書では本文か表に書き、要約に入れるのは結論に要る時だけにする（手順 5 の「結論に要らない回数・条件は本文へ回す」）。原文は「必要に応じて」と付けている。対象外の 2 つは、この repo での当てはめ。",
+      "ext": {
+        "cited_from": ".claude/skills/readable-tech-docs/SKILL.md の手順 5（書く）と手順 6 の (b)（観点の判定）",
+        "used_by": [
+          ".claude/skills/readable-tech-docs/SKILL.md の手順 5（件数の書き方）",
+          ".claude/skills/progress-report-format/criteria/report-format.json の writing_rules w-measured",
+          ".claude/skills/research-deliverable-review/references/criteria.md の 1. 情報の正確性・信頼性"
+        ]
+      }
+    },
+    {
+      "id": "business-reporting.limits-beside-finding",
+      "title": "結論を左右する根拠の弱さは、その結論のそばに書く",
+      "statement": "重要な根拠に限界や不確かさがある時は、末尾の限界の節に加えて、その結論を書く所にも書く。",
+      "check": "限界の節に挙げた事柄のうち、主な結論を弱めるものが、その結論と同じ段落か表の同じ行にも書いてある。限界の節にしか無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "yellowbook",
+          "locator": "9.20",
+          "quote": "Auditors should describe the limitations or uncertainties regarding evidence in conjunction with the findings and conclusions, in addition to describing those limitations or uncertainties as part of the objectives, scope, and methodology.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "限界の節を最後の方に置く報告書では、結論を弱める限界だけを結論のそばにも短く書く。要約では、手順 1b の役割 limit の段がこれにあたる。ブログ記事の注意書きの置き場は、readable-tech-docs の BA-05（注意書きの置き場）に従う。",
+      "ext": {
+        "cited_from": ".claude/skills/readable-tech-docs/SKILL.md の手順 5（書く）と手順 6 の (b)（観点の判定）",
+        "used_by": [
+          ".claude/skills/readable-tech-docs/SKILL.md の手順 5 と手順 1b の役割 limit（要約の限界の段）"
+        ]
+      }
+    },
+    {
+      "id": "business-reporting.caveat-with-meaning",
+      "title": "「注意が必要」で終えず、言えることと言えないことを書く",
+      "statement": "注意書きは、それだけでは役に立たない。その数字で言えることと言えないことを書く。",
+      "check": "「注意が必要」「参考値」「慎重に」のような注意書きのすべてに、この数字から言えないこと（または、してはいけない使い方）が続けて書いてある。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "gaf-quc",
+          "locator": "Non-significant findings > Avoid vague statements without supporting information",
+          "quote": "they do not help the reader to understand what they can and cannot do with the numbers",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "gaf-quc",
+          "locator": "Help with interpretation",
+          "quote": "explain what you can and what you cannot conclude from the findings",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "市場の数字や検索ボリュームのような推定の値に付ける注意書きに当てる。",
+      "ext": {
+        "cited_from": ".claude/skills/readable-tech-docs/SKILL.md の手順 5（書く）と手順 6 の (b)（観点の判定）",
+        "used_by": [
+          ".claude/skills/research-deliverable-review/references/criteria.md の 1. 情報の正確性・信頼性",
+          ".claude/skills/readable-tech-docs/SKILL.md の手順 5（数字の注意書き）"
+        ]
+      }
+    },
+    {
+      "id": "business-reporting.linchpin-assumption",
+      "title": "結論を支える仮定を書き、外れた時にどう変わるかを書く",
+      "statement": "結論の要になる仮定や、情報の穴を埋めている仮定は、仮定として明示し、それが誤りだった時に結論がどう変わるかを書く。",
+      "check": "主な結論の要になっている仮定か、情報の穴を埋めている仮定が、「仮定」と分かる形で書いてあり、外れた場合に結論がどう変わるかも書いてある。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "icd203",
+          "locator": "D.6.e.(3)",
+          "quote": "Products should explain the implications for judgments if assumptions prove to be incorrect.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "icd203",
+          "locator": "D.6.e.(3)",
+          "quote": "Products should state assumptions explicitly when they serve as the linchpin of an argument or when they bridge key information gaps.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "報告書の本文の決まり（手順 5）に、仮定と、外れた時の影響を書く求めは無い。事業計画の「（仮定）」の印にも同じ問いを当てる。",
+      "ext": {
+        "cited_from": ".claude/skills/readable-tech-docs/SKILL.md の手順 5（書く）と手順 6 の (b)（観点の判定）",
+        "used_by": [
+          ".claude/skills/readable-tech-docs/SKILL.md の手順 5（結論の根拠）",
+          ".claude/skills/business-proposal/references/plan-template.md の 3 市場規模"
+        ]
+      }
+    },
+    {
+      "id": "business-reporting.likelihood-apart-from-confidence",
+      "title": "起こりやすさと、根拠への自信を分けて書く",
+      "statement": "「起こりそうか」と「その判断にどれだけ自信があるか」は別のものなので、同じ文に混ぜず、使う語をそろえる。",
+      "check": "見込みを述べた文に、起こりやすさの語（可能性が高い など）と確信度の語（確信度: 高 など）が同居していない。同じ程度を表す語が文書の中で 1 通りにそろっている。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "icd203",
+          "locator": "D.6.e.(2)",
+          "quote": "Consistency in the terms used and the supporting information and logic advanced is critical to success in expressing uncertainty",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "icd203",
+          "locator": "D.6.e.(2)(b)",
+          "quote": "must not combine a confidence level and a degree of likelihood",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "確信度を「高・中・低」のように決めて使う報告書では、それは根拠への自信の尺度なので、起こりやすさの語として使わない。",
+      "ext": {
+        "cited_from": ".claude/skills/readable-tech-docs/SKILL.md の手順 5（書く）と手順 6 の (b)（観点の判定）",
+        "used_by": [
+          ".claude/skills/readable-tech-docs/SKILL.md の手順 5（見込みと確信度の語）"
+        ]
+      }
+    }
+  ]
+}

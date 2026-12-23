@@ -1,0 +1,265 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "incident-learning",
+  "title": "失敗からの学び（振り返り・再発防止・障害の対応）",
+  "sources": [
+    {
+      "id": "sre-book-postmortem",
+      "title": "Site Reliability Engineering, Chapter 15: Postmortem Culture: Learning from Failure",
+      "publisher": "Google (Site Reliability Engineering)",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "sha256": "ef876f0a0f09a88f3acc3294ec24eb922751b0059cba8be271aa6fe8474656c5",
+      "note": "ライセンスはページの下部の表記（CC BY-NC-ND 4.0）で確かめた。改変した翻案の配布は許されないので、要約は自分の言葉で書き、原文は短い引用にとどめる。"
+    },
+    {
+      "id": "sre-workbook-postmortem",
+      "title": "The Site Reliability Workbook, Chapter 10: Postmortem Culture: Learning from Failure",
+      "publisher": "Google (Site Reliability Engineering)",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/workbook/postmortem-culture/",
+      "sha256": "25b55c64c87976e77272f1ef8ee48f619e77cf3de3e6eb85398907d7e2f0bd22",
+      "note": "ライセンスはページの下部の表記（CC BY-NC-ND 4.0）で確かめた。改変した翻案の配布は許されないので、要約は自分の言葉で書き、原文は短い引用にとどめる。"
+    },
+    {
+      "id": "sre-book-incidents",
+      "title": "Site Reliability Engineering, Chapter 14: Managing Incidents",
+      "publisher": "Google (Site Reliability Engineering)",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "sha256": "7f50d2472877739e24f2bb31de56d68ca46521463232ce58125fc2d4ea8583cb",
+      "note": "ライセンスはページの下部の表記（CC BY-NC-ND 4.0）で確かめた。改変した翻案の配布は許されないので、要約は自分の言葉で書き、原文は短い引用にとどめる。"
+    },
+    {
+      "id": "sre-workbook-incident",
+      "title": "The Site Reliability Workbook, Chapter 9: Incident Response",
+      "publisher": "Google (Site Reliability Engineering)",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/workbook/incident-response/",
+      "sha256": "11894e848cfccc52f073e998815027e7ea56915ca3e16d53df20eb7d28ab7184",
+      "note": "ライセンスはページの下部の表記（CC BY-NC-ND 4.0）で確かめた。改変した翻案の配布は許されないので、要約は自分の言葉で書き、原文は短い引用にとどめる。"
+    },
+    {
+      "id": "sre-book-emergency",
+      "title": "Site Reliability Engineering, Chapter 13: Emergency Response",
+      "publisher": "Google (Site Reliability Engineering)",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/emergency-response/",
+      "sha256": "482484e038066f22fdb76d1cb34f1d6c6b8c988b0b1ac90f655389cc214a6496",
+      "note": "ライセンスはページの下部の表記（CC BY-NC-ND 4.0）で確かめた。改変した翻案の配布は許されないので、要約は自分の言葉で書き、原文は短い引用にとどめる。"
+    },
+    {
+      "id": "pagerduty-postmortem",
+      "title": "Postmortem Best Practices: Step-by-step",
+      "publisher": "PagerDuty",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "All rights reserved (PagerDuty, Inc.)",
+      "url": "https://docs.pagerduty.com/ops-guides/postmortem-best-practices/step-by-step",
+      "sha256": "74f586cf779a50f62effff775c95ff74bc6dbb55a0999a3abbcaadefc373e45a",
+      "note": "ページの下部に「All rights reserved.」とある。postmortems.pagerduty.com から転送される今の置き場。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "incident-learning.system-causes-not-individual",
+      "title": "原因を個人（エージェント）の行動で止めず、そうさせた仕組みまで書く",
+      "statement": "振り返りは、関わった者を責めず、出来事に寄与した要因を明らかにする。個人の行動を根本の原因とせず、そう動くことになった情報や仕組みの不足を調べる。",
+      "check": "原因の欄が「見落とした」「忘れた」「指示に従わなかった」で終わっていないか。そこで終わり、その時に何が見えていて何が欠けていたかが書かれていなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pagerduty-postmortem",
+          "locator": "Analyze the Incident",
+          "quote": "An individual's action should never be considered a root cause.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-postmortem",
+          "locator": "Google’s Postmortem Philosophy",
+          "quote": "You can’t \"fix\" people, but you can fix systems and processes to better support people making the right choices when designing and maintaining complex systems.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "knowhow.json の理由の欄と、バグの CR の finding を書く時に使う。「エージェントが決まりを守らなかった」を原因にした KH は、読まれる場所に無かった・別の決まりとぶつかった・確かめる手段が無かった、のどれかまで書く。"
+    },
+    {
+      "id": "incident-learning.prefer-system-change-over-reminder",
+      "title": "再発防止は、注意や訓練より、仕組みの変更を選ぶ",
+      "statement": "人の振る舞いを変えようとする対策は、自動化された仕組みや手順を変える対策より当てにならない。",
+      "check": "対策ごとに、注意・教育（文を足す）か、仕組みの変更（自動で止める・その操作を要らなくする・既定を変える）かが分かるか。前に文を足して対処した問題が再発したのに、対策がまた文を足すだけで、仕組みにしない理由も無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Key action item characteristics missing",
+          "quote": "In general, trying to change human behavior is less reliable than changing automated systems and processes.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "discovery-log の drain で、決まり（KH）にするか hook・script にするかを選ぶ時に使う。anthropic-principles の placement.hook-vs-skill は「毎回例外なく守る決まりか」で hook を選ぶ。こちらは「文で直らずに再発したか」をきっかけにし、hook のほかに、その操作を要らなくする・既定を変えることも選択肢に入れる。hook を増やしすぎない（hooks.keep-enforced-set-small）ので、先に要らなくする方を考える。作り方の基本（KH-0020: 必要と分かってから足す）とは、再発を「必要と分かった」証拠として扱えば両立する。"
+    },
+    {
+      "id": "incident-learning.actionable-follow-ups",
+      "title": "再発防止の作業には、持ち主 1 人・追跡番号・優先度・確かめられる終わりを付ける",
+      "statement": "振り返りから出た作業は、持ち主・追跡番号・優先度を持ち、終わったことを確かめられる形で書く。持ち主は 1 人にし、協力者を複数にする。追跡の仕組みが無いと忘れられ、再発につながりやすい。",
+      "check": "出来事から出た作業の全部に、課題の番号・優先度・担当 1 つ・確かめられる終わりがあるか。「改善する」「気をつける」のように終わりを判定できない作業が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Concrete action items",
+          "quote": "Ownership All action items have both an owner and a tracking number.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Concrete action items",
+          "quote": "Measurability The action items have a verifiable end state",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Concrete action items",
+          "quote": "Prioritization All action items are assigned a priority level.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Missing ownership",
+          "quote": "It’s better to have a single owner and multiple collaborators.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Key action item characteristics missing",
+          "quote": "Without a formal tracking process, action items from postmortems are often forgotten, resulting in outages.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "discovery-log の行を issued にする時と、handoff の「次の一手」に残す作業を選ぶ時に使う。knowhow にして終わらせた行は番号は付くが、守られているかを確かめる日が無いことを見る。"
+    },
+    {
+      "id": "incident-learning.prevent-detect-mitigate",
+      "title": "対策は、起こさない・早く気づく・被害を小さくする、の 3 つから考える",
+      "statement": "同じ出来事を完全に防げないことも、防ぐ手間に見合わないこともあるので、防ぐ対策に加えて、早く見つける対策と被害を抑える対策も検討する。防ぐ対策が 1 つも無い計画は足りない。",
+      "check": "振り返りに、防ぐ・見つける・抑えるの 3 つの観点の答えが書かれているか。採らない観点には理由があるか。抑える対策だけで、防ぐ対策への言及が無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pagerduty-postmortem",
+          "locator": "Follow-Up Actions",
+          "quote": "so also consider how you can improve detection and mitigation of future incidents.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-postmortem",
+          "locator": "Key action item characteristics missing",
+          "quote": "To minimize the likelihood of the outage recurring, you should include some preventative action items and fixes.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "バグや事故の CR の acceptance を書く時に、「直った」だけでなく「次に起きたら何で気づくか」を足す問いにする。single-session-tdd の再発防止の試験は「見つける」に当たる。"
+    },
+    {
+      "id": "incident-learning.keep-outage-history",
+      "title": "過去の障害を記録に残して共有し、再発を防ぐ具体の対策を探す",
+      "statement": "壊れた物の記録を残して整理し、組織の全員が学べるようにする。同じような障害が再び起きないよう、戦術と戦略の両方の対策を探す。",
+      "check": "障害の記録が、ほかの担当者も読める共有の場所にあり、再発を防ぐ具体の対策が書かれているか。記録が手元にしか無いか、対策が 1 つも検討されていなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-book-emergency",
+          "locator": "Keep a History of Outages",
+          "quote": "There is no better way to learn than to document what has broken in the past.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-emergency",
+          "locator": "Keep a History of Outages",
+          "quote": "Look for specific actions that might prevent such an outage from recurring, not just tactically, but also strategically.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-emergency",
+          "locator": "Keep a History of Outages",
+          "quote": "Ensure that everyone within the company can learn what you have learned by publishing and organizing",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "discovery-log（git に入らない）の行を見返す時に、障害に当たる物が CR か KH として git に入る場所へ移ったかを見る。残した記録を調査の前に引く（issue_tracker.py related --include-closed を staged-investigation-workflow の Phase 0〜1 でも使う）のは、出典に無い、このリポジトリでの使い方の案。"
+    },
+    {
+      "id": "incident-learning.mitigate-first-preserve-evidence",
+      "title": "原因の全容が分かるのを待たずに、まず影響を止める",
+      "statement": "障害の対応では、影響を止めて元に戻すことを何より先にする。原因が全部分かっていなくても影響を止められるようにしておく。原因を調べるための証拠も残す。",
+      "check": "影響が続いている間に、影響を止める手（戻す・外す・止める）があったのに、原因の全容が分かるまで止めるのを待っていれば不合格。止める手を選ぶために原因のおよその場所を調べたことは不合格にしない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-book-incidents",
+          "locator": "Best Practices for Incident Management",
+          "quote": "Stop the bleeding, restore service, and preserve the evidence for root-causing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-incident",
+          "locator": "Case Study 2: Review",
+          "quote": "It’s important to remember that first responders must prioritize mitigation above all else",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-workbook-incident",
+          "locator": "Case Study 2: Review",
+          "quote": "Having the ability to mitigate an outage before its cause is fully understood is crucial for running robust services with high availability.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "共通の hook や検査の誤りで全 session の commit が止まった時、push した直後に不具合が分かった時に使う。CLAUDE.md の「一時しのぎを避ける」とは場面で分ける: 影響が続いている間は戻すのが先、止まった後の直しは根本の原因へ。hook を外す・弱める操作は AGENTS.md が禁じているので、止め方は「直前の版へ戻す commit」に限る。"
+    },
+    {
+      "id": "incident-learning.single-group-changes-system",
+      "title": "障害の間に変更してよい者を 1 つに決め、ほかの者は知らせるだけにする",
+      "statement": "障害の対応中に対象を変更するのは、対応を担う 1 つの組だけにする。善意の者が調整せずに変更すると、状況を悪くする。",
+      "check": "障害の対応の記録に、変更してよい者が 1 つ書かれ、その間の変更が全部その者によるものか。ほかの者の変更が混ざっていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-book-incidents",
+          "locator": "Recursive Separation of Responsibilities（Operational Work）",
+          "quote": "The operations team should be the only group modifying the system during an incident.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-book-incidents",
+          "locator": "Freelancing",
+          "quote": "His changes made a bad situation far worse.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "同じ作業ツリーを複数の session が使っていて、共通の hook・index・台帳が壊れた時に使う。気づいた session が ListAgents で見える session に「直すのは自分」と知らせ、ほかは直さない、という手順は AGENTS.md の KH-0032（担当の分からない物は気づいた session が引き取る）の隣に置ける。"
+    }
+  ]
+}

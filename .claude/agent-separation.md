@@ -20,26 +20,64 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 ## レビューの選び方（公式と自前）
 
+### 審査の重さ <!-- KH-0036 -->
+上から当て、迷ったら重い方にする。混ざる commit は、いちばん重い行で扱う（分けて commit してよい）。記録だけの file は、混ざっても審査の対象に入れない。
+
+| 重さ | 当たる変更 | 審査 |
+|---|---|---|
+| 重い | 下の①〜④ | review-gate で工程ごと。決まりの文・観点・①の設定と止める条件は、計画を harness-plan で。コードは design・test・implementation も。変えた物の種類ごとの審査も行う（`/code-review` は重ねない） |
+| ふつう | 重いでも軽いでもない物 | コードは試験を先に書いて Red を残す。審査は、変えた物の種類ごとに 1 回 |
+| 軽い | 下の「軽いの条件」に合う説明文の直しか記録だけ | 全体の採点はしない。機械の検査（`doc_hygiene.py check --all` と commit の hook）。説明文の直しは、別エージェントが差分も見る |
+
+**重い**: 次の物を新しく作る・変える・消す時。処理だけでなく、その許す範囲・止める条件・承認を決める文も含む。
+- ① ツールの実行・commit・push・終了を止める hook。呼ばれる script の判定、`.claude/settings.json` の hooks・permissions、hook が読む設定（`.claude/` の `doc-audience.json`・`doc-coverage.json`・`issue-tracker.json`・`request-intake.json`・`knowhow.json`・`local-targets.json`・`commit-identity.local.json` と、`baseline-unreviewed.json`）、`.claude/review-history/` の記録を作る・確かめる script を含む
+- ② 公開・送信・削除・戻せない上書きをする処理
+- ③ 秘密情報・個人情報を扱う処理
+- ④ 審査の合否と、どの審査を使うかを決める文と観点。観点の JSON（`criteria/`・`issue/criteria/`・`checks.json`・`review-conflict-policy.json`）、REVIEW.md、審査の skill・prompt（成果物の合否を出すのが役目の物。作る側の skill の中の確かめの手順は入らない）と single-session-tdd の、合否・採点・対象・通すゲートの文、`readonly-reviewer.md` の道具と書き込みの禁止、AGENTS.md の審査の 2 節、CLAUDE.md の工程の段落、この節
+
+例外は 1 つだけ: 動きが変わらないか、守り（止める条件・承認・伏せる処理・観点の求め）を足すだけの時は、ふつう。①は、動きが変わらない時だけ（止める条件を足すと、正しい作業を止めうるため）。動きとは、script が決める物は script の動作、文だけで決まる物は文の求めを指す。処理は、そこを見る試験が直す前からあり、書き換えずに通ることで示す。文・観点・設定は、消した求めや広げた範囲が無いことを差分で示す。示せない時は重い。
+
+当たらない物: 作り直せる生成物の上書き、直した後も、自分が作った一時ファイルだけを消す処理、`claude -p` や subagent の起動、hook が読む設定に、検査の対象を足すこと（`doc-coverage.json` の行と `verified`、`knowhow.json` の KH、`local-targets.json` の対象、`commit-identity.local.json` のドメイン。除外・免除を足すのは重い）、`compliance-status.json` の principles の status。
+
+**種類ごとの審査**（当たる行を、それぞれ 1 回）
+
+| 変えた物 | 審査と時機 |
+|---|---|
+| skill のディレクトリの中 | review-skill。commit の前に、skill ごと |
+| コード・script（skill と `_shared/scripts/` の中も） | `/code-review`。commit の後、push の前 |
+| 決まりの文と設定（CLAUDE.md・AGENTS.md・REVIEW.md・`issue/criteria/`・`.claude/` の md と JSON・`_shared/` の scripts 以外） | harness-compliance-audit の該当手順。commit の前 |
+| `compliance-status.json`・`knowhow.json` だけの変更（上の行は当てない） | `readonly-reviewer` が、課題に残した原文の要望と照らす。commit の前 |
+| そのほかの文書（docs/pages・workflows・README・`issue/` の票など） | `readonly-reviewer` が、事実・リンク・意味の誤りを見る。commit の前 |
+
+- 1 つの課題の skill の変更は 1 つの commit にまとめ、採点を 1 回にする。それまで作業ツリーに置き、Stop の hook が止めたら「CR-xx の途中。残り: …」と書いて続ける。session を終える時は、そこまでを採点して commit する。
+- 「1 回」は始める回数で、FAIL の後は PASS まで直す。PASS に残った指摘は review-gate の「PASS後のfindings対応」に従い、skill の分は直さず課題へ書く。`/code-review` の指摘で skill を直した時の採点は、別に数える。
+
+**軽いの条件**
+- 説明文の直し: 誤字・言い換え・リンクの直しで、次の全部に合う。対象は skill の外の `.md` と `docs/pages/*.json` の本文（作り直した HTML も）。増減の合計が 5 行以内で、行が増えない。見出し・frontmatter・コード・番号の手順・JSON のキーに触れない。`readonly-reviewer` が差分だけを見て、手順・条件・承認の意味が変わらないと確かめ、commit の文に `light-check: <agent_id> 意味は変わらない` と残す。
+- 記録: 次の欄だけ（作り直した HTML も）。`compliance-status.json` の課題の追加と note・status・plan_rank・requests・related、`docs/pages/roadmap.json`、`docs/pages/decisions.json`（KH-0035）、`issue/` の票の順位の行、`docs/pages/*.json` の「進み具合」の欄。
+
+### 使う物の表
+
 公式の `/code-review` をふだんの欠陥探しに使い、自前の skill は点数・記録・門・分野の軸が要る時に使う。`/code-review` はリポジトリの直下の `REVIEW.md` を読む。読むのは作業ツリーの版でなく、origin の既定 branch を最後に fetch した時の版なので、`REVIEW.md` を変えたら push するまで効かない（https://code.claude.com/docs/en/code-review-local 、2026-12-23 に確認）。この表と起動文がここだけにある正本で、各 skill と docs/skills-index.html はここを指す。根拠と数字は `.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/`（CR-196）。
 
 公式の起動文: `/code-review medium --include-nits --include-pre-existing --max-findings all <対象>`
 
 | 場面 | 使う物 |
 |---|---|
-| コードか script を変えた。review-gate の工程の審査はしない | 公式の起動を、commit の後、push の前に 1 回。対象は `origin/main...HEAD`。push した後に見る時は `<課題の最初の commit>^..HEAD` |
-| 工程ごとに進める作業 | review-gate だけ。公式を重ねない |
+| ふつうの重さで、コードか script を変えた（review-gate の工程の審査はしない） | 公式の起動を、commit の後、push の前に 1 回。対象は `origin/main...HEAD`。push した後に見る時は `<課題の最初の commit>^..HEAD` |
+| 重いの重さで、工程ごとに進める作業 | review-gate と、変えた物の種類ごとの審査（上の「重い」の行）。公式の `/code-review` は重ねない |
 | 変更に点数と判定が要る、読む物を固定したい | `/review-changes`（利用者が起動） |
 | ディレクトリ全体の欠陥の一覧が要る | 公式の起動。対象はそのパス |
 | 全体を点数・マネタイズ・ペルソナ・UX まで見る | `/review-implementation`（利用者が起動） |
 | 運用 script に点数・性能の軸が要る、git に無い設定や手順書を見る | `/review-ops`（利用者が起動） |
-| skill を作った・変えた | review-skill（AGENTS.md の必須の手順） |
-| CLAUDE.md・規則・hook などを変えた直後 | harness-compliance-audit |
+| skill を作った・変えた（軽いには skill の中の変更は入らない） | review-skill（AGENTS.md の必須の手順） |
+| 上の表の「決まりの文と設定」を変えた時と、hook の登録か止める条件を変えた時（軽いなら当てない） | harness-compliance-audit |
 | モデルの版を変えた、指示の file を大きく変えた、四半期の点検 | prompt-audit（`.claude/skills/_shared/compliance-roadmap.md`） |
 | 全 skill の仕分け、一覧の費用 | `/skills-audit`（利用者が起動） |
 | 変えたコードを整理して直す | `/simplify`。当てた差分を読んでから commit する |
 | 作る前に、要るかを決める。指摘で膨らむのを止める | minimal-first-development の節 A・C |
 
-2 つ以上の行に当たる時（hook や skill の script を変えた時など）は、当たる行を全部行う。公式の起動は門ではなく、点数も付かない。文書だけの変更には使わない。`/code-review ultra` は有料で cloud に送るので、利用者が自分で起動する時だけ使う。
+2 つ以上の行に当たる時（hook や skill の script を変えた時など）は、審査の重さで決めた審査の範囲で、当たる行を全部行う。公式の起動は門ではなく、点数も付かない。文書だけの変更には使わない。`/code-review ultra` は有料で cloud に送るので、利用者が自分で起動する時だけ使う。
 
 ## エージェント一覧
 

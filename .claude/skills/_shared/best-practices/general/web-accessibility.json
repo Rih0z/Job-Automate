@@ -1,0 +1,398 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "web-accessibility",
+  "title": "HTML の文書のアクセシビリティ（WCAG 2.2 をもとに、色・キーボード・小さい画面・画像・言語）",
+  "sources": [
+    {
+      "id": "wcag22",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation 12 December 2024",
+      "publisher": "W3C",
+      "authority": "standard",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "W3C Document License（2023 年版。引用と全文の写しは可、改変は不可）",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "note": "W3C は 2025-10-21 に、WCAG 2.2 が ISO/IEC 40500:2025 として承認されたと知らせている（https://www.w3.org/WAI/news/2025-10-21/wcag22-iso/）",
+      "standard_id": "WCAG 2.2",
+      "sha256": "6e3c5fe397257cae509a2fb4752b73062cf8cbeb92c2cec618989b17e4cf7057"
+    },
+    {
+      "id": "u-reflow",
+      "title": "Understanding SC 1.4.10: Reflow",
+      "publisher": "W3C WAI",
+      "authority": "standard",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "W3C Document License（2023 年版。引用と全文の写しは可、改変は不可）",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "sha256": "2455fbb57f7ebaef63391db0dfa92b12742361f68eafb966d004b3bcc09582b8"
+    },
+    {
+      "id": "axe-scroll",
+      "title": "axe Rules: Scrollable region must have keyboard access (4.10)",
+      "publisher": "Deque Systems",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "All rights reserved（ページの表示。短い引用だけにする）",
+      "url": "https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable",
+      "note": "検査の道具 axe の規則の説明。取得のたびにバイト列が変わるか、2 回目の取得で同じ値にならなかったので、sha256 を付けていない"
+    },
+    {
+      "id": "apg-tabs",
+      "title": "ARIA Authoring Practices Guide: Tabs Pattern",
+      "publisher": "W3C WAI",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "W3C Document License（2023 年版。引用と全文の写しは可、改変は不可）",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "note": "標準でなく作り方の手引き。WCAG の合否そのものではない",
+      "sha256": "6ae0b3088902c709a297c98c7861be444543c0e0c6f76eec9a462bd9356a5f77"
+    },
+    {
+      "id": "wai-eval",
+      "title": "Selecting Web Accessibility Evaluation Tools",
+      "publisher": "W3C WAI",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "W3C Document License（2023 年版。引用と全文の写しは可、改変は不可）",
+      "url": "https://www.w3.org/WAI/test-evaluate/tools/selecting/",
+      "sha256": "1813ba02a98e333e91831e4f76dc519625a89939b488334064354ace6c8a844f"
+    }
+  ],
+  "practices": [
+    {
+      "id": "web-accessibility.text-contrast-each-theme",
+      "title": "文字と背景の明るさの差を、明るい表示と暗い表示の両方で確かめる",
+      "statement": "文字と背景のコントラスト比を 4.5:1 以上（大きい文字は 3:1 以上）にする。",
+      "check": "CSS の色の変数から、使っている文字色と背景色の組を全部出し、明るい表示と暗い表示のそれぞれで比を計算し、4.5:1（大きい文字は 3:1）を下回る組が 0 件。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.3 Contrast (Minimum)（Level AA）",
+          "quote": "The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.3 Contrast (Minimum)（Level AA）Large Text",
+          "quote": "Large-scale text and images of large-scale text have a contrast ratio of at least 3:1",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "スライドの contrast-minimum は pptx の文字、DOC-29 は図の線と枠が対象。HTML の頁の文字を見る項目はどこにも無い。明るい表示と暗い表示の両方で測るのは、頁が両方の配色を持つための当てはめ。2026-12-23 に build_portal.py の fg・muted・accent・warn と bg・card の組と、選んだタブを計算し、最小は 5.8:1 で全部合格。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/criteria/portal-pattern.json の DP-30（暗色の CSS）",
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の CSS の色の変数",
+          ".claude/skills/article-html-from-json/scripts/render_article.py の CSS"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.reflow-320",
+      "title": "幅 320px で、本文を横に送らずに読める",
+      "statement": "表示の幅が 320 CSS px 相当でも、本文を読むのに縦と横の両方へ動かさなくてよいようにする。表や図のように 2 方向の配置が要る部分は例外。",
+      "check": "幅 320px で開き、documentElement.scrollWidth が clientWidth 以下。横に送る部分は表・図・コードの枠の中だけで、表のセルの中の文は折り返している。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "u-reflow",
+          "locator": "Success Criterion (SC)",
+          "quote": "Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "u-reflow",
+          "locator": "Success Criterion (SC) Note 1",
+          "quote": "320 CSS pixels is equivalent to a starting viewport width of 1280 CSS pixels wide at 400% zoom.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "CR-200 の調査の D23 は図の扱いだけなので、こちらは本文に当てる。今の browser-check.md は 390px で確かめていて、320px より緩い。コードの枠を例外に入れるのは当てはめ。build_portal.py の code には折り返しの指定が無いので、長い path がはみ出さないかを見る（ブラウザでは試していない）。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/architecture-diagram-docs/references/browser-check.md の 2. dark と狭い幅",
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の CSS（main・code）"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.text-spacing-override",
+      "title": "読み手が文字の間隔を広げても、文が欠けない",
+      "statement": "行の高さ・段落の間・字間・語間を読み手が広げても、内容や機能が失われないようにする。",
+      "check": "行の高さ 1.5 倍・段落の後 2 倍・字間 0.12 倍・語間 0.16 倍の CSS を足して開き、切れた文字・重なった文字・押せなくなったタブが 0 件。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.12 Text Spacing（Level AA）Note 1",
+          "quote": "The requirement is to ensure that when a user overrides the authored text spacing, content or functionality is not lost.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.12 Text Spacing（Level AA）",
+          "quote": "Line height (line spacing) to at least 1.5 times the font size",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.12 Text Spacing（Level AA）",
+          "quote": "Spacing following paragraphs to at least 2 times the font size",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.12 Text Spacing（Level AA）",
+          "quote": "Word spacing to at least 0.16 times the font size",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 1.4.12 Text Spacing（Level AA）",
+          "quote": "Letter spacing (tracking) to at least 0.12 times the font size",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "WCAG の AA の基準。今の頁では、間隔を広げた時にどうなるかをまだ測っていない（未確認）。高さを固定した箱と overflow: hidden が主な原因になる（当てはめ）。日本語で使わない間隔の種類は対象から外せる、という例外が原文にある。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の CSS（タブ・表・目次）",
+          ".claude/skills/architecture-diagram-docs/references/browser-check.md"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.scroll-region-keyboard",
+      "title": "横に送る表やコードの枠は、キーボードだけでも送れる",
+      "statement": "中が送れる枠は、枠か中の要素にフォーカスが当たるようにし、キーボードだけの人が隠れた列を読めるようにする。",
+      "check": "overflow が auto か scroll で中身がはみ出す要素のすべてで、その要素か中の要素に Tab で届き、矢印キーで送れる。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.1.1 Keyboard（Level A）",
+          "quote": "All functionality of the content is operable through a keyboard interface without requiring specific timings for individual keystrokes",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "axe-scroll",
+          "locator": "Rule Description",
+          "quote": "Elements that have scrollable content should be accessible by keyboard",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "build_portal.py の .tablewrap と pre は overflow-x:auto だが、tabindex を付けていない（2026-12-23 に CSS と HTML の出力の行で確かめた。ブラウザでは試していない）。直すなら tabindex=\"0\" と、枠の名前を付ける。DOC-117（キーボードで全部に届く）の、送れる枠についての具体的な確かめ方にあたる。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の .tablewrap・pre",
+          ".claude/skills/article-html-from-json/scripts/render_article.py の pre の CSS"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.focus-visible",
+      "title": "キーボードで今どこにいるかが見える",
+      "statement": "キーボードで操作する時に、フォーカスのある所が見えるようにする。枠線を消したら、代わりの印を付ける。",
+      "check": "Tab で頁の頭から終わりまで進み、リンク・タブ・ボタン・目次のどれでも、今いる所が見て分かる。outline を消す CSS がある時は、代わりの印の CSS がある。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.4.7 Focus Visible（Level AA）",
+          "quote": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "選んだタブは背景が濃い色になるので、既定の枠線が見えるかを明るい表示と暗い表示の両方で見る。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の .tabs の CSS",
+          ".claude/skills/docs-portal-html/criteria/portal-pattern.json の DP-14"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.tabs-panel-focus-and-name",
+      "title": "タブの並びに名前を付け、パネルの中身にキーボードで入れるようにする",
+      "statement": "タブの並び（tablist）に、何のタブかの名前を付ける。パネルの中にフォーカスできる要素が無い時や、最初の中身がフォーカスできない時は、パネルに tabindex=\"0\" を付ける。",
+      "check": "ブラウザで JS を実行した後の DOM で、role=\"tablist\" が 1 件以上見つかり（タブのある頁）、そのすべてに aria-label か aria-labelledby がある。最初の中身がフォーカスできないパネルに tabindex=\"0\" がある。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "apg-tabs",
+          "locator": "WAI-ARIA Roles, States, and Properties",
+          "quote": "Otherwise, the tablist element has a label provided by aria-label",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "apg-tabs",
+          "locator": "Keyboard Interaction",
+          "quote": "the tabpanel should set tabindex=\"0\" to include it in the tab sequence of the page",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "role は JS が付け、静的な HTML には無い（DP-14）。HTML の file だけを見ると 0 件で必ず通るので、実行後に見る。DP-14 は矢印・Home・End と選んだタブの tabindex を持つが、この 2 つは無い。今の JS も、名前とパネルの tabindex を付けていない（JS の行で確かめた）。内側と外側の 2 段のタブがあるので、名前が無いと区別しにくい。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/criteria/portal-pattern.json の DP-14",
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の JS の role=\"tablist\" を付ける所"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.language-marked",
+      "title": "頁の言語と、途中で変わる言語を HTML に書く",
+      "statement": "頁の主な言語を html の lang に書き、別の言語の文や句には、その部分に lang を付ける。固有名詞や専門の語、地の文に溶け込んだ外来の語は除く。",
+      "check": "html に lang があり、中身の言語と合っている。別の言語の文と句（固有名詞・専門の語・どの言語か決めにくい語・地の文に溶け込んだ語を除く）に、その言語の lang が付いている。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 3.1.1 Language of Page（Level A）",
+          "quote": "The default human language of each web page can be programmatically determined",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 3.1.2 Language of Parts（Level AA）",
+          "quote": "The human language of each passage or phrase in the content can be programmatically determined except for proper names, technical terms, words of indeterminate language, and words or phrases that have become part of the vernacular of the immediately surrounding text",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "WCAG では頁の言語が A、途中の言語が AA の基準。途中の言語は、今の生成器に書く方法が無く、まだ対応できていない。build_portal.py は頁の lang=\"ja\" を持つ。英語の引用に lang を付ける方法は無く、文中で許すタグ（a・code・strong・em）にも lang を付けられない。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/criteria/portal-pattern.json の DP-33（許可タグ）",
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の html の lang"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.target-size-24",
+      "title": "押す所は 24×24 px 以上にするか、間をあける",
+      "statement": "タブ・ボタンなど押す所は、24×24 CSS px 以上にするか、ほかの押す所と十分に離す。文の中のリンク、同じ頁の別の手段で同じことができる時、大きさをブラウザの既定のままにした時、その見せ方が必須の時は例外。",
+      "check": "押せる要素を getBoundingClientRect で測り、縦横とも 24px 以上である。24px 未満の時は、中心に置いた直径 24px の円が、ほかの押す所や、ほかの小さい押す所の円と重ならない（隣の文字に重なるのはよい）か、次の例外のどれかに当たる: 文の中か、周りの文の行の高さで大きさが決まる / 同じ頁の、この基準を満たす別の部品で同じことができる / 大きさをブラウザが決め、CSS で変えていない / その見せ方が必須か、法で求められている。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.5.8 Target Size (Minimum)（Level AA）",
+          "quote": "The size of the target for pointer inputs is at least 24 by 24 CSS pixels",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.5.8 Target Size (Minimum)（Level AA）Spacing",
+          "quote": "if a 24 CSS pixel diameter circle is centered on the bounding box of each, the circles do not intersect another target or the circle for another undersized target",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.5.8 Target Size (Minimum)（Level AA）Equivalent",
+          "quote": "The function can be achieved through a different control on the same page that meets this criterion",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.5.8 Target Size (Minimum)（Level AA）Inline",
+          "quote": "The target is in a sentence or its size is otherwise constrained by the line-height of non-target text",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.5.8 Target Size (Minimum)（Level AA）User Agent Control",
+          "quote": "The size of the target is determined by the user agent and is not modified by the author",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.5.8 Target Size (Minimum)（Level AA）Essential",
+          "quote": "A particular presentation of the target is essential or is legally required for the information being conveyed",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "目次や一覧のように、リンクが縦に並ぶ所と、難易度の絞り込みのボタンを測る。WCAG 2.2 で加わった基準なので、2.1 をもとにした検査では出ない。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/scripts/build_portal.py の .tabs・.lv-filter・.doc-toc",
+          ".claude/skills/architecture-diagram-docs/references/browser-check.md"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.bypass-repeated-blocks",
+      "title": "どの頁にもある案内を飛ばして、本文へ行ける",
+      "statement": "複数の頁で繰り返す部分（目次・案内）を飛ばす手段を用意する。",
+      "check": "繰り返す目次や案内がある頁に、本文へのリンク・main 要素・本文の見出しのどれかがあり、読み上げソフトかキーボードで目次の全リンクを通らずに本文へ行ける。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "wcag22",
+          "locator": "SC 2.4.1 Bypass Blocks（Level A）",
+          "quote": "A mechanism is available to bypass blocks of content that are repeated on multiple web pages",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "資料全体の目次（DP-39）は全頁の先頭に入る。閉じた状態なら中のリンクを通らず、main 要素もあるので、今の形は合格と見込む（読み上げソフトでは試していない）。目次を開いた状態に変える時に、この項目で判断する。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/criteria/portal-pattern.json の DP-39"
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility.automated-check-not-enough",
+      "title": "機械の検査が通っても、アクセシビリティの合格とは書かない",
+      "statement": "検査の道具で分かるのは一部で、人の判断が要る。道具は誤った結果を出すこともある。",
+      "check": "完了の報告に、機械で確かめた項目、人が見て確かめた項目、エージェントが見て確かめた項目、確かめていない項目が、分けて書いてある。機械の検査だけで「準拠」と書いていない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "wai-eval",
+          "locator": "Selecting Web Accessibility Evaluation Tools",
+          "quote": "Tools cannot check all accessibility aspects automatically.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wai-eval",
+          "locator": "Selecting Web Accessibility Evaluation Tools",
+          "quote": "Human judgement is required.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "wai-eval",
+          "locator": "Selecting Web Accessibility Evaluation Tools",
+          "quote": "Sometimes evaluation tools can produce false or misleading results.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "build_portal.py の check・conform と check_diagram_html.py の合格は、型に合うことだけを示す。原文が求めるのは人の判断なので、エージェントの確認を人の確認に数えない。代替テキストが中身に合うか、読む順が正しいかは見ない。",
+      "ext": {
+        "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
+        "used_by": [
+          ".claude/skills/docs-portal-html/SKILL.md の conform の判定の要約",
+          ".claude/skills/architecture-diagram-docs/references/browser-check.md"
+        ]
+      }
+    }
+  ]
+}

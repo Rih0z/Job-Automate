@@ -1,0 +1,202 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "ci-release",
+  "title": "自動の検査とリリース（検査の起動・直し方・戻し方・段階的な反映）",
+  "sources": [
+    {
+      "id": "sre-release-engineering",
+      "title": "Site Reliability Engineering, Chapter 8: Release Engineering",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/release-engineering/",
+      "sha256": "0b537c19afa5255df8abf615ab2783a3cf818b1d79d7f8d1028cd6e1b288233d",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "dora-deployment-automation",
+      "title": "Capabilities: Deployment automation",
+      "publisher": "DORA (Google Cloud)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://dora.dev/capabilities/deployment-automation/",
+      "sha256": "f1a2de151c0d15800d271c473d8bbc3ee488864aecda8290c258974908a1b198",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "aws-rollback-safety",
+      "title": "Ensuring rollback safety during deployments",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments",
+      "sha256": "1f89867f55cd5715698c7010ed46af1ff5f1a265498d7bb9ef8a561d2b26fe52",
+      "note": "ページの表示は All rights reserved。取り直すと HTML の一部が変わり sha256 は一致しないが、本文の文字は同じだった（2026-12-23 に 2 回取得）。"
+    },
+    {
+      "id": "sre-configuration-design",
+      "title": "The Site Reliability Workbook, Chapter 14: Configuration Design and Best Practices",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-23",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/workbook/configuration-design/",
+      "sha256": "3bac6f8ae464aca72f7be463ddc433d6a3abc2f53c6181368a626f51b50aa458",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "ci-release.test-the-exact-revision",
+      "title": "検査は、出す物そのものの版で通す",
+      "statement": "試験は、実際に出す内容に対して通ったことを確かめる。出す版には、すべての試験に通った版を選ぶ。",
+      "check": "合格の記録に、検査した commit か内容の hash があり、出した物と一致するか。どちらの印も無い、または一致しなければ不合格。commit の前に作業ツリーで流した結果でも、検査した内容の hash が commit した内容と一致すれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-release-engineering",
+          "locator": "Testing",
+          "quote": "We want to guarantee that the tests pass in the context of what’s actually being released.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-release-engineering",
+          "locator": "Testing",
+          "quote": "We also recommend creating releases at the revision number (version) of the last continuous test build that successfully completed all tests.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "複数の session が同じ作業ツリーを使うので、別の session の途中の変更が混ざった状態で試験が通ることがある。",
+      "ext": {
+        "related": [
+          "test-run-gating.record-run-context-with-results"
+        ]
+      }
+    },
+    {
+      "id": "ci-release.idempotent-release-steps",
+      "title": "反映の手順は、途中で失敗してもやり直せるようにする",
+      "statement": "反映の 1 つ 1 つの段は、失敗した時に何度でもやり直せるよう、できるだけ冪等にする。",
+      "check": "反映の手順か script を同じ入力で 2 回続けて流すか、途中で止めてから流し直し、二重の作成・二重の追記が起きず、終わりの状態が同じか。冪等にできない段は、できない理由と、途中で止まった時の再開の手順が書いてあれば合格。どちらも無い段が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "dora-deployment-automation",
+          "locator": "Complexity",
+          "quote": "the individual steps of the deployment process should be, to the greatest extent possible, idempotent, so that you can repeat them as many times as needed in the case of a failure.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "log-analysis.storage.idempotent-ingest"
+        ]
+      }
+    },
+    {
+      "id": "ci-release.prepare-rollback-before-release",
+      "title": "出す前に、戻し方を用意しておく",
+      "statement": "出すたびに、その前に戻す準備を済ませる。設定の変更で問題が起きたら、一時しのぎの直しを当てるより、原因の設定を戻す方がずっと早く収まることがある。",
+      "check": "リリースや反映の計画に、(1) 戻す手順かコマンド、(2) 戻す先の版かバックアップの場所、(3) 戻すと決める条件、の 3 つがあり、バックアップなら読めることを確かめた記録があるか。1 つでも欠ければ不合格。戻せない変更では、戻せないと書いて人の承認を得た記録があれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-rollback-safety",
+          "locator": "Introduction",
+          "quote": "To avoid being in this situation, we fully prepare ourselves for a rollback before every deployment.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-configuration-design",
+          "locator": "Safe Configuration Change Application",
+          "quote": "Rolling back the offending configuration can mitigate an outage much more quickly than attempting to patch it with a temporary fix",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "3 つの内訳は出典の文でなく、この repo で合否を決めるための分け方。"
+    },
+    {
+      "id": "ci-release.roll-out-gradually",
+      "title": "広い反映は一度に行わず、少しずつ出して確かめる",
+      "statement": "設定の変更を、全部の対象へ一度に出さない。少しずつ出せば、問題に気づいて、全体に及ぶ前に止められる。",
+      "check": "対象が 2 つ以上ある反映で、最初の 1 つ（または一部）に出し、決めておいた確認に通った記録の後に残りへ進んでいるか。全部に同時に出した、または最初の確認の記録が無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-configuration-design",
+          "locator": "Safe Configuration Change Application",
+          "quote": "When deploying a new configuration, it is important to avoid a global all-at-once push.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-configuration-design",
+          "locator": "Safe Configuration Change Application",
+          "quote": "Instead, push the new configuration out gradually—doing so allows you to detect issues and abort a problematic push before causing a 100% outage.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "ci-release.verify-after-release",
+      "title": "反映の手順に、動いていることを確かめる試験を入れる",
+      "statement": "反映の手順の中に、必要な外の部品に届くことと、仕組みが動いていることを確かめる試験を入れる。",
+      "check": "反映の手順の最後に、反映した先で実行する確認（コマンド・URL・期待する結果）があり、反映の記録にその出力があるか。反映前の試験の結果だけ、または『確認した』の言葉だけなら不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "dora-deployment-automation",
+          "locator": "Deployment automation",
+          "quote": "Perform a deployment test to make sure that any necessary external services are reachable, and that the system is functioning.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "ci-release.trace-release-to-source",
+      "title": "出した物から、元の版と含まれる変更をたどれるようにする",
+      "statement": "出した物と、それをどう作ったかの記録を結び付ける。リリースに含まれる変更の一覧も一緒に残す。",
+      "check": "反映した物の 1 つを選び、反映の記録か物の中の印だけから、元の commit と、前の反映からの変更の一覧を出せるか。出せなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-release-engineering",
+          "locator": "Building",
+          "quote": "which allow us to easily associate a binary to a record of how it was built.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-release-engineering",
+          "locator": "Enforcement of Policies and Procedures",
+          "quote": "Our automated release system produces a report of all changes contained in a release, which is archived with other build artifacts.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "version-control.changelog-per-version"
+        ]
+      }
+    }
+  ],
+  "ext": {
+    "related_catalogs": {
+      "test-run-gating": "速い検査と遅い検査の分け方・flaky・検査の段は test-run-gating が持つ（重なるので、ここには入れない）",
+      "version-control": "版の番号の上げ方・公開した版を変えないこと・変更履歴は version-control が持つ（重なるので、ここには入れない）",
+      "incremental-design": "小さな単位で出すことは incremental-design.ship-small-batches が持つ"
+    },
+    "used_by": [
+      ".claude/skills/review-gate/criteria/harness-plan.json"
+    ]
+  }
+}

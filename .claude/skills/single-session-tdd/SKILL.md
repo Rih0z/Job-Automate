@@ -3,7 +3,7 @@ name: single-session-tdd
 description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow、工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
 metadata:
   provenance: author-preference
-  version: "1.5"
+  version: "1.6"
 ---
 
 # single-session-tdd — 単一セッションTDDワークフロー
@@ -20,7 +20,7 @@ metadata:
 
 ## 必須の順序(実装タスクごとに繰り返す)
 
-**設計 → テスト設計 → テスト実装(Red) → 実装(Green→Refactor)** の順に進める。**PASSするまで次工程に着手しない**。工程を飛ばしたことに気づいたら、飛ばした工程まで戻してやり直す。
+**設計 → テスト設計 → テスト実装(Red) → 実装(Green→Refactor)** の順に進める。**PASSするまで次工程に着手しない**。工程を飛ばしたことに気づいたら、飛ばした工程まで戻してやり直す。repo の審査の重さの決まり（Job-Automate では `.claude/agent-separation.md` の「審査の重さ」）が工程ごとの審査を求めない変更では、この順序と Red の証跡を守り、下の各ゲートの代わりにその決まりの審査を受ける。決まりが無い環境では、全部のゲートを通す。
 
 用語: 工程名は**テスト設計**、その成果物として設計書に書く節名は**テスト戦略**。
 
@@ -90,6 +90,7 @@ FAILなら修正内容: 何をどう直して再レビューするか
 - この順序の強制はレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトで使う場合はこの参照を読み替える。
 
 ## 更新履歴
+- 1.6 (2026-12-23): 必須の順序に、repo の審査の重さの決まりが工程ごとの審査を求めない変更では、順序と Red を守ってその決まりの審査を受ける文を足した（決まりが無い環境では今までどおり。CR-202）。
 - 1.5 (2026-12-02): 小節「レビューの指摘や不具合を直す時のゲート」を足した（テスト戦略への追記 → design の再実行 → Red → test → 直し → 元の工程の再審査。区分と Red の取り方は test-first-development に従う）。
 - 1.4: 前進の例外（重大な指摘の無い FAIL を処置して進む）と、3 回続けて FAIL した時の見直しの文を除き、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行にした（CR-81 の段 1）。
 - 1.3: 3 回続けて FAIL した時に利用者へ報告する規則を、審査の仕組みの見直しに替えた。重大な指摘が残っていない FAIL は処置して進む例外を明記し、design・implementation のゲートで local-cli を宣言する決まりを足した（CR-81）。

@@ -5,7 +5,7 @@ allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象の提案書ファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # /review-proposal — 提案書 品質レビュー（エージェント分離実行）
@@ -18,7 +18,7 @@ metadata:
 
 ## 前提と環境依存
 
-- この repo 固有: `.claude/agents/readonly-reviewer.md`、`.claude/skills/_shared/review-rubrics.yaml`、`workflows/business-planning/review-proposal.md`。無い環境では、エージェントは `general-purpose` で代替し、判定帯は下記「エラー時の対処」の代替に従う。SKILL.md と `references/` だけで最低限動く。
+- この repo 固有: `.claude/agents/readonly-reviewer.md`、`.claude/skills/_shared/review-rubrics.yaml`、`workflows/business-planning/review-proposal.md`、`.claude/skills/_shared/best-practices/general/proposal-options.json`（`references/rubric.md` の 3 項目が `check` を引く）。無い環境では、エージェントは `general-purpose` で代替し、判定帯とカタログは下記「エラー時の対処」の代替に従う。SKILL.md と `references/` だけで最低限動く。
 - 必要なツール: Read / Glob / Grep（収集）、Agent（レビュー起動）。対象文書の編集はしない。
 - 他リポジトリへコピーする場合は `references/` も一緒に移す。
 
@@ -68,7 +68,7 @@ Agent ツールの設定:
 
 ## レビュー観点（6項目・合計100点）
 
-[references/rubric.md の本文（1〜6 の各節。採点目安の表を含む）をそのまま埋め込む]
+[references/rubric.md の本文（冒頭の「項目の扱い」と 1〜6 の各節。採点目安の表を含む）をそのまま埋め込む]
 
 ## 採点方法（総合点：100点満点）
 
@@ -90,6 +90,7 @@ Agent ツールの設定:
 |------|------|
 | 対象文書のパスが無い・読めない | 実行せず、対象ファイルの絶対パス（または全文）の提示をユーザーに求める |
 | `.claude/skills/_shared/review-rubrics.yaml` が読めない | レビューエージェントには、読めなかった旨を伝え、`references/rubric.md` の採点目安のみで採点させる。判定は S 90〜100 / A 80〜89 / B 70〜79 / C 60〜69 / D 59 以下とし、報告時に「rubrics 未参照」と明記する |
+| `proposal-options.json` が読めない | レビューエージェントに、読めなかった旨と、カタログを引く 3 項目を N/A とすることを伝え、報告に「カタログ未参照」と明記する |
 | Agent の起動に失敗した | `readonly-reviewer` が無ければ `general-purpose` で再試行。それでも起動できなければレビューは未実施とし、現セッションで代替レビューはしない |
 | 返却結果が出力フォーマットに沿わない | 同じ入力でレビューエージェントを 1 回だけ再起動し、フォーマット遵守を明記する。なお崩れる場合は返却内容をそのまま表示し、崩れている旨を添える |
 
@@ -114,10 +115,11 @@ Agent ツールの設定:
 
 ## 参照ドキュメント
 
-- 元プロンプト（詳細確認用）: `workflows/business-planning/review-proposal.md`
+- 元プロンプト（詳細確認用。観点の正本は `references/rubric.md`）: `workflows/business-planning/review-proposal.md`
 - 前ステップ（提案書作成）: `business-proposal` / `it-proposal` / `generic-proposal` skill
 - 次ステップ（技術仕様書化）: `specification` skill
 
 ## 更新履歴
 
+- 1.2.0: `references/rubric.md` に、カタログ proposal-options.json の項目を見る観点を 3 つ足した（選べる案、効果の確かめ方の計画、見積もりの幅と楽観の補正。CR-201）。カタログが読めない時の扱いと、N/A は減点しないことも書いた。配点と採点目安の表は変えていない。
 - 1.1.0: 6軸の観点・出力テンプレートを `references/` に分離し、前提・環境依存の節を追加。見出しをステップ順に整理。

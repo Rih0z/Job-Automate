@@ -1,6 +1,6 @@
 {
   "schema": "best-practices-index/v1",
-  "policy": "ソフトウェア工学全体のベストプラクティスを集める登録簿。Anthropic 公式はその出典の 1 つであり、ここに登録されたカタログの 1 つ（anthropic-principles）として扱う。登録するカタログの項目は、出典（sources: 発行元・権威区分 authority・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・引用）を JSON のデータとして必ず持つ。共通の形は catalog.schema.json、検査は .claude/skills/_shared/scripts/best_practices_catalog.py check。出典の無い運用判断はカタログに入れず、著者の判断は agent-harness-bootstrap/provenance.json、運用の決まりは .claude/knowhow.json に置く。項目の adaptation（この repo での当てはめ方）は出典の無い運用判断なので、規範の根拠にしない。公式準拠の採点（AGENTS.md の principles[] が参照する公式原則カタログ）には Anthropic のカタログだけを使い、一般の項目は混ぜない。カタログは使う skill の近くに置いてよい（置き場所は path で登録する）。形の違う既存カタログは migrating_allowlist に固定した分だけ migrating を許し、移し替えの順番と完了条件は cr の課題に書く。新しく作るカタログは conformant に限る。",
+  "policy": "ソフトウェア工学、仕事の進め方、文書の作り方のベストプラクティスを集める登録簿。Anthropic 公式はその出典の 1 つであり、ここに登録されたカタログの 1 つ（anthropic-principles）として扱う。登録するカタログの項目は、出典（sources: 発行元・権威区分 authority・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・引用）を JSON のデータとして必ず持つ。共通の形は catalog.schema.json、検査は .claude/skills/_shared/scripts/best_practices_catalog.py check。出典の無い運用判断はカタログに入れず、著者の判断は agent-harness-bootstrap/provenance.json、運用の決まりは .claude/knowhow.json に置く。項目の adaptation（この repo での当てはめ方）は出典の無い運用判断なので、規範の根拠にしない。公式準拠の採点（AGENTS.md の principles[] が参照する公式原則カタログ）には Anthropic のカタログだけを使い、一般の項目は混ぜない。カタログは使う skill の近くに置いてよい（置き場所は path で登録する）。形の違う既存カタログは migrating_allowlist に固定した分だけ migrating を許し、移し替えの順番と完了条件は cr の課題に書く。新しく作るカタログは conformant に限る。",
   "authorities": {
     "official-vendor": "製品の提供元が出す公式文書（例: Anthropic の Claude Code docs）",
     "standard": "標準化団体（W3C・IETF・ISO・IEEE など）の標準",
@@ -123,6 +123,78 @@
       "owner_skill": null,
       "conformance": "conformant",
       "cr": "CR-179"
+    },
+    {
+      "id": "business-reporting",
+      "path": ".claude/skills/_shared/best-practices/general/business-reporting.json",
+      "domain": "business-reporting",
+      "owner_skill": "readable-tech-docs",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "proposal-options",
+      "path": ".claude/skills/_shared/best-practices/general/proposal-options.json",
+      "domain": "proposal-options",
+      "owner_skill": "review-proposal",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "web-accessibility",
+      "path": ".claude/skills/_shared/best-practices/general/web-accessibility.json",
+      "domain": "web-accessibility",
+      "owner_skill": "docs-portal-html",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "task-management",
+      "path": ".claude/skills/_shared/best-practices/general/task-management.json",
+      "domain": "task-management",
+      "owner_skill": "issue-lifecycle-tracking",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "incident-learning",
+      "path": ".claude/skills/_shared/best-practices/general/incident-learning.json",
+      "domain": "incident-learning",
+      "owner_skill": "issue-lifecycle-tracking",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "ai-agent-operation",
+      "path": ".claude/skills/_shared/best-practices/general/ai-agent-operation.json",
+      "domain": "ai-agent-operation",
+      "owner_skill": null,
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "secure-development",
+      "path": ".claude/skills/_shared/best-practices/general/secure-development.json",
+      "domain": "secure-development",
+      "owner_skill": "review-gate",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "ci-release",
+      "path": ".claude/skills/_shared/best-practices/general/ci-release.json",
+      "domain": "ci-release",
+      "owner_skill": "review-gate",
+      "conformance": "conformant",
+      "cr": "CR-201"
+    },
+    {
+      "id": "scripts-and-cli",
+      "path": ".claude/skills/_shared/best-practices/general/scripts-and-cli.json",
+      "domain": "scripts-and-cli",
+      "owner_skill": "review-gate",
+      "conformance": "conformant",
+      "cr": "CR-201"
     }
   ],
   "excluded": [
