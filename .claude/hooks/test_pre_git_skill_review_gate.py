@@ -867,6 +867,16 @@ class PushTool(NarrowBase):
         self.assertIn("PASS でない: slide-x", self.deny_reason(self.run_hook(self.call("--sha", mine))))
         self.assertIn("評価不能", self.deny_reason(self.run_hook(self.call("--sha", "f" * 40))))
 
+    def test_accept_args_pass_skill_review_gate(self):
+        self.set_full(1, bad=["foo"])
+        foo = self.change(".claude/skills/foo/SKILL.md")
+        mine = self.change(".claude/skills/slide-x/SKILL.md")
+        extra = "--accept-unscanned %s %s --accept-sensitive %s --accept-reason '差分を読んで、見本と確かめた'" % ("a" * 40, "b" * 40, foo)
+        for args in ("--sha %s %s" % (mine, extra), "%s --sha %s" % (extra, mine)):
+            with self.subTest(args=args[:20]):
+                self.assertIn("slide-x", self.allow_note(self.run_hook(self.call(args))))
+        self.assertIn("PASS でない: foo", self.deny_reason(self.run_hook(self.call("--sha", foo, extra))))
+
 
 if __name__ == "__main__":
     unittest.main()

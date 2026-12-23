@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 CONFIG = ".claude/push-queue.json"
+SCANNER = Path(__file__).resolve().with_name("sensitive_scan.py")
 SKILL_HOOK = ".claude/hooks/pre-git-skill-review-gate.sh"
 SESSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 SHA_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
@@ -34,8 +35,12 @@ DROP_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT
 LOCAL_SEC, NET_SEC, PUSH_SEC = 600, 600, 3600   # git 1 回を待つ上限（手元・通信・git の hook を含む push）
 ONE_TRY_SEC = PUSH_SEC + 3 * NET_SEC            # 1 回分の最悪
 LOCK_OFFSET = 1 << 30                           # lock する位置（中身を読み書きする所から離す）
+SCAN_SEC, SCAN_MB = 60, 50                     # 機微情報の照合の上限（時間・読む file の合計）
 NO_SENSITIVE = "機微情報の検査は掛けていない（設定に sensitive_check が無い）"
 REASON_MAX, OUTPUT_MAX, LIST_MAX = 2000, 1500, 50
+MORE = "（続きは標準エラー）"
+ORIGIN_FIX = ("origin の版は、手元で直しても変わらない。origin の先頭の上に作った作業ツリーで直しの commit だけを作り、差分を自分で確かめて、"
+              "そこから通常の git push origin HEAD:<既定の branch> で送る")
 
 
 class Failed(Exception):
@@ -82,6 +87,11 @@ def moved_line(porcelain: str, ref: str) -> str:
 def seam(name: str) -> str:
     """試験用の継ぎ目（本番では設定しない）。"""
     return os.environ.get("PUSH_QUEUE_TEST_" + name, "") if os.environ.get("PUSH_QUEUE_TEST") == "1" else ""
+
+
+def limit_of(name: str, value: float) -> float:
+    """上限。試験の継ぎ目では、縮める向きにだけ替えられる。"""
+    return min(value, float(seam(name) or value))
 
 
 def raise_if(where: str) -> None:
@@ -158,6 +168,13 @@ class Git:
     def line(self, *args: str, **kw) -> str:
         return text(self.out(*args, **kw)).strip()
 
+    def is_ancestor(self, old: str, new: str) -> bool:
+        """old が new の履歴に入っているか。確かめられなければ Failed（「入っていない」と取り違えない）。"""
+        code, _, err = self.run("merge-base", "--is-ancestor", old, new)
+        if code not in (0, 1):
+            raise Failed("git merge-base が失敗した: " + tail(err))
+        return code == 0
+
 
 # ---------------------------------------------------------------- 順番待ち
 class QueueLock:
@@ -216,25 +233,132 @@ class QueueLock:
 
 
 # ---------------------------------------------------------------- 設定
-def parse_config(raw: bytes, where: str) -> dict:
-    """設定の形を確かめて返す。知らないキー・型の違いは Failed（綴りの誤りで検査が黙って外れないように）。"""
+def shown(path: bytes) -> str:
+    """表示する path。読めない byte と制御文字は置き換える。"""
+    return "".join(c if c.isprintable() else "?" for c in path.decode("utf-8", "replace"))
+
+
+def inside(path) -> bool:
+    """repo からの相対 path の形か（/ 区切り。絶対 path・.. を含まない）。"""
+    return isinstance(path, str) and not re.search(r"[\\:]", path) and not {"", ".", ".."} & set(path.split("/"))
+
+
+def parse_object(raw: bytes, what: str) -> dict:
     try:
         data = json.loads(raw.decode("utf-8-sig"))
     except ValueError:
-        raise Failed("設定 %s（%s）を JSON として読めない" % (CONFIG, where)) from None
+        raise Failed(what + " を JSON として読めない") from None
     if not isinstance(data, dict):
-        raise Failed("設定 %s（%s）が object でない" % (CONFIG, where))
+        raise Failed(what + " が object でない")
+    return data
+
+
+def parse_config(raw: bytes, where: str) -> dict:
+    """設定の形を確かめて返す。知らないキー・型の違いは Failed（綴りの誤りで検査が黙って外れないように）。"""
+    what = "設定 %s（%s）" % (CONFIG, where)
+    data = parse_object(raw, what)
     for key in data:
         if key not in ("same_content_paths", "sensitive_check"):
-            raise Failed("設定 %s（%s）に知らないキーがある: %s" % (CONFIG, where, key))
+            raise Failed("%sに知らないキーがある: %s" % (what, key))
     paths = data.get("same_content_paths", [])
-    if not isinstance(paths, list) or not all(
-            isinstance(p, str) and p.endswith("/") and not re.search(r"[\\:]", p)
-            and not {"", ".", ".."} & set(p[:-1].split("/")) for p in paths):
-        raise Failed("設定 %s（%s）の same_content_paths は、/ で終わる repo からの相対 path の配列にする" % (CONFIG, where))
+    if not isinstance(paths, list) or not all(isinstance(p, str) and p.endswith("/") and inside(p[:-1]) for p in paths):
+        raise Failed("%sの same_content_paths は、/ で終わる repo からの相対 path の配列にする" % what)
     if "sensitive_check" in data:
-        raise Failed("設定 %s（%s）に sensitive_check があるが、この版は機微情報の検査を持たない" % (CONFIG, where))
+        check = data["sensitive_check"]
+        if not isinstance(check, dict):
+            raise Failed("%sの sensitive_check が object でない" % what)
+        for key in check:
+            if key not in ("patterns", "local_terms"):
+                raise Failed("%sの sensitive_check に知らないキーがある: %s" % (what, key))
+        for key in ("patterns", "local_terms"):
+            if (key in check or key == "patterns") and not inside(check.get(key)):
+                raise Failed("%sの sensitive_check の %s は、repo からの相対 path にする" % (what, key))
     return data
+
+
+def parse_patterns(raw: bytes, path: str, where: str) -> dict:
+    """規則の file を、照合の process に渡す形にする。push の前の別の検査と共有する file なので、知らないキーは見ない。"""
+    what = "規則の file %s（%s）" % (path, where)
+    data = parse_object(raw, what)
+    found = data.get("patterns")
+    if not isinstance(found, list) or not found or not all(
+            isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("regex"), str) for p in found):
+        raise Failed(what + " の patterns は、id と regex を持つ object の、空でない配列にする")
+    rules = {"patterns": [{"id": p["id"], "regex": p["regex"]} for p in found]}
+    for key in ("allow_regex", "path_exclude_regex"):
+        rules[key] = data.get(key, [])
+        if not isinstance(rules[key], list) or not all(isinstance(x, str) for x in rules[key]):
+            raise Failed("%s の %s は文字列の配列にする" % (what, key))
+    for regex in [p["regex"] for p in found] + rules["allow_regex"] + rules["path_exclude_regex"]:
+        try:
+            re.compile(regex)
+        except re.error as e:
+            raise Failed("%s に正規表現として読めない物がある: %s" % (what, e)) from None
+    return rules
+
+
+def parse_terms(raw: bytes, path: str) -> list:
+    path += "（main の作業ツリー）"
+    terms = parse_object(raw, "語の file " + path).get("terms")
+    if not isinstance(terms, list) or not all(isinstance(t, str) and t for t in terms):
+        raise Failed('語の file %s は {"terms": ["語", ...]} の形にする（空の語は置けない）' % path)
+    return terms
+
+
+# ---------------------------------------------------------------- 差分の解釈
+def parse_changes(raw: bytes) -> dict:
+    """git diff-tree --stdin -z --raw --numstat の出力を {commit: [変化]} にする。"""
+    found: dict = {}
+    files: list = []
+    items = iter(raw.split(b"\0"))
+    for item in items:
+        meta = item.split()
+        if item.startswith(b":") and len(meta) == 5:
+            files.append({"path": next(items, b""), "mode": meta[1], "old": text(meta[2]), "blob": text(meta[3]), "kind": text(meta[4]),
+                          "count": None, "added": []})
+        elif item.count(b"\t") >= 2:
+            plus, _, path = item.split(b"\t", 2)
+            for f in files:
+                if f["path"] == path:
+                    f["count"] = -1 if plus == b"-" else int(plus)      # -1 はバイナリ
+        elif SHA_RE.fullmatch(text(item)):
+            files = found.setdefault(text(item), [])
+        elif item:
+            raise Failed("差分を読めない（git diff-tree --raw）")
+    return found
+
+
+def add_lines(changes: dict, patch: bytes) -> None:
+    """git diff-tree --stdin -p --unified=0 の出力の、足した行を changes に入れる。数が 1 つでも合わなければ Failed。"""
+    parts: dict = {sha: [] for sha in changes}
+    at, minus, plus = [], 0, 0
+    for ln in patch.split(b"\n"):
+        hunk = re.match(rb"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@", ln)
+        if minus and ln[:1] == b"-":
+            minus -= 1
+        elif plus and ln[:1] == b"+":
+            plus -= 1
+            at[-1].append(ln[1:])
+        elif hunk and at and not minus and not plus:
+            minus, plus = (1 if g is None else int(g) for g in hunk.groups())
+        elif ln.startswith(b"diff --git "):
+            at.append([])
+        elif text(ln) in parts:
+            at = parts[text(ln)]
+        elif ln[:1] in (b"+", b"-", b"@") and ln[:4] not in (b"+++ ", b"--- "):
+            raise Failed("差分を読めない（行の形）")
+    for sha, files in changes.items():
+        # 種類の変わった file（ふつうの file と symlink）は、消す分と足す分の 2 つに分かれて出る
+        if minus or plus or len(parts[sha]) != len(files) + sum(f["kind"] == "T" for f in files):
+            raise Failed("差分を読めない（file か行の数）")
+        got = iter(parts[sha])
+        for f in files:
+            f["added"] = next(got)
+            if f["kind"] == "T":
+                next(got)
+                f["added"] = None       # 新しい中身の全部を足した行とみなす
+            elif f["kind"] != "D" and (f["count"] or 0) >= 0 and (f["count"] or 0) != len(f["added"]):
+                raise Failed("差分を読めない（足した行の数が --numstat と違う）")
 
 
 # ---------------------------------------------------------------- 比べ
@@ -272,6 +396,7 @@ class Sender:
         self.todo: list = []        # 送る commit（古い順）
         self.dropped: list = []
         self.warnings: list = []
+        self.side = ""              # sensitive_check を読んだ側
 
     # ---- 今の状態
     def refresh(self) -> None:
@@ -311,13 +436,6 @@ class Sender:
             ids = {pid for pid, _ in theirs}
             sent |= {sha for pid, sha in self.patch_ids(mine) if pid in ids}
         return sent
-
-    def in_origin(self, sha: str) -> bool:
-        """sha が origin の履歴に入っているか。確かめられなければ Failed。"""
-        code, _, err = self.git.run("merge-base", "--is-ancestor", sha, self.origin)
-        if code not in (0, 1):
-            raise Failed("git merge-base が失敗した: " + tail(err))
-        return code == 0
 
     def patch_ids(self, patch: bytes) -> list:
         return [tuple(ln.split()) for ln in self.git.line("patch-id", "--verbatim", stdin=patch).splitlines()]
@@ -400,15 +518,22 @@ class Sender:
     # ---- 送る物を決める
     def settings(self) -> dict:
         """設定。キーごとに origin の版を先に見て、無ければ作業ツリーの版を使う。"""
-        found = {}
+        before, self.warnings = self.warnings, []      # 試行の始め。前の試行の注意を残さない
+        parts = {}
         local = self.git.cwd / CONFIG
         if local.is_file():
-            found.update(parse_config(local.read_bytes(), "作業ツリー"))
+            parts["作業ツリー"] = parse_config(local.read_bytes(), "作業ツリー")
         if self.git.line("ls-tree", "--name-only", self.origin, "--", CONFIG):
-            found.update(parse_config(self.git.out("cat-file", "blob", "%s:%s" % (self.origin, CONFIG)), "origin"))
-        if NO_SENSITIVE not in self.warnings:
+            raw = self.git.out("cat-file", "blob", "%s:%s" % (self.origin, CONFIG))
+            parts["origin"] = self.with_fix("origin", parse_config, raw, "origin")
+        found: dict = {}
+        for side, part in parts.items():
+            found.update(part)
+            self.side = side if "sensitive_check" in part else self.side
+        if "sensitive_check" not in found:
             self.warnings.append(NO_SENSITIVE)
-            say("注意: " + NO_SENSITIVE)
+            if NO_SENSITIVE not in before:
+                say("注意: " + NO_SENSITIVE)
         return found
 
     def prepare(self) -> tuple[str, list]:
@@ -417,12 +542,14 @@ class Sender:
         conf = self.settings()
         last = self.todo[-1]
         self.dropped = []
-        if self.ancestors(last) == set(self.todo) and self.git.run("merge-base", "--is-ancestor", self.origin, last)[0] == 0:
+        if self.ancestors(last) == set(self.todo) and self.git.is_ancestor(self.origin, last):
             tip, new = last, list(self.todo)        # 元の sha のまま送れる
         else:
             tip, new = self.replay()
         if new:
             self.check_same_content(conf.get("same_content_paths", []), tip)
+            if "sensitive_check" in conf:
+                self.check_sensitive(conf["sensitive_check"], dict(zip(new, [s for s in self.todo if s not in self.dropped])), tip)
         return tip, new
 
     def replay(self) -> tuple[str, list]:
@@ -523,6 +650,137 @@ class Sender:
         lines.append("origin の上に作り直し、作り直した中身でレビューし直してから送る。\n" + self.rebuild_guide(mine))
         return "\n".join(lines)
 
+    # ---- 機微情報の検査
+    def check_sensitive(self, conf: dict, source: dict, tip: str) -> None:
+        """送る commit（source は {送る sha: 手元の sha}）の足した行・足す path・文を規則に照らし、当たれば止める。"""
+        rules = self.rules(conf)
+        code, out, err = self.git.run("grep", "-a", "-l", "-e", "filter=lfs", tip, "--", ":(top,glob)**/.gitattributes")
+        if code == 0:
+            raise Failed("LFS は扱わないので、この repo ではこの道具を使えない（filter=lfs がある: %s）。送り方は利用者に聞く" % shown(out.split(b"\n")[0].split(b":", 1)[1]))
+        if code != 1:
+            raise Failed("git grep が失敗した: " + tail(err))
+        ask = "".join(s + "\n" for s in source).encode()
+        # 中身の変化の無い commit は diff-tree の出力に出ないが、文は照合する
+        changes = {**{sha: [] for sha in source}, **parse_changes(self.git.out("diff-tree", "--stdin", "-r", "-z", "--raw", "--numstat", "--no-abbrev", *DIFF, stdin=ask))}
+        add_lines(changes, self.git.out("diff-tree", "--stdin", "-r", "-p", "-D", "--unified=0", *DIFF, stdin=ask))
+        passed, read = self.warnings, []
+        for sha, files in changes.items():
+            for f in files:
+                # 新しい中身の無い変化（消す・mode だけ・submodule の参照）は見ない
+                fresh = f["kind"] != "D" and f["mode"] != b"160000" and f["blob"] != f["old"]
+                if fresh and f["blob"] in self.args.accept_unscanned:
+                    passed.append("機微情報の検査で中身を見ずに通した（--accept-unscanned）: %s %s blob %s" % (source[sha], shown(f["path"]), f["blob"]))
+                    fresh = False
+                f["binary"] = fresh and f["count"] == -1
+                f["read"] = fresh and not f["binary"]
+                read += [f] if f["read"] else []
+        self.check_size(read)
+        data = self.contents([*source, *(f["blob"] for f in read)])
+        given = [{"sha": source[sha], "message": data[sha].split(b"\n\n", 1)[1].decode("latin-1"), "files": [
+            {"path": f["path"].decode("latin-1"), "name": shown(f["path"]), "blob": f["blob"], "new": f["kind"] == "A", "binary": f["binary"],
+             "data": data[f["blob"]].decode("latin-1") if f["read"] else None,
+             "added": None if f["added"] is None else [ln.decode("latin-1") for ln in f["added"]]} for f in files]}
+            for sha, files in changes.items()]
+        stop = []
+        for x in self.scan({"rules": rules, "commits": given}, read, data):
+            if x["kind"] == "unreadable" or x["kind"] == "hit" and x["sha"] not in self.args.accept_sensitive:
+                stop.append(x)
+            else:
+                passed.append("機微情報の検査の当たりを通した（%s）: %s %s: %s" % (
+                    "--accept-sensitive" if x["kind"] == "hit" else "path_exclude_regex", x["sha"], x["at"], x["why"]))
+        for line in passed:
+            say("注意: " + line)
+        if stop:
+            raise Failed(self.sensitive_reason(stop))
+
+    def with_fix(self, side: str, read, *args):
+        """設定・規則を読む。origin の版の誤りなら、この道具では送れないので、直し方を理由に足す。"""
+        try:
+            return read(*args)
+        except Failed as e:
+            raise Failed("%s\n%s" % (e, ORIGIN_FIX)) if side == "origin" else e
+
+    def rules(self, conf: dict) -> dict:
+        """規則は設定と同じ側から、語の file（追跡しない物）は main の作業ツリーから読む。"""
+        rules = {**self.with_fix(self.side, self.read_patterns, conf["patterns"]), "terms": []}
+        if "local_terms" in conf:
+            if self.common.name != ".git":
+                raise Failed("local_terms を読む main の作業ツリーが決まらない（git の dir の名前が .git でない: %s）" % self.common)
+            terms = self.common.parent / conf["local_terms"]
+            if terms.exists():
+                rules["terms"] = parse_terms(terms.read_bytes(), conf["local_terms"])
+            else:
+                self.warnings.append("語の file が無いので、語の照合はしていない: " + conf["local_terms"])
+        return rules
+
+    def read_patterns(self, path: str) -> dict:
+        local = self.git.cwd / path
+        if self.side == "origin":
+            code, raw, _ = self.git.run("cat-file", "blob", "%s:%s" % (self.origin, path))
+        else:
+            code, raw = (0, local.read_bytes()) if local.is_file() else (1, b"")
+        if code:
+            raise Failed("規則の file %s が無い（%s）" % (path, self.side))
+        return parse_patterns(raw, path, self.side)
+
+    def contents(self, shas: list) -> dict:
+        """object の中身（byte のまま）。"""
+        shas = list(dict.fromkeys(shas))
+        out, found, at = self.git.out("cat-file", "--batch", stdin="".join(s + "\n" for s in shas).encode()), {}, 0
+        for sha in shas:
+            end = out.index(b"\n", at)
+            size = int(out[at:end].split()[2])
+            found[sha] = out[end + 1:end + 1 + size]
+            at = end + size + 2
+        return found
+
+    def check_size(self, files: list) -> None:
+        """照合する file の大きさ（commit ごとに数えた合計）が上限を超えたら、読まずに止める。"""
+        lines = self.git.line("cat-file", "--batch-check=%(objectname) %(objectsize)",
+                              stdin="".join(f["blob"] + "\n" for f in files).encode()).splitlines()
+        size = {sha: int(n) for sha, n in (ln.split() for ln in lines)}
+        limit = limit_of("SCAN_MB", SCAN_MB)
+        if sum(size[f["blob"]] for f in files) > limit * 1e6:
+            raise Failed("機微情報の検査で読む file の大きさの合計が %g MB を超える。分けて送る。%s" % (
+                limit, self.unscanned_guide(files, lambda f: size[f["blob"]])))
+
+    def unscanned_guide(self, files: list, key) -> str:
+        rows = ["- %s blob %s" % (shown(f["path"]), f["blob"]) for f in sorted(files, key=key, reverse=True)[:5]]
+        return "中身を自分で確かめた file だけは、--accept-unscanned <blob> --accept-reason '<理由>' で通せる。候補:\n" + "\n".join(rows)
+
+    def scan(self, given: dict, files: list, data: dict) -> list:
+        """子の process で照合する（正規表現は途中で止められないので、時間切れは process ごと止める）。"""
+        limit = limit_of("SCAN_SEC", SCAN_SEC)
+        try:
+            code, out, _ = run_bounded([sys.executable, "-I", str(SCANNER)], self.git.cwd, self.git.env, limit,
+                                       json.dumps(given, ensure_ascii=False).encode("utf-8"))
+        except TimeoutError:
+            raise Failed("機微情報の照合が %g 秒で終わらなかった（長い行が原因のことが多いが、候補が原因とは限らない）。%s" % (
+                limit, self.unscanned_guide(files, lambda f: max(map(len, data[f["blob"]].split(b"\n")))))) from None
+        try:
+            got = json.loads(out)
+            if code == 0 and got["seen"] == len(given["commits"]):
+                return got["found"]
+        except (ValueError, KeyError, TypeError):
+            pass
+        # 子の出力は照合した中身を含みうるので、理由に入れない
+        raise Failed("機微情報の照合の process が失敗した（終了コード %d）" % code)
+
+    def sensitive_reason(self, stop: list) -> str:
+        """件数と短い次の一手、当たりの全件、作り直しの手順。"""
+        hits = list(dict.fromkeys(x["sha"] for x in stop if x["kind"] == "hit"))
+        count = sum(x["kind"] == "hit" for x in stop)
+        lines = ["機微情報の検査で止まった（当たり %d 件・照合できない物 %d 件）。直す時は、当たりを消した commit に作り直す"
+                 "（手順は終わり。直しの commit を足しても、元の commit に残る）。" % (count, len(stop) - count)]
+        if hits:
+            lines.append("全部の当たりを読んで誤検出と確かめた時だけ: --accept-sensitive %s --accept-reason '<理由>'" % " ".join(hits))
+        if any(x["blob"] for x in stop):
+            lines.append("照合できない file の中身を確かめた時だけ: --accept-unscanned <blob> --accept-reason '<理由>'")
+        for x in stop:
+            why = x["why"] if x["kind"] == "hit" else "照合できない（%s）" % x["why"] + ("。blob " + x["blob"] if x["blob"] else "")
+            lines.append("- %s %s: %s" % (x["sha"], x["at"], why))
+        return "\n".join(lines) + "\n" + self.rebuild_guide(list(dict.fromkeys(x["sha"] for x in stop)))
+
     # ---- 送る
     def report_range(self) -> None:
         """送り済みの名指しと、送らない commit を出す。"""
@@ -544,7 +802,7 @@ class Sender:
                 raise Failed("残りの時間が 1 回分（%d 分）に足りない（全体の上限 %g 分）。%s" % (ONE_TRY_SEC // 60, limit, moved))
             try:
                 self.refresh()
-                arrived = bool(refused and self.todo) and self.in_origin(tip)       # 省いた物は、届いた後も todo に残る
+                arrived = bool(refused and self.todo) and self.git.is_ancestor(tip, self.origin)       # 省いた物は、届いた後も todo に残る
             except Failed as e:
                 raise Failed("%s\n届いたかを確かめられない: %s" % (refused, e) if refused else str(e)) from None
             if tries == 0:
@@ -608,10 +866,14 @@ def write_result(path: Path, data: dict) -> None:
 
 def result(sender: Sender, status: str, pushed: list, reason: str, before: list) -> dict:
     """結果の記録。before は前の記録で省いた sha（まだ origin に無い物を引き継ぐ）。"""
+    args, reason = sender.args, mask(reason)
+    if len(reason) > REASON_MAX:
+        reason = reason[:REASON_MAX - len(MORE)] + MORE
     keep = [s for s in before if s in sender.parents] if sender.origin else before
     return {"status": status, "candidates": sender.todo, "pushed_shas": pushed,
-            "dropped_shas": list(dict.fromkeys(keep + sender.dropped)), "origin_sha": sender.origin, "reason": mask(reason)[:REASON_MAX],
-            "warnings": sender.warnings, "accepted": {"unscanned": [], "sensitive": [], "reason": ""}, "finished_at": now()}
+            "dropped_shas": list(dict.fromkeys(keep + sender.dropped)), "origin_sha": sender.origin, "reason": reason,
+            "warnings": sender.warnings, "finished_at": now(),
+            "accepted": {"unscanned": args.accept_unscanned, "sensitive": args.accept_sensitive, "reason": args.accept_reason}}
 
 
 def write_log(common: Path, session: str) -> str:
@@ -640,6 +902,12 @@ def count(value: str) -> int:
     return n
 
 
+def full_sha(value: str) -> str:
+    if not SHA_RE.fullmatch(value):
+        raise argparse.ArgumentTypeError("sha は省略なしの形で書く: " + value)
+    return value
+
+
 def parse_args(argv: list) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="名指しした未 push commit だけを origin の既定の branch へ送る", allow_abbrev=False)
     p.add_argument("--from", dest="src", required=True, metavar="PATH", help="送る commit のある作業ツリー（絶対パス）")
@@ -649,7 +917,15 @@ def parse_args(argv: list) -> argparse.Namespace:
     p.add_argument("--wait-minutes", type=number(0), default=45, help="順番待ちの上限（既定 45）")
     p.add_argument("--deadline-minutes", type=number(0, True), default=140, help="全体の上限（既定 140）")
     p.add_argument("--dry-run", action="store_true", help="送る直前まで行い、見込みを出す")
-    return p.parse_args(argv)
+    p.add_argument("--accept-sensitive", nargs="+", action="extend", default=[], type=full_sha, metavar="SHA",
+                   help="機微情報の検査の当たりを、誤検出と確かめて通す commit")
+    p.add_argument("--accept-unscanned", nargs="+", action="extend", default=[], type=full_sha, metavar="BLOB",
+                   help="照合できない・終わらない file の blob を、中身を確かめて通す")
+    p.add_argument("--accept-reason", default="", metavar="TEXT", help="上の 2 つを付ける理由（付ける時は必須）")
+    args = p.parse_args(argv)
+    if (args.accept_sensitive or args.accept_unscanned) and not args.accept_reason.strip():
+        p.error("--accept-reason に理由を書く")
+    return args
 
 
 def open_sender(args: argparse.Namespace, started: float) -> Sender:
@@ -687,7 +963,7 @@ def open_sender(args: argparse.Namespace, started: float) -> Sender:
         full = text(out).strip()
         if code:
             raise Usage("--sha の %s は commit でない" % s)
-        if git.run("merge-base", "--is-ancestor", full, head)[0]:
+        if not git.is_ancestor(full, head):
             raise Usage("--sha の %s は、--from の HEAD から辿れる commit でない" % s)
         names.append(full)
     return Sender(git, Path(common).resolve(), branch, head, list(dict.fromkeys(names)), args, started)
@@ -721,7 +997,7 @@ def run(args: argparse.Namespace, session: str, started: float, state: dict) -> 
     lock.acquire(session, args.wait_minutes)
     try:
         before = read_dropped(path)
-        status, pushed = "failed", []
+        status, pushed, reason = "failed", [], ""
         try:
             raise_if("after_lock")
             status, pushed, reason = attempt(sender)
@@ -729,8 +1005,9 @@ def run(args: argparse.Namespace, session: str, started: float, state: dict) -> 
             tell(reason)
             write_result(path, result(sender, status, pushed, reason, before))
         except Exception as e:
+            said = "想定外の例外: " + type(e).__name__ + ("\n" + reason if reason else "")
             try:
-                write_result(path, result(sender, status, pushed, "想定外の例外: " + type(e).__name__, before))
+                write_result(path, result(sender, status, pushed, said, before))
             except Exception:  # noqa: BLE001 — 記録も書けない時は、前の記録を残して log だけにする
                 pass
             raise

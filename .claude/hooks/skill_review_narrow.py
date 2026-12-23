@@ -30,7 +30,8 @@ TOOL_RUN = re.compile(
     r"(?:^|[\s;&|(`\"'/\\])(?:python[\d.]*|py)(?:\.exe)?[\"']?(?:\s+(?:-X\s+\S+|-[A-Zabd-ln-z]\S*))*\s+[\"']?[^\s;&|]*(?<![\w-])push_own_commits\.py"
     r"|(?:^|[;&|(\n])\s*[\"']?[^\s;&|\"'=]*(?<![\w-])push_own_commits\.py", re.IGNORECASE)
 PYTHON_WORD = re.compile(r"(?:.*[/\\])?(?:python[\d.]*|py)(?:\.exe)?", re.IGNORECASE)
-TOOL_VALUES = ("--from", "--session", "--max-attempts", "--wait-minutes", "--deadline-minutes")
+TOOL_VALUES = ("--from", "--session", "--max-attempts", "--wait-minutes", "--deadline-minutes", "--accept-reason")
+TOOL_LISTS = ("--sha", "--accept-sensitive", "--accept-unscanned")      # 値を 1 つ以上とる
 TOOL_GUIDE = ("送る道具は、Bash のツールで単独に、--from に絶対パスを単一引用符で書いて呼ぶ: "
               "python '<道具の絶対パス>' --from '<作業ツリーの絶対パス。Windows は C:/ から>' --sha <sha>")
 
@@ -308,15 +309,15 @@ def tool_args(command):
             i += 2 if w[i] == "-X" else 1
     if i >= len(w) or not TOOL_WORD.search(w[i]) or not w[i].lower().endswith(TOOL):
         return None, "道具の単独の呼び出しでない"
-    src, shas, i = [], [], i + 1
+    src, lists, i = [], {key: [] for key in TOOL_LISTS}, i + 1
     while i < len(w):
         key, eq, value = w[i].partition("=")
         i += 1
-        if key == "--sha":
+        if key in lists:
             if eq:
-                shas.append(value)
+                lists[key].append(value)
             while i < len(w) and not w[i].startswith("-"):
-                shas.append(w[i])
+                lists[key].append(w[i])
                 i += 1
         elif key in TOOL_VALUES:
             if not eq:
@@ -330,7 +331,7 @@ def tool_args(command):
             return None, "知らない引数がある"
     if len(src) != 1:
         return None, "--from がちょうど 1 つでない"
-    return (src[0], shas), None
+    return (src[0], lists["--sha"]), None
 
 
 def tool_place(event, root, deadline):

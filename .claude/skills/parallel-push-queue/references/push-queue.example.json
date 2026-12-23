@@ -1,1 +1,1 @@
-{"same_content_paths": [".claude/skills/"]}
+{"same_content_paths": [".claude/skills/"], "sensitive_check": {"patterns": ".claude/sensitive-patterns.json", "local_terms": ".claude/sensitive-terms.local.json"}}

@@ -29,6 +29,7 @@ CFG = ".claude/push-queue.json"
 SKILL = ".claude/skills/foo/SKILL.md"
 SHARED = ".claude/skills/_shared/x.json"
 SENT = "送り済み"
+NONE = {"unscanned": [], "sensitive": [], "reason": ""}
 ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PUSH_QUEUE_", "CLAUDE_CODE_SESSION"))}
 ENV.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
 
@@ -51,7 +52,7 @@ def git(cwd, *args, ok=True, stdin=None, env=None):
 
 def stream(files, parent, ref="refs/heads/main", merge=None, msg="m"):
     """1 つの commit を作る fast-import の入力。files の値は 文字列・bytes・(mode, 中身)・None（消す）。"""
-    body = msg.encode()
+    body = msg if isinstance(msg, bytes) else msg.encode()
     out = [b"commit %s\nmark :1\nauthor %s\ncommitter %s\ndata %d\n%s\n" % (ref.encode(), WHO.encode(), WHO.encode(), len(body), body)]
     if parent:
         out.append(b"from %s\n" % parent.encode())
@@ -63,7 +64,10 @@ def stream(files, parent, ref="refs/heads/main", merge=None, msg="m"):
             continue
         mode, data = v if isinstance(v, tuple) else ("100644", v)
         data = data.encode() if isinstance(data, str) else data
-        out.append(b"M %s inline %s\ndata %d\n%s\n" % (mode.encode(), path.encode(), len(data), data))
+        if mode == "160000":        # submodule の参照。中身は commit の sha
+            out.append(b"M 160000 %s %s\n" % (data, path.encode()))
+            continue
+        out.append(b"M %s inline %s\ndata %d\n%s\n" % (mode.encode(), path.encode("utf-8", "surrogateescape"), len(data), data))
     return b"".join(out)
 
 
@@ -90,6 +94,7 @@ def expire_after(mark, limit):
 
 class Base(unittest.TestCase):
     maxDiff = None
+    accepted = NONE         # 結果の記録に入るはずの名指し
 
     @classmethod
     def setUpClass(cls):
@@ -133,9 +138,9 @@ class Base(unittest.TestCase):
         git(self.r, "fetch", "-q", "origin")
         git(self.r, "update-ref", "refs/heads/main", "refs/remotes/origin/main")
 
-    def config(self, data):
-        p = self.r / CFG
-        p.parent.mkdir(exist_ok=True)
+    def config(self, data, root=None):
+        p = (root or self.r) / CFG
+        p.parent.mkdir(exist_ok=True, parents=True)
         p.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
 
     def pre_push(self, *streams, then=""):
@@ -165,6 +170,14 @@ class Base(unittest.TestCase):
     def send(self, *shas, extra=(), src=None, env=None):
         return self.run_tool("--from", (src or self.r).as_posix(), "--session", SID, "--sha", *shas, *extra, env=env)
 
+    def send_patched(self, change, *shas):
+        """別の process で道具を読み込み（名前は m）、change で一部を差し替えてから送る。"""
+        code = ("import sys\nsys.path.insert(0, sys.argv[1])\nimport push_own_commits as m\n%s\nsys.exit(m.main(sys.argv[2:]))" % change)
+        p = subprocess.run([sys.executable, "-c", code, str(TOOL.parent), "--from", self.r.as_posix(), "--session", SID, "--sha", *shas],
+                           capture_output=True, env=ENV, cwd=str(self.tmp), timeout=300)
+        p.out, p.err, self.stamp = p.stdout.decode("utf-8"), p.stderr.decode("utf-8"), None
+        return p
+
     # ---- 見る
     def origin(self):
         return git(self.o, "rev-parse", "main")
@@ -183,7 +196,7 @@ class Base(unittest.TestCase):
         r = json.loads(self.result_file.read_text(encoding="utf-8"))
         self.assertEqual(sorted(r), ["accepted", "candidates", "dropped_shas", "finished_at", "origin_sha", "pushed_shas", "reason",
                                      "status", "warnings"])
-        self.assertEqual(r["accepted"], {"unscanned": [], "sensitive": [], "reason": ""})
+        self.assertEqual(r["accepted"], self.accepted)
         self.assertRegex(r["finished_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.assertLessEqual(len(r["reason"]), 2000)
         return r
@@ -746,22 +759,535 @@ class Config(Base):
         self.config({})
         self.assertPushed(self.send(a), a)
 
-    def test_config_schema_error_precedes_unsupported_in_order1(self):
-        a = self.commit({"F": text(l1="a")})
-        self.config({"sensitive_check": {}, "zzz": 1})
-        self.assertNotIn("機微情報の検査を持たない", self.assertFailed(self.send(a), "zzz"))
-        self.config({"sensitive_check": 5})
-        self.assertFailed(self.send(a), "この版は機微情報の検査を持たない")
-
-    def test_sensitive_check_unsupported_in_order1(self):
-        self.both_sides({"sensitive_check": {"patterns": "p.json"}}, "この版は機微情報の検査を持たない")
-
     def test_warns_when_sensitive_check_absent(self):
         a = self.commit({"F": text(l1="a")})
         p = self.send(a)
         r = self.assertPushed(p, a)
         self.assertEqual(r["warnings"], ["機微情報の検査は掛けていない（設定に sensitive_check が無い）"])
         self.assertIn(r["warnings"][0], p.out)
+
+
+IP, WORD = "192.0.2.3", "みほん商事"          # 文書用の IP と、架空の語
+RULES = {"_meta": {"purpose": "見本"},
+         "patterns": [{"id": "IPV4", "regex": r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "reason": "見本"},
+                      {"id": "MAIL", "regex": r"[\w.+-]+@example\.com"}],
+         "allow_regex": [r"^127\."], "path_exclude_regex": [r"^rules/"]}
+CHECK = {"sensitive_check": {"patterns": "rules/p.json", "local_terms": "rules/terms.local.json"}}
+UNSEEN = "中身を見ずに通した"
+
+
+class Sensitive(Base):
+    """機微情報の検査。"""
+
+    def setUp(self):
+        super().setUp()
+        git(self.r, "config", "core.protectNTFS", "false")      # \ を含む path の commit を作るため
+        self.config(CHECK)
+        self.rules()
+        self.terms({"terms": [WORD, "AcmeCo"]})
+
+    def rules(self, data=RULES, root=None):
+        p = (root or self.r) / "rules" / "p.json"
+        p.parent.mkdir(exist_ok=True)
+        p.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+
+    def terms(self, data):
+        (self.r / "rules" / "terms.local.json").write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def blob(self, path, rev="HEAD"):
+        return git(self.r, "rev-parse", "%s:%s" % (rev, path))
+
+    def scan(self, files, *needles, msg="m", extra=(), env=None):
+        """origin の先頭の上に 1 つの commit を作って送る。needles があれば、それを全部含む理由で止まる。無ければ送れる。"""
+        self.sync()
+        a, tip = self.commit(files, msg=msg), self.origin()
+        p = self.send(a, extra=extra, env=env)
+        self.said = p.out
+        if needles:
+            return self.assertFailed(p, *needles, tip=tip)
+        return self.assertPushed(p, a)
+
+    # ---- 当たり
+    def test_sensitive_hit_fails(self):
+        reason = self.scan({"a.txt": "x %s\n" % IP, "b.txt": "x ACMEco\n", "ok.txt": "ふつう\n"}, "a.txt: IPV4", "b.txt: LOCAL_TERM",
+                           "--accept-sensitive", "git worktree add --detach")
+        self.assertIn(git(self.r, "rev-parse", "main"), reason)
+        for word in (IP, "ACME", "ok.txt"):
+            self.assertNotIn(word, reason)
+        (self.r / "rules" / "terms.local.json").unlink()
+        self.scan({"a.txt": "127.0.0.1\n", "b.txt": "x ACMEco\n"})
+
+    def test_sensitive_allow_per_match(self):
+        self.scan({"a.txt": "127.0.0.1 と %s\n" % IP}, "a.txt: IPV4")
+        self.scan({"a.txt": "127.0.0.1 と 127.0.0.2\n"})
+
+    def test_sensitive_hits_all_listed(self):
+        a = self.commit({"a%02d.txt" % i: IP + "\n" for i in range(15)} | {"z.bin": b"\0"})
+        b = self.commit({"b%02d.txt" % i: "x %s\n" % WORD for i in range(15)})
+        p = self.send(a, b)
+        reason = self.assertFailed(p, a, "a00.txt: IPV4", "当たり 30 件", "照合できない物 1 件")
+        self.assertEqual((len(reason), reason[-1:]), (2000, "）"))
+        self.assertIn("続きは標準エラー", reason)
+        lines = [ln for ln in p.err.splitlines() if ln.startswith("- ")]
+        self.assertEqual(lines, ["- %s a%02d.txt: IPV4" % (a, i) for i in range(15)]
+                         + ["- %s z.bin: 照合できない（バイナリ）。blob %s" % (a, self.blob("z.bin"))] + ["- %s b%02d.txt: LOCAL_TERM" % (b, i) for i in range(15)])
+        self.assertNotIn(WORD, p.err + p.out + self.result()["reason"])
+
+    def test_only_new_text_is_scanned(self):
+        """新しい文字を足さない変化では止まらない。"""
+        old = {WORD + ".md": "x\n", "a.txt": "%s\n%s\n" % (IP, text()), "gone.txt": WORD + "\n", "b.bin": b"\0", "x.sh": WORD + "\n"}
+        self.advance(old)
+        self.scan({"a.txt": "%s\n%s\n" % (IP, text(l1="別の行")), WORD + ".md": "y\n"})
+        self.scan({"a.txt": text(), "gone.txt": None, "b.bin": None, "x.sh": ("100755", old["x.sh"])})
+        for n in "12":
+            self.scan({"sub": ("160000", n * 40)})
+
+    def test_literal_matches_in_each_place(self):
+        self.scan({"a.txt": "x\n+++ %s\n" % WORD, "%s.md" % WORD: "x\n"}, "a.txt: LOCAL_TERM", "%s.md の名前: LOCAL_TERM" % WORD,
+                  "commit メッセージ: LOCAL_TERM", msg="題\n\n%s\n" % WORD)
+
+    def test_unicode_escape_matches(self):
+        self.terms({"terms": [WORD, "\U0001f363屋"]})
+        esc = lambda s: json.dumps(s)[1:-1]  # noqa: E731
+        self.scan({"a.txt": esc(WORD) + "\n", "b.txt": esc("\U0001f363屋") + "\n"},
+                  "a.txt: LOCAL_TERM", "b.txt: LOCAL_TERM", "commit メッセージ: LOCAL_TERM", msg="題 " + esc(WORD))
+        # \ を含む path は fast-import が拒む OS があるので、git mktree で作る
+        blob = self.blob("F")
+        tree = git(self.r, "mktree", "-z", stdin=("100644 blob %s\t%s.md\0" % (blob, esc(WORD))).encode())
+        a = git(self.r, "commit-tree", tree, "-p", "origin/main", "-m", "m", env={**ENV, "GIT_AUTHOR_DATE": "1700000000 +0000"})
+        git(self.r, "update-ref", "refs/heads/main", a)
+        self.assertFailed(self.send(a), ".md の名前: LOCAL_TERM")
+
+    def test_json_escape_boundary_matches(self):
+        self.scan({"a.txt": '"server\\n%s"\n' % IP, "b.txt": '"x\\t%s"\n' % IP}, "a.txt: IPV4", "b.txt: IPV4")
+        self.rules({"patterns": [{"id": "UNC", "regex": r"\\\\[a-z]+\\[a-z]+"}, {"id": "Q", "regex": 'q"/z'}, {"id": "GAP", "regex": "u v w x"}]})
+        self.scan({"u": '"\\\\\\\\srv\\\\share"\n', "q": 'q\\"\\/z\n', "gg": "u\\bv\\fw\\u0007x\n", "s": "u\\ud800v w x\n"},
+                  "u: UNC", "q: Q", "gg: GAP", "s: GAP")
+        self.rules()
+        self.terms({"terms": ["a\nb"]})
+        self.scan({"a.txt": '"a\\nb"\n'}, "a.txt: LOCAL_TERM")
+        self.scan({"b.txt": "a\\\\\\\\\\\\\\\\nb\n"})                  # 左から解くので、\\ は \ になり改行にならない
+
+    def test_json_escape_nested_matches(self):
+        files = {}
+        for n in range(2, 6):
+            word, ip = WORD, "server\n" + IP
+            for _ in range(n):
+                word, ip = json.dumps(word), json.dumps(ip)
+            files["w%d" % n], files["i%d" % n] = word + "\n", ip + "\n"
+        reason = self.scan(files, "w2: LOCAL_TERM", "w3: LOCAL_TERM", "i2: IPV4", "i3: IPV4")
+        self.assertNotRegex(reason, r"[wi][45]: ")
+        self.scan({k: v for k, v in files.items() if k[1] in "45"})     # 限界（R-2）
+
+    def test_known_limit_rewording_passes(self):
+        import base64
+        self.scan({"a.txt": base64.b64encode(WORD.encode()).decode() + "\n", "b.txt": "みほん\n商事 みほん 商事\n", "c.txt": "192.0. 2.3\n"})
+
+    def test_utf7_hz_decoded_and_matched(self):
+        body = "一行目、「%s」: a+b\n%s\n次は%s。\n" % (WORD, WORD, WORD)
+        self.scan({"u7": body.encode("utf-7"), "hz": body.encode("hz"), "j7": json.dumps(WORD.encode("utf-7").decode()) + "\n"},
+                  "u7: LOCAL_TERM", "hz: LOCAL_TERM", "j7: LOCAL_TERM")
+        in7 = WORD.encode("utf-7").decode()
+        self.scan({in7 + ".md": "x\n", WORD.encode("hz").decode() + ".txt": "x\n"}, in7 + ".md の名前: LOCAL_TERM", ".txt の名前: LOCAL_TERM",
+                  "commit メッセージ: LOCAL_TERM", msg="題\n\n" + in7)
+        self.scan({"ok": "a + b\n+\n+-\n+abcd1234\n@@ -1 +1 @@\n+++ b/x\n~{ ~} C++\n+/+/+\n"})
+
+    def test_utf7_plus_before_word(self):
+        self.scan({"p%d" % i: (s % WORD).encode("utf-7") + b"\n" for i, s in enumerate(("C++%s", "a+%s", "TEL+81%s", "+%s", "+-%s"))},
+                  *("p%d: LOCAL_TERM" % i for i in range(5)))
+
+    def test_nested_spellings_matched(self):
+        self.scan({"a": json.dumps("x\n" + IP).encode("utf-7") + b"\n", "b": json.dumps(WORD).encode("utf-7") + b"\n",
+                   "c": json.dumps((WORD + "。").encode("utf-7").decode()) + "\n"}, "a: IPV4", "b: LOCAL_TERM", "c: LOCAL_TERM")
+
+    def test_symlink_target_and_type_change_scanned(self):
+        self.scan({"new": ("120000", "/x/" + WORD), "F": ("120000", IP)}, "new: LOCAL_TERM", "F: IPV4")
+        self.scan({"new": ("120000", "G"), "F": ("120000", "G")})
+
+    def test_line_ends_and_bom_match(self):
+        """利用者全体の gate と同じ所で行に分ける。"""
+        self.rules({"patterns": [{"id": "END", "regex": r"KEY-\d+$"}, {"id": "TOP", "regex": "^PASS="}]})
+        self.scan({"crlf": "a KEY-1\r\nb\r\n", "cr": "a KEY-1\rb", "bom": "\ufeffPASS=1\n", "crtop": "a\rPASS=1\r"},
+                  "crlf: END", "cr: END", "bom: TOP", "crtop: TOP", "commit メッセージ: END", msg="題\r\n\r\na KEY-1\r\nb")
+        self.scan({"ok": "KEY-1 b\r\na PASS=1\r\n"})
+
+    # ---- 照合できない形
+    def test_sensitive_binary_and_message_and_path(self):
+        bins = {"a.png": b"\x89PNG\r\n\x1a\n\0\0", "b.zip": b"PK\x03\x04\0\0", "c.txt": "x".encode("utf-16")}
+        reason = self.scan(bins, "--accept-unscanned", *("%s: 照合できない" % p for p in bins))
+        shas = [self.blob(p) for p in bins]
+        for s in shas:
+            self.assertIn(s, reason)
+        self.accepted = {"unscanned": ["1" * 40], "sensitive": [], "reason": "見た"}
+        self.scan(bins, "a.png: 照合できない", extra=("--accept-unscanned", "1" * 40, "--accept-reason", "見た"))
+        self.accepted = {"unscanned": shas, "sensitive": [], "reason": "見た"}
+        r = self.scan(bins, extra=("--accept-unscanned", *shas, "--accept-reason", "見た"))
+        self.assertEqual(sum(UNSEEN in w for w in r["warnings"]), 3)
+        self.accepted = NONE
+        self.scan({"ok": "x\n"}, "commit メッセージ: IPV4", msg="題\n\n" + IP)
+        self.scan({IP + ".txt": "x\n"}, "%s.txt の名前: IPV4" % IP)
+        self.sync()
+        a, b, tip = self.commit({"t": IP + "\n"}), self.commit({"t": "x\n"}), self.origin()
+        self.assertNotIn(b, self.assertFailed(self.send(a, b), a, "t: IPV4", tip=tip).split("作り直しの手順")[0])
+        self.scan({"ok": "author@example.com でない\n"}, "ok: MAIL")
+        self.scan({"ok": "作者の mail は見ない\n"})
+
+    def test_non_utf8_text_fails(self):
+        files = {"cp932": WORD.encode("cp932") + b"\n", "euc": WORD.encode("euc-jp") + b"\n", "latin": "é\n".encode("latin-1")}
+        self.scan(files, *("%s: 照合できない（UTF-8 で読めない）" % p for p in files), "blob ")
+        shas = [self.blob(p) for p in files]
+        self.accepted = {"unscanned": shas, "sensitive": [], "reason": "x"}
+        self.scan(files, extra=("--accept-unscanned", *shas, "--accept-reason", "x"))
+
+    def test_seven_bit_encodings_fail(self):
+        files = {"iso": WORD.encode("iso-2022-jp") + b"\n", "rtf": "{\\rtf1 x}\n", "pdf": "%PDF-1.4\n", "bom": "\ufeff\n%PDF-1.4\n", "ps": "%!PS\n",
+                 "mime": "a\nContent-Transfer-Encoding: base64\n\nAAAA\n"}
+        self.scan(files, "iso: 照合できない（制御文字", *("%s: 照合できない（別の形式の印" % p for p in ("rtf", "pdf", "bom", "ps", "mime")))
+        shas = [self.blob(p) for p in files]
+        self.accepted = {"unscanned": shas, "sensitive": [], "reason": "x"}
+        self.scan(files, extra=("--accept-unscanned", *shas, "--accept-reason", "x"))
+
+    def test_mime_header_variants(self):
+        head = "Content-Transfer-Encoding: "
+        self.scan({"a": "  " + head + "base64\n", "b": head.lower() + "BASE64\n", "c": head + "Quoted-Printable; x=y\r\n"},
+                  *("%s: 照合できない（別の形式の印" % p for p in "abc"))
+        self.scan({"ok": "文の中の %sbase64 は通す\n%s7bit\n" % (head, head)})
+
+    def test_non_utf8_path_or_message_fails(self):
+        self.scan({"é.txt".encode("latin-1").decode("utf-8", "surrogateescape"): "x\n"}, "の名前: 照合できない（UTF-8 で読めない）")
+        self.scan({"ok": "x\n"}, "commit メッセージ: 照合できない（UTF-8 で読めない）", msg=WORD.encode("cp932"))
+        # encoding の header があると、git show は UTF-8 に直して返す。見るのは実際に送る byte
+        self.sync()
+        a = git(self.r, "-c", "i18n.commitEncoding=cp932", "commit-tree", "main^{tree}", "-p", "main", "-F", "-", stdin="ふつうの題".encode("cp932"))
+        git(self.r, "update-ref", "refs/heads/main", a)
+        self.assertFailed(self.send(a), "commit メッセージ: 照合できない（UTF-8 で読めない）")
+
+    def test_control_char_in_path_or_message_fails(self):
+        self.scan({"ok": "a\tb\fc\r\n"}, msg="題\n\n\ta\fb\r\nc")           # 通すのは、この 4 文字だけ
+        bad = [*range(1, 9), 0x0b, *range(0x0e, 0x20), 0x7f]
+        for some in (bad[:9], bad[9:18], bad[18:]):                 # 記録の理由は 2,000 文字で切れるので、分けて見る
+            self.scan({"c%02x" % c: "a%cb\n" % c for c in some}, *("c%02x: 照合できない（制御文字" % c for c in some))
+        self.scan({'"a\\nb"': "x\n"}, "a?b の名前: 照合できない（制御文字")
+        self.scan({"ok": "x\n"}, "commit メッセージ: 照合できない（制御文字", msg="題 \x1b[0m")
+
+    def test_lfs_pointer_fails(self):
+        self.scan({"sub/.gitattributes": "*.bin filter=lfs diff=lfs\n"}, "LFS")
+        self.scan({"ok": "x\n", ".gitattributes": "*.txt text\n"})
+        self.advance({"sub/.gitattributes": "*.bin filter=lfs\n"})
+        self.scan({"ok": "y\n"}, "sub/.gitattributes")                      # 前から origin にある指定でも止まる
+
+    def test_lfs_pointer_by_blob(self):
+        self.scan({"a.bin": "version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize 1\n" % ("0" * 64)}, "a.bin", "LFS")
+
+    def test_unknown_form_fails(self):
+        for change in ("out.replace(b'@@ -0,0 +1 @@', b'@@ x @@')", "out.replace(b'diff --git ', b'diff ')", "out + b'+x\\n'"):
+            with self.subTest(change=change):
+                a = self.commit({"n%d" % len(change): "x\n"})
+                p = self.send_patched("run = m.Git.run\ndef f(self, *a, **k):\n    code, out, err = run(self, *a, **k)\n"
+                                      "    return code, (%s if '--unified=0' in a else out), err\nm.Git.run = f" % change, a)
+                self.assertFailed(p, "差分を読めない")
+
+    # ---- 規則と設定の読み方
+    def test_path_exclude_scope(self):
+        r = self.scan({"rules/a.txt": IP + "\n"})
+        self.assertEqual([w for w in r["warnings"] if "rules/a.txt" in w and "IPV4" in w and IP not in w], r["warnings"])
+        self.assertEqual(len(r["warnings"]), 1)
+        self.assertIn(r["warnings"][0], self.said)
+        self.scan({"rules/b.txt": WORD + "\n", "rules/c.bin": b"\0", "rules/d.txt": WORD.encode("cp932"), "rules/%s.txt" % IP: "x\n"},
+                  "rules/b.txt: LOCAL_TERM", "rules/c.bin: 照合できない", "rules/d.txt: 照合できない", "rules/%s.txt の名前: IPV4" % IP)
+
+    def test_no_warning_when_sensitive_check_present(self):
+        self.assertEqual(self.scan({"ok": "x\n"})["warnings"], [])
+
+    def test_config_schema_sensitive_check_strict(self):
+        a = self.commit({"F": text(l1="a")})
+        for data, key in ((5, "sensitive_check"), ({}, "patterns"), ({"local_terms": "x"}, "patterns"), ({"patterns": 1}, "patterns"),
+                          ({"patterns": "../p.json"}, "patterns"), ({"patterns": "/p.json"}, "patterns"), ({"patterns": "C:/p.json"}, "patterns"),
+                          ({"patterns": "rules/p.json", "local_terms": ["x"]}, "local_terms"),
+                          ({"patterns": "rules/p.json", "local_terms": "../t.json"}, "local_terms"), ({"patterns": "rules/p.json", "zzz": 1}, "zzz")):
+            with self.subTest(data=data):
+                self.config({"sensitive_check": data})
+                self.assertNotIn("検査を持たない", self.assertFailed(self.send(a), key))
+
+    def test_missing_local_terms_warned(self):
+        (self.r / "rules" / "terms.local.json").unlink()
+        warned = self.scan({"a": WORD + "\n"})["warnings"]
+        self.assertEqual(len(warned), 1, "語の file が無いことを知らせていない")
+        said = warned[0]
+        self.assertRegex(said, "語の照合はしていない.*rules/terms.local.json")
+        self.assertIn(said, self.said)
+
+    def test_broken_config_names_side(self):
+        fix = "git push origin HEAD:"
+        for data in ("{", {"patterns": [{"id": "X", "regex": "("}]}, None):         # 作業ツリーの規則の file。None は無い
+            with self.subTest(data=data, side="作業ツリー"):
+                self.rules(data or "")
+                if data is None:
+                    (self.r / "rules" / "p.json").unlink()
+                self.sync()
+                a = self.commit({"F": text(l1="a")})
+                self.assertNotIn(fix, self.assertFailed(self.send(a), "rules/p.json", "作業ツリー"))
+        good, bad = json.dumps(CHECK), json.dumps({"sensitive_check": {"zzz": 1}})
+        for files in ({CFG: good}, {CFG: good, "rules/p.json": "{"}, {CFG: bad}):
+            with self.subTest(files=files, side="origin"):
+                up = self.advance(files)
+                self.sync()
+                a = self.commit({"F": text(l1="a")})
+                self.assertFailed(self.send(a), "origin", fix, tip=up)
+
+    def broken(self, *needles):
+        self.sync()
+        a = self.commit({"F": text(l1="a")})
+        self.assertNotIn("検査を持たない", self.assertFailed(self.send(a), *needles))
+
+    def test_sensitive_config_broken_fails(self):
+        for data in ("{", {**RULES, "patterns": [{"id": "X", "regex": "("}]}):
+            self.rules(data)
+            self.broken("rules/p.json")
+        (self.r / "rules" / "p.json").unlink()
+        self.broken("rules/p.json")
+        self.rules()
+        self.terms("{")
+        self.broken("rules/terms.local.json", "main の作業ツリー")
+
+    def test_patterns_file_shape(self):
+        for data in ({}, [], {"patterns": []}, {"patterns": [{"id": "X"}]}, {"patterns": [{"id": 1, "regex": "x"}]},
+                     {**RULES, "allow_regex": "x"}, {**RULES, "path_exclude_regex": [1]}):
+            with self.subTest(data=data):
+                self.rules(data)
+                self.broken("rules/p.json")
+        self.rules({"patterns": RULES["patterns"], "zzz": 1})
+        self.scan({"ok": "x\n"})
+
+    def test_local_terms_shape(self):
+        for data in ([WORD], {}, {"terms": WORD}, {"terms": [1]}, {"terms": [""]}):
+            with self.subTest(data=data):
+                self.terms(data)
+                self.broken("rules/terms.local.json")
+        self.terms({"terms": ["ふつう"]})
+        self.scan({"a": "ふつう\n"}, "a: LOCAL_TERM")
+
+    def test_sensitive_config_from_origin_when_worktree_lacks(self):
+        self.config({})
+        up = self.advance({CFG: json.dumps(CHECK), "rules/p.json": json.dumps(RULES)})
+        a = self.commit({"a": IP + "\n"})
+        self.assertFailed(self.send(a), "a: IPV4", tip=up)
+
+    def test_sensitive_origin_preferred_when_both(self):
+        self.rules({"patterns": [{"id": "HERE", "regex": "zzz"}]})
+        up = self.advance({CFG: json.dumps(CHECK), "rules/p.json": json.dumps(RULES)})
+        a = self.commit({"a": IP + " zzz\n"})
+        self.assertNotIn("HERE", self.assertFailed(self.send(a), "a: IPV4", tip=up))
+
+    def worktree(self, place):
+        git(self.r, "worktree", "add", "-q", "--detach", place.as_posix(), "main")
+        self.config(CHECK, root=place)
+        self.rules(root=place)
+        return place
+
+    def from_worktree(self, place):
+        """語の file は main の作業ツリーにだけある。"""
+        a = self.commit({"a": IP + "\n", "b": WORD + "\n"})
+        self.assertFailed(self.send(a, src=self.worktree(place)), "a: IPV4", "b: LOCAL_TERM")
+
+    def test_sensitive_check_from_linked_worktree(self):
+        self.from_worktree(self.r / ".tmp" / "wt")
+
+    def test_sensitive_check_from_outside_repo_worktree(self):
+        self.from_worktree(self.tmp / "out")
+
+    def test_sensitive_local_terms_from_main_in_linked_worktree(self):
+        place = self.worktree(self.r / ".tmp" / "wt")
+        (place / "rules" / "terms.local.json").write_text('{"terms": ["zzz"]}', encoding="utf-8")
+        a = self.commit({"a": "zzz\n", "b": WORD + "\n"})
+        git(place, "checkout", "-q", "--detach", "main")
+        self.assertNotIn("a: ", self.assertFailed(self.send(a, src=place), "b: LOCAL_TERM"))
+
+    def test_sensitive_check_from_detached_head(self):
+        a = self.commit({"a": IP + "\n"})
+        git(self.r, "update-ref", "--no-deref", "HEAD", a)
+        self.assertFailed(self.send(a), "a: IPV4")
+
+    def test_common_dir_not_dot_git_fails(self):
+        a = self.commit({"F": text(l1="a")})
+        sep = self.tmp / "sep.git"
+        (self.r / ".git").rename(sep)
+        (self.r / ".git").write_text("gitdir: %s\n" % sep.as_posix(), encoding="utf-8")
+        self.result_file = sep / self.result_file.name
+        self.assertFailed(self.send(a), "local_terms", ".git")
+
+    # ---- 送り方・試行ごと
+    def test_original_sha_sensitive_checked(self):
+        a, b = self.commit({"a": IP + "\n"}), self.commit({"a": "x\n"})
+        self.assertFailed(self.send(a, b), a, "a: IPV4")
+        self.scan({}, "commit メッセージ: LOCAL_TERM", msg=WORD)      # 中身の変化の無い commit も、文は見る
+
+    def test_sensitive_recheck_after_retry(self):
+        self.rules({"patterns": [{"id": "HERE", "regex": "zzz"}]})
+        a = self.commit({"a": IP + "\n"})
+        self.pre_push(stream({CFG: json.dumps(CHECK), "rules/p.json": json.dumps(RULES)}, "refs/heads/main^0"))
+        p = self.send(a)
+        self.assertEqual(self.pushes(), 1)
+        self.assertFailed(p, a, "a: IPV4", tip=self.origin())
+        self.assertNotIn("cherry picked", self.body())
+        # 2 回試しても、通した当たりは warnings に 1 回だけ
+        (self.tmp / "count").unlink()
+        self.pre_push(stream({"up": "u\n"}, "refs/heads/main^0"))
+        self.accepted = {"unscanned": [], "sensitive": [a], "reason": "x"}
+        r = self.assertPushed(self.send(a, extra=("--accept-sensitive", a, "--accept-reason", "x")), a)
+        self.assertEqual((self.pushes(), len(r["warnings"])), (2, 1))
+
+    def test_warnings_reset_each_try(self):
+        a = self.commit({"F": text(l1=IP)})
+        self.pre_push(stream({"F": text(l1="先")}, "refs/heads/main^0"))
+        self.accepted = {"unscanned": [], "sensitive": [a], "reason": "x"}
+        p = self.send(a, extra=("--accept-sensitive", a, "--accept-reason", "x"))
+        self.assertEqual(self.pushes(), 1)
+        self.assertFailed(p, "ぶつかる", tip=self.origin())
+        self.assertIn("当たりを通した", p.out)
+        self.assertEqual(self.result()["warnings"], [])
+
+    def test_recovery_sensitive_rebuild(self):
+        a, b = self.commit({"a": IP + "\n"}), self.commit({"a": "x\n"})
+        place = self.place(self.assertFailed(self.send(a, b), "a: IPV4"))
+        git(self.r, "worktree", "add", "-q", "--detach", place, "origin/main")
+        for s in (a, b):
+            git(place, "cherry-pick", "--no-commit", s, ok=False)
+        (Path(place) / "a").write_text("x\n", encoding="utf-8")
+        git(place, "add", "--", "a")
+        git(place, "commit", "-q", "-m", "直した", *(x for s in (a, b) for x in ("-m", "(cherry picked from commit %s)" % s)))
+        new = git(place, "rev-parse", "HEAD")
+        self.config(CHECK, root=Path(place))
+        self.rules(root=Path(place))
+        self.assertPushed(self.send(new, src=Path(place)), new)
+        self.assertNothing(self.send(a, b), new)
+
+    # ---- 名指し
+    def test_sensitive_accept_by_sha(self):
+        a = self.commit({"a": IP + "\n", IP + ".txt": "x\n"}, msg="題 " + IP)
+        self.advance()
+        self.accepted = {"unscanned": [], "sensitive": ["1" * 40], "reason": "見本"}
+        self.assertFailed(self.send(a, extra=("--accept-sensitive", "1" * 40, "--accept-reason", "見本"),
+                                    env={"SENSITIVE_GATE": "skip", "PUSH_QUEUE_ACCEPT_SENSITIVE": a}), "a: IPV4", tip=self.origin())
+        self.accepted = NONE
+        said = self.assertFailed(self.send(a), "a: IPV4", tip=self.origin())
+        named = re.search(r"--accept-sensitive ([0-9a-f]{40})", said)[1]
+        self.assertEqual(named, a)                                  # 載せ直した後の sha でなく、手元の sha
+        p = self.send(a, extra=("--dry-run",))
+        self.assertEqual((p.returncode, json.loads(p.out.splitlines()[-1])["reason"]), (1, said))
+        self.accepted = {"unscanned": [], "sensitive": [a], "reason": "見本"}
+        p = self.send(a, extra=("--accept-sensitive", a, "--accept-reason", "見本"))
+        warned = self.assertPushed(p, a)["warnings"]
+        self.assertEqual([w.split(": ", 1)[1] for w in warned], ["%s %s.txt の名前: IPV4" % (a, IP), "%s a: IPV4" % a, "%s commit メッセージ: IPV4" % a])
+        for w in warned:
+            self.assertIn(w, p.out)
+        self.sync()
+        b, tip = self.commit({"b": IP + "\n", "b.bin": b"\0"}), self.origin()
+        self.accepted = {"unscanned": [], "sensitive": [b], "reason": "見本"}
+        reason = self.assertFailed(self.send(b, extra=("--accept-sensitive", b, "--accept-reason", "見本")), "b.bin: 照合できない", tip=tip)
+        self.assertNotIn("b: IPV4", reason)
+
+    def test_accept_requires_reason(self):
+        a = self.commit({"a": "x\n"})
+        for name in ("--accept-unscanned", "--accept-sensitive"):
+            for more in ((), ("--accept-reason", " ")):
+                p = self.send(a, extra=(name, a, *more))
+                self.assertEqual((p.returncode, self.origin()), (2, self.base))
+                self.assertIn("--accept-reason に理由を書く", p.err)
+
+    def test_accept_sha_must_be_full(self):
+        a = self.commit({"a": "x\n"})
+        for name in ("--accept-unscanned", "--accept-sensitive"):
+            for bad in (a[:12], "HEAD", "Z" * 40):
+                p = self.send(a, extra=(name, bad, "--accept-reason", "x"))
+                self.assertEqual((p.returncode, self.origin()), (2, self.base))
+                self.assertIn("省略なし", p.err)
+
+    def named(self, *blobs):
+        """blob を名指しする引数。記録に残るはずの値も決める。"""
+        self.accepted = {"unscanned": list(blobs), "sensitive": [], "reason": "x"}
+        return ("--accept-unscanned", *blobs, "--accept-reason", "x")
+
+    def test_accept_unscanned_keeps_other_checks(self):
+        lfs = "version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize 1\n" % ("0" * 64)
+        files = {"b.bin": b"\0", "p.bin": lfs, "rules/t.txt": "x" + WORD + "\n", "t.txt": WORD + "\n"}
+        self.scan(files, "b.bin", "t.txt", "rules/t.txt", "p.bin")
+        blobs = [self.blob(p) for p in files]
+        extra = self.named(*blobs)
+        self.scan({IP + ".bin": b"\0"}, "%s.bin の名前: IPV4" % IP, extra=extra)
+        self.scan({"b.bin": b"\0"}, "commit メッセージ: LOCAL_TERM", msg=WORD, extra=extra)
+        self.scan({"p.bin": lfs, "sub/.gitattributes": "*.bin filter=lfs\n"}, "filter=lfs", extra=extra)
+        r = self.scan(files, extra=extra)
+        self.assertEqual(len(r["warnings"]), 4)
+        for w in r["warnings"]:
+            self.assertIn(w, self.said)
+        for (path, blob), said in zip(zip(files, blobs), r["warnings"]):
+            for word in (UNSEEN, path, blob):
+                self.assertIn(word, said)
+        self.scan({"ok": "x\n"}, extra=extra)       # 送る範囲に無い blob の名指しは、記録に残るだけ
+        self.config({})
+        self.assertIn("掛けていない", self.scan({"t.txt": WORD + "2\n"}, extra=extra)["warnings"][0])
+
+    # ---- 上限と子 process
+    def test_sensitive_limits(self):
+        small = {"PUSH_QUEUE_TEST": "1", "PUSH_QUEUE_TEST_SCAN_MB": "0.01"}
+        big = "".join("行 %d\n" % i for i in range(3000))
+        self.scan({"big": big})
+        self.scan({"big": big + "足した行\n"}, "big", "大きさ", "--accept-unscanned", env=small)
+        blob = self.blob("big")
+        self.sync()
+        a, b, tip = self.commit({"b1": "x" * 6000}), self.commit({"b2": "x" * 6000}), self.origin()
+        self.assertFailed(self.send(a, b, env=small), "大きさ", tip=tip)
+        self.accepted = {"unscanned": [blob], "sensitive": [], "reason": "x"}
+        self.scan({"big": big + "足した行\n"}, extra=("--accept-unscanned", blob, "--accept-reason", "x"), env=small)
+        self.accepted = NONE
+        esc = json.dumps(WORD)[1:-1]
+        self.scan({"i": "x" * 19994 + " " + IP + " y\n", "w": "x" * 19994 + esc + "y\n"}, "i: IPV4", "w: LOCAL_TERM")
+
+    def test_sensitive_scan_timeout_kills_child(self):
+        self.rules({"patterns": [{"id": "SLOW", "regex": "(a+)+$"}]})
+        short = {"PUSH_QUEUE_TEST": "1", "PUSH_QUEUE_TEST_SCAN_SEC": "2"}
+        self.scan({"slow": "a" * 60 + "b\n"}, "終わらなかった", "slow", "--accept-unscanned", env=short)
+        blob = self.blob("slow")
+        self.assertIn(blob, self.result()["reason"])
+        self.accepted = {"unscanned": [blob], "sensitive": [], "reason": "x"}
+        self.scan({"slow": "a" * 60 + "b\n"}, extra=("--accept-unscanned", blob, "--accept-reason", "x"))
+
+    def test_sensitive_scan_child_failure_fails(self):
+        a = self.commit({"a": "x\n"})
+        for got in ("(1, b'{}', '%s'.encode())" % WORD, "(0, b'', b'')", "(0, b'x', b'')", "(0, b'[]', b'')", "(0, b'{\"seen\": 0, \"found\": []}', b'')"):
+            with self.subTest(got=got):
+                p = self.send_patched("run = m.run_bounded\ndef f(args, *a, **k):\n    return %s if '-I' in args else run(args, *a, **k)\n"
+                                      "m.run_bounded = f" % got, a)
+                self.assertFailed(p, "照合の process")
+                self.assertNotIn(WORD, p.out + p.err + self.result()["reason"])
+
+    def test_regex_parity_with_dotnet(self):
+        """利用者全体の gate（.NET）と、この道具（Python）で、同じ規則の当たりが同じ。"""
+        pwsh = shutil.which("pwsh")
+        if not pwsh:
+            self.skipTest("pwsh が無い")
+        given = os.environ.get("PUSH_QUEUE_PARITY_PATTERNS")
+        rules = json.loads(Path(given).read_text(encoding="utf-8")) if given else {"patterns": [
+            *RULES["patterns"], {"id": "UNC", "regex": r"\\\\[A-Za-z0-9][\w.-]+\\[\w$.-]+"}, {"id": "CASE", "regex": r"(?i)\bacme[-_ ]?\d{3,}\b"}]}
+        lines = ["a %s b" % IP, "1%s.4" % IP, "あ192.0.2.3い", "v1.2.3.4-x", "a@example.com、b+c@example.com", "x@example.commerce", r"\\srv01\share$ と \\a\b",
+                 r"C:\\x\\y", "ACME-0123 acme99 xacme_123", "\t%s\r" % IP, "１９２.0.2.3", "", "+++ " + IP]
+        script = ("[Console]::InputEncoding=[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
+                  "$d=[Console]::In.ReadToEnd()|ConvertFrom-Json;"
+                  "foreach($p in $d.patterns){$r=[regex]$p.regex;for($i=0;$i -lt $d.lines.Count;$i++){"
+                  "foreach($m in $r.Matches($d.lines[$i])){[Console]::Out.WriteLine($p.id+' '+$i+' '+$m.Index+' '+$m.Length)}}}")
+        out = subprocess.run([pwsh, "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, timeout=120,
+                             input=json.dumps({"patterns": rules["patterns"], "lines": lines}, ensure_ascii=False).encode("utf-8"), check=True).stdout
+        mine = ["%s %d %d %d" % (p["id"], i, m.start(), m.end() - m.start())
+                for p in rules["patterns"] for i, ln in enumerate(lines) for m in re.finditer(p["regex"], ln)]
+        self.assertTrue(mine)
+        self.assertEqual(out.decode("utf-8").split("\r\n" if b"\r\n" in out else "\n")[:-1], mine)
+
+
+# 記録の 1 度目の書き込みだけが失敗する（置き換えを拒まれ続けた時など）
+FAIL_ONCE = ("w, n = m.write_result, []\n"
+             "def once(*a):\n    n.append(1)\n    if len(n) == 1:\n        raise PermissionError(13, 'x')\n    w(*a)\n"
+             "m.write_result = once")
 
 
 class Failures(Base):
@@ -818,14 +1344,6 @@ class Failures(Base):
                 self.pre_push(then=said + "; exit 1")
                 self.assertFailed(self.send(a), "fetch first")
                 self.assertEqual(self.pushes(), 1)
-
-    def send_patched(self, change, *shas):
-        """別の process で道具を読み込み（名前は m）、change で一部を差し替えてから送る。"""
-        code = ("import sys\nsys.path.insert(0, sys.argv[1])\nimport push_own_commits as m\n%s\nsys.exit(m.main(sys.argv[2:]))" % change)
-        p = subprocess.run([sys.executable, "-c", code, str(TOOL.parent), "--from", self.r.as_posix(), "--session", SID, "--sha", *shas],
-                           capture_output=True, env=ENV, cwd=str(self.tmp), timeout=300)
-        p.out, p.err, self.stamp = p.stdout.decode("utf-8"), p.stderr.decode("utf-8"), None
-        return p
 
     def test_push_timeout_after_delivery_is_sent(self):
         a = self.commit({"F": text(l1="a")})
@@ -921,16 +1439,46 @@ class Failures(Base):
 
     def test_pushed_kept_when_write_fails_once(self):
         a = self.commit({"F": text(l1="a")})
-        # 記録の 1 度目の書き込みだけが失敗する（置き換えを拒まれ続けた時など）
-        fail_once = ("w, n = m.write_result, []\n"
-                     "def once(*a):\n    n.append(1)\n    if len(n) == 1:\n        raise PermissionError(13, 'x')\n    w(*a)\n"
-                     "m.write_result = once")
+        fail_once = FAIL_ONCE
         for status, pushed in (("pushed", [a]), ("nothing", [])):       # 2 回目は送り済み
             with self.subTest(status=status):
                 p = self.send_patched(fail_once, a)
                 self.assertEqual((p.returncode, self.origin()), (4, a), p.err)
                 r = self.result()
                 self.assertEqual((r["status"], r["pushed_shas"], r["reason"]), (status, pushed, "想定外の例外: PermissionError"))
+
+    def test_failed_reason_kept_when_write_fails_once(self):
+        a, up = self.commit({"F": text(l1="a")}), self.advance({"F": text(l1="先")})
+        p = self.send_patched(FAIL_ONCE, a)
+        self.assertEqual((p.returncode, self.origin()), (4, up), p.err)
+        r = self.result()
+        self.assertEqual((r["status"], r["pushed_shas"]), ("failed", []))
+        for word in ("想定外の例外: PermissionError", "ぶつか", "git worktree add --detach"):
+            self.assertIn(word, r["reason"])
+
+    def test_ancestor_check_error_is_not_no(self):
+        a = self.commit({"F": text(l1="a")})
+        change = ("run = m.Git.run\ndef f(self, *a, **k):\n    if a[:2] == ('merge-base', '--is-ancestor') and a[2] == %r:\n        %s\n"
+                  "    return run(self, *a, **k)\nm.Git.run = f")
+        for how in ("return 128, b'', 'fatal: 壊れた'", "raise m.Failed('git merge-base が壊れた')"):
+            with self.subTest(how=how, where="--sha"):
+                git(self.o, "update-ref", "refs/heads/main", self.base)
+                p = self.send_patched(change % (a, how), a)
+                self.assertEqual((p.returncode, self.origin()), (2, self.base), p.err)
+                self.assertIn("壊れた", p.err)
+                self.assertNotIn("辿れる", p.err)
+            with self.subTest(how=how, where="送り方"):
+                git(self.o, "update-ref", "refs/heads/main", self.base)
+                self.assertFailed(self.send_patched(change % (self.base, how), a), "壊れた")
+
+    def test_fetch_ref_contention_retried_once(self):
+        a = self.commit({"F": text(l1="a")})
+        change = ("run, n = m.Git.run, []\ndef f(self, *a, **k):\n    if a[0] == 'fetch':\n        n.append(1)\n        if len(n) <= %d:\n"
+                  "            return 1, b'', 'error: cannot lock ref x'\n    return run(self, *a, **k)\nm.Git.run = f")
+        self.assertFailed(self.send_patched(change % 2, a), "cannot lock ref", seen=False)
+        p = self.send_patched(change % 1, a, "--dry-run")
+        self.assertEqual((p.returncode, json.loads(p.out.splitlines()[-1])["status"]), (0, "dry_run"), p.err)
+        self.assertPushed(self.send_patched(change % 1, a), a)
 
     def test_result_written_atomically(self):
         a = self.commit({"F": text(l1="a")})
@@ -1153,7 +1701,8 @@ class Recovery(Base):
     def test_recovery_commands_pass_repo_hooks(self):
         place, env = REPO.as_posix(), {**self.fake_gate(0), **self.hygiene_env()}
         commands = ("git worktree add --detach '%s' origin/main" % place, "git -C '%s' cherry-pick --no-commit 0123456789" % place,
-                    "git -C '%s' add -- F" % place, self.COMMIT % place, "git worktree remove '%s'" % place)
+                    "git -C '%s' add -- F" % place, self.COMMIT % place, self.COMMIT % place + " -m 'Co-Authored-By: A B <ab@example.com>'",
+                    "git worktree remove '%s'" % place)
         names = sorted(p.name for p in HOOKS.glob("pre-git-*.sh"))
         self.assertIn("pre-git-commit-identity-gate.sh", names)
         for name in names:
