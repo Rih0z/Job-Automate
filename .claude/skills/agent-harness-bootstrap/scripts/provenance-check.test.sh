@@ -32,6 +32,7 @@
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
 #   T122-T124 実台帳の commit-identity-gate の契約 (C12。CR-168): 設計の値・1 つずつ欠いた時・非選択の時
+#   T125-T127 実台帳の permissions-deny-irreversible-git の --target 契約 (C12。CR-192): 全部ある時・1 行欠けた時・全部無い時
 #   T85-T92（T86b 含む）実台帳の review-cycle-parameters の --target 契約: 「進まない兆候」「進まない時の扱い」の有無、converged-autonomy の /収束/ と issue-lifecycle の括弧書きとの干渉 (C12)
 # 実行: bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh
 
@@ -400,6 +401,28 @@ rm -rf hm/.claude/rules
 printf '{}\n' > hm/.claude/settings.json
 gen_real_sel hm/.claude/harness-selection.json "" handoff-management,session-restore-hook
 t "T72 handoff-management と session-restore-hook を選ばないのに script を持ち込むと、それぞれ違反 1 件" 2 "$(( $(runid handoff-management --target hm) + $(runid session-restore-hook --target hm) ))"
+
+# 実台帳の permissions-deny-irreversible-git の --target 契約（取り消せない git の操作の deny の 36 行。CR-192）
+dg_settings() { # $1=出力パス $2=入れない規則（空なら全部入れる）
+  "$PY" - "$1" "$2" <<'PY'
+import json, sys
+forms = ["git reset --hard*", "git reset * --hard*", "git clean *", "git stash drop *", "git stash clear *",
+         "git push --force*", "git push * --force*", "git push -f *", "git push * -f*",
+         "git push* -f*", "git push* -uf*", "git push* +*", "git -* push* --force*", "git -* push* -f*",
+         "git -* reset* --hard*", "git -* clean -*", "git -* stash drop*", "git -* stash clear*"]
+deny = [f"{tool}({x})" for tool in ("Bash", "PowerShell") for x in forms]
+assert not sys.argv[2] or sys.argv[2] in deny
+json.dump({"permissions": {"deny": [r for r in deny if r != sys.argv[2]]}}, open(sys.argv[1], "w", encoding="utf-8"), indent=2)
+PY
+}
+rm -rf dg && mkdir -p dg/.claude && printf '# CLAUDE.md\n' > dg/CLAUDE.md
+gen_real_sel dg/.claude/harness-selection.json permissions-deny-irreversible-git ""
+dg_settings dg/.claude/settings.json ""
+t "T125 deny の 36 行がそろえば違反は出ない（CR-192）" 0 "$(runid permissions-deny-irreversible-git --target dg)"
+dg_settings dg/.claude/settings.json 'PowerShell(git push* +*)'
+t "T126 1 行（PowerShell の + の形）が無ければ違反 1 件" 1 "$(runid permissions-deny-irreversible-git --target dg)"
+printf '{}\n' > dg/.claude/settings.json
+t "T127 deny が 1 行も無ければ違反 36 件" 36 "$(runid permissions-deny-irreversible-git --target dg)"
 
 # 実台帳の changelog-practice の --target 契約（ファイルの有無ではなく、harness の変更エントリの有無で判定する）
 rm -rf cl && mkdir -p cl/.claude

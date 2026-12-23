@@ -2347,6 +2347,205 @@
       }
     },
     {
+      "id": "permissions-deny-irreversible-git",
+      "kind": "principle",
+      "provenance": "official-derived",
+      "source": "https://code.claude.com/docs/en/permissions",
+      "summary": "settings.json の permissions.deny に、取り消せない git の操作（reset --hard・clean・stash drop と clear・force push）を Bash と PowerShell の両方で禁止する 36 行（18 形 × 2 つのツール）を置く。公式は『絶対にしない』操作を CLAUDE.md の文でなく deny か hook に置くよう勧め、deny は allow より先に効く。",
+      "applies_to": [
+        "SKILL.md Step 1 機密ファイルの有無の次の項 / Step 8-3"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "選んだ対象では、名指しした形の force push などが、利用者が頼んだ時も止まる（する時は人が端末で打つ）。規則は書かれた文字列との照合で、安全の境界ではない（公式の permissions の Bash の規則の限界）。止まらない形: sh -c・別名・変数の中の git、git -C <パス> と -uf・+ を組み合わせた形、-qf のように f がほかの短いオプションの後に来る束ね、引用符で囲んだ + の形（終わりの 2 つは照合の規則からの推論で、測っていない）。git -C <パス> commit の文に push -f などの文字を含むと止まることがある（文を変えれば通る）。行を足す・減らす時は、使い捨ての repo で claude -p を動かし、止まる形と通る形の両方を測る。",
+      "history": "2026-12-23: 新設（CR-192。18 行は CR-100 で入れ、-C・-c・-uf・-fu・+ の形がすり抜けたので 18 行を足した）。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git reset --hard\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git reset \\* --hard\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git clean \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git stash drop \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git stash clear \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push --force\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push \\* --force\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push -f \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push \\* -f\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push\\* -f\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push\\* -uf\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git push\\* \\+\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git -\\* push\\* --force\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git -\\* push\\* -f\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git -\\* reset\\* --hard\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git -\\* clean -\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git -\\* stash drop\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "Bash\\(git -\\* stash clear\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git reset --hard\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git reset \\* --hard\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git clean \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git stash drop \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git stash clear \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push --force\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push \\* --force\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push -f \\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push \\* -f\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push\\* -f\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push\\* -uf\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git push\\* \\+\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git -\\* push\\* --force\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git -\\* push\\* -f\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git -\\* reset\\* --hard\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git -\\* clean -\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git -\\* stash drop\\*\\)"
+          },
+          {
+            "type": "grep",
+            "path": ".claude/settings.json",
+            "pattern": "PowerShell\\(git -\\* stash clear\\*\\)"
+          }
+        ],
+        "when_unselected": []
+      }
+    },
+    {
       "id": "agent-readonly-reviewer",
       "kind": "asset",
       "provenance": "official-derived",

@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.44
+  version: 1.8.45
 ---
 
 # CLAUDE.md 生成 harness
@@ -130,6 +130,7 @@ Step 0 は省略しない。対話が取れない場合も `default_selection` �
 - **独自 skill / MCP ツールの新規作成有無**（該当すれば「自作 skill / MCP ツールの品質基準の継承」を Step 7 レビュー観点に追加）
 - **`AGENTS.md` の有無**（対象ルートに `AGENTS.md` があれば、生成 CLAUDE.md の先頭に `@AGENTS.md` を置く。CLAUDE.md があると既定では AGENTS.md が読まれなくなるため。言葉で「AGENTS.md を読め」と書くだけでは読まれる保証が無い）
 - **機密ファイルの有無**（`.env`・`secrets/`・鍵ファイル等。`permissions-deny-sensitive` 選択時は、実在の有無にかかわらず `settings.json` の `permissions.deny` に `Read(./.env)` / `Read(./.env.*)` / `Read(./secrets/**)` を置き、実在する鍵ファイル等があれば追加する。CLAUDE.md の「読むな」は advisory で、強制は permissions が行う）
+- **取り消せない git の操作の禁止**（`permissions-deny-irreversible-git` 選択時は、force push・`reset --hard`・`clean`・`stash drop` と `clear` を止める行を `permissions.deny` に置く。行は `provenance.json` の同じ要素の `target_contract` の `pattern` から、正規表現のための `\` を外した文字列の全部。限界は同じ要素の `note`）
 - **複数 subagent / マルチエージェント構成の新規実装有無**（対象プロジェクトが複数 subagent を並列・逐次で起動するオーケストレーション機能を新規実装するか → あれば `agent-design.md` 採用。単一エージェント運用のみのプロジェクトでは非採用）
 - **changelog 運用を望むか**（既存の `CHANGELOG.md` があれば追記運用に合流、無ければ `changelog-practice` 採用時のみ新規作成）
 - **プロジェクトの目的**（何を解決しようとしているのか — 1〜2 文の課題定義）

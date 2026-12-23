@@ -51,7 +51,7 @@
       "id": "MS-02",
       "origin": "official",
       "source": "S1",
-      "rule": "モデルを替える前に effort を調整する（Tuning effort often works better than switching models）。既定の effort から始め、評価の結果で上下させる。"
+      "rule": "モデルを替える前に effort を調整する（Tuning effort often works better than switching models）。モデルごとの推奨の effort から始め、評価の結果で上下させる。"
     },
     {
       "id": "MS-03",
@@ -80,7 +80,7 @@
     {
       "id": "MS-07",
       "origin": "official",
-      "source": "S2",
+      "source": "S2, S3",
       "rule": "executor + advisor は、大半の手順が定型で、要所の判断だけが難しい直列の作業に向く。advisor は呼ばれた時だけ効き、ツール定義だけでもコストが乗る。consult rate を自分の作業で測り、モデルの更新ごとに見直す。executor の effort を下げて consult が減ったら effort を戻す。Claude Code の advisor は廃止予定（advisor_facts の deprecation）。"
     },
     {
@@ -114,7 +114,7 @@
       "official_recommendation": {
         "model": "opus",
         "effort": "medium（Opus 5.6 の既定）",
-        "source": "S1"
+        "source": "S1, S4"
       },
       "use_when": "下の 2 つに当たらない作業すべて。",
       "how_to_switch": "/model opus。effort は /effort medium。"
@@ -123,8 +123,8 @@
       "id": "hardest",
       "official_recommendation": {
         "model": "fable",
-        "effort": "high（S1 は既定 high から始めると書くが、これは API の既定。Claude Code の既定は medium なので明示する）",
-        "source": "S1"
+        "effort": "high（S4 の effort のページは high から始めると書き、API の既定も high。Claude Code の既定は medium なので明示する）",
+        "source": "S1, S4"
       },
       "use_when": "Opus を xhigh にしても足りない難しい推論・長時間の自律作業・調査から完成文書までを通す作業。",
       "how_to_use_fable": "本体で使う時は /model fable に切り替え、続けて /effort high（effortLevel を medium にしている環境では、2 つ目を省くと medium のまま動く）。Agent で委任する時は model: \"fable\" と effort: \"high\" を渡す（effort を渡さないと settings の effortLevel かモデルの既定 medium で動く）。session で選んだ effort は /model を替えても持ち越されるので、終わったら /model と /effort を元に戻す。",
@@ -135,7 +135,7 @@
       "official_recommendation": {
         "model": "sonnet",
         "effort": "medium（Claude Code の Sonnet 5.6 既定）",
-        "source": "S1"
+        "source": "S1, S4"
       },
       "use_when": "日常のコード生成・データ分析・文書作成・ツール利用のうち、Opus の判断力が要らないもの。",
       "how_to_switch": "委任なら Agent の model: \"sonnet\"。本体なら /model sonnet。"

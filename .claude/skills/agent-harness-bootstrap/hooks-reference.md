@@ -7,7 +7,7 @@
 
 - [hooks 化候補の判断基準](#hooks-化候補の判断基準) / [hooks 設計指針](#hooks-設計指針) / [hooks のセキュリティと信頼](#hooks-のセキュリティと信頼)
 - [出力の使い分け（通知・継続・block）](#出力の使い分け通知継続block)
-- [参考 hook 構成](#参考-hook-構成6-hook-例すべて任意採用) / [外部規約のキャッシュ運用](#外部規約のキャッシュ運用任意posttooluse-レビュー系-hook-向け) / [hooks 監査](#hooks-監査定期点検)
+- [参考 hook 構成](#参考-hook-構成6-hook-例すべて任意採用) / [外部規約のキャッシュ運用](#外部規約のキャッシュ運用任意posttooluse-レビュー系-hook-向け) / [hooks 監査](#hooks-監査定期点検) / [止める hook の一覧と onFailure](#止める-hook-の一覧と-onfailure)
 - [settings.json への登録](#settingsjson-への登録step-8-3採用時のみ) / [hook scripts](#hook-scripts) / [session-ledger](#session-ledger指示と一時ファイルの台帳任意採用) / [local-targets・local-propagation](#local-targetslocal-propagation端末ローカルの対象任意採用) / [catalog-gate](#catalog-gateカタログの検査を-commit-の前に回す任意採用) / [commit-identity-gate](#commit-identity-gate作者のアドレスを-commit-の前に確かめる任意採用)
 
 SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と生成手順 Step 8-3 から参照する。**hooks は「確実に毎回実行したい規律」が実在する時だけ導入する**（単発・並走なしの小規模開発では省略してよい）。各 hook イベントの出力契約（どの stdout が context 注入されるか / `additionalContext` JSON の要否 / `systemMessage` / `exit 2` の意味 / Stop の連続 block 上限）は **hook 生成直前に hooks reference を WebFetch で確認**する（焼き込まず現行仕様に従う）。
@@ -81,6 +81,24 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と生�
 
 - `enabledPlugins` で有効化された plugin と settings.json の hooks フィールドを照合し、**dead hooks**（marketplace 配下にあるが load されていない）と **無駄 hooks**（同じ動作の重複・効果薄）を検出する
 - `/hooks` コマンドで現状確認、定期的に運用棚卸し
+
+## 止める hook の一覧と onFailure
+
+> provenance: official-derived · id: hooks-promotion-judgement（一覧は移植元の repo の物。移植先では、入れた hook だけで作り直す）
+
+公式は、hook が起動できない・0 と 2 以外の終了コード・時間切れの時、多くのイベントで元の操作がそのまま実行されるとし、止める役の hook に `"onFailure": "block"` を付ける方法を示す（Claude Code v2.1.295 以降。Stop などには効かない）。付けるかは「害が取り消せるか・ほかに守りがあるか・壊れた時に止まる範囲」で決め、付けない時は理由を書く。移植元では、2026-12-23 の実測で、混雑した端末の正常な hook が、関係の無い `ls` にも 20 秒から 10 分かかった（登録の timeout は、hook により 30 秒か 60 秒）。付けると混雑しただけで全 session のシェルが止まるので、どれにも付けていない。
+
+| hook（matcher） | 防ぐ物 | ほかの守り | 付けない理由 |
+|---|---|---|---|
+| pre-git-local-targets（Bash） | 端末ローカルの対象の名前の公開。取り消せない | 主の守りは git の pre-push hook | git 以外の Bash でも毎回起動するので、時間切れで全部の Bash が止まる |
+| pre-git-commit-identity（Bash と PowerShell） | 会社のアドレスの公開。取り消せない | git config の `user.useConfigOnly` と個人用のアドレス | 同じ。直すためのシェルも止まる |
+| pre-git-doc-hygiene（同） | 分類の外の文書・古い参照。後で直せる | `doc_hygiene.py check --all` | 同じ |
+| pre-git-skill-review（同） | 未レビューの skill の commit。後で直せる | Stop の hook と `skill_review_gate.py --all` | 同じ。評価できない時は知らせて通す設計 |
+| pre-git-ledger（Bash） | 台帳の欠け。後で直せる | 台帳の検査の手動の実行 | 同じ。評価できない時は知らせて通す設計 |
+| pre-handoff-discovery（Write・Edit・MultiEdit） | 気づきの取りこぼし。後で直せる | 引継ぎの手順 | 編集が止まると直せない。評価できない時は知らせて通す設計 |
+| Stop の 5 本（setup・skill-review・handoff-knowhow・session-ledger・local-propagation） | 終わりの確かめの抜け | SessionStart の知らせ | 公式が、Stop に onFailure は効かないと書く |
+
+付ける時は、本物の登録を使い捨ての repo に写し、壊した状態で止まること・正常な時に通ること・混雑時の所要時間が timeout に収まることを測ってから入れる。settings.json の hook の変更は、動作中の session にも自動で反映される。
 
 ## settings.json への登録（Step 8-3・採用時のみ）
 

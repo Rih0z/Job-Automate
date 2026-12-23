@@ -50,6 +50,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-23 (1.8.45): 由来台帳に要素 permissions-deny-irreversible-git（official-derived。取り消せない git の操作を止める deny の 36 行と契約）を足し、SKILL.md と step8-step9-output-and-verify.md に案内を、hooks-reference.md に「止める hook の一覧と onFailure」の節を、`scripts/provenance-check.test.sh` に契約の試験 T125〜T127 を足した（CR-192）。移植済みの対象では、settings.json の deny に無い行と、harness-selection.json の新しい要素の行を足す
 - 2026-12-23 (1.8.44): 由来台帳に要素 commit-identity-gate（author-preference、既定で非採用。commit の作者のアドレスを会社のドメインと照らして止める hook）を足し、hooks-reference.md と step8-step9-output-and-verify.md に説明と移植の手順を、`scripts/provenance-check.test.sh` に契約の試験 T122〜T124 を足した（CR-168）。選択の記録 `.claude/harness-selection.json` を持つ移植済みの対象では、要素の網羅の検査（C11）に落ちるので、次の再同期で `selected: false`・`decided_by: "default"` の行を足す
 - 2026-12-22 (1.8.43): 最終報告の「生成内容の要約」の「3 行以内」を、要点だけという目的の言葉に替えた（CR-194 の prompt-audit。SKILL.md と step8-step9-output-and-verify.md）。移植済みの対象で直す物は無い
 - 2026-12-22 (1.8.42): template.md の末尾の任意の行（古いモデル向けの急かす語の例）を消し、operational-knowhow.md の skills 更新時のレビュー要件の見出しから強調語を外した（CR-194 の prompt-audit。前者は CR-192 の (6) に当たる）。移植済みの対象では、対象の CLAUDE.md の末尾に同じ行があれば消してよい
