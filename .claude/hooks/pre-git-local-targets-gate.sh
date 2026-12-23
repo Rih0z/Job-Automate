@@ -8,6 +8,7 @@
 #   に、未 push の commit（remote ごと）を照合して、対象名があれば deny する。コマンドの解析はしない。
 # 動作: Bash 以外・`git` と（`push` か `send-pack`）を含まないコマンド・local ファイルの無い repo では何もしない。
 #   local_targets.py hook pre-git が deny の JSON を出す。fail-closed: python が無い・時間切れ・0 以外の終了も deny。
+# 送る道具（parallel-push-queue の push_own_commits.py。CR-173）の名前を含むコマンドも push として見る（中の push は文字列に出ないため）。
 # 既知の限界: settings.json の timeout（60 秒）を超えると Claude Code は hook の失敗として通すので、ここで 45 秒で止める。
 #   変数で組み立てた文字列・script・別名の push は見ない（git の hook が受け持つ）。
 # python は command -v で探すだけで、起動して確かめない（WindowsApps のスタブは除外する）。
@@ -22,7 +23,7 @@ ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && (pwd -W 2>/dev/null || pwd))}"
 TIMEOUT="${LOCAL_TARGETS_GATE_TIMEOUT_SEC:-45}"
 INPUT="$(cat)"
 shopt -s nocasematch   # Windows では GIT PUSH も動くので、大文字小文字を無視する
-case "$INPUT" in *git*) ;; *) exit 0 ;; esac
+case "$INPUT" in *git*|*push_own_commits*) ;; *) exit 0 ;; esac
 case "$INPUT" in *push*|*send-pack*) ;; *) exit 0 ;; esac
 shopt -u nocasematch
 

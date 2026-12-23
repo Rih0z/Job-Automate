@@ -5,6 +5,8 @@ pre-git-skill-review-gate.sh が、全件の検査（skill_review_gate.py --all 
 - narrow(event, root, bad, deadline): 許可の形で、その commit・push に入る skill がどれも全件の検査で PASS（bad に無い）で、
   それらの判定の材料が作業ツリーと確定する内容（commit は index、push は HEAD）で同じなら ("allow", 通知) を返す。
   それ以外・判定できない時は ("deny", 1 行の理由) を返す（今より弱くしない）。gate は呼ばない。
+- tool_called・tool_place・narrow_tool: 送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。
+  範囲は --from の作業ツリーで決める。--sha があればその commit が触る skill だけ、無ければ origin に無い commit の全部。
 出力の文には、コマンドの本文と絶対パスを入れない。
 """
 import importlib.util
@@ -20,6 +22,17 @@ DQ_FORBIDDEN = set("$`\\!")
 SCRIPTS_REL = os.path.join(".claude", "skills", "review-skill", "scripts")
 GUIDE = ("担当分だけで判定するには、Bash のツールで、git add を別のコマンドにして git commit -m '…'"
          "（単一引用符。引用符の外に $・;・改行を置かない）か、今の branch の git push を単独で実行する")
+
+TOOL = "push_own_commits.py"
+TOOL_WORD = re.compile(r"(?<![\w-])push_own_commits\.py", re.IGNORECASE)
+# 起動とみなす形: python（-m・-c 以外のオプション）の後ろか、command の先頭に、道具のパスがある
+TOOL_RUN = re.compile(
+    r"(?:^|[\s;&|(`\"'/\\])(?:python[\d.]*|py)(?:\.exe)?[\"']?(?:\s+(?:-X\s+\S+|-[A-Zabd-ln-z]\S*))*\s+[\"']?[^\s;&|]*(?<![\w-])push_own_commits\.py"
+    r"|(?:^|[;&|(\n])\s*[\"']?[^\s;&|\"'=]*(?<![\w-])push_own_commits\.py", re.IGNORECASE)
+PYTHON_WORD = re.compile(r"(?:.*[/\\])?(?:python[\d.]*|py)(?:\.exe)?", re.IGNORECASE)
+TOOL_VALUES = ("--from", "--session", "--max-attempts", "--wait-minutes", "--deadline-minutes")
+TOOL_GUIDE = ("送る道具は、Bash のツールで単独に、--from に絶対パスを単一引用符で書いて呼ぶ: "
+              "python '<道具の絶対パス>' --from '<作業ツリーの絶対パス。Windows は C:/ から>' --sha <sha>")
 
 
 class Unevaluable(Exception):
@@ -253,7 +266,12 @@ def _judge(event, root, bad, deadline, regex_kinds):
         _, sha = _git(root, deadline, "rev-parse", "HEAD")
         sha = sha.decode("ascii", "replace").strip()
         _, out = _git(root, deadline, "log", "--name-only", "--no-renames", "-m", "--format=", "-z", sha, "--not", "--remotes")
-    names = scope.scope_from_paths(_zsplit(out))
+    return _decide(root, bad, deadline, scope, _zsplit(out), kind)
+
+
+def _decide(root, bad, deadline, scope, paths, kind):
+    """範囲の path から、その commit・push に入る skill がどれも PASS かを決める。"""
+    names = scope.scope_from_paths(paths)
     if names == "*":
         return "deny", "この %s は全体に効くファイル（criteria・原則カタログ・負債台帳）を含むので全件で判定" % kind
     if not names:
@@ -267,6 +285,102 @@ def _judge(event, root, bad, deadline, regex_kinds):
         return "deny", "担当分の skill が PASS でない: %s" % _names(hit)
     return "allow", ("この %s に入る skill（%s）はレビューの記録が PASS なので通します（全件の検査では未レビュー: %s。担当の session がレビューする）"
                      % (kind, _names(names), _names(bad)))
+
+
+# ---------------------------------------------------------------- 送る道具（CR-173）
+def tool_called(command):
+    """command が送る道具を起動するか。道具の名前が出るだけの物（cat・git add・単独の git commit の文）は False。"""
+    if not isinstance(command, str) or not TOOL_WORD.search(command) or plain_git(command)[0] == "commit":
+        return False
+    return "--from" in command or bool(TOOL_RUN.search(command))
+
+
+def tool_args(command):
+    """((--from のパス, [--sha の値...]), None) か (None, 理由)。単独の呼び出しで、知っている引数だけの時に読む。"""
+    w = _words(command)
+    if isinstance(w, str):
+        return None, w
+    w = [x for x, _quoted in w]
+    i = 0
+    if w and PYTHON_WORD.fullmatch(w[0]):
+        i = 1
+        while i < len(w) and w[i].startswith("-"):
+            i += 2 if w[i] == "-X" else 1
+    if i >= len(w) or not TOOL_WORD.search(w[i]) or not w[i].lower().endswith(TOOL):
+        return None, "道具の単独の呼び出しでない"
+    src, shas, i = [], [], i + 1
+    while i < len(w):
+        key, eq, value = w[i].partition("=")
+        i += 1
+        if key == "--sha":
+            if eq:
+                shas.append(value)
+            while i < len(w) and not w[i].startswith("-"):
+                shas.append(w[i])
+                i += 1
+        elif key in TOOL_VALUES:
+            if not eq:
+                if i >= len(w):
+                    return None, key + " の値が無い"
+                value = w[i]
+                i += 1
+            if key == "--from":
+                src.append(value)
+        elif w[i - 1] != "--dry-run":
+            return None, "知らない引数がある"
+    if len(src) != 1:
+        return None, "--from がちょうど 1 つでない"
+    return (src[0], shas), None
+
+
+def tool_place(event, root, deadline):
+    """("deny", 理由) / ("other", None) = 別の repo なので対象外 / ("here", (作業ツリーの一番上, [sha...]))。"""
+    try:
+        if event.get("tool_name") != "Bash":
+            return "deny", "%s（PowerShell のツールで打っている）" % TOOL_GUIDE
+        got, why = tool_args(event["tool_input"]["command"])
+        if got is None:
+            return "deny", "%s（当たらなかった理由: %s）" % (TOOL_GUIDE, why)
+        src, shas = got
+        if os.name == "nt":
+            src = re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", src)
+        if not re.match(r"[A-Za-z]:[/\\]" if os.name == "nt" else "/", src) or not os.path.isdir(src):
+            return "deny", "%s（当たらなかった理由: --from が絶対パスでないか、その場所が無い）" % TOOL_GUIDE
+        tops = []
+        for at in (src, root):
+            code, out = _git(at, deadline, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", ok=(0, 128))
+            rows = out.decode("utf-8", "replace").splitlines()
+            if code != 0 or len(rows) != 2:
+                return "deny", "%s（当たらなかった理由: --from が git の作業ツリーでない）" % TOOL_GUIDE
+            tops.append(rows)
+        if not _same_dir(tops[0][1], tops[1][1]):
+            return "other", None
+        return "here", (tops[0][0], shas)
+    except Unevaluable as e:
+        return "deny", "送る道具の範囲は評価不能（%s）。%s" % (e, TOOL_GUIDE)
+
+
+def narrow_tool(top, shas, bad, deadline):
+    """送る道具で送る範囲を、narrow の push と同じ決まりで判定する。top は --from の作業ツリーの一番上。"""
+    try:
+        scope = _load_scope(top)
+        show = ("log", "--name-only", "--no-renames", "-m", "--format=", "-z")
+        if shas:
+            full = []
+            for s in shas:
+                _, out = _git(top, deadline, "rev-parse", "--verify", "--quiet", "--end-of-options", s + "^{commit}")
+                full.append(out.decode("ascii", "replace").strip())
+            _, out = _git(top, deadline, *show, "--no-walk", *full)
+        else:
+            code, out = _git(top, deadline, "symbolic-ref", "-q", "refs/remotes/origin/HEAD", ok=(0, 1))
+            if code != 0:
+                return "deny", "origin の既定の branch が決まらない（git remote set-head origin --auto で決めるか、--sha で名指しする）"
+            _, out = _git(top, deadline, *show, "HEAD", "--not", out.decode("utf-8", "replace").strip())
+        return _decide(top, set(bad), deadline, scope, _zsplit(out), "push")
+    except Unevaluable as e:
+        return "deny", "担当分の判定は評価不能（%s）" % e
+    except Exception as e:  # noqa: BLE001 — 想定外は今と同じ deny に倒す
+        return "deny", "担当分の判定は評価不能（%s）" % type(e).__name__
 
 
 def narrow(event, root, bad, deadline, regex_kinds):

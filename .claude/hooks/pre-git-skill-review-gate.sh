@@ -10,17 +10,22 @@
 #     Bash のツールの単独の `git commit -m '…'`（git add は別のコマンド）か今の branch の単独の `git push` で、その commit・push に
 #     入る skill がどれも全件の検査で PASS、しかもそれらの判定の材料が作業ツリーと確定する内容（index・HEAD）で同じなら、通知して通す。
 #     許可の形に当たらない（git add … && git commit・-a・pathspec・heredoc・PowerShell など）・判定できない時は今と同じく deny する。
+#   - 送る道具（parallel-push-queue の push_own_commits.py。CR-173）の呼び出しも push として見る。中の push は文字列に出ないため。
+#     --from の作業ツリーで全件を検査し、担当分は --sha の commit（無ければ origin に無い commit の全部）で決める。--from が別の repo なら
+#     対象外。単独の呼び出しで --from が絶対パスの形でなければ、場所が決まらないので止めて、その形を案内する。
 # 判定は 2 段。まずシェルで「git・push/commit の語を含むか」を大文字小文字を区別せずに見て（python を起動しない）、含む時だけ python で
 #   正確に判定する（git・git.exe、引用符やパスで囲んだ git も拾う）。
 # 止める時は {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}} を出す。
 # 評価できない時（python が無い・gate が exit 0/1 以外・時間切れ・入力が壊れている）は止めず、systemMessage で通知して通す
-#   （git の hook の側は、評価できない時も止める）。
+#   （git の hook の側は、評価できない時も止める）。例外: 送る道具の --from の場所を決められない時（時間切れ・git の失敗を含む）は止める。
 # 既知の限界（コマンド文字列の照合なので、次は見ない／広めに止める）:
 #   - 引用符・バッククォートの中の `git push` も対象にする（gate が失敗している間は `grep "git push" README.md` も止まる）。
 #   - 見ない: git の別名（alias）・変数で組み立てたコマンド・スクリプトの中の commit・push。
 #   - 担当分の判定: hook とコマンドの実行の間・全件の検査の後に、別の session が同じ skill を編集・stage すると、判定した内容と
 #     commit・push される内容がずれる（同じ skill を 2 つの session が同時に編集しない前提。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md）。
-#   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。
+#   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。送る道具の時は、--from の作業ツリー。
+#   - 送る道具: 判定は --from の HEAD の中身で行う。HEAD より前の commit だけを名指しした時に、送る中身と HEAD の中身が違う skill は、ここでは
+#     見分けない。設定 .claude/push-queue.json の same_content_paths がある repo では、道具が送る前に止める。道具の名前と --from の両方が文字列に出るだけのコマンドも、起動とみなして止めることがある。
 # 試験用の継ぎ目: SKILL_REVIEW_TIMEOUT_SEC（gate を待つ総秒数。既定 20）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う手順: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
 #   エージェントが自分の判断でこの登録を外したり、hook を回避したりしてはならない（止まったらレビューを通す）。
@@ -32,7 +37,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && (pwd -W 2>/dev/null || pwd)
 # ここで落とすのは「git という語か、push / commit という語を含まない」入力だけ。含むものは下の python で正確に判定する。
 INPUT="$(cat)"
 LOWER="$(printf '%s' "$INPUT" | tr '[:upper:]' '[:lower:]')"  # PowerShell の Git push なども拾う（bash 3.2 でも動く）
-case "$LOWER" in *git*) ;; *) exit 0 ;; esac
+case "$LOWER" in *git*|*push_own_commits*) ;; *) exit 0 ;; esac
 case "$LOWER" in *push*|*commit*) ;; *) exit 0 ;; esac
 
 PYTHON=""
@@ -94,10 +99,32 @@ GIT = re.compile(
     r"((?:\s+(?:-[Cc]\s+" + VAL + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+" + VAL + r"|--?[\w-]+(?:=\S+)?))*)"
     r"\s+(push|commit)(?![\w-])", re.IGNORECASE)
 matches = list(GIT.finditer(command))
-if not matches:
+
+
+def deny(reason):
+    emit({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": reason}})
+
+
+def load_narrow():
+    sys.dont_write_bytecode = True  # hook のディレクトリに __pycache__ を作らない
+    sys.path.insert(0, str(script_dir))
+    import skill_review_narrow
+    return skill_review_narrow
+
+
+tool = False  # 送る道具の呼び出しか（CR-173）
+if "push_own_commits" in command.lower():
+    try:
+        tool = load_narrow().tool_called(command)
+    except Exception as e:
+        deny(PFX + "送る道具の呼び出しかを評価できない（%s）" % type(e).__name__)
+if not matches and not tool:
     silent()
 push_match = next((x for x in matches if x.group(2).lower() == "push"), None)
-kind = "push" if push_match else "commit"
+kind = "push" if push_match or tool else "commit"
 
 try:
     timeout_total = float(os.environ.get("SKILL_REVIEW_TIMEOUT_SEC") or 20)
@@ -125,6 +152,14 @@ if GATE.exists():
 
 if not GATE.exists():
     unevaluable("gate が見つからない: .claude/skills/review-skill/scripts/skill_review_gate.py")  # 絶対パス（利用者名を含む）は出さない
+shas = []
+if tool:
+    where, got = load_narrow().tool_place(ev, str(root), deadline)
+    if where == "deny":
+        deny(PFX + got)
+    if where == "other":
+        silent()
+    root, shas = Path(got[0]), got[1]
 left = deadline - time.time()
 try:
     p = subprocess.run([sys.executable, "-S", str(GATE), "--repo-root=%s" % root, "--all", "--strict"],
@@ -155,20 +190,17 @@ if not bad:
     decision, extra = "deny", "担当分の判定は評価不能（gate の出力に skill 名が無い）"
 else:
     try:
-        sys.dont_write_bytecode = True  # hook のディレクトリに __pycache__ を作らない
-        sys.path.insert(0, str(script_dir))
-        import skill_review_narrow
-        # 正規表現が見つけた種類の並びを渡し、plain_git の種類との照合は narrow が行う（案内の文の正本も narrow の GUIDE）
-        decision, extra = skill_review_narrow.narrow(ev, str(root), bad, deadline,
-                                                     regex_kinds=[x.group(2).lower() for x in matches])
+        skill_review_narrow = load_narrow()
+        if tool:
+            decision, extra = skill_review_narrow.narrow_tool(str(root), shas, bad, deadline)
+        else:  # 正規表現が見つけた種類の並びを渡し、plain_git の種類との照合は narrow が行う（案内の文の正本も narrow の GUIDE）
+            decision, extra = skill_review_narrow.narrow(ev, str(root), bad, deadline,
+                                                         regex_kinds=[x.group(2).lower() for x in matches])
     except Exception as e:  # 読み込めない時も deny（今と同じ結果）
         decision, extra = "deny", "担当分の判定は評価不能（%s）" % type(e).__name__
 if decision == "allow":
     emit({"systemMessage": PFX + extra})
-emit({"hookSpecificOutput": {
-    "hookEventName": "PreToolUse",
-    "permissionDecision": "deny",
-    "permissionDecisionReason": D + " " + extra}})
+deny(D + " " + extra)
 PY
 
 "$PYTHON" -S -c "$PYSCRIPT" "$SCRIPT_DIR" <<<"$INPUT"

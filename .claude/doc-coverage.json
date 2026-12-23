@@ -91,6 +91,8 @@
     ".claude/skills/minimal-first-development/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
     ".claude/skills/model-cost-optimization-routing/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/multi-tenant-template-injector/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
+    ".claude/skills/parallel-push-queue/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
+    ".claude/skills/parallel-push-queue/scripts/push_own_commits.py": {"status": "agent-doc", "docs": [".claude/skills/parallel-push-queue/SKILL.md"], "reason": "parallel-push-queue の手順から呼ぶ送る道具で、使い方と限界は SKILL.md にあり、skill の働きは skills-index に載る"},
     ".claude/skills/playwright-mcp-e2e-testing/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/progress-report-format/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"], "verified": [{"date": "2026-12-22", "commit_scope": ".claude/skills/progress-report-format/SKILL.md", "why": "2.4.0 で変えたのは criteria の誤りの返し方と終了コード（読み書きの誤り 2・想定外の例外 3）で、skills-index の行が説明する skill の働きは変わらないので docs を変えない"}]},
     ".claude/skills/progress-report-format/scripts/render_report.py": {"status": "agent-doc", "docs": [".claude/skills/progress-report-format/SKILL.md"], "reason": "progress-report-format の手順から呼ぶ描画の script で、skill の働きは skills-index に載る"},

@@ -933,6 +933,14 @@ class Gate(Base):
         self.assertIn("***", reason)
         self.assertNoTerm(reason)
 
+    def test_local_targets_gate_fires_on_push_own_commits(self):
+        cmd = ("python C:/work/.claude/skills/parallel-push-queue/scripts/push_own_commits.py "
+               f"--from {self.root.as_posix()} --session x")
+        self.write_cfg()
+        self.silent(self.hook(GATE, self.bash_payload(cmd)))
+        self.term_commit()
+        self.assertDeniedByTerm(self.hook(GATE, self.bash_payload(cmd)))
+
     def test_gate_silent_when_git_hook_active(self):
         self.ready()
         self.term_commit()

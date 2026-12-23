@@ -1184,12 +1184,17 @@ def deny_json(reason):
                                               "permissionDecisionReason": reason}}, ensure_ascii=False)
 
 
+def _mentions_push(low):
+    """push しうるコマンドか（小文字にした文字列）。送る道具の中の push は文字列に出ないので、名前で拾う（CR-173）。"""
+    return "push_own_commits" in low or ("git" in low and ("push" in low or "send-pack" in low))
+
+
 def hook_pre_git(root, raw):
     try:
         ev = json.loads(raw) if raw.strip() else {}
     except ValueError:
         low = raw.casefold()
-        if "git" in low and ("push" in low or "send-pack" in low) and (main_root(root) / REL).exists():
+        if _mentions_push(low) and (main_root(root) / REL).exists():
             print(deny_json("ローカル専用の対象名の検査を評価できない（hook の入力が読めない）。"
                             f"{REL} を直すか、人が hook の登録を外す"))
         return OK
@@ -1200,7 +1205,7 @@ def hook_pre_git(root, raw):
     if not isinstance(cmd, str):
         return OK
     low = cmd.casefold()
-    if "git" not in low or not ("push" in low or "send-pack" in low):
+    if not _mentions_push(low):
         return OK
     mroot = main_root(root)
     if not (mroot / REL).exists():

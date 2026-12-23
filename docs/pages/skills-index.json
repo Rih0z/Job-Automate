@@ -72,7 +72,7 @@
         },
         {
           "type": "p",
-          "html": "skill を作成・変更したら <code>/review-skill</code> は<strong>必須</strong>（規則の本体は <a href=\"../CLAUDE.md\"><code>CLAUDE.md</code></a> の「<code>YOU MUST</code>: skill の作成・変更は review-skill を通す」。<code>PASS</code> の記録が無いまま完了報告・コミット・push をしない）。<code>/review-skill</code> の記録は <code>.claude/review-history/skill-review/</code> に残り、Stop hook がその session の編集した skill に記録が無いと終了を止め（別の session の分は名前を知らせて通す）、commit と push は PreToolUse hook（<code>.claude/hooks/pre-git-skill-review-gate.sh</code>）が全件で検査し、未レビューがあっても単独の <code>git commit -m '…'</code> と今の branch の <code>git push</code> はその commit・push に入る skill だけで判定する（git の hook〈<code>.githooks/</code>〉は基本的に使わず、<code>core.hooksPath</code> は設定しない）（コマンド文字列の照合なので、git の別名・スクリプト経由の push は見ない）（この repo の <code>.claude/settings.json</code> に登録した場合）。gate が exit 0 でも、全 skill が別エージェントのレビュー済みという意味ではない（既存 54 skill は負債台帳で免除）。コピー先では gate は働かない。"
+          "html": "skill を作成・変更したら <code>/review-skill</code> は<strong>必須</strong>（規則の本体は <a href=\"../CLAUDE.md\"><code>CLAUDE.md</code></a> の「<code>YOU MUST</code>: skill の作成・変更は review-skill を通す」。<code>PASS</code> の記録が無いまま完了報告・コミット・push をしない）。<code>/review-skill</code> の記録は <code>.claude/review-history/skill-review/</code> に残り、Stop hook がその session の編集した skill に記録が無いと終了を止め（別の session の分は名前を知らせて通す）、commit と push は PreToolUse hook（<code>.claude/hooks/pre-git-skill-review-gate.sh</code>）が全件で検査し、未レビューがあっても単独の <code>git commit -m '…'</code> と今の branch の <code>git push</code> はその commit・push に入る skill だけで判定する（git の hook〈<code>.githooks/</code>〉は基本的に使わず、<code>core.hooksPath</code> は設定しない）（コマンド文字列の照合なので、git の別名・スクリプト経由の push は見ない。例外は <code>parallel-push-queue</code> の送る道具で、その呼び出しは push として見る）（この repo の <code>.claude/settings.json</code> に登録した場合）。gate が exit 0 でも、全 skill が別エージェントのレビュー済みという意味ではない（既存 54 skill は負債台帳で免除）。コピー先では gate は働かない。"
         },
         {
           "type": "p",
@@ -178,6 +178,10 @@
             [
               "<a href=\"../.claude/skills/handoff-cold-read/SKILL.md\"><code>handoff-cold-read</code></a>",
               "引継ぎ資料を、会話の履歴を持たない読み手〈写しだけを読む制限付きの <code>claude -p</code>〉が資料だけで再開できるかを 5 問で確かめ、作者でない照合役が資料の行と commit で判定する。正本は <code>criteria/cold-read.json</code>。"
+            ],
+            [
+              "<a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a>",
+              "複数の session が同じ repo で commit している時に、名指しした自分の未 push の commit だけを、作業ツリーと branch を触らずに origin の既定の branch へ送る。同じ clone の送信は 1 本ずつ並べ、先を越されたら最新の上に載せ直す。ぶつかる時・他の担当の commit と重なる時は、送らずに次の一手を出す。機微情報の検査はまだ持たない。"
             ],
             [
               "<a href=\"../.claude/skills/workflow-coverage-and-structure/SKILL.md\"><code>workflow-coverage-and-structure</code></a>",

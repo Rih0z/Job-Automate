@@ -783,5 +783,90 @@ class NarrowRealGate(NarrowBase):
         self.assertIn("other", reason)
 
 
+class PushTool(NarrowBase):
+    """送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。"""
+    TOOL = "python C:/work/.claude/skills/parallel-push-queue/scripts/push_own_commits.py"
+
+    def setUp(self):
+        super().setUp()
+        self.branch = self.add_remote()
+        self.git("remote", "set-head", "origin", self.branch)
+
+    def add_remote(self, name="origin"):
+        return Narrow.add_remote(self, name)
+
+    def call(self, *args, src=None):
+        return "%s --from '%s' --session x%s" % (self.TOOL, (src or self.root).replace(os.sep, "/"), "".join(" " + a for a in args))
+
+    def change(self, rel, cwd=None):
+        """rel を変えて commit し、その sha を返す。"""
+        base = cwd or self.root
+        self.write(os.path.join(base, rel), "changed\n")
+        self.git("add", rel, cwd=base)
+        self.git("commit", "-q", "-m", "x", cwd=base)
+        return self.git("rev-parse", "HEAD", cwd=base).stdout.decode().strip()
+
+    def worktree(self):
+        wt = os.path.join(self.tmp.name, "wt")
+        self.git("worktree", "add", "-q", "--detach", wt)
+        return wt
+
+    def assert_guided(self, command, tool="Bash"):
+        reason = self.deny_reason(self.run_hook(command, tool=tool))
+        self.assertIn("絶対パス", reason)
+        self.assertIn("単独", reason)
+
+    def test_skill_review_gate_fires_on_push_own_commits(self):
+        self.set_full(1, bad=["foo"])
+        self.change(".claude/skills/foo/SKILL.md")
+        self.assertIn("担当分の skill が PASS でない: foo", self.deny_reason(self.run_hook(self.call())))
+        self.assertIn("担当分の skill が PASS でない: foo", self.deny_reason(self.run_hook("git push")))  # git push と同じ判定
+        self.set_full(0)
+        self.assertEqual(self.run_hook(self.call()), "")
+
+    def test_skill_review_gate_ignores_mentions_of_the_tool(self):
+        self.set_full(1, bad=["foo"])
+        for cmd in ("cat .claude/skills/parallel-push-queue/scripts/push_own_commits.py", "git add -- a/push_own_commits.py",
+                    "python a/test_push_own_commits.py"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.run_hook(cmd), "")
+
+    def test_skill_review_gate_uses_from_worktree(self):
+        self.set_full(1, bad=["foo"])
+        wt = self.worktree()
+        shutil.copy(os.path.join(self.root, "gate-exit.txt"), wt)
+        shutil.copy(os.path.join(self.root, "gate-bad.txt"), wt)
+        self.change(".claude/skills/foo/SKILL.md", cwd=wt)          # 未レビューの skill は wt（detached）の範囲だけにある
+        self.assertIn("PASS でない: foo", self.deny_reason(self.run_hook(self.call(src=wt))))
+        self.assertIn("skill の変更が無い", self.allow_note(self.run_hook(self.call())))
+        self.assert_guided(self.call(src=os.path.join(self.tmp.name, "no-such-dir")))
+        other = os.path.join(self.tmp.name, "other")
+        os.makedirs(other)
+        self.git("init", "-q", cwd=other)
+        self.assertEqual(self.run_hook(self.call(src=other)), "")   # 別の repo は、この検査の対象外
+
+    def test_skill_review_gate_relative_or_compound_from_denied(self):
+        self.set_full(0)                                              # 全件が PASS でも、場所が決まらなければ止める
+        tail = self.call()[len(self.TOOL):]
+        for cmd in (self.TOOL + " --from . --session x", "cd x && " + self.call(), self.call() + "; ls", self.call() + " | cat",
+                    self.TOOL + ' --from "$ROOT"', self.TOOL + " --session x", self.call() + " --from C:/x", self.call("--zzz"),
+                    "python -X utf8 C:/work/push_own_commits.py --from .", "C:/work/push_own_commits.py --from .",
+                    "python C:/work/PUSH_OWN_COMMITS.PY --from .",
+                    "T=C:/work/push_own_commits.py; python $T" + tail):
+            with self.subTest(cmd=cmd[:120]):
+                self.assert_guided(cmd)
+        self.assert_guided(self.call(), tool="PowerShell")
+
+    def test_skill_review_gate_narrows_to_sha(self):
+        self.set_full(1, bad=["foo"])
+        self.change(".claude/skills/foo/SKILL.md")
+        mine = self.change(".claude/skills/slide-x/SKILL.md")
+        note = self.allow_note(self.run_hook(self.call("--sha", mine)))
+        self.assertIn("slide-x", note)
+        self.set_full(1, bad=["foo", "slide-x"])
+        self.assertIn("PASS でない: slide-x", self.deny_reason(self.run_hook(self.call("--sha", mine))))
+        self.assertIn("評価不能", self.deny_reason(self.run_hook(self.call("--sha", "f" * 40))))
+
+
 if __name__ == "__main__":
     unittest.main()
