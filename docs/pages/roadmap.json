@@ -349,15 +349,15 @@
             ],
             [
               "15",
-              "<code>CR-192</code>",
-              "<code>CR-100</code> で partial と判定した公式原則の残りを直す（止める hook の onFailure、prompt-audit を点検に入れる、観点への原則の番号の組み込み、配る雛形の古い指示、deny を移植の要素にして対象へ反映）",
+              "<code>CR-207</code>",
+              "端末の個人の設定を直す: 助言役のモデル（advisor）を、止まる日の 2027-01-05 に外す。自動モードの設定の文は、利用者の返事を受けて直す",
               "<code>P2</code>",
               "1",
               "<code>rules</code>",
-              "保留",
-              "<a href=\"design-philosophy.html#sec-harness-building\">ハーネス自体の組み立て方</a>",
-              "<code>CR-100</code>",
-              "<code>CR-100</code> から分けた"
+              "未着手",
+              "",
+              "",
+              ""
             ],
             [
               "16",
@@ -2766,30 +2766,6 @@
             {
               "type": "p",
               "html": "docs と報告の資料を作る skill を、文字を減らして図と要点で分かる資料が出来る形に直す（見本を利用者に見せて決め、字数と図の検査で守らせる）"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-192",
-      "label": "CR-192",
-      "sections": [
-        {
-          "id": "issue-cr-192-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-harness-building\">ハーネス自体の組み立て方</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 保留　日付: 2026-12-23"
-            },
-            {
-              "type": "p",
-              "html": "<code>CR-100</code> で partial と判定した公式原則の残りを直す（止める hook の onFailure、prompt-audit を点検に入れる、観点への原則の番号の組み込み、配る雛形の古い指示、deny を移植の要素にして対象へ反映）"
             }
           ]
         }

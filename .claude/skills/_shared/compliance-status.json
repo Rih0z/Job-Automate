@@ -1,6 +1,6 @@
 {
   "schema": "compliance-status/v1",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "description": "Job-Automate 自身の、公式原則（anthropic-best-practices.json の principle id）ごとの採用状況・findings（CR-xx）・監査ログ。観点の SoT は anthropic-best-practices.json、本ファイルはその採用状況だけを持つ（repo-specific・移植不可）。整合は scripts/check_compliance_status.py が検査する（全単射・evidence 実在・enum・backlog/partial の cr 必須）。 findings の任意のキー: requests（利用者の要望の原文の記録 [{\"at\", \"text\"}]。issue_tracker.py request が足す）と related（finding を足した時に issue_tracker.py related で確かめた関連する課題の配列。各要素はリポジトリ相対パスで、台帳の課題は <パス>#<id>〈例 .claude/skills/_shared/compliance-status.json#CR-62〉、md の課題はそのパス。無ければ []。2026-12-01 より前の finding には id だけの要素が残る）と acceptance（合格の条件。何を確かめたら終わりかを、確かめ方の分かる文で書いた配列）。新しい finding で related・acceptance が無い、または related の要素が相対パスでない・index に無い・id が無いと、git commit の前に pre-git-ledger-gate.sh の check-new が止める（CR-96・KH-0005・KH-0018）。形は check_compliance_status.py の V7 が検査する。 棚卸しの任意のキー: priority（P1・P2・P3）、reviewed（前提を確かめた日 YYYY-MM-DD）、premise（[{path, contains?}]。前提のファイルと記述）、resolution（status obsolete の時は必須）、superseded_by（obsolete の時だけ。統合先の id）。status obsolete は前提が変わって不要になったもの（消さずに残す）。形は V8 が検査し、候補は issue_tracker.py triage が出す。 severity は影響の大きさ（High: このリポジトリの中核目的〈別プロジェクトへの移植〉の結果を誤らせる、または CLAUDE.md の YOU MUST を満たせない / Medium: 特定の条件で誤判定・停止するが回避策がある / Low: 表記・一部の環境・将来の配布でだけ問題になる）。priority は着手の順（P1: 次に着手。severity が High か、P1 と同じ skill の再レビューに載せる方が安いもの / P2: 関係する所を触る時 / P3: 利用者の判断待ちか費用が大きい）。findings は priority → severity の順に並べる。終了した finding（done・false-positive・obsolete）は台帳から消してよく、経緯は git 履歴で追う（2026-11-12 に 34 件を削除）。",
   "enums": {
     "principle_status": [
@@ -856,13 +856,13 @@
       "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: PostToolUse の 3 本は、1 回の Write・編集・commit ごとにその結果だけを記録する。複数の tool の結果をまとめて見る hook は無いので、PostToolBatch に移す物が無い。 組み込み先: 未組み込み。組み込まなくてよい。該当する hook が無く、足す時は harness-compliance-audit がカタログの hooks の原則として見られる"
     },
     "hooks.keep-enforced-set-small": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
         ".claude/settings.json"
       ],
-      "cr": "CR-192",
-      "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 登録 23 件のうち止める物は 10 件（PreToolUse 5、Stop 5）、知らせる・記録するだけの物は 13 件、deny は 3 件。公式の例の 40 個より少ないが、運用者の好みと明記した session-ledger が終了を止めている。最小の直しは、それを通知だけにするか handoff-knowhow の gate とまとめること。 組み込み先: 組み込み済み: harness-placement-review の P05（placement-matrix.json:194）。止める物の件数を手順 B の G3 で分けて数えるとなおよい 2026-12-23 CR-192: 止める hook 11 本を同じ節の表で 1 本ずつ確かめ、session-ledger の Stop のほかは、防ぐ害があり減らす物は無いと判断した。session-ledger は、利用者が好みとして頼んだ「要求を全部満たしたかを確実に確かめる仕組み」（2026-11-20、CR-60 の原文）で、終了を止めることまで利用者が決めた記録は無い。止めるまま残すか、知らせるだけにするかを利用者に聞いており、返事まで partial。"
+      "cr": null,
+      "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 登録 23 件のうち止める物は 10 件（PreToolUse 5、Stop 5）、知らせる・記録するだけの物は 13 件、deny は 3 件。公式の例の 40 個より少ないが、運用者の好みと明記した session-ledger が終了を止めている。最小の直しは、それを通知だけにするか handoff-knowhow の gate とまとめること。 組み込み先: 組み込み済み: harness-placement-review の P05（placement-matrix.json:194）。止める物の件数を手順 B の G3 で分けて数えるとなおよい 2026-12-23 CR-192: 止める hook 11 本を同じ節の表で 1 本ずつ確かめ、session-ledger の Stop のほかは、防ぐ害があり減らす物は無いと判断した。session-ledger は、利用者が好みとして頼んだ「要求を全部満たしたかを確実に確かめる仕組み」（2026-11-20、CR-60 の原文）で、終了を止めることまで利用者が決めた記録は無い。止めるまま残すか、知らせるだけにするかを利用者に聞いており、返事まで partial。 2026-12-24 CR-192: 利用者が、session の指示の台帳の hook を、応答の終わりを止めるまま残すと決めた（判断のページの 2a）。止める hook 11 本は全部、残す理由がある。"
     },
     "permissions.never-rules-in-deny": {
       "status": "adopted",
@@ -5438,7 +5438,7 @@
       "finding": "CR-100（公式の新しい原則の採用状況の評価、2026-12-19）で partial と判定した台帳の行が、直されないまま残っている。中身は次のとおり。(1) 止める役の hook（pre-git-skill-review-gate.sh・pre-git-doc-hygiene-gate.sh など）に onFailure: block が無く、hook が壊れると全部を通す（hooks.onfailure-block）。(2) /doctor の prompt-audit と /skill-doctor が点検の手順に入っていない（claude-md.prompt-audit）。(3) 止める hook の数が多く、少なく保つ方針と照らしていない（hooks.keep-enforced-set-small）。(4) skill の disallowed-tools の要否を決めていない（skills.disallowed-tools）。(5) 新しい原則の ID が、各 skill の観点（criteria）に組み込まれていない。(6) agent-harness-bootstrap の template.md:80 が、古いモデル向けの急かす語（Don't hold back. Give it your all!）を他のプロジェクトへ配る（claude-md.drop-older-model-prompting）。(7) CR-100 で .claude/settings.json に入れた、取り消せない git の操作の deny 18 行が provenance.json の要素に無く、移植の選択に出ず、端末ローカルの対象へも反映していない。(8) 個人の設定の狭い allow（git push の 4 行）が force push の形も通す（permissions.narrow-allow-skips-classifier。allow を消すかは利用者の判断）。CR-100 の計画の審査が出した観点の提案 2 件（ゲートの例外を広げる変更の突き合わせ、settings の要素の provenance）も、harness-plan.json の change_rules に沿って扱う候補として残る。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "compliance-status.json の principles で、cr がこの課題を指す行が 0 になっている（各行が直されて adopted になるか、直さない理由を note に書いて別の status になっている）。確かめ方: python で principles を読み、cr がこの課題の行を数える。ただし claude-md.include-exclude・claude-md.line-necessity・claude-md.move-procedures-out・claude-md.on-demand-goes-to-skills・claude-md.overspecified-prune-or-hook・claude-md.contradictions-picked-arbitrarily の 6 行は、直しを持つ issue/anthropic-07.md を cr が指し、status が partial のままで、その票の完了条件に 6 行の始末が入っていればよい",
@@ -5457,8 +5457,8 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 15,
-      "note": "2026-12-19: CR-100 の手順 2 で起票。判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json（CR-100 の手順 4 で作る）と、作業の記録 .tmp/work/cr100/review-a-24-principles.json。CLAUDE.md の整理（line-necessity・move-procedures-out など 5 件と contradictions-picked-arbitrarily）の直しそのものは issue/anthropic-07.md で行い、この課題は台帳の行を閉じる。 2026-12-19: CR-100 の settings.json の判定（minor）: deny は git -C <path> push --force・git -c x=y reset --hard・git push -uf・git push origin +main・sh -c の形をすり抜ける。直し方の候補は deny に git -C の形を足すか、既にある PreToolUse の hook で文字列の形に依らずに判定すること（公式は後者を勧める）。 2026-12-19: CR-100 の手順 5 で、カタログを持つ端末ローカルの対象（1 件）へ公式カタログの変更（e6998a4）を写さなかった。対象のカタログの中身はこの repo の変更前の版と同じだが、写した版を記録する対象側の SOURCE のファイルは、それより古い commit と件数を指したままで、digest の作り方も対象の計画に無い。SOURCE を直す手順を決めてから写す。 2026-12-22（CR-194 の監査で直した・見つけた）: (6) の template.md:80 の急かす語は commit 7e3c899 で消した。残りに 1 件足す: .claude/model-selection.json の公式の文が Opus 5.5・Sonnet 5.5 世代の写しなので、公式のページを取り直して 5.6 の既定の effort と advisor の組み合わせに直し、T1・T2 の写しも合わせる（.claude/review-history/compliance/2026-12-22-cr194-prompt-audit/report.md の F-09）。 2026-12-22: (2) の prompt-audit を点検の手順に入れる件は CR-196（自前と Anthropic のレビュー skill を比べて寄せる）へ移した。 2026-12-22（CR-194 の採点者の報告。直す前に公式の今の文で確かめる）: 公式原則カタログの skills.description-key-use-case-first の note は「skillListingMaxDescChars も無い」と書くが、今の公式では設定できる。skills.reserved-names に予約名 synced が無い。 2026-12-23（進行中）: 段 A〜E を作業ツリーに入れ、別エージェントの審査中。次の一手: 審査の指摘を直して commit し、端末ローカルの対象 2 つへ反映（段 G）してから閉じる（段 H）。段の中身は .tmp/plans/cr192-partial-principles.md。 2026-12-23: 計画 .tmp/plans/cr192-partial-principles.md（別エージェントの審査 PASS 86 点）で実施。観点に入れない原則 5 件と理由: hooks.posttoolbatch-for-batch-context（該当する hook が無い）、skills.fork-background-tool-set・skills.fork-self-contained（context: fork の skill が無い）、skills.injected-command-exit-code（本文でコマンドの出力を埋め込む skill が無い）、tools.semantic-stable-identifiers（自前の MCP の tool が無い。mcp-server-review の観点が受け持つ）。使う物ができた時に足す。 (3) 止める hook 11 本の要否は hooks.keep-enforced-set-small の note。session-ledger の 1 本だけ利用者の返事待ち。 onFailure の実測（Claude Code 2.1.356、使い捨ての repo）: 付けた hook は無い。block を付けた試しでは script 無し・終了コード 7・時間切れのどれも止まり、正常は通った。付けない試しではどれも通った。 deny の実測（同じ版、使い捨ての repo、36 行）: 止まるべき 10 形（git -C . push --force、git -C . reset --hard、git -c x.y=z reset --hard、git push -uf、git push origin +main、git push -fu、git -C . push -f、git -C . clean -fd、git -C . stash drop、git -C . stash clear）は、Bash と PowerShell の両方で全部止まった。通るべき 7 形も両方で全部通った。18 行だけの時は、Bash では 5 つのすり抜けの形が全部通った（PowerShell では 3 形が前から止まり、-uf は通り、+main は未確認）。 2026-12-23（保留）: この repo の分（段 A〜F）は commit・push した（fbe9974・b87691b・794ab9a・4f12e62・365708b）。端末ローカルの対象 2 つへの反映は、変更を作って別エージェントの審査で PASS したが、commit していない。1 つは対象の .git/index.lock（2026-12-23 12:19、0 バイト、持ち主不明）が残っていて add できない。もう 1 つは、commit の文の語が今回足した deny の行に当たって止まり、文を言い換えて打ち直したら、自動モードの検査が監督を弱める操作として止めた。どちらも利用者の判断を待つ。force push を承認の上で行うと決めている対象では、その 18 行を deny でなく ask に入れた。 deny の限界: 当て方は文字列なので、commit の文に語が並ぶだけでも止まる（git -C の形の行で実際に起きた）。git -C <パス> push の -uf と +main、-qf、--mirror、--delete、branch -D、checkout -- . は行が無い。 2026-12-23（反映済み）: 利用者の許可を得て、対象 2 つに commit・push し、local_propagation.py に記録した（未反映 0 件）。残っていた index.lock は、12:19 から変わっておらず、それより前に始まった git が居ないことを確かめて消した。続き: 残るのは hooks.keep-enforced-set-small の行の始末だけ。session の指示の台帳の hook を、止めるまま残すか、知らせるだけにするかの利用者の返事で、行を直して閉じる。"
+      "plan_rank": null,
+      "note": "2026-12-19: CR-100 の手順 2 で起票。判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json（CR-100 の手順 4 で作る）と、作業の記録 .tmp/work/cr100/review-a-24-principles.json。CLAUDE.md の整理（line-necessity・move-procedures-out など 5 件と contradictions-picked-arbitrarily）の直しそのものは issue/anthropic-07.md で行い、この課題は台帳の行を閉じる。 2026-12-19: CR-100 の settings.json の判定（minor）: deny は git -C <path> push --force・git -c x=y reset --hard・git push -uf・git push origin +main・sh -c の形をすり抜ける。直し方の候補は deny に git -C の形を足すか、既にある PreToolUse の hook で文字列の形に依らずに判定すること（公式は後者を勧める）。 2026-12-19: CR-100 の手順 5 で、カタログを持つ端末ローカルの対象（1 件）へ公式カタログの変更（e6998a4）を写さなかった。対象のカタログの中身はこの repo の変更前の版と同じだが、写した版を記録する対象側の SOURCE のファイルは、それより古い commit と件数を指したままで、digest の作り方も対象の計画に無い。SOURCE を直す手順を決めてから写す。 2026-12-22（CR-194 の監査で直した・見つけた）: (6) の template.md:80 の急かす語は commit 7e3c899 で消した。残りに 1 件足す: .claude/model-selection.json の公式の文が Opus 5.5・Sonnet 5.5 世代の写しなので、公式のページを取り直して 5.6 の既定の effort と advisor の組み合わせに直し、T1・T2 の写しも合わせる（.claude/review-history/compliance/2026-12-22-cr194-prompt-audit/report.md の F-09）。 2026-12-22: (2) の prompt-audit を点検の手順に入れる件は CR-196（自前と Anthropic のレビュー skill を比べて寄せる）へ移した。 2026-12-22（CR-194 の採点者の報告。直す前に公式の今の文で確かめる）: 公式原則カタログの skills.description-key-use-case-first の note は「skillListingMaxDescChars も無い」と書くが、今の公式では設定できる。skills.reserved-names に予約名 synced が無い。 2026-12-23（進行中）: 段 A〜E を作業ツリーに入れ、別エージェントの審査中。次の一手: 審査の指摘を直して commit し、端末ローカルの対象 2 つへ反映（段 G）してから閉じる（段 H）。段の中身は .tmp/plans/cr192-partial-principles.md。 2026-12-23: 計画 .tmp/plans/cr192-partial-principles.md（別エージェントの審査 PASS 86 点）で実施。観点に入れない原則 5 件と理由: hooks.posttoolbatch-for-batch-context（該当する hook が無い）、skills.fork-background-tool-set・skills.fork-self-contained（context: fork の skill が無い）、skills.injected-command-exit-code（本文でコマンドの出力を埋め込む skill が無い）、tools.semantic-stable-identifiers（自前の MCP の tool が無い。mcp-server-review の観点が受け持つ）。使う物ができた時に足す。 (3) 止める hook 11 本の要否は hooks.keep-enforced-set-small の note。session-ledger の 1 本だけ利用者の返事待ち。 onFailure の実測（Claude Code 2.1.356、使い捨ての repo）: 付けた hook は無い。block を付けた試しでは script 無し・終了コード 7・時間切れのどれも止まり、正常は通った。付けない試しではどれも通った。 deny の実測（同じ版、使い捨ての repo、36 行）: 止まるべき 10 形（git -C . push --force、git -C . reset --hard、git -c x.y=z reset --hard、git push -uf、git push origin +main、git push -fu、git -C . push -f、git -C . clean -fd、git -C . stash drop、git -C . stash clear）は、Bash と PowerShell の両方で全部止まった。通るべき 7 形も両方で全部通った。18 行だけの時は、Bash では 5 つのすり抜けの形が全部通った（PowerShell では 3 形が前から止まり、-uf は通り、+main は未確認）。 2026-12-23（保留）: この repo の分（段 A〜F）は commit・push した（fbe9974・b87691b・794ab9a・4f12e62・365708b）。端末ローカルの対象 2 つへの反映は、変更を作って別エージェントの審査で PASS したが、commit していない。1 つは対象の .git/index.lock（2026-12-23 12:19、0 バイト、持ち主不明）が残っていて add できない。もう 1 つは、commit の文の語が今回足した deny の行に当たって止まり、文を言い換えて打ち直したら、自動モードの検査が監督を弱める操作として止めた。どちらも利用者の判断を待つ。force push を承認の上で行うと決めている対象では、その 18 行を deny でなく ask に入れた。 deny の限界: 当て方は文字列なので、commit の文に語が並ぶだけでも止まる（git -C の形の行で実際に起きた）。git -C <パス> push の -uf と +main、-qf、--mirror、--delete、branch -D、checkout -- . は行が無い。 2026-12-23（反映済み）: 利用者の許可を得て、対象 2 つに commit・push し、local_propagation.py に記録した（未反映 0 件）。残っていた index.lock は、12:19 から変わっておらず、それより前に始まった git が居ないことを確かめて消した。続き: 残るのは hooks.keep-enforced-set-small の行の始末だけ。session の指示の台帳の hook を、止めるまま残すか、知らせるだけにするかの利用者の返事で、行を直して閉じる。 2026-12-24（終えた）: 利用者の返事「subete suisyou desusumete」（報告の 3 件への返事）。判断のページの 2a（指示の台帳の hook は止めるまま残す）、3a（advisor は止まる日の 2027-01-05 にやめて設定を外す。それまでは今のまま。実施は CR-207）、5a（個人の設定の git push の 4 行は残す。変更なし）。判断のページの 6（自動モードの設定の書き方）はこの返事に含まれず、残し先を CR-207 に移した。"
     },
     {
       "id": "CR-193",
@@ -5894,6 +5894,32 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 20,
       "note": "2026-12-23 起票（気づきの記録から）。(3) は対象への写しにも入るので、直したら写し直す。"
+    },
+    {
+      "id": "CR-207",
+      "date": "2026-12-24",
+      "finding": "端末の個人の設定（git に入らない）に、期日と返事を待つ直しが 2 件残り、CR-192（一部だけ守れている公式原則の残りを直す）を閉じると引き受ける課題が無くなる。(1) 助言役のモデル（advisor）は公式が 2027-01-05（協定世界時）に止める。利用者は 2026-12-24 に、止まる日にやめて設定を外すと決めた。(2) 自動モードの個人の設定の文を公式の勧める書き方に直すかは、判断のページ docs/decisions.html の 6 で利用者の返事を待っている。",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "2027-01-05 以降に、.claude/settings.local.json に advisorModel が無く、.claude/model-selection.operator.json の OP-04・advisor の欄・CK-03 が、使わない形に直っている。確かめ方: 両方のファイルを advisor で検索する。期日より前には外さない",
+        "判断のページの 6 に利用者の返事があり、6a なら直した文を利用者に見せてから入れ、6b なら変えないと note に書いてある。確かめ方: note と docs/pages/decisions.json を読む"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-192",
+        ".claude/skills/_shared/compliance-status.json#CR-204"
+      ],
+      "requests": [
+        {
+          "at": "2026-12-24",
+          "text": "subete suisyou desusumete"
+        }
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 15,
+      "note": "2026-12-24: CR-192 を閉じる時に起票。requests の返事は、CR-192 の報告の 3 件（指示の台帳の hook・push の許可・advisor）への物で、判断のページの 6 は含まない。"
     }
   ],
   "audit_log": [

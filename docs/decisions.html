@@ -48,40 +48,28 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <nav class="tabs" data-portal-tabs><a href="#tab-summary" data-portal-tab>まとめ</a><a href="#tab-body" data-portal-tab>本文</a><a href="#tab-x-details" data-portal-tab>詳しい説明</a><a href="#tab-glossary" data-portal-tab>用語解説</a><a href="#tab-info" data-portal-tab>記録の情報</a></nav>
 <section id="tab-summary" data-portal-panel>
 <h2>まとめ</h2>
-<p>あなたの返事を待っている 16 項目を 1 か所に集めたページ。「本文」のタブの表を見て、「全部 a」か「1a 2b 3a」の形で一度に答えられる。</p><ul><li>どの項目も a がおすすめ。「全部 a」で何が変わるかは、本文の先頭に書いた。16 は後から足したので「全部」に入らない。「全部 a と 16a」のように書く。</li><li>急ぐのは 1（資料の見本の形）と 16（作業場所の古い写しをそろえる）。返事があるまで、それぞれの作業が止まっている。</li><li>3（助言役のモデル）は 2027-01-05 に期限が来る。ほかは、答えなければ今のまま動く。</li></ul>
+<p>あなたの返事を待っている 13 項目を 1 か所に集めたページ。「本文」のタブの表を見て、「全部 a」か「1a 4b 6a」の形で一度に答えられる。</p><ul><li>どの項目も a がおすすめ。「全部 a」で何が変わるかは、本文の先頭に書いた。16 は後から足したので「全部」に入らない。「全部 a と 16a」のように書く。</li><li>急ぐのは 1（資料の見本の形）と 16（作業場所の古い写しをそろえる）。返事があるまで、それぞれの作業が止まっている。</li><li>どれも、答えなければ今のまま動く。</li></ul>
 </section>
 <section id="tab-body" data-portal-panel>
 <h2>本文</h2>
 <section id="sec-list">
 <h3>答え方と、全部の項目</h3>
-<p class="note"><strong>全部おすすめどおりでよければ、「全部 a」とだけ返す。</strong>違う所だけ変える時は「全部 a、ただし 2b 10b」。1 つずつなら「1a 2b 3a」。分からない項目は「3 は保留」でよい。返事は Claude Code のどの会話に書いてもよい。</p>
-<div class="tablewrap"><table><thead><tr><th>「全部 a」で変わる物</th><th>項目</th></tr></thead><tbody><tr><td>消す物: 使っていない検査の部品と、手順書 2 つ（git の履歴から戻せる）</td><td>9・10・11</td></tr><tr><td>GitHub の設定: 本線の書き換えと削除を禁じる</td><td>4</td></tr><tr><td>この端末の個人の設定と決まり: 文を直す・1 文足す・助言役を外す</td><td>3・6・15</td></tr><tr><td>資料の作り方: 見本の形にそろえる（見本を開いてから答えてほしい）</td><td>1</td></tr><tr><td>今のまま、または小さな直し</td><td>2・5・7・8・12・13・14</td></tr></tbody></table></div>
-<p>「全部」は、2026-12-23 に載せた 1〜15 を指す。16 は 2026-12-24 に足したので、「全部」に入れず、別に答えてほしい。10 と 11 は、使ったことが無いかを思い出してから答えてほしい。</p>
-<div class="tablewrap"><table><thead><tr><th>番号</th><th>何を決めるか</th><th>推奨</th><th>急ぎ度</th><th>答えないとどうなるか</th></tr></thead><tbody><tr><td>1</td><td>資料の見本の形で進めてよいか</td><td>1a この形で進める</td><td>高</td><td>資料を読みやすくする作業が止まったまま</td></tr><tr><td>2</td><td>依頼の記録の検査で、応答の終わりを止め続けるか</td><td>2a 止めるまま残す</td><td>中</td><td><code>CR-192</code>（公式の原則とのずれを直す）を閉じられない</td></tr><tr><td>3</td><td>助言役のモデル（advisor）が 1 月 5 日に使えなくなった後どうするか</td><td>3a 止まる日にやめる</td><td>中</td><td>1 月 5 日に自動で止まる。設定だけが残る</td></tr><tr><td>4</td><td>公開中の本線（main）に、消せない・書き換えられない守りを付けるか</td><td>4a 書き換えと削除だけ禁じる</td><td>中</td><td>守りは手元の設定だけのまま</td></tr><tr><td>5</td><td>Claude が確認なしで公開（push）できる個人の設定を残すか</td><td>5a 残す</td><td>低</td><td>今のまま、確認なしで公開する</td></tr><tr><td>6</td><td>自動モードの個人の設定の書き方を直してよいか</td><td>6a 直してよい</td><td>低</td><td>公式の勧めと違う書き方のまま動く</td></tr><tr><td>7</td><td>手順書の効き目の試験を、どこまで作るか</td><td>7a 新しく作る時と大きく直す時だけ</td><td>低</td><td>方針はあるが、試験は 0 件のまま</td></tr><tr><td>8</td><td>手順書を claude.ai（ブラウザ版）でも使えるようにするか</td><td>8a 予定は無い</td><td>低</td><td>使えないまま。害は無い</td></tr><tr><td>9</td><td>使っていない古い検査の部品を消すか</td><td>9a 消す</td><td>低</td><td>部品が残り、手入れの手間が続く</td></tr><tr><td>10</td><td>手順書「取引先ごとの定型文の差し込み」を外すか</td><td>10a 外す</td><td>低</td><td>残ったまま。害は小さい</td></tr><tr><td>11</td><td>手順書「段階を踏む深い調査」を外すか</td><td>11a 外す</td><td>低</td><td>残ったまま。害は小さい</td></tr><tr><td>12</td><td>手順書「答えを伏せた比較試験」を残すか</td><td>12a 残す</td><td>低</td><td>残ったまま</td></tr><tr><td>13</td><td>手順書「費用に合わせたモデルの選び方」をどうするか</td><td>13a 残して 1 文足す</td><td>低</td><td>説明が 2 か所に分かれたまま</td></tr><tr><td>14</td><td>審査の重さの判定を、機械にも覚えさせるか</td><td>14a 今は作らない</td><td>低</td><td>検査を作り替えるかが決まらず、<code>CR-202</code>（審査の重さを 3 段階に分ける） を閉じられない</td></tr><tr><td>15</td><td>ホームの決まりに「審査の重さはリポジトリの決まりに従う」と足してよいか</td><td>15a 足す</td><td>中</td><td>小さな直しでも、重い手順を求める文が残る</td></tr><tr><td>16</td><td>ほかのリポジトリの作業場所に残る古い写しを、新しい版にそろえてよいか（2026-12-24 に足した）</td><td>16a そろえる</td><td>高</td><td>会社のアドレスを止める仕組みが、そのリポジトリのふだんの作業場所では働かないまま（<code>CR-199</code>）</td></tr></tbody></table></div>
-<p>このページで使う言葉: commit は変更を手元に記録すること、push はその記録を GitHub に公開すること。9〜13 で「外す」「消す」と書いた物は、git の履歴から戻せる。3 と 5 の個人の設定は git に入っていないが、数行なので書き直せば戻る。エージェントは、作業を任せる Claude のこと。</p>
+<p class="note"><strong>全部おすすめどおりでよければ、「全部 a」とだけ返す。</strong>違う所だけ変える時は「全部 a、ただし 4b 10b」。1 つずつなら「1a 4b 6a」。分からない項目は「4 は保留」でよい。返事は Claude Code のどの会話に書いてもよい。</p>
+<div class="tablewrap"><table><thead><tr><th>「全部 a」で変わる物</th><th>項目</th></tr></thead><tbody><tr><td>消す物: 使っていない検査の部品と、手順書 2 つ（git の履歴から戻せる）</td><td>9・10・11</td></tr><tr><td>GitHub の設定: 本線の書き換えと削除を禁じる</td><td>4</td></tr><tr><td>この端末の個人の設定と決まり: 文を直す・1 文足す</td><td>6・15</td></tr><tr><td>資料の作り方: 見本の形にそろえる（見本を開いてから答えてほしい）</td><td>1</td></tr><tr><td>今のまま、または小さな直し</td><td>7・8・12・13・14</td></tr></tbody></table></div>
+<p>「全部」は、2026-12-23 に載せた 1〜15 のうち、まだ答えの無い物を指す（2・3・5 は 2026-12-24 に答えをもらって消した）。16 は 2026-12-24 に足したので、「全部」に入れず、別に答えてほしい。10 と 11 は、使ったことが無いかを思い出してから答えてほしい。</p>
+<div class="tablewrap"><table><thead><tr><th>番号</th><th>何を決めるか</th><th>推奨</th><th>急ぎ度</th><th>答えないとどうなるか</th></tr></thead><tbody><tr><td>1</td><td>資料の見本の形で進めてよいか</td><td>1a この形で進める</td><td>高</td><td>資料を読みやすくする作業が止まったまま</td></tr><tr><td>4</td><td>公開中の本線（main）に、消せない・書き換えられない守りを付けるか</td><td>4a 書き換えと削除だけ禁じる</td><td>中</td><td>守りは手元の設定だけのまま</td></tr><tr><td>6</td><td>自動モードの個人の設定の書き方を直してよいか</td><td>6a 直してよい</td><td>低</td><td>公式の勧めと違う書き方のまま動く</td></tr><tr><td>7</td><td>手順書の効き目の試験を、どこまで作るか</td><td>7a 新しく作る時と大きく直す時だけ</td><td>低</td><td>方針はあるが、試験は 0 件のまま</td></tr><tr><td>8</td><td>手順書を claude.ai（ブラウザ版）でも使えるようにするか</td><td>8a 予定は無い</td><td>低</td><td>使えないまま。害は無い</td></tr><tr><td>9</td><td>使っていない古い検査の部品を消すか</td><td>9a 消す</td><td>低</td><td>部品が残り、手入れの手間が続く</td></tr><tr><td>10</td><td>手順書「取引先ごとの定型文の差し込み」を外すか</td><td>10a 外す</td><td>低</td><td>残ったまま。害は小さい</td></tr><tr><td>11</td><td>手順書「段階を踏む深い調査」を外すか</td><td>11a 外す</td><td>低</td><td>残ったまま。害は小さい</td></tr><tr><td>12</td><td>手順書「答えを伏せた比較試験」を残すか</td><td>12a 残す</td><td>低</td><td>残ったまま</td></tr><tr><td>13</td><td>手順書「費用に合わせたモデルの選び方」をどうするか</td><td>13a 残して 1 文足す</td><td>低</td><td>説明が 2 か所に分かれたまま</td></tr><tr><td>14</td><td>審査の重さの判定を、機械にも覚えさせるか</td><td>14a 今は作らない</td><td>低</td><td>検査を作り替えるかが決まらず、<code>CR-202</code>（審査の重さを 3 段階に分ける） を閉じられない</td></tr><tr><td>15</td><td>ホームの決まりに「審査の重さはリポジトリの決まりに従う」と足してよいか</td><td>15a 足す</td><td>中</td><td>小さな直しでも、重い手順を求める文が残る</td></tr><tr><td>16</td><td>ほかのリポジトリの作業場所に残る古い写しを、新しい版にそろえてよいか（2026-12-24 に足した）</td><td>16a そろえる</td><td>高</td><td>会社のアドレスを止める仕組みが、そのリポジトリのふだんの作業場所では働かないまま（<code>CR-199</code>）</td></tr></tbody></table></div>
+<p>このページで使う言葉: commit は変更を手元に記録すること、push はその記録を GitHub に公開すること。9〜13 で「外す」「消す」と書いた物は、git の履歴から戻せる。6 の個人の設定は git に入っていないが、数行なので書き直せば戻る。エージェントは、作業を任せる Claude のこと。</p>
 </section>
 <section id="sec-first">
-<h3>先に答えてほしい物（1〜6 と 16）</h3>
+<h3>先に答えてほしい物（1・4・6・16）</h3>
 <h3>1. 資料の見本の形で進めてよいか</h3>
 <p>文字が多くて読みにくいという要望（<code>CR-200</code> 資料を図で分かる形にする）を受け、今のページ 2 枚を図中心に作り直した見本がある。この形を全部の資料の手本にしてよいか。</p>
 <ul><li><strong>1a</strong>（推奨） この形で進める。資料を作る手順書と、文字の多すぎを知らせる検査を、見本に合わせて直す</li><li><strong>1b</strong> 直してほしい所がある（「1b 図が小さい」のように一言添える）。見本を直して、もう一度見せる</li><li><strong>1c</strong> 今の形のままにする。見本は使わない</li></ul>
 <p>推奨の理由: 同じ問いに答えるために読む字数が、長期計画のページで 3 分の 1 ほどに減ったため。 詳しく: この端末の <code>.tmp/work/CR-200/samples/compare.html</code> をブラウザで開く。<a href="#sec-d-sample">数の比べ</a></p>
-<h3>2. 依頼の記録の検査で、応答の終わりを止め続けるか</h3>
-<p>あなたの指示は全部記録される。扱いを決めていない指示が残った時と、完了と報告したのに終えていない指示がある時は、応答の終わりで 1 回止めて片付けさせている。公式は「止める仕組みは少なく」と勧めるので、これを止めるままにするかを確かめたい。</p>
-<ul><li><strong>2a</strong>（推奨） 止めるまま残す。何も変えない</li><li><strong>2b</strong> 知らせるだけにする。止まらなくなるが、指示の取りこぼしに気づかず終わることがある</li></ul>
-<p>推奨の理由: 「全部満たしたか確実に確かめたい」という元の依頼に合うため。 詳しく: <a href="#sec-d-stop">止める仕組みの内訳</a></p>
-<h3>3. 助言役のモデル（advisor）が 1 月 5 日に使えなくなった後どうするか</h3>
-<p>作業の途中で、別の強いモデルに助言をもらう機能を使っている。公式がこの機能をやめると決め、2027-01-05 に止まる。</p>
-<ul><li><strong>3a</strong>（推奨） 止まる日にやめて、設定も外す</li><li><strong>3b</strong> 止まった後も、延長用の設定を入れて使い続ける（いつまで使えるかは分からない）</li><li><strong>3c</strong> 今すぐやめる。助言の分の費用がすぐ無くなる</li></ul>
-<p>推奨の理由: 公式が、助言役なしで動くように整えたと書いているため。 詳しく: <a href="#sec-d-advisor">止まる日と延長の方法</a></p>
 <h3>4. 公開中の本線（main）に、消せない・書き換えられない守りを付けるか</h3>
 <p>このリポジトリは公開で、GitHub の側には守りが無い。履歴の書き換えを止めているのは、この端末の Claude の設定だけで、人が打った時は止まらない。</p>
 <ul><li><strong>4a</strong>（推奨） 履歴の書き換えと本線の削除だけを GitHub で禁じる。ふだんの公開はそのまま</li><li><strong>4b</strong> 加えて、毎回「変更の依頼」（pull request）を通す。直接の公開はできなくなる</li><li><strong>4c</strong> 付けない。今のまま</li></ul>
 <p>推奨の理由: ふだんの速さを変えずに、取り返しのつかない事故だけを防げるため。 詳しく: <a href="#sec-d-guard">今の守りと、4a にした後</a></p>
-<h3>5. Claude が確認なしで公開（push）できる個人の設定を残すか</h3>
-<p>個人の設定（<code>.claude/settings.local.json</code>）に、公開の操作を聞かずに許す 4 行がある。便利だが、公開の前に人が見る機会は無い。</p>
-<ul><li><strong>5a</strong>（推奨） 残す。何も変えない</li><li><strong>5b</strong> 消す。公開のたびに確認が出ることがある</li></ul>
-<p>推奨の理由: 「公開は聞かずに行う」という以前の指示に合い、4 を a にすれば履歴の書き換えは GitHub の側でも止まるため。 詳しく: <a href="#sec-d-guard">今の守りと、4a にした後</a></p>
 <h3>6. 自動モードの個人の設定の書き方を直してよいか</h3>
 <p>自動モードの安全検査は、個人の設定（<code>~/.claude/settings.json</code>）の文を読んで判断する。公式は文章で書くことを勧めるが、文章でない行が混ざり、環境の説明にも今と合わない所がある。この設定は公開されない。</p>
 <ul><li><strong>6a</strong>（推奨） 直してよい。直した文を見せてから入れる</li><li><strong>6b</strong> そのままにする</li></ul>
@@ -138,18 +126,8 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <div class="tablewrap"><table><thead><tr><th>数えた物</th><th>長期計画・今</th><th>長期計画・見本</th><th>説明のページ・今</th><th>説明のページ・見本</th></tr></thead><tbody><tr><td>同じ問いに答えるために読む字数</td><td>4,633（3 か所）と、順位表を引く分</td><td>1,669（1 ページ）</td><td>3,113（節の全体）</td><td>1,337（節の全体）</td></tr><tr><td>図の枚数</td><td>0</td><td>5</td><td>1</td><td>1（ほかに表 2）</td></tr><tr><td>一番長い段落</td><td>410 字</td><td>82 字</td><td>371 字</td><td>91 字</td></tr></tbody></table></div>
 <ul><li>見本に載せていない物: 134 行の順位表、細かい限界、課題ごとの済んだこと。採る時は、これらを別の節に置く。</li><li>長期計画の最初の 1 画面の字数は、今（564 字）より見本（837 字）のほうが多い。うち 458 字は図の中の字。</li><li>読み手が正しく答えられるかの比べは、まだしていない。a を選んだ後に、同じ問いで確かめる。</li></ul>
 </section>
-<section id="sec-d-stop">
-<h3>2 の詳しい説明: 応答を止める仕組み</h3>
-<div class="tablewrap"><table><thead><tr><th></th><th>2a 止める（今）</th><th>2b 知らせるだけ</th></tr></thead><tbody><tr><td>扱いの決まっていない指示や、終えていない指示が残った時</td><td>応答の終わりで 1 回止め、片付けてから終わる</td><td>知らせが出て、そのまま終わる</td></tr><tr><td>手間</td><td>止まった分だけ応答が延びる</td><td>減る</td></tr><tr><td>必要な作業</td><td>無い。記録に「残すと決めた」と書くだけ</td><td>動きを変えるので、試験を先に書いて直す</td></tr></tbody></table></div>
-<p>操作や応答を止める仕組みは 11 本ある。1 本ずつ見直した結果、ほかの 10 本は防ぐ害がはっきりしていて残すと決めた。この 1 本だけは、応答を止めることまで頼まれた記録が無いので聞いている。</p>
-</section>
-<section id="sec-d-advisor">
-<h3>3 の詳しい説明: 助言役のモデル</h3>
-<div class="tablewrap"><table><thead><tr><th></th><th>内容</th></tr></thead><tbody><tr><td>止まる日</td><td>2027-01-05（協定世界時）。クラウド経由の一部の契約は 2027-01-20</td></tr><tr><td>公式の勧め</td><td>助言役を付けず、強いモデルを 1 つ選ぶ</td></tr><tr><td>続ける方法</td><td>起動の時に読む設定 <code>CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1</code> を入れて再起動する</td></tr><tr><td>費用</td><td>呼ばれるたびに、助言役が会話の全体を読む分がかかる</td></tr><tr><td>効き目</td><td>今の組み合わせで良くなったと測った公開の数字は無い</td></tr></tbody></table></div>
-<p>出どころ: <code>.claude/model-selection.json</code> と <code>.claude/model-selection.operator.json</code>。</p>
-</section>
 <section id="sec-d-guard">
-<h3>4・5・6 の詳しい説明: 公開まわりの守り</h3>
+<h3>4 と 6 の詳しい説明: 公開まわりの守り</h3>
 <div class="tablewrap"><table><thead><tr><th>操作</th><th>今</th><th>4a にした後</th></tr></thead><tbody><tr><td>Claude が履歴を書き換えて公開する</td><td>よくある形は、この端末の設定が止める</td><td>GitHub が断る</td></tr><tr><td>人が端末で同じ操作をする</td><td>止まらない</td><td>GitHub が断る</td></tr><tr><td>ふだんの公開</td><td>確認なしで通る</td><td>同じ</td></tr></tbody></table></div>
 <p>2026-12-23 に GitHub に問い合わせ、本線を守る設定が無いことを確かめた。4b は、毎回 1 手間増えるうえ、「確認を待たずに本線へ公開する」という今の決まりを変えることになる。</p>
 <p>6 の進め方: 今の文と直した文を並べて応答で見せ、よいと言われたら入れる。禁じている操作の範囲は変えない。設定の中身は公開しない物なので、このページには書かない。 6 と 15 は、返事をもらっても自動の安全検査が止めることがある。その時は回避せずに知らせる。</p>
@@ -173,7 +151,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </section>
 <section id="sec-d-record">
 <h3>答えの残し先（Claude 向け）</h3>
-<div class="tablewrap"><table><thead><tr><th>項目</th><th>答えを残す課題</th></tr></thead><tbody><tr><td>1</td><td><code>CR-200</code></td></tr><tr><td>2・3・5・6</td><td><code>CR-192</code></td></tr><tr><td>4</td><td><code>CR-193</code></td></tr><tr><td>7</td><td><code>CR-27</code></td></tr><tr><td>8</td><td><code>CR-11</code></td></tr><tr><td>9・10・11・12・13</td><td><code>CR-123</code>・<code>CR-124</code>・<code>CR-126</code>・<code>CR-125</code>・<code>CR-127</code></td></tr><tr><td>14・15</td><td><code>CR-202</code></td></tr><tr><td>16</td><td><code>CR-199</code></td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>項目</th><th>答えを残す課題</th></tr></thead><tbody><tr><td>1</td><td><code>CR-200</code></td></tr><tr><td>6</td><td><code>CR-207</code></td></tr><tr><td>4</td><td><code>CR-193</code></td></tr><tr><td>7</td><td><code>CR-27</code></td></tr><tr><td>8</td><td><code>CR-11</code></td></tr><tr><td>9・10・11・12・13</td><td><code>CR-123</code>・<code>CR-124</code>・<code>CR-126</code>・<code>CR-125</code>・<code>CR-127</code></td></tr><tr><td>14・15</td><td><code>CR-202</code></td></tr><tr><td>16</td><td><code>CR-199</code></td></tr></tbody></table></div>
 <p>次に使う番号は 17。消した番号は使い回さない。</p>
 </section>
 </section>

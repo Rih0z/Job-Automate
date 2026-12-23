@@ -72,6 +72,7 @@
     "configured_in": ".claude/settings.local.json の advisorModel（gitignore 対象。clone した人には効かない）",
     "cost_note": "subagent（Agent の model: \"sonnet\" の委任や readonly-reviewer を含む）も advisor を継承し、呼ばれれば Fable の単価で会話全体を読む。",
     "stop_condition": "10 session 程度で Advising 行がほぼ 0、またはコスト増に見合う差が見えない時は /advisor off にし、settings.local.json の advisorModel を消す。effort は既定（medium）のままなので、公式の『consult が減ったら executor の effort を戻す』は該当しない。",
+    "end_decision": "2026-12-24 に運用者が決めた: 公式が止める日（2027-01-05 UTC）にやめ、advisorModel・OP-04・この欄・CK-03 を外す。それまでは今のまま使う。実施する課題は CR-207。",
     "if_unavailable": "Fable の利用権・usage credits の同意が無い間は、Claude Code は advisor を付けずに送信し通知を出す。/model fable で同意すると有効になる。"
   },
   "checks": {
