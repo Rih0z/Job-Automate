@@ -270,8 +270,8 @@
               "<code>P2</code>",
               "1",
               "rules",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-168</code>・<code>CR-118</code>・<code>CR-173</code>"
             ],
@@ -2754,6 +2754,30 @@
             {
               "type": "p",
               "html": "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-198",
+      "label": "CR-198",
+      "sections": [
+        {
+          "id": "issue-cr-198-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-23"
+            },
+            {
+              "type": "p",
+              "html": "push の前に、送る範囲の commit の作者と記録者のアドレスを会社のドメインと照らして止める"
             }
           ]
         }
