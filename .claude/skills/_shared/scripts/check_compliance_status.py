@@ -4,7 +4,7 @@
   V1 cache の principle id と status の principles のキーが全単射でない
   V2 status の値が enum 外
   V3 evidence のパスがリポジトリに実在しない、またはリポジトリ相対パスでない（絶対パス・.. でルート外を指す）
-  V4 backlog / partial なのに cr が無い、または cr が findings に無い
+  V4 backlog / partial なのに cr が無い、または cr が findings の id でも、実在する課題の票（issue/<名前>.md）でもない
   V5 findings の id 重複、severity / status が enum 外
   V6 cache の principle が必須キーを欠く、source が sources に無い、または id が重複している
   V7 findings の requests（利用者の要望の記録）が [{"at": 文字列, "text": 文字列}] でない、
@@ -35,6 +35,7 @@ NEEDS_CR = {"partial", "backlog"}
 FINDING_SEVERITY = {"High", "Medium", "Low"}
 FINDING_STATUS = {"open", "backlog", "done", "false-positive", "obsolete"}
 FINDING_PRIORITY = {"P1", "P2", "P3"}
+ISSUE_FILE = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\.md")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 REQUIRED_KEYS = ("id", "category", "source", "section", "statement", "quote", "check", "verified", "used_by")
 
@@ -159,8 +160,8 @@ def check(cache, status, root):
             continue
         if isinstance(s, str) and s in NEEDS_CR and not cr:
             v.append(f"V4 {pid} は {s} なのに cr が無い")
-        if cr and cr not in finding_ids:
-            v.append(f"V4 {pid} の cr {cr} が findings に無い")
+        if cr and cr not in finding_ids and not (ISSUE_FILE.fullmatch(cr) and os.path.isfile(os.path.join(root, cr))):
+            v.append(f"V4 {pid} の cr {cr} が findings にも、issue/ の票にも無い")
     return v
 
 

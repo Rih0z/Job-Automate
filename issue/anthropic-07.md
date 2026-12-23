@@ -12,6 +12,8 @@
 
 各段落の適用機会を確認し、全作業に必要な指示を CLAUDE.md に残し、用途別手順は対応スキル、ディレクトリに固有の指示はパス付きルールから読めるようにする。典型的な作業で必要な手順に辿れ、無関係な作業で読込が増えないことを確認する。
 
+台帳（.claude/skills/_shared/compliance-status.json の principles）の次の 6 行を、adopted か、理由を note に書いた別の status にし、`cr` がこの票を指す行を 0 にする（CR-192〈一部だけ守れている公式原則の残りを直す〉から 2026-12-23 に引き継いだ）: claude-md.include-exclude・claude-md.line-necessity・claude-md.move-procedures-out・claude-md.on-demand-goes-to-skills・claude-md.overspecified-prune-or-hook・claude-md.contradictions-picked-arbitrarily。
+
 [Anthropic公式ガイド](https://code.claude.com/docs/en/memory)
 
 ## 進捗（2026-11-25）

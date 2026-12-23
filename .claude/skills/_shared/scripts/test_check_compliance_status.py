@@ -105,6 +105,21 @@ class CheckComplianceStatusTest(unittest.TestCase):
         self.status["principles"]["a.two"]["cr"] = "CR-99"
         self.assertViolation(self.run_check(), "V4", "CR-99")
 
+    def test_c7b_cr_can_point_to_issue_file(self):
+        """cr は、直しを持つ課題の票（issue/<名前>.md、実在）も指せる。"""
+        os.makedirs(os.path.join(self.root, "issue", "sub"))
+        for rel in ("issue/x-01.md", "issue/sub/y.md", "issue/x.json"):
+            with open(os.path.join(self.root, *rel.split("/")), "w", encoding="utf-8") as f:
+                f.write("x\n")
+        self.status["principles"]["a.two"]["cr"] = "issue/x-01.md"
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for bad in ("issue/none.md", "issue/sub/y.md", "issue/../ev.md", "ev.md", "issue/x.json", "issue\\x-01.md",
+                    "./issue/x-01.md", self.root.replace("\\", "/") + "/issue/x-01.md"):
+            with self.subTest(cr=bad):
+                self.status["principles"]["a.two"]["cr"] = bad
+                self.assertViolation(self.run_check(), "V4", "a.two")
+
     def test_c8_duplicate_finding_id(self):
         self.status["findings"].append(copy.deepcopy(self.status["findings"][0]))
         self.assertViolation(self.run_check(), "V5", "CR-01")
