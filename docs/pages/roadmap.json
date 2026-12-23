@@ -186,8 +186,8 @@
               "<code>P1</code>",
               "1",
               "<code>rules</code>",
-              "未着手",
-              "",
+              "保留",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-180</code>（不合格の後の回し方）"
             ],
@@ -234,8 +234,8 @@
               "<code>P1</code>",
               "1",
               "<code>targets:T1</code> + <code>targets:T2</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-168</code>・<code>CR-191</code>・<code>CR-198</code>"
             ],
@@ -2778,6 +2778,54 @@
             {
               "type": "p",
               "html": "<code>CR-100</code> で partial と判定した公式原則の残りを直す（止める hook の onFailure、prompt-audit を点検に入れる、観点への原則の番号の組み込み、配る雛形の古い指示、deny を移植の要素にして対象へ反映）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-199",
+      "label": "CR-199",
+      "sections": [
+        {
+          "id": "issue-cr-199-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-23"
+            },
+            {
+              "type": "p",
+              "html": "会社のアドレスの commit を止める hook を、端末ローカルの対象 2 つにも入れる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-202",
+      "label": "CR-202",
+      "sections": [
+        {
+          "id": "issue-cr-202-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-23"
+            },
+            {
+              "type": "p",
+              "html": "審査の重さを変更の危なさで 3 段階（重い・ふつう・軽い）に分け、小さな直しに全体の採点をしない"
             }
           ]
         }
