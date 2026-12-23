@@ -92,6 +92,10 @@
         {
           "type": "p",
           "html": "実装と説明の文書の対応の一覧（<code>docs/impl-docs-status.html</code>）は、render の時に対応表 <code>.claude/doc-coverage.json</code> から作る。対応表、またはページの題名か節の見出しを直したら、render して、変わったこの <code>HTML</code> も同じ commit に入れる。ただし、対応表に自分の物でない未 commit の変更がある時（<code>git diff -- .claude/doc-coverage.json</code> で見る）は入れず、その session に尋ねて任せる。render を忘れた物は commit の前には止まらず、<code>verify</code> がこのページだけを <code>ERROR</code> にする。気づいた人が、同じ条件を確かめて render し、この <code>HTML</code> だけを commit する。"
+        },
+        {
+          "type": "note",
+          "html": "<strong><code>CR-200</code>（資料を、文字を減らして図で分かる形にする）の進み具合</strong>　状態: 進行中　日付: 2026-12-23。済んだこと: 読みにくさの原因と対策を調べた。残り: 見本を利用者に選んでもらい、図の選び方の表と、文字の量を数える検査を skill に入れる。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-200\">長期計画のこの課題のタブ</a>。"
         }
       ]
     },
