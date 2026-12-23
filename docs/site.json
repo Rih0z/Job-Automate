@@ -3,6 +3,7 @@
   "date": "2026-12-04",
   "output_dir": ".",
   "pages": [
+    "pages/decisions.json",
     "pages/guide.json",
     "pages/skills-index.json",
     "pages/design-philosophy.json",
@@ -21,6 +22,11 @@
     "href": "roadmap.html"
   },
   "groups": [
+    {
+      "id": "answer",
+      "title": "あなたの返事を待っている物",
+      "note": "返事の形と、「全部 a」で変わる物は、ページの先頭にある。"
+    },
     {
       "id": "start",
       "title": "はじめに読む",
@@ -137,15 +143,45 @@
     }
   },
   "md_link_allow": [
-    {"prefix": "../.claude/skills/", "reason": "エージェント向けの skill の本文（SKILL.md と参照資料）。人向けの説明は docs のページに書く"},
-    {"prefix": "../.claude/agents/", "reason": "エージェント向けの subagent の定義"},
-    {"prefix": "../.claude/agent-separation.md", "reason": "エージェント向けの参照資料（AGENTS.md から読む）"},
-    {"prefix": "../CLAUDE.md", "reason": "エージェント向けのプロジェクト指示（入口の「エージェント向けの文書」に置く）"},
-    {"prefix": "../AGENTS.md", "reason": "エージェント向けの共通の決まり（入口の「エージェント向けの文書」に置く）"},
-    {"prefix": "../workflows/README.md", "reason": "エージェント向けのワークフローの一覧（入口の「エージェント向けの文書」に置く）"},
-    {"prefix": "../issue/README.md", "reason": "エージェント向けの課題の票の決まり（入口の「エージェント向けの文書」に置く）"},
-    {"prefix": "../REVIEW.md", "reason": "公式の /code-review が読むエージェント向けの指示"},
-    {"prefix": "../.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/", "reason": "比較の数字とやり直し方の記録（エージェント向け）。結論は skills-index と agent-separation.md に書く"},
-    {"prefix": "../README.md", "reason": "GitHub の入口として md のまま置く決まり（KH-0022）。docs からは戻り先としてだけ指す"}
+    {
+      "prefix": "../.claude/skills/",
+      "reason": "エージェント向けの skill の本文（SKILL.md と参照資料）。人向けの説明は docs のページに書く"
+    },
+    {
+      "prefix": "../.claude/agents/",
+      "reason": "エージェント向けの subagent の定義"
+    },
+    {
+      "prefix": "../.claude/agent-separation.md",
+      "reason": "エージェント向けの参照資料（AGENTS.md から読む）"
+    },
+    {
+      "prefix": "../CLAUDE.md",
+      "reason": "エージェント向けのプロジェクト指示（入口の「エージェント向けの文書」に置く）"
+    },
+    {
+      "prefix": "../AGENTS.md",
+      "reason": "エージェント向けの共通の決まり（入口の「エージェント向けの文書」に置く）"
+    },
+    {
+      "prefix": "../workflows/README.md",
+      "reason": "エージェント向けのワークフローの一覧（入口の「エージェント向けの文書」に置く）"
+    },
+    {
+      "prefix": "../issue/README.md",
+      "reason": "エージェント向けの課題の票の決まり（入口の「エージェント向けの文書」に置く）"
+    },
+    {
+      "prefix": "../REVIEW.md",
+      "reason": "公式の /code-review が読むエージェント向けの指示"
+    },
+    {
+      "prefix": "../.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/",
+      "reason": "比較の数字とやり直し方の記録（エージェント向け）。結論は skills-index と agent-separation.md に書く"
+    },
+    {
+      "prefix": "../README.md",
+      "reason": "GitHub の入口として md のまま置く決まり（KH-0022）。docs からは戻り先としてだけ指す"
+    }
   ]
 }
