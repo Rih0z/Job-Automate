@@ -10,13 +10,19 @@
 設定ファイルは、git の repo なら common dir の親〈main の作業ツリーの root〉から読む）:
   ensure              .gitignore の行・雛形・git の pre-push hook を入れ、形と対象の実在を確かめる。0 / 3 利用者に聞く / 2 不正
   list [--role R]     実在する対象のパスを JSON 配列で出す（何も書かない。伏せ字にしない）。0 / 3 / 2
-  githook pre-push    git の pre-push hook の本体。cwd（git が作業ツリーの root にする）から repo を決める。0 通す / 1 止める
+  githook pre-push    git の pre-push hook の本体。cwd（git が作業ツリーの root にする）から repo を決める。0 通す / 1 止める。
+                      名前の照合に続けて、送る commit・tag の会社のアドレスも照らす（CR-198・KH-0025。下の「アドレスの照合」）
   hook-status         git の pre-push hook が local-targets を呼ぶかを見る。0 有効 / 3 無効 / 2 判定できない
   scan-unpushed       remote ごとの未 push の commit を照合する（補助の gate 用）。0 / 1 検出 / 2 評価できない
   hook session-start  SessionStart 用。ensure の結果を context 向けの文で出す。常に 0
   hook pre-git        PreToolUse(Bash) の補助の gate 用。止める時だけ deny の JSON を出す。判定できた時は 0、想定外は 2
 外に出す文字列は、list の出力を除き、すべて mask() で語を伏せ字にする。資格情報は読まない。外部コマンドは git だけ。
-試験の継ぎ目: LOCAL_TARGETS_TEST_RAISE=1 で githook の照合の始めに例外を起こす（本番では設定しない）。
+試験の継ぎ目: LOCAL_TARGETS_TEST_RAISE=1 で githook の名前の照合の始めに例外を起こす（本番では設定しない）。
+
+アドレスの照合: main の作業ツリーの .claude/commit-identity.local.json（gitignore。形は commit_identity.py）の会社のドメインと、
+送る先にまだ無い commit・tag の作者・committer・tagger・文を照らす。設定が無ければ知らせて通し、評価できない時は止める。
+見つけられない物: 平文の @ とドメインが続かない書き方（base64・%40・全角の ＠・ドメインの直後に . と語が続く形など）、署名の中身、設定に無いドメイン、file の中身と名前
+（private_terms に @ドメイン を足した端末では名前の照合が見る）、--no-verify などで hook を飛ばした push。
 """
 import argparse
 import bz2
@@ -34,6 +40,7 @@ from pathlib import Path
 
 SCHEMA = "local-targets/v1"
 REL = ".claude/local-targets.json"
+IDENTITY_REL = ".claude/commit-identity.local.json"
 ENTRY_REL = ".claude/hooks/git-pre-push-local-targets.sh"
 MARK = "# local-targets pre-push v1"
 ROLES = {"audit", "test"}
@@ -663,6 +670,33 @@ def push_range(lsha, rsha, remote, remote_names, has_object):
     return [lsha, "--not", "--remotes"]
 
 
+def identity_range(lsha, exclude):
+    """アドレスを照らす commit の範囲（git rev-list の引数）。exclude は送る先に既にある物。"""
+    return [lsha, "--not", *exclude, "--"] if exclude else [lsha, "--"]
+
+
+# ASCII の字を同じバイトで書く文字コードだけ。ほか（UTF-16 など）は、バイト列のままでは照らせない
+IDENTITY_ENCODINGS = {b"utf-8", b"utf8", b"us-ascii", b"iso-8859-1", b"iso-8859-15", b"windows-1252", b"cp932",
+                      b"windows-31j", b"shift_jis", b"sjis", b"euc-jp"}
+IDENTITY_FIELDS = ((b"author ", "作者"), (b"committer ", "committer"), (b"tagger ", "tagger"))
+IDENTITY_LISTED = 20
+
+
+def identity_roles(body, is_blocked):
+    """commit・tag の生の中身で、会社のアドレスがある所（作者・committer・tagger・文）の一覧。照らせない中身は ValueError。"""
+    head, _, message = body.partition(b"\n\n")
+    lines = head.split(b"\n")
+    encodings = [ln[len(b"encoding "):].strip().lower() for ln in lines if ln.startswith(b"encoding ")]
+    if b"\0" in body or any(e not in IDENTITY_ENCODINGS for e in encodings):
+        raise ValueError("照らせない文字コード")
+    parts = {"作者": [], "committer": [], "tagger": [], "文": [message]}
+    for ln in lines:
+        parts[next((role for prefix, role in IDENTITY_FIELDS if ln.startswith(prefix)), "文")].append(ln)
+    return [role for role, texts in parts.items()
+            if any(is_blocked("<x@" + d.decode("ascii").strip(".-") + ">")
+                   for text in texts for d in re.findall(rb"@([a-z0-9.-]+)", text.lower()))]
+
+
 def _lf(text):
     return text.replace("\r\n", "\n") if isinstance(text, str) else text
 
@@ -715,7 +749,7 @@ def run_git_bytes(root, args, check=True):
     except (OSError, ValueError) as e:
         raise GitError(f"git を起動できない（{type(e).__name__}）")
     if check and p.returncode != 0:
-        raise GitError(f"git {args[0]} が失敗（exit {p.returncode}）")
+        raise GitError(f"git {next((a for a in args if a[:1] != '-'), '')} が失敗（exit {p.returncode}）")
     return p.stdout, p.returncode
 
 
@@ -1011,6 +1045,86 @@ def _scan_blobs(root, rng, terms, state, seen):
     return found
 
 
+def _cat_objects(root, shas):
+    """object の (sha, 種類, 生の中身) の一覧。replace の ref は使わない。読めない物が 1 つでもあれば GitError。"""
+    try:
+        p = subprocess.run(["git", "--no-replace-objects", "cat-file", "--batch"], cwd=str(root),
+                           input="".join(s + "\n" for s in shas).encode("ascii"), capture_output=True)
+    except (OSError, ValueError) as e:
+        raise GitError(f"git を起動できない（{type(e).__name__}）")
+    out, pos, found = p.stdout, 0, []
+    for sha in shas:
+        end = out.find(b"\n", pos)
+        header = out[pos:end].split() if end >= 0 else []
+        if len(header) != 3 or not header[2].isdigit():
+            raise GitError("git の object を読めない")
+        start, size = end + 1, int(header[2])
+        if out[start + size:start + size + 1] != b"\n":
+            raise GitError("git の object を読めない")
+        found.append((sha, header[1].decode("ascii"), out[start:start + size]))
+        pos = start + size + 1
+    if p.returncode != 0:
+        raise GitError(f"git cat-file が失敗（exit {p.returncode}）")
+    return found
+
+
+def _identity_objects(cwd, url, lines):
+    """push で新しく送る commit と tag の (sha, 種類, 生の中身)。"""
+    # 取得元が送り先と同じ remote の追跡 ref だけを、送る先に既にある物とみなす
+    known = [f"--remotes={n}" for n in _remote_names(cwd) if run_git(cwd, ["remote", "get-url", n])[0].strip() == url]
+    commits, tags = {}, {}
+    for _lref, lsha, _rref, rsha in lines:
+        if lsha == ZERO:
+            continue
+        exclude = list(known)
+        if rsha != ZERO and run_git(cwd, ["cat-file", "-e", rsha], check=False)[1] == 0:
+            exclude.append(rsha)
+        out, _ = run_git(cwd, ["--no-replace-objects", "rev-list", *identity_range(lsha, exclude)])
+        commits.update(dict.fromkeys(out.split()))
+        sha = lsha
+        while sha:                                             # 入れ子の tag を 1 段ずつたどる
+            _, kind, body = _cat_objects(cwd, [sha])[0]
+            if kind != "tag":
+                break
+            tags[sha] = body
+            target = re.match(rb"object ([0-9a-f]+)\ntype tag\n", body)
+            sha = target.group(1).decode("ascii") if target else None
+    return _cat_objects(cwd, list(commits)) + [(sha, "tag", body) for sha, body in tags.items()]
+
+
+def identity_core(cwd, url, stdin_text):
+    """(code, 文)。送る commit・tag に会社のアドレスがあれば HIT、評価できなければ BAD。アドレスもドメインも文に出さない。"""
+    common = common_dir(cwd)
+    if common is None:
+        return BAD, ["main の作業ツリーを決められない"]
+    if not os.path.lexists(common.parent / IDENTITY_REL):
+        return OK, [f"{IDENTITY_REL} が無いので、commit のアドレスを確かめていない（止めていません）"]
+    try:
+        sys.dont_write_bytecode = True
+        import commit_identity                                 # 設定がある時だけ要る（この file だけを写した所の push を止めない）
+        domains = commit_identity.read_config(str(common.parent))
+    except ImportError:
+        return BAD, ["commit_identity.py を読めない"]
+    except ValueError:
+        return BAD, [f"{IDENTITY_REL} の形が不正"]
+    if domains is None:
+        return BAD, [f"{IDENTITY_REL} を読めない"]
+    hits = []
+    try:
+        for sha, kind, body in _identity_objects(cwd, url, parse_prepush(stdin_text)):
+            try:
+                roles = identity_roles(body, lambda ident: commit_identity.is_blocked(ident, domains))
+            except ValueError as e:
+                return BAD, [f"{kind} {sha[:12]} は{e}（自分の commit なら UTF-8 で打ち直す。他人の commit なら利用者に聞く）"]
+            if roles:
+                hits.append(f"{kind} {sha[:12]}（{'・'.join(roles)}）")
+    except (GitError, ValueError) as e:
+        return BAD, [str(e)]
+    if len(hits) > IDENTITY_LISTED:
+        hits[IDENTITY_LISTED:] = [f"ほか {len(hits) - IDENTITY_LISTED} 件"]
+    return (HIT, hits) if hits else (OK, [])
+
+
 def scan_unpushed_core(root, command="", limits=(MAX_EXPAND_BYTES, MAX_ENTRIES)):
     """補助の gate の照合。git の hook と同じ芯（_range_sources・_scan_blobs）で、送られうるものを多く見る側で照合する。
     中身: refs/remotes/ を除く全部の local の ref の、remote ごとの未 push の範囲（(a)〜(c)・(f)）。
@@ -1142,6 +1256,28 @@ def _utf8_stdio():
             pass
 
 
+def print_identity(url, stdin_text):
+    """アドレスの照合の結果を stderr に書き、止めるなら 1、通すなら 0 を返す。"""
+    try:
+        code, msgs = identity_core(Path.cwd(), url, stdin_text)
+    except Exception as e:  # 想定外でも止める（fail-closed）
+        code, msgs = BAD, [f"想定外のエラー（{type(e).__name__}）"]
+    if code == OK:
+        for m in msgs:
+            print(PFX + m, file=sys.stderr)
+        return 0
+    if code == HIT:
+        for m in msgs:
+            print(PFX + "検出: 会社のアドレス: " + m, file=sys.stderr)
+        print(PFX + "会社のアドレスが含まれるため push を止めた（KH-0025）。未公開の自分の commit は、作者・committer なら"
+              " .claude/knowhow.json の KH-0025 の手順で付け直し、文なら同じ手順でアドレスを除いて打ち直す。tag は個人用の"
+              "設定で作り直す。merge や他人の commit は直さず利用者に聞く。送る先に既にある commit だけなら、登録した remote へ"
+              " git fetch <名前> をし、その名前で push し直す。--no-verify で飛ばさない", file=sys.stderr)
+        return 1
+    print(PFX + "commit のアドレスを評価できないため push を止めた: " + " / ".join(msgs), file=sys.stderr)
+    return 1
+
+
 def main(argv=None):
     _utf8_stdio()
     ap = argparse.ArgumentParser(description="端末ローカルの監査・テスト対象（gitignore した local-targets.json）")
@@ -1161,10 +1297,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     if a.cmd == "githook":
+        text = sys.stdin.read()
         try:
-            code, msgs = githook_core(Path.cwd(), a.remote, sys.stdin.read())
+            code, msgs = githook_core(Path.cwd(), a.remote, text)
         except Exception as e:  # 想定外でも止める（fail-closed）
             code, msgs = BAD, [f"想定外のエラー（{type(e).__name__}）"]
+        stopped = print_identity(a.url, text)   # 名前の照合の結果によらず、両方の結果を 1 回で見せる
         if code == HIT:
             for m in msgs:
                 print(PFX + "検出: " + m, file=sys.stderr)
@@ -1174,7 +1312,7 @@ def main(argv=None):
         if code != OK:
             print(PFX + "評価できないため push を止めた: " + " / ".join(msgs), file=sys.stderr)
             return 1
-        return 0
+        return stopped
 
     root = Path(a.root or default_root())
     if a.cmd == "hook":

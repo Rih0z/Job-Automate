@@ -2,7 +2,7 @@
 
 端末ローカルの監査・テスト対象（gitignore した .claude/local-targets.json）の名前が push されるのを、
 git の pre-push hook で止める仕組みを確かめる。名前・パスはすべて架空のものだけを使う。
-対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 84 件）。
+対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 84 件）と、.tmp/work/CR-198/plan.md（push の前の会社のアドレスの照合）。
 実行: python .claude/hooks/test_local_targets.py
 """
 import atexit
@@ -1521,6 +1521,358 @@ class PdfLexer(unittest.TestCase):
         with mock.patch.object(mod, "_pdf_lex", boom):
             with self.assertRaisesRegex(mod.CannotEvaluate, "PDF の字句を読めない"):
                 self.scan(pdf_obj_stream(d, FLATE_HIT))
+
+
+# ---------- push の前の会社のアドレスの照合（CR-198・KH-0025） ----------
+CORP = "corp.example"                       # 架空の会社のドメイン
+CORP_ADDR = "taro@" + CORP
+HOME_ADDR = "me@home.example"
+IDENTITY = HERE / "commit_identity.py"
+IDENTITY_REL = ".claude/commit-identity.local.json"
+WHEN = "1700000000 +0000"
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def commit_body(author=HOME_ADDR, committer=HOME_ADDR, msg=b"m\n", parents=(), extra=b""):
+    """commit object の生の中身。欄の形を試験が決められるよう、git に作らせず自分で書く。"""
+    head = [f"tree {EMPTY_TREE}"] + [f"parent {p}" for p in parents]
+    head += [f"author Taro Yamada <{author}> {WHEN}", f"committer Taro Yamada <{committer}> {WHEN}"]
+    return "\n".join(head).encode() + b"\n" + extra + b"\n" + msg
+
+
+def tag_body(obj, kind="commit", tagger=HOME_ADDR, name="v1", msg=b"t\n"):
+    return f"object {obj}\ntype {kind}\ntag {name}\ntagger Taro Yamada <{tagger}> {WHEN}\n\n".encode() + msg
+
+
+def corp_blocked(ident):
+    import commit_identity
+    return commit_identity.is_blocked(ident, [CORP])
+
+
+class IdentityPure(unittest.TestCase):
+    def roles(self, body):
+        return lt().identity_roles(body, corp_blocked)
+
+    def test_identity_range_with_and_without_exclusions(self):
+        left, right = "a" * 40, "b" * 40
+        self.assertEqual(lt().identity_range(left, []), [left, "--"])
+        self.assertEqual(lt().identity_range(left, [right, "--remotes=origin"]),
+                         [left, "--not", right, "--remotes=origin", "--"])
+
+    def test_identity_roles_by_field(self):
+        trailer = f"m\n\nCo-Authored-By: Taro <{CORP_ADDR}>\n".encode()
+        cases = {
+            "作者だけ": (commit_body(author=CORP_ADDR), ["作者"]),
+            "committer だけ": (commit_body(committer=CORP_ADDR), ["committer"]),
+            "作者と committer": (commit_body(author=CORP_ADDR, committer=CORP_ADDR), ["作者", "committer"]),
+            "tagger": (tag_body("c" * 40, tagger=CORP_ADDR), ["tagger"]),
+            "文": (commit_body(msg=trailer), ["文"]),
+            "個人用だけ": (commit_body(), []),
+        }
+        for label, (body, want) in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.roles(body), want)
+
+    def test_identity_roles_domain_boundaries(self):
+        hit = ["a@sub.corp.example", "A@CORP.EXAMPLE", "see a@corp.example.", "a@corp.example-"]
+        miss = ["a@notcorp.example", "a@corp.example.evil.test", "corp.example", "a@corp.example.Next",
+                "a%40corp.example", "a＠corp.example"]
+        for text in hit:
+            with self.subTest(hit=text):
+                self.assertEqual(self.roles(commit_body(msg=(text + "\n").encode("utf-8"))), ["文"])
+        for text in miss:
+            with self.subTest(miss=text):
+                self.assertEqual(self.roles(commit_body(msg=(text + "\n").encode("utf-8"))), [])
+
+    def test_identity_roles_crafted_author_line_and_non_utf8(self):
+        crafted = commit_body(author=f"y@home.example> <z@{CORP}")
+        self.assertIn(b"<y@home.example> <z@corp.example>", crafted)
+        self.assertEqual(self.roles(crafted), ["作者"])
+        self.assertEqual(self.roles(commit_body(msg=f"架空案件 {CORP_ADDR} です\n".encode("cp932"),
+                                                extra=b"encoding CP932\n")), ["文"])
+        mergetag = f"mergetag object {'d' * 40}\n type commit\n tagger T <{CORP_ADDR}> {WHEN}\n".encode()
+        self.assertEqual(self.roles(commit_body(extra=mergetag)), ["文"])
+
+    def test_identity_roles_refuses_unreadable_encoding(self):
+        for label, body in {"NUL": commit_body(msg=b"a\0b\n"),
+                            "UTF-16LE": commit_body(extra=b"encoding UTF-16LE\n"),
+                            "UTF-7": commit_body(extra=b"encoding UTF-7\n")}.items():
+            with self.subTest(label):
+                with self.assertRaises(ValueError):
+                    self.roles(body)
+        with self.subTest("文の中の欄に似た行は、欄として読まない"):
+            text = f"encoding UTF-16\nauthor T <{CORP_ADDR}> {WHEN}\n".encode()
+            self.assertEqual(self.roles(commit_body(msg=text)), ["文"])
+        for extra in (b"encoding CP932\n", b"encoding ISO-8859-1\n", b""):
+            with self.subTest(extra):
+                self.assertEqual(self.roles(commit_body(author=CORP_ADDR, extra=extra)), ["作者"])
+
+
+class IdentityCore(unittest.TestCase):
+    """identity_core を直接呼ぶ。repo は class に 1 つで、試験ごとに違う object と ref を使う。"""
+    ORIGIN = "https://git.invalid/origin.git"
+    OTHER = "https://git.invalid/other.git"
+    UNKNOWN = "https://git.invalid/unknown.git"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = Path(tempfile.mkdtemp())
+        git(cls.root, "init", "-q", "-b", "main")
+        git(cls.root, "remote", "add", "origin", cls.ORIGIN)
+        git(cls.root, "remote", "add", "other", cls.OTHER)
+        git(cls.root, "hash-object", "-t", "tree", "-w", os.devnull)
+        (cls.root / ".claude").mkdir()
+
+    @classmethod
+    def tearDownClass(cls):
+        rmtree_force(cls.root)
+
+    def setUp(self):
+        self.cfg = self.root / IDENTITY_REL
+        self.cfg.write_text(json.dumps({"blocked_domains": [CORP]}), encoding="utf-8")
+        for ref in git(self.root, "for-each-ref", "--format=%(refname)").stdout.split():
+            git(self.root, "update-ref", "-d", ref)
+
+    def write(self, kind, body):
+        p = subprocess.run(["git", "hash-object", "-t", kind, "-w", "--stdin"], cwd=str(self.root), input=body,
+                           capture_output=True, env=base_env())
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout.decode().strip()
+
+    def make(self, label, **kw):
+        """commit を作る。label を文に入れ、試験ごとに違う object にする。"""
+        kw.setdefault("msg", f"{self.id()} {label}\n".encode())
+        return self.write("commit", commit_body(**kw))
+
+    def ref(self, name, sha):
+        git(self.root, "update-ref", name, sha)
+
+    def core(self, *lines, url=None):
+        """lines は (送る sha, 送る先の今の sha)。"""
+        text = "".join(f"refs/heads/x {left} refs/heads/x {right}\n" for left, right in lines)
+        code, msgs = lt().identity_core(self.root, self.ORIGIN if url is None else url, text)
+        self.assertNoAddress("\n".join(msgs))
+        return code, "\n".join(msgs)
+
+    def assertNoAddress(self, text):
+        for word in (CORP, "taro@", "home.example", "Yamada"):
+            self.assertNotIn(word.casefold(), text.casefold())
+
+    def test_core_hit_reports_short_sha_and_role_without_address(self):
+        c = self.make("title-words", author=CORP_ADDR)
+        code, out = self.core((c, ZERO))
+        self.assertEqual(code, 1)
+        self.assertIn(f"commit {c[:12]}（作者）", out)
+        self.assertNotIn(c[:13], out)
+        self.assertNotIn("title-words", out)
+
+    def test_core_hit_below_personal_head(self):
+        bad = self.make("bad", committer=CORP_ADDR)
+        head = self.make("head", parents=[bad])
+        code, out = self.core((head, ZERO))
+        self.assertEqual(code, 1)
+        self.assertIn(f"commit {bad[:12]}（committer）", out)
+        self.assertNotIn(head[:12], out)
+
+    def test_core_passes_commits_already_on_destination(self):
+        old = self.make("old", author=CORP_ADDR)
+        new = self.make("new", parents=[old])
+        with self.subTest("(a) 送る先の今の先頭"):       # 取得元が一致する remote が無いので、rsha だけが証拠
+            self.assertEqual(self.core((new, old), url=self.UNKNOWN)[0], 0)
+        self.ref("refs/remotes/origin/main", old)
+        side = self.make("side")
+        merged = self.make("merged", parents=[side, old])
+        with self.subTest("(b) origin/main を取り込んだ merge"):
+            self.assertEqual(self.core((merged, side))[0], 0)
+        with self.subTest("(c) 名前でなく同じ URL で送る"):   # hook の第 2 引数は (b) と同じ URL になる
+            self.assertEqual(self.core((merged, ZERO), url=self.ORIGIN)[0], 0)
+
+    def test_core_hits_when_commit_is_only_on_other_place(self):
+        bad = self.make("bad", author=CORP_ADDR)
+        with self.subTest("(a) 別の remote の追跡 ref だけ"):
+            self.ref("refs/remotes/other/main", bad)
+            self.assertEqual(self.core((bad, ZERO), url=self.ORIGIN)[0], 1)
+        self.ref("refs/remotes/origin/main", bad)
+        with self.subTest("(b) 送り先が取得元と違う"):
+            self.assertEqual(self.core((bad, ZERO), url="https://git.invalid/push-only.git")[0], 1)
+        with self.subTest("(c) 登録していない URL"):
+            self.assertEqual(self.core((bad, ZERO), url=self.UNKNOWN)[0], 1)
+
+    def test_core_delete_and_blob_tag_pass(self):
+        self.assertEqual(self.core((ZERO, "a" * 40))[0], 0)
+        blob = self.write("blob", b"hi\n")
+        self.assertEqual(self.core((blob, ZERO))[0], 0)
+
+    def test_core_tag_objects_including_nested(self):
+        c = self.make("c")
+        inner = self.write("tag", tag_body(c, tagger=CORP_ADDR, name="inner"))
+        code, out = self.core((inner, ZERO))
+        self.assertEqual(code, 1)
+        self.assertIn(f"tag {inner[:12]}（tagger）", out)
+        outer = self.write("tag", tag_body(inner, kind="tag", name="outer"))
+        code, out = self.core((outer, ZERO))
+        self.assertEqual(code, 1)
+        self.assertIn(f"tag {inner[:12]}（tagger）", out)
+        self.assertNotIn(outer[:12], out)
+
+    def test_core_ignores_replace_refs(self):
+        bad = self.make("bad", author=CORP_ADDR)
+        good = self.make("good")
+        self.ref(f"refs/replace/{bad}", good)
+        with self.subTest("中身の読み取り"):
+            self.assertEqual(self.core((bad, ZERO))[0], 1)
+        parent = self.make("parent", author=CORP_ADDR)
+        head = self.make("head", parents=[parent])
+        self.ref(f"refs/replace/{head}", good)          # good に親は無いので、範囲の列挙から parent が消える
+        with self.subTest("範囲の列挙"):
+            code, out = self.core((head, ZERO))
+            self.assertEqual(code, 1)
+            self.assertIn(f"commit {parent[:12]}（作者）", out)
+
+    def test_core_hit_only_in_message_of_commit_and_tag(self):
+        c = self.make("c", msg=f"{self.id()}\n\nCo-Authored-By: Taro <{CORP_ADDR}>\n".encode())
+        code, out = self.core((c, ZERO))
+        self.assertEqual(code, 1)
+        self.assertIn(f"commit {c[:12]}（文）", out)
+        good = self.make("good")
+        t = self.write("tag", tag_body(good, name="msg", msg=f"by {CORP_ADDR}\n".encode()))
+        code, out = self.core((t, ZERO))
+        self.assertEqual(code, 1)
+        self.assertIn(f"tag {t[:12]}（文）", out)
+
+    def test_core_destination_sha_missing_locally(self):
+        missing = "2" * 40
+        self.assertEqual(self.core((self.make("good"), missing))[0], 0)
+        self.assertEqual(self.core((self.make("bad", author=CORP_ADDR), missing))[0], 1)
+
+    def test_core_same_commit_on_two_refs_listed_once(self):
+        bad = self.make("bad", author=CORP_ADDR)
+        code, out = self.core((bad, ZERO), (bad, ZERO))
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count(bad[:12]), 1)
+
+    def test_core_lists_at_most_20(self):
+        shas = []
+        for i in range(21):
+            shas.append(self.make(f"n{i}", author=CORP_ADDR, parents=shas[-1:]))
+        code, out = self.core((shas[-1], ZERO))
+        self.assertEqual((code, out.count("（作者）")), (1, 20))
+        self.assertIn("ほか 1 件", out)
+        code, out = self.core((shas[-2], ZERO))
+        self.assertEqual((code, out.count("（作者）")), (1, 20))
+        self.assertNotRegex(out, r"ほか \d+ 件")
+
+    def test_core_cannot_evaluate(self):
+        from unittest import mock
+        import commit_identity
+        good = self.make("good")
+        run = lambda: self.core((good, ZERO))
+        self.assertEqual(run()[0], 0)                       # この commit 自体は通る
+        for label, text in {"(a) 壊れた JSON": "{broken", "(b) 空の一覧": '{"blocked_domains": []}'}.items():
+            with self.subTest(label):
+                self.cfg.write_text(text, encoding="utf-8")
+                self.assertEqual(run()[0], 2)
+        self.cfg.write_text(json.dumps({"blocked_domains": [CORP]}), encoding="utf-8")
+        with self.subTest("(c) 読む間に設定が消えた"), mock.patch.object(commit_identity, "read_config", return_value=None):
+            self.assertEqual(run()[0], 2)
+        with self.subTest("(d) commit_identity を読めない"), mock.patch.dict(sys.modules, {"commit_identity": None}):
+            self.assertEqual(run()[0], 2)
+        with self.subTest("(e) 主の作業ツリーを決められない"), mock.patch.object(lt(), "common_dir", return_value=None):
+            self.assertEqual(run()[0], 2)
+        with self.subTest("(f) stdin の欄が 3 つ"):
+            self.assertEqual(lt().identity_core(self.root, self.ORIGIN, f"refs/heads/x {good} refs/heads/x\n")[0], 2)
+        with self.subTest("(g) 無い lsha"):
+            self.assertEqual(self.core(("1" * 40, ZERO))[0], 2)
+        with self.subTest("(h) 照らせない encoding"):
+            odd = self.make("odd", extra=b"encoding UTF-7\n")
+            code, out = self.core((odd, ZERO))
+            self.assertEqual(code, 2)
+            self.assertIn(odd[:12], out)
+
+    def test_core_without_config_tells_and_does_not_import(self):
+        from unittest import mock
+        bad = self.make("bad", author=CORP_ADDR)
+        self.cfg.unlink()
+        with mock.patch.dict(sys.modules, {"commit_identity": None}):
+            code, out = self.core((bad, ZERO))
+        self.assertEqual(code, 0)
+        self.assertIn(IDENTITY_REL, out)
+        self.assertIn("確かめていない", out)
+
+
+class PushIdentity(Base):
+    """git push から hook を通って identity_core に届くこと。"""
+
+    def setUp(self):
+        super().setUp()
+        self.hooks = self.root / ".claude" / "hooks"
+        shutil.copy2(IDENTITY, self.hooks / IDENTITY.name)
+        (self.root / IDENTITY_REL).write_text(json.dumps({"blocked_domains": [CORP]}), encoding="utf-8")
+        self.hook_path.parent.mkdir(exist_ok=True)
+        self.hook_path.write_bytes(ENTRY.read_bytes().replace(b"\r\n", b"\n"))
+        os.chmod(self.hook_path, 0o755)
+        self.before = self.remote_ref("refs/heads/main")
+
+    def add(self, name, text="x\n", addr=HOME_ADDR, cwd=None):
+        cwd = cwd or self.root
+        (Path(cwd) / name).write_text(text, encoding="utf-8")
+        git(cwd, "add", "--", name)
+        git(cwd, "commit", "-q", "-m", "c", env=base_env({"GIT_AUTHOR_EMAIL": addr, "GIT_COMMITTER_EMAIL": addr}))
+
+    def assertBlockedByAddress(self, p, ref="refs/heads/main", before=None):
+        self.assertBlocked(p, before, ref)
+        self.assertIn("会社のアドレス", p.stderr)
+        self.assertNotIn(CORP, p.stderr)
+
+    def test_push_blocked_then_allowed_by_identity(self):
+        self.add("a.md", addr=CORP_ADDR)
+        p = self.push("origin", "main")
+        self.assertBlockedByAddress(p, before=self.before)
+        for word in ("KH-0025", "git fetch", "--no-verify", "利用者に聞く"):
+            self.assertIn(word, p.stderr)
+        git(self.root, "push", "-q", "--no-verify", "origin", "main")
+        self.add("b.md")
+        p = self.push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(self.remote_ref("refs/heads/main"), git(self.root, "rev-parse", "HEAD").stdout.strip())
+        git(self.root, "checkout", "-q", "-b", "next")      # 新しい branch は、追跡 ref の除外だけで通る
+        self.add("c.md")
+        p = self.push("origin", "next")
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_push_without_identity_config_and_module_passes_with_notice(self):
+        (self.root / IDENTITY_REL).unlink()
+        (self.hooks / IDENTITY.name).unlink()
+        self.add("a.md", addr=CORP_ADDR)
+        p = self.push("origin", "main")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("確かめていない", p.stderr)
+
+    def test_push_runs_both_checks_and_reports_both(self):
+        self.write_cfg()
+        self.add("a.md", text=f"x {FAKE}\n", addr=CORP_ADDR)
+        p = self.push("origin", "main")
+        self.assertBlockedByAddress(p, before=self.before)
+        self.assertIn("ローカル専用の対象名が含まれる", p.stderr)
+        self.assertNoTerm(p.stderr)
+        p = self.push("origin", "main", env={"LOCAL_TARGETS_TEST_RAISE": "1"})
+        self.assertBlockedByAddress(p, before=self.before)
+        self.assertIn("評価できない", p.stderr)
+
+    def test_push_blocked_when_identity_config_broken_even_if_names_pass(self):
+        (self.root / IDENTITY_REL).write_text("{broken", encoding="utf-8")
+        self.add("a.md")
+        p = self.push("origin", "main")
+        self.assertBlocked(p, self.before)
+        self.assertIn("評価できない", p.stderr)
+        self.assertFalse((self.hooks / "__pycache__").exists())
+
+    def test_push_blocked_from_linked_worktree_with_identity_config_only_in_main(self):
+        wt = self.tmp / "wt"
+        git(self.root, "worktree", "add", "-q", str(wt), "-b", "wtb")
+        self.assertFalse((wt / IDENTITY_REL).exists())
+        self.add("w.md", addr=CORP_ADDR, cwd=wt)
+        self.assertBlockedByAddress(self.push("origin", "wtb", cwd=wt), ref="refs/heads/wtb")
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@
 <text x="110" y="301" text-anchor="middle" font-weight="700">push する</text>
 <rect x="250" y="264" width="180" height="64" rx="6" fill="#e8f0f8" stroke="#1f4e79" stroke-width="1.5"/>
 <text x="340" y="291" text-anchor="middle" font-weight="700">push の前の検査</text>
-<text x="340" y="311" text-anchor="middle">審査の記録・名前</text>
+<text x="340" y="311" text-anchor="middle">審査の記録・名前など</text>
 <rect x="480" y="264" width="180" height="64" rx="6" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.5"/>
 <text x="570" y="301" text-anchor="middle" font-weight="700">公開される</text>
 <path d="M200 60 H244" fill="none" stroke="#44546a" stroke-width="1.5" marker-end="url(#a)"/>
