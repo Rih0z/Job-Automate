@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.7.0"
+  version: "1.8.0"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -27,9 +27,10 @@ metadata:
 ### A. 新しく作る
 
 1. `examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`・`md_link_allow`・`context_terms`・`toc`・`subsites`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。入口の冒頭の案内 `lead` は `{"text": "…", "href": "…"}` の 1 件で、2 つ以上並べる時は `[{…}, {…}]` の配列にする（書いた順に出る）。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
-2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` か site の `glossary` に入れる。説明は 150 字以内・3 文以内。符号のような語は本文で `code` 要素 に入れるか、`exempt` に理由つきで入れる。
+2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` か site の `glossary` に入れる。説明は 150 字以内・3 文以内。符号のような語は本文で `code` 要素に入れるか、`exempt` に理由つきで入れる。
    - ページと入口から「詳しく見る資料」として指すリンクは、docs の下に正本を持つ HTML を指し、md を指さない（DP-37。正本の決まりは readable-tech-docs の前提にあり、直す時は `詳しく見る資料` で grep して全部を同じ変更で直す）。エージェント向けの md など、人向けの詳しく見る資料でない置き場だけを site.json の `md_link_allow` に site.json から見た path の頭と理由で書く。
    - 他の資料を読まないと意味が決まらない語（基準の名前、計画の段や波の番号など）は、その場で 1 文で言い換えるか用語解説に入れ、番号だけの参照には直後に括弧で短い題名を添える（例: 「段 5（試験を足す）」）。repo で決めた語は site.json の `context_terms` に書くと check が見る（DP-38）。
+   - 本文に引用した英語など、別の言語の文か句は `<span lang="en">…</span>` で囲む（読み上げソフトがその言語で読む）。固有名詞と専門の語には付けない。書けるのは p・note の `html`、ul・ol の `items`、表のセルだけで、要約・見出し・用語解説は文字だけの欄なので書けない。`span` に書ける属性は `lang` だけ。
 3. `P check {site.json}` を ERROR 0 にする（終了コード 0）。WARN の「事実確認の記録が無い」は手順 5 で消える。
 4. `P render {site.json}`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、利用者が先にそのファイルを移すか消す。
 5. `P check {site.json} --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp {site.json} --page {id} --term {語} --by {役割名} --at {YYYY-MM-DD} --evidence {記録の site.json からの相対 path}`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページ（`--site` なら site）の全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
@@ -67,7 +68,7 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 ### D. 別の生成器を持つ repo の docs を型に合わせる
 
-生成器を持つ repo では、その repo の生成器を直し、出力に `P conform {index.html} --kind index`・`P conform {page.html} --kind page` を当てて 0 にする。conform は日本語のラベルでなく、固定の id と data 属性で判定する（タブ `a[data-portal-tab]` の href が `#tab-summary`・`#tab-body`・`#tab-glossary`・`#tab-info`〈入口は `#tab-list`・`#tab-glossary`〉の順、パネルは見出しを持つ `section[data-portal-panel]`、静的な HTML に role を書かず script が付ける、入口の表は `table[data-portal="page-list"]` の `th[data-col]` が page・summary・status の順、暗色と印刷の CSS、外部の資源を読まない）。`--require-toc` を付けると、資料全体の目次（`nav[data-portal="doc-toc"]` が body の最初の要素で、summary 要素を持つ）も求める（DP-39）。
+生成器を持つ repo では、その repo の生成器を直し、出力に `P conform {index.html} --kind index`・`P conform {page.html} --kind page` を当てて 0 にする。conform は日本語のラベルでなく、固定の id と data 属性で判定する（タブ `a[data-portal-tab]` の href が `#tab-summary`・`#tab-body`・`#tab-glossary`・`#tab-info`〈入口は `#tab-list`・`#tab-glossary`〉の順、パネルは見出しを持つ `section[data-portal-panel]`、静的な HTML に role を書かず script が付ける、入口の表は `table[data-portal="page-list"]` の `th[data-col]` が page・summary・status の順、暗色と印刷の CSS、外部の資源を読まない）。conform が見ないキーボードの決まり（DP-14・DP-30）は、ブラウザで確かめる。`--require-toc` を付けると、資料全体の目次（`nav[data-portal="doc-toc"]` が body の最初の要素で、summary 要素を持つ）も求める（DP-39）。
 
 ## 制約
 
@@ -76,6 +77,7 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 - `md_link_allow` に人向けの文書の置き場を書けば WARN は消える。prefix に `?` と `#` は使えない（照合は `?`・`#` の前だけを比べるので、書くと check が ERROR にする）。prefix はエージェント向けか入口として md のまま置く決まりの所だけにし、reason に根拠を書く（機械では照らさない）。見本の 3 つの md（`examples/site` の contacts・rules と `examples/site-grouped` の policy）は、決まりの前からある人向けの文書の例で、DP-37 の WARN が出るのが見本の期待（直し方は HTML にすること。allow で外さない）。
 - DP-38 の誤検出: 前の文で言い換えた番号、別の語の一部に当たる物（「電波 5」に「波」）、大文字で始まる英語の語（「Phase In」）、題名の前に空白を置いた「段 5 （…）」、そのページの中で定義した番号、生成器の固定の文。直し方は、題名を直後に添えるか用語解説に入れる。見逃し: 直後の括弧が題名でない場合（「段 5（済み）」も通る）。同じ文が複数の出力に描かれる時（ページの題名とまとめは入口にも出る）は出力ごとに 1 行。
 - 用語解説との一致は、NFKC と casefold の後に空白を除いて比べる。語の照合は大文字と小文字を区別しない。英字と日本語では同じ結果で、違いが出るのは ß のような一部の字だけ。
+- 横に送る枠（表・コード）は、はみ出している時だけ JS が Tab で入れるようにする（フォーカス中に収まった枠は、フォーカスが離れてから外す）。JS が動かない環境では、枠に Tab で入れるかはブラウザの既定しだい。
 - OS が path として受け付けない値（Windows の `nul` など）は `INPUT ERROR path`（終了コード 2）で止まる。
 - 出力の行（ERROR・WARN・INPUT ERROR・stamp の「記録」）に入る値の改行・制御文字・行の区切り（U+2028 など）・見えない書式の文字は `\x0a`・`\x1b`・`\u2028` の形で出す（貼り付けた文などで偽の行や端末の制御が出ないように）。
 - `md_link_allow` の path は大文字と小文字を区別する。output_dir を入れ子にした site で、href と output_dir の綴りの大文字と小文字が違うと（`Docs/x.md` と `docs`）、Windows と POSIX で結果が割れうる。同じ綴りで書く。
@@ -86,7 +88,7 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 ## 試験
 
-`python -X utf8 -B {この skill のディレクトリ}/scripts/test_build_portal.py`（全件の通過を条件にする。check・render・verify・stamp・conform・inventory と、分野の描画、資料全体の目次と下位サイトの連鎖、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本（`examples/`）を skill の外の一時ディレクトリに写して render し、ブラウザで確かめる（その場で render すると生成物が skill の中に残り、レビューの記録が失効する。`site-toc` は `.git` のある所に写す）。
+`python -X utf8 -B {この skill のディレクトリ}/scripts/test_build_portal.py`（全件の通過を条件にする。生成した JS を動かす試験は node がある時だけ動き、無ければ skip になる。check・render・verify・stamp・conform・inventory と、分野の描画、資料全体の目次と下位サイトの連鎖、型の要件の JSON の check の名前）。見た目（暗色・印刷・狭い画面）とキーボード操作は、見本（`examples/`）を skill の外の一時ディレクトリに写して render し、ブラウザで確かめる（その場で render すると生成物が skill の中に残り、レビューの記録が失効する。`site-toc` は `.git` のある所に写す）。
 
 生成器の HTML・CSS・JS を変えた時は、見本を開いて `.claude/skills/_shared/best-practices/general/web-accessibility.json` の全項目の `check` を確かめ、項目 ID ごとに合格・不合格・未確認・該当なし（理由つき）を報告に書く。このファイルが無い環境では、全項目を未確認と報告する。項目は WCAG 2.2 の一部なので、全部が合格でも「WCAG 2.2 に合う」と書かず、確かめた項目の ID を書く。
 

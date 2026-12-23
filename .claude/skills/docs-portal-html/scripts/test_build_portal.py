@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unicodedata
@@ -1631,10 +1632,14 @@ class MoreTests(Base):
 
 # ======================= CR-106: 分野（groups）と棚卸し（inventory） =======================
 GROUPED = SKILL / "examples" / "site-grouped"
-BASE_SHA = {  # 変更前の生成器で examples/site を render した値（設計書 §6 T120）
-    "backup.html": "e0a5dce200205d0e089821e87fa78b60e8bb1d983a339628c9518fa8764f035a",
-    "index.html": "1c781ce1745aa3db2c45fac54a3cf8aa16423e3b66e5a2c54ba723d862d08a8a",
-    "wiki.html": "ca98897cb2e0fa26c8fe3555d469d2e2e05745154039b308e3926b77a858be29",
+BASE_SHA = {  # aef952c（CR-205 の前）の生成器で examples/site を render し、style と script の中身を除いた値（設計書 §6 T120）
+    "backup.html": "df8d2e1608b330a23570a48ceced48931cce6af165ab278553fb1daf2fadd678",
+    "index.html": "985e289f71e37fa04129277aeb00eefcc3bdc58f8e93d9dc78bb280292301e4f",
+    "wiki.html": "33c437c6c75b1c3137b8d3e4a600a633f49b94aa1255388f8df70cd19efaaf73",
+}
+SHELL_SHA = {  # 全ページに入る共通の CSS と JS。変えた時だけ、この 2 つを書き直す
+    "style": "e80d14f6a33fe3bd301e239b13f68927eb13c15c8c541b58da4068351bc04c81",
+    "script": "40dfeffb88b16abcc1c6a47ac8feec3844342f4f662337143e41c90b1bc67643",
 }
 
 
@@ -1678,8 +1683,13 @@ class GroupsTests(GroupedBase):
     def test_groups_absent_output_unchanged(self):  # T120（特性テスト: 実装前から通る）
         shutil.copytree(str(EXAMPLE.parent), str(self.tmp), dirs_exist_ok=True)
         out = self.render(self.tmp / "site.json")
-        got = {n: hashlib.sha256((out / n).read_bytes()).hexdigest() for n in BASE_SHA}
+        got, shell = {}, set()
+        for n in BASE_SHA:
+            raw = (out / n).read_bytes()
+            got[n] = hashlib.sha256(re.sub(rb"(<(style|script)>).*?(</\2>)", rb"\1\3", raw, flags=re.S)).hexdigest()
+            shell.add(tuple((tag.decode(), hashlib.sha256(text).hexdigest()) for tag, text in re.findall(rb"<(style|script)>(.*?)</\1>", raw, re.S)))
         self.assertEqual(got, BASE_SHA)
+        self.assertEqual(shell, {tuple(SHELL_SHA.items())})
 
     def test_groups_render_sections_in_order(self):  # T121
         sp = self.g()
@@ -3637,6 +3647,166 @@ class LeadListDetailLinkTests(DocRuleBase):
         self.assertEqual([ln for ln in warn_lines(out, "DP-37") if "policy.md" in ln and ln.startswith("WARN site.json:")],
                          [ln for ln in warn_lines(out, "DP-37") if "policy.md" in ln], out)
         self.assertEqual(len([ln for ln in warn_lines(out, "DP-37") if "policy.md" in ln]), 1, out)
+
+
+# ======================= CR-205: キーボードと読み上げソフト =======================
+class _Tree(__import__("html.parser").parser.HTMLParser):
+    """body の中を [tag, 属性, 子] の木に読む（文字は捨てる）。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = ["body", {}, []]
+        self.open = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        node = [tag, {k: v or "" for k, v in attrs}, []]
+        self.open[-1][2].append(node)
+        if tag not in ("img", "br", "hr", "meta", "link"):
+            self.open.append(node)
+
+    def handle_endtag(self, tag):
+        if len(self.open) > 1 and self.open[-1][0] == tag:
+            self.open.pop()
+
+
+DOM_STUB = r"""
+class El{
+ constructor(n,p){this.tagName=n[0].toUpperCase();this.attrs={...n[1]};this.parentElement=p;this.on={};this.content=0;this.kids=n[2].map(c=>new El(c,this));
+  const el=this,cls=()=>(el.attrs['class']||'').split(/\s+/).filter(Boolean);
+  this.classList={contains:c=>cls().includes(c),add(c){if(!this.contains(c))el.attrs['class']=[...cls(),c].join(' ');},
+   toggle(c,f){const w=f===undefined?!this.contains(c):f;if(w)this.add(c);else el.attrs['class']=cls().filter(x=>x!==c).join(' ');}};}
+ get id(){return this.attrs.id||'';} set id(v){this.attrs.id=v;}
+ hasAttribute(k){return k in this.attrs;} getAttribute(k){return k in this.attrs?this.attrs[k]:null;}
+ setAttribute(k,v){this.attrs[k]=String(v);} removeAttribute(k){delete this.attrs[k];}
+ addEventListener(t,f,o){const l=this.on[t]=this.on[t]||[];if(!l.some(x=>x.f===f))l.push({f,once:!!(o&&o.once)});}
+ is(sel){return sel.split(',').some(s=>{const parts=s.trim().split(/\s+/);if(!this.one(parts.pop()))return false;
+  let p=this.parentElement;while(parts.length){while(p&&!p.one(parts[parts.length-1]))p=p.parentElement;if(!p)return false;parts.pop();p=p.parentElement;}return true;});}
+ one(s){let r=s;const eat=(re,fn)=>{r=r.replace(re,(...m)=>{ok=ok&&fn(m);return '';});};let ok=true;
+  eat(/:not\(\[([\w-]+)\]\)/g,m=>!this.hasAttribute(m[1]));
+  eat(/\[([\w-]+)(?:(\^?)="([^"]*)")?\]/g,m=>{const v=this.getAttribute(m[1]);return v!==null&&(m[3]===undefined||(m[2]?v.startsWith(m[3]):v===m[3]));});
+  eat(/\.([\w-]+)/g,m=>this.classList.contains(m[1]));eat(/^[a-z][\w]*/,m=>this.tagName===m[0].toUpperCase());
+  if(r)throw new Error('selector: '+s);return ok;}
+ all(){return this.kids.flatMap(k=>[k,...k.all()]);}
+ querySelectorAll(s){return this.all().filter(x=>x.is(s));} querySelector(s){return this.querySelectorAll(s)[0]||null;}
+ closest(s){for(let e=this;e;e=e.parentElement)if(e.is(s))return e;return null;}
+ shown(){for(let e=this;e;e=e.parentElement)if((e.hasAttribute('data-portal-panel')||e.hasAttribute('data-portal-subpanel'))&&!e.classList.contains('on'))return false;return true;}
+ get clientWidth(){return this.shown()?300:0;} get scrollWidth(){return this.shown()?Math.max(300,this.content):0;}
+ focus(){document.activeElement=this;}
+}
+const body=new El(TREE,null);
+globalThis.document={body,activeElement:body,documentElement:new El(['html',{},[]],null),getElementById:i=>body.all().find(x=>x.id===i)||null,
+ querySelectorAll:s=>body.querySelectorAll(s),querySelector:s=>body.querySelector(s)};
+globalThis.window=new El(['window',{},[]],null);globalThis.location={hash:''};globalThis.history={};
+const fire=(el,t,e)=>{for(const l of [...(el.on[t]||[])]){if(l.once)el.on[t]=el.on[t].filter(x=>x!==l);l.f(Object.assign({type:t,preventDefault(){}},e));}};
+const box=i=>document.querySelectorAll('.tablewrap,pre')[i],one=s=>document.querySelector(s),mark=x=>['tabindex','role','aria-label'].map(k=>x.getAttribute(k));
+const choose=id=>fire(one('a[href="#'+id+'"]'),'click');
+"""
+
+
+class AccessibilityTests(DocRuleBase):
+    """script は node の上の小さな DOM の代わりで動かして属性を見る（node が無ければ skip）。見え方と実際のキー操作はブラウザで確かめる。"""
+
+    def page_html(self, blocks=None):
+        page = page_backup()
+        page["sections"] = [{"id": f"s{i}", "heading": f"節 {i}", "blocks": blocks or [
+            {"type": "table", "columns": ["列"], "rows": [["値"]]}, {"type": "code", "text": "ls"}]} for i in range(4)]
+        page["glossary"].append({"term": "simple", "explanation": "込み入っていないこと。", "level": "basic"})
+        return self.read(self.render(self.make(pages=[page, page_wiki()])) / "backup.html")
+
+    def check_block(self, block):
+        page = page_backup()
+        page["sections"][0]["blocks"].append(block)
+        return self.run_cli("check", self.make(pages=[page, page_wiki()]))
+
+    def test_static_boxes_and_script_text(self):  # A01（node が無くても必ず動く照合）
+        html = self.page_html()
+        script = self.region(html, "<script>", "</script>")
+        for text in ("if(x.scrollWidth>x.clientWidth){", "if(focus){a.focus();}markBoxes();}", "window.addEventListener('load',markBoxes);",
+                     "window.addEventListener('resize',markBoxes);", "x.addEventListener('blur',markBoxes,{once:true})",
+                     "p.setAttribute('tabindex','0')", "g.hasAttribute('data-portal-tabs')?'ページの表示':'本文の節'"):
+            self.assertEqual(script.count(text), 1, text)
+        self.assertRegex(self.region(html, "<style>", "</style>"), r"\.tablewrap:focus-visible,pre:focus-visible[^{]*\{outline:")
+        boxes = [a for tag, a, _ in elements(html) if tag == "pre" or a.get("class") == "tablewrap"]
+        self.assertEqual(len(boxes), 8)
+        self.assertEqual([a for _, a, _ in elements(html) if "role" in a or "tabindex" in a or "aria-label" in a], [])
+
+    def run_script(self, steps):
+        """生成した HTML の script を小さな DOM の代わりの上で動かし、steps の後の結果（JSON）を返す。"""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node が無い（文字の照合だけを行う）")
+        html = self.page_html()
+        tree = _Tree()
+        tree.feed(html.split("<body>", 1)[1].split("<script>", 1)[0])
+        code = ("const TREE=" + json.dumps(tree.root) + ";\n" + DOM_STUB + "\nconst out={};\n(0,eval)("
+                + json.dumps(self.region(html, "<script>", "</script>")) + ");\n" + steps + "\nconsole.log(JSON.stringify(out));\n")
+        r = subprocess.run([node, "-"], input=code.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
+        return json.loads(r.stdout.decode("utf-8"))
+
+    def test_script_marks_only_overflowing_boxes(self):  # A01b
+        got = self.run_script("""
+            choose('tab-body'); const t=box(0), c=box(1);
+            t.content=301; c.content=300; fire(window,'load'); out.load=[mark(t),mark(c)];
+            t.content=300; c.content=301; fire(window,'resize'); out.resize=[mark(t),mark(c)];""")
+        off = [None, None, None]
+        self.assertEqual(got["load"], [["0", "region", "横に送れる表 1"], off])
+        self.assertEqual(got["resize"], [off, ["0", "region", "横に送れるコード 1"]])
+
+    def test_script_marks_boxes_after_tab_change(self):  # A01c
+        got = self.run_script("""
+            choose('tab-body'); const t=box(2); t.content=900; fire(window,'load'); out.hidden=mark(t);
+            choose('sec-s1'); out.shown=mark(t);
+            choose('sec-s2'); out.again=mark(t);""")
+        off = [None, None, None]
+        self.assertEqual(got, {"hidden": off, "shown": ["0", "region", "横に送れる表 2"], "again": off})
+
+    def test_script_keeps_focused_box_until_blur(self):  # A07
+        got = self.run_script("""
+            choose('tab-body'); const t=box(0); t.content=900; fire(window,'load'); t.focus();
+            t.content=300; fire(window,'resize'); fire(window,'resize'); out.focused=mark(t);
+            fire(t,'blur'); out.windowBlur=mark(t);
+            document.activeElement=document.body; fire(t,'blur'); out.left=mark(t);""")
+        on = ["0", "region", "横に送れる表 1"]
+        self.assertEqual(got, {"focused": on, "windowBlur": on, "left": [None, None, None]})
+
+    def test_script_names_tablists_and_focuses_panels(self):  # A02
+        got = self.run_script("""
+            out.lists=document.querySelectorAll('[data-portal-tabs],[data-portal-subtabs]').map(x=>[x.getAttribute('role'),x.getAttribute('aria-label')]);
+            out.panels=document.querySelectorAll('[data-portal-panel],[data-portal-subpanel]').map(x=>[x.getAttribute('role'),x.getAttribute('tabindex')]);""")
+        self.assertEqual(got["lists"], [["tablist", "ページの表示"], ["tablist", "本文の節"]])
+        self.assertEqual(got["panels"], [["tabpanel", "0"]] * 8)
+
+    def test_inline_lang_is_rendered(self):  # A03
+        q = '<span lang="en">Keep it simple.</span>'
+        for block in ({"type": "p", "html": q}, {"type": "ul", "items": [q]}, {"type": "table", "columns": ["文"], "rows": [[q]]}):
+            html = self.page_html([block])
+            want = f'<span lang="en">Keep it <a href="#{anchor("simple")}">simple</a>.</span>'
+            self.assertEqual(html.count(want), 4, block["type"])
+        for lang in ("en", "en-US", "zh-Hant"):
+            rc, out, _ = self.check_block({"type": "p", "html": f'<span lang="{lang}">x</span>'})
+            self.assertExit(rc, 0, lang + out)
+
+    def test_inline_lang_errors(self):  # A04
+        for html in ("<span>x</span>", "<span lang>x</span>", '<span lang="">x</span>', '<span lang="english">x</span>',
+                     '<span lang="en_US">x</span>', '<span lang="en-">x</span>', '<span lang="en&#10;">x</span>',
+                     '<span lang="en&quot;x">x</span>', '<span lang="en" class="k">x</span>', '<span lang="en" onclick="y">x</span>',
+                     '<strong lang="en">x</strong>', '<a href="https://example.com" lang="en">x</a>'):
+            rc, out, err = self.check_block({"type": "p", "html": html})
+            self.assertExit(rc, 1, html + out + err)
+            self.assertEqual(dp_count(out, "DP-33"), 1, html + out)
+
+    def test_inline_lang_does_not_cut_text(self):  # A05
+        scan = B._OutputScan()
+        scan.feed('<p>前の<span lang="en">Keep it</span>後</p><p>次</p>')
+        scan.close()
+        self.assertEqual(scan.texts, ["前のKeep it後", "次"])
+
+    def test_pattern_json_has_accessibility_rules(self):  # A06
+        reqs = {r["id"]: r["statement"] for r in json.loads(PATTERN.read_text(encoding="utf-8"))["requirements"]}
+        for dp, words in (("DP-14", ("aria-label", 'tabindex="0"')), ("DP-30", ("横に送る枠", "Tab")), ("DP-33", ("span[lang]",))):
+            for w in words:
+                self.assertIn(w, reqs[dp], dp)
 
 
 if __name__ == "__main__":

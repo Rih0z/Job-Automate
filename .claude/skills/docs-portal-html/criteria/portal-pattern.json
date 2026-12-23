@@ -1,6 +1,6 @@
 {
   "schema": "portal-pattern/v1",
-  "version_note": "docs-portal-html の SKILL.md の版 1.4.0 で DP-37・DP-38 を足した。1.3.0 は写し先の repo で別の変更（入口の冒頭の案内を複数にする）に使われたので、この repo では飛ばした（同じ番号で中身が違うと写す時に取り違える）。1.5.0 は写し先の repo の 1.3.0 から、資料全体の目次（toc）・下位サイト（subsites）・入口の案内の配列（lead の配列）を取り込んだ。写し先で DP-36 だった目次の要件は、この repo の DP-36（対応表）とぶつかるので DP-39 に付け直した。",
+  "version_note": "docs-portal-html の SKILL.md の版 1.4.0 で DP-37・DP-38 を足した。1.3.0 は写し先の repo で別の変更（入口の冒頭の案内を複数にする）に使われたので、この repo では飛ばした（同じ番号で中身が違うと写す時に取り違える）。1.5.0 は写し先の repo の 1.3.0 から、資料全体の目次（toc）・下位サイト（subsites）・入口の案内の配列（lead の配列）を取り込んだ。写し先で DP-36 だった目次の要件は、この repo の DP-36（対応表）とぶつかるので DP-39 に付け直した。1.8.0 は DP-14・DP-30・DP-33 に、キーボードと読み上げソフトの決まり（横に送る枠・タブの名前とパネルのフォーカス・途中の言語）を足した。",
   "requirements": [
     {
       "id": "DP-01",
@@ -61,7 +61,7 @@
     {
       "id": "DP-14",
       "level": "must",
-      "statement": "タブは JS 無しでも全パネルが読める。静的な HTML ではページ内リンクの並びと見出しを持つ section にし、role と aria は JS が付ける。JS は左右の矢印・Home・End での移動と、選んだタブだけを tabindex 0 にする操作を付け、URL の # で開いた要素を含むパネルを表示する。",
+      "statement": "タブは JS 無しでも全パネルが読める。静的な HTML ではページ内リンクの並びと見出しを持つ section にし、role と aria は JS が付ける。JS は左右の矢印・Home・End での移動と、選んだタブだけを tabindex 0 にする操作を付け、URL の # で開いた要素を含むパネルを表示する。タブの並び（tablist）には、1 つのページの中で重ならない名前（aria-label）を、見出しから始まるパネルには tabindex=\"0\" を JS が付ける（名前とパネルの tabindex は conform が見ないので、ブラウザで確かめる）。",
       "check": "conform_html",
       "origin": "セッションの HTML のタブの実装（JS 無しでは全部見え、hash で開ける）",
       "sources": [
@@ -130,7 +130,7 @@
     {
       "id": "DP-30",
       "level": "must",
-      "statement": "色は CSS の変数で持ち、暗色（prefers-color-scheme: dark）と印刷（@media print）の CSS を持つ。外部の CSS・JS・フォント・画像を読まない。",
+      "statement": "色は CSS の変数で持ち、暗色（prefers-color-scheme: dark）と印刷（@media print）の CSS を持つ。外部の CSS・JS・フォント・画像を読まない。はみ出して横に送る枠（表・コード）には、JS が tabindex と名前を付けて Tab で入れるようにし、フォーカスのある枠を枠線で示す（conform は見ないので、ブラウザで確かめる）。",
       "check": "conform_html",
       "origin": "生成する HTML の共通の CSS（暗色と印刷つき、自己完結）",
       "sources": [
@@ -158,7 +158,7 @@
     {
       "id": "DP-33",
       "level": "must",
-      "statement": "出力に入る全ての欄をエスケープし、インラインは許可タグ（a[href]・code・strong・em）だけを通す。URL の欄は http(s)・相対・# だけを許す。",
+      "statement": "出力に入る全ての欄をエスケープし、インラインは許可タグ（a[href]・code・strong・em・途中の言語の印の span[lang]）だけを通し、lang は言語の符号の形（en・en-US など）だけを許す。URL の欄は http(s)・相対・# だけを許す。",
       "check": "validate_page",
       "origin": "共有される HTML の安全性（生成器の設計で決めた）"
     },

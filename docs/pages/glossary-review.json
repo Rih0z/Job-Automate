@@ -35,7 +35,7 @@
             [
               "skill",
               "<code>OK</code>",
-              "公式 https://code.claude.com/docs/en/skills の「Claude uses skills when relevant, or you can invoke one directly」と、<code>SKILL.md</code> を含むフォルダを .claude/skills/&lt;skill-name&gt;/ に置くという記述。このリポジトリの .claude/skills/ もフォルダ単位。約 55 字・2 文、level product"
+              "公式 https://code.claude.com/docs/en/skills の「<span lang=\"en\">Claude uses skills when relevant, or you can invoke one directly</span>」と、<code>SKILL.md</code> を含むフォルダを .claude/skills/&lt;skill-name&gt;/ に置くという記述。このリポジトリの .claude/skills/ もフォルダ単位。約 55 字・2 文、level product"
             ],
             [
               "harness",

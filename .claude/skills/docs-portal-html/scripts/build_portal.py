@@ -39,7 +39,8 @@ SHA1_RE = re.compile(r"^[0-9a-f]{40}$")
 ACRONYM_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]{1,}(?![A-Za-z0-9])")
 ACRONYM_TERM_RE = re.compile(r"^[A-Z][A-Z0-9]{1,}$")
 RESERVED_PREFIX = ("g-", "tab-", "sec-")
-INLINE_TAGS = {"a", "code", "strong", "em"}
+INLINE_TAGS = {"a", "code", "strong", "em", "span"}  # span は途中の言語の印（lang）だけに使う
+LANG_RE = re.compile(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")  # 言語の符号の形（en・en-US・zh-Hant）。実在の符号かは見ない
 GROUP_NOTE_EMPTY = "この分野の文書は無い。"
 INV_DEFAULT_EXT = [".md", ".html"]
 INV_SKIP_DIRS = {".git", "node_modules", ".tmp", "__pycache__"}
@@ -104,12 +105,14 @@ class _Inline(HTMLParser):
         a = dict(attrs)
         if tag not in INLINE_TAGS:
             self.errors.append(f"許可外のタグ <{tag}>")
-        allowed = {"href"} if tag == "a" else set()
+        allowed = {"a": {"href"}, "span": {"lang"}}.get(tag, set())
         for k in a:
             if k not in allowed:
                 self.errors.append(f"<{tag}> の許可外の属性 {k}")
         if tag == "a" and not a.get("href"):
             self.errors.append("<a> に href が無い")
+        if tag == "span" and not LANG_RE.fullmatch(a.get("lang") or ""):
+            self.errors.append("<span> に言語の符号の形の lang（en・en-US など）が無い")
         node = [tag, {k: v for k, v in a.items() if k in allowed}, []]
         if len(self.stack) > MAX_INLINE_DEPTH:  # 深い入れ子は形の誤りにし、木はそれ以上深くしない（再帰の深さを抑える）
             if not self.too_deep:
@@ -215,6 +218,8 @@ def _render_tree(node, ctx, link=True):
             parts.append(f"<code>{_render_tree(ch, ctx, False)}</code>")
         elif tag in ("strong", "em"):
             parts.append(f"<{tag}>{_render_tree(ch, ctx, link)}</{tag}>")
+        elif tag == "span" and attrs.get("lang"):
+            parts.append(f'<span lang="{html.escape(attrs["lang"], quote=True)}">{_render_tree(ch, ctx, link)}</span>')
         else:  # 検査を通らない木を渡された時も、許可外のタグは出さない
             parts.append(_render_tree(ch, ctx, link))
     return "".join(parts)
@@ -929,6 +934,7 @@ table{border-collapse:collapse;width:100%;background:var(--card)}
 th,td{border-bottom:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top;font-size:.92rem}
 th{background:var(--bg)}
 pre{background:var(--card);border:1px solid var(--line);padding:.6rem;overflow-x:auto}
+.tablewrap:focus-visible,pre:focus-visible,[data-portal-panel]:focus-visible,[data-portal-subpanel]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 figure{margin:1rem 0}figure img{max-width:100%}
 .gl-item{border-left:3px solid var(--line);padding:.2rem .8rem;margin:.8rem 0}
 .tag{display:inline-block;font-size:.75rem;padding:0 .45rem;margin-right:.4rem;border:1px solid var(--accent);border-radius:.6rem}
@@ -947,13 +953,18 @@ var d=document;d.documentElement.classList.add('js');
 function groupOf(a){return a.closest('[data-portal-tabs],[data-portal-subtabs]');}
 function tabsOf(g){return Array.prototype.slice.call(g.querySelectorAll(g.hasAttribute('data-portal-tabs')?'a[data-portal-tab]':'a[data-portal-subtab]'));}
 function panelOf(a){return d.getElementById(a.getAttribute('href').slice(1));}
-function select(g,a,focus){tabsOf(g).forEach(function(t){var on=t===a;t.setAttribute('aria-selected',on?'true':'false');t.setAttribute('tabindex',on?'0':'-1');var p=panelOf(t);if(p){p.classList.toggle('on',on);}});if(focus){a.focus();}}
+function select(g,a,focus){tabsOf(g).forEach(function(t){var on=t===a;t.setAttribute('aria-selected',on?'true':'false');t.setAttribute('tabindex',on?'0':'-1');var p=panelOf(t);if(p){p.classList.toggle('on',on);}});if(focus){a.focus();}markBoxes();}
+function markBoxes(){var n={};Array.prototype.forEach.call(d.querySelectorAll('.tablewrap,pre'),function(x){
+ var k=x.tagName==='PRE'?'コード':'表';n[k]=(n[k]||0)+1;
+ if(x.scrollWidth>x.clientWidth){x.setAttribute('tabindex','0');x.setAttribute('role','region');x.setAttribute('aria-label','横に送れる'+k+' '+n[k]);}
+ else if(x===d.activeElement){x.addEventListener('blur',markBoxes,{once:true});}
+ else{['tabindex','role','aria-label'].forEach(function(v){x.removeAttribute(v);});}});}
 Array.prototype.forEach.call(d.querySelectorAll('[data-portal-tabs],[data-portal-subtabs]'),function(g){
- g.setAttribute('role','tablist');
+ g.setAttribute('role','tablist');g.setAttribute('aria-label',g.hasAttribute('data-portal-tabs')?'ページの表示':'本文の節');
  var ts=tabsOf(g);
  ts.forEach(function(t,i){
   var p=panelOf(t);if(!t.id){t.id='t-'+t.getAttribute('href').slice(1);}
-  t.setAttribute('role','tab');if(p){t.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);}
+  t.setAttribute('role','tab');if(p){t.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);p.setAttribute('tabindex','0');}
   t.addEventListener('click',function(e){e.preventDefault();select(g,t,false);if(history.replaceState){history.replaceState(null,'','#'+p.id);}});
   t.addEventListener('keydown',function(e){var k=e.key,j=-1;
    if(k==='ArrowRight'){j=(i+1)%ts.length;}else if(k==='ArrowLeft'){j=(i-1+ts.length)%ts.length;}else if(k==='Home'){j=0;}else if(k==='End'){j=ts.length-1;}
@@ -966,7 +977,7 @@ function openHash(){var id='';try{id=decodeURIComponent(location.hash.slice(1));
  for(var n=el;n&&n.getAttribute;n=n.parentElement){if(n.hasAttribute('data-portal-panel')||n.hasAttribute('data-portal-subpanel')){chain.unshift(n);}}
  chain.forEach(function(p){var a=d.querySelector('a[data-portal-tab][href="#'+p.id+'"],a[data-portal-subtab][href="#'+p.id+'"]');if(a){select(groupOf(a),a,false);}});
  if(el.scrollIntoView){el.scrollIntoView();}}
-window.addEventListener('hashchange',openHash);
+window.addEventListener('hashchange',openHash);window.addEventListener('resize',markBoxes);window.addEventListener('load',markBoxes);
 Array.prototype.forEach.call(d.querySelectorAll('a[href^="#"]:not([data-portal-tab]):not([data-portal-subtab])'),function(a){a.addEventListener('click',function(){setTimeout(openHash,0);});});
 openHash();
 Array.prototype.forEach.call(d.querySelectorAll('.lv-filter button'),function(b){b.addEventListener('click',function(){

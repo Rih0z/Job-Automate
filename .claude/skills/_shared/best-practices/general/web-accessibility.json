@@ -194,7 +194,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "build_portal.py の .tablewrap と pre は overflow-x:auto だが、tabindex を付けていない（2026-12-23 に CSS と HTML の出力の行で確かめた。ブラウザでは試していない）。直すなら tabindex=\"0\" と、枠の名前を付ける。DOC-117（キーボードで全部に届く）の、送れる枠についての具体的な確かめ方にあたる。",
+      "adaptation": "docs-portal-html 1.8.0 の build_portal.py は、.tablewrap と pre がはみ出している時だけ、JS が tabindex=\"0\"・role=\"region\"・名前を付け、収まったら外す（フォーカス中の枠は、フォーカスが離れてから外す）。2026-12-24 に見本を Chromium の幅 320px で確かめた。Chromium のほかのブラウザ、実際の読み上げソフト、JS が動かない時は確かめていない（JS が無い時はブラウザの既定しだい）。render_article.py の pre は、この直しの対象に入っていない。DOC-117（キーボードで全部に届く）の、送れる枠についての具体的な確かめ方にあたる。",
       "ext": {
         "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
         "used_by": [
@@ -246,7 +246,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "role は JS が付け、静的な HTML には無い（DP-14）。HTML の file だけを見ると 0 件で必ず通るので、実行後に見る。DP-14 は矢印・Home・End と選んだタブの tabindex を持つが、この 2 つは無い。今の JS も、名前とパネルの tabindex を付けていない（JS の行で確かめた）。内側と外側の 2 段のタブがあるので、名前が無いと区別しにくい。",
+      "adaptation": "role は JS が付け、静的な HTML には無い（DP-14）。HTML の file だけを見ると 0 件で必ず通るので、実行後に見る。docs-portal-html 1.8.0 の JS は、外側のタブの並びに「ページの表示」、本文の中の並びに「本文の節」の名前を付け、見出しから始まるパネルの全部に tabindex=\"0\" を付ける。2026-12-24 に見本を Chromium で確かめた。Chromium のほかのブラウザと、実際の読み上げソフトでの読まれ方は確かめていない。",
       "ext": {
         "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
         "used_by": [
@@ -275,7 +275,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "WCAG では頁の言語が A、途中の言語が AA の基準。途中の言語は、今の生成器に書く方法が無く、まだ対応できていない。build_portal.py は頁の lang=\"ja\" を持つ。英語の引用に lang を付ける方法は無く、文中で許すタグ（a・code・strong・em）にも lang を付けられない。",
+      "adaptation": "WCAG では頁の言語が A、途中の言語が AA の基準。build_portal.py は頁の lang=\"ja\" を持ち、1.8.0 から文中（段落・箇条書き・表のセル）で <span lang=\"en\"> のように途中の言語を書ける。値は言語の符号の形だけを見て、付け忘れは検査しないので、人かエージェントが読んで確かめる。要約・見出し・用語解説は文字だけの欄で、書けない。実際の読み上げソフトで発音が切り替わるかは確かめていない。",
       "ext": {
         "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
         "used_by": [
