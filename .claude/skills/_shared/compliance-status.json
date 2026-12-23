@@ -4014,7 +4014,13 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 72,
-      "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-03・F-04・F-13・F-15）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-145。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-08（session 199520bf）: 先にやる課題に CR-155 を足した。合格の条件の 4 番目は、CR-155（項目の重なりの整理）の後の項目に当てる。ほかの日本語の skill からの参照は CR-156 で扱う。 2026-12-10（session abfc7ebf）: 前の session の引継ぎは次の一手を本件としたが、本件の note・長期計画の段 B のとおり、検査の部分は CR-92 の段 (b) の実装の回にまとめ、残りはその後に行うので、まだ着手しない。前提の CR-92 段 (a)（設計とテスト戦略、設計ゲートまで）に着手し、本件の合格の条件 1・3・4・6 を段 (b) の要件として設計に入れる。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。"
+      "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-03・F-04・F-13・F-15）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-145。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-08（session 199520bf）: 先にやる課題に CR-155 を足した。合格の条件の 4 番目は、CR-155（項目の重なりの整理）の後の項目に当てる。ほかの日本語の skill からの参照は CR-156 で扱う。 2026-12-10（session abfc7ebf）: 前の session の引継ぎは次の一手を本件としたが、本件の note・長期計画の段 B のとおり、検査の部分は CR-92 の段 (b) の実装の回にまとめ、残りはその後に行うので、まだ着手しない。前提の CR-92 段 (a)（設計とテスト戦略、設計ゲートまで）に着手し、本件の合格の条件 1・3・4・6 を段 (b) の要件として設計に入れる。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。 2026-12-24 利用者の問いを受けて事実を調べた（端末の .tmp/work/registry-audit/facts.md）: 23 件のうち 3 件（code-review・test-run-gating・version-control）は使う側が 0。登録と形の検査は通っているが、使う側へのつなぎは機械で守られず、作業の前に登録簿を引く決まりも無い。このため、CR-92 の 1 回にまとめる順番を待たず、使う側が 0 のカタログを見つける読むだけの命令・3 件のつなぎ・「始める前に引く」の 1 文だけを先に出す（index.json の形と check の動きは変えない）。項目ごとの ID の実在と逆引きは今までどおり CR-92 の後。",
+      "requests": [
+        {
+          "at": "2026-12-24",
+          "text": "continue mata, siryou wo kakuninnsita. besuto purakutelisu daityouno kannriha tekisetu? konngo huyasiteittabaaimo tekisetuni daihtyouni hiitari gaitouno rebyu- yajouhouno syuusyuu wosurutokini tekisetuni daityouwo sannsyoudekiteiru? kakuninnsite."
+        }
+      ]
     },
     {
       "id": "CR-148",
@@ -5658,11 +5664,15 @@
         {
           "at": "2026-12-23",
           "text": "1,ireru 2,nanimo sinakuteii（CR-168 の完了の報告の問い 1「ほかの 2 つの repo〈T1 と T2〉にも、この hook を入れるか」への答えが「入れる」、問い 2「止める会社のドメインを追加するか」への答えが「何もしなくていい」）"
+        },
+        {
+          "at": "2026-12-24",
+          "text": "subete atarasikusite heikoude susumerarerutokoroha susumete（判断のページの 16「作業場所の古い写しを新しい版にそろえてよいか」を最後に聞いた報告への返事。16a と読んだ）"
         }
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 5,
-      "note": "2026-12-23 起票（session 4a5eb930）。問い 1 では --amend・-a・つないだ書き方が止まることは伝えたが、対象の正式な手順の git commit -- <パス> も止まることは、起票の時に分かった。止めるドメインは今の設定のままにする（問い 2 の答え）。読んで分かったこと: T1 の .claude/settings.json には PreToolUse の hook が 1 つも無く、main の作業ツリーは origin と分かれている（未 push 2 件・遅れ 7 件）。T1 の push は対象の決まりの専用の script だけで行う。T2 には .claude/hooks が無く、PreToolUse には skill の中の commit の前の検査が既にある。T1 の選択の記録（.claude/harness-selection.json）には、この要素を含めて 16 要素が載っていない。 2026-12-23 着手の前の下調べを読むだけで済ませた（状態は未着手のまま。端末の .tmp/work/CR-199/survey.md）: 正式な手順の形は T1 が 8 種類・T2 が 5 種類の計 13 で、今の hook は 11 を止める（commit_form を直接呼んだ結果。hook の全体は対象で動かしていない）。通るのは単独の -m の形だけ。着手の時に決めること: (1) パスの指定を許すなら commit_form の側だけにする（plain_git は skill のレビューと文書の検査の hook も使い、そこで許すと検査に穴が開く） (2) T1 の push は専用の script が commit を作り直すので、この hook から見えない (3) T2 の決まりは .claude/hooks/ の新設を認めていない。2 つとも commit_identity.py・skill_review_narrow.py・local_targets.py を持たない。 2026-12-23 段 1（通す commit の形を広げる）を終えた（633b99f）: 試験は落ちることを見てから全件通過、実装の審査 92 点、agent-harness-bootstrap の採点 92 点。採点の途中で、引継ぎ資料を追跡する .gitignore の書き方を移植の検査が認めない欠陥が見つかり、同じ commit で直した。T1・T2 へは未反映。次は段 2（このリポジトリの自己確認の審査）。 2026-12-24 段 2 の審査に合格（high 0）。段 3: T1 に入れて公開した（T1 の commit c09230e0。T1 の審査は 2 本を 2 周、2 周目で両方合格。公開の前の検査は 17 件通過・失敗 0・警告 1）。T1 のふだんの作業場所は、記録していない古い写し 30 個のために新しい版にならず、そろえてよいかを利用者に聞いている（docs/decisions.html の 16）。設定の設置と実際の commit での確かめは、その後に行う。段 4（T2）は準備中。"
+      "note": "2026-12-23 起票（session 4a5eb930）。問い 1 では --amend・-a・つないだ書き方が止まることは伝えたが、対象の正式な手順の git commit -- <パス> も止まることは、起票の時に分かった。止めるドメインは今の設定のままにする（問い 2 の答え）。読んで分かったこと: T1 の .claude/settings.json には PreToolUse の hook が 1 つも無く、main の作業ツリーは origin と分かれている（未 push 2 件・遅れ 7 件）。T1 の push は対象の決まりの専用の script だけで行う。T2 には .claude/hooks が無く、PreToolUse には skill の中の commit の前の検査が既にある。T1 の選択の記録（.claude/harness-selection.json）には、この要素を含めて 16 要素が載っていない。 2026-12-23 着手の前の下調べを読むだけで済ませた（状態は未着手のまま。端末の .tmp/work/CR-199/survey.md）: 正式な手順の形は T1 が 8 種類・T2 が 5 種類の計 13 で、今の hook は 11 を止める（commit_form を直接呼んだ結果。hook の全体は対象で動かしていない）。通るのは単独の -m の形だけ。着手の時に決めること: (1) パスの指定を許すなら commit_form の側だけにする（plain_git は skill のレビューと文書の検査の hook も使い、そこで許すと検査に穴が開く） (2) T1 の push は専用の script が commit を作り直すので、この hook から見えない (3) T2 の決まりは .claude/hooks/ の新設を認めていない。2 つとも commit_identity.py・skill_review_narrow.py・local_targets.py を持たない。 2026-12-23 段 1（通す commit の形を広げる）を終えた（633b99f）: 試験は落ちることを見てから全件通過、実装の審査 92 点、agent-harness-bootstrap の採点 92 点。採点の途中で、引継ぎ資料を追跡する .gitignore の書き方を移植の検査が認めない欠陥が見つかり、同じ commit で直した。T1・T2 へは未反映。次は段 2（このリポジトリの自己確認の審査）。 2026-12-24 段 2 の審査に合格（high 0）。段 3: T1 に入れて公開した（T1 の commit c09230e0。T1 の審査は 2 本を 2 周、2 周目で両方合格。公開の前の検査は 17 件通過・失敗 0・警告 1）。利用者の了承（16a）を受けて、T1 のふだんの作業場所を新しい版にそろえた（古い写し 30 個は控えを取った。ほかの未記録の 446 個は変わっていない）。段 4（T2）は準備中。 2026-12-24 T1 の実地の確かめ: 設定を置く前は「確かめていない」と知らせて通り、このリポジトリと同じ中身の設定を置いた後（問い 1・2 の答えが根拠。値は出さず、一致だけを見た）、新しく起動した session の実際の commit で、会社のアドレスは 5 つの形が全部止まって commit の数は増えず、個人用は 5 つとも通った（-m だけ・-- パス・-F・-s・検査の口の前置き。公開しない一時の repo で行い、消した）。"
     },
     {
       "id": "CR-200",
@@ -5770,11 +5780,15 @@
         {
           "at": "2026-12-23",
           "text": "ann a de onegaisimasu"
+        },
+        {
+          "at": "2026-12-24",
+          "text": "mata, zissougono reby-u to kommit maeno reby-u nado tyouhukusiteitari, kajouninatteirutokorogaa runodehanaika? mousukosi sinnpruunidekisounara sinnpurunimositehosii."
         }
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 1,
-      "note": "2026-12-23 起票。利用者は、変更の危なさで 3 段階に分ける案（案 A）を選んだ。害の大きい所の守りは変えず、手間の多い所だけを減らす。計画の下書きの置き場は端末の .tmp/work/review-weight/。 2026-12-23 段 1（決まりの正本と参照）を反映した（bd9d8e3、KH-0036）: 正本は .claude/agent-separation.md の「審査の重さ」。計画は別エージェントの審査で 92 点、期待を伏せた分類は 20 件で決められない物 0・重い物が軽い側に落ちる誤り 0。LLM の補いとして、動きが変わらない・守りを足すだけと試験か差分で示せる変更は「ふつう」にする例外を足した。段 2（commit を止める hook が軽い変更を全体の採点なしで通す）は、判断のページの項目 14 の返事を待っている。"
+      "note": "2026-12-23 起票。利用者は、変更の危なさで 3 段階に分ける案（案 A）を選んだ。害の大きい所の守りは変えず、手間の多い所だけを減らす。計画の下書きの置き場は端末の .tmp/work/review-weight/。 2026-12-23 段 1（決まりの正本と参照）を反映した（bd9d8e3、KH-0036）: 正本は .claude/agent-separation.md の「審査の重さ」。計画は別エージェントの審査で 92 点、期待を伏せた分類は 20 件で決められない物 0・重い物が軽い側に落ちる誤り 0。LLM の補いとして、動きが変わらない・守りを足すだけと試験か差分で示せる変更は「ふつう」にする例外を足した。段 2（commit を止める hook が軽い変更を全体の採点なしで通す）は、判断のページの項目 14 の返事を待っている。 2026-12-24 審査どうしの重なり（実装の後と commit の前など）を減らす依頼を足した。事実の数え上げと案は端末の .tmp/work/review-overlap/。"
     },
     {
       "id": "CR-203",
