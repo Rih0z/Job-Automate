@@ -1,7 +1,7 @@
 # 公式ソース更新をどのレビュー経路でも同じように扱う
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 19）
+長期計画: `docs/pages/roadmap.json`（通し順位 20）
 関連: issue/anthropic-01.md（先行課題）、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-34、.claude/skills/_shared/compliance-status.json#CR-45（本文と長期計画の関係の列）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題
