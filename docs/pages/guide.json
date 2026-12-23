@@ -330,6 +330,10 @@
         },
         {
           "type": "p",
+          "html": "この検査が通すのは、単独で打った <code>git commit</code> に、作者を変えない物だけを付けた形。文を渡す <code>-m</code> と <code>-F</code>、<code>-q</code>・<code>-s</code>・<code>--no-verify</code>、<code>--</code> の後ろのファイル名などで、<code>--author</code> や <code>--amend</code>、ほかの命令とつないだ形は、作者を確かめられないので止める。ほかのリポジトリへ配った時に、そこの正しい手順を止めないための形で、このリポジトリでは上の文書の検査がもっと狭い形だけを通す。一覧は <code>agent-harness-bootstrap</code> の <code>hooks-reference.md</code> にある。"
+        },
+        {
+          "type": "p",
           "html": "<code>push</code> の前にも、公開しない名前の検査と同じ hook が、これから送る <code>commit</code> と <code>tag</code> の作者・記録者・文を、同じ設定の会社のドメインと照らし、当たれば止める。人が端末で打つ <code>push</code> も、上の検査が見ない <code>commit</code> も、ここで見る。送る先に既にあると手元で確かめられる <code>commit</code> は見ない（確かめられない時は止まるので、<code>git fetch</code> をしてから打ち直す）。設定が無い時は知らせて通し、設定があるのに確かめられない時は止める。"
         },
         {

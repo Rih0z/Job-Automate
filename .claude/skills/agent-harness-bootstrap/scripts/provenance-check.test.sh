@@ -31,6 +31,7 @@
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
+#   T160-T162 handoff-management・session-ledger の .gitignore の契約: .tmp/ の代わりに .tmp/* も認める (C12。CR-199)
 #   T122-T124 実台帳の commit-identity-gate の契約 (C12。CR-168): 設計の値・1 つずつ欠いた時・非選択の時
 #   T125-T127 実台帳の permissions-deny-irreversible-git の --target 契約 (C12。CR-192): 全部ある時・1 行欠けた時・全部無い時
 #   T85-T92（T86b 含む）実台帳の review-cycle-parameters の --target 契約: 「進まない兆候」「進まない時の扱い」の有無、converged-autonomy の /収束/ と issue-lifecycle の括弧書きとの干渉 (C12)
@@ -396,6 +397,12 @@ printf 'handoff の規約\n' > hm/.claude/rules/issue-workflow.md
 t "T120 handoff-management を選んだのに issue-workflow.md に本文の 8 見出しの「得られた成果と証拠」が無ければ違反 1 件（CR-167）" 1 "$(runid handoff-management --target hm)"
 printf 'handoff の規約。本文の見出しに「得られた成果と証拠」を持つ\n' > hm/.claude/rules/issue-workflow.md
 t "T121 issue-workflow.md に「得られた成果と証拠」があれば handoff-management の違反は出ない" 0 "$(runid handoff-management --target hm)"
+# handoff を追跡する書き方（.tmp/* と !.tmp/handoffs/）でも、.tmp/ と同じく除外済みと数える（CR-199 の審査の指摘）
+printf '.tmp/*\n!.tmp/handoffs/\n' > hm/.gitignore
+t "T160 .gitignore が案内の 2 行（.tmp/* と !.tmp/handoffs/）でも handoff-management の違反は出ない" 0 "$(runid handoff-management --target hm)"
+printf '!.tmp/handoffs/\n' > hm/.gitignore
+t "T161 .tmp/ も .tmp/* も無ければ handoff-management の違反 1 件" 1 "$(runid handoff-management --target hm)"
+printf '.tmp/\n' > hm/.gitignore
 printf '# CLAUDE.md\n' > hm/CLAUDE.md
 rm -rf hm/.claude/rules
 printf '{}\n' > hm/.claude/settings.json
@@ -464,6 +471,9 @@ printf '.tmp/\n' > sl/.gitignore
 touch sl/.claude/scripts/session_ledger.py sl/.claude/hooks/user-prompt-capture.sh sl/.claude/hooks/post-write-tmp-register.sh sl/.claude/hooks/stop-session-ledger-gate.sh sl/.claude/hooks/session-end-ledger.sh sl/.claude/hooks/session-start-ledger-orphans.sh
 gen_real_sel sl/.claude/harness-selection.json session-ledger,issue-tracker,knowhow-ledger ""
 t "T81 session-ledger を選び script・hook 5 本・CLAUDE.md の段落があれば違反は出ない" 0 "$(runid session-ledger --target sl)"
+printf '.tmp/*\n!.tmp/handoffs/\n' > sl/.gitignore
+t "T162 .gitignore が .tmp/* と !.tmp/handoffs/ でも session-ledger の違反は出ない" 0 "$(runid session-ledger --target sl)"
+printf '.tmp/\n' > sl/.gitignore
 rm -f sl/.claude/scripts/session_ledger.py
 t "T82 session-ledger を選んだのに script をコピーし忘れると違反 1 件" 1 "$(runid session-ledger --target sl)"
 rm -rf sl && mkdir -p sl/.claude

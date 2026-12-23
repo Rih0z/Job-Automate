@@ -57,7 +57,7 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 - 要素側 `decided_by` は `user` / `default` / `excluded`（群 D）/ `scale`（Step 0 後のスケール調整で落とした）のいずれか。
 - `skill-group` を `selected: true` にする時は `skills[]` に採用した skill 名を**必ず**列挙する（空・省略は不可。省略を全採用とみなさない — 「デフォルト非採用」の逆転を防ぐ）。
 - 書いたら機械検証する: `bash <本スキル dir>/scripts/provenance-check.sh --selection <下書き dir の絶対パス>/.claude/harness-selection.json`（初回の移植では Step 8 で対象へ写すまで下書き dir にある。再同期で対象の既存の記録を直す時は対象のパス）（全要素の網羅・値域・`depends_on` 充足・repo-specific ⇔ excluded・skill-group の `skills[]` を検査。`soft_depends_on` の欠落は WARN として表示）。既定パスはスクリプトの位置から解決するので cwd はどこでもよい。推奨配置（移植元 clone が対象の `.setup-automate/` にある）なら対象ルートで `bash .setup-automate/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection "$PWD/.claude/harness-selection.json"`。
-- **対象側のコミット / gitignore**: `harness-selection.json`・生成 CLAUDE.md・`.claude/rules|skills|commands|settings.json`・採用した `files[]`（`workflows/software-development/` 等）は対象にコミットする。移植元 clone の `.setup-automate/` と、handoff 規約採用時の `.tmp/` は `.gitignore` に追加する（未追加なら Step 8 で追記し、最終報告に明記する）。
+- **対象側のコミット / gitignore**: `harness-selection.json`・生成 CLAUDE.md・`.claude/rules|skills|commands|settings.json`・採用した `files[]`（`workflows/software-development/` 等）は対象にコミットする。移植元 clone の `.setup-automate/` と、handoff 規約採用時の `.tmp/` は `.gitignore` に追加する。ただし `.tmp/handoffs/` は追跡するので、`.tmp/` でなく `.tmp/*` と `!.tmp/handoffs/` の 2 行を書く（詳しくは operational-knowhow.md「handoff 管理」の script の項。未追加なら Step 8 で追記し、最終報告に明記する）。
 
 ## 0-5. 以降の手順との接続
 

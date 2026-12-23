@@ -443,7 +443,7 @@ class TestGateForm(KeyRepoBase):
         GC + ' -m "$(git add n; echo m)"', GC + " -q p -m 'x'", GC + " -am 'x'", GC + " --amend --no-edit",
         GC + " -m 'x' -- p", GC + " -m 'x' && git push -q", GC + " -m 'x' 2>&1", "cd /c/x && " + GC + " -m 'x'",
         "git \\\ncommit -m 'x'", 'rg "' + GC + '" .', 'cmd //c"' + GC + ' -m x"', 'env -S"' + GC + ' -m x"',
-        "git -C x -C y commit -m 'x'",
+        "git -C x -C y commit -m 'x'", "git -C . commit -m 'x' -- p",  # 最後の 1 つは CR-199 の守り
     ]
 
     def test_gate_forms_denied(self):  # P11

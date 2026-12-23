@@ -84,21 +84,43 @@ def is_blocked(ident, domains):
     return any(domain == d or domain.endswith("." + d) for d in domains)
 
 
+# 通す書き方の閉じた一覧（CR-199）。作者と committer を変えない物だけを置く。無い物は止める
+HEAD_CHECK = re.compile(r"""test "\$\(git rev-parse HEAD\)" = '[0-9a-f]{40}' && """)
+ENV_PREFIX = re.compile(r"(?:[A-Z][A-Z0-9_]*_GATE[A-Z0-9_]*|GIT_INDEX_FILE)=.*", re.ASCII | re.DOTALL)
+FLAGS = {"-q", "--quiet", "-s", "--signoff", "-n", "--no-verify"}
+WITH_VALUE = {"-m", "--message", "-F", "--file"}
+
+
 def commit_form(cmd, narrow):
-    """(通す形か, -C のパスか None, 通さない理由)。通すのは単独の git commit と git -C <パス> commit だけ。"""
-    words, path = narrow._words(cmd), None
+    """(通す形か, -C のパスか None, 通さない理由)。理由は固定の文で、コマンドの本文を含めない。
+
+    通す形: [HEAD の確かめ] [検査の口か GIT_INDEX_FILE の前置き…] git [-C <パス>] commit <一覧のオプション…> [-- <パス…>]
+    """
+    cmd = cmd.lstrip(" \t")
+    check = HEAD_CHECK.match(cmd)
+    words = narrow._words(cmd[check.end():] if check else cmd)
     if isinstance(words, str):
         return False, None, words
-    if words[:2] == [("git", False), ("-C", False)] and len(words) > 2:
-        if words[3:4] != [("commit", False)]:
-            return False, None, "-C のパスの後ろが commit でない"
-        path = words[2][0]
-        cmd = "git commit " + " ".join("'" + w.replace("'", "'\"'\"'") + "'" for w, _quoted in words[4:])
-    kind, detail = narrow.plain_git(cmd)
-    if kind == "commit":
-        return True, path, None
-    # detail は、通さない時は理由の文、push の時は位置引数の一覧。一覧はコマンドの本文なので出さない
-    return False, None, detail if kind is None else "commit でない"
+    i, path = 0, None
+    while i < len(words) and not words[i][1] and ENV_PREFIX.fullmatch(words[i][0]):  # 引用符つきの語は代入と限らない
+        i += 1
+    if words[i:i + 1] != [("git", False)]:
+        return False, None, "1 語目が git でないか、一覧に無い環境変数の前置きがある"
+    i += 1
+    if words[i:i + 1] == [("-C", False)] and i + 1 < len(words):
+        path, i = words[i + 1][0], i + 2
+    if words[i:i + 1] != [("commit", False)]:
+        return False, None, "git か -C のパスの次が commit でない"
+    i += 1
+    while i < len(words) and words[i][0] != "--":  # -- の後ろはパスなので読まない
+        word = words[i][0]
+        if word in WITH_VALUE and i + 1 < len(words):
+            i += 2
+        elif word in FLAGS or word.startswith(("--message=", "--file=")):
+            i += 1
+        else:
+            return False, None, "一覧に無いオプションか、値の無いオプションか、-- の前のパスがある"
+    return True, path, None
 
 
 # ---------------------------------------------------------------- 出力（標準出力に書くのは emit だけ）
@@ -123,9 +145,11 @@ def stop_unevaluable(why):
 
 
 def stop_form(why):
-    stop("作者を確かめられるのは、Bash のツールで git commit -m '…' を単独で打つ形だけです（" + why + "）。"
-         "git add は別の呼び出しにし、つなぐ・-a・--amend・--author・-c・環境変数の前置きはやめて打ち直してください。"
-         "別の repo は git -C '<C:/ から始まる完全パス>' commit -m '…'。"
+    stop("作者を確かめられるのは、Bash のツールで commit を単独で打つ形だけです（" + why + "）。"
+         "通る形: git commit -m '…'（-q・-s・--no-verify・-F <file>、最後に -- <パス> を付けてよい）。"
+         "git add は別の呼び出しにし、つなぐ・-a・--amend・--author・-c・作者を変える環境変数の前置きはやめて打ち直してください。"
+         "日本語のパスは単一引用符で囲みます。別の repo は git -C '<C:/ から始まる完全パス>' commit -m '…'。"
+         "この repo の決まりが狭い時はそちらに従ってください。"
          "commit を打つつもりが無く、git の後ろの別の行などに commit という語があるだけの時は、呼び出しを分けるか、"
          "Grep・Read・Write のツールを使ってください。")
 
@@ -176,7 +200,7 @@ def read_domains(root):
 def load_narrow():
     try:
         import skill_review_narrow as narrow
-        narrow._words, narrow.plain_git
+        narrow._words
         return narrow
     except (Exception, SystemExit):
         raise Unevaluable("書き方の部品（skill_review_narrow.py）を読めない")

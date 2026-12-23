@@ -445,8 +445,8 @@ if target and selection:
         elif ty == "gitignore":
             gi = tp(".gitignore"); ok = False
             if os.path.isfile(gi):
-                ok = any(l.strip() == pat for l in open(gi, encoding="utf-8", errors="ignore"))
-            msg = f".gitignore に '{pat}' の行が無い"
+                ok = any(l.strip() in (pat, *c.get("alternatives", [])) for l in open(gi, encoding="utf-8", errors="ignore"))
+            msg = f".gitignore に {' か '.join(repr(x) for x in (pat, *c.get('alternatives', [])))} の行が無い"
         elif ty == "git_pre_push_hook":
             ok, msg = check_git_pre_push_hook(c)
         elif ty == "settings_hook":

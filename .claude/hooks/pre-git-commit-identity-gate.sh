@@ -7,8 +7,10 @@
 #   無い時は止めずに知らせる。形が違う時は止める。設定を消す・ドメインを減らすのは、hook の登録を外すのと同じく人が決める。
 # 動き:
 #   - 対象は、1 行の中に語 git とその後ろの語 commit がある物と、git の次がオプションで後ろの行に語 commit がある物。
-#   - Bash のツールで単独で打った git commit -m '…'（-q と -m だけ。別の repo は git -C '<完全パス>' commit -m '…'）は、
-#     その repo の git var の作者と committer を設定と照らす。ほかの書き方は、作者を確かめられないので止める。
+#   - Bash のツールで単独で打った git commit は、その repo の git var の作者と committer を設定と照らす。別の repo は
+#     git -C '<完全パス>' commit …。付けてよいのは -q・-s・-n（--no-verify）・-m・-F と長い綴り、-- の後ろのパス、前置きの
+#     <大文字の名前>_GATE…= と GIT_INDEX_FILE=、先頭の test "$(git rev-parse HEAD)" = '<40 桁>' && だけ（一覧は本体の commit_form）。
+#     ほかの書き方は、作者を確かめられないので止める。
 #   - 評価できない時（git の時間切れ・想定外の終了・本体の異常終了など）は、設定があれば止める。公開した履歴は書き換えないので、
 #     通した後では直せないため。repo の外と、git がアドレスを決められない時は、commit も失敗するので何も出さない。
 #   - アドレス・ドメイン・名前・パス・コマンドの本文は出力に出さない。ファイルは書かない。
@@ -36,7 +38,7 @@ case "$LOW" in *git*) ;; *) exit 0 ;; esac
 case "$LOW" in *commit*) ;; *) exit 0 ;; esac
 shopt -u nocasematch
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && pwd)}"
+ROOT="${CLAUDE_PROJECT_DIR:-${HERE%/.claude/*}}"  # この file が .claude/ の下の directory の中なら、一番近い .claude の親
 
 # 本体が動かない時。設定があるか、worktree（主の作業ツリーの設定の有無を確かめられない）なら止め、ほかは知らせる。
 # 文は ASCII の JSON。訳 1（止める）: 「[commit-identity] 作者のアドレスを評価できないので止めます: python が見つからないか、commit_identity.py が異常終了した。同じコマンドを打ち直し、続く時は利用者に報告してください。（設定と hook の登録を弱めるのは人だけ。決まり: CLAUDE.md の KH-0025）」 訳 2（知らせる）: 「[commit-identity] .claude/commit-identity.local.json が無く、python も動かないので、commit の作者のアドレスを確かめていない（止めていません）。」

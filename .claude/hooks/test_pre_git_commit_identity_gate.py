@@ -3,7 +3,9 @@
 U は commit_identity.py の関数を直接呼ぶ単体、T は入口の sh に PreToolUse の入力 JSON を渡す結合の試験。
 結合の試験は一時ディレクトリに repo と設定を作り、端末の git の設定から切り離す。会社のドメインの代わりに予約ドメイン
 corp.example を使い、実在の名前を書かない。
-要る物: git 2.32 以上（GIT_CONFIG_GLOBAL）、bash。課題は compliance-status.json の CR-168。
+要る物: git 2.32 以上（GIT_CONFIG_GLOBAL）、bash。課題は compliance-status.json の CR-168 と CR-199。
+N は CR-199（通す書き方を、対象の正式な手順まで広げる）の試験。「守り」と書いた物は、広げる前の版でも通る
+（止め続けることか、変えないことを固定する。効くことは、本体をわざと壊して確かめる）。
 実行: python .claude/hooks/test_pre_git_commit_identity_gate.py
 """
 import json
@@ -20,6 +22,9 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ENTRY = "pre-git-commit-identity-gate.sh"
+# 部品は、この file と同じ場所か隣の scripts/ にある。ルートは、この file から上へたどって最初の .claude の親
+HOOKS = HERE if (HERE / ENTRY).exists() else HERE.parent / "scripts"
+REPO = next(p.parent for p in HERE.parents if p.name == ".claude")
 CORP = "a@corp.example"
 ME = "me@personal.example"
 NAME = "Namae Taro"
@@ -27,6 +32,27 @@ OK = "git commit -m 'x'"
 CONFIG = '{"blocked_domains": ["other.example", "corp.example"]}'  # 当たるのは 2 つ目
 WEAKEN = "設定と hook の登録を弱めるのは人だけ"
 BOTH = "作者と committer"
+SHA = "0123456789abcdef0123456789abcdef01234567"
+
+
+def head_check(sha=SHA):
+    return "test \"$(git rev-parse HEAD)\" = '" + sha + "' && "
+
+
+# 対象の正式な手順の書き方のうち、CR-199 で新しく通す物（前から通る -m だけの形は T01・T04 が見る）
+OFFICIAL = (
+    "git commit -m 'x' -- a.md b.md", "git commit -q -m 'x' -- a.md", "git commit -- a.md",
+    "git commit -F m.txt", "git commit -F m.txt -- a.md", "git commit -s -m 'x'", "git commit --no-verify -m 'x'",
+    "git commit -n -m 'x'", "git commit --signoff -m 'x'", "git commit --file m.txt", "git commit --file=m.txt",
+    "X_GATE_ALLOW_REVERT=1 git commit -m 'x'", "X_GATE_ALLOW_UNTRACK=1 git commit -m 'x'",
+    "X_SENSITIVE_GATE=skip git commit -m 'x'",
+    head_check() + "GIT_INDEX_FILE=C:/w/idx git commit -F 'C:/w/m.txt'",
+)
+# 別の repo に打つ形。{} に repo の完全パスが入る
+OFFICIAL_ELSEWHERE = ("git -C '{}' commit -m 'x' -- a.md", "git -C '{}' commit -s -m 'x'",
+                      "X_GATE_A=1 git -C '{}' commit -m 'x'", head_check() + "git -C '{}' commit -m 'x'")
+# 守り: 前から通る長い綴り（plain_git も通すので、N07 には入れない）
+LONG_FORMS = ("git commit --quiet -m 'x'", "git commit --message 'x'", "git commit --message='x'")
 
 
 def find_bash():
@@ -41,8 +67,8 @@ BASH = find_bash()
 
 def core():
     """本体。まだ無い時は、読み込みの時でなく各試験を失敗にする。"""
-    if str(HERE) not in sys.path:
-        sys.path.insert(0, str(HERE))
+    if str(HOOKS) not in sys.path:
+        sys.path.insert(0, str(HOOKS))
     import commit_identity
     return commit_identity
 
@@ -104,6 +130,14 @@ class TestUnit(unittest.TestCase):
         self.assertFalse(c.is_blocked("N <host> 1 +0900", ["corp.example"]))
         self.assertRaises(ValueError, c.is_blocked, "N 1 +0900", ["corp.example"])
 
+    def test_shared_plain_git_is_not_widened(self):
+        """N07 守り: ほかの hook と共用の plain_git は、新しく通す書き方を commit と読まない"""
+        core()
+        import skill_review_narrow
+        for cmd in OFFICIAL + tuple(c.format("C:/r") for c in OFFICIAL_ELSEWHERE):
+            with self.subTest(cmd):
+                self.assertIsNone(skill_review_narrow.plain_git(cmd)[0])
+
 
 class TestGate(unittest.TestCase):
     def setUp(self):
@@ -137,7 +171,7 @@ class TestGate(unittest.TestCase):
         e = dict(self.env, **(env or {}))
         for k in drop:
             e.pop(k, None)
-        p = subprocess.run([BASH, str(hook or HERE / ENTRY)], input=stdin.encode("utf-8"), capture_output=True,
+        p = subprocess.run([BASH, str(hook or HOOKS / ENTRY)], input=stdin.encode("utf-8"), capture_output=True,
                            env=e, cwd=str(self.top))
         self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
         self.assertTrue(p.stdout.isascii(), "出力の JSON は ASCII だけ")
@@ -293,6 +327,64 @@ class TestGate(unittest.TestCase):
             with self.subTest(cmd):
                 self.stopped(self.run_hook(cmd, r), "単独", "git commit -m")
 
+    def corporate_stops_personal_passes(self, cmd, corp_cwd, my_cwd, corp_cmd=None):
+        """会社のアドレスなら作者の理由で止まり、個人用なら無音で通る"""
+        with self.subTest(corp_cmd or cmd, who="会社"):
+            self.stopped(self.run_hook(corp_cmd or cmd, corp_cwd), "当たったのは" + BOTH)
+        with self.subTest(cmd, who="個人用"):
+            out = self.run_hook(cmd, my_cwd)
+            self.assertEqual(out, "", "通すはずが出力があった: " + json.dumps(json.loads(out or "{}"), ensure_ascii=False))
+
+    def test_official_forms_stop_corporate_and_pass_personal(self):
+        """N01: 対象の正式な書き方は、会社のアドレスなら止まり、個人用なら通る"""
+        corp, mine = self.repo("corp", CORP), self.repo("mine", ME)
+        for cmd in OFFICIAL + LONG_FORMS:
+            self.corporate_stops_personal_passes(cmd, corp, mine)
+        for form in OFFICIAL_ELSEWHERE:  # 打つ場所は反対の repo。cwd を見る実装なら両方とも外れる
+            self.corporate_stops_personal_passes(form.format(mine.as_posix()), mine, corp, form.format(corp.as_posix()))
+
+    def test_forms_that_change_or_reuse_author_are_stopped(self):
+        """N02 守り: 作者を変える・元の commit から引き継ぐ書き方は、個人用の設定でも止める"""
+        r = self.repo("r", ME)
+        options = ("--author='A <a@corp.example>' -m x", "--auth='A <a@corp.example>' -m x", "--reset-author -m x",
+                   "--amend", "-c HEAD", "-C HEAD", "--reuse-message=HEAD", "--reedit-message=HEAD", "--fixup=HEAD",
+                   "--squash=HEAD -m x", "-n --author='A <a@corp.example>' -m x", "--signoff --author='A <a@corp.example>' -m x",
+                   "-m -- --author='A <a@corp.example>'")
+        names = ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_COUNT", "EMAIL", "HOME", "GIT_DIR")
+        for place in ("git", f"git -C '{r.as_posix()}'"):
+            for cmd in ([f"{place} commit {o}" for o in options] + [f"{place} -c user.email=a@corp.example commit -m x"]
+                        + [f"{n}=a@corp.example {place} commit -m x" for n in names]):
+                with self.subTest(cmd):
+                    self.stopped(self.run_hook(cmd, r), "単独", "git commit -m")
+
+    def test_unlisted_forms_are_stopped(self):
+        """N03 守り: 通す一覧のすぐ外の書き方は止める"""
+        r = self.repo("r", ME)
+        for cmd in ("git commit a.md -m x", "git commit -qm x", "git commit -F", "git commit -m x -- 資料.md",
+                    "X_GATE_A=1 GIT_AUTHOR_NAME=a git commit -m x", "'X_GATE_A=1' git commit -m x",
+                    "X_GATE_A='1' git commit -m x", "x_gate=1 git commit -m x",
+                    "GIT_AUTHOR_EMAIL=a_GATE_b@corp.example git commit -m x"):
+            with self.subTest(cmd):
+                self.stopped(self.run_hook(cmd, r), "単独", "git commit -m")
+
+    def test_values_and_paths_are_not_read_as_options(self):
+        """N04: -- の後ろと -m の値は、オプションに見えても読まない"""
+        corp, mine = self.repo("corp", CORP), self.repo("mine", ME)
+        for cmd in ("git commit -m 'x' -- '資料.md'", "git commit -m 'x' -- --author=x", "git commit -m 'x' --",
+                    "X_GATE_A=1 X_GATE_B=1 git commit -m 'x'",
+                    "git commit -m '--author=x'"):  # 最後の 1 つは守り
+            self.corporate_stops_personal_passes(cmd, corp, mine)
+
+    def test_only_exact_head_check_may_precede(self):
+        """N05 守り: 前に置けるのは、決まった字の HEAD の確かめ 1 つだけ"""
+        r = self.repo("r", ME)
+        ok = head_check()
+        for cmd in (head_check(SHA[:39]) + OK, 'test "$(git rev-parse HEAD)" = "$BASE" && ' + OK, ok.replace("&&", ";") + OK,
+                    ok + ok + OK, ok.replace("=", "!=") + OK, ok + OK + " && git push",
+                    ok + "git commit --author='A <a@corp.example>' -m x", ok + "GIT_AUTHOR_EMAIL=a@corp.example " + OK):
+            with self.subTest(cmd):
+                self.stopped(self.run_hook(cmd, r), "単独", "git commit -m")
+
     def test_t15_split_words_are_still_targets(self):
         """字を割った書き方と、語と語の間の行の継続も対象とみなして止める"""
         r = self.repo("r", ME)
@@ -346,13 +438,27 @@ class TestGate(unittest.TestCase):
                 self.stopped(self.run_hook(OK, r, env=env), "評価できない")
 
     def test_t25_missing_parser_is_stopped(self):
-        """書き方の部品を読めない時は止める（ルートは script の 2 つ上の既定）"""
+        """書き方の部品を読めない時は止める（ルートは入口のある .claude の親の既定）"""
         hooks = self.root / ".claude" / "hooks"
         hooks.mkdir()
         for name in (ENTRY, "commit_identity.py"):
-            shutil.copy(HERE / name, hooks / name)
+            shutil.copy(HOOKS / name, hooks / name)
         out = self.run_hook(OK, self.repo("r", ME), hook=hooks / ENTRY, drop=("CLAUDE_PROJECT_DIR",))
         self.stopped(out, "評価できない")
+
+    def test_default_root_is_nearest_dot_claude_parent(self):
+        """N06: CLAUDE_PROJECT_DIR が無い時のルートは、入口から上へたどって最初の .claude の親"""
+        corp = self.repo("corp", CORP)
+        for i, (label, root, place) in enumerate((("守り: hooks", "", ".claude/hooks"),
+                                                  ("skill の中", "", ".claude/skills/x/scripts"),
+                                                  ("守り: worktree の入れ子", ".claude/worktrees/x", ".claude/hooks"))):
+            with self.subTest(label):
+                root = self.top / f"n{i}" / root
+                (root / place).mkdir(parents=True)
+                for name in (ENTRY, "commit_identity.py", "skill_review_narrow.py"):
+                    shutil.copy(HOOKS / name, root / place / name)
+                (root / ".claude" / "commit-identity.local.json").write_text(CONFIG, encoding="utf-8")
+                self.stopped(self.run_hook(OK, corp, hook=root / place / ENTRY, drop=("CLAUDE_PROJECT_DIR",)), BOTH)
 
     def test_t30_undecidable_main_worktree_is_stopped(self):
         """worktree で主の作業ツリーを決められない時は止める"""
@@ -401,10 +507,12 @@ class TestGate(unittest.TestCase):
         for r in (mine, corp):
             self.git(r, "config", "user.name", "名前")
         cmd = "git commit -m '直した'"
-        self.silent(self.run_hook(cmd, mine, ascii_input=False))
-        self.stopped(self.run_hook(cmd, corp, ascii_input=False), BOTH)
+        # 見るのは文字の扱い。既定の 5 秒だと、負荷の高い時に python で作った偽の git が時間切れになる（上限そのものは T24 が見る）
+        slow = {"COMMIT_IDENTITY_GIT_TIMEOUT_SEC": "60"}
+        self.silent(self.run_hook(cmd, mine, ascii_input=False, env=slow))
+        self.stopped(self.run_hook(cmd, corp, ascii_input=False, env=slow), BOTH)
         env = self.fake_git(mine, rev_parse="", var="import sys\nsys.stdout.buffer.write(b'\\xff <a@corp.example> 1 +0900')\n")
-        self.stopped(self.run_hook(cmd, mine, env=env), BOTH)
+        self.stopped(self.run_hook(cmd, mine, env={**env, **slow}), BOTH)
 
     # ---- 出力・写し・登録
     def test_t26_output_has_no_private_values(self):
@@ -428,7 +536,7 @@ class TestGate(unittest.TestCase):
 
     def test_t27_is_target_is_the_same_text(self):
         """対象の判定が文書の検査の hook と同じ文である"""
-        other = HERE / "pre-git-doc-hygiene-gate.sh"
+        other = HOOKS / "pre-git-doc-hygiene-gate.sh"
         if not other.exists():
             self.skipTest("文書の検査の hook が無い")
 
@@ -436,20 +544,20 @@ class TestGate(unittest.TestCase):
             m = re.search(r"# >>> is_target\n(.*?)# <<< is_target", path.read_text(encoding="utf-8"), re.S)
             self.assertIsNotNone(m, path.name)
             return m.group(1)
-        mine = body(HERE / "commit_identity.py")
+        mine = body(HOOKS / "commit_identity.py")
         self.assertIn("def is_target", mine)
         self.assertEqual(mine, body(other))
 
     def test_t28_registered_once(self):
         """settings.json に Bash と PowerShell の PreToolUse として timeout 30 で登録してある"""
-        settings = json.loads((HERE.parent / "settings.json").read_text(encoding="utf-8"))
+        settings = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))
         found = [(g.get("matcher"), h.get("timeout"), "onFailure" in h or "onFailure" in g) for g in settings["hooks"]["PreToolUse"] for h in g["hooks"]
                  if ENTRY in h.get("command", "")]
         self.assertEqual(found, [("Bash|PowerShell", 30, False)])
 
     def test_t29_config_is_ignored(self):
         """端末ローカルの設定は git に入らない"""
-        p = subprocess.run(["git", "check-ignore", "-q", ".claude/commit-identity.local.json"], cwd=str(HERE.parent.parent),
+        p = subprocess.run(["git", "check-ignore", "-q", ".claude/commit-identity.local.json"], cwd=str(REPO),
                            env=self.env)
         self.assertEqual(p.returncode, 0)
 
