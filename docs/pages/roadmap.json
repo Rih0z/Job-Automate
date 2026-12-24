@@ -1237,18 +1237,6 @@
             ],
             [
               "89",
-              "<code>CR-59</code>",
-              "test-first-development の low の指摘を直す",
-              "<code>P2</code>",
-              "6",
-              "<code>skill:test-first-development</code>",
-              "進行中",
-              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
-              "",
-              "<code>CR-98</code>"
-            ],
-            [
-              "90",
               "<code>CR-64</code>",
               "仕様書の構成図の観点を、図の skill の正本に合わせる",
               "<code>P3</code>",
@@ -1260,7 +1248,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "91",
+              "90",
               "<code>CR-65</code>",
               "図の <code>HTML</code> の検査を commit 前の hook に入れる",
               "<code>P3</code>",
@@ -1272,7 +1260,7 @@
               ""
             ],
             [
-              "92",
+              "91",
               "<code>CR-43</code>",
               "home の claude-md skill の旧い handoff の規約を直す",
               "<code>P2</code>",
@@ -1284,7 +1272,7 @@
               ""
             ],
             [
-              "93",
+              "92",
               "<code>CR-93</code>",
               "課題台帳と discovery-log の書き込みに排他が無い（並行の session が追記を消しうる）",
               "<code>P2</code>",
@@ -1296,7 +1284,7 @@
               "<code>CR-91</code>・<code>CR-77</code>"
             ],
             [
-              "94",
+              "93",
               "<code>CR-94</code>",
               "review-gate の設計の観点に、gate の閉じ方（fail-closed / fail-open）を問う観点が無い",
               "<code>P3</code>",
@@ -1308,7 +1296,7 @@
               "<code>CR-70</code>"
             ],
             [
-              "95",
+              "94",
               "<code>CR-95</code>",
               "子プロセスを起動する試験が遅い（hook が動いている疑い）",
               "<code>P3</code>",
@@ -1320,7 +1308,7 @@
               "<code>CR-91</code>"
             ],
             [
-              "96",
+              "95",
               "<code>CR-105</code>",
               "provenance-check.sh が壊れた選択記録で落ちる件と、template.md の公式の行数を直す",
               "<code>P3</code>",
@@ -1332,7 +1320,7 @@
               "<code>CR-81</code> の段 3 から分けた・<code>CR-104</code>・<code>CR-46</code>"
             ],
             [
-              "97",
+              "96",
               "<code>CR-106</code>",
               "docs を入口の index.html で一元管理する（分野と読む順・入口に無い文書と古い文書の候補の検査・作る前に探して登録する決まり）。このリポジトリの docs で試す",
               "<code>P2</code>",
@@ -1344,7 +1332,7 @@
               "<code>CR-102</code>（端末ローカルの対象への反映）・<code>CR-79</code>・<code>CR-77</code>"
             ],
             [
-              "98",
+              "97",
               "<code>CR-165</code>",
               "ブログ記事を書くノウハウ（字数の目安と記事の分け方・段落の書き方・事実と所感の帰属など）を readable-tech-docs に入れ、本文の字数を数えるスクリプトを作る",
               "<code>P2</code>",
@@ -1356,7 +1344,7 @@
               "<code>CR-156</code>"
             ],
             [
-              "99",
+              "98",
               "<code>CR-169</code>",
               "由来台帳の <code>article-html-kit</code> とキットの文書に、記事の台帳の関門が使う隣の skill への依存と新しい関門を書く",
               "<code>P3</code>",
@@ -1368,7 +1356,7 @@
               "<code>CR-106</code>"
             ],
             [
-              "100",
+              "99",
               "<code>CR-195</code>",
               "資料作成の 4 つの skill（readable-tech-docs・architecture-diagram-docs・docs-portal-html・progress-report-format）の採点と審査で残った不備（終了コード・端末への出力・手順の漏れ・事前の許可・評価のシナリオ）を直す",
               "<code>P3</code>",
@@ -1380,7 +1368,7 @@
               "<code>CR-174</code>"
             ],
             [
-              "101",
+              "100",
               "<code>CR-197</code>",
               "レビュー skill の全文読みと採点で残った指摘（採点の基準・門・合否の条件・観点の食い違い・落ちる試験）を、直すか直さないか 1 件ずつ決める",
               "<code>P2</code>",
@@ -1392,7 +1380,7 @@
               "<code>CR-113</code>・<code>CR-175</code>・<code>CR-195</code>"
             ],
             [
-              "102",
+              "101",
               "<code>CR-175</code>",
               "minimal-first-development 1.3.0 の節 C に残る軽い指摘 7 件（閾値・レビューの範囲・最小の版が無い時・書き先・description・節の順・「推測」に分けた指摘の扱い）を直す",
               "<code>P3</code>",
@@ -1404,7 +1392,7 @@
               "<code>CR-102</code>"
             ],
             [
-              "103",
+              "102",
               "<code>CR-177</code>",
               "文書の整理の検査を手で実行すると、端末の既定の文字コードでは日本語の報告の行を出せずに落ちる所を直す",
               "<code>P3</code>",
@@ -1416,7 +1404,7 @@
               ""
             ],
             [
-              "104",
+              "103",
               "<code>CR-85</code>",
               "コードレビュー（Google）と、Python・Shell のスタイル",
               "<code>P3</code>",
@@ -1428,7 +1416,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "105",
+              "104",
               "<code>CR-89</code>",
               "セキュリティとサプライチェーン（OWASP・NIST・SLSA）",
               "<code>P3</code>",
@@ -1440,7 +1428,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "106",
+              "105",
               "<code>CR-87</code>",
               "大規模な開発の実践（Software Engineering at Google）",
               "<code>P3</code>",
@@ -1452,7 +1440,7 @@
               "<code>CR-82</code> の tdd-practices の移し替え"
             ],
             [
-              "107",
+              "106",
               "<code>CR-90</code>",
               "アプリの構成と配置（Twelve-Factor）",
               "<code>P3</code>",
@@ -1464,7 +1452,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "108",
+              "107",
               "<code>CR-86</code>",
               "信頼性と運用（SRE・DORA）",
               "<code>P3</code>",
@@ -1476,7 +1464,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "109",
+              "108",
               "<code>CR-88</code>",
               "API の設計（Google AIP・Microsoft）",
               "<code>P3</code>",
@@ -1488,7 +1476,7 @@
               "<code>CR-82</code>・<code>CR-72</code>"
             ],
             [
-              "110",
+              "109",
               "<code>CR-98</code>",
               "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる",
               "<code>P3</code>",
@@ -1500,7 +1488,7 @@
               "<code>CR-81</code>"
             ],
             [
-              "111",
+              "110",
               "<code>CR-101</code>",
               "skill-quality.json が参照する原則 4 件の判定の項目を現行の公式にそろえる（全 skill の記録が失効するので基準の変更と同じ回）",
               "<code>P3</code>",
@@ -1512,7 +1500,7 @@
               "<code>CR-34</code> から分けた"
             ],
             [
-              "112",
+              "111",
               "<code>CR-104</code>",
               "provenance-check.sh の @import と link の先を対象のルートの中に限る",
               "<code>P3</code>",
@@ -1524,7 +1512,7 @@
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
             [
-              "113",
+              "112",
               "<code>CR-108</code>",
               "review-skill の依頼文に、principle_evidence の location の形（1 行の番号）を保存の検査と同じ言葉で書く",
               "<code>P3</code>",
@@ -1536,7 +1524,7 @@
               ""
             ],
             [
-              "114",
+              "113",
               "<code>CR-109</code>",
               "文書の作成と整理のベストプラクティスの skill への還元の漏れ（high 2・medium 11・low 15）を直す",
               "<code>P2</code>",
@@ -1548,7 +1536,7 @@
               "<code>CR-106</code>"
             ],
             [
-              "115",
+              "114",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -1560,7 +1548,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "116",
+              "115",
               "<code>CR-113</code>",
               "skills-audit の判定の揺れ（更新履歴・範囲の無い Bash の扱い）を基準の閾値で止める",
               "<code>P3</code>",
@@ -1572,19 +1560,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "117",
-              "<code>CR-114</code>",
-              "architecture-diagram-docs の出典の取り直しで固定した本文が上書きされる・404 の出典を直す",
-              "<code>P3</code>",
-              "7",
-              "<code>skill:architecture-diagram-docs</code>",
-              "進行中",
-              "<a href=\"architecture-doc-kit.html#sec-s2\">アーキテクチャ文書キットに入っているもの</a>",
-              "",
-              "<code>CR-78</code>"
-            ],
-            [
-              "118",
+              "116",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
@@ -1596,7 +1572,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "119",
+              "117",
               "<code>CR-116</code>",
               "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
               "<code>P3</code>",
@@ -1608,7 +1584,7 @@
               "<code>CR-111</code>・<code>CR-109</code>"
             ],
             [
-              "120",
+              "118",
               "<code>CR-117</code>",
               "反映の記録の道具（<code>local_propagation.py</code>）の status の要素の名前の表示と、表示の小さな直し 3 つを、試験を先に書いてから入れ直す",
               "<code>P3</code>",
@@ -1620,7 +1596,7 @@
               "<code>CR-102</code>・<code>CR-208</code>"
             ],
             [
-              "121",
+              "119",
               "<code>CR-164</code>",
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
@@ -1632,7 +1608,7 @@
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
             [
-              "122",
+              "120",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1644,7 +1620,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "123",
+              "121",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -1656,7 +1632,7 @@
               "<code>CR-186</code>・<code>CR-77</code>"
             ],
             [
-              "124",
+              "122",
               "<code>CR-189</code>",
               "readable-tech-docs の、節の頭に置く物（前提の説明・結果の図表・要点・答え）の優先の順を書く",
               "<code>P3</code>",
@@ -1668,7 +1644,7 @@
               "<code>CR-172</code>・<code>CR-156</code>"
             ],
             [
-              "125",
+              "123",
               "<code>CR-208</code>",
               "直しを試験より先に入れてしまった時の決まりを、「直しを外して、試験が落ちることを取り直す」に揃える（審査の観点と、試験を先に書く手順書 2 つ）",
               "<code>P2</code>",
@@ -2784,30 +2760,6 @@
       ]
     },
     {
-      "id": "issue-cr-114",
-      "label": "CR-114",
-      "sections": [
-        {
-          "id": "issue-cr-114-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"architecture-doc-kit.html#sec-s2\">アーキテクチャ文書キットに入っているもの</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-24"
-            },
-            {
-              "type": "p",
-              "html": "architecture-diagram-docs の出典の取り直しで固定した本文が上書きされる・404 の出典を直す"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "issue-cr-172",
       "label": "CR-172",
       "sections": [
@@ -2826,30 +2778,6 @@
             {
               "type": "p",
               "html": "readable-tech-docs と stop-ai-slop-jp の写しが移植先に無い skill・登録簿・検査を無条件に名指す所と、移植元の決まりの番号の目印が移植先の台帳の番号と衝突しうる所を直す"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-59",
-      "label": "CR-59",
-      "sections": [
-        {
-          "id": "issue-cr-59-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-24"
-            },
-            {
-              "type": "p",
-              "html": "test-first-development の low の指摘を直す"
             }
           ]
         }

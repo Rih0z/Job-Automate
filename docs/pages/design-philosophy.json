@@ -180,7 +180,7 @@
         },
         {
           "type": "note",
-          "html": "<strong><code>CR-59</code>（試験を先に書く手順の、軽い不備を直す）の進み具合</strong>　状態: 進行中　日付: 2026-12-24。済んだこと: まだ無い。残り: 前の版を取り出す手順を <code>Windows PowerShell</code> でも読める形にし、道具の実際の動きと合わない説明 3 か所を直す。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-59\">長期計画のこの課題のタブ</a>。"
+          "html": "<strong><code>CR-59</code>（試験を先に書く手順の、軽い不備を直す）の進み具合</strong>　状態: 終えた　日付: 2026-12-24。済んだこと: 前の版を取り出す手順を <code>Windows PowerShell</code> でも読める形にし、道具の実際の動きと合わない説明 3 か所を直した。"
         },
         {
           "type": "note",
