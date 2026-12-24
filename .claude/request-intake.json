@@ -1,13 +1,13 @@
 {
   "schema": "request-intake/v1",
-  "updated": "2026-12-18",
+  "updated": "2026-12-24",
   "knowhow": [
     "KH-0034"
   ],
-  "purpose": "利用者の依頼が届くたびに、起票するか、この session で進めるか、別の session へ案内するかを決める。同じ session で依頼が続いた時に、前の依頼が忘れられるのを防ぐ（CR-190）。CLAUDE.md の「依頼の受け方」がこのファイルを指す。このリポジトリ専用で、他のリポジトリへは移植しない。",
-  "hook_notice": "新しい指示が今の課題と独立なら、先に起票と長期計画の更新を済ませる（手順は .claude/request-intake.json）",
+  "purpose": "利用者の依頼が届くたびに、起票するか、その場で済ませるか、独立したエージェント（受け手）に任せるかを決める。この表を使うのは、利用者の発言を直接受ける session（起点）だけで、受け手は使わない。起点の役割・選び方・渡し方は issue-lifecycle-tracking の references/parallel-work.md。以下の「手順 N」はその節「振り分けて並行に進める手順」の番号。同じ session で依頼が続いた時に、前の依頼が忘れられるのを防ぐ（CR-190）。CLAUDE.md の「依頼の受け方」がこのファイルを指す。このリポジトリ専用で、他のリポジトリへは移植しない。",
+  "hook_notice": "新しい指示が今の課題と独立なら、先に起票と長期計画の更新を済ませ、受け手に任せる（手順は .claude/request-intake.json）",
   "redact": "原文を requests に書く時は、どの経路でも先に、資格情報・個人の連絡先・会社名や顧客名・端末ローカルの対象の名前を <T1> のような語に置き換える（公開リポジトリに入るため）。",
-  "current_issue": "今の課題 = この session が進めている課題。引継ぎ資料か課題の番号で始まったらその課題、decide の 3 で起票したらその課題。まだどちらも無ければ「無い」。終えた課題は、次の課題が決まるまで「終えた今の課題」として残る。",
+  "current_issue": "今の課題 = この session が受け手に任せている課題（複数ありうる）と、起点が自分で進めている課題。引継ぎ資料か課題の番号で始まったらその課題、decide の 3 で起票したらその課題。まだどちらも無ければ「無い」。終えた課題は、次の課題が決まるまで「終えた今の課題」として残る。",
   "decide": {
     "how_to_apply": "依頼が届くたびに上から当て、最初に当たった行に従う。1 つの発言に複数の種類が混ざる時は、分けてそれぞれに当てる。4 か 5 か決められない時は 5 とする。",
     "rows": [
@@ -21,19 +21,19 @@
         "id": "1b",
         "name": "好み・やり方の指定",
         "when": "この session か今後の進め方・応答や文書の書き方・好みを指定する物で、決まりの文を書くだけで守れるもの。script・hook・skill・機能を作るか変えないと守れない依頼と、終えていない今の課題の acceptance を変えることになる指定は、この行に当てず下の行で見る。",
-        "do": "この session で直ちに従う。この session だけの物でも今後も守る決まりでも、終えていない関係する課題（今の課題を含む）があれば、その requests に原文を残す（KH-0006）。今後も守る決まりなら、knowhow.json に入れて反映する。そのための新しい課題は起票しない。この session で反映し終えられない時は、引継ぎ資料の「次の一手」に書く。"
+        "do": "この session で直ちに従う。この session だけの物でも今後も守る決まりでも、終えていない関係する課題（今の課題を含む）があれば、その requests に原文を残す（KH-0006）。今後も守る決まりなら、knowhow.json に入れて反映する（commit の前に別エージェントの審査を通す）。書き換えるファイルが塞がっている担当（手順 2）に入る時は、守ることは直ちに始め、原文を課題に残し、文は空いてから変える。そのための新しい課題は起票しない。この session で反映し終えられない時は、引継ぎ資料の「次の一手」に書く。"
       },
       {
         "id": 2,
         "name": "小さな直し",
-        "when": "変えるのが 1 ファイルで、差分を 1 文で言え、その turn のうちに commit まで終わる。どれか 1 つでも言い切れない時と、今の課題の acceptance を変える時は、この行には当てない。今の課題があっても無くても、終えた後でも同じ。",
+        "when": "変えるのが 1 ファイルで、差分を 1 文で言え、その turn のうちに commit まで終わる。どれか 1 つでも言い切れない時と、今の課題の acceptance を変える時は、この行には当てない。受け手が進めている課題などで塞がっている担当（手順 2）に入るファイルの時も、この行には当てず下の行で見る。それ以外は、今の課題があっても無くても、終えた後でも同じ。",
         "do": "その場で直して commit する。起票しない（その turn で終わるので、忘れる余地が無い）。今の課題と無関係でも、session-boundary.json の R7（区切りの提案）より先に当てる。"
       },
       {
         "id": 3,
         "name": "始まり",
         "when": "今の課題が無い。",
-        "do": "filing_steps の 1〜4（状態は進行中）を行い、その課題を今の課題として、この session で進める。"
+        "do": "filing_steps の全部を行い、その課題を今の課題にする。"
       },
       {
         "id": 4,
@@ -89,7 +89,7 @@
       {
         "request": "さっき直したエラーの文言を短くして（1 ファイルの 1 行）",
         "current_issue": "進行中",
-        "row": "2"
+        "row": "2（受け手がそのファイルの担当で動いている時は 4 (a)）"
       },
       {
         "request": "直した 3 ファイルの変数名をそろえて",
@@ -159,34 +159,35 @@
       {
         "first": "質問",
         "first_action": "1 で答える。今の課題は無いまま",
-        "second_action": "3 で起票し、この session で進める"
+        "second_action": "3 で起票し、受け手に任せる"
       },
       {
         "first": "小さな直し",
         "first_action": "2 で直す。今の課題は無いまま",
-        "second_action": "3 で起票し、この session で進める"
+        "second_action": "3 で起票し、受け手に任せる"
       },
       {
         "first": "引継ぎ資料・課題の番号",
-        "first_action": "その課題が今の課題",
-        "second_action": "5 で起票し、別の session へ案内する"
+        "first_action": "その課題が今の課題。受け手に任せる",
+        "second_action": "5 で起票し、担当が重ならなければ 2 つ目の受け手に任せ、重なれば待たせる"
       },
       {
         "first": "課題の無い依頼",
-        "first_action": "3 で起票し、今の課題にする",
-        "second_action": "5 で起票し、別の session へ案内する"
+        "first_action": "3 で起票して今の課題にし、受け手に任せる",
+        "second_action": "5 で起票し、担当が重ならなければ 2 つ目の受け手に任せ、重なれば待たせる"
       }
     ]
   },
-  "continue_steps": "今の課題が終えていなければ、requests に原文を（redact の後）、条件が変わるなら acceptance を直し、この session で進める。終えていれば、終えた課題は書き換えず（issue-lifecycle-tracking の決まり）、filing_steps の 1〜4 で新しい課題にし（related に元の課題。状態は進行中）、それを今の課題としてこの session で進める。",
+  "continue_steps": "今の課題が終えていなければ、requests に原文を（redact の後）、条件が変わるなら acceptance を直してから、その課題の受け手に伝える（手順 5。起点が自分で進めている課題なら、そのまま進める）。終えていれば、終えた課題は書き換えず（issue-lifecycle-tracking の決まり）、filing_steps の全部で新しい課題にし（related に元の課題）、それを今の課題にする。",
   "filing_steps": [
     "1. 近い課題を探す: python .claude/skills/issue-lifecycle-tracking/scripts/issue_tracker.py related --text \"<要約>\" と、issue/ の票の grep の両方で、同じ問題の終えていない課題を見る（KH-0005）。",
-    "2. 課題があれば、issue_tracker.py request（票なら本文の「## 利用者の要望」の節に手で）で原文を足し、commit してから python .claude/skills/_shared/scripts/file_issue.py move <CR-xx か anthropic-NN> で順位を上げる。無ければ entry.json を .tmp/work/ に書き、file_issue.py add <entry.json> で起票する（欄は file_issue.py --help）。既にある未着手の課題をこの session で進める時は、順位表の状態の列とタブを KH-0016 のとおり同じ変更で手で直す。開発対象の機能の要望なら、要件台帳にも入れる（KH-0009）。",
+    "2. 課題があれば、issue_tracker.py request（票なら本文の「## 利用者の要望」の節に手で）で原文を足し、commit してから python .claude/skills/_shared/scripts/file_issue.py move <CR-xx か anthropic-NN> で順位を上げる。無ければ entry.json を .tmp/work/ に書き、file_issue.py add <entry.json> で起票する（欄は file_issue.py --help）。受け手に渡す時は、渡すのと同じ turn で、順位表の状態の列（進行中）とタブを KH-0016 のとおり同じ変更で手で直す。開発対象の機能の要望なら、要件台帳にも入れる（KH-0009）。",
     "3. python .claude/skills/docs-portal-html/scripts/build_portal.py render docs/site.json と、同じ引数の verify（ERROR 0）を通し、自分が変えたパスだけを commit・push する。",
-    "4. 独立した依頼は session_ledger.py set --session <S> U-xxx --status issued --ref CR-xx。この session で進める依頼は in-scope のままにして、終えた時に satisfied にする。1 つの発言に複数の種類が混ざる時は、全部を済ませてから振り分ける。独立した依頼を票に足した時は、issued の ref が CR だけなので、satisfied にして evidence を「未着手のまま票へ移した: <票のパス>:<行>」と書く。",
-    "5. 引継ぎ資料（今の課題を終えた時か区切る時に作る物）の「次の一手と完了条件」に、課題のパス（.claude/skills/_shared/compliance-status.json#CR-xx か票のパス）と題名を書く。",
-    "6. 応答で「CR-xx（題名）として起票し、長期計画の N 位に置きました。新しい session で頼んでください」と案内し、貼って使う文面（KH-0027 の形。「<課題のパス>（題名）を進めて」の 1 文）を付ける。"
+    "4. 独立した依頼は session_ledger.py set --session <S> U-xxx --status issued --ref CR-xx。始まり（3）と続き（4）の依頼は in-scope のままにして、課題を終えた時に satisfied にする。1 つの発言に複数の種類が混ざる時は、全部を済ませてから振り分ける。独立した依頼を票に足した時は、issued の ref が CR だけなので、satisfied にして evidence を「未着手のまま票へ移した: <票のパス>:<行>」と書く。",
+    "5. 引継ぎ資料に、課題のパス（.claude/skills/_shared/compliance-status.json#CR-xx か票のパス）と題名を書く。受け手に渡した課題は「現在の状態」の振り分けの表（手順 7）、待たせる課題は「次の一手と完了条件」。",
+    "6. parallel-work.md の手順 1〜3 で選べて、同じく手順 6（確かめていない完了の報告がある）・手順 8（渡すのを止めている）・trial のどれにも止められていなければ、その turn のうちに手順 4 で受け手に渡し（順位が上の渡せる課題があれば、そちらが先）、「CR-xx（題名）として起票し、受け手に任せました」と知らせる。渡せない時は、長期計画の順位と、何が済んだら渡すかを知らせ、済んだら言われなくても渡す。Agent ツールが使えない時だけ、始まり（3）は起点が自分で進め、独立（5）は新しい session で頼むよう案内して、貼って使う文面（KH-0027 の形。「<課題のパス>（題名）を進めて」の 1 文）を付ける。"
   ],
-  "blocked": "file_issue.py が exit 4 で止まった時。issue_tracker.py request や手で台帳・順位表・票に書く時も、書く前に git status --porcelain -- <そのファイル> を見て、自分の物でない未 commit の変更があれば書かずに同じ扱いにする。止めたのが自分の変更だけなら、先に commit して再実行する。他の session の変更なら、担当の session に SendMessage で commit を頼む。待つ間は、entry.json を .tmp/work/ に残し、台帳は in-scope のまま、応答に「まだ起票できていない」と理由を書いて、本題を続ける。decide の 3 と、終えた課題の続きで止まった時は、起票を待たずに着手してよく、entry.json の finding と acceptance を今の課題として decide に使う。今の課題の区切りごとと、引継ぎ資料を作る前に再試行する。1 時間以上動かず担当が分からなければ KH-0032 で引き取る。引継ぎ資料を作る時もまだなら、資料に entry.json のパスと「未起票」を書く。",
-  "user_override": "利用者がこの session で進めるよう言った時は、filing_steps の 1〜4 を済ませ、今の課題を終えるか引継ぎ資料を作って区切ってから着手する（1 つの session が同時に進める課題は 1 件。KH-0007）。"
+  "blocked": "file_issue.py が exit 4 で止まった時。issue_tracker.py request や手で台帳・順位表・票に書く時も、書く前に git status --porcelain -- <そのファイル> を見て、自分の物でない未 commit の変更があれば書かずに同じ扱いにする。止めたのが自分の変更だけなら、先に commit して再実行する。他の session の変更なら、担当の session に SendMessage で commit を頼む。待つ間は、entry.json を .tmp/work/ に残し、台帳は in-scope のまま、応答に「まだ起票できていない」と理由を書いて、本題を続ける。decide の 3 と、終えた課題の続きで止まった時は、起票を待たずに受け手へ渡してよく（起動の文の課題のパスの所に entry.json のパスを書く）、entry.json の finding と acceptance を今の課題として decide に使う。今の課題の区切りごとと、引継ぎ資料を作る前に再試行する。1 時間以上動かず担当が分からなければ KH-0032 で引き取る。引継ぎ資料を作る時もまだなら、資料に entry.json のパスと「未起票」を書く。",
+  "user_override": "利用者が、受け手でなく起点が自分で進めるよう言った時は、filing_steps の 1〜5 を済ませ、塞がっている担当と重ならなければ起点が進める。重なれば、空いてから進める。起点が自分で進める課題も同時に 1 件（KH-0007）。",
+  "trial": "試しの間だけの欄。渡すのは工程 1 の課題 2 件までで、どれかが「止まった」時は、代わりを 1 件だけ渡してよい。「終えた」が 2 件になり、担当の重なりの確認・受け手の報告・長期計画と引継ぎ資料の更新を CR-185（重ならない課題を独立したエージェントに任せる）の note に書いたら、この欄を消す。代わりを渡しても 2 件にならなければ、利用者に知らせて待つ。"
 }

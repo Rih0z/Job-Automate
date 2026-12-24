@@ -1,6 +1,6 @@
 {
   "schema": "session-boundary/v1",
-  "updated": "2026-12-01",
+  "updated": "2026-12-24",
   "knowhow": [
     "KH-0003",
     "KH-0007"
@@ -218,7 +218,8 @@
       {
         "id": "R7",
         "origin": "official-derived",
-        "when": "次の作業が、今の作業と無関係。",
+        "when": "この session が自分で進める次の作業が、今の作業と無関係（subagent に任せる作業と、利用者がこの session で進めるよう言った作業は除く）。",
+        "also_from": "user-instruction（除く物の部分だけ。依頼: CR-185 重ならない課題を独立したエージェントに任せる）",
         "do": "/clear を提案する（戻る可能性があれば /clear <名前>）。引継ぎメモは作らない。",
         "memo": false,
         "based_on": [

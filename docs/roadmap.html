@@ -88,14 +88,14 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </section>
 <section id="sec-s8" data-portal-subpanel>
 <h3>担当</h3>
-<p>順位表の「担当」は人ではなく、その課題が変えるファイルの範囲の名前。担当が重ならず、先にやる課題が全部終わっている課題どうしは、別のエージェントが同時に進めてよい。選び方と渡し方の手順は issue-lifecycle-tracking <a href="index.html#g-34b33e00b1">skill</a> の <code>references/parallel-work.md</code> にある。同時に選べるのは工程 1（外部への漏れ・鮮度・並走の問題を塞ぐ工程）の課題だけ。</p>
+<p>順位表の「担当」は人ではなく、その課題が変えるファイルの範囲の名前。担当が重ならず、先にやる課題が全部終わっている課題どうしは、別のエージェントが同時に進めてよい。選び方と渡し方の手順は issue-lifecycle-tracking <a href="index.html#g-34b33e00b1">skill</a> の <code>references/parallel-work.md</code> にある。同時に選べるのは工程 1（外部への漏れ・鮮度・並走の問題を塞ぐ工程）の課題だけ。何も動いていない時は、ほかの工程の課題も 1 件は渡してよい。</p>
 <div class="tablewrap"><table><thead><tr><th>担当</th><th>変える範囲</th></tr></thead><tbody><tr><td><code>rules</code></td><td>リポジトリの直下のファイル（<code>README.md</code> を除く）・<code>.claude/</code> の下で他の行に無い物全部（settings・hooks・agents・commands・直下のファイル・<code>.claude/skills/_shared/</code> の下で <code>catalog</code> の行に無い物）・<code>.githooks/</code></td></tr><tr><td><code>catalog</code></td><td><code>.claude/skills/_shared/best-practices/</code>・<code>.claude/skills/_shared/anthropic-principles/</code>・<code>.claude/skills/_shared/anthropic-best-practices.json</code>・<code>.claude/skills/_shared/scripts/</code>・<code>issue/criteria/</code></td></tr><tr><td><code>skill:&lt;名前&gt;</code></td><td><code>.claude/skills/&lt;名前&gt;/</code>（<a href="index.html#g-34b33e00b1">skill</a> ごとに別の担当。<code>_shared</code> を含まない）</td></tr><tr><td><code>docs</code></td><td><code>docs/</code> の下全部（生成したページを含む。<code>docs/roadmap.html</code> だけは記録のファイル）・<code>README.md</code></td></tr><tr><td><code>workflows</code></td><td><code>workflows/</code></td></tr><tr><td><code>targets:T1</code>・<code>targets:T2</code></td><td>端末ローカルの対象（この端末にだけ登録した、監査と展開の対象の別のリポジトリ）での作業（対象ごと）</td></tr><tr><td><code>未割当</code></td><td>決めていない、または表に当たらないパスを含む。どの課題とも同時に動かさない</td></tr></tbody></table></div>
 <p>決め方: 課題の本文（finding・合格の条件・計画）が挙げるパスを上の表に当て、当たった担当を全部 <code>+</code> でつなぐ。1 つでも当たらなければ <code>未割当</code>。<code>issue/criteria/</code> は記録のファイルより <code>catalog</code> を優先する。<code>.claude/worktrees/</code> と gitignore したローカルのファイルは数えない。</p>
 <p>担当の判定に数えない記録のファイル: <code>.claude/local-propagation.json</code>・<code>.claude/doc-coverage.json</code>・<code>docs/impl-docs-status.html</code>・各ページの進み具合の欄・<code>compliance-status.json</code>・この表（<code>docs/pages/roadmap.json</code> と <code>docs/roadmap.html</code>）・<code>.claude/knowhow.json</code>・<code>issue/</code>・<code>.tmp/</code>・<code>.claude/review-history/</code>。これらは書き込む直前に読み直して小さく直し、commit は <code>AGENTS.md</code> の <code>KH-0017</code>（区切りごとに自分が変えたパスだけを commit・push し、別の session の未 commit の変更を混ぜない決まり）に従う。同時の書き込みの消失を防ぐ道具は <code>CR-93</code>（台帳と discovery-log の書き込みに排他が無い問題）の受け持ち。</p>
 <p>担当が <code>docs</code> の作業のうち、未説明の実装（<a href="impl-docs-status.html">実装と説明の文書の対応</a> で <code>pending</code> の物）の説明を書く仕事は、課題ごとでなく「docs へ反映する役」の 1 体が受け持つ。手順と起動の文は <code>references/parallel-work.md</code> の同じ名前の節にある。触るのは <code>docs/</code> と、対応表の受け持った行と、気づきの記録への追記だけ。担当に <code>docs</code> を含まない課題と並行して進めてよい。</p>
-<p>終えた課題の対象への反映（<code>KH-0021</code>。課題を終えた時と <a href="index.html#g-34b33e00b1">skill</a>・hook を変えた時に、端末ローカルの対象へ同じ改善を入れて記録する決まり）は、組の中では起点のエージェントが対象ごとに 1 つずつ行う。受け手は反映の記録に「組の反映は起点が順に行う」と理由を書く。</p>
+<p>終えた課題の対象への反映（<code>KH-0021</code>。課題を終えた時と <a href="index.html#g-34b33e00b1">skill</a>・hook を変えた時に、端末ローカルの対象へ同じ改善を入れて記録する決まり）は、課題を任されたエージェントでなく、任せた側（利用者と話すエージェント）が、結果を確かめた課題から対象ごとに 1 つずつ行い、記録する。</p>
 <p>今の担当の値は、2026-12-24 に、全部の行を課題の本文（finding・合格の条件・note）と照らして直したもの。直す範囲が課題の本文だけでは決まらない課題と、上の表に無い場所を変える課題は <code>未割当</code> のままにした。着手する前に、その課題の計画で担当を確かめて直す。</p>
-<p>順位表の「状態」の列は、着手の印（<code>parallel-work.md</code> でいう claim。どのエージェントが課題を取ったかを示す印で、今は置いていない）ではなく、並行の組を選ぶ判定には使わない。組は、担当と先にやる課題で選ぶ。</p>
+<p>順位表の「状態」の列は、着手の印（<code>parallel-work.md</code> でいう claim。どのエージェントが課題を取ったかを示す印で、今は置いていない）ではない。並行の組は、担当と先にやる課題で選ぶ。保留の課題は選ばず、進行中の課題は、ほかで進めていないかを確かめてから選ぶ。</p>
 </section>
 <section id="sec-s7" data-portal-subpanel>
 <h3>ベストプラクティスの参照と運用の改善</h3>
@@ -131,7 +131,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p>形と一致は、<code>commit</code> の前の検査が見る。検査が見ない物は、<code>issue_tracker.py triage</code> で台帳の課題を棚卸しする時（作業中に気づいた別件を振り分ける時と、起票で課題が増えた時）に、次の 2 つを行う。</p>
 <ol><li>検査の知らせを見る: <code>python .claude/skills/_shared/scripts/file_issue.py check</code> を打ち、<code>VIOLATION</code> が無いことと、<code>REPORT</code> に出る <code>置き場を確かめ中</code> の課題と、進み具合の欄のずれを見る。</li><li>人の確かめ: 「正本の docs」の列のリンクが上の決め方に合うかを見る。名指しの語を grep で引くか、課題が変える実装のパスを対応表 <code>.claude/doc-coverage.json</code> で引き、リンク先の節の本文がその仕組みを説明しているかを読む。状態が進行中・保留の各行について、台帳の note の一番新しい作業の記録の日付と、タブの日付を比べる。note の方が新しく、その記録が状態を変えるもの（止めた・再開した）なら、状態を直す。</li></ol>
 <p>限界: 棚卸しと棚卸しの間に、session が「止めた」を書かずに去った行は、次の棚卸しまで古い状態のまま残る。読み手は、タブの日付で状態の鮮度を判断する。</p>
-<p>状態の列は、着手の印（issue-lifecycle-tracking <a href="index.html#g-34b33e00b1">skill</a> の <code>references/parallel-work.md</code> でいう claim。どのエージェントが課題を取ったかを示す印）ではなく、並行して進める課題の組を選ぶ判定には使わない。</p>
+<p>状態の列は、着手の印（issue-lifecycle-tracking <a href="index.html#g-34b33e00b1">skill</a> の <code>references/parallel-work.md</code> でいう claim。どのエージェントが課題を取ったかを示す印）ではない。並行して進める課題の組では、保留の課題を選ばず、進行中の課題は、ほかで進めていないかを確かめてから選ぶ。</p>
 </section>
 </section>
 <section id="tab-x-issue-cr-187" data-portal-panel>
