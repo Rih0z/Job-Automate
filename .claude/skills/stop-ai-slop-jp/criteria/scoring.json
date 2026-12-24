@@ -107,7 +107,7 @@
     "registry": ".claude/skills/_shared/best-practices/index.json",
     "registry_note": "registry は、共通の登録簿がある repo だけで使う。無い repo では読まず、path のカタログだけで採点する（採点は登録簿を使わない）。",
     "purpose": "採点とレビューが、読みやすい日本語の指摘に、同じ出典つきの項目（原文の引用つき。項目と出典の一覧は path のカタログの practices と sources）を使うための対応表。点数と合否の規則（pass_rule・confirm_rule）は変えない。",
-    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
+    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。やさしい日本語の項目（plain）は plain_profile に従う。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
     "by_criterion": {
       "stance": [
         "japanese-writing.avoid-stock-phrases",
@@ -120,13 +120,11 @@
       ],
       "agency": [
         "japanese-writing.subject-predicate",
-        "japanese-writing.limit-passive",
-        "japanese-writing.plain-limit-passive-causative"
+        "japanese-writing.limit-passive"
       ],
       "concreteness": [
         "japanese-writing.vague-degree-and-time",
         "japanese-writing.careful-with-nado",
-        "japanese-writing.no-vague-expressions",
         "japanese-writing.choose-words-for-reader"
       ],
       "reduction": [
@@ -173,11 +171,31 @@
         "japanese-writing.arabic-numerals-horizontal",
         "japanese-writing.punctuation-unify"
       ],
-      "plain_japanese_only_for_non_native_readers": [
-        "japanese-writing.simple-words",
-        "japanese-writing.prefer-native-words",
-        "japanese-writing.furigana-and-kanji-amount"
-      ]
+      "plain_japanese_only_for_non_native_readers": {
+        "japanese-writing.information-triage": ["japanese-writing.narrow-the-message", "japanese-writing.reader-viewpoint-structure"],
+        "japanese-writing.one-message-per-sentence": ["japanese-writing.one-point-per-sentence", "japanese-writing.sentence-length"],
+        "japanese-writing.bullets-for-three-or-more": ["japanese-writing.list-three-or-more-as-bullets"],
+        "japanese-writing.loanword-only-if-no-alternative": ["japanese-writing.loanword-handling"],
+        "japanese-writing.simple-words": ["japanese-writing.plain-words", "japanese-writing.jargon-by-nature", "japanese-writing.choose-words-for-reader"],
+        "japanese-writing.no-abbreviations": ["japanese-writing.abbreviations-define-first"],
+        "japanese-writing.no-vague-expressions": ["japanese-writing.vague-degree-and-time"],
+        "japanese-writing.prefer-native-words": ["japanese-writing.replace-hard-kango", "japanese-writing.verb-choice-kango-or-kun"],
+        "japanese-writing.plain-no-double-negative": ["japanese-writing.avoid-double-negative"],
+        "japanese-writing.plain-limit-passive-causative": ["japanese-writing.limit-passive"],
+        "japanese-writing.no-romaji": [],
+        "japanese-writing.furigana-and-kanji-amount": ["japanese-writing.script-mixed-kanji-kana"]
+      }
+    },
+    "plain_profile": {
+      "items": "other_uses.plain_japanese_only_for_non_native_readers のキーの項目（やさしい日本語）。値は、対になる一般の項目。",
+      "applies_when": "日本語が母語でない人を読み手に含む文書か、できるだけ平易に読ませたい文書。依頼文か文書の中身から決める。分からない時は当てず、当てなかったことを合否の行に添える。",
+      "when_applied": "同じ箇所に、対の一般の項目と 2 件の指摘を出さない。plain の項目の id で 1 件にし、直し方も plain の項目に合わせる。plain の項目に無い内容は、一般の項目で指摘してよい。ふりがなは、ルビなど丸括弧を使わない形で付けさせる（丸括弧は blocker の parenthetical_note に当たる）。その形を使えない文書では、furigana-and-kanji-amount は漢字の量だけを見る。",
+      "when_not_applied": {
+        "rule": "plain の項目を指摘の根拠にしない。",
+        "reason": "カタログの adaptation が、plain の項目の適用先を限っている。",
+        "owner": "対の一般の項目と、5 軸の問い・blocker の check。"
+      },
+      "placement": "plain の項目は、軸の問いも blocker の check も増やさない。指摘の置き場は上から順に決める。(1) blocker_checks の check に当たれば、その blocker。(2) criteria の question・anchors に当たるか、対の一般の項目が by_criterion にあり、その項目でも指摘できる内容なら、その軸。(3) どちらでもなければ軽微な指摘。例: 初出で定義した略語は、conveyance の対象でなく、一般の項目でも指摘できないので、軽微な指摘。"
     }
   },
   "blocker_checks": {
