@@ -910,6 +910,7 @@
    "reason": "prompt-audit は claude-md.prompt-audit にある。harness-audit は API を使う harness のコード向け"
   }
  ],
+ "weight": "ふつう（.claude/agent-separation.md の「審査の重さ」。観点の JSON は④に当たるが、元の求めを消さず緩めていない例外）",
  "reviews": [
   {
    "round": 1,
@@ -926,6 +927,22 @@
    "medium": 0,
    "low": 5,
    "summary": "直しを確かめた。harness-compliance-audit の機械検査は FAIL 0・WARN 0。残った Low 5 件のうち、この記録の文の 2 件は直し、3 件は担当へ渡した"
+  },
+  {
+   "round": 3,
+   "reviewer": "readonly-reviewer（1 回目と同じエージェント）",
+   "verdict": "FAIL",
+   "medium": 2,
+   "low": 3,
+   "summary": "期限を見る置き場（compliance-roadmap.md）は、月次では期限の前に気づけず、見る欄が 2 通りに読めた。skill 名の観点（anthropic-best-practices-audit.json）は PASS"
+  },
+  {
+   "round": 4,
+   "reviewer": "readonly-reviewer（1 回目と同じエージェント）",
+   "verdict": "PASS",
+   "medium": 0,
+   "low": 1,
+   "summary": "週 1 回にし、見る欄を 1 つに決めた形を確かめた。週 1 回を促す仕組みは無い"
   }
  ]
 }
