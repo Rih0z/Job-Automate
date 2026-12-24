@@ -7,14 +7,19 @@ metadata:
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.13-local"
+  version: "0.2.14-local"
 ---
 
 # Stop AI Slop(日本語版)
 
 AIで書いた日本語を、そのまま外に出せる文章に戻す。
 
-> **対象は散文(記事・報告書・メールなど)。スライドの文面には使わない。** この skill は体言止めの連続・箇条書き・短文の連続・リズムの揃いを減点するが、スライドではそれが普通の書き方なので、スライドの日本語は `slide-japanese-review` で点検する(このリポジトリの追記。上流の本文ではない)。
+> **対象は散文(記事・報告書・メールなど)。スライドの文面には使わない。** この skill は体言止めの連続・箇条書き・短文の連続・リズムの揃いを減点するが、スライドではそれが普通の書き方なので、スライドの日本語は、`slide-japanese-review` がある repo ではそれで点検する。無い repo でも、この skill でスライドを採点しない(下の「名指す skill が無い repo では」のとおり)。この段落は上流の本文に無い追記。
+
+**名指す skill が無い repo では**: この skill は、ほかの skill を行き先や根拠として名指す。description の「使わない場面」に挙げた skill も含む。写した先に無い時は次のとおりにする。採点の基準と合否は変えない。
+
+- 行き先の skill が無い時: その repo に同じ役目の skill か手順があれば、それを使う。それも無ければ、この skill で代わりに採点せず、扱える手順が無いことを依頼者に伝える。
+- 根拠の id `DOC-xx` の正本 `architecture-diagram-docs` が無い時: id は根拠の出どころの記録なので、そのまま残す。機械の検査と採点は、この skill の中の file だけで動く。
 
 ## 大原則
 
@@ -59,7 +64,12 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 
 ### E. 読みやすい日本語の基準（出典つき・JSON で管理）
 
-基準の正本は `criteria/japanese-writing.json`（best-practice-catalog/v1。73 項目。各項目に出典の ID・節・原文の逐語の引用がある）。共通の登録簿 `_shared/best-practices/index.json` に `japanese-writing` として登録してあり、検査は `python .claude/skills/_shared/scripts/best_practices_catalog.py check`。この節は使い方だけを書き、基準の文を写さない。
+基準の正本は `criteria/japanese-writing.json`（best-practice-catalog/v1。各項目に出典の ID・節・原文の逐語の引用がある）。項目の数は文章に書かず、このカタログの `practices` を数える。この節は使い方だけを書き、基準の文を写さない。
+
+カタログを直した時の検査は、repo にある物で決める。
+
+- 共通の登録簿 `_shared/best-practices/index.json` がある repo: `japanese-writing` として登録し、`python .claude/skills/_shared/scripts/best_practices_catalog.py check` を通す。
+- 登録簿が無い repo: 登録は要らない。この skill の試験 `scripts/test_check_concision.py` を通す。出典の欄・逐語の引用の長さ・採点の対応表の id は、この試験が確かめる。
 
 **出典**（取得日は `nakamura-gendai-2023` が 2026-12-10、ほかは 2026-12-08。各出典の URL・sha256・ライセンス欄はカタログの `sources`）:
 
@@ -71,7 +81,7 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 | `bunka-yasashii` | 在留支援のためのやさしい日本語ガイドライン、2020 年 8 月 | 出入国在留管理庁・文化庁 | 日本語が母語でない読み手向けの書き方 |
 | `nakamura-gendai-2023` | 日本語の足もとをおしゃれに!（文章作法講座 第四講） | 中村明・講談社 現代ビジネス | 文末の単調さ |
 
-**分類**（`practices[].ext.category`）: sentence 12（一文の長さ・論点・主語と述語・係り受け・語順・受身・二重否定ほか）、punctuation 5（読点の目的・句読点・中黒・括弧）、words 14（専門用語・外来語・曖昧な語・重複・漢語）、style 10（常体と敬体・敬語・文末）、structure 8（結論・見出し・標題・図表・分量）、notation 12（漢字・送り仮名・カタカナ・全角と半角・数字・単位）、plain 12（やさしい日本語。日本語が母語でない読み手や平易さを求める文書にだけ当てる）。
+**分類**（`practices[].ext.category`）: sentence（一文の長さ・論点・主語と述語・係り受け・語順・受身・二重否定ほか）、punctuation（読点の目的・句読点・中黒・括弧）、words（専門用語・外来語・曖昧な語・重複・漢語）、style（常体と敬体・敬語・文末）、structure（結論・見出し・標題・図表・分量）、notation（漢字・送り仮名・カタカナ・全角と半角・数字・単位）、plain（やさしい日本語。日本語が母語でない読み手や平易さを求める文書にだけ当てる）。
 
 **使い方**:
 - 書く時と直す時: 指摘は項目 id（`japanese-writing.*`）で引く。出典に無い運用の値は、出典のある項目を根拠にして `criteria/concision.json` に測定つきで置く。
@@ -235,5 +245,5 @@ AI臭の正体は、書き手の不在だ。自分が何を見て、何に引っ
 - `references/fact-integrity.md` — 事実整合性（BLOCKER のうち 5 項目）の詳細と、採点範囲（文体のみ・事実は実測しない）の運用。
 - `references/examples.md` — AI版/人間版の対比例17本。
 - `references/upstream-readme.ja.md` / `references/upstream-readme.en.md` — 上流 OSS の README(利用例と構成)。
-- `select-slop-viewpoints` スキル(同じリポジトリの `.claude/skills/select-slop-viewpoints/`) — 資料の種類に応じて使う観点を選ぶ。使わなくても本スキル単体で動く。
+- `select-slop-viewpoints` スキル(`.claude/skills/select-slop-viewpoints/` がある repo だけ) — 資料の種類に応じて使う観点を選ぶ。無い repo では、観点を選ばずに本スキルの全部の観点を使う。
 - `references/tech-writing.md` — 技術文書モード。書籍の章・記事・解説文向けの規範(段落と論証、論証の厳密さ、読者負荷、演出の節度、見出し)。

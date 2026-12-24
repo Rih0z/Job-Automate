@@ -1,5 +1,12 @@
 # Changelog
 
+この記録の `CR-xx` は、移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
+
+## [0.2.14-local] - 2026-12-24
+
+- 写した先の repo に無い物を無条件に名指していた文を直した（CR-172）。行き先の skill・登録簿・カタログの検査・`select-slop-viewpoints` のそれぞれに、ある時の使い方と、無い時の代わりを書いた。スライドは、行き先の skill が無い repo でもこの skill で採点しない。
+- `criteria/japanese-writing.json` の項目数と分類ごとの数を、SKILL.md と `criteria/scoring.json` の文から外し、カタログを指す形にした。採点の基準・点数・合否・blocker は変えていない。
+
 ## [0.2.13-local] - 2026-12-17
 
 - 文書全体の表記ゆれ NV-01 を `check_concision.py` に足した (技術文書と散文の両方)。同じ英字の語句 (1〜3 語) の大文字・小文字の違い (Token Factory と token factory) と、カタカナの語尾の長音の有無 (サーバとサーバー) を、1 つの組ごとに 1 件の候補として出す。仮名・漢字を含む行だけを見て、URL・パス・識別子・インラインコード・括弧と引用符の中・4 語以上の英語の語句は数えない。blocker ではない。

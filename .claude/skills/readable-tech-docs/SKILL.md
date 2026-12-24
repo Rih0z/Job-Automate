@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(mktemp *) Bash(python -X utf8 -B .
 argument-hint: "文書の path、または書きたい文書の読み手と問い"
 metadata:
   provenance: domain-prompt
-  version: "1.16.0"
+  version: "1.16.1"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -38,6 +38,10 @@ metadata:
 - 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、md だけの詳細資料を新しく作らない。docs の下のどこに置くか・登録の仕方（README・目次・生成 script 等）・HTML の作り方（生成器・JSON の正本など）は repo の決まりに従う（この決まりを repo の他の skill や docs に写している時は、直す時に `詳しく見る資料` で grep して全部を同じ変更で直す。課題の台帳の要望の記録に当たる物は写しではないので数えない）。
 - 検査の script は Python 3 の標準ライブラリだけで動き、repo のルートから `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/...` で呼ぶ（`-X utf8` は Windows の既定の文字コードで落ちないため、`-B` は `__pycache__` を作らないため）（skill を別の場所に置いた時は、その場所の scripts を呼ぶ）。終了コードは 0 = 合格、1 = 誤りあり、2 = 引数の誤りか file を読めない。2 の時は内容の合否ではないので、出力の理由を読んで呼び方か file を直して呼び直す。
 - 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py`（規則は `../stop-ai-slop-jp/criteria/concision.json` から読む）にある。ブログ記事の規則の出典は `../_shared/best-practices/general/blog-article.json`（BA の catalog_refs が引く）。報告書の観点は `../_shared/best-practices/general/business-reporting.json`（手順 5 と手順 6 の (b) が引く）。この skill を別の場所へ写す時は、この 7 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できず、BA の根拠の引用を読めず、報告書の観点を引けない）。
+- 名指す skill や file が無い repo では: この SKILL.md と criteria（`blog-article-rules.json` の `coverage` の `where` など）は、table-message-design・architecture-diagram-docs・stop-ai-slop-jp・review-blog・article-html-from-json などを名指す。description の「使わない場面」の skill も同じ。無い時は、その repo の同じ役目の skill か決まりを使う。それも無い時は、次のとおりにする。
+  - 作る段（手順 0〜5）は、この SKILL.md に書いてある決まりだけで進める。
+  - 確かめる段（手順 6 の (b)・(c)、ブログ記事の公開前の採点など）で、無い skill や file を使う検査は、「未実施」と無い物の名前を記録し、合格と書かず、終わった時の報告の 4 に挙げる。
+  - 「使わない場面」に当たる依頼は、この skill で代わりに行わず、扱える手順が無いことを依頼者に伝える。
 - 雛形: [templates/doc-brief.json](templates/doc-brief.json)（書く前の設計）、[templates/message-plan.json](templates/message-plan.json)（伝えたいことから逆算した、要約の文の計画）、[templates/reader-test-record.json](templates/reader-test-record.json)（読み手テストの記録）。記録は git で追跡される場所に置く（repo に決まりがあればその場所）。決まりが無ければ、文書ごとに 1 つの置き場を決め、設計（doc-brief・message-plan・essence）と確かめの記録（読み手テストの記録・`viewpoints.json`）を同じ所に置く。
 
 ## 手順
@@ -164,7 +168,7 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 1. essence の検査の結果（check_essence.py の誤りの数）と、本質の票の判定の結果（手順 6 の (b) の 2）
 2. 核心の 1 文と、だから何かの 1 文
 3. 読み手テストの結果（回ごとの合否と、外れた問い）と記録のパス
-4. 観点の判定の結果（fail の id と直した所。推奨の観点で満たさない物と理由）と記録のパス
+4. 観点の判定の結果（fail の id と直した所。推奨の観点で満たさない物と理由。未実施の検査と無い物の名前）と記録のパス
 5. 直した所と、直さなかった所と理由
 6. 本文の字数 (別に数えた表・コード・図・用語解説・参考文献の字数も) と、分けたか・分けない理由。目安を超えた節の字数と、図に任せた所・外した要素 (BA-31)。質問への調査の結果を入れた・外した判定と判定したエージェント (BA-32)。満たさなかった BA の id と理由
 
@@ -194,6 +198,9 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 
 ## 版の履歴
 
+`CR-xx` は移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
+
+- 1.16.1: 名指す skill や file が写した先の repo に無い時の代わりを、前提に書いた。無い物を使う検査は、未実施と記録して合格にしない（CR-172）。
 - 1.16.0: 報告書と、検証・比較・調査の結果の文書に、カタログ business-reporting.json の 6 項目（勧め・母数・限界・注意書き・仮定・確信度）を手順 5 と手順 6 の (b) で当てるようにした（CR-201）。
 - 1.15.0: 写し先への反映で見つかった不備を直した（置き場・書式・生成の一般の文を前提に戻す、詳細資料の登録の仕方、手順 6 (a) の 7 の参照先、(b) の事実の判定と (c) の事実の照合の違い）。allowed-tools から `cp` を外した。
 - 1.14.0: 写し先の repo の 1.0.0（正本の Job-Automate の 1.12.0 から作った写し）にしか無かった変更を取り込んだ（`--article`・`--ledger` を渡せない文書の確かめ方、`evidence.file` と `since_previous` の書き方、手順 6 (b) の本質の票と `viewpoints.json` の形、事実の照合を文体の点検より先にする順、一時ディレクトリの短縮形と init の行の cwd の確かめ、subagent を起動できない環境の扱い、`python -X utf8 -B` の呼び方、allowed-tools から `claude -p` を外す、置き場所の印を `{…}` に）。
