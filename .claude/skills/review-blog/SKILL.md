@@ -14,7 +14,7 @@ allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象記事ファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.7.0"
+  version: "1.7.1"
 ---
 
 # 汎用ブログ記事レビュープロンプト（エージェント分離実行）
@@ -171,6 +171,7 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.7.1: 絵文字検出を実行できない時の 0-gate の未判定を、出力の形（references/output-format.md 第2節）の選択肢に足した。
 - 1.7.0: 4-gate の未判定（Phase 4b 未実施）を出力の形（references/output-format.md 第2節）の選択肢に足し、その時の判定を暫定として扱う決まりを書いた。
 - 1.6.0: description の使わない場面に、記事の執筆・構成づくりと読み手テスト（readable-tech-docs）を足した。
 - 1.5.0: 手動専用であることを description と本文に書き、起動を `/review-blog <パス>` に統一した。レビュアーに記事の絶対パスも渡し、絵文字検出コマンドを実行させるようにした。Phase 4b（公式の反論・否認の検索）を呼び出し元が別エージェントで行うステップ2a に分け、実施できなければ 4-gate は未判定とした。references の参照を skill ディレクトリの絶対パスに統一し、前提条件の重複と「レビュアー」の表記を整理した。

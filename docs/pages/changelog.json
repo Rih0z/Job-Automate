@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-25</strong>: 記事とニュースの手順書で、読み方が 2 通りあった所を直した（<code>CR-69</code>（審査に合格した手順書に残った指摘を直す））。<code>it-tech-news-research</code> は見出しを原文のまま載せ、「該当なし」の行と分類の書き方を決めた。<code>blog-seo-growth-planner</code> が質問で止まるのは、ジャンルか目的が無い時だけ。<code>review-blog</code> は、絵文字の検出を実行できない時に「未判定」と書ける。<code>seo-keyword-article-planner</code> の採点表は小見出しの設計も見る。<code>workflows</code> のブログの採点の例は、判定の割合に合わせた。",
             "<strong>12-24</strong>: スライドの点検で、同じ版を 2 回採点した時の選び方を「判定が分かれたら不合格の方、同じ判定なら点の低い方」にそろえ、採った結果だけを記録する順番にした。先に合格を記録すると、2 回目が不合格でも確定前の確認が通っていた。手順は <a href=\"slide-creation-kit.html\">スライド作成キット</a>。提案書 2 つとペルソナの skill の、手順が決まらない所も直した（<code>CR-69</code>（審査に合格した手順書に残った指摘を直す））",
             "<strong>12-24</strong>: 実装や直しを試験より先に書いてしまった時の決まりを 1 つに揃えた。これまでは、外して取り直せと案内する手順書と、取り直した失敗を認めない審査の観点が食い違い、正しい直しを変更ごと外すしかなかった。直しが入る前の版を別の作業ツリーに取り出して試験を落とし、直しが入った版で同じ試験を通し、先に入ったことを隠さず書いた時だけ認める。条件の正本は <code>test-first-development</code> 1.5 にあり、<code>review-gate</code> 1.14.0 の観点と <code>three-agent-tdd-workflow</code> 1.1.1 がそこを指す（<code>CR-208</code>（直しを試験より先に入れた時の決まりを揃える））。",
             "<strong>12-24</strong>: アーキテクチャの概要文書と図の <code>HTML</code> の置き場と入口への登録のしかたを、<a href=\"guide.html#sec-add\">docs の歩き方と管理の決まり</a> と <code>architecture-diagram-docs</code> 2.14.1 に書いた。<code>docs-portal-html</code> 1.8.1 に、書く前に決めること、確定までの手順、検査の残りの指摘の直し方、登録し忘れたページの見つけ方を足した。棚卸しの候補の種類は増やさない（<code>CR-109</code>（文書の作成と整理のベストプラクティスを skill へ入れる））。",
