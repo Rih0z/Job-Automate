@@ -23,7 +23,7 @@ SKILL.md から分離した詳細。Phase 1 の分類で選んだカテゴリの
 - `!sd <Address> [Flags]`: `<Address>` は SECURITY_DESCRIPTOR のアドレス。アドレスの取り出し手順は公式の「Determining the ACL of an Object」(https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/determining-the-acl-of-an-object) に従う (本 skill では取り出し方を独自に定めない)。Flags=1 で友好名を併記する。
 - `kv`: 現在スレッドのスタック。
 - `!irql [Processor]`: ダンプ取得直前の IRQL。`<Processor>` はプロセッサ番号で、省略すると現在のプロセッサ。
-- `uf /c <疑わしい関数名>`: 関数名は `!analyze -v` の `FAILURE_BUCKET_ID` / `STACK_TEXT` の最上位フレームから取る。
+- `uf /c <疑わしい関数名>`: 関数名の取り方は SKILL.md の Phase 3 の `<criminal_function>` と同じ (`!analyze -v` の `SYMBOL_NAME`)。
 - `!analyze -hang -v`: ハング向けの解析 (カーネルでは保持ロックと DPC キューを調べる)。
 - `!locks -v [Address]`: ERESOURCE ロック。`<Address>` は省略可 (全ロック)。
 - `dt nt!_TOKEN <TokenAddress>` など `dt <型名> -r3 <Address>`: 構造体の中身を見る。
@@ -31,7 +31,7 @@ SKILL.md から分離した詳細。Phase 1 の分類で選んだカテゴリの
 Windows Security Model / access control / TOKEN_TYPE、Exploit Guard / Kernel CFG / セキュリティ緩和策をMS公式ドキュメントで照合する。
 
 ### Phase 2-B: メモリ安全性
-- `!heap -p -a <Address>`: `<Address>` は調べたいメモリのアドレスで、`!analyze -v` の引数 (例: PAGE_FAULT_IN_NONPAGED_AREA の Arg1) や `kv` の引数から取る。page heap が有効なプロセスで使う。ユーザーモードのダンプ向けで、カーネルダンプでは使えない。
+- `!heap -p -a <Address>`: `<Address>` は調べたいヒープのアドレスで、`!analyze -v` の例外の情報 (アクセス違反なら `Parameter[1]` の参照先アドレス) や `kv` の引数から取る。page heap が有効なプロセスで使う。ユーザーモードのダンプ向けで、カーネルダンプでは使えない。
 - `!heap -flt s <Size>`: `<Size>` は調べたい割り当てサイズ (16 進)。ユーザーモード向け。`-flt` は版によって無い場合があり、`!heap -?` で確認する。
 - `!poolused 2`: プールタグ別の使用量を、非ページプール使用量順に並べる。Flags の 2 は非ページ順、4 はページ順 (2 と 4 は併用不可)。
 - `!poolfind <Tag> [PoolType]`: `<Tag>` は 4 文字のプールタグで、`!poolused` の出力または `!analyze -v` の出力から取る。PoolType は 0=NonPaged (既定) / 1=Paged / 2=Special / 4=Session。実行に長時間かかることがある。

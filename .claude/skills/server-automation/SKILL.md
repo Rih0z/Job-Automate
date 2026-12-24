@@ -8,7 +8,7 @@ description: |
 disable-model-invocation: true
 metadata:
   provenance: domain-prompt
-  version: "1.5"
+  version: "1.6"
 ---
 
 # サーバー自動化 — WordPress管理システム構築・運用ワークフロー
@@ -175,6 +175,7 @@ metadata:
 - サーバー初期SSH接続設定: server-init
 
 ## 更新履歴
+- 1.6: failure-patterns.md の、更新後の文字数の確かめ方の参照先を直した。
 - 1.5: ローカルのシェルを POSIX シェルに限定 (PowerShell は全版で対象外)、前提条件に Python 3 を追加、手順 2 を箇条書きに分割し wp-cli 経路の確認 (DB_CHARSET) を本文に記載、description の先頭を主な用途に変更、用語を新しい投稿の作成に統一。
 - 1.4: バックアップの成功判定を取り出し時の化けと元からの化けに分離、文字数の数え方、ローカルのシェルの前提、--raw の説明、エラー対処を mysql / wp-cli 別に整理。
 - 1.3: mysql 代替の具体コマンド、バックアップ対象を投稿本文に統一、用語を投稿・投稿 ID に統一、--path と code エディターの注記、failure-patterns の参照を手順 0 へ。

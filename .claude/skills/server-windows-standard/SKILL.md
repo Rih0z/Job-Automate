@@ -14,7 +14,7 @@ description: |
   Windows の一般的な設定相談・イベントログ調査、アプリ開発側の単体テスト。
 metadata:
   provenance: domain-prompt
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Windows クラッシュダンプ解析 — 原因関数特定・修正支援 (MCP版)
@@ -28,7 +28,7 @@ metadata:
 
 Claude Code 上の MCP ツール名は `mcp__<.mcp.json に登録したサーバー名>__<ツール名>` の完全修飾名になる。登録名は環境ごとに違うので、作業開始時に `/mcp` で実際のサーバー名とツール名を確認し、以降はその完全修飾名で呼ぶ（サーバー名無しで呼ぶと tool not found になり得る）。
 
-- **WinDBG解析**（WinDBG MCP サーバー）: `open_windbg_dump`, `run_windbg_cmd`, `list_windbg_dumps`, `close_windbg_dump`
+- **WinDBG解析**（WinDBG MCP サーバー。名前は mcp-windbg 1.4.0 以降の物。README と CHANGELOG を 2026-12-24 に確認）: ダンプの一覧は `list_dumps`。カーネルダンプ (`MEMORY.DMP`・Minidump) は `open_kd_dump`・`run_kd_command`・`close_kd_session`。ユーザーモードのダンプ (アプリのプロセス) は `open_cdb_dump`・`run_cdb_command`・`close_cdb_session`。1.0.0 より前の版では `list_windbg_dumps`・`open_windbg_dump`・`run_windbg_cmd`・`close_windbg_dump`。`/mcp` に出た名前を使う。解析が終わったら、開いたセッションを閉じる
 - **Microsoft公式情報**（Microsoft Learn docs MCP サーバー）: `microsoft_docs_search`, `microsoft_docs_fetch`
 
 ## 行動原則
@@ -47,8 +47,8 @@ KB記事・Security Advisory・既知のCVE情報を参照しながら分析す�
 ## Phase 0: 情報収集 — ダンプ確認とMS公式データベース検索
 
 ### 0-1. ダンプファイル確認
-ユーザーがパスを指定していればそれを使う。無ければ `list_windbg_dumps` で候補を列挙し、最新の `.dmp`
-(通常は `C:\Windows\MEMORY.DMP` または `C:\Windows\Minidump\`) を `open_windbg_dump` で開く。
+ユーザーがパスを指定していればそれを使う。無ければ `list_dumps` で候補を列挙し、最新の `.dmp`
+(通常は `C:\Windows\MEMORY.DMP` または `C:\Windows\Minidump\`) を、種類に合う道具 (カーネルは `open_kd_dump`、ユーザーモードは `open_cdb_dump`) で開く。
 候補が複数あり選べない場合はユーザーに確認する。開いたうえで、`!analyze -v`, `vertarget`, `.time`, `lm t n` の結果を表示する。
 
 即座に実行すべきMS公式情報検索 (MCPサーバー経由):
@@ -64,13 +64,14 @@ KB記事・Security Advisory・既知のCVE情報を参照しながら分析す�
 WinDBG出力とMicrosoft公式ドキュメントを照合し、既知の問題か新規の問題かを判定する (WDKドキュメント・
 WHQL要件・関連KB記事との整合性チェックを含む)。
 
-通過条件: `!analyze -v` が STOP_CODE とモジュール名を返し、シンボルが解決されていること。
+通過条件: `!analyze -v` が STOP_CODE とモジュール名を返し、シンボルが解決されていること。シンボルが解決しない時は、下の「シンボル未解決」の対処を試し、その結果と確信度の低下を記録したことで通過とする。
+ユーザーモードのダンプには STOP CODE が無いので、以降の「STOP_CODE」は `!analyze -v` の `EXCEPTION_RECORD` の `ExceptionCode` と読み替える。カーネル専用のコマンド (`.bugcheck`・`!analyze -show`・`!sysinfo`・`!irql`・`!vm` など) は実行せず、「実行できなかったもの」に理由を書く。
 
 ### 失敗時の対処 (Phase 0 全体)
 - **ダンプが開けない**: パス・権限・ファイル破損を確認する。別のダンプがあればそちらを試し、無ければ報告して終了する。
-- **シンボル未解決** (`!analyze -v` でモジュール名が `unknown` や `+0x` のみ): `.symfix` と `.reload /f` を実行してから再解析する。それでも解決しない場合は、その旨と確信度の低下を最終レポートに明記する。
+- **シンボル未解決** (`!analyze -v` でモジュール名が `unknown` や `+0x` のみ): `.symfix` と `.reload /f` を実行してから再解析する。それでも解決しない場合は、その旨と確信度の低下を最終レポートに明記する。以降の Phase の「原因関数」は「モジュール名とオフセット」（モジュール名も出なければアドレス）と読み替え、関数名を推測で補わない。
 - **MS Learn MCP が未接続**: `/mcp` で接続状態を確認し、使えなければ公式照合の項目を「未確認」として WinDBG 出力のみで進め、レポートに制約を書く。
-- **MCP ツールが tool not found**: 上記の完全修飾名で呼び直す。
+- **MCP ツールが tool not found**: `/mcp` に出たツール名を、上記の完全修飾名で呼び直す (版によって名前が違う)。
 
 ## Phase 1: 初期トリアージ — MCP公式情報クロスリファレンス
 
@@ -94,6 +95,8 @@ WHQL要件・関連KB記事との整合性チェックを含む)。
 
 0x3B / 0xD1 / 0xA は公式上、例外または IRQL 違反でのメモリ参照であり、特権昇格そのものを示す STOP CODE ではない。特権昇格の疑いは Phase 2-A のトークン・ACL の所見で別に立てる。0x7A / 0x77 は公式上、ページファイルからの読み込み失敗 (ディスク・RAM・ストレージスタック) を示し、ファイルシステムのバグとは限らない。
 
+ユーザーモードのダンプは例外コードで入口を決める: 0xC0000005 (アクセス違反) と 0xC0000374 (ヒープ破損) は Phase 2-B、応答なし (例外が無い) は Phase 2-C、ほかは `!analyze -v` の所見に最も近いカテゴリ。各カテゴリでは、ユーザーモードで使えると書かれたコマンドだけを使う。
+
 各カテゴリで、該当するMODULE_NAME/API_NAMEについてMicrosoft公式ドキュメントを検索する
 (例: "Windows kernel privilege escalation", "Windows kernel memory safety" + CFG/CFI情報,
 "Windows synchronization primitives", "Windows I/O subsystem" + NTFS internals)。
@@ -107,7 +110,7 @@ Phase 1 で選んだカテゴリ (2-A 特権昇格 / 2-B メモリ安全性 / 2-
 ## Phase 3: 原因関数の完全解体 — コードレベル解析
 
 `uf /c <criminal_function>`, `uf /o <criminal_function>`, `dt -r3 -v <型名> <Address>`,
-`!analyze -v` を実行。`<criminal_function>` は `!analyze -v` の `FAILURE_BUCKET_ID` / `STACK_TEXT` の最上位フレーム、`<型名>` は `[module!]Name` 形式 (例 `nt!_ERESOURCE`)、`<Address>` は調べたい構造体のアドレスで `!analyze -v` の引数・`kv` の引数・`!locks` / `!thread` の出力から取る (取れなければ「未確認」と書き、アドレスなしの型定義表示だけにする)。
+`!analyze -v` を実行。`<criminal_function>` は `!analyze -v` の `SYMBOL_NAME` (`FOLLOWUP_IP` の命令がある関数。`!analyze` が原因の可能性が高いと判断した箇所) から取る。無ければ `STACK_TEXT` を上から見て、停止処理 (`nt!KeBugCheckEx` など) と例外の処理を除いた最初のフレーム、`<型名>` は `[module!]Name` 形式 (例 `nt!_ERESOURCE`)、`<Address>` は調べたい構造体のアドレスで `!analyze -v` の引数・`kv` の引数・`!locks` / `!thread` の出力から取る (取れなければ「未確認」と書き、アドレスなしの型定義表示だけにする)。
 
 特定された関数名とAPI名についてMicrosoft公式ドキュメントからAPI仕様・parameters requirements・
 return values error codesを検索し、kernel programming / driver development guidelinesを
@@ -178,3 +181,4 @@ framework / WHQL testing requirements / stress testingをMS公式ドキュメン
 - 1.1: Phase 2 と Phase 5 を references/ に分離。確認できない WinDbg コマンドを除去、STOP CODE 表を目安と明記、前提条件を追加。
 - 1.2: 公式構文に合わせて WinDbg コマンドを修正 (!critsec/!cs, !poolfind, .time, dt -r3 -v, !analyze)。点数の決め方を一意化。全 Phase に通過条件を追加。行動原則に非破壊を追加。
 - 1.3: bug check 名と WinDbg 拡張コマンドの構文を Microsoft Learn と照合し、引数の placeholder と取り出し元を追記。0x25 を I/O 系へ移動。点数の帯の幅 w を表に明記。評価シナリオを追加。
+- 1.4: シンボルが解決しない時の Phase 0 の通過の条件、`!heap -p -a` のアドレスの取り出し元、最終レポートの点数・代替仮説・実行したコマンドの欄を直した。WinDBG MCP のツール名を今の版に合わせ、原因関数の取り出し元を `SYMBOL_NAME` にし、ユーザーモードのダンプの進み方を足した。

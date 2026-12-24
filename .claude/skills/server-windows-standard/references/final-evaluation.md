@@ -33,7 +33,7 @@ SKILL.md から分離した詳細。
 共犯関係: <accomplice_functions>
 
 ## Microsoft公式証拠 (MCP取得)
-公式文書: <ms_documentation_info>
+公式文書: <ms_documentation_info> (URL と取得日。1 件 1 行)
 技術仕様: <technical_specification>
 CVE番号: <cve_number または 該当なし>
 KB記事: <kb_article_number>
@@ -41,12 +41,16 @@ KB記事: <kb_article_number>
 修正状況: <patch_status>
 
 ## 最終判定
+解決度: <点数> 点 (帯: <判定> / 上の帯の要件: <k>/<n> / 満たせなかった要件: <一覧>)
 分類: <detailed_bug_classification>
 確信度: <確定 / 強い疑い / 可能性あり / 要追加調査>
 修正優先度: <critical_level>
 対応期間目安: <timeline>
 監視期間目安: <monitoring_period>
 影響範囲: <impact_scope>
+代替仮説 (2 つ以上):
+1. <仮説と、採らなかった根拠>
+2. <仮説と、採らなかった根拠>
 
 ## 根本原因レポート (Phase 4 の 8 項目)
 1. Executive Summary: <C-level 向け 1 分要約>
@@ -60,5 +64,9 @@ KB記事: <kb_article_number>
 
 ## 再発防止提案
 <この案件の原因に対応する提案を、根拠 (どの所見に対応するか) を付けて書く。該当が無ければ「提案なし」>
+
+## 実行したコマンド
+実行したもの: <コマンドの一覧>
+実行できなかったもの: <コマンドと理由。無ければ「なし」>
 ```
 
