@@ -5,6 +5,8 @@
 対応: 計画 2026-11-11-issue-handoff-knowhow-redesign.md r3 の I1〜I13（r2・r3 の追加分を含む）。
 """
 import contextlib
+import datetime
+import importlib.util
 import io
 import json
 import os
@@ -14,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "issue_tracker.py"
 GIT = shutil.which("git")
@@ -1608,6 +1611,192 @@ class TestOptOutTriage(Base):
         miss = self.missing()
         self.assertEqual(miss.get("CR-1"), ["priority"])
         self.assertNotIn("md-1", miss)
+
+
+class TestNoteAndLock(Base):
+    """CR-93: 課題へ書く命令（request・note・merge）は、設定のファイルに OS のロックを掛けてから読み、書き終えて外す。"""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("issue_tracker_cr93", SCRIPT)
+        cls.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.mod)
+
+    def hold(self):
+        """ほかの書き手の代わりに、別に開いた設定のファイルへロックを掛ける。"""
+        fd = os.open(self.cfg, os.O_RDONLY)
+        self.assertTrue(self.mod._try_lock(fd))
+        return fd
+
+    def let_go(self, fd):
+        self.mod._unlock(fd)
+        os.close(fd)
+
+    def call(self, *args):
+        """同じ process で main を呼ぶ（待ち時間や失敗を差し替えるため）。"""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = self.mod.main([*args, "--config", str(self.cfg)])
+        return rc, out.getvalue(), err.getvalue()
+
+    def item(self, ident="CR-1"):
+        doc = json.loads((self.root / "data/findings.json").read_text(encoding="utf-8"))
+        return next(x for x in doc["findings"] if x["id"] == ident)
+
+    def run_together(self, commands):
+        procs = [subprocess.Popen([sys.executable, str(SCRIPT), *c, "--config", str(self.cfg)], cwd=self.root,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=self.env) for c in commands]
+        outs = [p.communicate(timeout=60)[0].decode("utf-8", "replace") for p in procs]
+        self.assertEqual([p.returncode for p in procs], [0] * len(procs), outs)
+
+    def test_LK1_requests_written_at_the_same_time_all_remain(self):
+        # 実物の台帳（約 1 MB）と同じ大きさにして、読んでから書くまでの間を実物に近づける
+        self.findings([{"id": f"CR-{i}", "finding": "x" * 5000, "status": "open"} for i in range(200)])
+        for turn in range(3):
+            self.run_together([["request", f"CR-{i}", "--text", f"要望{turn}"] for i in range(6)])
+            kept = [i for i in range(6) if f"要望{turn}" in [r["text"] for r in self.item(f"CR-{i}").get("requests", [])]]
+            self.assertEqual(kept, list(range(6)), "同時に書いた追記が消えた")
+
+    def test_LK2_note_and_request_on_the_same_finding_at_the_same_time_all_remain(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open", "note": "前の記録"},
+                       {"id": "CR-2", "finding": "x" * 1000000, "status": "open"}])
+        self.run_together([["note", "CR-1", "--text", f"記録{i}"] for i in range(3)]
+                          + [["request", "CR-1", "--text", f"要望{i}"] for i in range(3)])
+        got = self.item()
+        self.assertTrue(got["note"].startswith("前の記録 "))
+        for i in range(3):
+            self.assertIn(f"記録{i}", got["note"])
+        self.assertEqual(sorted(r["text"] for r in got["requests"]), ["要望0", "要望1", "要望2"])
+
+    def test_LK3_writing_commands_give_up_unchanged_while_another_holds_the_lock(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        self.put("issues/open/0001.md", issue_text("A"))
+        self.put("issues/open/0002.md", issue_text("B"))
+        before = self.snapshot()
+        merge = ["merge", str(self.root / "issues/open/0001.md"), "--into", str(self.root / "issues/open/0002.md")]
+        fd = self.hold()
+        try:
+            with mock.patch.object(self.mod, "LOCK_WAIT", 0):
+                for args in (["request", "CR-1", "--text", "x"], ["note", "CR-1", "--text", "x"], merge,
+                             ["request", str(self.root / "issues/open/0001.md"), "--text", "x"]):
+                    with self.subTest(args[0]):
+                        rc, out, err = self.call(*args)
+                        self.assertEqual(rc, 2, out + err)
+                        self.assertIn("ほかの session が書いている", err)
+                        self.assertEqual(self.snapshot(), before)
+                for args in (["related", "--text", "x"], ["triage"]):  # 読むだけの命令は待たない
+                    self.assertEqual(self.call(*args)[0], 0)
+        finally:
+            self.let_go(fd)
+        self.assertEqual(self.call(*merge)[0], 0)
+
+    def test_LK4_lock_is_released_after_success_refusal_and_crash(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 0)
+        self.let_go(self.hold())
+        self.assertEqual(self.call("note", "CR-9", "--text", "x")[0], 2)
+        self.let_go(self.hold())
+        with mock.patch.object(self.mod, "cmd_note", side_effect=RuntimeError("x")):
+            self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 2)
+        self.let_go(self.hold())
+
+    def test_LK5_waiting_command_reads_what_the_holder_wrote(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        fd, waits = self.hold(), []
+
+        def holder_finishes(_):  # 待ちに入ったところで、先の書き手が課題を足してロックを外す
+            waits.append(1)
+            self.findings([{"id": "CR-1", "finding": "x", "status": "open"},
+                           {"id": "CR-2", "finding": "先に足した", "status": "open"}])
+            self.let_go(fd)
+        with mock.patch.object(self.mod.time, "sleep", holder_finishes):
+            rc, out, err = self.call("note", "CR-1", "--text", "後の記録")
+        self.assertEqual((rc, waits), (0, [1]), err)
+        self.assertEqual(self.item("CR-2")["finding"], "先に足した")
+        self.assertIn("後の記録", self.item()["note"])
+
+    def test_LK6_killed_holder_does_not_block_the_next_command(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        code = ("import importlib.util, os, sys\n"
+                "s = importlib.util.spec_from_file_location('m', sys.argv[1]); m = importlib.util.module_from_spec(s)\n"
+                "s.loader.exec_module(m); print(m._try_lock(os.open(sys.argv[2], os.O_RDONLY)), flush=True); sys.stdin.read()")
+        p = subprocess.Popen([sys.executable, "-c", code, str(SCRIPT), str(self.cfg)], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, env=self.env)
+        try:
+            self.assertEqual(p.stdout.readline().strip(), b"True")
+            with mock.patch.object(self.mod, "LOCK_WAIT", 0):
+                self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 2)
+        finally:
+            p.kill()
+            p.communicate()
+        self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 0)
+
+    def test_LK7_replace_is_retried_and_gives_up_without_leftovers(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        real, before = os.replace, self.snapshot()
+        with mock.patch.object(self.mod.time, "sleep"):
+            with mock.patch.object(self.mod.os, "replace", side_effect=PermissionError("x")):
+                self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 2)
+            self.assertEqual(self.snapshot(), before)
+            fails = [PermissionError("x"), PermissionError("x")]
+            with mock.patch.object(self.mod.os, "replace", lambda a, b: real(a, b) if not fails else self.fail_with(fails)):
+                self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 0)
+        self.assertIn(": x", self.item()["note"])
+
+    @staticmethod
+    def fail_with(fails):
+        raise fails.pop()
+
+    def test_LK8_missing_config_is_reported_as_config(self):
+        self.cfg = self.root / "typo" / "issue-tracker.json"
+        rc, out, err = self.call("note", "CR-1", "--text", "x")
+        self.assertEqual(rc, 2)
+        self.assertIn("設定を読めない", err)
+
+    def test_RQ1_repeated_request_does_not_reformat_the_ledger(self):
+        f = self.put("data/findings.json", json.dumps({"findings": [
+            {"id": "CR-1", "finding": "x", "status": "open", "requests": [{"at": "x", "text": "同じ"}]}]}, indent=4))
+        before = f.read_bytes()
+        rc, out, err = self.call("request", "CR-1", "--text", "同じ")
+        self.assertEqual((rc, f.read_bytes()), (0, before), err)
+        self.assertIn("already", out)
+
+    def test_NT1_note_is_appended_once_with_the_date(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        rc, out, err = self.run_cli("note", "CR-1", "--text", "段 1 を\n終えた", "--now", "2026-12-24")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("noted: data/findings.json#CR-1", out)
+        self.assertEqual(self.item()["note"], "2026-12-24: 段 1 を 終えた")
+        self.run_cli("note", "data/findings.json#CR-1", "--text", "段 2", "--now", "2026-12-25")
+        self.assertEqual(self.item()["note"], "2026-12-24: 段 1 を 終えた 2026-12-25: 段 2")
+        before = self.snapshot()
+        rc, out, err = self.run_cli("note", "CR-1", "--text", "段 2", "--now", "2026-12-25")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("already", out)
+        self.assertEqual(self.snapshot(), before)
+        self.run_cli("note", "CR-1", "--text", "段", "--now", "2026-12-25")  # 途中まで同じだけの別の記録は足す
+        self.assertTrue(self.item()["note"].endswith("2026-12-25: 段 2 2026-12-25: 段"))
+
+    def test_NT3_note_uses_today_without_now(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
+        with mock.patch.object(self.mod, "date", mock.Mock(today=lambda: datetime.date(2026, 1, 2))):
+            self.assertEqual(self.call("note", "CR-1", "--text", "x")[0], 0)
+        self.assertEqual(self.item()["note"], "2026-01-02: x")
+
+    def test_NT2_note_refuses_bad_input_without_writing(self):
+        self.findings([{"id": "CR-1", "finding": "x", "status": "open"},
+                       {"id": "CR-2", "finding": "x", "status": "open", "note": ["配列"]}])
+        self.put("issues/open/0001.md", issue_text("A"))
+        before = self.snapshot()
+        for args, why in ((["CR-9", "--text", "x"], "見つからない"), (["CR-1", "--text", " \n"], "--text が空"),
+                          (["CR-2", "--text", "x"], "note が文字列でない"),
+                          ([str(self.root / "issues/open/0001.md"), "--text", "x"], "JSON の課題だけ"),
+                          (["CR-1", "--text", "x", "--now", "昨日"], "YYYY-MM-DD")):
+            with self.subTest(args):
+                rc, out, err = self.call("note", *args)
+                self.assertEqual(rc, 2, out + err)
+                self.assertIn(why, err)
+                self.assertEqual(self.snapshot(), before)
 
 
 if __name__ == "__main__":

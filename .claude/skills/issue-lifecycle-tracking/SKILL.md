@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.14.0
+  version: 1.15.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -109,6 +109,19 @@ metadata:
 - 見返しで障害に当たる行は、行き先の issue か KH に、本人の不注意で終わらない原因（`incident-learning.system-causes-not-individual`）と、防ぐ・見つける・抑えるの 3 つの観点の対策（`incident-learning.prevent-detect-mitigate`）を書き、git に入る場所に残す（`incident-learning.keep-outage-history`）。作業には優先度・担当 1 つ・確かめられる終わりを付ける（`incident-learning.actionable-follow-ups`）。文を足して対処した問題が再発したなら、次は仕組みを変えるか、変えない理由を書く（`incident-learning.prefer-system-change-over-reminder`）。
 - 障害の対応そのものが本題で、影響が続いている時は、原因の全容を待たずに直前の版へ戻す commit などで先に止め（`incident-learning.mitigate-first-preserve-evidence`）、変更する者を 1 つに決めて、ほかの者は知らせるだけにする（`incident-learning.single-group-changes-system`）。hook を外して止めない。ID の出典は `.claude/skills/_shared/best-practices/general/incident-learning.json`。
 
+## JSON の台帳への書き込み
+
+JSON の課題（finding）を足す・要望か記録を足す時は、台帳を手で書き換えずに命令を使う。手で全体を書き戻すと、読んでから書くまでの間にほかの session が足した分を消すため。
+
+| 足すもの | 命令 |
+|---|---|
+| 課題 | repo の起票の道具（このリポジトリは `python .claude/skills/_shared/scripts/file_issue.py add <entry.json>`。順位表も同時に直す）。無い repo では、書く直前に台帳を読み直し、末尾に 1 件だけ足す |
+| 利用者の要望の原文 | `IT request <id> --text "<原文>"` |
+| 進み具合・記録（`note`） | `IT note <id> --text "<記録>"`（日付は自動で付く） |
+
+- `request`・`note`・`merge` は、ほかの session の書き込みが終わるのを待ってから読むので、同じ作業ツリーで同時に打っても両方の追記が残る。別の worktree の台帳は別のファイルなので、git の merge で合わせる。
+- 命令の無い欄（`status`・`priority`・`reviewed` など）は、直前に読み直して、その欄だけを直す。手での編集と、このロックを取らない道具（`file_issue.py` も今は取らない）は、上の命令と排他にならない。
+
 ## 起票の例
 
 ユーザー「ログイン画面で 500 エラーが出る。記録しておいて」→ `IT related` で近い issue が無いことを確かめ、ひな形（references/issue-template.md）で `issues/open/` に作り、「関連: なし（related 確認済み）」を書く。
@@ -141,6 +154,7 @@ close 時の検証結果は、確かめた条件を 1 文で書く（例: 「修
 | `status` とディレクトリ名が食い違っている | ディレクトリ（実際の置き場）を正とし `status` を直す。どちらが正か判断できなければ変えずに利用者に聞く |
 | `issue_tracker.py` が exit 2 で止まった | 設定・引数・台帳の JSON が不正。何も変えていないので、メッセージの指す箇所を直して再実行する。merge の「統合済みだが統合元が残った」だけは扱いが違う（references/issue-tracker-config.md の終了コード） |
 | commit が「関連:」欄・合格の条件の欠けで止まった | 出た行の理由を読む。`IT related` で関連 issue を確かめ、新規の issue に相対パスの「関連:」欄（JSON なら `related` に `<パス>#<id>`）と合格の条件を書き、参照先のファイルも stage し直す |
+| 「ほかの session が書いている」で exit 2 | 何も書いていない。少し待って打ち直す（途中で落ちた process のロックは OS が外すので、消すファイルは無い） |
 | triage の「前提が崩れた候補」に出た | すぐ終端にしない。実物を確かめて「棚卸し」の手順 2 の (i)〜(iii) のどれかにする。読み方次第なら利用者に聞く |
 | triage の「確認が古い」に「日付が読めない」が出た | `reviewed` か起票日を `YYYY-MM-DD` に直す |
 

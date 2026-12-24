@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""issue_tracker.py — 起票の前に関連する issue を探し、要望を記録し、重複を統合し、新規の起票に「関連:」欄と合格の条件があるかを確かめる。
+"""issue_tracker.py — 起票の前に関連する issue を探し、要望と作業の記録を足し、重複を統合し、新規の起票に「関連:」欄と合格の条件があるかを確かめる。
 
 設定は .claude/issue-tracker.json（--config で指定。無ければ cwd から上へ探す）。相対パスは .claude/ の親が基準。
 source は 2 種類:
@@ -14,6 +14,8 @@ source は 2 種類:
   request <issue のパス | finding の id | <source の path>#<id>> --text "<原文>" [--now ISO]
       md は「## 利用者の要望」節（無ければ末尾に作る）へ「- <日時> <原文>」を足す。json は requests: [{at, text}] に足す。
       同じ原文が既にあれば足さずに already を出す。BOM と改行（CRLF）は保つ。
+  note <finding の id | <source の path>#<id>> --text "<記録>" [--now YYYY-MM-DD]
+      json_findings だけ。note（文字列）の末尾に「<日付>: <記録>」を足す。末尾が同じ日付の同じ記録なら足さずに already を出す。
   merge <src のパス> --into <dst のパス>
       md_dirs だけ。dst に「## 統合: <src の題名>」節を足し、src の冒頭に「統合先: <dst>」を書き、状態欄（status_line）を
       merged_state にして merged_dir へ移す。git で追跡していれば rename を stage する。索引（index_files）と、src を指す
@@ -39,9 +41,14 @@ source は 2 種類:
       premise は json だけ。判定はしない（終端・priority・reviewed の更新はエージェントか人が行う）。
       check-new で外した側（acceptance_heading: null・check_json_acceptance: false）の合格の条件は欠けに数えない。
 
+書く命令（request・note・merge）は、設定のファイルに OS のロック（Windows は msvcrt.locking、ほかは fcntl.flock）を掛けてから読み、
+書き終えてから外す。ほかの session が持っている間は 20 秒まで待ち、取れなければ何も変えずに exit 2。途中で落ちた process の
+ロックは OS が外す。限界: ロックを取らない書き手（手での編集・ほかの道具）とは排他にならない。
+
 終了コード: 0 正常 / 1 check-new で欠けがある / 2 引数・設定・対象が不正（何も変えない。例外は merge の「統合済みだが統合元が残った」）
 """
 import argparse
+import contextlib
 import fnmatch
 import json
 import os
@@ -58,6 +65,11 @@ from pathlib import Path, PurePosixPath
 BODY_BYTES = 8 * 1024
 # related の時間上限（秒）。commit 前の hook（1 検査 20 秒）の中でも使われるので、それより短くする。
 DEFAULT_DEADLINE = 10.0
+# 書く命令がロックを待つ上限（秒）。1 回の書き込みは 1 秒ほどなので、数個の session が並んでも足りる長さにする。
+LOCK_WAIT = 20.0
+# Windows のロックは、その範囲をほかの process が読むのも止める。設定の中身が無い、ずっと後ろの 1 byte に掛ける。
+LOCK_OFFSET = 1 << 30
+RETRY_WAIT = 0.05
 REQUEST_HEADING = "## 利用者の要望"
 DEFAULT_ACCEPTANCE_HEADING = "合格の条件"
 # triage が合格の条件を見るために md を読む上限。課題の md は通常数 KB で、超えるのは出力の貼り付けなど
@@ -565,6 +577,23 @@ def _find_finding(cfg, ident):
     return None
 
 
+def _resolve_finding(cfg, given):
+    """<id> か <source の path>#<id> から (source, id) を返す。無ければ CliError。"""
+    if "#" in given:
+        path_part, _, ident = given.partition("#")
+        target = os.path.normcase(str((cfg["_base"] / path_part).resolve()))
+        for s in cfg["sources"]:
+            if s["type"] == "json_findings" and os.path.normcase(str(s["_path"])) == target:
+                if not any(isinstance(x, dict) and str(x.get(s["id"])) == ident
+                           for x in (_load_json_source(s, strict=True) or [])):
+                    raise CliError(2, f"finding の id が見つからない: {_show(given)}")
+                return s, ident
+    s = _find_finding(cfg, given)
+    if s is None:
+        raise CliError(2, f"issue のファイルも finding の id も見つからない: {_show(given)}")
+    return s, given
+
+
 def _one_line(text):
     return " ".join(text.split())
 
@@ -599,13 +628,71 @@ def _request_md(path, text, now):
     return True
 
 
+def _try_lock(fd):
+    """OS のロックを待たずに取る。ほかの process が持っていれば False。持ち主が落ちれば OS が外す。"""
+    try:
+        if os.name == "nt":
+            import msvcrt
+            os.lseek(fd, LOCK_OFFSET, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (PermissionError, BlockingIOError):
+        return False
+    return True
+
+
+def _unlock(fd):
+    if os.name == "nt":
+        import msvcrt
+        os.lseek(fd, LOCK_OFFSET, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def _write_lock(given):
+    """設定のファイルに OS のロックを掛ける。設定は必ずあるので、ロック用のファイルを増やさず、消し忘れも起きない。"""
+    path = _find_config(given)
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError as ex:
+        raise CliError(2, f"設定を読めない: {path}（{ex}）")
+    try:
+        end = time.monotonic() + LOCK_WAIT
+        while not _try_lock(fd):
+            if time.monotonic() >= end:
+                raise CliError(2, f"ほかの session が書いているので、{LOCK_WAIT:g} 秒待ってやめた（ロック: {path}）。"
+                                  "何も変えていない。少し待って打ち直す")
+            time.sleep(RETRY_WAIT)
+        try:
+            yield
+        finally:
+            _unlock(fd)
+    finally:
+        os.close(fd)
+
+
+def _retry(action):
+    """Windows で、ほかの process がファイルを開いている間の PermissionError をやり直す。"""
+    for _ in range(20):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(RETRY_WAIT)
+    return action()
+
+
 def _atomic_write(path, data):
     """一時ファイルに書いてから置き換える（途中で失敗しても元の file が壊れない）。"""
     fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
-        os.replace(tmp, path)
+        _retry(lambda: os.replace(tmp, path))
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -613,7 +700,7 @@ def _atomic_write(path, data):
 
 
 def _rewrite_json(s, mutate):
-    """JSON source を書き換える。先頭の BOM と改行（CRLF）の形は元のまま保つ。"""
+    """JSON source を書き換える。mutate が False を返したら書かない。先頭の BOM と改行（CRLF）の形は元のまま保つ。"""
     try:
         raw = s["_path"].read_bytes()
         bom = raw.startswith(b"\xef\xbb\xbf")
@@ -622,11 +709,13 @@ def _rewrite_json(s, mutate):
         arr = doc[s["array"]]
     except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError) as ex:
         raise CliError(2, f"source を読めない: {s['path']}（{ex}）")
-    mutate(arr)
+    if not mutate(arr):
+        return False
     out = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
     if "\r\n" in text:
         out = out.replace("\n", "\r\n")
     _atomic_write(s["_path"], (b"\xef\xbb\xbf" if bom else b"") + out.encode("utf-8"))
+    return True
 
 
 def cmd_request(a):
@@ -644,37 +733,51 @@ def cmd_request(a):
         added = _request_md(cand, text, now)
         shown = _rel(cfg["_base"], cand)
     else:
-        ident = a.issue
-        s = None
-        if "#" in a.issue:
-            path_part, _, id_part = a.issue.partition("#")
-            target = os.path.normcase(str((cfg["_base"] / path_part).resolve()))
-            for src in cfg["sources"]:
-                if src["type"] == "json_findings" and os.path.normcase(str(src["_path"])) == target:
-                    s, ident = src, id_part
-                    break
-            if s is not None and not any(isinstance(x, dict) and str(x.get(s["id"])) == ident
-                                         for x in (_load_json_source(s, strict=True) or [])):
-                raise CliError(2, f"finding の id が見つからない: {_show(a.issue)}")
-        if s is None:
-            s = _find_finding(cfg, a.issue)
-        if s is None:
-            raise CliError(2, f"issue のファイルも finding の id も見つからない: {_show(a.issue)}")
-        state = {"added": False}
-
+        s, ident = _resolve_finding(cfg, a.issue)
         def mutate(arr):
             for item in arr:
                 if isinstance(item, dict) and str(item.get(s["id"])) == ident:
                     reqs = item.setdefault("requests", [])
                     if any(isinstance(r, dict) and r.get("text") == text for r in reqs):
-                        return
+                        return False
                     reqs.append({"at": now, "text": text})
-                    state["added"] = True
-                    return
-        _rewrite_json(s, mutate)
-        added = state["added"]
+                    return True
+            return False
+        added = _rewrite_json(s, mutate)
         shown = f"{s['path']}#{ident}"
     print(("requested: " if added else "already: ") + _show(shown))
+    return 0
+
+
+# ---------- note ----------
+
+def cmd_note(a):
+    cfg = load_config(a.config)
+    text = _one_line(a.text)
+    if not text:
+        raise CliError(2, "--text が空")
+    try:
+        day = date.fromisoformat(a.now).isoformat() if a.now else date.today().isoformat()
+    except ValueError:
+        raise CliError(2, f"--now は YYYY-MM-DD: {_show(a.now)}")
+    if Path(a.issue).is_file():
+        raise CliError(2, f"note は JSON の課題だけ。md の課題は本文を直す: {_show(a.issue)}")
+    s, ident = _resolve_finding(cfg, a.issue)
+    entry = f"{day}: {text}"
+
+    def mutate(arr):
+        for item in arr:
+            if isinstance(item, dict) and str(item.get(s["id"])) == ident:
+                old = item.get("note") or ""
+                if not isinstance(old, str):
+                    raise CliError(2, f"note が文字列でない: {_show(a.issue)}")
+                if f" {old}".endswith(f" {entry}"):  # 途中まで同じ別の記録を「既にある」と読まない
+                    return False
+                item["note"] = f"{old} {entry}" if old else entry
+                return True
+        return False
+    added = _rewrite_json(s, mutate)
+    print(("noted: " if added else "already: ") + _show(f"{s['path']}#{ident}"))
     return 0
 
 
@@ -1281,7 +1384,7 @@ def cmd_triage(a):
 # ---------- main ----------
 
 def build_parser():
-    ap = argparse.ArgumentParser(description="関連 issue の確認・要望の記録・統合・起票の検査・棚卸しの候補")
+    ap = argparse.ArgumentParser(description="関連 issue の確認・要望と記録の追記・統合・起票の検査・棚卸しの候補")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("related")
     r.add_argument("--text", required=True)
@@ -1295,6 +1398,11 @@ def build_parser():
     q.add_argument("--text", required=True)
     q.add_argument("--now")
     q.add_argument("--config")
+    n = sub.add_parser("note")
+    n.add_argument("issue")
+    n.add_argument("--text", required=True)
+    n.add_argument("--now")
+    n.add_argument("--config")
     m = sub.add_parser("merge")
     m.add_argument("src")
     m.add_argument("--into", required=True)
@@ -1326,9 +1434,12 @@ def main(argv=None):
 
 def _main(argv):
     a = build_parser().parse_args(argv)
-    fn = {"related": cmd_related, "request": cmd_request, "merge": cmd_merge, "check-new": cmd_check_new,
-          "triage": cmd_triage}[a.cmd]
+    fn = {"related": cmd_related, "request": cmd_request, "note": cmd_note, "merge": cmd_merge,
+          "check-new": cmd_check_new, "triage": cmd_triage}[a.cmd]
     try:
+        if a.cmd in ("request", "note", "merge"):
+            with _write_lock(a.config):
+                return fn(a)
         return fn(a)
     except CliError as e:
         print(str(e), file=sys.stderr)

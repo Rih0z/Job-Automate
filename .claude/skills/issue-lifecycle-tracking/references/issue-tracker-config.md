@@ -50,7 +50,7 @@ JSON source の path が無い時、`check-new` は警告を出して飛ばす�
 
 ## 終了コード
 
-0 正常 / 1 `check-new` で欠けがある / 2 引数・設定・対象が不正、`check-new`・`request` で台帳の JSON を読めない（stage した版・base の版を含む）、想定外の例外（何も変えない。例外は `merge` の「統合済みだが統合元が残った」で、統合先と移動先は書き終えている。統合元を手で消し、git で追跡していれば手で stage する）
+0 正常 / 1 `check-new` で欠けがある / 2 引数・設定・対象が不正、`check-new`・`request`・`note` で台帳の JSON を読めない（stage した版・base の版を含む）、`request`・`note`・`merge` が 20 秒待ってもほかの session の書き込みが終わらない、想定外の例外（何も変えない。例外は `merge` の「統合済みだが統合元が残った」で、統合先と移動先は書き終えている。統合元を手で消し、git で追跡していれば手で stage する）
 
 ## `triage` の出力例
 
