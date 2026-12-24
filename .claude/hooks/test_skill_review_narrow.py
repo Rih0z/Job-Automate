@@ -197,6 +197,52 @@ class NarrowDeadline(unittest.TestCase):
             n.narrow(event, os.path.dirname(os.path.dirname(HERE)), set(["slide-x"]), time.time() + 20)
 
 
+class CommitElsewhereFailures(unittest.TestCase):
+    """別の repo への commit かを決める git（-C の場所と root の 2 回の rev-parse）が失敗した時は、別の repo とみなさない（CR-91）。"""
+
+    def judge(self, deadline, run):
+        event = {"tool_name": "Bash", "tool_input": {"command": "git -C '%s' commit -m 'x'" % HERE.replace(os.sep, "/")}, "cwd": HERE}
+        with mock.patch("subprocess.run", side_effect=run) as called:
+            return n.narrow(event, os.path.dirname(os.path.dirname(HERE)), set(["slide-x"]), deadline, regex_kinds=["commit"]), called
+
+    @staticmethod
+    def done(code, out):
+        return subprocess.CompletedProcess([], code, out, b"")
+
+    def two_places(self):
+        return [self.done(0, b"C:/a\nC:/a/.git\n"), self.done(0, b"C:/b\nC:/b/.git\n")]
+
+    def test_two_different_repos_pass(self):  # 次の試験の対照（失敗だけを変えて比べる）
+        self.assertEqual(self.judge(time.time() + 20, self.two_places())[0][0], "allow")
+
+    def test_git_failure_while_finding_the_place_denies(self):
+        by_form = "サブコマンドが commit・push でない"  # 場所が git の作業ツリーでない時は、今までの形の判定に進む
+        bad = ((subprocess.TimeoutExpired("git", 1), "git rev-parse が時間切れ"), (OSError("x"), "git rev-parse を起動できない"),
+               (self.done(1, b""), "評価不能（git rev-parse）"), (self.done(128, b""), by_form), (self.done(0, b"C:/a\n"), by_form))
+        for failure, why in bad:
+            for at in (0, 1):
+                with self.subTest(why=why, at=at):
+                    replies = self.two_places()
+                    replies[at] = failure
+                    (decision, reason), _run = self.judge(time.time() + 20, replies)
+                    self.assertEqual(decision, "deny")
+                    self.assertIn(why, reason)
+
+    def test_command_that_is_not_a_string_denies(self):
+        for tool_input in ({"command": None}, {"command": 7}, {}, None):
+            with self.subTest(tool_input=tool_input):
+                decision, reason = n.narrow({"tool_name": "Bash", "tool_input": tool_input, "cwd": HERE}, os.path.dirname(os.path.dirname(HERE)),
+                                            set(["slide-x"]), time.time() + 20, regex_kinds=["commit"])
+                self.assertEqual(decision, "deny")
+                self.assertIn("文字列でない", reason)
+
+    def test_commit_elsewhere_past_deadline_denies(self):
+        (decision, reason), run = self.judge(time.time() - 1, AssertionError("git を呼んではならない"))
+        self.assertEqual(decision, "deny")
+        self.assertIn("時間切れ", reason)
+        run.assert_not_called()
+
+
 class BadHits(unittest.TestCase):
     def test_narrow_compares_names_casefolded(self):
         # 設計 §3: 範囲（index のパス）と BAD（作業ツリーのディレクトリ名）を casefold してから比べる

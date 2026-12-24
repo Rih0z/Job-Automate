@@ -6,6 +6,7 @@ hook は stdin の PreToolUse JSON を読み、止める時だけ permissionDeci
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -517,7 +518,7 @@ class NarrowBase(unittest.TestCase):
         with open(p, encoding="utf-8") as f:
             return [l for l in f.read().splitlines() if "--githooks-status" not in l]
 
-    def run_hook(self, command, tool="Bash", cwd="ROOT", timeout_sec="60", env_extra=None, session=None):  # 設計 B: 負荷で時間切れに変わらないよう 60 秒
+    def run_hook(self, command, tool="Bash", cwd="ROOT", timeout_sec="60", env_extra=None, session=None, start=REPO):  # 設計 B: 負荷で時間切れに変わらないよう 60 秒
         payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": command}}
         if session is not None:
             payload["session_id"] = session
@@ -528,7 +529,7 @@ class NarrowBase(unittest.TestCase):
         env = dict(os.environ, SKILL_REVIEW_REPO_ROOT=self.root, SKILL_REVIEW_TIMEOUT_SEC=timeout_sec)
         env.update(env_extra or {})
         p = subprocess.run([BASH, os.path.join(self.hookdir, "pre-git-skill-review-gate.sh")], input=json.dumps(payload),
-                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=REPO)
+                           capture_output=True, text=True, encoding="utf-8", env=env, cwd=start)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn("Traceback", p.stderr)
         return p.stdout.strip()
@@ -838,6 +839,112 @@ class NarrowRealGate(NarrowBase):
         reason = self.deny_reason(self.run_hook("git commit -m 'x'", timeout_sec="120", session="s1"))
         self.assertIn("PASS でない", reason)
         self.assertIn("other", reason)
+
+
+class CommitElsewhere(NarrowBase):
+    """別の repo への git -C '<絶対パス>' commit は、この repo の skill が入らないので止めない（CR-91）。この repo に届く書き方・決められない書き方は今までどおり止める。"""
+
+    def setUp(self):
+        super().setUp()
+        self.other = self.repo_at("other")
+
+    def repo_at(self, name):
+        path = os.path.join(self.tmp.name, name)
+        os.makedirs(path)
+        self.git("init", "-q", cwd=path)
+        return path
+
+    def fwd(self, *parts):
+        return os.path.join(*parts).replace(os.sep, "/")
+
+    def denied_by_form(self, out):
+        """形か場所が当たらずに止まった（判定の途中の失敗で止まったのではない）。"""
+        self.assertIn("当たらなかった理由", self.deny_reason(out))
+
+    def test_commit_to_another_repo_passes_with_notice(self):
+        other = self.fwd(self.other)
+        cmds = ["git -C '%s' commit %s" % (other, rest) for rest in ("-m 'note-abc'", "-q -m 'note-abc' -m 'y'", "-am 'x'", "-m 'x' -- a.txt", "-m 'git push'")]
+        cmds += ["'git' -C '%s' commit -m 'x'" % other, "git -C '%s' commit -m 'x'" % self.fwd(self.repo_at("別の場所"))]
+        if os.name == "nt":  # Git Bash の書き方
+            cmds.append("git -C '/%s%s' commit -m 'x'" % (other[0].lower(), other[2:]))
+        for cmd in cmds:
+            with self.subTest(cmd=cmd):
+                note = self.allow_note(self.run_hook(cmd))
+                self.assertIn("別の repo への commit で、この repo の skill は入らない", note)
+                self.assertNotIn(os.path.basename(self.tmp.name), note)
+                self.assertNotIn("note-abc", note)
+
+    def test_commit_to_another_repo_with_an_unquoted_path_passes(self):
+        other = self.fwd(os.path.realpath(self.other))  # Windows の短い名前（RUNNER~1 など）を長い名前に直す
+        if not re.fullmatch(r"[A-Za-z0-9._/:-]+", other):
+            self.skipTest("一時ディレクトリのパスに、引用符なしで書けない字がある")
+        self.assertIn("別の repo", self.allow_note(self.run_hook("git -C %s commit -m 'x'" % other)))
+
+    def clone(self):
+        path = os.path.join(self.tmp.name, "clone")
+        self.git("clone", "-q", self.root, path)
+        return path
+
+    def test_commit_to_a_clone_is_treated_as_another_repo(self):  # 受け入れる限界（hook の先頭のコメント）
+        self.assertIn("別の repo", self.allow_note(self.run_hook("git -C '%s' commit -m 'x'" % self.fwd(self.clone()))))
+
+    def test_git_dir_in_the_environment_is_not_another_repo(self):
+        cmd = "git -C '%s' commit -m 'x'" % self.fwd(self.other)
+        self.denied_by_form(self.run_hook(cmd, env_extra={"GIT_DIR": self.fwd(self.root, ".git")}))
+
+    def test_link_to_this_repo_is_not_another_repo(self):
+        wt = os.path.join(self.tmp.name, "wt")
+        self.git("worktree", "add", "-q", "--detach", wt)
+        places = [self.root.upper()] if os.name == "nt" else []
+        for target in (self.root, wt):
+            link = target + "-link"
+            if os.name == "nt":
+                subprocess.run(["cmd", "/c", "mklink", "/J", link, target], check=True, capture_output=True)
+                self.addCleanup(lambda at=link: os.path.lexists(at) and os.rmdir(at))
+            else:
+                os.symlink(target, link)
+            places.append(link)
+        for place in places:
+            with self.subTest(place=os.path.basename(place)):
+                self.denied_by_form(self.run_hook("git -C '%s' commit -m 'x'" % self.fwd(place)))
+
+    def test_commit_that_can_reach_this_repo_stays_denied(self):
+        wt = os.path.join(self.tmp.name, "wt")
+        self.git("worktree", "add", "-q", "--detach", wt)
+        root, other, tree = self.fwd(self.root), self.fwd(self.other), self.fwd(wt)
+        there = "git -C '%s' commit -m 'x'" % other
+        for cmd in ("git -C . commit -m 'x'", "git -C '%s' commit -m 'x'" % root, "git -C '%s/.claude' commit -m 'x'" % root,
+                    "git -C '%s' commit -m 'x'" % tree,
+                    "git -C '%s' -C '%s' commit -m 'x'" % (other, root),
+                    "git -C '%s' --git-dir='%s/.git' commit -m 'x'" % (other, root),
+                    "git --git-dir='%s/.git' -C '%s' commit -m 'x'" % (root, other),
+                    "GIT_DIR='%s/.git' %s" % (root, there),
+                    there + " && git commit -m y", there + "; git -C . commit -m y"):
+            with self.subTest(cmd=cmd):
+                self.denied_by_form(self.run_hook(cmd))
+        self.assertIn("PowerShell", self.deny_reason(self.run_hook(there, tool="PowerShell")))
+
+    def test_commit_elsewhere_needs_a_decidable_place(self):
+        base = self.fwd(self.tmp.name)
+        os.makedirs(os.path.join(self.tmp.name, "plain"))
+        self.git("init", "-q", "--bare", os.path.join(self.tmp.name, "bare"))
+        for place in ("''", "'../other'", "'%s/none'" % base, "'%s/plain'" % base, "'%s/bare'" % base, '"$OTHER"'):
+            with self.subTest(place=place):
+                self.denied_by_form(self.run_hook("git -C %s commit -m 'x'" % place, start=self.root))  # ../other が hook から見える所で動かす
+
+    def test_push_to_another_repo_is_unchanged(self):
+        for place in (self.other, self.clone()):
+            with self.subTest(place=os.path.basename(place)):
+                self.denied_by_form(self.run_hook("git -C '%s' push" % self.fwd(place)))
+
+    def test_full_check_result_still_decides_first(self):
+        cmd = "git -C '%s' commit -m 'x'" % self.fwd(self.other)
+        self.set_full(0)
+        self.assertEqual(self.run_hook(cmd), "")
+        self.set_full(3)
+        self.assertIn("評価不能", self.allow_note(self.run_hook(cmd)))
+        self.set_full(1, sleep=8)  # hook は別のプロセスなので、時計を差し替えられない
+        self.assertIn("時間切れ", self.allow_note(self.run_hook(cmd, timeout_sec="4")))
 
 
 class PushTool(NarrowBase):

@@ -5,6 +5,7 @@ pre-git-skill-review-gate.sh が、全件の検査（skill_review_gate.py --all 
 - narrow(event, root, bad, deadline): 許可の形で、その commit・push に入る skill がどれも全件の検査で PASS（bad に無い）で、
   それらの判定の材料が作業ツリーと確定する内容（commit は index、push は HEAD）で同じなら ("allow", 通知) を返す。
   それ以外・判定できない時は ("deny", 1 行の理由) を返す（今より弱くしない）。gate は呼ばない。
+  単独の git -C '<別の repo の絶対パス>' commit は、この repo の skill が入らないので ("allow", 通知) を返す。
 - tool_called・tool_place・narrow_tool: 送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。
   範囲は --from の作業ツリーで決める。--sha があればその commit が触る skill だけ、無ければ origin に無い commit の全部。
 - find_commits・find_kinds・hit_only_in_value: コマンドの文字列から commit・push の命令を見つける照合（CR-191）。skill レビューの hook・
@@ -220,6 +221,33 @@ def _same_dir(a, b):
     return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
 
 
+def _abs_dir(path):
+    """絶対パスで、その場所があれば、そのパス（Windows は Git Bash の /c/ を C:/ に直す）。ほかは None。"""
+    if os.name == "nt":
+        path = re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", path)
+    if re.match(r"[A-Za-z]:[/\\]" if os.name == "nt" else "/", path) and os.path.isdir(path):
+        return path
+    return None
+
+
+def _top_and_common(at, deadline):
+    """[作業ツリーの一番上, git の共通のディレクトリ]。git の作業ツリーでなければ None。"""
+    code, out = _git(at, deadline, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", ok=(0, 128))
+    rows = out.decode("utf-8", "replace").splitlines()
+    return rows if code == 0 and len(rows) == 2 else None
+
+
+def _commit_elsewhere(command, root, deadline):
+    """単独の git -C '<絶対パス>' commit で、その場所がこの repo（別の作業ツリーを含む）でなければ True。決められなければ False。"""
+    words = _words(command) if isinstance(command, str) else []
+    if isinstance(words, str) or len(words) < 4 or [words[i][0] for i in (0, 1, 3)] != ["git", "-C", "commit"]:
+        return False
+    place = _abs_dir(words[2][0])
+    there = place and _top_and_common(place, deadline)
+    here = there and _top_and_common(root, deadline)
+    return bool(here) and not _same_dir(there[1], here[1])
+
+
 def _load_scope(root):
     path = os.path.join(root, SCRIPTS_REL, "skill_review_scope.py")
     if not os.path.isfile(path):
@@ -316,6 +344,8 @@ def _judge(event, root, bad, deadline, regex_kinds):
         return "deny", "担当分の判定は評価不能（時間切れ）"
     ti = event.get("tool_input")
     command = ti.get("command") if isinstance(ti, dict) else None
+    if _commit_elsewhere(command, root, deadline):
+        return "allow", "別の repo への commit で、この repo の skill は入らないので通します"
     kind, rest = plain_git(command)
     if kind is None:
         return "deny", "%s（当たらなかった理由: %s）" % (GUIDE, rest)
@@ -416,15 +446,13 @@ def tool_place(event, root, deadline):
         if got is None:
             return "deny", "%s（当たらなかった理由: %s）" % (TOOL_GUIDE, why)
         src, shas = got
-        if os.name == "nt":
-            src = re.sub(r"^/([A-Za-z])(?=/|$)", r"\1:", src)
-        if not re.match(r"[A-Za-z]:[/\\]" if os.name == "nt" else "/", src) or not os.path.isdir(src):
+        src = _abs_dir(src)
+        if src is None:
             return "deny", "%s（当たらなかった理由: --from が絶対パスでないか、その場所が無い）" % TOOL_GUIDE
         tops = []
         for at in (src, root):
-            code, out = _git(at, deadline, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir", ok=(0, 128))
-            rows = out.decode("utf-8", "replace").splitlines()
-            if code != 0 or len(rows) != 2:
+            rows = _top_and_common(at, deadline)
+            if rows is None:
                 return "deny", "%s（当たらなかった理由: --from が git の作業ツリーでない）" % TOOL_GUIDE
             tops.append(rows)
         if not _same_dir(tops[0][1], tops[1][1]):

@@ -9,6 +9,7 @@
 #   - 全件が 1 の時だけ、担当分の判定をする（CR-91 (c)。本体は同じディレクトリの skill_review_narrow.py、gate は呼ばない）:
 #     Bash のツールの単独の `git commit -m '…'`（git add は別のコマンド）か今の branch の単独の `git push` で、その commit・push に
 #     入る skill がどれも全件の検査で PASS、しかもそれらの判定の材料が作業ツリーと確定する内容（index・HEAD）で同じなら、通知して通す。
+#     単独の git -C '<別の repo の絶対パス>' commit も、この repo の skill が入らないので、通知して通す（この repo の別の作業ツリーは別の repo ではない）。
 #     許可の形に当たらない（git add … && git commit・-a・pathspec・heredoc・PowerShell など）・判定できない時は今と同じく deny する。
 #   - 送る道具（parallel-push-queue の push_own_commits.py。CR-173）の呼び出しも push として見る。中の push は文字列に出ないため。
 #     --from の作業ツリーで全件を検査し、担当分は --sha の commit（無ければ origin に無い commit の全部）で決める。--from が別の repo なら
@@ -32,6 +33,9 @@
 #   - 部品 skill_review_narrow.py が使えない間は、入力に git と commit か push の文字列がある、読むだけのコマンドも検査の対象になる。
 #   - 担当分の判定: hook とコマンドの実行の間・全件の検査の後に、別の session が同じ skill を編集・stage すると、判定した内容と
 #     commit・push される内容がずれる（同じ skill を 2 つの session が同時に編集しない前提。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md）。
+#   - 別の repo への commit: 通すのは Bash の単独の git -C '<絶対パス>' commit だけ。相対パスの -C・cwd が別の repo の commit・push は止まることがある
+#     （commit は絶対パスで書き直す）。この repo の別の clone は別の repo として扱う（clone から始めた session の、元の repo への commit も同じ）。
+#     Bash のツールの環境だけにある GIT_DIR・GIT_WORK_TREE・GIT_COMMON_DIR は見えない。
 #   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。送る道具の時は、--from の作業ツリー。
 #   - 送る道具: 判定は --from の HEAD の中身で行う。HEAD より前の commit だけを名指しした時に、送る中身と HEAD の中身が違う skill は、ここでは
 #     見分けない。設定 .claude/push-queue.json の same_content_paths がある repo では、道具が送る前に止める。道具の名前と --from の両方が文字列に出るだけのコマンドも、起動とみなして止めることがある。
