@@ -1,7 +1,7 @@
 # 常時読み込む指示と用途別の手順を見直す
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 19）
+長期計画: `docs/pages/roadmap.json`（通し順位 20）
 関連: issue/anthropic-04.md、issue/anthropic-06.md（先行課題）、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）、.claude/skills/_shared/compliance-status.json#CR-100（公式の新しい原則の評価。この票へ渡した物がある）、.claude/skills/_shared/compliance-status.json#CR-192（CR-100 の partial の行を閉じる）
 
 ## 現状と問題
