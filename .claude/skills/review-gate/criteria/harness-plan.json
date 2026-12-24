@@ -60,7 +60,7 @@
       "weight": 15,
       "must_pass": true,
       "checks": [
-        "review-gate の profile_rules、review-conflict-policy.json の approval_rules と exception_rules、provenance.json の区分（official / official-derived / author-preference ほか）と各要素の note・target_contract、knowhow.json、CLAUDE.md・AGENTS.md の規則と矛盾しない",
+        "review-gate の profile_rules、review-conflict-policy.json の exception_rules と exception_catalog_rules、provenance.json の区分（official / official-derived / author-preference ほか）と各要素の note・target_contract、knowhow.json、CLAUDE.md・AGENTS.md の規則と矛盾しない",
         "official-derived の skill に author-preference の手順を入れない（入れるのは provenance の note が許す範囲の参照だけ）",
         "同じ規則を 2 か所以上に別々に書いて、正本が分かれる形になっていない",
         "計画が足す決まり・カタログの項目と、同じ計画で書き換える観点や手順の文が食い違わない（片方に従った成果物が、もう片方で減点されない）",

@@ -13,11 +13,12 @@
      cold-read.json の reader_launch.argv・judge_launch.argv のとおりに claude を起動する
      （shell を通さない。標準入力に依頼文、標準出力を <name>-reader.jsonl・<name>-judge.jsonl へ）
   5. 自分が作った読み手の置き場だけを消す（途中で失敗しても消す）
-  6. 照合役の最後の返答の verdict と pass_line を出す
+  6. 照合役の最後の返答の verdict を、同じ返答の項目ごとの判定と照らして結果を決め（decide）、結果と pass_line を出す
 claude の引数・許可の一覧は cold-read.json だけが正本で、この script には書かない。
 資料に PASS の行を置くのは作者（SKILL.md の手順）で、この script は資料を書き換えない。
 
-終了コード: 0 = PASS / 1 = FAIL / 2 = 引数の誤り / 3 = 未完了（起動できない・置き場の検査に外れた・verdict を読めない・未完了）
+終了コード: 0 = PASS / 1 = FAIL（verdict が PASS でも、問いか照合に fail があれば FAIL）/ 2 = 引数の誤り
+  / 3 = 未完了（起動できない・置き場の検査に外れた・返答を読めない・答えの漏れ・理由の無い FAIL）
 """
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRITERIA = SKILL_DIR / "criteria" / "cold-read.json"
 PREFIX = "handoff-cold-read-"
+MAX_TEXT = 200  # 照合役の文字を出す時の上限。実際の pass_line は 100〜121 字
 DROP_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")
 
 
@@ -99,28 +101,97 @@ def default_runner(argv: list[str], cwd: Path, stdin_path: Path, stdout_path: Pa
                               stderr=subprocess.PIPE).returncode
 
 
-def last_result(path: Path) -> dict | None:
-    """stream-json の最後の result の行の返答から、最後の JSON オブジェクトを取り出す。"""
-    text = None
+def last_text(path: Path) -> str:
+    """stream-json の result の行の返答の原文。読めない行がある・result の行が 1 つでない・エラーで終わった・文字列でない時は空。"""
     try:
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            try:
-                o = json.loads(line)
-            except ValueError:
-                continue
-            if o.get("type") == "result":
-                text = o.get("result")
-    except OSError:
+        lines = [json.loads(ln) for ln in path.read_text(encoding="utf-8", errors="replace").split("\n") if ln.strip()]
+    except (OSError, ValueError, RecursionError):
+        return ""
+    found = [o for o in lines if isinstance(o, dict) and o.get("type") == "result"]
+    if len(found) != 1 or found[0].get("is_error") or not isinstance(found[0].get("result"), str):
+        return ""
+    return found[0]["result"]
+
+
+def no_duplicates(pairs: list[tuple]) -> dict:
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("同じ欄が 2 回ある")
+    return dict(pairs)
+
+
+def last_result(text: str) -> dict | None:
+    """返答の全体が JSON のオブジェクト 1 つ（か、それを ``` か ```json で囲んだ物）の時だけ読む。ほかは None。
+    返答の中から JSON を探して拾わない（前に書いた fail が、後の PASS に隠れるため）。"""
+    text = text.strip()
+    fence = re.fullmatch(r"```(?:json)?\s*\n(.*)\n```", text, re.S)
+    try:
+        res = json.loads(fence.group(1) if fence else text, object_pairs_hook=no_duplicates)
+    except (ValueError, RecursionError):
         return None
-    if not text:
-        return None
-    blocks = re.findall(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S) or [text[text.find("{"):text.rfind("}") + 1]]
-    for b in reversed(blocks):
-        try:
-            return json.loads(b)
-        except ValueError:
-            continue
-    return None
+    return res if isinstance(res, dict) else None
+
+
+def fits(value: object, sample: object) -> bool:
+    """value が record_format の見本の形に収まるか。欄の欠けは見ない。"""
+    if isinstance(sample, dict):
+        return isinstance(value, dict) and all(k in sample and fits(v, sample[k]) for k, v in value.items())
+    if isinstance(sample, list):
+        return isinstance(value, list) and all(fits(v, sample[0]) for v in value)
+    return not isinstance(value, (dict, list))
+
+
+def has_failed_item(text: str) -> bool:
+    """返答の原文に、q と、fail の result を持つ項目があるか。読めない返答だけに使う。"""
+    return any('"q"' in s and re.search(r'"result"\s*:\s*"fail"', s) for s in re.findall(r"\{[^{}]*\}", text))
+
+
+def one_line(text: object) -> str:
+    """照合役から来た文字を 1 行にして切る（偽の verdict=・pass_line= の行を作らせない）。"""
+    return "".join(ch if ch.isprintable() else " " for ch in str(text)[:MAX_TEXT])
+
+
+def decide(res: dict | None, text: str, c: dict) -> tuple[int, str]:
+    """照合役の返答を項目ごとの判定と照らし、(終了コード, 理由) を返す。上から当てる。c は cold-read.json の中身。"""
+    if not isinstance(res, dict):
+        if has_failed_item(text):
+            return 1, "返答は 1 つの JSON として読めないが、中に fail の項目がある"
+        return 3, "照合役の返答の全体が、1 つの JSON のオブジェクトでない（前後の文・2 つ以上の JSON・同じ欄の重なりも）"
+
+    def results(key: str) -> list[tuple]:
+        """項目ごとの (欄と q, result)。オブジェクトでない項目の result は None。配列でなければ空。"""
+        v = res.get(key)
+        return [(f"{key} の {i.get('q')}", i.get("result")) if isinstance(i, dict) else (key, None)
+                for i in (v if isinstance(v, list) else [])]
+
+    verdict, pass_line = res.get("verdict"), res.get("pass_line")
+    items, launch = results("answers") + results("fact_check"), results("launch_check")
+    failed = [name for name, x in items if x == "fail"]
+    not_pass = [name for name, x in items if x != "pass"]
+    if verdict == "未完了" or any(x != "pass" for _, x in launch):
+        return 3, "照合役が未完了と判定したか、起動の検査に外れた"
+    if failed:
+        return 1, "fail の項目がある: " + "、".join(failed)
+    if verdict == "FAIL":
+        if not_pass or res.get("excess") or res.get("missing_heading"):
+            return 1, ""
+        return 3, "FAIL の理由になる項目が無い"
+    if verdict != "PASS":
+        return 3, "verdict が PASS でも FAIL でもない"
+    if not fits(res, c["record_format"]):
+        return 3, "決まりに無い欄か、型の違う欄がある"
+    kinds = {i["item"] for i in res.get("launch_check", []) if "item" in i}
+    checks = (
+        (sorted(name for name, _ in results("answers")) != sorted(f"answers の {q['id']}" for q in c["questions"]),
+         "answers に、問いの答えが 1 つずつ無い"),
+        (not_pass, "pass でない項目がある: " + "、".join(not_pass)),
+        ("fact_check" not in res, "fact_check が無い"),
+        (len(kinds) < len(c["launch_check"]), "起動の検査の項目が足りない"),
+        (res.get("missing_heading"), "PASS なのに missing_heading に項目がある"),
+        (any(f.get("missing") for f in res.get("fact_check", [])), "PASS なのに fact_check の missing に項目がある"),
+        (not (isinstance(pass_line, str) and pass_line.startswith("冷読: PASS ") and pass_line.isprintable()
+              and len(pass_line) <= MAX_TEXT), "pass_line の形が違う"),
+    )
+    return next(((3, why) for bad, why in checks if bad), (0, ""))
 
 
 def parse(argv: list[str]) -> argparse.Namespace | None:
@@ -197,14 +268,18 @@ def main(argv: list[str], runner=default_runner) -> int:
         return 3
     finally:
         remove_workdir(work, work)
-    res = last_result(jout)
-    verdict = (res or {}).get("verdict")
-    print(f"verdict={verdict}")
+    text = last_text(jout)
+    res = last_result(text)
+    code, why = decide(res, text, c)
+    print("verdict=" + {0: "PASS", 1: "FAIL", 3: "未完了"}[code])
+    if why:
+        print(f"理由: {one_line(why)}（照合役の verdict: {one_line((res or {}).get('verdict'))}）")
     print(f"judge={posix(jout)}")
-    if verdict == "PASS":
-        print(f"pass_line={res.get('pass_line')}")
-        return 0
-    return 1 if verdict == "FAIL" else 3
+    if code == 0:
+        if not {"Q2", "Q3"} <= {f.get("q") for f in res["fact_check"]}:
+            print("注意: fact_check に Q2 か Q3 が無い（照らす commit の無い資料か、照合の漏れかを確かめる）")
+        print(f"pass_line={res['pass_line']}")
+    return code
 
 
 if __name__ == "__main__":

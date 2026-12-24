@@ -4,6 +4,9 @@
 実行: python .claude/skills/handoff-cold-read/scripts/test_handoff_scripts.py
 使い捨ての git repo を OS の一時フォルダに作って消す（git が要る）。
 """
+import contextlib
+import copy
+import io
 import json
 import os
 import re
@@ -13,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 DIGEST = HERE / "handoff_digest.py"
@@ -238,6 +242,20 @@ class CriteriaTests(unittest.TestCase):
         self.assertRegex(line + " 照合=/p", D.PASS)
 
 
+PASS_LINE = "冷読: PASS sha256=" + "a" * 64 + " 照合役=x"
+
+
+def judged(verdict="PASS"):
+    """照合役の返答の基準。record_format の欄が全部あり、全部の項目が pass で、cold-read.json の求める項目がそろっている。"""
+    c = json.loads(CRITERIA.read_text(encoding="utf-8"))
+    return {**{k: "x" for k in c["record_format"]}, "reader": {"init_tools": ["Read"]}, "outside": ["語"],
+            "launch_check": [{"item": i, "result": "pass", "reason": "r"} for i in c["launch_check"]],
+            "answers": [{"q": f"Q{n}", "answer": "a", "evidence": "1: a", "result": "pass", "reason": "r"}
+                        for n in range(1, 6)],
+            "fact_check": [{"q": q, "commits": [], "missing": [], "result": "pass"} for q in ("Q2", "Q3")],
+            "excess": [], "missing_heading": [], "verdict": verdict, "pass_line": PASS_LINE}
+
+
 @unittest.skipUnless(shutil.which("git"), "git が要る")
 class RunColdReadTests(unittest.TestCase):
     """claude は起動しない。起動の部分（runner）を差し替えて試す。"""
@@ -258,7 +276,10 @@ class RunColdReadTests(unittest.TestCase):
             cwd = Path(cwd)
             self.calls.append({"argv": argv, "cwd": cwd, "stdin": Path(stdin_path).read_text(encoding="utf-8"),
                                "files": sorted(p.name for p in cwd.iterdir()) if "--model" not in argv else None})
-            body = json.dumps({"verdict": verdict, "pass_line": "冷読: PASS sha256=" + "a" * 64 + " 照合役=x"})
+            answer = judged(verdict)
+            if verdict == "FAIL":
+                answer["answers"][2]["result"] = "fail"
+            body = json.dumps(answer)
             line = {"type": "result", "result": "```json\n" + body + "\n```"}
             Path(stdout_path).write_text(json.dumps(line, ensure_ascii=False) + "\n", encoding="utf-8")
             return 0
@@ -349,6 +370,291 @@ class RunColdReadTests(unittest.TestCase):
         finally:
             shutil.rmtree(other, ignore_errors=True)
             shutil.rmtree(mine, ignore_errors=True)
+
+
+class Out(io.StringIO):
+    def reconfigure(self, **kw):
+        pass
+
+
+class JudgedResultTests(unittest.TestCase):
+    """照合役の返答の verdict と、項目ごとの判定が食い違う時の合否。main を通して、終了コードと出力の行で見る。
+    git は 1 回ごとの起動が遅いので、repo のルートを求める所だけ差し替える（本物は RunColdReadTests が通す）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.repo = Path(tempfile.mkdtemp()).resolve()
+        (cls.repo / "h.md").write_text(BODY, encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.repo, ignore_errors=True)
+
+    def judge(self, answer=None, output=""):
+        """answer（dict なら JSON にする。str なら原文のまま）を照合役の返答にして回し、(終了コード, 出力の行) を返す。
+        answer が None の時は、照合役の出力の file の中身を output にする（output も None なら file を作らない）。"""
+        if answer is not None:
+            text = answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False)
+            output = json.dumps({"type": "result", "is_error": False, "result": text}) + "\n"
+
+        def runner(argv, cwd, stdin_path, stdout_path):
+            if output is not None:
+                Path(stdout_path).write_text(output, encoding="utf-8")
+            return 0
+        records = tempfile.mkdtemp(dir=self.repo)  # 出力の名前は秒までの時刻なので、前の回の file を読まないよう毎回分ける
+        out = Out()
+        with contextlib.redirect_stdout(out), mock.patch.object(
+                RUN, "git_toplevel", lambda p: self.repo if Path(p) == self.repo else None):
+            rc = RUN.main(["--handoff", str(self.repo / "h.md"), "--records", records], runner=runner)
+        return rc, out.getvalue().split("\n")
+
+    def check(self, cases, want):
+        """cases は {名前: 基準の返答を直す関数}。"""
+        for name, (verdict, change) in cases.items():
+            with self.subTest(case=name):
+                a = judged(verdict)
+                change(a)
+                rc, lines = self.judge(a)
+                self.assertEqual(rc, want, lines)
+                self.assertEqual([ln for ln in lines if ln.startswith("verdict=")],
+                                 ["verdict=" + {0: "PASS", 1: "FAIL", 3: "未完了"}[want]])
+                self.assertEqual([ln for ln in lines if ln.startswith("pass_line=")],
+                                 ["pass_line=" + a["pass_line"]] if want == 0 else [])
+                self.assertTrue(any(re.fullmatch(r"judge=.+-judge\.jsonl", ln) for ln in lines), lines)
+
+    def test_consistent_pass_is_0(self):
+        self.check({
+            "全部 pass": ("PASS", lambda a: None),
+            "fail ではないと書いた excess": ("PASS", lambda a: a.update(excess=[{"kind": "e1", "where": "1", "reason": "fail ではない"}])),
+            "fact_check が空": ("PASS", lambda a: a.update(fact_check=[])),
+            "pass_line が 200 字": ("PASS", lambda a: a.update(pass_line=PASS_LINE.ljust(200, "x"))),
+            "合否に使わない欄が無い": ("PASS", lambda a: (a.pop("judged_at"), a["answers"][0].pop("evidence"))),
+            "合否に使わない欄が数と null": ("PASS", lambda a: a.update(judge=1, judged_at=None)),
+        }, 0)
+        a = judged()
+        a["answers"][0]["reason"] = '{x} ``` "result": "fail" {'
+        ok = json.dumps(a, ensure_ascii=False, indent=1)
+        for name, text in (("囲み無し", ok), ("json の囲み", "```json\n" + ok + "\n```"), ("言語の無い囲み", "```\n" + ok + "\n```"),
+                           ("囲みの前後の空白と改行", " \n```json\n\n" + ok + "\n\n```\n "), ("前後の空白と改行", "\n " + ok + "\n")):
+            with self.subTest(case=name):
+                self.assertEqual(self.judge(text)[0], 0)
+
+    def test_unreadable_answer_is_3(self):
+        broken = json.dumps(judged(), ensure_ascii=False)[:-5]
+        launch = judged()
+        launch["launch_check"][0]["result"] = "fail"
+        for name, text in (("JSON でない", "判定できませんでした"), ("配列", "[]"), ("途中で切れた", broken),
+                           ("途中で切れ、起動の検査だけ fail", json.dumps(launch, ensure_ascii=False)[:-5]),
+                           ("空文字", ""), ("長く、波かっこばかり", '{"q":' * 100000)):
+            with self.subTest(case=name):
+                rc, lines = self.judge(text)
+                self.assertEqual(rc, 3, lines)
+                self.assertIn("verdict=未完了", lines)
+
+    def test_missing_or_wrongly_typed_output_is_3(self):
+        ok = json.dumps({"type": "result", "result": json.dumps(judged())}) + "\n"
+        for name, output in (("result の行が 2 つ", ok + ok), ("is_error が真", ok.replace('"type"', '"is_error": true, "type"')),
+                             ("JSON でない行がある", '{"type": "result", "resu\n' + ok), ("file が無い", None), ("空の file", ""), ("result の行が無い", '{"type": "system"}\n'),
+                             ("result の欄が無い", '{"type": "result"}\n'), ("result が数", '{"type": "result", "result": 1}\n'),
+                             ("result がオブジェクト", '{"type": "result", "result": {"verdict": "PASS"}}\n'),
+                             ("行がオブジェクトでない", '["result"]\n1\n')):
+            with self.subTest(case=name):
+                rc, lines = self.judge(output=output)
+                self.assertEqual(rc, 3, lines)
+                self.assertIn("verdict=未完了", lines)
+
+    def test_line_separator_inside_a_line_does_not_split_it(self):
+        text = json.dumps({**judged(), "outside": ["a\u2028b"]}, ensure_ascii=False)
+        self.assertEqual(self.judge(output=json.dumps({"type": "result", "result": text}, ensure_ascii=False) + "\n")[0], 0)
+
+    def test_failed_answer_in_broken_json_is_1(self):
+        a = judged()
+        a["answers"][2]["result"] = "fail"
+        both = copy.deepcopy(a)
+        both["launch_check"][0]["result"] = "fail"
+        f = judged()
+        f["fact_check"][0]["result"] = "fail"
+        for name, x in (("Q3 が fail", a), ("起動の検査も fail", both), ("fact_check が fail", f)):
+            for indent in (None, 2):
+                with self.subTest(case=name, indent=indent):
+                    rc, lines = self.judge(json.dumps(x, ensure_ascii=False, indent=indent)[:-5])
+                    self.assertEqual(rc, 1, lines)
+                    self.assertIn("verdict=FAIL", lines)
+
+    def test_only_a_single_json_object_can_pass(self):
+        def dump(verdict="PASS", **kw):
+            return json.dumps({**judged(verdict), **kw}, ensure_ascii=False)
+
+        def q3(reason="r"):
+            return [{"q": "Q3", "answer": "a", "evidence": "1: a", "result": "fail", "reason": reason}]
+
+        def fenced(x):
+            return "```json\n" + x + "\n```"
+        ok, failed, long = dump(), dump("FAIL", answers=q3()), dump("FAIL", excess=[{"kind": "e3"}])
+        braces = dump("FAIL", answers=q3("{workdir} が無い"))
+        cut = braces[:braces.index('"fact_check"')]
+        beside = {  # 全部 pass の PASS の前か後に置く物と、終了コード
+            "Q3 が fail の FAIL": (failed, 1), "途中で切れた FAIL": (failed[:-5], 1), "構文の壊れた FAIL": (failed[:-1] + ",}", 1),
+            "Q3 の fail の項目だけ": (json.dumps(q3()[0]), 1), "fail の項目の前で切れた FAIL": (failed[:failed.index('"answers"')], 3),
+            "excess が理由の FAIL": (long, 3), "構文の壊れた excess の FAIL": (long[:-1] + ",}", 3),
+            "理由に波かっこのある fail": (braces, 3), "その途中で切れた物": (cut, 3),
+            "fail を u0061 で書いた物": (cut.replace('"fail"', '"f\\u0061il"'), 3), "波かっこの無い fail": ('"q": "Q3", "result": "fail"', 3),
+            "地の文": ("Q3 は fail", 3), "波かっこのある地の文": ("補足: {未確認}", 3), "verdict の無い JSON": ('{"note": 1}', 3),
+            "深い入れ子": ('{"q":' * 100000, 3), "同じ PASS": (ok, 3)}
+        cases = [(name + place, text, want) for name, (x, want) in beside.items() for place, text in (
+            ("が前", x + "\n" + ok), ("が後", ok + "\n" + x), ("が囲みの前", x + "\n" + fenced(ok)),
+            ("が囲みの後", fenced(ok) + "\n" + x), ("と囲み 2 つ", fenced(x) + "\n" + fenced(ok)))]
+        twice = '"result": "fail", "result": "pass"'
+        cases += [("配列で包んだ PASS", "[" + ok + "]", 3), ("囲みが閉じない", "```json\n" + ok, 3), ("囲みの終わりだけ", ok + "\n```", 3),
+                  ("ほかの言語の囲み", "```text\n" + ok + "\n```", 3),
+                  ("verdict の重複", ok[:-1].replace('"verdict"', '"verdict": "FAIL", "verdict"') + "}", 3),
+                  ("result の重複", dump(answers=q3()).replace('"result": "fail"', twice), 1),
+                  ("理由に波かっこのある result の重複",
+                   dump(answers=judged()["answers"][:2] + q3("{x}") + judged()["answers"][3:]).replace('"result": "fail"', twice), 3)]
+        for name, text, want in cases:
+            with self.subTest(case=name):
+                rc, lines = self.judge(text)
+                self.assertEqual(rc, want, lines)
+
+    def test_pass_outside_the_record_shape_is_3(self):
+        self.check({
+            "excess の項目に result": ("PASS", lambda a: a.update(excess=[{"kind": "e1", "result": "fail"}])),
+            "excess が文字列": ("PASS", lambda a: a.update(excess="e1")),
+            "outside にオブジェクト": ("PASS", lambda a: a.update(outside=[{"q": "Q3", "result": "fail"}])),
+            "answers に知らない欄": ("PASS", lambda a: a["answers"][2].update(note="fail")),
+            "fact_check に知らない欄": ("PASS", lambda a: a["fact_check"][0].update(note="fail")),
+            "launch_check に知らない欄": ("PASS", lambda a: a["launch_check"][0].update(note="fail")),
+            "reader に知らない欄": ("PASS", lambda a: a["reader"].update(result="fail")),
+            "reader が文字列": ("PASS", lambda a: a.update(reader="x")),
+            "理由が配列": ("PASS", lambda a: a["answers"][2].update(reason=["fail"])),
+            "launch_check の item が配列": ("PASS", lambda a: a["launch_check"][0].update(item=["x"])),
+            "launch_check の item が無い": ("PASS", lambda a: a["launch_check"][0].pop("item")),
+            "fact_check の q が配列": ("PASS", lambda a: a["fact_check"][0].update(q=["Q2"])),
+            "launch_check の同じ item の重なり": ("PASS", lambda a: a["launch_check"][0].update(item=a["launch_check"][1]["item"])),
+            "fact_check の missing に項目": ("PASS", lambda a: a["fact_check"][1].update(missing=["x.py"])),
+        }, 3)
+
+    def test_launch_check_failure_is_3_even_with_failed_answer(self):
+        def both(a):
+            a["launch_check"][-1]["result"] = "fail"
+            a["answers"][2]["result"] = "fail"
+        self.check({
+            "起動の検査だけ fail": ("PASS", lambda a: a["launch_check"][0].update(result="fail")),
+            "起動の検査と Q3 が fail": ("PASS", both),
+            "起動の検査に外れた FAIL": ("FAIL", both),
+            "起動の検査が決まりに無い語": ("PASS", lambda a: a["launch_check"][3].update(result="不合格")),
+            "起動の検査が決まりに無い語で、Q3 が fail": ("PASS", lambda a: (a["launch_check"][3].update(result="n/a"),
+                                                              a["answers"][2].update(result="fail"))),
+            "起動の検査の result が無い": ("PASS", lambda a: a["launch_check"][0].pop("result")),
+            "起動の検査の要素が文字列": ("PASS", lambda a: a["launch_check"].append("pass")),
+            "照合役が未完了と書いた": ("未完了", lambda a: a["answers"][0].update(result="fail")),
+        }, 3)
+
+    def test_failed_answer_with_pass_verdict_is_1(self):
+        for q in range(5):
+            self.check({f"Q{q + 1}": ("PASS", lambda a: a["answers"][q].update(result="fail"))}, 1)
+        self.check({"fact_check": ("PASS", lambda a: a["fact_check"][1].update(result="fail")),
+                    "verdict が無い": ("PASS", lambda a: (a.pop("verdict"), a["answers"][0].update(result="fail")))}, 1)
+
+    def test_failed_answer_wins_over_missing_answers(self):
+        self.check({"Q3 が fail で、ほかの答えが無い":
+                    ("PASS", lambda a: a.update(answers=[{"q": "Q3", "result": "fail"}], fact_check=None))}, 1)
+
+    def test_unknown_verdict_is_3(self):
+        self.check({"無い": ("PASS", lambda a: a.pop("verdict")), "合格": ("合格", lambda a: None),
+                    "数": (1, lambda a: None), "配列": (["PASS"], lambda a: None)}, 3)
+
+    def test_fail_without_reason_is_3(self):
+        self.check({"全部 pass": ("FAIL", lambda a: None),
+                    "中身が無い": ("FAIL", lambda a: [a.pop(k) for k in list(a) if k != "verdict"])}, 3)
+
+    def test_fail_with_any_reason_is_1(self):
+        self.check({
+            "excess": ("FAIL", lambda a: a.update(excess=[{"kind": "e3", "where": "1", "reason": "長い"}])),
+            "missing_heading": ("FAIL", lambda a: a.update(missing_heading=["目的"])),
+            "決まりに無い語": ("FAIL", lambda a: a["answers"][2].update(result="不合格")),
+            "fact_check の決まりに無い語": ("FAIL", lambda a: a["fact_check"][0].update(result="NG")),
+        }, 1)
+
+    def test_pass_with_missing_or_unknown_parts_is_3(self):
+        self.check({
+            "Q5 が無い": ("PASS", lambda a: a["answers"].pop()),
+            "Q1 が 2 回": ("PASS", lambda a: a["answers"].append(dict(a["answers"][0]))),
+            "Q5 の代わりに Q6": ("PASS", lambda a: a["answers"][4].update(q="Q6")),
+            "result が無い": ("PASS", lambda a: a["answers"][0].pop("result")),
+            "result が決まりに無い語": ("PASS", lambda a: a["answers"][0].update(result="ok")),
+            "q が無い": ("PASS", lambda a: a["answers"][0].pop("q")),
+            "q が数": ("PASS", lambda a: a["answers"][0].update(q=1)),
+            "q が配列": ("PASS", lambda a: a["answers"][0].update(q=["Q1"])),
+            "answers が無い": ("PASS", lambda a: a.pop("answers")),
+            "answers が文字列": ("PASS", lambda a: a.update(answers="全部 pass")),
+            "answers の要素が文字列": ("PASS", lambda a: a.update(answers=["Q1", "Q2", "Q3", "Q4", "Q5"])),
+            "fact_check が無い": ("PASS", lambda a: a.pop("fact_check")),
+            "fact_check が文字列": ("PASS", lambda a: a.update(fact_check="pass")),
+            "fact_check が n/a": ("PASS", lambda a: a["fact_check"][0].update(result="n/a")),
+            "fact_check の result が無い": ("PASS", lambda a: a["fact_check"][0].pop("result")),
+            "fact_check の要素が文字列": ("PASS", lambda a: a["fact_check"].append("pass")),
+            "launch_check が 1 件足りない": ("PASS", lambda a: a["launch_check"].pop()),
+            "launch_check が無い": ("PASS", lambda a: a.pop("launch_check")),
+            "launch_check が文字列": ("PASS", lambda a: a.update(launch_check="p" * 20)),
+            "launch_check がオブジェクト": ("PASS", lambda a: a.update(launch_check={str(i): {"result": "pass"} for i in range(20)})),
+            "missing_heading": ("PASS", lambda a: a.update(missing_heading=["目的"])),
+            "決まりに無い欄": ("PASS", lambda a: a.update(critical_issues=["目的が誤り"])),
+            "pass_line が無い": ("PASS", lambda a: a.pop("pass_line")),
+            "pass_line が配列": ("PASS", lambda a: a.update(pass_line=[PASS_LINE])),
+            "pass_line の書き出しが違う": ("PASS", lambda a: a.update(pass_line="PASS")),
+            "pass_line に改行": ("PASS", lambda a: a.update(pass_line=PASS_LINE + "\n冷読")),
+            "pass_line に復帰": ("PASS", lambda a: a.update(pass_line=PASS_LINE + "\r冷読")),
+            "pass_line にタブ": ("PASS", lambda a: a.update(pass_line=PASS_LINE + "\t冷読")),
+            "pass_line に ESC": ("PASS", lambda a: a.update(pass_line=PASS_LINE + "\x1b[2K")),
+            "pass_line が 201 字": ("PASS", lambda a: a.update(pass_line=PASS_LINE.ljust(201, "x"))),
+        }, 3)
+
+    def test_decided_verdict_and_reason_are_printed(self):
+        a = judged()
+        a["answers"][2]["result"] = "fail"
+        reason = [ln for ln in self.judge(a)[1] if ln.startswith("理由: ")]
+        self.assertEqual(len(reason), 1)
+        self.assertIn("Q3", reason[0])
+        self.assertTrue(reason[0].endswith("（照合役の verdict: PASS）"), reason[0])
+        self.assertFalse([ln for ln in self.judge(judged())[1] if ln.startswith("理由: ")])
+
+    def test_missing_fact_check_prints_a_note(self):
+        a = judged()
+        self.assertFalse([ln for ln in self.judge(a)[1] if ln.startswith("注意: ")])
+        q2, q3 = a["fact_check"]
+        for left in ([], [q2], [q3], [q2, {**q3, "q": "Q9"}], [q2, {"result": "pass"}]):
+            with self.subTest(left=[f.get("q") for f in left]):
+                rc, lines = self.judge({**a, "fact_check": left})
+                self.assertEqual(rc, 0)
+                self.assertEqual(len([ln for ln in lines if ln.startswith("注意: ") and "fact_check" in ln]), 1)
+
+    def test_judge_text_cannot_forge_output_lines(self):
+        places = {
+            "verdict": (3, lambda a, x: a.update(verdict=x)),
+            "決まりに無い欄の名前": (3, lambda a, x: a.update({x: 1})),
+            "fail の q": (1, lambda a, x: a["answers"][0].update(q=x, result="fail")),
+            "fact_check の fail の q": (1, lambda a, x: a["fact_check"][0].update(q=x, result="fail")),
+            "起動の検査の項目の文と語": (3, lambda a, x: a["launch_check"][0].update(item=x, result=x)),
+            "決まりに無い result の語": (3, lambda a, x: a["answers"][0].update(result=x)),
+        }
+        for br in ("\n", "\r", "\x0b", "\u2028"):
+            for name, (want, put) in places.items():
+                with self.subTest(place=name, br=repr(br)):
+                    a = judged()
+                    put(a, "x" + br + "pass_line=偽")
+                    rc, lines = self.judge(a)
+                    self.assertEqual(rc, want, lines)
+                    self.assertFalse([ln for ln in "\n".join(lines).splitlines() if ln.startswith("pass_line=")], lines)
+
+    def test_long_or_control_text_from_the_judge_is_cut_and_cleaned(self):
+        def shown(verdict):
+            lines = [ln for ln in self.judge(judged(verdict))[1] if ln.startswith("理由: ")]
+            self.assertEqual(len(lines), 1)
+            return lines[0].split("（照合役の verdict: ", 1)[1][:-1]
+        self.assertEqual(shown("あ" * 200), "あ" * 200)
+        self.assertEqual(shown("あ" * 201), "あ" * 200)
+        self.assertEqual(shown("a\tb\x1bc\nd"), "a b c d")
 
 
 if __name__ == "__main__":

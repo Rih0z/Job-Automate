@@ -51,6 +51,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 - 同じ物を見る審査は、1 人の審査役に一度に頼む。依頼文は観点ごとに組み、観点ごとに JSON と合否を返させる。当たるのは次の 2 組だけ: 同じ計画書の harness-plan と design、1 つの commit の harness-compliance-audit の対象（JSON は file ごと）。1 つでも FAIL なら次へ進まず、直した後は両方の観点（監査は変えた file の全部）を見直させる。指摘が薄いと思ったら分けて頼んでよく、その時も 1 つでも FAIL なら FAIL。
 - 1 つの課題の skill の変更は 1 つの commit にまとめ、採点を 1 回にする。それまで作業ツリーに置き、Stop の hook が止めたら「CR-xx の途中。残り: …」と書いて続ける。session を終える時は、そこまでを採点して commit する。
+- 審査役の答えが欠けた時（起動の失敗・時間切れ・空・形の不正・答えの漏れ）は、合格にも不合格にもしない。分け方と補い方は `.claude/skills/_shared/review-conflict-policy.json` の review_outcomes に従う（重大な指摘が 1 件でもあれば、欠けがあっても不合格）。
 - 「1 回」は始める回数で、FAIL の後は PASS まで直す。PASS に残った指摘は review-gate の「PASS後のfindings対応」に従い、skill の分は直さず課題へ書く。
 
 **軽いの条件**

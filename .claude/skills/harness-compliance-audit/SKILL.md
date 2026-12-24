@@ -9,8 +9,8 @@ argument-hint: "[git ref（省略時は未 commit 変更 + 直近 1 commit）| �
 allowed-tools: Read, Write, Glob, Grep, Bash, Agent
 metadata:
   provenance: official-derived
-  version: "1.2.0"
-  history: "1.2.0 変更した file の種類から渡す原則を対応表（reference/principle-scope.json）で引く形にし、どの区分でも届かなかった原則を区分か適用外（理由つき）に分けた（CR-144）。日本語の名前の file、下位の CLAUDE.md と ~/ の @import、節つきのリンクの検査の誤りと、観点の target の読み方を直した。1.1.6 harness_check.sh の鮮度の判定の注記を、review-skill の script も同じ判定を使う形に合わせた（動作は変わらない）。1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
+  version: "1.2.1"
+  history: "1.2.1 判定が返らなかった時は、1 回頼み直し、それも返らなければ総合を「保留」にする（blocker があれば総合 FAIL。CR-214）。1.2.0 変更した file の種類から渡す原則を対応表（reference/principle-scope.json）で引く形にし、どの区分でも届かなかった原則を区分か適用外（理由つき）に分けた（CR-144）。日本語の名前の file、下位の CLAUDE.md と ~/ の @import、節つきのリンクの検査の誤りと、観点の target の読み方を直した。1.1.6 harness_check.sh の鮮度の判定の注記を、review-skill の script も同じ判定を使う形に合わせた（動作は変わらない）。1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
 ---
 
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査
@@ -85,15 +85,15 @@ reviewer の出力（JSON の配列のみ。対象ごとに 1 つ）:
 ```
 
 - `verdict` は blocker が 0 件で PASS。`must_pass_failures` には blocker の finding の principle id を並べる（verdict の判定は blocker の件数で行う）。score は 100 から blocker 20・major 10・minor 3 を減じ、下限を 0 とした値（info は減点しない）。
-- 応答の全体が JSON の配列でない場合は全 file を、要素が無いか `review-result/v1` の必須キーを欠く場合はその file を「判定不能」として表に載せ、判定不能の file だけ 1 回起動し直す。再度不正なら判定不能のまま報告し、総合は FAIL にする。
-- `Agent` の起動自体に失敗した場合は、渡した file の全部を「判定不能（起動失敗）」とし、機械検査の結果だけを報告して総合は FAIL にする。自分で代わりに判定しない。
+- 応答の全体が JSON の配列でない場合は全 file を、要素が無いか `review-result/v1` の必須キーを欠く場合はその file を「判定不能」として表に載せ、判定不能の file だけを新しいレビュアーに 1 回頼み直す。再度不正なら判定不能のまま報告する。読めない答えの中に blocker があれば、その file は FAIL にする。
+- `Agent` の起動自体に失敗した場合は、渡した file の全部を「判定不能（起動失敗）」とし、1 回頼み直す。それも失敗なら機械検査の結果だけを報告する。自分で代わりに判定しない。
 - 種別ごとの必須観点（reviewer が最低限見る項目）は [reference/checks.md](reference/checks.md) の「エージェント判定の観点」。
 
 ### 3. 統合（このセッションで実行）
 
-- 手順 1 の FAIL/WARN と手順 2 の JSON をそのまま並べる。判定をやり直さない・上書きしない（矛盾があれば「判定不能」と書く）。
+- 手順 1 の FAIL/WARN と手順 2 の JSON をそのまま並べる。判定をやり直さない・上書きしない（blocker の無い矛盾は「判定不能」と書く）。
 - [checks.json](reference/checks.json) の項目が対象の種類に当てはまらない時は、独立レビュアーが適用外の理由か、除外の受け持ち先を、`findings` に `criterion_id` = 検査の id、`severity` = `info`、`comment` = 理由か受け持ち先で書いて返す（このセッションは記録しない）。適用外は PASS の代わりにならず、下の総合 PASS の条件は変えない（矛盾の型と例外の作り方は `.claude/skills/_shared/review-conflict-policy.json`。このファイルが無い環境では、この項だけで扱う）。
-- 機械検査の FAIL が 0 件、全対象の独立判定が PASS、かつ選択した観点 ID と、それを当てた対象の組ごとに、その対象の `audit_checks` に根拠位置付きの PASS がちょうど 1 件ある場合だけ、総合 PASS とする。機械検査か独立判定に FAIL か「判定不能」があれば総合 FAIL とする。FAIL が無く、鮮度で判定を確定しない時（手順 1 の `BP02` の項）か、前提の項で命令を動かさない時は総合「保留」、それ以外は総合 FAIL とし、呼び出し元が修正後に手順 1 から再実行する。本 skill は監査結果を返す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
+- 機械検査の FAIL が 0 件、全対象の独立判定が PASS、かつ選択した観点 ID と、それを当てた対象の組ごとに、その対象の `audit_checks` に根拠位置付きの PASS がちょうど 1 件ある場合だけ、総合 PASS とする。機械検査・独立判定・観点のどれかに FAIL があるか（blocker の無い独立判定の FAIL は、上の矛盾として判定不能に数える）、blocker が 1 件でもあれば（verdict が PASS の答えの中でも）総合 FAIL とする。それが無く、次のどれかがあれば総合「保留」とする: 判定不能、観点の INCOMPLETE か答えの漏れ、手順 2 の原則の解決の失敗か `principle_scope.py --check` の 1、鮮度で判定を確定しない時（手順 1 の `BP02` の項）、前提の項で命令を動かさない時。どちらでもなければ総合 FAIL とする。FAIL は、呼び出し元が修正後に手順 1 から再実行する。保留は合格でも不合格でもなく、先へ進まない。補い方は共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の review_outcomes の「未完了」。このファイルが無い環境では、原因を除いて欠けた判定だけを頼み直す）に従う。本 skill は監査結果を返す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 - 報告は応答本文で返す。利用者が保存を指定し `.tmp/` がある場合は `.tmp/harness-audit/<YYYY-MM-DD>-<short-sha>.md` に保存する。Write は、この報告ファイルの保存にだけ使う。審査の回ごとの記録と課題の起票は、この skill の外で、監査を頼んだ側が行う。
 
 ## 使用例とエッジケース
@@ -112,7 +112,7 @@ reviewer の出力（JSON の配列のみ。対象ごとに 1 つ）:
 | file | score | verdict | blocker | major | finding（blocker と major は全件、minor は件数だけ・principle id + file:line） |
 ## 適用した公式照合観点
 | 観点 ID | 対象 | 判定 | 根拠位置 | 保留理由 |
-## 総合: PASS|FAIL|保留（修正が必要な項目の一覧。保留は鮮度の命令の出力。命令を動かさなかった時はその理由）
+## 総合: PASS|FAIL|保留（修正が必要な項目の一覧。保留は、判定不能の file・未判定の観点・鮮度の命令の出力など、確定しない理由）
 ```
 
 ## やらないこと

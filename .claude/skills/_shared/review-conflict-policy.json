@@ -61,6 +61,34 @@
   "approved_active": [
     {"id": "manual-only-skill", "situation": "手で呼ぶだけの skill（model から自動で呼ばれない設定）", "rule": "一覧の費用の合計と、自動で選ばれる時の境界の検査から外す", "owner_check": ".claude/skills/skills-audit/SKILL.md", "approved": "2026-11-28 計画のレビュー（CR-70）"}
   ],
+  "review_outcomes": {
+    "purpose": "審査役が答えなかった時も含めた、審査の回の結果の決め方。審査役を起動する skill はここを指す。",
+    "meanings": {
+      "合格": "頼んだ答えが全部そろい、重大な指摘が無く、その審査の合格の条件を満たした。その審査の手順が確定を保留している間（review-gate の「確定の保留」など）は、合格と扱わず、先へ進まない。解き方は手順に従う。",
+      "不合格": "重大な指摘が 1 件でもある（ほかの答えが欠けていても）。または、答えが全部そろったが、合格の条件を満たさない（点の不足など）。",
+      "未完了": "重大な指摘は無いが、頼んだ答えが欠けている。合格でも不合格でもない。次の工程にも、commit にも、課題を閉じることにも進まない。例外は、その審査の手順が「未完了」と明記した受け渡しと、受け取った側のやり直しを決めている時だけで（handoff-cold-read）、その時も合格とは扱わない。"
+    },
+    "serious": "重大な指摘は loop_policy の R2 の定義。項目ごとに PASS・FAIL を返す審査では、合格に必須の項目の FAIL も入る。",
+    "missing_answers": [
+      "起動の失敗",
+      "時間切れ・途中の停止",
+      "出力が空",
+      "形の不正（決まった形で読めない・必須の欄が無い・その審査の記録の検査が断った）",
+      "頼んだ観点か対象の答えの漏れ",
+      "hook・権限・道具の不足で確かめられなかった観点",
+      "理由の無い不合格（重大な指摘も、点の不足など満たさない条件も無いのに FAIL。点が足りていて medium・low の指摘だけの時も）",
+      "その審査の手順が「その回は無効」と決めた回（起動の検査の外れ・読んだ版の違いなど）"
+    ],
+    "rules": [
+      "O1 順に決める。(1) 届いた答えの全部から重大な指摘を探す。形の不正な答えの中の指摘も、verdict に PASS と書いた答えの中の指摘も数え、1 件でもあれば不合格。(2) 無くて、欠けた答えがあれば未完了。(3) どちらでもなければ、その審査の合格の条件で決める。手順が無効と決めた回だけは、その回の指摘で合否を決めない。その指摘は捨てず、作成者が対象の該当の所を見て、当たる物を直してから頼み直す（審査役への依頼文には足さない）。当たらないと見た指摘は、理由と一緒に課題か報告に 1 行残す。",
+      "O2 補い方: 欠けた答えだけを、同じ版・同じ観点・同じ依頼文で、新しい審査役が 1 回補う。届いている答えは採り直さない。不合格の時に欠けている答えは、直した版の審査で採る。1 人が全部を見て 1 つの点を付ける審査では、その答え全体が 1 つの答えなので、全部を頼み直す。補った答えも欠けたら、続けて頼まず、原因（依頼文・権限・道具・版・負荷など）を除いてから補う。除けない間は未完了のまま、理由を課題か報告に書く。呼び出し元は、答えを推測で埋めず、代わりに採点せず、指摘を外さない。",
+      "O3 遅れて届いた答え: 同じ版への重大な指摘が後から届いたら、合格にした後でも不合格に直し、先へ進めた物を止めて直す。前の版への重大な指摘は、今の版の次の審査で「前の回の指摘」として渡す。今の版がもう合格していて次の審査が無い時は、課題を閉じる前（閉じた後に届いた時はすぐ）に、別の審査役にその指摘が今の版に当たるかだけを確かめさせ、当たれば不合格に直す。確かめが済むまでは先へ進まない。",
+      "O4 途中で変わった時に採り直す範囲: 対象の版が変わったら、変わった対象を見た答え。観点が変わったら、その観点を当てた答え。1 人が全部を見て 1 つの点を付ける審査では全部。その審査の手順がもっと広く採り直すと決めていれば、それに従う。",
+      "O5 数え方: 未完了の回は loop_policy の不合格の回に数えず、S1〜S5 の兆候の比べにも使わない。rounds.json に残す時は verdict を「未完了」と書く。不合格にした回は、答えが欠けていても R2 のとおり数える。",
+      "O6 審査役の人数は、この決まりでは変えない。何人に頼むかは、その repo の審査の重さの決まり（Job-Automate では .claude/agent-separation.md）に従う。"
+    ],
+    "local_words": "harness-compliance-audit の「判定不能」と総合の「保留」、skills-audit の「監査未実施」「判定不能」、review-changes の「レビュー未完了」、ほかの review-* の「レビュー未実施」は、どれも未完了に当たる。"
+  },
   "loop_policy": {
     "knowhow": ["KH-0014"],
     "principle": "レビュー・点検の不合格は回数で止めず、指摘を直して同じ審査をやり直し、PASS まで回す。重大な指摘が 0 件の FAIL も同じで、FAIL のまま次の工程へ進む例外は置かない。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候（rules の S1〜S5）が出たら、直しを重ねる前に別エージェントで仕組みを見直し（reexam_steps）、例外にすべき項目を探す。利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。同じ兆候がまた出た時は R5 に従う（回数で止めない。CR-180）。",
@@ -70,7 +98,7 @@
       "R3 次の兆候のどれかが出たら、直しを重ねる前に別エージェントで仕組みを見直す（reexam_steps）。S1 矛盾: 指摘が、利用者の指示・repo の規則・観点の別の check・対象の種類と食い違い、審査の仕組みの上で満たせない（最初に気づいた回で見直す）。S2 再発: 前の回までの指摘と同じ趣旨の重大な指摘が、また出る。S3 減らない: 前の回の重大な指摘が 1 件以上ある時に、その件数が直した後の 2 回の審査で続けて減らない。重大な指摘が 0 件の FAIL では、直した後の 2 回の審査の点が、どちらもその前までの最高点を超えない時も S3 とする（点数を返さない審査では、点の代わりに不合格の項目の件数を使い、直した後の 2 回とも、その前までの最少の件数を下回らない時。点のぶれの対策〈2 回採点して低い方を採るなど〉がある審査では、その対策で採った点を使う。比べる起点は、重大な指摘が 0 件になった最初の回とし、見直しの後は見直しの後の最初の回にし直す）。S4 直しが生む不合格: 指摘を直したこと自体が、新しい must_pass の不合格を生む。S5 範囲の広がり: その回の新しい指摘の半数以上が、前の回から変えていない箇所から出る（変えた箇所は implementation では写しの diff、それ以外では依頼文に書いた変更の一覧で決める）。",
       "R4 判定: 2 回目以降の審査では、呼び出し元が前の回までの指摘を依頼文に渡し、レビュアーに指摘ごとの recurs（前の回までの指摘と同じ趣旨なら true）を返させる（この手順はここにだけ置き、各 skill の依頼文の雛形には書かない）。依頼文が固定で recurs を返させられない審査では、前の回までの重大な指摘と、観点の id と対象が同じ重大な指摘を S2 とみなす。観点の id と重大な指摘に当てる欄は、各 skill が 1 文で書く（重大な指摘が無い FAIL でも同じ観点の id の指摘が戻れば見直す、と skill が決めてもよい）。版ごとに名前を変えて保存する対象（資料の版など）は、同じ対象の版を同じ対象とみなす。S2〜S5 は呼び出し元が審査の結果から判定する。S1 は呼び出し元かレビュアーが疑いを記録し、見直し役の別エージェントが成立を決める。作成者が自分で S1 を成立させて指摘を範囲の外に分け直すことはしない。見直しは承認を兼ねない（profile・例外の追加が承認制なら、exception_rules の guard・exception_catalog_rules・harness-plan.json の change_rules・profile_rules の承認を別に経る）。",
       "R5 見直しの後: 決めた直しを入れて審査に戻り、S3 は 0 から数え直す。PASS するまでに兆候がまた出たら、種類が同じでも違っても、回数を理由に止めず、もう一度 R3 の見直しを始める。そのゲートで PASS するまでに始めたどれかの見直しと同じ種類（同じ ID。見直しの中で当たった兆候も含む。S1 は見直し役が成立と判定したものだけ）の兆候の時は、次の 3 つを足す。(1) harm_rule の applies_to に当たる審査では、そのゲートが PASS するまで、依頼文に harm_rule の text を足す。(2) 前の回までに出た指摘と同じ仕組みの別の穴は、穴を 1 つずつ塞がず、その仕組みの方式を変える（通す物を並べる形にする・別の仕組みに任せる・仕組みをやめる）。(3) 兆候がまた出たことで利用者に聞くのは、次の 2 つだけ。(a) 受け入れ条件か利用者の要求を狭めないと直せない指摘。(b) 方式を変えた後もまた出た、または変える方式が無い重大な指摘で、害の場面（harm_rule の text の定義）が書けないもの（観点に例外を足すか、直し続けるかを聞く）。兆候が、始めた見直しと同じ種類か（(1) を使い始めるか）と、(2)(3) に当たるかと、(b) の害の場面は、見直し役が判定して見直しの記録に書く。作成者・呼び出し元は判定しない。見直しの decision が human_judgment の時と、plan_premise_change が利用者の求めた範囲や方針を狭める・変える時は、下の decision ごとの振る舞いのとおり利用者に聞く（(3) は、兆候がまた出たことだけを理由に聞く場合を 2 つに限るもので、これらを外さない）。CLAUDE.md の人の判断の 7 種の「レビューが収束しない場合」は (3) を指す。移植先に、同じ兆候がまた出た時に利用者に報告する文（review.md の「進まない時」の項や、貼った断片）がある時は、そこではその文を優先する。decision ごとの振る舞い: real_defect は直して戻る。profile・exception は承認を経て入れ、戻る。plan_premise_change は範囲や前提を変えて戻る（利用者が求めた範囲や方針を狭める・変える時は「方針の大転換」として聞く）。human_judgment は利用者に聞く。",
-      "R6 対象の外: hook の 1 turn に 3 回の block の上限（安全弁。通された後も次の turn で直しを続ける）、Claude Code の Stop hook の連続の上限、model の切り替えの目安、走査の周回、審査そのものが成り立たない時（レビュアーが起動しない・JSON 以外を返す）の 1 回の再起動と報告。実行の基盤の停止条件のうち、設定した値か外部サービスが返す事象として観測できるもの（--max-turns、利用者が設定した費用の上限、外部サービスが返す利用制限）も対象の外で、達したら止めて、どこまで進んだかを報告する。審査の結果から呼び出し元が『費用がかかりそう』と見積もって止めることは含まない。"
+      "R6 対象の外: hook の 1 turn に 3 回の block の上限（安全弁。通された後も次の turn で直しを続ける）、Claude Code の Stop hook の連続の上限、model の切り替えの目安、走査の周回、審査そのものが成り立たない時（review_outcomes の未完了。補い方もそこに従う）。実行の基盤の停止条件のうち、設定した値か外部サービスが返す事象として観測できるもの（--max-turns、利用者が設定した費用の上限、外部サービスが返す利用制限）も対象の外で、達したら止めて、どこまで進んだかを報告する。審査の結果から呼び出し元が『費用がかかりそう』と見積もって止めることは含まない。"
     ],
     "harm_rule": {
       "text": "findings の各要素に `harm` を足し、「直さずに残すと、誰に、どんな場面で、どんな害（誤った結果・手戻り・損失・漏れ・権限の外の操作・データの破壊・止まること・費用の浪費など。これらに限らない）が出るか」を 1 文で書く。場面は、ふつうに使う中で起きるものに加えて、攻撃・濫用（対象が脅威の範囲を宣言していて、審査役がその範囲を足りていて用途と合うと認めた時はその範囲。宣言が無い時と、足りない・用途と合わないと審査役が考える時は全部。範囲が足りないという指摘は harm を書いて点を引く）と、起きうる障害・途中の失敗も数える。攻撃・濫用は、悪意の人が得をする・他人に害を与えるために入力を作る場面を指し、その入力は手で作るものでも数える。それ以外の、手で作った不自然な入力でだけ起きるものは数えない。試験・記録・確かめの欠けの指摘は、それが確かめるはずの振る舞いが誤った時の害を場面として書く。場面が書けなければ null にする。must_pass でない観点の指摘で harm が null の物は、severity を low にして findings に残し、点を引かない。害があるか分からない時は、起きうる場面を書いて点を引く。must_pass の観点の合否と点、機械検査の FAIL、profile_mismatch は、harm が null でも今までどおり扱う（機械検査の FAIL と profile_mismatch は、観点に関わらず不合格）。受け入れ条件と利用者の明示の要求を満たさない指摘は、harm が null でも、must_pass でない観点なら点を引き、must_pass の観点ならその check で今までどおり合否を決める。",
@@ -94,10 +122,10 @@
     "official_divergence": [{"url": "https://code.claude.com/docs/en/best-practices", "section": "Steer the session", "quote": "after two failed corrections run `/clear` and write a better prompt instead of a third.", "differs_from": "R1（回数を見直しのきっかけにしない）", "reason": "利用者の明示の指示（CR-81 requests[0]『回数で打ち止めるのはナンセンス』）による運用者の差。失敗の続いた context を持ち込まず新しい別エージェントが見直す点は reexam で近いが、合っているとは言い切らない。公式の側は recommendation", "origin": "operator"}, {"url": "https://www.anthropic.com/engineering/building-effective-agents", "section": "Agents", "quote": "stopping conditions (such as a maximum number of iterations) to maintain control", "differs_from": "R1（審査のループそのものには回数の上限を置かない）", "reason": "利用者の明示の指示（CR-81 requests[0]）による運用者の差。制御は兆候による見直し（R3）・残すと出る害で続け方を決めること（R5）・実行の基盤の停止条件（R6）で保つ。公式の側は recommendation の例示", "origin": "operator"}, {"url": "https://code.claude.com/docs/en/best-practices", "section": "Review against your spec", "quote": "If you fix every finding, you end up with extra abstraction layers and tests for cases that can't happen.", "differs_from": "R2（重大な指摘が 0 件の FAIL も直して PASS まで回す）", "reason": "合否は観点定義の pass_rule が決め、過剰な指摘への対処は観点の側を直す（reexam_steps の 5 で任意に分ける・profile・例外を提案する）。ただし reexam は S1〜S5 の兆候が出た後に始まるので、兆候が出るまでは correctness に関わらない指摘も直す。利用者の指示（CR-81 requests[2]『もう少し直せばいい感じになりそうなら、そのまま直したらいい』）による運用者の差", "origin": "operator"}]
   },
   "adopted_by": [
-    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行と、criteria/design.json・implementation.json の profiles、criteria/harness-plan.json の観点 consistency"},
+    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行と、手順 2 の答えが欠けた時の段落、criteria/design.json・implementation.json の profiles、criteria/harness-plan.json の観点 consistency"},
     {"skill": "review-skill", "where": "SKILL.md の手順 5 の中の箇条"},
     {"skill": "skills-audit", "where": "references/criteria.md の冒頭"},
-    {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 3. 統合」"},
+    {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 2. 独立エージェント判定」の判定不能の項と「### 3. 統合」"},
     {"skill": "single-session-tdd", "where": "SKILL.md の「独立レビューの回し方」の共通の 1 行"},
     {"skill": "chatbot-operation-design", "where": "SKILL.md の手順 4 の共通の 1 行と対応の 1 文"},
     {"skill": "slide-clarity-review", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文"},
@@ -109,7 +137,7 @@
     {"skill": "issue-lifecycle-tracking", "where": "references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」"},
     {"skill": "agent-harness-bootstrap", "where": "SKILL.md の Step 7・Step 9 と、step7-reviewer-procedure.md・step8-step9-output-and-verify.md・selection-flow.md の不合格時の共通の 1 行、operational-knowhow.md の「進まない時」"},
     {"skill": "harness-setup-review", "where": "SKILL.md の手順の、FAIL の時の共通の 1 行"},
-    {"skill": "handoff-cold-read", "where": "criteria/cold-read.json の retry_and_incomplete の②"},
+    {"skill": "handoff-cold-read", "where": "criteria/cold-read.json の retry_and_incomplete の②と、SKILL.md の手順 3 の未完了の箇条"},
     {"skill": "mcp-server-review", "where": "SKILL.md の手順 5 の FAIL の箇条と「限界」、criteria/profiles.json の N/A の rule と loop"}
   ]
 }
