@@ -89,7 +89,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s5" data-portal-subpanel>
 <h3>5. 画像化の前提</h3>
 <p>スライドを画像にして見ないと、文字の不自然な折り返し、空白の多さ、同じ見た目の連続、強調と主張のずれを見落とします。そのため点検は画像を見て行います。</p>
-<ul><li>自動で画像にするには、LibreOffice（無償のオフィスソフト）と poppler（<code>PDF</code> を画像にする道具。<code>pdftoppm</code> を含む）が要ります。<code>slide-clarity-review/scripts/render_deck.py</code> が、<code>PDF</code> を経由してスライドごとの <code>PNG</code> 画像を作ります。標準出力に出るのは、その回に作った画像のパスだけです。同じフォルダに前の版の画像が残ることがあるので、点検員には出たパスだけを渡します。場所は環境変数 <code>SOFFICE</code> / <code>PDFTOPPM</code>、または <code>PATH</code> から探します</li><li>PowerPoint がある環境では、PowerPoint で <code>PDF</code> または画像として書き出したものを点検員に渡す方法もあります（このスクリプトは PowerPoint を自動では操作しません）</li><li>どちらも使えない場合は、構造と文字だけで点検し、「描画未確認」と報告します。このとき、視覚設計と読みやすさの軸は 14 点を上限にします</li><li>LibreOffice の描画は、フォントの置き換えなどで PowerPoint と折り返しが少し違うことがあります。折り返しの指摘には「描画ソフトの差の可能性」を添えます</li></ul>
+<ul><li>自動で画像にするには、LibreOffice（無償のオフィスソフト）と poppler（<code>PDF</code> を画像にする道具。<code>pdftoppm</code> を含む）が要ります。<code>slide-clarity-review/scripts/render_deck.py</code> が、<code>PDF</code> を経由してスライドごとの <code>PNG</code> 画像を作ります。標準出力に出るのは、その回に作った画像のパスだけです。描画ソフトが無い時、<code>PDF</code> か画像への変換に失敗した時、画像が 1 枚もできない時は、理由を標準エラーに出して終了コード 2 で終わります。同じフォルダに前の版の画像が残ることがあるので、点検員には出たパスだけを渡します。場所は環境変数 <code>SOFFICE</code> / <code>PDFTOPPM</code>、または <code>PATH</code> から探します</li><li>PowerPoint がある環境では、PowerPoint で <code>PDF</code> または画像として書き出したものを点検員に渡す方法もあります（このスクリプトは PowerPoint を自動では操作しません）</li><li>どちらも使えない場合は、構造と文字だけで点検し、「描画未確認」と報告します。このとき、視覚設計と読みやすさの軸は 14 点を上限にします</li><li>LibreOffice の描画は、フォントの置き換えなどで PowerPoint と折り返しが少し違うことがあります。折り返しの指摘には「描画ソフトの差の可能性」を添えます</li></ul>
 </section>
 <section id="sec-s6" data-portal-subpanel>
 <h3>6. 修正のルール</h3>

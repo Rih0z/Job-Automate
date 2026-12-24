@@ -979,7 +979,7 @@ class TextBlocksAndJapanese(unittest.TestCase):
         self.assertEqual(p.returncode, 2, p.stderr)
         self.assertIn("描画未確認", p.stderr)
 
-    def render(self, deck, pages):
+    def render(self, deck, pages, pdftoppm_error=None):
         """描画ソフトの代わりに、PDF と画像の file を置くだけの代役で main() を動かす。"""
         spec = importlib.util.spec_from_file_location("render_deck_under_test", RENDER)
         mod = importlib.util.module_from_spec(spec)
@@ -993,6 +993,9 @@ class TextBlocksAndJapanese(unittest.TestCase):
                 for name in pages:
                     with open(os.path.join(os.path.dirname(cmd[-1]), name), "wb") as f:
                         f.write(b"new")
+                # 本物と同じく、終了コードの失敗は check を付けた時だけ例外になる
+                if pdftoppm_error is not None and (kw.get("check") or isinstance(pdftoppm_error, OSError)):
+                    raise pdftoppm_error
         out, err = io.StringIO(), io.StringIO()
         img = os.path.join(self.d, "img")
         with mock.patch.object(mod, "find_soffice", lambda: "fake-soffice"), \
@@ -1019,6 +1022,27 @@ class TextBlocksAndJapanese(unittest.TestCase):
                 self.assertEqual(f.read(), b"new")
         with open(os.path.join(img, "slide-3.png"), "rb") as f:
             self.assertEqual(f.read(), b"old")  # 出力先に前からある画像は消さない
+
+    def test_render_returns_2_when_no_image_is_made(self):
+        """SKILL.md のエラーの表は終了コード 2 を「画像化できない」として扱う。画像 0 枚を成功と読ませない。"""
+        deck = os.path.join(self.d, "g.pptx")
+        build_pptx(deck, "good")
+        img = os.path.join(self.d, "img")
+        os.makedirs(img)
+        with open(os.path.join(img, "slide-1.png"), "wb") as f:
+            f.write(b"old")  # 前の版の画像があっても、今回の画像とは数えない
+        code, lines, err, _ = self.render(deck, pages=())
+        self.assertEqual((code, lines), (2, []))
+        self.assertIn("画像が 1 枚もできなかった", err)
+
+    def test_render_returns_2_when_pdftoppm_fails(self):
+        deck = os.path.join(self.d, "g.pptx")
+        build_pptx(deck, "good")
+        for e in (subprocess.CalledProcessError(1, "pdftoppm"), OSError("cannot run")):
+            with self.subTest(e=e):
+                code, lines, err, _ = self.render(deck, pages=("slide-1.png",), pdftoppm_error=e)
+                self.assertEqual((code, lines), (2, []))
+                self.assertIn("画像化に失敗", err)
 
 
 # ================================================================ 適用条件のある観点・設計図 v2・機械検査の追加（2026-11 追加。T70〜）
