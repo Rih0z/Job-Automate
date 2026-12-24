@@ -1712,7 +1712,7 @@ class Recovery(Base):
 
     def test_recovery_commit_blocked_by_unreviewed_skill(self):
         env, gate = self.fake_gate(1), "pre-git-skill-review-gate.sh"
-        self.assertIn("other", self.hook(gate, self.COMMIT % REPO.as_posix(), env=env))
+        self.assertIn("other", self.hook(gate, self.COMMIT % Path(env["SKILL_REVIEW_REPO_ROOT"]).as_posix(), env=env))  # 作り直しの場所は同じ repo
         self.assertIn("other", self.hook(gate, "git commit -m '直した'", cwd=self.r, env=env))
         # 道具の案内: この hook のある repo では、止まった時の 3 つの順を出す
         a, up, reason = self.conflict()
