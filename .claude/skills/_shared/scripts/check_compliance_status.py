@@ -14,6 +14,11 @@
      resolution が空、superseded_by が obsolete 以外に付いている・実在しない・自分、principle の cr が
      obsolete の finding を指している（principle の status を問わない）、enums.finding_status /
      enums.finding_priority が定数と食い違う（enums かそのキーが無ければ比べない）
+  V9 公式原則のカタログの名前（anthropic-best-practices・anthropic-principles）の近くに、原則の件数を固定して
+     書いた行がある（原則が増えると古くなる。件数を書かず『同ファイルの principles』と書く）。
+     見るのは git が追跡する *.md と docs/pages/*.json。日付つきの記録（issue/・review-history・changelog と history の file・『- YYYY-MM-DD』で始まる行）は見ない。
+     見つけないもの: カタログの名前から 80 字より離れた件数、1 桁の数、漢数字、原則の後ろの単位の無い数（『原則 137』）、
+     原則との間に上の式に無い語が入る書き方
 違反が 1 件でもあれば exit 1、無ければ exit 0。
 
 使い方:
@@ -24,6 +29,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 from datetime import date
 import sys
 
@@ -37,6 +43,16 @@ FINDING_STATUS = {"open", "backlog", "done", "false-positive", "obsolete"}
 FINDING_PRIORITY = {"P1", "P2", "P3"}
 ISSUE_FILE = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\.md")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_CATALOG = r"anthropic-(?:best-practices|principles)"
+_WORD = r"(?:原則|(?<!anthropic-)\bprinciples?\b)"
+_NUMBER = r"(?<![\d-])\d{2,}\s*"  # 日付と CR-34 のような番号の数字は数えない
+_JOIN = r"(?:数|は|が|全部で|全|計|約|時点|現在|で|\d{4}-\d{2}-\d{2}|[\s:：（(。])*"  # 原則と件数の間に来てよい語
+_COUNT = (rf"(?:{_NUMBER}(?:件|個|項目)?\s*の?\s*(?:公式の?|official\s+)?{_WORD}"
+          rf"|{_WORD}{_JOIN}{_NUMBER}(?:件|個|項目))")
+FIXED_COUNT = re.compile(rf"{_CATALOG}[^\n]{{0,80}}?{_COUNT}|{_COUNT}[^\n]{{0,80}}?{_CATALOG}", re.I)
+DATED_RECORDS = ("issue/", ".claude/review-history/")
+HISTORY_FILE = re.compile(r"(?:^|/)(?:changelog|history)\.(?:md|json)$", re.I)
+DATED_ENTRY = re.compile(r"\s*[-*] \d{4}-\d{2}-\d{2}")
 REQUIRED_KEYS = ("id", "category", "source", "section", "statement", "quote", "check", "verified", "used_by")
 
 
@@ -165,6 +181,31 @@ def check(cache, status, root):
     return v
 
 
+def check_fixed_counts(root):
+    """V9。文章の行に固定された公式原則の件数を返す。"""
+    try:
+        r = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", "*.md", "docs/pages/*.json"], capture_output=True)
+        error = (r.stderr.decode("utf-8", "replace").strip() or f"exit {r.returncode}") if r.returncode else ""
+    except OSError as ex:  # git が無い
+        error = str(ex)
+    if error:
+        return [f"V9 git ls-files が失敗し、文章を調べられない: {error}"]
+    v = []
+    for path in r.stdout.decode("utf-8", "replace").split("\0"):
+        if not path or path.startswith(DATED_RECORDS) or HISTORY_FILE.search(path):
+            continue
+        try:
+            with open(os.path.join(root, path), encoding="utf-8", errors="replace") as f:
+                lines = f.read().split("\n")
+        except FileNotFoundError:  # 追跡しているが、作業ツリーで消した file
+            continue
+        for n, line in enumerate(lines, 1):
+            m = None if DATED_ENTRY.match(line) else FIXED_COUNT.search(line)
+            if m:
+                v.append(f"V9 {path}:{n} に公式原則の件数が固定で書かれている（件数を書かず principles を参照する）: {m.group()}")
+    return v
+
+
 def _inside(root, path):
     full = os.path.normpath(os.path.join(root, path))
     try:
@@ -237,7 +278,7 @@ def main():
     if not isinstance(cache, dict) or not isinstance(status, dict):
         print("ERROR cache と status の最上位は object でなければならない")
         return 2
-    v = check(cache, status, a.root)
+    v = check(cache, status, a.root) + check_fixed_counts(a.root)
     for line in v:
         print(line)
     def count(x):

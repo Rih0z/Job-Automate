@@ -35,7 +35,7 @@
 
 ## 状況ファイルの整合検査
 
-`compliance-status.json` を編集したら次を実行する（cache の全 principle と状況の全単射・evidence パスの実在・status / severity の enum・backlog と partial の cr 必須を検査。違反があれば exit 1）:
+`compliance-status.json` を編集したら次を実行する（cache の全 principle と状況の全単射・evidence パスの実在・status / severity の enum・backlog と partial の cr 必須と、公式原則のカタログの名前の近くに件数を固定して書いた行が無いことを検査〈範囲と限界は script の先頭の V9〉。違反があれば exit 1）:
 
 ```bash
 python .claude/skills/_shared/scripts/check_compliance_status.py

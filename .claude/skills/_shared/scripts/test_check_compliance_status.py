@@ -4,6 +4,7 @@
 evidence 用の実在ファイルを作り、スクリプトを subprocess で実行して終了コードと出力を検証する。
 C11 だけは本リポジトリの実データで走らせる（受け入れ）。
 実行: python .claude/skills/_shared/scripts/test_check_compliance_status.py
+検査は標準ライブラリだけを使うので、子の python は -S（site の読み込みを省く）で起動して速くする。
 """
 import copy
 import json
@@ -16,6 +17,10 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "check_compliance_status.py")
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+
+# 呼び出し元の git の場所（hook から起動した時など）を引き継ぐと、一時の場所でなくそちらの index を触る
+GIT_FREE_ENV = {k: v for k, v in os.environ.items()
+                if k.upper() not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "PYTHONUTF8")}
 
 BASE_CACHE = {
     "schema": "anthropic-best-practices/v1",
@@ -53,21 +58,23 @@ class CheckComplianceStatusTest(unittest.TestCase):
         self.root = self.tmp.name
         with open(os.path.join(self.root, "ev.md"), "w", encoding="utf-8") as f:
             f.write("x\n")
+        # V9 は git の追跡ファイルを読むので、検査の root を git のリポジトリにする
+        subprocess.run(["git", "init", "-q", self.root], check=True, env=GIT_FREE_ENV)
         self.cache = copy.deepcopy(BASE_CACHE)
         self.status = copy.deepcopy(BASE_STATUS)
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_check(self, cache=None, status=None, root=None):
+    def run_check(self, cache=None, status=None, root=None, **extra_env):
         cp = os.path.join(self.root, "cache.json")
         sp = os.path.join(self.root, "status.json")
         with open(cp, "w", encoding="utf-8") as f:
             json.dump(self.cache if cache is None else cache, f)
         with open(sp, "w", encoding="utf-8") as f:
             json.dump(self.status if status is None else status, f)
-        env = dict(os.environ, PYTHONUTF8="1")
-        return subprocess.run([sys.executable, SCRIPT, "--cache", cp, "--status", sp, "--root", root or self.root],
+        env = dict(GIT_FREE_ENV, PYTHONUTF8="1", **extra_env)
+        return subprocess.run([sys.executable, "-S", SCRIPT, "--cache", cp, "--status", sp, "--root", root or self.root],
                               capture_output=True, text=True, encoding="utf-8", env=env)
 
     def assertViolation(self, r, code, needle):
@@ -336,16 +343,100 @@ class CheckComplianceStatusTest(unittest.TestCase):
             f.write(b"\xef\xbb\xbf" + json.dumps(self.status).encode("utf-8"))
         with open(cp, "wb") as f:
             f.write(b"\xef\xbb\xbf" + json.dumps(self.cache).encode("utf-8"))
-        env = dict(os.environ, PYTHONUTF8="1")
-        r = subprocess.run([sys.executable, SCRIPT, "--cache", cp, "--status", sp, "--root", self.root],
+        env = dict(GIT_FREE_ENV, PYTHONUTF8="1")
+        r = subprocess.run([sys.executable, "-S", SCRIPT, "--cache", cp, "--status", sp, "--root", self.root],
                            capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    # --- V9: 公式原則の件数を文章に固定した行 ---
+
+    def tracked(self, path, text):
+        full = os.path.join(self.root, *path.split("/"))
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(text)
+        subprocess.run(["git", "-C", self.root, "add", "--", path], check=True, capture_output=True,
+                       env=GIT_FREE_ENV)
+
+    # 2026-11-11 の直し（12e9e1a）の前に実際にあった 3 行から取った形と、件数が先に来る形
+    FIXED_COUNT_LINES = (
+        "> `.claude/skills/_shared/anthropic-best-practices.json`（公式原則。2026-09-25 時点 85 件）を SoT とする。",
+        "取得日つきのデータ [anthropic-best-practices.json](../.claude/skills/_shared/anthropic-best-practices.json)（34原則）として保持",
+        "データは [anthropic-best-practices.json](../x/anthropic-best-practices.json)（34原則・取得日と再取得条件付き）。",
+        "公式原則85件を [項目別カタログ](../.claude/skills/_shared/anthropic-principles/index.json) に置く。",
+        "The 137 principles in anthropic-best-practices.json are the source.",
+        "`anthropic-best-practices.json` has 85 official principles.",
+        "`anthropic-best-practices.json` の 85 件の公式原則を読む。",
+        "`anthropic-best-practices.json` の原則は全 85 個。",
+        "`anthropic-best-practices.json` の原則数: 10 項目。",
+        "anthropic-best-practices" + "あ" * 80 + "34原則",
+    )
+
+    def test_c29_fixed_principle_count_is_violation(self):
+        for n, line in enumerate(self.FIXED_COUNT_LINES):
+            for path in (f"docs/a{n}.md", f"docs/pages/a{n}.json"):
+                with self.subTest(path=path, line=line):
+                    self.tracked(path, "1 行目\n" + line + "\n")
+                    self.assertViolation(self.run_check(), "V9", f"{path}:2")
+
+    def test_c30_unrelated_counts_are_not_violations(self):
+        self.tracked("docs/ok.md", "\n".join((
+            "`anthropic-best-practices.json`（原則は同ファイルの `principles`）を読む。",
+            "`anthropic-best-practices.json` を読み、違反の一覧が 0 件なら終える。",
+            "`anthropic-best-practices.json` の取り直しは 30 日ごとに行う。",
+            "anthropic-principles/ の原則を 1 件直したら集約を作り直す。",
+            "`anthropic-best-practices.json` の原則は 2026-09-25 に取得した。",
+            "3つの原則を守る。",
+            "2026-09-25 の原則を anthropic-best-practices.json に足した。",
+            "CR-34 の原則を anthropic-principles/ に足す。",
+            "`anthropic-best-practices.json` の原則を直し、試験 33 件が通る。",
+            "`anthropic-best-practices.json` の原則のうち、違反は 12 件。",
+            "anthropic-principles/ を読み、試験 24 件を通してから anthropic-best-practices.json を作り直す。",
+            "`anthropic-best-practices.json` の原則は 9 件を先に読む。",
+            "anthropic-best-practices" + "あ" * 81 + "34原則",
+            "`anthropic-best-practices.json` を読む。",
+            "公式の原則 85 件（カタログの名前が同じ行に無い）。",
+        )) + "\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_c31_dated_records_and_untracked_files_are_skipped(self):
+        line = self.FIXED_COUNT_LINES[0] + "\n"
+        for path in ("issue/anthropic-01.md", "docs/pages/changelog.json",
+                     ".claude/review-history/r.md", "docs/a.html",
+                     "x/CHANGELOG.md", "x/references/changelog.md", "x/references/history.md"):
+            self.tracked(path, line)
+        self.tracked("x/checklist.md", "- 2026-12-16 (1.8.33): anthropic-best-practices.json に公式の原則 12 件を足した\n")
+        with open(os.path.join(self.root, "untracked.md"), "w", encoding="utf-8") as f:
+            f.write(line)
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_c32_deleted_tracked_file_does_not_crash(self):
+        self.tracked("docs/gone.md", self.FIXED_COUNT_LINES[0])
+        os.remove(os.path.join(self.root, "docs", "gone.md"))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_c33_root_without_git_is_violation_not_silent_pass(self):
+        with tempfile.TemporaryDirectory() as plain:
+            with open(os.path.join(plain, "ev.md"), "w", encoding="utf-8") as f:
+                f.write("x\n")
+            # 一時ディレクトリが別の作業ツリーの下にあっても、親の git を見つけさせない
+            r = self.run_check(root=plain, GIT_CEILING_DIRECTORIES=os.path.dirname(os.path.realpath(plain)))
+            self.assertViolation(r, "V9", "git ls-files")
+
+    def test_c34_missing_git_is_violation_not_traceback(self):
+        self.status["principles"]["a.one"]["status"] = "bogus"
+        r = self.run_check(PATH=self.root)
+        self.assertViolation(r, "V9", "git ls-files")
+        self.assertViolation(r, "V2", "a.one")
 
     def test_c11_real_repository_data(self):
         cache = os.path.join(REPO, ".claude", "skills", "_shared", "anthropic-best-practices.json")
         status = os.path.join(REPO, ".claude", "skills", "_shared", "compliance-status.json")
-        env = dict(os.environ, PYTHONUTF8="1")
-        r = subprocess.run([sys.executable, SCRIPT, "--cache", cache, "--status", status, "--root", REPO],
+        env = dict(GIT_FREE_ENV, PYTHONUTF8="1")
+        r = subprocess.run([sys.executable, "-S", SCRIPT, "--cache", cache, "--status", status, "--root", REPO],
                            capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
