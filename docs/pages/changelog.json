@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-24</strong>: 試験の作り方・ネットワークの通信・分散したソフトウェアのベストプラクティスを、出典つきの一覧 3 つ（47 項目）に集めた。作業の場面から当てる項目を選ぶ表が付いていて、<code>single-session-tdd</code>・<code>test-first-development</code>・<code>review-gate</code> が引く。データベースや <code>API</code> を一律に代役にする決まりは、本物で足りる所は本物を使う決まりに直した（<code>CR-211</code>（試験・通信・分散の一覧を足し、場面から選べるようにする））。",
             "<strong>12-24</strong>: 公式原則のカタログの名前の近くに、原則の件数を固定して書いた行を違反にする検査を <code>.claude/skills/_shared/scripts/check_compliance_status.py</code> に足した。原則が増えると文章の件数が古くなるため。日付つきの記録は見ない（<code>CR-46</code>（公式原則の件数を文章に書いた行を機械で止める））。",
             "<strong>12-24</strong>: 検査と試験をまとめて回す道具 <code>.claude/skills/_shared/scripts/run_checks.py</code> と、<code>main</code> への <code>push</code> のたびに GitHub の上で同じ道具を回す設定 <code>.github/workflows/checks.yml</code> を作った。<code>push</code> の後に結果を見る決まりを <code>CLAUDE.md</code> に足した。使い方と限界は <a href=\"guide.html#sec-ci\">公開した後に、検査と試験を回す仕組み</a> にある（<code>CR-193</code>（検査と試験をまとめて回す script と、公開の後に回す仕組みを作る））。",
             "<strong>12-24</strong>: このリポジトリと反映先の今の中身の差を両方の向きで出し、1 行ごとに決めを残す道具 <code>.claude/hooks/local_diff.py</code> を足した。課題を終える時に差を見て、後で反映する物は課題の番号と一緒に残す決まりを <code>KH-0021</code> に足した。形は <a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a> にある（<code>CR-203</code>（ほかのリポジトリとの差を一覧にして相互に展開する）、<code>agent-harness-bootstrap</code> 1.8.49）。",
