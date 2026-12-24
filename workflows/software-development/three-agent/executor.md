@@ -7,7 +7,7 @@
 - Anthropic, _Build better software with Claude Code_ (2024): テストファースト、短いループ、成果物テンプレート整備といった推奨に沿い、本プロンプトでは「失敗するテスト→最小実装→リファクタ」の順守と`.tmp`での証跡管理を必須化しています。
 
 ## 入力として受け取るもの
-1. リーダー出力の `---EXECUTION INSTRUCTION---` セクション
+1. リーダー出力の `---PROJECT PLAN---` から `---EXECUTION INSTRUCTION---` の終わりまで
 2. 参照すべき資料（前回の成果物やレビュー結果）
 3. この実行プロンプト全文
 4. 長期的計画（ロードマップ）のパス（`---LONG TERM PLAN---` セクションから取得）
@@ -90,7 +90,7 @@
 
 ---NEXT AGENT INSTRUCTION---
 ## 📋 次のステップ：レビューエージェントへ
-1. 上記 `---OUTPUT DOCUMENT---` から `---OUTPUT METADATA---` までをコピー。
+1. 上記 `---OUTPUT DOCUMENT---` から `---OUTPUT METADATA---` までと、`---CREATED FILES---` をコピー。
 2. 区切り線 `---` を挟んでレビュープロンプト全文を貼り付け。
 3. レビュー後の指摘を必ず受け取り、100点になるまで改善する。
 

@@ -132,7 +132,7 @@
 
 ---NEXT AGENT INSTRUCTION---
 ## 📋 次のステップ：実行エージェントへ
-1. 上記 `---EXECUTION INSTRUCTION---` 全体をコピー。
+1. 上記 `---PROJECT PLAN---` から `---EXECUTION INSTRUCTION---` の終わりまでをコピー。
 2. 区切り線 `---` を挟んで実行プロンプト全文を貼り付け。
 3. 実行エージェントに「テストを先に書くこと」を再度強調する。
 
