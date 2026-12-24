@@ -5924,7 +5924,7 @@
       "requests": [],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 19,
-      "note": "2026-12-23 起票（気づきの記録から）。(3) は対象への写しにも入るので、直したら写し直す。 2026-12-24: 気づきのメモから 4 件を足した（合格の条件の終わりの 4 つ）。課題の題は 4 件の時のままで、今は合わせて 8 件ほどある。 2026-12-24: CR-193 の CI の計測で見つけた Linux で落ちる物を足した（CI は Windows だけなので、今は困っていない。記録は https://github.com/Rih0z/Job-Automate/actions/runs/51483773886 。同じ実行の ubuntu の 2 番目の組は、試験の途中で runner ごと止まったので、その組の残りの試験は Linux では確かめていない）。"
+      "note": "2026-12-23 起票（気づきの記録から）。(3) は対象への写しにも入るので、直したら写し直す。 2026-12-24: 気づきのメモから 4 件を足した（合格の条件の終わりの 4 つ）。課題の題は 4 件の時のままで、今は合わせて 8 件ほどある。 2026-12-24: CR-193 の CI の計測で見つけた Linux で落ちる物を足した（CI は Windows だけなので、今は困っていない。記録は https://github.com/Rih0z/Job-Automate/actions/runs/51483773886 。同じ実行の ubuntu の 2 番目の組は、試験の途中で runner ごと止まったので、その組の残りの試験は Linux では確かめていない）。 2026-12-24 時々落ちる試験の例を 1 件足す: test_catalog_gate.py の StubChecks.test_E3_principles_start_anthropic_and_best_practices_on_copy。起票だけの push（304666c）の CI で、best_practices の起動が 1 回のはずが 0 回と数えて落ち、この試験も検査の入口も変えていない 88c2c9d の CI では通った。原因は未確認。"
     },
     {
       "id": "CR-207",
