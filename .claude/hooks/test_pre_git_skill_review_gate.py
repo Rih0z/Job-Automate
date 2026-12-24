@@ -13,6 +13,10 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+from test_skill_review_narrow import MANY, hook_timeout, put_part, run_within, slow, unusable_parts  # noqa: E402
+
 HOOK = os.environ.get("SKILL_REVIEW_HOOK_PATH") or ".claude/hooks/pre-git-skill-review-gate.sh"  # プロジェクトのルートからの相対パス（実際の登録と同じ呼び方）。試験の側の上書きで写しを指せる
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 
@@ -245,6 +249,28 @@ class Hook(unittest.TestCase):
                 self.assert_deny(out)
         code, out, _ = self.run_hook("git commit -m x")  # 何もステージしていない・-a なし（git の hook が無い間は全件）
         self.assert_deny(out)
+
+    def test_many_options_do_not_use_up_the_time(self):
+        """S1（CR-191）: オプションを多く並べても、登録した timeout の中で push を止める。"""
+        self.set_gate(1)
+        env = dict(os.environ, SKILL_REVIEW_REPO_ROOT=self.root)
+        for many in MANY:
+            with self.subTest(length=len(many)):
+                payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": many + "git push"}})
+                out = run_within([BASH, HOOK], payload, hook_timeout("pre-git-skill-review-gate.sh"), env=env, cwd=REPO)
+                self.assertIsNotNone(out, slow(many))
+                self.assertIn("git push", self.assert_deny(out))
+
+    def test_value_named_commit_or_push_is_silent(self):
+        """S2（CR-191）: オプションの値が commit・push なだけの命令は止めない。"""
+        self.set_gate(1)
+        for cmd in ("git -C commit status", "git -C commit -p", "git -C push status"):
+            with self.subTest(cmd):
+                self.assertEqual(self.run_hook(cmd)[1], "")
+        for cmd, tool in (("git -C commit commit -m x", "Bash"), ("git -C commit status; git commit -m x", "Bash"),
+                          ("git -C commit status", "PowerShell")):
+            with self.subTest(cmd, tool=tool):
+                self.assert_deny(self.run_hook(cmd, tool=tool)[1])
 
     def test_H18_non_ascii_command(self):
         self.set_gate(1)
@@ -502,6 +528,7 @@ class NarrowBase(unittest.TestCase):
         p = subprocess.run([BASH, os.path.join(self.hookdir, "pre-git-skill-review-gate.sh")], input=json.dumps(payload),
                            capture_output=True, text=True, encoding="utf-8", env=env, cwd=REPO)
         self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
         return p.stdout.strip()
 
     def allow_note(self, out):
@@ -697,6 +724,25 @@ class Narrow(NarrowBase):
         shutil.copy(os.path.join(HERE, "skill_review_narrow.py"), os.path.join(self.hookdir, "skill_review_narrow.py"))
         self.set_full(1, bad=[])
         self.assertIn("skill 名が無い", self.deny_reason(self.run_hook("git commit -m 'x'")))
+
+    def test_unusable_matcher_does_not_let_commit_or_push_through(self):
+        """S5（CR-191）: 照合の部品が無い・壊れている・古い版の時も、commit・push を見落とさない。"""
+        self.stage_foo()  # 古い版は、この commit に入る skill だけを見る機能を持つので、入る skill を不合格にする
+        for name, body in unusable_parts().items():
+            put_part(self.hookdir, body)
+            if name != "古い版":  # 古い版には、送る道具の判定が残っている
+                with self.subTest(name, cmd="送る道具"):
+                    self.assertIn("送る道具の呼び出しかを評価できない",
+                                  self.deny_reason(self.run_hook("python push_own_commits.py --from 'C:/x'")))
+            for cmd, kind in (("git push", "git push"), ("git commit -m x", "git commit")):
+                with self.subTest(name, cmd=cmd):
+                    self.set_full(1, bad=["foo"])
+                    out = self.run_hook(cmd)
+                    self.assertIn(kind + " の前に", self.deny_reason(out))
+                    for hidden in ("Traceback", os.path.basename(self.tmp.name)):
+                        self.assertNotIn(hidden, out)
+                    self.set_full(0)
+                    self.assertEqual(self.run_hook(cmd), "")
 
     def test_N14b_no_head_denies(self):
         fresh = os.path.join(self.tmp.name, "fresh")

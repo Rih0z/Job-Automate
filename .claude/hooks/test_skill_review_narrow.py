@@ -1,8 +1,16 @@
 """skill_review_narrow.plain_git（許可の形の照合。純粋な関数）と、narrow の時間切れの単体の試験（CR-91・設計 2026-12-02-pretooluse-own-share.md のテスト戦略 A）。
 
+commit・push を見つける照合（find_commits・find_kinds・hit_only_in_value）の試験は CR-191。
+
 実行: python .claude/hooks/test_skill_review_narrow.py
 """
+import itertools
+import json
 import os
+import random
+import re
+import shlex
+import subprocess
 import sys
 import time
 import unittest
@@ -12,6 +20,56 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import skill_review_narrow as n  # noqa: E402
+
+
+# ---- ほかの hook の試験も使う道具（CR-191）
+def unusable_parts():
+    """hook が読む部品 skill_review_narrow.py が使えない 4 通り。{名前: 置く中身（無い時は None）}"""
+    with open(os.path.join(HERE, "skill_review_narrow.py"), encoding="utf-8") as f:
+        body = f.read()
+    return {"無い": None, "壊れている": "def (\n", "終わらせる": "raise SystemExit(3)\n",
+            "古い版": re.sub(r"def (find_\w+|hit_only_in_value)\(", r"def _removed_\1(", body)}
+
+
+def put_part(directory, body):
+    path = os.path.join(str(directory), "skill_review_narrow.py")
+    if os.path.exists(path):
+        os.remove(path)
+    if body is not None:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+
+
+def hook_timeout(name):
+    """settings.json に登録した、この hook の timeout（秒）。"""
+    with open(os.path.join(HERE, "..", "settings.json"), encoding="utf-8") as f:
+        found = [h["timeout"] for g in json.load(f)["hooks"]["PreToolUse"] for h in g["hooks"] if name in h.get("command", "")]
+    assert len(found) == 1, found
+    return found[0]
+
+
+def run_within(args, payload, seconds, **kw):
+    """args を動かした標準出力。seconds を過ぎたら、子のプロセスの木ごと止めて None。"""
+    kw.setdefault("stderr", subprocess.DEVNULL)
+    p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         start_new_session=os.name != "nt", **kw)
+    try:
+        return p.communicate(payload.encode("utf-8"), timeout=seconds)[0].decode("utf-8")
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+        else:
+            os.killpg(p.pid, 9)
+        p.communicate()
+        return None
+
+
+MANY = ("",) + tuple("git " + "-c a=b " * count + "status; " for count in (40, 10000))  # 指数の式では 40 個でも終わらない
+
+
+def slow(many):
+    """時間切れの時の文。先頭の対照（オプション 0 個）でも終わらない時は、照合の遅さと読まない。"""
+    return "timeout の中で終わらない（検査なしで通る）" if many else "オプション 0 個でも終わらない（機械の負荷。負荷の低い時に流し直す）"
 
 
 class PlainGit(unittest.TestCase):
@@ -146,6 +204,131 @@ class BadHits(unittest.TestCase):
         self.assertEqual(n.bad_hits({"foo", "bar"}, {"FOO"}), {"foo"})
         self.assertEqual(n.bad_hits({"foo"}, {"slide-x"}), set())
         self.assertEqual(n.bad_hits(set(), {"foo"}), set())
+
+
+# 公開済みの版（CR-191 の前）の式。skill レビューの hook と、台帳の hook・文書の検査の hook（鍵なし）
+_VAL = r"""(?:"[^"]*"|'[^']*'|\S+)"""
+_OPTIONS = r"(?:\s+(?:-[Cc]\s+" + _VAL + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+" + _VAL + r"|--?[\w-]+(?:=\S+)?))*"
+PUBLISHED_KINDS = re.compile(r"(?:^|[\s;&|(`\"'\\/])git(?:\.exe)?[\"']?" + _OPTIONS + r"\s+(push|commit)(?![\w-])", re.IGNORECASE)
+PUBLISHED_COMMITS = re.compile(r"(?:^|[\s;&|(`\"'])git" + _OPTIONS + r"\s+commit(?![\w-])")
+
+# 設計の「表記の表」。行の名前: (例, skill, 文書の鍵なしと台帳, 文書の鍵あり, アドレス)
+NOTATIONS = {
+    "R1 続けて": ("git commit -m x", 1, 1, 1, 1),
+    "R1 値つきのオプション": ("git -C a -c 'b c' --git-dir \"d e\" --work-tree f --namespace g commit", 1, 1, 1, 1),
+    "R1 = と値の無いオプション": ("git --git-dir=x --no-pager -p commit", 1, 1, 1, 1),
+    **{"R2 " + repr(ch): ("x" + ch + "git commit -m x", 1, 1, 1, 1) for ch in ";&|(`\"\n"},
+    "R2b 波括弧": ("{git commit -m x}", 0, 0, 1, 1),
+    "R2b 閉じ括弧": ("(x)git commit -m x", 0, 0, 1, 1),
+    "R3 パス": ("/usr/bin/git commit", 1, 0, 1, 1),
+    "R3 Windows のパス": ("C:\\b\\git.exe commit", 1, 0, 1, 1),
+    "R3 逆斜線": ("\\git commit", 1, 0, 1, 1),
+    "R4": ("git.exe commit", 1, 0, 1, 1),
+    "R5 二重": ('"git" commit', 1, 0, 1, 1),
+    "R5 単一": ("'git' commit", 1, 0, 1, 1),
+    "R6 git": ("GIT commit", 1, 0, 1, 1),
+    "R6 命令の語": ("git COMMIT", 1, 0, 1, 1),
+    "R7 単一": ("git 'commit'", 0, 0, 1, 1),
+    "R7 二重": ('git "commit"', 0, 0, 1, 1),
+    "R8": ("git \\\ncommit -m x", 0, 0, 1, 1),
+    "R9 途中で始まる": ('git -c user.name="A B" commit', 0, 0, 1, 1),
+    "R9 = の後ろ": ('git --git-dir="C:/a b/.git" commit', 0, 0, 1, 1),
+    "R9 途中で終わる": ('git -C "C:/a b"/c commit', 0, 0, 1, 1),
+    "R10": ("git -C /c/a\\ b commit", 0, 0, 1, 1),
+    **{"R11 " + s: (s + " commit", 0, 0, 1, 1) for s in ('g"i"t', "g'i't", "g\\it", "g^it", "g`i`t")},
+    "R12": ("git --config-env a=B commit", 0, 0, 1, 1),
+    "R12b": ("git 2>/dev/null commit -m x", 0, 0, 1, 1),
+    "R13": ("git -C 'a\nb' commit", 1, 1, 0, 1),
+    "R14": ("git `\ncommit -m x", 0, 0, 0, 1),
+}
+
+
+class Finders(unittest.TestCase):
+    """find_commits・find_kinds（CR-191 の設計 5.1 の F）。"""
+
+    def test_finders_match_the_published_patterns(self):  # F1
+        words = ["git", "commit", "-C", "-c", "a=b", '"a b"', "'a b'", '"a"/b', "x/'a b'", "--no-pager", "-p", "--git-dir",
+                 "--git-dir=x", "--work-tree", "--namespace", "status", ";", "(git", '"git', '"', "'", "commit-tree", "commit;", "--",
+                 "-C=x", "\n", "-Cx", "\\", "git -C", "git -c", "push", "PUSH", "GIT", "git.exe", '"git"', "/git", "--GIT-DIR",
+                 '"a b"/c', "|", "&", "`"]
+        rnd, hits = random.Random(191), [0, 0]
+        for _ in range(50000):
+            text = "".join(rnd.choice(words) + rnd.choice((" ", " ", " ", "  ", "\t", "")) for _ in range(rnd.randint(2, 9)))
+            commits = [m.span() for m in PUBLISHED_COMMITS.finditer(text)]
+            kinds = [m.group(1).lower() for m in PUBLISHED_KINDS.finditer(text)]
+            hits[0] += bool(commits)
+            hits[1] += bool(kinds)
+            self.assertEqual(n.find_commits(text), commits, repr(text))
+            self.assertEqual(n.find_kinds(text), kinds, repr(text))
+        self.assertGreater(min(hits), 1000)
+
+    def test_each_listed_notation(self):  # F2
+        from commit_identity import is_target, mentions_commit
+        for name, (cmd, *want) in NOTATIONS.items():
+            with self.subTest(name):
+                self.assertEqual([bool(f(cmd)) for f in (n.find_kinds, n.find_commits, is_target, mentions_commit)],
+                                 [bool(w) for w in want])
+                push = re.sub("commit", "push", cmd, flags=re.IGNORECASE)
+                self.assertEqual(n.find_kinds(push), ["push"] if want[0] else [])
+
+    def test_many_options_are_read_in_linear_time(self):  # F3
+        code = ("import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); import skill_review_narrow as n\n"
+                "for pad in ('-c a=b ', '-c -c ', '-c \"a\" ', '-C \"a\"b ', '-c \"x ', '-c \\\\\"\" '):\n"
+                "    for end in ('commit', 'status'):\n"
+                "        text = 'git ' + pad * 20000 + end\n"
+                "        print(n.find_commits(text) == ([(0, len(text))] if end == 'commit' else []),\n"
+                "              n.find_kinds(text) == (['commit'] if end == 'commit' else []))\n")
+        out = run_within([sys.executable, "-S", "-c", code, HERE], "", 60, stderr=subprocess.STDOUT)
+        self.assertIsNotNone(out, "60 秒で終わらない")
+        self.assertEqual(out.split(), ["True"] * 24)
+
+
+def names_commit_or_push(text):
+    return re.search(r"(?<![\w-])(commit|push)(?![\w-])", text)
+
+
+class OnlyInValue(unittest.TestCase):
+    """hit_only_in_value（CR-191 の設計 5.1 の V）。"""
+
+    def test_value_named_like_the_subcommand_is_not_a_hit(self):  # V1
+        for cmd in ("git -C commit status", "git -C commit -p", "git -C commit", "git -C commit -p status", "git -C push status -s",
+                    "git -C 'commit' status", "\"git\" -C commit 'status'", "git --git-dir commit --work-tree commit status",
+                    "git --git-dir=commit status"):
+            with self.subTest(cmd):
+                self.assertTrue(names_commit_or_push(cmd))
+                self.assertIs(n.hit_only_in_value(cmd, names_commit_or_push), True)
+
+    def test_real_commits_and_unknown_forms_stay_hits(self):  # V2
+        for cmd in ("git -C commit commit -m x", "git commit -m x", "git -C '' commit", "git -C status commit", "git -C commit push",
+                    "git -C commit ci", "git -c alias.s=commit -C commit s", "git -C commit -c a.b=c status",
+                    "git -C commit --exec-path=x status", "git -C commit log", "git -C commit status; git commit -m x",
+                    "git -C commit status && git push", "git -C commit status\ngit commit -m x", "git -C commit $x", 'git -C commit "$x"',
+                    "git -C commit 'status", "cd x && git -C commit status", "A=b git -C commit status", "git -C commit status commit",
+                    "git -C", "git -C commit -C", ""):
+            with self.subTest(cmd):
+                self.assertIs(n.hit_only_in_value(cmd, names_commit_or_push), False)
+
+    def test_exempted_commands_never_commit(self):  # V3
+        words = ("git", "-C", "commit", "push", "status", "-p", "--git-dir", "--git-dir=commit", "-c", "alias.s=commit", "s", "''", ";")
+        exempted = 0
+        for size in range(1, 6):
+            for combo in itertools.product(words, repeat=size):
+                cmd = " ".join(combo)
+                if not n.hit_only_in_value(cmd, names_commit_or_push):
+                    continue
+                exempted += 1
+                args = iter(shlex.split(cmd))
+                self.assertEqual(next(args), "git", cmd)
+                self.assertNotIn(";", combo, cmd)
+                sub = None
+                for a in args:  # git の文法: 値をとるオプションは次の語を必ず食べる
+                    if a in ("-C", "-c", "--git-dir"):
+                        next(args)
+                    elif not a.startswith("-"):
+                        sub = a
+                        break
+                self.assertIn(sub, (None, "status"), cmd)
+        self.assertGreater(exempted, 0)
 
 
 if __name__ == "__main__":

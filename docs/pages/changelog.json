@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-24</strong>: <code>commit</code> の前の検査が、コマンドから <code>git</code> の <code>commit</code> を見つける照合を直した。skill の審査の検査と、実装と説明の文書の対応表（<code>.claude/doc-coverage.json</code>）を使わないリポジトリでの文書の検査は、オプションを多く並べると時間切れになり、検査なしで通っていた。これを無くした。4 つの検査が、<code>git -C commit status</code> のように、場所の値だけが <code>commit</code> で命令が <code>status</code> か無しの物を止めるのもやめた。照合の当たり方が直す前と同じことを 100 万個の文字列で、新しく通す物の命令がどれも <code>status</code> か無しであることを約 40 万個の並びで確かめた。説明は <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a> にある（<code>CR-191</code>（commit を見つける照合の遅さと読み違いを直す）、<code>agent-harness-bootstrap</code> 1.8.51）。",
             "<strong>12-24</strong>: 利用者と話すエージェントを、依頼の受け付け・棚卸し・優先順位付け・振り分け・進み具合の確認に集中させ、課題の実装は独立したエージェントに 1 件ずつ任せる形にした。1 件終えるごとに、長期計画と引継ぎ資料を直してから次を渡す。順位表の担当も、全部の課題の本文と照らして直した（<code>CR-185</code>（重ならない課題を独立したエージェントに任せる））",
             "<strong>12-24</strong>: 試験の作り方・ネットワークの通信・分散したソフトウェアのベストプラクティスを、出典つきの一覧 3 つ（47 項目）に集めた。作業の場面から当てる項目を選ぶ表が付いていて、<code>single-session-tdd</code>・<code>test-first-development</code>・<code>review-gate</code> が引く。データベースや <code>API</code> を一律に代役にする決まりは、本物で足りる所は本物を使う決まりに直した（<code>CR-211</code>（試験・通信・分散の一覧を足し、場面から選べるようにする））。",
             "<strong>12-24</strong>: 公式原則のカタログの名前の近くに、原則の件数を固定して書いた行を違反にする検査を <code>.claude/skills/_shared/scripts/check_compliance_status.py</code> に足した。原則が増えると文章の件数が古くなるため。日付つきの記録は見ない（<code>CR-46</code>（公式原則の件数を文章に書いた行を機械で止める））。",

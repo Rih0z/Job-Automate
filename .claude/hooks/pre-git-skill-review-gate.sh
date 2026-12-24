@@ -4,7 +4,7 @@
 # 規則の本体: AGENTS.md「YOU MUST: skill の作成・変更は review-skill を通す」。CR-91。
 # commit と push の検査は、git の hook が有効でない間（基本の状態。git の hook〈.githooks〉は KH-0019 で基本的に使わない）、この hook が全件で行う。この hook は:
 #   - git の hook が有効（skill_review_gate.py --githooks-status が 0）なら何もしない。
-#   - 有効でない・判定できない（1・3・時間切れ・python が無い）間は、commit・push を含むコマンドをすべて全件で検査する
+#   - 有効でない・判定できない（1・3・時間切れ・python が無い）間は、下の「見つける書き方」の commit・push を含むコマンドをすべて全件で検査する
 #     （skill_review_gate.py --all --strict）。0 なら無音。
 #   - 全件が 1 の時だけ、担当分の判定をする（CR-91 (c)。本体は同じディレクトリの skill_review_narrow.py、gate は呼ばない）:
 #     Bash のツールの単独の `git commit -m '…'`（git add は別のコマンド）か今の branch の単独の `git push` で、その commit・push に
@@ -14,13 +14,22 @@
 #     --from の作業ツリーで全件を検査し、担当分は --sha の commit（無ければ origin に無い commit の全部）で決める。--from が別の repo なら
 #     対象外。単独の呼び出しで --from が絶対パスの形でなければ、場所が決まらないので止めて、その形を案内する。
 # 判定は 2 段。まずシェルで「git・push/commit の語を含むか」を大文字小文字を区別せずに見て（python を起動しない）、含む時だけ python で
-#   正確に判定する（git・git.exe、引用符やパスで囲んだ git も拾う）。
+#   正確に判定する（照合は skill_review_narrow.py の find_kinds。部品が使えない時は、commit・push とみなして検査する）。
+# 見つける書き方（大文字と小文字は区別しない）: git と push・commit が空白でつながる物。間に、-C・-c・--git-dir・--work-tree・--namespace と
+#   値（引用符なし・'…'・"…"）、= の付いたオプション、値の無いオプションが並んでよい。git は git.exe・"git"・'git'・パスや \ の後ろでもよく、
+#   前に ; & | ( ` 引用符 改行 があってよい。値の中に改行があってもよい。
+#   Bash のツールの git -C commit status のように、オプションの値だけが commit・push で、命令が status か無しの単独のコマンドは対象にしない。
 # 止める時は {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}} を出す。
 # 評価できない時（python が無い・gate が exit 0/1 以外・時間切れ・入力が壊れている）は止めず、systemMessage で通知して通す
 #   （git の hook の側は、評価できない時も止める）。例外: 送る道具の --from の場所を決められない時（時間切れ・git の失敗を含む）は止める。
 # 既知の限界（コマンド文字列の照合なので、次は見ない／広めに止める）:
 #   - 引用符・バッククォートの中の `git push` も対象にする（gate が失敗している間は `grep "git push" README.md` も止まる）。
-#   - 見ない: git の別名（alias）・変数で組み立てたコマンド・スクリプトの中の commit・push。
+#   - 見ない: 上に無い言い換えの全部。例: 引用符の付いた命令の語（git 'push'）、引用符などで割った語、引用符の中に空白があり外にも続きのある値
+#     （-c user.name="A B"、-C "C:/a b"/c）、空白を \ で逃がした値、git と命令の語の間の行の継続（\ や PowerShell の ` と改行）とリダイレクト、
+#     --config-env のような上の 5 つのほかの値つきオプション、{git … や )git …、変数や展開・文字コードで組み立てた語、-c alias.x=… で作った別名。
+#   - コマンドの文字列に出ない物も見ない: スクリプトの中身・git の設定にある別名・git の設定で起動するプログラムの中の commit・push、
+#     merge・revert・cherry-pick・rebase・am・pull が作る commit。
+#   - 部品 skill_review_narrow.py が使えない間は、入力に git と commit か push の文字列がある、読むだけのコマンドも検査の対象になる。
 #   - 担当分の判定: hook とコマンドの実行の間・全件の検査の後に、別の session が同じ skill を編集・stage すると、判定した内容と
 #     commit・push される内容がずれる（同じ skill を 2 つの session が同時に編集しない前提。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md）。
 #   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。送る道具の時は、--from の作業ツリー。
@@ -93,14 +102,6 @@ command = tool_input.get("command") if isinstance(tool_input, dict) else None
 if not isinstance(command, str) or not command.strip():
     silent()
 
-VAL = r"""(?:"[^"]*"|'[^']*'|\S+)"""
-GIT = re.compile(
-    r"(?:^|[\s;&|(`\"'\\/])git(?:\.exe)?[\"']?"
-    r"((?:\s+(?:-[Cc]\s+" + VAL + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+" + VAL + r"|--?[\w-]+(?:=\S+)?))*)"
-    r"\s+(push|commit)(?![\w-])", re.IGNORECASE)
-matches = list(GIT.finditer(command))
-
-
 def deny(reason):
     emit({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
@@ -115,16 +116,23 @@ def load_narrow():
     return skill_review_narrow
 
 
+try:
+    narrow = load_narrow()
+    kinds = narrow.find_kinds(command)
+    if ev["tool_name"] == "Bash" and narrow.hit_only_in_value(command, narrow.find_kinds):
+        kinds = []
+except (Exception, SystemExit):  # 部品が無い・壊れている・古い時は、commit か push とみなして検査する（見逃さない）
+    kinds = ["push" if "push" in command.lower() else "commit"]
+
 tool = False  # 送る道具の呼び出しか（CR-173）
 if "push_own_commits" in command.lower():
     try:
         tool = load_narrow().tool_called(command)
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         deny(PFX + "送る道具の呼び出しかを評価できない（%s）" % type(e).__name__)
-if not matches and not tool:
+if not kinds and not tool:
     silent()
-push_match = next((x for x in matches if x.group(2).lower() == "push"), None)
-kind = "push" if push_match or tool else "commit"
+kind = "push" if "push" in kinds or tool else "commit"
 
 try:
     timeout_total = float(os.environ.get("SKILL_REVIEW_TIMEOUT_SEC") or 20)
@@ -193,10 +201,9 @@ else:
         skill_review_narrow = load_narrow()
         if tool:
             decision, extra = skill_review_narrow.narrow_tool(str(root), shas, bad, deadline)
-        else:  # 正規表現が見つけた種類の並びを渡し、plain_git の種類との照合は narrow が行う（案内の文の正本も narrow の GUIDE）
-            decision, extra = skill_review_narrow.narrow(ev, str(root), bad, deadline,
-                                                         regex_kinds=[x.group(2).lower() for x in matches])
-    except Exception as e:  # 読み込めない時も deny（今と同じ結果）
+        else:  # 照合が見つけた種類の並びを渡し、plain_git の種類との照合は narrow が行う（案内の文の正本も narrow の GUIDE）
+            decision, extra = skill_review_narrow.narrow(ev, str(root), bad, deadline, regex_kinds=kinds)
+    except (Exception, SystemExit) as e:  # 読み込めない時も deny（今と同じ結果）
         decision, extra = "deny", "担当分の判定は評価不能（%s）" % type(e).__name__
 if decision == "allow":
     emit({"systemMessage": PFX + extra})

@@ -50,6 +50,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-24 (1.8.51): `pre-git-ledger-gate.sh` が、commit の命令を見つける照合を隣の `skill_review_narrow.py` から読むようになった（CR-191）。hooks-reference.md・step8-step9-output-and-verify.md・由来台帳の 4 要素（issue-tracker・knowhow-ledger・doc-hygiene・commit-identity-gate）に、この部品も同じ版で写すことを足した。移植済みの対象で hook を写し直す時は、部品と一緒に写す（`commit_identity.py` か鍵 `coverage_config` のある文書の検査の hook だけを新しくすると、commit が全部止まる）。作者のアドレスの検査の試験は `test_skill_review_narrow.py` も読み込むので、試験を写す時はこれも写す。SKILL.md の参照ファイルの表に、試験の script の行を足した
 - 2026-12-24 (1.8.50): 由来台帳の要素 `skill-review-gate`・`skill-single-session-tdd` の files に、登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（`test-design`・`network-communication`・`distributed-systems`）を、`skill-test-first-development` の files に `test-design` を足した（CR-211）。この 3 要素のどれかを選択済みの移植先は、カタログを写すまで `provenance-check.sh --target` が不足を報告するので、skill と一緒に写す
 - 2026-12-24 (1.8.49): 要素 local-propagation に、対象との今の中身の差を両方の向きで出す `local_diff.py` と試験を足した（CR-203）。provenance.json の summary・applies_to・files・note・history、hooks-reference.md、step8-step9-output-and-verify.md を合わせ、target_contract の when_selected に `local_diff.py` の実在と `.gitignore` の `.claude/local-diff.json` を足した。この要素を選択済みの移植先は、2 file と .gitignore の行を足すまで `provenance-check.sh --target` が不足を報告する。
 - 2026-12-24 (1.8.48): 由来台帳に要素 `skill-parallel-push-queue`（author-preference。並行する session の push を 1 本の経路で送る skill）を足した（CR-173。4e6de94 で足した skill が台帳に無く、provenance-check が C6 で FAIL していた）。既に選択記録を持つ移植先は、全要素の網羅の検査（C11）で新しい要素の採否が要るので、selection-flow.md の再同期で記録し直す

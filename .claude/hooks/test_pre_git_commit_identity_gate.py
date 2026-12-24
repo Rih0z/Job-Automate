@@ -406,6 +406,26 @@ class TestGate(unittest.TestCase):
         self.config.unlink()
         self.silent(self.run_hook("echo commit; git status", r))
 
+    def test_value_named_commit_is_silent(self):
+        """I1（CR-191）: オプションの値が commit なだけの命令は止めない。命令の語を決められない物は止める"""
+        r = self.repo("r", CORP)
+        for cmd in ("git -C commit status", "git -C commit -p"):
+            with self.subTest(cmd):
+                self.silent(self.run_hook(cmd, r))
+        self.stopped(self.run_hook("git -C commit commit -m x", r), "見る場所を決められない")
+        self.stopped(self.run_hook("git -C commit -c a.b=c status", r), "単独")
+
+    def test_unusable_matcher_is_stopped(self):
+        """I2（CR-191）: 照合の部品が使えない時は、古い版で関数が足りない時も、止める"""
+        from test_skill_review_narrow import put_part, unusable_parts
+        r = self.repo("r", ME)
+        for name in (ENTRY, "commit_identity.py"):
+            shutil.copy(HOOKS / name, self.top / name)
+        for name, body in unusable_parts().items():
+            put_part(self.top, body)
+            with self.subTest(name):
+                self.stopped(self.run_hook(OK, r, hook=self.top / ENTRY), "書き方の部品（skill_review_narrow.py）を読めない")
+
     def test_t18_other_tools_and_non_string_are_silent(self):
         """ほかのツールと、文字列でない command は何も出さずに通す"""
         r = self.repo("r", CORP)

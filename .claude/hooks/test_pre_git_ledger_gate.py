@@ -2,16 +2,16 @@
 
 一時ディレクトリに git repo・.claude/issue-tracker.json・.claude/knowhow.json を作り、PreToolUse の入力 JSON を
 stdin で hook に渡す。script（issue_tracker.py・knowhow_check.py）はこのリポジトリの実物を使う。
-対応: 計画 2026-11-11-issue-handoff-knowhow-redesign.md r3 の J3。長期計画の検査（L01〜L17、J3m・J3n）は CR-187 の段 B の B4。
+対応: 計画 2026-11-11-issue-handoff-knowhow-redesign.md r3 の J3。長期計画の検査（L01〜L17、J3m）は CR-187 の段 B の B4。commit を見つける照合の
+一致は test_skill_review_narrow.py（CR-191）。
 実行: python .claude/hooks/test_pre_git_ledger_gate.py
 """
 import importlib.util
 import json
 import os
-import random
-import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +19,10 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 HOOK = HERE / "pre-git-ledger-gate.sh"
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+from test_skill_review_narrow import put_part, unusable_parts  # noqa: E402
+
 GIT = shutil.which("git")
 
 
@@ -133,32 +137,13 @@ class TestLedgerGate(unittest.TestCase):
         cases = {"git --no-pager commit": True, "git -p commit -m x": True, "git --git-dir=.git commit": True,
                  "git --git-dir .git --work-tree . commit": True, "git --namespace 'a b' commit": True,
                  "git -C '.' -c a=b --no-pager commit": True, 'cd . && git  -C "."/x commit': True, "(git commit)": True,
-                 # オプションの値が commit の命令は、commit でないのに止まる（公開済みの版と同じ。hook の既知の限界）
-                 "git -C commit status": True, "git -C commit -p": True, "git -C -C a=b commit": True,
+                 # オプションの値が commit なだけの命令は止めない（CR-191）。命令の語を決められない物は、今までどおり止める
+                 "git -C commit status": False, "git -C commit -p": False, "git -C -C a=b commit": True,
                  "git -c a=b commit-tree x": False, "git log commit": False}
         for cmd, read in cases.items():
             with self.subTest(case=cmd):
                 rc, out, err = self.run_hook(cmd)
                 self.assertTrue(self.denied(out) if read else out is None, (out, err))
-
-    def test_J3n_matches_the_published_pattern(self):
-        """commit を見つける照合は、CR-187 の前の 1 本の式（個数の指数で遅い）と、同じ所に同じ範囲で当たる。"""
-        val = r"""(?:"[^"]*"|'[^']*'|\S+)"""
-        before = re.compile(r"(?:^|[\s;&|(`\"'])git(?:\s+(?:-[Cc]\s+" + val + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+"
-                            + val + r"|--?[\w-]+(?:=\S+)?))*\s+commit(?![\w-])")
-        part = re.search(r"(?ms)^VAL = .*?(?=^if not )", HOOK.read_text(encoding="utf-8")).group(0)
-        ns = {"re": re}
-        exec(part, ns)
-        words = ["git", "commit", "-C", "-c", "a=b", '"a b"', "'a b'", '"a"/b', "x/'a b'", "--no-pager", "-p", "--git-dir",
-                 "--git-dir=x", "--work-tree", "--namespace", "status", ";", "(git", '"git', '"', "'", "commit-tree", "commit;", "--",
-                 "-C=x", "\n", "-Cx", "\\", "git -C", "git -c"]
-        rnd, hits = random.Random(187), 0
-        for _ in range(30000):
-            text = "".join(rnd.choice(words) + rnd.choice((" ", " ", " ", "  ", "\t", "")) for _ in range(rnd.randint(2, 9)))
-            want = [m.group(0) for m in before.finditer(text)]
-            hits += bool(want)
-            self.assertEqual(list(ns["find_commits"](text)), want, repr(text))
-        self.assertGreater(hits, 1000)
 
     def test_J3e_broken_ledger_is_denied(self):
         (self.root / ".claude" / "knowhow.json").write_text("{broken", encoding="utf-8")
@@ -346,6 +331,7 @@ class TestPlanGate(unittest.TestCase):
         (base / "hooks").mkdir(parents=True)
         self.hook = base / "hooks" / HOOK.name
         shutil.copy(HOOK, self.hook)
+        shutil.copy(HERE / "skill_review_narrow.py", self.hook.parent)
         for rel, text in (("issue-lifecycle-tracking/scripts/issue_tracker.py", ""),
                           ("agent-harness-bootstrap/scripts/knowhow_check.py", ""), ("_shared/scripts/file_issue.py", body)):
             if text is not None:
@@ -398,9 +384,24 @@ class TestPlanGate(unittest.TestCase):
             with self.subTest(case=name):
                 self.assert_denied(self.run_hook(f"git {pad * n}status; git commit -m x"), "P1")
 
-    def test_L17_value_named_commit_is_read_as_cwd(self):
+    def test_L17_value_named_commit_is_not_a_commit(self):
         self.break_plan()
-        self.assert_denied(self.run_hook("git -C commit status"), "P1")
+        self.assertIsNone(self.run_hook("git -C commit status"))
+        self.assert_notified(self.run_hook("git -C commit commit -m x"))  # commit という木が無いので、木を決められない
+
+    def test_J3o_unusable_matcher_still_checks(self):
+        """照合の部品が使えない時も検査し、別の命令の -C で長期計画の検査を飛ばさない。"""
+        self.break_plan()
+        other = self.other_repo()
+        for name, body in unusable_parts().items():
+            self.copy_hook("import sys\nprint('SUMMARY violations=1 reports=0')\nsys.exit(1)\n")
+            put_part(self.hook.parent, body)
+            for cmd in ("git commit -m x", f"git -C '{other.as_posix()}' log && git commit -m x"):
+                with self.subTest(name, cmd=cmd):
+                    out = self.run_hook(cmd)
+                    self.assert_denied(out)
+                    for hidden in ("Traceback", self.top.name):
+                        self.assertNotIn(hidden, json.dumps(out))
 
     def test_L06_dash_C_to_the_main_tree_checks(self):
         self.break_plan()

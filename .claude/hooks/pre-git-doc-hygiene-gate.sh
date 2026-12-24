@@ -7,6 +7,8 @@
 #
 # 鍵がある時（.git が壊れていて決められない時も）:
 #   - 対象は、Bash か PowerShell のツールのコマンドで、1 行の中に語 git、その後ろに語 commit がある物（引用符などを外した写しでも見る）。
+#     大文字・git.exe・引用符やパスや \ の付いた git・間のどのオプションとリダイレクト・引用符で割った語・\ と改行の継続も、これで見つけて止める。
+#     git -C commit status のように、オプションの値だけが commit で、命令が status か無しの、Bash の単独のコマンドは対象にしない。
 #   - Bash のツールで単独で打った `git commit -m '…'`（-q と -m だけ。別の木は `git -C '<完全パス>' commit -m '…'`）だけを検査して通し、
 #     ほかの対象（-a・--amend・path の指定・つないだ書き方・PowerShell など）は検査せずに止める。形の判定は skill_review_narrow.py と同じ物を使う。
 #   - 検査するのは commit する木（-C か cwd）の index。この repo の別の worktree はその木を見る。別の repo は通す。
@@ -16,17 +18,30 @@
 #     ファイルの leftover・unlisted は知らせるだけ。棚卸しは作業ツリーを読むので、他の session が site.json を書きかけにした時や、
 #     links・lead の指すファイルを作業ツリーで消した時に、docs/ を変える自分の commit が止まることがある。棚卸しが評価できない時は知らせて通す。
 #   範囲の外（事故を防ぐもので、意図した回避は防がない）: (1) 1 行の中に語 git・語 commit の順で字のまま並ばない物（変数・glob・別名・
-#     スクリプトの中・文字コードの引用・`echo commit | xargs git`・複数行に分けた引数の配列など）と、git merge・revert・cherry-pick・rebase・am・pull。
+#     スクリプトの中・文字コードの引用・`echo commit | xargs git`・複数行に分けた引数の配列・値の中の改行・PowerShell の ` と改行の継続・
+#     git の設定で起動するプログラムの中など）と、git merge・revert・cherry-pick・rebase・am・pull。
 #     (2) 人の端末と Codex。(3) この判定から commit までの間に別の session が index を変えること。(4) Bash のツールの環境だけに入った
 #     GIT_INDEX_FILE・GIT_DIR・GIT_WORK_TREE。受け持ちは、課題を終えた時と引継ぎの前の `doc_hygiene.py check --all`（H-1〜H-5c と、鍵が無いのに
 #     表がある時の H-5e。範囲を狭める変更・実装だけを直した変更（H-6）・棚卸しには受け持ちが無い）。この sh と build_portal.py は作業ツリーの版で動く。
 #     文字列に git と commit が並ぶだけの読むコマンド（`rg "git commit"` など）も止まるので、Grep・Read・Write のツールを使う。
 #
 # 鍵が無い時（評価できない時は知らせて通す。--staged と --all の検査は、設定も作業ツリーでなく index の版を読む）:
-#   - Bash ツール以外、git commit を含まないコマンドでは何もしない。commit のコマンドからモードを選ぶ: -a・--all は --worktree、
+#   - Bash ツール以外、git commit を含まないコマンドでは何もしない。見つける書き方（照合は隣の skill_review_narrow.py の find_commits。大文字と
+#     小文字を区別する）: git と commit が空白でつながる物。間に、-C・-c・--git-dir・--work-tree・--namespace と値（引用符なし・'…'・"…"）、
+#     = の付いたオプション、値の無いオプションが並んでよい。git の前に ; & | ( ` 引用符 改行 があってよく、値の中に改行があってもよい。
+#     git -C commit status のように、オプションの値だけが commit で、命令が status か無しの単独のコマンドは対象にしない。
+#   - 照合の部品が使えない時は、commit とみなし、--staged と --worktree の両方を見て知らせる（--amend の文字列があれば、基準は HEAD^）。
+#     その間の限界: 入力に git と commit の文字列がある、読むだけのコマンドも見る。docs/ の変更が stage にだけある時は棚卸しをしない。
+#     文に --amend とあるだけの commit では、HEAD で足した file を消す時の古い参照を見つけない。
+#   - commit のコマンドからモードを選ぶ: -a・--all は --worktree、
 #     path の指定・-o・-i は --staged（知らせる）、それ以外は --staged。--amend は差分の基準を HEAD^ にする。読めないコマンドは --staged にして知らせる。
 #   - doc_hygiene.py check が exit 1 なら止める。docs の棚卸しも同じ。評価できない時は止めず、systemMessage で知らせて通す。
 #   - 限界: 同じ Bash の呼び出しの中で git rm・git add をしてから commit すると、hook の時点では変更が無く見逃す。`git -C <別の repo> commit` でも ROOT を検査する。
+#     上に無い言い換えは全部見ない。例: git.exe・"git"・パスや \ の付いた git・大文字、引用符の付いた命令の語（git 'commit'）、引用符などで割った語、
+#     引用符の中に空白があり外にも続きのある値（-c user.name="A B"、-C "C:/a b"/c）、空白を \ で逃がした値、git と commit の間の行の継続と
+#     リダイレクト、--config-env のような上の 5 つのほかの値つきオプション、{git … や )git …、変数や展開・文字コードで組み立てた語、
+#     -c alias.x=… で作った別名。コマンドの文字列に出ない物（スクリプトの中身・git の設定にある別名・git の設定で起動するプログラムの中の
+#     commit）と、merge・revert・cherry-pick・rebase・am・pull が作る commit も見ない。
 # doc-audience.json が作業ツリー・index・HEAD のどこにも無い repo では何もしない。
 # 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TODAY（inventory の日付）、DOC_HYGIENE_TIMEOUT_SEC（検査 1 つを待つ秒数。既定 20）、
 #   DOC_HYGIENE_DEADLINE_SEC（鍵がある時の全体の期限。既定 45。settings.json の timeout 60 より短くする）、DOC_HYGIENE_INVENTORY（inventory の代わり）、
@@ -96,7 +111,7 @@ export PYTHONUTF8=1
 IFS= read -r -d '' PYSCRIPT <<'PY'
 import datetime, json, os, posixpath, re, shlex, shutil, signal, subprocess, sys, tempfile, time, unicodedata
 T0 = time.monotonic()
-root, checker, inventory, keyed, total, used = sys.argv[1:7]
+root, checker, inventory, keyed, total, used, here = sys.argv[1:8]
 sys.dont_write_bytecode = True
 if os.environ.get("DOC_HYGIENE_TEST_GATE_CRASH"):
     sys.exit(7)  # 試験用: 異常終了を模す
@@ -230,7 +245,10 @@ def keyed_main(ev):
 
     td = tempfile.mkdtemp(prefix="doc-hygiene-")
     try:
-        where = commit_place(cmd, load_narrow(script(".claude/hooks/skill_review_narrow.py", [root], td)))
+        narrow = load_narrow(script(".claude/hooks/skill_review_narrow.py", [root], td))
+        if narrow.hit_only_in_value(cmd, is_target):
+            sys.exit(0)
+        where = commit_place(cmd, narrow)
         tree = find_tree(where, ev.get("cwd"), git)
         if tree is None:
             sys.exit(0)  # 別の repo
@@ -270,7 +288,7 @@ def load_narrow(path):
         spec = importlib.util.spec_from_file_location("skill_review_narrow", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mod._words, mod.plain_git
+        mod._words, mod.plain_git, mod.hit_only_in_value
         return mod
     except (Exception, SystemExit):
         stop("検査の script を読めない（skill_review_narrow.py）")
@@ -399,12 +417,13 @@ if not isinstance(cmd, str):
 
 
 # ---------------------------------------------------------------- 鍵が無い時（今までどおり）
-VAL = r"""(?:"[^"]*"|'[^']*'|\S+)"""
-GIT = re.compile(r"(?:^|[\s;&|(`\"'])git"
-                 r"(?:\s+(?:-[Cc]\s+" + VAL + r"|-c\s+\S+|--(?:git-dir|work-tree|namespace)\s+" + VAL + r"|--?[\w-]+(?:=\S+)?))*"
-                 r"\s+commit(?![\w-])")
-m = GIT.search(cmd)
-if not m:
+sys.path.insert(0, here)
+try:
+    import skill_review_narrow as narrow
+    commits = [] if narrow.hit_only_in_value(cmd, narrow.find_commits) else narrow.find_commits(cmd)
+except (Exception, SystemExit):  # 部品が無い・壊れている・古い時は、commit とみなして検査する（見逃さない）
+    commits = None
+if commits == []:
     sys.exit(0)
 
 VALUE_LONG = {"--message", "--file", "--author", "--date", "--trailer", "--reuse-message", "--reedit-message",
@@ -499,7 +518,11 @@ def choose(rest):
     return ("worktree" if all_ else "staged"), amend, None
 
 
-mode, amend, notice = choose(cmd[m.end():])
+if commits is None:  # コマンドを読めないので、どのモードの変更も見る
+    modes, amend, notice = ("staged", "worktree"), "--amend" in cmd, MSG_UNPARSED
+else:
+    mode, amend, notice = choose(cmd[commits[0][1]:])
+    modes = (mode,)
 denies, notes = [], []
 
 
@@ -524,25 +547,27 @@ def git_ok(*a):
 
 
 base = "HEAD^" if amend else "HEAD"
-args = [sys.executable, checker, "check", "--" + mode, "--root", root]
-if amend:
-    args += ["--base", base]  # HEAD^ が無い（root の commit の amend）時は、検査の側が空の木にする
 if git_ok("rev-parse", "--verify", "-q", base + "^{commit}")[0] != 0:
     base = None
-try:
-    p = run(args, root)
-    found = [l for l in p.stdout.splitlines() if l.startswith("VIOLATION ")]
-    if p.returncode == 1 and found:
-        denies += found
-    elif p.returncode == 1:
-        notes.append("doc_hygiene.py が違反の行を出さずに終了コード 1 で終わったので評価できない")
-    elif p.returncode != 0:
-        notes.append(f"doc_hygiene.py が終了コード {p.returncode} で終わったので評価できない")
-except Exception as ex:
-    notes.append(f"doc_hygiene.py を評価できない（{type(ex).__name__}）")
+for mode in modes:
+    args = [sys.executable, checker, "check", "--" + mode, "--root", root]
+    if amend:
+        args += ["--base", "HEAD^"]  # HEAD^ が無い（root の commit の amend）時は、検査の側が空の木にする
+    try:
+        p = run(args, root)
+        found = [l for l in p.stdout.splitlines() if l.startswith("VIOLATION ")]
+        if p.returncode == 1 and found:
+            denies += found
+            break  # 2 つとも回すと、settings.json の timeout を超えて、見つけた違反を出せないことがある
+        elif p.returncode == 1:
+            notes.append("doc_hygiene.py が違反の行を出さずに終了コード 1 で終わったので評価できない")
+        elif p.returncode != 0:
+            notes.append(f"doc_hygiene.py が終了コード {p.returncode} で終わったので評価できない")
+    except Exception as ex:
+        notes.append(f"doc_hygiene.py を評価できない（{type(ex).__name__}）")
 
 site = os.path.join(root, "docs", "site.json")
-if os.path.isfile(site):
+if os.path.isfile(site) and not (denies and commits is None):
     dargs = ["diff", "--name-only", "-z"] + (["--cached"] if mode == "staged" else []) + \
         [base or "4b825dc642cb6eb9a060e54bf8d69288fbee4904"]
     rc, out = git_ok(*dargs)
@@ -565,7 +590,7 @@ if os.path.isfile(site):
 
 emit(denies, notes, notice)
 PY
-OUT="$("$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$CHECKER" "$INVENTORY" "$KEYED" "$DEADLINE" "$SECONDS" <<<"$INPUT")"
+OUT="$("$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$CHECKER" "$INVENTORY" "$KEYED" "$DEADLINE" "$SECONDS" "$HERE" <<<"$INPUT")"
 rc=$?
 if [[ $rc -ne 0 ]] || [[ -n "$OUT" && "$OUT" != "{"* ]]; then
   if [[ -n "$KEYED" ]]; then

@@ -980,7 +980,7 @@
       "soft_depends_on": [
         "issue-lifecycle"
       ],
-      "note": "md の issue ディレクトリが無い repo は json_findings の source だけにする。統合済みを closed に置く repo は merged_dir: closed と merged_state（例: closed（統合））を書く。",
+      "note": "md の issue ディレクトリが無い repo は json_findings の source だけにする。統合済みを closed に置く repo は merged_dir: closed と merged_state（例: closed（統合））を書く。commit の前の hook（pre-git-ledger-gate.sh）を写す時は、commit の命令を見つける部品 .claude/hooks/skill_review_narrow.py も一緒に写す（CR-191）。",
       "target_contract": {
         "when_selected": [
           {
@@ -1016,7 +1016,7 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "初期エントリは移植先で決めた決まりだけを入れる（移植元の KH をそのまま写さない）。既存の運用ノウハウ文書は説明文として残し、決まりに当たる節にアンカーを置く。",
+      "note": "初期エントリは移植先で決めた決まりだけを入れる（移植元の KH をそのまま写さない）。既存の運用ノウハウ文書は説明文として残し、決まりに当たる節にアンカーを置く。commit の前の hook（pre-git-ledger-gate.sh）を写す時は、commit の命令を見つける部品 .claude/hooks/skill_review_narrow.py も一緒に写す（CR-191）。",
       "target_contract": {
         "when_selected": [
           {
@@ -1960,7 +1960,7 @@
         "docs-portal-kit",
         "knowhow-ledger"
       ],
-      "note": "著者の好みなので既定で非採用。選んだ時は、doc-audience.json の rules・reference_exclude・orphan_scope を対象の置き場に合わせて書き直し（このリポジトリの path をそのまま写さない）、先に check --all で H-1・H-2・H-4 を 0 にしてから settings.json の PreToolUse に hook を登録する。docs-portal-html を使わない対象では hook の inventory の段は動かない（docs/site.json が無い時は呼ばない）。依存は Python 3.8 以上（標準ライブラリのみ）と git。CR-111 で追加（2026-12-06）。対応表（coverage_config と doc-coverage.json）は任意で、使わない移植先には .claude/doc-coverage.json を写さず、写した doc-audience.json から鍵 coverage_config と、reference_exclude の doc-coverage.json の行を消す（表だけがあると H-5e、鍵だけがあると H-5c で検査が止まる）。鍵を入れる移植先には、hook が commit の書き方の判定に使う .claude/hooks/skill_review_narrow.py も写す（無いと commit を止める）。鍵を書かない移植先では H-5 系と H-6 は動かない。H-6 は --staged と --worktree だけで見て --all では見ないので、hook を通らない commit の直し忘れは check --staged --base <前の commit> で見る。入れる時は kinds を対象の置き場に合わせ、全件を登録した表と鍵を一緒に git add し、check --all で violations=0 と unregistered=0 を確かめてから commit する（鍵を入れた後で kinds を狭める変更は H-5e で止まり、利用者の判断の項目にする）。",
+      "note": "著者の好みなので既定で非採用。選んだ時は、doc-audience.json の rules・reference_exclude・orphan_scope を対象の置き場に合わせて書き直し（このリポジトリの path をそのまま写さない）、先に check --all で H-1・H-2・H-4 を 0 にしてから settings.json の PreToolUse に hook を登録する。docs-portal-html を使わない対象では hook の inventory の段は動かない（docs/site.json が無い時は呼ばない）。依存は Python 3.8 以上（標準ライブラリのみ）と git。CR-111 で追加（2026-12-06）。対応表（coverage_config と doc-coverage.json）は任意で、使わない移植先には .claude/doc-coverage.json を写さず、写した doc-audience.json から鍵 coverage_config と、reference_exclude の doc-coverage.json の行を消す（表だけがあると H-5e、鍵だけがあると H-5c で検査が止まる）。hook が commit の命令かを見分けるのに使う .claude/hooks/skill_review_narrow.py も、hook と同じ commit の版を写す（無いか古いと、鍵を入れた移植先では commit を全部止め、鍵の無い移植先では commit でないコマンドも検査の対象になる。CR-191）。鍵を書かない移植先では H-5 系と H-6 は動かない。H-6 は --staged と --worktree だけで見て --all では見ないので、hook を通らない commit の直し忘れは check --staged --base <前の commit> で見る。入れる時は kinds を対象の置き場に合わせ、全件を登録した表と鍵を一緒に git add し、check --all で violations=0 と unregistered=0 を確かめてから commit する（鍵を入れた後で kinds を狭める変更は H-5e で止まり、利用者の判断の項目にする）。",
       "history": "2026-12-06: 新設（CR-111。利用者の依頼「古いドキュメントがいつまでも残り続けないようにしてほしい」「人向けのドキュメントは html、AI 向けのドキュメントは json か md を徹底してほしい」）。2026-12-18: 実装と docs の対応表の検査 H-5・H-5b・H-5c・H-5e を足した（CR-187 段 B の B1）。2026-12-18: 反映先の直し忘れの検査 H-6 を足した（CR-187 段 B の B2）。2026-12-19: H-6 は進み具合の欄だけの違いを直したと数えず、H-5c は対応表の重なったキーを止めるようにした（CR-187 段 B の B5a）。",
       "target_contract": {
         "when_selected": [
@@ -3007,7 +3007,7 @@
       "soft_depends_on": [
         "claude-md-upload-policy"
       ],
-      "note": "著者の好みなので既定で非採用。選んだ移植先では、決まった形以外の commit（--amend・-a・--author・-- を付けない path の指定・つないだ書き方・PowerShell のツールの commit）が止まる。通す形の一覧は hooks-reference.md。files[] を同じパスへ写し、commit の書き方の判定に使う .claude/hooks/skill_review_narrow.py も写す（files に入れないのは、要素 doc-hygiene も写すファイルで、入れると doc-hygiene だけを選んだ対象が混入と判定されるため）。.gitignore に .claude/commit-identity.local.json の行を足してから設定を作り、値は公開側に書かない。最後に settings.json の PreToolUse（matcher Bash|PowerShell、timeout 30）に登録する。手順は step8-step9-output-and-verify.md、限界は hooks-reference.md の「commit-identity-gate」節。試験の T27（照合の写しが元と同じか）は、文書の検査の hook がある時だけ動く。この要素を選ばない時は、CLAUDE.md の KH-0025 の項から hook の括弧を外す。止める時の文が指す決まりの番号（KH-0025）は、移植先の CLAUDE.md の決まりの項に付けた ASCII の目印に書き換える（要素 local-targets も選んだ時は、local_targets.py とその試験の番号も）。依存は Python 3.8 以上（標準ライブラリのみ）と git（試験は 2.32 以上）。",
+      "note": "著者の好みなので既定で非採用。選んだ移植先では、決まった形以外の commit（--amend・-a・--author・-- を付けない path の指定・つないだ書き方・PowerShell のツールの commit）が止まる。通す形の一覧は hooks-reference.md。files[] を同じパスへ写し、commit の書き方の判定に使う .claude/hooks/skill_review_narrow.py と、試験が読み込む .claude/hooks/test_skill_review_narrow.py も、本体と同じ commit の版を写す（部品だけが古いと commit が全部止まる。files に入れないのは、要素 doc-hygiene も写すファイルで、入れると doc-hygiene だけを選んだ対象が混入と判定されるため）。.gitignore に .claude/commit-identity.local.json の行を足してから設定を作り、値は公開側に書かない。最後に settings.json の PreToolUse（matcher Bash|PowerShell、timeout 30）に登録する。手順は step8-step9-output-and-verify.md、限界は hooks-reference.md の「commit-identity-gate」節。試験の T27（照合の写しが元と同じか）は、文書の検査の hook がある時だけ動く。この要素を選ばない時は、CLAUDE.md の KH-0025 の項から hook の括弧を外す。止める時の文が指す決まりの番号（KH-0025）は、移植先の CLAUDE.md の決まりの項に付けた ASCII の目印に書き換える（要素 local-targets も選んだ時は、local_targets.py とその試験の番号も）。依存は Python 3.8 以上（標準ライブラリのみ）と git（試験は 2.32 以上）。",
       "history": "2026-12-23: 新設（CR-168。決まりが指示と user.useConfigOnly だけで守られていて、機械の止めが無かった）。2026-12-23: 作者と committer を変えない書き方（-- の後ろのパス・-F・-s・-n・決まった前置き・先頭の HEAD の確かめ）も通すようにした（CR-199。移植先の正式な手順を止めないため）。",
       "target_contract": {
         "when_selected": [

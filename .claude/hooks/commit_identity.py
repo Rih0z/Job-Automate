@@ -200,7 +200,7 @@ def read_domains(root):
 def load_narrow():
     try:
         import skill_review_narrow as narrow
-        narrow._words
+        narrow._words, narrow.hit_only_in_value
         return narrow
     except (Exception, SystemExit):
         raise Unevaluable("書き方の部品（skill_review_narrow.py）を読めない")
@@ -253,7 +253,10 @@ def judge(raw, root):
         raise Unevaluable("hook の入力を読めない")
     if tool == "PowerShell":
         stop_form("PowerShell のツールで打っている")
-    ok, path, why = commit_form(cmd, load_narrow())
+    narrow = load_narrow()
+    if narrow.hit_only_in_value(cmd, mentions_commit):
+        return
+    ok, path, why = commit_form(cmd, narrow)
     if not ok:
         stop_form(why)
     place = find_place(event.get("cwd"), path)

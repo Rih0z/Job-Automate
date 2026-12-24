@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.50
+  version: 1.8.51
 ---
 
 # CLAUDE.md 生成 harness
@@ -44,6 +44,7 @@ metadata:
 | `step7-reviewer-procedure.md` | Step 7 のレビュアの実施事項・受け渡し・合格基準 | Step 7 |
 | `step8-step9-output-and-verify.md` | 採用セットの実生成・最終報告・Step 9 の手順 | Step 8 / Step 9 |
 | `maintainer-checklist.md` | 本スキル更新者向けメンテ checklist（生成物評価には無関係） | 本スキル改修時 |
+| `scripts/*.test.sh`・`scripts/test_*.py` | 同じ名前の script の試験（`source-phrases.test.sh` は、対象へ写す文の正本が台帳の契約の語を持つかの検査）。セットアップの手順では実行しない | 本スキル改修時に実行 |
 
 ---
 

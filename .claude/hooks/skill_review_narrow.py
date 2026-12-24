@@ -7,6 +7,8 @@ pre-git-skill-review-gate.sh が、全件の検査（skill_review_gate.py --all 
   それ以外・判定できない時は ("deny", 1 行の理由) を返す（今より弱くしない）。gate は呼ばない。
 - tool_called・tool_place・narrow_tool: 送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。
   範囲は --from の作業ツリーで決める。--sha があればその commit が触る skill だけ、無ければ origin に無い commit の全部。
+- find_commits・find_kinds・hit_only_in_value: コマンドの文字列から commit・push の命令を見つける照合（CR-191）。skill レビューの hook・
+  台帳の hook・文書の検査の hook（鍵が無い時）が使う。hit_only_in_value は、文書の検査の hook（鍵がある時）と commit_identity.py も使う。
 出力の文には、コマンドの本文と絶対パスを入れない。
 """
 import importlib.util
@@ -80,6 +82,77 @@ def _words(command):
     return words
 
 
+# ---------------------------------------------------------------- commit・push の命令を見つける（CR-191）
+# git と命令の語の間のオプション 1 つ。1 本の式 git(オプション)*commit にすると、-c a=b を 2 通りに読めるので、オプションの個数の指数で遅くなる。
+# 当たり方はその式と同じに保つ（試験 F1 が、CR-191 の前の式と比べる）
+OPTIONS = [r"\s+" + form + r"(?=\s)" for form in (
+    *(r"(?:-[Cc]|--(?:git-dir|work-tree|namespace))\s+" + value for value in (r'"[^"]*"', r"'[^']*'", r"\S+")), r"--?[\w-]+(?:=\S+)?")]
+COMMIT_HEAD, COMMIT_SUB = re.compile(r"(?:^|[\s;&|(`\"'])git"), re.compile(r"\s+commit(?![\w-])")
+KIND_HEAD = re.compile(r"(?:^|[\s;&|(`\"'\\/])git(?:\.exe)?[\"']?", re.IGNORECASE)
+KIND_SUB = re.compile(r"\s+(push|commit)(?![\w-])", re.IGNORECASE)
+VALUE_OPTIONS = ("-C", "--git-dir", "--work-tree", "--namespace")
+
+
+def find_git(text, head, sub):
+    """head（git の所の式）・オプションの並び・sub（命令の式）がつながる所の、(始まり, sub の Match) を前から順に返す。"""
+    options = [re.compile(o, head.flags & re.IGNORECASE) for o in OPTIONS]
+    found, seen, at = [], set(), 0  # seen: オプションの続きを調べた位置。2 度調べないので、読み方が何通りあっても遅くならない
+    while True:
+        start = head.search(text, at)
+        if not start:
+            return found
+        stack, hit = [(start.end(), False)], None
+        while stack and not hit:
+            pos, options_done = stack.pop()
+            if options_done:
+                hit = sub.match(text, pos)
+            elif pos not in seen:
+                seen.add(pos)
+                stack.append((pos, True))
+                stack += [(o.end(), False) for o in (f.match(text, pos) for f in reversed(options)) if o]
+        if hit:
+            found.append((start.start(), hit))
+        at = hit.end() if hit else start.start() + 1
+
+
+def find_commits(text):
+    """git … commit の (始まり, 終わり) の一覧。大文字と小文字を区別する。"""
+    return [(start, hit.end()) for start, hit in find_git(text, COMMIT_HEAD, COMMIT_SUB)]
+
+
+def find_kinds(text):
+    """git … push・git … commit の種類（小文字）の一覧。git.exe・パスや引用符の付いた git・大文字も見る。"""
+    return [hit.group(1).lower() for _start, hit in find_git(text, KIND_HEAD, KIND_SUB)]
+
+
+def hit_only_in_value(command, hit):
+    """照合 hit に当たる理由が、オプションの値だけか（git -C commit status）。Bash のツールのコマンドだけに使う。
+
+    True にするのは、展開も区切りも無い 1 つの命令で、git の次が、値の決まっているオプションの並びと、status か終わりだけの物。
+    status は組み込みで、別名で置き換わらない。決められない物は全部 False（今までどおり検査する・止める）。
+    """
+    words = _words(command)
+    if isinstance(words, str) or not words or words[0][0] != "git":
+        return False
+    words, kept, i = [w for w, _quoted in words], ["git"], 1
+    while i < len(words):
+        if words[i] in VALUE_OPTIONS:
+            if i + 1 == len(words):
+                return False
+            i += 2
+        elif words[i].startswith(tuple(o + "=" for o in VALUE_OPTIONS[1:])):
+            i += 1
+        elif words[i] == "-p":
+            kept.append(words[i])
+            i += 1
+        else:
+            break
+    if i < len(words) and words[i] != "status":
+        return False
+    return not hit(" ".join(kept + words[i:]))
+
+
+# ---------------------------------------------------------------- 単独の形の照合
 def plain_git(command):
     """("commit", []) / ("push", [位置引数...]) / (None, 理由)。理由は固定の文で、コマンドの本文を含めない。"""
     if not isinstance(command, str):

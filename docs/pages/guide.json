@@ -326,6 +326,14 @@
         },
         {
           "type": "p",
+          "html": "<code>commit</code> の前の検査のうち、skill の審査・課題の台帳・説明の文書・作者のアドレスの 4 つは、打たれたコマンドの文字から <code>git</code> の <code>commit</code> を見つけて動く（skill の審査の検査は <code>push</code> も見る）。名前が偶然 <code>commit</code> のディレクトリを指しただけの <code>git -C commit status</code> は、<code>commit</code> とみなさずに通す。通すのは、<code>Bash</code> で単独に打ち、<code>commit</code> の語が <code>-C</code>・<code>--git-dir</code>・<code>--work-tree</code>・<code>--namespace</code> の値にだけあり、<code>git</code> の命令の名前が <code>status</code> か、名前を書いていない時だけ。<code>git -C commit log</code> のようなほかの命令は、<code>commit</code> でなくても検査の対象になり、止まることがある。別名・変数・スクリプトの中の <code>commit</code> は見つけない。"
+        },
+        {
+          "type": "p",
+          "html": "上の「通す」判定は、4 つの検査とも部品 <code>.claude/hooks/skill_review_narrow.py</code> を使う。skill の審査と台帳の検査は、<code>commit</code> を見つける所もこの部品にある。このリポジトリでは、文書とアドレスの検査は、もっと広く拾う見つけ方を自分で持つ。部品が読めない時は、見逃さないように、skill の審査と台帳の検査は <code>commit</code> とみなして調べ、文書の検査と、会社のドメインの設定がある時のアドレスの検査は止める。"
+        },
+        {
+          "type": "p",
           "html": "作者のアドレスの検査は、<code>commit</code> に残る作者と記録者（<code>committer</code>）のメールアドレスを、会社のドメインの一覧と照らし、当たれば止める。会社のアドレスが公開の履歴に残るのを防ぐためで、一覧は公開しない設定 <code>.claude/commit-identity.local.json</code> に置く。この設定が無い端末では、確かめていないと知らせるだけで止めない。設定があるのに確かめられない時は止める。見ないのは、人が端末で打つ <code>commit</code>、別名やスクリプトの中の <code>commit</code>、取り込み（<code>merge</code> や <code>cherry-pick</code>）で作られる <code>commit</code>、ほかのリポジトリから始めた作業の <code>commit</code>。そのため、<code>git</code> の設定で個人用のアドレスを決めておくことは省けない。"
         },
         {

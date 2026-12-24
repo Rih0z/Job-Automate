@@ -16,15 +16,24 @@
 #     {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}}
 #   - 評価できない時（python が無い・検査の python が途中で落ちた・時間切れ・その他の終了コード）は止めず、
 #     systemMessage で知らせて通す。入力の JSON は stdin で python に渡す（argv だと長いコマンドで溢れ、黙って通るため）。
-# 既知の限界: コマンド文字列の照合なので、git の別名・変数で組み立てたコマンド・スクリプトの中の commit は見ない。
+# 見つける書き方（照合は隣の skill_review_narrow.py の find_commits。大文字と小文字を区別する）: git と commit が空白でつながる物。間に、
+#   -C・-c・--git-dir・--work-tree・--namespace と値（引用符なし・'…'・"…"）、= の付いたオプション、値の無いオプションが並んでよい。
+#   git の前に ; & | ( ` 引用符 改行 があってよく、値の中に改行があってもよい。部品が使えない時は、commit とみなして検査する。
+#   git -C commit status のように、オプションの値だけが commit で、命令が status か無しの単独のコマンドは対象にしない。
+# 既知の限界: コマンド文字列の照合なので、上に無い言い換えは全部見ない。例: git.exe・"git"・パスや \ の付いた git・大文字、引用符の付いた
+#   命令の語（git 'commit'）、引用符などで割った語、引用符の中に空白があり外にも続きのある値（-c user.name="A B"、-C "C:/a b"/c）、
+#   空白を \ で逃がした値、git と commit の間の行の継続とリダイレクト、--config-env のような上の 5 つのほかの値つきオプション、
+#   {git … や )git …、変数や展開・文字コードで組み立てた語、-c alias.x=… で作った別名。
+#   コマンドの文字列に出ない物（スクリプトの中身・git の設定にある別名・git の設定で起動するプログラムの中の commit）と、
+#   merge・revert・cherry-pick・rebase・am・pull が作る commit も見ない。
 #   最初の 2 つが見るのは常にこの repo の台帳なので、`git -C <別の repo> commit` でも、この repo の検査が失敗していれば止まる。
 #   長期計画の検査は主の作業ツリーの index だけを見る（別の worktree では file_issue.py check を手で打つ）。--git-dir・--work-tree・
 #   変数で組み立てた -C は見ない。commit の文の中に git commit とあると、cwd の木への commit とも読む（止める側に倒す）。
 #   cd <別の木> とつないだ commit は cwd の木への物とみなし、stage と commit を 1 つにつなぐと、その stage の分は見ない。
 #   前の commit で既に壊れている時は、長期計画に関わるファイルを次に stage した session が止まる（直すのはその session）。
 #   .claude/request-intake.json を消すと、この検査は動かない。
-#   引用符の中に空白があり、引用符の外にも続きのある値（-c user.name="A B"、-C "C:/a b"/c）と、空白を \ で逃がした値の後ろの
-#   commit は見つけない。オプションの値が commit の命令（git -C commit status）は、commit でなくても止めうる。
+#   オプションの値が commit の命令は、status と命令なしのほか（git -C commit log など）は、commit でなくても止めうる。
+#   部品が使えない間は、入力に git と commit の文字列がある、読むだけのコマンドも検査し、commit する木は読まずにこの repo とみなす。
 #   check-new は index（staged）を見るので、commit -a で未ステージの新規 file が入ることはない（新規 file は add が要る）。
 # 試験用の継ぎ目: LEDGER_GATE_TIMEOUT_SEC（検査 1 つを待つ秒数。既定 15。検査は最大 3 つで計 45 秒、
 #   その前の git は合わせて 6 秒までなので、settings.json の hook の timeout 60 秒に収まる）。
@@ -62,7 +71,7 @@ export PYTHONUTF8=1
 # heredoc を $( ) の中に書くと古い bash（3.2）が本文の括弧や引用符を誤解析するので、read で受ける
 IFS= read -r -d '' PYSCRIPT <<'PY'
 import json, os, re, subprocess, sys, time
-root, issue_tracker, knowhow_check, file_issue = sys.argv[1:5]
+root, issue_tracker, knowhow_check, file_issue, here = sys.argv[1:6]
 raw = sys.stdin.read()
 PFX = "[ledger-gate] "
 try:
@@ -76,38 +85,14 @@ cmd = ti.get("command") if isinstance(ti, dict) else None
 if not isinstance(cmd, str):
     sys.exit(0)
 VAL = r"""(?:"[^"]*"|'[^']*'|\S+)"""
-# 1 本の式 git(オプション)*commit にすると、オプションの個数の指数で遅くなり時間切れで素通りする。当たり方をその式と同じに保ち、
-# 調べた位置を覚えて 2 度調べない（試験 J3n は、上の VAL の行から下の if not の前までを取り出して比べる）
-GIT, COMMIT = re.compile(r"(?:^|[\s;&|(`\"'])git"), re.compile(r"\s+commit(?![\w-])")
-OPTIONS = [re.compile(r"\s+" + form + r"(?=\s)") for form in (
-    *(r"(?:-[Cc]|--(?:git-dir|work-tree|namespace))\s+" + v for v in (r'"[^"]*"', r"'[^']*'", r"\S+")), r"--?[\w-]+(?:=\S+)?")]
-
-
-def find_commits(text):
-    """commit の命令の所（git から commit まで）を前から順に返す。"""
-    seen, at = set(), 0
-    while True:
-        m = GIT.search(text, at)
-        if not m:
-            return
-        stack, end = [(m.end(), False)], None
-        while stack and end is None:
-            pos, options_done = stack.pop()
-            if options_done:
-                c = COMMIT.match(text, pos)
-                end = c.end() if c else None
-            elif pos not in seen:
-                seen.add(pos)
-                stack.append((pos, True))
-                stack += [(o.end(), False) for o in (f.match(text, pos) for f in reversed(OPTIONS)) if o]
-        if end is None:
-            at = m.start() + 1
-        else:
-            yield text[m.start():end]
-            at = end
-
-
-if not any(find_commits(cmd)):
+sys.dont_write_bytecode = True  # hook のディレクトリに __pycache__ を作らない
+sys.path.insert(0, here)
+try:
+    import skill_review_narrow as narrow
+    commits = [] if narrow.hit_only_in_value(cmd, narrow.find_commits) else [cmd[a:b] for a, b in narrow.find_commits(cmd)]
+except (Exception, SystemExit):  # 部品が無い・壊れている・古い時は、commit とみなして検査する（見逃さない）
+    commits = None
+if commits == []:
     sys.exit(0)
 
 checks = []
@@ -150,12 +135,14 @@ def top(where):
 
 def commits_here():
     """コマンドの中の commit のどれかが、この repo の主の作業ツリーへの物か。"""
+    if commits is None:  # コマンドを読めないので、別の命令の -C を拾わず、この repo への commit とみなす
+        return True
     cwd = ev.get("cwd")
     cwd = native(cwd) if isinstance(cwd, str) else root
     if not os.path.isdir(cwd):
         cwd = root
     places = []
-    for found in find_commits(cmd):
+    for found in commits:
         where = cwd
         for o in re.finditer(r"\s(-[Cc]|--(?:git-dir|work-tree|namespace))\s+(" + VAL + r")(?=\s)", found):
             if o.group(1) == "-C":
@@ -215,7 +202,7 @@ elif notes:
 sys.exit(0)
 PY
 # -S: site（.pth）を読まない。標準ライブラリだけを使い、環境の .pth が stdout に出す行を混ぜないため
-"$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$ISSUE_TRACKER" "$KNOWHOW_CHECK" "$FILE_ISSUE" <<<"$INPUT"
+"$PYTHON" -S -c "$PYSCRIPT" "$ROOT" "$ISSUE_TRACKER" "$KNOWHOW_CHECK" "$FILE_ISSUE" "$HERE" <<<"$INPUT"
 rc=$?
 if [[ $rc -ne 0 ]]; then
   echo "{\"systemMessage\": \"[ledger-gate] 検査の python が終了コード $rc で終わったため、git commit の前の「関連:」欄・合格の条件・knowhow 台帳・長期計画の確認を評価できない（止めていません）。\"}"

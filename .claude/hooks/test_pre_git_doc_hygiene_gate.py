@@ -16,11 +16,13 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 HOOK = HERE / "pre-git-doc-hygiene-gate.sh"
 GIT = shutil.which("git")
 sys.path.insert(0, str(HERE))
+from test_skill_review_narrow import MANY, hook_timeout, put_part, run_within, slow, unusable_parts  # noqa: E402
 from test_doc_hygiene import CONFIG, CONFIG_COV, COV_REL, COVERAGE, Repo, cov_text, git, h6, page_text  # noqa: E402
 
 GC = "git " + "commit"
@@ -78,6 +80,7 @@ class TestGate(unittest.TestCase):
         p = subprocess.run([BASH, str(HOOK)], input=payload, capture_output=True, text=True,
                            encoding="utf-8", env=e, cwd=str(self.r.root))
         self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
         return json.loads(p.stdout) if p.stdout.strip() else None
 
     def denied(self, out):
@@ -231,6 +234,75 @@ class TestGate(unittest.TestCase):
         self.r.rm("workflows/a.md"); self.r.commit("delete")
         self.assertIsNone(self.run_hook(GC + " -m x"))
         self.assertTrue(self.denied(self.run_hook(GC + " --amend --no-edit")))
+
+    def test_many_options_do_not_use_up_the_time_without_key(self):  # D1（CR-191）
+        self.stage_violation()
+        for many in MANY:
+            with self.subTest(length=len(many)):
+                payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": many + GC + " -m x"}})
+                out = run_within([BASH, str(HOOK)], payload, hook_timeout(HOOK.name), env=self.env, cwd=str(self.r.root))
+                self.assertIsNotNone(out, slow(many))
+                self.assertIn("H-3 workflows/README.md:2", self.reason(json.loads(out)))
+
+    def test_value_named_commit_is_silent_without_key(self):  # D2（CR-191）
+        self.stage_violation()
+        for c in ("git -C commit status", "git -C commit -p"):
+            with self.subTest(c):
+                self.assertIsNone(self.run_hook(c))
+        self.assertIn("H-3 workflows/README.md:2", self.reason(self.run_hook("git -C commit commit -m x")))
+
+    def use_unusable_part(self, body):
+        """hook を写し、隣の部品を body にする。検査の script は実物を指す。"""
+        place = Path(tempfile.mkdtemp(dir=self.top))
+        shutil.copy(HOOK, place / HOOK.name)
+        put_part(place, body)
+        self.env["DOC_HYGIENE_CHECKER"] = str(HERE / "doc_hygiene.py")
+        return place / HOOK.name
+
+    def test_unusable_matcher_still_checks_without_key(self):  # D5（CR-191）
+        """照合の部品が使えない時も、stage した違反・作業ツリーだけの違反・HEAD の commit の違反を見落とさず、違反が無ければ知らせて通す。"""
+        def staged():
+            self.stage_violation()
+
+        def only_in_index():  # 作業ツリーでは参照を消して直してある
+            self.stage_violation()
+            self.r.write("workflows/README.md", "# w\n")
+
+        def in_head():
+            self.stage_violation()
+            self.r.commit("delete")
+        cases = (("staged", staged, GC + " -m x"), ("worktree", self.unstaged_violation, GC + " -am x"),
+                 ("worktree-after-word", self.unstaged_violation, "git add commit.md && " + GC + " -am x"),
+                 ("index-with-stray-a", only_in_index, "git log --grep commit -a; " + GC + " -m x"),
+                 ("amend", in_head, GC + " --amend --no-edit"))
+        base = git(self.r.root, "rev-parse", "HEAD").strip()
+        for part, body in unusable_parts().items():
+            hook = self.use_unusable_part(body)
+            with self.subTest(part, case="clean"), mock.patch.dict(globals(), HOOK=hook):
+                git(self.r.root, "reset", "-q", "--hard", base)
+                out = self.run_hook(GC + " -m x")
+                self.assertIsNotNone(out, "知らせずに通った")
+                self.assertFalse(self.denied(out))
+                self.assertIn("読めなかった", out["systemMessage"])
+                self.assertNotIn("評価できない", out["systemMessage"])
+            for name, change, cmd in cases if part == "古い版" else cases[:1]:  # 違反の置き場の違いは、部品の使えない理由によらない
+                with self.subTest(part, case=name), mock.patch.dict(globals(), HOOK=hook):
+                    git(self.r.root, "reset", "-q", "--hard", base)
+                    change()
+                    self.r.write("docs/index.html", "<p>k</p>\n")  # 棚卸しに進めば呼ばれる条件をそろえる
+                    out = self.run_hook(cmd)
+                    self.assertTrue(self.denied(out), out)
+                    reason = self.reason(out)
+                    self.assertIn("H-3 workflows/README.md:2", reason)
+                    self.assertFalse(self.mark.exists(), "違反が見つかった後は、棚卸しをしない")
+                    for hidden in ("Traceback", hook.parent.name):
+                        self.assertNotIn(hidden, reason)
+
+    def test_unusable_matcher_still_takes_inventory(self):  # D5b（CR-191）
+        self.r.write("docs/index.html", "<p>j</p>\n")
+        env = {"FAKE_INV_OUT": "CANDIDATE unlisted b.html: 入口に載っていない\nCANDIDATE 1\n", "FAKE_INV_CODE": "1"}
+        with mock.patch.dict(globals(), HOOK=self.use_unusable_part(unusable_parts()["古い版"])):
+            self.assertIn("unlisted b.html", self.reason(self.run_hook(GC + " -am x", env=env)))
 
     def test_inventory_exit3_is_unevaluable(self):  # G23
         self.r.write("docs/b.html", "<p>b</p>\n"); self.r.add()
@@ -475,6 +547,27 @@ class TestGateForm(KeyRepoBase):
             with self.subTest(c):
                 self.assertIsNone(self.hook(c))
 
+    def test_value_named_commit_is_silent_with_key(self):  # D2（CR-191）
+        self.stage_h5()
+        for c in ("git -C commit status", "git -C commit -p"):
+            with self.subTest(c):
+                self.assertIsNone(self.hook(c))
+        self.assert_denied(self.hook("git -C commit commit -m x"), "木を決められない")
+        self.assert_denied(self.hook("git -C commit status", tool="PowerShell"), FORM)
+
+    def test_quote_closing_inside_the_value_is_checked(self):  # D4（CR-191。直す前から通る守り）
+        top = self.top.as_posix()
+        for d in ("a b", "a 親"):
+            (self.top / d).mkdir()
+        forms = [f"git -C {value} commit -m 'x'" for value in (f'"{top}"/proj', f"'{top}'/proj", f'"{top}/a b"/../proj', f'"{top}/a 親"/../proj')]
+        for f in forms:
+            with self.subTest(f):
+                self.assertIsNone(self.hook(f))
+        self.stage_h5()
+        for f in forms:
+            with self.subTest("違反: " + f):
+                self.assert_denied(self.hook(f), "VIOLATION H-5 .claude/hooks/new.py")
+
     def test_gate_powershell(self):  # P14
         for c in ("Git Commit -m x", "gi`t commit -m x"):
             with self.subTest(c):
@@ -574,6 +667,12 @@ class TestGateTree(KeyRepoBase):
             with self.subTest(rel):
                 self.write_key_files(); self.r.write(rel, "def broken(:\n"); self.r.add()
                 self.assert_denied(self.hook(GC + " -m x"), STOP + why)
+
+    def test_unusable_matcher_is_denied_with_key(self):  # D6（CR-191）
+        for name in ("終わらせる", "古い版"):
+            with self.subTest(name):
+                self.r.write(NARROW_REL, unusable_parts()[name]); self.r.add(NARROW_REL)
+                self.assert_denied(self.hook(GC + " -m x"), STOP + "検査の script を読めない（skill_review_narrow.py）")
 
     def test_gate_old_checker_denied(self):  # P17 (c)
         self.r.write(CHK_REL, OLD_CHECKER); self.r.add()

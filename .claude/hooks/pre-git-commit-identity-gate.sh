@@ -7,6 +7,9 @@
 #   無い時は止めずに知らせる。形が違う時は止める。設定を消す・ドメインを減らすのは、hook の登録を外すのと同じく人が決める。
 # 動き:
 #   - 対象は、1 行の中に語 git とその後ろの語 commit がある物と、git の次がオプションで後ろの行に語 commit がある物。
+#     大文字・git.exe・引用符やパスや \ の付いた git・間のどのオプションとリダイレクト・引用符で割った語・\ や PowerShell の ` と改行の継続・
+#     値の中の改行も、これで見つける（本体の mentions_commit）。
+#     git -C commit status のように、オプションの値だけが commit で、命令が status か無しの、Bash の単独のコマンドは対象にしない。
 #   - Bash のツールで単独で打った git commit は、その repo の git var の作者と committer を設定と照らす。別の repo は
 #     git -C '<完全パス>' commit …。付けてよいのは -q・-s・-n（--no-verify）・-m・-F と長い綴り、-- の後ろのパス、前置きの
 #     <大文字の名前>_GATE…= と GIT_INDEX_FILE=、先頭の test "$(git rev-parse HEAD)" = '<40 桁>' && だけ（一覧は本体の commit_form）。
@@ -15,7 +18,7 @@
 #     通した後では直せないため。repo の外と、git がアドレスを決められない時は、commit も失敗するので何も出さない。
 #   - アドレス・ドメイン・名前・パス・コマンドの本文は出力に出さない。ファイルは書かない。
 # 既知の限界（事故を防ぐもので、意図した回避は防がない）:
-#   1. コマンドの文字列に語 git と commit がそのまま現れない書き方（変数・別名・script の中の commit、語の途中の行の継続、
+#   1. コマンドの文字列に語 git と commit がそのまま現れない書き方（変数や展開・文字コードの引用・git の設定にある別名・script の中の commit・git の設定で起動するプログラムの中の commit、語の途中の行の継続、
 #      git の直後にオプションでない物を置いて行を分ける書き方など）。
 #   2. commit を作るほかの命令（merge・revert・cherry-pick・rebase・am・pull）と、元の作者を引き継ぐ commit。
 #   3. 人の端末、Codex、ほかのリポジトリから起動した session。
