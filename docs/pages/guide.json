@@ -78,12 +78,16 @@
           "type": "ol",
           "items": [
             "入口の一覧で、同じ目的の文書が無いかを探す。あれば、その文書に節を足す",
-            "無ければ作る。<code>docs/</code> に md は作らず、説明・一覧・記録・計画の正本・キットのどれも <code>docs/pages/</code> にページ（page.json）を作り、<code>docs/site.json</code> の pages に足す。分野・1 行の要約・状態・最後に確かめた日は、ページなら page.json の group・summary・status・reviewed に、既存の文書なら site.json の links の行に書く",
-            "本文の略語（大文字 2 字以上）は、そのページの glossary に入れる（複数のページで使う語は <code>docs/site.json</code> の glossary に入れる）。<code>CR-xx</code>・<code>KH-xxxx</code>・ファイル名のような符号は <code>&lt;code&gt;</code> に入れる（どちらも無いと検査の <code>DP-22</code> で止まる）。詳しく見る資料を指すリンクは <code>docs/</code> のページ（<code>HTML</code>）を指し、md を指さない（検査の <code>DP-37</code> が知らせる。エージェント向けの md の置き場は <code>docs/site.json</code> の md_link_allow に理由つきで書いてある）。他の資料で意味が決まる語（計画の段の番号など）は、その場で言い換えるか用語解説に入れ、番号だけの参照には「段 5（試験を足す）」のように短い題名を添える",
+            "無ければ作る。先に、読み手と、そのページ 1 つで答える問いと、扱わない範囲を決め、まとめか本文の最初の節に書く。<code>docs/</code> に md は作らず、説明・一覧・記録・計画の正本・キットのどれも <code>docs/pages/</code> にページ（page.json）を作り、<code>docs/site.json</code> の pages に足す。分野・1 行の要約・状態・最後に確かめた日は、ページなら page.json の group・summary・status・reviewed に、既存の文書なら site.json の links の行に書く",
+            "本文の略語（大文字 2 字以上）は、そのページの glossary に入れる（説明は 150 字以内・3 文以内。複数のページで使う語は <code>docs/site.json</code> の glossary に入れる）。<code>CR-xx</code>・<code>KH-xxxx</code>・ファイル名のような符号は <code>&lt;code&gt;</code> に入れる（どちらも無いと検査の <code>DP-22</code> で止まる）。詳しく見る資料を指すリンクは <code>docs/</code> のページ（<code>HTML</code>）を指し、md を指さない（検査の <code>DP-37</code> が知らせる。エージェント向けの md の置き場は <code>docs/site.json</code> の md_link_allow に理由つきで書いてある）。他の資料で意味が決まる語（計画の段の番号など）は、その場で言い換えるか用語解説に入れ、番号だけの参照には「段 5（試験を足す）」のように短い題名を添える",
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>check docs/site.json --strict</code> の <code>WARN</code> に「記録が無い」「失効」と出た語を、作成者と別のエージェント（readonly-reviewer）に事実確認してもらう。渡すのは page.json（site の語なら site.json）の path と、<code>.claude/skills/docs-portal-html/criteria/portal-pattern.json</code> の <code>DP-20</code>・<code>DP-23</code>。確認者には、語ごとの判定と根拠に加えて、本文の中で用語解説に足りない語も挙げてもらう",
             "作成者が、確認者の判定のとおりに <code>docs/pages/glossary-review.json</code> に節を足し、可の語だけを <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>stamp docs/site.json --page &lt;id&gt; --term &lt;語&gt; --by \"確認者（別エージェント）\" --at &lt;日付&gt; --evidence pages/glossary-review.json</code> で 1 語ずつ記録する（site の語は <code>--page</code> の代わりに <code>--site</code>。その回にページの全語を確認してもらった時だけ <code>--all-terms</code> を使ってよい）。不可の語は説明を直して確認を頼み直す。判定を作成者が作らない",
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code>・<code>render docs/site.json</code>・<code>verify docs/site.json</code> がどれも 0 になってから、page.json と生成した <code>HTML</code> を一緒に commit する"
           ]
+        },
+        {
+          "type": "p",
+          "html": "アーキテクチャの概要文書は <code>docs/pages/</code> のページ（page.json）に書いて <code>docs/site.json</code> の pages に、1 概念 1 枚の図の <code>HTML</code> は <code>docs/</code> の直下に置いて <code>docs/site.json</code> の links に、分野・1 行の要約・状態・最後に確かめた日つきで登録する。ページに埋める図（svg）は <code>docs/img/</code> に置く。作り方は <a href=\"architecture-doc-kit.html\">アーキテクチャ文書キット</a>。"
         },
         {
           "type": "p",
@@ -113,7 +117,7 @@
         },
         {
           "type": "p",
-          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。候補は完了報告に一覧で載せ、0 件なら「棚卸し 0 件」と書く。入口に載せる・理由つきで ignore に足す・reviewed を書き直すは、作業しているエージェントが行って報告に書く。文書やページを消す・移す・まとめる、ページの中の古い記録を消すのは、利用者の依頼か承認の後に行う（確認が無ければ残す）。古い記録を消した時は、消す直前の commit を引いて <code>git show &lt;commit&gt;:&lt;path&gt;</code> で読めることを確かめ、そのコマンドをそのページに書く。"
+          "html": "課題を終えた時と、引継ぎ資料を作る前に、棚卸しの検査 <code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> <code>inventory docs/site.json</code> を実行する。候補は 4 種類（作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古いか無い文書）。検査は何も消さない。候補は完了報告に一覧で載せ、0 件なら「棚卸し 0 件」と書く。終了コードの 1 は「候補がある」と「<code>check</code> の誤りがあって候補を出していない」の両方に使うので、最後の行が <code>CANDIDATE</code> か <code>ERROR</code> かで見分ける。入口に載せる・理由つきで ignore に足す・reviewed を書き直すは、作業しているエージェントが行って報告に書く。文書やページを消す・移す・まとめる、ページの中の古い記録を消すのは、利用者の依頼か承認の後に行う（確認が無ければ残す）。古い記録を消した時は、消す直前の commit を引いて <code>git show &lt;commit&gt;:&lt;path&gt;</code> で読めることを確かめ、そのコマンドをそのページに書く。"
         },
         {
           "type": "h3",
@@ -163,7 +167,7 @@
           "items": [
             "名前を変える時は、page.json の <code>id</code> とファイル名（<code>pages/&lt;id&gt;.json</code>）と <code>docs/site.json</code> の pages を一緒に変える（生成する <code>HTML</code> の名前は <code>id</code> で決まる）",
             "古い名前（<code>&lt;id&gt;.html</code>・<code>pages/&lt;id&gt;.json</code>・節の見出し）をリポジトリ全体で grep する（例: <code>CLAUDE.md</code>・<code>AGENTS.md</code>・<code>README.md</code>・<code>workflows/</code>・<code>docs/site.json</code> の links と lead・<code>docs/pages/*.json</code> の href と evidence・<code>.claude/knowhow.json</code>・<code>.claude/skills/</code> の下〈<code>SKILL.md</code>・<code>provenance.json</code> の files[]・<code>compliance-status.json</code>〉・<code>issue/</code>）",
-            "見つかった参照を、同じ変更で全部張り替える。ページを消す時は、<code>pages/&lt;id&gt;.json</code> も同じ変更で消す（どの検査も、pages から外した page.json の残りを見つけない）",
+            "見つかった参照を、同じ変更で全部張り替える。ページを消す時は、<code>pages/&lt;id&gt;.json</code> も同じ変更で消す（残した時は、<code>inventory</code> が入口に載らない文書として候補に出す）",
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code> → <code>render docs/site.json</code> の順に行う。render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
             "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる",
             "消す・移すと、それを指す参照が残りやすい。<code>docs/</code> の外も含めて、同じ変更で参照を直す。退避用のディレクトリ（<code>archive/</code>・<code>old/</code> など）には移さず、消した物は git の履歴から読む。commit の前の hook（<code>.claude/hooks/pre-git-doc-hygiene-gate.sh</code>）が、分類の外の文書・退避用のディレクトリ・消した path への参照・この変更で孤立した文書を止める。課題を終えた時と引継ぎの前に <code>python .claude/hooks/doc_hygiene.py check --all</code> で違反を 0 にする（誤検知の直し方は <code>KH-0024</code>）",

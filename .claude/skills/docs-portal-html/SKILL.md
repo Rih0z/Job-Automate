@@ -1,11 +1,11 @@
 ---
 name: docs-portal-html
-description: "docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、JSON を正本に作る。初学者向けの用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器が作った HTML がこの型に合うかの検査（conform）も持つ。著者の好みの型（講演の記録の HTML から一般化し、技術文書に使う）。Use when the user asks 'docs の入口の index.html を作って', 'docs をタブと用語集の形にして', 'この docs の型に合わせて', '用語解説つきの docs を JSON から作って', 'docs の index がこの型に合うか確かめて'. 使わない場面: 記事 1 本の HTML（article-html-from-json）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文章の文体の点検（stop-ai-slop-jp）、スライド。"
+description: "docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、JSON を正本に作る。初学者向けの用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器が作った HTML がこの型に合うかの検査（conform）も持つ。著者の好みの型（講演の記録の HTML から一般化し、技術文書に使う）。Use when the user asks 'docs の入口の index.html を作って', 'docs をタブと用語集の形にして', 'この docs の型に合わせて', '用語解説つきの docs を JSON から作って', 'docs の index がこの型に合うか確かめて', '文書を入口に登録して', 'docs を棚卸しして', 'docs のページの名前を変えて'. 使わない場面: 記事 1 本の HTML（article-html-from-json）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文章の文体の点検（stop-ai-slop-jp）、スライド。"
 allowed-tools: Read Write Edit Glob Grep Bash
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.8.0"
+  version: "1.8.1"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -26,15 +26,19 @@ metadata:
 
 ### A. 新しく作る
 
-1. `examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`・`md_link_allow`・`context_terms`・`toc`・`subsites`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。入口の冒頭の案内 `lead` は `{"text": "…", "href": "…"}` の 1 件で、2 つ以上並べる時は `[{…}, {…}]` の配列にする（書いた順に出る）。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
-2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` か site の `glossary` に入れる。説明は 150 字以内・3 文以内。符号のような語は本文で `code` 要素に入れるか、`exempt` に理由つきで入れる。
+1. 書く前に、ページごとに、読み手と、そのページ 1 つで答える問いと、扱わない範囲を決め、`summary` か本文の最初の節に書く。`examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`・`md_link_allow`・`context_terms`・`toc`・`subsites`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。入口の冒頭の案内 `lead` は `{"text": "…", "href": "…"}` の 1 件で、2 つ以上並べる時は `[{…}, {…}]` の配列にする（書いた順に出る）。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
+2. 本文の略語（大文字 2 字以上）は、そのページの `glossary` に入れる（複数のページで使う語は site の `glossary`）。説明は 150 字以内・3 文以内。符号のような語は本文で `code` 要素に入れるか、`exempt` に理由つきで入れる。
    - ページと入口から「詳しく見る資料」として指すリンクは、docs の下に正本を持つ HTML を指し、md を指さない（DP-37。正本の決まりは readable-tech-docs の前提にあり、直す時は `詳しく見る資料` で grep して全部を同じ変更で直す）。エージェント向けの md など、人向けの詳しく見る資料でない置き場だけを site.json の `md_link_allow` に site.json から見た path の頭と理由で書く。
    - 他の資料を読まないと意味が決まらない語（基準の名前、計画の段や波の番号など）は、その場で 1 文で言い換えるか用語解説に入れ、番号だけの参照には直後に括弧で短い題名を添える（例: 「段 5（試験を足す）」）。repo で決めた語は site.json の `context_terms` に書くと check が見る（DP-38）。
    - 本文に引用した英語など、別の言語の文か句は `<span lang="en">…</span>` で囲む（読み上げソフトがその言語で読む）。固有名詞と専門の語には付けない。書けるのは p・note の `html`、ul・ol の `items`、表のセルだけで、要約・見出し・用語解説は文字だけの欄なので書けない。`span` に書ける属性は `lang` だけ。
 3. `P check {site.json}` を ERROR 0 にする（終了コード 0）。WARN の「事実確認の記録が無い」は手順 5 で消える。
 4. `P render {site.json}`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、利用者が先にそのファイルを移すか消す。
 5. `P check {site.json} --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp {site.json} --page {id} --term {語} --by {役割名} --at {YYYY-MM-DD} --evidence {記録の site.json からの相対 path}`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページ（`--site` なら site）の全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
-6. `P check {site.json} --strict` が 0、`P render {site.json}`、`P verify {site.json}` が 0 になったら確定。
+6. `P check {site.json} --strict` が 0、`P render {site.json}`、`P verify {site.json}` が 0 になったら確定。`--strict` を 1 にする残りの WARN は次のとおり直す。
+   - DP-23「記録だけ残っている語」: `glossary_checks` からその語の記録を消す（ページの語は page.json、site の語は site.json）。
+   - DP-23「用語の説明がページで割れている」: 正しい説明 1 つに揃える（複数のページで使う語なら site の `glossary` に移す）。説明を変えた語は手順 5 の確認をやり直す。
+   - DP-34「中身の無い分野」: その分野を `groups` から外すか、属する文書を登録する。
+   - DP-37・DP-38 は手順 2、DP-39 は手順 7 のとおりに直す。
 7. 全ページの冒頭に資料全体の目次を出す時は、root の site.json に `"toc": {"source": "site.json"}` と `"subsites": [{下位の site.json への相対 path}]` を、各下位の site.json に `"toc": {"source": {root の site.json への相対 path}}` を書き、下位のページを root の `links` に登録する（無いと下位の check が DP-39 の WARN）。check・render・verify は root に掛ければ下位にも続けて掛かる。目次の nav の中は DP-37・DP-38 の照合から外す（同じ行は元の site の入口で照らす）。
 
 ### 実装と説明の文書の対応の一覧を出す（任意）
@@ -43,22 +47,22 @@ metadata:
 
 ### B. 直す
 
-page.json を直して `P check {site.json}` → `P render {site.json}`。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify {site.json}` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。root の一覧（links・ページの題名・groups）を直した時は、下位サイトの目次も古くなるので、`--no-subsites` を付けずに root で render し直す。
+ページが説明している実装や手順を変えた時は、同じ変更で page.json も直す。page.json を直して `P check {site.json}` → `P render {site.json}`。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify {site.json}` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。root の一覧（links・ページの題名・groups）を直した時は、下位サイトの目次も古くなるので、`--no-subsites` を付けずに root で render し直す。
 
 ### C. 文書を足す・片付ける（入口で一元管理する）
 
 入口に載っていない文書は正式な文書として扱わない。site.json に `groups`（分野。並びが読む順）と `inventory`（棚卸しの置き場）を書いておく。
 
 1. 文書を作る前に、入口の一覧で同じ目的の文書を探す。あれば、その文書に節を足す。
-2. 新しく作ったら、同じ変更で site.json の `links`（生成するならページ）に、`group`・1 行の要約・状態・`reviewed`（最後に内容を確かめた日）つきで登録し、`P check {site.json}` → `P render {site.json}` する。新しい下位サイトを作ったら、root の `subsites` に載せ、下位の site.json に `toc` を書く（載せた下位に `toc` が無いと root の check が DP-39 の ERROR。同じ下位を 2 回書くことと、下位の output_dir が root か他の下位と同じことも ERROR）。内容を確かめたら、中身を変えなくても `reviewed` を書き直す。
+2. 新しく作ったら、同じ変更で site.json の `links`（生成するならページ）に、`group`・1 行の要約・状態・`reviewed`（最後に内容を確かめた日）つきで登録する。新しい語は手順 A-5 の確認を受け、手順 A-6 のとおり check（`--strict`）・render・verify を通してから、JSON と生成した HTML を同じ変更に入れる。新しい下位サイトを作ったら、root の `subsites` に載せ、下位の site.json に `toc` を書く（載せた下位に `toc` が無いと root の check が DP-39 の ERROR。同じ下位を 2 回書くことと、下位の output_dir が root か他の下位と同じことも ERROR）。内容を確かめたら、中身を変えなくても `reviewed` を書き直す。
 3. 課題を終えた時と引継ぎの資料を作る前に `P inventory {site.json}` を回す。候補は 4 種類（leftover 作業の残りの名前・unlisted 入口に載らない文書・missing リンク先が無い行・stale 確かめた日が `stale_days` より古いか無い）。検査は何も消さない。
 4. 候補は完了報告に一覧で載せる（0 件なら「棚卸し 0 件」と 1 行書く）。
-   - 入口に載せる・`ignore` に理由つきで足す（人が読む文書でない置き場）・`reviewed` を書き直す、は作業者が決めて行い、報告に書く。
+   - 入口に載せる・`ignore` に理由つきで足す（人が読む文書でない置き場。`ignore` が効くのは unlisted だけで、leftover・missing・stale は消えない）・`reviewed` を書き直す、は作業者が決めて行い、報告に書く。
    - 消す・移す・まとめるは破壊的な操作なので利用者の判断の項目にし、確認が無ければ何も消さない（既定は残す）。ページの中の古い記録を消すのも利用者の依頼か承認の後で、消す直前の commit を `git show {commit}:{path}` で読めると確かめ、そのコマンドをページに書く。
    - 例外: 自分の変更で名前を変えたか消したページの古い生成物（render の DP-31 の WARN に出る、生成物の注記を持つ HTML）は、作業者が同じ変更で消す。正本の JSON か git の版から作り直せ・戻せるので破壊的・不可逆な操作に当たらず、消さないと verify が ERROR のまま進めないため。
 5. ページの名前を変えるのは作業者が行い、消す・移すのは利用者の承認の後に行う。
    - 名前を変える時は page.json の `id`（出力の HTML の名前を決める）とファイル名と site.json の `pages` を一緒に変える。
-   - 古い名前（`{id}.html`・`pages/{id}.json`・節の見出し）をリポジトリ全体で grep し（入口の links と lead・各ページの href と用語の記録の evidence・プロジェクトの指示文書・skill の参照を含む）、同じ変更で全部張り替える。ページを消す時は `pages/{id}.json` も消す（inventory の既定の拡張子〈.md・.html〉では、pages から外した page.json の残りは見つからない）。
+   - 古い名前（`{id}.html`・`pages/{id}.json`・節の見出し）をリポジトリ全体で grep し（入口の links と lead・各ページの href と用語の記録の evidence・プロジェクトの指示文書・skill の参照を含む）、同じ変更で全部張り替える。ページを消す時は `pages/{id}.json` も消す（pages に登録し忘れた page.json と、pages から外した page.json の残りは、inventory の既定の拡張子〈.md・.html〉では見つからない。site.json の `inventory.extensions` に `.json` も書くと unlisted に出る。その時は site.json 自身を `ignore` に理由つきで入れる）。
    - `P check {site.json} --strict` → `P render {site.json}` の順に行う。render の「古い生成物（消すのは人）」は、生成器が消さないという意味で、誰が消すかは手順 C の 4 による。
    - 最後に `P verify {site.json}` を 0 にし、`P inventory {site.json}` で自分の変更で出た候補を 0 にする（それ以外の候補は手順 C の 4 のとおり報告に載せる）。
 

@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.14.0"
+  version: "2.14.1"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -42,7 +42,7 @@ metadata:
 
 ### 3. 文書の骨組みを作る（DOC-06〜10）
 
-- アーキテクチャの概要文書は [templates/architecture_overview.md](templates/architecture_overview.md) を写して始める。要らない章は理由を書いて省く。概要文書も「詳しく見る資料」として指されるので、雛形（md）の章立てを docs の下の HTML のページに写して作り、md の写しを別に作らない。
+- アーキテクチャの概要文書は [templates/architecture_overview.md](templates/architecture_overview.md) を写して始める。要らない章は理由を書いて省く。概要文書も「詳しく見る資料」として指されるので、雛形（md）の章立てを docs の下の HTML のページに写して作り、md の写しを別に作らない。入口を docs-portal-html で作っている repo では、概要文書は `docs/pages/` のページ（page.json）に書いて `docs/site.json` の `pages` に、1 概念 1 枚の図の HTML は `docs/` の直下に置いて `docs/site.json` の `links` に、分野・1 行の要約・状態・最後に確かめた日つきで登録する（docs の置き場の名前が違う repo では読み替える）。
 - 全体像を 1 枚で先に示し、部分の図へ掘り下げる。複数の概念がある時は索引の page から概念ごとの page へリンクする。
 - 冒頭に範囲・読み手・要点。見出しは中身を述べ、見出しの直後に概要の段落を置く。段落の最初の文に要点を置く。
 - 文章と図のラベルの決まり（DOC-11〜14）: 新しい語は初出で定義し、同じものは文書と図の全体で同じ語で呼ぶ（図の箱の名前と本文の名前をそろえる）。1 文に 1 つの考え、指示語を避ける。必須と推奨を文末で書き分ける。日付で古くなる情報は時点を添える。
@@ -228,6 +228,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.14.1: 入口を docs-portal-html で作っている repo での、概要文書と図の HTML の置き場と登録のしかたを手順 3 に書いた。
 - 2.14.0: `fetch` が既にある本文を上書きしなくなった。出典を足す・取り直す手順を 1 か所にまとめ、`sha256: mismatch` の行に今の値を出す。HTTP 404 になった出典 5 件（Mermaid 4 件・OpenAI の cookbook 1 件）の URL を直し、DOC-27 の Mermaid の引用を今の本文から選び直し、`accTitle` を付けられない図の種類の扱いを足した。仮の `sha256` を誤りにした。雛形の時間の振る舞いの図で、重なっていた文字を離した。
 - 2.13.0: 雛形 2 つの script を、`#` の先がタブでない時はその要素を含むタブを開いて送る形にした（写し先の repo にあった改善）。subagent を起動できない環境の扱いと、段の宣言を skill フォルダの外に置く理由の条件を書いた。試験の C-46 は SKILL.md を見ない（写し先は SKILL.md を自分の決まりに合わせて直すため）。
 - 2.12.0: 写し先の repo の 2.10.2 にしか無かった変更を取り込んだ（実装のコードが無い図の種類の扱い、照合の範囲を作成者が決めない、日本語の点検の段と利用者への返し方、1.x からの移行の表を references へ、置き場所の印を `{…}` に、HTML の要素名を山括弧なしで書く）。
