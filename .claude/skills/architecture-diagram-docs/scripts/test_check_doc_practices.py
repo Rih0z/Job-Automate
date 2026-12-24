@@ -22,6 +22,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -387,6 +388,76 @@ class FetchAndCliTest(TmpCase):
         errs = C.fetch(minimal(), self.tmp, opener=broken_opener)
         self.assertTrue(hit(errs, "src-a", "fetch", "network down"), errs)
 
+    def test_fetch_keeps_existing_body(self):
+        """既にある本文は上書きしない。違う時は知らせ、無い本文だけを保存する（CR-114）。"""
+        p = self.write(self.two_sources())
+        out_dir = self.tmp / "out"
+        out_dir.mkdir()
+        (out_dir / "src-a.html").write_bytes(BODY_A)
+        op = opener_from({"https://example.com/a": BODY_A + b"<!-- new -->", "https://example.com/b": BODY_B})
+        code, out, err = run_main(["fetch", str(p), "--out", str(out_dir)], opener=op)
+        self.assertEqual((out_dir / "src-a.html").read_bytes(), BODY_A)
+        self.assertEqual((out_dir / "src-b.html").read_bytes(), BODY_B)
+        self.assertEqual(code, 0, err)
+        lines = [l for l in out.splitlines() if l.startswith("WARN: src-a: ")]
+        self.assertEqual(len(lines), 1, out)
+        self.assertIn("上書きしていない", lines[0])
+        self.assertNotIn("src-b", out)
+
+    def test_fetch_failure_keeps_existing_body(self):
+        """取得に失敗した出典の本文は残り、同じ回の知らせと誤りが両方出る（CR-114）。"""
+        p = self.write(self.two_sources())
+        out_dir = self.tmp / "out"
+        out_dir.mkdir()
+        (out_dir / "src-a.html").write_bytes(b"old a")
+        (out_dir / "src-b.html").write_bytes(BODY_B)
+
+        def op(req, timeout=None):
+            if req.full_url.endswith("/b"):
+                raise OSError("network down")
+            return io.BytesIO(BODY_A)
+
+        code, out, err = run_main(["fetch", str(p), "--out", str(out_dir)], opener=op)
+        self.assertEqual(code, 1)
+        self.assertIn("WARN: src-a: ", out)
+        self.assertIn("src-b: fetch: network down", err)
+        self.assertEqual((out_dir / "src-a.html").read_bytes(), b"old a")
+        self.assertEqual((out_dir / "src-b.html").read_bytes(), BODY_B)
+
+    def test_fetch_interrupted_write_leaves_no_body(self):
+        """書き込みの途中で落ちても、欠けた本文を置き場に残さない（残ると、次の fetch が上書きせずに守ってしまう）。"""
+        def broken_write(path, body):
+            with open(path, "wb") as f:
+                f.write(body[:5])
+            raise OSError("disk full")
+
+        with mock.patch.object(Path, "write_bytes", broken_write):
+            with self.assertRaises(OSError):
+                C.fetch(minimal(), self.tmp / "out", opener=opener_from({"https://example.com/a": BODY_A}))
+        self.assertFalse((self.tmp / "out" / "src-a.html").exists())
+
+    def test_placeholder_sha_is_rejected(self):
+        """出典を足す時の仮の sha256（0 を 64 個）は、本文が無い環境の検査でも誤りにする（CR-114）。"""
+        d = minimal()
+        d["sources"][0]["sha256"] = "0" * 64
+        self.assertTrue(hit(C.validate(d), "src-a", "sha256", "仮の値"))
+        errs = C.validate(d, {"src-a": BODY_A})
+        self.assertTrue(any("mismatch" in e and SHA_A in e for e in errs), errs)
+
+    def test_fetch_same_body_is_quiet(self):
+        p = self.write(minimal())
+        out_dir = self.tmp / "out"
+        op = opener_from({"https://example.com/a": BODY_A})
+        for _ in range(2):
+            self.assertEqual(run_main(["fetch", str(p), "--out", str(out_dir)], opener=op), (0, "", ""))
+
+    def test_sha_mismatch_shows_current_sha(self):
+        """sha256 の更新に使えるよう、置き場の本文の sha256 を誤りの行に出す（CR-114）。"""
+        errs = C.validate(minimal(), {"src-a": BODY_B})
+        line = [e for e in errs if e.startswith("src-a: sha256: mismatch")]
+        self.assertEqual(len(line), 1, errs)
+        self.assertIn(hashlib.sha256(BODY_B).hexdigest(), line[0])
+
     def test_fetch_rejects_unsafe_targets(self):
         """https 以外の url と、保存名にできない id は取りに行かず error にする（v3.4）。"""
         calls = []
@@ -458,7 +529,8 @@ class FetchAndCliTest(TmpCase):
         self.assertEqual(code, 1)
         self.assertIn("src-a: sha256: mismatch", err)
         self.assertEqual(len([l for l in out.splitlines() if l.startswith("WARN:")]), 1, out)
-        self.assertIn("fetched_on", out)  # 引用がまだ本文にあれば更新でよい、という案内
+        self.assertIn("fetched_on", out)
+        self.assertIn("「出典を足す・取り直す手順」", out)  # 直し方の正本（SKILL.md の節）を指す案内
 
     def test_real_criteria_file_passes(self):
         """同梱の観点 JSON。.tmp/doc-sources が無い clone では逐語の検査を省く（設計どおり）。"""
@@ -466,7 +538,7 @@ class FetchAndCliTest(TmpCase):
         self.assertEqual(C.validate(data), [])
         self.assertGreaterEqual(len(data["viewpoints"]), 10)
         if not CACHE.is_dir():
-            self.skipTest("逐語の検査は省略（.tmp/doc-sources が無い。fetch で取り直せる）")
+            self.skipTest("逐語の検査は省略（.tmp/doc-sources が無い。確かめ方は SKILL.md の「出典を足す・取り直す手順」）")
         bodies = C.load_bodies(CACHE, [s["id"] for s in data["sources"]])
         self.assertEqual(C.validate(data, bodies), [])
 

@@ -9,7 +9,8 @@ check: 必須キー・値の種類・id の一意と書式・参照の解決・m
        引用の長さ（verbatim は 15 字以上、どれも 30 語以内）・repo-practice の決まり・全出典の license を見る。
        --sources-dir を付けると、D/<source id>.html の sha256 と、verbatim の引用が本文（タグ・script・style を除き、
        実体参照を展開し、空白を 1 つに詰めた文字列）に含まれることも見る。
-fetch: JSON の各出典の url を取り直して D/<source id>.html に保存する（sha は check で照合する）。
+fetch: JSON の各出典の url を取り直し、D に無い本文だけを D/<source id>.html に保存する（sha は check で照合する）。
+       既にある本文は上書きせず、違う時は "WARN: <source id>: ..." で知らせる。取り直しの手順は SKILL.md の「観点 JSON を直す時」。
 
 出力: 誤りは stderr に 1 件 1 行 "<位置>: <キー>: <内容>"。警告と案内は stdout に "WARN: ..."。
 終了コード: 0 = 合格（警告は合否に影響しない）/ 1 = 誤りあり / 2 = 引数・ファイル・JSON の読み込みの誤り。
@@ -52,6 +53,7 @@ ENUMS = {
 VIEWPOINT_ID = re.compile(r"DOC-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
 SOURCE_ID = re.compile(r"[a-z0-9-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+PLACEHOLDER_SHA = "0" * 64  # 出典を足す時に仮に入れる値（SKILL.md の「出典を足す・取り直す手順」）
 # 逐語の引用が短すぎると、出典の本文のどこにでも当たって照合の意味が無くなる。15 字は、1〜2 語の句を外し、短い 1 文を通す下限（運用の値）。
 MIN_VERBATIM_CHARS = 15
 # 引用の長さの上限。criteria/doc-practices.json の method.license_policy（短い逐語の目安 30 語以内）と同じ値にする。
@@ -137,6 +139,8 @@ def validate(data, bodies=None):
             _enum(s, k, where, errors)
         if "sha256" in s and not (isinstance(s["sha256"], str) and SHA256.fullmatch(s["sha256"])):
             errors.append("%s: sha256: invalid %r" % (where, s["sha256"]))
+        elif s.get("sha256") == PLACEHOLDER_SHA:
+            errors.append("%s: sha256: invalid (仮の値のまま)" % where)
         if sid:
             sources[sid] = s
 
@@ -234,8 +238,10 @@ def validate(data, bodies=None):
         for sid, s in sources.items():
             if sid not in bodies:
                 errors.append("%s: body: missing (%s.html が無い)" % (sid, sid))
-            elif s.get("sha256") and hashlib.sha256(bodies[sid]).hexdigest() != s["sha256"]:
-                errors.append("%s: sha256: mismatch (出典が取得時から変わった)" % sid)
+            elif s.get("sha256"):
+                actual = hashlib.sha256(bodies[sid]).hexdigest()
+                if actual != s["sha256"]:
+                    errors.append("%s: sha256: mismatch (取得時の本文と違う。今の本文は %s)" % (sid, actual))
     return errors
 
 
@@ -246,8 +252,8 @@ def warnings(data, errors=()):
     if n < WARN_MIN_VIEWPOINTS:
         out.append("WARN: viewpoints が %d 件（%d 件未満）" % (n, WARN_MIN_VIEWPOINTS))
     if any(": sha256: mismatch" in e for e in errors):
-        out.append("WARN: sha256 が合わない出典は改版された。引用がまだ本文にあれば（quote の not found が無ければ）、"
-                   "その出典の fetched_on と sha256 を更新する。無ければ観点の引用を差し替える")
+        out.append("WARN: sha256 が合わない出典がある。直し方（引用の差し替えと、fetched_on と sha256 の更新）は、"
+                   "SKILL.md の「観点 JSON を直す時」の「出典を足す・取り直す手順」")
     return out
 
 
@@ -261,6 +267,7 @@ def load_bodies(directory, ids):
 
 
 def fetch(data, out_dir, opener=None):
+    """各出典を取って out_dir に保存し、誤りの list を返す。既にある本文は上書きせず、違えば stdout に WARN を出す。"""
     opener = opener or urllib.request.urlopen
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -287,7 +294,14 @@ def fetch(data, out_dir, opener=None):
         except Exception as e:  # noqa: BLE001 - 取得の失敗はどれも報告して続ける
             errors.append("%s: fetch: %s" % (sid, e))
             continue
-        (out_dir / ("%s.html" % sid)).write_bytes(body)
+        path = out_dir / ("%s.html" % sid)
+        if not path.exists():
+            # 途中で落ちて欠けた本文が残ると、次の fetch が上書きせずに守ってしまうので、書き終えてから名前を付ける。
+            part = out_dir / ("%s.part" % sid)
+            part.write_bytes(body)
+            part.replace(path)
+        elif path.read_bytes() != body:
+            print("WARN: %s: 今の本文が %s と違う（上書きしていない）" % (sid, path.name))
     return errors
 
 

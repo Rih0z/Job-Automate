@@ -7,8 +7,8 @@
     "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・GitLab の文書の手引き・公開の図の skill（diagram-design・claude-code-skills））。government = 各国政府の公開の手引き（Digital.gov・英国政府 Analysis Function など）。出典の無い本 repo の運用は repo-practice とし、must_pass にしない。",
     "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
     "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。sources[].license は取得時にページで観察した表示で、法的な確認ではない。",
-    "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる時は scripts/check_doc_practices.py fetch <この JSON> --out .tmp/doc-sources で取り直し、check <この JSON> --sources-dir .tmp/doc-sources を実行する。sha256 が合わない時は出典が改版されたので、引用がまだ本文にあれば fetched_on と sha256 を更新し、無ければ観点の引用を差し替える。",
-    "cache": "取得した本文は .tmp/doc-sources/<source id>.html（gitignore 対象）。sha256 は取得したバイト列のハッシュ。出典の更新を確かめる時は取得し直して照合する。",
+    "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる手順と、出典を取り直す・足す手順は、SKILL.md の「観点 JSON を直す時」にだけ書く。",
+    "cache": "取得した本文は .tmp/doc-sources/<source id>.html（gitignore 対象）。sha256 は取得したバイト列のハッシュ。",
     "citation_support": "機械の検査（check_doc_practices.py）は、引用が出典の本文に逐語で在ることまでしか確かめない。引用が観点の文を支えているか（出典の主張を超えていないか）は、観点を足す・直す時に別のエージェントが読んで判定する。出典を超えた部分は adaptation_ja に書くか、origin を repo-practice にする。",
     "check_method_rule": "check_method: machine は、同梱の script が判定する観点だけに付ける（DOC-27 = check_diagram_html.py E2、DOC-41 = 検査 script の実行記録）。他は agent か human。"
   },
@@ -39,11 +39,11 @@
     },
     {
       "id": "openai-doc-good",
-      "title": "What makes documentation good",
+      "title": "What makes documentation good（2026-12-22 に main から外された記事。外される前の commit に固定した版）",
       "publisher": "OpenAI (openai-cookbook)",
-      "url": "https://raw.githubusercontent.com/openai/openai-cookbook/main/articles/what_makes_documentation_good.md",
+      "url": "https://raw.githubusercontent.com/openai/openai-cookbook/c57984af4a98bdca7fc46ac461f32e184ee98ad9/articles/what_makes_documentation_good.md",
       "kind": "official-vendor",
-      "fetched_on": "2026-11-25",
+      "fetched_on": "2026-12-24",
       "method": "raw-http",
       "sha256": "b21363424a0b57b0c6e4ebe195f30c3e08e32a4f389f60d6ea18c816c762ac5a",
       "read_status": "verbatim",
@@ -183,13 +183,13 @@
     },
     {
       "id": "mermaid-a11y",
-      "title": "Accessibility Options",
+      "title": "Syntax Basics（Accessibility の節）",
       "publisher": "Mermaid",
-      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/config/accessibility.md",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/docs/intro/syntax-reference.md",
       "kind": "community-standard",
-      "fetched_on": "2026-11-25",
+      "fetched_on": "2026-12-24",
       "method": "raw-http",
-      "sha256": "676088f8e00cecc020f0e6eda09be85fba4dc6180e523963e7700246f78491a7",
+      "sha256": "8438539fc795a15474440178928e7aa2b85d638b33afe7c4ac094cb054793e1f",
       "read_status": "verbatim",
       "license": "未確認（ページに表示を見つけられなかった。引用は短い逐語のみ）"
     },
@@ -953,11 +953,11 @@
       "id": "mermaid-sequence",
       "title": "Sequence diagrams (syntax)",
       "publisher": "Mermaid (mermaid-js/mermaid)",
-      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/sequenceDiagram.md",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/docs/syntax/sequenceDiagram.md",
       "kind": "community-standard",
-      "fetched_on": "2026-12-03",
+      "fetched_on": "2026-12-24",
       "method": "raw-http",
-      "sha256": "6a6b0b0d7e8d161cfe197e7a372dbe0c864e30b91459892e68652aca1fbe8b13",
+      "sha256": "a252e0f1a326fef3bcf3e3654f3f71a782b97a093b36df616bdda0dfc23fe6f5",
       "read_status": "verbatim",
       "license": "MIT（mermaid-js/mermaid リポジトリ）"
     },
@@ -1025,11 +1025,11 @@
       "id": "mermaid-flowchart",
       "title": "Flowcharts (syntax)",
       "publisher": "Mermaid (mermaid-js/mermaid)",
-      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/flowchart.md",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/docs/syntax/flowchart.md",
       "kind": "community-standard",
-      "fetched_on": "2026-12-03",
+      "fetched_on": "2026-12-24",
       "method": "raw-http",
-      "sha256": "17b696bb3bc17b371415d0c8217e2a81aab47df4c868b0d1ceb536d56d57ae56",
+      "sha256": "1de2a8bb2b5f13a71e4426714aa3e9f518bccd966e236dc654734de3c4c78b34",
       "read_status": "verbatim",
       "license": "MIT（mermaid-js/mermaid リポジトリ）"
     },
@@ -1037,11 +1037,11 @@
       "id": "mermaid-state",
       "title": "State diagrams (syntax)",
       "publisher": "Mermaid (mermaid-js/mermaid)",
-      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/mermaid/src/docs/syntax/stateDiagram.md",
+      "url": "https://raw.githubusercontent.com/mermaid-js/mermaid/develop/packages/docs/syntax/stateDiagram.md",
       "kind": "community-standard",
-      "fetched_on": "2026-12-03",
+      "fetched_on": "2026-12-24",
       "method": "raw-http",
-      "sha256": "ec7a967deccb1cdb1c54c30c384194da8f9b9e19584bae4f1d941627f1cbbbbe",
+      "sha256": "9fe8fb2d678016feba668b34cd9005b3eeff9dfd74c7f8c5e56d1289181d15fb",
       "read_status": "verbatim",
       "license": "MIT（mermaid-js/mermaid リポジトリ）"
     },
@@ -1700,10 +1700,11 @@
         },
         {
           "id": "mermaid-a11y",
-          "quote": "titles, and descriptions to the rendered SVG",
+          "quote": "Add `accTitle` and `accDescr` inside a diagram to emit",
           "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "adaptation_ja": "Mermaid の mindmap と ishikawa は accTitle・accDescr を持たず、書いた行は図の文字として出る（出典 mermaid-a11y の同じ節）。この 2 種類は Mermaid で描かず、title と desc を付けられる HTML のインライン SVG で描く（この skill の足し分）。"
     },
     {
       "id": "DOC-28",
@@ -5023,7 +5024,7 @@
     {
       "vendor": "openai",
       "name": "What makes documentation good（cookbook の記事）",
-      "url": "https://raw.githubusercontent.com/openai/openai-cookbook/main/articles/what_makes_documentation_good.md",
+      "url": "https://raw.githubusercontent.com/openai/openai-cookbook/c57984af4a98bdca7fc46ac461f32e184ee98ad9/articles/what_makes_documentation_good.md",
       "license": "MIT（openai-cookbook リポジトリ）",
       "adopted": [
         "DOC-02",
@@ -5084,7 +5085,7 @@
     {
       "topic": "図の書式: HTML のインライン SVG か Mermaid か",
       "positions_ja": "Kubernetes と google-cloud-solution-architecture は Mermaid（md の中の文字の source）を使う。移植元の運用はオフラインの配布先でも読めるよう HTML のインライン SVG に統一した。",
-      "resolution_ja": "既定は自己完結の HTML（インライン SVG）。Mermaid を描画する場（GitHub の md 等）だけで読む文書では Mermaid も可とし、その時は accTitle・accDescr を付ける（DOC-27）。どちらでも元の source を版管理する（DOC-38）。",
+      "resolution_ja": "既定は自己完結の HTML（インライン SVG）。Mermaid を描画する場（GitHub の md 等）だけで読む文書では Mermaid も可とし、その時は accTitle・accDescr を付ける（DOC-27。付けられない mindmap と ishikawa は HTML で描く）。どちらでも元の source を版管理する（DOC-38）。",
       "viewpoints": [
         "DOC-27",
         "DOC-38"

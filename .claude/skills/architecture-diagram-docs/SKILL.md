@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.13.0"
+  version: "2.14.0"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -14,7 +14,7 @@ metadata:
 
 ## 前提
 
-- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける）。ただし「詳しく見る資料」として指される詳細資料には Mermaid を使わない（詳細資料は docs の下に正本を置いて HTML で公開する）。両方の書式の食い違いの扱いは JSON の `disagreements`。
+- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（DOC-27 の `accTitle`・`accDescr` を必ず付ける。付けられない `mindmap` と `ishikawa` は HTML で描く）。ただし「詳しく見る資料」として指される詳細資料には Mermaid を使わない（詳細資料は docs の下に正本を置いて HTML で公開する）。両方の書式の食い違いの扱いは JSON の `disagreements`。
 - 検査 script は Python 3.8 以上の標準ライブラリだけで動く。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
 - 読み手テストの記録（E10）の置き場の決まりがある repo は、skill フォルダの直下に `diagram-check.json` を置く（形は「設定」の節）。無ければ、git で追跡された file ならどこに置いてもよい。
 - 手順 8-3 の読み手テストには Claude Code の `claude -p` を使う（Agent ツールの subagent はリポジトリの CLAUDE.md などを読み込むので、文脈を持たない読み手にならない）。分離の考え方は [review-snapshot-reader.md](../_shared/review-snapshot-reader.md)（他の repo へ写す時は、この file も同じ相対の場所に写す）。同資料の manifest は、手順 8-3 では作らず、起動文で写しの file 名を名指しして代える。`--restricted` は file のツールを作業ディレクトリの中に絞る（`claude --help`）が、読んだ file は起動の出力でも確かめる。
@@ -167,10 +167,27 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 観点 JSON を直す時
 
-- 観点を足す・直す時は、出典を `curl` で取得した生の本文から逐語で引用する（要約を返す取得手段の出力は証拠にしない）。引用は 30 語以内で、出典の文・雛形を翻訳・複製しない。出典の無い運用は `origin: repo-practice`・`must_pass: false`・`rationale_ja` 必須。
+- 観点を足す・直す時は、出典を下の手順（`fetch`）で取得した生の本文から逐語で引用する（要約を返す取得手段の出力は証拠にしない）。引用は 30 語以内で、出典の文・雛形を翻訳・複製しない。出典の無い運用は `origin: repo-practice`・`must_pass: false`・`rationale_ja` 必須。
 - 検査 script が確かめるのは「引用が出典の本文に逐語で在る」ことまで。引用が観点の文を支えているか（出典の主張を超えていないか）は、別のエージェントに観点と引用を読ませて判定させる。超えた部分は `adaptation_ja` に書くか `repo-practice` にする。`check_method: machine` は同梱の script が判定する観点だけに付ける（JSON の `method.check_method_rule`）。
-- 検査（repo のルートで実行）: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json`（構造）。逐語と sha256 も確かめる時は `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources` で取り直してから `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources`。sha256 が合わないのは出典の改版で、引用がまだ本文にあれば `fetched_on` と `sha256` を更新する。
-- Google の資料の文の観点と構造と要素の観点（DOC-46〜122）と、図の種類と図の作り方の観点（DOC-123〜143）と、文書の組の整理の観点（DOC-144〜148）と、表の観点（DOC-149〜151）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。
+- 検査（repo のルートで実行）: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json`（構造）。固定した本文がある環境では `--sources-dir .tmp/doc-sources` を付けて、逐語と sha256 も確かめる。
+
+### 出典を足す・取り直す手順
+
+出典を足す時も、改版と URL の移転を確かめる時も、この手順で行う。固定した本文の置き場は `.tmp/doc-sources`、今の本文を取る置き場は `.tmp/doc-sources-new`（どちらも git に入れない）。`fetch` は置き場に無い本文だけを保存し、既にある本文は上書きせず、今の本文と違えば `WARN: {id}:` で知らせる。
+
+1. 出典を足す時は、JSON に出典を足す。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
+2. `.tmp/doc-sources-new` に前の物があれば消し、今の本文を取る: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources-new`。`{id}: fetch:` に HTTP 404 が出た出典は、資料の今の置き場を探して `url` を直す。`url` を直したら、前の URL で取れた `{id}.html` があれば消してから、もう一度取る。
+3. `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources-new` を走らせ、行ごとに分ける。
+   - `quote: not found in body`: 引用が本文に無い。今の本文から引用を選び直し、別のエージェントに、引用が観点の文を支えるかを判定させる。
+   - `sha256: mismatch` だけで、足しても直してもいない出典: 引用は残っているので、そのままでよい。取得のたびにバイト列が変わるページがあるので、この置き場で exit 0 になることは求めない。
+4. 足した・直した出典だけ、JSON の `sha256` を `mismatch` の行に出る今の値に、`fetched_on` を取った日にする。
+5. commit の前に確かめる。本文を取らずに出典だけを commit しない（逐語の試験が skip になり、欠けに気づけない）。
+   - 固定した本文がある時（別の作業ツリーにだけある時は写す）: 足した・直した出典の本文を `.tmp/doc-sources-new` から `.tmp/doc-sources` へ写し（ここは上書きする）、`check` に `--sources-dir .tmp/doc-sources` を付けて exit 0 になり、`python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py` が skip なしで通る。
+   - 固定した本文が無い時（clone した直後など）: 3. の `check` をもう一度走らせ、`not found in body` と `body: missing` の行が無く、足した・直した出典に `sha256:` の行が無い。`.tmp/doc-sources` は作らない（作ると、同じ試験がほかの出典の版の違いで落ちる）。同じ試験は逐語の分が skip になる。
+
+### 採否の記録
+
+- Google の資料の文の観点と構造と要素の観点（DOC-46〜122）と、図の種類と図の作り方の観点（DOC-123〜143）と、文書の組の整理の観点（DOC-144〜148）と、表の観点（DOC-149〜151）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。採否の理由に出てくる端末ローカルの試しの文書（F1〜F7・P1 など）は移植元の記録で、この skill には入っていない。
 - Anthropic・OpenAI・Google の skill から取り込んだ所と取り込まなかった所・理由・ライセンスは、JSON の `vendor_skills` と `not_found` が正本。
 
 ## 試験
@@ -194,8 +211,8 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 | E4 | タブの `aria-controls` と `role="tabpanel"` の id を対応させる |
 | E5・E6 | `meta`（name="viewport"）・`prefers-color-scheme` の CSS・`title` 要素を足す（雛形に入っている） |
 | 観点 JSON の検査が exit 2 | JSON の書式の誤りかファイルが無い。メッセージの位置を直す |
-| 観点 JSON の検査が exit 1 | stderr の `{位置}: {キー}: {内容}` の行ごとに JSON を直す。`sha256: mismatch` は出典の改版で、stdout の WARN の案内どおり、引用がまだ本文にあれば `fetched_on` と `sha256` を更新し、無ければ引用を差し替える |
-| `fetch` が exit 1 | `{id}: fetch:` の行の出典が取れなかった（ネットワーク・URL の移転）。URL を確かめて直すか、時間をおいて取り直す。`{id}: url:` は https 以外の URL で、取りに行かない |
+| 観点 JSON の検査が exit 1 | stderr の `{位置}: {キー}: {内容}` の行ごとに JSON を直す。`sha256: mismatch` と `quote: not found in body` は「観点 JSON を直す時」の「出典を足す・取り直す手順」に従う |
+| `fetch` が exit 1 | `{id}: fetch:` の行の出典が取れなかった（ネットワーク・URL の移転）。404 なら「出典を足す・取り直す手順」で URL を直し、ほかは時間をおいて取り直す。`{id}: url:` は https 以外の URL で、取りに行かない |
 
 ## 例
 
@@ -211,5 +228,6 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.14.0: `fetch` が既にある本文を上書きしなくなった。出典を足す・取り直す手順を 1 か所にまとめ、`sha256: mismatch` の行に今の値を出す。HTTP 404 になった出典 5 件（Mermaid 4 件・OpenAI の cookbook 1 件）の URL を直し、DOC-27 の Mermaid の引用を今の本文から選び直し、`accTitle` を付けられない図の種類の扱いを足した。仮の `sha256` を誤りにした。雛形の時間の振る舞いの図で、重なっていた文字を離した。
 - 2.13.0: 雛形 2 つの script を、`#` の先がタブでない時はその要素を含むタブを開いて送る形にした（写し先の repo にあった改善）。subagent を起動できない環境の扱いと、段の宣言を skill フォルダの外に置く理由の条件を書いた。試験の C-46 は SKILL.md を見ない（写し先は SKILL.md を自分の決まりに合わせて直すため）。
 - 2.12.0: 写し先の repo の 2.10.2 にしか無かった変更を取り込んだ（実装のコードが無い図の種類の扱い、照合の範囲を作成者が決めない、日本語の点検の段と利用者への返し方、1.x からの移行の表を references へ、置き場所の印を `{…}` に、HTML の要素名を山括弧なしで書く）。

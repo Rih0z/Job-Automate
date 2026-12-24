@@ -96,7 +96,7 @@
             ],
             [
               "<code>scripts/check_doc_practices.py</code>",
-              "観点 <code>JSON</code> の検査（構造・参照・逐語の引用・sha256）と出典の取り直し（図の検査には使わない）"
+              "観点 <code>JSON</code> の検査（構造・参照・逐語の引用・sha256）と出典の本文の取得（既にある本文は上書きせず、違えば知らせる。図の検査には使わない）"
             ],
             [
               "<code>scripts/test_*.py</code>",
