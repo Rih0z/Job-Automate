@@ -132,6 +132,34 @@ def row_of(source, at, status="applied"):
     return {"source": source, "status": status, "target_commit": None, "reason": None, "at": at}
 
 
+def python_probe(top):
+    """hook が起動する python を見分ける場を作る（CR-154。3 つの hook の試験の file に同じ物がある）。
+
+    PYTHONPATH に置いた sitecustomize.py は、site を読む起動（-S の無い起動）だけが import し、site.txt に 1 行足す。
+    候補の代わりは PATH の先頭の bin に置く。返すのは (環境変数, site.txt の行を読む関数, 候補を置く関数, 壊れた候補が起動されたかを見る関数)。
+    """
+    top = Path(top)
+    custom, bin_, site, broken = top / "custom", top / "bin", top / "site.txt", top / "broken.txt"
+    for d in (custom, bin_):
+        d.mkdir()
+    (custom / "sitecustomize.py").write_text(
+        "import os, sys\nwith open(os.environ['SITE_MARK'], 'a', encoding='utf-8') as f:\n    f.write(' '.join(sys.argv[:1]) + '\\n')\n",
+        encoding="utf-8")
+    real = f'exec "{Path(sys.executable).as_posix()}" "$@"'
+    bodies = {"real": real, "broken": 'echo x >> "$BROKEN_MARK"\nexit 1',
+              "broken only in site": f'[ "$1" = "-S" ] || exit 1\n{real}',
+              "broken only without site": f'[ "$1" != "-S" ] || exit 1\n{real}'}
+
+    def put(python3, python, py):
+        for name, kind in (("python3", python3), ("python", python), ("py", py)):
+            (bin_ / name).write_text("#!/bin/sh\n" + bodies[kind] + "\n", encoding="utf-8", newline="\n")
+            (bin_ / name).chmod(0o755)
+
+    env = {"PYTHONPATH": str(custom), "SITE_MARK": str(site), "BROKEN_MARK": str(broken),
+           "PATH": str(bin_) + os.pathsep + os.environ["PATH"]}
+    return env, lambda: site.read_text(encoding="utf-8").splitlines() if site.exists() else [], put, broken.exists
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -1324,6 +1352,58 @@ class TestPostToolEntry(Base):
         p = self.run_post_entry(ev, drop=("PYTHONUTF8",))
         self.assertEqual((p.returncode, p.stdout.strip()), (0, b""), p.stderr)
         self.assertEqual(self.own_lines(), [head])
+
+class TestPostToolEntryPythonWithoutSite(Base):
+    """post-tool の入口が起動する python のすべてに -S を付ける（CR-154。site を読む時間が、負荷の高い時に起動 1 回で 5 秒を超える）。"""
+
+    run_post_entry = TestPostToolEntry.run_post_entry
+
+    def setUp(self):
+        super().setUp()
+        self.write_start()
+        self.env, self.with_site, self.put_pythons, self.broken_was_run = python_probe(self.tmp)
+        self.sha = commit(self.src, ".claude/skills/x.md", T1)
+        self.ev = {"session_id": SID, "hook_event_name": "PostToolUse", "tool_name": "Bash",
+                   "tool_input": {"command": CMT}, "tool_response": {"stdout": f"[main {self.sha[:7]}] x\n 1 file changed"}}
+
+    def entry(self, drop=("LOCAL_PROPAGATION_PYTHON",)):
+        p = self.run_post_entry(self.ev, env=self.env, drop=drop)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout.decode("utf-8").strip()
+
+    def assert_recorded(self, out):
+        self.assertEqual((out, self.own_lines() if self.commits_file().exists() else []), ("", [self.sha]))
+
+    def test_post_tool_entry_starts_no_python_with_site(self):  # T1
+        self.put_pythons("real", "real", "real")
+        for drop in ((), ("LOCAL_PROPAGATION_PYTHON",)):  # 使う python を環境変数で決めた時と、候補を探す時
+            with self.subTest(drop):
+                for f in (self.commits_file(), Path(self.env["SITE_MARK"])):
+                    f.unlink(missing_ok=True)
+                self.assert_recorded(self.entry(drop))
+                self.assertEqual(self.with_site(), [])
+
+    def test_post_tool_entry_skips_a_broken_candidate(self):  # T2
+        self.put_pythons("broken", "real", "real")
+        self.assert_recorded(self.entry())
+        self.assertTrue(self.broken_was_run())
+
+    def test_post_tool_entry_uses_a_candidate_broken_only_in_site(self):  # T3（最後の候補まで進むことも見る）
+        self.put_pythons("broken", "broken", "broken only in site")
+        self.assert_recorded(self.entry())
+
+    def test_post_tool_entry_all_candidates_broken_notice(self):  # T4
+        self.put_pythons("broken", "broken", "broken")
+        self.assertEqual(json.loads(self.entry())["systemMessage"],
+                         "local-propagation: python が見つからないので、この session の commit を記録していない")
+        self.assertFalse(self.commits_file().exists())
+        self.assertTrue(self.broken_was_run())
+
+    def test_post_tool_entry_skips_a_candidate_broken_only_without_site(self):  # T5
+        self.put_pythons("broken only without site", "real", "real")
+        self.assert_recorded(self.entry())
+        self.assertEqual(self.with_site(), [])
+
 
 # ---------- git の timeout（rev.5 F3） ----------
 SLEEPER = [sys.executable, "-c", "import time; time.sleep(5)"]

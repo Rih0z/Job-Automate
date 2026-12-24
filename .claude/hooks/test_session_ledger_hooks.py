@@ -8,10 +8,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 LD = Path(".tmp") / "session-ledger"
@@ -29,6 +31,34 @@ BASH = find_bash()
 
 def utcnow():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def python_probe(top):
+    """hook が起動する python を見分ける場を作る（CR-154。3 つの hook の試験の file に同じ物がある）。
+
+    PYTHONPATH に置いた sitecustomize.py は、site を読む起動（-S の無い起動）だけが import し、site.txt に 1 行足す。
+    候補の代わりは PATH の先頭の bin に置く。返すのは (環境変数, site.txt の行を読む関数, 候補を置く関数, 壊れた候補が起動されたかを見る関数)。
+    """
+    top = Path(top)
+    custom, bin_, site, broken = top / "custom", top / "bin", top / "site.txt", top / "broken.txt"
+    for d in (custom, bin_):
+        d.mkdir()
+    (custom / "sitecustomize.py").write_text(
+        "import os, sys\nwith open(os.environ['SITE_MARK'], 'a', encoding='utf-8') as f:\n    f.write(' '.join(sys.argv[:1]) + '\\n')\n",
+        encoding="utf-8")
+    real = f'exec "{Path(sys.executable).as_posix()}" "$@"'
+    bodies = {"real": real, "broken": 'echo x >> "$BROKEN_MARK"\nexit 1',
+              "broken only in site": f'[ "$1" = "-S" ] || exit 1\n{real}',
+              "broken only without site": f'[ "$1" != "-S" ] || exit 1\n{real}'}
+
+    def put(python3, python, py):
+        for name, kind in (("python3", python3), ("python", python), ("py", py)):
+            (bin_ / name).write_text("#!/bin/sh\n" + bodies[kind] + "\n", encoding="utf-8", newline="\n")
+            (bin_ / name).chmod(0o755)
+
+    env = {"PYTHONPATH": str(custom), "SITE_MARK": str(site), "BROKEN_MARK": str(broken),
+           "PATH": str(bin_) + os.pathsep + os.environ["PATH"]}
+    return env, lambda: site.read_text(encoding="utf-8").splitlines() if site.exists() else [], put, broken.exists
 
 
 class Base(unittest.TestCase):
@@ -253,6 +283,50 @@ class HookTests(Base):
         self.assertEqual(r.stdout.splitlines()[1:], [
             "[session-ledger] まだ終えていない前の指示が 1 件: U-001（in-scope）「指示その1」"
             "。新しい指示で置き換えず、両方を扱う"])
+
+
+class WriteHookPythonWithoutSite(Base):
+    """post-write が起動する python のすべてに -S を付ける（CR-154。site を読む時間が、負荷の高い時に起動 1 回で 5 秒を超える）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write_ledger("s1", [])
+        env, self.with_site, self.put_pythons, self.broken_was_run = python_probe(self.root)
+        patcher = mock.patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def register(self):
+        """本番と同じく PYTHONUTF8 を置かずに入口を起動し、台帳に載った file を返す。"""
+        r = self.hook("post-write-tmp-register.sh",
+                      {"session_id": "s1", "hook_event_name": "PostToolUse", "tool_name": "Write",
+                       "tool_input": {"file_path": str(self.root / ".tmp" / "日本語.json")}}, utf8_env=False)
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+        return [f["path"] for f in self.ledger("s1")["files"]]
+
+    def test_write_hook_starts_no_python_with_site(self):  # W1
+        self.put_pythons("real", "real", "real")
+        self.assertEqual(self.register(), [".tmp/日本語.json"])
+        self.assertEqual(self.with_site(), [])
+
+    def test_write_hook_skips_a_broken_candidate(self):  # W2
+        self.put_pythons("broken", "real", "real")
+        self.assertEqual(self.register(), [".tmp/日本語.json"])
+        self.assertTrue(self.broken_was_run())
+
+    def test_write_hook_passes_quietly_when_all_candidates_are_broken(self):  # W3
+        self.put_pythons("broken", "broken", "broken")
+        self.assertEqual(self.register(), [])
+        self.assertTrue(self.broken_was_run())
+
+    def test_write_hook_uses_a_candidate_broken_only_in_site(self):  # W4（最後の候補まで進むことも見る）
+        self.put_pythons("broken", "broken", "broken only in site")
+        self.assertEqual(self.register(), [".tmp/日本語.json"])
+
+    def test_write_hook_skips_a_candidate_broken_only_without_site(self):  # W5
+        self.put_pythons("broken only without site", "real", "real")
+        self.assertEqual(self.register(), [".tmp/日本語.json"])
+        self.assertEqual(self.with_site(), [])
 
 
 if __name__ == "__main__":

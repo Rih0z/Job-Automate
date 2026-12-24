@@ -35,6 +35,7 @@
 #   オプションの値が commit の命令は、status と命令なしのほか（git -C commit log など）は、commit でなくても止めうる。
 #   部品が使えない間は、入力に git と commit の文字列がある、読むだけのコマンドも検査し、commit する木は読まずにこの repo とみなす。
 #   check-new は index（staged）を見るので、commit -a で未ステージの新規 file が入ることはない（新規 file は add が要る）。
+# python は全部 -S（site を読まない）で起動する。負荷の高い時に site を読むだけで 5 秒を超え、時間切れになるため（CR-154）。呼ぶ script は標準ライブラリと同じ repo の部品だけを使う。
 # 試験用の継ぎ目: LEDGER_GATE_TIMEOUT_SEC（検査 1 つを待つ秒数。既定 15。検査は最大 3 つで計 45 秒、
 #   その前の git は合わせて 6 秒までなので、settings.json の hook の timeout 60 秒に収まる）。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。script の場所は先頭の ISSUE_TRACKER・KNOWHOW_CHECK（既定はこの hook の隣の .claude/skills/ の中）。
@@ -58,7 +59,7 @@ for cand in python3 python py; do
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break
   fi
 done
@@ -179,7 +180,7 @@ for label, args in checks:
         notes.append(f"{label} の script が無いので評価できない: {where}")
         continue
     try:
-        p = subprocess.run([sys.executable, *args], cwd=root, capture_output=True, text=True,
+        p = subprocess.run([sys.executable, "-S", *args], cwd=root, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=TIMEOUT,
                            env=CLEAN if label == PLAN else None)
     except Exception as ex:

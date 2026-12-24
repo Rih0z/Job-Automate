@@ -48,6 +48,34 @@ def kh(status):
             "reflect_to": [{"path": "CLAUDE.md"}], "status": status, "retired_reason": None}
 
 
+def python_probe(top):
+    """hook が起動する python を見分ける場を作る（CR-154。3 つの hook の試験の file に同じ物がある）。
+
+    PYTHONPATH に置いた sitecustomize.py は、site を読む起動（-S の無い起動）だけが import し、site.txt に 1 行足す。
+    候補の代わりは PATH の先頭の bin に置く。返すのは (環境変数, site.txt の行を読む関数, 候補を置く関数, 壊れた候補が起動されたかを見る関数)。
+    """
+    top = Path(top)
+    custom, bin_, site, broken = top / "custom", top / "bin", top / "site.txt", top / "broken.txt"
+    for d in (custom, bin_):
+        d.mkdir()
+    (custom / "sitecustomize.py").write_text(
+        "import os, sys\nwith open(os.environ['SITE_MARK'], 'a', encoding='utf-8') as f:\n    f.write(' '.join(sys.argv[:1]) + '\\n')\n",
+        encoding="utf-8")
+    real = f'exec "{Path(sys.executable).as_posix()}" "$@"'
+    bodies = {"real": real, "broken": 'echo x >> "$BROKEN_MARK"\nexit 1',
+              "broken only in site": f'[ "$1" = "-S" ] || exit 1\n{real}',
+              "broken only without site": f'[ "$1" != "-S" ] || exit 1\n{real}'}
+
+    def put(python3, python, py):
+        for name, kind in (("python3", python3), ("python", python), ("py", py)):
+            (bin_ / name).write_text("#!/bin/sh\n" + bodies[kind] + "\n", encoding="utf-8", newline="\n")
+            (bin_ / name).chmod(0o755)
+
+    env = {"PYTHONPATH": str(custom), "SITE_MARK": str(site), "BROKEN_MARK": str(broken),
+           "PATH": str(bin_) + os.pathsep + os.environ["PATH"]}
+    return env, lambda: site.read_text(encoding="utf-8").splitlines() if site.exists() else [], put, broken.exists
+
+
 @unittest.skipUnless(GIT, "git が無い")
 class TestLedgerGate(unittest.TestCase):
     def setUp(self):
@@ -237,6 +265,43 @@ class TestLedgerGate(unittest.TestCase):
         self.ledger("queued")
         rc, out, err = self.run_hook("git commit -m x")
         self.assertTrue(self.denied(out), "台帳を置けば検査する（対の確認）")
+
+    # hook が起動する python のすべてに -S を付ける（CR-154。site を読む時間が、負荷の高い時に起動 1 回で 5 秒を超える）
+    def gate_with(self, *pythons):
+        """python3・python・py の順に候補を置き、未反映の knowhow がある commit を渡す。"""
+        env, self.with_site, put_pythons, self.broken_was_run = python_probe(self.top)
+        self.env.update(env, LEDGER_GATE_TIMEOUT_SEC="50")  # 上限を見ない試験が、機械の負荷で落ちないようにする
+        put_pythons(*pythons)
+        self.ledger("queued")
+        rc, out, err = self.run_hook("git commit -m x")
+        self.assertEqual(rc, 0, err)
+        return out
+
+    def assert_found_queued(self, out):
+        self.assertTrue(self.denied(out), out)
+        self.assertIn("KH-0001", out["hookSpecificOutput"]["permissionDecisionReason"])
+
+    def test_marker_catches_a_python_started_with_site(self):  # L1（見つけ方そのもの）
+        env, with_site, _, _ = python_probe(self.top)
+        for flags in ([], ["-S"]):
+            subprocess.run([sys.executable, *flags, "-c", "pass"], env=dict(self.env, **env), check=True)
+        self.assertEqual(with_site(), ["-c"])
+
+    def test_broken_candidate_is_skipped(self):  # L3
+        self.assert_found_queued(self.gate_with("broken", "real", "real"))
+        self.assertTrue(self.broken_was_run())
+
+    def test_all_candidates_broken_passes_with_message(self):  # L4
+        self.assertEqual(self.gate_with("broken", "broken", "broken"), {
+            "systemMessage": "[ledger-gate] python が見つからないため、git commit の前の「関連:」欄・合格の条件と"
+                             " knowhow 台帳の確認を評価できない（止めていません）。"})
+        self.assertTrue(self.broken_was_run())
+
+    def test_candidate_broken_only_in_site_is_used(self):  # L5（最後の候補まで進むことも見る）
+        self.assert_found_queued(self.gate_with("broken", "broken", "broken only in site"))
+
+    def test_candidate_broken_only_without_site_is_skipped(self):  # L6
+        self.assert_found_queued(self.gate_with("broken only without site", "real", "real"))
 
 
 PLAN_TESTS = HERE.parent / "skills" / "_shared" / "scripts" / "test_file_issue.py"
@@ -524,6 +589,16 @@ class TestPlanGate(unittest.TestCase):
         for name, value in (("GIT_INDEX_FILE", good), ("GIT_DIR", other / ".git"), ("GIT_WORK_TREE", other)):
             with self.subTest(case=name), mock.patch.dict(self.env, {name: str(value)}):
                 self.assert_denied(self.run_hook("git commit -m x"), "P1")
+
+    def test_three_checks_start_no_python_with_site(self):  # L2（CR-154。検査が出した中身を見て、3 つとも動いたことを確かめる）
+        env, with_site, put_pythons, _ = python_probe(self.top)
+        self.env.update(env, LEDGER_GATE_TIMEOUT_SEC="50")  # 上限を見ない試験が、機械の負荷で落ちないようにする
+        put_pythons("real", "real", "real")
+        self.put(".claude/knowhow.json", self.fx.dump({"schema": "knowhow/v1", "entries": [kh("queued")]}))
+        self.put("issues/open/0002.md", "# 新規\n".encode())
+        self.break_plan()
+        self.assert_denied(self.run_hook("git commit -m x"), "issues/open/0002.md", "KH-0001", "P1")
+        self.assertEqual(with_site(), [])
 
 
 if __name__ == "__main__":
