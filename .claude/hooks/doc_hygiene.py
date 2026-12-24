@@ -526,6 +526,9 @@ class GitView:
     def __init__(self, root):
         self.root = root
         self.env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", LC_ALL="C")
+        # 得られた答え。負荷の高い時は git の起動 1 回ごとに遅れ、gate の時間の上限を超えるので、同じ事を 2 回聞かない
+        # （CR-154）。「無い」は、git の一時的な失敗（128）と見分けられないので覚えない
+        self.known_revs, self.known_texts = set(), {}
 
     def run(self, *args, ok=(0,), stdin=None):
         try:
@@ -544,7 +547,11 @@ class GitView:
             raise NotARepoError("git のリポジトリでない")
 
     def has_rev(self, rev):
+        if rev in self.known_revs:
+            return True
         code, _ = self.run("rev-parse", "--verify", "-q", rev + "^{commit}", ok=(0, 1, 128))
+        if code == 0:
+            self.known_revs.add(rev)
         return code == 0
 
     def ls_files(self):
@@ -617,8 +624,12 @@ class GitView:
             except OSError:
                 return None
         spec = ":" + path if where == "cached" else f"{where}:{path}"
-        code, out = self.run("show", spec, ok=(0, 128))
-        return out if code == 0 else None
+        if spec not in self.known_texts:
+            code, out = self.run("show", spec, ok=(0, 128))
+            if code != 0:
+                return None
+            self.known_texts[spec] = out
+        return self.known_texts[spec]
 
     def read_many(self, paths, where):
         """複数の path を 1 回の git cat-file --batch で読む（{path: 本文 か None}）。表の項目ごとに git を呼ぶと、
@@ -768,11 +779,9 @@ class Checker:
 
         # H-4
         after = self.orphans(tree, where, toplevel)
-        if mode == "all":
-            new = after
-        else:
-            before = self.orphans(set(head_files), base_ref, toplevel) if base_ref else set()
-            new = after - before
+        new = after
+        if after & set(head_files):  # 基準の木に無い物だけなら、基準の木で孤立していたかは結果に効かない（CR-154）
+            new = after - self.orphans(set(head_files), base_ref, toplevel)
         for p in sorted(new):
             lines_h4.append(MSG_H4.format(p=sanitize(p)))
 

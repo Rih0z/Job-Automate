@@ -4,6 +4,7 @@
 対応: .tmp/work/cr-111/design.md（第 7 版）の 9.1〜9.3。課題は compliance-status.json の CR-111。
 実行: python .claude/hooks/test_doc_hygiene.py
 """
+import collections
 import contextlib
 import importlib.util
 import io
@@ -581,6 +582,7 @@ H5C = "VIOLATION H-5c {k}: 対応表を読めない（{r}）"
 H5C_EXC = "VIOLATION H-5c {k}: 対応表の検査で想定外の例外（{e}）"
 H5E_AUD = "VIOLATION H-5e .claude/doc-audience.json: {r}"
 H5E_NARROW = "VIOLATION H-5e .claude/doc-coverage.json: 対象の範囲を狭めた（{k}）"
+H4 = "VIOLATION H-4 {p}: どこからも参照されない（消すか、入口から案内する）"
 H1X = "VIOLATION H-1 docs/x.md: 分類の外（doc-audience.json の rules）"
 
 
@@ -1508,6 +1510,161 @@ class TestCoverageStale(CovRepoMixin, unittest.TestCase):
         self.r.write(P, self.page(progress("a"))); self.r.add(P); self.r.commit("base page")
         self.r.write(P, self.page(progress("b"))); self.r.add(P); self.edit(A); self.r.commit("impl and progress")
         self.expect(h6(A, P), mode=("--staged", "--base", "HEAD~1"))
+
+
+# ---------------------------------------------------------------- git の起動の回数（CR-154）
+LEDGER_REL = ".claude/skills/_shared/compliance-status.json"
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestGitLaunches(CovRepoMixin, unittest.TestCase):
+    """負荷の高い時に hook の持ち時間を超えないよう、答えの得られた問い合わせを繰り返さず、結果に使わない問い合わせをしない。"""
+
+    def setUp(self):
+        self.make_repo(commit=False)
+        self.r.write("workflows/README.md", "- [b](b.md)\n- [c](c.md)\n")
+        self.r.write("workflows/b.md", "b\n")
+        self.r.write("workflows/c.md", "c\n")
+        self.r.write(LEDGER_REL, json.dumps({"note": "workflows/b.md と workflows/c.md を直した"}, ensure_ascii=False) + "\n")
+        self.r.commit("base")
+        self.m = load_module()
+
+    def main(self):
+        """(終了コード, 出力の行, git の起動の [(引数, 標準入力)])。git は本物を動かし、引数と標準入力を記録するだけ。"""
+        launches, out = [], io.StringIO()
+
+        class Recorder(subprocess.Popen):
+            def __init__(self, args, *a, **kw):
+                launches.append([tuple(args), None])
+                super().__init__(args, *a, **kw)
+
+            def communicate(self, input=None, timeout=None):  # noqa: A002 — 親の引数の名前
+                launches[-1][1] = input
+                return super().communicate(input, timeout)
+
+        with mock.patch.object(subprocess, "Popen", Recorder), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(io.StringIO()):
+            code = self.m.main(["check", "--staged", "--root", str(self.r.root)])
+        return code, out.getvalue().splitlines(), [tuple(x) for x in launches]
+
+    def counts(self, launches):
+        """git の副コマンド（git と -c <設定> の組の次の語）ごとの起動の回数。"""
+        def sub(args):
+            i = 1
+            while args[i] == "-c":
+                i += 2
+            return args[i]
+        return dict(collections.Counter(sub(args) for args, _ in launches))
+
+    def failing(self, hit, fail):
+        """GitView.run の代役。条件に当たる最初の 1 回だけ fail() を返し、ほかは本物を呼ぶ。"""
+        real, done = self.m.GitView.run, []
+
+        def run(view, *args, **kw):
+            if not done and hit(args):
+                done.append(args)
+                return fail()
+            return real(view, *args, **kw)
+        return mock.patch.object(self.m.GitView, "run", run)
+
+    def broken(self):
+        raise self.m.InputError("test")
+
+    def edit_readme(self):
+        self.r.write("README.md", "# changed\n")
+        self.r.add("README.md")
+
+    def delete_c(self):
+        self.r.rm("workflows/c.md")
+        self.r.write("workflows/README.md", "- [b](b.md)\n")
+        self.r.add("workflows/README.md")
+
+    def add_old_orphan(self):
+        self.r.write("workflows/z.md", "z\n")
+        self.r.commit("old orphan")
+
+    def add_new_orphan(self):
+        self.r.write("workflows/n.md", "n\n")
+        self.r.add("workflows/n.md")
+
+    def test_clean_change_starts_git_eleven_times(self):  # L1
+        self.edit_readme()
+        code, lines, launches = self.main()
+        self.assertEqual((code, lines), (0, [summary(0)]))
+        self.assertEqual(self.counts(launches), {"rev-parse": 2, "show": 5, "ls-files": 1, "ls-tree": 1, "diff": 1, "grep": 1})
+
+    def test_deletion_with_fixed_reference_starts_git_twelve_times(self):  # L2
+        self.delete_c()
+        code, lines, launches = self.main()
+        self.assertEqual((code, lines), (0, [summary(0)]))
+        self.assertEqual(self.counts(launches), {"rev-parse": 2, "show": 5, "ls-files": 1, "ls-tree": 1, "diff": 1, "grep": 2})
+
+    def test_answered_query_is_never_sent_twice(self):  # L3
+        self.delete_c()
+        launches = self.main()[2]
+        self.assertEqual([q for q, n in collections.Counter(launches).items() if n > 1], [])
+
+    def test_new_orphan_does_not_ask_the_base_tree(self):  # L4
+        self.add_new_orphan()
+        code, lines, launches = self.main()
+        self.assertEqual((code, lines), (1, [H4.format(p="workflows/n.md"), summary(1)]))
+        self.assertEqual(self.counts(launches)["grep"], 1)
+
+    def test_orphan_in_the_base_tree_is_still_compared_with_the_base(self):  # L5
+        self.add_old_orphan()
+        self.edit_readme()
+        code, lines, launches = self.main()
+        self.assertEqual((code, lines), (0, [summary(0)]))
+        self.assertEqual(self.counts(launches)["grep"], 2)
+
+    def test_new_orphan_next_to_an_old_one_reports_only_the_new_one(self):  # L10
+        self.add_old_orphan()
+        self.add_new_orphan()
+        code, lines, launches = self.main()
+        self.assertEqual((code, lines), (1, [H4.format(p="workflows/n.md"), summary(1)]))
+        self.assertEqual(self.counts(launches)["grep"], 2)
+
+    def test_remembered_answers_are_kept_apart_by_place(self):  # L6
+        self.r.write("README.md", "# index\n")
+        self.r.add("README.md")
+        self.r.write("README.md", "# worktree\n")
+        gv = self.m.GitView(str(self.r.root))
+        for _ in range(2):
+            self.assertEqual([gv.read("README.md", w) for w in ("cached", "HEAD", "worktree")],
+                             ["# index\n", "# r\n", "# worktree\n"])
+            self.assertEqual([gv.has_rev("HEAD"), gv.has_rev("no-such-rev")], [True, False])
+        self.r.write("README.md", "# worktree 2\n")
+        self.assertEqual(gv.read("README.md", "worktree"), "# worktree 2\n")
+
+    def test_failed_or_missing_answer_is_not_remembered(self):  # L7
+        for name, args, missing, answer in (("has_rev", ("HEAD",), False, True), ("read", ("README.md", "HEAD"), None, "# r\n")):
+            with self.subTest(name=name, failure="exception"):
+                ask = getattr(self.m.GitView(str(self.r.root)), name)
+                with self.failing(lambda a: True, self.broken):
+                    with self.assertRaises(self.m.InputError):
+                        ask(*args)
+                    self.assertEqual(ask(*args), answer)
+            with self.subTest(name=name, failure="exit 128"):
+                ask = getattr(self.m.GitView(str(self.r.root)), name)
+                with self.failing(lambda a: True, lambda: (128, "")):
+                    self.assertEqual([ask(*args), ask(*args)], [missing, answer])
+
+    def test_failing_grep_is_still_exit2(self):  # L8
+        self.add_old_orphan()
+        self.edit_readme()
+        for place in ("--cached", "HEAD"):
+            with self.subTest(place=place), self.failing(lambda a: a[0] == "grep" and place in a, self.broken):
+                self.assertEqual(self.main()[:2], (2, []))
+
+    def test_failing_base_grep_does_not_matter_when_it_is_not_needed(self):  # L8c
+        self.edit_readme()
+        with self.failing(lambda a: a[0] == "grep" and "HEAD" in a, self.broken):
+            self.assertEqual(self.main()[:2], (0, [summary(0)]))
+
+    def test_transient_failure_of_the_base_config_still_judges_h5e(self):  # L9
+        self.set_config(CONFIG)
+        with self.failing(lambda a: a == ("show", "HEAD:.claude/doc-audience.json"), lambda: (128, "")):
+            self.assertEqual(self.main()[:2], (1, [H5E_AUD.format(r="coverage_config を消した"), summary(1, key=False)]))
 
 
 if __name__ == "__main__":
