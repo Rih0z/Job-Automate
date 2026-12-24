@@ -521,6 +521,53 @@ class FailingTests(Base):
         self.assert_fails_with(self.check("--sources-dir", sources_dir), "s1: sha256")
 
 
+class SituationTests(Base):
+    """ext.situations（作業の場面から項目を引く表）。無いカタログはそのまま通る。"""
+
+    def situate(self, *rows):
+        self.tree.catalog["ext"] = {"situations": list(rows)}
+
+    @staticmethod
+    def row(**overrides):
+        value = {"id": "split-change", "when": "変更を分ける", "practices": ["vc.small-changes"]}
+        value.update(overrides)
+        return value
+
+    def test_valid_situations_pass(self):
+        self.situate(self.row(), self.row(id="other", not_when="1 行の直し"))
+        self.assert_ok(self.check())
+
+    def test_unknown_practice_id_fails(self):
+        self.situate(self.row(practices=["vc.small-changes", "vc.gone"]))
+        self.assert_fails_with(self.check(), "split-change", "vc.gone")
+
+    def test_practice_in_no_situation_fails(self):
+        self.tree.catalog["practices"].append(make_practice(id="vc.unused"))
+        self.situate(self.row())
+        self.assert_fails_with(self.check(), "vc.unused", "situations")
+
+    def test_malformed_rows_fail(self):
+        validate = load_module().validate_catalog  # 形ごとにプロセスを起こすと遅いので、関数を直接呼ぶ
+        for bad, needle in (
+            ([], "1 件以上の配列"), ({}, "1 件以上の配列"), (["x"], "situations[0]: object にする"),
+            ([self.row(id="Bad Id")], "id: [a-z0-9-]+"), ([self.row(), self.row()], "場面の id が重複"),
+            ([{"id": "x", "practices": ["vc.small-changes"]}], "when: 必須の欄が無い"),
+            ([self.row(when=" ")], ":split-change: when"), ([self.row(not_when="")], ":split-change: not_when"),
+            ([self.row(practices=[])], "practices: 項目の id の"), ([self.row(practices=[["x"]])], "practices: 項目の id の"),
+            ([self.row(practices=["vc.small-changes"] * 2)], "同じ項目の id が重複"), ([self.row(note="x")], ":split-change: note"),
+        ):
+            with self.subTest(bad=bad):
+                errors = validate(make_catalog(ext={"situations": bad}), "vc")
+                self.assertTrue(errors)
+                self.assertIn(needle, "\n".join(errors))
+
+    def test_malformed_practices_do_not_report_the_valid_ids_as_unused(self):
+        bad = self.row(practices=["vc.small-changes", 3])
+        errors = load_module().validate_catalog(make_catalog(ext={"situations": [bad]}), "vc")
+        self.assertIn("practices: 項目の id の", "\n".join(errors))
+        self.assertNotIn("どの場面からも引かれていない", "\n".join(errors))
+
+
 class InputErrorTests(Base):
     def test_broken_json_exits_2(self):
         self.tree.write()

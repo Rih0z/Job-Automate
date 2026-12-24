@@ -1,0 +1,882 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "test-design",
+  "title": "試験の作り方（何をどう確かめるか）のベストプラクティス",
+  "ext": {
+    "situations": [
+      {
+        "id": "validate-or-convert-input",
+        "when": "入力の検査・形式の変換（読み込みと書き出しを含む）や、数・長さ・日付の上限や境目で動きが変わる処理を書く・変える",
+        "not_when": "画面やログの見せ方だけを変え、上限・境目・読み戻しに関わらない",
+        "practices": [
+          "test-design.both-sides-of-boundary",
+          "test-design.one-invalid-value-per-case",
+          "test-design.property-tests-for-round-trips",
+          "test-design.fuzz-untrusted-input-parsers"
+        ]
+      },
+      {
+        "id": "many-options-or-config",
+        "when": "設定・起動の引数・動く環境によって動きが変わる処理や、設定ファイル・起動の手順を足す・変える",
+        "not_when": "値の決まった定数を 1 つ変えるだけで、選択肢も読み込み方も変わらない",
+        "practices": [
+          "test-design.pairwise-for-many-options",
+          "test-design.one-invalid-value-per-case",
+          "test-design.larger-test-for-wiring"
+        ]
+      },
+      {
+        "id": "replace-dependency-in-test",
+        "when": "試験の中で、外部のサービスやほかの部品を mock・stub・fake に置き換える",
+        "practices": [
+          "test-design.choose-double-by-purpose",
+          "test-design.verify-doubles-against-real"
+        ]
+      },
+      {
+        "id": "api-between-services",
+        "when": "別々に出す 2 つのプログラムの間の、API の要求か応答の形を使う・変える",
+        "not_when": "同じプログラムの中の関数の呼び出しだけ",
+        "practices": [
+          "test-design.contract-tests-check-only-what-consumer-uses",
+          "test-design.verify-doubles-against-real"
+        ]
+      },
+      {
+        "id": "database-or-test-data",
+        "when": "データベースを読み書きする処理を書く・変える・試験する、または本番の写し・記録した応答・人の情報を含むデータを試験に使う",
+        "not_when": "データベースに触れず、人の情報を含まない手書きの値だけを使う試験",
+        "practices": [
+          "test-design.test-against-production-database",
+          "test-design.no-real-personal-data-in-tests"
+        ]
+      },
+      {
+        "id": "time-or-concurrency",
+        "when": "時間切れ・期限・定期の実行・非同期の待ち・同時に動く処理を書く、またはその試験を書く",
+        "not_when": "await で 1 つの結果を順に受け取るだけで、時刻・期限・共有する状態に触れない",
+        "practices": [
+          "test-design.control-time-and-never-sleep",
+          "test-design.exercise-concurrency-under-detector"
+        ]
+      },
+      {
+        "id": "handle-failure",
+        "when": "例外の処理・やり直し・途中で失敗した時の後片付けを書く・変える、または失敗しうる外部の呼び出し・ファイルや保存先への書き込みを足す",
+        "practices": [
+          "test-design.fail-each-step",
+          "test-design.choose-double-by-purpose",
+          "test-design.control-time-and-never-sleep"
+        ]
+      },
+      {
+        "id": "judge-test-sufficiency",
+        "when": "今ある試験で足りるか・不具合に気づけるかを問われた、またはカバレッジか変異試験の結果を示す・合格の条件にする",
+        "not_when": "ふつうの変更に伴って試験を足すだけで、足りるかの判断を求められていない",
+        "practices": [
+          "test-design.coverage-finds-gaps-not-quality",
+          "test-design.mutate-changed-code"
+        ]
+      }
+    ],
+    "related_catalogs": {
+      "tdd-practices": "進め方（Red/Green）と、試験の独立・決定性・速さ・代役を使う相手（TDD-13〜16）は tdd-practices が持つ。ここには、代役の種類の選び方と、代役が本物と合うことの確かめ方だけを入れる",
+      "test-run-gating": "流す順・不安定な試験の扱い・結果の記録は test-run-gating が持つ。ここには、不安定にしない書き方（時計と待ち方）だけを入れる",
+      "web-accessibility": "画面の使いやすさの確かめ方は web-accessibility が持つ",
+      "mcp-server-authoring": "MCP サーバーの試験で覆う範囲は mcp-server-authoring.testing.coverage が持つ。その中身の作り方をここで引く",
+      "network-communication": "時間切れと再試行の決め方は network-communication が持つ。ここには、それを試験する方法だけを入れる",
+      "distributed-systems": "動いている系に故障を起こして確かめることは distributed-systems が持つ。ここには、試験の中で失敗させることだけを入れる"
+    },
+    "used_by": [
+      ".claude/skills/test-first-development/SKILL.md",
+      ".claude/skills/single-session-tdd/SKILL.md",
+      ".claude/skills/review-gate/criteria/design.json",
+      ".claude/skills/review-gate/criteria/test.json",
+      ".claude/skills/review-gate/criteria/implementation.json"
+    ]
+  },
+  "practices": [
+    {
+      "id": "test-design.larger-test-for-wiring",
+      "title": "設定や起動のつながりは、つないだ試験で確かめる",
+      "statement": "設定ファイルや設定の保存先と、プログラムとの食い違いは、単体の試験だけでは確かめられない。それを見る大きめの試験を足す。その試験も、本物らしさを保てる範囲でできるだけ小さくする。",
+      "check": "設定・起動の手順・部品のつなぎを変えた差分に、実際の設定を読み込んで起動するか、つないで動かす試験（または手順の決まった確認と、その結果の記録）が 1 つ以上あるか。単体の試験しか無ければ不合格。大きめの試験が、設定の読み込みやつなぎでなく、小さい試験で見られる計算や分岐だけを確かめていないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-larger-testing",
+          "locator": "Configuration issues",
+          "quote": "Unit tests alone cannot verify this compatibility.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-larger-testing",
+          "locator": "Conclusion",
+          "quote": "Overall, such larger tests must still be made as small as possible (while still retaining fidelity) to avoid developer friction.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-integration",
+          "locator": "本文",
+          "quote": "If your only integration tests are broad ones, you should consider exploring the narrow style",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "test-run-gating.staged-pipeline-fast-tests-first",
+          "tdd-practices TDD-15",
+          "tdd-practices TDD-30",
+          "ci-release.verify-after-release"
+        ]
+      }
+    },
+    {
+      "id": "test-design.both-sides-of-boundary",
+      "title": "上限や境目は、両側の値で確かめる",
+      "statement": "SQLite の試験では、決めた上限ごとに、許される端の値で正しく動くことと、端を越えた値で正しく誤りを返すことの両方を試し、境目の両側を試したことを印で確かめている。上限や境目のある処理では、この形で両側を試す。",
+      "check": "仕様かコードにある上限・下限・切り替わる値を書き出し、それぞれに、端の値の試験と、端を 1 つ越えた値（刻みの無い値では、すぐ外の値）の試験があるか。片側しか無い境目が 1 つでもあれば不合格。型や形式のせいで外側の値を作れない境目は、端の値の試験だけでよい。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqlite",
+          "locator": "4.3. Boundary Value Tests",
+          "quote": "push SQLite right to the edge of its defined limits and verify that it performs correctly for all allowed values. Additional tests go beyond the defined limits and verify that SQLite correctly returns errors.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite",
+          "locator": "4.3. Boundary Value Tests",
+          "quote": "The source code contains testcase macros to verify that both sides of each boundary have been tested.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "出典は SQLite が自分の試験を説明した文で、一般の命令の文ではない。ほかのソフトウェアにも勧めるのは、この repo での当てはめ。"
+    },
+    {
+      "id": "test-design.one-invalid-value-per-case",
+      "title": "誤った入力の試験では、1 件に誤りを 1 つだけ入れる",
+      "statement": "許される範囲の外の値を試す時は、1 件の試験に範囲の外の値を 1 つだけ入れる。多くのプログラムは最初の誤りで止まるので、2 つ入れると、もう片方の検査が働いているかが分からない。",
+      "check": "誤った入力を渡す試験を 1 件ずつ見て、ほかの値がすべて正しいか。2 つ以上の誤りが入った試験だけで確かめている検査があれば不合格。誤りをまとめて返す機能そのものを確かめる試験は対象外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pict",
+          "locator": "Negative Testing",
+          "quote": "should be conducted such that only one out-of-range value is present in any test case. This is because of the way in which typical applications are written: namely, they often error out when the first error is detected.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-design.pairwise-for-many-options",
+      "title": "選択肢の組み合わせが多い時は、全部でなく 2 つずつの組を覆う",
+      "statement": "設定や引数の組み合わせが多くて全部は試せない時は、どの 2 つの値の組も 1 回は出るように試験を選ぶやり方がある。全部を試すより費用がずっと少なく、有効な代わりになるという研究があると、道具 PICT の文書は述べている。3 つ以上の条件がそろって初めて出る不具合は、これだけでは見つからないことがある。",
+      "check": "選択肢の全部の組み合わせを試していれば合格。一部だけを試す時は、選択肢の一覧と、組の選び方（2 つずつ・3 つ以上ずつなど）が書いてあり、道具か script で、選んだ試験が書いたとおりの組を覆うことを確かめてあるか。思いついた組だけを並べて選び方が書いてなければ不合格。3 つ以上の条件が関わると分かっている動きには、その条件をそろえた試験があるか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "pict",
+          "locator": "冒頭の説明",
+          "quote": "Research shows that testing all pairs is an effective alternative to exhaustive testing and is much less costly.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nist-interactions",
+          "locator": "Q: How can testing be \"effectively exhaustive\"?",
+          "quote": "it is not enough to test all pairs of values, because many failures are only revealed when more than two conditions are true.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-design.property-tests-for-round-trips",
+      "title": "往復の変換は、多くの入力で成り立つ性質として試す",
+      "statement": "書き出して読み戻す処理（符号化と復号、保存と読み込みなど）は、「元に戻る」という性質を、道具が作る多くの入力で試すのに向く。性質にもとづく試験は、値を決めた試験に足す物で、いつも置き換えになるわけではない。見つかった失敗は、同じ入力で繰り返せるようにする。",
+      "check": "元に戻ることを約束する変換を足した・変えた差分に、書き出して読み戻すと元に戻ることを確かめる試験があるか（入力は、道具が作る物でも、空・端の値・特別な文字を含む決まった一覧でもよい）。その試験が無ければ不合格。丸めや正規化のように、元に戻らないと決めてある部分は対象外。性質にもとづく試験で見つけた失敗の入力が、毎回流す明示の例として残っているか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "hypothesis-intro",
+          "locator": "When to use Hypothesis and property-based testing",
+          "quote": "Look for round-trip properties: encode/decode, serialize/deserialize, etc.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "hypothesis-intro",
+          "locator": "When to use Hypothesis and property-based testing",
+          "quote": "Property-based testing is a powerful addition to unit testing. It is not always a replacement.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "hypothesis-replay",
+          "locator": "冒頭の説明",
+          "quote": "Replaying failures found by your Hypothesis tests is almost as important as finding failures in the first place.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "hypothesis-replay",
+          "locator": "Using @example to run a specific input",
+          "quote": "@example adds an explicit input which Hypothesis will run every time, in addition to the randomly generated test cases",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "test-run-gating.record-run-context-with-results"
+        ]
+      }
+    },
+    {
+      "id": "test-design.fuzz-untrusted-input-parsers",
+      "title": "信頼できない入力を解析する処理は、fuzzing で試す",
+      "statement": "fuzzing は、入力を自動で変え続けて不具合を探す試験。人が見落としやすい端の場合に届くので、脆弱性を見つけるのに特に役立つことがあると、Go の文書は述べている。Go の道具では、見つかった失敗の入力が保存され、直した後も同じ不具合の戻りを見張る試験として毎回流れる。",
+      "check": "外から届くファイル・通信・利用者の入力を、自分のコードで解析する処理を足した・変えた差分に、fuzz 試験があり、流したコマンド・流した時間か回数・結果が残っているか。fuzzing をしない時は、理由（道具を使えない、区切りで分けるだけの小さい処理など）と、壊れた入力の一覧（途中で切れた物・長すぎる物・形の崩れた物）で異常終了しないことを確かめる試験があれば合格。どちらも無ければ不合格。fuzzing で見つけた失敗の入力が、毎回流す試験に残っていなければ不合格。信頼できない入力を読まない処理と、既成の解析器（標準ライブラリの JSON など）を呼ぶだけの処理には当てない。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "go-fuzz",
+          "locator": "Overview",
+          "quote": "Fuzzing is a type of automated testing which continuously manipulates inputs to a program to find bugs.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-fuzz",
+          "locator": "Overview",
+          "quote": "Since it can reach edge cases which humans often miss, fuzz testing can be particularly valuable for finding security exploits and vulnerabilities.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-fuzz",
+          "locator": "Failing input",
+          "quote": "it will now be run by default with",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-fuzz",
+          "locator": "Failing input",
+          "quote": "serving as a regression test once the bug has been fixed.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "出典は Go の文書。ほかの言語に当てること、fuzzing をしない時の代わりの一覧、既成の解析器を呼ぶだけの処理を外すことは、この repo での当てはめ。",
+      "ext": {
+        "related": [
+          "secure-development.accept-known-good-input"
+        ]
+      }
+    },
+    {
+      "id": "test-design.verify-doubles-against-real",
+      "title": "代役が本物と同じに動くことを、別の試験で確かめる",
+      "statement": "本物の代わりに使う fake（簡単に作った、動く代役）には、本物の API に合っていることを確かめる試験を持たせる。外部のサービスの代役を使う時は、代役への呼び出しが本物と同じ結果を返すかを見る契約の試験（contract test）を、相手が変わる速さに合わせて定期に流す。",
+      "check": "fake と、外部のサービスの代役ごとに、本物（または相手が配る検証済みの試験環境）と突き合わせる試験か手順があり、最後に確かめた日か、流す間隔が書いてあるか。本物と一度も突き合わせていない物があれば不合格。本物に触れられない時や、本物では起こせない失敗をまねる時は、そのことと、代役の元にした資料（版と日付）が書いてあれば合格。同じプログラムの中の部品に置いた、決めた値を返すだけの stub と、接続できない・時間切れなど、応答の中身を持たない通信の失敗を起こすだけの stub は対象外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-test-doubles",
+          "locator": "Fakes Should Be Tested",
+          "quote": "A fake must have its own tests to ensure that it conforms to the API of its corresponding real implementation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-contract",
+          "locator": "本文",
+          "quote": "These check that all the calls against your test doubles return the same results as a call to the external service would.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-contract",
+          "locator": "本文",
+          "quote": "these tests need to be based on the rhythm of changes to the external service",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "tdd-practices TDD-16"
+        ]
+      }
+    },
+    {
+      "id": "test-design.choose-double-by-purpose",
+      "title": "stub は、相手を特定の状態にするためだけに、少しだけ使う",
+      "statement": "stub（決めた値を返すだけの代役）は、試す相手を特定の状態にするために決まった値を返させたい時に使う。使ってよい時でも、本物か fake の方が望ましい。多くの関数を stub にしないと書けない試験は、stub の使いすぎか、試す相手が複雑すぎる印のことがある。",
+      "check": "stub が返す値のそれぞれが、その試験の確かめる行に関わっているか、試す相手を動かすために要るか。どちらでもない stub があれば不合格。同じ相手の fake がすでにあるのに stub にした所は、fake では作れない状態や誤りを作るためか。そうでなければ不合格。本物を使えるかの判定は TDD-16 で行う。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-test-doubles",
+          "locator": "When Is Stubbing Appropriate?",
+          "quote": "stubbing is appropriate when you need a function to return a specific value to get the system under test into a certain state",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-test-doubles",
+          "locator": "When Is Stubbing Appropriate?",
+          "quote": "even when stubbing is appropriate, real implementations or fakes are still preferred because they don’t expose implementation details and they give you more guarantees about the correctness of the code compared to stubbing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-test-doubles",
+          "locator": "When Is Stubbing Appropriate?",
+          "quote": "A test that requires many functions to be stubbed can be a sign that stubbing is being overused, or that the system under test is too complex and should be refactored.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-test-doubles",
+          "locator": "When Is Stubbing Appropriate?",
+          "quote": "To ensure its purpose is clear, each stubbed function should have a direct relationship with the test’s assertions.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "tdd-practices TDD-16"
+        ]
+      }
+    },
+    {
+      "id": "test-design.contract-tests-check-only-what-consumer-uses",
+      "title": "契約の試験は、使う側が困る所だけを確かめる",
+      "statement": "API を使う側が書く契約の試験では、変わると使う側が困る事だけを確かめる。提供する側の業務の規則には立ち入らない（例: 入力の誤りがどう返るかは確かめるが、文字数の上限の値は固定しない）。成功の場合だけだと、違う状態コードを見落とすおそれがある。提供する側では、その契約に合うかの確かめを CI で流す。",
+      "check": "契約の試験の確かめを 1 つずつ見て、使う側のコードがその欄か状態コードを使っているか。使っていない欄や、提供する側の検査の細目（文字数の上限など）を固定していれば不合格。使う側が処理を分けている誤りの応答のうち、提供する側が仕様として返す物（入力の誤り・見つからない・重複など）で、契約の試験に無い物があれば不合格。500・503 のような障害の応答は、契約の試験でなく、使う側の別の試験で確かめてあればよい。使う側が誤りを分けていなければ対象外。提供する側を変えた差分では、使う側の契約の試験があるなら、それを提供する側に対して流す手順が CI にあるか。無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pact-consumer",
+          "locator": "Writing Consumer tests",
+          "quote": "Only make assertions about things that would affect your consumer if they changed",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pact-contract",
+          "locator": "本文",
+          "quote": "your Pact scenarios should not dig into the business logic of the Provider",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pact-contract",
+          "locator": "本文",
+          "quote": "Sticking to happy-paths is a risk of missing different response codes",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pact-provider",
+          "locator": "Ensure that Pact verify runs as part of your CI build",
+          "quote": "Ensure that Pact verify runs as part of your CI build",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-design.test-against-production-database",
+      "title": "データベースの試験は、本番と同じ製品で流す",
+      "statement": "EF Core（.NET のデータベース用ライブラリ）の文書は、アプリの試験を、本番で使うのと同じデータベース製品に対して十分に流すよう勧める。別の製品や代役では、文字の比べ方などが違うことがあり、通っても本番で動く保証にならない。",
+      "check": "問い合わせ・制約・トランザクションに頼る処理に、本番と同じ製品に対して流す試験があり、製品名と版が設定か記録で分かるか。別の製品だけで流していれば不合格。どうしても用意できない時は、理由と、代役で見えない違いを書き出してあれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "ms-ef",
+          "locator": "Summary",
+          "quote": "We recommend that developers have good test coverage of their application running against their actual production database system.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-ef",
+          "locator": "冒頭の説明",
+          "quote": "a database test double may perform case-sensitive string comparisons, whereas the production database system does case-insensitive comparisons.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-ef",
+          "locator": "SQLite as a database fake",
+          "quote": "This can make your tests pass against SQLite where they would fail against SQL Server (or vice versa).",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "ms-ef",
+          "locator": "冒頭の説明",
+          "quote": "tests which pass against a test double don't guarantee that your program works when running against the real external resource.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "ほかの言語やライブラリに当てるのは、この repo での当てはめ。版をそろえることは出典の文ではない。"
+    },
+    {
+      "id": "test-design.no-real-personal-data-in-tests",
+      "title": "試験のデータに、本物の個人情報をできるだけ使わない",
+      "statement": "開発と試験の環境では、個人を特定できる情報の利用をできるだけ減らす。個人が分からないように加工した物か、作り物のデータを使う手がある。",
+      "check": "記録した応答・画面の写し・まとまったデータのファイルの出どころ（作り物・本番から写して加工・本番のまま）が、作る script・置き場の説明・差分の説明のどれかで分かるか。本番や実在の人から取った、個人を特定できる値（名前・住所・メールアドレス・電話番号・生年月日・顧客の番号など）が、加工されずに 1 つでも残っていれば不合格。これらの中の、人の情報に見える値の出どころが分からなければ不合格。試験のコードに直接書いた値は、実在の組織のドメインのメールアドレスのように、実在の人の物に見える時だけ、出どころの説明を求める。本番から写したデータは、加工の方法と、加工した後の中身を確かめた記録があれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nist-sp800-53",
+          "locator": "SA-15(12) Minimize Personally Identifiable Information",
+          "quote": "minimize the use of personally identifiable information in development and test environments.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nist-sp800-53",
+          "locator": "SA-15(12) Discussion",
+          "quote": "by using techniques such as de-identification or synthetic data.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "出典は「できるだけ減らす」で、禁じてはいない。1 つでもあれば不合格とすることと、出どころの説明を求めることは、試験のデータが commit されて残るための、この repo での決め方。"
+    },
+    {
+      "id": "test-design.control-time-and-never-sleep",
+      "title": "時間は偽の時計で進め、決まった秒数の sleep で待たない",
+      "statement": "時間切れ・期限・間隔を確かめる試験は、本物の時間を待たず、試験から進められる偽の時計を使う。本物の時間を使う試験は、遅いか不安定になる。非同期の結果を待つ時は、決まった秒数の sleep でなく、終わりの知らせ（callback）か、条件を満たすまでの繰り返しの確認（polling）で待つ。",
+      "check": "試験のコードを sleep・wait などの語で探し、本物の時計で決まった時間だけ待ってから結果を見る箇所が無いか。1 つでもあれば不合格。偽の時計の下で呼ぶ sleep（Go の testing/synctest の中など）と、polling の間隔の sleep は対象外。polling には時間の上限があるか。時間切れや期限の処理の試験が、時計を差し替えて時間を進めているか（差し替えられない時は、理由が書いてあるか）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "go-synctest",
+          "locator": "Slow or flaky: Pick two",
+          "quote": "Tests that use real time are always slow or flaky. Usually they’re both.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-synctest",
+          "locator": "本文",
+          "quote": "Using fake time avoids unnecessarily slow tests, because we never wait around doing nothing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "fowler-nondeterminism",
+          "locator": "Asynchronous Behavior",
+          "quote": "Never use bare sleeps to wait for asynchonous responses: use a callback or polling.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "tdd-practices TDD-14",
+          "test-run-gating.do-not-tolerate-flaky-tests"
+        ]
+      }
+    },
+    {
+      "id": "test-design.exercise-concurrency-under-detector",
+      "title": "並行の処理は、同時に動かす試験を競合の検出器の下で流す",
+      "statement": "Go では、競合（data race。2 つ以上の流れが同じ変数に同時に触れ、少なくとも 1 つが書き込みであること）の検出器を有効にして試験を流す。検出器が見つけるのは実行中に実際に起きた競合だけなので、同時に動く経路を通る試験が要る。覆いきれない時は、本番に近い負荷で動かすと、さらに見つかることがある。",
+      "check": "共有する状態を変える処理に、2 つ以上の流れから同時に呼び、終わった後の状態（件数・合計など）を確かめる試験があるか。無ければ、検出器の結果が無事でも不合格。検出器のある言語では、それを有効にして流したコマンドと結果も残っているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "go-race",
+          "locator": "How To Use",
+          "quote": "To start, run your tests using the race detector",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-race",
+          "locator": "How To Use",
+          "quote": "The race detector only finds races that happen at runtime, so it can't find races in code paths that are not executed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-race",
+          "locator": "How To Use",
+          "quote": "you may find more races by running a binary built with -race under a realistic workload.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "ほかの言語に当てることと、終わった後の状態を確かめることは、この repo での当てはめ。検出器が見つけるのは data race だけで、処理の順序の誤りや、データベースの行の更新の取りこぼしは見つけない。"
+    },
+    {
+      "id": "test-design.fail-each-step",
+      "title": "失敗の処理は、途中の各段でわざと失敗させて確かめる",
+      "statement": "失敗が起きるのを待たず、よくある失敗をまねる自動の試験を書く。複数の段がある処理では、失敗させる場所を 1 つずつ後ろへずらして流し、どこで失敗しても正しく応じるかを確かめるやり方がある。分散したデータ処理のソフトウェアの調査では、壊滅的な障害の多くは、誤りの処理の単純な試験で防げたと報告されている。",
+      "check": "外部の呼び出し・ファイルの書き込み・保存のうち失敗しうる段を書き出し、それぞれを失敗させる試験があるか。例外を受ける箇所（catch・except など）のうち、試験で 1 度も通らず、試験で起こせない理由も書いてない物があれば不合格。データを書く処理では、誤りが出たことだけでなく、残ったデータが壊れていないことも確かめているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swe-testing-overview",
+          "locator": "Testing for Failure",
+          "quote": "Instead of waiting for a failure, write automated tests that simulate common kinds of failures.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite",
+          "locator": "3.2. I/O Error Testing",
+          "quote": "Tests are run in a loop, slowly increasing the point of failure until the test case runs to completion without error.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "osdi14-simple-testing",
+          "locator": "Abstract",
+          "quote": "the majority of catastrophic failures could easily have been prevented by performing simple testing on error handling code",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "test-design.coverage-finds-gaps-not-quality",
+      "title": "カバレッジは、試していない所を探すために読む",
+      "statement": "カバレッジ（試験で実行された行の割合）は、試していないコードを見つけるのに使う。行が実行されたことしか測らず、結果が正しいかは測らないので、数字だけで試験が足りるとは判断しない。",
+      "check": "試験が足りるという説明が、カバレッジの数字だけに頼っていないか。頼っていれば不合格。カバレッジを測った変更では、変えた行のうち実行されなかった行が挙げられ、それぞれに試験を足したか、足さない理由が書いてあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "fowler-coverage",
+          "locator": "本文",
+          "quote": "Test coverage is a useful tool for finding untested parts of a codebase.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-testing-overview",
+          "locator": "A Note on Code Coverage",
+          "quote": "code coverage only measures that a line was invoked, not what happened as a result.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "swe-testing-overview",
+          "locator": "A Note on Code Coverage",
+          "quote": "it is not a substitute for thinking critically about how well your system is tested.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "related": [
+          "tdd-practices TDD-28"
+        ]
+      }
+    },
+    {
+      "id": "test-design.mutate-changed-code",
+      "title": "試験が誤りを捕まえるかは、変えた所を壊して確かめる",
+      "statement": "試験が不具合に気づけるかを知りたい時は、コードをわざと小さく壊し、試験が落ちるかを見る（変異試験）。変えたコードだけを対象にし、役に立たない壊し方を除き、数を絞るやり方は、大規模な開発の現場にも使えると報告されている。結果が変わらない壊し方では、試験が落ちなくても試験の不足とは限らない。",
+      "check": "変異試験をした時は、壊した場所・壊し方・試験が落ちたかが記録にあり、落ちなかった壊し方の 1 つずつに、試験を足したか、足さない理由（結果が変わらない、記録の文言だけなど）が書いてあるか。扱いの書かれていない物があれば不合格。確かめた後に、壊したコードが残っていないか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "arxiv-mutation",
+          "locator": "Abstract",
+          "quote": "is applicable up to large-scale industrial settings",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "arxiv-mutation",
+          "locator": "Abstract",
+          "quote": "Mutation testing is done incrementally, mutating only changed code during code review, rather than the entire code base",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "arxiv-mutation",
+          "locator": "Abstract",
+          "quote": "Mutants are filtered, removing mutants that are likely to be irrelevant to developers, and limiting the number of mutants per line",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite",
+          "locator": "7.6. Mutation testing",
+          "quote": "SQLite strives to verify that every branch instruction makes a difference using mutation testing",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite",
+          "locator": "7.6. Mutation testing",
+          "quote": "SQLite contains many branch instructions that help the code run faster without changing the output. Such branches generate false-positives during mutation testing.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "直しの後で取った変異の失敗は、TDD の Red の証跡には数えない（TDD-10）。ここでは試験の強さを見るためだけに使う。",
+      "ext": {
+        "related": [
+          "tdd-practices TDD-10"
+        ]
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "swe-testing-overview",
+      "title": "Software Engineering at Google, Chapter 11: Testing Overview",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "sha256": "151258d4b1650b36bcdc683530e9c6cc4fbad94886f54c361c0513bc0c33807d",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "swe-test-doubles",
+      "title": "Software Engineering at Google, Chapter 13: Test Doubles",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch13.html",
+      "sha256": "d24626b372453297cc9c7c6054c0be02b67835b15c41070f460576b30fc727e4",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "swe-larger-testing",
+      "title": "Software Engineering at Google, Chapter 14: Larger Testing",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://abseil.io/resources/swe-book/html/ch14.html",
+      "sha256": "9621f354b2a9bab32dbc43683e787c0d656229586c44d2668720cd23cc723561",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "sqlite",
+      "title": "How SQLite Is Tested",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/testing.html",
+      "sha256": "d1a8b5c43a42e573f7165483fdf02b91c605076b869a823d924241fb308feb97",
+      "note": "https://www.sqlite.org/copyright.html に、コードと文書をパブリックドメインに置くとある。"
+    },
+    {
+      "id": "pict",
+      "title": "Pairwise Independent Combinatorial Testing tool (pict.md)",
+      "publisher": "Microsoft",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/microsoft/pict/main/doc/pict.md",
+      "sha256": "af5e1eff2d56dce87a0fea9fae5e9e70d0286b14487f00d0320022c313b3ea44",
+      "note": "リポジトリの LICENSE.TXT で確かめた。"
+    },
+    {
+      "id": "nist-interactions",
+      "title": "Combinatorial Testing: Interactions Involved in Software Failures",
+      "publisher": "NIST",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software/combinatorial-methods-in-testing/interactions-involved-in-software-failures",
+      "sha256": "c12190eef5f607a5c4cf896b0b46c79d1e29af2fc661c470480b23b751939c67",
+      "note": "NIST の表示のページには、NIST の職員の著作物は米国で著作権の保護を受けないとあるが、米国の外の扱いと、このページの著者が全員職員かは確かめられないので、引用は 150 文字以下にする。"
+    },
+    {
+      "id": "hypothesis-intro",
+      "title": "Introduction to Hypothesis",
+      "publisher": "Hypothesis",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://hypothesis.readthedocs.io/en/latest/tutorial/introduction.html",
+      "sha256": "ec4d00d2e18a9e42fe404bf4d94bf7709ba8976fa26b24ec3e53b5410bc65ab7",
+      "note": "リポジトリの LICENSE.txt（MPL 2.0）はコードについて書いてあり、文書に及ぶかは確かめられなかった。"
+    },
+    {
+      "id": "hypothesis-replay",
+      "title": "Replaying failed tests (Hypothesis)",
+      "publisher": "Hypothesis",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html",
+      "sha256": "13cb22ffe27866b5b966d7ae5640bd3ec7a0876d912a9599944c49d8e6f2477d",
+      "note": "ライセンスは hypothesis-intro と同じ。"
+    },
+    {
+      "id": "fowler-contract",
+      "title": "ContractTest (bliki)",
+      "publisher": "Martin Fowler",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/ContractTest.html",
+      "sha256": "0be8475d7f5e37f771ded4b200f1ee0dadbc35480fc4a5b1b2430748922e11c8",
+      "note": "再利用の条件を示す表示を見つけられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "fowler-integration",
+      "title": "IntegrationTest (bliki)",
+      "publisher": "Martin Fowler",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/IntegrationTest.html",
+      "sha256": "9024476bbff2f07100a33bcd631fabaf4737ad73f45e5327f8a9684700d476a9",
+      "note": "再利用の条件を示す表示を見つけられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "fowler-nondeterminism",
+      "title": "Eradicating Non-Determinism in Tests",
+      "publisher": "Martin Fowler",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html",
+      "sha256": "fd0cf67595f3ec06115d82406b306b45668adc23786c3b7619076e1967a7d28a",
+      "note": "再利用の条件を示す表示を見つけられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "fowler-coverage",
+      "title": "TestCoverage (bliki)",
+      "publisher": "Martin Fowler",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://martinfowler.com/bliki/TestCoverage.html",
+      "sha256": "e7a7a6f6cf69b647845093757a0b2a0bf92f27bc9af6584d70b26260d240fc6a",
+      "note": "再利用の条件を示す表示を見つけられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "pact-consumer",
+      "title": "Writing Consumer tests (Pact Docs)",
+      "publisher": "Pact Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.pact.io/consumer",
+      "sha256": "e81ed7b97555d0647ea8ec1d54201b46abe52cd2d8fb81aeea8565d2f77c4e9a",
+      "note": "文書のライセンスを確かめられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "pact-contract",
+      "title": "Contract Tests vs Functional Tests (Pact Docs)",
+      "publisher": "Pact Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.pact.io/consumer/contract_tests_not_functional_tests",
+      "sha256": "19202252aea875d20ade6edffd72098519e892b6f7f74cbb0adc3e8b8f553fff",
+      "note": "文書のライセンスを確かめられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "pact-provider",
+      "title": "Provider (Pact Docs)",
+      "publisher": "Pact Foundation",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.pact.io/provider",
+      "sha256": "e370628a3d819e402873326d92c4ae5404b42132e4b81f2101cda770573a5be6",
+      "note": "文書のライセンスを確かめられなかった。引用は 150 文字以下にする。"
+    },
+    {
+      "id": "go-fuzz",
+      "title": "Go Fuzzing",
+      "publisher": "The Go Project",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://go.dev/doc/security/fuzz/",
+      "sha256": "f4ada4d8b1a009fb5ad0e48daa16c2b6edf90403a6729804778c75b591edb8fa",
+      "note": "https://go.dev/copyright の表示で確かめた。"
+    },
+    {
+      "id": "ms-ef",
+      "title": "Choosing a testing strategy (EF Core)",
+      "publisher": "Microsoft",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy",
+      "sha256": "54f9b3cff00c6b2e70fb569f4f426b33c956a89305bcf73185225754aba927b3",
+      "note": "文書のリポジトリ dotnet/EntityFramework.Docs の LICENSE で確かめた。"
+    },
+    {
+      "id": "nist-sp800-53",
+      "title": "NIST SP 800-53 Rev. 5 Catalog (OSCAL JSON): SA-15(12)",
+      "publisher": "NIST",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog-min.json",
+      "sha256": "1cbaf5f25aa1c70610324e278323f1d3be380b9183a0e1f44074976d5da55291",
+      "note": "NIST が公開する機械可読の版で読んだ。NIST の職員の著作物は米国で著作権の保護を受けないとあるが、米国の外の扱いは確かめられないので、引用は 150 文字以下にする。"
+    },
+    {
+      "id": "go-synctest",
+      "title": "Testing Time (and other asynchronicities)",
+      "publisher": "The Go Project",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://go.dev/blog/testing-time",
+      "sha256": "8317a67d3c6cbbe9a1d305a3010be51f77ff8b7f9a95af10b72909c71eca2706",
+      "note": "https://go.dev/copyright の表示で確かめた。"
+    },
+    {
+      "id": "go-race",
+      "title": "Data Race Detector",
+      "publisher": "The Go Project",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://go.dev/doc/articles/race_detector",
+      "sha256": "fdb0dade28b6d79ca38e24dab678552b4a29cf3b90647a63f493119aeba201f0",
+      "note": "https://go.dev/copyright の表示で確かめた。"
+    },
+    {
+      "id": "osdi14-simple-testing",
+      "title": "Simple Testing Can Prevent Most Critical Failures (OSDI 2014)",
+      "publisher": "USENIX",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan",
+      "sha256": "9bc10a06da814d23e9b26be9fd3c201242c335633a0c73229f10a47b1e7571f9",
+      "note": "読んだのは要旨のページだけ。論文の本文は引いていない。"
+    },
+    {
+      "id": "arxiv-mutation",
+      "title": "Practical Mutation Testing at Scale (arXiv:2102.11378)",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://arxiv.org/abs/2102.11378",
+      "sha256": "bbb365c5c0620377dc61972dd9cd7dd54bb2b383c409fc672b7e390f4ac23708",
+      "note": "読んだのは要旨のページだけ。arXiv の非独占の配布許諾で、再利用の許諾は確かめられない。"
+    }
+  ]
+}

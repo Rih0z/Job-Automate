@@ -1436,7 +1436,10 @@
         ".claude/skills/_shared/best-practices/general/ci-release.json",
         ".claude/skills/_shared/best-practices/general/scripts-and-cli.json",
         ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json",
-        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json"
+        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json",
+        ".claude/skills/_shared/best-practices/general/test-design.json",
+        ".claude/skills/_shared/best-practices/general/network-communication.json",
+        ".claude/skills/_shared/best-practices/general/distributed-systems.json"
       ],
       "rubric_items": [],
       "depends_on": [
@@ -1445,7 +1448,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。"
     },
     {
       "id": "skill-skills-audit",
@@ -1587,9 +1590,12 @@
       "skills": [
         "test-first-development"
       ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/test-design.json"
+      ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "観点 JSON の古典的 TDD（Beck・Fowler・Martin 等）の観点は、公式の『合否の返る確認を先に用意する』をテストの書き方に落とすための出典つきの知識で、各観点の origin 欄で由来を区別する。作業中に届いた要望をその場で台帳に足す決まりは公式に記載が無いため、この要素に含めず claude-md-requirements-midwork-capture（author-preference）に分けた（2026-11-12、CR-56）。"
+      "note": "観点 JSON の古典的 TDD（Beck・Fowler・Martin 等）の観点は、公式の『合否の返る確認を先に用意する』をテストの書き方に落とすための出典つきの知識で、各観点の origin 欄で由来を区別する。作業中に届いた要望をその場で台帳に足す決まりは公式に記載が無いため、この要素に含めず claude-md-requirements-midwork-capture（author-preference）に分けた（2026-11-12、CR-56）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。"
     },
     {
       "id": "skill-minimal-first-development",
@@ -1617,6 +1623,11 @@
       "skills": [
         "single-session-tdd"
       ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/test-design.json",
+        ".claude/skills/_shared/best-practices/general/network-communication.json",
+        ".claude/skills/_shared/best-practices/general/distributed-systems.json"
+      ],
       "rubric_items": [],
       "depends_on": [
         "skill-review-gate",
@@ -1625,7 +1636,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "不合格の後の進め方は、loop_policy を指す共通の 1 行（参照の 1 文）で書く。shared-review-conflict-policy を選ばない移植先でも混入と数えない（括弧の中の中立の文『不合格なら修正して再レビューする。回数で止めない』で動く）。2026-11-29 に足した（CR-81 の段 1）。"
+      "note": "不合格の後の進め方は、loop_policy を指す共通の 1 行（参照の 1 文）で書く。shared-review-conflict-policy を選ばない移植先でも混入と数えない（括弧の中の中立の文『不合格なら修正して再レビューする。回数で止めない』で動く）。2026-11-29 に足した（CR-81 の段 1）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。"
     },
     {
       "id": "skill-three-agent-tdd-workflow",

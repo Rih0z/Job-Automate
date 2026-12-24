@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.12.0"
+  version: "1.13.0"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -82,6 +82,7 @@ metadata:
      "na_criteria": [{"criterion_id": "...", "reason": "..."}],
      "findings": [{"criterion_id": "...", "severity": "high|medium|low", "comment": "...", "location": "file:line", "area": "changed|unchanged（写しを渡した回だけ）"}],
      "missing_perspectives": [{"proposed_criterion": "...", "reason": "..."}],
+     "matched_situations": ["<カタログの domain>.<場面の id>", ...],
      "profile": null | "...",
      "profile_mismatch": null | "...",
      "other_matching_profiles": ["..."],
@@ -90,7 +91,7 @@ metadata:
      "new_in_unchanged": [{"criterion_id": "...", "severity": "medium|low", "comment": "...", "location": "file:line"}]
    }
    ```
-   （profile 以下の 4 つは、観点定義が profiles を持つ時だけ値を入れる。持たない時は null と空の配列。out_of_scope_findings は severity_rule を入れた時だけ、new_in_unchanged は写しを渡した回だけ値を入れ、それ以外は空の配列）
+   （matched_situations は、check が場面の表〈`ext.situations`〉を引く時に、当たった場面を書く。無ければ空の配列。profile 以下の 4 つは、観点定義が profiles を持つ時だけ値を入れる。持たない時は null と空の配列。out_of_scope_findings は severity_rule を入れた時だけ、new_in_unchanged は写しを渡した回だけ値を入れ、それ以外は空の配列）
 
    依頼文に入れる条件つきの行の早見表（上の雛形の括弧書きと同じ内容。組み間違いを防ぐため、依頼文を組んだら表と突き合わせる）:
 

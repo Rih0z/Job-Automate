@@ -149,7 +149,7 @@
             ],
             [
               "<a href=\"../.claude/skills/review-gate/SKILL.md\"><code>review-gate</code></a>",
-              "仕様・設計・テスト・実装・リリースの各工程が終わるごと（とハーネス・規則の変更計画を書いた時）に、成果物を別エージェントが <code>JSON</code> の観点で審査し、合格するまで次の工程に進ませない。"
+              "仕様・設計・テスト・実装・リリースの各工程が終わるごと（とハーネス・規則の変更計画を書いた時）に、成果物を別エージェントが <code>JSON</code> の観点で審査し、合格するまで次の工程に進ませない。試験の作り方・通信・分散したソフトウェアは、登録簿の一覧から、変更に当たる場面の項目だけを当てる。"
             ],
             [
               "<a href=\"../.claude/skills/minimal-first-development/SKILL.md\"><code>minimal-first-development</code></a>",
@@ -157,11 +157,11 @@
             ],
             [
               "<a href=\"../.claude/skills/test-first-development/SKILL.md\"><code>test-first-development</code></a>",
-              "要件台帳 <code>JSON</code>・テストを先に書く基本サイクル・出典つき TDD 観点 35 件。"
+              "要件台帳 <code>JSON</code>・テストを先に書く基本サイクル・出典つき TDD 観点 35 件。足すケースと代役は、登録簿の試験の作り方の一覧から、場面に合う項目で選ぶ。"
             ],
             [
               "<a href=\"../.claude/skills/single-session-tdd/SKILL.md\"><code>single-session-tdd</code></a>",
-              "1 つのセッションで TDD の開発をする時に、仕様確認 → 設計 → テスト設計 → 失敗するテスト → 実装の順を守らせ、各ゲートで別エージェントの審査に合格するまで次の工程に進ませない。基本の進め方は <code>test-first-development</code> にあり、この skill はその上に工程ごとの審査を足す。審査が要らない開発は <code>test-first-development</code>、3 つのセッションに分ける時は <code>three-agent-tdd-workflow</code>。"
+              "1 つのセッションで TDD の開発をする時に、仕様確認 → 設計 → テスト設計 → 失敗するテスト → 実装の順を守らせ、各ゲートで別エージェントの審査に合格するまで次の工程に進ませない。基本の進め方は <code>test-first-development</code> にあり、この skill はその上に工程ごとの審査を足す。審査が要らない開発は <code>test-first-development</code>、3 つのセッションに分ける時は <code>three-agent-tdd-workflow</code>。設計とテスト設計では、登録簿の試験の作り方・通信・分散の一覧から、作業の場面に合う項目を選ぶ。"
             ],
             [
               "<a href=\"../.claude/skills/repo-hygiene-patrol/SKILL.md\"><code>repo-hygiene-patrol</code></a>",

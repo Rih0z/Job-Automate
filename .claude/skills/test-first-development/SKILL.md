@@ -3,7 +3,7 @@ name: test-first-development
 description: "開発の基本サイクル。利用者の機能・改善・不具合の要望を JSON の要件台帳（requirements/v1）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の操作と改ざん検査の CLI（標準ライブラリのみ）と、出典つきの TDD 観点 35 件（criteria/tdd-practices.json）を同梱する。Use when the user asks 'テストを先に書いて実装して', 'TDD で進めて', '要望を台帳に記録して', '要件を JSON で管理して', 'テストファーストで', or when starting code changes in a project that keeps docs/requirements.json. 使わない場面: harness・skill・運用の決まりへの要望の記録（issue 台帳や knowhow を使う）、工程ごとの別エージェントのゲートまで回す時（single-session-tdd がこの skill の上にゲートを足す）、成果物の採点だけ（review-gate）。"
 metadata:
   provenance: official-derived
-  version: "1.2"
+  version: "1.3"
 ---
 
 # test-first-development — 要件台帳とテストを先に書く開発
@@ -14,7 +14,7 @@ metadata:
 - 作業前にテストを作り、構造化した形式で追う（https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices）
 - 失敗するテストを書いてから直す。合否の返る確認と証跡を用意する（https://code.claude.com/docs/en/best-practices）
 
-テストの書き方の観点は `criteria/tdd-practices.json`（35 件。出典・引用・must_pass つき）が正本。この SKILL.md に観点を重ねて書かない。資料の間で意見が分かれる点は同じ JSON の `disagreements` にある。
+テストの書き方の観点は `criteria/tdd-practices.json`（35 件。出典・引用・must_pass つき）が正本。足すケースと代役の種類の選び方は、登録簿の test-design が持つ（手順 2）。この SKILL.md に観点を重ねて書かない。資料の間で意見が分かれる点は同じ JSON の `disagreements` にある。
 
 ## 守ること（手順のどこでも優先する）
 
@@ -32,7 +32,7 @@ metadata:
 ## 手順（要件 1 件ごとに繰り返す）
 
 1. **要件を記録する**: 依頼の要件を原文のまま `L add --text "<原文>" --kind feature|improvement|bug [--priority P1|P2|P3]` で入れる。言い換えや要約を text にしない。曖昧な点は実装で決めず利用者に聞き、答えも add する。
-2. **テストの一覧を作る**: 着手する要件を `L status R-xxx in-progress` にし、確かめるケース（正常・異常・境界・既存の振る舞いを壊さない確認）を一覧に書く。期待値は仕様から決め、実装を動かした出力を正解にしない。
+2. **テストの一覧を作る**: 着手する要件を `L status R-xxx in-progress` にし、確かめるケース（正常・異常・境界・既存の振る舞いを壊さない確認）を一覧に書く。期待値は仕様から決め、実装を動かした出力を正解にしない。どのケースを足すかと代役の選び方は、`.claude/skills/_shared/best-practices/general/test-design.json` の先頭にある場面の表 `ext.situations` だけ（先頭の約 110 行）を読み、when に当たる場面の項目を ID で検索して候補にし、この変更に効かない物は外す（当たる場面が無い時と、ファイルが無い環境では省く）。
 3. **失敗するテストを 1 つ書く**: 一覧の 1 件をテストにして実行し、予想どおりの理由（未実装）で落ちることを確かめる。構文・import・設定の誤りで落ちているなら Red ではない。テストのパスは `L status R-xxx in-progress --tests <パス>` で台帳に足す。
 4. **通す最小の実装**: そのテストを通す分だけ書き、既存の全テストも通す。テストの入力だけに合わせた決め打ちを残さない。
 5. **緑のまま整理する**: 全テストが通っている時だけ構造を直す。振る舞いの変更と混ぜない。一覧の残りがあれば 3 に戻る。
@@ -116,6 +116,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.3 (2026-12-24): 手順 2 で、登録簿の試験の作り方のカタログ（test-design）から、場面に当たる項目を引く文を足した（CR-211）。
 - 1.2 (2026-12-02): 節「欠陥を直す時（レビューの指摘・不具合）」を足した。振る舞いの欠陥と振る舞いを変えない直しを区分し、欠陥は直しを書く前に再現のテストで Red を取る（TDD-10）。直しを入れた後で戻して取った失敗は Red に数えない。TDD-10 の check_ja にも同じ除外を入れた。完了報告の書式に「直しの区分」の行を足した。
 - 1.1: テストファイルを移動した時の付け替えを、再オープンを挟む 2 段の手順に直した。禁止事項を冒頭に移し、前提（Python の版）、完了報告の書式、台帳が未 commit の時と違反が出た時の扱いを足した。
 - 1.0: 初版（CR-56）。要件台帳の CLI と試験、出典つきの TDD 観点 35 件。

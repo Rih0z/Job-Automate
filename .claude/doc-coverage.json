@@ -107,7 +107,7 @@
     ".claude/skills/review-ai-automation/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/review-blog/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/review-business-idea/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
-    ".claude/skills/review-changes/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"]},
+    ".claude/skills/review-changes/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"], "verified": [{"date": "2026-12-24", "commit_scope": ".claude/skills/review-changes/SKILL.md", "why": "変えたのは、軸 2 の見る点の 1 つ（代役の使いどころ）の言い方と版・更新履歴。page は 4 軸の名前と採点の仕方だけを書いていて変わらない（CR-211）"}]},
     ".claude/skills/review-chatbot-operation-design/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
     ".claude/skills/review-gate/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"], "verified": [{"date": "2026-12-24", "commit_scope": ".claude/skills/review-gate/SKILL.md", "why": "SKILL.md で変えたのは版だけ。観点は criteria/release.json に check を 2 つ足した。page は skill を使った時の働きだけを書いていて変わらない（CR-147）"}]},
     ".claude/skills/review-implementation/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"]},

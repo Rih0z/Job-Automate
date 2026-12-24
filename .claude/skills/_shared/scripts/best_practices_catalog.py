@@ -50,6 +50,7 @@ MAX_QUOTE = 300
 MAX_QUOTE_UNCONFIRMED = 150
 LOCATOR_KEYS = ("url", "doi", "isbn", "standard_id")
 
+SITUATION_KEYS = {"id": True, "when": True, "not_when": False, "practices": True}
 CATALOG_KEYS = {"schema": True, "domain": True, "title": True, "sources": True, "practices": True, "ext": False}
 SOURCE_KEYS = {
     "id": True, "title": True, "publisher": True, "authority": True, "retrieved_on": True, "max_age_days": True,
@@ -205,6 +206,44 @@ def _validate_evidence(ev, sources, where, errors):
             errors.append("%s: quote_kind: not-accessible の出典は paraphrase で引く" % where)
 
 
+def _validate_situations(rows, practice_ids, top, errors):
+    """ext.situations（作業の場面から項目を引く表）を検査する。どの項目も 1 つ以上の場面から引く。"""
+    where = "%s top: ext.situations" % top
+    if not isinstance(rows, list) or not rows:
+        errors.append("%s: 1 件以上の配列にする" % where)
+        return
+    seen, used = set(), set()
+    for i, row in enumerate(rows):
+        at = "%s[%d]" % (where, i)
+        if not isinstance(row, dict):
+            errors.append("%s: object にする" % at)
+            continue
+        sid = row.get("id")
+        if not (isinstance(sid, str) and SLUG.fullmatch(sid)):
+            errors.append("%s: id: [a-z0-9-]+ にする" % at)
+        else:
+            at = "%s:%s" % (where, sid)
+            if sid in seen:
+                errors.append("%s: id: duplicate（場面の id が重複）" % at)
+            seen.add(sid)
+        _keys(row, SITUATION_KEYS, at, errors)
+        for key in ("when", "not_when"):
+            _text(row, key, at, errors)
+        refs = row.get("practices")
+        if isinstance(refs, list):  # 形の誤りがあっても、正しく引いた分を「引かれていない」と報告しない
+            used.update(r for r in refs if isinstance(r, str))
+        if not isinstance(refs, list) or not refs or not all(isinstance(r, str) for r in refs):
+            errors.append("%s: practices: 項目の id の、空でない配列にする" % at)
+            continue
+        if len(set(refs)) != len(refs):
+            errors.append("%s: practices: duplicate（同じ項目の id が重複）" % at)
+        for ref in refs:
+            if ref not in practice_ids:
+                errors.append("%s: practices: %s がカタログに無い" % (at, ref))
+    for pid in sorted(practice_ids - used):
+        errors.append("%s: %s がどの場面からも引かれていない" % (where, pid))
+
+
 def validate_catalog(data, catalog_id, *, bodies=None):
     """conformant のカタログ 1 件を検査し、エラーの文字列の一覧を返す。
 
@@ -277,6 +316,10 @@ def validate_catalog(data, catalog_id, *, bodies=None):
         if pr.get("normativity") == "must" and cited and all(
                 s is not None and s.get("license") == UNCONFIRMED for s in cited):
             errors.append("%s: normativity: license が未確認の出典だけを根拠にする項目は must にしない" % where)
+
+    ext = data.get("ext")
+    if isinstance(ext, dict) and "situations" in ext:
+        _validate_situations(ext["situations"], seen, top, errors)
 
     if bodies:
         for sid, body in bodies.items():

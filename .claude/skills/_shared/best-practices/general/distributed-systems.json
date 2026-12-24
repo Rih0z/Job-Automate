@@ -1,0 +1,958 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "distributed-systems",
+  "title": "分散したソフトウェア（一部の故障・重複・順序・一貫性・過負荷・観測・版の混在）",
+  "ext": {
+    "situations": [
+      {
+        "id": "remote-state-change",
+        "when": "別のプロセスやサービスへ、状態を変える依頼（作成・更新・送信・課金など。キューへ送る時も入る）を送る処理か、それを受ける処理を書く・変える",
+        "not_when": "読み取りだけの呼び出し、または同じプロセスの中の関数の呼び出しだけ",
+        "practices": [
+          "distributed-systems.treat-no-reply-as-unknown",
+          "distributed-systems.idempotency-key-with-atomic-record",
+          "distributed-systems.retry-at-one-layer-with-budget",
+          "distributed-systems.propagate-trace-context"
+        ]
+      },
+      {
+        "id": "queue-or-event",
+        "when": "キュー・イベント・webhook・裏で動くジョブで、メッセージを送る処理か受ける処理を書く・変える",
+        "not_when": "同じプロセスの中だけで消えてよいイベントやコールバック",
+        "practices": [
+          "distributed-systems.idempotent-message-consumer",
+          "distributed-systems.transactional-outbox",
+          "distributed-systems.no-cross-machine-clock-ordering",
+          "distributed-systems.propagate-trace-context",
+          "distributed-systems.retry-at-one-layer-with-budget",
+          "distributed-systems.idempotency-key-with-atomic-record"
+        ]
+      },
+      {
+        "id": "write-to-multiple-stores",
+        "when": "1 つの操作で、2 つ以上の保存先かサービス（DB とキュー、2 つの DB、DB と外部の API など）を更新する",
+        "not_when": "全部の更新が 1 つの DB の 1 つのトランザクションに収まる",
+        "practices": [
+          "distributed-systems.transactional-outbox",
+          "distributed-systems.saga-with-repeatable-compensation",
+          "distributed-systems.treat-no-reply-as-unknown"
+        ]
+      },
+      {
+        "id": "lock-or-single-leader",
+        "when": "複数の台やプロセスのうち 1 つだけに仕事をさせる（分散のロック・リーダー選び・期限つきの担当・定時の処理の二重の起動の防止）",
+        "not_when": "1 つのプロセスの中のスレッドの排他、または 1 台の機械の中だけの OS のファイルのロック",
+        "practices": [
+          "distributed-systems.fencing-token-for-locks",
+          "distributed-systems.no-cross-machine-clock-ordering"
+        ]
+      },
+      {
+        "id": "replica-cache-or-merge",
+        "when": "複製・キャッシュ・後から更新される索引から読む、または複数の台で書いた物を 1 つにまとめる処理を書く・変える、またはその保存先を選ぶ",
+        "not_when": "同じプロセスの中だけで、元の値が変わらない計算の結果を使い回すだけ",
+        "practices": [
+          "distributed-systems.choose-read-consistency",
+          "distributed-systems.no-cross-machine-clock-ordering"
+        ]
+      },
+      {
+        "id": "server-under-load",
+        "when": "複数の利用者か呼び出し元から同時に要求を受けるサーバーを作る、そのサーバーから別のサービスを呼ぶ処理を足す（読み取りだけでも）、または同時実行の数・待ち行列・プール・再試行・遮断器の設定を決める・変える",
+        "not_when": "1 人が手元で 1 回ずつ動かす道具",
+        "practices": [
+          "distributed-systems.shed-load-early",
+          "distributed-systems.isolate-each-dependency",
+          "distributed-systems.retry-at-one-layer-with-budget",
+          "distributed-systems.test-dependency-failure-and-overload",
+          "distributed-systems.propagate-trace-context"
+        ]
+      },
+      {
+        "id": "health-check-or-restart",
+        "when": "健康の確認の口（/health・liveness・readiness など）か、自動の再起動・振り分けから外す条件を書く・変える",
+        "not_when": "反映の後に 1 回だけ流す動作の確認（ci-release.verify-after-release が持つ）",
+        "practices": [
+          "distributed-systems.liveness-without-dependencies",
+          "distributed-systems.test-dependency-failure-and-overload"
+        ]
+      },
+      {
+        "id": "change-shared-data-format",
+        "when": "別々に入れ替わる部品の間で使う通信・メッセージ・保存データの形（項目・型・意味）を変える、または新旧を並べて入れ替える",
+        "not_when": "1 つの部品の中だけで使い、保存もしないデータの形",
+        "practices": [
+          "distributed-systems.tolerate-mixed-versions"
+        ]
+      }
+    ],
+    "related_catalogs": {
+      "network-communication": "1 回の呼び出しの時間切れ・再試行の間隔と条件・接続・HTTP のメソッドは network-communication が持つ。ここには、層をまたぐ再試行の増え方と、返事が無い時の結果の扱いだけを書く",
+      "scripts-and-cli": "script からの外部の呼び出しの時間の上限は scripts-and-cli.bound-every-external-call が持つ",
+      "ci-release": "戻し方・段階的な反映・反映の後の確認は ci-release が持つ。ここには、新旧の版が同時に動く間のデータの読み書きだけを書く",
+      "incremental-design": "分けずに 1 つの塊から始める判断は incremental-design.monolith-first が持つ。ここの項目は、既に分かれている所にだけ当てる",
+      "incident-learning": "障害の間の動き方と振り返りは incident-learning が持つ",
+      "log-analysis": "集めたログの表の作り（起きた時刻と受け取った時刻・取り込みの冪等・表の版）は log-analysis が持つ。ここには、動いている部品の間の順序・重複・ID の引き継ぎを書く",
+      "test-design": "代役の選び方と API の契約の試験は test-design が持つ。ここには、依存先の故障と過負荷の何を起こすかだけを書く"
+    },
+    "used_by": [
+      ".claude/skills/single-session-tdd/SKILL.md",
+      ".claude/skills/review-gate/criteria/design.json",
+      ".claude/skills/review-gate/criteria/implementation.json"
+    ]
+  },
+  "practices": [
+    {
+      "id": "distributed-systems.treat-no-reply-as-unknown",
+      "title": "返事が来ない依頼は、失敗でなく『結果が分からない』として扱う",
+      "statement": "ほかのサービスへの依頼が時間切れになっても、相手の側で処理が済んでいることがある。時間切れは失敗と決めつけず、起きたかどうか分からない状態として扱う。",
+      "check": "状態を変える依頼の 1 つずつについて、時間切れの時の処理を見る。同じ鍵での送り直し（何度送っても結果が同じ依頼なら、鍵なしの送り直しでもよい）、相手の状態の問い合わせ、『不明』と記録して後の処理か人に渡す、のどれかがあれば合格。時間切れを『起きなかった』と決めて、取り消しの記録を書く、または鍵なしで作り直すなら不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-distributed-challenges",
+          "locator": "Handling failure modes in hard real-time distributed systems",
+          "quote": "timing out means that the result of the request is UNKNOWN. It may or may not have happened. The client must handle UNKNOWN correctly.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Failures Happen",
+          "quote": "A timeout or failure doesn't necessarily mean that side effects haven't happened.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "合格にする 3 つの扱い方は出典の文でなく、この repo で合否を決めるための分け方。",
+      "ext": {
+        "related": [
+          "scripts-and-cli.bound-every-external-call",
+          "network-communication.retry-only-repeatable"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.idempotency-key-with-atomic-record",
+      "title": "送り直すと二重になる依頼には呼ぶ側が決めた鍵を付け、鍵の記録と変更を一緒に確定する",
+      "statement": "送り直すと結果が重なる依頼（作成・課金・加算など）では、1 回分の結果にするために、呼ぶ側が依頼ごとに一意の鍵（冪等の鍵）を付ける。受ける側は、鍵の記録と状態の変更を、全部成功か全部取り消しのどちらかで確定する。同じ鍵で中身の違う依頼が来たら、誤りとして返す。",
+      "check": "(1) 送り直しの時に、最初と同じ鍵を使っているか（送るたびに鍵を作り直していれば不合格）。(2) 受ける側で、鍵の記録と変更が同じトランザクションなど 1 つの確定に入っているか。(3) 同じ鍵で引数の違う依頼に誤りを返すか。変更の範囲にある側について 1 つでも欠ければ不合格。相手が鍵を受け付けない外部の API なら、その旨と、二重に起きた時の見つけ方が書いてあれば (1) は合格。同じ値への置き換えや版を比べる更新のように、鍵が無くても 2 回目で結果が変わらない依頼は対象の外。変更が外部のサービスへの依頼で 1 つの確定に入らない時は、先に鍵と進み具合を保存し、外部へも毎回同じ鍵を渡していれば (2) は合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-idempotent-apis",
+          "locator": "Reducing client complexity with idempotent API design",
+          "quote": "our preferred approach is to incorporate a unique caller-provided client request identifier into our API contract.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-idempotent-apis",
+          "locator": "Reducing client complexity with idempotent API design",
+          "quote": "This ensures that we avoid situations where we could potentially record the idempotent token and fail to create some resources",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-idempotent-apis",
+          "locator": "Same client request ID, different intent",
+          "quote": "we return a validation error indicating a parameter mismatch between idempotent requests.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "鍵を受け付けない外部の API、鍵が要らない依頼、外部への依頼を含む変更の扱いは、出典に無い運用の判断。",
+      "ext": {
+        "related": [
+          "ci-release.idempotent-release-steps"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.idempotent-message-consumer",
+      "title": "メッセージは 2 回届くと考えて受け、処理が済んでから受け取りを返す",
+      "statement": "少なくとも 1 回の配達を約束する仕組みでは、同じメッセージがもう一度届くことがある。受ける側は、同じ物を何度処理しても結果が変わらないようにする。受け取りの返事（ack）は、保存や転送など、必要な処理を終えるまで返さない。",
+      "check": "(1) 同じメッセージを 2 回渡す試験があり、2 回目で行・送信・加算が増えないか。(2) 処理済みの ID を記録する方法なら、ID の記録と変更が同じトランザクションにあり、同じ ID の 2 件目を一意の制約などで弾くか。変更が外部への送信や依頼で同じトランザクションに入らない時は、外部へ毎回同じ鍵を渡しているか、外部が鍵を受け付けないなら、その旨と二重に起きた時の見つけ方が書いてあれば (2) は合格。(3) ack（webhook なら成功の応答）が、処理の確定か、後で処理するための消えない保存先への記録より後にあるか。当てはまる物が 1 つでも欠ければ不合格。失ってもよいメッセージで自動の ack を選び、その理由が書いてあれば (3) は合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sqs-at-least-once",
+          "locator": "Amazon SQS at-least-once delivery",
+          "quote": "Design your applications to be idempotent (they should not be affected adversely when processing the same message more than once).",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rabbitmq-reliability",
+          "locator": "Acknowledgements and Confirms",
+          "quote": "A consuming application should not acknowledge messages until it has done whatever it needs to do with them",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "mio-idempotent-consumer",
+          "locator": "Solution",
+          "quote": "Make a consumer idempotent by having it record the IDs of processed messages in the database.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "失ってもよいメッセージで、理由を書けば自動の ack を (3) の合格とするのは運用の判断。外部への送信を含む時の (2) の扱いも運用の判断。",
+      "ext": {
+        "related": [
+          "log-analysis.storage.idempotent-ingest"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.transactional-outbox",
+      "title": "DB の更新とメッセージの送信は、送る物を同じトランザクションで DB に書いてから送る",
+      "statement": "DB の更新とメッセージの送信を 1 つの処理で行い、両方にまたがるトランザクションを使えない時は、送るメッセージを業務のデータと同じトランザクションで DB に保存し、別の処理が送る（outbox という形）。送る側が同じ物を 2 回送ることはあるので、受ける側は冪等にする。",
+      "check": "DB の確定とメッセージの送信の間でプロセスが落ちた場合をたどる。片方だけが残り、後から直す仕組みも無ければ不合格。outbox の表に書く処理が業務の更新と同じトランザクションにあり、送っていない行を後から送る処理があれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "mio-transactional-outbox",
+          "locator": "Solution",
+          "quote": "first store the message in the database as part of the transaction that updates the business entities.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "mio-transactional-outbox",
+          "locator": "Result context",
+          "quote": "The Message relay might publish a message more than once.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "distributed-systems.saga-with-repeatable-compensation",
+      "title": "複数のサービスにまたがる更新は、途中で失敗した時の打ち消しを決め、打ち消しもやり直せるようにする",
+      "statement": "1 つのトランザクションにできない複数の更新では、途中で失敗したら、済んだ段を打ち消す処理（補償）を行う（saga という形）。打ち消しそのものも失敗しうるので、何度でもやり直せる冪等な段にする。段の途中の状態は、ほかの処理から見えることがある。",
+      "check": "設計に、段ごとの (1) 打ち消し方、または打ち消せない段という印、(2) 打ち消しが失敗した時の扱い（やり直し・人への知らせ）、(3) 打ち消しを 2 回実行しても結果が変わらない理由（打ち消せない段は除く）があるか。また、どこまで進んだかを保存し、途中で落ちても続きか打ち消しを始められるか。1 つでも欠ければ不合格。途中の状態がほかの処理から見えるのに、見えてもよい理由か対策が書いてなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "azure-saga",
+          "locator": "Key concepts in the Saga pattern",
+          "quote": "compensating transactions undo the changes that the compensable transactions made.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-saga",
+          "locator": "Problems and considerations",
+          "quote": "Compensating transactions might not always succeed, which can leave the system in an inconsistent state.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-compensating-transaction",
+          "locator": "Problems and considerations",
+          "quote": "Define the steps in a compensating transaction as idempotent commands so that you can repeat them if the compensating transaction itself fails.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-compensating-transaction",
+          "locator": "Solution",
+          "quote": "The system should record progress so that it can resume the compensating transaction from the point of failure.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-saga",
+          "locator": "Potential data anomalies in sagas",
+          "quote": "there's no built-in isolation across services.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "更新を 1 つの DB のトランザクションに収められるなら、saga にしない（incremental-design.start-simplest-add-when-needed）。"
+    },
+    {
+      "id": "distributed-systems.fencing-token-for-locks",
+      "title": "正しさのためのロックは、書き込まれる側でも古い持ち主を拒む",
+      "statement": "期限つきのロックは、持ち主が止まっている間に切れ、2 つの処理が同時に自分を持ち主と思うことがある。データの正しさをロックに頼るなら、ロックを取るたびに増える番号（fencing token）を書き込みに付け、書き込まれる側が古い番号を拒む。リーダー選びや分散のロックは自作せず、よく試された物を使う。",
+      "check": "ロックの目的が、二重の仕事を省くためか、データの正しさのためかを確かめる。正しさのためなら、書き込み先が番号か版を比べて古い書き込みを拒む所（条件つきの更新など）を示せれば合格。ロックと書き込みが同じ DB の 1 つのトランザクションにあり、ロックを失えば書き込みも取り消されるなら、番号が無くても合格。書き込み先が番号を比べられない外部のサービスなら、冪等の鍵などで二重の適用を防ぐ方法か、二重に起きた時の見つけ方と直し方が書いてあれば合格。どれも無く、ロックを持っていると確かめてから書くだけなら不合格。ロックかリーダー選びを自作していて、既にある物を使えない理由が無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "kleppmann-distributed-locking",
+          "locator": "Making the lock safe with fencing",
+          "quote": "you need to include a fencing token with every write request to the storage service.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "kleppmann-distributed-locking",
+          "locator": "Making the lock safe with fencing",
+          "quote": "Note this requires the storage server to take an active role in checking tokens, and rejecting any writes on which the token has gone backwards.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-critical-state",
+          "locator": "Distributed Consensus for Reliability（冒頭）",
+          "quote": "Whenever you see leader election, critical shared state, or distributed locking, we recommend using distributed consensus systems that have been formally proven and tested thoroughly",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-leader-election",
+          "locator": "How Amazon elects a leader",
+          "quote": "garbage collection pauses between a lock being checked and work being done can lead to incorrect behavior.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "二重の仕事を省くだけのロックなら、番号の確認は要らない。1 台の中のファイルのロックで足りる物に、合意の仕組みを持ち込まない。同じトランザクションのロックと、番号を比べられない書き込み先の扱いは、運用の判断。"
+    },
+    {
+      "id": "distributed-systems.no-cross-machine-clock-ordering",
+      "title": "別の機械の時計を比べて順序を決めず、経過時間は戻らない時計で測る",
+      "statement": "複数の機械の時計が合っていることは保証できないので、別々の機械が付けた時刻だけで、どちらが先か・どちらが新しいかを決めない。1 つのプロセスの中で測る時間切れや経過時間は、時刻合わせで動く時計（wall clock）でなく、経過を測る時計（monotonic clock）で測る。メッセージは、順序の約束が無い仕組みでは、送った順に届くとは限らない。",
+      "check": "(1) 別の機械が付けた時刻の大小で、上書き・取り捨て・順番を決めている所が無いか。あれば、時計がずれた時に失う物と、それを許す理由が書いてあるか。(2) 1 つのプロセスの中で始めて終わる時間切れ・経過時間の計算が、経過を測る時計（Python の time.monotonic など）を使っているか。保存する期限や、ほかの機械に渡す期限（トークンの失効など）は wall clock でよいが、経過を測る時計の値を保存・送信していれば不合格。(3) 順序の約束が無い仕組みから受けて値を上書きする処理が、出し元の付けた連番か版を比べて古い物を捨てるか、届いた中身を使わずに元の最新の状態を読み直しているか。当てはまる物が 1 つでも満たされなければ不合格。人に見せる時刻や記録の時刻は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-critical-state",
+          "locator": "Reliable Replicated Datastores and Configuration Stores",
+          "quote": "Timestamps are highly problematic in distributed systems because it’s impossible to guarantee that clocks are synchronized across multiple machines.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-time",
+          "locator": "Monotonic Clocks",
+          "quote": "The general rule is that the wall clock is for telling time and the monotonic clock is for measuring time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pubsub-subscriber",
+          "locator": "Default subscription properties",
+          "quote": "By default, Pub/Sub offers at-least-once delivery with no ordering guarantees on all subscription types.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "(1) の例外の認め方は、出典に無い運用の判断。経過を測る時計の値は、別の機械や再起動の後に持ち越して比べない。連番か版で古い物を捨てる方法と、最新の状態を読み直す方法は運用の判断。",
+      "ext": {
+        "related": [
+          "log-analysis.storage.event-and-observed-time"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.choose-read-consistency",
+      "title": "読み取りごとに、古い値を返してよいかを決める",
+      "statement": "複製を持つ保存先では、読み取りの一貫性と、可用性・遅れ・処理量とが引き換えになる。結果が後から揃う読み取り（結果整合）では、直前の書き込みが見えないことがある（例: DynamoDB の既定の読み取り）。どの読み取りが古い値でもよいかを決め、保存先の設定をそれに合わせる。",
+      "check": "複製・索引・キャッシュから読む所ごとに、古い値が返った時に起きる事が書いてあるか。残高・在庫・権限を判断に使う読み取りが、強い一貫性の読み取りでも条件つきの更新でもなく、許す遅れの長さとその理由も書いてなければ不合格。『読んでから書く』処理が、条件つきの更新かトランザクションのロックなどで、間に入った別の更新を見つけるか防ぐようになっていなければ、強い一貫性で読んでいても不合格。使う保存先の既定の一貫性が、設計かコードのコメントに書いてなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "cosmos-consistency",
+          "locator": "Consistency levels in Azure Cosmos DB（冒頭の説明）",
+          "quote": "must balance read consistency, availability, latency, and throughput",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dynamodb-consistency",
+          "locator": "Eventually consistent reads",
+          "quote": "the responses might not reflect the results of a recently completed write operation.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "残高・在庫・権限は、古い値の害が大きい例としてこの repo で挙げた物。既定を書き残させる条件も運用の判断。『読んでから書く』の条件と、遅れを許す例外は運用の判断。"
+    },
+    {
+      "id": "distributed-systems.retry-at-one-layer-with-budget",
+      "title": "再試行は原則 1 つの層だけで行い、1 つの依頼の回数に上限を置く",
+      "statement": "何層にも重なった呼び出しの各層で再試行すると、試行の回数が掛け算で増え、弱っている一番下の部品に集中する。1 件の費用が小さい呼び出しでは、原則として再試行する層を 1 つに決める。1 つの依頼の回数に上限を置き、プロセス全体の再試行の量（予算）にも上限を置くことを検討する。1 件が重い処理では、上の層からのやり直しで済んだ仕事が無駄になるので、層を分ける理由があれば書いて残す。",
+      "check": "呼び出しの経路を上から下までたどり、再試行する層（SDK・プロキシ・ジョブの仕組みの既定の再試行も数える）を挙げる。2 つ以上の層で再試行していて、最悪の試行の回数（各層の回数の積）とそれでよい理由が書いていなければ不合格。1 つの依頼の回数（キューの再配達を含む）に上限が無くても不合格。キューでは、上限に達したメッセージの行き先（別のキュー・記録して捨てるなど）と、それに気づく方法が無ければ不合格。失ってはいけない送信（outbox の送る処理など）や、順序を守るために先へ進めないキューでは、回数の上限の代わりに、やり直しの間隔が決まっていて、滞りに気づく知らせがあれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-cascading-failures",
+          "locator": "Retries",
+          "quote": "avoid amplifying retries by issuing retries at multiple levels: a single request at the highest layer may produce a number of attempts as large as the product of the number of attempts at each layer to the lowest layer.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-cascading-failures",
+          "locator": "Retries",
+          "quote": "Limit retries per request. Don’t retry a given request indefinitely. Consider having a server-wide retry budget.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Retries and backoff",
+          "quote": "retrying at the highest layer of the stack may waste work from previous calls, which reduces efficiency.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Retries and backoff",
+          "quote": "for low-cost control-plane and data-plane operations, our best practice is to retry at a single point in the stack.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-handling-overload",
+          "locator": "Deciding to Retry",
+          "quote": "requests should only be retried at the layer immediately above the layer that is rejecting them.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "間隔・揺らぎ・再試行してよい誤りの種類は network-communication が持つ。キューの上限に達した物の扱いと、回数の上限を置かない例外は運用の判断（参考: Amazon Builders' Library の Avoiding insurmountable queue backlogs、dead-letter queue の節）。"
+    },
+    {
+      "id": "distributed-systems.shed-load-early",
+      "title": "抱えきれない要求は、ためずに早く安く断る",
+      "statement": "サーバーは、過負荷に近づいたら余分な要求を早い段で安く断り、受けた要求に集中する。量が比較的安定した処理では、待ち行列をスレッドの数に比べて短くする（例: 50% 以下）方が、受けきれない時に早く断れる。",
+      "check": "同時に処理する数と、サーバーの中の待ち行列の長さの両方に上限があり（待ち行列を持たないなら 0 とみなす）、上限を超えた要求に、重い処理を始める前に誤りを返すか。待ち行列が満杯の時に待つ時間の見積もりが、呼ぶ側の時間切れ（分からなければ、自分で決めて書いた応答の目標の時間）より短いか。上限が無い、上限を超えた時の動きが決まっていない、待つ時間の見積もりが無いか、その時間より長い、のどれかなら不合格。後で処理する仕事をためる外部の永続キューは対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-cascading-failures",
+          "locator": "Preventing Server Overload",
+          "quote": "When overloaded at either the frontend or backend layers, fail early and cheaply.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-cascading-failures",
+          "locator": "Queue Management",
+          "quote": "it is usually better to have small queue lengths relative to the thread pool size (e.g., 50% or less), which results in the server rejecting requests early when it can’t sustain the rate of incoming requests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-load-shedding",
+          "locator": "Preventing work from going to waste",
+          "quote": "it should start rejecting excess requests so that it can focus on the requests it decides to let in.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "推論サーバーのように 1 件が重く、量の波が大きい物には、50% の目安をそのまま当てず、測って決める。HTTP のどの状態コードで断るかは network-communication が持つ。待つ時間の見積もりを求める条件と、外部の永続キューを除くことは運用の判断。"
+    },
+    {
+      "id": "distributed-systems.isolate-each-dependency",
+      "title": "依存先ごとに使う資源を分け、1 つの不調で全体が止まらないようにする",
+      "statement": "1 つの依存先が返事をしなくなると、その待ちが共有の接続やスレッドを使い切り、関係の無い処理まで止まる。複数のサービスを呼ぶ側は、依存先ごとに接続の束（プール）などを分ける。遮断器（失敗が続いたら呼ぶのを一時やめる部品）を使うなら、少しだけ通して回復を確かめる段（half-open）を持たせる。よく知られた再試行の方法で足り、依存先もそれに備えているなら、遮断器は余分な複雑さになりうる。",
+      "check": "依存先の 1 つが返事をしないままになった場合をたどり、ほかの依存先だけを使う処理が動き続けるか。同じプールか同時実行の枠を複数の依存先で共有していて、1 つの依存先が使える数に、全体より小さい上限が無ければ不合格。遮断器があるのに half-open の段が無く、閉じた時に全部の要求が一度に流れるなら不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "azure-bulkhead",
+          "locator": "Context and problem",
+          "quote": "At that point, the consumer's requests to other services are affected.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-bulkhead",
+          "locator": "Solution",
+          "quote": "a consumer that calls multiple services might be assigned a connection pool for each service.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-circuit-breaker",
+          "locator": "Solution",
+          "quote": "The Half-Open state helps prevent a recovering service from suddenly being flooded with requests.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Retries and backoff",
+          "quote": "circuit breakers introduce modal behavior into systems that can be difficult to test",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-circuit-breaker",
+          "locator": "When to use this pattern",
+          "quote": "In this scenario, a circuit breaker in your application might add unnecessary complexity to your system.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "依存先が 1 つだけの小さな道具では、分ける物が無いので当てない。遮断器を入れるなら、開く条件と開いている間に返す物も決め、開閉を試す（運用の判断）。"
+    },
+    {
+      "id": "distributed-systems.liveness-without-dependencies",
+      "title": "再起動を決める確認に、外の依存先を入れない",
+      "statement": "生きているかの確認（liveness。失敗すると再起動される）は、プロセス自身が回復できない状態だけを見て、下流の依存先には触れない。共有の依存先が落ちた時に全部の台が再起動されても直らず、連鎖の故障になりうる。依存先は、受け付けてよいかの確認（readiness）で見て、無くても動ける依存先は除く。",
+      "check": "再起動につながる確認の処理を読み、DB・外部の API・ほかのサービスへの通信があれば不合格。起動の途中や、要求が多くて忙しいだけの時に、この確認が失敗して再起動されない理由（起動用の確認を分ける・処理と別の枠で答える・失敗の回数の余裕など）が示せなければ不合格。readiness が依存先を見る場合、全部の台が同時に不合格になった時の動き（全部を外すか、全部に流すか）が書いてあるか。無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "azure-health-endpoint",
+          "locator": "Solution",
+          "quote": "Use shallow checks for liveness signals so that a dependency outage doesn't trigger unnecessary application restarts.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "k8s-probes",
+          "locator": "Liveness probe",
+          "quote": "Liveness probes must be configured carefully to ensure that they truly indicate unrecoverable application failure, for example a deadlock.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "k8s-probes",
+          "locator": "Liveness probe",
+          "quote": "Incorrect implementation of liveness probes can lead to cascading failures.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-health-endpoint",
+          "locator": "Solution",
+          "quote": "Exclude optional dependencies from the decision to remove an instance from service.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "忙しい時・起動の途中の条件と、全部の台が同時に不合格になった時の動きを合否に入れるのは運用の判断（後者の動きの例は Amazon Builders' Library の Implementing health checks、Fail open の節にある）。",
+      "ext": {
+        "related": [
+          "ci-release.verify-after-release"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.propagate-trace-context",
+      "title": "1 つの依頼を追う ID を、呼び出しとメッセージの全部に引き継ぎ、ログにも書く",
+      "statement": "サービスをまたぐ依頼は、追跡の文脈（trace ID など）を次の呼び出しへ引き継ぎ、ログの行にも入れると、別々の部品の記録を 1 つの依頼としてつなげられる。HTTP では W3C Trace Context の traceparent・tracestate が標準で、これに対応する追跡の道具は両方のヘッダーを次へ渡さなければならない。個人の情報や機微な値は入れない。",
+      "check": "入口で受けた 1 つの依頼について、途中の、自分たちが動かす全部のサービス（キューの先の処理を含む）のログを、同じ ID だけで集められるか。途中で ID が切れる、または新しい ID に変わって元との対応が残らなければ不合格。ID の欄に利用者の名前・メールアドレスなどが入っていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "w3c-trace-context",
+          "locator": "2.3 Design Overview",
+          "quote": "At a minimum they MUST propagate the traceparent and tracestate headers and guarantee traces are not broken.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "w3c-trace-context",
+          "locator": "6. Privacy Considerations",
+          "quote": "Tracing vendors MUST NOT use traceparent and tracestate fields for any personally identifiable or otherwise sensitive information.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "otel-context-propagation",
+          "locator": "Logs",
+          "quote": "it also enables you to see logs that belong together across service or execution unit boundaries.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "標準の MUST は追跡の道具に向けた物なので、この項目は should に留めた。2 つ以上のプロセスにまたがらない道具には当てない。",
+      "ext": {
+        "related": [
+          "log-analysis.storage.when-where-who-what"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.tolerate-mixed-versions",
+      "title": "新旧の版が同時に動くと考え、互いのデータを読めるようにしてから書き方を変える",
+      "statement": "呼ぶ側と受ける側、同じサービスの各台が、同じ瞬間に新しい版へ替わることは無い。通信の形や保存するデータの形を変える時は、先に全部の台を新しい形も読めるようにし、その後で新しい形を書き始める。項目を番号で見分ける形式（Protocol Buffers など）では、消した項目の番号を使い回さない。",
+      "check": "形を変える差分について、(1) 古い版が新しい版の書いた物を読む場合と (2) 新しい版が古い物を読む場合の両方の試験か説明があるか。古い版が読めない形を、読む側の反映と同じ回で書き始めるなら不合格。項目を番号で見分ける形式で、消した番号を別の項目に使っていれば不合格。全部を止めて入れ替える運用なら、その旨と、残っている古いデータの扱いが書いてあれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "protobuf-dos-donts",
+          "locator": "Proto Best Practices（冒頭の説明）",
+          "quote": "Clients and servers are never updated at exactly the same time - even when you try to update them at the same time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-rollback-safety",
+          "locator": "Two-phase deployment technique",
+          "quote": "we prepare all the servers to read JSON (in addition to XML) but they continue to write XML",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "protobuf-dos-donts",
+          "locator": "Don’t Re-use a Tag Number",
+          "quote": "Even if you think no one is using the field, don’t re-use a tag number.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "全部を止めて入れ替える時の合格の条件は、出典に無い運用の判断。",
+      "ext": {
+        "related": [
+          "ci-release.prepare-rollback-before-release",
+          "log-analysis.storage.schema-version"
+        ]
+      }
+    },
+    {
+      "id": "distributed-systems.test-dependency-failure-and-overload",
+      "title": "依存先の故障と過負荷を、わざと起こして確かめる",
+      "statement": "無くても動けるはずの依存先が止まった時と、返事をしないままの時に、大事な処理が動き続けるかを試す。負荷は壊れる所まで掛けて、断りながら耐えるか、落ちるかを確かめる。本番で試す時は、影響を小さく抑えて封じ込める責任を持つ。",
+      "check": "試験か実験の記録に、依存先ごとの (1) 誤りを返す場合と (2) 返事をしない場合があり、期待した動き（続ける・一部を省く・早く失敗する）と実際の結果が書いてあるか。(1) だけなら不合格。サーバーを新しく作る時か、同時実行・待ち行列・プール・再試行・遮断器の設定を変えた時は、限界を超える負荷を掛けた時と、負荷を下げた後に戻るかの記録もあるか。無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "sre-cascading-failures",
+          "locator": "Test Noncritical Backends",
+          "quote": "In addition to testing behavior when the noncritical backend is unavailable, test how the frontend behaves if the noncritical backend never responds",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sre-cascading-failures",
+          "locator": "Test Until Failure and Beyond",
+          "quote": "You should also test and understand how the component behaves as it returns to nominal load after having been pushed well beyond that load.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "chaos-principles",
+          "locator": "Minimize Blast Radius",
+          "quote": "it is the responsibility and obligation of the Chaos Engineer to ensure the fallout from experiments are minimized and contained.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "本番に故障を入れる実験は、人の承認を得てから行う。まず手元か試験の環境で、代役のサーバーを使って返事をしない場合を作る。出典が返事をしない場合の試験を求めるのは、無くても動ける依存先。必須の依存先にも広げ、期待する動きを『早く失敗する』でもよいとしたのは運用の判断。過負荷の記録を求める場面の限定も運用の判断。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "aws-distributed-challenges",
+      "title": "Challenges with distributed systems",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3F08f7GPFiZMCgXD8gny6OjxR0Z/challenges-with-distributed-systems",
+      "sha256": "8d0130b7418fe18c7e5276f4a8b621653d03fe571e2a0944d6551ced6219e12c",
+      "note": "ページの本文にライセンスの表示が無い。aws.amazon.com/builders-library から転送される（移転した Amazon Builders' Library）。取り直すと HTML の一部が変わり sha256 が合わないことがある。"
+    },
+    {
+      "id": "aws-timeouts-retries",
+      "title": "Timeouts, retries, and backoff with jitter",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+      "sha256": "631ee5add38083f8df3e01de316fab879482383304ddcac8748364a41159760e",
+      "note": "ページの本文にライセンスの表示が無い。aws.amazon.com/builders-library から転送される（移転した Amazon Builders' Library）。取り直すと HTML の一部が変わり sha256 が合わないことがある。"
+    },
+    {
+      "id": "aws-idempotent-apis",
+      "title": "Making retries safe with idempotent APIs",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+      "sha256": "bfa352b074718f49c48a3080af3bf2ebc66b1d43d247b3c834e02dd348a644ce",
+      "note": "ページの本文にライセンスの表示が無い。"
+    },
+    {
+      "id": "sqs-at-least-once",
+      "title": "Amazon SQS at-least-once delivery",
+      "publisher": "Amazon Web Services",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+      "sha256": "fd9c94552f3ec07bb0af145b05ebd50052583db8ba55a512174672d19ef0457a",
+      "note": "ページの本文にライセンスの表示が無い。"
+    },
+    {
+      "id": "rabbitmq-reliability",
+      "title": "Reliability Guide",
+      "publisher": "RabbitMQ (Broadcom)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://www.rabbitmq.com/docs/reliability",
+      "sha256": "3410872a20313b996a1ac6608d8bf75d38830f0bd3638bb629dcbbdc5169b36a",
+      "note": "ページの表示は All Rights Reserved。取得した版は 4.4。"
+    },
+    {
+      "id": "mio-idempotent-consumer",
+      "title": "Pattern: Idempotent Consumer",
+      "publisher": "Chris Richardson (microservices.io)",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://microservices.io/patterns/communication-style/idempotent-consumer.html",
+      "sha256": "3b21b5ee36a79f8daf779b090d65f85c8980e9e79363015008f1a08e80675895",
+      "note": "ページの表示は All rights reserved。"
+    },
+    {
+      "id": "mio-transactional-outbox",
+      "title": "Pattern: Transactional outbox",
+      "publisher": "Chris Richardson (microservices.io)",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "sha256": "3909a2c0323f2e83988ca7b1fc63b8d4048e8d5ec4dd38abc5b71b4b0bad87a9",
+      "note": "ページの表示は All rights reserved。"
+    },
+    {
+      "id": "azure-saga",
+      "title": "Saga distributed transactions pattern",
+      "publisher": "Microsoft (Azure Architecture Center)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga",
+      "sha256": "71be079313967452eb7f3b95bac1a483a7a6a4ce5cfd81e8f317060d09aa9fba",
+      "note": "Microsoft Learn の利用規約だけで、この文書の公開ライセンスを確かめられなかった。"
+    },
+    {
+      "id": "azure-compensating-transaction",
+      "title": "Compensating Transaction pattern",
+      "publisher": "Microsoft (Azure Architecture Center)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction",
+      "sha256": "8e5bc8b4516d06ceb41d8e8ffba92dec1f8f3b097c500315901e776659d202c1",
+      "note": "Microsoft Learn の利用規約だけで、この文書の公開ライセンスを確かめられなかった。"
+    },
+    {
+      "id": "kleppmann-distributed-locking",
+      "title": "How to do distributed locking",
+      "publisher": "Martin Kleppmann",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html",
+      "sha256": "d7134dbc1f972733be09bc91de8ec39eb69c8a9f35000ca07255c74d8a9f4459",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "aws-leader-election",
+      "title": "Leader Election in Distributed Systems",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3Ev0vH0hfkcUizISUWYTvHibtcp/leader-election-in-distributed-systems",
+      "sha256": "4a76c246a44f0d846d0ba7e8a67630d350d6ad2758d312f7aff0f621993cafe3",
+      "note": "ページの本文にライセンスの表示が無い。aws.amazon.com/builders-library から転送される（移転した Amazon Builders' Library）。取り直すと HTML の一部が変わり sha256 が合わないことがある。"
+    },
+    {
+      "id": "sre-critical-state",
+      "title": "Site Reliability Engineering, Chapter 23: Managing Critical State",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/managing-critical-state/",
+      "sha256": "17189c0d9f3928de9ba1ee46e25daa6582fd4e9a9d8d0b5e82d911efaa0e009c",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "go-time",
+      "title": "Package time (Go standard library)",
+      "publisher": "The Go Authors",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://pkg.go.dev/time",
+      "sha256": "5f032fa497841081a183259097a8274d8a15ed89e4b50ed66003483579541978",
+      "note": "pkg.go.dev のページにこの文書のライセンスの表示が無い。"
+    },
+    {
+      "id": "pubsub-subscriber",
+      "title": "Subscription overview (Pub/Sub)",
+      "publisher": "Google Cloud",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://docs.cloud.google.com/pubsub/docs/subscription-overview",
+      "sha256": "8cba5da8e221c1d36eaed2081768dbbd3120bdaf5df0366fd2ec86adadbf0888",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "cosmos-consistency",
+      "title": "Consistency levels in Azure Cosmos DB",
+      "publisher": "Microsoft",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+      "sha256": "b22e45a13f954e894bea75a381c8aab797efa018e2308e1a58bf76df25ca320c",
+      "note": "Microsoft Learn の利用規約だけで、この文書の公開ライセンスを確かめられなかった。"
+    },
+    {
+      "id": "dynamodb-consistency",
+      "title": "DynamoDB read consistency",
+      "publisher": "Amazon Web Services",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
+      "sha256": "1b1a0b19abc1b364a9d0f792e2ba370f0f49f4c48edfdb3fff739c2ce95d4891",
+      "note": "ページの本文にライセンスの表示が無い。"
+    },
+    {
+      "id": "sre-cascading-failures",
+      "title": "Site Reliability Engineering, Chapter 22: Addressing Cascading Failures",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sha256": "d67024d52d72a1254c830d3c29e6d1b2afade88e133ffcff64b94711c2aaa11a",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "sre-handling-overload",
+      "title": "Site Reliability Engineering, Chapter 21: Handling Overload",
+      "publisher": "Google / O'Reilly",
+      "authority": "book",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC-ND 4.0",
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "sha256": "945d15db67ad15a7f5e75833f8c0d014c8dc61d57909f7a3abd48459ad12cc9e",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "aws-load-shedding",
+      "title": "Using load shedding to avoid overload",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload",
+      "sha256": "b2f05b49a72360dde0eb7763d30f1dcc19cb43c4d04c7a42931c43266cac704d",
+      "note": "ページの本文にライセンスの表示が無い。aws.amazon.com/builders-library から転送される（移転した Amazon Builders' Library）。取り直すと HTML の一部が変わり sha256 が合わないことがある。"
+    },
+    {
+      "id": "azure-bulkhead",
+      "title": "Bulkhead pattern",
+      "publisher": "Microsoft (Azure Architecture Center)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead",
+      "sha256": "ffa0b211b8e5ee7757c6b5a37f37b2c1050028ccca2fc241bc50c9cc66ef1ec4",
+      "note": "Microsoft Learn の利用規約だけで、この文書の公開ライセンスを確かめられなかった。"
+    },
+    {
+      "id": "azure-circuit-breaker",
+      "title": "Circuit Breaker pattern",
+      "publisher": "Microsoft (Azure Architecture Center)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "sha256": "878f6c8579e094d4a5d53280463923db02bbc93f2e4ac0f95fc8b14442b8f10b",
+      "note": "Microsoft Learn の利用規約だけで、この文書の公開ライセンスを確かめられなかった。"
+    },
+    {
+      "id": "azure-health-endpoint",
+      "title": "Health Endpoint Monitoring pattern",
+      "publisher": "Microsoft (Azure Architecture Center)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring",
+      "sha256": "16335c59860f7ab4232f9aa60784e10362ad2f0c489a9ed13ccc46ada32e7011",
+      "note": "Microsoft Learn の利用規約だけで、この文書の公開ライセンスを確かめられなかった。"
+    },
+    {
+      "id": "k8s-probes",
+      "title": "Liveness, Readiness, and Startup Probes",
+      "publisher": "The Kubernetes Authors",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
+      "sha256": "e12d9c4aa874a60d069868080165a365875099f9adc2e8efc4510c94536d87c2",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "w3c-trace-context",
+      "title": "Trace Context",
+      "publisher": "W3C",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "W3C permissive document license",
+      "url": "https://www.w3.org/TR/trace-context/",
+      "sha256": "9e7228d2a91c5aa4bef6e7f610366a2000274ee51699053e10c8ac3f0b8965be",
+      "note": "2021-11-23 の Recommendation。ライセンスは文書の冒頭の表示で確かめた。"
+    },
+    {
+      "id": "otel-context-propagation",
+      "title": "Context propagation",
+      "publisher": "OpenTelemetry Authors (CNCF)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://opentelemetry.io/docs/concepts/context-propagation/",
+      "sha256": "500c4cf977f7e84ca17f0c385991944e537857418f80f9fc9f8bbf1a3b036848",
+      "note": "ライセンスはページの末尾の表示で確かめた。"
+    },
+    {
+      "id": "protobuf-dos-donts",
+      "title": "Proto Best Practices",
+      "publisher": "Google (Protocol Buffers)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://protobuf.dev/best-practices/dos-donts/",
+      "sha256": "b4add773cb7588bb5b184253e567fb1b763acb06fffae93c1ca62a6f5fdf2d98",
+      "note": "ページにライセンスの表示が無い。リポジトリの LICENSE は再配布の条件つきの許諾だが、名前の表示が無いので未確認とした。"
+    },
+    {
+      "id": "aws-rollback-safety",
+      "title": "Ensuring rollback safety during deployments",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments",
+      "sha256": "db48a655217f51627fcd6755a9a30fed13a5cb92d513a5d251c6052211fd6f62",
+      "note": "ページの本文にライセンスの表示が無い。aws.amazon.com/builders-library から転送される（移転した Amazon Builders' Library）。取り直すと HTML の一部が変わり sha256 が合わないことがある。"
+    },
+    {
+      "id": "chaos-principles",
+      "title": "Principles of Chaos Engineering",
+      "publisher": "principlesofchaos.org",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://principlesofchaos.org/",
+      "sha256": "06bb2df5d5da7442473850d74d911458dba77e0a289b4ebac73c55c4ded1229b",
+      "note": "ページの本文にライセンスの表示が無い。"
+    }
+  ]
+}

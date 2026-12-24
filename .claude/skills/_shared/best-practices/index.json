@@ -195,6 +195,30 @@
       "owner_skill": "review-gate",
       "conformance": "conformant",
       "cr": "CR-201"
+    },
+    {
+      "id": "test-design",
+      "path": ".claude/skills/_shared/best-practices/general/test-design.json",
+      "domain": "test-design",
+      "owner_skill": "test-first-development",
+      "conformance": "conformant",
+      "cr": "CR-211"
+    },
+    {
+      "id": "network-communication",
+      "path": ".claude/skills/_shared/best-practices/general/network-communication.json",
+      "domain": "network-communication",
+      "owner_skill": "review-gate",
+      "conformance": "conformant",
+      "cr": "CR-211"
+    },
+    {
+      "id": "distributed-systems",
+      "path": ".claude/skills/_shared/best-practices/general/distributed-systems.json",
+      "domain": "distributed-systems",
+      "owner_skill": "review-gate",
+      "conformance": "conformant",
+      "cr": "CR-211"
     }
   ],
   "excluded": [

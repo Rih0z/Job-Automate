@@ -1,0 +1,965 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "network-communication",
+  "title": "ネットワーク越しの通信（時間切れ・再試行・HTTP・接続・TLS・プロキシ・切り分け）",
+  "ext": {
+    "situations": [
+      {
+        "id": "call-external-api",
+        "when": "外部の API やほかのサービスを HTTP で呼ぶ処理を書く・変える（呼び出しの部品や、その時間切れ・接続の設定を変える時も）",
+        "not_when": "同じプロセスの中の関数の呼び出しだけ",
+        "practices": [
+          "network-communication.split-timeouts",
+          "network-communication.retry-only-repeatable",
+          "network-communication.retry-by-response",
+          "network-communication.reuse-connections",
+          "network-communication.verify-tls",
+          "network-communication.detect-truncated-response"
+        ]
+      },
+      {
+        "id": "add-retry",
+        "when": "失敗した通信の再試行を足す・変える（部品の再試行の設定を入れる時も）",
+        "not_when": "試験の流し直し（test-run-gating が持つ）",
+        "practices": [
+          "network-communication.retry-only-repeatable",
+          "network-communication.retry-by-response",
+          "network-communication.backoff-jitter-limit",
+          "network-communication.split-timeouts"
+        ]
+      },
+      {
+        "id": "write-http-endpoint",
+        "when": "HTTP の要求を受けるサーバーの口（API・Webhook・ファイルの受け取り）を作る・変える",
+        "not_when": "静的なファイルを置くだけ。口の名前や版の付け方だけの変更",
+        "practices": [
+          "network-communication.safe-methods-read-only",
+          "network-communication.status-by-fault",
+          "network-communication.limit-body-size"
+        ]
+      },
+      {
+        "id": "stream-or-long-response",
+        "when": "少しずつ返す応答（SSE・推論の出力など）、応答まで長く掛かる処理、大きなファイルの受け渡しを、作る側か受ける側で書く・変える",
+        "practices": [
+          "network-communication.align-idle-timeouts",
+          "network-communication.streaming-through-proxy",
+          "network-communication.detect-truncated-response",
+          "network-communication.split-timeouts",
+          "network-communication.limit-body-size"
+        ]
+      },
+      {
+        "id": "put-behind-proxy",
+        "when": "サーバーの前に負荷分散の装置やリバースプロキシを置く、またはその設定を変える",
+        "not_when": "client から外へ出るためのプロキシ（connect-from-managed-network を見る）",
+        "practices": [
+          "network-communication.align-idle-timeouts",
+          "network-communication.streaming-through-proxy",
+          "network-communication.limit-body-size"
+        ]
+      },
+      {
+        "id": "connect-from-managed-network",
+        "when": "プロキシ・証明書・TLS の版の設定を変える、証明書の誤りを直す、または依頼文か設計に、プロキシか社内の認証局のある環境で動かすと書かれている",
+        "practices": [
+          "network-communication.decide-proxy-use",
+          "network-communication.verify-tls"
+        ]
+      },
+      {
+        "id": "write-socket-or-local-server",
+        "when": "socket を直接使って接続か待ち受けを書く、または localhost・IP の住所・port の指定を変える",
+        "not_when": "MCP サーバーの待ち受けの住所を決める時（mcp-server-authoring を見る）。port の番号だけの変更",
+        "practices": [
+          "network-communication.try-all-addresses",
+          "network-communication.split-timeouts",
+          "network-communication.decide-proxy-use"
+        ]
+      },
+      {
+        "id": "fetch-user-supplied-url",
+        "when": "利用者や外から来た URL・ホスト名・IP の住所へ、サーバーの側から接続する処理（URL を渡して取り込む・プレビューを作る・Webhook を送るなど）を書く・変える",
+        "not_when": "つなぐ先が、コードか設定に固定で書かれている時（call-external-api を見る）。URL が外から来る時は、この場面だけでよい（再試行を足すなら add-retry も見る）",
+        "practices": [
+          "network-communication.restrict-fetch-destination",
+          "network-communication.split-timeouts",
+          "network-communication.verify-tls",
+          "network-communication.limit-body-size",
+          "network-communication.detect-truncated-response"
+        ]
+      },
+      {
+        "id": "diagnose-connection-failure",
+        "when": "つながらない・時間切れ・時々失敗する・特定の環境だけで失敗する、という通信の問題を調べる",
+        "not_when": "相手のアプリが返した 4xx・5xx の、中身の誤りを直す時（間の装置やプロキシが返す 407・502・503・504 は、この場面に入る）",
+        "practices": [
+          "network-communication.diagnose-by-stage",
+          "network-communication.decide-proxy-use",
+          "network-communication.try-all-addresses",
+          "network-communication.reuse-connections",
+          "network-communication.align-idle-timeouts",
+          "network-communication.verify-tls"
+        ]
+      }
+    ],
+    "related_catalogs": {
+      "scripts-and-cli": "外部の呼び出しに時間の上限を付けることは scripts-and-cli.bound-every-external-call が持つ。ここは、その上限が何を測るかの分け方だけを持つ",
+      "distributed-systems": "冪等の鍵の作り、いくつもの層で再試行が掛け算になる問題、遮断器、負荷を落とすことは distributed-systems が持つ。ここは、1 つの呼び出しの再試行の条件と間隔を持つ",
+      "mcp-server-authoring": "MCP サーバーの転送の選び方・127.0.0.1 への結び付け・Origin の確かめ・応答の大きさは mcp-server-authoring が持つ",
+      "secure-development": "入力の中身の検証と秘密情報の扱いは secure-development が持つ。ここは、通信の大きさと時間の上限、TLS、外から来た URL へサーバーがつなぐ時の宛先の制限だけを持つ",
+      "test-run-gating": "試験の流し直しは test-run-gating が持つ"
+    },
+    "out_of_scope": "API の資源の名前・版の付け方・ページ分け・誤りの本文の形は、API の設計の課題（CR-88）が持つ。ここは、メソッドと状態コードの選び方だけを持つ",
+    "used_by": [
+      ".claude/skills/single-session-tdd/SKILL.md",
+      ".claude/skills/review-gate/criteria/design.json",
+      ".claude/skills/review-gate/criteria/implementation.json"
+    ]
+  },
+  "practices": [
+    {
+      "id": "network-communication.split-timeouts",
+      "title": "時間切れは、何を測る時間かを分けて決める",
+      "statement": "時間切れの指定が、接続・データの待ち・全体のどれを測るかを確かめて使う。読み取りの時間切れが、データの届かない間の長さだけを測る部品（Python の requests など）では、応答の全体に掛かる時間の上限にはならない。名前解決や暗号化の手続きが入らない実装もある。",
+      "check": "使う部品の文書で、指定した値が何を測るかを確かめ、コードか設計に、その値と測る範囲が分かる形で書かれているか（全体の上限 1 つで接続から本文まで覆う部品なら、それだけで可）。全体の時間に上限が要る処理で、読み取りの時間切れしか無ければ不合格。全体の上限が要らない処理（長いストリーミングなど）は、そう書いてあれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "requests-quickstart",
+          "locator": "Timeouts",
+          "quote": "timeout is not a time limit on the entire response download",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Timeouts",
+          "quote": "There are also implementations where the timeout doesn't cover all remote calls, like DNS or TLS handshakes.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "少しずつ届き続ける応答では、読み取りの時間切れが 1 度も起きず、処理がいつまでも終わらない。",
+      "ext": {
+        "related": [
+          "scripts-and-cli.bound-every-external-call"
+        ]
+      }
+    },
+    {
+      "id": "network-communication.retry-only-repeatable",
+      "title": "自動の再試行は、繰り返しても結果が変わらない要求だけにする",
+      "statement": "冪等でないメソッド（POST など。冪等 = 何度送っても、サーバーに起こしたい効果が 1 回と同じ）の要求は、自動で再試行しない。例外は、その要求の意味が実は冪等だと分かる時か、最初の要求が適用されなかったと確かめられる時。時間切れや失敗は、相手で処理が済んでいないことを意味しない。",
+      "check": "再試行を書いた所（部品の既定の再試行を含む）ごとに、対象のメソッドを見る。POST・PATCH が入っているのに、①その要求が何度送っても効果が変わらない理由（読むだけの検索など） ②重複を防ぐ仕組み（冪等の鍵など） ③適用されていないことの確かめ方 のどれも書かれていなければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "rfc9110",
+          "locator": "9.2.2. Idempotent Methods",
+          "quote": "A client SHOULD NOT automatically retry a request with a non-idempotent method unless it has some means to know that the request semantics are actually idempotent, regardless of the method, or some means to detect that the original request was never applied.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Failures Happen",
+          "quote": "A timeout or failure doesn't necessarily mean that side effects haven't happened.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "二重の注文・二重の登録・二重の課金になる。",
+      "adaptation": "プロキシ（中継）を作る時は、冪等でない要求の自動の再試行は禁止（RFC 9110 の同じ節の MUST NOT）。",
+      "ext": {
+        "related": [
+          "ci-release.idempotent-release-steps"
+        ]
+      }
+    },
+    {
+      "id": "network-communication.retry-by-response",
+      "title": "再試行するかと待つ長さは、返ってきた応答で決める",
+      "statement": "4xx（要求の側の誤り）の多くは、同じ要求のままでは再試行しない。例外は、標準が送り直しを認める物で、429（要求が多すぎる）は待ってから、408（要求が時間内に届き終わらなかった）は、送りかけの要求があればそのまま送り直せる。応答に Retry-After があれば、自分の計算よりそれを優先し、その長さ以上待つ。",
+      "check": "再試行の条件が状態コードで分かれているか。400・401・403・404 を同じ内容のまま繰り返していれば不合格（反映の遅れで後から成功すると分かっている相手は、理由が書いてあれば可）。429 と 503 で Retry-After を読み、秒数と日時の両方の形を扱っているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Retries and backoff",
+          "quote": "client errors should not be retried with the same request because they aren't going to succeed later",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-transient",
+          "locator": "Determine an appropriate retry count and interval",
+          "quote": "When a response includes a Retry-After header, follow it and wait at least the specified duration before the next attempt.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-transient",
+          "locator": "Determine an appropriate retry count and interval",
+          "quote": "takes precedence over your client-side back-off calculation",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc6585",
+          "locator": "4. 429 Too Many Requests",
+          "quote": "MAY include a Retry-After header indicating how long to wait before making a new request.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9110",
+          "locator": "10.2.3. Retry-After",
+          "quote": "The Retry-After field value can be either an HTTP-date or a number of seconds to delay after receiving the response.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9110",
+          "locator": "15.5.9. 408 Request Timeout",
+          "quote": "If the client has an outstanding request in transit, it MAY repeat that request.",
+          "quote_kind": "verbatim"
+        }
+      ]
+    },
+    {
+      "id": "network-communication.backoff-jitter-limit",
+      "title": "再試行は、間隔を延ばし、ばらつかせ、回数を限る",
+      "statement": "再試行の間隔は回ごとに延ばし（指数）、間隔に上限を付け、乱数でずらす（揺らぎ）。回数にも上限を置き、終わらない再試行は作らない。",
+      "check": "再試行のコードか部品の設定に、①延びる間隔 ②間隔の上限 ③乱数 ④回数か合計の時間の上限 の 4 つがあるか。1 つでも無く、理由も書かれていなければ不合格。使い切った後に、誤りが呼び出し元へ伝わるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Retries and backoff",
+          "quote": "To avoid retrying for too long, implementations typically cap their backoff to a maximum value.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-timeouts-retries",
+          "locator": "Jitter",
+          "quote": "Jitter adds some amount of randomness to the backoff to spread the retries around in time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-transient",
+          "locator": "Determine an appropriate retry count and interval",
+          "quote": "exponentially increases the time between each subsequent retry",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-transient",
+          "locator": "Avoid antipatterns",
+          "quote": "Never implement an endless retry mechanism.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "azure-transient",
+          "locator": "Avoid antipatterns",
+          "quote": "Use a finite number of retries",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "同じ時に失敗した呼び出しが同じ間隔で戻ってくると、また同じ時に重なり、過負荷が続く。",
+      "adaptation": "回数の決まった数は出典に無い。RFC 9110 の 9.2.2 には『失敗した自動の再試行を、さらに自動で再試行しない』という SHOULD NOT があるので、画面から人がやり直せる場面では 1 回までを先に考える。いくつもの層で再試行が掛け算になる問題は distributed-systems が持つ。"
+    },
+    {
+      "id": "network-communication.safe-methods-read-only",
+      "title": "GET で状態を変えない",
+      "statement": "削除・更新・送信などの操作を、GET や HEAD などの安全なメソッド（読むだけと決められたメソッド）で動かせるようにしない。URL の引数で操作を選ぶ作りでは、安全なメソッドで来た時にその操作を止める。",
+      "check": "GET・HEAD・OPTIONS の処理から、保存・削除・送信を呼ぶ所を探す。利用者が頼んだ操作として状態を変える物が 1 つでもあれば不合格。閲覧の記録（ログ）のように、呼んだ側が頼んでいない副作用は可。外部の標準が GET と決めている受け口は、adaptation の扱いに従う。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "rfc9110",
+          "locator": "9.2.1. Safe Methods",
+          "quote": "If the purpose of such a resource is to perform an unsafe action, then the resource owner MUST disable or disallow that action when it is accessed using a safe request method.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "検索の巡回・先読み・リンクの点検が GET を送るだけで、データが消えたり送られたりする。",
+      "adaptation": "運用の判断（出典の引用は無い）: 外部の標準が GET と決めている受け口（OAuth の戻り先など）は、1 回しか使えない値と state を確かめていれば可とする。"
+    },
+    {
+      "id": "network-communication.status-by-fault",
+      "title": "状態コードは、誰の誤りかで分け、説明を付ける",
+      "statement": "要求の側の誤りは 4xx、サーバーの側の失敗は 5xx で返す。HEAD への応答を除き、誤りの説明と、一時的か続くものかを本文に入れる。受ける側は、知らない状態コードを、その百の位の代表（471 なら 400）として扱う。",
+      "check": "誤りの経路ごとに返す状態コードを並べる。入力の誤りが 5xx、サーバーの故障や先の相手の失敗が 4xx、失敗なのに 2xx、のどれかがあれば不合格。ただし、上に載せた手順が誤りを 2xx の本文で返すと決めている物（JSON-RPC・GraphQL など）は、本文の中で誤りと分かる形なら可。応答を送り始めた後の失敗は、本文の中で誤りと分かるか、終わりの印を送らずに切って不完全と分かるなら可。4xx・5xx の本文に、何が悪いかと一時的かどうかがあるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "rfc9110",
+          "locator": "15.5. Client Error 4xx",
+          "quote": "The 4xx (Client Error) class of status code indicates that the client seems to have erred.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9110",
+          "locator": "15.6. Server Error 5xx",
+          "quote": "Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9110",
+          "locator": "15. Status Codes",
+          "quote": "a client MUST understand the class of any status code, as indicated by the first digit, and treat an unrecognized status code as being equivalent to the x00 status code of that class.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "呼ぶ側の再試行と監視は状態コードで分かれるので、取り違えると、直らない要求が繰り返され、故障が見えなくなる。"
+    },
+    {
+      "id": "network-communication.reuse-connections",
+      "title": "接続を使い回し、数と寿命を決める",
+      "statement": "HTTP の client（接続の置き場を持つ物）は、要求のたびに作らず使い回す。1 つの相手に同時に開く接続の数を限る。接続を作る時にだけ名前解決をする client では、接続に寿命を付け、相手の住所の変更に付いていけるようにする。",
+      "check": "接続の置き場を、要求ごとの処理や繰り返しの中で作り直していないか（作り直していれば不合格。client を毎回作っても、.NET の IHttpClientFactory のように中の接続を使い回す部品なら可）。並列に呼ぶ処理では、相手ごとの同時の接続か呼び出しの上限があるか（部品の既定が『上限なし』でないかを文書で見る）。長く動き続けるプロセスでは、接続の寿命の値か、要らない理由があるか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "go-net-http",
+          "locator": "type Client",
+          "quote": "Clients should be reused instead of created as needed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9112",
+          "locator": "9.4. Concurrency",
+          "quote": "A client ought to limit the number of simultaneous open connections that it maintains to a given server.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dotnet-httpclient",
+          "locator": "DNS behavior",
+          "quote": "HttpClient only resolves DNS entries when a connection is created.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "dotnet-httpclient",
+          "locator": "DNS behavior",
+          "quote": "To solve this issue, limit the lifetime of the connection by setting the PooledConnectionLifetime property, so that DNS lookup is repeated when the connection is replaced.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "要求ごとに作ると、手元の port を使い切る。使い回すだけだと、切り替わった後の古い相手につなぎ続ける。",
+      "adaptation": "寿命の付け方は部品で違う。.NET では PooledConnectionLifetime。"
+    },
+    {
+      "id": "network-communication.verify-tls",
+      "title": "TLS の証明書の検証を切らず、古い版を使わせない",
+      "statement": "https の相手には、証明書が、つなごうとした相手の物かを必ず確かめる。確かめるには、信頼する認証局を client に設定しておく。自動で動く道具は、合わない証明書の相手との通信を既定で続けない。TLS 1.0 と 1.1 では接続しない。TLS を使う新しい通信の手順（プロトコル）を決める時は、TLS 1.3 を既定にする（TLS 1.2 は、事情があれば足してもよい）。",
+      "check": "検証を切る指定（verify=False、curl の -k、InsecureSkipVerify、rejectUnauthorized: false など）を差分と設定から探し、本番で通る経路に 1 つでもあれば不合格。社内の認証局などで失敗する時は、検証を切らず、その認証局を信頼する一覧に足しているか。版を指定している所で、下限が TLS 1.2 より低ければ不合格。TLS を使う新しい通信の手順を決める設計書では、TLS 1.3 が既定と書かれているか。TLS 1.2 を足すなら、既定でない追加で、その事情があるか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "rfc9110",
+          "locator": "4.3.4. https Certificate Verification",
+          "quote": "a client MUST verify that the service's identity is an acceptable match for the URI's origin server.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9525",
+          "locator": "6.6. Outcome",
+          "quote": "The application MAY provide a configuration setting to disable this behavior, but it MUST NOT disable this security control by default.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9110",
+          "locator": "4.3.4. https Certificate Verification",
+          "quote": "This process requires that a client be configured with a set of trust anchors.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9325",
+          "locator": "3.1.1. SSL/TLS Protocol Versions",
+          "quote": "Implementations MUST NOT negotiate TLS version 1.1",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9325",
+          "locator": "3.1.1. SSL/TLS Protocol Versions",
+          "quote": "Implementations MUST NOT negotiate TLS version 1.0",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9852",
+          "locator": "4. TLS Use by Other Protocols and Applications",
+          "quote": "Any new protocol that uses TLS MUST specify TLS 1.3 as its default.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "検証を切ると、通信の途中にいる相手がサーバーになりすませる。"
+    },
+    {
+      "id": "network-communication.align-idle-timeouts",
+      "title": "無通信の時間切れを、間にある機器とそろえる",
+      "statement": "AWS の Application Load Balancer の後ろに置くサーバーは、使っていない接続を閉じるまでの時間を、装置のそれより長くする（ほかの装置では、その文書の指示に従う）。長く黙る処理では、無通信の時間切れが来る前に何かを送る（SSE〈サーバーから少しずつ送る形〉なら、コメントの行を 15 秒くらいごとに）。",
+      "check": "間にある装置（負荷分散・プロキシ）の無通信の時間切れの値と、サーバーの値を並べて書き、装置の文書が求める向き（AWS の Application Load Balancer なら、サーバーの方が長い）になっているか。最初のデータまで、またはデータの間が、その値を超えうる処理で、間を埋める送信か、値を延ばした設定があるか。どちらも無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "aws-alb",
+          "locator": "Connection idle timeout",
+          "quote": "configure the idle timeout of your application to be larger than the idle timeout configured for the load balancer.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aws-alb",
+          "locator": "Connection idle timeout",
+          "quote": "send at least 1 byte of data before each idle timeout period elapses and increase the length of the idle timeout period as needed.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "whatwg-sse",
+          "locator": "9.2.7 Authoring notes",
+          "quote": "To protect against such proxy servers, authors can include a comment line (one starting with a ':' character) every 15 seconds or so.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "サーバーが先に閉じると、装置が閉じた接続へ要求を送ってしまい、時々だけ起きる誤りになる。",
+      "adaptation": "値の向きを書いた文書が見つからない装置では、サーバーの方を長くするのを出発点にし、試して確かめる。"
+    },
+    {
+      "id": "network-communication.streaming-through-proxy",
+      "title": "少しずつ返す応答は、途中のプロキシで溜められないかを確かめる",
+      "statement": "少しずつ返す応答（ストリーミング）の前にプロキシがある時は、応答を溜める設定（バッファリング）を確かめ、溜めずに流すようにする。nginx では既定で溜める。proxy_buffering を off にするか、応答のヘッダー X-Accel-Buffering: no で止められる（proxy_ignore_headers でこのヘッダーを無視する設定なら効かない）。",
+      "check": "前にプロキシがある構成では、本番と同じ経路で、短いデータを間を空けて送り、1 つずつ送った時刻の近くに届くことを、時刻つきの記録で確かめたか。手元で直接つないだ確認だけなら不合格。前に何も無い構成なら、そう書いてあれば合格。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "nginx-proxy",
+          "locator": "proxy_buffering",
+          "quote": "When buffering is enabled, nginx receives a response from the proxied server as soon as possible, saving it into the buffers set by the proxy_buffer_size and proxy_buffers directives.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nginx-proxy",
+          "locator": "proxy_buffering",
+          "quote": "When buffering is disabled, the response is passed to a client synchronously, immediately as it is received.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nginx-proxy",
+          "locator": "proxy_buffering",
+          "quote": "Buffering can also be enabled or disabled by passing",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nginx-proxy",
+          "locator": "proxy_buffering",
+          "quote": "“X-Accel-Buffering” response header field. This capability can be disabled using the proxy_ignore_headers directive.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "手元では少しずつ出るのに、本番では最後にまとめて出る。"
+    },
+    {
+      "id": "network-communication.detect-truncated-response",
+      "title": "途中で切れた応答を、成功として扱わない",
+      "statement": "接続が早く切れたり、分割の形（chunked）の読み取りに失敗したりした応答は、不完全と記録する。HTTP/1.1 では、Content-Length より少ない応答と、終わりの印（大きさ 0 の塊）が届かない chunked の応答は、不完全とみなす。",
+      "check": "本文を読む途中で切れた時に、誤りになるか、不完全の印が残るか。途中で切る試験か、部品の文書で確かめる。読めた分だけを黙って保存・表示していれば不合格。少しずつ届く応答では、終わりの印が来たかを見ているか。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "rfc9112",
+          "locator": "8. Handling Incomplete Messages",
+          "quote": "A client that receives an incomplete response message, which can occur when a connection is closed prematurely or when decoding a supposedly chunked transfer coding fails, MUST record the message as incomplete.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9112",
+          "locator": "8. Handling Incomplete Messages",
+          "quote": "A message body that uses the chunked transfer coding is incomplete if the zero-sized chunk that terminates the encoding has not been received.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9112",
+          "locator": "8. Handling Incomplete Messages",
+          "quote": "A message that uses a valid Content-Length is incomplete if the size of the message body received (in octets) is less than the value given by Content-Length.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "状態コードは本文より先に届くので、200 を見ただけでは、最後まで届いたか分からない。"
+    },
+    {
+      "id": "network-communication.limit-body-size",
+      "title": "受け取る大きさと、受け取りに掛ける時間に上限を付ける",
+      "statement": "受け取る引数と本文に、大きさの上限を決めて守らせる（文字列の長さ・配列の要素の数・ファイルの大きさ）。HTTP には、要求の本文が大きすぎて処理しない時の状態コードとして 413 がある。要求のヘッダーと本文を読む時間と、処理に掛ける時間にも上限を置く。",
+      "check": "外から本文を受ける口ごとに、上限の値と、超えた時の応答（413 など）が書かれているか。全部を読み込んだ後で大きさを測っている口は不合格（読みながら止めるか、手前の装置で止める）。上限を超える入力の試験があるか。要求のヘッダーと本文を読む時間の上限が、サーバーか手前の装置にあるか（部品の既定が『上限なし』でないか）。処理に掛ける時間の上限があるか（長いストリーミングなど、置かない口は理由が書いてあれば可）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-api4",
+          "locator": "How To Prevent",
+          "quote": "Define and enforce a maximum size of data on all incoming parameters and payloads, such as maximum length for strings, maximum number of elements in arrays, and maximum upload file size",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc9110",
+          "locator": "15.5.14. 413 Content Too Large",
+          "quote": "The 413 (Content Too Large) status code indicates that the server is refusing to process a request because the request content is larger than the server is willing or able to process.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-net-http",
+          "locator": "func MaxBytesReader",
+          "quote": "MaxBytesReader prevents clients from accidentally or maliciously sending a large request and wasting server resources.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-api4",
+          "locator": "Is the API Vulnerable?",
+          "quote": "An API is vulnerable if at least one of the following limits is missing or set inappropriately (e.g. too low/high): Execution timeouts",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-net-http",
+          "locator": "type Server",
+          "quote": "ReadTimeout is the maximum duration for reading the entire",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "大きな 1 つの要求で、メモリを使い切ってサーバーの全体が止まる。ゆっくり送り続ける相手には、接続を占められる。",
+      "adaptation": "外から取ってくる側（ダウンロード）にも同じ上限を付けるとよい（出典は受け取る側の話なので、項目の文には入れていない）。",
+      "ext": {
+        "related": [
+          "mcp-server-authoring.security.validate-inputs"
+        ]
+      }
+    },
+    {
+      "id": "network-communication.try-all-addresses",
+      "title": "1 つの名前に複数の住所がある前提で、つなぐ",
+      "statement": "1 つの名前から、IPv6 と IPv4 を含む複数の住所が返ることがある。自分で接続の処理を書く時は、両方の答えがそろうのを待たずに始める。全部へ同時にはつながず、1 つ始めたら、失敗を待たずに短い間を置いて次の住所も始め、先につながった物を使う。接続の時間切れが住所ごとに掛かる部品では、全部で掛かる時間がその数倍になりうる。",
+      "check": "socket を直接使う所で、返った住所の先頭 1 つだけ、または IPv4 だけを使っていないか（使うなら理由があるか）。自分で順に試す所では、前の住所の時間切れを待たずに次を始めているか（待つ作りなら、最悪の時間と、それでよい理由があるか）。部品に任せる所では、接続の時間切れが住所ごとか全体かを確かめ、最悪の時間を見積もっているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "rfc8305",
+          "locator": "3. Hostname Resolution Query Handling",
+          "quote": "Implementations SHOULD NOT wait for both families of answers to return before attempting connection establishment.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc8305",
+          "locator": "5. Connection Attempts",
+          "quote": "Instead, one connection attempt to a single address is started first, followed by the others in the list, one at a time.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "rfc8305",
+          "locator": "5. Connection Attempts",
+          "quote": "A simple implementation can have a fixed delay for how long to wait before starting the next connection attempt.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "requests-advanced",
+          "locator": "Timeouts",
+          "quote": "The connect timeout applies to each connection attempt to an IP address.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "IPv6 の経路だけが壊れた環境で、つながらない、または毎回遅い、という形で出る。",
+      "adaptation": "手元のサーバーでは、localhost が ::1 と 127.0.0.1 の両方になりうる。片方だけで待ち受けていると、client によってつながらない。まず待ち受けの住所を見る。"
+    },
+    {
+      "id": "network-communication.decide-proxy-use",
+      "title": "プロキシの環境変数を使うかを決め、除く相手を書く",
+      "statement": "HTTP の client には、HTTP_PROXY・HTTPS_PROXY・NO_PROXY の環境変数を読んでプロキシを通す物がある。使う client が読むかを確かめ、通さない相手（手元や社内のサーバー）は NO_PROXY で除く。大文字と小文字の扱いや、localhost を自動で除くかは client で違う。",
+      "check": "外へつなぐ処理で、プロキシの環境変数に従うか無視するかが、コードか文書に書かれているか。手元や社内のサーバーを呼ぶ処理では、その client が実際に読む名前（curl の http は小文字の http_proxy だけ）でプロキシを設定した状態でも、直接つながることを確かめたか。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "requests-advanced",
+          "locator": "Proxies",
+          "quote": "Requests relies on the proxy configuration defined by standard environment variables",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "curl-proxy-env",
+          "locator": "No proxy",
+          "quote": "You sometimes end up in a situation where one or a few hostnames should be excluded from going through the proxy that normally would be used.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "curl-proxy-env",
+          "locator": "http_proxy in lower case only",
+          "quote": "It is only accepted in its lower case version because of the CGI protocol",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "go-net-http",
+          "locator": "func ProxyFromEnvironment",
+          "quote": "As a special case, if req.URL.Host is \"localhost\" (with or without a port number), then a nil URL and nil error will be returned.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "手元のサーバーへの要求がプロキシへ行って失敗する、社内だけでつながらない、の原因になりやすい。",
+      "adaptation": "この repo のカタログの取得の道具は、環境変数のプロキシをわざと読まない。決めて書いてあるので、この項目に合う。"
+    },
+    {
+      "id": "network-communication.diagnose-by-stage",
+      "title": "つながらない時は、どの段で止まったかを先に分ける",
+      "statement": "つながらない・遅い時は、名前解決・TCP の接続・TLS の手続き・最初の応答のどこまで進んだかを測ってから、原因を考える。curl なら、終了コードと --write-out の時刻（どれも始めからの累計）で分けられる。",
+      "check": "調査の記録に、止まった段と、その証拠（終了コード・段ごとの時刻・誤りの文）があるか。段を分けずに、時間切れを延ばす・再試行を足す・検証を切る、で直していれば不合格。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "curl-man",
+          "locator": "Exit codes",
+          "quote": "6 Could not resolve host. The given remote host could not be resolved.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "curl-man",
+          "locator": "Exit codes",
+          "quote": "7 Failed to connect to host.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "curl-man",
+          "locator": "Exit codes",
+          "quote": "60 Peer certificate cannot be authenticated with known CA certificates.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "curl-man",
+          "locator": "-w, --write-out",
+          "quote": "time_namelookup The time, in seconds, it took from the start until the name resolving was completed.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "よく使う終了コード: 5 プロキシの名前解決、6 相手の名前解決、7 接続、28 時間切れ、35 TLS の手続き、60 証明書の検証。時刻は time_namelookup → time_connect → time_appconnect → time_starttransfer の順に見る。"
+    },
+    {
+      "id": "network-communication.restrict-fetch-destination",
+      "title": "外から来た URL へサーバーがつなぐ時は、宛先を確かめてからつなぐ",
+      "statement": "利用者や外から来た URL・ホスト名へサーバーがつなぐ処理では、宛先・URL の種類（http・https など）・port を、できる限り許す物の一覧で決める。名前の一覧だけでは足りないので、名前解決の後の住所が許した範囲にあるかを確かめ、確かめた住所にだけつなぐ。宛先を前もって決められない時は、住所が公開の物かを確かめ、手元・社内などの特別な住所を拒む。転送（リダイレクト）は自動でたどらない。取ってきた応答を、そのまま利用者へ返さない。",
+      "check": "外から来た値が宛先になる所ごとに見る。①許す URL の種類と port の一覧があるか（宛先を前もって決められない処理でも要る）。許す宛先の一覧もあるか。宛先を前もって決められないなら、その理由と、公開の住所だけを通す確かめがあるか ②名前解決で得た住所の全部（IPv4 と IPv6）を確かめ、確かめた住所につないでいるか（確かめた後で、もう 1 度名前解決をしてつなぐ作りは不合格。中継の装置が名前解決をする構成なら、その装置が同じ確かめをしているかを見る） ③client の転送を自動でたどる設定が切れているか（たどる必要がある時は adaptation の扱いに従う） ④許していない手元・社内の住所と、そこへの転送を拒む試験があるか ⑤取ってきた応答を、そのまま利用者へ返していないか（返すのが目的の処理は adaptation の扱いに従う）。どれかが無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-api7",
+          "locator": "How To Prevent",
+          "quote": "Whenever possible, use allow lists of:",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-api7",
+          "locator": "How To Prevent",
+          "quote": "Do not send raw responses to clients.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-ssrf-cheatsheet",
+          "locator": "Case 1 > Available protections > Application layer > Domain name",
+          "quote": "Validate the resolved destination IP addresses against the application's permitted networks, then ensure the HTTP client connects only to validated addresses.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-ssrf-cheatsheet",
+          "locator": "Case 1 > Available protections > Application layer > Domain name",
+          "quote": "A second, unchecked DNS lookup between validation and connection can bypass these checks",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-api7",
+          "locator": "How To Prevent",
+          "quote": "Disable HTTP redirections.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-ssrf-cheatsheet",
+          "locator": "Case 2 > Available protections > Application layer",
+          "quote": "The application will verify that it is a public address, rejecting loopback, link-local, private, multicast, and other special-purpose addresses",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "サーバーは社内の相手やクラウドの認証情報の口に手が届くので、宛先を外から選べると、利用者に見せてはいけない物が読まれる。",
+      "adaptation": "運用の判断（出典は転送を切ることだけを勧める）: 転送をたどる必要がある時は、自動でたどらせず、転送の先ごとに check の①と②をもう 1 度当ててからつなげば可とする。アプリの確かめに加えて、取りに行く処理を社内へつながらない所に分けて置くと、確かめの漏れにも備えられる（owasp-api7 の How To Prevent の先頭）。画像の取り込みのように、返すのが目的の処理は、返してよい中身の種類を一覧で決め、それ以外を拒めば可とする。中継の装置に確かめを任せる構成も、その設定を示せば可とする。",
+      "ext": {
+        "related": [
+          "mcp-server-authoring.security.validate-inputs",
+          "secure-development.accept-known-good-input"
+        ]
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "rfc9110",
+      "title": "RFC 9110: HTTP Semantics",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。インターネット標準（STD 97）。証明書の確かめ方で RFC 6125 を引くが、RFC 6125 は RFC 9525 に置き換わっている。",
+      "standard_id": "RFC 9110"
+    },
+    {
+      "id": "rfc9112",
+      "title": "RFC 9112: HTTP/1.1",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "sha256": "587ec383523df5a9713f2f4192199876af1d6d4a260ce996e0a1f9e4f19dde42",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。RFC 9931（接続の途中での手順の切り替え）が一部を更新している。要約では手順の切り替えの時のデータの話で、引いた節の話ではない。",
+      "standard_id": "RFC 9112"
+    },
+    {
+      "id": "rfc6585",
+      "title": "RFC 6585: Additional HTTP Status Codes",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.html",
+      "sha256": "423d8b867e8f2d4b15ee37d3aaa370ff7ece430aae50690440e4934987bce348",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。",
+      "standard_id": "RFC 6585"
+    },
+    {
+      "id": "rfc8305",
+      "title": "RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc8305.html",
+      "sha256": "991de824527ae7f7e0662e814e3b06bd5350063ae5f24db343d396451394ed14",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。",
+      "standard_id": "RFC 8305"
+    },
+    {
+      "id": "rfc9325",
+      "title": "RFC 9325: Recommendations for Secure Use of TLS and DTLS",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc9325.html",
+      "sha256": "6ae456a50d5c9fef752450897acb5c6f75566e6a844c8fa4922f11a09cd71bf6",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。BCP 195。RFC 9852（新しい手順は TLS 1.3 を既定にし、3.1.1 の「TLS 1.2 への対応は MUST」を MAY に変える〈新しい手順が、既定でない追加として足す場合。DTLS は対象外〉）と RFC 10015（TLS 1.2 の古い鍵交換をやめる）が更新している。",
+      "standard_id": "RFC 9325"
+    },
+    {
+      "id": "rfc9525",
+      "title": "RFC 9525: Service Identity in TLS",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc9525.html",
+      "sha256": "0cad10f236f7d3d74ec1875e8dc6532141555967bd034748d512f9619f46730a",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。RFC 6125 を置き換えた物。",
+      "standard_id": "RFC 9525"
+    },
+    {
+      "id": "rfc9852",
+      "title": "RFC 9852: New Protocols Using TLS Must Require TLS 1.3",
+      "publisher": "IETF",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "IETF Trust Legal Provisions（出典を示した一部の写しは可）",
+      "url": "https://www.rfc-editor.org/rfc/rfc9852.html",
+      "sha256": "8c3ee4271ffd1d38475269f9f24b22bffedfef62f956d2045d696e9e18ba54f1",
+      "note": "RFC Editor の情報で、廃止されていないことを確かめた（2026-12-24）。ライセンスは本文の表示と IETF Trust の規定 3.c で確かめた。RFC 9325 を更新する。",
+      "standard_id": "RFC 9852"
+    },
+    {
+      "id": "whatwg-sse",
+      "title": "HTML Living Standard: Server-sent events",
+      "publisher": "WHATWG",
+      "authority": "standard",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      "sha256": "d8134a818e6feda0ea6243091e81a9a83539f7aaa9a6e67fa725ebe8cf8c15e0",
+      "note": "ライセンスは同じ標準の謝辞のページの表示で確かめた。随時改まる標準なので sha256 は取得の時点の値。"
+    },
+    {
+      "id": "requests-quickstart",
+      "title": "Requests: Quickstart",
+      "publisher": "Python Software Foundation (psf/requests)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://requests.readthedocs.io/en/latest/user/quickstart/",
+      "sha256": "d1045d9c1882d1e9432b788a5b72f761323b3ed5cb70097906f0833dff5a9bb1",
+      "note": "ライセンスは公開のリポジトリの LICENSE で確かめた。"
+    },
+    {
+      "id": "requests-advanced",
+      "title": "Requests: Advanced Usage",
+      "publisher": "Python Software Foundation (psf/requests)",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://requests.readthedocs.io/en/latest/user/advanced/",
+      "sha256": "ebd00c32aab463165577358ebc2afc3208898ac08430c006ec3388e7435e3c60",
+      "note": "ライセンスは公開のリポジトリの LICENSE で確かめた。"
+    },
+    {
+      "id": "go-net-http",
+      "title": "Go package net/http",
+      "publisher": "The Go Authors",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "BSD-3-Clause",
+      "url": "https://pkg.go.dev/net/http",
+      "sha256": "59253cd660921ae0c2184c6864614c985a162bc79a2354bfbb20d750ec074ba5",
+      "note": "説明の文は Go のソースの中の文。ライセンスは公開のリポジトリの LICENSE で確かめた。"
+    },
+    {
+      "id": "dotnet-httpclient",
+      "title": "Guidelines for using HttpClient",
+      "publisher": "Microsoft",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://learn.microsoft.com/en-us/dotnet/fundamentals/networking/http/httpclient-guidelines",
+      "sha256": "03f5709eecdfe52e51685d5e4d43a54cb956b44ca1a85232dfcb02ec234f27c3",
+      "note": "ライセンスは原稿の公開のリポジトリ（dotnet/docs）の LICENSE で確かめた。"
+    },
+    {
+      "id": "curl-man",
+      "title": "curl man page",
+      "publisher": "curl project",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "curl license（MIT に似た許諾）",
+      "url": "https://curl.se/docs/manpage.html",
+      "sha256": "807072ad2f90b80ef4d3c940aa2e29524897db4feb279e0da26a2499cf595a90",
+      "note": "ライセンスは公開のリポジトリの COPYING で確かめた。"
+    },
+    {
+      "id": "curl-proxy-env",
+      "title": "Everything curl: Proxy environment variables",
+      "publisher": "curl project",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://everything.curl.dev/usingcurl/proxies/env.html",
+      "sha256": "47fccbab70ff4f238bdd7c71e2b7ab93688df4f4b69bbd52bdbb3673ada8326c",
+      "note": "ライセンスは公開のリポジトリの LICENSE で確かめた。"
+    },
+    {
+      "id": "nginx-proxy",
+      "title": "Module ngx_http_proxy_module",
+      "publisher": "nginx",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "BSD-2-Clause",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "sha256": "2ad3933af8f5fb15a561589d4b0db150bae19e6d0896daeadaf484ec3c647e9a",
+      "note": "ライセンスは原稿の公開のリポジトリ（nginx/nginx.org）の LICENSE で確かめた。"
+    },
+    {
+      "id": "owasp-api4",
+      "title": "API4:2023 Unrestricted Resource Consumption",
+      "publisher": "OWASP",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/",
+      "sha256": "9a39250b38962db78112b2fdd052b1f2002dc7cddd67bc11f4ffb42081bae012",
+      "note": "ライセンスは公開のリポジトリの README の表示で確かめた。"
+    },
+    {
+      "id": "owasp-api7",
+      "title": "API7:2023 Server Side Request Forgery",
+      "publisher": "OWASP",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa7-server-side-request-forgery/",
+      "sha256": "282d4c09505299d9bb0f76d8464b6ea463316462cd92ed9877e839a5442337d6",
+      "note": "ライセンスは公開のリポジトリの README の表示で確かめた。"
+    },
+    {
+      "id": "owasp-ssrf-cheatsheet",
+      "title": "Server-Side Request Forgery Prevention Cheat Sheet",
+      "publisher": "OWASP",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "sha256": "fd0126fc182b1984c84817ff200ba88898862bc5f3ffe05581cd14fc45dfc23c",
+      "note": "ライセンスはページの末尾の表示で確かめた。取り直すと sha256 が変わりうる。"
+    },
+    {
+      "id": "aws-timeouts-retries",
+      "title": "Timeouts, retries, and backoff with jitter",
+      "publisher": "Amazon Web Services",
+      "authority": "article",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+      "sha256": "4a45f7975c19bf19e3723abf4c0c13d0b3d2efd732fb38eb7960caea9a242178",
+      "note": "ページの表示は All rights reserved。取り直すと HTML の一部が変わり sha256 が合わないことがある。scripts-and-cli も同じ記事を引く。"
+    },
+    {
+      "id": "azure-transient",
+      "title": "Best practices for transient fault handling",
+      "publisher": "Microsoft",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults",
+      "sha256": "b2fca61e5682cbef3070c51b4366e7630613309a5ea9f763e404130911bf662e",
+      "note": "原稿の公開のリポジトリのライセンスのファイルを取得できず（404）、確かめられなかった。"
+    },
+    {
+      "id": "aws-alb",
+      "title": "Edit attributes for your Application Load Balancer",
+      "publisher": "Amazon Web Services",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-24",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html",
+      "sha256": "3be1b8e3210a3cfb3c6eae7ef00ba4ba8db430311c228d44a210d9c7da0b60c5",
+      "note": "ライセンスの表示を確かめられなかった。"
+    }
+  ]
+}
