@@ -2,7 +2,7 @@
 """render_deck.py — .pptx をスライドごとの PNG 画像にする（点検員が画像を見て採点するため）。
 
 使い方: python render_deck.py <deck.pptx> -o <出力フォルダ> [--dpi 70]
-出力: <出力フォルダ>/<deck名>.pdf と <出力フォルダ>/slide-01.png, slide-02.png, …（標準出力に 1 行 1 枚で表示）
+出力: <出力フォルダ>/<deck名>.pdf と <出力フォルダ>/slide-01.png, slide-02.png, …（この実行で作った画像だけを、標準出力に 1 行 1 枚で表示。出力フォルダに前の版の画像が残っていても消さず、表示もしない）
 
 描画ソフトは次の順に探す（見つからなければ終了コード 2 で、理由を出す。画像なしで点検するときは「描画未確認」と報告する）:
   1. 環境変数 SOFFICE（LibreOffice の soffice の絶対パス）
@@ -99,10 +99,12 @@ def main():
             print("PDF ができなかった", file=sys.stderr)
             return 2
         shutil.copyfile(pdf, os.path.join(out, os.path.splitext(os.path.basename(deck))[0] + ".pdf"))
-        subprocess.run([pdftoppm, "-r", str(a.dpi), "-png", pdf, os.path.join(out, "slide")], check=True, capture_output=True)
+        subprocess.run([pdftoppm, "-r", str(a.dpi), "-png", pdf, os.path.join(tmp, "slide")], check=True, capture_output=True)
+        images = [shutil.copyfile(p, os.path.join(out, os.path.basename(p)))
+                  for p in sorted(glob.glob(os.path.join(tmp, "slide-*.png")))]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    for f in sorted(glob.glob(os.path.join(out, "slide-*.png"))):
+    for f in images:
         print(f)
     return 0
 

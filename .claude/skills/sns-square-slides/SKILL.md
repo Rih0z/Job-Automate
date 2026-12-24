@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash Agent
 argument-hint: "<元にする記事・資料の絶対パス> [出力先ディレクトリの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.1.1"
+  version: "1.1.2"
 ---
 
 # SNS 投稿用の正方形スライド 4 枚
@@ -24,7 +24,7 @@ metadata:
 | `fc-list`（任意） | `--preflight` でフォントの有無を確かめる | フォントは「未確認」と出す（macOS は標準で持たない。既定の Hiragino Sans は macOS に標準で入っている） |
 | 読み取り専用の点検用エージェント `readonly-reviewer` | 画像の点検 | `general-purpose` に「ファイルを作成・変更・削除しない」と明記して使う |
 
-コマンドは、この skill を置いたリポジトリのルートから実行する。別のプロジェクトでは `slide-clarity-review` と一緒に同じ相対パスへ置く。日本語のフォントは、macOS では Hiragino Sans、それ以外では Noto Sans CJK JP を既定にする（`cards.json` の `font` で変える）。
+コマンドは、この skill を置いたリポジトリのルートから実行する。`python3` は Python 3 を指す。`python3 --version` が Python 3 の版を返さない環境（Windows など）では `python` に置き換え、`python --version` で 3 と確かめる。どちらも 3 でなければ「無いとき」に従う。別のプロジェクトでは `slide-clarity-review` と一緒に同じ相対パスへ置く。日本語のフォントは、macOS では Hiragino Sans、それ以外では Noto Sans CJK JP を既定にする（`cards.json` の `font` で変える）。
 
 ## 4 枚の構成
 
@@ -103,6 +103,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.1.2（2026-12-25）: `python3` が無い環境での読み替えを書いた。`--preflight` が、UTF-8 でない Windows で日本語のフォント名を読めずに落ちるのを直した（CR-215）
 - 1.1.1（2026-12-25）: 道具の確かめに `--config` を付け、`cards.json` で指定したフォントを確かめる形にした
 - 1.1.0（2026-11-30）: 直しと点検の上限（最大 2 回）をやめ、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行と、重大な指摘の対応の 1 文にした（CR-81 の段 2）
 - 1.0.0（2026-11-12）: 追加。試験は `python3 .claude/skills/sns-square-slides/scripts/test_make_square_cards.py`

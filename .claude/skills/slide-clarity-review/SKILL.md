@@ -6,7 +6,7 @@ allowed-tools: Read Write Glob Grep Bash Agent
 argument-hint: "<レビュー対象 .pptx の絶対パス>"
 metadata:
   provenance: domain-prompt
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # 完成スライドの分かりやすさレビュー（点検 → 修正 → 再点検）
@@ -30,11 +30,11 @@ metadata:
    - 色: 明示された色の種類数、文字色と背景色が両方明示された組の最小コントラスト比。
    - ノート: 本文（`notes_text`）と文字数（`notes_chars`）、画面の文字数（`screen_chars`。見出しと表のセルを含む）、レイアウト名（`layout_name`）。
    - 取れないもの: 継承されたフォントと色、テーマ色（解決しない）、グループ内の座標、描画結果。limitations に検査できた割合（`font checked` / `color checked` / `color theme-based`）が出る。このスクリプト自体は画像を作らない。画像は手順 1b で作る。
-1b. **画像化（できる限り行う）**: `python .claude/skills/slide-clarity-review/scripts/render_deck.py <deck.pptx> -o <作業dir>/images`（LibreOffice で PDF にし、poppler でスライドごとの PNG にする。描画ソフトは環境変数 `SOFFICE` / `PDFTOPPM`、PATH、または作業フォルダの上にある持ち運び版（`00_vendor`）から探す。初回は設定の作成に数分かかることがある）。描画ソフトが無ければ終了コード 2 で理由を出す。そのときは PowerPoint で書き出した画像を使うか、「描画未確認」と報告する。
+1b. **画像化（できる限り行う）**: `python .claude/skills/slide-clarity-review/scripts/render_deck.py <deck.pptx> -o <作業dir>/images`（LibreOffice で PDF にし、poppler でスライドごとの PNG にする。描画ソフトは環境変数 `SOFFICE` / `PDFTOPPM`、PATH、または作業フォルダの上にある持ち運び版（`00_vendor`）から探す。初回は設定の作成に数分かかることがある）。標準出力に、この実行で作った画像のパスが出る（同じフォルダに残った前の版の画像は出ない）。描画ソフトが無ければ終了コード 2 で理由を出す。そのときは PowerPoint で書き出した画像を使うか、「描画未確認」と報告する。
 2. **機械検査**: `python .claude/skills/slide-clarity-review/scripts/check_deck.py <作業dir>/deck-facts.json --practices .claude/skills/_shared/slide-best-practices.json -o <作業dir>/auto-results.json`（違反があれば終了コード 1）。
    - `candidates`（候補）も出る: 空のプレースホルダー（`empty_placeholder`）、図形の部分的な重なり（`partial_overlap`）、複数の章の見出しに出る語（`repeated_topic_terms`）、所在に対応しない出典番号（`orphan_citations`）、表の推定の高さのはみ出し（`table_overflow`）、目次と本文の見出しの章番号の食い違い（`agenda_chapter_mismatch`。`only_in_agenda`／`only_in_body`。「第N章」「第N・M章」「第N〜M章」「Chapter N」、全角数字と漢数字の一〜十九を数える。50 を超える範囲は数えない。番号の無い章は拾えない）、ノートが長く画面が短いスライド（`notes_only_context`。ノート 200 字以上かつ画面の 2 倍以上。暫定値）。**候補は点数に入れず、終了コードにも影響しない**。点検員が画像で確かめるための手がかりで、0 件でも問題が無いとは限らない（2026-11 の実測では、重なりの候補は枠が重なるだけのものが大半、出典番号の候補は参考文献のページの見出しが取れない資料で取りこぼした）
 3. **別エージェントで観点判定**: `readonly-reviewer` を起動し、下記の入力だけを渡す。
-   - `deck-facts.json`（`shapes` の位置・大きさ・塗りを、整列・余白・視線の起点の判定に使わせる。`text_blocks` は、表のセルを含む文面を位置順に並べたもの）、`auto-results.json`、**手順 1b の画像（全スライド。1 枚ずつ開かせる）**
+   - `deck-facts.json`（`shapes` の位置・大きさ・塗りを、整列・余白・視線の起点の判定に使わせる。`text_blocks` は、表のセルを含む文面を位置順に並べたもの）、`auto-results.json`、**手順 1b の画像（全スライド。標準出力に出たパスだけを渡し、フォルダごと渡さない。1 枚ずつ開かせる）**
    - `clarity.json` の軸（id・title・practice_ids）と、軸が参照する `method: llm` の practice の `id` / `title` / `rule` / `check.how` と、適用条件 `applies_when.deck.condition`（ある場合）（severity は渡さない）
    - 返却形式: `{"axes":[{"id","score","citations":["[practice-id] slide 3: …"]}],"llm_results":[{"practice_id","passed"} | {"practice_id","applicable":false,"reason"}],"fixes":[{"slide","practice_id","problem","fix"}],"story_findings":[{"slide","kind","problem","fix"}]}`。`story_findings` は必須（無ければ空配列）。下の「話の流れの点検」。各軸 0〜20 点、citations は成果物内の記述の引用を最低 1 つ。引用の先頭に、理由にした観点の id を `[practice-id] ` の形で付けてよい（任意）。
    - **対象外と、判定できないの区別**: 適用条件（`applies_when.deck`）を持つ観点で、資料がその条件に当たらないときだけ `applicable: false` と理由を返す（減点も加点もしない）。適用条件の無い観点は対象外にできない。資料が条件に当たるのに判断材料が足りない観点は、対象外にせず passed を false にし、理由を fixes に書く。
@@ -149,6 +149,7 @@ limitations: <描画未確認・描画ソフトの差・検査できた割合>
 
 ## 更新履歴
 
+- 1.5.1（2026-12-25）: 枚数を減らした版を同じフォルダで画像にし直した時、前の版の画像まで点検員に渡っていたので、この実行で作った画像だけを一覧に出し、その画像だけを渡す形にした（CR-215）
 - 1.5.0（2026-12-25）: 確定前の確認が、同じ版に PASS と FAIL の両方の record がある時と、読めない record がある時に通らないようにした。record に、合格を止めた理由の一覧（`blocking_findings`）を入れ、判定と食い違う record は保存しない。同じ秒に保存しても前の record を消さない。record の置き場を git に無視させた（CR-213）
 - 1.4.2（2026-12-24）: 2 回採点した時に、採用した方（判定が分かれたら不合格の方、同じ判定なら点の低い方）だけを記録する順番にした（先に PASS を記録すると、2 回目が FAIL でも確定前の確認が通っていた）。対象外の事後確認を記録の前に移した。設計図を通していない資料での点検員への指示を足し、表へ移す抜け道の説明を検査の範囲に合わせた。LibreOffice と poppler の入れ方を書いた（CR-69）
 - 1.4.1（2026-12-23）: 手動専用の起動方法と、`gate.py` が内部の部品であることを書いた。設計図の段階だけで判定する 2 項目と、表のセルを数えない検査の範囲の説明を、実装に合わせた（CR-192）

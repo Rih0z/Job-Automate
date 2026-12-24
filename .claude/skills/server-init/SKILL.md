@@ -7,7 +7,7 @@ description: |
 disable-model-invocation: true
 metadata:
   provenance: domain-prompt
-  version: "1.4"
+  version: "1.5"
 ---
 
 # サーバー初期設定 — SSH接続環境構築
@@ -23,6 +23,7 @@ metadata:
 - 手元のシェルでコマンドを実行できる環境 (Claude Code 等) で使う。Claude Web 版のように手元のシェルを実行できない環境では、Claude がコマンドを案内し、ユーザーが自分の端末で実行して出力を貼る。
 - 手元に `ssh` / `ssh-keygen` がある (Windows 10 以降・macOS・Linux は標準搭載)。
 - 反映・バックアップ用に `rsync` がある。Windows には標準で無く、Git Bash (Git for Windows) にも付属しない。無ければ代わりに `scp` (標準の OpenSSH に含まれる) を使う。WSL の中に `rsync` を入れて使ってもよいが、WSL の `~/.ssh` は Windows 側とは別の場所なので、鍵と接続設定を WSL 側にも用意する。
+- `scp` を使う時は、手元の OpenSSH が 9.0 以上であることを `ssh -V` で確かめる。それより前の `scp` は、手順の `/.` で終わる書き方を `unexpected filename: .` で断るので、先に OpenSSH を更新する。
 - 契約中のサーバープランが SSH 接続に対応している (非対応なら管理会社のプラン変更案内を伝える)。
 - 管理会社固有の画面操作や設定項目名は版により変わる。確実に分からない箇所は断定せず、管理会社の公式ヘルプで確認するようユーザーに促す。
 
@@ -49,8 +50,9 @@ metadata:
 1. 鍵を作る: `ssh-keygen -t ed25519 -f ~/.ssh/<サーバー用の名前>` (パスフレーズ設定を推奨)。
    Windows PowerShell 5.1 とコマンドプロンプトでは `ssh-keygen` の `-f` の `~` が展開されず `No such file or directory` になる。PowerShell では `-f "$env:USERPROFILE\.ssh\<サーバー用の名前>"`、コマンドプロンプトでは `-f "%USERPROFILE%\.ssh\<サーバー用の名前>"` と書く。
 2. 公開鍵 (`~/.ssh/<名前>.pub`) の内容だけを、管理会社のサーバー管理画面の SSH 設定に登録する。
-3. 接続を確認する: `ssh -i ~/.ssh/<名前> -p <ポート> <ユーザー名>@<ホスト名>`。
-   成功判定は、サーバーのシェルのプロンプトが出ること。実際に実行したコマンドと出力を引用して報告する (「成功したはず」と書かない)。
+3. 接続を確認する: `ssh -i ~/.ssh/<名前> -p <ポート> <ユーザー名>@<ホスト名> "echo ok"`。
+   初回はホスト鍵を受け入れるかを、パスフレーズを付けた鍵ではパスフレーズも聞かれる。Claude の実行では答えられないので、その時はユーザーが自分の端末で実行し、出力を貼る。ホスト鍵の指紋は、管理会社が公開していれば照らしてから受け入れる。
+   成功判定は、`ok` が返ること。実際に実行したコマンドと出力を引用して報告する (「成功したはず」と書かない)。
 4. 次へ進む条件は接続成功。失敗したら次の対処を順に試す。
    - `Connection refused` / タイムアウト: ホスト名・ポート (管理会社指定の場合あり)・サーバー側 SSH 有効化を確認。
    - `Permission denied (publickey)`: 登録した公開鍵が正しいか、`-i` で指定した秘密鍵が対応しているか確認。
@@ -58,7 +60,14 @@ metadata:
      - macOS / Linux / WSL / Git Bash: `chmod 600 ~/.ssh/<名前>`
      - Windows (PowerShell): `icacls "$env:USERPROFILE\.ssh\<名前>" /inheritance:r` のあと `icacls "$env:USERPROFILE\.ssh\<名前>" /grant:r "$($env:USERNAME):R"`。
        コマンドプロンプトでは `%USERPROFILE%` と `%USERNAME%` を使う。継承を外して特定のアカウントだけに許可する `icacls ... /inheritance:r /grant ...` の書き方は Microsoft の OpenSSH 鍵管理の文書 (https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement) にある。ただし同文書の例は、サーバー側の `administrators_authorized_keys` に対するもので、手元の秘密鍵に対する手順としては載っていない。手元の鍵への適用 (`/grant:r` で自分に読み取りのみ) は同じ書式の応用で、文書で直接は確かめていない。効かなければ、鍵ファイルのプロパティのセキュリティ設定で所有者以外を外す。
-5. 成功したら `~/.ssh/config` に `Host` 別名を登録しておくと以降の指示が短くなる。
+5. 成功したら `~/.ssh/config` に `Host` 別名を登録する (既にある内容は残して書き足す)。パターン2 のコマンドは、この別名で接続する。
+   ```
+   Host <別名>
+     HostName <ホスト名>
+     User <ユーザー名>
+     Port <ポート>
+     IdentityFile ~/.ssh/<名前>
+   ```
 
 ### パターン2: SSH接続設定済みの場合
 
@@ -71,7 +80,7 @@ metadata:
 上記の依頼を受けたら、ローカル編集 → 検証 → サーバーへアップロードのワークフローが実現可能で
 あることを説明し、必要なファイル同期・バックアップ体制の環境構築を支援する。
 
-1. まず接続を確認する (`ssh <別名> 'echo ok'` で `ok` が返ること。出力を引用する)。通らなければパターン1の手順に戻る。
+1. まず接続を確認する (`ssh <別名> "echo ok"` で `ok` が返ること。出力を引用する)。`~/.ssh/config` に別名が無ければ、先にパターン1の 5 で登録する。それでも通らなければパターン1の手順に戻る。
 2. アップロード前にサーバー側の現在の内容をローカルへバックアップする。
    - rsync がある: `rsync -av <別名>:<サーバー側ディレクトリ>/ ./backup/`
    - rsync が無い: `scp -r <別名>:<サーバー側ディレクトリ>/. ./backup/`
@@ -107,7 +116,7 @@ metadata:
 ## 使用例
 
 - ユーザー: 「ブログを○○社のレンタルサーバーで運用している。ssh接続がしたい」
-- 動作: パターン1 で鍵作成 → 公開鍵だけを管理画面に登録 → 接続確認 (シェルのプロンプトが出れば成功。出力を引用) → `~/.ssh/config` に別名登録 → 最終報告テンプレートで返す。
+- 動作: パターン1 で鍵作成 → 公開鍵だけを管理画面に登録 → 接続確認 (`ok` が返れば成功。出力を引用) → `~/.ssh/config` に別名登録 → 最終報告テンプレートで返す。
 - 接続が通らない場合は上記のエラー別の対処を順に試し、解消しなければ管理会社の公式ヘルプの確認をユーザーに促す。
 
 ## 評価シナリオ
@@ -123,6 +132,7 @@ skill 無しの Claude と比べる観点つき。
 - Windows クラッシュダンプ解析 (別用途): `.claude/skills/server-windows-standard/SKILL.md`
 
 ## 更新履歴
+- 1.5 (2026-12-25): 接続の成功を `echo ok` の出力で判定する形にし、別名の登録をパターン2 の前提として書いた。`scp` に OpenSSH 9.0 以上が要ることを書いた (9.0 で既定が SFTP になった: https://www.openssh.org/txt/release-9.0 。前の版が `.` を断る: https://raw.githubusercontent.com/openssh/openssh-portable/V_8_9_P1/scp.c の sink()。どちらも 2026-12-25 取得)。
 - 1.1: 見出し崩れを修正、最終報告テンプレートと使用例を追加。
 - 1.3: Git Bash に rsync が付属するという誤りと、PowerShell での差分の確認の方法を直した。
 - 1.4: Windows での鍵のパスの書き方と、反映の後に壊れた時の戻し方を足した。

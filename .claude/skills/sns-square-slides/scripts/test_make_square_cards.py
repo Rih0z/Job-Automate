@@ -828,6 +828,25 @@ class TestRenderDeckContract(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- 7.7 フォントの事前確認
+class TestFontCheckEncoding(unittest.TestCase):
+    def test_fc_listのUTF8の出力を端末の文字コードに関係なく読む(self):
+        code = (
+            "import subprocess, sys\n"
+            "sys.path.insert(0, sys.argv[1])\n"
+            "import make_square_cards as m\n"
+            "real = subprocess.run\n"
+            "child = [sys.executable, '-c', \"import sys; sys.stdout.buffer.write('\\\\u3042\\\\u3044 Sans\\\\n'.encode('utf-8'))\"]\n"
+            "m.subprocess.run = lambda cmd, **kw: real(child, **kw)\n"
+            "print(m._font_check('\\u3042\\u3044 Sans')[0])\n"
+        )
+        env = dict(os.environ, FC_LIST=sys.executable, LC_ALL="C", PYTHONCOERCECLOCALE="0")
+        env.pop("PYTHONIOENCODING", None)
+        env.pop("PYTHONUTF8", None)
+        r = subprocess.run([sys.executable, "-X", "utf8=0", "-c", code, os.path.dirname(os.path.abspath(__file__))],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "True"), r.stderr)
+
+
 @unittest.skipIf(IS_WINDOWS, "偽の道具は shell script")
 @unittest.skipUnless(HAS_PPTX, "python-pptx が無い（preflight は python-pptx も確かめる）")
 class TestPreflightFont(CliBase):

@@ -612,7 +612,7 @@ def _font_check(font):
     if not fc:
         return None, "未確認 font %s: fc-list が無い（macOS は標準で持たない。既定の Hiragino Sans は macOS に標準で入っている）" % font
     try:
-        out = subprocess.run([fc, ":", "family"], capture_output=True, text=True, timeout=30).stdout
+        out = subprocess.run([fc, ":", "family"], capture_output=True, encoding="utf-8", errors="replace", timeout=30).stdout
     except (subprocess.SubprocessError, OSError) as e:
         return None, "未確認 font %s: fc-list を実行できない (%s)" % (font, e)
     names = {n.strip() for line in out.splitlines() for n in line.split(",") if n.strip()}

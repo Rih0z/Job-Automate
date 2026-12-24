@@ -3,7 +3,7 @@ name: customer-persona-design
 description: "Guides a structured customer-persona analysis (demographics, Jobs-to-be-Done, pain points) and converts the findings into concrete IBM Carbon-based design decisions (color palette, typography, UX patterns, information architecture). Use when the user asks to 'ペルソナ分析して', '顧客ペルソナを作って', 'ターゲットユーザーからデザイン方針を決めて', or is starting a new product/UI design from scratch. Do not use for reviewing an existing persona analysis (use review-persona-analysis), for implementing UI components (use ibm-carbon-design-system / ui-design-guidelines), or for marketing or business-plan personas (use business-proposal)."
 metadata:
   provenance: domain-prompt
-  version: "1.4"
+  version: "1.5"
 ---
 
 # 顧客ペルソナ分析 → デザイン設計プロンプト
@@ -49,7 +49,7 @@ IBM Carbon Design Systemを準拠基準として、顧客ペルソナ分析か�
 
 ### Carbon パレットの入手
 
-色は IBM Carbon のパレットから選ぶ。`ibm-carbon-design-system` skill がある環境ではそれを参照する。無い環境では、Carbon の公式パレット（Gray・Blue 等の 10 段階スケール）から選ぶか、選べなければ色相と理由を書き、値に「（仮値）」と付ける。
+色は IBM Carbon のパレットから選ぶ。値は IBM の公式の一覧（https://github.com/carbon-design-system/carbon/blob/main/packages/colors/tokens/colors.tokens.json 。Gray・Blue 等の 10 段階）を開いて確かめる。`ibm-carbon-design-system` skill の色の値（`--brand-*`）は例で、パレットではないので、ここから選ばない。一覧を開けなければ色相と理由を書き、値に「（仮値）」と付ける。
 
 ---
 
@@ -108,3 +108,4 @@ IBM Carbon準拠 デザイン方針:
 - 1.2: Phase 1〜4 のひな形を `references/phase-templates.md` に分離し、コントラスト比の算出手順と Carbon skill 不在時の代替を追加。
 - 1.3: Phase 3 の後の承認待ちをやめ、要約を示して Phase 4 へ続ける形にした。
 - 1.4: サマリーに UX パターン・情報アーキテクチャ・根拠の欄を足し、無い決まりへの参照と、Carbon の公式の原則と読める表の見出しを直した。
+- 1.5（2026-12-25）: 色の値を、公式の一覧で確かめる形にした。`ibm-carbon-design-system` skill には例の値しか無いため（CR-215。一覧は 2026-12-25 に確認）。

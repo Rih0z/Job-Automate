@@ -9,3 +9,8 @@ __pycache__/
 .claude/commit-identity.local.json
 # スライドの点検の記録。資料の名前・絶対パス・中身の引用が入るので公開しない（採点の記録 skill-review/ は別）
 /.claude/review-history/slide-clarity-review/
+# 調査と MCP の審査の記録。資料の絶対パスと、対象の名前が入るので公開しない（CR-215）
+/.claude/review-history/research-deliverable-review/
+/.claude/review-history/source-verification-scan/
+/.claude/review-history/staged-investigation-workflow/
+/.claude/review-history/mcp-server-review/

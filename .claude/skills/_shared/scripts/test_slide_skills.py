@@ -7,7 +7,10 @@ fixture は全てテスト内で生成する（実データの practice id・閾
 実行: python -m unittest .claude/skills/_shared/scripts/test_slide_skills.py -v
 依存: python-pptx（fixture の生成に必要。extract_deck 自体は標準ライブラリのみ）。
 """
+import contextlib
 import hashlib
+import importlib.util
+import io
 import json
 import os
 import re
@@ -15,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.abspath(os.path.join(HERE, "..", ".."))  # .claude/skills
@@ -975,6 +979,47 @@ class TextBlocksAndJapanese(unittest.TestCase):
         self.assertEqual(p.returncode, 2, p.stderr)
         self.assertIn("描画未確認", p.stderr)
 
+    def render(self, deck, pages):
+        """描画ソフトの代わりに、PDF と画像の file を置くだけの代役で main() を動かす。"""
+        spec = importlib.util.spec_from_file_location("render_deck_under_test", RENDER)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        def fake_run(cmd, **kw):
+            if cmd[0] == "fake-soffice":
+                with open(os.path.join(cmd[cmd.index("--outdir") + 1], "deck.pdf"), "wb") as f:
+                    f.write(b"%PDF")
+            else:
+                for name in pages:
+                    with open(os.path.join(os.path.dirname(cmd[-1]), name), "wb") as f:
+                        f.write(b"new")
+        out, err = io.StringIO(), io.StringIO()
+        img = os.path.join(self.d, "img")
+        with mock.patch.object(mod, "find_soffice", lambda: "fake-soffice"), \
+                mock.patch.object(mod, "find_pdftoppm", lambda: "fake-pdftoppm"), \
+                mock.patch.object(mod.subprocess, "run", fake_run), \
+                mock.patch.object(sys, "argv", ["render_deck.py", deck, "-o", img]), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = mod.main()
+        return code, out.getvalue().splitlines(), err.getvalue(), img
+
+    def test_render_lists_only_images_of_this_run(self):
+        deck = os.path.join(self.d, "g.pptx")
+        build_pptx(deck, "good")
+        img = os.path.join(self.d, "img")
+        os.makedirs(img)
+        for name in ("slide-1.png", "slide-3.png"):  # 前の版は 3 枚、今の版は 2 枚
+            with open(os.path.join(img, name), "wb") as f:
+                f.write(b"old")
+        code, lines, err, img = self.render(deck, pages=("slide-1.png", "slide-2.png"))
+        self.assertEqual(code, 0, err)
+        self.assertEqual([os.path.basename(x) for x in lines], ["slide-1.png", "slide-2.png"])
+        for x in lines:
+            with open(x, "rb") as f:
+                self.assertEqual(f.read(), b"new")
+        with open(os.path.join(img, "slide-3.png"), "rb") as f:
+            self.assertEqual(f.read(), b"old")  # 出力先に前からある画像は消さない
+
 
 # ================================================================ 適用条件のある観点・設計図 v2・機械検査の追加（2026-11 追加。T70〜）
 FINALIZE = os.path.join(REVIEW_SCRIPTS, "finalize_review.py")
@@ -1496,7 +1541,7 @@ class RecordHashAndHistory(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertNotIn("Traceback", out)
 
-    def test_git_ignores_slide_records_but_not_skill_review_records(self):
+    def test_git_ignores_review_records_but_not_skill_review_records(self):
         repo = os.path.dirname(os.path.dirname(SKILLS))
         try:
             inside = subprocess.run(["git", "-C", repo, "rev-parse", "--is-inside-work-tree"], capture_output=True).returncode == 0
@@ -1507,7 +1552,9 @@ class RecordHashAndHistory(unittest.TestCase):
 
         def ignored(path):
             return subprocess.run(["git", "-C", repo, "check-ignore", "-q", "--no-index", path]).returncode == 0
-        self.assertTrue(ignored(".claude/review-history/slide-clarity-review/x.json"))
+        for skill in ("slide-clarity-review", "research-deliverable-review", "source-verification-scan",
+                      "staged-investigation-workflow", "mcp-server-review"):
+            self.assertTrue(ignored(".claude/review-history/%s/x.json" % skill), skill)
         self.assertFalse(ignored(".claude/review-history/skill-review/slide-clarity-review/x.json"))
 
 
