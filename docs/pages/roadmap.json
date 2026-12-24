@@ -213,7 +213,7 @@
               "進行中",
               "<a href=\"guide.html#sec-impl-docs\">実装と説明の文書をそろえる仕組み</a>",
               "",
-              "<code>CR-186</code>・<code>CR-185</code>・<code>CR-109</code>"
+              "<code>CR-186</code>・<code>CR-185</code>"
             ],
             [
               "4",
@@ -1489,18 +1489,6 @@
             ],
             [
               "110",
-              "<code>CR-109</code>",
-              "文書の作成と整理のベストプラクティスの skill への還元の漏れ（high 2・medium 11・low 15）を直す",
-              "<code>P2</code>",
-              "7",
-              "<code>rules</code> + <code>docs</code> + <code>skill:docs-portal-html</code> + <code>skill:architecture-diagram-docs</code> + <code>skill:agent-harness-bootstrap</code>",
-              "進行中",
-              "<a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>",
-              "",
-              "<code>CR-106</code>"
-            ],
-            [
-              "111",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -1512,7 +1500,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "112",
+              "111",
               "<code>CR-113</code>",
               "skills-audit の判定の揺れ（更新履歴・範囲の無い Bash の扱い）を基準の閾値で止める",
               "<code>P3</code>",
@@ -1524,7 +1512,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "113",
+              "112",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
@@ -1536,7 +1524,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "114",
+              "113",
               "<code>CR-116</code>",
               "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
               "<code>P3</code>",
@@ -1545,10 +1533,10 @@
               "未着手",
               "",
               "",
-              "<code>CR-111</code>・<code>CR-109</code>"
+              "<code>CR-111</code>"
             ],
             [
-              "115",
+              "114",
               "<code>CR-117</code>",
               "反映の記録の道具（<code>local_propagation.py</code>）の status の要素の名前の表示と、表示の小さな直し 3 つを、試験を先に書いてから入れ直す",
               "<code>P3</code>",
@@ -1560,7 +1548,7 @@
               "<code>CR-102</code>・<code>CR-208</code>"
             ],
             [
-              "116",
+              "115",
               "<code>CR-164</code>",
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
@@ -1572,7 +1560,7 @@
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
             [
-              "117",
+              "116",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1584,7 +1572,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "118",
+              "117",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -1596,7 +1584,7 @@
               "<code>CR-186</code>・<code>CR-77</code>"
             ],
             [
-              "119",
+              "118",
               "<code>CR-189</code>",
               "readable-tech-docs の、節の頭に置く物（前提の説明・結果の図表・要点・答え）の優先の順を書く",
               "<code>P3</code>",
@@ -1608,7 +1596,7 @@
               "<code>CR-172</code>・<code>CR-156</code>"
             ],
             [
-              "120",
+              "119",
               "<code>CR-208</code>",
               "直しを試験より先に入れてしまった時の決まりを、「直しを外して、試験が落ちることを取り直す」に揃える（審査の観点と、試験を先に書く手順書 2 つ）",
               "<code>P2</code>",
@@ -2502,30 +2490,6 @@
             {
               "type": "p",
               "html": "ブログ記事を書くノウハウ（字数の目安と記事の分け方・段落の書き方・事実と所感の帰属など）を readable-tech-docs に入れ、本文の字数を数えるスクリプトを作る"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-109",
-      "label": "CR-109",
-      "sections": [
-        {
-          "id": "issue-cr-109-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"guide.html#sec-keep\">docs の歩き方と管理の決まり</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-06"
-            },
-            {
-              "type": "p",
-              "html": "文書の作成と整理のベストプラクティスの skill への還元の漏れ（high 2・medium 11・low 15）を直す"
             }
           ]
         }
