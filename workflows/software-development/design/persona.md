@@ -204,9 +204,11 @@ IBM Carbon準拠 デザイン方針:
 
 ---
 
-## 参照: IBM Carbon設計原則との対応
+## 参照: デザインの観点とペルソナ分析の対応
 
-| IBM Carbonの原則 | ペルソナ分析との接続ポイント |
+この表の観点の名前は、このプロンプトの整理で、Carbon の公式の原則の名前ではない（公式の原則は https://carbondesignsystem.com/all-about-carbon/what-is-carbon/ ）。
+
+| 観点 | ペルソナ分析との接続ポイント |
 |---|---|
 | Accessibility by Default | 年齢・障害に応じたコントラスト・サイズ設定 |
 | Consistency | ペルソナの学習コスト最小化 → 一貫したパターン |

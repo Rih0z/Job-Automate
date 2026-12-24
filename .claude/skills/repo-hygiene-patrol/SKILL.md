@@ -1,18 +1,18 @@
 ---
 name: repo-hygiene-patrol
-description: "手動専用。/repo-hygiene-patrol で起動する（自然文では自動起動しない）。プロジェクトのファイル構造衛生を検査し、バージョン番号付きファイル(_v2/_old/_backup等)、OS由来のゴミファイル、肥大化ファイル、.gitignore漏れ、ルート直下の散らかりを検出する。利用者がこういう依頼をしたときに /repo-hygiene-patrol の実行を案内する例: 'ファイル構造をチェックして', 'リポジトリの衛生チェック', '散らかりを検出して'。汎用skillのため、対象プロジェクトのディレクトリ規約は実行時に確認する。使わない場面: 変更差分のレビュー(review-changes)、skill 定義の品質採点(review-skill)、skill 体系の監査(skills-audit)。"
+description: "手動専用。/repo-hygiene-patrol で起動する（自然文では自動起動しない）。プロジェクトのファイル構造衛生を検査し、バージョン番号付きファイル(_v2/_old/_backup等)、OS由来のゴミファイル、肥大化ファイル、.gitignore漏れ、ルート直下の散らかりを検出する。使う場面の例: 'ファイル構造をチェックして', 'リポジトリの衛生チェック', '散らかりを検出して'。汎用skillのため、対象プロジェクトのディレクトリ規約は実行時に確認する。使わない場面: 変更差分のレビュー(review-changes)、skill 定義の品質採点(review-skill)、skill 体系の監査(skills-audit)。"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(find:*) Bash(grep:*) Bash(ls:*) Bash(pwd:*) Bash(git ls-files:*) Bash(git rev-parse:*)
 metadata:
   provenance: author-preference
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # リポジトリ衛生パトロール
 
 ## 概要
 
-手動専用の skill（`disable-model-invocation: true`）。利用者が `/repo-hygiene-patrol` と入力したときだけ実行する。自然文の依頼では自動で起動しないので、依頼を受けたら `/repo-hygiene-patrol` を案内する。
+手動専用の skill（`disable-model-invocation: true`）。利用者が `/repo-hygiene-patrol` と入力したときだけ実行する。自然文の依頼では自動で起動しない。
 
 プロジェクトのファイル構造が乱れていないかを検査する。個別プロジェクトの配置規約(ディレクトリ構成)は事前に把握できないため、規約に依存しない一般的な散らかりパターンのみを機械的に検出する。特定プロジェクトの規約(root allowlist等)に照らした検査が必要な場合は、そのプロジェクト固有の validator を先に確認しそちらを優先する。
 
@@ -112,3 +112,4 @@ HIGH または MEDIUM の問題が検出された場合、修正を実施して�
 - 1.1.0: checks.json の参照を skill フォルダ基準に変更。os_artifacts の判定方法を失敗時の対処へ追記。version を追加。
 - 1.2.0: 使用例を 4 件に増やし、出力に検査コマンド出力の引用（根拠）を求める記述を追加。更新履歴の形式を版数基準に統一。
 - 1.3.0 (2026-11-26): 起動方法 /repo-hygiene-patrol と手動専用を明記。失敗判別を終了コードに変更し checks.json の 2>/dev/null を除去。root_clutter を目視項目として分離。allowed-tools を絞り、しきい値の根拠と評価シナリオを追加。
+- 1.3.1 (2026-12-25): 手動専用の skill の説明は Claude に届かないので、「依頼を受けたら案内する」の文を外した。

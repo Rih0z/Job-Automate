@@ -5,7 +5,7 @@ when_to_use: "「チャットボットの運用設計をレビューして」「
 argument-hint: "[運用設計書のパス]"
 metadata:
   provenance: domain-prompt
-  version: "1.2"
+  version: "1.3"
 ---
 
 # /review-chatbot-operation-design — 顧客対応チャットボット運用設計レビュー（エージェント分離実行）
@@ -57,14 +57,14 @@ Agent ツールの設定:
 - criterion 内の check がすべて該当なしなら、その criterion は採点から外し、合計は残りの weight の合計を 100 に換算する（must_pass の criterion が外れた場合は、その criterion を合格として扱わず、判定欄に「未判定（該当なし）」と理由を書く。他の must_pass と合計が基準を満たしても PASS と断定せず、pass_rule の must_pass_all を満たしたとは言わない。全 criterion が該当なしなら採点不能として判定を出さない）
 - 判定は自分で行い、得点・合計・100 への換算は Bash で計算して、式と結果を載せる（Bash が使えなければ、check ごとの判定と式を書く）
 - must_pass の criterion に「満たさない」が 1 つでもあれば、その criterion は不合格
-- 判定: must_pass の criterion がすべて合格、かつ合計が pass_rule.min_score 以上なら PASS
+- 判定: must_pass の criterion がすべて合格、かつ合計が pass_rule.min_score 以上なら PASS。must_pass の不合格か、合計の不足が 1 つでもあれば FAIL。どちらも無いが、must_pass に「未判定（該当なし）」の criterion があれば「未判定」
 - 指摘には check の id を付ける。provenance が practice の check への指摘は「公式根拠なし（運用慣行）」と明記し、official / official-derived と区別する
-- correctness と明示された要件に関わる指摘だけを必須にし、好みの提案は任意として分ける
+- correctness と明示された要件に関わる指摘だけを必須にし、好みの提案は任意として分ける。must_pass の criterion を不合格にした check は、provenance が practice でも必須の指摘に入れる（「公式根拠なし（運用慣行）」の明記は同じ）
 
 ## 出力形式
 次の形式で返すこと。
 
-## 判定: PASS / FAIL（合計 xx / 100、must_pass: 合格 / 不合格の criterion 名）
+## 判定: PASS / FAIL / 未判定（合計 xx / 100、must_pass: 合格 / 不合格の criterion 名 / 未判定（該当なし）の criterion 名と理由）
 
 | criterion | 得点 / weight | must_pass | 主な不足（check id） |
 |---|---|---|---|
@@ -99,8 +99,9 @@ skill 無し（「この設計書をレビューして」とだけ頼む）と�
 
 1. 引き継ぎ条件にフラストレーションの兆候が無い設計書: skill 有りは `escalation.frustration` を check id 付きで指摘し FAIL にする。skill 無しは観点が一定せず、指摘が漏れる・点数が出ない。
 2. ツール連携をしないボットの設計書: skill 有りは `tools.*` を理由つきで該当なしにして残りの weight を 100 に換算する。skill 無しは満たさないと誤って減点しがち。
-3. practice の check だけが不足する設計書: skill 有りは「公式根拠なし（運用慣行）」と明記して任意の提案に分ける。skill 無しは公式要件と好みを区別せず必須の指摘にする。
+3. must_pass でない criterion の practice の check だけが不足する設計書: skill 有りは「公式根拠なし（運用慣行）」と明記して任意の提案に分ける（must_pass の criterion を不合格にした check なら、practice でも必須の指摘に入る）。skill 無しは公式要件と好みを区別せず必須の指摘にする。
 
 ## 更新履歴
 
+- 1.3: 判定欄に未判定を足し、must_pass を不合格にした check は practice でも必須の指摘に入れると決めた。
 - 1.2: 出力形式をレビュアーへのテンプレート内へ移し、再起動の判定がそれを指すようにした。must_pass が全て該当なしの時の扱い・自動起動の可否・評価シナリオ・更新履歴を追記した。

@@ -5,7 +5,7 @@ allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象の技術仕様書ファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # /review-specification — 技術仕様書 品質レビュー（エージェント分離実行）
@@ -70,7 +70,7 @@ correctness と明記された要件に関わる問題だけを重大な指摘�
 
 ## レビュー観点（5項目・各20点・合計100点）
 
-詳細なチェック項目と採点目安は `<SKILL_DIR>/references/review-criteria.md` にある。これを Read し、全項目を省略せずに適用すること。読めない場合はその旨を結果の「補足コメント」に書き、`<SKILL_DIR>/references/reviewer-fallback.md` があればそれを読み、無ければ5項目の名称（1. 要件の網羅性・正確性 / 2. アーキテクチャ・技術選定の妥当性 / 3. API・データ設計の品質 / 4. テスト・品質保証戦略 / 5. 実装計画・運用設計）と各20点の配点だけで採点して「詳細基準未参照」と明記する。
+詳細なチェック項目と採点目安は `<SKILL_DIR>/references/review-criteria.md` にある。これを Read し、全項目を省略せずに適用すること。読めない場合はその旨を結果の「補足コメント」に書き、5項目の名称（1. 要件の網羅性・正確性 / 2. アーキテクチャ・技術選定の妥当性 / 3. API・データ設計の品質 / 4. テスト・品質保証戦略 / 5. 実装計画・運用設計）と各20点の配点だけで採点して「詳細基準未参照」と明記する（`<SKILL_DIR>/references/reviewer-fallback.md` にあるのは判定帯・共通原則・重大度だけで、5項目のチェック項目と採点目安の代わりにはならない）。
 
 観点2のシステム構成図は、`<SKILL_DIR>/../architecture-diagram-docs/criteria/doc-practices.json` の `DOC-15`・`DOC-22`〜`DOC-25` に照らす。読み方と、この file が無い時の扱いは `review-criteria.md` の観点 2 の「構成図の観点の正本」に従う。
 
@@ -185,6 +185,7 @@ skill を使った場合と使わない場合（同じ仕様書を会話内で�
 
 ## 更新履歴
 
+- 1.6.1: 詳細基準を読めない時の採点の基準を、5項目の名称と配点だけの 1 通りに決めた。
 - 1.6.0: S/A 判定でも重大度 HIGH の指摘がある時は、直して再レビューしてから引き渡す形にした。`references/review-criteria.md` に目次を足した。配点・採点目安・判定帯は変えていない。
 - 1.5.0: 観点 2 のシステム構成図の描き方を、`architecture-diagram-docs` の観点（正本）に照らす形にし、正本が無い環境での扱いを書いた。配点・採点目安・判定帯は変えていない。
 - 1.4.0: 確認事項5項目をテンプレートの差し込み口に追加。審査エージェントに渡すパスを SKILL_DIR・REPO_ROOT の絶対パス表記に統一。rubrics が読めない時の対処を reviewer-fallback.md に揃えた。依頼文に重大指摘の線引きを追加。使用例を手順の後へ移動し、評価シナリオを追加。
