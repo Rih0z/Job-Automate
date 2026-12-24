@@ -1557,7 +1557,7 @@
               "未着手",
               "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
-              "<code>CR-102</code>・<code>CR-208</code>"
+              "<code>CR-102</code>"
             ],
             [
               "116",
@@ -1606,18 +1606,6 @@
               "",
               "",
               "<code>CR-172</code>・<code>CR-156</code>"
-            ],
-            [
-              "120",
-              "<code>CR-208</code>",
-              "直しを試験より先に入れてしまった時の決まりを、「直しを外して、試験が落ちることを取り直す」に揃える（審査の観点と、試験を先に書く手順書 2 つ）",
-              "<code>P2</code>",
-              "7",
-              "<code>skill:review-gate</code> + <code>skill:test-first-development</code> + <code>skill:three-agent-tdd-workflow</code>",
-              "進行中",
-              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
-              "",
-              "<code>CR-173</code>・<code>CR-202</code>"
             ]
           ]
         },
@@ -2718,30 +2706,6 @@
             {
               "type": "p",
               "html": "全 skill の再レビューで残った medium の指摘を直す"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-208",
-      "label": "CR-208",
-      "sections": [
-        {
-          "id": "issue-cr-208-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-24"
-            },
-            {
-              "type": "p",
-              "html": "直しを試験より先に入れてしまった時の決まりを、「直しを外して、試験が落ちることを取り直す」に揃える（審査の観点と、試験を先に書く手順書 2 つ）"
             }
           ]
         }
