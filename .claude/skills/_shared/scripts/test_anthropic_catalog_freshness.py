@@ -16,9 +16,11 @@ HERE = Path(__file__).resolve().parent
 SKILLS = HERE.parents[1]
 SCRIPT = HERE / "anthropic_catalog.py"
 REAL = HERE.parent / "anthropic-best-practices.json"
+sys.path.insert(0, str(SKILLS / "review-skill" / "scripts"))
 sys.path.insert(0, str(HERE))
 import anthropic_catalog as catalog  # noqa: E402
 import run_checks  # noqa: E402
+import skill_review_lib  # noqa: E402
 
 TODAY = date(2026, 12, 24)
 BAD_DATES = ("2026-02-29", "2026-13-01", "20261201", "2026-1-1", "２０２６-12-01", None, 20261201)
@@ -261,7 +263,7 @@ class Routes(Temporary):
         self.assertEqual(len(found), 1, done)
         return found[0]
 
-    def test_F19_ローダーとBP02は同じ入力に同じ結果を返す(self):
+    def test_F19_ローダーとsot_statusとBP02は同じ入力に同じ結果を返す(self):
         fresh, expired, invalid = (("fresh", "PASS", "期限内"), ("expired", "WARN", "超過"), ("invalid", "WARN", "読めないか"))
         for name, value, expected in (
             ("ちょうど", data(top="2026-11-24"), fresh),
@@ -276,6 +278,9 @@ class Routes(Temporary):
         ):
             with self.subTest(case=name):
                 self.write(value, ".claude/skills/_shared/anthropic-best-practices.json")
+                _, _, late, error = skill_review_lib.sot_status(self.root, datetime(2026, 12, 24, 12, tzinfo=timezone.utc))
+                self.assertEqual((late, error is not None), {"fresh": (False, False), "expired": (True, False),
+                                                             "invalid": (None, True)}[expected[0]])
                 result, detail = self.bp02()
                 self.assertEqual((judge(value)["status"], result), expected[:2])
                 self.assertIn(expected[2], detail)

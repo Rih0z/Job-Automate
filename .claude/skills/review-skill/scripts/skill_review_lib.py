@@ -12,7 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 SKILLS_REL = ".claude/skills"
@@ -286,13 +286,13 @@ def criteria_axes(data):
 
 
 def sot_status(root, now):
-    """(fetched, max_age_days, expired(bool|None), error)。期限切れ = 現在日（UTC）> fetched + max_age_days 日。"""
+    """(fetched, max_age_days, expired(bool|None), error)。判定は _shared/scripts/anthropic_catalog.py の freshness（now は UTC）。"""
     try:
-        d = read_json(Path(root) / SOT_REL)
-        fetched, age = d["fetched"], int(d["max_age_days"])
-        due = date.fromisoformat(str(fetched)) + timedelta(days=age)
-        return fetched, age, now.date() > due, None
-    except (OSError, ValueError, KeyError, TypeError) as e:
+        found = catalog_module().freshness(read_json(Path(root) / SOT_REL), now.date())
+        if found["status"] == "invalid":
+            raise ValueError("取得日・日数・出典の URL のどれかが正しくない")
+        return found["fetched"], found["max_age_days"], found["status"] == "expired", None
+    except (OSError, ValueError, KeyError, TypeError, ImportError, AttributeError) as e:
         return None, None, None, "best-practices SoT を読めない: %s" % e
 
 

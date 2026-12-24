@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.52
+  version: 1.8.53
 ---
 
 # CLAUDE.md 生成 harness
@@ -81,7 +81,7 @@ URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `per
 |---|---|
 | repo ルート `CLAUDE.md` の「他プロジェクトのセットアップ依頼への対応」節 | 本 SKILL.md の Step 0〜9 と `selection-flow.md` だけで進める（移植チェックリストは `provenance.json` の全要素から作る） |
 | この repo の `.claude/settings.json` に登録された Stop hook / SessionStart hook | state 更新は省略してよい。Step 9 の機械検査（`provenance-check.sh --target`）と突合レビューを手動で実行し、結果を最終報告に載せる |
-| `harness-setup-review` skill・`skills-audit` skill・`_shared/anthropic-best-practices.json` | 無い場合は別エージェントに `criteria/porting-reconciliation.json` と `rubric.md` を渡して同じ観点で突合させ、公式 URL は WebFetch で直接確認する |
+| `harness-setup-review` skill・`skills-audit` skill・`_shared/anthropic-best-practices.json` | 無い場合は別エージェントに `criteria/porting-reconciliation.json` と `rubric.md` を渡して同じ観点で突合させ、公式 URL は WebFetch で直接確認する。鮮度の命令（`official-sources.md` の「構造化データ」）は、`_shared/scripts/anthropic_catalog.py` か集約 JSON が無ければ省き、WebFetch も失敗したら中断する |
 | 移植元 clone の置き場 `.setup-automate/` と handoff 用 `.tmp/` | 実際に使った置き場を対象の `.gitignore` に追記する（`.tmp/handoffs/` だけは追跡する。書き方は operational-knowhow.md「handoff 管理」の script の項） |
 | このリポジトリの `.claude/hooks/*.sh`（skill の外。commit 前・Stop・handoff を書く前の検査）と、issue-lifecycle-tracking の `scripts/issue_tracker.py` | hook を持ち込まない移植先では、Step 8 の「hook を持ち込まない時」のとおり手で検査を実行する。`issue_tracker.py` は issue-lifecycle-tracking の `scripts/` から取る。issue-lifecycle-tracking を選ばない移植先でも、JSON の finding 台帳（json_findings の source）だけで `issue-tracker` を使える（台帳の note） |
 | 動作する python（`python3` / `python` / `py` のいずれか。`scripts/` の検査と state 管理、`handoff_lifecycle.py` が使う） | 代替は無い。`provenance-check.sh` は「動作する python が見つからない」で FAIL するので、python を入れてから Step 0 を始める |

@@ -9,8 +9,8 @@ argument-hint: "[git ref（省略時は未 commit 変更 + 直近 1 commit）| �
 allowed-tools: Read, Write, Glob, Grep, Bash, Agent
 metadata:
   provenance: official-derived
-  version: "1.1.5"
-  history: "1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
+  version: "1.1.6"
+  history: "1.1.6 harness_check.sh の鮮度の判定の注記を、review-skill の script も同じ判定を使う形に合わせた（動作は変わらない）。1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
 ---
 
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査

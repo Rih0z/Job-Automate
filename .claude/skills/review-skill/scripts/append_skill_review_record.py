@@ -104,8 +104,6 @@ def main(argv):
             found = catalog.freshness(lib.read_json(root / lib.SOT_REL), lib.now_utc().date(), catalog.parse_unavailable(a.unavailable))
         except ValueError as e:
             return reject(str(e))
-        except (ImportError, AttributeError, KeyError, TypeError) as e:
-            return reject("--unavailable を判定できない。anthropic_catalog.py か集約 JSON を使えない: %s" % type(e).__name__)
         if found["next"] != "UNVERIFIED":
             return reject(found["next_text"])
         unavailable = [row for row in found["sources"] if row["unavailable"]]

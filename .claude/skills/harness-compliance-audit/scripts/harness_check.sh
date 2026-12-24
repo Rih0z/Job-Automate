@@ -47,7 +47,7 @@ for c in python3 python py; do
 done
 
 # ---- SoT（公式原則キャッシュ）の鮮度 ----
-# 判定は _shared/scripts/anthropic_catalog.py の freshness（review-skill の gate と保存の script の期限の判定は、まだ別）。監査の対象でなくこの script の側の物を使い、
+# 判定は _shared/scripts/anthropic_catalog.py の freshness（review-skill の gate と保存の script も同じ判定を使う）。監査の対象でなくこの script の側の物を使い、
 # -I で対象のディレクトリの module を読み込まない。
 SOT=.claude/skills/_shared/anthropic-best-practices.json
 if [ ! -f "$SOT" ]; then

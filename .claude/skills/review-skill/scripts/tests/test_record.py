@@ -7,12 +7,17 @@
 import json
 import re
 import shutil
+import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
 import helpers as h
 from helpers import RepoTestCase
+
+sys.path.insert(0, str(h.script_path("skill_review_lib.py").parent))  # 変異体の置き場に無い時は既定の scripts/
+import skill_review_lib as lib  # noqa: E402
 
 NOW_SAVE = "2026-10-27T12:34:56Z"
 
@@ -30,6 +35,16 @@ class SaveBase(RepoTestCase):
 
     def files(self, skill="alpha"):
         return h.record_files(self.repo, skill)
+
+    def copied(self, name, loader):
+        """review-skill の script の写しを、ローダーの無い（loader=None）・中身を差し替えた置き場に作り、その dir を返す。"""
+        scripts = self.repo.parent / name / "review-skill" / "scripts"
+        shutil.copytree(h.SCRIPTS, scripts, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+        if loader is not None:
+            shared = self.repo.parent / name / "_shared" / "scripts"
+            shared.mkdir(parents=True)
+            (shared / "anthropic_catalog.py").write_text(loader, encoding="utf-8")
+        return scripts
 
 
 class RecordSaving(SaveBase):
@@ -216,26 +231,101 @@ class UnavailableSource(SaveBase):
                 self.assertEqual(len(self.files()), count)
 
     def test_unavailable_with_unusable_loader_or_catalog_is_rejected_in_one_line(self):  # R5
-        def copied(name, loader):  # 保存の script の写しを、ローダーの無い・空の置き場で動かす
-            scripts = self.repo.parent / name / "review-skill" / "scripts"
-            shutil.copytree(h.SCRIPTS, scripts, ignore=shutil.ignore_patterns("tests", "__pycache__"))
-            if loader is not None:
-                shared = self.repo.parent / name / "_shared" / "scripts"
-                shared.mkdir(parents=True)
-                (shared / "anthropic_catalog.py").write_text(loader, encoding="utf-8")
-            return scripts / Path(h.APPEND).name
-
-        for case, sources, script in (("出典の値が数", {"a": 3, "b": 3}, h.APPEND), ("ローダーが無い", None, copied("none", None)),
-                                      ("関数が無い", None, copied("empty", ""))):
+        name = Path(h.APPEND).name
+        for case, broken, script in (("出典の値が数", {"sources": {"a": 3, "b": 3}}, h.APPEND),
+                                     ("原則の要素が数", {"principles": [3]}, h.APPEND),
+                                     ("ローダーが無い", None, self.copied("none", None) / name),
+                                     ("関数が無い", None, self.copied("empty", "") / name)):
             with self.subTest(case=case), mock.patch.object(h, "APPEND", script):
                 self.catalog()
-                if sources:
+                if broken:
                     catalog = json.loads((self.repo / h.SOT_REL).read_text(encoding="utf-8"))
-                    h.write_json(self.repo / h.SOT_REL, {**catalog, "sources": sources})
+                    h.write_json(self.repo / h.SOT_REL, {**catalog, **broken})
                 r = self.save(extra=["--unavailable", "a=timeout"])
                 self.assertEqual((r.code, len(r.err.splitlines())), (1, 1), r)
                 self.assertTrue(r.err.startswith("拒否: "), r)
                 self.assertEqual(self.files(), [])
+
+
+class FreshnessByTheSharedLoader(SaveBase):
+    """集約の期限の判定（lib.sot_status）が、共通のローダーの判定と同じになること。"""
+
+    def catalog(self, fetched="2026-12-01", max_age=30, a="2026-12-01", **changed):
+        source = a if not isinstance(a, str) else {"url": "https://example.com/a", "fetched": a}
+        h.write_json(self.repo / h.SOT_REL, {
+            "schema": "anthropic-best-practices/v1", "fetched": fetched, "max_age_days": max_age, "sources": {"a": source},
+            "principles": [{"id": i, "statement": "試験用", "source": "a"} for i in h.PRINCIPLE_IDS], **changed})
+
+    def test_status_follows_the_shared_judgment(self):  # S1
+        now = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+        for case, changed, expected in (
+            ("期限ちょうど（対照）", {"fetched": "2026-11-24"}, False),
+            ("1 日超過（対照）", {"fetched": "2026-11-23"}, True),
+            ("無い日（対照）", {"fetched": "2026-02-29"}, None),
+            ("短い形", {"fetched": "20261201"}, None),
+            ("先の日付", {"fetched": "2027-01-31"}, None),
+            ("日数が文字列", {"max_age": "30"}, None),
+            ("出典だけ超過", {"a": "2026-11-01"}, True),
+            ("出典だけ無い日", {"a": "2026-02-29"}, None),
+            ("出典の URL が http", {"a": {"url": "http://example.com/a", "fetched": "2026-12-01"}}, None),
+            ("出典の値が数", {"a": 3}, None),
+            ("原則の要素が数", {"principles": [3]}, None),
+            ("原則が object", {"principles": {}}, None),
+        ):
+            with self.subTest(case=case):
+                self.catalog(**changed)
+                self.check(lib.sot_status(self.repo, now), expected, changed.get("fetched", "2026-12-01"))
+        for case, content in (("壊れた JSON（対照）", b"{"), ("集約が無い（対照）", None)):
+            with self.subTest(case=case):
+                path = self.repo / h.SOT_REL
+                path.unlink()
+                if content is not None:
+                    path.write_bytes(content)
+                self.check(lib.sot_status(self.repo, now), None)
+                path.write_bytes(b"{")  # 次の場面が消す
+
+    def check(self, status, expired, fetched=None):
+        """4 つ組の全部を見る。判定できない時は 3 つが None で、誤りは「読めない」。"""
+        self.assertEqual(status[:3], (None, None, None) if expired is None else (fetched, 30, expired), status[3])
+        if expired is None:
+            self.assertIn("best-practices SoT を読めない", status[3])
+        else:
+            self.assertIsNone(status[3])
+
+    def test_missing_loader_makes_the_freshness_unreadable(self):  # R4
+        now = datetime(2026, 10, 20, tzinfo=timezone.utc)
+        self.assertEqual(lib.sot_status(self.repo, now)[2:], (False, None))  # 対照
+        for case, patch in (("読み込めない", {"side_effect": ImportError("x")}), ("関数が無い", {"return_value": object()})):
+            with self.subTest(case=case), mock.patch.object(lib, "catalog_module", **patch):
+                fetched, age, expired, error = lib.sot_status(self.repo, now)
+                self.check((fetched, age, expired, error), None)
+
+    def unreadable(self):
+        """鮮度を判定できない 3 つの場面: (名前, 取得日, script の置き場)。今日は 2026-10-27。"""
+        return (("形の違う取得日", "20261020", Path(h.APPEND).parent), ("関数が無い", "2026-10-20", self.copied("empty", "")),
+                ("ローダーが無い", "2026-10-20", self.copied("none", None)))
+
+    def test_save_without_unavailable_is_also_rejected_when_the_freshness_is_unreadable(self):  # S2
+        for case, fetched, scripts in self.unreadable():
+            with self.subTest(case=case), mock.patch.object(h, "APPEND", scripts / Path(h.APPEND).name):
+                for path in self.files():  # 前の場面の残り
+                    path.unlink()
+                self.catalog(fetched=fetched, a="2026-10-20")
+                r = self.save()
+                self.assertEqual((r.code, len(r.err.splitlines())), (1, 1), r)
+                self.assertTrue(r.err.startswith("拒否: "), r)
+                self.assertIn("best-practices SoT を読めない", r.err)
+                self.assertEqual(self.files(), [])
+
+    def test_gate_warns_once_and_keeps_the_verdict_when_the_freshness_is_unreadable(self):  # S3
+        h.pass_records(self.repo)
+        for case, fetched, scripts in self.unreadable():
+            with self.subTest(case=case), mock.patch.object(h, "GATE", scripts / Path(h.GATE).name):
+                self.catalog(fetched=fetched, a="2026-10-20")
+                self.assertEqual(h.run_gate(self.repo, "--strict", env=self.env).code, 0)
+                data = h.gate_json(self.repo, self.env)
+                self.assertEqual({n: s["state"] for n, s in data["skills"].items()}, {"alpha": "PASS", "review-skill": "PASS"})
+                self.assertEqual(len([w for w in data["warnings"] if w.startswith("WARN: best-practices SoT を読めない")]), 1, data["warnings"])
 
 
 if __name__ == "__main__":

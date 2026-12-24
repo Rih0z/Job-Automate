@@ -1,0 +1,1262 @@
+{
+ "schema": "compliance-review/anthropic-05-v1",
+ "date": "2026-12-24",
+ "target": "issue/anthropic-05.md",
+ "purpose": "公式ソースの更新を、どのレビュー経路でも同じに扱う",
+ "reviewer": "readonly-reviewer（別エージェント。作成者は判定していない）",
+ "note": "gates の target は、審査の時の作業用の控えの名前で、このリポジトリには入れていない",
+ "gates": [
+  {
+   "stage": "計画",
+   "round": "1",
+   "profile": "harness-plan",
+   "score": 55,
+   "verdict": "FAIL",
+   "high": "3",
+   "target": "plan-r1.md",
+   "note": "-"
+  },
+  {
+   "stage": "計画",
+   "round": "1",
+   "profile": "design(local-cli)",
+   "score": 62,
+   "verdict": "FAIL",
+   "high": "4",
+   "target": "plan-r1.md",
+   "note": "-"
+  },
+  {
+   "stage": "計画",
+   "round": "2",
+   "profile": "harness-plan",
+   "score": 85,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "2",
+   "profile": "design(local-cli)",
+   "score": 89,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "試験",
+   "round": "1",
+   "profile": "test",
+   "score": 74,
+   "verdict": "FAIL",
+   "high": "2",
+   "target": "red-r1/",
+   "note": "-"
+  },
+  {
+   "stage": "計画",
+   "round": "3",
+   "profile": "harness-plan",
+   "score": 94,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md（テスト戦略の直し）",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "3",
+   "profile": "design(local-cli)",
+   "score": 96,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md（テスト戦略の直し）",
+   "note": "無し"
+  },
+  {
+   "stage": "試験",
+   "round": "2",
+   "profile": "test",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "red-*",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "1",
+   "profile": "implementation(local-cli)",
+   "score": 83,
+   "verdict": "FAIL",
+   "high": "1（tdd_evidence）",
+   "target": "gate-snapshots/implementation-1/",
+   "note": "見直しの結果: 兆候は不成立、plan_premise_change（reexam-implementation-1.json）"
+  },
+  {
+   "stage": "計画",
+   "round": "4",
+   "profile": "harness-plan",
+   "score": 88,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan-r4.md（2 段に分けた）",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "4",
+   "profile": "design(local-cli)",
+   "score": 87,
+   "verdict": "FAIL",
+   "high": "1（test_strategy）",
+   "target": "plan-r4.md",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "5",
+   "profile": "harness-plan",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md（2 段。段 A と段 B）",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "5",
+   "profile": "design(local-cli)",
+   "score": 96,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "試験",
+   "round": "3",
+   "profile": "test",
+   "score": 94,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "red-5-stage-a（段 A）",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "2",
+   "profile": "implementation(local-cli)",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "gate-snapshots/implementation-2/（段 A）",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "2（確定の前の確かめ）",
+   "profile": "out_of_scope の別審査",
+   "score": "-",
+   "verdict": "FAIL（findings に戻す）",
+   "high": "1（trust_boundary）",
+   "target": "harness_check.sh の出典 ID",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "6",
+   "profile": "harness-plan",
+   "score": 93,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan-r6.md（出典 ID の形）",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "6",
+   "profile": "design(local-cli)",
+   "score": 86,
+   "verdict": "FAIL",
+   "high": "1（cli_contract_env）",
+   "target": "plan-r6.md",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "7",
+   "profile": "harness-plan",
+   "score": 96,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "7",
+   "profile": "design(local-cli)",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "試験",
+   "round": "4",
+   "profile": "test",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "red-6-source-id",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "3",
+   "profile": "implementation(local-cli)",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "gate-snapshots/implementation-3/（段 A）",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "4",
+   "profile": "implementation(local-cli)",
+   "score": 96,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "gate-snapshots/implementation-4/（段 A）",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "4（確定の前の確かめ）",
+   "profile": "out_of_scope の別審査",
+   "score": "-",
+   "verdict": "FAIL（findings に戻す）",
+   "high": "1（trust_boundary）",
+   "target": "harness_check.sh の H01・H02・H04 の -I",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "8",
+   "profile": "harness-plan",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md（-I を全部の呼び出しに）",
+   "note": "無し"
+  },
+  {
+   "stage": "計画",
+   "round": "8",
+   "profile": "design(local-cli)",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "試験",
+   "round": "5",
+   "profile": "test",
+   "score": 94,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "red-7-isolated",
+   "note": "無し"
+  },
+  {
+   "stage": "実装",
+   "round": "5",
+   "profile": "implementation(local-cli)",
+   "score": 96,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "wt_a05 の作業ツリー（gate-snapshots/implementation-5/）",
+   "note": "無し。out_of_scope 0 件。持ち越し (a) は段 B で試験に足す、(b) は計画 3.4 のとおりで残す"
+  },
+  {
+   "stage": "docs",
+   "round": "1・2",
+   "profile": "事実・リンク・意味",
+   "score": "-",
+   "verdict": "FAIL → PASS",
+   "high": "-",
+   "target": "setup-guide の説明の段落・changelog・doc-coverage の 7 行",
+   "note": "進み具合の欄は起点の担当"
+  },
+  {
+   "stage": "監査",
+   "round": "1・2",
+   "profile": "harness-compliance-audit",
+   "score": "94〜100",
+   "verdict": "PASS",
+   "high": "0",
+   "target": "段 A の 13 file、載せ直した後の 5 file",
+   "note": "-"
+  },
+  {
+   "stage": "採点",
+   "round": "-",
+   "profile": "review-skill",
+   "score": "bootstrap 93・compliance-audit 91",
+   "verdict": "PASS",
+   "high": "0",
+   "target": "1.8.52・1.1.5",
+   "note": "-"
+  },
+  {
+   "stage": "計画（段 B）",
+   "round": "9",
+   "profile": "harness-plan",
+   "score": 86,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan-r9.md",
+   "note": "-"
+  },
+  {
+   "stage": "計画（段 B）",
+   "round": "9",
+   "profile": "design(local-cli)",
+   "score": 80,
+   "verdict": "FAIL",
+   "high": "1（test_strategy）",
+   "target": "plan-r9.md",
+   "note": "無し"
+  },
+  {
+   "stage": "計画（段 B）",
+   "round": "10",
+   "profile": "harness-plan",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md（配置 (3) の append の文を合格の後に直した）",
+   "note": "-"
+  },
+  {
+   "stage": "計画（段 B）",
+   "round": "10",
+   "profile": "design(local-cli)",
+   "score": 94,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md",
+   "note": "無し"
+  },
+  {
+   "stage": "試験（段 B）",
+   "round": "6",
+   "profile": "test",
+   "score": 90,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "red-6-stage-b、stage-b-tests-r1.diff",
+   "note": "中 1・軽 4 を直して 7 回目へ"
+  },
+  {
+   "stage": "計画（段 B）",
+   "round": "11",
+   "profile": "design(local-cli)",
+   "score": 96,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "plan.md（場面を足した版）",
+   "note": "無し"
+  },
+  {
+   "stage": "試験（段 B）",
+   "round": "7",
+   "profile": "test",
+   "score": 95,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "red-7-stage-b",
+   "note": "無し（S2 の文言の照合を、合格の後に指摘のとおり揃えた）"
+  },
+  {
+   "stage": "実装（段 B）",
+   "round": "6",
+   "profile": "implementation(local-cli)",
+   "score": 93,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "gate-snapshots/implementation-6/",
+   "note": "無し。test_gate・test_gate_source は review-skill の全件（green-h-reviewskill.log）で見る。文の誤り 1・軽い指摘 2 を直した"
+  },
+  {
+   "stage": "採点（段 B）",
+   "round": "-",
+   "profile": "review-skill",
+   "score": 91,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "review-skill",
+   "note": "-"
+  },
+  {
+   "stage": "採点（段 B）",
+   "round": "-",
+   "profile": "review-skill",
+   "score": 91,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "agent-harness-bootstrap 1.8.53",
+   "note": "-"
+  },
+  {
+   "stage": "採点（段 B）",
+   "round": "-",
+   "profile": "review-skill",
+   "score": 92,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "harness-compliance-audit 1.1.6",
+   "note": "-"
+  },
+  {
+   "stage": "監査（段 B）",
+   "round": "3",
+   "profile": "harness-compliance-audit",
+   "score": 100,
+   "verdict": "PASS",
+   "high": "0",
+   "target": "段 B の 9 file",
+   "note": "-"
+  }
+ ],
+ "audit": {
+  "stage_a": "段 A の 13 file と載せ直した後の 5 file。全部 PASS（94〜100 点）、機械検査は FAIL 0",
+  "stage_b": [
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [
+     {
+      "criterion_id": "authoring.consistent-terminology",
+      "severity": "info",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:57",
+      "comment": "今回の変更の外の文。取得失敗時に「焼き込み版で代替せず」と書き、続けて従わせる next_text は UNVERIFIED の時に「保存版で判定してよい」と返す。焼き込み版（skill の本文への転記）と保存版（集約 JSON）が別の物だと一言あると読み違えにくい。235 行も同じ。任意の改善。"
+     }
+    ],
+    "audit_checks": [
+     {
+      "id": "skill-name-matches-directory",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:2",
+      "reason": "name がディレクトリ名と一致し、小文字とハイフンだけ。全角・大文字・空白の違いは無い。"
+     },
+     {
+      "id": "skill-script-role",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:47",
+      "reason": "30〜47 行の表が、各 script の役割（検査・状態管理・hook・対象へのコピー・改修時だけ動かす試験）と使う Step を示す。表に無い handoff-remind.sh は 210 行で、コピーして SessionStart に登録する物と分かる。"
+     },
+     {
+      "id": "skill-plan-validate",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20",
+      "reason": "下書き dir に作り、選択記録を 114 行の provenance-check.sh --selection で機械検証し、別エージェントの審査と書き込み先の一覧の確認の後に対象へ写す。"
+     },
+     {
+      "id": "skill-dependencies",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87",
+      "reason": "python が無い時の動き（FAIL）と、入れてから始める事を書いている。変更した 84 行は、鮮度の script か集約 JSON が無い時の動きも定めている。"
+     },
+     {
+      "id": "skill-disallowed-tools",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20",
+      "reason": "書き込みが本来の仕事の skill で、本文だけで特定の tool を禁じてはいない。同じ turn で対象を直すので、disallowed-tools を付けない形が観点の但し書きに合う。"
+     }
+    ]
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/official-sources.md",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [
+     {
+      "criterion_id": "authoring.concise",
+      "severity": "info",
+      "location": ".claude/skills/agent-harness-bootstrap/official-sources.md:25",
+      "comment": "鮮度の命令・部品が無い時の分岐・取得の範囲・正本の更新・集約の再生成が 1 段落に並び、今回の追記でさらに長くなった。番号つきの手順に分けると分岐を追いやすい。内容の矛盾は無い（SKILL.md の 57・84・235 行と合う）。任意の改善。"
+     }
+    ],
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [],
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/harness-compliance-audit/SKILL.md",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [],
+    "audit_checks": [
+     {
+      "id": "skill-name-matches-directory",
+      "verdict": "PASS",
+      "location": ".claude/skills/harness-compliance-audit/SKILL.md:2",
+      "reason": "name がディレクトリ名と一致し、小文字とハイフンだけ。全角・大文字・空白の違いは無い。"
+     },
+     {
+      "id": "skill-script-role",
+      "verdict": "PASS",
+      "location": ".claude/skills/harness-compliance-audit/SKILL.md:34",
+      "reason": "30 行で harness_check.sh を実行させ、34 行で scripts/test_*.sh はその試験で監査では実行しないと書いている。"
+     },
+     {
+      "id": "skill-plan-validate",
+      "verdict": "PASS",
+      "location": ".claude/skills/harness-compliance-audit/SKILL.md:107",
+      "reason": "監査だけで対象を編集しないので、まとめて変える手順が無い。観点の条件に当たる手順が無い事を確かめた。"
+     },
+     {
+      "id": "skill-dependencies",
+      "verdict": "PASS",
+      "location": ".claude/skills/harness-compliance-audit/SKILL.md:18",
+      "reason": "bash・git・python・date が要る事と、python が無い時は JSON 系の検査を WARN にして飛ばす事を書いている。外部の package は使わない。"
+     },
+     {
+      "id": "skill-disallowed-tools",
+      "verdict": "PASS",
+      "location": ".claude/skills/harness-compliance-audit/SKILL.md:44",
+      "reason": "判定役は readonly-reviewer（定義で Edit・Write・NotebookEdit を disallowedTools に指定）で制限している。呼び出し元は 84 行のとおり報告の保存に Write を使い、同じ turn で修正に進みうるので、skill に disallowed-tools を付けない形が観点の但し書きに合う。"
+     }
+    ]
+   },
+   {
+    "target": ".claude/skills/harness-compliance-audit/scripts/harness_check.sh",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [],
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/review-skill/scripts/skill_review_lib.py",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [],
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/review-skill/scripts/append_skill_review_record.py",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [
+     {
+      "criterion_id": "authoring.solve-dont-defer",
+      "severity": "info",
+      "location": ".claude/skills/review-skill/scripts/append_skill_review_record.py:105",
+      "comment": "except から ImportError・AttributeError・KeyError・TypeError を外したが、先に動く 97〜99 行の sot_status が同じローダーと同じ集約で同じ例外を捕まえて 1 行で断るので、エラー処理の抜けにはならない。参考の記録で、直しは要らない。"
+     }
+    ],
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/review-skill/scripts/tests/test_record.py",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [],
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/_shared/scripts/test_anthropic_catalog_freshness.py",
+    "score": 100,
+    "verdict": "PASS",
+    "findings": [],
+    "audit_checks": []
+   }
+  ]
+ },
+ "skill_reviews": [
+  {
+   "skill": "review-skill",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/review-skill/20261224T115207Z-ef486f93.json"
+  },
+  {
+   "skill": "harness-compliance-audit",
+   "score": 92,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/harness-compliance-audit/20261224T120104Z-db39b5cf.json"
+  },
+  {
+   "skill": "agent-harness-bootstrap",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/agent-harness-bootstrap/20261224T115425Z-1268aa83.json"
+  },
+  {
+   "skill": "skills-audit",
+   "score": 93,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/skills-audit/20261224T063255Z-888eac80.json"
+  },
+  {
+   "skill": "harness-setup-review",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/harness-setup-review/20261224T061930Z-9b35a06e.json"
+  },
+  {
+   "skill": "harness-placement-review",
+   "score": 92,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/harness-placement-review/20261224T061833Z-36720f6d.json"
+  },
+  {
+   "skill": "skill-authoring-guide",
+   "score": 93,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/skill-authoring-guide/20261224T061926Z-db3e2467.json"
+  }
+ ],
+ "os_checks": [
+  {
+   "os": "Windows 11",
+   "tests": "loader 21 件・BP02 の日付 24 件・test_record 15 件・review-skill の全件",
+   "result": "PASS"
+  },
+  {
+   "os": "Linux（WSL Ubuntu 22.04、Python 3.10.12）",
+   "tests": "loader 21 件・BP02 の日付 24 件・test_record 15 件",
+   "result": "PASS"
+  },
+  {
+   "os": "macOS",
+   "tests": "-",
+   "result": "確かめていない"
+  }
+ ],
+ "inventory": [
+  {
+   "skill": "agent-harness-bootstrap",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "有",
+   "handling": "適用",
+   "reason": "official-sources.md の構造化データの段落と、取得に失敗した時の行を next_text に従う文に替える。取得できなかった出典の取得日を進めないと明記する"
+  },
+  {
+   "skill": "ai-automation",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "architecture-diagram-docs",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "読むのは best-practice-catalog/v1 の登録簿。期限は best_practices_catalog.py stale が出す"
+  },
+  {
+   "skill": "article-html-from-json",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "avoid-ai-generated-design-look",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "blind-eval-harness",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "blog-seo-growth-planner",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "business-idea",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "business-proposal",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "chatbot-operation-design",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "craft-beer-news-research",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "creative-text-art",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "customer-persona-design",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "debate-proposal",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "docs-portal-html",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "general-news-research",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "generic-proposal",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "handoff-cold-read",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "harness-compliance-audit",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "無",
+   "handling": "適用",
+   "reason": "BP02 の自前の日付の計算と yaml の候補を消し、freshness を呼ぶ。手順 1 の期限の行を next_text に従う文に替える"
+  },
+  {
+   "skill": "harness-placement-review",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "無",
+   "handling": "適用",
+   "reason": "SKILL.md:23 の legacy.fetched と max_age_days を手で比べる文を、--freshness に従う文に替える"
+  },
+  {
+   "skill": "harness-setup-review",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "無",
+   "handling": "適用",
+   "reason": "「索引の refetch_when に該当すれば照合する」を --freshness に替える"
+  },
+  {
+   "skill": "ibm-carbon-design-system",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "investment-portfolio-analysis",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "issue-lifecycle-tracking",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "it-proposal",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "it-tech-news-research",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "mcp-server-review",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "読むのは best-practice-catalog/v1 の登録簿（出典ごとに retrieved_on と max_age_days を持つ別の形）。期限は best_practices_catalog.py stale が出す"
+  },
+  {
+   "skill": "mcp-server-setup",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "minimal-first-development",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "model-cost-optimization-routing",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "multi-tenant-template-injector",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "parallel-push-queue",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "playwright-mcp-e2e-testing",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "progress-report-format",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "readable-tech-docs",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "repo-hygiene-patrol",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "research-deliverable-review",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-ai-automation",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-blog",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "review-business-idea",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-changes",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-chatbot-operation-design",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-gate",
+   "catalog": "有",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "harness-plan.json の観点が公式の原則の ID を名指しするだけで、取得日を判定しない。審査の対象は計画の中身である"
+  },
+  {
+   "skill": "review-implementation",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-ops",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-oss-contribution",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-persona-analysis",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-proposal",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-skill",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "無",
+   "handling": "適用",
+   "reason": "（段 B）sot_status の日付の判定を freshness に替える。（段 A）手順 1 に --freshness を足し、取得できない出典を記録に残す --unavailable を足す"
+  },
+  {
+   "skill": "review-slides",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-specification",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "review-thumbnail",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "select-slop-viewpoints",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "seo-keyword-article-planner",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "server-automation",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "server-init",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "server-windows-standard",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "single-session-tdd",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "skill-authoring-guide",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "無",
+   "handling": "適用",
+   "reason": "SKILL.md:12 の legacy.refetch_when を手で確かめる文を、--freshness に従う文に替える"
+  },
+  {
+   "skill": "skills-audit",
+   "catalog": "有",
+   "expiry": "有",
+   "fetch": "有",
+   "handling": "適用",
+   "reason": "手順の 5（取得日と再取得の条件の確かめ）を --freshness に替え、next_text に従う。取得できない出典があれば出力を報告に添える"
+  },
+  {
+   "skill": "slide-clarity-review",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "slide-composition-planner",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "slide-japanese-review",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "slides-pro",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "sns-square-slides",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "source-verification-scan",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "specification",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "staged-investigation-workflow",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "有",
+   "handling": "適用外",
+   "reason": "公式原則のカタログを読まない。WebFetch・WebSearch は、その回の調査の対象（ニュース・競合・製品の公式値・引用元）を直に開くためで、取得日つきの保存版で合否を決めない"
+  },
+  {
+   "skill": "stop-ai-slop-jp",
+   "catalog": "無",
+   "expiry": "有",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "max_age_days は best-practice-catalog/v1 の登録簿（日本語の書き方の出典。文化庁・JTF など）の欄で、公式の原則の保存版ではない"
+  },
+  {
+   "skill": "table-message-design",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "test-first-development",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "three-agent-tdd-workflow",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "thumbnail-generation",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "ui-design-guidelines",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "workflow-coverage-and-structure",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  },
+  {
+   "skill": "year-end-adjustment-csv",
+   "catalog": "無",
+   "expiry": "無",
+   "fetch": "無",
+   "handling": "適用外",
+   "reason": "公式原則のカタログも、取得日つきの保存版も読まない"
+  }
+ ]
+}
