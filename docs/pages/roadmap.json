@@ -301,6 +301,18 @@
             ],
             [
               "11",
+              "<code>CR-191</code>",
+              "commit の前の hook が commit を見つける照合の遅さと読み違い（時間切れで検査なしに通る・無関係な命令を止める）を直す",
+              "<code>P2</code>",
+              "1",
+              "<code>rules</code>",
+              "進行中",
+              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
+              "",
+              "<code>CR-187</code>（実装と docs の対応を管理する）で見つけて分けた。<code>CR-161</code>（別の repo への commit を止める）と同じ hook を直すので、続けて行うとよい"
+            ],
+            [
+              "12",
               "<code>CR-118</code>",
               "local-targets の gate の漏れの側の残り（文書ファイルの辞書の読み違い・移植の契約が gate の有効を見ない・hook の改行コード）",
               "<code>P1</code>",
@@ -312,7 +324,7 @@
               "<code>CR-74</code>・<code>CR-119</code>"
             ],
             [
-              "12",
+              "13",
               "<code>CR-102</code>",
               "改善を端末ローカルの対象へ反映する決まり（<code>KH-0021</code>）と、記録の無い終了を止める検査。段 1 は検査、段 2 は対象ごとの反映の計画と実施",
               "<code>P1</code>",
@@ -324,7 +336,7 @@
               "<code>CR-74</code>・<code>CR-67</code>・<code>CR-72</code>・<code>CR-73</code>"
             ],
             [
-              "13",
+              "14",
               "<code>CR-91</code>",
               "skill のレビューの gate を担当分の skill に絞る（<code>CR-84</code> を統合）",
               "<code>P1</code>",
@@ -336,7 +348,7 @@
               ""
             ],
             [
-              "14",
+              "15",
               "<code>CR-180</code>",
               "審査の不合格を直す周回を、回数でなく「直さずに残すと出る害」で決める",
               "<code>P1</code>",
@@ -348,7 +360,7 @@
               "<code>CR-81</code>・<code>CR-173</code>"
             ],
             [
-              "15",
+              "16",
               "<code>CR-183</code>",
               "ループ設計の観点（<code>CR-179</code>）と、審査の不合格を回数で止めない決まり（<code>CR-180</code>）を、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
@@ -360,7 +372,7 @@
               "<code>CR-179</code>・<code>CR-180</code>・<code>CR-182</code>"
             ],
             [
-              "16",
+              "17",
               "<code>CR-207</code>",
               "端末の個人の設定を直す: 助言役のモデル（advisor）を、止まる日の 2027-01-05 に外す。自動モードの設定の文は、利用者の返事を受けて直す",
               "<code>P2</code>",
@@ -372,7 +384,7 @@
               ""
             ],
             [
-              "17",
+              "18",
               "issue/anthropic-07",
               "常に読み込む指示と、用途別の手順を見直す",
               "<code>P2</code>",
@@ -384,7 +396,7 @@
               ""
             ],
             [
-              "18",
+              "19",
               "issue/anthropic-05",
               "公式ソースの更新を、どのレビュー経路でも同じに扱う",
               "<code>P2</code>",
@@ -396,7 +408,7 @@
               "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
             ],
             [
-              "19",
+              "20",
               "<code>CR-206</code>",
               "検査の止めすぎと、負荷で落ちる試験の 4 件を直す（監査の検査・移植の検査・会社のアドレスの hook・時間の上限の試験）",
               "<code>P2</code>",
@@ -408,7 +420,7 @@
               "<code>CR-199</code>（会社のアドレスの commit を止める hook を、ほかの 2 つのリポジトリにも入れる）"
             ],
             [
-              "20",
+              "21",
               "<code>CR-119</code>",
               "local-targets の gate の止めすぎ・その他の残り（文書ファイルの stream・chained の判定・呼び先の書き方・別のリポジトリへの push・mask・時間切れ）。<code>P3</code> なので工程 1 の終わりを待たせない",
               "<code>P3</code>",
@@ -420,7 +432,7 @@
               "<code>CR-74</code>・<code>CR-118</code>"
             ],
             [
-              "21",
+              "22",
               "<code>CR-154</code>",
               "負荷の高い時に hook が時間切れで中断され、gate を評価しないまま commit・push が通る・編集の記録が落ちる",
               "<code>P2</code>",
@@ -432,7 +444,7 @@
               "<code>CR-94</code>・<code>CR-91</code>・<code>CR-95</code>・<code>CR-143</code>"
             ],
             [
-              "22",
+              "23",
               "<code>CR-161</code>",
               "skill のレビューの hook が別のリポジトリへの <code>git -C</code> の commit を本リポジトリの状態で止める",
               "<code>P3</code>",
@@ -442,18 +454,6 @@
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-91</code>・<code>CR-102</code>"
-            ],
-            [
-              "23",
-              "<code>CR-191</code>",
-              "commit の前の hook が commit を見つける照合の遅さと読み違い（時間切れで検査なしに通る・無関係な命令を止める）を直す",
-              "<code>P2</code>",
-              "1",
-              "<code>rules</code>",
-              "進行中",
-              "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
-              "",
-              "<code>CR-187</code>（実装と docs の対応を管理する）で見つけて分けた。<code>CR-161</code>（別の repo への commit を止める）と同じ hook を直すので、続けて行うとよい"
             ],
             [
               "24",
