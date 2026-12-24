@@ -47,6 +47,8 @@
 #   DOC_HYGIENE_DEADLINE_SEC（鍵がある時の全体の期限。既定 45。settings.json の timeout 60 より短くする）、DOC_HYGIENE_INVENTORY（inventory の代わり）、
 #   DOC_HYGIENE_CHECKER（doc_hygiene.py の代わり）、DOC_HYGIENE_PYTHONS（探す python の名前）、DOC_HYGIENE_TEST_GATE_CRASH（この python を 7 で終わらせる）、
 #   DOC_HYGIENE_TEST_GIT_FAIL（git の副コマンド名。棚卸しの前後のその git を失敗と扱う）。検査の側の DOC_HYGIENE_TEST_RAISE は doc_hygiene.py の先頭のコメント。
+# python は全部 -S（site を読まない）で起動する。負荷の高い時に site を読むだけで 5 秒を超え、時間切れになるため（CR-154）。検査と棚卸しの script は
+#   標準ライブラリだけを使う。外の module を import すると、検査は止まり（鍵がある時）、棚卸しは評価できないと知らせる。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 # hook の外で通る時: bash が起動できない時、settings.json の timeout 60 秒を超えた時、この sh が壊れて 2 でない終了コードで終わった時（bash の構文の
 #   誤りは 2 で終わるので、逆に全 session の commit が止まる）。上に書いた受け持ちの範囲は、check --all が後から拾う。
@@ -94,7 +96,7 @@ for cand in ${DOC_HYGIENE_PYTHONS:-python3 python py}; do
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break
   fi
 done
@@ -330,7 +332,7 @@ def find_tree(path, cwd, git):
 def check_staged(chk, tree, tree_key, run, timeout_why):
     """(止める行, 知らせる文)。木に鍵がある時、評価できなければここで止める。"""
     try:
-        out, rc = run([sys.executable, chk, "check", "--staged", "--root", tree])
+        out, rc = run([sys.executable, "-S", chk, "check", "--staged", "--root", tree])
     except subprocess.TimeoutExpired:
         why = timeout_why("doc_hygiene.py")
     else:
@@ -381,7 +383,7 @@ def take_inventory(tree, tree_key, git, run, left, denies, notes):
         notes.append("時間が足りないので、docs の棚卸しをしていない")
         return
     try:
-        out, rc = run([sys.executable, inventory, "inventory", "docs/site.json", "--today", today])
+        out, rc = run([sys.executable, "-S", inventory, "inventory", "docs/site.json", "--today", today])
     except subprocess.TimeoutExpired:
         notes.append("docs の棚卸しを評価できない（TimeoutExpired）")
         return
@@ -550,7 +552,7 @@ base = "HEAD^" if amend else "HEAD"
 if git_ok("rev-parse", "--verify", "-q", base + "^{commit}")[0] != 0:
     base = None
 for mode in modes:
-    args = [sys.executable, checker, "check", "--" + mode, "--root", root]
+    args = [sys.executable, "-S", checker, "check", "--" + mode, "--root", root]
     if amend:
         args += ["--base", "HEAD^"]  # HEAD^ が無い（root の commit の amend）時は、検査の側が空の木にする
     try:
@@ -576,7 +578,7 @@ if os.path.isfile(site) and not (denies and commits is None):
     elif any(x.startswith("docs/") for x in out.split("\0")):
         today = os.environ.get("DOC_HYGIENE_TODAY") or datetime.date.today().isoformat()
         try:
-            q = run([sys.executable, inventory, "inventory", "docs/site.json", "--today", today], root)
+            q = run([sys.executable, "-S", inventory, "inventory", "docs/site.json", "--today", today], root)
             lines = q.stdout.splitlines()
             kind = [l for l in lines if re.match(r"^CANDIDATE (leftover|unlisted|missing) ", l)]
             if kind and q.returncode in (0, 1):

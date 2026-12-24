@@ -841,6 +841,81 @@ class TestGateInventory(KeyRepoBase):
                 self.assert_denied(self.hook(GC + " -m x", env=dict(env, FAKE_INV_CODE="1")), "docs の棚卸し")
 
 
+@unittest.skipUnless(GIT, "git が無い")
+class TestGatePythonWithoutSite(KeyRepoBase):
+    """gate が起動する python のすべてに -S を付ける（CR-154。site を読む時間が、負荷の高い時に起動 1 回で 5 秒を超える）。
+
+    PYTHONPATH に置いた sitecustomize.py は、site を読む起動（-S の無い起動）だけが import し、印のファイルに 1 行足す。
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.site_mark, self.bin = self.top / "site_called.txt", self.top / "bin"
+        custom = self.top / "custom"
+        for d in (custom, self.bin):
+            d.mkdir()
+        (custom / "sitecustomize.py").write_text(
+            "import os, sys\n"
+            "with open(os.environ['SITE_MARK'], 'a', encoding='utf-8') as f:\n"
+            "    f.write(' '.join(sys.argv[:2]) + '\\n')\n", encoding="utf-8")
+        self.env.update(PYTHONPATH=str(custom), SITE_MARK=str(self.site_mark))
+
+    def with_site(self):
+        """-S なしで起動した python の引数の行。"""
+        return self.site_mark.read_text(encoding="utf-8").splitlines() if self.site_mark.exists() else []
+
+    def candidate(self, name, body):
+        """PATH の先頭のディレクトリに、python の候補の代わりの script を置く。"""
+        p = self.bin / name
+        p.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8", newline="\n")
+        p.chmod(0o755)
+
+    def pythons(self, names):
+        return {"DOC_HYGIENE_PYTHONS": names, "PATH": str(self.bin) + os.pathsep + self.env["PATH"]}
+
+    def change_docs(self):
+        self.r.write("docs/index.html", "<p>changed</p>\n")
+        self.r.add("docs/index.html")
+
+    def test_marker_catches_a_python_started_with_site(self):  # P1（見つけ方そのもの）
+        for flags in ([], ["-S"]):
+            subprocess.run([sys.executable, *flags, "-c", "pass"], env=self.env, check=True)
+        self.assertEqual(self.with_site(), ["-c"])
+
+    def test_keyed_commit_starts_no_python_with_site(self):  # P2
+        self.change_docs()
+        self.assertIsNone(self.hook(GC + " -m x"))
+        self.assertTrue(self.mark.exists(), "棚卸しが呼ばれていない")
+        self.assertEqual(self.with_site(), [])
+
+    def test_commit_without_key_starts_no_python_with_site(self):  # P3
+        self.r.write(".claude/doc-audience.json", json.dumps(CONFIG, ensure_ascii=False, indent=2))
+        self.r.commit("no key")
+        self.change_docs()
+        for option in ("-m", "-am"):
+            with self.subTest(option):
+                for m in (self.mark, self.site_mark):
+                    m.unlink(missing_ok=True)
+                self.assertIsNone(self.hook(f"{GC} {option} x"))
+                self.assertTrue(self.mark.exists(), "棚卸しが呼ばれていない")
+                self.assertEqual(self.with_site(), [])
+
+    def test_missing_and_broken_candidates_are_skipped(self):  # P4
+        self.candidate("broken-python", "exit 1")
+        self.stage_h5()
+        self.assert_denied(self.hook(GC + " -m x", env=self.pythons("no-such-python broken-python python3 python py")),
+                           "VIOLATION H-5 .claude/hooks/new.py")
+
+    def test_only_missing_and_broken_candidates_is_python_missing(self):  # P5
+        self.candidate("broken-python", "exit 1")
+        self.assert_denied(self.hook(GC + " -m x", env=self.pythons("no-such-python broken-python")), STOP + "python が無い")
+
+    def test_candidate_broken_only_in_site_is_used(self):  # P6
+        self.candidate("site-broken-python", f'[ "$1" = "-S" ] || exit 1\nexec "{Path(sys.executable).as_posix()}" "$@"')
+        self.stage_h5()
+        self.assert_denied(self.hook(GC + " -m x", env=self.pythons("site-broken-python")), "VIOLATION H-5 .claude/hooks/new.py")
+
+
 class TestRegistration(unittest.TestCase):
     def test_gate_is_registered_for_bash_and_powershell(self):  # R2
         groups = json.loads((HERE.parent / "settings.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
