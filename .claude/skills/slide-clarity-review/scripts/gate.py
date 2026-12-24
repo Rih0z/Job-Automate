@@ -242,6 +242,7 @@ def build_record(deck_path, axes, gate, sources_cited, limitations, reviewed_at)
         "reviewed_at": reviewed_at,
         "target": {"description": "slide-clarity-%s: %s" % (tag, stem), "path_or_url": deck_path},
         "verdict": gate["verdict"],
+        "blocking_findings": list(gate["reasons"]),
         "score": _num(sum(a["score"] for a in axes)),
         "summary": summary,
         "criteria": [{"id": a["id"], "result": "%s/%d" % (_num(a["score"]), AXIS_MAX)} for a in axes],

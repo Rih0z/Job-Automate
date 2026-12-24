@@ -5,8 +5,8 @@ when_to_use: "MCP サーバーを作った・直した後、登録や公開の�
 argument-hint: "[MCP サーバーのディレクトリのパス] [general|log-analysis]"
 metadata:
   provenance: official-derived
-  version: "1.0.0"
-  updated: "2026-12-11"
+  version: "1.1.0"
+  updated: "2026-12-25"
 ---
 
 # MCP サーバーのレビュー（別エージェントで判定する）
@@ -54,8 +54,12 @@ Agent ツールで `readonly-reviewer` を起動し、次だけを渡す:
 ### 5. 全体の合否を決めて記録する
 
 - 合否は profiles.json の `pass_rule` のとおり（must の FAIL 0、かつ理由が妥当な should の FAIL だけなら PASS）。must・should の FAIL の件数は、レビュアーの文中の数でなく、記録の criteria[] とカタログの normativity（profile の normativity_override を当てた後）から数え直す
-- 記録は [review-record.schema.json](../_shared/review-record.schema.json)（`review-record/v1`）の形で保存する。`skill` は `mcp-server-review`、`criteria[].id` はカタログの項目 ID、`criteria[].result` は PASS・FAIL・N/A のどれか。N/A は na_policy の条件と根拠を `summary` に書く
-- 置き場: 対象の repo に決まった置き場があればそこ、無ければ対象の repo のルートからの相対で `.claude/review-history/mcp-server-review/<日時>.json`。対象の repo に書けない時（読むだけの対象）は、この skill を動かした repo のルートからの相対で `.claude/review-history/mcp-server-review/<対象の名前>/<日時>.json`。保存は JSON を書くだけで、専用の script は使わない
+- 記録は [review-record.schema.json](../_shared/review-record.schema.json)（`review-record/v1`）の形で保存する。`skill` は `mcp-server-review`、`criteria[].id` はカタログの項目 ID、`criteria[].result` は PASS・FAIL・N/A のどれか。N/A は na_policy の条件と根拠を、直さない理由が妥当な should の FAIL はその理由を、合否に数えない may の FAIL は指摘の一言を `summary` に書く（`summary` が空の FAIL を残した合格は、下の検査で止まる）。`blocking_findings` には、数え直した「must の FAIL」と「直さない理由が無いか妥当でない should の FAIL」を「<項目 ID>: <一言>」で全部書く。1 件も無ければ空の配列で `verdict` は PASS、1 件以上なら FAIL
+- 書く前に、JSON を一時ファイル（この skill を置いた repo の `.tmp/` の下）に UTF-8 で置き、`python .claude/skills/_shared/scripts/append_review_record.py --check <一時ファイルのパス>`（この skill を置いた repo のルートで実行。保存はしない）で確かめ、終了コード 0 になってから置き場に書く
+  - 止められた時: 判定と `blocking_findings` の食い違いで止められたら、`criteria[].result` は書き換えずに数え直す。行の欠けか重複で止められたら、行を自分で足したり消したりせず、手順 4 に戻ってレビュアーに判定させる
+  - 検査の限界: 見つけられるのは、件数との食い違い、決まった語以外の `result`、`summary` が空の FAIL を残した合格、`criteria` が空か同じ `id` が 2 回ある記録まで。残した FAIL が must か should か、`summary` の文が直さない理由か、理由が妥当かは見ない
+  - script が無い環境: 上の決まりと、`verdict` が PASS か FAIL か、schema に無い欄が無いか、`criteria` が 1 件以上で同じ `id` が 2 回無いかを目で確かめ、機械の検査を省いたと報告に書く
+- 置き場: 対象の repo に決まった置き場があればそこ、無ければ対象の repo のルートからの相対で `.claude/review-history/mcp-server-review/<日時>.json`。対象の repo に書けない時（読むだけの対象）は、この skill を動かした repo のルートからの相対で `.claude/review-history/mcp-server-review/<対象の名前>/<日時>.json`。保存は JSON を書くだけで、保存用の script は使わない（使うのは上の `--check` だけ）
 - FAIL なら、指摘を対象の担当（対象の repo の作業者）に渡し、直った後に手順 3 から回す。この skill の起動だけで対象のコードは直さない。回数で止めない。何度直しても割れる・減らない時は、対象より先に観点の組と N/A の表を疑い、別エージェントで見直す（review-conflict-policy.json の loop_policy）
 
 ### 6. 判定が割れた項目の扱い
@@ -66,5 +70,5 @@ Agent ツールで `readonly-reviewer` を起動し、次だけを渡す:
 
 - この記録は一般のベストプラクティスのレビューで、AGENTS.md の公式準拠の採点（principles[]）ではない。`log-analysis` の profile には、MCP 仕様・OWASP など Anthropic の外の出典が入る
 - カタログの数値（説明の長さ・応答の大きさの上限など）は取得時点の Claude Code の値で、版で変わる。数値で FAIL にする前に、カタログの出典の取得日を見る
-- この skill は同じ repo の `.claude/skills/_shared/`（2 つのカタログ・review-record.schema.json・review-conflict-policy.json）を参照する。他のプロジェクトへ移す時は、それらも一緒に要る
+- この skill は同じ repo の `.claude/skills/_shared/`（2 つのカタログ・review-record.schema.json・review-conflict-policy.json と、記録を確かめる `scripts/append_review_record.py`。実行に Python 3 が要る）と、レビュアーの定義 `.claude/agents/readonly-reviewer.md` を参照する。他のプロジェクトへ移す時は、それらも一緒に要る
 - `_shared/tool-and-description-rules.json` は参考資料で、採点の観点には入れない。カタログと食い違う所（文の数・ツールをまとめる向き）はカタログを採る

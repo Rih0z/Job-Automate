@@ -6,7 +6,7 @@ allowed-tools: Read Write Grep Glob Bash WebSearch WebFetch Agent
 argument-hint: "<調査対象・問い>"
 metadata:
   provenance: author-preference
-  version: "1.2"
+  version: "1.3"
 ---
 
 # 段階的調査ワークフロー(ゲート付き反復)
@@ -135,14 +135,14 @@ python .claude/skills/_shared/scripts/list_review_records.py --target "<調査�
 
 Phase 2の方針とPhase 5のレポートのレビューは、それぞれの Phase の手順に書いた(起動規約は冒頭)。
 
-**永続化(Phase 5完了時)**: Phase 5のレビュー結果は、以下の review-record/v1 JSON（スキーマ: `.claude/skills/_shared/review-record.schema.json`）としても出力させ、`.claude/review-history/staged-investigation-workflow/` へ永続化する（各段階の逐次記録は上記 `.tmp/staged-investigation/` の作業ファイルで行い、review-history への永続化はPhase 5完了時の1回だけ行う）。`skill: "staged-investigation-workflow"`, `verdict` はレポートのレビューがPASS/FAILのどちらか、`criteria` は「事実/解釈の分離」「代替仮説の有無」等のレビュー観点、`sources_cited` は調査で参照した一次情報・URL一覧を入れる。
+**永続化(Phase 5完了時)**: Phase 5のレビュー結果は、以下の review-record/v1 JSON（スキーマ: `.claude/skills/_shared/review-record.schema.json`）としても出力させ、`.claude/review-history/staged-investigation-workflow/` へ永続化する（各段階の逐次記録は上記 `.tmp/staged-investigation/` の作業ファイルで行い、review-history への永続化はPhase 5完了時の1回だけ行う）。`skill: "staged-investigation-workflow"`, `verdict` はレポートのレビューがPASS/FAILのどちらか、`blocking_findings` は「レポートレビュー」の 5 つの合否基準のうち満たさない物を 1 件 1 要素の文字列で全部(PASS なら空の配列)、`criteria` は「事実/解釈の分離」「代替仮説の有無」等のレビュー観点(`result` は `"pass"` か `"fail"`)、`sources_cited` は調査で参照した一次情報・URL一覧を入れる。
 
 ```bash
 # レビューエージェントが出力したJSONを一時ファイルに保存した上で:
 python .claude/skills/_shared/scripts/append_review_record.py <一時JSONファイルのパス>
 ```
 
-最小の例(必須は `schema`・`skill`・`reviewed_at`・`target.description`・`verdict`・`summary`。`criteria[]` の各要素は `id` と `result` が必須):
+最小の例(必須は `schema`・`skill`・`reviewed_at`・`target.description`・`verdict`・`blocking_findings`・`criteria`〈1 件以上、`id` の重複なし〉・`summary`。`criteria[]` の各要素は `id` と `result` が必須):
 
 ```json
 {
@@ -151,6 +151,7 @@ python .claude/skills/_shared/scripts/append_review_record.py <一時JSONファ�
   "reviewed_at": "2026-11-26T10:00:00+09:00",
   "target": {"description": "<調査名> 調査レポート", "path_or_url": "<レポートの絶対パス>"},
   "verdict": "PASS",
+  "blocking_findings": [],
   "score": null,
   "criteria": [
     {"id": "fact-interpretation-split", "name": "事実と解釈の分離", "result": "pass", "summary": "2 と 3 が分かれている", "source_urls": []},
@@ -161,7 +162,7 @@ python .claude/skills/_shared/scripts/append_review_record.py <一時JSONファ�
 }
 ```
 
-**このスクリプトが成功（書き込み先パスを標準出力）するまで調査完了として報告しない**。検証エラー（必須フィールド欠落等で非ゼロ終了）の場合は、エラー内容に従ってJSONを修正し再実行する（強制の限界: プロンプト指示による実行そのものは確率的だが、スクリプト自体のスキーマ検証は決定的）。
+**このスクリプトが成功（書き込み先パスを標準出力）するまで調査完了として報告しない**。検証エラー（必須フィールド欠落等で非ゼロ終了）の場合は、エラー内容に従ってJSONを修正し再実行する。ただし`verdict`・`blocking_findings`・`criteria[].result` に関わる理由で止められたら、呼び出し元はこの 3 つを書き換えず、`criteria` の行を足したり消したりもせず、理由を添えてレビューエージェントに JSON を出し直させる。終了コード 2 は JSON の中身でなく、ファイルの配置か書き込みの失敗なので、そちらを直す。検査が見つけられるのは、件数との食い違い、`result` の決まった語以外、`fail` の観点を残した合格、`criteria` が空か同じ `id` が 2 回ある記録まで。観点の数が足りているかは見ない。`summary` の文にだけ書いた不合格は見つけられないので、合格を止める物は必ず `blocking_findings` に書かせる（強制の限界: プロンプト指示による実行そのものは確率的だが、スクリプト自体のスキーマ検証は決定的）。
 
 ## やってはいけないこと
 
@@ -185,3 +186,4 @@ skill 無しで同じ依頼をした場合との比較を観点にする。
 - 1.0 (2026-09-01): 初版。障害調査ワークフロー設計から汎用パターンを抽出
 - 1.1 (2026-10-30): 段階記録の保存先・形式、Phase 5 レポートの見出しテンプレートを定義し、記録と永続化の記述の食い違いを解消
 - 1.2 (2026-11-26): 手動専用の起動方法を冒頭に明記、方針とレポートのレビュー手順を各 Phase に記載、review-record の最小例・評価シナリオ・Write 権限を追加
+- 1.3 (2026-12-25): 記録に、満たさない合否基準の一覧（`blocking_findings`）を書くことと、判定と食い違う記録は保存されないこと、その時の直し方を追加（CR-213）

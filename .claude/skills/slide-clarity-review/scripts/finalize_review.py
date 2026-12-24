@@ -7,7 +7,8 @@
       [--reviewed-at ISO8601] [--write] [--history-root <dir>] [--score-mode min|derived|reviewer]
 使い方（最終版の確認。採点の引数とは一緒に使えない）:
   python finalize_review.py --verify-latest <deck.pptx> [--history-root <dir>]
-      同じハッシュ（sha256）の PASS の record があれば終了コード 0、無ければ 1。
+      同じハッシュ（sha256）の PASS の record があれば終了コード 0、無ければ 1。同じハッシュに PASS 以外の record が
+      ある時、PASS でも合格を止めた理由（blocking_findings）がある時、置き場に読めない record がある時も 1。
 
 reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passed} | {practice_id,applicable:false,reason}], "fixes":[...],
   "story_findings":[{slide,kind,problem,fix}]}
@@ -19,20 +20,17 @@ reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passe
 手順: validate_axes → validate_llm_results → validate_not_applicable → validate_axis_citations → compute_gate → build_record。
   record には target.sha256（点検した .pptx のハッシュ。読めなければ null と limitations の "hash not computed"）と
   not_applicable（対象外にした practice と理由）を足す。
-  --write: record を保存する。--history-root が無ければ _shared/scripts/append_review_record.py に渡し、
-  このスクリプトのあるリポジトリの .claude/review-history/ に保存する。--history-root <dir> を付けると
-  <dir>/slide-clarity-review/ にこのスクリプトが自分で保存する（同じ項目を検査し、不正なら保存しない）。
-標準出力: record の JSON。終了コード: 0=PASS / 1=FAIL / 3=reviewer の出力が不正（再出力を依頼する）/ 2=読込エラー・引数の誤り・保存の拒否。
+  --write: record を _shared/scripts/append_review_record.py の save_record で検査して保存する（不正なら保存しない）。
+  保存先は <dir>/slide-clarity-review/。--history-root が無ければ <dir> はこのリポジトリの .claude/review-history/。
+標準出力: record の JSON。終了コード: 0=PASS / 1=FAIL / 3=reviewer の出力が不正（再出力を依頼する）/ 2=読込エラー・引数の誤り・保存の拒否か失敗。
 """
 import argparse
 import glob
 import hashlib
 import json
 import os
-import re
-import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHARED = os.path.join(HERE, "..", "..", "_shared", "scripts")
@@ -40,6 +38,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, SHARED)
 import gate  # noqa: E402
 import slide_checks as sc  # noqa: E402
+from append_review_record import save_record, unique_keys  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
@@ -59,85 +58,17 @@ def file_sha256(path):
         return None
 
 
-# ---- record の検査と保存（--history-root のとき。_shared/scripts/append_review_record.py の validate() と同じ項目）
-def record_errors(record):
-    errors = []
-    for key in ("schema", "skill", "reviewed_at", "target", "verdict", "summary"):
-        if key not in record or record[key] in (None, ""):
-            errors.append("missing required field: %s" % key)
-    if record.get("schema") not in (None, "review-record/v1"):
-        errors.append("schema must be 'review-record/v1'")
-    for key in ("skill", "verdict", "summary"):
-        if record.get(key) is not None and not isinstance(record[key], str):
-            errors.append("%s must be a string" % key)
-    target = record.get("target")
-    if target is not None:
-        if not isinstance(target, dict):
-            errors.append("target must be an object")
-        else:
-            if not target.get("description"):
-                errors.append("target.description is required and must be non-empty")
-            if not isinstance(target.get("description"), (str, type(None))):
-                errors.append("target.description must be a string")
-            if target.get("path_or_url") is not None and not isinstance(target["path_or_url"], str):
-                errors.append("target.path_or_url must be a string or null")
-    if record.get("reviewed_at") is not None:
-        try:
-            datetime.fromisoformat(str(record["reviewed_at"]).replace("Z", "+00:00"))
-        except ValueError:
-            errors.append("reviewed_at must be ISO8601")
-    score = record.get("score")
-    if score is not None and (isinstance(score, bool) or not isinstance(score, (int, float))):
-        errors.append("score must be a number or null")
-    for field in ("sources_cited", "prior_records_referenced"):
-        if field in record:
-            if not isinstance(record[field], list):
-                errors.append("%s must be an array if present" % field)
-            else:
-                errors += ["%s[%d] must be a string" % (field, i) for i, v in enumerate(record[field]) if not isinstance(v, str)]
-    if "criteria" in record:
-        if not isinstance(record["criteria"], list):
-            errors.append("criteria must be an array if present")
-        else:
-            for i, c in enumerate(record["criteria"]):
-                if not isinstance(c, dict):
-                    errors.append("criteria[%d] must be an object" % i)
-                    continue
-                if not c.get("id"):
-                    errors.append("criteria[%d].id is required" % i)
-                if not isinstance(c.get("id"), (str, type(None))):
-                    errors.append("criteria[%d].id must be a string" % i)
-                if c.get("result") in (None, ""):
-                    errors.append("criteria[%d].result is required" % i)
-                urls = c.get("source_urls")
-                if urls is not None and (not isinstance(urls, list) or not all(isinstance(u, str) for u in urls)):
-                    errors.append("criteria[%d].source_urls must be an array of strings" % i)
-    return errors
-
-
-def slugify(text, max_len=60):
-    slug = re.sub(r"[^a-zA-Z0-9\-]+", "-", text.strip()).strip("-").lower()
-    slug = re.sub(r"-{2,}", "-", slug)
-    return (slug or "untitled")[:max_len]
-
-
-def save_record(record, history_root):
-    """--history-root のときの保存。不正なら保存せず None と理由を返す。"""
-    errors = record_errors(record)
-    if errors:
-        return None, errors
-    rec = dict(record)
-    for key, default in (("schema", "review-record/v1"), ("criteria", []), ("sources_cited", []),
-                         ("prior_records_referenced", []), ("score", None)):
-        rec.setdefault(key, default)
-    out_dir = os.path.join(history_root, rec["skill"])
-    os.makedirs(out_dir, exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    slug = slugify(rec["target"].get("description") or rec["target"].get("path_or_url") or "target")
-    path = os.path.join(out_dir, "%s__%s.json" % (ts, slug))
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False, indent=2) + "\n")
-    return path, []
+def parse_review(text):
+    """reviewer.json は点検員（AI）の出力。gate の検査に渡せない形は ValueError か RecursionError。"""
+    review = json.loads(text, object_pairs_hook=unique_keys)
+    if not isinstance(review, dict):
+        raise ValueError("must be an object")
+    for field, key in (("axes", "id"), ("llm_results", "practice_id")):
+        items = review.get(field, [])
+        if not isinstance(items, list) or not all(isinstance(x, dict) and isinstance(x.get(key), str) for x in items):
+            raise ValueError("%s must be an array of objects with a string %s" % (field, key))
+    json.dumps(review, ensure_ascii=False).encode("utf-8")  # UTF-8 にできない字は、記録を出す前に断る
+    return review
 
 
 # ---- 最終版の確認
@@ -147,20 +78,31 @@ def verify_latest(deck, history_root):
         print("ERROR: cannot read %s" % deck, file=sys.stderr)
         return 2
     folder = os.path.join(history_root or DEFAULT_HISTORY, SKILL)
-    matched = []
+    matched, unreadable = [], []
     for path in sorted(glob.glob(os.path.join(folder, "*.json"))):
         try:
             rec = sc.load_json(path)
+            if not isinstance(rec, dict) or not isinstance(rec.get("target"), dict):
+                raise ValueError("not a review record")
         except (OSError, ValueError):
+            unreadable.append(path)
             continue
-        if (rec.get("target") or {}).get("sha256") == digest:
-            matched.append((rec.get("reviewed_at") or "", path, rec.get("verdict")))
+        if rec["target"].get("sha256") == digest:
+            verdict = str(rec.get("verdict"))
+            if verdict == "PASS" and rec.get("blocking_findings"):
+                verdict = "PASS with blocking_findings"
+            matched.append((str(rec.get("reviewed_at")), path, verdict))
     passed = [m for m in matched if m[2] == "PASS"]
-    if passed:
+    if unreadable:
+        print("cannot read these records, so FAIL records may be hidden: %s" % ", ".join(unreadable), file=sys.stderr)
+    elif matched and len(passed) == len(matched):
         print("PASS record found: %s" % max(passed)[1])
         return 0
-    if matched:
-        print("no PASS record for this version (only %s): %s" % (", ".join(sorted({m[2] or "?" for m in matched})), digest),
+    elif passed:
+        print("this version has records that are not PASS: %s" % ", ".join("%s (%s)" % (m[1], m[2]) for m in matched if m not in passed),
+              file=sys.stderr)
+    elif matched:
+        print("no PASS record for this version (only %s): %s" % (", ".join(sorted({m[2] for m in matched})), digest),
               file=sys.stderr)
     else:
         print("no record for this version (sha256 %s) in %s. Treat it as not reviewed." % (digest, folder), file=sys.stderr)
@@ -194,13 +136,19 @@ def main(argv=None):
     score_mode = args.score_mode or "min"
     try:
         auto = sc.load_json(args.auto)
-        review = sc.load_json(args.review)
+        with open(args.review, encoding="utf-8") as f:
+            review_text = f.read()
         doc = sc.load_json(args.practices)
         clarity = sc.load_json(args.clarity)
         totals = sc.deck_fact_totals(sc.load_json(args.facts)) if args.facts else None
     except (OSError, ValueError) as e:
         print("ERROR: %s" % e, file=sys.stderr)
         return 2
+    try:
+        review = parse_review(review_text)
+    except (ValueError, RecursionError) as e:
+        print("reviewer 出力が不正です。再出力を依頼してください: %s" % e, file=sys.stderr)
+        return 3
 
     practices = {p["id"]: p for p in doc["practices"]}
     referenced = {pid for a in clarity["axes"] for pid in a.get("practice_ids", [])}
@@ -264,22 +212,17 @@ def main(argv=None):
     record["summary"] += " 話の流れの指摘 %d 件" % len(story)
     print(json.dumps(record, ensure_ascii=False, indent=2))
     if args.write:
-        if args.history_root:
-            path, rec_errors = save_record(record, args.history_root)
-            if path is None:
-                print("REJECTED: review-record/v1 validation failed:", file=sys.stderr)
-                for e in rec_errors:
-                    print("  - " + e, file=sys.stderr)
-                return 2
-            print("saved: " + path, file=sys.stderr)
-        else:
-            p = subprocess.run([sys.executable, os.path.join(SHARED, "append_review_record.py"), "-"],
-                               input=json.dumps(record, ensure_ascii=False), capture_output=True, text=True,
-                               encoding="utf-8")
-            sys.stderr.write(p.stderr)
-            if p.returncode != 0:
-                return 2
-            print("saved: " + p.stdout.strip(), file=sys.stderr)
+        try:
+            path, rec_errors = save_record(record, args.history_root or DEFAULT_HISTORY)
+        except (OSError, ValueError) as e:
+            print("ERROR: not saved: %s" % e, file=sys.stderr)
+            return 2
+        if path is None:
+            print("REJECTED: review-record/v1 validation failed:", file=sys.stderr)
+            for e in rec_errors:
+                print("  - " + e, file=sys.stderr)
+            return 2
+        print("saved: %s" % path, file=sys.stderr)
     return 0 if result["verdict"] == "PASS" else 1
 
 

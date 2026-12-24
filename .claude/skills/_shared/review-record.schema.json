@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "review-record/v1",
   "title": "Review Record v1",
-  "description": "調査・リサーチ系レビュー結果（観点別合否・出典URL・要約）を永続化するための共有スキーマ。harness-compliance-audit の review-result/v1（原則ID・blocker/major/minor判定用）とは別目的・別スキーマ。保存先は append_review_record.py 経由で .claude/review-history/<skill>/ 配下。",
+  "description": "欄の名前と verdict の語の正本。append_review_record.py はここに無い欄のある記録を保存しない。verdict と blocking_findings の食い違いと、skill ごとの決まり（段階を書く skill・その skill だけの欄）も同 script が確かめるので、skill を足す時は script の定数も直す。読む側は確かめないので、blocking_findings の無い前の形の記録も読める。調査・リサーチ系レビュー結果（観点別合否・出典URL・要約）を永続化するための共有スキーマ。harness-compliance-audit の review-result/v1（原則ID・blocker/major/minor判定用）とは別目的・別スキーマ。保存先は append_review_record.py 経由で .claude/review-history/<skill>/ 配下。",
   "type": "object",
   "required": ["schema", "skill", "reviewed_at", "target", "verdict", "summary"],
   "properties": {
@@ -20,12 +20,19 @@
       "required": ["description"],
       "properties": {
         "description": { "type": "string", "description": "レビュー対象の説明（タイトル等）" },
-        "path_or_url": { "type": ["string", "null"], "description": "対象ファイルの絶対パス、または対象URL（無ければ null）" }
+        "path_or_url": { "type": ["string", "null"], "description": "対象ファイルの絶対パス、または対象URL（無ければ null）" },
+        "sha256": { "type": ["string", "null"], "description": "slide-clarity-review だけが書く。点検した .pptx のハッシュ" }
       }
     },
     "verdict": {
       "type": "string",
-      "description": "そのskillが採用するverdict scale上の判定（例: S/A/B/C/D、PASS/FAIL、GO/HOLD/REJECT等）。scale自体は各skillのSoT（review-rubrics.yaml等）に従う"
+      "enum": ["PASS", "FAIL", "S", "A", "B", "C", "D"],
+      "description": "PASS / FAIL は合否。S〜D は合否でない段階（review-rubrics.yaml の rank5_100）で、research-deliverable-review だけが書く"
+    },
+    "blocking_findings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "合格を止めた理由の一覧。verdict が PASS / FAIL の時は必須で、合否はこの件数だけで決まる（0 件 = PASS、1 件以上 = FAIL）。何が合格を止めるかは各 skill の合否の決まりに従い、合格を止める物は全部ここに写す。S〜D では書かない。限界: 写し忘れは、criteria[].result が fail の PASS を止める形でだけ見つける（得点で書く slide-clarity-review は script が組み立てるので写し忘れない）"
     },
     "score": {
       "type": ["number", "null"],
@@ -33,14 +40,14 @@
     },
     "criteria": {
       "type": "array",
-      "description": "観点別の結果。観点が無い/該当しないレビューでは空配列を許容する（該当しない場合にrequiredにしない — 捏造誘発防止）",
+      "description": "観点別の結果。PASS/FAIL を書く skill の記録では 1 件以上で、同じ id を 2 回書かない（無い・空・重複は保存されない）。S/A/B/C/D の skill（research-deliverable-review）は、該当データが無い時に空配列でよい（捏造誘発防止）",
       "items": {
         "type": "object",
         "required": ["id", "result"],
         "properties": {
           "id": { "type": "string" },
           "name": { "type": ["string", "null"] },
-          "result": { "type": "string", "description": "例: pass/fail、または得点(文字列化して記録してもよい)" },
+          "result": { "type": "string", "description": "書ける語は skill ごとに決まる: source-verification-scan・staged-investigation-workflow は pass / fail、mcp-server-review は PASS / FAIL / N/A、slide-clarity-review は「18/20」の形、research-deliverable-review は得点の文字列（合否が無いので検査しない）。verdict が PASS の時、fail の観点は残せない（mcp-server-review は、直さない理由を summary に書いた物だけ残せる）" },
           "summary": { "type": ["string", "null"] },
           "source_urls": {
             "type": "array",
@@ -59,6 +66,12 @@
       "type": "string",
       "description": "レビュー結果の要約（1〜数文）"
     },
+    "not_applicable": { "type": "array", "description": "slide-clarity-review だけが書く。対象外にした practice と理由" },
+    "score_mode": { "type": "string", "description": "slide-clarity-review だけが書く。軸の点数の決め方" },
+    "reviewer_axis_scores": { "type": "object", "description": "slide-clarity-review だけが書く。点検員が付けた軸の点数" },
+    "derived_axis_scores": { "type": "object", "description": "slide-clarity-review だけが書く。practice の合否から導いた軸の点数" },
+    "axis_basis": { "type": "object", "description": "slide-clarity-review だけが書く。軸ごとの減点の内訳" },
+    "story_findings": { "type": "array", "description": "slide-clarity-review だけが書く。話の流れの指摘（合否に使わない）" },
     "prior_records_referenced": {
       "type": "array",
       "items": { "type": "string" },

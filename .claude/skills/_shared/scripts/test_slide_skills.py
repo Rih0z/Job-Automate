@@ -1386,6 +1386,130 @@ class RecordHashAndHistory(unittest.TestCase):
         self.assertEqual(p.returncode, 1, p.stderr)
         self.assertIn("REJECTED", p.stderr)
 
+    # ---- 合否と理由の食い違い（CR-213）
+    LLM_MUST_FAIL = [{"practice_id": "fx-llm-must", "passed": False}, {"practice_id": "fx-llm-should", "passed": True}]
+
+    def put(self, name, **changes):
+        """同じ版の記録を、道具を通さずに置き場へ置く。"""
+        with open(self.deck, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        rec = {"schema": "review-record/v1", "skill": "slide-clarity-review", "reviewed_at": "2026-11-06T10:00:00+09:00",
+               "target": {"description": "d", "sha256": digest}, "verdict": "PASS", "summary": "s"}
+        rec.update(changes)
+        os.makedirs(os.path.join(self.history, "slide-clarity-review"), exist_ok=True)
+        return write_json(os.path.join(self.history, "slide-clarity-review"), name, rec)
+
+    def verify(self):
+        return run(FINALIZE, "--verify-latest", self.deck, "--history-root", self.history)
+
+    def test_verify_rejects_a_version_with_both_pass_and_fail(self):
+        for first, second in ((llm_ok(), self.LLM_MUST_FAIL), (self.LLM_MUST_FAIL, llm_ok())):
+            with self.subTest(first_passes=first[0]["passed"]):
+                self.history = tempfile.mkdtemp(dir=self.d)
+                self.finalize(self.deck, first, "--write", "--history-root", self.history)
+                self.finalize(self.deck, second, "--write", "--history-root", self.history)
+                self.assertEqual(len(self.saved()), 2)
+                code, out = self.verify()
+                self.assertEqual(code, 1, out)
+                self.assertIn("FAIL", out)
+
+    def test_verify_rejects_and_names_records_it_cannot_read(self):
+        for name, text in (("broken.json", "{"), ("array.json", "[]"), ("text-target.json", '{"target": "x"}')):
+            with self.subTest(name):
+                self.history = tempfile.mkdtemp(dir=self.d)
+                self.put("a.json")
+                with open(os.path.join(self.history, "slide-clarity-review", name), "w", encoding="utf-8") as f:
+                    f.write(text)
+                code, out = self.verify()
+                self.assertEqual(code, 1, out)
+                self.assertIn(name, out)
+                self.assertNotIn("Traceback", out)
+
+    def test_verify_still_accepts_an_old_form_pass(self):
+        self.put("a.json")
+        code, out = self.verify()
+        self.assertEqual(code, 0, out)
+
+    def test_verify_does_not_count_a_pass_with_blocking_findings(self):
+        self.put("a.json", blocking_findings=["must violation: x"])
+        code, out = self.verify()
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("Traceback", out)
+        self.assertIn("no PASS record", out)
+
+    def test_record_carries_the_gate_reasons_as_blocking_findings(self):
+        low = [dict(a, score=10) for a in axes_of(90)]
+        for llm, axes, expected in ((llm_ok(), None, []), (self.LLM_MUST_FAIL, None, ["llm must not passed: fx-llm-must"]),
+                                    (llm_ok(), low, ["score 50 < 80 (rank D)"])):
+            with self.subTest(expected=expected):
+                self.history = tempfile.mkdtemp(dir=self.d)
+                rv = write_json(self.d, "r2.json", {"axes": axes or axes_of(90), "llm_results": llm, "fixes": [], "story_findings": []})
+                code, out = run(FINALIZE, "--deck", self.deck, "--auto", self.auto, "--review", rv, "--practices", self.practices,
+                                "--clarity", self.clarity, "--score-mode", "reviewer", "--write", "--history-root", self.history)
+                self.assertEqual(code, 1 if expected else 0, out)
+                self.assertIn("saved: ", out)
+                (name,) = self.saved()
+                path = os.path.join(self.history, "slide-clarity-review", name)
+                with open(path, encoding="utf-8") as f:
+                    self.assertEqual(json.load(f).get("blocking_findings"), expected)
+
+    def test_malformed_reviewer_output_is_3_and_saves_nothing(self):
+        good = {"axes": axes_of(90), "llm_results": llm_ok(), "fixes": [], "story_findings": []}
+        story = [{"slide": 1, "kind": "tangent", "problem": "\ud800", "fix": "f"}]
+        bad_id = [dict(axes_of(90)[0], id=["x"])] + axes_of(90)[1:]
+        bad_pid = [dict(llm_ok()[0], practice_id=["x"])] + llm_ok()[1:]
+        cases = {
+            "same key twice": json.dumps(good).replace('"passed": true', '"passed": false, "passed": true', 1),
+            "not json": "{", "too deep": "[" * 100000 + "]" * 100000, "array": "[]",
+            "axes is text": json.dumps(dict(good, axes="x")), "llm_results item is text": json.dumps(dict(good, llm_results=["x"])),
+            "axis id is a list": json.dumps(dict(good, axes=bad_id)), "practice_id is a list": json.dumps(dict(good, llm_results=bad_pid)),
+            "not encodable": json.dumps(dict(good, story_findings=story)),
+        }
+        self.assertIn('"passed": false, "passed": true', cases["same key twice"])
+        for name, text in cases.items():
+            with self.subTest(name):
+                code, out = self.finalize_text(text.encode("utf-8"))
+                self.assertEqual(code, 3, out[-300:])
+                self.assertNotIn("Traceback", out)
+                self.assertEqual(self.saved(), [])
+
+    def test_unreadable_reviewer_file_is_still_2(self):
+        for name, data in (("not utf-8", b'{"x": "\xff"}'), ("missing", None)):
+            with self.subTest(name):
+                code, out = self.finalize_text(data)
+                self.assertEqual(code, 2, out)
+                self.assertEqual(self.saved(), [])
+
+    def finalize_text(self, data):
+        path = os.path.join(self.d, "raw.json")
+        if data is None:
+            path = os.path.join(self.d, "missing.json")
+        else:
+            with open(path, "wb") as f:
+                f.write(data)
+        return run(FINALIZE, "--deck", self.deck, "--auto", self.auto, "--review", path, "--practices", self.practices,
+                   "--clarity", self.clarity, "--write", "--history-root", self.history)
+
+    def test_save_failure_is_2_even_for_a_passing_deck(self):
+        blocked = write_json(self.d, "file.json", {})
+        code, out = self.finalize(self.deck, llm_ok(), "--write", "--history-root", blocked)
+        self.assertEqual(code, 2, out)
+        self.assertNotIn("Traceback", out)
+
+    def test_git_ignores_slide_records_but_not_skill_review_records(self):
+        repo = os.path.dirname(os.path.dirname(SKILLS))
+        try:
+            inside = subprocess.run(["git", "-C", repo, "rev-parse", "--is-inside-work-tree"], capture_output=True).returncode == 0
+        except OSError:
+            inside = False
+        if not inside:
+            self.skipTest("git の作業ツリーでない")
+
+        def ignored(path):
+            return subprocess.run(["git", "-C", repo, "check-ignore", "-q", "--no-index", path]).returncode == 0
+        self.assertTrue(ignored(".claude/review-history/slide-clarity-review/x.json"))
+        self.assertFalse(ignored(".claude/review-history/skill-review/slide-clarity-review/x.json"))
+
 
 class DeckSpecV2(unittest.TestCase):
     def setUp(self):

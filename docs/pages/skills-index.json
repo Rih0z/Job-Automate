@@ -420,7 +420,7 @@
         },
         {
           "type": "p",
-          "html": "<code>research-deliverable-review</code>・<code>source-verification-scan</code>・<code>staged-investigation-workflow</code> は、始めに <code>.claude/skills/_shared/scripts/list_review_records.py</code> で、同じ対象の過去のレビューの記録を探す（<code>.claude/review-history/</code> の skill ごとのディレクトリの直下にある記録を、対象の説明かパスの一部で引き、新しい順に判定と要約を出す。無ければ <code>NO_PRIOR_RECORDS</code> と出す。探すだけで、記録は書かない。<code>review-skill</code> の採点の記録は、もう 1 段深い所にあるので出ない）。"
+          "html": "<code>research-deliverable-review</code>・<code>source-verification-scan</code>・<code>staged-investigation-workflow</code> は、始めに <code>.claude/skills/_shared/scripts/list_review_records.py</code> で、同じ対象の過去のレビューの記録を探す（<code>.claude/review-history/</code> の skill ごとのディレクトリの直下にある記録を、対象の説明かパスの一部で引き、新しい順に判定と要約を出す。無ければ <code>NO_PRIOR_RECORDS</code> と出す。読めない記録は飛ばし、そのパスを警告に出す。探すだけで、記録は書かない。<code>review-skill</code> の採点の記録は、もう 1 段深い所にあるので出ない）。"
         },
         {
           "type": "h3",

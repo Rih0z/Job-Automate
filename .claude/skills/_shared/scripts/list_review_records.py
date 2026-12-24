@@ -10,6 +10,8 @@
 
 出力(該当なしなら "NO_PRIOR_RECORDS" のみ、終了コード0):
   <path>\t<skill>\t<reviewed_at>\t<verdict>\t<score or ->\t<summaryの先頭80文字>
+読めない記録(壊れた JSON・UTF-8 でない・オブジェクトでない)は飛ばし、stderr に WARN とパスを出す。
+保存した時の検証はしない(前の形の記録もそのまま出す)。
 
 依存: Python標準ライブラリのみ。
 """
@@ -38,16 +40,22 @@ def iter_records(skill: Optional[str]):
             continue
         for f in sorted(d.glob("*.json")):
             try:
-                yield f, json.loads(f.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
+                record = json.loads(f.read_text(encoding="utf-8"))
+                if not isinstance(record, dict):
+                    raise ValueError("オブジェクトでない")
+            except (OSError, ValueError) as e:
+                print(f"WARN: 読めない記録を飛ばした: {f}: {e}", file=sys.stderr)
                 continue
+            yield f, record
 
 
 def matches(record: dict, target_query: str) -> bool:
     q = target_query.lower()
-    target = record.get("target") or {}
-    desc = (target.get("description") or "").lower()
-    path_or_url = (target.get("path_or_url") or "").lower()
+    target = record.get("target")
+    if not isinstance(target, dict):  # 別の種類の記録
+        return False
+    desc = str(target.get("description") or "").lower()
+    path_or_url = str(target.get("path_or_url") or "").lower()
     return q in desc or q in path_or_url
 
 
@@ -62,14 +70,14 @@ def main() -> int:
         if matches(record, args.target):
             hits.append((path, record))
 
-    hits.sort(key=lambda pr: pr[1].get("reviewed_at", ""), reverse=True)
+    hits.sort(key=lambda pr: str(pr[1].get("reviewed_at") or ""), reverse=True)
 
     if not hits:
         print("NO_PRIOR_RECORDS")
         return 0
 
     for path, record in hits:
-        summary = (record.get("summary") or "")[:80].replace("\n", " ")
+        summary = str(record.get("summary") or "")[:80].replace("\n", " ")
         score = record.get("score")
         score_str = str(score) if score is not None else "-"
         print(
