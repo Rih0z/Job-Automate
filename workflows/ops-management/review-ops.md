@@ -1,6 +1,6 @@
 # 運用スクリプト・サーバー設定 品質レビュープロンプト
 
-> **対象**: `ops/server/*.md` プロンプトで生成されたサーバー運用スクリプト・初期設定・自動化構成・標準化手順
+> **対象**: `workflows/ops-management/server/*.md` プロンプトで生成されたサーバー運用スクリプト・初期設定・自動化構成・標準化手順
 > **目的**: 「セキュリティ」「冪等性・再現性」「エラーハンドリング・ロバスト性」「運用性・保守性」「パフォーマンス・スケーラビリティ」の5軸でサーバー運用成果物を100点満点で評価する。
 
 ---
@@ -13,7 +13,7 @@
 |----------|----------|
 | **対象サーバーの環境は何か？** | OS（ディストリビューション・バージョン）、クラウド/オンプレミス、レンタルサーバー等 |
 | **このスクリプト・設定の目的は何か？** | 初期構築・自動化・監視・デプロイ・バックアップ等の目的を1〜2文で言語化できるか |
-| **どの `ops/server/*.md` プロンプトを使って生成したか？** | `init.md`（初期設定）/ `automation.md`（自動化）/ `windows-standard.md`（Windows標準化）等 |
+| **どの `workflows/ops-management/server/*.md` プロンプトを使って生成したか？** | `init.md`（初期設定）/ `automation.md`（自動化）/ `windows-standard.md`（Windows標準化）等 |
 | **本番環境に適用予定か？** | テスト環境のみ / ステージング / 本番環境のいずれか |
 | **既存の運用ルール・制約はあるか？** | 社内セキュリティポリシー、ネットワーク制約、利用禁止ツール等 |
 
@@ -329,6 +329,6 @@
 
 ## 参照ドキュメント
 
-- サーバー初期設定プロンプト: `ops/server/init.md`
-- サーバー自動化プロンプト: `ops/server/automation.md`
-- Windows標準化プロンプト: `ops/server/windows-standard.md`
+- サーバー初期設定プロンプト: `workflows/ops-management/server/init.md`
+- サーバー自動化プロンプト: `workflows/ops-management/server/automation.md`
+- Windows標準化プロンプト: `workflows/ops-management/server/windows-standard.md`

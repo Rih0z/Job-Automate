@@ -442,7 +442,7 @@ class CliBase(unittest.TestCase):
             env.update(env_extra)
         self.last_env = env
         return subprocess.run([sys.executable, SCRIPT] + list(args), cwd=self.cwd, env=env,
-                              capture_output=True, text=True, timeout=timeout)
+                              capture_output=True, encoding="utf-8", timeout=timeout)
 
     def fake(self, name, body):
         p = os.path.join(self.bin, name)
@@ -796,7 +796,7 @@ class TestRenderFakeTools(CliBase):
         self.run_cli("--check", "--config", self.cfg)  # 環境（self.last_env）を作る
         env = dict(self.last_env, SOFFICE=self.fake_soffice(), PDFTOPPM=self.fake_pdftoppm())
         r = subprocess.run([sys.executable, "-c", code, SCRIPT, "--config", self.cfg, "--out-dir", self.out],
-                           cwd=self.cwd, env=env, capture_output=True, text=True, timeout=120)
+                           cwd=self.cwd, env=env, capture_output=True, encoding="utf-8", timeout=120)
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
         self.assertIn("python-pptx", r.stdout + r.stderr)
         self.assertEqual(os.listdir(self.out), [])

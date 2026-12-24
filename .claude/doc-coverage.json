@@ -146,7 +146,7 @@
     ".claude/skills/slide-clarity-review/scripts/gate.py": {"status": "pending", "docs": ["docs/pages/slide-creation-kit.json"], "issue": "CR-187"},
     ".claude/skills/slide-clarity-review/scripts/render_deck.py": {"status": "reflected", "docs": ["docs/pages/slide-creation-kit.json#s5"]},
     ".claude/skills/slide-composition-planner/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2", "docs/pages/slide-creation-kit.json#s3"]},
-    ".claude/skills/slide-japanese-review/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2", "docs/pages/slide-creation-kit.json#s3"]},
+    ".claude/skills/slide-japanese-review/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2", "docs/pages/slide-creation-kit.json#s3"], "verified": [{"date": "2026-12-24", "commit_scope": ".claude/skills/slide-japanese-review/SKILL.md", "why": "変えたのは機械検査の語の一覧の 2 語で、先頭の「〜」「〜する」を外したことだけ（CR-69）。2 つの page は点検の役割と流れを書いていて、語の一覧には触れていないので変わらない"}]},
     ".claude/skills/slide-japanese-review/scripts/check_ja_slide.py": {"status": "agent-doc", "docs": [".claude/skills/slide-japanese-review/SKILL.md"], "reason": "slide-japanese-review の手順から呼ぶ検査の script で、skill の働きは slide-creation-kit に載る"},
     ".claude/skills/slides-pro/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/sns-square-slides/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2", "docs/pages/slide-creation-kit.json#s3"]},

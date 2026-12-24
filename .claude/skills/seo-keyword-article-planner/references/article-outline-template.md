@@ -53,14 +53,14 @@ H1: メインタイトル
 
 ## F. 技術的SEO要素
 
-- **構造化データ**（FAQ・HowTo・Review等）
+- **構造化データ**（Article・Breadcrumb など。Google 検索が対応している種類を https://developers.google.com/search/docs/appearance/structured-data/search-gallery で確かめ、一覧に無い種類を検索結果での表示の効果を理由に勧めない。確かめられなければ「未確認」と書く）
 - **内部リンク戦略**
 - **画像最適化**（alt属性・ファイル名）
 - **ページ表示速度対策**
 
 ## 実装ガイドライン（執筆時の注意点）
 
-1. **E-A-T強化要素**
+1. **E-E-A-T強化要素**
    - 専門性を示すデータ・根拠の提示方法
    - 実体験・口コミの効果的な織り込み
    - 権威性を高める外部リンク戦略
