@@ -43,7 +43,7 @@ source は 2 種類:
 
 書く命令（request・note・merge）は、設定のファイルに OS のロック（Windows は msvcrt.locking、ほかは fcntl.flock）を掛けてから読み、
 書き終えてから外す。ほかの session が持っている間は 20 秒まで待ち、取れなければ何も変えずに exit 2。途中で落ちた process の
-ロックは OS が外す。限界: ロックを取らない書き手（手での編集・ほかの道具）とは排他にならない。
+ロックは OS が外す。限界: ロックを取らない書き手（手での編集など）とは排他にならない。
 
 終了コード: 0 正常 / 1 check-new で欠けがある / 2 引数・設定・対象が不正（何も変えない。例外は merge の「統合済みだが統合元が残った」）
 """
@@ -654,20 +654,26 @@ def _unlock(fd):
 
 
 @contextlib.contextmanager
-def _write_lock(given):
-    """設定のファイルに OS のロックを掛ける。設定は必ずあるので、ロック用のファイルを増やさず、消し忘れも起きない。"""
+def write_lock(given):
+    """設定のファイルに OS のロックを掛ける。設定は必ずあるので、ロック用のファイルを増やさず、消し忘れも起きない。
+
+    台帳を書くほかの道具も、読む前から書き終わるまでこれを使う（このリポジトリでは _shared/scripts/file_issue.py）。"""
     path = _find_config(given)
+    _register_path(str(path.parent.parent), "<repo>")
     try:
         fd = os.open(path, os.O_RDONLY)
     except OSError as ex:
-        raise CliError(2, f"設定を読めない: {path}（{ex}）")
+        raise CliError(2, f"設定を読めない: {path}（{ex.strerror}）")
     try:
         end = time.monotonic() + LOCK_WAIT
-        while not _try_lock(fd):
-            if time.monotonic() >= end:
-                raise CliError(2, f"ほかの session が書いているので、{LOCK_WAIT:g} 秒待ってやめた（ロック: {path}）。"
-                                  "何も変えていない。少し待って打ち直す")
-            time.sleep(RETRY_WAIT)
+        try:
+            while not _try_lock(fd):
+                if time.monotonic() >= end:
+                    raise CliError(2, f"ほかの session が書いているので、{LOCK_WAIT:g} 秒待ってやめた。"
+                                      "何も変えていない。少し待って打ち直す")
+                time.sleep(RETRY_WAIT)
+        except OSError as ex:  # ロックの使えないファイルシステムなど
+            raise CliError(2, f"設定のファイルにロックを掛けられない（{ex}）。何も変えていない")
         try:
             yield
         finally:
@@ -1391,17 +1397,18 @@ def build_parser():
     r.add_argument("--limit", type=int, default=8,
                    help="出す候補の数（既定 8: 起票の前に人が目で見比べられる数）")
     r.add_argument("--include-closed", action="store_true")
-    r.add_argument("--deadline", type=float, default=DEFAULT_DEADLINE)
+    r.add_argument("--deadline", type=float, default=DEFAULT_DEADLINE,
+                   help="探すのをやめて途中までの結果を出す秒（既定 10: commit 前の hook の 1 検査 20 秒より短くする）")
     r.add_argument("--config")
     q = sub.add_parser("request")
     q.add_argument("issue")
     q.add_argument("--text", required=True)
-    q.add_argument("--now")
+    q.add_argument("--now", help="要望を受けた日時（ISO 8601。既定は今）")
     q.add_argument("--config")
     n = sub.add_parser("note")
     n.add_argument("issue")
     n.add_argument("--text", required=True)
-    n.add_argument("--now")
+    n.add_argument("--now", help="記録の日付（YYYY-MM-DD。既定は今日）")
     n.add_argument("--config")
     m = sub.add_parser("merge")
     m.add_argument("src")
@@ -1438,7 +1445,7 @@ def _main(argv):
           "check-new": cmd_check_new, "triage": cmd_triage}[a.cmd]
     try:
         if a.cmd in ("request", "note", "merge"):
-            with _write_lock(a.config):
+            with write_lock(a.config):
                 return fn(a)
         return fn(a)
     except CliError as e:

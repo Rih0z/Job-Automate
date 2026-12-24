@@ -1752,6 +1752,7 @@ class TestNoteAndLock(Base):
         rc, out, err = self.call("note", "CR-1", "--text", "x")
         self.assertEqual(rc, 2)
         self.assertIn("設定を読めない", err)
+        self.assertNotIn(self.root.name, err)  # 絶対パスは出さない
 
     def test_RQ1_repeated_request_does_not_reformat_the_ledger(self):
         f = self.put("data/findings.json", json.dumps({"findings": [

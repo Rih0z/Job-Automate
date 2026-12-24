@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.15.0
+  version: 1.15.1
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -120,7 +120,7 @@ JSON の課題（finding）を足す・要望か記録を足す時は、台帳�
 | 進み具合・記録（`note`） | `IT note <id> --text "<記録>"`（日付は自動で付く） |
 
 - `request`・`note`・`merge` は、ほかの session の書き込みが終わるのを待ってから読むので、同じ作業ツリーで同時に打っても両方の追記が残る。別の worktree の台帳は別のファイルなので、git の merge で合わせる。
-- 命令の無い欄（`status`・`priority`・`reviewed` など）は、直前に読み直して、その欄だけを直す。手での編集と、このロックを取らない道具（`file_issue.py` も今は取らない）は、上の命令と排他にならない。
+- 命令の無い欄（`status`・`priority`・`reviewed` など）は、直前に読み直して、その欄だけを直す。手での編集は、上の命令と排他にならない。起票の道具を自作する時は、`issue_tracker.py` の `write_lock` を、読む前から書き終わるまで使う（このリポジトリの `file_issue.py` の `add` と `move` は使っている）。
 
 ## 起票の例
 
@@ -154,7 +154,7 @@ close 時の検証結果は、確かめた条件を 1 文で書く（例: 「修
 | `status` とディレクトリ名が食い違っている | ディレクトリ（実際の置き場）を正とし `status` を直す。どちらが正か判断できなければ変えずに利用者に聞く |
 | `issue_tracker.py` が exit 2 で止まった | 設定・引数・台帳の JSON が不正。何も変えていないので、メッセージの指す箇所を直して再実行する。merge の「統合済みだが統合元が残った」だけは扱いが違う（references/issue-tracker-config.md の終了コード） |
 | commit が「関連:」欄・合格の条件の欠けで止まった | 出た行の理由を読む。`IT related` で関連 issue を確かめ、新規の issue に相対パスの「関連:」欄（JSON なら `related` に `<パス>#<id>`）と合格の条件を書き、参照先のファイルも stage し直す |
-| 「ほかの session が書いている」で exit 2 | 何も書いていない。少し待って打ち直す（途中で落ちた process のロックは OS が外すので、消すファイルは無い） |
+| 「ほかの session が書いている」で exit 2（`file_issue.py` は 4） | 何も書いていない。少し待って打ち直す（途中で落ちた process のロックは OS が外すので、消すファイルは無い） |
 | triage の「前提が崩れた候補」に出た | すぐ終端にしない。実物を確かめて「棚卸し」の手順 2 の (i)〜(iii) のどれかにする。読み方次第なら利用者に聞く |
 | triage の「確認が古い」に「日付が読めない」が出た | `reviewed` か起票日を `YYYY-MM-DD` に直す |
 

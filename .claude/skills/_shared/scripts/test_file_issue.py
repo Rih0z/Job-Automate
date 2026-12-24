@@ -22,6 +22,8 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "file_issue.py"
+TRACKER = SCRIPT.parents[2] / "issue-lifecycle-tracking" / "scripts" / "issue_tracker.py"  # ロックはここの物を使う
+CONFIG = ".claude/issue-tracker.json"
 LEDGER = ".claude/skills/_shared/compliance-status.json"
 ROADMAP = "docs/pages/roadmap.json"
 TICKET = "issue/anthropic-02.md"
@@ -93,7 +95,9 @@ class Base(unittest.TestCase):
                           (TICKET, "# 票\r\n\r\n優先度 P1\r\n長期計画: `docs/pages/roadmap.json`（通し順位 4）\r\n本文\r\n"
                            .encode("utf-8")),
                           ("issue/anthropic-01.md", "# 終えた票\n長期計画: `docs/pages/roadmap.json`（完了。順位なし）\n"
-                           .encode("utf-8")), ("other.txt", b"x\n")):
+                           .encode("utf-8")), ("other.txt", b"x\n"), (CONFIG, dump(
+                              {"sources": [{"type": "json_findings", "path": LEDGER, "array": "findings", "id": "id",
+                                            "title": "finding", "status": "status", "closed_values": ["done"]}]}))):
             p = root / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(body)
@@ -120,8 +124,10 @@ class Base(unittest.TestCase):
     def copied_script(self, root):
         """子プロセスで動かす script。一時の場所 root の同じ位置へ写すので、誤った実装でも本物には届かない。"""
         dst = root / ".claude/skills/_shared/scripts/file_issue.py"
-        dst.parent.mkdir(parents=True)
-        shutil.copyfile(SCRIPT, dst)
+        tracker = dst.parents[2] / "issue-lifecycle-tracking" / "scripts" / TRACKER.name
+        for src, to in ((SCRIPT, dst), (TRACKER, tracker)):
+            to.parent.mkdir(parents=True)
+            shutil.copyfile(src, to)
         return dst
 
     def path(self, rel):
@@ -346,6 +352,52 @@ class AddTests(Base):
         git(self.root, "commit", "-q", "-am", "t")
         self.assert_refused(2, lambda: self.add(finding="終えた問題"), "もう一度同じ entry")
 
+    def test_F12c_a_number_used_only_in_the_history_is_not_reused(self):
+        used = dict(ledger(), findings=ledger()["findings"] + [cr(30, None, None, "done", "本文の CR-99 は数えない")])
+        with self.subTest(case="消した課題"):
+            self.put(LEDGER, dump(used))
+            self.put(LEDGER, dump(ledger()))
+            self.assertEqual(self.add(), 0, self.err)
+            self.assertEqual(self.data(LEDGER)["findings"][-1]["id"], "CR-31")
+        with self.subTest(case="別の branch"):
+            git(self.root, "checkout", "-q", "--", ".")
+            here = git(self.root, "branch", "--show-current").strip()
+            git(self.root, "checkout", "-q", "-b", "other")
+            used["findings"][-1]["id"] = "CR-40"
+            self.put(LEDGER, dump(used))
+            git(self.root, "checkout", "-q", here)
+            self.assertEqual(self.add(), 0, self.err)
+            self.assertEqual(self.data(LEDGER)["findings"][-1]["id"], "CR-41")
+        with self.subTest(case="合流の commit だけ"):
+            git(self.root, "checkout", "-q", "--", ".")
+            git(self.root, "checkout", "-q", "-b", "side")
+            git(self.root, "commit", "-q", "--allow-empty", "-m", "side")
+            git(self.root, "merge", "-q", "--no-commit", "--no-ff", "-s", "ours", "other")
+            used["findings"][-1]["id"] = "CR-60"
+            self.put(LEDGER, dump(used))
+            git(self.root, "checkout", "-q", here)
+            self.assertEqual(self.add(), 0, self.err)
+            self.assertEqual(self.data(LEDGER)["findings"][-1]["id"], "CR-61")
+
+    def test_F12e_an_unreadable_history_is_refused(self):
+        real = subprocess.run
+        for case, late in (("時間切れ", True), ("失敗", False)):
+            def run(cmd, *args, **kw):
+                if "log" not in cmd:
+                    return real(cmd, *args, **kw)
+                if late:
+                    raise subprocess.TimeoutExpired("git", 1)
+                return subprocess.CompletedProcess(cmd, 128, b"", b"fatal: x")
+            with self.subTest(case), mock.patch.object(self.mod.subprocess, "run", run):
+                self.assert_refused(4, self.add)
+                self.assertIn("履歴で使った番号を確かめられない", self.err)
+
+    def test_F12d_the_working_tree_wins_when_it_has_the_larger_number(self):
+        self.put(LEDGER, dump(dict(ledger(), findings=[cr(7, None, None, "done"), *ledger()["findings"]])))
+        self.put(LEDGER, dump(ledger()))
+        self.assertEqual(self.add(), 0, self.err)
+        self.assertEqual(self.data(LEDGER)["findings"][-1]["id"], "CR-10")
+
     def test_F12b_closed_values_match_the_issue_tracker_config(self):
         cfg = json.loads((SCRIPT.parents[4] / ".claude" / "issue-tracker.json").read_text(encoding="utf-8"))
         values = next(s["closed_values"] for s in cfg["sources"] if s["path"] == LEDGER)
@@ -395,6 +447,64 @@ class MoveTests(Base):
             self.assert_refused(2, lambda: self.run_main("move", target), target)
         for rank in ("0", "6"):
             self.assert_refused(2, lambda: self.run_main("move", "CR-2", "--rank", rank), rank)
+
+
+class LockTests(Base):
+    """CR-93: 書く時は、issue_tracker.py の書く命令と同じロックを、読む前から書き終わるまで持つ。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        spec = importlib.util.spec_from_file_location("issue_tracker_for_file_issue", TRACKER)
+        cls.tracker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.tracker)
+
+    def setUp(self):
+        super().setUp()
+        self.mod.issue_tracker = lambda: self.tracker
+
+    def test_L01_add_and_move_give_up_while_another_writer_holds_the_lock(self):
+        with self.tracker.write_lock(self.path(CONFIG)), mock.patch.object(self.tracker, "LOCK_WAIT", 0):
+            for call in (self.add, lambda: self.run_main("move", "CR-5")):
+                self.assert_refused(4, call)
+                self.assertIn("ほかの session が書いている", self.err)
+            self.assertEqual(self.add(None, "--dry-run"), 0, self.err)  # 書かない時は待たない
+        self.assertEqual(self.add(), 0, self.err)
+        with self.tracker.write_lock(self.path(CONFIG)):  # 終えたら放している
+            pass
+
+    def test_L02_add_reads_after_the_other_writer_finished(self):
+        held = self.tracker.write_lock(self.path(CONFIG))
+        held.__enter__()
+
+        def other_writer_finishes(_):
+            self.put(LEDGER, dump(dict(ledger(), findings=ledger()["findings"] + [cr(50, None, None, "done")])))
+            held.__exit__(None, None, None)
+        with mock.patch.object(self.tracker.time, "sleep", side_effect=other_writer_finishes) as waited:
+            self.assertEqual(self.add(), 0, self.err)
+        waited.assert_called_once()
+        self.assertEqual([f["id"] for f in self.data(LEDGER)["findings"]][-2:], ["CR-50", "CR-51"])
+
+    def test_L03_an_issue_added_while_a_note_is_being_written_is_not_lost(self):
+        real, codes = self.tracker._atomic_write, []
+
+        def add_in_between(path, data):  # note が台帳を読んだ後、書く直前に、別の session が起票する
+            with mock.patch.object(self.tracker, "LOCK_WAIT", 0):
+                codes.append(self.add())
+            real(path, data)
+        with mock.patch.object(self.tracker, "_atomic_write", add_in_between), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.tracker.main(["note", "CR-2", "--text", "記録", "--config", str(self.path(CONFIG))]), 0)
+        ids = [f["id"] for f in self.data(LEDGER)["findings"]]
+        self.assertEqual((codes, "CR-10" in ids), ([4], False), "起票が成功と出たのに、課題が消えた")
+        self.assertIn("記録", self.finding("CR-2")["note"])
+
+    def test_L04_a_missing_config_or_an_unsupported_lock_is_refused(self):
+        with mock.patch.object(self.tracker, "_try_lock", side_effect=OSError("使えない")):
+            self.assert_refused(4, self.add)
+            self.assertIn("ロックを掛けられない", self.err)
+        self.path(CONFIG).unlink()
+        self.assert_refused(4, lambda: self.run_main("move", "CR-5"))
+        self.assertIn("設定を読めない", self.err)
 
 
 class SafetyTests(Base):
@@ -589,6 +699,8 @@ class SafetyTests(Base):
     def test_F11d_missing_git_is_refused(self):
         with mock.patch.dict(os.environ, {"PATH": str(self.root)}):
             self.assert_refused(4, self.add)
+            self.assert_refused(4, lambda: self.run_main("move", "CR-5"))  # move は履歴を読まないので、別の所で止まる
+            self.assertIn("エラー: git で確かめられない", self.err)
             self.assertEqual(self.add(None, "--dry-run"), 0, self.err)
 
     def test_F11b_staged_changes_are_refused(self):
@@ -606,6 +718,8 @@ class SafetyTests(Base):
         self.addCleanup(lambda: os.environ.pop("GIT_CEILING_DIRECTORIES") if old is None
                         else os.environ.__setitem__("GIT_CEILING_DIRECTORIES", old))
         self.assert_refused(4, self.add)
+        self.assert_refused(4, lambda: self.run_main("move", "CR-5"))
+        self.assertIn("エラー: git で確かめられない", self.err)
         self.assertEqual(self.add(None, "--dry-run"), 0, self.err)
 
     def test_F15_works_without_utf8_environment(self):

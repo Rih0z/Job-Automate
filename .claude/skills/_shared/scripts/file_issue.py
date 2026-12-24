@@ -10,6 +10,10 @@
           issue/anthropic-*.md（通し順位の写し）。HTML は、出力に出る build_portal.py の命令で作り直す。
 順位の既定: 順位表の先頭から、利用者の依頼の課題（requests が空でない CR）が続く間の直後。
           add で requests が空の時は --rank が必須。move は既定の位置より上にあれば何も変えない。
+番号: 作業ツリーの台帳と、git の履歴（全部の branch。取得していない物は見えない）の台帳にある CR の番号の、大きい方の次。
+      消した課題の番号も使い回さない（CR-57）。履歴を読むのに 20 秒ほど掛かる。
+      限界: 別の作業ツリーで同時に起票した番号とは重なりうる（台帳の同じ所がぶつかるので、合流の時に分かる）。
+排他: add と move は、issue_tracker.py の request・note・merge と同じロックを、読む前から書き終わるまで持つ（CR-93）。
 
 entry.json のキー:
   必須 finding・content（順位表の「内容」）・owner（担当）: 空でない文字列
@@ -42,12 +46,14 @@ check は何も書かず、順位表・課題のタブ・順位の写しの形�
   限界: 形と一致だけを見る。欄に書いた「済んだこと・残り」が本当かは見ない。状態と日付が本当か、リンク先が課題の本文の名指しに合うかは見ない。
 
 add と move の終了コード: 0 正常 / 2 入力の誤り / 3 写しの食い違い・形の違い / 4 未 commit の変更・git で確かめられない・
-          読んだ後の変更 / 5 書き込みに失敗し、元に戻した / 6 元に戻せなかった
+          読んだ後の変更・ロックを取れない（ほかの session が
+          書いている・設定 .claude/issue-tracker.json が無いなど） / 5 書き込みに失敗し、元に戻した / 6 元に戻せなかった
 限界: 強制終了で書きかけが残った時は、次の実行が 3 で止まる。git diff で自分の分だけかを見てから git checkout で戻す。
 """
 import argparse
 import copy
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -80,6 +86,7 @@ PROGRESS_STATE_RE = re.compile(r"　状態: ([^　。]*)　日付: ([^　。]*)�
 TEXT_MAX = 60  # 出力に出す場所とセルの文の長さ
 LINE_MAX = 300  # 出力の 1 行に出す説明の長さ
 GIT_TIMEOUT = 10
+HISTORY_TIMEOUT = 120  # 履歴の全部の差分を読む。-m は、合流の時だけに書いた番号も見るため。今の履歴で 20 秒ほど
 COLUMNS = ["順位", "課題", "内容", "優先度", "工程", "担当", "状態", "正本の docs", "先にやる課題", "関係"]
 CELL_RE = re.compile(r"<code>(CR-[0-9]+)</code>|issue/(anthropic-[0-9]+)")
 TICKET_RE = re.compile(r"^(長期計画: `docs/pages/roadmap\.json`（通し順位 )([0-9]+)(）)", re.M)
@@ -98,6 +105,15 @@ class Refuse(Exception):
 
 def read_bytes(path):
     return Path(path).read_bytes()
+
+
+def issue_tracker():
+    """台帳のロックを、もう 1 つの書き手の issue_tracker.py と共有する。check は使わないので、要る時だけ読み込む。"""
+    path = Path(__file__).resolve().parents[2] / "issue-lifecycle-tracking" / "scripts" / "issue_tracker.py"
+    spec = importlib.util.spec_from_file_location("issue_tracker", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _replace(src, dst):
@@ -278,7 +294,19 @@ def place(rows, row, rank):
         r[0] = str(i)
 
 
-def plan_add(state, entry, rank, today):
+def last_number_in_history(root):
+    """git の履歴の台帳に現れた CR の番号の最大値。無ければ 0。"""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "log", "--all", "-p", "-m", "-U0", "--no-color", "--no-ext-diff",
+                            "--format=", "--", LEDGER], capture_output=True, timeout=HISTORY_TIMEOUT)
+    except (OSError, subprocess.SubprocessError) as x:
+        raise Refuse(4, f"git の履歴で使った番号を確かめられない: {x}")
+    if r.returncode != 0:
+        raise Refuse(4, "git の履歴で使った番号を確かめられない: " + r.stderr.decode("utf-8", "replace").strip())
+    return max((int(n) for n in re.findall(rb'^[+-]\s*"id": "CR-([0-9]+)"', r.stdout, re.M)), default=0)
+
+
+def plan_add(state, entry, rank, today, used):
     ledger, plan = copy.deepcopy(state["ledger"]), copy.deepcopy(state["plan"])
     rows = find_rows(plan)
     if rank is None:
@@ -288,6 +316,7 @@ def plan_add(state, entry, rank, today):
     check_rank(rank, len(rows) + 1)
     number = 1 + max((int(m.group(1)) for f in ledger["findings"]
                       if (m := re.fullmatch(r"CR-([0-9]+)", str(f.get("id"))))), default=0)
+    number = max(number, used + 1)
     name, active = f"CR-{number}", entry["state"] == "進行中"
     ledger["findings"].append({
         "id": name, "date": today, "finding": entry["finding"], "principles": [], "severity": entry["severity"],
@@ -747,9 +776,21 @@ def run_check(a):
 def run(a):
     root = Path(a.root or DEFAULT_ROOT).resolve()
     entry = load_entry(a.entry) if a.cmd == "add" else None
+    if a.dry_run:
+        return place_issue(a, root, entry, 0)
+    used = last_number_in_history(root) if entry else 0  # 時間が掛かるので、ロックを取る前に読む
+    tracker = issue_tracker()
+    try:
+        with tracker.write_lock(root / ".claude" / "issue-tracker.json"):
+            return place_issue(a, root, entry, used)
+    except tracker.CliError as x:
+        raise Refuse(4, str(x))
+
+
+def place_issue(a, root, entry, used):
     state = load_state(root)
     if entry:
-        name, rank, files = plan_add(state, entry, a.rank, datetime.date.today().isoformat())
+        name, rank, files = plan_add(state, entry, a.rank, datetime.date.today().isoformat(), used)
     else:
         name, rank, files = plan_move(state, a.issue, a.rank)
     if files and not a.dry_run:
@@ -760,7 +801,7 @@ def run(a):
         if same:
             raise Refuse(2, f"同じ finding の終えていない課題がある: {same[0]}")
     if a.dry_run:
-        print(f"{name}: 長期計画の {rank} 位（書いていない）")
+        print(f"{name}: 長期計画の {rank} 位（書いていない{'。番号は、書く時に git の履歴も見て決める' if entry else ''}）")
         return 0
     if not files:
         print(f"{name}: 長期計画の {rank} 位のまま（変更なし）")

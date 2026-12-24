@@ -84,7 +84,7 @@
     ".claude/skills/harness-setup-review/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2", "docs/pages/setup-guide.json#scope", "docs/pages/setup-guide.json#steps"], "verified": [{"date": "2026-12-24", "commit_scope": ".claude/skills/harness-setup-review/SKILL.md", "why": "変えたのは公式ソースの鮮度を共通の命令で見る指示、判定を確定しない時は verify を実行しないこと、版。命令と 4 つの答えは setup-guide の scope に書いた。steps と skills-index の行は、鮮度の見方を書いていない"}]},
     ".claude/skills/ibm-carbon-design-system/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
     ".claude/skills/investment-portfolio-analysis/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
-    ".claude/skills/issue-lifecycle-tracking/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
+    ".claude/skills/issue-lifecycle-tracking/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"], "verified": [{"date": "2026-12-24", "commit_scope": ".claude/skills/issue-lifecycle-tracking/SKILL.md", "why": "変えたのは、起票の道具も同じロックを使うという説明と終了コードの補足と版だけ（CR-93）。一覧の説明は、同時に足した要望や記録が消えないよう順番に書くことを既に書いていて、変わらない"}]},
     ".claude/skills/issue-lifecycle-tracking/scripts/issue_tracker.py": {"status": "pending", "docs": ["docs/pages/guide.json"], "issue": "CR-187"},
     ".claude/skills/it-proposal/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
     ".claude/skills/it-tech-news-research/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
