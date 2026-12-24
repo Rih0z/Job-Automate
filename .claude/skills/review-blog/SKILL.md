@@ -14,7 +14,7 @@ allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象記事ファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.7.2"
+  version: "1.7.3"
 ---
 
 # 汎用ブログ記事レビュープロンプト（エージェント分離実行）
@@ -171,6 +171,7 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.7.3: 絵文字を使えると決まっている掲載先で、ポリシーが「制限なし」と書かれていないだけで 0-gate の D になる誤りを直した。可否を確かめられない時は、前と同じく違反にする。
 - 1.7.2: 未完成の記事の書かれていない部分を N/A にせず採点する形に直した（分母から外れて判定が上がるのを防ぐ）。Dev.to の Frontmatter の欠落は、投稿できないと確かめた時だけ 0-gate にした。
 - 1.7.1: 絵文字検出を実行できない時の 0-gate の未判定を、出力の形（references/output-format.md 第2節）の選択肢に足した。
 - 1.7.0: 4-gate の未判定（Phase 4b 未実施）を出力の形（references/output-format.md 第2節）の選択肢に足し、その時の判定を暫定として扱う決まりを書いた。
