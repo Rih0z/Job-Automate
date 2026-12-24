@@ -8,6 +8,7 @@
 # 終了コード: FAIL が 1 件以上なら 1、それ以外 0。
 # check id と公式原則（anthropic-best-practices.json の principle id）の対応は reference/checks.json（SoT）。数値の閾値は公式 docs 由来のもののみ（skills 500 行・description 1536 文字・CLAUDE.md 200 行）。
 set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT" || exit 2
 FAILS=0; WARNS=0
@@ -37,34 +38,38 @@ TARGETS=()
 for f in "${FILES[@]}"; do is_harness "$f" && [ -f "$f" ] && TARGETS+=("$f"); done
 if [ ${#TARGETS[@]} -eq 0 ]; then echo "対象のハーネスファイル変更なし"; exit 0; fi
 
-# YYYY-MM-DD → 通日。形が違う日・実在しない日は 1 を返す（date -d は GNU だけなので、暦の計算で求める）
-daynum() {
-  case "$1" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) return 1;; esac
-  local y=$((10#${1%%-*})) m=${1#*-} d=$((10#${1##*-})) last=31 a
-  m=$((10#${m%-*}))
-  case "$m" in
-    4|6|9|11) last=30;;
-    2) last=28; if [ $((y%4)) -eq 0 ] && { [ $((y%100)) -ne 0 ] || [ $((y%400)) -eq 0 ]; }; then last=29; fi;;
-  esac
-  [ "$m" -ge 1 ] && [ "$m" -le 12 ] && [ "$d" -ge 1 ] && [ "$d" -le "$last" ] || return 1
-  a=$(( (14-m)/12 )); y=$((y+4800-a)); m=$((m+12*a-3))
-  echo $(( d + (153*m+2)/5 + 365*y + y/4 - y/100 + y/400 - 32045 ))
-}
+# python の解決（WindowsApps の実行エイリアス stub は起動がハングし得るので除外）。以下の python は全部 -I で起動し、監査の対象の module を読み込まない
+PY=""
+for c in python3 python py; do
+  cp_=$(command -v "$c" 2>/dev/null) || continue
+  case "$cp_" in */WindowsApps/*) continue;; esac
+  "$c" -I -c 'print(1)' >/dev/null 2>&1 && { PY="$c"; break; }
+done
 
 # ---- SoT（公式原則キャッシュ）の鮮度 ----
-SOT=""
-for c in .claude/skills/_shared/anthropic-best-practices.yaml .claude/skills/_shared/anthropic-best-practices.json; do [ -f "$c" ] && SOT="$c" && break; done
-if [ -z "$SOT" ]; then
-  emit BP01 FAIL "(repo)" "公式原則の構造化キャッシュ（.claude/skills/_shared/anthropic-best-practices.yaml|json）が無い"
+# 判定は _shared/scripts/anthropic_catalog.py の freshness（review-skill の gate と保存の script の期限の判定は、まだ別）。監査の対象でなくこの script の側の物を使い、
+# -I で対象のディレクトリの module を読み込まない。
+SOT=.claude/skills/_shared/anthropic-best-practices.json
+if [ ! -f "$SOT" ]; then
+  emit BP01 FAIL "(repo)" "公式原則の構造化キャッシュ（$SOT）が無い"
 else
-  fetched=$(grep -oE '"?fetched"?:? *"?[0-9]{4}-[0-9]{2}-[0-9]{2}' "$SOT" | head -1 | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}')
-  maxage=$(grep -oE '"?max_age_days"?:? *[0-9]+' "$SOT" | head -1 | grep -oE '[0-9]+$')
-  if [ -n "$maxage" ] && from=$(daynum "$fetched") && to=$(daynum "$(date +%Y-%m-%d)"); then
-    age=$((to-from))
-    if [ "$age" -gt "$maxage" ]; then emit BP02 WARN "$SOT" "fetched=$fetched は max_age_days=$maxage を超過（${age} 日）。refetch_when 手順を先に実行"; else emit BP02 PASS "$SOT" "fetched=$fetched（${age} 日）"; fi
-  else
-    emit BP02 WARN "$SOT" "fetched / max_age_days を読めない（手動で鮮度を確認）"
-  fi
+  bp02=$([ -n "$PY" ] && "$PY" -I -c 'import sys
+from datetime import date
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0, sys.argv[1])
+from anthropic_catalog import freshness, read_json
+found = freshness(read_json(Path(sys.argv[2])), date.fromisoformat(sys.argv[3]))
+again = ", ".join(row["id"] for row in found["sources"] if row["refetch"])
+again = "取り直す出典: %s。" % again if again else ""
+text = {
+    "fresh": "PASS\t期限内（{age_days} 日）。fetched={fetched}",
+    "expired": "WARN\tmax_age_days={max_age_days} を超過（{age_days} 日）。fetched={fetched}。{again}refetch_when 手順を先に実行",
+    "invalid": "WARN\t取得日・max_age_days・URL のどれかを読めないか、取得日が先の日付（手動で鮮度を確認）。{again}",
+}[found["status"]].format(again=again, **found)
+sys.stdout.buffer.write(text.encode("utf-8"))' "$HERE/../../_shared/scripts" "$SOT" "$(date -u +%Y-%m-%d)" 2>/dev/null) \
+    || bp02=$'WARN\t鮮度を確認できない（python・anthropic_catalog.py・集約 JSON を見る）'
+  emit BP02 "${bp02%%$'\t'*}" "$SOT" "${bp02#*$'\t'}"
 fi
 
 frontmatter() { awk 'NR==1{ if($0!="---") exit; next } /^---$/{ exit } { print }' "$1"; }
@@ -89,13 +94,6 @@ fm_get() {
   ' | sed -E '1 s/^"(.*)"$/\1/'
 }
 count_lines() { wc -l < "$1" | tr -d ' '; }
-# python の解決（WindowsApps の実行エイリアス stub は起動がハングし得るので除外）
-PY=""
-for c in python3 python py; do
-  cp_=$(command -v "$c" 2>/dev/null) || continue
-  case "$cp_" in */WindowsApps/*) continue;; esac
-  "$c" -c 'print(1)' >/dev/null 2>&1 && { PY="$c"; break; }
-done
 # UTF-16 の単位の数（skill_roster_check.py の u16 と同じ）。UTF-8 の先頭バイトの数 + 4 バイト文字の数で求め、ロケールに依らない
 u16len() {
   local a b
@@ -178,12 +176,12 @@ for f in "${TARGETS[@]}"; do
       frontmatter "$f" | grep -qE '^(tools|disallowedTools):' && emit A03 PASS "$f" "tools / disallowedTools でツールを限定" || emit A03 WARN "$f" "tools も disallowedTools も無い（利用可能な全ツールを継承する）"
       ;;
     .claude/settings.json|.claude/settings.local.json)
-      if [ -n "$PY" ]; then "$PY" -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" >/dev/null 2>&1 && emit H01 PASS "$f" "JSON として妥当" || emit H01 FAIL "$f" "JSON parse エラー"; else emit H01 WARN "$f" "python 不在で JSON 検証をスキップ"; fi
+      if [ -n "$PY" ]; then "$PY" -I -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" >/dev/null 2>&1 && emit H01 PASS "$f" "JSON として妥当" || emit H01 FAIL "$f" "JSON parse エラー"; else emit H01 WARN "$f" "python 不在で JSON 検証をスキップ"; fi
       if [ -n "$PY" ]; then
         while IFS= read -r p; do
           p="${p%$'\r'}"; [ -z "$p" ] && continue
           [ -f "$p" ] && emit H02 PASS "$f" "hook script $p 実在" || emit H02 FAIL "$f" "hook script $p が無い"
-        done < <(PYTHONIOENCODING=utf-8 "$PY" -c 'import json,re,sys
+        done < <("$PY" -I -X utf8 -c 'import json,re,sys
 try: d=json.load(open(sys.argv[1],encoding="utf-8"))
 except Exception: sys.exit()
 # このリポジトリの .claude/ だけを拾う（~ や $HOME の下は外）。1 つの hook につき最初の 1 つ
@@ -202,7 +200,7 @@ walk(d)' "$f" 2>/dev/null)
         grep -q '"\$schema"' "$f" && emit H03 PASS "$f" "\$schema あり" || emit H03 WARN "$f" "\$schema が無い（エディタでの補完・検証が効かない）"
       fi
       if [ -n "$PY" ]; then
-        miss=$("$PY" -c 'import json,sys
+        miss=$("$PY" -I -c 'import json,sys
 try: d=json.load(open(sys.argv[1],encoding="utf-8"))
 except Exception: print("ERR"); sys.exit()
 n=m=0

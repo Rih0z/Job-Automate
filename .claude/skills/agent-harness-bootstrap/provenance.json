@@ -118,9 +118,10 @@
       "kind": "asset",
       "provenance": "official",
       "source": "https://code.claude.com/docs/en/best-practices / https://code.claude.com/docs/en/skills / https://code.claude.com/docs/en/hooks",
-      "summary": "Anthropic 公式ベストプラクティス（CLAUDE.md / Skills / hooks / adversarial review）の原則を、取得日と再取得条件付きの 1 つの構造化データとして保持するファイル。agent-harness-bootstrap・harness-setup-review・skills-audit・harness-compliance-audit・skill-authoring-guide・review-skill が判定基準の SoT として参照し、refetch_when に該当する時は各 source_url の現行版で裏取りして更新する。",
+      "summary": "Anthropic 公式ベストプラクティス（CLAUDE.md / Skills / hooks / adversarial review）の原則を、取得日と再取得条件付きの 1 つの構造化データとして保持するファイル。agent-harness-bootstrap・harness-setup-review・skills-audit・harness-compliance-audit・skill-authoring-guide・review-skill が判定基準の SoT として参照し、refetch_when に該当する時は各 source_url の現行版で裏取りして更新する。鮮度の判定（公式の文でなく、このリポジトリの運用の決まり）は anthropic_catalog.py --freshness が持つ。",
       "files": [
-        ".claude/skills/_shared/anthropic-best-practices.json"
+        ".claude/skills/_shared/anthropic-best-practices.json",
+        ".claude/skills/_shared/scripts/anthropic_catalog.py"
       ],
       "rubric_items": [
         34
@@ -3130,7 +3131,7 @@
         ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json"
       ],
       "rubric_items": [],
-      "depends_on": [],
+      "depends_on": ["shared-anthropic-best-practices"],
       "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。"
     }
   ],

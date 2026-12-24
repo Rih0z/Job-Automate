@@ -5,7 +5,7 @@ argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス�
 allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.1.1"
+  version: "1.1.2"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し
@@ -18,9 +18,9 @@ metadata:
 
 各行の `principles` は `.claude/skills/_shared/anthropic-principles/` の ID で、逐語の quote と出典 URL はそちらにある。`basis: operator` の行は公式に無い運用者の判断なので、公式準拠の合否には数えない。
 
-**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）と `.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 2 つを同じ相対パスに置くか（ループの要望も扱うなら `.claude/skills/_shared/best-practices/general/loop-engineering.json` も置く）、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
+**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）、その集約の `.claude/skills/_shared/anthropic-best-practices.json`、`.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 3 つを同じ相対パスに置くか（ループの要望も扱うなら `.claude/skills/_shared/best-practices/general/loop-engineering.json` も置く）、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
 
-始める前に、カタログの `index.json` の `legacy.fetched` を確かめる。`max_age_days` を超えていたら、`refetch_when` に従って出典を取り直してから判定する。ループの要望では、loop-engineering のカタログの `sources[]` の `retrieved_on` と `max_age_days` も同じように確かめる。
+始める前に、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。ループの要望では、loop-engineering のカタログの `sources[]` の `retrieved_on` と `max_age_days` も同じように確かめる。
 
 ## 手順 A: 新しい要望・決まりの置き場を決める
 

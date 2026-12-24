@@ -3,12 +3,13 @@
 
 使い方（メイン session が、レビュー開始前に skill_review_gate.py --hash SKILL で得た値を --expected-hash に渡す）:
   python append_skill_review_record.py --skill NAME --expected-hash HASH --result-file F \\
-      --agent-id ID --subagent-type readonly-reviewer --model M [--repo-root R]
+      --agent-id ID --subagent-type readonly-reviewer --model M [--unavailable 出典ID=理由 ...] [--repo-root R]
 
 - reviewed_at は本 script が保存時の現在の UTC で付ける（呼び出し元は渡せない）。content_hash も保存時に実ファイルから再計算し、
   --expected-hash と違えば拒否する（レビュー中に編集された内容に PASS を付けない）。渡された値は保存しない。
 - result は criteria の output_schema に沿った JSON。整合しない結果（PASS なのに must_pass_failures がある等）は拒否する。
-- 同一性キー（skill 名・content_hash・criteria の sha256・agent_id・result の sha256）が既存記録と同じなら「記録済み」として成功扱い。
+- --unavailable は、取得できなかった公式の出典（形は anthropic_catalog.py --freshness と同じ）。対象と古さを記録に残し、next が UNVERIFIED でない時（判定を確定できない・先に取り直す）は拒否する。
+- 同一性キー（skill 名・content_hash・criteria の sha256・agent_id・result の sha256。渡した時だけ取得できない出典の ID と理由も）が既存記録と同じなら「記録済み」として成功扱い。
 - 保存先: .claude/review-history/skill-review/SKILL/UTC日時-キー先頭8桁.json（排他作成）。
 終了コード: 0 = 保存または記録済み / 1 = 検査で拒否（記録ファイルを作らない） / 2 = 引数不備。
 stdout の 1 行目: SAVED 相対パス または ALREADY_RECORDED 相対パス。agent_id が unavailable のときは stderr に WARN を出す。
@@ -32,7 +33,7 @@ def canonical(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def identity_key(skill, content_hash, crit_sha, agent_id, result, manifest=None):
+def identity_key(skill, content_hash, crit_sha, agent_id, result, manifest=None, unavailable=None):
     parts = [skill, content_hash, crit_sha, agent_id, lib.sha256_hex(canonical(result).encode("utf-8"))]
     if manifest is not None:
         principles = manifest["principles"]
@@ -48,6 +49,8 @@ def identity_key(skill, content_hash, crit_sha, agent_id, result, manifest=None)
                 ),
             }
         parts.append(manifest)
+    if unavailable:
+        parts.append({"unavailable": {row["id"]: row["unavailable"] for row in unavailable}})
     return lib.sha256_hex(canonical(parts).encode("utf-8"))
 
 
@@ -63,6 +66,7 @@ def main(argv):
     ap.add_argument("--subagent-type", required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--reviewer-kind", default="subagent")
+    ap.add_argument("--unavailable", action="append", default=[], metavar="出典ID=理由", help="取得できなかった公式の出典")
     a = ap.parse_args(argv)
 
     root = lib.resolve_root(a.repo_root, __file__)
@@ -93,6 +97,18 @@ def main(argv):
     fetched, max_age, _expired, serr = lib.sot_status(root, lib.now_utc())
     if serr:
         return reject(serr)
+    unavailable = []
+    if a.unavailable:
+        try:
+            catalog = lib.catalog_module()
+            found = catalog.freshness(lib.read_json(root / lib.SOT_REL), lib.now_utc().date(), catalog.parse_unavailable(a.unavailable))
+        except ValueError as e:
+            return reject(str(e))
+        except (ImportError, AttributeError, KeyError, TypeError) as e:
+            return reject("--unavailable を判定できない。anthropic_catalog.py か集約 JSON を使えない: %s" % type(e).__name__)
+        if found["next"] != "UNVERIFIED":
+            return reject(found["next_text"])
+        unavailable = [row for row in found["sources"] if row["unavailable"]]
     try:
         manifest = lib.principle_manifest(root)
         if manifest is not None:
@@ -126,11 +142,13 @@ def main(argv):
     }
     if manifest is not None:
         rec["best_practices_snapshot"]["principles"] = manifest["principles"]
+    if unavailable:
+        rec["best_practices_snapshot"]["unavailable"] = unavailable
     errs = lib.validate_record(rec, axes, min_score)
     if errs:
         return reject("; ".join(errs))
 
-    key = identity_key(a.skill, cur_hash, crit_sha, a.agent_id, result, manifest)
+    key = identity_key(a.skill, cur_hash, crit_sha, a.agent_id, result, manifest, unavailable)
     d = Path(root) / lib.HISTORY_REL / a.skill
     for f in sorted(d.glob("*.json")) if d.is_dir() else []:
         try:
@@ -143,7 +161,8 @@ def main(argv):
                 if old_principles is not None else None
             )
             if identity_key(old["skill"], old["target"]["content_hash"], old["criteria"]["sha256"],
-                            old["reviewer"]["agent_id"], old["result"], old_manifest) == key:
+                            old["reviewer"]["agent_id"], old["result"], old_manifest,
+                            old["best_practices_snapshot"].get("unavailable")) == key:
                 print("ALREADY_RECORDED %s" % f.relative_to(root).as_posix())
                 return 0
         except (OSError, ValueError, KeyError, TypeError):

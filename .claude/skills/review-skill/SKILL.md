@@ -6,7 +6,7 @@ description: |
   skill を作成・変更したあとに /review-skill [skill 名] で手動起動する。
   全 skill の一括仕分けは skills-audit、直近の変更の公式準拠監査は harness-compliance-audit。
 disable-model-invocation: true
-allowed-tools: Read, Glob, Grep, Agent, Bash(python .claude/skills/review-skill/scripts/skill_review_gate.py:*), Bash(python .claude/skills/review-skill/scripts/append_skill_review_record.py:*), Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --review-manifest .claude/skills/review-skill/criteria/skill-quality.json), Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --criteria .claude/skills/review-skill/criteria/skill-quality.json)
+allowed-tools: Read, Glob, Grep, Agent, Bash(python .claude/skills/review-skill/scripts/skill_review_gate.py:*), Bash(python .claude/skills/review-skill/scripts/append_skill_review_record.py:*), Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness:*), Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --review-manifest .claude/skills/review-skill/criteria/skill-quality.json), Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --criteria .claude/skills/review-skill/criteria/skill-quality.json)
 argument-hint: "[skill 名...（省略時は gate が未レビューと判定した skill）]"
 metadata:
   provenance: official-derived
@@ -27,6 +27,7 @@ skill 1 つにつき、次を順に行う。
 引数が無い場合は `python .claude/skills/review-skill/scripts/skill_review_gate.py --all` を実行し、FAIL・INVALID・STALE・UNREVIEWED の対象を処理する。該当が無ければ終了する。
 
 1. 現在の内容 hash を取る: `python .claude/skills/review-skill/scripts/skill_review_gate.py --hash SKILL名`。この値を手順 4 まで保持する。
+   - 先に `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。取得できない出典に付けた `--unavailable 出典ID=理由` は、手順 4 の命令にも同じ形で付けて記録に残す。
    - `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --review-manifest .claude/skills/review-skill/criteria/skill-quality.json` の JSON を対象別に保存する。同じスクリプトに `--resolve --criteria .claude/skills/review-skill/criteria/skill-quality.json` を指定して原則ファイルの絶対パスを得る。どちらかが失敗したら保存せず、観点と索引を確認する。
 2. Agent ツールで `subagent_type: readonly-reviewer` を起動する（定義が無い環境では general-purpose で起動し、依頼文の冒頭に「ファイルを作成・変更・削除しない」と書く）。
    - 固定依頼文の「2 つの絶対パスだけ」を「対象と criteria、および指定された原則ファイルの絶対パス」に読み替える。手順 1 で解決したパスを添え、各原則について `principle_evidence` に `{id, source_url, location}` を1件返すよう指示する。source_url には `section_url` の値を使い、location は対象内の相対パスと行番号（例 `SKILL.md:8`）。適用外なら判断根拠となる対象行を記録する。
@@ -53,7 +54,7 @@ skill 1 つにつき、次を順に行う。
 - gate の exit 0 は、全 skill が別エージェントのレビュー済みという意味ではない。負債台帳（`.claude/review-history/skill-review/baseline-unreviewed.json`）にある skill は、内容が登録時と同じ間だけ免除される。
 - hook が想定外に block し続けるときは、整合検査と hook の出力から原因を特定する。hook の登録変更が必要なら、対象設定と理由を利用者に示して判断を求める。
 - 整合検査は `python .claude/skills/review-skill/scripts/check_skill_review_consistency.py`（criteria と生成 md のずれ、principle id、台帳、hook 登録、スキーマ）。
-- `scripts/` の `skill_review_lib.py`・`skill_review_own.py`・`skill_review_scope.py`・`skill_review_source.py`・`skill_review_githook.py` は、上の script と git の hook が読み込む内部の部品。直接実行しない。
+- `scripts/` の `skill_review_lib.py`・`skill_review_own.py`・`skill_review_scope.py`・`skill_review_source.py`・`skill_review_githook.py` は、上の script と git の hook が読み込む内部の部品。直接実行しない。`scripts/tests/` はこれらの script の試験（入口は `run_tests.py`）で、レビューの手順では実行しない。
 
 ## 負債台帳の修正
 

@@ -9,13 +9,13 @@ argument-hint: "[git ref（省略時は未 commit 変更 + 直近 1 commit）| �
 allowed-tools: Read, Write, Glob, Grep, Bash, Agent
 metadata:
   provenance: official-derived
-  version: "1.1.4"
-  history: "1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
+  version: "1.1.5"
+  history: "1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
 ---
 
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査
 
-**前提**: 本 skill は次の repo 固有の配置を前提にする。判定の SoT `.claude/skills/_shared/`、reviewer 定義 `.claude/agents/readonly-reviewer.md`（無ければ手順 2 の代替）、報告の保存先 `.tmp/`（無ければ応答本文のみ）。他 repo へ移す場合はこの 3 点を差し替える。実行には bash・git・python（`python3` / `python` / `py`。無い時は JSON 系の検査を WARN にして飛ばす）・`date` が要る。
+**前提**: 本 skill は次の repo 固有の配置を前提にする。判定の SoT `.claude/skills/_shared/`、reviewer 定義 `.claude/agents/readonly-reviewer.md`（無ければ手順 2 の代替）、報告の保存先 `.tmp/`（無ければ応答本文のみ）。他 repo へ移す場合はこの 3 点を差し替える。手順の命令は、監査の対象のリポジトリの中の script を実行する。信頼しない他のリポジトリでは、どの命令も動かさず、理由を書いて総合を「保留」とする。実行には bash・git・python（`python3` / `python` / `py`。無い時は JSON 系の検査を WARN にして飛ばす）・`date` が要る。
 **何をするか**: 変更したプロジェクト指示（CLAUDE.md・AGENTS.md）、`.claude/`、`.codex/`、公式照合の観点JSON、および該当観点が指定する対象を監査する。全体の一括監査は `skills-audit` を使う。古いモデル向けの書き方と file どうしの食い違いは、`_shared/compliance-roadmap.md` の「指示の文面の点検（prompt-audit）」で見る。
 **公式根拠**: `.claude/skills/_shared/anthropic-principles/` に原則を項目別に保持する。機械検査は生成済み集約 JSON を読み、取得日と再取得条件も同じファイルで確認する。旧形式のみ配布された環境は手順 2 の互換経路を使う。
 **実行主体**: 手順 2 の判定は、変更を行ったセッションから分離した別エージェントが行う（自己レビュー禁止）。呼び出し元は対象と観点のパスを渡し、会話履歴・変更意図を渡さない。
@@ -35,7 +35,7 @@ bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh $ARGUMENTS
 - 出力は 1 行 1 検査（`CHECK <id> <PASS|WARN|FAIL> <file> <detail>`）。check id と対応する公式原則の対応表は [reference/checks.md](reference/checks.md)。
 - FAIL が 1 件でもあれば終了コード 1。FAIL は手順 2 に進む前に呼び出し元へ修正を依頼するか、修正しない理由を報告に書く（本 skill 自身は対象を編集しない）。
 - 対象 0 件と表示されたときは `git log -1 --format='%h %ci'` と `git status --short` を報告に併記する（別 session の commit で差分が先に取り込まれたケースと「本当に変更なし」を見分けるため）。
-- 集約 JSON の `fetched` が `max_age_days` を超えていれば WARN が出る。超過時は `refetch_when` に従い各出典を再確認する。差分があれば更新が必要な原則を報告する。カタログの更新と集約 JSON の再生成は呼び出し元が行う。`fetched` か `max_age_days` を読めないという WARN の時は、取得日と現在日を手で比べる。
+- `BP02` が WARN なら `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う。カタログの更新と集約 JSON の再生成は呼び出し元が行う。命令が 0 以外で終わったら判定を確定しない。確定しない間は、総合を「保留」と報告し、命令の出力を添える（合格にも不合格にも数えない）。FAIL と重なった時の決め方は手順 3 に従う。
 - 機械検査の限界: SKILL.md は UTF-8 で、frontmatter が `---` で閉じている前提で読む。外れた file は S05・S08 が誤って PASS になりうる。S05 の数は、複数行の引用符つきの値や字下げの深い block でずれる（正確な数は `skills-audit` の `skill_roster_check.py`）。S08 は決まった語の一致だけで、`デプロイ` や `deployment` など別の書き方の副作用は見つけない。H02 は、1 つの hook につき最初に出るこのリポジトリの `.claude/` のパスだけを見る（`~` や `$HOME` の下、変数に入れたパス、空白を含むパスは見ない）。
 - SoT が無い場合は `CHECK BP01 FAIL` が出る。手順 2 に進まず、SoT の作成または取得（`refetch_when` 手順）を呼び出し元へ依頼して、監査 FAIL として終える。
 
@@ -80,7 +80,7 @@ reviewer の出力（JSON の配列のみ。対象ごとに 1 つ）:
 
 - 手順 1 の FAIL/WARN と手順 2 の JSON をそのまま並べる。判定をやり直さない・上書きしない（矛盾があれば「判定不能」と書く）。
 - [checks.json](reference/checks.json) の項目が対象の種類に当てはまらない時は、独立レビュアーが適用外の理由か、除外の受け持ち先を記録する（このセッションは記録しない）。適用外は PASS の代わりにならず、下の総合 PASS の条件は変えない（矛盾の型と例外の作り方は `.claude/skills/_shared/review-conflict-policy.json`。このファイルが無い環境では、この項だけで扱う）。
-- 機械検査の FAIL が 0 件、全対象の独立判定が PASS、かつ各選択観点 ID について対応する対象の `audit_checks` に根拠位置付きの PASS がちょうど 1 件ある場合だけ、総合 PASS とする。それ以外は総合 FAIL とし、呼び出し元が修正後に手順 1 から再実行する。本 skill は監査結果を返す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
+- 機械検査の FAIL が 0 件、全対象の独立判定が PASS、かつ各選択観点 ID について対応する対象の `audit_checks` に根拠位置付きの PASS がちょうど 1 件ある場合だけ、総合 PASS とする。機械検査か独立判定に FAIL か「判定不能」があれば総合 FAIL とする。FAIL が無く、鮮度で判定を確定しない時（手順 1 の `BP02` の項）か、前提の項で命令を動かさない時は総合「保留」、それ以外は総合 FAIL とし、呼び出し元が修正後に手順 1 から再実行する。本 skill は監査結果を返す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 - 報告は応答本文で返す。利用者が保存を指定し `.tmp/` がある場合は `.tmp/harness-audit/<YYYY-MM-DD>-<short-sha>.md` に保存する。Write は、この報告ファイルの保存にだけ使う。審査の回ごとの記録と課題の起票は、この skill の外で、監査を頼んだ側が行う。
 
 ## 使用例とエッジケース
@@ -99,7 +99,7 @@ reviewer の出力（JSON の配列のみ。対象ごとに 1 つ）:
 | file | score | verdict | blocker | major | finding（blocker と major は全件、minor は件数だけ・principle id + file:line） |
 ## 適用した公式照合観点
 | 観点 ID | 対象 | 判定 | 根拠位置 | 保留理由 |
-## 総合: PASS|FAIL（修正が必要な項目の一覧）
+## 総合: PASS|FAIL|保留（修正が必要な項目の一覧。保留は鮮度の命令の出力。命令を動かさなかった時はその理由）
 ```
 
 ## やらないこと

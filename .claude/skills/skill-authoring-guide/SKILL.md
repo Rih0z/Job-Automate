@@ -3,18 +3,18 @@ name: skill-authoring-guide
 description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing, structuring, and testing SKILL.md files and Claude Code slash commands: folder structure, YAML frontmatter rules, progressive disclosure, instruction-quality patterns, and a pre-publish checklist. Use when the user asks to 'Skillを作りたい', 'SKILL.mdの書き方を教えて', 'スキル作成のベストプラクティスを確認して', 'descriptionの書き方', 'frontmatterに何を書く？', 'スキルを新規設計したい'. Not for: auditing a just-edited skill against official practices (use harness-compliance-audit), scoring a skill or command after an update (use /review-skill), or whole skill-system audits (use skills-audit); this guide is a reference to consult while writing, not an executor."
 metadata:
   provenance: official-derived
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Claude Skills 作成マニュアル
 
 > **出典**: Anthropic "The Complete Guide to Building Skills for Claude" (PDF)
-> **構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/` にある。説明する機能に対応する項目の現行記述、適用先、規範性、公式節を確認する。索引の `legacy.refetch_when` に該当したら公式文書を照合し、差分と原則 ID を報告する。
+> **構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/` にある。説明する機能に対応する項目の現行記述、適用先、規範性、公式節を確認する。使う前に `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。公式文書との差分は原則 ID と共に報告する。
 > **目次**: 1 基本構造 / 2 Progressive Disclosure / 3 YAML フロントマター / 4 命令の書き方 / 5 詳細リファレンス（references/） / 6 Claude Code での扱い / 困ったとき / 出典・関連
 > **用途**: Skills の設計・作成・テスト・配布のリファレンス。`/review-skill` の採点基準は `.claude/skills/review-skill/criteria/skill-quality.json` で、この guide ではない。
 
 > **この guide の使い方と出力**: 質問への回答の形式は「回答テンプレートと完了条件」の 4 見出し固定が唯一の指定。新規 skill の設計相談だけは、4 見出しの代わりに `## 4` の推奨構造に沿った SKILL.md の骨子を示す。
-> **行動原則**: 公式原則の出典 (本文または構造化データ) に無いことを「公式の決まり」として断定しない。分からない点は `refetch_when` に従って公式 docs を確認する。他の skill や設定ファイルは、依頼されない限り編集しない。
+> **行動原則**: 公式原則の出典 (本文または構造化データ) に無いことを「公式の決まり」として断定しない。分からない点は `--freshness` の出力の `refetch_when` に従って公式 docs を確認する。他の skill や設定ファイルは、依頼されない限り編集しない。
 > **前提・他プロジェクトで使う場合**: 本リポジトリ固有の参照は下の「前提と代替」にまとめた。コピー先に無ければ代替で読み替え、存在しないパスは案内しない。
 
 ## 前提と代替（本リポジトリ固有の参照）
@@ -22,6 +22,7 @@ metadata:
 | 本文に出る参照 | 役割 | 無い環境での代替 |
 |---|---|---|
 | `.claude/skills/_shared/anthropic-principles/` | `skills.*` と `authoring.*` の項目別原則。ID.json を直接読む | Anthropic 公式の Skills docs と Best practices を直接確認し、principle id は節番号に読み替える |
+| `.claude/skills/_shared/scripts/anthropic_catalog.py`（Python が要る）と `.claude/skills/_shared/anthropic-best-practices.json` | 冒頭の `--freshness` の命令 | 命令を省き、公式 docs を直接確認する |
 | `workflows/software-development/skills-building-guide.md` | 本 guide の原文 | 不要（本文だけで完結する） |
 | `.claude/agents/readonly-reviewer.md` | 書き込み禁止のレビュー用 subagent の定義例 | 自分の環境で `tools` に読み取り系だけを許可した subagent を作る |
 | `skills-audit`、`/review-skill`、`harness-compliance-audit` | 監査・採点を担当する別 skill | 無ければ「公開前チェックリスト」（references/testing-and-checklist.md）で自己点検する |
@@ -278,6 +279,7 @@ Claude Code では custom commands は skills に統合されている。`.claud
 
 ## 更新履歴
 
-- 1.1（2026-12-22、現行）: `/review-skill` の評価基準だという記述を、実際の採点基準（skill-quality.json）に合わせて直した。良い例から強調語（CRITICAL）を外し、参照先の節名のずれを直した。
+- 1.2（2026-12-24、現行）: 公式原則の鮮度を共通の命令（`anthropic_catalog.py --freshness`）で見る形にし、「前提と代替」の表にその行を足した。
+- 1.1（2026-12-22）: `/review-skill` の評価基準だという記述を、実際の採点基準（skill-quality.json）に合わせて直した。良い例から強調語（CRITICAL）を外し、参照先の節名のずれを直した。
 - 1.0: SKILL.md 本文（1 基本構造〜6 Claude Code での扱い、困ったとき）と references/ 3 ファイル（instruction-design.md / use-case-patterns.md / testing-and-checklist.md）で構成。回答は 4 見出し固定のテンプレートで返す。
 - 2026-10-30: 回答テンプレート・完了条件・採点目安・使用例・前提と代替の表を追加（version は据え置き）

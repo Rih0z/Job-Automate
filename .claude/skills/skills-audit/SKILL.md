@@ -2,12 +2,12 @@
 name: skills-audit
 description: "Audits custom skills against Anthropic best practices via subagents and tiers each GOOD/MIGRATE/IMPROVE/SPLIT; a full audit also checks the whole roster (duplicate names, listing cost, internal IDs, stale copies). Use /skills-audit [target=PATH] [name] for a batch audit (一括点検、品質監査、一覧全体の点検). Use review-skill to score a single skill."
 disable-model-invocation: true
-allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills) Bash(python .claude/skills/skills-audit/scripts/skill_roster_check.py *)
+allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills) Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness *) Bash(python .claude/skills/skills-audit/scripts/skill_roster_check.py *)
 argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.3.1
-  history: "1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.3.2
+  history: "1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit
@@ -20,7 +20,7 @@ metadata:
 ## 前提
 
 - 見る範囲は skill ごとの公式準拠と一覧全体。古いモデル向けの書き方と file どうしの食い違いは、`.claude/skills/_shared/compliance-roadmap.md` の「指示の文面の点検（prompt-audit）」で見る（CR-196 の比較で、食い違いは prompt-audit の方がよく見つけた）
-- 基準は `.claude/skills/_shared/anthropic-principles/` と `.claude/skills/_shared/scripts/anthropic_catalog.py`。旧形式だけが配布された環境では `anthropic-best-practices.json` を使う
+- 基準は `.claude/skills/_shared/anthropic-principles/` と `.claude/skills/_shared/scripts/anthropic_catalog.py`。旧形式だけが配布された環境では `anthropic-best-practices.json` を使う（その時も、手順 5 の鮮度の命令に `anthropic_catalog.py` が要る。無ければ写してから始める）
 - `.claude/agents/readonly-reviewer.md`（書き込みツールを持たない監査用 agent）があると望ましい（無くても下記 fallback で動く）
 - Agent ツールが使える環境であること
 - 他リポジトリの対象を監査する場合も、基準と解決スクリプトは本スキルの移植元にあるものを使う（例: 移植元を対象の `.setup-automate/` に clone し、その中で `/skills-audit target=..`）
@@ -30,7 +30,7 @@ metadata:
 
 - [references/criteria.md](references/criteria.md): 基準チェックリスト（1〜5。5 は一覧全体）と判定区分の閾値・優先順位。本スキル内の唯一の正本
 - [references/audit-prompt.md](references/audit-prompt.md): 監査エージェントへ渡すプロンプトのテンプレートと出力形式（1 件ずつの監査と、ステップ 0 の一覧全体のレビュー）
-- [scripts/skill_roster_check.py](scripts/skill_roster_check.py): 一覧全体の機械検査（ステップ 0）。検査の重さと params の正本は `.claude/skills/_shared/tool-and-description-rules.json` の `roster_checks`、劣化の原因は同じファイルの `failure_modes`
+- [scripts/skill_roster_check.py](scripts/skill_roster_check.py): 一覧全体の機械検査（ステップ 0）。検査の重さと params の正本は `.claude/skills/_shared/tool-and-description-rules.json` の `roster_checks`、劣化の原因は同じファイルの `failure_modes`。`scripts/tests/` はその試験で、監査の手順では実行しない
 
 ## 使用例
 
@@ -59,7 +59,7 @@ metadata:
 2. `$ARGUMENTS` が指定されている場合はその skill 名に一致するファイルのみに絞る
 3. 各ファイルの中身は読み込まない（読み込みは監査エージェント側の役割）
 4. 一覧が 0 件なら終了する（使用例参照）。項目別カタログと旧形式の両方が無ければ監査を中断する
-5. 項目別カタログの `index.json` の `legacy`（旧形式のみなら JSON のルート）から `fetched` と `refetch_when` を確認する。再取得条件に該当する場合は登録された公式 URL を WebFetch して現行版と突合する（WebFetch は allowed-tools に入れていないので、使う時は許可を求められる）。取得できない場合は出力表に取得日と未突合を明記する
+5. `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。取得できない出典があれば、この出力を報告に添える。WebFetch は allowed-tools に入れていないので、使う時は許可を求められる
 6. 移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills` を実行して、該当する原則ファイルの絶対パスを取得する。カタログがあるのに解決に失敗した場合は中断する。旧形式だけが配布された環境では、その絶対パスを渡して互換経路を使った旨を報告する。
 
 ### ステップ2: 監査エージェントの起動

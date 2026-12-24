@@ -36,7 +36,8 @@
     "best_practices_snapshot": {
       "type": "object",
       "required": ["fetched", "max_age_days"],
-      "properties": { "fetched": { "type": "string" }, "max_age_days": { "type": "integer" } }
+      "properties": { "fetched": { "type": "string" }, "max_age_days": { "type": "integer" },
+        "unavailable": { "type": "array", "description": "取得できなかった公式の出典。--unavailable を渡した時だけ、anthropic_catalog.py --freshness の sources の行（id・url・fetched・age_days・status・refetch・unavailable = 理由）を残す" } }
     },
     "reviewer": {
       "type": "object",

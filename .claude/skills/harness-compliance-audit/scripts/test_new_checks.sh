@@ -89,6 +89,17 @@ expect "B14 全 hook に timeout → H04 PASS" H04 PASS .claude/settings.json
 printf '{"$schema":"x","hooks":{"Stop":[{"hooks":[{"type":"command","command":"echo a","timeout":30}]}],"SessionStart":[{"hooks":[{"type":"command","command":"echo b"}]}]}}' > .claude/settings.json
 expect "B14b 一部の hook だけ timeout → H04 WARN" H04 WARN .claude/settings.json
 
+# ---- P1: 監査の対象に置かれた module を読まない ----
+# 置いた module が読まれるかは端末の python の構成に依る（起動時に json を読み込む端末では、-I が無くても読まれない）ので、渡し方を見る
+mkdir -p bin .claude/hooks; : > .claude/hooks/日本語.sh
+printf '#!/bin/sh\necho "$1" >> "%s/py-args"\nexec "%s" "$@"\n' "$TMP" "$(command -v "$PY")" > bin/python3; chmod +x bin/python3
+printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"bash .claude/hooks/日本語.sh","timeout":30}]}]}}' > .claude/settings.json
+out="$(PATH="$TMP/bin:$PATH" run .claude/settings.json | awk -F'\t' '$2=="H01"||$2=="H02"||$2=="H04"{printf "%s=%s ", $2, $3}')"
+calls="$(grep -c . py-args)"; bare="$(grep -vcx -- -I py-args)"
+if [ "$out" = "H01=PASS H02=PASS H04=PASS " ] && [ "$calls" -ge 4 ] && [ "$bare" = 0 ]; then ok "P1 settings.json の検査は python をどれも -I で起動し、日本語の名前の hook も見つける"
+else ng "P1 settings.json の検査は python をどれも -I で起動し、日本語の名前の hook も見つける" "結果=[$out] 呼び出し=$calls -I の無い呼び出し=$bare"; fi
+rm -rf bin py-args
+
 # ---- B15: checks.json ⇔ harness_check.sh ----
 if [ ! -f "$CHECKS_JSON" ]; then
   ng "B15 reference/checks.json が存在する" "missing: $CHECKS_JSON"

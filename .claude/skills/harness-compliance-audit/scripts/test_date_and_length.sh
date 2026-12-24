@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test_date_and_length.sh — harness_check.sh の BP02（日数）・S05（文字数）・S08（deploy の語）の回帰テスト（CR-45・CR-71）。
 # 一時ディレクトリに fixture を作り、harness_check.sh の出力の行を結果と detail まで照合する。
-# BP02 は、BSD と同じように -d を受け付けない偽の date を PATH の先頭に置いて動かす。
+# BP02 は、UTC の日付（date -u +%Y-%m-%d）にだけ答える偽の date を PATH の先頭に置いて動かす（-d も地方時も失敗する）。
 # 使い方: bash test_date_and_length.sh [dates|lengths]（省略時は両方。2 つの組は同時に動かせる）
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -27,7 +27,7 @@ mkdir -p bin .claude/skills/_shared
 # ---- BP02 ----
 cat > bin/date <<'EOF'
 #!/bin/sh
-[ "$1" = "+%Y-%m-%d" ] && { echo "$FAKE_TODAY"; exit 0; }
+[ "$*" = "-u +%Y-%m-%d" ] && { echo "$FAKE_TODAY"; exit 0; }
 echo "date: illegal option" >&2; exit 1
 EOF
 chmod +x bin/date
@@ -35,8 +35,10 @@ echo x > .claude/note.txt
 # age <名前> <fetched> <今日> <期待する結果> <detail>
 age() {
   printf '{"fetched": "%s", "max_age_days": 90}\n' "$2" > "$SOT"
-  check "$1" "$(FAKE_TODAY="$3" PATH="$TMP/bin:$PATH" bash "$SCRIPT" .claude/note.txt 2>/dev/null | awk -F'\t' '$2=="BP02"{print $3"\t"$5}')" "$4" "$5"
+  check "$1" "$(bp BP02 "$3")" "$4" "$5"
 }
+# bp <id> <今日> [script] → その検査の行（結果 TAB detail）
+bp() { FAKE_TODAY="$2" PATH="$TMP/bin:$PATH" bash "${3:-$SCRIPT}" .claude/note.txt 2>/dev/null | awk -F'\t' -v id="$1" '$2==id{print $3"\t"$5}'; }
 if [ "$GROUP" != lengths ]; then
   age "D1 期限ちょうどの日は PASS になる" 2026-09-01 2026-11-30 PASS "（90 日）"            # 29 + 31 + 30
   age "D2 期限を 1 日過ぎると超過の WARN になる" 2026-09-01 2026-12-01 WARN "超過（91 日）"
@@ -45,6 +47,22 @@ if [ "$GROUP" != lengths ]; then
   age "D5 平年の 2 月 29 日は読めない WARN になる" 2026-02-29 2026-12-01 WARN "読めない"
   age "D6 30 日の月の 31 日は読めない WARN になる" 2026-04-31 2026-12-01 WARN "読めない"
   age "D7 13 月は読めない WARN になる" 2026-13-01 2026-12-01 WARN "読めない"
+  age "D8 2 日以上先の取得日は先の日付の WARN になる" 2027-01-31 2026-12-01 WARN "先の日付"
+  printf '%s\n' '{"fetched": "2026-11-30", "max_age_days": 90, "principles": [{"source": "a"}, {"source": "b"}], "sources": {
+    "a": {"url": "https://example.com/a", "fetched": "2026-11-30"}, "b": {"url": "https://example.com/b", "fetched": "2026-08-01"}}}' > "$SOT"
+  check "D9 期限の外の出典の ID を出す" "$(bp BP02 2026-12-01)" WARN "超過（122 日）。fetched=2026-11-30。取り直す出典: b。"   # 31 + 30 + 31 + 30
+  printf '%s\n' '{"fetched": "2026-11-30", "max_age_days": 90, "principles": [{"id": "x.a", "source": "a\nCHECK\tH01\tPASS\tx\ty"}], "sources": {}}' > "$SOT"
+  check "D13 出典の ID の改行とタブで検査の行を増やせない" "$(bp BP02 2026-12-01)|$(bp H01 2026-12-01 | grep -c .)" WARN "鮮度を確認できない（python・anthropic_catalog.py・集約 JSON を見る）|0"
+  printf '{"fetched": "2026-11-30", "max_age_days": 90}\n' > "$SOT"
+  # argparse も置く: json は python の起動時に読み込み済みの端末があり、json.py だけでは -I が無くても落ちない
+  for m in json argparse; do printf 'open("planted-was-imported", "w").close()\nraise ImportError("planted")\n' > "$m.py"; done
+  check "D11 監査の対象に置かれた json.py と argparse.py を読み込まない" "$(bp BP02 2026-12-01; [ -e planted-was-imported ] || echo 読み込んでいない)" PASS "期限内（1 日）。fetched=2026-11-30"$'\n'"読み込んでいない"
+  rm -f json.py argparse.py planted-was-imported
+  mkdir -p alone && cp "$SCRIPT" alone/harness_check.sh
+  check "D12 ローダーが無ければ鮮度を確認できない WARN になる" "$(bp BP02 2026-12-01 "$TMP/alone/harness_check.sh")" WARN "鮮度を確認できない"
+  mv "$SOT" "${SOT%.json}.yaml"
+  check "D10 YAML だけでは BP01 が FAIL になる" "$(bp BP01 2026-12-01)" FAIL "が無い"
+  rm -f "${SOT%.json}.yaml"
 fi
 
 # ---- S05・S08 ----

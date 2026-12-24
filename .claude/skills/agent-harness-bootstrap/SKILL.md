@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.51
+  version: 1.8.52
 ---
 
 # CLAUDE.md 生成 harness
@@ -54,7 +54,7 @@ metadata:
 >
 > 焼き込み禁止の根拠は公式 Exclude 項目「Information that changes frequently」と同根。過去に転記した Include/Exclude テーブルが現行公式とドリフトした実例があり、転記は腐る。
 
-URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `permissions`・`settings` の各確認項目）と構造化データ `_shared/anthropic-best-practices.json`（`fetched` / `refetch_when` / `max_age_days` による再取得条件）の詳細は `official-sources.md`。生成・レビュー開始時に必ず読み、WebFetch で現行版を取得する。取得失敗時は焼き込み版で代替せず、`fetched` が `max_age_days` 以内なら構造化データで判定を続けて報告に「公式現行版との突合未実施」と明記する。超過していれば取得できるまで中断する。
+URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `permissions`・`settings` の各確認項目）と構造化データ `_shared/anthropic-best-practices.json`（`fetched` / `refetch_when` / `max_age_days` による再取得条件）の詳細は `official-sources.md`。生成・レビュー開始時に必ず読み、WebFetch で現行版を取得する。取得失敗時は焼き込み版で代替せず、`official-sources.md` の「構造化データ」の命令に `--unavailable` を付けて動かし、出力の `next_text` に従う（命令が 0 以外で終わった時と、判定を確定しない時は中断する）。
 
 取得後、冒頭に「取得日時 + 確認した現行原則の要点」を出力してから生成・レビューに進む。
 
@@ -232,7 +232,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 
 | 状況 | 対処 |
 |---|---|
-| 公式 URL の WebFetch 失敗 | 焼き込み版で代替しない。`_shared/anthropic-best-practices.json` の `fetched` が `max_age_days` 以内なら続行し、報告に「公式現行版との突合未実施」と明記。超過なら取得できるまで中断 |
+| 公式 URL の WebFetch 失敗 | 焼き込み版で代替しない。`official-sources.md` の「構造化データ」の命令に `--unavailable` を付けて動かし、出力の `next_text` に従う（命令が 0 以外で終わった時と、判定を確定しない時は中断） |
 | `provenance-check.sh` が FAIL | 出力された検査 id の指摘（台帳と実体の不整合）を直して再実行。台帳を書き換えて通すのは、実体が正しいと確認できた場合のみ |
 | `--selection` / `--target` 検証が FAIL | 非選択要素の混入か選択要素の欠落。`harness-selection.json` と生成物を突き合わせて修正し再検証 |
 | 対話不可で `AskUserQuestion` が使えない | `default_selection` のみ採用し、最終報告の冒頭に明記（好みを推測で補わない） |

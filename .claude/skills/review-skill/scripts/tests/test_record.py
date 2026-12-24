@@ -6,7 +6,10 @@
 """
 import json
 import re
+import shutil
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import helpers as h
 from helpers import RepoTestCase
@@ -159,6 +162,80 @@ class RecordSaving(SaveBase):
         self.assertEqual(allr.code, 0)
         self.assertIn("unavailable", allr.out)
         self.assertIn("agent_id_unavailable", h.gate_json(self.repo, self.env)["skills"]["alpha"]["notes"])
+
+
+class UnavailableSource(SaveBase):
+    """公式の出典を取得できなかった時の記録。保存の日は 2026-10-27（UTC）。"""
+
+    def catalog(self, fetched="2026-10-20", source="2026-10-20", b=None):
+        h.write_json(self.repo / h.SOT_REL, {
+            "schema": "anthropic-best-practices/v1", "fetched": fetched, "max_age_days": 30,
+            "sources": {s: {"url": "https://example.com/" + s, "fetched": b if b and s == "b" else source} for s in ("a", "b")},
+            "principles": [{"id": i, "statement": "試験用", "source": s} for i, s in zip(h.PRINCIPLE_IDS, ("a", "b", "a"))]})
+
+    def test_unavailable_source_is_recorded_with_url_and_age(self):  # R1
+        self.catalog()
+        r = self.save(extra=["--unavailable", "b=timeout", "--unavailable", "a=http-503"])
+        self.assertEqual(r.code, 0, r)
+        rec = json.loads(self.files()[0].read_text(encoding="utf-8"))
+        self.assertEqual(rec["best_practices_snapshot"], {
+            "fetched": "2026-10-20", "max_age_days": 30,
+            "unavailable": [{"id": s, "url": "https://example.com/" + s, "fetched": "2026-10-20", "age_days": 7,
+                             "status": "fresh", "refetch": False, "unavailable": reason}
+                            for s, reason in (("a", "http-503"), ("b", "timeout"))]})
+        h.pass_records(self.repo, names=["review-skill"])
+        self.assertSkillState(self.repo, "alpha", "PASS", env=self.env)
+
+    def test_save_is_rejected_when_expired_source_is_unavailable_or_argument_is_wrong(self):  # R2
+        for case, source, b, value in (("期限切れ", "2026-09-01", None, "a=timeout"),
+                                       ("ほかの出典が期限切れ", "2026-10-20", "2026-09-01", "a=timeout"),
+                                       ("知らない出典", "2026-10-20", None, "zzz-unknown=timeout"),
+                                       ("決まった語でない理由", "2026-10-20", None, "a=HTTP 503")):
+            with self.subTest(case=case):
+                for path in self.files():  # 前の場面の残り
+                    path.unlink()
+                self.catalog(source=source, b=b)
+                r = self.save(extra=["--unavailable", value])
+                self.assertEqual(r.code, 1, r)
+                self.assertTrue(r.err.startswith("拒否: "), r)
+                self.assertNotRegex(r.err, "zzz-unknown|HTTP 503")
+                self.assertEqual(self.files(), [])
+
+    def test_unavailable_added_later_makes_another_record_and_repeating_it_does_not(self):  # R3
+        self.catalog()
+        same = ["--unavailable", "a=timeout"]
+        next_day = h.base_env(SKILL_REVIEW_NOW="2026-10-28T12:00:00Z")
+        for extra, env, word, count in (([], self.env, "SAVED ", 1), (same, self.env, "SAVED ", 2),
+                                        (same, self.env, "ALREADY_RECORDED ", 2), (same, next_day, "ALREADY_RECORDED ", 2),
+                                        ([], next_day, "ALREADY_RECORDED ", 2),
+                                        (["--unavailable", "a=http-503"], next_day, "SAVED ", 3)):
+            with self.subTest(extra=extra, count=count, word=word):
+                r = self.save(extra=extra, env=env)
+                self.assertEqual(r.code, 0, r)
+                self.assertTrue(r.out.startswith(word), r)
+                self.assertEqual(len(self.files()), count)
+
+    def test_unavailable_with_unusable_loader_or_catalog_is_rejected_in_one_line(self):  # R5
+        def copied(name, loader):  # 保存の script の写しを、ローダーの無い・空の置き場で動かす
+            scripts = self.repo.parent / name / "review-skill" / "scripts"
+            shutil.copytree(h.SCRIPTS, scripts, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            if loader is not None:
+                shared = self.repo.parent / name / "_shared" / "scripts"
+                shared.mkdir(parents=True)
+                (shared / "anthropic_catalog.py").write_text(loader, encoding="utf-8")
+            return scripts / Path(h.APPEND).name
+
+        for case, sources, script in (("出典の値が数", {"a": 3, "b": 3}, h.APPEND), ("ローダーが無い", None, copied("none", None)),
+                                      ("関数が無い", None, copied("empty", ""))):
+            with self.subTest(case=case), mock.patch.object(h, "APPEND", script):
+                self.catalog()
+                if sources:
+                    catalog = json.loads((self.repo / h.SOT_REL).read_text(encoding="utf-8"))
+                    h.write_json(self.repo / h.SOT_REL, {**catalog, "sources": sources})
+                r = self.save(extra=["--unavailable", "a=timeout"])
+                self.assertEqual((r.code, len(r.err.splitlines())), (1, 1), r)
+                self.assertTrue(r.err.startswith("拒否: "), r)
+                self.assertEqual(self.files(), [])
 
 
 if __name__ == "__main__":

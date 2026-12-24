@@ -20,7 +20,7 @@
 - [ ] author-preference の要素が Step 0（`selection-flow.md`）を経ずに Step 1〜8 で無条件生成される経路が無いか（「念のため」持ち込みの禁止）
 - [ ] 各 `.claude/skills/*/SKILL.md` の frontmatter `metadata.provenance` が台帳と一致しているか（provenance-check C6）
 - [ ] 新規要素に `target_contract`（選択時に生成物へ必ず現れる語句・ファイル / 非選択時に現れてはならないもの）を定義し、`provenance-check.test.sh` に `--target` のケースを足したか。`scripts/contract-selfcheck.sh` が PASS するか（契約同士の矛盾検出。T45 でも走る）
-- [ ] 公式ドキュメントを WebFetch した時、`_shared/anthropic-best-practices.json` の該当 principle と `fetched` を更新したか（差分が無くても `fetched` は進める）
+- [ ] 公式ドキュメントを WebFetch した時、`_shared/anthropic-best-practices.json` の該当 principle と `fetched` を更新したか（照合できた出典は、差分が無くても `fetched` を進める。取得できなかった出典は進めない。新しい出典の ID は英小文字・数字とハイフンだけにする）
 - [ ] Step 9（`harness-setup-review`）と Stop hook（`hook-stop-setup-gate.sh`）の state 遷移（selecting → generated → verified → done）が `harness-setup-state.sh` と一致しているか
 - [ ] emphasis（IMPORTANT / YOU MUST）が本スキル全体で 5 件以下か（語気強め「必須・禁止・削除不可・絶対」も平叙文化されているか）
 - [ ] 公式内容（文言・テーブル・数値・API 契約）を焼き込まず実行時 WebFetch 取得に統一されているか（verbatim・テーブル転記が残っていないか）
@@ -50,6 +50,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2026-12-24 (1.8.52): 公式ソースの鮮度の判定を `_shared/scripts/anthropic_catalog.py --freshness` に寄せ（review-skill の gate と保存の script の期限の判定は、まだ別）、official-sources.md と SKILL.md の取得に失敗した時の文を、その出力に従う文にした（issue/anthropic-05.md。公式ソースの更新をどのレビューの経路でも同じに扱う）。provenance.json の `shared-anthropic-best-practices` にこの script を、`skill-harness-placement-review` の依存に集約の要素を足した。移植済みの対象に新しい skill を写す時は、この script と集約 JSON を一緒に写す（無いと harness_check.sh の BP02 は WARN になり、`--unavailable` を付けたレビューの記録の保存は断られる）。
 - 2026-12-24 (1.8.51): `pre-git-ledger-gate.sh` が、commit の命令を見つける照合を隣の `skill_review_narrow.py` から読むようになった（CR-191）。hooks-reference.md・step8-step9-output-and-verify.md・由来台帳の 4 要素（issue-tracker・knowhow-ledger・doc-hygiene・commit-identity-gate）に、この部品も同じ版で写すことを足した。移植済みの対象で hook を写し直す時は、部品と一緒に写す（`commit_identity.py` か鍵 `coverage_config` のある文書の検査の hook だけを新しくすると、commit が全部止まる）。作者のアドレスの検査の試験は `test_skill_review_narrow.py` も読み込むので、試験を写す時はこれも写す。SKILL.md の参照ファイルの表に、試験の script の行を足した
 - 2026-12-24 (1.8.50): 由来台帳の要素 `skill-review-gate`・`skill-single-session-tdd` の files に、登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（`test-design`・`network-communication`・`distributed-systems`）を、`skill-test-first-development` の files に `test-design` を足した（CR-211）。この 3 要素のどれかを選択済みの移植先は、カタログを写すまで `provenance-check.sh --target` が不足を報告するので、skill と一緒に写す
 - 2026-12-24 (1.8.49): 要素 local-propagation に、対象との今の中身の差を両方の向きで出す `local_diff.py` と試験を足した（CR-203）。provenance.json の summary・applies_to・files・note・history、hooks-reference.md、step8-step9-output-and-verify.md を合わせ、target_contract の when_selected に `local_diff.py` の実在と `.gitignore` の `.claude/local-diff.json` を足した。この要素を選択済みの移植先は、2 file と .gitignore の行を足すまで `provenance-check.sh --target` が不足を報告する。

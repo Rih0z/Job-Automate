@@ -1,12 +1,13 @@
-"""Validate an Anthropic principle catalog and render its legacy JSON."""
+"""Validate an Anthropic principle catalog, render its legacy JSON, and judge its freshness."""
 
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 from urllib.parse import urlsplit
 
@@ -16,6 +17,20 @@ LEGACY_FIELDS = (
     "check", "verified", "used_by", "note",
 )
 ID_PATTERN = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+")
+SOURCE_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+# A fixed vocabulary keeps text from failed responses out of command lines and public records.
+UNAVAILABLE_REASON = re.compile(r"http-[1-5][0-9]{2}|timeout|network|blocked")
+NEXT_TEXT = {
+    "HOLD": "判定を確定しない（合格にも不合格にもしない）。この出力を保留の記録に残し、unavailable のある出典を取得できてから動かし直す。",
+    "REFETCH": "refetch が true の出典の url を取得し、その出典を指す原則と照らす。食い違いは直し、照合できた出典だけ項目の取得日を進める。"
+               "sources の全部を照合できたら索引の legacy.fetched も進め、--render で集約を作り直してから動かし直す。"
+               "取得できない出典は取得日を進めず、--unavailable 出典ID=理由（http-NNN・timeout・network・blocked）を付けて動かし直す。"
+               "カタログを直さない担当は、照合の結果を報告に書いて依頼元に更新を頼み、直るまで判定を確定しない。",
+    "UNVERIFIED": "保存版で判定してよい。報告に「公式現行版との突合未実施」と、この出力を残す。",
+    "USE": "保存版で判定してよい。refetch_when の日付以外の条件に当たる時は、該当する出典を取得して照らし、"
+           "取得できなければ --unavailable を付けて動かし直す。",
+}
 
 
 def read_json(path, digests=None):
@@ -162,6 +177,77 @@ def review_manifest(directory, rubric):
     return {"criteria_sha256": digests[rubric], "principles": entries}
 
 
+def parse_unavailable(values):
+    """Turn repeated SOURCE=REASON arguments into {source: reason}; never echo a rejected value."""
+    result = {}
+    for value in values:
+        source, _, reason = value.partition("=")
+        if not source or not UNAVAILABLE_REASON.fullmatch(reason):
+            raise ValueError("--unavailable: 出典ID=理由 の形にし、理由は http-NNN・timeout・network・blocked のどれかにする")
+        if source in result:
+            raise ValueError("--unavailable: 同じ出典 ID を 2 回指定している")
+        result[source] = reason
+    return result
+
+
+def age_in_days(fetched, today):
+    if not isinstance(fetched, str) or not DATE_PATTERN.fullmatch(fetched):
+        return None
+    try:
+        return (today - date.fromisoformat(fetched)).days
+    except ValueError:
+        return None
+
+
+def freshness(legacy, today, unavailable=None):
+    """Judge the legacy JSON and every source its principles cite, as of today (a UTC date)."""
+    unavailable = unavailable or {}
+    principles = legacy.get("principles", []) if isinstance(legacy, dict) else None
+    sources = legacy.get("sources", {}) if isinstance(legacy, dict) else None
+    if not isinstance(principles, list) or not isinstance(sources, dict):
+        raise ValueError("legacy JSON needs a principles array and a sources object")
+    cited = sorted({item["source"] for item in principles if "source" in item})
+    # IDs go into line-based output (harness_check.sh), so a line break or tab must not pass.
+    if any(not SOURCE_ID.fullmatch(identifier) for identifier in cited):
+        raise ValueError("source IDs must be lowercase letters, digits and hyphens")
+    if unavailable.keys() - set(cited):
+        raise ValueError("--unavailable: 原則が指す出典に無い ID がある")
+    limit = legacy.get("max_age_days")
+
+    def judge(age):
+        # A date written in local time can be one day ahead of UTC.
+        if type(limit) is not int or limit < 1 or age is None or age < -1:
+            return "invalid"
+        return "expired" if age > limit else "fresh"
+
+    top_age = age_in_days(legacy.get("fetched"), today)
+    top = judge(top_age)
+    rows = []
+    for identifier in cited:
+        source = sources.get(identifier, {})
+        url, age = source.get("url"), age_in_days(source.get("fetched"), today)
+        parts = urlsplit(url) if isinstance(url, str) else None
+        status = judge(age) if parts and parts.scheme == "https" and parts.hostname else "invalid"
+        rows.append({
+            "id": identifier, "url": url, "fetched": source.get("fetched"), "age_days": age, "status": status,
+            "refetch": top != "fresh" or status != "fresh", "unavailable": unavailable.get(identifier),
+        })
+    statuses = {top, *(row["status"] for row in rows)}
+    status = next(name for name in ("invalid", "expired", "fresh") if name in statuses)
+    if any(row["refetch"] and row["unavailable"] for row in rows):
+        following = "HOLD"
+    elif status != "fresh":
+        following = "REFETCH"
+    else:
+        following = "UNVERIFIED" if unavailable else "USE"
+    return {
+        "today": today.isoformat(), "fetched": legacy.get("fetched"), "max_age_days": limit,
+        "age_days": max((age for age in (top_age, *(row["age_days"] for row in rows)) if age is not None), default=None),
+        "status": status, "next": following, "next_text": NEXT_TEXT[following],
+        "refetch_when": legacy.get("refetch_when", []), "sources": rows,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("catalog", type=Path)
@@ -170,13 +256,26 @@ def main():
     modes.add_argument("--render", type=Path, metavar="LEGACY_JSON")
     modes.add_argument("--resolve", action="store_true")
     modes.add_argument("--review-manifest", type=Path, metavar="CRITERIA")
+    modes.add_argument("--freshness", action="store_true",
+                       help="Judge the age of the legacy JSON given as catalog; read next_text for what to do.")
     parser.add_argument("--kind")
     parser.add_argument("--id", action="append", default=[])
     parser.add_argument("--criteria", type=Path, help="Resolve the IDs from the skill scoring rubric.")
+    parser.add_argument("--unavailable", action="append", default=[], metavar="SOURCE=REASON",
+                        help="A source that could not be fetched now: http-NNN, timeout, network or blocked.")
     args = parser.parse_args()
     if not args.resolve and (args.kind is not None or args.id or args.criteria):
         parser.error("--kind, --id and --criteria require --resolve")
+    if args.unavailable and not args.freshness:
+        parser.error("--unavailable requires --freshness")
     try:
+        if args.freshness:
+            sys.stdout.reconfigure(encoding="utf-8")
+            sys.stderr.reconfigure(encoding="utf-8")
+            today = datetime.now(timezone.utc).date()
+            result = freshness(read_json(args.catalog), today, parse_unavailable(args.unavailable))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return
         if args.review_manifest:
             print(json.dumps(review_manifest(args.catalog, args.review_manifest), indent=2))
             return

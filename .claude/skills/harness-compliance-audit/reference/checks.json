@@ -5,14 +5,14 @@
     {
       "id": "BP01",
       "target": "repo",
-      "check": "公式原則の構造化キャッシュ（anthropic-best-practices.yaml|json）の存在（無ければ FAIL）",
+      "check": "公式原則の構造化キャッシュ（anthropic-best-practices.json）の存在（無ければ FAIL）",
       "principles": [],
       "note": "判定基準を日付付きの構造化データで持つという本 skill の前提。公式原則ではなく運用上の前提"
     },
     {
       "id": "BP02",
       "target": "SoT",
-      "check": "fetched が max_age_days 以内か（超過は WARN）",
+      "check": "公式原則のカタログの status（_shared/scripts/anthropic_catalog.py の freshness）が fresh か（それ以外は WARN）",
       "principles": [],
       "note": "キャッシュの refetch_when 手順。公式原則ではなく運用上の前提"
     },

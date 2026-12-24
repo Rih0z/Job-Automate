@@ -5,13 +5,13 @@ allowed-tools: Read Bash Agent Glob Grep
 argument-hint: "[対象プロジェクトの絶対パス]（省略時は進行中 setup の state から取得）"
 metadata:
   provenance: official-derived
-  version: "1.2.0"
-  changelog: "1.2.0 不合格の後の進め方を loop_policy を指す共通の 1 行にし、3 回 FAIL で中断する文をなくした（fail_count は記録と表示だけ。CR-81 の段 3）。1.1.0 使用例・エラー対処・出力形式を追加し、山括弧表記を除去"
+  version: "1.2.1"
+  changelog: "1.2.1 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.2.0 不合格の後の進め方を loop_policy を指す共通の 1 行にし、3 回 FAIL で中断する文をなくした（fail_count は記録と表示だけ。CR-81 の段 3）。1.1.0 使用例・エラー対処・出力形式を追加し、山括弧表記を除去"
 ---
 
 # harness-setup-review — setup 後の抜け・混入レビュー
 
-移植元の clone で実行し、`.claude/skills/agent-harness-bootstrap/scripts/` と bash・python を使う。公式原則は移植元の `.claude/skills/_shared/anthropic-principles/` から解決する。索引の `legacy.refetch_when` に該当すれば公式 URL の現行版と照合する。旧集約形式のみの移植元ではその `refetch_when` と公式 URL を使う。
+移植元の clone で実行し、`.claude/skills/agent-harness-bootstrap/scripts/` と bash・python を使う。公式原則は移植元の `.claude/skills/_shared/anthropic-principles/` から解決する。判定の前に `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。確定しない時は `verify` を実行しない。
 
 state 更新、clear、起票は、利用者が明示的に開始したセットアップから呼ばれた場合、または利用者が本スキルを明示起動した場合に限る。説明を求められただけなら検査や更新は実行しない。
 
