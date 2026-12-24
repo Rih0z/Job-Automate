@@ -1,6 +1,6 @@
 {
   "schema": "review-conflict-policy/v1",
-  "updated": "2026-12-15",
+  "updated": "2026-12-24",
   "purpose": "審査・採点（レビュー・監査・工程のゲート）で、採点基準と採点対象が食い違った時の扱いと、例外（profile・N/A・除外）の作り方を決める共通の参照。基準を緩めて合格させるためのものではなく、何を対象から外し、外した部分を誰が代わりに見るかを構造化データで明示するためのもの。",
   "roles": "審査・採点の矛盾の型と例外の作り方の共通の参照。review-gate の実際の手順は review-gate の SKILL.md と criteria/design.json にあり、このファイルが無くても動く。stop-ai-slop-jp/criteria/scoring.json の conflict_policy は、この手順を文章の採点に当てた具体例（third-party として取り込んだ skill の中に、この repo が後から足したもの。扱いは CR-70 に残す）。stop-ai-slop-jp が無い環境では example_ref を読み飛ばす。",
   "conflict_types": [
@@ -93,7 +93,7 @@
     "official_divergence": [{"url": "https://code.claude.com/docs/en/best-practices", "section": "Steer the session", "quote": "after two failed corrections run `/clear` and write a better prompt instead of a third.", "differs_from": "R1（回数を見直しのきっかけにしない）", "reason": "利用者の明示の指示（CR-81 requests[0]『回数で打ち止めるのはナンセンス』）による運用者の差。失敗の続いた context を持ち込まず新しい別エージェントが見直す点は reexam で近いが、合っているとは言い切らない。公式の側は recommendation", "origin": "operator"}, {"url": "https://www.anthropic.com/engineering/building-effective-agents", "section": "Agents", "quote": "stopping conditions (such as a maximum number of iterations) to maintain control", "differs_from": "R1（審査のループそのものには回数の上限を置かない）", "reason": "利用者の明示の指示（CR-81 requests[0]）による運用者の差。制御は兆候による見直し（R3）・残すと出る害で続け方を決めること（R5）・実行の基盤の停止条件（R6）で保つ。公式の側は recommendation の例示", "origin": "operator"}, {"url": "https://code.claude.com/docs/en/best-practices", "section": "Review against your spec", "quote": "If you fix every finding, you end up with extra abstraction layers and tests for cases that can't happen.", "differs_from": "R2（重大な指摘が 0 件の FAIL も直して PASS まで回す）", "reason": "合否は観点定義の pass_rule が決め、過剰な指摘への対処は観点の側を直す（reexam_steps の 5 で任意に分ける・profile・例外を提案する）。ただし reexam は S1〜S5 の兆候が出た後に始まるので、兆候が出るまでは correctness に関わらない指摘も直す。利用者の指示（CR-81 requests[2]『もう少し直せばいい感じになりそうなら、そのまま直したらいい』）による運用者の差", "origin": "operator"}]
   },
   "adopted_by": [
-    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行と、criteria/design.json・implementation.json の profiles"},
+    {"skill": "review-gate", "where": "SKILL.md の運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行と、criteria/design.json・implementation.json の profiles、criteria/harness-plan.json の観点 consistency"},
     {"skill": "review-skill", "where": "SKILL.md の手順 5 の中の箇条"},
     {"skill": "skills-audit", "where": "references/criteria.md の冒頭"},
     {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 3. 統合」"},
@@ -105,6 +105,10 @@
     {"skill": "slide-composition-planner", "where": "SKILL.md の「エラー時」"},
     {"skill": "source-verification-scan", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文"},
     {"skill": "thumbnail-generation", "where": "SKILL.md の「レビュー判定と戻り先」「失敗時の判定と対処」"},
-    {"skill": "issue-lifecycle-tracking", "where": "references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」"}
+    {"skill": "issue-lifecycle-tracking", "where": "references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」"},
+    {"skill": "agent-harness-bootstrap", "where": "SKILL.md の Step 7・Step 9 と、step7-reviewer-procedure.md・step8-step9-output-and-verify.md・selection-flow.md の不合格時の共通の 1 行、operational-knowhow.md の「進まない時」"},
+    {"skill": "harness-setup-review", "where": "SKILL.md の手順の、FAIL の時の共通の 1 行"},
+    {"skill": "handoff-cold-read", "where": "criteria/cold-read.json の retry_and_incomplete の②"},
+    {"skill": "mcp-server-review", "where": "SKILL.md の手順 5 の FAIL の箇条と「限界」、criteria/profiles.json の N/A の rule と loop"}
   ]
 }

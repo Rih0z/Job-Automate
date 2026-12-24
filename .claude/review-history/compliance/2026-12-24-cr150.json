@@ -1,0 +1,24 @@
+{
+  "schema": "compliance-review/cr150-v1",
+  "date": "2026-12-24",
+  "finding": "CR-150",
+  "weight": "ふつう（.claude/agent-separation.md の「審査の重さ」。④ の file に当たるが、審査の求めは消さず、利用先の一覧の欄だけを変えた）",
+  "code_review": {
+    "tool": "/code-review medium --include-nits --include-pre-existing --max-findings all",
+    "findings": 9,
+    "fixed": ["試験 c39 の弱い照合", "git の失敗の試験", "policy の欠けを黙って通す", "履歴や台帳の文字列も数える限界の明記", "review-gate の where", "重複の検出", "追跡していない file の試験", "git add の案内"],
+    "not_fixed": ["agent-harness-bootstrap/provenance.json の applies_to の同じ一覧の古さ（この課題の担当の範囲の外）"],
+    "recheck": "直した後の版を readonly-reviewer が確かめて PASS（新しい blocker・major は 0 件）"
+  },
+  "audit": {
+    "procedure": "harness-compliance-audit",
+    "reviewer": "readonly-reviewer（別エージェント。作成者は判定していない）",
+    "mechanical": "harness_check.sh: FAIL=0 WARN=0",
+    "results": [
+      {"target": ".claude/skills/_shared/review-conflict-policy.json", "score": 97, "verdict": "PASS", "findings": ["minor: review-gate の where に SKILL.md 手順 2 の harm_rule の参照が無い", "info: agent-harness-bootstrap の where に maintainer-checklist.md と provenance.json が無い"]},
+      {"target": ".claude/skills/_shared/compliance-roadmap.md", "score": 100, "verdict": "PASS", "findings": ["info: 実行のきっかけに adopted_by 自体を直した時が無い"]}
+    ],
+    "audit_checks": {"no-loosening": "PASS", "where-accuracy": "PASS", "list-complete": "PASS（17 skill で一致）", "no-reader": "PASS（adopted_by を読むのは V10 とその試験だけ）"},
+    "limits": "公式照合の観点 JSON に、この 2 file を対象にする観点は無い。公式ページは取得し直していない"
+  }
+}

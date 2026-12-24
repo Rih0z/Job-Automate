@@ -432,6 +432,78 @@ class CheckComplianceStatusTest(unittest.TestCase):
         self.assertViolation(r, "V9", "git ls-files")
         self.assertViolation(r, "V2", "a.one")
 
+    # --- V10: review-conflict-policy.json の adopted_by と、実際に参照する skill の食い違い ---
+
+    def policy(self, adopted_by, *referrers):
+        """adopted_by を持つ policy と、それを参照する skill を作る。"""
+        self.tracked(".claude/skills/_shared/review-conflict-policy.json", json.dumps({"adopted_by": adopted_by}))
+        for name in referrers:
+            self.tracked(f".claude/skills/{name}/references/r.md", "`_shared/review-conflict-policy.json` の loop_policy\n")
+
+    def test_c35_adopted_by_matching_references_passes(self):
+        self.policy([{"skill": "a", "where": "w"}, {"skill": "b", "where": "w"}], "a", "b")
+        self.tracked(".claude/skills/a/SKILL.md", "review-conflict-policy を 2 つ目の file でも参照\n")
+        self.tracked(".claude/skills/_shared/note.md", "review-conflict-policy\n")
+        self.tracked("docs/x.md", "review-conflict-policy\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_c36_referring_skill_missing_from_adopted_by_is_violation(self):
+        self.policy([{"skill": "a", "where": "w"}], "a", "b")
+        r = self.run_check()
+        self.assertViolation(r, "V10", " b ")
+        self.assertIn("violations=1", r.stdout)
+
+    def test_c37_adopted_by_skill_without_reference_is_violation(self):
+        self.policy([{"skill": "a", "where": "w"}, {"skill": "gone", "where": "w"}], "a")
+        r = self.run_check()
+        self.assertViolation(r, "V10", " gone ")
+        self.assertIn("violations=1", r.stdout)
+
+    def test_c38_stale_entry_is_found_even_when_nothing_refers(self):
+        self.policy([{"skill": "gone", "where": "w"}])
+        self.assertViolation(self.run_check(), "V10", " gone ")
+
+    def test_c39_malformed_adopted_by_is_violation_not_traceback(self):
+        for bad in (None, "a", ["a"], [{"where": "w"}], [{"skill": 1}], [{"skill": 1}, {"skill": "x"}]):
+            with self.subTest(adopted_by=bad):
+                self.policy(bad, "a")
+                r = self.run_check()
+                self.assertNoCrash(r)
+                self.assertViolation(r, "V10", "の形で読めない")
+
+    def test_c40_unreadable_policy_is_violation_not_traceback(self):
+        self.tracked(".claude/skills/_shared/review-conflict-policy.json", "{")
+        r = self.run_check()
+        self.assertNoCrash(r)
+        self.assertViolation(r, "V10", "の形で読めない")
+
+    def test_c41_missing_policy_with_references_is_violation(self):
+        self.policy([{"skill": "a", "where": "w"}], "a")
+        os.remove(os.path.join(self.root, ".claude", "skills", "_shared", "review-conflict-policy.json"))
+        self.assertViolation(self.run_check(), "V10", "が無いのに")
+
+    def test_c42_git_failure_is_violation_not_silent_pass(self):
+        self.policy([{"skill": "a", "where": "w"}], "a")
+        self.assertViolation(self.run_check(PATH=self.root), "V10", "git grep が失敗")
+        with tempfile.TemporaryDirectory() as plain:
+            with open(os.path.join(plain, "ev.md"), "w", encoding="utf-8") as f:
+                f.write("x\n")
+            r = self.run_check(root=plain, GIT_CEILING_DIRECTORIES=os.path.dirname(os.path.realpath(plain)))
+            self.assertViolation(r, "V10", "git grep が失敗")
+
+    def test_c43_duplicate_skill_is_violation(self):
+        self.policy([{"skill": "a", "where": "w"}, {"skill": "a", "where": "x"}], "a")
+        self.assertViolation(self.run_check(), "V10", "重複")
+
+    def test_c44_untracked_file_is_not_a_reference(self):
+        self.policy([{"skill": "a", "where": "w"}], "a")
+        os.makedirs(os.path.join(self.root, ".claude", "skills", "draft"))
+        with open(os.path.join(self.root, ".claude", "skills", "draft", "SKILL.md"), "w", encoding="utf-8") as f:
+            f.write("review-conflict-policy\n")
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_c11_real_repository_data(self):
         cache = os.path.join(REPO, ".claude", "skills", "_shared", "anthropic-best-practices.json")
         status = os.path.join(REPO, ".claude", "skills", "_shared", "compliance-status.json")

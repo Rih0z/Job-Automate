@@ -35,7 +35,7 @@
 
 ## 状況ファイルの整合検査
 
-`compliance-status.json` を編集したら次を実行する（cache の全 principle と状況の全単射・evidence パスの実在・status / severity の enum・backlog と partial の cr 必須と、公式原則のカタログの名前の近くに件数を固定して書いた行が無いことを検査〈範囲と限界は script の先頭の V9〉。違反があれば exit 1）:
+`compliance-status.json` を編集した時と、`review-conflict-policy.json` への参照を skill に足した・消した時は、次を実行する（新しい file は先に `git add` する。追跡していない file は見ない）（cache の全 principle と状況の全単射・evidence パスの実在・status / severity の enum・backlog と partial の cr 必須と、公式原則のカタログの名前の近くに件数を固定して書いた行が無いこと、`review-conflict-policy.json` の `adopted_by` が実際に参照する skill と合うことを検査〈範囲と限界は script の先頭の V9・V10〉。違反があれば exit 1）:
 
 ```bash
 python .claude/skills/_shared/scripts/check_compliance_status.py

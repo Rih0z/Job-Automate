@@ -19,6 +19,10 @@
      見るのは git が追跡する *.md と docs/pages/*.json。日付つきの記録（issue/・review-history・changelog と history の file・『- YYYY-MM-DD』で始まる行）は見ない。
      見つけないもの: カタログの名前から 80 字より離れた件数、1 桁の数、漢数字、原則の後ろの単位の無い数（『原則 137』）、
      原則との間に上の式に無い語が入る書き方
+  V10 review-conflict-policy.json の adopted_by（手書きの利用先の一覧）が、実際に参照する skill と食い違う。
+     参照は、_shared を除く .claude/skills/<名前>/ の追跡ファイルに review-conflict-policy の文字列があること。
+     履歴や台帳の行にある文字列も参照に数えるので、実際の参照が消えても、それらに残る skill（provenance.json を持つ物など）は見つけない。
+     見ないもの: where の文、skill の外（CLAUDE.md・docs・workflows）の参照、ほかの手書きの一覧（カタログの used_by など）
 違反が 1 件でもあれば exit 1、無ければ exit 0。
 
 使い方:
@@ -50,6 +54,7 @@ _JOIN = r"(?:数|は|が|全部で|全|計|約|時点|現在|で|\d{4}-\d{2}-\d{
 _COUNT = (rf"(?:{_NUMBER}(?:件|個|項目)?\s*の?\s*(?:公式の?|official\s+)?{_WORD}"
           rf"|{_WORD}{_JOIN}{_NUMBER}(?:件|個|項目))")
 FIXED_COUNT = re.compile(rf"{_CATALOG}[^\n]{{0,80}}?{_COUNT}|{_COUNT}[^\n]{{0,80}}?{_CATALOG}", re.I)
+POLICY = ".claude/skills/_shared/review-conflict-policy.json"
 DATED_RECORDS = ("issue/", ".claude/review-history/")
 HISTORY_FILE = re.compile(r"(?:^|/)(?:changelog|history)\.(?:md|json)$", re.I)
 DATED_ENTRY = re.compile(r"\s*[-*] \d{4}-\d{2}-\d{2}")
@@ -206,6 +211,34 @@ def check_fixed_counts(root):
     return v
 
 
+def check_policy_adopters(root):
+    """V10。adopted_by と、実際に参照する skill の差を両方の向きで返す。"""
+    try:
+        r = subprocess.run(["git", "-C", root, "grep", "-l", "-z", "-F", "review-conflict-policy", "--",
+                            ".claude/skills/*/*", ":!.claude/skills/_shared"], capture_output=True)
+        # 終了コード 1 は「一致なし」で、失敗ではない
+        error = (r.stderr.decode("utf-8", "replace").strip() or f"exit {r.returncode}") if r.returncode not in (0, 1) else ""
+    except OSError as ex:  # git が無い
+        error = str(ex)
+    if error:
+        return [f"V10 git grep が失敗し、参照を調べられない: {error}"]
+    actual = {path.split("/")[2] for path in r.stdout.decode("utf-8", "replace").split("\0") if path}
+    try:
+        with open(os.path.join(root, POLICY), encoding="utf-8-sig") as f:
+            listed = [e["skill"] for e in json.load(f)["adopted_by"]]
+        if not all(isinstance(name, str) for name in listed):
+            raise TypeError("skill が文字列でない")
+    except FileNotFoundError:
+        return [f"V10 {POLICY} が無いのに、参照する skill がある: {', '.join(sorted(actual))}"] if actual else []
+    except (OSError, ValueError, KeyError, TypeError) as ex:
+        return [f"V10 {POLICY} の adopted_by を [{{\"skill\": 文字列}}] の形で読めない: {ex!r}"]
+    return ([f"V10 skill {name} は review-conflict-policy を参照しているのに adopted_by に無い（skill と where を足す）"
+             for name in sorted(actual - set(listed))]
+            + [f"V10 adopted_by の {name} は review-conflict-policy を参照していない（行を消す）"
+               for name in sorted(set(listed) - actual)]
+            + [f"V10 adopted_by に {name} が重複している" for name in sorted(set(listed)) if listed.count(name) > 1])
+
+
 def _inside(root, path):
     full = os.path.normpath(os.path.join(root, path))
     try:
@@ -278,7 +311,7 @@ def main():
     if not isinstance(cache, dict) or not isinstance(status, dict):
         print("ERROR cache と status の最上位は object でなければならない")
         return 2
-    v = check(cache, status, a.root) + check_fixed_counts(a.root)
+    v = check(cache, status, a.root) + check_fixed_counts(a.root) + check_policy_adopters(a.root)
     for line in v:
         print(line)
     def count(x):
