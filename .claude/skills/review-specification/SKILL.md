@@ -5,7 +5,7 @@ allowed-tools: Read Glob Grep Agent
 argument-hint: "[レビュー対象の技術仕様書ファイルの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # /review-specification — 技術仕様書 品質レビュー（エージェント分離実行）
@@ -14,7 +14,7 @@ metadata:
 > 作成時の思考過程・設計判断・会話履歴をレビューエージェントに渡さないことで客観性を確保する。
 
 対象: `specification` skill をもとに生成された技術仕様書
-前提: `.claude/agents/readonly-reviewer.md` と `.claude/skills/_shared/review-rubrics.yaml` は Job-Automate repo の固有ファイルで、あればそれを使う。無い環境では `references/reviewer-fallback.md`（審査エージェントの条件・共通原則・判定帯・重大度の定義）で代替でき、SKILL.md と references/ だけで動く。
+前提: `.claude/agents/readonly-reviewer.md` と `.claude/skills/_shared/review-rubrics.yaml` は Job-Automate repo の固有ファイルで、あればそれを使う。無い環境では `references/reviewer-fallback.md`（審査エージェントの条件・共通原則・判定帯・重大度の定義）で代替でき、SKILL.md と references/ だけで動く。構成図の描き方の観点は `architecture-diagram-docs` skill を正本として指す。無い環境での扱いは `references/review-criteria.md` の観点 2 にある。
 パス表記: 審査エージェントは別プロセスで、プロジェクト直下を基準にパスを解決できるとは限らない。テンプレート中の `<SKILL_DIR>`（この skill のディレクトリの絶対パス。呼び出し時に解決する）と `<REPO_ROOT>`（Job-Automate repo のルートの絶対パス。repo 固有ファイルがある時だけ使う）は、呼び出し側が絶対パスに置き換えてから渡す。
 目的: 「要件の網羅性・正確性」「アーキテクチャ・技術選定の妥当性」「API・データ設計の品質」「テスト・品質保証戦略」「実装計画・運用設計」の5軸で技術仕様書を100点満点で評価する。
 
@@ -71,6 +71,8 @@ correctness と明記された要件に関わる問題だけを重大な指摘�
 ## レビュー観点（5項目・各20点・合計100点）
 
 詳細なチェック項目と採点目安は `<SKILL_DIR>/references/review-criteria.md` にある。これを Read し、全項目を省略せずに適用すること。読めない場合はその旨を結果の「補足コメント」に書き、`<SKILL_DIR>/references/reviewer-fallback.md` があればそれを読み、無ければ5項目の名称（1. 要件の網羅性・正確性 / 2. アーキテクチャ・技術選定の妥当性 / 3. API・データ設計の品質 / 4. テスト・品質保証戦略 / 5. 実装計画・運用設計）と各20点の配点だけで採点して「詳細基準未参照」と明記する。
+
+観点2のシステム構成図は、`<SKILL_DIR>/../architecture-diagram-docs/criteria/doc-practices.json` の `DOC-15`・`DOC-22`〜`DOC-25` に照らす。読み方と、この file が無い時の扱いは `review-criteria.md` の観点 2 の「構成図の観点の正本」に従う。
 
 ## 採点方法（総合点：100点満点）
 
@@ -169,6 +171,7 @@ correctness と明記された要件に関わる問題だけを重大な指摘�
 - 詳細な観点と採点目安: `references/review-criteria.md`（この skill 内で完結。元プロンプトが無い環境でも動く）
 - repo 固有ファイルが無い環境の代替: `references/reviewer-fallback.md`
 - 元プロンプト（任意・詳細確認用。Job-Automate repo 内にのみ存在し、無くても動く）: `workflows/business-planning/review-specification.md`
+- 構成図の描き方の観点の正本: `architecture-diagram-docs` skill の `criteria/doc-practices.json`（無い環境での扱いは `references/review-criteria.md` の観点 2）
 - 前ステップ（技術仕様書作成）: `specification` skill
 
 ## 評価シナリオ
@@ -181,6 +184,7 @@ skill を使った場合と使わない場合（同じ仕様書を会話内で�
 
 ## 更新履歴
 
+- 1.5.0: 観点 2 のシステム構成図の描き方を、`architecture-diagram-docs` の観点（正本）に照らす形にし、正本が無い環境での扱いを書いた。配点・採点目安・判定帯は変えていない。
 - 1.4.0: 確認事項5項目をテンプレートの差し込み口に追加。審査エージェントに渡すパスを SKILL_DIR・REPO_ROOT の絶対パス表記に統一。rubrics が読めない時の対処を reviewer-fallback.md に揃えた。依頼文に重大指摘の線引きを追加。使用例を手順の後へ移動し、評価シナリオを追加。
 
 - 1.3.0: repo 固有ファイルが無い環境の代替を `references/reviewer-fallback.md` に追加。確認事項の項目数の表記を 5 項目に訂正。使用例にエージェント起動失敗の流れを追加。
