@@ -438,7 +438,7 @@
               "<code>P2</code>",
               "1",
               "<code>rules</code> + <code>skill:review-skill</code> + <code>skill:agent-harness-bootstrap</code>",
-              "未着手",
+              "進行中",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-94</code>・<code>CR-91</code>・<code>CR-95</code>・<code>CR-143</code>"
@@ -2713,11 +2713,35 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-24"
+              "html": "状態: 進行中　日付: 2026-12-25"
             },
             {
               "type": "p",
               "html": "調査とスライドの審査の記録で、合否と指摘が食い違っていたら保存を止める"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-154",
+      "label": "CR-154",
+      "sections": [
+        {
+          "id": "issue-cr-154-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "負荷の高い時に hook が時間切れで中断され、gate を評価しないまま commit・push が通る・編集の記録が落ちる"
             }
           ]
         }
