@@ -12,7 +12,7 @@
 #   - 長期計画の形と一致（CR-187。移植元の repo だけ）: .claude/request-intake.json があり、commit する木がこの repo の主の作業ツリーで、
 #     長期計画に関わるファイルが stage してある時に、file_issue.py check --staged を実行する（規則は file_issue.py --help）。
 #     最後まで動いて誤りを見つけた時（SUMMARY の行があり exit 1）だけ止める。python は構文の誤りでも 1 で終わるので、SUMMARY も見る。
-#   - 最初の 2 つのどちらかが exit 1（欠け）か exit 2（台帳・設定が不正）なら止める:
+#   - 最初の 2 つのどちらかが exit 1（欠け）か exit 2（台帳・設定が不正。check-new は git の失敗と想定外の例外も 2）なら止める:
 #     {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":...}}
 #   - 評価できない時（python が無い・検査の python が途中で落ちた・時間切れ・その他の終了コード）は止めず、
 #     systemMessage で知らせて通す。入力の JSON は stdin で python に渡す（argv だと長いコマンドで溢れ、黙って通るため）。

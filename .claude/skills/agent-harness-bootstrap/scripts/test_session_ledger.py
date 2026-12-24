@@ -423,6 +423,71 @@ class CloseTests(Base):
         self.assertTrue(self.ledger("s2")["ended"])
 
 
+class ExcludedRowTests(Base):
+    """道具が状態を書く置き場は登録できず、前からある行は台帳を閉じるのを妨げない（CR-154）。"""
+    STATE = (".tmp/skill-review-gate/edits-s1/e-1.json", ".tmp/local-propagation/commits-s1.txt",
+             ".tmp/push-queue/0123456789ab/a.txt")
+
+    def old_rows(self):
+        """除外の 4 か所の in-use と done、.tmp/ の外を指す in-use の行を返す（外の file は .tmp/ の隣に置く）。"""
+        rows = []
+        for rel in (*self.STATE, ".tmp/handoffs/a.md"):
+            for status in ("in-use", "done"):
+                path = f"{rel}.{status}"
+                self.tmpfile(path)
+                rows.append((path, status))
+        self.tmpfile("outside.txt")
+        return rows + [(".tmp/../outside.txt", "in-use")]
+
+    def assert_files_remain(self, rows):
+        for path, _ in rows:
+            self.assertTrue((self.root / path).exists(), path)
+
+    def test_register_refuses_tool_state(self):  # E1
+        self.write_ledger("s1")
+        for rel in self.STATE:
+            with self.subTest(path=rel):
+                self.tmpfile(rel)
+                r = self.assert_unchanged_after("s1", "register", "--session", "s1", rel, code=2)
+                self.assertIn("除外", r.stderr)
+
+    def test_close_is_not_blocked_by_rows_that_became_excluded(self):  # E2
+        rows = self.old_rows()
+        self.write_ledger("s1", requests=["satisfied"], files=rows)
+        r = self.run_cli("close", "--session", "s1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        kept = [l for l in r.stdout.splitlines() if l.startswith("残す: ")]
+        self.assertEqual(len(kept), len(rows), r.stdout)
+        self.assert_files_remain(rows)
+        self.assertFalse(self.ledger_path("s1").exists())
+
+    def test_close_still_waits_for_ordinary_in_use_files(self):  # E3（ディレクトリになった行も、ふつうの行として待つ）
+        rows = self.old_rows()
+        self.tmpfile(".tmp/a.json")
+        (self.root / ".tmp" / "d").mkdir()
+        self.write_ledger("s1", requests=["satisfied"], files=rows + [(".tmp/a.json", "in-use"), (".tmp/d", "in-use")])
+        r = self.run_cli("close", "--session", "s1")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertEqual([l for l in r.stdout.splitlines() if l.startswith("使用中: ")],
+                         ["使用中: .tmp/a.json", "使用中: .tmp/d"])
+        self.assertTrue(self.ledger_path("s1").exists())
+
+    def test_orphans_close_rows_that_became_excluded(self):  # E4
+        rows = self.old_rows()
+        self.tmpfile(".tmp/a.json")
+        self.write_ledger("s2", requests=["satisfied"], files=rows, ended=True)
+        self.write_ledger("s3", requests=["untriaged"], files=rows, ended=True)
+        self.write_ledger("s4", requests=["untriaged"], files=rows + [(".tmp/a.json", "in-use")], ended=True)
+        r = self.run_cli("orphans", "--current", "s1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(self.ledger_path("s2").exists())
+        line = {n: next((l for l in r.stdout.splitlines() if f"{n}.json" in l), "") for n in ("s3", "s4")}
+        self.assertIn("未消化 1 件", line["s3"])
+        self.assertNotIn("使用中", line["s3"])
+        self.assertIn("（使用中の一時ファイル 1 件）", line["s4"])
+        self.assert_files_remain(rows)
+
+
 class OrphanTests(Base):
     def test_L17_orphans_close_only_ended_or_stale(self):
         self.write_ledger("s1", requests=["untriaged"])

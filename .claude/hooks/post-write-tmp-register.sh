@@ -5,6 +5,7 @@
 # 処理は session_ledger.py hook register に任せる（stdin の hook 入力をそのまま渡す）。台帳は <project>/.tmp/session-ledger/。
 # python が見つからない時: 何もせず通す。
 # python は全部 -S（site を読まない）で起動する。負荷の高い時に site を読むだけで 5 秒を超え、時間切れになるため（CR-154）。呼ぶ script は標準ライブラリと同じ repo の部品だけを使う。
+# 登録の timeout で中断されると登録は落ち、知らせる物は無い。落ちても .tmp/ に file が残るだけなので、気づく仕組みは置かない（使い終わったら session_ledger.py register で足すか、手で消す）。
 # データの置き場（repo のルート）: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 
 set -uo pipefail

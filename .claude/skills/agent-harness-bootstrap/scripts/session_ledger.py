@@ -43,7 +43,8 @@ OPEN = ("untriaged", "in-scope")
 REF_RE = {"issued": re.compile(r"^CR-\d+$"), "knowhow": re.compile(r"^KH-\d{4}$"),
           "requirement": re.compile(r"^R-\d{3}$")}
 EXCLUDED = (".tmp/session-ledger/", ".tmp/handoffs/", ".tmp/handoff-ledger.json", ".tmp/discovery-log.md",
-            ".tmp/session-start/", ".tmp/archive/", ".tmp/harness-setup/", ".tmp/work/")
+            ".tmp/session-start/", ".tmp/archive/", ".tmp/harness-setup/", ".tmp/work/",
+            ".tmp/skill-review-gate/", ".tmp/local-propagation/", ".tmp/push-queue/")
 TEXT_MAX = 20000
 TEXT_HEAD = 2000
 REQ_MAX = 2000
@@ -605,6 +606,12 @@ def cmd_file(store, a):
     return 0
 
 
+def _in_use(store, d):
+    """閉じる前に片付けを待つ file の行。check_path が断る行（除外・.tmp/ の外）は、消すことも状態を変えることもできないので待たない。"""
+    return [f for f in d.get("files", [])
+            if f.get("status") == "in-use" and store.check_path(f["path"], allow_dir=True)[0] is not None]
+
+
 def _live_in_use(store, sid):
     """他の生きている session の台帳で in-use の path の集合（path → session）。"""
     out = {}
@@ -630,7 +637,7 @@ def _close(store, sid, out, touch=True):
         out.append("close: 台帳なし")
         return 0
     opens = [r for r in d["requests"] if r.get("status") in OPEN]
-    in_use = [f for f in d["files"] if f.get("status") == "in-use"]
+    in_use = _in_use(store, d)
     if opens or in_use:
         store.commit(sid, d, merged, touch=touch)
         for r in opens:
@@ -763,7 +770,7 @@ def _orphans_locked(store, cur, stale_hours, out):
         if rc == 3:
             d = store.load(sid) or {}
             n = open_count(store, sid, d)
-            busy = sum(1 for f in d.get("files", []) if f.get("status") == "in-use")
+            busy = len(_in_use(store, d))
             line = f"孤児: .tmp/session-ledger/{sid}.json 未消化 {n} 件"
             if busy:
                 line += f"（使用中の一時ファイル {busy} 件）"

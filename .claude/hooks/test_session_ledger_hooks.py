@@ -329,5 +329,81 @@ class WriteHookPythonWithoutSite(Base):
         self.assertEqual(self.with_site(), [])
 
 
+class LedgerHooksPythonWithoutSite(Base):
+    """指示の記録・Stop・SessionEnd の hook が起動する python のすべてに -S を付ける（CR-154。中断されると利用者の指示が台帳から抜ける）。"""
+    HOOKS = ("user-prompt-capture.sh", "stop-session-ledger-gate.sh", "session-end-ledger.sh")
+
+    def setUp(self):
+        super().setUp()
+        env, self.with_site, self.put_pythons, self.broken_was_run = python_probe(self.root)
+        patcher = mock.patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def run_one(self, name):
+        """台帳を「未振り分け 1 件」（SessionEnd は「消化ずみ 1 件」）にし、本番と同じく PYTHONUTF8 を置かずに起動する。"""
+        self.write_ledger("s1", ["satisfied" if name == "session-end-ledger.sh" else "untriaged"])
+        r = self.hook(name, {"session_id": "s1", "prompt": "日本語の指示 — 全角", "stop_hook_active": False,
+                             "last_assistant_message": "途中です"}, utf8_env=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r
+
+    def assert_works(self, name):
+        r = self.run_one(name)
+        if name == "user-prompt-capture.sh":
+            self.assertEqual([q["text"] for q in self.ledger("s1")["requests"]], ["指示その1", "日本語の指示 — 全角"])
+            self.assertIn("U-002 を記録", r.stdout)
+        elif name == "stop-session-ledger-gate.sh":
+            j = self.parsed(r)
+            self.assertEqual(j.get("decision"), "block")
+            self.assertIn("指示その1", j["reason"])
+        else:
+            self.assertFalse(self.ledger_path("s1").exists())
+
+    def test_ledger_hooks_start_no_python_with_site(self):  # S1
+        self.put_pythons("real", "real", "real")
+        for name in self.HOOKS:
+            with self.subTest(hook=name):
+                before = len(self.with_site())
+                self.assert_works(name)
+                self.assertEqual(self.with_site()[before:], [])
+
+    def test_ledger_hooks_skip_a_broken_candidate(self):  # S2
+        self.put_pythons("broken", "real", "real")
+        for name in self.HOOKS:
+            with self.subTest(hook=name):
+                (self.root / "broken.txt").unlink(missing_ok=True)
+                self.assert_works(name)
+                self.assertTrue(self.broken_was_run())
+
+    def test_ledger_hooks_pass_when_all_candidates_are_broken(self):  # S3
+        self.put_pythons("broken", "broken", "broken")
+        for name in self.HOOKS:
+            with self.subTest(hook=name):
+                (self.root / "broken.txt").unlink(missing_ok=True)
+                r = self.run_one(name)
+                self.assertTrue(self.broken_was_run())
+                self.assertEqual(len(self.ledger("s1")["requests"]), 1)
+                if name == "stop-session-ledger-gate.sh":
+                    self.assertNotIn("decision", self.parsed(r))
+                    self.assertIn("python が見つからない", self.parsed(r)["systemMessage"])
+                else:
+                    self.assertEqual(r.stdout, "")
+
+    def test_ledger_hooks_use_a_candidate_broken_only_in_site(self):  # S4
+        self.put_pythons("broken", "broken", "broken only in site")
+        for name in self.HOOKS:
+            with self.subTest(hook=name):
+                self.assert_works(name)
+
+    def test_ledger_hooks_skip_a_candidate_broken_only_without_site(self):  # S5
+        self.put_pythons("broken only without site", "real", "real")
+        for name in self.HOOKS:
+            with self.subTest(hook=name):
+                before = len(self.with_site())
+                self.assert_works(name)
+                self.assertEqual(self.with_site()[before:], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -180,6 +180,15 @@ class TestLedgerGate(unittest.TestCase):
         self.assertTrue(self.denied(out), out)
         self.assertIn("knowhow", out["hookSpecificOutput"]["permissionDecisionReason"])
 
+    def test_git_failure_in_check_new_is_denied(self):  # G1（CR-154。終了コード 2 は、台帳の不正だけでなく git の失敗でも止まる）
+        (self.root / ".git" / "index").write_bytes(b"broken")
+        rc, out, err = self.run_hook("git commit -m x")
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(self.denied(out), out)
+        reason = out["hookSpecificOutput"]["permissionDecisionReason"]
+        self.assertIn("git ls-files に失敗", reason)
+        self.assertNotIn("related キーが無い", reason)
+
     def test_J3g_timeout_passes_with_system_message(self):
         self.ledger("queued")
         self.env["LEDGER_GATE_TIMEOUT_SEC"] = "0.001"

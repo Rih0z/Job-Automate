@@ -517,8 +517,10 @@ class NarrowBase(unittest.TestCase):
         with open(p, encoding="utf-8") as f:
             return [l for l in f.read().splitlines() if "--githooks-status" not in l]
 
-    def run_hook(self, command, tool="Bash", cwd="ROOT", timeout_sec="60", env_extra=None):  # 設計 B: 負荷で時間切れに変わらないよう 60 秒
+    def run_hook(self, command, tool="Bash", cwd="ROOT", timeout_sec="60", env_extra=None, session=None):  # 設計 B: 負荷で時間切れに変わらないよう 60 秒
         payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": command}}
+        if session is not None:
+            payload["session_id"] = session
         if cwd == "ROOT":
             payload["cwd"] = self.root
         elif cwd is not None:
@@ -828,6 +830,15 @@ class NarrowRealGate(NarrowBase):
         self.assertIn("PASS でない", reason)
         self.assertIn("other", reason)
 
+    def test_commit_is_denied_even_when_the_edit_was_not_recorded(self):  # K1（CR-154。記録の hook が時間切れで落ちた形）
+        hp = self.hp
+        hp.write_skill(self.root, "other", {"SKILL.md": "---\nname: other\ndescription: 試験用\n---\n未レビュー\n"})
+        self.git("add", ".claude/skills/other")
+        self.write(".tmp/skill-review-gate/edits-s1/start.json", '{"started_at": 0}\n')
+        reason = self.deny_reason(self.run_hook("git commit -m 'x'", timeout_sec="120", session="s1"))
+        self.assertIn("PASS でない", reason)
+        self.assertIn("other", reason)
+
 
 class PushTool(NarrowBase):
     """送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。"""
@@ -876,6 +887,11 @@ class PushTool(NarrowBase):
                     "python a/test_push_own_commits.py"):
             with self.subTest(cmd=cmd):
                 self.assertEqual(self.run_hook(cmd), "")
+
+    def test_tool_place_past_deadline_denies(self):  # K2（CR-154。場所を決められないまま通さない。期限は、必ず過ぎている長さ）
+        self.set_full(0)
+        self.assertEqual(self.run_hook(self.call()), "")  # 期限の中なら通る（対の確認）
+        self.assertIn("送る道具の範囲は評価不能", self.deny_reason(self.run_hook(self.call(), timeout_sec="0.001")))
 
     def test_skill_review_gate_uses_from_worktree(self):
         self.set_full(1, bad=["foo"])
