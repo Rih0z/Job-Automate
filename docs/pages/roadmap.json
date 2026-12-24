@@ -414,7 +414,7 @@
               "<code>P3</code>",
               "1",
               "<code>rules</code> + <code>skill:agent-harness-bootstrap</code>",
-              "未着手",
+              "進行中",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-74</code>・<code>CR-118</code>"
@@ -858,9 +858,9 @@
               "<code>P3</code>",
               "3",
               "<code>skill:architecture-diagram-docs</code>",
-              "進行中",
+              "保留",
               "<a href=\"architecture-doc-kit.html#sec-s1\">アーキテクチャ文書キットの目的</a>",
-              "",
+              "ほかのリポジトリへの反映（<code>CR-203</code> でまとめて行う）",
               "<code>CR-163</code>"
             ],
             [
@@ -1290,9 +1290,9 @@
               "<code>P3</code>",
               "6",
               "<code>skill:readable-tech-docs</code> + <code>skill:architecture-diagram-docs</code> + <code>skill:docs-portal-html</code> + <code>skill:progress-report-format</code>",
-              "進行中",
+              "保留",
               "<a href=\"architecture-doc-kit.html#sec-s1\">1. 目的</a>",
-              "",
+              "ほかのリポジトリへの反映（<code>CR-203</code> でまとめて行う）",
               "<code>CR-174</code>"
             ],
             [
@@ -2773,7 +2773,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2797,7 +2797,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2826,6 +2826,30 @@
             {
               "type": "p",
               "html": "審査役が答えなかった時の合否の扱いを 1 つに決め、審査の手順書に揃える"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-119",
+      "label": "CR-119",
+      "sections": [
+        {
+          "id": "issue-cr-119-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "local-targets の gate の止めすぎ・その他の残り（文書ファイルの stream・chained の判定・呼び先の書き方・別のリポジトリへの push・mask・時間切れ）。<code>P3</code> なので工程 1 の終わりを待たせない"
             }
           ]
         }
