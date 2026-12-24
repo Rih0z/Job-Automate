@@ -18,6 +18,12 @@
 
 この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。
 
+## 進み具合と次の一手（2026-12-24）
+
+着手した。別の作業ツリー `.claude/worktrees/anthropic-05`（branch は `anthropic-05`）で進めていて、変更はまだ commit していない。計画・試験・実装の審査の記録は `.tmp/work/anthropic-05/rounds.md`、続きの状態は同じ場所の `status.md`（どちらも端末ローカル）にある。
+
+次の一手: 実装の審査と、変えた skill の採点の PASS を確かめて main に取り込み、`docs/pages/setup-guide.json` の説明を直す。Linux と macOS での一致は、確かめるまで完了条件を満たしたことにしない。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-01](anthropic-01.md)。

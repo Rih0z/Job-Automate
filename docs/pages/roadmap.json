@@ -390,7 +390,7 @@
               "<code>P2</code>",
               "1",
               "<code>未割当</code>",
-              "未着手",
+              "進行中",
               "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
@@ -450,7 +450,7 @@
               "<code>P2</code>",
               "1",
               "未定",
-              "未着手",
+              "進行中",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-187</code>（実装と docs の対応を管理する）で見つけて分けた。<code>CR-161</code>（別の repo への commit を止める）と同じ hook を直すので、続けて行うとよい"
@@ -2862,6 +2862,54 @@
             {
               "type": "p",
               "html": "このリポジトリと端末ローカルの対象の間で、片方にだけある物・中身がずれた物を両方の向きで一覧にし、実装を終えたら相互に展開する"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-191",
+      "label": "CR-191",
+      "sections": [
+        {
+          "id": "issue-cr-191-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-24"
+            },
+            {
+              "type": "p",
+              "html": "commit の前の hook が commit を見つける照合の遅さと読み違い（時間切れで検査なしに通る・無関係な命令を止める）を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-anthropic-05",
+      "label": "anthropic-05",
+      "sections": [
+        {
+          "id": "issue-anthropic-05-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-24"
+            },
+            {
+              "type": "p",
+              "html": "公式ソースの更新を、どのレビュー経路でも同じに扱う"
             }
           ]
         }

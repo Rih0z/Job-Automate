@@ -128,11 +128,11 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p class="note"><strong><code>CR-168</code>（作者のアドレスを commit の前に確かめる）の進み具合</strong>　状態: 終えた　日付: 2026-12-23。作者か記録者（<code>committer</code>）のアドレスが会社の物なら <code>commit</code> を止める検査を、試験から作って登録した。公開しない一時のリポジトリで、会社のアドレスなら止まり、個人用なら通ることも確かめた。この検査が見ない <code>commit</code> は、<code>push</code> の前の検査（<code>CR-198</code>）が見る。</p>
 <p class="note"><strong><code>CR-198</code>（push の前に作者のアドレスを確かめる）の進み具合</strong>　状態: 終えた　日付: 2026-12-23。送る <code>commit</code> と <code>tag</code> の作者・記録者・文を、公開の直前に会社のドメインと照らして止める検査を、試験から作った。</p>
 <p class="note"><strong><code>CR-199</code>（会社のアドレスを止める検査を、ほかの 2 つのリポジトリにも入れる）の進み具合</strong>　状態: 進行中　日付: 2026-12-23。済んだこと: 通す <code>commit</code> の書き方を広げ、試験と審査に合格して公開した。残り: このリポジトリ自身の確認の審査に合格してから、2 つのリポジトリに 1 つずつ入れて、実際の <code>commit</code> で確かめる。順位と概要: <a href="roadmap.html#tab-x-issue-cr-199">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-191</code>（commit を見つける照合を直す）の進み具合</strong>　状態: 進行中　日付: 2026-12-24。済んだこと: 4 つの検査の見つけ方を直す設計と試験を作り、別の作業場所で直した。残り: 試験と審査を終えて公開し、説明の文書をそろえる。順位と概要: <a href="roadmap.html#tab-x-issue-cr-191">長期計画のこの課題のタブ</a>。</p>
 <h3>まだ始めていない課題</h3>
 <p class="note"><strong><code>CR-119</code>（名前の検査の止めすぎを直す）の進み具合</strong>　状態: 未着手　日付: 2026-12-06。済んだこと: まだ無い。残り: 名前の検査が、無関係な操作や正しい <code>PDF</code> まで止める誤りと時間切れを直す。検査が組み込み済みかの見分け方を直す。短い語が画面に半分出るのを減らし、説明の食い違いをそろえる。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>CR-154</code>（時間切れで検査が抜けるのを防ぐ）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: どの処理が遅いかを測る。時間切れでも通す検査が残っている（文書の検査は止める形になった）ので、止めるか通すかを検査ごとに決め、試験で確かめて説明に書く。編集の記録が落ちたことに気づける仕組みを作る。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>CR-161</code>（別のリポジトリへの commit を止めない）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: 別のリポジトリへの commit を、このリポジトリの未審査の <a href="index.html#g-34b33e00b1">skill</a> を理由に止める誤りを直す。自分への commit は今までどおり調べることを試験で確かめる。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
-<p class="note"><strong><code>CR-191</code>（commit を見つける照合を直す）の進み具合</strong>　状態: 未着手　日付: 2026-12-19。済んだこと: まだ無い。残り: オプションを多く並べた <code>git</code> の命令で時間切れになり、検査なしで通るのを直す。無関係な命令を <code>commit</code> と読んで止めるのも直す。引用符の書き方による見逃しが無いか確かめる。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>CR-65</code>（図の検査を commit の前に走らせる）の進み具合</strong>　状態: 未着手　日付: 2026-11-25。済んだこと: まだ無い。残り: 今は手で走らせている図の検査を、commit の前の検査に入れる。調べる図の集め方と置き場を決め、試験から作る。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 </section>
 <section id="sec-ci" data-portal-subpanel>
