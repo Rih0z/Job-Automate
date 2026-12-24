@@ -642,8 +642,8 @@
               "<code>P2</code>",
               "2",
               "<code>skill:harness-setup-review</code>・<code>skill:model-cost-optimization-routing</code> ほか（一覧は台帳の note）",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-214</code>（同じ手順書を使う所がある）・<code>CR-112</code>・<code>CR-115</code>・<code>CR-197</code>（同じ種類の残り）"
             ],
@@ -2802,6 +2802,30 @@
             {
               "type": "p",
               "html": "<code>review-gate</code> の観点と依頼文の改善（計画の膨らみ・解く表記の実データの記録・重大な観点の漏れの保留・形式の書き方の境界）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-215",
+      "label": "CR-215",
+      "sections": [
+        {
+          "id": "issue-cr-215-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "手順書の採点で見つかった残りの指摘を見分け、手順を誤らせる物だけを直す"
             }
           ]
         }
