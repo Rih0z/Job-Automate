@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "api",
     "mcp"
@@ -23,7 +23,7 @@
   "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
   "additional_section_urls": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool#limits-and-best-practices",
-    "https://www.anthropic.com/engineering/advanced-tool-use"
+    "https://www.anthropic.com/research/advanced-tool-use"
   ],
   "note": "2026-12-01 再取得: quote はページ冒頭（アンカー無し）にあるので section_url を冒頭に直した。10 個以上・10k tokens・3〜5 個の根拠は additional_section_urls の #limits-and-best-practices。check の『30 個』は原文の 30–50 の下限を目安に使ったもの。"
 }

@@ -1,0 +1,931 @@
+{
+ "schema": "compliance-review/cr212-v1",
+ "date": "2026-12-24",
+ "finding": "CR-212",
+ "purpose": "公式の原則のカタログの出典を取り直し、引用と原則が今の文と合うかを確かめる",
+ "fetched_at_utc": "2026-12-24",
+ "sources_note": "公式の docs は、各ページの Markdown 版（URL に .md を付けた物）を取り、引用と照らした。同じ日に HTML 版も取り、節の id を照らした。sandbox-setup は、sandboxing の説明の移り先として、変更前のカタログのどの原則も指していなかったページを加えて取った。",
+ "sources": [
+  {
+   "url": "https://code.claude.com/docs/en/auto-mode-config.md",
+   "http": 200,
+   "bytes": 36553,
+   "sha256": "50b72b3191eec658e396da54019e47ee9bf75bbe0f604694a34152ba93cf3d12"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/best-practices.md",
+   "http": 200,
+   "bytes": 53048,
+   "sha256": "2b83989f23bd8359226aa86bb0ead9d76a23d5109149703b25d963122f68af8b"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/common-workflows.md",
+   "http": 200,
+   "bytes": 18322,
+   "sha256": "87ccb8fdb6a0a6bd2d91efc23ec93ff5c461a6bbc58d7152957ab497201daba7"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/context-window.md",
+   "http": 200,
+   "bytes": 11603,
+   "sha256": "c6dd32d71411a65a631c7a23b7968e3532e951f8fc951a328ee7c0fd707e341d"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/costs.md",
+   "http": 200,
+   "bytes": 47524,
+   "sha256": "fda98ee100efb56e5eb5b567ccf7532710cc8bf1635aacbc1dc6938ac2532c7f"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/features-overview.md",
+   "http": 200,
+   "bytes": 29896,
+   "sha256": "4f2f526854d1120a45a79540c99fe372a1d2ef46db14a3acf47e872d4b660496"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/hooks.md",
+   "http": 200,
+   "bytes": 308575,
+   "sha256": "d62d210c5d2585ec60a6c1a45f31ddf42a647f67ae46096cbcf06ec16a900a8c"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/hooks-guide.md",
+   "http": 200,
+   "bytes": 68648,
+   "sha256": "5bfb719d9888387e0eac9440ccc94a733c8f4fbf3cab34a5845cad9502383340"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/mcp.md",
+   "http": 200,
+   "bytes": 196779,
+   "sha256": "b751131fc9e1525de33a9a43650be09287921fac8bdfd8e2822cc798e30fc758"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/memory.md",
+   "http": 200,
+   "bytes": 55497,
+   "sha256": "c2346ef5fafe7e7c6a7db4b319ca75dbdd0ef120f1a3e399211bd32c90a7bd1f"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/permission-modes.md",
+   "http": 200,
+   "bytes": 130695,
+   "sha256": "dd6ba78066cd9bb9ca14683400f95b7a14fc1e6bab04239f946bdd8e16f18632"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/permissions.md",
+   "http": 200,
+   "bytes": 99019,
+   "sha256": "7a09d826de9e800e314912667c608cf29618318142df09a105090c8c94d394f4"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/plugins/overview.md",
+   "http": 200,
+   "bytes": 14628,
+   "sha256": "73eaf2291bf1fe610b95ae1253bbacc5faac400249e9acdfa598501ddc9027b7"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/plugins/manifest-reference.md",
+   "http": 200,
+   "bytes": 44399,
+   "sha256": "498164f808f09889350f9ee80147357c6a21a23d74be58c252045aadce7e0dd2"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/sandboxing.md",
+   "http": 200,
+   "bytes": 8550,
+   "sha256": "3b9693747e43b63c6fd9b5a807ee964cb60296420c1cd6897b7c7eafc2e4b0b4"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/settings.md",
+   "http": 200,
+   "bytes": 46455,
+   "sha256": "0f94eb4bb232af7a56e53e1cdc85a41a3bb6ab0d2178c7e2c778029b9ade8720"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/settings-reference.md",
+   "http": 200,
+   "bytes": 503074,
+   "sha256": "d514f0e6c59acbd585257dea7c2b809d0426f0922948b0db282b0356137bd0dd"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/skills.md",
+   "http": 200,
+   "bytes": 109767,
+   "sha256": "d6488dd722900ad86c403c8e276a272e35220aab835ab2060ca97d9398c1a999"
+  },
+  {
+   "url": "https://code.claude.com/docs/en/sub-agents.md",
+   "http": 200,
+   "bytes": 113899,
+   "sha256": "02a5dfd79e92ad89f6c24b9409ac5580075fe1861dcf4522565e7ee8419e03c5"
+  },
+  {
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md",
+   "http": 200,
+   "bytes": 47319,
+   "sha256": "ffc4f3747f0928f4f73b3582b3ab145c7bf80e171bf90bc42f0ba4d035aa0d3a"
+  },
+  {
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview.md",
+   "http": 200,
+   "bytes": 26588,
+   "sha256": "87bbc804146281f0a67a38124a1c404842456ab241c1555b683943ee66e8c5b2"
+  },
+  {
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+   "http": 200,
+   "bytes": 41319,
+   "sha256": "08c7f29b0ff0fcf6ddb480250625c0353ee47afe8b52346da0720b7c0c2d2155"
+  },
+  {
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md",
+   "http": 200,
+   "bytes": 38262,
+   "sha256": "4db356de93554a23f5f3a54294774165b06d68d818bb7f0e751e6628b68f015f"
+  },
+  {
+   "url": "https://agentskills.io/specification.md",
+   "http": 200,
+   "bytes": 8059,
+   "sha256": "acbdc4d59714f24ec5a47031c9ea1e55c7f7074388406dbf5a11135f7d95b788"
+  },
+  {
+   "url": "https://www.anthropic.com/research/advanced-tool-use",
+   "http": 200,
+   "bytes": 271835,
+   "sha256": "e147b5b6497e6061dbc9ce513ed5a7ee71edaaefe1994291db0d312902d79bef"
+  },
+  {
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "http": 200,
+   "bytes": 226935,
+   "sha256": "88159d43cfbb832dfc7f3d85dc18af0bf66093d02e44bb59ca0147c8706e930c"
+  },
+  {
+   "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+   "http": 200,
+   "bytes": 238185,
+   "sha256": "fbcc27d8f0d30f1d2176a1e33620269cea26d22dda3359d63209e3359bcaf186"
+  }
+ ],
+ "html_pages": [
+  {
+   "time_utc": "2026-12-24T16:14:38Z",
+   "url": "https://agentskills.io/specification",
+   "http": 200,
+   "effective_url": "https://agentskills.io/specification",
+   "bytes": 249009,
+   "sha256": "a6e0946640ba83127e285b2acfdb8f89332bcea7b92bd31374a9ef039adfccc4"
+  },
+  {
+   "time_utc": "2026-12-24T16:14:44Z",
+   "url": "https://code.claude.com/docs/en/auto-mode-config",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/auto-mode-config",
+   "bytes": 476888,
+   "sha256": "7d98ec09a16e7a3cda716bdcde32cae2192b464b58c83b8dcad740f73dc5aee8"
+  },
+  {
+   "time_utc": "2026-12-24T16:14:48Z",
+   "url": "https://code.claude.com/docs/en/best-practices",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/best-practices",
+   "bytes": 564191,
+   "sha256": "7fc7c41654a16637e94d2a0088ad31d6906885d8e989e672e150872f2c99c660"
+  },
+  {
+   "time_utc": "2026-12-24T16:14:53Z",
+   "url": "https://code.claude.com/docs/en/common-workflows",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/common-workflows",
+   "bytes": 638923,
+   "sha256": "4a4d9879b1698f200c60eb719a293012849cc45ef292661b3c526e3ffb3dcd8a"
+  },
+  {
+   "time_utc": "2026-12-24T16:14:57Z",
+   "url": "https://code.claude.com/docs/en/context-window",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/context-window",
+   "bytes": 375029,
+   "sha256": "7ce676e82bd159a426f089f798981aef93bbe2f8b05e41cf09eaec583e2846c1"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:02Z",
+   "url": "https://code.claude.com/docs/en/costs",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/costs",
+   "bytes": 466676,
+   "sha256": "bae9c763ed41ddf4fd8fa99972c233388a995274406881d46bbeec0ef699dc28"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:07Z",
+   "url": "https://code.claude.com/docs/en/features-overview",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/features-overview",
+   "bytes": 420281,
+   "sha256": "92608edbce4c5f1a47fd5a2f51cdce08b0bc80d89c42a702755fdba2026ed9d4"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:12Z",
+   "url": "https://code.claude.com/docs/en/hooks",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/hooks",
+   "bytes": 2809147,
+   "sha256": "abd64a7515e28b7f80af2b46e804457d60a438bb2a9d18cddb7d64e5332013f3"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:16Z",
+   "url": "https://code.claude.com/docs/en/hooks-guide",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/hooks-guide",
+   "bytes": 859218,
+   "sha256": "d8a1ee4766c6fda46fd1b27bfdca302db879515e7540ae7ba2a05e43ac55b11a"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:20Z",
+   "url": "https://code.claude.com/docs/en/mcp",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/mcp",
+   "bytes": 1494988,
+   "sha256": "59367be16376b45699aa4cf0b3c280588af1759cbe7699ee17e3989bde9b66dd"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:24Z",
+   "url": "https://code.claude.com/docs/en/memory",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/memory",
+   "bytes": 597860,
+   "sha256": "8841f1e3021a2dfa4b0584cf60626140b2e32828caa09a74048d6b60e6470938"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:28Z",
+   "url": "https://code.claude.com/docs/en/permission-modes",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/permission-modes",
+   "bytes": 836196,
+   "sha256": "95feb9311a165c490c6d6493fef9e9f243dcec8262fc95431ccdf01aede989c0"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:32Z",
+   "url": "https://code.claude.com/docs/en/permissions",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/permissions",
+   "bytes": 692717,
+   "sha256": "0d64a44428897ef9a38a4ffca2a319a07c4a6837a172aa5d3d8ccb6c06c154ed"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:36Z",
+   "url": "https://code.claude.com/docs/en/plugins",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/plugins/overview",
+   "bytes": 329921,
+   "sha256": "e9527372509db4cbfcadf044625d7dea407f31e710d4a38f669ae30bf69da5a0"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:41Z",
+   "url": "https://code.claude.com/docs/en/plugins-reference",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/plugins/manifest-reference",
+   "bytes": 614744,
+   "sha256": "d008a58f0bb2bd0377ea58319fed1730a4fba9782227fe188bbafd629de8a240"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:45Z",
+   "url": "https://code.claude.com/docs/en/sandboxing",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/sandboxing",
+   "bytes": 289624,
+   "sha256": "49590f3a55649676184cf78b9c70e2a90b6d91bd21bef18a7d2cb543893532db"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:49Z",
+   "url": "https://code.claude.com/docs/en/settings",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/settings",
+   "bytes": 456773,
+   "sha256": "466dcedc06501ac5d0a34ae943ba7aa03dd8fe7b2da35a3decf01b9320bd38af"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:52Z",
+   "url": "https://code.claude.com/docs/en/settings-reference",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/settings-reference",
+   "bytes": 4010694,
+   "sha256": "c6a111faa46e7924f53f585da6e41704c1230fd3f52151fbd4aa7a45c714ecb2"
+  },
+  {
+   "time_utc": "2026-12-24T16:15:56Z",
+   "url": "https://code.claude.com/docs/en/skills",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/skills",
+   "bytes": 823097,
+   "sha256": "4662b19c1bbca3f9e346a4f55794b3edaf20eed39f0cc4b1afaf772385b16241"
+  },
+  {
+   "time_utc": "2026-12-24T16:16:00Z",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "http": 200,
+   "effective_url": "https://code.claude.com/docs/en/sub-agents",
+   "bytes": 1012514,
+   "sha256": "2d14f29a692f3a3d6d6918fffc14374f792245920e4c410286ea31cdd921196c"
+  },
+  {
+   "time_utc": "2026-12-24T16:16:04Z",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+   "http": 200,
+   "effective_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+   "bytes": 991957,
+   "sha256": "68ccb6657fdf8728989c842e52902a9ec9340c2c9e6bd29faee190ff7f77e000"
+  },
+  {
+   "time_utc": "2026-12-24T16:16:14Z",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+   "http": 200,
+   "effective_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+   "bytes": 853278,
+   "sha256": "c3fc6f08bf2096956336a4f83feafe7d158e1a9ce6eb7c26158b4a635429d1cb"
+  },
+  {
+   "time_utc": "2026-12-24T16:16:39Z",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "http": 200,
+   "effective_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "bytes": 1068080,
+   "sha256": "b1bb995fcbd62a6d21fdb1a41e32e250d8fe20175f8519aec253d5ef6c323fe7"
+  },
+  {
+   "time_utc": "2026-12-24T16:17:00Z",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+   "http": 200,
+   "effective_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+   "bytes": 975433,
+   "sha256": "f66f98cd1380d461a198a03674232c4563f03f4579466ef73e155b21d2b166bc"
+  },
+  {
+   "time_utc": "2026-12-24T16:17:27Z",
+   "url": "https://www.anthropic.com/engineering/advanced-tool-use",
+   "http": 200,
+   "effective_url": "https://www.anthropic.com/research/advanced-tool-use",
+   "bytes": 271835,
+   "sha256": "e147b5b6497e6061dbc9ce513ed5a7ee71edaaefe1994291db0d312902d79bef"
+  },
+  {
+   "time_utc": "2026-12-24T16:17:50Z",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "http": 200,
+   "effective_url": "https://www.anthropic.com/research/building-effective-agents",
+   "bytes": 226935,
+   "sha256": "88159d43cfbb832dfc7f3d85dc18af0bf66093d02e44bb59ca0147c8706e930c"
+  },
+  {
+   "time_utc": "2026-12-24T16:18:13Z",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "http": 200,
+   "effective_url": "https://www.anthropic.com/research/writing-tools-for-agents",
+   "bytes": 238185,
+   "sha256": "fbcc27d8f0d30f1d2176a1e33620269cea26d22dda3359d63209e3359bcaf186"
+  }
+ ],
+ "not_fetched": [
+  {
+   "source": "skills-guide-pdf",
+   "reason": "カタログに URL が無い PDF で、取得日も空のまま。この出典を根拠にする原則は無い"
+  }
+ ],
+ "extra_page": {
+  "url": "https://code.claude.com/docs/en/sandbox-setup.md",
+  "sha256": "233d7f0ea881928ec01e592a566404b3e59ec8a1babd3fbc071063ba89b3a432"
+ },
+ "quote_check": {
+  "method": "原則の quote が、取った原文にそのまま含まれるかを script で照らした。そろえたのは、空白と改行、曲がった引用符、Markdown の記号（`・*・escape）、リンクの記法、HTML の文字参照。語は変えていない",
+  "principles": 137,
+  "found_before": 126,
+  "found_after": 137,
+  "missing_before": [
+   "claude-md.drop-older-model-prompting",
+   "hooks.deterministic-zero-exceptions",
+   "hooks.timeout-defaults",
+   "review.writer-reviewer-separate-sessions",
+   "skills.allowed-tools-is-preapproval",
+   "skills.description-spec-limits",
+   "skills.disallowed-tools",
+   "skills.metadata-token-estimate",
+   "skills.synced-name-matching",
+   "subagents.limit-tools-to-enforce",
+   "workflow.explore-plan-code"
+  ],
+  "missing_after": []
+ },
+ "statement_check": "引用のほかの文（statement・current_statement・check）は、作成者が節の原文と読み比べた。別エージェントが照らしたのは下の changed の原則だけ",
+ "anchors_left": [
+  {
+   "id": "authoring.solve-dont-defer",
+   "reason": "全 skill の採点の記録が失効する欄なので変えず、note に実際の id を書いた（CR-101）"
+  },
+  {
+   "id": "authoring.toc-for-long-references",
+   "reason": "全 skill の採点の記録が失効する欄なので変えず、note に実際の id を書いた（CR-101）"
+  },
+  {
+   "id": "skills.file-location-and-precedence",
+   "reason": "全 skill の採点の記録が失効する欄なので変えず、note に実際の id を書いた（CR-101）"
+  }
+ ],
+ "source_url_moves": "plugins・plugins-reference と、anthropic.com の engineering の 3 ページは、転送先の今の URL に直した（plugins の 2 件は集約の sources も同じ）",
+ "changed": [
+  {
+   "id": "authoring.solve-dont-defer",
+   "quote_before_found": true,
+   "changed": [
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の HTML の節の id は solve-dont-punt で、section_url の fragment とは合わない（ページと引用は合っている）。section_url を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
+  },
+  {
+   "id": "authoring.toc-for-long-references",
+   "quote_before_found": true,
+   "changed": [
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の HTML の節の id は structure-longer-reference-files-with-table-of-contents で、section_url の fragment とは合わない（ページと引用は合っている）。section_url を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
+  },
+  {
+   "id": "claude-md.ancestor-concatenation",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "claude-md.compaction-root-survives",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "claude-md.drop-older-model-prompting",
+   "quote_before_found": false,
+   "changed": [
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の文が変わったので quote を現行の文に差し替えた。"
+  },
+  {
+   "id": "claude-md.html-comments-stripped",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "claude-md.include-exclude",
+   "quote_before_found": true,
+   "changed": [
+    "additional_section_urls"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "claude-md.line-necessity",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "claude-md.size-target-200",
+   "quote_before_found": true,
+   "changed": [
+    "statement",
+    "additional_section_urls",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の現行の文に見つからない『必須のフォーマットは無く、短く人間が読める形に保つ』を statement から消した。"
+  },
+  {
+   "id": "claude-md.treat-like-code",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "claude-md.verify-loaded-with-context",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "hooks.deterministic-zero-exceptions",
+   "quote_before_found": false,
+   "changed": [
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の文が変わったので quote を現行の文に差し替えた。"
+  },
+  {
+   "id": "hooks.timeout-defaults",
+   "quote_before_found": false,
+   "changed": [
+    "section",
+    "statement",
+    "quote",
+    "section_url",
+    "current_statement",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "既定値の説明が節 Timeouts へ移り、30 秒のイベントに Interrupt が加わったので、quote・節・文を直した。"
+  },
+  {
+   "id": "permissions.deny-sensitive-reads",
+   "quote_before_found": true,
+   "changed": [
+    "additional_section_urls"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "permissions.narrow-allow-skips-classifier",
+   "quote_before_found": true,
+   "changed": [
+    "statement",
+    "section_url",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "『既定では』と、autoMode.classifyAllShell で変えられることを足し、節の URL を実際の id に直した。"
+  },
+  {
+   "id": "permissions.preapprove-and-sandbox",
+   "quote_before_found": true,
+   "changed": [
+    "statement",
+    "additional_section_urls",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "sandbox の説明が複数のページに分かれ、自動許可の説明は sandbox-setup へ移ったので、参照先と文を直した。上の 2026-12-02 の note にある sandboxing の冒頭の引用は、今のページには無い。"
+  },
+  {
+   "id": "plugins.enabled-plugin-costs-every-session",
+   "quote_before_found": true,
+   "changed": [
+    "source_url",
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "plugins.package-for-reuse",
+   "quote_before_found": true,
+   "changed": [
+    "source_url",
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "plugins.root-claude-md-not-loaded",
+   "quote_before_found": true,
+   "changed": [
+    "source_url",
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "review.writer-reviewer-separate-sessions",
+   "quote_before_found": false,
+   "changed": [
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の文が変わったので quote を現行の文に差し替えた。"
+  },
+  {
+   "id": "rules.no-paths-loaded-at-launch",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "rules.paths-only-frontmatter",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "settings.deny-applies-before-trust",
+   "quote_before_found": true,
+   "changed": [
+    "section_url"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "skills.allowed-tools-is-preapproval",
+   "quote_before_found": false,
+   "changed": [
+    "statement",
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "承認が消える時の説明を statement で公式の現行の文に合わせた。"
+  },
+  {
+   "id": "skills.description-spec-limits",
+   "quote_before_found": false,
+   "changed": [
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "仕様の文から末尾のピリオドが無くなったので quote を合わせた（語は同じ）。"
+  },
+  {
+   "id": "skills.disallowed-tools",
+   "quote_before_found": false,
+   "changed": [
+    "statement",
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の文が変わったので、quote と、制限の続く範囲の説明を直した。"
+  },
+  {
+   "id": "skills.file-location-and-precedence",
+   "quote_before_found": true,
+   "changed": [
+    "section",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "additional_section_urls の #choose-where-skills-load は公式の HTML に無い id で、正しくは #where-skills-live（section_url の id は実在する）。additional_section_urls を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
+  },
+  {
+   "id": "skills.frontmatter-fields",
+   "quote_before_found": true,
+   "changed": [
+    "statement",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "statement の『name は表示名のみ』が公式の現行の説明と違ったので、current_statement と同じ内容に直した。"
+  },
+  {
+   "id": "skills.metadata-token-estimate",
+   "quote_before_found": false,
+   "changed": [
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "仕様の文から末尾のピリオドが無くなったので quote を合わせた（語は同じ）。"
+  },
+  {
+   "id": "skills.nested-and-live-reload",
+   "quote_before_found": true,
+   "changed": [
+    "statement",
+    "current_statement",
+    "additional_section_urls",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "sandbox が有効な間の例外を足し、節の URL を実際の id に合わせた。"
+  },
+  {
+   "id": "skills.synced-name-matching",
+   "quote_before_found": false,
+   "changed": [
+    "statement",
+    "quote",
+    "check",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "『大文字小文字・空白・不可視文字を無視し、全角やダッシュの異体字を普通の文字として扱う』という照合の規則は、公式の現行の文から消えた。文・check・quote を今ある説明に書き直した。"
+  },
+  {
+   "id": "subagents.frontmatter-fields-and-name-rules",
+   "quote_before_found": true,
+   "changed": [
+    "statement",
+    "section_url",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "再起動の要る場合の説明を公式の現行の文に合わせ、節の URL を実際の id に直した。"
+  },
+  {
+   "id": "subagents.limit-tools-to-enforce",
+   "quote_before_found": false,
+   "changed": [
+    "section",
+    "statement",
+    "quote",
+    "section_url",
+    "current_statement",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "公式の文が変わり節も移ったので、quote・節を直した。旧 statement の例『Bash を残しても編集・書き込みは使えない』は公式の説明（Bash でファイルを変えられる）と逆だったので直した。"
+  },
+  {
+   "id": "tools.consolidate-fewer-distinct",
+   "quote_before_found": true,
+   "changed": [
+    "additional_section_urls"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "tools.count-threshold-tool-search",
+   "quote_before_found": true,
+   "changed": [
+    "additional_section_urls"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "tools.description-detailed",
+   "quote_before_found": true,
+   "changed": [
+    "additional_section_urls"
+   ],
+   "decision": "直す",
+   "reason": "節の URL を、公式の HTML の実際の id（か移転先の URL）に合わせた。"
+  },
+  {
+   "id": "tools.input-examples",
+   "quote_before_found": true,
+   "changed": [
+    "additional_section_urls",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "quote のある節の URL を足した。"
+  },
+  {
+   "id": "workflow.explore-plan-code",
+   "quote_before_found": false,
+   "changed": [
+    "statement",
+    "quote",
+    "note"
+   ],
+   "decision": "直す",
+   "reason": "plan mode の例外（計画中の shell のコマンド）を statement に足した。"
+  }
+ ],
+ "new_requirements": [
+  {
+   "page": "memory",
+   "requirement": "AGENTS.md を CLAUDE.md の無いリポジトリで直接読む。Project instructions の設定で選べる",
+   "decision": "足さない",
+   "reason": "claude-md.agents-md-import の範囲。このリポジトリは CLAUDE.md から取り込む形で、公式も今の形を挙げている"
+  },
+  {
+   "page": "memory",
+   "requirement": "起動後に読まれる CLAUDE.md・規則は、1 ファイル 40,000 文字（200K window）などの上限を超えると先頭だけ読まれる",
+   "decision": "足さない",
+   "reason": "claude-md.size-target-200 の 200 行の目安を守れば、ふつうは当たらない（上限は文字数）"
+  },
+  {
+   "page": "memory",
+   "requirement": "paths 付きの規則は、sed -i などの shell の変更では読み込まれない",
+   "decision": "足さない",
+   "reason": "このリポジトリに .claude/rules が無い。規則を置く時に見直す"
+  },
+  {
+   "page": "skills",
+   "requirement": "skill 名に使えない文字（不可視・制御文字、`<` `>` など）",
+   "decision": "足さない",
+   "reason": "skills.name-matches-directory と skills.description-spec-limits（name は小文字・数字・ハイフン）の方が厳しい"
+  },
+  {
+   "page": "skills",
+   "requirement": "synced と、ship・ship-local・steward は予約名か、同梱の skill が優先される",
+   "decision": "足さない",
+   "reason": "synced は skills.reserved-names の note と harness_check S04 にある。ship などの skill は無い。原則の文に入れるのは、全 skill を採点し直す時（CR-101）"
+  },
+  {
+   "page": "skills",
+   "requirement": "allowManagedPermissionRulesOnly の時、project・personal の skill の allowed-tools は無視される",
+   "decision": "足さない",
+   "reason": "組織の管理設定の話で、skill の作りの合否を変えない"
+  },
+  {
+   "page": "skills",
+   "requirement": "plugin の skill は claude plugin eval で比べられる",
+   "decision": "足さない",
+   "reason": "authoring.evaluations-first の手段の 1 つ。plugin として配っていない"
+  },
+  {
+   "page": "hooks",
+   "requirement": "additionalContext・systemMessage・stdout は 10,000 文字で切られる",
+   "decision": "足さない",
+   "reason": "上限に近い出力の hook を作る時の仕様で、守っていない例を見つけていない（全 hook の出力の長さは測っていない）"
+  },
+  {
+   "page": "hooks",
+   "requirement": "Interrupt などのイベントと、timeout の既定",
+   "decision": "足した（既存の原則へ）",
+   "reason": "hooks.timeout-defaults に入れた"
+  },
+  {
+   "page": "sub-agents",
+   "requirement": "omitClaudeMd・autoCompactWindow・experimental.cacheTtl",
+   "decision": "足さない",
+   "reason": "任意の調整の欄で、使わなくても違反でない"
+  },
+  {
+   "page": "sub-agents",
+   "requirement": "disallowedTools は指定子を付けてもツール全体を外す。Bash を残すとファイルを変えられる",
+   "decision": "足した（既存の原則へ）",
+   "reason": "subagents.limit-tools-to-enforce に入れた"
+  },
+  {
+   "page": "sandboxing・sandbox-setup",
+   "requirement": "Bash サンドボックスは security boundary でない。auto mode では自動許可が働かない",
+   "decision": "足した（既存の原則へ）",
+   "reason": "permissions.preapprove-and-sandbox に入れた"
+  },
+  {
+   "page": "define-tools",
+   "requirement": "ツールの引数で理由を求める時は、思考の過程でなく短い説明を求める",
+   "decision": "足さない",
+   "reason": "ツールの定義を書く作業の決まりで、skill・CLAUDE.md の観点には当たらない。MCP サーバーのカタログ（mcp-server-authoring.json）に入れるかは、そのカタログを取り直す時に決める"
+  },
+  {
+   "page": "auto-mode-config・permission-modes",
+   "requirement": "autoMode.classifyAllShell、plan mode 中も shell はファイルを変えうる",
+   "decision": "足した（既存の原則へ）",
+   "reason": "permissions.narrow-allow-skips-classifier と workflow.explore-plan-code に入れた"
+  },
+  {
+   "page": "memory・skills",
+   "requirement": "/doctor prompt-audit・harness-audit",
+   "decision": "足さない",
+   "reason": "prompt-audit は claude-md.prompt-audit にある。harness-audit は API を使う harness のコード向け"
+  }
+ ],
+ "reviews": [
+  {
+   "round": 1,
+   "reviewer": "readonly-reviewer（別エージェント。作成者は判定していない）",
+   "verdict": "FAIL",
+   "medium": 6,
+   "low": 10,
+   "summary": "原則の note の誤り 1、根拠の無い文 1、例外を落とした文 1、消えた規則に頼る観点 1、変更の外に残った古い記述 2 など。担当の外の台帳（compliance-status.json）と、hooks-reference.md・tool-and-description-rules.json の Low 2 件は直さずに担当へ渡し、ほかは直した"
+  },
+  {
+   "round": 2,
+   "reviewer": "readonly-reviewer（1 回目と同じエージェント）",
+   "verdict": "PASS",
+   "medium": 0,
+   "low": 5,
+   "summary": "直しを確かめた。harness-compliance-audit の機械検査は FAIL 0・WARN 0。残った Low 5 件のうち、この記録の文の 2 件は直し、3 件は担当へ渡した"
+  }
+ ]
+}

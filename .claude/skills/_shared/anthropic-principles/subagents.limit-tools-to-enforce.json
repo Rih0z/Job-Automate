@@ -2,9 +2,9 @@
   "id": "subagents.limit-tools-to-enforce",
   "category": "subagents",
   "source": "sub-agents",
-  "section": "Available tools",
-  "statement": "subagent に使えるツールを tools（allowlist）か disallowedTools（denylist）で絞って制約を強制する。tools を省略すると利用可能な全ツールを継承する。例: tools: Read, Grep, Glob, Bash なら編集・書き込み・MCP ツールは使えない。",
-  "quote": "To restrict tools, use the `tools` field as an allowlist or the `disallowedTools` field as a denylist",
+  "section": "Restrict which tools a subagent can use",
+  "statement": "subagent に使えるツールを tools（allowlist）か disallowedTools（denylist）で絞って制約を強制する。tools を省略すると利用可能なツールを継承する。例: tools: Read, Grep, Glob, Bash なら Edit・Write・MCP ツールは使えないが、Bash を通じたファイルの変更はできる。",
+  "quote": "To restrict a subagent's tools, use the `tools` or `disallowedTools` field.",
   "check": "書き込みを禁じたい subagent（レビュアー等）が tools / disallowedTools で制限されている（harness_check A03）",
   "verified": true,
   "used_by": [
@@ -14,11 +14,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/sub-agents",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/sub-agents#available-tools",
-  "current_statement": "tools はサブエージェントに利用可能なツールの許可リスト。省略時は利用可能なツールを継承し、disallowedTools は指定または継承された一覧からツールを除く。"
+  "section_url": "https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use",
+  "current_statement": "tools はサブエージェントに利用可能なツールの許可リスト。省略時は利用可能なツールを継承し、disallowedTools は指定または継承された一覧からツールを除く。Bash を残すと、Bash を通じてファイルを変更できる。disallowedTools に指定子を付けても（例: `Bash(git push *)`）、ツール全体が外れる。",
+  "note": "2026-12-24（CR-212）: 公式の文が変わり節も移ったので、quote・節を直した。旧 statement の例『Bash を残しても編集・書き込みは使えない』は公式の説明（Bash でファイルを変えられる）と逆だったので直した。"
 }

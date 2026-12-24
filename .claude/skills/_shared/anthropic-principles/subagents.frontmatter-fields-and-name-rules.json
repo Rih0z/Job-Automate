@@ -3,7 +3,7 @@
   "category": "subagents",
   "source": "sub-agents",
   "section": "Frontmatter reference",
-  "statement": "subagent の frontmatter は name（必須。: を含められない）と description（必須。いつ委譲するか）ほか tools / disallowedTools / model / permissionMode / hooks / skills 等。複数語は camelCase で、未知のフィールドはエラー無しで無視される。新しい agents ディレクトリの作成は再起動まで反映されない。",
+  "statement": "subagent の frontmatter は name（必須。: を含められない）と description（必須。いつ委譲するか）ほか tools / disallowedTools / model / permissionMode / hooks / skills 等。複数語は camelCase で、未知のフィールドはエラー無しで無視される。~/.claude/agents/ と .claude/agents/ の変更は数秒で反映され、再起動が要るのは --add-dir・/add-dir で足したディレクトリの中と、--disable-slash-commands で始めた session。",
   "quote": "Names can't contain `:`",
   "check": "agents の name に : が無く、フィールド名の綴りが公式表と一致している（harness_check A01/A02）",
   "verified": true,
@@ -14,14 +14,15 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/sub-agents",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/sub-agents#frontmatter-reference",
+  "section_url": "https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields",
   "current_statement": "name と description は必須。name は一意で256文字以内とし、コロンを含めず、先頭にハイフンを置かない。複合フィールド名には camelCase を使い、未認識フィールドは無視される。",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/sub-agents#subagent-files-claude-code-skips"
-  ]
+  ],
+  "note": "2026-12-24（CR-212）: 再起動の要る場合の説明を公式の現行の文に合わせ、節の URL を実際の id に直した。"
 }

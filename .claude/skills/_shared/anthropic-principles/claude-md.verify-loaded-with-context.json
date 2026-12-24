@@ -13,11 +13,11 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/memory#claude-isnt-following-my-claudemd",
+  "section_url": "https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md",
   "current_statement": "起動時に読み込まれた指示を /context all の Memory files で確認する。子ディレクトリで遅延読み込みされる場合は、対象ファイルを読ませて端末の Loaded 表示を確認する。"
 }

@@ -9,11 +9,11 @@
   "verified": true,
   "used_by": [],
   "source_url": "https://code.claude.com/docs/en/settings",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/settings#a-committed-key-doesnt-reach-teammates",
+  "section_url": "https://code.claude.com/docs/en/settings#a-committed-key-doesn’t-reach-teammates",
   "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
 }

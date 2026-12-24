@@ -14,13 +14,15 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "api"
   ],
   "normativity": "recommendation",
   "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#providing-tool-use-examples",
   "additional_section_urls": [
-    "https://www.anthropic.com/engineering/advanced-tool-use"
-  ]
+    "https://www.anthropic.com/research/advanced-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
+  ],
+  "note": "2026-12-24（CR-212）: quote のある節の URL を足した。"
 }

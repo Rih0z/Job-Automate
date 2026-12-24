@@ -4,16 +4,16 @@
   "source": "best-practices",
   "section": "What you can stop doing",
   "statement": "think hard・be thorough や「最後まで続けろ・手を抜くな」のような古いモデル向けの指示を書かない。深さは effort で決め、続けさせる保証が要る時は /goal か Stop hook を使う。1 回の turn だけ深く考えさせる ultrathink は今も働く。通すべき検査を渡すのは別で、今も勧める。",
-  "quote": "Current models usually carry on through an agreed task without being told",
+  "quote": "Current models usually continue through an agreed task without being told.",
   "check": "毎回読み込まれる指示と他のプロジェクトへ配る雛形に、毎回の深さを指定する語や、検査を伴わずに続けさせる・急かす語が無い（ultrathink と、合否の検査を通るまで回す決まりは当たりにしない）",
   "verified": true,
   "used_by": [],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
   "section_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
-  "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。"
+  "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。 2026-12-24（CR-212）: 公式の文が変わったので quote を現行の文に差し替えた。"
 }

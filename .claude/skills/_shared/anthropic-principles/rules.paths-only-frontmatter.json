@@ -13,11 +13,11 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/memory#rule-frontmatter-reference",
+  "section_url": "https://code.claude.com/docs/en/memory#rules-frontmatter-reference",
   "normativity_note": "Path scoping uses paths as the only recognized frontmatter key. Frontmatter itself is optional."
 }

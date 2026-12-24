@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "api",
     "mcp",
@@ -23,6 +23,6 @@
   "normativity": "recommendation",
   "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
   "additional_section_urls": [
-    "https://www.anthropic.com/engineering/writing-tools-for-agents"
+    "https://www.anthropic.com/research/writing-tools-for-agents"
   ]
 }

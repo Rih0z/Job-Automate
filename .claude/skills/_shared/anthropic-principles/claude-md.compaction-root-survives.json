@@ -13,11 +13,11 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/memory#instructions-seem-lost-after-compact",
+  "section_url": "https://code.claude.com/docs/en/memory#instructions-seem-lost-after-/compact",
   "current_statement": "圧縮後にプロジェクトルートの CLAUDE.md が再読込される。子ディレクトリの CLAUDE.md とパス別ルールは必要時に再読込される。"
 }

@@ -3,17 +3,17 @@
   "category": "skills",
   "source": "skills",
   "section": "When a synced skill name matches another command",
-  "statement": "名前の照合では大文字小文字・空白・不可視文字を無視し、全角やダッシュの異体字を普通の文字として扱う。他のコマンドと同名の同期 skill は /anthropic-skills:<name> でだけ動く。",
-  "quote": "When it compares names, Claude Code ignores case, spacing, and invisible characters, and treats compatibility forms such as fullwidth letters and dash variants as their plain equivalents.",
-  "check": "skill 名の重複を調べる仕組みが、この照合の規則（大小・空白・不可視・互換文字）で比べている",
+  "statement": "claude.ai から同期した skill が他のコマンドと同名の時、端末で /<name> と打つと同期版でない方が動く。同期版は /anthropic-skills:<name> の全名で呼ぶ。別の文字体系の似た文字だけが違う名前は、別の名前として扱われる。",
+  "quote": "To run a skill synced from claude.ai that has the same name as another command, type `/` followed by the skill's full name",
+  "check": "同期された skill と同名の skill・コマンドがある時、同期版を全名（/anthropic-skills:<name>）で呼び分けている",
   "verified": true,
   "used_by": [],
   "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
   "section_url": "https://code.claude.com/docs/en/skills#when-a-synced-skill-name-matches-another-command",
-  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。 2026-12-24（CR-212）: 『大文字小文字・空白・不可視文字を無視し、全角やダッシュの異体字を普通の文字として扱う』という照合の規則は、公式の現行の文から消えた。文・check・quote を今ある説明に書き直した。"
 }

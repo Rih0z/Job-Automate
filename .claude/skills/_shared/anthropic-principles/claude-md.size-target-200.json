@@ -3,7 +3,7 @@
   "category": "claude-md",
   "source": "memory",
   "section": "Write effective instructions",
-  "statement": "CLAUDE.md は 1 ファイルあたり 200 行未満を目標にする。長いほど context を消費し遵守率が下がる。大きくなったら path-scoped rules や skill に分ける。必須のフォーマットは無く、短く人間が読める形に保つ（best-practices）。",
+  "statement": "CLAUDE.md は 1 ファイルあたり 200 行未満を目標にする。長いほど context を消費し遵守率が下がる。大きくなったら path-scoped rules や skill に分ける。",
   "quote": "target under 200 lines per CLAUDE.md file",
   "check": "CLAUDE.md が 200 行未満（超過は WARN）。行数だけで出力を拒否するゲートは設けず、超過時は分割先（rules / skills）を検討する（harness_check C01）",
   "verified": true,
@@ -13,7 +13,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
@@ -21,7 +21,7 @@
   "section_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
   "current_statement": "CLAUDE.md は1ファイル200行未満が目安。必要な範囲に限って使う指示は paths 付きルールへ移す。起動時のファイルは4 MiBを超えると読み込まれない。200K window では、1 ファイル 40,000 文字から /status に警告が出る。",
   "additional_section_urls": [
-    "https://code.claude.com/docs/en/memory#my-claudemd-is-too-large"
+    "https://code.claude.com/docs/en/memory#my-claude-md-is-too-large"
   ],
-  "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
+  "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。 2026-12-24（CR-212）: 公式の現行の文に見つからない『必須のフォーマットは無く、短く人間が読める形に保つ』を statement から消した。"
 }

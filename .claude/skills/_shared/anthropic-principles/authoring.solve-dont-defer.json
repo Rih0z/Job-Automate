@@ -14,11 +14,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "agent-skills"
   ],
   "normativity": "recommendation",
   "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
-  "current_statement": "スキル同梱スクリプトは予期できるエラーを明示的に処理し、定数には根拠を添える。"
+  "current_statement": "スキル同梱スクリプトは予期できるエラーを明示的に処理し、定数には根拠を添える。",
+  "note": "2026-12-24（CR-212）: 公式の HTML の節の id は solve-dont-punt で、section_url の fragment とは合わない（ページと引用は合っている）。section_url を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
 }

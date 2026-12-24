@@ -154,7 +154,7 @@ commit の前の差分に当てる時は `<対象>` を省く。origin の既定
 
 ## 新しいエージェントを追加する方法
 
-1. このファイルの「エージェント一覧」テーブルに追記する。同じ指示で繰り返し起動するなら `.claude/agents/<name>.md` に subagent として定義し、`tools` / `disallowedTools` で必要なツールだけに絞る（name に `:` は使えない。新しい agents ディレクトリは Claude Code の再起動後に読み込まれる）
+1. このファイルの「エージェント一覧」テーブルに追記する。同じ指示で繰り返し起動するなら `.claude/agents/<name>.md` に subagent として定義し、`tools` / `disallowedTools` で必要なツールだけに絞る（name に `:` は使えない。足した定義は数秒で反映される。`--add-dir`・`/add-dir` で足したディレクトリの中と、`--disable-slash-commands` で始めた session では再起動が要る）
 2. `.claude/skills/[skill-name]/SKILL.md` を作成する（オーケストレーター。YAML frontmatter 必須）
 3. 評価基準を `workflows/<ワークフロー名>/review-[対象].md` に作成する
 4. 分離ルール（何を渡すか・何を渡さないか）を明記する

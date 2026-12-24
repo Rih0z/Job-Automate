@@ -89,7 +89,7 @@
         "skills.name-matches-directory",
         "skills.synced-name-matching"
       ],
-      "check": "name がディレクトリ名と一致し、同期された skill と同じ名前とみなされる綴り（全角・大文字・空白の違い）が無い。"
+      "check": "name がディレクトリ名と一致し、同期された skill と同じ名前や、全角・大文字・空白だけが違う綴りが無い（綴りの違いは公式の照合の規則ではなく、取り違えを避ける自前の確認）。同名の物がある時は、同期版を /anthropic-skills:<name> で呼び分けている。"
     },
     {
       "id": "skill-script-role",

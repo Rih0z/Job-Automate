@@ -10,13 +10,13 @@
   "used_by": [
     "harness-placement-review"
   ],
-  "source_url": "https://code.claude.com/docs/en/plugins",
-  "fetched": "2026-12-08",
+  "source_url": "https://code.claude.com/docs/en/plugins/overview",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/plugins#decide-whether-you-need-a-plugin",
+  "section_url": "https://code.claude.com/docs/en/plugins/overview#decide-whether-you-need-a-plugin",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/features-overview#build-your-setup-over-time"
   ]

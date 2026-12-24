@@ -4,7 +4,7 @@
   "source": "best-practices",
   "section": "Enforce the rules that can't have exceptions",
   "statement": "CLAUDE.md の指示は advisory、hooks は決定的で実行を保証する。毎回例外なく起こすべき動作に hooks を使う。",
-  "quote": "If something has to happen every time, make it a hook, a deny rule, or a managed setting.",
+  "quote": "For a rule you don't want left to Claude's judgment, use a hook, a deny rule, or a managed setting.",
   "check": "『必ず』『例外なく』と書かれた規律のうち、毎回実行すべきで pass/fail が機械判定できるものは hook 化されている（advisory→hook 昇格判断）",
   "verified": true,
   "used_by": [
@@ -13,11 +13,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
   "section_url": "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
-  "current_statement": "例外なく強制する手順には command、http、mcp_tool の hook などを使う。失敗やタイムアウトでも続行を止める場合は onFailure を block にする。"
+  "current_statement": "例外なく強制する手順には command、http、mcp_tool の hook などを使う。失敗やタイムアウトでも続行を止める場合は onFailure を block にする。",
+  "note": "2026-12-24（CR-212）: 公式の文が変わったので quote を現行の文に差し替えた。"
 }

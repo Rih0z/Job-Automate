@@ -13,12 +13,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#keep-claudemd-short",
+  "section_url": "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
   "current_statement": "CLAUDE.md にはコードから分からず毎回必要な情報を残す。書く前に 2 つ問う。コードを読めば分かるか、実際に見に行くか。両方「はい」なら書かない。",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/best-practices#tell-claude-what-it-cant-see"

@@ -3,17 +3,17 @@
   "category": "permissions",
   "source": "auto-mode-config",
   "section": "Suspend shell allow rules",
-  "statement": "auto mode は Bash(*) のような広い allow ルールを外す。一方で Bash(npm test) のような狭い allow ルールは分類器より先に通し、ルールの前方一致が想定しなかった危険な引数も、分類器に見せずに通しうる。",
+  "statement": "auto mode は Bash(*) のような広い allow ルールを外す。既定では、Bash(npm test) のような狭い allow ルールは分類器より先に通し、ルールの前方一致が想定しなかった危険な引数も、分類器に見せずに通しうる。autoMode.classifyAllShell を true にすると、auto mode の間は Bash と PowerShell の allow ルールを止めて分類器に見せる。",
   "quote": "A narrow rule can still let a destructive argument through without the classifier seeing it",
   "check": "狭い allow ルール（例: Bash(git push:*)）が、止めたい形（例: --force）を通さないか確かめ、止めたい形は deny ルールに置いている",
   "verified": true,
   "used_by": [],
   "source_url": "https://code.claude.com/docs/en/auto-mode-config",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/auto-mode-config#suspend-shell-allow-rules",
-  "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。"
+  "section_url": "https://code.claude.com/docs/en/auto-mode-config#route-all-shell-commands-through-the-classifier",
+  "note": "2026-12-19（CR-100）: 記事「Rethinking Claude Code best practices」（2026-12-16）を取り直しのきっかけに、公式の原文から新設した。各 skill の観点への組み込みは未実施。 2026-12-24（CR-212）: 『既定では』と、autoMode.classifyAllShell で変えられることを足し、節の URL を実際の id に直した。"
 }

@@ -14,11 +14,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "agent-skills"
   ],
   "normativity": "recommendation",
   "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
-  "current_statement": "100行を超える参照ファイルは冒頭に目次を置き、部分読みでも構成が分かるようにする。"
+  "current_statement": "100行を超える参照ファイルは冒頭に目次を置き、部分読みでも構成が分かるようにする。",
+  "note": "2026-12-24（CR-212）: 公式の HTML の節の id は structure-longer-reference-files-with-table-of-contents で、section_url の fragment とは合わない（ページと引用は合っている）。section_url を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
 }

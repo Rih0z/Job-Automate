@@ -11,11 +11,11 @@
     "harness-placement-review"
   ],
   "note": "anchor はページ内のリンクで確認できなかったため見出しから作った（2026-12-08）",
-  "source_url": "https://code.claude.com/docs/en/plugins-reference",
-  "fetched": "2026-12-08",
+  "source_url": "https://code.claude.com/docs/en/plugins/manifest-reference",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/plugins-reference#standard-layout"
+  "section_url": "https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout"
 }

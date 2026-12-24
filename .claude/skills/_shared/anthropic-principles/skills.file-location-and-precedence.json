@@ -2,7 +2,7 @@
   "id": "skills.file-location-and-precedence",
   "category": "skills",
   "source": "skills",
-  "section": "Where skills live",
+  "section": "Resolve skills that share a name",
   "statement": "skill は <scope>/.claude/skills/<name>/SKILL.md。enterprise > personal(~/.claude/skills) > project(.claude/skills) の順で同名を上書きし、plugin は plugin-name:skill-name で名前空間分離。.claude/commands/ は skills に統合済み（同名なら skill 優先。commands では name と paths は無視）。",
   "quote": ".claude/skills/<skill-name>/SKILL.md",
   "check": "新形式 .claude/skills/<name>/SKILL.md を使い、同名の personal skill に上書きされない名前になっている（skills-audit 1）",
@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
@@ -24,5 +24,6 @@
   "additional_section_urls": [
     "https://code.claude.com/docs/en/skills#choose-where-skills-load",
     "https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name"
-  ]
+  ],
+  "note": "2026-12-24（CR-212）: additional_section_urls の #choose-where-skills-load は公式の HTML に無い id で、正しくは #where-skills-live（section_url の id は実在する）。additional_section_urls を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
 }

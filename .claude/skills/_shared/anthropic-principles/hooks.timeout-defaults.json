@@ -2,9 +2,9 @@
   "id": "hooks.timeout-defaults",
   "category": "hooks",
   "source": "hooks",
-  "section": "Common fields",
-  "statement": "hook の timeout は既定で command / http / mcp_tool が 600 秒（UserPromptSubmit は 30 秒）。",
-  "quote": "By default, a `command`, `http`, or `mcp_tool` hook can run for 600 seconds",
+  "section": "Timeouts",
+  "statement": "hook の timeout は既定で command / http / mcp_tool が 600 秒（UserPromptSubmit・Interrupt・PreModelSwitch・PostModelSwitch は 30 秒、MessageDisplay は 10 秒）。",
+  "quote": "**Command, HTTP, and MCP tool hooks**: 600 seconds",
   "check": "外部プロセスを起動する hook の timeout を、既定値を知ったうえで決めている",
   "verified": true,
   "used_by": [
@@ -12,15 +12,15 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/hooks",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/hooks#common-fields",
-  "current_statement": "command、http、mcp_tool の既定は600秒。これらの種類では UserPromptSubmit と PreModelSwitch・PostModelSwitch は30秒、MessageDisplay は10秒。prompt は30秒、agent は60秒。SessionEnd は既定で1.5秒の別枠（hook ごとの timeout を長くすると最大60秒まで広がる）。非同期 command hook にはこの timeout を適用しない。",
+  "section_url": "https://code.claude.com/docs/en/hooks#timeouts",
+  "current_statement": "command、http、mcp_tool の既定は600秒。これらの種類では UserPromptSubmit・Interrupt・PreModelSwitch・PostModelSwitch は30秒、MessageDisplay は10秒。prompt は30秒、agent は60秒。SessionEnd は既定で1.5秒の別枠（hook ごとの timeout を長くすると最大60秒まで広がる）。非同期 command hook にはこの timeout を適用しない。",
   "additional_section_urls": [
     "https://code.claude.com/docs/en/hooks#sessionend"
   ],
-  "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
+  "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。 2026-12-24（CR-212）: 既定値の説明が節 Timeouts へ移り、30 秒のイベントに Interrupt が加わったので、quote・節・文を直した。"
 }

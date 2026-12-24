@@ -3,7 +3,7 @@
   "category": "skills",
   "source": "skills",
   "section": "Choose where skills load",
-  "statement": "起動ディレクトリから repo ルートまでの .claude/skills/ が起動時に読まれ、下位ディレクトリの .claude/skills/ はそのディレクトリのファイルを最初に読んだ時に読まれる。SKILL.md の変更は同セッション内で反映される。",
+  "statement": "起動ディレクトリから repo ルートまでの .claude/skills/ が起動時に読まれ、下位ディレクトリの .claude/skills/ はそのディレクトリのファイルを最初に読むか編集した時に読まれる（sandbox が有効な間と、切った後に再起動するまでは読まれない）。SKILL.md の変更は同セッション内で反映される。",
   "quote": "A session started above it can load the skill once Claude works on files there.",
   "check": "skill の置き場所が、起動ディレクトリから repo ルートまで（起動時）と下位ディレクトリ（初回アクセス時）の読み込みの規則に合っている",
   "verified": true,
@@ -13,14 +13,16 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
   "section_url": "https://code.claude.com/docs/en/skills#where-skills-live",
-  "current_statement": "起動ディレクトリからリポジトリルートまでのスキルを起動時に検出する。配下のスキルはその範囲のファイルを初めて読んだり編集したりした時に読み込まれる。監視対象の SKILL.md の変更は通常同一セッションで検出するが bare mode は例外。",
+  "current_statement": "起動ディレクトリからリポジトリルートまでのスキルを起動時に検出する。配下のスキルはその範囲のファイルを初めて読んだり編集したりした時に読み込まれるが、sandbox が有効な間と、切った後に再起動するまでは読み込まれない。監視対象の SKILL.md の変更は通常同一セッションで検出するが bare mode は例外。",
   "additional_section_urls": [
-    "https://code.claude.com/docs/en/skills#load-skills-in-monorepos-and-subdirectories"
-  ]
+    "https://code.claude.com/docs/en/skills#discovery-from-parent-and-nested-directories",
+    "https://code.claude.com/docs/en/skills#live-change-detection"
+  ],
+  "note": "2026-12-24（CR-212）: sandbox が有効な間の例外を足し、節の URL を実際の id に合わせた。"
 }

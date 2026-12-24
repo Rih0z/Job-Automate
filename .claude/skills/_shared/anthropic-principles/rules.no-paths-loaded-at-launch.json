@@ -13,12 +13,12 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
   "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/memory#organize-rules-with-clauderules",
+  "section_url": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/",
   "normativity_note": "This describes startup loading when project rules are enabled and the file is not excluded.",
   "current_statement": "When project rules are enabled and the file is not excluded, rules without paths load at launch with the same priority as .claude/CLAUDE.md."
 }

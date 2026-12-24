@@ -13,7 +13,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-19",
+  "fetched": "2026-12-24",
   "applies_to": [
     "claude-code"
   ],
@@ -21,6 +21,6 @@
   "section_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
   "current_statement": "正確な検証コマンド、コードから読み取りにくい方針、繰り返す訂正を置く。コードから分かる構成説明は省く。",
   "additional_section_urls": [
-    "https://code.claude.com/docs/en/best-practices#keep-claudemd-short"
+    "https://code.claude.com/docs/en/best-practices#keep-claude-md-short"
   ]
 }

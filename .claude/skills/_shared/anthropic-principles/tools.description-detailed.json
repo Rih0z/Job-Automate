@@ -14,7 +14,7 @@
     "harness-compliance-audit"
   ],
   "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-  "fetched": "2026-12-01",
+  "fetched": "2026-12-24",
   "applies_to": [
     "api",
     "mcp"
@@ -22,8 +22,8 @@
   "normativity": "recommendation",
   "section_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
   "additional_section_urls": [
-    "https://www.anthropic.com/engineering/building-effective-agents",
-    "https://www.anthropic.com/engineering/writing-tools-for-agents"
+    "https://www.anthropic.com/research/building-effective-agents",
+    "https://www.anthropic.com/research/writing-tools-for-agents"
   ],
   "note": "2026-12-02（CR-34）: パラメータ名の記述は engineering/writing-tools-for-agents の 'input parameters should be unambiguously named: instead of a parameter named user, try a parameter named user_id.' による（TD-10 の出典）。"
 }
