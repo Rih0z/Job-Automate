@@ -77,7 +77,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p class="note"><strong><code>CR-106</code>（docs を入口のページで一元管理する）の進み具合</strong>　状態: 進行中　日付: 2026-12-05。済んだこと: 入口の分野分けと読む順、古い文書と入口に無い文書を候補に出す検査を作り、<code>docs/</code> の md を全部ページへ移した（<code>2026-12-04</code>）。文書を足す・片付ける決まりの文を見直した（<code>2026-12-05</code>）。残り: 棚卸しの検査の小さな誤り 2 件（<code>#</code> だけのリンクと、大文字と小文字を変えて書いた置き場）を直す。狭い画面で長い <code>code</code> が横にはみ出すのを直す。ほかの小さな直し（検査の出力に出る絶対パス、<a href="index.html#g-34b33e00b1">skill</a> の説明の不足、規則の例の確かめ）は、課題の台帳 <code>compliance-status.json</code> に書いてある。順位と概要: <a href="roadmap.html#tab-x-issue-cr-106">長期計画のこの課題のタブ</a>。</p>
 <p class="note"><strong><code>CR-109</code>（文書の作成と整理のベストプラクティスを <a href="index.html#g-34b33e00b1">skill</a> へ入れる）の進み具合</strong>　状態: 進行中　日付: 2026-12-06。済んだこと: 消した文書への参照 15 行を張り替え、使わなくなった古いプロンプト 40 本を消し、文書の整理の観点 5 つを <a href="index.html#g-34b33e00b1">skill</a> に足した（<code>2026-12-06</code>）。登録し忘れたページを棚卸しの検査で見つけるようにした。残り: 調べて見つけた漏れ（重いもの 2 件・中くらい 11 件・軽いもの 15 件）のうち、まだ扱っていない物を 1 件ずつ直すか、直さない理由を課題の台帳に書く。例は、アーキテクチャの文書の置き場がこの手引きに無いことと、消した変更履歴の md を指す文が残ること。順位と概要: <a href="roadmap.html#tab-x-issue-cr-109">長期計画のこの課題のタブ</a>。</p>
 <h3>まだ始めていない課題</h3>
-<p class="note"><strong><code>CR-110</code>（棚卸しの候補の種類を増やすか決める）の進み具合</strong>　状態: 未着手　日付: 2026-12-06。済んだこと: まだ無い。残り: 文書の置き場にある実行コード、中身が同じ文書、同じ番号のフォルダを候補に出すかを決める。入れる物は試験から作り、入れない物は理由を書く。中身が同じ文書は、上の「重なった文書を見つけて片付ける」の手順で見つける分との分担も決める。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
+<p class="note"><strong><code>CR-110</code>（棚卸しの候補の種類を増やすか決める）の進み具合</strong>　状態: 終えた　日付: 2026-12-24。<code>CR-109</code> に統合した。残りの作業はそちらで進める。</p>
 </section>
 <section id="sec-rename" data-portal-subpanel>
 <h3>名前を変える・消す・移す時</h3>
@@ -134,7 +134,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <h3>まだ始めていない課題</h3>
 <p class="note"><strong><code>CR-119</code>（名前の検査の止めすぎを直す）の進み具合</strong>　状態: 未着手　日付: 2026-12-06。済んだこと: まだ無い。残り: 名前の検査が、無関係な操作や正しい <code>PDF</code> まで止める誤りと時間切れを直す。検査が組み込み済みかの見分け方を直す。短い語が画面に半分出るのを減らし、説明の食い違いをそろえる。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>CR-154</code>（時間切れで検査が抜けるのを防ぐ）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: どの処理が遅いかを測る。時間切れでも通す検査が残っている（文書の検査は止める形になった）ので、止めるか通すかを検査ごとに決め、試験で確かめて説明に書く。編集の記録が落ちたことに気づける仕組みを作る。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
-<p class="note"><strong><code>CR-161</code>（別のリポジトリへの commit を止めない）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: 別のリポジトリへの commit を、このリポジトリの未審査の <a href="index.html#g-34b33e00b1">skill</a> を理由に止める誤りを直す。自分への commit は今までどおり調べることを試験で確かめる。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
+<p class="note"><strong><code>CR-161</code>（別のリポジトリへの commit を止めない）の進み具合</strong>　状態: 終えた　日付: 2026-12-24。<code>CR-91</code> に統合した。残りの作業はそちらで進める。</p>
 <p class="note"><strong><code>CR-65</code>（図の検査を commit の前に走らせる）の進み具合</strong>　状態: 未着手　日付: 2026-11-25。済んだこと: まだ無い。残り: 今は手で走らせている図の検査を、commit の前の検査に入れる。調べる図の集め方と置き場を決め、試験から作る。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 </section>
 <section id="sec-ci" data-portal-subpanel>

@@ -1374,7 +1374,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-37"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 79
+      "plan_rank": 77
     },
     {
       "id": "CR-50",
@@ -1416,7 +1416,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-29"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 90
+      "plan_rank": 86
     },
     {
       "id": "CR-43",
@@ -1436,7 +1436,7 @@
       ],
       "related": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 97
+      "plan_rank": 92
     },
     {
       "id": "CR-45",
@@ -1528,7 +1528,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-45"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 89
+      "plan_rank": 85
     },
     {
       "id": "CR-27",
@@ -1539,14 +1539,17 @@
       ],
       "severity": "Medium",
       "status": "backlog",
-      "note": "57 skill 分を 1 回の作業で作る量ではないため backlog。ガイドとチェックリストには反映済み。新規作成・大きな改訂の時に当該 skill から作る。skill-creator の evals / claude plugin eval の採用可否も合わせて検討する 2026-11-12 の棚卸し: 全 skill 分の作成は費用が大きく、実施範囲は利用者の判断待ち。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。",
+      "note": "57 skill 分を 1 回の作業で作る量ではないため backlog。ガイドとチェックリストには反映済み。新規作成・大きな改訂の時に当該 skill から作る。skill-creator の evals / claude plugin eval の採用可否も合わせて検討する 2026-11-12 の棚卸し: 全 skill 分の作成は費用が大きく、実施範囲は利用者の判断待ち。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 2026-12-24 の棚卸しで CR-28（モデルごとの試験の記録を残す）を統合した。問題の中身と経緯は CR-28 の finding と note にある。",
       "priority": "P3",
       "reviewed": "2026-11-12",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-28"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 81
+      "plan_rank": 79,
+      "acceptance": [
+        "（CR-28 から）skill ごとの評価の記録に、使ったモデルごとの結果の欄がある（CR-28 の finding）"
+      ]
     },
     {
       "id": "CR-05",
@@ -1563,7 +1566,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-44"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 85
+      "plan_rank": 82
     },
     {
       "id": "CR-11",
@@ -1581,7 +1584,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-02"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 91
+      "plan_rank": 87
     },
     {
       "id": "CR-28",
@@ -1591,15 +1594,17 @@
         "authoring.test-with-all-target-models"
       ],
       "severity": "Low",
-      "status": "backlog",
+      "status": "obsolete",
       "note": "CR-27 の評価を作る時に、モデル別の結果欄を設ける",
       "priority": "P3",
-      "reviewed": "2026-11-12",
+      "reviewed": "2026-12-24",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-27"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 82
+      "plan_rank": null,
+      "superseded_by": "CR-27",
+      "resolution": "2026-12-24 の棚卸しで CR-27 に統合した。残りの合格の条件は CR-27 の acceptance に移した。"
     },
     {
       "id": "CR-29",
@@ -1617,7 +1622,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-02"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 92
+      "plan_rank": 88
     },
     {
       "id": "CR-37",
@@ -1646,7 +1651,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 78
+      "plan_rank": 76
     },
     {
       "id": "CR-39",
@@ -1665,7 +1670,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-37"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 80
+      "plan_rank": 78
     },
     {
       "id": "CR-57",
@@ -1681,7 +1686,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-93"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 87
+      "plan_rank": 83
     },
     {
       "id": "CR-58",
@@ -1689,15 +1694,17 @@
       "finding": "three-agent-tdd-workflow（workflows/software-development/three-agent/reviewer.md 等）が、test-first-development と同じ芯（テストを先に書く・テストを緩めない・決め打ちの検出）を自前の文で持ち続けていて、規則の重複が残る",
       "principles": [],
       "severity": "Low",
-      "status": "backlog",
+      "status": "obsolete",
       "note": "CR-56 で single-session-tdd は test-first-development を参照する層にしたが、three-agent-tdd-workflow は対象外にした。直す時は single-session-tdd 1.2 と同じく、重なる禁止事項を test-first-development への参照に置き換え、provenance.json の skill-three-agent-tdd-workflow の depends_on に skill-test-first-development を足して review-skill を通す。",
       "priority": "P2",
-      "reviewed": "2026-11-12",
+      "reviewed": "2026-12-24",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-56"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 93
+      "plan_rank": null,
+      "superseded_by": "CR-98",
+      "resolution": "2026-12-24 の棚卸しで CR-98 に統合した。残りの合格の条件は CR-98 の acceptance に移した。"
     },
     {
       "id": "CR-59",
@@ -1713,7 +1720,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-56"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 94,
+      "plan_rank": 89,
       "acceptance": [
         "Windows PowerShell 5 でも、前の版を UTF-8 で取り出して requirements_ledger.py が読める手順が SKILL.md にあり、実際に動かした記録がある",
         "finding の (2)〜(4)（保存済みの evidence がある時の省略・事前検査が tests の実在を見ないこと・--priority の既定）が、今の script の動きと合う文で SKILL.md に書かれている",
@@ -1777,14 +1784,14 @@
       "finding": "issue_tracker.py request は完了時に『.claude/skills/_shared/compliance-status.json#CR-60』の形で出力するが、同じ形を引数に渡すと『issue のファイルも finding の id も見つからない』で拒み、CR-60 だけなら通る",
       "principles": [],
       "severity": "Low",
-      "status": "backlog",
+      "status": "done",
       "priority": "P3",
-      "note": "出力した形を引数でも受け付けるか、出力を受け付ける形にそろえる。テストを先に書き、skill を変えたら review-skill を通す。",
+      "note": "出力した形を引数でも受け付けるか、出力を受け付ける形にそろえる。テストを先に書き、skill を変えたら review-skill を通す。 2026-12-24 棚卸しで直っていることを確かめて閉じた。bc3ef1e で、出力と同じ「<パス>#<id>」の形を引数に受けるようになった（issue_tracker.py の finding の探し方。試験 RQ1〜RQ3 が通る）。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-60"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 86
+      "plan_rank": null
     },
     {
       "id": "CR-63",
@@ -1807,12 +1814,17 @@
       "severity": "Low",
       "status": "backlog",
       "priority": "P3",
-      "note": "review-criteria.md:31 の構成図の観点から architecture-diagram-docs の手順と DOC-15・22〜25 を参照させる。skill を変えたら review-skill を通す。",
+      "note": "review-criteria.md:31 の構成図の観点から architecture-diagram-docs の手順と DOC-15・22〜25 を参照させる。skill を変えたら review-skill を通す。 2026-12-24 着手した（利用者の「可能な限り並列でできる作業を進めて。古いissueも棚卸しして実行して。」による振り分け）。続きの状態は端末の .tmp/work/CR-64/progress.md。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-63"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 95
+      "plan_rank": 90,
+      "acceptance": [
+        "specification と review-specification の構成図の観点が、architecture-diagram-docs の手順と観点を正本として指し、中身を写していない",
+        "architecture-diagram-docs が無い repo に写した時の代わりが書いてある",
+        "変えた 2 つの skill の今の content_hash に review-skill の PASS の記録がある"
+      ]
     },
     {
       "id": "CR-65",
@@ -1827,7 +1839,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-63"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 96
+      "plan_rank": 91
     },
     {
       "id": "CR-66",
@@ -1901,7 +1913,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-48"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 88
+      "plan_rank": 84
     },
     {
       "id": "CR-70",
@@ -2384,7 +2396,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 109
+      "plan_rank": 104
     },
     {
       "id": "CR-86",
@@ -2405,7 +2417,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 113
+      "plan_rank": 108
     },
     {
       "id": "CR-87",
@@ -2426,7 +2438,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 111
+      "plan_rank": 106
     },
     {
       "id": "CR-88",
@@ -2448,7 +2460,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 114
+      "plan_rank": 109
     },
     {
       "id": "CR-89",
@@ -2469,7 +2481,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 110
+      "plan_rank": 105
     },
     {
       "id": "CR-90",
@@ -2490,7 +2502,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 112
+      "plan_rank": 107
     },
     {
       "id": "CR-91",
@@ -2502,10 +2514,11 @@
       "severity": "Medium",
       "status": "open",
       "priority": "P1",
-      "note": "対応: gate を担当分に絞る（commit はその commit に入る skill、push は送る commit で変わった skill、Stop はこの session が transcript で編集した skill。範囲を決められない時は全件に戻す）。全件の確認は手動の --all --strict と SessionStart の要約に残す。設計 .tmp/plans/2026-11-29-skill-review-gate-own-share.md（design ゲート待ち）。hook は保存した時点で全 session に効くので、写しで作ってテストし、実装のゲートの後に入れ替える。 2026-11-29: 設計は 2 回 FAIL（53・62）の後、2 段に分けた（1 段目 = commit と push、許可の一覧に当たる単独の commit・push だけを絞り、他は全件。2 段目 = Stop を session の編集に絞る）。追加の指示（運用者の好み）: push は作業の区切りごとにすぐ行い、remote を戻せる保存点にする（AI が revert で戻せる）。1 段目を入れた後は区切りごとに push する。KH は AGENTS.md の変更と同じ変更で足す。 2026-11-29: CR-84（Stop hook が並行する別 session の編集中の skill で終了を止める、2026-11-28 起票）を統合した。 2026-11-30 discovery-log から（2026-11-28）: 並行 session の未 commit の変更（agent-harness-bootstrap/provenance.json に 65 行、端末ローカルの監査対象 KH-0013 の作業）で agent-harness-bootstrap の skill レビュー記録が STALE になり、この session の Stop hook が止めた。変更を持つ session が review-skill を通す必要がある 2026-11-30 discovery-log から（2026-11-28）: Stop hook の指示で agent-harness-bootstrap の review-skill を回し PASS 90（medium 2: local-targets の移植手順が無い・更新履歴と version と --target の試験が無い）だったが、レビュー中に並行 session が skill を編集し hash が変わって保存を拒否された。変更を持つ session が直して再レビューする 2026-11-30 discovery-log から（2026-11-29）: 並行 session が編集中の skills-audit（scripts/skill_roster_check.py とその試験、直近 30 分に更新）で Stop hook が STALE を報告。前回 agent-harness-bootstrap で代行レビューが編集の競合で拒否されたため、この session では代行せず、変更を持つ session が編集後に review-skill を通す 2026-11-29（local-targets の session から・CR-74）: local-targets も git の pre-push hook（.claude/hooks/git-pre-push-local-targets.sh → local_targets.py githook pre-push）で、送る commit の対象名を照合する。core.hooksPath が未設定の間は common dir の hooks/pre-push に入れるが、CR-91 が core.hooksPath=.githooks に切り替えると無効になる。依頼: .githooks/pre-push で stdin を一度読み、skill のレビューの検査と `python .claude/hooks/local_targets.py githook pre-push \"$@\"` の両方に同じ stdin を渡し、どちらかが 0 以外なら止める形にしてほしい（今の入口は exec で終わり stdin も 1 回しか読めない）。切り替えた後は local_targets.py hook-status が chained を返すことで確かめる。 2026-11-30 結果: 1 段目（commit と push）を git の hook に移して実装した。.githooks/pre-commit・pre-push が、確定する内容（index か送る commit）で変わった skill だけを skill_review_gate.py --skills --source で判定する。PreToolUse の hook は git の hook が有効なら何もせず、無効な間は commit・push を全件で検査する（Bash|PowerShell）。設計 .tmp/plans/2026-11-29-skill-review-gate-own-share.md 版 17（design PASS 88・test PASS 84・implementation PASS 91、経過は .tmp/work/gate-rounds/skill-review-gate-own-share/rounds.json）。KH-0017 を足した。残り: (1) local-targets の pre-push の検査を .githooks/pre-push から呼ぶ（上の依頼。これを入れるまで core.hooksPath は切り替えない） (2) core.hooksPath=.githooks の切り替え (3) 2 段目（Stop を session の編集に絞る） (4) T2・別のローカル repo への展開（provenance.json）。2026-12-01 discovery-log から: PreToolUse の hook（pre-git-ledger-gate.sh・pre-git-skill-review-gate.sh）はコマンド文字列の部分一致で動くので、無関係な一時 repo への commit・push や heredoc・script 本文の中の文字列でも止める。git の hook へ移す時にこの誤検出も消えるかを確かめる 2026-12-01（local-targets の session から・CR-74）: core.hooksPath=.githooks が設定された（.git/config）ため、local-targets が .git/hooks/pre-push に入れた入口は git に使われなくなった（local_targets.py hook-status が exit 3『core.hooksPath の pre-push が local-targets を呼んでいない』）。それまでの間は Claude Code の補助の gate（pre-git-local-targets-gate.sh）が、hook の無効を見て Bash からの push の前に未 push の commit を照合する（利用者が自分の端末で打つ push は照合されない）。依頼（再掲）: .githooks/pre-push で stdin を一度読み、skill のレビューの検査と `python .claude/hooks/local_targets.py githook pre-push \"$@\"`（stdin は同じもの）の両方を呼び、どちらかが 0 以外なら止める形にしてほしい。入れた後は hook-status が exit 0 になる。確かめた事実: 1d6469c..origin/main の 4 commit（hook が無効の間に push された範囲）を同じ照合にかけ、対象名は 0 件。 2026-12-01 利用者の指示『gith ook ha sinakuteii』（git の hook はしなくていい）: local-targets の検査を .githooks/pre-push から呼ぶ作業（残り (1)）はこの session では行わない。core.hooksPath=.githooks は 2026-12-01 14:09 に既に設定されていた（この session は設定していない）。hook の登録を外す・戻すのは人の判断なので、この session は触らない。local-targets の pre-push は、それまでの間 CR-74 の補助の gate が受け持つ。 2026-12-01: 利用者の判断（判断項目で (b) を選択『b de susumete』）で、local-targets の側から .githooks/pre-push を直し、CR-91 の検査（pre-commit --kind=pre-push）と local-targets の入口の両方に同じ stdin を渡し、どちらかが 0 以外なら止める形にした（両方とも必ず実行、入口は CR を除いて bash -c、設定があるのに入口が無ければ止める）。hook-status は exit 0 に戻った。注意: .githooks/pre-push は commit するまで CR-91 の --githooks-status が無効（作業ツリーが HEAD と違う）と判定し、その間は CR-91 の PreToolUse が全件の検査に戻る。 2026-12-01 利用者の指示『git hook ha kihonnttekini tukawanai』（2026-12-01）で方針を改めた（KH-0019）: core.hooksPath は設定せず、git の hook は基本的に使わない。.githooks/ と skill_review_githook.py などは消さずに残す。AGENTS.md・README.md・docs/skills-index.md の『core.hooksPath を設定する』の案内を消した。残り: (a) SessionStart の案内（hook-skill-review-gate.sh の『git config core.hooksPath .githooks を実行する』）と review-skill の SKILL.md の 2 項目を直す（skill の変更なのでゲートと review-skill を通す） (b) core.hooksPath を外し、--githooks-status が 1 になることを確かめる (c) 担当分だけの検査を PreToolUse の hook の中で作り直す（設計のゲートから。git の hook に移す前の設計の FAIL 53・62 の指摘を出発点にする） (d) 2 段目（Stop を session の編集に絞る）。 2026-12-02 結果: 残り (a) を入れた。SessionStart の『git config core.hooksPath .githooks を実行する』の案内と --githooks-status の呼び出しを消し、review-skill の SKILL.md の 2 項目・.githooks/pre-commit・pre-push・pre-git-skill-review-gate.sh のコメントを KH-0019 に合わせた。設計 .tmp/plans/2026-12-01-remove-githooks-note.md（design FAIL 67・FAIL 75 の後 PASS 89、test PASS 83、implementation PASS 91）、review-skill PASS 92（.claude/review-history/skill-review/review-skill/20261202T023957Z-654fe063.json）。(b) も済んだ: git config --unset core.hooksPath の後、--githooks-status は 1、local_targets.py hook-status は exit 0（.git/hooks/pre-push の local-targets の入口が使われる）。残り: (c) 担当分だけの検査を PreToolUse の hook の中で作り直す (d) 2 段目。 2026-12-03 利用者の判断『a』（2026-12-02。判断の項目 (a): 担当分だけの検査を PreToolUse の hook の中で作り直す）。結果: 残り (c) を入れた。PreToolUse の hook は全件の検査が 1 の時だけ、Bash のツールの単独の git commit -m '…'（git add は別のコマンド）と今の branch の単独の git push を、その commit・push に入る skill だけで判定する（本体 .claude/hooks/skill_review_narrow.py。gate は呼ばず、全件の検査の NEEDS_REVIEW と、担当分の材料が作業ツリーと index・HEAD で同じこと〈git status・--ignored・ls-files -v〉を突き合わせる。PowerShell・複合のコマンド・判定できない時は今と同じ deny）。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md 版 6（design 61→79→89→87→92 PASS・test 87 PASS・implementation 87→97 PASS。経過 .tmp/work/pretooluse-own-share/rounds.json）。試験 65 件 OK（green2.log）。AGENTS.md・review-skill の SKILL.md・README.md・docs/skills-index.md を合わせた。残り: (d) 2 段目（Stop を session の編集に絞る）、provenance.json の確認、端末ローカルの対象への反映（KH-0021）。 2026-12-04（CR-102 段 2）: pre-git-skill-review-gate.sh は、端末ローカルの対象（別の git のルート）への push も、このリポジトリの全 skill の状態で判定して止める。対象の push に入らない skill（別の session が担当する STALE の architecture-diagram-docs）で止まり、git -C で対象を指す形は単独の push と認められず（「サブコマンドが commit・push でない」）、cd を足すと区切りの文字で外れ、PowerShell も同じ hook が止めるので、対象への push の正規の経路が無かった（B の a2b0131 は利用者が push した）。直す時は、push の先の repo がこのリポジトリでない時は、その push に入る commit の範囲で判定する（または判定しない）ことを試験で決める。 2026-12-05 利用者の指示『着手し手続きへ』（(d) に着手）。結果: 残り (d) を入れた。Stop の hook（review-skill の hook-skill-review-gate.sh）は、その session が Write・Edit・MultiEdit・NotebookEdit で編集した skill だけで止め、別の session の未レビューの skill は名前を知らせて通す。編集は同じ script が PostToolUse で session ごとに記録し（.tmp/skill-review-gate/edits-<sid>/ に 1 回 1 ファイル。SessionStart が start.json を作る）、session_id が無い・記録が無い・settings.json に PostToolUse の登録が無い・記録が読めない・全体に効く入力の編集・記録の失敗・skill_review_own を読めない時は全件で止める（判定の純粋な関数は新しい skill_review_own.py。整合の検査は PostToolUse の登録も求める）。記録の穴（Bash の書き込み、resume・fork・clear の前、打ち切られた回）は、通知と commit の時の PreToolUse の hook で拾う。設計 .tmp/plans/2026-12-05-stop-own-share.md 版 6（design 63→84→85→76→90→92 PASS・test 81 PASS・implementation 88→89→90 PASS。経過 .tmp/work/stop-own-share/rounds.json。版 5 で loop_policy の R2 として速い判定をやめ、記録を 1 回 1 ファイルにした）。試験: 新しい単体 5 件・hook 29 件と既存の全件（green-real.log）。settings.json に PostToolUse（Write|Edit|MultiEdit|NotebookEdit）を登録した。AGENTS.md・review-skill の SKILL.md・docs/pages/skills-index.json・agent-harness-bootstrap の selection-flow.md と provenance.json（1.8.16）を合わせた。残り: 2026-12-04 の件（別の git のルートへの push の判定）。入れ替えの後の実機の確かめ（新しい session で skill を Edit して記録ができること、別の session の分だけの時に通知して通ること）。足す合図（KH-0020）: 記録から落ちた自分の未レビューの skill が Stop を通り commit もされずに session が終わった例が出たら、SessionStart の時点の content_hash との比較を検討する。 2026-12-18（discovery-log から。気づいた CR-187 の担当 session の了解を得て写す）: skill レビューの hook は、この repo に未レビューの skill が 1 つでもある間、別の repo への commit も止めるので、ほかの session が skill を直している間は KH-0021 の反映を commit できない（担当分の判定が別の repo を対象外にしていない）（.claude/hooks/skill_review_narrow.py:240）。事実: 2026-12-18 に、agent-harness-bootstrap が STALE の間、`git -C <別の repo> commit -m` の形が「当たらなかった理由: サブコマンドが commit・push でない」で止まり、全件が PASS になった後は同じ形で通った。直すのは CR-91 を進める session。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。 2026-12-19 2026-12-18 に書いた、別の repo への commit を止める誤りは CR-161 で直す。この課題に残るのは push の側。",
+      "note": "対応: gate を担当分に絞る（commit はその commit に入る skill、push は送る commit で変わった skill、Stop はこの session が transcript で編集した skill。範囲を決められない時は全件に戻す）。全件の確認は手動の --all --strict と SessionStart の要約に残す。設計 .tmp/plans/2026-11-29-skill-review-gate-own-share.md（design ゲート待ち）。hook は保存した時点で全 session に効くので、写しで作ってテストし、実装のゲートの後に入れ替える。 2026-11-29: 設計は 2 回 FAIL（53・62）の後、2 段に分けた（1 段目 = commit と push、許可の一覧に当たる単独の commit・push だけを絞り、他は全件。2 段目 = Stop を session の編集に絞る）。追加の指示（運用者の好み）: push は作業の区切りごとにすぐ行い、remote を戻せる保存点にする（AI が revert で戻せる）。1 段目を入れた後は区切りごとに push する。KH は AGENTS.md の変更と同じ変更で足す。 2026-11-29: CR-84（Stop hook が並行する別 session の編集中の skill で終了を止める、2026-11-28 起票）を統合した。 2026-11-30 discovery-log から（2026-11-28）: 並行 session の未 commit の変更（agent-harness-bootstrap/provenance.json に 65 行、端末ローカルの監査対象 KH-0013 の作業）で agent-harness-bootstrap の skill レビュー記録が STALE になり、この session の Stop hook が止めた。変更を持つ session が review-skill を通す必要がある 2026-11-30 discovery-log から（2026-11-28）: Stop hook の指示で agent-harness-bootstrap の review-skill を回し PASS 90（medium 2: local-targets の移植手順が無い・更新履歴と version と --target の試験が無い）だったが、レビュー中に並行 session が skill を編集し hash が変わって保存を拒否された。変更を持つ session が直して再レビューする 2026-11-30 discovery-log から（2026-11-29）: 並行 session が編集中の skills-audit（scripts/skill_roster_check.py とその試験、直近 30 分に更新）で Stop hook が STALE を報告。前回 agent-harness-bootstrap で代行レビューが編集の競合で拒否されたため、この session では代行せず、変更を持つ session が編集後に review-skill を通す 2026-11-29（local-targets の session から・CR-74）: local-targets も git の pre-push hook（.claude/hooks/git-pre-push-local-targets.sh → local_targets.py githook pre-push）で、送る commit の対象名を照合する。core.hooksPath が未設定の間は common dir の hooks/pre-push に入れるが、CR-91 が core.hooksPath=.githooks に切り替えると無効になる。依頼: .githooks/pre-push で stdin を一度読み、skill のレビューの検査と `python .claude/hooks/local_targets.py githook pre-push \"$@\"` の両方に同じ stdin を渡し、どちらかが 0 以外なら止める形にしてほしい（今の入口は exec で終わり stdin も 1 回しか読めない）。切り替えた後は local_targets.py hook-status が chained を返すことで確かめる。 2026-11-30 結果: 1 段目（commit と push）を git の hook に移して実装した。.githooks/pre-commit・pre-push が、確定する内容（index か送る commit）で変わった skill だけを skill_review_gate.py --skills --source で判定する。PreToolUse の hook は git の hook が有効なら何もせず、無効な間は commit・push を全件で検査する（Bash|PowerShell）。設計 .tmp/plans/2026-11-29-skill-review-gate-own-share.md 版 17（design PASS 88・test PASS 84・implementation PASS 91、経過は .tmp/work/gate-rounds/skill-review-gate-own-share/rounds.json）。KH-0017 を足した。残り: (1) local-targets の pre-push の検査を .githooks/pre-push から呼ぶ（上の依頼。これを入れるまで core.hooksPath は切り替えない） (2) core.hooksPath=.githooks の切り替え (3) 2 段目（Stop を session の編集に絞る） (4) T2・別のローカル repo への展開（provenance.json）。2026-12-01 discovery-log から: PreToolUse の hook（pre-git-ledger-gate.sh・pre-git-skill-review-gate.sh）はコマンド文字列の部分一致で動くので、無関係な一時 repo への commit・push や heredoc・script 本文の中の文字列でも止める。git の hook へ移す時にこの誤検出も消えるかを確かめる 2026-12-01（local-targets の session から・CR-74）: core.hooksPath=.githooks が設定された（.git/config）ため、local-targets が .git/hooks/pre-push に入れた入口は git に使われなくなった（local_targets.py hook-status が exit 3『core.hooksPath の pre-push が local-targets を呼んでいない』）。それまでの間は Claude Code の補助の gate（pre-git-local-targets-gate.sh）が、hook の無効を見て Bash からの push の前に未 push の commit を照合する（利用者が自分の端末で打つ push は照合されない）。依頼（再掲）: .githooks/pre-push で stdin を一度読み、skill のレビューの検査と `python .claude/hooks/local_targets.py githook pre-push \"$@\"`（stdin は同じもの）の両方を呼び、どちらかが 0 以外なら止める形にしてほしい。入れた後は hook-status が exit 0 になる。確かめた事実: 1d6469c..origin/main の 4 commit（hook が無効の間に push された範囲）を同じ照合にかけ、対象名は 0 件。 2026-12-01 利用者の指示『gith ook ha sinakuteii』（git の hook はしなくていい）: local-targets の検査を .githooks/pre-push から呼ぶ作業（残り (1)）はこの session では行わない。core.hooksPath=.githooks は 2026-12-01 14:09 に既に設定されていた（この session は設定していない）。hook の登録を外す・戻すのは人の判断なので、この session は触らない。local-targets の pre-push は、それまでの間 CR-74 の補助の gate が受け持つ。 2026-12-01: 利用者の判断（判断項目で (b) を選択『b de susumete』）で、local-targets の側から .githooks/pre-push を直し、CR-91 の検査（pre-commit --kind=pre-push）と local-targets の入口の両方に同じ stdin を渡し、どちらかが 0 以外なら止める形にした（両方とも必ず実行、入口は CR を除いて bash -c、設定があるのに入口が無ければ止める）。hook-status は exit 0 に戻った。注意: .githooks/pre-push は commit するまで CR-91 の --githooks-status が無効（作業ツリーが HEAD と違う）と判定し、その間は CR-91 の PreToolUse が全件の検査に戻る。 2026-12-01 利用者の指示『git hook ha kihonnttekini tukawanai』（2026-12-01）で方針を改めた（KH-0019）: core.hooksPath は設定せず、git の hook は基本的に使わない。.githooks/ と skill_review_githook.py などは消さずに残す。AGENTS.md・README.md・docs/skills-index.md の『core.hooksPath を設定する』の案内を消した。残り: (a) SessionStart の案内（hook-skill-review-gate.sh の『git config core.hooksPath .githooks を実行する』）と review-skill の SKILL.md の 2 項目を直す（skill の変更なのでゲートと review-skill を通す） (b) core.hooksPath を外し、--githooks-status が 1 になることを確かめる (c) 担当分だけの検査を PreToolUse の hook の中で作り直す（設計のゲートから。git の hook に移す前の設計の FAIL 53・62 の指摘を出発点にする） (d) 2 段目（Stop を session の編集に絞る）。 2026-12-02 結果: 残り (a) を入れた。SessionStart の『git config core.hooksPath .githooks を実行する』の案内と --githooks-status の呼び出しを消し、review-skill の SKILL.md の 2 項目・.githooks/pre-commit・pre-push・pre-git-skill-review-gate.sh のコメントを KH-0019 に合わせた。設計 .tmp/plans/2026-12-01-remove-githooks-note.md（design FAIL 67・FAIL 75 の後 PASS 89、test PASS 83、implementation PASS 91）、review-skill PASS 92（.claude/review-history/skill-review/review-skill/20261202T023957Z-654fe063.json）。(b) も済んだ: git config --unset core.hooksPath の後、--githooks-status は 1、local_targets.py hook-status は exit 0（.git/hooks/pre-push の local-targets の入口が使われる）。残り: (c) 担当分だけの検査を PreToolUse の hook の中で作り直す (d) 2 段目。 2026-12-03 利用者の判断『a』（2026-12-02。判断の項目 (a): 担当分だけの検査を PreToolUse の hook の中で作り直す）。結果: 残り (c) を入れた。PreToolUse の hook は全件の検査が 1 の時だけ、Bash のツールの単独の git commit -m '…'（git add は別のコマンド）と今の branch の単独の git push を、その commit・push に入る skill だけで判定する（本体 .claude/hooks/skill_review_narrow.py。gate は呼ばず、全件の検査の NEEDS_REVIEW と、担当分の材料が作業ツリーと index・HEAD で同じこと〈git status・--ignored・ls-files -v〉を突き合わせる。PowerShell・複合のコマンド・判定できない時は今と同じ deny）。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md 版 6（design 61→79→89→87→92 PASS・test 87 PASS・implementation 87→97 PASS。経過 .tmp/work/pretooluse-own-share/rounds.json）。試験 65 件 OK（green2.log）。AGENTS.md・review-skill の SKILL.md・README.md・docs/skills-index.md を合わせた。残り: (d) 2 段目（Stop を session の編集に絞る）、provenance.json の確認、端末ローカルの対象への反映（KH-0021）。 2026-12-04（CR-102 段 2）: pre-git-skill-review-gate.sh は、端末ローカルの対象（別の git のルート）への push も、このリポジトリの全 skill の状態で判定して止める。対象の push に入らない skill（別の session が担当する STALE の architecture-diagram-docs）で止まり、git -C で対象を指す形は単独の push と認められず（「サブコマンドが commit・push でない」）、cd を足すと区切りの文字で外れ、PowerShell も同じ hook が止めるので、対象への push の正規の経路が無かった（B の a2b0131 は利用者が push した）。直す時は、push の先の repo がこのリポジトリでない時は、その push に入る commit の範囲で判定する（または判定しない）ことを試験で決める。 2026-12-05 利用者の指示『着手し手続きへ』（(d) に着手）。結果: 残り (d) を入れた。Stop の hook（review-skill の hook-skill-review-gate.sh）は、その session が Write・Edit・MultiEdit・NotebookEdit で編集した skill だけで止め、別の session の未レビューの skill は名前を知らせて通す。編集は同じ script が PostToolUse で session ごとに記録し（.tmp/skill-review-gate/edits-<sid>/ に 1 回 1 ファイル。SessionStart が start.json を作る）、session_id が無い・記録が無い・settings.json に PostToolUse の登録が無い・記録が読めない・全体に効く入力の編集・記録の失敗・skill_review_own を読めない時は全件で止める（判定の純粋な関数は新しい skill_review_own.py。整合の検査は PostToolUse の登録も求める）。記録の穴（Bash の書き込み、resume・fork・clear の前、打ち切られた回）は、通知と commit の時の PreToolUse の hook で拾う。設計 .tmp/plans/2026-12-05-stop-own-share.md 版 6（design 63→84→85→76→90→92 PASS・test 81 PASS・implementation 88→89→90 PASS。経過 .tmp/work/stop-own-share/rounds.json。版 5 で loop_policy の R2 として速い判定をやめ、記録を 1 回 1 ファイルにした）。試験: 新しい単体 5 件・hook 29 件と既存の全件（green-real.log）。settings.json に PostToolUse（Write|Edit|MultiEdit|NotebookEdit）を登録した。AGENTS.md・review-skill の SKILL.md・docs/pages/skills-index.json・agent-harness-bootstrap の selection-flow.md と provenance.json（1.8.16）を合わせた。残り: 2026-12-04 の件（別の git のルートへの push の判定）。入れ替えの後の実機の確かめ（新しい session で skill を Edit して記録ができること、別の session の分だけの時に通知して通ること）。足す合図（KH-0020）: 記録から落ちた自分の未レビューの skill が Stop を通り commit もされずに session が終わった例が出たら、SessionStart の時点の content_hash との比較を検討する。 2026-12-18（discovery-log から。気づいた CR-187 の担当 session の了解を得て写す）: skill レビューの hook は、この repo に未レビューの skill が 1 つでもある間、別の repo への commit も止めるので、ほかの session が skill を直している間は KH-0021 の反映を commit できない（担当分の判定が別の repo を対象外にしていない）（.claude/hooks/skill_review_narrow.py:240）。事実: 2026-12-18 に、agent-harness-bootstrap が STALE の間、`git -C <別の repo> commit -m` の形が「当たらなかった理由: サブコマンドが commit・push でない」で止まり、全件が PASS になった後は同じ形で通った。直すのは CR-91 を進める session。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。 2026-12-19 2026-12-18 に書いた、別の repo への commit を止める誤りは CR-161 で直す。この課題に残るのは push の側。 2026-12-24 の棚卸しで CR-161（別のリポジトリへの commit を、このリポジトリの状態で止めない）を統合した。問題の中身と経緯は CR-161 の finding と note にある。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-68",
-        ".claude/skills/_shared/compliance-status.json#CR-74"
+        ".claude/skills/_shared/compliance-status.json#CR-74",
+        ".claude/skills/_shared/compliance-status.json#CR-161"
       ],
       "requests": [
         {
@@ -2530,7 +2543,11 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 14
+      "plan_rank": 14,
+      "acceptance": [
+        "（CR-161 から）git -C <本リポジトリ以外のパス> commit を、本リポジトリの skill の状態で止めない（その commit に入る本リポジトリの skill は無い）ことを hook の試験で確かめる",
+        "（CR-161 から）本リポジトリ自身への git -C . commit は今までどおり判定する試験が通る"
+      ]
     },
     {
       "id": "CR-92",
@@ -2579,7 +2596,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-62"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 98,
+      "plan_rank": 93,
       "acceptance": [
         "issue_tracker.py に finding と note を足すサブコマンドがあり、.lock の排他作成・書く直前の再読み込み・作業ツリーと履歴の最大値からの採番を行う",
         "2 つのプロセスが同時に追記しても両方の追記が残ることを試験で確かめている",
@@ -2603,7 +2620,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-74"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 99,
+      "plan_rank": 94,
       "requests": [
         {
           "at": "2026-11-30",
@@ -2629,7 +2646,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 100,
+      "plan_rank": 95,
       "acceptance": [
         "試験の中の git 呼び出しで動く hook を特定し、結果を CR の note に書いている",
         "test_check_diagram_html.py（118 件）の所要時間が 2026-11-30 以前の 238 秒程度に戻ったことを計測で確かめている（試験の件数は減らさない）",
@@ -2710,15 +2727,17 @@
       "priority": "P3",
       "acceptance": [
         "reviewer.md の採点方針を、correctness・明示要件の gap を必須、それ以外を任意として分ける形にし、100 点を目指す文を合格線（観点定義の pass_rule）に揃えている",
-        "three-agent-tdd-workflow skill の該当箇所も同じ形にし、その skill の review-skill の PASS の記録がある"
+        "three-agent-tdd-workflow skill の該当箇所も同じ形にし、その skill の review-skill の PASS の記録がある",
+        "（CR-58 から）three-agent-tdd-workflow と test-first-development の間に、CR-58 の finding が挙げた食い違いが残っていないことを、項目ごとに現物で確かめている"
       ],
-      "note": "2026-11-30: CR-81 の段 2 の目録作りで見つけた（discovery-log）。回数の規則ではないので CR-81 の範囲の外。",
+      "note": "2026-11-30: CR-81 の段 2 の目録作りで見つけた（discovery-log）。回数の規則ではないので CR-81 の範囲の外。 2026-12-24 の棚卸しで CR-58（three-agent-tdd-workflow を test-first-development に合わせる）を統合した。問題の中身と経緯は CR-58 の finding と note にある。",
       "related": [
-        ".claude/skills/_shared/compliance-status.json#CR-81"
+        ".claude/skills/_shared/compliance-status.json#CR-81",
+        ".claude/skills/_shared/compliance-status.json#CR-58"
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 115
+      "plan_rank": 110
     },
     {
       "id": "CR-99",
@@ -2726,7 +2745,7 @@
       "finding": "実装や不具合の直しを、Red（失敗する試験）より先に書いてしまった時の進め方が決まっていない。review-gate の implementation.json:70・72（試験が実装より先・後付けは数えない）と test.json:16（変更前の状態で失敗）は、機能の実装でも欠陥の直しでもこの場合を FAIL にするが、捨てて入り直す手順、commit 済みの場合の出口、それを記録で検証する仕組みが無い。直しの後に書いた試験を外して落とす経路と入り直しは記録では原理的に見分けられない（CR-81 段 2b の見直し .tmp/work/cr81/stage2b-plan/reexam-1.json）。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "obsolete",
       "priority": "P2",
       "acceptance": [
         "実装や直しが Red より先に入った場合（未 commit・commit 済み・push 済み）に、tdd_evidence と red_evidence がどう判定し、作業をどう進めるかが test-first-development と review-gate の規則に書かれ、既知の限界（記録から観測できないこと）が宣言されている",
@@ -2739,7 +2758,10 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 116
+      "plan_rank": null,
+      "superseded_by": "CR-208",
+      "reviewed": "2026-12-24",
+      "resolution": "2026-12-24 の棚卸しで CR-208 に統合した。残りの合格の条件は CR-208 の acceptance に移した。"
     },
     {
       "id": "CR-100",
@@ -2798,7 +2820,7 @@
       ],
       "requests": [],
       "note": "2026-12-02: CR-34 の note の次の一手 (2) と、verified:false の残り 1 件を分けて起票した（session 55ac21af）。単独で行うと並行する全 session の commit と push が止まるので、skill-quality.json を変える CR（CR-92 の実装など）と同じ回にまとめる。",
-      "plan_rank": 117,
+      "plan_rank": 111,
       "plan": "docs/pages/roadmap.json"
     },
     {
@@ -2896,7 +2918,7 @@
       ],
       "requests": [],
       "note": "2026-12-02: CR-81 の段 3 の審査で、選択記録の path_map の値（絶対パス・../）も os.path.join(target, …) で対象の外を指せると分かった（provenance-check.sh:281-288）。同じ型なのでこの CR で一緒に扱う。 2026-12-02: discovery-log の queued（2026-12-01、別の session が気づいた行）を、handoff の前の drain で起票した（session 55ac21af）。場所 .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:304-318。skill の変更なので直す時は review-skill を通す。 2026-12-10 追記（CR-118 の L2 の審査で見つかった）: (a) 既存の C12 の共通の枝は path_map のキーと値を違反の文に伏せずに写し、改行も入りうるので、別の読み手に写される報告に偽の行を差し込める (b) 既存の種類（grep・file_exists）と path_map の値ごとの存在の確かめは tp() を通るので、path_map の ../ で対象の外の file の有無と grep の真偽を確かめる道になる。新しい git_pre_push_hook の entry だけは CR-118 の設計 rev.5 で止めた（対象の外なら違反『入口が対象の外』）。同じ比べ方（realpath を normcase して commonpath）を既存の種類に広げるのがこの CR の範囲。 2026-12-19 この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。",
-      "plan_rank": 118,
+      "plan_rank": 112,
       "plan": "docs/pages/roadmap.json"
     },
     {
@@ -2918,7 +2940,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-46"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 101,
+      "plan_rank": 96,
       "note": "2026-12-02 に CR-81 の段 3 の design・implementation・review-skill の審査で見つかった別件（.tmp/discovery-log.md の 2 行を起票。@import・path_map の件は既存の CR-104 に足す）。 2026-12-10 追記: (3) provenance-check.sh の abs()（:53）は / で始まるパスだけを絶対パスとみなすので、Windows のドライブつきのパス（C:/... の形）を --target などに渡すと、今の dir の下の相対パスとして扱われ『ディレクトリでない』で落ちる（CR-118 の手での確かめで見つかった）。 2026-12-19 agent-harness-bootstrap 1.8.41 の採点で残った、前からある小さな指摘: 剪定で当てる段が SKILL.md:115（Step 1〜8）と :225（Step 2・3・6）で違う。maintainer-checklist.md に目次が無く、:6 の Step の番号が SKILL.md と合わない。移植の手順の案内（SKILL.md:210）に doc-hygiene が無い。hooks-reference.md の『6 hook 例』と表の 9 行が合わない。template.md:74 に公式の数値が固定で入る。session_ledger.py:47 と handoff_lifecycle.py:284 の定数に根拠のコメントが無い。評価シナリオへの案内が無い（任意）。 2026-12-19 この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。",
       "requests": []
     },
@@ -2943,7 +2965,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-77"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 102,
+      "plan_rank": 97,
       "note": "2026-12-04 起票（利用者の直接の依頼で、順位表の順を待たずに着手する）。端末ローカルの対象の 1 つが同じ要望（分類・読む順・古い文書の片付け）を自分の課題に分けて持ち、生成器への追加は移植元のここへ返すと書いている。ここで生成器を直し、対象へは版を反映するだけにして、対象の文書の中身の整理は対象の課題の流れに任せる。参考にした型（別の repo のイベントの入口）は分野ごとの見出しと状態の列を持つ。 進捗（2026-12-04）: docs-portal-html 1.1.0 で groups・reviewed・inventory を足した（design ゲート PASS 94・implementation ゲート 2 回目 PASS 95、試験 138 件）。implementation ゲートの low で次に直すもの 2 件: (1) href が # だけの link の stale の path が空になる（# を落として空なら元の href を出す）、(2) Windows で roots の大小を実際と変えて書くと ignore（fnmatchcase）に当たらない（走査した path の大小を照合の前にそろえる）。どちらも試験を足すので design ゲートからやり直す。hook の再検討の条件: 課題を終える時の棚卸しで unlisted が 2 回続けて出たら、commit 前の hook を CR として起票する。 段 1（c60e458）・段 2（1fce2de・9a05bb2。KH-0022、README の一覧の表を入口への段落に置き換え、手順 C の 4 に候補の扱い、review-skill PASS 92）は push 済み。段 3: 端末ローカルの対象のうち docs-portal-html を持たないものは当てはまらないと記録。持つ対象（1 つ）には 1.1.0 を作業ツリーに反映済み（試験 138 件 OK・0_docs の check と verify は 0・md の山括弧 0）だが、commit は移植元の PreToolUse の hook が、別の session の担当の architecture-diagram-docs の未レビューで止めるので保留（CR-91 の件。git -C は担当分の判定の形に当たらない）。その skill の PASS の後に、その対象で commit・push し、local_propagation.py record で記録する。md の HTML 化（2026-12-04 の依頼）: 説明の 2 本（設計思想・セットアップガイド）をページへ移して md を消した（計画 .tmp/work/cr-106/md-migration-plan.md は harness-plan ゲート PASS 93）。skills-index・CHANGELOG・順位表・キット 4 本は、更新が多いか移植の約束があるので md のまま残し、利用者の判断の項目にした。端末ローカルの対象の docs の同じ作業は、その対象の session で行う。残り: この対象への反映、上の low 2 件、review-skill の low（手順 C の --today を「inventory の」と書く）。　2026-12-04 追記（利用者の判断「md は消して HTML に移して」「古い情報は削除して」「整理して」）: 残りの md 8 本もページへ移して消した。docs/ の md は 0 本（計画 .tmp/work/cr-106/md8-migration-plan.md、harness-plan ゲート PASS 84）。段 1 skills-index と用語の事実確認の記録（354e622）、段 2 キット 4 本（9a3e149、由来台帳の files[] を HTML に、agent-harness-bootstrap 1.8.14）、段 3 改善ロードマップ（27ea817、CR の plan 66 件と issue/ 8 件の写しの path を docs/pages/roadmap.json に）、段 4 変更履歴（2b3422f、2026-10 以前の節を消した。古い記録は git show 27ea817:docs/CHANGELOG.md）。古い情報の削除: 変更履歴の 2026-10 以前の節。順位表には終わった課題の行が無く、キットに古い path は無かった。各段で、整えた md の差分を別エージェントが判定（全 PASS）、fidelity 0・link 切れ 0、新しい語の事実確認を別エージェントで行って stamp。残り: 上の段 3 の対象への反映（hook で保留）と low 2 件。　2026-12-05 追記（利用者の問い「docs 整備のルールもうまく書けている?」）: 決まりの 5 か所（CLAUDE.md・KH-0022・docs/pages/guide.json・docs/pages/docs-portal-kit.json の貼る断片・docs-portal-html の手順 C）を別エージェントがレビューし（high 1・medium 5）、計画（.tmp/work/cr-106/rules-fix-plan.md 第 2 版、ゲート PASS 86）に沿って直した。再レビュー 3 回で「うまく書けている」（high 0・medium 0）。直したこと: 用語の確認は確認者が判定を返し作成者が可の語だけを --term で stamp する、名前を変える・消す時の grep と張り替えと古い生成物の扱い（手順 C の 4 に例外を理由つき）、棚卸しの候補の扱いの統一、決まりの対象の範囲、キットを出力先と同じ所へ入れる時は page.json を入れる（由来台帳のキット 4 要素の note にも）、CLAUDE.md の README への参照切れ 3 か所。docs-portal-html 1.1.2（review-skill 91）・agent-harness-bootstrap 1.8.15（90）・CLAUDE.md の harness-compliance-audit 97・KH-0022 100。残りの low（任意）: キットの page.json を入れる時に page の id を変えないこと、その page.json を要素の付随物と台帳に書くこと、docs-portal-html の --today は inventory だけと書くこと。　2026-12-05 追記 2: 端末ローカルの対象の 1 つで 1.1.2 を commit（相手の 8605403）、その session のレビューで見つかった手順のコマンドの site の引数の抜け（書いたとおりでは exit 2）と例の流れを 1.1.3 で直した（8b48a30、review-skill 92）。1.1.3 は同じ対象の作業ツリーに重ねて、その session に commit を頼んだ。残りの low（任意）: 上の 3 件に加え、description に棚卸し・分野の発動語が無い、criteria と試験の注記が対象では引けない CR-106 を指す、ignore に書いたファイルも .bak などの名前なら leftover の候補に出る、完了報告のテンプレートが無い。 1.1.3 は対象で commit 済み（相手の 0fa5a48、相手のレビュー 97）。相手の任意の指摘: 手順 A-5 も箇条に分ける、.gitattributes の注意に verify が全部不一致になる時の原因と書く、手順 A の報告の項目を A-6 にも書く。 2026-12-06 discovery-log から: workflows/software-development/rules/coding-principles.md:161 付近の例に、存在しない docs/ の文書（DOCUMENTATION_INDEX.md・rag の実装記録など）が実在のように並ぶ。他のプロジェクトから持ち込んだ形で、一般化されているか・固有名が混ざっていないかを確かめる。 2026-12-19: CR-187 の段 B の B3 の採点と見た目の確かめで、前からある小さな不備を見つけた。(1) conform は渡された絶対パスをそのまま出すが、SKILL.md は出力では絶対パスを伏せると書いている。(2) 長い code が _ や / の所で折り返さず、390px の幅で本文の箇条書きが横にはみ出す（CSS を直すと全ページの HTML が変わる）。(3) SKILL.md に、棚卸しの ignore が効くのは unlisted だけであること、--strict を 1 にする残りの WARN の直し方が無く、argument-hint の並びが実際のコマンドと逆。この skill を次に直す時に一緒に直す。",
       "requests": [
         {
@@ -3031,7 +3053,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-103"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 119,
+      "plan_rank": 113,
       "note": "2026-12-04 に CR-106 の作業中に見つけた（discovery-log）。直す先は依頼文で、script の検査は今の形を保つ。 2026-12-10 discovery-log の drain で追加（session cc586238、別の session の記録 2026-12-09T04:00:00+09:00）: review-skill のレビュアーが principle_evidence の location に注記や範囲（例 SKILL.md:10（適用外…）、SKILL.md:1-15）を付けると append_skill_review_record.py が拒否する。固定の依頼文に location の形（パス:1 つの行番号）が書かれていない（.claude/skills/review-skill/criteria/skill-quality.json の reviewer_requirements と scripts/skill_review_lib.py:98） 2026-12-10（session abfc7ebf、前の session a5c3fbe0 の引継ぎから転記）: 再発の事例をもう 1 件。末尾の改行の後を数えた行番号（176 行目。実際は 175 行）が範囲外として拒否された。"
     },
     {
@@ -3047,14 +3069,19 @@
         "M1・M3・M8: docs-portal-html と architecture-diagram-docs の SKILL.md を直し、review-skill の PASS の記録がある",
         "M11: docs/pages/design-philosophy.json と provenance.json の changelog-practice が docs/pages/changelog.json を指し、provenance-check.sh が PASS",
         "M2・M7・H1（skill 側）: build_portal.py を直すなら設計 → テスト設計 → Red → Green を review-gate で通し、試験が全部通る。直さないなら理由を note に書く",
-        "残りの medium と low は、直したか、直さない理由を note に書いた"
+        "残りの medium と low は、直したか、直さない理由を note に書いた",
+        "（CR-110 から）3 つの候補の種類それぞれについて、入れるか入れないかを決め、入れない物は理由を note に書いている",
+        "（CR-110 から）入れる物は、build_portal.py の変更を設計 → テスト設計 → Red → Green の順に review-gate で通し、test_build_portal.py が全部通る",
+        "（CR-110 から）portal-pattern.json の DP-35 と docs-portal-html の SKILL.md の手順 C が候補の種類を同じ言葉で書き、docs-portal-html の review-skill の PASS の記録がある",
+        "（CR-110 から）このリポジトリの docs/site.json で inventory を実行し、新しい候補の一覧（0 件ならその旨）を記録している"
       ],
       "related": [
-        ".claude/skills/_shared/compliance-status.json#CR-106"
+        ".claude/skills/_shared/compliance-status.json#CR-106",
+        ".claude/skills/_shared/compliance-status.json#CR-110"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 120,
-      "note": "2026-12-06 利用者の問い「古いドキュメントはもう残ってない?文書作成、整理のベストプラクティスはすべてスキルに還元できてる?調べた?」から起こした。同日、workflows/ の 6 ファイルに残っていた消した docs の md への参照 15 行を張り替えた（14a70b5）。low の要点: L1 Diátaxis の種類、L2 同じ語で呼ぶ、L3 site とページの glossary の選び方、L4 キットの貼る断片に git show の確かめと改名後の inventory が無い、L5 reviewed は日数だけ、L6 作る前に探すは判断だけ、L7 写さない・重複させない、L8 登録簿の変更履歴 3 項目、L9 DP-34・DP-35 の sources が空、L10 md を page.json に移す手順。R1 inventory の終了コード 1 の 2 つの意味、R2 --by に個人名を書かない、R3 説明の字数、R4 .gitattributes など、R5 図の置き場。 2026-12-06 の利用者の依頼（requests）で、外部の出典から文書の整理の観点を足した: architecture-diagram-docs 2.7.0 の DOC-144（正本を 1 つ）・145（持ち主）・146（中身の無い枠を先に作らない）・147（1〜2 文の話題を独立させない）・148（移す・消す時に全ての書き方で参照を直す）、DOC-37 に廃止の表示。毎回守らせる決まりを機械で強制するのは既存（hooks.deterministic-zero-exceptions・DOC-41）なので足さない。手順 9 の文を「消すか廃止の表示。承認が要る repo はその決まりに従う」に直した（M3 に当たる文。M3 の判定はこの課題の残りで行う）。docs-portal-html の inventory に置き方の検査を足す案は CR-110 に分けた。 2026-12-06 利用者の承認（「subete kesiteii」）で archive/old-prompts/（40 本、消す前の版 f7fd757）を消し、README.md・CLAUDE.md の構成の行・workflows/software-development の 2 つの README の参照を直した。 2026-12-17: CR-187（実装と docs の対応表）の段 1 で決まりの文を書く時に、この課題の M6 も一緒に閉じる見込み（相互の参照）。 2026-12-19 長期計画の正本の docs から、design-philosophy の節 harness-building へのリンクを外した（その節は文書の整理の仕組みを説明していないため）。正本は docs/pages/guide.json の節 keep。",
+      "plan_rank": 114,
+      "note": "2026-12-06 利用者の問い「古いドキュメントはもう残ってない?文書作成、整理のベストプラクティスはすべてスキルに還元できてる?調べた?」から起こした。同日、workflows/ の 6 ファイルに残っていた消した docs の md への参照 15 行を張り替えた（14a70b5）。low の要点: L1 Diátaxis の種類、L2 同じ語で呼ぶ、L3 site とページの glossary の選び方、L4 キットの貼る断片に git show の確かめと改名後の inventory が無い、L5 reviewed は日数だけ、L6 作る前に探すは判断だけ、L7 写さない・重複させない、L8 登録簿の変更履歴 3 項目、L9 DP-34・DP-35 の sources が空、L10 md を page.json に移す手順。R1 inventory の終了コード 1 の 2 つの意味、R2 --by に個人名を書かない、R3 説明の字数、R4 .gitattributes など、R5 図の置き場。 2026-12-06 の利用者の依頼（requests）で、外部の出典から文書の整理の観点を足した: architecture-diagram-docs 2.7.0 の DOC-144（正本を 1 つ）・145（持ち主）・146（中身の無い枠を先に作らない）・147（1〜2 文の話題を独立させない）・148（移す・消す時に全ての書き方で参照を直す）、DOC-37 に廃止の表示。毎回守らせる決まりを機械で強制するのは既存（hooks.deterministic-zero-exceptions・DOC-41）なので足さない。手順 9 の文を「消すか廃止の表示。承認が要る repo はその決まりに従う」に直した（M3 に当たる文。M3 の判定はこの課題の残りで行う）。docs-portal-html の inventory に置き方の検査を足す案は CR-110 に分けた。 2026-12-06 利用者の承認（「subete kesiteii」）で archive/old-prompts/（40 本、消す前の版 f7fd757）を消し、README.md・CLAUDE.md の構成の行・workflows/software-development の 2 つの README の参照を直した。 2026-12-17: CR-187（実装と docs の対応表）の段 1 で決まりの文を書く時に、この課題の M6 も一緒に閉じる見込み（相互の参照）。 2026-12-19 長期計画の正本の docs から、design-philosophy の節 harness-building へのリンクを外した（その節は文書の整理の仕組みを説明していないため）。正本は docs/pages/guide.json の節 keep。 2026-12-24 の棚卸しで CR-110（docs の棚卸しの候補の種類を決めて入れる）を統合した。問題の中身と経緯は CR-110 の finding と note にある。",
       "requests": [
         {
           "at": "2026-12-06T12:08:50+09:00",
@@ -3067,7 +3094,7 @@
       "date": "2026-12-06",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "obsolete",
       "priority": "P3",
       "finding": "docs-portal-html の棚卸しの検査（inventory、DP-35）は、作業の残り・入口に載らない文書・リンク先が無い行・確かめた日が古い文書だけを候補に出し、文書の置き方の崩れを見ない。(1) 文書の置き場（roots）に実行するコード（.py・.sh・.ps1 など）が置かれている、(2) 中身が同じ文書が 2 つ以上ある（DOC-144 の正本を 1 つにする観点に当たる重複）、(3) 同じ番号で始まる兄弟のフォルダがある（01_a と 01_b のような番号の重なり）を候補に出さない。inventory は inventory.extensions の拡張子だけを走査するので、(1) は今の走査の対象の外にある。",
       "acceptance": [
@@ -3081,8 +3108,11 @@
         ".claude/skills/_shared/compliance-status.json#CR-106"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 121,
-      "note": "2026-12-06 に CR-109 の依頼（文書の整理のベストプラクティスの還元）の作業で、置き方の機械の検査を inventory に足す価値を判断した。3 種類とも候補を出すだけで消さない形なら DP-35 の向きと合うが、build_portal.py の走査の対象（拡張子）を広げる設計・試験と docs-portal-html の再レビューが要り、1 つの作業の範囲を超えるので分けた。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 keep に置く。"
+      "plan_rank": null,
+      "note": "2026-12-06 に CR-109 の依頼（文書の整理のベストプラクティスの還元）の作業で、置き方の機械の検査を inventory に足す価値を判断した。3 種類とも候補を出すだけで消さない形なら DP-35 の向きと合うが、build_portal.py の走査の対象（拡張子）を広げる設計・試験と docs-portal-html の再レビューが要り、1 つの作業の範囲を超えるので分けた。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 keep に置く。",
+      "superseded_by": "CR-109",
+      "reviewed": "2026-12-24",
+      "resolution": "2026-12-24 の棚卸しで CR-109 に統合した。残りの合格の条件は CR-109 の acceptance に移した。"
     },
     {
       "id": "CR-111",
@@ -3125,7 +3155,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-113"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 122,
+      "plan_rank": 115,
       "note": "IMPROVE の skill と主な理由（判定の原文は CR-78 の作業の置き場の skills-audit/<skill>.json。端末ローカル）: article-html-from-json（未達 allowed-tools（Bash の範囲指定なし SKILL.md:4））、blog-seo-growth-planner（3 曖昧な記述（SKILL.md:148,166,83-84,160））、business-idea（4 不要な定型文（SKILL.md:19,23,135-139。:137 の 8 節と :3 の 9 節が食い違う））、customer-persona-design（3 完了の条件 :26 と Phase 5 の出力 :59-77 が食い違う。:52 の『4-1 の仮値ルール』の参照先）、creative-text-art（3 市販キャラクター名と読める『ゴンベ』を固定（SKILL.md:4,17,19・parts-catalog.md:27）、debate-proposal（未達 allowed-tools（:6 の Bash は不要、Step 5 の追記に要る Edit が無い））、docs-portal-html（未達 argument-hint（:5 は site.json だが :62 の conform は HTML の pa）、generic-proposal（3 汎用の記述（:47-51、:98 の 500 単語）。4 定型文（:12,:52-53,:93））、general-news-research（4 本文の更新履歴 :93-97）、investment-portfolio-analysis（4 定型文（:21 役割の宣言、:149-157 言い直し））、harness-setup-review（未達 allowed-tools（:4 の Bash に範囲なし））、issue-lifecycle-tracking（3 相互リンクの書き場所が :100 と :59・:70・issue-template.md:20 で食い違う）、it-tech-news-research（3 曖昧（:73 50 字と :87 原文のまま、:39/:51 の期間、カテゴリの用語の揺れ。2026-12-24 追加: 公開日の確かめ方が :51〈WebFetch で確かめ、できなければ除外〉と :59〈有料記事は検索結果の日付で採用してよい〉で食い違って読める。:51 に例外の参照を足せば揃う））、mcp-server-setup（未達 disable-model-invocation なし（.mcp.json を作成・変更・削除）、allowed-）、model-cost-optimization-routing（3 CLAUDE.md と Claude.md の揺れ（routing-policy.md）、対象が無い時の扱いが :9）、multi-tenant-template-injector（3 :50 の一文追記の例外が :51・:57 の逐語一致と両立しない、記事と成果物の用語の揺れ）、playwright-mcp-e2e-testing（未達 disable-model-invocation なし（.mcp.json 編集・CRUD・負荷テスト））、progress-report-format（未達 allowed-tools（Bash(python:*) が広い））、repo-hygiene-patrol（3 checks.json:15 の os_artifacts は 3 つの find を ; でつなぎ、:31・:35）、review-business-idea（3 :22 のルーブリックが無い時の扱いが :67 とテンプレート :157・:172 と食い違う）、review-changes（未達 allowed-tools（Bash(claude -p *) が固定のオプションより広い））、review-gate（4 日付つきの経緯の注記（:123,:125,:141,:145-147）と時点で古くなる条件（:26,:107））、review-thumbnail（未達 allowed-tools を制限として説明（:40,:87））、select-slop-viewpoints（未達 allowed-tools（:12 の Bash に範囲なし））、server-automation（3 範囲の食い違い（:14,:34-37 と :4,:74）、failure-patterns.md:45 の手順番号の）、seo-keyword-article-planner（4 定型文（:176 利用者向けのコツ、:186-190 更新履歴、:135 重複））、slide-japanese-review（未達 allowed-tools（:4 の Write は手順上不要））、slides-pro（3 原本の扱いが :13・:46 と :23,:57,:82,:93 で食い違う。4 宣伝調 :19-21、重複 :25）、staged-investigation-workflow（3 argument-hint（:6）を宣言したのに本文に $ARGUMENTS が無く :85・:133 が固定の文字）、workflow-coverage-and-structure（3 :13・:55 の既存結果と :23・:25 の毎回実行が食い違う。4 :92-94 の更新履歴）、year-end-adjustment-csv（3 :96 の案内文と :88-94 の目的の食い違い、:149 と :172 の範囲の食い違い、:174-175 の置）、ui-design-guidelines（4 :409-412 の更新履歴、:42-47 の一般論と出典の無い企業名）。一覧全体の検査の issue（用途の重なり 10 組・600 字超の description 8 件・予算の確認）も同じ置き場の _roster-r2.json にある。 一覧全体の検査の issue には、description に repo 内部の参照・節の名前・手順の詳細がある skill（minimal-first-development・harness-setup-review・progress-report-format・agent-harness-bootstrap。TD-14・TD-05）と、使わない場面の書き方の混在（Not for:・Do not use for:・使わない場面:・文中の「…には使わない」。FM-1・FM-6・TD-15）も含む。判定が GOOD の skill に付いた任意の改善の指摘（26 件の skill。主な内容）: ai-automation（無料枠の数値（:102, :110-114）を外し公式ページを指す / ツール一覧（:3・:104 と :42）の食い違いを統一 / 更新履歴（:160-163）を本文から外す）、agent-harness-bootstrap（SKILL.md:225 の Step 0 を省く理由を :115 の『移植ではないため』）、business-proposal（(optional) :179 に数値は進行ルールに従うと足し :161 との重なりを削る / (optional) :11・:15-19 の利用者向けの文を Claude への手順に書 / (optional) :187-190 の更新履歴を外へ移す）、blind-eval-harness（(recommendation) :103-110 の更新履歴を外へ移す / (未達とまではしない) :5 の Bash を必要なコマンドに絞る）、chatbot-operation-design（(任意) :65-68 の更新履歴（CR-81 を含む）を外へ移す）、craft-beer-news-research（(任意) :95-98 の更新履歴を外す / (任意) :19 の役割の宣言を消す）、harness-compliance-audit（(optional) SKILL.md:34 から checks.json へ直接リンク / (optional) SKILL.md:18 の差し替え項目に :23 の 2 つの依存を）、it-proposal（(recommendation) references/proposal-template / SKILL.md:135-141 の更新履歴を外す / SKILL.md:16 と :132 の重複を消す）、minimal-first-development（(任意) :3 の出典の列挙を description から外す）、research-deliverable-review（(任意) :213-215 の更新履歴を外す / (任意) :18 と :209 の重複をまとめる）、review-ai-automation（ステップ1 に $ARGUMENTS のパスから読むと 1 行書く / SKILL.md:139-143 の重複を削る）、review-blog（SKILL.md:10-11 の Claude 向けの案内は手動専用では届かないので人向け）、review-implementation（SKILL.md:53 を $ARGUMENTS で書き argument-hint を足）、review-persona-analysis（(任意) review-rubrics.yaml を絶対パスで渡す（:60,:75） / (任意) ステップ1 に $ARGUMENTS のパスを使うと書く）、review-slides（(推奨) 軸 1 の名前を :5・:91 と :118・review-criteria.m）、review-proposal（(任意) ステップ1 に $ARGUMENTS を書く）、review-skill（(任意) 中間ファイル名を対象別にそろえる（:30,:34,:36） / (任意) マニフェストの保存方法を 1 つに決める / (任意) :50-52 の hook の詳細を補助ファイルへ）、review-specification（更新履歴（:182-187）を外す / 重複（:157/:149、:163-165/:13/:40）をまとめる / HIGH の定義（:58/:77/reviewer-fallback.md）を統一する）、single-session-tdd（SKILL.md:92-97 の更新履歴（CR 番号を含む）を外へ移す）、skill-authoring-guide（(任意) :265-269 の参考リンクに URL を足すか削る / (任意) :275 の曖昧な文を消す / (任意) :282 の更新履歴）、slide-composition-planner（(低) :206 のパスを / 区切りに / (低) :208-213 の更新履歴を移す）、server-windows-standard（更新履歴（:177-180）を外す / WinDBG と WinDbg の表記をそろえる）、source-verification-scan（更新履歴（:94）を外す / 推奨処置の呼び名を :77,:90 と categories.json でそろえる / 手順 1・2 に $ARGUMENTS を書く）、sns-square-slides（更新履歴（:104-107、CR 番号）を外す / 手順 1・2 で $0・$1 を明示）、three-agent-tdd-workflow（:3 の any new coding project を 3 セッションの条件で絞る / 参照先の leader/reviewer/executor.md に目次と新旧の区切り / 出典（:111）に URL を添えるか外す）、thumbnail-generation（(低) :14 の見出しの製品名を一般化）。GOOD の skill は合否に関わらないので、IMPROVE の skill を直す時に同じ skill の指摘として扱う。 2026-12-10 discovery-log の drain で追加（session cc586238、別の session の記録 2026-12-09T04:00:00+09:00）: review-implementation は disable-model-invocation: true の手動専用なのに、description と使用例が自然文の依頼から起動する流れを示している（review-skill の D3 medium。合格のまま残った）（.claude/skills/review-implementation/SKILL.md:6-9,135）",
       "requests": [
         {
@@ -3152,7 +3182,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-70"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 123,
+      "plan_rank": 116,
       "note": "CR-78 の段 F-2 の discovery-log の 19:05 の 2 件から起票。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。"
     },
     {
@@ -3174,7 +3204,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-78"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 124,
+      "plan_rank": 117,
       "note": "CR-78 の段 F-2 の discovery-log の 20:10 の 3 件から起票。 2026-12-06 の CR-78 の段 E（対象 2 の決まりによる別エージェントのレビュー、low）から足す: architecture-diagram-docs 2.7.1 で allowed-tools の Bash を同梱の script と git grep・git show に絞った結果、手順の出典の取得に使う curl が事前の承認から外れ、使う時に確認が出る（Bash(curl:*) を足すか、手順を直すかを決める）。また references/doc-practices-adoption.tsv の採否の理由の一部は、端末ローカルの試しの文書を根拠にしていて、移植先では確かめられない（移植元の記録であることを注記するかを決める）。 2026-12-07 discovery-log から（CR-120 の作業中の発見、範囲の外）: architecture-diagram-docs の templates/concept_diagram.html の時間の振る舞いの図で、閾値の線の横の文字と「発動 (1 回目)」の文字が重なっている（:197 付近。前から）。 2026-12-19 この課題の正本の docs は docs/pages/architecture-doc-kit.json の節 s2 に置く。 2026-12-24 着手した（利用者の「可能な限り並列でできる作業を進めて。古いissueも棚卸しして実行して。」による振り分け）。続きの状態は端末の .tmp/work/CR-114/progress.md。"
     },
     {
@@ -3198,7 +3228,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-100"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 125,
+      "plan_rank": 118,
       "note": "2026-12-06 の単独の回し直しで、時間を測る 3 本（test_pre_git_skill_review_gate.py 288 秒・test_session_ledger_hooks.py 50 秒・test_handoff_lifecycle.py 125 秒）と test_local_targets.py（1163 秒。止まってはいない）はすべて OK。落ちたのは監査の負荷が重なった時だけで、時間の上限の見直しは負荷の中で回す時の扱いとして残す。矛盾の確認の issue（files と要旨）: README.md:3・CLAUDE.md:110: README は対象プロジェクトに clone して『「セットアップして」と伝えるだけで』セットアップされると書くが、CLAUDE.md は『対象が明示されない「セットアップして」「使えるようにして」は本節を発火させない / AGENTS.md:37・AGENTS.md:38: AGENTS.md の readonly-reviewer の行は『各 skill が subagent_type: readonly-reviewer で起動』とするが、同じファイルの review-changes の / README.md:9: README は『既存 54 skill は負債台帳で免除しており、全件レビューは未実施』と書くが、skill_review_gate.py --all の結果は PASS=70 BASELINE_DEBT=0 NEED / AGENTS.md:141・CLAUDE.md:59: AGENTS.md は新しいエージェントを足したら『CLAUDE.md のスキルテーブルに追記する』とするが、CLAUDE.md は一覧を『本ファイルでは重複記載しない』とし、登録先を docs/pages/skills / .claude/agents/readonly-reviewer.md:4・AGENTS.md:152: AGENTS.md と TD-09 は 1 subagent の tool を目安の 4〜5 個・単一の役割に絞るとするが、readonly-reviewer は Read・Grep・Glob・Bash・WebFetch / .claude/session-boundary.json:191-201・.claude/session-boundary.json:99: 判定表 R5（SB-07）は『同じ指摘を 2 回直しても直らない』という回数をきっかけに /clear と依頼文の出し直しを提案させるが、loop_policy R1（KH-0014）は回数を直しの停止にも見直しの開始に / CLAUDE.md:104・.claude/skills/_shared/tool-and-description-rules.json:277: CLAUDE.md は他プロジェクトで使う skill を ~/.claude/skills/ にも『コピーする』よう指示するが、TD-13 は同じ名前の skill を project と personal に置かず  / CLAUDE.md:150・.claude/knowhow.json:58: KH-0004 と CLAUDE.md は subagent に判定表のモデルを Agent の model 引数で渡すとするが、operator.json の reviewers は readonly-reviewer / .claude/knowhow.json:300・.claude/knowhow.json:73: KH-0018 の statement は issue/ の票を含む課題の合格の条件の欠けを『check-new が止める』とし、KH-0005 は起票の前に issue_tracker.py related で探すとす / CLAUDE.md:86・CLAUDE.md:76: KH-0012 の節は N/A の按分を認めず、N/A を変更に無い成果物を見る観点だけに限るが、同じ CLAUDE.md の /review-implementation の表は収益モデルが無ければマネタイズ観点を N / workflows/README.md:11・workflows/README.md:31: workflows/README.md は Skill/Command の置き場として .claude/commands/ を挙げて追加を案内し、CLAUDE.md は『.claude/commands/*.md の旧形 2026-12-06: CR-111 で足した pre-git-doc-hygiene-gate.sh も matcher が Bash だけで、同じ扱いにする（CR-111 の settings.json の公式準拠の監査の minor）。 2026-12-19 指示の文書どうしの矛盾をもう 1 件: CLAUDE.md の『他プロジェクトのセットアップ依頼への対応』の『検証は省略不可』は、対象に既存の skill があれば skills-audit も実行し、両方 PASS するまで完了報告しないと読める。実物（harness-setup-review の SKILL.md:41、selection-flow.md:82）は、利用者が明示して起動した時だけ結果を添え、合否に入れない。直し方の案: 括弧の中を『既存の skill の /skills-audit は利用者が起動し、合否に入れない』にする（CLAUDE.md を変えるので harness-compliance-audit を通す）。 2026-12-19: note の矛盾のうち「CLAUDE.md:104（今の :97）と TD-13」は CR-100 で直した（CLAUDE.md:97 を、link を置き同じ名前の写しを置かない文にした）。 2026-12-23（CR-168 の skill の採点で出た、前からある指摘）: agent-harness-bootstrap で、handoff を採用した時の .gitignore の指示が食い違う。selection-flow.md:60・step8-step9-output-and-verify.md:46・SKILL.md:84 と由来台帳の契約は .tmp/ を無視する行を求め、operational-knowhow.md:235・237 は .tmp/handoffs/ を追跡して .tmp/ の行を .tmp/* に書き換えると書く。後者に従うと provenance-check.sh --target の契約（行の完全一致）が落ちる。既定を 1 つに決め、追跡する形を残すなら契約も認める。軽い物: 同ファイル:222 の SessionStart の matcher が hooks-reference.md の例（fork を含む）と揃っていない。"
     },
     {
@@ -3213,7 +3243,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-110"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 126,
+      "plan_rank": 119,
       "finding": "doc_hygiene.py check --all の REPORT（実在しない path への参照）がCR-111 の検査を足す前の木で 589 件あった（2026-12-06）。CR-111 の commit の後は 726 件で、増えた 137 件は CR-111 の試験の仮の path（test_doc_hygiene.py 121・test_pre_git_doc_hygiene_gate.py 16）と、行がずれた既存の参照で、新しい本物の古い参照は無い。大半は試験の仮の path・gitignore 済みの物だが、.claude/skills/_shared/harness-compliance-roadmap.md（7 件）・docs/requirements.json（8 件）など、消した・移した文書への本物の古い参照らしい物が混ざる。CR-111 の hook は変えた行だけを止めるので、前からある古い参照は残り続ける。",
       "note": "全件の一覧は CR-111 の作業で取った .tmp/work/cr-111/check-all.txt（端末ローカル。取り直しは python .claude/hooks/doc_hygiene.py check --all）。",
       "acceptance": [
@@ -3238,7 +3268,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-99"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 127,
+      "plan_rank": 120,
       "note": "2026-12-07 起票（CR-102 段 2 の rev.6 の実装のゲートの見直しから）。進め方は single-session-tdd:43-48 の順（試験 → Red → 直し）。.tmp/ は gitignore なので、移した試験の本文は端末ローカルにだけある（消えた時は CR-102 の設計 design-rev6.md の rev.6.6〜6.8 と、実装のゲートの指摘から書き直す）。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 other-repos に置く。"
     },
     {
@@ -3944,8 +3974,8 @@
         "issue/anthropic-09.md"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 66,
-      "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-05）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。"
+      "plan_rank": 22,
+      "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-05）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 2026-12-24 の棚卸しで CR-92（規則を場面で選んで使い回す）の前へ上げた。CR-92 は、この課題が終わらないと始められず、カタログの課題 10 件ほどを止めているため。"
     },
     {
       "id": "CR-145",
@@ -3968,7 +3998,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-146"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 67,
+      "plan_rank": 66,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-07・F-08・F-16 の前半）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-10 追記（discovery-log から移した）: best_practices_catalog.py check の --sources-dir にカタログのディレクトリ（<out>/<catalog_id>）を誤って渡すと、0 bodies verified のまま exit 0 で通り、本文を照合していないことに気づけない（best_practices_catalog.py:450-460 の cmd_check と load_bodies）。照合した本文が 0 件の時は止めるのが、この CR の『中身を見ない』の型の一つ。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。"
     },
     {
@@ -3992,7 +4022,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-143"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 68,
+      "plan_rank": 67,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-09）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-145。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。 2026-12-24 stale をフル判定スイープの時に回す決まりを compliance-roadmap.md に足した。migrating の期限の欄と終了コードは残る。"
     },
     {
@@ -4023,7 +4053,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-92"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 70,
+      "plan_rank": 69,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-03・F-04・F-13・F-15）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-145。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-08（session 199520bf）: 先にやる課題に CR-155 を足した。合格の条件の 4 番目は、CR-155（項目の重なりの整理）の後の項目に当てる。ほかの日本語の skill からの参照は CR-156 で扱う。 2026-12-10（session abfc7ebf）: 前の session の引継ぎは次の一手を本件としたが、本件の note・長期計画の段 B のとおり、検査の部分は CR-92 の段 (b) の実装の回にまとめ、残りはその後に行うので、まだ着手しない。前提の CR-92 段 (a)（設計とテスト戦略、設計ゲートまで）に着手し、本件の合格の条件 1・3・4・6 を段 (b) の要件として設計に入れる。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。 2026-12-24 利用者の問いを受けて事実を調べた（端末の .tmp/work/registry-audit/facts.md）: 23 件のうち 3 件（code-review・test-run-gating・version-control）は使う側が 0。登録と形の検査は通っているが、使う側へのつなぎは機械で守られず、作業の前に登録簿を引く決まりも無い。このため、CR-92 の 1 回にまとめる順番を待たず、使う側が 0 のカタログを見つける読むだけの命令・3 件のつなぎ・「始める前に引く」の 1 文だけを先に出す（index.json の形と check の動きは変えない）。項目ごとの ID の実在と逆引きは今までどおり CR-92 の後。 2026-12-24 上の 1 文のとおり実装した: `best_practices_catalog.py scan`（使う側は git に載る SKILL.md・criteria・references・workflows などから導く。migrating は名前だけで照らし、違反にしない）、release.json と review-changes の評価基準への 3 件のつなぎ、KH-0015 の 1 文。合格の条件 2 は、使う側と一緒に登録する旨を登録簿の policy に書いて満たした。残り: 条件 1（番号の実在・項目単位の使われ方）・3・4・6。順位表の状態は保留（CR-92 待ち）。",
       "requests": [
         {
@@ -4059,7 +4089,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-149"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 71,
+      "plan_rank": 70,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-01）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-loop に置く。"
     },
     {
@@ -4085,7 +4115,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-156"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 72,
+      "plan_rank": 71,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-02）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-147。 2026-12-08（session 199520bf）: CR-156 との境界: 根拠の欄を作り全観点に持たせるのは本件、日本語の観点の欄に japanese-writing のどの項目を入れるかは CR-156。 2026-12-10（session abfc7ebf、CR-92 段 (a) の design ゲートのレビュアーの提案）: review-gate の criteria/design.json に足す観点の候補 3 件。(1) 合格の条件を緩めた・一部だけ置き換えた時に、ずれ・理由・残りの行き先を要件と設計の対応表に書く (2) 標準ライブラリ・外部の関数の振る舞い（エスケープ・符号化・順序）の主張に観察か出典を付ける (3) 設計書の期待値・例の文字が表記どおりか（生の制御文字・不可視の文字が混ざっていないか）。review-gate の再レビューを 1 回にまとめるため、本件か CR-148 で review-gate を変える回に入れるかを決める。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。"
     },
     {
@@ -4105,7 +4135,7 @@
         "issue/anthropic-09.md"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 75,
+      "plan_rank": 73,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-06 の残り）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。"
     },
     {
@@ -4126,7 +4156,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-145"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 76,
+      "plan_rank": 74,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-11）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-145。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。"
     },
     {
@@ -4147,7 +4177,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-146"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 77,
+      "plan_rank": 75,
       "note": "2026-12-08 起票（session 199520bf）。利用者の依頼『samazamana besuto purakutelisuwo json keisikide hozonnsiteiru. koreni tuite, tekisetuni zikkousuya to reby-u wa- ga sannsoyu dekiruyouna kouzou ninatteiru? rebyu-no sikumiha atumeta besutopurakuteliusu wo umaku tukaeteiru? kouritutekina sikumi ga touitu sareta rule de unnyou sareteiru? monndaitenwo sirabete tettteitekini isue wo hakousite』『kannryou sitara sorerawo kaiketusuru tyoukiteki keikakuwo sakuteisite』に基づき、別エージェント（Fable）の読み取り専用の監査で見つけた問題（監査の番号 F-12）。監査の限界: 参照の件数は項目 ID の文字列が git 管理下の別ファイルに出るかで数え（.claude/review-history/・compliance-status.json・docs の HTML は除外）、カタログを丸ごと読ませる使い方と範囲表記は数に入らない。workflows/ の散文の評価基準は見ていない。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-92・CR-145。 本件のうち best_practices_catalog.py と catalog.schema.json を変える部分は、長期計画の『守る決まり』に従い CR-92 の段 (b) の実装の回にまとめて行う（別の回に変えない）。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。"
     },
     {
@@ -4224,7 +4254,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-82"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 69,
+      "plan_rank": 68,
       "note": "2026-12-08 起票（session 199520bf）。利用者の問い『正本は Job-Automate の stop-ai-slop-jp/criteria/japanese-writing.json です。71 kono nihongo mo onazi youni kannsa site tyoukitekini saitekininattairu?』に答えるために確かめた時に見つけ、依頼『tyoukiteki keikakuwo irete hikitugi siryou wo tukutte』で長期計画に入れた。前回の監査（CR-143〜CR-152）は項目 ID の文字列だけを数えたため、項目の中身の重なりと、ほかの skill が ID を引いていない点は見ていなかった。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 CR-147 の合格の条件の 4 番目（71 項目を対応表か not_covered に置く）は、本件で重なりを整理した後の項目に当てる。"
     },
     {
@@ -4250,7 +4280,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-92"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 74,
+      "plan_rank": 72,
       "note": "2026-12-08 起票（session 199520bf）。利用者の問い『正本は Job-Automate の stop-ai-slop-jp/criteria/japanese-writing.json です。71 kono nihongo mo onazi youni kannsa site tyoukitekini saitekininattairu?』に答えるために確かめた時に見つけ、依頼『tyoukiteki keikakuwo irete hikitugi siryou wo tukutte』で長期計画に入れた。前回の監査（CR-143〜CR-152）は項目 ID の文字列だけを数えたため、項目の中身の重なりと、ほかの skill が ID を引いていない点は見ていなかった。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 先にやる課題: CR-155・CR-149。CR-149 との境界: slide-japanese-review の axes.json などに根拠の欄を作り、全観点に根拠か運用判断の明示を持たせるのは CR-149。その欄に japanese-writing のどの項目を入れるかを決め、criteria の JSON を持たない readable-tech-docs と、資料の種類ごとの選択（select-slop-viewpoints）、レビュアーへの項目の受け渡しを扱うのが本件。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。"
     },
     {
@@ -4259,7 +4289,7 @@
       "finding": "実装のレビューが最小の構成を目指しているかを見ていない。作り方の基本（KH-0020・minimal-first-development）と、その出典つきのカタログ（.claude/skills/_shared/best-practices/general/incremental-design.json、CR-107 で登録）はあるが、実装をレビューする観点（.claude/skills/review-gate/criteria/implementation.json・workflows/software-development/review-changes.md・workflows/software-development/review-implementation.md）はどれもこのカタログの項目を引いていない。implementation.json に『不要な抽象化・重複・バージョン付きファイル名がない』の 1 項目があるだけで、推測で足した機能・使わない汎用化・新しい層を、要る理由（試験や運用で分かった必要）と照らす観点が無い。review-changes と review-implementation には単純さの観点が無い。そのため、作る時の決まりはあっても、レビューで最小の構成に寄せる圧力が働かない。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "review-gate の implementation.json に、incremental-design の項目の番号を根拠に持つ観点（推測で足した機能・使わない汎用化・新しい層・独自の判定が、要る理由と一緒に書かれているか）がある。",
@@ -4275,7 +4305,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-82"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 73,
+      "plan_rank": null,
       "requests": [
         {
           "at": "2026-12-08",
@@ -4286,7 +4316,7 @@
           "text": "（2026-12-11、端末ローカルの対象の session が利用者の指示として伝えた原文）「過剰に作り込みすぎない、このことはレビューの項目に入れてほしい。解決すべき問題が何で、それ以外に手を伸ばしすぎていないかという観点。job automate にもあるよね。直して」「計画ばかりで実践ができないような状況になっていないか? 簡単にまずは始めさせてみるという方向でいいのでは? 入らせて問題が出たら対処する、ベストプラクティスリストにもそう書いていないのか」。e0 の案: (1) レビューの観点に『解く問題に対して大きすぎないか。問題の外の仕組み・汎用化・独自の判定を足していないか。重い仕組みは試験・実機で必要と分かってから足す』を足す (2) レビューの周を重ねて仕組みが増え続ける時は、最小の版を先に動かして確かめる方を選ぶ。対象の候補は CLAUDE.md の判断が必要な項目の扱いの段落と、レビュー系 skill の共通の観点。根拠は _shared/best-practices/general/incremental-design.json。"
         }
       ],
-      "note": "2026-12-08 起票。先にやる課題は CR-147（集めた項目の使われ方の検査）だが、観点を足すだけなら先に着手してよい。実装の採点の 3 本を畳む候補（CR-130）を決める時は、観点を足す先が減るので先に確かめる。 2026-12-09: acceptance の 1〜3 を満たした。観点の文（推測で足した機能・使われない引数や設定・1 か所だけの抽象・分ける理由の無い層・既存で足りる独自の判定を、要る理由と照らし、理由の無い物は試験を足して残さず削る直しを示す。根拠 incremental-design.solve-current-problem・start-simplest-add-when-needed・minimal-interface・remove-unused・monolith-first）を、review-gate の implementation.json の code_quality（check の追加。weight と must_pass は不変、1.7）、review-changes の既定の評価基準の軸 1（1.4.0。criteria.md へ節の全文を書き出す）と workflows の評価基準、review-implementation の references/rubric.md の軸 2 と workflows の評価基準（1.3）に入れた。根拠の ID の欄は CR-92・CR-149 で決まるまで作らず、check の文の中に完全な ID で書いた。確かめたこと: わざと作りすぎた差分（要件に無い --encoding・--format json・FORMATTERS・使われない引数）を、変更の前と後で別エージェントに採点させた。前: review-gate は今の check でも削る直しを示したが、review-changes は『バグではない』と触れるだけで --encoding の試験を足せと求め、review-implementation は『基準外の好み』に回して同じく試験を足せと求めた。後: 2 本とも作りすぎを ID つきで減点し、削る直しを示した（review-changes は blocking）。review-skill: review-gate 90（.claude/review-history/skill-review/review-gate/20261208T183958Z-21cd651f.json）、review-changes 92（同 review-changes/20261208T184230Z-1d4f5edd.json）、review-implementation 90（同 review-implementation/20261208T181851Z-8e543728.json）。review-changes の初回は 88 で FAIL し、軸 4 のコミットメッセージがもとからレビュアーに渡っていなかった欠陥が見つかったので、aux/commits.txt に固定する手順と Bash(git log *) を足して直した。残り: acceptance 4（CR-147 の検査で数えられる）は、CR-147 の検査がまだ無いので open のまま。CR-130（3 本を畳むか）を決める時は、3 か所の文をそろえて寄せる。 反映（KH-0021）: T1 には review-gate が無く、review-changes・review-implementation は同名だが別設計（_shared/review-rubrics.yaml を正本にするカテゴリ配点）なので、fa22df9 を not-applicable で記録した。T1 に同じ観点を入れるなら、T1 の review-rubrics.yaml に観点を足す別の課題として扱う。T2 は 3 つとも追跡していない。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-loop に置く。"
+      "note": "2026-12-08 起票。先にやる課題は CR-147（集めた項目の使われ方の検査）だが、観点を足すだけなら先に着手してよい。実装の採点の 3 本を畳む候補（CR-130）を決める時は、観点を足す先が減るので先に確かめる。 2026-12-09: acceptance の 1〜3 を満たした。観点の文（推測で足した機能・使われない引数や設定・1 か所だけの抽象・分ける理由の無い層・既存で足りる独自の判定を、要る理由と照らし、理由の無い物は試験を足して残さず削る直しを示す。根拠 incremental-design.solve-current-problem・start-simplest-add-when-needed・minimal-interface・remove-unused・monolith-first）を、review-gate の implementation.json の code_quality（check の追加。weight と must_pass は不変、1.7）、review-changes の既定の評価基準の軸 1（1.4.0。criteria.md へ節の全文を書き出す）と workflows の評価基準、review-implementation の references/rubric.md の軸 2 と workflows の評価基準（1.3）に入れた。根拠の ID の欄は CR-92・CR-149 で決まるまで作らず、check の文の中に完全な ID で書いた。確かめたこと: わざと作りすぎた差分（要件に無い --encoding・--format json・FORMATTERS・使われない引数）を、変更の前と後で別エージェントに採点させた。前: review-gate は今の check でも削る直しを示したが、review-changes は『バグではない』と触れるだけで --encoding の試験を足せと求め、review-implementation は『基準外の好み』に回して同じく試験を足せと求めた。後: 2 本とも作りすぎを ID つきで減点し、削る直しを示した（review-changes は blocking）。review-skill: review-gate 90（.claude/review-history/skill-review/review-gate/20261208T183958Z-21cd651f.json）、review-changes 92（同 review-changes/20261208T184230Z-1d4f5edd.json）、review-implementation 90（同 review-implementation/20261208T181851Z-8e543728.json）。review-changes の初回は 88 で FAIL し、軸 4 のコミットメッセージがもとからレビュアーに渡っていなかった欠陥が見つかったので、aux/commits.txt に固定する手順と Bash(git log *) を足して直した。残り: acceptance 4（CR-147 の検査で数えられる）は、CR-147 の検査がまだ無いので open のまま。CR-130（3 本を畳むか）を決める時は、3 か所の文をそろえて寄せる。 反映（KH-0021）: T1 には review-gate が無く、review-changes・review-implementation は同名だが別設計（_shared/review-rubrics.yaml を正本にするカテゴリ配点）なので、fa22df9 を not-applicable で記録した。T1 に同じ観点を入れるなら、T1 の review-rubrics.yaml に観点を足す別の課題として扱う。T2 は 3 つとも追跡していない。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-loop に置く。 2026-12-24 閉じた。残っていた合格の条件 4 は、CR-147 の命令 scan が incremental-design を使う側として実装のレビュー 3 本を挙げることで確かめた。条件 3（作りすぎた差分を指摘できた）は、この note の記述だけが根拠で、採点の生の出力は残っていない。"
     },
     {
       "id": "CR-158",
@@ -4356,7 +4386,7 @@
       "finding": "skill のレビューの PreToolUse hook（pre-git-skill-review-gate.sh・skill_review_narrow.py）が、Bash の git -C <別のリポジトリ> commit を本リポジトリの全 skill の状態で判定して止める。narrow の判定は -C 付きの commit を『サブコマンドが commit・push でない』として外す。このため、端末ローカルの対象への反映（KH-0021）の commit が、本リポジトリの別の session の STALE な skill で止まる（2026-12-08、端末ローカルの対象 T2 への原則カタログの反映が staged のまま止まった）。Bash の cd は作業ディレクトリの外では戻るので、対象の中で単独の git commit を実行する経路も無い。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "obsolete",
       "priority": "P3",
       "acceptance": [
         "git -C <本リポジトリ以外のパス> commit を、本リポジトリの skill の状態で止めない（その commit に入る本リポジトリの skill は無い）ことを hook の試験で確かめる",
@@ -4367,8 +4397,11 @@
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 22,
-      "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。T2 への反映（Job-Automate 92241a5 の原則 13 件）は T2 の index に staged のまま残っている。 2026-12-10 追記（session cc586238、discovery-log の drain）: local-targets の PreToolUse hook（KH-0013）も、Bash の文に対象のパスと push の語があるだけで止める（読むだけの grep のパターンでも止まり、対象のリポジトリの中の push も止まる）。対象への反映の push は、対象の中の worktree から本体の場所へ移って実行すると通った。直す時は、push 先が本リポジトリかどうかで判定するかを合わせて決める。 2026-12-10（session 47e0928c）: 対象への push でも同じ型が起きた。端末ローカルの対象 T1 への反映の commit を、T1 に cd してから origin の main へ push するコマンドで送ろうとしたら、本リポジトリで別の session が編集中の 3 skill（article-html-from-json・select-slop-viewpoints・stop-ai-slop-jp。どれも未 commit の変更があり STALE）を理由に止まった。narrow の判定は、複合のコマンドと非 ASCII の文字を理由に外した。さらに、この note を足す python の here-doc も、文面に push のコマンドの語があるだけで止まった（文字列だけで止める型。スクリプトをファイルに書いて実行して回避ではなく文面の問題として避けた）。別の session の skill を代わりにレビューせず、全件の検査が通るまで待ってから送り直す。 2026-12-10（session 16be8229、discovery-log の drain）: 同じ型が再び起きた。stop-ai-slop-jp・select-slop-viewpoints・article-html-from-json が PASS の記録なしで main に入っている（edff473・e384d97。最新の記録の content_hash と今の hash が違う）。commit の hook を通らない経路（PowerShell の git など）で入った可能性がある。そのため、端末ローカルの対象 T1・T2 での CR-163 の commit が、全件の判定で止まり続けている。 2026-12-10 discovery-log の drain（session c3f1fe4b）: ① pre-git-skill-review-gate.sh が python の heredoc や printf の引数の文字列にある「git commit」の字に当たり、commit でない Bash のコマンドを止めた（止めすぎ。2 回、session 586ccced）。同じ日に台帳の証跡の文に「git push」の字があるだけで止まった件もあり、文字列だけで判定する限界と同じ型。② 別の session の Bash が cherry-pick を core.hooksPath=/dev/null で、送信を --no-verify で 4 回まで再試行するループを実行していた（hook を飛ばす操作。どの repo のどの session かは未確定、.tmp/work/wt_q4c0push）。止めすぎの hook が回避を誘う兆候として、hook の判定を文の構文で行う直しと合わせて見る。 2026-12-10 再発: CR-118 の review-gate 1.8 の型を端末ローカルの対象 T2 へ反映する commit（git -C ... commit -- <path>）が、本リポジトリの別の session の STALE な skill 3 件で止まり、T2 の index に staged のまま残っている（discovery-log 2026-12-10T18:50）。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。別のリポジトリへの commit を止める誤りは CR-91 の残りにもある。commit の側はこの課題で直し、push の側は CR-91 で直す。"
+      "plan_rank": null,
+      "note": "2026-12-08 起票（session cc586238、discovery-log の drain）。T2 への反映（Job-Automate 92241a5 の原則 13 件）は T2 の index に staged のまま残っている。 2026-12-10 追記（session cc586238、discovery-log の drain）: local-targets の PreToolUse hook（KH-0013）も、Bash の文に対象のパスと push の語があるだけで止める（読むだけの grep のパターンでも止まり、対象のリポジトリの中の push も止まる）。対象への反映の push は、対象の中の worktree から本体の場所へ移って実行すると通った。直す時は、push 先が本リポジトリかどうかで判定するかを合わせて決める。 2026-12-10（session 47e0928c）: 対象への push でも同じ型が起きた。端末ローカルの対象 T1 への反映の commit を、T1 に cd してから origin の main へ push するコマンドで送ろうとしたら、本リポジトリで別の session が編集中の 3 skill（article-html-from-json・select-slop-viewpoints・stop-ai-slop-jp。どれも未 commit の変更があり STALE）を理由に止まった。narrow の判定は、複合のコマンドと非 ASCII の文字を理由に外した。さらに、この note を足す python の here-doc も、文面に push のコマンドの語があるだけで止まった（文字列だけで止める型。スクリプトをファイルに書いて実行して回避ではなく文面の問題として避けた）。別の session の skill を代わりにレビューせず、全件の検査が通るまで待ってから送り直す。 2026-12-10（session 16be8229、discovery-log の drain）: 同じ型が再び起きた。stop-ai-slop-jp・select-slop-viewpoints・article-html-from-json が PASS の記録なしで main に入っている（edff473・e384d97。最新の記録の content_hash と今の hash が違う）。commit の hook を通らない経路（PowerShell の git など）で入った可能性がある。そのため、端末ローカルの対象 T1・T2 での CR-163 の commit が、全件の判定で止まり続けている。 2026-12-10 discovery-log の drain（session c3f1fe4b）: ① pre-git-skill-review-gate.sh が python の heredoc や printf の引数の文字列にある「git commit」の字に当たり、commit でない Bash のコマンドを止めた（止めすぎ。2 回、session 586ccced）。同じ日に台帳の証跡の文に「git push」の字があるだけで止まった件もあり、文字列だけで判定する限界と同じ型。② 別の session の Bash が cherry-pick を core.hooksPath=/dev/null で、送信を --no-verify で 4 回まで再試行するループを実行していた（hook を飛ばす操作。どの repo のどの session かは未確定、.tmp/work/wt_q4c0push）。止めすぎの hook が回避を誘う兆候として、hook の判定を文の構文で行う直しと合わせて見る。 2026-12-10 再発: CR-118 の review-gate 1.8 の型を端末ローカルの対象 T2 へ反映する commit（git -C ... commit -- <path>）が、本リポジトリの別の session の STALE な skill 3 件で止まり、T2 の index に staged のまま残っている（discovery-log 2026-12-10T18:50）。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。別のリポジトリへの commit を止める誤りは CR-91 の残りにもある。commit の側はこの課題で直し、push の側は CR-91 で直す。",
+      "superseded_by": "CR-91",
+      "reviewed": "2026-12-24",
+      "resolution": "2026-12-24 の棚卸しで CR-91 に統合した。残りの合格の条件は CR-91 の acceptance に移した。"
     },
     {
       "id": "CR-162",
@@ -4440,7 +4473,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 128,
+      "plan_rank": 121,
       "note": "2026-12-10 起票（session d20ce6d0。CR-162 の続き）。新しい skill は作らない（KH-0020。2 つ目の使い手が現れた時に考える）。T2 では別の session が 1_venders/logdb/ を実装中（2026-12-10 時点で commit 前の部品がある）なので、(a) はその session と調整してから行う。 2026-12-10（session 47e0928c）: (b) を満たした。mcp-spec-tools は commit 2bbace5、otel-logs-data-model は commit cda6778（どちらも取得日に main の先頭だった、そのファイルの最後の変更）に固定した raw の URL に直し、取り直した本文の sha256 は記録の値と一致した。版を固定できない HTML の 5 件（anthropic-writing-tools・anthropic-code-execution-mcp・python-sqlite3・owasp-logging・owasp-llm01）は取り直しで sha256 が変わったが、引用はすべて本文に含まれたので sha256 と retrieved_on を更新し、各出典の note に『合否は引用の照合で決め、合えば sha256 を更新する』と書いた。`best_practices_catalog.py check --sources-dir`（fetch の --out に渡したのと同じ親のディレクトリを渡す。catalog の id の下の階を渡すと 0 件しか照合しない）は exit 0、21 bodies verified。(a) は未着手: T2 では #0405 の段 1〜3（#0406・#0410・#0407・#0408）の部品と試験が未 commit で再レビュー待ち、T2 の session が 8 本並走していて担当を一覧から特定できないため、T2 の issue に書かなかった。担当の session が引けるよう対応の目安をここに残す: #0399（MCP の入口）→ log-analysis.mcp.*（特に server-security・paginate-and-limit・actionable-errors・log-text-is-untrusted）、#0406（取り込み）→ log-analysis.storage.common-core-plus-attributes・event-and-observed-time・utc-with-known-offset・idempotent-ingest・bind-parameters・schema-version、#0407（読み取り専用の SQL）→ log-analysis.query.read-only-connection・authorizer-for-untrusted-sql・time-and-size-limits、#0408・#0410 → log-analysis.query.deterministic-order・log-analysis.mcp.compute-in-code・log-analysis.index.*。次の一手は、T2 の #0405 の段 1〜3 が commit された後に、T2 の担当の session（または利用者）と調整して受入基準に ID を引くこと。(c) は T2 の実装で合図が出るまで待つ。 2026-12-11（session 47e0928c）: c0d8f08 を T1 へ反映した（T1 c9e543d0、local_propagation の記録 applied）。T1 の origin は送信前の検査（約 6 分）の間に何度も進み、作り直しを 5 回要した。これで T1・T2 とも (b) の反映は済み、残りは (a) と (c)。 2026-12-11（session 47e0928c）: (a) を満たした。計画 .tmp/plans/2026-12-11-cr164-a-plan.md を readonly-reviewer が審査し、rev.1 FAIL（Major 3: grep がパスに当たって ID の有無を確かめられない・31 項目の割り当ての抜けと場違い・#0406〜#0410 の担当の承諾が無い）→ rev.2 PASS（Minor 3、うち #0407 への 2 項目の追加は取り入れた）。5 件の担当は T2-14 の session（#0435・#0443 の作業も同じ）で、1 行の追記を承諾した。カタログの 31 項目のうち 30 項目を票に割り当て（#0399: mcp.* 9 項目、#0406: storage.* 9 項目と index.refresh-statistics、#0407: query.* 4 項目と mcp.paginate-and-limit・actionable-errors・log-text-is-untrusted・storage.schema-version、#0408: query.deterministic-order・mcp.compute-in-code・concise-by-default・evaluate-with-tasks、#0410: query.deterministic-order・mcp.compute-in-code・index.* 5 項目）、index.full-text-for-messages は本文の語の検索を受け持つ票が無いので外した（T2 で必要になった時に (c) と同じく合図で割り当てる）。T2 の commit は 0083f3d（origin/main の上に作り直して送った。T2 の local main は origin と分かれていたので、同じ内容の 374d1ec が local に残る）。確かめ: 票ごとに HEAD の『## 受入基準』の節に割り当てた ID があるかを script で照らし、38 件中欠け 0。残りは (c)。 2026-12-11 追加（discovery-log から）: (b) の続き — anthropic-writing-tools・anthropic-code-execution-mcp の 2 つの出典も、取り直すたびに本文のバイト列が変わり sha256 が合わない（mcp-server-authoring.json では同じ出典の sha256 を外して note に理由を書いた。log-analysis.json も同じ扱いにするかを (b) で決める）。(d) mcp.keep-sensitive-out-of-context は、code-execution の記事の引用（主語はクライアント・ハーネス）をサーバーの規範にしている。mcp-server-authoring.json は scope でこれをクライアント・ハーネスの機能として外したので、log-analysis 側の statement と引用の主語を合わせ直す。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。",
       "requests": [
         {
@@ -4476,7 +4509,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 103,
+      "plan_rank": 98,
       "note": "2026-12-10 起票（session 53e53299）。新しい skill は作らず readable-tech-docs を広げる（review-blog の description が記事の執筆を readable-tech-docs に任せている。TD-07。trigger の語が重なる skill を増やさない）。段 1 = 決まりの JSON と SKILL.md、段 2 = 字数を数えるスクリプト（TDD の工程）。レビュー側の差（別の repo の review-blog の写しには criteria/scoring.json がある）は段 2 の後に見て、要れば別の CR にする。 2026-12-10（session 53e53299）: 段 1 を 790b2d1 で push（review-skill PASS 92、記録 .claude/review-history/skill-review/readable-tech-docs/20261210T080907Z-5ee70857.json）。段 2: 字数を数える count_body_chars.py の設計とテスト戦略の 1 回目は review-gate design で FAIL 47（入力の最上位の鍵 blocks と body、JSON の要約の節、rules の鍵の置き場、文字コード、誤りの終了、試験の抜け）。直した設計の下書きは .tmp/rtd-review/count_body_chars.design.md（gitignore）で、次の一手は design ゲートの再審査 → rules の length に types・skip_bid_prefixes・sections を足す → Red → Green → 実装の審査 → review-skill → 端末ローカルの対象への反映。利用上限で中断。 2026-12-10: 利用者の新しい依頼 (CR-166) を先に進めるため、段 2 をここで止める。 2026-12-19 この課題の正本の docs は docs/pages/article-html-kit.json の節 writing-rules に置く。状態を進行中から保留に直した。2026-12-10 に段 2（字数を数えるスクリプト）を止めた記録があるのに、長期計画が進行中のままだったため（CR-187 の作業中に、担当の session が見当たらないことを尋ねて確かめた上で直した）。"
     },
     {
@@ -4536,7 +4569,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 84,
+      "plan_rank": 81,
       "note": "2026-12-11 起票（端末ローカルの対象の session から。対象側の計画は第18条の計画レビューを 4 周で合格済み）。新しい skill を作るか既存の skill を拡張するかは計画の審査で決める。skill の一覧の文字数の予算を超えている件（CR-160）があるので、新設する時は description を短く保つ。作業ごとのレビューの表と採点の撤去は対象の repo だけの変更で、このリポジトリへは還元しない（このリポジトリは点数を合否に使う）。ホームの ~/.claude/commands/ の写しを local-propagation の配布先に入れるかは、この CR の中で判断する。 2026-12-11 段 2（計画 .tmp/plans/cr167-handoff-cold-read.md rev.7。審査 PASS 82）: acceptance 1 の「課題の本文を書き写さず指す」を「目的・済んだこと・次の一手・完了条件は課題を指すだけにせず資料に自分の言葉で書き、課題の本文の文をそのまま写さない」に直した（計画 rev.1 の審査の high: 読み手は資料しか読めないので、指すだけでは冷読の Q1・Q2・Q4・Q5 が必ず fail になり、決まりと冷読がぶつかる）。あわせて acceptance 1 の git grep から課題の台帳と .claude/review-history/ を除くことを書き（この finding が旧い行を引用しているため）、acceptance 2 の分離を skill の SKILL.md に書いた条件に揃えた（skill を自己完結にし、移植先に _shared が無くても動かすため）。範囲外と判断した項目: (1) ホームの ~/.claude/commands/ の review の写しを local-propagation の配布先に入れない（写しの元は対象の repo の skill で、このリポジトリの skill ではない。local-propagation はこのリポジトリから対象への向き）。あわせて TD-13（同じ名前の skill・command を複数の場所に置かない）と TD-16（写しには正本との差分の検査を持たせる）を、段 4 で対象 R の課題の次の一手に 1 行で伝える (2) このリポジトリの review-changes・review-implementation の disable-model-invocation は変えない（CR-167 の目的と関係が無い。規則がその skill を AI に起動させているかの確かめは discovery-log に足した）。handoff-cold-read は ~/.claude/skills/ へコピーしない（他の repo へは local-propagation で届け、同じ名前の skill を複数の場所に置かない = TD-13）。段 2 の commit から段 4 の commit までの間、選択記録を持つ対象 R の provenance-check.sh --target は C11（新しい要素 skill-handoff-cold-read の行が無い）と C12（handoff-management の when_selected の「得られた成果と証拠」の grep）で FAIL する（段 4 で直す想定）。 段 2 の照合役の試し（2026-12-11、記録は追跡外の .tmp/work/CR-167/handoff-cold-read/）: OS の一時フォルダの下の使い捨ての repo の commit を挙げた試料の資料で、読み手（tools は Read だけ、cwd は repo の外）と照合役（--model opus、許可は 2 本の script だけ）を回し、照合役 1 つが handoff_facts.py --repo で他の repo の commit を照らして f1・f2 を pass とし、verdict PASS と pass_line を返した。PASS の行を置いた資料の handoff_digest.py --verify は LF・CRLF とも exit 0。同じ起動の形で git log --output=<file> と git -C <repo> tag を頼むと 2 件とも拒否され（permission_denials）、ファイルもタグもできなかった。試しで分かって直したこと: 読み手の init の additional_directories には cwd が載る（起動の検査の文を「cwd だけ」に直した）、照合役は自分の session_id を知らない（自分の出力のファイルの init の行を Read して取る手順にした）。 2026-12-11 handoff-cold-read 1.1.0: review-skill の medium（allowed-tools の Bash(rm -r:*)・Bash(cp:*)・Bash(mkdir:*)・Bash(claude -p:*) は前方一致で任意の引数・任意のパスに効き、claude -p --dangerously-skip-permissions も確認なしで通す）を、main の判断（許可を狭める向き）で直した。読み手と照合役の起動・置き場の作成・片付けを scripts/run_cold_read.py 1 本にまとめ（引数は資料と記録の置き場の絶対パスだけ、claude の引数は cold-read.json の reader_launch.argv・judge_launch.argv が正本、消すのは自分が OS の一時フォルダの直下に作った置き場だけ）、allowed-tools を 3 本の script と Read だけにし、run_cold_read.py を change_rules の承認制に足した。計画 10.7 の allowed-tools の一覧は main が直す。実際の起動の試し 1 回（使い捨ての repo の commit を挙げた試料）で verdict PASS、記録 4 ファイルの保存、読み手の置き場が残らないこと、PASS の行を置いた資料の --verify が exit 0 を確かめた。 2026-12-11 段 3（受け入れの試験、acceptance 3）: 合格。試料は CR-167 段 2 の区切りを 8 見出しで書いた引継ぎ資料（追跡外の .tmp/work/CR-167/stage3/）。run_cold_read.py で 3 版を 2 回ずつ判定した最終回の verdict: 元 = PASS・PASS、目的抜き = FAIL（Q1）・FAIL（Q1）、作業したファイル抜き = FAIL（Q3 と f1）・FAIL（Q3 と f1）。fail の問いは抜いた見出しにだけ対応した。最終回の前に元の版が 2 回 FAIL し、そのたびに計画の段 3（元が FAIL の時はまず試料を直す）に従って試料を直した。1 回目は PASS と FAIL に割れ、FAIL の理由は Q2（段 1 の状態が無い）と Q5（作業の範囲と全体の完了条件が無い）。2 回目は 2 回とも FAIL で、理由は Q5（acceptance を指すだけで要点が無い）と Q3（dir を省いたパス）。問いと合否の規則は変えていない。 2026-12-11 段 3 の続き（criteria の承認制の変更 3 件と試料を替えた試験）: stage3 で元の版の Q5 が PASS と FAIL に割れたので、計画の段 3 に従い、作者でない承認役（readonly-reviewer）の approve_with_edit を受けて criteria/cold-read.json を 3 か所直した。 (1) Q5 の文を「この資料が受け渡す作業は、最後にどうなれば終わりか（課題を閉じるまで。一部だけを渡す時は範囲と残りの引受け先も）。終わったことをどう確かめるか」に置き換えた。 (2) 合否の規則 (d) に、課題の合格の条件に任せる時は項目ごとの確かめ方を資料に書く（(a) のただし書きの Q5 への当てはめ。写しは e1 だけで見る）を足した。 (3) (d) に、確かめ方は資料だけで行える形で書く（script・ファイル・repo は絶対パスか資料の中で一意に決まる形、引数と見る所も書く。一般のコマンドは名前でよい）を足した。 承認の記録は追跡外の .tmp/work/CR-167/approval-20261211-1.json・-2.json・-3.json。(3) は書き手向けの決まり（agent-harness-bootstrap の operational-knowhow.md の次の一手と完了条件の括弧）と rubric 37 にも足した（agent-harness-bootstrap 1.8.30、handoff-cold-read 1.2.0）。 試験の経緯: stage3b（変更 1・2 の後の新しい試料）の 1 回目は、版を作る時に資料が自分を指す行を直し忘れた試料の誤りで、余分な fail（Q4・Q3）が出た。2 回目は、元の版の Q5 が (d) の細かさの読みの違いで PASS と FAIL に割れたので、変更 3 を入れた。 stage3c（変更 3 の後の新しい試料。完了条件に一般の git だけで確かめる項目と、repo の絶対パスの下の相対パスで script を指す項目を含む）の 8 回の verdict: 元 = PASS・PASS、完了条件を課題の参照だけにした版 = FAIL（Q5）・FAIL（Q5）、目的抜き = FAIL（Q1）・FAIL（Q1）、作業したファイル抜き = FAIL（Q3 と f1）・FAIL（Q3 と f1）。期待どおりで、段 3 は合格。review-skill は handoff-cold-read PASS 92、agent-harness-bootstrap PASS 92。 2026-12-11（discovery-log の drain、session f6c94d6f が持ち主の分からない行を移した）: review-changes・review-implementation は disable-model-invocation: true だが、このリポジトリの規則（CLAUDE.md の工程の段落など）がその skill を AI に起動させる書き方をしていないかが確かめられていない（起動させているなら規則と frontmatter が食い違う）。場所は両 skill の SKILL.md の frontmatter と CLAUDE.md。CR-167 の計画 1.5 で範囲外と判断した項目。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 handoff に置く。"
     },
     {
@@ -4580,7 +4613,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-166"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 104,
+      "plan_rank": 99,
       "note": "2026-12-11 起票（session 88e25b46）。discovery-log の 2026-12-11T09:45 の queued（持ち主の session は分からない。job-automate-c1・b0・d0 は違うと返答）を原文のまま finding に移した。記録が「別の session の未 commit」と書いた provenance.json の変更は session 88e25b46 のもので、da801ee で commit 済み。作業ツリーにある article-html-from-json 1.1.0 の未 commit の変更の持ち主が commit した後に着手する。"
     },
     {
@@ -4603,7 +4636,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 129,
+      "plan_rank": 122,
       "note": "2026-12-11 起票（session 47e0928c）。CR-164 の note の『新しい skill は作らない（KH-0020。2 つ目の使い手が現れた時に考える）』は、利用者が (3) の型を求めたので、この CR では型を作る方向に改める（最小の版から始める判断は KH-0020 のまま）。T2 では MCP の入口（#0399）を T2-14 の session が担当していて実装中（未 commit）。型の設計はその session と相談してから決め、並行して別の設計を作らない。 2026-12-11（session 47e0928c）: (1) を満たした。mcp-server-authoring.json（29 項目、10 群）を作り best-practices/index.json に登録した。出典は Anthropic の 7 件（engineering の記事 2・Claude Code の MCP の文書・Claude API の define-tools・anthropics/skills の mcp-builder の SKILL.md と reference 2 件〈Apache-2.0、commit ca45fc4 で固定〉）。MCP 仕様は入れていない。check --sources-dir は exit 0（7 bodies verified）。HTML の記事 2 件は取り直すたびにバイト列が変わるので sha256 を持たない。別エージェントの審査は 1 回目 FAIL（Major 4: ツールの組の向きが片側・機微な値を伏せるのはクライアントの機能・対応表で義務が消える・目安の文の数を must の合否にした）→ 2 回目 PASS（Minor 7、うち 6 件を直し、1 件〈log-analysis の keep-sensitive-out-of-context に同じ問題〉は discovery-log へ）。log-analysis.json との重なりは、正本でない log-analysis.json の ext.general_catalog から ID で引く（値は配列、一般の側に対応の無い義務は only_here）。T2-14 の session が #0399 のレビューの基準に使うと言っている。次は (2) レビューの観点と手順。 (2) 2026-12-11: 計画 .tmp/plans/2026-12-11-cr170-2-review-plan.md は 3 回目の審査で PASS（rev.1 FAIL B1・M4、rev.2 FAIL M1）。skill mcp-server-review（SKILL.md と criteria/profiles.json）を作った。判定の割れの確かめ: わざと破った見本の stdio の MCP（scratchpad、40 行余り）に別々の readonly-reviewer 2 人が log-analysis の profile で独立に採点し、32 項目の判定が全件一致（食い違い 0、どちらも全体 FAIL・must の FAIL 7）。違ったのは should の FAIL の件数の数え方だけ（18 と 19）なので、SKILL.md に件数を記録から数え直す一文を足した。2 人とも秘密の検査の道具を使わずに security.credentials を判定したので、reading_notes に grep で探した方法を書く補足を足した。review-skill PASS 94（1 回目 90 は medium の指摘〈should の直さない理由の受け渡しが無い〉を直してやり直し）。台帳の要素 skill-mcp-server-review を agent-harness-bootstrap 1.8.32 で足した（fbdd06d、review-skill PASS 92）。T2 へ反映（52655ab）。T2 の担当の session が #0399 の MCP（T2 d00c0f8）に log-analysis の profile で 1 回目を当てた: 32 項目すべてに判定、全体 FAIL（must の FAIL 0、should の FAIL 8 のうち理由が無いか妥当でない 4 件）。ページの印の名前が違う（truncated・next_offset・total_rows）項目は働きで読んで PASS で、名前の違いでの割れは出なかった。記録は T2 の .claude/review-history/mcp-server-review/ に置く（T2 の commit 待ち）。残り: T2 の記録の commit、T1 への反映。 2026-12-14（棚卸し、session ab5e813d）: T1 への反映は c56f7bea で済んでいる（上の「残り: T1 への反映」は古い）。(2) の残りは T2 のレビューの記録（T2 の .claude/review-history/mcp-server-review/）の commit だけで、2026-12-14 の時点で T2 の origin/main に入っていない。 2026-12-14（session 60909fb4）: (2) を満たした（T2 の commit de1a9f7 で .claude/review-history/mcp-server-review/2026-12-11T1-logdb.json が T2 の origin/main に入った。続く 6d8de99 で round 2 の記録 2026-12-14T1-logdb.json も入った）。残りは (3) の型と、端末ローカルの対象への反映の記録。status は open のまま。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 best-practices に置く。",
       "requests": [
         {
@@ -4746,7 +4779,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 107,
+      "plan_rank": 102,
       "note": "2026-12-14 起票（session ab5e813d）。T2 への反映（T2 17c96ad）の第17条の審査の Optional の 6 件。工程 6 の末尾（CR-174 の直後）に置いた: 決め方 1〜3 に当たらず P3・Low なので、s6 の「どれにも当たらないもの → 足した時の位置のまま」。 2026-12-23: CR-196（自前と公式のレビュー skill の比較）の全文読みで、1 件足した。(7) 作成者が指摘を「推測」に分けて直さずに置く手順が、review-conflict-policy.json の loop_policy と食い違う（.claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/full-read-4.md の F2）。"
     },
     {
@@ -4787,7 +4820,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-154"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 108,
+      "plan_rank": 103,
       "note": "2026-12-14 起票（session ab5e813d、棚卸しの作業の自己確認で再現）。工程は CR-175 と同じ工程の末尾（決め方 1〜3 に当たらず P3・Low なので、s6 の「どれにも当たらないもの → 足した時の位置のまま」）。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 impl-docs に置く。"
     },
     {
@@ -5067,7 +5100,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 1,
-      "note": "2026-12-17 起票（session 08103c81）。利用者の直接の依頼なので CR-183 の直後（8 位、工程 1）に置いた。CR-173（並走する session の push を 1 本にまとめる）は同じ並行の作業の土台なので関係に入れた。 2026-12-17: 計画（.tmp/work/CR-185/plan.md）は rev.1〜rev.6 が FAIL し、loop_policy の R3 の見直し（decision plan_premise_change: claim・manifest・工程ごとの委任などを消し既存の規則を指す）の後、rev.8 が harness-plan 83 で PASS。段 1 を push（f506134 skill・4ace8da 長期計画の担当の列と節・KH-0007 と CLAUDE.md:150）。段 0: 機械の検査 6 つ PASS、矛盾の確認で KH-0016 との食い違い 1 件を見つけて parallel-work.md を直し（a65cd48）、再確認 0 件 PASS。起動の文に反映しない旨を足した（8a2b94a）。review-skill: issue-lifecycle-tracking 90、agent-harness-bootstrap 91。残り: 段 2（T1・T2 への対案の計画を .tmp/work/CR-185/stage2/ で下書き中 → 審査 → 反映と record）、6 節の試し。 段 2 の下書きで観察: T2 では同じ利用者の原文で別の session が担当の仕組みを入れており、担当ごとに書ける場所を制限する案が既存の義務と審査で 5 回矛盾して、担当を課題の属性に変えた。parallel-work.md と roadmap の s8 で同じ型の矛盾（起票・棚卸し・記録のファイルを書く義務）が出ないかを、6 節の試しで確かめる。 2026-12-17: CR-186（長期計画を docs の決まった 1 つのファイルにする。T1・T2 も反映まで）が段 2 の T1 の長期計画の載せ先（.tmp/plans の governance の計画）を変えうるので、段 2 の T1 の段は CR-186 の T1 の段の後にし、載せ先を CR-186 の結果に合わせて直す。 2026-12-17: 段 2 で T1 に起票する担当者制の課題には、CR-186 の requests にある 2026-12-17 の原文（すべての依頼を長期計画に巻き込み、重ならない作業は並列で任せる）を request で書く（CR-186 の T1 の計画 D11 が並列の半分をここに預けた）。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 plan-and-owner に置く。ほかの 2 つのリポジトリの分は、2026-12-17 の利用者の判断（起票までにし、それぞれの長期計画に載せる）に合わせて残りを読む。 2026-12-23: 利用者の要望（課題のつながりと、並列にできる所が分かりづらい）を足した。今の順位表の上位 36 件のうち、担当が未割当か未定の物は判定できないので、図を作る前に担当を埋める。 2026-12-24: CR-203（このリポジトリと対象の差の一覧と、相互の展開）の調べで見つけた、担当ごとに次の 1 件を出す選び方を、この課題で受け持つ。元は端末の .tmp/work/CR-203/candidates.md の候補 4。 2026-12-24: 利用者が、メインのエージェントを受け付け・棚卸し・優先順位付け・振り分け・進み具合の確認に集中させ、作業は独立したエージェントに任せる形を優先して作るよう求めた（requests の最後の 2 件）。順位を 7 位から 1 位に上げ、合格の条件を 4 つ足した（後で、由来の台帳の直しを 1 つ足した）。今の決まりとの差: 担当の列と、重ならない課題の選び方・渡し方はある。足りない物は、メインの役割の決まり、メインが自分で振り分けること（今は利用者が起動の文を貼る）、1 件終えるごとに直して次を渡す手順、担当の入っていない課題を埋めること（案は端末の .tmp/work/CR-185/owners.md）。①と②を終えた（2026-12-24）。①計画（端末の .tmp/work/CR-185/plan-main-role.md。harness-plan の審査は 69・77 の FAIL の後、83 で PASS）のとおり、メインの役割と、ぶつかる決まり 3 つを直した（parallel-work.md・request-intake.json・CLAUDE.md・KH-0034・KH-0007・session-boundary.json の R7）。②順位表の担当を全部の課題の本文と照らして直した（7082c19）。範囲が本文だけで決まらない 31 件は未割当。【次の一手】③工程 1 の 2 件を実際に振り分けて 1 周し、担当の重なりの確認・受け手の報告・長期計画と引継ぎ資料の更新をここに書いてから、request-intake.json の trial の欄を消す ④provenance.json の request-intake の summary を直す（agent-harness-bootstrap を変えている別の課題とぶつけないため残した）⑤課題のつながりの図、担当ごとに次の 1 件を出す選び方を入れるか ⑥③の後に、ほかの 2 つのリポジトリへ反映する。先にやる課題の CR-186 は⑥だけに要る。 2026-12-24 起点の確かめ: 7082c19・4efe7fd は origin/main に入り、CI は両方成功。計画の審査 83、review-skill 93、公式準拠の監査も PASS。③の試しは、CR-191 と issue/anthropic-05 の 2 件を、担当の重なりを確かめて別々の受け手に渡して始めた（利用者の指示）。【次の一手】2 件が終わったら 1 周の記録をここに書き、request-intake.json の trial の欄を消し、ほかのリポジトリへの反映（KH-0021）と provenance.json の request-intake の説明の直しを行う。決めていない点: 工程 1 の課題の多くが担当に rules を含み、同時に渡せる組が少ない。担当の範囲の表に .github/ と利用者全体の設定の行が無い。"
+      "note": "2026-12-17 起票（session 08103c81）。利用者の直接の依頼なので CR-183 の直後（8 位、工程 1）に置いた。CR-173（並走する session の push を 1 本にまとめる）は同じ並行の作業の土台なので関係に入れた。 2026-12-17: 計画（.tmp/work/CR-185/plan.md）は rev.1〜rev.6 が FAIL し、loop_policy の R3 の見直し（decision plan_premise_change: claim・manifest・工程ごとの委任などを消し既存の規則を指す）の後、rev.8 が harness-plan 83 で PASS。段 1 を push（f506134 skill・4ace8da 長期計画の担当の列と節・KH-0007 と CLAUDE.md:150）。段 0: 機械の検査 6 つ PASS、矛盾の確認で KH-0016 との食い違い 1 件を見つけて parallel-work.md を直し（a65cd48）、再確認 0 件 PASS。起動の文に反映しない旨を足した（8a2b94a）。review-skill: issue-lifecycle-tracking 90、agent-harness-bootstrap 91。残り: 段 2（T1・T2 への対案の計画を .tmp/work/CR-185/stage2/ で下書き中 → 審査 → 反映と record）、6 節の試し。 段 2 の下書きで観察: T2 では同じ利用者の原文で別の session が担当の仕組みを入れており、担当ごとに書ける場所を制限する案が既存の義務と審査で 5 回矛盾して、担当を課題の属性に変えた。parallel-work.md と roadmap の s8 で同じ型の矛盾（起票・棚卸し・記録のファイルを書く義務）が出ないかを、6 節の試しで確かめる。 2026-12-17: CR-186（長期計画を docs の決まった 1 つのファイルにする。T1・T2 も反映まで）が段 2 の T1 の長期計画の載せ先（.tmp/plans の governance の計画）を変えうるので、段 2 の T1 の段は CR-186 の T1 の段の後にし、載せ先を CR-186 の結果に合わせて直す。 2026-12-17: 段 2 で T1 に起票する担当者制の課題には、CR-186 の requests にある 2026-12-17 の原文（すべての依頼を長期計画に巻き込み、重ならない作業は並列で任せる）を request で書く（CR-186 の T1 の計画 D11 が並列の半分をここに預けた）。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 plan-and-owner に置く。ほかの 2 つのリポジトリの分は、2026-12-17 の利用者の判断（起票までにし、それぞれの長期計画に載せる）に合わせて残りを読む。 2026-12-23: 利用者の要望（課題のつながりと、並列にできる所が分かりづらい）を足した。今の順位表の上位 36 件のうち、担当が未割当か未定の物は判定できないので、図を作る前に担当を埋める。 2026-12-24: CR-203（このリポジトリと対象の差の一覧と、相互の展開）の調べで見つけた、担当ごとに次の 1 件を出す選び方を、この課題で受け持つ。元は端末の .tmp/work/CR-203/candidates.md の候補 4。 2026-12-24: 利用者が、メインのエージェントを受け付け・棚卸し・優先順位付け・振り分け・進み具合の確認に集中させ、作業は独立したエージェントに任せる形を優先して作るよう求めた（requests の最後の 2 件）。順位を 7 位から 1 位に上げ、合格の条件を 4 つ足した（後で、由来の台帳の直しを 1 つ足した）。今の決まりとの差: 担当の列と、重ならない課題の選び方・渡し方はある。足りない物は、メインの役割の決まり、メインが自分で振り分けること（今は利用者が起動の文を貼る）、1 件終えるごとに直して次を渡す手順、担当の入っていない課題を埋めること（案は端末の .tmp/work/CR-185/owners.md）。①と②を終えた（2026-12-24）。①計画（端末の .tmp/work/CR-185/plan-main-role.md。harness-plan の審査は 69・77 の FAIL の後、83 で PASS）のとおり、メインの役割と、ぶつかる決まり 3 つを直した（parallel-work.md・request-intake.json・CLAUDE.md・KH-0034・KH-0007・session-boundary.json の R7）。②順位表の担当を全部の課題の本文と照らして直した（7082c19）。範囲が本文だけで決まらない 31 件は未割当。【次の一手】③工程 1 の 2 件を実際に振り分けて 1 周し、担当の重なりの確認・受け手の報告・長期計画と引継ぎ資料の更新をここに書いてから、request-intake.json の trial の欄を消す ④provenance.json の request-intake の summary を直す（agent-harness-bootstrap を変えている別の課題とぶつけないため残した）⑤課題のつながりの図、担当ごとに次の 1 件を出す選び方を入れるか ⑥③の後に、ほかの 2 つのリポジトリへ反映する。先にやる課題の CR-186 は⑥だけに要る。 2026-12-24 起点の確かめ: 7082c19・4efe7fd は origin/main に入り、CI は両方成功。計画の審査 83、review-skill 93、公式準拠の監査も PASS。③の試しは、CR-191 と issue/anthropic-05 の 2 件を、担当の重なりを確かめて別々の受け手に渡して始めた（利用者の指示）。【次の一手】2 件が終わったら 1 周の記録をここに書き、request-intake.json の trial の欄を消し、ほかのリポジトリへの反映（KH-0021）と provenance.json の request-intake の説明の直しを行う。決めていない点: 工程 1 の課題の多くが担当に rules を含み、同時に渡せる組が少ない。担当の範囲の表に .github/ と利用者全体の設定の行が無い。 2026-12-24 古い課題（起票が 2026-12-08 以前の 97 件）を棚卸しした: 閉じる 2 件（CR-62・CR-157）、まとめる・縮める 26 件（うち 5 件〈CR-161・CR-58・CR-99・CR-110・CR-28〉を統合した）、今渡せる・空けば渡せる 25 件、待ち 36 件、取りやめを勧める 8 件（利用者に聞く）。全件の表は端末の .tmp/work/triage-1224/result.md。"
     },
     {
       "id": "CR-186",
@@ -5390,7 +5423,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-186",
         ".claude/skills/_shared/compliance-status.json#CR-77"
       ],
-      "plan_rank": 130,
+      "plan_rank": 123,
       "note": "2026-12-17 起票（CR-186 の discovery-log の 2026-12-17T16:30 の行から）。"
     },
     {
@@ -5409,7 +5442,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-172",
         ".claude/skills/_shared/compliance-status.json#CR-156"
       ],
-      "plan_rank": 131,
+      "plan_rank": 124,
       "note": "2026-12-17 起票（起点の session の discovery から）。"
     },
     {
@@ -5585,7 +5618,7 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 105,
+      "plan_rank": 100,
       "note": "2026-12-22 起票（session bed2517e、CR-174 の採点・実装の審査・公式準拠の判定で残った指摘）。元からあった物が多く、(3) の usage と (4) の段の漏れは CR-174 の直しで生じた。長期計画では、終えた CR-174 の順位（106）に置いた。関連の確認: issue_tracker.py related で CR-109・110 が近いが、文書の決まりと棚卸しの検査で、目的が違う。 2026-12-24 CR-172 の採点で readable-tech-docs に残った medium の指摘: check_message_plan.py:226 が UTF-8 でない --text-file で traceback になり、終了コードが 2 でなく 1 になる。check_essence.py:95 と check_message_plan.py:35 の閾値に根拠のコメントが無い。SKILL.md:19 の W9 を当てる時が criteria の「手順 6」と食い違う。ほかに low 4 件（.claude/review-history/skill-review/readable-tech-docs/20261224T094041Z-e6497603.json）。"
     },
     {
@@ -5646,7 +5679,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-175"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 106,
+      "plan_rank": 101,
       "note": "2026-12-23 起票（CR-196 の session）。指摘の本文は .claude/review-history/compliance/2026-12-23-cr196-review-skill-comparison/ の full-read-1〜3.md と decisions.md。CR-195（資料作成の 4 つの skill の不備）の直後に置いた: 同じ種類の残りの不備で、一緒に進めると再レビューが 1 回で済む。 2026-12-23（CR-192 の審査と採点で見つかった、前からある物。finding の (6) として扱う）: review-gate の harness-plan.json の consistency の check が、review-conflict-policy.json に無い鍵 approval_rules を指す。review-gate の history.md の 1.10.2 は、3 つ目の check を足した観点を影響の観点と書くが実際は staging で、日付の順も 1.10.1 と逆。review-skill の append_skill_review_record.py の例に --principle-manifest が無く、check_skill_review_consistency.py の説明に PostToolUse の登録が無く、SKILL.md は git の hook が起動する skill_review_githook.py を読み込まれる部品と書く。harness-placement-review の手順 B に重さの段階の定義と readonly-reviewer が無い時の代わりが無く、G1・G3 の対象が判定表と食い違い、P04 の target と G3 に permissions・autoMode の設定が無い。skills-audit に /skill-doctor の結果を渡す先と報告の欄が無い。slide-clarity-review の render_deck.py は pdftoppm とコピーの失敗を終了コード 2 にせず、古い slide-*.png も一覧に入れる。同 skill は、設計図を通していない資料の 2 項目の見方が点検員への指示（手順 3）に無く、同じ版に PASS と FAIL がある時に --verify-latest が PASS を返し、抜け道の文の「文字量の判定を避ける」は箇条書きの数の判定が正しい。手順 4 と手順 7 の --history-root の渡し方も合わず、書いたとおりに打つと PASS の記録が見つからない。agent-harness-bootstrap は、SKILL.md の使用例と Step の範囲・Stop の上限・節の案内、hooks-reference.md の出典、template.md の数値、provenance.json の source に軽い指摘がある（.claude/review-history/skill-review/agent-harness-bootstrap/20261223T044457Z-eb9b770d.json）。model-selection.json は、/model を替えた時の effort の持ち越し、effortLevel が全モデルに効くという文、max が session 限定という文が、公式の今の文と合わない可能性がある（切り替えた時の動きは未確認）。 2026-12-24（CR-173 の時の review-skill の採点 92 点で残った物。採点の基準は変えない物も含む）SKILL.md の手順 4 の --subagent-type が readonly-reviewer の固定で、代わりの agent で採点した時に事実と違う記録になる。append_skill_review_record.py の使い方の例に、必須の --principle-manifest が無い。python・git・bash が要ることがまとまっていない。output_schema に、保存に必須の principle_evidence が無い。 2026-12-24 CR-172 の採点で stop-ai-slop-jp に残った medium の指摘: criteria/concision.json:254 の CM-02 の直し方が中黒の並列を勧め、規則 14 と tech-writing.md:28 に反する。references/structures.md:28 と examples.md:195・260 の手本が、規則 21 の禁じる話し言葉を使う。SKILL.md:213 の「確定可」の条件に、single_meaning と conveyance 以外の blocker の是正が入っていない（合否の文なので、直す時は審査の重さに注意）。ほかに low 5 件（.claude/review-history/skill-review/stop-ai-slop-jp/20261224T093859Z-986561ce.json）。"
     },
     {
@@ -5997,16 +6030,19 @@
         "認める条件が書かれている: (1) 直しを対象から全部外し、外した版が直しの前の版と同じことを commit か sha256 で示す。(2) その版で、欠陥の症状を見る assert で落ちた記録がある（名前や継ぎ目が無いことによる失敗は数えない）。(3) 直しを書き直すか戻した後、同じ試験が合格した記録がある。(4) 直しが先に入ったことを、作業の記録に隠さず書く",
         "直しが対象に入ったまま一部を変異させて取った失敗と、外した版を示せない失敗は、今までどおり Red に数えない",
         "test-first-development の評価の例（TDD-10）と criteria の check_ja が同じ条件に直り、変えた skill が review-skill に PASS している",
-        "見本 2 つ（条件を満たす記録・満たさない記録）を別エージェントに採点させ、前者が tdd_evidence を満たし、後者が満たさない"
+        "見本 2 つ（条件を満たす記録・満たさない記録）を別エージェントに採点させ、前者が tdd_evidence を満たし、後者が満たさない",
+        "（CR-99 から）実装や直しが Red より先に入った場合（未 commit・commit 済み・push 済み）に、tdd_evidence と red_evidence がどう判定し、作業をどう進めるかが test-first-development と review-gate の規則に書かれ、既知の限界（記録から観測できないこと）が宣言されている",
+        "（CR-99 から）その規則を当てたサンプル（入り直し・正直な後付けの確認・外して取った失敗を Red と報告）を別エージェントに採点させ、FAIL と PASS が期待どおりになった記録がある"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-173",
-        ".claude/skills/_shared/compliance-status.json#CR-202"
+        ".claude/skills/_shared/compliance-status.json#CR-202",
+        ".claude/skills/_shared/compliance-status.json#CR-99"
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 132,
-      "note": "2026-12-24 起票（CR-173 の出す順 1 の審査で見つけた）。決まりどうしの整合なので利用者には聞かず、『外して取り直す』に揃える。根拠: Red の目的は、試験が欠陥を捕まえることと、直しがその試験を通すことの 2 つを示すこと。直しを全部外した版で落ち、入れた版で通れば、どちらも示せる。順序の誤りを隠さないことは (4) で保つ。救済が無いと、正しい直しを変更ごと外して次の回へ送ることになり、欠陥が長く残る（CR-173 では 1 件がそうなった）。直しを入れたままの変異を認めないのは、試験を実装に合わせて後から作ることを防ぐため。 2026-12-24（CR-173 で観察）決まりに足す場面: 直しが入って試験が通った後に、試験の側の誤りだけを直した時の証跡の形が無い。CR-173 では、記録が 2,000 文字で切れるために落ちた試験を 3 つに分けて直した。道具は変えず、期待値も同じ。このような時に、Red を取り直すか、直す前の Red と『試験だけを変えた差分・期待値を緩めていないこと・道具の sha256 が同じこと』の記録で足りるかを、受け入れ条件の (1)〜(4) と一緒に決める。"
+      "plan_rank": 125,
+      "note": "2026-12-24 起票（CR-173 の出す順 1 の審査で見つけた）。決まりどうしの整合なので利用者には聞かず、『外して取り直す』に揃える。根拠: Red の目的は、試験が欠陥を捕まえることと、直しがその試験を通すことの 2 つを示すこと。直しを全部外した版で落ち、入れた版で通れば、どちらも示せる。順序の誤りを隠さないことは (4) で保つ。救済が無いと、正しい直しを変更ごと外して次の回へ送ることになり、欠陥が長く残る（CR-173 では 1 件がそうなった）。直しを入れたままの変異を認めないのは、試験を実装に合わせて後から作ることを防ぐため。 2026-12-24（CR-173 で観察）決まりに足す場面: 直しが入って試験が通った後に、試験の側の誤りだけを直した時の証跡の形が無い。CR-173 では、記録が 2,000 文字で切れるために落ちた試験を 3 つに分けて直した。道具は変えず、期待値も同じ。このような時に、Red を取り直すか、直す前の Red と『試験だけを変えた差分・期待値を緩めていないこと・道具の sha256 が同じこと』の記録で足りるかを、受け入れ条件の (1)〜(4) と一緒に決める。 2026-12-24 の棚卸しで CR-99（実装や直しを Red より先に書いた時の進め方を決める）を統合した。問題の中身と経緯は CR-99 の finding と note にある。"
     },
     {
       "id": "CR-209",
