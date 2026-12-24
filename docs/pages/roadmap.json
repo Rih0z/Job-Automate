@@ -318,9 +318,9 @@
               "<code>P1</code>",
               "1",
               "<code>rules</code> + <code>skill:slide-clarity-review</code>",
-              "未着手",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
-              "<code>CR-69</code> の 2 回目（同じ手順書を使っている）",
               "<code>CR-203</code>（1 つ目のリポジトリの直しを取り込む）・<code>CR-197</code>（レビュー skill の残りの指摘）・<code>CR-69</code>（スライドの審査の合否の抜け道）"
             ],
             [
@@ -2665,7 +2665,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-24"
+              "html": "状態: 進行中　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2694,6 +2694,30 @@
             {
               "type": "p",
               "html": "公式資料の写しの期限（2026-12-31）が切れる前に、出典を取り直して、引用と原則が今の文と合うかを確かめる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-213",
+      "label": "CR-213",
+      "sections": [
+        {
+          "id": "issue-cr-213-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-24"
+            },
+            {
+              "type": "p",
+              "html": "調査とスライドの審査の記録で、合否と指摘が食い違っていたら保存を止める"
             }
           ]
         }
