@@ -546,7 +546,7 @@
               "<code>P1</code>",
               "2",
               "<code>skill:agent-harness-bootstrap</code>",
-              "保留",
+              "進行中",
               "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-41</code>・<code>CR-05</code>"
@@ -558,7 +558,7 @@
               "<code>P1</code>",
               "2",
               "<code>rules</code> + <code>skill:agent-harness-bootstrap</code>",
-              "未着手",
+              "進行中",
               "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-44</code>"
@@ -570,7 +570,7 @@
               "<code>P1</code>",
               "2",
               "<code>skill:agent-harness-bootstrap</code>",
-              "未着手",
+              "進行中",
               "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
               "",
               "<code>CR-47</code>・<code>CR-52</code>"
@@ -690,7 +690,7 @@
               "<code>P2</code>",
               "3",
               "<code>skill:review-gate</code> + <code>rules</code>",
-              "未着手",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-70</code>"
@@ -954,7 +954,7 @@
               "<code>P3</code>",
               "3",
               "<code>skill:review-gate</code>",
-              "未着手",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-180</code>・<code>CR-181</code>"
@@ -2185,7 +2185,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2026-12-17"
+              "html": "状態: 進行中　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2281,7 +2281,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-11-28"
+              "html": "状態: 進行中　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2742,6 +2742,102 @@
             {
               "type": "p",
               "html": "日本語の基準 71 項目の中身の重なりを点検し、重なる項目をまとめるか書き分ける（採点の対応表に割り振る前に）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-41",
+      "label": "CR-41",
+      "sections": [
+        {
+          "id": "issue-cr-41-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "モデル選択の方針の移植の判定を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-54",
+      "label": "CR-54",
+      "sections": [
+        {
+          "id": "issue-cr-54-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "rubric の判定で、opt-out の記録の扱いを直す（<code>CR-47</code>・<code>CR-52</code> と同時に直して、再レビューを 1 回で済ませる）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-83",
+      "label": "CR-83",
+      "sections": [
+        {
+          "id": "issue-cr-83-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "review-gate の設計の観点で、何を 1 つの振る舞いと数えるかを決める"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-184",
+      "label": "CR-184",
+      "sections": [
+        {
+          "id": "issue-cr-184-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "<code>review-gate</code> の観点と依頼文の改善（計画の膨らみ・解く表記の実データの記録・重大な観点の漏れの保留・形式の書き方の境界）"
             }
           ]
         }
