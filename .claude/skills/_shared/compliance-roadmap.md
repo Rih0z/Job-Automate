@@ -16,7 +16,7 @@
   python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness
   ```
   期限は取得日から 30 日で、過ぎると skill の採点の前に出典の取り直しが要る。出力の一番上の `age_days`（全体の取得日と全出典のうち一番古い物）が 21 以上か、一番上の `status` が `fresh` でなければ、出典を取り直す課題を起票する（既にあれば足さない）。確認した日と `age_days` は、上の `audit_log` の 1 件に書く（この確認だけの日は、FAIL/WARN 件数を書かない）。取り直しの記録の形は `.claude/review-history/compliance/2026-12-24-cr212.json`。
-- **フル判定スイープ（別エージェント判定つき・低頻度）**: 四半期に一度、または軽量スイープで新規 FAIL が出た時。`skills-audit`（リポジトリ全体）または `harness-compliance-audit`（特定ファイル指定）を実行し、新規の finding を `compliance-status.json` の `findings` に追加する。公式 docs を再取得して `anthropic-best-practices.json` に原則を足した時は、同じ id を `compliance-status.json` の `principles` にも追加する。
+- **フル判定スイープ（別エージェント判定つき・低頻度）**: 四半期に一度、または軽量スイープで新規 FAIL が出た時。`skills-audit`（リポジトリ全体）または `harness-compliance-audit`（特定ファイル指定）を実行し、新規の finding を `compliance-status.json` の `findings` に追加する。公式 docs を再取得して `anthropic-best-practices.json` に原則を足した時は、同じ id を `compliance-status.json` の `principles` にも追加する。続けて `python .claude/skills/harness-compliance-audit/scripts/principle_scope.py --check` を動かし、未分類が出たら同 skill の `reference/principle-scope.json` に行き先を書く（書かないと CI の試験が落ちる）。
 
 フル判定スイープの時は、登録簿のカタログも見る: `python .claude/skills/_shared/scripts/best_practices_catalog.py stale`（移行中の 5 件は対象外。出た出典を取り直す）と、同じ script の `scan`（使う側の無いカタログをつなぐか外す）。
 
