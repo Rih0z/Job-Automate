@@ -201,18 +201,23 @@ def entry_head_bytes(root, rev="HEAD"):
 
 
 # ---------- stub の検査の script（K-stub） ----------
-STUB_SRC = '''import json
+STUB_SRC = '''import itertools
+import json
 import os
 import sys
 import time
 
 CTL = {ctl!r}
 NAME = {name!r}
+SEQ = itertools.count(1)
 
 
 def log(line):
-    with open(os.path.join(CTL, "calls.log"), "a", encoding="utf-8") as f:
-        f.write(line + "\\n")
+    # 1 行 1 ファイル。同時に動く stub が 1 つのファイルへ追記すると、Windows では互いに上書きして行が欠ける。
+    # 名前の順が記録の順。ただし別の stub どうしの 16 ms ほどより近い前後は決まらない（時計の刻み）
+    name = "call-%020d-%08d-%d" % (time.monotonic_ns(), os.getpid(), next(SEQ))
+    with open(os.path.join(CTL, name), "w", encoding="utf-8") as f:
+        f.write(line)
 
 
 def main():
@@ -251,6 +256,24 @@ def main():
 
 main()
 '''
+
+
+def read_calls(ctl):
+    """stub が残した記録を、書いた順の行の並びで返す。"""
+    return [f.read_text(encoding="utf-8") for f in sorted(Path(ctl).glob("call-*"))]
+
+
+class StubLog(unittest.TestCase):
+    def test_K1_concurrent_stubs_lose_no_line(self):
+        """K1 stub を同時に動かしても、記録の行が欠けない（CR-206。CI で E3・E12 が時々落ちた）。"""
+        tmp = Path(tempfile.mkdtemp(prefix="catalog-gate-stublog-"))
+        self.addCleanup(rmtree_force, tmp)
+        names = ["s%02d" % i for i in range(24)]
+        for n in names:
+            (tmp / (n + ".py")).write_text(STUB_SRC.format(ctl=str(tmp), name=n), encoding="utf-8")
+        procs = [subprocess.Popen([sys.executable, str(tmp / (n + ".py"))]) for n in names]
+        self.assertEqual([p.wait(timeout=60) for p in procs], [0] * len(names))
+        self.assertEqual(sorted(read_calls(tmp)), sorted([n + " start []" for n in names] + [n + " end" for n in names]))
 
 
 def kstub_files(ctl):
@@ -568,7 +591,7 @@ class UnitStage(unittest.TestCase):
         self.assertIn("symlink", text)
         self.assertIn("評価できない", text)
         self.assertFalse(any("checkout-index" in r for r in rec), rec)
-        self.assertFalse((self.ctl / "calls.log").exists(), "検査を起動した")
+        self.assertEqual(read_calls(self.ctl), [], "検査を起動した")
 
     def test_U26_repo_without_inputs_passes_without_work(self):
         """U26 検査の入力が 1 つも無い repo では何も起動せず通す。"""
@@ -869,8 +892,7 @@ class StubBase(unittest.TestCase):
         (self.ctl / ("STUB_" + name)).write_text(m, encoding="utf-8")
 
     def calls(self):
-        p = self.ctl / "calls.log"
-        return p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+        return read_calls(self.ctl)
 
     def starts(self, name):
         return [json.loads(line.split(" start ", 1)[1]) for line in self.calls() if line.startswith(name + " start ")]
@@ -1131,10 +1153,10 @@ class StubChecks(StubBase):
         """E9 時間切れの子のプロセスを終わらせ、一時ディレクトリを消す（E2・E5 も同じ置き場で確かめる）。"""
         d = Path(tempfile.mkdtemp(dir=str(self.tmp), prefix="tmpd-"))
         env = {"TMP": d.as_posix(), "TEMP": d.as_posix(), "TMPDIR": d.as_posix()}
-        self.mode("best_practices", "sleep4")
+        self.mode("best_practices", "sleep10")  # 上限の 8 秒より長い。上限には git の呼び出しと python の起動も入る
         self.change(GENERAL_X)
-        p = git_commit(self.root, "-m", "x", env=dict(env, CATALOG_GATE_TIMEOUT_SEC="1"))
-        time.sleep(5)
+        p = git_commit(self.root, "-m", "x", env=dict(env, CATALOG_GATE_TIMEOUT_SEC="8"))
+        time.sleep(11)  # 終わらせ損ねていれば、この間に end が記録される
         self.assertBlocked(p, self.base)
         lines = self.calls()
         self.assertIn("best_practices start", " ".join(lines))
