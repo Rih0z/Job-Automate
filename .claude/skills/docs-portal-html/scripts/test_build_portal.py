@@ -856,6 +856,37 @@ class VerifyStampConformTests(Base):
                 self.assertIn("\\u2028", so)
                 self.assertIn("ERROR ~" + given[-len("/backup.html"):] + ": ", so)
 
+    def test_conform_short_name_hides_home(self):  # T49d（CR-195: Windows の 8.3 の短い名前）
+        if os.name != "nt":
+            self.skipTest("8.3 の短い名前は Windows だけ")
+        import ctypes
+        home = self.outer / "very-long-home-name"
+        home.mkdir()
+        wtext(home / "x.html", "<html></html>")
+        buf = ctypes.create_unicode_buffer(1024)
+        ctypes.windll.kernel32.GetShortPathNameW(str(home), buf, 1024)
+        if "~" not in os.path.basename(buf.value):
+            self.skipTest("この drive は短い名前を作らない")
+        with mock.patch.object(B.Path, "home", return_value=home):
+            rc, out, _ = self.run_cli("conform", os.path.join(buf.value, "x.html"), "--kind", "page")
+            rc2, _, err = self.run_cli("conform", os.path.join(buf.value, "none.html"), "--kind", "page")
+        self.assertExit(rc, 1, out)
+        self.assertIn("ERROR ~", out)
+        self.assertNotIn(os.path.basename(buf.value).lower(), out.lower())
+        self.assertExit(rc2, 2, err)
+        self.assertNotIn(os.path.basename(buf.value).lower(), err.lower())
+        wtext(self.outer / "a~1b.html", "<html></html>")  # ホームの下でない path は、渡されたまま出す
+        with mock.patch.object(B.Path, "home", return_value=home):
+            _, out, _ = self.run_cli("conform", self.outer / "a~1b.html", "--kind", "page")
+        self.assertIn(f"ERROR {self.outer / 'a~1b.html'}: ", out)
+        cwd = os.getcwd()
+        self.addCleanup(os.chdir, cwd)
+        os.chdir(self.outer)  # 相対 path はホームを含まないので、渡されたまま出す
+        with mock.patch.object(B.Path, "home", return_value=self.outer):
+            _, out, _ = self.run_cli("conform", "a~1b.html", "--kind", "page")
+        os.chdir(cwd)
+        self.assertIn("ERROR a~1b.html: ", out)
+
     def test_conform_missing_file_hides_home(self):  # T49c
         out = self.render(self.make())
         with mock.patch.object(B.Path, "home", return_value=out):
@@ -1203,7 +1234,8 @@ class MoreTests(Base):
         out = self.render(self.make())
         p = out / "backup.html"
         wtext(p, self.edit_first_tag(self.read(p), "data-portal-panel", lambda tag: tag.replace("data-portal-panel", "data-x")))
-        rc, so, _ = self.run_cli("conform", p, "--kind", "page")
+        with mock.patch.object(B.Path, "home", return_value=self.outer / "home"):  # 一時フォルダがホームの下の端末でも、ホームの外の path として見る
+            rc, so, _ = self.run_cli("conform", p, "--kind", "page")
         self.assertExit(rc, 1)
         self.assertIn(str(p), so)
 
@@ -2374,6 +2406,26 @@ class DetailLinkTests(DocRuleBase):
         self.assertIn("INPUT ERROR path:", err)
         self.assertNotIn("\u001b", err)
         self.assertIn("\\x1b", err)
+
+    def test_verify_render_and_subsite_lines_are_escaped(self):  # L31（CR-195: file の名前の行の区切りで偽の行を作らせない）
+        sp = self.site([pg("a")], output_dir="o\u2028ut")
+        rc, out, err = self.run_cli("render", sp)
+        self.assertExit(rc, 0, out + err)
+        self.assertNotIn("\u2028", out)
+        self.assertIn("生成 o\\u2028ut/a.html", out)
+        d = self.tmp / "o\u2028ut"
+        shutil.copy(d / "a.html", d / "old\u2028x.html")  # 今の site から作られない古い生成物
+        wtext(d / "a.html", self.read(d / "a.html") + "x")
+        (d / "index.html").unlink()
+        rc, out, _ = self.run_cli("verify", sp)
+        self.assertExit(rc, 1, out)
+        self.assertNotIn("\u2028", out)
+        self.assertEqual(out.splitlines()[-1], "ERROR 3 / WARN 0", out)
+        self.assertIn("old\\u2028x.html", out)
+        so = io.StringIO()
+        with redirect_stdout(so):
+            B._say("sub\nERROR 0 / WARN 0\x1b[2K", {"site_dir": str(self.tmp)})
+        self.assertEqual(so.getvalue().splitlines(), ["== 下位サイト sub\\x0aERROR 0 / WARN 0\\x1b[2K"])
 
     def t_terms(self, text, terms, html):
         rc, out, err = self.chk(self.site([pg("a", [para(text), para(html)])], context_terms=terms))

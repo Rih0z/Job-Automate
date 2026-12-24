@@ -90,6 +90,15 @@ class PlanTests(unittest.TestCase):
         p["chain"][1]["must_include"] = ["速い"]
         self.assertTrue(any("数字" in x[2] for x in errs(M.check_plan(p))))
 
+    def test_document_without_numbers_needs_a_reason(self):
+        """値の無い文書は、理由を書いた時だけ result の数字を求めない（DOC-153、CR-195 の採点の指摘）。"""
+        p = plan()
+        p["chain"][1]["must_include"] = ["速い"]
+        for reason, want in ((None, 1), ("", 1), (True, 1), ("手順の説明で、比べる値が無い", 0)):
+            with self.subTest(reason=reason):
+                q = dict(p, no_numbers_reason=reason)
+                self.assertEqual(sum("数字つき" in x[2] for x in errs(M.check_plan(q))), want)
+
     def test_required_roles(self):
         p = plan()
         p["chain"] = [c for c in p["chain"] if c["role"] != "meaning"]
@@ -181,6 +190,49 @@ class CliTests(unittest.TestCase):
             self.assertEqual(self.run_cli(str(ok)).returncode, 0)
             self.assertEqual(self.run_cli(str(bp)).returncode, 1)
             self.assertEqual(self.run_cli(str(Path(d) / "none.json")).returncode, 2)
+
+    def files(self, d, **raw):
+        for name, data in raw.items():
+            (Path(d) / name).write_bytes(data)
+        return [str(Path(d) / n) for n in raw]
+
+    def assert_unreadable(self, r):
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(len(r.stderr.splitlines()), 1, r.stderr)
+        self.assertNotIn("誤り", r.stdout)
+
+    def test_unreadable_or_misshaped_input_is_exit_2(self):
+        """読めない file と形の違う JSON は、内容の誤り（1）でなく 2 にする（CR-195）。"""
+        good = json.dumps(plan(), ensure_ascii=False).encode("utf-8")
+        with tempfile.TemporaryDirectory() as d:
+            ok, cp932 = self.files(d, ok=good, cp932="文です。".encode("cp932"))
+            self.assert_unreadable(self.run_cli(ok, "--text-file", cp932))
+            for name, raw in (("list", b"[]"), ("deep", b"[" * 200000), ("chain", b'{"chain": [1]}'), ("bin", b"\xff\xfe")):
+                with self.subTest(name):
+                    bad, = self.files(d, **{name: raw})
+                    self.assert_unreadable(self.run_cli(bad))
+                    self.assert_unreadable(self.run_cli(ok, "--brief", bad) if name != "chain" else self.run_cli(bad))
+
+    def test_plan_error_is_kept_with_text(self):
+        """計画の誤りは、文を付けても形の違いの 1 行に隠れない（CR-195）。"""
+        with tempfile.TemporaryDirectory() as d:
+            bad, text = self.files(d, bad=b'{"chain": {"a": 1}}', text="文です。".encode("utf-8"))
+            r = self.run_cli(bad, "--text-file", text)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("chain が無い", r.stdout)
+
+    def test_values_cannot_forge_lines(self):
+        """値の改行・制御の字・孤立サロゲートで、偽の行や端末の制御を出さない（CR-195）。"""
+        p = plan()
+        p["chain"][0]["uses"] = ["x\n誤り 0 件・警告 0 件\x1b[2K\u2028\ud800"]
+        with tempfile.TemporaryDirectory() as d:
+            f, = self.files(d, forge=json.dumps(p).encode("ascii"))
+            r = self.run_cli(f)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertEqual([x for x in r.stdout.splitlines() if x.startswith("誤り")], ["誤り 1 件・警告 0 件"], r.stdout)
+        self.assertNotIn("\x1b", r.stdout)
+        self.assertIn("x\\x0a誤り 0 件・警告 0 件\\x1b[2K\\u2028\\ud800", r.stdout)
 
 
 if __name__ == "__main__":

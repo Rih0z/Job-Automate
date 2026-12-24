@@ -352,7 +352,12 @@ def _initiative_line(spec, it):
     return spec["bullet_prefix"] + spec["initiative_line"].format(name=it["name"].strip(), phrase=phrase, note=note)
 
 
+NO_FACTS = (["なし"], ["記録なし（要記入）"])  # 事実が無い章の書き方。取り組みの章でも、この 1 件だけは文字列で受ける
+
+
 def _check_initiatives(errs, spec, sid, items):
+    if items in NO_FACTS:
+        return
     if not isinstance(items, list) or not items:
         errs.append("%s: 1 件以上の配列にする（無い時は「なし」と書く）" % sid)
         return
@@ -472,7 +477,10 @@ def render(report, spec):
         else:
             out.append(spec["heading_prefix"] + sec["heading"].format(stages=stages))
             if sec["kind"] == "initiatives":
-                out.extend(_initiative_line(spec, it) for it in data)
+                if data in NO_FACTS:
+                    _render_items(out, spec, data)
+                else:
+                    out.extend(_initiative_line(spec, it) for it in data)
             else:
                 _render_items(out, spec, data)
         out.append("")

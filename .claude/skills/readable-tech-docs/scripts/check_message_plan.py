@@ -8,7 +8,7 @@
   1. 形: schema・purpose（何の記事か・読み手の判断・持ち帰る 1 文）・chain の各段（role・subject・predicate_stem・claim）
   2. 逆算の筋: 全ての段の serves をたどると、必ず purpose.takeaway に着く（行き先の無い段・循環は誤り）
   3. 役割の順: role_order の順に並ぶ。result と meaning の段が必須
-  4. 結果の段は数字を持つ（must_include に数字を含む語が 1 つ以上）
+  4. 結果の段は数字を持つ（must_include に数字を含む語が 1 つ以上。値の無い文書は、計画の no_numbers_reason に理由を書けば求めない）
   5. --brief があれば、doc-brief の key_points を全て、いずれかの段の covers か out_of_summary に置いてある
   5b. 前提の順: 段の uses に書いた語は、同じ段か前の段の defines か、plan の reader_knows に無いと誤り（説明より先に使わない）
 文との突き合わせ（--text-file あり。1 行 = 1 段落、句点で文に分ける）:
@@ -18,7 +18,7 @@
   9. gloss_where が inline の用語は、説明 (gloss) が文として本文にあり、用語の直後に丸括弧を付けない
   10. 計画に無い数字が文に入っていたら警告（詰め込みの検出）
 出力: `<ERROR|WARN> <段の id または all>: <内容>`、最後に `誤り <n> 件・警告 <m> 件`。
-終了コード: 0 = 誤りなし / 1 = 誤りあり / 2 = 引数・file・JSON の誤り。
+終了コード: 0 = 誤りなし / 1 = 誤りあり / 2 = 引数・file・JSON の誤り（読めない・形が違う）。
 file を書かず、ネットワーク・外部コマンドを使わない。標準ライブラリだけ（Python 3.8 以上）。
 """
 from __future__ import annotations
@@ -27,6 +27,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # lead = 要約の冒頭で本質 (最も驚いたこと・前回から何が変わったか) を先に言い切る段。使うなら最初に置く
@@ -43,10 +44,16 @@ class _Usage(Exception):
     pass
 
 
+def _line(s):
+    """出力の 1 行。値の改行・制御の字・行の区切り・孤立サロゲートを \\x0a や \\u2028 の形にする（偽の行や端末の制御を出さない）。"""
+    return "".join(c if unicodedata.category(c) not in ("Cc", "Cf", "Zl", "Zp", "Cs")
+                   else ("\\x%02x" if ord(c) < 0x100 else "\\u%04x" if ord(c) < 0x10000 else "\\U%08x") % ord(c) for c in s)
+
+
 def _load(path, what):
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, RecursionError) as e:
         raise _Usage("%s を読めない: %s (%s)" % (what, path, e))
 
 
@@ -101,10 +108,10 @@ def check_plan(plan, brief=None):
                 err(cid, "%s が空（主語と述語を先に決める）" % k)
         if len(_s(c.get("claim"))) > 120:
             err(cid, "claim が 120 字を超える（1 段 = 1 主張）")
-        if role == "result":
+        if role == "result" and not _s(plan.get("no_numbers_reason")).strip():
             mi = c.get("must_include") or []
             if not any(NUM.search(_s(x)) for x in mi):
-                err(cid, "result の段に数字つきの must_include が無い")
+                err(cid, "result の段に数字つきの must_include が無い（値の無い文書なら、計画に no_numbers_reason を書く）")
     known = {_s(x) for x in (plan.get("reader_knows") or [])}
     for c in chain:  # 前提の順: 説明より先に語を使わない
         known.update(_s(x) for x in (c.get("defines") or []))
@@ -225,16 +232,20 @@ def main(argv=None):
         brief = _load(a.brief, "doc-brief") if a.brief else None
         text = Path(a.text_file).read_text(encoding="utf-8") if a.text_file else None
     except _Usage as e:
-        print(str(e), file=sys.stderr)
+        print(_line(str(e)), file=sys.stderr)
         return 2
-    except OSError as e:
-        print("文の file を読めない: %s" % e, file=sys.stderr)
+    except (OSError, ValueError) as e:
+        print(_line("文の file を読めない（UTF-8 で書く）: %s" % e), file=sys.stderr)
         return 2
-    res = check_plan(plan, brief)
-    if text is not None:
-        res += check_text(plan, text)
+    try:
+        res = check_plan(plan, brief)
+        if text is not None and isinstance(plan.get("chain"), list):
+            res += check_text(plan, text)
+    except (AttributeError, TypeError, ValueError) as e:
+        print(_line("計画か doc-brief の形が違う（templates/ の雛形と見比べる）: %s: %s" % (type(e).__name__, e)), file=sys.stderr)
+        return 2
     for lv, i, m in res:
-        print("%s %s: %s" % (lv, i, m))
+        print(_line("%s %s: %s" % (lv, i, m)))
     ne = sum(1 for r in res if r[0] == "ERROR")
     print("誤り %d 件・警告 %d 件" % (ne, len(res) - ne))
     return 1 if ne else 0

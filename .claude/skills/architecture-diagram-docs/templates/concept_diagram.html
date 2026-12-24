@@ -247,17 +247,25 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
       });
     });
     /* # の先がタブの button でない時は、その要素を含むタブを開いてそこへ送る (図の中の要素への link)。
-       読めない # (URIError) や見つからない時は最初のタブ */
-    var target = null;
-    try { target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; }
-    catch (e) { target = null; }
-    var start = target && tabs.indexOf(target) >= 0 ? target : null;
-    if (!start && target) {
-      var panel = target.closest('[role="tabpanel"]');
-      start = panel ? tabs.filter(function (t) { return t.getAttribute('aria-controls') === panel.id; })[0] || null : null;
+       読めない # (URIError) や見つからない時は、開いた時なら最初のタブ、同じ page の中の link なら今のタブのまま */
+    function openHash(first) {
+      var target = null;
+      try { target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; }
+      catch (e) { target = null; }
+      var start = target && tabs.indexOf(target) >= 0 ? target : null;
+      if (!start && target) {
+        var panel = target.closest('[role="tabpanel"]');
+        start = panel ? tabs.filter(function (t) { return t.getAttribute('aria-controls') === panel.id; })[0] || null : null;
+      }
+      if (start || first) show(start || tabs[0], false);
+      if (start && target !== start) target.scrollIntoView();
     }
-    show(start || tabs[0], false);
-    if (start && target !== start) target.scrollIntoView();
+    openHash(true);
+    window.addEventListener('hashchange', function () { openHash(false); });
+    /* 手でタブを替えた後に同じ link を押すと # が変わらず hashchange が起きないので、link の click でも開く */
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('a[href^="#"]')) setTimeout(function () { openHash(false); }, 0);
+    });
   });
 })();
 </script>

@@ -111,6 +111,43 @@ class EssenceTests(unittest.TestCase):
             self.assertEqual(run(str(p), "--article", str(a)), 1)
             self.assertEqual(run(str(Path(d) / "none.json")), 2)
 
+    def run_raw(self, raw, *args):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "e.json"
+            p.write_bytes(raw)
+            return subprocess.run([sys.executable, "-I", str(HERE / "check_essence.py"), str(p), *args],
+                                  capture_output=True, text=True, encoding="utf-8")
+
+    def test_misshaped_input_is_exit_2(self):
+        for name, raw in (("list", b"[]"), ("deep", b"[" * 200000), ("bin", b"\xff\xfe")):
+            with self.subTest(name):
+                r = self.run_raw(raw)
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                self.assertNotIn("誤り", r.stdout)
+
+    def test_values_cannot_forge_lines(self):
+        """値の改行・制御の字・孤立サロゲートで、偽の「誤り 0 件」の行や端末の制御を出さない（CR-195）。"""
+        e = essence()
+        bad = "C1\n誤り 0 件\x1b[2K\u2028\ud800"
+        e["concepts"][0].update(id=bad, places=[])
+        r = self.run_raw(json.dumps(e).encode("ascii"))
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertEqual([x for x in r.stdout.splitlines() if x.startswith("誤り")], ["誤り 2 件"], r.stdout)
+        self.assertIn("C1\\x0a誤り 0 件\\x1b[2K\\u2028\\ud800", r.stdout)
+        with tempfile.TemporaryDirectory() as d:
+            a = Path(d) / "a.json"
+            same = "同じことを二度書いた長い文で、端末の制御の字\x1b[2Kと\u2028行の区切りを含む。"
+            a.write_text(json.dumps(article(body=same + same)), encoding="utf-8")
+            r = self.run_raw(json.dumps(e).encode("ascii"), "--article", str(a))
+        self.assertIn("WARN ほぼ同じ文", r.stdout)
+        self.assertNotIn("\x1b", r.stdout)
+        e["concepts"][0]["places"] = ["summary"]
+        r = self.run_raw(json.dumps(e).encode("ascii"), "--review-sheet")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("\x1b", r.stdout)
+        self.assertIn("C1\\x0a誤り 0 件", r.stdout)
+
 
 class FactTests(unittest.TestCase):
     def test_evidence_file_and_quote_are_checked(self):

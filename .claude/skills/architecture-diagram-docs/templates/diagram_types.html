@@ -135,7 +135,7 @@ svg .dot { fill: var(--fg); }                                                   
   <g data-edge="1" data-from="ext-in" data-to="p1" data-label="(例) 注文"><path class="e" d="M170 62 H256"/><text class="ts" x="180" y="54">(例) 注文</text></g>
   <g data-edge="1" data-from="p1" data-to="store" data-label="(例) 注文の記録"><path class="e" d="M345 88 V150 H516"/><text class="ts" x="355" y="140">(例) 注文の記録</text></g>
   <g data-edge="1" data-from="store" data-to="p2" data-label="(例) 注文の記録"><path class="e" d="M645 130 V92"/><text class="ts" x="652" y="116">(例) 注文の記録</text></g>
-  <g data-edge="1" data-from="p2" data-to="ext-out" data-label="(例) 受け付けの知らせ"><path class="e" d="M730 62 H796"/><text class="ts" x="736" y="54">(例) 知らせ</text></g>
+  <g data-edge="1" data-from="p2" data-to="ext-out" data-label="(例) 知らせ"><path class="e" d="M730 62 H796"/><text class="ts" x="736" y="54">(例) 知らせ</text></g>
 </svg>
 </div>
 <p class="cap">図 2. （caption。処理に番号を付け、下の段の図では親の番号を引き継ぐ）</p>
@@ -205,17 +205,25 @@ svg .dot { fill: var(--fg); }                                                   
       });
     });
     /* # の先がタブの button でない時は、その要素を含むタブを開いてそこへ送る (図の中の要素への link)。
-       読めない # (URIError) や見つからない時は最初のタブ */
-    var target = null;
-    try { target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; }
-    catch (e) { target = null; }
-    var start = target && tabs.indexOf(target) >= 0 ? target : null;
-    if (!start && target) {
-      var panel = target.closest('[role="tabpanel"]');
-      start = panel ? tabs.filter(function (t) { return t.getAttribute('aria-controls') === panel.id; })[0] || null : null;
+       読めない # (URIError) や見つからない時は、開いた時なら最初のタブ、同じ page の中の link なら今のタブのまま */
+    function openHash(first) {
+      var target = null;
+      try { target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; }
+      catch (e) { target = null; }
+      var start = target && tabs.indexOf(target) >= 0 ? target : null;
+      if (!start && target) {
+        var panel = target.closest('[role="tabpanel"]');
+        start = panel ? tabs.filter(function (t) { return t.getAttribute('aria-controls') === panel.id; })[0] || null : null;
+      }
+      if (start || first) show(start || tabs[0], false);
+      if (start && target !== start) target.scrollIntoView();
     }
-    show(start || tabs[0], false);
-    if (start && target !== start) target.scrollIntoView();
+    openHash(true);
+    window.addEventListener('hashchange', function () { openHash(false); });
+    /* 手でタブを替えた後に同じ link を押すと # が変わらず hashchange が起きないので、link の click でも開く */
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('a[href^="#"]')) setTimeout(function () { openHash(false); }, 0);
+    });
   });
 })();
 </script>

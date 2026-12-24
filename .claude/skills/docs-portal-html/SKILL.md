@@ -1,11 +1,11 @@
 ---
 name: docs-portal-html
 description: "docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、JSON を正本に作る。初学者向けの用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器が作った HTML がこの型に合うかの検査（conform）も持つ。著者の好みの型（講演の記録の HTML から一般化し、技術文書に使う）。Use when the user asks 'docs の入口の index.html を作って', 'docs をタブと用語集の形にして', 'この docs の型に合わせて', '用語解説つきの docs を JSON から作って', 'docs の index がこの型に合うか確かめて', '文書を入口に登録して', 'docs を棚卸しして', 'docs のページの名前を変えて'. 使わない場面: 記事 1 本の HTML（article-html-from-json）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文章の文体の点検（stop-ai-slop-jp）、スライド。"
-allowed-tools: Read Write Edit Glob Grep Bash
+allowed-tools: Read Write Edit Glob Grep Bash(python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py *) Bash(python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py *)
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.8.1"
+  version: "1.8.2"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -16,7 +16,7 @@ metadata:
 
 ## 前提
 
-- Python 3.8 以上（標準ライブラリだけ）。コマンドの書き方（以下 `P` と略す）: `python -X utf8 -B {この skill のディレクトリ}/scripts/build_portal.py`
+- Python 3.8 以上（標準ライブラリだけ）。コマンドの書き方（以下 `P` と略す）: `python -X utf8 -B {この skill のディレクトリ}/scripts/build_portal.py`。repo のルートから `.claude/skills/docs-portal-html/scripts/…` の形で打つ時だけ、事前の許可が効く（ほかの置き場の時と、`git show` や file を消すコマンドは、毎回の許可で行う）
 - subagent を起動できない環境では、手順 A-5 の別エージェントによる事実確認を未完了として課題の「次の一手」に残し、起動できる環境の session が行う。済むまで `stamp` で記録せず、確定しない。
 - 置き場: site.json の隣に page.json を置き（例 `pages/*.json`）、`output_dir`（site.json の下）に `index.html` と `{page id}.html` が平らに出る。site.json に書く相対 path は全て site.json のディレクトリが基準で、生成時に output_dir からの相対に書き換わる。例外として `toc.source` と `subsites` の要素は、site.json の外（`..` を含む `/` 区切りの相対 path）の `.json` を指せる。ただし site.json と同じ git の repo（`.git` がある所）の中に限り、`.git` が見つからない・repo の外・絶対 path・network-path・scheme 付き・`\`・`?`・`#` を含む値は INPUT ERROR path。
 - 生成物を git で管理する時は、output_dir に `*.html text eol=lf` の `.gitattributes` を置く（Windows の改行の変換で verify が全部不一致になるのを防ぐ。script は repo の設定を変えない）。
@@ -88,7 +88,7 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 ## 終了コード
 
-0 成功／1 内容の不合格（check の ERROR、`--strict` の WARN、verify の不一致、conform の不合格）／2 入力と使い方の誤り（stderr は `INPUT ERROR {種類}: …`。種類は args・missing・json・size・path・overwrite・stamp・inventory）／3 想定外の例外（`INTERNAL ERROR: …`。何も書かないか、置き換え済みのファイルだけが残る）。出力の path は site.json からの相対で、絶対 path・ホームのディレクトリは伏せる（conform は site.json を持たないので、引数の path をそのまま出し、ホームだけを `~` にする）。
+0 成功／1 内容の不合格（check の ERROR、`--strict` の WARN、verify の不一致、conform の不合格）／2 入力と使い方の誤り（stderr は `INPUT ERROR {種類}: …`。種類は args・missing・json・size・path・overwrite・stamp・inventory）／3 想定外の例外（`INTERNAL ERROR: …`。何も書かないか、置き換え済みのファイルだけが残る）。出力の path は site.json からの相対で、絶対 path・ホームのディレクトリは伏せる（conform は site.json を持たないので、引数の path をそのまま出し、ホームだけを `~` にする。Windows の 8.3 の短い名前で渡したホームの下の path も `~` にする）。
 
 ## 試験
 

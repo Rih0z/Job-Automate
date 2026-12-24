@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python -X utf8 -B *render_report.py *) 
 argument-hint: "[期間 YYYY-MM-DD〜YYYY-MM-DD（省略時は直近 1 週間）]"
 metadata:
   provenance: domain-prompt
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # 進捗報告の形式
@@ -29,13 +29,14 @@ metadata:
 1. 期間を決める。引数が無ければ直近 1 週間。事実は git の履歴、記録、会話で確かめられるものだけを使う。履歴は次の形で取る。
    `git log --since='{開始日} 00:00:00' --until='{終了日} 23:59:59' --format='%h %ad %s' --date=short`
    日付だけを渡すと git は時刻に現在時刻を補う（`--since={日}` `--until={日}` を同じ日で渡すと 0 件になる）ので、時刻まで書いて終了日を丸ごと含める。終了日の指定が無ければ `--until` は付けない。
-2. `criteria/report-format.json` の `writing_rules` に従って、データを書く。形は `examples/report.example.json`（schema `progress-report/v1`）。作業用の置き場は `.tmp/reports/`（commit しない）。
+2. `criteria/report-format.json` の `writing_rules` に従って、データを書く。形は `examples/report.example.json`（schema `progress-report/v1`）。作業用の置き場は `.tmp/reports/`（commit しない）。手順 3 で `--spec` を付ける時は、この手順と手順 4 の criteria を、同梱の物でなくその file に読み替える（書き方の規則も渡せるよう、その file に `writing_rules` を書いておく。見本もその章立ての物を使う）。
    - 取り組みごとに `stage` と `progress` を、criteria の `stages` と `progress_phrases` にある語から選ぶ。補足は `note`（ほかのキーは誤りになる）。
    - 調べた不具合・解決した問題は、原因と直し方まで「今回できるようになったこと」に書く（規則 `w-issues`）。作業中の診断結果（ログ・応答・レビュー指摘）を会話と記録から洗い出し、書き漏らさない。原因が未確定のものは課題の章にも載せる。
-   - 把握できない章（対外活動など）は推測で埋めず、「記録なし（要記入）」と書く。
+   - 把握できない章（対外活動など）は推測で埋めず、「記録なし（要記入）」と書く。取り組み別の状況に事実が無い時も、`["記録なし（要記入）"]` の 1 件だけにする（段階と進み具合を作らない）。
 3. 検証と整形: `python -X utf8 -B .claude/skills/progress-report-format/scripts/render_report.py .tmp/reports/{名前}.json`（`-X utf8` は Windows の既定の文字コードで落ちないため、`-B` は `__pycache__` を作らないため）
    - 終了コード 1: データが形式に合わない。理由が stderr に出る（stdout は空）。JSON を直して再実行する。「使えない字 U+XXXX」は、その字を消すか言い換える（ギリシャ文字 `β版` は `ベータ版`、`μs` は `µs`〈U+00B5〉、ZWJ でつないだ絵文字は 1 字の絵文字に）。「記法でリンクを作る形」「使えない URL の scheme」「URL https: の前に空白を置く」「URL https: の後に `//` を付けて書く」と「出力の {n} 行目」は、下の「止める書き方」の節で直す。誤りの文に出す鍵などの、通す字の表の外の字（制御の字・改行を含む）は `U+XXXX` の表記で出る。
    - 終了コード 2: 読み書きか criteria の誤り。stderr の行の頭で見分け、直して再実行する。
+     - 「usage: 」: 引数の誤り（データの path が無い、知らないオプション）。次の行に理由が出る。
      - 「読み込めない: 」: path の誤り、UTF-8 の JSON として読めない、5 MB を超える、入れ子が深すぎる。
      - 「書き込めない: 」: `-o` の出力先に書けない（dir が無いなど）。
      - 「criteria の誤り: {欄}（{理由}）」: 含む章の種類に要る欄が無い、欄の型が違う、章の id が重なる、使えない置き場所の印（`{totl}` など。使える印は理由に出る）、知らない kind、max_line_chars が正の整数でない。「文字（{経路} の U+XXXX）」は通す字の表の外の字、「記法（{経路}）」は止める書き方。
@@ -78,6 +79,7 @@ metadata:
 
 ## 更新履歴
 
+- 2.4.1: `--spec` を使う時に手順 2 と 4 の criteria を読み替えることと、終了コード 2 のうち引数の誤り（`usage: `）の見分けを書いた。取り組みの章でも、事実が無い時の「なし」「記録なし（要記入）」の 1 件を受ける（それまでは誤りになり、段階を作らないと通らなかった）（CR-195）。
 - 2.4.0: criteria の欄の型・章の id の重なり・置き場所の印の誤りを、traceback でなく欄の名前と理由つきの終了コード 2 で返す。読む file の上限（5 MB）、`-o` の書き込みの誤り（終了コード 2）、想定外の例外（終了コード 3）を足した。取り組みの progress が文字列でない時はデータの誤りにする。取り組みの未定義のキー（`note` を `notes` と書いた時など）も誤りにする。
 - 2.3.0: 写し先の repo の 2.2.0 にしか無かった変更のうち汎用の物を取り込んだ（criteria で決める整形の欄〈data_schema・max_line_chars・detail_prefix・kind requests・{start_md}・{end_md}〉、required を書かない章が無い時に出さない、criteria の欄の欠けを終了コード 2 に、通す字の閉じた表の外の字〈制御文字・書式の文字・結合文字・ギリシャ文字やキリル文字など〉をデータと criteria で止める〈取り込みに伴って足した正本の直し。ZWJ でつないだ絵文字と異体字セレクタも止まる〉、整形結果を text のコードブロックで出す、w-plain と w-unfinished の言い回し、置き場所の印を `{…}` に）。記法でリンクや HTML を作る形と、http・https・mailto 以外の URL の scheme を、データ・criteria・整形した行で止める（取り込みに伴って足した正本の直し）。正本の見本の出力は変えない。版の番号は写し先の 2.x と揃えるため 2 に上げた。日付の md に保存する script と写し先の章立ては写し先の運用の決まりなので取り込まない。
 - 1.3.0: 書き方の決まり（criteria の writing_rules）に w-link-html（報告から詳しく見る資料を指す時は HTML を指す）を足した。

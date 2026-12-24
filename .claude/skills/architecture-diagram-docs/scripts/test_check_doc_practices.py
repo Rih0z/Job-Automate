@@ -436,6 +436,45 @@ class FetchAndCliTest(TmpCase):
                 C.fetch(minimal(), self.tmp / "out", opener=opener_from({"https://example.com/a": BODY_A}))
         self.assertFalse((self.tmp / "out" / "src-a.html").exists())
 
+    def test_cli_fetch_write_failure_is_one_line(self):
+        """保存に失敗したら、絶対 path の無い 1 行と終了コード 2 にし、一時 file を残さない（CR-195）。"""
+        p, out_dir = self.write(minimal()), self.tmp / "out"
+        op = opener_from({"https://example.com/a": BODY_A})
+        with mock.patch.object(Path, "replace", side_effect=PermissionError(13, "denied", str(out_dir / "x"))):
+            code, out, err = run_main(["fetch", str(p), "--out", str(out_dir)], opener=op)
+        self.assertEqual((code, out), (2, ""), err)
+        self.assertEqual(err.splitlines(), ["src-a: save: denied"])
+        self.assertEqual(list(out_dir.iterdir()), [])
+        two = self.write(self.two_sources(), "two.json")  # 前の出典の取得の失敗も消さずに出す
+        op_b = lambda req, timeout=None: broken_opener(req) if req.full_url.endswith("/a") else Resp(BODY_B)
+        with mock.patch.object(Path, "replace", side_effect=PermissionError(13, "denied", "x")):
+            code, out, err = run_main(["fetch", str(two), "--out", str(out_dir)], opener=op_b)
+        self.assertEqual((code, err.splitlines()), (2, ["src-a: fetch: network down", "src-b: save: denied"]))
+        self.assertEqual(run_main(["fetch", str(self.write([1], "list.json")), "--out", str(out_dir)], opener=op)[0], 1)
+        (out_dir / "src-a.html").mkdir()  # 既にある本文を読めない時も、どの出典かを出す
+        code, out, err = run_main(["fetch", str(p), "--out", str(out_dir)], opener=op)
+        self.assertEqual((code, len(err.splitlines()), err.startswith("src-a: save: ")), (2, 1, True), err)
+        blocked = self.tmp / "file"
+        blocked.write_text("x", encoding="utf-8")
+        code, out, err = run_main(["fetch", str(p), "--out", str(blocked)], opener=op)
+        self.assertEqual((code, len(err.splitlines())), (2, 1), err)
+        self.assertNotIn(str(self.tmp), err)
+
+    def test_fetch_part_name_is_per_process(self):
+        """同時に動く別の process と、書きかけの file がぶつからない（CR-195）。"""
+        names = []
+        real = Path.write_bytes
+
+        def spy(path, body):
+            names.append(path.name)
+            return real(path, body)
+
+        with mock.patch.object(Path, "write_bytes", spy):
+            for pid in (101, 202):
+                with mock.patch("os.getpid", return_value=pid):
+                    C.fetch(minimal(), self.tmp / str(pid), opener=opener_from({"https://example.com/a": BODY_A}))
+        self.assertEqual(len(set(names)), 2, names)
+
     def test_placeholder_sha_is_rejected(self):
         """出典を足す時の仮の sha256（0 を 64 個）は、本文が無い環境の検査でも誤りにする（CR-114）。"""
         d = minimal()

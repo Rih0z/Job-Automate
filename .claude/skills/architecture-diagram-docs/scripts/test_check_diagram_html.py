@@ -1848,6 +1848,31 @@ class TemplateTabHashTest(unittest.TestCase):
                 self.assertGreater(box[0], 0)
                 self.assertTrue(0 <= box[1] and box[2] <= box[3] + 1, box)
 
+    def test_hash_change_in_the_same_page_opens_the_tab(self):
+        """同じ page の中の link で # が変わった時も、行き先を含むタブを開く。行き先が無い時は今のタブのまま（CR-195）。"""
+        page, tmp = self.open_browser()
+        for src in self.TEMPLATES:
+            p, tabs = self.page_copy(src, tmp)
+            page.goto("about:blank")
+            page.goto(p.as_uri())
+            for frag, want in (("#inner", 1), ("#" + tabs[0], 0), ("#" + quote("図の先"), 1), ("#none", 1), ("#outside", 1), ("#%E0%A4%A", 1)):
+                with self.subTest(template=src.name, frag=frag):
+                    page.evaluate("""f => new Promise(done => {
+                        addEventListener('hashchange', () => setTimeout(done, 0), {once: true}); location.hash = f; })""", frag)
+                    got = page.eval_on_selector_all('[role="tab"][aria-selected="true"]', "a => a.map(t => t.id)")
+                    shown = page.eval_on_selector_all('[role="tabpanel"]:not([hidden])', "a => a.map(t => t.getAttribute('aria-labelledby'))")
+                    self.assertEqual((got, shown), ([tabs[want]], [tabs[want]]))
+                    if frag == "#inner":
+                        top = page.evaluate("document.getElementById('inner').getBoundingClientRect().top")
+                        self.assertTrue(0 <= top <= page.evaluate("innerHeight"), top)
+            with self.subTest(template=src.name, case="同じ link をもう一度押す"):  # # が変わらず hashchange が起きない
+                page.evaluate("""() => { const a = document.createElement('a'); a.href = '#inner'; a.id = 'again'; a.textContent = 'x';
+                    document.body.prepend(a); }""")
+                for _ in range(2):
+                    page.click("#again")
+                    page.wait_for_function("t => document.getElementById(t).getAttribute('aria-selected') === 'true'", arg=tabs[1], timeout=5000)
+                    page.click("#" + tabs[0])
+
 
 if __name__ == "__main__":
     unittest.main()

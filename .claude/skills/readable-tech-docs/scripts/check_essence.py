@@ -33,6 +33,12 @@ SCHEMA = "article-essence/v1"
 PROSE_TYPES = ("p", "list", "insight")
 
 
+def _line(s):
+    """出力の 1 行。値の改行・制御の字・行の区切り・孤立サロゲートを \\x0a や \\u2028 の形にする（偽の行や端末の制御を出さない）。"""
+    return "".join(c if unicodedata.category(c) not in ("Cc", "Cf", "Zl", "Zp", "Cs")
+                   else ("\\x%02x" if ord(c) < 0x100 else "\\u%04x" if ord(c) < 0x10000 else "\\U%08x") % ord(c) for c in s)
+
+
 def _squash(s):
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(s)))
 
@@ -281,7 +287,7 @@ def review_sheet(essence):
         where = [e.get("file", "") + "「" + e.get("contains", "") + "」" for e in f.get("evidence") or []]
         where += [x for x in (f.get("url"), f.get("method")) if x]
         lines.append("- %s [%s] %s（根拠: %s）" % (f.get("id"), f.get("basis"), f.get("claim"), " / ".join(where) or "筆者の指示"))
-    return "\n".join(lines) + "\n"
+    return "\n".join(map(_line, lines)) + "\n"
 
 
 def _load(path):
@@ -306,12 +312,12 @@ def main(argv=None):
         article = _load(a.article) if a.article else None
         errors = check(essence, article, _load(a.ledger) if a.ledger else None, Path(a.essence).resolve().parent)
         for w in near_duplicates(article) if article else []:
-            print("WARN %s" % w)
-    except (OSError, ValueError, AttributeError, TypeError) as e:
+            print(_line("WARN %s" % w))
+    except (OSError, ValueError, AttributeError, TypeError, RecursionError) as e:
         print("読めない: %s" % e.__class__.__name__, file=sys.stderr)
         return 2
     for e in errors:
-        print("ERROR %s" % e)
+        print(_line("ERROR %s" % e))
     print("誤り %d 件" % len(errors))
     return 1 if errors else 0
 

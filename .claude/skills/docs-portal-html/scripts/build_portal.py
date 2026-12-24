@@ -2030,7 +2030,7 @@ def _say(label, st):
     """出力の path を伏せる基準をその site に合わせ、下位サイトなら見出しの行を出す。"""
     _set_sanitize(st["site_dir"])
     if label is not None:
-        print(f"== 下位サイト {label}")
+        print(sanitize(f"== 下位サイト {label}"))
 
 
 def cmd_check(a):
@@ -2091,7 +2091,7 @@ def cmd_render(a):
         rep, out_dir = st["rep"], st["out_dir"]
         rel_out = os.path.relpath(out_dir, st["site_dir"]).replace(os.sep, "/")
         for name, _ in st["outputs"]:
-            print(f"生成 {rel_out}/{name}")
+            print(sanitize(f"生成 {rel_out}/{name}"))
         for n in _stale(out_dir, names):
             rep.warn(f"{rel_out}/{n}", "DP-31", f"今の site から作られない古い生成物（消すのは人）: {n}")
         for line in rep.warns:
@@ -2121,7 +2121,7 @@ def cmd_verify(a):
         for n in _stale(out_dir, [n for n, _ in st["outputs"]]):
             bad.append(f"ERROR {rel_out}/{n}: DP-31 今の site から作られない古い生成物")
         for line in bad:
-            print(line)
+            print(sanitize(line))
         print(f"ERROR {len(bad)} / WARN 0")
         rc = max(rc, 1 if bad else 0)
     return rc
@@ -2168,6 +2168,10 @@ def cmd_conform(a):
     _set_sanitize()
     total = 0
     for path in a.html:
+        if os.name == "nt" and os.path.isabs(path) and re.search(r"~\d", path):  # 8.3 の短い名前のままだと、ホームを ~ に伏せられない
+            full = str(Path(path).resolve())
+            full = full if "\\" in path else full.replace("\\", "/")
+            path = full if sanitize(full).startswith("~") else path
         p = Path(path)
         if not p.is_file():
             raise InputError("missing", f"{path} が無い")

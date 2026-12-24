@@ -13,13 +13,14 @@ fetch: JSON の各出典の url を取り直し、D に無い本文だけを D/<
        既にある本文は上書きせず、違う時は "WARN: <source id>: ..." で知らせる。取り直しの手順は SKILL.md の「観点 JSON を直す時」。
 
 出力: 誤りは stderr に 1 件 1 行 "<位置>: <キー>: <内容>"。警告と案内は stdout に "WARN: ..."。
-終了コード: 0 = 合格（警告は合否に影響しない）/ 1 = 誤りあり / 2 = 引数・ファイル・JSON の読み込みの誤り。
+終了コード: 0 = 合格（警告は合否に影響しない）/ 1 = 誤りあり / 2 = 引数・ファイル・JSON の読み込みの誤りと、fetch の保存の失敗（途中で止まる）。
 標準ライブラリだけを使う。
 """
 import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -266,14 +267,15 @@ def load_bodies(directory, ids):
     return bodies
 
 
-def fetch(data, out_dir, opener=None):
-    """各出典を取って out_dir に保存し、誤りの list を返す。既にある本文は上書きせず、違えば stdout に WARN を出す。"""
+def fetch(data, out_dir, opener=None, errors=None):
+    """各出典を取って out_dir に保存し、誤りの list（errors を渡せばその list）を返す。保存に失敗したら OSError で止まる。既にある本文は上書きせず、違えば stdout に WARN を出す。"""
     opener = opener or urllib.request.urlopen
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    errors = []
+    errors = [] if errors is None else errors
     if not isinstance(data, dict):
-        return ["top: schema: invalid (JSON の object でない)"]
+        errors.append("top: schema: invalid (JSON の object でない)")
+        return errors
     for s in data.get("sources") or []:
         if not isinstance(s, dict):
             continue
@@ -295,13 +297,20 @@ def fetch(data, out_dir, opener=None):
             errors.append("%s: fetch: %s" % (sid, e))
             continue
         path = out_dir / ("%s.html" % sid)
-        if not path.exists():
-            # 途中で落ちて欠けた本文が残ると、次の fetch が上書きせずに守ってしまうので、書き終えてから名前を付ける。
-            part = out_dir / ("%s.part" % sid)
-            part.write_bytes(body)
-            part.replace(path)
-        elif path.read_bytes() != body:
-            print("WARN: %s: 今の本文が %s と違う（上書きしていない）" % (sid, path.name))
+        # 途中で落ちて欠けた本文が残ると、次の fetch が上書きせずに守ってしまうので、書き終えてから名前を付ける。
+        # 同時に動く別の fetch とぶつからないよう、書きかけの名前に process の番号を入れる。
+        part = out_dir / ("%s.%d.part" % (sid, os.getpid()))
+        try:
+            if not path.exists():
+                part.write_bytes(body)
+                part.replace(path)
+            elif path.read_bytes() != body:
+                print("WARN: %s: 今の本文が %s と違う（上書きしていない）" % (sid, path.name))
+        except OSError as e:
+            errors.append("%s: save: %s" % (sid, e.strerror or type(e).__name__))  # 例外の文には絶対 path が入る
+            raise
+        finally:
+            part.unlink(missing_ok=True)
     return errors
 
 
@@ -344,10 +353,16 @@ def main(argv=None, opener=None):
         sys.stderr.write("top: file: %s\n" % e)
         return 2
     if args.cmd == "fetch":
-        errs = fetch(data, args.out, opener=opener)
+        errs, stopped = [], False
+        try:
+            fetch(data, args.out, opener=opener, errors=errs)
+        except OSError as e:
+            stopped = True
+            if not any(": save: " in x for x in errs):  # --out のディレクトリを作れない
+                errs.append("top: save: %s" % (e.strerror or type(e).__name__))
         for e in errs:
             sys.stderr.write(e + "\n")
-        return 1 if errs else 0
+        return 2 if stopped else 1 if errs else 0
     bodies = None
     if args.sources_dir:
         srcs = data.get("sources") if isinstance(data, dict) and isinstance(data.get("sources"), list) else []

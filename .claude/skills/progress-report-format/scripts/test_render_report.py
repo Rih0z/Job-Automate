@@ -325,6 +325,20 @@ class Spec23(unittest.TestCase):
         out = self.m.render(r, req_spec())
         self.assertIn("■ 依頼（全 0 件：完了 0／対応中 0）\n\n◇ 対応中\n・なし\n\n◇ 完了\n・なし\n", out)
 
+    def test_initiatives_without_facts(self):
+        for text in ("なし", "記録なし（要記入）"):
+            with self.subTest(text=text):
+                r = load(EXAMPLE)
+                r["sections"]["initiatives"] = [text]
+                self.assertEqual(self.errs(r, self.spec), [])
+                self.assertIn("\n%s%s\n" % (self.spec["bullet_prefix"], text), self.m.render(r, self.spec))
+        one = {"name": "A", "stage": "設計", "progress": "途中"}
+        for bad in (["設計は途中"], ["なし", one], [one, "記録なし（要記入）"], ["なし", "なし"]):
+            with self.subTest(bad=bad):
+                r = load(EXAMPLE)
+                r["sections"]["initiatives"] = bad
+                self.assertTrue(self.has(self.errs(r, self.spec), "initiatives[", "オブジェクトにする"))
+
     def test_R19_no_initiatives_needs_no_stages(self):
         self.assertEqual(self.m.check_spec(req_spec()), [])
         self.assertEqual(self.errs(req_report(), req_spec()), [])
