@@ -1,7 +1,7 @@
 # 公式ソース更新をどのレビュー経路でも同じように扱う
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 11）
+長期計画: `docs/pages/roadmap.json`（完了。順位なし）
 関連: issue/anthropic-01.md（先行課題）、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-34、.claude/skills/_shared/compliance-status.json#CR-45（本文と長期計画の関係の列）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 利用者の要望
@@ -23,11 +23,15 @@
 
 この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。
 
-## 進み具合と次の一手（2026-12-24）
+## 進み具合（2026-12-25 完了）
 
-段 A（公式資料の取得日・期限・取れない時の判定を、レビューの入口で共通の命令に揃える）を `0522d5d` で公開した。実装の審査 96 点、採点は agent-harness-bootstrap 93 点・harness-compliance-audit 91 点。
+段 A（公式資料の取得日・期限・取れない時の判定を、レビューの入口で共通の命令に揃える）を `0522d5d` で、段 B（採点の記録を保存する側と確かめる側の期限の判定も、同じ判定に寄せる）を `54d4c34` で公開した。どちらも GitHub の点検は成功した。
 
-残りは段 B: 採点の記録を確かめる側（`sot_status`）の期限の判定も、同じ命令に寄せる。続きの状態は `.tmp/work/anthropic-05/progress.md`（端末ローカル）にある。
+- 完了条件は全部満たした。Windows と Linux で、同じ試験（共通の判定 21 件、監査の日付の検査 24 件、採点の記録 15 件）が全部通った。macOS は条件から外したので確かめていない。
+- 審査は、実装が 96 点と 93 点、採点が review-skill 91 点・agent-harness-bootstrap 91 点・harness-compliance-audit 92 点。
+- 審査の全回と、skill 76 件の棚卸し（適用する変更か適用外の理由）は `.claude/review-history/compliance/2026-12-24-anthropic-05.json` にある。
+- 公式の出典を実際に取れない状態での、手順の通しの動きは確かめていない（script の試験と文の審査だけ）。
+- ほかのリポジトリへ写す時は、`_shared/scripts/anthropic_catalog.py` と `_shared/anthropic-best-practices.json` を必ず一緒に写す。片方が無いか古いと、採点の記録の保存が断られる。
 
 ## 長期計画と配下スキルへの反映
 
