@@ -1,10 +1,10 @@
 ---
 name: model-cost-optimization-routing
-description: "Audits and updates a project's CLAUDE.md, rules, Skills, and custom agent configs to enforce cost-optimal model routing (orchestrator model decides difficulty/scope/risk/cost and delegates simple work to a cheap model, complex work to a high-capability model, using the high-cost model only when necessary). Use when the user asks to 'モデル選択を最適化して', 'Claudeのコストを最適化して', 'サブエージェントの役割分担を整理して', 'コスト削減のため Sonnet と Opus の使い分けを決めて', 'orchestrator/executor/specialist の振り分けルールを作って', or wants a model-routing policy added to CLAUDE.md. 使わない場面: 個々の作業をどのモデルで実行するかをその場で決めるだけの依頼（このまま委任すればよい）、skill 単体の品質採点（review-skill）、skill 体系全体の点検（skills-audit）。プロジェクトに既にモデル振り分けの rules がある場合は、新規作成せず、その内容との差分の確認にとどめる。"
+description: "Audits and updates a project's CLAUDE.md, rules, Skills, and custom agent configs to enforce cost-optimal model routing (orchestrator model decides difficulty/scope/risk/cost and delegates simple work to a cheap model, complex work to a high-capability model, using the high-cost model only when necessary). Use when the user asks to 'モデル選択を最適化して', 'Claudeのコストを最適化して', 'サブエージェントの役割分担を整理して', 'コスト削減のため Sonnet と Opus の使い分けを決めて', 'orchestrator/executor/specialist の振り分けルールを作って', or wants a model-routing policy added to CLAUDE.md. 使わない場面: 個々の作業をどのモデルで実行するかをその場で決めるだけの依頼（このまま委任すればよい）、skill 単体の品質採点（review-skill）、skill 体系全体の点検（skills-audit）。プロジェクトに既にモデル振り分けの rules がある場合は、新規作成せず、その内容との差分を示し、更新を明示された時だけ直す。"
 metadata:
   provenance: domain-prompt
-  version: "1.4"
-  updated: "2026-12-22"
+  version: "1.5"
+  updated: "2026-12-25"
 ---
 
 # モデル選択・委任コスト最適化
@@ -29,8 +29,8 @@ metadata:
 
 1. **確認**（第2節）: 対象ファイルを Read / Glob で確認し、既存のモデル振り分けルールの有無を記録する。
 2. **更新の範囲を決める**: ユーザーが「更新して」と明示した、または CLAUDE.md を編集してよいと指示した場合は、実際に更新する。「案を出して」「確認して」の場合、または指示が曖昧な場合は、更新案（差分）を示すだけで、ファイルは変更しない。迷ったら更新案にとどめる。
-3. **反映と更新**（第3〜8節）: CLAUDE.md、カスタムエージェント、Skills の順に、方針と矛盾する箇所を直す。CLAUDE.md、skills、agents の変更は、第4節の「司令塔が担当するタスク」に当たるため、**変更の実施と採否は司令塔が自分で行う**。低コスト・高コストに委任してよいのは、現状の調査、整合の確認、修正案の作成までで、ファイルへの反映は司令塔が行う（本 skill の唯一の規則。下の閾値表と判定例、第5・6節も同じ）。
-4. **検証**: 下の「完了の判定」を満たすか確認する。満たさない項目が残るときは、完了と報告せず、未達の項目を列挙する。
+3. **反映と更新**（第3〜8節）: 直す前に、対象ファイル・該当行・変更の内容の一覧を作り、ファイルと該当行の文が実在することを Glob と Read で確かめ、一覧が「完了の判定」の項目を漏らしていないかを照らす。確かめた後に、CLAUDE.md、カスタムエージェント、Skills の順に、方針と矛盾する箇所を直す。CLAUDE.md、skills、agents の変更は、第4節の「司令塔が担当するタスク」に当たるため、**変更の実施と採否は司令塔が自分で行う**。低コスト・高コストに委任してよいのは、現状の調査、整合の確認、修正案の作成までで、ファイルへの反映は司令塔が行う（本 skill の唯一の規則。下の閾値表と判定例、第5・6節も同じ）。
+4. **検証**: 下の「完了の判定」を満たすか確認する。満たさない項目があり、更新してよい時は、手順 3 に戻って直し、もう一度確かめる。それでも残る項目か、更新しない時の未達の項目は、完了と報告せずに列挙する。
 5. **報告**: 下の「報告形式」で報告する。
 
 ### 完了の判定
@@ -113,4 +113,5 @@ metadata:
 - 1.1: 手順・完了の判定・報告形式を追加
 - 1.2: 詳細な第1〜9節を references/routing-policy.md へ分離し、前提と方針の要点を追加
 - 1.3: 低コスト / 高コストの判定を閾値表に置き換え、報告表の記入例と使用例を追加。サブエージェントの仕組みが無い環境での読み替えを前提に追記
+- 1.5 (2026-12-25): description の最後の文を手順 2 に合わせ、既に rules がある時も更新を明示されたら直すと書いた。反映の前に変更の一覧を確かめる段と、検証で未達が出た時に直して確かめ直す戻り先を足した。
 - 1.4: `.claude/agents/` などが無い時に、了承を待たずに必要なファイルを作って報告する形にした（案だけを求められた時は案で止める）

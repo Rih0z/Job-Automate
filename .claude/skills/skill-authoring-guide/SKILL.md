@@ -3,7 +3,7 @@ name: skill-authoring-guide
 description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing, structuring, and testing SKILL.md files and Claude Code slash commands: folder structure, YAML frontmatter rules, progressive disclosure, instruction-quality patterns, and a pre-publish checklist. Use when the user asks to 'Skillを作りたい', 'SKILL.mdの書き方を教えて', 'スキル作成のベストプラクティスを確認して', 'descriptionの書き方', 'frontmatterに何を書く？', 'スキルを新規設計したい'. Not for: auditing a just-edited skill against official practices (use harness-compliance-audit), scoring a skill or command after an update (use /review-skill), or whole skill-system audits (use skills-audit); this guide is a reference to consult while writing, not an executor."
 metadata:
   provenance: official-derived
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Claude Skills 作成マニュアル
@@ -90,7 +90,7 @@ your-skill-name/
 
 - SKILL.md 以外の名前（`skill.md`, `SKILL.MD` 等）は不可
 - フォルダ内に `README.md` を含めない（ドキュメントは SKILL.md か references/ に記載）
-- Portable Agent Skills の公開条件と Claude Code の予約名を区別する。Claude Code は `anthropic-skills` 名前空間と `synced` ディレクトリを予約している。
+- Portable Agent Skills の公開条件と Claude Code の予約名を区別する。公開条件では、`name` は 64 文字以内の小文字・数字・ハイフンで、`anthropic` と `claude` を含めない（出典: [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#skill-structure)、2026-12-25 取得）。Claude Code は `anthropic-skills` 名前空間と `synced` ディレクトリを予約している。
 - YAML フロントマターに XML タグ（`<` `>`）を含めない
 
 ### 個人用にカスタマイズする場合
@@ -144,7 +144,7 @@ description: What it does. Use when user asks to [specific phrases].
 
 ### skill 本文のライフサイクル（常設の指示として書く）
 
-呼ばれた skill の本文は 1 つのメッセージとして会話に残り、以後の turn で再読込されない。「最初の 1 回だけ」を前提にした書き方ではなく、作業全体に効く**常設の指示**として書く。auto-compaction 後は各 skill の最新呼び出しが先頭から一定量だけ再添付されるので、重要な指示は本文の先頭に置く。本文中の `` !`command` `` は失敗すると skill の起動全体が中断されるので、失敗し得るコマンドは `|| true` 等で吸収する。skill のディレクトリ名に予約名（`anthropic-skills` など）を使わない。（公式原則: 項目別カタログの `skills.content-persists-standing-instructions` / `skills.dynamic-context-and-arguments` / `skills.reserved-names` / `skills.allowed-tools-is-preapproval` / `skills.context-fork-runs-in-background`）
+呼ばれた skill の本文は 1 つのメッセージとして会話に残り、以後の turn で再読込されない。「最初の 1 回だけ」を前提にした書き方ではなく、作業全体に効く**常設の指示**として書く。auto-compaction 後は各 skill の最新呼び出しが先頭から一定量だけ再添付されるので、重要な指示は本文の先頭に置く。本文に書く動的コンテキスト（感嘆符の直後に、バッククォートで囲んだコマンドを置く記法。説明の文でそのまま書くと実行されうるので、ここでは言葉で書く）は、失敗すると skill の起動全体が中断されるので、失敗し得るコマンドは `|| true` 等で吸収する。skill のディレクトリ名に予約名（`anthropic-skills` など）を使わない。（公式原則: 項目別カタログの `skills.content-persists-standing-instructions` / `skills.dynamic-context-and-arguments` / `skills.reserved-names` / `skills.allowed-tools-is-preapproval` / `skills.context-fork-runs-in-background`）
 
 ### description の書き方
 
@@ -279,7 +279,8 @@ Claude Code では custom commands は skills に統合されている。`.claud
 
 ## 更新履歴
 
-- 1.2（2026-12-24、現行）: 公式原則の鮮度を共通の命令（`anthropic_catalog.py --freshness`）で見る形にし、「前提と代替」の表にその行を足した。
+- 1.3（2026-12-25、現行）: 公開条件の `name` の決まり（使えない語を含む）を書き、「公開前チェックリスト」の呼び名をそろえた。動的コンテキストの記法を、実行される形で書いていたのを言葉に直した。
+- 1.2（2026-12-24）: 公式原則の鮮度を共通の命令（`anthropic_catalog.py --freshness`）で見る形にし、「前提と代替」の表にその行を足した。
 - 1.1（2026-12-22）: `/review-skill` の評価基準だという記述を、実際の採点基準（skill-quality.json）に合わせて直した。良い例から強調語（CRITICAL）を外し、参照先の節名のずれを直した。
 - 1.0: SKILL.md 本文（1 基本構造〜6 Claude Code での扱い、困ったとき）と references/ 3 ファイル（instruction-design.md / use-case-patterns.md / testing-and-checklist.md）で構成。回答は 4 見出し固定のテンプレートで返す。
 - 2026-10-30: 回答テンプレート・完了条件・採点目安・使用例・前提と代替の表を追加（version は据え置き）
