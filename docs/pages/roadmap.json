@@ -438,7 +438,7 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code> + <code>skill:harness-compliance-audit</code>",
-              "未着手",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-100</code>・<code>CR-72</code>・<code>CR-34</code>・issue/anthropic-09"
@@ -990,8 +990,8 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code> + <code>rules</code> + <code>skill:stop-ai-slop-jp</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "",
               "<code>CR-147</code>・<code>CR-156</code>・<code>CR-82</code>"
             ],
@@ -2706,6 +2706,54 @@
             {
               "type": "p",
               "html": "負荷の高い時に hook が時間切れで中断され、gate を評価しないまま commit・push が通る・編集の記録が落ちる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-144",
+      "label": "CR-144",
+      "sections": [
+        {
+          "id": "issue-cr-144-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "公式原則のうち監査の区分で届かない 28 件を、区分・観点・適用外のどれかに振る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-155",
+      "label": "CR-155",
+      "sections": [
+        {
+          "id": "issue-cr-155-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "日本語の基準 71 項目の中身の重なりを点検し、重なる項目をまとめるか書き分ける（採点の対応表に割り振る前に）"
             }
           ]
         }
