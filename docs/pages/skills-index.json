@@ -173,7 +173,7 @@
             ],
             [
               "<a href=\"../.claude/skills/issue-lifecycle-tracking/SKILL.md\"><code>issue-lifecycle-tracking</code></a>",
-              "（説明はまだ無い）"
+              "不具合や改善点をリポジトリの中の課題の票にし、状態ごとの置き場の間を移して追う（<code>JSON</code> の台帳も扱う）。起票の前に似た課題を探し、直した効果を実際に確かめた物だけを閉じる。優先度の見直しと、重ならない課題を複数のエージェントで並行して進める手順も持つ。<code>GitHub Issues</code> など外部の管理の道具を使う場合は対象外。"
             ],
             [
               "<a href=\"../.claude/skills/handoff-cold-read/SKILL.md\"><code>handoff-cold-read</code></a>",
@@ -210,11 +210,11 @@
             ],
             [
               "<a href=\"../.claude/skills/generic-proposal/SKILL.md\"><code>generic-proposal</code></a>",
-              "（説明はまだ無い）"
+              "業界を問わない商品やサービスの企画書を、市場の背景・競合・価値の提案・展開の計画・リスクまで含めて作る。出典で裏付けられない数値は書かず「要調査」とする。事業計画書は <code>business-proposal</code>、システム開発の企画書は <code>it-proposal</code>、できた企画書の採点は <code>review-proposal</code>。"
             ],
             [
               "<a href=\"../.claude/skills/it-proposal/SKILL.md\"><code>it-proposal</code></a>",
-              "（説明はまだ無い）"
+              "システム開発の企画書を、機能ではなく利用者が得る体験の価値を中心に作る。体験の価値を 6 つの問いで自己診断してから、続けて使われる仕組みや競合との違いまでを書き、根拠の無い数値は「仮置き（根拠なし）」と明記する。体験の価値を軸にしない企画書は <code>generic-proposal</code>、システム開発でない事業の企画は <code>business-proposal</code>。"
             ],
             [
               "<a href=\"../.claude/skills/specification/SKILL.md\"><code>specification</code></a>",
@@ -386,15 +386,15 @@
             ],
             [
               "<a href=\"../.claude/skills/it-tech-news-research/SKILL.md\"><code>it-tech-news-research</code></a>",
-              "（説明はまだ無い）"
+              "シアトル都市圏・全米・日本の情報技術のニュースを、AI・大手 5 社（Google・Apple・Meta・Amazon・Microsoft）・Microsoft の動向・基本ソフトとクラウドの 4 分類で、直近 24〜72 時間の報道から、分類と地域ごとに 2 件まで日本語の表にする。公開日を確かめられない物は載せない。それ以外の一般ニュースは <code>general-news-research</code>。"
             ],
             [
               "<a href=\"../.claude/skills/general-news-research/SKILL.md\"><code>general-news-research</code></a>",
-              "（説明はまだ無い）"
+              "シアトル都市圏・全米・日本の一般ニュースを、事件や事故などのリスク・投資と市場・政治の 3 分類で、直近 24〜72 時間の報道から、分類と地域ごとに 3 件まで日本語の表にする。情報技術のニュースは <code>it-tech-news-research</code>、投資の配分の分析は <code>investment-portfolio-analysis</code>。"
             ],
             [
               "<a href=\"../.claude/skills/investment-portfolio-analysis/SKILL.md\"><code>investment-portfolio-analysis</code></a>",
-              "（説明はまだ無い）"
+              "上場投資信託の今の配分と理想の配分を比べ、分散と見通しを評価して、6 か月の積立の計画と、理想の配分へ移る手順を出す。通貨が分かるまでは金額を出さず、配分の比率だけを分析する。個別の株の選定、税の相談、売買の指示には使わない。"
             ],
             [
               "<a href=\"../.claude/skills/seo-keyword-article-planner/SKILL.md\"><code>seo-keyword-article-planner</code></a>",
@@ -455,7 +455,7 @@
             ],
             [
               "<a href=\"../.claude/skills/ibm-carbon-design-system/SKILL.md\"><code>ibm-carbon-design-system</code></a>",
-              "（説明はまだ無い）"
+              "画面のデザインの決まり（色の役割・文字の大きさ・8 ピクセル刻みの余白・ボタンとカードの部品・障害や年齢があっても使えるかの確認表）を作り、プロジェクトに適用する。組み立て方は <code>Carbon Design System</code> にならうが、見た目・アイコン・書体・暗い配色はこの skill の独自の選択で、公式の値ではない。先にペルソナ分析が要るので、無ければ <code>customer-persona-design</code> から始める。絵文字の禁止と障害や年齢があっても使えるかの確認表だけなら <code>ui-design-guidelines</code>。"
             ],
             [
               "<a href=\"../.claude/skills/avoid-ai-generated-design-look/SKILL.md\"><code>avoid-ai-generated-design-look</code></a>",
@@ -463,7 +463,7 @@
             ],
             [
               "<a href=\"../.claude/skills/customer-persona-design/SKILL.md\"><code>customer-persona-design</code></a>",
-              "（説明はまだ無い）"
+              "顧客の人物像（ペルソナ）を 3 人分まとめ、したいことと困りごとを整理してから、配色・書体・使い勝手の型・情報の並べ方を、根拠を添えて決める。ペルソナと困りごとの要約は途中で示し、承認を待たずにデザインの決定へ進む。できた分析の採点は <code>review-persona-analysis</code>、決めた内容を画面の部品にするのは <code>ibm-carbon-design-system</code>、事業計画の中の顧客像は <code>business-proposal</code>。"
             ],
             [
               "<a href=\"../.claude/skills/review-persona-analysis/SKILL.md\"><code>review-persona-analysis</code></a>",
@@ -475,11 +475,11 @@
             ],
             [
               "<a href=\"../.claude/skills/mcp-server-setup/SKILL.md\"><code>mcp-server-setup</code></a>",
-              "（説明はまだ無い）"
+              "Claude に外部の道具をつなぐサーバーのうち、コードを解析する <code>Serena</code> か、<code>Windows</code> のビルド用サーバーを、プロジェクトの <code>.mcp.json</code> に足して、認識されるかを確かめる。すでにある設定は上書きしない。ブラウザの自動試験の準備は <code>playwright-mcp-e2e-testing</code>、サーバーの作りの審査は <code>mcp-server-review</code>。"
             ],
             [
               "<a href=\"../.claude/skills/model-cost-optimization-routing/SKILL.md\"><code>model-cost-optimization-routing</code></a>",
-              "（説明はまだ無い）"
+              "プロジェクトの指示・skill・エージェントの定義を調べ、簡単な作業は安いモデル、難しい作業は能力の高いモデルに任せる方針にそろえる。更新をはっきり頼まれた時だけファイルを直し、それ以外は直す案を示すまでにする。個々の作業のモデルをその場で決めるだけの依頼には使わない。"
             ],
             [
               "<a href=\"../.claude/skills/three-agent-tdd-workflow/SKILL.md\"><code>three-agent-tdd-workflow</code></a>",
