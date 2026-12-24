@@ -3,7 +3,7 @@ name: customer-persona-design
 description: "Guides a structured customer-persona analysis (demographics, Jobs-to-be-Done, pain points) and converts the findings into concrete IBM Carbon-based design decisions (color palette, typography, UX patterns, information architecture). Use when the user asks to 'ペルソナ分析して', '顧客ペルソナを作って', 'ターゲットユーザーからデザイン方針を決めて', or is starting a new product/UI design from scratch. Do not use for reviewing an existing persona analysis (use review-persona-analysis), for implementing UI components (use ibm-carbon-design-system / ui-design-guidelines), or for marketing or business-plan personas (use business-proposal)."
 metadata:
   provenance: domain-prompt
-  version: "1.3"
+  version: "1.4"
 ---
 
 # 顧客ペルソナ分析 → デザイン設計プロンプト
@@ -49,7 +49,7 @@ IBM Carbon Design Systemを準拠基準として、顧客ペルソナ分析か�
 
 ### Carbon パレットの入手
 
-色は IBM Carbon のパレットから選ぶ。`ibm-carbon-design-system` skill がある環境ではそれを参照する。無い環境では、Carbon の公式パレット（Gray・Blue 等の 10 段階スケール）から選ぶか、選べなければ色相と理由を書いて仮値とする（4-1 の仮値ルール）。
+色は IBM Carbon のパレットから選ぶ。`ibm-carbon-design-system` skill がある環境ではそれを参照する。無い環境では、Carbon の公式パレット（Gray・Blue 等の 10 段階スケール）から選ぶか、選べなければ色相と理由を書き、値に「（仮値）」と付ける。
 
 ---
 
@@ -73,14 +73,20 @@ IBM Carbon準拠 デザイン方針:
 ├── 文字サイズ最小: ___px
 ├── タッチターゲット: ___px以上
 ├── 情報密度: 低 / 中 / 高
-└── アニメーション: 控えめ / 標準 / 豊か
+├── アニメーション: 控えめ / 標準 / 豊か
+├── UXパターン（採用した物）:
+└── 情報アーキテクチャ（ファーストビュー / 二次コンテンツ）:
+
+各決定の根拠（決定ごとに 1 行。Phase 1〜3 のどの記述に基づくか）:
 ```
 
 ---
 
-## 参照: IBM Carbon設計原則との対応
+## 参照: デザインの観点とペルソナ分析の対応
 
-| IBM Carbonの原則 | ペルソナ分析との接続ポイント |
+この表の観点の名前は、この skill の整理で、Carbon の公式の原則の名前ではない（公式の原則は https://carbondesignsystem.com/all-about-carbon/what-is-carbon/ ）。
+
+| 観点 | ペルソナ分析との接続ポイント |
 |---|---|
 | Accessibility by Default | 年齢・障害に応じたコントラスト・サイズ設定 |
 | Consistency | ペルソナの学習コスト最小化 → 一貫したパターン |
@@ -101,3 +107,4 @@ IBM Carbon準拠 デザイン方針:
 - 1.1: 進め方（入手元・ゲート・完了判定）と使用例を追加。
 - 1.2: Phase 1〜4 のひな形を `references/phase-templates.md` に分離し、コントラスト比の算出手順と Carbon skill 不在時の代替を追加。
 - 1.3: Phase 3 の後の承認待ちをやめ、要約を示して Phase 4 へ続ける形にした。
+- 1.4: サマリーに UX パターン・情報アーキテクチャ・根拠の欄を足し、無い決まりへの参照と、Carbon の公式の原則と読める表の見出しを直した。
