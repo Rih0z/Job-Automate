@@ -1,0 +1,216 @@
+{
+  "schema": "principle-scope/v1",
+  "description": "変更した file の種類ごとに、レビュアーへ渡す公式の原則の対応表（kinds）と、変更の監査では見ない原則の一覧（not_covered。理由と、いつ見るか）。principles の値は、点が無ければ anthropic-principles/index.json の by_kind の名前、あれば原則の ID。file は上から見て最初に当たった区分 1 つに入る（* は / にも当たる）。その種類の file を書き換えると新しく反しうる原則は kinds に入れる。原則を足した時は、by_kind の名前で届かなければどちらかに足し、scripts/principle_scope.py --check で漏れを確かめる。",
+  "kinds": [
+    {
+      "kind": "claude-md",
+      "files": [
+        "CLAUDE.md",
+        "*/CLAUDE.md",
+        "AGENTS.md",
+        "*/AGENTS.md",
+        "agents.md",
+        "*/agents.md",
+        ".claude/agent-separation.md",
+        ".claude/session-boundary.json"
+      ],
+      "principles": [
+        "claude-md",
+        "review",
+        "verification.give-a-check-and-show-evidence",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "workflow.explore-plan-code",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny"
+      ]
+    },
+    {
+      "kind": "rules",
+      "files": [
+        ".claude/rules/*"
+      ],
+      "principles": [
+        "rules",
+        "review",
+        "verification.give-a-check-and-show-evidence",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "workflow.explore-plan-code",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny"
+      ]
+    },
+    {
+      "kind": "settings",
+      "files": [
+        ".claude/settings.json",
+        ".claude/settings.local.json"
+      ],
+      "principles": [
+        "settings",
+        "hooks",
+        "permissions",
+        "verification.gate-strength",
+        "plugins.enabled-plugin-costs-every-session"
+      ]
+    },
+    {
+      "kind": "hooks",
+      "files": [
+        ".claude/hooks/*"
+      ],
+      "principles": [
+        "hooks",
+        "verification.gate-strength",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny"
+      ]
+    },
+    {
+      "kind": "agents",
+      "files": [
+        ".claude/agents/*"
+      ],
+      "principles": [
+        "subagents",
+        "review",
+        "context.subagents-for-investigation"
+      ]
+    },
+    {
+      "kind": "skills",
+      "files": [
+        ".claude/skills/[!_]*/*",
+        ".claude/commands/*"
+      ],
+      "principles": [
+        "skills",
+        "review",
+        "verification.give-a-check-and-show-evidence",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "verification.gate-strength",
+        "interview.askuserquestion-spec",
+        "workflow.self-contained-spec",
+        "workflow.fan-out-scope-allowed-tools",
+        "workflow.unattended-run-checklist",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny",
+        "permissions.deny-sensitive-reads"
+      ]
+    }
+  ],
+  "not_covered": [
+    {
+      "id": "placement.one-problem-per-extension",
+      "reason": "決まり・手順・連携を 7 つの仕組みのどれに置くかの原則で、変えた file の中身だけでは、ほかの仕組みに置くべきだったかを決められない",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.build-setup-over-time",
+      "reason": "仕組みを足す契機（2 回の誤り・3 回目の手順など）の原則で、契機があったかは変えた file に書かれていない",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.claude-md-vs-skill",
+      "reason": "CLAUDE.md と skill の選び分けで、内容がどの作業で要るかを harness 全体から見て決める。CLAUDE.md の側の要点（手順を外へ出す）は claude-md.move-procedures-out が claude-md の区分で届く",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.rules-vs-skills",
+      "reason": "rules と skill の選び分けで、指針が当てはまる file の範囲をリポジトリ全体から見て決める",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.skill-vs-subagent",
+      "reason": "skill と subagent の選び分けで、作業が読む量と、結果だけ要るのかを要望から見て決める",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.subagent-vs-dynamic-workflow",
+      "reason": "subagent と dynamic workflow の選び分けで、作業者の数と結果の突き合わせの要否を要望から見て決める",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.output-style-vs-claude-md",
+      "reason": "CLAUDE.md と output style の選び分けで、応答の形の指示がプロジェクトの事実として要るかを、要望の理由から見て決める",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.mcp-vs-skill",
+      "reason": "外への接続（MCP・CLI）と使い方（skill）の分担で、接続の側の設定も合わせて見ないと決まらない",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.hook-vs-skill",
+      "reason": "hook と skill の選び分けで、毎回例外なく要るかを要望から見て決める。hook の側の要点は hooks.deterministic-zero-exceptions が hooks と settings の区分で届く",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "placement.context-cost-by-feature",
+      "reason": "常に読み込まれる物の合計の費用の原則で、変えた file 1 つでなく harness 全体の一覧が要る",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "plugins.package-for-reuse",
+      "reason": "同じ構成を使うリポジトリの数から plugin にするかを決める原則で、変えた file 1 つでは決まらない",
+      "when": "harness-placement-review の手順 A（新しい要望の置き場を決める時）と手順 B（harness 全体の棚卸し）"
+    },
+    {
+      "id": "plugins.root-claude-md-not-loaded",
+      "reason": "plugin の中の置き方の原則で、このリポジトリは plugin を作っていない",
+      "when": "plugin を作る時（harness-placement-review の判定表が引く）"
+    },
+    {
+      "id": "mcp.prefer-cli-disable-unused",
+      "reason": "MCP server の登録の原則で、このリポジトリに .mcp.json が無い。利用者ごとの登録はリポジトリの外にある",
+      "when": "MCP server の登録を足す・見直す時（harness-placement-review の判定表が引く）"
+    },
+    {
+      "id": "mcp.tool-search-and-description-limits",
+      "reason": "自作の MCP server の説明文の長さの原則で、このリポジトリは MCP server を持たない",
+      "when": "MCP server を作る・変える時（harness-placement-review の判定表と _shared/tool-and-description-rules.json の TD-12 が引く）"
+    },
+    {
+      "id": "tools.description-detailed",
+      "reason": "API・MCP の tool の説明文の書き方で、このリポジトリに tool の定義が無い",
+      "when": "自作の API か MCP の tool を作る・変える時。_shared/tool-and-description-rules.json の TD-10 が引く"
+    },
+    {
+      "id": "tools.consolidate-fewer-distinct",
+      "reason": "tool の統合と境界の原則で、このリポジトリに tool の定義が無い。skill の重なりは変えた 1 つでなく一覧全体から見る",
+      "when": "自作の API か MCP の tool を作る・変える時。_shared/tool-and-description-rules.json の TD-11 が引く。skill の重なりは skills-audit で見る"
+    },
+    {
+      "id": "tools.namespacing",
+      "reason": "tool の名前の接頭辞の原則で、このリポジトリに tool の定義が無い",
+      "when": "自作の API か MCP の tool を作る・変える時。_shared/tool-and-description-rules.json の TD-11 が引く"
+    },
+    {
+      "id": "tools.count-threshold-tool-search",
+      "reason": "1 つのエージェントに載せる tool の数の原則で、このリポジトリに API の tool の定義が無い",
+      "when": "自作の API か MCP の tool を作る・変える時。_shared/tool-and-description-rules.json の TD-11 が引く"
+    },
+    {
+      "id": "tools.input-examples",
+      "reason": "API の tool の input_examples の原則で、このリポジトリに API の tool の定義が無い",
+      "when": "自作の API か MCP の tool を作る・変える時。_shared/tool-and-description-rules.json の TD-10 が引く"
+    },
+    {
+      "id": "tools.semantic-stable-identifiers",
+      "reason": "tool の応答に返す識別子の原則で、このリポジトリに応答を返す tool が無い",
+      "when": "自作の MCP server を作る・変える時（mcp-server-review）"
+    },
+    {
+      "id": "context.btw-and-checkpoints",
+      "reason": "会話中に利用者が打つ /btw と巻き戻しの説明で、リポジトリの file で担保する性質の物でない（台帳も not-applicable）",
+      "when": "巻き戻しを当てにして試す時に、操作する人が見る"
+    },
+    {
+      "id": "memory.auto-memory-limits",
+      "reason": "MEMORY.md は利用者のホームにあり、リポジトリの変更に現れない（台帳も not-applicable）",
+      "when": "auto memory を使う・整理する時に、使う人が見る"
+    }
+  ]
+}

@@ -20,10 +20,11 @@ is_harness() { case "$1" in CLAUDE.md|*/CLAUDE.md|AGENTS.md|*/AGENTS.md|agents.m
 
 # ---- 対象ファイルの決定 ----
 FILES=()
+names() { git -c core.quotePath=false "$@" 2>/dev/null; }   # 日本語の名前を引用させない（引用された名前は file として見つからず、黙って落ちる）
 if [ $# -eq 0 ]; then
-  while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { git diff --name-only HEAD~1 2>/dev/null; git diff --name-only 2>/dev/null; git diff --name-only --cached 2>/dev/null; git ls-files --others --exclude-standard 2>/dev/null; } | sort -u )
+  while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { names diff --name-only HEAD~1; names diff --name-only; names diff --name-only --cached; names ls-files --others --exclude-standard; } | sort -u )
 elif [ $# -eq 1 ] && git rev-parse --verify "$1^{commit}" >/dev/null 2>&1; then
-  while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { git diff --name-only "$1" 2>/dev/null; git ls-files --others --exclude-standard 2>/dev/null; } | sort -u )
+  while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { names diff --name-only "$1"; names ls-files --others --exclude-standard; } | sort -u )
 else
   for a in "$@"; do
     f="${a#./}"
@@ -108,7 +109,9 @@ for f in "${TARGETS[@]}"; do
       n=$(count_lines "$f")
       if [ "$n" -ge 200 ]; then emit C01 WARN "$f" "$n 行（公式目標 200 行未満）"; else emit C01 PASS "$f" "$n 行"; fi
       while IFS= read -r imp; do
-        p="${imp#@}"; [ -f "$p" ] && emit C02 PASS "$f" "@import $p 実在" || emit C02 FAIL "$f" "@import 先 $p が無い"
+        p="${imp#@}"; bad=FAIL   # 相対パスは CLAUDE.md のあるディレクトリから見る。~/ は人ごとの file なので、無くても WARN
+        case "$p" in "~/"*) at="${HOME:-}/${p#??}"; bad=WARN; [ -n "${HOME:-}" ] || at="";; /*|[A-Za-z]:*) at="$p";; *) at="$(dirname "$f")/$p";; esac
+        [ -f "$at" ] && emit C02 PASS "$f" "@import $p 実在" || emit C02 "$bad" "$f" "@import 先 $p が無い"
       done < <(grep -oE '^@[^ ]+' "$f" | sort -u)
       em=$(grep -cE 'IMPORTANT|YOU MUST|MUST NOT' "$f")
       if [ "$em" -gt 3 ]; then emit C03 WARN "$f" "強調語 $em 箇所（多用すると何も目立たない）"; else emit C03 PASS "$f" "強調語 $em 箇所"; fi
@@ -148,7 +151,7 @@ for f in "${TARGETS[@]}"; do
         frontmatter "$f" | grep -qE '^argument-hint:' && emit S09 PASS "$f" "引数あり・argument-hint あり" || emit S09 WARN "$f" "\$ARGUMENTS を使うが argument-hint が無い"
       else emit S09 PASS "$f" "引数なし"; fi
       frontmatter "$f" | grep -qE '<[^>]+>' && emit S10 WARN "$f" "frontmatter に山括弧プレースホルダ（XML 風タグを拒否する配布経路がある）" || emit S10 PASS "$f" "山括弧なし"
-      for ref in $(echo "$body" | grep -oE '\]\((references?|scripts|assets)/[^)]+\)' | sed -E 's/^\]\(//; s/\)$//' | sort -u); do
+      for ref in $(echo "$body" | grep -oE '\]\((references?|scripts|assets)/[^)]+\)' | sed -E 's/^\]\(//; s/\)$//; s/#.*//' | sort -u); do
         [ -e "$(dirname "$f")/$ref" ] && emit S11 PASS "$f" "$ref 実在" || emit S11 FAIL "$f" "リンク先 $ref が無い"
       done
       ;;

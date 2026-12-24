@@ -15,6 +15,7 @@ reviewer は解決済みの各原則の適用先・要件区分を確認し、�
 - **rules**: 1 ファイル 1 トピック／`paths:` が本文の対象と一致／常時 load 分は簡潔／frontmatter は `paths` のみ／常時 load の rules を `@import` で二重指定していない。
 - **agents**: 役割・渡す情報・返す形式が自己完結（会話履歴に依存しない）／書き込みを禁じたい役割は `tools` / `disallowedTools` で制限されている（依頼文だけに頼らない）。
 - **hooks**: 「毎回・例外なく」かつ「機械的に pass/fail」のものだけを hook にしている／advisory で足りるものを hook にしていない／スクリプトを絶対パスで呼び変数を引用している／ユーザーへの通知は `systemMessage`（exit 0 の stderr は誰にも見えない）／Stop hook は継続状態を確認して無限ループを避ける。独自の回数制限を持つ場合は turn ごとにそのカウンタをリセットする。
+- **settings**: 止めたい操作が deny ルールか hook にある（指示文だけに頼らない）／allow の前方一致が、止めたい形まで通していない／機密ファイルの Read の deny がある／autoMode を project の設定に置いていない（読まれない）。
 
 ## 減点規則（review-result/v1 の score）
 

@@ -27,7 +27,7 @@
     {
       "id": "C02",
       "target": "CLAUDE.md",
-      "check": "@import 先の実在（欠落は FAIL）",
+      "check": "@import 先の実在（欠落は FAIL。相対パスは CLAUDE.md のあるディレクトリから見る。~/ は人ごとの file なので WARN）",
       "principles": [
         "claude-md.imports"
       ]
@@ -160,7 +160,7 @@
     {
       "id": "S11",
       "target": "SKILL.md",
-      "check": "本文リンク先（references/ scripts/ assets/）の実在（欠落は FAIL）",
+      "check": "本文リンク先（references/ scripts/ assets/）の実在（欠落は FAIL。# から後ろの節は見ない）",
       "principles": [
         "skills.progressive-disclosure",
         "authoring.references-one-level-deep"
