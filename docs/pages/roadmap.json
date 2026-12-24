@@ -313,6 +313,18 @@
             ],
             [
               "12",
+              "issue/anthropic-05",
+              "公式ソースの更新を、どのレビュー経路でも同じに扱う",
+              "<code>P2</code>",
+              "1",
+              "<code>未割当</code>",
+              "進行中",
+              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
+              "",
+              "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
+            ],
+            [
+              "13",
               "<code>CR-118</code>",
               "local-targets の gate の漏れの側の残り（文書ファイルの辞書の読み違い・移植の契約が gate の有効を見ない・hook の改行コード）",
               "<code>P1</code>",
@@ -324,7 +336,7 @@
               "<code>CR-74</code>・<code>CR-119</code>"
             ],
             [
-              "13",
+              "14",
               "<code>CR-102</code>",
               "改善を端末ローカルの対象へ反映する決まり（<code>KH-0021</code>）と、記録の無い終了を止める検査。段 1 は検査、段 2 は対象ごとの反映の計画と実施",
               "<code>P1</code>",
@@ -336,7 +348,7 @@
               "<code>CR-74</code>・<code>CR-67</code>・<code>CR-72</code>・<code>CR-73</code>"
             ],
             [
-              "14",
+              "15",
               "<code>CR-91</code>",
               "skill のレビューの gate を担当分の skill に絞る（<code>CR-84</code> を統合）",
               "<code>P1</code>",
@@ -348,7 +360,7 @@
               ""
             ],
             [
-              "15",
+              "16",
               "<code>CR-180</code>",
               "審査の不合格を直す周回を、回数でなく「直さずに残すと出る害」で決める",
               "<code>P1</code>",
@@ -360,7 +372,7 @@
               "<code>CR-81</code>・<code>CR-173</code>"
             ],
             [
-              "16",
+              "17",
               "<code>CR-183</code>",
               "ループ設計の観点（<code>CR-179</code>）と、審査の不合格を回数で止めない決まり（<code>CR-180</code>）を、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
@@ -372,7 +384,7 @@
               "<code>CR-179</code>・<code>CR-180</code>・<code>CR-182</code>"
             ],
             [
-              "17",
+              "18",
               "<code>CR-207</code>",
               "端末の個人の設定を直す: 助言役のモデル（advisor）を、止まる日の 2027-01-05 に外す。自動モードの設定の文は、利用者の返事を受けて直す",
               "<code>P2</code>",
@@ -384,7 +396,7 @@
               ""
             ],
             [
-              "18",
+              "19",
               "issue/anthropic-07",
               "常に読み込む指示と、用途別の手順を見直す",
               "<code>P2</code>",
@@ -394,18 +406,6 @@
               "<a href=\"design-philosophy.html#sec-harness-building\">ハーネス自体の組み立て方</a>",
               "issue/anthropic-04・06",
               ""
-            ],
-            [
-              "19",
-              "issue/anthropic-05",
-              "公式ソースの更新を、どのレビュー経路でも同じに扱う",
-              "<code>P2</code>",
-              "1",
-              "<code>未割当</code>",
-              "進行中",
-              "<a href=\"setup-guide.html#sec-scope\">別プロジェクトへ移す時の品質の保証範囲</a>",
-              "",
-              "<code>CR-34</code>・<code>CR-45</code>（票の完了条件『Windows・Linux・macOS で一致』は <code>CR-45</code> で満たす）"
             ],
             [
               "20",
