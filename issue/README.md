@@ -50,7 +50,7 @@ Anthropic の公式照合は Claude Code の挙動を対象とし、Codex では
 
 ### 現行の検証入口
 
-作業ルートで実行し、結果と終了コードを記録する。合格後の現行状態はレビュー記録も照合する。
+決まった引数で回せる検査と試験は `python .claude/skills/_shared/scripts/run_checks.py` がまとめて回し、main への push の後に GitHub の上でも回る（`gh run list --workflow checks.yml`）。手元では `--only <名前の一部>` で絞れる。変えた所に合わせて手元で確かめる時の代表は次の 3 つ。作業ルートで実行し、結果と終了コードを記録する。合格後の現行状態はレビュー記録も照合する。
 
 ```text
 python .claude/skills/review-skill/scripts/check_skill_review_consistency.py

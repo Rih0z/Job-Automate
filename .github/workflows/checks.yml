@@ -1,0 +1,34 @@
+# 検査と試験をまとめて回す（CR-193）。何を回すかは run_checks.py が決め、ここには書かない。
+name: checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: windows-latest # 決まりと hook は Windows の Git Bash で使う。Linux では、それを前提にした試験が落ちる
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # レビューの記録と台帳の検査が、過去の commit を見る
+          persist-credentials: false
+      - name: 試験が使う package を入れる
+        run: |
+          python -m pip install python-pptx==1.0.2 Pillow==11.3.0 playwright==1.54.0
+          python -m playwright install chromium
+      - name: 一時の repo に commit する試験のために、作者を決める
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.invalid"
+      - name: 検査と試験
+        run: python .claude/skills/_shared/scripts/run_checks.py --shard ${{ matrix.shard }}/8

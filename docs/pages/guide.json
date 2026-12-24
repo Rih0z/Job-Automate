@@ -395,6 +395,49 @@
       ]
     },
     {
+      "id": "ci",
+      "heading": "公開した後に、検査と試験を回す仕組み",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "検査と試験は数が多く、決まりの文のあちこちに書いてあるので、手元では回し忘れることがある。そこで、決まった引数で回せる物をまとめて回す道具 <code>.claude/skills/_shared/scripts/run_checks.py</code> を 1 本作り、<code>main</code> へ <code>push</code> するたびに、GitHub の上の新しい Windows の環境で同じ道具を自動で回す（設定は <code>.github/workflows/checks.yml</code>）。前の節の検査が公開の前に一部を見て止めるのに対し、こちらは公開の後に広く見る。公開を取り消しはしない。結果は自分で見に行く（GitHub の通知が届くかは、その人の設定による）。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "したいこと",
+            "使う物"
+          ],
+          "rows": [
+            [
+              "結果を見る",
+              "<code>gh run list --workflow checks.yml --limit 3</code>。落ちた組の出力は <code>gh run view &lt;番号&gt; --log-failed</code>（番号は一覧の <code>ID</code> の列）"
+            ],
+            [
+              "落ちた物だけを手元で回す",
+              "<code>python .claude/skills/_shared/scripts/run_checks.py --only &lt;名前の一部&gt;</code>"
+            ],
+            [
+              "回す物の一覧を見る",
+              "<code>python .claude/skills/_shared/scripts/run_checks.py --list</code>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "全件は 1 台では時間がかかる（この端末では 1 本で 15 分を超える試験がある）ので、GitHub の上では組に分けて同時に回す。手元では <code>--only</code> で絞り、全件は GitHub の側に任せる。"
+        },
+        {
+          "type": "p",
+          "html": "新しい試験は、名前が <code>test_*.py</code>・<code>test_*.sh</code>・<code>*.test.sh</code> なら自動で見つかる（<code>git add</code> した後。<code>fixtures</code> の下は拾わず、<code>run_tests.py</code> がある <code>scripts/tests/</code> では、それだけを回す）。新しい検査は、道具の中の一覧 <code>CHECKS</code> に足す。決まりの文にあっても回さない物（この端末だけの設定を見る物、作った成果物を 1 つずつ渡して使う物など）は、理由を <code>EXCLUDED</code> に書く。"
+        },
+        {
+          "type": "p",
+          "html": "限界: 見るのは Windows の環境だけ。別のエージェントによる審査や、文章の良し悪しは見ない。落ちても公開済みの物は戻らないので、直して <code>push</code> し直す。"
+        }
+      ]
+    },
+    {
       "id": "other-repos",
       "heading": "改善をほかのリポジトリへ反映する仕組み",
       "blocks": [

@@ -120,7 +120,7 @@ Claude Code 環境で使えるレビュー系コマンド／Skills の全一覧�
 
 research/proposal/report 系の成果物が外部情報・過去データに基づく事実主張をする場合、根拠となる資料の完全パス (ローカルファイル) または URL (外部情報源) を近接記載することを推奨する。適用対象は成果物テンプレート出力および `review-*` skill のレビュー結果 (既存の `citation_required` は変更しない)。事実主張でない意見・提案・戦略考察には適用しない。
 
-本 repo は自動 CI 機械検証を持たないため、本項目は **advisory な推奨** であり必須ゲートではない (将来 review-* skill への組み込みが進めば昇格を検討)。
+根拠の記載は CI（`.github/`）でも確かめないため、本項目は **advisory な推奨** であり必須ゲートではない (将来 review-* skill への組み込みが進めば昇格を検討)。
 
 ## 資料（スライド）を作るとき
 
@@ -156,6 +156,8 @@ docs を入口の index.html とタブのページとして作る時は、[docs-
 
 ## プロジェクト構成
 
-トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `docs/`（入口は docs/index.html）/ `issue/`（課題の票と、公式照合の観点 JSON）/ `.githooks/`（基本的に使わない。AGENTS.md）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
+トップレベルは `CLAUDE.md` / `README.md` / `AGENTS.md` / `.claude/`（skills）/ `workflows/`（業務ワークフロー単位のハーネス）/ `docs/`（入口は docs/index.html）/ `issue/`（課題の票と、公式照合の観点 JSON）/ `.githooks/`（基本的に使わない。AGENTS.md）/ `.github/`（CI の設定）。ワークフローごとの内訳・各ファイルの所在は [workflows/README.md](workflows/README.md) と [README.md](README.md) を参照（このファイルでは重複記載しない）。
+
+**push の後の CI**: main へ push すると、GitHub の上で検査と試験がまとめて回る（10 分ほど。回す物は `.claude/skills/_shared/scripts/run_checks.py` が決める）。終わるのを待たずに進めてよいが、次の区切りか session を終える前に `gh run list --workflow checks.yml` で自分の push の回を見て、落ちていたら直す。使い方は [docs/guide.html](docs/guide.html) の節「公開した後に、検査と試験を回す仕組み」。
 
 **「テストカバレッジは?」「プロジェクト構成は?」に相当する質問への回答**: `.claude/skills/workflow-coverage-and-structure/SKILL.md` で即答する（`bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`）。workflows/README.md の「新しいワークフローを追加する手順」の 5（一覧表への追記）の機械検査として使う。
