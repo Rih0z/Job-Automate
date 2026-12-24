@@ -1002,9 +1002,9 @@
               "<code>P2</code>",
               "4",
               "<code>catalog</code> + <code>rules</code> + <code>skill:stop-ai-slop-jp</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
-              "",
+              "判断のページの 23 の返事",
               "<code>CR-147</code>・<code>CR-156</code>・<code>CR-82</code>"
             ],
             [
@@ -2761,7 +2761,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
