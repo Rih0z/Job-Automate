@@ -3,10 +3,9 @@
 ```yaml
 ai_coding_principles:
   meta:
-    version: "4.6"
-    last_updated: "2026-12-25 (宣言の範囲を第16条までにそろえ、試験の代役の扱いを第3条に追記)"
+    version: "4.7"
+    last_updated: "2026-12-25 (特定のアプリだけの設定を外した)"
     description: "Claude AIコーディング実行原則"
-    project: " High-Performance AI Application Platform"
     
   core_principles:
     mandatory_declaration: "全てのコーディング作業開始時に必ずcore_principlesを完全に宣言すること"
@@ -17,7 +16,7 @@ ai_coding_principles:
       rule: "常にプロの世界最高エンジニアとして対応する"
       related_sections: ["mindset", "quality_standards"]
     第3条: 
-      rule: "モックや仮のコード、ハードコードを一切禁止する（試験の代役は「汎用的なコード規則」の 7. テスト規則に従う）。コーディング前にread Serena's initial instructions,ユーザーから新規機能の実装支持がを受けたら、まずは.tmpフォルダ以下に実装計画を作成して。既存の実装をserena mcpを利用して詳細に分析し、プロとして恥ずかしくない実装を計画して。プロジェクトの構造は"docs\DOCUMENTATION_INDEX.md"を参照すること"
+      rule: "モックや仮のコード、ハードコードを一切禁止する（試験の代役は「汎用的なコード規則」の 7. テスト規則に従う）。コーディング前にread Serena's initial instructions,ユーザーから新規機能の実装支持がを受けたら、まずは.tmpフォルダ以下に実装計画を作成して。既存の実装をserena mcpを利用して詳細に分析し、プロとして恥ずかしくない実装を計画して。プロジェクトの構造は、README か docs の索引を参照すること"
       related_sections: ["implementation", "architecture", "quality_standards", "https://github.com/oraios/serena"]
     第4条: 
       rule: "エンタープライズレベルの実装を実施し、修正は表面的ではなく、全体のアーキテクチャを意識して実施する"
@@ -29,7 +28,7 @@ ai_coding_principles:
       rule: "顧客データやセキュリティなど、push前にアップロードするべきではない情報が含まれていないか確認する。作業完了ごとにgithubに状況をpushする。"
       related_sections: ["security_checklist", "git_workflow"]
     第7条: 
-      rule: "不要な文書やスクリプトは増やさない。スクリプト作成時は常に既存のスクリプトで使用可能なものがないか以下のセクションを確認する、スクリプトを作成したら.scriptフォルダに、ドキュメントはdocsフォルダに格納する。一時スクリプトや文書はそれぞれのフォルダの.tmpフォルダに保存し、使用後に必ず削除する。ファイルをさくせいしたら、作成したファイルの完全パスと作成日時を必ず".history\files.md"に書き込む。ドキュメント作成の際は、必ずすべての関連ドキュメントの完全パスを含める。"
+      rule: "不要な文書やスクリプトは増やさない。スクリプト作成時は常に既存のスクリプトで使用可能なものがないか確認する、スクリプトを作成したら.scriptフォルダに、ドキュメントはdocsフォルダに格納する。一時スクリプトや文書はそれぞれのフォルダの.tmpフォルダに保存し、使用後に必ず削除する。ファイルをさくせいしたら、作成したファイルの完全パスと作成日時を必ず".history\files.md"に書き込む。ドキュメント作成の際は、必ずすべての関連ドキュメントの完全パスを含める。"
       related_sections: ["file_structure", "how_to_use_scripts"]
     第8条: 
       rule: "デザインはhttps://atlassian.design/components を読み込み、これに準拠する。"
@@ -44,10 +43,10 @@ ai_coding_principles:
       rule: "ファイルバージョン管理の禁止: v2、_new、_oldなどのバージョン番号付きファイル作成を禁止する。既存ファイルの直接更新を徹底し、バックアップが必要な場合はGitを使用する。"
       related_sections: ["file_structure", "git_workflow"]
     第12条:
-      rule: "環境変数によるハードコード排除: パス、URL、設定値は全て環境変数化する。backend/config/*.pyで設定を一元管理し、環境変数でオーバーライド可能にする。.envファイルは使用しない。"
-      related_sections: ["implementation", "security_checklist", "quality_standards", "project_specific.configuration_management"]
+      rule: "環境変数によるハードコード排除: パス、URL、設定値は全て環境変数化する。設定は1か所で一元管理し、環境変数でオーバーライド可能にする。.envファイルは使用しない。"
+      related_sections: ["implementation", "security_checklist", "quality_standards"]
     第13条:
-      rule: "backend serverの起動が必要なテストを実施する際はユーザーにstart.batの実行を依頼する。AIがサーバーを起動してテストを始めることは許されない。単体テストなどのサーバーの起動が必要ないテストは積極的に実施する。"
+      rule: "backend serverの起動が必要なテストを実施する際はユーザーにサーバーの起動を依頼する。AIがサーバーを起動してテストを始めることは許されない。単体テストなどのサーバーの起動が必要ないテストは積極的に実施する。"
     第14条:
       rule: "バックグラウンドタスクの実行は避ける。どうしても必要な場合はユーザーに許可をとる。"
     第15条:
@@ -65,12 +64,6 @@ ai_coding_principles:
     documents: 
       location: "docs/"
       description: "プロジェクトドキュメント"
-      existing_docs:
-        - "architecture.md"
-        - "modern_frontend_architecture.md"
-        - "quick_start_guide.md"
-        - "best_ai_frameworks_2025.md"
-        - "PORTABLE_TOOLS_DOCUMENTATION.md"
     tests: 
       location: ".test/"
       description: "テストファイル"
@@ -86,153 +79,25 @@ ai_coding_principles:
         - ".script/deploy/"    # デプロイスクリプト
         - ".script/utils/"     # ユーティリティ
         - ".script/.tmp/"      # 一時スクリプト
-    source:
-      frontend: "frontend/"
-      backend: "backend/"
-      ai_infrastructure: ".tools/"
-    config: 
-      location: "config/"
-      description: "設定ファイル"
-
-  project_specific:
-    configuration_management:
-      central_location: "backend/config/"
-      description: ".envファイルを使用せず、backend/config/*.pyで全設定を一元管理"
-      principle: "全ての設定はbackend/config/*.pyで管理し、環境変数でオーバーライド可能にする"
-
-      key_files:
-        - "server_config.py - サーバー設定（ポート、ホスト）"
-        - "api_config.py - API/CORS/認証設定"
-        - "path_config.py - パス設定"
-        - "rag_config.py - RAG設定"
-        - "inference_config.py - 推論エンジン設定"
-        - "inference_defaults.py - 推論デフォルト値"
-        - "mcp_config.py - MCP設定"
-        - "search_config.py - Web検索設定"
-        - "embedding_config.py - エンベディング設定"
-
-      environment_override:
-        method: "start.bat または export コマンドで環境変数を設定"
-        example: "set BACKEND_PORT=8080"
-        priority: "環境変数 > config/*.py のデフォルト値"
-
-      documentation: "backend/config/README.md - 詳細な設定ガイド"
-
-    path_management:
-      central_config: "backend/config/path_config.py"
-      description: "全てのパス設定を一元管理"
-      principle: "パス設定は必ずPathConfigクラスを通して参照すること"
-
-      key_features:
-        - "環境変数によるオーバーライド機能"
-        - "自動バックエンド検出（CUDA優先）"
-        - "モデル優先順位管理（GPT-OSS優先）"
-        - "パス検証機能"
-
-      usage:
-        import_statement: "from backend.config.path_config import PathConfig"
-        methods:
-          - "PathConfig.get_llama_server_path() - LLAMA実行ファイル"
-          - "PathConfig.get_available_models() - 利用可能モデル一覧"
-          - "PathConfig.get_model_path(name) - 特定モデルパス"
-          - "PathConfig.validate_paths() - パス検証"
-
-      environment_overrides:
-        LLAMA_BACKEND: "使用するバックエンド名"
-        DEFAULT_MODEL: "デフォルトモデルファイル名"
-
-      referenced_by:
-        - "backend/services/gpt_oss_service.py"
-        - "backend/api/model_management_endpoints.py"
-        - "backend/api/test_model_endpoints.py"
-        - "backend/config/llama_config.py"
-
-    portable_environment:
-      python:
-        location: ".tools/extensions/backends/vendor/_amphibian/cpython3.11-win-x86@2/"
-        version: "3.11.9"
-        executable: "python.exe"
-        description: "ポータブルPython - システムインストール不要"
-      nodejs:
-        location: ".tools/extensions/backends/vendor/_amphibian/node-v20.11.0-win-x64/"
-        version: "20.11.0"
-        executable: "node.exe"
-        description: "ポータブルNode.js - システムインストール不要"
-      documentation: "docs/PORTABLE_TOOLS_DOCUMENTATION.md"
-
-    llama_integration:
-      inference_port: 8080
-      backends:
-        - "llama.cpp-win-x86_64-nvidia-cuda-avx2-1.45.0"
-        - "llama.cpp-win-x86_64-avx2-1.44.0"
-        - "llama.cpp-win-x86_64-vulkan-avx2-1.44.0"
-      embedding:
-        priority: "ONNX Runtime > PyTorch > GGUF"
-        models:
-          - name: "BGE-M3 (ONNX)"
-            path: ".tools/models/embeddings/bge-m3/onnx/model.onnx"
-            dimensions: 1024
-            performance: "23.5 texts/s (CPU), 117-235 texts/s (GPU)"
-            priority: 1
-            status: "✅ 実装済み"
-          - name: "BGE-M3 (PyTorch)"
-            path: ".tools/models/embeddings/models--BAAI--bge-m3/"
-            dimensions: 1024
-            performance: "GPU自動検出、バッチ64並列"
-            priority: 2
-            status: "✅ フォールバック実装済み"
-          - name: "BGE-M3 (GGUF)"
-            path: ".tools/models/embeddings/bge-m3-Q4_0.gguf"
-            dimensions: 1024
-            performance: "2 texts/s (省メモリ)"
-            priority: 3
-            status: "✅ フォールバック実装済み"
-          - name: "nomic-embed-text-v1.5 (GGUF)"
-            path: ".tools/models/embeddings/nomic-embed-text-v1.5.Q4_K_M.gguf"
-            dimensions: 768
-            performance: "英語特化"
-            priority: 4
-            status: "✅ サポート済み"
-        service_file: "backend/services/onnx_embedding_service.py"
-        documentation: "docs/02_implementation/rag/embedding_service.md"
-    
-    tech_stack:
-      frontend:
-        framework: "Next.js 15 (ポータブルNode.js使用)"
-        ui: "shadcn/ui"
-        styling: "Tailwind CSS"
-        language: "TypeScript"
-      backend:
-        runtime: "Python 3.11 (ポータブル版)"
-        api: "FastAPI / BentoML"
-        agents: "CrewAI / AutoGen"
-      databases:
-        vector: "ChromaDB (local persistence)"
-        traditional: "SQLite (local file-based)"
-      deployment:
-        serverless: "Modal"
-        container: "BentoML"
 
   quality_standards:
     security:
       - "GitHubへのプッシュ前にセキュリティ上の問題がないか確認すること"
       - "脆弱性スキャンの実施"
       - "認証・認可の適切な実装"
-      - ".tools/credentials/へのアクセス制限"
+      - "認証情報の置き場へのアクセス制限"
     
     architecture:
       - "SOLID原則に従っているか確認する"
       - "DDD（ドメイン駆動設計）/CQRSに従う"
       - "エンタープライズレベルのアーキテクチャにする"
       - "スケーラビリティを考慮した設計"
-      - "llama.cpp APIとの適切な統合"
     
     implementation:
       - "デモデータではなく、実際に機能するシステムにする"
       - "ハードコードは一切使用しない"
       - "環境変数・設定ファイルを適切に使用"
       - "依存性注入を活用"
-      - "llama.cpp HTTP APIの活用"
 
   testing_standards:
     approach:
@@ -244,7 +109,6 @@ ai_coding_principles:
       - "全てのAPIエンドポイントのテスト"
       - "エラーハンドリングのテスト"
       - "パフォーマンステスト"
-      - "llama.cpp接続テスト"
 
   documentation_management:
     structure:
@@ -263,7 +127,6 @@ ai_coding_principles:
       - "必ずURLが固定の本番環境にデプロイするようにする"
       - "フロントエンドとバックエンドの通信が必ず成功するようにデプロイ先のURLは指定する"
       - "CI/CDパイプラインの構築"
-      - "llama.cppサーバーとの接続確認"
     
     process:
       - "作業が完了したらClaude環境でビルドしデプロイすること"
@@ -294,8 +157,8 @@ ai_coding_principles:
 
   security_checklist:
     before_commit:
-      - "[ ] backend/config/*.py に機密情報（APIキー・パスワード）がハードコードされていないか"
-      - "[ ] .tools/credentials/ が .gitignore に含まれているか"
+      - "[ ] 設定ファイルに機密情報（APIキー・パスワード）がハードコードされていないか"
+      - "[ ] 認証情報の置き場が .gitignore に含まれているか"
       - "[ ] ログファイルに機密情報が含まれていないか"
       - "[ ] 環境変数による設定オーバーライドが正しく機能しているか"
 
@@ -327,7 +190,6 @@ ai_coding_principles:
       - "[ ] 要件の理解と確認"
       - "[ ] アーキテクチャ設計"
       - "[ ] セキュリティ要件の確認"
-      - "[ ] llama.cpp接続確認"
     
     during_coding:
       - "[ ] SOLID原則の適用"
@@ -343,57 +205,15 @@ ai_coding_principles:
       - "[ ] Git commit & push"
 
   how_to_use_scripts:
-    existing_scripts:
-      setup:
-        - "install_dependencies.sh: 依存関係インストール"
-        - "setup_llama.sh: llama.cpp設定"
-      deploy:
-        - "deploy_frontend.sh: フロントエンドデプロイ"
-        - "deploy_backend.sh: バックエンドデプロイ"
-      utils:
-        - "test_connection.py: llama.cpp接続テスト"
-        - "cleanup_tmp.sh: 一時ファイル削除"
-    
     before_creating:
       - "既存スクリプトを確認"
       - "再利用可能性を検討"
       - "必要最小限の実装"
 
   project_documentation:
-    documentation_index: "docs/DOCUMENTATION_INDEX.md"  # 全ドキュメントの完全なインデックス
-    
     core_documents:
       - "README.md: プロジェクト概要"
-      - "CLAUDE.md: AIコーディング原則"
-      - "docs/DOCUMENTATION_INDEX.md: ドキュメント総合インデックス"
-    
-    architecture:
-      - "docs/architecture.md: システムアーキテクチャ"
-      - "docs/modern_frontend_architecture.md: フロントエンド設計"
-      - "docs/FRONTEND_BACKEND_API_CONTRACT.md: API仕様"
-      - "docs/FRAMEWORKS_COMPLETE_LIST.md: 28フレームワーク一覧"
-    
-    implementation:
-      - "backend/LANGCHAIN_PRODUCTION_IMPLEMENTATION_COMPLETE.md: LangChain本番実装"
-      - "backend/INTEGRATION_INSTRUCTIONS.md: バックエンド統合ガイド"
-      - "docs/direct_inference_implementation_guide.md: 直接推論実装"
-      - "docs/framework_implementation_guide.md: フレームワーク実装"
-    
-    deployment:
-      - "backend/Dockerfile: バックエンドコンテナ"
-      - "frontend/Dockerfile: フロントエンドコンテナ"
-      - "docker-compose.yml: 開発環境"
-      - "docker-compose.production.yml: 本番環境"
-      - "k8s/: Kubernetes設定"
-    
-    configuration:
-      - "backend/requirements_production.txt: Python依存関係"
-      - "frontend/package.json: Node.js依存関係"
-      - "setup_dependencies.py: 自動セットアップスクリプト"
-    
-    analysis_reports:
-      - ".tmp/: 一時分析レポート（作業後削除）"
-      - ".tmp/complete_infrastructure_analysis.md: 完全インフラ分析"
+      - "CLAUDE.md: プロジェクトの指示"
 
   quality_assurance:
     code_review:
@@ -482,7 +302,6 @@ related_sections: [bug_tracking, testing_standards, file_structure.temporary_fil
 - **ドキュメント**: `docs/` 以下に配置（永続的）
 - **テスト**: `.test/` 以下に配置
 - **スクリプト**: `.script/` 以下に配置
-- **ソースコード**: `frontend/`、`backend/` に配置
 
 ### 🚫 禁止事項
 - この原則は**必須遵守事項**です
@@ -493,20 +312,6 @@ related_sections: [bug_tracking, testing_standards, file_structure.temporary_fil
 ### ✅ 品質保証
 - 宣言なしの作業は**品質保証対象外**となります
 - 関連セクション未宣言の作業は**不完全な実装**とみなされます
-
-## プロジェクト固有情報
-
-### llama.cpp設定
-- **APIエンドポイント**: http://127.0.0.1:8080
-- **利用可能バックエンド**: CUDA、Vulkan、AVX2
-- **エンベディングモデル**: Nomic Embed Text v1.5
-
-### 技術スタック
-- **フロントエンド**: Next.js 15 + shadcn/ui + TypeScript
-- **バックエンド**: Python 3.11 + FastAPI/BentoML
-- **エージェント**: CrewAI / AutoGen
-- **ベクトルDB**: Chroma (開発) / Pinecone (本番)
-
 
 ---
 

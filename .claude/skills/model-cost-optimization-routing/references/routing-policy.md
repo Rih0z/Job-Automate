@@ -147,6 +147,16 @@ Claude.mdは、特定の記事作成やブログ更新に限定せず、すべ�
 
 必要に応じて、以下のようなカスタムエージェントを設計してください。
 
+Claude Code では、エージェント定義（`.claude/agents/<name>.md`）の frontmatter の `model` で、使うモデルを決めます。executor には低コスト、specialist には高コストのモデルを必ず書いてください。`model` を省くと会話と同じモデルで動き、低コストへの振り分けが効きません。書ける値は `sonnet`・`opus`・`haiku`・`fable`、モデル ID、`inherit`（会話と同じ）です（出典: https://code.claude.com/docs/en/sub-agents 、2026-12-25 取得）。
+
+```markdown
+---
+name: executor
+description: 定型的な修正・要約・初期ドラフトを任せる時に使う
+model: sonnet
+---
+```
+
 ### orchestrator（司令塔）
 
 目的:
