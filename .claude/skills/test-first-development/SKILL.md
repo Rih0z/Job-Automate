@@ -3,7 +3,7 @@ name: test-first-development
 description: "開発の基本サイクル。利用者の機能・改善・不具合の要望を JSON の要件台帳（requirements/v1）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の操作と改ざん検査の CLI（標準ライブラリのみ）と、出典つきの TDD 観点 35 件（criteria/tdd-practices.json）を同梱する。Use when the user asks 'テストを先に書いて実装して', 'TDD で進めて', '要望を台帳に記録して', '要件を JSON で管理して', 'テストファーストで', or when starting code changes in a project that keeps docs/requirements.json. 使わない場面: harness・skill・運用の決まりへの要望の記録（issue 台帳や knowhow を使う）、工程ごとの別エージェントのゲートまで回す時（single-session-tdd がこの skill の上にゲートを足す）、成果物の採点だけ（review-gate）。"
 metadata:
   provenance: official-derived
-  version: "1.3"
+  version: "1.4"
 ---
 
 # test-first-development — 要件台帳とテストを先に書く開発
@@ -31,7 +31,7 @@ metadata:
 
 ## 手順（要件 1 件ごとに繰り返す）
 
-1. **要件を記録する**: 依頼の要件を原文のまま `L add --text "<原文>" --kind feature|improvement|bug [--priority P1|P2|P3]` で入れる。言い換えや要約を text にしない。曖昧な点は実装で決めず利用者に聞き、答えも add する。
+1. **要件を記録する**: 依頼の要件を原文のまま `L add --text "<原文>" --kind feature|improvement|bug [--priority P1|P2|P3]` で入れる（`--priority` を省くと P2）。言い換えや要約を text にしない。曖昧な点は実装で決めず利用者に聞き、答えも add する。
 2. **テストの一覧を作る**: 着手する要件を `L status R-xxx in-progress` にし、確かめるケース（正常・異常・境界・既存の振る舞いを壊さない確認）を一覧に書く。期待値は仕様から決め、実装を動かした出力を正解にしない。どのケースを足すかと代役の選び方は、`.claude/skills/_shared/best-practices/general/test-design.json` の先頭にある場面の表 `ext.situations` だけ（先頭の約 110 行）を読み、when に当たる場面の項目を ID で検索して候補にし、この変更に効かない物は外す（当たる場面が無い時と、ファイルが無い環境では省く）。
 3. **失敗するテストを 1 つ書く**: 一覧の 1 件をテストにして実行し、予想どおりの理由（未実装）で落ちることを確かめる。構文・import・設定の誤りで落ちているなら Red ではない。テストのパスは `L status R-xxx in-progress --tests <パス>` で台帳に足す。
 4. **通す最小の実装**: そのテストを通す分だけ書き、既存の全テストも通す。テストの入力だけに合わせた決め打ちを残さない。
@@ -79,7 +79,7 @@ metadata:
 | pending → in-progress / withdrawn | 可（withdrawn は --reason 必須） |
 | in-progress → in-progress | 可（--tests の追記・--evidence の更新） |
 | in-progress → pending / withdrawn | 可（evidence は消える） |
-| in-progress → passing | 可（tests が 1 件以上・全て実在・空白だけでない --evidence が必須） |
+| in-progress → passing | 可（tests が 1 件以上・全て実在・空白だけでない evidence が必須。in-progress の時に --evidence で保存してあれば、--evidence を省ける） |
 | passing → in-progress（再オープン） | 可（evidence は消える。--evidence は付けられない） |
 | それ以外（pending → passing、passing → withdrawn、withdrawn から出る変化など） | 不可 |
 
@@ -92,8 +92,16 @@ metadata:
 
 ## 改ざんの検査
 
-- `L check`: 形・状態ごとの条件（passing の tests の実在と evidence、withdrawn の reason）を確かめる。add・status・list は、台帳に違反が 1 件でもあると何も書かずに exit 1 で止まる。
-- `L check --against <前の版>`: 前の版から要件が消えた、原文・種類が変わった、tests の要素が消えた、withdrawn が戻った、のどれかで exit 1。前の版は `git show HEAD:docs/requirements.json > <一時ファイル>` で作り、commit の前に実行する。台帳がまだ一度も commit されていない時は `git show` が失敗するので、`--against` を付けずに `L check` だけを行う。
+- `L check`: 形・状態ごとの条件（passing の tests の実在と evidence、withdrawn の reason）を確かめる。add・status・list も先に同じ検査をし、違反が 1 件でもあると何も書かずに exit 1 で止まる。ただし、この事前の検査は tests の実在を見ない。passing の要件のテストファイルが後から消えたことは `L check` でしか分からない（status が実在を見るのは、passing にする要件の tests だけ）。
+- `L check --against <前の版>`: 前の版から要件が消えた、原文・種類が変わった、tests の要素が消えた、withdrawn が戻った、のどれかで exit 1。commit の前に、次の 2 行で前の版を取り出して比べる（bash・Windows PowerShell 5・PowerShell 7 で同じ）。
+
+  ```
+  python -c "import subprocess,sys; d=subprocess.check_output(['git','show','HEAD:docs/requirements.json']); open(sys.argv[1],'wb').write(d)" <一時ファイル>
+  L check --against <一時ファイル>
+  ```
+
+  - `git show … > <一時ファイル>` は使わない。Windows PowerShell 5 の `>` は UTF-16 で書くので、「前の版の JSON が読めない」で exit 1 になる。
+  - 台帳がまだ一度も commit されていない時は 1 行目が失敗するので、`--against` を付けずに `L check` だけを行う。
 - 違反が出た時の直し方:
   - 形の違反（欄の欠け・型・時刻の形式など）は、違反の行に出た要件を手で直す。直した後で `L check --against <前の版>` も通す。
   - `--against` の違反（消えた要件・書き換えた原文・消えたテスト・戻した withdrawn）は、意図した変更ではないので `git checkout -- docs/requirements.json` などで前の版に戻し、CLI の操作でやり直す。
@@ -116,6 +124,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.4 (2026-12-24): 前の版の取り出し方を、Windows PowerShell 5 でも UTF-8 のまま書ける形に直した。保存済みの evidence がある時の省略、add・status・list の事前の検査が tests の実在を見ないこと、`--priority` の既定（P2）を書いた（CR-59）。
 - 1.3 (2026-12-24): 手順 2 で、登録簿の試験の作り方のカタログ（test-design）から、場面に当たる項目を引く文を足した（CR-211）。
 - 1.2 (2026-12-02): 節「欠陥を直す時（レビューの指摘・不具合）」を足した。振る舞いの欠陥と振る舞いを変えない直しを区分し、欠陥は直しを書く前に再現のテストで Red を取る（TDD-10）。直しを入れた後で戻して取った失敗は Red に数えない。TDD-10 の check_ja にも同じ除外を入れた。完了報告の書式に「直しの区分」の行を足した。
 - 1.1: テストファイルを移動した時の付け替えを、再オープンを挟む 2 段の手順に直した。禁止事項を冒頭に移し、前提（Python の版）、完了報告の書式、台帳が未 commit の時と違反が出た時の扱いを足した。
