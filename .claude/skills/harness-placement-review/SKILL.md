@@ -5,7 +5,7 @@ argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス�
 allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.1.2"
+  version: "1.2.0"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し
@@ -68,17 +68,17 @@ metadata:
 ## 手順 B: 今の harness を棚卸しして判定する
 
 1. **棚卸しする。** 対象リポジトリ（既定は今のリポジトリ）で、`audit_groups[]` の 4 群の項目を列挙し、群ごとに件数を数える。使うのは `git ls-files`・`wc -l`・Glob。
-   - G1: CLAUDE.md・AGENTS.md・rules の各ファイルの `##` 見出しの節を 1 項目として数える（見出しの前の冒頭も 1 項目）。ファイルごとの行数も控える。
+   - G1: CLAUDE.md・AGENTS.md・rules・CLAUDE.local.md（git の管理外なので Glob で探す。無ければ数えない）の各ファイルの `##` 見出しの節を 1 項目として数える（見出しの前の冒頭も 1 項目）。ファイルごとの行数も控える。
    - G2: `.claude/skills/*/SKILL.md`。行数と、`disable-model-invocation` の有無を控える。
-   - G3: settings の hooks の登録数と permissions の規則数。
+   - G3: `.claude/settings.json` と `settings.local.json`（後の file は git の管理外なので Glob で探す）の、hooks の登録数、permissions の規則数、自動モードの設定（`autoMode`）の要素の数（`environment`・`allow`・`soft_deny` など全部の一覧の合計。名前は `<ファイル>#autoMode.<一覧>[<番号>]`）。hook の script は、登録の 1 項目に絶対パスを添える（別の項目に数えない）。
    - G4: agents の数、`.mcp.json` の server の数、`enabledPlugins` の数。
-2. **群ごとに判定させる。** 群 1 つに `readonly-reviewer` を 1 体起動する（4 体まで。並列で可。互いの結果は渡さない）。渡すのは次のものだけで、会話の経緯や期待する結論は渡さない。
+2. **群ごとに判定させる。** 群 1 つに `readonly-reviewer` を 1 体起動する（4 体まで。並列で可。互いの結果は渡さない）。`readonly-reviewer` の定義が無い環境では `general-purpose` で起動し、依頼文の冒頭に「ファイルを作成・変更・削除しない」と書く。渡すのは次のものだけで、会話の経緯や期待する結論は渡さない。
    - 対象の項目の一覧と件数（G1 は節ごとに「ファイルの絶対パス#見出し」と開始行、G2〜G4 は絶対パスか登録の名前）
    - 判定表の絶対パス、その群の観点 ID
    - 観点の `principles` を `--resolve --id` で解決した原則ファイルの絶対パス
    - 下の出力形式
 
-   依頼文には次を書く。「全項目を判定し、指摘の無い項目も `ok` として数える。`item` には渡した一覧の名前をそのまま書く。指摘には観点 ID・principle ID・対象の file:line・今の置き場・勧める置き場・根拠の文を付ける。`basis: operator` の観点は `operator` と印を付ける。編集しない」。
+   依頼文には次を書く。「全項目を判定し、指摘の無い項目も `ok` として数える。`item` には渡した一覧の名前をそのまま書く。指摘には観点 ID・principle ID・対象の file:line・今の置き場・勧める置き場・根拠の文・重さを付ける。重さは上から当てて最初に当たる物にする: blocker（破ると害が出る決まりが、止める力の無い置き場にしか無い。または、害の出る操作を許可の規則が通す）・major（置き場が違い、常に読み込む量か守られ方に響く）・minor（それ以外）。`basis: operator` の観点は `operator` と印を付ける。編集しない」。
 3. **照合して保存する。** 群ごとに、棚卸しの件数と、`judged` の中の異なる `item` の数が一致することを確かめる（1 つの項目に指摘が複数あると `judged` の要素は項目より多くなるので、要素の数では比べない）。一致しない群は、漏れた項目だけを渡して判定させ直す。結果は `.tmp/placement-review/<YYYYMMDD-HHMM>.json` に保存する（`.tmp/` が無い環境では応答に出す）。
 4. **報告する。** 指摘を重い順に並べる（blocker・major・minor）。移すかどうかは別の作業として扱い、この手順では直さない。大きな方針の転換になる移動（配布の仕方を plugin に変える等）は、利用者の判断の項目として分けて出す。
 

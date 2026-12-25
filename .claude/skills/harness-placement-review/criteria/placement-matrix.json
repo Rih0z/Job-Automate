@@ -1,6 +1,6 @@
 {
   "schema": "placement-matrix/v1",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "policy": "決まり・手順・連携を、どの仕組み（CLAUDE.md・rules・skill・subagent・workflow・hook・permissions・MCP・plugin・output style）に置くかを判定する表。各行の principles は .claude/skills/_shared/anthropic-principles/ の ID（判定の根拠と逐語の quote はそちらにあり、この表には写さない）。basis: official は公式の文言から直接言えるもの、official-derived は公式の文言を当てはめた解釈、operator は公式に無い運用者の判断。operator の行は外してよく、公式準拠の合否には使わない。",
   "mechanisms": [
     {
@@ -190,7 +190,7 @@
     {"id": "P01", "target": "claude-md", "check": "CLAUDE.md（取り込む AGENTS.md・@import を含めた 1 ファイルごと）が 200 行を超えていないか。超えるなら参照資料を skill へ、一部のコードの指針を paths 付き rule へ移す候補を挙げる", "move_to": ["skill", "rules"], "basis": "official", "principles": ["claude-md.size-target-200", "placement.claude-md-vs-skill"]},
     {"id": "P02", "target": "claude-md・rules", "check": "複数段階の手順の本文や、ときどきしか要らない参照資料が常時読み込まれる場所にないか", "move_to": ["skill"], "basis": "official", "principles": ["claude-md.move-procedures-out", "placement.claude-md-vs-skill", "placement.rules-vs-skills"]},
     {"id": "P03", "target": "claude-md・rules", "check": "特定のファイル・ディレクトリ・言語でしか意味を持たない指示が、paths の無い場所にないか", "move_to": ["rules"], "basis": "official", "principles": ["claude-md.move-procedures-out", "placement.rules-vs-skills"]},
-    {"id": "P04", "target": "claude-md・rules・skill", "check": "例外を許さない語（必ず・MUST・禁止・never・しない）の決まりで、対応する hook・deny が無く指示文だけで守らせているものはないか（hook・deny が既にあれば対応を書く）。allow の狭い規則が、自動モードの検査を通さずに危ない形まで許していないか。自動モードの判断に渡す文を、読まれない共有の設定に書いていないか", "move_to": ["hook", "permissions"], "basis": "official", "principles": ["placement.hook-vs-skill", "hooks.deterministic-zero-exceptions", "claude-md.overspecified-prune-or-hook", "permissions.never-rules-in-deny", "settings.deny-applies-before-trust", "permissions.narrow-allow-skips-classifier", "permissions.automode-prose-user-scope"]},
+    {"id": "P04", "target": "claude-md・rules・skill・permissions・自動モードの設定（autoMode）", "check": "例外を許さない語（必ず・MUST・禁止・never・しない）の決まりで、対応する hook・deny が無く指示文だけで守らせているものはないか（hook・deny が既にあれば対応を書く）。allow の規則が、止めたい危ない形まで許していないか（`Bash(*)` のような広い規則は自動モードの外で効き、狭い規則は自動モードの検査より先に通る）。自動モードの判断に渡す文を、読まれないリポジトリの設定（.claude/settings.json と settings.local.json のどちらも読まれない）に書いていないか", "move_to": ["hook", "permissions"], "basis": "official", "principles": ["placement.hook-vs-skill", "hooks.deterministic-zero-exceptions", "claude-md.overspecified-prune-or-hook", "permissions.never-rules-in-deny", "settings.deny-applies-before-trust", "permissions.narrow-allow-skips-classifier", "permissions.automode-prose-user-scope"]},
     {"id": "P05", "target": "hook", "check": "好みにすぎない内容や、判断の要る内容を hook が強制していないか", "move_to": ["skill", "claude-md", "none"], "basis": "official", "principles": ["claude-md.overspecified-prune-or-hook", "hooks.keep-enforced-set-small", "placement.hook-vs-skill"]},
     {"id": "P06", "target": "skill", "check": "中身が常に知っているべき短い決まりだけの skill はないか（CLAUDE.md の方が合う）", "move_to": ["claude-md"], "basis": "official-derived", "principles": ["placement.claude-md-vs-skill"]},
     {"id": "P07", "target": "skill", "check": "副作用（commit・push・送信・削除・外部の更新）のある skill を model が自動で呼べる状態にしていないか", "move_to": ["skill"], "basis": "official", "principles": ["skills.side-effect-workflows-manual"]},
@@ -207,7 +207,7 @@
   "audit_groups": [
     {"id": "G1", "name": "常時の指示", "items": "CLAUDE.md・AGENTS.md（取り込み先）・.claude/rules/*.md・CLAUDE.local.md", "checks": ["P01", "P02", "P03", "P04", "P13", "P15", "P16"]},
     {"id": "G2", "name": "skills", "items": ".claude/skills/*/SKILL.md（frontmatter と本文の行数）", "checks": ["P04", "P06", "P07", "P08", "P09", "P11", "P14", "P15"]},
-    {"id": "G3", "name": "強制の仕組み", "items": ".claude/settings.json・settings.local.json の hooks と permissions、hook の script", "checks": ["P04", "P05"]},
+    {"id": "G3", "name": "強制の仕組み", "items": ".claude/settings.json・settings.local.json の hooks・permissions・自動モードの設定（autoMode）。hook の script は登録に添える", "checks": ["P04", "P05"]},
     {"id": "G4", "name": "作業者・接続・包装", "items": ".claude/agents/*.md・.mcp.json・有効な plugin（settings の enabledPlugins）", "checks": ["P10", "P11", "P12", "P14"]}
   ]
 }
