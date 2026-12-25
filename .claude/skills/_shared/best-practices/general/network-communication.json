@@ -35,7 +35,8 @@
         "practices": [
           "network-communication.safe-methods-read-only",
           "network-communication.status-by-fault",
-          "network-communication.limit-body-size"
+          "network-communication.limit-body-size",
+          "network-communication.limit-expanded-size"
         ]
       },
       {
@@ -86,7 +87,17 @@
           "network-communication.split-timeouts",
           "network-communication.verify-tls",
           "network-communication.limit-body-size",
+          "network-communication.limit-expanded-size",
           "network-communication.detect-truncated-response"
+        ]
+      },
+      {
+        "id": "expand-received-data",
+        "when": "外から受け取った圧縮 file・圧縮された本文・画像・XML などを、展開するか解析する処理を書く・変える（通信の処理と別の所で展開する時も、部品が自動で展開する時も）",
+        "not_when": "自分たちが作った file だけを展開する時。受け取った物を、展開も解析もせずに置くか渡すだけの時",
+        "practices": [
+          "network-communication.limit-expanded-size",
+          "network-communication.limit-body-size"
         ]
       },
       {
@@ -107,7 +118,7 @@
       "scripts-and-cli": "外部の呼び出しに時間の上限を付けることは scripts-and-cli.bound-every-external-call が持つ。ここは、その上限が何を測るかの分け方だけを持つ",
       "distributed-systems": "冪等の鍵の作り、いくつもの層で再試行が掛け算になる問題、遮断器、負荷を落とすことは distributed-systems が持つ。ここは、1 つの呼び出しの再試行の条件と間隔を持つ",
       "mcp-server-authoring": "MCP サーバーの転送の選び方・127.0.0.1 への結び付け・Origin の確かめ・応答の大きさは mcp-server-authoring が持つ",
-      "secure-development": "入力の中身の検証と秘密情報の扱いは secure-development が持つ。ここは、通信の大きさと時間の上限、TLS、外から来た URL へサーバーがつなぐ時の宛先の制限だけを持つ",
+      "secure-development": "入力の中身の検証と秘密情報の扱いは secure-development が持つ。ここは、通信の大きさと時間の上限、受け取った物を展開した後の大きさの上限、TLS、外から来た URL へサーバーがつなぐ時の宛先の制限だけを持つ",
       "test-run-gating": "試験の流し直しは test-run-gating が持つ"
     },
     "out_of_scope": "API の資源の名前・版の付け方・ページ分け・誤りの本文の形は、API の設計の課題（CR-88）が持つ。ここは、メソッドと状態コードの選び方だけを持つ",
@@ -519,6 +530,47 @@
       "ext": {
         "related": [
           "mcp-server-authoring.security.validate-inputs"
+        ]
+      }
+    },
+    {
+      "id": "network-communication.limit-expanded-size",
+      "title": "受け取った物を展開・解析する時は、展開した後の大きさに上限を付ける",
+      "statement": "受け取った file を展開するか処理する時は、届いた大きさでなく、展開した後の大きさで上限を決める。小さな file が、展開すると巨大な圧縮 file・XML・画像になることがあり、メモリや置き場を使い切る。",
+      "check": "外から来た圧縮 file・圧縮された本文・画像・XML などを展開か解析する所ごとに、次のどれかがあるか。どれも無ければ不合格。（1）展開しながら、膨らむ物（バイト数・入れ子の深さ・file の数など）を数え、上限を超えたらそこで止める。（2）画像は、画素を読む前に、縦と横から画素の数を計算し、上限を超えたら断る。（3）部品の上限に任せ、誤りになって止まる値を確かめて、その値でよいと書いてある（警告だけで続く値は、上限に数えない）。（4）膨らむ機能を切るか、それを使う入力を断る（XML の DTD と実体の宣言など）。圧縮 file や圧縮された本文で、相手が書いた展開後の大きさだけを見て決めている所と、全部を展開してから測っている所は不合格。どの場合も、上限を超える入力か、断るはずの入力の試験があるか。無ければ不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-file-upload",
+          "locator": "Upload and Download Limits",
+          "quote": "If the system is going to extract the files or process them, the file size limit should be considered after file decompression is conducted and by using secure methods to calculate zip files size",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-file-upload",
+          "locator": "Malicious Files",
+          "quote": "ZIP bombs, XML bombs (otherwise known as billion laughs attack)",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pillow-image",
+          "locator": "Functions",
+          "quote": "Pillow will issue a DecompressionBombWarning if the number of pixels in an image is over a certain limit",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pillow-image",
+          "locator": "Functions",
+          "quote": "designed to crash or cause disruption by using up a lot of memory",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "届いた大きさの上限（limit-body-size）を通った小さな file でも、展開すると、サーバーの全体を止める大きさになりうる。",
+      "adaptation": "出典が言うのは、展開した後の大きさで上限を考えること、zip の大きさを安全な方法で計算すること、XML にも同じ攻撃があること、画像の画素の数の上限まで。展開しながら数えて止めること、file の数・入れ子の深さ・本文の圧縮（Content-Encoding）にも広げること、膨らむ機能を切れば上限の代わりになること、試験を求めることは、出典に無い当てはめ。Pillow の既定は、MAX_IMAGE_PIXELS を超えると警告だけで、その 2 倍を超えた時に誤りになる（check の（3）の値は 2 倍の方）。",
+      "ext": {
+        "related": [
+          "network-communication.limit-body-size",
+          "test-design.fuzz-untrusted-input-parsers"
         ]
       }
     },
@@ -960,6 +1012,32 @@
       "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html",
       "sha256": "3be1b8e3210a3cfb3c6eae7ef00ba4ba8db430311c228d44a210d9c7da0b60c5",
       "note": "ライセンスの表示を確かめられなかった。"
+    },
+    {
+      "id": "owasp-file-upload",
+      "title": "File Upload Cheat Sheet",
+      "publisher": "OWASP",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "sha256": "2b0a2e02dd6e6b8fa373175e9e739989412bf821b04124501060de7e50d79176",
+      "note": "ライセンスはページの下の表示で確かめた。"
+    },
+    {
+      "id": "pillow-image",
+      "title": "Image module",
+      "publisher": "Pillow",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "MIT-CMU",
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "sha256": "56d5c4afb3591e40e42423a869d236bd21bb351e58586791444ee77fc2fd2085",
+      "note": "stable の頁なので、版が上がると中身が変わる。ライセンスは配布元の LICENSE で確かめた。"
     }
   ]
 }
