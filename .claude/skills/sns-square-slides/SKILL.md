@@ -1,11 +1,11 @@
 ---
 name: sns-square-slides
 description: "SNS（X など）の投稿に添える正方形のスライド 4 枚の構成（各枚の役割・暗い地と明るい地の並び・文字量・注記の書き方）と投稿文との分担を決め、設定 JSON から 1080x1080 の JPEG を 4 枚作る（python-pptx → LibreOffice で PDF → poppler で JPEG）。Use when the user asks 'SNS 用のスライドを作って', 'X に載せる画像 4 枚を作って', '告知用の正方形スライド', '投稿用のカード画像を作って', 'ツイートに付けるスライド構成', 'make four square images for an X post', 'SNS carousel slides'. 使わない場面: 16:9 の発表資料（slide-composition-planner と作成 skill）、HTML スライド（slides-pro）、SNS への投稿そのもの（この skill は投稿しない）、サムネイル 1 枚の画像生成（thumbnail-generation）。"
-allowed-tools: Read Write Glob Grep Bash Agent
+allowed-tools: Read Write Glob Grep Agent Bash(python3 --version) Bash(python --version) Bash(python3 .claude/skills/sns-square-slides/scripts/make_square_cards.py *) Bash(python .claude/skills/sns-square-slides/scripts/make_square_cards.py *)
 argument-hint: "<元にする記事・資料の絶対パス> [出力先ディレクトリの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # SNS 投稿用の正方形スライド 4 枚
@@ -103,6 +103,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.1.3（2026-12-25）: allowed-tools の `Bash` を、`make_square_cards.py`（`python3` と `python`）と版の確かめだけに絞った（CR-112）
 - 1.1.2（2026-12-25）: `python3` が無い環境での読み替えを書いた。`--preflight` が、UTF-8 でない Windows で日本語のフォント名を読めずに落ちるのを直した（CR-215）
 - 1.1.1（2026-12-25）: 道具の確かめに `--config` を付け、`cards.json` で指定したフォントを確かめる形にした
 - 1.1.0（2026-11-30）: 直しと点検の上限（最大 2 回）をやめ、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行と、重大な指摘の対応の 1 文にした（CR-81 の段 2）
