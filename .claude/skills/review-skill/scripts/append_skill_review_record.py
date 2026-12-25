@@ -3,7 +3,7 @@
 
 使い方（メイン session が、レビュー開始前に skill_review_gate.py --hash SKILL で得た値を --expected-hash に渡す）:
   python append_skill_review_record.py --skill NAME --expected-hash HASH --result-file F \\
-      --agent-id ID --subagent-type readonly-reviewer --model M [--unavailable 出典ID=理由 ...] [--repo-root R]
+      --principle-manifest F2 --agent-id ID --subagent-type 起動したagentの名前 --model M [--unavailable 出典ID=理由 ...] [--repo-root R]
 
 - reviewed_at は本 script が保存時の現在の UTC で付ける（呼び出し元は渡せない）。content_hash も保存時に実ファイルから再計算し、
   --expected-hash と違えば拒否する（レビュー中に編集された内容に PASS を付けない）。渡された値は保存しない。

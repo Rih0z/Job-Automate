@@ -35,7 +35,8 @@ skill 1 つにつき、次を順に行う。
    - 作成意図・設計判断・会話履歴・自己評価は渡さない（`forbid_to_reviewer`）。skill の内容の埋め込みもしない。
 3. レビュアーが返した JSON（`output_schema` の形）を `.tmp/` 配下のファイルに UTF-8 で保存する。Agent の結果から agent_id と実行モデルを転記する。取得できなかった値は `unavailable`。
 4. 記録を保存する:
-   `python .claude/skills/review-skill/scripts/append_skill_review_record.py --skill SKILL名 --expected-hash HASH --result-file .tmp/result.json --principle-manifest .tmp/principle-manifest.json --agent-id ID --subagent-type readonly-reviewer --model MODEL`
+   `python .claude/skills/review-skill/scripts/append_skill_review_record.py --skill SKILL名 --expected-hash HASH --result-file .tmp/result.json --principle-manifest .tmp/principle-manifest.json --agent-id ID --subagent-type AGENT名 --model MODEL`
+   - `AGENT名` には、実際に起動した agent の名前を書く（ふつうは `readonly-reviewer`。無くて `general-purpose` で起動した時は、その名前）。
    - 保存前に、結果の JSON に他プロジェクト由来の会社名・顧客名・個人名が混ざっていないか grep で確かめる（公開 repo）。
    - レビュー中に skill が編集されていたら hash が合わず拒否される。再度手順 1 から行う。
    - レビュー中に観点や参照原則が変わった場合も拒否される。参照原則の変更後はその原則を記録した結果が STALE になる。

@@ -4,7 +4,7 @@ description: "Adds Serena MCP (semantic codebase analysis via uvx) or a Windows 
 allowed-tools: Read Glob Bash(uvx --version) Bash(node --version) Bash(python -m json.tool .mcp.json) Bash(claude mcp list)
 metadata:
   provenance: domain-prompt
-  version: "1.3"
+  version: "1.4"
   updated: "2026-12-25"
 ---
 
@@ -39,7 +39,7 @@ metadata:
         "--from", "git+https://github.com/oraios/serena",
         "serena", "start-mcp-server",
         "--project", "__PROJECT_ABSOLUTE_PATH__",
-        "--context", "ide-assistant",
+        "--context", "claude-code",
         "--log-level", "INFO"
       ]
     }
@@ -88,7 +88,7 @@ metadata:
 
 ## カスタムツールの実装
 
-`server.js` 側のカスタムツール実装（エラー応答、`inputSchema` の設計）は本 skill の対象外。必要な場合は `skill-authoring-guide/references/instruction-design.md` を参照する。
+`server.js` 側のカスタムツール実装（エラー応答、`inputSchema` の設計）は本 skill の対象外。設計の観点は、`mcp-server-review` skill が使うカタログ `mcp-server-authoring.json` を参照する。
 
 ## 評価シナリオ
 
@@ -115,5 +115,6 @@ skill 無しでは、既存の `.mcp.json` を上書きする、プレースホ�
 
 ## 更新履歴
 
+- 1.4 (2026-12-25): Serena の `--context` を、廃止予定の `ide-assistant` から `claude-code` に替え、カスタムツールの設計の参照先を合う物に替えた（CR-197）。
 - 1.3 (2026-12-25): `.mcp.json` を書く前に、足すエントリを示して利用者の確認を取る手順を足した。確認なしで使える道具を、読み取りと、この手順が使う確認用のコマンド 4 つに絞った。自動起動を残す理由を書いた。
 - 1.2 (2026-11-26): JSON 検査の機械化、初回承認の記載、バックアップの重複回避、報告の型、評価シナリオを追加。カスタムツール実装の節を外し参照のみにした。

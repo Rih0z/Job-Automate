@@ -14,7 +14,7 @@
 
   "このプロジェクトに対応するように修正してください。",
 
-      "--context", "ide-assistant",
+      "--context", "claude-code",
 
       "--log-level", "INFO"
 

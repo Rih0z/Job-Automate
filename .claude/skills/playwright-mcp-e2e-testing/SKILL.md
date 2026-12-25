@@ -3,7 +3,7 @@ name: playwright-mcp-e2e-testing
 description: "Sets up the Playwright MCP server (.mcp.json) and runs a comprehensive frontend+backend+integration E2E test pass (responsive screenshots, form/auth flows, browser compatibility, API CRUD, performance, security, error handling) with a structured screenshot-evidence naming convention and results report. Use when the user asks to 'Playwright MCPをセットアップして', 'E2Eテストを実行して', 'PlaywrightでUIテストして', or asks for Playwright MCP browser testing. 使わない場面: 単体テスト・API 単体の自動テスト（single-session-tdd / three-agent-tdd-workflow）、変更差分のレビュー（review-changes）、MCP サーバーの一般的な導入（mcp-server-setup）。"
 metadata:
   provenance: domain-prompt
-  version: "1.3"
+  version: "1.4"
   updated: "2026-12-25"
 ---
 
@@ -92,8 +92,8 @@ metadata:
 
 各テストは次の基準で PASS / FAIL / 未実施を付ける。
 
-- **PASS**: 期待する表示・遷移・ステータスコードが得られ、コンソールにエラーがない。
-- **FAIL**: 期待と異なる結果、コンソールエラー、HTTP 4xx/5xx（異常系テストで意図したものを除く）。実際の値と期待値を記録する。
+- **PASS**: 期待する表示・遷移・ステータスコードが得られ、コンソールにエラーがない（異常系テストで意図した 4xx/5xx によって出る読み込み失敗のエラーは除き、除いた物を記録に書く）。
+- **FAIL**: 期待と異なる結果、コンソールエラー、HTTP 4xx/5xx（異常系テストで意図した 4xx/5xx と、それによって出る読み込み失敗のエラーを除く）。実際の値と期待値を記録する。
 - **未実施**: 前提（環境・権限・対象機能の有無）が満たせず実行できなかった。理由を書く。
 - 性能は、ユーザーが基準を指定した場合のみ数値で判定する。指定がなければ測定値を記録するだけにして、合否は付けない。
 
@@ -225,3 +225,4 @@ metadata:
 - 1.1: 合否判定、接続確認、レポートのひな形(references/)、使用例を追加
 - 1.2: ブラウザ切替の手順(`--help` での確認つき)、実行項目の選び方、日時形式の定義、他の skill が無い場合の扱いを追加
 - 1.3: 設定ファイルの変更・データの変更・負荷・セキュリティテストの前に利用者の了承を取る決まりを冒頭にまとめ、自動起動を残す理由を書いた。今の版に無い `browser_install` を `install-browser` のコマンドに替え、通信の本文を取るツールを足し、ブラウザの切替の後に設定を戻す手順を足した
+- 1.4: 異常系テストで意図した 4xx/5xx によるコンソールのエラーを、FAIL に数えない形にした（CR-197）
