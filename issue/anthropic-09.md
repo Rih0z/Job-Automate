@@ -1,7 +1,7 @@
 # 原則編集から影響確認までの保守手順を一つにする
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 70）
+長期計画: `docs/pages/roadmap.json`（通し順位 69）
 関連: issue/anthropic-01.md、issue/anthropic-02.md、issue/anthropic-03.md、issue/anthropic-04.md、issue/anthropic-05.md、issue/anthropic-06.md、issue/anthropic-07.md、issue/anthropic-08.md（先行課題）、.claude/skills/_shared/compliance-status.json#CR-46（本文が引く）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める。長期計画の関係の列）
 
 ## 現状と問題
@@ -23,7 +23,7 @@
 `principles` の行が 33 件、open の課題が 5 件（CR-68・CR-72・CR-73・CR-76・CR-195）ある（82fac97 の時点）。誤りと決まった数ではなく、原則の変わった後の文と照らして確かめる候補の数。
 
 - 見分け方: 行は、原則の意味の欄（`statement`・`current_statement`・`check`・`applies_to`・`normativity`・`normativity_note`）を最後に変えた commit が、台帳の同じ ID の行を最後に変えた commit より後の物。課題は、起票の日より後の日に、引いた原則の同じ欄が変わった物。
-- 取り直しの命令（リポジトリのルートで。読むだけ、20 秒ほど）: `python .tmp/work/anthropic-03/stale_rows2.py`。2026-12-25 の一覧は `.tmp/work/anthropic-03/candidates.txt`。どちらも端末だけの file で、無い時は見分け方のとおりに git の履歴から数える。
+- 取り直しの命令（リポジトリのルートで。読むだけ、20 秒ほど）: `python .tmp/work/anthropic-03/stale_rows2.py`。2026-12-25 の一覧は `.claude/review-history/compliance/2026-12-25-anthropic-03.json` の `handed_over`。命令の script は端末だけの file で、無い時は見分け方のとおりに git の履歴から数える。
 - 限界: 見直して変えなかった行は候補に残り、別の理由で行を変えると候補から消える。起票と同じ日に変わった原則は、課題の側では数えない。
 
 ## 正本の docs（2026-12-19）

@@ -1,7 +1,7 @@
 # 公式原則の変更を既存のレビュー記録に反映する
 
 優先度 P1
-長期計画: `docs/pages/roadmap.json`（通し順位 19）
+長期計画: `docs/pages/roadmap.json`（完了。順位なし）
 関連: issue/anthropic-01.md（先行課題）、issue/anthropic-04.md、issue/anthropic-08.md、issue/anthropic-09.md（この票を先行課題に挙げる票）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める）
 
 ## 現状と問題
@@ -28,7 +28,7 @@
 
 ## 進捗（2026-12-25）
 
-残り（review-skill のほかの監査の入口への適用）を再開した。完了条件の 4 つ（原則の ID と内容の hash の記録、変わった記録の再レビュー、取得日だけの更新と無関係な原則の変更では変わらないこと、旧形式の移行）は、`review-skill` で満たしていることを 82fac97 で確かめ直した。ほかの監査の入口は、公式の原則を引く手順を挙げて、適用と適用外を理由つきで分けた。台帳の採用状況の行の見直しは anthropic-09 が引き受けた。残りは、`skills-audit` の全体の監査の順番の直しと、skill 単位の棚卸しの記録の公開。記録は `.claude/review-history/compliance/` に `<実施日>-anthropic-03.json` の名前で置く予定。続きの状態は端末の `.tmp/work/anthropic-03/progress.md`。
+残り（review-skill のほかの監査の入口への適用）を再開した。完了条件の 4 つ（原則の ID と内容の hash の記録、変わった記録の再レビュー、取得日だけの更新と無関係な原則の変更では変わらないこと、旧形式の移行）は、`review-skill` で満たしていることを 82fac97 で確かめ直した。ほかの監査の入口は、公式の原則を引く手順を挙げて、適用と適用外を理由つきで分けた。台帳の採用状況の行の見直しは anthropic-09 が引き受けた。`skills-audit` 1.4.3 で全体の監査の順番を直し、76 個の skill の棚卸しと条件ごとの証拠を `.claude/review-history/compliance/2026-12-25-anthropic-03.json` に残した（75b6dc0）。計画の審査 87 点、review-skill 91 点、記録の照合はどれも PASS。残る作業は無い。
 
 ## 長期計画と配下スキルへの反映
 
