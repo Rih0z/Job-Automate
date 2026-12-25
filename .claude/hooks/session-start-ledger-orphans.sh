@@ -16,7 +16,7 @@ PYTHON=""
 for cand in python3 python py; do
   p="$(command -v "$cand" 2>/dev/null)" || continue
   case "$p" in
-    */WindowsApps/*|*\WindowsApps\*) continue ;;
+    */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
   if "$cand" -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break

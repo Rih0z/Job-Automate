@@ -38,6 +38,7 @@ HARNESS_GROUP = 12
 
 CHECKS = [
     [SHARED + "scripts/check_compliance_status.py"],
+    [SHARED + "scripts/lint_code.py"],
     [SHARED + "scripts/best_practices_catalog.py", "check"],
     [SHARED + "scripts/best_practices_catalog.py", "scan"],
     [SHARED + "scripts/anthropic_catalog.py", SHARED + "anthropic-principles",

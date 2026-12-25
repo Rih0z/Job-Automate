@@ -329,8 +329,8 @@ class WriteHookPythonWithoutSite(Base):
         self.assertEqual(self.with_site(), [])
 
 
-class LedgerHooksPythonWithoutSite(Base):
-    """指示の記録・Stop・SessionEnd の hook が起動する python のすべてに -S を付ける（CR-154。中断されると利用者の指示が台帳から抜ける）。"""
+class LedgerHooksBase(Base):
+    """指示の記録・Stop・SessionEnd の hook を、偽の python の候補を置いた場で動かす部品。"""
     HOOKS = ("user-prompt-capture.sh", "stop-session-ledger-gate.sh", "session-end-ledger.sh")
 
     def setUp(self):
@@ -359,6 +359,10 @@ class LedgerHooksPythonWithoutSite(Base):
             self.assertIn("指示その1", j["reason"])
         else:
             self.assertFalse(self.ledger_path("s1").exists())
+
+
+class LedgerHooksPythonWithoutSite(LedgerHooksBase):
+    """指示の記録・Stop・SessionEnd の hook が起動する python のすべてに -S を付ける（CR-154。中断されると利用者の指示が台帳から抜ける）。"""
 
     def test_ledger_hooks_start_no_python_with_site(self):  # S1
         self.put_pythons("real", "real", "real")
@@ -403,6 +407,43 @@ class LedgerHooksPythonWithoutSite(Base):
                 before = len(self.with_site())
                 self.assert_works(name)
                 self.assertEqual(self.with_site()[before:], [])
+
+
+class WindowsAppsPathWithBackslashes(LedgerHooksBase):
+    """command -v が \\ 区切りの WindowsApps のパスを返した候補を、起動せずに次へ進む（CR-218）。Store を開くだけの置き換えは、起動すると止まることがある。"""
+    HOOKS = LedgerHooksBase.HOOKS + ("post-write-tmp-register.sh", "session-start-ledger-orphans.sh")
+
+    def setUp(self):
+        super().setUp()
+        self.put_pythons("broken", "real", "real")
+        fake = self.root / "fake-command.sh"     # bash の script は、始まる前に BASH_ENV の file を読む
+        fake.write_text("command() {\n  if [ \"$1 $2\" = \"-v python3\" ]; then\n"
+                        "    printf '%s\\n' 'C:\\Users\\x\\AppData\\Local\\Microsoft\\WindowsApps\\python3'\n"
+                        "  else\n    builtin command \"$@\"\n  fi\n}\n", encoding="utf-8", newline="\n")
+        patcher = mock.patch.dict(os.environ, {"BASH_ENV": fake.as_posix()})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def assert_works(self, name):
+        if name == "post-write-tmp-register.sh":
+            r = self.hook(name, {"session_id": "s1", "hook_event_name": "PostToolUse", "tool_name": "Write",
+                                 "tool_input": {"file_path": str(self.root / ".tmp" / "a.json")}})
+            self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+            self.assertEqual([f["path"] for f in self.ledger("s1")["files"]], [".tmp/a.json"])
+        elif name == "session-start-ledger-orphans.sh":
+            self.write_ledger("old", ["in-scope"], ended=True)
+            r = self.hook(name, {"session_id": "s1", "hook_event_name": "SessionStart"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("孤児: .tmp/session-ledger/old.json 未消化 1 件", r.stdout)
+        else:
+            super().assert_works(name)
+
+    def test_backslash_windowsapps_candidate_is_not_started(self):  # B1・B2
+        for name in self.HOOKS:
+            with self.subTest(hook=name):
+                (self.root / "broken.txt").unlink(missing_ok=True)
+                self.assert_works(name)
+                self.assertFalse(self.broken_was_run())
 
 
 if __name__ == "__main__":

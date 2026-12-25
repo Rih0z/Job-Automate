@@ -450,6 +450,10 @@
               "<code>gh run list --workflow checks.yml --limit 3</code>。落ちた組の出力は <code>gh run view &lt;番号&gt; --log-failed</code>（番号は一覧の <code>ID</code> の列）"
             ],
             [
+              "シェルと Python の書き方の誤りを調べる",
+              "<code>python .claude/skills/_shared/scripts/lint_code.py</code>。初めての時は、先に <code>--install</code> を付けて道具を入れる"
+            ],
+            [
               "落ちた物だけを手元で回す",
               "<code>python .claude/skills/_shared/scripts/run_checks.py --only &lt;名前の一部&gt;</code>"
             ],
@@ -466,6 +470,10 @@
         {
           "type": "p",
           "html": "新しい試験は、名前が <code>test_*.py</code>・<code>test_*.sh</code>・<code>*.test.sh</code> なら自動で見つかる（<code>git add</code> した後。<code>fixtures</code> の下は拾わず、<code>run_tests.py</code> がある <code>scripts/tests/</code> では、それだけを回す）。新しい検査は、道具の中の一覧 <code>CHECKS</code> に足す。決まりの文にあっても回さない物（この端末だけの設定を見る物、作った成果物を 1 つずつ渡して使う物など）は、理由を <code>EXCLUDED</code> に書く。"
+        },
+        {
+          "type": "p",
+          "html": "回す物の中に、書き方の誤りを見つける <code>lint_code.py</code> がある（<code>CR-218</code>（シェルと Python の書き方の誤りを道具で見つける））。シェルは <code>ShellCheck</code>、Python は <code>ruff</code> という公開の道具を使い、引用符の漏れや、いつまでも使い回される既定値などを見つける。Python は、当たればふつう動きの誤りになる規則だけを選び、シェルは、道具の既定の規則から、主に、正しい書き方に当たる物を除いて使う。版と中身の照合用の値は <code>lint-requirements.txt</code> で固定し、道具はこのリポジトリの <code>.tmp/lint-tools/</code> にだけ入る。GitHub の上では自動で入れ、入れられなければ失敗にする。手元では自動で取得せず、道具が無ければ飛ばして <code>OK (skipped=1)</code> と出す（<code>run_checks.py</code> では「中で飛ばした試験 1 件」と出る。確かめた事にはならない）。誤りでない所が当たった時は、理由を添えて外す。Python はその行の終わりに <code># noqa: E722 — 理由</code>、シェルは前の行に <code># shellcheck disable=SC2086 # 理由</code> と書く。見る規則の一覧と、除いた規則の理由は、<code>lint_code.py</code> の中にある。"
         },
         {
           "type": "p",

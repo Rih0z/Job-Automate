@@ -1,0 +1,15 @@
+# lint_code.py が使う道具。版と wheel の sha256 を固定する（CR-218）。
+# sha256 の取り方: https://pypi.org/pypi/<package>/<版>/json の urls[] の digests.sha256 を写す。
+# 上が Windows（win_amd64）、下が GitHub の Linux の runner（manylinux の x86_64）。ほかの環境では pip が hash の不一致で止まるので、同じ取り方で足す。
+# 日々の CI は Windows だけなので、版を上げた時は Linux の分も次の命令で取れることを確かめる（今の版は 2026-12-25 に確かめた）:
+#   python -m pip download --no-deps --only-binary :all: --require-hashes --platform manylinux2014_x86_64 -d <空の場所> -r <この file>
+# 素性（2026-12-25 に PyPI の記録で確かめた）:
+#   ruff: 作者は astral-sh。最後の版は 2026-12-17 で、ほぼ毎週か隔週に出ている
+#   shellcheck-py: ShellCheck の公式の実行物を wheel に包む、第三者（ryanrhee）の package。最後の版は 2026-12-16 で、ShellCheck の版に合わせて出る
+# 既知の脆弱性: 上の JSON の vulnerabilities を見る（今の 2 つは 0 件）。定期に知らせる仕組みは無いので、版を上げる時に人が確かめる
+ruff==0.17.8 \
+    --hash=sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2 \
+    --hash=sha256:c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824
+shellcheck-py==0.12.0.1 \
+    --hash=sha256:d704211f984dcf4a2af86fa170e93cb1dcdb175da9e2a4d14e4850a8be95b510 \
+    --hash=sha256:31ffd1104e3855bcb4801325d499bc132128830dd45d32cb867885123b9aa0ef

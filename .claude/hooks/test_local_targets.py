@@ -1589,7 +1589,7 @@ class PdfLexer(unittest.TestCase):
         self.assertEqual(self.scan(pdf_obj_stream(d, FLATE_HIT, sep=b""), "g.pdf")[0], self.hit("g.pdf"))
 
     def rle_payload(self):
-        """特別な字（% ( ) \ < >）を含まない、Proj_x1 を Flate で包んだ中身（決まった手順で選ぶ）。"""
+        """特別な字（% ( ) \\ < >）を含まない、Proj_x1 を Flate で包んだ中身（決まった手順で選ぶ）。"""
         special = set(b"%()<>\\")
         def rle(d):
             c = zlib.compressobj(9, zlib.DEFLATED, 15, 8, zlib.Z_RLE)
