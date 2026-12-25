@@ -1,11 +1,11 @@
 ---
 name: slide-composition-planner
 description: "スライドを作る前に、構成（聴衆・結論・各スライドの主張・根拠・図表・視線の起点・配色の役割）を決め、形式非依存の deck-spec.json として出力する。構成は出典付きのベストプラクティス JSON（slide-best-practices.json）で機械検査する。pptx 生成 skill（標準の pptx skill など）へ deck-spec.json を渡して作らせる前段。Use when the user asks 'スライドの構成を決めて', 'スライドを作る前に構成案を作って', '資料の構成を JSON で', 'deck-spec を作って', 'デザインも考えた構成にして'. 使わない場面: pptx の生成そのもの（生成 skill を使う）、完成した pptx のレビュー（slide-clarity-review）、HTML スライドの生成（slides-pro）。"
-allowed-tools: Read Write Glob Grep Bash
+allowed-tools: Read Write Glob Grep Bash(python .claude/skills/_shared/scripts/validate_slide_data.py *)
 argument-hint: "<元資料の絶対パス（任意）> [目的・聴衆・発表時間]"
 metadata:
   provenance: domain-prompt
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # スライド構成決定（pptx 生成の前段）
@@ -207,6 +207,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 更新履歴
 
+- 1.4.1（2026-12-25）: allowed-tools の `Bash` を、検査の `validate_slide_data.py` だけに絞った（CR-112）
 - 1.4.0（2026-11-30）: 検査が 2 周で通らない時にすぐ聞く規則を、同じ項目の再発・違反が減らない時に別のエージェントの見直しを挟む形にした（CR-81 の段 2）
 - 1.3.0（2026-11-12）: 設計図 v3（聴衆の道具・持ち帰り 1〜3 個・各スライドが支える持ち帰り・前とのつながり・同じ型の繰り返し・目次と章の一致・呼びかけの位置）と、その構造の検査を追加。AI が作った資料を人が手直しした差分（脇道の章・逆向きの例・同じ型の 3 回目の削除、前の章の成果物を次の章で使う流れ、まとめを最後に）から導いた
 - 1.2.0（2026-11-06）: 設計図 v2（章立て・目的と前提・例の型・素材の置き場所・用語の一覧・付録の順序）と、その構造の検査を追加。本編の最後を「参考の区切りより前」とした。空の枠と表の高さの運用上の注意を追加
