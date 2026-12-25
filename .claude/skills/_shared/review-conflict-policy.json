@@ -140,6 +140,7 @@
     {"skill": "agent-harness-bootstrap", "where": "SKILL.md の Step 7・Step 9 と、step7-reviewer-procedure.md・step8-step9-output-and-verify.md・selection-flow.md の不合格時の共通の 1 行、operational-knowhow.md の「進まない時」"},
     {"skill": "harness-setup-review", "where": "SKILL.md の手順の、FAIL の時の共通の 1 行"},
     {"skill": "handoff-cold-read", "where": "criteria/cold-read.json の retry_and_incomplete の②③・stop_with_fail と、SKILL.md の手順 3 の未完了の箇条"},
-    {"skill": "mcp-server-review", "where": "SKILL.md の手順 5 の FAIL の箇条と「限界」、criteria/profiles.json の N/A の rule と loop"}
+    {"skill": "mcp-server-review", "where": "SKILL.md の手順 5 の FAIL の箇条と「限界」、criteria/profiles.json の N/A の rule と loop"},
+    {"skill": "minimal-first-development", "where": "SKILL.md の節 C の 1 の、合否を返す審査の指摘の箇条"}
   ]
 }
