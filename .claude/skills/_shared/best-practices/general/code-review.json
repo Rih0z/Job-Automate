@@ -41,6 +41,19 @@
       "url": "https://google.github.io/eng-practices/review/developer/cl-descriptions.html",
       "sha256": "c071a49aa4258f1df7fa89d9bde05b2168837345aeab1f981f76acf74f94fcf7",
       "note": "ライセンスは google-review-standard と同じ。"
+    },
+    {
+      "id": "google-looking-for",
+      "title": "What to look for in a code review",
+      "publisher": "Google (eng-practices)",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 3.0",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+      "sha256": "5946a2fa713dbafed9a2846e187be7705e3f3240c2b925f13d45530791c0e4af",
+      "note": "ライセンスは google-review-standard と同じ。"
     }
   ],
   "practices": [
@@ -143,18 +156,94 @@
         }
       ],
       "adaptation": "日本語のコミットメッセージでは命令形の代わりに、何をしたかを述べる短い文（例: 『〜を直す』）にする。"
+    },
+    {
+      "id": "code-review.read-every-line-or-say-what-was-skipped",
+      "title": "任された所は全部の行を読み、読んでいない所は書く",
+      "statement": "審査する人は、任された所のうち人が書いた code を 1 行ずつ読み、中を見ずに問題が無いと決めない。データや生成物は流し見でよい。一部のファイルや観点だけを見た時は、どこを見たかを書く。",
+      "check": "審査の結果に、読んだ範囲（ファイルか観点）と、読まなかった・流し見した所が書いてあるか。変更されたファイルのうち、読んだとも読まなかったとも書かれていない物が 1 つでもあれば不合格。人が書いた code を、流し見か未読のまま『問題なし』と判定していても不合格。未読か流し見と名前を挙げ、その所の判定を『未確認』にしていれば合格。生成物とデータのファイルは、流し見と書いてあれば、判定をしてもよい。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-looking-for",
+          "locator": "Every Line",
+          "quote": "don’t scan over a human-written class, function, or block of code and assume that what’s inside of it is okay.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-looking-for",
+          "locator": "Exceptions",
+          "quote": "In these cases, note in a comment which parts you reviewed.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "出典が、見た所を書くよう求めるのは、複数の審査役で分けて見る時。1 人の審査でも書かせること（別エージェントの審査は、読まなかった所を言わずに合格を返せるため）と、『未確認』と書けば合格にする線引きは、出典に無い運用の判断。"
+    },
+    {
+      "id": "code-review.read-surrounding-code",
+      "title": "変えた行だけでなく、周りの code まで見て判断する",
+      "statement": "審査の画面に出るのは変えた所の前後の数行だけなので、変更に意味が通るかを、ファイル全体とシステム全体の中で見る。小さな変更の積み重ねで複雑になることを防ぐ。",
+      "check": "変えた関数・手順の全体と、それを呼ぶ所（使う側）を見て判定したことが、指摘か見た範囲の記述から分かるか。分からなければ不合格。ただし、渡された範囲に呼ぶ所が無い時は使う側への影響を『未確認』と、使う側が無い変更ではその旨を書いてあれば合格。呼ぶ所を見ていないのに、使う側への影響を『問題なし』と書いていれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-looking-for",
+          "locator": "Context",
+          "quote": "Sometimes you have to look at the whole file to be sure that the change actually makes sense.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-looking-for",
+          "locator": "Context",
+          "quote": "Most systems become complex through many small changes that add up",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "呼ぶ所まで見ることは、出典の『システム全体の中で見る』の当てはめ。見られない時に『未確認』と、使う側が無い時にその旨を書かせるのは、出典に無い運用の判断。"
+    },
+    {
+      "id": "code-review.comments-explain-why",
+      "title": "コメントには、何をしているかでなく、なぜそうしたかを書く",
+      "statement": "コメントが役に立つのは、code の在る理由や決めた訳のように、code 自身では表せないことを書く時。何をしているかの説明が要るなら、先に code を分かりやすくする。正規表現や込み入った手順は、動きの説明も役に立つ。",
+      "check": "足した・変えたコメントと、変更した所の近くに前からあるコメントを見る。変更で事実と合わなくなったコメントか、この変更で済んだ TODO が残っていれば不合格。すぐ下の code を言い換えただけのコメントは、消すか理由に直す提案（任意）にとどめ、それだけでは不合格にしない。関数・モジュールの使い方の説明（docstring など）と、正規表現・込み入った手順の説明は、言い換えに数えない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-looking-for",
+          "locator": "Comments",
+          "quote": "Usually comments are useful when they explain why some code exists, and should not be explaining what some code is doing.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-looking-for",
+          "locator": "Comments",
+          "quote": "Maybe there is a TODO that can be removed now, a comment advising against this change being made, etc.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "言い換えのコメントを任意の提案にとどめ、事実と合わないコメントと済んだ TODO を不合格にするのは、出典に無い運用の判断（前者は読みにくいだけで、後者は次に直す人を誤らせる）。"
+    },
+    {
+      "id": "code-review.update-docs-with-behavior",
+      "title": "使い方が変わる変更では、その文書も同じ変更で直す",
+      "statement": "使う人が作る・試す・使う・出すやり方が変わる変更では、README などの関係する文書も直っているかを見る。code を消すか廃止する時は、文書も消すかを考える。文書が無ければ求める。",
+      "check": "コマンド・引数・設定・出力・手順が変わるか消える差分で、それを説明している文書（README・手順書・--help の文・例）に、古い説明が残っていないか。残っている所が 1 か所でもあれば不合格。渡された範囲に文書が無く、探せない時は『未確認』と書いてあれば合格。変更の前からある別の古さは、分けて書く。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "google-looking-for",
+          "locator": "Documentation",
+          "quote": "If a CL changes how users build, test, interact with, or release code, check to see that it also updates associated documentation",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "google-looking-for",
+          "locator": "Documentation",
+          "quote": "If the CL deletes or deprecates code, consider whether the documentation should also be deleted.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "1 か所でも残っていれば不合格にする線引きと、『未確認』の扱いは、出典に無い運用の判断。"
     }
-  ],
-  "ext": {
-    "uncited": [
-      {
-        "ids": [
-          "code-review.approve-when-health-improves",
-          "code-review.include-tests-with-change",
-          "code-review.imperative-first-line"
-        ],
-        "reason": "変更の審査（workflows/software-development/review-changes.md）は、変更の大きさと説明の中身の 2 項目だけをこのカタログから引いている。ほかの項目を評価基準の根拠にする時に引く。"
-      }
-    ]
-  }
+  ]
 }
