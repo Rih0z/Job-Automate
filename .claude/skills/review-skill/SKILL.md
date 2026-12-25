@@ -31,6 +31,7 @@ skill 1 つにつき、次を順に行う。
    - `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --review-manifest .claude/skills/review-skill/criteria/skill-quality.json` の JSON を対象別に保存する。同じスクリプトに `--resolve --criteria .claude/skills/review-skill/criteria/skill-quality.json` を指定して原則ファイルの絶対パスを得る。どちらかが失敗したら保存せず、観点と索引を確認する。
 2. Agent ツールで `subagent_type: readonly-reviewer` を起動する（定義が無い環境では general-purpose で起動し、依頼文の冒頭に「ファイルを作成・変更・削除しない」と書く）。
    - 固定依頼文の「2 つの絶対パスだけ」を「対象と criteria、および指定された原則ファイルの絶対パス」に読み替える。手順 1 で解決したパスを添え、各原則について `principle_evidence` に `{id, source_url, location}` を1件返すよう指示する。source_url には `section_url` の値を使い、location は対象内の相対パスと行番号（例 `SKILL.md:8`）。適用外なら判断根拠となる対象行を記録する。
+   - 依頼文に「JSON は次の欄だけで書く」と添える（ほかの欄があると、手順 4 で拒否される）: 全体は `axes`・`score`・`verdict`・`must_pass_failures`・`findings`・`principle_evidence`、`axes` の要素は `id`・`score`・`evidence`（根拠の引用。任意）、`findings` の要素は `criterion_id`・`severity`・`location`・`comment`・`recurs`（前の回の指摘を渡した時だけ）。
    - 作成意図・設計判断・会話履歴・自己評価は渡さない（`forbid_to_reviewer`）。skill の内容の埋め込みもしない。
 3. レビュアーが返した JSON（`output_schema` の形）を `.tmp/` 配下のファイルに UTF-8 で保存する。Agent の結果から agent_id と実行モデルを転記する。取得できなかった値は `unavailable`。
 4. 記録を保存する:
@@ -38,7 +39,8 @@ skill 1 つにつき、次を順に行う。
    - 保存前に、結果の JSON に他プロジェクト由来の会社名・顧客名・個人名が混ざっていないか grep で確かめる（公開 repo）。
    - レビュー中に skill が編集されていたら hash が合わず拒否される。再度手順 1 から行う。
    - レビュー中に観点や参照原則が変わった場合も拒否される。参照原則の変更後はその原則を記録した結果が STALE になる。
-   - 保存時刻と content_hash は script が付ける。拒否されたら理由を読んで直す。同じ結果の再保存は「記録済み」で成功する。
+   - 保存時刻と content_hash は script が付ける。拒否されたら理由を読む。引数や手順の誤りは直して保存し直す。レビュアーの答えの誤り（形の不正・合計の不一致・理由の無い FAIL・決まりに無い欄）は、呼び出し元が書き換えず、答えが欠けた回として扱う。同じ結果の再保存は「記録済み」で成功する。
+   - レビュアーが答えない・答えが欠けた時は、届いた分に high か must_pass の不合格があれば不合格（記録できなくても手順 5 へ）、無ければ合格にも不合格にも数えない（未完了）。分け方と補い方は `.claude/skills/_shared/review-conflict-policy.json` の review_outcomes に従う（このファイルが無い環境では、返った答えに high か must_pass の不合格があれば不合格、無ければ新しいレビュアーに 1 回だけ頼み直し、また欠けたら止めて報告する）。
 5. verdict が FAIL なら、指摘を直して手順 1 からやり直す。改行を正規化した内容が変わると前の記録は失効する。回数で止めず PASS まで続ける。
    - FAIL の指摘が採点基準と skill の種類の食い違い（参照用の skill に手順の検証を求める等）に由来すると疑われる時は、採点基準（skill-quality.json）をその場で変えない。採点基準を変える結論になった時は、全 skill のレビューの記録が失効する repo の規約の変更なので、利用者の判断を求める。矛盾の型と例外の作り方は `.claude/skills/_shared/review-conflict-policy.json`（このファイルが無い環境では、この項だけで扱う）。
    - 不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。

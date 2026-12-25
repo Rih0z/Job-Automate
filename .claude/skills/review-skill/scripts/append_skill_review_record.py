@@ -8,6 +8,7 @@
 - reviewed_at は本 script が保存時の現在の UTC で付ける（呼び出し元は渡せない）。content_hash も保存時に実ファイルから再計算し、
   --expected-hash と違えば拒否する（レビュー中に編集された内容に PASS を付けない）。渡された値は保存しない。
 - result は criteria の output_schema に沿った JSON。整合しない結果（PASS なのに must_pass_failures がある等）は拒否する。
+  理由の無い FAIL（合格点以上・must_pass の不合格なし・high なし）と、決まりに無い欄も拒否する（save_errors。保存の時だけで、前からある記録には当てない）。
 - --unavailable は、取得できなかった公式の出典（形は anthropic_catalog.py --freshness と同じ）。対象と古さを記録に残し、next が UNVERIFIED でない時（判定を確定できない・先に取り直す）は拒否する。
 - 同一性キー（skill 名・content_hash・criteria の sha256・agent_id・result の sha256。渡した時だけ取得できない出典の ID と理由も）が既存記録と同じなら「記録済み」として成功扱い。
 - 保存先: .claude/review-history/skill-review/SKILL/UTC日時-キー先頭8桁.json（排他作成）。
@@ -52,6 +53,31 @@ def identity_key(skill, content_hash, crit_sha, agent_id, result, manifest=None,
     if unavailable:
         parts.append({"unavailable": {row["id"]: row["unavailable"] for row in unavailable}})
     return lib.sha256_hex(canonical(parts).encode("utf-8"))
+
+
+FIELDS = {
+    "result": {"axes", "score", "verdict", "must_pass_failures", "findings", "principle_evidence"},
+    "axes": {"id", "score", "evidence"},
+    "findings": {"criterion_id", "severity", "location", "comment", "recurs"},
+    "principle_evidence": {"id", "source_url", "location"},
+}
+
+
+def save_errors(result, min_score):
+    """保存の時だけ断る誤りの一覧。validate_record を通った result に当てる。gate に入れると、前からある PASS の記録が失効する。"""
+    errs = []
+    if (result["verdict"] == "FAIL" and result["score"] >= min_score and not result["must_pass_failures"]
+            and not any(f["severity"] == "high" for f in result["findings"])):
+        errs.append("理由の無い FAIL（合格点以上で、must_pass の不合格も high の指摘も無い）")
+    evidence = result.get("principle_evidence", [])
+    if not isinstance(evidence, list) or not all(isinstance(e, dict) for e in evidence):
+        errs.append("result.principle_evidence がオブジェクトの配列でない")
+        evidence = []
+    for name, items in (("result", [result]), ("axes", result["axes"]), ("findings", result["findings"]), ("principle_evidence", evidence)):
+        unknown = sorted(set().union(*items) - FIELDS[name])
+        if unknown:
+            errs.append("%s に決まりに無い欄がある: %r" % (name, unknown))
+    return errs
 
 
 def main(argv):
@@ -142,7 +168,7 @@ def main(argv):
         rec["best_practices_snapshot"]["principles"] = manifest["principles"]
     if unavailable:
         rec["best_practices_snapshot"]["unavailable"] = unavailable
-    errs = lib.validate_record(rec, axes, min_score)
+    errs = lib.validate_record(rec, axes, min_score) or save_errors(result, min_score)
     if errs:
         return reject("; ".join(errs))
 

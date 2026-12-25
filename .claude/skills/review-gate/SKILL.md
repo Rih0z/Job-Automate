@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.16.0"
+  version: "1.17.0"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -33,8 +33,6 @@ metadata:
    ```
    あなたは独立レビュアー。次の観点定義に従い、対象を批判的にレビューせよ。
    観点定義: <criteria JSONのパス。読み込ませる>
-   （観点定義の pass_rule が max_high_findings: 0 を持つ時だけ、次の 1 行を入れる）
-   high が 1 件でもあれば verdict は FAIL
    （観点定義が change_rules を持つ時だけ、次の 1 行を入れる）
    この観点の定義は change_rules に従い、手順 4 の自己更新の対象外
    レビュー対象: <対象ファイルのパス一覧。文脈に必要な仕様書・設計書も含める
@@ -73,8 +71,12 @@ metadata:
    (換算式: score = 各 criterion の得点の合計 ÷ N/A を除いた criterion の weight の合計 × 100。例: weight 合計 100 のうち weight 10 が N/A で、残り 90 のうち 72 点なら 72÷90×100 = 80 点)。
    N/A にした criterion は理由つきで na_criteria に列挙せよ(must_pass も同じ扱い)。
    さらに「この観点定義自体に抜けている観点はないか」を考え、あれば missing_perspectives に提案せよ。
-   severity は、抜けを残すと、対象のふつうの使い方か宣言した脅威の範囲の中で、データの破壊・情報の漏れ・
-   権限の外の操作・誤った結果や合格・正しい作業が止まることのどれかが起き、どの観点の check でも止まらない時に high とする。
+   findings の severity は害で決める。直さずに残すと、対象のふつうの使い方か宣言した脅威の範囲の中で、データの破壊・情報の漏れ・
+   権限の外の操作・誤った結果や合格・正しい作業が止まることのどれかが起きる時を high とし、それ以外は medium か low にして点に反映する
+   （重さと範囲の規則を入れた時は、high の条件はその文に従う。観点の check が「high で返す」と決めている時は、その check に従う）。
+   high は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy の R2）の「重大な指摘」で、1 件でもあれば verdict は FAIL。
+   check を満たすか（must_pass の合否と点）は、severity と別に決める。
+   missing_perspectives の severity は、抜けを残すと同じ害が起き、どの観点の check でも止まらない時に high とする。
    出力は次のJSONのみ(説明文なし):
    {
      "stage": "...",
@@ -97,21 +99,21 @@ metadata:
 
    依頼文に入れる条件つきの行の早見表（上の雛形の括弧書きと同じ内容。組み間違いを防ぐため、依頼文を組んだら表と突き合わせる）:
 
-   | 観点定義と回 | high の行 | change_rules の行 | profile の段 | 重さと範囲の規則 | 写しの段 |
-   |---|---|---|---|---|---|
-   | spec・test・release | なし | なし | なし | なし | なし |
-   | design（service・local-cli） | なし | なし | 入れる | なし | なし |
-   | implementation（service）1 回目 | なし | なし | 入れる | なし | なし |
-   | implementation（service）2 回目以降で写しあり | なし | なし | 入れる | なし | 入れる |
-   | implementation（local-cli）1 回目 | なし | なし | 入れる | 入れる | なし |
-   | implementation（local-cli）2 回目以降で写しあり | なし | なし | 入れる | 入れる | 入れる |
-   | harness-plan | 入れる | 入れる | なし | なし | なし |
+   | 観点定義と回 | change_rules の行 | profile の段 | 重さと範囲の規則 | 写しの段 |
+   |---|---|---|---|---|
+   | spec・test・release | なし | なし | なし | なし |
+   | design（service・local-cli） | なし | 入れる | なし | なし |
+   | implementation（service）1 回目 | なし | 入れる | なし | なし |
+   | implementation（service）2 回目以降で写しあり | なし | 入れる | なし | 入れる |
+   | implementation（local-cli）1 回目 | なし | 入れる | 入れる | なし |
+   | implementation（local-cli）2 回目以降で写しあり | なし | 入れる | 入れる | 入れる |
+   | harness-plan | 入れる | なし | なし | なし |
 
    loop_policy の R5 の (1) に当たる回: harm_rule の text（`_shared/review-conflict-policy.json` が無い環境では入れない）。どの観点定義でも、依頼文の最後に足す。
 
    **写しの保存（implementation の工程）**: 呼び出し元は、implementation の審査を回すたびに、審査した対象のファイルを `.tmp/work/<課題>/gate-snapshots/implementation-<回>/`（課題の置き場が無ければ `.tmp/work/gate-snapshots/<対象の名前>/implementation-<回>/`）に写し、各ファイルの sha256 を同じ課題の審査の記録に書く。前の回の写しが無い時は、写しの行を入れず全体を見させる。
 
-   写しを渡した回は、呼び出し元が結果を機械的に確かめる。findings に area が無い指摘、または area が unchanged で severity が high でも must_pass の観点でもない指摘があれば、手順どおりでない応答として、その指摘を示して同じプロンプトで 1 回だけ再起動する（再度同じなら、area が unchanged の指摘だけを new_in_unchanged に移したうえで、点はレビュアーの値のまま記録し、ずれを審査の記録に残す。area が無いままの指摘は移さず、次の段落の答えの欠けとして扱う。この再起動は、欠けた答えを補う 1 回に数える）。
+   写しを渡した回は、呼び出し元が結果を機械的に確かめる。findings に area が無い指摘、または area が unchanged で severity が high でも must_pass の観点でもない指摘があれば、手順どおりでない応答として、その指摘を示して同じプロンプトで 1 回だけ再起動する（届いた答えに重大な指摘〈high・must_pass の不合格・profile_mismatch〉があれば再起動せず FAIL とする。再度同じなら、area が unchanged の指摘だけを new_in_unchanged に移したうえで、点はレビュアーの値のまま記録し、ずれを審査の記録に残す。area が無いままの指摘は移さず、次の段落の答えの欠けとして扱う。この再起動は、欠けた答えを補う 1 回に数える）。
 
    レビュアーが失敗・空応答・JSON 以外を返した時、採点した観点の答えが漏れた時、理由の無い FAIL の時は、結果を補完しない。合格・不合格・未完了の分け方と補い方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の review_outcomes）に従う（このファイルが無い環境では、返った答えに high・must_pass の不合格・profile_mismatch のどれかがあれば FAIL、無ければ同じプロンプトで 1 回だけ頼み直し、また欠けたら PASS 扱いにせず、止めて利用者に報告する）。criteria JSON が読めない場合も、止めて報告する。
 
@@ -136,7 +138,7 @@ metadata:
 - ローカルの検査 script の設計 → `profile: local-cli` で design ゲートを回す → 公開 API の観点（auth_secrets など）は採点されず、出力と資格情報・CLI の契約・書き込みの安全性・既定値の根拠の観点で採点される → PASS ならコミットの行は `review-gate:design(local-cli) PASS 85`。
 - JSON から静的な HTML を作る手元の生成器の実装 → `profile: local-cli` で implementation ゲートを回す。重さと範囲の規則の行が入り、security の代わりに trust_boundary で採点される。設計書に脅威の範囲（入力を書く人、出力を読む人、防ぐもの、範囲の外）が無ければ trust_boundary が不合格。2 回目からは前回の写しを渡し、変えていない箇所の軽い指摘は new_in_unchanged に入る。
 - design ゲートが `test_strategy` で FAIL → テスト戦略の節を足して同じ工程を再レビューする。テストコードは書き始めない。
-- 規則を変える計画（CLAUDE.md と skill を直す計画）→ `criteria/harness-plan.json` で審査する。依頼文に high の行と change_rules の行を入れる → 点が 85 でも high が 1 件あれば FAIL。観点を足したくなったら、change_rules に従って別エージェントの承認を経る。
+- 規則を変える計画（CLAUDE.md と skill を直す計画）→ `criteria/harness-plan.json` で審査する。依頼文に change_rules の行を入れる → 点が 85 でも high が 1 件あれば FAIL。観点を足したくなったら、change_rules に従って別エージェントの承認を経る。
 
 ## 運用ノート
 

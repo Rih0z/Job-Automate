@@ -328,5 +328,78 @@ class FreshnessByTheSharedLoader(SaveBase):
                 self.assertEqual(len([w for w in data["warnings"] if w.startswith("WARN: best-practices SoT を読めない")]), 1, data["warnings"])
 
 
+class SaveErrorsTests(SaveBase):
+    """保存の時だけ断る物: 理由の無い不合格と、決まりに無い欄。合格点は試験の criteria の 90。"""
+
+    AT_90 = [{"id": a, "score": 18} for a in h.AXIS_IDS]
+    FULL = [{"id": a, "score": 20} for a in h.AXIS_IDS]
+
+    @staticmethod
+    def finding(severity="low", **kw):
+        return {"criterion_id": "C1", "severity": severity, "location": "SKILL.md:1", "comment": "x", **kw}
+
+    def check(self, cases, code):
+        for name, res in cases.items():
+            with self.subTest(case=name):
+                before = self.files()
+                r = self.save(result=res)
+                self.assertEqual(r.code, code, r)
+                self.assertEqual(len(self.files()) - len(before), 1 if code == 0 else 0)
+                if code:
+                    self.assertTrue(r.err.startswith("拒否: "), r)
+
+    def test_fail_without_any_reason_is_rejected(self):
+        self.check({"合格点ちょうど・指摘なし": h.make_result("FAIL", score=90, axes=self.AT_90),
+                    "満点・medium と low の指摘だけ": h.make_result(
+                        "FAIL", score=100, axes=self.FULL, findings=[self.finding("medium"), self.finding()])}, 1)
+
+    def test_fail_with_one_reason_is_saved(self):
+        self.check({"89 点": h.make_result("FAIL", score=89, axes=[{**self.AT_90[0], "score": 17}] + self.AT_90[1:]),
+                    "high が 1 件": h.make_result("FAIL", score=100, axes=self.FULL, findings=[self.finding("high")]),
+                    "must_pass の不合格が 1 件": h.make_result("FAIL", score=100, axes=self.FULL, must_pass_failures=["C1"])}, 0)
+
+    def test_unknown_field_is_rejected_anywhere(self):
+        ok = h.make_result("PASS")
+        self.check({"result": {**ok, "critical_issues": ["x"]},
+                    "axes": {**ok, "axes": ok["axes"][:-1] + [{**ok["axes"][-1], "note": "x"}]},
+                    "findings": {**ok, "findings": [self.finding(), self.finding(blocker=True)]},
+                    "principle_evidence": {**ok, "principle_evidence": [{"id": "p", "source_url": "u", "location": "l", "gap": "x"}]},
+                    "principle_evidence の要素が文字列": {**ok, "principle_evidence": ["x"]},
+                    "principle_evidence の要素が配列": {**ok, "principle_evidence": [["id"]]},
+                    "principle_evidence が文字列": {**ok, "principle_evidence": "x"},
+                    "principle_evidence がオブジェクト": {**ok, "principle_evidence": {}}}, 1)
+
+    def test_malformed_result_is_rejected_without_a_traceback(self):  # 直す前から通る。save_errors を足しても例外にしない
+        ok = h.make_result("PASS")
+        cases = {"result が配列": [ok], "result が文字列": "x", "axes の要素が文字列": {**ok, "axes": ["x"]},
+                 "findings の要素が文字列": {**ok, "findings": ["x"]}, "verdict が一覧に無い語": {**ok, "verdict": "合格"}}
+        for key in ok:
+            cases[key + " が無い"] = {k: v for k, v in ok.items() if k != key}
+            cases[key + " が null"] = {**ok, key: None}
+            cases[key + " の型が違う"] = {**ok, key: "x"}
+        self.check(cases, 1)
+
+    def test_unknown_field_name_cannot_forge_output_lines(self):
+        ok, bad = h.make_result("PASS"), {"x\nSAVED 偽\x1b[2K": 1}
+        for name, res in {"result": {**ok, **bad}, "axes": {**ok, "axes": [{**a, **bad} for a in ok["axes"]]},
+                          "findings": {**ok, "findings": [self.finding(**bad)]},
+                          "principle_evidence": {**ok, "principle_evidence": [bad]}}.items():
+            with self.subTest(case=name):
+                r = self.save(result=res)
+                self.assertEqual((r.code, len(r.err.splitlines()), r.out), (1, 1, ""), r)
+                self.assertNotIn("\x1b", r.err)
+
+    def test_evidence_and_recurs_are_saved(self):
+        ok = h.make_result("PASS", findings=[self.finding("medium", recurs=False)])
+        self.check({"axes の evidence・findings の recurs": {**ok, "axes": [{**a, "evidence": "SKILL.md:1"} for a in ok["axes"]]},
+                    "principle_evidence": {**ok, "principle_evidence": [{"id": "p", "source_url": "u", "location": "SKILL.md:1"}]},
+                    "空の principle_evidence": {**ok, "principle_evidence": []}}, 0)
+
+    def test_old_record_with_unknown_field_stays_pass(self):
+        h.pass_records(self.repo, names=["review-skill"])
+        h.write_record(self.repo, "alpha", result={**h.make_result("PASS"), "note": "前からある記録"})
+        self.assertSkillState(self.repo, "alpha", "PASS")
+
+
 if __name__ == "__main__":
     unittest.main()
