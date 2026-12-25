@@ -1,6 +1,6 @@
 {
   "schema": "best-practices-index/v1",
-  "policy": "ソフトウェア工学、仕事の進め方、文書の作り方のベストプラクティスを集める登録簿。Anthropic 公式はその出典の 1 つであり、ここに登録されたカタログの 1 つ（anthropic-principles）として扱う。登録するカタログの項目は、出典（sources: 発行元・権威区分 authority・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・引用）を JSON のデータとして必ず持つ。共通の形は catalog.schema.json、検査は .claude/skills/_shared/scripts/best_practices_catalog.py check。出典の無い運用判断はカタログに入れず、著者の判断は agent-harness-bootstrap/provenance.json、運用の決まりは .claude/knowhow.json に置く。項目の adaptation（この repo での当てはめ方）は出典の無い運用判断なので、規範の根拠にしない。公式準拠の採点（AGENTS.md の principles[] が参照する公式原則カタログ）には Anthropic のカタログだけを使い、一般の項目は混ぜない。カタログは使う skill の近くに置いてよい（置き場所は path で登録する）。形の違う既存カタログは migrating_allowlist に固定した分だけ migrating を許し、移し替えの順番と完了条件は cr の課題に書く。新しく作るカタログは conformant に限る。登録する前に、今ある domain と重ならないかを見る。登録は、使う側の手順か観点から引く変更と一緒に行い、file を git add してから best_practices_catalog.py scan の違反が 0 になることを確かめる（名前か項目 ID が書かれているかだけを見る）。移行中（migrating）で 1 つのファイルのカタログには項目を足さない。足す時は、先にそのカタログを共通の形（conformant）へ移す。check は、このカタログにも最小の検査（読める・ID が重ならない・出典がある・項目の数が items.count と同じ）を当てる。1 項目 1 ファイルのカタログ（anthropic-principles）は anthropic_catalog.py --check が中身を見るので、公式の資料の取り直しで原則を足してよい。出典の取得日と期限は、移行中のカタログでも retrieved_on と max_age_days の名前で持つ。conformant のカタログに出典を足す時・取り直す時と、カタログの登録を conformant に書き換えた後は、空の置き場に fetch --catalog <id> --out <置き場> で本文を取り（足した・直した出典に、not-accessible の物を除いて取得の失敗が無いこと）、check --sources-dir <置き場> --require-bodies <id> の誤りに、足した・直した出典の物が無いことを確かめる（ふだんの check は、本文が無い出典の引用を照合せずに合格にする）。触っていない出典の sha256 の食い違いは、その出典を取り直す時に直す。PDF と url の無い出典の引用は照合できないので、原文にあることを人か別の道具で確かめ、確かめ方を出典の note に書く。PDF には sha256 を必ず書く。移行中のカタログは --require-bodies で名指しできないので、持ち主の skill に本文と照らす検査があればそれを使い、無ければ人か別の道具で引用を原文と照らす。出典の無い項目は items.unsourced に書いた ID だけを、移すまでの間に限って許し、増やさない。登録済みのカタログにも、使い道が決まるまで項目を足さない。",
+  "policy": "ソフトウェア工学、仕事の進め方、文書の作り方のベストプラクティスを集める登録簿。Anthropic 公式はその出典の 1 つであり、ここに登録されたカタログの 1 つ（anthropic-principles）として扱う。登録するカタログの項目は、出典（sources: 発行元・権威区分 authority・取得日・期限・ライセンス・URL などの所在）と、項目ごとの根拠（evidence: 出典 ID・節・引用）を JSON のデータとして必ず持つ。共通の形は catalog.schema.json、検査は .claude/skills/_shared/scripts/best_practices_catalog.py check。出典の無い運用判断はカタログに入れず、著者の判断は agent-harness-bootstrap/provenance.json、運用の決まりは .claude/knowhow.json に置く。項目の adaptation（この repo での当てはめ方）は出典の無い運用判断なので、規範の根拠にしない。公式準拠の採点（AGENTS.md の principles[] が参照する公式原則カタログ）には Anthropic のカタログだけを使い、一般の項目は混ぜない。カタログは使う skill の近くに置いてよい（置き場所は path で登録する）。形の違う既存カタログは migrating_allowlist に固定した分だけ migrating を許し、移し替えの順番と完了条件は cr の課題に書く。新しく作るカタログは conformant に限る。登録する前に、今ある domain と重ならないかを見る。登録は、使う側の手順か観点から引く変更と一緒に行い、file を git add してから best_practices_catalog.py scan の違反が 0 になることを確かめる（名前か項目 ID が書かれているかだけを見る）。移行中（migrating）で 1 つのファイルのカタログには項目を足さない。足す時は、先にそのカタログを共通の形（conformant）へ移す。check は、このカタログにも最小の検査（読める・ID が重ならない・出典がある・項目の数が items.count と同じ）を当てる。1 項目 1 ファイルのカタログ（anthropic-principles）は anthropic_catalog.py --check が中身を見るので、公式の資料の取り直しで原則を足してよい。出典の取得日と期限は、移行中のカタログでも retrieved_on と max_age_days の名前で持つ。conformant のカタログに出典を足す時・取り直す時と、カタログの登録を conformant に書き換えた後は、空の置き場に fetch --catalog <id> --out <置き場> で本文を取り（足した・直した出典に、not-accessible の物を除いて取得の失敗が無いこと）、check --sources-dir <置き場> --require-bodies <id> の誤りに、足した・直した出典の物が無いことを確かめる（ふだんの check は、本文が無い出典の引用を照合せずに合格にする）。触っていない出典の sha256 の食い違いは、その出典を取り直す時に直す。PDF と url の無い出典の引用は照合できないので、原文にあることを人か別の道具で確かめ、確かめ方を出典の note に書く。PDF には sha256 を必ず書く。移行中のカタログは --require-bodies で名指しできないので、持ち主の skill に本文と照らす検査があればそれを使い、無ければ人か別の道具で引用を原文と照らす。出典の無い項目は items.unsourced に書いた ID だけを、移すまでの間に限って許し、増やさない。登録済みのカタログにも、使い道が決まるまで項目を足さない。出典の欄を持つ JSON を新しく置く時は、カタログとして登録するか、カタログにしない理由と、出典の古さを何で見るかを書いて excluded に入れる（path はディレクトリでもよい。漏れは scan が見つける）。",
   "authorities": {
     "official-vendor": "製品の提供元が出す公式文書（例: Anthropic の Claude Code docs）",
     "standard": "標準化団体（W3C・IETF・ISO・IEEE など）の標準",
@@ -240,7 +240,51 @@
   "excluded": [
     {
       "path": ".claude/skills/_shared/tool-and-description-rules.json",
-      "reason": "出典カタログでなく、anthropic-principles の項目 ID を根拠に引く規則の集まり。出典は引いた先のカタログが持つ"
+      "reason": "出典カタログでなく、anthropic-principles の項目 ID を根拠に引く規則の集まり。規則を決めた時に読んだ資料の URL と取得日も持つ。出典の古さは、全部の判定を見直す時に取得日を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/model-selection.json",
+      "reason": "モデルの選び方の要件と判定表で、作業や審査に当てる項目の集まりではない。出典の古さは、全部の判定を見直す時に取得日を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/session-boundary.json",
+      "reason": "session の区切り方の要件と判定表で、作業や審査に当てる項目の集まりではない。出典の古さは、全部の判定を見直す時に取得日を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/skills/_shared/review-conflict-policy.json",
+      "reason": "審査の進め方の決まりで、出典は loop_policy の決め方の裏づけだけに引いている。出典の古さは、全部の判定を見直す時に取得日を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/skills/docs-portal-html/criteria/portal-pattern.json",
+      "reason": "docs のページの形の要件と検査の対応表で、出典を引くのは要件の一部だけ。出典の古さは、全部の判定を見直す時に取得日を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": "issue/criteria",
+      "reason": "公式照合の観点（根拠は principles で引く anthropic-principles が持つ）と、課題ごとの完了条件（根拠はこの repo の計画）、その棚卸しと審査の見本。source_url は照合先の公式の節へのリンク。出典の古さは、全部の判定を見直す時に、観点の JSON の checked_sources_on を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/skills/_shared/anthropic-best-practices.json",
+      "reason": "anthropic-principles から作る集約で、別のカタログではない。出典の古さは anthropic_catalog.py --freshness が見る"
+    },
+    {
+      "path": ".claude/skills/_shared/slide-sources/fetch-log.json",
+      "reason": "slide-best-practices の出典を取得した記録。出典の期限はそのカタログが持つ"
+    },
+    {
+      "path": ".claude/skills/sns-square-slides/criteria/card-rules.json",
+      "reason": "カード画像の寸法と字数の決まりで、出典を引くのは投稿の字数の数え方だけ。出典の古さは、全部の判定を見直す時に取得日を見る（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/skills/readable-tech-docs/criteria/writing-process.json",
+      "reason": "記事を作る工程の順。項目の根拠は japanese-writing の項目を引き、出典の引用と期限はそのカタログが持つ"
+    },
+    {
+      "path": ".claude/skills/agent-harness-bootstrap/provenance.json",
+      "reason": "harness の要素の由来の台帳。source は由来を示すリンクで、公式の資料の多くは anthropic-principles が引用と期限を持つ。そこに無い資料（公式の記事や第三者の skill）は、全部の判定を見直す時にリンクを開いて確かめる（.claude/skills/_shared/compliance-roadmap.md）"
+    },
+    {
+      "path": ".claude/review-history",
+      "reason": "審査と採点の記録。書いた時の根拠の写しなので、出典が古くなっても直さない"
     }
   ],
   "migrating_allowlist": [

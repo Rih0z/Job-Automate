@@ -338,7 +338,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "このリポジトリは、ソフトウェア開発・仕事の進め方・仕事の文書と画面のベストプラクティスを、分野ごとの一覧（カタログ）に集め、登録簿 <code>.claude/skills/_shared/best-practices/index.json</code> で管理して、根拠の分からない決まりが混ざるのを防ぐ。共通の形のカタログでは、項目ごとに出典（発行元・取得日など）と根拠の引用を必ず書き、出典の無い運用の判断は入れない（運用の決まりは <code>.claude/knowhow.json</code> に書く）。検査 <code>best_practices_catalog.py check</code> が出典と根拠の欠けを見つけ、<code>commit</code> の前の検査も、カタログを壊す変更を止める。どの手順や観点からも使われていないカタログは、同じ script の <code>scan</code> で見つける。"
+          "html": "このリポジトリは、ソフトウェア開発・仕事の進め方・仕事の文書と画面のベストプラクティスを、分野ごとの一覧（カタログ）に集め、登録簿 <code>.claude/skills/_shared/best-practices/index.json</code> で管理して、根拠の分からない決まりが混ざるのを防ぐ。共通の形のカタログでは、項目ごとに出典（発行元・取得日など）と根拠の引用を必ず書き、出典の無い運用の判断は入れない（運用の決まりは <code>.claude/knowhow.json</code> に書く）。検査 <code>best_practices_catalog.py check</code> が出典と根拠の欠けを見つけ、<code>commit</code> の前の検査も、カタログを壊す変更を止める。どの手順や観点からも使われていないカタログは、同じ script の <code>scan</code> で見つける。<code>scan</code> は、出典を持つのに登録簿に載っていない <code>JSON</code> も見つける。カタログにしない物は、理由と、出典の古さを何で見るかを登録簿の除外の一覧に書く。"
         },
         {
           "type": "img",

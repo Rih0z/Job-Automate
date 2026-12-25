@@ -131,6 +131,7 @@ class Tree:
         entry = self.index["catalogs"][1]
         entry["path"] = LEGACY_DIR_REL
         del entry["items"]
+        self.legacy = {}  # 登録から外れるので、出典を持つ file として scan に見つからないようにする
         return entry
 
     def write(self):
@@ -1256,8 +1257,8 @@ class InputErrorTests(Base):
         self.assertEqual(run_cli("stale", "--root", self.tree.root, "--today", "2026/11/28").returncode, 2)
 
 
-class ScanTests(Base):
-    """scan: 登録したカタログが、どこかの手順か観点から引かれているか。"""
+class ScanBase(Base):
+    """git に載せた木で scan を回す土台。"""
 
     SKILL = ".claude/skills/foo/SKILL.md"
 
@@ -1281,6 +1282,10 @@ class ScanTests(Base):
     @staticmethod
     def clean_env(**extra):
         return {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, **extra}
+
+
+class ScanTests(ScanBase):
+    """scan: 登録したカタログが、どこかの手順か観点から引かれているか。"""
 
     def test_scan_finds_reference_by_file_name(self):
         process = self.scan({"workflows/dev/review.md": "分ける時は `general/vc.json` を読む",
@@ -1412,6 +1417,87 @@ class ScanTests(Base):
             code = module.main(["scan", "--root", str(self.tree.root)])
         self.assertEqual(code, 2)
         self.assertIn("git ls-files を実行できない", stderr.getvalue())
+
+
+class UnregisteredSourceTests(ScanBase):
+    """scan: 出典の欄を持つのに、登録簿に無い JSON を見つける。"""
+
+    USED = {"CLAUDE.md": "vc.json"}
+    CITED = json.dumps({"sources": [{"id": "a", "url": "https://example.org/a"}]})
+
+    def test_shapes_that_carry_sources(self):
+        cites = load_module().cites_sources
+        url = "https://example.org/a"
+        for value, expected in (
+            ({"sources": [{"id": "a", "url": url}]}, True),
+            ({"sources": {"a": {"isbn": "978-0"}}}, True),
+            ({"rows": [{"sources": [{"doi": "10.1/x"}]}]}, True),
+            ({"checks": [{"source_url": url}]}, True),
+            ({"basis": {"agrees": [{"url": url, "quote": ["q"]}]}}, True),
+            ({"log": [{"url": url, "fetched_on": "2026-01-01"}]}, True),
+            ([{"url": url, "retrieved": "2026-01-01"}], True),
+            ({"sources": [{"path": "a.json"}, "a.json"]}, False),
+            ({"sources": ["https://example.org/a"]}, True),
+            ({"source": {"title": "t", "url": url}}, True),
+            ({"x": {"source": url + "（2026-01-01 取得）"}}, True),
+            ({"rows": [{"source": [{"standard_id": "ISO 1"}]}]}, True),
+            ([{"url": "http://example.org/a", "fetched": "2026-01-01"}], True),
+            ([{"url": url, "retrieved_on": "2026-01-01"}], True),
+            ({"source": "S1", "sources": {"path": "a.json"}}, False),
+            ({"basis": url}, True),
+            ({"basis": [url]}, True),
+            ({"loop": {"basis": [{"url": url, "section": "s"}]}}, True),
+            ({"basis": {"agrees": {"url": url}}}, True),
+            ({"basis": "計測した値"}, False),
+            ({"source": "公式 docs（%s）" % url}, True),
+            ({"links": [{"url": url, "title": "t"}]}, False),
+            ({"sources": [{"url": ""}], "source_url": None}, False),
+            ({"facts": [{"url": "出典の時: 本文に載せた URL", "quote": "原文"}], "source_url": "URL を書く"}, False),
+            ({"rows": [{"quote": "q", "fetched": "2026-01-01"}]}, False),
+            ("text", False), (None, False),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(cites(value), expected)
+
+    def test_unregistered_file_fails_with_its_path(self):
+        process = self.scan({**self.USED, ".claude/x.json": self.CITED})
+        self.assert_fails_with(process, ".claude/x.json: 出典の欄を持つのに、登録簿に無い")
+        self.assertEqual(len(process.stderr.strip().splitlines()), 1, process.stderr)
+
+    def test_excluded_file_and_directory_pass(self):
+        self.tree.index["excluded"] = [{"path": ".claude/x.json", "reason": "r"}, {"path": "issue/criteria", "reason": "r"}]
+        self.assert_ok(self.scan({**self.USED, ".claude/x.json": self.CITED, "issue/criteria/sub/a.json": self.CITED}))
+
+    def test_excluded_directory_does_not_cover_a_longer_name(self):
+        self.tree.index["excluded"] = [{"path": "issue/criteria", "reason": "r"}]
+        process = self.scan({**self.USED, "issue/criteria-old/a.json": self.CITED})
+        self.assert_fails_with(process, "issue/criteria-old/a.json")
+
+    def test_files_of_a_registered_directory_pass(self):
+        self.tree.use_legacy_directory()
+        self.assert_ok(self.scan({self.SKILL: "legacy-dir", **self.USED, LEGACY_DIR_REL + "/a.json": self.CITED}))
+
+    def test_excluded_path_is_compared_in_its_normal_form(self):
+        self.tree.index["excluded"] = [{"path": "./.claude//x.json", "reason": "r"}, {"path": "issue/criteria/", "reason": "r"}]
+        self.assert_ok(self.scan({**self.USED, ".claude/x.json": self.CITED, "issue/criteria/a.json": self.CITED}))
+
+    def test_excluded_path_that_is_gone_fails(self):
+        self.tree.index["excluded"] = [{"path": ".claude/gone.json", "reason": "r"}]
+        self.assert_fails_with(self.scan(self.USED), "excluded: .claude/gone.json が無い")
+
+    def test_file_with_a_byte_order_mark_is_read(self):
+        process = self.scan({**self.USED, ".claude/x.json": "\ufeff" + self.CITED})
+        self.assert_fails_with(process, ".claude/x.json: 出典の欄を持つのに")
+
+    def test_untracked_file_is_not_read(self):
+        self.assert_ok(self.scan(self.USED, untracked={".claude/x.json": self.CITED}))
+
+    def test_unreadable_json_is_reported_without_failing(self):
+        process = self.scan({**self.USED, "docs/broken.json": "{", "docs/commented.json": "// c\n{}",
+                             "docs/deep.json": "[" * 100000})
+        self.assert_ok(process)
+        for rel in ("docs/broken.json", "docs/commented.json", "docs/deep.json"):
+            self.assertIn("INFO %s: JSON として読めないので、出典の欄を見ていない" % rel, process.stdout)
 
 
 class UnexpectedErrorTests(Base):

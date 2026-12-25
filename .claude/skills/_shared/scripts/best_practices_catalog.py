@@ -26,6 +26,9 @@
                            読む場所は CONSUMER の一覧だけ。
                            conformant はファイル名か項目 ID で照らす。migrating は項目の形が違うのでファイル名だけで照らし、
                            見つからなくても違反にしない。
+                           git に載っている JSON のうち、出典の欄（cites_sources）を持つのに、登録簿の catalogs にも
+                           excluded にも無い物があれば 1。path がディレクトリなら、その下も登録済みと見る。
+                           excluded の path が実在しない時も 1。読めない JSON は INFO で path を出す（合否は変えない）。
   fetch --catalog ID --out D  そのカタログの https の出典を取得して D/<catalog id>/<source id>.html に書く。
 
 共通: --root で repo ルートを指す（省けば script の位置から 4 階層上）。
@@ -93,6 +96,9 @@ CONSUMER = re.compile(
     r"\.claude/skills/(?!_shared/)[^/]+/(?:SKILL\.md|criteria/.+\.json"
     r"|references/(?!(?:.*/)?(?i:changelog|history)[^/]*$).+\.md)"
     r"|workflows/.+\.md|issue/criteria/.+\.json|CLAUDE\.md|AGENTS\.md|REVIEW\.md|\.claude/agent-separation\.md")
+# 登録簿の外の JSON で、出典の取得日に使われている欄の名前
+FETCHED_KEYS = ("fetched", "fetched_on", "retrieved", "retrieved_on")
+_WEB_URL = re.compile(r"(?i)https?://")
 SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -625,6 +631,44 @@ def catalog_consumers(index, catalogs, texts):
     return out
 
 
+def _locates(node):
+    # url は、雛形の説明文（"本文に載せた URL" など）を出典と見ないように、形も確かめる
+    return isinstance(node, dict) and any(isinstance(node.get(k), str) and (
+        _WEB_URL.search(node[k]) if k == "url" else node[k].strip()) for k in LOCATOR_KEYS)
+
+
+def cites_sources(data):
+    """JSON のどこかに、出典の欄があるか。
+
+    出典と見るのは、source・sources・basis・source_url の値にある URL か所在（url・doi など）と、所在と取得日か引用を
+    並べて持つ object（欄の名前を問わない）。
+    リンクを並べただけの物と、sources が file の path だけの物は出典と見ない。
+    """
+    stack = [data]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack += node
+        elif isinstance(node, dict):
+            cited = [node.get("source_url")]
+            for value in (node.get("source"), node.get("sources"), node.get("basis")):
+                cited += value if isinstance(value, list) else [value]
+                if isinstance(value, dict):  # {出典の id: 出典} の形
+                    cited += value.values()
+            if any(_locates(v) or (isinstance(v, str) and _WEB_URL.search(v)) for v in cited) \
+                    or (_locates(node) and any(node.get(k) for k in ("quote", *FETCHED_KEYS))):
+                return True
+            stack += node.values()
+    return False
+
+
+def registered(rel, index):
+    """rel が、登録簿の catalogs か excluded の path そのものか、その下にあるか。"""
+    entries = (index.get("catalogs") or []) + (index.get("excluded") or [])
+    paths = [str(PurePosixPath(e["path"])) for e in entries if isinstance(e, dict) and _rel_path_ok(e.get("path"))]
+    return any(rel == p or rel.startswith(p + "/") for p in paths)
+
+
 # ---------------------------------------------------------------- CLI
 
 def default_root():
@@ -809,8 +853,8 @@ def cmd_stale(args, root):
     return 1 if args.fail and rows else 0
 
 
-def consumer_texts(root):
-    """git に載っている file のうち、使う側になりうる物の本文を読む。
+def tracked_files(root):
+    """git に載っていて、作業ツリーにもある file の path を返す。
 
     GIT_DIR・GIT_INDEX_FILE などを引き継ぐと root と別の repo を読むので、GIT_ で始まる環境変数は渡さない。
     """
@@ -821,18 +865,32 @@ def consumer_texts(root):
         raise InputError("scan: git ls-files を実行できない（%s）" % type(e).__name__) from None
     if done.returncode != 0:
         raise InputError("scan: git ls-files が失敗した（git の作業ツリーで実行する）")
-    texts = {}
-    for rel in done.stdout.decode("utf-8", "replace").split("\0"):
-        path = Path(root) / rel
-        if CONSUMER.fullmatch(rel) and path.is_file():
-            texts[rel] = path.read_text(encoding="utf-8", errors="replace")
-    return texts
+    return [rel for rel in done.stdout.decode("utf-8", "replace").split("\0") if rel and (Path(root) / rel).is_file()]
+
+
+def unregistered_sources(root, index, files):
+    """出典の欄を持つのに登録簿に無い JSON と、読めない JSON の path を（前者, 後者）で返す。"""
+    found, unreadable = [], []
+    for rel in files:
+        if not rel.endswith(".json") or registered(rel, index):
+            continue
+        try:
+            data = json.loads((Path(root) / rel).read_bytes().decode("utf-8-sig"))
+        except (OSError, ValueError, RecursionError):
+            unreadable.append(rel)
+            continue
+        if cites_sources(data):
+            found.append(rel)
+    return found, unreadable
 
 
 def cmd_scan(args, root):
     index, _, catalogs = load_all(root)
     errors = []
-    for entry, users in catalog_consumers(index, catalogs, consumer_texts(root)):
+    files = tracked_files(root)
+    texts = {rel: (Path(root) / rel).read_text(encoding="utf-8", errors="replace")
+             for rel in files if CONSUMER.fullmatch(rel)}
+    for entry, users in catalog_consumers(index, catalogs, texts):
         cid, owner = entry.get("id"), entry.get("owner_skill")
         if users is None:
             errors.append("%s: path: repo ルートからの / 区切りの相対パスにする" % cid)
@@ -845,6 +903,12 @@ def cmd_scan(args, root):
             errors.append("%s: 使う側が無い（手順か観点から引くか、登録を外す）" % cid)
         elif owner and not any(u.startswith(".claude/skills/%s/" % owner) for u in users):
             errors.append("%s: owner_skill の %s から引かれていない" % (cid, owner))
+    errors += ["excluded: %s が無い（消した・名前を変えた物は一覧から外す）" % e["path"] for e in index.get("excluded") or []
+               if isinstance(e, dict) and _rel_path_ok(e.get("path")) and not (Path(root) / e["path"]).exists()]
+    found, unreadable = unregistered_sources(root, index, files)
+    errors += ["%s: 出典の欄を持つのに、登録簿に無い（catalogs に載せるか、理由を書いて excluded に入れる）" % rel for rel in found]
+    for rel in unreadable:
+        say(root, "INFO %s: JSON として読めないので、出典の欄を見ていない" % rel)
     for e in errors:
         say(root, e, err=True)
     return 1 if errors else 0
