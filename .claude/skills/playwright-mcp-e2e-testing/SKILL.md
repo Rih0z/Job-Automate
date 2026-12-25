@@ -3,16 +3,28 @@ name: playwright-mcp-e2e-testing
 description: "Sets up the Playwright MCP server (.mcp.json) and runs a comprehensive frontend+backend+integration E2E test pass (responsive screenshots, form/auth flows, browser compatibility, API CRUD, performance, security, error handling) with a structured screenshot-evidence naming convention and results report. Use when the user asks to 'Playwright MCPをセットアップして', 'E2Eテストを実行して', 'PlaywrightでUIテストして', or asks for Playwright MCP browser testing. 使わない場面: 単体テスト・API 単体の自動テスト（single-session-tdd / three-agent-tdd-workflow）、変更差分のレビュー（review-changes）、MCP サーバーの一般的な導入（mcp-server-setup）。"
 metadata:
   provenance: domain-prompt
-  version: "1.2"
-  updated: "2026-10-30"
+  version: "1.3"
+  updated: "2026-12-25"
 ---
 
 # Playwright MCP による E2E テスト
 
+起動: 自然文の依頼でも起動してよい（手動専用にしない）。手動専用にすると、「E2E テストを実行して」と頼まれても Claude がこの手順を呼べない。代わりに、次の操作は、その都度、内容を示して利用者の了承を得てから行う。了承が無ければ行わず、テストの項目なら「未実施（了承なし）」と書く。
+
+| 操作 | 示す内容 |
+|---|---|
+| `.mcp.json` の作成・変更（「セットアップ」と項目 5） | ファイルの絶対パスと、足す・変える部分の全文 |
+| データの作成・更新・削除（項目 4・6・8 など） | 対象の環境、作る・変えるデータ、後始末するか |
+| 負荷をかけるテスト（項目 13） | 対象の環境と、同時接続数・回数の上限 |
+| ブラウザの導入（`install-browser`） | 入れるブラウザ名 |
+| セキュリティテスト（項目 14・15） | 対象の環境と、その環境を試してよい根拠（自分の管理か、所有者の許可） |
+
+最初に受け取った入力ですでに了承がある操作は、聞き直さなくてよい（`.mcp.json` の変更は、足す内容を必ず示す）。
+
 ## 前提条件と必要入力
 
 - 必要な環境: Node.js と npm(`npx` で `@playwright/mcp` を起動する)、プロジェクトルートに `.mcp.json` を置ける Claude Code 環境。
-- 使うツール: Playwright MCP の `browser_*` ツール、`.mcp.json` の編集用 Read / Edit。
+- 使うツール: Playwright MCP の `browser_*` ツール、`.mcp.json` の編集用 Read / Edit、`node --version` などの確認用のシェル。この文書では `browser_navigate` のように短い名前で書く。呼ぶ時は、環境が示すサーバー名つきの名前を使う（`.mcp.json` のサーバー名が `playwright` なら `mcp__playwright__browser_navigate`）。
 - この skill は SKILL.md と references/report-template.md だけで動く。末尾の出典に挙げる `workflows/...` は出元 repo 固有のパスで、無い環境では参照しなくてよい。
 - description が「使わない場面」で挙げる他の skill(`single-session-tdd`、`three-agent-tdd-workflow`、`review-changes`、`mcp-server-setup`)は、この skill には含まれない。環境に無い場合は、案内先として名前を出さず、「単体テストやコードレビューはこの skill の対象外」とだけ伝え、ユーザーの手元の手段(テストランナーや通常のレビュー)に任せる。MCP の導入は、下の「セットアップ」の手順で足りる範囲だけ行う。
 
@@ -25,7 +37,7 @@ metadata:
 
 ## セットアップ
 
-プロジェクトルートの `.mcp.json` に以下を記載する（既存の `mcpServers` がある場合は `playwright` エントリだけ追記し、他の設定を消さない）。`@latest` は常に最新を取得するため、再現性が要るときは `@playwright/mcp@<確認済みのバージョン>` に固定する。
+プロジェクトルートの `.mcp.json` に、利用者の了承を得てから以下を記載する（既存の `mcpServers` がある場合は `playwright` エントリだけ追記し、他の設定を消さない）。`@latest` は常に最新を取得するため、再現性が要るときは `@playwright/mcp@<確認済みのバージョン>` に固定する。
 
 ```json
 {
@@ -49,7 +61,7 @@ metadata:
 
 - `browser_*` ツールが見えない: `.mcp.json` の JSON 構文と配置場所を確認し、再起動する。
 - `npx` が起動しない: Node.js と npm が入っているか（`node --version`）を確認する。Windows では環境変数 PATH の反映に再起動が要ることがある。
-- ブラウザが無いというエラー: `browser_install` ツールでブラウザを導入する。
+- ブラウザが無いというエラー: 利用者の了承を得て、シェルで `npx @playwright/mcp@latest install-browser <ブラウザ名>`（例: `chrome`）を実行する。`.mcp.json` で版を固定した時は、`@latest` を同じ版にする。古い版でこのコマンドが使えず、`browser_install` ツールがあれば、それで導入する。
 - 対象 URL に接続できない: 開発サーバーの起動状況とポートを確認し、起動できなければ該当テストを「未実施（環境不備）」として報告する。
 
 ## テスト実行方針
@@ -59,6 +71,8 @@ metadata:
 - 「ユーザーが実際に使うシナリオ」を最優先に設計し、証拠（スクリーンショット）は「スクリーンショット取得ルール」の必須タイミングで残す。
 
 ### 使うツール
+
+ツールの名前は `@playwright/mcp` 0.0.88 の README（2026-12-25 確認）に合わせてある。環境に無い名前があれば、環境が示すツールの一覧から同じ働きの物を使う。
 
 コードを書くのではなく、Playwright MCP のツールを呼び出して操作する。
 
@@ -70,7 +84,8 @@ metadata:
 | クリック・入力・フォーム | `browser_click` / `browser_type` / `browser_fill_form` |
 | 画面サイズ変更 | `browser_resize` |
 | コンソールエラー | `browser_console_messages` |
-| 通信内容（API のステータス・応答） | `browser_network_requests` |
+| 通信の一覧（番号・URL・ステータス） | `browser_network_requests` |
+| 1 件の通信の詳細（ヘッダー・本文） | `browser_network_request`（一覧の番号を `index` に渡す） |
 | 時間やメモリなどの計測 | `browser_evaluate` |
 
 ## 合否判定の基準
@@ -115,11 +130,12 @@ metadata:
 3. **基本操作**: クリック、入力、スクロール。各操作後にスクリーンショットを取り、アニメーション・トランジションも確認する。
 4. **フォーム**: 正常値、必須入力・形式のバリデーション、エラーメッセージ表示。送信前後でスクリーンショットを取る。
 5. **ブラウザ互換性**: Chrome、Firefox、Safari、Edge の主要機能。既定のブラウザ以外に切り替える手順は次のとおり。
-   1. 切替に使えるオプションを確認する。`npx @playwright/mcp@latest --help` を実行し、出力に `--browser` があるかを見る。無ければ切替はできないので、この入れ子の最後の番号（切り替えられない場合の扱い）に進む。
-   2. `.mcp.json` の `playwright` の `args` に、`--browser` と対象ブラウザ名を追記する。例: `["@playwright/mcp@latest", "--browser", "firefox"]`。指定できるブラウザ名は手順 1 の `--help` の出力に載っている語だけを使う(Chrome、Firefox、Safari に当たる名前が載っているか確認し、載っていない名前は指定しない)。
-   3. Claude Code を再起動するか MCP を再読込し、`browser_install` でそのブラウザを導入する。
+   1. 切替に使えるオプションを確認する。`npx @playwright/mcp@latest --help` を実行し、出力に `--browser` があるかを見る。無ければ切替はできないので、この入れ子の番号 5（切り替えられない場合の扱い）に進む。
+   2. 利用者の了承を得て、`.mcp.json` の `playwright` の `args` に、`--browser` と対象ブラウザ名を追記する。例: `["@playwright/mcp@latest", "--browser", "firefox"]`。指定できるブラウザ名は手順 1 の `--help` の出力に載っている語だけを使う(Chrome、Firefox、Safari に当たる名前が載っているか確認し、載っていない名前は指定しない)。
+   3. Claude Code を再起動するか MCP を再読込し、「接続確認」の失敗時の対処と同じコマンドでそのブラウザを導入する（`install-browser firefox` など）。
    4. 「接続確認」と同じく `browser_navigate` → `browser_snapshot` で開けるかを確かめる。開ければ、そのブラウザで項目 1〜4 を再実行する。
    5. 切り替えられない、または導入できないブラウザは「未実施（環境）」とし、理由(`--help` に無かった、導入に失敗した等)を書く。Safari は macOS 以外で動かせないことがあるため、同様に扱う。
+   6. 全部のブラウザが終わったら、足した `--browser` を `args` から消して元に戻し、戻したことを報告に書く。
    ブラウザごとの結果は、レポートのエビデンスでブラウザ名が分かるようにファイル名の「操作内容」に含める(例: `login_firefox_submit_...png`)。
 
 ### 2. バックエンド
@@ -193,12 +209,13 @@ metadata:
 ```
 ユーザー: 「http://localhost:3000 のログイン画面を E2E テストして」
 → 必要入力を確認（テスト用アカウント、対象は開発環境）
+→ `.mcp.json` に `playwright` が無ければ、足すエントリを示して了承を得てから書く
 → 接続確認: browser_navigate → browser_snapshot
 → 項目 1〜4, 7, 16 を実行: 3 サイズのスクリーンショット、正常/不正入力でのログイン、エラー表示
 → 結果: login_*.png の一覧と、実行 6 項目の内訳(PASS 4 / FAIL 1 / 未実施 1)のサマリー。選ばなかった項目 5〜6、8〜15、17〜19 は「対象外」と番号で一覧する
 ```
 
-- 依頼: 「API の一覧取得だけ確認して」。項目 6 のみを実行し、`browser_network_requests` でステータスとレスポンスを確認する。他の項目(1〜5、7〜19)は「未実施」ではなく「対象外」として、番号の一覧だけをレポートに載せる。UI が無く、`browser_evaluate` からも呼び出せず `browser_*` で確認できない API は、上の実行可否表に従い「未実施(環境)」と報告する。
+- 依頼: 「API の一覧取得だけ確認して」。項目 6 のみを実行し、`browser_network_requests` でステータスを、`browser_network_request` でレスポンスの本文を確認する。他の項目(1〜5、7〜19)は「未実施」ではなく「対象外」として、番号の一覧だけをレポートに載せる。UI が無く、`browser_evaluate` からも呼び出せず `browser_*` で確認できない API は、上の実行可否表に従い「未実施(環境)」と報告する。
 
 ## 出典と更新履歴
 
@@ -207,3 +224,4 @@ metadata:
 - 1.0: 初版(セットアップ、テスト項目、スクリーンショット規則)
 - 1.1: 合否判定、接続確認、レポートのひな形(references/)、使用例を追加
 - 1.2: ブラウザ切替の手順(`--help` での確認つき)、実行項目の選び方、日時形式の定義、他の skill が無い場合の扱いを追加
+- 1.3: 設定ファイルの変更・データの変更・負荷・セキュリティテストの前に利用者の了承を取る決まりを冒頭にまとめ、自動起動を残す理由を書いた。今の版に無い `browser_install` を `install-browser` のコマンドに替え、通信の本文を取るツールを足し、ブラウザの切替の後に設定を戻す手順を足した

@@ -1,11 +1,11 @@
 ---
 name: article-html-from-json
 description: "記事の HTML を、構造化した article.json を正本にして決定的に生成する。HTML は直接直さず、修正の依頼は指摘台帳（fix-ledger.json）に原文で記録して JSON に反映し、全件を反映してから再生成する。新しい台帳では文章の検査・本質（essence.json）の検査・関連記事への本文リンクを生成の関門にし、本文の {{article:N}} と関連記事の一覧は記事の登録簿の JSON から作る。変換器・JSON の形・台帳の書式・試験を同梱（Python 標準ライブラリのみ）。Use when the user asks 'HTML を JSON から作って', '記事の HTML を JSON で管理したい', '修正指示を台帳に記録して反映して', 'HTML を直接直さずに直して', '指摘を全部反映してから HTML を作り直して', '記事 HTML の正本を JSON にして'. 使わない場面: スライドの作成（slide-composition-planner など）、ブログ記事の採点（review-blog）、HTML 以外の文書形式への変換、複数ページの docs（入口の index・タブ・用語の確認の記録。docs-portal-html を使う）。"
-allowed-tools: Read Write Edit Glob Grep Bash
+allowed-tools: Read Write Edit Glob Grep Bash(python -X utf8 -B .claude/skills/article-html-from-json/scripts/render_article.py *) Bash(python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py *)
 argument-hint: "<article.json の絶対パス（無ければ作る記事フォルダ）> [render | check | verify | init-ledger | compare]"
 metadata:
   provenance: domain-prompt
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # 記事 HTML を JSON から作る（指摘台帳つき）

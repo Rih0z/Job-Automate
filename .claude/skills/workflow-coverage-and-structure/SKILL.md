@@ -2,15 +2,15 @@
 name: workflow-coverage-and-structure
 description: このリポジトリの「テストカバレッジ」「プロジェクト構成」に相当する質問に即答する。コードのカバレッジ%は測らず、代わりに workflows/ 配下の各ファイルが category README にドキュメント化されているか（drift 検出）を機械検査する。本リポジトリの workflows/ 構成専用（他 repo では前提不足で止まる）。Use when user asks "テストカバレッジは?", "test coverage", "プロジェクト構成は?", "project structure", "workflows の網羅性", or after adding a new workflow prompt file / category. Not for measuring real code coverage of an application (this skill does not measure it), reviewing the quality of a skill (use review-skill), or auditing the skill system as a whole (use skills-audit).
 argument-hint: "[report|check] (省略時は report)"
-allowed-tools: Read Bash
+allowed-tools: Read Bash(bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh *)
 metadata:
   provenance: repo-specific
-  version: "1.2"
+  version: "1.3"
 ---
 
 # ワークフロー ドキュメント網羅性・構成 Skill
 
-「テストカバレッジは?」「プロジェクト構成は?」に相当する質問に既存の監査結果から即答する。このリポジトリの中心はプロンプトで、hook と skill の script のコードと試験もあるが、この skill はコードの line/branch coverage を測らない。代わりに、このリポジトリの実質的な品質指標である「workflows/ 配下の各ファイルが対応する category README.md にドキュメント化されているか」を機械検査する。
+「テストカバレッジは?」「プロジェクト構成は?」に相当する質問に、検査をその場で実行した結果か、今の README を読んだ内容から答える。このリポジトリの中心はプロンプトで、hook と skill の script のコードと試験もあるが、この skill はコードの line/branch coverage を測らない。代わりに、このリポジトリの実質的な品質指標である「workflows/ 配下の各ファイルが対応する category README.md にドキュメント化されているか」を機械検査する。
 
 ## なぜこの指標か
 
@@ -20,7 +20,7 @@ metadata:
 
 | シナリオ | アクション |
 |---------|-----------|
-| user が「テストカバレッジは?」「網羅性は?」と聞く | `bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report` を実行し、結果をそのまま報告 |
+| user が「テストカバレッジは?」「網羅性は?」と聞く | `bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report`（件数）と、引数なしの `bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh`（PASS/FAIL と未記載の一覧）を実行し、結果をそのまま報告 |
 | user が「プロジェクト構成は?」と聞く | `workflows/README.md`（category 一覧）+ 各 `workflows/<category>/README.md`（ファイル別詳細）+ ルート `README.md` を Read して報告 |
 | 新規ワークフローファイル追加後 | `bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh` で該当 category README への追記漏れがないか確認 |
 | 新規 category（`workflows/<name>/`）追加後 | 同上 + `workflows/README.md` の一覧表への追記漏れがないか確認（本 check が両方を検出する） |
@@ -52,7 +52,7 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 - 読み取り専用・非破壊。実行前の確認は不要。
 - 禁止: README を自動で書き換えない。README の作成・追記は、利用者の確認を得てから行う。
 - `examples/` 配下（worked-example 集）は個別ファイルへのリンクを要求しない（README ではディレクトリ単位でリンクされる設計のため対象外）。
-- 質問への回答は「直近実行結果が古い（または存在しない）なら再実行してから答える」— 常に鮮度を担保する。
+- 網羅性の質問には、毎回スクリプトを実行してから答える（同じ会話の前の結果を使い回さない）。
 - 根拠の示し方: 報告にはスクリプトの出力（PASS/FAIL と未記載ファイルのパス）をそのまま引用する。スクリプトの出力と、自分が読んだ README から推測した内容は区別して書く。
 - `--report` の「category README 未記載ファイル数」は、未記載ファイルのほかに「README.md 自体が存在しない category」「workflows/README.md に未記載の category」の行も 1 件ずつ数える。件数と実際の未記載ファイル数が食い違って見えたら、無引数の check の出力で内訳を確認する。
 
@@ -65,8 +65,8 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 
 ## 使用例
 
-- 「テストカバレッジは?」→ `--report` を実行 → 「コードの line/branch カバレッジはこの skill では測っていません。代わりに workflows の README 記載率を見ています: ファイル N 件、review M 件、skill K 件、未記載 0 件」と出力値を引用して回答。
-- 「新しい workflow を追加した」→ 無引数で check → FAIL で `workflows/<category>/foo.md` が出たら、その category の README.md の表に行を追加して再実行し、PASS を確認する。
+- 「テストカバレッジは?」→ `--report` と引数なしの check を実行 → 「コードの line/branch カバレッジはこの skill では測っていません。代わりに workflows の README 記載率を見ています: ファイル N 件、review M 件、skill K 件、未記載 0 件、drift check は PASS」と出力値を引用して回答。
+- 「新しい workflow を追加した」→ 無引数で check → FAIL で `workflows/<category>/foo.md` が出たら、その category の README.md の表に足す行を示して利用者に確かめ、了承を得てから追加して再実行し、PASS を確認する。
 
 ## エラー時の対処
 
@@ -91,4 +91,5 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 
 ## 更新履歴
 
+- 1.3: 網羅性の質問では毎回スクリプトを実行することに揃えた（「既存の結果から答える」と食い違っていた）。確認なしで使えるコマンドを、このスクリプトだけに絞った。網羅性の質問では PASS/FAIL を出す引数なしの check も実行し、使用例にも README へ足す前の利用者の確認を入れた
 - 1.2: workflows/ 不在時に誤って PASS を返す不具合を直し、前提不足で exit 1 にした。テスト T9〜T11 を追加（テストは 17 件）

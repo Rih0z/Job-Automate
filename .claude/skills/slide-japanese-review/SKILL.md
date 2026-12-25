@@ -1,11 +1,11 @@
 ---
 name: slide-japanese-review
 description: "完成した .pptx のスライド文面の日本語を、スライドの書き方（体言止め・箇条書き・短文）を前提に、別エージェントに点検させる。文章用の日本語点検が不利に採点しがちな体言止めや箇条書きは減点せず、主語と述語の対応、用語・略語・参照先の説明、重複、文体と表記の一貫性、言い回しの不自然さ、文字の折り返しの不自然さを見る。Use when the user asks 'スライドの日本語を点検して', 'スライドの文面レビュー', 'pptx の日本語チェック', 'スライドの言い回しを直して'. 使わない場面: 散文（記事・報告書・メール）の日本語（stop-ai-slop-jp）、スライドの分かりやすさや視覚設計（slide-clarity-review）、スライドの作成（生成 skill）。"
-allowed-tools: Read Write Glob Grep Bash Agent
+allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/slide-clarity-review/scripts/extract_deck.py *) Bash(python .claude/skills/slide-japanese-review/scripts/check_ja_slide.py *) Bash(python .claude/skills/slide-clarity-review/scripts/render_deck.py *)
 argument-hint: "<点検する .pptx の絶対パス>"
 metadata:
   provenance: domain-prompt
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
 # スライドの日本語点検（スライド専用）
@@ -117,6 +117,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.3.3（2026-12-25）: 確認なしで使える道具を、手順で動かす script 3 本と読み取り・点検員の起動に絞った（CR-112）
 - 1.3.2（2026-12-25）: タイトルの枠が無い資料で、本文のあるスライドまで採点から外れていたのを直した。語の途中の改行を軸 5 に数えることを、点検員に渡す `criteria/axes.json` にも書いた（CR-215）
 - 1.3.1（2026-12-24）: 見出しと本文の食い違いを B3 とする条件を `criteria/axes.json` に書いた。機械検査がタイトルを見ないことと、移植の時に要る `slide_checks.py`、2 回採点した時にブロッカーのある回を捨てない選び方、LibreOffice と poppler の入れ方を書いた（CR-69）
 - 1.3.0（2026-11-30）: 修正と再点検の上限（最大 2 回）をやめ、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行と、重大な指摘の対応の 1 文にした（CR-81 の段 2）

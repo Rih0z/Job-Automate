@@ -475,7 +475,7 @@
             ],
             [
               "<a href=\"../.claude/skills/mcp-server-setup/SKILL.md\"><code>mcp-server-setup</code></a>",
-              "Claude に外部の道具をつなぐサーバーのうち、コードを解析する <code>Serena</code> か、<code>Windows</code> のビルド用サーバーを、プロジェクトの <code>.mcp.json</code> に足して、認識されるかを確かめる。すでにある設定は上書きしない。ブラウザの自動試験の準備は <code>playwright-mcp-e2e-testing</code>、サーバーの作りの審査は <code>mcp-server-review</code>。"
+              "Claude に外部の道具をつなぐサーバーのうち、コードを解析する <code>Serena</code> か、<code>Windows</code> のビルド用サーバーを、プロジェクトの <code>.mcp.json</code> に足して、認識されるかを確かめる。書く前に、足す内容を示して利用者に確かめる。すでにある設定は上書きしない。ブラウザの自動試験の準備は <code>playwright-mcp-e2e-testing</code>、サーバーの作りの審査は <code>mcp-server-review</code>。"
             ],
             [
               "<a href=\"../.claude/skills/model-cost-optimization-routing/SKILL.md\"><code>model-cost-optimization-routing</code></a>",

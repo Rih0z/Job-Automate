@@ -8,11 +8,11 @@ description: |
   工程（仕様・設計・テスト・実装・リリース）ごとの合否ゲートは review-gate、
   skill 定義の採点は review-skill を使う。
 disable-model-invocation: true
-allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py *) Bash(git show *) Bash(git log *) Bash(mkdir -p .tmp/work*) Bash(claude -p *)
+allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py *) Bash(git show *) Bash(git log *) Bash(mkdir -p .tmp/work*) Bash(claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose *)
 argument-hint: "[ファイルパス | コミット範囲（例: HEAD~3..HEAD）]"
 metadata:
   provenance: official-derived
-  version: "1.5.1"
+  version: "1.5.2"
 ---
 
 # /review-changes — 変更レビュー（エージェント分離実行）
@@ -56,7 +56,7 @@ metadata:
 
 `manifest.json` の各モードの `entries` がすべて空なら対象なしと報告する。worktree に未追跡ファイルだけがある場合もレビューを起動する。固定に失敗した場合は未完了として終了する。
 
-専用ディレクトリへ次を置く。いずれも置いたファイルだけがレビュアーに見える。
+専用ディレクトリへ次を置く。先に `mkdir -p <出力先>/aux` を実行する（スクリプトは `aux/` を作らない）。いずれも置いたファイルだけがレビュアーに見える。
 - 評価基準: 上の「既定の評価基準」の節の全文（表・軸 1 の変更の最小性の注・採点目安）を `<出力先>/criteria.md` に書き出す。プロジェクトの評価基準ファイルがあれば、その固定コピーを `<出力先>/aux/` に置き、追加チェック項目としてだけ使う。
 - 差分外のテスト設定（package.json・pytest.ini 等）: `--include` は差分の絞り込みなので、差分外のファイルは固定できない。許可するパスごとに、`mkdir -p <出力先>/aux/<親ディレクトリ>` のあと `git show HEAD:<repo相対パス> > <出力先>/aux/<repo相対パス>` で、コミット済みの版のコピーを置く（スクリプトの変更は要らない）。
 - 既存の試験: 差分のファイルを試す試験のうち、差分に入っていない物（ファイル名か import で探す）を、`<出力先>/aux/<repo相対パス>` に置き、プロンプトに書く。版は `git show HEAD:<repo相対パス>`、コミット範囲の時は `git show <終点>:<repo相対パス>` で取る。見つからない時は、探した場所と「既存の試験は見つからなかった」をプロンプトに書く。渡さないと、レビュアーは既にある試験を「無い」と書く。
@@ -65,7 +65,7 @@ metadata:
 
 ### ステップ2: レビューエージェント起動
 
-[固定対象の読取り手順](../_shared/review-snapshot-reader.md) に従い、固定対象だけを読める別セッションを起動する。Claude Code では同手順の制限付き別 CLI セッションを使う。専用ディレクトリをカレントディレクトリにして、`claude -p` を同手順のオプションで起動し、保存したプロンプトを標準入力で渡す（例: `cd <出力先> && claude -p <同手順のオプション> < <出力先>.prompt.md`）。起動や読取りを検証できなければ未完了として報告する。
+[固定対象の読取り手順](../_shared/review-snapshot-reader.md) に従い、固定対象だけを読める別セッションを起動する。Claude Code では同手順の制限付き別 CLI セッションを使う。専用ディレクトリをカレントディレクトリにして、`claude -p` を同手順のオプションで起動し、保存したプロンプトを標準入力で渡す（例: `cd <出力先> && claude -p <同手順のオプション> < ../<出力先のディレクトリ名>.prompt.md`。`cd` の後なので、リポジトリのルートからの相対パスでは見つからない）。起動や読取りを検証できなければ未完了として報告する。
 
 **プロンプトテンプレート（レビューエージェントに渡す内容）:**
 
@@ -177,6 +177,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.5.2: 確認なしで使える `claude -p` を、固定対象の読取り手順のオプションを全部付けた形だけに絞った（CR-112）。採点は変えない。書かれたとおりに打つと失敗したコマンド 2 つ（`aux/` を作る前の書き出し、`cd` の後の相対パス）を直した。
 - 1.5.1: 軸 2 の「副作用のモック分離」を、本物で足りる所は本物を使う review-gate の mocking の観点に合わせた（CR-211）。
 - 1.5.0: 公式の `/code-review` との使い分け、差分の外にある既存の試験を渡す手順、【必須】の使い方を足した（CR-196）。軸と配点は変えない。
 - 1.4.1: description の使わない場面に、工程ごとの合否ゲートは review-gate と足した（CR-130）。

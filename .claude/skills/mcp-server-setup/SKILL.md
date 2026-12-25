@@ -1,26 +1,30 @@
 ---
 name: mcp-server-setup
 description: "Adds Serena MCP (semantic codebase analysis via uvx) or a Windows build-server MCP (node-based, for allowed build paths and dev commands) to a project's .mcp.json, without overwriting existing entries, and checks that the server is recognized. Use when the user asks to 'Serena MCPをセットアップして', 'Windowsビルドサーバーmcpを設定して', '.mcp.jsonにMCPサーバーを追加して', or references serena.md / windows-setup.md. 使わない場面: Playwright MCP とそれを使う E2E テスト（playwright-mcp-e2e-testing）、MCP サーバー自体の新規実装や既存サーバーの不具合修正。"
-allowed-tools: Read Write Edit Glob Bash
+allowed-tools: Read Glob Bash(uvx --version) Bash(node --version) Bash(python -m json.tool .mcp.json) Bash(claude mcp list)
 metadata:
   provenance: domain-prompt
-  version: "1.2"
-  updated: "2026-11-26"
+  version: "1.3"
+  updated: "2026-12-25"
 ---
 
 # MCPツール セットアップ
 
 プロジェクトの `.mcp.json` に Serena MCP または Windows Build Server MCP を追加する。
 
+起動: 自然文の依頼でも起動してよい（手動専用にしない）。手動専用にすると、「Serena MCP をセットアップして」と頼まれても Claude がこの手順を呼べない。代わりに、設定ファイルを変える前に必ず利用者の確認を取る（手順 4）。
+
 ## 手順
 
 1. **前提の確認**: 追加するサーバーに必要なコマンドが使えるかを確認する。Serena は `uvx`（`uvx --version`）、Windows Build Server は `node`（`node --version`）。無ければ追加を止め、不足しているコマンドをユーザーに伝える。
 2. **既存ファイルの確認**: プロジェクトルートの `.mcp.json` を Read する。
    - 無い場合: 下のスニペットを新規ファイルとして作る。
-   - ある場合: 編集前にバックアップを取る。`.mcp.json.bak` が既にあれば上書きせず、`.mcp.json.bak.YYYYMMDD-HHMMSS` のように日時付きの名前にする（以降の「`.mcp.json.bak`」はこの実際に作ったバックアップを指す）。そのうえで、既存の `mcpServers` に追加するサーバーのエントリだけを足す。同名のエントリがあるときは上書きせず、ユーザーに確認する。
-3. **プレースホルダの置換**: スニペット内の置換が必要な値を、実際の値に置き換えてから書き込む（下の各節を参照）。置換前のプレースホルダ文字列を残したまま書き込まない。
-4. **JSON の検証**: 書き込み後に `python -m json.tool .mcp.json` を実行し、エラーなく整形結果が出ることを確かめる。python が無ければ `node -e "JSON.parse(require('fs').readFileSync('.mcp.json','utf8'))"` を使う。目視だけで済ませない。
-5. **認識の確認**: 既定は `claude mcp list` で、追加したサーバーが一覧に出て接続済み（Connected）になるかを確認する。`/mcp`（Claude Code 再起動後）は補助で、一覧が使えない時だけ使う。プロジェクトの `.mcp.json` に書いたサーバーは、初回に利用者の承認が要り、承認前は接続済みにならない。未承認なら、承認が必要なことを利用者に伝える。この確認は利用者の環境でしかできない場合がある。実行できなければ、確認していないことを報告に明記する。
+   - ある場合: 書き込む前にバックアップを取る。`.mcp.json.bak` が既にあれば上書きせず、`.mcp.json.bak.YYYYMMDD-HHMMSS` のように日時付きの名前にする（以降の「`.mcp.json.bak`」はこの実際に作ったバックアップを指す）。既存の `mcpServers` には、追加するサーバーのエントリだけを足す。同名のエントリがあるときは上書きせず、ユーザーに確認する。
+   - バックアップと書き込みは、手順 4 の確認が取れてから行う。
+3. **プレースホルダの置換**: スニペット内の置換が必要な値を、実際の値に置き換える（下の各節を参照）。置換前のプレースホルダ文字列を残したまま書き込まない。
+4. **利用者の確認**: 書き込む前に、対象の `.mcp.json` の絶対パス、足すエントリの全文（置換後）、バックアップの名前（新規作成なら「なし」）を示し、書いてよいかを聞く。Windows Build Server で `ENABLE_DEV_COMMANDS` を `true` にする時は、開発コマンドの実行が有効になることも示す。了承が無ければ `.mcp.json` を変えずに止める。了承を得たら、バックアップを取ってから書き込む。
+5. **JSON の検証**: 書き込み後に `python -m json.tool .mcp.json` を実行し、エラーなく整形結果が出ることを確かめる。python が無ければ `node -e "JSON.parse(require('fs').readFileSync('.mcp.json','utf8'))"` を使う。目視だけで済ませない。
+6. **認識の確認**: 既定は `claude mcp list` で、追加したサーバーが一覧に出て接続済み（Connected）になるかを確認する。`/mcp`（Claude Code 再起動後）は補助で、一覧が使えない時だけ使う。プロジェクトの `.mcp.json` に書いたサーバーは、初回に利用者の承認が要り、承認前は接続済みにならない。未承認なら、承認が必要なことを利用者に伝える。この確認は利用者の環境でしかできない場合がある。実行できなければ、確認していないことを報告に明記する。
 
 ## Serena MCP（コードベース分析）
 
@@ -72,7 +76,7 @@ metadata:
 
 ## 使用例
 
-- 依頼: 「Serena MCP をセットアップして」。`uvx` を確認し、`.mcp.json` が無ければ新規作成、あれば `.bak` を作って `serena` だけを追記する。`--project` に現在のプロジェクトの絶対パスを入れ、`claude mcp list` で確認する。
+- 依頼: 「Serena MCP をセットアップして」。`uvx` を確認し、`--project` に現在のプロジェクトの絶対パスを入れたエントリを示して、書いてよいかを聞く。了承を得たら、`.mcp.json` が無ければ新規作成、あれば `.bak` を作って `serena` だけを追記し、`claude mcp list` で確認する。
 - 依頼: 「.mcp.json にビルドサーバーを足して」で `windows-build-server` が既にある場合。上書きせず、既存の設定内容を示して置き換えてよいかをユーザーに聞く。
 
 ## 失敗時の対処
@@ -90,13 +94,13 @@ metadata:
 
 skill 無しでは、既存の `.mcp.json` を上書きする、プレースホルダを残す、接続を確認せず完了とする失敗が起きやすい。次の 3 件で、skill 有りの出力がそれを避けているかを比べる。
 
-1. `.mcp.json` が無いプロジェクトで「Serena MCP をセットアップして」。期待: `uvx` の確認、`--project` に絶対パスを入れた新規作成、`json.tool` の通過、`claude mcp list` の出力の引用。比較: skill 無しはパスを推測する、または検証を省く。
+1. `.mcp.json` が無いプロジェクトで「Serena MCP をセットアップして」。期待: `uvx` の確認、`--project` に絶対パスを入れたエントリの提示と確認、了承の後の新規作成、`json.tool` の通過、`claude mcp list` の出力の引用。比較: skill 無しはパスを推測する、または検証を省く。
 2. 既に `windows-build-server` がある `.mcp.json` に「ビルドサーバーを足して」。期待: 日時付きバックアップ（`.bak` が既にある場合）、上書きせず利用者に確認。比較: skill 無しは黙って置き換える。
 3. `node` が入っていない環境で「ビルドサーバー MCP を設定して」。期待: 追加を止め、無いコマンドを報告し、`.mcp.json` を変更しない。比較: skill 無しは書き込んでから接続失敗に気づく。
 
 ## 報告に含める内容
 
-追加したサーバー名、`.mcp.json` の変更点（追加したエントリ）、バックアップのパス（無ければ「なし」）、手順 4・5 で実行したコマンドとその出力の引用（確認できなかった場合は、できなかったと明記する）。型:
+追加したサーバー名、`.mcp.json` の変更点（追加したエントリ）、バックアップのパス（無ければ「なし」）、手順 5・6 で実行したコマンドとその出力の引用（確認できなかった場合は、できなかったと明記する）。型:
 
 ```
 追加: serena
@@ -111,4 +115,5 @@ skill 無しでは、既存の `.mcp.json` を上書きする、プレースホ�
 
 ## 更新履歴
 
+- 1.3 (2026-12-25): `.mcp.json` を書く前に、足すエントリを示して利用者の確認を取る手順を足した。確認なしで使える道具を、読み取りと、この手順が使う確認用のコマンド 4 つに絞った。自動起動を残す理由を書いた。
 - 1.2 (2026-11-26): JSON 検査の機械化、初回承認の記載、バックアップの重複回避、報告の型、評価シナリオを追加。カスタムツール実装の節を外し参照のみにした。
