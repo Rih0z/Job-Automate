@@ -1170,7 +1170,7 @@
               "<code>P2</code>",
               "6",
               "<code>rules</code> + <code>skill:readable-tech-docs</code> + <code>targets:T1</code> + <code>targets:T2</code>",
-              "進行中",
+              "保留",
               "<a href=\"article-html-kit.html#sec-writing-rules\">記事の本文を書く時の決まり</a>",
               "",
               "<code>CR-156</code>"
@@ -1225,6 +1225,18 @@
             ],
             [
               "88",
+              "<code>CR-218</code>",
+              "シェルと Python の書き方の誤りを、道具で見つけるかを決めて入れる（先に、今ある指摘の数を測る）",
+              "<code>P2</code>",
+              "6",
+              "<code>.claude/skills/_shared/scripts/run_checks.py</code>",
+              "未着手",
+              "",
+              "",
+              "<code>CR-85</code>（道具が見つける物を項目から外した）"
+            ],
+            [
+              "89",
               "<code>CR-177</code>",
               "文書の整理の検査を手で実行すると、端末の既定の文字コードでは日本語の報告の行を出せずに落ちる所を直す",
               "<code>P3</code>",
@@ -1236,19 +1248,19 @@
               ""
             ],
             [
-              "89",
+              "90",
               "<code>CR-85</code>",
               "コードレビュー（Google）と、Python・Shell のスタイル",
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
-              "",
+              "<code>CR-148</code>（<code>review-gate</code> の分だけ）",
               "<code>CR-82</code>"
             ],
             [
-              "90",
+              "91",
               "<code>CR-87</code>",
               "大規模な開発の実践（Software Engineering at Google）",
               "<code>P3</code>",
@@ -1260,7 +1272,7 @@
               "<code>CR-82</code> の tdd-practices の移し替え"
             ],
             [
-              "91",
+              "92",
               "<code>CR-90</code>",
               "アプリの構成と配置（Twelve-Factor）",
               "<code>P3</code>",
@@ -1272,7 +1284,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "92",
+              "93",
               "<code>CR-86</code>",
               "信頼性と運用（SRE・DORA）",
               "<code>P3</code>",
@@ -1284,7 +1296,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "93",
+              "94",
               "<code>CR-88</code>",
               "API の設計（Google AIP・Microsoft）",
               "<code>P3</code>",
@@ -1296,7 +1308,7 @@
               "<code>CR-82</code>・<code>CR-72</code>"
             ],
             [
-              "94",
+              "95",
               "<code>CR-98</code>",
               "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる",
               "<code>P3</code>",
@@ -1308,7 +1320,7 @@
               "<code>CR-81</code>"
             ],
             [
-              "95",
+              "96",
               "<code>CR-101</code>",
               "skill-quality.json が参照する原則 4 件の判定の項目を現行の公式にそろえる（全 skill の記録が失効するので基準の変更と同じ回）",
               "<code>P3</code>",
@@ -1320,7 +1332,7 @@
               "<code>CR-34</code> から分けた"
             ],
             [
-              "96",
+              "97",
               "<code>CR-104</code>",
               "provenance-check.sh の @import と link の先を対象のルートの中に限る",
               "<code>P3</code>",
@@ -1332,7 +1344,7 @@
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
             [
-              "97",
+              "98",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -1344,7 +1356,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "98",
+              "99",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
@@ -1356,7 +1368,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "99",
+              "100",
               "<code>CR-116</code>",
               "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
               "<code>P3</code>",
@@ -1368,7 +1380,7 @@
               "<code>CR-111</code>"
             ],
             [
-              "100",
+              "101",
               "<code>CR-164</code>",
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
@@ -1380,7 +1392,7 @@
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
             [
-              "101",
+              "102",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1392,7 +1404,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "102",
+              "103",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -2209,7 +2221,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2833,7 +2845,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",

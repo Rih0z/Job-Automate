@@ -26,6 +26,10 @@
 
 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。無効になっていた記録の再レビューは 2026-11-27 に済んだ（352399f）。ほかの監査の入口への適用は残る。
 
+## 進捗（2026-12-25）
+
+残り（review-skill のほかの監査の入口への適用）を再開した。まず、公式の原則を引いて記録を残す手順を全部挙げ、適用する物と適用外の物を理由つきで分ける。続きの状態は端末の `.tmp/work/anthropic-03/progress.md`。
+
 ## 長期計画と配下スキルへの反映
 
 先行課題は [anthropic-01](anthropic-01.md)。
