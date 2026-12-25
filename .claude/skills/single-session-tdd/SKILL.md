@@ -3,7 +3,7 @@ name: single-session-tdd
 description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow、工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
 metadata:
   provenance: author-preference
-  version: "1.8"
+  version: "1.9"
 ---
 
 # single-session-tdd — 単一セッションTDDワークフロー
@@ -28,12 +28,12 @@ metadata:
 2. **設計**: 設計・スキーマ・APIを書く。ほかのサービスとの通信、HTTP の受け口、または複数のプロセス・台・保存先にまたがる処理があれば、先に `.claude/skills/_shared/best-practices/general/network-communication.json` と `.claude/skills/_shared/best-practices/general/distributed-systems.json` の先頭にある場面の表 `ext.situations` だけを読む（先頭の約 110 行。残りは長いので、当たった項目を ID で検索して読む）。when に当たる場面の項目を候補にし、この変更に効かない物は理由を一言書いて外し、残りを設計に入れる。外のパッケージ・道具・取ってきて動かす物・GitHub Actions の workflow を足す・変える時と、ほかの人が動かす物を配る時は、`.claude/skills/_shared/best-practices/general/supply-chain-security.json` の場面の表も同じ読み方で見る。設計で新しいキュー・ロック・保存先・再試行を足した時は、表をもう 1 度見る（当たる場面が無ければ読み進めない。ファイルが無い環境では省く）。ここではまだゲートを回さない(テスト設計まで書いてから1回でまとめて審査する)。
 3. **テスト設計**: 設計書に機能ごとの「テスト戦略」節を書く(内容は下記)。ケースと代役の選び方は、`.claude/skills/_shared/best-practices/general/test-design.json` の場面の表から、手順 2 と同じ読み方で選ぶ（当たる場面が無ければ使わない）。テストコードはまだ書かない。→ review-gate: design(設計ゲートはここで**1回だけ**回し、設計とテスト戦略の節をまとめて審査する。`test_strategy` は must_pass なので、テスト設計を書く前に回すと必ずFAILする)
 4. **テスト実装(Red)**: テスト戦略どおりにテストコードを書き、実行して失敗することを確認する(構文・import・設定の誤りで落ちたものは Red ではない。test-first-development の手順 3)。**失敗ログ(コマンドと出力)を証跡として残す**。テストはプロジェクトのテストコマンド (例: `npm test` / `pytest -x`) で実行し、実行したコマンド・失敗したテスト名・失敗メッセージを、PR本文または変更計画の「Red確認」欄 (無ければ作業メモ) に貼る。→ review-gate: test(PASSしてから実装に入る)
-5. **実装(Green→Refactor)**: テストを通す最小限の実装をし、テストが通ったままコードを整理する。→ review-gate: implementation(PASSしてからコミット)。PASS したら、確かめたコマンドと出力を証跡にして台帳の要件を passing にする(test-first-development の手順 6)。
+5. **実装(Green→Refactor)**: テストを通す最小限の実装をし、テストが通ったままコードを整理する。→ review-gate: implementation(PASSしてからコミット)。PASS したら、確かめたコマンドと出力を証跡にして台帳の要件を passing にする（review-gate の途中の PASS では、残った条件に当たる要件を除く）(test-first-development の手順 6)。
 6. **デプロイ前**: → review-gate: release
 
 ### テスト設計で決めること(成果物は設計書の「テスト戦略」節)
 
-機能ごとに次を書く。ここで決めていないケースをテスト実装工程で足さない(足したくなったら設計に戻して design ゲートを再実行する)。設計書を持たない小さな変更では、変更計画・issue・PR本文の該当段落をこの節の代わりにしてよい(1機能なら1節でよい)。
+機能ごとに次を書く。ここで決めていないケースをテスト実装工程で足さない(足したくなったら設計に戻して design ゲートを再実行する。設計にある規則のケースに、同じ規則に当たる入力を、実装の前に足すだけなら再実行しない)。設計書を持たない小さな変更では、変更計画・issue・PR本文の該当段落をこの節の代わりにしてよい(1機能なら1節でよい)。
 
 - **何を検証するか**: 正常系・異常系・境界値のケース一覧
 - **テスト名**: 仕様の文として読める形(「〜のとき〜になる」)で先に決める
@@ -74,7 +74,7 @@ metadata:
 ## 独立レビューの回し方
 
 - 各工程の完了時に `review-gate` skill の手順で `Agent` ツール(`readonly-reviewer`。未定義なら `general-purpose` + 書き込み禁止の明記)を起動し、観点JSON(criteria/*.json)に基づくレビューを受ける。
-- レビュアーには対象ファイルのパスだけを渡し、自分の実装意図・言い訳を渡さない。
+- レビュアーには、review-gate の手順 2 の依頼文の雛形にある物（対象のパス・観点定義・profile、implementation ではこの回で終えない条件と前の審査の conditions など）だけを渡し、自分の実装意図・言い訳を渡さない。
 - FAILなら修正して再レビュー。PASSするまで次工程に進まない。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 - design と implementation のゲートでは、手元で起動する CLI・スクリプト・静的な生成器なら `profile: local-cli` を宣言する。implementation の local-cli は、設計書（無ければ変更計画・issue の節）に脅威の範囲（入力を書く人、出力を読む人、防ぐもの、範囲の外）があることを前提に採点する。
 - レビュアー agent が起動できない・応答しない場合: `general-purpose` で再試行し、それも不可ならゲートを通過扱いにせず、その旨をユーザーに伝えて判断を仰ぐ。`review-gate` skill が無い場合も同様 (自己レビューで代替しない)。
@@ -86,10 +86,11 @@ metadata:
 FAILなら修正内容: 何をどう直して再レビューするか
 ```
 
-- レビュアーが観点定義の抜け漏れを指摘したら、criteria JSONを更新してコミットする(スキルは育てるもの)。
+- レビュアーが観点定義の抜け漏れを指摘したら、review-gate の手順 4 のとおり criteria JSON を更新する(スキルは育てるもの)。commit の時点も同じ手順に従う。
 - この順序の強制はレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトで使う場合はこの参照を読み替える。
 
 ## 更新履歴
+- 1.9 (2026-12-25): 観点を足した後の commit の時点を、review-gate の手順 4 にそろえた（その場でなく、skill の変更の審査に PASS した後）。手順 5 に、review-gate の途中の PASS（申告した未達か未検証が残る PASS）では、残った条件に当たる要件を passing にしないと書いた。レビュアーに渡す物と、ケースを足した時の design ゲートの例外も、review-gate の手順にそろえた（CR-197）。
 - 1.8 (2026-12-25): 設計で、外のパッケージ・workflow・配る物がある時に、登録簿の供給網のカタログから場面に当たる項目を引く文を足した（CR-89）。
 - 1.7 (2026-12-24): 設計とテスト設計で、登録簿の通信・分散・試験の作り方のカタログから、場面に当たる項目を引く文を足した。DB・API を一律に代役にする文を、本物で足りる所は本物を使う文に直した（CR-211）。
 - 1.6 (2026-12-23): 必須の順序に、repo の審査の重さの決まりが工程ごとの審査を求めない変更では、順序と Red を守ってその決まりの審査を受ける文を足した（決まりが無い環境では今までどおり。CR-202）。
