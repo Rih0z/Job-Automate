@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from test_skill_review_narrow import MANY, hook_timeout, put_part, run_within, slow, unusable_parts  # noqa: E402
+from test_skill_review_narrow import MANY, hook_timeout, put_part, quickest, run_within, slow, unusable_parts  # noqa: E402
 
 HOOK = os.environ.get("SKILL_REVIEW_HOOK_PATH") or ".claude/hooks/pre-git-skill-review-gate.sh"  # プロジェクトのルートからの相対パス（実際の登録と同じ呼び方）。試験の側の上書きで写しを指せる
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -40,13 +40,24 @@ root = pathlib.Path(__file__).resolve().parents[4]
 with open(root / "gate-args.txt", "a", encoding="utf-8") as f:
     f.write(" ".join(sys.argv[1:]) + "\\n")
 code = int((root / "gate-exit.txt").read_text().strip())
+
+
+def wait():
+    # gate-sleep.txt の秒だけ待つ。待っている間の時刻を beats.txt に残す（hook がいつまで待ったかを、起動の遅さと分けて見る）
+    if (root / "gate-sleep.txt").exists():
+        end = time.time() + float((root / "gate-sleep.txt").read_text().strip())
+        with open(root / "beats.txt", "a", encoding="utf-8") as f:
+            while time.time() < end:
+                f.write("%.3f\\n" % time.time())
+                f.flush()
+                time.sleep(0.1)
+
+
 if "--githooks-status" in sys.argv[1:]:
     st = root / "githooks-status.txt"
-    if (root / "gate-sleep.txt").exists():
-        time.sleep(float((root / "gate-sleep.txt").read_text().strip()))
+    wait()
     sys.exit(int(st.read_text().strip()) if st.exists() else 1)
-if (root / "gate-sleep.txt").exists():
-    time.sleep(float((root / "gate-sleep.txt").read_text().strip()))
+wait()
 if code == 1:
     print("WARN: criteria を読めない: [Errno 2] No such file: %s" % (root / "secret-dir" / "criteria.json"))
     print("NEEDS_REVIEW: slide-x STALE")
@@ -95,7 +106,7 @@ class Hook(unittest.TestCase):
         else:
             self.write("gate-sleep.txt", str(sleep))
 
-    def run_hook(self, command, tool="Bash", raw=None, timeout_sec="20"):
+    def run_hook(self, command, tool="Bash", raw=None, timeout_sec="120"):  # 負荷で時間切れに変わらないよう長くする（既定の 20 秒は test_status_call_time_budget が見る）
         payload = raw if raw is not None else json.dumps(
             {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": {"command": command}})
         env = dict(os.environ, SKILL_REVIEW_REPO_ROOT=self.root, SKILL_REVIEW_TIMEOUT_SEC=timeout_sec)
@@ -347,15 +358,31 @@ class Hook(unittest.TestCase):
         self.assert_deny(out)
 
     def test_status_call_time_budget(self):
-        import time as _t
         self.set_gate(0, sleep=30)  # status も全件の検査も 30 秒かかる偽の gate
         self.set_status(0)
-        start = _t.time()
-        code, out, _ = self.run_hook("git push", timeout_sec="20")
-        self.assertLess(_t.time() - start, 25)  # status は 5 秒、全件の検査は残り（合計 20 秒）で打ち切り、登録の timeout 30 秒の中で終わる
-        self.assertEqual(code, 0)
-        self.assertIn("--all --strict", " ".join(self.gate_args()))  # status の打ち切りの後に全件の検査へ進んだ
-        self.assert_allow(out, "評価不能")  # 全件の検査も時間切れ → 通知して通す
+
+        with open(os.path.join(REPO, HOOK), encoding="utf-8") as f:
+            self.assertEqual(re.findall(r'"SKILL_REVIEW_TIMEOUT_SEC"\) or (\d+)\)', f.read()), ["20"])  # 本番の期限。下の試験と同じ
+        waited = []
+
+        def attempt():
+            for name in ("gate-args.txt", "beats.txt"):
+                if os.path.exists(os.path.join(self.root, name)):
+                    os.remove(os.path.join(self.root, name))  # 前の回の記録で合格にしない
+            code, out, _ = self.run_hook("git push", timeout_sec="20")
+            self.assertEqual(code, 0)
+            self.assert_allow(out, "評価不能")  # 全件の検査も時間切れ → 通知して通す
+            args = " ".join(self.gate_args())
+            if "--githooks-status" not in args or "--all --strict" not in args:
+                return False  # status の打ち切りの後に全件の検査へ進むところまで届いていない
+            with open(os.path.join(self.root, "beats.txt"), encoding="utf-8") as f:
+                beats = [float(line) for line in f if line.endswith("\n")]
+            waited.append(beats[-1] - beats[0])
+            return True
+        quickest(self, attempt, hook_timeout("pre-git-skill-review-gate.sh"))  # 起動から終わりまでが、登録の timeout 30 秒の中
+        # 偽の gate が動き始めてから止められるまでは、合計 20 秒（status は 5 秒、全件の検査は残り）を超えない。
+        # 別々に数える実装は 25 秒から最初の gate の起動の時間を引いた秒になる
+        self.assertLess(waited[-1], 21, waited)
 
     def test_hooks_off_every_form_is_full_checked(self):
         self.set_gate(1)
@@ -374,7 +401,7 @@ class Hook(unittest.TestCase):
     def test_status_timeout_falls_back_to_full_check(self):
         self.set_gate(0, sleep=8)
         self.set_status(0)
-        code, out, _ = self.run_hook("git push", timeout_sec="20")
+        code, out, _ = self.run_hook("git push")
         self.assertEqual((code, out), (0, ""))  # 全件の検査が 0 → 無音
         args = " ".join(self.gate_args())
         self.assertIn("--githooks-status", args)  # まず status を聞き

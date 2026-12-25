@@ -508,6 +508,18 @@ class TestOtherModes(unittest.TestCase):
         self.assertEqual((code, out), (3, ""))
         self.assertEqual(err.strip(), "doc_hygiene: 想定外の例外（RuntimeError）")
 
+    def test_output_survives_a_narrow_console_encoding(self):  # E6（CR-206）
+        """PYTHONUTF8 の無い Windows の Bash（出力が cp1252）でも、日本語の行を UTF-8 で出して終わる"""
+        self.r.write("docs/x.md", "x\n"); self.r.add()
+        narrow = {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        for mode in ("--staged", "--all"):
+            with self.subTest(mode):
+                code, out, err = self.r.check(mode, env=narrow)
+                self.assertEqual((code, err), (1, ""))
+                self.assertIn("VIOLATION H-1 docs/x.md: 分類の外", out)
+        self.assertEqual(self.r.check("--staged", env=dict(narrow, DOC_HYGIENE_TEST_RAISE="1"))[2].strip(),
+                         "doc_hygiene: 想定外の例外（RuntimeError）")
+
     def test_output_has_no_absolute_path(self):  # E5
         self.r.write("workflows/a.md", "a\n"); self.r.write("workflows/README.md", "# w\n- workflows/a.md\n"); self.r.commit()
         self.r.rm("workflows/a.md"); self.r.write("docs/x.md", "x\n"); self.r.add()

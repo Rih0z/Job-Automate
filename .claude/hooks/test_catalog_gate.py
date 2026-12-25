@@ -220,6 +220,13 @@ def log(line):
         f.write(line)
 
 
+def read_all():
+    for f in os.listdir(CTL):
+        if f.startswith("call-"):
+            with open(os.path.join(CTL, f), encoding="utf-8") as h:
+                yield h.read()
+
+
 def main():
     log(NAME + " start " + json.dumps(sys.argv[1:], ensure_ascii=False))
     mode = "ok"
@@ -235,8 +242,21 @@ def main():
         code = 1
     elif mode == "crash":
         code = 3
-    elif mode.startswith("sleep"):
-        time.sleep(float(mode[5:]))
+    elif mode == "hang":  # 上限のどれよりも長く動く。終わらせたかは、試験が pid で見る。試験が pid のファイルを消せば、自分で終わる
+        pid = os.path.join(CTL, "pid")
+        with open(pid, "w", encoding="utf-8") as f:
+            f.write(str(os.getpid()))
+        for _ in range(3000):
+            if not os.path.exists(pid):
+                break
+            time.sleep(0.1)
+    elif mode.startswith("meet"):  # 決まった数の stub が動き始めるまで待つ。1 つずつ動かすと、そろわずに 4 で終わる
+        code = 4
+        for _ in range(600):
+            if sum(" start " in x for x in read_all()) >= int(mode[4:]):
+                code = 0
+                break
+            time.sleep(0.1)
     elif mode == "big":
         sys.stdout.write("Z" * (200 * 1024))
         sys.stdout.flush()
@@ -263,16 +283,39 @@ def read_calls(ctl):
     return [f.read_text(encoding="utf-8") for f in sorted(Path(ctl).glob("call-*"))]
 
 
+def alive(pid):
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        return True
+    out = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], capture_output=True, check=True).stdout
+    return b'"%d"' % pid in out
+
+
 class StubLog(unittest.TestCase):
+    def test_alive_sees_running_and_ended(self):
+        """E9 の見分けの確かめ: 動いている子と、終わった子を見分ける。"""
+        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        self.assertTrue(alive(p.pid))
+        p.kill()
+        p.wait()
+        self.assertFalse(alive(p.pid))
+
     def test_K1_concurrent_stubs_lose_no_line(self):
         """K1 stub を同時に動かしても、記録の行が欠けない（CR-206。CI で E3・E12 が時々落ちた）。"""
         tmp = Path(tempfile.mkdtemp(prefix="catalog-gate-stublog-"))
         self.addCleanup(rmtree_force, tmp)
-        names = ["s%02d" % i for i in range(24)]
+        names = ["s%02d" % i for i in range(8)]
         for n in names:
             (tmp / (n + ".py")).write_text(STUB_SRC.format(ctl=str(tmp), name=n), encoding="utf-8")
+            (tmp / ("STUB_" + n)).write_text("meet%d" % len(names), encoding="utf-8")  # 全部が動いている間に end を書く
         procs = [subprocess.Popen([sys.executable, str(tmp / (n + ".py"))]) for n in names]
-        self.assertEqual([p.wait(timeout=60) for p in procs], [0] * len(names))
+        self.assertEqual([p.wait(timeout=120) for p in procs], [0] * len(names))
+        self.assertEqual(len(list(tmp.glob("call-*"))), 2 * len(names))  # 1 行 1 ファイル。欠ける書き方（1 つのファイルへの追記）は偶然に頼らず落ちる
         self.assertEqual(sorted(read_calls(tmp)), sorted([n + " start []" for n in names] + [n + " end" for n in names]))
 
 
@@ -879,6 +922,7 @@ class StubBase(unittest.TestCase):
 
     def setUp(self):
         self.reset()
+        self.addCleanup((self.ctl / "pid").unlink, True)  # gate が止め損ねた hang の stub を、試験の後まで残さない
 
     def reset(self):
         git(self.root, "worktree", "prune")
@@ -896,6 +940,20 @@ class StubBase(unittest.TestCase):
 
     def starts(self, name):
         return [json.loads(line.split(" start ", 1)[1]) for line in self.calls() if line.startswith(name + " start ")]
+
+    def timed_out_while_running(self, commit):
+        """検査が動いている間に時間切れになるまで、上限を延ばしてやり直し、その commit の結果を返す。
+
+        負荷が高いと、git の呼び出しと python の起動だけで上限を使い切り、検査が動く前に時間切れになる。commit は上限の秒を受け取る。
+        """
+        for sec in ("8", "30", "90"):
+            self.reset()
+            self.mode("best_practices", "hang")
+            got = commit(sec)
+            pid = self.ctl / "pid"
+            if pid.exists() and pid.read_text(encoding="utf-8"):
+                return got
+        self.fail("上限 90 秒でも、検査が動く前に時間切れになった")
 
     def change(self, rel, cwd=None, text=None):
         cwd = cwd or self.root
@@ -937,14 +995,14 @@ class StubChecks(StubBase):
         self.change(GENERAL_X)
         return git_commit(self.root, "-m", "x"), self.base
 
-    def proc_e6(self, kind):
+    def proc_e6(self, kind, timeout="8"):
         before = self.base
         env = None
         if kind == "a":
             self.mode("best_practices", "crash")
         elif kind == "b":
-            self.mode("best_practices", "sleep5")
-            env = {"CATALOG_GATE_TIMEOUT_SEC": "1"}
+            self.mode("best_practices", "hang")
+            env = {"CATALOG_GATE_TIMEOUT_SEC": timeout}
         elif kind == "c":
             git(self.root, "rm", "-q", "--", SCRIPTS["best_practices"])
             commit_nohook(self.root, "-m", "rm script")
@@ -1051,8 +1109,8 @@ class StubChecks(StubBase):
         self.assertIn("終了コード 3", p.stderr)
 
     def test_E6b_timeout_is_not_evaluable(self):
-        """E6 (b) 時間切れは止める（A4）。"""
-        p, before = self.proc_e6("b")
+        """E6 (b) 検査が動いている間の時間切れは止める（A4）。"""
+        p, before = self.timed_out_while_running(lambda sec: self.proc_e6("b", sec))
         self.assertBlocked(p, before)
         self.assertIn("時間切れ", p.stderr)
 
@@ -1153,14 +1211,13 @@ class StubChecks(StubBase):
         """E9 時間切れの子のプロセスを終わらせ、一時ディレクトリを消す（E2・E5 も同じ置き場で確かめる）。"""
         d = Path(tempfile.mkdtemp(dir=str(self.tmp), prefix="tmpd-"))
         env = {"TMP": d.as_posix(), "TEMP": d.as_posix(), "TMPDIR": d.as_posix()}
-        self.mode("best_practices", "sleep10")  # 上限の 8 秒より長い。上限には git の呼び出しと python の起動も入る
-        self.change(GENERAL_X)
-        p = git_commit(self.root, "-m", "x", env=dict(env, CATALOG_GATE_TIMEOUT_SEC="8"))
-        time.sleep(11)  # 終わらせ損ねていれば、この間に end が記録される
+
+        def commit(sec):
+            self.change(GENERAL_X)
+            return git_commit(self.root, "-m", "x", env=dict(env, CATALOG_GATE_TIMEOUT_SEC=sec))
+        p = self.timed_out_while_running(commit)
+        self.assertFalse(alive(int((self.ctl / "pid").read_text(encoding="utf-8"))), "時間切れの子が残っている")
         self.assertBlocked(p, self.base)
-        lines = self.calls()
-        self.assertIn("best_practices start", " ".join(lines))
-        self.assertNotIn("best_practices end", lines)
         self.assertEqual(list(d.glob("catalog-gate-*")), [])
         # E2 と同じ手順
         self.reset()
@@ -1200,16 +1257,12 @@ class StubChecks(StubBase):
 
     def test_E12_checks_run_concurrently(self):
         """E12 検査を同時に起動する。"""
-        self.mode("best_practices", "sleep3")
-        self.mode("anthropic", "sleep3")
+        self.mode("best_practices", "meet2")  # 両方が動き始めるまで、どちらも終わらない
+        self.mode("anthropic", "meet2")
         self.change(AP_A)
-        git_commit(self.root, "-m", "x")
-        lines = self.calls()
-        idx = {k: next((i for i, line in enumerate(lines) if line.startswith(k)), None) for k in
-               ("best_practices start", "anthropic start", "best_practices end", "anthropic end")}
-        self.assertTrue(all(v is not None for v in idx.values()), lines)
-        self.assertLess(max(idx["best_practices start"], idx["anthropic start"]),
-                        min(idx["best_practices end"], idx["anthropic end"]), lines)
+        p = git_commit(self.root, "-m", "x", env={"CATALOG_GATE_TIMEOUT_SEC": "90"})
+        self.assertCommitted(p, self.base)
+        self.assertEqual([len(self.starts(n)) for n in ("best_practices", "anthropic")], [1, 1], self.calls())
 
     def test_E13_non_ascii_catalog_name_starts_check(self):
         """E13 非 ASCII の名前のカタログでも起動する。"""
@@ -1227,15 +1280,12 @@ class StubChecks(StubBase):
         """E16 検査の出力が大きくても詰まらず、失敗として止める。"""
         self.mode("best_practices", "big")
         self.change(GENERAL_X)
-        t0 = time.monotonic()
-        p = git_commit(self.root, "-m", "x")
-        elapsed = time.monotonic() - t0
+        p = git_commit(self.root, "-m", "x", env={"CATALOG_GATE_TIMEOUT_SEC": "90"})  # 詰まれば、上限で切られて「時間切れ」になる
         self.assertBlocked(p, self.base)
         self.assertIn("通らない", p.stderr)
         self.assertNotIn("時間切れ", p.stderr)
         runs = re.findall(r"Z+", p.stderr)
         self.assertLessEqual(max((len(r) for r in runs), default=0), 700)
-        self.assertLess(elapsed, 20)
 
     def test_E17_copy_dir_absolute_path_is_masked(self):
         """E17 写しのディレクトリの絶対パスを出さない。"""

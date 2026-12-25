@@ -391,8 +391,10 @@ SKILL_DIR = HERE.parent / "skills" / "docs-portal-html"
 REAL_INV = SKILL_DIR / "scripts" / "build_portal.py"
 GROUPED = SKILL_DIR / "examples" / "site-grouped"
 FAKE_CHECKER = """import os, subprocess, sys, time
+if os.environ.get("FAKE_CHK_MARK"):
+    open(os.environ["FAKE_CHK_MARK"], "w").close()
 if os.environ.get("FAKE_CHK_GRANDCHILD"):  # stdout を引き継いだ孫を残す
-    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
     open(os.environ["FAKE_CHK_GRANDCHILD"], "w").close()
 time.sleep(float(os.environ.get("FAKE_CHK_SLEEP", "0")))
 sys.stdout.write(os.environ.get("FAKE_CHK_OUT", ""))
@@ -715,21 +717,36 @@ class TestGateFailClosed(KeyRepoBase):
             with self.subTest(c):
                 self.assert_denied(self.hook(c, env=env), STOP + "python が無い")
 
+    def stops_while_checking(self, name, limit_env, others, text):
+        """検査（name の印を残す）が動いている間に上限で止まり、上限から 22 秒の中で終わることを確かめる。
+
+        負荷が高いと、検査が動く前の git の呼び出しだけで上限になるので、上限を延ばしながらやり直す。
+        上限からの 22 秒は緩めない: 待ちすぎる実装は 120 秒かかり、何回行っても切れない（時々だけ待ちすぎる実装は見逃しうる）。
+        """
+        mark, seen = self.top / name, []
+        for sec in (8, 8, 20, 20, 40, 40):
+            mark.unlink(missing_ok=True)
+            start = time.monotonic()
+            out = self.hook(GC + " -m x", env={"DOC_HYGIENE_CHECKER": str(self.fake), "FAKE_CHK_SLEEP": "120",
+                                               name: str(mark), limit_env: str(sec), **others})
+            took = time.monotonic() - start
+            self.assert_denied(out, STOP)
+            if mark.exists():
+                self.assert_denied(out, text.format(sec), "まず同じ commit を打ち直す")
+                if took < sec + 22:
+                    return
+            seen.append((sec, round(took, 1), mark.exists()))
+            if mark.exists() and took > 110:
+                break  # 偽の検査が終わるまで待っている。くり返さずに落とす
+        self.fail("検査が動いてから、上限 + 22 秒の中で終わらない（上限, 秒, 動いたか）: %s" % seen)
+
     def test_gate_deadline_denied(self):  # G44
-        base = {"DOC_HYGIENE_CHECKER": str(self.fake), "DOC_HYGIENE_DEADLINE_SEC": "1"}
-        for label, env in (("子", {"FAKE_CHK_SLEEP": "60"}), ("孫", {"FAKE_CHK_SLEEP": "60", "FAKE_CHK_GRANDCHILD": str(self.top / "gc1")})):
+        for label, name in (("子", "FAKE_CHK_MARK"), ("孫", "FAKE_CHK_GRANDCHILD")):
             with self.subTest(label):
-                t = time.monotonic()
-                self.assert_denied(self.hook(GC + " -m x", env=dict(base, **env)), STOP + "全体の期限 1 秒を過ぎた", "まず同じ commit を打ち直す")
-                self.assertLess(time.monotonic() - t, 30)
+                self.stops_while_checking(name, "DOC_HYGIENE_DEADLINE_SEC", {"DOC_HYGIENE_TIMEOUT_SEC": "300"}, "全体の期限 {} 秒を過ぎた")
 
     def test_gate_timeout_kills_grandchild(self):  # G51（検査 1 つの上限。孫ができたことは印のファイルで確かめる）
-        t = time.monotonic()
-        out = self.hook(GC + " -m x", env={"DOC_HYGIENE_CHECKER": str(self.fake), "DOC_HYGIENE_TIMEOUT_SEC": "5",
-                                           "FAKE_CHK_SLEEP": "60", "FAKE_CHK_GRANDCHILD": str(self.top / "gc2")})
-        self.assertTrue((self.top / "gc2").exists(), "孫ができる前に止まった（負荷が高い時は単独で走らせ直す）")
-        self.assert_denied(out, STOP + "doc_hygiene.py を評価できない（TimeoutExpired）", "まず同じ commit を打ち直す")
-        self.assertLess(time.monotonic() - t, 30)
+        self.stops_while_checking("FAKE_CHK_GRANDCHILD", "DOC_HYGIENE_TIMEOUT_SEC", {}, "doc_hygiene.py を評価できない（TimeoutExpired）")
 
     def test_gate_key_judged_from_head_or_index(self):  # G48
         env = {"DOC_HYGIENE_CHECKER": str(self.fake), "FAKE_CHK_CODE": "3"}

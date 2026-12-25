@@ -10,8 +10,10 @@ import os
 import random
 import re
 import shlex
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from unittest import mock
@@ -70,6 +72,84 @@ MANY = ("",) + tuple("git " + "-c a=b " * count + "status; " for count in (40, 1
 def slow(many):
     """時間切れの時の文。先頭の対照（オプション 0 個）でも終わらない時は、照合の遅さと読まない。"""
     return "timeout の中で終わらない（検査なしで通る）" if many else "オプション 0 個でも終わらない（機械の負荷。負荷の低い時に流し直す）"
+
+
+def rmtree_force(path):
+    def writable(func, p, _exc):   # Windows では git の object が読み取り専用
+        try:
+            os.chmod(p, 0o700)
+            func(p)
+        except OSError:
+            pass
+    shutil.rmtree(str(path), onerror=writable)
+
+
+def quickest(test, attempt, limit, tries=6):
+    """attempt を、limit 秒を切るまで最大 tries 回行う（負荷の高い時の試験）。切れなければ失敗にする。
+
+    上限は緩めない: 負荷は時間を延ばすだけなので、毎回待ちすぎる hook は、何回行っても切れない。
+    限界: 時々だけ待ちすぎる hook は見逃しうる（やり直した回の秒は標準エラーに出す）。
+    attempt の中の確かめの失敗は、やり直さずにそのまま失敗にする。見たい所まで届かなかった回は、attempt が False を返す。
+    """
+    seen = []
+    for _ in range(tries):
+        start = time.monotonic()
+        reached = attempt() is not False
+        seen.append((round(time.monotonic() - start, 1), reached))
+        if reached and seen[-1][0] < limit:
+            if len(seen) > 1:
+                print("負荷でやり直した（秒, 届いたか）: %s、上限 %s 秒: %s" % (seen, limit, test.id()), file=sys.stderr)
+            return
+    test.fail("%d 回とも、見たい所に届いて %s 秒を切ることが無い（秒, 届いたか）: %s" % (tries, limit, seen))
+
+
+class RmtreeForce(unittest.TestCase):
+    def test_removes_read_only_files(self):
+        """git の object のような読み取り専用のファイルも消す（消せないと、試験の一時ディレクトリが残る。CR-206）"""
+        d = tempfile.mkdtemp(prefix="srg-test-rm-")
+        path = os.path.join(d, "a")
+        with open(path, "w", encoding="utf-8"):
+            pass
+        os.chmod(path, 0o400)
+        rmtree_force(d)
+        self.assertFalse(os.path.exists(d))
+
+
+class Quickest(unittest.TestCase):
+    """負荷の高い時の試験のやり直しが、上限を緩めないこと（CR-206）"""
+
+    def run_waits(self, waits, reached=True):
+        """1 回ごとに waits の秒が掛かったことにして（時計を差し替える）、行った回数を返す。"""
+        left, now = list(waits), [0.0]
+
+        def attempt():
+            now[0] += left.pop(0)
+            return reached
+        with mock.patch.object(time, "monotonic", lambda: now[0]), mock.patch.object(sys, "stderr"):
+            quickest(self, attempt, 25, tries=3)
+        return len(waits) - len(left)
+
+    def test_retries_until_one_is_within_the_limit(self):
+        self.assertEqual(self.run_waits([24, 0]), 1)
+        self.assertEqual(self.run_waits([25, 24, 0]), 2)
+
+    def test_always_over_the_limit_fails(self):
+        with self.assertRaisesRegex(AssertionError, "3 回とも"):
+            self.run_waits([25, 60, 26, 0])
+
+    def test_never_reached_fails(self):
+        with self.assertRaisesRegex(AssertionError, "3 回とも"):
+            self.run_waits([0, 0, 0, 0], reached=False)
+
+    def test_failed_check_is_not_retried(self):
+        calls = []
+
+        def attempt():
+            calls.append(1)
+            self.fail("中の確かめ")
+        with self.assertRaisesRegex(AssertionError, "中の確かめ"):
+            quickest(self, attempt, 60)
+        self.assertEqual(len(calls), 1)
 
 
 class PlainGit(unittest.TestCase):

@@ -15,7 +15,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
@@ -142,7 +141,8 @@ class TestUnit(unittest.TestCase):
 class TestGate(unittest.TestCase):
     def setUp(self):
         self.top = Path(os.path.realpath(tempfile.mkdtemp(prefix="cid-")))
-        self.addCleanup(shutil.rmtree, self.top, True)
+        from test_skill_review_narrow import rmtree_force
+        self.addCleanup(rmtree_force, self.top)
         (self.top / "empty.cfg").write_text("", encoding="utf-8")
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith(("GIT_", "COMMIT_IDENTITY_")) and k != "EMAIL"}
@@ -498,6 +498,7 @@ class TestGate(unittest.TestCase):
 
     def test_t32_grandchild_holding_the_pipe(self):
         """git の子孫が出力の口を持ち続けても、時間内に止めて終わる"""
+        from test_skill_review_narrow import quickest
         r = self.repo("r", ME)
         env = self.fake_git(r, rev_parse=(
             "import os, subprocess, sys, time\n"
@@ -505,12 +506,12 @@ class TestGate(unittest.TestCase):
             "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], stdout=sys.stdout,"
             " cwd=os.path.dirname(sys.executable))\n"
             "time.sleep(60)\n"))
-        t0 = time.monotonic()
-        out = self.run_hook(OK, r, env=env)
-        took = time.monotonic() - t0
-        self.stopped(out, "評価できない")
-        self.assertTrue((r / "started").exists(), "偽の git が動いていない")
-        self.assertLess(took, 25)  # git を待つのは 5 秒。残りは負荷の余裕で、孫を待つ実装は 60 秒かかる
+
+        def attempt():
+            (r / "started").unlink(missing_ok=True)
+            self.stopped(self.run_hook(OK, r, env=env), "評価できない")
+            return (r / "started").exists()  # 偽の git が動く前に時間切れになった回は、見たい所に届いていない
+        quickest(self, attempt, 25)  # git を待つのは 5 秒。残りは負荷の余裕で、孫を待つ実装は 60 秒かかる
 
     # ---- 配線と入力の形
     def test_t33_unrelated_command_without_python(self):

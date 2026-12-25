@@ -16,6 +16,8 @@ from pathlib import Path
 REPO = Path(os.environ.get("SRG_TEST_SRC_REPO") or Path(__file__).resolve().parents[2])  # 変異体の試験で写しを指す継ぎ目
 SCRIPTS = REPO / ".claude" / "skills" / "review-skill" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_skill_review_narrow import rmtree_force  # noqa: E402
 
 FAKE_GATE = r'''import os, sys
 from pathlib import Path
@@ -43,7 +45,7 @@ def run(cmd, cwd, env=None, input_text=None, timeout=300):
 class GitHookCase(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="srg-test-githook-"))
-        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.addCleanup(rmtree_force, self.tmp)
         self.remote = self.tmp / "remote.git"
         run(["git", "init", "-q", "--bare", str(self.remote)], self.tmp)
         self.root = self.tmp / "work"
@@ -384,8 +386,8 @@ class PreCommitMore(GitHookCase):
         new = base / ("skill-review-githook-new-%s" % tag)
         for d in (old, new):
             d.mkdir(exist_ok=True)
-        self.addCleanup(shutil.rmtree, new, True)
-        self.addCleanup(shutil.rmtree, old, True)
+        self.addCleanup(rmtree_force, new)
+        self.addCleanup(rmtree_force, old)
         past = time.time() - 3 * 86400
         os.utime(old, (past, past))
         self.write(".claude/skills/alpha/SKILL.md", "変更\n")
@@ -424,7 +426,7 @@ class PreCommitMore(GitHookCase):
 class FirstCommit(unittest.TestCase):
     def test_first_commit_without_head(self):
         tmp = Path(tempfile.mkdtemp(prefix="srg-test-githook-first-"))
-        self.addCleanup(shutil.rmtree, tmp, True)
+        self.addCleanup(rmtree_force, tmp)
         run(["git", "init", "-q", "-b", "main"], tmp)
         for k, v in (("user.email", "t@example.invalid"), ("user.name", "t"), ("commit.gpgsign", "false")):
             run(["git", "config", k, v], tmp)
@@ -546,7 +548,7 @@ class RealGate(unittest.TestCase):
         import helpers as h
         self.h = h
         self.tmp = Path(tempfile.mkdtemp(prefix="srg-test-githook-real-"))
-        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.addCleanup(rmtree_force, self.tmp)
         self.remote = self.tmp / "remote.git"
         run(["git", "init", "-q", "--bare", str(self.remote)], self.tmp)
         self.root = h.make_repo(self.tmp / "work", skills=("alpha", "beta"), git=True)

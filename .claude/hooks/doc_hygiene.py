@@ -1029,4 +1029,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    for s in (sys.stdout, sys.stderr):  # PYTHONUTF8 の無い Windows の Bash では、日本語を出せずに落ちる（CR-206）
+        s.reconfigure(encoding="utf-8", errors=s.errors)
     sys.exit(main())
