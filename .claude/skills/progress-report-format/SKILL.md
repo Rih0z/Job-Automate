@@ -1,11 +1,11 @@
 ---
 name: progress-report-format
 description: "進捗報告（今週の進捗・週報・状況報告）を、固定の章立て（既定は今回できるようになったこと／まだ課題として残っていること／取り組み別の状況／対外活動／来週の予定）で出力する。形式は criteria/report-format.json に構造化して保存してあり、データ（既定は progress-report/v1）を検証して整形する。別の章立ては criteria で決める。Use when the user asks '今週の進捗を出して', '進捗報告をまとめて', '週報を作って', '進捗を報告形式で'. 使わない場面: 応答末尾の 4 行の進捗サマリ（各 CLAUDE.md の別の規則）、議事録、成果物のレビュー。"
-allowed-tools: Read Write Glob Grep Bash(python -X utf8 -B *render_report.py *) Bash(python -X utf8 -B *test_render_report.py) Bash(git log:*)
+allowed-tools: Read Write Glob Grep Bash(python -X utf8 -B "${CLAUDE_SKILL_DIR}/scripts/render_report.py" *) Bash(git log:*)
 argument-hint: "[期間 YYYY-MM-DD〜YYYY-MM-DD（省略時は直近 1 週間）]"
 metadata:
   provenance: domain-prompt
-  version: "2.4.1"
+  version: "2.4.2"
 ---
 
 # 進捗報告の形式
@@ -17,7 +17,7 @@ metadata:
 ## 前提
 
 - Python 3.7 以上と git が使えること。
-- この skill をリポジトリの `.claude/skills/` に置き、リポジトリのルートから実行する前提でパスを書いている。`~/.claude/skills/` に置いた場合は、`python .claude/skills/progress-report-format/scripts/...` を skill のディレクトリからの相対（`python {skill のディレクトリ}/scripts/...`）に読み替える。
+- コマンドはリポジトリのルートから実行する。`${CLAUDE_SKILL_DIR}` はこの skill のディレクトリで、Claude Code が絶対パスに置き換える（`.claude/skills/` と `~/.claude/skills/` のどちらに置いても同じ）。置き換わらない環境では、自分でそのパスに読み替える。
 
 ## 使用例
 
@@ -33,7 +33,7 @@ metadata:
    - 取り組みごとに `stage` と `progress` を、criteria の `stages` と `progress_phrases` にある語から選ぶ。補足は `note`（ほかのキーは誤りになる）。
    - 調べた不具合・解決した問題は、原因と直し方まで「今回できるようになったこと」に書く（規則 `w-issues`）。作業中の診断結果（ログ・応答・レビュー指摘）を会話と記録から洗い出し、書き漏らさない。原因が未確定のものは課題の章にも載せる。
    - 把握できない章（対外活動など）は推測で埋めず、「記録なし（要記入）」と書く。取り組み別の状況に事実が無い時も、`["記録なし（要記入）"]` の 1 件だけにする（段階と進み具合を作らない）。
-3. 検証と整形: `python -X utf8 -B .claude/skills/progress-report-format/scripts/render_report.py .tmp/reports/{名前}.json`（`-X utf8` は Windows の既定の文字コードで落ちないため、`-B` は `__pycache__` を作らないため）
+3. 検証と整形: `python -X utf8 -B "${CLAUDE_SKILL_DIR}/scripts/render_report.py" .tmp/reports/{名前}.json`（`-X utf8` は Windows の既定の文字コードで落ちないため、`-B` は `__pycache__` を作らないため）
    - 終了コード 1: データが形式に合わない。理由が stderr に出る（stdout は空）。JSON を直して再実行する。「使えない字 U+XXXX」は、その字を消すか言い換える（ギリシャ文字 `β版` は `ベータ版`、`μs` は `µs`〈U+00B5〉、ZWJ でつないだ絵文字は 1 字の絵文字に）。「記法でリンクを作る形」「使えない URL の scheme」「URL https: の前に空白を置く」「URL https: の後に `//` を付けて書く」と「出力の {n} 行目」は、下の「止める書き方」の節で直す。誤りの文に出す鍵などの、通す字の表の外の字（制御の字・改行を含む）は `U+XXXX` の表記で出る。
    - 終了コード 2: 読み書きか criteria の誤り。stderr の行の頭で見分け、直して再実行する。
      - 「usage: 」: 引数の誤り（データの path が無い、知らないオプション）。次の行に理由が出る。
@@ -64,7 +64,7 @@ metadata:
 
 ## 試験
 
-`python -X utf8 -B .claude/skills/progress-report-format/scripts/test_render_report.py`。
+`python -X utf8 -B "${CLAUDE_SKILL_DIR}/scripts/test_render_report.py"`（事前の許可に入れていないので、実行の時に許可を求められる）。
 
 ## 評価シナリオ（skill を使わない場合との比較）
 
@@ -79,6 +79,7 @@ metadata:
 
 ## 更新履歴
 
+- 2.4.2: allowed-tools の `Bash` を、`${CLAUDE_SKILL_DIR}` で場所まで決めた `render_report.py` と `git log` に絞り、本文のコマンドを同じ書き方にした（CR-112）。
 - 2.4.1: `--spec` を使う時に手順 2 と 4 の criteria を読み替えることと、終了コード 2 のうち引数の誤り（`usage: `）の見分けを書いた。取り組みの章でも、事実が無い時の「なし」「記録なし（要記入）」の 1 件を受ける（それまでは誤りになり、段階を作らないと通らなかった）（CR-195）。
 - 2.4.0: criteria の欄の型・章の id の重なり・置き場所の印の誤りを、traceback でなく欄の名前と理由つきの終了コード 2 で返す。読む file の上限（5 MB）、`-o` の書き込みの誤り（終了コード 2）、想定外の例外（終了コード 3）を足した。取り組みの progress が文字列でない時はデータの誤りにする。取り組みの未定義のキー（`note` を `notes` と書いた時など）も誤りにする。
 - 2.3.0: 写し先の repo の 2.2.0 にしか無かった変更のうち汎用の物を取り込んだ（criteria で決める整形の欄〈data_schema・max_line_chars・detail_prefix・kind requests・{start_md}・{end_md}〉、required を書かない章が無い時に出さない、criteria の欄の欠けを終了コード 2 に、通す字の閉じた表の外の字〈制御文字・書式の文字・結合文字・ギリシャ文字やキリル文字など〉をデータと criteria で止める〈取り込みに伴って足した正本の直し。ZWJ でつないだ絵文字と異体字セレクタも止まる〉、整形結果を text のコードブロックで出す、w-plain と w-unfinished の言い回し、置き場所の印を `{…}` に）。記法でリンクや HTML を作る形と、http・https・mailto 以外の URL の scheme を、データ・criteria・整形した行で止める（取り込みに伴って足した正本の直し）。正本の見本の出力は変えない。版の番号は写し先の 2.x と揃えるため 2 に上げた。日付の md に保存する script と写し先の章立ては写し先の運用の決まりなので取り込まない。
