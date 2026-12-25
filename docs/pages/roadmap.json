@@ -301,6 +301,18 @@
             ],
             [
               "11",
+              "<code>CR-61</code>",
+              "session の台帳の残りの課題",
+              "<code>P1</code>",
+              "1",
+              "<code>rules</code> + <code>skill:agent-harness-bootstrap</code>",
+              "進行中",
+              "<a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>",
+              "",
+              "agent-harness-bootstrap の <code>P1</code> 群と再レビューをまとめる"
+            ],
+            [
+              "12",
               "<code>CR-118</code>",
               "local-targets の gate の漏れの側の残り（文書ファイルの辞書の読み違い・移植の契約が gate の有効を見ない・hook の改行コード）",
               "<code>P1</code>",
@@ -312,7 +324,7 @@
               "<code>CR-74</code>"
             ],
             [
-              "12",
+              "13",
               "<code>CR-102</code>",
               "改善を端末ローカルの対象へ反映する決まり（<code>KH-0021</code>）と、記録の無い終了を止める検査。段 1 は検査、段 2 は対象ごとの反映の計画と実施",
               "<code>P1</code>",
@@ -324,7 +336,7 @@
               "<code>CR-74</code>・<code>CR-67</code>・<code>CR-72</code>・<code>CR-73</code>"
             ],
             [
-              "13",
+              "14",
               "<code>CR-180</code>",
               "審査の不合格を直す周回を、回数でなく「直さずに残すと出る害」で決める",
               "<code>P1</code>",
@@ -336,7 +348,7 @@
               "<code>CR-81</code>・<code>CR-173</code>"
             ],
             [
-              "14",
+              "15",
               "<code>CR-183</code>",
               "ループ設計の観点（<code>CR-179</code>）と、審査の不合格を回数で止めない決まり（<code>CR-180</code>）を、端末ローカルの対象 2 つへ展開する",
               "<code>P1</code>",
@@ -348,7 +360,7 @@
               "<code>CR-179</code>・<code>CR-180</code>・<code>CR-182</code>"
             ],
             [
-              "15",
+              "16",
               "<code>CR-207</code>",
               "端末の個人の設定を直す: 助言役のモデル（advisor）を、止まる日の 2027-01-05 に外す。自動モードの設定の文は、利用者の返事を受けて直す",
               "<code>P2</code>",
@@ -360,7 +372,7 @@
               ""
             ],
             [
-              "16",
+              "17",
               "issue/anthropic-07",
               "常に読み込む指示と、用途別の手順を見直す",
               "<code>P2</code>",
@@ -372,7 +384,7 @@
               ""
             ],
             [
-              "17",
+              "18",
               "<code>CR-206</code>",
               "検査の止めすぎと、負荷で落ちる試験の 4 件を直す（監査の検査・移植の検査・会社のアドレスの hook・時間の上限の試験）",
               "<code>P2</code>",
@@ -384,7 +396,7 @@
               "<code>CR-199</code>（会社のアドレスの commit を止める hook を、ほかの 2 つのリポジトリにも入れる）"
             ],
             [
-              "18",
+              "19",
               "<code>CR-154</code>",
               "負荷の高い時に hook が時間切れで中断され、gate を評価しないまま commit・push が通る・編集の記録が落ちる",
               "<code>P2</code>",
@@ -396,7 +408,7 @@
               "<code>CR-94</code>・<code>CR-95</code>・<code>CR-143</code>"
             ],
             [
-              "19",
+              "20",
               "<code>CR-77</code>",
               "課題の置き場（issue/ と台帳）を 1 つに寄せる",
               "<code>P2</code>",
@@ -408,7 +420,7 @@
               "<code>CR-72</code>〜<code>CR-74</code> の詳しい計画の置き場をこの決定で決める（台帳の note）"
             ],
             [
-              "20",
+              "21",
               "issue/anthropic-08",
               "一括監査を中断から再開し、改善の前後を比べる",
               "<code>P2</code>",
@@ -420,7 +432,7 @@
               "<code>CR-72</code> が再開の形（manifest）を使う"
             ],
             [
-              "21",
+              "22",
               "<code>CR-72</code>",
               "clone した直後に、対象全体を公式原則ごとに監査する入口",
               "<code>P1</code>",
@@ -432,7 +444,7 @@
               "issue/anthropic-08"
             ],
             [
-              "22",
+              "23",
               "<code>CR-73</code>",
               "監査の結果を、対象側に原則ごとの課題と改善計画として残す",
               "<code>P1</code>",
@@ -444,7 +456,7 @@
               ""
             ],
             [
-              "23",
+              "24",
               "<code>CR-74</code>",
               "移植先の担当者からの feedback を受けて観点を直すループ（受け取る形・振り分けの手順・実践由来の観点の層・再監査の周期と指標）。対象名の gate（push の時の照合）の部分は 2026-12-06 に終え、残りの指摘は <code>CR-118</code>・<code>CR-119</code> へ移した",
               "<code>P1</code>",
@@ -456,7 +468,7 @@
               "<code>CR-80</code>・<code>CR-118</code>"
             ],
             [
-              "24",
+              "25",
               "<code>CR-216</code>",
               "移植の検査が <code>CLAUDE.md</code> の取り込みを公式より狭く読み、選ばない要素の残りを見逃すのを直す",
               "<code>P2</code>",
@@ -468,7 +480,7 @@
               "<code>CR-44</code>・<code>CR-41</code>・<code>CR-54</code>（同じ検査を直す）・<code>CR-182</code>（対象の選択の記録）"
             ],
             [
-              "25",
+              "26",
               "<code>CR-44</code>",
               "移植の契約を、移植先の配置の規則に合わせて判定できるようにする",
               "<code>P1</code>",
@@ -480,7 +492,7 @@
               "<code>CR-41</code>・<code>CR-05</code>"
             ],
             [
-              "26",
+              "27",
               "<code>CR-41</code>",
               "モデル選択の方針の移植の判定を直す",
               "<code>P1</code>",
@@ -492,7 +504,7 @@
               "<code>CR-44</code>"
             ],
             [
-              "27",
+              "28",
               "<code>CR-54</code>",
               "rubric の判定で、opt-out の記録の扱いを直す（<code>CR-47</code>・<code>CR-52</code> と同時に直して、再レビューを 1 回で済ませる）",
               "<code>P1</code>",
@@ -504,7 +516,7 @@
               "<code>CR-47</code>・<code>CR-52</code>"
             ],
             [
-              "28",
+              "29",
               "issue/anthropic-02",
               "レビューの経路ごとに食い違う基準を統一する",
               "<code>P1</code>",
@@ -516,7 +528,7 @@
               "<code>CR-68</code>"
             ],
             [
-              "29",
+              "30",
               "issue/anthropic-04",
               "ルールの変更にも使える独立レビュー",
               "<code>P1</code>",
@@ -528,7 +540,7 @@
               "<code>CR-37</code>"
             ],
             [
-              "30",
+              "31",
               "issue/anthropic-06",
               "改善の前後を行動で比べる評価",
               "<code>P1</code>",
@@ -540,7 +552,7 @@
               "<code>CR-27</code>"
             ],
             [
-              "31",
+              "32",
               "<code>CR-75</code>",
               "clone の置き場の名前を自由にする（<code>C12</code> の契約に触れる）",
               "<code>P2</code>",
@@ -552,7 +564,7 @@
               "<code>CR-44</code>・<code>CR-72</code>"
             ],
             [
-              "32",
+              "33",
               "<code>CR-66</code>",
               "採用セットを書き出す時点を、文書の間でそろえる（agent-harness-bootstrap）",
               "<code>P2</code>",
@@ -564,7 +576,7 @@
               "agent-harness-bootstrap の <code>P1</code> 群（<code>CR-44</code>・<code>CR-54</code>・<code>CR-47</code>・<code>CR-52</code>）と再レビューをまとめる"
             ],
             [
-              "33",
+              "34",
               "<code>CR-50</code>",
               "handoff の closed の判定を、状態ディレクトリの深さに合わせる",
               "<code>P2</code>",
@@ -576,7 +588,7 @@
               "<code>CR-44</code>・<code>CR-54</code>（台帳の note: <code>P1</code> 群の再レビューに間に合えば一緒に直す）"
             ],
             [
-              "34",
+              "35",
               "<code>CR-215</code>",
               "手順書の採点で見つかった残りの指摘を見分け、手順を誤らせる物だけを直す",
               "<code>P2</code>",
@@ -586,18 +598,6 @@
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "<code>CR-216</code>",
               "<code>CR-112</code>・<code>CR-115</code>・<code>CR-197</code>（同じ種類の残り）"
-            ],
-            [
-              "35",
-              "<code>CR-61</code>",
-              "session の台帳の残りの課題",
-              "<code>P2</code>",
-              "2",
-              "<code>rules</code> + <code>skill:agent-harness-bootstrap</code>",
-              "未着手",
-              "",
-              "",
-              "agent-harness-bootstrap の <code>P1</code> 群と再レビューをまとめる"
             ],
             [
               "36",
@@ -2922,6 +2922,30 @@
             {
               "type": "p",
               "html": "スライドの点検が、図形に重ねた読める文字を、読みにくい文字と取り違えて不合格にする所を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-61",
+      "label": "CR-61",
+      "sections": [
+        {
+          "id": "issue-cr-61-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-26"
+            },
+            {
+              "type": "p",
+              "html": "session の台帳の残りの課題"
             }
           ]
         }
