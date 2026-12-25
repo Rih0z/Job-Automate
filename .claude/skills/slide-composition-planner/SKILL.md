@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python .claude/skills/_shared/scripts/v
 argument-hint: "<元資料の絶対パス（任意）> [目的・聴衆・発表時間]"
 metadata:
   provenance: domain-prompt
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 
 # スライド構成決定（pptx 生成の前段）
@@ -19,6 +19,8 @@ pptx 生成 skill に任せる前に、「誰に・何を・どの順で・ど�
 ## 入力
 
 目的、聴衆、元資料のパス（あれば）、発表時間または枚数の目安、`palette_ref`（役割→色の JSON のパス。任意）。聴衆と目的が分からなければ、構成に入る前にユーザーへ聞く。
+
+保存先: ユーザーの指定が無ければ、作業中のリポジトリの `.tmp/deck-spec/<資料の名前>/deck-spec.json`（資料の中身が入るので、git に入れない）。直す時は同じファイルを上書きする。
 
 ## 手順
 
@@ -207,6 +209,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 更新履歴
 
+- 1.4.2（2026-12-25）: `deck-spec.json` の既定の保存先を決めた（CR-112）
 - 1.4.1（2026-12-25）: allowed-tools の `Bash` を、検査の `validate_slide_data.py` だけに絞った（CR-112）
 - 1.4.0（2026-11-30）: 検査が 2 周で通らない時にすぐ聞く規則を、同じ項目の再発・違反が減らない時に別のエージェントの見直しを挟む形にした（CR-81 の段 2）
 - 1.3.0（2026-11-12）: 設計図 v3（聴衆の道具・持ち帰り 1〜3 個・各スライドが支える持ち帰り・前とのつながり・同じ型の繰り返し・目次と章の一致・呼びかけの位置）と、その構造の検査を追加。AI が作った資料を人が手直しした差分（脇道の章・逆向きの例・同じ型の 3 回目の削除、前の章の成果物を次の章で使う流れ、まとめを最後に）から導いた
