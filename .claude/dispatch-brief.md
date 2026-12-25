@@ -1,0 +1,27 @@
+# 受け手の共通の決まり
+
+起点（利用者と話している session）から課題を 1 件任されたエージェント（受け手）が、最初に全部読む。役割と渡し方は [parallel-work.md](skills/issue-lifecycle-tracking/references/parallel-work.md)。
+
+R は、起点が渡すリポジトリのルート（完全パス）。課題の本文は R の `.claude/skills/_shared/compliance-status.json` の該当の CR（finding・acceptance・note・related）。
+
+1. 渡された 1 件だけを進める。最初に、課題の前提が今も成り立つかを今のファイルで確かめる。もう直っていれば、変更せずに、根拠（ファイル:行、commit）を付けて「もう直っている」と返す。
+2. 作業ツリーは `R/.tmp/work/wt_<課題>` を `git worktree add --detach <完全パス> origin/main` で作る。R の主の作業ツリーと、ほかの作業ツリーは触らない。進み具合を `R/.tmp/work/<課題>/progress.md` に、区切りごとに上書きする（済んだ事・次の一手）。
+   - 自分の作業ディレクトリが、知らないうちに別の作業ツリーへ切り替わることがある。file を書く・stage する・commit する時は、完全パスか `git -C '<自分の作業ツリー>'` を使い、今の場所に頼らない。
+3. 担当の範囲の外は変えない。要ると分かったら、直さずに報告に書く。次は起点が直すので触らない: `docs/pages/roadmap.json`、`compliance-status.json`、各ページの進み具合の欄、引継ぎ資料。起点が渡す文に、塞がっていると書かれた場所も触らない。説明の docs（`docs/pages` の担当の説明の文・`skills-index.json`・`changelog.json`）と `.claude/doc-coverage.json` と採点の記録は、commit の検査に要る分だけ直してよい。書く直前に origin/main を読み直す。
+4. CLAUDE.md・AGENTS.md・[agent-separation.md](agent-separation.md) の「審査の重さ」に従う。作りは単純に（KH-0020）。コードは試験を先に書いて落ちた記録を残す。審査・採点は別エージェントに頼み、自分で合否を出さない。合格してから commit する。合格に残った軽い指摘は直さず報告に書く。
+   - skill の採点の依頼文に「principle_evidence の行番号は 1 つの整数だけ。範囲や注記つきは保存を断られる」と最初から書く。
+5. hook・権限に止められたら、語を分割する・別の道具や script に包むなどで通さず、止まった理由を報告する。読み取りは Read・Grep を使う。審査役への依頼文にもこの 1 文を入れる。
+6. commit は Bash で `git -C '<完全パス>' commit -q -m '…'` を単独で打つ（単一引用符。帰属の行は `-m` を重ねる。`git add -- <パス>` と push は別の呼び出し）。文には課題の番号と短い題名を書く。その前に、同じ作業ツリーで次を通す（Python は `PYTHONUTF8=1` で動かす）:
+   - `python .claude/skills/docs-portal-html/scripts/build_portal.py render docs/site.json` と `verify docs/site.json`（ERROR 0）
+   - `python .claude/skills/_shared/scripts/file_issue.py check`（violations=0）
+   - `python .claude/skills/_shared/scripts/check_compliance_status.py`（終了コード 0）
+   - `python .claude/hooks/doc_hygiene.py check --staged`
+   - ベストプラクティスのカタログか `index.json` に触れる時は、先に作業ツリーを最新の origin/main に合わせる（登録簿に items の宣言が要り、古い版では検査が止める）。
+   - SKILL.md に `review-conflict-policy` の文字列を足した時は、同じ commit で `.claude/skills/_shared/review-conflict-policy.json` の `adopted_by` にもその skill の行（skill と where）を足す（検査 V10）。
+7. push は `git -C '<作業ツリー>' push origin HEAD:main`。断られたら（non-fast-forward）、rebase せず、parallel-push-queue の `push_own_commits.py --from '<作業ツリー>' --sha <完全な sha>` を単独で打つ。同じファイルが動いていれば、採点の内容の hash が有効かを見直す。force push・stash・`git add -A`・`--no-verify`・`reset --hard`・`git clean` は使わない。
+   - 載せ直した後と、`.claude/doc-coverage.json`・採点の記録を変えた後は、`docs/impl-docs-status.html` が古くなることがある。送る直前に、最新の origin/main の上で render と verify を通す。ぶつかるのが docs の HTML だけなら、手で直さず render で作り直す。
+8. push の後、`gh run list --workflow checks.yml` で自分の回を見る。落ちていれば直す。
+9. 端末の負荷と温度に気をつける。重い試験は 1 度に 1 本、審査のエージェントは 1 度に 1 つ。試験は、関係する物を先に単独で流し、全件は最後に 1 回。
+10. 公開リポジトリなので、会社名・ほかのリポジトリの名前とパス・個人のアドレスを、追跡されるファイルと commit の文に書かない（対象は T1・T2 と書く）。ほかのリポジトリへの反映は、起点が渡す文で任された時だけ行う。
+11. 人の判断が要る点は決めずに、「問い」として選択肢・起きること・推奨と理由を付けて返す。
+12. 最後に「終えた」か「止まった」（理由も）と、次を返す: origin に入った後の commit、変えた file、合格の条件（acceptance）ごとの結果と根拠、審査の点数と記録のパス、CI の結果、台帳の note の文案（事実だけを短く）、失敗した事、確かめていない事、別に気づいた事。

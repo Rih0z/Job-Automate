@@ -70,7 +70,7 @@
       "id": "KH-0005",
       "added": "2026-11-11",
       "source": "user",
-      "statement": "issue を起票する前に issue_tracker.py related で関連する issue を探し、近いものがあれば request か merge でまとめ、新規にする時は「関連:」欄（JSON の issue なら related）に、確かめた関連する課題のリポジトリ相対パス（JSON は <パス>#<id>）か、無いこと（md は『なし（related 確認済み）』、JSON は []）を書く。",
+      "statement": "issue を起票する前に issue_tracker.py related で関連する issue を探し、終えていない近いものがあれば request か merge でまとめ、新規にする時は「関連:」欄（JSON の issue なら related）に、確かめた関連する課題のリポジトリ相対パス（JSON は <パス>#<id>）か、無いこと（md は『なし（related 確認済み）』、JSON は []）を書く。",
       "why": "同じ問題の issue が別々に起票され、対応が割れるのを防ぐため（欄の有無は commit 前に check-new が確かめる）。 2026-12-01 の利用者の指示『kannrennissue no soutaipath wo kisaisurukoto, issue wo kisaisuru maeni kannrennno issue ganaika tyousasurukoto』から、関連の書き方を id だけでなくリポジトリ相対パスにした（CR-96。新しい課題の形は check-new が確かめる）。",
       "reflect_to": [
         {

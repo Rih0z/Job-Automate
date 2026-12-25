@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.16.0
+  version: 1.17.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -37,7 +37,7 @@ metadata:
 ## してはいけないこと
 
 - 効果を実測していない issue を `closed/` へ移す（open から closed への直行を含む）
-- closed の issue を書き換える・戻す（再発は新規起票して相互リンクする）
+- closed の issue を書き換える・戻す（再発は新規起票して相互リンクする）。JSON の台帳の課題に、`効き目の結果:` か、今の決まりと逆の指示への `訂正:` の 1 行を足すのは除く
 - 移動先の同名ファイルを上書きする
 - `related` を確かめずに新規起票する（「関連:」欄を空のまま・ひな形のままにする）
 - 合格の条件（何を確かめたら終わりか）を書かずに起票する <!-- KH-0018 -->
@@ -65,8 +65,8 @@ metadata:
 
 ## 起票の前に関連 issue を確かめる <!-- KH-0005 -->
 
-1. `IT related --text "<題名や要約>"` を実行する。出力は `score  state  path  title` で、近いものほど上（判断材料で、合否は出さない。再発の確認は `--include-closed`）。
-2. 近いものがあれば新規にしない。利用者の要望なら `IT request <issue のパス> --text "<原文>"` で「## 利用者の要望」節に原文を足す。重複なら上の「取り下げ」の `IT merge`（拒否される条件と exit 2 は references/issue-tracker-config.md）。
+1. `IT related --text "<題名や要約>" --include-closed --limit 16` を実行する。出力は `score  state  path  title` で、近いものほど上（判断材料で、合否は出さない）。
+2. 終えていない近いものがあれば新規にしない。終えた課題（state が closed・done など）と同じ問題なら、そこには足さず、下の「また起きた時と、効き目の確かめ」に従う。利用者の要望なら `IT request <issue のパス> --text "<原文>"` で「## 利用者の要望」節に原文を足す。重複なら上の「取り下げ」の `IT merge`（拒否される条件と exit 2 は references/issue-tracker-config.md）。
 3. 新規にする時は、本文に「関連: <候補のパス>（別にした理由を 1 文）」か「関連: なし（related 確認済み）」を書く。パスは `.claude/` の親からの `/` 区切りの相対パス（JSON の課題は `related` の出力のとおり `<台帳のパス>#<id>`）で、index に追跡されたものを書く。理由は括弧に入れる（括弧の外の `/` を含む語はパスとして確かめられる。パスそのものに括弧を含むファイルは書けない）。JSON の issue（finding）なら `related: [<パス>#<id>, <md のパス>...]`（無ければ `[]`。id だけの要素は既存の課題でだけ読む）。あわせて合格の条件を、確かめ方の分かる文で書く: md は `## 合格の条件` の節（設定 `acceptance_heading` で見出しを変えられる）、JSON は `acceptance: [<文>, ...]`（設定の source の `acceptance` でキー名を変えられる）。 <!-- KH-0018 -->前提が特定のファイルの記述に依存するなら、JSON は `premise: [{"path": <リポジトリ相対か ~/ 始まり>, "contains": <その記述>}]`、md は本文に backtick でそのパスを書く（棚卸しで、前提が崩れた時に候補に出る）。
 4. `IT check-new` は index で新しく足された issue だけを見て、関連が無い・相対パスでない・index に無い・id が無い、または合格の条件が無ければ、1 件 1 行と案内の 1 行を出して exit 1、stage した台帳・index を読めなければ exit 2 になる。hook を登録した repo では commit が止まる。`IT triage` の「欄の欠け」は関連の欄があるかだけを見て、形は見ない（既存の課題の id だけの関連を一斉に欠けとして出さないため）。合格の条件の欠けは triage にも出る。
 5. 新規の issue は、合格の条件を作業名でなく結果で書く（`task-management.acceptance-as-outcomes`）。近い issue と範囲が重なるなら、統合するか、どちらがどこまで持つかを両方に書く（`task-management.items-independent-of-each-other`）。前提の issue があれば書く（`task-management.link-predecessors`）。段に分ける時は、その段だけで止めても誰が何をできるようになるかを段ごとに 1 文で書く（`task-management.split-by-usable-slice`）。ID の出典は `.claude/skills/_shared/best-practices/general/task-management.json`。
@@ -82,6 +82,7 @@ metadata:
 3. 重複の候補は、同じ問題なら (iii)。別の問題なら両方の関連（md は「関連:」欄、JSON は `related`）に互いを書く。
 4. `priority` を付け直し、確かめたものの `reviewed` を今日にする。件数や数値を本文に書いた issue は数え直して note に足す。
    - 順位は、不具合・負債・支援の依頼も新しい機能と同じ方法で付け（`task-management.balance-kinds-of-work`）、見直した日付と、動かした issue と理由を残す（`task-management.prioritize-regularly-with-clear-method`）。進行中の数が、実装・審査・統合のどの段でも、そこで働ける数を超えていないかも見る（`task-management.limit-wip-by-capacity`）。
+   - `効き目の確かめ:` の日付が来た課題を見る（下の「また起きた時と、効き目の確かめ」）。
 5. 他のデータから参照されている JSON の issue（finding）を obsolete にする時は、参照している側も見直す（例: このリポジトリの `compliance-status.json` の `principles[].cr`）。
 6. もう一度 `IT triage` を実行し、前提が崩れた候補と欄の欠けが、直したか利用者に聞くと決めたものだけになるまで 2〜5 を繰り返す。解釈が割れるもの（読み方次第のもの、方針の転換になるもの）は終端にせず利用者に聞く。
 
@@ -116,8 +117,23 @@ metadata:
   - 直す必要がある → 上の「起票の前に関連 issue を確かめる」で起票し、`"issued"` と発行した id（欄の名前は repo の CLAUDE.md が決める。例: `"cr"`）
   - 今後も守る決まり → `.claude/knowhow.json` に KH として入れ、反映先に書いてアンカー（`<!-- KH-<番号> -->` の形）を置いてから `reflected` にし（台帳の書き方は agent-harness-bootstrap の operational-knowhow.md）、`"knowhow"` と `"kh"`
 - 起票で active な issue が増えたら、上の棚卸しも行う。
-- 見返しで障害に当たる行は、行き先の issue か KH に、本人の不注意で終わらない原因（`incident-learning.system-causes-not-individual`）と、防ぐ・見つける・抑えるの 3 つの観点の対策（`incident-learning.prevent-detect-mitigate`）を書き、git に入る場所に残す（`incident-learning.keep-outage-history`）。作業には優先度・担当 1 つ・確かめられる終わりを付ける（`incident-learning.actionable-follow-ups`）。文を足して対処した問題が再発したなら、次は仕組みを変えるか、変えない理由を書く（`incident-learning.prefer-system-change-over-reminder`）。
+- 見返しで障害に当たる行は、行き先の issue か KH に、本人の不注意で終わらない原因（`incident-learning.system-causes-not-individual`）と、防ぐ・見つける・抑えるの 3 つの観点の対策（`incident-learning.prevent-detect-mitigate`）を書き、git に入る場所に残す（`incident-learning.keep-outage-history`）。作業には優先度・担当 1 つ・確かめられる終わりを付ける（`incident-learning.actionable-follow-ups`）。
 - 障害の対応そのものが本題で、影響が続いている時は、原因の全容を待たずに直前の版へ戻す commit などで先に止め（`incident-learning.mitigate-first-preserve-evidence`）、変更する者を 1 つに決めて、ほかの者は知らせるだけにする（`incident-learning.single-group-changes-system`）。hook を外して止めない。ID の出典は `.claude/skills/_shared/best-practices/general/incident-learning.json`。
+
+## また起きた時と、効き目の確かめ
+
+起票の前の検索か見返しで、前にも記録した問題だと分かった時:
+
+- 前の課題が終えてある: 新規に起票し、相互リンクする（JSON の台帳では、終えた課題は書き換えず、新しい課題の `related` に前の課題を書く）。前の直しがなぜ効かなかったかを 1 文で書く。
+- 前の課題がまだ終えていない: その課題に、日付と起きた事を足し、優先度（順番の正本があれば順位も）を付け直す。上げない時は理由を書く。見返しの行は、`issued` とその課題の id にする。
+- どちらの時も、文を足すだけの直しで終えず、仕組みか決まり（knowhow の `source` は `review` か `incident`）に上げる。上げない時は理由を書く（`incident-learning.prefer-system-change-over-reminder`）。
+- 別のリポジトリの問題: 相手のリポジトリの課題を同じ検索で探し、終えていない物があればそこに足し、無ければ起票するか相手の担当に伝える。見返しの行は、`resolution` にその課題のパスを書いて `done` にする。相手へ書く許可が無い時や、伝えただけで課題のパスが分からない時は、自分の台帳に「相手の課題に書く」課題を起票して `issued` にする（受け手は起票せず、起点に返す。台帳が公開なら、相手の名前・パス・票の名前を書かない。`queued` のまま残すと、引継ぎ資料を書く前の hook が止める）。移植した仕組みの不具合や改善を、移植元へ返す時も同じ。
+
+JSON の台帳の課題で、エージェントの行動を文で変えた直しのように、閉じる時に実際の場面で確かめられない物は、閉じる前の note に `効き目の確かめ: <何を> / <直した日> の後 / <YYYY-MM-DD> 以後の棚卸し / <検索の語>` の 1 行を書く。棚卸しの日は直した日の 30 日後を基本にする。検索の語は、discovery-log と台帳（終えた課題の note を含む）で、最も新しい物を含む実例に当たることを確かめてから書く（当たらない語では、再発が無いことの証拠にならない）。md の issue には使わず、今までどおり pending に置く。
+
+棚卸しでは、台帳を `効き目の確かめ:` で検索し、日が来ていて `効き目の結果:` の行がその数より少ない課題を見る。語で当たった記録のうち直した日より後の物を読み、`効き目の結果: <日付> <また起きた（記録の場所）・記録なし>` を 1 行足す。また起きていたら、上の 1 つ目に従う。確かめは 1 回で終え、記録が無くても次の確かめの日は置かない。
+
+終えた課題の note に、今の決まりと逆の指示（例: 再発したら開き直す）が残っていると気づいた時は、元の文を消さず、`訂正: <今の決まり>` を 1 行足す。
 
 ## JSON の台帳への書き込み
 
