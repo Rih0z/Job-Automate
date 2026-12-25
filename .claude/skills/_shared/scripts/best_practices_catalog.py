@@ -67,7 +67,7 @@ PRACTICE_KEYS = {
 EVIDENCE_KEYS = {"source_id": True, "locator": True, "quote": True, "quote_kind": True}
 ENTRY_KEYS = {"id": True, "path": True, "domain": True, "owner_skill": True, "conformance": True, "cr": True,
               "items": False}
-# migrating のファイルの項目の置き場（at: 最上位から辿るキー、source: 出典の欄、count: 項目の数、
+# items は migrating のファイルでは必須（check_migrating が見る）。項目の置き場（at: 最上位から辿るキー、source: 出典の欄、count: 項目の数、
 # unsourced: 出典の無い項目の ID の固定の一覧）
 ITEMS_KEYS = {"at": True, "source": True, "count": True, "unsourced": False}
 INDEX_KEYS = {
@@ -645,7 +645,8 @@ def check_migrating(index, root):
         elif path.is_file():
             data = read_catalog(path)
             if "items" not in entry:
-                results[cid] = ("-", "none")
+                errors.append("index: %s: items が要る（項目の置き場・出典の欄・項目の数。登録簿が古い時は "
+                              "origin/main を取り込む）" % cid)
                 continue
             found, count = validate_migrating(data, cid, entry["items"])
             errors += found

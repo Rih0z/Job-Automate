@@ -350,6 +350,26 @@ class PassingTests(Base):
         self.assert_ok(process)
 
 
+class RepositoryDeclarationTests(unittest.TestCase):
+    """実物の登録簿の例外（移行中のカタログ・項目の数・出典の無い項目）を、今より広げない。
+
+    check は宣言と中身が合うことしか見ないので、両方を一緒に書き換えて増やす変更はここで止める。減らすのは自由。
+    """
+
+    MAX_COUNT = {"slide-best-practices": 33, "doc-practices": 160, "chatbot-operation": 43}
+    UNSOURCED = {"doc-practices": {"DOC-04", "DOC-18", "DOC-35", "DOC-156", "DOC-157", "DOC-158", "DOC-159", "DOC-160"}}
+
+    def test_migrating_declarations_do_not_grow(self):
+        index = json.loads((HERE.parents[3] / BP_REL / "index.json").read_text(encoding="utf-8"))
+        for entry in index["catalogs"]:
+            if entry["conformance"] != "migrating" or entry["id"] == "anthropic-principles":
+                continue
+            with self.subTest(entry["id"]):
+                self.assertIn(entry["id"], self.MAX_COUNT)
+                self.assertLessEqual(entry["items"]["count"], self.MAX_COUNT[entry["id"]])
+                self.assertLessEqual(set(entry["items"].get("unsourced", [])), self.UNSOURCED.get(entry["id"], set()))
+
+
 class FailingTests(Base):
     def mutate_practice(self, **overrides):
         self.tree.catalog["practices"][0].update(overrides)
@@ -723,11 +743,9 @@ class MigratingTests(Base):
         self.tree.use_legacy_directory()["items"] = self.SPEC
         self.assert_fails_with(self.check(), "legacy: items")
 
-    def test_migrating_file_without_items_reports_no_rules(self):
+    def test_migrating_file_without_items_fails(self):
         del self.tree.index["catalogs"][1]["items"]
-        process = self.check()
-        self.assert_ok(process)
-        self.assertIn("catalog\tlegacy\tmigrating\titems=-\trules=none", process.stdout.splitlines())
+        self.assert_fails_with(self.check(), "legacy: items が要る", "origin/main")
 
     def test_migrating_ids_are_not_compared_across_catalogs(self):
         self.tree.legacy["vp"][0]["id"] = "vc.small-changes"
