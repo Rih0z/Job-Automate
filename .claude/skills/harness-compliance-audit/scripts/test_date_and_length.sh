@@ -20,7 +20,8 @@ check() {
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 cd "$TMP" || exit 2
-export GIT_CEILING_DIRECTORIES="$(dirname "$TMP")"   # 上位の git リポジトリを拾わない
+GIT_CEILING_DIRECTORIES="$(dirname "$TMP")"   # 上位の git リポジトリを拾わない
+export GIT_CEILING_DIRECTORIES
 SOT=.claude/skills/_shared/anthropic-best-practices.json
 mkdir -p bin .claude/skills/_shared
 

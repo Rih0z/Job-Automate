@@ -1,4 +1,4 @@
-# checks.md — 機械検査 id と公式原則の対応、エージェント判定の観点
+# checks.md — 機械検査 id と公式原則の対応、独立レビュアーの判定の観点
 
 公式原則は `.claude/skills/_shared/anthropic-principles/` の各項目を参照する。集約 JSON は既存の機械検査・旧配布との互換用。
 
@@ -6,9 +6,9 @@
 
 check id ごとの対象・検査内容・対応する principle id は **`reference/checks.json`（SoT）** に構造化データとして持つ。check を追加・変更する時は先に `checks.json` を更新する（`scripts/test_new_checks.sh` の B15 が `harness_check.sh` の emit id との一致を検査する）。本ファイルには表を重複して書かない。
 
-## エージェント判定の観点（種別ごとの最低限）
+## 独立レビュアーの判定の観点（種別ごとの最低限）
 
-reviewer は解決済みの各原則の適用先・要件区分を確認し、対象種別に応じて次を調べる。
+独立レビュアーは解決済みの各原則の適用先・要件区分を確認し、対象種別に応じて次を調べる。
 
 - **skills / commands**: description が「何をするか＋いつ使うか」を先頭に持つ／本文は宣言的で検証可能／詳細は補助ファイルへ分割／`metadata` に動作規範を置かない／副作用の有無と `disable-model-invocation`・`user-invocable`・`allowed-tools` の整合／他 skill・rules と矛盾しない。
 - **CLAUDE.md**: 各行が「消したら Claude が間違えるか」を満たす／一般論・コードから分かることが無い／矛盾する指示が無い／強調は本当に必要な行だけ／複数手順や部分適用の内容は skill か path-scope rule へ。

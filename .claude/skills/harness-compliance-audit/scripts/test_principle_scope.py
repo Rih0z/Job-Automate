@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import principle_scope  # noqa: E402
 
 CATALOG, SCOPE = principle_scope.CATALOG, principle_scope.SCOPE
+REAL_ROOT = principle_scope.ROOT
 SETTINGS = principle_scope.ROOT / ".claude/settings.json"
 ITEMS = {path.stem: json.loads(path.read_text(encoding="utf-8"))
          for path in CATALOG.glob("*.json") if path.stem != "index"}
@@ -54,6 +55,9 @@ KIND_OF[HOOK_SCRIPT] = "hook-scripts"
 KIND_OF[".claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py"] = "hook-scripts"
 GIVEN[HOOK_SCRIPT] = (["hooks", *GIVEN[".claude/skills/x/SKILL.md"][0]], GIVEN[".claude/skills/x/SKILL.md"][1])
 
+NAMED = [name for row in json.loads(SCOPE.read_text(encoding="utf-8"))["kinds"] for name in row["files"]
+         if name.startswith(".claude/skills/") and not set(name) & set("*[")]
+
 
 class PrincipleScopeTest(unittest.TestCase):
     def setUp(self):
@@ -61,6 +65,10 @@ class PrincipleScopeTest(unittest.TestCase):
         self.addCleanup(holder.cleanup)
         self.root = Path(holder.name).resolve()
         for name in KIND_OF:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        for name in NAMED:   # 対応表が名指しする script は、--check が実在を見る
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
@@ -135,6 +143,20 @@ class PrincipleScopeTest(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("未分類 0", out)
                 self.assertEqual([expected in line for line in out.splitlines()[1:]], [True], out)
+
+    def test_区分に名指しした無いscriptは1で名前が出る(self):
+        value = json.loads(SCOPE.read_text(encoding="utf-8"))
+        gone = ".claude/skills/agent-harness-bootstrap/scripts/no-such.sh"
+        next(row for row in value["kinds"] if row["kind"] == "hook-scripts")["files"].append(gone)
+        self.scope.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+        code, out, _ = self.call("--check")
+        self.assertEqual(code, 1)
+        self.assertEqual([gone in line for line in out.splitlines()[1:]], [True], out)
+
+    def test_本物のリポジトリの対応表は漏れなし(self):
+        self.replace("ROOT", REAL_ROOT)
+        code, out, _ = self.call("--check")
+        self.assertEqual(code, 0, out)
 
     def test_settingsのpermissionsを変えるとpermissionsの原則が全部渡る(self):
         found = {Path(path).stem for path in self.resolve(".claude/settings.json")["principles"]["settings"]}

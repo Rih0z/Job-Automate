@@ -5,8 +5,8 @@
 #   bash harness_check.sh HEAD~3          # その ref 以降の変更
 #   bash harness_check.sh path/a path/b   # 指定ファイルのみ
 # 出力: CHECK <id> <PASS|WARN|FAIL> <file> <detail>  （1 行 1 検査）
-# 終了コード: FAIL が 1 件以上なら 1、それ以外 0。
-# check id と公式原則（anthropic-best-practices.json の principle id）の対応は reference/checks.json（SoT）。数値の閾値は公式 docs 由来のもののみ（skills 500 行・description 1536 文字・CLAUDE.md 200 行）。
+# 終了コード: FAIL が 1 件以上なら 1、無効な指定か、git の失敗で対象を集められない時は 2、それ以外 0。
+# check id と公式原則（anthropic-best-practices.json の principle id）の対応は reference/checks.json（SoT）。数値の閾値は公式 docs 由来（skills 500 行・description 1536 文字・CLAUDE.md 200 行・目次 100 行）。例外は C03 の 3 か所と R03 の 200 行（CLAUDE.md の目安を借りた物）で、このリポジトリの目安。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -19,12 +19,21 @@ emit() { # id status file detail
 is_harness() { case "$1" in CLAUDE.md|*/CLAUDE.md|AGENTS.md|*/AGENTS.md|agents.md|*/agents.md|.claude/*|.codex/*|issue/criteria/anthropic-best-practices-audit.json) return 0;; *) return 1;; esac; }
 
 # ---- 対象ファイルの決定 ----
-FILES=()
-names() { git -c core.quotePath=false "$@" 2>/dev/null; }   # 日本語の名前を引用させない（引用された名前は file として見つからず、黙って落ちる）
+FILES=(); LIST=""
+# git の出す名前を LIST に足す。git が失敗したら、対象 0 件と見せずに 2 で止める
+names() {
+  local out
+  if ! out="$(git -c core.quotePath=false "$@" 2>/dev/null)"; then   # 日本語の名前を引用させない（引用された名前は file として見つからず、黙って落ちる）
+    git "$@" 2>&1 >/dev/null | head -1 >&2
+    echo "対象を集められない（git $1 の失敗）。対象の file をパスで渡す" >&2
+    exit 2
+  fi
+  LIST+="$out"$'\n'
+}
 if [ $# -eq 0 ]; then
-  while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { names diff --name-only HEAD~1; names diff --name-only; names diff --name-only --cached; names ls-files --others --exclude-standard; } | sort -u )
+  names diff --name-only HEAD~1; names diff --name-only; names diff --name-only --cached; names ls-files --others --exclude-standard
 elif [ $# -eq 1 ] && git rev-parse --verify "$1^{commit}" >/dev/null 2>&1; then
-  while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <( { names diff --name-only "$1"; names ls-files --others --exclude-standard; } | sort -u )
+  names diff --name-only "$1"; names ls-files --others --exclude-standard
 else
   for a in "$@"; do
     f="${a#./}"
@@ -35,6 +44,7 @@ else
     FILES+=("$f")
   done
 fi
+while IFS= read -r f; do [ -n "$f" ] && FILES+=("$f"); done < <(printf '%s' "$LIST" | sort -u)
 TARGETS=()
 for f in "${FILES[@]}"; do is_harness "$f" && [ -f "$f" ] && TARGETS+=("$f"); done
 if [ ${#TARGETS[@]} -eq 0 ]; then echo "対象のハーネスファイル変更なし"; exit 0; fi
@@ -114,7 +124,7 @@ for f in "${TARGETS[@]}"; do
         [ -f "$at" ] && emit C02 PASS "$f" "@import $p 実在" || emit C02 "$bad" "$f" "@import 先 $p が無い"
       done < <(grep -oE '^@[^ ]+' "$f" | sort -u)
       em=$(grep -cE 'IMPORTANT|YOU MUST|MUST NOT' "$f")
-      if [ "$em" -gt 3 ]; then emit C03 WARN "$f" "強調語 $em 箇所（多用すると何も目立たない）"; else emit C03 PASS "$f" "強調語 $em 箇所"; fi
+      if [ "$em" -gt 3 ]; then emit C03 WARN "$f" "強調語 $em 箇所（多用すると何も目立たない。3 箇所は目安で、公式の数字ではない）"; else emit C03 PASS "$f" "強調語 $em 箇所"; fi
       grep -qE '^# ' "$f" && emit C04 PASS "$f" "見出しあり" || emit C04 WARN "$f" "Markdown 見出しが無い（構造化推奨）"
       ;;
     .claude/rules/*.md)
@@ -126,7 +136,7 @@ for f in "${TARGETS[@]}"; do
       else
         emit R01 PASS "$f" "frontmatter なし（常時 load）"
       fi
-      n=$(count_lines "$f"); [ "$n" -gt 200 ] && emit R03 WARN "$f" "$n 行（1 ファイル 1 トピックか確認）" || emit R03 PASS "$f" "$n 行"
+      n=$(count_lines "$f"); [ "$n" -gt 200 ] && emit R03 WARN "$f" "$n 行（1 ファイル 1 トピックか確認。200 行は CLAUDE.md の目安を借りた物で、rules の公式の数字ではない）" || emit R03 PASS "$f" "$n 行"
       ;;
     .claude/skills/*/SKILL.md)
       dir=$(basename "$(dirname "$f")")
@@ -137,10 +147,11 @@ for f in "${TARGETS[@]}"; do
       if printf '%s\n' "$dir" "$name" | grep -qE '^anthropic-skills(:|$)' || printf '%s\n' "$dir" | grep -qix 'synced'; then
         emit S04 FAIL "$f" "Claude Code の予約名と衝突"
       else emit S04 PASS "$f" "予約名なし"; fi
-      d=$(fm_get "$f" description); w=$(fm_get "$f" when_to_use)
+      d=$(fm_get "$f" description); w=$(fm_get "$f" when_to_use); [ "$w" != "''" ] || w=""
       if [ -z "$d" ]; then emit S05 WARN "$f" "description は推奨。省略時は本文の先頭行を使用"; else
         len=$(u16len "$d$w"); [ "$len" -le 1536 ] && emit S05 PASS "$f" "description+when_to_use ${len} 文字" || emit S05 WARN "$f" "description+when_to_use ${len} 文字（一覧の既定上限 1536、設定で変更可）"
-        echo "$d" | grep -qiE 'use when|とき|時に|場合|依頼|when ' && emit S06 PASS "$f" "いつ使うかの記述あり" || emit S06 WARN "$f" "description に『いつ使うか』が読み取れない"
+        t="${d//使用しない/}"; t="${t//使用しません/}"
+        { [ -n "$w" ] || echo "$t" | grep -qiE 'use when|とき|時に|場合|依頼|when |で使用|に使用|で発動'; } && emit S06 PASS "$f" "いつ使うかの記述あり" || emit S06 WARN "$f" "description と when_to_use に『いつ使うか』が読み取れない"
       fi
       n=$(count_lines "$f"); [ "$n" -lt 500 ] && emit S07 PASS "$f" "$n 行" || emit S07 WARN "$f" "$n 行（500 行未満を推奨）"
       body=$(awk 'NR==1 {if ($0=="---") {s=1;next} s=2} s==1&&/^---$/{s=2;next} s==2{print}' "$f")
@@ -161,7 +172,7 @@ for f in "${TARGETS[@]}"; do
       if [ "$n" -le 100 ]; then emit S12 PASS "$f" "$n 行"
       else
         head30=$(head -30 "$f")
-        if echo "$head30" | grep -qE '^#{1,4} *(目次|Contents|Table of Contents) *$' || [ "$(echo "$head30" | grep -cE '^[[:space:]]*([-*]|[0-9]+\.)[[:space:]]*\[[^]]+\]\(#')" -ge 3 ]; then emit S12 PASS "$f" "$n 行・目次あり"
+        if echo "$head30" | grep -qE '^#{1,4} *(目次|Contents|Table of Contents) *$|^(\*\*)?(目次|Contents)(\*\*)?(:|：)(\*\*)?[[:space:]]*[^[:space:]*]' || [ "$(echo "$head30" | grep -cE '^[[:space:]]*([-*]|[0-9]+\.)[[:space:]]*\[[^]]+\]\(#')" -ge 3 ]; then emit S12 PASS "$f" "$n 行・目次あり"
         else emit S12 WARN "$f" "$n 行で先頭 30 行に目次が無い（100 行超の参照ファイルは目次を置く）"; fi
       fi
       ;;
@@ -219,7 +230,7 @@ print(f"{m} {n}")' "$f" 2>/dev/null)
         esac
       else emit H04 WARN "$f" "python 不在で timeout 検査をスキップ"; fi
       ;;
-    *) emit X00 PASS "$f" "検査対象外の種別（エージェント判定のみ）";;
+    *) emit X00 PASS "$f" "検査対象外の種別（独立レビュアーの判定のみ）";;
   esac
 done
 echo "SUMMARY FAIL=$FAILS WARN=$WARNS targets=${#TARGETS[@]}"

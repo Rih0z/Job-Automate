@@ -1,9 +1,9 @@
 """変更した file の種類から、監査のレビュアーへ渡す公式の原則を引く。対応表の正本は ../reference/principle-scope.json。
 
   python principle_scope.py <リポジトリ相対の file>...   区分と、区分ごとの原則 file の絶対パスを JSON で出す
-  python principle_scope.py --check                     原則の全件が、区分か適用外のどちらかに分類されているかを確かめる
+  python principle_scope.py --check                     原則の全件が区分か適用外のどちらかに分類され、区分に名指しした script が実在するかを確かめる
 
-終了コード: 0 = 出せた・漏れなし / 1 = 分類の誤り / 2 = 使い方の誤りか、カタログ・対応表を読めない。書き込みはしない。
+終了コード: 0 = 出せた・漏れなし / 1 = 分類の誤りか、名指しの script が無い / 2 = 使い方の誤りか、カタログ・対応表を読めない。書き込みはしない。
 """
 import argparse
 from fnmatch import fnmatchcase
@@ -38,6 +38,8 @@ def check(index, scope):
         ids, unknown = expand(row["principles"], index)
         reached |= ids
         errors += [f"区分 {row['kind']}: カタログに無い名前か ID: {name}" for name in unknown]
+        errors += [f"区分 {row['kind']}: files の script が無い（名前を変えたか消した）: {name}" for name in row["files"]
+                   if name.startswith(".claude/skills/") and not set(name) & set("*[") and not (ROOT / name).is_file()]
     for row in scope["not_covered"]:
         name = row["id"]
         if name in left_out:
@@ -75,7 +77,7 @@ def resolve(files, index, scope):
 def main(argv):
     parser = argparse.ArgumentParser(description="変更した file の種類から、渡す公式の原則を引く")
     parser.add_argument("files", nargs="*", help="リポジトリ相対の file")
-    parser.add_argument("--check", action="store_true", help="原則の分類の漏れを確かめる")
+    parser.add_argument("--check", action="store_true", help="原則の分類の漏れと、名指しした script の実在を確かめる")
     args = parser.parse_args(argv)
     if args.check == bool(args.files):
         parser.error("file か --check のどちらか一方を渡す")

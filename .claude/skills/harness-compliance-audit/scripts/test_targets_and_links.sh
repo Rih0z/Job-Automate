@@ -39,6 +39,47 @@ OUT="$(bash "$SCRIPT" HEAD~1 2>/dev/null)"
 expect "T2 git ref の指定で、commit 済みの日本語の名前の file が対象になる" "$OUT" X00 PASS 保存済み.md
 expect "T2 git ref の指定で、未追跡の日本語の名前の file が対象になる" "$OUT" X00 PASS 未追跡.md
 
+# ---- 対象を集められない時は、対象 0 件と見せずに 2 で止まる ----
+# stops <名前> <終了コード> <標準出力> <標準エラーの file>
+stops() {
+  if [ "$2" = 2 ] && ! printf '%s' "$3" | grep -q '変更なし' && grep -q '対象を集められない' "$4" \
+    && grep -qiE 'fatal|error|warning' "$4" && ! grep -q '2 行目' "$4" && [ "$(wc -l < "$4")" -le 3 ]; then PASS=$((PASS+1)); echo "PASS: $1"
+  else FAIL=$((FAIL+1)); echo "FAIL: $1（終了コード $2、標準出力: $3、標準エラー: $(head -3 "$4" | tr '\n' ' ')）"; fi
+}
+mkdir -p "$TMP/plain/.claude" "$TMP/one/.claude"; echo x > "$TMP/plain/.claude/a.md"
+OUT="$(cd "$TMP/plain" && GIT_CEILING_DIRECTORIES="$TMP" bash "$SCRIPT" 2>"$TMP/err")"
+stops "T20 git の外で引数なし" $? "$OUT" "$TMP/err"
+OUT="$(cd "$TMP/plain" && GIT_CEILING_DIRECTORIES="$TMP" bash "$SCRIPT" .claude/a.md 2>/dev/null)"
+expect "T20 git の外でも、パスの指定は動く" "$OUT" X00 PASS a.md
+(cd "$TMP/one" && git init -q . && echo x > .claude/a.md && git add . && git commit -q -m base)
+OUT="$(cd "$TMP/one" && bash "$SCRIPT" 2>"$TMP/err")"
+stops "T21 直前の版が無い repo で引数なし" $? "$OUT" "$TMP/err"
+cp -R "$TMP/repo" "$TMP/broken"; printf 'broken' > "$TMP/broken/.git/index"
+OUT="$(cd "$TMP/broken" && bash "$SCRIPT" 2>"$TMP/err")"
+stops "T22 壊れた index で引数なし" $? "$OUT" "$TMP/err"
+OUT="$(cd "$TMP/broken" && bash "$SCRIPT" HEAD~1 2>"$TMP/err")"
+stops "T22 壊れた index で git ref の指定" $? "$OUT" "$TMP/err"
+
+# 名前を集める git の命令を 1 つずつ失敗させる（代役は、名指しの命令だけを失敗させ、残りは本物に渡す）
+mkdir -p "$TMP/bin"
+cat > "$TMP/bin/git" <<EOF
+#!/bin/sh
+a="\$*"; a="\${a#-c core.quotePath=false }"
+[ "\$a" = "\$GIT_FAIL" ] && { printf 'fatal: 代役の失敗\n2 行目\n' >&2; exit 128; }
+exec "$(command -v git)" "\$@"
+EOF
+chmod +x "$TMP/bin/git"
+OUT="$(GIT_FAIL=none PATH="$TMP/bin:$PATH" bash "$SCRIPT" 2>/dev/null)"
+expect "T23 代役が何も失敗させない時は、今までどおり集まる" "$OUT" X00 PASS 未追跡.md
+for fail in 'diff --name-only HEAD~1' 'diff --name-only' 'diff --name-only --cached' 'ls-files --others --exclude-standard'; do
+  OUT="$(GIT_FAIL="$fail" PATH="$TMP/bin:$PATH" bash "$SCRIPT" 2>"$TMP/err")"
+  stops "T23 引数なしで、git $fail だけが失敗" $? "$OUT" "$TMP/err"
+done
+for fail in 'diff --name-only HEAD~1' 'ls-files --others --exclude-standard'; do
+  OUT="$(GIT_FAIL="$fail" PATH="$TMP/bin:$PATH" bash "$SCRIPT" HEAD~1 2>"$TMP/err")"
+  stops "T24 ref の指定で、git $fail だけが失敗" $? "$OUT" "$TMP/err"
+done
+
 # ---- C02 ----
 put here.md; put sub/near.md; put "$HOME/mine.md"; put "$TMP/abs.md"
 printf '# t\n@here.md\n@gone.md\n@~/mine.md\n@~/lost.md\n@%s\n@%s.none\n@Z:/no/such.md\n' "$TMP/abs.md" "$TMP/abs.md" > CLAUDE.md

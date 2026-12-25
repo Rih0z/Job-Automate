@@ -35,7 +35,7 @@
     {
       "id": "C03",
       "target": "CLAUDE.md",
-      "check": "強調語（IMPORTANT / YOU MUST）が 3 箇所超なら WARN",
+      "check": "強調語（IMPORTANT / YOU MUST / MUST NOT）が 3 箇所超なら WARN（3 はこのリポジトリの目安で、公式の数字ではない）",
       "principles": [
         "claude-md.emphasis-single-line"
       ]
@@ -69,7 +69,7 @@
     {
       "id": "R03",
       "target": "rules",
-      "check": "200 行超は WARN（1 ファイル 1 トピック）",
+      "check": "200 行超は WARN（1 ファイル 1 トピック。200 は CLAUDE.md の目安を借りた物で、rules の公式の数字ではない）",
       "principles": [
         "claude-md.size-target-200"
       ]
@@ -118,7 +118,7 @@
     {
       "id": "S06",
       "target": "SKILL.md",
-      "check": "description に『いつ使うか』がある（無ければ WARN）",
+      "check": "description か when_to_use に『いつ使うか』がある（when_to_use に値があれば PASS。無ければ description の決まった語で見て、どちらも無ければ WARN）",
       "principles": [
         "skills.description-key-use-case-first"
       ]
@@ -169,7 +169,7 @@
     {
       "id": "S12",
       "target": "skill 配下の参照 .md（SKILL.md・README を除く）",
-      "check": "100 行超で先頭 30 行に目次（目次 / Contents / Table of Contents の見出し、または 3 行以上のアンカーリンク列挙）が無ければ WARN",
+      "check": "100 行超で先頭 30 行に目次（目次 / Contents / Table of Contents の見出し、3 行以上のアンカーリンク列挙、または「目次: 中身」「Contents: 中身」の 1 行）が無ければ WARN",
       "principles": [
         "authoring.toc-for-long-references"
       ]
@@ -251,7 +251,7 @@
     {
       "id": "X00",
       "target": "その他",
-      "check": "検査対象外の種別（エージェント判定のみ）",
+      "check": "検査対象外の種別（独立レビュアーの判定のみ）",
       "principles": [],
       "note": "機械検査の対象外であることを示す行"
     }

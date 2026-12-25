@@ -9,7 +9,8 @@ PASS=0; FAIL=0
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 cd "$TMP" || exit 2
-export GIT_CEILING_DIRECTORIES="$(dirname "$TMP")"   # 上位の git リポジトリを拾わない
+GIT_CEILING_DIRECTORIES="$(dirname "$TMP")"   # 上位の git リポジトリを拾わない
+export GIT_CEILING_DIRECTORIES
 mkdir -p .claude/hooks
 : > .claude/hooks/ok-quoted.sh
 cat > .claude/settings.json <<'EOF2'

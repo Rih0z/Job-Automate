@@ -14,7 +14,8 @@ ng() { FAIL=$((FAIL+1)); echo "FAIL: $1"; [ -n "${2:-}" ] && printf '  %s\n' "$2
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 cd "$TMP" || exit 2
-export GIT_CEILING_DIRECTORIES="$(dirname "$TMP")"   # 上位の git リポジトリを拾わない
+GIT_CEILING_DIRECTORIES="$(dirname "$TMP")"   # 上位の git リポジトリを拾わない
+export GIT_CEILING_DIRECTORIES
 PY=""; for c in python3 python py; do command -v "$c" >/dev/null 2>&1 && "$c" -c 'print(1)' >/dev/null 2>&1 && { PY="$c"; break; }; done
 mkdir -p .claude/rules .claude/agents .claude/skills/demo/references
 
@@ -78,6 +79,60 @@ description: Use when testing.
 ---
 '; lines 120; } > .claude/skills/demo/SKILL.md
 expect_none "B10b SKILL.md は S12 対象外" S12 .claude/skills/demo/SKILL.md
+
+# ---- S12: 「目次: 中身」の 1 行 ----
+toc() { { echo "# T"; echo "$1"; lines 118; } > $R/one.md; }
+k=0; for t in '目次: 1. a / 2. b' '目次：a' '**目次**: a' '**目次:** a' 'Contents: a'; do
+  k=$((k+1)); toc "$t"; expect "B16-$k 1 行の目次「$t」→ S12 PASS" S12 PASS $R/one.md
+done
+for t in '目次' '目次:' '目次: ' '**目次:**' '目次；a' '- 目次: a' '  目次: a' '次の目次: a'; do
+  k=$((k+1)); toc "$t"; expect "B16-$k 中身の無い目次か、行頭でない形か、別の字「$t」→ S12 WARN" S12 WARN $R/one.md
+done
+{ lines 29; echo "目次: a"; lines 90; } > $R/one.md
+expect "B17 1 行の目次が 30 行目 → S12 PASS" S12 PASS $R/one.md
+{ lines 30; echo "目次: a"; lines 90; } > $R/one.md
+expect "B17b 1 行の目次が 31 行目 → S12 WARN" S12 WARN $R/one.md
+export LC_ALL=C
+toc '目次：a'; expect "B18 C ロケールでも全角のコロンの目次 → S12 PASS" S12 PASS $R/one.md
+toc '目次；a'; expect "B18b C ロケールで全角のセミコロン → S12 WARN" S12 WARN $R/one.md
+unset LC_ALL
+
+# ---- S06: いつ使うか ----
+K=.claude/skills/demo/SKILL.md
+skill() { printf -- '---\nname: demo\n%s\n---\n# demo\n' "$1" > $K; }
+k=0; for d in '議事録を作る。「議事録を作って」等で使用。' '議事録を作る。「議事録」で発動。' '議事録を作る。会議の後に使用。' '議事録の作成等で使用。本番には使用しない。'; do
+  k=$((k+1)); skill "description: $d"; expect "B19-$k「$d」→ S06 PASS" S06 PASS $K
+done
+for d in '議事録を作る。' '議事録を作る。本番に使用しない。' '議事録を作る。X で使用しません。' '議事録を作る。採点には使わない。'; do
+  k=$((k+1)); skill "description: $d"; expect "B19-$k「$d」→ S06 WARN" S06 WARN $K
+done
+skill $'description: 議事録を作る。\nwhen_to_use: 会議を終えたら。'
+expect "B20 when_to_use だけに書いた → S06 PASS" S06 PASS $K
+for w in 'when_to_use:' 'when_to_use: ""' "when_to_use: ''"; do
+  skill $'description: 議事録を作る。\n'"$w"
+  expect "B20a 空の「$w」→ S06 WARN" S06 WARN $K
+done
+skill 'when_to_use: 会議を終えたら。'
+expect_none "B20b description が空 → S06 の行は出ない" S06 $K
+
+# ---- C03/R03: 公式の数字ではない目安 ----
+detail() { run "$2" | awk -F'\t' -v id="$1" '$2==id{print $3" "$5}'; }
+soft() { # 名前 id file 期待する結果
+  local out; out="$(detail "$2" "$3")"
+  case "$4 $out" in "WARN WARN "*公式の数字ではない*|"PASS PASS "*) ok "$1";; *) ng "$1" "$out";; esac
+}
+{ echo "# T"; for j in 1 2 3; do echo "IMPORTANT $j"; done; } > CLAUDE.md
+soft "B21 強調語 3 か所 → C03 PASS" C03 CLAUDE.md PASS
+echo "YOU MUST 4" >> CLAUDE.md
+soft "B21b 強調語 4 か所 → C03 WARN で、公式の数字ではないと出る" C03 CLAUDE.md WARN
+lines 200 > .claude/rules/long.md
+soft "B22 rules 200 行 → R03 PASS" R03 .claude/rules/long.md PASS
+lines 201 > .claude/rules/long.md
+soft "B22b rules 201 行 → R03 WARN で、公式の数字ではないと出る" R03 .claude/rules/long.md WARN
+
+# ---- 事前承認: 手順で使う形だけ ----
+if out="$("$PY" -X utf8 "$HERE/test_preapproval.py" 2>&1)"; then ok "B23 事前承認は手順で使う 7 つの形だけで、手順のコマンドはどれも当たる"
+else ng "B23 事前承認は手順で使う 7 つの形だけで、手順のコマンドはどれも当たる" "$(printf '%s' "$out" | tail -3)"; fi
 
 # ---- H03/H04: settings ----
 printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"echo hi"}]}]}}' > .claude/settings.json
