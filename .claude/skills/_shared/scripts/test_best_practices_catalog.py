@@ -568,6 +568,115 @@ class FailingTests(Base):
         self.assert_fails_with(self.check("--sources-dir", sources_dir), "s1: sha256")
 
 
+class BodyCountTests(Base):
+    """出典の本文を照合した数と飛ばした数、本文の欠けで落とす --require-bodies。"""
+
+    BODY = b"<p>keep it small</p>"
+
+    def bodies(self, **files):
+        """本文の置き場を作る。files: {出典の id: 本文}"""
+        base = self.tree.root / "bodies"
+        (base / "vc").mkdir(parents=True)
+        for sid, body in files.items():
+            (base / "vc" / (sid + ".html")).write_bytes(body)
+        return base
+
+    def add_sources(self, *sources):
+        self.tree.catalog["sources"] += sources
+
+    def assert_counts(self, process, counts):
+        self.assertTrue(process.stdout.splitlines()[-1].endswith("bodies of conformant: " + counts), process.stdout)
+
+    def test_counts_are_printed_without_sources_dir(self):
+        process = self.check()
+        self.assert_ok(process)
+        self.assert_counts(process, "verified=0 skipped=1 (missing=1 pdf=0)")
+
+    def test_counts_are_printed_even_when_the_check_fails(self):
+        self.add_sources(make_source(id="s2"))
+        process = self.check("--sources-dir", self.bodies(s1=b"<p>something else</p>"))
+        self.assert_fails_with(process, "not found")
+        self.assert_counts(process, "verified=1 skipped=1 (missing=1 pdf=0)")
+
+    def test_missing_body_still_passes_without_the_option(self):
+        self.add_sources(make_source(id="s2"))
+        process = self.check("--sources-dir", self.bodies(s1=self.BODY))
+        self.assert_ok(process)
+        self.assertIn("INFO vc: 本文が無いので照合しなかった出典 1 件", process.stdout)
+
+    def test_require_bodies_fails_for_each_missing_body(self):
+        self.add_sources(make_source(id="s2"), make_source(id="s3"))
+        process = self.check("--sources-dir", self.bodies(s1=self.BODY), "--require-bodies", "vc")
+        self.assert_fails_with(process, "vc:s2: 本文が無い", "vc:s3: 本文が無い")
+        self.assertNotIn("vc:s1", process.stderr)
+
+    def test_require_bodies_passes_when_every_body_is_there(self):
+        process = self.check("--sources-dir", self.bodies(s1=self.BODY), "--require-bodies", "vc")
+        self.assert_ok(process)
+        self.assert_counts(process, "verified=1 skipped=0 (missing=0 pdf=0)")
+
+    def test_require_bodies_looks_only_at_the_named_catalogs(self):
+        other = make_catalog(domain="other", practices=[make_practice(id="other.a")])
+        self.tree.write_json(BP_REL + "/general/other.json", other)
+        self.tree.index["catalogs"].append({**self.tree.index["catalogs"][0], "id": "other", "domain": "other",
+                                            "path": BP_REL + "/general/other.json"})
+        base = self.bodies(s1=self.BODY)
+        self.assert_ok(self.check("--sources-dir", base, "--require-bodies", "vc"))
+        process = self.check("--sources-dir", base, "--require-bodies", "vc", "--require-bodies", "other")
+        self.assert_fails_with(process, "other:s1: 本文が無い")
+
+    def test_require_bodies_skips_sources_that_cannot_be_fetched(self):
+        book = make_source(id="book", isbn="978-0-00-000000-0")
+        del book["url"]
+        self.add_sources(book, make_source(id="paywalled", read_status="not-accessible"))
+        process = self.check("--sources-dir", self.bodies(s1=self.BODY), "--require-bodies", "vc")
+        self.assert_ok(process)
+        self.assert_counts(process, "verified=1 skipped=2 (missing=2 pdf=0)")
+        self.assertRegex(process.stdout, "INFO vc: 引用を照合できない出典.*: book, paywalled")
+
+    def test_require_bodies_that_could_not_check_anything_exits_2(self):
+        base = self.bodies(s1=self.BODY)
+        for name, args in (("置き場が無い", ("--require-bodies", "vc")),
+                           ("登録簿に無い", ("--sources-dir", base, "--require-bodies", "nope")),
+                           ("移行中", ("--sources-dir", base, "--require-bodies", "legacy"))):
+            with self.subTest(name):
+                process = self.check(*args)
+                self.assertEqual(process.returncode, 2, process.stdout + process.stderr)
+                self.assertIn("--require-bodies", process.stderr)
+
+    def test_require_bodies_exits_2_when_the_catalog_file_is_gone(self):
+        base = self.bodies(s1=self.BODY)
+        self.tree.write()
+        self.tree.path(GENERAL_REL).unlink()
+        process = run_cli("check", "--root", self.tree.root, "--sources-dir", base, "--require-bodies", "vc")
+        self.assertEqual(process.returncode, 2, process.stdout + process.stderr)
+
+    def test_pdf_body_is_counted_and_named_but_its_quotes_are_not_compared(self):
+        pdf = b"%PDF-1.7\nbinary"
+        self.tree.catalog["sources"][0]["sha256"] = hashlib.sha256(pdf).hexdigest()
+        process = self.check("--sources-dir", self.bodies(s1=pdf), "--require-bodies", "vc")
+        self.assert_ok(process)
+        self.assert_counts(process, "verified=0 skipped=1 (missing=0 pdf=1)")
+        self.assertRegex(process.stdout, "INFO vc: 引用を照合できない出典.*: s1")
+
+    def test_require_bodies_fails_for_a_pdf_without_sha256(self):
+        # 引用も sha256 も照合できず、何も確かめていないのに合格に見えるのを防ぐ
+        base = self.bodies(s1=b"%PDF-1.7")
+        self.assert_ok(self.check("--sources-dir", base))
+        self.assert_fails_with(self.check("--sources-dir", base, "--require-bodies", "vc"), "vc:s1: PDF なのに sha256 が無い")
+
+    def test_malformed_sources_are_reported_not_crashed_on(self):
+        for sources in (5, {"s1": {}}, [make_source(), 5], [make_source(id=["s1"])]):
+            with self.subTest(sources=sources):
+                self.tree.catalog["sources"] = sources
+                self.assert_fails_with(self.check(), "vc: ")
+                self.assert_fails_with(self.check("--sources-dir", self.tree.root), "vc: ")
+
+    def test_pdf_body_with_another_sha256_fails(self):
+        self.tree.catalog["sources"][0]["sha256"] = "0" * 64
+        self.assert_fails_with(self.check("--sources-dir", self.bodies(s1=b"%PDF-1.7")), "s1: sha256")
+
+
 class SituationTests(Base):
     """ext.situations（作業の場面から項目を引く表）。無いカタログはそのまま通る。"""
 

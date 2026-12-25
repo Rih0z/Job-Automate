@@ -4,11 +4,17 @@
 （sources）と根拠（evidence）をデータとして持つことを確かめる。標準ライブラリだけで動く（Python 3.9 以上）。
 
 サブコマンド:
-  check [--sources-dir D]  登録簿と conformant のカタログを検査する。migrating のファイルには最小の検査（読める・ID の
+  check [--sources-dir D [--require-bodies ID]...]
+                           登録簿と conformant のカタログを検査する。migrating のファイルには最小の検査（読める・ID の
                            重なり・出典・項目の数）だけを当てる。項目の置き場は登録簿の items に書く。合格したら
                            カタログごとの項目の数と、当てた規則を出す。D/<catalog id>/<source id>.html があれば、
-                           その sha256 と、verbatim の引用が本文に含まれるかも確かめる。migrating のファイルに期限を
-                           判定できない出典があれば、INFO の行で数を出す（合否は変えない）。
+                           その sha256 と、verbatim の引用が本文に含まれるかも確かめる。引用を照合できない出典（PDF・url の
+                           無い物・not-accessible）は ID を出す。PDF は sha256 だけを見る。conformant のカタログで
+                           照合した出典と飛ばした出典の数は、合否によらず最後の行に出す（migrating の引用は照合しない。
+                           verified は本文を読めた出典の数で、逐語の引用が無い出典も入る）。
+                           --require-bodies で名指しした conformant のカタログは、本文が無い出典（url の無い物と
+                           not-accessible は除く）か、sha256 も無い PDF があれば 1。照合できない名指しは 2。
+                           migrating のファイルに期限を判定できない出典があれば、INFO の行で数を出す（合否は変えない）。
   list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
   stale [--today DATE] [--fail]
                            retrieved_on + max_age_days を過ぎた出典（当日はまだ期限内）と、この 2 つの欄が揃わず期限を
@@ -91,6 +97,7 @@ SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+PDF_MAGIC = b"%PDF-"
 _SKIP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1\s*>")
 _TAG = re.compile(r"(?s)<[^>]+>")
 _SPACE = re.compile(r"\s+")
@@ -361,6 +368,8 @@ def validate_catalog(data, catalog_id, *, bodies=None):
                 continue
             if src.get("sha256") and hashlib.sha256(body).hexdigest() != src["sha256"]:
                 errors.append("%s%s: sha256: 本文と合わない（出典が取得時から変わった）" % (top, sid))
+            if body.startswith(PDF_MAGIC):  # 標準ライブラリでは文字を取り出せない。cmd_check が ID を出す
+                continue
             text = normalize(body)
             for pr in raw_practices:
                 if not isinstance(pr, dict):
@@ -638,11 +647,17 @@ def load_all(root):
     return index, ledger, catalogs
 
 
+def readable_sources(data):
+    """出典として読める物だけを返す。形の誤りは validate_catalog が報告する。"""
+    sources = data.get("sources")
+    return [src for src in sources if isinstance(src, dict)] if isinstance(sources, list) else []
+
+
 def load_bodies(directory, catalog_id, data):
     bodies = {}
     base = Path(directory) / str(catalog_id)
-    for src in data.get("sources") or [] if isinstance(data, dict) else []:
-        sid = src.get("id") if isinstance(src, dict) else None
+    for src in readable_sources(data):
+        sid = src.get("id")
         if isinstance(sid, str) and SOURCE_ID.fullmatch(sid):
             p = base / ("%s.html" % sid)
             if p.is_file():
@@ -694,22 +709,40 @@ def cmd_check(args, root):
     if args.sources_dir and not Path(args.sources_dir).is_dir():
         raise InputError("--sources-dir %s がディレクトリでない" % args.sources_dir)
     index, ledger, catalogs = load_all(root)
+    required = set(args.require_bodies or [])
+    if required and not args.sources_dir:
+        raise InputError("--require-bodies には --sources-dir が要る")
+    unknown = sorted(required - {cid for cid, _ in catalogs})
+    if unknown:
+        raise InputError("--require-bodies %s: 読める conformant のカタログでない" % ", ".join(unknown))
     errors = validate_index(index, root, ledger)
-    checked = 0
+    verified = missing = pdf = 0
     for cid, data in catalogs:
-        bodies = load_bodies(args.sources_dir, cid, data) if args.sources_dir else None
-        if bodies is not None:
-            checked += len(bodies)
-            total = len(data.get("sources") or []) if isinstance(data, dict) else 0
-            if len(bodies) < total:
-                say(root, "INFO %s: 本文が無いので照合しなかった出典 %d 件" % (cid, total - len(bodies)))
+        bodies = load_bodies(args.sources_dir, cid, data) if args.sources_dir else {}
+        pdf_ids = [sid for sid, body in bodies.items() if body.startswith(PDF_MAGIC)]
+        pdfs = [src for src in readable_sources(data) if src.get("id") in pdf_ids]
+        no_body = [src for src in readable_sources(data) if src.get("id") not in list(bodies)]
+        unfetchable = [src for src in no_body if not src.get("url") or src.get("read_status") == "not-accessible"]
+        verified, missing, pdf = verified + len(bodies) - len(pdfs), missing + len(no_body), pdf + len(pdfs)
+        if args.sources_dir and no_body:
+            say(root, "INFO %s: 本文が無いので照合しなかった出典 %d 件" % (cid, len(no_body)))
+        if args.sources_dir and pdfs + unfetchable:
+            say(root, "INFO %s: 引用を照合できない出典（人か別の道具で原文と照らす）: %s" % (
+                cid, ", ".join(str(src.get("id")) for src in pdfs + unfetchable)))
         errors += validate_catalog(data, cid, bodies=bodies)
+        if cid in required:
+            errors += ["%s:%s: 本文が無い（--require-bodies）" % (cid, src.get("id")) for src in no_body
+                       if src not in unfetchable]
+            errors += ["%s:%s: PDF なのに sha256 が無い（何も照合できない）" % (cid, src.get("id")) for src in pdfs
+                       if not src.get("sha256")]
+    counts = "bodies of conformant: verified=%d skipped=%d (missing=%d pdf=%d)" % (verified, missing + pdf, missing, pdf)
     errors += check_practice_ids_across(catalogs)
     found, results = check_migrating(index, root)
     errors += found
     for e in errors:
         say(root, e, err=True)
     if errors:
+        say(root, counts)
         return 1
     results.update({cid: (len(data["practices"]), "full") for cid, data in catalogs})
     for entry in index["catalogs"]:
@@ -719,8 +752,7 @@ def cmd_check(args, root):
         undated = [sid for sid, expires in source_expiries(data) if expires is None]
         if undated:
             say(root, "INFO %s: %s" % (cid, undated_text(undated)))
-    say(root, "OK %d catalogs (%d conformant), %d bodies verified" % (
-        len(index.get("catalogs") or []), len(catalogs), checked))
+    say(root, "OK %d catalogs (%d conformant), %s" % (len(index.get("catalogs") or []), len(catalogs), counts))
     return 0
 
 
@@ -886,6 +918,7 @@ def build_parser():
     sub = ap.add_subparsers(dest="cmd", parser_class=_Parser)
     pc = sub.add_parser("check", parents=[common])
     pc.add_argument("--sources-dir")
+    pc.add_argument("--require-bodies", action="append", metavar="ID", help="本文の欠けで落とすカタログの id（繰り返せる）")
     sub.add_parser("list", parents=[common])
     ps = sub.add_parser("stale", parents=[common])
     ps.add_argument("--today", type=_date_arg, default=None)
