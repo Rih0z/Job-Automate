@@ -439,6 +439,29 @@ class JudgedResultTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertEqual(self.judge(text)[0], 0)
 
+    def test_pass_with_excess_prints_a_note(self):
+        def notes(change):
+            a = judged()
+            change(a)
+            rc, lines = self.judge(a)
+            self.assertEqual(rc, 0, lines)
+            return [ln for ln in lines if ln.startswith("注意: excess")]
+        item = {"kind": "e1", "where": "1", "reason": "課題を開けない"}
+        self.assertEqual(notes(lambda a: a.update(excess=[])), [])
+        self.assertEqual(notes(lambda a: a.pop("excess", None)), [])
+        got = notes(lambda a: a.update(excess=[item, item]))
+        self.assertEqual(len(got), 1)
+        self.assertIn("2 件", got[0])
+        self.assertIn("1 件", notes(lambda a: a.update(excess=[item]))[0])
+        a = judged()
+        a.update(excess=[item], fact_check=[])
+        lines = [ln[:12] for ln in self.judge(a)[1] if ln.startswith(("注意: ", "pass_line="))]
+        self.assertEqual([ln.startswith("注意: ") for ln in lines], [True, True, False])
+        a = judged("FAIL")
+        a.update(excess=[item])
+        rc, lines = self.judge(a)
+        self.assertEqual((rc, [ln for ln in lines if ln.startswith("注意: ")]), (1, []))
+
     def test_unreadable_answer_is_3(self):
         broken = json.dumps(judged(), ensure_ascii=False)[:-5]
         launch = judged()

@@ -278,6 +278,8 @@ def main(argv: list[str], runner=default_runner) -> int:
     if code == 0:
         if not {"Q2", "Q3"} <= {f.get("q") for f in res["fact_check"]}:
             print("注意: fact_check に Q2 か Q3 が無い（照らす commit の無い資料か、照合の漏れかを確かめる）")
+        if res.get("excess"):
+            print(f"注意: excess に項目が {len(res['excess'])} 件ある（pass_line を置く前に judge の出力で where と reason を読む）")
         print(f"pass_line={res['pass_line']}")
     return code
 
