@@ -2,11 +2,11 @@
 name: blind-eval-harness
 description: "複数サンプルに対するAI生成物の盲検一括評価テストを、汚染(カテゴリ漏洩・前回runとの混線)を構造的に防ぎながら起動する。新規runごとにタイムスタンプ付きディレクトリを作成し、実行担当エージェントには中立名にリネームしたサンプルとallow-list(読んでよい範囲)のみを渡し、ground truthは見せない。採点担当エージェントには実行担当の出力と、中立名にした ground truth の写しだけを渡す。手動専用（利用者が /blind-eval-harness と明示して起動した時だけ使い、自動では起動しない）。起動例: '/blind-eval-harness サンプル群のディレクトリ'。採点基準そのものの設計や、単発1ケースの評価・個別 skill の品質採点（review-skill 等）には使わない。"
 disable-model-invocation: true
-allowed-tools: Read Bash Agent Glob
+allowed-tools: Read Write Glob Agent Bash(mkdir -p *) Bash(cp *)
 argument-hint: "評価対象サンプル群のディレクトリ"
 metadata:
   provenance: author-preference
-  version: 1.2.2
+  version: 1.2.3
 ---
 
 # 盲検一括評価ハーネス
@@ -16,7 +16,7 @@ metadata:
 - 起動: `/blind-eval-harness <評価対象サンプル群のディレクトリ>`(手動専用。モデルは自動では起動しない)。引数はサンプル群のディレクトリだけで、カテゴリ一覧は受け付けない。
 - 引数に無い次の 3 つ(ground truth の場所、実行担当・採点担当それぞれの手順の skill / prompt、採点基準と合否の閾値)は依頼元から受け取る。依頼文に無ければ Phase 1 で依頼元に尋ね、推測しない。
 - 前提: 実行担当・採点担当を別エージェントとして起動するため、Agent ツールが使えること。使えない環境では起動せず、その旨を依頼元へ報告する。
-- 前提: run dir の作成とサンプルのコピーに、シェル(Bash 等)を使えること。使えない環境でも起動せず、その旨を報告する。
+- 前提: run dir の作成(`mkdir -p`)とサンプルのコピー(`cp`)に、シェル(Bash 等)を使えること。使えない環境でも起動せず、その旨を報告する。再実行の前の `output/` の片付け(削除)は事前の許可に入れておらず、その時に利用者の許可を受ける。
 
 ## 概要
 
@@ -103,6 +103,7 @@ metadata:
 ---
 
 更新履歴:
+- 1.2.3: allowed-tools の `Bash` を `mkdir -p` と `cp` に絞り、`results.md`・`mapping.md` を書く `Write` を足した。削除は事前の許可に入れない(CR-112)
 - 1.2.2: 引数からカテゴリ一覧を外し、ground truth・手順・採点基準の受け取り元を明記した。実行担当に渡すものを揃え、採点前の出力確認ゲートを足し、再実行時の output 片付けを実行担当の失敗だけに限った。シェルの前提を追記した
 - 1.2.1: 役割ごとの ground truth の扱いを統一した(実行担当には渡さず、採点担当には中立名の写しだけ)。採点担当の allow-list、再実行前の output 片付け、最終報告の重複解消を追記した
 - 1.2.0: 読取 allow-list を sample ごとの dir に絞り、results.md を run dir の外へ移した。起動方法・前提・最終報告・評価シナリオを追記し、description を手動専用の書き方にした
