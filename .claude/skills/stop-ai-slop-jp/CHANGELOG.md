@@ -2,6 +2,10 @@
 
 この記録の `CR-xx` は、移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+## [0.2.16-local] - 2026-12-25
+
+- blocker の伝達の確認（conveyance）と訳語の表（calque-terms の CT-04）の良い例を、丸括弧を使わない形に替えた（CR-197）。例のとおりに直すと、丸括弧の補足を禁じる別の blocker（parenthetical_note）に当たっていた。問い・合格点・blocker の条件は変えていない。
+
 ## [0.2.15-local] - 2026-12-25
 
 - やさしい日本語の項目（plain の 12 項目）を当てる文書を、`criteria/scoring.json` の `evidence_catalog.plain_profile` で決めた（CR-155）。どの文書にも使う対応表に入っていた 2 項目（plain-limit-passive-causative・no-vague-expressions）を外し、12 項目を対の一般の項目と並べた。当てる文書では同じ箇所を 1 件だけ指摘し、当てない文書では一般の項目だけを使う。項目は消していない。5 軸の問い・合格点・blocker は変えていない。

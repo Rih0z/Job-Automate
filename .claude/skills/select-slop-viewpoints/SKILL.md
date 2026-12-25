@@ -13,8 +13,11 @@ allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.1.2"
+  version: "1.1.3"
   history: |
+    1.1.3 (2026-12-25) conveyance の例の英語名を丸括弧から鉤括弧に替えた（scoring.json の写し）。instruction_echo の差分・規則 15〜24 の扱い・blocker の検査の範囲・採点者が読んでよい file の説明を、実際に合わせた。
+    1.1.2 (2026-12-10) 同じ文末の連続（規則 23）を全種類の notes に入れた。
+    1.1.1 (2026-12-09) scoring.json に増えた blocker（parenthetical_note・spoken_language・repeated_caveat）を目録と全種類に足した。
     1.1.0 (2026-11-26) 確定の判定で軸を置き換えた種類の読み替えを event-report の notes と本文に追記。instruction_echo の位置づけを scoring.json の事実に合わせて訂正。使用例・終了コード・評価シナリオを追加。
     1.0.0 (2026-10-07) 初版。
 ---
@@ -39,17 +42,18 @@ metadata:
    - `blockers`: 点に関わらず最優先で是正する項目。
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
-3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と手順 2 の JSON だけを渡す。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
+3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と手順 2 の JSON だけを渡す。JSON の文がパスを挙げる `stop-ai-slop-jp` の file（`references/tech-writing.md`・`criteria/calque-terms.json` など）は採点者が読んでよいので、そのフォルダのパスも書く。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
 4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
 
 ## 使用例
 
 - 利用者「イベント参加報告の資料を確定前にレビューしたい。観点を選んで」→ 種類を `event-report` と確認し、`select_viewpoints.py --doc-type event-report --output <path>` を実行して JSON を保存し、別エージェントの採点者に資料と JSON だけを渡す。→ 採点者は attribution 軸を含む 5 軸で採点し、R10 は指摘しない。
-- 利用者「この記事、AI 臭くないか見て」（種類の宣言なし）→ 推測で種類を決めず、「ブログ・体験記・報告資料・技術文書のどれか」を聞く。→ 回答の種類で上の手順を行う。
+- 利用者「この記事、AI 臭くないか見て」（種類の宣言なし）→ 推測で種類を決めず、「ブログ・体験記、イベント参加報告資料、調査・分析レポート、技術文書のどれか」を聞く。→ 回答の種類で上の手順を行う。
 
 ## 終了コードと失敗時の対処
 
 - 終了コード 0: 成功。1: `--validate` の検査の不合格。2: 使い方の誤り・未知の種類・入力が読めない・選択時に基準の検査が不合格。
+- `--output` の書き込みの失敗（無いフォルダなど）: Python のエラーの表示と終了コード 1 で終わり、file はできない。`--validate` を付けていない時の 1 はこれなので、出力先のフォルダを作ってやり直す。
 - 未知の種類（2）: 標準エラーに使える種類が出るので `--list` で確かめ、依頼者に選び直してもらう。種類を勝手に近いものへ置き換えない。
 - 基準の検査が落ちた（選択時の 2、または `--validate` の 1）: 出力された違反を読み、`criteria/*.json` を根拠付きで直して `--validate` を再実行する。検査を通すために規則の扱いや根拠を緩めない。直せなければ選択結果を出さず、違反の内容を依頼者に報告する。
 
@@ -57,17 +61,19 @@ metadata:
 
 | id | 資料 | 規則の扱いの要点 |
 |---|---|---|
-| `blog` | ブログ・体験記 | 全規則と 5 軸を `stop-ai-slop-jp` の定義どおりに使う |
+| `blog` | ブログ・体験記 | 規則 1〜14 と 5 軸を `stop-ai-slop-jp` の定義どおりに使う |
 | `event-report` | イベント参加報告資料 | 帰属と限定（`attribution`）を主軸にする。反証可能な主張は所感・示唆の節だけ。口語の評価語と雑談調の伝聞は使わず、出所と確度を書く。3 項目並列は `skip` |
 | `analysis-report` | 調査・分析レポート | 確度を示すヘッジと、確度を添えた代替仮説の併記を slop として指摘しない |
 | `tech-doc` | 技術文書 | 口語の評価語・毒・語尾のムラは `skip`。整形は `stop-ai-slop-jp/references/tech-writing.md` に従う |
+
+この JSON が扱いを決めるのは規則 1〜14。規則 20〜22 は `blockers`、規則 23 は `notes` に入る。規則 15〜19（読点・文の長さ・語順・結論の先出し・表記の統一）と 24（直した後の見直し）は採点者に渡さず、書く時と直した後に `stop-ai-slop-jp` の側で使う。
 
 扱いは**提案値**。使って食い違えば、根拠を付けて `criteria/doc-types.json` を直す（下記）。
 
 ## 種類を足す・扱いを直す
 
 1. `criteria/doc-types.json` に種類を足すか、規則ごとの扱いを直す（リポジトリ固有の種類は `criteria/doc-types.local.json`。汎用の id と衝突させない）。
-2. 全 14 規則に扱いを付ける。`skip` には `covered_by`（別の規則・軸・検査、または外す理由）、`modify` と `conditional` には `condition` を必ず書く。
+2. 全 14 規則に扱いを付け、`blockers` に `scoring.json` の `blocker_checks` の id を全件入れる。`skip` には `covered_by`（別の規則・軸・検査、または外す理由）、`modify` と `conditional` には `condition` を必ず書く。
 3. 軸の問い・anchor・閾値を調整する時は、`axis_overrides` に `ground`（どの指示とどの基準がどう食い違うか）、`keeps`（緩めない点）、`counter_examples`（調整後も減点が残る例を 2 件以上）を書く。基本の軸を別の軸に置き換える時は、`axis_replacements` に同じ 3 項目を書く。
 4. `python scripts/select_viewpoints.py --validate` と `python scripts/tests/run_tests.py` を通す。
 
@@ -76,7 +82,7 @@ metadata:
 - 合格点は `scoring.json` の `pass_rule.min_total` と同値で、種類ごとに変えない。確定の条件（`confirm_rule`）も種類ごとに変えない。
 - `agency`・`concreteness` は読み替えない規定（`stop-ai-slop-jp` の G3）がある repo では、その軸を調整する種類を `scoring.json` の G3 の `exceptions` に根拠付きで残す。残っていなければ検査が落とす。
 - 種類が `inherit_profile` を持つ時は、その profile の `guards`・`finding_labels`・`scope`・`rebuttal_rule` が出力 JSON の `inherited_profile` に入り、採点者に渡す JSON だけで足りる。
-- blocker は全ての種類で残る。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の `blocker_checks` と同じ文。指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）も `blocker_checks` にある項目だが、この skill の文は定義を言い換えて広げたもの（差分: 作業中の呼び名・生成物の内部の語・生成 script の固定文を対象に加え、直し方を足した）。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。丸括弧の補足（`parenthetical_note`）・話し言葉（`spoken_language`）・注意書きの繰り返し（`repeated_caveat`）も同じ定義で、`stop-ai-slop-jp` のコアルールの規則 20〜22 にあたる。同じ文末の連続（規則 23・EN-01）は blocker ではないが、規則 9 を省く種類 (技術文書など) も含めて全ての種類で見る (各種類の notes に書いた)。
+- blocker は全ての種類で残す。`scoring.json` の `blocker_checks` の全件を、種類ごとの `blockers` に入れる。検査が欠けを落とすのは `misattribution` と `audience_underassertion` だけなので、残りは種類を足す・直す時に自分で確かめる。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の `blocker_checks` と同じ文。指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）も `blocker_checks` にある項目だが、この skill の文は定義を言い換えて広げたもの（差分: 「生成物の内部の語」と、例の「作業用のファイル名」を足し、画面の案内の例の語句を省いた）。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。丸括弧の補足（`parenthetical_note`）・話し言葉（`spoken_language`）・注意書きの繰り返し（`repeated_caveat`）も同じ定義で、`stop-ai-slop-jp` のコアルールの規則 20〜22 にあたる。同じ文末の連続（規則 23・EN-01）は blocker ではないが、規則 9 を省く種類 (技術文書など) も含めて全ての種類で見る (各種類の notes に書いた)。
 - `skip` にできるのは最大 5 規則。false agency・偏愛語・横文字メタファー・記号のアーティファクト（R01・R11・R12・R14）は、`skip` にも `modify`・`conditional` にもできない（`apply` のみ）。基本の 5 軸を別の軸に置き換える時は、根拠（`axis_replacements`）が要る。
 - 種類の調整は根拠と反例が無ければ検査が落とす。基準を緩めるだけで合格させない（`scoring.json` に `conflict_policy` があればそれに従い、無ければ `procedure.scoring_scope` の 3 項目目に従う）。
 
