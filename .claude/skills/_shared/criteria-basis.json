@@ -5,7 +5,8 @@
   {"path": ".claude/skills/review-skill/criteria/skill-quality.json", "at": ["axes", "criteria"]},
   {"path": ".claude/skills/harness-placement-review/criteria/placement-matrix.json", "at": ["audit_checks"]},
   {"path": ".claude/skills/readable-tech-docs/criteria/writing-process.json", "at": ["stages"]},
-  {"path": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json", "at": ["criteria"], "map": ["evidence_catalog", "by_criterion"]}
+  {"path": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json", "at": ["criteria"], "map": ["evidence_catalog", "by_criterion"]},
+  {"path": ".claude/skills/slide-clarity-review/criteria/clarity.json", "at": ["axes"]}
  ],
  "pending": [
   {"path": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json", "at": ["blocker_checks", "items"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
@@ -22,7 +23,6 @@
   {"path": ".claude/skills/review-gate/criteria/test.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
   {"path": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json", "at": ["criteria"], "cr": "CR-216", "reason": "agent-harness-bootstrap の採点を 1 回にまとめるため、CR-216 がこの skill を直す時に一緒に付ける"},
   {"path": ".claude/skills/handoff-cold-read/criteria/cold-read.json", "at": ["questions"], "cr": "CR-115", "reason": "handoff-cold-read の採点を 1 回にまとめるため、CR-115 がこの skill を直す時に一緒に付ける"},
-  {"path": ".claude/skills/slide-clarity-review/criteria/clarity.json", "at": ["axes"], "cr": "CR-217", "reason": "slide-clarity-review の採点を 1 回にまとめるため、CR-217 がこの skill を直す時に一緒に付ける（今は practice_ids という別の欄に項目の ID がある）"},
   {"path": ".claude/skills/slide-japanese-review/criteria/axes.json", "at": ["axes"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける"},
   {"path": ".claude/skills/slide-japanese-review/criteria/axes.json", "at": ["blockers"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける"},
   {"path": ".claude/skills/readable-tech-docs/criteria/blog-article-rules.json", "at": ["rules"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける（今は catalog_refs という別の欄に、一部の項目の ID がある）"},
