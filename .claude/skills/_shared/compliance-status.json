@@ -206,8 +206,8 @@
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
         ".claude/skills/agent-harness-bootstrap/template.md"
       ],
-      "cr": "issue/anthropic-07.md",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "cr": "CR-230",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.line-necessity": {
       "status": "partial",
@@ -215,8 +215,8 @@
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
         ".claude/skills/agent-harness-bootstrap/rubric.md"
       ],
-      "cr": "issue/anthropic-07.md",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "cr": "CR-230",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.local-md-gitignore": {
       "status": "adopted",
@@ -232,8 +232,8 @@
         "CLAUDE.md",
         ".claude/skills/agent-harness-bootstrap/selection-flow.md"
       ],
-      "cr": "issue/anthropic-07.md",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "cr": "CR-230",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.on-demand-goes-to-skills": {
       "status": "partial",
@@ -241,8 +241,8 @@
         "CLAUDE.md",
         ".claude/skills/agent-harness-bootstrap/SKILL.md"
       ],
-      "cr": "issue/anthropic-07.md",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "cr": "CR-230",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.overspecified-prune-or-hook": {
       "status": "partial",
@@ -250,8 +250,8 @@
         ".claude/skills/agent-harness-bootstrap/SKILL.md",
         ".claude/skills/agent-harness-bootstrap/operational-knowhow.md"
       ],
-      "cr": "issue/anthropic-07.md",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは issue/anthropic-07.md。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "cr": "CR-230",
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.size-target-200": {
       "status": "adopted",
@@ -901,8 +901,8 @@
         "AGENTS.md",
         "CLAUDE.md"
       ],
-      "cr": "issue/anthropic-07.md",
-      "note": "2026-12-19 CR-100: CLAUDE.md:97（TD-13 との食い違い）と AGENTS.md:5（手動専用の skill の起動）を直し、別エージェントの判定は両方 PASS（記録 .claude/review-history/compliance/2026-12-19-cr100.json）。CLAUDE.md:47 と :56、:93 と :95（と agent-separation.md:114）の食い違いは issue/anthropic-07.md で直す。組み込み先: harness-placement-review の P15。 2026-12-23 CR-192: 直しを持つ issue/anthropic-07.md（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "cr": "CR-230",
+      "note": "2026-12-19 CR-100: CLAUDE.md:97（TD-13 との食い違い）と AGENTS.md:5（手動専用の skill の起動）を直し、別エージェントの判定は両方 PASS（記録 .claude/review-history/compliance/2026-12-19-cr100.json）。CLAUDE.md:47 と :56、:93 と :95（と agent-separation.md:114）の食い違いは CR-230（旧 issue/anthropic-07） で直す。組み込み先: harness-placement-review の P15。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
     },
     "claude-md.imports-dont-reduce-cost": {
       "status": "adopted",
@@ -1972,7 +1972,7 @@
     {
       "id": "CR-72",
       "date": "2026-11-28",
-      "finding": "別のリポジトリ（監査の対象）に clone した時、最初に起動して対象の全体を Anthropic 公式原則ごとに採点する監査の入口が無い。harness-compliance-audit は変更分だけ（引数なしは未 commit と直近 1 commit）、skills-audit は skills だけ、harness-setup-review はセットアップ後の抜けと混入だけを見る。CLAUDE.md・docs/setup-guide.md の流れも『選択 → agent-harness-bootstrap で生成 → harness-setup-review』で、セットアップ前に対象の現状を採点する工程が無い。あるべき姿: clone 直後の最初の一手として、対象の CLAUDE.md・AGENTS.md・.claude/（skills・agents・hooks・settings・rules）を anthropic-principles/ の全原則に当て、原則ごとに『判定（adopted/partial/backlog/not-applicable）・点数・何がいけないか（根拠のファイル:行）・どうあるべきか（原則の check と quote）』を出す。判定は別エージェント（readonly-reviewer）が原則群ごとに行い、中断から再開できる形（AGENTS.md の manifest、issue/anthropic-08）にする。",
+      "finding": "別のリポジトリ（監査の対象）に clone した時、最初に起動して対象の全体を Anthropic 公式原則ごとに採点する監査の入口が無い。harness-compliance-audit は変更分だけ（引数なしは未 commit と直近 1 commit）、skills-audit は skills だけ、harness-setup-review はセットアップ後の抜けと混入だけを見る。CLAUDE.md・docs/setup-guide.md の流れも『選択 → agent-harness-bootstrap で生成 → harness-setup-review』で、セットアップ前に対象の現状を採点する工程が無い。あるべき姿: clone 直後の最初の一手として、対象の CLAUDE.md・AGENTS.md・.claude/（skills・agents・hooks・settings・rules）を anthropic-principles/ の全原則に当て、原則ごとに『判定（adopted/partial/backlog/not-applicable）・点数・何がいけないか（根拠のファイル:行）・どうあるべきか（原則の check と quote）』を出す。判定は別エージェント（readonly-reviewer）が原則群ごとに行い、中断から再開できる形（AGENTS.md の manifest、CR-231（旧 issue/anthropic-08））にする。",
       "principles": [
         "verification.give-a-check-and-show-evidence",
         "review.writer-reviewer-separate-sessions",
@@ -1982,7 +1982,7 @@
       "severity": "High",
       "status": "open",
       "priority": "P1",
-      "note": "2026-11-28 の基盤調査の基準値: 原則 97 件中 adopted 74・partial 8・backlog 3・not-applicable 12、findings は backlog 29・open 5・done 3、check_compliance_status.py violations=0、skill_review_gate.py --all --strict は PASS=68、harness_check.sh は BP02 WARN（anthropic-best-practices.json の fetched=2026-10-27 が max_age_days=30 を 32 日超過）。 次の一手: 新しい skill を作るか harness-compliance-audit に全体のモード（例: --target <path> --all）を足すかを、debate-proposal か別エージェントのレビューで決める（skill の数の目安 TD-06・重なりの統合 TD-07 に照らす）。決めたら single-session-tdd の手順（設計 → テスト設計 → Red → Green）。出力は CR-73 の対象側の台帳。CR-37（skill 以外の harness ファイルの審査が無い）は全体監査の受け持ちに入れ、issue/anthropic-08（一括監査の再開）と同じ manifest を使う。先に CR-34 で公式カタログを取り直す（期限切れのまま採点しない）。",
+      "note": "2026-11-28 の基盤調査の基準値: 原則 97 件中 adopted 74・partial 8・backlog 3・not-applicable 12、findings は backlog 29・open 5・done 3、check_compliance_status.py violations=0、skill_review_gate.py --all --strict は PASS=68、harness_check.sh は BP02 WARN（anthropic-best-practices.json の fetched=2026-10-27 が max_age_days=30 を 32 日超過）。 次の一手: 新しい skill を作るか harness-compliance-audit に全体のモード（例: --target <path> --all）を足すかを、debate-proposal か別エージェントのレビューで決める（skill の数の目安 TD-06・重なりの統合 TD-07 に照らす）。決めたら single-session-tdd の手順（設計 → テスト設計 → Red → Green）。出力は CR-73 の対象側の台帳。CR-37（skill 以外の harness ファイルの審査が無い）は全体監査の受け持ちに入れ、CR-231（旧 issue/anthropic-08）（一括監査の再開）と同じ manifest を使う。先に CR-34 で公式カタログを取り直す（期限切れのまま採点しない）。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-37",
         ".claude/skills/_shared/compliance-status.json#CR-68",
@@ -2001,7 +2001,7 @@
     {
       "id": "CR-73",
       "date": "2026-11-28",
-      "finding": "監査の結果を、対象のリポジトリの中に『公式原則ごとの issue と長期の改善計画』として残す仕組みが無い。この repo の compliance-status.json は自分専用（description に repo-specific・移植不可と明記）で、対象に同じ形の台帳を作る雛形・生成 script・検査が無い（agent-harness-bootstrap・harness-setup-review は compliance-status を生成しない）。あるべき姿: CR-72 の監査が対象に台帳（例: .claude/compliance-status.json。原則 id ごとの status・score・current〈何がいけないか〉・target〈どうあるべきか〉・evidence・cr、findings は CR ごとに severity・priority・依存）を書き、点数と優先順位から改善計画（工程と完了条件）を作る。台帳の形は check_compliance_status.py と同じ検査で確かめ、再監査で点数の前後を比べられる（issue/anthropic-06 の比較の考え方）。",
+      "finding": "監査の結果を、対象のリポジトリの中に『公式原則ごとの issue と長期の改善計画』として残す仕組みが無い。この repo の compliance-status.json は自分専用（description に repo-specific・移植不可と明記）で、対象に同じ形の台帳を作る雛形・生成 script・検査が無い（agent-harness-bootstrap・harness-setup-review は compliance-status を生成しない）。あるべき姿: CR-72 の監査が対象に台帳（例: .claude/compliance-status.json。原則 id ごとの status・score・current〈何がいけないか〉・target〈どうあるべきか〉・evidence・cr、findings は CR ごとに severity・priority・依存）を書き、点数と優先順位から改善計画（工程と完了条件）を作る。台帳の形は check_compliance_status.py と同じ検査で確かめ、再監査で点数の前後を比べられる（CR-229（旧 issue/anthropic-06） の比較の考え方）。",
       "principles": [
         "verification.gate-strength",
         "authoring.feedback-loops",
@@ -2808,7 +2808,7 @@
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-34",
         ".claude/skills/_shared/compliance-status.json#CR-72",
-        "issue/anthropic-07.md",
+        ".claude/skills/_shared/compliance-status.json#CR-230",
         ".claude/skills/_shared/compliance-status.json#CR-192",
         ".claude/skills/_shared/compliance-status.json#CR-193",
         ".claude/skills/_shared/compliance-status.json#CR-115"
@@ -3999,7 +3999,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-100",
         ".claude/skills/_shared/compliance-status.json#CR-72",
         ".claude/skills/_shared/compliance-status.json#CR-34",
-        "issue/anthropic-09.md"
+        ".claude/skills/_shared/compliance-status.json#CR-232"
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": null,
@@ -4045,7 +4045,7 @@
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-82",
         ".claude/skills/_shared/compliance-status.json#CR-45",
-        "issue/anthropic-05.md",
+        ".claude/skills/_shared/compliance-status.json#CR-228",
         ".claude/skills/_shared/compliance-status.json#CR-145",
         ".claude/skills/_shared/compliance-status.json#CR-143"
       ],
@@ -4114,7 +4114,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-70",
         ".claude/skills/_shared/compliance-status.json#CR-83",
         ".claude/skills/_shared/compliance-status.json#CR-59",
-        "issue/anthropic-02.md",
+        ".claude/skills/_shared/compliance-status.json#CR-225",
         ".claude/skills/_shared/compliance-status.json#CR-149"
       ],
       "plan": "docs/pages/roadmap.json",
@@ -4138,7 +4138,7 @@
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-92",
         ".claude/skills/_shared/compliance-status.json#CR-101",
-        "issue/anthropic-02.md",
+        ".claude/skills/_shared/compliance-status.json#CR-225",
         ".claude/skills/_shared/compliance-status.json#CR-148",
         ".claude/skills/_shared/compliance-status.json#CR-147",
         ".claude/skills/_shared/compliance-status.json#CR-156"
@@ -4161,7 +4161,7 @@
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-81",
-        "issue/anthropic-09.md"
+        ".claude/skills/_shared/compliance-status.json#CR-232"
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": null,
@@ -5214,7 +5214,7 @@
           "note": "同上（T1 の commit c233b54e）"
         }
       ],
-      "note": "2026-12-17 起票。KH-0016（計画のパスと順位の写し）と KH-0018（関連・合格の条件）はあるが、既存の課題の欠けと 2 つ目の計画の文書が残る。利用者の指示で、この課題に限り T1・T2 にも起票でなく反映まで行う（CR-185 の判断 1「起票まで」より新しい指示で、この課題の範囲ではこちらを優先）。 起票時の観察: 台帳の CR-107・CR-120・CR-122・CR-143 の plan_rank が、起票の前から順位表の同じ順位の行と一致していない（表から外れた後も写しが残っているとみられる）。この課題の (1) で直す。 順序: CR-185 の段 2 の T1 の段と CR-183 の段 3b より先に、この課題の T1・T2 の長期計画の正本を決める。T1・T2 への commit は、Job-Automate の skill-review-gate の hook が stop-ai-slop-jp の STALE で止めている間は進められない（CR-183 の段 3 と同じ）。 2026-12-17 起点の決定: T2 の長期計画の正本は実行順の表（0_docs の下の 1 ファイル。進行中の全 issue に行がある）とし、長期ロードマップは Phase の説明として残して「順序の正本は表」と書き換える。理由: 利用者の「docs の下の決まった 1 つのファイル」に合い、表を JSON へ移す案や 2 つを統合する案より壊す所が少ない。T2 では新しい issue を作らず、同じ目的の既存の issue に原文と節を足して反映する（T2 の第12条）。 2026-12-17 利用者の判断: 判断 2（issue/ROADMAP.md を消して長期計画を 1 つに統合）承認。判断 3（T1 の長期計画を docs の 1 つの JSON に集める）承認。判断 4（T1 で作業報告 HTML を 1 枚作り、長期計画も HTML にする）承認。新しい要望（すべての依頼を長期計画に巻き込み、独立して重ならない作業は並列でエージェントに任せるか実行中の施策と組み合わせる、を CLAUDE.md が参照する最新の決まりに組み込む／HTML は JSON を参照し、JSON を更新したら決まった形で自動的に更新される）は計画の追補で扱う。 2026-12-17 利用者の判断: 並行に任せるエージェントの同時の数は 3 体まで、各エージェントがレビューのエージェントを孫として起動するのは許可（孫は 3 体に数えない）。 2026-12-17 利用者の判断: 並行の上限は 4 体に変更（前の 3 体を上書き。孫のレビュアーは数えない）、うち 1 体は既存の実装を docs へ反映する役に充てる。実装と docs の反映状況を管理する仕組み（3 つのリポジトリ共通の不足）は別の CR として起票する。 2026-12-17 の 3 件（T2 の図のずれと対応表・統合、重大 docs 改修の issue と Job-Automate への還元、T1 の進捗を docs の HTML の更新で見る仕組み）の原文は CR-187 の requests に移した。 2026-12-17 利用者の判断: (1) 担当の分からない readable-tech-docs の変更 9922342 の review-skill はこの session が引き継ぐ（この 1 件の例外）。(2) T1 の長期計画は、docs の下の既存の計画 JSON（Claude Code 互換の計画）と統合して新しい 1 つの正本にする（推奨 a）。長期計画は 1 本、その中で行った細かい作業の進捗は docs の下の文書で報告する（課題のフォルダの作業報告の HTML にしない）。前の判断 4（T1 で作業報告 HTML を 1 枚）はこれで置き換わる。 2026-12-17 止めた。理由: 利用者の最優先の指示（CR-187 を長期計画の順位 1 にし、この課題は 2）。止めた所: 段 1・2a・2b は終えた（commit b5da1f3・aa5fe93・1ce960c・90ede7b）。段 3（V9）は設計とテスト設計の review-gate の design ゲートの 5 回目（88 点 FAIL。must_pass の cli_contract_env〈長期計画の行の窓が見出しをまたぐ〉と test_strategy〈規則の中の分岐の試験の欠け〉）で止め、試験と実装は未着手。設計 .tmp/work/CR-186/ja/v9-design.md（rev.5）、回の記録 .tmp/work/CR-186/v9-design/rounds.json（5 回目は S2・S4 で、R5 の見直し reexam-design-5.json はまだ始めていない）。段 4 は未着手。 段 2b の残り（この課題の中で直す）: issue/criteria/anthropic-0*.json の phase（A〜D）と anthropic-06.json の baseline.phase・steps.design の「Aから」が、消した旧 issue/ROADMAP.md の工程を指したまま残る（どの script も読まない。2b の差分の審査の M2）。 2026-12-17 の原文「mata sagyouno …」（区切りの報告の最後に引継ぎ資料の完全パス・次の session への prompt・長期計画の HTML の完全パスを出す）は KH-0031 として CLAUDE.md の応答ルールに入れた。 2026-12-17 利用者の判断（T1 の計画 rev.6 の判断項目）: (1) 追跡している作業報告 11 本は中身を長期計画の work_log に要約して移し、報告書を消す（a）。古い資料を残し続けることは許されない。(2) 追跡外の置き場の作業報告は、docs に移す価値があるかを 1 件ずつ判断し、価値のある物は機密を確かめて移し、消すべき物は消す。(3) 互換の作業の進み具合の HTML は docs へ移す（b）。長期計画は T1 の docs の入口 index.html からも辿れ、目次にも入れる。この session が T1 の段を引き継ぎ、長期計画（CR-187 が 1 位、この課題が 2 位）と統合する: T1 の入口の一番上のリンクと目次は CR-187 の acceptance 2 の T1 の分と同じ物なので、この課題の T1 の段で一緒に行い、CR-187 の note に書く。計画は .tmp/work/CR-186/t1/plan.md の rev.7。 2026-12-17 引き継いだ session の整理: T1 の origin/main に同じ主題の T1 の課題（進み具合の報告を docs の更新にする。owner は docs担当）と計画（以下「報告計画」）があり、その担当の session と分担を合意した。報告計画が P0 要件・P1 検査（data-progress の欄・doc-source-sync の範囲の除外・秘匿の検査・長期計画の link の解決。この課題の JSON の docs の配列も読む）・P2 決まりの文を持つ。この課題が、長期計画の正本の JSON・第34条 2 の改定・入口と目次からの導線・報告書 11 本の移し替え（報告計画の P3）・追跡外の報告の判断・互換の進み具合の HTML の移動（同 P4）・互換の計画 JSON の取り込みを持つ。進み具合の中身の正本は報告計画の部品の図の HTML の data-issue の欄にし、rev.6 の work_log を進み具合の置き場にする案はやめた（二重の置き場を作らない）。T1 の計画 LP（長期計画の md ごとの進み具合の表と検査 E。合格・未実装、課題の owner は未定で担当の session が無い）は、表と印を正本の JSON の鍵にし、検査 E の向き先を JSON に替えてこの課題が引き取る。計画は .tmp/work/CR-186/t1/plan.md rev.7（rev.6 は plan.rev6.md）。CR-187 の T1 の分のうち、段ごとの docs への link と入口の一番上のリンクはこの計画で行う。 2026-12-17 判断 1 の (a) の移し先の読み替え: rev.6 の (a) は「長期計画の work_log に要約して移す」だったが、移し先を T1 の報告計画の部品の図の HTML の欄（close 済みの Issue は close の記録の md）にした。理由は、利用者の前の判断「細かい作業の進捗は docs 以下のドキュメントで報告」と、報告計画と合意した進み具合の中身の正本（欄）に揃え、置き場を 2 つにしないため。「要約して移し、消し、古い資料を残さない」は変えない。完了の報告で利用者に伝える。計画は rev.9（2 周目 65 点 FAIL の直し）で 3 周目の審査中。 2026-12-17 利用者の指示（上の 2 件）で T1 の段を止めた。T1 にはまだ何も書いていない。T1 の計画は rev.11（.tmp/work/CR-186/t1/plan.md）で、harness-plan の審査は 4 周（58・65・74・63 点、すべて FAIL。記録は同じ dir の rounds.json）。4 周目の審査で同じ根（段の状態 × Issue の有無 × 欄の有無の組を値で覆っていない）が 3 周続いたので、還元で再開する時は状態の表から規則を導き直して計画を 1 本に書き下ろし、古い報告の処置（報告書 11 本・追跡外・互換・撤去）を別の計画に分ける。T1 の報告計画の担当の session との合意（守り ①〜⑧、欄の先頭の 3 種の行〈状態・日付・長期計画〉、link の形、docs_none の 4 値、reports の言及の持ち手の表 reports-mentions.md）は T1 の報告計画 rev.11.2 に入っている。次は CR-187 の Job-Automate の段で型を作る。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 plan-and-owner に置く。 2026-12-24 T1 の長期計画の JSON（docs/15_issues/long_term_plan.json）は、利用者の依頼を受けた別の会話「Job automate 複数エージェントシステム」が最小の形で先に作る。検査 E・検査の向き先の移行・第34条 2 の改定・入口からの導線はこの課題に残り、その commit の後にこの課題がその JSON を引き取って広げる。"
+      "note": "2026-12-17 起票。KH-0016（計画のパスと順位の写し）と KH-0018（関連・合格の条件）はあるが、既存の課題の欠けと 2 つ目の計画の文書が残る。利用者の指示で、この課題に限り T1・T2 にも起票でなく反映まで行う（CR-185 の判断 1「起票まで」より新しい指示で、この課題の範囲ではこちらを優先）。 起票時の観察: 台帳の CR-107・CR-120・CR-122・CR-143 の plan_rank が、起票の前から順位表の同じ順位の行と一致していない（表から外れた後も写しが残っているとみられる）。この課題の (1) で直す。 順序: CR-185 の段 2 の T1 の段と CR-183 の段 3b より先に、この課題の T1・T2 の長期計画の正本を決める。T1・T2 への commit は、Job-Automate の skill-review-gate の hook が stop-ai-slop-jp の STALE で止めている間は進められない（CR-183 の段 3 と同じ）。 2026-12-17 起点の決定: T2 の長期計画の正本は実行順の表（0_docs の下の 1 ファイル。進行中の全 issue に行がある）とし、長期ロードマップは Phase の説明として残して「順序の正本は表」と書き換える。理由: 利用者の「docs の下の決まった 1 つのファイル」に合い、表を JSON へ移す案や 2 つを統合する案より壊す所が少ない。T2 では新しい issue を作らず、同じ目的の既存の issue に原文と節を足して反映する（T2 の第12条）。 2026-12-17 利用者の判断: 判断 2（issue/ROADMAP.md を消して長期計画を 1 つに統合）承認。判断 3（T1 の長期計画を docs の 1 つの JSON に集める）承認。判断 4（T1 で作業報告 HTML を 1 枚作り、長期計画も HTML にする）承認。新しい要望（すべての依頼を長期計画に巻き込み、独立して重ならない作業は並列でエージェントに任せるか実行中の施策と組み合わせる、を CLAUDE.md が参照する最新の決まりに組み込む／HTML は JSON を参照し、JSON を更新したら決まった形で自動的に更新される）は計画の追補で扱う。 2026-12-17 利用者の判断: 並行に任せるエージェントの同時の数は 3 体まで、各エージェントがレビューのエージェントを孫として起動するのは許可（孫は 3 体に数えない）。 2026-12-17 利用者の判断: 並行の上限は 4 体に変更（前の 3 体を上書き。孫のレビュアーは数えない）、うち 1 体は既存の実装を docs へ反映する役に充てる。実装と docs の反映状況を管理する仕組み（3 つのリポジトリ共通の不足）は別の CR として起票する。 2026-12-17 の 3 件（T2 の図のずれと対応表・統合、重大 docs 改修の issue と Job-Automate への還元、T1 の進捗を docs の HTML の更新で見る仕組み）の原文は CR-187 の requests に移した。 2026-12-17 利用者の判断: (1) 担当の分からない readable-tech-docs の変更 9922342 の review-skill はこの session が引き継ぐ（この 1 件の例外）。(2) T1 の長期計画は、docs の下の既存の計画 JSON（Claude Code 互換の計画）と統合して新しい 1 つの正本にする（推奨 a）。長期計画は 1 本、その中で行った細かい作業の進捗は docs の下の文書で報告する（課題のフォルダの作業報告の HTML にしない）。前の判断 4（T1 で作業報告 HTML を 1 枚）はこれで置き換わる。 2026-12-17 止めた。理由: 利用者の最優先の指示（CR-187 を長期計画の順位 1 にし、この課題は 2）。止めた所: 段 1・2a・2b は終えた（commit b5da1f3・aa5fe93・1ce960c・90ede7b）。段 3（V9）は設計とテスト設計の review-gate の design ゲートの 5 回目（88 点 FAIL。must_pass の cli_contract_env〈長期計画の行の窓が見出しをまたぐ〉と test_strategy〈規則の中の分岐の試験の欠け〉）で止め、試験と実装は未着手。設計 .tmp/work/CR-186/ja/v9-design.md（rev.5）、回の記録 .tmp/work/CR-186/v9-design/rounds.json（5 回目は S2・S4 で、R5 の見直し reexam-design-5.json はまだ始めていない）。段 4 は未着手。 段 2b の残り（この課題の中で直す）: issue/criteria/anthropic-0*.json の phase（A〜D）と anthropic-06.json の baseline.phase・steps.design の「Aから」が、消した旧 issue/ROADMAP.md の工程を指したまま残る（どの script も読まない。2b の差分の審査の M2）。 2026-12-17 の原文「mata sagyouno …」（区切りの報告の最後に引継ぎ資料の完全パス・次の session への prompt・長期計画の HTML の完全パスを出す）は KH-0031 として CLAUDE.md の応答ルールに入れた。 2026-12-17 利用者の判断（T1 の計画 rev.6 の判断項目）: (1) 追跡している作業報告 11 本は中身を長期計画の work_log に要約して移し、報告書を消す（a）。古い資料を残し続けることは許されない。(2) 追跡外の置き場の作業報告は、docs に移す価値があるかを 1 件ずつ判断し、価値のある物は機密を確かめて移し、消すべき物は消す。(3) 互換の作業の進み具合の HTML は docs へ移す（b）。長期計画は T1 の docs の入口 index.html からも辿れ、目次にも入れる。この session が T1 の段を引き継ぎ、長期計画（CR-187 が 1 位、この課題が 2 位）と統合する: T1 の入口の一番上のリンクと目次は CR-187 の acceptance 2 の T1 の分と同じ物なので、この課題の T1 の段で一緒に行い、CR-187 の note に書く。計画は .tmp/work/CR-186/t1/plan.md の rev.7。 2026-12-17 引き継いだ session の整理: T1 の origin/main に同じ主題の T1 の課題（進み具合の報告を docs の更新にする。owner は docs担当）と計画（以下「報告計画」）があり、その担当の session と分担を合意した。報告計画が P0 要件・P1 検査（data-progress の欄・doc-source-sync の範囲の除外・秘匿の検査・長期計画の link の解決。この課題の JSON の docs の配列も読む）・P2 決まりの文を持つ。この課題が、長期計画の正本の JSON・第34条 2 の改定・入口と目次からの導線・報告書 11 本の移し替え（報告計画の P3）・追跡外の報告の判断・互換の進み具合の HTML の移動（同 P4）・互換の計画 JSON の取り込みを持つ。進み具合の中身の正本は報告計画の部品の図の HTML の data-issue の欄にし、rev.6 の work_log を進み具合の置き場にする案はやめた（二重の置き場を作らない）。T1 の計画 LP（長期計画の md ごとの進み具合の表と検査 E。合格・未実装、課題の owner は未定で担当の session が無い）は、表と印を正本の JSON の鍵にし、検査 E の向き先を JSON に替えてこの課題が引き取る。計画は .tmp/work/CR-186/t1/plan.md rev.7（rev.6 は plan.rev6.md）。CR-187 の T1 の分のうち、段ごとの docs への link と入口の一番上のリンクはこの計画で行う。 2026-12-17 判断 1 の (a) の移し先の読み替え: rev.6 の (a) は「長期計画の work_log に要約して移す」だったが、移し先を T1 の報告計画の部品の図の HTML の欄（close 済みの Issue は close の記録の md）にした。理由は、利用者の前の判断「細かい作業の進捗は docs 以下のドキュメントで報告」と、報告計画と合意した進み具合の中身の正本（欄）に揃え、置き場を 2 つにしないため。「要約して移し、消し、古い資料を残さない」は変えない。完了の報告で利用者に伝える。計画は rev.9（2 周目 65 点 FAIL の直し）で 3 周目の審査中。 2026-12-17 利用者の指示（上の 2 件）で T1 の段を止めた。T1 にはまだ何も書いていない。T1 の計画は rev.11（.tmp/work/CR-186/t1/plan.md）で、harness-plan の審査は 4 周（58・65・74・63 点、すべて FAIL。記録は同じ dir の rounds.json）。4 周目の審査で同じ根（段の状態 × Issue の有無 × 欄の有無の組を値で覆っていない）が 3 周続いたので、還元で再開する時は状態の表から規則を導き直して計画を 1 本に書き下ろし、古い報告の処置（報告書 11 本・追跡外・互換・撤去）を別の計画に分ける。T1 の報告計画の担当の session との合意（守り ①〜⑧、欄の先頭の 3 種の行〈状態・日付・長期計画〉、link の形、docs_none の 4 値、reports の言及の持ち手の表 reports-mentions.md）は T1 の報告計画 rev.11.2 に入っている。次は CR-187 の Job-Automate の段で型を作る。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 plan-and-owner に置く。 2026-12-24 T1 の長期計画の JSON（docs/15_issues/long_term_plan.json）は、利用者の依頼を受けた別の会話「Job automate 複数エージェントシステム」が最小の形で先に作る。検査 E・検査の向き先の移行・第34条 2 の改定・入口からの導線はこの課題に残り、その commit の後にこの課題がその JSON を引き取って広げる。 2026-12-26 段 2b の残り（issue/criteria/anthropic-0*.json の phase と、anthropic-06.json の baseline.phase・steps.design が、消した工程を指したまま）は、CR-77 でこれらの file を消したので無くなった。issue/ の票は台帳の CR-224〜CR-232 に移したので、合格の条件の『issue/ の票』はこれらの CR と読む。"
     },
     {
       "id": "CR-187",
@@ -5562,7 +5562,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-34",
         ".claude/skills/_shared/compliance-status.json#CR-37",
         ".claude/skills/_shared/compliance-status.json#CR-102",
-        "issue/anthropic-07.md"
+        ".claude/skills/_shared/compliance-status.json#CR-230"
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
@@ -5609,7 +5609,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-192",
         ".claude/skills/_shared/compliance-status.json#CR-102",
         ".claude/skills/_shared/compliance-status.json#CR-100",
-        "issue/anthropic-07.md"
+        ".claude/skills/_shared/compliance-status.json#CR-230"
       ],
       "requests": [
         {
@@ -6207,7 +6207,7 @@
         "次の期限が切れる前に気づける置き場（課題か検査）が 1 つ決まり、そこに書かれている"
       ],
       "related": [
-        "issue/anthropic-05.md",
+        ".claude/skills/_shared/compliance-status.json#CR-228",
         ".claude/skills/_shared/compliance-status.json#CR-146",
         ".claude/skills/_shared/compliance-status.json#CR-210",
         ".claude/skills/_shared/compliance-status.json#CR-114"
@@ -6508,6 +6508,278 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 99,
       "note": "2026-12-26 起票（CR-156 の担当と、CR-203 の審査役の報告から）。(2) は blocker に上げず、直すことを求める文を足す（採点の実例が無いまま必須を増やさない。見逃しが出たら見直す）。 2026-12-26 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-223/progress.md。"
+    },
+    {
+      "id": "CR-224",
+      "date": "2026-11-25",
+      "finding": "公式原則を項目別JSONに分け、レビューで参照する。`.claude/skills/_shared/anthropic-best-practices.json` に12カテゴリの原則が同居する。`review-skill/criteria/skill-quality.json` は `principles` にIDを持つが、同ファイルの固定依頼文は対象と採点JSONの `checks` だけで判定させる。公式原則の具体的な内容や出典が各判定に使われる契約がない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "done",
+      "priority": "P1",
+      "acceptance": [
+        "既存の ID を変えずに、公式の原則 1 項目が 1 つの JSON になり、公式の URL・節・要約・適用先・要件か推奨か・取得日を持つ",
+        "索引で、対象の種類と ID から項目を引け、審査には当たる項目のパスだけが渡り、結果に原則 ID・出典・対象の根拠の位置が残る",
+        "旧版と新しい構造の原則 ID の集合が一致し、重複・参照切れ・必須の出典の欠けと、変更した原則が関係するレビューに届くことを検査が確かめる。代表の skill と決まりを試しに審査した結果に、原則 ID・出典・根拠の位置がある。前の 1 ファイルの JSON は生成物で、手で直す正本は 1 か所",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-225",
+        ".claude/skills/_shared/compliance-status.json#CR-226",
+        ".claude/skills/_shared/compliance-status.json#CR-227",
+        ".claude/skills/_shared/compliance-status.json#CR-228",
+        ".claude/skills/_shared/compliance-status.json#CR-229",
+        ".claude/skills/_shared/compliance-status.json#CR-231",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": null,
+      "note": "2026-12-26 に旧 issue/anthropic-01.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 終えている: 項目別の JSON と索引・検査が main にあり（commit 352399f）、GitHub の点検が毎回通している。下の『push 前の条件は未達』は 2026-11-25 の時点の文で、失効した記録 58 件のその後は CR-226 の note の進捗にある。 進捗（2026-11-25）: 状態はクローズ。公式原則85件を独立照合し、[項目別カタログ](.claude/skills/_shared/anthropic-principles/index.json) に移行した。旧集約形式の生成結果は既存 JSON と一致する。対象種別と ID に加え、採点観点の `principles[]` から該当ファイルを解決できる。 `review-skill` は対象・採点観点・該当原則の版を指定してレビューし、記録に原則 ID・公式節・対象行を保存する。保存前に版と根拠を検査する。参照した原則が変更された記録は再レビュー対象になる。 独立受入レビューは PASS。現行68スキルを確認し、直接参照する6スキルは独立採点を通過した。適用範囲と採点記録（消した issue/criteria/anthropic-01-coverage.json。git の履歴から読む） · 代表スキルとルールの静的試験（消した issue/criteria/fixtures/anthropic-01/representative-review.json。git の履歴から読む） · [カタログ回帰試験](.claude/skills/_shared/scripts/test_anthropic_catalog.py) · [記録回帰試験](.claude/skills/_shared/scripts/test_anthropic_review_manifest.py) ルールの実際の読込と発火はCR-229で測定する。全リポジトリの厳格ゲートには既存の失効記録58件があり、push 前の条件は未達。 進め方: 他課題の完了を待たずに着手できる。 1. 既存原則ID・出典・利用先を棚卸しし、1原則1 JSONのスキーマと索引を設計。 2. 既存IDを保って移行し、旧単一JSONは必要な間だけ生成。対象種別から適用原則を選び、レビュアーに該当JSONの絶対パスを渡す。代表ルールは試験経路で先行確認し、正式な導入はCR-227で行う。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `review-skill`、`skills-audit`、`harness-compliance-audit`、`harness-setup-review`、`agent-harness-bootstrap`、`skill-authoring-guide`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "CR-225",
+      "date": "2026-11-26",
+      "finding": "レビュー経路で食い違う基準を統一する。`review-skill/criteria/skill-quality.json` の S3 は5,000語、`skills-audit/references/criteria.md` は500行以下、`harness-compliance-audit/scripts/harness_check.sh` の S07 は500行未満を判定する。後者は基準をシェルに直接持ち、500行ちょうどで結果が分かれる。原則への参照と機械検査の値が同期していない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "acceptance": [
+        "公式の推奨は原則の項目の JSON、この repo の閾値と用途別の上書きは、理由と出典を持つ共通の採点の設定の JSON にあり、原則 ID で結ばれている。判定の厳しさは、レビューの用途ごとにその設定で決める",
+        "機械の検査と採点の表が、同じ値か、明記した上書きを読む（SKILL.md の行数・語数を見る全部の経路。値を script や表に直接書いた所が残っていないことを grep で確かめる）",
+        "499・500・501 行と日本語を含む見本を全部の経路に通して比べ、差がある所は、宣言した用途別の設定と一致する",
+        "読み方を変える時は、移す前と後で同じ対象の判定を比べた記録があり、既にある審査の記録を読めるままで、1 つの commit を戻せば元の読み方に戻る。",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-02",
+        ".claude/skills/_shared/compliance-status.json#CR-46",
+        ".claude/skills/_shared/compliance-status.json#CR-68",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 30,
+      "note": "2026-12-26 に旧 issue/anthropic-02.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 値が別々のファイルに直接書かれている問題は残る: 採点の表（skill-quality.json の S3）は 5,000 語、一括監査の基準と機械の検査（S07）は 500 行未満。finding にある 500 行ちょうどの食い違いは、一括監査の基準が 500 行未満になったので、もう無い。 進捗（2026-11-26）: 機械監査の基準測定を実施した。日本語の本文で499行は PASS、500行と501行は WARN。日本語の説明は1,535文字と1,536文字が PASS、1,537文字が WARN。機械監査と一括監査では500行未満を同じ境界とし、機械監査の WARN と一括監査の SPLIT は用途別の扱い。採点の5,000語は引き続き別指標。次工程は共通 JSON への移行と全経路の比較。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 進め方: 先行課題は CR-224。 1. 採点JSON・監査スクリプト・ガイドの重複を列挙し、公式推奨とローカル判定を識別。 2. 公式の共通値を原則の項目JSONから読み、ローカル閾値と製品・用途別の上書きは理由と出典を持つ共通の採点設定JSONから読む。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `review-skill`、`skills-audit`、`harness-compliance-audit`、`skill-authoring-guide`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "CR-226",
+      "date": "2026-11-26",
+      "finding": "公式原則の変更を既存のレビュー記録に反映する。`review-skill/scripts/append_skill_review_record.py` の `best_practices_snapshot` は取得日と最大経過日数だけを保存する。`skill_review_gate.py` が現行性を照合するのは対象の内容と採点JSONのハッシュ。公式原則の意味だけを変更しても旧レビューが残り、逆に採点JSONの変更は全記録を失効させる。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "done",
+      "priority": "P1",
+      "acceptance": [
+        "採点に使った原則の ID と、判定に効く内容の hash が、審査の記録に残る（review-skill・harness-compliance-audit・skills-audit のそれぞれで、入れたか、入れない理由がある）",
+        "関係する原則を変えると、その原則を使った対象だけが再審査になる。取得日だけの更新と、関係の無い原則の変更では、有効なまま変わらない",
+        "旧形式の記録は履歴として読める。審査の途中で基準が変わった時も見つける",
+        "読み方を変える時は、移す前と後で同じ対象の判定を比べた記録があり、既にある審査の記録を読めるままで、1 つの commit を戻せば元の読み方に戻る。",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-227",
+        ".claude/skills/_shared/compliance-status.json#CR-231",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": null,
+      "note": "2026-12-26 に旧 issue/anthropic-03.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 終えている: 75b6dc0 が main にある。旧い票の完了条件ごとの証拠、76 個の skill の棚卸し、ほかの監査の入口に入れない理由は .claude/review-history/compliance/2026-12-25-anthropic-03.json にある。acceptance のうち次の物は、この記録に無い（閉じた時に確かめた跡が無い）: 移す前と後で同じ対象の判定を比べた記録と、1 つの commit で戻せること（票でなく issue/README.md の共通の決まりから移した条件）、棚卸しの review-skill の行の原則の ID、出典の URL・環境・命令ごとの終了コード。 進捗（2026-11-26）: 状態は進行中。新規の `review-skill` 記録は、原則の現行記述・適用先・規範性・公式節を判定用 SHA-256 に含める。取得日、互換項目、JSONの整形、原則の列挙順を変えても判定は維持される。旧記録は既存のファイル全体の SHA-256 で照合する。保存時の変更検出、重複防止、参照した原則の変更後の失効を回帰試験で確認した。[回帰試験](.claude/skills/_shared/scripts/test_anthropic_review_manifest.py) 全体ゲートの既存失効58件を棚卸しした。57件には対象内容が一致する旧記録があるものの、採点基準のハッシュが異なる。残り1件には現行の対象内容と一致する記録がない。監査経路への適用と旧記録の再レビューは残っている。 変更後の `review-skill` は独立採点92点で PASS。公式照合の手動起動、段階的な参照、ツール事前承認も PASS。[独立採点記録](.claude/review-history/skill-review/review-skill/20261127T003508Z-55cc170d.json) 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。無効になっていた記録の再レビューは 2026-11-27 に済んだ（352399f）。ほかの監査の入口への適用は残る。 進捗（2026-12-25）: 残り（review-skill のほかの監査の入口への適用）を再開した。完了条件の 4 つ（原則の ID と内容の hash の記録、変わった記録の再レビュー、取得日だけの更新と無関係な原則の変更では変わらないこと、旧形式の移行）は、`review-skill` で満たしていることを 82fac97 で確かめ直した。ほかの監査の入口は、公式の原則を引く手順を挙げて、適用と適用外を理由つきで分けた。台帳の採用状況の行の見直しは CR-232 が引き受けた。`skills-audit` 1.4.3 で全体の監査の順番を直し、76 個の skill の棚卸しと条件ごとの証拠を `.claude/review-history/compliance/2026-12-25-anthropic-03.json` に残した（75b6dc0）。計画の審査 87 点、review-skill 91 点、記録の照合はどれも PASS。残る作業は無い。 進め方: 先行課題は CR-224。 1. 現行レコードと旧レコードの扱い、判定に影響するフィールド、更新競合時の扱いを決める。 2. 使用した原則と採点設定の内容ハッシュを保存し、ゲートと記録保存時に照合する。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `review-skill`、`harness-compliance-audit`、`skills-audit`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "CR-227",
+      "date": "2026-11-25",
+      "finding": "ルール変更にも再利用できる独立レビューを用意する。`review-skill/SKILL.md` の gate は `.claude/skills/` 直下が対象。`harness-compliance-audit/SKILL.md` はルールを変更差分で判定するが、結果は `.tmp/` に保存する。このリポジトリの `workflows/software-development/rules/coding-principles.md` は同監査で列挙されるルールの配置に含まれない。既存の `CR-37` に永続記録の不足が登録されている。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "acceptance": [
+        "常に読む指示・paths の付いた .claude/rules/・workflows の中から読む決まりの 3 種類が、審査の対象の一覧に明示されている（skill のレビューの gate が拾わない決まりと共有の原則は、この一覧と独立の審査で補う。例: workflows/software-development/rules/coding-principles.md）",
+        "対象ごとに当てる原則を分けて独立の審査に渡し、対象・基準・判定の記録が、後の変更の時に使い回せる形で残る",
+        "3 種類の決まりと、paths の内と外を見本で判定し、対象・原則・結果をたどれる",
+        "読み方を変える時は、移す前と後で同じ対象の判定を比べた記録があり、既にある審査の記録を読めるままで、1 つの commit を戻せば元の読み方に戻る。",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-226",
+        ".claude/skills/_shared/compliance-status.json#CR-230",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-37",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 31,
+      "note": "2026-12-26 に旧 issue/anthropic-04.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 harness-compliance-audit の手順は、今も判定の記録を skill の外（頼んだ側）に任せている。.claude/rules/ はまだ無い。CR-37（skill 以外のハーネスのファイルに審査の記録と検査を持たせる）と範囲が重なる。 進捗（2026-11-25）: 状態は一部実施。 [AGENTS.md](AGENTS.md) と [公式準拠監査](.claude/skills/harness-compliance-audit/SKILL.md) から、該当する [観点JSON](issue/criteria/anthropic-best-practices-audit.json) の ID を独立レビュアーに渡す。選択した全観点に根拠付きの PASS が必要。機械検査の対象に AGENTS.md と `.codex/` を追加した。パス付き・ワークフロー内ルールの適用範囲と判定の永続化は残る。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 進め方: 先行課題は CR-224、CR-226。 1. CLAUDE.md、パス付きルール、workflows内のルールと適用先を列挙。 2. 配置・読込範囲別の項目JSONを参照し、別エージェントの指摘と根拠を永続化する。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `harness-compliance-audit`、`review-skill`、`agent-harness-bootstrap`、`harness-setup-review`、`review-gate`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "CR-228",
+      "date": "2026-11-27",
+      "finding": "公式ソース更新をどのレビュー経路でも同じように扱う。`skills-audit/SKILL.md` は `source_url` を取るよう指示するが、正本のURLは `sources.<id>.url` にある。`harness_check.sh` は YAML を優先候補にする一方、JSON処理を用いる。同じ監査の鮮度計算は GNU `date -d` 依存。既存 `CR-34`、`CR-45` が未収録原則と日付の移植性を扱う。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "done",
+      "priority": "P2",
+      "acceptance": [
+        "全部のレビューの経路が、共通の JSON の読み込みで、出典・鮮度・取り直す条件を解く",
+        "取得できない時は、対象と古さが記録に残り、失敗した出典の確認日は進まない",
+        "Windows と Linux で、期限内・期限超過・無効な日付・取得不能の結果が一致する（macOS は 2026-12-24 の利用者の返事で条件から外した。確かめていない）",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-34",
+        ".claude/skills/_shared/compliance-status.json#CR-45",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [
+        {
+          "at": "2026-12-24",
+          "text": "「この計画も統合してあなたが振り分けで他エージェントに担当させて」（貼られた文の要点: 引継ぎ資料を受領し、CR-191 とこの票を止めた所から仕上げる。重ならない所は並列エージェントで進める）"
+        },
+        {
+          "at": "2026-12-24",
+          "text": "「macは一旦無視で良い。」（macOS での確かめを GitHub の点検に足すかを聞いた時の返事）"
+        }
+      ],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": null,
+      "note": "2026-12-26 に旧 issue/anthropic-05.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 終えている: 0522d5d と 54d4c34 が main にあり、GitHub の点検が通っている。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。 進み具合（2026-12-25 完了）: 段 A（公式資料の取得日・期限・取れない時の判定を、レビューの入口で共通の命令に揃える）を `0522d5d` で、段 B（採点の記録を保存する側と確かめる側の期限の判定も、同じ判定に寄せる）を `54d4c34` で公開した。どちらも GitHub の点検は成功した。 - 完了条件は全部満たした。Windows と Linux で、同じ試験（共通の判定 21 件、監査の日付の検査 24 件、採点の記録 15 件）が全部通った。macOS は条件から外したので確かめていない。 - 審査は、実装が 96 点と 93 点、採点が review-skill 91 点・agent-harness-bootstrap 91 点・harness-compliance-audit 92 点。 - 審査の全回と、skill 76 件の棚卸し（適用する変更か適用外の理由）は `.claude/review-history/compliance/2026-12-24-anthropic-05.json` にある。 - 公式の出典を実際に取れない状態での、手順の通しの動きは確かめていない（script の試験と文の審査だけ）。 - ほかのリポジトリへ写す時は、`_shared/scripts/anthropic_catalog.py` と `_shared/anthropic-best-practices.json` を必ず一緒に写す。片方が無いか古いと、採点の記録の保存が断られる。 進め方: 先行課題は CR-224。 1. 再取得契機、URL解決、期限、将来日と取得不能の扱いを仕様化。 2. 共通ローダーを使用し、ソースごとの確認結果を保存する。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `skills-audit`、`review-skill`、`harness-compliance-audit`、`harness-setup-review`、`agent-harness-bootstrap`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "CR-229",
+      "date": "2026-11-25",
+      "finding": "改善前後を比較できる行動評価を用意する。既存 `CR-27` と `CR-28` は、スキルごとのシナリオ、スキル無しのベースライン、モデル別試験記録の欠落を記録している。静的な採点だけでは、変更が起動や成果物を改善したか比較できない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "acceptance": [
+        "優先する対象（skill と決まり）ごとに代表の 3 つ以上のケースの評価があり、skill はふつうの起動・似た依頼で起動しない・代表の失敗から戻る、を、決まりは対象のパスの内と外を含む",
+        "同じ入力で基準の版と変えた版を比べ、モデル・対象の版・期待する結果・実測が、やり直せる形で保存されている",
+        "差と、既にある機能の後退の有無を、独立の審査役が証拠と照らしている",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-230",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-27",
+        ".claude/skills/_shared/compliance-status.json#CR-28",
+        ".claude/skills/_shared/compliance-status.json#CR-77",
+        ".claude/skills/_shared/compliance-status.json#CR-225",
+        ".claude/skills/_shared/compliance-status.json#CR-226",
+        ".claude/skills/_shared/compliance-status.json#CR-228"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 32,
+      "note": "2026-12-26 に旧 issue/anthropic-06.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 比較の実測の記録は、まだ追跡されるファイルに無い。CR-27（skill ごとの評価のシナリオと、skill 無しとの比較）と範囲が重なる。 進捗（2026-11-25）: 状態は基準測定中。Haiku 5.5 の新規セッションで同じ `/review-skill review-skill` を実行し、有効側はハッシュ取得を要求、無効側はスキル無効と応答した。親リポジトリのコンテキストが見える構成だったため起動経路の証拠として扱う。成果物の品質、類似依頼での非起動、失敗回復とパス内外は未測定。 [比較の観点](issue/criteria/anthropic-best-practices-audit.json) の `paired-evaluation` は保留。 進捗（2026-11-26）: 親リポジトリ外に変更前後・有効無効の24条件を準備した。12ペアの静的確認では、同一モデル・入力・ツール設定を使い、各ペアの差を `skillOverrides` または対象ルールの有無に限定できた。実測は保留。前回の CLI が示した利用枠の解除予定は11月26日21:00（米国太平洋時間）。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 進め方: 基準測定はほかの課題に依存せず着手できる。変更版の正式評価と完了判定は CR-225・CR-226・CR-228 の独立レビューの後に行う。先行課題は CR-224。 1. 現行版のスキル有無とルールのパス内外で、優先対象のベースラインをほかの課題を待たずに先行採取。 2. 同じ入力・モデル設定で変更版を測定し、起動・非起動・失敗からの回復を記録。運用対象モデルと評価対象を段階的に拡大する。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `review-skill`、`skills-audit`、`skill-authoring-guide`、`blind-eval-harness`、`harness-compliance-audit`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+    },
+    {
+      "id": "CR-230",
+      "date": "2026-11-25",
+      "finding": "常時読み込む指示と用途別の手順を見直す。`CLAUDE.md` は143行で、スライドや記事の作成、他プロジェクトへの移植、レビュー運用の案内が同居する。`review-skill` は skill 専用なので、このファイル自体の記述を用途ごとに移し、既存ルールの適用が維持されたことを確かめる経路が弱い。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "CLAUDE.md の段落ごとに使う機会を確かめ、全部の作業に要る指示だけが CLAUDE.md に残り、用途別の手順は対応する skill、場所に固有の指示は paths の付いた決まりから読める",
+        "短くする前と後で、典型的な作業に要る手順へ辿れ、関係の無い作業では用途別の指示を読み込まないことを確かめた記録がある",
+        "台帳の principles の claude-md.include-exclude・claude-md.line-necessity・claude-md.move-procedures-out・claude-md.on-demand-goes-to-skills・claude-md.overspecified-prune-or-hook・claude-md.contradictions-picked-arbitrarily の 6 行が、adopted か、理由を note に書いた別の status になり、cr がこの課題を指す行が 0 になっている",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-227",
+        ".claude/skills/_shared/compliance-status.json#CR-229",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-77",
+        ".claude/skills/_shared/compliance-status.json#CR-100",
+        ".claude/skills/_shared/compliance-status.json#CR-192"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 18,
+      "note": "2026-12-26 に旧 issue/anthropic-07.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 本文の行数・行番号は書いた時の物で、今は CLAUDE.md が 163 行。始める時に数え直す。 進捗（2026-11-25）: 状態は入口を先行実施。共通のレビュー規則を [AGENTS.md](AGENTS.md) に置き、[CLAUDE.md](CLAUDE.md) の `@AGENTS.md` から取り込む。CLAUDE.md を置かない一時リポジトリでも `codex debug prompt-input` で共通ルールの読み込みを確認した。残る段落の読込条件・用途別の再配置と、典型タスクでの適用確認は未実施。 CR-100 から渡された物（2026-12-19）: CR-100 は、2026-12-16 の公式の記事「Rethinking Claude Code best practices」と公式 docs で、このリポジトリの決まりを見直した。利用者の依頼の原文は「re thinking claude code bespractice https://claude.dev/blog/rethinking-claude-code-best-practices/ を読んで、本リポジトリのベストプラクティスを見直して」。そのうち、CLAUDE.md の整理にあたる次の物をこの課題で直す。判定の記録は .claude/review-history/compliance/2026-12-19-cr100.json（CR-100 の手順 4 で作る）。 - 大きさ: CLAUDE.md と AGENTS.md は、改行を除いて 2 ファイルで 24,291 字（2026-12-19 の CR-100 の手順 3 の後。CLAUDE.md 19,335・AGENTS.md 4,956）で、400 字を超える行が 16 ある。行数は目安の 200 行を下回るが、公式は 200K window で 1 ファイル 40,000 文字から /status に警告を出すとする。台帳の claude-md.line-necessity・move-procedures-out・on-demand-goes-to-skills・overspecified-prune-or-hook・include-exclude の 5 件を、この理由で partial に下げた。段落ごとに、毎回要るか・skill や hook へ移せるかを分類する。 - CLAUDE.md:93（skill は自己完結にする）と :95（評価基準を workflows/ の review-*.md に置く）、.claude/agent-separation.md:114 の食い違い。:95 に頼る物は、agent-harness-bootstrap の provenance.json の review-commands（workflows/ の review-*.md を写す）と、review-implementation の SKILL.md:49・:103 のように中身を埋め込む少数の skill である。SKILL.md が workflows/*/review-*.md を参照する skill は 17 あるが、多くは採点の正本を自分の references/ か SKILL.md に持ち、workflows の md は元のプロンプトとして参照するだけである。workflows/README.md の「作成とレビューのプロンプトをペアで置く」手順との分担も一緒に決める。 - CLAUDE.md:47（エラーが直し先を明確に示す単純な修正は、そのまま直す）と :56（コードを書く作業は工程を順に通る）の食い違い（台帳の claude-md.contradictions-picked-arbitrarily）。解き方の候補は (1) :47 の単純な修正も :56 の工程に乗せる、(2) review-gate の SKILL.md:144 と同じく、docs 以外に影響しない誤字だけを例外にする、の 2 つ。どちらもゲートを弱めない。工程を省ける範囲を広げる直しはしない。 - AGENTS.md:14 の長い段落（commit と push の決まり）の分け方。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 harness-building に置く。 進め方: 先行課題は CR-227、CR-229。 1. CLAUDE.mdの段落を利用タスクと読込条件に対応付ける。 2. 必要に応じてスキルやパス付きルールに移し、入口から辿れる状態を保つ。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `agent-harness-bootstrap`、`harness-setup-review`、`harness-compliance-audit`、`skill-authoring-guide`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "CR-231",
+      "date": "2026-11-27",
+      "finding": "一括監査を中断後に再開し、改善結果を比較できるようにする。`skills-audit/SKILL.md` は対象ごとに独立エージェントを起動し、最後に表を返す。プロジェクト直下の対象スキルは67件あるが、途中結果の保存先や再開時の再利用条件が手順にない。`.claude/agent-separation.md`（AGENTS.md の参照資料）は長時間の並列探索に進捗マニフェストを求めている。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "呼び出し元が、対象と使った基準の hash・判定・根拠を、対象ごとに保存する",
+        "再開した時は、対象と基準が一致する終わった結果だけを使い回す。途中の停止・壊れた記録・対象の変更・基準の変更のそれぞれで、やり直しが要る対象だけが選ばれる",
+        "読み方を変える時は、移す前と後で同じ対象の判定を比べた記録があり、既にある審査の記録を読めるままで、1 つの commit を戻せば元の読み方に戻る。",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-226",
+        ".claude/skills/_shared/compliance-status.json#CR-232",
+        ".claude/skills/_shared/compliance-status.json#CR-72",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 22,
+      "note": "2026-12-26 に旧 issue/anthropic-08.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 前提は今も成り立つ: skills-audit の手順に、途中の結果の保存と再開が無い。CR-72 が同じ再開の形を使う。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 進め方: 先行課題は CR-224、CR-226。 1. 対象ハッシュ・参照原則ハッシュ・完了状態を持つマニフェストを設計。 2. 独立エージェントの結果を呼び出し元が対象ごとに保存し、同じ入力に限って再開時に再利用する。短い読み取り専用レビューの完了結果を原子的に保存する。長時間探索を追加する場合は .claude/agent-separation.md に従い、担当エージェントに途中マニフェストの絶対パスを渡す。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `skills-audit`、`harness-compliance-audit`、`review-skill`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "id": "CR-232",
+      "date": "2026-11-27",
+      "finding": "原則編集から影響確認までの保守手順を一つにする。`review-skill`、`skills-audit`、`harness-compliance-audit` は用途を相互に案内するが、原則IDを入力して全利用箇所・検証コマンド・再レビュー対象を出す共通手順がない。`used_by_index`、`principles[].used_by`、個別の参照はそれぞれ別に管理される。 台帳 `compliance-status.json` には、原則の意味が変わっても、その原則を引く行と課題の見直しを促す仕組みがない。原則を直させる入口は 4 か所あり（`_shared/compliance-roadmap.md` の軽量スイープ、`anthropic_catalog.py` の REFETCH の `next_text`、`agent-harness-bootstrap/maintainer-checklist.md`、`skill-authoring-guide/references/testing-and-checklist.md`）、どれも、文を変えた後に台帳のどこを見直すかは書いていない。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "項目の JSON の索引と実際の参照から逆引きを作り、原則を 1 件変えた時の利用先・整合の検査・再審査の対象を一度に出す。再審査の対象には、skill の審査の記録のほか、台帳の principles の行と、open・backlog の課題のうちその原則を引く物を含める",
+        "件数などを手で合わせる所（例 CR-46）が減っている",
+        "CR-226 から引き受けた見直しの候補（note の『台帳の見直しの候補』）を、着手の時の台帳で数え直し、全件に「そのまま」か「直した」と理由が残っている",
+        "別の session が、きれいな checkout で、文書に書いた入口から、1 つの原則の更新・影響の一覧・検証・再審査までをやり直せる",
+        "読み方を変える時は、移す前と後で同じ対象の判定を比べた記録があり、既にある審査の記録を読めるままで、1 つの commit を戻せば元の読み方に戻る。",
+        "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-224",
+        ".claude/skills/_shared/compliance-status.json#CR-225",
+        ".claude/skills/_shared/compliance-status.json#CR-226",
+        ".claude/skills/_shared/compliance-status.json#CR-227",
+        ".claude/skills/_shared/compliance-status.json#CR-228",
+        ".claude/skills/_shared/compliance-status.json#CR-229",
+        ".claude/skills/_shared/compliance-status.json#CR-230",
+        ".claude/skills/_shared/compliance-status.json#CR-231",
+        ".claude/skills/_shared/compliance-status.json#CR-46",
+        ".claude/skills/_shared/compliance-status.json#CR-77"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 68,
+      "note": "2026-12-26 に旧 issue/anthropic-09.md から移した（CR-77 課題の置き場を台帳に寄せる）。元の文は git の履歴にある。severity は票に無かったので既定の Medium。 adopted_by の照合は CR-150 で済んだ（検査 V10）。カタログの used_by と、一度に出す入口が残る。 台帳の見直しの候補（2026-12-25、CR-226 から引き受けた）: `principles` の行が 33 件、open の課題が 5 件（CR-68・CR-72・CR-73・CR-76・CR-195）ある（82fac97 の時点）。誤りと決まった数ではなく、原則の変わった後の文と照らして確かめる候補の数。 - 見分け方: 行は、原則の意味の欄（`statement`・`current_statement`・`check`・`applies_to`・`normativity`・`normativity_note`）を最後に変えた commit が、台帳の同じ ID の行を最後に変えた commit より後の物。課題は、起票の日より後の日に、引いた原則の同じ欄が変わった物。 - 取り直しの命令（リポジトリのルートで。読むだけ、20 秒ほど）: `python .tmp/work/anthropic-03/stale_rows2.py`。2026-12-25 の一覧は `.claude/review-history/compliance/2026-12-25-anthropic-03.json` の `handed_over`。命令の script は端末だけの file で、無い時は見分け方のとおりに git の履歴から数える。 - 限界: 見直して変えなかった行は候補に残り、別の理由で行を変えると候補から消える。起票と同じ日に変わった原則は、課題の側では数えない。 正本の docs（2026-12-19）: この課題の正本の docs は docs/pages/design-philosophy.json の節 review-records に置く。 進め方: 先行課題は CR-224、CR-225、CR-226、CR-227、CR-228、CR-229、CR-230、CR-231。 1. 逆引きの入力と出力、既存参照索引・CR台帳との関係を設計。 2. 原則の変更から影響対象・検証・再レビューに辿る入口を作り、引継ぎ資料で再現する。 3. `.claude/skills/` 配下の既存スキルにも反映する。初期対象は `review-skill`、`skills-audit`、`harness-compliance-audit`、`skill-authoring-guide`、`harness-setup-review`、`agent-harness-bootstrap`。配下全体を棚卸しし、適用する変更と検証結果、または適用外理由をスキル単位で記録する。 公式の節: https://code.claude.com/docs/en/best-practices"
     }
   ],
   "audit_log": [
@@ -6549,7 +6821,7 @@
     {
       "date": "2026-12-19",
       "kind": "CR-100: 公式の新しい原則と記事「Rethinking Claude Code best practices」による見直し",
-      "result": "24 原則と新設 3 件を判定し、CLAUDE.md 系の 5 件を partial に下げ、deny と食い違いの直しを入れた。記録 .claude/review-history/compliance/2026-12-19-cr100.json。残りは CR-192・CR-193・issue/anthropic-07.md・CR-37。"
+      "result": "24 原則と新設 3 件を判定し、CLAUDE.md 系の 5 件を partial に下げ、deny と食い違いの直しを入れた。記録 .claude/review-history/compliance/2026-12-19-cr100.json。残りは CR-192・CR-193・CR-230（旧 issue/anthropic-07）・CR-37。"
     }
   ]
 }

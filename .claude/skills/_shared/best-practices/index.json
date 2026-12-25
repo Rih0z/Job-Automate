@@ -276,7 +276,7 @@
     },
     {
       "path": "issue/criteria",
-      "reason": "公式照合の観点（根拠は principles で引く anthropic-principles が持つ）と、課題ごとの完了条件（根拠はこの repo の計画）、その棚卸しと審査の見本。source_url は照合先の公式の節へのリンク。出典の古さは、全部の判定を見直す時に、観点の JSON の checked_sources_on を見る（.claude/skills/_shared/compliance-roadmap.md）"
+      "reason": "公式照合の観点（根拠は principles で引く anthropic-principles が持つ）。source_url は照合先の公式の節へのリンク。出典の古さは、全部の判定を見直す時に、観点の JSON の checked_sources_on を見る（.claude/skills/_shared/compliance-roadmap.md）"
     },
     {
       "path": ".claude/skills/_shared/anthropic-best-practices.json",

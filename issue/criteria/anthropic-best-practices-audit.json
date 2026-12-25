@@ -51,7 +51,6 @@
       "scope": "Claude Code project skills",
       "kind": "recommendation",
       "source_url": "https://code.claude.com/docs/en/skills#evaluate-and-iterate-on-a-skill",
-      "target": "issue/anthropic-06.md",
       "principles": [
         "authoring.evaluations-first"
       ],

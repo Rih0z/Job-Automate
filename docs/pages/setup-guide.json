@@ -65,7 +65,7 @@
         },
         {
           "type": "note",
-          "html": "<strong><code>anthropic-05</code>（公式資料の更新をどの審査でも同じに扱う）の進み具合</strong>　状態: 終えた　日付: 2026-12-25。済んだこと: 公式資料の取得日・期限・取れない時の判定を、レビューの入口、採点の記録、監査の検査で 1 つの判定に揃えた。<code>Windows</code> と <code>Linux</code> で同じ結果になることを確かめた。<code>macOS</code> では確かめていない。"
+          "html": "<strong><code>CR-228</code>（公式資料の更新をどの審査でも同じに扱う）の進み具合</strong>　状態: 終えた　日付: 2026-12-25。済んだこと: 公式資料の取得日・期限・取れない時の判定を、レビューの入口、採点の記録、監査の検査で 1 つの判定に揃えた。<code>Windows</code> と <code>Linux</code> で同じ結果になることを確かめた。<code>macOS</code> では確かめていない。"
         },
         {
           "type": "note",

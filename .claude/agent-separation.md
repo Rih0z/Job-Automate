@@ -47,7 +47,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 | コード・script（skill と `_shared/scripts/` の中も。重い変更には当てない） | `/code-review`。commit の前に、作業ツリーの差分へ（commit した後に見る時は `origin/main...HEAD`、push した後は `<課題の最初の commit>^..HEAD`） |
 | 決まりの文と設定（CLAUDE.md・AGENTS.md・REVIEW.md・`issue/criteria/`・`.claude/` の md と JSON・`_shared/` の scripts 以外）と、hook の登録・止める条件 | harness-compliance-audit の該当手順。commit の前 |
 | `compliance-status.json`・`knowhow.json` だけの変更（上の行は当てない） | `readonly-reviewer` が、課題に残した原文の要望と照らす。commit の前 |
-| そのほかの文書（docs/pages・workflows・README・`issue/` の票など） | `readonly-reviewer` が、事実・リンク・意味の誤りを見る。commit の前 |
+| そのほかの文書（docs/pages・workflows・README など） | `readonly-reviewer` が、事実・リンク・意味の誤りを見る。commit の前 |
 
 - 同じ物を見る審査は、1 人の審査役に一度に頼む。依頼文は観点ごとに組み、観点ごとに JSON と合否を返させる。当たるのは次の 2 組だけ: 同じ計画書の harness-plan と design、1 つの commit の harness-compliance-audit の対象（JSON は file ごと）。1 つでも FAIL なら次へ進まず、直した後は両方の観点（監査は変えた file の全部）を見直させる。指摘が薄いと思ったら分けて頼んでよく、その時も 1 つでも FAIL なら FAIL。
 - 1 つの課題の skill の変更は 1 つの commit にまとめ、採点を 1 回にする。それまで作業ツリーに置き、Stop の hook が止めたら「CR-xx の途中。残り: …」と書いて続ける。session を終える時は、そこまでを採点して commit する。
@@ -56,7 +56,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 
 **軽いの条件**
 - 説明文の直し: 誤字・言い換え・リンクの直しで、次の全部に合う。対象は skill の外の `.md` と `docs/pages/*.json` の本文（作り直した HTML も）。増減の合計が 5 行以内で、行が増えない。見出し・frontmatter・コード・番号の手順・JSON のキーに触れない。`readonly-reviewer` が差分だけを見て、手順・条件・承認の意味が変わらないと確かめ、commit の文に `light-check: <agent_id> 意味は変わらない` と残す。
-- 記録: 次の欄だけ（作り直した HTML も）。`compliance-status.json` の課題の追加と note・status・plan_rank・requests・related、`docs/pages/roadmap.json`、`docs/pages/decisions.json`（KH-0035）、`issue/` の票の順位の行、`docs/pages/*.json` の「進み具合」の欄。
+- 記録: 次の欄だけ（作り直した HTML も）。`compliance-status.json` の課題の追加と note・status・plan_rank・requests・related、`docs/pages/roadmap.json`、`docs/pages/decisions.json`（KH-0035）、`docs/pages/*.json` の「進み具合」の欄。
 
 ### 使う物の表
 

@@ -421,7 +421,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "blind-eval-harness と、改善の前後を行動で比べる評価（issue/anthropic-06）で使う。blind-eval-harness の results.md は sample ごとに 1 回の判定で、繰り返しの欄が無い。test-run-gating.measure-flake-rate-with-repeated-runs は試験の揺れの測定で、こちらはエージェントの仕事の合格の割合。"
+      "adaptation": "blind-eval-harness と、改善の前後を行動で比べる評価（CR-229）で使う。blind-eval-harness の results.md は sample ごとに 1 回の判定で、繰り返しの欄が無い。test-run-gating.measure-flake-rate-with-repeated-runs は試験の揺れの測定で、こちらはエージェントの仕事の合格の割合。"
     },
     {
       "id": "ai-agent-operation.report-cost-with-accuracy",
@@ -499,7 +499,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "改善の前後の比較（issue/anthropic-06）、debate-proposal の裁定、審査の道具の比較で、2 つの成果物を 1 つの審査役に並べて見せる時に使う。1 つずつ基準に照らす採点（review-skill・review-gate）には当てない。"
+      "adaptation": "改善の前後の比較（CR-229）、debate-proposal の裁定、審査の道具の比較で、2 つの成果物を 1 つの審査役に並べて見せる時に使う。1 つずつ基準に照らす採点（review-skill・review-gate）には当てない。"
     },
     {
       "id": "ai-agent-operation.regression-cases-from-failures",

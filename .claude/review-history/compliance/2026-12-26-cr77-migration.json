@@ -1,0 +1,991 @@
+{
+ "schema": "compliance-review/cr77-migration-v1",
+ "date": "2026-12-26",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-77",
+ "purpose": "issue/ の票 9 件を台帳の CR へ移した時に、完了条件・観点の JSON の条件・利用者の原文に、落ちた物と弱くなった物が無いことを 1 件ずつ照らす",
+ "reviewer": "readonly-reviewer（別エージェント。作成者は判定していない）",
+ "numbers": {
+  "note": "答えの中の CR の番号は、審査した写しの物。台帳の番号は actual",
+  "map": {
+   "anthropic-01": {
+    "reviewed": "CR-219",
+    "actual": "CR-224"
+   },
+   "anthropic-02": {
+    "reviewed": "CR-220",
+    "actual": "CR-225"
+   },
+   "anthropic-03": {
+    "reviewed": "CR-221",
+    "actual": "CR-226"
+   },
+   "anthropic-04": {
+    "reviewed": "CR-222",
+    "actual": "CR-227"
+   },
+   "anthropic-05": {
+    "reviewed": "CR-223",
+    "actual": "CR-228"
+   },
+   "anthropic-06": {
+    "reviewed": "CR-224",
+    "actual": "CR-229"
+   },
+   "anthropic-07": {
+    "reviewed": "CR-225",
+    "actual": "CR-230"
+   },
+   "anthropic-08": {
+    "reviewed": "CR-226",
+    "actual": "CR-231"
+   },
+   "anthropic-09": {
+    "reviewed": "CR-227",
+    "actual": "CR-232"
+   }
+  }
+ },
+ "after_review": "台帳へ移した commit の前に、最後に審査した写しとの違いを、番号・日付・順位を除いて比べ、違いが main の側で変わった文だけであることを確かめた",
+ "answers_note": "answers は審査役の答えの原文。直したのは、手元の絶対パスを repo からの相対パスにした所だけ。.tmp/ の下のファイルは追跡していない",
+ "answers": {
+  "台帳（票ごとの照らし合わせ。4 回目で合格）": [
+   {
+    "at": "2026-12-25T14:09:43.648Z",
+    "reviewed_tree": "main の 804d4cf に移す変更を当てた写し",
+    "answer": {
+     "verdict": "FAIL",
+     "tickets": [
+      {
+       "ticket": "anthropic-01",
+       "cr": "CR-219",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "FAIL",
+       "conditions_checked": [
+        "既存 ID を維持し 1 原則 1 JSON、URL・節・要約・適用先・要件か推奨か・取得日 → 1",
+        "索引で対象種別と ID から解決、該当項目のパスのみ渡す、結果に原則 ID・出典・根拠位置 → 2",
+        "単一 JSON は生成物で互換、正本は 1 か所 → 3",
+        "ID の重複・参照切れ、変更した原則が関連レビューに届く検査 → 3",
+        "JSON: 新旧の ID 集合の一致・必須出典の欠落・代表スキルとルールの試験レビュー → 3",
+        "coverage_rule: 全 skill の棚卸し・検証結果・適用外理由 → 4（skill 単位の『適用原則』が無い）",
+        "evidence 4 種・独立レビュー・再レビュー → 5"
+       ]
+      },
+      {
+       "ticket": "anthropic-02",
+       "cr": "CR-220",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "公式推奨は項目 JSON、閾値と上書きは共通の採点設定 JSON、原則 ID で対応、用途別の厳しさ → 1",
+        "機械検査と採点表が同じ値か明記した上書きを読む → 2",
+        "499・500・501 行と日本語のサンプルを全経路で比較、差は宣言済みの設定と一致 → 3",
+        "README の移行（新旧比較・記録が読める・戻せる単位） → 4",
+        "coverage_rule → 5（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 6"
+       ]
+      },
+      {
+       "ticket": "anthropic-03",
+       "cr": "CR-221",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "原則 ID と判定に効く内容のハッシュを記録 → 1",
+        "参照原則が変わった記録だけ再レビュー、取得日のみ・無関係な変更では不変 → 2",
+        "旧形式は履歴として読める、レビュー中の基準変更の検出 → 3",
+        "旧形式の移行の検証・README の移行 → 3 と 4",
+        "coverage_rule → 5（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 6"
+       ]
+      },
+      {
+       "ticket": "anthropic-04",
+       "cr": "CR-222",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "常時読込・パス付き・ワークフローのルールを対象一覧に明示 → 1",
+        "対象ごとに適用原則を分類して独立レビューへ、記録を再利用できる → 2",
+        "3 種類と paths の内外をサンプルで判定し追跡できる → 3",
+        "README の移行 → 4",
+        "README の旧ゲートが拾えないルールは対象一覧と独立レビューで補う → 1",
+        "coverage_rule → 5（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 6"
+       ]
+      },
+      {
+       "ticket": "anthropic-05",
+       "cr": "CR-223",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全経路が共通ローダーでソース・鮮度・再取得条件を解決 → 1",
+        "取得不能時に対象と古さを記録、失敗したソースの確認日は進まない → 2",
+        "Windows・Linux で期限内・超過・無効日付・取得不能が一致（macOS は利用者の返事で除外と明記） → 3",
+        "JSON: 実行できない環境は未検証として残る → 5",
+        "coverage_rule → 4（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 5"
+       ]
+      },
+      {
+       "ticket": "anthropic-06",
+       "cr": "CR-224",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "通常起動・類似依頼での非起動・失敗回復、ルールは対象パス内外 → 1",
+        "JSON: 対象ごとに代表 3 ケース以上 → 1（skill だけに掛かる）",
+        "同じ入力で基準版と変更版を比較、モデル・対象版・期待・実測を再現できる形で保存 → 2",
+        "JSON: 差分と既存機能の回帰有無を独立レビュアーが照合 → 3",
+        "coverage_rule → 4（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 5"
+       ]
+      },
+      {
+       "ticket": "anthropic-07",
+       "cr": "CR-225",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "段落ごとの適用機会、全作業の指示だけ CLAUDE.md、用途別は skill、固有はパス付きルール → 1",
+        "典型作業で手順に辿れ、無関係な作業で読込が増えない（JSON の短縮前後の維持を含む） → 2",
+        "台帳の principles 6 行の始末と cr が指す行 0 → 3（6 行の ID は全部一致）",
+        "coverage_rule → 4（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 5"
+       ]
+      },
+      {
+       "ticket": "anthropic-08",
+       "cr": "CR-226",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "対象と使用基準のハッシュ・判定・根拠を呼び出し元が対象ごとに保存 → 1",
+        "対象と基準が一致した完了済み結果だけ再利用 → 2",
+        "JSON: 途中停止・破損記録・対象変更・基準変更で必要な対象だけ再実行 → 2",
+        "README の移行 → 3",
+        "coverage_rule → 4（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 5"
+       ]
+      },
+      {
+       "ticket": "anthropic-09",
+       "cr": "CR-227",
+       "A1": "FAIL",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "逆引きを作り、利用先・整合検査・再レビュー対象を一度に出す → 1",
+        "再レビュー対象に skill の記録・principles の行・open と backlog の課題を含む → 1",
+        "件数の手動同期を減らす（CR-46 の例） → 2",
+        "見直しの候補を数え直し、全件に『そのまま』か『直した』と理由 → 3",
+        "別セッションがクリーンなチェックアウトで入口から再現 → 4",
+        "README の移行 → 5",
+        "coverage_rule → 6（skill 単位の『適用原則』が無い）",
+        "evidence・独立レビュー・再レビュー → 7"
+       ]
+      }
+     ],
+     "A6": "PASS",
+     "A7": "PASS",
+     "findings": [
+      {
+       "criterion": "A1",
+       "severity": "high",
+       "ticket": "anthropic-01〜09（9 件共通）",
+       "file": ".tmp/work/CR-77/stageB2/.claude/skills/_shared/compliance-status.json",
+       "line": 6382,
+       "quote": "全 skill を棚卸しし、当てた変更と検証の結果、または当てない理由を skill ごとに記録している。",
+       "comment": "票ごとの JSON の coverage_rule は『適用原則と検証結果、または適用外理由をスキル単位で記録する。影響を受ける既存スキルにも反映する。』で、skill ごとに記録する物に『適用原則』が入っている。acceptance では『当てた変更』に置き換わり、skill 単位で適用原則を記録する条件が落ちた。審査の記録の条件に『当てた公式原則の ID』はあるが、棚卸しの skill 単位の記録までは求めていない。同じ文が 6382・6413・6442・6470・6498・6534・6565・6593・6622 行にある。『影響を受ける既存スキルにも反映する』も、記録の条件から読み取れるだけで明示されていない。",
+       "suggestion": "『全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。』のように直し、9 件とも同じ文にする。"
+      },
+      {
+       "criterion": "A1",
+       "severity": "medium",
+       "ticket": "anthropic-06",
+       "file": ".tmp/work/CR-77/stageB2/.claude/skills/_shared/compliance-status.json",
+       "line": 6531,
+       "quote": "優先する skill ごとに、ふつうの起動・似た依頼で起動しない・代表の失敗から戻る、を含む 3 つ以上のケースの評価があり、決まりには対象のパスの内と外のケースがある",
+       "comment": "anthropic-06.json の acceptance は『対象ごとに代表3ケース以上で期待値と実測を保存し』で、同じ票の優先対象にはルール（パス内外）も入る。移した文では 3 ケース以上が skill だけに掛かり、決まり（ルール）は内と外の 2 ケースで足りると読める。",
+       "suggestion": "『対象（skill と決まり）ごとに代表の 3 ケース以上があり、skill は…を、決まりは対象のパスの内と外を含む』とする。"
+      },
+      {
+       "criterion": "A5",
+       "severity": "medium",
+       "ticket": "anthropic-01",
+       "file": ".tmp/work/CR-77/stageB2/.claude/skills/_shared/compliance-status.json",
+       "line": 6398,
+       "quote": "失効した記録 58 件のその後は旧 03 の課題の進捗にある",
+       "comment": "『旧 03』は番号だけの略で、認められた『旧 issue/anthropic-0N』の形でもない。同じ note の冒頭に旧 issue/anthropic-01.md とあるので推測はできるため high にはしなかったが、台帳だけではどの課題か決まらない。",
+       "suggestion": "『CR-221（公式原則の変更を既存のレビュー記録に反映する）の note の進捗にある』と書く。"
+      },
+      {
+       "criterion": "A2",
+       "severity": "low",
+       "ticket": "anthropic-02",
+       "file": ".tmp/work/CR-77/stageB2/.claude/skills/_shared/compliance-status.json",
+       "line": 6427,
+       "quote": "前提は今も成り立つ: 採点の表（skill-quality.json の S3）は 5,000 語、一括監査の基準と機械の検査（S07）は 500 行未満で",
+       "comment": "finding は票のまま『skills-audit/references/criteria.md は500行以下』『500行ちょうどで結果が分かれる』と書くが、移した後の木の criteria.md の 8 行目は『500行未満』で、500 行ちょうどの食い違いはもう無い。note の具体的な値は木と合っているが、『前提は今も成り立つ』の一言は finding のこの部分に当てはまらない。",
+       "suggestion": "『値が別々のファイルに直接書かれている問題は残る。500 行ちょうどの食い違いは解消済み（一括監査も 500 行未満）』と書き分ける。"
+      },
+      {
+       "criterion": "A7",
+       "severity": "low",
+       "ticket": "anthropic-01、anthropic-05",
+       "file": ".tmp/work/CR-77/stageB-review/before/README.md",
+       "line": 36,
+       "quote": "移行は新旧の判定比較を行い、既存の記録を読める状態で切り替える。失敗時には旧読み取り経路に戻せる単位に分ける。",
+       "comment": "移行の条件は CR-220・221・222・226・227 にある。カタログの移行だった CR-219 と、共通ローダーに揃えた CR-223 には無い。どちらも done で、CR-219 は新旧の ID 集合の一致と生成物での互換が acceptance の 3 番目にあるので、作業は誤らない。CR-224（評価の用意）と CR-225（指示の置き場の見直し）は、記録の読み方を変える課題ではないので当たらないと判断した。",
+       "suggestion": "そろえるなら CR-219 と CR-223 にも足す。足さないなら、終わった課題なので載せないと note に書く。"
+      },
+      {
+       "criterion": "A7",
+       "severity": "low",
+       "ticket": "anthropic-01〜09（9 件共通）",
+       "file": ".tmp/work/CR-77/stageB-review/before/README.md",
+       "line": 43,
+       "quote": "未実行・判定不能は保留として記録する。",
+       "comment": "acceptance の最後の項目は『実行できなかった物は保留として残っている』で、『判定不能』の語が無い。審査の PASS が別に必要なので、実害は小さい。",
+       "suggestion": "『実行できなかった物と判定できなかった物は保留として残っている』とする。"
+      },
+      {
+       "criterion": "A6",
+       "severity": "low",
+       "ticket": "",
+       "file": ".tmp/work/CR-77/stageB2/.claude/skills/_shared/compliance-status.json",
+       "line": 5208,
+       "quote": "2026-12-25 段 2b の残り（…）は、CR-77 でこれらの file を消したので無くなった。issue/ の票は台帳の CR-219〜CR-227 に移したので、合格の条件の『issue/ の票』はこれらの CR と読む。",
+       "comment": "CR-186 の note の追記は、基準の『1 文』ではなく 2 文。1 文目は残りの作業が無くなったという記述で、単なる名前の読み替えではない。ただし、対象の JSON が移した後の木に無いことは確かめられ、内容は事実と合う。CR-186 の note への追記という許された範囲の中なので PASS とした。これ以外の差分は、許された 5 種類だけだった。",
+       "suggestion": "直さなくてよい。基準の側の数え方を『1 か所の追記』にすると合う。"
+      },
+      {
+       "criterion": "optional（基準の外）",
+       "severity": "low",
+       "ticket": "",
+       "file": ".tmp/work/CR-77/stageB2/.claude/skills/_shared/compliance-status.json",
+       "line": 5208,
+       "quote": "issue/anthropic-07.md",
+       "comment": "終わった CR（CR-100・CR-146・CR-150・CR-192・CR-212）などの finding・acceptance・note に、消した票の名前 issue/anthropic-0N が残っている。CR-192 の acceptance の 1 番目は『issue/anthropic-07.md を cr が指し』だが、principles の 6 行の cr は CR-225 になった。対応は issue/README.md と CR-186 の note に『anthropic-01〜09 は CR-219〜CR-227』とあるので、たどれる。行番号は対応の書かれた CR-186 の note を指す。",
+       "suggestion": "直さなくてよい。気になる時は CR-192 の note に読み替えを 1 文足す。"
+      }
+     ],
+     "not_checked": [
+      "CR-219 と CR-223 の note の『GitHub の点検が（毎回）通している』は、点検の実行記録を見ていない。commit 352399f が項目別カタログの索引を足したことと、0522d5d・54d4c34 が main と origin/main にあることは確かめた",
+      "CR-224 の note の『比較の実測の記録は、まだ追跡されるファイルに無い』は、.claude/review-history/compliance のファイル名と一部の検索で見ただけで、全ファイルは読んでいない",
+      "CR-221 の note のうち『harness-compliance-audit と skills-audit には（原則の hash が）無い』は、両方の SKILL.md に hash の語が無いことだけを確かめた",
+      "note にある .tmp/work/anthropic-03/ のファイルは端末だけの物なので、在るかと動くかを確かめていない",
+      "台帳の差分は ledger.diff を通読せず、移す前と後の JSON を python で全項目比べて確かめた",
+      "公式ドキュメントの URL の中身は開いていない"
+     ]
+    }
+   },
+   {
+    "at": "2026-12-25T14:17:37.938Z",
+    "reviewed_tree": "main の bf4bc8a に移す変更を当てた写し",
+    "answer": {
+     "verdict": "PASS",
+     "tickets": [
+      {
+       "ticket": "anthropic-01",
+       "cr": "CR-219",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜3 は変更なし（前回の判定を引き継いだ）",
+        "coverage_rule の適用原則・検証結果・適用外理由を skill 単位で記録、影響を受ける skill に反映 → 4（直った）",
+        "evidence・独立レビュー・再レビュー・判定不能の保留 → 5（直った）",
+        "A5: note の『旧 03』が『CR-221 の note の進捗』になり、CR-221 の note に失効 58 件とその後の記述がある（直った）",
+        "A3・A4 は前回の判定を引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-02",
+       "cr": "CR-220",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜4 は変更なし（引き継いだ）",
+        "coverage_rule → 5（直った）",
+        "evidence と判定不能の保留 → 6（直った）",
+        "A2: note が、残る問題と、もう無い 500 行ちょうどの食い違いを書き分けた。stageB3 の skills-audit/references/criteria.md の 8 行目『500行未満』と合う（直った）",
+        "A3・A4 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-03",
+       "cr": "CR-221",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜4 は変更なし（引き継いだ）",
+        "coverage_rule → 5（直った）",
+        "evidence と判定不能の保留 → 6（直った）",
+        "A2〜A5 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-04",
+       "cr": "CR-222",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜4 は変更なし（引き継いだ）",
+        "coverage_rule → 5（直った）",
+        "evidence と判定不能の保留 → 6（直った）",
+        "A2: .claude/rules/ は stageB3 にも無い",
+        "A3〜A5 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-05",
+       "cr": "CR-223",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜3 は変更なし（引き継いだ）",
+        "coverage_rule → 4（直った）",
+        "evidence と判定不能の保留 → 5（直った）",
+        "A2〜A5 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-06",
+       "cr": "CR-224",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "対象ごとに代表 3 ケース以上が skill と決まりの両方に掛かり、skill は通常起動・非起動・失敗回復、決まりはパスの内外を含む → 1（直った）",
+        "2・3 は変更なし（引き継いだ）",
+        "coverage_rule → 4（直った）",
+        "evidence と判定不能の保留 → 5（直った）",
+        "A2〜A5 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-07",
+       "cr": "CR-225",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜3 は変更なし（引き継いだ）",
+        "coverage_rule → 4（直った）",
+        "evidence と判定不能の保留 → 5（直った）",
+        "A2: stageB3 の CLAUDE.md も 163 行で note と合う",
+        "A3〜A5 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-08",
+       "cr": "CR-226",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜3 は変更なし（引き継いだ）",
+        "coverage_rule → 4（直った）",
+        "evidence と判定不能の保留 → 5（直った）",
+        "A2〜A5 は引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-09",
+       "cr": "CR-227",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "1〜5 は変更なし（引き継いだ）",
+        "coverage_rule → 6（直った）",
+        "evidence と判定不能の保留 → 7（直った）",
+        "A2〜A5 は引き継いだ"
+       ]
+      }
+     ],
+     "A6": "PASS",
+     "A7": "PASS",
+     "findings": [
+      {
+       "criterion": "A7",
+       "severity": "low",
+       "ticket": "anthropic-01、anthropic-05",
+       "file": ".tmp/work/CR-77/stageB-review/before/README.md",
+       "line": 36,
+       "quote": "移行は新旧の判定比較を行い、既存の記録を読める状態で切り替える。失敗時には旧読み取り経路に戻せる単位に分ける。",
+       "comment": "前回の指摘の残り。CR-219 と CR-223 の acceptance に移行の条件が無い。どちらも終わった課題で、CR-219 は新旧の ID 集合の一致と生成物での互換が 3 番目にあるので、作業は誤らない。",
+       "suggestion": "直さなくてよい。"
+      },
+      {
+       "criterion": "optional（基準の外）",
+       "severity": "low",
+       "ticket": "anthropic-05",
+       "file": ".tmp/work/CR-77/stageB3/.claude/skills/_shared/compliance-status.json",
+       "line": 6498,
+       "quote": "当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。",
+       "comment": "移し方の誤りではない。元の coverage_rule にも『適用原則』があり、条件としては正しく戻った。ただし、終わった CR-223 の棚卸しの記録（.claude/review-history/compliance/2026-12-24-anthropic-05.json の inventory）は、見た範囲では skill・catalog・expiry・fetch・handling・reason の欄だけで、原則の ID の欄が無い。note の『完了条件は全部満たした』と照らすと、後で読む人が疑問に思いうる。この食い違いは、移す前の票と JSON の間に元からあった。",
+       "suggestion": "移行では直さなくてよい。気になる時は CR-223 の note に、棚卸しの記録に原則の ID の欄が無いことを 1 文書く。"
+      },
+      {
+       "criterion": "optional（基準の外）",
+       "severity": "low",
+       "ticket": "",
+       "file": ".tmp/work/CR-77/stageB3/.claude/skills/_shared/compliance-status.json",
+       "line": 5208,
+       "quote": "issue/ の票は台帳の CR-219〜CR-227 に移したので",
+       "comment": "前回の指摘の残り。終わった CR に旧名 issue/anthropic-0N が残るが、この対応の文（CR-186 の note）と issue/README.md からたどれる。",
+       "suggestion": "直さなくてよい。"
+      }
+     ],
+     "not_checked": [
+      "変わった欄の範囲は、stageB2 と stageB3 の台帳を python で全欄比べて確かめた。変わったのは CR-219〜CR-227 の acceptance と、CR-219・CR-220 の note だけで、申告と一致する。ledger-2.diff の増減の行は、移す前の台帳と stageB3 の台帳から作り直した差分と一致した（324 行）",
+      "stageB3 の木には、台帳のほかに stageB2 と違うファイルがある（スライドの skill、best_practices_catalog.py とその試験、criteria-basis.json、knowhow.json、doc-coverage.json、docs の changelog・design-philosophy・impl-docs-status など）。票の移行の基準の外なので、中身は審査していない",
+      "GitHub の点検の実行記録、CR-224 の note の『比較の実測の記録は、まだ追跡されるファイルに無い』の全件の確認、.tmp/work/anthropic-03/ のファイル、公式ドキュメントの URL の中身は、前回と同じく確かめていない",
+      "CR-221 の note の『harness-compliance-audit と skills-audit には無い』は、前回 SKILL.md の語の検索で見ただけで、今回は引き継いだ"
+     ]
+    }
+   },
+   {
+    "at": "2026-12-25T14:44:04.909Z",
+    "reviewed_tree": "main の 7944d58 に移す変更を当てた写し",
+    "answer": {
+     "verdict": "FAIL",
+     "tickets": [
+      {
+       "ticket": "anthropic-01",
+       "cr": "CR-219",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "stageB3 から変更なし。全欄を引き継いだ",
+        "A4: done・plan_rank null で、最新の票と一致"
+       ]
+      },
+      {
+       "ticket": "anthropic-02",
+       "cr": "CR-220",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "変わったのは plan_rank だけ（28→27）。票・順位表と一致。ほかは引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-03",
+       "cr": "CR-221",
+       "A1": "PASS",
+       "A2": "FAIL",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "acceptance は変更なし（A1 は引き継いだ）。以下は 2026-12-25-anthropic-03.json と照らした結果",
+        "acceptance 1（原則 ID と hash の記録、3 つの入口の適用か理由）→ 読める。review-skill は適用済み、harness-compliance-audit と skills-audit は適用外の理由つき",
+        "acceptance 2（使った対象だけ再審査、取得日・無関係な変更は不変）→ 読める。runs に true と false の実測がある",
+        "acceptance 3（旧形式が読める、審査中の基準変更の検出）→ 読める",
+        "acceptance 4（移す前と後の判定の比べ、記録が読めるまま、戻せる単位）→ 一部だけ。旧形式の記録が読めることは分かるが、移す前と後で同じ対象の判定を比べた記録と、1 つの commit で戻せることの記載が無い。票の側の不足",
+        "acceptance 5（全 skill の棚卸し）→ ほぼ読める。76 個に適用か適用外の理由がある。適用済みの review-skill の行に原則の ID は無い（採点が引く原則は 25 件とだけある）。票の側の不足",
+        "acceptance 6（別エージェントの審査と記録の項目）→ PASS の判定・commit・CI の実行番号・採点の記録のパスは読める。出典の URL、環境、命令ごとの終了コードは、この記録にまとまっていない。票の側の不足",
+        "A4: done・plan_rank null で、最新の票と一致",
+        "note の進捗は最新の票の文と一致。75b6dc0 は main にある"
+       ]
+      },
+      {
+       "ticket": "anthropic-04",
+       "cr": "CR-222",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "変わったのは plan_rank だけ（29→28）。票・順位表と一致。ほかは引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-05",
+       "cr": "CR-223",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "stageB3 から変更なし。全欄を引き継いだ",
+        "A4: done・plan_rank null で、最新の票と一致"
+       ]
+      },
+      {
+       "ticket": "anthropic-06",
+       "cr": "CR-224",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "変わったのは plan_rank だけ（30→29）。票・順位表と一致。ほかは引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-07",
+       "cr": "CR-225",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "stageB3 から変更なし。plan_rank 15 は票・順位表と一致。ほかは引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-08",
+       "cr": "CR-226",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "変わったのは plan_rank だけ（20→19）。票・順位表と一致",
+        "A2: note の『途中の結果の保存と再開が無い』は、skills-audit 1.4.3 の SKILL.md に『再開』『途中』の語が無いことと合う",
+        "ほかは引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-09",
+       "cr": "CR-227",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "plan_rank 70→69。票・順位表と一致",
+        "note の一覧の置き場の文は最新の票と一致。指す記録の handed_over は在り、principles の行 33 件と課題 5 件（CR-68・CR-72・CR-73・CR-76・CR-195）が note の数と番号に合う",
+        "ほかは引き継いだ"
+       ]
+      }
+     ],
+     "A6": "PASS",
+     "A7": "PASS",
+     "findings": [
+      {
+       "criterion": "A2",
+       "severity": "medium",
+       "ticket": "anthropic-03",
+       "file": ".tmp/work/CR-77/stageB5/.claude/skills/_shared/compliance-status.json",
+       "line": 6455,
+       "quote": "終えている: 75b6dc0 が main にあり、完了条件ごとの証拠、76 個の skill の棚卸し、ほかの監査の入口に入れない理由が .claude/review-history/compliance/2026-12-25-anthropic-03.json にある。",
+       "comment": "記録が証拠を示すのは、票の完了条件・JSON の acceptance・棚卸しに当たる 6 件。CR-221 の acceptance も 6 件だが、中身が違う。特に 4 番目（移す前と後で同じ対象の判定を比べた記録と、1 つの commit で戻せること）の証拠は記録に無い。元は README の共通の決まりで、票を閉じた時に確かめた跡が無いので、不足そのものは票の側にある。一方、移す時に新しく書いたこの文は、CR-221 だけを読むと、acceptance の全部に証拠があると受け取られる。ここは移し方の側で直せる。",
+       "suggestion": "『記録にある証拠は、旧票の完了条件と棚卸しの 6 件の分。acceptance の 4 番目のうち、移す前と後の判定の比べと、1 つの commit で戻せることは、記録に無い（旧票を閉じた時に確かめていない）』のように、証拠の範囲と無い物を note に書く。証拠が別にあるなら、そのパスを書く。"
+      },
+      {
+       "criterion": "A2",
+       "severity": "low",
+       "ticket": "anthropic-03",
+       "file": ".tmp/work/CR-77/stageB5/.claude/skills/_shared/compliance-status.json",
+       "line": 6442,
+       "quote": "当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。",
+       "comment": "票の側の不足で、移し方の誤りではない。記録の inventory は、適用済みの review-skill の行に原則の ID を書いていない。acceptance の 6 番目が求める出典の URL・環境・命令ごとの終了コードも、この記録にはまとまっていない。前回 CR-223 で挙げた食い違いと同じ種類。",
+       "suggestion": "移行では直さなくてよい。上の指摘の文を足す時に一緒に書くと、読む人が迷わない。"
+      },
+      {
+       "criterion": "A2",
+       "severity": "low",
+       "ticket": "anthropic-09",
+       "file": ".tmp/work/CR-77/stageB5/.claude/skills/_shared/compliance-status.json",
+       "line": 6640,
+       "quote": "ある（82fac97 の時点）",
+       "comment": "票の側の食い違い。note が一覧として指す記録の handed_over は counted_at が bf4bc8a で、note の 82fac97 と違う。件数と課題の番号は同じなので、作業は誤らない。note は票の文のとおりに移っている。",
+       "suggestion": "直さなくてよい。"
+      },
+      {
+       "criterion": "A7",
+       "severity": "low",
+       "ticket": "anthropic-01、anthropic-05",
+       "file": ".tmp/work/CR-77/stageB-review/before/README.md",
+       "line": 36,
+       "quote": "移行は新旧の判定比較を行い、既存の記録を読める状態で切り替える。",
+       "comment": "前回の指摘の残り。終わった CR-219 と CR-223 の acceptance に移行の条件が無い。",
+       "suggestion": "直さなくてよい。"
+      }
+     ],
+     "not_checked": [
+      "見てほしい所の 3（順位）の結果: 順位表の 101 行は、全部が台帳の plan_rank と一致した。開いている 6 件（CR-220=27、CR-222=28、CR-224=29、CR-225=15、CR-226=19、CR-227=69）は最新の票とも一致し、CR-219・CR-221・CR-223 は表に無く null",
+      "見てほしい所の 4（docs）の結果: roadmap.json の『CR-219・CR-221・CR-223 は完了済み』の文は台帳の status と合う。CR-226 のタブは在り、状態は進行中・日付 2026-12-25 で、順位表と design-philosophy.json の欄に合う。design-philosophy.json の CR-221 と CR-226 の欄は、main の 7944d58 と比べて名前とリンクのほかに違いが無い。CR-226 のリンク先 tab-x-issue-cr-226 は docs/roadmap.html に在る。CR-221 の欄は終えた課題でリンクが無く、タブも無い",
+      "A6 は、台帳を main の 7944d58 と全欄比べて確かめた。違いは、9 件の追加、principles の 6 行の cr と note、related の読み替え、CR-72・CR-73 の票の名前、CR-186 の note、audit_log だけ。stageB3 との差にある CR-106・CR-203・CR-217 の note と、ほかの CR の plan_rank は、7944d58 と同じ値で、移行の変更ではない。stageB-review/before/compliance-status.json は古い版のままで、7944d58 とは一致しない",
+      "hook に止められた操作が 1 つある。最後の確かめに打った Bash の命令（7944d58 の roadmap.json の票 05 の行、stageB5 の行番号、採点の記録のファイルの有無、記録の中の『新旧』『1 つの commit』『戻せ』の語、台帳の『移す前と後で』の行を見る読み取りだけの命令）を、文書の検査の hook が『[doc-hygiene] この repo の commit は、Bash のツールで git commit -m … を単独で打つ形だけを検査して通します（引用符の外に許さない文字がある）』という理由で止めた。検索の語に commit があったためとみられる。打ち直しはしていない。このため、語の検索による裏付けは取れていない。acceptance の 4 番目の証拠が無いという判断は、その前に記録の acceptance・search・outside_skills・reviews の節を全文読んだ結果による。inventory の 76 行は、途中までと、適用済みの行・skills-audit の行だけを読んだ",
+      "diff-3.diff は通読せず、stageB3・stageB5・7944d58 のファイルを直接比べた。docs/pages の roadmap.json・guide.json・changelog.json の、頼まれた所の外の文の書き換えは、差があることを見ただけで審査していない",
+      "記録にある CI の実行 51794226915 の成否と、.tmp/work/anthropic-03/ の script は確かめていない"
+     ]
+    }
+   },
+   {
+    "at": "2026-12-25T14:45:18.380Z",
+    "reviewed_tree": "main の 7944d58 に移す変更を当てた写し",
+    "answer": {
+     "verdict": "PASS",
+     "tickets": [
+      {
+       "ticket": "anthropic-01",
+       "cr": "CR-219",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-02",
+       "cr": "CR-220",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-03",
+       "cr": "CR-221",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "『旧い票の完了条件ごとの証拠、76 個の棚卸し、入れない理由は記録にある』→ 合う。記録の conditions は 6 件、inventory は 76 件で、適用外の理由がある",
+        "『移す前と後の判定の比べと、1 つの commit で戻せることは記録に無い』→ 合う。前に記録の acceptance・search・outside_skills・reviews を全文読み、今回は『新旧』『移す前』『戻せ』の語が無いことも確かめた。acceptance の 4 番目にあたる",
+        "『棚卸しの review-skill の行に原則の ID が無い』→ 合う。acceptance の 5 番目にあたる",
+        "『出典の URL・環境・命令ごとの終了コードが無い』→ 合う。『http』『環境』『終了コード』の語が記録に無い。acceptance の 6 番目にあたる",
+        "4 番目の条件の出どころが票でなく issue/README.md の共通の決まりという説明 → 移す前の README.md の 36 行目と合う",
+        "status done・plan_rank null は変わらず。acceptance は変更なし。note の続き（進捗の文）は見た範囲で前回と同じ。前回の medium は直った"
+       ]
+      },
+      {
+       "ticket": "anthropic-04",
+       "cr": "CR-222",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-05",
+       "cr": "CR-223",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-06",
+       "cr": "CR-224",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-07",
+       "cr": "CR-225",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-08",
+       "cr": "CR-226",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      },
+      {
+       "ticket": "anthropic-09",
+       "cr": "CR-227",
+       "A1": "PASS",
+       "A2": "PASS",
+       "A3": "PASS",
+       "A4": "PASS",
+       "A5": "PASS",
+       "conditions_checked": [
+        "全欄を前回から引き継いだ"
+       ]
+      }
+     ],
+     "A6": "PASS",
+     "A7": "PASS",
+     "findings": [
+      {
+       "criterion": "A5",
+       "severity": "low",
+       "ticket": "anthropic-03",
+       "file": ".tmp/work/CR-77/stageB5/.claude/skills/_shared/compliance-status.json",
+       "line": 6455,
+       "quote": "票でなく issue/README.md の共通の決まりから移した条件",
+       "comment": "直した文で新しく入った参照。移した後の issue/README.md は在るが、書き直されていて、この共通の決まりはもう載っていない。今のファイルを開いても見つからない。条件の中身は acceptance の 4 番目にあるので、作業は誤らない。",
+       "suggestion": "『前の issue/README.md（git の履歴から読む）の共通の決まり』とすると、たどれる。直さなくても合否は変わらない。"
+      },
+      {
+       "criterion": "A2",
+       "severity": "low",
+       "ticket": "anthropic-09",
+       "file": ".tmp/work/CR-77/stageB5/.claude/skills/_shared/compliance-status.json",
+       "line": 6640,
+       "quote": "ある（82fac97 の時点）",
+       "comment": "前回の指摘の残り（票の側の食い違い）。指す記録の counted_at は bf4bc8a。件数と番号は同じ。",
+       "suggestion": "直さなくてよい。"
+      },
+      {
+       "criterion": "A7",
+       "severity": "low",
+       "ticket": "anthropic-01、anthropic-05",
+       "file": ".tmp/work/CR-77/stageB-review/before/README.md",
+       "line": 36,
+       "quote": "移行は新旧の判定比較を行い、既存の記録を読める状態で切り替える。",
+       "comment": "前回の指摘の残り。終わった CR-219 と CR-223 の acceptance に移行の条件が無い。",
+       "suggestion": "直さなくてよい。"
+      }
+     ],
+     "not_checked": [
+      "直す前の stageB5 の台帳は上書きされて残っていないので、『変えたのは CR-221 の note の 1 文だけ』は直接は比べていない。stageB3 と比べ、plan_rank のほかに違う課題と欄が、前回と同じ CR-106・CR-203・CR-217・CR-227 の note と CR-221 の status・note だけであることは確かめた。principles と audit_log は今回は比べず、前回の判定を引き継いだ",
+      "記録に無いとされた証拠が、ほかの場所（commit の差分や .claude/review-history/skill-review/ の採点の記録など）にあるかは探していない。note の文は『この記録に無い』と範囲を限っているので、判定には影響しない",
+      "記録にある CI の実行 51794226915 の成否と、.tmp/work/anthropic-03/ の script は、前回と同じく確かめていない",
+      "今回は hook や権限に止められた操作は無い"
+     ]
+    }
+   }
+  ],
+  "説明の文書（2 回目で合格）": [
+   {
+    "at": "2026-12-25T14:27:38.971Z",
+    "reviewed_tree": "main の bf4bc8a に移す変更を当てた写し",
+    "answer": {
+     "verdict": "FAIL",
+     "C1": "PASS",
+     "C2": "PASS",
+     "C3": "PASS",
+     "C4": "FAIL",
+     "C5": "PASS",
+     "rule_destinations": [
+      {
+       "rule": "課題の順番の正本は長期計画の順位表",
+       "where": "CLAUDE.md:70、docs/pages/roadmap.json:165"
+      },
+      {
+       "rule": "課題の状態と進み具合を見る所",
+       "where": "docs/pages/roadmap.json:165（状態の列）、docs/pages/roadmap.json:1631（進み具合の欄）"
+      },
+      {
+       "rule": "照合は Claude Code の挙動が対象、Codex は共通ルールの読込経路",
+       "where": "AGENTS.md:8"
+      },
+      {
+       "rule": "全 skill を棚卸しし、基盤のコードだけで完了にしない",
+       "where": ".claude/skills/_shared/compliance-status.json:6413（CR-220 の acceptance。CR-219・221〜224・226・227 にも同じ文、CR-225 は 6565）"
+      },
+      {
+       "rule": "票どうしの依存に従う",
+       "where": "docs/pages/roadmap.json:92 と順位表の「先にやる課題」の列、各 CR の note の「先行課題は」"
+      },
+      {
+       "rule": "機械的な検証を先に作り、既存の工程別ゲートを使う",
+       "where": "CLAUDE.md:56"
+      },
+      {
+       "rule": "移行は新旧の判定を比べ、旧記録を読め、戻せる単位に分ける",
+       "where": ".claude/skills/_shared/compliance-status.json:6412（CR-221・222・226・227 にも同じ文）"
+      },
+      {
+       "rule": "公式原則の正本は anthropic-principles/、旧カタログは生成物",
+       "where": ".claude/skills/harness-compliance-audit/SKILL.md:20"
+      },
+      {
+       "rule": "観点 JSON から原則 ID を参照する",
+       "where": "AGENTS.md:7"
+      },
+      {
+       "rule": "差分と基準だけを独立の審査へ渡し、実装意図・会話履歴は渡さない",
+       "where": ".claude/agent-separation.md:17"
+      },
+      {
+       "rule": "検証の命令・終了コード・環境・版・原則 ID・根拠の位置を記録し、判定を版に結び付け、未実行と判定不能は保留に残す",
+       "where": ".claude/skills/_shared/compliance-status.json:6383（CR-219 の acceptance。ほかの CR にも同じ文）、AGENTS.md:7"
+      },
+      {
+       "rule": "skill の変更は review-skill の記録、公式準拠は harness-compliance-audit",
+       "where": "AGENTS.md:13、AGENTS.md:5"
+      },
+      {
+       "rule": "旧ゲートが拾えない決まりは対象の一覧と独立の審査で補う",
+       "where": "台帳の CR-222 の acceptance の 1 つ目（.claude/skills/_shared/compliance-status.json:6458 から始まる項目）、AGENTS.md:12"
+      },
+      {
+       "rule": "中断時に状態・変更ファイル・次の一手などを残す",
+       "where": "CLAUDE.md:154、CLAUDE.md:60"
+      },
+      {
+       "rule": "一括監査の途中結果は対象と基準の hash 付きで保存",
+       "where": ".claude/skills/_shared/compliance-status.json:6590 付近（CR-226 の acceptance の 1 つ目）"
+      },
+      {
+       "rule": "公式ガイドの節への案内",
+       "where": "各 CR の note の「公式の節」"
+      },
+      {
+       "rule": "検査の入口 run_checks.py と gh run list",
+       "where": "CLAUDE.md:161、docs/pages/guide.json:454"
+      },
+      {
+       "rule": "手元の代表の検査 3 つ",
+       "where": "AGENTS.md:7、AGENTS.md:14、.claude/skills/harness-compliance-audit/SKILL.md:30"
+      }
+     ],
+     "findings": [
+      {
+       "criterion": "C4",
+       "severity": "medium",
+       "file": "docs/pages/guide.json",
+       "line": 317,
+       "quote": "済んだこと: 票を台帳に移して 1 か所にする、と決めた（設計は審査に合格）。残り: 票の名前を使う文を直し、9 件の票を移し、道具から票の扱いを外す。",
+       "comment": "CR-77 の進み具合の欄が移す前のまま。この変更で名前の直しと 9 件の移動は済むので、まだ在る票をこれから移すように読める。同じページの 582 行の「issue/ の票を台帳へ移した」、roadmap.json:44、issue/README.md とも食い違う。",
+       "suggestion": "「済んだこと: 9 件の票を台帳の CR-219〜CR-227 に移し、票の名前を使う文を直した。残り: 道具から票の扱いを外す。」のように直し、guide.html を作り直す。「順位のどちらを先に見るかも決める」も、台帳の CR-77 の note が「残り (2)(3) は要らない」と決めた記述に合わせて消すか確かめる。"
+      },
+      {
+       "criterion": "C5",
+       "severity": "low",
+       "file": "docs/pages/roadmap.json",
+       "line": 36,
+       "quote": "各課題にはこの計画のパス（docs/pages/roadmap.json）と順位を、台帳の各 CR の plan と plan_rank の欄に写す。",
+       "comment": "2 文をつないだため「各課題には」を受ける述語が無く、「欄に写す」と行き先が二重になっている。意味は取れる。",
+       "suggestion": "「この計画のパス（docs/pages/roadmap.json）と各課題の順位を、台帳の各 CR の plan と plan_rank の欄に写す。」"
+      },
+      {
+       "criterion": "C1",
+       "severity": "low",
+       "file": "docs/site.json",
+       "line": 99,
+       "quote": "\"reviewed\": \"2026-12-04\"",
+       "comment": "issue/README.md は全文を書き直したが、この項目の確認日は前の内容の時のまま。",
+       "suggestion": "新しい内容を確かめた日に直す。"
+      }
+     ],
+     "not_checked": [
+      "build_portal.py verify と file_issue.py check は回していない（呼び出し元の誤り 0 件の結果による）。順位・優先度・タブの一致は自分の読み取りの照合で確かめた",
+      "HTML は roadmap・design-philosophy・setup-guide・guide・decisions・index のリンク先とページ内の行き先、旧い票の名前が残っていないことを機械で見て、本文の抜き取りは roadmap.html の 1 か所だけ",
+      "票と CR の対応は題名・完了の状態・順位で 1 件ずつ照らした（01→CR-219 から 09→CR-227 まで全部合う）。完了条件や原文が台帳へ漏れなく移ったかの逐語の照合はしていない（今回の対象の外）",
+      "対象 7 file の外（knowhow.json、道具 file_issue.py に残る票の扱いなど）は合否に入れていない",
+      "外部の URL の生存は確かめていない"
+     ]
+    }
+   },
+   {
+    "at": "2026-12-25T14:32:15.264Z",
+    "reviewed_tree": "main の 75b6dc0 に移す変更を当てた写し",
+    "answer": {
+     "verdict": "PASS",
+     "C1": "PASS",
+     "C2": "PASS",
+     "C3": "PASS",
+     "C4": "PASS",
+     "C5": "PASS",
+     "rule_destinations": [],
+     "findings": [],
+     "not_checked": [
+      "前回から変わっていない所の C1〜C5 は、前回の判定を引き継いだ（stageB3 と stageB4 の対象 7 file を diff し、違いは申告の 3 か所の guide.json:317・roadmap.json:36・site.json:99 だけと確かめた）",
+      "前回の指摘 3 件はどれも直っている。guide.json:317 の残りの作業は、道具 file_issue.py に票の扱いがまだ残っている実際と合う。「順位のどちらを先に見るか」を消したことは、台帳の CR-77 の note の「上の残り (2)(3) は要らない（file_issue.py add が計画と順位を書き、順番は順位表が正本…）」と合う",
+      "stageB4 で確かめ直した物: 順位表 102 行の順位と台帳の plan_rank の一致、6 つの HTML のリンク先とページ内の行き先（切れ 0 件）、直した guide.json:317 の文が docs/guide.html に入っていること",
+      "build_portal.py verify と file_issue.py check は回していない",
+      "対象 7 file の外（新しい main に合わせて入ったほかの課題の変更など）は見ていない",
+      "外部の URL の生存は確かめていない"
+     ]
+    }
+   }
+  ]
+ }
+}

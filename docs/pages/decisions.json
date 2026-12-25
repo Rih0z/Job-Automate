@@ -474,7 +474,7 @@
         },
         {
           "type": "p",
-          "html": "出来ばえを、正解を伏せた別のエージェントに採点させる手順書（<code>blind-eval-harness</code>）。呼び出す物は無いが、効き目を測る課題（<code>anthropic-06</code>）が対象に挙げている（<code>CR-125</code> 使われない手順書の始末）。"
+          "html": "出来ばえを、正解を伏せた別のエージェントに採点させる手順書（<code>blind-eval-harness</code>）。呼び出す物は無いが、効き目を測る課題（<code>CR-229</code>）が対象に挙げている（<code>CR-125</code> 使われない手順書の始末）。"
         },
         {
           "type": "ul",

@@ -13,7 +13,7 @@
     {"glob": "AGENTS.md", "audience": "ai", "formats": [".md", ".json"], "reason": "Codex などが読むエージェントの指示"},
     {"glob": ".claude/**", "audience": "ai", "formats": [".md", ".json"], "reason": "skill・hook・台帳などエージェントが読む仕組み"},
     {"glob": "workflows/**", "audience": "ai", "formats": [".md", ".json"], "reason": "エージェントに渡すプロンプト"},
-    {"glob": "issue/**", "audience": "ai", "formats": [".md", ".json"], "reason": "エージェントが読み書きする課題の票"}
+    {"glob": "issue/**", "audience": "ai", "formats": [".md", ".json"], "reason": "エージェントが読む公式照合の観点"}
   ],
   "retired_dir_names": ["archive", "archives", "old", "backup", "backups", "deprecated", "legacy", "trash", "退避", "旧"],
   "reference_exclude": [
