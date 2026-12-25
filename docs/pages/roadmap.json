@@ -846,7 +846,7 @@
               "<code>P3</code>",
               "3",
               "<code>skill:agent-harness-bootstrap</code> + <code>skill:architecture-diagram-docs</code> + <code>targets:T1</code>",
-              "進行中",
+              "保留",
               "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
               "<code>CR-172</code>・<code>CR-176</code>"
@@ -2869,7 +2869,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-26"
+              "html": "状態: 保留　日付: 2026-12-26"
             },
             {
               "type": "p",
