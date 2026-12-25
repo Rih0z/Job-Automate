@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import principle_scope  # noqa: E402
 
 CATALOG, SCOPE = principle_scope.CATALOG, principle_scope.SCOPE
+SETTINGS = principle_scope.ROOT / ".claude/settings.json"
 ITEMS = {path.stem: json.loads(path.read_text(encoding="utf-8"))
          for path in CATALOG.glob("*.json") if path.stem != "index"}
 
@@ -32,19 +34,25 @@ FORBID = ["permissions.enforced-not-instructed", "permissions.never-rules-in-den
 TOLD = [*REVIEW, *FORBID, "verification.give-a-check-and-show-evidence", "context.clear-between-tasks",
         "context.subagents-for-investigation", "workflow.explore-plan-code"]
 # 種類ごとに渡す原則の全部: (カタログの category, ID で足す物)。ID は台帳 compliance-status.json の evidence か check の文が指す種類に置く
+CONTRA, OLDER = "claude-md.contradictions-picked-arbitrarily", "claude-md.drop-older-model-prompting"
 GIVEN = {
     "CLAUDE.md": (["claude-md"], TOLD),
-    ".claude/rules/a.md": (["rules"], TOLD),
+    ".claude/rules/a.md": (["rules"], [*TOLD, CONTRA, OLDER, "claude-md.emphasis-single-line",
+                                     "claude-md.overspecified-prune-or-hook", "claude-md.compaction-root-survives"]),
     ".claude/settings.json": (["settings", "hooks", "permissions"],
                               ["verification.gate-strength", "plugins.enabled-plugin-costs-every-session"]),
     ".claude/hooks/a.sh": (["hooks"], [*FORBID, "verification.gate-strength"]),
-    ".claude/agents/a.md": (["subagents"], [*REVIEW, "context.subagents-for-investigation"]),
+    ".claude/agents/a.md": (["subagents"], [*REVIEW, CONTRA, OLDER, "context.subagents-for-investigation"]),
     ".claude/skills/x/SKILL.md": (["skills", "authoring"], [
-        *REVIEW, *FORBID, "permissions.deny-sensitive-reads", "verification.give-a-check-and-show-evidence",
+        CONTRA, OLDER, *REVIEW, *FORBID, "permissions.deny-sensitive-reads", "verification.give-a-check-and-show-evidence",
         "verification.gate-strength", "context.clear-between-tasks", "context.subagents-for-investigation",
         "interview.askuserquestion-spec", "workflow.self-contained-spec", "workflow.fan-out-scope-allowed-tools",
         "workflow.unattended-run-checklist"]),
 }
+HOOK_SCRIPT = ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh"
+KIND_OF[HOOK_SCRIPT] = "hook-scripts"
+KIND_OF[".claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py"] = "hook-scripts"
+GIVEN[HOOK_SCRIPT] = (["hooks", *GIVEN[".claude/skills/x/SKILL.md"][0]], GIVEN[".claude/skills/x/SKILL.md"][1])
 
 
 class PrincipleScopeTest(unittest.TestCase):
@@ -140,6 +148,31 @@ class PrincipleScopeTest(unittest.TestCase):
                 found = {Path(path).stem for path in self.resolve(name)["principles"][KIND_OF[name]]}
                 wanted = {key for key, item in ITEMS.items() if item["category"] in categories}
                 self.assertEqual(found, wanted | set(extra))
+
+    def test_skillの下でhookの答えを書くscriptは全部hookの区分に入っている(self):
+        # 終了コードか、ただの標準出力だけで答える script は語では見つからない（例: handoff_lifecycle.py の remind。KIND_OF で固定する）
+        words = re.compile(r"hookEventName|permissionDecision|systemMessage|stop_hook_active|additionalContext"
+                           r"""|["']decision["']\s*:\s*["']block""")
+        answers = set()
+        for path in (SETTINGS.parent / "skills").rglob("*"):
+            name = path.relative_to(SETTINGS.parent.parent).as_posix()
+            if path.suffix in (".py", ".sh", ".js", ".ps1") and not re.search(r"/tests/|/test_|[.]test[.]", name):
+                if words.search(path.read_text(encoding="utf-8", errors="replace")):
+                    answers.add(name)
+        self.assertTrue(answers)
+        rows = {row["kind"]: row["files"] for row in json.loads(SCOPE.read_text(encoding="utf-8"))["kinds"]}
+        self.assertEqual(answers - set(rows.get("hook-scripts", [])), set())
+
+    def test_settingsのhookが呼ぶscriptにはhookの原則が渡る(self):
+        text = json.dumps(json.loads(SETTINGS.read_text(encoding="utf-8"))["hooks"])
+        called = set(re.findall(r"[.]claude/[A-Za-z0-9_./-]+[.](?:py|sh)", text))
+        self.assertTrue(called)
+        for name in called:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        found = self.resolve(*called)["files"]
+        self.assertEqual({name: kind for name, kind in found.items() if kind not in ("hooks", "hook-scripts")}, {})
 
     def test_代表のfileと境目のfileの区分(self):
         self.assertEqual(self.resolve(*KIND_OF)["files"], KIND_OF)

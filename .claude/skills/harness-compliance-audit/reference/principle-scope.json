@@ -1,6 +1,6 @@
 {
   "schema": "principle-scope/v1",
-  "description": "変更した file の種類ごとに、レビュアーへ渡す公式の原則の対応表（kinds）と、変更の監査では見ない原則の一覧（not_covered。理由と、いつ見るか）。principles の値は、点が無ければ anthropic-principles/index.json の by_kind の名前、あれば原則の ID。file は上から見て最初に当たった区分 1 つに入る（* は / にも当たる）。その種類の file を書き換えると新しく反しうる原則は kinds に入れる。原則を足した時は、by_kind の名前で届かなければどちらかに足し、scripts/principle_scope.py --check で漏れを確かめる。",
+  "description": "変更した file の種類ごとに、レビュアーへ渡す公式の原則の対応表（kinds）と、変更の監査では見ない原則の一覧（not_covered。理由と、いつ見るか）。principles の値は、点が無ければ anthropic-principles/index.json の by_kind の名前、あれば原則の ID。file は上から見て最初に当たった区分 1 つに入る（* は / にも当たる）。その種類の file を書き換えると新しく反しうる原則は kinds に入れる。原則を足した時は、by_kind の名前で届かなければどちらかに足し、scripts/principle_scope.py --check で漏れを確かめる。skill の下にある script のうち、settings.json の hook が呼ぶ物と、出力がそのまま hook の答え（deny・systemMessage・context に入る標準出力など）になる物は hook-scripts に書く（試験が照らす。標準出力だけの物は語で探せないので手で足す）。hook が結果を読んで答えを作り直す検査の命令（issue_tracker.py など）は入れない。",
   "kinds": [
     {
       "kind": "claude-md",
@@ -38,7 +38,12 @@
         "context.subagents-for-investigation",
         "workflow.explore-plan-code",
         "permissions.enforced-not-instructed",
-        "permissions.never-rules-in-deny"
+        "permissions.never-rules-in-deny",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting",
+        "claude-md.emphasis-single-line",
+        "claude-md.overspecified-prune-or-hook",
+        "claude-md.compaction-root-survives"
       ]
     },
     {
@@ -75,7 +80,38 @@
       "principles": [
         "subagents",
         "review",
-        "context.subagents-for-investigation"
+        "context.subagents-for-investigation",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting"
+      ]
+    },
+    {
+      "kind": "hook-scripts",
+      "files": [
+        ".claude/skills/agent-harness-bootstrap/scripts/handoff-remind.sh",
+        ".claude/skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py",
+        ".claude/skills/agent-harness-bootstrap/scripts/hook-session-start-setup.sh",
+        ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh",
+        ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py",
+        ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh"
+      ],
+      "principles": [
+        "hooks",
+        "skills",
+        "review",
+        "verification.give-a-check-and-show-evidence",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "verification.gate-strength",
+        "interview.askuserquestion-spec",
+        "workflow.self-contained-spec",
+        "workflow.fan-out-scope-allowed-tools",
+        "workflow.unattended-run-checklist",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny",
+        "permissions.deny-sensitive-reads",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting"
       ]
     },
     {
@@ -97,7 +133,9 @@
         "workflow.unattended-run-checklist",
         "permissions.enforced-not-instructed",
         "permissions.never-rules-in-deny",
-        "permissions.deny-sensitive-reads"
+        "permissions.deny-sensitive-reads",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting"
       ]
     }
   ],

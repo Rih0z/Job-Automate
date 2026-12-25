@@ -1,6 +1,6 @@
 ---
 name: harness-compliance-audit
-description: "CLAUDE.md・rules・skills・commands・agents・hooks 設定を新規作成または編集した直後のとき、その変更分が Anthropic 公式ベストプラクティスに従っているかを、機械検査 script と変更ファイルごとの独立エージェント判定の 2 段で監査し PASS/FAIL を出す。全 skill の一括監査（skills-audit）と単一 skill の 5 軸採点（/review-skill）には使わない。"
+description: "CLAUDE.md・rules・skills・commands・agents・hooks 設定を新規作成または編集した直後のとき、その変更分が Anthropic 公式ベストプラクティスに従っているかを、機械検査 script と、対象を全部渡した独立エージェントのファイルごとの判定の 2 段で監査し PASS/FAIL を出す。全 skill の一括監査（skills-audit）と単一 skill の 5 軸採点（/review-skill）には使わない。"
 when_to_use: >
   skill を新しく作った直後、CLAUDE.md・rules・commands・agents・hooks 設定を編集した直後、
   「ベストプラクティスに沿っているか確認して」「公式準拠監査」「harness-compliance-audit」と言われたとき、
@@ -9,8 +9,8 @@ argument-hint: "[git ref（省略時は未 commit 変更 + 直近 1 commit）| �
 allowed-tools: Read, Write, Glob, Grep, Bash, Agent
 metadata:
   provenance: official-derived
-  version: "1.2.1"
-  history: "1.2.1 判定が返らなかった時は、1 回頼み直し、それも返らなければ総合を「保留」にする（blocker があれば総合 FAIL。CR-214）。1.2.0 変更した file の種類から渡す原則を対応表（reference/principle-scope.json）で引く形にし、どの区分でも届かなかった原則を区分か適用外（理由つき）に分けた（CR-144）。日本語の名前の file、下位の CLAUDE.md と ~/ の @import、節つきのリンクの検査の誤りと、観点の target の読み方を直した。1.1.6 harness_check.sh の鮮度の判定の注記を、review-skill の script も同じ判定を使う形に合わせた（動作は変わらない）。1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
+  version: "1.2.2"
+  history: "1.2.2 決まりどうしの矛盾などの原則が、rules・skill・agent・command と、skill の下に置いた hook の script に渡っていなかったのを、対応表に足した（CR-210）。1.2.1 判定が返らなかった時は、1 回頼み直し、それも返らなければ総合を「保留」にする（blocker があれば総合 FAIL。CR-214）。1.2.0 変更した file の種類から渡す原則を対応表（reference/principle-scope.json）で引く形にし、どの区分でも届かなかった原則を区分か適用外（理由つき）に分けた（CR-144）。日本語の名前の file、下位の CLAUDE.md と ~/ の @import、節つきのリンクの検査の誤りと、観点の target の読み方を直した。1.1.6 harness_check.sh の鮮度の判定の注記を、review-skill の script も同じ判定を使う形に合わせた（動作は変わらない）。1.1.5 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。BP01 は集約 JSON だけを見て、BP02 は先の日付と出典ごとの取得日も見る。1.1.4 対象を 1 人のレビュアーにまとめて渡し、判定を JSON の配列で返させる形にし、scripts の役割を書いた（CR-202）。1.1.3 H02 が引用符つきの変数と args の hook を見落としていたのを直した。1.1.2 日付と文字数の数え方を OS とロケールに依らない形にし、検査の限界を追記。1.1.0 使用例・エラー処理・前提を追加し、description の重複を削減"
 ---
 
 # harness-compliance-audit — 変更分の公式ベストプラクティス監査
@@ -39,7 +39,7 @@ bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh $ARGUMENTS
 - 機械検査の限界: 名前に引用符・改行・タブ・`\` を含む file は、引数なしと git ref の指定では拾えない（パスで渡す）。SKILL.md は UTF-8 で、frontmatter が `---` で閉じている前提で読む。外れた file は S05・S08 が誤って PASS になりうる。S05 の数は、複数行の引用符つきの値や字下げの深い block でずれる（正確な数は `skills-audit` の `skill_roster_check.py`）。S08 は決まった語の一致だけで、`デプロイ` や `deployment` など別の書き方の副作用は見つけない。H02 は、1 つの hook につき最初に出るこのリポジトリの `.claude/` のパスだけを見る（`~` や `$HOME` の下、変数に入れたパス、空白を含むパスは見ない）。
 - SoT が無い場合は `CHECK BP01 FAIL` が出る。手順 2 に進まず、SoT の作成または取得（`refetch_when` 手順）を呼び出し元へ依頼して、監査 FAIL として終える。
 
-### 2. 独立エージェント判定（変更ファイルごと）
+### 2. 独立エージェント判定（対象を全部渡し、判定はファイルごとに受け取る）
 
 監査の対象は、変更した file と、依頼内容で選んだ観点の `*` を含まない `target`。読み取り専用の別エージェント 1 人に対象を全部渡し、判定の JSON はファイルごとに 1 つ返させる（一部のファイルの指摘が薄いと思ったら、file が重ならないように分けて起動してよい）。Claude Code では `readonly-reviewer`、Codex では実装の会話履歴を引き継がない独立セッションを使う。専用定義が無い場合は依頼の先頭で書き込み禁止を明示する。
 
@@ -49,7 +49,7 @@ bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh $ARGUMENTS
 python .claude/skills/harness-compliance-audit/scripts/principle_scope.py <対象のリポジトリ相対パス>...
 ```
 
-- 出力の `files` が対象ごとの区分、`principles` が区分ごとの原則ファイル。対応表の正本は [reference/principle-scope.json](reference/principle-scope.json)。
+- 出力の `files` が対象ごとの区分、`principles` が区分ごとの原則ファイル。対応表の正本は [reference/principle-scope.json](reference/principle-scope.json)。hook が呼ぶ script か、出力がそのまま hook の答え（deny・`systemMessage`・context に入る標準出力など）になる script を skill の下に足したら、対応表の `hook-scripts` にも足す。
 - 該当観点の `principles[]` は、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve` に原則ごとの `--id` を付けて解決し、足して渡す。
 - 区分が `null` の対象は、観点の ID の原則だけを渡す。それも無い対象は独立レビュアーに対象の種別と範囲を判定させ、根拠を特定できなければ対象外または判定不能の理由を記録する。
 - どちらの命令も、0 以外で終わったら解決の失敗とし、総合 PASS にしない。旧形式だけの環境（項目別カタログが無い）では集約ファイルの絶対パスを渡して互換経路を記録する。
