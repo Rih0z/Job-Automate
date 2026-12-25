@@ -261,7 +261,7 @@
               "進行中",
               "<a href=\"guide.html#sec-add\">文書を足す時</a>",
               "",
-              "<code>CR-187</code>・<code>CR-79</code>・<code>CR-106</code>・<code>CR-189</code>・<code>CR-195</code>"
+              "<code>CR-187</code>・<code>CR-79</code>・<code>CR-106</code>・<code>CR-195</code>"
             ],
             [
               "8",
@@ -1194,7 +1194,7 @@
               "<code>P2</code>",
               "6",
               "<code>rules</code> + <code>skill:readable-tech-docs</code> + <code>targets:T1</code> + <code>targets:T2</code>",
-              "保留",
+              "進行中",
               "<a href=\"article-html-kit.html#sec-writing-rules\">記事の本文を書く時の決まり</a>",
               "",
               "<code>CR-156</code>"
@@ -1242,7 +1242,7 @@
               "<code>P3</code>",
               "6",
               "<code>skill:minimal-first-development</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-harness-building\">ハーネス自体の組み立て方</a>",
               "",
               "<code>CR-102</code>"
@@ -1278,9 +1278,9 @@
               "<code>P3</code>",
               "7",
               "<code>catalog</code>",
-              "未着手",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "",
-              "<code>CR-147</code>",
               "<code>CR-82</code>"
             ],
             [
@@ -1474,18 +1474,6 @@
               "<a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>",
               "",
               "<code>CR-186</code>・<code>CR-77</code>"
-            ],
-            [
-              "109",
-              "<code>CR-189</code>",
-              "readable-tech-docs の、節の頭に置く物（前提の説明・結果の図表・要点・答え）の優先の順を書く",
-              "<code>P3</code>",
-              "7",
-              "<code>skill:readable-tech-docs</code>",
-              "進行中",
-              "<a href=\"guide.html#sec-add\">文書を足す時</a>",
-              "",
-              "<code>CR-172</code>・<code>CR-156</code>"
             ]
           ]
         },
@@ -2317,7 +2305,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2026-12-19"
+              "html": "状態: 進行中　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2869,35 +2857,11 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
               "html": "minimal-first-development 1.3.0 の節 C に残る軽い指摘 7 件（閾値・レビューの範囲・最小の版が無い時・書き先・description・節の順・「推測」に分けた指摘の扱い）を直す"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-189",
-      "label": "CR-189",
-      "sections": [
-        {
-          "id": "issue-cr-189-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"guide.html#sec-add\">文書を足す時</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
-            },
-            {
-              "type": "p",
-              "html": "readable-tech-docs の、節の頭に置く物（前提の説明・結果の図表・要点・答え）の優先の順を書く"
             }
           ]
         }
@@ -2946,6 +2910,30 @@
             {
               "type": "p",
               "html": "出典の本文が無い時に引用の照合を飛ばして合格にしない厳格な選択肢"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-89",
+      "label": "CR-89",
+      "sections": [
+        {
+          "id": "issue-cr-89-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "セキュリティとサプライチェーン（OWASP・NIST・SLSA）"
             }
           ]
         }
