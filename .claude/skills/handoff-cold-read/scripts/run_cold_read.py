@@ -18,7 +18,8 @@ claude の引数・許可の一覧は cold-read.json だけが正本で、この
 資料に PASS の行を置くのは作者（SKILL.md の手順）で、この script は資料を書き換えない。
 
 終了コード: 0 = PASS / 1 = FAIL（verdict が PASS でも、問いか照合に fail があれば FAIL）/ 2 = 引数の誤り
-  / 3 = 未完了（起動できない・置き場の検査に外れた・返答を読めない・答えの漏れ・理由の無い FAIL）
+  / 3 = 未完了（git か claude を起動できない・置き場の検査に外れた・返答を読めない・答えの漏れ・理由の無い FAIL。
+  PASS でも、読み手の置き場を消せなければ 3。FAIL は 1 のまま）
 """
 from __future__ import annotations
 
@@ -97,8 +98,10 @@ def default_runner(argv: list[str], cwd: Path, stdin_path: Path, stdout_path: Pa
     if exe is None:
         raise FileNotFoundError(f"{argv[0]} が見つからない")
     with open(stdin_path, "rb") as fin, open(stdout_path, "wb") as fout:
-        return subprocess.run([exe] + argv[1:], cwd=str(cwd), stdin=fin, stdout=fout,
-                              stderr=subprocess.PIPE).returncode
+        r = subprocess.run([exe] + argv[1:], cwd=str(cwd), stdin=fin, stdout=fout, stderr=subprocess.PIPE)
+    if r.returncode != 0:
+        print("claude の stderr の末尾: " + one_line(r.stderr.decode("utf-8", "replace").strip()[-MAX_TEXT:]))
+    return r.returncode
 
 
 def last_text(path: Path) -> str:
@@ -219,7 +222,11 @@ def main(argv: list[str], runner=default_runner) -> int:
         return 2
     handoff = Path(a.handoff).resolve()
     records = Path(a.records).resolve()
-    repo_root = git_toplevel(handoff.parent)
+    try:
+        repo_root = git_toplevel(handoff.parent)
+    except OSError as e:
+        print(f"未完了: git を起動できない: {e}")
+        return 3
     if repo_root is None:
         print("資料が git の作業ツリーの中に無い（照合役の cwd にする repo のルートが決まらない）")
         return 2
@@ -235,9 +242,10 @@ def main(argv: list[str], runner=default_runner) -> int:
     jprompt, jout = records / f"{name}-judge-prompt.txt", records / f"{name}-judge.jsonl"
     try:
         work = make_workdir(repo_root)
-    except (RuntimeError, OSError) as e:
+    except (RuntimeError, OSError, ValueError) as e:
         print(f"未完了: {e}")
         return 3
+    removed = True
     try:
         shutil.copyfile(handoff, work / "handoff.md")
         shutil.copyfile(CRITERIA, work / "cold-read.json")
@@ -267,10 +275,16 @@ def main(argv: list[str], runner=default_runner) -> int:
         print(f"未完了: {e}")
         return 3
     finally:
-        remove_workdir(work, work)
+        try:
+            remove_workdir(work, work)
+        except (OSError, ValueError) as e:
+            removed = False
+            print(f"注意: 読み手の置き場を消せなかった（手で消す）: {posix(work)}: {e}")
     text = last_text(jout)
     res = last_result(text)
     code, why = decide(res, text, c)
+    if code == 0 and not removed:
+        code, why = 3, "読み手の置き場を消せなかった"
     print("verdict=" + {0: "PASS", 1: "FAIL", 3: "未完了"}[code])
     if why:
         print(f"理由: {one_line(why)}（照合役の verdict: {one_line((res or {}).get('verdict'))}）")

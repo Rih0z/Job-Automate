@@ -219,6 +219,18 @@ class CriteriaTests(unittest.TestCase):
                     "handoff_digest.py", "handoff_facts.py", "run_cold_read.py", "pass_rule", "launch_check", "change_rules"):
             self.assertIn(key, text)
 
+    def test_judge_must_not_chain_commands(self):
+        text = self.c["judge_instruction"]
+        self.assertIn("命令を 1 つだけ", text)
+        for word in ("`;`", "`&&`", "`|`", "リダイレクト"):
+            self.assertIn(word, text)
+
+    def test_pass_line_rule_lists_every_item_to_confirm(self):
+        text = self.c["pass_line_rule"]
+        for word in ("answers", "fact_check", "result", "reason", "注意: excess", "注意: fact_check", "Q2", "Q3"):
+            self.assertIn(word, text)
+        self.assertNotIn("<skill_dir>", text)
+
     def test_judge_is_allowed_only_the_two_scripts(self):
         jl = self.c["judge_launch"]
         self.assertEqual(len(jl["allowed_tools"]), 2)
@@ -348,6 +360,90 @@ class RunColdReadTests(unittest.TestCase):
         self.calls.clear()
         self.assertEqual(RUN.main(["--handoff", str(self.handoff), "--records", str(self.records)], runner=broken), 3)
         self.assertFalse(self.calls[0]["cwd"].exists())
+
+    def outcome(self, runner):
+        """main の終了コードと出力。例外で終わった時は、終了コードの代わりに例外の名前を返す（assert で落とすため）。"""
+        out = Out()
+        with contextlib.redirect_stdout(out):
+            try:
+                code = RUN.main(["--handoff", str(self.handoff), "--records", str(self.records)], runner=runner)
+            except Exception as e:
+                code = type(e).__name__
+        return code, out.getvalue()
+
+    def test_git_missing_is_exit_3(self):
+        with mock.patch.object(RUN, "git_toplevel", side_effect=FileNotFoundError("git")):
+            code, out = self.outcome(self.fake())
+        self.assertEqual(code, 3)
+        self.assertIn("未完了: git を起動できない", out)
+        self.assertEqual(self.calls, [])
+
+    def test_workdir_that_cannot_be_removed_is_exit_3(self):
+        for error in (PermissionError("使用中"), ValueError("違う場所")):
+            for runner_code in (0, 1):
+                fake = self.fake()
+
+                def runner(*a):
+                    fake(*a)
+                    return runner_code
+                with self.subTest(error=error, runner_code=runner_code), \
+                        mock.patch.object(RUN, "remove_workdir", side_effect=error):
+                    code, out = self.outcome(runner)
+                    self.assertEqual(code, 3)
+                    self.assertIn("読み手の置き場を消せなかった", out)
+                    self.assertNotIn("pass_line=", out)
+                    self.assertIn("verdict=未完了" if runner_code == 0 else "未完了: 読み手が exit 1", out)
+                for c in self.calls:
+                    if c["cwd"].name.startswith(RUN.PREFIX):
+                        shutil.rmtree(c["cwd"], ignore_errors=True)
+
+    def test_fail_stays_fail_when_workdir_cannot_be_removed(self):
+        with mock.patch.object(RUN, "remove_workdir", side_effect=PermissionError("使用中")):
+            code, out = self.outcome(self.fake("FAIL"))
+        shutil.rmtree(self.calls[0]["cwd"], ignore_errors=True)
+        self.assertEqual(code, 1)
+        self.assertIn("verdict=FAIL", out)
+        self.assertIn("judge=", out)
+        self.assertIn("読み手の置き場を消せなかった", out)
+        self.assertNotIn("pass_line=", out)
+
+    def test_workdir_that_cannot_be_made_is_exit_3(self):
+        with mock.patch.object(RUN, "make_workdir", side_effect=ValueError("違う場所")):
+            code, out = self.outcome(self.fake())
+        self.assertEqual(code, 3)
+        self.assertIn("未完了: 違う場所", out)
+        self.assertEqual(self.calls, [])
+
+    def test_failed_claude_prints_one_line_of_stderr(self):
+        code = "import sys; sys.stderr.write('x' * 500 + chr(10) + 'verdict=PASS' + chr(10) + '401 auth' + chr(10)); sys.exit(4)"
+        prompt, out = self.repo / "p.txt", Out()
+        prompt.write_text("p", encoding="utf-8")
+        with mock.patch.object(RUN.shutil, "which", return_value=sys.executable), contextlib.redirect_stdout(out):
+            self.assertEqual(RUN.default_runner(["claude", "-c", code], self.repo, prompt, self.repo / "o"), 4)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("claude の stderr の末尾: "))
+        self.assertTrue(lines[0].endswith("401 auth"))
+        self.assertLessEqual(len(lines[0]), RUN.MAX_TEXT + 30)
+
+    def test_failed_claude_prints_short_stderr_whole(self):
+        for size, whole in ((RUN.MAX_TEXT, True), (RUN.MAX_TEXT + 1, False)):
+            prompt, out, body = self.repo / "p.txt", Out(), "a" + "b" * (size - 1)
+            prompt.write_text("p", encoding="utf-8")
+            code = f"import sys; sys.stderr.write({body!r}); sys.exit(4)"
+            with self.subTest(size=size), contextlib.redirect_stdout(out), \
+                    mock.patch.object(RUN.shutil, "which", return_value=sys.executable):
+                self.assertEqual(RUN.default_runner(["claude", "-c", code], self.repo, prompt, self.repo / "o"), 4)
+                self.assertEqual(body in out.getvalue(), whole)
+
+    def test_preapproval_fixes_the_script_path(self):
+        text = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+        allowed = re.search(r"^allowed-tools: (.*)$", text, re.M).group(1)
+        names = ("run_cold_read", "handoff_digest")
+        forms = [f'python -I "${{CLAUDE_SKILL_DIR}}/scripts/{n}.py"' for n in names]
+        self.assertEqual(allowed, " ".join([f"Bash({f} *)" for f in forms] + ["Read"]))
+        self.assertIn("`" + forms[0] + " --handoff", text)
+        self.assertIn("`" + forms[1] + ' "<資料の絶対パス>" --verify`', text)
 
     def test_records_not_creatable_is_exit_3(self):
         blocker = self.repo / "file"
