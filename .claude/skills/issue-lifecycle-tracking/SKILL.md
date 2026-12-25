@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.15.1
+  version: 1.16.0
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -45,13 +45,23 @@ metadata:
 
 ## 各遷移の条件
 
-- open → processing: 着手者が決まり、再現手順か調査方針が本文にある。`git mv` し、`status` を揃える。
+- open → processing: 着手者が決まり、再現手順か調査方針が本文にある。`git mv` し、`status` を揃える。変更を始める前に、下の「着手の前の確かめ」を行う。
 - processing → pending: 修正のコミットがあり、検証がまだ。修正内容とコミットハッシュを本文に足す。pending を使わない運用では processing に置いたまま。
 - pending（または processing）→ closed: 下の「報告と close 時の検証記録」の検証結果を満たす時だけ。open から closed へは移さない。
 - 検証が FAIL: closed へ移さず processing に置き（pending なら `git mv` で戻す）、失敗した条件を本文に足す。closed 後の再発は、closed のファイルを触らずに新規起票して相互リンクする。
 - 取り下げ: 重複なら `IT merge <src> --into <dst>`（統合元を `withdrawn/` へ移し、統合先に経緯を写す）。統合先の無い誤起票・前提の消えたものは `git mv` で `withdrawn/` へ移し、`status: withdrawn` と理由を書く。
 - 移動先のディレクトリが無ければ `mkdir -p issues/<状態>`。移動先に同名ファイルがあれば上書きせず、内容を比べ、別 issue なら新しい id を採番する。
 - 未追跡のファイルは `git add` してから `git mv` する。
+
+### 着手の前の確かめ
+
+起票から着手までの間に、ほかの変更で直っていたり、起票の時の前提が誤っていたりすることがある。最初の変更の前に 1 回、課題が挙げる問題と合格の条件を 1 つずつ、今のファイルか実行の結果で確かめ、根拠（ファイルと行、commit、コマンドの出力）を課題に書く（JSON は `note`。課題を任された受け手は、書かずに起点へ返す）。
+
+- 満たしていない条件: そのまま進める。
+- もう満たしている条件: その旨を書き、残りだけを進める。全部満たしていれば変更せず、「棚卸し」の手順 2 の (ii)・(iii) で終える。
+- 事実と違う前提: 正しい事実を書き、それに頼る合格の条件を直してから進める。直すと課題の目的が変わるなら、進めずに利用者（受け手なら起点）に聞く。目的が変わらなければ、受け手は返事を待たずに進め、直した条件を最後の報告に書く。
+
+説明文の誤字や記録の直しだけの軽い課題には当てない。変更の重さを分ける決まりがある repo では、その「軽い」に従う。
 
 ## 起票の前に関連 issue を確かめる <!-- KH-0005 -->
 

@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from typing import NamedTuple
 
 
@@ -97,7 +98,10 @@ def windows_handle_path(fd):
 
 
 def lock_windows_path(repo, path, handles):
-    """Hold each component open without sharing write or delete access."""
+    """Hold the file against writes, renames and deletion, and its folders against renames.
+
+    Other files in those folders stay writable, so other sessions can keep saving there.
+    """
     import ctypes
     from ctypes import wintypes
 
@@ -112,16 +116,20 @@ def lock_windows_path(repo, path, handles):
     info = kernel.GetFileInformationByHandleEx
     info.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
     info.restype = wintypes.BOOL
-    file_read_attributes, share_read, open_existing = 0x80, 1, 3
+    # With attribute access alone Windows ignores the share mode, so read access is requested too.
+    file_read_data, file_read_attributes = 0x01, 0x80
+    share_read, share_write, open_existing = 1, 2, 3
     no_follow, directory_access, attribute_tag_info = 0x00200000, 0x02000000, 9
     invalid_handle = wintypes.HANDLE(-1).value
     relative_parts = path.relative_to(repo).parts
     for length in range(len(relative_parts) + 1):
         component = repo.joinpath(*relative_parts[:length])
-        handle = create(str(component), file_read_attributes, share_read, None,
+        share = share_read if component == path else share_read | share_write
+        handle = create(str(component), file_read_data | file_read_attributes, share, None,
                         open_existing, no_follow | directory_access, None)
         if handle == invalid_handle:
-            raise ctypes.WinError(ctypes.get_last_error())
+            code = ctypes.get_last_error()
+            raise OSError(None, ctypes.FormatError(code), str(component), code)
         handles.callback(close, handle)
         attributes = (wintypes.DWORD * 2)()
         if not info(handle, attribute_tag_info, attributes, ctypes.sizeof(attributes)):
@@ -275,15 +283,18 @@ def select_modes(repo, args):
 
 
 def capture(repo, modes, path_filter, include):
-    for _ in range(2):
+    cause = "it changed while being read"
+    for attempt in range(2):
+        if attempt:
+            time.sleep(0.5)
         try:
             first = [changes(repo, *mode, path_filter, include) for mode in modes]
             second = [changes(repo, *mode, path_filter, include) for mode in modes]
             if first == second:
                 return second
-        except (SnapshotError, OSError):
-            continue
-    raise SnapshotError("review input could not be fixed; retry with a stable worktree and index")
+        except (SnapshotError, OSError) as exc:
+            cause = str(exc)
+    raise SnapshotError(f"review input could not be fixed ({cause}); retry with a stable worktree and index")
 
 
 def save(output, modes, snapshots):
