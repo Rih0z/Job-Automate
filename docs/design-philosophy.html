@@ -88,6 +88,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p>このリポジトリの変更は <a href="changelog.html">変更履歴</a> にある。</p>
 <p class="note"><strong><code>anthropic-07</code>（常に読む指示と用途別の手順を分ける）の進み具合</strong>　状態: 進行中　日付: 2026-11-25。済んだこと: 審査の共通の決まりを <code>AGENTS.md</code> に置き、<code>CLAUDE.md</code> から取り込む形にした（<code>2026-11-27</code>）。残り: 残りの段落を使う作業と読む時機で分け、用途別の手順は <a href="index.html#g-34b33e00b1">skill</a> へ、場所に固有の指示はその場所だけで読む決まりへ移す。典型的な作業で要る手順に辿れ、無関係な作業で読む量が増えないかを確かめる。全 <a href="index.html#g-34b33e00b1">skill</a> に反映し、別のエージェントの審査を通す。順位と概要: <a href="roadmap.html#tab-x-issue-anthropic-07">長期計画のこの課題のタブ</a>。</p>
 <p class="note"><strong><code>CR-192</code>（一部だけ守れている公式原則の残りを直す）の進み具合</strong>　状態: 終えた　日付: 2026-12-24。済んだこと: 取り消せない <code>git</code> の操作を止める行を 36 行に広げて移植の要素にし、新しい公式原則を点検の観点に入れ、モデルの選び方を公式の今の文に合わせた。ほかのリポジトリ 2 つにも入れた。指示の台帳の hook は、利用者の決定で、応答の終わりを止めるまま残した。</p>
+<p class="note"><strong><code>CR-175</code>（小さく作る手順書に残る指摘を直す）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: まだ無い。残り: 審査の指摘を受けて物が増えた時の見直し方について、あいまいな目安や、ほかの決まりとの食い違いを直す。順位と概要: <a href="roadmap.html#tab-x-issue-cr-175">長期計画のこの課題のタブ</a>。</p>
 </section>
 <section id="sec-review-loop" data-portal-subpanel>
 <h3>審査を回して、合格するまで直す仕組み</h3>
@@ -136,7 +137,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p class="note"><strong><code>CR-39</code>（審査の結果を自動で保存する）の進み具合</strong>　状態: 未着手　日付: 2026-10-28。済んだこと: まだ無い。残り: 審査の結果は、今は作業する側が書き写して保存している。自動で保存できるかを実際の環境で確かめ、本文と点数の食い違いも見つける。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>CR-27</code>（<a href="index.html#g-34b33e00b1">skill</a> ごとに有り無しを比べて評価する）の進み具合</strong>　状態: 未着手　日付: 2026-09-25。済んだこと: まだ無い。残り: <a href="index.html#g-34b33e00b1">skill</a> ごとに 3 つ以上の場面を作り、<a href="index.html#g-34b33e00b1">skill</a> がある時と無い時の結果を比べて残す。全部の <a href="index.html#g-34b33e00b1">skill</a> で行うかは利用者の判断を待つ。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>anthropic-09</code>（原則を直した時の影響を一度に出す）の進み具合</strong>　状態: 未着手　日付: 2026-11-27。済んだこと: まだ無い。残り: 公式の原則を 1 つ直した時に、使っている所、走らせる検査、審査をやり直す対象を一度に出す入口を作る。全 <a href="index.html#g-34b33e00b1">skill</a> に反映し、別のエージェントの審査を通す。<code>issue/</code> の残り 7 つの票の後に行う。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
-<p class="note"><strong><code>CR-113</code>（点検の判定の揺れを減らす）の進み具合</strong>　状態: 未着手　日付: 2026-12-06。済んだこと: まだ無い。残り: 同じ書き方の <a href="index.html#g-34b33e00b1">skill</a> でも、点検する側によって合否が割れる。不合格にする条件を具体的に書き、別々の担当でも判定がそろうかを確かめる。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
+<p class="note"><strong><code>CR-113</code>（点検の判定の揺れを減らす）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: まだ無い。残り: 同じ書き方の <a href="index.html#g-34b33e00b1">skill</a> でも、点検する側によって合否が割れる。不合格にする条件を具体的に書き、別々の担当でも判定がそろうかを確かめる。順位と概要: <a href="roadmap.html#tab-x-issue-cr-113">長期計画のこの課題のタブ</a>。</p>
 <p class="note"><strong><code>CR-196</code>（自前のレビュー <a href="index.html#g-34b33e00b1">skill</a> と Anthropic の物を比べて寄せる）の進み具合</strong>　状態: 終えた　日付: 2026-12-23。欠陥を仕込んだ同じ対象で両方を動かし、ふだんの欠陥探しは公式の <code>/code-review</code> に任せ、点数・記録・門・分野の軸が要る時に自前の <a href="index.html#g-34b33e00b1">skill</a> を使う形に決めた。公式が見落としやすい観点は <code>REVIEW.md</code> で足す。<code>prompt-audit</code>（古い指示と食い違いを探す公式の点検）を再監査の手順に入れた。選び方の表は <a href="skills-index.html">レビュースキル一覧</a>から辿れる。</p>
 </section>
 <section id="sec-best-practices" data-portal-subpanel>
@@ -156,10 +157,10 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p class="note"><strong><code>CR-155</code>（日本語の書き方の基準の重なりをまとめる）の進み具合</strong>　状態: 保留　日付: 2026-12-25。済んだこと: 重なる組を調べて表にし、やさしい日本語の 12 項目は、それが要る文書だけに当てると決めた。残り: 別の手順書の説明 1 文を合わせる（その手順書をまとめるかの返事を待つ）。順位と概要: <a href="roadmap.html#tab-x-issue-cr-155">長期計画のこの課題のタブ</a>。</p>
 <h3>まだ始めていない課題</h3>
 <p class="note"><strong><code>CR-145</code>（移す前の一覧にも最小の検査を当てる）の進み具合</strong>　状態: 終えた　日付: 2026-12-25。済んだこと: 共通の形に移していない一覧にも、読めるか、番号が重ならないか、出典があるか、項目の数が宣言と同じかの検査を当てた。最初の 1 つ（試験の書き方）を移した。出典の無い 8 項目は番号で固定し、<code>CR-82</code> で解く。</p>
-<p class="note"><strong><code>CR-146</code>（出典の期限切れで止まる検査にする）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: まだ無い。残り: <code>Anthropic</code> の公式の一覧のほかは、出典の取得日と期限の欄が一覧ごとに違い、期限が切れても検査が止まらない。欄の名前をそろえ、期限切れを失敗にする指定を足す。古い出典を取り直すか、期限を付けない理由を書く。順位と概要: <a href="roadmap.html#tab-x-issue-cr-146">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-146</code>（出典の期限切れで止まる検査にする）の進み具合</strong>　状態: 終えた　日付: 2026-12-25。済んだこと: 出典の取得日と期限の欄の名前を、<code>Anthropic</code> の公式の一覧のほかの全部でそろえた。期限切れを失敗にする指定も足した。自動で止める所には入れておらず、最初の期限は <code>2027-05-24</code>。</p>
 <p class="note"><strong><code>CR-149</code>（審査の観点に根拠の番号を付ける）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: 審査の観点の多くは、どの出典に基づくかをたどれない。全部の観点に根拠の項目の番号か、運用の判断であることを書き、欠けを検査で見つける。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 <p class="note"><strong><code>CR-156</code>（日本語の観点に基準の番号を付ける）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: スライドの日本語の審査と、観点を選ぶ <a href="index.html#g-34b33e00b1">skill</a> は、日本語の基準の項目をまだ引いていない。技術文書の <a href="index.html#g-34b33e00b1">skill</a> は書く工程だけが引いている。残りを項目の番号と結び、結べない観点は理由を書き、番号の誤りを検査で見つける。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
-<p class="note"><strong><code>CR-151</code>（引用を照合できない時に失敗にする）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: 出典の本文が手元に無いと、引用を照合しないまま合格になる。照合した数と飛ばした数を必ず出し、欠けがあれば失敗にする厳しい指定を足して、いつ使うかを決める。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
+<p class="note"><strong><code>CR-151</code>（引用を照合できない時に失敗にする）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: まだ無い。残り: 出典の本文が手元に無いと、引用を照合しないまま合格になる。照合した数と飛ばした数を必ず出し、欠けがあれば失敗にする厳しい指定を足して、いつ使うかを決める。順位と概要: <a href="roadmap.html#tab-x-issue-cr-151">長期計画のこの課題のタブ</a>。</p>
 <p class="note"><strong><code>CR-152</code>（登録簿の外にある出典を登録する）の進み具合</strong>　状態: 未着手　日付: 2026-12-08。済んだこと: まだ無い。残り: 出典を持つのに登録簿に無いファイルが 4 つある。登録するか理由を書いて外し、リポジトリ全体から同じ漏れを見つける検査を作る。順位: <a href="roadmap.html#sec-s4">長期計画の順位表</a>。</p>
 </section>
 </section>
