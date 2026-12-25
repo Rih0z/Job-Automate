@@ -1201,18 +1201,6 @@
             ],
             [
               "86",
-              "<code>CR-220</code>",
-              "スライドの点検が、図形に重ねた読める文字を、読みにくい文字と取り違えて不合格にする所を直す",
-              "<code>P2</code>",
-              "6",
-              "<code>skill:slide-clarity-review</code> + <code>skill:slide-composition-planner</code>",
-              "進行中",
-              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
-              "",
-              "<code>CR-217</code>（形の違う入力の取り違えの直し）"
-            ],
-            [
-              "87",
               "<code>CR-177</code>",
               "文書の整理の検査を手で実行すると、端末の既定の文字コードでは日本語の報告の行を出せずに落ちる所を直す",
               "<code>P3</code>",
@@ -1224,7 +1212,7 @@
               ""
             ],
             [
-              "88",
+              "87",
               "<code>CR-87</code>",
               "大規模な開発の実践（Software Engineering at Google）",
               "<code>P3</code>",
@@ -1236,7 +1224,7 @@
               "<code>CR-82</code> の tdd-practices の移し替え"
             ],
             [
-              "89",
+              "88",
               "<code>CR-90</code>",
               "アプリの構成と配置（Twelve-Factor）",
               "<code>P3</code>",
@@ -1248,7 +1236,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "90",
+              "89",
               "<code>CR-86</code>",
               "信頼性と運用（SRE・DORA）",
               "<code>P3</code>",
@@ -1260,7 +1248,7 @@
               "<code>CR-82</code>"
             ],
             [
-              "91",
+              "90",
               "<code>CR-88</code>",
               "API の設計（Google AIP・Microsoft）",
               "<code>P3</code>",
@@ -1272,7 +1260,7 @@
               "<code>CR-82</code>・<code>CR-72</code>"
             ],
             [
-              "92",
+              "91",
               "<code>CR-98</code>",
               "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる",
               "<code>P3</code>",
@@ -1284,7 +1272,7 @@
               "<code>CR-81</code>"
             ],
             [
-              "93",
+              "92",
               "<code>CR-101</code>",
               "skill-quality.json が参照する原則 4 件の判定の項目を現行の公式にそろえる（全 skill の記録が失効するので基準の変更と同じ回）",
               "<code>P3</code>",
@@ -1296,7 +1284,7 @@
               "<code>CR-34</code> から分けた"
             ],
             [
-              "94",
+              "93",
               "<code>CR-104</code>",
               "provenance-check.sh の @import と link の先を対象のルートの中に限る",
               "<code>P3</code>",
@@ -1308,7 +1296,7 @@
               "<code>CR-102</code>・<code>CR-74</code>"
             ],
             [
-              "95",
+              "94",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -1320,7 +1308,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "96",
+              "95",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
@@ -1332,7 +1320,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "97",
+              "96",
               "<code>CR-164</code>",
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
@@ -1344,7 +1332,7 @@
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
             [
-              "98",
+              "97",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1356,7 +1344,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "99",
+              "98",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -1366,6 +1354,18 @@
               "<a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>",
               "",
               "<code>CR-186</code>・<code>CR-77</code>"
+            ],
+            [
+              "99",
+              "<code>CR-221</code>",
+              "スライドの点検が、空白だけの文字の色を読みにくい文字と数えて不合格にする所を直す",
+              "<code>P3</code>",
+              "7",
+              "<code>skill:slide-clarity-review</code> + <code>skill:slide-composition-planner</code>",
+              "未着手",
+              "",
+              "",
+              "<code>CR-220</code>（図形に重ねた文字の色の比の直し）"
             ]
           ]
         },
@@ -2850,30 +2850,6 @@
             {
               "type": "p",
               "html": "日本語を扱うほかの skill（スライドの日本語・技術文書・観点の選択）の観点に、日本語の基準の項目の番号を根拠として持たせる"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-220",
-      "label": "CR-220",
-      "sections": [
-        {
-          "id": "issue-cr-220-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-26"
-            },
-            {
-              "type": "p",
-              "html": "スライドの点検が、図形に重ねた読める文字を、読みにくい文字と取り違えて不合格にする所を直す"
             }
           ]
         }
