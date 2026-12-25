@@ -31,6 +31,7 @@ skill 1 つにつき、次を順に行う。
    - `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --review-manifest .claude/skills/review-skill/criteria/skill-quality.json` の JSON を対象別に保存する。同じスクリプトに `--resolve --criteria .claude/skills/review-skill/criteria/skill-quality.json` を指定して原則ファイルの絶対パスを得る。どちらかが失敗したら保存せず、観点と索引を確認する。
 2. Agent ツールで `subagent_type: readonly-reviewer` を起動する（定義が無い環境では general-purpose で起動し、依頼文の冒頭に「ファイルを作成・変更・削除しない」と書く）。
    - 固定依頼文の「2 つの絶対パスだけ」を「対象と criteria、および指定された原則ファイルの絶対パス」に読み替える。手順 1 で解決したパスを添え、各原則について `principle_evidence` に `{id, source_url, location}` を1件返すよう指示する。source_url には `section_url` の値を使い、location は対象内の相対パスと行番号（例 `SKILL.md:8`）。適用外なら判断根拠となる対象行を記録する。
+   - 依頼文に、手順 4 の検査と同じ次の文を添える: 「`principle_evidence` は、渡した原則の ID ごとに 1 件ずつ書く。`location` は `パス:行` だけにする。パスは対象 skill のディレクトリからの相対パスで、対象ファイルにある物だけ（先頭に `./` や絶対パスを付けない）。行は 1 以上で、そのファイルの行数以内の 1 つの整数（末尾の改行の後の空の行は数えない）。`SKILL.md:1-11`・`SKILL.md:8,9`・`SKILL.md:8（適用外）` のような範囲・列挙・注記は、保存の時に断られる。根拠の行が複数ある時は、いちばん当たる 1 行を選ぶ。適用外の理由は JSON の外の本文に書く。返す前に、全部の `location` をこの形と照らす。」
    - 依頼文に「JSON は次の欄だけで書く」と添える（ほかの欄があると、手順 4 で拒否される）: 全体は `axes`・`score`・`verdict`・`must_pass_failures`・`findings`・`principle_evidence`、`axes` の要素は `id`・`score`・`evidence`（根拠の引用。任意）、`findings` の要素は `criterion_id`・`severity`・`location`・`comment`・`recurs`（前の回の指摘を渡した時だけ）。
    - 作成意図・設計判断・会話履歴・自己評価は渡さない（`forbid_to_reviewer`）。skill の内容の埋め込みもしない。
 3. レビュアーが返した JSON（`output_schema` の形）を `.tmp/` 配下のファイルに UTF-8 で保存する。Agent の結果から agent_id と実行モデルを転記する。取得できなかった値は `unavailable`。
