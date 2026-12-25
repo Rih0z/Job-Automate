@@ -1,0 +1,1027 @@
+{
+ "schema": "compliance-review/anthropic-03-v1",
+ "date": "2026-12-25",
+ "target": "issue/anthropic-03.md",
+ "purpose": "公式の原則が変わった時に、それを使った古い審査の記録を見直しの対象にする",
+ "reviewer": "readonly-reviewer（別エージェント。作成者は判定していない）",
+ "acceptance": {
+  "checked_on": "2026-12-25",
+  "commit": "82fac97",
+  "how": "原則の JSON の写しで 1 件だけ変え、anthropic_catalog.review_manifest で作り直した一覧を、変える前の一覧と skill_review_lib.same_principles で照らした。valid が true なら前の記録は有効、false なら再レビューの対象。採点が引く原則は 25 件。変えた欄は、文は current_statement、取得日は fetched",
+  "conditions": [
+   {
+    "condition": "採点に使った原則の ID と、判定に効く内容の hash を記録する",
+    "result": "満たす",
+    "evidence": "append_skill_review_record.py が best_practices_snapshot.principles に id・judgment_sha256・source_url を保存する。試験 .claude/skills/_shared/scripts/test_anthropic_review_manifest.py。82fac97 の push の CI（checks、実行 51794226915）が成功"
+   },
+   {
+    "condition": "参照する原則が変わった記録を、再レビューの対象にする",
+    "result": "満たす",
+    "evidence": "試験 .claude/skills/_shared/scripts/test_anthropic_review_manifest.py（検査が STALE にする）。82fac97 の push の CI（checks、実行 51794226915）が成功",
+    "runs": [
+     {
+      "case": "採点が引く原則の文を変える",
+      "id": "authoring.avoid-time-sensitive",
+      "valid": false
+     }
+    ]
+   },
+   {
+    "condition": "取得日だけの更新と、無関係な原則の変更では、有効性が変わらない",
+    "result": "満たす",
+    "evidence": "無関係な原則の文を変える場合は、試験では空白を足すだけなので、下の照合が証拠。取得日で変わらないのは judgment_sha256 を持つ記録だけで、旧形式は file 全体の hash で照らすので、取得日の変更でも再レビューの対象になる（厳しい側）",
+    "runs": [
+     {
+      "case": "採点が引く原則の取得日だけを変える",
+      "id": "authoring.avoid-time-sensitive",
+      "valid": true
+     },
+     {
+      "case": "採点が引かない原則の文を変える",
+      "id": "rules.paths-only-frontmatter",
+      "valid": true
+     }
+    ]
+   },
+   {
+    "condition": "旧形式の移行（履歴として読め、照合もできる）",
+    "result": "満たす",
+    "evidence": "file 全体の sha256 だけの旧形式でも照合できる。原則の欄が無い、さらに古い記録（129 件）は、内容と採点基準の hash が合えば原則を照らさずに有効になるが、今の 76 個は全部、新しい形の PASS の記録を持つので、これに頼っている物は無い。旧形式の記録がある履歴で skill_review_gate.py --all --strict が PASS=76 BASELINE_DEBT=0 NEEDS_REVIEW=0",
+    "runs": [
+     {
+      "case": "旧形式（file の sha256 だけ）、変更なし",
+      "valid": true
+     },
+     {
+      "case": "旧形式、採点が引く原則の文を変える",
+      "id": "authoring.avoid-time-sensitive",
+      "valid": false
+     }
+    ]
+   },
+   {
+    "condition": "レビュー中の基準の変更を検出する",
+    "result": "満たす",
+    "evidence": "保存の時に、始めに取った一覧と今の一覧を比べて断る。試験 .claude/skills/_shared/scripts/test_anthropic_review_manifest.py。82fac97 の push の CI（checks、実行 51794226915）が成功"
+   },
+   {
+    "condition": ".claude/skills/ 配下を skill 単位で棚卸しし、適用か適用外の理由を残す",
+    "result": "満たす",
+    "evidence": "この記録の inventory（76 個）"
+   }
+  ]
+ },
+ "search": {
+  "scope": "追跡する全 file。除いたのは .claude/skills/_shared/anthropic-principles/（原則そのもの）と .claude/review-history/skill-review/（review-skill の記録。適用済み）",
+  "terms": [
+   "anthropic-principles",
+   "anthropic-best-practices",
+   "anthropic_catalog",
+   "公式の原則",
+   "公式原則",
+   "公式準拠",
+   "principle_id",
+   "\"principles\"",
+   "原則の ID の全部（カタログの id）"
+  ],
+  "counted_at": "a2cef6f",
+  "hits": 133
+ },
+ "inventory": [
+  {
+   "skill": "agent-harness-bootstrap",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "手順 7 の審査は原則の ID を書くが、生成した直後の合否にだけ使い、保存しない。対象に作って残す harness-compliance-roadmap.md は課題の表と点検の手順で、原則ごとの判定を持たない"
+  },
+  {
+   "skill": "ai-automation",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "architecture-diagram-docs",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "文書の作り方のカタログの採否の表が原則の ID を 1 つ引くだけで、審査の結果ではない"
+  },
+  {
+   "skill": "article-html-from-json",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "principles という名の自分の欄で、公式の原則の JSON ではない"
+  },
+  {
+   "skill": "avoid-ai-generated-design-look",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "blind-eval-harness",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "blog-seo-growth-planner",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "business-idea",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "business-proposal",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "chatbot-operation-design",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "craft-beer-news-research",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "creative-text-art",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "customer-persona-design",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "別の製品の「公式の原則」の話で、公式の原則の JSON ではない"
+  },
+  {
+   "skill": "debate-proposal",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "docs-portal-html",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "general-news-research",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "generic-proposal",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "handoff-cold-read",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "harness-compliance-audit",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "判定に原則の ID を書くが、応答か、頼まれた時だけの一時の file で、後で読む手順が無い。使い回せる記録は anthropic-04 と CR-37 が作る"
+  },
+  {
+   "skill": "harness-placement-review",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "判定に原則の ID を書くが、一時の file だけで、後で読む手順が無い"
+  },
+  {
+   "skill": "harness-setup-review",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "判定に原則の ID を書くが、応答と一時の state だけで、セットアップ 1 回の間だけ使う"
+  },
+  {
+   "skill": "ibm-carbon-design-system",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "investment-portfolio-analysis",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "issue-lifecycle-tracking",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "it-proposal",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "it-tech-news-research",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "mcp-server-review",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "公式の原則の JSON でなく、登録簿 best-practices の側のカタログで審査する。審査の記録はまだ 0 件で、後で読む手順も無い"
+  },
+  {
+   "skill": "mcp-server-setup",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "minimal-first-development",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "公式準拠の採点には使わないと書いているだけで、審査の結果を残さない"
+  },
+  {
+   "skill": "model-cost-optimization-routing",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "multi-tenant-template-injector",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "parallel-push-queue",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "playwright-mcp-e2e-testing",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "progress-report-format",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "readable-tech-docs",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "repo-hygiene-patrol",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "research-deliverable-review",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-ai-automation",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-blog",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-business-idea",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-changes",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-chatbot-operation-design",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "自分の観点の由来の説明で、公式の原則の JSON を引かない"
+  },
+  {
+   "skill": "review-gate",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "harness-plan の観点が原則の ID を引くが、回ごとの記録は同じ審査の間だけ使う"
+  },
+  {
+   "skill": "review-implementation",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-ops",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-oss-contribution",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-persona-analysis",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-proposal",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-skill",
+   "cites": true,
+   "handling": "適用済み",
+   "reason": "公式の原則の ID と判定に効く内容の hash を、追跡する記録に残し、commit の検査が今の原則と照らす"
+  },
+  {
+   "skill": "review-slides",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-specification",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "review-thumbnail",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "select-slop-viewpoints",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "seo-keyword-article-planner",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "server-automation",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "server-init",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "server-windows-standard",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "single-session-tdd",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "skill-authoring-guide",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "公式の原則を手引きとして示すだけで、審査の結果を残さない"
+  },
+  {
+   "skill": "skills-audit",
+   "cites": true,
+   "handling": "適用外",
+   "reason": "判定に原則の ID を書くが、応答の表だけで保存せず、表を後で読む手順が無い（compliance-roadmap.md の全体の監査は、新しい指摘を compliance-status.json に写す。写した先の古さは anthropic-09 が受け持つ）。使い回す記録を作る時は anthropic-08 が受け持つ。別に、対象が 0 件の時に一覧全体のレビュアーが先に起動する順を 1.4.3 で直した"
+  },
+  {
+   "skill": "slide-clarity-review",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "slide-composition-planner",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "slide-japanese-review",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "slides-pro",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "sns-square-slides",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "source-verification-scan",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "specification",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "staged-investigation-workflow",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "stop-ai-slop-jp",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "table-message-design",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "test-first-development",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "three-agent-tdd-workflow",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "thumbnail-generation",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "ui-design-guidelines",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "workflow-coverage-and-structure",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  },
+  {
+   "skill": "year-end-adjustment-csv",
+   "cites": false,
+   "handling": "適用外",
+   "reason": "検索の語（置き場の名前・言い換え・原則の ID）に当たる file が無く、公式の原則を引いた結果を残さない"
+  }
+ ],
+ "outside_skills": [
+  {
+   "path": ".claude/skills/_shared/compliance-status.json",
+   "handling": "対象の外。anthropic-09 が引き受けた",
+   "reason": "principles の行と、課題が引く原則。審査の記録ではなく、手で保つ採用状況と課題の一覧。原則が変わっても見直しを促さない。候補は handed_over"
+  },
+  {
+   "path": "issue/criteria/anthropic-best-practices-audit.json（AGENTS.md の公式照合の観点）",
+   "handling": "適用外",
+   "reason": "観点の定義。結果は harness-compliance-audit の応答に入り、保存しない"
+  },
+  {
+   "path": ".claude/review-history/compliance/",
+   "handling": "適用外",
+   "reason": "課題ごとの日付つきの履歴で、合否を使い回さない。cr194 と cr196 の物は compliance-roadmap.md が後で読むが、モデルの版・手引きの sha256・公式の説明の変化という別の見直しのきっかけがある"
+  },
+  {
+   "path": ".claude/skills/_shared/ のほかの file、.claude/hooks/、.githooks/、AGENTS.md・CLAUDE.md・README.md、.claude/ の表と手引き、docs/、issue/、workflows/、review-history のほかの記録",
+   "handling": "適用外",
+   "reason": "観点・規則・道具・試験・手引き・説明・生成物・履歴の引用で、原則ごとの審査の結果を持たない。例外は issue/criteria/fixtures/anthropic-01/representative-review.json で、原則ごとの判定を持つが、固定の見本で使い回さない"
+  }
+ ],
+ "handed_over": {
+  "to": "issue/anthropic-09.md",
+  "counted_at": "bf4bc8a",
+  "note": "見直しの候補で、誤りと決まった数ではない。見直して変えなかった行は候補に残り、別の理由で行を変えると候補から消える。起票と同じ日に変わった原則は、課題の側では数えない",
+  "ledger_rows": [
+   {
+    "id": "authoring.degrees-of-freedom",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "claude-md.agents-md-import",
+    "principle_commit": "e6998a4",
+    "principle_date": "2026-12-19",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "not-applicable"
+   },
+   {
+    "id": "claude-md.compaction-instructions",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "statement",
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "claude-md.emphasis-single-line",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "statement",
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "claude-md.size-target-200",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "d37b53c",
+    "ledger_date": "2026-12-19",
+    "status": "adopted"
+   },
+   {
+    "id": "claude-md.treat-like-code",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "statement",
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "context.subagents-for-investigation",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "hooks.config-locations",
+    "principle_commit": "e6998a4",
+    "principle_date": "2026-12-19",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "hooks.exit0-stderr-debug-only",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "hooks.sessionstart-stdout-is-context",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "hooks.stop-gate-and-block-cap",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "hooks.timeout-defaults",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "hooks.userpromptsubmit-additionalcontext",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "interview.askuserquestion-spec",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "memory.auto-memory-limits",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "not-applicable"
+   },
+   {
+    "id": "permissions.narrow-allow-skips-classifier",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b87691b",
+    "ledger_date": "2026-12-23",
+    "status": "adopted"
+   },
+   {
+    "id": "permissions.preapprove-and-sandbox",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "7999b95",
+    "ledger_date": "2026-12-02",
+    "status": "not-applicable"
+   },
+   {
+    "id": "review.adversarial-subagent",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "review.over-report-caution",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "rules.no-paths-loaded-at-launch",
+    "principle_commit": "bc3ef1e",
+    "principle_date": "2026-12-01",
+    "changed_fields": [
+     "statement",
+     "check"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "rules.path-scoped-trigger-on-read",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "skills.allowed-tools-is-preapproval",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "skills.description-specific-keywords",
+    "principle_commit": "7999b95",
+    "principle_date": "2026-12-02",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "352399f",
+    "ledger_date": "2026-11-27",
+    "status": "partial"
+   },
+   {
+    "id": "skills.disallowed-tools",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b87691b",
+    "ledger_date": "2026-12-23",
+    "status": "not-applicable"
+   },
+   {
+    "id": "skills.frontmatter-fields",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "skills.listing-budget",
+    "principle_commit": "7999b95",
+    "principle_date": "2026-12-02",
+    "changed_fields": [
+     "statement",
+     "check"
+    ],
+    "ledger_commit": "352399f",
+    "ledger_date": "2026-11-27",
+    "status": "backlog"
+   },
+   {
+    "id": "skills.nested-and-live-reload",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "subagents.frontmatter-fields-and-name-rules",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "subagents.limit-tools-to-enforce",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "tools.description-detailed",
+    "principle_commit": "7999b95",
+    "principle_date": "2026-12-02",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "352399f",
+    "ledger_date": "2026-11-27",
+    "status": "not-applicable"
+   },
+   {
+    "id": "verification.gate-strength",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "adopted"
+   },
+   {
+    "id": "workflow.explore-plan-code",
+    "principle_commit": "661d9ff",
+    "principle_date": "2026-12-25",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "7999b95",
+    "ledger_date": "2026-12-02",
+    "status": "adopted"
+   },
+   {
+    "id": "workflow.fan-out-scope-allowed-tools",
+    "principle_commit": "dec42bd",
+    "principle_date": "2026-10-27",
+    "changed_fields": [
+     "statement"
+    ],
+    "ledger_commit": "b058f28",
+    "ledger_date": "2026-10-08",
+    "status": "not-applicable"
+   }
+  ],
+  "open_findings": [
+   {
+    "id": "CR-68",
+    "status": "open",
+    "reported": "2026-11-26",
+    "principles_changed_later": [
+     "skills.listing-budget",
+     "skills.description-specific-keywords"
+    ]
+   },
+   {
+    "id": "CR-72",
+    "status": "open",
+    "reported": "2026-11-28",
+    "principles_changed_later": [
+     "workflow.explore-plan-code"
+    ]
+   },
+   {
+    "id": "CR-73",
+    "status": "open",
+    "reported": "2026-11-28",
+    "principles_changed_later": [
+     "claude-md.treat-like-code"
+    ]
+   },
+   {
+    "id": "CR-76",
+    "status": "open",
+    "reported": "2026-11-28",
+    "principles_changed_later": [
+     "claude-md.treat-like-code"
+    ]
+   },
+   {
+    "id": "CR-195",
+    "status": "open",
+    "reported": "2026-12-22",
+    "principles_changed_later": [
+     "skills.allowed-tools-is-preapproval"
+    ]
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "stage": "計画（review-gate の harness-plan）",
+   "rounds": [
+    {
+     "score": 74,
+     "verdict": "FAIL"
+    },
+    {
+     "score": 73,
+     "verdict": "FAIL"
+    },
+    {
+     "score": 87,
+     "verdict": "PASS"
+    }
+   ],
+   "note": "2 回目の後に別エージェントが見直し、票の完了条件に無い仕組み（台帳の見直しの決まり）を外して anthropic-09 へ渡した"
+  },
+  {
+   "stage": "skill の採点（review-skill、skills-audit 1.4.3）",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/skills-audit/20261225T140542Z-63d7e3a4.json"
+  },
+  {
+   "stage": "この記録と、skills-audit の手順の照合（作成者でない 1 人）",
+   "verdict": "PASS",
+   "conditions": "acceptance の 6 つを全部、満たすと判定した",
+   "inventory": "76 個が過不足なく一致し、誤り 0 件。後で使う手順の見落とし 0 件",
+   "trace": [
+    "全体の監査で 0 件: ステップ 1 の手順 4 で「対象 0 件」と報告して終わる。エージェントは起動しない",
+    "全体の監査で 1 件以上: ステップ 1、0、2、3 の順",
+    "名前を指定: ステップ 0 を行わない",
+    "鮮度が HOLD のまま: 何も起動せず「監査未実施」と報告して終わる"
+   ],
+   "note": "文を追った確認で、実際には動かしていない。軽い指摘 6 件のうち、この記録の言葉の不足 4 件は直した"
+  }
+ ]
+}

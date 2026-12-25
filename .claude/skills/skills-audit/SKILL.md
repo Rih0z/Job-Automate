@@ -6,8 +6,8 @@ allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/a
 argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.4.2
-  history: "1.4.2 公式ソースの鮮度を確かめられない時（命令の失敗と、HOLD・REFETCH が解けない時）は、監査を始めずに終えると決めた。全体の監査では、鮮度をステップ 0 より先に見る（CR-112）。1.4.1 Python が無い時は、ステップ 0 だけでなく監査全体を始めない形にした（CR-112）。1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（課題 anthropic-05）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.4.3
+  history: "1.4.3 全体の監査は、ステップ 1 の全部を済ませてからステップ 0 を行う順にした。対象が 0 件の時に、一覧全体のレビュアーが先に起動しないようにするため（課題 anthropic-03）。1.4.2 公式ソースの鮮度を確かめられない時（命令の失敗と、HOLD・REFETCH が解けない時）は、監査を始めずに終えると決めた。全体の監査では、鮮度をステップ 0 より先に見る（CR-112）。1.4.1 Python が無い時は、ステップ 0 だけでなく監査全体を始めない形にした（CR-112）。1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（課題 anthropic-05）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit
@@ -44,7 +44,7 @@ metadata:
 
 ### ステップ0: 一覧全体の検査（skill 名を指定しない全体の監査の時だけ）
 
-1件ずつの監査では、同名の重複・一覧の費用・写しの食い違いが見えない（規則 JSON の `failure_modes` FM-1）。全体の監査では、ステップ 1 の手順 5（鮮度）で止まらないことを先に確かめてから、次を行い、ステップ 1 に進む。
+1件ずつの監査では、同名の重複・一覧の費用・写しの食い違いが見えない（規則 JSON の `failure_modes` FM-1）。全体の監査では、先にステップ 1 の全部（対象の検出、0 件の時の終了、鮮度、原則の解決）を済ませる。そこで終了・中断したら、このステップも行わない。止まらなければ次を行い、ステップ 2 に進む。
 
 1. home（`~/.claude`）を含めるかを、対話できる時は利用者に 1 問で聞く。home の `skills/synced/<束>/` は同期された写しとして読む（運用環境で観察した配置で、公式の記述ではない）。対話できない時は含めず、報告の冒頭に「home は未検査」と書く。
 2. 移植元ルートで script を実行する。出力は OS の一時ディレクトリに置き、対象や公開リポジトリには保存しない（description の本文と、`--absolute-paths` を付けた時は利用者名を含むパスが入る）:
@@ -55,11 +55,13 @@ metadata:
 
 ### ステップ1: 対象ファイルの検出（このセッションで行う）
 
+全体の監査では、この節を終えたらステップ 0 を行ってから、ステップ 2 に進む。
+
 1. 対象リポジトリの `.claude/skills/*/SKILL.md` と `.claude/commands/*.md` を Glob で検出し、絶対パスの一覧を作る。手順 4〜6 の基準ファイルはスキルの移植元ルートで確認する。
 2. `$ARGUMENTS` が指定されている場合はその skill 名に一致するファイルのみに絞る
 3. 各ファイルの中身は読み込まない（読み込みは監査エージェント側の役割）
 4. 一覧が 0 件なら終了する（使用例参照）。項目別カタログと旧形式の両方が無ければ監査を中断する
-5. `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う。全体の監査では、この手順はステップ 0 の前に済ませてある。次のどちらかなら、Python が無い時と同じく、エージェントを起動せず「監査未実施（公式ソースの鮮度を確かめられない: <理由>）」と報告して終える。暫定の判定は出さない: (a) 命令が 0 以外で終わった（理由は標準エラーの 1 行）、(b) 出力の `next` が `HOLD`、または `REFETCH` で、`next_text` のとおりに直しても `USE` か `UNVERIFIED` にならない（理由は `next` と出典の ID）。取得できない出典があれば、この出力を報告に添える。WebFetch は allowed-tools に入れていないので、使う時は許可を求められる
+5. `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う。次のどちらかなら、Python が無い時と同じく、エージェントを起動せず「監査未実施（公式ソースの鮮度を確かめられない: <理由>）」と報告して終える。暫定の判定は出さない: (a) 命令が 0 以外で終わった（理由は標準エラーの 1 行）、(b) 出力の `next` が `HOLD`、または `REFETCH` で、`next_text` のとおりに直しても `USE` か `UNVERIFIED` にならない（理由は `next` と出典の ID）。取得できない出典があれば、この出力を報告に添える。WebFetch は allowed-tools に入れていないので、使う時は許可を求められる
 6. 移植元ルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve --kind skills` を実行して、該当する原則ファイルの絶対パスを取得する。カタログがあるのに解決に失敗した場合は中断する。旧形式だけが配布された環境では、その絶対パスを渡して互換経路を使った旨を報告する。
 
 ### ステップ2: 監査エージェントの起動
