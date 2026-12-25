@@ -69,7 +69,7 @@ def derive_axes(violations, llm_results, practices, clarity):
     for a in clarity["axes"]:
         weight = a.get("weight", AXIS_MAX)
         penalty, basis = 0, []
-        for pid in a.get("practice_ids", []):
+        for pid in a.get("practices", []):
             if pid not in failed:
                 continue
             kind, n = failed[pid]

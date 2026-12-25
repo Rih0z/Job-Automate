@@ -11,7 +11,8 @@
       ある時、PASS でも合格を止めた理由（blocking_findings）がある時、置き場に読めない record がある時も 1。
 
 reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passed} | {practice_id,applicable:false,reason}], "fixes":[...],
-  "story_findings":[{slide,kind,problem,fix}]}
+  "story_findings":[{slide,kind,problem,fix}], "limitations":["描画未確認"]}
+  limitations（点検員が確かめられなかった事。任意。空でない文字列の配列）は、record の summary の limitations に足す。
   story_findings（話の流れの指摘。必須・空配列可。全ての --score-mode で検査）は点数・ゲートに入れず、record の
   story_findings と summary の末尾「話の流れの指摘 N 件」に出す。形は gate.validate_story_findings。
   applicable:false（対象外）にできるのは applies_when.deck を持つ practice だけ。auto_trigger を持つ practice を
@@ -72,6 +73,9 @@ def parse_review(text):
         items = review.get(field, [])
         if not isinstance(items, list) or not all(isinstance(x, dict) and isinstance(x.get(key), str) for x in items):
             raise ValueError("%s must be an array of objects with a string %s" % (field, key))
+    notes = review.get("limitations", [])
+    if not isinstance(notes, list) or not all(isinstance(x, str) and x.strip() for x in notes):
+        raise ValueError("limitations must be an array of non-empty strings")
     json.dumps(review, ensure_ascii=False).encode("utf-8")  # UTF-8 にできない字は、記録を出す前に断る
     return review
 
@@ -147,6 +151,9 @@ def main(argv=None):
             review_text = f.read()
         doc = sc.load_json(args.practices)
         clarity = sc.load_json(args.clarity)
+        errors = sc.axis_basis_errors(clarity["axes"], {p["id"] for p in doc["practices"]})  # 参照する項目が 0 件と読むと、点検なしで PASS になる
+        if errors:
+            raise ValueError("%s: %s" % (args.clarity, "、".join(errors)))
         facts = sc.load_json(args.facts) if args.facts else None
         if args.facts and (not isinstance(facts, dict) or not isinstance(facts.get("slides"), list)):  # 0 件と読むと対象外の検査が通る
             raise ValueError("%s: slides の配列が無い（別の file ではないか）" % args.facts)
@@ -161,7 +168,7 @@ def main(argv=None):
         return 3
 
     practices = {p["id"]: p for p in doc["practices"]}
-    referenced = {pid for a in clarity["axes"] for pid in a.get("practice_ids", [])}
+    referenced = {pid for a in clarity["axes"] for pid in a.get("practices", [])}
     llm_practices = [p for pid, p in practices.items() if pid in referenced and p["check"].get("method") == "llm"]
 
     axes, llm_results = review.get("axes", []), review.get("llm_results", [])
@@ -200,7 +207,7 @@ def main(argv=None):
                 urls.append(url)
 
     digest = file_sha256(args.deck)
-    limitations = list(auto.get("limitations", []))
+    limitations = list(auto.get("limitations", [])) + review.get("limitations", [])
     if digest is None:
         limitations.append("hash not computed")
     reviewed_at = args.reviewed_at or datetime.now().astimezone().isoformat(timespec="seconds")

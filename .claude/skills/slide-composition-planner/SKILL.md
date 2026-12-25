@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python .claude/skills/_shared/scripts/v
 argument-hint: "<元資料の絶対パス（任意）> [目的・聴衆・発表時間]"
 metadata:
   provenance: domain-prompt
-  version: "1.4.2"
+  version: "1.4.3"
 ---
 
 # スライド構成決定（pptx 生成の前段）
@@ -142,20 +142,28 @@ v3 の例（抜粋）:
 }
 ```
 
-### 最小の例（2 枚抜粋。実際は全枚数を書く）
+### 最小の例（版 3。このままで検査を通る。写して枚数と章を増やす）
 
 ```json
 {
+  "spec_version": 3,
   "audience": "経営会議の出席者", "goal": "来期の投資案を承認してもらう",
   "key_message": "投資すれば 2 年で回収できる", "storyline": "課題 → 解決策 → 根拠 → 次の行動",
   "design": { "palette_ref": null },
+  "narrative": {
+    "audience_profile": { "uses": "表計算ソフトと月次の報告書" },
+    "takeaways": [ { "id": "t1", "text": "自動化への投資は 2 年で回収できる" } ]
+  },
+  "sections": [ { "id": "s1", "theme": "手作業の費用" } ],
   "slides": [
-    { "no": 2, "role": "content", "action_title": "現行の手作業が月 80 時間を消費している",
-      "key_message": "自動化の余地が大きい", "evidence_type": "chart",
-      "points": ["月次集計に 50 時間", "確認作業に 30 時間"], "layout_hint": "chart",
+    { "no": 1, "role": "content", "section": "s1", "supports": ["t1"],
+      "intent": "投資を回収できる根拠を示す",
+      "action_title": "自動化への投資は 2 年で回収できる",
+      "key_message": "減る作業時間の費用が投資を上回る", "evidence_type": "chart",
+      "points": ["手作業は今、月 80 時間", "自動化で月 60 時間が減る"], "layout_hint": "chart",
       "content_source": "https://example.com/audit-report", "focal_element": "number",
       "emphasis_role": "focus", "text_size_class": "body" },
-    { "no": 8, "role": "closing", "action_title": "来月、試験導入に着手する",
+    { "no": 2, "role": "closing", "section": "s1", "action_title": "来月、試験導入に着手する",
       "key_message": "承認をいただきたい", "evidence_type": "proposal", "points": ["承認の依頼", "試験導入の日程"],
       "layout_hint": "closing", "content_source": null, "focal_element": "title",
       "emphasis_role": "neutral", "text_size_class": "title" }
@@ -185,7 +193,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py deck-spec <deck-spe
 python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.json>
 ```
 
-終了コード 0 で合格。1 は違反（`slide N: <practice id> violated (...)` の形で出る。設計図 v2・v3 の構造の誤りは `slide 3: intent missing (purpose-and-premise)`・`slide 5: bridge missing (bridge)` のように、関係する観点の id を括弧で添えて出る）、2 は読込エラー。
+終了コード 0 で合格。1 は違反（`slide N: <practice id> violated (...)` の形で出る。設計図 v2・v3 の構造の誤りは `slide 3: intent missing (purpose-and-premise)`・`slide 5: bridge missing (bridge)` のように、関係する観点の id を括弧で添えて出る）、2 は検査できなかった時（読込エラー、`slides` が無い・`slides` や `points` が配列でないなど JSON の形の誤り）で、違反の有無は分からない。
 
 ## 機械検査できない観点（作る側のセルフチェック）
 
@@ -201,7 +209,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 - 検査で同じ項目が直しても再び落ちる・違反が減らない: 直しを重ねる前に、別のエージェントに基準（`slide-best-practices.json`）と構成の食い違いを見直させる（不合格の後の進め方の共通の規則は `.claude/skills/_shared/review-conflict-policy.json` の loop_policy。無い環境では、回数で止めず、この見直しをしてから直す）。見直しの結論が基準側を変えることなら、基準を黙って緩めず、通らない項目と理由をユーザーに示して判断を仰ぐ（基準の変更は規約の変更に当たる）。この skill の重大な指摘は検査の違反（exit 1）で、同じ趣旨かは practice id で判定する。
 - `palette_ref` が無い: 役割名だけで出力し、色の決定は生成側に任せる（その旨を報告する）。
 - v2・v3 の構造の誤り（`slide 3: intent missing (purpose-and-premise)`・`slide 4: supports missing (supports-takeaway)` など）: 括弧の観点の id を手がかりに、その項目を書き足すか直す。例を含まない資料で `example` 等の誤りが出たら、項目自体を消す（書かなければ検査されない）。`supports-takeaway` で落ちたスライドは、支える持ち帰りを書けないなら付録に移すか削る（持ち帰りを増やして通さない）。
-- 検査コマンドが実行できない（python が無い、スクリプトや `slide-best-practices.json` が無い、終了コード 2）: 検査を飛ばして先へ進まない。何が実行できなかったかを報告し、`deck-spec.json` は「未検査」と明記してユーザーに渡す。
+- 検査コマンドが実行できない（python が無い、スクリプトや `slide-best-practices.json` が無い、終了コード 2）: 終了コード 2 の理由が `deck-spec.json` の形の誤りなら、直して検査し直す。それ以外は、検査を飛ばして先へ進まない。何が実行できなかったかを報告し、`deck-spec.json` は「未検査」と明記してユーザーに渡す。
 
 ## 使用例
 
@@ -209,6 +217,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 更新履歴
 
+- 1.4.3（2026-12-25）: 最小の例を版 3 の形にした（前の例は版 1 で、写すと新しい検査を受けずに合格した）。JSON の形の誤りを、違反（1）でなく終了コード 2 で返す（CR-217）
 - 1.4.2（2026-12-25）: `deck-spec.json` の既定の保存先を決めた（CR-112）
 - 1.4.1（2026-12-25）: allowed-tools の `Bash` を、検査の `validate_slide_data.py` だけに絞った（CR-112）
 - 1.4.0（2026-11-30）: 検査が 2 周で通らない時にすぐ聞く規則を、同じ項目の再発・違反が減らない時に別のエージェントの見直しを挟む形にした（CR-81 の段 2）

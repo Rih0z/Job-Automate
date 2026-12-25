@@ -5,7 +5,7 @@
       "id": "ax-message",
       "title": "主張と構成",
       "weight": 20,
-      "practice_ids": [
+      "practices": [
         "assertion-title",
         "conclusion-first",
         "storyline-contrast",
@@ -20,7 +20,7 @@
       "id": "ax-text",
       "title": "テキスト量と読みやすさ",
       "weight": 20,
-      "practice_ids": [
+      "practices": [
         "concise-text",
         "bullets-limit",
         "glance-test",
@@ -31,7 +31,7 @@
       "id": "ax-design",
       "title": "視覚設計（焦点・色・余白・整列）",
       "weight": 20,
-      "practice_ids": [
+      "practices": [
         "focal-point",
         "color-restraint",
         "neutral-base",
@@ -46,7 +46,7 @@
       "id": "ax-evidence",
       "title": "根拠と図表",
       "weight": 20,
-      "practice_ids": [
+      "practices": [
         "visual-evidence",
         "content-source",
         "source-locator-visible"
@@ -56,7 +56,7 @@
       "id": "ax-legibility",
       "title": "可読性・アクセシビリティ（コントラスト・文字サイズ・色以外の手がかり）",
       "weight": 20,
-      "practice_ids": [
+      "practices": [
         "contrast-minimum",
         "contrast-measured",
         "graphic-contrast",

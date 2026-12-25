@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -412,7 +413,7 @@ class ValidateOthers(unittest.TestCase):
     @staticmethod
     def axes5(refs=None, weights=None):
         weights = weights or [20] * 5
-        return [{"id": "ax%d" % i, "title": "t", "weight": w, "practice_ids": refs or ["fx-a"]}
+        return [{"id": "ax%d" % i, "title": "t", "weight": w, "practices": refs or ["fx-a"]}
                 for i, w in enumerate(weights)]
 
     def test_T18_clarity(self):
@@ -425,6 +426,18 @@ class ValidateOthers(unittest.TestCase):
         self.assertIn("axes must be 5", out)
         code, out = self.clarity(self.axes5(weights=[20, 20, 20, 20, 10]))
         self.assertIn("weights must sum to 100", out)
+
+    def test_clarity_axis_needs_a_basis(self):
+        """軸は practices か operational_reason を持つ。前の欄の名前（practice_ids）だけの軸も欠けとする（CR-149 の決まり）。"""
+        axes = self.axes5()
+        del axes[0]["practices"]
+        for extra, expected in (({}, 1), ({"practices": []}, 1), ({"practice_ids": ["fx-a"]}, 1),
+                                ({"operational_reason": " "}, 1), ({"operational_reason": "運用の理由"}, 0)):
+            with self.subTest(extra=extra):
+                code, out = self.clarity([dict(axes[0], **extra)] + axes[1:])
+                self.assertEqual(code, expected, out)
+                if expected:
+                    self.assertIn("ax0: practices か operational_reason が要る", out)
 
     def spec(self, spec, practices=None):
         pp = write_json(self.d, "p.json", practices_doc(practices or fx_deck_practices()))
@@ -439,8 +452,8 @@ class ValidateOthers(unittest.TestCase):
         s = good_spec()
         del s["slides"]
         code, out = self.spec(s)
-        self.assertEqual(code, 1)
-        self.assertIn("missing key: slides", out)
+        self.assertEqual(code, 2)  # 検査の対象が無いので、違反（1）ではなく「検査できない」（CR-217）
+        self.assertIn("slides の配列が無い", out)
         s = good_spec()
         del s["slides"][1]["role"]
         code, out = self.spec(s)
@@ -590,6 +603,39 @@ class Extract(unittest.TestCase):
         self.assertIn("font checked: 0/1 slides", f["limitations"])
 
 
+class ExtractAbsoluteTargets(unittest.TestCase):
+    """関連 file を絶対パス（/ppt/…）で書く道具の .pptx も、相対パスの物と同じに読む（CR-217）。"""
+
+    def test_layout_and_master(self):
+        self.assertTrue(self.compare("good")["layout_name"])  # 見出しの位置はマスターから継承する
+
+    def test_notes(self):
+        self.assertEqual(self.compare("counts")["notes_text"], "note")
+
+    def compare(self, kind):
+        with tempfile.TemporaryDirectory() as d:
+            facts = []
+            for name in ("relative.pptx", "absolute.pptx"):
+                path = os.path.join(d, name)
+                if not facts:
+                    build_pptx(path, kind)
+                else:
+                    with zipfile.ZipFile(os.path.join(d, "relative.pptx")) as src, zipfile.ZipFile(path, "w") as dst:
+                        for item in src.namelist():
+                            data = src.read(item)
+                            if item.startswith("ppt/") and item.endswith(".rels"):
+                                self.assertNotIn(b'Target="/', data)
+                                data = data.replace(b'Target="../', b'Target="/ppt/').replace(b'Target="slides/', b'Target="/ppt/slides/')
+                            dst.writestr(item, data)
+                out = os.path.join(d, name + ".json")
+                code, text = run(EXTRACT, path, "-o", out)
+                self.assertEqual(code, 0, text)
+                with open(out, encoding="utf-8") as f:
+                    facts.append(dict(json.load(f), file=None))
+            self.assertEqual(facts[0], facts[1])
+            return facts[1]["slides"][0]
+
+
 class ExtractDesign(unittest.TestCase):
     """色・位置の抽出（デザインレビューの入力）。"""
 
@@ -706,7 +752,7 @@ class CheckDeck(unittest.TestCase):
 
 # ================================================================ gate
 AXIS_IDS = ["ax0", "ax1", "ax2", "ax3", "ax4"]
-CLARITY = {"axes": [{"id": i, "weight": 20, "practice_ids": ["fx-a"]} for i in AXIS_IDS]}
+CLARITY = {"axes": [{"id": i, "weight": 20, "practices": ["fx-a"]} for i in AXIS_IDS]}
 LLM_PRACTICES = [practice("fx-llm-must", severity="must"), practice("fx-llm-should", severity="should")]
 SPLITS = {95: [19] * 5, 90: [18] * 5, 80: [16] * 5, 79: [16, 16, 16, 16, 15], 89.5: [18, 18, 18, 18, 17.5],
           69: [14, 14, 14, 14, 13], 59: [12, 12, 12, 12, 11], 85: [17] * 5}
@@ -820,7 +866,7 @@ class Finalize(unittest.TestCase):
         self.practices = write_json(self.d, "p.json", practices_doc(
             [practice("fx-llm-must", severity="must"), practice("fx-llm-should")]))
         self.clarity = write_json(self.d, "c.json", {"axes": [
-            {"id": i, "weight": 20, "practice_ids": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
+            {"id": i, "weight": 20, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
         self.auto = write_json(self.d, "a.json", {"violations": [], "limitations": ["font checked: 1/1 slides"]})
 
     def tearDown(self):
@@ -857,6 +903,28 @@ class Finalize(unittest.TestCase):
         code, out = self.finalize({"axes": axes_of(90), "llm_results": llm_ok(), "fixes": [], "story_findings": []})
         self.assertEqual(code, 2, out)
         self.assertIn("ERROR", out)
+
+    def test_clarity_axis_without_basis_is_not_a_pass(self):
+        """前の欄の名前（practice_ids）の clarity.json を渡した時、参照する項目が 0 件だったと読んで PASS にしない（CR-217）。"""
+        for basis in ({"practice_ids": ["fx-llm-must"]}, {"practices": "fx-llm-must"}, {"practices": ["fx-zzz"]}):
+            with self.subTest(basis=basis):
+                self.clarity = write_json(self.d, "c.json", {"axes": [dict(basis, id=i, weight=20) for i in AXIS_IDS]})
+                code, out = self.finalize({"axes": axes_of(90), "llm_results": [], "fixes": [], "story_findings": []})
+                self.assertEqual(code, 2, out)
+                self.assertIn("ax0", out)
+
+    def test_reviewer_limitations_are_recorded(self):
+        """画像なしの採点だったこと（描画未確認）を、record から後で確かめられる（CR-217）。"""
+        review = {"axes": axes_of(90), "llm_results": llm_ok(), "fixes": [], "story_findings": [], "limitations": ["描画未確認"]}
+        code, out = self.finalize(review)
+        self.assertEqual(code, 0, out)
+        summary = json.loads(out[out.index("{"):])["summary"]
+        self.assertIn("描画未確認", summary)
+        self.assertIn("font checked: 1/1 slides", summary)
+        for bad in ("描画未確認", [1], [" "]):
+            with self.subTest(limitations=bad):
+                code, out = self.finalize(dict(review, limitations=bad))
+                self.assertEqual(code, 3, out)
 
     def test_T54_extract_includes_paragraphs(self):
         pptx = os.path.join(self.d, "good.pptx")
@@ -906,9 +974,36 @@ class CannotRunIsNotAVerdict(unittest.TestCase):
         os.makedirs(folder)
         for name in ("check_deck.py", "extract_deck.py", "finalize_review.py", "gate.py"):
             shutil.copyfile(os.path.join(REVIEW_SCRIPTS, name), os.path.join(folder, name))
-        for name in ("check_deck.py", "extract_deck.py", "finalize_review.py"):
+        shutil.copyfile(VALIDATE, os.path.join(folder, "validate_slide_data.py"))  # slide_checks.py だけが無い形
+        for name in ("check_deck.py", "extract_deck.py", "finalize_review.py", "validate_slide_data.py"):
             with self.subTest(script=name), mock.patch.dict(os.environ, {"PYTHONIOENCODING": "cp932"}):
                 self.assert_cannot_run(os.path.join(folder, name))
+
+    def test_validate_slide_data_inputs_of_wrong_shape(self):
+        """違反（1）とも合格（0）とも読ませない。欄の欠けは今までどおり違反（CR-217）。"""
+        pp = write_json(self.dir, "p.json", practices_doc())
+        for name, command, value, practices in (
+                ("top is a list", "deck-spec", [], pp),
+                ("slides is an object", "deck-spec", dict(good_spec(), slides={}), pp),
+                ("slide is a string", "deck-spec", dict(good_spec(), slides=["x"]), pp),
+                ("practices without the array", "deck-spec", good_spec(), write_json(self.dir, "empty.json", {})),
+                ("top is a list", "clarity", [], pp),
+                ("top is a list", "palette", [], None),
+                ("slides is missing", "deck-spec", {k: v for k, v in good_spec().items() if k != "slides"}, pp),
+                ("axes is missing", "clarity", {}, pp),
+                ("roles is missing", "palette", {}, None),
+                ("points is a string", "deck-spec", dict(good_spec(), slides=[good_slide(1, points="abc")]), pp),
+                ("no practices to check with", "deck-spec", good_spec(), write_json(self.dir, "none.json", {"practices": []})),
+                ("no arrays", "practices", {}, None),
+                ("no practices", "practices", {"sources": [source()]}, None)):
+            with self.subTest(command=command, name=name):
+                self.assert_cannot_run(VALIDATE, command, write_json(self.dir, "in.json", value),
+                                       *(["--practices", practices] if practices else []))
+        spec = good_spec()
+        del spec["goal"]
+        code, text = run(VALIDATE, "deck-spec", write_json(self.dir, "in.json", spec), "--practices", pp)
+        self.assertEqual(code, 1, text)
+        self.assertIn("missing key: goal", text)
 
     def test_extract_deck_makes_output_folder(self):
         """手順の最初の script なので、作業フォルダが無ければ作る。作れない時は 2。"""
@@ -932,9 +1027,9 @@ class CannotRunIsNotAVerdict(unittest.TestCase):
 class DerivedScoring(unittest.TestCase):
     PRACTICES = [{"id": "fx-must", "severity": "must"}, {"id": "fx-should", "severity": "should"},
                  {"id": "fx-auto", "severity": "should"}]
-    CLARITY = {"axes": [{"id": "ax0", "weight": 20, "practice_ids": ["fx-must", "fx-should"]},
-                        {"id": "ax1", "weight": 20, "practice_ids": ["fx-auto"]},
-                        {"id": "ax2", "weight": 20, "practice_ids": []}]}
+    CLARITY = {"axes": [{"id": "ax0", "weight": 20, "practices": ["fx-must", "fx-should"]},
+                        {"id": "ax1", "weight": 20, "practices": ["fx-auto"]},
+                        {"id": "ax2", "weight": 20, "practices": []}]}
 
     def derive(self, violations, llm):
         import gate
@@ -955,7 +1050,7 @@ class DerivedScoring(unittest.TestCase):
 
     def test_T63_score_never_below_zero(self):
         import gate
-        clarity = {"axes": [{"id": "ax0", "weight": 5, "practice_ids": ["fx-must", "fx-should"]}]}
+        clarity = {"axes": [{"id": "ax0", "weight": 5, "practices": ["fx-must", "fx-should"]}]}
         llm = [{"practice_id": "fx-must", "passed": False}, {"practice_id": "fx-should", "passed": False}]
         self.assertEqual(gate.derive_axes([], llm, self.PRACTICES, clarity)[0]["score"], 0)
 
@@ -967,7 +1062,7 @@ class FinalizeScoreMode(unittest.TestCase):
         self.practices = write_json(self.d, "p.json", practices_doc(
             [practice("fx-llm-must", severity="must"), practice("fx-llm-should")]))
         self.clarity = write_json(self.d, "c.json", {"axes": [
-            {"id": i, "weight": 20, "practice_ids": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
+            {"id": i, "weight": 20, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
         self.auto = write_json(self.d, "a.json", {"violations": [], "limitations": []})
 
     def tearDown(self):
@@ -1346,7 +1441,7 @@ class NotApplicable(unittest.TestCase):
         self.d = self.tmp.name
         self.practices = write_json(self.d, "p.json", practices_doc(self.PRACTICES))
         self.clarity = write_json(self.d, "c.json", {"axes": [
-            {"id": i, "weight": 20, "practice_ids": [p["id"] for p in self.PRACTICES]} for i in AXIS_IDS]})
+            {"id": i, "weight": 20, "practices": [p["id"] for p in self.PRACTICES]} for i in AXIS_IDS]})
         self.auto = write_json(self.d, "a.json", {"violations": [], "limitations": []})
 
     def tearDown(self):
@@ -1406,7 +1501,7 @@ class NotApplicable(unittest.TestCase):
         import gate
         llm = self.ok(**{"fx-cond": self.na("fx-cond"), "fx-must-cond": self.na("fx-must-cond")})
         derived = gate.derive_axes([], llm, self.PRACTICES, {"axes": [{"id": "ax0", "weight": 20,
-                                                                        "practice_ids": ["fx-cond", "fx-must-cond"]}]})
+                                                                        "practices": ["fx-cond", "fx-must-cond"]}]})
         self.assertEqual((derived[0]["score"], derived[0]["basis"]), (20, []))
         g = gate.compute_gate([], llm, self.PRACTICES, axes_of(95))
         self.assertEqual(g["verdict"], "PASS")           # must の対象外は must の不合格に数えない
@@ -1443,7 +1538,7 @@ class RecordHashAndHistory(unittest.TestCase):
         self.practices = write_json(self.d, "p.json", practices_doc(
             [practice("fx-llm-must", severity="must"), practice("fx-llm-should")]))
         self.clarity = write_json(self.d, "c.json", {"axes": [
-            {"id": i, "weight": 20, "practice_ids": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
+            {"id": i, "weight": 20, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
         self.auto = write_json(self.d, "a.json", {"violations": [], "limitations": []})
         self.deck = os.path.join(self.d, "deck.pptx")
         build_pptx(self.deck, "good")
@@ -1806,6 +1901,20 @@ class DeckSpecV2(unittest.TestCase):
         self.assertEqual(self.spec(s)[0], 0)
         s = self.v2(glossary=[{"term": "Sales", "first_slide": 1}])
         self.assertIn("glossary: term, definition and first_slide required", self.spec(s)[1])
+
+
+class PlannerExample(unittest.TestCase):
+    def test_minimal_example_passes_the_newest_checks(self):
+        """SKILL.md の最小の例は写して使われる。古い版の形だと、新しい検査を受けずに合格する（CR-217）。"""
+        with open(os.path.join(SKILLS, "slide-composition-planner", "SKILL.md"), encoding="utf-8") as f:
+            text = f.read()
+        section = text[text.index("### 最小の例"):]
+        spec = json.loads(section[section.index("```json") + 7:].split("```")[0])
+        self.assertEqual(spec.get("spec_version"), 3)
+        with tempfile.TemporaryDirectory() as d:
+            code, out = run(VALIDATE, "deck-spec", write_json(d, "spec.json", spec),
+                            "--practices", os.path.join(SKILLS, "_shared", "slide-best-practices.json"))
+        self.assertEqual(code, 0, out)
 
 
 # ================================================================ 公開リポジトリのポリシー
@@ -2237,7 +2346,7 @@ class FinalizeStory(unittest.TestCase):
         self.practices = write_json(self.d, "p.json", practices_doc(
             [practice("fx-llm-must", severity="must"), practice("fx-llm-should")]))
         self.clarity = write_json(self.d, "c.json", {"axes": [
-            {"id": i, "weight": 20, "practice_ids": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
+            {"id": i, "weight": 20, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
         self.auto = write_json(self.d, "a.json", {"violations": [], "limitations": []})
 
     def tearDown(self):

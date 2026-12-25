@@ -7,7 +7,9 @@
   clarity   <clarity.json>   --practices <slide-best-practices.json>
   palette   <palette.json>
 
-終了コード: 0=合格（警告は WARN: として出る）/ 1=検査違反 / 2=引数・読込エラー。
+終了コード: 0=合格（警告は WARN: として出る）/ 1=検査違反 / 2=検査できない（引数の誤り、読み込みの失敗、想定外の例外、JSON の形の誤り）。
+形の誤りとするのは、最上位がオブジェクトでない、検査の対象の欄（slides・axes・sources・practices の配列、
+palette の roles のオブジェクト）が無いか型が違う、practices が空、points が配列でない、の時。ほかの欄の欠けや誤りは 1。
 違反は stderr、警告は stdout に出す。
 """
 import argparse
@@ -15,14 +17,19 @@ import hashlib
 import os
 import re
 import sys
+import traceback
 from datetime import date, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import slide_checks as sc  # noqa: E402
-
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
+
+try:
+    import slide_checks as sc  # noqa: E402
+except Exception as e:  # 例外のまま落ちると終了コードが 1 になり、検査違反と見分けられない
+    print("ERROR: 部品を読み込めない: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+    sys.exit(2)
 
 SOURCE_KEYS = ("id", "title", "url", "kind", "year", "verification", "retrieved_on", "max_age_days")
 PRACTICE_KEYS = ("id", "category", "title", "rule", "rationale", "severity", "check", "evidence", "adaptation")
@@ -43,7 +50,7 @@ LAYOUTS = ("title", "section", "content-1col", "content-2col", "chart", "image",
 FOCALS = ("title", "figure", "number", "image", "none")
 EMPHASIS = ("focus", "neutral", "functional", None)
 SIZE_CLASSES = ("title", "body", "note")
-TOP_KEYS = ("audience", "goal", "key_message", "storyline", "slides")
+TOP_KEYS = ("audience", "goal", "key_message", "storyline")  # slides の有無は main が先に確かめる
 SLIDE_KEYS = ("no", "role", "action_title", "key_message", "evidence_type", "points", "layout_hint",
               "content_source", "focal_element", "emphasis_role", "text_size_class")
 PALETTE_ROLES = ("focus", "surface-1", "surface-2", "border", "text-primary", "text-secondary",
@@ -474,8 +481,6 @@ def check_deck_spec(spec, practices, rep):
     for k in TOP_KEYS:
         if k not in spec:
             rep.err("missing key: %s" % k)
-    if not isinstance(spec.get("slides"), list):
-        return
     raw_color = False
     valid_slides = []
     for i, s in enumerate(spec["slides"], 1):
@@ -501,7 +506,7 @@ def check_deck_spec(spec, practices, rep):
         if any(RAW_COLOR.search(str(v)) for v in _strings(s)):
             raw_color = True
             rep.err("slide %s: raw color not allowed (use emphasis_role)" % no)
-    if any(RAW_COLOR.search(v) for k in TOP_KEYS[:4] for v in _strings(spec.get(k))):
+    if any(RAW_COLOR.search(v) for k in TOP_KEYS for v in _strings(spec.get(k))):
         raw_color = True
         rep.err("raw color not allowed")
     if version in (2, 3):                              # 2.0 も 2 と同じに扱う（変更前と同じ）
@@ -548,10 +553,8 @@ def check_clarity(clarity, practices, rep):
         rep.err("axes must be 5")
     if sum(a.get("weight", 0) for a in axes) != 100:
         rep.err("weights must sum to 100")
-    for a in axes:
-        for pid in a.get("practice_ids", []):
-            if pid not in ids:
-                rep.err("%s: unknown practice_id %s" % (a.get("id", "?"), pid))
+    for e in sc.axis_basis_errors(axes, ids):
+        rep.err(e)
 
 
 def check_palette(pal, rep):
@@ -573,6 +576,15 @@ def check_palette(pal, rep):
 
 
 # ------------------------------------------------------------------ main
+def need_list(doc, key, path):
+    """配列が無い JSON を 0 件と読むと、何も検査しないまま合格になる。"""
+    if not isinstance(doc, dict) or not isinstance(doc.get(key), list):
+        raise ValueError("%s: %s の配列が無い（別の file か、形の誤り）" % (path, key))
+    if key == "practices" and not doc[key]:
+        raise ValueError("%s: practices が空" % path)
+    return doc[key]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["practices", "deck-spec", "clarity", "palette"])
@@ -585,18 +597,30 @@ def main(argv=None):
     rep = Report()
     try:
         data = sc.load_json(args.path)
+        if not isinstance(data, dict):
+            raise ValueError("%s: 最上位がオブジェクトでない" % args.path)
         today = datetime.strptime(args.today, "%Y-%m-%d").date() if args.today else date.today()
         if args.command == "practices":
+            need_list(data, "sources", args.path)
+            need_list(data, "practices", args.path)
             check_practices(data, rep, today)
             if args.fetch_log:
                 check_fetch_log(data, sc.load_json(args.fetch_log), rep, args.sources_dir)
         elif args.command == "palette":
+            if not isinstance(data.get("roles"), dict):
+                raise ValueError("%s: roles のオブジェクトが無い（別の file か、形の誤り）" % args.path)
             check_palette(data, rep)
         else:
             if not args.practices:
                 print("--practices is required", file=sys.stderr)
                 return 2
-            practices = sc.load_json(args.practices).get("practices", [])
+            practices = need_list(sc.load_json(args.practices), "practices", args.practices)
+            if args.command == "clarity":
+                need_list(data, "axes", args.path)
+            else:
+                for i, s in enumerate(need_list(data, "slides", args.path), 1):
+                    if not isinstance(s, dict) or "points" in s:  # points が文字列だと、字数を要点の数と読む
+                        need_list(s, "points", "%s の slides の %d 番目" % (args.path, i))
             (check_deck_spec if args.command == "deck-spec" else check_clarity)(data, practices, rep)
     except (OSError, ValueError) as e:
         print("ERROR: %s" % e, file=sys.stderr)
@@ -605,4 +629,9 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # 例外で落ちると終了コードが 1 になり、検査違反と見分けられない
+        traceback.print_exc()
+        print("ERROR: 検査できなかった（違反ではない。JSON の形の誤りの可能性）: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        sys.exit(2)

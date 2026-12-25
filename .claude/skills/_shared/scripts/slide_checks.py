@@ -3,6 +3,7 @@
 - evaluate_check(practice, value): auto practice 1 件を値に当てて、違反本文 or None を返す
 - normalize_text(raw): 取得本文の正規化（fetch-log の照合用）
 - contrast_ratio(hex_a, hex_b): WCAG の相対輝度式によるコントラスト比
+- axis_basis_errors(axes, known_ids): 採点の軸に、実在する根拠（practices か operational_reason）があるかの検査
 - deck_fact_totals(facts) / auto_trigger_holds(trigger, totals) / deck_condition_errors(pid, cond):
   資料単位の適用条件（practice の applies_when.deck）の事実の集計・判定・書式の検査（2026-11 追加）
 check_deck.py（pptx 側）と validate_slide_data.py deck-spec（構成仕様側）の両方が同じ判定を使う。
@@ -79,6 +80,20 @@ def contrast_ratio(hex_a, hex_b):
     la, lb = _luminance(hex_a), _luminance(hex_b)
     hi, lo = max(la, lb), min(la, lb)
     return (hi + 0.05) / (lo + 0.05)
+
+
+def axis_basis_errors(axes, known_ids):
+    """採点の軸は、根拠の項目 ID の配列（practices）か、出典の無い運用判断の理由（operational_reason）を持つ。"""
+    errors = []
+    for a in axes:
+        pids, name = a.get("practices", []), a.get("id", "?")
+        if not isinstance(pids, list):
+            errors.append("%s: practices が配列でない" % name)
+        elif not pids and not str(a.get("operational_reason") or "").strip():
+            errors.append("%s: practices か operational_reason が要る" % name)
+        else:
+            errors += ["%s: unknown practice_id %s" % (name, pid) for pid in pids if pid not in known_ids]
+    return errors
 
 
 # ---------------------------------------------------------------- 資料単位の適用条件（applies_when.deck）

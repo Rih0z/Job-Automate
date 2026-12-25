@@ -9,6 +9,10 @@
 旧版と同じ出力 JSON になることは、_shared/scripts/test_slide_skills.py の試験（python-pptx で作った
 fixture を読む）で確かめる。旧版から text_blocks を足した。
 
+見出しの文字は min_font_pt・min_contrast・distinct_colors に入れない。大きさは観点（min-font）が本文の決まりだから。コントラスト比は、
+下限 4.5:1 が本文の値で、見出しに多い大きな文字の基準（WCAG では 3:1）より厳しく、当てると誤って違反になるから。色の種類数は本文の
+図形だけを数える運用上の扱い。見出しの読みにくさと色は点検員が画像で見る。
+
 抽出の定義（スライド毎）:
   title        タイトルプレースホルダの文字列（strip 後。無い／空なら null）
   body_chars   タイトル以外の全テキスト（表のセル・グループ内を再帰的に含む。ノート・改行は数えない）
@@ -227,7 +231,8 @@ class Package:
     def related(self, part, kind):
         for rel in self.rels(part):
             if rel.get("Type") == REL_BASE + kind:
-                return posixpath.normpath(posixpath.join(posixpath.dirname(part), rel.get("Target")))
+                # Target が絶対パス（/ppt/…）の時は、join がそのまま返す。zip の中の名前に先頭の / は無い
+                return posixpath.normpath(posixpath.join(posixpath.dirname(part), rel.get("Target"))).lstrip("/")
         return None
 
 
