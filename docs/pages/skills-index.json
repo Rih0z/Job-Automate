@@ -153,7 +153,7 @@
             ],
             [
               "<a href=\"../.claude/skills/minimal-first-development/SKILL.md\"><code>minimal-first-development</code></a>",
-              "作る前に解く問題・最小の版・『どうなったら足すか』の合図を決め、既存の物から削る候補を出す。削除はしない。観点は出典つきカタログ <code>_shared/best-practices/general/incremental-design.json</code>。<code>CLAUDE.md</code> の <code>KH-0020</code> の手順。"
+              "作る前に解く問題・最小の版・『どうなったら足すか』の合図を決め、既存の物から削る候補を出す。レビューの指摘を直す途中では、周ごとに大きさを比べて膨らみを止める。削除はしない。観点は出典つきカタログ <code>_shared/best-practices/general/incremental-design.json</code>。<code>CLAUDE.md</code> の <code>KH-0020</code> の手順。"
             ],
             [
               "<a href=\"../.claude/skills/test-first-development/SKILL.md\"><code>test-first-development</code></a>",
