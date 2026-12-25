@@ -362,7 +362,7 @@
         },
         {
           "type": "p",
-          "html": "限界: 別の送り先の名前を <code>origin/…</code> の形に変えた時と、送り先の場所を変えて <code>git fetch</code> をする前は、まだ送っていない <code>commit</code> を送り済みと数えて、アドレスを見逃すことがある。skill の審査の検査は Claude の操作だけを見て、確かめられない時は知らせを出して通す。人が端末で打つ <code>push</code> も止めるのは、名前とアドレスの検査だけで、表示された所を直してから打ち直す。名前の検査は、中身を確かめられない圧縮ファイルがある時も止めるが、画像に描かれた文字は見ず、画像の付加情報と <code>PDF</code> は、書き方によって見落とすことがある。並行する session の <code>push</code> は、名指しした自分の <code>commit</code> だけを 1 本ずつ順に送る道具で送れる（<a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a>）。上の skill の審査の検査は、この道具の起動も <code>push</code> として見る。規則の <code>file</code> を設定に書いたリポジトリでは、送る中身に秘密や顧客名などの文字列が無いかも照らし（照合は、道具が別の <code>process</code> で起動する <code>sensitive_scan.py</code>）、当たれば送らない（このリポジトリの設定には書いていない）。"
+          "html": "限界: 別の送り先の名前を <code>origin/…</code> の形に変えた時と、送り先の場所を変えて <code>git fetch</code> をする前は、まだ送っていない <code>commit</code> を送り済みと数えて、アドレスを見逃すことがある。skill の審査の検査は Claude の操作だけを見て、確かめられない時は知らせを出して通す。人が端末で打つ <code>push</code> も止めるのは、名前とアドレスの検査だけで、表示された所を直してから打ち直す。Claude の <code>Bash</code> の前に動く名前の検査は、<code>push</code> するつもりが無くても、コマンドの中の文に <code>push</code> の語があると止まることがある。その時は、文の書き込みに <code>Write</code> のツールを使う（止まった時の案内にも同じ事が出る）。名前の検査は、中身を確かめられない圧縮ファイルがある時も止めるが、画像に描かれた文字は見ず、画像の付加情報と <code>PDF</code> は、書き方によって見落とすことがある。並行する session の <code>push</code> は、名指しした自分の <code>commit</code> だけを 1 本ずつ順に送る道具で送れる（<a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a>）。上の skill の審査の検査は、この道具の起動も <code>push</code> として見る。規則の <code>file</code> を設定に書いたリポジトリでは、送る中身に秘密や顧客名などの文字列が無いかも照らし（照合は、道具が別の <code>process</code> で起動する <code>sensitive_scan.py</code>）、当たれば送らない（このリポジトリの設定には書いていない）。"
         },
         {
           "type": "note",

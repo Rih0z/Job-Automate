@@ -30,7 +30,7 @@ shopt -u nocasematch
 
 deny() {
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' \
-    "[local-targets] ローカル専用の対象名の検査を評価できない（$1）。.claude/local-targets.json を直すか、人が hook の登録を外す"
+    "[local-targets] ローカル専用の対象名の検査を評価できない（$1）。.claude/local-targets.json を直すか、人が hook の登録を外す。push するつもりが無く、文に語があるだけの時は、文の書き込みに Write のツールを使う"
   exit 0
 }
 

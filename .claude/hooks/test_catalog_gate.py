@@ -1503,6 +1503,212 @@ class Install(unittest.TestCase):
         p = cli("hook-status", root=self.root)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
+    # ---- git の設定で hook の置き場が変わる時（CR-119 の 2 回目）----
+    CALLS = '#!/bin/sh\nbash .claude/hooks/git-pre-commit-catalog.sh "$@" || exit 1\n'
+    OTHER = "#!/bin/sh\nexit 0\n"
+    WHY = "無効: git の設定で決まる hook の置き場の一部で"
+
+    def linked(self, name="w"):
+        """別の作業ツリーを足す。"""
+        wt = self.tmp / name
+        git(self.root, "worktree", "add", "-q", "--detach", str(wt))
+        return wt
+
+    def assertStatus(self, want, root=None):
+        p = cli("hook-status", root=root or self.root)
+        self.assertEqual(p.returncode, want, p.stdout + p.stderr)
+
+    def assertEnsure(self, want, root=None):
+        p = ensure(root or self.root)
+        self.assertEqual(p.returncode, want, p.stdout + p.stderr)
+
+    def test_I7_empty_hooks_path_is_inactive(self):
+        """I7 core.hooksPath が空だと git は .git/hooks を使わないので、有効と答えない。"""
+        self.assertEnsure(0)
+        installed = self.hook.read_bytes()
+        git(self.root, "config", "core.hooksPath", "")
+        self.assertStatus(3)
+        self.assertEnsure(3)
+        self.assertEqual(self.hook.read_bytes(), installed)
+        s = cli("hook", "session-start", root=self.root)
+        self.assertEqual(s.returncode, 0, s.stderr)
+        self.assertIn(self.WHY, s.stdout)
+        self.assertIn(self.WHY, cli("hook-status", root=self.root).stdout)
+        self.hook.unlink()
+        self.assertEnsure(3)
+        self.assertEqual(self.hook.read_bytes(), installed)   # 書くことは今と同じ
+
+    def test_I8_relative_hooks_path_checks_every_worktree(self):
+        """I8 相対の core.hooksPath は、作業ツリーの全部で呼ぶ時だけ有効。"""
+        wt = self.linked()
+        git(self.root, "config", "core.hooksPath", "h")
+        write(self.root, "h/pre-commit", self.CALLS)
+        with self.subTest("main にだけある"):
+            self.assertStatus(3)
+            self.assertEnsure(3)
+        write(wt, "h/pre-commit", self.CALLS)
+        with self.subTest("両方にある"):
+            self.assertStatus(0)
+            self.assertEnsure(0)
+        write(wt, "h/pre-commit", self.OTHER)
+        with self.subTest("別の作業ツリーの hook が呼ばない"):
+            self.assertStatus(3)
+        write(wt, "h/pre-commit", self.CALLS)
+        (self.root / "h" / "pre-commit").unlink()
+        with self.subTest("別の作業ツリーにだけある"):
+            self.assertStatus(3)
+            self.assertEnsure(3)
+            self.assertFalse(self.hook.exists())
+        write(self.root, "h/pre-commit", self.CALLS)
+        (wt / "h" / "pre-commit").unlink()
+        with self.subTest("別の作業ツリーから消した"):
+            self.assertStatus(3)
+        rmtree_force(wt)
+        with self.subTest("消した作業ツリーは見ない"):
+            self.assertStatus(0)
+
+    def test_I9_worktree_config_is_checked(self):
+        """I9 別の作業ツリーだけが持つ置き場も見る。"""
+        wt = self.linked()
+        hooks = self.tmp / "own"
+        git(self.root, "config", "extensions.worktreeConfig", "true")
+        git(wt, "config", "--worktree", "core.hooksPath", hooks.as_posix())
+        write(hooks, "pre-commit", self.OTHER)
+        with self.subTest("呼ばない・入口が無い・root は別の作業ツリー"):
+            self.assertEnsure(3, wt)
+            self.assertFalse(self.hook.exists())
+        with self.subTest("呼ばない・入口が無い・root は main"):
+            self.assertEnsure(3)
+            self.assertEqual(self.hook.read_bytes(), entry_head_bytes(self.root))   # 書くことは今と同じ
+        for label, root in (("main", self.root), ("別の作業ツリー", wt)):
+            with self.subTest("呼ばない・入口がある", root=label):
+                self.hook.write_bytes(entry_head_bytes(self.root))
+                self.assertStatus(3, root)
+        write(hooks, "pre-commit", self.CALLS)
+        self.hook.unlink()
+        with self.subTest("呼ぶ・入口が無い・root は別の作業ツリー"):
+            self.assertEnsure(3, wt)
+            self.assertFalse(self.hook.exists())
+        with self.subTest("呼ぶ・入口が無い・root は main"):
+            self.assertEnsure(0)
+            self.assertStatus(0, wt)
+        self.hook.write_bytes(self.OTHER.encode())
+        for label, root in (("main", self.root), ("別の作業ツリー", wt)):
+            with self.subTest("呼ぶ・.git/hooks は別の hook", root=label):
+                self.assertStatus(3, root)
+
+    def test_I10_git_failure_is_not_judged(self):
+        """I10 置き場を git に聞けない時は、有効とも無効とも答えない。"""
+        m = cg()
+        real = m._git_plain
+        env = mock.patch.dict(os.environ, base_env(), clear=True)   # 端末の git の設定を読ませない
+        env.start()
+        self.addCleanup(env.stop)
+        self.assertEnsure(0)
+        wt = self.linked()
+        write(self.root, "h/pre-commit", self.CALLS)
+        write(wt, "h/pre-commit", self.CALLS)
+
+        def failing(kind):
+            seen = []
+
+            def fake(root, args, check=True):
+                if "--get-regexp" in args:
+                    seen.append(1)
+                    if kind == "config":
+                        return b"", 128
+                hit = (kind == "place" and "--git-path" in args) or \
+                      (kind == "one place" and "--git-path" in args and Path(root).name == wt.name) or (kind == "list" and args[0] == "worktree" and seen)
+                if hit:
+                    if check:
+                        raise m._GitError("git が失敗（終了コード 128）")
+                    return b"", 128
+                return real(root, args, check)
+            return fake
+
+        for kind in ("config", "place", "one place", "list"):
+            if kind == "place":
+                git(self.root, "config", "core.hooksPath", "h")
+            for core in (m.hook_status_core, m.ensure_core):
+                with self.subTest(kind, core=core.__name__), mock.patch.object(m, "_git_plain", failing(kind)):
+                    code, msg = core(self.root)
+                    self.assertEqual(code, 2, msg)
+        self.assertEqual(m.hook_status_core(self.root)[0], 0)   # 差し替えなければ有効
+        with self.subTest("hook の本文を読めない"):
+            hook = wt / "h" / "pre-commit"
+            read = Path.read_bytes
+
+            def unreadable(p):
+                if os.path.realpath(p) == os.path.realpath(hook):
+                    raise PermissionError("読めない")
+                return read(p)
+            with mock.patch.object(Path, "read_bytes", unreadable):
+                for core in (m.hook_status_core, m.ensure_core):
+                    code, msg = core(self.root)
+                    self.assertEqual(code, 2, msg)
+        with self.subTest("入口を入れた後に聞けない"):
+            git(self.root, "config", "--unset", "core.hooksPath")
+            self.hook.unlink()
+            with mock.patch.object(m, "_git_plain", failing("config")):
+                code, msg = m.ensure_core(self.root)
+            self.assertEqual(code, 2, msg)
+            self.assertTrue(self.hook.exists())
+
+    def test_I11_working_setups_stay_active_and_unread_ones_stay_inactive(self):
+        """I11 全部で呼ぶ設定は有効のまま。今 無効と答える形は無効のまま。"""
+        wt = self.linked()
+        hooks = self.tmp / "shared"
+        write(hooks, "pre-commit", self.CALLS)
+        with self.subTest("作業ツリーごとの設定の仕組みだけがある"):
+            self.assertEnsure(0)
+            git(self.root, "config", "extensions.worktreeConfig", "true")
+            self.assertStatus(0)
+            self.assertStatus(0, wt)
+        with self.subTest("絶対パスの置き場 1 つを全部で使う"):
+            git(self.root, "config", "core.hooksPath", hooks.as_posix())
+            self.assertStatus(0)
+            self.assertStatus(0, wt)
+        with self.subTest("~/ で始まる"):
+            home = self.tmp / "home"
+            write(home, "hk/pre-commit", self.CALLS)
+            env = {"HOME": str(home), "USERPROFILE": str(home)}
+            git(self.root, "config", "core.hooksPath", "~/hk")
+            place = git(self.root, "rev-parse", "--path-format=absolute", "--git-path", "hooks/pre-commit", env=env)
+            self.assertTrue(Path(place.stdout.strip()).is_file(), place.stdout)   # git は展開する
+            p = cli("hook-status", root=self.root, env=env)
+            self.assertEqual(p.returncode, 3, p.stdout + p.stderr)
+        with self.subTest("値の無い書き方"):
+            git(self.root, "config", "--unset", "core.hooksPath")
+            with open(self.root / ".git" / "config", "a", encoding="utf-8") as f:
+                f.write("[core]\n\thooksPath\n")
+            self.assertStatus(3)
+
+    def test_I11b_submodule_with_absolute_hooks_path(self):
+        """I11 submodule でも、絶対パスの置き場が呼ぶかで決まる。"""
+        up = self.tmp / "up"
+        build_repo(up, {"README.md": "up\n"})
+        git(up, "-c", "protocol.file.allow=always", "submodule", "add", "-q", self.root.as_posix(), "sub")
+        sub, hooks = up / "sub", self.tmp / "shared"
+        git(sub, "config", "core.hooksPath", hooks.as_posix())
+        write(hooks, "pre-commit", self.CALLS)
+        self.assertStatus(0, sub)
+        write(hooks, "pre-commit", self.OTHER)
+        self.assertStatus(3, sub)
+        self.assertEnsure(3, sub)
+        self.assertFalse((up / ".git" / "modules" / "sub" / "hooks" / "pre-commit").exists())
+
+    def test_I12_moved_worktree_is_asked_from_root(self):
+        """I12 手で動かした作業ツリー（git の一覧のパスが古い）でも、そこを root にすればその置き場を見る。"""
+        wt = self.linked()
+        git(self.root, "config", "core.hooksPath", "h")
+        write(self.root, "h/pre-commit", self.CALLS)
+        moved = self.tmp / "moved"
+        os.rename(wt, moved)
+        with self.subTest("root は main"):
+            self.assertStatus(0)
+        with self.subTest("root は動かした先"):
+            self.assertStatus(3, moved)
+
     def test_I5_settings_registers_session_start_hook(self):
         """I5 settings.json の SessionStart に登録がある。"""
         data = json.loads(SETTINGS.read_text(encoding="utf-8"))

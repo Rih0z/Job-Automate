@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
 CATALOG_PREFIXES = (
@@ -559,6 +560,34 @@ def _atomic_write_bytes(path, data, mode=0o755):
         raise
 
 
+def _every_place_calls_entry(root):
+    """git の設定（core.hooksPath・作業ツリーごとの設定）で決まる pre-commit の置き場の全部が、入口を呼ぶか。
+    空の値・相対の値・作業ツリーごとの設定では、_hooks_state が見た所と git が使う所が違うので、「有効」と答える前に確かめる。
+    root も聞くのは、手で動かした作業ツリーが git の一覧に古いパスで残るため。
+    限界: 入口の名前がコメントにあるだけの hook・実行の権限の無い hook は呼ぶとみなす。includeIf で別の作業ツリーにだけ入る設定と、
+    submodule に足した作業ツリーから見た submodule の本体は見ない。設定があり作業ツリーが多く端末が重い時は、SessionStart の
+    上限（30 秒）を超えて知らせが出ないことがある。"""
+    _out, rc = _git_plain(root, ["config", "--get-regexp", r"^(core\.hookspath|extensions\.worktreeconfig)$"], check=False)
+    if rc == 1:
+        return True
+    if rc != 0:
+        raise _GitError(f"git config が失敗（終了コード {rc}）")
+    listed = _git_plain(root, ["worktree", "list", "--porcelain"])[0].decode("utf-8", "replace").splitlines()
+    dirs = [ln[len("worktree "):] for ln in listed if ln.startswith("worktree ")]
+
+    def place(cwd):
+        out, _rc = _git_plain(cwd, ["rev-parse", "--path-format=absolute", "--git-path", "hooks/pre-commit"])
+        return out.decode("utf-8", "replace").strip()
+
+    with ThreadPoolExecutor(8) as pool:   # 重い端末では git の起動に 1 秒ほどかかるので、同時に聞く
+        places = {Path(p) for p in pool.map(place, [root] + [d for d in dirs if os.path.isdir(d)])}
+    texts = [p.read_bytes().decode("utf-8", "replace") if p.is_file() else None for p in places]
+    return all(hook_install_decision(True, t, "") == "chained" for t in texts)
+
+
+_PLACE_WHY = f"git の設定で決まる hook の置き場の一部で、pre-commit が {ENTRY_NAME} を呼んでいない"
+
+
 def ensure_core(root):
     """(code, 文)。"""
     try:
@@ -568,15 +597,21 @@ def ensure_core(root):
     ver = f"（入口の版: {sha[:12]}）" if sha else ""
     if st == "install":
         _atomic_write_bytes(target, entry)
-        return OK, f"git の pre-commit hook を入れた{ver}"
-    if st in ("keep", "chained"):
-        return OK, f"git の pre-commit hook は有効{ver}"
+    if st in ("install", "keep", "chained"):
+        try:
+            if _every_place_calls_entry(root):
+                return OK, f"git の pre-commit hook {'を入れた' if st == 'install' else 'は有効'}{ver}"
+        except (_GitError, OSError) as e:
+            return BAD, f"git の pre-commit hook の状態を判定できない（{e}）"
+        why = _PLACE_WHY
     return ASK, f"git の pre-commit hook が無効: {why}{ver}"
 
 
 def hook_status_core(root):
     try:
         st, why, _target, _entry, sha = _hooks_state(root)
+        if st in ("keep", "chained") and not _every_place_calls_entry(root):
+            st, why = "not-chained", _PLACE_WHY
     except (_GitError, OSError) as e:
         return BAD, f"git の pre-commit hook の状態を判定できない（{e}）"
     ver = f"入口の版: {sha[:12]}" if sha else "入口の版: なし"

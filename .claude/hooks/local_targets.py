@@ -1225,6 +1225,10 @@ def _mentions_push(low):
     return "push_own_commits" in low or ("git" in low and ("push" in low or "send-pack" in low))
 
 
+# 補助の gate が止めた時の文の終わり。pre-git-local-targets-gate.sh の deny にも同じ文がある
+NOT_A_PUSH = "。push するつもりが無く、文に語があるだけの時は、文の書き込みに Write のツールを使う"
+
+
 def hook_pre_git(root, raw):
     try:
         ev = json.loads(raw) if raw.strip() else {}
@@ -1232,7 +1236,7 @@ def hook_pre_git(root, raw):
         low = raw.casefold()
         if _mentions_push(low) and (main_root(root) / REL).exists():
             print(deny_json("ローカル専用の対象名の検査を評価できない（hook の入力が読めない）。"
-                            f"{REL} を直すか、人が hook の登録を外す"))
+                            f"{REL} を直すか、人が hook の登録を外す" + NOT_A_PUSH))
         return OK
     if not isinstance(ev, dict) or ev.get("tool_name") != "Bash":
         return OK
@@ -1257,10 +1261,10 @@ def hook_pre_git(root, raw):
         code, msgs = BAD, [str(e)]
     if code == HIT:
         print(deny_json("ローカル専用の対象名が含まれる（push）: " + " / ".join(msgs[:5])
-                        + f"。{REL} にある名前を公開側に push しない（KH-0013）。commit を直してから push する"))
+                        + f"。{REL} にある名前を公開側に push しない（KH-0013）。commit を直してから push する" + NOT_A_PUSH))
     elif code != OK:
         print(deny_json("ローカル専用の対象名の検査を評価できない（" + " / ".join(msgs[:3])
-                        + f"）。{REL} を直すか、人が hook の登録を外す"))
+                        + f"）。{REL} を直すか、人が hook の登録を外す" + NOT_A_PUSH))
     return OK
 
 

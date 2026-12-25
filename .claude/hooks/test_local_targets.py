@@ -1199,6 +1199,40 @@ class Gate(Base):
         s.write_text(body, encoding="utf-8")
         return str(s)
 
+    def test_gate_deny_messages_tell_how_to_write_text(self):
+        """止めた時の文は、push するつもりが無い人に次の一手（Write のツール）を伝える。止める・通すは変えない。"""
+        want = "push するつもりが無く、文に語があるだけの時は、文の書き込みに Write のツールを使う"
+        push = self.bash_payload("git push origin main")
+
+        def check(label, p):
+            with self.subTest(label):
+                d, reason = self.decision(p)
+                self.assertEqual(d, "deny")
+                self.assertIn(want, reason)
+
+        self.write_cfg()
+        self.silent(self.hook(GATE, push))                  # 対象名が無い時は何も出さない
+        s = self.fake_script("import time\ntime.sleep(10)\n")
+        check("時間切れ", self.hook(GATE, push, env={"LOCAL_TARGETS_SCRIPT": s, "LOCAL_TARGETS_GATE_TIMEOUT_SEC": "1"}))
+        s = self.fake_script("raise SystemExit(7)\n")
+        check("想定外の終了", self.hook(GATE, push, env={"LOCAL_TARGETS_SCRIPT": s}))
+        check("入力が JSON でない", subprocess.run(
+            [BASH, str(GATE)], input="{git push", capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env=base_env({"CLAUDE_PROJECT_DIR": str(self.root)}), cwd=str(self.root)))
+        bindir = subprocess.run([BASH, "-c", 'd="$(dirname "$(command -v cat)")"; cd "$d" && (pwd -W 2>/dev/null || pwd)'],
+                                capture_output=True, text=True, encoding="utf-8").stdout.strip()
+        if any(shutil.which(n, path=bindir) for n in ("python3", "python", "py")):
+            with self.subTest("python が無い"):
+                self.skipTest("cat のある dir に python があるので、この形を作れない")
+        else:
+            check("python が無い", self.hook(GATE, push, env={"PATH": bindir}))
+        self.term_commit()
+        p = self.hook(GATE, push)
+        self.assertDeniedByTerm(p)
+        check("対象名がある", p)
+        self.write_cfg(raw="{broken")
+        check("設定が壊れている", self.hook(GATE, push))
+
     def test_gate_denies_on_timeout(self):
         self.write_cfg()
         s = self.fake_script("import time\ntime.sleep(10)\n")
