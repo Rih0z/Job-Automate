@@ -834,7 +834,7 @@
               "<code>P3</code>",
               "3",
               "<code>skill:agent-harness-bootstrap</code> + <code>skill:architecture-diagram-docs</code> + <code>targets:T1</code>",
-              "未着手",
+              "進行中",
               "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
               "<code>CR-172</code>・<code>CR-176</code>"
@@ -846,7 +846,7 @@
               "<code>P3</code>",
               "3",
               "<code>skill:review-gate</code> + <code>skill:harness-placement-review</code> + <code>skill:agent-harness-bootstrap</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-179</code>"
@@ -2893,11 +2893,35 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-26"
+              "html": "状態: 保留　日付: 2026-12-26"
             },
             {
               "type": "p",
               "html": "<code>CR-179</code> の review-skill で残った中・軽の指摘（依頼文に指摘を絞る文が無い・移植の注記の依存の欠け・表記のゆれ・評価のシナリオの欠け）を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-178",
+      "label": "CR-178",
+      "sections": [
+        {
+          "id": "issue-cr-178-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-26"
+            },
+            {
+              "type": "p",
+              "html": "skill の試験を端末ローカルの対象へ写す時の可搬性（対象の試験の置き場の決まりを確かめる段が移植の手順に無い、別 process の試験が skill フォルダの実物の設定を読む）"
             }
           ]
         }
