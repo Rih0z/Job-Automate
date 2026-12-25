@@ -276,7 +276,8 @@
       {
         "id": "spoken_language",
         "name": "話し言葉",
-        "operational_reason": "登録簿に当たる項目が無い運用の決まり。近い項目 DOC-48 は俗語と比喩、japanese-writing.one-style-per-document は常体と敬体の統一を言い、話し言葉の全体は扱わない。",
+        "practices": ["DOC-48"],
+        "operational_reason": "項目が支えるのは、俗語とくだけた言い方（引用は colloquialisms, idioms, or slang）を避ける所だけ。地の文を書き言葉でそろえ、点に関わらず直させるのは運用判断。",
         "check": "説明の文を書き言葉で書いているか。話し言葉 (だけど・なので・してる・じゃない・ちゃんと・すごく・ちょっと等) が地の文に無いか。発言の引用と、会話を再現する台詞は対象外"
       },
       {

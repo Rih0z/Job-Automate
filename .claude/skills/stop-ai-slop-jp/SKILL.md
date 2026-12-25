@@ -7,7 +7,7 @@ metadata:
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.19-local"
+  version: "0.2.20-local"
 ---
 
 # Stop AI Slop(日本語版)

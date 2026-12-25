@@ -2,6 +2,10 @@
 
 この記録の `CR-xx` は、移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+## [0.2.20-local] - 2026-12-26
+
+- 丸括弧の補足と話し言葉の根拠を、機械の検査（`criteria/concision.json` の PN-01・SP-01）と採点（`criteria/scoring.json` の parenthetical_note・spoken_language）でそろえた（CR-156）。PN-01 は DOC-66、SP-01 は DOC-48 を引く。spoken_language は、項目が支える所と運用判断の所を理由に分けて書いた。検査の型・問い・合格点・blocker の条件は変えていない。
+
 ## [0.2.19-local] - 2026-12-25
 
 - `criteria/scoring.json` の blocker のうち、対応表（`by_blocker`）に項目の無い 6 件に、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。問い・合格点・blocker の条件は変えていない。
