@@ -6,8 +6,8 @@ allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/a
 argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.4.0
-  history: "1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.4.1
+  history: "1.4.1 Python が無い時は、ステップ 0 だけでなく監査全体を始めない形にした（CR-112）。1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit
@@ -24,7 +24,7 @@ metadata:
 - `.claude/agents/readonly-reviewer.md`（書き込みツールを持たない監査用 agent）があると望ましい（無くても下記 fallback で動く）
 - Agent ツールが使える環境であること
 - 他リポジトリの対象を監査する場合も、基準と解決スクリプトは本スキルの移植元にあるものを使う（例: 移植元を対象の `.setup-automate/` に clone し、その中で `/skills-audit target=..`）
-- ステップ 0 の script は Python 3.8 以上の標準ライブラリだけで動く（確かめたのは Windows の 3.11）。Python が無ければステップ 0 を飛ばし、報告の冒頭に「一覧全体の検査は未実施（Python が無い）」と書く
+- Python 3.8 以上が要る（標準ライブラリだけ。確かめたのは Windows の 3.11）。ステップ 0 の script と、ステップ 1 の手順 5（鮮度）・6（原則の解決）で使う。Python が無ければ、監査エージェントを起動せず「監査未実施（Python が無い）」と報告して終える
 
 ## 参照ファイル
 
