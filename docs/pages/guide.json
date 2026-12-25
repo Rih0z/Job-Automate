@@ -464,6 +464,10 @@
             [
               "回す物の一覧を見る",
               "<code>python .claude/skills/_shared/scripts/run_checks.py --list</code>"
+            ],
+            [
+              "試験の決まりと審査の観点の食い違いを調べる",
+              "<code>python .claude/skills/_shared/scripts/check_tdd_gate_mapping.py</code>。必須の決まりなのに、審査で必ず見る観点も、見ない理由も無い物を見つける。終わりの番号が <code>0</code> なら食い違い無し、<code>1</code> なら違反あり、<code>2</code> なら読めないか形が違う。<code>3</code> は利用者の判断待ちが残る印で、合格ではない。判断待ちが残る間は自動では回さないので、手元で動かす"
             ]
           ]
         },

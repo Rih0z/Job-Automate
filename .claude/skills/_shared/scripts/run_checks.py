@@ -92,6 +92,8 @@ EXCLUDED = {  # 「script」か「script と引数」 → 回さない理由
     SHARED + "scripts/validate_slide_data.py deck-spec": _ARTIFACT + "（palette も同じ）。practices は CHECKS にある",
     SHARED + "scripts/anthropic_catalog.py --freshness": _DATED + "。合否は無く、レビューの前に動かす",
     SHARED + "scripts/best_practices_catalog.py stale": "日付で変わる候補を出す道具。--fail を付けた時だけ合否がある",
+    SHARED + "scripts/check_tdd_gate_mapping.py":
+        "判断のページの 35・36 の答えを待つ間は、判断待ちが残る印の終了コード 3 で終わる。答えを当てたら CHECKS へ移す（CR-148）",
     PORTAL + " inventory": _DATED + "。課題を終えた時に手元で回す",
 }
 
