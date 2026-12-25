@@ -28,7 +28,7 @@
         "japanese-writing.narrow-the-message"
       ],
       "output": "字数の上限（全体と要約。要約の分量は手順 3 の DOC-157）",
-      "check": "全体と要約の字数を数えて上限と比べる（数える道具は決めない）。1 文の長さは check_message_plan.py --text-file（要約の 1 文の字数）と check_concision.py の LN-01 で見る"
+      "check": "全体と要約の字数を数えて上限と比べる（記事の JSON の全体の字数は scripts/count_body_chars.py。ほかは道具を決めない）。1 文の長さは check_message_plan.py --text-file（要約の 1 文の字数）と check_concision.py の LN-01 で見る"
     },
     {
       "id": "W3",

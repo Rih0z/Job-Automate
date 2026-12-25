@@ -77,6 +77,7 @@ EXCLUDED = {  # 「script」か「script と引数」 → 回さない理由
     S + "article-html-from-json/scripts/render_article.py": _ARTIFACT,
     S + "readable-tech-docs/scripts/check_essence.py": _ARTIFACT,
     S + "readable-tech-docs/scripts/check_message_plan.py": _ARTIFACT,
+    S + "readable-tech-docs/scripts/count_body_chars.py": _ARTIFACT,
     S + "slide-clarity-review/scripts/check_deck.py": _ARTIFACT,
     S + "slide-japanese-review/scripts/check_ja_slide.py": _ARTIFACT,
     S + "slide-clarity-review/scripts/finalize_review.py": _ARTIFACT,
