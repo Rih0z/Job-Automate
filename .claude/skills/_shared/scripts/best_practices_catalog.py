@@ -7,9 +7,14 @@
   check [--sources-dir D]  登録簿と conformant のカタログを検査する。migrating のファイルには最小の検査（読める・ID の
                            重なり・出典・項目の数）だけを当てる。項目の置き場は登録簿の items に書く。合格したら
                            カタログごとの項目の数と、当てた規則を出す。D/<catalog id>/<source id>.html があれば、
-                           その sha256 と、verbatim の引用が本文に含まれるかも確かめる。
+                           その sha256 と、verbatim の引用が本文に含まれるかも確かめる。migrating のファイルに期限を
+                           判定できない出典があれば、INFO の行で数を出す（合否は変えない）。
   list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
-  stale [--today DATE]     retrieved_on + max_age_days を過ぎた出典を出す（当日はまだ期限内）。
+  stale [--today DATE] [--fail]
+                           retrieved_on + max_age_days を過ぎた出典（当日はまだ期限内）と、この 2 つの欄が揃わず期限を
+                           判定できない出典を出す。migrating のファイルも読む（ディレクトリのカタログは
+                           anthropic_catalog.py --freshness が見る）。--fail を付けると、1 件でもあれば 1。
+                           登録したカタログを読めない時は、--fail が無くても 2。未来の retrieved_on は見つけない。
   scan                     カタログごとに、引いている手順と観点の file を出す。どこからも引かれない物と、
                            owner_skill の中から引かれない物があれば 1（書かれているかだけを見る）。
                            読む場所は CONSUMER の一覧だけ。
@@ -22,6 +27,8 @@
 check・list・stale・scan は何も書き換えず、ネットワークに出ない。どのサブコマンドも環境変数・資格情報を設定として読まない
 （fetch の既定の opener は環境変数のプロキシを読まず、https 以外への転送に従わない）。
 出力では、root の絶対パスを <root> に、制御文字を \\u001b の形に替える（CI の記録は公開される）。
+想定する入力は、repo に変更を入れられる人とエージェントが書いた登録簿とカタログ。壊れた形と書き忘れは見つけるが、
+検査を通すために作った値は審査で見る。
 """
 
 import argparse
@@ -542,21 +549,43 @@ def check_practice_ids_across(catalogs):
     return errors
 
 
+def _expiry(src):
+    """出典の期限の日付。retrieved_on と max_age_days から決められなければ None。"""
+    if not isinstance(src, dict):
+        return None
+    got, age = _valid_date(src.get("retrieved_on")), src.get("max_age_days")
+    if got is None or isinstance(age, bool) or not isinstance(age, int) or age < 1:
+        return None
+    try:
+        return got + timedelta(days=age)
+    except OverflowError:
+        return None
+
+
+def source_expiries(data):
+    """カタログの出典を [(出典の id, 期限の日付か None)] で返す。sources は配列でも、id をキーにした object でもよい。"""
+    sources = data.get("sources")
+    if isinstance(sources, dict):
+        pairs = list(sources.items())
+    elif isinstance(sources, list):
+        pairs = []
+        for i, src in enumerate(sources):
+            sid = src.get("id") if isinstance(src, dict) else None
+            pairs.append((sid if isinstance(sid, str) and sid.strip() else "sources[%d]" % i, src))
+    else:
+        pairs = []
+    # 出典を 1 件も読めないことを、期限内と読み違えない
+    return [(sid, _expiry(src)) for sid, src in pairs] or [("sources", None)]
+
+
 def stale_sources(catalogs, today):
-    """期限を過ぎた出典を [(catalog id, source id, 期限)] で返す。期限の当日はまだ期限内。"""
-    out = []
-    for cid, data in catalogs:
-        for src in data.get("sources") or []:
-            if not isinstance(src, dict):
-                continue
-            got = _valid_date(src.get("retrieved_on"))
-            age = src.get("max_age_days")
-            if got is None or isinstance(age, bool) or not isinstance(age, int):
-                continue
-            expires = got + timedelta(days=age)
-            if expires < today:
-                out.append((cid, src.get("id"), expires.isoformat()))
-    return out
+    """期限を過ぎた出典と、期限を判定できない出典を [(catalog id, 出典の id, 期限か None)] で返す。期限の当日はまだ期限内。"""
+    return [(cid, sid, expires) for cid, data in catalogs for sid, expires in source_expiries(data)
+            if expires is None or expires < today]
+
+
+def undated_text(ids):
+    return "期限を判定できない出典 %d 件（retrieved_on と max_age_days が要る）: %s" % (len(ids), ", ".join(ids[:3]))
 
 
 def mentions(text, name, ids):
@@ -629,10 +658,17 @@ def read_catalog(path):
     return data
 
 
+def migrating_files(index, root):
+    """migrating のうち 1 つのファイルのカタログを [(catalog id, data)] で返す。"""
+    return [(str(e.get("id")), read_catalog(Path(root) / e["path"])) for e in index.get("catalogs") or []
+            if isinstance(e, dict) and e.get("conformance") == "migrating" and _rel_path_ok(e.get("path"))
+            and (Path(root) / e["path"]).is_file()]
+
+
 def check_migrating(index, root):
     """migrating のカタログを検査し、（エラーの一覧, {catalog id: (項目の数, 当てた規則)}）を返す。
 
-    list・stale・scan は migrating の中身を読まないので、load_all とは別に読む。
+    list・scan は migrating の中身を読まないので、load_all とは別に読む。
     """
     errors, results = [], {}
     for entry in index.get("catalogs") or []:
@@ -679,6 +715,10 @@ def cmd_check(args, root):
     for entry in index["catalogs"]:
         count, rules = results[entry["id"]]
         say(root, "catalog", entry["id"], entry["conformance"], "items=%s" % count, "rules=%s" % rules)
+    for cid, data in migrating_files(index, root):
+        undated = [sid for sid, expires in source_expiries(data) if expires is None]
+        if undated:
+            say(root, "INFO %s: %s" % (cid, undated_text(undated)))
     say(root, "OK %d catalogs (%d conformant), %d bodies verified" % (
         len(index.get("catalogs") or []), len(catalogs), checked))
     return 0
@@ -708,11 +748,33 @@ def cmd_list(args, root):
     return 0
 
 
+def _readable(entry, root):
+    """登録の行のカタログを、stale が読むか、ディレクトリとして anthropic_catalog.py に任せられるか。"""
+    if not (isinstance(entry, dict) and isinstance(entry.get("id"), str) and _rel_path_ok(entry.get("path"))):
+        return False
+    path, conformance = Path(root) / entry["path"], entry.get("conformance")
+    return (conformance in CONFORMANCE and path.is_file()) or (conformance == "migrating" and path.is_dir())
+
+
 def cmd_stale(args, root):
-    _, _, catalogs = load_all(root)
-    for cid, sid, expires in stale_sources(catalogs, args.today):
-        say(root, "%s:%s" % (cid, sid), expires)
-    return 0
+    index, _, catalogs = load_all(root)
+    entries = index.get("catalogs")
+    if not isinstance(entries, list) or not entries:
+        raise InputError("index: catalogs: 1 件以上の配列にする")
+    for i, entry in enumerate(entries):
+        if not _readable(entry, root):
+            raise InputError("index: catalogs[%d]: 登録したカタログを読めない（check で詳しく見る）" % i)
+    catalogs += migrating_files(index, root)
+    rows = stale_sources(catalogs, args.today)
+    undated = {}
+    for cid, sid, expires in rows:
+        if expires is None:
+            undated.setdefault(cid, []).append(sid)
+        else:
+            say(root, "%s:%s" % (cid, sid), expires.isoformat())
+    for cid, ids in undated.items():
+        say(root, cid, undated_text(ids))
+    return 1 if args.fail and rows else 0
 
 
 def consumer_texts(root):
@@ -827,6 +889,7 @@ def build_parser():
     sub.add_parser("list", parents=[common])
     ps = sub.add_parser("stale", parents=[common])
     ps.add_argument("--today", type=_date_arg, default=None)
+    ps.add_argument("--fail", action="store_true")
     sub.add_parser("scan", parents=[common])
     pf = sub.add_parser("fetch", parents=[common])
     pf.add_argument("--catalog", required=True)

@@ -89,7 +89,7 @@ EXCLUDED = {  # 「script」か「script と引数」 → 回さない理由
     S + "agent-harness-bootstrap/scripts/provenance-check.sh --target": "移植先のリポジトリを渡す形（--selection も選択の記録を渡す形）。引数なしの形は CHECKS にある",
     SHARED + "scripts/validate_slide_data.py deck-spec": _ARTIFACT + "（palette も同じ）。practices は CHECKS にある",
     SHARED + "scripts/anthropic_catalog.py --freshness": _DATED + "。合否は無く、レビューの前に動かす",
-    SHARED + "scripts/best_practices_catalog.py stale": "日付で変わる候補を出す道具で、合否が無い",
+    SHARED + "scripts/best_practices_catalog.py stale": "日付で変わる候補を出す道具。--fail を付けた時だけ合否がある",
     PORTAL + " inventory": _DATED + "。課題を終えた時に手元で回す",
 }
 

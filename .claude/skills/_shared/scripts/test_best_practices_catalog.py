@@ -6,6 +6,7 @@ fixture には一般名だけを使う。
 
 import contextlib
 import copy
+from datetime import date
 import hashlib
 import importlib.util
 import io
@@ -81,7 +82,8 @@ def make_catalog(**overrides):
 
 def make_legacy(*items):
     """移行中のカタログ（共通の形と違う）。items を省けば、出典のある L-1 と L-2 を持つ。"""
-    return {"schema": "legacy/v1", "vp": list(items) or [{"id": "L-1", "src": ["s"]}, {"id": "L-2", "src": ["s"]}]}
+    return {"schema": "legacy/v1", "sources": [make_source(id="s")],
+            "vp": list(items) or [{"id": "L-1", "src": ["s"]}, {"id": "L-2", "src": ["s"]}]}
 
 
 def make_index(**overrides):
@@ -368,6 +370,18 @@ class RepositoryDeclarationTests(unittest.TestCase):
                 self.assertIn(entry["id"], self.MAX_COUNT)
                 self.assertLessEqual(entry["items"]["count"], self.MAX_COUNT[entry["id"]])
                 self.assertLessEqual(set(entry["items"].get("unsourced", [])), self.UNSOURCED.get(entry["id"], set()))
+
+    # 期限を判定できない出典（retrieved_on と max_age_days が揃わない）の数の上限。欄の名前を揃えたカタログから 0 に下げる
+    MAX_UNDATED = {"slide-best-practices": 17, "doc-practices": 97, "chatbot-operation": 5}
+
+    def test_undated_sources_do_not_grow(self):
+        module, root = load_module(), HERE.parents[3]
+        found = {cid: sum(expires is None for _, expires in module.source_expiries(data))
+                 for cid, data in module.migrating_files(module.read_json(root / module.INDEX_REL), root)}
+        self.assertEqual(set(found), set(self.MAX_UNDATED))  # 1 件も読まずに合格しない
+        for cid, count in found.items():
+            with self.subTest(cid):
+                self.assertLessEqual(count, self.MAX_UNDATED[cid])
 
 
 class FailingTests(Base):
@@ -752,6 +766,175 @@ class MigratingTests(Base):
         self.assert_ok(self.check())
 
 
+class StaleTests(Base):
+    """期限切れと、期限を判定できない出典。retrieved_on + max_age_days の当日までは期限内。"""
+
+    DAYS_TO_MAX = (date.max - date(2026, 11, 1)).days  # make_source の取得日から、表せる最後の日まで
+    UNKNOWN = "期限を判定できない出典 %d 件（retrieved_on と max_age_days が要る）: %s"
+
+    def stale(self, today, *extra):
+        self.tree.write()
+        return self.run_stale("--today", today, *extra)
+
+    def run_stale(self, *args):
+        """（終了コード, stdout の行の一覧）"""
+        module, stdout, stderr = load_module(), io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = module.main(["stale", "--root", str(self.tree.root), *args])
+        return code, stdout.getvalue().splitlines()
+
+    def test_stale_fail_exits_1_only_after_expiry(self):
+        for age, last_day, next_day in ((10, "2026-11-28", "2026-11-29"), (1, "2026-11-19", "2026-11-20")):
+            with self.subTest(age):
+                self.tree.catalog["sources"] = [make_source(retrieved_on="2026-11-18", max_age_days=age)]
+                line = ["vc:s1\t" + last_day]
+                self.assertEqual(self.stale(last_day, "--fail"), (0, []))
+                self.assertEqual(self.stale(next_day, "--fail"), (1, line))
+                self.assertEqual(self.stale(next_day), (0, line))
+
+    def test_stale_fail_exit_code_reaches_the_shell(self):
+        self.tree.write()
+        args = ("stale", "--root", self.tree.root, "--today", "2027-11-02")
+        self.assertEqual(run_cli(*args, "--fail").returncode, 1)
+        self.assertEqual(run_cli(*args).returncode, 0)
+
+    def test_stale_reads_migrating_list_and_object_sources(self):
+        dated = {"retrieved_on": "2026-01-01", "max_age_days": 10}
+        for name, sources in (("list", [{"id": "a", **dated}]), ("object", {"a": dated})):
+            with self.subTest(name):
+                self.tree.legacy["sources"] = sources
+                self.assertEqual(self.stale("2026-01-11", "--fail"), (0, []))
+                self.assertEqual(self.stale("2026-01-12", "--fail"), (1, ["legacy:a\t2026-01-11"]))
+
+    def test_stale_treats_undated_sources_as_unknown(self):
+        def without(key):
+            return {k: v for k, v in make_source().items() if k != key}
+
+        cases = [  # 名前, sources, 出力に出る id
+            ("取得日が無い", [without("retrieved_on")], "s1"),
+            ("期限が無い", [without("max_age_days")], "s1"),
+            ("古い欄名", {"k": {"fetched": "2026-11-01", "max_age_days": 365}}, "k"),
+            ("日付の形が違う", [make_source(retrieved_on="2026/11/01")], "s1"),
+            ("実在しない日付", [make_source(retrieved_on="2026-02-30")], "s1"),
+            ("取得日が数", [make_source(retrieved_on=20261101)], "s1"),
+            ("取得日が null", [make_source(retrieved_on=None)], "s1"),
+            ("期限が 0", [make_source(max_age_days=0)], "s1"),
+            ("期限が真偽値", [make_source(max_age_days=True)], "s1"),
+            ("期限が文字列", [make_source(max_age_days="365")], "s1"),
+            ("足した日付が 9999-12-31 の翌日", [make_source(max_age_days=self.DAYS_TO_MAX + 1)], "s1"),
+            ("timedelta の範囲を超える", [make_source(max_age_days=10**30)], "s1"),
+            ("出典が object でない", ["s1"], "sources[0]"),
+            ("object の形の値が object でない", {"k": "2026-11-01"}, "k"),
+            ("id が無くて日付も無い", [make_source(), {"url": "x"}], "sources[1]"),
+            ("空の配列", [], "sources"),
+            ("空の object", {}, "sources"),
+            ("ほかの型", "s1", "sources"),
+            ("sources が無い", None, "sources"),
+        ]
+        for name, sources, shown in cases:
+            with self.subTest(name):
+                self.tree.legacy = make_legacy()
+                self.tree.legacy["sources"] = sources
+                if sources is None:
+                    del self.tree.legacy["sources"]
+                line = ["legacy\t" + self.UNKNOWN % (1, shown)]
+                self.assertEqual(self.stale("2026-11-02", "--fail"), (1, line))
+                self.assertEqual(self.stale("2026-11-02"), (0, line))
+
+    def test_stale_accepts_expiry_on_the_last_representable_day(self):
+        self.tree.legacy["sources"] = [make_source(max_age_days=self.DAYS_TO_MAX)]
+        self.assertEqual(self.stale("9999-12-31", "--fail")[1], ["vc:s1\t2027-11-01"])
+
+    def test_expired_source_without_usable_id_is_named_by_position(self):
+        for name, change in (("id が無い", None), ("id が数", 3), ("id が空文字列", ""), ("id が空白だけ", " ")):
+            with self.subTest(name):
+                broken = make_source(id=change, retrieved_on="2026-01-01", max_age_days=1)
+                if change is None:
+                    del broken["id"]
+                self.tree.legacy["sources"] = [make_source(), broken]
+                self.assertEqual(self.stale("2026-11-02"), (0, ["legacy:sources[1]\t2026-01-02"]))
+
+    def test_stale_prints_expired_and_undated_of_one_catalog(self):
+        self.tree.legacy["sources"] = [{"id": "a"}, make_source(id="b", max_age_days=1)]
+        code, lines = self.stale("2026-11-03", "--fail")
+        self.assertEqual(code, 1)
+        self.assertCountEqual(lines, ["legacy:b\t2026-11-02", "legacy\t" + self.UNKNOWN % (1, "a")])
+
+    def test_undated_line_names_first_three_ids(self):
+        for count in (3, 4):
+            with self.subTest(count):
+                self.tree.legacy["sources"] = [{"id": "s%d" % i} for i in range(count)]
+                self.assertEqual(self.stale("2026-11-02")[1], ["legacy\t" + self.UNKNOWN % (count, "s0, s1, s2")])
+
+    def test_stale_reports_undated_conformant_source(self):
+        del self.tree.catalog["sources"][0]["retrieved_on"]
+        self.assertEqual(self.stale("2026-11-02", "--fail"), (1, ["vc\t" + self.UNKNOWN % (1, "s1")]))
+
+    def test_stale_rejects_broken_or_missing_catalog_file(self):
+        """読めない・無いカタログを、期限内と読み違えない（どちらも --fail が無くても 2）。"""
+        for name, rel, break_it in (
+            ("移行中のファイルが壊れている", LEGACY_REL, lambda p: p.write_text("{broken", encoding="utf-8")),
+            ("移行中のファイルの最上位が配列", LEGACY_REL, lambda p: p.write_text("[]", encoding="utf-8")),
+            ("移行中のファイルが無い", LEGACY_REL, Path.unlink),
+            ("conformant のファイルが無い", GENERAL_REL, Path.unlink),
+        ):
+            with self.subTest(name):
+                self.tree.write()
+                break_it(self.tree.path(rel))
+                self.assertEqual(self.run_stale("--today", "2026-11-02")[0], 2)
+
+    def test_stale_rejects_registered_path_it_cannot_read(self):
+        for name, i, path in (("形の違う path", 1, "../legacy.json"), ("conformant がディレクトリ", 0, LEGACY_DIR_REL)):
+            with self.subTest(name):
+                self.tree.index = make_index()
+                self.tree.index["catalogs"][i]["path"] = path
+                self.assertEqual(self.stale("2026-11-02")[0], 2)
+
+    def test_stale_rejects_unreadable_row_sharing_an_id(self):
+        """読めたかは登録の行ごとに見る（同じ id の別の行が読めても、消えたファイルを見落とさない）。"""
+        for conformance in ("conformant", "migrating"):
+            with self.subTest(conformance):
+                self.tree.index = make_index()
+                self.tree.index["catalogs"].append(
+                    {**self.tree.index["catalogs"][0], "conformance": conformance, "path": "nope.json"})
+                self.assertEqual(self.stale("2026-11-02", "--fail")[0], 2)
+
+    def test_stale_rejects_row_it_would_skip(self):
+        for name, change in (("id が文字列でない", {"id": 3}), ("conformance が違う", {"conformance": "done"})):
+            with self.subTest(name):
+                self.tree.index = make_index()
+                self.tree.index["catalogs"][0].update(change)
+                self.assertEqual(self.stale("2026-11-02", "--fail")[0], 2)
+
+    def test_stale_rejects_index_without_catalogs(self):
+        for name, value in (("空の配列", []), ("配列でない", {}), ("欄が無い", None)):
+            with self.subTest(name):
+                self.tree.index = make_index(catalogs=value)
+                if value is None:
+                    del self.tree.index["catalogs"]
+                self.assertEqual(self.stale("2026-11-02", "--fail")[0], 2)
+
+    def test_stale_skips_directory_catalog(self):
+        self.tree.use_legacy_directory()
+        self.assertEqual(self.stale("2026-11-02", "--fail"), (0, []))
+
+    def test_check_reports_undated_sources_and_passes(self):
+        self.tree.legacy["sources"] = [{"id": "a"}, make_source()]
+        process = self.check()
+        self.assert_ok(process)
+        lines = process.stdout.splitlines()
+        self.assertEqual(lines[2], "INFO legacy: " + self.UNKNOWN % (1, "a"))
+        self.assertTrue(lines[1].startswith("catalog\tlegacy"), lines)
+        self.assertTrue(lines[3].startswith("OK "), lines)
+
+    def test_failed_check_prints_no_undated_line(self):
+        self.tree.legacy["sources"] = [{"id": "a"}]
+        self.tree.catalog["practices"][0]["evidence"] = []
+        process = self.check()
+        self.assertEqual(process.returncode, 1)
+        self.assertNotIn("期限を判定できない", process.stdout + process.stderr)
+
+
 class OutputTests(Base):
     """出力に、手元の絶対パスと生の制御文字を出さない。"""
 
@@ -823,6 +1006,9 @@ class OutputTests(Base):
              ("check", *root, "--sources-dir", self.tree.root), None, 1, 1),
             ("list の移行中の行", entry(1, cr="CR" + self.CONTROL), ("list", *root), None, 0, 1),
             ("stale", source(id="s" + self.CONTROL, retrieved_on="2020-01-01"), ("stale", *root), None, 0, 1),
+            ("check の判定できない出典", lambda: self.tree.legacy.update(sources=[{"id": "s" + self.CONTROL}]),
+             ("check", *root), None, 0, 1),
+            ("stale の判定できない出典", source(id="s" + self.CONTROL, retrieved_on=""), ("stale", *root), None, 0, 1),
             ("fetch の失敗", lambda: None, ("fetch", *root, "--catalog", "vc", "--out", self.tree.root / "out"),
              refuse, 1, 2),
             ("入力の誤り", lambda: self.tree.index.update(ledger="none" + self.CONTROL), ("check", *root), None, 2, 2),
@@ -1078,7 +1264,7 @@ class ScanTests(Base):
     def test_other_commands_do_not_read_migrating_files(self):
         self.assert_ok(self.scan({"CLAUDE.md": "vc.json"}))
         self.tree.path(LEGACY_REL).write_text("{broken", encoding="utf-8")
-        for command in ("list", "stale", "scan"):
+        for command in ("list", "scan"):
             with self.subTest(command):
                 self.assert_ok(run_cli(command, "--root", self.tree.root, env=self.clean_env()))
 
