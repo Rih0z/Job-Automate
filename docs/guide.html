@@ -151,7 +151,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p>全件は 1 台では時間がかかる（この端末では 1 本で 15 分を超える試験がある）ので、GitHub の上では組に分けて同時に回す。手元では <code>--only</code> で絞り、全件は GitHub の側に任せる。</p>
 <p>新しい試験は、名前が <code>test_*.py</code>・<code>test_*.sh</code>・<code>*.test.sh</code> なら自動で見つかる（<code>git add</code> した後。<code>fixtures</code> の下は拾わず、<code>run_tests.py</code> がある <code>scripts/tests/</code> では、それだけを回す）。新しい検査は、道具の中の一覧 <code>CHECKS</code> に足す。決まりの文にあっても回さない物（この端末だけの設定を見る物、作った成果物を 1 つずつ渡して使う物など）は、理由を <code>EXCLUDED</code> に書く。</p>
 <p>限界: 見るのは Windows の環境だけ。別のエージェントによる審査や、文章の良し悪しは見ない。落ちても公開済みの物は戻らないので、直して <code>push</code> し直す。</p>
-<p class="note"><strong><code>CR-218</code>（書き方の誤りを道具で見つける）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: まだ無い。残り: シェルと Python の書き方を調べる道具を今のファイルに流し、本物の誤りがどれだけ見つかるかを測る。役に立つ規則だけに絞って、入れるかを決める。順位と概要: <a href="roadmap.html#tab-x-issue-cr-218">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-218</code>（書き方の誤りを道具で見つける）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: 道具を今のファイルに流し、シェル用の <code>ShellCheck</code> と Python 用の <code>ruff</code> を、規則を絞って入れると決めた。残り: 案の審査、見つかった 9 か所の直し、公開後の点検への組み込み。順位と概要: <a href="roadmap.html#tab-x-issue-cr-218">長期計画のこの課題のタブ</a>。</p>
 </section>
 <section id="sec-other-repos" data-portal-subpanel>
 <h3>改善をほかのリポジトリへ反映する仕組み</h3>

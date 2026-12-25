@@ -930,7 +930,7 @@
               "<code>P2</code>",
               "4",
               "<code>workflows</code> + <code>skill:review-changes</code> + <code>skill:review-gate</code> + <code>skill:test-first-development</code>",
-              "未着手",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-82</code>・<code>CR-56</code>・<code>CR-70</code>・issue/anthropic-02・<code>CR-149</code>"
@@ -2886,6 +2886,30 @@
             {
               "type": "p",
               "html": "シェルと Python の書き方の誤りを、道具で見つけるかを決めて入れる（先に、今ある指摘の数を測る）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-148",
+      "label": "CR-148",
+      "sections": [
+        {
+          "id": "issue-cr-148-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "テストの書き方の観点（tdd-practices）を review-gate の観点とレビュアーへ結び、必須の食い違いを必須に上げる側で解消する"
             }
           ]
         }

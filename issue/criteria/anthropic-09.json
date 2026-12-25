@@ -27,7 +27,7 @@
   },
   "review": {
     "criterion_id": "anthropic-09.acceptance",
-    "acceptance": "別セッションがクリーンなチェックアウトで1原則の更新から影響一覧・検証・再レビューまで再現できる。",
+    "acceptance": "別セッションがクリーンなチェックアウトで1原則の更新から影響一覧・検証・再レビューまで再現できる。影響一覧には、compliance-status.json の principles の行と、open・backlog の課題のうちその原則を引く物を含む。引き受けた見直しの候補は、数え直した全件に「そのまま」か「直した」と理由がある。",
     "source_url": "https://code.claude.com/docs/en/best-practices",
     "source_role": "照合先の公式ガイド。完了条件は本リポジトリの計画。",
     "independent": true,
