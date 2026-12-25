@@ -5,7 +5,7 @@ allowed-tools: Bash(python -I *run_cold_read.py:*) Bash(python -I *handoff_diges
 argument-hint: "[引継ぎ資料の絶対パス]"
 metadata:
   provenance: author-preference
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
 # handoff-cold-read — 引継ぎ資料の冷読
@@ -36,9 +36,9 @@ metadata:
 いつ: 引継ぎ資料を書いた後、commit・共有の前に回す。決まり（例: リポジトリの CLAUDE.md）がこの時機に AI 自身が回すことを求めるので、`disable-model-invocation` は付けずに自動起動を許している。副作用は、`claude -p` を 2 回起動して利用枠を使うこと、記録の置き場に 4 つのファイルを書くこと、一時フォルダに読み手の置き場を作って消すこと、PASS の時に資料へ 1 行を置くことだけで、資料の本文・他のファイルは変えない。対象は引継ぎ資料だけ（課題の「次の一手」節は課題の本文と組で読まれるので対象にしない）。以下の `<rec>` は記録の置き場（`record_location`）の絶対パス、`<name>` は `<資料のファイル名>-<YYYYMMDDTHHMMSS>`、`<skill_dir>` はこの skill のディレクトリ。
 
 1. 冷読を回す: `python -I <skill_dir>/scripts/run_cold_read.py --handoff <資料の絶対パス> --records <rec>`。script が読み手の置き場を作り、写し 2 つを置き、依頼文の 2 ファイル（`<name>-reader-prompt.txt`・`<name>-judge-prompt.txt`。照合役への依頼文は `judge_launch.prompt_template` の 8 行で、作者の判断を足す道は無い）を書き、読み手（`reader_launch.argv`）と照合役（`judge_launch.argv`。許可は facts と digest の 2 本の script だけで、git を直に許さない。理由は `judge_launch.why`）を順に起動し、出力を `<rec>/<name>-reader.jsonl`・`<rec>/<name>-judge.jsonl` に保存して、読み手の置き場を消す。照合役は `judge_instruction` の 1〜7 を行い、最後の返答に `record_format` の JSON を返す。
-2. 終了コードで分ける: 0 = PASS（`verdict=PASS` と `pass_line=` の行を出す）/ 1 = FAIL（照合役の verdict が PASS でも、`answers` か `fact_check` に fail があれば FAIL。返答が読めない時も、fail の項目を拾えれば FAIL〈無効の回だと決められないので、厳しい側に倒す〉。返答を読めた時は、起動の検査の外れと照合役の未完了を先に取り、3 にする）/ 2 = 引数の誤り（資料・記録の置き場を絶対パスで渡し直す。資料が git の作業ツリーの外の時も 2）/ 3 = 未完了（claude が無い・起動に失敗した・置き場の検査に外れた・返答の全体が 1 つの JSON でない・同じ欄が重なる・答えの漏れ・理由の無い FAIL・決まりの形に合わない PASS）。3 の時は出力の理由の行を見て、起動できない物は「使えない時」へ、ほかは手順 3 の未完了へ。機械が合否に使わないのは、`excess` や `reason` の文だけに書いた fail と、`fact_check` の片方の欠け。PASS で `excess` に項目がある時と `fact_check` の片方が欠けた時は「注意:」の行が出る。
+2. 終了コードで分ける: 0 = PASS（`verdict=PASS` と `pass_line=` の行を出す）/ 1 = FAIL（照合役の verdict が PASS でも、`answers` か `fact_check` に fail があれば FAIL。返答が読めない時も、fail の項目を拾えれば FAIL〈無効の回だと決められないので、厳しい側に倒す〉。返答を読めた時は、起動の検査の外れと照合役の未完了を先に取り、3 にする）/ 2 = 引数の誤り（資料・記録の置き場を絶対パスで渡し直す。資料が git の作業ツリーの外の時も 2）/ 3 = 未完了（claude が無い・起動に失敗した・置き場の検査に外れた・返答の全体が 1 つの JSON でない・同じ欄が重なる・答えの漏れ・理由の無い FAIL・決まりの形に合わない PASS）。3 の時は出力の理由の行を見て、起動できない物は「使えない時」へ、ほかは手順 3 の未完了へ。機械が合否に使わないのは、`excess` や `reason` の文だけに書いた fail と、`fact_check` の Q2 か Q3（または両方）の欠け。PASS で `excess` に項目がある時と `fact_check` に欠けがある時は「注意:」の行が出る。`answers`・`fact_check` の `reason` の文だけの fail には何も出ない。どれも手順 3 で確かめる。
 3. 結果の読み方: 判定は `<rec>/<name>-judge.jsonl` の最後の `result` の行の JSON。作者は判定を書き換えない・書き写さない（記録は照合役の出力のファイルそのもの）。受け取った側が回した時は、どの結果でも資料を変えず、「受け取った側」の節に従う。
-   - PASS: 「注意: excess …」の行が出た時は、先に項目の `where`・`reason` を読む。確かめられなかった・余分な記述は無いと書いた物だけならそのまま続け、余分な記述があると書いてあれば、資料のその所を直して手順 1 から回し直す（PASS の行は置かない）。続けてよい時は、`pass_line` の 1 行をそのまま資料の「## 得られた成果と証拠」の最後の行に置き（前の `冷読: FAIL（…）`・`冷読: 未完了（…）` の行は置き換える）、行末に ` 照合=<rec>/<name>-judge.jsonl` を足す。続けて `python -I <skill_dir>/scripts/handoff_digest.py <資料> --verify` が exit 0 になることを確かめる。exit 1 なら PASS の行を消して手順 1 から回し直す。
+   - PASS: 先に `answers`・`fact_check` の `reason` を読み、不合格に当たる事が書いてあれば FAIL と同じに直して回し直す。「注意: excess …」の行が出た時は、項目の `where`・`reason` を読む。確かめられなかった・余分な記述は無いと書いた物だけならそのまま続け、余分な記述があると書いてあれば、資料のその所を直して手順 1 から回し直す（PASS の行は置かない）。「注意: fact_check …」の行が出た時は、欠けた問いを資料で確かめる。そのまま続けてよいのは、Q2 は済んだ事として書いた commit が 1 つも無い時、Q3 は「## 作業したファイル」に commit が 1 つも無く、まだ commit していない事か変更が無い事が書いてある時だけ。照らす commit が 1 つでもあれば照合の漏れなので、PASS の行を置かず、未完了と同じに手順 1 から回し直す。Q3 で commit も未 commit の別も書かれていなければ、FAIL と同じに資料を直して回し直す。続けてよい時は、`pass_line` の 1 行をそのまま資料の「## 得られた成果と証拠」の最後の行に置き（前の `冷読: FAIL（…）`・`冷読: 未完了（…）` の行は置き換える）、行末に ` 照合=<rec>/<name>-judge.jsonl` を足す。続けて `python -I <skill_dir>/scripts/handoff_digest.py <資料> --verify` が exit 0 になることを確かめる。exit 1 なら PASS の行を消して手順 1 から回し直す。exit 2 は PASS の行の抜けか引数の誤りなので、直して確かめ直す。
    - FAIL: `answers`・`fact_check`・`excess` の fail の理由の所を資料で直し、手順 1 から回し直す（script は毎回新しい読み手と照合役を起動する。回数で打ち切らない）。何度直しても同じ問いが fail する時は、資料より先に問いの文か合否の規則を疑い、別のエージェントで見直す。FAIL のまま区切ってよいのは `stop_with_fail.cases` の 3 つの時だけで、その時は `冷読: FAIL（fail の問い: Q…、区切った理由: (1)〜(3) のどれか）` を書く。
    - 未完了（起動の検査の外れ・要約値の不一致・返答の欠けか形の不正）: 照合役の最後の返答を読み、問いか `fact_check` の fail が書いてあれば資料を直す（起動の検査に外れた回は、当たる物だけを直す）。その後、手順 1 から回し直す。未完了の意味と補い方の共通の規則は、`.claude/skills/_shared/review-conflict-policy.json` の review_outcomes（無い環境では、この skill の文だけで扱う）。続けて 2 回未完了になったら（外れ方が違っても）、続けて回さず、資料でなく起動の仕方（`cold-read.json` の argv・置き場・CLI の版）を疑って直す（`retry_and_incomplete` の ②③。argv の変更は承認制）。
 
@@ -50,8 +50,8 @@ metadata:
 
 着手の前に、資料の最後の冷読の行で次のどれかを行う。
 
-- `冷読: PASS …`: `handoff_digest.py <資料> --verify` が exit 0 で、`照合=` のパスが開けるならその出力の `verdict` と `handoff_sha256` を見る。exit 0 でない・パスが開けない時は未完了と同じに扱う（PASS の行は誰でも書けるので、照合の記録で確かめられない PASS は未完了と同じ重さしか持たない）。
-- `冷読: 未完了（…）`・`冷読: FAIL（…）`・冷読の行が無い: `incomplete_handling` のとおり、着手の前に冷読を回し、FAIL なら資料は直さず（受領の台帳が本体を固定している）、fail の問いの答えを課題・commit・作業ツリーから確かめて書いてから着手する。PASS でも資料には行を足さず（足すと受領の台帳の sha256 と合わなくなり、使い終わった時の片付けが止まる）、同じ場所に照合役の出力のパスを書いて着手する。「注意: excess …」の行が出た時も資料は直さず、当たる項目を同じ場所に書く。
+- `冷読: PASS …`: `handoff_digest.py <資料> --verify` が exit 0 で、`照合=` のパスが開けるならその出力の `verdict` と `handoff_sha256` を見て、`answers`・`fact_check` に fail が無い事も確かめる。exit 0 でない・パスが開けない・fail がある時は未完了と同じに扱う（PASS の行は誰でも書けるので、照合の記録で確かめられない PASS は未完了と同じ重さしか持たない）。
+- `冷読: 未完了（…）`・`冷読: FAIL（…）`・冷読の行が無い: `incomplete_handling` のとおり、着手の前に冷読を回し、FAIL なら資料は直さず（受領の台帳が本体を固定している）、fail の問いの答えを課題・commit・作業ツリーから確かめて書いてから着手する。PASS でも資料には行を足さず（足すと受領の台帳の sha256 と合わなくなり、使い終わった時の片付けが止まる）、同じ場所（`incomplete_handling` の書き先）に照合役の出力のパスを書いて着手する。「注意: excess …」の行が出た時も資料は直さず、当たる項目を同じ場所に書く。「注意: fact_check …」の行が出た時は、手順 3 の PASS と同じ確かめをし、照合の漏れなら資料を直さずに回し直す。そのまま続けてよい時はその事を、書かれていない事があった時は作業ツリーと commit から確かめた答えを、同じ場所に書いて着手する。
 
 ## 問い・合否の規則を変える時
 
@@ -65,7 +65,7 @@ metadata:
 
 ## 終わった時の報告
 
-1. 資料の絶対パスと verdict（PASS / FAIL / 未完了）
+1. 資料の絶対パスと、script の出力の `verdict=`（PASS / FAIL / 未完了。「未完了:」の行だけで終わった時は未完了）
 2. 問いごとの pass / fail と理由、`fact_check`・`excess` の fail
 3. 記録のパス（`<rec>/<name>-reader.jsonl`・`-judge.jsonl`）
-4. PASS の時は `--verify` の結果、FAIL の時は直した所と回し直した回の verdict、未完了の時は理由の 1 行
+4. PASS の時は `--verify` の結果と、「注意:」の行が出たらその確かめの結果、FAIL の時は直した所と回し直した回の verdict、未完了の時は理由の 1 行
