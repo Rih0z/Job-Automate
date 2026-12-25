@@ -3,7 +3,7 @@ name: test-first-development
 description: "開発の基本サイクル。利用者の機能・改善・不具合の要望を JSON の要件台帳（requirements/v1）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の操作と改ざん検査の CLI（標準ライブラリのみ）と、出典つきの TDD 観点 35 件（criteria/tdd-practices.json）を同梱する。Use when the user asks 'テストを先に書いて実装して', 'TDD で進めて', '要望を台帳に記録して', '要件を JSON で管理して', 'テストファーストで', or when starting code changes in a project that keeps docs/requirements.json. 使わない場面: harness・skill・運用の決まりへの要望の記録（issue 台帳や knowhow を使う）、工程ごとの別エージェントのゲートまで回す時（single-session-tdd がこの skill の上にゲートを足す）、成果物の採点だけ（review-gate）。"
 metadata:
   provenance: official-derived
-  version: "1.7"
+  version: "1.8"
 ---
 
 # test-first-development — 要件台帳とテストを先に書く開発
@@ -32,7 +32,7 @@ metadata:
 ## 手順（要件 1 件ごとに繰り返す）
 
 1. **要件を記録する**: 依頼の要件を原文のまま `L add --text "<原文>" --kind feature|improvement|bug [--priority P1|P2|P3]` で入れる（`--priority` を省くと P2）。言い換えや要約を text にしない。曖昧な点は実装で決めず利用者に聞き、答えも add する。
-2. **テストの一覧を作る**: 着手する要件を `L status R-xxx in-progress` にし、確かめるケース（正常・異常・境界・既存の振る舞いを壊さない確認）を一覧に書く。期待値は仕様から決め、実装を動かした出力を正解にしない。どのケースを足すかと代役の選び方は、`.claude/skills/_shared/best-practices/general/test-design.json` の先頭にある場面の表 `ext.situations` だけ（先頭の約 110 行）を読み、when に当たる場面の項目を ID で検索して候補にし、この変更に効かない物は外す（当たる場面が無い時と、ファイルが無い環境では省く）。
+2. **テストの一覧を作る**: 着手する要件を `L status R-xxx in-progress` にし、確かめるケース（正常・異常・境界・既存の振る舞いを壊さない確認）を一覧に書く。期待値は仕様から決め、実装を動かした出力を正解にしない。どのケースを足すかと代役の選び方は、`.claude/skills/_shared/best-practices/general/test-design.json` の先頭にある場面の表 `ext.situations` だけ（file の先頭の `ext` の中）を読み、when に当たる場面の項目を ID で検索して候補にし、この変更に効かない物は外す（当たる場面が無い時と、ファイルが無い環境では省く）。
 3. **失敗するテストを 1 つ書く**: 一覧の 1 件をテストにして実行し、予想どおりの理由（未実装）で落ちることを確かめる。構文・import・設定の誤りで落ちているなら Red ではない。テストのパスは `L status R-xxx in-progress --tests <パス>` で台帳に足す。
 4. **通す最小の実装**: そのテストを通す分だけ書き、既存の全テストも通す。テストの入力だけに合わせた決め打ちを残さない。
 5. **緑のまま整理する**: 全テストが通っている時だけ構造を直す。振る舞いの変更と混ぜない。一覧の残りがあれば 3 に戻る。

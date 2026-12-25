@@ -768,14 +768,18 @@
       },
       {
         "ids": [
-          "test-run-gating.do-not-tolerate-flaky-tests",
           "test-run-gating.quarantine-flaky-with-limits",
-          "test-run-gating.measure-flake-rate-with-repeated-runs",
           "test-run-gating.known-failures-tagged-with-issue",
           "test-run-gating.skip-xfail-with-reason-and-strict",
           "test-run-gating.clean-up-known-failure-marks"
         ],
-        "reason": "似た観点（流さない試験が無いか、結果が揺れる試験が無いか）は、リリースの審査（review-gate の release）と変更の審査（workflows/software-development/review-changes.md）などにあるが、このカタログを根拠に引いていない。その観点を直す時に、引くかを決める。"
+        "reason": "review-gate の release はスキップを 0 件に求めており、理由つきで残す事を前提にするこの 4 件とは食い違うので引かない。変えるなら例外を広げる事になり、利用者の承認が要る"
+      },
+      {
+        "ids": [
+          "test-run-gating.measure-flake-rate-with-repeated-runs"
+        ],
+        "reason": "審査は残った結果を見る所で、繰り返し流して率を測るのは試験を流す手順の側なので、そこを作る時に引く"
       }
     ]
   }

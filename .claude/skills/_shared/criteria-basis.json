@@ -12,15 +12,15 @@
   {"path": ".claude/skills/repo-hygiene-patrol/criteria/checks.json", "at": ["checks"]},
   {"path": ".claude/skills/review-oss-contribution/criteria/oss-contribution.json", "at": ["criteria"]},
   {"path": ".claude/skills/sns-square-slides/criteria/card-rules.json", "at": ["review_checklist"]},
-  {"path": ".claude/skills/source-verification-scan/criteria/categories.json", "at": ["categories"]}
+  {"path": ".claude/skills/source-verification-scan/criteria/categories.json", "at": ["categories"]},
+  {"path": ".claude/skills/review-gate/criteria/design.json", "at": ["criteria"]},
+  {"path": ".claude/skills/review-gate/criteria/harness-plan.json", "at": ["criteria"]},
+  {"path": ".claude/skills/review-gate/criteria/implementation.json", "at": ["criteria"]},
+  {"path": ".claude/skills/review-gate/criteria/release.json", "at": ["criteria"]},
+  {"path": ".claude/skills/review-gate/criteria/spec.json", "at": ["criteria"]},
+  {"path": ".claude/skills/review-gate/criteria/test.json", "at": ["criteria"]}
  ],
  "pending": [
-  {"path": ".claude/skills/review-gate/criteria/design.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
-  {"path": ".claude/skills/review-gate/criteria/harness-plan.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
-  {"path": ".claude/skills/review-gate/criteria/implementation.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
-  {"path": ".claude/skills/review-gate/criteria/release.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
-  {"path": ".claude/skills/review-gate/criteria/spec.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
-  {"path": ".claude/skills/review-gate/criteria/test.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
   {"path": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json", "at": ["criteria"], "cr": "CR-216", "reason": "agent-harness-bootstrap の採点を 1 回にまとめるため、CR-216 がこの skill を直す時に一緒に付ける"},
   {"path": ".claude/skills/handoff-cold-read/criteria/cold-read.json", "at": ["questions"], "cr": "CR-115", "reason": "handoff-cold-read の採点を 1 回にまとめるため、CR-115 がこの skill を直す時に一緒に付ける"},
   {"path": ".claude/skills/slide-japanese-review/criteria/axes.json", "at": ["axes"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける"},

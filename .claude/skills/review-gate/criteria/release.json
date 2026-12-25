@@ -9,6 +9,7 @@
       "name": "全テスト通過",
       "weight": 20,
       "must_pass": true,
+      "practices": ["testing.tdd-18"],
       "checks": [
         "ユニット・統合テストがすべてPASSしている",
         "スキップ・コメントアウトされたテストがない"
@@ -19,6 +20,8 @@
       "name": "秘密情報",
       "weight": 20,
       "must_pass": true,
+      "practices": ["supply-chain-security.revoke-leaked-secret-first", "supply-chain-security.provenance-for-distributed-artifacts"],
+      "operational_reason": "鍵の commit と反映先の設定を出す前に見るのは運用の判断",
       "checks": [
         ".env系ファイル・鍵がコミットされていない",
         "APIキー・強権限キーがクライアントバンドル・リポジトリに含まれない",
@@ -31,6 +34,7 @@
       "name": "E2E動作確認",
       "weight": 20,
       "must_pass": true,
+      "practices": ["testing.tdd-30", "test-run-gating.retry-pass-is-not-a-pass", "test-run-gating.record-run-context-with-results"],
       "checks": [
         "主要ユースケースの一連の流れが実環境で動く",
         "対応環境(ブラウザ・デバイス・地域設定等)の代表ケースで確認済み",
@@ -42,6 +46,8 @@
       "name": "対応環境・レスポンシブ",
       "weight": 15,
       "must_pass": false,
+      "practices": ["web-accessibility.reflow-320", "web-accessibility.target-size-24"],
+      "operational_reason": "画面を持つ対象で、両方の大きさの表示を見るのは運用の判断",
       "checks": [
         "モバイル・デスクトップ両方でレイアウトが崩れない(Web UIの場合)",
         "主要操作がタッチ・マウス双方で実用精度で動く(該当する場合)"
@@ -52,6 +58,7 @@
       "name": "性能",
       "weight": 10,
       "must_pass": false,
+      "operational_reason": "体感の速さを出す前に見るのは運用の判断（数値の目標は対象ごとに違う）",
       "checks": [
         "初期表示・主要操作が体感で速い(不要なJS・巨大依存がない)"
       ]
@@ -61,9 +68,11 @@
       "name": "ドキュメント同期",
       "weight": 15,
       "must_pass": false,
+      "practices": ["code-review.update-docs-with-behavior", "version-control.semantic-version-increment", "version-control.changelog-per-version", "version-control.immutable-releases"],
+      "operational_reason": "進み具合の記録の更新を見るのは運用の判断",
       "checks": [
         "仕様書・設計書が実装の現状と一致している",
-        "READMEに利用方法が書かれている",
+        "READMEに利用方法が書かれている。使い方（コマンド・引数・設定・出力・手順）が変わるか消える変更では、README・手順書・`--help`・例に古い説明が残っていない（`code-review.update-docs-with-behavior`）",
         "進捗管理(チェックリスト等)が更新されている",
         "版番号を付けて公開する物は、版の上げ方が変更の種類（互換性を壊す・機能の追加・不具合の直し）と合い、変更履歴にその版の項目があり、公開済みの版を上書きしない（版を付けない物は満たしたものとする。根拠: version-control.semantic-version-increment・version-control.changelog-per-version・version-control.immutable-releases）"
       ]

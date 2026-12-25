@@ -9,6 +9,8 @@
       "name": "テスト設計の反映とRed証跡",
       "weight": 10,
       "must_pass": true,
+      "practices": ["testing.tdd-06", "testing.tdd-08", "testing.tdd-09", "testing.tdd-10", "testing.tdd-28"],
+      "operational_reason": "設計で決めたケースの全部が試験になっているかを見るのは運用の判断",
       "checks": [
         "設計工程でレビュー済みの「テスト戦略」の節(設計書を持たない変更では変更計画・issue・PR本文の該当段落)が存在し、その全ケースがテストコードになっている(落としたケースは理由が書かれている)。設計のケースが代表の入力 1 つで書かれていても、その規則に当たる入力のうち、設計書・仕様が挙げた欄・一覧の項目・処理を当てる場所のそれぞれに、入力が 1 つ以上ある。値を受け取る欄では、誤りの種類（欠け・型違い・空・範囲の外・一覧に無い値）のうち、その欄で起こりうる物のそれぞれに入力がある。欠けがあれば不合格（起こりえない種類は数えない）。不合格にする時は、欄・項目・場所を全部当て、欠けを 1 度に全部挙げる",
         "実装前に実行した失敗ログ(コマンドと出力)が添付されている",
@@ -23,10 +25,13 @@
       "name": "仕様トレーサビリティ",
       "weight": 20,
       "must_pass": true,
+      "practices": ["testing.tdd-11", "testing.tdd-12", "testing.tdd-35"],
+      "operational_reason": "書き換えたケースに要件の中心の場合が残るかを見るのは運用の判断",
       "checks": [
         "各テストが仕様書・設計書の記述に対応している",
         "テスト名が仕様の文として読める",
-        "仕様にない振る舞いをテストが勝手に定義していない"
+        "仕様にない振る舞いをテストが勝手に定義していない",
+        "今あるケースを書き換えたか置き換えた時は、元の要件の中心の場合（要件の文がそのまま述べる入力と結果）を試すケースが残っている。要件そのものが変わった時は、変わった後の要件で見る。書き換えの有無は、前の版の試験（HEAD の版か、渡された前の版）との差で見る。書き換えたと分かるのに前の版を見られない時は、要件の中心の場合を試すケースがあるかだけを見る。初めて書いた試験と、書き換えの無い変更では満たしたものとする"
       ]
     },
     {
@@ -34,6 +39,7 @@
       "name": "アサーションの厳密さ",
       "weight": 20,
       "must_pass": true,
+      "practices": ["testing.tdd-11", "test-design.mutate-changed-code"],
       "checks": [
         "期待値が厳密(toEqual等)で、緩いアサーション(length>0, toBeTruthy)で逃げていない",
         "実装の都合に合わせて期待値を調整していない",
@@ -46,6 +52,8 @@
       "name": "異常系カバレッジ",
       "weight": 15,
       "must_pass": false,
+      "practices": ["test-design.one-invalid-value-per-case", "test-design.fail-each-step"],
+      "operational_reason": "認可の失敗を別に数えるのは運用の判断",
       "checks": [
         "認可失敗(不正なトークン・権限なし)のケースがある。ネットワークに公開する口も、利用者ごとの権限の区別も無い対象では満たしたものとする（仕様・設計に認可の記述が無いだけでは当たらない）",
         "バリデーション失敗(不正な書式・範囲外・矛盾入力)のケースがある",
@@ -57,6 +65,8 @@
       "name": "境界値カバレッジ",
       "weight": 15,
       "must_pass": false,
+      "practices": ["test-design.both-sides-of-boundary"],
+      "operational_reason": "分野ごとの境目（日付・通貨など）を挙げるのは運用の判断",
       "checks": [
         "ゼロ件・空データ・上限値・期間や数量の端のケースがある",
         "ドメイン固有の境界(日付境界・タイムゾーン・DST・文字コード・通貨等、該当するもの)のケースがある"
@@ -67,6 +77,8 @@
       "name": "正常系カバレッジ",
       "weight": 5,
       "must_pass": false,
+      "practices": ["test-design.larger-test-for-wiring", "test-design.pairwise-for-many-options"],
+      "operational_reason": "主な使い方が一通りそろうかを見るのは運用の判断",
       "checks": [
         "主要ユースケースが一通り揃っている",
         "試験の作り方が、`.claude/skills/_shared/best-practices/general/test-design.json` に合っている（代役の選び方は mocking の観点で見る）。`ext.situations` の when に当たる場面の項目だけを、その項目の check で確かめ（adaptation は当てはめと例外の判断にだけ使い、減点の根拠にしない）、当たった場面を matched_situations に書く。場面に当たっても、この変更に効かない理由が分かる項目では減点しない。この工程ではまだ作れない実行の結果・記録は、何を・いつ・どう残すかの計画が書かれていれば満たしたものとする。当たる場面が無い変更では満たしたものとする。このファイルが無い環境では、その旨を報告に書き、境目の両側の値・誤りを 1 つずつ入れる試験・途中の失敗の試験の 3 点だけを見る"
@@ -77,9 +89,11 @@
       "name": "テストの独立性",
       "weight": 5,
       "must_pass": false,
+      "practices": ["testing.tdd-14", "test-design.control-time-and-never-sleep", "test-run-gating.do-not-tolerate-flaky-tests"],
+      "operational_reason": "本物のデータを書き換えない事は、試験が本物の台帳へ書いた事故のために足した運用の判断",
       "checks": [
-        "テスト間で状態を共有していない",
-        "実行順序・現在時刻・乱数に依存しない(時刻は固定注入)"
+        "テスト間で状態を共有せず、本物のデータと設定を書き換えない",
+        "実行順序・現在時刻・乱数・端末ごとの設定に依存しない(時刻は固定注入)"
       ]
     },
     {
@@ -87,6 +101,7 @@
       "name": "副作用の分離",
       "weight": 10,
       "must_pass": false,
+      "practices": ["testing.tdd-16", "test-design.choose-double-by-purpose", "test-design.verify-doubles-against-real", "test-design.test-against-production-database"],
       "checks": [
         "代役（モック・スタブ・fake）に置き換えるのは、遅い・費用がかかる・触れられない・結果が毎回変わる外部依存と、本物では起こしにくい失敗や状態を作る時だけで、本物で足りる所（一時フォルダのファイル、本番と同じ製品の試験用の DB など）は本物を使っている。外部のサービスか DB を、試験の速さのために代役にする時は、本物と突き合わせる試験か手順が別にある",
         "pure functionのテストに不要なモックを持ち込んでいない"

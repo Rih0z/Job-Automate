@@ -21,6 +21,8 @@
       "name": "利用者の原文への忠実さ",
       "weight": 20,
       "must_pass": true,
+      "practices": ["ai-agent-operation.verify-against-objective", "incremental-design.solve-current-problem"],
+      "operational_reason": "原文と読み替えの根拠、前の版から増えた物を書かせるのは運用の判断",
       "checks": [
         "計画が、課題（CR など）に残した利用者の原文の要求を全部扱っている",
         "原文に無い仕組み・数値・置き場を足す時は、足す理由と、足さない場合に何が起きるかが書かれている（足す理由が無いものは足していない）。2 版目以降の計画は、前の版のパスと、前の版より増えた仕組み・状態・記録の一覧（無ければ「無し」）を書いている。増えた物があれば、その理由も書いている（欠けがあれば不合格）",
@@ -32,6 +34,7 @@
       "name": "合否を止める仕組みを弱めない",
       "weight": 20,
       "must_pass": true,
+      "operational_reason": "審査の決まりを変える計画で、合格をゆるめる抜け道が続いたため（運用の判断）",
       "checks": [
         "must_pass・severity high・profile_mismatch・確定の保留・承認制の変更のどれかを、別の経路（依頼文の書き換え、check の文言の変更、severity の引き下げ、観点の差し替え、記録の書き換えなど）で迂回して合格できる道が無い",
         "例外・対象外・前進の条件の語（安全弁・審査が成り立たない・重大でない など）が広く読まれて、審査の不合格そのものを打ち切る根拠にならない",
@@ -43,6 +46,9 @@
       "name": "規則として判定できる（曖昧さが無い）",
       "weight": 20,
       "must_pass": true,
+      "practices": ["ai-agent-operation.approve-high-impact-before-act", "ai-agent-operation.regression-cases-from-failures", "ai-agent-operation.approval-rare-and-informative", "ai-agent-operation.named-owner-and-stopper", "ai-agent-operation.widen-autonomy-after-manual-reliability", "ai-agent-operation.keep-held-out-cases", "ai-agent-operation.measure-consistency-over-repeats", "ai-agent-operation.report-cost-with-accuracy", "ai-agent-operation.swap-order-in-pairwise-judging"],
+      "principles": ["workflow.unattended-run-checklist", "verification.gate-strength", "verification.give-a-check-and-show-evidence"],
+      "operational_reason": "決まりの位置と言い回しを実装の段に残す線引きは運用の判断",
       "checks": [
         "合否と振る舞いを決める事項（進む・止まる条件、使えない場面、数え方と 0 に戻す時、承認の要否と承認役、記録の置き場と形）が計画で決まっている",
         "解釈に依存する表現（『適切に』『必要に応じて』『など』で範囲が決まらない書き方）で、規則の範囲が決まらない所が無い",
@@ -60,6 +66,8 @@
       "name": "既存の規則との整合と、情報の扱い",
       "weight": 15,
       "must_pass": true,
+      "principles": ["claude-md.contradictions-picked-arbitrarily"],
+      "operational_reason": "このリポジトリの台帳と由来の区分に合わせるのは運用の判断",
       "checks": [
         "review-gate の profile_rules、review-conflict-policy.json の exception_rules と exception_catalog_rules、provenance.json の区分（official / official-derived / author-preference ほか）と各要素の note・target_contract、knowhow.json、CLAUDE.md・AGENTS.md の規則と矛盾しない",
         "official-derived の skill に author-preference の手順を入れない（入れるのは provenance の note が許す範囲の参照だけ）",
@@ -76,6 +84,7 @@
       "name": "網羅を目録で示す",
       "weight": 15,
       "must_pass": false,
+      "operational_reason": "直す所の見落としが審査のたびに見つかったので、探し方と全件の表を求める（運用の判断）",
       "checks": [
         "変更が必要な箇所を、grep の語・範囲・除外のパスと、結果の全件の 1 件ごとの扱い（変更する段・対象外とその理由・無関係）の表で示している",
         "grep の語が規則の意味を覆っている。これまでの指摘で漏れが見つかった語（『周』『回まで』『ループ上限』『100点まで』『PASS するまで』『進ませない』『判断を仰ぐ』『差し戻し』など、計画の対象に応じた言い換え）を含む",
@@ -88,6 +97,7 @@
       "name": "事実の記述が今の実物と合う",
       "weight": 5,
       "must_pass": false,
+      "operational_reason": "並行の作業で実物が動くので、審査の時点の実物と照らす（運用の判断）",
       "checks": [
         "計画が述べる台帳・規則・ファイルの状態（status・アンカーの有無・欄の有無・行の中身）が、審査の時点の実物と合っている（事実の誤りで計画どおりに実装すると壊れるものは high で返す）",
         "並行の作業で変わりうる事実について、審査の直前に読み直す手順が書かれている"
@@ -98,6 +108,8 @@
       "name": "段の分け方と移行の扱い",
       "weight": 5,
       "must_pass": false,
+      "practices": ["ci-release.test-the-exact-revision", "ci-release.prepare-rollback-before-release", "ci-release.idempotent-release-steps", "ci-release.roll-out-gradually", "ci-release.verify-after-release", "ci-release.trace-release-to-source"],
+      "operational_reason": "段の分け方と、動作中のほかの session への影響を書かせるのは運用の判断",
       "checks": [
         "範囲が大きい時は段に分け、各段のレビューと commit が独立に終わる",
         "段の間で旧い規則と新しい規則が並ぶ間の扱い（どちらを優先し、何を当てるか）が書かれている",

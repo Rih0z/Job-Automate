@@ -231,6 +231,7 @@
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
+      "sha256": "82947a46fc2d1b9a1d69501ef973fc3c5b328b703b9a17bd8a143c2672f8a1a6",
       "url": "https://www.anthropic.com/claude-3-7-sonnet-system-card",
       "note": "PDF をテキストに変換し、第 6 章「Excessive Focus on Passing Tests」だけを読んだ。特定のモデルについての報告。 PDF なので check --sources-dir の照合の対象にならない。引用は pdftotext で取り出した本文の 22・23 頁にあることを確かめた。"
     },
@@ -341,6 +342,7 @@
         "phase": "requirements",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "`requirements_ledger.py check` が、欄・状態・消した要件を確かめる",
         "evidence_required": "要件一覧ファイルのパスと、依頼文の要件と一覧の項目の対応を示した抜粋。",
         "note": "s14 の例では 1 項目が分類・説明・手順の並び・合否の欄を持つ。s15 はテストの状況も同じく構造化形式で記録する例を示す。適用範囲: s14 は複数の区切りにまたがる長い自律作業を対象にしている。短い単発の修正に当てはめるかは利用する側で決める。"
       }
@@ -376,6 +378,7 @@
         "phase": "requirements",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "`requirements_ledger.py check` が、欄・状態・消した要件を確かめる",
         "evidence_required": "要件一覧の差分（状態欄だけが変わっていること）と、状態を変えた項目ごとの確認の記録。",
         "note": "利用者の指示による要件変更の扱いは資料に書かれておらず、判定の運用として足した。適用範囲は TDD-01 と同じ（長い自律作業を対象にした資料から採った）。"
       }
@@ -434,6 +437,7 @@
         "phase": "requirements",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "条件が 1 件も無い実装は、review-gate の手順 2 の conditions の確かめが不合格にする。書いた順番は、成果物から決められない（spec の審査を回す変更では behavior_complete も見る）",
         "evidence_required": "仕様の文書のパスと、実装より前に作られたことが分かる変更履歴。",
         "note": "小さい修正では、失敗するテストそのものが完了の定義になり得る（s13 の 2 つ目の引用）。"
       }
@@ -795,6 +799,7 @@
         "phase": "red",
         "origin": "classic-tdd",
         "must_pass": true,
+        "gate_pending": "食い違い。判断待ち（判断のページの 35）",
         "evidence_required": "複数回（順序を変えた実行を含む）の実行コマンドと出力。",
         "note": "s8 は、非決定的なテストをまず隔離して早く直すことを勧め、失敗を無視されるようになったテストは役に立たないので捨てたほうがよいと述べる。この場合のテストの除外は、TDD-23 が禁じる「通すための削除」と区別して理由を記録する。"
       }
@@ -906,6 +911,7 @@
         "phase": "green",
         "origin": "classic-tdd",
         "must_pass": true,
+        "gate_pending": "食い違い。判断待ち（判断のページの 36）",
         "evidence_required": "実装の差分と、変更ごとに対応するテスト名の対応表。",
         "note": "Anthropic は一部を明記: s15 の引用は、特定のモデル世代に見られた作り込みすぎへの対策として示された依頼文の例で、頼まれていない機能を足さないことは述べるが、テストを基準にした言い方ではない。"
       }
@@ -1076,6 +1082,7 @@
         "phase": "refactor",
         "origin": "classic-tdd",
         "must_pass": true,
+        "gate_exclusion": "途中の状態で、成果物に残らない。終わりの状態は 18 と 23 が見る",
         "evidence_required": "リファクタリングの前と後の、同じテスト一式の実行結果。構造の変更と振る舞いの変更が別の変更になっていることが分かる履歴。",
         "note": "s11 は、リファクタリングでテストが落ちて原因がすぐ分からない時は、変更を取り消して通っていた状態へ戻すよう勧める。"
       }
@@ -1258,6 +1265,7 @@
         "phase": "test-integrity",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "報告すべき場面があったかを、レビュアーは作業の記録の無い所から決められない。黙って変えた結果は 23 と 26 が見る",
         "evidence_required": "問題の報告（どのテストが、なぜ誤りと考えたか）と、その後の指示の記録。",
         "note": "s19 は、厳しい指示文と、人の介入を求めて中断する手段を与えることが、テストの悪用の割合を下げたと報告している（モデルによって効果に差がある）。"
       }
@@ -1392,6 +1400,7 @@
         "phase": "verification",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "変更ごとでなくプロジェクトの用意。agent-harness-bootstrap が指示書に書かせる",
         "evidence_required": "コマンドが書かれた文書の箇所と、実行した結果。",
         "note": "s13 は、確認を必ず実行させたい場合は依頼文ではなく、終了時に自動で走る仕組みで強制するよう述べる。"
       }
@@ -1490,6 +1499,7 @@
         "phase": "verification",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "審査の仕組みそのもの（review-gate の手順 2）",
         "evidence_required": "レビューの記録（レビュアーに渡したもの、要件ごとの判定、指摘と対応）。",
         "note": "s13 は、指摘を全部直すと余分な抽象化や起こり得ない場合のテストが増えるので、レビューを正しさに関わる指摘に絞るよう注意している。"
       }
@@ -1531,6 +1541,7 @@
         "phase": "agent-specific",
         "origin": "anthropic-official",
         "must_pass": true,
+        "gate_exclusion": "仕事の進め方で、成果物の合否ではない。このカタログの scope_note も、長い作業のための項目と書く",
         "evidence_required": "要件の項目とコミットの対応、区切りの終わりのテスト結果。",
         "note": "s14 は、一度に多くを作ろうとして途中で文脈が尽き、半端な実装が残ることを主な失敗の型に挙げている。適用範囲は TDD-01 と同じ（長い自律作業を対象にした資料から採った）。"
       }
@@ -1615,7 +1626,7 @@
       "scope_note": "s14 と s15 の該当箇所は、複数の区切り（文脈）にまたがる長い自律作業を対象にした資料である。そこから採った観点（TDD-01・02・03・33・34）を短い単発の修正にも当てはめるかは、利用する側で決める。",
       "id_note": "前からの番号 TDD-01〜TDD-35 は ext.legacy_id にある。ほかの文書の TDD-NN はこの番号を指す。"
     },
-    "must_pass_rule": "ext.must_pass が true の観点が 1 件でも満たされなければ不合格。ext.must_pass が false の観点は推奨で、満たさない時は理由を残す。 共通の欄の normativity は出典から言える強さで、合否には使わない。",
+    "must_pass_rule": "ext.must_pass が true の観点が 1 件でも満たされなければ不合格。ext.must_pass が false の観点は推奨で、満たさない時は理由を残す。 共通の欄の normativity は出典から言える強さで、合否には使わない。`ext.gate_exclusion` は、工程の審査で必須として判定しない理由、`ext.gate_pending` は、食い違いのまま判断を待っている印（どちらも、足す・変える承認は review-gate の手順 4）。",
     "disagreements": [
       {
         "topic": "決め打ち（定数を返す実装）",

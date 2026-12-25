@@ -66,12 +66,13 @@
       "name": "TDD証跡",
       "weight": 15,
       "must_pass": true,
+      "practices": ["testing.tdd-06", "testing.tdd-08", "testing.tdd-09", "testing.tdd-10", "testing.tdd-23", "testing.tdd-26", "testing.tdd-31"],
       "checks": [
         "テストが実装より先に書かれた流れが確認できる(Red→Green)",
         "テスト工程で残したRed証跡(実装前の失敗ログ)と、実装後のGreenログの両方が示されている",
         "Red証跡のないテストを後付けで足していない(後付けはTDDの証跡として数えない)",
         "設計工程の「テスト戦略」の節にないケースを、実装に合わせて後から足していない(足す必要が生じた場合は、設計に戻してテスト戦略を更新し design ゲートを再実行した証跡がある)。設計にある規則のケースに、同じ規則に当たる入力を、実装の前に足すだけなら当たらない（数え方は design.json の test_strategy の 5 番目の check）",
-        "実装に合わせて後からテストを弱めていない",
+        "実装に合わせて後からテストを弱めていない。テストの設定・比較の上書き・時刻や計測の差し替え・合否を出す script を変えた時は、課題に要る理由が記録にあり、通すための変更でない（試験の入力として時刻を固定して注入するのは、これに当たらない）",
         "振る舞いの欠陥（仕様・テスト戦略・利用者の期待から外れた、テストで観測できる出力・状態・エラー）の直しでは、作業の記録に直しの区分があり、その欠陥を再現して失敗したテストの記録（コマンドと出力）がある。失敗の記録の時点で、欠陥を直す差分が対象に入っていない（変更履歴か作業の記録で、テストの失敗が直しより前にあることを確かめる）。欠陥を直す差分（作業ツリーの未 commit の差分を含む。または直しの commit）が対象に入った後で取った失敗は、下の「Red の取り直し」の check の 4 条件を全部満たす時だけ数える。直しが先に入り、取り直していないテストは「後付けの確認」として分けて書かれ、TDD の証跡に数えていない（分けて書いても、再現の失敗の記録が無ければこの check は満たさない）。振る舞いを変えない直し（名前・構造・コメント・文書・ログの文言の直し）には再現のテストを求めず、既存のテストが前後で通る記録で足りる。迷う時は振る舞いの欠陥として扱う。区分は diff と突き合わせ、振る舞いが変わる直しを「変えない直し」としていたら FAIL",
         "Red の取り直し: 実装や直しが Red より先に入った時（未 commit・commit 済み・push 済みのどれでも）は、次の 4 条件を全部満たす失敗だけを Red に数え、1 つでも欠ければ不合格。(1) 先に入った物の最初の変更より前の commit を別の作業ツリーに取り出し、テスト（と (2) の空の受け口）だけを足した版で動かしていて、commit の ID と、その作業ツリー全体の `git status --short` に足した物しか出ないことが記録にある（入る前の版が commit に無い時は、その基の commit を取り出し、変更のあった file の、入る前に残した写しを重ねる。各 file の sha256 が写しを残した時の記録と同じことと、`git status --short` に写しの file と足した物しか出ないことが記録にある） (2) その版で、欠陥の症状（機能の実装なら、まだ無い振る舞い）を見る assert で落ちた記録（コマンドと出力）がある。名前や継ぎ目が無いことによる失敗と、期待値の無い実行の出力は数えない。機能の実装で、テストが呼ぶ名前が前の版に無い時だけ、振る舞いを持たない空の受け口を足してよい（足した差分が記録にある） (3) 実装や直しが入った版で、(2) と同じテスト（file の sha256 が同じ）と既存の全テストが通った記録がある (4) 何が先に入り、どう取り直したかを、作業の記録に隠さず書いている。直しが入ったまま一部を変異させて取った失敗と、入る前の版だと示せない版で取った失敗は数えない。この変更で Red を取ったテストの入力・動かし方・assert を、実装が通った後に、実装を変えずに直した時も、直す前の Red は数えず、直したテストに同じ 4 条件を当て、テストだけの差分と、期待値を緩めていないことの記録も求める（仕様の変更で先にテストを変えて Red を見る時と、前からある機能のテストの整理には当てない）。4 条件を満たしたテストについてだけ、次の求めは満たしたものとする: この観点の 1〜3 番目の check（テストが実装より先・実装前の失敗ログ・後付けで足していない）と、欠陥の直しの check の『失敗の記録の時点で、欠陥を直す差分が対象に入っていない』。ほかの求め（テスト戦略にあるケース・テストを弱めない・直しの区分）は変わらない。条件の正本は `.claude/skills/test-first-development/SKILL.md` の「実装や直しが先に入った時（Red の取り直し）」（この file が無い環境では、この文の条件だけで判定する）。どちらの場合にも当たらない変更では、この check は満たしたものとする"
       ]
@@ -81,6 +82,8 @@
       "name": "ハードコード・ごまかし検出",
       "weight": 15,
       "must_pass": true,
+      "practices": ["testing.tdd-24"],
+      "operational_reason": "TODO と仮の実装を残さない事も、同じ観点で見る運用の判断",
       "checks": [
         "テストケースの値をそのまま返す実装がない",
         "特定入力への分岐でテストだけ通す実装がない",
@@ -92,6 +95,8 @@
       "name": "セキュリティ",
       "weight": 20,
       "must_pass": true,
+      "practices": ["secure-development.keep-secrets-out-of-logs", "secure-development.accept-known-good-input", "secure-development.run-commands-without-a-shell"],
+      "operational_reason": "鍵の置き場と返す情報の範囲は運用の判断",
       "checks": [
         "秘密情報(トークン・キー)がログ・エラー・公開レスポンスに出ない",
         "公開APIのレスポンスに仕様外の情報が含まれない",
@@ -105,6 +110,8 @@
       "name": "信頼の境界（脅威の範囲）",
       "weight": 20,
       "must_pass": true,
+      "practices": ["secure-development.keep-secrets-out-of-logs", "secure-development.accept-known-good-input", "secure-development.run-commands-without-a-shell"],
+      "operational_reason": "脅威の範囲の宣言と、範囲の外に置ける例外は、利用者が決めた運用の判断",
       "checks": [
         "脅威の範囲が宣言されている。宣言する場所は設計書（設計書を持たない変更では、変更計画・issue・PR 本文の節で代用してよい）。範囲とは、入力を書く人とその人を信頼するか、出力を読む人と読む場所、防ぐもの、範囲の外とするものとその扱い。どこにも宣言が無ければ不合格（N/A にしない）",
         "入力に信頼する書き手以外が作った内容（貼り付けた文・AI の出力・別の道具の出力・外から取ってきた文）が入りうる時、または出力を読む人が入力を書く人と別の時（以下「混入か別の読み手」）は、範囲の外に、書き手以外が混ぜうるものを入れていない。範囲の外は作り手の意図でなく入力の形と出どころで決め、書き手以外が混ぜうる出どころから来うる形は範囲の外にできない。入れていれば不合格（場所は宣言のある文書）。ただし check 5 のただし書きの一覧に当たる部分は、その条件を満たせば範囲の外にしてよい（この check でも不合格にしない）",
@@ -120,6 +127,9 @@
       "name": "正確性",
       "weight": 20,
       "must_pass": false,
+      "practices": ["testing.tdd-18", "secure-development.no-secrets-in-arguments-or-environment", "secure-development.keep-secrets-out-of-logs", "scripts-and-cli.do-not-hide-failed-steps", "scripts-and-cli.bound-every-external-call", "scripts-and-cli.write-files-atomically", "secure-development.accept-known-good-input", "secure-development.end-of-options-before-external-values", "scripts-and-cli.data-to-stdout-messages-to-stderr", "scripts-and-cli.partial-failure-is-failure", "scripts-and-cli.safe-default-for-destructive-commands", "scripts-and-cli.safe-temporary-files", "scripts-and-cli.state-text-encoding", "scripts-and-cli.fix-line-endings-for-scripts", "scripts-and-cli.report-what-changed"],
+      "principles": ["verification.give-a-check-and-show-evidence"],
+      "operational_reason": "合格の条件を 1 件ずつ答えさせるのは運用の判断",
       "checks": [
         "全テストがPASSしている",
         "ロジックが仕様と一致している(重要な計算は手で追って検証)",
@@ -127,7 +137,7 @@
         "エラー時にデータが壊れない(部分更新の中断等)",
         "秘密と外から来る値の扱いが、`.claude/skills/_shared/best-practices/general/secure-development.json` の次の項目の check を満たす: 秘密を引数や環境変数で渡さない（`secure-development.no-secrets-in-arguments-or-environment`）、記録に書かない（`secure-development.keep-secrets-out-of-logs`）、形の決まった入力は許す形を決めて外れた値を拒む（`secure-development.accept-known-good-input`）、- で始まりうる値を位置引数で渡す時は前に -- を置くか先に拒む（`secure-development.end-of-options-before-external-values`）。当たらない変更では満たしたものとする",
         "script・コマンド・hook の作りが、`.claude/skills/_shared/best-practices/general/scripts-and-cli.json` の次の項目の check を満たす: 結果と知らせの出し先（`scripts-and-cli.data-to-stdout-messages-to-stderr`）、一部だけの失敗（`scripts-and-cli.partial-failure-is-failure`）、途中の失敗を隠さない（`scripts-and-cli.do-not-hide-failed-steps`）、待たされうる呼び出しの時間の上限（`scripts-and-cli.bound-every-external-call`）、元に戻しにくい操作の確認（`scripts-and-cli.safe-default-for-destructive-commands`）、作り直せないファイルの置き換え（`scripts-and-cli.write-files-atomically`）、一時ファイル（`scripts-and-cli.safe-temporary-files`）、文字コード（`scripts-and-cli.state-text-encoding`）、shell の script の改行（`scripts-and-cli.fix-line-endings-for-scripts`）、変えた物を出す（`scripts-and-cli.report-what-changed`）。当たらない変更では満たしたものとする",
-        "ほかのサービスとの通信、HTTP の受け口、または複数のプロセス・台・保存先にまたがる処理がある変更では、`.claude/skills/_shared/best-practices/general/network-communication.json` と `.claude/skills/_shared/best-practices/general/distributed-systems.json` を見る。`ext.situations` の when に当たる場面の項目だけを、その項目の check で確かめ（adaptation は当てはめと例外の判断にだけ使い、減点の根拠にしない）、当たった場面を matched_situations に書く。場面に当たっても、この変更に効かない理由が分かる項目では減点しない。当たる場面が無い変更では満たしたものとする。このファイルが無い環境では、その旨を報告に書き、待つ時間の上限・送り直しても二重にならないこと・途中で失敗した時に残る状態の 3 点だけを見る",
+        "ほかのサービスとの通信、HTTP の受け口、外から受け取った物を展開・解析する処理、または複数のプロセス・台・保存先にまたがる処理がある変更では、`.claude/skills/_shared/best-practices/general/network-communication.json` と `.claude/skills/_shared/best-practices/general/distributed-systems.json` を見る。`ext.situations` の when に当たる場面の項目だけを、その項目の check で確かめ（adaptation は当てはめと例外の判断にだけ使い、減点の根拠にしない）、当たった場面を matched_situations に書く。場面に当たっても、この変更に効かない理由が分かる項目では減点しない。当たる場面が無い変更では満たしたものとする。このファイルが無い環境では、その旨を報告に書き、待つ時間の上限・送り直しても二重にならないこと・途中で失敗した時に残る状態の 3 点だけを見る",
         "外のパッケージ・道具・取ってきて動かす物・GitHub Actions の workflow を足す・変える変更と、脆弱性の警告に応じる変更では、`.claude/skills/_shared/best-practices/general/supply-chain-security.json` を見る。`ext.situations` の when に当たる場面の項目だけを、その項目の check で確かめ（adaptation は当てはめと例外の判断にだけ使い、減点の根拠にしない）、当たった場面を matched_situations に書く。場面に当たっても、この変更に効かない理由が分かる項目では減点しない。GitHub Actions の固定は、code_quality の `secure-development.pin-dependency-versions` より、この一覧を優先する。当たる場面が無い変更では満たしたものとする。このファイルが無い環境では、その旨を報告に書き、版の固定・workflow の権限・外の人が決める値を命令に埋めないことの 3 点だけを見る",
         "設計かテストの工程で計画した実行の結果・記録（`.claude/skills/_shared/best-practices/general/test-design.json` の当たる場面の項目が求める、fuzz 試験や並行の検出器を流した結果など）が残っている。当たる場面が無い変更と、このファイルが無い環境では満たしたものとする"
       ]
@@ -137,10 +147,12 @@
       "name": "コード品質",
       "weight": 15,
       "must_pass": false,
+      "practices": ["testing.tdd-17", "incremental-design.solve-current-problem", "incremental-design.start-simplest-add-when-needed", "incremental-design.minimal-interface", "incremental-design.remove-unused", "incremental-design.monolith-first", "secure-development.pin-dependency-versions", "scripts-and-cli.keep-shell-scripts-small", "code-review.comments-explain-why"],
+      "operational_reason": "周りのコードと書き方をそろえるのは運用の判断",
       "checks": [
         "プロジェクトのコーディング規約に準拠している",
         "不要な抽象化・重複・バージョン付きファイル名(_v2, _old等)がない",
-        "命名・構成が周囲のコードと一貫している",
+        "命名・構成が周囲のコードと一貫している。変更で事実と合わなくなったコメントと、この変更で済んだ TODO が残っていない（`code-review.comments-explain-why`）",
         "変更の最小性: 推測で足した機能、使われない引数・設定・分岐、1 か所でしか使わない抽象、分ける理由の無い部品・層、既存の仕組みで足りるのに作った独自の判定が差分に無いか。ある時は、今の要件か試験から要る理由が差分・設計・commit message に書かれているか。理由の無い物は、試験を足して残すのでなく削る直しを示す（抽象・重複の有無そのものは上の check で見る。この check は要る理由の有無を見る。根拠: incremental-design.solve-current-problem・incremental-design.start-simplest-add-when-needed・incremental-design.minimal-interface・incremental-design.remove-unused・incremental-design.monolith-first）",
         "足す・変える依存と、実行のたびに取ってくる道具は、版・タグ・hash か lockfile で固定するか、しない理由を書いている（`secure-development.pin-dependency-versions`）。新しく作る・大きく書き直す shell の script が 100 行を超えるか制御の流れが入り組む時は、shell にする理由を書いている（`scripts-and-cli.keep-shell-scripts-small`）。当たらない変更では満たしたものとする"
       ]
@@ -150,6 +162,7 @@
       "name": "設計テーマ適合",
       "weight": 15,
       "must_pass": false,
+      "operational_reason": "設計のテーマは、プロジェクトごとの決まりを見る（運用の判断）",
       "checks": [
         "プロジェクトの設計テーマ(操作性・シンプルさ等)が実装で守られている",
         "設計にない装飾・画面・状態を足していない",

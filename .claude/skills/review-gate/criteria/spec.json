@@ -9,6 +9,8 @@
       "name": "振る舞いの完全性",
       "weight": 15,
       "must_pass": false,
+      "practices": ["testing.tdd-04"],
+      "operational_reason": "正常・異常・境界の 3 つに分けて見るのは運用の判断",
       "checks": [
         "正常系の振る舞いが書かれている",
         "異常系(不正入力・失敗時)の振る舞いが書かれている",
@@ -20,6 +22,7 @@
       "name": "曖昧さの排除",
       "weight": 20,
       "must_pass": true,
+      "principles": ["workflow.self-contained-spec"],
       "checks": [
         "実装者が勝手に決める余地がない(数値・書式・デフォルト値が具体的)",
         "「適切に」「なるべく」のような解釈依存の表現がない",
@@ -31,6 +34,7 @@
       "name": "整合性",
       "weight": 10,
       "must_pass": false,
+      "operational_reason": "仕様どうしと実物の食い違いは、後の工程の全部を誤らせるので、最初の工程で見る（運用の判断）",
       "checks": [
         "仕様書と設計書の間に矛盾がない",
         "既存実装・既存テストと矛盾しない",
@@ -42,6 +46,8 @@
       "name": "テスト可能性",
       "weight": 10,
       "must_pass": false,
+      "practices": ["task-management.acceptance-as-outcomes"],
+      "operational_reason": "入力と期待する出力の形まで求めるのは、次の工程で試験にするための運用の判断",
       "checks": [
         "各記述が入力→期待出力の形でテストに落とせる",
         "検証不能な要求(計測基準のない性能要求など)がない"
@@ -52,6 +58,8 @@
       "name": "テーマ・スコープ適合",
       "weight": 10,
       "must_pass": false,
+      "practices": ["incremental-design.solve-current-problem"],
+      "operational_reason": "設計テーマに合うかは、プロジェクトごとの決まりを見る運用の判断",
       "checks": [
         "プロジェクトの設計テーマ(CLAUDE.md・仕様書で定義)に反する機能肥大がない",
         "現バージョンのスコープ外の機能が混入していない"
@@ -62,6 +70,8 @@
       "name": "秘密情報・公開範囲",
       "weight": 15,
       "must_pass": true,
+      "practices": ["secure-development.keep-secrets-out-of-logs"],
+      "operational_reason": "公開 API の返す情報と、漏れた時の扱いを仕様の段で決めるのは運用の判断",
       "checks": [
         "認証情報・トークン等の秘密が漏れる仕様になっていない",
         "公開APIや公開画面が必要以上の情報を返す仕様になっていない",
@@ -74,6 +84,7 @@
       "name": "悪用・コスト耐性",
       "weight": 10,
       "must_pass": false,
+      "operational_reason": "無認証の口と従量課金の上限は、後から足すと仕様が変わるので仕様の段で決める（運用の判断）",
       "checks": [
         "無認証で叩ける操作への上限・制限が仕様化されているか、対象外と明示されている",
         "従量課金・無料枠を枯渇させる経路が放置されていない",
@@ -85,6 +96,7 @@
       "name": "データ寿命・削除",
       "weight": 10,
       "must_pass": false,
+      "operational_reason": "保持期間と削除は、後から足すとデータの形が変わるので仕様の段で決める（運用の判断）",
       "checks": [
         "データの保持期間・削除手段(またはスコープ外の明示)が書かれている",
         "資格情報の再発行・アカウント放棄後の旧データの扱いが定義されている"
