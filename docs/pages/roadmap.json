@@ -1182,7 +1182,7 @@
               "<code>P2</code>",
               "6",
               "<code>未割当</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-113</code>・<code>CR-175</code>・<code>CR-195</code>"
@@ -2605,7 +2605,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-26"
             },
             {
               "type": "p",
