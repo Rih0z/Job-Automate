@@ -2,11 +2,11 @@
 name: slide-clarity-review
 description: "完成した .pptx の分かりやすさ（主張と構成・テキスト量・視覚設計・根拠と図表・可読性）を、出典付きのベストプラクティス JSON で採点し、修正案（fixes）を出して直させる。判定は別エージェントが行う（自己レビューしない）。手動専用で、`/slide-clarity-review <.pptx の絶対パス>` で起動する。本 skill や slide-composition-planner を通していない既存の pptx にも使える。使う場面: 'pptx の分かりやすさをレビューして', 'スライドを点検して修正して', '完成したスライドのデザインを評価して', 'スライドの読みやすさを直して'. 使わない場面: スライドの新規作成（生成 skill）、構成を作る前の検討（slide-composition-planner）、HTML スライドのレビュー（review-slides）、スライドの文面の日本語の点検（slide-japanese-review）。"
 disable-model-invocation: true
-allowed-tools: Read Write Glob Grep Bash Agent
+allowed-tools: Read Write Glob Grep Agent Bash(python .claude/skills/slide-clarity-review/scripts/extract_deck.py *) Bash(python .claude/skills/slide-clarity-review/scripts/render_deck.py *) Bash(python .claude/skills/slide-clarity-review/scripts/check_deck.py *) Bash(python .claude/skills/slide-clarity-review/scripts/finalize_review.py *)
 argument-hint: "<レビュー対象 .pptx の絶対パス>"
 metadata:
   provenance: domain-prompt
-  version: "1.5.2"
+  version: "1.5.3"
 ---
 
 # 完成スライドの分かりやすさレビュー（点検 → 修正 → 再点検）
@@ -149,6 +149,7 @@ limitations: <描画未確認・描画ソフトの差・検査できた割合>
 
 ## 更新履歴
 
+- 1.5.3（2026-12-25）: allowed-tools の `Bash` を、手順で使う 4 つの script（抽出・画像化・機械検査・判定）だけに絞った（CR-112）。
 - 1.5.2（2026-12-25）: `render_deck.py` は、pdftoppm が失敗した時と画像が 1 枚もできない時に、終了コード 2 で理由を出す（前は 1 と 0 で、画像化できなかったと読めなかった）。
 - 1.5.1（2026-12-25）: 枚数を減らした版を同じフォルダで画像にし直した時、前の版の画像まで点検員に渡っていたので、この実行で作った画像だけを一覧に出し、その画像だけを渡す形にした（CR-215）
 - 1.5.0（2026-12-25）: 確定前の確認が、同じ版に PASS と FAIL の両方の record がある時と、読めない record がある時に通らないようにした。record に、合格を止めた理由の一覧（`blocking_findings`）を入れ、判定と食い違う record は保存しない。同じ秒に保存しても前の record を消さない。record の置き場を git に無視させた（CR-213）
