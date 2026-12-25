@@ -397,6 +397,25 @@ def isolate_skill_dir(test, base):
     test.addCleanup(patcher.stop)
 
 
+def make_skill(base, name, config=None):
+    """base に skill フォルダ（scripts/ に script の写し、1 つ上に diagram-check.json）を作り、script の path を返す。
+    config は None（file 無し）・"DIR"（directory）・bytes・str。"""
+    skill = Path(base) / name
+    (skill / "scripts").mkdir(parents=True)
+    script = skill / "scripts" / "check_diagram_html.py"
+    shutil.copyfile(str(SCRIPT), str(script))
+    cfg = skill / "diagram-check.json"
+    if config is None:
+        pass
+    elif config == "DIR":
+        cfg.mkdir()
+    elif isinstance(config, bytes):
+        cfg.write_bytes(config)
+    else:
+        cfg.write_text(config, encoding="utf-8")
+    return script
+
+
 def clean_env():
     """GIT_ で始まる変数を除いた環境（hook の中から走らされても外側の index に書かない）。"""
     return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -462,22 +481,7 @@ class DiagramHtmlTest(unittest.TestCase):
         return cdh.parse_config(cfg_text(d) if isinstance(d, dict) else d)
 
     def make_skill(self, name, config=None):
-        """tmp に skill フォルダ（scripts/ に script の写し、1 つ上に diagram-check.json）を作り、script の path を返す。
-        config は None（file 無し）・"DIR"（directory）・bytes・str。"""
-        skill = self.base / name
-        (skill / "scripts").mkdir(parents=True)
-        script = skill / "scripts" / "check_diagram_html.py"
-        shutil.copyfile(str(SCRIPT), str(script))
-        cfg = skill / "diagram-check.json"
-        if config is None:
-            pass
-        elif config == "DIR":
-            cfg.mkdir()
-        elif isinstance(config, bytes):
-            cfg.write_bytes(config)
-        else:
-            cfg.write_text(config, encoding="utf-8")
-        return script
+        return make_skill(self.base, name, config)
 
     def load_module(self, script):
         name = "cdh_copy_%d" % next(_COUNTER)
@@ -1762,13 +1766,14 @@ class TypedDiagramTest(unittest.TestCase):
         self.assertNotIn("あ" * 61, errs[0])
 
     def test_cli_typed_error_exit1_warning_exit0(self):
+        script = make_skill(self.root, "skill")  # 別の process には isolate_skill_dir が届かないので、設定の無い写しを起動する
         bad = self.write(typed_page(typed_svg("flowchart", N("s", "start") + N("d", "decision") + E("s", "d"))))
         warn_only = self.write(typed_page(typed_svg("dataflow", N("x", "external") + N("p", "process") + E("x", "p", "入力"))))
-        r1 = subprocess.run([sys.executable, "-B", str(SCRIPT), str(bad), "--root", str(self.root), "--no-sources"],
+        r1 = subprocess.run([sys.executable, "-B", str(script), str(bad), "--root", str(self.root), "--no-sources"],
                             capture_output=True, text=True, encoding="utf-8", env=clean_env())
         self.assertEqual(r1.returncode, 1, r1.stdout + r1.stderr)
         self.assertIn("E12", r1.stdout)
-        r2 = subprocess.run([sys.executable, "-B", str(SCRIPT), str(warn_only), "--root", str(self.root), "--no-sources"],
+        r2 = subprocess.run([sys.executable, "-B", str(script), str(warn_only), "--root", str(self.root), "--no-sources"],
                             capture_output=True, text=True, encoding="utf-8", env=clean_env())
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
         self.assertIn("W3", r2.stdout)

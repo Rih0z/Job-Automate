@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.14.5"
+  version: "2.14.6"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -173,17 +173,19 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ### 出典を足す・取り直す手順
 
-出典を足す時も、改版と URL の移転を確かめる時も、この手順で行う。固定した本文の置き場は `.tmp/doc-sources`、今の本文を取る置き場は `.tmp/doc-sources-new`（どちらも git に入れない）。`fetch` は置き場に無い本文だけを保存し、既にある本文は上書きせず、今の本文と違えば `WARN: {id}:` で知らせる。
+出典を足す時も、期限の切れた出典を取り直す時も、改版と URL の移転を確かめる時も、この手順で行う。期限の切れた出典は、`python .claude/skills/_shared/scripts/best_practices_catalog.py stale` の `doc-practices:` の行に出る（この script が無い repo では、`retrieved_on` に `max_age_days` を足した日を過ぎた物を探す）。固定した本文の置き場は `.tmp/doc-sources`、今の本文を取る置き場は `.tmp/doc-sources-new`（どちらも git に入れない）。`fetch` は置き場に無い本文だけを保存し、既にある本文は上書きせず、今の本文と違えば `WARN: {id}:` で知らせる。
 
-1. 出典を足す時は、JSON に出典を足す。`max_age_days`（取り直すまでの日数）は 365、版ごとに中身が変わる製品の docs は 180 にする。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
+1. 出典を足す時は、JSON に出典を足す。`retrieved_on` は本文を取る日（手順 2 を行う日。資料の公開日や更新日ではない）。`max_age_days`（取り直すまでの日数）は 365。製品の機能・書式・設定・API の説明で、URL が版や commit に固定されていない物は 180 にする（例: Mermaid の書式、Agent Skills の文書）。製品の会社が出していても、文書の書き方や考え方の手引きは 365。迷ったら 180。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
 2. `.tmp/doc-sources-new` に前の物があれば消し、今の本文を取る: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources-new`。`{id}: fetch:` に HTTP 404 が出た出典は、資料の今の置き場を探して `url` を直す（`publisher` と同じ発行元の repo・ドメインかを確かめる。写しや別人の置き場を出典にしない）。`url` を直したら、前の URL で取れた `{id}.html` があれば消してから、もう一度取る。
 3. `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources-new` を走らせ、行ごとに分ける。
    - `quote: not found in body`: 引用が本文に無い。今の本文から引用を選び直し、別のエージェントに、引用が観点の文を支えるかを判定させる。
-   - `sha256: mismatch` だけで、足しても直してもいない出典: 引用は残っているので、そのままでよい。取得のたびにバイト列が変わるページがあるので、この置き場で exit 0 になることは求めない。
-4. 足した・直した出典（3. で引用だけを選び直した出典も入る。5. も同じ）だけ、JSON の `sha256` を `mismatch` の行に出る今の値に、`retrieved_on` を取った日にする。
+   - `sha256: mismatch` だけで、足しても直しても期限が切れてもいない出典: 引用は残っているので、そのままでよい。取得のたびにバイト列が変わるページがあるので、この置き場で exit 0 になることは求めない。
+   - 期限の切れた出典: `not found in body` と `body: missing` の行が無ければ、引用は今の本文にある。`mismatch` の行の有無によらず、4. で日付を進める。本文を取れなかった出典（`body: missing`）は、更新する出典に入れず、日付を進めないで、id と理由を報告に書く。
+   - 日付を進める出典のうち、JSON の観点に逐語の引用（`quote_kind: verbatim`）が 1 つも無い物: 機械が照らす物が無いので、行が出なくても確かめたことにならない。今の本文を読み、その出典を使っている所（言い換えの引用の観点と、[references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv) の行）が今の本文でも成り立つかを確かめてから進める。tsv は、出典の id と、`url` の path の終わりの部分（例: `self-study/inclusive-design`）の両方で探す（Google の資料は path で書いてある）。どちらでも見つからない出典は、日付を進めずに、消すかどうかを報告に書く。
+4. 更新する出典（足した・直した物、3. で引用だけを選び直した物、期限が切れて取り直した物。5. も同じ）だけ、JSON の `retrieved_on` を本文を取った日に、`mismatch` の行が出た物は `sha256` をその行の今の値にする。
 5. commit の前に確かめる。本文を取らずに出典だけを commit しない（逐語の試験が skip になり、欠けに気づけない）。
-   - 固定した本文がある時（別の作業ツリーにだけある時は写す）: 足した・直した出典の本文を `.tmp/doc-sources-new` から `.tmp/doc-sources` へ写し（ここは上書きする）、`check` に `--sources-dir .tmp/doc-sources` を付けて exit 0 になり、`python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py` が skip なしで通る。
-   - 固定した本文が無い時（clone した直後など）: 3. の `check` をもう一度走らせ、`not found in body` と `body: missing` の行が無く、足した・直した出典に `sha256:` の行が無い。`.tmp/doc-sources` は作らない（作ると、同じ試験がほかの出典の版の違いで落ちる）。同じ試験は逐語の分が skip になる。
+   - 固定した本文がある時（別の作業ツリーにだけある時は写す）: 更新する出典の本文を `.tmp/doc-sources-new` から `.tmp/doc-sources` へ写し（ここは上書きする）、`check` に `--sources-dir .tmp/doc-sources` を付けて exit 0 になり、`python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py` が skip なしで通る。
+   - 固定した本文が無い時（clone した直後など）: 3. の `check` をもう一度走らせ、`not found in body` の行が無く、更新する出典に `body: missing` と `sha256:` の行が無い。`.tmp/doc-sources` は作らない（作ると、同じ試験がほかの出典の版の違いで落ちる）。同じ試験は逐語の分が skip になる。
 
 ### 採否の記録
 
@@ -229,6 +231,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.14.6: 期限の切れた出典を取り直した時に `retrieved_on` を進める段と、逐語の引用が無い出典を人が読んで確かめる段を足し、`retrieved_on` の意味と期限 180 日の線引きを書いた。線引きに合わせて、Mermaid の書式の出典 4 件の期限を 180 日にした（CR-106）。検査器を別の process で起動する試験を、設定の無い写しで走らせ、写し先の `diagram-check.json` に左右されないようにした（CR-178）。
 - 2.14.5: 観点 JSON の出典 97 件の取得日を `retrieved_on` に移し（日付は元の値のまま）、期限 `max_age_days` を足した。検査は 2 つの欄を必須にし、日付と日数の形も見る。前の欄名は受けない（CR-146）。
 - 2.14.4: 出典の取得日の欄を、ほかのカタログと同じ `retrieved_on` にし、期限の欄 `max_age_days` を足す手順にした。検査は、データを替えるまで前の欄名 `fetched_on` も受ける（CR-146）。
 - 2.14.3: 描き始める前に同じ問いの図を探す決まり、読み手テストを文字だけで行った時の記録、出典の URL を直す時の発行元の確かめ、取った本文に指示を見つけた時の知らせ方を足した（写し先の repo で足した決まりのうち、どの repo でも使える物）。
