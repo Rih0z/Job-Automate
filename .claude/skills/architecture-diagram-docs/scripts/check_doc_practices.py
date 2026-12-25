@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 SCHEMA = "doc-practices/v1"
@@ -31,7 +32,8 @@ TOP_KEYS = ("schema", "retrieved", "purpose", "method", "sources", "viewpoints",
             "not_found", "disagreements", "must_pass_rule")
 NONEMPTY_TOP = ("sources", "viewpoints", "vendor_skills")
 METHOD_KEYS = ("how_read", "origin_rule", "paraphrase_rule", "cache", "license_policy", "reverify")
-SOURCE_KEYS = ("id", "title", "publisher", "url", "kind", "method", "sha256", "read_status", "license")
+SOURCE_KEYS = ("id", "title", "publisher", "url", "kind", "retrieved_on", "max_age_days", "method", "sha256",
+               "read_status", "license")
 VIEWPOINT_KEYS = ("id", "phase", "statement_ja", "check_ja", "check_method", "must_pass", "origin", "sources")
 VP_SOURCE_KEYS = ("id", "quote", "quote_kind")
 VENDOR_KEYS = ("vendor", "name", "url", "license", "adopted", "rejected")
@@ -54,6 +56,7 @@ ENUMS = {
 VIEWPOINT_ID = re.compile(r"DOC-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
 SOURCE_ID = re.compile(r"[a-z0-9-]+")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 PLACEHOLDER_SHA = "0" * 64  # 出典を足す時に仮に入れる値（SKILL.md の「出典を足す・取り直す手順」）
 # 逐語の引用が短すぎると、出典の本文のどこにでも当たって照合の意味が無くなる。15 字は、1〜2 語の句を外し、短い 1 文を通す下限（運用の値）。
 MIN_VERBATIM_CHARS = 15
@@ -89,6 +92,16 @@ def _missing(obj, keys, where, prefix, errors):
 def _enum(obj, key, where, errors, prefix=""):
     if key in obj and obj[key] not in ENUMS[key]:
         errors.append("%s: %s%s: invalid %r" % (where, prefix, key, obj[key]))
+
+
+def _is_date(value):
+    if not (isinstance(value, str) and DATE.fullmatch(value)):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def _items(data, key, errors):
@@ -136,11 +149,12 @@ def validate(data, bodies=None):
             errors.append("%s: id: invalid %r（[a-z0-9-]+ に限る）" % (where, s["id"]))
         if sid and sid in sources:
             errors.append("%s: id: duplicate" % where)
-        if "retrieved_on" not in s and "fetched_on" not in s:  # fetched_on は前の欄名。データを替えるまで受ける
-            errors.append("%s: retrieved_on: missing" % where)
-        age = s.get("max_age_days", 1)
-        if isinstance(age, bool) or not isinstance(age, int) or age < 1:
-            errors.append("%s: max_age_days: invalid %r（1 以上の整数）" % (where, age))
+        if "retrieved_on" in s and not _is_date(s["retrieved_on"]):
+            errors.append("%s: retrieved_on: invalid %r（YYYY-MM-DD の日付）" % (where, s["retrieved_on"]))
+        if "max_age_days" in s:
+            age = s["max_age_days"]
+            if isinstance(age, bool) or not isinstance(age, int) or age < 1:
+                errors.append("%s: max_age_days: invalid %r（1 以上の整数）" % (where, age))
         for k in ("kind", "method", "read_status"):
             _enum(s, k, where, errors)
         if "sha256" in s and not (isinstance(s["sha256"], str) and SHA256.fullmatch(s["sha256"])):

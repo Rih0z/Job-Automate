@@ -49,7 +49,7 @@ def minimal():
         "method": {"how_read": "a", "origin_rule": "b", "paraphrase_rule": "c", "cache": "d",
                    "license_policy": "e", "reverify": "f"},
         "sources": [{"id": "src-a", "title": "A", "publisher": "P", "url": "https://example.com/a",
-                     "kind": "community-standard", "retrieved_on": "2026-11-25", "method": "raw-http",
+                     "kind": "community-standard", "retrieved_on": "2026-11-25", "max_age_days": 365, "method": "raw-http",
                      "sha256": SHA_A, "read_status": "verbatim", "license": "CC BY 4.0"}],
         "viewpoints": [{"id": "DOC-01", "phase": "notation", "statement_ja": "題を付ける。",
                         "check_ja": "題があるか。", "check_method": "machine", "must_pass": True,
@@ -137,7 +137,7 @@ class ValidateTest(TmpCase):
         top = ["schema", "retrieved", "purpose", "method", "sources", "viewpoints", "vendor_skills",
                "not_found", "disagreements", "must_pass_rule"]
         method = ["how_read", "origin_rule", "paraphrase_rule", "cache", "license_policy", "reverify"]
-        source = ["id", "title", "publisher", "url", "kind", "retrieved_on", "method", "sha256",
+        source = ["id", "title", "publisher", "url", "kind", "retrieved_on", "max_age_days", "method", "sha256",
                   "read_status", "license"]
         viewpoint = ["id", "phase", "statement_ja", "check_ja", "check_method", "must_pass", "origin", "sources"]
         vp_source = ["id", "quote", "quote_kind"]
@@ -156,8 +156,8 @@ class ValidateTest(TmpCase):
         cases += [(lambda d, k=k: d["vendor_skills"][0]["rejected"][0].pop(k), "vendor_skills[0]",
                    "rejected[0]." + k) for k in rejected]
         cases += [(lambda d, k=k: d["disagreements"][0].pop(k), "disagreements[0]", k) for k in disagreement]
-        # 表の ◎: top 10 + method 6 + source 10 + viewpoint 8 + vp_source 3 + vendor 6 + rejected 2 + disagreement 4
-        self.assertEqual(len(cases), 49)
+        # 表の ◎: top 10 + method 6 + source 11 + viewpoint 8 + vp_source 3 + vendor 6 + rejected 2 + disagreement 4
+        self.assertEqual(len(cases), 50)
         for mutate, where, key in cases:
             with self.subTest(where=where, key=key):
                 d = minimal()
@@ -168,18 +168,24 @@ class ValidateTest(TmpCase):
                 self.assertEqual(code, 1)
                 self.assertIn("%s: %s:" % (where, key), err)
 
-    def test_either_date_key_is_accepted(self):
+    def test_fetched_on_alone_fails(self):
         d = minimal()
         d["sources"][0]["fetched_on"] = d["sources"][0].pop("retrieved_on")
-        self.assertEqual(C.validate(d), [])
-        self.assertEqual(C.validate(minimal()), [])
-
-    def test_source_without_any_date_key_fails(self):
-        d = minimal()
-        del d["sources"][0]["retrieved_on"]
         self.assertEqual(C.validate(d), ["src-a: retrieved_on: missing"])
 
-    def test_max_age_days_shape_is_checked_when_present(self):
+    def test_retrieved_on_must_be_a_real_date(self):
+        d = minimal()
+        d["sources"][0]["retrieved_on"] = "2028-02-29"
+        self.assertEqual(C.validate(d), [])
+        for value in ("2026-02-29", "2026/11/25", "20261125", "2026-11-25T00:00", "", 20261125, None):
+            with self.subTest(value):
+                d = minimal()
+                d["sources"][0]["retrieved_on"] = value
+                errs = C.validate(d)
+                self.assertEqual(len(errs), 1, errs)
+                self.assertTrue(hit(errs, "src-a", "retrieved_on", "invalid"), errs)
+
+    def test_max_age_days_must_be_a_positive_integer(self):
         for value in (1, 365):
             with self.subTest(value):
                 d = minimal()

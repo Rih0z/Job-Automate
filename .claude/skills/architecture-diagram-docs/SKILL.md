@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.14.4"
+  version: "2.14.5"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -229,6 +229,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.14.5: 観点 JSON の出典 97 件の取得日を `retrieved_on` に移し（日付は元の値のまま）、期限 `max_age_days` を足した。検査は 2 つの欄を必須にし、日付と日数の形も見る。前の欄名は受けない（CR-146）。
 - 2.14.4: 出典の取得日の欄を、ほかのカタログと同じ `retrieved_on` にし、期限の欄 `max_age_days` を足す手順にした。検査は、データを替えるまで前の欄名 `fetched_on` も受ける（CR-146）。
 - 2.14.3: 描き始める前に同じ問いの図を探す決まり、読み手テストを文字だけで行った時の記録、出典の URL を直す時の発行元の確かめ、取った本文に指示を見つけた時の知らせ方を足した（写し先の repo で足した決まりのうち、どの repo でも使える物）。
 - 2.14.2: 読み手の起動の手順に、repo の外かの確かめ・export した環境変数の確かめ・出力先を `{out}` に戻す記録・shell の前提を足した（CR-171）。雛形 2 つが、同じ page の中の link で `#` が変わった時もタブを開く。`fetch` は同時に動いてもぶつからず、保存の失敗を 1 行と終了コード 2 で返す。取った本文の中の指示に従わない決まりと、subagent を起動できない環境で止める段を足した（CR-195）。

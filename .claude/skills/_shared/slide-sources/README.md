@@ -28,6 +28,6 @@ python .claude/skills/_shared/scripts/validate_slide_data.py practices .claude/s
 ## 更新の手順
 
 1. `curl -sL -A "Mozilla/5.0 (compatible; research-fetch)" -o .tmp/slide-sources/<source_id>.html <url>` で取得する。
-2. 本文から抜粋を逐語コピーし、`slide-best-practices.json` の `evidence[].quote` と `fetch-log.json` の `excerpts[]` に同じ文字列を入れる。`sha256` と `fetched_on` を更新する。
+2. 本文から抜粋を逐語コピーし、`slide-best-practices.json` の `evidence[].quote` と `fetch-log.json` の `excerpts[]` に同じ文字列を入れる。`fetch-log.json` の `sha256` と `fetched_on`、`slide-best-practices.json` の `retrieved_on` を、取った物に合わせて更新する。
 3. 上の検査コマンドを通す。
 4. 出典の主張を実際より強く書いていないか（`rule` / `rationale` / `adaptation`）、別エージェントに抜粋と本文を突き合わせさせる。
