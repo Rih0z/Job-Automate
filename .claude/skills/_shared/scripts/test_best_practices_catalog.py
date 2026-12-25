@@ -79,6 +79,11 @@ def make_catalog(**overrides):
     return value
 
 
+def make_legacy(*items):
+    """移行中のカタログ（共通の形と違う）。items を省けば、出典のある L-1 と L-2 を持つ。"""
+    return {"schema": "legacy/v1", "vp": list(items) or [{"id": "L-1", "src": ["s"]}, {"id": "L-2", "src": ["s"]}]}
+
+
 def make_index(**overrides):
     value = {
         "schema": "best-practices-index/v1",
@@ -92,7 +97,7 @@ def make_index(**overrides):
             {"id": "vc", "path": GENERAL_REL, "domain": "vc", "owner_skill": None,
              "conformance": "conformant", "cr": None},
             {"id": "legacy", "path": LEGACY_REL, "domain": "legacy", "owner_skill": "foo",
-             "conformance": "migrating", "cr": "CR-1"},
+             "conformance": "migrating", "cr": "CR-1", "items": {"at": ["vp"], "source": "src", "count": 2}},
         ],
         "excluded": [],
         "migrating_allowlist": ["legacy"],
@@ -108,6 +113,7 @@ class Tree:
         self.root = Path(base)
         self.index = make_index()
         self.catalog = make_catalog()
+        self.legacy = make_legacy()
         self.ledger = {"findings": [{"id": "CR-1", "status": "open"}, {"id": "CR-2", "status": "done"}]}
 
     def path(self, rel):
@@ -118,11 +124,18 @@ class Tree:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    def use_legacy_directory(self):
+        """legacy をディレクトリのカタログに替え、その登録の行を返す。"""
+        entry = self.index["catalogs"][1]
+        entry["path"] = LEGACY_DIR_REL
+        del entry["items"]
+        return entry
+
     def write(self):
         self.write_json(BP_REL + "/index.json", self.index)
         self.write_json(GENERAL_REL, self.catalog)
         self.write_json(LEDGER_REL, self.ledger)
-        self.write_json(LEGACY_REL, {"schema": "legacy/v1", "anything": ["形の違うカタログ"]})
+        self.write_json(LEGACY_REL, self.legacy)
         self.path(LEGACY_DIR_REL).mkdir(parents=True, exist_ok=True)
         return self
 
@@ -171,11 +184,11 @@ class PassingTests(Base):
         self.assert_ok(self.check())
 
     def test_migrating_registered_with_active_cr_passes(self):
-        # legacy は形の違うカタログだが、migrating なので形は検査しない
+        # legacy は形の違うカタログだが、migrating なので最小の検査だけを当てる
         self.assert_ok(self.check())
 
     def test_directory_catalog_path_passes(self):
-        self.tree.index["catalogs"][1]["path"] = LEGACY_DIR_REL
+        self.tree.use_legacy_directory()
         self.assert_ok(self.check())
 
     def test_list_outputs_ids(self):
@@ -488,7 +501,7 @@ class FailingTests(Base):
                 self.assert_fails_with(self.check(), needle)
 
     def test_conformant_directory_fails(self):
-        self.tree.index["catalogs"][1].update(conformance="conformant", path=LEGACY_DIR_REL, cr=None)
+        self.tree.use_legacy_directory().update(conformance="conformant", cr=None)
         self.tree.index["migrating_allowlist"] = []
         self.assert_fails_with(self.check(), "legacy: path")
 
@@ -566,6 +579,316 @@ class SituationTests(Base):
         errors = load_module().validate_catalog(make_catalog(ext={"situations": [bad]}), "vc")
         self.assertIn("practices: 項目の id の", "\n".join(errors))
         self.assertNotIn("どの場面からも引かれていない", "\n".join(errors))
+
+
+class MigratingTests(Base):
+    """移行中のカタログに当てる最小の検査（読める・ID・出典・項目の数）。"""
+
+    SPEC = {"at": ["vp"], "source": "src", "count": 2}
+
+    def errors(self, data, **overrides):
+        return load_module().validate_migrating(data, "legacy", {**self.SPEC, **overrides})[0]
+
+    def assert_one(self, errors, *needles):
+        self.assertEqual(len(errors), 1, errors)
+        for needle in needles:
+            self.assertIn(needle, errors[0])
+
+    def test_check_prints_item_count_and_rule_for_every_catalog(self):
+        self.tree.index["catalogs"].append({
+            "id": "dir", "path": LEGACY_DIR_REL, "domain": "dir", "owner_skill": None,
+            "conformance": "migrating", "cr": "CR-1"})
+        self.tree.index["migrating_allowlist"].append("dir")
+        for name in ("index.json", "x.json", "y.json", "z.md", "sub/w.json"):  # 直下の JSON だけを数える
+            self.tree.write_json(LEGACY_DIR_REL + "/" + name, {})
+        process = self.check()
+        self.assert_ok(process)
+        lines = process.stdout.splitlines()
+        self.assertEqual(lines[:3], [
+            "catalog\tvc\tconformant\titems=1\trules=full",
+            "catalog\tlegacy\tmigrating\titems=2\trules=minimal",
+            "catalog\tdir\tmigrating\titems=2\trules=delegated",
+        ])
+        self.assertTrue(lines[3].startswith("OK 3 catalogs (1 conformant)"), lines)
+        self.assertEqual(len(lines), 4)
+
+    def test_failed_check_prints_no_catalog_lines(self):
+        self.tree.catalog["practices"][0]["evidence"] = []
+        process = self.check()
+        self.assertEqual(process.returncode, 1)
+        self.assertNotIn("catalog\t", process.stdout)
+
+    def test_tdd_shaped_catalog_that_loses_sources_exits_1(self):
+        entry = self.tree.index["catalogs"][1]
+        entry.update(id="tdd-practices", items={"at": ["viewpoints"], "source": "sources", "count": 2})
+        self.tree.index["migrating_allowlist"] = ["tdd-practices"]
+        full = {"viewpoints": [{"id": "TDD-%02d" % n, "sources": [{"id": "S1", "quote": "q"}]} for n in (1, 2)]}
+        self.tree.legacy = full
+        self.assert_ok(self.check())
+        for name, change in (("空の配列", lambda item: item.update(sources=[])),
+                             ("欄が無い", lambda item: item.pop("sources"))):
+            with self.subTest(name):
+                self.tree.legacy = copy.deepcopy(full)
+                change(self.tree.legacy["viewpoints"][0])
+                self.assert_fails_with(self.check(), "tdd-practices:TDD-01", "出典")
+
+    def test_real_tdd_practices_without_evidence_exits_1(self):
+        rel = ".claude/skills/test-first-development/criteria/tdd-practices.json"
+        self.tree.index["catalogs"][1] = {
+            "id": "tdd-practices", "path": rel, "domain": "testing", "owner_skill": None,
+            "conformance": "conformant", "cr": None}
+        self.tree.index["migrating_allowlist"] = []
+        data = json.loads((HERE.parents[3] / rel).read_text(encoding="utf-8"))
+        self.tree.write_json(rel, data)
+        self.assert_ok(self.check())
+        data["practices"][0]["evidence"] = []
+        self.tree.write_json(rel, data)
+        self.assert_fails_with(self.check(), "testing.tdd-01: evidence")
+
+    def test_migrating_unreadable_json_exits_2(self):
+        for declared in (True, False):
+            if not declared:
+                del self.tree.index["catalogs"][1]["items"]
+            for text in ("{broken", "[]", '{"vp": [], "vp": []}'):
+                with self.subTest(text, declared=declared):
+                    self.tree.write()
+                    self.tree.path(LEGACY_REL).write_text(text, encoding="utf-8")
+                    process = run_cli("check", "--root", self.tree.root)
+                    self.assertEqual(process.returncode, 2, process.stderr)
+                    self.assertIn("legacy.json", process.stderr)
+
+    def test_migrating_duplicate_item_id_fails(self):
+        self.tree.legacy["vp"][1]["id"] = "L-1"
+        self.assert_fails_with(self.check(), "legacy:L-1", "duplicate")
+
+    def test_migrating_source_values(self):
+        for value in ("x", ["s"], [{"id": "s"}]):
+            with self.subTest(value=value):
+                self.assertEqual(self.errors(make_legacy({"id": "L-1", "src": value}), count=1), [])
+        bad = [{"id": "L-1", "src": v} for v in ("", " ", [], [""], [" "], [None], [{}], ["s", ""], None, {"a": 1}, 3)]
+        for item in bad + [{"id": "L-1"}]:
+            with self.subTest(item=item):
+                self.assert_one(self.errors(make_legacy(item), count=1), "legacy:L-1", "出典")
+
+    def test_unsourced_list_exempts_only_listed_items(self):
+        sourced, bare_1, bare_2 = {"id": "L-1", "src": ["s"]}, {"id": "L-1"}, {"id": "L-2"}
+        self.assertEqual(self.errors(make_legacy(sourced, bare_2), unsourced=["L-2"]), [])
+        self.assert_one(self.errors(make_legacy(bare_1, bare_2), unsourced=["L-2"]), "legacy:L-1", "出典")
+
+    def test_stale_unsourced_entries_fail(self):
+        for stale in ("L-1", "L-9"):
+            with self.subTest(stale):
+                self.assert_one(self.errors(make_legacy(), unsourced=[stale]), "unsourced", stale)
+
+    def test_item_count_must_match(self):
+        items = [{"id": "L-%d" % n, "src": ["s"]} for n in (1, 2, 3)]
+        self.assert_one(self.errors(make_legacy(*items[:1])), "count を 1 に")
+        self.assertEqual(self.errors(make_legacy(*items[:2])), [])
+        self.assert_one(self.errors(make_legacy(*items)), "項目を足さない")
+        self.assert_one(self.errors({"vp": []}), "項目が 1 件も無い")
+
+    def test_nested_items_are_followed(self):
+        data = {"c": [{"k": [{"id": "L-1", "src": "s"}]}, {"k": [{"id": "L-2", "src": "s"}]}]}
+        spec = {**self.SPEC, "at": ["c", "k"]}
+        self.assertEqual(load_module().validate_migrating(data, "legacy", spec), ([], 2))
+
+    def test_items_path_that_cannot_be_followed_fails(self):
+        for data, at in (({}, ["vp"]), ({"vp": "x"}, ["vp"]), ({"c": ["x"]}, ["c", "k"])):
+            with self.subTest(data=data):
+                self.assert_one(self.errors(data, at=at), "items.at")
+
+    def test_malformed_items_fail_not_crash(self):
+        for item in ("x", {"src": ["s"]}, {"id": ["L-1"], "src": ["s"]}, {"id": " ", "src": ["s"]}):
+            with self.subTest(item=item):
+                self.assert_one(self.errors(make_legacy(item), count=1), "legacy: items[0]: id")
+
+    def test_items_declaration_shape(self):
+        bare = make_legacy({"id": "L-1"})
+        good = {**self.SPEC, "count": 1}
+        cases = [[]] + [{k: v for k, v in good.items() if k != key} for key in good]
+        cases += [{**good, **change} for change in (
+            {"at": []}, {"at": "vp"}, {"at": [1]}, {"at": [""]}, {"source": ""}, {"source": " "}, {"source": 3},
+            {"source": ["src"]}, {"count": 0}, {"count": "2"}, {"count": True},
+            {"unsourced": []}, {"unsourced": "L-2"}, {"unsourced": ["L-2", "L-2"]}, {"unsourced": [1]}, {"extra": 1})]
+        validate = load_module().validate_migrating
+        for spec in cases:
+            with self.subTest(spec=spec):
+                errors, _ = validate(bare, "legacy", spec)
+                self.assert_one(errors, "items の宣言")
+
+    def test_items_declaration_only_on_migrating_files(self):
+        self.tree.index["catalogs"][0]["items"] = self.SPEC
+        self.assert_fails_with(self.check(), "vc: items")
+        self.tree.index = make_index()
+        self.tree.use_legacy_directory()["items"] = self.SPEC
+        self.assert_fails_with(self.check(), "legacy: items")
+
+    def test_migrating_file_without_items_reports_no_rules(self):
+        del self.tree.index["catalogs"][1]["items"]
+        process = self.check()
+        self.assert_ok(process)
+        self.assertIn("catalog\tlegacy\tmigrating\titems=-\trules=none", process.stdout.splitlines())
+
+    def test_migrating_ids_are_not_compared_across_catalogs(self):
+        self.tree.legacy["vp"][0]["id"] = "vc.small-changes"
+        self.assert_ok(self.check())
+
+
+class OutputTests(Base):
+    """出力に、手元の絶対パスと生の制御文字を出さない。"""
+
+    # 制御文字の範囲ごとの両端（C0、DEL と C1、行と段落の区切り、双方向の制御 2 組）と、行と列を壊す改行・タブ
+    CODES = (0x00, 0x09, 0x0A, 0x1F, 0x7F, 0x9F, 0x2028, 0x2029, 0x202A, 0x202E, 0x2066, 0x2069)
+    CONTROL = "".join(map(chr, CODES))
+    ESCAPED = "".join("\\u%04x" % code for code in CODES)
+
+    def assert_hides_root(self, text):
+        root = str(self.tree.root.resolve())
+        for form in (root, root.replace("\\", "\\\\"), root.replace("\\", "/")):
+            self.assertNotIn(form, text)
+        self.assertIn("<root>", text)
+
+    def test_input_errors_hide_the_root_path(self):
+        index = BP_REL + "/index.json"
+        for name, break_it in (
+            ("壊れた登録簿", lambda: self.tree.path(index).write_text("{broken", encoding="utf-8")),
+            ("登録簿が無い", lambda: self.tree.path(index).unlink()),
+            ("最上位が配列", lambda: self.tree.path(GENERAL_REL).write_text("[]", encoding="utf-8")),
+        ):
+            with self.subTest(name):
+                self.tree.write()
+                break_it()
+                process = run_cli("check", "--root", self.tree.root)
+                self.assertEqual(process.returncode, 2, process.stderr)
+                self.assert_hides_root(process.stderr)
+
+    def test_unexpected_error_hides_the_root_path(self):
+        self.tree.write()
+        module = load_module()
+        root = str(self.tree.root.resolve())
+        text = " ".join((root, root.replace("\\", "\\\\"), root.replace("\\", "/")))
+        stderr = io.StringIO()
+        with mock.patch.object(module, "validate_index", side_effect=RuntimeError(text)), \
+                contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+            code = module.main(["check", "--root", str(self.tree.root)])
+        self.assertEqual(code, 3)
+        self.assert_hides_root(stderr.getvalue())
+
+    def run_main(self, *args, opener=None):
+        module = load_module()
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = module.main(list(map(str, args)), opener=opener)
+        return code, stdout.getvalue(), stderr.getvalue()
+
+    def assert_escaped(self, text):
+        self.assertIn(self.ESCAPED, text)
+        for char in set(self.CONTROL) - {"\n", "\t"}:
+            self.assertNotIn(char, text)
+
+    def test_every_command_escapes_control_characters(self):
+        root = ("--root", self.tree.root)
+
+        def refuse(*args, **kwargs):
+            raise OSError("NG" + self.CONTROL)
+
+        def source(**change):
+            return lambda: self.tree.catalog["sources"][0].update(change)
+
+        def entry(i, **change):
+            return lambda: self.tree.index["catalogs"][i].update(change)
+
+        cases = [  # 名前, 木の変え方, 引数, opener, 終了コード, 見る出力（1 が stdout、2 が stderr）
+            ("check の誤り", lambda: self.tree.legacy["vp"][0].update(id="L" + self.CONTROL, src=[]),
+             ("check", *root), None, 1, 2),
+            ("check の INFO", entry(0, id="vc" + self.CONTROL),
+             ("check", *root, "--sources-dir", self.tree.root), None, 1, 1),
+            ("list の移行中の行", entry(1, cr="CR" + self.CONTROL), ("list", *root), None, 0, 1),
+            ("stale", source(id="s" + self.CONTROL, retrieved_on="2020-01-01"), ("stale", *root), None, 0, 1),
+            ("fetch の失敗", lambda: None, ("fetch", *root, "--catalog", "vc", "--out", self.tree.root / "out"),
+             refuse, 1, 2),
+            ("入力の誤り", lambda: self.tree.index.update(ledger="none" + self.CONTROL), ("check", *root), None, 2, 2),
+            ("引数の誤り", lambda: None, ("check", "--bad" + self.CONTROL), None, 2, 2),
+        ]
+        for name, change, args, opener, code, stream in cases:
+            with self.subTest(name):
+                self.tree.index, self.tree.catalog, self.tree.legacy = make_index(), make_catalog(), make_legacy()
+                change()
+                self.tree.write()
+                result = self.run_main(*args, opener=opener)
+                self.assertEqual(result[0], code, result)
+                self.assert_escaped(result[stream])
+
+    def test_unexpected_error_stays_on_one_line(self):
+        self.tree.write()
+        module = load_module()
+        stderr = io.StringIO()
+        with mock.patch.object(module, "validate_index", side_effect=RuntimeError("NG" + self.CONTROL)), \
+                contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(module.main(["check", "--root", str(self.tree.root)]), 3)
+        self.assert_escaped(stderr.getvalue())
+        self.assertEqual(len(stderr.getvalue().splitlines()), 1)
+
+    def test_list_escapes_control_characters_and_keeps_columns(self):
+        self.tree.catalog["practices"][0]["id"] = "vc." + self.CONTROL
+        self.tree.write()
+        process = run_cli("list", "--root", self.tree.root)
+        self.assert_ok(process)
+        self.assert_escaped(process.stdout)
+        self.assertEqual([line.count("\t") for line in process.stdout.splitlines()], [3, 2])
+
+
+class SchemaTests(unittest.TestCase):
+    """catalog.schema.json と script の定数が同じ事を言っているか。"""
+
+    SCHEMA = HERE.parent / "best-practices" / "catalog.schema.json"
+
+    @staticmethod
+    def drift(schema, module):
+        """スキーマと script で違う欄・列挙の一覧を返す。"""
+        out = []
+        defs = schema["$defs"]
+        for name, node, keys in (("catalog", schema, module.CATALOG_KEYS),
+                                 ("source", defs["source"], module.SOURCE_KEYS),
+                                 ("practice", defs["practice"], module.PRACTICE_KEYS),
+                                 ("evidence", defs["evidence"], module.EVIDENCE_KEYS)):
+            if node.get("additionalProperties") is not False:
+                out.append("%s: additionalProperties" % name)
+            declared = {key: key in node["required"] for key in node["properties"]}
+            out += ["%s.%s" % (name, key) for key in sorted(set(declared) | set(keys))
+                    if declared.get(key) != keys.get(key)]
+        for name, node, allowed in (
+            ("authority", defs["source"], module.AUTHORITIES), ("read_status", defs["source"], module.READ_STATUS),
+            ("normativity", defs["practice"], module.NORMATIVITY), ("quote_kind", defs["evidence"], module.QUOTE_KINDS),
+        ):
+            out += ["%s: %s" % (name, value) for value in sorted(set(node["properties"][name]["enum"]) ^ set(allowed))]
+        locators = {key for option in defs["source"]["anyOf"] for key in option["required"]}
+        out += ["locator: %s" % key for key in sorted(locators ^ set(module.LOCATOR_KEYS))]
+        return out
+
+    def setUp(self):
+        self.module = load_module()
+        self.schema = json.loads(self.SCHEMA.read_text(encoding="utf-8"))
+
+    def test_schema_and_script_agree(self):
+        self.assertEqual(self.drift(self.schema, self.module), [])
+
+    def test_schema_drift_is_reported(self):
+        for change, expected in (
+            ({"SOURCE_KEYS": {**self.module.SOURCE_KEYS, "extra": False}}, "source.extra"),
+            ({"PRACTICE_KEYS": {**self.module.PRACTICE_KEYS, "check": False}}, "practice.check"),
+            ({"NORMATIVITY": self.module.NORMATIVITY + ("maybe",)}, "normativity: maybe"),
+            ({"LOCATOR_KEYS": self.module.LOCATOR_KEYS + ("arxiv",)}, "locator: arxiv"),
+            ({"CATALOG_KEYS": {**self.module.CATALOG_KEYS, "extra": False}}, "catalog.extra"),
+            ({"EVIDENCE_KEYS": {**self.module.EVIDENCE_KEYS, "extra": False}}, "evidence.extra"),
+            ({"AUTHORITIES": self.module.AUTHORITIES + ("maybe",)}, "authority: maybe"),
+            ({"READ_STATUS": self.module.READ_STATUS + ("maybe",)}, "read_status: maybe"),
+            ({"QUOTE_KINDS": self.module.QUOTE_KINDS + ("maybe",)}, "quote_kind: maybe"),
+        ):
+            with self.subTest(expected), mock.patch.multiple(self.module, **change):
+                self.assertEqual(self.drift(self.schema, self.module), [expected])
+        self.schema["$defs"]["source"]["additionalProperties"] = True
+        self.assertEqual(self.drift(self.schema, self.module), ["source: additionalProperties"])
 
 
 class InputErrorTests(Base):
@@ -687,7 +1010,7 @@ class ScanTests(Base):
         self.assert_fails_with(process, "vc: owner_skill の bar から引かれていない")
 
     def test_scan_finds_directory_catalog(self):
-        self.tree.index["catalogs"][1]["path"] = LEGACY_DIR_REL
+        self.tree.use_legacy_directory()
         process = self.scan({self.SKILL: "`_shared/legacy-dir/` を読む", "CLAUDE.md": "vc.json"})
         self.assert_ok(process)
         self.assertIn("legacy\tlegacy\t%s\t" % self.SKILL, process.stdout)
@@ -733,6 +1056,21 @@ class ScanTests(Base):
         process = self.scan({self.SKILL: "LEG-01 を当てる", "CLAUDE.md": "vc.json"})
         self.assert_ok(process)
         self.assertIn("legacy\tlegacy\t-\t名前だけで照らした\n", process.stdout)
+
+    def test_other_commands_do_not_read_migrating_files(self):
+        self.assert_ok(self.scan({"CLAUDE.md": "vc.json"}))
+        self.tree.path(LEGACY_REL).write_text("{broken", encoding="utf-8")
+        for command in ("list", "stale", "scan"):
+            with self.subTest(command):
+                self.assert_ok(run_cli(command, "--root", self.tree.root, env=self.clean_env()))
+
+    def test_scan_escapes_control_characters(self):
+        self.tree.index["catalogs"][0]["domain"] = "v\x1b\tc"
+        process = self.scan({"CLAUDE.md": "vc.json"})
+        self.assertEqual(process.stdout.splitlines()[0], "vc\tv\\u001b\\u0009c\tCLAUDE.md")
+        self.tree.index["catalogs"][0]["id"] = "v\x1b\tc"
+        process = self.scan({"CLAUDE.md": "引かない"})
+        self.assert_fails_with(process, "v\\u001b\\u0009c: 使う側が無い")
 
     def test_scan_ignores_inherited_git_environment(self):
         self.assert_ok(self.scan({"CLAUDE.md": "vc.json"}))

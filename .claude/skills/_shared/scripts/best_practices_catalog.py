@@ -4,7 +4,9 @@
 （sources）と根拠（evidence）をデータとして持つことを確かめる。標準ライブラリだけで動く（Python 3.9 以上）。
 
 サブコマンド:
-  check [--sources-dir D]  登録簿と conformant のカタログを検査する。D/<catalog id>/<source id>.html があれば、
+  check [--sources-dir D]  登録簿と conformant のカタログを検査する。migrating のファイルには最小の検査（読める・ID の
+                           重なり・出典・項目の数）だけを当てる。項目の置き場は登録簿の items に書く。合格したら
+                           カタログごとの項目の数と、当てた規則を出す。D/<catalog id>/<source id>.html があれば、
                            その sha256 と、verbatim の引用が本文に含まれるかも確かめる。
   list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
   stale [--today DATE]     retrieved_on + max_age_days を過ぎた出典を出す（当日はまだ期限内）。
@@ -19,6 +21,7 @@
 終了コード: 0 合格 / 1 不合格 / 2 入力・使い方の誤り / 3 想定外の例外。
 check・list・stale・scan は何も書き換えず、ネットワークに出ない。どのサブコマンドも環境変数・資格情報を設定として読まない
 （fetch の既定の opener は環境変数のプロキシを読まず、https 以外への転送に従わない）。
+出力では、root の絶対パスを <root> に、制御文字を \\u001b の形に替える（CI の記録は公開される）。
 """
 
 import argparse
@@ -62,7 +65,11 @@ PRACTICE_KEYS = {
     "rationale": False, "adaptation": False, "ext": False,
 }
 EVIDENCE_KEYS = {"source_id": True, "locator": True, "quote": True, "quote_kind": True}
-ENTRY_KEYS = {"id": True, "path": True, "domain": True, "owner_skill": True, "conformance": True, "cr": True}
+ENTRY_KEYS = {"id": True, "path": True, "domain": True, "owner_skill": True, "conformance": True, "cr": True,
+              "items": False}
+# migrating のファイルの項目の置き場（at: 最上位から辿るキー、source: 出典の欄、count: 項目の数、
+# unsourced: 出典の無い項目の ID の固定の一覧）
+ITEMS_KEYS = {"at": True, "source": True, "count": True, "unsourced": False}
 INDEX_KEYS = {
     "schema": True, "policy": True, "authorities": True, "ledger": True, "catalogs": True, "excluded": True,
     "migrating_allowlist": True, "note": False,
@@ -80,10 +87,29 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 _SKIP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1\s*>")
 _TAG = re.compile(r"(?s)<[^>]+>")
 _SPACE = re.compile(r"\s+")
+# .claude/hooks/doc_hygiene.py の CTRL_RE と同じ組
+_CONTROL = re.compile("[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
 
 
 class InputError(Exception):
     """入力・使い方の誤り（終了コード 2）。"""
+
+
+# ---------------------------------------------------------------- 出力
+
+def clean(value, root=None):
+    """出力する 1 つの欄から、root の絶対パスと生の制御文字を除く。"""
+    text = str(value)
+    if root is not None:
+        full = str(root)
+        for form in (full.replace("\\", "\\\\"), full, full.replace("\\", "/")):
+            text = text.replace(form, "<root>")
+    return _CONTROL.sub(lambda m: "\\u%04x" % ord(m.group()), text)
+
+
+def say(root, *fields, err=False):
+    """欄をタブでつないで 1 行を書く。"""
+    (sys.stderr if err else sys.stdout).write("\t".join(clean(f, root) for f in fields) + "\n")
 
 
 # ---------------------------------------------------------------- 読み込み
@@ -339,6 +365,77 @@ def validate_catalog(data, catalog_id, *, bodies=None):
     return errors
 
 
+def _names(value):
+    return isinstance(value, list) and bool(value) and all(isinstance(v, str) and v.strip() for v in value)
+
+
+def _validate_items_spec(spec, where):
+    if not isinstance(spec, dict):
+        return ["%s: object にする" % where]
+    errors = []
+    _keys(spec, ITEMS_KEYS, where, errors)
+    if "at" in spec and not _names(spec["at"]):
+        errors.append("%s: at: 最上位から辿るキーの、空でない配列にする" % where)
+    _text(spec, "source", where, errors)
+    count = spec.get("count")
+    if "count" in spec and (isinstance(count, bool) or not isinstance(count, int) or count < 1):
+        errors.append("%s: count: 1 以上の整数にする" % where)
+    ids = spec.get("unsourced")
+    if "unsourced" in spec and not (_names(ids) and len(set(ids)) == len(ids)):
+        errors.append("%s: unsourced: 項目の ID の、空でなく重なりの無い配列にする（無ければ欄を書かない）" % where)
+    return errors
+
+
+def _has_source(value):
+    if isinstance(value, list):
+        return bool(value) and all((isinstance(v, dict) and v) or (isinstance(v, str) and v.strip()) for v in value)
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_migrating(data, catalog_id, spec):
+    """migrating のカタログ 1 件に最小の検査を当て、（エラーの一覧, 項目の数）を返す。
+
+    spec: 登録簿の items。形が違うカタログなので、項目の置き場と出典の欄だけを spec で受け取る。
+    """
+    top = "%s:" % catalog_id
+    errors = _validate_items_spec(spec, "index: %s: items の宣言" % catalog_id)
+    if errors:
+        return errors, 0
+    level = [data]
+    for key in spec["at"]:
+        below = []
+        for node in level:
+            if not isinstance(node, dict) or not isinstance(node.get(key), list):
+                return ["%s top: items.at: %s を配列として辿れない" % (top, key)], 0
+            below += node[key]
+        level = below
+
+    unsourced = set(spec.get("unsourced") or [])
+    seen, bare = set(), set()
+    for i, item in enumerate(level):
+        iid = item.get("id") if isinstance(item, dict) else None
+        if not (isinstance(iid, str) and iid.strip()):
+            errors.append("%s items[%d]: id: 空でない文字列の id を持つ object にする" % (top, i))
+            continue
+        if iid in seen:
+            errors.append("%s%s: id: duplicate（項目の id が重複）" % (top, iid))
+        seen.add(iid)
+        if not _has_source(item.get(spec["source"])):
+            bare.add(iid)
+            if iid not in unsourced:
+                errors.append("%s%s: %s: 出典が 1 件以上要る" % (top, iid, spec["source"]))
+    for iid in sorted(unsourced - bare):
+        errors.append("index: %s: items.unsourced: %s は項目に無いか、出典を持つ。一覧から外す" % (catalog_id, iid))
+    if len(level) > spec["count"]:
+        errors.append("%s top: 項目が %d 件ある（items.count は %d）。移行中のカタログには項目を足さない。"
+                      "先に conformant へ移す" % (top, len(level), spec["count"]))
+    elif not level:
+        errors.append("%s top: 項目が 1 件も無い" % top)
+    elif len(level) < spec["count"]:
+        errors.append("index: %s: items.count: 項目が減ったので、count を %d にする" % (catalog_id, len(level)))
+    return errors, len(level)
+
+
 def _rel_path_ok(value):
     if not (isinstance(value, str) and value.strip()) or "\\" in value:
         return False
@@ -399,6 +496,8 @@ def validate_index(index, root, ledger):
             errors.append("%s: path: %s が無い" % (where, path))
             continue
         registered.add(full)
+        if "items" in entry and (entry.get("conformance") != "migrating" or full.is_dir()):
+            errors.append("%s: items: migrating で、path がファイルのカタログだけに書く" % where)
         in_general = full.parent == general_dir
         if entry.get("conformance") == "migrating":
             if in_general:
@@ -530,6 +629,30 @@ def read_catalog(path):
     return data
 
 
+def check_migrating(index, root):
+    """migrating のカタログを検査し、（エラーの一覧, {catalog id: (項目の数, 当てた規則)}）を返す。
+
+    list・stale・scan は migrating の中身を読まないので、load_all とは別に読む。
+    """
+    errors, results = [], {}
+    for entry in index.get("catalogs") or []:
+        if not (isinstance(entry, dict) and entry.get("conformance") == "migrating" and _rel_path_ok(entry.get("path"))):
+            continue
+        cid, path = str(entry.get("id")), Path(root) / entry["path"]
+        if path.is_dir():
+            # 1 項目 1 ファイルのカタログは、anthropic_catalog.py --check が中身を見る
+            results[cid] = (sum(p.name != "index.json" for p in path.glob("*.json")), "delegated")
+        elif path.is_file():
+            data = read_catalog(path)
+            if "items" not in entry:
+                results[cid] = ("-", "none")
+                continue
+            found, count = validate_migrating(data, cid, entry["items"])
+            errors += found
+            results[cid] = (count, "minimal")
+    return errors, results
+
+
 def cmd_check(args, root):
     if args.sources_dir and not Path(args.sources_dir).is_dir():
         raise InputError("--sources-dir %s がディレクトリでない" % args.sources_dir)
@@ -542,14 +665,20 @@ def cmd_check(args, root):
             checked += len(bodies)
             total = len(data.get("sources") or []) if isinstance(data, dict) else 0
             if len(bodies) < total:
-                print("INFO %s: 本文が無いので照合しなかった出典 %d 件" % (cid, total - len(bodies)))
+                say(root, "INFO %s: 本文が無いので照合しなかった出典 %d 件" % (cid, total - len(bodies)))
         errors += validate_catalog(data, cid, bodies=bodies)
     errors += check_practice_ids_across(catalogs)
+    found, results = check_migrating(index, root)
+    errors += found
     for e in errors:
-        sys.stderr.write(e + "\n")
+        say(root, e, err=True)
     if errors:
         return 1
-    print("OK %d catalogs (%d conformant), %d bodies verified" % (
+    results.update({cid: (len(data["practices"]), "full") for cid, data in catalogs})
+    for entry in index["catalogs"]:
+        count, rules = results[entry["id"]]
+        say(root, "catalog", entry["id"], entry["conformance"], "items=%s" % count, "rules=%s" % rules)
+    say(root, "OK %d catalogs (%d conformant), %d bodies verified" % (
         len(index.get("catalogs") or []), len(catalogs), checked))
     return 0
 
@@ -560,7 +689,7 @@ def cmd_list(args, root):
     for entry in index.get("catalogs") or []:
         cid = entry.get("id")
         if entry.get("conformance") == "migrating":
-            print("%s\tmigrating\t%s" % (cid, entry.get("cr")))
+            say(root, cid, "migrating", entry.get("cr"))
             continue
         data = data_by_id.get(cid) or {}
         authority = {s.get("id"): s.get("authority") for s in data.get("sources") or [] if isinstance(s, dict)}
@@ -574,14 +703,14 @@ def cmd_list(args, root):
                     continue
                 if sid not in seen:
                     seen.append(sid)
-                    print("%s\t%s\t%s\t%s" % (cid, pr.get("id"), sid, authority.get(sid)))
+                    say(root, cid, pr.get("id"), sid, authority.get(sid))
     return 0
 
 
 def cmd_stale(args, root):
     _, _, catalogs = load_all(root)
     for cid, sid, expires in stale_sources(catalogs, args.today):
-        print("%s:%s\t%s" % (cid, sid, expires))
+        say(root, "%s:%s" % (cid, sid), expires)
     return 0
 
 
@@ -614,8 +743,7 @@ def cmd_scan(args, root):
             errors.append("%s: path: repo ルートからの / 区切りの相対パスにする" % cid)
             continue
         migrating = entry.get("conformance") == "migrating"
-        print("%s\t%s\t%s%s" % (cid, entry.get("domain"), ", ".join(users) or "-",
-                              "\t名前だけで照らした" if migrating else ""))
+        say(root, cid, entry.get("domain"), ", ".join(users) or "-", *(["名前だけで照らした"] if migrating else []))
         if migrating:
             continue
         if not users:
@@ -623,7 +751,7 @@ def cmd_scan(args, root):
         elif owner and not any(u.startswith(".claude/skills/%s/" % owner) for u in users):
             errors.append("%s: owner_skill の %s から引かれていない" % (cid, owner))
     for e in errors:
-        sys.stderr.write(e + "\n")
+        say(root, e, err=True)
     return 1 if errors else 0
 
 
@@ -668,16 +796,16 @@ def cmd_fetch(args, root, opener=None):
             continue
         out.mkdir(parents=True, exist_ok=True)
         (out / ("%s.html" % sid)).write_bytes(body)
-        print("%s:%s\t%s" % (args.catalog, sid, hashlib.sha256(body).hexdigest()))
+        say(root, "%s:%s" % (args.catalog, sid), hashlib.sha256(body).hexdigest())
     for e in errors:
-        sys.stderr.write(e + "\n")
+        say(root, e, err=True)
     return 1 if errors else 0
 
 
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         self.print_usage(sys.stderr)
-        sys.stderr.write("%s: error: %s\n" % (self.prog, message))
+        say(None, "%s: error: %s" % (self.prog, message), err=True)
         raise InputError(message)
 
 
@@ -712,11 +840,12 @@ def main(argv=None, opener=None):
                 stream.reconfigure(encoding="utf-8")
             except (ValueError, AttributeError):
                 pass
+    root = None
     try:
         args = build_parser().parse_args(argv)
         if not args.cmd:
             raise InputError("サブコマンドを指定する（check / list / stale / scan / fetch）")
-        root = Path(args.root) if args.root else default_root()
+        root = (Path(args.root) if args.root else default_root()).resolve()
         if args.cmd == "check":
             return cmd_check(args, root)
         if args.cmd == "list":
@@ -729,10 +858,10 @@ def main(argv=None, opener=None):
             return cmd_scan(args, root)
         return cmd_fetch(args, root, opener=opener)
     except InputError as e:
-        sys.stderr.write("input: %s\n" % e)
+        say(root, "input: %s" % e, err=True)
         return 2
     except Exception as e:  # noqa: BLE001 - 想定外の例外は 1 行で出して 3 で終える
-        sys.stderr.write("internal: %s: %s\n" % (type(e).__name__, e))
+        say(root, "internal: %s: %s" % (type(e).__name__, e), err=True)
         return 3
 
 

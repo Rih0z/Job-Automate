@@ -97,8 +97,8 @@
       "path": ".claude/skills/test-first-development/criteria/tdd-practices.json",
       "domain": "testing",
       "owner_skill": "test-first-development",
-      "conformance": "migrating",
-      "cr": "CR-82"
+      "conformance": "conformant",
+      "cr": null
     },
     {
       "id": "chatbot-operation",
@@ -231,7 +231,6 @@
     "anthropic-principles",
     "slide-best-practices",
     "doc-practices",
-    "tdd-practices",
     "chatbot-operation"
   ]
 }

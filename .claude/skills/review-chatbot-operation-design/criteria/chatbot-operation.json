@@ -7,7 +7,7 @@
   "provenance_levels": {
     "official": "Anthropic 公式資料に明記。source と原文の quote を持つ",
     "official-derived": "公式の原則・指標を運用手順に具体化したもの。derived_from は本 JSON の check id か derived_anchors のキーを指し、quote に元の原文を持つ（具体的な発動条件などは公式に書かれていない）",
-    "practice": "公式根拠の無い一般的な運用慣行。source / quote は null"
+    "practice": "Anthropic の公式根拠の無い運用慣行。source と quote は公開の指針の物で、公式の根拠ではない（採点の扱いは出典の有無で変えない）"
   },
   "sources": {
     "cs-guide": {
@@ -29,6 +29,98 @@
     "develop-tests": {
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
       "fetched": "2026-09-25"
+    },
+    "klaviyo-languages": {
+      "title": "Customer Agent in your customer's language",
+      "publisher": "Klaviyo",
+      "authority": "official-vendor",
+      "url": "https://help.klaviyo.com/hc/en-us/articles/50527904871835.md",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
+    },
+    "helpdocs-maintenance": {
+      "title": "Knowledge base maintenance: keep articles fresh",
+      "publisher": "HelpDocs",
+      "authority": "official-vendor",
+      "url": "https://www.helpdocs.io/learn/knowledge-base-maintenance/",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
+    },
+    "nice-conversation-design": {
+      "title": "Chatbot Conversation Design: A Practical Guide",
+      "publisher": "NiCE",
+      "authority": "official-vendor",
+      "url": "https://www.nice.com/ai-chatbot-business/chatbot-conversation-design",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
+    },
+    "neuralbase-fallback": {
+      "title": "Fallback handling",
+      "publisher": "The Neural Base",
+      "authority": "article",
+      "url": "https://theneuralbase.com/conversational-ai/learn/beginner/fallback-handling/",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "個人か小さな組織の講座の記事で、権威は弱い。"
+    },
+    "techtarget-handoff": {
+      "title": "Best practices for initiating chatbot-to-human handoff",
+      "publisher": "TechTarget",
+      "authority": "article",
+      "url": "https://www.techtarget.com/searchcustomerexperience/tip/Best-practices-for-initiating-chatbot-to-human-handoff",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
+    },
+    "chatbase-out-of-hours": {
+      "title": "What your AI agent does outside business hours",
+      "publisher": "Chatbase",
+      "authority": "official-vendor",
+      "url": "https://www.chatbase.co/docs/user-guides/chatbot/behavior/out-of-hours.md",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
+    },
+    "google-confirmations": {
+      "title": "Conversation design: Confirmations",
+      "publisher": "Google",
+      "authority": "official-vendor",
+      "url": "https://developers.google.com/assistant/conversation-design/confirmations",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0"
+    },
+    "govuk-chatbots": {
+      "title": "Using chatbots and webchat tools",
+      "publisher": "GOV.UK",
+      "authority": "community-guide",
+      "url": "https://www.gov.uk/guidance/using-chatbots-and-webchat-tools",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0"
+    },
+    "gdpr-recital-60": {
+      "title": "Recital 60 - Information Obligation - General Data Protection Regulation (GDPR)",
+      "publisher": "gdpr-info.eu",
+      "authority": "standard",
+      "url": "https://gdpr-info.eu/recitals/no-60/",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "規則の前文を載せた、公的機関でないサイト。"
     }
   },
   "derived_anchors": {
@@ -105,8 +197,8 @@
           "id": "scope.languages",
           "text": "対応する言語の範囲と、範囲外の言語で問い合わせが来た時の扱いを決めている",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "klaviyo-languages",
+          "quote": "When a customer writes in a language you've opted out of, the agent responds in your fallback language instead of going silent or handing off.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }
@@ -154,8 +246,8 @@
           "id": "grounding.knowledge-freshness",
           "text": "ナレッジ（前提知識・検索元データ）の更新手順と責任者を決め、方針や価格が変わった時に古い回答を出し続けないようにしている",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "helpdocs-maintenance",
+          "quote": "give each category a named owner who is responsible for keeping it accurate",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }
@@ -188,8 +280,8 @@
           "id": "escalation.explicit-request",
           "text": "「人と話したい」と言われたら、引き留めずにすぐ引き継ぐ",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "nice-conversation-design",
+          "quote": "The customer can always reach a human, and never feels punished for asking.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -197,8 +289,8 @@
           "id": "escalation.repeated-failure",
           "text": "解決できないやり取りが一定回数（回数を明記）続いたら人へ引き継ぐ",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "nice-conversation-design",
+          "quote": "on the third, escalate gracefully to a human with the transcript attached",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -222,8 +314,8 @@
           "id": "escalation.high-risk-topics",
           "text": "苦情・法的な問題・安全に関わる内容・解約など、高リスクの話題をボットで扱うか人に回すかを決めている",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "neuralbase-fallback",
+          "quote": "define which intents are safe to answer autonomously and which must always escalate",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }
@@ -239,8 +331,8 @@
           "id": "handoff.summary",
           "text": "引き継ぐ時に、会話の要約・確認済みの情報・試した対応を担当者へ渡す",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "techtarget-handoff",
+          "quote": "Chatbots should capture all the information about customer interactions and transfer it to the agent alongside the customer.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -248,8 +340,8 @@
           "id": "handoff.no-repeat",
           "text": "お客様に同じ説明を繰り返させない（担当者は渡された要約から始める）",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "techtarget-handoff",
+          "quote": "Don't make customers repeat themselves.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -257,8 +349,8 @@
           "id": "handoff.expectations",
           "text": "引き継ぎを伝える時に、待ち時間の目安と次に何が起きるかをお客様に伝える",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "techtarget-handoff",
+          "quote": "Chatbots let customers know when a handoff begins, the expected wait time and the human agent's name.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -266,8 +358,8 @@
           "id": "handoff.after-hours",
           "text": "営業時間外や担当者不在の時の代替（問い合わせ票の作成・折り返し連絡等）を決めている",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "chatbase-out-of-hours",
+          "quote": "Use it to offer live chat when someone is in, and open a ticket when no one is.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -371,8 +463,8 @@
           "id": "tools.confirm-impactful",
           "text": "取り消し・返金・契約変更など影響の大きい操作は、実行前にお客様へ内容を確認する",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "google-confirmations",
+          "quote": "Double-check with the user prior to performing an action that would be difficult to undo",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }
@@ -388,8 +480,8 @@
           "id": "transparency.ai-disclosure",
           "text": "お客様に AI が応対していることを伝える",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "govuk-chatbots",
+          "quote": "make it clear the user is not talking to a real person",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         },
@@ -397,8 +489,8 @@
           "id": "transparency.privacy-notice",
           "text": "会話データの扱い（保存・利用目的）を告知し、地域の法規制への適合を確認している",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "gdpr-recital-60",
+          "quote": "the data subject be informed of the existence of the processing operation and its purposes",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }
@@ -478,8 +570,8 @@
           "id": "monitoring.escalation-review",
           "text": "引き継いだ会話と引き継ぎ漏れの会話を定期的に見直し、引き継ぎ条件とナレッジを更新する",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "techtarget-handoff",
+          "quote": "If the chatbot fails with the same users or questions, the contact center team should review it.",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }
@@ -495,8 +587,8 @@
           "id": "resilience.fallback",
           "text": "ボットや API の障害時に、有人窓口や定型の案内へ切り替える手順がある",
           "provenance": "practice",
-          "source": null,
-          "quote": null,
+          "source": "neuralbase-fallback",
+          "quote": "the system must have a predetermined escape route: either to a human agent, a rule-based response, or graceful degradation",
           "derived_from": null,
           "note": "公式根拠なし（一般的な運用慣行）"
         }

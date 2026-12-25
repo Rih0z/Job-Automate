@@ -3,7 +3,7 @@ name: test-first-development
 description: "開発の基本サイクル。利用者の機能・改善・不具合の要望を JSON の要件台帳（requirements/v1）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の操作と改ざん検査の CLI（標準ライブラリのみ）と、出典つきの TDD 観点 35 件（criteria/tdd-practices.json）を同梱する。Use when the user asks 'テストを先に書いて実装して', 'TDD で進めて', '要望を台帳に記録して', '要件を JSON で管理して', 'テストファーストで', or when starting code changes in a project that keeps docs/requirements.json. 使わない場面: harness・skill・運用の決まりへの要望の記録（issue 台帳や knowhow を使う）、工程ごとの別エージェントのゲートまで回す時（single-session-tdd がこの skill の上にゲートを足す）、成果物の採点だけ（review-gate）。"
 metadata:
   provenance: official-derived
-  version: "1.6"
+  version: "1.7"
 ---
 
 # test-first-development — 要件台帳とテストを先に書く開発
@@ -14,7 +14,7 @@ metadata:
 - 作業前にテストを作り、構造化した形式で追う（https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices）
 - 失敗するテストを書いてから直す。合否の返る確認と証跡を用意する（https://code.claude.com/docs/en/best-practices）
 
-テストの書き方の観点は `criteria/tdd-practices.json`（35 件。出典・引用・must_pass つき）が正本。足すケースと代役の種類の選び方は、登録簿の test-design が持つ（手順 2）。この SKILL.md に観点を重ねて書かない。資料の間で意見が分かれる点は同じ JSON の `disagreements` にある。
+テストの書き方の観点は `criteria/tdd-practices.json`（35 件。出典と引用つき。合否に使うのは各項目の `ext.must_pass`）が正本。この skill とほかの文書の TDD-NN は、項目の `ext.legacy_id` を指す。足すケースと代役の種類の選び方は、登録簿の test-design が持つ（手順 2）。この SKILL.md に観点を重ねて書かない。資料の間で意見が分かれる点は同じ JSON の `ext.disagreements` にある。
 
 ## 守ること（手順のどこでも優先する）
 
@@ -139,6 +139,7 @@ Red の取り直し: <取り直したテスト、先に入った物、入る前�
 
 ## 更新履歴
 
+- 1.7 (2026-12-25): 観点の JSON を登録簿の共通の形に移し、欄の名前（`ext.must_pass`・`ext.legacy_id`・`ext.disagreements`）を合わせた。観点の文・確かめ方・合否の扱いは変えていない（CR-145）。
 - 1.6 (2026-12-25): Red を取り直せない直しは変更から外し、「後付けの確認」に書くだけでは残せないことを、3 か所でそろえた（CR-215）。
 - 1.5 (2026-12-24): 節「実装や直しが先に入った時（Red の取り直し）」を足した。実装や直しがテストより先に入った時は、入る前の版を別の作業ツリーに取り出して Red を取り直し、4 条件を全部満たす時だけ数える。1.2 の「戻して取った失敗は数えない」を、直しが入ったままの変異と、入る前の版だと示せない失敗に絞った。TDD-08・TDD-10 の check_ja と完了報告の書式も合わせた（CR-208）。
 - 1.4 (2026-12-24): 前の版の取り出し方を、Windows PowerShell 5 でも UTF-8 のまま書ける形に直した。保存済みの evidence がある時の省略、add・status・list の事前の検査が tests の実在を見ないこと、`--priority` の既定（P2）を書いた（CR-59）。

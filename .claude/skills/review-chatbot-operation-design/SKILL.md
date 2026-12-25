@@ -5,7 +5,7 @@ when_to_use: "「チャットボットの運用設計をレビューして」「
 argument-hint: "[運用設計書のパス]"
 metadata:
   provenance: domain-prompt
-  version: "1.3"
+  version: "1.4"
 ---
 
 # /review-chatbot-operation-design — 顧客対応チャットボット運用設計レビュー（エージェント分離実行）
@@ -16,7 +16,7 @@ metadata:
 起動: レビューを起動するだけでファイルを変更する副作用が無いため、`/review-chatbot-operation-design` のほか、運用設計書のレビュー依頼の自然文でも自動起動してよい（手動専用にしない）。
 
 対象: `chatbot-operation-design` skill の出力、または同等の顧客対応チャットボット運用設計書
-観点の SoT: [criteria/chatbot-operation.json](criteria/chatbot-operation.json)（観点ごとに由来 `official` / `official-derived` / `practice` と、公式の出典 URL・原文の引用を持つ。本文へ観点を重複して書かない）
+観点の SoT: [criteria/chatbot-operation.json](criteria/chatbot-operation.json)（観点ごとに由来 `official` / `official-derived` / `practice` と、出典 URL・原文の引用を持つ。`practice` の出典は公開の指針で、公式の根拠ではない。本文へ観点を重複して書かない）
 
 ## 実行手順
 
@@ -103,5 +103,6 @@ skill 無し（「この設計書をレビューして」とだけ頼む）と�
 
 ## 更新履歴
 
+- 1.4: `practice` の観点 14 件に、公開の指針の出典と引用を付けた。観点の文・配点・採点のしかたは変えていない（CR-145）。
 - 1.3: 判定欄に未判定を足し、must_pass を不合格にした check は practice でも必須の指摘に入れると決めた。
 - 1.2: 出力形式をレビュアーへのテンプレート内へ移し、再起動の判定がそれを指すようにした。must_pass が全て該当なしの時の扱い・自動起動の可否・評価シナリオ・更新履歴を追記した。
