@@ -5,7 +5,7 @@ argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス�
 allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し
@@ -18,9 +18,9 @@ metadata:
 
 各行の `principles` は `.claude/skills/_shared/anthropic-principles/` の ID で、逐語の quote と出典 URL はそちらにある。`basis: operator` の行は公式に無い運用者の判断なので、公式準拠の合否には数えない。
 
-**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）、その集約の `.claude/skills/_shared/anthropic-best-practices.json`、`.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 3 つを同じ相対パスに置くか（ループの要望も扱うなら `.claude/skills/_shared/best-practices/general/loop-engineering.json` も置く）、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
+**前提**: Python 3 と、このリポジトリの `.claude/skills/_shared/anthropic-principles/`（原則カタログ）、その集約の `.claude/skills/_shared/anthropic-best-practices.json`、`.claude/skills/_shared/scripts/anthropic_catalog.py`。他のプロジェクトで使う時は、この skill のディレクトリと共に 3 つを同じ相対パスに置くか（ループの要望も扱うなら `.claude/skills/_shared/best-practices/general/loop-engineering.json` も、手順 A の 3 で agent-tool-security を読む要望も扱うなら `.claude/skills/_shared/best-practices/general/agent-tool-security.json` も置く）、移植元を clone してその中から対象を指して手順 B を行う。手順 B は `.tmp/` に結果を書くだけで、対象のファイルは変えない。
 
-始める前に、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。ループの要望では、loop-engineering のカタログの `sources[]` の `retrieved_on` と `max_age_days` も同じように確かめる。
+始める前に、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。ループの要望では loop-engineering、手順 A の 3 で agent-tool-security を読む要望ではそのカタログの `sources[]` の `retrieved_on` と `max_age_days` も同じように確かめる。
 
 ## 手順 A: 新しい要望・決まりの置き場を決める
 
@@ -40,6 +40,8 @@ metadata:
    ```
 
    出たファイルの `check` を満たす形で案を書く。例: rule なら `paths` の frontmatter、skill なら description と副作用の有無、hook ならイベント・matcher・exit code。
+
+   要望が、第三者の skill・plugin・hook・subagent の定義を入れるか新しい版に替える、MCP サーバーをつなぐか版・接続先を変える、外の人が書ける文を読むエージェントを作る・変える、動く時に外から物を取る skill を作る・変える、エージェントに許す操作・道具・自動の承認・hook の登録・frontmatter の許可を足す・変える（deny・ask・止める hook を外す・弱めるを含む）、自分たちが書いていないリポジトリで Claude Code を動かす、のどれかなら、`.claude/skills/_shared/best-practices/general/agent-tool-security.json` の `ext.situations` を読み、when に当たる場面の項目を、案がどう満たすか（まだなら何を確かめるか）を `draft` に書く。一般の観点なので、公式準拠の合否には数えない。このファイルが無い環境では、入れる前に中身を読むこと・版か hash の固定・許可を広げる時の人の承認の 3 点を書く。
 
    要望が自律して繰り返し動くループ（人が改めて頼まずに次の回が始まるエージェントの仕組み）なら、`.claude/skills/_shared/best-practices/general/loop-engineering.json` を読む。当たるかの細目は `ext.scope` の対象と対象の外で決める。当たる時は、`practices` の全項目と `ext.scope.official_companion` の公式の原則（`--resolve --id` で引く）について、案がどう満たすか、当てはまらないならその理由を、出力の `loop` に ID ごとに書く。新しい設計で、止まる条件の数か、人が手で止める手段が決まらない時は案を出さず、その 2 つを利用者に聞く。既にある設計を見る依頼では JSON を出し、欠けている項目を `loop` に「未決: 決めること」と書く。
 

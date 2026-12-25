@@ -1,0 +1,630 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "supply-chain-security",
+  "title": "ソフトウェアの供給網と CI の守り（依存・導入・GitHub Actions・来歴・漏れた秘密）",
+  "ext": {
+    "situations": [
+      {
+        "id": "add-or-update-dependency",
+        "when": "外のパッケージ・道具を足す、版を変える、または導入の命令や lockfile を変える",
+        "not_when": "GitHub Actions の uses: だけを変える時（write-github-workflow を見る）",
+        "practices": [
+          "supply-chain-security.vet-before-adding",
+          "supply-chain-security.install-only-from-lockfile",
+          "supply-chain-security.limit-code-at-install",
+          "supply-chain-security.handle-known-vulnerabilities"
+        ]
+      },
+      {
+        "id": "download-and-run",
+        "when": "script・手順書・CI の workflow の中で、URL から取ってきた script・実行物・圧縮ファイルを動かす",
+        "not_when": "パッケージ管理の命令で入れる時（add-or-update-dependency を見る）",
+        "practices": [
+          "supply-chain-security.verify-downloaded-files",
+          "supply-chain-security.vet-before-adding"
+        ]
+      },
+      {
+        "id": "write-github-workflow",
+        "when": "GitHub Actions の workflow か composite action を作る・変える",
+        "practices": [
+          "supply-chain-security.pin-actions-to-commit",
+          "supply-chain-security.least-privilege-workflow-token",
+          "supply-chain-security.no-untrusted-value-in-workflow-script",
+          "supply-chain-security.no-privileged-run-of-untrusted-code",
+          "supply-chain-security.no-self-hosted-runner-on-public-repo",
+          "supply-chain-security.vet-before-adding",
+          "supply-chain-security.handle-known-vulnerabilities",
+          "supply-chain-security.install-only-from-lockfile"
+        ]
+      },
+      {
+        "id": "distribute-artifact",
+        "when": "ほかの人が動かす実行物・パッケージ・コンテナを作って配る",
+        "not_when": "手元だけで使う物、git のリポジトリから直接使う物",
+        "practices": [
+          "supply-chain-security.provenance-for-distributed-artifacts",
+          "supply-chain-security.handle-known-vulnerabilities"
+        ]
+      },
+      {
+        "id": "vulnerability-reported",
+        "when": "使っている依存や action の脆弱性の警告・報告が来た。または、その見張りの仕組みを作る・変える",
+        "practices": [
+          "supply-chain-security.handle-known-vulnerabilities"
+        ]
+      },
+      {
+        "id": "secret-leaked",
+        "when": "秘密（鍵・トークン・パスワード）が commit・ログ・公開の場所に出たか、出た疑いがある。または、その時の手順を書く",
+        "not_when": "秘密の渡し方・記録の書き方を決める時（secure-development を見る）",
+        "practices": [
+          "supply-chain-security.revoke-leaked-secret-first"
+        ]
+      }
+    ],
+    "related_catalogs": {
+      "secure-development": "秘密を引数・環境変数・記録に出さないこと、入力の検証、シェルの使い方、依存の版の固定そのものは secure-development が持つ。ここは、固定した後の導入・見張りと、CI の設定、配布、漏れた後の対応を持つ。GitHub Actions の固定は、タグでもよいとする pin-dependency-versions より、ここの pin-actions-to-commit を優先する",
+      "ci-release": "出した物から元の commit をたどることは ci-release.trace-release-to-source が持つ。ここは、他人に配る時に、受け取る側が確かめられる証明を付けることだけを持つ",
+      "mcp-server-authoring": "MCP サーバーを作る側の守りは mcp-server-authoring.security.* が持つ",
+      "ai-agent-operation": "影響の大きい操作の承認と、自律して動かす前の役割は ai-agent-operation が持つ",
+      "network-communication": "外から来た URL へサーバーがつなぐ時の宛先の制限は network-communication.restrict-fetch-destination が持つ"
+    },
+    "out_of_scope": "Web アプリの認証・認可（review-gate の design の auth_secrets が見る）は入れていない。エージェントに渡す道具・第三者の skill・MCP サーバーの守りは agent-tool-security が持つ",
+    "used_by": [
+      ".claude/skills/single-session-tdd/SKILL.md",
+      ".claude/skills/review-gate/criteria/implementation.json",
+      ".claude/skills/review-gate/criteria/release.json"
+    ]
+  },
+  "sources": [
+    {
+      "id": "github-actions-secure-use",
+      "title": "Secure use reference (GitHub Actions)",
+      "publisher": "GitHub",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "sha256": "4d719632c0f50b9b51e1bf49717c5f8fe73c5ab86c37f5baf1f05d67fdd024aa",
+      "note": "ライセンスは github/docs の LICENSE で確かめた。"
+    },
+    {
+      "id": "github-script-injections",
+      "title": "Script injections (GitHub Actions)",
+      "publisher": "GitHub",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://docs.github.com/en/actions/concepts/security/script-injections",
+      "sha256": "284beb0414a173e569631fc3143dd6f55675ddc660b591a19bab6b73ed16f42b",
+      "note": "ライセンスは github/docs の LICENSE で確かめた。"
+    },
+    {
+      "id": "github-artifact-attestations",
+      "title": "Artifact attestations",
+      "publisher": "GitHub",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://docs.github.com/en/actions/concepts/security/artifact-attestations",
+      "sha256": "5329a26b09088165b08e8dfb6736880de68451372d7ecb02be35f78b74afd7e7",
+      "note": "ライセンスは github/docs の LICENSE で確かめた。"
+    },
+    {
+      "id": "github-remove-sensitive-data",
+      "title": "Removing sensitive data from a repository",
+      "publisher": "GitHub",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository",
+      "sha256": "2bdca22b45cbc4edc8f84675d144aabc2ee5b84d31d6ec7b9481fdc446780833",
+      "note": "ライセンスは github/docs の LICENSE で確かめた。"
+    },
+    {
+      "id": "owasp-supply-chain",
+      "title": "Software Supply Chain Security Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html",
+      "sha256": "5151c8e2e0bd273429befead835870dbc5f25aa5294dd22ba8c1b9e48e7665f7",
+      "note": "ライセンスはページの末尾の表示で確かめた。継承（SA）の条件があるので、引用は短くする。"
+    },
+    {
+      "id": "owasp-npm",
+      "title": "NPM Security best practices",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html",
+      "sha256": "fdf6a9100004c0f2eede9f22821e767d5c607c2218f1f6d080042f2118e4107e",
+      "note": "ライセンスはページの末尾の表示で確かめた。継承（SA）の条件があるので、引用は短くする。"
+    },
+    {
+      "id": "owasp-vulnerable-dependency",
+      "title": "Vulnerable Dependency Management Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html",
+      "sha256": "65995c59abe17b8ac5beb242c356ec66a6500d2b3993ab297e3d1ffda8b5207a",
+      "note": "ライセンスはページの末尾の表示で確かめた。継承（SA）の条件があるので、引用は短くする。"
+    },
+    {
+      "id": "owasp-secrets-management",
+      "title": "Secrets Management Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "sha256": "beb127587e80c8aa82ff765a8a3e1e5f0ad3e245cacc526b800612fb92426662",
+      "note": "ライセンスはページの末尾の表示で確かめた。継承（SA）の条件があるので、引用は短くする。"
+    },
+    {
+      "id": "owasp-ai-agent",
+      "title": "AI Agent Security Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+      "sha256": "80c57d592854556ebbaf0a7e8a6588e4d75ec5ecbb1d10bc7507bd2de5326d57",
+      "note": "ライセンスはページの末尾の表示で確かめた。継承（SA）の条件があるので、引用は短くする。"
+    },
+    {
+      "id": "owasp-mcp",
+      "title": "MCP (Model Context Protocol) Security Cheat Sheet",
+      "publisher": "OWASP Cheat Sheet Series",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html",
+      "sha256": "3340758aeb25c1a5990bac6d26036f4e080b9ced54e587794daa4b8a249c79f8",
+      "note": "ライセンスはページの末尾の表示で確かめた。継承（SA）の条件があるので、引用は短くする。"
+    },
+    {
+      "id": "pip-secure-installs",
+      "title": "Secure installs (pip)",
+      "publisher": "Python Packaging Authority",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "MIT",
+      "url": "https://pip.pypa.io/en/stable/topics/secure-installs/",
+      "sha256": "8753a582e0da2cf4aba12f6277ef97fd6cfb4cd32638505419a4e2b6fdb054ff",
+      "note": "ライセンスは pypa/pip のリポジトリの表示で確かめた。取得時の版は 26.3.1。"
+    },
+    {
+      "id": "openssf-scorecard-checks",
+      "title": "OpenSSF Scorecard: Check Documentation",
+      "publisher": "OpenSSF",
+      "authority": "community-guide",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/ossf/scorecard/main/docs/checks.md",
+      "sha256": "19984eb3688ff0f676bddcc4a3ee8406f1214b596ce7a9b4eed2bde110994d49",
+      "note": "ライセンスは ossf/scorecard の LICENSE で確かめた。main branch の文書なので変わりうる。"
+    },
+    {
+      "id": "nist-ssdf-project",
+      "title": "Secure Software Development Framework (SSDF) — Project Overview",
+      "publisher": "NIST",
+      "authority": "standard",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://csrc.nist.gov/projects/ssdf",
+      "note": "SP 800-218（SSDF 1.1、2022-02）の概要のページ。本体は PDF で逐語の照合ができないので、このページの文だけを引く。1.2 は 2025-12-17 の公開草案で、正式版は 2026-12-25 の時点で無い。NIST の著作権の説明は、外部の著者の文に著作権がありうるとしているので unconfirmed とした。取得のたびにメールアドレスの伏せ字の部分が変わるので sha256 を書かず、合否は引用の照合で決める。"
+    },
+    {
+      "id": "slsa-build-track",
+      "title": "SLSA v1.2 — Build: Track Basics",
+      "publisher": "SLSA (OpenSSF)",
+      "authority": "specification",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Community Specification License 1.0",
+      "url": "https://slsa.dev/spec/v1.2/build-track-basics",
+      "sha256": "d63502eb81aaa967a27832f632f0fbe1029cf4e29c20e8d76972233d79e50da3",
+      "note": "ライセンスはページの末尾の表示と slsa-framework/slsa の LICENSE.md で確かめた。1.2 が今の版（状態は Approved）。"
+    },
+    {
+      "id": "slsa-verifying-artifacts",
+      "title": "SLSA v1.2 — Build: Verifying artifacts",
+      "publisher": "SLSA (OpenSSF)",
+      "authority": "specification",
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Community Specification License 1.0",
+      "url": "https://slsa.dev/spec/v1.2/verifying-artifacts",
+      "sha256": "aa7fd4d24feaaed9217e3f4bcda892575f6682e5b748ff98552f677c6a0baac8",
+      "note": "ライセンスはページの末尾の表示と slsa-framework/slsa の LICENSE.md で確かめた。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "supply-chain-security.vet-before-adding",
+      "title": "依存する部品は、足す前に、名前と素性を確かめる",
+      "statement": "外の部品（パッケージ・GitHub Actions・道具）を足す前に、その部品と作り手の安全を確かめる。続けて保守されているか、過去の問題と対応、成熟の度合いを見る。名前の似た偽物があるので、名前が正しいかも確かめる。",
+      "check": "新しく足す部品ごとに、①公式の文書か配布元のページに載っている名前と一致すること ②最後の版の日付と、保守が続いているかの判断 の 2 つを確かめた結果が、計画・課題・commit の文のどれかにあるか。どちらかが無い部品が 1 つでもあれば不合格。版を上げるだけの変更と、足した部品が連れてくる間接の依存は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-supply-chain",
+          "locator": "Assess Suppliers",
+          "quote": "Before incorporating a third-party service, product, or software component into the SSC, the vendor and specific offering should both be thoroughly assessed for security.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-mcp",
+          "locator": "9. Supply Chain Security",
+          "quote": "Carefully verify package names before installation",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "入れた部品は、入れた人と同じ権限で動く。似た名前の偽物は、版を固定しても防げない。",
+      "adaptation": "確かめる 2 点への絞り込み、間接の依存を外すこと、結果を書く場所は、出典に無い運用の判断。名前を確かめる引用は MCP サーバーの節の文で、ふつうの部品にも広げて使う。AI が挙げた部品の名前は、実在しないことや別物のことがあるので、①を省かない。",
+      "ext": {
+        "related": [
+          "secure-development.pin-dependency-versions"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.install-only-from-lockfile",
+      "title": "CI と反映では、lockfile と違う物を入れない命令で入れる",
+      "statement": "lockfile があっても、ふつうの導入の命令は、宣言と食い違うと宣言の側に合わせて別の版を入れることがある。CI や反映では、食い違ったら止まる命令（npm ci、yarn の --frozen-lockfile、pip の --require-hashes など）を使う。",
+      "check": "CI の設定・反映の手順・Dockerfile の導入の命令を検索し、lockfile を持つ依存について、食い違いで止まる命令になっているか。npm install のように lockfile を書き換えうる命令が 1 つでもあれば不合格（uv では --locked を付ける。--frozen は書き換えないが、食い違いで止まらないので合格に数えない）。lockfile に数えるのは、間接の依存まで版が決まる物（package-lock.json・yarn.lock・uv.lock など）と、hash つきの requirements.txt。hash つきの requirements.txt は、--hash が 1 つでもあれば照合が自動で効くので、--no-require-hashes が無ければ --require-hashes の指定が無くても合格。hash の無い requirements.txt は lockfile に数えず、secure-development.pin-dependency-versions で見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-npm",
+          "locator": "2) Enforce the lockfile",
+          "quote": "Any inconsistency will abort the installation.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "pip-secure-installs",
+          "locator": "Additional restrictions",
+          "quote": "If there is a dependency that is not spelled out and hashed in the requirements file, it will result in an error.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "固定したつもりの版と、実際に CI で動いた版がずれる。",
+      "adaptation": "何を lockfile に数えるかは、合否を割れなくするための運用の判断。uv の例は、出典の一覧の外の uv の公式文書（docs.astral.sh の Locking and syncing）で 2026-12-25 に確かめた。",
+      "ext": {
+        "related": [
+          "secure-development.pin-dependency-versions",
+          "ci-release.test-the-exact-revision"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.limit-code-at-install",
+      "title": "導入の時に動く、部品の側の script を止める",
+      "statement": "パッケージの導入は、部品の側のコードを動かすことがある。要らない限り動かさない設定にし、要る部品だけを許す（npm の --ignore-scripts、pip の --only-binary :all: など）。",
+      "check": "導入の命令か設定に、部品の側の script を止める指定があるか（道具の既定で止まるなら、その道具の版と、既定で止まると書いた文書を示せば合格）。止めない時と、一部の部品だけ許す時は、許す部品の名前と理由が書いてあるか。どちらも無ければ不合格。npm 10 以前で、git から入れる依存がある時は、--ignore-scripts だけでは合格にしない（その依存の prepare が動く。npm を 11 以降に上げるか、その依存の名前と動かす理由を書けば合格）。止める手段が無いパッケージ管理では、そう書いてあれば合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "pip-secure-installs",
+          "locator": "Secure installs",
+          "quote": "By default, pip does not perform any checks to protect against remote tampering and involves running arbitrary code from distributions.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-npm",
+          "locator": "3) Minimize attack surfaces by ignoring run-scripts",
+          "quote": "When installing packages make sure to add the --ignore-scripts suffix to disable the execution of any scripts by third-party packages.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "導入しただけで、手元や CI の秘密を読まれる。",
+      "adaptation": "理由を書けば止めなくてよいこと、道具の既定で止まる時の扱いは、出典に無い運用の判断。止めると動かない部品（後からブラウザを取る物など）は、導入と、その部品の準備の命令を分けて書けばよい。"
+    },
+    {
+      "id": "supply-chain-security.verify-downloaded-files",
+      "title": "取ってきた script や実行物は、確かめてから動かす",
+      "statement": "ダウンロードした script を、そのままシェルに流さない。サーバーを持つ人は、動く中身を後から変えられる。保存し、確かめた版と同じかを hash か署名で見てから動かす。",
+      "check": "手順書・CI・script を検索し、curl や Invoke-WebRequest の出力を、直接シェルや Invoke-Expression に渡す所が 0 件か。取ってきた script・実行物・圧縮ファイルを、動かすか展開する前に、hash か署名の照合があるか。どちらかに外れれば不合格。照合の値が公開されていない物は、中身を確かめた版の hash を自分で記録し、それと照合していれば合格。パッケージ管理の命令で入れる物は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "owasp-ai-agent",
+          "locator": "10. Third-Party Agent Skills",
+          "quote": "Do not pipe downloaded scripts directly into a shell. Whoever controls the server can change what gets run",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-mcp",
+          "locator": "9. Supply Chain Security",
+          "quote": "Verify package integrity with checksums or code signing",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "引用はエージェントの skill と MCP サーバーの節の文で、ふつうの script と実行物にも広げて使う。自分で記録した hash との照合でよいとするのは、運用の判断。",
+      "ext": {
+        "related": [
+          "secure-development.run-commands-without-a-shell"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.handle-known-vulnerabilities",
+      "title": "使っている依存の既知の脆弱性を、続けて調べ、対応を決める",
+      "statement": "使っている依存を把握し、既知の脆弱性を自動で調べ続ける。見つかったら、直った版へ上げる・使うのをやめる・直った版を使えない間は回避策か修正の移植を当てる・影響が無い理由を記録する・責任者がリスクを受け入れる、のどれかに決める。すぐ決められない物は期日を決める。重さの点だけでなく、悪用の実績と、自分の使い方で届くかで順番を決める。",
+      "check": "①依存の脆弱性を調べる仕組み（Dependabot の警告・npm audit・pip-audit・OSV-Scanner など）が、定期に動くか、新しい脆弱性の公開で知らせが来るか（依存を変えた時だけの検査では不合格）。commit の hash で固定した GitHub Actions は Dependabot の警告が出ないので、版の更新の提案など別の手段で見ているか ②出た指摘の 1 件ずつに、直した版・やめた・当てた回避策か移植・影響が無い理由・責任者が受け入れた記録・後で直す期日のどれかがあるか。①②のどちらかが欠ければ不合格。外の依存を持たない物は対象の外。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "owasp-supply-chain",
+          "locator": "Understand and Monitor Software Dependencies",
+          "quote": "Once the organization has inventoried dependencies, it must also monitor them for known vulnerabilities.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nist-ssdf-project",
+          "locator": "SSDF Practices",
+          "quote": "Identify residual vulnerabilities in software releases and respond appropriately to address those vulnerabilities",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-vulnerable-dependency",
+          "locator": "Case 2, Approach",
+          "quote": "If a workaround is provided, it should be applied and validated on the testing environment, and thereafter deployed to production.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-vulnerable-dependency",
+          "locator": "Prioritizing which issues to handle first",
+          "quote": "A CVSS score describes how severe a vulnerability is, not how likely it is to be exploited.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Monitoring the actions in your workflows",
+          "quote": "Dependabot only creates alerts for vulnerable actions that use semantic versioning and will not create alerts for actions pinned to SHA values.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "版を固定すると、直しも自動では入らなくなる。固定と見張りは組で要る。",
+      "adaptation": "must は、見張りを続けることへの出典の文（must also monitor）による。対応の記録の形と、『後で直す期日』を選べることは、出典に無い運用の判断。リスクの受け入れは人が決める。",
+      "ext": {
+        "related": [
+          "secure-development.pin-dependency-versions"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.pin-actions-to-commit",
+      "title": "GitHub Actions の外の action は、lockfile か commit の hash で固定する",
+      "statement": "外の action と再利用の workflow は、workflow の依存の lockfile で固定するのが最もよい。使えない時は、完全な長さの commit の hash で指す。タグは、リポジトリに入られると付け替えられるので、作り手を信頼する時だけにする。hash は、fork でなく本物のリポジトリの物かを確かめる。",
+      "check": "workflow と composite action の uses: を、同じリポジトリの中の物を除いて全部見る。合格にするのは、①workflow の依存の lockfile で固定した物 ②40 桁の commit の hash で指し、その hash が、fork でなくその action のリポジトリの commit だと確かめた記録か、元のタグの注釈がある物 ③docker:// を sha256 の digest で指す物 ④タグで指し、作り手を信頼する理由が書いてある物。どれにも当たらない物（branch の指定を含む）が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Using third-party actions",
+          "quote": "The best measure is to lock your workflow dependencies with a lockfile.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Pin actions to a full-length commit SHA",
+          "quote": "When selecting a SHA, you should verify it is from the action's repository and not a repository fork.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Pin actions to a tag only if you trust the creator",
+          "quote": "a tag can be moved or deleted if a bad actor gains access to the repository storing the action.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "action は、workflow の秘密と書き込みの権限に届く。",
+      "adaptation": "③と、②の記録を注釈で足りるとすることは、出典に無い運用の判断。注釈があると、更新の時にも版が分かる。",
+      "ext": {
+        "related": [
+          "secure-development.pin-dependency-versions",
+          "version-control.immutable-releases"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.least-privilege-workflow-token",
+      "title": "workflow の権限は、読み取りだけを既定にし、要る job だけに足す",
+      "statement": "GITHUB_TOKEN の既定の権限は、読み取りだけにする（リポジトリの中身だけに絞るのがよい）。書き込みなどが要る時は、その job にだけ足す。",
+      "check": "workflow の最上位に permissions: があり、読み取りだけ（contents: read、{}、要る読み取りの権限を足した物、read-all のどれか）か。書き込みの権限は job の側に書かれ、その job の中で使う所を挙げられるか。permissions: の無い workflow、write-all、使う所の無い書き込みの権限が 1 つでもあれば不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Principle of least privilege",
+          "quote": "It's good security practice to set the default permission for the GITHUB_TOKEN to read access only for repository contents.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "openssf-scorecard-checks",
+          "locator": "Token-Permissions, Remediation steps",
+          "quote": "Set any required write permissions at the job-level.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "途中の 1 つの部品が乗っ取られた時に、リポジトリへ書き込まれる範囲を決めるのが、この権限。",
+      "adaptation": "全部の job に permissions: があり最上位に無い形は、出典（Scorecard）では安全とされる。job を足した時の書き忘れを防ぐため、ここでは最上位も求める。"
+    },
+    {
+      "id": "supply-chain-security.no-untrusted-value-in-workflow-script",
+      "title": "外の人が書ける値を、workflow の script に ${{ }} で埋めない",
+      "statement": "issue や pull request の題名・本文・branch の名前などは、外の人が決められる。run: の中に ${{ }} で埋めると、命令として動きうる。いったん環境変数に入れ、script の中では引用符つきの変数として使う。",
+      "check": "workflow と composite action の run:（と、script を受け取る action の入力）を全部見て、外の人が決められる値（github.event の題名・本文・branch の名前・commit の文など）を ${{ }} で埋めた所が 0 件か（env や前の step の出力に入れた後で、${{ env.X }} や ${{ steps.x.outputs.y }} として埋め戻す形も数える）。1 件でもあれば不合格。env: に入れて引用符つきで使う形は合格。番号や固定の値など、外の人が文字を決められない物は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "github-script-injections",
+          "locator": "Understanding the risk of script injections",
+          "quote": "You should ensure that these values do not flow directly into workflows, actions, API calls, or anywhere else where they could be interpreted as executable code.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Use an intermediate environment variable",
+          "quote": "For inline scripts, the preferred approach to handling untrusted input is to set the value of the expression to an intermediate environment variable.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "題名や branch の名前だけで、CI の上で命令を動かされる。",
+      "ext": {
+        "related": [
+          "secure-development.run-commands-without-a-shell"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.no-privileged-run-of-untrusted-code",
+      "title": "秘密や書き込みの権限を持つ所で、外の人のコードを動かさない",
+      "statement": "pull_request_target と workflow_run で動く workflow は、書き込みの権限と秘密に届きうる。その中で、外から来た pull request や、自分の管理でないリポジトリのコードを取り出してはいけない。",
+      "check": "pull_request_target か workflow_run を使う workflow に、pull request の側や、自分の管理でないリポジトリのコードを取り出す所（actions/checkout の ref や、git の取り出しの命令）が 1 つでもあれば不合格。ラベルや承認を条件に付けていても合格にしない。",
+      "normativity": "must",
+      "evidence": [
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Mitigating the risks of untrusted code checkout, Good practices",
+          "quote": "Workflows that use these triggers must not explicitly check out untrusted code, including from pull request forks or from repositories that are not under your control.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "pull request を出すだけで、リポジトリを乗っ取られる。",
+      "adaptation": "ラベルや承認の条件を例外にしないことは、出典の文（must not）に例外が無いことによる。"
+    },
+    {
+      "id": "supply-chain-security.no-self-hosted-runner-on-public-repo",
+      "title": "公開のリポジトリでは、自分で用意した runner を使わない",
+      "statement": "公開のリポジトリの workflow では、自分で用意した runner（self-hosted）をほとんどの場合に使わない。誰でも pull request を出して、その機械の上でコードを動かしうる。",
+      "check": "公開のリポジトリの workflow の runs-on: を全部見て（変数や matrix の時は入る値を見る）、self-hosted か、自分で用意した runner の名前・group が 1 つでもあれば不合格。人が認めた記録（理由・触れる秘密・届く社内の場所）があれば合格。非公開のリポジトリは対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Hardening for self-hosted runners",
+          "quote": "self-hosted runners should almost never be used for public repositories on GitHub, because any user can open pull requests against the repository and compromise the environment.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "自分の機械は、毎回新しく作り直される保証が無いので、一度入られると、次の実行や、その機械の届く先まで影響が残りうる。",
+      "adaptation": "人が認めた時だけ例外にするのは、出典の『ほとんど使わない』の当てはめ方。"
+    },
+    {
+      "id": "supply-chain-security.provenance-for-distributed-artifacts",
+      "title": "人に配る実行物には、作った過程の証明を付け、受け取る側の確かめ方も書く",
+      "statement": "ほかの人が動かす実行物やパッケージを配る時は、どの版から・どの手順で作ったかの証明（来歴。provenance）を、CI の側で作って署名し、一緒に配る。証明は、確かめて初めて意味がある。試験のためだけの出力や、文書・ソースの 1 つずつには付けない。",
+      "check": "ほかの人が動かす物を配る変更で、①来歴が CI で作られて署名され、配る物の hash と結び付いているか ②受け取る側が確かめる命令（gh attestation verify など）が配布の説明にあるか。①②のどちらかが無く、付けない理由も書いていなければ不合格。自分たちだけが使う物・git から直接使う物は対象の外。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "github-artifact-attestations",
+          "locator": "When to generate attestations",
+          "quote": "Generating attestations alone doesn't provide any security benefit, the attestations must be verified for the benefit to be realized.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-artifact-attestations",
+          "locator": "When to generate attestations",
+          "quote": "Binaries people will run, packages people will download, or manifests that include hashes of detailed contents.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "slsa-build-track",
+          "locator": "Build L1: Provenance exists",
+          "quote": "Can be used to prevent mistakes but is trivial to bypass or forge.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "slsa-build-track",
+          "locator": "Build L2: Hosted build platform",
+          "quote": "Prevents tampering after the build through digital signatures",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "slsa-verifying-artifacts",
+          "locator": "Build: Verifying artifacts",
+          "quote": "provenance doesn’t do anything unless somebody inspects it.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "配る場所に入られて物を差し替えられても、受け取る側が気づける。署名の無い来歴は簡単に偽造できるので、この役には立たない。",
+      "adaptation": "付けない理由を書けば合格にすることは、出典に無い運用の判断。",
+      "ext": {
+        "related": [
+          "ci-release.trace-release-to-source"
+        ]
+      }
+    },
+    {
+      "id": "supply-chain-security.revoke-leaked-secret-first",
+      "title": "秘密が漏れたら、履歴を消す前に、その秘密を使えなくする",
+      "statement": "鍵やトークンが commit・ログ・公開の場所に出たら、最初に取り消すか取り替える。使えなくした後なら、履歴の書き換えはふつう要らない。CI の記録に出た時は、その記録も消す。",
+      "check": "秘密が漏れた時の手順か、実際の対応の記録で、①取り消し・取り替えが、履歴の書き換えやファイルの削除より先にあるか ②CI の記録に出た時は、記録を消す段があるか。どちらかが欠ければ不合格。消しただけで、取り消した記録が無い物も不合格。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "github-remove-sensitive-data",
+          "locator": "About removing sensitive data from a repository",
+          "quote": "If the sensitive data is a secret, such as a password, token, or credential, first revoke or rotate the secret.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "github-actions-secure-use",
+          "locator": "Delete and rotate exposed secrets",
+          "quote": "If an unredacted secret is sent to a workflow run log, you should delete the log and rotate the secret.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "owasp-secrets-management",
+          "locator": "2.4 Automate Secrets Management",
+          "quote": "Automated rotation must be triggered immediately upon suspected compromise.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "公開された秘密は、消す前に写されている前提で扱う。",
+      "adaptation": "CI の記録を消すことと取り消しの順は、出典に明記が無いので問わない。取り消しは認証情報の操作なので、エージェントは行わず、人に求める。",
+      "ext": {
+        "related": [
+          "secure-development.keep-secrets-out-of-logs"
+        ]
+      }
+    }
+  ]
+}

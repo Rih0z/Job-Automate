@@ -291,7 +291,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "Scorecard の言う固定は hash まで求める。手元で動かす MCP の道具では、版かタグの固定を下限とする（この repo の判断）。"
+      "adaptation": "Scorecard の言う固定は hash まで求める。手元で動かす道具では、版かタグの固定を下限とする（この repo の判断）。GitHub Actions は supply-chain-security.pin-actions-to-commit を、エージェントが使う MCP サーバーと第三者の skill は agent-tool-security.pin-reviewed-content を、skill が動く時に取りに行く物は agent-tool-security.runtime-fetches-are-part-of-skill を優先する。"
     }
   ],
   "ext": {

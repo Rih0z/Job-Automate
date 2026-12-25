@@ -235,6 +235,22 @@
       "owner_skill": "review-gate",
       "conformance": "conformant",
       "cr": "CR-211"
+    },
+    {
+      "id": "supply-chain-security",
+      "path": ".claude/skills/_shared/best-practices/general/supply-chain-security.json",
+      "domain": "supply-chain-security",
+      "owner_skill": "review-gate",
+      "conformance": "conformant",
+      "cr": "CR-89"
+    },
+    {
+      "id": "agent-tool-security",
+      "path": ".claude/skills/_shared/best-practices/general/agent-tool-security.json",
+      "domain": "agent-tool-security",
+      "owner_skill": "harness-placement-review",
+      "conformance": "conformant",
+      "cr": "CR-89"
     }
   ],
   "excluded": [

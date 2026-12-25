@@ -3,7 +3,7 @@ name: single-session-tdd
 description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow、工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
 metadata:
   provenance: author-preference
-  version: "1.7"
+  version: "1.8"
 ---
 
 # single-session-tdd — 単一セッションTDDワークフロー
@@ -25,7 +25,7 @@ metadata:
 用語: 工程名は**テスト設計**、その成果物として設計書に書く節名は**テスト戦略**。
 
 1. **仕様確認**: 依頼の要件を test-first-development の要件台帳に原文で記録し（同 skill の手順 1。要件が 1 件で 1 回の依頼で終わる時は省いてよい）、仕様書・設計書の該当箇所を読み、期待される振る舞いを特定する。仕様に書かれていない・曖昧な点があれば、**実装で勝手に決めずユーザーに質問して仕様を確定させる**。仕様を書いた/変えたら → review-gate: spec
-2. **設計**: 設計・スキーマ・APIを書く。ほかのサービスとの通信、HTTP の受け口、または複数のプロセス・台・保存先にまたがる処理があれば、先に `.claude/skills/_shared/best-practices/general/network-communication.json` と `.claude/skills/_shared/best-practices/general/distributed-systems.json` の先頭にある場面の表 `ext.situations` だけを読む（先頭の約 110 行。残りは長いので、当たった項目を ID で検索して読む）。when に当たる場面の項目を候補にし、この変更に効かない物は理由を一言書いて外し、残りを設計に入れる。設計で新しいキュー・ロック・保存先・再試行を足した時は、表をもう 1 度見る（当たる場面が無ければ読み進めない。ファイルが無い環境では省く）。ここではまだゲートを回さない(テスト設計まで書いてから1回でまとめて審査する)。
+2. **設計**: 設計・スキーマ・APIを書く。ほかのサービスとの通信、HTTP の受け口、または複数のプロセス・台・保存先にまたがる処理があれば、先に `.claude/skills/_shared/best-practices/general/network-communication.json` と `.claude/skills/_shared/best-practices/general/distributed-systems.json` の先頭にある場面の表 `ext.situations` だけを読む（先頭の約 110 行。残りは長いので、当たった項目を ID で検索して読む）。when に当たる場面の項目を候補にし、この変更に効かない物は理由を一言書いて外し、残りを設計に入れる。外のパッケージ・道具・取ってきて動かす物・GitHub Actions の workflow を足す・変える時と、ほかの人が動かす物を配る時は、`.claude/skills/_shared/best-practices/general/supply-chain-security.json` の場面の表も同じ読み方で見る。設計で新しいキュー・ロック・保存先・再試行を足した時は、表をもう 1 度見る（当たる場面が無ければ読み進めない。ファイルが無い環境では省く）。ここではまだゲートを回さない(テスト設計まで書いてから1回でまとめて審査する)。
 3. **テスト設計**: 設計書に機能ごとの「テスト戦略」節を書く(内容は下記)。ケースと代役の選び方は、`.claude/skills/_shared/best-practices/general/test-design.json` の場面の表から、手順 2 と同じ読み方で選ぶ（当たる場面が無ければ使わない）。テストコードはまだ書かない。→ review-gate: design(設計ゲートはここで**1回だけ**回し、設計とテスト戦略の節をまとめて審査する。`test_strategy` は must_pass なので、テスト設計を書く前に回すと必ずFAILする)
 4. **テスト実装(Red)**: テスト戦略どおりにテストコードを書き、実行して失敗することを確認する(構文・import・設定の誤りで落ちたものは Red ではない。test-first-development の手順 3)。**失敗ログ(コマンドと出力)を証跡として残す**。テストはプロジェクトのテストコマンド (例: `npm test` / `pytest -x`) で実行し、実行したコマンド・失敗したテスト名・失敗メッセージを、PR本文または変更計画の「Red確認」欄 (無ければ作業メモ) に貼る。→ review-gate: test(PASSしてから実装に入る)
 5. **実装(Green→Refactor)**: テストを通す最小限の実装をし、テストが通ったままコードを整理する。→ review-gate: implementation(PASSしてからコミット)。PASS したら、確かめたコマンドと出力を証跡にして台帳の要件を passing にする(test-first-development の手順 6)。
@@ -90,6 +90,7 @@ FAILなら修正内容: 何をどう直して再レビューするか
 - この順序の強制はレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトで使う場合はこの参照を読み替える。
 
 ## 更新履歴
+- 1.8 (2026-12-25): 設計で、外のパッケージ・workflow・配る物がある時に、登録簿の供給網のカタログから場面に当たる項目を引く文を足した（CR-89）。
 - 1.7 (2026-12-24): 設計とテスト設計で、登録簿の通信・分散・試験の作り方のカタログから、場面に当たる項目を引く文を足した。DB・API を一律に代役にする文を、本物で足りる所は本物を使う文に直した（CR-211）。
 - 1.6 (2026-12-23): 必須の順序に、repo の審査の重さの決まりが工程ごとの審査を求めない変更では、順序と Red を守ってその決まりの審査を受ける文を足した（決まりが無い環境では今までどおり。CR-202）。
 - 1.5 (2026-12-02): 小節「レビューの指摘や不具合を直す時のゲート」を足した（テスト戦略への追記 → design の再実行 → Red → test → 直し → 元の工程の再審査。区分と Red の取り方は test-first-development に従う）。

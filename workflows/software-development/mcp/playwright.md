@@ -7,7 +7,7 @@
     "playwright": {
       "command": "npx",
       "args": [
-        "@playwright/mcp@latest"
+        "@playwright/mcp@0.0.88"
       ]
     }
   }
