@@ -365,5 +365,19 @@
         }
       ]
     }
-  ]
+  ],
+  "ext": {
+    "same_refs": [
+      {
+        "marker": "変更の最小性",
+        "files": [
+          ".claude/skills/review-gate/criteria/implementation.json",
+          ".claude/skills/review-changes/SKILL.md",
+          "workflows/software-development/review-changes.md",
+          ".claude/skills/review-implementation/references/rubric.md",
+          "workflows/software-development/review-implementation.md"
+        ]
+      }
+    ]
+  }
 }
