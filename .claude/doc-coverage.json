@@ -39,7 +39,7 @@
     ".claude/skills/_shared/scripts/check_compliance_status.py": {"status": "agent-doc", "docs": [".claude/skills/_shared/compliance-roadmap.md"], "reason": "compliance-status.json の形を検査する再監査手順の内部部品で、個別の説明は要らない"},
     ".claude/skills/_shared/scripts/file_issue.py": {"status": "reflected", "docs": ["docs/pages/guide.json#add", "docs/pages/roadmap.json#s6", "docs/pages/guide.json#impl-docs"]},
     ".claude/skills/_shared/scripts/lint-requirements.txt": {"status": "reflected", "docs": ["docs/pages/guide.json#ci"]},
-    ".claude/skills/_shared/scripts/lint_code.py": {"status": "reflected", "docs": ["docs/pages/guide.json#ci"]},
+    ".claude/skills/_shared/scripts/lint_code.py": {"status": "reflected", "docs": ["docs/pages/guide.json#ci"], "verified": [{"date": "2026-12-26", "commit_scope": ".claude/skills/_shared/scripts/lint_code.py", "why": "変えたのは、除く規則の一覧から SC2155 を消した 1 行だけ（CR-218）。guide の節が書く、道具・使い方・規則の選び方・手元と CI の違いは変わらない"}]},
     ".claude/skills/_shared/scripts/list_review_records.py": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s2"]},
     ".claude/skills/_shared/scripts/review_target_snapshot.py": {"status": "agent-doc", "docs": [".claude/agent-separation.md", ".claude/skills/review-changes/SKILL.md"], "reason": "レビュアーに渡す対象の写しを作る review-changes の内部部品で、個別の説明は要らない"},
     ".claude/skills/_shared/scripts/check_tdd_gate_mapping.py": {"status": "reflected", "docs": ["docs/pages/guide.json#ci"]},

@@ -389,6 +389,7 @@ BAD_SH = {
     "SC2031": HEAD + "n=0\nprintf 'a\\n' | while read -r l; do n=$l; done\necho \"$n\"\n",
     "SC1001": HEAD + 'case "$1" in *\\Work\\*) echo 1 ;; esac\n',
     "bad.sh": HEAD + "if true; then\n",
+    "SC2155": HEAD + 'export A="$(ls)"\n',
 }
 
 IGNORED_PY = {
@@ -405,7 +406,6 @@ IGNORED_SH = {
     "SC2119": HEAD + 'f() { echo "$1"; }\nf\n',
     "SC2120": HEAD + 'f() { echo "$1"; }\nf\n',
     "SC2126": HEAD + "grep a b.txt | wc -l\n",
-    "SC2155": HEAD + 'export A="$(ls)"\n',
     "SC2181": HEAD + "ls\nif [ $? -eq 0 ]; then echo 1; fi\n",
     "SC2337": HEAD + "set -o pipefail\nprintf 'a' | grep -q a\necho $?\n",
 }
