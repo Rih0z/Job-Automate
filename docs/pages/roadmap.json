@@ -1208,7 +1208,7 @@
               "<code>未割当</code>",
               "進行中",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
-              "<code>CR-196</code>",
+              "",
               "<code>CR-113</code>・<code>CR-175</code>・<code>CR-195</code>"
             ],
             [
@@ -1230,8 +1230,8 @@
               "<code>P2</code>",
               "6",
               "<code>.claude/skills/_shared/scripts/run_checks.py</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"guide.html#sec-ci\">公開した後に、検査と試験を回す仕組み</a>",
               "",
               "<code>CR-85</code>（道具が見つける物を項目から外した）"
             ],
@@ -1369,18 +1369,6 @@
             ],
             [
               "100",
-              "<code>CR-116</code>",
-              "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す",
-              "<code>P3</code>",
-              "7",
-              "<code>docs</code> + <code>rules</code>",
-              "進行中",
-              "<a href=\"guide.html#sec-keep\">新しく保つ・片付ける</a>",
-              "",
-              "<code>CR-111</code>"
-            ],
-            [
-              "101",
               "<code>CR-164</code>",
               "ログ解析のカタログを使われる形にする（出典の版の固定、対象の課題から項目の識別子を引く、見送った 5 観点を必要になった物から足す）",
               "<code>P2</code>",
@@ -1392,7 +1380,7 @@
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
             ],
             [
-              "102",
+              "101",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1404,7 +1392,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "103",
+              "102",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -2880,16 +2868,16 @@
       ]
     },
     {
-      "id": "issue-cr-116",
-      "label": "CR-116",
+      "id": "issue-cr-218",
+      "label": "CR-218",
       "sections": [
         {
-          "id": "issue-cr-116-s",
+          "id": "issue-cr-218-s",
           "heading": "この課題の要約",
           "blocks": [
             {
               "type": "p",
-              "html": "正本の docs: <a href=\"guide.html#sec-keep\">新しく保つ・片付ける</a>"
+              "html": "正本の docs: <a href=\"guide.html#sec-ci\">公開した後に、検査と試験を回す仕組み</a>"
             },
             {
               "type": "p",
@@ -2897,7 +2885,7 @@
             },
             {
               "type": "p",
-              "html": "<code>check --all</code> の報告の行に出た、消した・移した文書への古い参照を直すか理由つきで外す"
+              "html": "シェルと Python の書き方の誤りを、道具で見つけるかを決めて入れる（先に、今ある指摘の数を測る）"
             }
           ]
         }
