@@ -1350,8 +1350,8 @@
               "<code>P3</code>",
               "7",
               "<code>skill:review-skill</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               ""
             ],
@@ -1422,7 +1422,7 @@
               "<code>P3</code>",
               "7",
               "<code>skill:issue-lifecycle-tracking</code>",
-              "進行中",
+              "保留",
               "<a href=\"guide.html#sec-plan-and-owner\">課題と長期計画をそろえ、並行して進める仕組み</a>",
               "",
               "<code>CR-186</code>・<code>CR-77</code>"
@@ -2761,7 +2761,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2862,6 +2862,30 @@
             {
               "type": "p",
               "html": "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-108",
+      "label": "CR-108",
+      "sections": [
+        {
+          "id": "issue-cr-108-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "review-skill の依頼文に、principle_evidence の location の形（1 行の番号）を保存の検査と同じ言葉で書く"
             }
           ]
         }
