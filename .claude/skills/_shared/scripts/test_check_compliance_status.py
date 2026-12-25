@@ -402,7 +402,7 @@ class CheckComplianceStatusTest(unittest.TestCase):
 
     def test_c31_dated_records_and_untracked_files_are_skipped(self):
         line = self.FIXED_COUNT_LINES[0] + "\n"
-        for path in ("issue/anthropic-01.md", "docs/pages/changelog.json",
+        for path in ("issue/anthropic-91.md", "docs/pages/changelog.json",
                      ".claude/review-history/r.md", "docs/a.html",
                      "x/CHANGELOG.md", "x/references/changelog.md", "x/references/history.md"):
             self.tracked(path, line)

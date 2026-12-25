@@ -26,7 +26,7 @@ TRACKER = SCRIPT.parents[2] / "issue-lifecycle-tracking" / "scripts" / "issue_tr
 CONFIG = ".claude/issue-tracker.json"
 LEDGER = ".claude/skills/_shared/compliance-status.json"
 ROADMAP = "docs/pages/roadmap.json"
-TICKET = "issue/anthropic-02.md"
+TICKET = "issue/anthropic-90.md"
 DOCS_TODO = "まだ無い（置き場を確かめ中）"
 OLD_TAB = {"id": "issue-cr-4", "label": "CR-4", "sections": [{"id": "issue-cr-4-s", "heading": "この課題の要約", "blocks": [
     {"type": "p", "html": "前からあるタブ"}]}]}
@@ -65,7 +65,7 @@ def ledger():
 
 def roadmap():
     rows = [row(1, "CR-2", "1"), row(2, "CR-3", "1"), row(3, "CR-4", "1"),
-            row(4, "issue/anthropic-02", "2"), row(5, "CR-5", "2")]
+            row(4, "issue/anthropic-90", "2"), row(5, "CR-5", "2")]
     return {"id": "roadmap", "sections": [
         {"id": "s3", "heading": "工程", "blocks": [{"type": "table", "columns": ["工程", "目的"], "rows": [["1", "x"]]}]},
         {"id": "s4", "heading": "順位表", "blocks": [{"type": "table", "columns": [
@@ -94,7 +94,7 @@ class Base(unittest.TestCase):
         for rel, body in ((LEDGER, dump(ledger())), (ROADMAP, dump(roadmap(), crlf=True)),
                           (TICKET, "# 票\r\n\r\n優先度 P1\r\n長期計画: `docs/pages/roadmap.json`（通し順位 4）\r\n本文\r\n"
                            .encode("utf-8")),
-                          ("issue/anthropic-01.md", "# 終えた票\n長期計画: `docs/pages/roadmap.json`（完了。順位なし）\n"
+                          ("issue/anthropic-91.md", "# 終えた票\n長期計画: `docs/pages/roadmap.json`（完了。順位なし）\n"
                            .encode("utf-8")), ("other.txt", b"x\n"), (CONFIG, dump(
                               {"sources": [{"type": "json_findings", "path": LEDGER, "array": "findings", "id": "id",
                                             "title": "finding", "status": "status", "closed_values": ["done"]}]}))):
@@ -180,7 +180,7 @@ class Base(unittest.TestCase):
         """台帳の順位と票の順位。"""
         r = {c["id"]: c["plan_rank"] for c in self.data(LEDGER)["findings"]}
         t = self.path(TICKET).read_text(encoding="utf-8")
-        r["issue/anthropic-02"] = int(t.split("（通し順位 ")[1].split("）")[0])
+        r["issue/anthropic-90"] = int(t.split("（通し順位 ")[1].split("）")[0])
         return r
 
     def assert_order(self, *names):
@@ -196,7 +196,7 @@ class Base(unittest.TestCase):
 class AddTests(Base):
     def test_F01_default_rank_is_right_after_the_leading_user_requests(self):
         self.assertEqual(self.add(), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "issue/anthropic-02", "CR-5")
+        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "issue/anthropic-90", "CR-5")
 
     def test_F01b_default_rank_is_first_when_the_top_is_not_a_user_request(self):
         d = ledger()
@@ -206,10 +206,10 @@ class AddTests(Base):
         self.assertEqual(self.order()[0], "CR-10")
 
     def test_F01c_a_ticket_at_the_top_ends_the_run(self):
-        self.assertEqual(self.run_main("move", "anthropic-02", "--rank", "1"), 0, self.err)
+        self.assertEqual(self.run_main("move", "anthropic-90", "--rank", "1"), 0, self.err)
         git(self.root, "commit", "-q", "-am", "t")
         self.assertEqual(self.add(), 0, self.err)
-        self.assertEqual(self.order()[:2], ["CR-10", "issue/anthropic-02"])
+        self.assertEqual(self.order()[:2], ["CR-10", "issue/anthropic-90"])
 
     def test_F01d_default_rank_is_last_when_everything_is_a_user_request(self):
         d, m = ledger(), roadmap()
@@ -227,7 +227,7 @@ class AddTests(Base):
     def test_F02_insertion_shifts_every_copy_and_keeps_the_rest(self):
         before = self.files()
         self.assertEqual(self.add(None, "--rank", "2"), 0, self.err)
-        self.assert_order("CR-2", "CR-10", "CR-3", "CR-4", "issue/anthropic-02", "CR-5")
+        self.assert_order("CR-2", "CR-10", "CR-3", "CR-4", "issue/anthropic-90", "CR-5")
         want = ledger()  # 順位と追加分のほかは、どのファイルも 1 字も変わらない
         for f in want["findings"]:
             f["plan_rank"] = {"CR-2": 1, "CR-3": 3, "CR-4": 4, "CR-5": 6}.get(f["id"])
@@ -415,7 +415,7 @@ class MoveTests(Base):
     def test_F13_move_raises_to_the_default_rank(self):
         before = {r[1]: r for r in self.rows()}
         self.assertEqual(self.run_main("move", "CR-5"), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "CR-5", "CR-4", "issue/anthropic-02")
+        self.assert_order("CR-2", "CR-3", "CR-5", "CR-4", "issue/anthropic-90")
         for r in self.rows():
             old = before[r[1]]
             self.assertEqual(r[1:4] + r[5:], old[1:4] + old[5:])
@@ -430,20 +430,20 @@ class MoveTests(Base):
 
     def test_F13c_move_with_rank_can_lower(self):
         self.assertEqual(self.run_main("move", "CR-2", "--rank", "5"), 0, self.err)
-        self.assert_order("CR-3", "CR-4", "issue/anthropic-02", "CR-5", "CR-2")
+        self.assert_order("CR-3", "CR-4", "issue/anthropic-90", "CR-5", "CR-2")
         self.assertEqual(self.rows()[4][4], "2")
 
     def test_F13d_move_accepts_a_ticket(self):
-        self.assertEqual(self.run_main("move", "anthropic-02"), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "issue/anthropic-02", "CR-4", "CR-5")
+        self.assertEqual(self.run_main("move", "anthropic-90"), 0, self.err)
+        self.assert_order("CR-2", "CR-3", "issue/anthropic-90", "CR-4", "CR-5")
 
     def test_F14b_move_to_the_top_copies_the_stage_of_the_next_row(self):
         self.assertEqual(self.run_main("move", "CR-5", "--rank", "1"), 0, self.err)
-        self.assert_order("CR-5", "CR-2", "CR-3", "CR-4", "issue/anthropic-02")
+        self.assert_order("CR-5", "CR-2", "CR-3", "CR-4", "issue/anthropic-90")
         self.assertEqual([r[4] for r in self.rows()], ["1", "1", "1", "1", "2"])
 
     def test_F13e_move_refuses_unknown_or_unranked_issues_and_bad_ranks(self):
-        for target in ("CR-9", "CR-77", "anthropic-01", "anthropic-99", "x"):
+        for target in ("CR-9", "CR-77", "anthropic-91", "anthropic-99", "x"):
             self.assert_refused(2, lambda: self.run_main("move", target), target)
         for rank in ("0", "6"):
             self.assert_refused(2, lambda: self.run_main("move", "CR-2", "--rank", rank), rank)
@@ -544,7 +544,7 @@ class SafetyTests(Base):
         git(self.root, "checkout", "-q", "HEAD~2", "--", ".")
         git(self.root, "commit", "-q", "-am", "t")
         # 順位を持つ票が表に無い
-        self.put("issue/anthropic-01.md", "長期計画: `docs/pages/roadmap.json`（通し順位 6）\n".encode("utf-8"))
+        self.put("issue/anthropic-91.md", "長期計画: `docs/pages/roadmap.json`（通し順位 6）\n".encode("utf-8"))
         self.assert_refused(3, self.add, "票だけにある")
 
     def test_F09_a_file_changed_after_reading_is_not_overwritten(self):
@@ -590,7 +590,7 @@ class SafetyTests(Base):
         self.assert_refused(5, self.add)
         left[:] = [1] * 9  # 10 回目で書ける
         self.assertEqual(self.add(), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "issue/anthropic-02", "CR-5")
+        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "issue/anthropic-90", "CR-5")
 
     def test_F10c_a_failed_rollback_names_the_files(self):
         real, done = self.mod._replace, []
@@ -775,7 +775,7 @@ def good_plan():
     rows = d["sections"][1]["blocks"][0]["rows"]
     rows[1][7] = LINK
     d["extra_tabs"] = []
-    for i, name, state in ((2, "CR-4", "進行中"), (3, "anthropic-02", "進行中"), (4, "CR-5", "保留")):
+    for i, name, state in ((2, "CR-4", "進行中"), (3, "anthropic-90", "進行中"), (4, "CR-5", "保留")):
         rows[i][6], rows[i][7] = state, LINK
         d["extra_tabs"].append(tab(name, LINK, state, rows[i][2]))
     return d
@@ -790,7 +790,7 @@ def guide():
     """good_plan の 4 つのリンクの先に、課題ごとの欄を置く。"""
     return {"id": "guide", "sections": [{"id": "keep", "heading": "h", "blocks": [
         {"type": "p", "html": "本文"}, progress("CR-3", "未着手"), progress("CR-4", "進行中"),
-        progress("anthropic-02", "進行中"), progress("CR-5", "保留")]}]}
+        progress("anthropic-90", "進行中"), progress("CR-5", "保留")]}]}
 
 
 class CheckTests(Base):
@@ -968,7 +968,7 @@ class CheckTests(Base):
             "tab-of-not-started": lambda d, r, t: t.append(tab("CR-3", LINK, "未着手", r[1][2])),
             "tab-of-unknown-issue": lambda d, r, t: t.append(tab("CR-9", LINK, "進行中", "x")),
             "same-label-twice": lambda d, r, t: t.append(copy.deepcopy(t[0]))},
-            names={"active-without-tab": "CR-4", "ticket-without-tab": "anthropic-02", "held-without-tab": "CR-5",
+            names={"active-without-tab": "CR-4", "ticket-without-tab": "anthropic-90", "held-without-tab": "CR-5",
                    "tab-of-not-started": "CR-3", "tab-of-unknown-issue": "CR-9", "same-label-twice": "CR-4"})
 
     def test_K09_tab_shape_is_p4(self):

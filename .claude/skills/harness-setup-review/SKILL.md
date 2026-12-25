@@ -6,7 +6,7 @@ argument-hint: "[対象プロジェクトの絶対パス]（省略時は進行�
 metadata:
   provenance: official-derived
   version: "1.2.1"
-  changelog: "1.2.1 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.2.0 不合格の後の進め方を loop_policy を指す共通の 1 行にし、3 回 FAIL で中断する文をなくした（fail_count は記録と表示だけ。CR-81 の段 3）。1.1.0 使用例・エラー対処・出力形式を追加し、山括弧表記を除去"
+  changelog: "1.2.1 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（課題 anthropic-05）。1.2.0 不合格の後の進め方を loop_policy を指す共通の 1 行にし、3 回 FAIL で中断する文をなくした（fail_count は記録と表示だけ。CR-81 の段 3）。1.1.0 使用例・エラー対処・出力形式を追加し、山括弧表記を除去"
 ---
 
 # harness-setup-review — setup 後の抜け・混入レビュー
