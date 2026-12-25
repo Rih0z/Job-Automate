@@ -135,7 +135,7 @@ class ConcisionTest(unittest.TestCase):
     def ids(self, text, mode="tech"):
         rc, out, err = self.run_cli(self.write(text), "--mode", mode)
         self.assertIn(rc, (0, 1), err)
-        return set(re.findall(r": ((?:CN|LN|CM|PN|SP|NV)-\d\d) ", out))
+        return set(re.findall(r": ((?:CN|LN|CM|PN|SP|NV|EN)-\d\d) ", out))
 
     # ---------- 型の例文 ----------
     def test_each_pattern_hits_its_example(self):
@@ -457,6 +457,57 @@ class ConcisionTest(unittest.TestCase):
         self.assertNotIn("CM-02", self.ids("あ、い、う。か、き、く。\n"))  # 2 文の段落は平均を見ない
         self.assertNotIn("CM-02", self.ids("あ、い、う。か、き。さ、し。\n", mode="prose"))  # 技術文書だけ
 
+    DENSE = ("あ、い、う。", "か、き。", "さ、し。")
+    PAST = ("確かめました。", "解析しました。", "使いました。")
+
+    def test_tech_paragraph_spans_lines(self):
+        """技術文書は一文ごとに改行するので、続いた行を 1 つの段落として CM-02 と EN-01 を見る。"""
+        for rid, sents in (("CM-02", self.DENSE), ("EN-01", self.PAST)):
+            for name, text in (("一文一改行", "\n".join(sents)), ("箇条書きの 1 項目の続きの行", "- " + "\n  ".join(sents))):
+                with self.subTest(rid=rid, case=name):
+                    self.assertIn(rid, self.ids(text + "\n"))
+
+    def test_tech_paragraph_breaks(self):
+        """どちらの型も、1 行なら出る文を使い、区切りの 1 つずつで出なくなることを見る。"""
+        breaks = (("空行", "\n\n"), ("箇条書き", "\n- "), ("番号", "\n1. "), ("丸括弧の番号", "\n（1）"), ("丸数字", "\n① "),
+                  ("中黒の箇条書き", "\n・"), ("記号の箇条書き", "\n● "), ("全角の番号", "\n１．"), ("脚注の定義", "\n[^a]: "), ("見出し", "\n# 見出し\n"), ("表", "\n| 表 |\n"),
+                  ("引用", "\n> 引用\n"), ("コード", "\n```\nx\n```\n"), ("日本語の無い行", "\nEnglish only.\n"))
+        for rid, sents in (("CM-02", self.DENSE), ("EN-01", self.PAST)):
+            self.assertIn(rid, self.ids("".join(sents) + "\n"))
+            for name, sep in breaks:
+                with self.subTest(rid=rid, case=name):
+                    self.assertNotIn(rid, self.ids(sep.join(sents) + "\n"))
+
+    def test_tech_paragraph_ignores_marks_after_period(self):
+        """句点の後の脚注の印と太字の閉じは、文に数えず、段落も切らない。"""
+        for name, text in (("脚注", "確かめました。[^1]\n解析しました。\n使いました。\n"),
+                           ("太字", "確かめました。\n**解析しました。**\n使いました。\n")):
+            with self.subTest(case=name):
+                self.assertIn("EN-01", self.ids(text))
+        self.assertNotIn("CM-02", self.ids("設定を開き、値を見て、直す。[^1]\n次に、表を開き、保存する。\n"))  # 2 文なので平均を見ない
+
+    def test_tech_paragraph_does_not_join_other_lines(self):
+        """文の途中の改行・frontmatter・引用だけの行をはさむ所は、つながない。"""
+        for name, text in (("文の途中の改行", "この手順では、設定の画面を開き、値を\n確かめたうえで、担当の人に、結果を\n知らせてから、作業を終える。\n"),
+                           ("frontmatter", "---\ntitle: あ、い、う\ndescription: か、き、く\nsummary: さ、し\n---\n"),
+                           ("発言だけの行", "確かめました。\n「はい、使えます。」\n解析しました。\n使いました。\n")):
+            with self.subTest(case=name):
+                self.assertEqual(self.ids(text) & {"CM-02", "EN-01"}, set())
+
+    def test_prose_and_find_default_keep_one_line_per_paragraph(self):
+        """散文は 1 行を 1 段落と数える。find を直接呼ぶ側（欄を 1 行ずつ渡す）も同じ。"""
+        text = "\n".join(self.PAST) + "\n"
+        self.assertNotIn("EN-01", self.ids(text, mode="prose"))
+        mod = self.module()
+        found = mod.find(text + "\n" + "\n".join(self.DENSE), mod.load_rules(RULES), "tech")
+        self.assertEqual([f for f in found if f[1] in ("EN-01", "CM-02")], [])
+
+    def test_tech_paragraph_reports_position(self):
+        rc, out, _err = self.run_cli(self.write("前の段落です。\n\n" + "\n".join(self.DENSE) + "\n\n" + "\n".join(self.PAST) + "\n"),
+                                     "--mode", "tech")
+        self.assertEqual(rc, 1)
+        self.assertEqual(re.findall(r":(\d+): (CM-02|EN-01) ", out), [("3", "CM-02"), ("9", "EN-01")])  # 平均は段落の最初の行、文末は 3 文目の行
+
     def test_comma_rule_skips_tables_headings_and_code(self):
         sent = "あ、い、う、え、おかき。"
         for text in ("| " + sent + " |\n", "# " + sent + "\n", "```\n" + sent + "\n```\n", "> " + sent + "\n"):
@@ -596,10 +647,11 @@ class ConcisionTest(unittest.TestCase):
         mod = self.module()
         rules = mod.load_rules(RULES)
         er = rules["ending_rule"]
-        for text in er["hits"]:
-            self.assertEqual([f[1] for f in mod.find(text, rules, "tech") if f[1] == "EN-01"], ["EN-01"], text)
-        for text in er["misses"]:
-            self.assertEqual([f for f in mod.find(text, rules, "tech") if f[1] == "EN-01"], [], text)
+        for join in (False, True):  # 例は、1 行 1 段落の時も、続く行をつなぐ時（--mode tech）も同じ結果になる物だけを置く
+            for text in er["hits"]:
+                self.assertEqual([f[1] for f in mod.find(text, rules, "tech", join_lines=join) if f[1] == "EN-01"], ["EN-01"], text)
+            for text in er["misses"]:
+                self.assertEqual([f for f in mod.find(text, rules, "tech", join_lines=join) if f[1] == "EN-01"], [], text)
         five = "確かめました。解析させました。使わせました。作らせました。行いました。"
         self.assertEqual(len([f for f in mod.find(five, rules, "tech") if f[1] == "EN-01"]), 1)
 

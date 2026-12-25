@@ -4,10 +4,11 @@
 使い方:
   python .claude/skills/stop-ai-slop-jp/scripts/check_concision.py <file> [<file> ...] --mode tech|prose
 
-型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01・段落の中の同じ文末の連続 EN-01・文書全体の表記ゆれ NV-01 と、技術文書だけの文の長さ LN-01、1 文の読点の数 CM-01）。
+型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01・段落の中の同じ文末の連続 EN-01・文書全体の表記ゆれ NV-01 と、1 文の読点の数 CM-01、技術文書だけの文の長さ LN-01・読点の密度 CM-02）。
 出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
   <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
   最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。
+段落で見る型（CM-02 の平均・EN-01）は、tech では文の終わりで終わる行に次の行をつないで（一文一改行）1 段落とし、prose では 1 行を 1 段落とする。
 見ない所: 囲いのコード（``` か ~~~ から同じ印まで。閉じなければ file の終わりまで）・行頭が > の引用・インラインコード。
 表の行（|）と見出し（#）と、仮名も漢字も含まない行は文の長さを見ない。照合の前に書式の制御文字（Unicode の Cf）を除く。
 終了コード: 0 = 指摘なし / 1 = 指摘あり / 2 = 引数・file・設定の誤り・想定外の例外（stderr に 1 行）。
@@ -36,6 +37,10 @@ DEFAULT_IGNORABLE = (
     (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
 )
 BULLET = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+")
+# 項目の始まり（箇条書き・番号・丸括弧の番号・丸数字・脚注の定義）。ここから新しい段落とみなす
+ITEM_START = re.compile(r"^\s*(?:[-*+]\s|[・•●○◎◆◇■□▪▶※]|[0-9]+[.)]\s|[0-9０-９]+[．）]|[(（][0-9０-９]+[)）]|[①-⑳]|\[\^[^\]]+\]:)")
+# 文の終わりで終わる行（後ろの脚注の印・太字の閉じ・閉じ括弧は許す）
+SENTENCE_END = re.compile(r"[。！？!?](?:\[\^[^\]]+\]|[*_」』）)\]”\"]|\s)*$")
 PATTERN_KEYS = ("id", "regex", "fix", "basis", "modes", "hits", "misses")
 LENGTH_KEYS = ("id", "max_chars", "fix", "modes", "basis")
 REPEAT_KEYS = ("id", "max_sentences", "groups", "fix", "modes", "basis", "hits", "misses")
@@ -223,8 +228,32 @@ def sentences(text: str):
     return out
 
 
-def find(text: str, rules: dict, mode: str):
-    """指摘の一覧 [(行番号, id, 断片, 直し方, 根拠)]。text は照合の前に整える（normalize）。"""
+def paragraph_starts(text: str, join_lines: bool) -> dict:
+    """{行番号: その行の段落の最初の行番号}（長さを見る行だけ）。join_lines が偽なら 1 行を 1 段落とする。
+
+    真なら、文の終わりで終わる行に次の行をつなぐ（一文一改行）。長さを見ない行（空行・見出し・表・日本語の無い行）・飛ばした行（コード・引用）・項目の始まりで切る。
+    文の途中で改行した行と frontmatter の行は、文の終わりで終わらないので、つながない。
+    """
+    raw = text.split("\n")
+    out = {}
+    for no, _p, s in lines_to_check(text):
+        if s is not None:
+            joins = join_lines and no - 1 in out and SENTENCE_END.search(raw[no - 2]) and not ITEM_START.match(raw[no - 1])
+            out[no] = out[no - 1] if joins else no
+    return out
+
+
+def paragraph_sentences(text: str, join_lines: bool):
+    """(行番号, 段落の最初の行番号, 文) を返す。join_lines が真なら、日本語の無い断片（句点の後の脚注の印など）を文に数えない。"""
+    para = paragraph_starts(text, join_lines)
+    return [(no, para[no], sent) for no, sent in sentences(text) if not join_lines or JA.search(sent)]
+
+
+def find(text: str, rules: dict, mode: str, join_lines: bool = False):
+    """指摘の一覧 [(行番号, id, 断片, 直し方, 根拠)]。text は照合の前に整える（normalize）。
+
+    join_lines は、段落で見る型（CM-02 の平均・EN-01）で、続いた行を 1 つの段落とみなすか。既定は 1 行 1 段落（欄を 1 行ずつ渡す側が使う）。
+    """
     text = normalize(text)
     found = []
     for no, s, _l in lines_to_check(text):
@@ -247,13 +276,13 @@ def find(text: str, rules: dict, mode: str):
                 found.append((no, cr["id"], "「%s…」(読点 %d 個)" % (_clean(sent, 20), n), cr["fix"], cr["basis"]))
     dr = rules.get("density_rule")
     if dr and mode in dr["modes"]:
-        by_line = {}
-        for no, sent in sentences(text):
-            by_line.setdefault(no, []).append(sent)
+        by_para = {}
+        for no, start, sent in paragraph_sentences(text, join_lines):
+            by_para.setdefault(start, []).append(sent)
             n = sent.count("、")
             if n > dr["max_sentence_commas"] and not (cr and mode in cr["modes"] and n > cr["max_commas"]):
                 found.append((no, dr["id"], "「%s…」(読点 %d 個)" % (_clean(sent, 20), n), dr["fix"], dr["basis"]))
-        for no, sents in by_line.items():
+        for no, sents in by_para.items():
             if len(sents) >= dr["min_sentences"]:
                 avg = sum(x.count("、") for x in sents) / len(sents)
                 if avg > dr["max_avg"]:
@@ -270,17 +299,17 @@ def find(text: str, rules: dict, mode: str):
     if er and mode in er["modes"]:
         for g in er["groups"]:
             run, prev = 0, None
-            for no, sent in sentences(QUOTED.sub("「」", text)):
+            for no, start, sent in paragraph_sentences(QUOTED.sub("「」", text), join_lines):
                 tail = re.sub(r"(?:[（(][^（）()]*[）)]\s*)+$", "", sent.strip())
                 tail = re.sub(r"[」』）)\]…―\s]+$", "", tail)
                 if g["_re"].search(tail):
-                    run = run + 1 if prev == no else 1
+                    run = run + 1 if prev == start else 1
                     if run == g["max_run"] + 1:
                         frag = "「%s…」(%sが %d 文続く)" % (_clean(sent, 20), g["name"], run)
                         found.append((no, er["id"], frag, er["fix"], er["basis"]))
                 else:
                     run = 0
-                prev = no
+                prev = start
     nr = rules.get("notation_rule")
     if nr and mode in nr["modes"]:
         for no, frag in notation_variants(text):
@@ -337,7 +366,7 @@ def main(argv=None) -> int:
         total = 0
         for f, text in texts:
             name = _clean(display_path(f))
-            for no, rid, frag, fix, basis in find(text, rules, args.mode):
+            for no, rid, frag, fix, basis in find(text, rules, args.mode, join_lines=args.mode == "tech"):
                 print("%s:%d: %s %s → %s（根拠 %s）" % (name, no, rid, frag, fix, "・".join(basis)))
                 total += 1
         print("指摘 %d 件" % total)
