@@ -107,7 +107,7 @@
     "registry": ".claude/skills/_shared/best-practices/index.json",
     "registry_note": "registry は、共通の登録簿がある repo だけで使う。無い repo では読まず、path のカタログだけで採点する（採点は登録簿を使わない）。",
     "purpose": "採点とレビューが、読みやすい日本語の指摘に、同じ出典つきの項目（原文の引用つき。項目と出典の一覧は path のカタログの practices と sources）を使うための対応表。点数と合否の規則（pass_rule・confirm_rule）は変えない。",
-    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。やさしい日本語の項目（plain）は plain_profile に従う。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
+    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。other_uses は、軸と blocker の外で使う項目の一覧。その指摘は、軸の問いにも blocker の check にも当たらなければ軽微な指摘にし、点数と合否を変えない。unmapped は、軸にも blocker にも other_uses にも入れていない項目と理由。やさしい日本語の項目（plain）は plain_profile に従う。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
     "by_criterion": {
       "stance": [
         "japanese-writing.avoid-stock-phrases",
@@ -169,7 +169,33 @@
         "japanese-writing.fullwidth-japanese-halfwidth-alnum",
         "japanese-writing.unit-notation-consistent",
         "japanese-writing.arabic-numerals-horizontal",
-        "japanese-writing.punctuation-unify"
+        "japanese-writing.punctuation-unify",
+        "japanese-writing.okurigana-honsoku",
+        "japanese-writing.katakana-compound",
+        "japanese-writing.fullwidth-symbols",
+        "japanese-writing.no-space-between-width",
+        "japanese-writing.ka-sho-ka-getsu",
+        "japanese-writing.nakaguro-usage",
+        "japanese-writing.indent-and-repeat-mark",
+        "japanese-writing.brackets-usage",
+        "japanese-writing.script-mixed-kanji-kana"
+      ],
+      "sentence": [
+        "japanese-writing.long-modifier-first"
+      ],
+      "wording": [
+        "japanese-writing.kara-yori",
+        "japanese-writing.replace-classical-forms",
+        "japanese-writing.beki-usage",
+        "japanese-writing.no-discriminatory-expression",
+        "japanese-writing.replace-hard-kango",
+        "japanese-writing.verb-choice-kango-or-kun"
+      ],
+      "structure": [
+        "japanese-writing.title-states-subject-and-nature",
+        "japanese-writing.headings-carry-the-argument",
+        "japanese-writing.structure-by-document-nature",
+        "japanese-writing.figures-need-titles"
       ],
       "plain_japanese_only_for_non_native_readers": {
         "japanese-writing.information-triage": ["japanese-writing.narrow-the-message", "japanese-writing.reader-viewpoint-structure"],
@@ -186,10 +212,14 @@
         "japanese-writing.furigana-and-kanji-amount": ["japanese-writing.script-mixed-kanji-kana"]
       }
     },
+    "unmapped": {
+      "japanese-writing.vary-repeated-endings": "同じ文末の連続の候補（criteria/concision.json の ending_rule）と、SKILL.md の規則 23 の根拠として引いている。採点の軸への対応は、リズムの扱いを決める時に決める（CR-197）。",
+      "japanese-writing.do-not-chain-sentences": "読点の密度と同じ文末の連続の候補（criteria/concision.json の density_rule・ending_rule）と、SKILL.md の規則 23 の根拠として引いている。採点の軸への対応は、リズムの扱いを決める時に決める（CR-197）。"
+    },
     "plain_profile": {
       "items": "other_uses.plain_japanese_only_for_non_native_readers のキーの項目（やさしい日本語）。値は、対になる一般の項目。",
       "applies_when": "日本語が母語でない人を読み手に含む文書か、できるだけ平易に読ませたい文書。依頼文か文書の中身から決める。分からない時は当てず、当てなかったことを合否の行に添える。",
-      "when_applied": "同じ箇所に、対の一般の項目と 2 件の指摘を出さない。plain の項目の id で 1 件にし、直し方も plain の項目に合わせる。plain の項目に無い内容は、一般の項目で指摘してよい。ふりがなは、ルビなど丸括弧を使わない形で付けさせる（丸括弧は blocker の parenthetical_note に当たる）。その形を使えない文書では、furigana-and-kanji-amount は漢字の量だけを見る。",
+      "when_applied": "同じ箇所に、対の一般の項目と 2 件の指摘を出さない。plain の項目の id で 1 件にし、直し方も plain の項目に合わせる。plain の項目に無い内容は、一般の項目で指摘してよい。ふりがなは、ルビなど丸括弧を使わない形で付けさせる（丸括弧は blocker の parenthetical_note に当たる）。その形を使えない文書では、japanese-writing.furigana-and-kanji-amount は漢字の量だけを見る。",
       "when_not_applied": {
         "rule": "plain の項目を指摘の根拠にしない。",
         "reason": "カタログの adaptation が、plain の項目の適用先を限っている。",

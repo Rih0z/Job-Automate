@@ -1237,7 +1237,8 @@
       ],
       "ext": {
         "category": "punctuation"
-      }
+      },
+      "adaptation": "字下げは、段落を字下げで示す文書だけに当てる。空行で段落を分ける Markdown と Web の文書には当てない。繰り返し符号の決まりは、どの文書にも当てる。"
     },
     {
       "id": "japanese-writing.abbreviations-define-first",

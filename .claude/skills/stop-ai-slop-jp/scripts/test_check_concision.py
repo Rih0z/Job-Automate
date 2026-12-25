@@ -556,6 +556,18 @@ class ConcisionTest(unittest.TestCase):
         self.assertEqual(set(ec["by_criterion"]) - criteria, set())
         self.assertEqual(set(ec["by_blocker"]) - blockers, set())
 
+    def test_every_catalog_item_is_mapped_or_has_a_reason(self):
+        scoring = json.loads((SKILL / "criteria" / "scoring.json").read_text(encoding="utf-8"))
+        cat = json.loads((SKILL / "criteria" / "japanese-writing.json").read_text(encoding="utf-8"))
+        ec = scoring["evidence_catalog"]
+        mapped = {i for g in ("by_criterion", "by_blocker", "other_uses") for v in ec[g].values() for i in v}
+        unmapped = ec["unmapped"]
+        rules = (SKILL / "criteria" / "concision.json").read_text(encoding="utf-8")
+        self.assertEqual([i for i in unmapped if '"%s"' % i not in rules], [])  # 理由に書いた機械の検査が今も引いているか
+        self.assertTrue(all(isinstance(r, str) and r.strip() for r in unmapped.values()))
+        self.assertEqual(mapped & set(unmapped), set())
+        self.assertEqual({p["id"] for p in cat["practices"]}, mapped | set(unmapped))
+
     def test_catalog_has_sources_and_verbatim_evidence(self):
         cat = json.loads((SKILL / "criteria" / "japanese-writing.json").read_text(encoding="utf-8"))
         sids = {s["id"] for s in cat["sources"]}
