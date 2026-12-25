@@ -5,10 +5,12 @@
 # 規則の本体: CLAUDE.md の local-targets の段落（KH-0013）。設計: .tmp/plans/2026-11-29-local-audit-targets-v4.md。
 # `python .claude/hooks/local_targets.py ensure`（SessionStart の hook が実行する）が、core.hooksPath が未設定の時に
 # この file を common dir の hooks/pre-push へ写す（改行は LF にそろえる）。core.hooksPath を使う repo では、その置き場の
-# pre-push から `local_targets.py githook pre-push "$@"` を呼ぶ（stdin をそのまま渡す）。
+# pre-push から `local_targets.py githook pre-push "$@"` か、この file（git-pre-push-local-targets.sh "$@"）を呼ぶ
+# （どちらも stdin をそのまま渡す）。
 # 動作: main の作業ツリー（common dir の親）の .claude/hooks/local_targets.py に stdin と引数を渡し、送る commit・ref の名前・
 #   tag の本文に .claude/local-targets.json の対象名があれば push を止める。評価できない時も止める（fail-closed）。
-# python は command -v で探すだけで、起動して確かめない（WindowsApps のスタブは除外する）。
+# python は command -v で探すだけで、起動して確かめない（WindowsApps のスタブは除外する）。-S（site を読まない）で起動する:
+#   負荷の高い時の起動を短くするため。呼ぶ script は標準ライブラリと同じ置き場の部品だけを使う。
 # 試験の継ぎ目: LOCAL_TARGETS_PYTHON（使う python）。
 # 意図的な回避（--no-verify など）は KH-0013 で禁じる。Claude Code の Bash から届く回避の形は補助の gate が受け持つ。
 
@@ -48,4 +50,4 @@ else
   [[ -n "$PY" ]] || fail "python が無い"
 fi
 export PYTHONUTF8=1
-exec "$PY" "$SCRIPT" githook pre-push "$@"
+exec "$PY" -S "$SCRIPT" githook pre-push "$@"

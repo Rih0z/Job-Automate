@@ -11,7 +11,8 @@
 # 送る道具（parallel-push-queue の push_own_commits.py。CR-173）の名前を含むコマンドも push として見る（中の push は文字列に出ないため）。
 # 既知の限界: settings.json の timeout（60 秒）を超えると Claude Code は hook の失敗として通すので、ここで 45 秒で止める。
 #   変数で組み立てた文字列・script・別名の push は見ない（git の hook が受け持つ）。
-# python は command -v で探すだけで、起動して確かめない（WindowsApps のスタブは除外する）。
+# python は command -v で探すだけで、起動して確かめない（WindowsApps のスタブは除外する）。-S（site を読まない）で起動する:
+#   負荷の高い時の起動を短くするため。呼ぶ script は標準ライブラリと同じ置き場の部品だけを使う。
 # 試験用の継ぎ目: LOCAL_TARGETS_SCRIPT（呼ぶ python script）・LOCAL_TARGETS_GATE_TIMEOUT_SEC（既定 45）。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
@@ -49,10 +50,10 @@ fi
 export PYTHONUTF8=1
 
 if command -v timeout >/dev/null 2>&1; then
-  OUT="$(printf '%s' "$INPUT" | timeout "$TIMEOUT" "$PYTHON" "$SCRIPT" hook pre-git --root "$ROOT" 2>/dev/null)"
+  OUT="$(printf '%s' "$INPUT" | timeout "$TIMEOUT" "$PYTHON" -S "$SCRIPT" hook pre-git --root "$ROOT" 2>/dev/null)"
   RC=$?
 else
-  OUT="$(printf '%s' "$INPUT" | "$PYTHON" "$SCRIPT" hook pre-git --root "$ROOT" 2>/dev/null)"
+  OUT="$(printf '%s' "$INPUT" | "$PYTHON" -S "$SCRIPT" hook pre-git --root "$ROOT" 2>/dev/null)"
   RC=$?
 fi
 [[ $RC -eq 124 ]] && deny "時間切れ（${TIMEOUT} 秒）"

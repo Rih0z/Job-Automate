@@ -158,8 +158,10 @@ def raw_terms(obj):
 
 
 def mask(text, terms):
+    """語を伏せる。残すのは先頭の 2 文字まで（3・4 文字の語は 1 文字、1・2 文字の語は 0 文字）。"""
     for term in sorted(terms, key=len, reverse=True):
-        text = re.sub(re.escape(term), lambda m: m.group(0)[:2] + "***", text, flags=re.IGNORECASE)
+        keep = min(2, (len(term) - 1) // 2)
+        text = re.sub(re.escape(term), lambda m: m.group(0)[:keep] + "***", text, flags=re.IGNORECASE)
     return text
 
 
@@ -701,11 +703,20 @@ def _lf(text):
     return text.replace("\r\n", "\n") if isinstance(text, str) else text
 
 
+_SH_COMMENT = re.compile(r"(?m)(?:^|(?<=[\s;&|()]))#.*$")     # sh でコメントが始まりうる位置の # から行末まで
+
+
+def _calls_check(text):
+    """hook の本文（コメントを除く）に、この検査の呼び出しがあるか。字を見るだけで、実行されるかは見分けない。"""
+    code = _SH_COMMENT.sub("", text)
+    return "git-pre-push-local-targets.sh" in code or (
+        "local_targets.py" in code and re.search(r"githook\s+pre-push", code) is not None)
+
+
 def hook_install_decision(hooks_path_set, existing_text, entry_text):
     existing_text = _lf(existing_text)
     if hooks_path_set:
-        ok = existing_text and ("local_targets.py" in existing_text or "git-pre-push-local-targets.sh" in existing_text)
-        return "chained" if ok else "not-chained"
+        return "chained" if existing_text and _calls_check(existing_text) else "not-chained"
     if existing_text is None:
         return "install"
     if MARK in existing_text:
@@ -795,27 +806,52 @@ def masked_errors(errs, raw):
     return [mask(e, terms) for e in errs]
 
 
+def _runnable(path):
+    """git がこの hook を動かせるか。POSIX の git は実行の権限の無い hook を無視する（Windows の git は権限を見ない）。"""
+    return os.name == "nt" or os.access(str(path), os.X_OK)
+
+
+def _read_hook(path):
+    return path.read_bytes().decode("utf-8", errors="replace") if path.exists() else None
+
+
+def _hook_places(mroot, default):
+    """(main に core.hooksPath があるか, git が使う pre-push の置き場の一覧)。git に聞けない時は GitError。
+    相対の core.hooksPath と作業ツリーごとの設定は、作業ツリーによって置き場が違うので、1 つずつ git に聞く。"""
+    out, rc = run_git(mroot, ["config", "--get-regexp", r"^(core\.hookspath|extensions\.worktreeconfig)$"], check=False)
+    if rc == 1:
+        return False, [default]
+    if rc != 0:
+        raise GitError(f"git config が失敗（exit {rc}）")
+    places = {}
+    for ln in run_git(mroot, ["worktree", "list", "--porcelain"])[0].splitlines():
+        if ln.startswith("worktree ") and os.path.isdir(ln[len("worktree "):]):
+            place, _ = run_git(ln[len("worktree "):], ["rev-parse", "--path-format=absolute", "--git-path", "hooks/pre-push"])
+            places.setdefault(norm_key(place.strip()), Path(place.strip()))
+    return "core.hookspath" in out.lower(), list(places.values())
+
+
 def hooks_state(mroot):
     """(状態, 理由, 書く先, 入口の本文)。状態は install / keep / conflict / chained / not-chained / no-entry。"""
     entry = Path(mroot) / ENTRY_REL
     entry_text = _lf(entry.read_bytes().decode("utf-8", errors="replace")) if entry.exists() else None
-    hp_out, rc = run_git(mroot, ["config", "--get", "core.hooksPath"], check=False)
-    hp = hp_out.strip()
-    if rc == 0 and hp:
-        hdir = Path(hp) if os.path.isabs(hp) else Path(mroot) / hp
-        target = hdir / "pre-push"
-        existing = target.read_bytes().decode("utf-8", errors="replace") if target.exists() else None
-        st = hook_install_decision(True, existing, entry_text or "")
-        why = "" if st == "chained" else "core.hooksPath の pre-push が local-targets を呼んでいない"
-        return st, why, target, entry_text
-    cd = common_dir(mroot)
-    target = cd / "hooks" / "pre-push"
-    existing = target.read_bytes().decode("utf-8", errors="replace") if target.exists() else None
-    if entry_text is None:
-        return "no-entry", f"入口 {ENTRY_REL} が見つからない", target, None
-    st = hook_install_decision(False, existing, entry_text)
-    why = {"conflict": "別の pre-push がある（上書きしない）", "install": "pre-push が入っていないか古い"}.get(st, "")
-    return st, why, target, entry_text
+    default = common_dir(mroot) / "hooks" / "pre-push"
+    has_hooks_path, places = _hook_places(mroot, default)
+    if not has_hooks_path:                     # main が使うのは .git/hooks。ここだけが ensure の書く先
+        if entry_text is None:
+            return "no-entry", f"入口 {ENTRY_REL} が見つからない", default, None
+        st = hook_install_decision(False, _read_hook(default), entry_text)
+        why = {"conflict": "別の pre-push がある（上書きしない）", "install": "pre-push が入っていないか古い"}.get(st, "")
+        if st == "keep" and not _runnable(default):
+            st, why = "install", "pre-push に実行の権限が無い"
+        places = [p for p in places if norm_key(str(p)) != norm_key(str(default))]
+        if st != "keep" or not places:
+            return st, why, default, entry_text
+    if not places or any(hook_install_decision(True, _read_hook(p), "") != "chained" for p in places):
+        return "not-chained", "core.hooksPath の pre-push が local-targets を呼んでいない", default, entry_text
+    if not all(_runnable(p) for p in places):
+        return "not-chained", "core.hooksPath の pre-push に実行の権限が無い", default, entry_text
+    return "chained", "", default, entry_text
 
 
 def hook_status_core(root):

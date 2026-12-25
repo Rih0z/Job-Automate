@@ -2,7 +2,8 @@
 
 端末ローカルの監査・テスト対象（gitignore した .claude/local-targets.json）の名前が push されるのを、
 git の pre-push hook で止める仕組みを確かめる。名前・パスはすべて架空のものだけを使う。
-対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 84 件）と、.tmp/work/CR-198/plan.md（push の前の会社のアドレスの照合）。
+対応: 計画 .tmp/plans/2026-11-29-local-audit-targets-v4.md のテスト戦略（計 84 件）、.tmp/work/CR-198/plan.md（push の前の会社のアドレスの照合）、
+.tmp/work/CR-118/design.md（hook が働いているかの見分け）。
 実行: python .claude/hooks/test_local_targets.py
 """
 import atexit
@@ -20,6 +21,7 @@ import unittest
 import zipfile
 import zlib
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "local_targets.py"
@@ -30,7 +32,7 @@ SESSION = HERE / "session-start-local-targets.sh"
 sys.path.insert(0, str(HERE))
 
 FAKE = "Proj_x1"          # 架空の対象名（6 文字以上・数字と _ を含む → 既定の語）
-SHORT = "dump"            # 英字だけで 5 文字以下 → 名前は語にしない
+SHORT = "zfoo"            # 英字だけで 5 文字以下 → 名前は語にしない
 TERM = "SecretWord9"      # private_terms の架空の語
 JA = "架空案件"            # 非 ASCII の語
 ZERO = "0" * 40
@@ -260,10 +262,10 @@ class PureFunctions(unittest.TestCase):
                          {"C:\\a\\Proj_x1", "C:/a/Proj_x1", "C:\\\\a\\\\Proj_x1", "/c/a/Proj_x1", "Proj_x1"})
 
     def test_build_terms_skips_short_alpha_only_dirname(self):
-        terms = set(lt().build_terms(self.cfg("C:\\a\\dump\\", terms=["Extra7"])))
-        self.assertNotIn("dump", terms)
-        self.assertIn("C:\\a\\dump", terms)
-        self.assertIn("/c/a/dump", terms)
+        terms = set(lt().build_terms(self.cfg("C:\\a\\zfoo\\", terms=["Extra7"])))
+        self.assertNotIn("zfoo", terms)
+        self.assertIn("C:\\a\\zfoo", terms)
+        self.assertIn("/c/a/zfoo", terms)
         self.assertIn("Extra7", terms)
 
     def test_build_terms_dirname_boundary_five_alpha_skipped_six_included(self):
@@ -273,6 +275,12 @@ class PureFunctions(unittest.TestCase):
 
     def test_mask_replaces_every_term_occurrence_case_insensitively(self):
         self.assertEqual(lt().mask("x proj_X1 y PROJ_x1 z", ["Proj_x1"]), "x pr*** y PR*** z")
+
+    def test_mask_keeps_at_most_one_char_for_short_terms(self):
+        for term, shown in (("a", "***"), ("ab", "***"), ("abc", "a***"), ("abcd", "a***"), ("abcde", "ab***"),
+                            (JA, JA[0] + "***")):
+            with self.subTest(term=term):
+                self.assertEqual(lt().mask(f"1 {term} 2", [term]), f"1 {shown} 2")
 
     def test_added_lines_ignores_removed_and_header_lines(self):
         diff = "diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-old Proj_x1\n+new line\n"
@@ -479,6 +487,30 @@ class PureFunctions(unittest.TestCase):
         self.assertEqual(d(True, "#!/bin/sh\necho other\n", entry), "not-chained")
         self.assertEqual(d(True, None, entry), "not-chained")
         self.assertEqual(d(True, '#!/bin/sh\nbash "$X/.claude/hooks/git-pre-push-local-targets.sh" "$@"\n', entry), "chained")
+
+    def test_hook_install_decision_ignores_comments(self):
+        d = lambda body: lt().hook_install_decision(True, "#!/bin/sh\n" + body, "x")      # noqa: E731
+        name = "git-pre-push-local-targets.sh"
+        for label, body in (("行頭のコメント", f"# {name} を呼ぶ\nexit 0\n"),
+                            ("空白の後のコメント", f"exit 0 # {name}\n"),
+                            ("; の直後のコメント", f"exit 0;# {name}\n"),
+                            ("& の直後のコメント", f"true &# {name}\n"),
+                            ("| の直後のコメント", f"true |# {name}\ncat\n"),
+                            ("( の直後のコメント", f"(# {name}\ntrue)\n"),
+                            (") の直後のコメント", f"(exit 0)# {name}\n"),
+                            ("コメントの中の直の呼び出し", "# python x/local_targets.py githook pre-push\nexit 0\n"),
+                            ("別のサブコマンド", "python x/local_targets.py hook-status\n"),
+                            ("script の名前が無い", "echo githook pre-push\n")):
+            with self.subTest(label):
+                self.assertEqual(d(body), "not-chained")
+        with self.subTest("変数に入れて別の行で呼ぶ"):
+            self.assertEqual(d('S="$X/local_targets.py"  # 本体\npython "$S" githook pre-push "$@"\n'), "chained")
+        for label, body in (("$# はコメントでない", f'[ $# -gt 0 ] && bash "$X/{name}" "$@"\n'),
+                            ("${v#x} はコメントでない", f'bash "${{X#y}}/{name}" "$@"\n')):
+            with self.subTest(label):
+                self.assertEqual(d(body), "chained")
+        with self.subTest("この repo の .githooks/pre-push"):
+            self.assertEqual(lt().hook_install_decision(True, GITHOOKS_PRE_PUSH.read_text(encoding="utf-8"), "x"), "chained")
 
 
 # ---------- ensure ----------
@@ -833,6 +865,201 @@ class HookStatus(Base):
         self.assertBlockedByTerm(self.push("origin", "main"), before)
 
 
+    def setUp(self):
+        super().setUp()
+        env = mock.patch.dict(os.environ, base_env(), clear=True)     # 直に呼ぶ関数の git も、実行する人の設定から離す
+        env.start()
+        self.addCleanup(env.stop)
+
+    CALLS = '#!/bin/sh\nexec bash "$X/.claude/hooks/git-pre-push-local-targets.sh" "$@"\n'
+    SILENT = "#!/bin/sh\nexit 0\n"
+
+    def place(self, directory, body):
+        """hook の置き場を作って pre-push を置く。"""
+        directory.mkdir(parents=True, exist_ok=True)
+        f = directory / "pre-push"
+        f.write_text(body, encoding="utf-8", newline="\n")
+        os.chmod(f, 0o755)
+        return f
+
+    def worktree(self):
+        wt = self.tmp / "wt"
+        git(self.root, "worktree", "add", "-q", "--detach", str(wt))
+        return wt
+
+    def assertStatus(self, rc, *words):
+        p = self.cli("hook-status")
+        out = p.stdout + p.stderr
+        self.assertEqual(p.returncode, rc, out)
+        for w in words:
+            self.assertIn(w, out)
+        self.assertNotIn(str(self.tmp), out)
+        self.assertNotIn(self.tmp.as_posix(), out)
+
+    def assertGateDenies(self, stdout):
+        out = json.loads(stdout or "{}").get("hookSpecificOutput", {})
+        self.assertEqual(out.get("permissionDecision"), "deny", "gate が通した")
+        self.assertIn("含まれる", out["permissionDecisionReason"])
+
+    def test_hook_status_empty_hooks_path_is_inactive(self):
+        self.ready()
+        self.assertStatus(0)
+        before = self.hook_path.read_bytes()
+        git(self.root, "config", "core.hooksPath", "")
+        with self.subTest("hook-status"):
+            self.assertStatus(3, "無効")
+        with self.subTest("ensure"):
+            self.assertEqual(self.cli("ensure").returncode, 3)
+            self.assertEqual(self.hook_path.read_bytes(), before)
+        self.commit("a.md", f"x {FAKE}\n")
+        with self.subTest("補助の gate"):
+            self.assertGateDenies(self.hook(GATE, self.bash_payload("git push origin main")).stdout)
+
+    def test_hook_status_relative_hooks_path_checks_every_worktree(self):
+        self.write_cfg()
+        wt = self.worktree()
+        git(self.root, "config", "core.hooksPath", "myhooks")
+        in_main = self.place(self.root / "myhooks", self.CALLS)
+        with self.subTest("main にだけある"):
+            self.assertStatus(3, "無効")
+        in_wt = self.place(wt / "myhooks", self.CALLS)
+        with self.subTest("両方にある"):
+            self.assertStatus(0)
+        in_main.unlink()
+        with self.subTest("別の作業ツリーにだけある"):
+            self.assertStatus(3, "無効")
+        self.place(self.root / "myhooks", self.CALLS)
+        in_wt.write_text(self.SILENT, encoding="utf-8", newline="\n")
+        with self.subTest("別の作業ツリーの hook が呼ばない"):
+            self.assertStatus(3, "無効")
+        rmtree_force(wt)
+        with self.subTest("dir が無い作業ツリーは数えない"):
+            self.assertStatus(0)
+
+    def test_hook_status_absolute_hooks_path_serves_all_worktrees(self):
+        self.write_cfg()
+        self.worktree()
+        self.place(self.tmp / "shared", self.CALLS)
+        git(self.root, "config", "core.hooksPath", (self.tmp / "shared").as_posix())
+        self.assertStatus(0)
+
+    def test_hook_status_worktree_config_is_checked(self):
+        self.ready()
+        wt = self.worktree()
+        git(self.root, "config", "extensions.worktreeConfig", "true")
+        self.assertStatus(0)
+        git(wt, "config", "--worktree", "core.hooksPath", "own")
+        self.place(wt / "own", self.SILENT)
+        with self.subTest("別の作業ツリーだけが呼ばない"):
+            self.assertStatus(3, "無効")
+        self.place(wt / "own", self.CALLS)
+        with self.subTest("別の作業ツリーも自前の置き場から呼ぶ"):
+            self.assertStatus(0)
+        self.hook_path.write_bytes(self.hook_path.read_bytes() + b"# old\n")
+        with self.subTest(".git/hooks が古い版"):
+            self.assertStatus(3, "無効")
+            self.assertEqual(self.cli("ensure").returncode, 0)
+            self.assertStatus(0)
+        self.hook_path.write_text(self.SILENT, encoding="utf-8", newline="\n")
+        with self.subTest(".git/hooks が別の hook"):
+            self.assertStatus(3, "別の pre-push")
+
+    def test_hook_status_hooks_path_pointing_to_default_dir(self):
+        self.write_cfg()
+        git(self.root, "config", "core.hooksPath", self.hook_path.parent.as_posix())
+        self.place(self.hook_path.parent, self.CALLS)
+        self.assertStatus(0)
+        f = self.place(self.hook_path.parent, self.SILENT)
+        self.assertStatus(3, "無効")
+        self.assertEqual(self.cli("ensure").returncode, 3)
+        self.assertEqual(f.read_text(encoding="utf-8"), self.SILENT)
+
+    def test_hook_status_cannot_judge_when_git_fails(self):
+        self.ready()
+        self.commit("a.md", f"x {FAKE}\n")
+        mod = lt()
+        real = mod.run_git_bytes
+
+        def failing(*words):
+            """引数に words を全部含む git だけを終了 128 にする。"""
+            def run(root, args, check=True):
+                if all(any(w in a for a in args) for w in words):
+                    if check:
+                        raise mod.GitError("git が失敗（exit 128）")
+                    return b"", 128
+                return real(root, args, check)
+            return mock.patch.object(mod, "run_git_bytes", run)
+
+        with self.subTest("(d) 設定を読めない"), failing("--get-regexp"):
+            self.assertEqual(mod.hook_status_core(self.root)[0], mod.BAD)
+        git(self.root, "config", "extensions.worktreeConfig", "true")
+        with self.subTest("(b) 作業ツリーの一覧を取れない"), failing("worktree", "list"):
+            self.assertEqual(mod.hook_status_core(self.root)[0], mod.BAD)
+        with self.subTest("(b) の時の補助の gate"), failing("worktree", "list"):
+            with mock.patch("sys.stdout", io.StringIO()) as out:
+                mod.hook_pre_git(self.root, json.dumps(self.bash_payload("git push origin main")))
+            self.assertGateDenies(out.getvalue())
+        with self.subTest("(c) 置き場を解けない"), failing("--git-path"):
+            self.assertEqual(mod.hook_status_core(self.root)[0], mod.BAD)
+        cfg = self.root / ".git" / "config"
+        cfg.write_text(cfg.read_text(encoding="utf-8") + "[core]\n\thooksPath\n", encoding="utf-8")
+        with self.subTest("(a) 値の無い書き方"):
+            self.assertStatus(2, "判定できない")
+
+    def test_hook_status_requires_executable_hook(self):
+        self.ready()
+        mod = lt()
+        no = lambda: mock.patch.object(mod, "_runnable", lambda path: False, create=True)      # noqa: E731
+        with self.subTest(".git/hooks の入口"), no():
+            st, why = mod.hooks_state(self.root)[:2]
+            self.assertEqual(st, "install")
+            self.assertIn("権限", why)
+        self.hook_path.write_text(self.SILENT, encoding="utf-8", newline="\n")
+        with self.subTest("別の hook"), no():
+            self.assertEqual(mod.hooks_state(self.root)[0], "conflict")
+        self.place(self.root / "myhooks", self.CALLS)
+        git(self.root, "config", "core.hooksPath", "myhooks")
+        self.assertEqual(mod.hooks_state(self.root)[0], "chained")
+        with self.subTest("core.hooksPath の置き場"), no():
+            st, why = mod.hooks_state(self.root)[:2]
+            self.assertEqual(st, "not-chained")
+            self.assertIn("権限", why)
+
+    def test_hook_status_requires_executable_hook_in_every_worktree(self):
+        self.ready()
+        wt = self.worktree()
+        mod = lt()
+        only_main = lambda: mock.patch.object(      # noqa: E731
+            mod, "_runnable", lambda path: not mod.norm_key(str(path)).startswith(mod.norm_key(str(wt))), create=True)
+
+        def check(directory):
+            self.place(wt / directory, self.CALLS)
+            self.assertIn(mod.hooks_state(self.root)[0], ("keep", "chained"))
+            with only_main():
+                st, why = mod.hooks_state(self.root)[:2]
+            self.assertEqual(st, "not-chained")
+            self.assertIn("権限", why)
+
+        git(self.root, "config", "extensions.worktreeConfig", "true")
+        git(wt, "config", "--worktree", "core.hooksPath", "own")
+        with self.subTest(".git/hooks は動かせて、別の作業ツリーの自前の置き場だけ動かせない"):
+            check("own")
+        git(wt, "config", "--worktree", "--unset", "core.hooksPath")
+        git(self.root, "config", "core.hooksPath", "myhooks")
+        self.place(self.root / "myhooks", self.CALLS)
+        with self.subTest("相対の置き場のうち、別の作業ツリーの物だけ動かせない"):
+            check("myhooks")
+
+    @unittest.skipIf(os.name == "nt", "Windows では file に実行の権限の区別が無い")
+    def test_hook_status_on_posix_without_exec_bit(self):
+        self.ready()
+        os.chmod(self.hook_path, 0o644)
+        self.assertStatus(3, "権限")
+        self.assertEqual(self.cli("ensure").returncode, 0)
+        self.assertTrue(os.access(self.hook_path, os.X_OK))
+        self.assertStatus(0)
+
+
 class GithooksChain(Base):
     """この repo の .githooks/pre-push が、CR-91 の検査と local-targets の両方を同じ stdin で呼ぶこと。"""
 
@@ -978,6 +1205,23 @@ class Gate(Base):
         d, _ = self.decision(self.hook(GATE, self.bash_payload("git push origin main"),
                                        env={"LOCAL_TARGETS_SCRIPT": s, "LOCAL_TARGETS_GATE_TIMEOUT_SEC": "1"}))
         self.assertEqual(d, "deny")
+
+    def test_entries_start_python_without_site(self):
+        self.write_cfg()
+        seen = self.tmp / "no_site.txt"
+        body = f"import sys\nopen({str(seen)!r}, 'w').write(str(sys.flags.no_site))\n"
+        with self.subTest("補助の gate"):
+            self.hook(GATE, self.bash_payload("git push origin main"), env={"LOCAL_TARGETS_SCRIPT": self.fake_script(body)})
+            self.assertEqual(seen.read_text(), "1")
+        with self.subTest("補助の gate（timeout の無い環境の行も同じ形）"):
+            starts = [ln for ln in GATE.read_text(encoding="utf-8").splitlines() if '"$SCRIPT" hook pre-git' in ln]
+            self.assertEqual([('"$PYTHON" -S "$SCRIPT"' in ln) for ln in starts], [True, True])
+        seen.unlink(missing_ok=True)
+        (self.root / ".claude" / "hooks" / "local_targets.py").write_text(body, encoding="utf-8")
+        with self.subTest("git の入口"):
+            subprocess.run([BASH, str(ENTRY), "origin", "url"], input="", text=True, capture_output=True,
+                           env=base_env(), cwd=str(self.root))
+            self.assertEqual(seen.read_text(), "1")
 
     def test_gate_denies_on_unexpected_exit_code(self):
         self.write_cfg()

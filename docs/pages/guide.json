@@ -354,7 +354,15 @@
         },
         {
           "type": "p",
-          "html": "限界: 別の送り先の名前を <code>origin/…</code> の形に変えた時と、送り先の場所を変えて <code>git fetch</code> をする前は、まだ送っていない <code>commit</code> を送り済みと数えて、アドレスを見逃すことがある。skill の審査の検査は Claude の操作だけを見て、確かめられない時は知らせを出して通す。人が端末で打つ <code>push</code> も止めるのは、名前とアドレスの検査だけで、表示された所を直してから打ち直す。名前の検査は、中身を確かめられない圧縮ファイルがある時も止めるが、画像ファイルの中は見ず、<code>PDF</code> の中で特殊な書き方（16 進など）をした名前は見落とすことがある。並行する session の <code>push</code> は、名指しした自分の <code>commit</code> だけを 1 本ずつ順に送る道具で送れる（<a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a>）。上の skill の審査の検査は、この道具の起動も <code>push</code> として見る。規則の <code>file</code> を設定に書いたリポジトリでは、送る中身に秘密や顧客名などの文字列が無いかも照らし（照合は、道具が別の <code>process</code> で起動する <code>sensitive_scan.py</code>）、当たれば送らない（このリポジトリの設定には書いていない）。"
+          "html": "名前とアドレスの検査は、<code>git</code> の <code>pre-push</code> という hook の置き場から動く。この hook が働いているかは <code>python .claude/hooks/local_targets.py hook-status</code> で分かる（<code>0</code> は有効、<code>3</code> は無効、<code>2</code> は判定できない）。hook の置き場を変える設定（<code>core.hooksPath</code>）がある時は、登録された作業ツリーを 1 つずつ <code>git</code> に聞き、全部で検査が呼ばれる時だけ有効と答える。有効でない時は、Claude が打つ <code>push</code> の前の補助の検査が、代わりに名前を照らす。検査の入口の <code>file</code> が変わった後は、次に session を始めた時に入れ直される（すぐに入れ直すなら <code>local_targets.py ensure</code>）。"
+        },
+        {
+          "type": "p",
+          "html": "この答えの限界は 3 つある。検査を呼んでいるかは、hook の本文からコメントを除いた字で見るので、条件の分岐の中などで実行されない呼び出しは見分けない。別の作業ツリーにだけ条件つきで読み込まれる設定は見えない。<code>ensure</code> が入れ直した回の返事は、別の作業ツリーの hook が検査を呼ばなくても有効になることがある（次からは無効と答える）。"
+        },
+        {
+          "type": "p",
+          "html": "限界: 別の送り先の名前を <code>origin/…</code> の形に変えた時と、送り先の場所を変えて <code>git fetch</code> をする前は、まだ送っていない <code>commit</code> を送り済みと数えて、アドレスを見逃すことがある。skill の審査の検査は Claude の操作だけを見て、確かめられない時は知らせを出して通す。人が端末で打つ <code>push</code> も止めるのは、名前とアドレスの検査だけで、表示された所を直してから打ち直す。名前の検査は、中身を確かめられない圧縮ファイルがある時も止めるが、画像に描かれた文字は見ず、画像の付加情報と <code>PDF</code> は、書き方によって見落とすことがある。並行する session の <code>push</code> は、名指しした自分の <code>commit</code> だけを 1 本ずつ順に送る道具で送れる（<a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a>）。上の skill の審査の検査は、この道具の起動も <code>push</code> として見る。規則の <code>file</code> を設定に書いたリポジトリでは、送る中身に秘密や顧客名などの文字列が無いかも照らし（照合は、道具が別の <code>process</code> で起動する <code>sensitive_scan.py</code>）、当たれば送らない（このリポジトリの設定には書いていない）。"
         },
         {
           "type": "note",
