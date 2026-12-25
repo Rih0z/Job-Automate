@@ -341,8 +341,7 @@ class TestPlanGate(unittest.TestCase):
                  ".claude/knowhow.json": fx.dump({"schema": "knowhow/v1", "entries": [kh("reflected")]}),
                  ".claude/request-intake.json": b"{}\n", "CLAUDE.md": "<!-- KH-0001 -->\n".encode(),
                  "issues/open/0001.md": "# 既存\n".encode(), "sub/other.txt": b"x\n",
-                 fx.LEDGER: fx.dump(fx.ledger()), fx.ROADMAP: fx.dump(fx.good_plan()), fx.GUIDE: fx.dump(fx.guide()),
-                 fx.TICKET: "長期計画: `docs/pages/roadmap.json`（通し順位 4）\n".encode()}
+                 fx.LEDGER: fx.dump(fx.ledger()), fx.ROADMAP: fx.dump(fx.good_plan()), fx.GUIDE: fx.dump(fx.guide())}
         for rel, body in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_bytes(body)
@@ -552,13 +551,18 @@ class TestPlanGate(unittest.TestCase):
             d["findings"][1]["plan_rank"] = 2
             self.put(fx.LEDGER, fx.dump(d))
 
+        def new_ticket(name):  # 課題の置き場は台帳だけ（CR-77）
+            (self.root / "issue").mkdir()
+            self.put(f"issue/{name}", b"x\n")
+
         def drop_section():
             self.put(fx.ROADMAP, fx.dump(linked))
             git(self.root, "commit", "-q", "-m", "linked")
             self.put(fx.GUIDE, b'{"sections": []}\n')
         for name, rule, change in (
                 ("delete", "P1", lambda: git(self.root, "rm", "-q", fx.ROADMAP)), ("rename", "P1", rename),
-                ("ticket-rank", "P2", lambda: self.put(fx.TICKET, "長期計画: `docs/pages/roadmap.json`（通し順位 5）\n".encode())),
+                ("old-name-ticket", "P2", lambda: new_ticket("anthropic-90.md")), ("new-ticket", "P2", lambda: new_ticket("new.md")),
+                ("upper-ticket", "P2", lambda: new_ticket("NEW.MD")),
                 ("ledger-rank", "P2", ledger_rank), ("section", "P6", drop_section)):
             with self.subTest(case=name):
                 git(self.root, "reset", "-q", "--hard", "base")

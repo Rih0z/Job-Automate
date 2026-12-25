@@ -112,20 +112,19 @@ class CheckComplianceStatusTest(unittest.TestCase):
         self.status["principles"]["a.two"]["cr"] = "CR-99"
         self.assertViolation(self.run_check(), "V4", "CR-99")
 
-    def test_c7b_cr_can_point_to_issue_file(self):
-        """cr は、直しを持つ課題の票（issue/<名前>.md、実在）も指せる。"""
+    def test_c7b_cr_cannot_point_to_an_issue_file(self):
+        """cr は台帳の課題だけを指せる。issue/ の下のファイルは、在っても指せない（CR-77）。"""
         os.makedirs(os.path.join(self.root, "issue", "sub"))
         for rel in ("issue/x-01.md", "issue/sub/y.md", "issue/x.json"):
             with open(os.path.join(self.root, *rel.split("/")), "w", encoding="utf-8") as f:
                 f.write("x\n")
-        self.status["principles"]["a.two"]["cr"] = "issue/x-01.md"
-        r = self.run_check()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        for bad in ("issue/none.md", "issue/sub/y.md", "issue/../ev.md", "ev.md", "issue/x.json", "issue\\x-01.md",
-                    "./issue/x-01.md", self.root.replace("\\", "/") + "/issue/x-01.md"):
+        for bad in ("issue/x-01.md", "issue/none.md", "issue/sub/y.md", "issue/../ev.md", "ev.md", "issue/x.json",
+                    "issue\\x-01.md", "./issue/x-01.md", self.root.replace("\\", "/") + "/issue/x-01.md"):
             with self.subTest(cr=bad):
                 self.status["principles"]["a.two"]["cr"] = bad
-                self.assertViolation(self.run_check(), "V4", "a.two")
+                r = self.run_check()
+                self.assertViolation(r, "V4", "a.two")
+                self.assertNotIn("票", r.stdout + r.stderr)
 
     def test_c8_duplicate_finding_id(self):
         self.status["findings"].append(copy.deepcopy(self.status["findings"][0]))
@@ -402,8 +401,7 @@ class CheckComplianceStatusTest(unittest.TestCase):
 
     def test_c31_dated_records_and_untracked_files_are_skipped(self):
         line = self.FIXED_COUNT_LINES[0] + "\n"
-        for path in ("issue/anthropic-91.md", "docs/pages/changelog.json",
-                     ".claude/review-history/r.md", "docs/a.html",
+        for path in ("docs/pages/changelog.json", ".claude/review-history/r.md", "docs/a.html",
                      "x/CHANGELOG.md", "x/references/changelog.md", "x/references/history.md"):
             self.tracked(path, line)
         self.tracked("x/checklist.md", "- 2026-12-16 (1.8.33): anthropic-best-practices.json に公式の原則 12 件を足した\n")
@@ -411,6 +409,10 @@ class CheckComplianceStatusTest(unittest.TestCase):
             f.write(line)
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_c31b_markdown_under_issue_is_checked(self):
+        self.tracked("issue/a.md", self.FIXED_COUNT_LINES[0] + "\n")
+        self.assertViolation(self.run_check(), "V9", "issue/a.md:1")
 
     def test_c32_deleted_tracked_file_does_not_crash(self):
         self.tracked("docs/gone.md", self.FIXED_COUNT_LINES[0])

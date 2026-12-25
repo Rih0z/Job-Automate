@@ -165,7 +165,7 @@ def commits_here():
 def plan_staged():
     names = git(root, "diff", "--cached", "--name-only", "--no-renames", "-z").split("\0")
     return any(n in (".claude/skills/_shared/compliance-status.json", "docs/pages/roadmap.json")
-               or re.fullmatch(r"issue/anthropic-[^/]*\.md|docs/pages/[^/]*\.json", n) for n in names)
+               or re.fullmatch(r"(?i:issue/[^/]*\.md)|docs/pages/[^/]*\.json", n) for n in names)
 
 
 if os.path.isfile(os.path.join(root, ".claude", "request-intake.json")):

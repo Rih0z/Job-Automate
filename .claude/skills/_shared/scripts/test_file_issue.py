@@ -1,6 +1,7 @@
-"""file_issue.py の試験（設計: CR-190 の計画 rev.5 の M2 と 5 節の F01〜F18。check は CR-187 の段 B の B4 の K01〜K23 と K12b）。
+"""file_issue.py の試験（設計: CR-190 の計画 rev.5 の M2 と 5 節の F01〜F18。check は CR-187 の段 B の B4 の K01〜K23 と K12b。
+課題の票を置かせないことは CR-77 の段 C の C01〜C08）。
 
-一時ディレクトリに、作り物の小さな台帳・順位表・票を置いて git の repo にし、main() を同じプロセスで呼ぶ
+一時ディレクトリに、作り物の小さな台帳・順位表を置いて git の repo にし、main() を同じプロセスで呼ぶ
 （F15・F18 だけは子プロセスで起動する）。実物の台帳と長期計画には触れない。
 実行: python .claude/skills/_shared/scripts/test_file_issue.py
 """
@@ -26,7 +27,6 @@ TRACKER = SCRIPT.parents[2] / "issue-lifecycle-tracking" / "scripts" / "issue_tr
 CONFIG = ".claude/issue-tracker.json"
 LEDGER = ".claude/skills/_shared/compliance-status.json"
 ROADMAP = "docs/pages/roadmap.json"
-TICKET = "issue/anthropic-90.md"
 DOCS_TODO = "まだ無い（置き場を確かめ中）"
 OLD_TAB = {"id": "issue-cr-4", "label": "CR-4", "sections": [{"id": "issue-cr-4-s", "heading": "この課題の要約", "blocks": [
     {"type": "p", "html": "前からあるタブ"}]}]}
@@ -52,20 +52,19 @@ def cr(n, rank, requests=None, status="open", finding=None):
 
 
 def row(rank, name, stage):
-    cell = name if name.startswith("issue/") else f"<code>{name}</code>"
-    return [str(rank), cell, f"内容{name}", "<code>P2</code>", stage, "<code>docs</code>", "未着手", "", "", ""]
+    return [str(rank), f"<code>{name}</code>", f"内容{name}", "<code>P2</code>", stage, "<code>docs</code>", "未着手", "", "", ""]
 
 
 def ledger():
-    """順位 1・2 は利用者の依頼、3 は違う、4 は票、5 は利用者の依頼。CR-9 は終えた課題で、番号が最大。"""
+    """順位 1・2 は利用者の依頼、3・4 は違う、5 は利用者の依頼。CR-9 は終えた課題で、番号が最大。"""
     return {"schema": "compliance-status/v1", "findings": [
         cr(1, None, REQ, "done"), cr(2, 1, REQ), cr(3, 2, REQ), cr(4, 3), cr(5, 5, REQ, "backlog"),
-        cr(9, None, None, "done", finding="終えた問題")]}
+        cr(9, None, None, "done", finding="終えた問題"), cr(6, 4)]}
 
 
 def roadmap():
     rows = [row(1, "CR-2", "1"), row(2, "CR-3", "1"), row(3, "CR-4", "1"),
-            row(4, "issue/anthropic-90", "2"), row(5, "CR-5", "2")]
+            row(4, "CR-6", "2"), row(5, "CR-5", "2")]
     return {"id": "roadmap", "sections": [
         {"id": "s3", "heading": "工程", "blocks": [{"type": "table", "columns": ["工程", "目的"], "rows": [["1", "x"]]}]},
         {"id": "s4", "heading": "順位表", "blocks": [{"type": "table", "columns": [
@@ -76,7 +75,7 @@ def roadmap():
 
 
 ENTRY = {"finding": "新しい問題", "content": "<code>x.py</code> を直す", "owner": "<code>docs</code>",
-         "acceptance": ["試験が通る"], "related": [LEDGER + "#CR-2", TICKET], "requests": REQ}
+         "acceptance": ["試験が通る"], "related": [LEDGER + "#CR-2"], "requests": REQ}
 
 
 def git(root, *args):
@@ -92,10 +91,8 @@ class Base(unittest.TestCase):
         cls.addClassCleanup(cls._tpl.cleanup)
         root = Path(cls._tpl.name) / "repo"
         for rel, body in ((LEDGER, dump(ledger())), (ROADMAP, dump(roadmap(), crlf=True)),
-                          (TICKET, "# 票\r\n\r\n優先度 P1\r\n長期計画: `docs/pages/roadmap.json`（通し順位 4）\r\n本文\r\n"
-                           .encode("utf-8")),
-                          ("issue/anthropic-91.md", "# 終えた票\n長期計画: `docs/pages/roadmap.json`（完了。順位なし）\n"
-                           .encode("utf-8")), ("other.txt", b"x\n"), (CONFIG, dump(
+                          ("issue/README.md", b"x\n"), ("issue/criteria/a.json", b"{}\n"),
+                          ("issue/criteria/b.md", b"x\n"), ("other.txt", b"x\n"), (CONFIG, dump(
                               {"sources": [{"type": "json_findings", "path": LEDGER, "array": "findings", "id": "id",
                                             "title": "finding", "status": "status", "closed_values": ["done"]}]}))):
             p = root / rel
@@ -177,11 +174,7 @@ class Base(unittest.TestCase):
         return [r[1].replace("<code>", "").replace("</code>", "") for r in rows]
 
     def ranks(self):
-        """台帳の順位と票の順位。"""
-        r = {c["id"]: c["plan_rank"] for c in self.data(LEDGER)["findings"]}
-        t = self.path(TICKET).read_text(encoding="utf-8")
-        r["issue/anthropic-90"] = int(t.split("（通し順位 ")[1].split("）")[0])
-        return r
+        return {c["id"]: c["plan_rank"] for c in self.data(LEDGER)["findings"]}
 
     def assert_order(self, *names):
         self.assertEqual(self.order(), list(names))
@@ -196,7 +189,7 @@ class Base(unittest.TestCase):
 class AddTests(Base):
     def test_F01_default_rank_is_right_after_the_leading_user_requests(self):
         self.assertEqual(self.add(), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "issue/anthropic-90", "CR-5")
+        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "CR-6", "CR-5")
 
     def test_F01b_default_rank_is_first_when_the_top_is_not_a_user_request(self):
         d = ledger()
@@ -205,20 +198,19 @@ class AddTests(Base):
         self.assertEqual(self.add(), 0, self.err)
         self.assertEqual(self.order()[0], "CR-10")
 
-    def test_F01c_a_ticket_at_the_top_ends_the_run(self):
-        self.assertEqual(self.run_main("move", "anthropic-90", "--rank", "1"), 0, self.err)
+    def test_F01c_an_unrequested_issue_at_the_top_ends_the_run(self):
+        self.assertEqual(self.run_main("move", "CR-6", "--rank", "1"), 0, self.err)
         git(self.root, "commit", "-q", "-am", "t")
         self.assertEqual(self.add(), 0, self.err)
-        self.assertEqual(self.order()[:2], ["CR-10", "issue/anthropic-90"])
+        self.assertEqual(self.order()[:2], ["CR-10", "CR-6"])
 
     def test_F01d_default_rank_is_last_when_everything_is_a_user_request(self):
         d, m = ledger(), roadmap()
         d["findings"][3]["requests"] = REQ
-        d["findings"][4]["plan_rank"] = 4
+        d["findings"][4]["plan_rank"], d["findings"][6]["plan_rank"] = 4, None
         rows = m["sections"][1]["blocks"][0]["rows"]
         del rows[3]
         rows[3][0] = "4"
-        self.path(TICKET).write_bytes("# 票\n長期計画: `docs/pages/roadmap.json`（完了。順位なし）\n".encode("utf-8"))
         self.path(LEDGER).write_bytes(dump(d))
         self.put(ROADMAP, dump(m, crlf=True))
         self.assertEqual(self.add(), 0, self.err)
@@ -227,10 +219,10 @@ class AddTests(Base):
     def test_F02_insertion_shifts_every_copy_and_keeps_the_rest(self):
         before = self.files()
         self.assertEqual(self.add(None, "--rank", "2"), 0, self.err)
-        self.assert_order("CR-2", "CR-10", "CR-3", "CR-4", "issue/anthropic-90", "CR-5")
+        self.assert_order("CR-2", "CR-10", "CR-3", "CR-4", "CR-6", "CR-5")
         want = ledger()  # 順位と追加分のほかは、どのファイルも 1 字も変わらない
         for f in want["findings"]:
-            f["plan_rank"] = {"CR-2": 1, "CR-3": 3, "CR-4": 4, "CR-5": 6}.get(f["id"])
+            f["plan_rank"] = {"CR-2": 1, "CR-3": 3, "CR-4": 4, "CR-6": 5, "CR-5": 6}.get(f["id"])
         want["findings"].append(self.finding("CR-10"))
         self.assertEqual(self.data(LEDGER), want)
         plan = roadmap()
@@ -240,10 +232,9 @@ class AddTests(Base):
             r[0] = str(i)
         self.assertEqual(self.data(ROADMAP), plan)
         after = self.files()
-        self.assertEqual(after[TICKET], before[TICKET].replace("通し順位 4".encode(), "通し順位 5".encode()))
-        for rel in (LEDGER, ROADMAP, TICKET):
+        for rel in (LEDGER, ROADMAP):
             before.pop(rel), after.pop(rel)
-        self.assertEqual(after, before)  # 終えた票・関係の無いファイル・一時ファイル
+        self.assertEqual(after, before)  # 書くのは台帳と順位表だけ。一時ファイルも残らない
 
     def test_F03_rank_bounds(self):
         self.assert_refused(2, lambda: self.add(None, "--rank", "0"))
@@ -291,9 +282,8 @@ class AddTests(Base):
     def test_F06_line_endings_are_kept(self):
         self.assertEqual(self.add(), 0, self.err)
         self.assertNotIn(b"\r\n", self.path(LEDGER).read_bytes())
-        for rel in (ROADMAP, TICKET):
-            b = self.path(rel).read_bytes()
-            self.assertEqual(b.count(b"\n"), b.count(b"\r\n"), rel)
+        b = self.path(ROADMAP).read_bytes()
+        self.assertEqual(b.count(b"\n"), b.count(b"\r\n"))
 
     def test_F06b_unexpected_json_layout_is_refused(self):
         for rel, body in ((LEDGER, json.dumps(ledger(), ensure_ascii=False, indent=1).encode("utf-8") + b"\n"),
@@ -415,7 +405,7 @@ class MoveTests(Base):
     def test_F13_move_raises_to_the_default_rank(self):
         before = {r[1]: r for r in self.rows()}
         self.assertEqual(self.run_main("move", "CR-5"), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "CR-5", "CR-4", "issue/anthropic-90")
+        self.assert_order("CR-2", "CR-3", "CR-5", "CR-4", "CR-6")
         for r in self.rows():
             old = before[r[1]]
             self.assertEqual(r[1:4] + r[5:], old[1:4] + old[5:])
@@ -430,20 +420,16 @@ class MoveTests(Base):
 
     def test_F13c_move_with_rank_can_lower(self):
         self.assertEqual(self.run_main("move", "CR-2", "--rank", "5"), 0, self.err)
-        self.assert_order("CR-3", "CR-4", "issue/anthropic-90", "CR-5", "CR-2")
+        self.assert_order("CR-3", "CR-4", "CR-6", "CR-5", "CR-2")
         self.assertEqual(self.rows()[4][4], "2")
-
-    def test_F13d_move_accepts_a_ticket(self):
-        self.assertEqual(self.run_main("move", "anthropic-90"), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "issue/anthropic-90", "CR-4", "CR-5")
 
     def test_F14b_move_to_the_top_copies_the_stage_of_the_next_row(self):
         self.assertEqual(self.run_main("move", "CR-5", "--rank", "1"), 0, self.err)
-        self.assert_order("CR-5", "CR-2", "CR-3", "CR-4", "issue/anthropic-90")
+        self.assert_order("CR-5", "CR-2", "CR-3", "CR-4", "CR-6")
         self.assertEqual([r[4] for r in self.rows()], ["1", "1", "1", "1", "2"])
 
     def test_F13e_move_refuses_unknown_or_unranked_issues_and_bad_ranks(self):
-        for target in ("CR-9", "CR-77", "anthropic-91", "anthropic-99", "x"):
+        for target in ("CR-9", "CR-77", "anthropic-99", "x"):
             self.assert_refused(2, lambda: self.run_main("move", target), target)
         for rank in ("0", "6"):
             self.assert_refused(2, lambda: self.run_main("move", "CR-2", "--rank", rank), rank)
@@ -523,8 +509,6 @@ class SafetyTests(Base):
             "台帳だけにある": ledger_rank(5, 6), "順位が整数でない": ledger_rank(1, "1"),
             "台帳に同じ番号が 2 件": (LEDGER, dump(dict(ledger(), findings=ledger()["findings"] + [cr(4, 3)]))),
             "同じ番号の片方に順位が無い": (LEDGER, dump(dict(ledger(), findings=ledger()["findings"] + [cr(4, None)]))),
-            "票の順位が違う": (TICKET, "長期計画: `docs/pages/roadmap.json`（通し順位 3）\n".encode("utf-8")),
-            "票が完了": (TICKET, "長期計画: `docs/pages/roadmap.json`（完了。順位なし）\n".encode("utf-8")),
             "9 列の行": table(lambda r: r[1].pop()), "連番でない": table(lambda r: r[4].__setitem__(0, "6")),
             "同じ課題が 2 行": table(lambda r: r[4].__setitem__(1, "<code>CR-2</code>")),
             "読めない課題の名前": table(lambda r: r[4].__setitem__(1, "CR-5 ほか")),
@@ -543,13 +527,10 @@ class SafetyTests(Base):
         self.assert_refused(3, self.add, "表と台帳がそろって連番でない")
         git(self.root, "checkout", "-q", "HEAD~2", "--", ".")
         git(self.root, "commit", "-q", "-am", "t")
-        # 順位を持つ票が表に無い
-        self.put("issue/anthropic-91.md", "長期計画: `docs/pages/roadmap.json`（通し順位 6）\n".encode("utf-8"))
-        self.assert_refused(3, self.add, "票だけにある")
 
     def test_F09_a_file_changed_after_reading_is_not_overwritten(self):
         real = self.mod.read_bytes
-        for rel in (LEDGER, ROADMAP, TICKET):
+        for rel in (LEDGER, ROADMAP):
             seen = []
 
             def changed(p):
@@ -590,7 +571,7 @@ class SafetyTests(Base):
         self.assert_refused(5, self.add)
         left[:] = [1] * 9  # 10 回目で書ける
         self.assertEqual(self.add(), 0, self.err)
-        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "issue/anthropic-90", "CR-5")
+        self.assert_order("CR-2", "CR-3", "CR-10", "CR-4", "CR-6", "CR-5")
 
     def test_F10c_a_failed_rollback_names_the_files(self):
         real, done = self.mod._replace, []
@@ -607,7 +588,7 @@ class SafetyTests(Base):
         self.assertFalse([p for p in self.files() if p.endswith(".tmp")])
 
     def test_F10e_changes_by_another_writer_survive_the_rollback(self):
-        # 書く順は 台帳 → 順位表 → 票。順位表の置き換えに失敗し続ける間に、ほかの書き手が書く
+        # 書く順は 台帳 → 順位表。順位表の置き換えに失敗し続ける間に、ほかの書き手が書く
         for victim, code in ((ROADMAP, 5), (LEDGER, 6)):  # まだ書いていない物 / 自分が書いた後の物
             with self.subTest(victim=victim):
                 git(self.root, "checkout", "-q", "--", ".")
@@ -685,16 +666,12 @@ class SafetyTests(Base):
         self.assertEqual(self.add(None, "--dry-run", finding="別"), 0, self.err)
         self.assertIn("CR-11", self.out)
         self.assertIn("4 位", self.out)
-        for rel in (LEDGER, ROADMAP, TICKET):
+        for rel in (LEDGER, ROADMAP):
             git(self.root, "checkout", "-q", "--", ".")
             self.put(rel, self.path(rel).read_bytes().replace("問題4".encode(), "問題四".encode())
-                     .replace("内容CR-4".encode(), "内容四".encode()).replace("本文".encode(), "本文 2".encode()),
+                     .replace("内容CR-4".encode(), "内容四".encode()),
                      commit=False)
             self.assert_refused(4, self.add, rel)
-        # 最後の周で票に未 commit の変更が残っている。順位が変わらない票なら止まらない
-        changed = self.path(TICKET).read_bytes()
-        self.assertEqual(self.add(None, "--rank", "5"), 0, self.err)
-        self.assertEqual(self.path(TICKET).read_bytes(), changed)
 
     def test_F11d_missing_git_is_refused(self):
         with mock.patch.dict(os.environ, {"PATH": str(self.root)}):
@@ -770,12 +747,12 @@ GUIDE = "docs/pages/guide.json"
 
 
 def good_plan():
-    """順位 2 は未着手でリンクあり、3 は進行中、4 は進行中の票、5 は保留。"""
+    """順位 2 は未着手でリンクあり、3・4 は進行中、5 は保留。"""
     d = roadmap()
     rows = d["sections"][1]["blocks"][0]["rows"]
     rows[1][7] = LINK
     d["extra_tabs"] = []
-    for i, name, state in ((2, "CR-4", "進行中"), (3, "anthropic-90", "進行中"), (4, "CR-5", "保留")):
+    for i, name, state in ((2, "CR-4", "進行中"), (3, "CR-6", "進行中"), (4, "CR-5", "保留")):
         rows[i][6], rows[i][7] = state, LINK
         d["extra_tabs"].append(tab(name, LINK, state, rows[i][2]))
     return d
@@ -790,7 +767,7 @@ def guide():
     """good_plan の 4 つのリンクの先に、課題ごとの欄を置く。"""
     return {"id": "guide", "sections": [{"id": "keep", "heading": "h", "blocks": [
         {"type": "p", "html": "本文"}, progress("CR-3", "未着手"), progress("CR-4", "進行中"),
-        progress("anthropic-90", "進行中"), progress("CR-5", "保留")]}]}
+        progress("CR-6", "進行中"), progress("CR-5", "保留")]}]}
 
 
 class CheckTests(Base):
@@ -869,14 +846,6 @@ class CheckTests(Base):
             for rel in (ROADMAP, LEDGER):
                 self.assertIn(f"VIOLATION P1 {rel}: ", self.out)
             self.assertIn("SUMMARY violations=2 ", self.out)
-        line = "長期計画: `docs/pages/roadmap.json`（通し順位 4）\n"
-        for name, b in (("ticket-not-utf8", b"\xff\xfe"), ("ticket-two-ranks", (line * 2).encode("utf-8")),
-                        ("ticket-long-rank", line.replace("4", "4" * 5000).encode("utf-8"))):
-            with self.subTest(case=name):
-                self.reset()
-                self.path(TICKET).write_bytes(b)
-                self.both(1, ["P1"])
-                self.assertIn(f"VIOLATION P1 {TICKET}: ", self.out)
 
     def test_K03_wrong_shapes_are_p1(self):
         def table(d):
@@ -932,10 +901,6 @@ class CheckTests(Base):
             "ledger-copy": lambda d, r, t: (r[0].__setitem__(0, "2"), r[1].__setitem__(0, "1"),
                                             r.insert(0, r.pop(1)))},
             names={"same-issue-twice": "CR-2", "ledger-copy": "CR-3"})
-        with self.subTest(case="ticket-copy"):
-            self.reset()
-            self.path(TICKET).write_text("長期計画: `docs/pages/roadmap.json`（通し順位 5）\n", encoding="utf-8")
-            self.both(1, ["P2"])
         with self.subTest(case="only-in-ledger"):
             self.reset()
             d = ledger()
@@ -963,12 +928,12 @@ class CheckTests(Base):
 
     def test_K08_rows_and_tabs_are_one_to_one(self):
         self.plans(["P4"], {
-            "active-without-tab": lambda d, r, t: t.pop(0), "ticket-without-tab": lambda d, r, t: t.pop(1),
+            "active-without-tab": lambda d, r, t: t.pop(0), "second-active-without-tab": lambda d, r, t: t.pop(1),
             "held-without-tab": lambda d, r, t: t.pop(2),
             "tab-of-not-started": lambda d, r, t: t.append(tab("CR-3", LINK, "未着手", r[1][2])),
             "tab-of-unknown-issue": lambda d, r, t: t.append(tab("CR-9", LINK, "進行中", "x")),
             "same-label-twice": lambda d, r, t: t.append(copy.deepcopy(t[0]))},
-            names={"active-without-tab": "CR-4", "ticket-without-tab": "anthropic-90", "held-without-tab": "CR-5",
+            names={"active-without-tab": "CR-4", "second-active-without-tab": "CR-6", "held-without-tab": "CR-5",
                    "tab-of-not-started": "CR-3", "tab-of-unknown-issue": "CR-9", "same-label-twice": "CR-4"})
 
     def test_K09_tab_shape_is_p4(self):
@@ -1165,7 +1130,8 @@ class CheckTests(Base):
 
     def test_K23_gitlink_does_not_shift_other_files(self):
         head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},issue/anthropic-000.md")
+        # guide より先に読むページに置く。読み飛ばしを誤ると、guide の中身がずれて P6 が出る
+        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},docs/pages/design-philosophy.json")
         self.assertEqual(self.check("--staged"), (0, []), self.out + self.err)
         git(self.root, "rm", "-q", "--cached", ROADMAP)
         git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},{ROADMAP}")
@@ -1178,6 +1144,174 @@ class CheckTests(Base):
         self.put(ROADMAP, dump(d))
         self.assert_refused(3, self.add)
         self.assert_refused(3, lambda: self.run_main("move", "CR-5", "--rank", "1"))
+
+    # ---- 課題の票を置かせない（CR-77 の段 C。課題の置き場は台帳だけ）----
+    def stray(self, rel, body=b"x\n"):
+        self.path(rel).parent.mkdir(parents=True, exist_ok=True)
+        self.path(rel).write_bytes(body)
+
+    def violations(self):
+        return [x for x in self.out.splitlines() if x.startswith("VIOLATION ")]
+
+    def strays(self, *names):
+        """作業ツリーと index のどちらでも、P2 の行が names の順に 1 行ずつだけ出る。"""
+        self.stage()
+        for args in ((), ("--staged",)):
+            self.assertEqual(self.check(*args), (1, ["P2"]), (args, self.out, self.err))
+            self.assertEqual([x.split(": ")[0] for x in self.violations()], [f"VIOLATION P2 issue/{n}" for n in names], args)
+
+    def ticket_cell(self):
+        """順位表の 4 行目を票の名前にし、台帳の CR-6 の順位を外した木。"""
+        d, g = good_plan(), ledger()
+        d["sections"][1]["blocks"][0]["rows"][3][1] = "issue/anthropic-90"
+        g["findings"][6]["plan_rank"] = None
+        self.write(d)
+        self.path(LEDGER).write_bytes(dump(g))
+
+    def test_C01_a_ticket_path_in_related_is_refused(self):
+        self.assert_refused(2, lambda: self.add(related=["issue/anthropic-90.md"]))
+        self.assertIn("related", self.err)
+        self.assertNotIn("anthropic", self.err)  # 断った書き方を、正しい形として案内しない
+
+    def test_C02_a_ticket_cell_in_the_table_is_p2(self):
+        self.ticket_cell()
+        self.stage()
+        for args in ((), ("--staged",)):
+            self.assertEqual(self.check(*args), (1, ["P2"]), (args, self.out, self.err))
+            self.assertEqual(self.violations(), ["VIOLATION P2 順位: 順位表の 4 行目の課題を読めない: issue/anthropic-90"], args)
+
+    def test_C02b_add_and_move_refuse_a_ticket_cell(self):
+        self.ticket_cell()
+        for call in (self.add, lambda: self.run_main("move", "CR-5", "--rank", "1")):
+            self.assert_refused(3, call)
+            self.assertIn("順位表の 4 行目の課題を読めない: issue/anthropic-90", self.err)
+
+    def test_C03_any_markdown_directly_under_issue_is_p2(self):
+        head = "# 票\n長期計画: `docs/pages/roadmap.json`"
+        for name, body in (("anthropic-90.md", f"{head}（完了。順位なし）\n".encode("utf-8")),
+                           ("anthropic-91.md", f"{head}（通し順位 4）\n".encode("utf-8")),  # 中身は読まないので、写しの違いは出ない
+                           ("new.md", b"x\n"), ("NEW.MD", b"x\n"), ("x.md", b"\xff\xfe")):
+            with self.subTest(name=name):
+                self.reset()
+                self.stray(f"issue/{name}", body)
+                self.strays(name)
+
+    def test_C03b_each_stray_ticket_gets_its_own_line(self):
+        for name in ("b.md", "a.md"):
+            self.stray(f"issue/{name}")
+        real = os.listdir
+        with mock.patch.object(os, "listdir", lambda path=".": sorted(real(path), reverse=True)):  # 返る順番は決まっていない
+            self.strays("a.md", "b.md")
+
+    def test_C03c_index_and_working_tree_are_read_separately(self):
+        self.stray("issue/new.md")
+        self.assertEqual((self.check(), self.check("--staged")), ((1, ["P2"]), (0, [])))
+        self.stage()
+        self.path("issue/new.md").unlink()
+        self.assertEqual((self.check(), self.check("--staged")), ((0, []), (1, ["P2"])))
+
+    def test_C03d_a_directory_named_like_markdown_is_p2(self):
+        self.stray("issue/d.md/x.txt")
+        self.strays("d.md")
+
+    def test_C03e_only_the_exact_readme_name_is_allowed(self):
+        sha = git(self.root, "rev-parse", ":issue/README.md").strip()
+        git(self.root, "rm", "-q", "--cached", "issue/README.md")
+        git(self.root, "update-index", "--add", "--cacheinfo", f"100644,{sha},issue/readme.md")
+        self.assertEqual(self.check("--staged"), (1, ["P2"]), self.out + self.err)
+        self.assertIn("VIOLATION P2 issue/readme.md: ", self.out)
+        self.path("issue/README.md").unlink()
+        self.stray("issue/readme.md")
+        self.assertEqual(self.check(), (1, ["P2"]), self.out + self.err)
+        self.assertIn("VIOLATION P2 issue/readme.md: ", self.out)
+
+    def test_C03f_a_gitlink_named_like_a_ticket_is_p2(self):
+        head = git(self.root, "rev-parse", "HEAD").strip()
+        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{head},issue/anthropic-000.md")
+        self.assertEqual(self.check("--staged"), (1, ["P2"]), self.out + self.err)
+        self.assertEqual([x.split(": ")[0] for x in self.violations()], ["VIOLATION P2 issue/anthropic-000.md"])
+
+    def test_C03g_a_name_that_is_not_utf8_is_reported(self):
+        """Linux の UTF-8 でない名前は、単独のサロゲートで届く。そのまま出すと、出力の UTF-8 への書き出しで落ちる。"""
+        with mock.patch.object(os, "listdir", lambda path=".": ["README.md", "x\udc80.md"]):
+            self.assertEqual(self.check(), (1, ["P2"]), self.err)
+            self.assertRegex(self.out.encode("utf-8").decode("utf-8"), "VIOLATION P2 issue/x\ufffd+[.]md: ")
+            self.assert_refused(3, self.add)
+            self.assertRegex(self.err.encode("utf-8").decode("utf-8"), "issue/x\ufffd+[.]md")
+
+    def test_C04_readme_and_subdirectories_are_allowed(self):
+        for rel in ("issue/README.md", "issue/criteria/a.json", "issue/criteria/b.md"):
+            self.assertTrue(self.path(rel).is_file(), rel)  # 足場にあることが、この試験の入力
+        self.both(0, [])
+        self.assertEqual(self.add(), 0, self.err)
+
+    def test_C04c_names_not_ending_in_md_are_allowed(self):
+        for name in ("new.txt", "new.md.bak", "newmd", "md"):
+            self.stray(f"issue/{name}")
+        self.both(0, [])
+        self.assertEqual(self.add(), 0, self.err)
+
+    def test_C04b_a_tree_without_issue_is_allowed(self):
+        shutil.rmtree(self.root / "issue")
+        for name in ("absent", "plain-file"):
+            with self.subTest(case=name):
+                if name == "plain-file":
+                    self.path("issue").write_bytes(b"x\n")
+                self.both(0, [])
+                self.assertEqual(self.add(None, "--dry-run"), 0, self.err)
+        self.assertEqual(self.add(), 0, self.err)
+
+    def test_C05_add_and_move_refuse_while_a_ticket_exists(self):
+        move = ("move", "CR-5", "--rank", "1")
+        calls = {"add": self.add, "add-dry": lambda: self.add(None, "--dry-run"),
+                 "move": lambda: self.run_main(*move), "move-dry": lambda: self.run_main(*move, "--dry-run")}
+        self.stray("issue/new.md")
+        for name in ("untracked", "committed"):  # 見るのは作業ツリーの名前
+            if name == "committed":
+                self.reset()
+                self.stage()
+                git(self.root, "commit", "-q", "-m", "t")
+            for how, call in calls.items():
+                with self.subTest(case=name, call=how):
+                    self.reset()  # 前の呼び出しが誤って書いても、次の結果に残さない（追跡しない new.md は残る）
+                    self.assert_refused(3, call)
+                    self.assertIn("issue/new.md", self.err)
+
+    def test_C05b_a_long_ticket_name_is_cut_in_every_output(self):
+        self.stray("issue/" + "う" * 70 + ".md")
+        self.assertEqual(self.check(), (1, ["P2"]))
+        self.assertIn("issue/" + "う" * 40, self.out)
+        self.assertNotIn("う" * 61, self.out)
+        self.assert_refused(3, self.add)
+        self.assertIn("issue/" + "う" * 40, self.err)
+        self.assertNotIn("う" * 61, self.err)
+
+    def test_C06_an_unreadable_ledger_or_plan_hides_stray_tickets(self):
+        for rel in (LEDGER, ROADMAP):
+            with self.subTest(rel=rel):
+                self.reset()
+                self.stray("issue/new.md")
+                self.path(rel).write_bytes(b"{")
+                self.both(1, ["P1"])
+
+    def test_C07_a_ticket_name_cannot_be_moved(self):
+        self.assert_refused(2, lambda: self.run_main("move", "anthropic-90"))
+        self.assertIn("順位表に無い課題: anthropic-90", self.err)
+
+    def test_C08_an_unreadable_issue_directory_stops_everything(self):
+        real = os.listdir
+
+        def denied(path="."):
+            if Path(path).name == "issue":
+                raise PermissionError(13, "Permission denied", str(path))
+            return real(path)
+        with mock.patch.object(os, "listdir", denied):
+            for call in (lambda: self.run_main("check"), self.add, lambda: self.run_main("move", "CR-5", "--rank", "1")):
+                self.assert_refused(3, call)
+                self.assertIn("issue/ を読めない: PermissionError", self.err)
+                for path in (str(self.root), self.root.as_posix(), repr(str(self.root))[1:-1]):
+                    self.assertNotIn(path, self.out + self.err)
+            self.assertEqual(self.check("--staged"), (0, []))  # index は作業ツリーの権限に関係しない
 
     # ---- 進み具合の欄（CR-187 の B5a）----
     def reports(self, want, **kw):

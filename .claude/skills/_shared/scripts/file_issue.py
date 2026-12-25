@@ -3,11 +3,13 @@
 
 使い方:
   file_issue.py add  <entry.json> [--rank N] [--dry-run] [--root DIR]
-  file_issue.py move <CR-xx か anthropic-NN> [--rank N] [--dry-run] [--root DIR]
+  file_issue.py move <CR-xx> [--rank N] [--dry-run] [--root DIR]
   file_issue.py check [--staged] [--strict] [--root DIR]
 
-直すもの: .claude/skills/_shared/compliance-status.json（台帳）・docs/pages/roadmap.json（順位表とタブ）・
-          issue/anthropic-*.md（通し順位の写し）。HTML は、出力に出る build_portal.py の命令で作り直す。
+直すもの: .claude/skills/_shared/compliance-status.json（台帳）・docs/pages/roadmap.json（順位表とタブ）。
+          HTML は、出力に出る build_portal.py の命令で作り直す。
+置き場: 課題は台帳だけに置く（CR-77）。issue/ の直下に README.md（この綴りだけ）のほかの .md があれば、add と move は何も書かずに
+        止まり、check は P2 を出す。見るのは直下の名前だけで、中身・下のディレクトリの中・.md で終わらない名前は見ない。
 順位の既定: 順位表の先頭から、利用者の依頼の課題（requests が空でない CR）が続く間の直後。
           add で requests が空の時は --rank が必須。move は既定の位置より上にあれば何も変えない。
 番号: 作業ツリーの台帳と、git の履歴（全部の branch。取得していない物は見えない）の台帳にある CR の番号の、大きい方の次。
@@ -18,7 +20,7 @@
 entry.json のキー:
   必須 finding・content（順位表の「内容」）・owner（担当）: 空でない文字列
        acceptance: 空でない文字列の、空でない配列
-       related: "<パス>#CR-<番号>" か "issue/anthropic-<番号>.md" の配列（空でもよい）
+       related: "<パス>#CR-<番号>" の配列（空でもよい）
   任意 requests: [{"at": "YYYY-MM-DD", "text": "<原文。公開される。伏せる物は request-intake.json の redact>"}]
        priority（P1〜P3。既定 P1）・severity（High / Medium / Low。既定 Medium）・state（未着手 / 進行中。既定 未着手）
        after（先にやる課題）・relation（関係）・note: 文字列（既定は空）
@@ -27,8 +29,9 @@ entry.json のキー:
 check は何も書かず、順位表・課題のタブ・順位の写しの形と一致を確かめる（CR-187。規則の正本はこの一覧）。
   読むのは作業ツリー。--staged では index。commit の前に pre-git-ledger-gate.sh が --staged で呼ぶ。
   VIOLATION <規則> <場所>: <説明>（1 件でもあれば終了コード 1）
-    P1 台帳・長期計画・票を読めないか、形が違う（無い・衝突の印・JSON や UTF-8 の誤り・型の違い）。ほかの規則は見ない
-    P2 順位表の行が 10 個の文字列でない、順位が通し番号でない、課題の重なり、台帳・票の順位の写しとの違い
+    P1 台帳・長期計画を読めないか、形が違う（無い・衝突の印・JSON や UTF-8 の誤り・型の違い）。ほかの規則は見ない
+    P2 順位表の行が 10 個の文字列でない、順位が通し番号でない、課題の重なり、台帳の順位の写しとの違い、
+       issue/ の直下に README.md のほかの .md がある（上の「置き場」）
     P3 状態が 未着手・進行中・保留 のどれでもない
     P4 進行中・保留の行と課題のタブが 1 対 1 でないか、タブの形が違う
     P5 タブの 3 行が、順位表の 正本の docs・状態（と実在する日付）・内容 と同じでない
@@ -88,9 +91,9 @@ LINE_MAX = 300  # 出力の 1 行に出す説明の長さ
 GIT_TIMEOUT = 10
 HISTORY_TIMEOUT = 120  # 履歴の全部の差分を読む。-m は、合流の時だけに書いた番号も見るため。今の履歴で 20 秒ほど
 COLUMNS = ["順位", "課題", "内容", "優先度", "工程", "担当", "状態", "正本の docs", "先にやる課題", "関係"]
-CELL_RE = re.compile(r"<code>(CR-[0-9]+)</code>|issue/(anthropic-[0-9]+)")
-TICKET_RE = re.compile(r"^(長期計画: `docs/pages/roadmap\.json`（通し順位 )([0-9]+)(）)", re.M)
-RELATED_RE = re.compile(r"[^\s#]+#CR-[0-9]+|issue/anthropic-[0-9]+\.md")
+CELL_RE = re.compile(r"<code>(CR-[0-9]+)</code>")
+RELATED_RE = re.compile(r"[^\s#]+#CR-[0-9]+")
+NO_TICKETS = "issue/ に課題の票を置かない（課題は台帳だけに置く。file_issue.py add で起票する）"
 REQUIRED = ("finding", "content", "owner", "acceptance", "related")
 CHOICES = {"priority": ("P1", "P2", "P3"), "severity": ("High", "Medium", "Low"), "state": ("未着手", "進行中")}
 DEFAULTS = {"requests": [], "priority": "P1", "severity": "Medium", "state": "未着手",
@@ -160,7 +163,7 @@ def check_entry(e):
     a, r, q = e["acceptance"], e["related"], e.get("requests", [])
     need(isinstance(a, list) and a and all(text(x) for x in a), "acceptance は空でない文字列の、空でない配列")
     need(isinstance(r, list) and all(isinstance(x, str) and RELATED_RE.fullmatch(x) for x in r),
-         "related は <パス>#CR-<番号> か issue/anthropic-<番号>.md の配列")
+         "related は <パス>#CR-<番号> の配列")
     need(isinstance(q, list) and all(isinstance(x, dict) and set(x) == {"at", "text"} and is_date(x["at"])
                                      and text(x["text"]) for x in q),
          'requests は {"at": "YYYY-MM-DD", "text": 原文} の配列')
@@ -179,23 +182,28 @@ def is_date(s):
 # ---------- 読む・確かめる ----------
 
 def load_state(root):
-    """3 種のファイルを読み、形と、順位の写しの一致（両方向）を確かめる。"""
+    """台帳と長期計画を読み、形と、順位の写しの一致（両方向）と、課題がほかに置かれていないことを確かめる。"""
     raw = {}
     try:
-        tickets = sorted((root / "issue").glob("anthropic-*.md"))
-        for p in [root / LEDGER, root / ROADMAP, *tickets]:
-            raw[p.relative_to(root).as_posix()] = read_bytes(p)
+        for rel in (LEDGER, ROADMAP):
+            raw[rel] = read_bytes(root / rel)
         texts = {rel: b.decode("utf-8") for rel, b in raw.items()}
         ledger, plan = (parse_json(rel, texts[rel]) for rel in (LEDGER, ROADMAP))
-        rows, ranks = read_rows(texts, ledger, plan)
+        rows, ranks = read_rows(ledger, plan)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as x:
         raise Refuse(3, f"台帳か長期計画を読めない: {type(x).__name__}: {x}")
     check_copies(rows, ranks)
+    try:
+        tickets = list_tickets(root, False)
+    except ToolError as x:
+        raise Refuse(3, str(x))
+    if tickets:
+        raise Refuse(3, f"{NO_TICKETS}:\n  " + "\n  ".join(clip(t) for t in tickets))
     return {"raw": raw, "texts": texts, "ledger": ledger, "plan": plan}
 
 
-def read_rows(texts, ledger, plan):
-    """順位表の行と、台帳と票が持つ順位の写し。"""
+def read_rows(ledger, plan):
+    """順位表の行と、台帳が持つ順位の写し。"""
     rows = find_rows(plan)
     ids = [f["id"] for f in ledger["findings"]]
     twice = sorted({i for i in ids if ids.count(i) > 1})
@@ -204,14 +212,6 @@ def read_rows(texts, ledger, plan):
     ranks = {f["id"]: f["plan_rank"] for f in ledger["findings"] if f.get("plan_rank") is not None}
     if not isinstance(plan["extra_tabs"], list):
         raise Refuse(3, "extra_tabs が配列でない")
-    for rel, t in texts.items():
-        if rel in (LEDGER, ROADMAP):
-            continue
-        hits = TICKET_RE.findall(t)
-        if len(hits) > 1:
-            raise Refuse(3, f"{rel}: 通し順位の行が 2 つ以上ある")
-        if hits:
-            ranks[Path(rel).stem] = int(hits[0][1])
     return rows, ranks
 
 
@@ -238,7 +238,7 @@ def find_rows(plan):
 
 def row_name(row):
     m = CELL_RE.fullmatch(row[1])
-    return (m.group(1) or m.group(2)) if m else None
+    return m.group(1) if m else None
 
 
 def check_copies(rows, ranks):
@@ -357,13 +357,9 @@ def new_files(state, ledger, plan):
         if f["id"] in ranks:
             f["plan_rank"] = ranks[f["id"]]
     out = {}
-    for rel, old in state["texts"].items():
-        if rel in (LEDGER, ROADMAP):
-            new = to_json(ledger if rel == LEDGER else plan)
-            new = new.replace("\n", "\r\n") if "\r\n" in old else new
-        else:
-            rank = ranks.get(Path(rel).stem)
-            new = TICKET_RE.sub(lambda m: f"{m.group(1)}{rank}{m.group(3)}", old)
+    for rel, data in ((LEDGER, ledger), (ROADMAP, plan)):
+        old, new = state["texts"][rel], to_json(data)
+        new = new.replace("\n", "\r\n") if "\r\n" in old else new
         if new != old:
             out[rel] = new.encode("utf-8")
     return out
@@ -458,11 +454,24 @@ def run_git(root, what, *args, **kw):
     return r.stdout
 
 
+def ticket_names(names):
+    """issue/ の直下の名前のうち、課題の票とみなす物（名前の順）。"""
+    return sorted(n for n in names if n.lower().endswith(".md") and n != "README.md")
+
+
 def list_tickets(root, staged):
-    if not staged:
-        return sorted(p.relative_to(root).as_posix() for p in (root / "issue").glob("anthropic-*.md"))
-    names = run_git(root, "ls-files", "ls-files", "-z", "--", "issue/").decode("utf-8", "replace").split("\0")
-    return sorted({n for n in names if re.fullmatch(r"issue/anthropic-[^/\n]*\.md", n)})
+    """issue/ に置かれた課題の票の相対パス。中身は開かない。"""
+    if staged:
+        paths = run_git(root, "ls-files", "ls-files", "-z", "--", "issue/").decode("utf-8", "replace").split("\0")
+        names = {p[len("issue/"):].split("/")[0] for p in paths}
+    else:
+        try:
+            names = [os.fsencode(n).decode("utf-8", "replace") for n in os.listdir(root / "issue")]
+        except (FileNotFoundError, NotADirectoryError):
+            names = []
+        except OSError as x:
+            raise ToolError(f"issue/ を読めない: {type(x).__name__}")
+    return [f"issue/{n}" for n in ticket_names(names)]
 
 
 def read_tree(root, staged, rels):
@@ -715,15 +724,10 @@ def check_tree(raw):
     missing = [("P1", rel, "無いか、衝突中で決まった版が無い") for rel in (LEDGER, ROADMAP) if rel not in raw]
     if missing:
         return missing, []
-    texts, data, wrong = {}, {}, []
-    for rel in (r for r in raw if r not in PAGE_FILES.values()):
+    data, wrong = {}, []
+    for rel in (LEDGER, ROADMAP):
         try:
-            texts[rel] = raw[rel].decode("utf-8")
-            if rel in (LEDGER, ROADMAP):
-                data[rel] = parse_json(rel, texts[rel])
-            else:
-                for hit in TICKET_RE.findall(texts[rel]):
-                    int(hit[1])  # 桁が多すぎる数字を、この票の誤りとして出す
+            data[rel] = parse_json(rel, raw[rel].decode("utf-8"))
         except (Refuse, ValueError, RecursionError) as x:
             wrong.append(unreadable(x, rel))
     if wrong:
@@ -733,9 +737,9 @@ def check_tree(raw):
     if wrong:
         return [("P1", rel, why) for rel, why in wrong], []
     try:
-        rows, ranks = read_rows(texts, ledger, plan)
-    except (Refuse, ValueError) as x:
-        return [unreadable(x, next((r for r in texts if str(x).startswith(f"{r}: ")), "台帳と長期計画"))], []
+        rows, ranks = read_rows(ledger, plan)
+    except Refuse as x:
+        return [unreadable(x, "台帳と長期計画")], []
     cache = {}
 
     def sections_of(page):
@@ -752,8 +756,10 @@ def check_tree(raw):
 
 def cmd_check(a):
     root = Path(a.root or DEFAULT_ROOT).resolve()
-    rels = [LEDGER, ROADMAP, *list_tickets(root, a.staged), *PAGE_FILES.values()]
-    bad, notes = check_tree(read_tree(root, a.staged, rels))
+    tickets = list_tickets(root, a.staged)
+    bad, notes = check_tree(read_tree(root, a.staged, [LEDGER, ROADMAP, *PAGE_FILES.values()]))
+    if not any(rule == "P1" for rule, _, _ in bad):  # 読めない時は P1 だけを出す
+        bad = [("P2", rel, NO_TICKETS) for rel in tickets] + bad
     for rule, place, why in bad:
         print(f"VIOLATION {rule} {clip(place)}: {clip(why, LINE_MAX)}")  # 値の長さと制御文字は、ここで必ず抑える
     for rule, place, why in notes:

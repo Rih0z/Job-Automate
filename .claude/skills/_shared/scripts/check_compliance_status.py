@@ -4,7 +4,7 @@
   V1 cache の principle id と status の principles のキーが全単射でない
   V2 status の値が enum 外
   V3 evidence のパスがリポジトリに実在しない、またはリポジトリ相対パスでない（絶対パス・.. でルート外を指す）
-  V4 backlog / partial なのに cr が無い、または cr が findings の id でも、実在する課題の票（issue/<名前>.md）でもない
+  V4 backlog / partial なのに cr が無い、または cr が findings の id でない
   V5 findings の id 重複、severity / status が enum 外
   V6 cache の principle が必須キーを欠く、source が sources に無い、または id が重複している
   V7 findings の requests（利用者の要望の記録）が [{"at": 文字列, "text": 文字列}] でない、
@@ -16,7 +16,7 @@
      enums.finding_priority が定数と食い違う（enums かそのキーが無ければ比べない）
   V9 公式原則のカタログの名前（anthropic-best-practices・anthropic-principles）の近くに、原則の件数を固定して
      書いた行がある（原則が増えると古くなる。件数を書かず『同ファイルの principles』と書く）。
-     見るのは git が追跡する *.md と docs/pages/*.json。日付つきの記録（issue/・review-history・changelog と history の file・『- YYYY-MM-DD』で始まる行）は見ない。
+     見るのは git が追跡する *.md と docs/pages/*.json。日付つきの記録（review-history・changelog と history の file・『- YYYY-MM-DD』で始まる行）は見ない。
      見つけないもの: カタログの名前から 80 字より離れた件数、1 桁の数、漢数字、原則の後ろの単位の無い数（『原則 137』）、
      原則との間に上の式に無い語が入る書き方
   V10 review-conflict-policy.json の adopted_by（手書きの利用先の一覧）が、実際に参照する skill と食い違う。
@@ -45,7 +45,6 @@ NEEDS_CR = {"partial", "backlog"}
 FINDING_SEVERITY = {"High", "Medium", "Low"}
 FINDING_STATUS = {"open", "backlog", "done", "false-positive", "obsolete"}
 FINDING_PRIORITY = {"P1", "P2", "P3"}
-ISSUE_FILE = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\.md")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _CATALOG = r"anthropic-(?:best-practices|principles)"
 _WORD = r"(?:原則|(?<!anthropic-)\bprinciples?\b)"
@@ -55,7 +54,7 @@ _COUNT = (rf"(?:{_NUMBER}(?:件|個|項目)?\s*の?\s*(?:公式の?|official\s+)
           rf"|{_WORD}{_JOIN}{_NUMBER}(?:件|個|項目))")
 FIXED_COUNT = re.compile(rf"{_CATALOG}[^\n]{{0,80}}?{_COUNT}|{_COUNT}[^\n]{{0,80}}?{_CATALOG}", re.I)
 POLICY = ".claude/skills/_shared/review-conflict-policy.json"
-DATED_RECORDS = ("issue/", ".claude/review-history/")
+DATED_RECORDS = (".claude/review-history/",)
 HISTORY_FILE = re.compile(r"(?:^|/)(?:changelog|history)\.(?:md|json)$", re.I)
 DATED_ENTRY = re.compile(r"\s*[-*] \d{4}-\d{2}-\d{2}")
 REQUIRED_KEYS = ("id", "category", "source", "section", "statement", "quote", "check", "verified", "used_by")
@@ -181,8 +180,8 @@ def check(cache, status, root):
             continue
         if isinstance(s, str) and s in NEEDS_CR and not cr:
             v.append(f"V4 {pid} は {s} なのに cr が無い")
-        if cr and cr not in finding_ids and not (ISSUE_FILE.fullmatch(cr) and os.path.isfile(os.path.join(root, cr))):
-            v.append(f"V4 {pid} の cr {cr} が findings にも、issue/ の票にも無い")
+        if cr and cr not in finding_ids:
+            v.append(f"V4 {pid} の cr {cr} が findings に無い")
     return v
 
 
