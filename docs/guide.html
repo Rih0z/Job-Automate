@@ -114,7 +114,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p class="note"><strong><code>CR-188</code>（起票の検査の見逃しを直す）の進み具合</strong>　状態: 保留　日付: 2026-12-25。済んだこと: 関連の欄を、票の先頭の部分だけから読む形を作り、試験を書いた（公開はまだ）。残り: 見分けようの無い 1 つの形を限界と認めるかの返事（<a href="decisions.html">判断のページ</a>の 33）を待つ。順位と概要: <a href="roadmap.html#tab-x-issue-cr-188">長期計画のこの課題のタブ</a>。</p>
 <p class="note"><strong><code>CR-61</code>（利用者の指示の記録から漏れる物を無くす）の進み具合</strong>　状態: 進行中　日付: 2026-12-26。済んだこと: 端末の負荷が高い時に、記録の仕組みが時間切れになって指示が抜けることを突き止めた。抜けた 61 件の行き先を確かめ、手つかずの 1 件を課題にした。残り: 指示が抜けない形に直す。順位と概要: <a href="roadmap.html#tab-x-issue-cr-61">長期計画のこの課題のタブ</a>。</p>
 <h3>まだ始めていない課題</h3>
-<p class="note"><strong><code>CR-77</code>（課題の置き場を 1 つに寄せる）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: 9 件の票を台帳の <code>CR-224</code>〜<code>CR-232</code> に移し、票の名前を使う文を直した。残り: 課題を足す道具から、票の扱いを外す。順位と概要: <a href="roadmap.html#tab-x-issue-cr-77">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-77</code>（課題の置き場を 1 つに寄せる）の進み具合</strong>　状態: 進行中　日付: 2026-12-26。済んだこと: 別の場所にあった課題の票 9 件を、ほかの課題と同じ台帳へ移した。残り: 検査の道具から、古い置き場の扱いを外す。順位と概要: <a href="roadmap.html#tab-x-issue-cr-77">長期計画のこの課題のタブ</a>。</p>
 <p class="note"><strong><code>CR-93</code>（台帳への同時の書き込みを守る）の進み具合</strong>　状態: 終えた　日付: 2026-12-24。済んだこと: 課題を足す・要望や記録を足す命令が順番に書くようになり、同時に書いても消えない。課題の番号も、消した課題の番号を使い回さない。</p>
 </section>
 <section id="sec-push-checks" data-portal-subpanel>
@@ -153,7 +153,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p>新しい試験は、名前が <code>test_*.py</code>・<code>test_*.sh</code>・<code>*.test.sh</code> なら自動で見つかる（<code>git add</code> した後。<code>fixtures</code> の下は拾わず、<code>run_tests.py</code> がある <code>scripts/tests/</code> では、それだけを回す）。新しい検査は、道具の中の一覧 <code>CHECKS</code> に足す。決まりの文にあっても回さない物（この端末だけの設定を見る物、作った成果物を 1 つずつ渡して使う物など）は、理由を <code>EXCLUDED</code> に書く。</p>
 <p>回す物の中に、書き方の誤りを見つける <code>lint_code.py</code> がある（<code>CR-218</code>（シェルと Python の書き方の誤りを道具で見つける））。シェルは <code>ShellCheck</code>、Python は <code>ruff</code> という公開の道具を使い、引用符の漏れや、いつまでも使い回される既定値などを見つける。Python は、当たればふつう動きの誤りになる規則だけを選び、シェルは、道具の既定の規則から、主に、正しい書き方に当たる物を除いて使う。版と中身の照合用の値は <code>lint-requirements.txt</code> で固定し、道具はこのリポジトリの <code>.tmp/lint-tools/</code> にだけ入る。GitHub の上では自動で入れ、入れられなければ失敗にする。手元では自動で取得せず、道具が無ければ飛ばして <code>OK (skipped=1)</code> と出す（<code>run_checks.py</code> では「中で飛ばした試験 1 件」と出る。確かめた事にはならない）。誤りでない所が当たった時は、理由を添えて外す。Python はその行の終わりに <code># noqa: E722 — 理由</code>、シェルは前の行に <code># shellcheck disable=SC2086 # 理由</code> と書く。見る規則の一覧と、除いた規則の理由は、<code>lint_code.py</code> の中にある。</p>
 <p>限界: 見るのは Windows の環境だけ。別のエージェントによる審査や、文章の良し悪しは見ない。落ちても公開済みの物は戻らないので、直して <code>push</code> し直す。</p>
-<p class="note"><strong><code>CR-218</code>（書き方の誤りを道具で見つける）の進み具合</strong>　状態: 進行中　日付: 2026-12-26。済んだこと: 書き方の誤りを見つける道具 2 つを、役に立つ規則だけに絞って入れた。見つかった本物の誤り 6 か所を直した。残り: 除いている規則 1 つを、ほかの課題の直しの後に戻す。順位と概要: <a href="roadmap.html#tab-x-issue-cr-218">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-218</code>（書き方の誤りを道具で見つける）の進み具合</strong>　状態: 終えた　日付: 2026-12-26。済んだこと: シェルと Python の書き方の誤りを、道具で毎回見つけるようにした。見つかった本物の誤りは直した。</p>
 </section>
 <section id="sec-other-repos" data-portal-subpanel>
 <h3>改善をほかのリポジトリへ反映する仕組み</h3>
