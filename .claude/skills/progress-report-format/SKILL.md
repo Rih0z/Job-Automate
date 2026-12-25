@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python -X utf8 -B "${CLAUDE_SKILL_DIR}/
 argument-hint: "[期間 YYYY-MM-DD〜YYYY-MM-DD（省略時は直近 1 週間）]"
 metadata:
   provenance: domain-prompt
-  version: "2.4.2"
+  version: "2.4.3"
 ---
 
 # 進捗報告の形式
@@ -79,6 +79,7 @@ metadata:
 
 ## 更新履歴
 
+- 2.4.3: `writing_rules` の観点ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。規則の文と判定は変えていない。
 - 2.4.2: allowed-tools の `Bash` を、`${CLAUDE_SKILL_DIR}` で場所まで決めた `render_report.py` と `git log` に絞り、本文のコマンドを同じ書き方にした（CR-112）。
 - 2.4.1: `--spec` を使う時に手順 2 と 4 の criteria を読み替えることと、終了コード 2 のうち引数の誤り（`usage: `）の見分けを書いた。取り組みの章でも、事実が無い時の「なし」「記録なし（要記入）」の 1 件を受ける（それまでは誤りになり、段階を作らないと通らなかった）（CR-195）。
 - 2.4.0: criteria の欄の型・章の id の重なり・置き場所の印の誤りを、traceback でなく欄の名前と理由つきの終了コード 2 で返す。読む file の上限（5 MB）、`-o` の書き込みの誤り（終了コード 2）、想定外の例外（終了コード 3）を足した。取り組みの progress が文字列でない時はデータの誤りにする。取り組みの未定義のキー（`note` を `notes` と書いた時など）も誤りにする。

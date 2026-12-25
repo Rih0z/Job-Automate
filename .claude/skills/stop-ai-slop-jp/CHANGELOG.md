@@ -2,6 +2,10 @@
 
 この記録の `CR-xx` は、移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+## [0.2.19-local] - 2026-12-25
+
+- `criteria/scoring.json` の blocker のうち、対応表（`by_blocker`）に項目の無い 6 件に、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。問い・合格点・blocker の条件は変えていない。
+
 ## [0.2.18-local] - 2026-12-25
 
 - `criteria/scoring.json` の対応表（`evidence_catalog`）に無かった日本語の基準 22 項目のうち、20 項目を、軸と blocker の外で使う一覧（`other_uses` の notation・sentence・wording・structure）に入れた（CR-147）。残りの 2 項目（vary-repeated-endings・do-not-chain-sentences）は、リズムの扱いを決めるまで入れず、理由を `unmapped` に書いた。カタログの全項目がどちらかにあることを試験で確かめる。

@@ -6,7 +6,7 @@ allowed-tools: Read Grep Glob Agent
 argument-hint: "[candidates-dir] (省略時は ./oss-contributions/open/)"
 metadata:
   provenance: author-preference
-  version: "1.4"
+  version: "1.4.1"
 ---
 
 # OSS貢献候補の審査（エージェント分離実行）
@@ -119,6 +119,7 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.4.1: `criteria/oss-contribution.json` の観点ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない。
 - 1.4: 独自性が △ の時の総合判定が決まっていなかった所を決めた。❌ が無ければ HOLD、残りに ❌ があれば REJECT（CR-197）。ほかの組み合わせの判定は変えていない。
 - 1.3: 手動専用に合わせて description と使用例を `/review-oss-contribution` 起動前提に改め、テンプレートに完全パスの埋め込み欄を作り、パスを skill ディレクトリ基準にし、yaml が無い環境の判定語彙を `references/rubric.md` に揃え、評価シナリオを追加。
 - 1.2: 4基準・判定規則・共通原則・重大度を `references/rubric.md`、出力形式と出力に含めない情報を `references/output-format.md` に分離。repo 固有ファイルが無い環境の代替を明記。`criteria/oss-contribution.json` の日付注記を削除。

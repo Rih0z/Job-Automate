@@ -1,12 +1,12 @@
 ---
 name: source-verification-scan
-description: "調査・レポート・記事の成果物に、非公開情報・裏取り不能な伝聞・実在しない参照先(捏造ナビゲーション)・未確認のフレーミング(位置付け)が混入していないかをゼロ・トレランスで検査し、PASS/FAIL の判定と hit(行番号・原文の引用・カテゴリ・推奨処置)の一覧を返して、結果を review-record として保存する。research-deliverable-review / general-news-research / it-tech-news-research / review-blog 等、外部公開する調査系成果物の確定前に使う。Use when the user asks to 'ソース検証して', '非公開情報が混ざっていないか確認', '出典スキャン', 'source verification scan', '公開前チェック'. 内部限定の文書、品質全般の採点(research-deliverable-review を使う)、文章表現の推敲には使わない。"
+description: "手動専用。/source-verification-scan [対象ファイル] で起動する（自然文の依頼では起動しない）。調査・レポート・記事の成果物に、非公開情報・裏取り不能な伝聞・実在しない参照先(捏造ナビゲーション)・未確認のフレーミング(位置付け)が混入していないかをゼロ・トレランスで検査し、PASS/FAIL の判定と hit(行番号・原文の引用・カテゴリ・推奨処置)の一覧を返して、結果を review-record として保存する。research-deliverable-review / general-news-research / it-tech-news-research / review-blog 等、外部公開する調査系成果物の確定前に使う。使う場面: ソース検証、出典スキャン、非公開情報が混ざっていないかの確認、公開前チェック。内部限定の文書、品質全般の採点(research-deliverable-review を使う)、文章表現の推敲には使わない。"
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, WebFetch, Agent, Write, Bash(python .claude/skills/_shared/scripts/list_review_records.py:*), Bash(python .claude/skills/_shared/scripts/append_review_record.py:*), Bash(python3 .claude/skills/_shared/scripts/list_review_records.py:*), Bash(python3 .claude/skills/_shared/scripts/append_review_record.py:*)
 argument-hint: "[検査対象ファイルのパス(複数可)]"
 metadata:
   provenance: author-preference
-  version: "1.4"
+  version: "1.4.1"
 ---
 
 # ソース検証スキャン(非公開情報・伝聞・捏造導線チェック)
@@ -22,12 +22,15 @@ metadata:
 ## 前提条件
 
 - Python 3 が実行できること。本 skill は同一リポジトリの `.claude/skills/_shared/scripts/`(`list_review_records.py` / `append_review_record.py`)と `.claude/skills/_shared/review-record.schema.json` に依存する。他リポジトリへ移す場合は `_shared` も一緒に配置する。`_shared` が無い環境では、過去記録の検索と永続化を省き、その旨を最終報告に書く(検査そのものは `criteria/categories.json` だけで行える)
-- 検査対象はローカルのファイル。URL の裏取りには WebFetch を使う
+- 検査対象はローカルのファイル。出典の取り方は、確かめることで分ける
+  - ページがあるか、何の話かを見る: WebFetch。変換と要約を通した答えなので、数値と引用の根拠にはしない
+  - 数値・日付・鉤括弧の引用(カテゴリ F・G): 検査エージェントが Bash で `curl -sSL '<URL>'` を実行し、返った原文の中に、その文字列があるかを検索して確かめる(事前許可の外なので、承認を求められることがある)
+  - 原文に文字列が出ないページ(PDF、読み込んだ後に描くページ)と、`curl` を使えない環境: 文字のまま読める公開の版を探す。見つからなければ未確認(カテゴリ F)として扱う
 - コマンド例の `python` は Python 3 を指す。`python` が無く `python3` だけがある環境(macOS の標準など)では `python3` に置き換えて実行する。2 つのスクリプトの実行(Bash)と一時 JSON の保存(Write)は `allowed-tools` で事前に許可している
 
 ## 禁止対象カテゴリ
 
-観点定義 (SoT) = `.claude/skills/source-verification-scan/criteria/categories.json`。7カテゴリ(A-G)の検査方法・許容出典・出力形式を保持する(本文へ prose 重複記載しない)。dispatch 先エージェントには対象ファイルのパスと本 JSON のパスのみ渡す。
+観点定義 (SoT) = `.claude/skills/source-verification-scan/criteria/categories.json`。7カテゴリ(A-G)の検査方法・許容出典・出力形式を保持する(本文へ prose 重複記載しない)。検査を任せる別エージェント(以下、検査エージェント)に渡すものは手順 2 で決める。
 
 ## launder禁止の原則(取得手段が変わっても不変)
 
@@ -43,7 +46,7 @@ metadata:
    python .claude/skills/_shared/scripts/list_review_records.py --target "<対象ファイル名またはタイトルの一部>"
    ```
 
-2. 検査を別エージェントに任せる: 対象ファイルのパスと `criteria/categories.json` のパスだけを渡す(自己レビュー禁止)。呼び出し元セッションの意図・執筆過程は渡さない。例外は 1 で控えた前回の BLOCKER と指摘で、これだけはプロンプトに含めてよい。検査エージェントは読むだけで、対象ファイルを作成・変更・削除しない(書き込み系ツールを持たない `readonly-reviewer` があればそれで起動する)。出力形式は同 JSON の `output_format` に従わせる。
+2. 検査エージェントに任せる: 対象ファイルのパスと、`criteria/categories.json` のパスと、前提条件の「出典の取り方」の 3 項目の文だけを渡す(自己レビュー禁止)。呼び出し元セッションの意図・執筆過程は渡さない。例外は 1 で控えた前回の BLOCKER と指摘で、これだけはプロンプトに含めてよい。検査エージェントは読むだけで、対象ファイルを作成・変更・削除しない(書き込み系ツールを持たない `readonly-reviewer` があればそれで起動する)。出力形式は同 JSON の `output_format` に従わせる。
 3. 判定を読む: BLOCKER は、`per_hit` の判定が「非公開NG」になった hit を指す(`output_format.blocker_definition`)。BLOCKER が 0 件なら 6 へ進む。
 4. 処置する: 下の「対応アクション」で、BLOCKER ごとに削除、公開出典への置換、表現の中立化のどれかを行う。
 5. 再検査する: 処置後のファイルで 2 と 3 をやり直す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。この skill の重大な指摘は BLOCKER で、同じ趣旨かはカテゴリと hit の箇所で判定する。BLOCKER が残る間は公開しない。
@@ -51,12 +54,12 @@ metadata:
 
 ## 使用例
 
-- ユーザー: 「この記事 `reports/xxx.md` を公開前にソース検証して」 → 過去記録を検索 → 対象パスと `categories.json` のパスだけを別エージェントに渡して検査 → hit が出たカテゴリ(例: 出典 URL が実在しない)を行ごと削除または公開出典へ置換 → 再検査して BLOCKER 0 件を確認 → 記録を永続化
+- ユーザー: `/source-verification-scan reports/xxx.md` → 過去記録を検索 → 対象パスと `categories.json` のパスと出典の取り方を検査エージェントに渡して検査 → hit が出たカテゴリ(例: 出典 URL が実在しない)を行ごと削除または公開出典へ置換 → 再検査して BLOCKER 0 件を確認 → 記録を永続化
 - 判定が割れる例: 事実は公開情報で確認できるが「社内で採用が進んでいる」と位置付けた一文 → 位置付けに公開出典が無いので hit とし、位置付けを削って、公開情報で確認できる事実だけを残す。事実も確認できなければ文ごと削除する
 
 ## 失敗時の対処
 
-- 別エージェントを起動できない・出力に JSON が無い: 自分で代行せず、起動条件を直して再実行する(自己レビュー禁止)
+- 検査エージェントを起動できない・出力に JSON が無い: 自分で代行せず、起動条件を直して再実行する(自己レビュー禁止)
 - WebFetch が失敗した出典: 到達不能を hit の根拠にせず、別の公開一次情報で再確認する。取れなければ「裏付け不能」として削除対象にする
 - `list_review_records.py` が該当なし: 過去記録なしとして進めてよい
 - `append_review_record.py` が非ゼロ終了: 終了コード 1 は標準エラーの内容(必須フィールド欠落等)に従って JSON を直し再実行する。判定に関わる欄は「永続化」のとおり検査エージェントに出し直させる。終了コード 2 は JSON の中身でなく、ファイルの配置か書き込みの失敗なので、そちらを直す
@@ -89,6 +92,19 @@ python .claude/skills/_shared/scripts/append_review_record.py <一時JSONファ�
 
 対応アクションの選び方: 同内容が公開一次情報で確認できれば置換、確認できなければ削除する。1 つの文に、公開情報で確認できる事実と、内部情報か裏付けの無い位置付けが混ざる時だけ、中立化する。
 
----
+## 評価シナリオ
 
-*作成: 2026-09-01(非公開情報スキャナの設計から汎用パターンを抽出)。更新履歴: 1.0 = 初版。1.1 = `criteria/categories.json` のカテゴリ C（噂、伝聞、匿名 SNS 投稿）、D（一次に届かない二次解説だけの情報）、F（原文で確かめていない数値、日付、引用と、実在しない参照先）、G（位置付けや分類が公開情報で確かめられない記述）の検査方法に、報道に帰属させた因果の文の確認、転載ページの署名と同じ原データの再報道、要約や抽出ツールの出力を根拠にしないこと、不在の主張の探索範囲、範囲から点への言い換え、データ系列の題名の確認を加えた。前提条件に python の読み替えと事前許可のツールを書き、再検査の上限(3 回)と検査エージェントの読み取り専用を明記し、対応アクションの節を最終報告の前に移した。BLOCKER の定義を `categories.json` に置き、スキャン手順を番号付きの 6 段階にし、description に成果物、最終報告に書かないものを書いた。argument-hint の山括弧を角括弧に変えた。1.2 (2026-11-30) = 再検査の上限（3 回）をやめ、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行と、重大な指摘の対応の 1 文にした（CR-81 の段 2）。1.3 (2026-12-25) = 記録に残った BLOCKER の一覧（`blocking_findings`）を書き、判定と食い違う記録は保存されないことと、その時の直し方を書いた（CR-213）。1.4 (2026-12-25) = 表現の中立化が、出典の無い一般論を残せると読めた所を直し、残る文の全部を公開出典で確認できる時に限った（CR-197）。以降の変更は version を上げた時点でここに追記する。*
+1. 出典 URL のページに無い数値が 1 つある記事: その行を引用したカテゴリ F の BLOCKER が出て、FAIL になる
+2. 事実は公開情報で確かめられるが、「業界の主流」に出典が無い文: カテゴリ G の BLOCKER になり、処置で位置付けだけを削り、事実を残す
+3. 本人の公式アカウントの発言を、permalink と原文つきで引いた文: カテゴリ C の例外に当たり、公開OK になる
+
+## 更新履歴
+
+作成: 2026-09-01(非公開情報スキャナの設計から汎用パターンを抽出)。version を上げた時に、先頭へ 1 行足す。
+
+- 1.4.1 (2026-12-25): カテゴリごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない。手動専用であることと起動の仕方を説明の先頭に書き、WebFetch と原文の取得の使い分けを書いた。推奨処置の語と検査エージェントの呼び名をそろえ、評価シナリオを足し、更新履歴を箇条書きにした。
+- 1.4 (2026-12-25): 表現の中立化が、出典の無い一般論を残せると読めた所を直し、残る文の全部を公開出典で確認できる時に限った（CR-197）。
+- 1.3 (2026-12-25): 記録に残った BLOCKER の一覧（`blocking_findings`）を書き、判定と食い違う記録は保存されないことと、その時の直し方を書いた（CR-213）。
+- 1.2 (2026-11-30): 再検査の上限（3 回）をやめ、不合格の後の進め方を共通の規則（loop_policy）を指す 1 行と、重大な指摘の対応の 1 文にした（CR-81 の段 2）。
+- 1.1: `criteria/categories.json` のカテゴリ C（噂、伝聞、匿名 SNS 投稿）、D（一次に届かない二次解説だけの情報）、F（原文で確かめていない数値、日付、引用と、実在しない参照先）、G（位置付けや分類が公開情報で確かめられない記述）の検査方法に、報道に帰属させた因果の文の確認、転載ページの署名と同じ原データの再報道、要約や抽出ツールの出力を根拠にしないこと、不在の主張の探索範囲、範囲から点への言い換え、データ系列の題名の確認を加えた。前提条件に python の読み替えと事前許可のツールを書き、再検査の上限(3 回)と検査エージェントの読み取り専用を明記し、対応アクションの節を最終報告の前に移した。BLOCKER の定義を `categories.json` に置き、スキャン手順を番号付きの 6 段階にし、description に成果物、最終報告に書かないものを書いた。argument-hint の山括弧を角括弧に変えた。
+- 1.0: 初版。

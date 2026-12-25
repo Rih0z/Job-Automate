@@ -5,6 +5,7 @@
     {
       "id": "versioned_filenames",
       "name": "バージョン番号付きファイル名",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。版は Git が持つので、ファイル名では持たない。",
       "command": "find . -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" \\( -name \"*_v[0-9]*\" -o -name \"*_new.*\" -o -name \"*_old.*\" -o -name \"*_backup*\" -o -name \"*_copy*\" -o -name \"* (1).*\" -o -name \"* (2).*\" \\)",
       "severity": "HIGH",
       "rationale": "Gitがバックアップ機能を提供するため、ファイル名でのバージョン管理は不要かつ紛れの元"
@@ -12,6 +13,7 @@
     {
       "id": "os_artifacts",
       "name": "OS由来のゴミファイル",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。OS や誤ったパスから生まれたファイルは、repo の中身ではない。",
       "command": "find . -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" \\( -iname \"nul\" -o -name \".DS_Store\" -o \\( -path \"./C:*\" ! -path \"./*/*\" \\) \\)",
       "severity": "HIGH",
       "rationale": ".DS_Store は .gitignore への追記も併せて提案する。ルート直下の `C:*` は Windows パスが誤ってディレクトリ名になった残骸の検出用。find は検査が走れば終了コード 0 で、ヒット無しは出力が空"
@@ -19,6 +21,7 @@
     {
       "id": "root_build_residue",
       "name": "テスト・ビルドの残骸がルートに漏れていないか",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。作り直せる出力をルートに残さない。",
       "command": "find . -maxdepth 1 \\( -name htmlcov -o -name coverage -o -name dist -o -name build -o -name __pycache__ -o -name coverage.xml -o -name .coverage \\)",
       "severity": "MEDIUM",
       "rationale": "ルート直下にあり、かつプロジェクトの通常のビルド出力先として明示的に規約化されていない場合のみ該当"
@@ -26,6 +29,7 @@
     {
       "id": "oversized_files",
       "name": "肥大化ファイル",
+      "operational_reason": "しきい値は GitHub の上限の資料から取った（URL は rationale）。登録簿の項目ではなく、警告だけにして削除を提案しないのは運用判断。",
       "command": "find . -size +50M -not -path \"./.git/*\" -not -path \"*/node_modules/*\"",
       "severity": "WARN",
       "rationale": "しきい値 50M の根拠: GitHub は 50 MiB 超のファイルで警告、100 MiB 超を拒否する（https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github、2026-11-26 確認）。find の -size +50M は MiB 単位で切り上げて比べる。Git LFS の使用や .gitignore 追加を検討する余地の指摘のみ、削除は提案しない"
@@ -33,6 +37,7 @@
     {
       "id": "gitignore_gaps",
       "name": ".gitignore 漏れ",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。生成物と記録のファイルを追跡しない。",
       "command": "git ls-files | grep -E \"\\.pyc$|__pycache__/|\\.coverage$|htmlcov/|\\.log$|node_modules/\"",
       "severity": "MEDIUM",
       "rationale": "先に precheck が終了コード 0（git 管理下）であることを確かめる。非 0 なら「対象外(git 管理外)」。command の grep は終了コード 0=ヒット、1=ヒット無し、2 以上=検査不能。1件以上ヒットしたら .gitignore への追記とトラッキング解除を提案",
@@ -41,6 +46,7 @@
     {
       "id": "root_clutter",
       "name": "ルート直下の散らかり",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。ルートの一覧を、その repo が書いている構成と目で照らす。",
       "command": null,
       "severity": "WARN",
       "rationale": "機械判定しない(判断支援のみ)。ルート直下のファイル一覧を README/CLAUDE.md の「トップレベル構成」と照合し、規約が無い場合は種類の異なるファイルが無秩序に増えていないか目視確認する"
@@ -48,6 +54,8 @@
     {
       "id": "numeric_target_drift",
       "name": "数値目標の整合性ドリフト",
+      "practices": ["DOC-14"],
+      "operational_reason": "項目が支えるのは、値にいつ時点かを添える所だけ。測定コマンドも書かせること、宣言と実際に強制している値の食い違い、同じ値の重複、それぞれの重さは運用判断。",
       "command": "grep -rnE \"[0-9]+%|[0-9]+点以上|閾値\" CLAUDE.md .claude docs",
       "severity_rules": {
         "HIGH": "prose の宣言と実際の強制値(CI閾値変数・validator定数等)が食い違っている、または全く強制されていない",

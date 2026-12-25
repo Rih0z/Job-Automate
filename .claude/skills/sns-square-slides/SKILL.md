@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Agent Bash(python3 --version) Bash(python --
 argument-hint: "<元にする記事・資料の絶対パス> [出力先ディレクトリの絶対パス]"
 metadata:
   provenance: domain-prompt
-  version: "1.1.3"
+  version: "1.1.4"
 ---
 
 # SNS 投稿用の正方形スライド 4 枚
@@ -103,6 +103,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.1.4（2026-12-25）: `review_checklist` の観点ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない
 - 1.1.3（2026-12-25）: allowed-tools の `Bash` を、`make_square_cards.py`（`python3` と `python`）と版の確かめだけに絞った（CR-112）
 - 1.1.2（2026-12-25）: `python3` が無い環境での読み替えを書いた。`--preflight` が、UTF-8 でない Windows で日本語のフォント名を読めずに落ちるのを直した（CR-215）
 - 1.1.1（2026-12-25）: 道具の確かめに `--config` を付け、`cards.json` で指定したフォントを確かめる形にした

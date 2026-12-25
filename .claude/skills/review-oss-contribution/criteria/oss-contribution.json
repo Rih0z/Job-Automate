@@ -8,6 +8,7 @@
     {
       "id": "originality",
       "name": "独自性チェック(最重要)",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。何を見るかは checks のとおり。",
       "critical": true,
       "checks": [
         "自プロジェクトの独自開発で発見・実装した知見か",
@@ -21,6 +22,7 @@
     {
       "id": "prior_art",
       "name": "先行技術チェック",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。何を見るかは checks のとおり。",
       "critical": false,
       "checks": [
         "同じアプローチが既に提案されていないか",
@@ -31,6 +33,8 @@
     {
       "id": "feasibility",
       "name": "実現可能性チェック",
+      "practices": ["code-review.small-self-contained-changes"],
+      "operational_reason": "項目が支えるのは PR を小さくする所だけ。行数の目安と、対象の言語で書けるか、CI とテストを通せるかは運用判断。",
       "critical": false,
       "checks": [
         "PRが小規模(初回貢献の場合は目安+50行以内)に収まるか",
@@ -41,6 +45,8 @@
     {
       "id": "strategy",
       "name": "戦略チェック",
+      "practices": ["code-review.small-self-contained-changes"],
+      "operational_reason": "項目が支えるのは PR を 1 つの目的に絞る所だけ。Issue と PR を同時に出すことと、Issue にどこまで書くかは運用判断。",
       "critical": false,
       "checks": [
         "Issue + 最小PR を同時に出す計画か",

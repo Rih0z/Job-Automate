@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(find:*) Bash(grep:*) Bash(ls:*) Bash(pwd:*) Bash(git ls-files:*) Bash(git rev-parse:*)
 metadata:
   provenance: author-preference
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # リポジトリ衛生パトロール
@@ -113,3 +113,4 @@ HIGH または MEDIUM の問題が検出された場合、修正を実施して�
 - 1.2.0: 使用例を 4 件に増やし、出力に検査コマンド出力の引用（根拠）を求める記述を追加。更新履歴の形式を版数基準に統一。
 - 1.3.0 (2026-11-26): 起動方法 /repo-hygiene-patrol と手動専用を明記。失敗判別を終了コードに変更し checks.json の 2>/dev/null を除去。root_clutter を目視項目として分離。allowed-tools を絞り、しきい値の根拠と評価シナリオを追加。
 - 1.3.1 (2026-12-25): 手動専用の skill の説明は Claude に届かないので、「依頼を受けたら案内する」の文を外した。
+- 1.3.2 (2026-12-25): checks.json の項目ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない。
