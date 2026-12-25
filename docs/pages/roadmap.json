@@ -282,8 +282,8 @@
               "<code>P2</code>",
               "1",
               "<code>targets:T2</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "<code>CR-203</code>・<code>CR-199</code>",
               "<code>CR-192</code>・<code>CR-173</code>"
             ],
@@ -2838,6 +2838,30 @@
             {
               "type": "p",
               "html": "出典の取得日・期限の欄をそろえ、期限切れで止まる検査にする（Anthropic のカタログの読み込みは済み）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-210",
+      "label": "CR-210",
+      "sections": [
+        {
+          "id": "issue-cr-210-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "端末ローカルの対象の 2 つ目に古いまま残っている物（公式の原則のカタログ・判定表 2 つ・用語の対応表・反映していない commit 4 件）を新しくし、何を入れたかの選択の記録を作る"
             }
           ]
         }
