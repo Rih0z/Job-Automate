@@ -2,7 +2,7 @@
 """check_deck.py — deck-facts.json を scope=deck の auto practice で検査し、auto-results.json を出す。
 
 使い方: python check_deck.py <deck-facts.json> --practices <slide-best-practices.json> -o <auto-results.json>
-終了コード: 0=違反なし / 1=違反あり / 2=読込エラー。候補（candidates）は終了コードに影響しない。
+終了コード: 0=違反なし / 1=違反あり / 2=実行できない（読み込みや書き込みの失敗、想定外の例外。違反の有無は分からない）。候補（candidates）は終了コードに影響しない。
 判定ロジックは _shared/scripts/slide_checks.py の evaluate_check（構成仕様の検査と共通）。
 
 候補（2026-11 追加。点数に入れない。点検員が画像で確かめるための手がかり。0 件でも問題が無いとは限らない）:
@@ -23,15 +23,20 @@ import json
 import os
 import re
 import sys
+import traceback
 import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "_shared", "scripts"))
-import slide_checks as sc  # noqa: E402
-
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
+
+try:
+    import slide_checks as sc  # noqa: E402
+except Exception as e:  # _shared を写し忘れた時など。例外のまま落ちると終了コードが 1 になる
+    print("ERROR: 部品を読み込めない: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+    sys.exit(2)
 
 TERM = re.compile(r"[ァ-ヴー]{3,}|[一-龥々]{2,}|[A-Za-z0-9]{3,}")
 COMMON_TERMS = {
@@ -229,7 +234,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         facts = sc.load_json(args.facts)
-        practices = sc.load_json(args.practices).get("practices", [])
+        practices = sc.load_json(args.practices)
+        for doc, key, path in ((facts, "slides", args.facts), (practices, "practices", args.practices)):
+            if not isinstance(doc, dict) or not isinstance(doc.get(key), list):  # 0 件と読むと「違反なし」になる
+                raise ValueError("%s: %s の配列が無い（別の file ではないか）" % (path, key))
+        practices = practices["practices"]
     except (OSError, ValueError) as e:
         print("ERROR: %s" % e, file=sys.stderr)
         return 2
@@ -253,4 +262,9 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # 例外で落ちると終了コードが 1 になり、「違反あり」と見分けられない
+        traceback.print_exc()
+        print("ERROR: 実行できなかった（判定ではない）: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        sys.exit(2)

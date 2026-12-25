@@ -4,7 +4,7 @@
 使い方: python render_deck.py <deck.pptx> -o <出力フォルダ> [--dpi 70]
 出力: <出力フォルダ>/<deck名>.pdf と <出力フォルダ>/slide-01.png, slide-02.png, …（この実行で作った画像だけを、標準出力に 1 行 1 枚で表示。出力フォルダに前の版の画像が残っていても消さず、表示もしない）
 
-終了コード: 0=画像ができた / 2=画像化できない（描画ソフトが無い、PDF 化か画像化の失敗、画像が 1 枚もできない。理由を標準エラーに出す）
+終了コード: 0=画像ができた / 2=画像化できない（描画ソフトが無い、PDF 化か画像化の失敗、画像が 1 枚もできない、想定外の例外。理由を標準エラーに出す）
 
 描画ソフトは次の順に探す（見つからなければ終了コード 2。画像なしで点検するときは「描画未確認」と報告する）:
   1. 環境変数 SOFFICE（LibreOffice の soffice の絶対パス）
@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 
 
 for _s in (sys.stdout, sys.stderr):  # Windows の既定の文字コードで日本語の出力が落ちないようにする
@@ -119,4 +120,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # 例外で落ちると終了コードが 1 になり、書いてある終了コードに無い値になる
+        traceback.print_exc()
+        print("ERROR: 実行できなかった（判定ではない）: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        sys.exit(2)

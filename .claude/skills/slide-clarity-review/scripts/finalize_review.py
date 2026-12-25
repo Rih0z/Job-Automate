@@ -22,7 +22,7 @@ reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passe
   not_applicable（対象外にした practice と理由）を足す。
   --write: record を _shared/scripts/append_review_record.py の save_record で検査して保存する（不正なら保存しない）。
   保存先は <dir>/slide-clarity-review/。--history-root が無ければ <dir> はこのリポジトリの .claude/review-history/。
-標準出力: record の JSON。終了コード: 0=PASS / 1=FAIL / 3=reviewer の出力が不正（再出力を依頼する）/ 2=読込エラー・引数の誤り・保存の拒否か失敗。
+標準出力: record の JSON。終了コード: 0=PASS / 1=FAIL / 3=reviewer の出力が不正（再出力を依頼する）/ 2=読込エラー・引数の誤り・保存の拒否か失敗・想定外の例外。
 """
 import argparse
 import glob
@@ -30,19 +30,24 @@ import hashlib
 import json
 import os
 import sys
+import traceback
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHARED = os.path.join(HERE, "..", "..", "_shared", "scripts")
 sys.path.insert(0, HERE)
 sys.path.insert(0, SHARED)
-import gate  # noqa: E402
-import slide_checks as sc  # noqa: E402
-from append_review_record import save_record, unique_keys  # noqa: E402
-
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
+
+try:
+    import gate  # noqa: E402
+    import slide_checks as sc  # noqa: E402
+    from append_review_record import save_record, unique_keys  # noqa: E402
+except Exception as e:  # _shared を写し忘れた時など。例外のまま落ちると終了コードが 1 になる
+    print("ERROR: 部品を読み込めない: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+    sys.exit(2)
 
 SKILL = "slide-clarity-review"
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))  # .claude/skills/<skill>/scripts -> repo root
@@ -136,11 +141,16 @@ def main(argv=None):
     score_mode = args.score_mode or "min"
     try:
         auto = sc.load_json(args.auto)
+        if not isinstance(auto, dict) or not isinstance(auto.get("violations"), list):  # 違反 0 件と読むと PASS になりうる
+            raise ValueError("%s: violations の配列が無い（別の file ではないか）" % args.auto)
         with open(args.review, encoding="utf-8") as f:
             review_text = f.read()
         doc = sc.load_json(args.practices)
         clarity = sc.load_json(args.clarity)
-        totals = sc.deck_fact_totals(sc.load_json(args.facts)) if args.facts else None
+        facts = sc.load_json(args.facts) if args.facts else None
+        if args.facts and (not isinstance(facts, dict) or not isinstance(facts.get("slides"), list)):  # 0 件と読むと対象外の検査が通る
+            raise ValueError("%s: slides の配列が無い（別の file ではないか）" % args.facts)
+        totals = sc.deck_fact_totals(facts) if args.facts else None
     except (OSError, ValueError) as e:
         print("ERROR: %s" % e, file=sys.stderr)
         return 2
@@ -227,4 +237,9 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # 例外で落ちると終了コードが 1 になり、FAIL と見分けられない
+        traceback.print_exc()
+        print("ERROR: 実行できなかった（判定ではない）: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        sys.exit(2)

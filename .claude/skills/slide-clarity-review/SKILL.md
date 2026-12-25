@@ -6,7 +6,7 @@ allowed-tools: Read Write Glob Grep Agent Bash(python .claude/skills/slide-clari
 argument-hint: "<レビュー対象 .pptx の絶対パス>"
 metadata:
   provenance: domain-prompt
-  version: "1.5.3"
+  version: "1.5.4"
 ---
 
 # 完成スライドの分かりやすさレビュー（点検 → 修正 → 再点検）
@@ -23,6 +23,8 @@ metadata:
 
 ## 手順（リポジトリのルートから実行）
 
+`<作業dir>` は、利用者の指定が無ければ `.tmp/slide-clarity-review/<資料の名前>`（資料の中身が入るので、git に入れない）。無ければ手順 1 の script が作る。どの script でも、終了コード 2 は「実行できなかった」で、点検の結果ではない（下の「エラー時」）。
+
 1. **事実の抽出**: `python .claude/skills/slide-clarity-review/scripts/extract_deck.py <deck.pptx> -o <作業dir>/deck-facts.json`。スライド毎に次を得る。
    - 内容: 見出し・本文量・箇条書き数・段落テキスト・画像数。
    - 文字サイズ: 明示指定された最小値。
@@ -31,7 +33,7 @@ metadata:
    - ノート: 本文（`notes_text`）と文字数（`notes_chars`）、画面の文字数（`screen_chars`。見出しと表のセルを含む）、レイアウト名（`layout_name`）。
    - 取れないもの: 継承されたフォントと色、テーマ色（解決しない）、グループ内の座標、描画結果。limitations に検査できた割合（`font checked` / `color checked` / `color theme-based`）が出る。このスクリプト自体は画像を作らない。画像は手順 1b で作る。
 1b. **画像化（できる限り行う）**: `python .claude/skills/slide-clarity-review/scripts/render_deck.py <deck.pptx> -o <作業dir>/images`（LibreOffice で PDF にし、poppler でスライドごとの PNG にする。描画ソフトは環境変数 `SOFFICE` / `PDFTOPPM`、PATH、または作業フォルダの上にある持ち運び版（`00_vendor`）から探す。初回は設定の作成に数分かかることがある）。標準出力に、この実行で作った画像のパスが出る（同じフォルダに残った前の版の画像は出ない）。描画ソフトが無ければ終了コード 2 で理由を出す。そのときは PowerPoint で書き出した画像を使うか、「描画未確認」と報告する。
-2. **機械検査**: `python .claude/skills/slide-clarity-review/scripts/check_deck.py <作業dir>/deck-facts.json --practices .claude/skills/_shared/slide-best-practices.json -o <作業dir>/auto-results.json`（違反があれば終了コード 1）。
+2. **機械検査**: `python .claude/skills/slide-clarity-review/scripts/check_deck.py <作業dir>/deck-facts.json --practices .claude/skills/_shared/slide-best-practices.json -o <作業dir>/auto-results.json`（0=違反なし / 1=違反あり / 2=実行できない。2 の時は、違反の有無が分からないので先へ進まない）。
    - `candidates`（候補）も出る: 空のプレースホルダー（`empty_placeholder`）、図形の部分的な重なり（`partial_overlap`）、複数の章の見出しに出る語（`repeated_topic_terms`）、所在に対応しない出典番号（`orphan_citations`）、表の推定の高さのはみ出し（`table_overflow`）、目次と本文の見出しの章番号の食い違い（`agenda_chapter_mismatch`。`only_in_agenda`／`only_in_body`。「第N章」「第N・M章」「第N〜M章」「Chapter N」、全角数字と漢数字の一〜十九を数える。50 を超える範囲は数えない。番号の無い章は拾えない）、ノートが長く画面が短いスライド（`notes_only_context`。ノート 200 字以上かつ画面の 2 倍以上。暫定値）。**候補は点数に入れず、終了コードにも影響しない**。点検員が画像で確かめるための手がかりで、0 件でも問題が無いとは限らない（2026-11 の実測では、重なりの候補は枠が重なるだけのものが大半、出典番号の候補は参考文献のページの見出しが取れない資料で取りこぼした）
 3. **別エージェントで観点判定**: `readonly-reviewer` を起動し、下記の入力だけを渡す。
    - `deck-facts.json`（`shapes` の位置・大きさ・塗りを、整列・余白・視線の起点の判定に使わせる。`text_blocks` は、表のセルを含む文面を位置順に並べたもの）、`auto-results.json`、**手順 1b の画像（全スライド。標準出力に出たパスだけを渡し、フォルダごと渡さない。1 枚ずつ開かせる）**
@@ -44,7 +46,7 @@ metadata:
 4. **検査とゲート判定**: reviewer の JSON を保存し、`python .claude/skills/slide-clarity-review/scripts/finalize_review.py --deck <deck.pptx> --auto <作業dir>/auto-results.json --review <作業dir>/reviewer.json --practices .claude/skills/_shared/slide-best-practices.json --clarity .claude/skills/slide-clarity-review/criteria/clarity.json --facts <作業dir>/deck-facts.json`。
    - **記録は、採用する結果に 1 回だけ**: まず `--write` を付けずに実行する。どの返却も、終了コード 3 の解消と、画像を渡せない時の 14 点の上限の確認（手順 3）と、下の「対象外の事後確認」を済ませてから点を確定する。確定した 1 回目の点で、2 回目の採点が要るか（下の「点数のぶれ」）を決める。採用する結果が決まってから、その命令に `--write` を付けて記録する。PASS でも FAIL でも必ず記録する。同じ版に FAIL の record が 1 件でもあると手順 7 の確認は通らないので、採用しない結果は記録しない。出し直しと 2 回目の返却は、前の返却を上書きせず、別の名前（`reviewer-2.json` など）で保存する。
    - 終了コード 3: reviewer の出力が不正（JSON でない・同じ欄が 2 回・`id` が文字列でない・UTF-8 にできない字・軸の欠落・点数範囲外・citations 空・llm 観点の判定漏れ・対象外にできない観点の対象外・理由の無い対象外・機械の条件 `auto_trigger` と矛盾する対象外・対象外にした観点や存在しない id を接頭辞にした引用・`story_findings` の欠落と形の不正）。標準エラーの理由を添えて再出力を依頼する。`auto_trigger` を持つ観点を対象外にするには `--facts` が要る。
-   - 0=PASS / 1=FAIL。`--write` で `.claude/review-history/slide-clarity-review/` に record が保存される（このリポジトリでは git が無視する。手元だけの記録）。終了コード 2 は、読み込みか引数の誤りか、record を保存できなかった時で、判定ではない。点検したのが別のリポジトリの資料なら、`--history-root <作業dir>/history` を付けて、この skill を置いたリポジトリに record を書かない。record には点検した .pptx の `target.sha256` と、対象外の一覧 `not_applicable` と、合格を止めた理由の一覧 `blocking_findings`（PASS なら空。script が書く）が入る。
+   - 0=PASS / 1=FAIL。`--write` で `.claude/review-history/slide-clarity-review/` に record が保存される（このリポジトリでは git が無視する。手元だけの記録）。終了コード 2 は、読み込みか引数の誤りか、record を保存できなかった時か、想定外の例外で、判定ではない。点検したのが別のリポジトリの資料なら、`--history-root <作業dir>/history` を付けて、この skill を置いたリポジトリに record を書かない。record には点検した .pptx の `target.sha256` と、対象外の一覧 `not_applicable` と、合格を止めた理由の一覧 `blocking_findings`（PASS なら空。script が書く）が入る。
    - **対象外の事後確認**（記録の前に行う）: 出力の JSON の `not_applicable`・`reviewer_axis_scores` と、`reviewer.json` の軸ごとの citations を並べて読み、対象外にした観点の内容を理由に軸を下げていないかを確かめて報告に書く（接頭辞の無い引用は機械で照合できないため）。下げていたら、その軸の出し直しを依頼し、捨てた回の点と判定、下げていた軸と引用を報告に書く。
    - **点数の決め方（既定は `--score-mode min`）**: 軸の点数 = min(軸が参照する 28 項目の合否から導いた点数（28 項目のうち `closing-slide` と `content-source`、それに軸が参照しない 5 項目は設計図〈deck-spec〉の段階の検査で、完成後の点検では判定も減点もしない。設計図を通していない資料では、締めのスライドと根拠の所在を点検員が画像と `text_blocks` で見て、欠けていれば点検員の点数と `fixes` に出す）, 点検員が付けた点数)。対象外の観点は減点しない（対象外と合格は同じ点）。導出は、must の失敗で −6、llm 判定の should の失敗で −3、機械検査の should の失敗で −2（違反が 3 枚以上なら −4）を、20 点から引く（暫定値）。点検員は、引用を付けて点数を下げられるが、導出点より上げられない。出力の `axis_basis` に、軸ごとの減点の内訳が出る。`--score-mode derived` は導出のみ、`reviewer` は点検員の点数のみ（旧方式）。
    - **点数のぶれ**: 同じ版を別の点検員が採点すると、llm 判定の合否が割れて、点数が 10 点以上動くことがある（2026-11 の実測: 同じ版で 45 点と 60 点）。合計が合格線（80 点）の ±10 点以内のときは、別の点検員にもう 1 回独立に判定させ、判定が分かれたら不合格の方、同じ判定なら点の低い方を採り、それだけを記録する。報告には両方の点と判定を書く。採らなかった回にだけある must の不合格も報告に書き、手順 5 で直す対象に入れる。
@@ -140,8 +142,8 @@ limitations: <描画未確認・描画ソフトの差・検査できた割合>
 |---|---|
 | .pptx が開けない・存在しない | 実行せず、正しい絶対パスを求める |
 | `readonly-reviewer` を起動できない | `general-purpose` で再試行し、prompt に「ファイルを作成・変更・削除しない」と明記する。それでも失敗したら未実施と報告し、現セッションで代替採点しない |
-| 画像化できない（`render_deck.py` が終了コード 2） | PowerPoint で書き出した画像があれば使う。無ければ構造とテキストだけで点検し、limitations に「描画未確認」と書き、視覚設計と可読性は 14 点を上限にする |
-| スクリプトが実行できない（python が無い、`slide-best-practices.json` が無い、終了コード 2） | 点検を飛ばさない。実行できなかった内容を報告して停止する |
+| 画像化できない（`render_deck.py` が終了コード 2。資料のパスか出力先の誤りなら、直して再実行する） | PowerPoint で書き出した画像があれば使う。無ければ構造とテキストだけで点検し、limitations に「描画未確認」と書き、視覚設計と可読性は 14 点を上限にする |
+| スクリプトが実行できない（python が無い、`slide-best-practices.json` が無い、`render_deck.py` 以外の終了コード 2） | 点検を飛ばさない。実行できなかった内容を報告して停止する |
 
 ## 使用例
 
@@ -149,6 +151,7 @@ limitations: <描画未確認・描画ソフトの差・検査できた割合>
 
 ## 更新履歴
 
+- 1.5.4（2026-12-25）: 作業フォルダが無い時に例外で落ちて「違反あり」「FAIL」と同じ終了コード 1 になる、別の JSON を渡すと「違反なし」「PASS」になる、の 2 つを、終了コード 2 にした。作業フォルダの置き場を決め、`extract_deck.py` が作る形にした（CR-112）。
 - 1.5.3（2026-12-25）: allowed-tools の `Bash` を、手順で使う 4 つの script（抽出・画像化・機械検査・判定）だけに絞った（CR-112）。
 - 1.5.2（2026-12-25）: `render_deck.py` は、pdftoppm が失敗した時と画像が 1 枚もできない時に、終了コード 2 で理由を出す（前は 1 と 0 で、画像化できなかったと読めなかった）。
 - 1.5.1（2026-12-25）: 枚数を減らした版を同じフォルダで画像にし直した時、前の版の画像まで点検員に渡っていたので、この実行で作った画像だけを一覧に出し、その画像だけを渡す形にした（CR-215）

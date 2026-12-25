@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """extract_deck.py — .pptx から事実情報（deck-facts.json）を抽出する。
 
-使い方: python extract_deck.py <deck.pptx> -o <deck-facts.json>
+使い方: python extract_deck.py <deck.pptx> -o <deck-facts.json>（出力先のフォルダが無ければ作る）
+終了コード: 0=抽出できた / 2=実行できない（.pptx を開けない、書き込みの失敗、想定外の例外）
 依存: 標準ライブラリのみ（zipfile + xml.etree）。python-pptx は使わない。
 
 注意: python-pptx を使っていた旧版を、依存を減らすため標準ライブラリで書き直した版（2026-11）。
@@ -52,17 +53,22 @@ import os
 import posixpath
 import re
 import sys
+import traceback
 import unicodedata
 import zipfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "_shared", "scripts"))
-import slide_checks as sc  # noqa: E402
-
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
+
+try:
+    import slide_checks as sc  # noqa: E402
+except Exception as e:  # _shared を写し忘れた時など。例外のまま落ちると終了コードが 1 になる
+    print("ERROR: 部品を読み込めない: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+    sys.exit(2)
 
 NS = {
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
@@ -623,10 +629,16 @@ def main(argv=None):
                            "color checked: %d/%d slides" % (color_checked, total),
                            "color theme-based: %d slides" % theme_slides,
                            "group shapes not checked for overlap: %d slides" % sum(1 for s in slides if s.pop("has_group"))]}
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # 例外で落ちると終了コードが 1 になり、ほかの script の判定の 1 と紛れる
+        traceback.print_exc()
+        print("ERROR: 実行できなかった（判定ではない）: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        sys.exit(2)

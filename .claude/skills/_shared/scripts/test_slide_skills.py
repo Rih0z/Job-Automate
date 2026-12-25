@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -850,6 +851,13 @@ class Finalize(unittest.TestCase):
         self.assertIn("axes mismatch: missing ax4", out)
         self.assertIn("llm_results missing: fx-llm-should", out)
 
+    def test_auto_results_of_wrong_shape_is_not_a_pass(self):
+        """--auto に別の JSON を渡した時、機械検査の違反が 0 件だったと読んで PASS にしない（CR-112）。"""
+        self.auto = write_json(self.d, "a.json", {"slides": []})
+        code, out = self.finalize({"axes": axes_of(90), "llm_results": llm_ok(), "fixes": [], "story_findings": []})
+        self.assertEqual(code, 2, out)
+        self.assertIn("ERROR", out)
+
     def test_T54_extract_includes_paragraphs(self):
         pptx = os.path.join(self.d, "good.pptx")
         build_pptx(pptx, "good")
@@ -862,6 +870,63 @@ class Finalize(unittest.TestCase):
 # ================================================================ 点数の導出・text_blocks・日本語の機械検査（2026-11 追加）
 JA_CHECK = os.path.join(SKILLS, "slide-japanese-review", "scripts", "check_ja_slide.py")
 RENDER = os.path.join(REVIEW_SCRIPTS, "render_deck.py")
+
+
+class CannotRunIsNotAVerdict(unittest.TestCase):
+    """実行できなかった時は終了コード 2。1 は「違反あり」「FAIL」の意味なので、例外で落ちて 1 になると判定と取り違える（CR-112）。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = self.tmp.name
+        self.missing = os.path.join(self.dir, "no-such-dir", "out.json")
+
+    def assert_cannot_run(self, script, *args):
+        code, text = run(script, *args)
+        self.assertEqual(code, 2, text)
+        self.assertIn("ERROR", text)
+
+    def test_check_deck_missing_output_folder(self):
+        facts = write_json(self.dir, "facts.json", {"slides": []})
+        self.assert_cannot_run(CHECK, facts, "--practices", write_json(self.dir, "p.json", practices_doc()), "-o", self.missing)
+
+    def test_check_deck_inputs_of_wrong_shape(self):
+        """欄の無い JSON（別の file を渡した時など）を「違反なし」と読ませない。"""
+        good = {"facts": {"slides": []}, "practices": practices_doc()}
+        for key, value in (("facts", []), ("facts", {}), ("practices", {})):
+            with self.subTest(key=key, value=value):
+                doc = dict(good, **{key: value})
+                self.assert_cannot_run(CHECK, write_json(self.dir, "facts.json", doc["facts"]),
+                                       "--practices", write_json(self.dir, "p.json", doc["practices"]),
+                                       "-o", os.path.join(self.dir, "out.json"))
+
+    def test_scripts_without_shared_modules(self):
+        """_shared を写し忘れた環境。import の失敗も 1 にしない。"""
+        folder = os.path.join(self.dir, "skills", "slide-clarity-review", "scripts")
+        os.makedirs(folder)
+        for name in ("check_deck.py", "extract_deck.py", "finalize_review.py", "gate.py"):
+            shutil.copyfile(os.path.join(REVIEW_SCRIPTS, name), os.path.join(folder, name))
+        for name in ("check_deck.py", "extract_deck.py", "finalize_review.py"):
+            with self.subTest(script=name), mock.patch.dict(os.environ, {"PYTHONIOENCODING": "cp932"}):
+                self.assert_cannot_run(os.path.join(folder, name))
+
+    def test_extract_deck_makes_output_folder(self):
+        """手順の最初の script なので、作業フォルダが無ければ作る。作れない時は 2。"""
+        pptx = os.path.join(self.dir, "a.pptx")
+        build_pptx(pptx, "good")
+        code, text = run(EXTRACT, pptx, "-o", self.missing)
+        self.assertEqual(code, 0, text)
+        self.assertTrue(os.path.isfile(self.missing))
+        self.assert_cannot_run(EXTRACT, pptx, "-o", os.path.join(pptx, "sub", "out.json"))  # 親が file
+
+    def test_render_deck_missing_deck(self):
+        with mock.patch.dict(os.environ, {"SOFFICE": sys.executable, "PDFTOPPM": sys.executable}):
+            self.assert_cannot_run(RENDER, os.path.join(self.dir, "none.pptx"), "-o", os.path.join(self.dir, "img"))
+
+    def test_finalize_inputs_of_wrong_shape(self):
+        empty = write_json(self.dir, "empty.json", {})
+        self.assert_cannot_run(os.path.join(REVIEW_SCRIPTS, "finalize_review.py"), "--deck", empty, "--auto", empty,
+                               "--review", empty, "--practices", empty, "--clarity", empty)
 
 
 class DerivedScoring(unittest.TestCase):
@@ -1334,6 +1399,8 @@ class NotApplicable(unittest.TestCase):
         self.assertIn("fx-trig cannot be not applicable (auto_trigger holds: citation_marker_total >= 1)", out)
         code, out = self.finalize(llm, "--facts", self.facts([]))
         self.assertEqual(code, 0, out)
+        code, out = self.finalize(llm, "--facts", self.auto)  # 別の JSON。条件が成り立たないと読んで通さない
+        self.assertEqual(code, 2, out)
 
     def test_T80_not_applicable_is_not_penalized_and_recorded(self):
         import gate
