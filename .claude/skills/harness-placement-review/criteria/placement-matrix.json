@@ -1,6 +1,6 @@
 {
   "schema": "placement-matrix/v1",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "policy": "決まり・手順・連携を、どの仕組み（CLAUDE.md・rules・skill・subagent・workflow・hook・permissions・MCP・plugin・output style）に置くかを判定する表。各行の principles は .claude/skills/_shared/anthropic-principles/ の ID（判定の根拠と逐語の quote はそちらにあり、この表には写さない）。basis: official は公式の文言から直接言えるもの、official-derived は公式の文言を当てはめた解釈、operator は公式に無い運用者の判断。operator の行は外してよく、公式準拠の合否には使わない。",
   "mechanisms": [
     {
@@ -205,9 +205,9 @@
     {"id": "P16", "target": "claude-md", "check": "人向けの経緯・説明が常時読み込まれていないか（@import でも費用は減らない）", "move_to": ["human-docs"], "basis": "operator", "principles": ["claude-md.imports-dont-reduce-cost", "claude-md.line-necessity"]}
   ],
   "audit_groups": [
-    {"id": "G1", "name": "常時の指示", "items": "CLAUDE.md・AGENTS.md（取り込み先）・.claude/rules/*.md・CLAUDE.local.md", "checks": ["P01", "P02", "P03", "P04", "P13", "P15", "P16"]},
+    {"id": "G1", "name": "常時の指示", "items": "CLAUDE.md・AGENTS.md（取り込み先）・.claude/rules/*.md・CLAUDE.local.md", "checks": ["P01", "P02", "P03", "P04", "P13", "P14", "P15", "P16"]},
     {"id": "G2", "name": "skills", "items": ".claude/skills/*/SKILL.md（frontmatter と本文の行数）", "checks": ["P04", "P06", "P07", "P08", "P09", "P11", "P14", "P15"]},
-    {"id": "G3", "name": "強制の仕組み", "items": ".claude/settings.json・settings.local.json の hooks・permissions・自動モードの設定（autoMode）。hook の script は登録に添える", "checks": ["P04", "P05"]},
+    {"id": "G3", "name": "強制の仕組み", "items": ".claude/settings.json・settings.local.json の hooks・permissions・自動モードの設定（autoMode）。hook の script は登録に添える", "checks": ["P04", "P05", "P11"]},
     {"id": "G4", "name": "作業者・接続・包装", "items": ".claude/agents/*.md・.mcp.json・有効な plugin（settings の enabledPlugins）", "checks": ["P10", "P11", "P12", "P14"]}
   ]
 }
