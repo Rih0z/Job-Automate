@@ -91,7 +91,7 @@
   },
   "loop_policy": {
     "knowhow": ["KH-0014"],
-    "principle": "レビュー・点検の不合格は回数で止めず、指摘を直して同じ審査をやり直し、PASS まで回す。重大な指摘が 0 件の FAIL も同じで、FAIL のまま次の工程へ進む例外は置かない。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候（rules の S1〜S5）が出たら、直しを重ねる前に別エージェントで仕組みを見直し（reexam_steps）、例外にすべき項目を探す。利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。同じ兆候がまた出た時は R5 に従う（回数で止めない。CR-180）。",
+    "principle": "レビュー・点検の不合格は回数で止めず、指摘を直して同じ審査をやり直し、PASS まで回す。重大な指摘が 0 件の FAIL も同じで、FAIL のまま次の工程へ進む例外は置かない（handoff-cold-read の stop_with_fail は、直しの途中で session を区切って渡す決まりで、この例外ではない。合格とも、次の工程へ進んだとも扱わず、受け取った側が着手の前に確かめ直す。ほかの審査では使わない）。何度直しても合格しない時は、対象の欠陥より先に審査の仕組みの不備を疑う。矛盾・再発・減らない・直しが生む不合格・範囲の広がりの兆候（rules の S1〜S5）が出たら、直しを重ねる前に別エージェントで仕組みを見直し（reexam_steps）、例外にすべき項目を探す。利用者に聞くのは、見直しの結果が人の判断の 7 種（CLAUDE.md の応答ルール）に当たる時だけ。同じ兆候がまた出た時は R5 に従う（回数で止めない。CR-180）。",
     "rules": [
       "R1 回数で止めない。回数を、直しを止める理由にも、見直しを始める理由にも使わない。",
       "R2 FAIL なら指摘を直して同じ審査をやり直し、PASS まで回す。重大な指摘が 0 件でも、点の不足など合格の条件を満たさない FAIL なら同じ（重大な指摘が無く、点も足りていて、合格の条件をすべて満たすのに FAIL と書いた答えは、medium・low の指摘があっても、不合格でなく、review_outcomes の「理由の無い不合格」で未完了）。毎回の FAIL の後、呼び出し元は審査の結果を記録（record）に足し、R3 の兆候を確かめる。兆候が無ければ、回数に関係なく直し続ける。重大な指摘とは、その観点定義で合否を止める指摘（review-gate・review-skill では must_pass の不合格・severity high・profile_mismatch。重さを blocker・major・minor・info で書く審査では blocker と機械検査の FAIL）。",
@@ -139,7 +139,7 @@
     {"skill": "issue-lifecycle-tracking", "where": "references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」"},
     {"skill": "agent-harness-bootstrap", "where": "SKILL.md の Step 7・Step 9 と、step7-reviewer-procedure.md・step8-step9-output-and-verify.md・selection-flow.md の不合格時の共通の 1 行、operational-knowhow.md の「進まない時」"},
     {"skill": "harness-setup-review", "where": "SKILL.md の手順の、FAIL の時の共通の 1 行"},
-    {"skill": "handoff-cold-read", "where": "criteria/cold-read.json の retry_and_incomplete の②と、SKILL.md の手順 3 の未完了の箇条"},
+    {"skill": "handoff-cold-read", "where": "criteria/cold-read.json の retry_and_incomplete の②③・stop_with_fail と、SKILL.md の手順 3 の未完了の箇条"},
     {"skill": "mcp-server-review", "where": "SKILL.md の手順 5 の FAIL の箇条と「限界」、criteria/profiles.json の N/A の rule と loop"}
   ]
 }
