@@ -37,6 +37,12 @@
                            git に載っている JSON のうち、出典の欄（cites_sources）を持つのに、登録簿の catalogs にも
                            excluded にも無い物があれば 1。path がディレクトリなら、その下も登録済みと見る。
                            excluded の path が実在しない時も 1。読めない JSON は INFO で path を出す（合否は変えない）。
+                           採点に使う観点（_shared/criteria-basis.json の scored の置き場）が、principles（公式の原則の
+                           ID）・practices（出典のある項目の ID）・operational_reason（出典の無い運用判断の理由）の
+                           どれも持たないか、ID が実在しなければ 1（pending に付けてある ID も見る）。宣言の形の誤り・
+                           重複・無い file と、map にある観点の無い id も 1。skill の criteria/ の JSON で、カタログでも宣言済み
+                           でもない物も 1。まだ付けていない物（pending）は数と課題を INFO で出し、課題が動いていないか、
+                           全部に付いたら 1。宣言した file を JSON として読めない時も 1。宣言した file に別の観点の配列が増えたことは見つけない。
   fetch --catalog ID --out D  そのカタログの https の出典を取得して D/<catalog id>/<source id>.html に書く。
 
 共通: --root で repo ルートを指す（省けば script の位置から 4 階層上）。
@@ -61,6 +67,14 @@ import sys
 import urllib.error
 import urllib.request
 
+BASIS_REL = ".claude/skills/_shared/criteria-basis.json"
+BASIS_SCHEMA = "criteria-basis/v1"
+CRITERIA_FILE = re.compile(r"\.claude/skills/[^/]+/criteria/.+\.json")
+BASIS_KEYS = {  # 区分ごとの、行の欄（値は必須か）
+    "scored": {"path": True, "at": True, "map": False},
+    "pending": {"path": True, "at": True, "cr": True, "reason": True},
+    "not_scored": {"path": True, "reason": True},
+}
 INDEX_REL = ".claude/skills/_shared/best-practices/index.json"
 GENERAL_REL = ".claude/skills/_shared/best-practices/general"
 CATALOG_SCHEMA = "best-practice-catalog/v1"
@@ -781,6 +795,160 @@ def registered(rel, index):
     return any(rel == p or rel.startswith(p + "/") for p in paths)
 
 
+def _walk(data, keys):
+    """keys を最上位から辿り、最後の配列の要素を返す。途中は object でも配列でもよい。辿れなければ None。"""
+    level = [data]
+    for depth, key in enumerate(keys, 1):
+        below = []
+        for node in level:
+            value = node.get(key) if isinstance(node, dict) else None
+            if isinstance(value, dict) and depth < len(keys):
+                value = [value]
+            if not isinstance(value, list):
+                return None
+            below += value
+        level = below
+    return level
+
+
+def _basis_shape(basis):
+    """宣言の file の形の誤りを返す。"""
+    if not isinstance(basis, dict):
+        return ["宣言: object にする"]
+    errors = []
+    _keys(basis, {"schema": True, "policy": False, **dict.fromkeys(BASIS_KEYS, True)}, "宣言", errors)
+    _enum(basis, "schema", (BASIS_SCHEMA,), "宣言", errors)
+    for kind, spec in BASIS_KEYS.items():
+        rows = basis.get(kind, [])
+        if not isinstance(rows, list):
+            errors.append("宣言: %s: 配列にする" % kind)
+            continue
+        for i, row in enumerate(rows):
+            where = "%s[%d]" % (kind, i)
+            if not isinstance(row, dict):
+                errors.append("%s: object にする" % where)
+                continue
+            _keys(row, spec, where, errors)
+            for key in ("path", "cr", "reason"):
+                _text(row, key, where, errors)
+            errors += ["%s: %s: 最上位から辿るキーの、空でない配列にする" % (where, key)
+                       for key in ("at", "map") if key in row and not _names(row[key])]
+    return errors
+
+
+def _basis_of(item, mapped, practices, principles):
+    """観点 1 つの (根拠か理由があるか, 誤りの一覧) を返す。mapped は、同じ file の対応表にある ID の配列。"""
+    errors, found = [], False
+    for key, value, known, missing in (
+            ("principles", item.get("principles"), principles, "公式の原則のカタログに無い"),
+            ("practices", item.get("practices"), practices, "出典のある項目として登録簿に無い"),
+            ("practices", mapped, practices, "出典のある項目として登録簿に無い")):
+        if value is None:
+            continue
+        found = True
+        if not _names(value):
+            errors.append("%s: 空でない、ID の配列にする" % key)
+            continue
+        errors += ["%s: %s は%s" % (key, i, missing) for i in value if i not in known]
+    if "operational_reason" in item:
+        found = True
+        reason = []
+        _text(item, "operational_reason", "", reason)
+        errors += ["operational_reason: 空でない文字列にする"] * len(reason)
+    return found, errors
+
+
+def criteria_basis(root, files, index, catalogs, ledger):
+    """採点に使う観点の根拠を、宣言（BASIS_REL）に沿って照らし、(エラーの一覧, 知らせる文の一覧) を返す。"""
+    if BASIS_REL not in files:
+        return [], ["%s が無いので見ていない" % BASIS_REL]
+    basis = read_json(Path(root) / BASIS_REL)
+    errors = _basis_shape(basis)
+    if errors:
+        return errors, []
+
+    entries = [e for e in index.get("catalogs") or [] if isinstance(e, dict) and _rel_path_ok(e.get("path"))]
+    specs = {str(e.get("id")): e["items"] for e in entries if not _validate_items_spec(e.get("items"), "")}
+    practices = {p["id"] for _, data in catalogs for p in data.get("practices") or []
+                 if isinstance(p, dict) and isinstance(p.get("id"), str)}
+    for cid, data in migrating_files(index, root):
+        if cid in specs:
+            practices |= {i["id"] for i in _walk(data, specs[cid]["at"]) or [] if isinstance(i, dict)
+                          and isinstance(i.get("id"), str)} - set(specs[cid].get("unsourced") or [])
+    principles = {p.stem for e in entries if (Path(root) / e["path"]).is_dir()
+                  for p in (Path(root) / e["path"]).glob("*.json") if p.name != "index.json"}
+    findings = ledger.get("findings") if isinstance(ledger, dict) else None
+    active = {f.get("id") for f in findings or [] if isinstance(f, dict) and f.get("status") in ACTIVE_CR}
+
+    infos, seen, totals = [], set(), {"scored": [set(), 0], "pending": [set(), 0]}
+    for kind in ("scored", "pending"):
+        for row in basis[kind]:
+            path, at = row["path"], ".".join(row["at"])
+            if (path, at) in seen:
+                errors.append("%s: %s: 2 回書かれている" % (path, at))
+                continue
+            seen.add((path, at))
+            if path not in files:
+                errors.append("%s: 宣言した file が無い" % path)
+                continue
+            try:
+                data = read_json(Path(root) / path)
+            except InputError as e:  # 1 つ壊れていても、ほかの file の誤りを出す
+                errors.append(str(e))
+                continue
+            items = _walk(data, row["at"])
+            if not items:
+                errors.append("%s: at: %s %s" % (path, at, "を配列として辿れない" if items is None else "に観点が 1 件も無い"))
+                continue
+            mapped = data
+            for key in row.get("map", []):
+                mapped = mapped.get(key) if isinstance(mapped, dict) else None
+            if not isinstance(mapped, dict):
+                errors.append("%s: map: %s を辿れない" % (path, ".".join(row["map"])))
+                continue
+            if "map" in row:
+                ids = {i.get("id") for i in items if isinstance(i, dict) and isinstance(i.get("id"), str)}
+                errors += ["%s: map: %s という観点が無い" % (path, i) for i in mapped if i not in ids]
+            done = 0
+            for n, item in enumerate(items):
+                item = item if isinstance(item, dict) else {}
+                named = isinstance(item.get("id"), str)
+                name = item["id"] if named else "%s[%d]" % (at, n)
+                found, wrong = _basis_of(item, mapped.get(name) if named and "map" in row else None, practices, principles)
+                done += found and not wrong
+                if kind == "scored" and not found:
+                    wrong = ["principles・practices・operational_reason のどれも無い"]
+                errors += ["%s: %s: %s" % (path, name, e) for e in wrong]
+            totals[kind][0].add(path)
+            totals[kind][1] += done if kind == "scored" else len(items) - done
+            if kind == "scored":
+                continue
+            infos.append("まだ %s: %s: %d 観点のうち %d（%s）" % (path, at, len(items), len(items) - done, row["cr"]))
+            if done == len(items):
+                errors.append("%s: %s: 全部に根拠が付いた。pending から scored へ移す" % (path, at))
+            elif row["cr"] not in active:
+                errors.append("%s: %s: %s は台帳で動いていない。根拠を付けて scored へ移すか、引き継ぐ課題の番号へ直す"
+                              % (path, at, row["cr"]))
+
+    declared, shape_only = {path for path, _ in seen}, set()
+    for row in basis["not_scored"]:
+        path = row["path"]
+        if path in shape_only:
+            errors.append("%s: not_scored に 2 回書かれている" % path)
+        elif path in declared:
+            errors.append("%s: not_scored とほかの区分の両方にある" % path)
+        elif path not in files:
+            errors.append("%s: 宣言した file が無い" % path)
+        shape_only.add(path)
+    declared |= shape_only
+    declared |= {str(PurePosixPath(e["path"])) for e in entries}
+    errors += ["%s: 宣言に無い（%s の scored・pending・not_scored のどれかに書く）" % (rel, BASIS_REL)
+               for rel in files if CRITERIA_FILE.fullmatch(rel) and rel not in declared]
+    infos.insert(0, "済み %d file・%d 観点、まだ %d file・%d 観点" % (
+        len(totals["scored"][0]), totals["scored"][1], len(totals["pending"][0]), totals["pending"][1]))
+    return errors, infos
+
+
 # ---------------------------------------------------------------- CLI
 
 def default_root():
@@ -997,7 +1165,7 @@ def unregistered_sources(root, index, files):
 
 
 def cmd_scan(args, root):
-    index, _, catalogs = load_all(root)
+    index, ledger, catalogs = load_all(root)
     errors = []
     files = tracked_files(root)
     texts = {rel: (Path(root) / rel).read_text(encoding="utf-8", errors="replace")
@@ -1030,6 +1198,10 @@ def cmd_scan(args, root):
     errors += ["%s: 出典の欄を持つのに、登録簿に無い（catalogs に載せるか、理由を書いて excluded に入れる）" % rel for rel in found]
     for rel in unreadable:
         say(root, "INFO %s: JSON として読めないので、出典の欄を見ていない" % rel)
+    wrong, infos = criteria_basis(root, files, index, catalogs, ledger)
+    errors += ["観点の根拠: " + e for e in wrong]
+    for line in infos:
+        say(root, "INFO 観点の根拠: " + line)
     for e in errors:
         say(root, e, err=True)
     return 1 if errors else 0

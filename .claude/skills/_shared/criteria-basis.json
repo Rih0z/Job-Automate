@@ -1,0 +1,42 @@
+{
+ "schema": "criteria-basis/v1",
+ "policy": "skill の criteria/ の JSON のうち、採点・点検の合否に使う観点がどこにあり、根拠を持っているかの宣言。best_practices_catalog.py scan が照らす。scored の観点は、公式の原則の ID（principles）か、登録簿の出典のある項目の ID（practices）か、出典の無い運用判断の理由（operational_reason）を 1 つ以上持つ。項目が観点の一部だけを支える時は、残りの理由も operational_reason に書く。at は観点の配列まで最上位から辿るキー、map は同じ file の中の「観点の id → 項目の ID」の表まで辿るキー。pending は、まだ付けていない置き場と、付ける課題と、今付けない理由。付けたら scored へ移す。新しい criteria の JSON は、登録簿に載せるカタログを除き、この 3 つのどれかに足す。",
+ "scored": [
+  {"path": ".claude/skills/review-skill/criteria/skill-quality.json", "at": ["axes", "criteria"]},
+  {"path": ".claude/skills/harness-placement-review/criteria/placement-matrix.json", "at": ["audit_checks"]},
+  {"path": ".claude/skills/readable-tech-docs/criteria/writing-process.json", "at": ["stages"]},
+  {"path": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json", "at": ["criteria"], "map": ["evidence_catalog", "by_criterion"]}
+ ],
+ "pending": [
+  {"path": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json", "at": ["blocker_checks", "items"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
+  {"path": ".claude/skills/progress-report-format/criteria/report-format.json", "at": ["writing_rules"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
+  {"path": ".claude/skills/repo-hygiene-patrol/criteria/checks.json", "at": ["checks"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
+  {"path": ".claude/skills/review-oss-contribution/criteria/oss-contribution.json", "at": ["criteria"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
+  {"path": ".claude/skills/sns-square-slides/criteria/card-rules.json", "at": ["review_checklist"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
+  {"path": ".claude/skills/source-verification-scan/criteria/categories.json", "at": ["categories"], "cr": "CR-149", "reason": "CR-149 で、skill ごとに直して採点する順番を待っている"},
+  {"path": ".claude/skills/review-gate/criteria/design.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
+  {"path": ".claude/skills/review-gate/criteria/harness-plan.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
+  {"path": ".claude/skills/review-gate/criteria/implementation.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
+  {"path": ".claude/skills/review-gate/criteria/release.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
+  {"path": ".claude/skills/review-gate/criteria/spec.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
+  {"path": ".claude/skills/review-gate/criteria/test.json", "at": ["criteria"], "cr": "CR-148", "reason": "review-gate の採点を 1 回にまとめるため、CR-148 が TDD の項目を引く時に一緒に付ける"},
+  {"path": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json", "at": ["criteria"], "cr": "CR-216", "reason": "agent-harness-bootstrap の採点を 1 回にまとめるため、CR-216 がこの skill を直す時に一緒に付ける"},
+  {"path": ".claude/skills/handoff-cold-read/criteria/cold-read.json", "at": ["questions"], "cr": "CR-115", "reason": "handoff-cold-read の採点を 1 回にまとめるため、CR-115 がこの skill を直す時に一緒に付ける"},
+  {"path": ".claude/skills/slide-clarity-review/criteria/clarity.json", "at": ["axes"], "cr": "CR-217", "reason": "slide-clarity-review の採点を 1 回にまとめるため、CR-217 がこの skill を直す時に一緒に付ける（今は practice_ids という別の欄に項目の ID がある）"},
+  {"path": ".claude/skills/slide-japanese-review/criteria/axes.json", "at": ["axes"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける"},
+  {"path": ".claude/skills/slide-japanese-review/criteria/axes.json", "at": ["blockers"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける"},
+  {"path": ".claude/skills/readable-tech-docs/criteria/blog-article-rules.json", "at": ["rules"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける（今は catalog_refs という別の欄に、一部の項目の ID がある）"},
+  {"path": ".claude/skills/select-slop-viewpoints/criteria/axes.json", "at": ["axes"], "cr": "CR-156", "reason": "日本語の観点にどの項目を当てるかを CR-156 が決めるので、そこで一緒に付ける"}
+ ],
+ "not_scored": [
+  {"path": ".claude/skills/article-html-from-json/criteria/article-schema.json", "reason": "記事の JSON の形の定義。変換の script が形を確かめ、採点には使わない"},
+  {"path": ".claude/skills/docs-portal-html/criteria/portal-pattern.json", "reason": "入口とページの作りの要件。大半は生成と検査の script と試験が確かめる。DP-32 は人が見る。DP-20 と DP-23 は用語の事実確認の依頼にも渡すが、点数は付けない"},
+  {"path": ".claude/skills/mcp-server-review/criteria/profiles.json", "reason": "どのカタログの項目を当てるかの組。観点そのものはカタログの項目"},
+  {"path": ".claude/skills/slide-composition-planner/criteria/palette.example.json", "reason": "配色の例"},
+  {"path": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json", "reason": "文書の種類ごとに、stop-ai-slop-jp の観点をどう使うかの表。観点の根拠は stop-ai-slop-jp が持つ"},
+  {"path": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json", "reason": "stop-ai-slop-jp の観点の目録。blocker の文は写しで、instruction_echo だけ広げてある。根拠は stop-ai-slop-jp の scoring.json の同じ id の行に付ける"},
+  {"path": ".claude/skills/slide-japanese-review/criteria/memo-words.json", "reason": "機械で候補を拾う語の表。合否は決めない"},
+  {"path": ".claude/skills/stop-ai-slop-jp/criteria/concision.json", "reason": "機械で候補を拾う型と、その根拠の項目の ID。合否は決めない"},
+  {"path": ".claude/skills/stop-ai-slop-jp/criteria/calque-terms.json", "reason": "blocker conveyance の判定に使う語の表。根拠は scoring.json の conveyance が持つ"}
+ ]
+}

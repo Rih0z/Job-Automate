@@ -1403,6 +1403,164 @@ class SameRefsTests(ScanBase):
         self.assert_fails_with(self.scan_pair(self.BOTH, self.BOTH), "docs/c.md: scan が読む file に無い")
 
 
+class CriteriaBasisTests(ScanBase):
+    """scan: 採点に使う観点の全部が、根拠の ID か、出典の無い運用判断の理由を持つか。"""
+
+    BASIS = ".claude/skills/_shared/criteria-basis.json"
+    A = ".claude/skills/bar/criteria/a.json"
+    B = ".claude/skills/bar/criteria/b.json"
+
+    def setUp(self):
+        super().setUp()
+        self.tree.use_legacy_directory()
+        self.tree.write_json(LEGACY_DIR_REL + "/rule.one.json", {"id": "rule.one"})
+        self.tree.write_json(LEGACY_DIR_REL + "/index.json", {})
+        self.tree.index["catalogs"].append(
+            {"id": "docs", "path": LEGACY_REL, "domain": "docs", "owner_skill": "foo", "conformance": "migrating",
+             "cr": "CR-1", "items": {"at": ["vp"], "source": "src", "count": 3, "unsourced": ["L-3"]}})
+        self.tree.legacy = make_legacy({"id": "L-1", "src": ["s"]}, {"id": "plain-name", "src": ["s"]}, {"id": "L-3"})
+
+    def scan_basis(self, a, basis, b=None):
+        files = {"CLAUDE.md": "vc.small-changes", self.A: json.dumps(a), self.BASIS: json.dumps(basis)}
+        if b is not None:
+            files[self.B] = json.dumps(b)
+        return self.scan(files)
+
+    def scored(self, at=("checks",), **extra):
+        return self.declare(scored=[{"path": self.A, "at": list(at), **extra}])
+
+    @staticmethod
+    def declare(**rows):
+        return {"schema": "criteria-basis/v1", "scored": [], "pending": [], "not_scored": [], **rows}
+
+    def assert_errors(self, process, *expected):
+        self.assertEqual(process.returncode, 1, process.stdout)
+        self.assertEqual(process.stderr.splitlines(), ["観点の根拠: " + e for e in expected])
+
+    def test_every_kind_of_basis_passes(self):
+        process = self.scan_basis({"axes": [
+            {"checks": [{"id": "a", "practices": ["vc.small-changes", "L-1", "plain-name"]},
+                        {"id": "b", "principles": ["rule.one"]}]},
+            {"checks": [{"id": "c", "operational_reason": "当たる項目が無い"},
+                        {"id": "d", "practices": ["L-1"], "operational_reason": "残りは運用判断"}]}]},
+            self.scored(at=("axes", "checks")))
+        self.assert_ok(process)
+        self.assertIn("INFO 観点の根拠: 済み 1 file・4 観点、まだ 0 file・0 観点\n", process.stdout)
+
+    def test_missing_or_wrong_basis_fails(self):
+        process = self.scan_basis({"checks": [
+            {"id": "none"},
+            {"id": "blank", "operational_reason": " "},
+            {"id": "shape", "practices": "vc.small-changes"},
+            {"id": "empty", "practices": [], "operational_reason": "理由"},
+            {"id": "wrong", "practices": ["plain-nam", "s", "rule.one"]},
+            {"id": "unsourced", "practices": ["L-3"]},
+            {"id": "principle", "principles": ["plain-name", "index"]},
+            {"id": "good", "operational_reason": "理由"},
+            {"name": "id が無い"}]}, self.scored())
+        no_basis = "principles・practices・operational_reason のどれも無い"
+        self.assert_errors(
+            process,
+            "%s: none: %s" % (self.A, no_basis),
+            "%s: blank: operational_reason: 空でない文字列にする" % self.A,
+            "%s: shape: practices: 空でない、ID の配列にする" % self.A,
+            "%s: empty: practices: 空でない、ID の配列にする" % self.A,
+            "%s: wrong: practices: plain-nam は出典のある項目として登録簿に無い" % self.A,
+            "%s: wrong: practices: s は出典のある項目として登録簿に無い" % self.A,
+            "%s: wrong: practices: rule.one は出典のある項目として登録簿に無い" % self.A,
+            "%s: unsourced: practices: L-3 は出典のある項目として登録簿に無い" % self.A,
+            "%s: principle: principles: plain-name は公式の原則のカタログに無い" % self.A,
+            "%s: principle: principles: index は公式の原則のカタログに無い" % self.A,
+            "%s: checks[8]: %s" % (self.A, no_basis))
+        self.assertIn("済み 1 file・1 観点、", process.stdout)  # 根拠の無い観点は数えない
+
+    def test_map_in_the_same_file_counts_as_practices(self):
+        data = {"block": {"items": [{"id": "a"}, {"id": "b"}, {"id": "c"}]},
+                "refs": {"by": {"a": ["vc.small-changes"], "b": ["other-name"], "old": ["L-1"]}}}
+        self.assert_errors(self.scan_basis(data, self.scored(at=("block", "items"), map=["refs", "by"])),
+                           "%s: map: old という観点が無い" % self.A,
+                           "%s: b: practices: other-name は出典のある項目として登録簿に無い" % self.A,
+                           "%s: c: principles・practices・operational_reason のどれも無い" % self.A)
+
+    def test_unreachable_or_empty_place_fails(self):
+        for data, extra, expected in (
+            ({"renamed": [{"id": "a", "operational_reason": "x"}]}, {}, "at: checks を配列として辿れない"),
+            ({"checks": []}, {}, "at: checks に観点が 1 件も無い"),
+            ({"checks": [{"id": "a", "operational_reason": "x"}]}, {"map": ["refs"]}, "map: refs を辿れない"),
+        ):
+            with self.subTest(expected):
+                self.assert_errors(self.scan_basis(data, self.scored(**extra)), "%s: %s" % (self.A, expected))
+
+    def test_declaration_covers_every_criteria_file_once(self):
+        row = {"path": self.A, "at": ["checks"]}
+        done = {"checks": [{"id": "a", "operational_reason": "x"}]}
+        gone = {"path": "gone.json", "reason": "形だけ"}
+        process = self.scan_basis(done, self.declare(
+            scored=[row, row, {"path": "gone-too.json", "at": ["checks"]}],
+            not_scored=[{"path": self.A, "reason": "形だけ"}, gone, gone]), b={})
+        self.assert_errors(
+            process,
+            "%s: checks: 2 回書かれている" % self.A,
+            "gone-too.json: 宣言した file が無い",
+            "%s: not_scored とほかの区分の両方にある" % self.A,
+            "gone.json: 宣言した file が無い",
+            "gone.json: not_scored に 2 回書かれている",
+            "%s: 宣言に無い（%s の scored・pending・not_scored のどれかに書く）" % (self.B, self.BASIS))
+
+    def test_malformed_declaration_fails(self):
+        good = {"path": self.A, "at": ["checks"]}
+        for basis, expected in (
+            ([], "宣言: object にする"),
+            (self.declare(scored=[good], schema="criteria-basis/v2"), "宣言: schema: "),
+            (self.declare(scored=[good], pending={}), "宣言: pending: 配列にする"),
+            (self.declare(scored=[{**good, "at": "checks"}]), "scored[0]: at: "),
+            (self.declare(scored=[{**good, "map": []}]), "scored[0]: map: "),
+            (self.declare(scored=[good], pending=[{**good, "cr": "CR-1"}]), "pending[0]: reason: "),
+            (self.declare(scored=[good], not_scored=[{"path": self.B, "reason": " "}]), "not_scored[0]: reason: "),
+        ):
+            with self.subTest(expected):
+                self.assert_fails_with(
+                    self.scan_basis({"checks": [{"id": "a", "operational_reason": "x"}]}, basis), "観点の根拠: ", expected)
+
+    def test_pending_is_counted_until_done(self):
+        def pending(cr):
+            return self.declare(pending=[{"path": self.A, "at": ["checks"], "cr": cr, "reason": "担当が使用中"}])
+
+        half = {"checks": [{"id": "a", "operational_reason": "x"}, {"id": "b"}]}
+        process = self.scan_basis(half, pending("CR-1"))
+        self.assert_ok(process)
+        self.assertIn("INFO 観点の根拠: 済み 0 file・0 観点、まだ 1 file・1 観点\n"
+                      "INFO 観点の根拠: まだ %s: checks: 2 観点のうち 1（CR-1）\n" % self.A, process.stdout)
+        fix = "根拠を付けて scored へ移すか、引き継ぐ課題の番号へ直す"
+        for cr in ("CR-2", "CR-9"):
+            with self.subTest(cr):
+                self.assert_errors(self.scan_basis(half, pending(cr)),
+                                   "%s: checks: %s は台帳で動いていない。%s" % (self.A, cr, fix))
+        self.assert_errors(self.scan_basis({"checks": [{"id": "a", "operational_reason": "x"}]}, pending("CR-1")),
+                           "%s: checks: 全部に根拠が付いた。pending から scored へ移す" % self.A)
+        self.tree.ledger = []
+        self.assert_errors(self.scan_basis(half, pending("CR-1")),
+                           "%s: checks: CR-1 は台帳で動いていない。%s" % (self.A, fix))
+
+    def test_wrong_id_in_pending_is_reported(self):
+        pending = self.declare(pending=[{"path": self.A, "at": ["checks"], "cr": "CR-1", "reason": "担当が使用中"}])
+        self.assert_errors(self.scan_basis({"checks": [{"id": "a", "practices": ["typo"]}, {"id": "b"}]}, pending),
+                           "%s: a: practices: typo は出典のある項目として登録簿に無い" % self.A)
+
+    def test_broken_criteria_file_does_not_hide_other_errors(self):
+        basis = self.declare(scored=[{"path": self.A, "at": ["checks"]}, {"path": self.B, "at": ["checks"]}])
+        process = self.scan({"CLAUDE.md": "vc.small-changes", self.A: "{,}", self.B: '{"checks": []}',
+                             self.BASIS: json.dumps(basis)})
+        self.assertEqual(process.returncode, 1, process.stdout)
+        self.assertIn("a.json: Expecting property name", process.stderr)
+        self.assertIn("%s: at: checks に観点が 1 件も無い" % self.B, process.stderr)
+
+    def test_repository_without_declaration_only_informs(self):
+        process = self.scan({"CLAUDE.md": "vc.small-changes", self.A: "{}"})
+        self.assert_ok(process)
+        self.assertIn("INFO 観点の根拠: %s が無いので見ていない\n" % self.BASIS, process.stdout)
+
+
 class ScanTests(ScanBase):
     """scan: 登録したカタログが、どこかの手順か観点から引かれているか。"""
 
@@ -1467,7 +1625,9 @@ class ScanTests(ScanBase):
     def test_scan_repository_has_no_unused_catalog(self):
         if not (HERE.parents[3] / ".git").exists():
             self.skipTest("git の作業ツリーでない")
-        self.assert_ok(run_cli("scan", env=self.clean_env()))
+        process = run_cli("scan", env=self.clean_env())
+        self.assert_ok(process)
+        self.assertIn("INFO 観点の根拠: 済み", process.stdout)  # 宣言の file が消えて、見なくなっていない
 
     def test_scan_consumer_places(self):
         consumer = load_module().CONSUMER
