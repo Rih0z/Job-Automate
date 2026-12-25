@@ -1,7 +1,7 @@
 # 原則編集から影響確認までの保守手順を一つにする
 
 優先度 P2
-長期計画: `docs/pages/roadmap.json`（通し順位 78）
+長期計画: `docs/pages/roadmap.json`（通し順位 77）
 関連: issue/anthropic-01.md、issue/anthropic-02.md、issue/anthropic-03.md、issue/anthropic-04.md、issue/anthropic-05.md、issue/anthropic-06.md、issue/anthropic-07.md、issue/anthropic-08.md（先行課題）、.claude/skills/_shared/compliance-status.json#CR-46（本文が引く）、.claude/skills/_shared/compliance-status.json#CR-77（課題の置き場を決める。長期計画の関係の列）
 
 ## 現状と問題

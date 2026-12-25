@@ -366,7 +366,7 @@
         },
         {
           "type": "note",
-          "html": "<strong><code>CR-91</code>（skill の審査の検査を担当分に絞る）の進み具合</strong>　状態: 進行中　日付: 2026-12-05。済んだこと: 単独の commit と push は、そこに入る skill だけで判定するようにした（<code>2026-12-03</code>）。作業を終える時の検査は、その session が編集した skill だけで止めるようにした（<code>2026-12-06</code>）。残り: 別のリポジトリへの push まで、このリポジトリの未審査の skill を理由に止める誤りを直す（commit の側は <code>CR-161</code>〈別のリポジトリへの commit を止めない〉で直す）。新しい session で、編集が記録されることと、ほかの session の分だけなら知らせて通ることを確かめる。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-91\">長期計画のこの課題のタブ</a>。"
+          "html": "<strong><code>CR-91</code>（skill の審査の検査を担当分に絞る）の進み具合</strong>　状態: 進行中　日付: 2026-12-25。済んだこと: 別のリポジトリへの <code>commit</code> を、このリポジトリの手順書の状態で止めないようにした。残り: 作業ツリーを分けている時に、変更を入れる側の状態で判定するようにする。順位と概要: <a href=\"roadmap.html#tab-x-issue-cr-91\">長期計画のこの課題のタブ</a>。"
         },
         {
           "type": "note",
