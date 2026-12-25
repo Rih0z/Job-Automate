@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "best-practice-catalog/v1",
   "title": "ベストプラクティスのカタログ（出典つき）",
-  "description": "登録簿 index.json に conformant で登録するカタログの形。検査の正本は .claude/skills/_shared/scripts/best_practices_catalog.py（標準ライブラリだけで、このスキーマに加えて次の規則も強制する: source_id が同じファイルの sources に有ること、項目 id の接頭辞が domain と一致すること、verbatim の quote は 300 文字以下〈license が unconfirmed の出典では 150 文字以下〉、根拠がすべて license unconfirmed の出典である項目は must にしないこと、read_status が not-accessible の出典は paraphrase で引くこと、id の重複が無いこと）。カタログ固有の欄は ext の下に置く。ext.situations（任意）は、作業の場面から当てる項目を選ぶ表で、行は id・when・not_when（任意）・practices。ある時は、項目の ID が全部あることと、どの項目も 1 つ以上の場面から引かれることを検査する（CR-211）。",
+  "description": "登録簿 index.json に conformant で登録するカタログの形。検査の正本は .claude/skills/_shared/scripts/best_practices_catalog.py（標準ライブラリだけで、このスキーマに加えて次の規則も強制する: source_id が同じファイルの sources に有ること、項目 id の接頭辞が domain と一致すること、verbatim の quote は 300 文字以下〈license が unconfirmed の出典では 150 文字以下〉、根拠がすべて license unconfirmed の出典である項目は must にしないこと、read_status が not-accessible の出典は paraphrase で引くこと、id の重複が無いこと）。カタログ固有の欄は ext の下に置く。ext.situations（任意）は、作業の場面から当てる項目を選ぶ表で、行は id・when・not_when（任意）・practices。ある時は、項目の ID が全部あることと、どの項目も 1 つ以上の場面から引かれることを検査する（CR-211）。ext.uncited（任意）は、まだどこからも引かれていない項目の一覧で、行は ids・reason（引かれていない理由）。ext.same_refs（任意）は、同じ項目の組を引く file の宣言で、行は marker（目印の語）・files。この 2 つは scan が見る（CR-147）。",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -1284,6 +1284,125 @@ class ScanBase(Base):
         return {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, **extra}
 
 
+class PracticeReferenceTests(ScanBase):
+    """scan: 引いている項目の ID が実在し、どの項目もどこかから引かれているか。"""
+
+    CRITERIA = ".claude/skills/bar/criteria/a.json"
+    BY_ID = {"CLAUDE.md": "vc.small-changes"}
+
+    def two_items(self, **ext):
+        self.tree.catalog["practices"].append(make_practice(id="vc.group.second"))
+        if ext:
+            self.tree.catalog["ext"] = ext
+
+    def test_unknown_ids_fail(self):
+        process = self.scan({**self.BY_ID, self.CRITERIA: '{"basis": ["vc.smal-changes", "L-1", "L-9"]}'})
+        self.assertEqual(process.returncode, 1, process.stdout)
+        self.assertEqual(process.stderr.splitlines(), [
+            "%s: L-9: 登録簿に無い項目の ID" % self.CRITERIA,
+            "%s: vc.smal-changes: 登録簿に無い項目の ID" % self.CRITERIA])
+
+    def test_things_that_are_not_ids_pass(self):
+        self.assert_ok(self.scan({**self.BY_ID, self.SKILL: (
+            "legacy.json vc.json vc.schema.json vc.yml vc.md my-vc.nope vc.group.* vc.* vc.small-changes. XL-9 L-1a L-1〜9")}))
+
+    def test_uncited_practice_fails(self):
+        self.two_items()
+        self.assert_fails_with(self.scan(self.BY_ID), "vc.group.second: どこからも引かれていない")
+
+    def test_file_name_covers_every_practice(self):
+        self.two_items()
+        process = self.scan({**self.BY_ID, self.SKILL: "legacy.json vc.json"})
+        self.assert_ok(process)
+        self.assertIn("INFO vc: ファイル名で引かれている。ID でも引かれている項目は 2 件中 1 件\n", process.stdout)
+
+    def test_reasoned_uncited_passes(self):
+        self.two_items(uncited=[{"ids": ["vc.group.second"], "reason": "使う場面がまだ無い"}])
+        self.assert_ok(self.scan(self.BY_ID))
+        self.assert_ok(self.scan({**self.BY_ID, self.SKILL: "legacy.json vc.json"}))  # 名前が書かれても理由は残せる
+
+    def test_id_after_json_escape_is_found(self):
+        self.two_items()
+        for text in ("根拠:\n%s", "根拠。%s"):
+            with self.subTest(text):
+                self.assert_ok(self.scan({**self.BY_ID, self.CRITERIA: json.dumps([text % "vc.group.second"])}))
+
+    def test_only_reference_after_json_escape_makes_catalog_used(self):
+        self.assert_ok(self.scan({self.CRITERIA: json.dumps(["根拠:\nvc.small-changes"])}))
+
+    def test_group_reference_alone_does_not_hide_uncited_items(self):
+        self.two_items()
+        self.assert_fails_with(self.scan({"CLAUDE.md": "vc.small-changes.*"}), "vc.group.second: どこからも引かれていない")
+
+    def test_practice_named_like_a_suffix_is_an_id(self):
+        self.tree.catalog["practices"].append(make_practice(id="vc.json-output"))
+        self.assert_ok(self.scan({"CLAUDE.md": "vc.small-changes vc.json-output"}))
+
+    def test_catalog_does_not_cite_itself(self):
+        rel = ".claude/skills/bar/criteria/vc.json"
+        self.tree.index["catalogs"][0]["path"] = rel
+        self.two_items()
+        process = self.scan({**self.BY_ID, rel: json.dumps(self.tree.catalog, ensure_ascii=False)})
+        self.assert_fails_with(process, "vc.group.second: どこからも引かれていない")
+
+    def test_stale_uncited_fails(self):
+        self.two_items(uncited=[{"ids": ["vc.group.second", "vc.small-changes", "vc.gone"], "reason": "まだ無い"}])
+        process = self.scan(self.BY_ID)
+        self.assertEqual(process.returncode, 1, process.stdout)
+        self.assertEqual(process.stderr.splitlines(), [
+            "vc: ext.uncited: vc.gone は項目に無い。一覧から外す",
+            "vc: ext.uncited: vc.small-changes は ID で引かれている。一覧から外す"])
+
+    def test_malformed_ext_fails(self):
+        self.two_items()
+        for ext in ({"uncited": {}}, {"uncited": [{"ids": ["vc.group.second"]}]},
+                    {"uncited": [{"ids": ["vc.group.second"], "reason": " "}]},
+                    {"uncited": [{"ids": "vc.group.second", "reason": "a"}]},
+                    {"same_refs": [{"files": ["a", "b"]}]}, {"same_refs": [{"marker": "", "files": ["a", "b"]}]},
+                    {"same_refs": [{"marker": "a", "files": ["a"]}]}):
+            with self.subTest(ext):
+                self.tree.catalog["ext"] = ext
+                process = self.scan(self.BY_ID)
+                expected = {"uncited": "vc: ext.uncited: [{ids: ", "same_refs": "vc: ext.same_refs: [{marker: "}
+                self.assert_fails_with(process, expected[next(iter(ext))])
+
+
+class SameRefsTests(ScanBase):
+    """scan: ext.same_refs の file が、目印の行で同じ項目の組を引いているか。"""
+
+    A, B = "workflows/a.md", ".claude/skills/bar/criteria/b.json"
+    BOTH = "- 変更の最小性: （根拠: vc.small-changes・vc.second）"
+
+    def setUp(self):
+        super().setUp()
+        self.tree.catalog["practices"].append(make_practice(id="vc.second"))
+        self.tree.catalog["ext"] = {"same_refs": [{"marker": "変更の最小性", "files": [self.A, self.B]}]}
+
+    def scan_pair(self, a, b):
+        return self.scan({self.A: a, self.B: json.dumps({"checks": [b]}, ensure_ascii=False, indent=1),
+                          "CLAUDE.md": "vc.json"})
+
+    def test_same_refs_pass(self):
+        self.assert_ok(self.scan_pair("変更の最小性を見る\n" + self.BOTH + "\nvc.second は別の話", self.BOTH))
+
+    def test_missing_id_fails(self):
+        process = self.scan_pair(self.BOTH, "変更の最小性（根拠: vc.small-changes）と別の行")
+        self.assertEqual(process.returncode, 1, process.stdout)
+        self.assertEqual(process.stderr.splitlines(), [
+            "vc: ext.same_refs: %s: 「変更の最小性」の行に vc.second が無い（ほかの file にはある）" % self.B])
+
+    def test_no_marker_line_fails(self):
+        process = self.scan_pair("vc.small-changes・vc.second", self.BOTH)
+        self.assert_fails_with(process, "%s: 「変更の最小性」の行に vc.second, vc.small-changes が無い" % self.A)
+
+    def test_no_ids_anywhere_fails(self):
+        self.assert_fails_with(self.scan_pair("変更の最小性", "変更の最小性"), "どの file の「変更の最小性」の行にも ID が無い")
+
+    def test_unread_file_fails(self):
+        self.tree.catalog["ext"]["same_refs"][0]["files"].append("docs/c.md")
+        self.assert_fails_with(self.scan_pair(self.BOTH, self.BOTH), "docs/c.md: scan が読む file に無い")
+
+
 class ScanTests(ScanBase):
     """scan: 登録したカタログが、どこかの手順か観点から引かれているか。"""
 
@@ -1319,8 +1438,13 @@ class ScanTests(ScanBase):
             ".claude/skills/bar/SKILL.md": (
                 "my-vc.json vc.json-x vc.json.bak my-vc.small-changes vc.small-changes-more vc.small-changes.more"),
         }, untracked={".claude/skills/baz/SKILL.md": "vc.json"})
-        self.assert_fails_with(process, "vc: 使う側が無い")
-        self.assertEqual(len(process.stderr.strip().splitlines()), 1, process.stderr)
+        bar = ".claude/skills/bar/SKILL.md"
+        self.assertEqual(process.returncode, 1, process.stdout)
+        self.assertEqual(process.stderr.splitlines(), [
+            "vc: 使う側が無い（手順か観点から引くか、登録を外す）",
+            "%s: vc.json-x: 登録簿に無い項目の ID" % bar,
+            "%s: vc.small-changes-more: 登録簿に無い項目の ID" % bar,
+            "%s: vc.small-changes.more: 登録簿に無い項目の ID" % bar])
 
     def test_scan_requires_reference_inside_owner_skill(self):
         self.tree.index["catalogs"][0]["owner_skill"] = "bar"
@@ -1375,12 +1499,12 @@ class ScanTests(ScanBase):
         self.assert_ok(process)
         self.assertIn("legacy\tlegacy\t-\t名前だけで照らした\n", process.stdout)
 
-    def test_other_commands_do_not_read_migrating_files(self):
+    def test_list_does_not_read_migrating_files_but_scan_does(self):
         self.assert_ok(self.scan({"CLAUDE.md": "vc.json"}))
         self.tree.path(LEGACY_REL).write_text("{broken", encoding="utf-8")
-        for command in ("list", "scan"):
-            with self.subTest(command):
-                self.assert_ok(run_cli(command, "--root", self.tree.root, env=self.clean_env()))
+        self.assert_ok(run_cli("list", "--root", self.tree.root, env=self.clean_env()))
+        # scan は引かれた ID の実在を見るために中身を読む。読めない時は、見ないまま合格にしない
+        self.assertEqual(run_cli("scan", "--root", self.tree.root, env=self.clean_env()).returncode, 2)
 
     def test_scan_escapes_control_characters(self):
         self.tree.index["catalogs"][0]["domain"] = "v\x1b\tc"

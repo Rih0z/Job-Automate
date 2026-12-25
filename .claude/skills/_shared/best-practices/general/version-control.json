@@ -206,5 +206,23 @@
         }
       ]
     }
-  ]
+  ],
+  "ext": {
+    "uncited": [
+      {
+        "ids": [
+          "version-control.structured-commit-message",
+          "version-control.mark-breaking-changes"
+        ],
+        "reason": "リリースの審査（review-gate の release）は版番号と変更履歴を見て、commit の文の形は見ていない。文の形を見る手順か観点を作る時に引く。"
+      },
+      {
+        "ids": [
+          "version-control.changelog-not-git-log",
+          "version-control.unreleased-section"
+        ],
+        "reason": "リリースの審査が変更履歴に求めるのは、その版の項目があることだけで、書き方は見ていない。書き方を見る手順か観点を作る時に引く。"
+      }
+    ]
+  }
 }

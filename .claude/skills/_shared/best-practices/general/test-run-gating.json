@@ -750,5 +750,33 @@
         }
       ]
     }
-  ]
+  ],
+  "ext": {
+    "uncited": [
+      {
+        "ids": [
+          "test-run-gating.fix-known-breakage-before-full-e2e",
+          "test-run-gating.written-entry-criteria-for-full-e2e",
+          "test-run-gating.smoke-gate-before-expensive-run",
+          "test-run-gating.staged-pipeline-fast-tests-first",
+          "test-run-gating.per-change-fast-reliable-tests-only",
+          "test-run-gating.select-affected-paths-with-safe-fallback",
+          "test-run-gating.full-e2e-on-separate-cadence",
+          "test-run-gating.push-e2e-findings-down-the-pyramid"
+        ],
+        "reason": "試験を流す順番と、全体の E2E を流す条件を決める手順か観点が、このカタログを引いていない。作る時か直す時に引く。"
+      },
+      {
+        "ids": [
+          "test-run-gating.do-not-tolerate-flaky-tests",
+          "test-run-gating.quarantine-flaky-with-limits",
+          "test-run-gating.measure-flake-rate-with-repeated-runs",
+          "test-run-gating.known-failures-tagged-with-issue",
+          "test-run-gating.skip-xfail-with-reason-and-strict",
+          "test-run-gating.clean-up-known-failure-marks"
+        ],
+        "reason": "似た観点（流さない試験が無いか、結果が揺れる試験が無いか）は、リリースの審査（review-gate の release）と変更の審査（workflows/software-development/review-changes.md）などにあるが、このカタログを根拠に引いていない。その観点を直す時に、引くかを決める。"
+      }
+    ]
+  }
 }

@@ -26,6 +26,14 @@
                            読む場所は CONSUMER の一覧だけ。
                            conformant はファイル名か項目 ID で照らす。migrating は項目の形が違うのでファイル名だけで照らし、
                            見つからなくても違反にしない。
+                           使う側に書かれた項目 ID（<領域名>.<名前> と、移行中のカタログの DOC-65 の形）が登録簿に
+                           無ければ 1。範囲と列挙の書き方（DOC-06〜10、DOC-56・77）は、先頭の ID だけを見る。領域名・
+                           大文字・下線の書き損じと、領域名を省いた書き方は見つけない。移行中のカタログの、
+                           ほかの形の ID は見ない。
+                           conformant の項目がどこからも引かれず、カタログの ext.uncited（[{ids, reason}]）にも無ければ 1。
+                           使う側にファイル名があるカタログは、丸ごと読ませる使い方として全項目が引かれていると数え、
+                           ID で引かれている件数を INFO で出す（書いてあるだけで読ませていない物は見分けない）。
+                           ext.same_refs（[{marker, files}]）の file は、marker を含む行で同じ項目の組を引いていなければ 1。
                            git に載っている JSON のうち、出典の欄（cites_sources）を持つのに、登録簿の catalogs にも
                            excluded にも無い物があれば 1。path がディレクトリなら、その下も登録済みと見る。
                            excluded の path が実在しない時も 1。読めない JSON は INFO で path を出す（合否は変えない）。
@@ -101,6 +109,11 @@ FETCHED_KEYS = ("fetched", "fetched_on", "retrieved", "retrieved_on")
 _WEB_URL = re.compile(r"(?i)https?://")
 SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
+# <領域名>.<この中の語> はファイル名なので、項目の ID と見ない（ci-release.yml など）
+FILE_SUFFIXES = {"json", "md", "py", "sh", "html", "htm", "yml", "yaml", "toml", "txt", "svg", "png", "js", "ts", "css",
+                 "csv", "ps1", "pptx", "pdf"}
+_JSON_ESCAPE = re.compile(r"\\(?:u[0-9A-Fa-f]{4}|.)")
+NUMBERED_ID = re.compile(r"([A-Z]+)-\d+")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 PDF_MAGIC = b"%PDF-"
@@ -631,6 +644,105 @@ def catalog_consumers(index, catalogs, texts):
     return out
 
 
+def item_id_pattern(domains, prefixes):
+    """使う側の文から項目の ID を拾う式。domains は conformant の領域名、prefixes は DOC-65 の DOC の部分。
+
+    まとめて指す書き方（<領域名>.<組>.*）は拾わない。ファイル名も拾うので、cited_ids で除く。
+    """
+    kinds = []
+    if domains:
+        kinds.append(r"(?:%s)\.[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*"
+                     % "|".join(sorted(map(re.escape, domains))))
+    if prefixes:
+        kinds.append(r"(?:%s)-\d+" % "|".join(sorted(prefixes)))
+    return re.compile(r"(?<![A-Za-z0-9_.-])(?:%s)(?![A-Za-z0-9_-]|\.[A-Za-z0-9*])" % "|".join(kinds or ["(?!)"]))
+
+
+def cited_ids(pattern, text):
+    return {i for i in pattern.findall(text) if not FILE_SUFFIXES.intersection(i.split(".")[1:])}
+
+
+def _all_ids(node):
+    """JSON のどの深さにある物も含めて、id の文字列を返す。"""
+    if isinstance(node, dict):
+        if isinstance(node.get("id"), str):
+            yield node["id"]
+        node = list(node.values())
+    if isinstance(node, list):
+        for value in node:
+            yield from _all_ids(value)
+
+
+def _scan_ext(cid, ext):
+    """カタログの ext から (uncited の ID の集合, same_refs の行の一覧, エラーの一覧) を読む。"""
+    def texts(value, least):
+        return isinstance(value, list) and len(value) >= least and all(isinstance(v, str) and v.strip() for v in value)
+
+    ext = ext if isinstance(ext, dict) else {}
+    rows, same = ext.get("uncited", []), ext.get("same_refs", [])
+    if not (isinstance(rows, list) and all(
+            isinstance(r, dict) and texts(r.get("ids"), 1) and texts([r.get("reason")], 1) for r in rows)):
+        return set(), [], ["%s: ext.uncited: [{ids: [ID], reason: 引かれていない理由}] にする" % cid]
+    if not (isinstance(same, list) and all(
+            isinstance(r, dict) and texts([r.get("marker")], 1) and texts(r.get("files"), 2) for r in same)):
+        return set(), [], ["%s: ext.same_refs: [{marker: 目印の語, files: [2 つ以上の file]}] にする" % cid]
+    return {i for r in rows for i in r["ids"]}, same, []
+
+
+def practice_references(index, catalogs, numbered, texts, unused):
+    """使う側が引く項目の ID を照らし、(エラーの一覧, 知らせる文の一覧) を返す。
+
+    numbered: 移行中のカタログの、DOC-65 の形の ID の集合。ファイル名が使う側にあるカタログは、
+    丸ごと読ませる使い方として、全部の項目が引かれていると数える。
+    unused: 使う側が 1 つも無いカタログの id。項目ごとのエラーは重ねて出さない。
+    """
+    entries = {e["id"]: e for e in conformant_entries(index)}
+    own = {e["path"] for e in index.get("catalogs") or [] if isinstance(e, dict) and _rel_path_ok(e.get("path"))}
+    texts = {rel: text for rel, text in texts.items() if rel not in own}
+    ids_of = {cid: {p["id"] for p in data.get("practices") or [] if isinstance(p, dict) and isinstance(p.get("id"), str)}
+              for cid, data in catalogs}
+    known = numbered.union(*ids_of.values())
+    pattern = item_id_pattern({d["domain"] for _, d in catalogs if isinstance(d.get("domain"), str)},
+                              {NUMBERED_ID.fullmatch(i).group(1) for i in numbered})
+    found = {rel: cited_ids(pattern, text) for rel, text in texts.items()}
+    errors = ["%s: %s: 登録簿に無い項目の ID" % (rel, i) for rel in sorted(found) for i in sorted(found[rel] - known)]
+    infos, cited = [], set().union(*found.values())
+    for cid, data in catalogs:
+        ids, by_id = ids_of[cid], ids_of[cid] & cited
+        uncited, same, malformed = _scan_ext(cid, data.get("ext"))
+        if malformed:
+            errors += malformed
+            continue
+        name = PurePosixPath(entries[cid]["path"]).name
+        whole = any(mentions(text, name, []) for text in texts.values())
+        if whole and by_id != ids:
+            infos.append("INFO %s: ファイル名で引かれている。ID でも引かれている項目は %d 件中 %d 件" % (cid, len(ids), len(by_id)))
+        used = ids if whole else by_id
+        if cid not in unused:
+            errors += ["%s: どこからも引かれていない（使う側の手順か観点に、この ID か、丸ごと読ませる時はカタログのファイル名を書く。まだ使わない時は、理由を書いて %s の ext.uncited に入れる）" % (i, cid)
+                       for i in sorted(ids - used - uncited)]
+        errors += ["%s: ext.uncited: %s は%s。一覧から外す" % (cid, i, " ID で引かれている" if i in by_id else "項目に無い")
+                   for i in sorted(uncited - (ids - by_id))]
+        for row in same:
+            errors += _same_refs_errors(cid, row, ids, pattern, texts)
+    return errors, infos
+
+
+def _same_refs_errors(cid, row, ids, pattern, texts):
+    """row の file が、目印の語を含む行で、カタログの同じ項目の組を引いているか。"""
+    where, marker = "%s: ext.same_refs:" % cid, row["marker"]
+    missing = [f for f in row["files"] if f not in texts]
+    if missing:
+        return ["%s %s: scan が読む file に無い" % (where, f) for f in missing]
+    refs = {f: ids.intersection(i for line in texts[f].split("\n") if marker in line for i in cited_ids(pattern, line))
+            for f in row["files"]}
+    union = set().union(*refs.values())
+    if not union:
+        return ["%s どの file の「%s」の行にも ID が無い" % (where, marker)]
+    return ["%s %s: 「%s」の行に %s が無い（ほかの file にはある）" % (where, f, marker, ", ".join(sorted(union - got)))
+            for f, got in refs.items() if union - got]
+
+
 def _locates(node):
     # url は、雛形の説明文（"本文に載せた URL" など）を出典と見ないように、形も確かめる
     return isinstance(node, dict) and any(isinstance(node.get(k), str) and (
@@ -727,7 +839,7 @@ def migrating_files(index, root):
 def check_migrating(index, root):
     """migrating のカタログを検査し、（エラーの一覧, {catalog id: (項目の数, 当てた規則)}）を返す。
 
-    list・scan は migrating の中身を読まないので、load_all とは別に読む。
+    list は migrating の中身を読まないので、load_all とは別に読む。
     """
     errors, results = [], {}
     for entry in index.get("catalogs") or []:
@@ -890,6 +1002,9 @@ def cmd_scan(args, root):
     files = tracked_files(root)
     texts = {rel: (Path(root) / rel).read_text(encoding="utf-8", errors="replace")
              for rel in files if CONSUMER.fullmatch(rel)}
+    # JSON の改行の書き方などは、直後の ID と続いて見えるので空白にする
+    texts = {rel: _JSON_ESCAPE.sub(" ", text) if rel.endswith(".json") else text for rel, text in texts.items()}
+    unused = set()
     for entry, users in catalog_consumers(index, catalogs, texts):
         cid, owner = entry.get("id"), entry.get("owner_skill")
         if users is None:
@@ -900,9 +1015,15 @@ def cmd_scan(args, root):
         if migrating:
             continue
         if not users:
+            unused.add(cid)
             errors.append("%s: 使う側が無い（手順か観点から引くか、登録を外す）" % cid)
         elif owner and not any(u.startswith(".claude/skills/%s/" % owner) for u in users):
             errors.append("%s: owner_skill の %s から引かれていない" % (cid, owner))
+    numbered = {i for _, data in migrating_files(index, root) for i in _all_ids(data) if NUMBERED_ID.fullmatch(i)}
+    wrong, infos = practice_references(index, catalogs, numbered, texts, unused)
+    errors += wrong
+    for line in infos:
+        say(root, line)
     errors += ["excluded: %s が無い（消した・名前を変えた物は一覧から外す）" % e["path"] for e in index.get("excluded") or []
                if isinstance(e, dict) and _rel_path_ok(e.get("path")) and not (Path(root) / e["path"]).exists()]
     found, unreadable = unregistered_sources(root, index, files)

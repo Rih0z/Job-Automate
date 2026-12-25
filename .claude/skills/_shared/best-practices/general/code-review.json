@@ -144,5 +144,17 @@
       ],
       "adaptation": "日本語のコミットメッセージでは命令形の代わりに、何をしたかを述べる短い文（例: 『〜を直す』）にする。"
     }
-  ]
+  ],
+  "ext": {
+    "uncited": [
+      {
+        "ids": [
+          "code-review.approve-when-health-improves",
+          "code-review.include-tests-with-change",
+          "code-review.imperative-first-line"
+        ],
+        "reason": "変更の審査（workflows/software-development/review-changes.md）は、変更の大きさと説明の中身の 2 項目だけをこのカタログから引いている。ほかの項目を評価基準の根拠にする時に引く。"
+      }
+    ]
+  }
 }
