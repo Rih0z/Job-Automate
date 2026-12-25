@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python .claude/skills/_shared/scripts/v
 argument-hint: "<元資料の絶対パス（任意）> [目的・聴衆・発表時間]"
 metadata:
   provenance: domain-prompt
-  version: "1.4.3"
+  version: "1.4.4"
 ---
 
 # スライド構成決定（pptx 生成の前段）
@@ -213,10 +213,11 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 使用例
 
-「来期の投資案を経営会議で通したい。資料は `C:\docs\plan.md`。8 枚くらい」 → 聴衆と目的を確認し、結論を 1 文にする → 8 枚へ割り当てて `deck-spec.json` を書く → `deck-spec` 検査を通す → 構成をユーザーに見せて承認を得る → 生成 skill に `deck-spec.json` の絶対パスを添えて依頼する。
+「来期の投資案を経営会議で通したい。資料は `C:/docs/plan.md`。8 枚くらい」 → 聴衆と目的を確認し、結論を 1 文にする → 8 枚へ割り当てて `deck-spec.json` を書く → `deck-spec` 検査を通す → 構成をユーザーに見せて承認を得る → 生成 skill に `deck-spec.json` の絶対パスを添えて依頼する。
 
 ## 更新履歴
 
+- 1.4.4（2026-12-26）: 使用例のパスを `/` 区切りにした（CR-220）
 - 1.4.3（2026-12-25）: 最小の例を版 3 の形にした（前の例は版 1 で、写すと新しい検査を受けずに合格した）。JSON の形の誤りを、違反（1）でなく終了コード 2 で返す（CR-217）
 - 1.4.2（2026-12-25）: `deck-spec.json` の既定の保存先を決めた（CR-112）
 - 1.4.1（2026-12-25）: allowed-tools の `Bash` を、検査の `validate_slide_data.py` だけに絞った（CR-112）

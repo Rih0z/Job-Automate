@@ -707,6 +707,189 @@ class ExtractDesign(unittest.TestCase):
         self.assertEqual(len(msgs), 1)
 
 
+class ContrastOnStackedShapes(unittest.TestCase):
+    """塗りの無い枠の文字は、重なりの下の図形の塗りと比べる。背景を決められなければ、違反にも合格にもせず候補に出す（CR-220）。
+    どのスライドも背景は白（RGB で明示）。"""
+    NAVY, WHITE, BLACK = (0, 32, 96), (255, 255, 255), (0, 0, 0)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def result(self, draw, layout=6):
+        """draw(slide, box, text) で描いた 1 枚の (min_contrast, 背景を決められない文字の一覧, contrast の違反の数, 候補の数)。"""
+        from pptx import Presentation
+        from pptx.dml.color import RGBColor
+        from pptx.enum.shapes import MSO_SHAPE
+        from pptx.util import Inches
+        prs = Presentation()
+        slide = prs.slides.add_slide(prs.slide_layouts[layout])
+        slide.background.fill.solid()
+        slide.background.fill.fore_color.rgb = RGBColor(*self.WHITE)
+
+        def box(rgb=None, at=(1, 1, 6, 3), parent=slide):
+            shape = parent.shapes.add_shape(MSO_SHAPE.RECTANGLE, *map(Inches, at))
+            if rgb:
+                shape.fill.solid()
+                shape.fill.fore_color.rgb = RGBColor(*rgb)
+            return shape
+
+        def text(rgb, at=(1.5, 1.5, 4, 1), parent=slide):
+            frame = parent.shapes.add_textbox(*map(Inches, at))
+            frame.text_frame.text = "sample"
+            frame.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor(*rgb)
+            return frame
+
+        draw(slide, box, text)
+        deck, facts, out = (os.path.join(self.tmp.name, n) for n in ("a.pptx", "f.json", "r.json"))
+        prs.save(deck)
+        code, log = run(EXTRACT, deck, "-o", facts)
+        self.assertEqual(code, 0, log)
+        practices = write_json(self.tmp.name, "p.json", practices_doc(
+            [auto("fx-contrast", "deck", "min_contrast", "min", 4.5, severity="must")]))
+        self.assertIn(run(CHECK, facts, "--practices", practices, "-o", out)[0], (0, 1))
+        with open(facts, encoding="utf-8") as f:
+            doc = json.load(f)
+        with open(out, encoding="utf-8") as f:
+            res = json.load(f)
+        unknown = doc["slides"][0]["contrast_unknown"]
+        self.assertIn("color background unknown: %d slides" % bool(unknown), doc["limitations"])
+        found = [c for c in res["candidates"] if c["kind"] == "contrast_unknown"]
+        self.assertEqual(len(found), int(bool(unknown)))
+        return doc["slides"][0]["min_contrast"], unknown, len(res["violations"])
+
+    def assert_measured(self, draw, readable):
+        contrast, unknown, violations = self.result(draw)
+        self.assertEqual((unknown, violations), ([], 0 if readable else 1), contrast)
+        self.assertGreater(contrast, 10) if readable else self.assertLess(contrast, 2)
+
+    def assert_unknown(self, draw):
+        self.assertEqual(self.result(draw), (None, ["sample"], 0))
+
+    def test_text_on_a_filled_shape(self):
+        self.assert_measured(lambda s, box, text: (box(self.NAVY), text(self.WHITE)), True)
+        self.assert_measured(lambda s, box, text: (box(self.NAVY), text(self.BLACK)), False)
+
+    def test_topmost_shape_below_the_text_wins(self):
+        self.assert_measured(lambda s, box, text: (box(self.WHITE), box(self.NAVY), text(self.WHITE)), True)
+        self.assert_measured(lambda s, box, text: (box(self.NAVY), box(self.WHITE), text(self.WHITE)), False)
+
+    def test_shapes_that_are_not_behind_the_text(self):
+        """離れた図形、文字より上の図形、塗りの無い図形は、背景にしない。"""
+        self.assert_measured(lambda s, box, text: (box(self.NAVY, (1, 5, 6, 1)), text(self.BLACK)), True)
+        self.assert_measured(lambda s, box, text: (text(self.BLACK), box(self.NAVY)), True)
+        self.assert_measured(lambda s, box, text: (box(self.NAVY), box().fill.background(), text(self.WHITE)), True)
+
+        def tilted_far_away(slide, box, text):
+            box(self.NAVY, (8, 6, 1, 1)).rotation = 30
+            text(self.WHITE)
+
+        self.assert_measured(tilted_far_away, False)
+
+    def test_shape_and_text_in_a_scaled_group(self):
+        from pptx.util import Inches
+
+        def draw(slide, box, text):
+            box(self.WHITE, (0.5, 0.5, 9, 6))
+            group = slide.shapes.add_group_shape()
+            box(self.NAVY, parent=group)
+            text(self.WHITE, parent=group)
+            group.left, group.top, group.width, group.height = map(Inches, (5, 4, 3, 1.5))
+
+        self.assert_measured(draw, True)
+
+        def on_outer_shape(slide, box, text):
+            """グループの中の座標のままなら、図形から外れて見える。"""
+            box(self.NAVY, (5, 4, 4, 2))
+            group = slide.shapes.add_group_shape()
+            text(self.WHITE, parent=group)
+            group.left, group.top = map(Inches, (5.5, 4.5))
+            group.width, group.height = map(Inches, (2, 0.5))
+
+        self.assert_measured(on_outer_shape, True)
+
+    def test_background_that_cannot_be_decided(self):
+        from PIL import Image
+        from pptx.enum.dml import MSO_THEME_COLOR
+        from pptx.util import Inches
+        png = os.path.join(self.tmp.name, "a.png")
+        Image.new("RGB", (4, 4), self.NAVY).save(png)
+
+        def gradient(shape):
+            shape.fill.gradient()
+
+        def theme(shape):
+            shape.fill.solid()
+            shape.fill.fore_color.theme_color = MSO_THEME_COLOR.ACCENT_1
+
+        def translucent(shape):
+            from pptx.oxml import parse_xml
+            color = shape.fill._xPr.find(".//{http://schemas.openxmlformats.org/drawingml/2006/main}srgbClr")
+            color.append(parse_xml('<a:alpha xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" val="40000"/>'))
+
+        def rotate(shape):
+            shape.rotation = 30
+
+        def group(attribute, value):
+            def draw(slide, box, text):
+                box(self.NAVY)
+                grp = slide.shapes.add_group_shape()
+                text(self.WHITE, parent=grp)
+                xfrm = grp._element.grpSpPr.find("{http://schemas.openxmlformats.org/drawingml/2006/main}xfrm")
+                if attribute == "cx":
+                    xfrm.find("{http://schemas.openxmlformats.org/drawingml/2006/main}ext").set("cx", value)
+                else:
+                    xfrm.set(attribute, value)
+            return draw
+
+        for name, draw in (
+                ("gradient slide background", lambda s, box, text: (s.background.fill.gradient(), text(self.WHITE))),
+                ("flipped group", group("flipH", "1")),
+                ("turned group", group("rot", "10800000")),
+                ("group of no width", group("cx", "0")),
+                ("picture", lambda s, box, text: (s.shapes.add_picture(png, Inches(1), Inches(1), Inches(6), Inches(3)), text(self.WHITE))),
+                ("partly on the shape", lambda s, box, text: (box(self.NAVY, (1, 1, 2, 3)), text(self.WHITE))),
+                ("gradient", lambda s, box, text: (gradient(box(self.NAVY)), text(self.WHITE))),
+                ("theme color", lambda s, box, text: (theme(box()), text(self.WHITE))),
+                ("default style of a shape", lambda s, box, text: (box(), text(self.WHITE))),
+                ("translucent", lambda s, box, text: (translucent(box(self.NAVY)), text(self.WHITE))),
+                ("rotated", lambda s, box, text: (rotate(box(self.NAVY)), text(self.WHITE)))):
+            with self.subTest(name):
+                self.assert_unknown(draw)
+
+    def test_fill_inherited_by_a_placeholder(self):
+        from pptx.dml.color import RGBColor
+
+        def draw(slide, box, text):
+            base = slide.slide_layout.placeholders[1]
+            base.fill.solid()
+            base.fill.fore_color.rgb = RGBColor(*self.NAVY)
+            slide.placeholders[1].text = "sample"
+            slide.placeholders[1].text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor(*self.WHITE)
+
+        contrast, unknown, violations = self.result(draw, layout=1)
+        self.assertGreater(contrast, 10)
+        self.assertEqual((unknown, violations), ([], 0))
+
+    def test_table_cells_painted_by_the_table_style(self):
+        from pptx.dml.color import RGBColor
+        from pptx.util import Inches
+
+        def table(slide, style=None):
+            frame = slide.shapes.add_table(1, 1, Inches(1), Inches(1), Inches(4), Inches(1))
+            cell = frame.table.cell(0, 0)
+            cell.text = "sample"
+            cell.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor(*self.WHITE)
+            if style:
+                frame._element.find(".//{http://schemas.openxmlformats.org/drawingml/2006/main}tableStyleId").text = style
+            return cell
+
+        no_style = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+        self.assert_unknown(lambda s, box, text: table(s))
+        self.assert_measured(lambda s, box, text: table(s, no_style), False)
+        self.assert_measured(lambda s, box, text: (box(self.NAVY), table(s, no_style)), True)
+
+
 class CheckDeck(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -944,6 +1127,28 @@ class Finalize(unittest.TestCase):
                 self.assertEqual(rec["verdict"], "未完了")
                 self.assertIn("描画未確認のため未完了: %s" % expected, rec["summary"])
                 self.assertEqual(rec["undetermined"], [{"practice_id": expected, "reason": cannot["reason"]}])
+
+    def test_unrendered_axis_cap(self):
+        """画像なしの点検で、上限のある軸に上限を超える点を付けた返却は、出し直し（CR-220）。"""
+        self.clarity = write_json(self.d, "c.json", {"axes": [
+            dict({"id": i, "weight": 20, "practices": ["fx-llm-must", "fx-llm-should"]}, **({"unrendered_max": 14} if i == "ax2" else {}))
+            for i in AXIS_IDS]})
+        yes = {"passed": True}
+        review = self.unrendered(yes, yes, score=90)
+        self.assertGreater(review["axes"][2]["score"], 14)
+        code, out = self.finalize(review)
+        self.assertEqual(code, 3, out)
+        self.assertIn("ax2", out)
+        self.assertEqual(self.finalize(dict(review, limitations=[]))[0], 0)  # 画像を見た点検には掛けない
+        review["axes"][2]["score"] = 14
+        self.assertEqual(self.finalize(review)[0], 0)
+        rv = write_json(self.d, "r.json", review)
+        code, out = run(os.path.join(REVIEW_SCRIPTS, "finalize_review.py"), "--deck", "C:/d/a.pptx", "--auto", self.auto, "--review", rv,
+                        "--practices", self.practices, "--clarity", self.clarity, "--score-mode", "derived")
+        self.assertEqual(json.loads(out[out.index("{"):])["score"], 94, out)  # 20 点の軸 4 つと 14 点
+        with open(os.path.join(SKILLS, "slide-clarity-review", "criteria", "clarity.json"), encoding="utf-8") as f:
+            caps = {a["id"]: a["unrendered_max"] for a in json.load(f)["axes"] if "unrendered_max" in a}
+        self.assertEqual(caps, {"ax-design": 14, "ax-legibility": 14})
 
     def test_known_must_failure_wins_over_undetermined(self):
         """画像が無くても分かる重大な違反は、欠けた答えがあっても不合格。"""

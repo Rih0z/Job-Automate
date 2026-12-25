@@ -29,6 +29,7 @@
     },
     {
       "id": "ax-design",
+      "unrendered_max": 14,
       "title": "視覚設計（焦点・色・余白・整列）",
       "weight": 20,
       "practices": [
@@ -54,6 +55,7 @@
     },
     {
       "id": "ax-legibility",
+      "unrendered_max": 14,
       "title": "可読性・アクセシビリティ（コントラスト・文字サイズ・色以外の手がかり）",
       "weight": 20,
       "practices": [

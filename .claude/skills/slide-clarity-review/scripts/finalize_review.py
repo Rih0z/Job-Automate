@@ -177,7 +177,10 @@ def main(argv=None):
     if not errors:
         errors = gate.validate_not_applicable(llm_results, llm_practices, totals) + \
             gate.validate_axis_citations(axes, llm_results, set(practices))
-        if gate.undetermined(llm_results) and not any("描画未確認" in x for x in review.get("limitations", [])):
+        unrendered = any("描画未確認" in x for x in review.get("limitations", []))
+        if unrendered:
+            errors += gate.validate_unrendered_caps(axes, clarity)
+        elif gate.undetermined(llm_results):
             errors.append("undetermined は、limitations に「描画未確認」がある時（画像を渡せなかった点検）だけ使える")
     story = review.get("story_findings")
     errors += gate.validate_story_findings(story)
@@ -197,6 +200,9 @@ def main(argv=None):
         if score_mode == "min":
             rv = {a["id"]: a["score"] for a in reviewer_axes}
             axes = [{"id": d["id"], "score": min(d["score"], rv[d["id"]]), "basis": d["basis"]} for d in derived_axes]
+    if unrendered:  # derived は点検員の点を使わないので、ここでも掛ける
+        caps = gate.unrendered_caps(clarity)
+        axes = [dict(a, score=min(a["score"], caps.get(a["id"], a["score"]))) for a in axes]
     result = gate.compute_gate(violations, llm_results, llm_practices, axes)
 
     # 違反に関係した practice の出典 URL を sources_cited に載せる（対象外は関係しない）

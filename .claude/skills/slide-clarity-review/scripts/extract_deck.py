@@ -30,8 +30,13 @@ fixture を読む）で確かめる。旧版から text_blocks を足した。
                プレースホルダで位置の指定が無いものは、レイアウト→マスターの順に継承した値
   left_edge_count  トップレベルの text / picture / table 図形の左端の種類数（0.05 インチ刻み。図形が 2 つ未満なら null）
   distinct_colors  明示された RGB の色（文字色・図形の塗り・背景）の種類数。明示が無ければ 0
-  min_contrast 文字色と背景色（図形の塗り、無ければ明示されたスライド背景）が両方 RGB で明示された組の最小コントラスト比。
+  min_contrast 文字色と背景色が両方 RGB で明示された組の最小コントラスト比。背景は、図形（表のセル）の塗り、塗りが無ければ
+               重なりの下で枠を覆う一番上の図形の塗り、それも無ければ明示されたスライド背景（2026-12 に下の図形を足した）。
                背景が明示されない／文字色が継承の run は判定できないので数えない。1 つも無ければ null
+  contrast_unknown  文字色は RGB で明示されているが、背景の色を決められない文字の先頭 20 字の一覧（2026-12 追加）。背景がテーマ色・
+               グラデーション・画像・半透明・表の書式の時、下の図形が枠の一部だけに掛かる時、傾いた図形と重なる時、反転か回転したグループの塗りのある図形が下にある時（離れていても）。
+               点検員が画像で見る。図形の形は外接の四角で見る。レイアウトとマスターの図形と背景は見ない（スライドに背景の指定が
+               無い文字は、この一覧に出ず、limitations の color checked に数えないだけ）
 2026-11 追加（トップ）:
   slide_width / slide_height  スライドの大きさ（インチ。presentation.xml の sldSz）
   sections     章の一覧 [{name, slides: [番号]}]（presentation.xml の拡張にある章。無ければ空）
@@ -176,6 +181,39 @@ def color_of(parent):
     return None
 
 
+FILL_TAGS = [A + t for t in ("noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill")]
+UNKNOWN = ("unknown", None)
+PLAIN_TABLE_STYLES = ("{2D5ABB26-0587-4C30-8999-92F81FD0307C}", "{5940675A-B579-460E-94D1-54222C63F5DA}")  # 塗りの無い書式
+
+
+def surface_of(props, styled=False):
+    """塗りを持つ要素（spPr・tcPr）→ ('rgb', 色) / ('theme', None) / UNKNOWN / None（塗りが無く、下が見える）。
+    styled: 塗りの指定が無い時に、既定の書式（テーマの色）が塗る。"""
+    fill = next((c for c in (props if props is not None else ()) if c.tag in FILL_TAGS), None)
+    if fill is None:
+        return ("theme", None) if styled else None
+    if fill.tag == A + "noFill":
+        return None
+    if fill.tag != A + "solidFill" or fill.find(".//" + A + "alpha") is not None:
+        return UNKNOWN
+    return color_of(props) or UNKNOWN
+
+
+def shape_surface(pkg, slide_path, el):
+    """図形 1 つの、下を隠す面。線は面を持たない。画像・表・グラフは色を 1 つに決められない。"""
+    if el.tag == P + "cxnSp":
+        return None
+    if el.tag != P + "sp":
+        return UNKNOWN
+    ph = ph_of(el)
+    for source in [el] + (placeholder_bases(pkg, slide_path, ph) if ph is not None else []):
+        props = source.find(P + "spPr")
+        if props is not None and any(c.tag in FILL_TAGS for c in props):
+            return surface_of(props)
+    ref = el.find("p:style/a:fillRef", NS)
+    return ("theme", None) if ref is not None and ref.get("idx") != "0" else None
+
+
 def sppr_fill(el):
     """図形（sp）の塗りが solid なら color_of の結果。pic / graphicFrame / cxnSp は塗りを持たない扱い（None）。"""
     if el.tag != P + "sp":
@@ -236,34 +274,35 @@ class Package:
         return None
 
 
-def layout_geometry(pkg, slide_path, ph):
-    """スライドのプレースホルダの継承値: layout（idx 一致）→ master（種別一致）の順。"""
-    result = [None] * 4
+def placeholder_bases(pkg, slide_path, ph):
+    """スライドのプレースホルダの継承元: layout（idx 一致）→ master（種別一致）の順。"""
     layout = pkg.related(slide_path, "slideLayout")
     if layout is None:
-        return result
+        return []
     idx = int(ph.get("idx", "0"))
-    layout_root = pkg.tree(layout)
     layout_ph = None
-    for el in layout_root.find("p:cSld/p:spTree", NS):
+    for el in pkg.tree(layout).find("p:cSld/p:spTree", NS):
         lph = ph_of(el) if el.tag in TOP_TAGS else None
         if lph is not None and int(lph.get("idx", "0")) == idx:
             layout_ph = el
             break
     if layout_ph is None:
-        return result
-    result = own_geometry(layout_ph)
-    if None in result:
-        master = pkg.related(layout, "slideMaster")
-        ltype = ph_of(layout_ph).get("type", "obj")
-        want = MASTER_TYPE.get(ltype, "body")
-        if master is not None:
-            for el in pkg.tree(master).find("p:cSld/p:spTree", NS):
-                mph = ph_of(el) if el.tag in TOP_TAGS else None
-                if mph is not None and MASTER_TYPE.get(mph.get("type", "obj"), "body") == want:
-                    base = own_geometry(el)
-                    result = [r if r is not None else b for r, b in zip(result, base)]
-                    break
+        return []
+    master = pkg.related(layout, "slideMaster")
+    want = MASTER_TYPE.get(ph_of(layout_ph).get("type", "obj"), "body")
+    if master is not None:
+        for el in pkg.tree(master).find("p:cSld/p:spTree", NS):
+            mph = ph_of(el) if el.tag in TOP_TAGS else None
+            if mph is not None and MASTER_TYPE.get(mph.get("type", "obj"), "body") == want:
+                return [layout_ph, el]
+    return [layout_ph]
+
+
+def layout_geometry(pkg, slide_path, ph):
+    """プレースホルダの位置と大きさの継承値。"""
+    result = [None] * 4
+    for base in placeholder_bases(pkg, slide_path, ph):
+        result = [r if r is not None else v for r, v in zip(result, own_geometry(base))]
     return result
 
 
@@ -294,7 +333,53 @@ def slide_background(root):
     bg = root.find("p:cSld/p:bg", NS)
     if bg is None:
         return None
-    return color_of(bg.find("p:bgPr", NS))
+    props = bg.find("p:bgPr", NS)
+    return surface_of(props) if props is not None else ("theme", None)
+
+
+def placed(pkg, slide_path, parent, scale=(1, 1), shift=(0, 0)):
+    """葉の図形を、重なりの下から順に (要素, スライドの座標での四角 (左, 上, 幅, 高さ), 四角が正確か) で返す。
+    傾いた図形の四角は、どの向きでもはみ出さない大きさにして「正確でない」とする。位置を決められなければ四角は None。"""
+    for el in parent:
+        if el.tag == P + "grpSp":
+            xfrm = el.find("p:grpSpPr/a:xfrm", NS)
+            parts = [xfrm.find(A + t) if xfrm is not None else None for t in ("off", "ext", "chOff", "chExt")]
+            inner = None
+            if scale is not None and None not in parts and not any(xfrm.get(k, "0") not in ("0", "false") for k in ("rot", "flipH", "flipV")):
+                off, ext, ch_off, ch_ext = ([int(p.get(k)) for k in keys] for p, keys in
+                                            zip(parts, (("x", "y"), ("cx", "cy")) * 2))
+                if 0 not in ch_ext:
+                    inner = [scale[i] * ext[i] / ch_ext[i] for i in (0, 1)]
+                    inner_shift = [shift[i] + scale[i] * off[i] - inner[i] * ch_off[i] for i in (0, 1)]
+            yield from placed(pkg, slide_path, el, inner, inner_shift if inner else shift)
+        elif el.tag in LEAF_TAGS:
+            geo = effective_geometry(pkg, slide_path, el)
+            if scale is None or None in geo:
+                yield el, None, False
+                continue
+            x, y, w, h = shift[0] + scale[0] * geo[0], shift[1] + scale[1] * geo[1], scale[0] * geo[2], scale[1] * geo[3]
+            xfrm = el.find("p:spPr/a:xfrm", NS)
+            if xfrm is not None and int(xfrm.get("rot", "0")) % 10800000:  # 180 度の倍数は、同じ四角のまま
+                d = math.hypot(w, h)
+                yield el, (x + (w - d) / 2, y + (h - d) / 2, d, d), False
+            else:
+                yield el, (x, y, w, h), True
+
+
+def surface_below(box, exact, below, slide_bg):
+    """塗りの無い枠の背景。上から順に見て、枠に掛かる最初の面。枠の全体を覆っていなければ決められない。"""
+    for lower, lower_exact, surface in reversed(below):
+        if surface is None:
+            continue
+        if box is None or lower is None or box[2] * box[3] == 0:
+            return UNKNOWN
+        share = overlap_of({"geo": box}, {"geo": lower})[0] / (box[2] * box[3]) if lower[2] * lower[3] else 0
+        if not (exact and lower_exact):
+            if share > 0:
+                return UNKNOWN
+        elif share > OVERLAP_MIN_RATIO:
+            return surface if share >= OVERLAP_MAX_RATIO else UNKNOWN
+    return slide_bg
 
 
 def notes_text_of(pkg, slide_path):
@@ -471,7 +556,7 @@ def slide_facts(no, pkg, slide_path):
     body_chars = bullets = images = 0
     sizes, paragraphs = [], []
     text_blocks = []  # 画面の位置順に並べた文面（表のセルを含む）。日本語点検などが読む
-    colors, contrasts = set(), []
+    colors, contrasts, contrast_unknown = set(), [], []
     theme_used = False
     has_text = False
     bg = slide_background(root)
@@ -492,15 +577,20 @@ def slide_facts(no, pkg, slide_path):
             colors.add(fg[1])
             if background and background[0] == "rgb":
                 contrasts.append(sc.contrast_ratio(fg[1], background[1]))
+            elif background:
+                label = plain(frame_text(txbody)).strip()[:20]
+                if label and label not in contrast_unknown:
+                    contrast_unknown.append(label)
 
-    for el in walk(sptree):
+    leaves = [(el, box, exact, shape_surface(pkg, slide_path, el)) for el, box, exact in placed(pkg, slide_path, sptree)]
+    for order, (el, box, exact, surface) in enumerate(leaves):
         if title_id is not None and shape_id(el) == title_id:
             continue
         shape_fill = sppr_fill(el)
         if shape_fill and shape_fill[0] == "rgb":
             colors.add(shape_fill[1])
         theme_used = theme_used or bool(shape_fill and shape_fill[0] == "theme")
-        background = shape_fill or bg
+        below = surface_below(box, exact, [x[1:] for x in leaves[:order]], bg)
         if el.tag == P + "pic" and ph_of(el) is None:
             images += 1
         tbl = el.find("a:graphic/a:graphicData/a:tbl", NS) if el.tag == P + "graphicFrame" else None
@@ -508,6 +598,8 @@ def slide_facts(no, pkg, slide_path):
         blk_top = inches(_g[1]) if _g and _g[1] is not None else 0
         blk_left = inches(_g[0]) if _g and _g[0] is not None else 0
         if tbl is not None:
+            style = tbl.find("a:tblPr/a:tableStyleId", NS)
+            styled = style is not None and style.text not in PLAIN_TABLE_STYLES
             rows = []
             for tr in tbl.findall(A + "tr"):
                 rows.append([plain(frame_text(tc.find(A + "txBody"))).strip() for tc in tr.findall(A + "tc")])
@@ -520,7 +612,7 @@ def slide_facts(no, pkg, slide_path):
                 cell_fill = color_of(tc.find(A + "tcPr"))
                 if cell_fill and cell_fill[0] == "rgb":
                     colors.add(cell_fill[1])
-                take_runs(tb, cell_fill or bg)
+                take_runs(tb, surface_of(tc.find(A + "tcPr"), styled) or below)
         elif el.tag == P + "sp":
             tb = el.find(P + "txBody")
             shape_paras = []
@@ -534,7 +626,7 @@ def slide_facts(no, pkg, slide_path):
                     shape_paras.append(text.strip())
             if shape_paras:
                 text_blocks.append({"kind": "text", "top": blk_top, "left": blk_left, "paragraphs": shape_paras})
-            take_runs(tb, background)
+            take_runs(tb, surface or below)
 
     shapes, edges = [], set()
     for el in sptree:
@@ -571,6 +663,7 @@ def slide_facts(no, pkg, slide_path):
             "left_edge_count": len(edges) if sum(1 for s in shapes if s["kind"] in ("text", "picture", "table")) >= 2 else None,
             "distinct_colors": len(colors),
             "min_contrast": round(min(contrasts), 2) if contrasts else None,
+            "contrast_unknown": contrast_unknown,
             "empty_placeholder_count": empty_placeholders(sptree, title_id),
             "partial_overlap_count": len(pairs), "overlap_pairs": pairs,
             "hyperlinks": links, "citation_markers": citation_facts(lines, links),
@@ -633,6 +726,7 @@ def main(argv=None):
                            "font checked: %d/%d slides" % (font_checked, total),
                            "color checked: %d/%d slides" % (color_checked, total),
                            "color theme-based: %d slides" % theme_slides,
+                           "color background unknown: %d slides" % sum(1 for s in slides if s["contrast_unknown"]),
                            "group shapes not checked for overlap: %d slides" % sum(1 for s in slides if s.pop("has_group"))]}
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

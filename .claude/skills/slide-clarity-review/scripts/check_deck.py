@@ -13,6 +13,8 @@
   empty_placeholder     文字も画像も無いプレースホルダーがある（deck-facts の empty_placeholder_count）
   partial_overlap       文字・表・画像の図形が部分的に重なる（deck-facts の overlap_pairs。枠が重なるだけで見た目に
                         重ならないものが多い。2026-11 の実測で、点数に入れる精度に届かなかったため候補にした）
+  contrast_unknown      文字色は明示されているが、背景の色を決められず、コントラスト比を測っていない文字がある（deck-facts の
+                        contrast_unknown。画像の上、一部だけの重なり、テーマ色など。2026-12 追加）
   table_overflow        表の推定の高さ（deck-facts の table_estimates）が、スライドの下端か、下にある図形の上端を 0.1 インチ超える
   agenda_chapter_mismatch  目次（見出しに「目次」「アジェンダ」「Agenda」「Contents」、またはレイアウト名に agenda）の章番号と、
                         目次以外のスライドの見出しの章番号が食い違う（only_in_agenda / only_in_body）。番号の無い章は拾えない
@@ -142,6 +144,9 @@ def layout_candidates(facts):
         for pair in s.get("overlap_pairs") or []:
             out.append({"kind": "partial_overlap", "slide": s["no"],
                         "detail": "%s / %s (ratio %s)" % (pair["a"], pair["b"], pair["ratio"])})
+        if s.get("contrast_unknown"):
+            out.append({"kind": "contrast_unknown", "slide": s["no"],
+                        "detail": "contrast not measured (background unknown): %s" % " / ".join(s["contrast_unknown"])})
     return out
 
 

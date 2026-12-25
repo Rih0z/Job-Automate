@@ -116,6 +116,16 @@ def validate_axes(axes, clarity):
     return errors
 
 
+def unrendered_caps(clarity):
+    """画像なしの点検での軸の上限（clarity.json の軸の unrendered_max）。"""
+    return {a["id"]: a["unrendered_max"] for a in clarity["axes"] if "unrendered_max" in a}
+
+
+def validate_unrendered_caps(axes, clarity):
+    caps = unrendered_caps(clarity)
+    return ["%s: 画像を渡せない点検の上限は %s 点" % (a["id"], caps[a["id"]]) for a in axes if a["score"] > caps.get(a["id"], AXIS_MAX)]
+
+
 def deck_condition(practice):
     return (practice.get("applies_when") or {}).get("deck")
 
