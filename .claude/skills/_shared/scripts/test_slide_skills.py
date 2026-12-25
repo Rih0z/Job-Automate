@@ -48,7 +48,7 @@ def write_json(directory, name, obj):
 def source(sid="s1", verification="fetched", **kw):
     d = {"id": sid, "title": "Source " + sid, "url": "https://example.com/" + sid, "kind": "article",
          "authors": ["A. Author"], "organization": "Example Org", "year": 2020,
-         "verification": verification, "checked_on": "2026-10-01", "max_age_days": 365}
+         "verification": verification, "retrieved_on": "2026-10-01", "max_age_days": 365}
     d.update(kw)
     return d
 
@@ -247,6 +247,20 @@ class ValidatePractices(unittest.TestCase):
         code, out = self.v(practices_doc(), "--today", "2030-01-01")
         self.assertEqual(code, 0, out)
         self.assertIn("stale source", out)
+
+    def test_stale_source_warning_starts_the_day_after_expiry(self):
+        for today, warned in (("2027-10-01", False), ("2027-10-02", True)):  # 2026-10-01 + 365 日の当日と翌日
+            with self.subTest(today):
+                code, out = self.v(practices_doc(), "--today", today)
+                self.assertEqual(code, 0, out)
+                self.assertEqual("stale source" in out, warned, out)
+
+    def test_source_without_retrieved_on_is_missing(self):
+        s = source(checked_on="2026-10-01")
+        del s["retrieved_on"]
+        code, out = self.v(practices_doc(sources=[s]))
+        self.assertEqual(code, 1)
+        self.assertIn("s1: retrieved_on missing", out)
 
     def test_T08_locator_quote_empty(self):
         p = practice()

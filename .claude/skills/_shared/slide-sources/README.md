@@ -14,7 +14,7 @@
 - `verification: fetched` の出典は、`curl` で取得した**生の HTTP 本文**から抜粋する。要約を返す取得手段（WebFetch など）の出力は証拠にしない（逐語を保証しないため）。
 - 本文が取れない出典（403・本文が JS 描画）や、書籍・論文の本文は `fetched` にしない。`secondary` とし、`severity: must` の根拠には使わない。
 - `year` が `n.d.` の出典は、ページから発行年を確認できなかったもの。推測で埋めない。
-- 取得日（`checked_on`）から `max_age_days` を過ぎた出典は、検査が `stale source` の警告を出す。再取得して抜粋を確認し直す。
+- 取得日（`retrieved_on`。`secondary` の出典では、確かめるのに使った資料を取った日）から `max_age_days` を過ぎた出典は、検査が `stale source` の警告を出す。再取得して抜粋を確認し直す。
 
 ## 検査と再照合
 

@@ -49,7 +49,7 @@ def minimal():
         "method": {"how_read": "a", "origin_rule": "b", "paraphrase_rule": "c", "cache": "d",
                    "license_policy": "e", "reverify": "f"},
         "sources": [{"id": "src-a", "title": "A", "publisher": "P", "url": "https://example.com/a",
-                     "kind": "community-standard", "fetched_on": "2026-11-25", "method": "raw-http",
+                     "kind": "community-standard", "retrieved_on": "2026-11-25", "method": "raw-http",
                      "sha256": SHA_A, "read_status": "verbatim", "license": "CC BY 4.0"}],
         "viewpoints": [{"id": "DOC-01", "phase": "notation", "statement_ja": "題を付ける。",
                         "check_ja": "題があるか。", "check_method": "machine", "must_pass": True,
@@ -137,7 +137,7 @@ class ValidateTest(TmpCase):
         top = ["schema", "retrieved", "purpose", "method", "sources", "viewpoints", "vendor_skills",
                "not_found", "disagreements", "must_pass_rule"]
         method = ["how_read", "origin_rule", "paraphrase_rule", "cache", "license_policy", "reverify"]
-        source = ["id", "title", "publisher", "url", "kind", "fetched_on", "method", "sha256",
+        source = ["id", "title", "publisher", "url", "kind", "retrieved_on", "method", "sha256",
                   "read_status", "license"]
         viewpoint = ["id", "phase", "statement_ja", "check_ja", "check_method", "must_pass", "origin", "sources"]
         vp_source = ["id", "quote", "quote_kind"]
@@ -167,6 +167,31 @@ class ValidateTest(TmpCase):
                 code, out, err = run_main(["check", str(self.write(d))])
                 self.assertEqual(code, 1)
                 self.assertIn("%s: %s:" % (where, key), err)
+
+    def test_either_date_key_is_accepted(self):
+        d = minimal()
+        d["sources"][0]["fetched_on"] = d["sources"][0].pop("retrieved_on")
+        self.assertEqual(C.validate(d), [])
+        self.assertEqual(C.validate(minimal()), [])
+
+    def test_source_without_any_date_key_fails(self):
+        d = minimal()
+        del d["sources"][0]["retrieved_on"]
+        self.assertEqual(C.validate(d), ["src-a: retrieved_on: missing"])
+
+    def test_max_age_days_shape_is_checked_when_present(self):
+        for value in (1, 365):
+            with self.subTest(value):
+                d = minimal()
+                d["sources"][0]["max_age_days"] = value
+                self.assertEqual(C.validate(d), [])
+        for value in (0, -1, 1.5, True, "365", None):
+            with self.subTest(value):
+                d = minimal()
+                d["sources"][0]["max_age_days"] = value
+                errs = C.validate(d)
+                self.assertEqual(len(errs), 1, errs)
+                self.assertTrue(hit(errs, "src-a", "max_age_days", "invalid"), errs)
 
     def test_empty_required_arrays(self):
         for key in ["sources", "viewpoints", "vendor_skills"]:
@@ -568,7 +593,7 @@ class FetchAndCliTest(TmpCase):
         self.assertEqual(code, 1)
         self.assertIn("src-a: sha256: mismatch", err)
         self.assertEqual(len([l for l in out.splitlines() if l.startswith("WARN:")]), 1, out)
-        self.assertIn("fetched_on", out)
+        self.assertIn("retrieved_on", out)
         self.assertIn("「出典を足す・取り直す手順」", out)  # 直し方の正本（SKILL.md の節）を指す案内
 
     def test_real_criteria_file_passes(self):

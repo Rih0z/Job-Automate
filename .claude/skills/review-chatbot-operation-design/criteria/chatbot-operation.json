@@ -3,7 +3,6 @@
   "stage": "chatbot-operation-design",
   "stage_name": "顧客対応チャットボットの運用設計",
   "when": "顧客対応チャットボットの運用設計書（chatbot-operation-design の出力、または同等の文書）を確定する前",
-  "fetched": "2026-09-25",
   "provenance_levels": {
     "official": "Anthropic 公式資料に明記。source と原文の quote を持つ",
     "official-derived": "公式の原則・指標を運用手順に具体化したもの。derived_from は本 JSON の check id か derived_anchors のキーを指し、quote に元の原文を持つ（具体的な発動条件などは公式に書かれていない）",
@@ -12,23 +11,28 @@
   "sources": {
     "cs-guide": {
       "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat",
-      "fetched": "2026-09-25"
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180
     },
     "reduce-hallucinations": {
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
-      "fetched": "2026-09-25"
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180
     },
     "mitigate-jailbreaks": {
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
-      "fetched": "2026-09-25"
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180
     },
     "reduce-prompt-leak": {
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak",
-      "fetched": "2026-09-25"
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180
     },
     "develop-tests": {
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-      "fetched": "2026-09-25"
+      "retrieved_on": "2026-12-25",
+      "max_age_days": 180
     },
     "klaviyo-languages": {
       "title": "Customer Agent in your customer's language",
@@ -400,7 +404,7 @@
           "text": "ジェイルブレイク・直接のプロンプトインジェクション対策（軽量モデルによる入力の事前スクリーニング・入力検証・拒否の仕方の明記）がある",
           "provenance": "official",
           "source": "mitigate-jailbreaks",
-          "quote": "Use a lightweight model like Claude Haiku 4.5 to pre-screen user input before it reaches your main conversation.",
+          "quote": "Use a lightweight model such as Claude Haiku 5.5 to pre-screen user input before it reaches your main conversation.",
           "derived_from": null
         },
         {
@@ -416,7 +420,7 @@
           "text": "プロンプト漏洩はまず出力の監視・後処理で捕捉し、漏洩に強いプロンプトの工夫は本当に必要な時だけ行う。不要な社内情報はプロンプトに入れない",
           "provenance": "official",
           "source": "reduce-prompt-leak",
-          "quote": "Try monitoring techniques first, like output screening and post-processing, to try to catch instances of prompt leak.",
+          "quote": "Try monitoring techniques first, such as output screening and post-processing, to try to catch instances of prompt leak.",
           "derived_from": null
         },
         {

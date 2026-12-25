@@ -31,7 +31,7 @@ TOP_KEYS = ("schema", "retrieved", "purpose", "method", "sources", "viewpoints",
             "not_found", "disagreements", "must_pass_rule")
 NONEMPTY_TOP = ("sources", "viewpoints", "vendor_skills")
 METHOD_KEYS = ("how_read", "origin_rule", "paraphrase_rule", "cache", "license_policy", "reverify")
-SOURCE_KEYS = ("id", "title", "publisher", "url", "kind", "fetched_on", "method", "sha256", "read_status", "license")
+SOURCE_KEYS = ("id", "title", "publisher", "url", "kind", "method", "sha256", "read_status", "license")
 VIEWPOINT_KEYS = ("id", "phase", "statement_ja", "check_ja", "check_method", "must_pass", "origin", "sources")
 VP_SOURCE_KEYS = ("id", "quote", "quote_kind")
 VENDOR_KEYS = ("vendor", "name", "url", "license", "adopted", "rejected")
@@ -136,6 +136,11 @@ def validate(data, bodies=None):
             errors.append("%s: id: invalid %r（[a-z0-9-]+ に限る）" % (where, s["id"]))
         if sid and sid in sources:
             errors.append("%s: id: duplicate" % where)
+        if "retrieved_on" not in s and "fetched_on" not in s:  # fetched_on は前の欄名。データを替えるまで受ける
+            errors.append("%s: retrieved_on: missing" % where)
+        age = s.get("max_age_days", 1)
+        if isinstance(age, bool) or not isinstance(age, int) or age < 1:
+            errors.append("%s: max_age_days: invalid %r（1 以上の整数）" % (where, age))
         for k in ("kind", "method", "read_status"):
             _enum(s, k, where, errors)
         if "sha256" in s and not (isinstance(s["sha256"], str) and SHA256.fullmatch(s["sha256"])):
@@ -253,7 +258,7 @@ def warnings(data, errors=()):
     if n < WARN_MIN_VIEWPOINTS:
         out.append("WARN: viewpoints が %d 件（%d 件未満）" % (n, WARN_MIN_VIEWPOINTS))
     if any(": sha256: mismatch" in e for e in errors):
-        out.append("WARN: sha256 が合わない出典がある。直し方（引用の差し替えと、fetched_on と sha256 の更新）は、"
+        out.append("WARN: sha256 が合わない出典がある。直し方（引用の差し替えと、retrieved_on と sha256 の更新）は、"
                    "SKILL.md の「観点 JSON を直す時」の「出典を足す・取り直す手順」")
     return out
 

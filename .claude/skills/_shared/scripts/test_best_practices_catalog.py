@@ -372,7 +372,7 @@ class RepositoryDeclarationTests(unittest.TestCase):
                 self.assertLessEqual(set(entry["items"].get("unsourced", [])), self.UNSOURCED.get(entry["id"], set()))
 
     # 期限を判定できない出典（retrieved_on と max_age_days が揃わない）の数の上限。欄の名前を揃えたカタログから 0 に下げる
-    MAX_UNDATED = {"slide-best-practices": 17, "doc-practices": 97, "chatbot-operation": 5}
+    MAX_UNDATED = {"slide-best-practices": 0, "doc-practices": 97, "chatbot-operation": 0}
 
     def test_undated_sources_do_not_grow(self):
         module, root = load_module(), HERE.parents[3]

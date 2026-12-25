@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.14.3"
+  version: "2.14.4"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -175,12 +175,12 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 出典を足す時も、改版と URL の移転を確かめる時も、この手順で行う。固定した本文の置き場は `.tmp/doc-sources`、今の本文を取る置き場は `.tmp/doc-sources-new`（どちらも git に入れない）。`fetch` は置き場に無い本文だけを保存し、既にある本文は上書きせず、今の本文と違えば `WARN: {id}:` で知らせる。
 
-1. 出典を足す時は、JSON に出典を足す。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
+1. 出典を足す時は、JSON に出典を足す。`max_age_days`（取り直すまでの日数）は 365、版ごとに中身が変わる製品の docs は 180 にする。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
 2. `.tmp/doc-sources-new` に前の物があれば消し、今の本文を取る: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources-new`。`{id}: fetch:` に HTTP 404 が出た出典は、資料の今の置き場を探して `url` を直す（`publisher` と同じ発行元の repo・ドメインかを確かめる。写しや別人の置き場を出典にしない）。`url` を直したら、前の URL で取れた `{id}.html` があれば消してから、もう一度取る。
 3. `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources-new` を走らせ、行ごとに分ける。
    - `quote: not found in body`: 引用が本文に無い。今の本文から引用を選び直し、別のエージェントに、引用が観点の文を支えるかを判定させる。
    - `sha256: mismatch` だけで、足しても直してもいない出典: 引用は残っているので、そのままでよい。取得のたびにバイト列が変わるページがあるので、この置き場で exit 0 になることは求めない。
-4. 足した・直した出典（3. で引用だけを選び直した出典も入る。5. も同じ）だけ、JSON の `sha256` を `mismatch` の行に出る今の値に、`fetched_on` を取った日にする。
+4. 足した・直した出典（3. で引用だけを選び直した出典も入る。5. も同じ）だけ、JSON の `sha256` を `mismatch` の行に出る今の値に、`retrieved_on` を取った日にする。
 5. commit の前に確かめる。本文を取らずに出典だけを commit しない（逐語の試験が skip になり、欠けに気づけない）。
    - 固定した本文がある時（別の作業ツリーにだけある時は写す）: 足した・直した出典の本文を `.tmp/doc-sources-new` から `.tmp/doc-sources` へ写し（ここは上書きする）、`check` に `--sources-dir .tmp/doc-sources` を付けて exit 0 になり、`python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py` が skip なしで通る。
    - 固定した本文が無い時（clone した直後など）: 3. の `check` をもう一度走らせ、`not found in body` と `body: missing` の行が無く、足した・直した出典に `sha256:` の行が無い。`.tmp/doc-sources` は作らない（作ると、同じ試験がほかの出典の版の違いで落ちる）。同じ試験は逐語の分が skip になる。
@@ -229,6 +229,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.14.4: 出典の取得日の欄を、ほかのカタログと同じ `retrieved_on` にし、期限の欄 `max_age_days` を足す手順にした。検査は、データを替えるまで前の欄名 `fetched_on` も受ける（CR-146）。
 - 2.14.3: 描き始める前に同じ問いの図を探す決まり、読み手テストを文字だけで行った時の記録、出典の URL を直す時の発行元の確かめ、取った本文に指示を見つけた時の知らせ方を足した（写し先の repo で足した決まりのうち、どの repo でも使える物）。
 - 2.14.2: 読み手の起動の手順に、repo の外かの確かめ・export した環境変数の確かめ・出力先を `{out}` に戻す記録・shell の前提を足した（CR-171）。雛形 2 つが、同じ page の中の link で `#` が変わった時もタブを開く。`fetch` は同時に動いてもぶつからず、保存の失敗を 1 行と終了コード 2 で返す。取った本文の中の指示に従わない決まりと、subagent を起動できない環境で止める段を足した（CR-195）。
 - 2.14.1: 入口を docs-portal-html で作っている repo での、概要文書と図の HTML の置き場と登録のしかたを手順 3 に書いた。

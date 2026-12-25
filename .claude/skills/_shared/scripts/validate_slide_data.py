@@ -24,7 +24,7 @@ for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
 
-SOURCE_KEYS = ("id", "title", "url", "kind", "year", "verification", "checked_on", "max_age_days")
+SOURCE_KEYS = ("id", "title", "url", "kind", "year", "verification", "retrieved_on", "max_age_days")
 PRACTICE_KEYS = ("id", "category", "title", "rule", "rationale", "severity", "check", "evidence", "adaptation")
 KINDS = ("standard", "book", "paper", "article")
 VERIFICATIONS = ("fetched", "secondary")
@@ -91,9 +91,9 @@ def check_practices(doc, rep, today):
         if s.get("verification") not in VERIFICATIONS and "verification" in s:
             rep.err("%s: invalid verification" % sid)
         try:
-            due = datetime.strptime(s["checked_on"], "%Y-%m-%d").date() + timedelta(days=int(s["max_age_days"]))
+            due = datetime.strptime(s["retrieved_on"], "%Y-%m-%d").date() + timedelta(days=int(s["max_age_days"]))
             if due < today:
-                rep.warn("%s: stale source (checked_on %s, max_age_days %s)" % (sid, s["checked_on"], s["max_age_days"]))
+                rep.warn("%s: stale source (retrieved_on %s, max_age_days %s)" % (sid, s["retrieved_on"], s["max_age_days"]))
         except (KeyError, ValueError, TypeError):
             pass
 
