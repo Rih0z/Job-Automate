@@ -3,7 +3,7 @@ name: customer-persona-design
 description: "Guides a structured customer-persona analysis (demographics, Jobs-to-be-Done, pain points) and converts the findings into concrete IBM Carbon-based design decisions (color palette, typography, UX patterns, information architecture). Use when the user asks to 'ペルソナ分析して', '顧客ペルソナを作って', 'ターゲットユーザーからデザイン方針を決めて', or is starting a new product/UI design from scratch. Do not use for reviewing an existing persona analysis (use review-persona-analysis), for implementing UI components (use ibm-carbon-design-system / ui-design-guidelines), or for marketing or business-plan personas (use business-proposal)."
 metadata:
   provenance: domain-prompt
-  version: "1.5"
+  version: "1.6"
 ---
 
 # 顧客ペルソナ分析 → デザイン設計プロンプト
@@ -23,7 +23,7 @@ IBM Carbon Design Systemを準拠基準として、顧客ペルソナ分析か�
 - 事実と仮定の区別: ユーザーの資料に基づく内容と、AI が補った仮説を区別し、仮説には「（仮説）」を付ける。実在の統計や調査結果を出典なしで書かない。
 - ゲート: Phase 3 完了後に、ペルソナとペインポイントの要約を応答に示し、そのまま Phase 4 に進む。ユーザーが直しを求めたら、Phase 1〜3 の該当箇所と、その影響を受ける Phase 4 以降を直す。
 - 情報が不足してペルソナが決まらない場合: 「仮ペルソナ」として 1 人だけ作り、検証が必要な前提を列挙して Phase 4 は暫定として出す。
-- 完了判定: Phase 5 のサマリーの全項目が埋まり、各デザイン決定に Phase 1〜3 のどの記述に基づくかの根拠が 1 行付いている。
+- 完了判定: Phase 5 のサマリーの全項目が埋まり、各デザイン決定に Phase 1〜3 のどの記述に基づくかの根拠が 1 行付いている。「検証と運用」の欄は、資料に無ければ案を書いて「（仮説）」を付ける。
 - 使用例: ユーザー「中小企業の経営者向けの経費精算アプリのペルソナを作って」→ Phase 1-1 の不足項目を質問 → 3 人のペルソナと JTBD・ペインポイントを提示 → 続けてカラー・フォント・UX パターンを決定 → Phase 5 のサマリーを出力。
 
 ---
@@ -78,6 +78,13 @@ IBM Carbon準拠 デザイン方針:
 └── 情報アーキテクチャ（ファーストビュー / 二次コンテンツ）:
 
 各決定の根拠（決定ごとに 1 行。Phase 1〜3 のどの記述に基づくか）:
+
+検証と運用:
+├── 仮説の確かめ方（「（仮説）」の項目ごとに、方法〈インタビュー・アンケート・A/B テスト・行動データなど〉と対象）:
+├── KPI（指標と目標値。根拠の無い目標値には「（仮説）」を付ける）:
+├── 開発チームでの使い方（どの場面でこのペルソナを見るか）:
+├── 見直す時期ときっかけ:
+└── 対象外の人物像（アンチペルソナ）と、外す理由:
 ```
 
 ---
@@ -109,3 +116,4 @@ IBM Carbon準拠 デザイン方針:
 - 1.3: Phase 3 の後の承認待ちをやめ、要約を示して Phase 4 へ続ける形にした。
 - 1.4: サマリーに UX パターン・情報アーキテクチャ・根拠の欄を足し、無い決まりへの参照と、Carbon の公式の原則と読める表の見出しを直した。
 - 1.5（2026-12-25）: 色の値を、公式の一覧で確かめる形にした。`ibm-carbon-design-system` skill には例の値しか無いため（CR-215。一覧は 2026-12-25 に確認）。
+- 1.6（2026-12-25）: サマリーに「検証と運用」の欄（仮説の確かめ方・KPI・使い方・見直し・対象外の人物像）を足した。`review-persona-analysis` が採点するのに、書く欄が無く、足すことも禁じていたため（CR-197）。
