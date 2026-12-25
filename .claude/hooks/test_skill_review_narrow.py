@@ -216,7 +216,7 @@ class CommitElsewhereFailures(unittest.TestCase):
         self.assertEqual(self.judge(time.time() + 20, self.two_places())[0][0], "allow")
 
     def test_git_failure_while_finding_the_place_denies(self):
-        by_form = "サブコマンドが commit・push でない"  # 場所が git の作業ツリーでない時は、今までの形の判定に進む
+        by_form = "作業ディレクトリがこのリポジトリでない"  # 場所が git の作業ツリーでない時は、同じ repo への commit の判定に進む
         bad = ((subprocess.TimeoutExpired("git", 1), "git rev-parse が時間切れ"), (OSError("x"), "git rev-parse を起動できない"),
                (self.done(1, b""), "評価不能（git rev-parse）"), (self.done(128, b""), by_form), (self.done(0, b"C:/a\n"), by_form))
         for failure, why in bad:
@@ -224,6 +224,7 @@ class CommitElsewhereFailures(unittest.TestCase):
                 with self.subTest(why=why, at=at):
                     replies = self.two_places()
                     replies[at] = failure
+                    replies.append(self.done(128, b""))  # 同じ repo への commit の判定が、場所をもう一度聞く
                     (decision, reason), _run = self.judge(time.time() + 20, replies)
                     self.assertEqual(decision, "deny")
                     self.assertIn(why, reason)
@@ -241,6 +242,76 @@ class CommitElsewhereFailures(unittest.TestCase):
         self.assertEqual(decision, "deny")
         self.assertIn("時間切れ", reason)
         run.assert_not_called()
+
+
+class CommitRoot(unittest.TestCase):
+    """hook が全件で検査する作業ツリー（commit_root）。決められない時は、渡した root のまま（CR-91）。"""
+    ROOT = "C:/root"
+
+    def find(self, replies, seconds=20, **change):
+        event = dict({"tool_name": "Bash", "tool_input": {"command": "git commit -m 'x'"}, "cwd": HERE}, **change)
+        with mock.patch("subprocess.run", side_effect=replies) as run:
+            return n.commit_root(event, self.ROOT, time.time() + seconds), run
+
+    def places(self, common=b"C:/root/.git"):
+        done = CommitElsewhereFailures.done
+        return [done(0, b"C:/wt\n" + common + b"\n"), done(0, b"C:/root\nC:/root/.git\n")]
+
+    def test_worktree_of_the_same_repo_is_the_root(self):
+        self.assertEqual(self.find(self.places())[0], "C:/wt")
+        command = {"command": "git -C '%s' commit -q -m 'git push'" % HERE.replace(os.sep, "/")}
+        self.assertEqual(self.find(self.places(), tool_input=command, cwd=None)[0], "C:/wt")
+
+    def test_undecided_place_keeps_the_root(self):
+        self.assertEqual(self.find(self.places(b"C:/other/.git"))[0], self.ROOT)
+        self.assertEqual(self.find([self.places()[0], CommitElsewhereFailures.done(0, b"C:/\nC:/root/.git\n")])[0], self.ROOT)  # root が一番上でない配置
+        done = CommitElsewhereFailures.done
+        for failure in (subprocess.TimeoutExpired("git", 1), OSError("x"), done(1, b""), done(128, b""), done(0, b"C:/a\n")):
+            for at in (0, 1):
+                with self.subTest(failure=str(failure)[:40], at=at):
+                    replies = self.places()
+                    replies[at] = failure
+                    self.assertEqual(self.find(replies)[0], self.ROOT)
+
+    def test_git_place_in_the_environment_keeps_the_root(self):
+        for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):
+            for change in ({}, {"tool_input": {"command": "git -C '%s' commit -m 'x'" % HERE.replace(os.sep, "/")}}):
+                with self.subTest(name=name, change=bool(change)), mock.patch.dict(os.environ, {name: "C:/root/.git"}):
+                    self.assertEqual(self.find(self.places(), **change)[0], self.ROOT)
+
+    def test_unusable_input_or_no_time_keeps_the_root_without_git(self):
+        stop = AssertionError("git を呼んではならない")
+        cases = [{"tool_input": t} for t in (None, [], {}, {"command": None}, {"command": 7})]
+        cases += [{"cwd": c} for c in (None, 7, "", HERE + "/none")] + [{"tool_name": "PowerShell"}, {"seconds": -1}]
+        for change in cases:
+            with self.subTest(change=change):
+                found, run = self.find(stop, **change)
+                self.assertEqual(found, self.ROOT)
+                run.assert_not_called()
+
+
+class StagedMismatch(unittest.TestCase):
+    """全件が PASS の後の、stage した中身の確かめ（staged_mismatch）は、git を確かめられない時に、同じとも違うとも答えない（CR-91）。"""
+    TREE = os.path.dirname(os.path.dirname(HERE))
+    CHANGED = [subprocess.CompletedProcess([], 0, out, b"") for out in (b".claude/skills/foo/SKILL.md\0", b"", b"", b"")]  # diff・status 2 回・ls-files
+
+    def test_same_content_and_no_skill_have_no_reason(self):  # 次の試験の対照
+        for replies in (self.CHANGED, [subprocess.CompletedProcess([], 0, b"README.md\0", b"")]):
+            with mock.patch("subprocess.run", side_effect=list(replies)) as run:
+                self.assertIsNone(n.staged_mismatch(self.TREE, time.time() + 20))
+                self.assertEqual(run.call_count, len(replies))
+
+    def test_each_git_failure_is_unevaluable(self):
+        for at in range(len(self.CHANGED)):
+            with self.subTest(at=at):
+                replies = list(self.CHANGED)
+                replies[at] = subprocess.TimeoutExpired("git", 1)
+                with mock.patch("subprocess.run", side_effect=replies), self.assertRaises(n.Unevaluable):
+                    n.staged_mismatch(self.TREE, time.time() + 20)
+
+    def test_past_deadline_is_unevaluable(self):
+        with self.assertRaises(n.Unevaluable):
+            n.staged_mismatch(self.TREE, time.time() - 1)
 
 
 class BadHits(unittest.TestCase):

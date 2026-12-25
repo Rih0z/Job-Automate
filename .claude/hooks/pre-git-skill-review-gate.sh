@@ -11,6 +11,8 @@
 #     入る skill がどれも全件の検査で PASS、しかもそれらの判定の材料が作業ツリーと確定する内容（index・HEAD）で同じなら、通知して通す。
 #     単独の git -C '<別の repo の絶対パス>' commit も、この repo の skill が入らないので、通知して通す（この repo の別の作業ツリーは別の repo ではない）。
 #     許可の形に当たらない（git add … && git commit・-a・pathspec・heredoc・PowerShell など）・判定できない時は今と同じく deny する。
+#   - 単独の commit が、この repo の別の作業ツリーへの物（cwd か -C '<絶対パス>'）なら、全件の検査も担当分の判定も、その作業ツリーで行う。
+#     そこが全部 PASS でも、入る skill の stage した中身が検査した中身と違えば止める（確かめられない時は、通知して通す）。
 #   - 送る道具（parallel-push-queue の push_own_commits.py。CR-173）の呼び出しも push として見る。中の push は文字列に出ないため。
 #     --from の作業ツリーで全件を検査し、担当分は --sha の commit（無ければ origin に無い commit の全部）で決める。--from が別の repo なら
 #     対象外。単独の呼び出しで --from が絶対パスの形でなければ、場所が決まらないので止めて、その形を案内する。
@@ -33,10 +35,14 @@
 #   - 部品 skill_review_narrow.py が使えない間は、入力に git と commit か push の文字列がある、読むだけのコマンドも検査の対象になる。
 #   - 担当分の判定: hook とコマンドの実行の間・全件の検査の後に、別の session が同じ skill を編集・stage すると、判定した内容と
 #     commit・push される内容がずれる（同じ skill を 2 つの session が同時に編集しない前提。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md）。
-#   - 別の repo への commit: 通すのは Bash の単独の git -C '<絶対パス>' commit だけ。相対パスの -C・cwd が別の repo の commit・push は止まることがある
-#     （commit は絶対パスで書き直す）。この repo の別の clone は別の repo として扱う（clone から始めた session の、元の repo への commit も同じ）。
+#   - 別の repo と別の作業ツリーへの commit: 見分けるのは Bash の単独の commit で、-C が絶対パスか、-C が無い時だけ。相対パスの -C・cwd が別の repo の
+#     commit・push は止まることがある（commit は -C '<絶対パス>' で書き直す）。別の作業ツリーへの、ほかの書き方と、場所を決める git が失敗した時は、
+#     このリポジトリの全件の検査だけで決まる（全部 PASS なら、その作業ツリーに未レビューの skill があっても通る）。この repo の別の clone は別の repo として扱う（clone から始めた session の、元の repo への commit も同じ）。
 #     Bash のツールの環境だけにある GIT_DIR・GIT_WORK_TREE・GIT_COMMON_DIR は見えない。
-#   - gate が見るのは常にこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。送る道具の時は、--from の作業ツリー。
+#   - gate が見るのはこのリポジトリ（SKILL_REVIEW_REPO_ROOT > CLAUDE_PROJECT_DIR > script の位置）。送る道具の時は --from の、別の作業ツリーへの
+#     単独の commit の時はその作業ツリー（このリポジトリが git の作業ツリーの一番上の時だけ）。
+#   - このリポジトリ自身への commit は、全件が PASS なら stage した中身を見ない。stage の後に書き換えた中身で PASS を得ていると、stage したままの
+#     中身が通る。
 #   - 送る道具: 判定は --from の HEAD の中身で行う。HEAD より前の commit だけを名指しした時に、送る中身と HEAD の中身が違う skill は、ここでは
 #     見分けない。設定 .claude/push-queue.json の same_content_paths がある repo では、道具が送る前に止める。道具の名前と --from の両方が文字列に出るだけのコマンドも、起動とみなして止めることがある。
 # 試験用の継ぎ目: SKILL_REVIEW_TIMEOUT_SEC（gate を待つ総秒数。既定 20）。
@@ -172,6 +178,13 @@ if tool:
     if where == "other":
         silent()
     root, shas = Path(got[0]), got[1]
+elsewhere = False  # この repo の別の作業ツリーへの単独の commit か（CR-91）
+if not tool:
+    try:
+        tree = load_narrow().commit_root(ev, str(root), deadline)
+        elsewhere, root = tree != str(root), Path(tree)
+    except (Exception, SystemExit):
+        pass  # 部品が無い・古い時は、今の root を全件で検査する
 left = deadline - time.time()
 try:
     p = subprocess.run([sys.executable, "-S", str(GATE), "--repo-root=%s" % root, "--all", "--strict"],
@@ -182,7 +195,16 @@ except Exception as e:
     unevaluable("起動できない: %s" % type(e).__name__)
 
 if p.returncode == 0:
-    silent()
+    if not elsewhere:
+        silent()
+    try:
+        why = load_narrow().staged_mismatch(str(root), deadline)
+    except (Exception, SystemExit) as e:
+        unevaluable("stage した中身を確かめられない: %s" % type(e).__name__)
+    if why is None:
+        silent()
+    deny(PFX + "git commit の前の全件の検査は PASS ですが、入る skill の stage した中身が、検査した中身と違います: %s。"
+         "git add し直すなどして、作業ツリーと stage した中身を揃えてからやり直してください" % why)
 if p.returncode != 1:
     unevaluable("gate が終了コード %s で終わった" % p.returncode)
 

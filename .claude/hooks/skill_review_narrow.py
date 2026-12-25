@@ -1,11 +1,13 @@
 """PreToolUse の skill のレビュー確認を、単独の commit・push で担当分に絞る（CR-91。設計 .tmp/plans/2026-12-02-pretooluse-own-share.md）。
 
-pre-git-skill-review-gate.sh が、全件の検査（skill_review_gate.py --all --strict）が 1 の時だけ呼ぶ。
+pre-git-skill-review-gate.sh が、全件の検査（skill_review_gate.py --all --strict）が 1 の時に narrow を呼ぶ（ほかの物を呼ぶ時は、下のそれぞれの項）。
 - plain_git(command): Bash のコマンドが「単独の git commit -m …」か「単独の git push」の許可の形かを、展開の起きない字句だけで判定する。
 - narrow(event, root, bad, deadline): 許可の形で、その commit・push に入る skill がどれも全件の検査で PASS（bad に無い）で、
   それらの判定の材料が作業ツリーと確定する内容（commit は index、push は HEAD）で同じなら ("allow", 通知) を返す。
   それ以外・判定できない時は ("deny", 1 行の理由) を返す（今より弱くしない）。gate は呼ばない。
   単独の git -C '<別の repo の絶対パス>' commit は、この repo の skill が入らないので ("allow", 通知) を返す。
+- commit_root(event, root, deadline): 全件の検査の前に、単独の commit がこの repo のどの作業ツリーへの物かを決める。
+- staged_mismatch(root, deadline): 全件が PASS の作業ツリーで、commit に入る skill の中身が、検査した中身と違えばその理由を返す。
 - tool_called・tool_place・narrow_tool: 送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。
   範囲は --from の作業ツリーで決める。--sha があればその commit が触る skill だけ、無ければ origin に無い commit の全部。
 - find_commits・find_kinds・hit_only_in_value: コマンドの文字列から commit・push の命令を見つける照合（CR-191）。skill レビューの hook・
@@ -25,6 +27,10 @@ DQ_FORBIDDEN = set("$`\\!")
 SCRIPTS_REL = os.path.join(".claude", "skills", "review-skill", "scripts")
 GUIDE = ("担当分だけで判定するには、Bash のツールで、git add を別のコマンドにして git commit -m '…'"
          "（単一引用符。引用符の外に $・;・改行を置かない）か、今の branch の git push を単独で実行する")
+
+PLACE_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR")
+GLOBAL_INPUT = "全体に効く入力"
+STAGED = ("diff", "--cached", "--name-only", "-z", "--no-renames")
 
 TOOL = "push_own_commits.py"
 TOOL_WORD = re.compile(r"(?<![\w-])push_own_commits\.py", re.IGNORECASE)
@@ -158,7 +164,11 @@ def plain_git(command):
     """("commit", []) / ("push", [位置引数...]) / (None, 理由)。理由は固定の文で、コマンドの本文を含めない。"""
     if not isinstance(command, str):
         return None, "コマンドが文字列でない"
-    w = _words(command)
+    return _plain(_words(command))
+
+
+def _plain(w):
+    """plain_git の、語の並び（か、並びにできない理由の文字列）を見る部分。"""
     if isinstance(w, str):
         return None, w
     if len(w) < 2 or w[0] != ("git", False):
@@ -237,12 +247,35 @@ def _top_and_common(at, deadline):
     return rows if code == 0 and len(rows) == 2 else None
 
 
+def _split_place(command):
+    """単独の git -C <場所> commit … なら (場所, -C と場所を外した語の並び)。ほかは (None, 語の並びか、並びにできない理由)。"""
+    words = _words(command) if isinstance(command, str) else "コマンドが文字列でない"
+    if (isinstance(words, str) or len(words) < 4 or [words[i][0] for i in (0, 1, 3)] != ["git", "-C", "commit"]
+            or any(name in os.environ for name in PLACE_ENV)):  # 環境変数があると、git が使う場所は書いた場所と違いうる
+        return None, words
+    return words[2][0], words[:1] + words[3:]
+
+
+def commit_root(event, root, deadline):
+    """単独の commit が入る、この repo の作業ツリーの一番上。root と同じ・決められない時は root をそのまま返す。"""
+    try:
+        place, words = _split_place(event["tool_input"]["command"])
+        if event["tool_name"] != "Bash" or _plain(words)[0] != "commit" or any(name in os.environ for name in PLACE_ENV):
+            return root
+        at = event.get("cwd") if place is None else _abs_dir(place)
+        there = isinstance(at, str) and os.path.isdir(at) and _top_and_common(at, deadline)
+        here = there and _top_and_common(root, deadline)
+        if here and _same_dir(there[1], here[1]) and _same_dir(here[0], root) and not _same_dir(there[0], root):
+            return there[0]
+    except Exception:  # noqa: BLE001 — 決められない時は、今の root を全件で検査する
+        pass
+    return root
+
+
 def _commit_elsewhere(command, root, deadline):
     """単独の git -C '<絶対パス>' commit で、その場所がこの repo（別の作業ツリーを含む）でなければ True。決められなければ False。"""
-    words = _words(command) if isinstance(command, str) else []
-    if isinstance(words, str) or len(words) < 4 or [words[i][0] for i in (0, 1, 3)] != ["git", "-C", "commit"]:
-        return False
-    place = _abs_dir(words[2][0])
+    place = _split_place(command)[0]
+    place = place and _abs_dir(place)
     there = place and _top_and_common(place, deadline)
     here = there and _top_and_common(root, deadline)
     return bool(here) and not _same_dir(there[1], here[1])
@@ -265,7 +298,7 @@ def _owner(scope, path):
             name, sep, _ = path[len(prefix):].partition("/")
             if sep and not name.startswith("_"):
                 return name
-    return "全体に効く入力"
+    return GLOBAL_INPUT
 
 
 def _status_entries(root, deadline, paths, ignored):
@@ -298,6 +331,14 @@ def _mismatch(root, deadline, scope, names, push):
         if e[:1] != "H":
             return "担当分のファイルに assume-unchanged か skip-worktree の印がある: %s" % _owner(scope, e[2:])
     return None
+
+
+def staged_mismatch(root, deadline):
+    """commit に入る skill の材料が、全件で検査した作業ツリーの中身と違えば理由の文。同じ・skill が入らないなら None。"""
+    scope = _load_scope(root)
+    _, out = _git(root, deadline, *STAGED)
+    names = set(_owner(scope, path) for path in _zsplit(out)) - set([GLOBAL_INPUT])
+    return _mismatch(root, deadline, scope, names, False) if names else None
 
 
 def _push_ready(root, deadline, pos):
@@ -346,12 +387,16 @@ def _judge(event, root, bad, deadline, regex_kinds):
     command = ti.get("command") if isinstance(ti, dict) else None
     if _commit_elsewhere(command, root, deadline):
         return "allow", "別の repo への commit で、この repo の skill は入らないので通します"
-    kind, rest = plain_git(command)
+    place, words = _split_place(command)
+    kind, rest = _plain(words)
     if kind is None:
         return "deny", "%s（当たらなかった理由: %s）" % (GUIDE, rest)
     if list(regex_kinds or []) != [kind]:
         return "deny", "%s（当たらなかった理由: git の commit・push が 1 つでない）" % GUIDE
-    cwd = event.get("cwd")
+    cwd = event.get("cwd") if place is None else _abs_dir(place)
+    if place is not None and cwd is None:
+        return "deny", ("%s（当たらなかった理由: -C が絶対パスでないか、その場所が無い。相対パスの -C は、"
+                        "絶対パス（Windows は C:/ から）を単一引用符で書けば、入る skill だけで判定する）" % GUIDE)
     if not isinstance(cwd, str) or not os.path.isdir(cwd):
         return "deny", "%s（当たらなかった理由: 入力に作業ディレクトリが無い）" % GUIDE
     code, out = _git(cwd, deadline, "rev-parse", "--show-toplevel", ok=(0, 128))
@@ -362,7 +407,7 @@ def _judge(event, root, bad, deadline, regex_kinds):
         return "deny", "担当分の判定ができない（HEAD が無い）"
     scope = _load_scope(root)
     if kind == "commit":
-        _, out = _git(root, deadline, "diff", "--cached", "--name-only", "-z", "--no-renames")
+        _, out = _git(root, deadline, *STAGED)
     else:
         why = _push_ready(root, deadline, rest)
         if why:

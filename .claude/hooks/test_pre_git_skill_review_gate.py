@@ -440,9 +440,11 @@ if "--githooks-status" in sys.argv[1:]:
     sys.exit(int(st.read_text().strip()) if st.exists() else 1)
 if (root / "gate-sleep.txt").exists():
     time.sleep(float((root / "gate-sleep.txt").read_text().strip()))
-code = int((root / "gate-exit.txt").read_text().strip())
+tree = pathlib.Path([a for a in sys.argv if a.startswith("--repo-root=")][0].split("=", 1)[1])
+tree = tree if (tree / "gate-exit.txt").exists() else root  # 答えの file がある作業ツリーは、その答えを返す
+code = int((tree / "gate-exit.txt").read_text().strip())
 if code == 1:
-    bad = root / "gate-bad.txt"
+    bad = tree / "gate-bad.txt"
     names = bad.read_text(encoding="utf-8").split() if bad.exists() else ["slide-x"]
     for n in names:
         print("NEEDS_REVIEW: %s STALE" % n)
@@ -841,6 +843,21 @@ class NarrowRealGate(NarrowBase):
         self.assertIn("other", reason)
 
 
+    def test_unreviewed_skill_in_a_worktree_is_denied(self):
+        wt = os.path.join(self.tmp.name, "wt")
+        self.git("worktree", "add", "-q", "--detach", wt)
+        self.hp.write_skill(wt, "other", {"SKILL.md": "---\nname: other\ndescription: 試験用\n---\n未レビュー\n"})
+        self.git("add", ".claude/skills/other", cwd=wt)
+        commands = (("git commit -m 'x'", wt), ("git -C '%s' commit -m 'x'" % wt.replace(os.sep, "/"), "ROOT"))
+        for command, cwd in commands:
+            self.assertIn("PASS でない: other", self.deny_reason(self.run_hook(command, cwd=cwd, timeout_sec="120")))
+        self.git("rm", "-q", "--cached", ".claude/skills/other/SKILL.md", cwd=wt)  # 未レビューの skill は残るが、commit には入らない
+        self.write(os.path.join(wt, "README.md"), "changed\n")
+        self.git("add", "README.md", cwd=wt)
+        for command, cwd in commands:
+            self.assertIn("skill の変更が無い", self.allow_note(self.run_hook(command, cwd=cwd, timeout_sec="120")))
+
+
 class CommitElsewhere(NarrowBase):
     """別の repo への git -C '<絶対パス>' commit は、この repo の skill が入らないので止めない（CR-91）。この repo に届く書き方・決められない書き方は今までどおり止める。"""
 
@@ -906,15 +923,19 @@ class CommitElsewhere(NarrowBase):
             places.append(link)
         for place in places:
             with self.subTest(place=os.path.basename(place)):
-                self.denied_by_form(self.run_hook("git -C '%s' commit -m 'x'" % self.fwd(place)))
+                self.assertIn("skill の変更が無い", self.allow_note(self.run_hook("git -C '%s' commit -m 'x'" % self.fwd(place))))
+        self.set_full(1, bad=["foo"])
+        for tree in (self.root, wt):
+            self.write(os.path.join(tree, ".claude/skills/foo/SKILL.md"), "changed\n")
+            self.git("add", ".claude/skills/foo/SKILL.md", cwd=tree)
+        for place in places:
+            with self.subTest(place=os.path.basename(place), staged="foo"):
+                self.assertIn("PASS でない: foo", self.deny_reason(self.run_hook("git -C '%s' commit -m 'x'" % self.fwd(place))))
 
     def test_commit_that_can_reach_this_repo_stays_denied(self):
-        wt = os.path.join(self.tmp.name, "wt")
-        self.git("worktree", "add", "-q", "--detach", wt)
-        root, other, tree = self.fwd(self.root), self.fwd(self.other), self.fwd(wt)
+        root, other = self.fwd(self.root), self.fwd(self.other)
         there = "git -C '%s' commit -m 'x'" % other
-        for cmd in ("git -C . commit -m 'x'", "git -C '%s' commit -m 'x'" % root, "git -C '%s/.claude' commit -m 'x'" % root,
-                    "git -C '%s' commit -m 'x'" % tree,
+        for cmd in ("git -C . commit -m 'x'",
                     "git -C '%s' -C '%s' commit -m 'x'" % (other, root),
                     "git -C '%s' --git-dir='%s/.git' commit -m 'x'" % (other, root),
                     "git --git-dir='%s/.git' -C '%s' commit -m 'x'" % (root, other),
@@ -945,6 +966,232 @@ class CommitElsewhere(NarrowBase):
         self.assertIn("評価不能", self.allow_note(self.run_hook(cmd)))
         self.set_full(1, sleep=8)  # hook は別のプロセスなので、時計を差し替えられない
         self.assertIn("時間切れ", self.allow_note(self.run_hook(cmd, timeout_sec="4")))
+
+
+class CommitWorktree(NarrowBase):
+    """この repo の別の作業ツリーへの単独の commit は、その作業ツリーの状態で、入る skill だけを判定する（CR-91）。"""
+    FOO = ".claude/skills/foo/SKILL.md"
+
+    def setUp(self):
+        super().setUp()
+        self.wt = os.path.join(self.tmp.name, "wt")
+        self.git("worktree", "add", "-q", "--detach", self.wt)
+        self.at_wt = (("git commit -m 'x'", self.wt), ("git commit -m 'x'", os.path.join(self.wt, ".claude")),
+                      (self.c(self.wt), "ROOT"), (self.c(self.wt, ".claude"), "ROOT"), (self.c(self.wt), None))
+        self.ways = self.at_wt[0], self.at_wt[2]  # 場所の書き方の代表（cwd と -C）。全部の書き方は最初の試験が見る
+
+    def c(self, *parts, rest="-m 'x'"):
+        return "git -C '%s' commit %s" % (os.path.join(*parts).replace(os.sep, "/"), rest)
+
+    def full(self, tree, code, bad=()):
+        """tree を全件で検査した時の答えを決める。"""
+        self.write(os.path.join(tree, "gate-exit.txt"), str(code))
+        self.write(os.path.join(tree, "gate-bad.txt"), " ".join(bad))
+
+    def stage(self, tree, rel, text="changed\n"):
+        self.write(os.path.join(tree, rel), text)
+        self.git("add", rel, cwd=tree)
+
+    def judged(self, command, cwd="ROOT", **more):
+        """(hook の出力, 全件で検査した木の名前の一覧)。"""
+        before = len(self.gate_calls())
+        out = self.run_hook(command, cwd=cwd, **more)
+        return out, [os.path.basename(c.split("--repo-root=")[1].split(" --all")[0]) for c in self.gate_calls()[before:]]
+
+    def test_unreviewed_skill_in_the_worktree_is_denied_while_the_root_passes(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 1, ["foo"])
+        self.stage(self.wt, self.FOO)
+        for command, cwd in self.at_wt:
+            with self.subTest(command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                out, trees = self.judged(command, cwd)
+                self.assertIn("担当分の skill が PASS でない: foo", self.deny_reason(out))
+                self.assertEqual(trees, ["wt"])
+
+    def test_index_must_match_the_reviewed_content_even_when_all_pass(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 0)
+        catalog = ".claude/skills/_shared/anthropic-best-practices.json"
+        self.stage(self.wt, catalog, "{ }\n")
+        self.write(os.path.join(self.wt, catalog), "{  }\n")
+        for command, cwd in self.ways:
+            with self.subTest("skill が入らない", command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                self.assertEqual(self.run_hook(command, cwd=cwd), "")
+        self.git("checkout", "-q", "HEAD", "--", catalog, cwd=self.wt)
+        self.stage(self.wt, self.FOO)
+        said = [(command.replace("'x'", "'git push'"), cwd) for command, cwd in self.ways]
+        for command, cwd in self.ways + tuple(said):  # 入る skill の中身が、検査した中身と同じ
+            with self.subTest("同じ中身", command=command[-16:], cwd=cwd and os.path.basename(cwd)):
+                self.assertEqual(self.run_hook(command, cwd=cwd), "")
+        self.write(os.path.join(self.wt, self.FOO), "reviewed\n")
+        for rel in (None, catalog):
+            if rel:
+                self.stage(self.wt, rel, "{ }\n")
+            for command, cwd in self.ways:
+                with self.subTest("違う中身", rel=rel, command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                    reason = self.deny_reason(self.run_hook(command, cwd=cwd))
+                    self.assertIn("stage していない変更がある: foo", reason)
+                    self.assertIn("git add し直す", reason)
+                    self.assertNotIn("未レビューまたは要再レビュー", reason)
+
+    def test_failure_after_all_pass_passes_with_notice(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 0)
+        self.stage(self.wt, self.FOO)
+        index = os.path.join(self.git("rev-parse", "--absolute-git-dir", cwd=self.wt).stdout.decode().strip(), "index")
+        scope = os.path.join(self.wt, SCRIPTS_REL, "skill_review_scope.py")
+        for broken, body in ((scope, None), (scope, "def (\n"), (index, "broken index bytes")):
+            with open(broken, "rb") as f:
+                kept = f.read()
+            os.remove(broken)
+            if body:
+                self.write(broken, body)
+            for command, cwd in self.ways:
+                with self.subTest(broken=os.path.basename(broken), body=body, command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                    self.assertIn("stage した中身を確かめられない", self.allow_note(self.run_hook(command, cwd=cwd)))
+            with open(broken, "wb") as f:
+                f.write(kept)
+
+    def test_worktree_without_the_scope_part_is_denied_when_unreviewed(self):
+        self.full(self.root, 1, ["slide-x"])
+        self.full(self.wt, 1, ["slide-x"])
+        self.stage(self.wt, "README.md")
+        os.remove(os.path.join(self.wt, SCRIPTS_REL, "skill_review_scope.py"))
+        for command, cwd in self.ways:
+            with self.subTest(command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                self.assertIn("skill_review_scope.py が無い", self.deny_reason(self.run_hook(command, cwd=cwd)))
+
+    def test_worktree_output_has_no_absolute_paths(self):
+        self.full(self.root, 1, ["slide-x"])
+        self.stage(self.wt, self.FOO)
+        outs = [(self.run_hook("git -C ../wt commit -m 'note-abc'", start=self.root), "-C が絶対パスでない")]
+        for code, bad, said in ((1, ["slide-x"], "入る skill（foo）"), (1, ["foo"], "PASS でない: foo"), (0, [], "検査した中身と違います")):
+            self.full(self.wt, code, bad)
+            if code == 0:
+                self.write(os.path.join(self.wt, self.FOO), "reviewed\n")
+            outs += [(self.run_hook(command.replace("'x'", "'note-abc'"), cwd=cwd), said) for command, cwd in self.ways]
+        for out, said in outs:
+            text = json.loads(out)
+            text = text.get("systemMessage") or text["hookSpecificOutput"]["permissionDecisionReason"]
+            with self.subTest(said=said):
+                self.assertIn(said, text)  # 確かめる文が出ている
+                for hidden in (os.path.basename(self.tmp.name), "note-abc"):
+                    self.assertNotIn(hidden, text)
+
+    def test_moved_skill_and_record_are_part_of_the_commit(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 0)
+        record = ".claude/review-history/skill-review/slide-x/a.json"
+        self.stage(self.wt, record, "{}\n")
+        self.write(os.path.join(self.wt, record), "{ }\n")
+        self.assertIn("stage していない変更がある: slide-x", self.deny_reason(self.run_hook(self.c(self.wt))))
+        self.git("rm", "-q", "-f", "--cached", record, cwd=self.wt)
+        os.remove(os.path.join(self.wt, record))
+        os.makedirs(os.path.join(self.wt, ".claude", "skills", "bar"))
+        self.git("mv", self.FOO, ".claude/skills/bar/SKILL.md", cwd=self.wt)
+        self.assertEqual(self.run_hook(self.c(self.wt)), "")
+        self.write(os.path.join(self.wt, self.FOO), "base\n")  # 移動元の foo に、commit に入らない file が残る
+        self.assertIn("未追跡のファイルがある: foo", self.deny_reason(self.run_hook(self.c(self.wt))))
+
+    def test_same_tree_with_all_pass_stays_silent(self):  # 今からある限界（hook の先頭のコメント）
+        self.full(self.root, 0)
+        self.stage(self.root, self.FOO)
+        self.write(os.path.join(self.root, self.FOO), "reviewed\n")
+        for command in ("git commit -m 'x'", self.c(self.root)):
+            self.assertEqual(self.run_hook(command), "")
+
+    def test_message_with_another_command_is_still_one_commit(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 1, ["foo"])
+        for command, cwd in self.ways:
+            with self.subTest(command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                out, trees = self.judged(command.replace("'x'", "'git push'"), cwd)
+                self.assertIn("1 つでない", self.deny_reason(out))
+                self.assertEqual(trees, ["wt"])
+
+    def test_part_without_commit_root_keeps_the_root(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 1, ["foo"])
+        with open(os.path.join(HERE, "skill_review_narrow.py"), encoding="utf-8") as f:
+            put_part(self.hookdir, f.read().replace("def commit_root(", "def _removed("))
+        for command, cwd in self.ways:
+            self.assertEqual(self.judged(command, cwd), ("", ["repo"]))
+
+    def test_unrelated_unreviewed_skill_in_the_root_does_not_stop_the_worktree(self):
+        self.full(self.root, 1, ["slide-x"])
+        self.stage(self.wt, "README.md")
+        for code, rel, note in ((0, None, None), (1, None, "skill の変更が無い"), (1, self.FOO, "入る skill（foo）")):
+            self.full(self.wt, code, ["slide-x"])
+            if rel:
+                self.stage(self.wt, rel)
+            for command, cwd in self.ways:
+                with self.subTest(note=note, command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                    out, trees = self.judged(command, cwd)
+                    self.assertIn(note, self.allow_note(out)) if note else self.assertEqual(out, "")
+                    self.assertEqual(trees, ["wt"])
+
+    def test_worktree_uses_its_own_index(self):
+        for tree in (self.root, self.wt):
+            self.full(tree, 1, ["foo"])
+        self.stage(self.root, self.FOO)
+        self.stage(self.wt, "README.md")
+        for command, cwd in self.ways:
+            with self.subTest(command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                self.assertIn("skill の変更が無い", self.allow_note(self.run_hook(command, cwd=cwd)))
+        self.assertIn("PASS でない: foo", self.deny_reason(self.run_hook("git commit -m 'x'")))
+
+    def test_worktree_material_must_match_the_index(self):
+        for tree in (self.root, self.wt):
+            self.full(tree, 1, ["slide-x"])
+        self.stage(self.wt, self.FOO)
+        self.write(os.path.join(self.wt, self.FOO), "changed again\n")
+        for command, cwd in self.ways:
+            with self.subTest(command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                self.assertIn("stage していない変更", self.deny_reason(self.run_hook(command, cwd=cwd)))
+
+    def test_same_tree_by_absolute_path_is_judged_like_cwd(self):
+        self.full(self.root, 1, ["foo"])
+        self.stage(self.root, "README.md")
+        commands = self.c(self.root), self.c(self.root, ".claude")
+        for command in commands:
+            self.assertIn("skill の変更が無い", self.allow_note(self.run_hook(command)))
+        self.stage(self.root, self.FOO)
+        for command in commands:
+            self.assertIn("PASS でない: foo", self.deny_reason(self.run_hook(command)))
+
+    def test_undecidable_forms_keep_the_full_check_of_the_root(self):
+        self.stage(self.wt, self.FOO)
+        root, wt = (p.replace(os.sep, "/") for p in (self.root, self.wt))
+        cases = [(command, "Bash", None, "ROOT") for command in (
+            self.c(self.wt, rest="-am 'x'"), self.c(self.wt, rest="-m 'x' -- README.md"), "git add -A && " + self.c(self.wt),
+            "git -C '%s' -C '%s' commit -m 'x'" % (root, wt), "git --git-dir='%s/.git' commit -m 'x'" % wt,
+            "git -C ../wt commit -m 'x'", "git -C . commit -m 'x'", "git -C '%s' push" % wt)]
+        cases += [(self.c(self.wt), "PowerShell", None, "ROOT"), ("git commit -m 'x'", "PowerShell", None, self.wt), ("git push", "Bash", None, self.wt),
+                  ("git -C . commit -m 'x'", "Bash", None, self.wt)]
+        cases += [(self.c(self.wt), "Bash", {name: root + tail}, "ROOT")
+                  for name, tail in (("GIT_DIR", "/.git"), ("GIT_WORK_TREE", ""), ("GIT_COMMON_DIR", "/.git"))]
+        for code, other in ((1, 0), (0, 1)):  # wt の答えは逆にして、どちらの木で決まったかを見分ける
+            self.full(self.root, code, ["slide-x"])
+            self.full(self.wt, other, ["foo"])
+            for command, tool, env, cwd in cases:
+                with self.subTest(root=code, command=command.replace(self.tmp.name.replace(os.sep, "/"), "~"), tool=tool, env=env and sorted(env)):
+                    out, trees = self.judged(command, cwd, tool=tool, env_extra=env, start=self.root)
+                    self.deny_reason(out) if code else self.assertEqual(out, "")
+                    self.assertEqual(trees, ["repo"])
+
+    def test_worktree_unevaluable_full_check_passes_with_notice(self):
+        self.full(self.root, 0)
+        self.full(self.wt, 3)
+        for command, cwd in self.ways:
+            with self.subTest(command=command[:8], cwd=cwd and os.path.basename(cwd)):
+                self.assertIn("評価不能", self.allow_note(self.run_hook(command, cwd=cwd)))
+
+    def test_relative_place_says_to_use_an_absolute_path(self):
+        for place in (".", "../wt", "'%s/none'" % self.tmp.name.replace(os.sep, "/")):
+            with self.subTest(place=place):
+                reason = self.deny_reason(self.run_hook("git -C %s commit -m 'x'" % place, start=self.root))
+                self.assertIn("当たらなかった理由: -C が絶対パスでない", reason)
+                self.assertIn("絶対パス（Windows は C:/ から）を単一引用符で書けば", reason)
 
 
 class PushTool(NarrowBase):

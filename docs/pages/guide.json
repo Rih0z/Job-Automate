@@ -326,7 +326,7 @@
         },
         {
           "type": "p",
-          "html": "skill の審査の検査は、単独で打った <code>commit</code> か <code>push</code> なら、そこに入る skill だけで判定し、ほかの書き方では全部の skill を見る。別のリポジトリへの <code>commit</code> は、<code>Bash</code> で単独に打った、完全パスの <code>git -C</code> の形なら、このリポジトリの skill が入らないので止めない（同じリポジトリの別の作業ツリーは、別のリポジトリとはみなさない）。作業を終える時にも同じ検査があり、その session が編集した skill だけで止め、ほかの session の分は名前を知らせて通す。なお文書の検査は、<code>Bash</code> で単独に打った <code>git commit -m</code> だけ（別の作業ツリーや別のリポジトリへは、<code>git -C</code> を付けた同じ形）を通し、Claude がほかの書き方で打つ <code>commit</code> は止める。審査の記録がどう作られ、いつ無効になるかは <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a> にある。"
+          "html": "skill の審査の検査は、単独で打った <code>commit</code> か <code>push</code> なら、そこに入る skill だけで判定し、ほかの書き方では全部の skill を見る。別のリポジトリへの <code>commit</code> は、<code>Bash</code> で単独に打った、完全パスの <code>git -C</code> の形なら、このリポジトリの skill が入らないので止めない。同じリポジトリの別の作業ツリーへの単独の <code>commit</code> は、その作業ツリーの状態で、入る skill だけを判定する。作業を終える時にも同じ検査があり、その session が編集した skill だけで止め、ほかの session の分は名前を知らせて通す。なお文書の検査は、<code>Bash</code> で単独に打った <code>git commit -m</code> だけ（別の作業ツリーや別のリポジトリへは、<code>git -C</code> を付けた同じ形）を通し、Claude がほかの書き方で打つ <code>commit</code> は止める。審査の記録がどう作られ、いつ無効になるかは <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a> にある。"
         },
         {
           "type": "p",
