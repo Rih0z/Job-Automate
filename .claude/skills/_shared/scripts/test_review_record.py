@@ -84,7 +84,7 @@ class VerdictMatchesBlockingFindings(unittest.TestCase):
     def test_slide_record_with_every_slide_field_is_accepted(self):
         self.accepts(record("PASS", [], skill="slide-clarity-review",
                             target={"description": "d", "path_or_url": "C:/d/sample.pptx", "sha256": "0"},
-                            not_applicable=[], score_mode="min", reviewer_axis_scores={}, derived_axis_scores={},
+                            not_applicable=[], undetermined=[], score_mode="min", reviewer_axis_scores={}, derived_axis_scores={},
                             axis_basis={}, story_findings=[], criteria=[{"id": "ax", "result": "18/20"}]))
 
     def test_only_three_of_nine_combinations_are_accepted(self):

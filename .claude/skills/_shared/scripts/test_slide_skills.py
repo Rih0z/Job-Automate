@@ -926,6 +926,59 @@ class Finalize(unittest.TestCase):
                 code, out = self.finalize(dict(review, limitations=bad))
                 self.assertEqual(code, 3, out)
 
+    # ---- 画像が無くて判断できない観点（undetermined）。合格にも不合格にもしない（CR-217）
+    def unrendered(self, *llm, score=69, notes=("描画未確認",)):
+        """fx-llm-must・fx-llm-should の順の判定を持つ、画像なしの点検の返却。"""
+        return {"axes": axes_of(score), "fixes": [], "story_findings": [], "limitations": list(notes),
+                "llm_results": [dict(r, practice_id=i) for r, i in zip(llm, ("fx-llm-must", "fx-llm-should"))]}
+
+    def test_undetermined_is_incomplete(self):
+        yes, no = {"passed": True}, {"passed": False}
+        cannot = {"undetermined": True, "reason": "文字色がテーマ色で、画像が無い"}
+        for name, llm, expected in (("must", (cannot, yes), "fx-llm-must"), ("should", (yes, cannot), "fx-llm-should"),
+                                    ("known should failure", (cannot, no), "fx-llm-must")):
+            with self.subTest(name):
+                code, out = self.finalize(self.unrendered(*llm))
+                self.assertEqual(code, 4, out)
+                rec = json.loads(out[out.index("{"):out.rindex("}") + 1])
+                self.assertEqual(rec["verdict"], "未完了")
+                self.assertIn("描画未確認のため未完了: %s" % expected, rec["summary"])
+                self.assertEqual(rec["undetermined"], [{"practice_id": expected, "reason": cannot["reason"]}])
+
+    def test_known_must_failure_wins_over_undetermined(self):
+        """画像が無くても分かる重大な違反は、欠けた答えがあっても不合格。"""
+        cannot = {"undetermined": True, "reason": "画像が無い"}
+        code, out = self.finalize(self.unrendered({"passed": False}, cannot, score=90))
+        self.assertEqual(code, 1, out)
+        self.auto = write_json(self.d, "a.json", {"violations": [
+            {"practice_id": "fx-llm-must", "severity": "must", "slide": 1, "message": "x"}], "limitations": []})
+        code, out = self.finalize(self.unrendered(cannot, {"passed": True}, score=90))
+        self.assertEqual(code, 1, out)
+
+    def test_undetermined_needs_unrendered_and_reason(self):
+        """画像を見た点検で判断を避けた時と、理由が無い時は、出し直し。"""
+        good = {"undetermined": True, "reason": "画像が無い"}
+        for name, first, notes in (("rendered", good, ()), ("other limitation", good, ("色が取れない",)),
+                                   ("no reason", {"undetermined": True}, ("描画未確認",)),
+                                   ("false", dict(good, undetermined=False), ("描画未確認",)),
+                                   ("with passed", dict(good, passed=True), ("描画未確認",)),
+                                   ("with applicable", dict(good, applicable=False), ("描画未確認",))):
+            with self.subTest(name):
+                code, out = self.finalize(self.unrendered(first, {"passed": True}, notes=notes))
+                self.assertEqual(code, 3, out)
+                self.assertIn("undetermined", out)
+
+    def test_incomplete_is_not_recorded(self):
+        """記録すると、同じ版を画像つきで点検し直した PASS が、確定前の確認を通らなくなる。"""
+        history = os.path.join(self.d, "history")
+        rv = write_json(self.d, "r.json", self.unrendered({"undetermined": True, "reason": "画像が無い"}, {"passed": True}))
+        code, out = run(os.path.join(REVIEW_SCRIPTS, "finalize_review.py"), "--deck", "C:/d/sales2025.pptx", "--auto", self.auto,
+                        "--review", rv, "--practices", self.practices, "--clarity", self.clarity,
+                        "--write", "--history-root", history)
+        self.assertEqual(code, 4, out)
+        self.assertIn("記録しない", out)
+        self.assertFalse(os.path.exists(history))
+
     def test_T54_extract_includes_paragraphs(self):
         pptx = os.path.join(self.d, "good.pptx")
         build_pptx(pptx, "good")
@@ -1591,6 +1644,16 @@ class RecordHashAndHistory(unittest.TestCase):
         self.assertEqual(run(FINALIZE, "--verify-latest", self.deck, "--deck", self.deck)[0], 2)
         self.assertEqual(run(FINALIZE, "--verify-latest", self.deck, "--write")[0], 2)
         self.assertEqual(run(FINALIZE, "--deck", self.deck)[0], 2)
+
+    def test_fail_record_keeps_undetermined(self):
+        """画像なしの点検が重大な違反で不合格の時、判断できなかった観点も記録に残る（CR-217）。"""
+        rv = write_json(self.d, "r.json", {"axes": axes_of(90), "fixes": [], "story_findings": [], "limitations": ["描画未確認"], "llm_results": [
+            {"practice_id": "fx-llm-must", "passed": False}, {"practice_id": "fx-llm-should", "undetermined": True, "reason": "画像が無い"}]})
+        code, out = run(FINALIZE, "--deck", self.deck, "--auto", self.auto, "--review", rv, "--practices", self.practices,
+                        "--clarity", self.clarity, "--write", "--history-root", self.history)
+        self.assertEqual(code, 1, out)
+        with open(os.path.join(self.history, "slide-clarity-review", self.saved()[0]), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["undetermined"], [{"practice_id": "fx-llm-should", "reason": "画像が無い"}])
 
     def test_T145_default_write_without_utf8_mode(self):
         """--history-root 無しの --write（append_review_record.py へ stdin で渡す経路）が、UTF-8 モードでない Python

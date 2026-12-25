@@ -10,20 +10,21 @@
       同じハッシュ（sha256）の PASS の record があれば終了コード 0、無ければ 1。同じハッシュに PASS 以外の record が
       ある時、PASS でも合格を止めた理由（blocking_findings）がある時、置き場に読めない record がある時も 1。
 
-reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passed} | {practice_id,applicable:false,reason}], "fixes":[...],
+reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passed} | {practice_id,applicable:false,reason} | {practice_id,undetermined:true,reason}], "fixes":[...],
   "story_findings":[{slide,kind,problem,fix}], "limitations":["描画未確認"]}
   limitations（点検員が確かめられなかった事。任意。空でない文字列の配列）は、record の summary の limitations に足す。
   story_findings（話の流れの指摘。必須・空配列可。全ての --score-mode で検査）は点数・ゲートに入れず、record の
   story_findings と summary の末尾「話の流れの指摘 N 件」に出す。形は gate.validate_story_findings。
   applicable:false（対象外）にできるのは applies_when.deck を持つ practice だけ。auto_trigger を持つ practice を
   対象外にするには --facts が要り、機械の条件が成り立つ資料では対象外にできない。
+  undetermined:true（画像が無くて判断できない）は、limitations に「描画未確認」がある時だけ使える。
   citations の先頭に任意で [practice-id] を付けられる。対象外にした practice を接頭辞にした引用は不正。
 手順: validate_axes → validate_llm_results → validate_not_applicable → validate_axis_citations → compute_gate → build_record。
   record には target.sha256（点検した .pptx のハッシュ。読めなければ null と limitations の "hash not computed"）と
   not_applicable（対象外にした practice と理由）を足す。
   --write: record を _shared/scripts/append_review_record.py の save_record で検査して保存する（不正なら保存しない）。
   保存先は <dir>/slide-clarity-review/。--history-root が無ければ <dir> はこのリポジトリの .claude/review-history/。
-標準出力: record の JSON。終了コード: 0=PASS / 1=FAIL / 3=reviewer の出力が不正（再出力を依頼する）/ 2=読込エラー・引数の誤り・保存の拒否か失敗・想定外の例外。
+標準出力: record の JSON。終了コード: 0=PASS / 1=FAIL / 4=未完了（must の違反は無いが、画像が無くて判断できない観点がある。--write でも保存しない）/ 3=reviewer の出力が不正（再出力を依頼する）/ 2=読込エラー・引数の誤り・保存の拒否か失敗・想定外の例外。
 """
 import argparse
 import glob
@@ -176,6 +177,8 @@ def main(argv=None):
     if not errors:
         errors = gate.validate_not_applicable(llm_results, llm_practices, totals) + \
             gate.validate_axis_citations(axes, llm_results, set(practices))
+        if gate.undetermined(llm_results) and not any("描画未確認" in x for x in review.get("limitations", [])):
+            errors.append("undetermined は、limitations に「描画未確認」がある時（画像を渡せなかった点検）だけ使える")
     story = review.get("story_findings")
     errors += gate.validate_story_findings(story)
     if errors:
@@ -215,6 +218,7 @@ def main(argv=None):
     record["target"]["sha256"] = digest
     record["not_applicable"] = [{"practice_id": r["practice_id"], "reason": r["reason"]}
                                 for r in llm_results if r.get("applicable") is False]
+    record["undetermined"] = [{"practice_id": r["practice_id"], "reason": r["reason"]} for r in gate.undetermined(llm_results)]
     record["score_mode"] = score_mode
     record["reviewer_axis_scores"] = {a["id"]: a["score"] for a in reviewer_axes}
     if derived_axes is not None:
@@ -228,6 +232,9 @@ def main(argv=None):
     record["story_findings"] = story
     record["summary"] += " 話の流れの指摘 %d 件" % len(story)
     print(json.dumps(record, ensure_ascii=False, indent=2))
+    if result["verdict"] == gate.INCOMPLETE:  # 記録すると、同じ版を画像つきで点検し直した PASS が --verify-latest を通らない
+        print("未完了（合格でも不合格でもない）なので記録しない。画像を用意し、同じ版を点検し直す", file=sys.stderr)
+        return 4
     if args.write:
         try:
             path, rec_errors = save_record(record, args.history_root or DEFAULT_HISTORY)

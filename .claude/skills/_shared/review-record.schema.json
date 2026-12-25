@@ -67,6 +67,7 @@
       "description": "レビュー結果の要約（1〜数文）"
     },
     "not_applicable": { "type": "array", "description": "slide-clarity-review だけが書く。対象外にした practice と理由" },
+    "undetermined": { "type": "array", "description": "slide-clarity-review だけが書く。画像が無くて判断できなかった practice と理由" },
     "score_mode": { "type": "string", "description": "slide-clarity-review だけが書く。軸の点数の決め方" },
     "reviewer_axis_scores": { "type": "object", "description": "slide-clarity-review だけが書く。点検員が付けた軸の点数" },
     "derived_axis_scores": { "type": "object", "description": "slide-clarity-review だけが書く。practice の合否から導いた軸の点数" },

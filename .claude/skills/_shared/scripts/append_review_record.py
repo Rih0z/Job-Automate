@@ -45,7 +45,7 @@ RANK_SKILLS = {"research-deliverable-review"}
 RESULT_WORDS = {"mcp-server-review": "PASS|FAIL|N/A", "slide-clarity-review": r"[0-9]+(\.[0-9]+)?/[0-9]+"}
 # その skill だけが書ける欄。ほかの skill の記録では知らない欄として扱う
 SKILL_ONLY_FIELDS = {"slide-clarity-review": {
-    "not_applicable", "score_mode", "reviewer_axis_scores", "axis_basis", "derived_axis_scores", "story_findings", "sha256"}}
+    "not_applicable", "undetermined", "score_mode", "reviewer_axis_scores", "axis_basis", "derived_axis_scores", "story_findings", "sha256"}}
 
 
 def load_input(arg: str) -> str:

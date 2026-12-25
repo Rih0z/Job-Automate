@@ -9,6 +9,8 @@
 - 対象外（2026-11 追加）: llm_results の要素 {"practice_id", "applicable": false, "reason"} は、資料が
   practice の適用条件（applies_when.deck）に当たらないことを表す。減点せず、must の不合格にも数えない。
   対象外にできるのは applies_when.deck を持つ practice だけ。applicable が無い要素は「当たる」とみなす（旧形式）
+- 未完了: 要素 {"practice_id", "undetermined": true, "reason"} は、画像が無くて判断できなかったことを表す。must の違反・
+  不合格があれば FAIL、無ければ点数に関わらず「未完了」（_shared/review-conflict-policy.json の review_outcomes の O1）
 """
 import os
 import re
@@ -17,6 +19,7 @@ import slide_checks as sc
 
 AXIS_MAX = 20
 PASS_MIN_SCORE = 80
+INCOMPLETE = "未完了"
 RANKS = ((90, "S"), (80, "A"), (70, "B"), (60, "C"))
 
 
@@ -52,7 +55,11 @@ def applicable(result):
 
 
 def failed_llm(result):
-    return applicable(result) and not result["passed"]
+    return applicable(result) and result.get("passed") is False
+
+
+def undetermined(llm_results):
+    return [r for r in llm_results if "undetermined" in r]
 
 
 def derive_axes(violations, llm_results, practices, clarity):
@@ -124,7 +131,12 @@ def validate_llm_results(llm_results, practices):
         seen.add(pid)
         if pid not in ids:
             errors.append("unknown practice_id: %s" % pid)
-        if "applicable" in r and not isinstance(r["applicable"], bool):
+        if "undetermined" in r:
+            if r["undetermined"] is not True or "passed" in r or "applicable" in r:
+                errors.append("undetermined must be true, without passed and applicable: %s" % pid)
+            if not isinstance(r.get("reason"), str) or not r["reason"].strip():
+                errors.append("reason required for undetermined: %s" % pid)
+        elif "applicable" in r and not isinstance(r["applicable"], bool):
             errors.append("applicable must be bool: %s" % pid)
         elif r.get("applicable") is False:
             if pid in by_id and deck_condition(by_id[pid]) is None:
@@ -222,6 +234,10 @@ def compute_gate(violations, llm_results, practices, axes):
     for r in llm_results:
         if severity[r["practice_id"]] == "must" and failed_llm(r):
             reasons.append("llm must not passed: %s" % r["practice_id"])
+    unknown = [r["practice_id"] for r in undetermined(llm_results)]
+    if unknown and not reasons:
+        return {"verdict": INCOMPLETE, "rank": rank_of(score), "score": score,
+                "reasons": ["描画未確認のため未完了: %s" % ", ".join(unknown)]}
     if score < PASS_MIN_SCORE:
         reasons.append("score %s < %s (rank %s)" % (score, PASS_MIN_SCORE, rank_of(score)))
     return {"verdict": "FAIL" if reasons else "PASS", "rank": rank_of(score), "score": score, "reasons": reasons}

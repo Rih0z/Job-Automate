@@ -130,7 +130,7 @@
     {"skill": "review-blog", "where": "SKILL.md のステップ3 の、答えが欠けた時の段落"},
     {"skill": "single-session-tdd", "where": "SKILL.md の「独立レビューの回し方」の共通の 1 行"},
     {"skill": "chatbot-operation-design", "where": "SKILL.md の手順 4 の共通の 1 行と対応の 1 文"},
-    {"skill": "slide-clarity-review", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文"},
+    {"skill": "slide-clarity-review", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文、「判定の定義」のゲートの箇条（未完了）と scripts/gate.py の compute_gate"},
     {"skill": "slide-japanese-review", "where": "SKILL.md の手順 6 の共通の 1 行と対応の 1 文"},
     {"skill": "sns-square-slides", "where": "SKILL.md の手順 7 の共通の 1 行と対応の 1 文"},
     {"skill": "slide-composition-planner", "where": "SKILL.md の「エラー時」"},
