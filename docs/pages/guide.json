@@ -485,7 +485,7 @@
         },
         {
           "type": "p",
-          "html": "skill・hook・エージェントの定義を変えて <code>commit</code> したら、反映先ごとに、取り込んだ <code>commit</code> か、当てはまらない理由を、<code>.claude/hooks/local_propagation.py</code> の <code>record</code> で記録する。session を始める時に記録の無い変更を知らせ、その session が作った <code>commit</code> の記録が無いまま終えようとすると、記録するまで、応答の区切りごとに 1 回ずつ止める。記録とは別に、<code>.claude/hooks/local_diff.py</code> の <code>list</code> が、このリポジトリと反映先の今の中身を直に比べて両方の向きの差を出し、1 行ごとの決め（入れる・未定・入れない・合わせて変えた）を <code>decide</code> で残せる。"
+          "html": "skill・hook・エージェントの定義を変えて <code>commit</code> したら、反映先ごとに、取り込んだ <code>commit</code> か、当てはまらない理由を、<code>.claude/hooks/local_propagation.py</code> の <code>record</code> で記録する。記録の無い <code>commit</code> は同じ道具の <code>status</code> で一覧でき、変えた skill などの名前が 3 個まで付く。session を始める時に記録の無い変更を知らせ、その session が作った <code>commit</code> の記録が無いまま終えようとすると、記録するまで、応答の区切りごとに 1 回ずつ止める。記録とは別に、<code>.claude/hooks/local_diff.py</code> の <code>list</code> が、このリポジトリと反映先の今の中身を直に比べて両方の向きの差を出し、1 行ごとの決め（入れる・未定・入れない・合わせて変えた）を <code>decide</code> で残せる。"
         },
         {
           "type": "p",

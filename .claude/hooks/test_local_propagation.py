@@ -9,6 +9,8 @@
 テスト戦略（帰属を確かめられない commit の知らせと止める時の文。試験 A27・A28）。入口は 3 本（Stop・SessionStart・PostToolUse）。
 さらに .tmp/work/cr102/stage2/transcript-recovery/design.md rev.7.5 のテスト戦略（中断された PostToolUse の記録を
 Stop で transcript から拾い直す。試験 P1〜P11・T1〜T16。transcript は試験の中で合成した物だけ）。
+CR-117 の設計（.tmp/work/CR-117/design.md、rev.8）のテスト戦略（status の明細の行に要素の名前を出す・「ほか n 件」と
+同じ秒の注記の条件。TestStatus の T14〜T27・R34・TestStopMoreHint の H31〜H34）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -65,6 +67,8 @@ OTHER_LINE_V = "  - この session が作ったと確かめられない commit�
 NOTICE_HEAD_V = OTHERS_NOTICE_V + "。" + UNSURE_V + "。\n"
 BLOCK_HEAD_V = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY_V + "。" + UNSURE_V + "。\n"
 MORE_V = "ほか {n} 件（status で全件）"
+MORE_PLAIN_V = "ほか {n} 件"                 # rev.8 B: 基準が ok でない時
+NAMES_FAILED_V = "local-propagation: 対象: {path}: 変えた要素の名前を取れなかったので sha だけを出す"   # rev.8 A の規則 8
 SAME_SEC_V = "床の行を 1 つに決められない（同じ秒の記録）"
 ONE_SOURCE_V = "基準を作る record は --source を 1 つにする"
 NOT_PORTABLE_V = (".claude/skills/_shared/compliance-status.json",
@@ -125,6 +129,19 @@ def commit_files(repo, rels, when, text="x"):
         f.write_text(f"{text}{when}\n", encoding="utf-8")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", f"c {len(rels)} files {when}", when=when)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def commit_index(repo, paths, when):
+    """path のバイト列を index に直に入れて commit する（file 名に使えない字の試験。rev.8）。作業ツリーに file は作らない。"""
+    conf = ["-c", "core.protectNTFS=false", "-c", "core.protectHFS=false"]
+    blob = git(repo, "rev-parse", "HEAD:README.md")   # 中身は見ないので、ある blob を使い回す
+    data = b"".join(b"100644 " + blob.encode() + b"\t" + x + b"\0" for x in paths)
+    p = subprocess.run(["git", *conf, "update-index", "-z", "--index-info"], cwd=str(repo), input=data,
+                       capture_output=True, env=base_env())
+    if p.returncode != 0:
+        raise AssertionError(p.stderr)
+    git(repo, *conf, "commit", "-q", "-m", f"index {when}", when=when)
     return git(repo, "rev-parse", "HEAD")
 
 
@@ -520,6 +537,204 @@ class TestStatus(Base):
                       self.run_cli("status").stdout)
 
 
+    # --- rev.8（CR-117）: 明細の行の要素の名前 ---
+    def ok_state(self):
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+
+    def detail(self, out=None):
+        """文の status の明細の行（"  - " で始まる行）。行は改行文字だけで割る。"""
+        if out is None:
+            p = self.run_cli("status")
+            self.assertEqual((p.returncode, p.stderr), (0, ""))
+            out = p.stdout
+        return [x for x in out.split("\n") if x.startswith("  - ")]
+
+    @contextlib.contextmanager
+    def names_log(self, fake):
+        """名前の git log（引数に --name-only がある呼び出し）だけを fake(cwd, 本物を呼ぶ関数) に替える。"""
+        import local_propagation as lp
+        real = lp.git
+
+        def git_(cwd, *args):
+            return fake(cwd, lambda: real(cwd, *args)) if "--name-only" in args else real(cwd, *args)
+
+        with mock.patch.object(lp, "git", git_):
+            yield lp
+
+    def status_text(self, lp):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = lp.main(["status", "--root", str(self.src)])
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_status_shows_element_names(self):  # T14
+        self.ok_state()
+        c = commit(self.src, ".claude/skills/foo-skill/SKILL.md", T0)
+        lines = self.run_cli("status").stdout.split("\n")
+        i = next(i for i, x in enumerate(lines) if c[:8] in x)
+        self.assertEqual(lines[i], f"  - {c[:8]} .claude/skills/foo-skill")
+        self.assertEqual(lines[i + 1], "  記録: " + RECORD_HINT_V.format(path=str(self.tgt)))
+
+    def test_status_element_names_capped_at_three(self):  # T15
+        self.ok_state()
+        names = [".claude/hooks/delta.sh"] + [f".claude/skills/{x}/SKILL.md" for x in
+                                              ("alpha", "bravo", "charlie", "echo", "foxtrot")]
+        shas = [commit_files(self.src, names[:n], T0 + n) for n in (3, 4, 6)]
+        three = ".claude/hooks/delta.sh .claude/skills/alpha .claude/skills/bravo"
+        self.assertEqual(self.detail(), [f"  - {shas[2][:8]} {three} ほか 3", f"  - {shas[1][:8]} {three} ほか 1",
+                                         f"  - {shas[0][:8]} {three}"])
+
+    def test_status_element_name_with_line_separator(self):  # T16
+        self.ok_state()
+        c = commit_index(self.src, [".claude/skills/we\u2028@ird/SKILL.md".encode()], T0)
+        self.assertEqual(self.detail(), [f"  - {c[:8]} .claude/skills/we\\u2028@ird"])
+
+    def test_status_element_names_are_per_commit_and_deduped(self):  # T17
+        self.ok_state()
+        c1 = commit_files(self.src, [".claude/skills/x/SKILL.md", ".claude/skills/x/ref/a.md"], T0)
+        c2 = commit_files(self.src, [".claude/agents/a.md", NOT_PORTABLE_V[0]], T0 + 1)
+        self.assertEqual(self.detail(), [f"  - {c2[:8]} .claude/agents/a.md", f"  - {c1[:8]} .claude/skills/x"])
+
+    def test_status_rename_shows_both_names(self):  # T18
+        commit(self.src, ".claude/skills/old/SKILL.md", T0)
+        self.write_targets()
+        self.write_state(synced=git(self.src, "rev-parse", "HEAD"))
+        git(self.src, "mv", ".claude/skills/old", ".claude/skills/new")
+        git(self.src, "commit", "-q", "-m", "mv", when=T0 + 1)
+        c = git(self.src, "rev-parse", "HEAD")
+        self.assertEqual(self.detail(), [f"  - {c[:8]} .claude/skills/new .claude/skills/old"])
+
+    def test_status_quoted_file_name_is_shown_escaped(self):  # T19
+        self.ok_state()
+        c = commit_index(self.src, [b".claude/hooks/a\tb.sh", '.claude/skills/q"\u2028b/SKILL.md'.encode()], T0)
+        self.assertEqual(self.detail(), [f"  - {c[:8]} .claude/hooks/a\\tb.sh .claude/skills/q\\\"\\u2028b"])
+
+    def test_status_merge_commit_shows_sha_only(self):  # T20（merge の行は直す前から同じ形）
+        self.ok_state()
+        rel = ".claude/skills/x/SKILL.md"
+        git(self.src, "checkout", "-q", "-b", "side")
+        commit_files(self.src, [rel], T0, text="side")
+        git(self.src, "checkout", "-q", "main")
+        self.ok_state()   # side の commit が設定の file を持ち去るので書き直す
+        commit_files(self.src, [rel], T0 + 1, text="main")
+        git(self.src, "merge", "-q", "side", check=False)   # 衝突で止まる
+        (self.src / rel).write_text("both\n", encoding="utf-8")
+        git(self.src, "add", rel)
+        git(self.src, "commit", "-q", "-m", "merge", when=T0 + 2)
+        c = git(self.src, "rev-parse", "HEAD")
+        self.assertEqual(len(git(self.src, "log", "-1", "--format=%P").split()), 2)
+        self.ok_state()
+        lines = self.detail()
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0], f"  - {c[:8]}")
+
+    def test_status_names_failure_falls_back_to_sha(self):  # T21
+        tgt2 = self.tmp / "tgt2"
+        tgt2.mkdir()
+        git(tgt2, "init", "-q", "-b", "main")
+        self.ok_state()
+        d = self.read_state()
+        import local_propagation as lp
+        d["targets"][lp.target_key(str(tgt2))] = self.entry()
+        self.write_state(raw=json.dumps(d))
+        self.write_targets([str(self.tgt), str(tgt2)])
+        c1 = commit_index(self.src, [b".claude/skills/x/SKILL.md"], T0)
+        c2 = commit_index(self.src, [b".claude/agents/a.md"], T0 + 1)
+        plain = [f"  - {c2[:8]}", f"  - {c1[:8]}"]
+        named = [f"  - {c2[:8]} .claude/agents/a.md", f"  - {c1[:8]} .claude/skills/x"]
+        note = [NAMES_FAILED_V.format(path=str(x)) + "\n" for x in (self.tgt, tgt2)]
+
+        def timeout():
+            raise lp.GitTimeout("test")
+
+        for label, fail, n_fail, lines, errs in (("rc", lambda: (1, ""), 1, plain + named, note[0]),
+                                                 ("timeout", timeout, 1, plain + named, note[0]),
+                                                 ("2 つとも", timeout, 2, plain + plain, note[0] + note[1])):
+            calls = []
+
+            def fake(cwd, real):
+                calls.append(1)
+                return fail() if len(calls) <= n_fail else real()
+
+            with self.subTest(label), self.names_log(fake):
+                rc, out, err = self.status_text(lp)
+                self.assertEqual(rc, 0, err)
+                self.assertEqual(self.detail(out), lines)
+                self.assertEqual(err, errs)
+
+    def test_names_are_not_read_outside_text_status(self):  # T22（直す前から通る守り）
+        self.write_start()
+        self.ok_state()
+        c = commit_index(self.src, [b".claude/skills/x/SKILL.md"], T1)
+        self.own(c)
+        calls = []
+
+        def fake(cwd, real):
+            calls.append(1)
+            return real()
+
+        with self.names_log(fake) as lp:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(lp.main(["status", "--json", "--root", str(self.src)]), 0)
+                self.assertEqual(json.loads(out.getvalue())["targets"][0]["pending"], [c])
+                self.assertEqual(lp.hook_stop(str(self.src), {"session_id": SID})["decision"], "block")
+                lp.hook_session_start(str(self.src), {"session_id": "s2"})
+                self.assertIn(c[:8], out.getvalue().split("\n", 1)[1])
+                self.assertEqual(lp.main(["record", "--target", str(self.tgt), "--source", c, "--not-applicable", "x",
+                                          "--root", str(self.src)]), 0)
+            for label, setup, word in (("0 件", lambda: None, "未反映 0 件"),
+                                       ("none", lambda: self.state_path().unlink(), "基準が無い"),
+                                       ("broken", lambda: self.write_state(synced="f" * 40), "基準が壊れている")):
+                setup()
+                rc, text, _err = self.status_text(lp)
+                self.assertEqual(rc, 0, label)
+                self.assertIn(word, text)
+        self.assertEqual(calls, [])
+
+    def test_status_element_name_escapes_format_and_space_chars(self):  # T23
+        self.ok_state()
+        names = ("a\u202eb", "b ほか 9", "c\U000e0001")
+        c = commit_index(self.src, [f".claude/skills/{n}/SKILL.md".encode() for n in names], T0)
+        self.assertEqual(self.detail(), [f"  - {c[:8]} .claude/skills/a\\u202eb .claude/skills/b\\u0020ほか\\u00209 "
+                                         ".claude/skills/c\\U000e0001"])
+
+    def test_status_element_name_escapes_each_listed_char(self):  # T27
+        """設計が挙げた残りの字: 引用される \\・改行・末尾の "、引用されない U+0085・U+2029。"""
+        self.ok_state()
+        c1 = commit_index(self.src, [b'.claude/agents/a"', b".claude/skills/b\\c/SKILL.md",
+                                     b".claude/skills/d\ne/SKILL.md"], T0)
+        c2 = commit_index(self.src, [f".claude/skills/{n}/SKILL.md".encode() for n in ("f\u0085g", "h\u2029i")], T0 + 1)
+        self.assertEqual(self.detail(), [
+            f"  - {c2[:8]} .claude/skills/f\\u0085g .claude/skills/h\\u2029i",
+            f"  - {c1[:8]} .claude/agents/a\\\" .claude/skills/b\\\\c .claude/skills/d\\ne"])
+
+    def test_status_last_file_name_keeps_trailing_separator(self):  # T24
+        self.ok_state()
+        c = commit_index(self.src, [".claude/agents/a.md\u2028".encode()], T0)
+        self.assertEqual(self.detail(), [f"  - {c[:8]} .claude/agents/a.md\\u2028"])
+
+    def test_status_element_name_with_invalid_utf8(self):  # T25
+        self.ok_state()
+        c = commit_index(self.src, [b".claude/skills/a\xffb/SKILL.md"], T0)
+        self.assertEqual(self.detail(), [f"  - {c[:8]} .claude/skills/a\ufffdb"])
+
+    def test_status_tolerates_broken_name_log(self):  # T26（期待が sha だけの行は直す前から通る守り）
+        self.ok_state()
+        c = commit_index(self.src, [b".claude/skills/x/SKILL.md"], T0)
+        for label, text, tail in (("空", "", ""),
+                                  ("見出しの前の path", f".claude/skills/x/SKILL.md\n@{c}", ""),
+                                  ("知らない sha", "@" + "a" * 40 + "\n\n.claude/skills/x/SKILL.md", ""),
+                                  ("PORTABLE の外", f"@{c}\n\ndocs/a.md", ""),
+                                  ("空の行だけ", f"@{c}\n\n\n", ""),
+                                  ("閉じない引用符", f'@{c}\n\n".claude/skills/abc/SKILL.md', " .claude/skills/abc")):
+            with self.subTest(label), self.names_log(lambda cwd, real: (0, text)) as lp:
+                rc, out, err = self.status_text(lp)
+                self.assertEqual((rc, err), (0, ""))
+                self.assertEqual(self.detail(out), [f"  - {c[:8]}{tail}"])
+
+
 # ---------- record ----------
 class TestRecord(Base):
     def setUp(self):
@@ -816,6 +1031,21 @@ class TestRecord(Base):
         self.assertIn(SAME_SEC_V, out)
 
 
+    def test_record_hint_no_same_sec_note_when_synced_is_floor_row(self):  # R34
+        """rev.8 C: 床の行が 2 つで synced がその 1 つの source だが HEAD の祖先でない → 壊れの理由は同じ秒でないので注記を付けない。"""
+        git(self.src, "checkout", "-q", "-b", "side")
+        side = commit(self.src, "side.txt", T0)
+        git(self.src, "checkout", "-q", "main")
+        self.write_targets()   # side の commit が local-targets.json を持ち去るので main で書き直す
+        rows = [row_of(self.base_commit, BASE_AT), row_of(side, BASE_AT)]
+        for label, log in (("後の行", rows), ("前の行", rows[::-1])):
+            with self.subTest(label):
+                self.write_state(synced=side, log=log, floor_at=BASE_AT)
+                out = self.run_cli("status").stdout
+                self.assertIn(RESET_HINT_V.format(path=str(self.tgt)), out)
+                self.assertNotIn(SAME_SEC_V, out)
+
+
 # ---------- hook stop ----------
 class TestHookStop(Base):
     def setUp(self):
@@ -1076,6 +1306,74 @@ class TestHookStop(Base):
         self.own(commit(wt, ".claude/skills/x.md", T1), root=wt)
         self.assertIsNone(self.out_json(self.hook()))           # main の HEAD には無い
         self.assertEqual(self.out_json(self.hook(root=wt))["decision"], "block")
+
+
+class TestStopMoreHint(Base):
+    """rev.8 B: 「（status で全件）」は、status が sha を並べる時（基準が ok）だけ付ける。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write_start()
+        self.write_targets()
+
+    def state(self, label):
+        """基準の状態を作る。"""
+        if label == "none":
+            self.state_path().unlink(missing_ok=True)
+        elif label == "corrupt":
+            self.write_state(raw="{bad")
+        else:
+            self.write_state(synced=self.base_commit if label == "ok" else "f" * 40)
+
+    def commits(self, n, first=T1):
+        return [commit_index(self.src, [f".claude/skills/s{first + i}.md".encode()], first + i) for i in range(n)]
+
+    def line(self, text, start):
+        found = [x for x in text.split("\n") if x.startswith(start)]
+        self.assertEqual(len(found), 1, text)
+        return found[0]
+
+    def assertMore(self, line, label):
+        """11 件の列の終わり。ok だけ status の案内が付く。"""
+        self.assertIn(f" {(MORE_V if label == 'ok' else MORE_PLAIN_V).format(n=1)}）", line)
+
+    def test_hook_more_without_status_hint_when_none_or_broken(self):  # H31
+        self.own(*self.commits(11))
+        for label in ("none", "broken", "corrupt"):
+            with self.subTest(label):
+                self.state(label)
+                d = self.out_json(self.hook())
+                self.assertEqual(d["decision"], "block")
+                self.assertMore(self.line(d["reason"], "- 対象: "), label)
+                self.assertNotIn("status で全件", d["reason"])
+
+    def test_hook_more_hint_in_others_lines(self):  # H32（ok は直す前から通る守り）
+        self.commits(11)
+        self.own(*self.commits(1, T1 + 100))
+        for label in ("none", "broken", "corrupt", "ok"):
+            with self.subTest(label):
+                self.state(label)
+                d = self.out_json(self.hook())
+                self.assertEqual(d["decision"], "block")
+                self.assertMore(self.line(d["reason"], "  - この session が作ったと確かめられない commit"), label)
+
+    def test_hook_more_hint_in_notice(self):  # H33（ok は直す前から通る守り）
+        self.commits(11)
+        for label in ("none", "broken", "corrupt", "ok"):
+            with self.subTest(label):
+                self.state(label)
+                d = self.out_json(self.hook())
+                self.assertNotIn("decision", d)
+                self.assertMore(self.line(d["systemMessage"], "- 対象: "), label)
+
+    def test_hook_ten_shas_have_no_more_text(self):  # H34（直す前から通る守り）
+        shas = self.commits(10)
+        self.own(*shas)
+        for label in ("none", "ok"):
+            with self.subTest(label):
+                self.state(label)
+                line = self.line(self.out_json(self.hook())["reason"], "- 対象: ")
+                self.assertIn("（" + " ".join(x[:8] for x in reversed(shas)) + "）", line)
 
 
 # ---------- rev.7: この session の commit の記録（hook post-tool）と、それによる Stop の判定 ----------

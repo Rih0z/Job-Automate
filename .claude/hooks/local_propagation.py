@@ -3,7 +3,8 @@
 記録の無いまま session を終えようとしたら止める（CR-102・KH-0021）。
 
 命令:
-  status [--json] [--root R]          対象ごとの基準の状態と未反映の commit を出す（書き換えない）
+  status [--json] [--root R]          対象ごとの基準の状態と未反映の commit を出す（書き換えない）。文の時は commit ごとに、変えた
+                                    要素の名前（.claude/skills/<名前> など）を 3 個まで添える（rev.8。取れない時は sha だけ）
   record --target P --source C [--source C2 ...] (--target-commit T | --not-applicable "理由") [--reset-baseline] [--root R]
                                     反映の記録を .claude/local-propagation.json（gitignore）に足す。1 行は source の
                                     commit 1 つだけを判断した記録（rev.6）。基準（床）は動かさない。基準が無い時と
@@ -21,7 +22,8 @@
 --root を省いた時は CLAUDE_PROJECT_DIR、無ければこの script の 2 つ上（hook の案内する命令は --root を書かない）。
 置き場: 設定（local-targets.json・local-propagation.json）は main の作業ツリー（main_root）、
 開始時刻の file と git の HEAD は --root（worktree ならその worktree）。
-終了コード: status・record は 0 = 成功、2 = 入力・設定の誤り（stderr の先頭に "local-propagation: "）、3 = 想定外の例外、または git の timeout。
+終了コード: status・record は 0 = 成功、2 = 入力・設定の誤り（stderr の先頭に "local-propagation: "）、3 = 想定外の例外、または git の timeout
+（status の要素の名前を取る git の timeout・失敗だけは 0 のままで、stderr に 1 行出して sha だけを出す）。
 hook は常に 0。
 試験の継ぎ目: LOCAL_PROPAGATION_TEST_RAISE=1 で処理の始めに RuntimeError を起こす（本番では設定しない）。
 モジュールの属性 GIT_CMD・GIT_TIMEOUT_SEC（git() が呼ぶたびに読む。試験は mock.patch.object で差し替える）。
@@ -45,7 +47,8 @@ transcript の形は Claude Code の内部の形で公式の契約ではない�
 も中断されると戻らない。subagent の transcript は読まない。開始時刻の file が無い session では拾い直さない。
 設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5）と
 .tmp/work/cr102/stage2/stop-attribution/design.md（rev.7）と .tmp/work/cr102/stage2/register-hooks/plan.md §3
-（rev.7.4）と .tmp/work/cr102/stage2/transcript-recovery/design.md（rev.7.5。どれも端末ローカル）。
+（rev.7.4）と .tmp/work/cr102/stage2/transcript-recovery/design.md（rev.7.5）と .tmp/work/CR-117/design.md（rev.8。
+どれも端末ローカル）。
 試験: .claude/hooks/test_local_propagation.py
 """
 import argparse
@@ -77,6 +80,7 @@ STATUSES = ("applied", "not-applicable")
 SID_RE = re.compile(r"[A-Za-z0-9_.-]{1,128}")
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 BAD_CATEGORIES = ("Cc", "Cs", "Zl", "Zp")  # 表示の行を乱す文字（C0・C1 の制御文字・DEL・組になっていないサロゲート・行と段落の区切り）
+NAME_CATEGORIES = (*BAD_CATEGORIES, "Cf", "Zs")  # 要素の名前では、字の向きを変える書式の文字と、名前の区切りに見える空白も置き換える
 PRUNE_SEC = 7 * 86400
 GIT_CMD = ["git"]
 GIT_TIMEOUT_SEC = 10  # PORTABLE の git log は 473 commit で 0.46 秒（2026-12-03）。その 20 倍の余裕
@@ -107,6 +111,10 @@ COMMIT_WORD_RE = re.compile(r"\b(commit|cherry-pick|revert)\b")
 COMMIT_LINE_RE = re.compile(r"^\[[^\]\n]* ([0-9a-f]{7,40})\]", re.M)
 NOT_RECORDED = "この session の commit を記録できなかった（{why}）。Stop はその commit で止めず、知らせるだけになる"
 MORE = "ほか {n} 件（status で全件）"
+MORE_PLAIN = "ほか {n} 件"  # 基準が ok でない時（status は sha を並べない）
+SHOW_ELEMS = 3  # 2026-12-25 の実データで、181 commit の 77% は要素が 3 個以下
+ELEM_MORE = "ほか {n}"
+NAMES_FAILED = "対象: {path}: 変えた要素の名前を取れなかったので sha だけを出す"
 SAME_SEC = "床の行を 1 つに決められない（同じ秒の記録）"
 ONE_SOURCE = "基準を作る record は --source を 1 つにする"
 
@@ -139,7 +147,7 @@ def git(cwd, *args):
         raise GitTimeout(TIMEOUT_MSG.format(sec=GIT_TIMEOUT_SEC))
     except (OSError, ValueError):
         return 1, ""
-    return p.returncode, p.stdout.strip()
+    return p.returncode, p.stdout.strip("\n")  # 空白の類は落とさない（file 名の末尾の字かもしれない）
 
 
 def resolve(proj, rev):
@@ -165,9 +173,11 @@ def target_key(path):
 
 
 # ---------- 純粋な関数 ----------
-def shown(text):
-    """記録のファイル由来の文字列を誤りの文・表示に入れる前に、bad_text に当たる文字を「バックスラッシュ + u + 16 進 4 桁」に置き換える。"""
-    return "".join("\\u%04x" % ord(ch) if unicodedata.category(ch) in BAD_CATEGORIES else ch for ch in str(text))
+def shown(text, categories=BAD_CATEGORIES):
+    """外から来た文字列（記録のファイル・git の file 名）を誤りの文・表示に入れる前に、categories に当たる文字を
+    「バックスラッシュ + u + 16 進 4 桁」（U+FFFF より上は「バックスラッシュ + U + 16 進 8 桁」）に置き換える。"""
+    return "".join(ch if unicodedata.category(ch) not in categories
+                   else ("\\u%04x" if ord(ch) <= 0xffff else "\\U%08x") % ord(ch) for ch in str(text))
 
 
 def bad_text(text):
@@ -256,7 +266,8 @@ def base_state(proj, entry):
 
 def reset_hint(proj, entry, path):
     """broken の時の回復の案内（rev.6.4）。1 床の行が 1 つ残る（synced の書き換え）→ 元の床、2 floor_at が無い（rev.5 の記録）
-    → 今の synced、3 それ以外 → --source HEAD。床の行が同じ秒で 2 つ以上なら 3 に注記を添える。"""
+    → 今の synced、3 それ以外 → --source HEAD。床の行が同じ秒で 2 つ以上あり、
+    synced がそのどの source とも違うなら、3 に注記を添える（同じなら、壊れの理由は synced が HEAD の祖先でないこと）。"""
     if entry.get("floor_at"):
         rows = floor_rows(entry)
         if len(rows) == 1:
@@ -264,7 +275,8 @@ def reset_hint(proj, entry, path):
             if src:
                 return RESET_KEEP_HINT.format(path=path, synced=src)
         elif len(rows) >= 2:
-            return RESET_HINT.format(path=path) + f"（{SAME_SEC}）"
+            note = "" if any(r.get("source") == entry.get("synced") for r in rows) else f"（{SAME_SEC}）"
+            return RESET_HINT.format(path=path) + note
     else:
         src = usable(proj, entry.get("synced"))
         if src:
@@ -293,10 +305,45 @@ def judged(entry):
     return {r.get("source") for r in entry.get("log") or []}
 
 
+def elements_from_log(text):
+    """git log --format=@%H --name-only の出力から {sha: [要素の名前]}。名前は PORTABLE の接頭辞の次の 1 階層。
+    U+2028 などの入った file 名で行を割らないよう、改行文字だけで割る。git が " で囲んだ名前は、中のエスケープを残す。"""
+    res, names = {}, None
+    for line in text.split("\n"):
+        if line.startswith("@"):
+            names = res.setdefault(line[1:], [])
+            continue
+        if line.startswith('"'):
+            line = line[1:-1]
+        for pre in PORTABLE:
+            if names is not None and line.startswith(pre):
+                name = pre + line[len(pre):].split("/", 1)[0]
+                if name not in names:
+                    names.append(name)
+    return res
 
-def short_list(shas):
+
+def elements(proj, since):
+    """since より後の commit の {sha: [要素の名前]}。git の失敗・時間切れは None（名前は添え物なので status を止めない）。"""
+    try:
+        rc, out = git(proj, "log", "--no-renames", "--format=@%H", "--name-only", f"{since}..HEAD", *_pathspec())
+    except GitTimeout:
+        return None
+    return elements_from_log(out) if rc == 0 else None
+
+
+def detail_line(sha, names):
+    parts = [f"  - {sha[:8]}", *(shown(n, NAME_CATEGORIES) for n in names[:SHOW_ELEMS])]
+    if len(names) > SHOW_ELEMS:
+        parts.append(ELEM_MORE.format(n=len(names) - SHOW_ELEMS))
+    return " ".join(parts)
+
+
+def short_list(shas, bs="ok"):
+    """短い sha の列。基準の状態 bs が ok の時だけ、残りを status で見られると案内する。"""
     s = " ".join(x[:8] for x in shas[:SHOW_SHAS])
-    return s + (f" {MORE.format(n=len(shas) - SHOW_SHAS)}" if len(shas) > SHOW_SHAS else "")
+    more = MORE if bs == "ok" else MORE_PLAIN
+    return s + (f" {more.format(n=len(shas) - SHOW_SHAS)}" if len(shas) > SHOW_SHAS else "")
 
 
 # ---------- 設定 ----------
@@ -382,7 +429,10 @@ def cmd_status(root, as_json):
         else:
             line = f"- 対象: {r['path']}: 未反映 {len(r['pending'])} 件"
             if r["pending"]:
-                detail = [f"  - {s[:8]}" for s in r["pending"]]
+                names = elements(proj, r["synced"])
+                if names is None:
+                    sys.stderr.write(PREFIX + NAMES_FAILED.format(path=r["path"]) + "\n")
+                detail = [detail_line(s, (names or {}).get(s, [])) for s in r["pending"]]
                 detail.append(f"  記録: {RECORD_HINT.format(path=r['path'])}")
         if r["last"]:
             line += f" / 最後の記録: {r['last']['status']}" + (f"（{r['last']['reason']}）" if r["last"]["reason"] else "")
@@ -687,7 +737,7 @@ def hook_stop(root, ev):
             notes = []
             for path, entry, bs, _mine, others in rows:
                 if others:
-                    note = f"- 対象: {path}: {len(others)} 件（{short_list(others)}）"
+                    note = f"- 対象: {path}: {len(others)} 件（{short_list(others, bs)}）"
                     if bs == "broken":
                         note += f"。基準が壊れている。回復: {reset_hint(proj, entry, path)}"
                     notes.append(note)
@@ -698,7 +748,7 @@ def hook_stop(root, ev):
         lines = []
         for path, entry, bs, mine, others in rows:
             if mine:
-                what = f"- 対象: {path}: この session が作った移植できる要素の commit {len(mine)} 件（{short_list(mine)}）"
+                what = f"- 対象: {path}: この session が作った移植できる要素の commit {len(mine)} 件（{short_list(mine, bs)}）"
                 if bs == "broken":
                     lines.append(f"{what}。基準が壊れている。回復: {reset_hint(proj, entry, path)}")
                 else:
@@ -706,7 +756,7 @@ def hook_stop(root, ev):
                     lines.append(f"{what}に反映の記録が無い。反映して対象で commit・push してから記録: "
                                  f"{hint.format(path=path)}")
             if others:
-                lines.append(OTHER_LINE.format(path=path, n=len(others), shas=short_list(others)))
+                lines.append(OTHER_LINE.format(path=path, n=len(others), shas=short_list(others, bs)))
         head = "反映の記録が無い（CLAUDE.md の KH-0021）。" + OWN_ONLY + "。" + UNSURE + "。"
         if corrupt:
             head = f"{REL} の記録が壊れている（直してから記録する）。" + head
