@@ -5,7 +5,7 @@ argument-hint: "[report|check] (省略時は report)"
 allowed-tools: Read Bash(bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh *)
 metadata:
   provenance: repo-specific
-  version: "1.3"
+  version: "1.4"
 ---
 
 # ワークフロー ドキュメント網羅性・構成 Skill
@@ -35,7 +35,7 @@ metadata:
 ## コマンド
 
 ```bash
-# 現状レポート（ファイル数・review 数・skill 数・gap 件数・exit 常に 0）
+# 現状レポート（ファイル数・review 数・skill 数・gap 件数。gap があっても exit 0、前提不足の時だけ exit 1）
 bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverage-check.sh --report
 
 # drift check（未記載ファイル/category があれば FAIL exit 1）
@@ -77,7 +77,7 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 | `bash` が見つからない | 環境（Git Bash）の前提が満たされていない。推測で数値を答えず、前提不足を報告する |
 | `README.md 自体が存在しない` の行 | その category に README.md を作成する必要がある。利用者の確認を得てから作成する |
 | `workflows/README.md に未記載の category` の行 | `workflows/README.md` の一覧表に category を追記する（利用者の確認を得てから） |
-| FAIL で未記載ファイルが出た | 利用者の確認を得てから該当 category の README.md の表に追記して再実行。意図的に載せないファイルなら、ディレクトリ単位のリンクで解消するか、その旨をユーザーに確認する |
+| FAIL で未記載ファイルが出た | 利用者の確認を得てから該当 category の README.md の表に追記して再実行。意図的に載せないファイルでも、ディレクトリ単位のリンクでは解消しない（検査は 1 ファイルごとのリンクを見る。対象外は `examples/` 配下と、名前が `README.md` のファイルだけ）。載せるか、`examples/` に移すかを利用者に確かめる |
 
 ## 関連ファイル
 
@@ -87,9 +87,10 @@ bash .claude/skills/workflow-coverage-and-structure/scripts/workflow-doc-coverag
 
 ## 既知の false-positive モード
 
-新規ワークフロー .md ファイルが「作成プロンプトではない」性質のもの（例: CHANGELOG・変更履歴等）であっても、category README にリンクされていなければ「未記載」として検出される。これは意図的なトレードオフ——「workflows/ 配下の .md は何らかの形で discoverable であるべき」という設計方針であり、該当ファイルは README にディレクトリ単位または個別にリンクすることで解消する。
+新規ワークフロー .md ファイルが「作成プロンプトではない」性質のもの（例: CHANGELOG・変更履歴等）であっても、category README にリンクされていなければ「未記載」として検出される。これは意図的なトレードオフ——「workflows/ 配下の .md は何らかの形で discoverable であるべき」という設計方針であり、該当ファイルは README に 1 ファイルずつリンクすることで解消する。
 
 ## 更新履歴
 
+- 1.4: `--report` の終了コードの説明を実際の動き（前提不足の時は 1）に合わせ、ディレクトリ単位のリンクで未記載が解消するという誤りを直した（CR-197）。script は変えていない。
 - 1.3: 網羅性の質問では毎回スクリプトを実行することに揃えた（「既存の結果から答える」と食い違っていた）。確認なしで使えるコマンドを、このスクリプトだけに絞った。網羅性の質問では PASS/FAIL を出す引数なしの check も実行し、使用例にも README へ足す前の利用者の確認を入れた
 - 1.2: workflows/ 不在時に誤って PASS を返す不具合を直し、前提不足で exit 1 にした。テスト T9〜T11 を追加（テストは 17 件）
