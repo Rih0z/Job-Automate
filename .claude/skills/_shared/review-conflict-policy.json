@@ -126,6 +126,7 @@
     {"skill": "review-skill", "where": "SKILL.md の手順 4 の、答えが欠けた時の箇条と、手順 5 の中の箇条"},
     {"skill": "skills-audit", "where": "references/criteria.md の冒頭"},
     {"skill": "harness-compliance-audit", "where": "SKILL.md の「### 2. 独立エージェント判定」の判定不能の項と「### 3. 統合」"},
+    {"skill": "readable-tech-docs", "where": "SKILL.md の手順 6 の、審査役の答えが欠けた時の段落"},
     {"skill": "single-session-tdd", "where": "SKILL.md の「独立レビューの回し方」の共通の 1 行"},
     {"skill": "chatbot-operation-design", "where": "SKILL.md の手順 4 の共通の 1 行と対応の 1 文"},
     {"skill": "slide-clarity-review", "where": "SKILL.md の手順 5 の共通の 1 行と対応の 1 文"},

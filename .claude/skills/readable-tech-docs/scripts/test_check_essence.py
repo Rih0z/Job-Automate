@@ -126,6 +126,47 @@ class EssenceTests(unittest.TestCase):
                 self.assertNotIn("Traceback", r.stderr)
                 self.assertNotIn("誤り", r.stdout)
 
+    def test_string_or_blank_list_field_is_exit_2(self):
+        """リストの欄を文字列で書くと 1 字ずつ照合され、足りない本文でも合格と読めるので、合否を出さない。"""
+        a = article(summary="円で 40 台を万が一に備える。")
+        e = essence()
+        e["concepts"][0]["must_include"] = "40 万円"
+        blank = essence()
+        blank["concepts"][0]["must_include"] = [""]
+        sp = essence()
+        sp["since_previous"] = {"articles": ["x"], **{ax: {"change": "変化", "must_include": "40 万円"} for ax in E.PREVIOUS_AXES}}
+        place = essence()
+        place["fact_check_places"] = "b2"
+        for name, bad in (("must_include", e), ("must_include", blank), ("must_include", sp), ("fact_check_places", place)):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as d:
+                p = Path(d) / "a.json"
+                p.write_text(json.dumps(a, ensure_ascii=False), encoding="utf-8")
+                r = self.run_raw(json.dumps(bad).encode("ascii"), "--article", str(p))
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertIn(name, r.stderr)
+                self.assertNotIn("誤り 0 件", r.stdout)
+
+    def test_check_returns_the_shape_reason(self):
+        """記事の変換器は check() を直に呼ぶので、どの欄が悪いかを例外でなく誤りとして返す。"""
+        e = essence()
+        e["concepts"][0]["must_include"] = "40 万円"
+        r = E.check(e, article())
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("C1 の must_include", r[0])
+
+    def test_exit_2_names_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            broken = Path(d) / "broken-article.json"
+            broken.write_text("{", encoding="utf-8")
+            misshaped = Path(d) / "list-article.json"
+            misshaped.write_text("[]", encoding="utf-8")
+            for p in (broken, misshaped, Path(d) / "missing-article.json"):
+                with self.subTest(p=p.name):
+                    r = self.run_raw(json.dumps(essence()).encode("ascii"), "--article", str(p))
+                    self.assertEqual(r.returncode, 2)
+                    self.assertIn(p.name, r.stderr)
+                    self.assertNotIn("Traceback", r.stderr)
+
     def test_values_cannot_forge_lines(self):
         """値の改行・制御の字・孤立サロゲートで、偽の「誤り 0 件」の行や端末の制御を出さない（CR-195）。"""
         e = essence()

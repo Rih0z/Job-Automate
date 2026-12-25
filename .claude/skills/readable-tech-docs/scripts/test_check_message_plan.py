@@ -214,6 +214,24 @@ class CliTests(unittest.TestCase):
                     self.assert_unreadable(self.run_cli(bad))
                     self.assert_unreadable(self.run_cli(ok, "--brief", bad) if name != "chain" else self.run_cli(bad))
 
+    def test_string_or_blank_list_field_is_exit_2(self):
+        """リストの欄を文字列で書くと 1 字ずつ照合され、足りない文でも合格と読めるので、合否を出さない。"""
+        text = "この検証は 100 件で比べた。A は約 3 倍速い。急ぐ場面では A を選べる。"
+        for key, val in (("must_include", "倍約 3"), ("must_include", [""]), ("must_include", [3]),
+                         ("defines", "倍約"), ("uses", "倍約"), ("covers", "速さ")):
+            with self.subTest(key=key, val=val), tempfile.TemporaryDirectory() as d:
+                p = plan()
+                p["no_numbers_reason"] = "試験"
+                p["reader_knows"] = ["倍", "約"]
+                p["chain"][1][key] = val
+                f, t = Path(d) / "p.json", Path(d) / "t.txt"
+                f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+                t.write_text(text, encoding="utf-8")
+                r = subprocess.run([sys.executable, "-X", "utf8", "-B", str(HERE / "check_message_plan.py"), str(f), "--text-file", str(t)],
+                                   capture_output=True, encoding="utf-8")
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertIn(key, r.stderr)
+
     def test_plan_error_is_kept_with_text(self):
         """計画の誤りは、文を付けても形の違いの 1 行に隠れない（CR-195）。"""
         with tempfile.TemporaryDirectory() as d:

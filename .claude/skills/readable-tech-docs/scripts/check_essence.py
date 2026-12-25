@@ -18,7 +18,7 @@ essence.json は、記事で伝えたいことの正本。要約の言い回し�
      estimate = 計算の方法と、本文の「概算」。要約と fact_check_places の数値は、どれかの事実の values に載っている。
 根拠の文字列があることは機械で見る。根拠が主張を支えるかと、意味が伝わるかは、別の読み手が判定する。
 意味が伝わるかは機械で判定しない。--review-sheet の票で、別の読み手が概念ごとに判定する。
-終了コード: 0 = 誤りなし / 1 = 誤りあり / 2 = 引数・file の誤り。標準ライブラリだけを使う。
+終了コード: 0 = 誤りなし / 1 = 誤りあり / 2 = 引数・file の誤り（読めない・形が違う。リストの欄を文字列で書いた時を含む）。標準ライブラリだけを使う。
 """
 from __future__ import annotations
 
@@ -223,7 +223,31 @@ def check_title_and_previous(essence, article=None):
     return errors
 
 
+def _need_lists(where, d, keys):
+    """リストの欄が文字列だと 1 字ずつ照合され、空の語はどの本文にも当たるので、どちらも足りない本文を合格にする。"""
+    for k in keys:
+        v = d.get(k)
+        if v is not None and not (isinstance(v, list) and all(str(x).strip() for x in v)):
+            raise ValueError("%s の %s は、空でない語のリストで書く" % (where, k))
+
+
+def check_shape(essence):
+    _need_lists("essence", essence, ("title_terms", "fact_check_places"))
+    for c in essence.get("concepts") or []:
+        _need_lists(c.get("id", "?"), c, ("must_include", "places", "claim_words", "facts"))
+    for f in essence.get("facts") or []:
+        _need_lists(f.get("id", "?"), f, ("values",))
+    sp = essence.get("since_previous")
+    for axis in PREVIOUS_AXES if isinstance(sp, dict) else ():
+        if isinstance(sp.get(axis), dict):
+            _need_lists("since_previous.%s" % axis, sp[axis], ("must_include",))
+
+
 def check(essence, article=None, ledger=None, base=None):
+    try:
+        check_shape(essence)
+    except ValueError as e:  # 記事の変換器は check() を直に呼ぶ。例外にすると、どの欄が悪いかが伝わらない
+        return [str(e)]
     errors = []
     if essence.get("schema") != SCHEMA:
         errors.append("schema が %s でない" % SCHEMA)
@@ -290,8 +314,15 @@ def review_sheet(essence):
     return "\n".join(map(_line, lines)) + "\n"
 
 
+class _Unreadable(Exception):
+    pass
+
+
 def _load(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError) as e:
+        raise _Unreadable("%s（%s）" % (path, e.__class__.__name__))
 
 
 def main(argv=None):
@@ -309,12 +340,17 @@ def main(argv=None):
         if a.review_sheet:
             sys.stdout.write(review_sheet(essence))
             return 0
+        check_shape(essence)
         article = _load(a.article) if a.article else None
         errors = check(essence, article, _load(a.ledger) if a.ledger else None, Path(a.essence).resolve().parent)
         for w in near_duplicates(article) if article else []:
             print(_line("WARN %s" % w))
+    except _Unreadable as e:
+        print(_line("読めない: %s" % e), file=sys.stderr)
+        return 2
     except (OSError, ValueError, AttributeError, TypeError, RecursionError) as e:
-        print("読めない: %s" % e.__class__.__name__, file=sys.stderr)
+        names = "・".join(x for x in (a.essence, a.article, a.ledger) if x)
+        print(_line("形が違う（templates/essence.json の雛形と見比べる）: %s: %s: %s" % (names, e.__class__.__name__, e)), file=sys.stderr)
         return 2
     for e in errors:
         print(_line("ERROR %s" % e))

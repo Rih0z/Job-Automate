@@ -65,8 +65,19 @@ def _squash(t):
     return re.sub(r"\s+", "", t)
 
 
+def _need_lists(where, d, keys):
+    """リストの欄が文字列だと 1 字ずつ照合され、空の語や文字列でない値はどの文にも当たるので、足りない文を合格にする。"""
+    for k in keys:
+        v = d.get(k)
+        if v is not None and not (isinstance(v, list) and all(_s(x).strip() for x in v)):
+            raise ValueError("%s の %s は、空でない文字列のリストで書く" % (where, k))
+
+
 def check_plan(plan, brief=None):
     out = []  # (level, id, msg)
+    _need_lists("計画", plan, ("reader_knows", "role_order"))
+    for c in plan["chain"] if isinstance(plan.get("chain"), list) else ():
+        _need_lists(c.get("id", "?"), c, ("must_include", "defines", "uses", "covers"))
 
     def err(i, m):
         out.append(("ERROR", i, m))
