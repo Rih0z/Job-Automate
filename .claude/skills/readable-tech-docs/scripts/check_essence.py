@@ -342,6 +342,12 @@ def main(argv=None):
             return 0
         check_shape(essence)
         article = _load(a.article) if a.article else None
+        body = article.get("body") if isinstance(article, dict) else None
+        if a.article and not (isinstance(body, list) and all(isinstance(b, dict) for b in body)):
+            hint = ("blocks の形の記事は、article-html-from-json の変換器が同じ検査を当てる（台帳の essence_required を true にする）"
+                    if isinstance(article, dict) and "blocks" in article else "--article に渡した file と、body の形を確かめる")
+            print(_line("body が、object の配列でない: %s。%s" % (a.article, hint)), file=sys.stderr)
+            return 2
         errors = check(essence, article, _load(a.ledger) if a.ledger else None, Path(a.essence).resolve().parent)
         for w in near_duplicates(article) if article else []:
             print(_line("WARN %s" % w))

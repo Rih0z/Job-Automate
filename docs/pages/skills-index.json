@@ -141,7 +141,7 @@
             ],
             [
               "<a href=\"../.claude/skills/select-slop-viewpoints/SKILL.md\"><code>select-slop-viewpoints</code></a>",
-              "日本語の資料を書く前と確定前のレビューで、AI 臭い文章を点検する <code>stop-ai-slop-jp</code> の観点のうち、資料の種類（ブログ・報告資料・技術文書など）に合うものを選んで <code>JSON</code> で返す。採点と書き直しはしない。"
+              "日本語の資料を書く前と確定前のレビューで、AI 臭い文章を点検する <code>stop-ai-slop-jp</code> の観点のうち、資料の種類（ブログ・報告資料・技術文書など）に合うものを選び、根拠になる日本語の書き方の項目と一緒に <code>JSON</code> で返す。採点と書き直しはしない。"
             ],
             [
               "<a href=\"../.claude/skills/stop-ai-slop-jp/SKILL.md\"><code>stop-ai-slop-jp</code></a>",
@@ -283,7 +283,7 @@
             ],
             [
               "<a href=\"../.claude/skills/slide-japanese-review/SKILL.md\"><code>slide-japanese-review</code></a>",
-              "完成した pptx の文面の日本語を、体言止め・箇条書きを減点しない基準で別エージェントが点検する。散文は <code>stop-ai-slop-jp</code>。"
+              "完成した pptx の文面の日本語を、体言止め・箇条書きを減点しない基準で別エージェントが点検する。指摘には、出典のある書き方の項目があればその番号を添える。散文は <code>stop-ai-slop-jp</code>。"
             ],
             [
               "<a href=\"../.claude/skills/article-html-from-json/SKILL.md\"><code>article-html-from-json</code></a>",

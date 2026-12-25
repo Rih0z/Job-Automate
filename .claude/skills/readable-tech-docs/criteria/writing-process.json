@@ -4,7 +4,7 @@
   "source": {
     "title": "文化審議会「公用文作成の考え方」(令和 4 年 1 月 7 日建議)。主に Ⅲ「伝わる公用文のために」",
     "url": "https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf",
-    "note": "各項目の原文の引用は practices の catalog にある。この file は工程の順と、どの項目をどこで使うかだけを持つ (本文を写さない)。公用文向けの建議を記事に当てるのは、この repo の運用の判断。"
+    "note": "各項目の原文の引用は practices の catalog にある (DOC-66 だけは architecture-diagram-docs の criteria/doc-practices.json)。この file は工程の順と、どの項目をどこで使うかだけを持つ (本文を写さない)。公用文向けの建議を記事に当てるのは、この repo の運用の判断。"
   },
   "catalog": "../../stop-ai-slop-jp/criteria/japanese-writing.json",
   "stages": [
@@ -99,6 +99,7 @@
       "practices": [
         "japanese-writing.one-style-per-document",
         "japanese-writing.brackets-usage",
+        "DOC-66",
         "japanese-writing.replace-classical-forms"
       ],
       "output": "本文",

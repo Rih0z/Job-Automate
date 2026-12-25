@@ -6,7 +6,7 @@ allowed-tools: Read Grep Glob Agent
 argument-hint: "[candidates-dir] (省略時は ./oss-contributions/open/)"
 metadata:
   provenance: author-preference
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 
 # OSS貢献候補の審査（エージェント分離実行）
@@ -107,7 +107,7 @@ Agent ツールの設定:
 
 - `/review-oss-contribution`（引数なし）→ `./oss-contributions/open/` の `.md` を列挙 → 候補ごとに readonly-reviewer を起動 → 各候補の 4 基準と判定をそのまま表示。
 - `/review-oss-contribution drafts/oss` → そのディレクトリを対象にする。`_template.md` のように `_` で始まるファイルは対象外。
-- 独自性が❌（既存の同等機能が見つかった）候補 → 他の 3 基準が ✅ でも REJECT。
+- 独自性が❌（再配布が認められないソースを読んで得た設計だった）候補 → 他の 3 基準が ✅ でも REJECT。
 - 指定ディレクトリに `.md` が 1 件も無い → エージェントを起動せず「候補が無い」と報告して止まる（失敗系。空の審査結果は作らない）。
 - 先行技術に △（似た提案はあるが方向性が違う）があり、他は ✅ の候補 → HOLD。懸念点を解消してから再提出する。
 
@@ -119,6 +119,7 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.4.2: 使用例の独自性❌の理由が、先行技術の基準の話（既存の同等機能）になっていたのを、独自性の基準の例に直した（CR-156）。基準と判定は変えていない。
 - 1.4.1: `criteria/oss-contribution.json` の観点ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない。
 - 1.4: 独自性が △ の時の総合判定が決まっていなかった所を決めた。❌ が無ければ HOLD、残りに ❌ があれば REJECT（CR-197）。ほかの組み合わせの判定は変えていない。
 - 1.3: 手動専用に合わせて description と使用例を `/review-oss-contribution` 起動前提に改め、テンプレートに完全パスの埋め込み欄を作り、パスを skill ディレクトリ基準にし、yaml が無い環境の判定語彙を `references/rubric.md` に揃え、評価シナリオを追加。

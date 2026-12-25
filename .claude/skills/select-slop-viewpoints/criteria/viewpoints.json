@@ -1,6 +1,6 @@
 {
   "schema": "slop-viewpoints/v1",
-  "updated": "2026-11-26",
+  "updated": "2026-12-25",
   "description": "stop-ai-slop-jp の観点（コアルール 14 項目・採点 5 軸・blocker）の目録。規則の本文は stop-ai-slop-jp/SKILL.md が正本で、ここへは見出し語と 1〜2 文の要約だけを持つ。軸の質問文と anchor は stop-ai-slop-jp/criteria/scoring.json（と criteria/axes.json）が正本で、書き写さない。資料の種類ごとにどの観点を使うかは doc-types.json が決める。",
   "limits": {
     "treatments": [

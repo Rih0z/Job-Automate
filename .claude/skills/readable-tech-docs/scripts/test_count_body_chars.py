@@ -92,6 +92,11 @@ class CountTests(Case):
         self.body(out, 1)
         self.separate(out, table=6, code=18, figure=6, glossary=3, refs=2)
 
+    def test_t03b_tags_in_captions_are_removed(self):
+        out = self.ok([p("文"), table(caption="<b>太</b>い表"), {"type": "image", "src": "x.png", "caption": '<a href="u">説</a>&amp;明'}])
+        self.body(out, 1)
+        self.separate(out, table=3, figure=3)  # 太い表・説&明
+
     def test_t04_raw_html_is_separate(self):
         out = self.ok([p("文"), {"type": "raw_html", "html": "<table><tr><td>表</td></tr></table><svg><text>絵</text></svg>"}])
         self.body(out, 1)
@@ -233,6 +238,12 @@ class ExcludeTests(Case):
         self.body(out, 1)
         self.assertEqual(out[2:], ["数えていない物: 「甲」の節"])
 
+    def test_t18c_excluding_the_reference_section_takes_it_out_of_the_separate_count(self):
+        out = self.ok([h("本"), p("文"), h("参考文献"), p("出典"), h("用語解説"), p("語")], "--exclude", "参考文献")
+        self.body(out, 2)
+        self.separate(out, glossary=5)  # 見出し 4 + 語 1
+        self.assertEqual(out[2:], ["数えていない物: 「参考文献」の節"])
+
     def test_t18b_exclude_takes_every_match(self):
         out = self.ok([h("甲"), p("乙"), h("本"), p("丁", bid="甲"), h("甲"), p("丙"), h("文")], "--exclude", "甲")
         self.body(out, 2)
@@ -266,6 +277,17 @@ class StopTests(Case):
                 self.stops(self.write({"blocks": [good, bad]}), says="blocks[1]")
         with self.subTest("in body"):
             self.stops(self.write({"body": [good, "x"]}), says="body[1]")
+
+    def test_t21b_an_explicit_null_is_no_text_in_the_content_but_a_wrong_shape_elsewhere(self):
+        self.body(self.ok([p("文"), p(None), {"type": "list", "items": None}, {"type": "quote", "paragraphs": [None], "cite": None}]), 1)
+        good = p("文")
+        for name, data, says in (("bid", {"blocks": [good, p("文", bid=None)]}, "blocks[1]"),
+                                 ("level", {"blocks": [good, h("文", None)]}, "blocks[1]"),
+                                 ("meta", {"meta": None, "blocks": [good]}, "meta"),
+                                 ("summary_bids", {"meta": {"summary_bids": None}, "blocks": [good]}, "summary_bids"),
+                                 ("blocks", {"blocks": None}, "blocks か body")):
+            with self.subTest(name):
+                self.stops(self.write(data), says=says)
 
     def test_t22_an_empty_body_stops(self):
         for blocks in ([], [h("要約"), p("文")], [{"type": "raw_html", "html": "<p>文</p>"}]):

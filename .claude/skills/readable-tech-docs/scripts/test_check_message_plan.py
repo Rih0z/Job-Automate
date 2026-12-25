@@ -170,6 +170,11 @@ class WritingProcessTests(unittest.TestCase):
             self.skipTest("stop-ai-slop-jp が無い repo")
         have = {x["id"] for x in json.loads(cat.read_text(encoding="utf-8"))["practices"]}
         used = [i for s in proc["stages"] for i in s["practices"]]
+        docs = base.parents[1] / "architecture-diagram-docs/criteria/doc-practices.json"
+        if docs.is_file():
+            have |= {x["id"] for x in json.loads(docs.read_text(encoding="utf-8"))["viewpoints"]}
+        else:
+            used = [i for i in used if not i.startswith("DOC-")]
         self.assertEqual([i for i in used if i not in have], [])
         self.assertEqual([s["id"] for s in proc["stages"]], ["W%d" % n for n in range(1, len(proc["stages"]) + 1)])
 

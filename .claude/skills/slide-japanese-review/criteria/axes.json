@@ -16,6 +16,11 @@
     {
       "id": "subject-predicate",
       "title": "主語と述語の対応",
+      "practices": [
+        "japanese-writing.subject-predicate",
+        "japanese-writing.limit-passive"
+      ],
+      "operational_reason": "項目が支えるのは、主語と述語の対応と、動作の主が分かること。体言止めを許した上で対象と状態の両方を求める線と、10 点以下にする線は、スライドだけの運用判断。",
       "look_for": "体言止めや短い句でも、「何がどうなる」「誰が何をする」が読み取れるか。動作主が分かるか（例: 「確認済みの構成を承認してから渡す」の渡す主体が不明）。助詞の抜けで意味が割れていないか。 辞書形の短い句（「結論と主張を決める」など）は、体言止めに準じるものとして扱い、常体の混在とは数えない。",
       "good": "見出しは述語を持つ主張の文。箇条書きの項目は、体言止めでも対象と状態が分かる。",
       "bad": "名詞の羅列で関係が分からない。主語のない受け身が続き、誰の作業か分からない。",
@@ -24,6 +29,14 @@
     {
       "id": "terms-and-references",
       "title": "用語・略語・参照先の説明",
+      "practices": [
+        "japanese-writing.abbreviations-define-first",
+        "japanese-writing.plain-words",
+        "japanese-writing.jargon-by-nature",
+        "japanese-writing.loanword-handling",
+        "japanese-writing.choose-words-for-reader"
+      ],
+      "operational_reason": "項目が支えるのは、語の説明と、聴衆に合う語を選ぶこと。番号だけの参照の扱いと、用語の一覧への案内で足りるとすることは運用判断。",
       "look_for": "初めて読む人が、そのスライドだけで言葉の意味と参照先を取れるか。番号だけの参照（「1 → 2 → 3」）の定義が同じスライドか直前にあるか。skill 名・内部の識別子が説明なしで見出しになっていないか。 記事や資料の主題そのものである skill 名・製品名は、初出の 1 か所に短い説明があれば、見出しに使ってよい。別のスライドで定義した番号を「4 枚目の番号」のように場所を明示して参照するのは許容する。 聴衆の前提知識から見て専門的な語（分野の専門用語・組織内の呼び名・略語）は、初出のページで一言説明するか、用語の一覧へ案内しているか。用語の一覧がある資料では、初出より後のページにしか説明が無い語を挙げる。",
       "good": "略語や名称は初出で短く説明し、番号には名前を添える。",
       "bad": "別のスライドを見ないと分からない番号参照。説明のない識別子。"
@@ -31,6 +44,10 @@
     {
       "id": "concise-no-repeat",
       "title": "簡潔さと重複",
+      "practices": [
+        "japanese-writing.avoid-redundancy"
+      ],
+      "operational_reason": "項目が支えるのは、重ね言葉と不要な繰り返しを避けること。スライドをまたぐ言い直しまで数えるのは運用判断。",
       "look_for": "同じ内容が複数のスライド、または同じスライドの複数箇所に出ていないか。前置きや言い換えだけの文がないか。 同じ話題が離れた章に分かれて出る構成の問題は slide-clarity-review の one-topic-one-place が見る。この軸は、同じ文・同じ内容の言い直しを数える。",
       "good": "1 つの内容は 1 か所で言う。",
       "bad": "同じ結論や注意書きが 3 か所に出る。"
@@ -38,6 +55,15 @@
     {
       "id": "style-consistency",
       "title": "文体と表記の一貫性",
+      "practices": [
+        "japanese-writing.one-style-per-document",
+        "japanese-writing.fullwidth-symbols",
+        "japanese-writing.fullwidth-japanese-halfwidth-alnum",
+        "japanese-writing.unit-notation-consistent",
+        "japanese-writing.arabic-numerals-horizontal",
+        "japanese-writing.punctuation-unify"
+      ],
+      "operational_reason": "項目は、箇条書きを文体の統一の例外にする。同じ役割の項目と同じ並びの中でそろえさせるのは運用判断。",
       "look_for": "同じ役割の項目（同じ並びのカードの見出し、同じ並びの箇条書き）で文体がそろっているか。同じ並びの中で、敬体（です・ます）と常体（だ・である）が混ざっていないか。全角・半角の括弧、数字と単位の書き方、ダッシュの使い方がそろっているか。リード文は敬体で、カードの見出しや箇条書きは体言止め、という組み合わせは普通の書き方で、減点しない。",
       "good": "同じ役割の項目は同じ文体。",
       "bad": "同じ並びの中で、敬体の文と常体の文が混ざる。括弧の全角・半角が混在する。"
@@ -45,6 +71,11 @@
     {
       "id": "natural-wording",
       "title": "言い回しの自然さ",
+      "practices": [
+        "japanese-writing.avoid-stock-phrases",
+        "DOC-51"
+      ],
+      "operational_reason": "avoid-stock-phrases が支えるのは型どおりの表現を避けること、DOC-51 が支えるのは大げさな修飾を避けることだけ。直訳調、理由の無い二項対比、文字の折り返しは運用判断。",
       "look_for": "直訳調、大げさな修飾、理由のない定型の二項対比（「A ではなく B」）、AI が好む常套句、作業メモや指示文の言い回しが出ていないか。語彙と構造の判断には、`stop-ai-slop-jp` の語彙・構造の一覧を、スライドの書き方（体言止め・箇条書きを許容）に合わせて参照する。",
       "good": "読み手に向けた、普通の業務の言葉。",
       "bad": "「〜を実現します」「〜を可能にします」の連続。依頼文がそのまま見出しになる。"
@@ -54,18 +85,35 @@
     {
       "id": "B1",
       "title": "意味が取れない文",
+      "practices": [
+        "japanese-writing.subject-predicate"
+      ],
+      "operational_reason": "項目が支えるのは、主語と述語の関係が分かること。言い直せるかで決めることと、1 件で不合格にすることは運用判断。",
       "rule": "主語・述語・参照先が欠け、読み手が言い直せない。",
       "how_to_decide": "その文を自分の言葉で言い直せるかを試し、言い直せなければ該当とする。reason には、言い直そうとして取れなかった内容を書く"
     },
     {
       "id": "B2",
       "title": "作業メモ・内部語彙の露出",
+      "practices": [
+        "japanese-writing.plain-words",
+        "DOC-47"
+      ],
+      "operational_reason": "項目が支えるのは、内部の用語と識別子の所だけ。作成時の指示文の露出を数えることと、1 件で不合格にすることは運用判断。",
       "rule": "作成時の指示文、内部の作業用語、識別子がそのままスライドに出ている。",
       "how_to_decide": "機械検査はスライドのタイトルを見ないので、タイトルは自分で読む。本文は機械検査の b2-candidate を出発点にし、読み手にとって意味のある用語（記事の主題としての skill 名など）は該当としない"
     },
     {
       "id": "B3",
       "title": "意味の食い違い",
+      "practices": [
+        "japanese-writing.no-ambiguous-attachment",
+        "japanese-writing.comma-purpose",
+        "japanese-writing.keep-related-words-close",
+        "japanese-writing.avoid-double-negative",
+        "japanese-writing.avoid-homophone-confusion"
+      ],
+      "operational_reason": "項目が支えるのは、1 つの文が 2 通りに読める所だけ。2 つの文の矛盾と、見出しと本文の食い違いの分け方は運用判断。",
       "rule": "同じスライド内で、2 つの文の意味が矛盾する、または 1 つの文が 2 通りに読める。",
       "how_to_decide": "2 通りの読み方を両方 reason に書く。見出しと本文は、両方が同時に正しいとは読めない時に B3 とする。両方とも正しいと読めて、見出しが本文の内容を言い表していないだけなら、B3 にせず軸 1（subject-predicate）の指摘にする"
     }
@@ -84,5 +132,95 @@
     "wrap_defects": "描画で 1〜2 文字だけが次の行に落ちる箇所と、語の途中で改行される箇所は、1 箇所を 1 件として軸 5 に数える（上限は軸 5 の中で 6 件分まで）。描画ソフトの差がありうるため、実機で確認できるまで、ブロッカーにはしない",
     "skip_slides": "表紙、目次、終了スライドと、タイトルも本文の文面も無いスライドは採点の対象外にする。ほかのスライドは、タイトルが空でも本文の文面を採点する。目次は、項目名が本文の見出しと食い違っていないかだけを見る",
     "second_scoring": "75〜84 点のときの 2 回目の採点は、別のエージェントに独立に行わせ、判定が分かれたら不合格の方、同じ判定なら点の低い方を採る"
+  },
+  "japanese_items": {
+    "catalog": "../../stop-ai-slop-jp/criteria/japanese-writing.json",
+    "other_catalog": "DOC-47 と DOC-51 は ../../architecture-diagram-docs/criteria/doc-practices.json にある。",
+    "how_to_use": "観点の practices は、その観点の指摘の根拠になる項目。指摘に当たる項目があれば、fixes の practice に ID を書く。項目に外れているだけで、軸の問いにもブロッカーにも当たらない所は減点しない。項目と、軸の文か not_penalized が食い違う時は、軸の文と not_penalized に従う。どの観点にも not_used にも無い項目は、後からカタログに増えた物で、使うかをまだ決めていない。",
+    "not_used": [
+      {
+        "reason": "日本語が母語でない読み手に向けた、やさしい日本語の項目。この点検は読み手をその区別で分けない。",
+        "ids": [
+          "japanese-writing.information-triage",
+          "japanese-writing.one-message-per-sentence",
+          "japanese-writing.bullets-for-three-or-more",
+          "japanese-writing.loanword-only-if-no-alternative",
+          "japanese-writing.simple-words",
+          "japanese-writing.no-abbreviations",
+          "japanese-writing.no-vague-expressions",
+          "japanese-writing.prefer-native-words",
+          "japanese-writing.plain-no-double-negative",
+          "japanese-writing.plain-limit-passive-causative",
+          "japanese-writing.no-romaji",
+          "japanese-writing.furigana-and-kanji-amount"
+        ]
+      },
+      {
+        "reason": "文の長さ、語順、文のつなぎ方の項目。スライドは体言止め、短い句、箇条書きを前提にし、同じ結びが続いても減点しない。長くて意味が取れない文は B1 と軸 1 で見る。",
+        "ids": [
+          "japanese-writing.sentence-length",
+          "japanese-writing.one-point-per-sentence",
+          "japanese-writing.avoid-chained-clauses",
+          "japanese-writing.do-not-chain-sentences",
+          "japanese-writing.list-three-or-more-as-bullets",
+          "japanese-writing.long-modifier-first",
+          "japanese-writing.basic-word-order",
+          "japanese-writing.no-repeated-particle",
+          "japanese-writing.vary-repeated-endings"
+        ]
+      },
+      {
+        "reason": "構成、分量、標題、見出し、図表の項目。slide-composition-planner と slide-clarity-review が受け持つ。",
+        "ids": [
+          "japanese-writing.conclusion-first",
+          "japanese-writing.narrow-the-message",
+          "japanese-writing.explain-step-by-step",
+          "japanese-writing.reader-viewpoint-structure",
+          "japanese-writing.structure-by-document-nature",
+          "japanese-writing.set-length-limit",
+          "japanese-writing.title-states-subject-and-nature",
+          "japanese-writing.headings-carry-the-argument",
+          "japanese-writing.figures-need-titles"
+        ]
+      },
+      {
+        "reason": "敬語と、文体や述部の選び方の項目。軸 4 は、同じ並びの中でそろっているかを見て、どの文体を選ぶかは見ない。",
+        "ids": [
+          "japanese-writing.choose-style-by-purpose",
+          "japanese-writing.keigo-register-for-explanations",
+          "japanese-writing.keigo-moderate",
+          "japanese-writing.keigo-no-double",
+          "japanese-writing.keigo-mutual-respect",
+          "japanese-writing.replace-classical-forms",
+          "japanese-writing.beki-usage",
+          "japanese-writing.verb-choice-kango-or-kun"
+        ]
+      },
+      {
+        "reason": "表記の細則の項目。軸 4 が見る表記は、括弧の全角と半角、数字と単位、ダッシュだけにしている。",
+        "ids": [
+          "japanese-writing.script-mixed-kanji-kana",
+          "japanese-writing.jouyou-kanji",
+          "japanese-writing.okurigana-honsoku",
+          "japanese-writing.katakana-long-vowel",
+          "japanese-writing.katakana-compound",
+          "japanese-writing.no-space-between-width",
+          "japanese-writing.ka-sho-ka-getsu",
+          "japanese-writing.nakaguro-usage",
+          "japanese-writing.brackets-usage",
+          "japanese-writing.indent-and-repeat-mark"
+        ]
+      },
+      {
+        "reason": "語の選び方の項目のうち、どの軸の問いにも入っていない物。足すなら、軸の文と点数の目安を先に決める。",
+        "ids": [
+          "japanese-writing.vague-degree-and-time",
+          "japanese-writing.careful-with-nado",
+          "japanese-writing.kara-yori",
+          "japanese-writing.no-discriminatory-expression",
+          "japanese-writing.replace-hard-kango"
+        ]
+      }
+    ]
   }
 }

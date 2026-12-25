@@ -82,9 +82,6 @@ def check_plan(plan, brief=None):
     def err(i, m):
         out.append(("ERROR", i, m))
 
-    def warn(i, m):
-        out.append(("WARN", i, m))
-
     if plan.get("schema") != "message-plan/v1":
         err("all", "schema が message-plan/v1 でない")
     p = plan.get("purpose") or {}

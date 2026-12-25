@@ -13,8 +13,9 @@ allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.1.3"
+  version: "1.2.0"
   history: |
+    1.2.0 (2026-12-26) 選んだ JSON に、使う軸と blocker に当たる日本語の基準の項目（ID・文・確かめ方）を入れた。やさしい日本語の項目は `--plain` の時だけ渡す。前提の節を足し、採点者が読んでよい file の書き方を JSON の指示とそろえた。
     1.1.3 (2026-12-25) conveyance の例の英語名を丸括弧から鉤括弧に替えた（scoring.json の写し）。instruction_echo の差分・規則 15〜24 の扱い・blocker の検査の範囲・採点者が読んでよい file の説明を、実際に合わせた。
     1.1.2 (2026-12-10) 同じ文末の連続（規則 23）を全種類の notes に入れた。
     1.1.1 (2026-12-09) scoring.json に増えた blocker（parenthetical_note・spoken_language・repeated_caveat）を目録と全種類に足した。
@@ -33,26 +34,34 @@ metadata:
 - 日本語の資料を書く前と、確定前のレビューで、「この資料にどの観点を当てるか」を決めたい時。
 - レビューを別エージェントに依頼する時（採点者に、種類に合った観点の JSON だけを渡したい時）。
 
+## 前提
+
+- Python 3（標準ライブラリだけ）。
+- `stop-ai-slop-jp` の skill が、この skill の隣のフォルダにあること。script が `SKILL.md`・`criteria/scoring.json`・`criteria/japanese-writing.json`（日本語の基準のカタログ）を読む。別の場所にある時は `--stop-slop-dir <フォルダ>` で渡す。
+- `stop-ai-slop-jp` が無ければ観点を選べない。終了コード 2 で止まるので、入れるか場所を渡すように依頼者へ伝え、観点を推測で作らない。
+
 ## 手順
 
 1. **資料の種類を決める。** 依頼者の宣言を優先する。決められなければ依頼者に聞く（推測で決めない）。種類の一覧は `python scripts/select_viewpoints.py --list`（この skill のフォルダ基準。リポジトリ直下からは `.claude/skills/select-slop-viewpoints/scripts/select_viewpoints.py`）。
-2. **観点を選ぶ。** `python scripts/select_viewpoints.py --doc-type <id> --output <path>`。出力 JSON は次を持つ。
+2. **観点を選ぶ。** `python scripts/select_viewpoints.py --doc-type <id> --output <path>`。日本語が母語でない人を読み手に含む文書か、できるだけ平易に読ませたい文書の時だけ `--plain` を付ける。依頼文か文書の中身から決め、分からない時は付けず、付けなかったことを合否と一緒に報告する。出力 JSON は次を持つ。
    - `rules`: 14 規則それぞれの扱い（`apply` 適用 / `skip` 指摘しない / `modify` 条件付きで変えて適用 / `conditional` 条件の範囲だけ適用）、条件（`condition`）、`skip` の受け持ち先（`covered_by`）。
    - `axes`: 使う 5 軸の質問文・1/5/10 点の anchor・配点。種類ごとの調整（`override`）があれば、根拠・緩めない点・減点が残る反例を含む。
    - `blockers`: 点に関わらず最優先で是正する項目。
+   - `japanese_items`: 使う軸と blocker に当たる、日本語の基準の項目（ID・題・文・確かめ方）。`stop-ai-slop-jp` の対応表から引くので、この skill には写しを持たない。種類による差は、使う軸の差から出る（`event-report` は stance を使わないので、その項目も入らない）。`other_ids` は別のカタログの項目（例: `DOC-66`）の番号だけを持つ。`plain` は、`--plain` を付けた時は、やさしい日本語の項目と、対になる一般の項目と、指摘の置き場を持ち、付けない時は `applied: false` と当てる場面だけを持つ。対応表の無い版の `stop-ai-slop-jp` では `null`。
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
-3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と手順 2 の JSON だけを渡す。JSON の文がパスを挙げる `stop-ai-slop-jp` の file（`references/tech-writing.md`・`criteria/calque-terms.json` など）は採点者が読んでよいので、そのフォルダのパスも書く。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
+3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と、手順 2 の JSON と、`stop-ai-slop-jp` のフォルダのパスの 3 つだけを渡す。採点者は、JSON の文がパスを挙げる file（`references/tech-writing.md`・`criteria/calque-terms.json` など）をそのフォルダから読んでよい。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
 4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
 
 ## 使用例
 
-- 利用者「イベント参加報告の資料を確定前にレビューしたい。観点を選んで」→ 種類を `event-report` と確認し、`select_viewpoints.py --doc-type event-report --output <path>` を実行して JSON を保存し、別エージェントの採点者に資料と JSON だけを渡す。→ 採点者は attribution 軸を含む 5 軸で採点し、R10 は指摘しない。
+- 利用者「イベント参加報告の資料を確定前にレビューしたい。観点を選んで」→ 種類を `event-report` と確認し、`select_viewpoints.py --doc-type event-report --output <path>` を実行して JSON を保存し、別エージェントの採点者に資料と JSON と `stop-ai-slop-jp` のフォルダのパスを渡す。→ 採点者は attribution 軸を含む 5 軸で採点し、R10 は指摘しない。
 - 利用者「この記事、AI 臭くないか見て」（種類の宣言なし）→ 推測で種類を決めず、「ブログ・体験記、イベント参加報告資料、調査・分析レポート、技術文書のどれか」を聞く。→ 回答の種類で上の手順を行う。
 
 ## 終了コードと失敗時の対処
 
-- 終了コード 0: 成功。1: `--validate` の検査の不合格。2: 使い方の誤り・未知の種類・入力が読めない・選択時に基準の検査が不合格。
+- 終了コード 0: 成功。1: `--validate` の検査の不合格。2: 使い方の誤り・未知の種類・入力が読めない・選択時に基準の検査が不合格・`plain_profile` の無い版での `--plain`・`--plain` を `--list` か `--validate` と一緒に付けた。
+- 入力が読めない（2）: 標準エラーに出た file を確かめる。`stop-ai-slop-jp` の file なら「前提」の節のとおり場所を渡す。
 - `--output` の書き込みの失敗（無いフォルダなど）: Python のエラーの表示と終了コード 1 で終わり、file はできない。`--validate` を付けていない時の 1 はこれなので、出力先のフォルダを作ってやり直す。
 - 未知の種類（2）: 標準エラーに使える種類が出るので `--list` で確かめ、依頼者に選び直してもらう。種類を勝手に近いものへ置き換えない。
 - 基準の検査が落ちた（選択時の 2、または `--validate` の 1）: 出力された違反を読み、`criteria/*.json` を根拠付きで直して `--validate` を再実行する。検査を通すために規則の扱いや根拠を緩めない。直せなければ選択結果を出さず、違反の内容を依頼者に報告する。
@@ -66,7 +75,7 @@ metadata:
 | `analysis-report` | 調査・分析レポート | 確度を示すヘッジと、確度を添えた代替仮説の併記を slop として指摘しない |
 | `tech-doc` | 技術文書 | 口語の評価語・毒・語尾のムラは `skip`。整形は `stop-ai-slop-jp/references/tech-writing.md` に従う |
 
-この JSON が扱いを決めるのは規則 1〜14。規則 20〜22 は `blockers`、規則 23 は `notes` に入る。規則 15〜19（読点・文の長さ・語順・結論の先出し・表記の統一）と 24（直した後の見直し）は採点者に渡さず、書く時と直した後に `stop-ai-slop-jp` の側で使う。
+この JSON が扱いを決めるのは規則 1〜14。規則 20〜22 は `blockers`、規則 23 は `notes` に入る。規則 15〜19（読点・文の長さ・語順・結論の先出し・表記の統一）と 24（直した後の見直し）は、規則としては採点者に渡さず、書く時と直した後に `stop-ai-slop-jp` の側で使う。ただし 15〜18 に近い内容は、使う軸と blocker に当たる項目（文の長さ・語順・読点の目的など）として `japanese_items` に入る。当たる軸か blocker が無い指摘は軽微な指摘にし、点と合否を変えない。
 
 扱いは**提案値**。使って食い違えば、根拠を付けて `criteria/doc-types.json` を直す（下記）。
 
@@ -99,4 +108,4 @@ metadata:
 
 ## 試験
 
-`python scripts/tests/run_tests.py`（標準ライブラリのみ）。目録の見出し語が `stop-ai-slop-jp/SKILL.md` に含まれること、全ての種類の検査と出力（14 規則・5 軸・配点の合計・合格点・blocker）、根拠の無い調整や受け持ち先の無い `skip` を検査が落とすこと、公開版に固有名詞が無いことを確かめる。
+`python scripts/tests/run_tests.py`（標準ライブラリのみ）。目録の見出し語が `stop-ai-slop-jp/SKILL.md` に含まれること、全ての種類の検査と出力（14 規則・5 軸・配点の合計・合格点・blocker）、根拠の無い調整や受け持ち先の無い `skip` を検査が落とすこと、公開版に固有名詞が無いこと、使う軸と blocker に当たる日本語の基準の項目が出ることを確かめる。

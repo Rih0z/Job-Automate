@@ -1,12 +1,13 @@
 {
   "schema": "slop-axes/v1",
-  "updated": "2026-10-07",
+  "updated": "2026-12-26",
   "description": "stop-ai-slop-jp/criteria/scoring.json に無い軸の定義。scoring.json は第三者 OSS の vendoring で編集しないため、ここに持つ。",
   "axes": [
     {
       "id": "attribution",
       "name": "帰属と限定",
       "replaces": "stance",
+      "operational_reason": "登録簿に当たる項目が無い運用の決まり。近い blog-article.clear-sourcing-and-author は、記事が自分の出典を示すことを言い、報告の限定の強さを原文と照らすことは扱わない。",
       "question": "誰が何を言った・言わなかったかを、原文の限定の強さのまま、原文と照らして反証できる形で書いているか?",
       "anchors": {
         "1": "出所を原文で追えない評価語、書き手の提案・推測が地の文に混ざる。原文の「検討する」「未定」を「提供する」「決まった」に強める(または逆に弱める)箇所がある",

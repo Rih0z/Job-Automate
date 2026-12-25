@@ -8,6 +8,7 @@
   3. select_viewpoints.py の出力: 14 規則・5 軸・軸の点の合計=max_total・合格点が scoring.json と同値・blocker が残る
   4. 緩めない保証: 検査が、根拠の無い調整・受け持ち先の無い skip・skip してはいけない規則・skip の過多を落とす
   5. 未知の種類は exit 2、--list、--local の合流と id 衝突、--output
+  8. 日本語の基準の項目: 使う軸と blocker の分だけ、文と確かめ方つきで出る。やさしい日本語は --plain の時だけ
   6. 公開リポジトリ用の版（doc-types.local.json が無い版）に固有名詞が無い
 """
 import contextlib
@@ -255,6 +256,107 @@ def main():
     skill_text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     check("SKILL.md: 存在しない verdict_rule を stop-ai-slop-jp のものとして参照しない",
           "stop-ai-slop-jp` の `verdict_rule`" not in skill_text and "stop-ai-slop-jp の verdict_rule" not in skill_text)
+
+    # 8 日本語の基準の項目（japanese_items）。期待の ID は scoring.json の対応表と観点の行から手で写した
+    def items_of(argv):
+        code, out, err = run(argv)
+        return code, (json.loads(out).get("japanese_items") if code == 0 else None), out + err
+
+    def ids(rows):
+        return [r["id"].split(".", 1)[1] for r in rows or []]
+
+    for t in BASE_TYPES:
+        code, ji, text = items_of(["--doc-type", t])
+        ji = ji or {}
+        axes_want = ["agency", "concreteness", "reduction", "rhythm"] + ([] if t == "event-report" else ["stance"])
+        check("japanese_items %s: 使う軸のうち対応のある物だけが入る" % t, sorted(ji.get("by_axis", {})) == axes_want, ji.get("by_axis", text))
+        rows = [r for part in ("by_axis", "by_blocker") for v in ji.get(part, {}).values() for r in v]
+        check("japanese_items %s: 項目が ID・題・文・確かめ方を持つ" % t,
+              rows and all(sorted(r) == ["check", "id", "statement", "title"] and all(r.values()) for r in rows), rows[:1])
+        check("japanese_items %s: --plain が無ければ、やさしい日本語の項目を渡さず、当てる時を書く" % t,
+              ji.get("plain", {}).get("applied") is False and "母語でない" in ji["plain"].get("applies_when", "")
+              and ji["plain"].get("when_not_applied") and "items" not in ji["plain"], ji.get("plain"))
+    code, ji, text = items_of(["--doc-type", "blog", "--plain"])
+    ji = ji or {}
+    check("japanese_items: カタログの場所", ji.get("catalog") == "stop-ai-slop-jp/criteria/japanese-writing.json", ji.get("catalog"))
+    check("japanese_items: 軸 agency の項目", ids(ji.get("by_axis", {}).get("agency")) == ["subject-predicate", "limit-passive"], text)
+    check("japanese_items: blocker の対応表の項目（single_meaning）", ids(ji.get("by_blocker", {}).get("single_meaning")) == [
+        "no-ambiguous-attachment", "keep-related-words-close", "comma-purpose", "subject-predicate", "avoid-double-negative",
+        "avoid-homophone-confusion"], ji.get("by_blocker"))
+    check("japanese_items: 観点の行にある項目（repeated_caveat）", ids(ji.get("by_blocker", {}).get("repeated_caveat")) == ["avoid-redundancy"])
+    check("japanese_items: 日本語の基準でない ID は番号だけ（parenthetical_note）",
+          ji.get("other_ids", {}).get("parenthetical_note") == ["DOC-66"] and "parenthetical_note" not in ji.get("by_blocker", {}), ji.get("other_ids"))
+    plain = ji.get("plain", {})
+    simple = next((r for r in plain.get("items", []) if r["id"] == "japanese-writing.simple-words"), {})
+    check("--plain: 12 項目と、対・二重に出さない決まり・置き場が入る",
+          plain.get("applied") is True and len(plain.get("items", [])) == 12 and "2 件の指摘を出さない" in plain.get("when_applied", "")
+          and "軽微な指摘" in plain.get("placement", "") and simple.get("check")
+          and simple.get("pairs") == ["japanese-writing." + x for x in ("plain-words", "jargon-by-nature", "choose-words-for-reader")], plain)
+
+    def with_slop(fn, *args):
+        with tempfile.TemporaryDirectory() as tmp:
+            ss = Path(tmp) / "stop-ai-slop-jp"
+            (ss / "criteria").mkdir(parents=True)
+            shutil.copy(STOP_SLOP / "SKILL.md", ss)
+            for n in ("scoring.json", "japanese-writing.json"):
+                shutil.copy(STOP_SLOP / "criteria" / n, ss / "criteria")
+            d = json.loads(json.dumps(scoring))
+            fn(d, ss)
+            (ss / "criteria/scoring.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            return run([*args, "--stop-slop-dir", str(ss)])
+
+    ghost = "japanese-writing.no-such-item"
+
+    def drop_check(_, ss):
+        p = ss / "criteria/japanese-writing.json"
+        c = json.loads(p.read_text(encoding="utf-8"))
+        next(x for x in c["practices"] if x["id"] == "japanese-writing.subject-predicate").pop("check")
+        p.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
+
+    def in_plain(d, _):
+        d["evidence_catalog"]["other_uses"]["plain_japanese_only_for_non_native_readers"][ghost] = []
+
+    for label, fn in (
+        ("対応表", lambda d, _: d["evidence_catalog"]["by_criterion"]["agency"].append(ghost)),
+        ("観点の行", lambda d, _: d["blocker_checks"]["items"][-1]["practices"].append(ghost)),
+        ("やさしい日本語の表", in_plain)):
+        code, out, err = with_slop(fn, "--validate")
+        check("検査: カタログに無い項目の ID が%sにあれば不合格（exit 1）" % label, code == 1 and ghost in out, out + err)
+    for label, want, fn in (
+        ("項目に確かめ方が無い", "subject-predicate", drop_check),
+        ("軸の対応表の名前が違う", "agencyx", lambda d, _: d["evidence_catalog"]["by_criterion"].update(agencyx=[])),
+        ("blocker の対応表の名前が違う", "single_meanings", lambda d, _: d["evidence_catalog"]["by_blocker"].update(single_meanings=[])),
+        ("やさしい日本語の表が無い", "plain_profile", lambda d, _: d["evidence_catalog"]["other_uses"].pop("plain_japanese_only_for_non_native_readers"))):
+        code, out, err = with_slop(fn, "--validate")
+        check("検査: %sなら不合格（exit 1）" % label, code == 1 and want in out, out + err)
+    code, out, err = with_slop(lambda d, _: d.pop("blocker_checks"), "--doc-type", "blog")
+    check("blocker_checks の無い scoring.json でも選べる", code == 0, out[:200] + err)
+    code, out, err = with_slop(lambda d, _: d["evidence_catalog"].pop("path"), "--doc-type", "blog")
+    check("対応表に path が無ければ exit 2", code == 2 and "path" in err, out[:200] + err)
+    no_profile = lambda d, _: d["evidence_catalog"].pop("plain_profile")  # noqa: E731
+    code, out, err = with_slop(no_profile, "--doc-type", "blog")
+    check("plain_profile が無ければ、plain を出さずに選べる", code == 0 and "plain" not in json.loads(out)["japanese_items"], out[:200] + err)
+    code, out, err = with_slop(no_profile, "--doc-type", "blog", "--plain")
+    check("plain_profile が無い時の --plain は exit 2", code == 2 and "plain_profile" in err, out[:200] + err)
+    for flag in ("--validate", "--list"):
+        code, out, err = run([flag, "--plain"])
+        check("--plain は %s と一緒に使えない（exit 2）" % flag, code == 2 and "--plain" in err, out[:200] + err)
+
+    def told(argv):
+        code, out, err = run(argv)
+        return " ".join(json.loads(out)["instructions_for_scorers"]) if code == 0 else err
+
+    a, b = told(["--doc-type", "blog"]), told(["--doc-type", "blog", "--plain"])
+    check("採点者への指示: 項目の扱いと、軸の問いを優先することを書く", "japanese_items は" in a and "keeps" in a.split("japanese_items は")[1], a)
+    check("採点者への指示: 名前の読み替えは --plain の時だけ", "読み替える" in b and "読み替える" not in a, b)
+    drop = lambda d, _: d.pop("evidence_catalog")  # noqa: E731
+    code, out, err = with_slop(drop, "--doc-type", "blog")
+    check("対応表の無い scoring.json でも選べて、japanese_items は null。指示にも書かない",
+          code == 0 and json.loads(out).get("japanese_items", 0) is None and "japanese_items" not in " ".join(json.loads(out)["instructions_for_scorers"]), out[:200] + err)
+    code, out, err = with_slop(drop, "--doc-type", "blog", "--plain")
+    check("対応表が無い時の --plain は exit 2", code == 2 and "plain" in err, out[:200] + err)
+    code, out, err = with_slop(lambda d, ss: (ss / "criteria/japanese-writing.json").unlink(), "--doc-type", "blog")
+    check("対応表があるのにカタログが無ければ exit 2", code == 2 and "japanese-writing.json" in err, out[:200] + err)
 
     # 7 この repo 固有の種類の試験（run_local_tests.py がある版だけ。公開リポジトリ用の版には置かない）
     local_tests = HERE / "run_local_tests.py"

@@ -5,7 +5,7 @@ allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/slide-clarity-rev
 argument-hint: "<点検する .pptx の絶対パス>"
 metadata:
   provenance: domain-prompt
-  version: "1.3.3"
+  version: "1.4.0"
 ---
 
 # スライドの日本語点検（スライド専用）
@@ -32,6 +32,7 @@ metadata:
 | Python 3（標準ライブラリのみ） | 抽出と機械検査 | 実行できなかったと報告して停止する |
 | 同じリポジトリの `slide-clarity-review`（`scripts/extract_deck.py`・`scripts/render_deck.py`） | 文面の抽出・画像化 | 同じ形の JSON（スライドごとの `no`・`title` と、位置順の `text_blocks`）を別に用意する |
 | LibreOffice と poppler（`pdftoppm`）、または PowerPoint | 画像化（折り返しの確認） | 「描画未確認」と報告する。入れ方: Windows は `winget install --id TheDocumentFoundation.LibreOffice --exact` と `winget install --id oschwartz10612.Poppler --exact`、macOS は `brew install --cask libreoffice` と `brew install poppler`、Debian・Ubuntu は `apt install libreoffice poppler-utils` |
+| `stop-ai-slop-jp`（`criteria/japanese-writing.json`・`references/phrases.md`・`references/structures.md`）と `architecture-diagram-docs`（`criteria/doc-practices.json`） | 観点の根拠になる項目の文と確かめ方、軸 5 が参照する語彙と構造の一覧 | 軸とブロッカーの文だけで採点し、無かった file の名前を「未参照」として報告する |
 | 読み取り専用の点検用エージェント `readonly-reviewer`（`.claude/agents/`） | 採点 | `general-purpose` に「ファイルを作成・変更・削除しない」と明記して使う |
 
 コマンドは、この skill を置いたリポジトリのルートからの相対パスで書いている。別のプロジェクトでは、`slide-clarity-review` と、`extract_deck.py` が読み込む `.claude/skills/_shared/scripts/slide_checks.py` も同じ相対パスへ置く。
@@ -47,10 +48,10 @@ metadata:
 
 ## 手順（リポジトリのルートから実行）
 
-1. **文面の抽出**: `python .claude/skills/slide-clarity-review/scripts/extract_deck.py <deck.pptx> -o <作業dir>/deck-facts.json`。`text_blocks` に、画面の位置順（上から下、左から右）の文面が入る（図形ごとの段落と、表のセルを含む）。
-2. **機械検査**: `python .claude/skills/slide-japanese-review/scripts/check_ja_slide.py <作業dir>/deck-facts.json -o <作業dir>/ja-auto.json`（終了コードは常に 0。指摘の件数と一覧を標準出力に出す）。検出するもの: 敬体と常体の混在、重複（同じスライド内の完全一致を含む）、全角・半角の括弧の混在、番号だけの参照（表のセルを含む）、全角ダッシュ、作業メモ・プレースホルダーの候補（`criteria/memo-words.json`）、常套句。言い換えの重複は検出できない。スライドのタイトルは見ない（点検員が `title` を読む）。「検出なし」は「問題なし」ではない。
+1. **文面の抽出**: 作業用のフォルダを先に作る。`python .claude/skills/slide-clarity-review/scripts/extract_deck.py <deck.pptx> -o <作業dir>/deck-facts.json`。`text_blocks` に、画面の位置順（上から下、左から右）の文面が入る（図形ごとの段落と、表のセルを含む）。
+2. **機械検査**: `python .claude/skills/slide-japanese-review/scripts/check_ja_slide.py <作業dir>/deck-facts.json -o <作業dir>/ja-auto.json`（指摘があっても終了コードは 0。指摘の件数と一覧を標準出力に出す。0 以外は、入力の file が無いか壊れているか、出力先のフォルダが無い。両方のパスを確かめて打ち直す）。検出するもの: 敬体と常体の混在、重複（同じスライド内の完全一致を含む）、全角・半角の括弧の混在、番号だけの参照（表のセルを含む）、全角ダッシュ、作業メモ・プレースホルダーの候補（`criteria/memo-words.json`）、常套句。言い換えの重複は検出できない。スライドのタイトルは見ない（点検員が `title` を読む）。「検出なし」は「問題なし」ではない。
 3. **画像化（できる場合）**: `python .claude/skills/slide-clarity-review/scripts/render_deck.py <deck.pptx> -o <作業dir>/images`（LibreOffice で PDF にし、poppler の `pdftoppm` で画像にする。PowerPoint で書き出した画像でもよい）。折り返しの確認に使う。描画ソフトによる差があるため、折り返しの指摘は「描画での指摘」と明記する。描画できなければ（終了コード 2）「描画未確認」と報告する。
-4. **別エージェントで採点**: `readonly-reviewer` を起動し、次の入力だけを渡す。`deck-facts.json` の各スライドの `title` と `text_blocks`、`ja-auto.json`、`criteria/axes.json`（軸・点数の目安・ブロッカーの判定方法）、画像があればそのパス（手順 3 の標準出力に出た物だけ）。返却形式: `{"axes":[{"id","score","citations":["slide 3: 原文"]}],"blockers":[{"id","slide","quote","reason"}],"fixes":[{"slide","problem","fix"}]}`。各軸 0〜20 点。**満点の軸にも、確認した箇所の引用を 1 件以上付ける**（引用の無い点数は無効。出し直しを依頼する）。採点の対象から外すスライドは `criteria/axes.json` の `skip_slides` で決め、外した物を報告する。`title` が空でも、本文の文面があれば採点する（見出しを普通のテキスト枠で作った資料では、`title` が空になる）。
+4. **別エージェントで採点**: `readonly-reviewer` を起動し、次の入力だけを渡す。`deck-facts.json` の各スライドの `title` と `text_blocks`、`ja-auto.json`、`criteria/axes.json`（軸・点数の目安・ブロッカーの判定方法）、画像があればそのパス（手順 3 の標準出力に出た物だけ）、前提条件の表にある `stop-ai-slop-jp` と `architecture-diagram-docs` の file のパス。項目は、各観点の `practices` にある ID の `statement` と `check`（`DOC-xx` は `statement_ja` と `check_ja`）だけを読ませる。使い方は `criteria/axes.json` の `japanese_items` の `how_to_use`。返却形式: `{"axes":[{"id","score","citations":["slide 3: 原文"]}],"blockers":[{"id","slide","quote","reason"}],"fixes":[{"slide","problem","fix","practice"}]}`（`practice` は、当たる項目がある時だけ）。各軸 0〜20 点。**満点の軸にも、確認した箇所の引用を 1 件以上付ける**（引用の無い点数は無効。出し直しを依頼する）。採点の対象から外すスライドは `criteria/axes.json` の `skip_slides` で決め、外した物を報告する。`title` が空でも、本文の文面があれば採点する（見出しを普通のテキスト枠で作った資料では、`title` が空になる）。
 5. **ゲート**: ブロッカー 0 件、かつ 80 点以上で合格。ブロッカーが 1 件でもあれば、点数に関係なく不合格とし、点数と別に報告する。75〜84 点の場合は、割れやすいため、別のエージェントにもう 1 回独立に採点させ、判定が分かれたら不合格の方、同じ判定なら点の低い方を採る。採らなかった回にだけあるブロッカーも報告に書き、直す対象に入れる。数え方の規則（同じ原因の数え方、折り返しの数え方、採点の対象外のスライド）は `criteria/axes.json` の `counting_rules`。80 点と点数の配分は暫定値で、実績で見直す。
 6. **修正**: 不合格なら `fixes` を作成側が適用し、新しい版名で保存して手順 1 からやり直す。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。この skill の重大な指摘はブロッカーで、同じ趣旨かはブロッカーの id で判定する（版の名前が変わっても同じ資料として扱う）。資料作成の流れの中では、どの点検の指摘で直した場合も、分かりやすさ・組織固有の検査・日本語の 3 種類の点検をすべて通し直す（流れの文書 `docs/slide-creation-kit.html` が正）。
 
@@ -67,6 +68,8 @@ metadata:
 
 文字の折り返しの不自然さ（1〜2 文字だけが次の行に落ちる、語の途中で改行される）は、描画できたときに軸 5 の指摘として数える。
 
+観点ごとの根拠は、`criteria/axes.json` の `practices`（出典のある項目の ID）と `operational_reason`（出典の無い運用判断）にある。日本語の基準の項目のうち、この点検で使わない物と理由は、同じ file の `japanese_items` の `not_used` にある。
+
 ブロッカー（1 件で不合格）: B1 意味が取れない文、B2 作業メモ・内部語彙の露出、B3 同じスライド内の意味の食い違い。判定の仕方は `criteria/axes.json` の `how_to_decide`。見出しと本文が食い違う場合は、両方が同時に正しいとは読めない（B3）か、単なる不一致（軸 1 の減点）かを、`how_to_decide` に従って分ける。
 
 ## 出力
@@ -77,6 +80,7 @@ metadata:
 ## スライドの日本語点検: <ファイル名>
 - 合否: 合格 / 不合格（ブロッカー N 件、合計 NN 点。再採点した場合は 1 回目 NN 点・2 回目 NN 点と、採用した方）
 - 描画: 確認済み / 描画未確認
+- 未参照の file: なし / file の名前
 
 ### 軸ごとの点数（点検員）
 | 軸 | 点数 | 確認した箇所の引用 |
@@ -88,7 +92,7 @@ metadata:
 | id | スライド | 原文 | 理由 |
 
 ### 指摘と直し案
-| スライド | 問題 | 直し案 |
+| スライド | 問題 | 直し案 | 根拠の項目（あれば） |
 
 ### 機械検査（参考。採点ではない）
 - <check>: slide N 「…」
@@ -117,6 +121,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.4.0（2026-12-26）: 観点ごとに、日本語の基準の項目の ID か運用判断の理由を付け、点検員に項目の文と確かめ方を渡すようにした。使わない項目は理由つきで `criteria/axes.json` に書いた。軸 5 が参照する file を前提条件に足した。軸の文、配点、合否は変えていない（CR-156）
 - 1.3.3（2026-12-25）: 確認なしで使える道具を、手順で動かす script 3 本と読み取り・点検員の起動に絞った（CR-112）
 - 1.3.2（2026-12-25）: タイトルの枠が無い資料で、本文のあるスライドまで採点から外れていたのを直した。語の途中の改行を軸 5 に数えることを、点検員に渡す `criteria/axes.json` にも書いた（CR-215）
 - 1.3.1（2026-12-24）: 見出しと本文の食い違いを B3 とする条件を `criteria/axes.json` に書いた。機械検査がタイトルを見ないことと、移植の時に要る `slide_checks.py`、2 回採点した時にブロッカーのある回を捨てない選び方、LibreOffice と poppler の入れ方を書いた（CR-69）

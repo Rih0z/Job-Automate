@@ -3,9 +3,10 @@
 
 使い方:
   python select_viewpoints.py --list
-  python select_viewpoints.py --doc-type <種類の id> [--output <path>]
+  python select_viewpoints.py --doc-type <種類の id> [--plain] [--output <path>]
   python select_viewpoints.py --validate
 オプション:
+  --plain                やさしい日本語の項目も渡す（日本語が母語でない人を読み手に含む文書か、できるだけ平易に読ませたい文書の時だけ）
   --criteria-dir <dir>   viewpoints.json・axes.json・doc-types.json を置いた場所（既定: この skill の criteria/）
   --stop-slop-dir <dir>  stop-ai-slop-jp の skill のフォルダ（既定: この skill と同じ階層の stop-ai-slop-jp/）
   doc-types.local.json   criteria-dir にあれば、そのリポジトリ固有の種類として合流する（汎用の id と衝突したら不合格）
@@ -25,6 +26,9 @@ SKIP_CAP = 5                                   # max_skip の上限（viewpoints
 NEVER_SKIP_MIN = ("R01", "R11", "R12", "R14")  # never_skip が必ず含む規則（apply 以外にできない）
 REPLACEMENT_FIELDS = ("ground", "keeps", "counter_examples")
 OVERRIDE_FIELDS = ("question", "anchors", "ground", "keeps", "counter_examples")
+JW = "japanese-writing."                        # 日本語の基準のカタログの項目
+PLAIN = "plain_japanese_only_for_non_native_readers"
+ITEM_FIELDS = ("id", "title", "statement", "check")
 DOC_TYPE_KEYS = ("id", "name", "description", "recognize", "rules", "axes", "blockers")
 
 
@@ -59,6 +63,14 @@ class Catalog:
         self.rules = {r["id"]: r for r in self.vp["rules"]}
         self.blockers = {b["id"]: b for b in self.vp["blockers"]}
         self.pass_rule = self.scoring["pass_rule"]
+        # 観点と日本語の基準の項目の対応表。無い版の scoring.json では None（項目を渡さないだけで、選択はできる）
+        self.ev = self.scoring.get("evidence_catalog")
+        self.items = {}
+        if self.ev:
+            if not self.ev.get("path"):
+                raise Fail("scoring.json の evidence_catalog に path が無い")
+            self.items = {p["id"]: p for p in load_json(self.ss / self.ev["path"]).get("practices", [])}
+        self.slop_blockers = {b["id"]: b for b in (self.scoring.get("blocker_checks") or {}).get("items", [])}
 
     def axis(self, axis_id):
         """軸の完全な定義と出どころ。scoring.json の criteria → axes.json → 各 profile の replaced_criteria の順に引く。
@@ -76,6 +88,39 @@ class Catalog:
 
     def find(self, doc_type_id):
         return next((t for t in self.doc_types if t.get("id") == doc_type_id), None)
+
+    def basis_ids(self, table, vid):
+        """観点が引く項目の ID。軸は対応表、blocker は対応表と行の practices の両方から、重ねずに集める。"""
+        own = (self.slop_blockers.get(vid) or {}).get("practices") or [] if table == "by_blocker" else []
+        return list(dict.fromkeys((self.ev.get(table) or {}).get(vid, []) + own))
+
+    def plain_pairs(self):
+        return (self.ev.get("other_uses") or {}).get(PLAIN) or {}
+
+    def item(self, iid):
+        return {k: self.items[iid][k] for k in ITEM_FIELDS}
+
+    def japanese_items(self, axes, blockers, plain):
+        """使う軸と blocker に当たる、日本語の基準の項目。対応表が無ければ None。"""
+        if not self.ev:
+            return None
+        out = {"catalog": "stop-ai-slop-jp/" + self.ev["path"], "by_axis": {}, "by_blocker": {}, "other_ids": {}}
+        for part, table, used in (("by_axis", "by_criterion", axes), ("by_blocker", "by_blocker", blockers)):
+            for vid in used:
+                ids = self.basis_ids(table, vid)
+                jw = [self.item(i) for i in ids if i.startswith(JW)]
+                rest = [i for i in ids if not i.startswith(JW)]
+                if jw:
+                    out[part][vid] = jw
+                if rest:
+                    out["other_ids"][vid] = rest
+        prof = self.ev.get("plain_profile")
+        if prof:
+            keys = ("applies_when", "when_applied", "placement") if plain else ("applies_when", "when_not_applied")
+            out["plain"] = {"applied": plain, **{k: prof.get(k) for k in keys}}
+            if plain:
+                out["plain"]["items"] = [dict(self.item(i), pairs=pairs) for i, pairs in self.plain_pairs().items()]
+        return out
 
     # ---- 検査 ----
     def validate(self):
@@ -98,6 +143,22 @@ class Catalog:
         for b in (self.scoring.get("blocker_checks") or {}).get("items", []):
             if b.get("id") not in self.blockers:
                 errs.append("viewpoints: scoring.json の blocker %s が目録に無い" % b.get("id"))
+        # 対応表と blocker の行が引く、日本語の基準の項目
+        if self.ev:
+            by_axis, by_blocker = self.ev.get("by_criterion") or {}, self.ev.get("by_blocker") or {}
+            for k in [k for k in by_axis if self.axis(k)[0] is None] + [k for k in by_blocker if k not in self.blockers]:
+                errs.append("evidence_catalog: 対応表の %s は、軸にも blocker にも無い（名前が変わった）" % k)
+            if self.ev.get("plain_profile") and not self.plain_pairs():
+                errs.append("evidence_catalog: plain_profile があるのに、other_uses.%s の項目が無い" % PLAIN)
+            cited = {i for k in by_axis for i in self.basis_ids("by_criterion", k)}
+            cited |= {i for k in {*by_blocker, *self.slop_blockers} for i in self.basis_ids("by_blocker", k)}
+            for i, pairs in self.plain_pairs().items():
+                cited.update([i, *pairs])
+            for i in sorted(i for i in cited if i.startswith(JW)):
+                if i not in self.items:
+                    errs.append("%s: stop-ai-slop-jp の日本語の基準に無い項目" % i)
+                elif not all(self.items[i].get(f) for f in ITEM_FIELDS):
+                    errs.append("%s: 日本語の基準の項目に %s のどれかが無い" % (i, "・".join(ITEM_FIELDS)))
         # id 重複
         seen = set()
         for tid in self.base_ids + self.local_ids:
@@ -192,10 +253,8 @@ class Catalog:
         return errs
 
     # ---- 選択 ----
-    def select(self, doc_type_id):
+    def select(self, doc_type_id, plain=False):
         t = self.find(doc_type_id)
-        if t is None:
-            raise KeyError(doc_type_id)
         n = len(t["axes"])
         weight = self.pass_rule["max_total"] // n
         out_axes = []
@@ -225,18 +284,25 @@ class Catalog:
             "rules": rules,
             "axes": out_axes,
             "blockers": [self.blockers[b] for b in t["blockers"]],
+            "japanese_items": self.japanese_items(t["axes"], t["blockers"], plain),
             "pass_rule": self.pass_rule,
             "confirm_rule": self.scoring.get("confirm_rule"),
             "procedure": self.vp.get("procedure"),
             "notes": t.get("notes", []),
             "instructions_for_scorers": [
                 "treatment が skip の規則は指摘しない（covered_by が受け持つ）。modify と conditional は condition の範囲だけで適用する。",
-                "軸は axes の question と anchor で採点する。override がある軸は、override の question と anchor を使い、keeps の点は緩めない。inherited_profile がある時は、その guards・finding_labels・scope・rebuttal_rule も守る（この JSON を唯一の入力にする）。",
+                "軸は axes の question と anchor で採点する。override がある軸は、override の question と anchor を使い、keeps の点は緩めない。inherited_profile がある時は、その guards・finding_labels・scope・rebuttal_rule も守る。採点の材料は、資料とこの JSON と、この JSON の文がパスを挙げる stop-ai-slop-jp の file だけにする。",
                 "blockers は点に関わらず最優先で是正を求める。",
                 "合否は pass_rule.min_total との比較で、procedure.verdict_rule（独立 3 回の中央値）に従う。採点の範囲は procedure.scoring_scope に従う。",
                 "confirm_rule があれば、合格した資料を確定する時の条件として従う。指摘は、確定条件に影響する指摘と軽微な指摘（1 点未満の好みの差）に分けて返す。",
             ],
         }
+        if sel["japanese_items"]:
+            sel["instructions_for_scorers"].append(
+                "japanese_items は、指摘の根拠にする日本語の基準の項目。指摘に当たる項目があれば ID を添える。項目に外れていても、軸の問いにも blocker にも当たらない所は軽微な指摘にし、点と合否を変えない。other_ids は、別のカタログの項目の番号で、文は渡していない。項目が、この JSON の軸の問い・keeps・condition・notes・layout とぶつかる時は、項目でなくそちらに従う（出典が言っていない具体を足させない、など）。")
+            if plain and "plain" in sel["japanese_items"]:
+                sel["instructions_for_scorers"].append(
+                    "japanese_items.plain の placement にある by_criterion は by_axis、criteria は axes、blocker_checks は blockers と読み替える。")
         for k in ("layout", "parameters"):
             if t.get(k):
                 sel[k] = t[k]
@@ -252,6 +318,7 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="資料の種類に応じて stop-ai-slop-jp の観点を選び、JSON で返す")
     ap.add_argument("--doc-type")
+    ap.add_argument("--plain", action="store_true", help="やさしい日本語の項目も渡す（読み手に日本語が母語でない人を含む時など）")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--output")
@@ -260,6 +327,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not (a.doc_type or a.list or a.validate):
         ap.print_usage(sys.stderr)
+        return 2
+    if a.plain and (a.list or a.validate):
+        print("ERROR: --plain は --doc-type と一緒に使う（--list・--validate では使えない）", file=sys.stderr)
         return 2
     try:
         cat = Catalog(a.criteria_dir, a.stop_slop_dir)
@@ -279,11 +349,13 @@ def main(argv=None):
     if errs:
         print("ERROR: 基準の検査が不合格のため選択しない（--validate で確認する）: %s" % errs[0], file=sys.stderr)
         return 2
-    try:
-        sel = cat.select(a.doc_type)
-    except KeyError:
+    if a.plain and not (cat.ev or {}).get("plain_profile"):
+        print("ERROR: stop-ai-slop-jp の scoring.json に plain_profile が無いので、--plain は使えない", file=sys.stderr)
+        return 2
+    if cat.find(a.doc_type) is None:
         print("ERROR: 未知の資料の種類: %s。使える種類: %s" % (a.doc_type, ", ".join(t["id"] for t in cat.doc_types)), file=sys.stderr)
         return 2
+    sel = cat.select(a.doc_type, a.plain)
     text = json.dumps(sel, ensure_ascii=False, indent=2)
     if a.output:
         Path(a.output).write_text(text + "\n", encoding="utf-8", newline="\n")

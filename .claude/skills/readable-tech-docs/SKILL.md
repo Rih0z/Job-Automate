@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(mktemp -d) Bash(python -X utf8 -B 
 argument-hint: "文書の path、または書きたい文書の読み手と問い"
 metadata:
   provenance: domain-prompt
-  version: "1.18.0"
+  version: "1.19.0"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -20,10 +20,10 @@ metadata:
 
 ## ブログ記事を書く時 (criteria/blog-article-rules.json)
 
-ブログ・社内ブログ・解説記事は、下の手順に加えて [criteria/blog-article-rules.json](criteria/blog-article-rules.json) の規則 BA-01〜BA-32 を当てる。各規則の `stage` が当てる時 (plan = 骨子・draft = 本文・check = 確定の前。「plan+check」「draft+check」は前の段で当て、確定の前にもう一度確かめる)。規則の `catalog_refs` は、出典つきのカタログ [../_shared/best-practices/general/blog-article.json](../_shared/best-practices/general/blog-article.json) の項目 id で、その規則の根拠になる出典の引用をそこで読める。`catalog_refs` の無い規則は運用者の既定 (外部の出典は持たない)。repo や組織に記事の決まりがあれば、そちらを優先する (同 JSON の `precedence`)。
+ブログ・社内ブログ・解説記事は、下の手順に加えて [criteria/blog-article-rules.json](criteria/blog-article-rules.json) の規則 BA-01〜BA-32 を当てる。各規則の `stage` が当てる時 (plan = 骨子・draft = 本文・check = 確定の前。「plan+check」「draft+check」は前の段で当て、確定の前にもう一度確かめる)。規則の `practices` は根拠になる出典つきの項目の id で、引き先のカタログは同 JSON の `basis` にある。`operational_reason` は、出典が支えず、運用者の経験や既定で決めている所。repo や組織に記事の決まりがあれば、そちらを優先する (同 JSON の `precedence`)。
 
 - 長さ: 本文の目安と、分けるのが既定になる字数は、同 JSON の `length` にだけ書く (運用者の既定。記事の計画が字数を決めていればそちら)。骨子で問いの数から見積もり (BA-02)、下書きの後に数える（次の項）。BA-04 で外せる文を外してから分けるかを決め、分ける時は BA-03 の連載の形にする。目安を超えても不合格にはしない。
-- 字数を数える: 記事の JSON は `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/count_body_chars.py {article.json}`、ほかの形は `length.count_how` のとおり。連載の案内と組織の定型文は `--exclude '{見出しか bid}'` で外す（値は単一引用符で囲み、記号を含む見出しは bid で指す）。地の文の `<` は `&lt;` と書く（タグの形になると、間の字が落ちて少なく出る）。直書きの HTML の字数が大きい時は、中身を見て本文に足すかを決める。
+- 字数を数える: 記事の JSON は `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/count_body_chars.py {article.json}`、ほかの形は `length.count_how` のとおり。連載の案内と組織の定型文は `--exclude '{見出しか bid}'` で外す（値は単一引用符で囲み、記号を含む見出しは bid で指す）。地の文の `<` は `&lt;` と書く（タグの形になると、間の字が落ちて少なく出る）。直書きの HTML は本文に足さず、別に数えた字数を報告し、大きい時は中に何があるかも書く。
 - 段落: 答えを先に書き、一次情報を書き写さない (BA-04)。注意書きは節末の注へ (BA-05)。節の文が `length.section_prose_max_chars` を超えたら、図で示せる説明を図に任せ、問いと核心に答えない要素を外す (BA-31)。
 - 事実と帰属: 本人から得た情報だけで書く・全当事者の一次情報・所感と考察の出所・新しさの主張 (BA-07〜BA-17)。質問に答えるために調べた結果は、まず応答で答え、記事に入れるかは別のエージェントに判定させる (BA-32)。
 - 記事の種類: 分析の読者価値 BA-19、比較 BA-20、速報 BA-21。
@@ -38,7 +38,7 @@ metadata:
 - 文書の置き場・書式・生成の仕方は、次の項の詳細資料の決まりのほかは、どの文書でも repo の決まりに従う。
 - 他の頁から「詳しく見る資料」として指される詳細資料は、docs の下に正本を置いて HTML で公開し、md だけの詳細資料を新しく作らない。docs の下のどこに置くか・登録の仕方（README・目次・生成 script 等）・HTML の作り方（生成器・JSON の正本など）は repo の決まりに従う（この決まりを repo の他の skill や docs に写している時は、直す時に `詳しく見る資料` で grep して全部を同じ変更で直す。課題の台帳の要望の記録に当たる物は写しではないので数えない）。
 - 検査の script は Python 3 の標準ライブラリだけで動き、repo のルートから `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/...` で呼ぶ（`-X utf8` は Windows の既定の文字コードで落ちないため、`-B` は `__pycache__` を作らないため）（skill を別の場所に置いた時は、その場所の scripts を呼ぶ）。渡す file は UTF-8 で書く。終了コードは 0 = 合格、1 = 誤りあり、2 = 引数の誤りか、file を読めない・JSON の形が違う。2 の時は内容の合否ではないので、出力の理由を読んで呼び方か file を直して呼び直す。字数を数える count_body_chars.py は合否を出さず、目安を超えても 0 で終わる。
-- 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py`（規則は `../stop-ai-slop-jp/criteria/concision.json` から読む）にある。ブログ記事の規則の出典は `../_shared/best-practices/general/blog-article.json`（BA の catalog_refs が引く）。報告書の観点は `../_shared/best-practices/general/business-reporting.json`（手順 5 と手順 6 の (b) が引く）。この skill を別の場所へ写す時は、この 7 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できず、BA の根拠の引用を読めず、報告書の観点を引けない）。
+- 依存する他の skill の file: 観点の正本 `../architecture-diagram-docs/criteria/doc-practices.json` と、分離の考え方 `../_shared/review-snapshot-reader.md`。工程の項目の原文は `../stop-ai-slop-jp/criteria/japanese-writing.json`（W1〜W9 が引く）、W6・W8 の検査は `../stop-ai-slop-jp/scripts/check_concision.py`（規則は `../stop-ai-slop-jp/criteria/concision.json` から読む）にある。ブログ記事の規則の出典は `../_shared/best-practices/general/blog-article.json`（BA の practices が引く）。報告書の観点は `../_shared/best-practices/general/business-reporting.json`（手順 5 と手順 6 の (b) が引く）。この skill を別の場所へ写す時は、この 7 つも写す（無いと観点の id と工程の項目を引けず、読み手テストの分離の根拠を読めず、W6・W8 を検査できず、BA の根拠を読めず、報告書の観点を引けない）。
 - 名指す skill や file が無い repo では: この SKILL.md と criteria（`blog-article-rules.json` の `coverage` の `where` など）は、table-message-design・architecture-diagram-docs・stop-ai-slop-jp・review-blog・article-html-from-json などを名指す。description の「使わない場面」の skill も同じ。無い時は、その repo の同じ役目の skill か決まりを使う。それも無い時は、次のとおりにする。
   - 作る段（手順 0〜5）は、この SKILL.md に書いてある決まりだけで進める。
   - 確かめる段（手順 6 の (b)・(c)、ブログ記事の公開前の採点など）で、無い skill や file を使う検査は、「未実施」と無い物の名前を記録し、合格と書かず、終わった時の報告の 4 に挙げる。
@@ -57,7 +57,7 @@ metadata:
 - 重複を防ぐ: 同じ主張を述べ直してよいのは要約だけ。要約の外では、本文の 1 か所と結びの 1 か所まで（`claim_words` と `max_statements`）。図や表の読み上げ、考察やまとめでの言い直しを増やさない。
 - 見直し: 指摘を反映するたびに概念を見直し、`reviewed_through` を最後の指摘の番号にする。古いままかどうかは、`--ledger` を渡した時だけ機械が見る。
 - 検査: `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py essence.json --article {本文 JSON} --ledger {指摘の台帳}`。本文がまだ無い新しい記事では `--article` と `--ledger` を省いて essence.json だけを検査し、本文を書いた後に付けて検査し直す。合格は終了コード 0（誤り 0）で、合格してから手順 1 へ進む。
-  - `--article` は `body` と `meta` を持つ記事の JSON を、`--ledger` は `fixes[].id` を持つ指摘の台帳を読む。本文がこの形でない文書（入口とタブのページの page.json・md など）では渡せないので、次の 7 つは機械でなく、手順 6 の (b) で別のエージェントが確かめる: 題に入れる語、要約との突き合わせ、要約の数値が事実に載っているか、同じ主張の繰り返し、出典の URL が本文にあるか、概算の値に「概算」と書いてあるか、`reviewed_through` が最後の指摘の番号か。
+  - `--article` は `body` の配列と `meta` を持つ記事の JSON を（`body` が object の配列でなければ終了コード 2。`blocks` の形の記事は、article-html-from-json の変換器が台帳の `essence_required` で同じ検査を当てる）、`--ledger` は `fixes[].id` を持つ指摘の台帳を読む。本文がこの形でない文書（入口とタブのページの page.json・md など）では渡せないので、次の 7 つは機械でなく、手順 6 の (b) で別のエージェントが確かめる: 題に入れる語、要約との突き合わせ、要約の数値が事実に載っているか、同じ主張の繰り返し、出典の URL が本文にあるか、概算の値に「概算」と書いてあるか、`reviewed_through` が最後の指摘の番号か。
 - **題と前の記事との違い:** `title_terms` に題に必ず入れる本質の語を書く。検査は語が題 (`meta.title`) に無いと誤りにする。`since_previous` に前に公開した関連記事と、ハードウェア・性能・費用の面で何が変わったかを書く。関連記事が無い時も `articles` を空の一覧にして欄を残す（欄を消すと検査が誤りにする）。1 つでも書いた時は、ハードウェア・性能・費用の 3 つの面の全部に `change` と `must_include` が要り、当てはまらない面は `change` に「この面は扱わない」と書き、`must_include` に要約のどこかにある語を 1 つ入れる。関連記事がある時は、各面の `must_include` の語が要約に無いと誤りにする。要約は冒頭の段 (計画の role `lead`) で本質を先に言い切り、前の記事からの違いはそこでは 1 句にとどめ、詳しい比べは結果の後の段 (role `contrast`) に置く。
 - **前提は使う前に説明する。冒頭で同じことを繰り返さない:** 冒頭の段 (lead) は、本質と限界だけを（前からの違いの 1 句は除く）、読み手が知っている語で言い切る。読み手が知らない語 (何をさせたか・何を採点したか・停止コードなどの用語) は、それを使う段より前の段で説明する。計画の段に `uses` (使う語) と `defines` (説明する語) を書くと、`check_message_plan.py` が説明より先に使った語を誤りにする。読み手が初めから知っている語は `reader_knows` に書く。前の記事との比べは、試し方と結果の後 (role `contrast`) に置く。同じ事実 (ノート PC・前回など) を 1 段落で何度も言わない
 - **記事の完成後に題を見直す:** 本文が固まったら、`takeaway`・`title_terms`・`since_previous` と、閲覧数の記録があれば閲覧数の多かった記事の題の形も参考にして、題の候補を 2〜3 個作る。最も驚いたことを短く言い切る形を選び、`title_candidates` に候補と理由を残す。閲覧数が題で増えたとは書かない (相関しか分からない)。題は著者が決めた時点で更新してよい。利用者や著者が決めた題は変えない
@@ -160,8 +160,11 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 **審査役の答えが欠けた時**（(a) の照合役、(b) の判定役、(c) の事実の照合役）は、合格にも不合格にも数えず、`.claude/skills/_shared/review-conflict-policy.json` の review_outcomes に従う（このファイルが無い環境では、新しい審査役に 1 回だけ頼み直し、また欠けたら止めて報告する）。
 
-**(b) 観点の判定と、本質の票**: 別のエージェント（`readonly-reviewer`）に、次の 2 つを判定させる。渡す物は、文書の本文、essence.json、`check_essence.py {essence.json} --review-sheet` の出力、doc-practices.json、doc-brief（DOC-152 が照らす）、(a) の読み手テストの記録（DOC-154 が見る。先に (a) を終える）と、あれば指摘の一覧。
+**(b) 観点の判定と、本質の票**: 別のエージェント（`readonly-reviewer`）に、次の 2 つを判定させる。渡す物は、文書の本文、essence.json、`check_essence.py {essence.json} --review-sheet` の出力、doc-practices.json、doc-brief（DOC-152 が照らす）、(a) の読み手テストの記録（DOC-154 が見る。先に (a) を終える）と、あれば指摘の一覧。記事や解説では、下の「記事の時に足す物」も渡す。
 1. doc-practices の must_pass のうちこの skill の組（DOC-01〜151 の must_pass と DOC-152〜155）。返す形は観点ごとに `{"id", "result": "pass" | "fail" | "na", "reason", "evidence": "{file}:{line} の引用"}`（na は理由が必須）。DOC-156〜160 は推奨で、満たさない時は理由を残す。報告書と、検証・比較・調査の結果の文書では、business-reporting.json も渡し、6 項目を同じ形（`id` は項目の ID）で判定する（手順 5 と同じく、ブログ記事は除く）。6 項目は推奨で、DOC-156〜160 と同じ扱いにする。
+   - 記事の時に足す物: 記事や解説では W1〜W8（`criteria/writing-process.json`）を、「ブログ記事を書く時」の節を当てる記事では `stage` に check を含む BA（`criteria/blog-article-rules.json`）も、同じ形で判定する（`id` は `W1`・`BA-02`）。W9 は (c) の文体の点検の後に当てるので、ここでは判定しない。`practices` の項目は、カタログの文と check を読ませて照らす。
+     - 渡す材料: 2 つの JSON と引き先のカタログ、message-plan と check_message_plan.py の出力、字数（count_body_chars.py か `length.count_how` で数えた値）、check_essence.py と check_concision.py の検査の出力、記事の記録（分けない理由、過去の記事を検索した結果、質問への調査を入れるかの判定）。作れる材料は作って渡す。道具か file が無くて作れない時だけ、その番号を na にし、理由に「未実施」と無い物の名前を書く。
+     - BA の fail は、直すまで確定しない。字数の目安を超えただけでは fail にせず、規則の `applies_to`・`exceptions`・`when_not_split` に当たる物は na にする。W の fail は、直すか、直さない理由を残す。
 2. 本質の票。概念ごとに「伝わる / 弱い / 伝わらない」と重複、事実ごとに「合う / 合わない / 確かめられない」を、引用つきで判定する。手順 0 の検査で `--article`・`--ledger` を渡せなかった時は、そこに挙げた 7 つも、essence.json と本文を見比べて判定する。
 
 事実の判定はここでは essence.json の `facts` だけを、書いてある根拠（`evidence`）と照らす。本文の主張の全部を実物と照らすのは (c) の事実の照合で、見る範囲が違うのでどちらも省かない。同じエージェントに 1 回で頼んでよいが、両方の材料（essence.json と根拠、本文と実物）を渡し、結果を分けて残す。
@@ -178,7 +181,7 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 3. 読み手テストの結果（回ごとの合否と、外れた問い）と記録のパス
 4. 観点の判定の結果（fail の id と直した所。推奨の観点で満たさない物と理由。未実施の検査と無い物の名前）と記録のパス
 5. 直した所と、直さなかった所と理由
-6. 本文の字数 (別に数えた表・コード・図・直書きの HTML・用語解説・参考文献の字数と、数えていない物も。count_body_chars.py の出力を写す) と、分けたか・分けない理由。目安を超えた節の字数と、図に任せた所・外した要素 (BA-31)。質問への調査の結果を入れた・外した判定と判定したエージェント (BA-32)。満たさなかった BA の id と理由
+6. 本文の字数 (別に数えた表・コード・図・直書きの HTML・用語解説・参考文献の字数と、数えていない物も。count_body_chars.py の出力を写す) と、分けたか・分けない理由。目安を超えた節の字数と、図に任せた所・外した要素 (BA-31)。質問への調査の結果を入れた・外した判定と判定したエージェント (BA-32)。na にした BA の id と理由
 
 ## 例
 
@@ -208,11 +211,11 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 
 `CR-xx` は移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+- 1.19.0: BA の規則の全部に、根拠の項目の番号（`practices`。前の名前は `catalog_refs`）か、運用者の決まりだという理由を付けた。手順 6 の (b) で W1〜W8 と BA を判定する時に渡す物と、材料が無い時・fail の扱いを決めた。check_essence.py は、`body` の無い記事を内容の誤りと区別して終了コード 2 で止める（CR-156）。
 - 1.18.0: 記事の JSON の本文の字数を数える `scripts/count_body_chars.py` を足した。要約の段が 6 つ以上になる時に計画の上限を上げることを書き、要約の順の説明を手順 1b の順に合わせた。グラフの後ろの文を 1〜2 文にそろえ、節の要点の 1 文では細かい数字を図表に任せることにした（CR-165）。
 - 1.17.0: 節の頭に置く物の順（要点の 1 文 → 中心の図表 → 前提）を手順 5 に決めた。節の最後の文で要点を言い直さないことにした（CR-189）。
 - 1.16.3: 審査役の答えが欠けた時の扱いを、共通の決まりに合わせた。検査の script 2 つが、語のリストの欄（must_include など）を文字列や空の語で書いた時に、合否を出さず終了コード 2 で欄の名前を出すようにした（前は 1 字ずつ照合され、足りない文でも合格になった）。check_essence.py の終了コード 2 の文に file の名前を足した。
 - 1.16.2: 検査の script 2 つが、読めない file と形の違う JSON を終了コード 2 と 1 行の理由にし、値の改行と制御の字を `\x0a` の形で出すようにした。W9 を当てる時、推奨の観点の fail の扱い、詳細資料の置き場の書き方の食い違いを直し、事前の許可を `mktemp -d` に絞った。値の無い文書の計画（`no_numbers_reason`）と、観点の判定に渡す物（doc-brief と読み手テストの記録）を足した（CR-195）。
 - 1.16.1: 名指す skill や file が写した先の repo に無い時の代わりを、前提に書いた。無い物を使う検査は、未実施と記録して合格にしない（CR-172）。
 - 1.16.0: 報告書と、検証・比較・調査の結果の文書に、カタログ business-reporting.json の 6 項目（勧め・母数・限界・注意書き・仮定・確信度）を手順 5 と手順 6 の (b) で当てるようにした（CR-201）。
-- 1.15.0: 写し先への反映で見つかった不備を直した（置き場・書式・生成の一般の文を前提に戻す、詳細資料の登録の仕方、手順 6 (a) の 7 の参照先、(b) の事実の判定と (c) の事実の照合の違い）。allowed-tools から `cp` を外した。
-- 1.14.0: 写し先の repo の 1.0.0（正本の Job-Automate の 1.12.0 から作った写し）にしか無かった変更を取り込んだ（`--article`・`--ledger` を渡せない文書の確かめ方、`evidence.file` と `since_previous` の書き方、手順 6 (b) の本質の票と `viewpoints.json` の形、事実の照合を文体の点検より先にする順、一時ディレクトリの短縮形と init の行の cwd の確かめ、subagent を起動できない環境の扱い、`python -X utf8 -B` の呼び方、allowed-tools から `claude -p` を外す、置き場所の印を `{…}` に）。
+- 1.14.0・1.15.0: 写し先の repo にだけあった変更（`--article` を渡せない文書の確かめ方、本質の票と `viewpoints.json` の形、`python -X utf8 -B` の呼び方など）を取り込み、反映で見つかった不備を直した。

@@ -126,6 +126,23 @@ class EssenceTests(unittest.TestCase):
                 self.assertNotIn("Traceback", r.stderr)
                 self.assertNotIn("誤り", r.stdout)
 
+    def test_article_without_a_body_list_is_exit_2(self):
+        """blocks の形の記事を渡すと、合っている本文でも「場所が記事に無い」の誤りになり、内容の誤りと読み違える。"""
+        a = article()
+        with tempfile.TemporaryDirectory() as d:
+            for name, bad, hint in (("blocks", {"meta": a["meta"], "blocks": a["body"]}, "article-html-from-json"),
+                                    ("body が object", dict(a, body={"x": 1}), "body の形"),
+                                    ("body が null", dict(a, body=None), "body の形"),
+                                    ("要素が文字列", dict(a, body=["本文"]), "body の形"),
+                                    ("記事でない", [], "body の形")):
+                with self.subTest(name):
+                    f = Path(d) / "a.json"
+                    f.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+                    r = self.run_raw(json.dumps(essence(), ensure_ascii=False).encode("utf-8"), "--article", str(f))
+                    self.assertEqual((r.returncode, r.stdout), (2, ""), r.stderr)
+                    self.assertIn("object の配列でない", r.stderr)
+                    self.assertIn(hint, r.stderr)
+
     def test_string_or_blank_list_field_is_exit_2(self):
         """リストの欄を文字列で書くと 1 字ずつ照合され、足りない本文でも合格と読めるので、合否を出さない。"""
         a = article(summary="円で 40 台を万が一に備える。")
