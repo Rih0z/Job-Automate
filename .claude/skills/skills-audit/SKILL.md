@@ -6,8 +6,8 @@ allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/a
 argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.3.2
-  history: "1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.4.0
+  history: "1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（issue/anthropic-05.md）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit
