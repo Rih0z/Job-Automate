@@ -618,9 +618,9 @@
               "<code>P2</code>",
               "2",
               "<code>skill:harness-setup-review</code>・<code>skill:model-cost-optimization-routing</code> ほか（一覧は台帳の note）",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
-              "",
+              "<code>CR-216</code>",
               "<code>CR-112</code>・<code>CR-115</code>・<code>CR-197</code>（同じ種類の残り）"
             ],
             [
@@ -1446,8 +1446,8 @@
               "<code>P2</code>",
               "7",
               "<code>skill:article-html-from-json</code> + <code>skill:blog-seo-growth-planner</code> + <code>skill:business-idea</code> + <code>skill:customer-persona-design</code> + <code>skill:creative-text-art</code> + <code>skill:debate-proposal</code> + <code>skill:docs-portal-html</code> + <code>skill:generic-proposal</code> + <code>skill:general-news-research</code> + <code>skill:investment-portfolio-analysis</code> + <code>skill:harness-setup-review</code> + <code>skill:issue-lifecycle-tracking</code> + <code>skill:it-tech-news-research</code> + <code>skill:mcp-server-setup</code> + <code>skill:model-cost-optimization-routing</code> + <code>skill:multi-tenant-template-injector</code> + <code>skill:playwright-mcp-e2e-testing</code> + <code>skill:progress-report-format</code> + <code>skill:repo-hygiene-patrol</code> + <code>skill:review-business-idea</code> + <code>skill:review-changes</code> + <code>skill:review-gate</code> + <code>skill:review-thumbnail</code> + <code>skill:select-slop-viewpoints</code> + <code>skill:server-automation</code> + <code>skill:seo-keyword-article-planner</code> + <code>skill:slide-japanese-review</code> + <code>skill:slides-pro</code> + <code>skill:staged-investigation-workflow</code> + <code>skill:workflow-coverage-and-structure</code> + <code>skill:year-end-adjustment-csv</code> + <code>skill:ui-design-guidelines</code> + <code>skill:review-implementation</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-78</code>"
             ],
@@ -2713,7 +2713,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-25"
+              "html": "状態: 保留　日付: 2026-12-25"
             },
             {
               "type": "p",
@@ -2838,6 +2838,30 @@
             {
               "type": "p",
               "html": "移植の検査が <code>CLAUDE.md</code> の取り込みを公式より狭く読み、選ばない要素の残りを見逃すのを直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-112",
+      "label": "CR-112",
+      "sections": [
+        {
+          "id": "issue-cr-112-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-25"
+            },
+            {
+              "type": "p",
+              "html": "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す"
             }
           ]
         }
