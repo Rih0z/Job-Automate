@@ -337,7 +337,7 @@ class SetAndFileTests(Base):
     def test_L09_register_rejects_excluded_and_outside_paths(self):
         outside = Path(self._td.name).parent / "outside-session-ledger-test.txt"
         bad = ["../x", ".tmp/discovery-log.md", ".tmp/handoffs/a.md", ".tmp/session-ledger/x",
-               ".tmp/archive/a", "docs/x.md"]
+               ".tmp/archive/a", ".tmp/handoff-ledger.lock", "docs/x.md"]
         link = self.root / ".tmp" / "link.txt"
         try:
             link.symlink_to(outside)

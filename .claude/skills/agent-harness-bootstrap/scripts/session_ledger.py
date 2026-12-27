@@ -49,7 +49,7 @@ REF_RE = {"issued": re.compile(r"^CR-\d+$"), "knowhow": re.compile(r"^KH-\d{4}$"
           "requirement": re.compile(r"^R-\d{3}$")}
 EXCLUDED = (".tmp/session-ledger/", ".tmp/handoffs/", ".tmp/handoff-ledger.json", ".tmp/discovery-log.md",
             ".tmp/session-start/", ".tmp/archive/", ".tmp/harness-setup/", ".tmp/work/",
-            ".tmp/skill-review-gate/", ".tmp/local-propagation/", ".tmp/push-queue/")
+            ".tmp/skill-review-gate/", ".tmp/local-propagation/", ".tmp/push-queue/", ".tmp/handoff-ledger.lock")
 TEXT_MAX = 20000
 TEXT_HEAD = 2000
 REQ_MAX = 2000

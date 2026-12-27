@@ -12,7 +12,9 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
   remind [--dir DIR] [--hours 4] [--days 30] [--now ISO] [--config CFG] [--keep-referenced DIR]...
          [--only-main-worktree]               受領済みの残りと、未受領で古いものをファイル名だけで出す
          [--received-since ISO]               --received-since を付けると、その時刻以降に受領して done していない
-                                              ものだけを出す（Stop hook 用。未受領の古いものは見ない）
+                                              ものだけを出す（Stop hook 用。未受領の古いものは見ない）。
+                                              別の会話だけが受領したと分かるものは出さない。会話の ID は環境変数
+                                              CLAUDE_CODE_SESSION_ID で、分からない時は今までどおり出す（CR-234）
   sweep [--dir DIR] [--days 30] [--now ISO] [--apply] [--config CFG] [--keep-referenced DIR]...
                                               未受領で古いものを一覧する。--apply で .tmp/archive/handoffs/ へ退避する
                                               （退避は標準動作で確認は要らない。移動なので archive から戻せる）
@@ -45,9 +47,11 @@ git_tracked: true の時、sweep --apply と done は追跡中のファイルを
 
 終了コード: 0 正常 / 2 パス・引数が不正 / 3 未受領 / 4 見出しの一致なし / 5 見出しの一致が複数
             / 6 見出しで受領したものは --confirmed が要る / 7 受領した後に本体が変わった
+            / 8 台帳の lock が取れない（何も変えていない。receive と done だけ）
 --force は利用者が指示した時だけ使う（未受領・変更・確認の検査を飛ばして削除する）。
 """
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -61,6 +65,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 REMIND_LIMIT = 5
+LEDGER_LOCK_WAIT = 5.0  # receive と done が台帳の lock を待つ長さ（秒）
 DEFAULT_DAYS = 30  # remind と sweep で同じ日数を使う（未受領で古いものの退避は確認なしの標準動作）
 
 
@@ -151,6 +156,79 @@ def save_ledger(lp, rec):
         raise
 
 
+# 台帳の lock。OS の lock（Windows は msvcrt.locking、ほかは fcntl.flock）なので、持ち主が落ちれば OS が外す。
+# lock の file は消さない（消すと、消えた file を持つ会話と新しい file を持つ会話が、同時に持ち主になる）。
+# session_ledger.py と同じ形の写し（対象へ 1 つずつ写して使う script なので、共通の部品にしない）。
+
+def _os_trylock(fd):
+    if os.name == "nt":
+        import msvcrt
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def _os_unlock(fd):
+    if os.name == "nt":
+        import msvcrt
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
+
+@contextlib.contextmanager
+def ledger_lock(lp, failed):
+    """台帳を読んで書き終わるまでの lock。取れなければ CliError(8)。failed は、していない事を言う文。"""
+    path = lp.with_suffix(".lock")
+    deadline = time.monotonic() + LEDGER_LOCK_WAIT
+    while True:
+        fd = None
+        try:
+            fd = os.open(path, os.O_RDWR | os.O_CREAT)
+            _os_trylock(fd)
+            break
+        except OSError:
+            if fd is not None:
+                os.close(fd)
+        if time.monotonic() >= deadline:
+            raise CliError(8, f"台帳の lock が取れないので、{failed}")
+        time.sleep(0.05)
+    try:
+        yield
+    finally:
+        try:
+            _os_unlock(fd)
+        except OSError:
+            pass  # 閉じれば外れる
+        os.close(fd)
+
+
+def session_id():
+    """この会話の ID（Claude Code が渡す環境変数）。無い・使えない形なら None（分からない）。"""
+    v = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    return v if re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", v) else None
+
+
+def _add_session(entry, sid):
+    """受領した会話の一覧に sid を足して返す。前の項目に一覧が無ければ、前の受領は「分からない」（None）と読む。"""
+    if entry is None:
+        return [sid]
+    ids = entry.get("session_ids")
+    if not isinstance(ids, list) or not ids:
+        ids = [None]
+    return ids if sid in ids else [*ids, sid]
+
+
+def _received_only_by_others(entry, sid):
+    """sid でない会話だけが受領したと分かる時だけ True。どちらかが分からなければ False。"""
+    ids = entry.get("session_ids")
+    return (sid is not None and isinstance(ids, list) and bool(ids)
+            and all(isinstance(i, str) and i for i in ids) and sid not in ids)
+
+
 def sha256_of(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -224,15 +302,19 @@ def cmd_receive(a):
         print("警告: frontmatter に issue: が無い（作成者は issue: <issue のパス> か issue: none を書く。"
               "remind では「issue 未記載」と出る）", file=sys.stderr)
     lp = ledger_path(target.parent)
-    rec, _ = load_ledger(lp, backup=True)
-    rec[key_of(target)] = {
-        "path": str(target),
-        "received_at": now.isoformat(timespec="seconds"),
-        "sha256": sha256_of(target),
-        "mtime": target.stat().st_mtime,
-        "matched_by": how,
-    }
-    save_ledger(lp, rec)
+    with ledger_lock(lp, "受領を記録していない。もう一度 receive する"):
+        target = check_file(target)  # 待つ間に、別の会話が done して消えていることがある
+        rec, _ = load_ledger(lp, backup=True)
+        k = key_of(target)
+        rec[k] = {
+            "path": str(target),
+            "received_at": now.isoformat(timespec="seconds"),
+            "sha256": sha256_of(target),
+            "mtime": target.stat().st_mtime,
+            "matched_by": how,
+            "session_ids": _add_session(rec.get(k), session_id()),
+        }
+        save_ledger(lp, rec)
     print(f"received: {target}" + ("（見出しで特定。done の前に利用者に確かめる）" if how == "title" else ""))
     return 0
 
@@ -241,29 +323,32 @@ def cmd_done(a):
     load_config(a)
     target = check_file(a.path, must_exist=False)
     lp = ledger_path(target.parent)
-    rec, _ = load_ledger(lp, backup=True)
-    k = key_of(target)
-    entry = rec.get(k)
-    if not target.exists():
+    if not lp.parent.is_dir():
+        raise CliError(2, f"ファイルが無い: {a.path}")
+    tracked = _git_tracked(target) if a.git_tracked else False  # git は遅いことがあるので、lock の前に済ませる
+    with ledger_lock(lp, "消していない。もう一度 done する"):
+        rec, _ = load_ledger(lp, backup=True)
+        k = key_of(target)
+        entry = rec.get(k)
+        if not target.exists():
+            if entry is not None:
+                del rec[k]
+                save_ledger(lp, rec)
+                print(f"台帳から外した（本体は既に無い）: {target}")
+                return 0
+            raise CliError(2, f"ファイルが無い: {a.path}")
+        target = check_file(a.path)
+        if not a.force:
+            if entry is None:
+                raise CliError(3, "未受領の handoff は消さない（利用者の指示がある時だけ --force）")
+            if entry.get("sha256") != sha256_of(target):
+                raise CliError(7, "受領した後に本体が変わった。自分で更新したなら receive をやり直してから done する")
+            if entry.get("matched_by") == "title" and not a.confirmed:
+                raise CliError(6, "見出しで特定して受領したもの。利用者に確かめてから --confirmed を付ける")
+        target.unlink()
         if entry is not None:
             del rec[k]
             save_ledger(lp, rec)
-            print(f"台帳から外した（本体は既に無い）: {target}")
-            return 0
-        raise CliError(2, f"ファイルが無い: {a.path}")
-    target = check_file(a.path)
-    if not a.force:
-        if entry is None:
-            raise CliError(3, "未受領の handoff は消さない（利用者の指示がある時だけ --force）")
-        if entry.get("sha256") != sha256_of(target):
-            raise CliError(7, "受領した後に本体が変わった。自分で更新したなら receive をやり直してから done する")
-        if entry.get("matched_by") == "title" and not a.confirmed:
-            raise CliError(6, "見出しで特定して受領したもの。利用者に確かめてから --confirmed を付ける")
-    tracked = _git_tracked(target) if a.git_tracked else False
-    target.unlink()
-    if entry is not None:
-        del rec[k]
-        save_ledger(lp, rec)
     print(f"deleted: {target}")
     if a.git_tracked and tracked is None:
         print("警告: git を呼べないので stage しない", file=sys.stderr)
@@ -506,16 +591,18 @@ def _sweep_cmd(a, days_given):
 
 
 def _remind_since(a, d, since_s):
-    """--received-since: その時刻以降に受領し、まだ done していないものだけを出す（Stop hook 用）。"""
+    """--received-since: その時刻以降に受領し、まだ done していないものだけを出す（Stop hook 用）。
+    別の会話だけが受領したと分かるものは外す。"""
     try:
         since = parse_now(since_s)
     except CliError as e:
         print(str(e), file=sys.stderr)
         return 2
     rec, _ = load_ledger(ledger_path(d))
+    sid = session_id()
     for e in rec.values():
         p = Path(e.get("path", ""))
-        if not p.is_file():
+        if not p.is_file() or _received_only_by_others(e, sid):
             continue
         try:
             ra = datetime.fromisoformat(e["received_at"])

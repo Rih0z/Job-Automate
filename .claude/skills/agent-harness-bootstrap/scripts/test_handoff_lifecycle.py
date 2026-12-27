@@ -4,22 +4,69 @@
 各試験は一時ディレクトリに .tmp/handoffs/ を作り、そこを cwd にして script を subprocess で呼ぶ。
 時刻は --now と os.utime で固定する。本文には印 BODY-MARKER-XYZ を入れ、出力に本文が出ないことを確かめる。
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "handoff_lifecycle.py"
 NOW = datetime(2026, 11, 11, 12, 0, 0, tzinfo=timezone(timedelta(hours=-8)))
 NOW_S = NOW.isoformat()
 MARK = "BODY-MARKER-XYZ"
+SID_ENV = "CLAUDE_CODE_SESSION_ID"
+# 台帳の lock を取って、止められるまで持ち続ける子プロセス（引数: lock の file）
+HOLDER = """
+import os, sys, time
+fd = os.open(sys.argv[1], os.O_RDWR | os.O_CREAT)
+if os.name == "nt":
+    import msvcrt
+    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+else:
+    import fcntl
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+print("ready", flush=True)
+time.sleep(600)
+"""
+# script をふつうに動かし、台帳の lock を初めて取れなかった時に 1 行だけ合図を出す子プロセス（引数: script、script の引数）
+WAITER = """
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("hl", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+trylock = getattr(m, "_os_trylock", None)
+told = []
+def wrapped(fd):
+    try:
+        trylock(fd)
+    except OSError:
+        if not told:
+            told.append(1)
+            print("waiting", flush=True)
+        raise
+m._os_trylock = wrapped
+m.LEDGER_LOCK_WAIT = 60
+sys.exit(m.main(sys.argv[2:]))
+"""
+
+
+def base_env(sid=None, **extra):
+    """親（Claude の中で流した時）の会話の ID を消した環境変数。sid を渡した時だけ入れる。"""
+    env = dict(os.environ, PYTHONUTF8="1", **extra)
+    env.pop(SID_ENV, None)
+    if sid is not None:
+        env[SID_ENV] = sid
+    return env
 
 
 def body(title="引継ぎ: テスト用", extra=""):
@@ -36,9 +83,9 @@ class Base(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
 
-    def run_cli(self, *args):
-        env = dict(os.environ, PYTHONUTF8="1")
-        p = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.root,
+    def run_cli(self, *args, sid=None):
+        env = base_env(sid)
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), *args], cwd=self.root,
                            capture_output=True, text=True, encoding="utf-8", env=env)
         return p.returncode, p.stdout, p.stderr
 
@@ -57,9 +104,9 @@ class Base(unittest.TestCase):
     def load_ledger(self):
         return json.loads(self.ledger.read_text(encoding="utf-8"))
 
-    def receive_at(self, f, hours_ago):
+    def receive_at(self, f, hours_ago, sid=None):
         now = (NOW - timedelta(hours=hours_ago)).isoformat()
-        rc, out, err = self.run_cli("receive", str(f), "--now", now)
+        rc, out, err = self.run_cli("receive", str(f), "--now", now, sid=sid)
         self.assertEqual(rc, 0, err)
 
 
@@ -166,8 +213,10 @@ class TestDone(Base):
         self.assertFalse(f.exists())
 
     def test_U10_done_missing_path(self):
-        rc, out, err = self.run_cli("done", str(self.hd / "nope.md"))
-        self.assertEqual(rc, 2)
+        for p in (self.hd / "nope.md", self.root / "nowhere" / ".tmp" / "handoffs" / "nope.md"):
+            rc, out, err = self.run_cli("done", str(p))
+            self.assertEqual(rc, 2, p)
+        self.assertFalse((self.root / "nowhere").exists())
         f = self.mk("gone.md"); self.receive_at(f, 1); f.unlink()
         rc, out, err = self.run_cli("done", str(f))
         self.assertEqual(rc, 0, err)
@@ -609,7 +658,7 @@ class TestGit(Base):
         f = sub / ".tmp" / "handoffs" / "s.md"; f.write_text(body(), encoding="utf-8")
         t = (NOW - timedelta(days=60)).timestamp(); os.utime(f, (t, t))
         env = dict(os.environ, PYTHONUTF8="1")
-        p = subprocess.run([sys.executable, str(SCRIPT), "remind", "--only-main-worktree", "--now", NOW_S],
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), "remind", "--only-main-worktree", "--now", NOW_S],
                            cwd=sub, capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertIn("s.md", p.stdout)
         wt = Path(tempfile.mkdtemp()) / "wt"
@@ -617,7 +666,7 @@ class TestGit(Base):
         try:
             (wt / ".tmp" / "handoffs").mkdir(parents=True, exist_ok=True)
             g = wt / ".tmp" / "handoffs" / "w.md"; g.write_text(body(), encoding="utf-8"); os.utime(g, (t, t))
-            p = subprocess.run([sys.executable, str(SCRIPT), "remind", "--only-main-worktree", "--now", NOW_S],
+            p = subprocess.run([sys.executable, "-S", str(SCRIPT), "remind", "--only-main-worktree", "--now", NOW_S],
                                cwd=wt, capture_output=True, text=True, encoding="utf-8", env=env)
             self.assertEqual(p.stdout, "")
         finally:
@@ -626,7 +675,7 @@ class TestGit(Base):
         try:
             (outside / ".tmp" / "handoffs").mkdir(parents=True)
             h = outside / ".tmp" / "handoffs" / "o.md"; h.write_text(body(), encoding="utf-8"); os.utime(h, (t, t))
-            p = subprocess.run([sys.executable, str(SCRIPT), "remind", "--only-main-worktree", "--now", NOW_S],
+            p = subprocess.run([sys.executable, "-S", str(SCRIPT), "remind", "--only-main-worktree", "--now", NOW_S],
                                cwd=outside, capture_output=True, text=True, encoding="utf-8",
                                env=dict(env, GIT_CEILING_DIRECTORIES=str(outside.parent)))
             self.assertIn("o.md", p.stdout)
@@ -681,9 +730,9 @@ class ReleaseBase(Base):
         self.env_extra = {"GIT_CEILING_DIRECTORIES": str(self.root.parent)}
         self.cfg = self.mk_cfg()
 
-    def run_cli(self, *args, cwd=None):
-        env = dict(os.environ, PYTHONUTF8="1", **self.env_extra)
-        p = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=cwd or self.root,
+    def run_cli(self, *args, cwd=None, sid=None):
+        env = base_env(sid, **self.env_extra)
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), *args], cwd=cwd or self.root,
                            capture_output=True, text=True, encoding="utf-8", env=env)
         return p.returncode, p.stdout, p.stderr
 
@@ -1293,7 +1342,7 @@ class TestReleaseConfigDiscovery(ReleaseBase):
         self.assertIn("config を読めない", err)
 
     def test_RC10_git_unavailable_reads_cwd_config(self):
-        probe = subprocess.run([sys.executable, "-c",
+        probe = subprocess.run([sys.executable, "-S", "-c",
                                 "import subprocess,sys\ntry:\n subprocess.run(['git','--version'],capture_output=True)\n"
                                 "except FileNotFoundError:\n sys.exit(3)\nsys.exit(0)"],
                                env=dict(os.environ, PATH=""), capture_output=True)
@@ -1475,6 +1524,331 @@ class TestReleaseConfigDiscovery(ReleaseBase):
         if os.name == "nt":
             self.assertTrue(m._is_under(Path("C:\\x"), Path("C:\\")))
             self.assertTrue(m._is_under(Path("c:\\A\\R\\x"), Path("C:\\a\\r")))
+
+
+class SessionBase(ReleaseBase):
+    """CR-234: 受領した会話の ID（session_ids）と、台帳の lock。"""
+    SINCE = (NOW - timedelta(hours=1)).isoformat()
+
+    def setUp(self):
+        super().setUp()
+        self.lock = self.root / ".tmp" / "handoff-ledger.lock"
+
+    def doc(self, name):
+        return self.mk(name, hbody(issue="none"))
+
+    def entries(self):
+        return {Path(e["path"]).name: e for e in self.load_ledger()["received"].values()}
+
+    def ids(self, name="a.md"):
+        return self.entries()[name].get("session_ids")
+
+    def edit(self, change):
+        """台帳を、script を通さずに書き換える。change は received の dict を受け取る。"""
+        led = self.load_ledger()
+        change(led["received"])
+        self.ledger.write_text(json.dumps(led, ensure_ascii=False), encoding="utf-8")
+
+    def since(self, sid=None, since=None):
+        rc, out, err = self.run_cli("remind", "--received-since", since or self.SINCE, "--now", NOW_S, sid=sid)
+        self.assertEqual((rc, err), (0, ""))
+        return out
+
+    def hold_lock(self):
+        """別のプロセスに台帳の lock を持たせる。返した物を free に渡すと外れる。"""
+        p = subprocess.Popen([sys.executable, "-S", "-c", HOLDER, str(self.lock)], stdout=subprocess.PIPE,
+                             text=True, encoding="utf-8")
+        self.addCleanup(self.free, p)
+        self.assertEqual(p.stdout.readline().strip(), "ready")
+        return p
+
+    def free(self, p):
+        p.kill()
+        p.wait()
+        p.stdout.close()
+
+    def start_waiting(self, *args, sid=None):
+        """script を別のプロセスで始め、台帳の lock を待ち始めた合図が届くまで待つ（最長 60 秒）。"""
+        p = subprocess.Popen([sys.executable, "-S", "-c", WAITER, str(SCRIPT), *args], cwd=self.root,
+                             env=base_env(sid, **self.env_extra), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, encoding="utf-8")
+
+        def cleanup():
+            p.kill()
+            p.wait()
+            p.stdout.close()
+            p.stderr.close()
+        self.addCleanup(cleanup)
+        got = []
+        t = threading.Thread(target=lambda: got.append(p.stdout.readline().strip()), daemon=True)
+        t.start()
+        t.join(60)
+        self.assertEqual(got, ["waiting"], "台帳の lock を待たなかった")
+        return p
+
+    def finish(self, p):
+        out, err = p.communicate(timeout=60)
+        return p.returncode, out, err
+
+    def call(self, m, *args, sid=None):
+        """読み込んだ script の main を、この試験のプロセスの中で呼ぶ。"""
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            os.environ.pop(SID_ENV, None)
+            if sid is not None:
+                os.environ[SID_ENV] = sid
+            rc = m.main(list(args))
+        return rc, out.getvalue(), err.getvalue()
+
+
+class TestSessionIds(SessionBase):
+    def test_H8_receive_records_session_id(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 0, sid="S1")
+        e = self.entries()["a.md"]
+        self.assertEqual(e.get("session_ids"), ["S1"])
+        self.assertEqual(set(e), {"path", "received_at", "sha256", "mtime", "matched_by", "session_ids"})
+
+    def test_H9_unusable_id_is_recorded_as_unknown(self):
+        for sid, want in ((None, None), ("", None), ("a b", None), ("x" * 129, None), ("x", "x"), ("x" * 128, "x" * 128)):
+            with self.subTest(sid=sid):
+                self.ledger.unlink(missing_ok=True)
+                self.receive_at(self.doc("a.md"), 0, sid=sid)
+                self.assertEqual(self.ids(), [want])
+
+    def test_H10_receiving_again_adds_session_and_keeps_earlier_ones(self):
+        f = self.doc("a.md")
+        for second, want in (("S1", ["S1"]), ("S2", ["S1", "S2"]), (None, ["S1", None])):
+            with self.subTest(second=second):
+                self.ledger.unlink(missing_ok=True)
+                self.receive_at(f, 1, sid="S1")
+                self.receive_at(f, 0, sid=second)
+                self.assertEqual(self.ids(), want)
+                self.assertEqual(len(self.entries()), 1)
+        for name, change in (("欄なし", lambda e: e.pop("session_ids", None)),
+                             ("文字列", lambda e: e.update(session_ids="S2")),
+                             ("空の一覧", lambda e: e.update(session_ids=[]))):
+            with self.subTest(old=name):
+                self.edit(lambda rec: [change(e) for e in rec.values()])
+                self.receive_at(f, 0, sid="S1")
+                self.assertEqual(self.ids(), [None, "S1"])
+
+    def test_H11_only_entries_received_by_others_are_dropped(self):
+        others = _load_module()._received_only_by_others
+        rows = [["S1"], ["S2"], ["S1", "S2"], ["S2", None], ["S2", 3], ["S2", ""], [], "S2"]
+        for sid in ("S1", None):
+            for ids in rows:
+                with self.subTest(sid=sid, ids=ids):
+                    self.assertIs(others({"session_ids": ids}, sid), sid == "S1" and ids == ["S2"])
+            self.assertIs(others({}, sid), False)
+        self.receive_at(self.doc("a.md"), 0, sid="S2")
+        for sid in (None, "a b"):
+            self.assertIn("a.md", self.since(sid=sid))
+
+    def test_H12_two_receivers_are_reminded_and_a_third_is_not(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 0.5, sid="S1")
+        self.receive_at(f, 0, sid="S2")
+        self.assertIn("a.md", self.since(sid="S1"))
+        self.assertIn("a.md", self.since(sid="S2"))
+        self.assertEqual(self.since(sid="S3"), "")
+
+    def test_H13_own_receipt_before_start_is_not_listed(self):
+        self.receive_at(self.doc("a.md"), 3, sid="S1")
+        self.assertEqual(self.since(sid="S1"), "")
+
+    def test_H14_plain_remind_and_done_ignore_session(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 0, sid="S1")
+        rc, out, err = self.run_cli("remind", "--now", NOW_S, sid="S2")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("受領済みで残っている: a.md", out)
+        rc, out, err = self.run_cli("done", str(f), sid="S2")
+        self.assertEqual(rc, 0, err)
+        self.assertFalse(f.exists())
+
+    def test_H17_entries_without_readable_time_are_skipped(self):
+        bad = {"no-time.md": None, "bad-time.md": "x", "empty-time.md": "", "number-time.md": 5}
+        for n in (*bad, "ok.md"):
+            self.receive_at(self.doc(n), 0, sid="S1")
+
+        def change(rec):
+            for e in rec.values():
+                n = Path(e["path"]).name
+                if n in bad:
+                    e["received_at"] = bad[n]
+                if n == "no-time.md":
+                    del e["received_at"]
+        self.edit(change)
+        lines = self.since(sid="S1").splitlines()
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("ok.md", lines[0])
+
+
+class TestLedgerLock(SessionBase):
+    def test_H15_two_sessions_receiving_same_file_are_both_recorded(self):
+        f = self.doc("a.md")
+        holder = self.hold_lock()
+        ps = [self.start_waiting("receive", str(f), "--now", NOW_S, sid=s) for s in ("S1", "S2")]
+        self.free(holder)
+        for p in ps:
+            rc, out, err = self.finish(p)
+            self.assertEqual(rc, 0, err)
+        self.assertEqual(list(self.entries()), ["a.md"])
+        self.assertEqual(sorted(self.ids()), ["S1", "S2"])
+
+    def test_H16_without_lock_nothing_changes_and_it_is_reported(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 1, sid="S1")
+        before = self.ledger.read_bytes()
+        m = _load_module()
+        self.assertEqual(getattr(m, "LEDGER_LOCK_WAIT", 5), 5, "待ちの既定は 5 秒")
+        m.LEDGER_LOCK_WAIT = 0.2
+
+        def check():
+            for args, word in ((("receive", str(f), "--now", NOW_S), "受領を記録していない"),
+                               (("done", str(f)), "消していない")):
+                self.ledger.write_bytes(before)
+                self.doc("a.md")
+                with self.subTest(args[0]):
+                    rc, out, err = self.call(m, *args, sid="S2")
+                    self.assertEqual(rc, 8, args)
+                    self.assertIn("台帳の lock が取れない", err)
+                    self.assertIn(word, err)
+                    self.assertEqual(self.ledger.read_bytes(), before)
+                    self.assertTrue(f.exists())
+        with self.subTest("持たれている"):
+            holder = self.hold_lock()
+            try:
+                check()
+            finally:
+                self.free(holder)
+        with self.subTest("開けない"):
+            self.lock.unlink(missing_ok=True)
+            self.lock.mkdir()
+            check()
+
+    def test_H18_parallel_receives_and_done_of_different_files_all_survive(self):
+        a, b, c = (self.doc(n) for n in ("a.md", "b.md", "c.md"))
+        self.receive_at(c, 1, sid="S3")
+        holder = self.hold_lock()
+        ps = [self.start_waiting("receive", str(a), "--now", NOW_S, sid="S1"),
+              self.start_waiting("receive", str(b), "--now", NOW_S, sid="S2"),
+              self.start_waiting("done", str(c), sid="S3")]
+        self.free(holder)
+        for p in ps:
+            rc, out, err = self.finish(p)
+            self.assertEqual(rc, 0, err)
+        self.assertEqual({n: e["session_ids"] for n, e in self.entries().items()}, {"a.md": ["S1"], "b.md": ["S2"]})
+        self.assertFalse(c.exists())
+
+    def test_H19_lock_of_dead_process_does_not_block(self):
+        f = self.doc("a.md")
+        self.free(self.hold_lock())
+        self.assertTrue(self.lock.exists())
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 1  # 落ちたプロセスの lock を OS が外すまでの、わずかな間を見込む
+        for args in (("receive", str(f), "--now", NOW_S), ("done", str(f))):
+            rc, out, err = self.call(m, *args, sid="S1")
+            self.assertEqual(rc, 0, err)
+            self.assertTrue(self.lock.exists(), "lock の file は消さない")
+
+    def test_H20_read_only_commands_do_not_wait_for_lock(self):
+        self.receive_at(self.doc("a.md"), 0, sid="S1")
+        issue = self.issue("issues/closed/0001.md", "# Issue 0001\n")
+        self.mk("rel.md", hbody(issue="issues/closed/0001.md"))
+        self.mk("old.md", age_days=40)
+        holder = self.hold_lock()
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        d = ("--dir", str(self.hd))
+        for args, want in ((("remind", *d, "--received-since", self.SINCE, "--now", NOW_S), "a.md"),
+                           (("remind", *d, "--now", NOW_S), "a.md"),
+                           (("sweep", *d, "--now", NOW_S), "old.md"),
+                           (("release", "--issue", str(issue), "--config", str(self.cfg)), "released:")):
+            with self.subTest(args=args[:1]):
+                rc, out, err = self.call(m, *args, sid="S1")
+                self.assertEqual(rc, 0, err)
+                self.assertIn(want, out)
+        self.assertIsNone(holder.poll(), "lock は持たれたまま")
+
+    def test_H21_file_gone_while_waiting_is_exit_2(self):
+        a, c = self.doc("a.md"), self.doc("c.md")
+        self.receive_at(c, 1, sid="S1")
+        for args, gone in ((("receive", str(a), "--now", NOW_S), a), (("done", str(c)), c)):
+            with self.subTest(args[0]):
+                holder = self.hold_lock()
+                try:
+                    p = self.start_waiting(*args, sid="S1")
+                    gone.unlink()
+                    if gone == c:
+                        self.edit(lambda rec: rec.clear())
+                    before = self.ledger.read_bytes()
+                finally:
+                    self.free(holder)
+                rc, out, err = self.finish(p)
+                self.assertEqual(rc, 2, err)
+                self.assertEqual(self.ledger.read_bytes(), before)
+
+    def test_H22_failed_replace_keeps_ledger_and_retry_works(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 1, sid="S1")
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        for args, left in ((("receive", str(f), "--now", NOW_S), ["a.md"]), (("done", str(f)), [])):
+            before = self.ledger.read_bytes()
+            with mock.patch.object(m.os, "replace", side_effect=PermissionError("使用中")):
+                with self.assertRaises(PermissionError):
+                    self.call(m, *args, sid="S1")
+            self.assertEqual(self.ledger.read_bytes(), before)
+            self.assertEqual(f.exists(), bool(left))
+            rc, out, err = self.call(m, *args, sid="S1")
+            self.assertEqual(rc, 0, err)
+            self.assertEqual(list(self.entries()), left)
+        self.assertEqual(self.load_ledger()["received"], {})
+
+    def test_H23_done_keeps_entry_added_while_waiting(self):
+        c = self.doc("c.md")
+        self.receive_at(c, 1, sid="S1")
+        holder = self.hold_lock()
+        p = self.start_waiting("done", str(c), sid="S1")
+        self.edit(lambda rec: rec.update(d=dict(next(iter(rec.values())), path=str(self.hd / "d.md"))))
+        self.free(holder)
+        rc, out, err = self.finish(p)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(list(self.entries()), ["d.md"])
+
+    def test_H24_done_asks_git_before_taking_lock(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 1, sid="S1")
+        cfg = self.mk_cfg(git_tracked=True)
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        asked = []
+
+        def tracked(path):
+            with m.ledger_lock(self.ledger, "取れない"):  # git を待つ間も、ほかの会話は lock を取れる
+                asked.append(path.name)
+            return False
+        with mock.patch.object(m, "_git_tracked", tracked):
+            rc, out, err = self.call(m, "done", str(f), "--config", str(cfg), sid="S1")
+        self.assertEqual((rc, asked), (0, ["a.md"]), err)
+        self.assertFalse(f.exists())
+
+    def test_H25_failed_delete_keeps_ledger_and_retry_works(self):
+        f = self.doc("a.md")
+        self.receive_at(f, 1, sid="S1")
+        before = self.ledger.read_bytes()
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        with mock.patch.object(m.Path, "unlink", side_effect=PermissionError("使用中")):
+            with self.assertRaises(PermissionError):
+                self.call(m, "done", str(f), sid="S1")
+        self.assertEqual(self.ledger.read_bytes(), before)
+        self.assertTrue(f.exists())
+        rc, out, err = self.call(m, "done", str(f), sid="S1")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.load_ledger()["received"], {})
 
 
 if __name__ == "__main__":

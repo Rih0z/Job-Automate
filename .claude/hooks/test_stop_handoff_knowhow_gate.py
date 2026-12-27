@@ -55,12 +55,15 @@ class Base(unittest.TestCase):
         self.env = dict(os.environ, PYTHONUTF8="1", CLAUDE_PROJECT_DIR=str(self.root),
                         GIT_CEILING_DIRECTORIES=str(self.top))
         self.env.pop("PROVENANCE_ROOT", None)
+        self.env.pop("CLAUDE_CODE_SESSION_ID", None)  # Claude の中で流した時に、本物の会話の ID を使わない
 
     def tearDown(self):
         shutil.rmtree(self.top, ignore_errors=True)
 
     def run_hook(self, hook, payload):
-        p = subprocess.run([BASH, str(hook)], input=json.dumps(payload), cwd=self.root, capture_output=True,
+        """payload は入力の JSON にする物。文字列なら、そのまま渡す。"""
+        text = payload if isinstance(payload, str) else json.dumps(payload)
+        p = subprocess.run([BASH, str(hook)], input=text, cwd=self.root, capture_output=True,
                            text=True, encoding="utf-8", env=self.env, timeout=60)
         out = p.stdout.strip()
         return p.returncode, (json.loads(out) if out else None), p.stderr
@@ -79,14 +82,20 @@ class Base(unittest.TestCase):
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps({"session_id": sid, "started_at": when.isoformat(timespec="seconds")}), encoding="utf-8")
 
-    def receive(self, name, when):
+    def receive(self, name, when, sid=None):
         f = self.root / ".tmp" / "handoffs" / name
         f.write_text("---\nissue: none\n---\n# 引継ぎ\n", encoding="utf-8")
         # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
         p = subprocess.run([sys.executable, "-S", str(HL), "receive", str(f), "--now", when.isoformat(timespec="seconds")],
-                           cwd=self.root, capture_output=True, text=True, encoding="utf-8", env=self.env)
+                           cwd=self.root, capture_output=True, text=True, encoding="utf-8",
+                           env=dict(self.env, CLAUDE_CODE_SESSION_ID=sid) if sid else self.env)
         self.assertEqual(p.returncode, 0, p.stderr)
         return f
+
+    def done(self, f):
+        p = subprocess.run([sys.executable, "-S", str(HL), "done", str(f)], cwd=self.root, capture_output=True,
+                           text=True, encoding="utf-8", env=self.env)
+        self.assertEqual(p.returncode, 0, p.stderr)
 
 
 class TestSessionStartTime(Base):
@@ -182,6 +191,151 @@ class TestStopHandoff(Base):
         self.assertIsNone(out, "別の hook の block で継続中の turn では発火しない")
         rc, out, err = self.stop("S1", active=False)
         self.assertEqual(out and out.get("decision"), "block", out)
+
+
+class TestStopHandoffSessions(Base):
+    """CR-234: 別の会話だけが受領した資料では止めず、受領した会話は done するまで止める。"""
+    CANNOT = ("[handoff-knowhow-gate] 受領した handoff を評価できない（止めていません）。"
+              "handoff_lifecycle.py remind を手で流して確かめる")
+
+    def setUp(self):
+        super().setUp()
+        self.now = datetime.now(timezone.utc).astimezone()
+        self.start_at = self.now - timedelta(hours=1)
+        self.got_at = self.now - timedelta(minutes=30)
+        self.set_start("S1", self.start_at)
+
+    def blocked(self, res, *names):
+        rc, out, err = res
+        self.assertEqual(rc, 0, err)
+        self.assertEqual((out or {}).get("decision"), "block", out)
+        for n in names:
+            self.assertIn(n, out["reason"])
+        return out
+
+    def silent(self, res):
+        rc, out, err = res
+        self.assertEqual(rc, 0, err)
+        self.assertIsNone(out)
+
+    def with_stub(self, code):
+        """hook を一時の project に写し、隣の handoff_lifecycle.py を代役にして、S1 の終了を流す。"""
+        hook = self.root / ".claude" / "hooks" / HOOK.name
+        script = self.root / ".claude" / "skills" / "agent-harness-bootstrap" / "scripts" / "handoff_lifecycle.py"
+        for p in (hook, script):
+            p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(HOOK, hook)
+        script.write_text("import os, sys\n" + code, encoding="utf-8")
+        return self.run_hook(hook, {"session_id": "S1", "stop_hook_active": False, "hook_event_name": "Stop"})
+
+    def test_J13_two_open_sessions_stop_only_for_their_own(self):
+        self.set_start("S2", self.start_at)
+        self.receive("a.md", self.got_at, sid="S1")
+        self.receive("b.md", self.got_at, sid="S2")
+        for sid, mine, other in (("S1", "a.md", "b.md"), ("S2", "b.md", "a.md")):
+            out = self.blocked(self.stop(sid), mine)
+            self.assertNotIn(other, out["reason"])
+            self.assertNotRegex(out["reason"], r"\bS[12]\b")
+
+    def test_J14_only_another_session_received(self):
+        self.set_start("S2", self.start_at)
+        self.receive("b.md", self.got_at, sid="S2")
+        self.silent(self.stop("S1"))
+        self.blocked(self.stop("S2"), "b.md")
+
+    def test_J15_receiver_is_stopped_after_resume_until_done(self):
+        f = self.receive("a.md", self.got_at, sid="S1")
+        self.blocked(self.stop("S1"), "a.md")
+        rc, out, err = self.start("S1", "resume")
+        self.assertEqual(rc, 0, err)
+        self.blocked(self.stop("S1"), "a.md")
+        self.done(f)
+        self.silent(self.stop("S1"))
+
+    def test_J16_hook_uses_session_id_of_its_input(self):
+        self.set_start("S2", self.start_at)
+        self.receive("a.md", self.got_at, sid="S1")
+        self.env["CLAUDE_CODE_SESSION_ID"] = "S2"
+        self.blocked(self.stop("S1"), "a.md")
+        self.env["CLAUDE_CODE_SESSION_ID"] = "S1"
+        self.silent(self.stop("S2"))
+
+    def test_J17_script_that_does_not_know_session_ids_still_stops(self):
+        want = ["remind", "--received-since", self.start_at.isoformat(timespec="seconds"),
+                "--dir", os.path.join(str(self.root), ".tmp", "handoffs")]
+        out = self.with_stub(f"if sys.argv[1:] != {want!r}:\n    sys.exit(2)\nprint('OLD-LINE')\n")
+        self.blocked(out, "OLD-LINE")
+
+    def test_J18_cannot_evaluate_handoffs_notifies_without_stopping(self):
+        with self.subTest("台帳が無い"):
+            self.silent(self.stop("S1"))
+        self.receive("b.md", self.got_at, sid="S2")
+        with self.subTest("別の会話の資料だけ"):
+            self.silent(self.stop("S1"))
+        ledger = self.root / ".tmp" / "handoff-ledger.json"
+        good = ledger.read_bytes()
+        config = self.root / ".claude" / "handoff-lifecycle.json"
+
+        def broken_ledger():
+            ledger.write_text("{", encoding="utf-8")
+            return self.stop("S1")
+
+        def broken_config():
+            ledger.write_bytes(good)
+            config.write_text("{", encoding="utf-8")
+            res = self.stop("S1")
+            config.unlink()
+            return res
+
+        def broken_start():
+            self.session_file("S1").write_text('{"started_at": "x"}', encoding="utf-8")
+            res = self.stop("S1")
+            self.set_start("S1", self.start_at)
+            return res
+        for name, run in (("台帳", broken_ledger), ("設定", broken_config), ("開始時刻が時刻でない", broken_start),
+                          ("標準エラーと終了コード 1", lambda: self.with_stub("print('MARK', file=sys.stderr)\nsys.exit(1)\n")),
+                          ("標準エラーだけ", lambda: self.with_stub("print('MARK', file=sys.stderr)\n")),
+                          ("終了コード 1 だけ", lambda: self.with_stub("sys.exit(1)\n"))):
+            with self.subTest(name):
+                rc, out, err = run()
+                self.assertEqual(rc, 0, err)
+                self.assertEqual(out, {"systemMessage": self.CANNOT})
+
+    def test_J19_listed_handoff_stops_even_if_remind_then_fails(self):
+        out = self.blocked(self.with_stub("print('LISTED')\nprint('MARK', file=sys.stderr)\nsys.exit(1)\n"), "LISTED")
+        self.assertNotIn("systemMessage", out)
+        self.assertNotIn("MARK", out["reason"])
+
+    def test_J20_unknown_session_in_input_passes_silently(self):
+        self.receive("a.md", self.got_at, sid="S1")
+        self.receive("unknown.md", self.got_at)  # どの会話にも知らせる資料。検査を外せば必ず止まる
+        self.env["CLAUDE_CODE_SESSION_ID"] = "S1"  # 環境変数に ID があっても、入力の ID の代わりに使わない
+        base = {"stop_hook_active": False, "hook_event_name": "Stop"}
+        for payload in ("{", base):
+            with self.subTest(payload=payload):
+                self.silent(self.run_hook(HOOK, payload))
+        # 形の検査を外すと読まれる所に、開始時刻の file を置いておく（「file が無い」で同じ結果にならないように）
+        for sid in ("", "../S1", "S..1", "a b", "x" * 129, 1):
+            with self.subTest(sid=sid):
+                self.set_start(str(sid), self.start_at)
+                self.silent(self.stop(sid))
+        for text in ("{", "{}", '{"started_at": 5}', '{"started_at": ""}'):
+            with self.subTest(start_file=text):
+                self.session_file("S1").write_text(text, encoding="utf-8")
+                self.silent(self.stop("S1"))
+
+    def test_J20b_longest_session_id_is_accepted(self):
+        sid = "x" * 128
+        self.set_start(sid, self.start_at)
+        self.receive("a.md", self.got_at, sid=sid)
+        self.blocked(self.stop(sid), "a.md")
+
+    def test_J21_python_environment_that_writes_to_stderr_is_not_a_failure(self):
+        site = self.top / "site"
+        site.mkdir()
+        (site / "sitecustomize.py").write_text("import sys\nprint('MARK', file=sys.stderr)\n", encoding="utf-8")
+        self.env["PYTHONPATH"] = str(site)
+        self.silent(self.stop("S1"))
 
 
 @unittest.skipUnless(GIT, "git が無い")

@@ -9,11 +9,14 @@
 #   - handoff: SessionStart（hook-session-start-setup.sh）が書いた .tmp/session-start/<session_id>.json の開始時刻を読み、
 #     handoff_lifecycle.py remind --received-since <開始時刻> で「この session の開始後に受領し、done していない」ものを出す。
 #     開始時刻の file が無い session（hook の導入前に始まった等）では見ない。
+#     入力の session_id を環境変数 CLAUDE_CODE_SESSION_ID で渡し、別の session だけが受領したと分かるものは外させる（CR-234）。
+#     remind が失敗した時（終了コードが 0 でないか、標準エラーに出力がある）は、止めずに systemMessage で知らせる。
 #   - knowhow: .claude/knowhow.json があれば knowhow_check.py --new-since HEAD で、HEAD と比べて増えた queued を見る。
 #     前からある queued だけなら止めず、systemMessage で知らせる（関係ない session を止めない）。
 #   - どちらかがあれば {"decision":"block","reason":...} を出す。
-# 限界: 同じ repo で並行する session の受領は時刻でしか分けられないので、別 session の受領が混じることがある。
-#   block は 1 回だけなので、混じった時は Claude が「自分の受領でない」と判断して終われる（hooks-reference.md に記載）。
+# 限界: 受領した session の ID が分からない handoff（ID を残す前の受領など）は、別 session の受領でも混じる。その時は Claude が
+#   「自分の受領でない」と判断して終われる。/clear・/resume・/branch の前に裏で始めた作業が、後から receive した時は、
+#   前の ID が残り、本人にも知らせないことがある（hooks-reference.md に記載）。
 #   python が見つからない時・検査の python が異常終了した時は、評価できない旨を systemMessage で出して通す。
 # 入力: Stop の hook の JSON を stdin で受け、python にも stdin で渡す（argv だと長い入力で溢れ、黙って通るため）。
 # データの置き場（repo のルート）: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
@@ -34,7 +37,7 @@ for cand in python3 python py; do
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break
   fi
 done
@@ -62,13 +65,13 @@ if not isinstance(ev, dict) or ev.get("stop_hook_active"):
 reasons, notes = [], []
 
 
-def run(args):
+def run(args, **env):
     if not os.path.isfile(args[0]):
         notes.append(f"script が無いので評価できない: {args[0]}")
         return None
     try:
-        return subprocess.run([sys.executable, *args], cwd=root, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=20)
+        return subprocess.run([sys.executable, "-S", *args], cwd=root, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=20, env={**os.environ, **env})
     except Exception as ex:  # 評価できない時は止めない
         notes.append(f"{args[0]} を実行できない（{type(ex).__name__}）")
         return None
@@ -87,8 +90,11 @@ if isinstance(sid, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", sid) and ".."
         cfg = os.path.join(root, ".claude", "handoff-lifecycle.json")
         args = [handoff_lifecycle, "remind", "--received-since", started]
         args += ["--config", cfg] if os.path.isfile(cfg) else ["--dir", os.path.join(root, ".tmp", "handoffs")]
-        p = run(args)
+        p = run(args, CLAUDE_CODE_SESSION_ID=sid)
         if p is not None:
+            if p.returncode != 0 or p.stderr.strip():
+                notes.append("受領した handoff を評価できない（止めていません）。"
+                             "handoff_lifecycle.py remind を手で流して確かめる")
             lines = [l for l in p.stdout.splitlines() if l.strip()]
             if lines:
                 reasons.append("この session で受領し、done していない handoff があります: " + " / ".join(lines)
