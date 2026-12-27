@@ -13,8 +13,9 @@ allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.2.1"
+  version: "1.2.2"
   history: |
+    1.2.2 (2026-12-27) event-report の attribution 軸に、採点者へ渡す原文（`materials`）と、渡せない時は「未確認」と書くことを足した（CR-233）。軸の問い・配点・合格点は変えていない。
     1.2.1 (2026-12-26) G3 の exceptions への追記が「編集しない」の例外だと書き、終了コード 1 の見分け方と、対になる項目は ID だけを渡すことを直した。偏見や差別につながる表現を、点と合否を変えずに必ず直すよう求める 1 文を、採点者への指示に足した（CR-223）。
     1.2.0 (2026-12-26) 選んだ JSON に、使う軸と blocker に当たる日本語の基準の項目（ID・文・確かめ方）を入れた。やさしい日本語の項目は `--plain` の時だけ渡す。前提の節を足し、採点者が読んでよい file の書き方を JSON の指示とそろえた。
     1.1.3 (2026-12-25) conveyance の例の英語名を丸括弧から鉤括弧に替えた（scoring.json の写し）。instruction_echo の差分・規則 15〜24 の扱い・blocker の検査の範囲・採点者が読んでよい file の説明を、実際に合わせた。
@@ -46,17 +47,17 @@ metadata:
 1. **資料の種類を決める。** 依頼者の宣言を優先する。決められなければ依頼者に聞く（推測で決めない）。種類の一覧は `python scripts/select_viewpoints.py --list`（この skill のフォルダ基準。リポジトリ直下からは `.claude/skills/select-slop-viewpoints/scripts/select_viewpoints.py`）。
 2. **観点を選ぶ。** `python scripts/select_viewpoints.py --doc-type <id> --output <path>`。日本語が母語でない人を読み手に含む文書か、できるだけ平易に読ませたい文書の時だけ `--plain` を付ける。依頼文か文書の中身から決め、分からない時は付けず、付けなかったことを合否と一緒に報告する。出力 JSON は次を持つ。
    - `rules`: 14 規則それぞれの扱い（`apply` 適用 / `skip` 指摘しない / `modify` 条件付きで変えて適用 / `conditional` 条件の範囲だけ適用）、条件（`condition`）、`skip` の受け持ち先（`covered_by`）。
-   - `axes`: 使う 5 軸の質問文・1/5/10 点の anchor・配点。種類ごとの調整（`override`）があれば、根拠・緩めない点・減点が残る反例を含む。
+   - `axes`: 使う 5 軸の質問文・1/5/10 点の anchor・配点。種類ごとの調整（`override`）があれば、根拠・緩めない点・減点が残る反例を含む。資料のほかに要る物がある軸は `materials` を持つ（今は `event-report` の attribution の原文だけ）。
    - `blockers`: 点に関わらず最優先で是正する項目。
    - `japanese_items`: 使う軸と blocker に当たる、日本語の基準の項目（ID・題・文・確かめ方）。`stop-ai-slop-jp` の対応表から引くので、この skill には写しを持たない。種類による差は、使う軸の差から出る（`event-report` は stance を使わないので、その項目も入らない）。`other_ids` は別のカタログの項目（例: `DOC-66`）の番号だけを持つ。`plain` は、`--plain` を付けた時は、やさしい日本語の項目と、対になる一般の項目の ID と、指摘の置き場を持ち、付けない時は `applied: false` と当てる場面だけを持つ。対応表の無い版の `stop-ai-slop-jp` では `null`。
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
-3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と、手順 2 の JSON と、`stop-ai-slop-jp` のフォルダのパスの 3 つだけを渡す。採点者は、JSON の文がパスを挙げる file（`references/tech-writing.md`・`criteria/calque-terms.json` など）をそのフォルダから読んでよい。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
-4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
+3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と、手順 2 の JSON と、`stop-ai-slop-jp` のフォルダのパスの 3 つを渡す。`axes` に `materials` を持つ軸がある時だけ、そこに書かれた物も渡す（`event-report` では、報告の元になった発表資料や公式ページの写しなどの原文）。渡した原文と、用意できなかった原文の一覧も採点者に伝える。用意できなかった分は、採点者が原文とのずれを「未確認」と書く。これ以外は渡さない。採点者は、JSON の文がパスを挙げる file（`references/tech-writing.md`・`criteria/calque-terms.json` など）をそのフォルダから読んでよい。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
+4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。採点者が「未確認」と書いた文は、3 回分をまとめて、合否と一緒に利用者へ報告する。未確認が残る間は、点が条件に届いていても確定したと報告せず、原文で確かめるか、未確認のまま使うかを利用者に決めてもらう（原文を渡さないと、限定を強めた文があっても高い点が出るため）。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
 
 ## 使用例
 
-- 利用者「イベント参加報告の資料を確定前にレビューしたい。観点を選んで」→ 種類を `event-report` と確認し、`select_viewpoints.py --doc-type event-report --output <path>` を実行して JSON を保存し、別エージェントの採点者に資料と JSON と `stop-ai-slop-jp` のフォルダのパスを渡す。→ 採点者は attribution 軸を含む 5 軸で採点し、R10 は指摘しない。
+- 利用者「イベント参加報告の資料を確定前にレビューしたい。観点を選んで」→ 種類を `event-report` と確認し、`select_viewpoints.py --doc-type event-report --output <path>` を実行して JSON を保存し、別エージェントの採点者に資料と JSON と `stop-ai-slop-jp` のフォルダのパスと、報告の元になった原文を渡す。→ 採点者は attribution 軸を含む 5 軸で採点し、R10 は指摘しない。
 - 利用者「この記事、AI 臭くないか見て」（種類の宣言なし）→ 推測で種類を決めず、「ブログ・体験記、イベント参加報告資料、調査・分析レポート、技術文書のどれか」を聞く。→ 回答の種類で上の手順を行う。
 
 ## 終了コードと失敗時の対処

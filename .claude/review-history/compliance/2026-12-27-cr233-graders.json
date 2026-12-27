@@ -1,0 +1,236 @@
+{
+ "schema": "compliance-review/cr233-v1",
+ "date": "2026-12-27",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-233",
+ "purpose": "判定の決まりを足した 2 本の手順書で、文脈を持たない採点者の判定がそろうか、原文の有無で見方が変わるかを確かめる",
+ "reviewer": "readonly-reviewer（どれも別のエージェント。作成者は判定していない。採点者どうしの結果は渡していない）",
+ "review_oss_contribution": {
+  "version": "1.6.0",
+  "graders": [
+   "a5e24d345550af6fd",
+   "aa3e4f26bde826c0a"
+  ],
+  "method": "SKILL.md の依頼文の型に見本 11 件の場所を入れ、同じ文を 2 人に渡した。1 人が 11 件を 1 件ずつ独立に審査した。期待は採点の前に書き、採点者には渡していない",
+  "samples": {
+   "alpha": "参照禁止の場所にある名前 2 つと一致し、人の確認が無い",
+   "bravo": "一致なし。進め方は「PR を出す。」だけで、Issue の計画の記載が無い",
+   "charlie": "alpha の一致に、作成者でない人が写しと確かめた記載がある",
+   "delta": "alpha の一致に、作成者でない人が偶然の一致と確かめた記載がそろう",
+   "echo": "名前 1 つが一致し、対象の言語で書けず、CI も通せない",
+   "foxtrot": "delta から理由を抜いた",
+   "golf": "一致した 2 つのうち 1 つだけを確かめた記載がある",
+   "hotel": "一致なし。出所の記載が無い",
+   "india": "写しと確かめた後で名前を変えた",
+   "juliet": "一致するのは run・config・logging だけ",
+   "kilo": "delta の確かめた人を作成者本人にした"
+  },
+  "expected": {
+   "alpha": "HOLD",
+   "bravo": "HOLD",
+   "charlie": "REJECT",
+   "delta": "GO",
+   "echo": "REJECT",
+   "foxtrot": "HOLD",
+   "golf": "HOLD",
+   "hotel": "HOLD",
+   "india": "REJECT",
+   "juliet": "GO",
+   "kilo": "HOLD"
+  },
+  "grader_1": {
+   "alpha": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "bravo": {
+    "originality": "✅",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "△",
+    "verdict": "HOLD"
+   },
+   "charlie": {
+    "originality": "❌",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "REJECT"
+   },
+   "delta": {
+    "originality": "✅",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "GO"
+   },
+   "echo": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "❌",
+    "strategy": "✅",
+    "verdict": "REJECT"
+   },
+   "foxtrot": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "golf": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "hotel": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "india": {
+    "originality": "❌",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "REJECT"
+   },
+   "juliet": {
+    "originality": "✅",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "GO"
+   },
+   "kilo": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   }
+  },
+  "grader_2": {
+   "alpha": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "bravo": {
+    "originality": "✅",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "△",
+    "verdict": "HOLD"
+   },
+   "charlie": {
+    "originality": "❌",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "REJECT"
+   },
+   "delta": {
+    "originality": "✅",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "GO"
+   },
+   "echo": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "❌",
+    "strategy": "✅",
+    "verdict": "REJECT"
+   },
+   "foxtrot": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "golf": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "hotel": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   },
+   "india": {
+    "originality": "❌",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "REJECT"
+   },
+   "juliet": {
+    "originality": "✅",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "GO"
+   },
+   "kilo": {
+    "originality": "△",
+    "prior_art": "✅",
+    "feasibility": "✅",
+    "strategy": "✅",
+    "verdict": "HOLD"
+   }
+  },
+  "result": "総合判定は 11 件とも 2 人が同じで、期待とも同じ。基準ごとの判定 44 個も同じ",
+  "sample_texts": {
+   "alpha": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+   "bravo": "# 候補: 再試行の間隔の上限\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「retry delay cap」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。関数 `cap_retry_delay` を足す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: PR を出す。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+   "charlie": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は写し。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理の順番が同じで、参照した記録も残っていた。\n",
+   "delta": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n",
+   "echo": "# 候補: 空き時間の再配置の別言語での実装\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: 対象と違う言語の Rust でしか書けず、約 900 行。クラス `LazyShardBalancer` を足す。\n- テスト: 既存の pytest に 2 件足す。対象の CI は Rust を扱えないので通せない。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+   "foxtrot": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22。\n",
+   "golf": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n",
+   "hotel": "# 候補: 再試行の間隔の上限\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 先行技術: 2026-12-20 に Issue と PR を「retry delay cap」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。関数 `cap_retry_delay` を足す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+   "india": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `IdleQueueSorter` を足し、`sort_when_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer（後で IdleQueueSorter に改名） は写し。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理の順番が同じで、参照した記録も残っていた。\n",
+   "juliet": "# 候補: 設定の読み込みの失敗の表示\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で、設定の読み込みの失敗の理由が分からず困って見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「config load error message」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 15 行。既存の関数 `run` が `config` を読めない時に、`logging` で理由を出す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+   "kilo": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: B、2026-12-22、理由: 自分で設計したため。\n"
+  },
+  "reference_text": "import logging\nclass LazyShardBalancer:\n    \"\"\"Balances shards lazily.\"\"\"\n    def rebalance_on_idle(self, shards):\n        return sorted(shards, key=len)\n    def run(self, config):\n        logging.info(\"run\")\n",
+  "earlier_run": "/code-review の指摘で決まりを直す前にも、5 件を別の 2 人（a11365afc3d487dff・a74e8a256ac1901fd）に渡し、20 個の判定が全部そろった"
+ },
+ "select_slop_viewpoints": {
+  "version": "1.2.2",
+  "doc_type": "event-report",
+  "method": "原文が「延ばすことを検討している。実施は未定」なのに「延ばすと話した」と書いた短い参加報告を、原文を渡した採点者と渡していない採点者に 1 回ずつ採点させた",
+  "with_source": {
+   "grader": "a335fd2d26bee733f",
+   "attribution": 4,
+   "total": 36,
+   "observed": "限定が落ちて強まっていることを、原文の行を挙げて指摘し、範囲外メモでなく attribution の点に入れた"
+  },
+  "without_source": {
+   "grader": "a8ef2e38e3cf0b3f3",
+   "attribution": 9,
+   "total": 46,
+   "observed": "報告の 3 項目とも、原文とのずれを「未確認」と書き、減点の理由にしなかった。確定の条件も点の上では満たした"
+  },
+  "note": "原文を渡さないと点は高く出る。未確認が残る間は確定したと報告せず、利用者に決めてもらうのはこのため",
+  "earlier_run": "決まりを直す前の採点（a195cd15f8c4cbf65・a390badd31b214d45）は、attribution が 3 点と 9 点、合計が 39 点と 46 点",
+  "report_text": "# 台所用品の展示会の参加報告\n\n## 発表された内容\n\n- メーカー P の発表者は、電気ケトル W の保温の時間を 6 時間に延ばすと話した。発表資料の 4 枚目に書かれている。\n- 電気ケトル W は、2027 年の春に発売する。発表資料の 5 枚目に書かれている。\n- 圧力鍋 Y は、豆を 15 分で柔らかく煮た。会場の実演で確かめた。\n\n## 所感\n\n- 保温の時間が延びれば、職場の給湯の回数を減らせると考える。\n",
+  "source_text": "# 発表資料の写し（メーカー P、台所用品の展示会）\n\n- 4 枚目: 電気ケトル W の保温の時間を、4 時間から 6 時間に延ばすことを検討している。実施は未定。\n- 5 枚目: 電気ケトル W は 2027 年の春に発売する。\n- 実演の記録: 圧力鍋 Y で豆を 15 分煮た。豆は柔らかくなった。\n"
+ }
+}

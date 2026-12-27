@@ -349,6 +349,18 @@ def main():
     a, b = told(["--doc-type", "blog"]), told(["--doc-type", "blog", "--plain"])
     check("採点者への指示: 項目の扱いと、軸の問いを優先することを書く", "japanese_items は" in a and "keeps" in a.split("japanese_items は")[1], a)
     check("採点者への指示: 差別的な表現は、点を変えずに必ず直すよう求める", "差別につながる表現" in a and "必ず直すよう求める。点と合否は変えない。引用と、その表現自体を論じる文は除く" in a, a)
+    code, out, err = run(["--doc-type", "event-report"])
+    attr = next((x for x in json.loads(out)["axes"] if x["id"] == "attribution"), {}) if code == 0 else {}
+    mats = attr.get("materials") or ""
+    check("event-report: 原文がある時は照らし、無い時は「未確認」と書かせる文が attribution 軸に入る",
+          "原文も渡す" in mats and "渡された時は" in mats and "渡されていない時は" in mats and "「未確認」" in mats, attr or err)
+    for label, want in (("推測で指摘しない", "推測で指摘せず"), ("未確認を減点の理由にしない", "減点の理由にしない"),
+                        ("一部だけの時は、渡していない原文の分を未確認とする", "渡していない原文に当たる文"), ("合否と一緒に報告する", "合否と一緒に必ず報告")):
+        check("event-report の原文: %s" % label, want in mats, mats)
+    ev = told(["--doc-type", "event-report"])
+    check("採点者への指示: 原文とのずれは scoring_scope の例外として軸の点に入れる", "scoring_scope" in ev.split("axes に materials")[-1] and "その軸の点に入れる" in ev, ev)
+    check("採点者への指示: materials のある軸がある種類だけ、その物を採点の材料に足す",
+          "materials" in told(["--doc-type", "event-report"]) and all("materials" not in told(["--doc-type", t]) for t in ("blog", "analysis-report", "tech-doc")))
     check("採点者への指示: 名前の読み替えは --plain の時だけ", "読み替える" in b and "読み替える" not in a, b)
     drop = lambda d, _: d.pop("evidence_catalog")  # noqa: E731
     code, out, err = with_slop(drop, "--doc-type", "blog")

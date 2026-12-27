@@ -263,8 +263,9 @@ class Catalog:
             ov = (t.get("axis_overrides") or {}).get(aid)
             ax = {"id": aid, "name": d.get("name", aid), "weight": weight, "source": src,
                   "question": d.get("question"), "anchors": d.get("anchors"), "note": d.get("note")}
-            if "replaces" in d:
-                ax["replaces"] = d["replaces"]
+            for k in ("replaces", "materials"):
+                if k in d:
+                    ax[k] = d[k]
             if ov:
                 ax["question"], ax["anchors"] = ov["question"], ov["anchors"]
                 ax["override"] = {k: ov[k] for k in ("ground", "keeps", "counter_examples")}
@@ -297,6 +298,9 @@ class Catalog:
                 "confirm_rule があれば、合格した資料を確定する時の条件として従う。指摘は、確定条件に影響する指摘と軽微な指摘（1 点未満の好みの差）に分けて返す。",
             ],
         }
+        if any("materials" in ax for ax in out_axes):
+            sel["instructions_for_scorers"].append(
+                "axes に materials を持つ軸がある。そこに書かれた物は、採点の材料に加えてよい。渡されたか、渡されていないかに応じて、materials の文のとおりに見る。渡された原文とのずれは、procedure.scoring_scope の例外として、範囲外メモでなくその軸の点に入れる。ほかの軸と、渡された物に無い事実の突合には、scoring_scope をそのまま当てる。")
         if sel["japanese_items"]:
             sel["instructions_for_scorers"].append(
                 "japanese_items は、指摘の根拠にする日本語の基準の項目。指摘に当たる項目があれば ID を添える。項目に外れていても、軸の問いにも blocker にも当たらない所は軽微な指摘にし、点と合否を変えない。other_ids は、別のカタログの項目の番号で、文は渡していない。項目が、この JSON の軸の問い・keeps・condition・notes・layout とぶつかる時は、項目でなくそちらに従う（出典が言っていない具体を足させない、など）。")
