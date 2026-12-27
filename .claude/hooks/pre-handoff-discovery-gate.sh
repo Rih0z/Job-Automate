@@ -35,7 +35,7 @@ for cand in python3 python py; do
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break
   fi
 done

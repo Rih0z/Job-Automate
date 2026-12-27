@@ -24,5 +24,5 @@ done
 [[ -n "$PYTHON" ]] || exit 0
 [[ -f "$SCRIPT" ]] || exit 0
 export PYTHONUTF8=1
-"$PYTHON" "$SCRIPT" hook session-start --root "$ROOT" 2>/dev/null
+"$PYTHON" -S "$SCRIPT" hook session-start --root "$ROOT" 2>/dev/null
 exit 0

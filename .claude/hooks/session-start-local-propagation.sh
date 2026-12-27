@@ -4,7 +4,7 @@
 #   （SessionStart の stdout は context に入る。原則 hooks.sessionstart-stdout-is-context）。
 #
 # 規則の本体: CLAUDE.md の KH-0021。処理は local_propagation.py hook session-start に任せる。
-# python は WindowsApps の外で `-c "print(1)"` で起動を確かめてから選ぶ（stop の入口と同じ）。見つからない時は何もせず通す。試験の継ぎ目: LOCAL_PROPAGATION_PYTHON（stop の入口と同じ）。
+# python は WindowsApps の外で `-S -c "print(1)"` で起動を確かめてから選ぶ（stop の入口と同じ）。見つからない時は何もせず通す。試験の継ぎ目: LOCAL_PROPAGATION_PYTHON（stop の入口と同じ）。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 
 set -uo pipefail
@@ -20,10 +20,10 @@ else
   for cand in python3 python py; do
     p="$(command -v "$cand" 2>/dev/null)" || continue
     case "$p" in */WindowsApps/*) continue ;; esac
-    if "$cand" -c "print(1)" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
+    if "$cand" -S -c "print(1)" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
   done
 fi
 [[ -n "$PYTHON" && -f "$SCRIPT" ]] || exit 0
 export PYTHONUTF8=1
-printf '%s' "$INPUT" | "$PYTHON" "$SCRIPT" hook session-start --root "$ROOT" 2>/dev/null
+printf '%s' "$INPUT" | "$PYTHON" -S "$SCRIPT" hook session-start --root "$ROOT" 2>/dev/null
 exit 0

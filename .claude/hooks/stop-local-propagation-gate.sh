@@ -23,7 +23,7 @@ else
   for cand in python3 python py; do
     p="$(command -v "$cand" 2>/dev/null)" || continue
     case "$p" in */WindowsApps/*) continue ;; esac
-    if "$cand" -c "print(1)" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
+    if "$cand" -S -c "print(1)" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
   done
 fi
 if [[ -z "$PYTHON" || ! -f "$SCRIPT" ]]; then
@@ -31,7 +31,7 @@ if [[ -z "$PYTHON" || ! -f "$SCRIPT" ]]; then
   exit 0
 fi
 export PYTHONUTF8=1
-OUT="$(printf '%s' "$INPUT" | "$PYTHON" "$SCRIPT" hook stop --root "$ROOT")"
+OUT="$(printf '%s' "$INPUT" | "$PYTHON" -S "$SCRIPT" hook stop --root "$ROOT")"
 RC=$?
 if [[ $RC -ne 0 ]]; then
   # hook stop は常に 0 を返すので、0 でないのは異常終了（import の失敗・構文の誤りなど）だけ
