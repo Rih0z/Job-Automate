@@ -1,12 +1,12 @@
 ---
 name: review-oss-contribution
-description: "手動専用。/review-oss-contribution で起動する。OSS 貢献候補（候補ごとに 1 つの .md ファイル）を、独自性・先行技術・実現可能性・戦略の 4 基準で審査し、候補ごとに GO / HOLD / REJECT を返す。別エージェントを起動して審査する（自己審査しない）。使わない場面: 提案書（review-proposal）、ブログ記事（review-blog）、スライド（review-slides）、コード差分（review-changes）、実装の総合評価（review-implementation）。"
+description: "OSS 貢献候補（候補ごとに 1 つの .md ファイル）を、独自性・先行技術・実現可能性・戦略の 4 基準で審査し、候補ごとに GO / HOLD / REJECT を返す。手動専用で、/review-oss-contribution で起動する。別エージェントを起動して審査する（自己審査しない）。使わない場面: 提案書（review-proposal）、ブログ記事（review-blog）、スライド（review-slides）、コード差分（review-changes）、実装の総合評価（review-implementation）。"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Agent
 argument-hint: "[candidates-dir] (省略時は ./oss-contributions/open/)"
 metadata:
   provenance: author-preference
-  version: "1.4.2"
+  version: "1.5.0"
 ---
 
 # OSS貢献候補の審査（エージェント分離実行）
@@ -40,7 +40,10 @@ metadata:
 4. skill ディレクトリの `references/rubric.md` の完全パス（yaml が無い環境の判定規則・共通原則・重大度。常に渡す）
 5. skill ディレクトリの `criteria/oss-contribution.json` の完全パス（4基準の checks・判定ルールの SoT）
 6. skill ディレクトリの `references/output-format.md` の完全パス（出力形式と出力に含めない情報）
+7. 参照禁止ディレクトリの完全パス（再配布が認められないソースや流出ソースを置いた場所。汚染検知で照合する相手）
 ```
+
+参照禁止ディレクトリは、まず repo の CLAUDE.md・README などの記載を探し、見つからなければユーザーに有無と場所を聞く。無いと分かった時だけ「なし」とし、返事を得られない時は「未確認」とする。ディレクトリの中身は、この実装セッションでは読まない。
 
 収集で次のいずれかになったら、エージェントを起動せず状況を報告して止まる:
 - 指定ディレクトリが存在しない → パスの誤りを伝え、正しいパスをユーザーに聞く
@@ -55,7 +58,7 @@ metadata:
 Agent ツールの設定:
 - subagent_type: "readonly-reviewer"（`.claude/agents/readonly-reviewer.md`。書き込み系ツールを持たない。定義が無い環境・新設直後で未読込のセッションでは "general-purpose" で起動し、prompt 冒頭に「ファイルを作成・変更・削除しない」と明記する）
 - description: "Audit OSS contribution candidate objectively"
-- prompt: 以下のテンプレートの山括弧の欄（候補・yaml・rubric・criteria・output-format の完全パス）をステップ1で集めた値で埋めてから渡す
+- prompt: 以下のテンプレートの山括弧の欄（候補・yaml・rubric・criteria・参照禁止ディレクトリ・output-format の完全パス）をステップ1で集めた値で埋めてから渡す
 ```
 
 **プロンプトテンプレート（審査エージェントに渡す内容）:**
@@ -74,6 +77,10 @@ Agent ツールの設定:
 
 ## 審査基準・判定基準
 <criteria/oss-contribution.json の完全パス>（4基準の checks・reject_rule・severity_note を自分で Read する）。判定語彙（GO/HOLD/REJECT）の詳細は、yaml があれば `verdict_scales.go3`、無ければ rubric の判定規則に従う。
+
+## 参照禁止ディレクトリ（汚染検知で照合する相手）
+<完全パス。複数なら全部。無いと分かっていれば「なし」、分からなければ「未確認」>
+パスがある時は、criteria の `contamination_grep` のとおり Grep で照合する。「なし」なら結果の汚染検知の欄に N/A、「未確認」なら「未実施（場所が未確認）」と書く。未実施の時は、判定の理由の行にも、汚染検知をしていないことを書く（判定の規則は変えない）。
 
 ## 重要な制約
 - 対象ファイルを絶対に編集しない（審査のみ、修正案は「提案」として記載）
@@ -94,12 +101,12 @@ Agent ツールの設定:
 要点（詳細は上記2ファイルが SoT）:
 - 独自性が ❌ → 無条件で REJECT
 - 独自性が ✅ かつ残り3基準が全て ✅ → GO
-- 独自性が ✅ か △ で、残り3基準のいずれかに❌ → REJECT（判定規則と ❌ / △ / ✅ の定義は `references/rubric.md` の「総合判定の規則」を参照）
+- 独自性が ✅ か △ で、残り3基準のいずれかに❌ → REJECT（判定規則と ❌ / △ / ✅ の定義は `references/rubric.md` の「総合判定の規則」と「4基準」の節を参照）
 - ❌ が無く、4基準（独自性を含む）のどれかに △ → HOLD
 
 ## 出力形式
 
-詳細は `references/output-format.md`。各候補について、4基準（独自性・先行技術・実現可能性・戦略）の ✅/△/❌ と理由、判定（GO / HOLD / REJECT）、1〜2行の理由を出す。
+詳細は `references/output-format.md`。各候補について、4基準（独自性・先行技術・実現可能性・戦略）の ✅/△/❌ と理由（△ と ❌ には重大度）、汚染検知の結果、判定（GO / HOLD / REJECT）、1〜2行の理由を出す。
 
 出力に含めない情報（同ファイルに全項目）: 候補ファイル全文の転載、候補に書かれていない事実の推測、4基準と無関係な所感、書き換えた版の候補、判定語彙以外の総合判定、候補同士の順位づけ。
 
@@ -119,6 +126,7 @@ Agent ツールの設定:
 
 ## 更新履歴
 
+- 1.5.0: 汚染検知で照合する参照禁止ディレクトリを、収集の対象と依頼文の欄に足し、場所が分からない時は「未実施」と結果に書かせるようにした。出力の形に重大度と汚染検知の欄を足した。❌ / △ / ✅ の定義の案内先を正した（CR-223）。4 基準と総合判定の規則は変えていない。
 - 1.4.2: 使用例の独自性❌の理由が、先行技術の基準の話（既存の同等機能）になっていたのを、独自性の基準の例に直した（CR-156）。基準と判定は変えていない。
 - 1.4.1: `criteria/oss-contribution.json` の観点ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない。
 - 1.4: 独自性が △ の時の総合判定が決まっていなかった所を決めた。❌ が無ければ HOLD、残りに ❌ があれば REJECT（CR-197）。ほかの組み合わせの判定は変えていない。

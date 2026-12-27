@@ -300,6 +300,8 @@ class Catalog:
         if sel["japanese_items"]:
             sel["instructions_for_scorers"].append(
                 "japanese_items は、指摘の根拠にする日本語の基準の項目。指摘に当たる項目があれば ID を添える。項目に外れていても、軸の問いにも blocker にも当たらない所は軽微な指摘にし、点と合否を変えない。other_ids は、別のカタログの項目の番号で、文は渡していない。項目が、この JSON の軸の問い・keeps・condition・notes・layout とぶつかる時は、項目でなくそちらに従う（出典が言っていない具体を足させない、など）。")
+            sel["instructions_for_scorers"].append(
+                "偏見や差別につながる表現は、軸の問いにも blocker にも当たらない時も軽微な指摘として流さず、必ず直すよう求める。点と合否は変えない。引用と、その表現自体を論じる文は除く。")
             if plain and "plain" in sel["japanese_items"]:
                 sel["instructions_for_scorers"].append(
                     "japanese_items.plain の placement にある by_criterion は by_axis、criteria は axes、blocker_checks は blockers と読み替える。")

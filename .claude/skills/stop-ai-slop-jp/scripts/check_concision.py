@@ -6,7 +6,7 @@
 
 型は skill フォルダの criteria/concision.json（言い回しの型 CN-xx・丸括弧の補足 PN-01・話し言葉 SP-01・文書全体で数える注意書きの繰り返し RC-01・段落の中の同じ文末の連続 EN-01・文書全体の表記ゆれ NV-01 と、1 文の読点の数 CM-01、技術文書だけの文の長さ LN-01・読点の密度 CM-02）。
 出力は候補の一覧で、合否を決めない。短い文の連続と箇条は候補に出さない。
-  <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx>）
+  <表示のパス>:<行>: <id> 「<断片>」 → <直し方>（根拠 <DOC-xx か japanese-writing.xx>）
   最後に「指摘 <n> 件」。表示のパスは作業 directory からの相対（外の file は file 名だけ）。
 段落で見る型（CM-02 の平均・EN-01）は、tech では文の終わりで終わる行に次の行をつないで（一文一改行）1 段落とし、prose では 1 行を 1 段落とする。
 見ない所: 囲いのコード（``` か ~~~ から同じ印まで。閉じなければ file の終わりまで）・行頭が > の引用・インラインコード。
@@ -27,7 +27,7 @@ from pathlib import Path
 RULES_PATH = Path(__file__).resolve().parent.parent / "criteria" / "concision.json"
 MODES = ("tech", "prose")
 JA = re.compile(r"[ぁ-んァ-ヶ一-龥々]")
-SPLIT = re.compile(r"[。！？!?]")
+SPLIT = re.compile(r"([。！？!?])")
 INLINE = re.compile(r"(`+)(.+?)(?<!`)\1(?!`)")
 # Unicode 15.1 の DerivedCoreProperties.txt の Default_Ignorable_Code_Point（既定で無視する字）。照合の前に除く。
 DEFAULT_IGNORABLE = (
@@ -41,6 +41,8 @@ BULLET = re.compile(r"^\s*(?:[-*]|[0-9]+\.)\s+")
 ITEM_START = re.compile(r"^\s*(?:[-*+]\s|[・•●○◎◆◇■□▪▶※]|[0-9]+[.)]\s|[0-9０-９]+[．）]|[(（][0-9０-９]+[)）]|[①-⑳]|\[\^[^\]]+\]:)")
 # 文の終わりで終わる行（後ろの脚注の印・太字の閉じ・閉じ括弧は許す）
 SENTENCE_END = re.compile(r"[。！？!?](?:\[\^[^\]]+\]|[*_」』）)\]”\"]|\s)*$")
+FOOTNOTE = re.compile(r"\[\^[^\]]+\]")
+WORD = re.compile(r"[^\W_]")  # 字か数字
 PATTERN_KEYS = ("id", "regex", "fix", "basis", "modes", "hits", "misses")
 LENGTH_KEYS = ("id", "max_chars", "fix", "modes", "basis")
 REPEAT_KEYS = ("id", "max_sentences", "groups", "fix", "modes", "basis", "hits", "misses")
@@ -215,17 +217,23 @@ def lines_to_check(text: str):
     return out
 
 
-def sentences(text: str):
-    """(行番号, 文) を返す（長さを見る行だけ）。区切りの記号は字数に含めない。"""
+def _split(text: str):
+    """(行番号, 文, 全角の記号で終わる文か) を返す（長さを見る行だけ）。半角の ! ? の後ろは、URL や名前の途中のことがあるので偽にする。"""
     out = []
     for no, _p, s in lines_to_check(text):
         if s is None:
             continue
-        for sent in SPLIT.split(s):
+        parts = [""] + SPLIT.split(s) + [""]  # 前の記号, 文, 終わりの記号, 文, …
+        for before, sent, end in zip(parts[::2], parts[1::2], parts[2::2]):
             sent = sent.strip()
             if sent:
-                out.append((no, sent))
+                out.append((no, sent, end in ("。", "！", "？") and before not in ("!", "?")))
     return out
+
+
+def sentences(text: str):
+    """(行番号, 文) を返す（長さを見る行だけ）。区切りの記号は字数に含めない。"""
+    return [(no, sent) for no, sent, _closed in _split(text)]
 
 
 def paragraph_starts(text: str, join_lines: bool) -> dict:
@@ -244,9 +252,10 @@ def paragraph_starts(text: str, join_lines: bool) -> dict:
 
 
 def paragraph_sentences(text: str, join_lines: bool):
-    """(行番号, 段落の最初の行番号, 文) を返す。join_lines が真なら、日本語の無い断片（句点の後の脚注の印など）を文に数えない。"""
+    """(行番号, 段落の最初の行番号, 文) を返す。join_lines が真なら、日本語の無い断片は、全角の記号で終わり、脚注の印を除いても字か数字が残る時（「OK。」など）だけ文に数える。"""
     para = paragraph_starts(text, join_lines)
-    return [(no, para[no], sent) for no, sent in sentences(text) if not join_lines or JA.search(sent)]
+    return [(no, para[no], sent) for no, sent, closed in _split(text)
+            if not join_lines or JA.search(sent) or (closed and WORD.search(FOOTNOTE.sub("", sent)))]
 
 
 def find(text: str, rules: dict, mode: str, join_lines: bool = False):

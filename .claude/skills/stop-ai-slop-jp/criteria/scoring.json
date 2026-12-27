@@ -107,7 +107,7 @@
     "registry": ".claude/skills/_shared/best-practices/index.json",
     "registry_note": "registry は、共通の登録簿がある repo だけで使う。無い repo では読まず、path のカタログだけで採点する（採点は登録簿を使わない）。",
     "purpose": "採点とレビューが、読みやすい日本語の指摘に、同じ出典つきの項目（原文の引用つき。項目と出典の一覧は path のカタログの practices と sources）を使うための対応表。点数と合否の規則（pass_rule・confirm_rule）は変えない。",
-    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。other_uses は、軸と blocker の外で使う項目の一覧。その指摘は、軸の問いにも blocker の check にも当たらなければ軽微な指摘にし、点数と合否を変えない。unmapped は、軸にも blocker にも other_uses にも入れていない項目と理由。やさしい日本語の項目（plain）は plain_profile に従う。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
+    "rule": "指摘ごとに、該当する項目 id（japanese-writing.*）と、対象の逐語の引用と、直し方を書く。項目 id は by_criterion か by_blocker の対応から選ぶ。対応に無い項目を使う時は、その id を明記する。other_uses は、軸と blocker の外で使う項目の一覧。その指摘は、軸の問いにも blocker の check にも当たらなければ軽微な指摘にし、点数と合否を変えない。ただし japanese-writing.no-discriminatory-expression（偏見や差別につながる表現）に当たる所は、軽微な指摘として流さず、見つけたら必ず直すよう求める（点数と合否は変えない。引用と、その表現自体を論じる文は除く）。unmapped は、軸にも blocker にも other_uses にも入れていない項目と理由。やさしい日本語の項目（plain）は plain_profile に従う。出典の無い運用の値（CM-01 の読点 4 個以上など）は、criteria/concision.json に測定つきで置いてあり、カタログの項目 id を根拠にする。",
     "by_criterion": {
       "stance": [
         "japanese-writing.avoid-stock-phrases",

@@ -13,8 +13,9 @@ allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.2.0"
+  version: "1.2.1"
   history: |
+    1.2.1 (2026-12-26) G3 の exceptions への追記が「編集しない」の例外だと書き、終了コード 1 の見分け方と、対になる項目は ID だけを渡すことを直した。偏見や差別につながる表現を、点と合否を変えずに必ず直すよう求める 1 文を、採点者への指示に足した（CR-223）。
     1.2.0 (2026-12-26) 選んだ JSON に、使う軸と blocker に当たる日本語の基準の項目（ID・文・確かめ方）を入れた。やさしい日本語の項目は `--plain` の時だけ渡す。前提の節を足し、採点者が読んでよい file の書き方を JSON の指示とそろえた。
     1.1.3 (2026-12-25) conveyance の例の英語名を丸括弧から鉤括弧に替えた（scoring.json の写し）。instruction_echo の差分・規則 15〜24 の扱い・blocker の検査の範囲・採点者が読んでよい file の説明を、実際に合わせた。
     1.1.2 (2026-12-10) 同じ文末の連続（規則 23）を全種類の notes に入れた。
@@ -47,7 +48,7 @@ metadata:
    - `rules`: 14 規則それぞれの扱い（`apply` 適用 / `skip` 指摘しない / `modify` 条件付きで変えて適用 / `conditional` 条件の範囲だけ適用）、条件（`condition`）、`skip` の受け持ち先（`covered_by`）。
    - `axes`: 使う 5 軸の質問文・1/5/10 点の anchor・配点。種類ごとの調整（`override`）があれば、根拠・緩めない点・減点が残る反例を含む。
    - `blockers`: 点に関わらず最優先で是正する項目。
-   - `japanese_items`: 使う軸と blocker に当たる、日本語の基準の項目（ID・題・文・確かめ方）。`stop-ai-slop-jp` の対応表から引くので、この skill には写しを持たない。種類による差は、使う軸の差から出る（`event-report` は stance を使わないので、その項目も入らない）。`other_ids` は別のカタログの項目（例: `DOC-66`）の番号だけを持つ。`plain` は、`--plain` を付けた時は、やさしい日本語の項目と、対になる一般の項目と、指摘の置き場を持ち、付けない時は `applied: false` と当てる場面だけを持つ。対応表の無い版の `stop-ai-slop-jp` では `null`。
+   - `japanese_items`: 使う軸と blocker に当たる、日本語の基準の項目（ID・題・文・確かめ方）。`stop-ai-slop-jp` の対応表から引くので、この skill には写しを持たない。種類による差は、使う軸の差から出る（`event-report` は stance を使わないので、その項目も入らない）。`other_ids` は別のカタログの項目（例: `DOC-66`）の番号だけを持つ。`plain` は、`--plain` を付けた時は、やさしい日本語の項目と、対になる一般の項目の ID と、指摘の置き場を持ち、付けない時は `applied: false` と当てる場面だけを持つ。対応表の無い版の `stop-ai-slop-jp` では `null`。
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
 3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と、手順 2 の JSON と、`stop-ai-slop-jp` のフォルダのパスの 3 つだけを渡す。採点者は、JSON の文がパスを挙げる file（`references/tech-writing.md`・`criteria/calque-terms.json` など）をそのフォルダから読んでよい。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
@@ -62,7 +63,7 @@ metadata:
 
 - 終了コード 0: 成功。1: `--validate` の検査の不合格。2: 使い方の誤り・未知の種類・入力が読めない・選択時に基準の検査が不合格・`plain_profile` の無い版での `--plain`・`--plain` を `--list` か `--validate` と一緒に付けた。
 - 入力が読めない（2）: 標準エラーに出た file を確かめる。`stop-ai-slop-jp` の file なら「前提」の節のとおり場所を渡す。
-- `--output` の書き込みの失敗（無いフォルダなど）: Python のエラーの表示と終了コード 1 で終わり、file はできない。`--validate` を付けていない時の 1 はこれなので、出力先のフォルダを作ってやり直す。
+- `--output` の書き込みの失敗（無いフォルダなど）: Python のエラーの表示と終了コード 1 で終わり、file はできない。`--validate` を付けていない時に 1 で終わったら、まず出力先のフォルダを確かめ、無ければ作ってやり直す。フォルダがあるなら、出たエラーの文（基準の JSON の欄の欠けなど）を直す。
 - 未知の種類（2）: 標準エラーに使える種類が出るので `--list` で確かめ、依頼者に選び直してもらう。種類を勝手に近いものへ置き換えない。
 - 基準の検査が落ちた（選択時の 2、または `--validate` の 1）: 出力された違反を読み、`criteria/*.json` を根拠付きで直して `--validate` を再実行する。検査を通すために規則の扱いや根拠を緩めない。直せなければ選択結果を出さず、違反の内容を依頼者に報告する。
 
@@ -89,7 +90,7 @@ metadata:
 ## 緩めない保証
 
 - 合格点は `scoring.json` の `pass_rule.min_total` と同値で、種類ごとに変えない。確定の条件（`confirm_rule`）も種類ごとに変えない。
-- `agency`・`concreteness` は読み替えない規定（`stop-ai-slop-jp` の G3）がある repo では、その軸を調整する種類を `scoring.json` の G3 の `exceptions` に根拠付きで残す。残っていなければ検査が落とす。
+- `agency`・`concreteness` は読み替えない規定（`stop-ai-slop-jp` の G3）がある repo では、その軸を調整する種類を `scoring.json` の G3 の `exceptions` に根拠付きで残す。残っていなければ検査が落とす。この 1 欄への追記だけは、下の「他の skill との関係」の「編集しない」の例外で、G3 の文や軸・合格点は変えない。
 - 種類が `inherit_profile` を持つ時は、その profile の `guards`・`finding_labels`・`scope`・`rebuttal_rule` が出力 JSON の `inherited_profile` に入り、採点者に渡す JSON だけで足りる。
 - blocker は全ての種類で残す。`scoring.json` の `blocker_checks` の全件を、種類ごとの `blockers` に入れる。検査が欠けを落とすのは `misattribution` と `audience_underassertion` だけなので、残りは種類を足す・直す時に自分で確かめる。帰属誤り・属性の過小断定は `stop-ai-slop-jp` の `blocker_checks` と同じ文。指示文のメモ書き化（`instruction_echo`。依頼文の言い回しや作業用の語の漏れ）も `blocker_checks` にある項目だが、この skill の文は定義を言い換えて広げたもの（差分: 「生成物の内部の語」と、例の「作業用のファイル名」を足し、画面の案内の例の語句を省いた）。意味の一意性（`single_meaning`。文の読み方が 2 通りに割れて、読み手が別の事実に取る誤り）と意味の伝達（`conveyance`。その文だけを読んだ非専門の読み手が、誰が何をどうしたかを言い直せない誤り）は `stop-ai-slop-jp` の `blocker_checks` と同じ定義。丸括弧の補足（`parenthetical_note`）・話し言葉（`spoken_language`）・注意書きの繰り返し（`repeated_caveat`）も同じ定義で、`stop-ai-slop-jp` のコアルールの規則 20〜22 にあたる。同じ文末の連続（規則 23・EN-01）は blocker ではないが、規則 9 を省く種類 (技術文書など) も含めて全ての種類で見る (各種類の notes に書いた)。
 - `skip` にできるのは最大 5 規則。false agency・偏愛語・横文字メタファー・記号のアーティファクト（R01・R11・R12・R14）は、`skip` にも `modify`・`conditional` にもできない（`apply` のみ）。基本の 5 軸を別の軸に置き換える時は、根拠（`axis_replacements`）が要る。
@@ -97,7 +98,7 @@ metadata:
 
 ## 他の skill との関係
 
-- `stop-ai-slop-jp`: 規則の本文・採点軸・リファレンスの正本（第三者 OSS の vendoring。この skill からは編集しない）。
+- `stop-ai-slop-jp`: 規則の本文・採点軸・リファレンスの正本（第三者 OSS の vendoring。この skill からは編集しない。例外は、上の「緩めない保証」の G3 の `exceptions` への追記だけ）。
 - ブログ記事の総合レビュー用の skill（例: `review-blog`。リポジトリにある場合）: 品質・有用性・コンプライアンス等を見る別の目的で、文体の観点の選択はしない。重複しない。
 
 ## 評価シナリオ（skill 無しとの比較）

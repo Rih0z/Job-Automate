@@ -256,11 +256,13 @@ class ConcisionTest(unittest.TestCase):
                 self.assertIn(want, self.ids(text + "\n"))
 
     def test_cn02_is_fast_on_long_kanji_run(self):
-        p = self.write("漢" * 100000 + "\n")
-        t = time.time()
-        rc, out, err = self.run_cli(p, "--mode", "prose")
-        self.assertLess(time.time() - t, 5.0)
-        self.assertEqual(rc, 0, out + err)
+        """CPU の時間で測る（実時間は、端末の負荷と python の起動で延びる）。"""
+        mod = self.module()
+        rules = mod.load_rules(RULES)
+        t = time.process_time()
+        found = mod.find("漢" * 100000 + "\n", rules, "prose")
+        self.assertLess(time.process_time() - t, 5.0)
+        self.assertEqual(found, [])
 
     # ---------- 終了コード・出力 ----------
     def test_exit_codes(self):
@@ -485,6 +487,26 @@ class ConcisionTest(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertIn("EN-01", self.ids(text))
         self.assertNotIn("CM-02", self.ids("設定を開き、値を見て、直す。[^1]\n次に、表を開き、保存する。\n"))  # 2 文なので平均を見ない
+
+    def test_tech_sentence_without_japanese_is_still_a_sentence(self):
+        """「OK。」のような日本語の無い文は、文末の連続を切り、読点の平均の分母にも入る。印と、「。」「！」「？」で終わらない切れ端は入らない。"""
+        for name, mark in (("英字の文", "OK。"), ("太字の英字の文", "**OK。**"), ("数字の文", "100%。"), ("改行した英字の文", "OK。\n"),
+                           ("全角の感嘆符", "OK！"), ("全角の疑問符", "OK？")):
+            with self.subTest(case=name):
+                self.assertNotIn("EN-01", self.ids("確かめました。" + mark + "解析しました。使いました。\n"))
+                self.assertNotIn("CM-02", self.ids("あ、い、う。か、き。" + mark + "さ、し。\n"))  # 読点 4 個 / 4 文 = 1.0
+        for name, mark in (("脚注の印", "[^note1]"), ("脚注の印が 2 つ", "[^1][^2]"), ("太字の閉じ", "**"), ("絵文字", "🎉"),
+                           ("句点で終わらない切れ端", "CR-1）"), ("HTML のコメント", "<!-- KH-1 -->"), ("半角の ! で始まる命令", "!analyze -v "),
+                           ("半角の感嘆符", "OK!"), ("句点の付いた脚注の印", "[^note1]。"), ("句点の付いた絵文字", "🎉。")):
+            with self.subTest(case=name):
+                self.assertIn("EN-01", self.ids("確かめました。解析しました。" + mark + "使いました。" + mark + "\n"))
+                self.assertIn("CM-02", self.ids("あ、い、う。か、き。さ、し。" + mark + "\n"))  # 4 個 / 3 文
+
+    def test_tech_half_width_mark_inside_a_sentence_does_not_add_a_sentence(self):
+        """URL や名前の中の半角の ? と ! の後ろの切れ端は、句点で終わっていても、別の文に数えない。"""
+        for name, tail in (("URL", "https://example.com/?id=3。"), ("名前", "Yahoo! JAPAN。")):
+            with self.subTest(case=name):
+                self.assertNotIn("CM-02", self.ids("あ、い、う。か、き、参照は " + tail + "\n"))  # 2 文なので平均を見ない
 
     def test_tech_paragraph_does_not_join_other_lines(self):
         """文の途中の改行・frontmatter・引用だけの行をはさむ所は、つながない。"""

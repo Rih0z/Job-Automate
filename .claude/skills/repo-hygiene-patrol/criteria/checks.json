@@ -40,7 +40,7 @@
       "operational_reason": "登録簿に当たる項目が無い運用の決まり。生成物と記録のファイルを追跡しない。",
       "command": "git ls-files | grep -E \"\\.pyc$|__pycache__/|\\.coverage$|htmlcov/|\\.log$|node_modules/\"",
       "severity": "MEDIUM",
-      "rationale": "先に precheck が終了コード 0（git 管理下）であることを確かめる。非 0 なら「対象外(git 管理外)」。command の grep は終了コード 0=ヒット、1=ヒット無し、2 以上=検査不能。1件以上ヒットしたら .gitignore への追記とトラッキング解除を提案",
+      "rationale": "先に precheck が終了コード 0（git 管理下）であることを確かめる。128 で標準エラーに not a git repository と出たら「対象外(git 管理外)」、ほかの非 0（git が無い 127 など）は「検査不能」。command の grep は終了コード 0=ヒット、1=ヒット無し、2 以上=検査不能。1件以上ヒットしたら .gitignore への追記とトラッキング解除を提案",
       "precheck": "git rev-parse --is-inside-work-tree"
     },
     {
@@ -62,7 +62,7 @@
         "MEDIUM": "数値目標が prose 側に手書きで複数箇所重複記載されている(1箇所更新で他が stale 化する構造)",
         "WARN": "数値の記載に測定日時・測定コマンドの citation が無く、いつの時点の値か不明"
       },
-      "rationale": "precheck で存在するパスだけを command の対象に残す（無いパスを渡すと grep はヒットがあっても終了コード 2 になる）。grep は終了コード 0=ヒット、1=ヒット無し、2 以上=検査不能。推奨是正パターン: 数値そのものを prose に書かず「強制する設定ファイルの当該行」を唯一のSoTとし、rule/docs側は参照のみにする",
+      "rationale": "数値目標とみなすのは、守る・達する値を宣言する行だけ（例:「カバレッジ 80% 以上」）。測った結果の記録、割合の説明、変更履歴、コードや CSS の %（例: width: 100%）はヒットに出ても指摘にしない。precheck で存在するパスだけを command の対象に残す（無いパスを渡すと grep はヒットがあっても終了コード 2 になる）。grep は終了コード 0=ヒット、1=ヒット無し、2 以上=検査不能。推奨是正パターン: 数値そのものを prose に書かず「強制する設定ファイルの当該行」を唯一のSoTとし、rule/docs側は参照のみにする",
       "precheck": "ls -d CLAUDE.md .claude docs"
     }
   ]

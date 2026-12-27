@@ -348,6 +348,7 @@ def main():
 
     a, b = told(["--doc-type", "blog"]), told(["--doc-type", "blog", "--plain"])
     check("採点者への指示: 項目の扱いと、軸の問いを優先することを書く", "japanese_items は" in a and "keeps" in a.split("japanese_items は")[1], a)
+    check("採点者への指示: 差別的な表現は、点を変えずに必ず直すよう求める", "差別につながる表現" in a and "必ず直すよう求める。点と合否は変えない。引用と、その表現自体を論じる文は除く" in a, a)
     check("採点者への指示: 名前の読み替えは --plain の時だけ", "読み替える" in b and "読み替える" not in a, b)
     drop = lambda d, _: d.pop("evidence_catalog")  # noqa: E731
     code, out, err = with_slop(drop, "--doc-type", "blog")
