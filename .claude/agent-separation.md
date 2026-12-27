@@ -45,7 +45,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 |---|---|
 | skill のディレクトリの中 | review-skill。commit の前に、skill ごと。script を変えた時は、下の行の `/code-review` で直した後に採点する。重い変更は harness-compliance-audit も当てる |
 | コード・script（skill と `_shared/scripts/` の中も。重い変更には当てない） | `/code-review`。commit の前に、作業ツリーの差分へ（commit した後に見る時は `origin/main...HEAD`、push した後は `<課題の最初の commit>^..HEAD`） |
-| 決まりの文と設定（CLAUDE.md・AGENTS.md・REVIEW.md・`issue/criteria/`・`.claude/` の md と JSON・`_shared/` の scripts 以外）と、hook の登録・止める条件 | harness-compliance-audit の該当手順。commit の前 |
+| 決まりの文と設定（CLAUDE.md・AGENTS.md・REVIEW.md・`issue/criteria/`・`.claude/` の md と JSON・`_shared/` の scripts 以外・`workflows/*/rules/`〈下の「そのほかの文書」の行も当てる〉）と、hook の登録・止める条件 | harness-compliance-audit の該当手順。commit の前 |
 | `compliance-status.json`・`knowhow.json` だけの変更（上の行は当てない） | `readonly-reviewer` が、課題に残した原文の要望と照らす。commit の前 |
 | そのほかの文書（docs/pages・workflows・README など） | `readonly-reviewer` が、事実・リンク・意味の誤りを見る。commit の前 |
 

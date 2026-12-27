@@ -29,6 +29,11 @@ KIND_OF = {
     ".claude/skills/x/SKILL.md": "skills", ".claude/skills/x/references/a.md": "skills",
     ".claude/commands/a.md": "skills",
     ".claude/skills/_shared/x.json": None, ".codex/x.toml": None, ".claude/other.json": None,
+    # 必要な時に読む決まりと、名前や置き場が似ているだけの file
+    "REVIEW.md": "read-rules", ".claude/dispatch-brief.md": "read-rules", ".claude/request-intake.json": "read-rules",
+    ".claude/model-selection.json": "read-rules", ".claude/model-selection.operator.json": "read-rules",
+    "workflows/a/rules/規約.md": "read-rules", "workflows/a/b/rules/規約.md": "read-rules",
+    "docs/REVIEW.md": None, "docs/rules/a.md": None, "workflows/rules.md": None, "workflows/a/review-a.md": None, ".claude/knowhow.json": None,
 }
 REVIEW = ["review.adversarial-subagent", "review.over-report-caution", "review.writer-reviewer-separate-sessions"]
 FORBID = ["permissions.enforced-not-instructed", "permissions.never-rules-in-deny"]
@@ -40,6 +45,7 @@ GIVEN = {
     "CLAUDE.md": (["claude-md"], TOLD),
     ".claude/rules/a.md": (["rules"], [*TOLD, CONTRA, OLDER, "claude-md.emphasis-single-line",
                                      "claude-md.overspecified-prune-or-hook", "claude-md.compaction-root-survives"]),
+    "REVIEW.md": ([], [*TOLD, CONTRA, OLDER, "claude-md.emphasis-single-line", "claude-md.overspecified-prune-or-hook"]),
     ".claude/settings.json": (["settings", "hooks", "permissions"],
                               ["verification.gate-strength", "plugins.enabled-plugin-costs-every-session"]),
     ".claude/hooks/a.sh": (["hooks"], [*FORBID, "verification.gate-strength"]),

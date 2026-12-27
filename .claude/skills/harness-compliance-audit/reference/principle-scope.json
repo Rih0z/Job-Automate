@@ -47,6 +47,30 @@
       ]
     },
     {
+      "kind": "read-rules",
+      "files": [
+        "REVIEW.md",
+        ".claude/dispatch-brief.md",
+        ".claude/request-intake.json",
+        ".claude/model-selection.json",
+        ".claude/model-selection.operator.json",
+        "workflows/*/rules/*"
+      ],
+      "principles": [
+        "review",
+        "verification.give-a-check-and-show-evidence",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "workflow.explore-plan-code",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting",
+        "claude-md.emphasis-single-line",
+        "claude-md.overspecified-prune-or-hook"
+      ]
+    },
+    {
       "kind": "settings",
       "files": [
         ".claude/settings.json",

@@ -121,7 +121,7 @@
             ],
             [
               "<a href=\"../.claude/skills/harness-compliance-audit/SKILL.md\"><code>harness-compliance-audit</code></a>",
-              "<code>CLAUDE.md</code>・rules・skills・commands・agents・hooks の設定を作成・編集した直後に、その変更分が Anthropic 公式ベストプラクティスに沿うかを、機械検査と別エージェントの判定の 2 段で監査し、合否を出す。"
+              "<code>CLAUDE.md</code>・rules・skills・commands・agents・hooks の設定・<code>REVIEW.md</code>・workflows の中の決まり（<code>workflows/*/rules/</code>）を作成・編集した直後に、その変更分が Anthropic 公式ベストプラクティスに沿うかを、機械検査と別エージェントの判定の 2 段で監査し、合否を出す。"
             ],
             [
               "<a href=\"../.claude/skills/harness-placement-review/SKILL.md\"><code>harness-placement-review</code></a>",

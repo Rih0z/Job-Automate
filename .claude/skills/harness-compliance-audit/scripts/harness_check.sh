@@ -16,7 +16,7 @@ emit() { # id status file detail
   printf 'CHECK\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4"
   [ "$2" = FAIL ] && FAILS=$((FAILS+1)); [ "$2" = WARN ] && WARNS=$((WARNS+1)); return 0
 }
-is_harness() { case "$1" in CLAUDE.md|*/CLAUDE.md|AGENTS.md|*/AGENTS.md|agents.md|*/agents.md|.claude/*|.codex/*|issue/criteria/anthropic-best-practices-audit.json) return 0;; *) return 1;; esac; }
+is_harness() { case "$1" in CLAUDE.md|*/CLAUDE.md|AGENTS.md|*/AGENTS.md|agents.md|*/agents.md|.claude/*|.codex/*|REVIEW.md|workflows/*/rules/*|issue/criteria/anthropic-best-practices-audit.json) return 0;; *) return 1;; esac; }
 
 # ---- 対象ファイルの決定 ----
 FILES=(); LIST=""
