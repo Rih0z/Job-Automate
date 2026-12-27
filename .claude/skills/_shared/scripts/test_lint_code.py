@@ -317,7 +317,8 @@ class Entry(Base):
         for name in ("lint_code.py", "lint-requirements.txt"):
             shutil.copy(HERE / name, self.root / rel / name)
         env = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "PYTHONUTF8", "PYTHONIOENCODING")}
-        r = subprocess.run([sys.executable, "-B", str(self.root / rel / "lint_code.py")], cwd=self.top, env=env, capture_output=True)
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        r = subprocess.run([sys.executable, "-S", "-B", str(self.root / rel / "lint_code.py")], cwd=self.top, env=env, capture_output=True)
         return r.returncode, (r.stdout + r.stderr).decode("utf-8")
 
     def test_道具が無ければ飛ばしたと出して0で終わる(self):

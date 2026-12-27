@@ -159,7 +159,8 @@ class Temporary(unittest.TestCase):
 
 class CommandLine(Temporary):
     def run_cli(self, path, *args, env=None):
-        done = subprocess.run([sys.executable, str(SCRIPT), str(path), *args], capture_output=True,
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        done = subprocess.run([sys.executable, "-S", str(SCRIPT), str(path), *args], capture_output=True,
                               env={**os.environ, **(env or {})})
         return done.returncode, done.stdout, done.stderr.decode("utf-8", "replace")
 

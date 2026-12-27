@@ -97,7 +97,8 @@ class CaptureTest(unittest.TestCase):
                        check=True, capture_output=True, env=self.env)
 
     def collect(self):
-        return subprocess.run([sys.executable, str(SCRIPT), "--output", str(self.output),
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        return subprocess.run([sys.executable, "-S", str(SCRIPT), "--output", str(self.output),
                                "--mode", "worktree"], cwd=self.repo, capture_output=True, env=self.env)
 
     def test_worktree_change_is_saved(self):

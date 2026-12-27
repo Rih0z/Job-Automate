@@ -233,7 +233,8 @@ class HookTests(Base):
                   "else:\n import fcntl; fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)\n"
                   "print('ready',flush=True); time.sleep(600)\n")
         import sys as _sys
-        proc = subprocess.Popen([_sys.executable, "-c", holder, str(lk)], stdout=subprocess.PIPE, text=True)
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        proc = subprocess.Popen([_sys.executable, "-S", "-c", holder, str(lk)], stdout=subprocess.PIPE, text=True)
         self.addCleanup(lambda: (proc.kill(), proc.wait(), proc.stdout.close()))
         self.assertEqual(proc.stdout.readline().strip(), "ready")
         env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.root))

@@ -82,7 +82,8 @@ class Base(unittest.TestCase):
     def receive(self, name, when):
         f = self.root / ".tmp" / "handoffs" / name
         f.write_text("---\nissue: none\n---\n# 引継ぎ\n", encoding="utf-8")
-        p = subprocess.run([sys.executable, str(HL), "receive", str(f), "--now", when.isoformat(timespec="seconds")],
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        p = subprocess.run([sys.executable, "-S", str(HL), "receive", str(f), "--now", when.isoformat(timespec="seconds")],
                            cwd=self.root, capture_output=True, text=True, encoding="utf-8", env=self.env)
         self.assertEqual(p.returncode, 0, p.stderr)
         return f

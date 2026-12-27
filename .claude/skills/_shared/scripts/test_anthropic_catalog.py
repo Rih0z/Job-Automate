@@ -27,7 +27,8 @@ with tempfile.TemporaryDirectory() as temporary:
     index = {'legacy': {k: v for k, v in old.items() if k != 'principles'}, 'order': order, 'by_kind': kinds}
     write(catalog / 'index.json', index)
     def run(*args, expected=0):
-        process = subprocess.run([sys.executable, str(script), str(catalog), *map(str, args)], capture_output=True, text=True)
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        process = subprocess.run([sys.executable, "-S", str(script), str(catalog), *map(str, args)], capture_output=True, text=True)
         assert process.returncode == expected, process.stderr
         return process
     run('--check', source)

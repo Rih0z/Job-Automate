@@ -198,7 +198,8 @@ class Base(unittest.TestCase):
                                              "private_terms": terms or []}), encoding="utf-8")
 
     def cli(self, *args, env=None, root=None):
-        return subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(root or self.root)],
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        return subprocess.run([sys.executable, "-S", str(SCRIPT), *args, "--root", str(root or self.root)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace",
                               env=base_env(env), cwd=str(root or self.root))
 
@@ -581,7 +582,7 @@ class Ensure(Base):
     def test_cli_output_works_without_utf8_mode(self):
         self.write_cfg(targets=[{"path": str(self.t2), "roles": ["test"]}])   # 日本語の注記が出る
         e = base_env({"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"})
-        p = subprocess.run([sys.executable, str(SCRIPT), "ensure", "--root", str(self.root)],
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), "ensure", "--root", str(self.root)],
                            capture_output=True, env=e, cwd=str(self.root))
         self.assertEqual(p.returncode, 0, p.stderr)
         out = (p.stdout + p.stderr).decode("utf-8")

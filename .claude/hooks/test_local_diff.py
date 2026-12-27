@@ -384,7 +384,8 @@ class RepoCase(unittest.TestCase):
         code = ("import sys; sys.path.insert(0, sys.argv[1]); import local_diff; "
                 "sys.exit(local_diff.main(['list'], root=sys.argv[2]))")
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
-        p = subprocess.run([sys.executable, "-c", code, str(HERE), str(self.own)], capture_output=True, env=env)
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        p = subprocess.run([sys.executable, "-S", "-c", code, str(HERE), str(self.own)], capture_output=True, env=env)
         self.assertIn("own:.claude/hooks/あ.md".encode("utf-8"), p.stdout)
 
     def decide(self, row, state="入れない", *extra, name="alpha"):

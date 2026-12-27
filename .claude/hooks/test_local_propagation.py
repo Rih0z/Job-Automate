@@ -241,7 +241,8 @@ class Base(unittest.TestCase):
         """案内の命令を --root なしで動かす（CLAUDE_PROJECT_DIR = src。相対の script は SCRIPT に差し替える）。"""
         toks = [t[1:-1] if len(t) >= 2 and t[0] == t[-1] == '"' else t for t in shlex.split(cmd, posix=False)]
         self.assertEqual(toks[:3], ["python", ".claude/hooks/local_propagation.py", "record"], cmd)
-        return subprocess.run([sys.executable, str(SCRIPT), *toks[2:]], capture_output=True, text=True,
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        return subprocess.run([sys.executable, "-S", str(SCRIPT), *toks[2:]], capture_output=True, text=True,
                               encoding="utf-8", errors="replace", env=base_env({"CLAUDE_PROJECT_DIR": str(self.src)}))
 
     def run_record(self, *args):
@@ -278,7 +279,7 @@ class Base(unittest.TestCase):
 
     # --- 実行 ---
     def run_cli(self, *args, root=None, stdin=None, env=None):
-        p = subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(root or self.src)],
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), *args, "--root", str(root or self.src)],
                            input=stdin, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            env=base_env(env))
         return p
@@ -1704,7 +1705,7 @@ class TestPostToolEntryPythonWithoutSite(Base):
 
 
 # ---------- git の timeout（rev.5 F3） ----------
-SLEEPER = [sys.executable, "-c", "import time; time.sleep(5)"]
+SLEEPER = [sys.executable, "-S", "-c", "import time; time.sleep(5)"]
 
 
 class TestGitTimeout(Base):

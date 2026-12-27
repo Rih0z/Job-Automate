@@ -503,7 +503,7 @@ class TestGate(unittest.TestCase):
         env = self.fake_git(r, rev_parse=(
             "import os, subprocess, sys, time\n"
             "open('started', 'w').close()\n"
-            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], stdout=sys.stdout,"
+            "subprocess.Popen([sys.executable, '-S', '-c', 'import time; time.sleep(60)'], stdout=sys.stdout,"
             " cwd=os.path.dirname(sys.executable))\n"
             "time.sleep(60)\n"))
 

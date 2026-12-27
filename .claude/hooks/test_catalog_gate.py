@@ -176,7 +176,8 @@ def init_repo(path, branch="main"):
 
 
 def cli(*args, root, env=None, cwd=None):
-    return subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(root)], capture_output=True,
+    # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+    return subprocess.run([sys.executable, "-S", str(SCRIPT), *args, "--root", str(root)], capture_output=True,
                           text=True, encoding="utf-8", errors="replace", env=base_env(env),
                           cwd=str(cwd or root))
 
@@ -297,7 +298,7 @@ def alive(pid):
 class StubLog(unittest.TestCase):
     def test_alive_sees_running_and_ended(self):
         """E9 の見分けの確かめ: 動いている子と、終わった子を見分ける。"""
-        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
+        p = subprocess.Popen([sys.executable, "-S", "-c", "import time; time.sleep(300)"])
         self.addCleanup(p.wait)
         self.addCleanup(p.kill)
         self.assertTrue(alive(p.pid))
@@ -313,7 +314,7 @@ class StubLog(unittest.TestCase):
         for n in names:
             (tmp / (n + ".py")).write_text(STUB_SRC.format(ctl=str(tmp), name=n), encoding="utf-8")
             (tmp / ("STUB_" + n)).write_text("meet%d" % len(names), encoding="utf-8")  # 全部が動いている間に end を書く
-        procs = [subprocess.Popen([sys.executable, str(tmp / (n + ".py"))]) for n in names]
+        procs = [subprocess.Popen([sys.executable, "-S", str(tmp / (n + ".py"))]) for n in names]
         self.assertEqual([p.wait(timeout=120) for p in procs], [0] * len(names))
         self.assertEqual(len(list(tmp.glob("call-*"))), 2 * len(names))  # 1 行 1 ファイル。欠ける書き方（1 つのファイルへの追記）は偶然に頼らず落ちる
         self.assertEqual(sorted(read_calls(tmp)), sorted([n + " start []" for n in names] + [n + " end" for n in names]))
@@ -710,8 +711,8 @@ class RealChecks(unittest.TestCase):
         cls.files = files
         cls.base = build_repo(cls.root, files)
         # 前提の確認: 2 つの検査を直接実行して exit 0
-        for argv in ([sys.executable, str(cls.root / SCRIPTS["best_practices"]), "check", "--root", str(cls.root)],
-                     [sys.executable, str(cls.root / SCRIPTS["anthropic"]), str(cls.root / AP_DIR),
+        for argv in ([sys.executable, "-S", str(cls.root / SCRIPTS["best_practices"]), "check", "--root", str(cls.root)],
+                     [sys.executable, "-S", str(cls.root / SCRIPTS["anthropic"]), str(cls.root / AP_DIR),
                       "--check", str(cls.root / AGG)]):
             p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                env=base_env(), cwd=str(cls.root))
@@ -786,7 +787,7 @@ class RealChecks(unittest.TestCase):
     def test_R2b_principle_with_regenerated_aggregate_is_committed(self):
         """R2 集約も作り直すと通す。"""
         rel = self.touch_principle()
-        r = subprocess.run([sys.executable, str(self.root / SCRIPTS["anthropic"]), str(self.root / AP_DIR),
+        r = subprocess.run([sys.executable, "-S", str(self.root / SCRIPTS["anthropic"]), str(self.root / AP_DIR),
                             "--render", str(self.root / AGG)], capture_output=True, text=True, env=base_env())
         self.assertEqual(r.returncode, 0, r.stderr)
         git(self.root, "add", "--", rel, AGG)
@@ -892,7 +893,7 @@ class RealChecks(unittest.TestCase):
         """R6 anthropic の検査は写しを読む（作業ツリーの壊れた集約を読まない）。"""
         rel = self.touch_principle()
         other = Path(tempfile.mkdtemp(dir=str(self.tmp), prefix="agg-"))
-        r = subprocess.run([sys.executable, str(self.root / SCRIPTS["anthropic"]), str(self.root / AP_DIR),
+        r = subprocess.run([sys.executable, "-S", str(self.root / SCRIPTS["anthropic"]), str(self.root / AP_DIR),
                             "--render", str(other / "agg.json")], capture_output=True, text=True, env=base_env())
         self.assertEqual(r.returncode, 0, r.stderr)
         sha = git(self.root, "hash-object", "-w", str(other / "agg.json")).stdout.strip()
@@ -1399,7 +1400,7 @@ class ExistingHooks(unittest.TestCase):
         names = re.findall(r"def (test_J3\w*)", LEDGER_GATE_TEST.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(names), 12, names)
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
-        p = subprocess.run([sys.executable, str(LEDGER_GATE_TEST), "-v", "-k", "test_J3"], cwd=str(REPO),
+        p = subprocess.run([sys.executable, "-S", str(LEDGER_GATE_TEST), "-v", "-k", "test_J3"], cwd=str(REPO),
                            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         m = re.search(r"Ran (\d+) test", p.stderr)

@@ -13,7 +13,8 @@ criteria_path = relative_skills / "review-skill/criteria/skill-quality.json"
 catalog_script = repo / shared_path / "scripts/anthropic_catalog.py"
 
 def run(script, *args, expected=0):
-    result = subprocess.run([sys.executable, str(script), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
+    # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+    result = subprocess.run([sys.executable, "-S", str(script), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
     assert result.returncode == expected, (result.returncode, result.stdout, result.stderr)
     return result.stdout
 

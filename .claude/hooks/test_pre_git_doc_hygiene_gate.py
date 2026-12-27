@@ -394,7 +394,7 @@ FAKE_CHECKER = """import os, subprocess, sys, time
 if os.environ.get("FAKE_CHK_MARK"):
     open(os.environ["FAKE_CHK_MARK"], "w").close()
 if os.environ.get("FAKE_CHK_GRANDCHILD"):  # stdout を引き継いだ孫を残す
-    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    subprocess.Popen([sys.executable, "-S", "-c", "import time; time.sleep(120)"])
     open(os.environ["FAKE_CHK_GRANDCHILD"], "w").close()
 time.sleep(float(os.environ.get("FAKE_CHK_SLEEP", "0")))
 sys.stdout.write(os.environ.get("FAKE_CHK_OUT", ""))

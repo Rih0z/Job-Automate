@@ -702,7 +702,8 @@ class SafetyTests(Base):
     def test_F15_works_without_utf8_environment(self):
         self.entry_path.write_bytes(dump(ENTRY))
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
-        r = subprocess.run([sys.executable, str(self.copied_script(self.root.parent / "decoy")), "add",
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        r = subprocess.run([sys.executable, "-S", str(self.copied_script(self.root.parent / "decoy")), "add",
                             str(self.entry_path), "--root", str(self.root)],
                            capture_output=True, env=env, cwd=self.entry_path.parent)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -724,7 +725,7 @@ class SafetyTests(Base):
 
     def test_F18_default_root_and_next_commands(self):
         self.entry_path.write_bytes(dump(ENTRY))
-        r = subprocess.run([sys.executable, str(self.copied_script(self.root)), "add", str(self.entry_path)],
+        r = subprocess.run([sys.executable, "-S", str(self.copied_script(self.root)), "add", str(self.entry_path)],
                            capture_output=True, cwd=self.entry_path.parent)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.order()[2], "CR-10")

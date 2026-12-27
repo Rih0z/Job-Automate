@@ -60,7 +60,7 @@ class RunChecksTest(unittest.TestCase):
 
     def test_時間の上限を超えたら子の出力の口が開いていてもFAILで終わる(self):
         self.put("slow.py", "import subprocess, sys\n"
-                            "subprocess.run([sys.executable, '-c', 'import time; time.sleep(60)'])\n")
+                            "subprocess.run([sys.executable, '-S', '-c', 'import time; time.sleep(60)'])\n")
         begin = time.monotonic()
         code, out = self.call("--timeout", "2", checks=[["slow.py"]])
         self.assertEqual(code, 1, out)

@@ -35,7 +35,8 @@ CHECK = os.path.join(REVIEW_SCRIPTS, "check_deck.py")
 
 
 def run(script, *args):
-    p = subprocess.run([sys.executable, script, *args], capture_output=True, text=True, encoding="utf-8")
+    # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+    p = subprocess.run([sys.executable, "-S", script, *args], capture_output=True, text=True, encoding="utf-8")
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
@@ -1487,7 +1488,7 @@ class TextBlocksAndJapanese(unittest.TestCase):
                    PATH=self.d)
         pptx = os.path.join(self.d, "g.pptx")
         build_pptx(pptx, "good")
-        p = subprocess.run([sys.executable, RENDER, pptx, "-o", os.path.join(self.d, "img")], capture_output=True,
+        p = subprocess.run([sys.executable, "-S", RENDER, pptx, "-o", os.path.join(self.d, "img")], capture_output=True,
                            text=True, encoding="utf-8", env=env, cwd=self.d)
         if p.returncode == 0:
             self.skipTest("標準の導入先の描画ソフトで描画できた（欠落の再現はできない）")
@@ -1955,7 +1956,7 @@ class RecordHashAndHistory(unittest.TestCase):
         rv = write_json(self.d, "r.json", {"axes": axes_of(90), "llm_results": llm_ok(), "fixes": [], "story_findings": []})
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
         env["PYTHONUTF8"] = "0"
-        p = subprocess.run([sys.executable, fin, "--deck", self.deck, "--auto", self.auto, "--review", rv,
+        p = subprocess.run([sys.executable, "-S", fin, "--deck", self.deck, "--auto", self.auto, "--review", rv,
                             "--practices", self.practices, "--clarity", self.clarity,
                             "--reviewed-at", "2026-11-06T10:00:00+09:00", "--write"],
                            capture_output=True, text=True, encoding="utf-8", env=env)
@@ -1977,7 +1978,7 @@ class RecordHashAndHistory(unittest.TestCase):
         self.assertIsNone(path)
         self.assertEqual(sorted(errors), sorted(append_review_record.validate(bad)))
         self.assertEqual(self.saved(), [])
-        p = subprocess.run([sys.executable, os.path.join(HERE, "append_review_record.py"), "-"],
+        p = subprocess.run([sys.executable, "-S", os.path.join(HERE, "append_review_record.py"), "-"],
                            input=json.dumps(bad), capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(p.returncode, 1, p.stderr)
         self.assertIn("REJECTED", p.stderr)
@@ -2705,7 +2706,7 @@ class FinalizeStory(unittest.TestCase):
 
     def finalize(self, review, *extra):
         rv = write_json(self.d, "r.json", review)
-        p = subprocess.run([sys.executable, FINALIZE, "--deck", os.path.join(self.d, "none.pptx"), "--auto", self.auto,
+        p = subprocess.run([sys.executable, "-S", FINALIZE, "--deck", os.path.join(self.d, "none.pptx"), "--auto", self.auto,
                             "--review", rv, "--practices", self.practices, "--clarity", self.clarity,
                             "--reviewed-at", "2026-11-12T10:00:00+09:00", *extra],
                            capture_output=True, text=True, encoding="utf-8")

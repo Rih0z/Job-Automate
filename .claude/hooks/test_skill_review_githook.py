@@ -344,9 +344,9 @@ class PreCommitMore(GitHookCase):
         fake.write_text("import subprocess, sys\nif sys.argv[1:2] == ['diff'] and '--cached' in sys.argv:\n    sys.exit(1)\n"
                         "sys.exit(subprocess.call([%r] + sys.argv[1:]))\n" % real, encoding="utf-8")
         if os.name == "nt":
-            (d / "git.cmd").write_text('@"%s" "%s" %%*\r\n' % (sys.executable, fake), encoding="utf-8")
+            (d / "git.cmd").write_text('@"%s" -S "%s" %%*\r\n' % (sys.executable, fake), encoding="utf-8")
         sh = d / "git"
-        sh.write_text('#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable.replace("\\", "/"), str(fake).replace("\\", "/")),
+        sh.write_text('#!/bin/sh\nexec "%s" -S "%s" "$@"\n' % (sys.executable.replace("\\", "/"), str(fake).replace("\\", "/")),
                       encoding="utf-8", newline="\n")
         sh.chmod(0o755)
         env = dict(os.environ, PATH=str(d) + os.pathsep + os.environ.get("PATH", ""))
