@@ -8,26 +8,24 @@
       "title": "Writing effective tools for agents — with agents",
       "publisher": "Anthropic",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-10",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
       "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
-      "sha256": "2a2b5a80f0ceea04c80a99b1c475a40e02a67aeef32f81567958d3ba78a9c87a",
-      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
+      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかったので、引用は 150 文字以下にし、この出典だけを根拠に must にしない。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わる（2026-12-10 と 2026-12-28 の取り直しで変わり、引用はどちらも本文に含まれた）ので、sha256 は持たず、合否は引用の照合で決める。"
     },
     {
       "id": "anthropic-code-execution-mcp",
       "title": "Code execution with MCP: building more efficient AI agents",
       "publisher": "Anthropic",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-10",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
       "url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
-      "sha256": "d910cca167c99073eb15770a25341b7ae01b2a5ecada78ad77075f3d1afba813",
-      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかった。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
+      "note": "Anthropic の engineering の公開記事。ライセンスの表示を見つけられなかった。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わる（2026-12-10 と 2026-12-28 の取り直しで変わり、引用はどちらも本文に含まれた）ので、sha256 は持たず、合否は引用の照合で決める。"
     },
     {
       "id": "mcp-spec-tools",
@@ -180,12 +178,12 @@
       "title": "sqlite3 — DB-API 2.0 interface for SQLite databases",
       "publisher": "Python Software Foundation",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-10",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "PSF License Version 2",
       "url": "https://docs.python.org/3/library/sqlite3.html",
-      "sha256": "21a7e39565af273ce1fcc81fc7bc45d897e38866ee1cf7c012afc58a99bb5ba1",
+      "sha256": "5e966b7c2763d70b378272d0c127ebf18d9d2a5599d8b75bc3317eb387799e9d",
       "note": "ページ末尾の表示で確かめた。ページは頻繁に更新され版を固定した URL が無いので、sha256 は取得の時点の値にすぎない。取り直して sha256 が合わない時は、引用の照合（check --sources-dir の verbatim の判定）で合否を決め、合えば sha256 と retrieved_on を更新する。"
     },
     {
@@ -219,26 +217,25 @@
       "title": "Logging Cheat Sheet",
       "publisher": "OWASP Cheat Sheet Series",
       "authority": "community-guide",
-      "retrieved_on": "2026-12-10",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "CC BY-SA 4.0",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
-      "sha256": "bb2b5c01be365eef283adaf1140c8ecb04502ec320db2b3dd078cc34da68fdfd",
-      "note": "ページ末尾の表示で確かめた。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
+      "sha256": "a395d9e35c83743734faaaffd54d1cd80afd3d611d80884567d18b6734e1dd61",
+      "note": "ページ末尾の表示で確かめた。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 と 2026-12-28 の取り直しで変わり、引用はどちらも本文に含まれた）。取り直して合わない時は、引用の照合で合否を決め、合えば sha256 と retrieved_on を更新する。"
     },
     {
       "id": "owasp-llm01",
       "title": "LLM01:2025 Prompt Injection",
       "publisher": "OWASP Gen AI Security Project",
       "authority": "community-guide",
-      "retrieved_on": "2026-12-10",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "CC BY-SA 4.0",
       "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
-      "sha256": "388ecd7df72de81f370d775037fd0a1e07f9e5deaa956a238a4c2cd98921de08",
-      "note": "ページ末尾の表示（Unless otherwise specified, all content on the site is Creative Commons Attribution-ShareAlike v4.0）で確かめた。HTML のページで版を固定した URL が無く、取り直すと sha256 が変わりうる（2026-12-10 の取り直しで変わり、引用はすべて本文に含まれたので sha256 と retrieved_on を更新した）。合否は引用の照合で決める。"
+      "note": "ページ末尾の表示（Unless otherwise specified, all content on the site is Creative Commons Attribution-ShareAlike v4.0）で確かめた。HTML のページで版を固定した URL が無く、取るたびに本文のバイト列が変わる（2026-12-28 に続けて 2 回取って違い、引用はどちらも本文に含まれた）ので、sha256 は持たず、合否は引用の照合で決める。"
     },
     {
       "id": "sqlite-conflict",
@@ -258,13 +255,13 @@
       "title": "Write-Ahead Logging",
       "publisher": "SQLite",
       "authority": "official-vendor",
-      "retrieved_on": "2026-12-09",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "public domain",
       "url": "https://www.sqlite.org/wal.html",
-      "sha256": "f3467b530b883d4a00574fe1a898b3d121ed72764ae28cf66941080ac0badb9e",
-      "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。"
+      "sha256": "b413239fcbc674c5738d53e9c81da7777e15a55720e2a8aeee68e92f57a09ba7",
+      "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。2026-12-28 の取り直しで sha256 が変わり、引用は本文に含まれたので、sha256 と retrieved_on を更新した。"
     }
   ],
   "practices": [
@@ -446,8 +443,8 @@
     },
     {
       "id": "log-analysis.mcp.keep-sensitive-out-of-context",
-      "title": "機微な値はモデルの文脈に入れず、伏せてから返す",
-      "statement": "途中の結果は実行環境の中に留め、モデルには明示して返した物だけが届くようにする。特に機微な値は、モデルに渡す前に自動で置き換える（トークン化する）。",
+      "title": "機微な値は実行環境の中に留め、モデルの文脈に入れない",
+      "statement": "途中の結果は実行環境の中に留め、モデルには明示して返した物だけが届くようにする。機微な値は、返す物に入れない。値の自動の置き換え（トークン化）は、エージェントのハーネスが持てる機能として使い、サーバーの義務とは読まない。",
       "check": "合成の機微な値を含むログで、ツールの応答にその値がそのまま出ないことを確かめる。",
       "normativity": "should",
       "evidence": [
@@ -460,11 +457,17 @@
         {
           "source_id": "anthropic-code-execution-mcp",
           "locator": "Privacy-preserving operations",
+          "quote": "the agent only sees what you explicitly log or return",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "anthropic-code-execution-mcp",
+          "locator": "Privacy-preserving operations",
           "quote": "For even more sensitive workloads, the agent harness can tokenize sensitive data automatically.",
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "OWASP の Logging Cheat Sheet がログに直接書かないよう挙げる値（資格情報・セッションの識別子・個人情報など）を、解析の側では取り込みか表示の前に伏せる対象の目安にする（出典はログを書く側の指針で、この転用は運用判断）。"
+      "adaptation": "OWASP の Logging Cheat Sheet がログに直接書かないよう挙げる値（資格情報・セッションの識別子・個人情報など）を、解析の側では取り込みか表示の前に伏せる対象の目安にする（出典はログを書く側の指針で、この転用は運用判断）。サーバーの応答の側で伏せて返すのも、出典が述べる形（ハーネスでの置き換え）の外の運用判断で、値が応答に出なければ check は満たす。"
     },
     {
       "id": "log-analysis.mcp.evaluate-with-tasks",
@@ -968,7 +971,7 @@
       "only_here": {
         "log-analysis.mcp.server-security": "アクセスの制御・呼び出しの頻度の制限・出力の無害化（MCP 仕様の MUST）は一般の側に対応が無い（一般の側は Anthropic の出典に限り、MCP 仕様を入れていないため）",
         "log-analysis.mcp.log-text-is-untrusted": "ログの本文を信頼しない入力として扱う",
-        "log-analysis.mcp.keep-sensitive-out-of-context": "機微な値を文脈に入れない（一般の側はクライアント・ハーネスの機能として範囲の外にした）"
+        "log-analysis.mcp.keep-sensitive-out-of-context": "機微な値を、モデルへ返す物に入れない（値の自動の置き換えはハーネスの機能で、一般の側は範囲の外にした）"
       }
     }
   }
