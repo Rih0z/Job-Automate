@@ -1,0 +1,132 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-28",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-68",
+ "purpose": "tool・skill の数と description の規則の、継承の文・出典の URL・取得日を今の公式の文書に合わせる",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/skills/_shared/tool-and-description-rules.json": "59f676dfafa768106dc241d181289ea036764072"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/subagents.limit-tools-to-enforce.json": "a864c55f2c6af2f20a52c59c9babe7207c21ce7e",
+    ".claude/skills/_shared/anthropic-principles/subagents.frontmatter-fields-and-name-rules.json": "4008494e1c2240fbb482d7c076c1c80b3e6486ea",
+    ".claude/skills/_shared/anthropic-principles/subagents.description-routing.json": "f759f63a554147e1e73210c84ed56d276992f192",
+    ".claude/skills/_shared/anthropic-principles/tools.count-threshold-tool-search.json": "7ae9306be30cf84745415151af3d85f8d9c9aea9",
+    ".claude/skills/_shared/anthropic-principles/tools.input-examples.json": "cbb062d641079ee63035178f114a45d5bccb524e",
+    ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "bf332092ee3a00329b643eaea8d47f3e199f3646",
+    ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a9147ed21a4436db86880d1af568c1c27a00ae4e",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "df8357f9b29b20d3c76512bddc2fc6ba86611de2",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "b37a078b2d7ba416c6b2b776963062389422a4da"
+   },
+   "previous": {
+    ".claude/skills/_shared/tool-and-description-rules.json": "5f30e0bdb465d4dd82bcd7e162b7397f23f53db4"
+   },
+   "principles": [
+    "subagents.limit-tools-to-enforce",
+    "subagents.frontmatter-fields-and-name-rules",
+    "subagents.description-routing",
+    "tools.count-threshold-tool-search",
+    "tools.input-examples",
+    "skills.description-spec-limits",
+    "skills.metadata-token-estimate"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/skills/_shared/tool-and-description-rules.json",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=1（X00: 機械の検査の対象外の種別）"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/skills/_shared/tool-and-description-rules.json",
+     "exit_code": 0,
+     "output": "区分は null。渡す原則は、変えた規則と出典に関わる物を依頼した側が選んだ"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/test_length_rule.py",
+     "exit_code": 0,
+     "output": "Ran 3 tests / OK"
+    },
+    {
+     "cmd": "python .claude/skills/skills-audit/scripts/tests/test_skill_roster_check.py",
+     "exit_code": 0,
+     "output": "Ran 123 tests / OK (skipped=2)"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11.9、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/tool-and-description-rules.json",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "subagents.limit-tools-to-enforce",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/sub-agents#available-tools",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:205",
+       "comment": "optional。TD-09 に足した『AskUserQuestion など一部の tool は指定しても外れる』『背景では組み込みの tool がさらに絞られる』は、公式の今の本文と一致する（誤りではない）。ただし principles[]（212-215 行）の 2 件の statement・current_statement・quote のどちらにもこの 2 点が無く、subagents.*.json を grep しても無い。対象の 4 行目・8 行目は、公式の根拠を原則 ID から引く設計なので、この文だけ原則からたどれない。直すなら、subagents.limit-tools-to-enforce の current_statement に 2 つの絞り込みと #available-tools の URL を足す。近い原則 skills.fork-background-tool-set は context: fork の skill 向けで、代わりにはならない。"
+      },
+      {
+       "criterion_id": "subagents.limit-tools-to-enforce",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents#available-tools",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:205",
+       "comment": "公式には例外として『Forks skip both filters and receive their parent conversation's exact tool pool』がある。TD-09 の文は fork に触れていないが、規則は定義ファイルで tools を絞る subagent の話なので、誤りとは扱わない。"
+      },
+      {
+       "criterion_id": "subagents.limit-tools-to-enforce",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:211",
+       "comment": "差分より前からの点。TD-09 の normativity は operator だけだが、原則は requirement。4〜5 個という数値が運用者の目安であることは 205 行と 209 行に明記され、誤読は起きにくい。TD-12（271 行）のような normativity_detail を足すと、絞り込みの部分と数値の部分の重さを分けられる。"
+      },
+      {
+       "criterion_id": "skills.description-spec-limits",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:67",
+       "comment": "差分より前からの点。1,024 文字・64 文字・小文字と数字とハイフン・XML タグ禁止（description）は今の本文と一致する。本文には name の制限として、XML タグの禁止と予約語（anthropic、claude）の禁止もあるが、TD-01 には書かれていない。"
+      },
+      {
+       "criterion_id": "skills.description-spec-limits",
+       "severity": "info",
+       "source_url": "https://agentskills.io/specification#description-field",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:78",
+       "comment": "差分より前からの点。TD-01 の applies_to は claude-ai・api・portable、原則は claude-code・api・claude-ai。rule の文が『Claude Code だけで使う skill の上限は TD-02、配る可能性があるなら TD-01 も守る』と説明しており、実質の矛盾は無い。TD-08〜TD-11 には applies_to が無い（原則側は、subagents が claude-code、tools.count-threshold-tool-search が api・mcp、tools.input-examples が api）。target から範囲は読めるので、任意の改善。"
+      },
+      {
+       "criterion_id": "skills.side-effect-workflows-manual",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:12",
+       "comment": "差分より前からの点。TD-06（164 行）が引くこの原則の source_url は sources[] に無い。rules が引く原則の source_url のうち、sources[] に無いのはこの 1 件だけ。原則ファイルの側に URL と取得日があるので、根拠はたどれる。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+       "comment": "種別は、skill・subagent・tool・MCP の基準をまとめた参照用の規則 JSON と判定した。CLAUDE.md・rules・SKILL.md・commands・agents・settings/hooks のどれでもないので、対象ごとの機械検査は当てはまらない。BP01・BP02 は repo と原則カタログの検査で、この file の検査ではない。当てはまらない id: BP01, BP02, C01, C02, C03, C04, R01, R02, R03, S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, K01, K02, A01, A02, A03, H01, H02, H03, H04。X00 は対象外の種別であることを示す行。checks.md の種別ごとの観点（9-18 行）にも、この種別の項目は無い。"
+      }
+     ],
+     "missing_perspectives": [
+      "checks.md の独立レビュアーの観点に、参照用の規則 JSON（根拠の原則への追跡、出典の URL と取得日の整合）の種別が無い。今回は依頼の (a)〜(c) で補った。"
+     ],
+     "audit_checks": [],
+     "notes": [
+      "要約（依頼した側が短くした）: TD-09 の新しい文は sub-agents の今の本文と一致し、旧文より正確。出典の 12 の URL は今の置き場。取得日 2026-12-24 の 8 件は原則の fetched と一致し、2026-12-28 の 4 件は今の本文で数値の食い違いが無いことを確かめた。差分に、求め・数値・重さの変更は無い。"
+     ]
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS 59f676dfafa768106dc241d181289ea036764072 .claude/skills/_shared/tool-and-description-rules.json"
+ ]
+}

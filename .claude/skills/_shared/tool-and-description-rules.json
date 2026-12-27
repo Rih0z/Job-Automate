@@ -1,6 +1,6 @@
 {
   "schema": "tool-and-description-rules/v1",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "purpose": "tool・skill・subagent・MCP の『数』と『description の書き方』の基準を 1 か所にまとめた統一ルール。数値・判定方法・既存の記述との対応をここに置き、公式の根拠（逐語の引用・節の URL）は anthropic-principles/ の原則 ID で参照する（根拠を 2 か所に持たない）。",
   "how_to_use": [
     "skill・subagent・tool を作る、直す、監査する時は rules[] を上から当てはめる。数値は threshold を使い（threshold_from がある規則は、その ID の原則の threshold を使う。overrides は、その場所だけに当てる別の値）、ほかのファイルに数値を書く時は本ファイルの rule ID を併記する。",
@@ -12,51 +12,51 @@
   "sources": [
     {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
-      "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
-      "fetched": "2026-11-26"
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "fetched": "2026-12-28"
     },
     {
-      "url": "https://www.anthropic.com/engineering/building-effective-agents",
-      "fetched": "2026-11-26"
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "fetched": "2026-12-28"
     },
     {
-      "url": "https://www.anthropic.com/engineering/advanced-tool-use",
-      "fetched": "2026-11-26"
+      "url": "https://www.anthropic.com/research/advanced-tool-use",
+      "fetched": "2026-12-28"
     },
     {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
       "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-28"
     },
     {
       "url": "https://agentskills.io/specification",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
       "url": "https://code.claude.com/docs/en/skills",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
       "url": "https://code.claude.com/docs/en/sub-agents",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
       "url": "https://code.claude.com/docs/en/mcp",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     },
     {
       "url": "https://code.claude.com/docs/en/costs",
-      "fetched": "2026-11-26"
+      "fetched": "2026-12-24"
     }
   ],
   "rules": [
@@ -202,7 +202,7 @@
       "id": "TD-09",
       "target": "subagent",
       "aspect": "tool の数",
-      "rule": "subagent の tool は tools（allowlist）か disallowedTools で役割に要るものだけに絞る（省略すると全 tool を継承する）。数の目安として 1 subagent 4〜5 個・単一の役割にし、異なる専門領域は対象単位で別の subagent に分ける（この数値は運用者の目安）。",
+      "rule": "subagent の tool は tools（allowlist）か disallowedTools で役割に要るものだけに絞る（tools を省略すると、subagent に使える tool を全部継承する。AskUserQuestion など一部の tool は指定しても外れ、背景で動く subagent〈既定〉では組み込みの tool がさらに絞られる）。数の目安として 1 subagent 4〜5 個・単一の役割にし、異なる専門領域は対象単位で別の subagent に分ける（この数値は運用者の目安）。",
       "threshold": {
         "target": "4-5",
         "unit": "tools per subagent",
