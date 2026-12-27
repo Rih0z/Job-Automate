@@ -246,7 +246,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "skill や決まりを変えた時は、作った本人でない別のエージェントが、<code>JSON</code> に書いた観点と Anthropic の公式の原則に照らして審査する（自分で作った物を自分で採点すると甘くなるため）。入口は 3 つあり、<code>review-skill</code> は skill 1 つの採点、<code>skills-audit</code> は全 skill の点検、<code>harness-compliance-audit</code> は直近に変えた決まりや設定の監査に使う。"
+          "html": "skill や決まりを変えた時は、作った本人でない別のエージェントが、<code>JSON</code> に書いた観点と Anthropic の公式の原則に照らして審査する（自分で作った物を自分で採点すると甘くなるため）。入口は 3 つあり、<code>review-skill</code> は skill 1 つの採点、<code>skills-audit</code> は全 skill と、リポジトリの指示や設定の全体の点検、<code>harness-compliance-audit</code> は直近に変えた決まりや設定の監査に使う。"
         },
         {
           "type": "img",

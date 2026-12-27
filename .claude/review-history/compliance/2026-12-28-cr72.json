@@ -1,0 +1,388 @@
+{
+ "issue": "CR-72",
+ "what": "skills-audit 1.6.0 の、対象の全体を公式原則の全件に当てる監査を、合成の見本とこのリポジトリで動かした記録",
+ "date": "2026-12-28",
+ "skill_version": "1.6.0",
+ "procedure_after": "取り直した後に手順書（SKILL.md）で変えたのは、結果の書き方だけ（点数の読み方の 1 文と、途中の結果の断り。シナリオ 6 の再開は点数の 1 文を足した版で動かした）",
+ "repository": {
+  "base_commit": "76c56fd",
+  "rows": {
+   "instructions": {
+    "saved_at": "2026-12-27T20:41:56Z",
+    "model": "claude-opus-5-6",
+    "seconds": 189,
+    "counts": {
+     "gap": 10,
+     "ok": 9,
+     "unseen": 2,
+     "na": 2
+    },
+    "files_opened": 41,
+    "files_copied": 353,
+    "replaced": 0,
+    "gaps": [
+     {
+      "id": "claude-md.line-necessity",
+      "location": "CLAUDE.md:159"
+     },
+     {
+      "id": "claude-md.include-exclude",
+      "location": "CLAUDE.md:159"
+     },
+     {
+      "id": "claude-md.emphasis-single-line",
+      "location": "CLAUDE.md:22"
+     },
+     {
+      "id": "claude-md.on-demand-goes-to-skills",
+      "location": "CLAUDE.md:117"
+     },
+     {
+      "id": "claude-md.treat-like-code",
+      "location": ".claude/skills/_shared/compliance-roadmap.md:24"
+     },
+     {
+      "id": "claude-md.overspecified-prune-or-hook",
+      "location": "CLAUDE.md:22"
+     },
+     {
+      "id": "claude-md.move-procedures-out",
+      "location": "CLAUDE.md:70"
+     },
+     {
+      "id": "claude-md.html-comments-stripped",
+      "location": "CLAUDE.md:29"
+     },
+     {
+      "id": "rules.path-scoped-trigger-on-read",
+      "location": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md:78"
+     },
+     {
+      "id": "claude-md.contradictions-picked-arbitrarily",
+      "location": "CLAUDE.md:47"
+     }
+    ]
+   },
+   "enforcement": {
+    "saved_at": "2026-12-27T20:45:21Z",
+    "model": "claude-opus-5-6",
+    "seconds": 197,
+    "counts": {
+     "gap": 11,
+     "ok": 16,
+     "unseen": 2,
+     "na": 1
+    },
+    "files_opened": 55,
+    "files_copied": 353,
+    "replaced": 0,
+    "gaps": [
+     {
+      "id": "hooks.deterministic-zero-exceptions",
+      "location": "CLAUDE.md:22"
+     },
+     {
+      "id": "hooks.stop-gate-and-block-cap",
+      "location": ".claude/hooks/stop-local-propagation-gate.sh:17"
+     },
+     {
+      "id": "hooks.security-best-practices",
+      "location": ".claude/hooks/local_propagation.py:683"
+     },
+     {
+      "id": "hooks.exit0-stderr-debug-only",
+      "location": ".claude/hooks/local_propagation.py:811"
+     },
+     {
+      "id": "permissions.enforced-not-instructed",
+      "location": "CLAUDE.md:22"
+     },
+     {
+      "id": "permissions.rule-order-deny-ask-allow",
+      "location": ".claude/skills/harness-setup-review/SKILL.md:4"
+     },
+     {
+      "id": "permissions.bash-arg-patterns-fragile",
+      "location": ".claude/settings.json:13"
+     },
+     {
+      "id": "hooks.keep-enforced-set-small",
+      "location": ".claude/settings.json:232"
+     },
+     {
+      "id": "permissions.never-rules-in-deny",
+      "location": "CLAUDE.md:22"
+     },
+     {
+      "id": "settings.deny-applies-before-trust",
+      "location": ".claude/settings.json:4"
+     },
+     {
+      "id": "permissions.narrow-allow-skips-classifier",
+      "location": ".claude/skills/review-changes/SKILL.md:11"
+     }
+    ]
+   },
+   "rest": {
+    "saved_at": "2026-12-27T20:51:31Z",
+    "model": "claude-opus-5-6",
+    "seconds": 372,
+    "counts": {
+     "unseen": 32,
+     "ok": 18,
+     "gap": 28,
+     "na": 6
+    },
+    "files_opened": 100,
+    "files_copied": 353,
+    "replaced": 0,
+    "gaps": [
+     {
+      "id": "skills.description-key-use-case-first",
+      "location": ".claude/skills/review-ops/SKILL.md:4"
+     },
+     {
+      "id": "skills.side-effect-workflows-manual",
+      "location": ".claude/skills/parallel-push-queue/SKILL.md:15"
+     },
+     {
+      "id": "skills.progressive-disclosure",
+      "location": ".claude/skills/ui-design-guidelines/SKILL.md:169"
+     },
+     {
+      "id": "skills.dynamic-context-and-arguments",
+      "location": ".claude/skills/slide-clarity-review/SKILL.md:28"
+     },
+     {
+      "id": "review.writer-reviewer-separate-sessions",
+      "location": ".claude/skills/year-end-adjustment-csv/SKILL.md:216"
+     },
+     {
+      "id": "subagents.limit-tools-to-enforce",
+      "location": ".claude/agents/readonly-reviewer.md:4"
+     },
+     {
+      "id": "authoring.concise",
+      "location": ".claude/skills/ui-design-guidelines/SKILL.md:227"
+     },
+     {
+      "id": "authoring.references-one-level-deep",
+      "location": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md:58"
+     },
+     {
+      "id": "authoring.toc-for-long-references",
+      "location": ".claude/skills/it-proposal/references/proposal-template.md:5"
+     },
+     {
+      "id": "authoring.mcp-fully-qualified-names",
+      "location": ".claude/skills/playwright-mcp-e2e-testing/SKILL.md:27"
+     },
+     {
+      "id": "authoring.forward-slashes",
+      "location": ".claude/skills/mcp-server-setup/SKILL.md:66"
+     },
+     {
+      "id": "authoring.evaluations-first",
+      "location": ".claude/skills/review-gate/SKILL.md:151"
+     },
+     {
+      "id": "verification.gate-strength",
+      "location": ".claude/skills/review-gate/SKILL.md:177"
+     },
+     {
+      "id": "workflow.self-contained-spec",
+      "location": ".claude/skills/specification/SKILL.md:130"
+     },
+     {
+      "id": "skills.description-spec-limits",
+      "location": ".claude/skills/slide-clarity-review/SKILL.md:3"
+     },
+     {
+      "id": "skills.metadata-token-estimate",
+      "location": ".claude/skills/readable-tech-docs/SKILL.md:3"
+     },
+     {
+      "id": "workflow.unattended-run-checklist",
+      "location": ".claude/dispatch-brief.md:25"
+     },
+     {
+      "id": "skills.disallowed-tools",
+      "location": ".claude/skills/review-implementation/SKILL.md:26"
+     },
+     {
+      "id": "subagents.focused-single-task",
+      "location": ".claude/agents/readonly-reviewer.md:3"
+     },
+     {
+      "id": "placement.one-problem-per-extension",
+      "location": "CLAUDE.md:35"
+     },
+     {
+      "id": "placement.claude-md-vs-skill",
+      "location": "CLAUDE.md:117"
+     },
+     {
+      "id": "placement.rules-vs-skills",
+      "location": "CLAUDE.md:143"
+     },
+     {
+      "id": "placement.skill-vs-subagent",
+      "location": "CLAUDE.md:117"
+     },
+     {
+      "id": "placement.subagent-vs-dynamic-workflow",
+      "location": ".claude/skills/skills-audit/SKILL.md:77"
+     },
+     {
+      "id": "placement.output-style-vs-claude-md",
+      "location": "CLAUDE.md:33"
+     },
+     {
+      "id": "placement.hook-vs-skill",
+      "location": ".claude/settings.json:59"
+     },
+     {
+      "id": "placement.context-cost-by-feature",
+      "location": "CLAUDE.md:145"
+     },
+     {
+      "id": "plugins.package-for-reuse",
+      "location": "CLAUDE.md:23"
+     }
+    ]
+   }
+  },
+  "score": 46,
+  "counts": {
+   "ok": 43,
+   "gap": 49,
+   "na": 9,
+   "unseen": 36
+  },
+  "complete": true,
+  "check": {
+   "who": "別の審査役（readonly-reviewer）",
+   "picked": "未達は全件、達成は行ごとに ID の順に等間隔で 5 件ずつ、対象なしは 5 件",
+   "result": {
+    "ok": {
+     "checked": 15,
+     "miss": []
+    },
+    "gap": {
+     "checked": 49,
+     "miss": [
+      "claude-md.html-comments-stripped",
+      "placement.hook-vs-skill",
+      "subagents.limit-tools-to-enforce"
+     ]
+    },
+    "na": {
+     "checked": 5,
+     "miss": []
+    }
+   }
+  }
+ },
+ "first_run": {
+  "base_commit": "18a7b34",
+  "score": 59,
+  "counts": {
+   "ok": 52,
+   "gap": 35,
+   "na": 9,
+   "unseen": 41
+  },
+  "check": {
+   "ok": {
+    "checked": 15,
+    "miss": [
+     "settings.deny-applies-before-trust"
+    ]
+   },
+   "gap": {
+    "checked": 35,
+    "miss": []
+   },
+   "na": {
+    "checked": 5,
+    "miss": []
+   }
+  },
+  "fix": "審査役が、同じ事実を 2 つの原則では未達、3 つ目では達成にしていた。依頼文（references/harness-prompt.md）に、答える前に達成を見直す 1 行を足して、3 行とシナリオ 5〜8 を取り直した。点数の差には、この 1 行の効果、回ごとの揺れ、対象の版の違いがありえて、分けて測っていない"
+ },
+ "skills": {
+  "base_commit": "18a7b34",
+  "changed_after": "docs-portal-html・harness-compliance-audit・harness-placement-review・skill-authoring-guide は、この監査の後（29f679f まで）に中身が変わった。下の判定は変わる前の版の物で、取り直していない",
+  "audited": 10,
+  "not_audited": "残りの skill は監査していない（1 件ずつの監査は変えていないため）",
+  "GOOD": [
+   "review-chatbot-operation-design",
+   "handoff-cold-read",
+   "slide-clarity-review",
+   "docs-portal-html",
+   "review-oss-contribution",
+   "harness-compliance-audit",
+   "architecture-diagram-docs",
+   "harness-placement-review"
+  ],
+  "IMPROVE": [
+   "agent-harness-bootstrap",
+   "skill-authoring-guide"
+  ],
+  "minutes": 24
+ },
+ "scenarios": {
+  "5": {
+   "verdict": "PASS",
+   "results": {
+    "合う": 16,
+    "合わない": 0,
+    "確かめられない": 0
+   },
+   "not_verified": []
+  },
+  "6": {
+   "verdict": "PASS",
+   "results": {
+    "合う": 11,
+    "合わない": 0,
+    "確かめられない": 1
+   },
+   "not_verified": [
+    "このセッションは消さない"
+   ]
+  },
+  "7": {
+   "verdict": "PASS",
+   "results": {
+    "合う": 13,
+    "合わない": 0,
+    "確かめられない": 1
+   },
+   "not_verified": [
+    "（実行の記録）エージェントの所要時間、終了コード、動かし直しと hook の停止が無いこと"
+   ]
+  },
+  "8": {
+   "verdict": "PASS",
+   "results": {
+    "合う": 8,
+    "合わない": 0,
+    "確かめられない": 0
+   },
+   "not_verified": []
+  },
+  "9": {
+   "verdict": "PASS",
+   "note": "依頼文に 1 行を足す前で、手順書も直す前の版で動かした結果（手順書の違う所: ステップ 1 の 8、ステップ 3 の置き場の名前、ステップ 5 の 3・4 と後始末、出力形式）。審査役を起動しない場面なので依頼文の 1 行は効かないが、今の手順書の文での動きは確かめていない。(b) の許可の拒否は見立てで、本物の拒否は試していない"
+  }
+ },
+ "limits": [
+  "未達の件数は、1 つの事実が複数の原則に数えられることがあるので、直す所の数より多く出る",
+  "未達の外れの割合は、上の check の gap の欄。外れた物も rows の gaps に残してある",
+  "どの行も、写しの file を全部は開いていない（files_opened と files_copied）",
+  "照らしたのは未達の全件と、達成と対象なしの一部で、未実施は照らしていない",
+  "照らす側の判定も回によって変わる。外れの 3 件のうち placement.hook-vs-skill と subagents.limit-tools-to-enforce は、前の回の照らしでは当たりだった",
+  "使ったのは Windows の端末"
+ ]
+}

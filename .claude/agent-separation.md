@@ -109,7 +109,7 @@ commit の前の差分に当てる時は `<対象>` を省く。origin の既定
 | 全体を点数・マネタイズ・ペルソナ・UX まで見る | `/review-implementation`（利用者が起動） |
 | 運用 script に点数・性能の軸が要る、git に無い設定や手順書を見る | `/review-ops`（利用者が起動） |
 | モデルの版を変えた、指示の file を大きく変えた、四半期の点検 | prompt-audit（`.claude/skills/_shared/compliance-roadmap.md`） |
-| 全 skill の仕分け、一覧の費用 | `/skills-audit`（利用者が起動） |
+| 全 skill の仕分け、一覧の費用、リポジトリの harness の全体を公式原則の全件に当てた採点 | `/skills-audit`（利用者が起動） |
 | 変えたコードを整理して直す | `/simplify`。当てた差分を読んでから commit する |
 | 作る前に、要るかを決める。指摘で膨らむのを止める | minimal-first-development の節 A・C |
 
@@ -125,6 +125,7 @@ commit の前の差分に当てる時は `<対象>` を省く。origin の既定
 | **review-gate** | 工程別（仕様・設計・テスト・実装・リリース）の成果物レビュー。PASSするまで次工程に進ませない | `review-gate` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象ファイルのパスと観点JSON（`criteria/*.json`）のみ渡す。実装意図・設計判断は渡さない |
 | **mcp-server-review** | MCP サーバー（ソース・README・ツールの定義）が、ベストプラクティスのカタログ（mcp-server-authoring.json。ログ解析の MCP は log-analysis.json も）に沿っているかを項目ごとに PASS・FAIL・N/A で判定する | `mcp-server-review` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象のパス・観点の組の JSON・カタログのパスだけを渡し、作った時の考えと会話の履歴は渡さない |
 | **review-chatbot-operation-design** | 顧客対応チャットボットの運用設計書を 10 観点（有人への引き継ぎ・ガードレール・評価など）で採点する | `/review-chatbot-operation-design` → Agent ツール（`readonly-reviewer`）で起動 | 設計書の完全パスと観点 JSON（`criteria/chatbot-operation.json`）のみ渡す。作成時の会話履歴は渡さない |
+| **skills-audit の harness の審査役** | 対象の指示・設定・hook・skill などの全体を、公式原則の全件に当てて判定する（1 回に 1 体で、多くて 3 回に分ける） | `harness_audit.py` が起動する制限付きの別の `claude -p` セッション（道具は Read だけ。Agent ツールの subagent では起動しない） | 決めた場所だけの写し（設定の値は伏せる）・原則・依頼文だけを渡す。会話の経緯と、期待する結論は渡さない |
 | **debate-proposal** | 新規提案の採否を、推進側/反対側/OSS前例調査+中立裁定の3エージェントで議論させ、本セッションは統合と裁定のみ行う | `/debate-proposal` → Agent ツールで3本を並列起動 | 中立に書き直した提案ファイルと一次資料の path 一覧・役割のみ渡す。発案経緯・会話履歴・期待する結論は渡さない |
 
 ---

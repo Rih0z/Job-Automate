@@ -1,0 +1,236 @@
+{
+ "issue": "CR-72",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/agent-separation.md": "c15975525217a0986b4cd0d72680a6c69e3944db"
+   },
+   "basis": {
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    ".claude/skills/harness-compliance-audit/reference/principle-scope.json": "b56c786ab88895336578e363f41ccbb39b953925",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "839a8d6ede1d4d95b7c197b0bc59c81244c6ba08",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "e0099cda7eeacd41bd35ac3f5c8b7a3faee13fce",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "bece00692555d6855a2a6de3d947e92c7475e8a5",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "10086e47362d5ac802c6ac4b262dfa910b997416",
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7e4d2ba75e52428afffbec1ae6cfd42d2dd5933e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "f9ba052ab72b674f7efcf85f56d0de9d712e9d8d",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "5254b45d8e343fd0412dd0477d95699ef883ff15",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "56f988532b1f52167883ce71667967e6ca7d8e42",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "144b94275328cba8062ad60b4db4baa997c897f1",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "907426ef6822e4060b03e51cb0942ae68f478766",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "266caf575618ebda1a29a59be9e3aa6ba80e4932",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11"
+   },
+   "previous": {
+    ".claude/agent-separation.md": "3e864b432683dbbff7757519b42b61cdc542505c"
+   },
+   "principles": [
+    "claude-md.line-necessity",
+    "claude-md.include-exclude",
+    "claude-md.size-target-200",
+    "claude-md.emphasis-single-line",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.imports",
+    "claude-md.treat-like-code",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.compaction-instructions",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "claude-md.move-procedures-out",
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.verify-loaded-with-context",
+    "claude-md.local-md-gitignore",
+    "claude-md.compaction-root-survives",
+    "claude-md.html-comments-stripped",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "claude-md.prompt-audit",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.drop-older-model-prompting"
+   ],
+   "commands": [
+    {
+     "cmd": "harness_check.sh .claude/agent-separation.md",
+     "exit_code": 0,
+     "output": "FAIL=0 WARN=0 targets=1（BP02 PASS、X00 PASS）"
+    },
+    {
+     "cmd": "principle_scope.py .claude/agent-separation.md",
+     "exit_code": 0,
+     "output": "区分 claude-md、原則 29 件"
+    }
+   ],
+   "environment": {
+    "os": "Windows 11",
+    "python": "Python 3.11.9",
+    "reviewer_model": "claude-opus-5-6"
+   },
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/agent-separation.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:128",
+       "comment": "「設定の値は伏せる」は、設定の値を全部伏せると読める。実際に伏せるのは settings.json の env・headers と .mcp.json の env・headers・args・url だけ（.claude/skills/skills-audit/scripts/harness_audit.py の HIDDEN）で、hook の command・url などは審査役に渡る（.claude/skills/skills-audit/SKILL.md:158）。渡す物を判断する欄なので、「設定の env・headers などの決めた欄の値だけを伏せる」のように範囲を書くとよい。optional。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:128",
+       "comment": "「多くて 3 回に分ける」は、instructions・enforcement・rest の 3 行に分けるという意味では正しい。ただし失敗時に 1 回ずつ動かし直すので、起動の上限は 6 回（.claude/skills/skills-audit/SKILL.md:111）。起動回数の上限と読まれうるので、「3 行に分け、1 行に 1 体。失敗時の動かし直しは別」とすると食い違わない。optional。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:122",
+       "comment": "readonly-reviewer を「上記・下記の各レビュアー／論者が共通で使う」とし、除外に review-changes だけを挙げている。handoff-cold-read（124 行）と今回足した skills-audit の harness の審査役（128 行）も別の claude -p で動き、この定義を使わない。各行に起動方法が明記されているので実害は小さい。除外を「別の claude -p で起動する行は除く」にすると漏れない。optional。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。C01〜C04 の対象は CLAUDE.md。この file は @import されず、AGENTS.md の「参照資料」から必要な時に読む文書。CLAUDE.md・AGENTS.md の監査が受け持つ。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。@import の行が無い。CLAUDE.md の監査が受け持つ。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "機械検査は CLAUDE.md が対象で適用外。目視では IMPORTANT・YOU MUST などの強調語の積み重ねは無い。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "機械検査は CLAUDE.md が対象で適用外。目視では見出しと表で構造化されている。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "R01〜R03 は適用外。.claude/rules/ の file ではない。rules の監査が受け持つ。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "S01〜S12 は適用外。SKILL.md でも skill 配下の参照 md でもない。skill は review-skill が受け持つ。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "K01・K02 は適用外。command の file ではない。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "A01〜A03 は適用外。subagent の定義ではなく一覧。定義は .claude/agents/readonly-reviewer.md の監査が受け持つ。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "H01〜H04 は適用外。設定の file ではない。.claude/settings.json の監査が受け持つ。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/anthropic-best-practices.json",
+       "comment": "BP01 はリポジトリ単位の検査で、この対象には適用外。保存版の file はあり、BP02 がそれを読めている。BP02 は PASS（期限内。fetched=2026-12-24）。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "id": "harness_check.sh",
+       "result": "PASS",
+       "evidence": "対象 1 件で FAIL=0 WARN=0、終了コード 0。BP02 PASS、X00 PASS（検査対象外の種別。レビュアーの判定のみ）"
+      },
+      {
+       "id": "principles-read",
+       "result": "PASS",
+       "evidence": "principle_scope.py が出した 29 件を全部読んで照合した。行数・@import・CLAUDE.local.md・上位の連結・圧縮後の再読込・読み込みの確認など、CLAUDE.md そのものに向けた原則は、参照用の文書なので指摘にしていない"
+      },
+      {
+       "id": "diff-facts",
+       "result": "PASS",
+       "evidence": "harness_audit.py で確認。ARGV は claude -p に --restricted・--tools Read を付け、_model が init の tools が Read だけかを照らす。Agent ツールは使わない。ROWS は 3 行で、1 回の run が 1 行。渡すのは対象の写し・写しの一覧・原則・依頼文。会話の経緯と期待する結論を渡さないことは references/harness-prompt.md:1 と合う。112 行の「利用者が起動」は skills-audit の disable-model-invocation: true と合う。伏せる範囲と回数の書き方は findings の 1・2 件目"
+      },
+      {
+       "id": "consistency-with-claude-agents-md",
+       "result": "PASS",
+       "evidence": "CLAUDE.md・AGENTS.md と、審査の重さ・review-skill の必須・commit の単位・stage 済みの物の扱いを比べ、動作を分ける矛盾は見つからなかった"
+      },
+      {
+       "id": "references-exist",
+       "result": "PASS",
+       "evidence": "対象が指す主な file 12 件（REVIEW.md、review-conflict-policy.json、compliance-roadmap.md、tool-and-description-rules.json、cold-read.json、handoff_facts.py、handoff_digest.py など）の実在を確かめた。全リンクの網羅ではない"
+      },
+      {
+       "id": "not-verified",
+       "result": "未確認",
+       "evidence": "公式のページは取り直さず、保存版（2026-12-24 取得）で照らした。harness_audit.py の run は動かさず、コードを読んで確かめた。対象の 75〜86 行と 236〜260 行の git の命令も動かしていない。hook・権限に止められた操作は無い"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS c15975525217a0986b4cd0d72680a6c69e3944db .claude/agent-separation.md"
+ ]
+}
