@@ -262,8 +262,10 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
     }
     openHash(true);
     window.addEventListener('hashchange', function () { openHash(false); });
-    /* 手でタブを替えた後に同じ link を押すと # が変わらず hashchange が起きないので、link の click でも開く */
+    /* 手でタブを替えた後に同じ link を押すと # が変わらず hashchange が起きないので、link の click でも開く。
+       修飾キー付きの click は多くが別のタブや窓で開くので、OS とブラウザの違いを見分けず、どれも何もしない */
     document.addEventListener('click', function (ev) {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
       if (ev.target.closest('a[href^="#"]')) setTimeout(function () { openHash(false); }, 0);
     });
   });

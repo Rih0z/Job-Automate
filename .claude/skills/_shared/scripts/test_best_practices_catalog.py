@@ -23,6 +23,8 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "best_practices_catalog.py"
+# -S: 検査の script は標準ライブラリだけで動く。site-packages の .pth が起動のたびに重い package を読む環境があるので、読まない
+PYTHON = [sys.executable, "-S"]
 BP_REL = ".claude/skills/_shared/best-practices"
 LEDGER_REL = ".claude/skills/_shared/compliance-status.json"
 GENERAL_REL = BP_REL + "/general/vc.json"
@@ -145,7 +147,7 @@ class Tree:
 
 def run_cli(*args, env=None):
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *map(str, args)],
+        [*PYTHON, str(SCRIPT), *map(str, args)],
         capture_output=True, encoding="utf-8", errors="replace", env=env,
     )
 
@@ -342,7 +344,7 @@ class PassingTests(Base):
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
         env["PYTHONUTF8"] = "0"
         process = subprocess.run(
-            [sys.executable, str(SCRIPT), "check", "--root", str(self.tree.root)],
+            [*PYTHON, str(SCRIPT), "check", "--root", str(self.tree.root)],
             capture_output=True, env=env,
         )
         self.assertEqual(process.returncode, 1, process.stderr)
@@ -1272,7 +1274,7 @@ class ScanBase(Base):
         self.tree.write()
         for rel, text in {self.SKILL: "legacy.json を読む", **files}.items():
             self.write_text(rel, text)
-        for args in (["init", "-q"], ["add", "-A"]):
+        for args in (["init", "-q", "--template="], ["add", "-A"]):
             subprocess.run(["git", "-C", str(self.tree.root), *args], check=True, capture_output=True,
                            env=self.clean_env())
         for rel, text in dict(untracked).items():

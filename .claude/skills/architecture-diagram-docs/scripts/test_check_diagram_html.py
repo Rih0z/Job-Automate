@@ -125,6 +125,8 @@ def _load(path, name):
 
 cdh = _load(SCRIPT, "check_diagram_html")
 _COUNTER = itertools.count(1)
+# -S: 検査器は標準ライブラリだけで動く。site-packages の .pth が起動のたびに重い package を読む環境があるので、読まない
+PYTHON = [sys.executable, "-S", "-B"]
 
 # ---------- 合成の設定（置き場の値）----------
 SYN_PATH_REGEX = r"records/(?:open|closed)/evidence/(?P<rest>[^/]+/[^/].*)"
@@ -317,10 +319,10 @@ E8_BAD_IMPL = [
     ("src/a.py@{SHA}", "形"),             # 行番号が無い
     ("src/a.py:1", "形"),                 # commit が無い
     ("src/a.py:x@{SHA}", "形"),           # 行が数でない
-    ("src/a.py:0@{SHA}", "行"),           # 0 行目
-    ("src/a.py:2@{SHA}", "行"),           # その版は 1 行しかない
-    ("src/a.py:1-3@{SHA}", "行"),         # 範囲の終わりが行数を超える
-    ("src/a.py:3-2@{SHA}", "行"),         # 範囲が逆
+    ("src/a.py:0@{SHA}", "行の範囲"),           # 0 行目
+    ("src/a.py:2@{SHA}", "行数"),          # その版は 1 行しかない
+    ("src/a.py:1-3@{SHA}", "行数"),        # 範囲の終わりが行数を超える
+    ("src/a.py:3-2@{SHA}", "行の範囲"),         # 範囲が逆
     ("untracked.py:1@{SHA}", "追跡"),     # 追跡されていない
     ("src/a.py:1@deadbeef", "commit"),    # commit で引けない
     ("../x.py:1@{SHA}", "repo の外"),
@@ -421,12 +423,50 @@ def clean_env():
     return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
 
+def git_run(repo, *args):
+    return subprocess.run(["git"] + list(args), cwd=str(repo), check=True, env=clean_env(), capture_output=True)
+
+
+def git_commit(repo, msg, *extra):
+    """maintenance.auto=false: commit のたびに git が起動する `git maintenance run --auto` を止める（process を減らす）。"""
+    git_run(repo, "-c", "user.name=t", "-c", "user.email=test-user", "-c", "commit.gpgsign=false",
+            "-c", "maintenance.auto=false", "commit", "-q", "-m", msg, *extra)
+
+
+def git_head(repo):
+    return git_run(repo, "rev-parse", "HEAD").stdout.decode("utf-8").strip()
+
+
 C46_PATTERNS = (r"第\d+条", r"(?m)(^|/)\d\d_[a-z]")  # C46-DEF この行だけは試験の対象から外す
 _SYN = object()
 
 
 class DiagramHtmlTest(unittest.TestCase):
     # ---------- 準備 ----------
+    @classmethod
+    def setUpClass(cls):
+        """commit 済みの repo の雛形を 1 回だけ作る。試験ごとに git を起動せず、setUp が写しを作る。"""
+        if shutil.which("git") is None:
+            raise unittest.SkipTest("git が使えない環境（試験は git の repo を作る）")
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.seed = repo = Path(tmp.name) / "repo"
+        (repo / "src").mkdir(parents=True)
+        (repo / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
+        (repo / "untracked.py").write_text("y = 2\n", encoding="utf-8")
+        ev = repo / "records" / "open" / "evidence" / "20261125_x"
+        ev.mkdir(parents=True)
+        (ev / "check.md").write_text(READER_RECORD, encoding="utf-8")
+        (repo / "docs").mkdir()
+        (repo / "docs" / "check.md").write_text(READER_RECORD, encoding="utf-8")
+        try:
+            git_run(repo, "init", "-q", "--template=")  # 雛形の hook を写さない
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise unittest.SkipTest("git init に失敗: %s" % e)
+        git_run(repo, "add", "src/a.py", "records/open/evidence/20261125_x/check.md", "docs/check.md")
+        git_commit(repo, "init")
+        cls.seed_head = git_head(repo)
+
     def setUp(self):
         saved_git = {k: v for k, v in os.environ.items() if k.startswith("GIT_")}
         for k in saved_git:
@@ -437,35 +477,20 @@ class DiagramHtmlTest(unittest.TestCase):
         self.base = Path(tmp.name)
         isolate_skill_dir(self, self.base)
         self.repo = self.base / "repo"
-        (self.repo / "src").mkdir(parents=True)
-        (self.repo / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
-        (self.repo / "untracked.py").write_text("y = 2\n", encoding="utf-8")
-        ev = self.repo / "records" / "open" / "evidence" / "20261125_x"
-        ev.mkdir(parents=True)
-        (ev / "check.md").write_text(READER_RECORD, encoding="utf-8")
-        (self.repo / "docs").mkdir()
-        (self.repo / "docs" / "check.md").write_text(READER_RECORD, encoding="utf-8")
-        if shutil.which("git") is None:
-            self.skipTest("git が使えない環境（試験は git の repo を作る）")
-        try:
-            subprocess.run(["git", "init", "-q"], cwd=str(self.repo), check=True, env=clean_env())
-        except (OSError, subprocess.CalledProcessError) as e:
-            self.skipTest("git init に失敗: %s" % e)
-        self.git("add", "src/a.py", "records/open/evidence/20261125_x/check.md", "docs/check.md")
-        self.commit("init")
+        shutil.copytree(str(self.seed), str(self.repo))
+        self._head = self.seed_head
         self._syn = None
         self.skill_script = self.make_skill("skill", cfg_text(SYN_CONFIG))
 
     def git(self, *args):
-        return subprocess.run(["git"] + list(args), cwd=str(self.repo), check=True, env=clean_env(),
-                              capture_output=True)
+        return git_run(self.repo, *args)
 
     def commit(self, msg, *extra):
-        self.git("-c", "user.name=t", "-c", "user.email=test-user", "-c", "commit.gpgsign=false",
-                 "commit", "-q", "-m", msg, *extra)
+        git_commit(self.repo, msg, *extra)
+        self._head = git_head(self.repo)
 
     def head(self):
-        return self.git("rev-parse", "HEAD").stdout.decode("utf-8").strip()
+        return self._head
 
     def fill(self, html):
         return html.replace("{SHA}", self.head())
@@ -515,7 +540,7 @@ class DiagramHtmlTest(unittest.TestCase):
 
     def run_cli(self, *args, **kw):
         script = kw.get("script") or self.skill_script
-        cmd = [sys.executable, "-B", str(script)] + list(args)
+        cmd = PYTHON + [str(script)] + list(args)
         env = kw.get("env") or clean_env()
         if kw.get("raw"):
             return subprocess.run(cmd, capture_output=True, env=env, cwd=kw.get("cwd"))
@@ -773,7 +798,7 @@ class DiagramHtmlTest(unittest.TestCase):
         inner = ('<ul><li data-decision-question>q</li></ul>'
                  + SVG_IMPL.replace('src/a.py:1@{SHA}', 'src/a.py:9@{SHA}'))
         errs = self.errors_of(page(body=SVG_OK + TABS_OK + _panel(inner, level="", pid="pz")))
-        self.assertTrue(any(e.startswith("E8") and "行" in e for e in errs), errs)
+        self.assertTrue(any(e.startswith("E8") and "行数" in e for e in errs), errs)
 
     def test_e8_data_impl_line_range_ok(self):
         (self.repo / "src" / "a.py").write_text("x = 1\ny = 2\nz = 3\n", encoding="utf-8")
@@ -788,14 +813,14 @@ class DiagramHtmlTest(unittest.TestCase):
         self.commit("b", "-a")
         body = SVG_OK + TABS_OK.replace('src/a.py:1@{SHA}', 'src/a.py:3@%s' % old)
         errs = self.errors_of(page(body=body))
-        self.assertTrue(any(e.startswith("E8") and "行" in e for e in errs), errs)
+        self.assertTrue(any(e.startswith("E8") and "行数" in e for e in errs), errs)
 
     def test_e8_untracked_prefix_checks_working_file_lines(self):
         body = SVG_OK + TABS_OK.replace('src/a.py:1@{SHA}', 'untracked.py:1@abc1234').replace('>a.py:1<', '>untracked.py:1<')
         self.assertEqual(self.errors_of(page(body=body), allow_untracked_prefixes=("untracked",)), [])
         body2 = SVG_OK + TABS_OK.replace('src/a.py:1@{SHA}', 'untracked.py:5@abc1234')
         errs = self.errors_of(page(body=body2), allow_untracked_prefixes=("untracked",))
-        self.assertTrue(any(e.startswith("E8") and "行" in e for e in errs), errs)
+        self.assertTrue(any(e.startswith("E8") and "行数" in e for e in errs), errs)
 
     def test_e8_no_sources_checks_only_the_shape(self):
         body = SVG_OK + TABS_OK.replace('src/a.py:1@{SHA}', 'nowhere.py:9@abc1234').replace('>a.py:1<', '>nowhere.py:9<')
@@ -1769,11 +1794,11 @@ class TypedDiagramTest(unittest.TestCase):
         script = make_skill(self.root, "skill")  # 別の process には isolate_skill_dir が届かないので、設定の無い写しを起動する
         bad = self.write(typed_page(typed_svg("flowchart", N("s", "start") + N("d", "decision") + E("s", "d"))))
         warn_only = self.write(typed_page(typed_svg("dataflow", N("x", "external") + N("p", "process") + E("x", "p", "入力"))))
-        r1 = subprocess.run([sys.executable, "-B", str(script), str(bad), "--root", str(self.root), "--no-sources"],
+        r1 = subprocess.run(PYTHON + [str(script), str(bad), "--root", str(self.root), "--no-sources"],
                             capture_output=True, text=True, encoding="utf-8", env=clean_env())
         self.assertEqual(r1.returncode, 1, r1.stdout + r1.stderr)
         self.assertIn("E12", r1.stdout)
-        r2 = subprocess.run([sys.executable, "-B", str(script), str(warn_only), "--root", str(self.root), "--no-sources"],
+        r2 = subprocess.run(PYTHON + [str(script), str(warn_only), "--root", str(self.root), "--no-sources"],
                             capture_output=True, text=True, encoding="utf-8", env=clean_env())
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
         self.assertIn("W3", r2.stdout)
@@ -1877,6 +1902,12 @@ class TemplateTabHashTest(unittest.TestCase):
                     page.click("#again")
                     page.wait_for_function("t => document.getElementById(t).getAttribute('aria-selected') === 'true'", arg=tabs[1], timeout=5000)
                     page.click("#" + tabs[0])
+            for key in ("Control", "Meta", "Shift", "Alt"):  # 別のタブや窓で開く click では、元の page のタブを替えない
+                with self.subTest(template=src.name, case="修飾キー付きの click", key=key):
+                    page.click("#" + tabs[0])
+                    page.click("#again", modifiers=[key])
+                    page.evaluate("() => new Promise(done => setTimeout(done, 0))")  # 雛形の setTimeout(…, 0) より後に並ぶ
+                    self.assertEqual(page.get_attribute("#" + tabs[0], "aria-selected"), "true")
 
 
 if __name__ == "__main__":
