@@ -786,6 +786,63 @@ class ContrastOnStackedShapes(unittest.TestCase):
 
         self.assert_measured(tilted_far_away, False)
 
+    def test_blank_runs_are_not_text(self):
+        """空白だけの run は見えないので、色も大きさも数えない。同じ段落・同じ枠の、文字のある run は今までどおり数える（CR-221）。"""
+        from pptx.dml.color import RGBColor
+        from pptx.enum.dml import MSO_THEME_COLOR
+        from pptx.util import Inches, Pt
+
+        def add(frame, content, rgb, new_paragraph=False):
+            tf = frame.text_frame
+            run = (tf.add_paragraph() if new_paragraph else tf.paragraphs[0]).add_run()
+            run.text = content
+            run.font.color.rgb = RGBColor(*rgb)
+            run.font.size = Pt(6)
+            return frame
+
+        for name, blank in (("space", " "), ("full-width space", "\u3000"), ("no-break space", "\u00a0"), ("tab", "\t"), ("empty", "")):
+            with self.subTest(name):
+                self.assert_measured(lambda s, box, text: add(text(self.BLACK), blank, self.WHITE), True)
+        # 空白の隣に、文字のある白い run があれば違反のまま（同じ段落と、別の段落）
+        for new_paragraph in (False, True):
+            with self.subTest("text next to a blank run", new_paragraph=new_paragraph):
+                self.assert_measured(lambda s, box, text: add(text(self.WHITE), " ", self.WHITE, new_paragraph), False)
+                self.assert_measured(lambda s, box, text: add(add(text(self.BLACK), " ", self.WHITE), " x ", self.WHITE, new_paragraph), False)
+
+        def only_blank(slide, box, text):
+            text(self.WHITE).text_frame.paragraphs[0].runs[0].text = " "
+
+        self.assertEqual(self.result(only_blank), (None, [], 0))
+        # 背景を決められない時も、見えない run だけなら候補に出さない
+
+        def blank_on_gradient(slide, box, text):
+            slide.background.fill.gradient()
+            frame = text(self.WHITE)
+            frame.text_frame.paragraphs[0].runs[0].text = " "
+            frame.text_frame.paragraphs[0].add_run().text = "inherited color"
+
+        self.assertEqual(self.result(blank_on_gradient), (None, [], 0))
+
+        def cell(content):
+            """塗りの無い書式の表のセルに、黒い文字と、白い run を置く。"""
+            def draw(slide, box, text):
+                frame = slide.shapes.add_table(1, 1, *map(Inches, (1, 1, 4, 1)))
+                frame._element.find(".//{http://schemas.openxmlformats.org/drawingml/2006/main}tableStyleId").text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"
+                add(add(frame.table.cell(0, 0), "sample", self.BLACK), content, self.WHITE)
+            return draw
+
+        self.assert_measured(cell(" "), True)
+        self.assert_measured(cell("x"), False)
+
+        def blank_in_theme_color(slide, box, text):
+            add(text(self.BLACK), " ", self.WHITE).text_frame.paragraphs[0].runs[1].font.color.theme_color = MSO_THEME_COLOR.ACCENT_1
+
+        self.result(blank_in_theme_color)
+        with open(os.path.join(self.tmp.name, "f.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        self.assertIn("color theme-based: 0 slides", doc["limitations"])
+        self.assertEqual((doc["slides"][0]["min_font_pt"], doc["slides"][0]["distinct_colors"]), (None, 2))  # 白い背景と黒い文字
+
     def test_shape_and_text_in_a_scaled_group(self):
         from pptx.util import Inches
 
@@ -1149,6 +1206,28 @@ class Finalize(unittest.TestCase):
         with open(os.path.join(SKILLS, "slide-clarity-review", "criteria", "clarity.json"), encoding="utf-8") as f:
             caps = {a["id"]: a["unrendered_max"] for a in json.load(f)["axes"] if "unrendered_max" in a}
         self.assertEqual(caps, {"ax-design": 14, "ax-legibility": 14})
+
+    def test_saying_nothing_is_unrendered_is_not_unrendered(self):
+        """「描画未確認の箇所は無い」は、画像を全部見たという意味。上限を掛けず、undetermined も使わせない（CR-221）。"""
+        self.clarity = write_json(self.d, "c.json", {"axes": [
+            {"id": i, "weight": 20, "unrendered_max": 14, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
+        yes, cannot = {"passed": True}, {"undetermined": True, "reason": "画像が無い"}
+        for note in ("描画未確認の箇所は無い", "描画未確認の箇所がない。", "描画未確認のスライドはありません", "描画未確認なし", "描画未確認の箇所: なし",
+                     "描画未確認のページ：なし", "描画未確認のものは無い",
+                     "全 12 枚の画像を見たので、描画未確認の箇所は無い。折り返しは描画ソフトの差かもしれない"):
+            with self.subTest(note):
+                code, out = self.finalize(self.unrendered(yes, yes, score=90, notes=(note,)))
+                self.assertEqual(code, 0, out)
+                self.assertEqual(self.finalize(self.unrendered(cannot, yes, notes=(note,)))[0], 3)
+        # 本当に未確認の時は、書き方が違っても上限を掛ける（見落とすと、黙って高い点が通る）
+        for notes in (("描画未確認",), ("描画未確認: 描画ソフトが無い",), ("描画ソフトが無いため描画未確認",), ("描画未確認の図は判断できない",),
+                      ("描画未確認のスライドは 3 枚",), ("描画未確認の箇所は無いとは言えない",), ("描画未確認のスライドはないが、描画未確認の図が 2 つある",),
+                      ("描画未確認の箇所は無い", "描画未確認"), ("描画未確認のため画像はない",), ("描画未確認のまま。問題はない",),
+                      ("描画未確認のまま問題はない",), ("描画未確認の理由: なし",)):
+            with self.subTest(notes):
+                code, out = self.finalize(self.unrendered(yes, yes, score=90, notes=notes))
+                self.assertEqual(code, 3, out)
+                self.assertIn("14", out)
 
     def test_known_must_failure_wins_over_undetermined(self):
         """画像が無くても分かる重大な違反は、欠けた答えがあっても不合格。"""

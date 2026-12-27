@@ -13,6 +13,8 @@ fixture を読む）で確かめる。旧版から text_blocks を足した。
 下限 4.5:1 が本文の値で、見出しに多い大きな文字の基準（WCAG では 3:1）より厳しく、当てると誤って違反になるから。色の種類数は、
 スライドの背景と、見出し以外の図形・文字の色を数える運用上の扱い。見出しの読みにくさと色は点検員が画像で見る。
 
+空白だけの run は見えないので、min_font_pt・min_contrast・contrast_unknown・distinct_colors のどれにも数えない。
+
 抽出の定義（スライド毎）:
   title        タイトルプレースホルダの文字列（strip 後。無い／空なら null）
   body_chars   タイトル以外の全テキスト（表のセル・グループ内を再帰的に含む。ノート・改行は数えない）
@@ -222,12 +224,14 @@ def sppr_fill(el):
 
 
 def run_info(txbody):
-    """段落ごとの run から (サイズ pt, 文字色) の列を返す。"""
+    """段落ごとの run から (サイズ pt, 文字色) の列を返す。空白だけの run は見えないので除く。"""
     out = []
     if txbody is None:
         return out
     for p in txbody.findall(A + "p"):
         for r in p.findall(A + "r"):
+            if not r.findtext(A + "t", "").strip():
+                continue
             rpr = r.find(A + "rPr")
             size = int(rpr.get("sz")) / 100.0 if rpr is not None and rpr.get("sz") else None
             out.append((size, color_of(rpr)))
