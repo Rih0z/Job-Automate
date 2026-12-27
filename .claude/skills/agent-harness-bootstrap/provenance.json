@@ -2630,7 +2630,7 @@
         "knowhow-ledger"
       ],
       "note": "公式の要件一覧（最初に作り、以後は状態だけを変える）を、作業中に届く指示の全件記録へ広げた著者の拡張。作業中に割り込んで届いた指示で UserPromptSubmit が発火することは公式 docs に書かれていないので、移植先で実機で確かめる。ref の参照先（compliance-status.json の findings・knowhow.json・docs/requirements.json）が移植先で違う時は session_ledger.py 先頭の REF_SOURCES を合わせる。 課題の終わった状態の値が違う時は、その隣の CLOSED_VALUES も合わせる。issued への振り分けで長期計画の順位（plan_rank）を見るのは、台帳のどれかの finding に plan_rank がある repo だけ。3 行目の案内は .claude/request-intake.json の hook_notice がある repo だけで出る（要素 request-intake は移植しないので、移植先では出ない）。",
-      "history": "2026-11-20: 新設（CR-60）。 2026-12-18: 未完の前の指示の知らせ・issued の順位の確かめ・report の reason を足した（CR-190）。",
+      "history": "2026-11-20: 新設（CR-60）。 2026-12-18: 未完の前の指示の知らせ・issued の順位の確かめ・report の reason を足した（CR-190）。 2026-12-27: 入口が python の起動より前に原文を file に書き、後で台帳に入れる形にした（CR-61）。",
       "target_contract": {
         "when_selected": [
           {

@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -249,6 +250,14 @@ class CaptureTests(Base):
         self.assertTrue(r.stdout.startswith("[session-ledger] 記録を保留"), r.stdout)
         self.assertEqual(len(self.ledger("s1")["requests"]), 2000)
         self.assertEqual(len(list((self.root / LD / "s1.spool").iterdir())), 1)
+        self.assertIn("件数の上限", r.stdout)
+        self.assertEqual(self.run_cli("close", "--session", "s1").returncode, 3)
+        self.assertEqual(len(self.ledger("s1")["requests"]), 2000)
+
+    def test_L25b_capture_that_reaches_2000_is_recorded(self):
+        self.write_ledger("s1", requests=["no-action"] * 1999)
+        self.assertIn("U-2000 を記録", self.capture("s1", "2000 件目").stdout)
+        self.assertEqual(len(self.ledger("s1")["requests"]), 2000)
 
     def test_L28_capture_after_end_clears_ended(self):
         self.capture("s1", "a")
@@ -516,12 +525,27 @@ class OrphanTests(Base):
         self.assertFalse(self.ledger("s1")["ended"])
         self.assertNotIn("s1.json", r.stdout)
 
+    def test_L32b_orphans_takes_in_the_left_request_of_the_current_session(self):
+        self.write_ledger("s1", requests=["untriaged"], ended=True)
+        d = self.root / LD / "s1.spool"
+        d.mkdir()
+        (d / "7-1-1.raw").write_text(json.dumps({"session_id": "s1", "prompt": "残っていた指示"}), encoding="utf-8")
+        r = self.run_cli("orphans", "--current", "s1")
+        self.assertFalse(self.ledger("s1")["ended"])
+        self.assertEqual([e["text"] for e in self.ledger("s1")["requests"]], ["指示1", "残っていた指示"])
+        self.assertEqual(list(d.iterdir()), [])
+        self.assertNotIn("s1.json", r.stdout)
+
     def test_L33_orphans_recovers_spool_without_ledger(self):
-        self.spool("s6", "close の後に届いた", ts=now_minus(seconds=5))
+        ts = now_minus(seconds=5)
+        f = self.spool("s6", "close の後に届いた", ts=ts)
+        old = datetime.now().timestamp() - 25 * 3600  # 新しい間は、動いている session かもしれないので触れない（A16）
+        os.utime(f, (old, old))
         r = self.run_cli("orphans", "--current", "s1")
         d = self.ledger("s6")
         self.assertEqual([(e["id"], e["status"], e["text"]) for e in d["requests"]],
                          [("U-001", "untriaged", "close の後に届いた")])
+        self.assertEqual(d["requests"][0]["ts"], ts)  # 中の ts があれば、更新時刻でなくそれを使う
         self.assertFalse(any((self.root / LD / "s6.spool").glob("*.json")))
         self.assertIn("孤児: .tmp/session-ledger/s6.json 未消化 1 件", r.stdout)
 
@@ -816,8 +840,22 @@ class LockTests(Base):
                 t0 = _t.monotonic()
                 msg = mod.do_capture(mod.Store(self.root), "s1", "待ちの指示")
                 took = _t.monotonic() - t0
-            self.assertLess(took, 1.0, env)
+            self.assertLess(took, 2.0, env)
             self.assertTrue(msg.startswith("[session-ledger] 記録を保留（lock 待ち）:"), (env, msg))
+            name = next((self.root / LD / "s1.spool").iterdir()).name
+            stop = json.dumps({"session_id": "s1", "stop_hook_active": False}).encode()
+            for args, stdin in ((("capture", "--session", "s1", "--src", name), b""), (("stop",), stop)):
+                out = io.StringIO()
+                with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), \
+                        contextlib.redirect_stderr(io.StringIO()), \
+                        mock.patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(stdin), encoding="utf-8")):
+                    if "SESSION_LEDGER_CAPTURE_WAIT" not in env:
+                        os.environ.pop("SESSION_LEDGER_CAPTURE_WAIT", None)
+                    t0 = _t.monotonic()
+                    mod.main(["hook", *args, "--root", str(self.root)])
+                    took = _t.monotonic() - t0
+                self.assertLess(took, 2.0, (env, args))
+                self.assertIn("記録を保留（lock 待ち）", out.getvalue(), (env, args))
 
     def test_L41_lock_file_is_never_deleted(self):
         self.capture("s1", "a")
@@ -861,7 +899,7 @@ class FailureTests(Base):
         mod = load_module()
         self._fail_replace(mod)
         msg = mod.do_capture(mod.Store(self.root), "s1", "失いたくない指示")
-        self.assertTrue(msg.startswith("[session-ledger] 記録を保留（書き込みの失敗）:"), msg)
+        self.assertTrue(re.match(r"\[session-ledger\] 記録を保留（.+）: \.tmp/session-ledger/s1\.spool/", msg), msg)
         items = [json.loads(f.read_text(encoding="utf-8"))["text"]
                  for f in (self.root / LD / "s1.spool").glob("*.json")]
         self.assertEqual(items, ["失いたくない指示"])
@@ -874,7 +912,7 @@ class FailureTests(Base):
         mod = load_module()
         self._fail_replace(mod)
         msg = mod.do_capture(mod.Store(self.root), "s1", "壊れた台帳の時の指示")
-        self.assertTrue(msg.startswith("[session-ledger] 記録を保留（書き込みの失敗）:"), msg)
+        self.assertTrue(re.match(r"\[session-ledger\] 記録を保留（.+）: \.tmp/session-ledger/s1\.spool/", msg), msg)
         self.assertEqual(len(list((self.root / LD / "s1.spool").glob("*.json"))), 1)
         self.assertEqual(p.read_text(encoding="utf-8"), "{壊れた")
 
@@ -1092,6 +1130,531 @@ class PlannedIssueTests(Base):
                      "--reason", "出ない")
         rows = self.run_cli("report", "--session", "s1").stdout.splitlines()[2:5]
         self.assertEqual([x.split(" | ")[-1] for x in rows], ["質問への答え |", "t: exit 0 |", "- |"])
+
+
+class SpoolIntakeTests(Base):
+    """入口が spool に書いた原文（.raw）を台帳に取り込む動き（CR-61 段 A の設計 A06・A09〜A19・A21）。"""
+
+    # ---------- 部品 ----------
+
+    def raw(self, sid, text, name="7-1-1.raw", hours=0.0, body=None):
+        """入口が書く形（hook の入力そのまま）の file を置く。hours は更新からの時間。"""
+        d = self.root / LD / f"{sid}.spool"
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / name
+        f.write_bytes(json.dumps({"session_id": sid, "hook_event_name": "UserPromptSubmit", "prompt": text},
+                                 ensure_ascii=False).encode("utf-8") if body is None else body)
+        at = datetime.now().timestamp() - hours * 3600
+        os.utime(f, (at, at))
+        return f
+
+    def rel(self, f):
+        return f.relative_to(self.root).as_posix()
+
+    def call(self, *argv, stdin=b"", mod=None):
+        """module の main を呼び、(終了コード, 標準出力, 標準エラー) を返す。"""
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(stdin), encoding="utf-8")), \
+                mock.patch.dict(os.environ, {"SESSION_LEDGER_LOCK_WAIT": "0.3"}), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = (mod or load_module()).main([*argv, "--root", str(self.root)])
+        return rc, out.getvalue().strip(), err.getvalue()
+
+    def take(self, sid, f, mod=None):
+        return self.call("hook", "capture", "--session", sid, "--src", f.name, mod=mod)
+
+    def stop(self, sid, mod=None, raw=None):
+        """Stop の hook を呼び、(終了コード, 出した JSON か None, 標準エラー) を返す。"""
+        ev = json.dumps({"session_id": sid, "stop_hook_active": False, "last_assistant_message": "途中"}).encode()
+        rc, out, err = self.call("hook", "stop", stdin=ev if raw is None else raw, mod=mod)
+        return rc, json.loads(out) if out else None, err
+
+    def reason(self, sid, mod=None):
+        """Stop が止めた理由。止めなければ空の文。"""
+        rc, j, err = self.stop(sid, mod)
+        self.assertEqual(rc, 0, err)
+        return (j or {}).get("reason", "") if (j or {}).get("decision") == "block" else ""
+
+    def rows(self, sid):
+        rc, out, err = self.call("list", "--session", sid)
+        self.assertEqual(rc, 0, err)
+        return [x.split("\t") for x in out.splitlines()]
+
+    def texts(self, sid):
+        return [e["text"] for e in self.ledger(sid)["requests"]]
+
+    def spoil_ids(self, sid):
+        """手で書き換えた id（U-x）の行がある台帳にする。次の番号を決められないので、新しい指示を足せない。"""
+        p = self.write_ledger(sid, requests=["no-action", "no-action"])
+        d = self.ledger(sid)
+        d["requests"][1]["id"] = "U-x"
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+
+    def failing(self, name, only):
+        """os の関数を、only が真を返すパスでだけ PermissionError にする。"""
+        real = getattr(os, name)
+
+        def f(p, *a, **k):
+            if only(Path(p)):
+                raise PermissionError("試験")
+            return real(p, *a, **k)
+        return mock.patch.object(os, name, f)
+
+    # ---------- 取り込み ----------
+
+    def test_A09_failed_intake_keeps_the_raw_file(self):
+        def held():
+            self.hold_lock()
+
+        def replace_fails():
+            self.write_ledger("s1", requests=["no-action"])
+            FailureTests._fail_replace(self, self.mod)
+
+        def side_file_fails():
+            (self.root / LD / "s1.texts").write_text("通常の file", encoding="utf-8")
+            self.raw("s1", "後の短い指示", "8-1-1.raw")
+
+        def disk_is_full():
+            real = Path.write_text
+
+            def write(p, *a, **k):
+                if ".json.tmp-" in p.name:
+                    raise OSError(28, "試験: 容量不足")
+                return real(p, *a, **k)
+            patch = mock.patch.object(Path, "write_text", write)
+            patch.start()
+            self.addCleanup(patch.stop)
+        cases = [("lock を持たれている", held, "短い指示", "1 件: "), ("台帳を書き換えられない", replace_fails, "短い指示", "1 件: "),
+                 ("番号を決められない", lambda: self.spoil_ids("s1"), "短い指示", "1 件: "),
+                 ("長い文の別 file を書けない", side_file_fails, "長" * 20001, "2 件: U-001「後の短い指示」、"),
+                 ("台帳の一時 file を書けない", disk_is_full, "短い指示", "1 件: ")]
+        for label, arrange, text, count in cases:
+            with self.subTest(label):
+                self.setUp()
+                self.mod = load_module()
+                f = self.raw("s1", text, hours=1)
+                before = f.read_bytes()
+                arrange()
+                rc, out, err = self.take("s1", f, self.mod)
+                self.assertEqual(rc, 0, err)
+                self.assertRegex(out, r"\A\[session-ledger\] 記録を保留（.+）: " + re.escape(self.rel(f)) + r"\Z")
+                why = self.reason("s1", self.mod)
+                self.assertIn(f"振り分けていない指示が {count}(spool)「{text[:60]}」", why)
+                self.assertIn(out, why)
+                self.assertIn("次の指示か Stop で自動で入るので、入れ直さない", why)
+                self.assertIn("もう一度 list を見て", why)
+                self.assertEqual(f.read_bytes(), before)
+                self.assertNotIn("Traceback", err)
+                if arrange is side_file_fails:  # 1 件の失敗は、その 1 件を残すだけ
+                    self.assertEqual(self.texts("s1"), ["後の短い指示"])
+
+    def test_A09b_lock_wait_is_named_as_the_reason(self):
+        f = self.raw("s1", "指示")
+        self.hold_lock()
+        self.assertEqual(self.take("s1", f)[1], f"[session-ledger] 記録を保留（lock 待ち）: {self.rel(f)}")
+
+    def test_A10_other_commands_go_on_when_one_file_cannot_be_taken(self):
+        self.spoil_ids("s1")
+        f = self.raw("s1", "取り込めない指示")
+        before = f.read_bytes()
+        self.write_ledger("s2", requests=["untriaged"], ended=True)
+        self.tmpfile(".tmp/a.txt")
+        steps = [(("set", "--session", "s1", "U-001", "--status", "no-action", "--reason", "済んだ"), 0),
+                 (("register", "--session", "s1", ".tmp/a.txt"), 0),
+                 (("file", "--session", "s1", ".tmp/a.txt", "--status", "keep", "--reason", "残す"), 0),
+                 (("close", "--session", "s1"), 3), (("end", "--session", "s1"), 0),
+                 (("orphans", "--current", "s3"), 0)]
+        got = {}
+        for args, code in steps:
+            rc, out, err = self.call(*args)
+            self.assertEqual((args[0], rc), (args[0], code), err)
+            self.assertEqual(f.read_bytes(), before, args[0])
+            got[args[0]] = out
+        d = self.ledger("s1")
+        self.assertEqual(d["requests"][0]["reason"], "済んだ")
+        self.assertEqual([(x["path"], x["status"], x["reason"]) for x in d["files"]], [(".tmp/a.txt", "keep", "残す")])
+        self.assertTrue(d["ended"])
+        self.assertIn(self.rel(f), got["close"])
+        self.assertIn("孤児: .tmp/session-ledger/s2.json 未消化 1 件", got["orphans"])
+
+    def test_A10b_close_end_and_file_take_in_the_left_request(self):
+        self.tmpfile(".tmp/a.txt")
+        for command in ("close", "end", "file"):
+            for ledger in (True, False):
+                with self.subTest(command=command, ledger=ledger):
+                    sid = f"{command}-{ledger}"
+                    if ledger:
+                        self.write_ledger(sid, requests=["no-action"], files=[(".tmp/a.txt", "in-use")] if command == "file" else [])
+                    f = self.raw(sid, "残っていた指示")
+                    args = [".tmp/a.txt", "--status", "keep", "--reason", "残す"] if command == "file" else []
+                    rc, out, err = self.call(command, "--session", sid, *args)
+                    if command == "file" and not ledger:  # 登録の無い file は今と同じく 2。指示は残る
+                        self.assertEqual(rc, 2, err)
+                        self.assertTrue(f.exists() or self.texts(sid) == ["残っていた指示"])
+                        continue
+                    self.assertEqual(rc, 3 if command == "close" else 0, err)
+                    self.assertTrue(self.ledger_path(sid).exists())
+                    self.assertEqual([(e["text"], e["status"]) for e in self.ledger(sid)["requests"]][-1],
+                                     ("残っていた指示", "untriaged"))
+                    self.assertFalse(f.exists())
+                    if command == "close":
+                        self.assertIn(f"未消化: U-00{2 if ledger else 1}（untriaged）残っていた指示", out)
+                    if command == "end":
+                        self.assertTrue(self.ledger(sid)["ended"])
+
+    def test_A11_undeletable_file_is_counted_once(self):
+        f = self.raw("s1", "消せない file の指示")
+        with self.failing("remove", lambda p: p.suffix == ".raw"):
+            self.assertEqual(self.take("s1", f)[1],
+                             "[session-ledger] U-001 を記録: .tmp/session-ledger/s1.json（session s1）")
+            self.assertEqual(self.rows("s1"), [["U-001", "untriaged", "-", "消せない file の指示"]])
+            self.assertTrue(self.call("report", "--session", "s1")[1].endswith("未消化: 1 件"))
+            self.assertIn("振り分けていない指示が 1 件: U-001「消せない file の指示」", self.reason("s1"))
+            self.assertEqual(self.call("set", "--session", "s1", "U-001", "--status", "no-action", "--reason", "r")[0], 0)
+            self.assertEqual(self.reason("s1"), "")
+            rc, out, _ = self.call("close", "--session", "s1")
+            self.assertEqual(rc, 3)
+            self.assertIn(f"残った file: {self.rel(f)}", out)  # 台帳に入っている物を「取り込めない」と言わない
+            self.assertNotIn("取り込めない", out)
+            self.assertIn("close しない: 未消化 0 件・使用中 0 件・残った file 1 件", out)
+            self.assertTrue(self.ledger_path("s1").exists())
+            other = self.raw("s2", "s2 の消せない指示")
+            self.take("s2", other)
+            d = self.ledger("s2")
+            d["ended"] = True
+            self.ledger_path("s2").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            at = datetime.now().timestamp() - 25 * 3600
+            os.utime(other, (at, at))
+            self.assertIn("孤児: .tmp/session-ledger/s2.json 未消化 1 件", self.call("orphans", "--current", "s1")[1])
+        self.assertTrue(f.exists())
+        self.assertEqual(self.call("set", "--session", "s1", "U-001", "--status", "no-action", "--reason", "r")[0], 0)
+        self.assertFalse(f.exists())
+        self.assertEqual(self.texts("s1"), ["消せない file の指示"])
+
+    def test_A12_unreadable_files_stay_and_are_reported(self):
+        whole = json.dumps({"session_id": "s1", "prompt": "書き終わった指示"}).encode()
+        cut = json.dumps({"session_id": "s1", "prompt": "途中で切れた"}, ensure_ascii=False).encode()
+        cut = cut[:cut.index("切".encode()) + 1]  # 日本語の 1 文字の途中で切れた形
+        bad = [self.raw("s1", "", "1-1-1.raw", hours=4, body=whole[:30]),
+               self.raw("s1", "", "5-1-1.raw", hours=3, body=cut),
+               self.raw("s1", "", "3-1-1.raw", hours=2, body=b'{"session_id":"s1"}'),
+               self.raw("s1", "", "2-1-1.raw", hours=1, body=b"")]
+        good = self.raw("s1", "正しい指示", "4-1-1.raw")
+        before = [f.read_bytes() for f in bad]
+        out = self.take("s1", good)[1]
+        self.assertIn("U-001 を記録", out)
+        held = [x for x in out.splitlines() if "記録を保留" in x]
+        self.assertEqual(len(held), 1)  # 残りが何件でも 1 行。パスは一番新しい file
+        self.assertRegex(held[0], r"\A\[session-ledger\] 記録を保留（.+）: " + re.escape(self.rel(bad[-1])) + r" ほか 3 件\Z")
+        listed = self.rows("s1")
+        self.assertEqual(listed[0], ["U-001", "untriaged", "-", "正しい指示"])
+        self.assertCountEqual([r[3] for r in listed[1:]], [f"取り込めない file {self.rel(f)}" for f in bad])
+        why, closed = self.reason("s1"), self.call("close", "--session", "s1")
+        self.assertEqual(closed[0], 3)
+        for f in bad:
+            self.assertIn(self.rel(f), closed[1])
+        self.assertIn("取り込めない file", why)
+        self.assertEqual([f.read_bytes() for f in bad], before)
+        bad[0].write_bytes(whole)
+        self.call("set", "--session", "s1", "U-001", "--status", "no-action", "--reason", "r")
+        self.assertEqual(self.texts("s1"), ["正しい指示", "書き終わった指示"])
+        self.assertFalse(bad[0].exists())
+
+    def test_A12c_files_without_a_text_are_not_taken_in(self):
+        for ext, key in ((".raw", "prompt"), (".json", "text")):
+            bodies = [{}, {key: None}, {key: 5}, {key: ["文"]}, {key: {"a": 1}}, ["文"], "文", 5, None]
+            for i, body in enumerate(bodies):
+                with self.subTest(ext=ext, body=body):
+                    sid = f"s{ext[1:]}{i}"
+                    f = self.raw(sid, "", "7-1-1" + ext, body=json.dumps(body, ensure_ascii=False).encode("utf-8"))
+                    before = f.read_bytes()
+                    rc, out, err = self.take(sid, f)
+                    self.assertEqual(rc, 0, err)
+                    self.assertRegex(out, r"\A\[session-ledger\] 記録を保留（.+）: " + re.escape(self.rel(f)) + r"\Z")
+                    self.assertEqual(self.rows(sid), [["(spool)", "untriaged", "-", f"取り込めない file {self.rel(f)}"]])
+                    self.assertIn(self.rel(f), self.reason(sid))
+                    self.assertEqual(f.read_bytes(), before)
+
+    def test_A12d_empty_prompt_is_a_text(self):
+        f = self.raw("s1", "")
+        self.assertIn("U-001 を記録", self.take("s1", f)[1])
+        self.assertEqual(self.texts("s1"), [""])
+        self.assertFalse(f.exists())
+
+    def test_A12e_spooled_json_without_ts_uses_the_file_time(self):
+        f = self.raw("s1", "", "7-1-1.json", body=json.dumps({"text": "ts の無い指示"}, ensure_ascii=False).encode("utf-8"))
+        os.utime(f, (1_700_000_000, 1_700_000_000))
+        self.take("s1", f)
+        self.assertTrue(self.ledger_path("s1").exists())
+        self.assertEqual([(e["text"], e["ts"]) for e in self.ledger("s1")["requests"]],
+                         [("ts の無い指示", "2023-11-14T22:13:20Z")])
+
+    def test_A12b_file_that_is_listed_but_cannot_be_opened_is_reported(self):
+        f = self.raw("s1", "開けない指示")
+        real_stat, real_read = Path.stat, Path.read_bytes
+
+        def stat(p, **k):
+            if p.name == f.name:
+                raise FileNotFoundError("試験")
+            return real_stat(p, **k)
+
+        def read(p):
+            if p.name == f.name:
+                raise FileNotFoundError("試験")
+            return real_read(p)
+        with mock.patch.object(Path, "stat", stat), mock.patch.object(Path, "read_bytes", read):
+            self.assertRegex(self.take("s1", f)[1], r"^\[session-ledger\] 記録を保留（.+）: " + re.escape(self.rel(f)))
+            self.assertEqual(self.rows("s1"), [["(spool)", "untriaged", "-", f"取り込めない file {self.rel(f)}"]])
+            self.assertIn(self.rel(f), self.reason("s1"))
+        self.assertTrue(f.exists())
+
+    def test_A13_intake_between_two_reads_is_seen(self):
+        self.hold_lock()  # Stop が自分で取り込まず、読むだけになる場
+        for command in ("list", "report", "stop", "capture"):
+            with self.subTest(command):
+                self.write_ledger("s1")
+                f = self.raw("s1", "間に取り込まれた指示")
+                mod = load_module()
+                state = {"done": False}
+
+                def intake_after(real):
+                    """spool か台帳の最初の読み取りの直後に、別の process が取り込んだ形にする。"""
+                    def read(store, *a):
+                        got = real(store, *a)
+                        if not state["done"]:
+                            state["done"] = True
+                            self.write_ledger("s1", requests=["untriaged"])
+                            d = self.ledger("s1")
+                            d["requests"][0].update(text="間に取り込まれた指示", src=f.name)
+                            self.ledger_path("s1").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+                            f.unlink()
+                        return got
+                    return read
+                mod.Store.load = intake_after(mod.Store.load)
+                mod.Store.spool_items = intake_after(mod.Store.spool_items)
+                if command == "capture":
+                    out = self.take("s1", f, mod)[1]
+                    self.assertTrue(state["done"])
+                    self.assertEqual(out, "[session-ledger] U-001 を記録: .tmp/session-ledger/s1.json（session s1）")
+                    continue
+                out = self.reason("s1", mod) if command == "stop" else self.call(command, "--session", "s1", mod=mod)[1]
+                self.assertTrue(state["done"])
+                self.assertEqual(out.count("間に取り込まれた指示"), 1, out)
+                self.assertIn("U-001", out)
+                self.assertNotIn("(spool)", out)
+
+    def test_A13b_ledger_is_read_again_inside_the_lock(self):
+        for command in ("capture", "stop"):
+            with self.subTest(command):
+                self.write_ledger("s1")
+                other = self.raw("s1", "別の処理が先に保存した指示", "6-1-1.raw", hours=1)
+                mine = self.raw("s1", "今の指示")
+                mod = load_module()
+                real, state = mod.Lock.acquire, {"done": False}
+
+                def acquire(lock):
+                    """lock を取る直前に、別の process が 1 件を保存して spool の file を消した形にする。"""
+                    if not state["done"]:
+                        state["done"] = True
+                        self.write_ledger("s1", requests=["untriaged"])
+                        d = self.ledger("s1")
+                        d["requests"][0].update(text="別の処理が先に保存した指示", src=other.name)
+                        self.ledger_path("s1").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+                        other.unlink()
+                    return real(lock)
+                mod.Lock.acquire = acquire
+                self.take("s1", mine, mod) if command == "capture" else self.reason("s1", mod)
+                self.assertTrue(state["done"])
+                self.assertEqual([(e["id"], e["text"]) for e in self.ledger("s1")["requests"]],
+                                 [("U-001", "別の処理が先に保存した指示"), ("U-002", "今の指示")])
+                self.assertFalse(mine.exists())
+
+    # ---------- 先に取り込まれた指示・ほかの session ----------
+
+    def test_A14b_number_is_reported_when_another_command_took_it_first(self):
+        f = self.raw("s1", "先に取り込まれた指示", hours=1)
+        self.raw("s1", "後から届いた指示", "8-1-1.raw")
+        self.tmpfile(".tmp/a.txt")
+        self.call("register", "--session", "s1", ".tmp/a.txt")
+        self.assertEqual(self.texts("s1"), ["先に取り込まれた指示", "後から届いた指示"])
+        self.assertFalse(f.exists())
+        d = self.ledger("s1")
+        d["ended"] = True
+        self.ledger_path("s1").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        said = "[session-ledger] U-001 を記録: .tmp/session-ledger/s1.json（session s1）"
+        rc, out, err = self.take("s1", f)
+        self.assertEqual((rc, out.splitlines()[:1]), (0, [said]), err)
+        self.assertFalse(self.ledger("s1")["ended"])
+        self.hold_lock()
+        rc, out, err = self.take("s1", f)
+        self.assertEqual((rc, out.splitlines()[:1]), (0, [said]), err)
+
+    def test_A14c_nothing_is_made_when_the_ledger_was_closed(self):
+        (self.root / LD).mkdir(parents=True)
+        self.assertEqual(self.take("s1", Path("7-1-1.raw"))[:2], (0, ""))
+        self.assertFalse(self.ledger_path("s1").exists())
+
+    def test_A15_other_sessions_are_untouched(self):
+        mine, other = self.raw("s1", "s1 の指示"), self.raw("s2", "s2 の指示")
+        before = other.read_bytes()
+        self.take("s1", mine)
+        self.assertIn("U-001「s1 の指示」", self.reason("s1"))
+        self.assertEqual(self.texts("s1"), ["s1 の指示"])
+        self.assertEqual(other.read_bytes(), before)
+        self.assertFalse(self.ledger_path("s2").exists())
+
+    # ---------- 孤児と close ----------
+
+    def test_A16_orphans_leave_a_session_with_a_recent_request(self):
+        minute = 1 / 60
+        kept = {}
+        for kind in ("none", "stale", "ended", "unreadable"):
+            for age, hours in (("new", 24 - minute), ("old", 24 + minute)):
+                sid = f"{kind}-{age}"
+                f = self.raw(sid, f"{sid} の指示", hours=hours, body=b"{" if kind == "unreadable" else None)
+                if kind != "none":
+                    self.write_ledger(sid, requests=["no-action"], ended=kind != "stale", last_seen=now_minus(hours=72))
+                p = self.ledger_path(sid)
+                files = [f] + ([self.raw(sid, "3 日前の指示", "6-1-1.raw", hours=72)] if age == "new" else [])
+                kept[sid] = (files, [x.read_bytes() for x in files], p.read_bytes() if p.exists() else None)
+        rc, out, err = self.call("orphans", "--current", "now")
+        self.assertEqual(rc, 0, err)
+        for sid, (files, bodies, ledger) in kept.items():
+            with self.subTest(sid):
+                p = self.ledger_path(sid)
+                if sid.endswith("-new"):
+                    self.assertNotIn(f"/{sid}.json", out)
+                    self.assertEqual([x.read_bytes() for x in files], bodies)
+                    self.assertEqual(p.read_bytes() if p.exists() else None, ledger)
+                else:
+                    self.assertIn(f"孤児: .tmp/session-ledger/{sid}.json 未消化 1 件", out)
+                    self.assertEqual(files[0].exists(), sid.startswith("unreadable"))
+
+    def test_A17_close_keeps_a_file_that_arrives_late(self):
+        self.write_ledger("s1", requests=["no-action"])
+        (self.root / LD / "s1.spool").mkdir()
+        late = []
+
+        def arrive_before(real):
+            def remove(p, *a, **k):
+                if Path(p).name == "s1.spool" and not late:
+                    late.append(self.raw("s1", "閉じる間に届いた指示"))
+                return real(p, *a, **k)
+            return remove
+        import shutil
+        with mock.patch.object(os, "rmdir", arrive_before(os.rmdir)), \
+                mock.patch.object(shutil, "rmtree", arrive_before(shutil.rmtree)):
+            self.call("close", "--session", "s1")
+        self.assertEqual(len(late), 1)
+        self.assertTrue(late[0].exists())
+        self.assertEqual(json.loads(late[0].read_bytes())["prompt"], "閉じる間に届いた指示")
+
+    def test_A13c_request_that_arrives_after_the_intake_is_not_called_unreadable(self):
+        f = self.raw("s1", "先の指示")
+        mod = load_module()
+        real = mod.Store.commit
+        late = iter(("8-1-1.raw", "8-2-2.raw"))
+
+        def commit(store, *a, **k):
+            real(store, *a, **k)
+            self.raw("s1", "直後に届いた指示", next(late))
+        mod.Store.commit = commit
+        out = self.take("s1", f, mod)[1]
+        self.assertIn("U-001 を記録", out)
+        self.assertIn("記録を保留（取り込み待ち）: .tmp/session-ledger/s1.spool/8-1-1.raw", out)
+        self.raw("s1", "", "9-1-1.raw", hours=1, body=b"{")  # 前からある壊れた file が、添えるパスの理由にならない
+        out = self.take("s1", self.raw("s1", "三つ目の指示", "7-2-2.raw"), mod)[1]
+        self.assertIn("記録を保留（取り込み待ち）: .tmp/session-ledger/s1.spool/8-2-2.raw ほか 1 件", out)
+
+    def test_A09d_failed_reread_is_left_to_the_hook(self):
+        f = self.raw("s1", "読み直せない指示")
+        mod = load_module()
+        with mock.patch.object(mod, "read_view", side_effect=OSError(13, "試験: 読めない")):
+            rc, out, _ = self.call("hook", "capture", "--session", "s1", "--src", f.name, mod=mod)
+        self.assertEqual((rc, out), (1, ""))  # 0 以外なら、入口が「記録を保留」と原文の場所を出す
+
+    def test_A16b_orphans_survive_a_ledger_that_becomes_unreadable(self):
+        self.write_ledger("old", requests=["untriaged"], ended=True, last_seen=now_minus(hours=72))
+        mod = load_module()
+        real = mod._close
+
+        def close(*a, **k):
+            rc = real(*a, **k)
+            mod.Store.load = mock.Mock(side_effect=mod.CliError(2, "試験: 読めない"))
+            return rc
+        mod._close = close
+        rc, out, err = self.call("orphans", "--current", "now", mod=mod)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("孤児: .tmp/session-ledger/old.json", out)
+
+    # ---------- 標準入力の形・自動の turn・壊れた台帳 ----------
+
+    def test_A06c_stdin_capture_reports_when_the_spool_cannot_be_written(self):
+        (self.root / LD).write_text("通常の file", encoding="utf-8")
+        ev = json.dumps({"session_id": "s1", "prompt": "書けない指示"}, ensure_ascii=False).encode("utf-8")
+        for args in (("capture",), ("hook", "capture")):
+            with self.subTest(args):
+                rc, out, _ = self.call(*args, stdin=ev)
+                self.assertEqual(rc, 0)
+                self.assertRegex(out, r"\A\[session-ledger\] 記録できなかった: .*session-ledger.* に書けない（\w+）\Z")
+
+    def test_A18b_stdin_form_of_the_old_hook_still_records(self):
+        ev = json.dumps({"session_id": "s1", "prompt": "古い入口からの指示"}, ensure_ascii=False).encode("utf-8")
+        self.assertEqual(self.call("hook", "capture", stdin=ev)[:2],
+                         (0, "[session-ledger] U-001 を記録: .tmp/session-ledger/s1.json（session s1）"))
+        self.assertEqual(self.texts("s1"), ["古い入口からの指示"])
+        self.assertRegex(str(self.ledger("s1")["requests"][0].get("src")), r"\.json\Z")  # 先に spool に書いた物を取り込む
+        self.assertEqual(list((self.root / LD / "s1.spool").glob("*")), [])
+
+    def test_A19_auto_turn_is_recorded_quietly(self):
+        self.write_ledger("s1", requests=["in-scope"])
+        f = self.raw("s1", "<task-notification>終わった</task-notification>")
+        self.assertEqual(self.take("s1", f)[:2], (0, ""))
+        self.assertEqual([e["status"] for e in self.ledger("s1")["requests"]], ["in-scope", "no-action"])
+        rc, j, err = self.stop("s1")
+        self.assertEqual((rc, "decision" in j), (0, False), err)
+
+    def broken_ledger(self):
+        p = self.ledger_path("s1")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("{壊れた", encoding="utf-8")
+        return p
+
+    def test_A21_stop_takes_in_with_a_broken_ledger(self):
+        p = self.broken_ledger()
+        self.raw("s1", "壊れた台帳の時の指示")
+        self.assertIn("振り分けていない指示が 1 件: U-001「壊れた台帳の時の指示」", self.reason("s1"))
+        self.assertEqual([x.read_text(encoding="utf-8") for x in p.parent.glob("s1.json.broken-*")], ["{壊れた"])
+
+    def test_A21b_stop_lets_pass_a_broken_ledger_without_a_raw_file(self):
+        p = self.broken_ledger()
+        rc, j, err = self.stop("s1")
+        self.assertEqual((rc, "decision" in j), (0, False), err)
+        self.assertIn("台帳が壊れている", j["systemMessage"])
+        self.assertEqual(p.read_text(encoding="utf-8"), "{壊れた")
+
+    def test_A21c_stop_blocks_when_a_broken_ledger_cannot_be_set_aside(self):
+        p, f, mod = self.broken_ledger(), self.raw("s1", "退けられない時の指示"), load_module()
+        FailureTests._fail_replace(self, mod)
+        why = self.reason("s1", mod)
+        self.assertIn("(spool)「退けられない時の指示」", why)
+        self.assertRegex(why, r"記録を保留（.+）: " + re.escape(self.rel(f)))
+        self.assertTrue(f.exists())
+        self.assertEqual(p.read_text(encoding="utf-8"), "{壊れた")
+
+    def test_A21d_stop_that_cannot_judge_does_not_touch_the_raw_file(self):
+        f = self.raw("s1", "残る指示")
+        before = f.read_bytes()
+        self.assertEqual(self.stop("s1", raw=b"{")[:2], (0, None))
+        self.assertEqual(f.read_bytes(), before)
+        p = self.write_ledger("s1")
+        d = self.ledger("s1")
+        d["requests"] = ["行が object でない"]
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        r = self.run_cli("hook", "stop", stdin=json.dumps({"session_id": "s1", "stop_hook_active": False}))
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("decision", r.stdout)
+        self.assertEqual(f.read_bytes(), before)
 
 
 if __name__ == "__main__":

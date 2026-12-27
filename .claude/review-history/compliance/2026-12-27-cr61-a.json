@@ -1,0 +1,262 @@
+{
+ "schema": "compliance-review/cr61-a-v1",
+ "date": "2026-12-27",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-61",
+ "purpose": "利用者の指示の記録から漏れる物を無くす。段 A: 届いた指示を python の起動より前に file に書き、後から台帳に入れる",
+ "cause": "原文を書く前に子プロセスを何度も起動し、負荷が高い時に登録の timeout（30 秒）を超えて、原文が残らなかった。2026-11-25〜12-25 の会話の記録で、利用者本人の入力 384 件のうち 61 件",
+ "environment": "Windows 11、Python 3.11、Git Bash。審査役のモデルは claude-opus-5-6",
+ "hash_rule": "改行を LF にそろえた中身の sha256",
+ "target_versions": {
+  ".claude/hooks/user-prompt-capture.sh": "e72e035fcd6a6c9b170a8fd0f7772aad5ecb885ef7f756eea05c504bb1867d58",
+  ".claude/hooks/test_session_ledger_hooks.py": "9f26d277a1eab7781027e4e500c3b6a9aa1705857e4161451493c0e290262591",
+  ".claude/skills/agent-harness-bootstrap/SKILL.md": "ec6fb423d2bcfbfb700cecbe16428dc5288c234ab12b15061c5b002fb4d5b05e",
+  ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "280678c500f7d6ad113cb63a8c20c08baf9c662ff9d037407dc89735a7b261f5",
+  ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "65e32c0055bdadd0e7f73dc6c93ebbd99388ec8659dc90c3a3f335ff1f1dbb9f",
+  ".claude/skills/agent-harness-bootstrap/provenance.json": "4679f84ccf4e9f0699a36e1f2cc88d7a91ae70398d133e8d2e010cd0b32c8e87",
+  ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py": "a4ced26ad5fb79081196e28c48d866c572b35542719f28abeea48ceb5cf87b4d",
+  ".claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py": "b00f1baa3e1119754b285e2d398be77c28fe1a5d3b3c9a101d5d64b29d7a70bb"
+ },
+ "gates": {
+  "design": {
+   "criteria": ".claude/skills/review-gate/criteria/design.json",
+   "result": "7 版で service 98・local-cli 97、どちらも PASS。8 版は Stop の案内の 1 文と終了コードの文を足した物で、実装の審査の入力として見た"
+  },
+  "test": {
+   "criteria": ".claude/skills/review-gate/criteria/test.json",
+   "result": "1 回目 74 FAIL、2 回目 93 PASS"
+  },
+  "implementation": {
+   "criteria": ".claude/skills/review-gate/criteria/implementation.json",
+   "round_1": [
+    {
+     "profile": "service",
+     "score": 94,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "残った file の理由と名札が、実際と違う事がある。(1) take_in は lock を放した後に read_view で読み直すので、その間に別の hook が書いた健全な .raw も left に入る。この時 store.why は初期値の「取り込めない file」のままなので、『記録を保留（取り込めない "
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "孤児の検査で、前にあった `store.load(sid) or {}` の守りが無くなった。read_view は台帳を読めない時に d=None を返すので、直後の _in_use(store, d) が None.get で AttributeError になる。hook_orphans が受けるのは CliEr"
+      },
+      {
+       "criterion_id": "tdd_evidence",
+       "severity": "low",
+       "comment": "設計 108 行の『直す前の実物の script で register・end・orphans を流し、原文がバイトで残る事を手で確かめる』は、record.md に手順と結果の文があるだけで、打ったコマンドと出力の記録が無い。record.md の更新時刻（21:21:05）は green-hook.log（21:2"
+      },
+      {
+       "criterion_id": "code_quality",
+       "severity": "low",
+       "comment": "使われない書き残しがある。main は hook capture を先に分けて呼ぶので、直後の表の \"capture\": hook_capture には届かない。take_in の先頭の why = \"取り込めない file\" も、成功の道と例外の道のどちらでも必ず上書きされる。どちらも削れる。"
+      },
+      {
+       "criterion_id": "theme_fit",
+       "severity": "low",
+       "comment": "Stop の案内は、残りが健全な指示だけの時（lock 待ちなど）にも『取り込めない file』の扱いの長い文を必ず付ける。設計 2.2 の Stop の項の文のとおりなので仕様違反ではないが、当たらない指示が混ざり、読む側に判断を求める。取り込めない file がある時だけ後半を付ければ短くなる。"
+      }
+     ]
+    },
+    {
+     "profile": "local-cli",
+     "score": 94,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "take_in は、取り込みが成功すると理由を store.why の初期値「取り込めない file」のままにし、lock を放した後で spool を読み直す。merge_spool が一覧を読んだ後から読み直しまでの間に、同じ session の別の hook が正しい原文を書くと、その file が left に"
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "_close は、取り込んで保存した後に消せなかっただけの file（src が台帳にある物）も、left に数えて「取り込めない file」と出し、「未消化 N 件」に足す。U-id の行が開いていれば同じ指示を 2 件と数える。ほかの表示は read_view で src を除いている。close が 3 で終わる"
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "hook_capture の except OSError は、知らせを標準エラーだけに出して 0 を返す。take_in の読み直し（read_view）は try の外なので、そこで OSError が出るとここへ来る。入口は 0 を成功とみなして終わり、保留の知らせを標準出力に出さない。設計 2.1 の 5 と要"
+      },
+      {
+       "criterion_id": "tdd_evidence",
+       "severity": "low",
+       "comment": "設計 4 節が求める、直す前の実物の script と新しい入口の組の確かめ（register・end・orphans）は、手順と結果（終了コード・cmp の一致・U-001 と U-002）が文で書かれているが、実行したコマンドと出力のログが無い。審査では、直す前の script の spool_files が *."
+      },
+      {
+       "criterion_id": "code_quality",
+       "severity": "low",
+       "comment": "この変更で事実と合わなくなったコメントが残る。(1) capture_wait の「待ちきれなければ spool に書くので長く待たない」は、いつも先に spool に書く今の形と違う。(2) _orphans_locked の「すぐ孤児として扱う」は、24 時間以内の file がある session に触れない今の"
+      },
+      {
+       "criterion_id": "code_quality",
+       "severity": "low",
+       "comment": "main が hook の capture を先に分けて返すので、その下の振り分けの表の \"capture\": hook_capture は届かないコードになった。表から消す。"
+      }
+     ]
+    }
+   ],
+   "round_2": [
+    {
+     "profile": "service",
+     "score": 94,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "前回の指摘（残った file の名札）は一部だけ直った。残りが健全な物だけなら『取り込み待ち』になる。しかし理由は『残りのどれか 1 件でも読めなければ「取り込めない file」』で決め、添えるパスはいつも一番新しい 1 件（left[-1]）なので、理由とパスが別の file を指す事がある。例: 前から残る壊れた "
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "読み直しの OSError で `hook capture --src` が 1 を返すようにした直しが、設計 2.2 の『0 以外を返すのは、id を断る時だけ』と食い違う。試験 A09d も 1 を期待値にしているが、設計とテスト戦略は直していない。動きとしては、入口が残りの python の候補でも同じ取り込みを"
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "『(spool) は次の指示か Stop で自動で入る』『「取り込めない file」だけは自動では入らない』が、実装と設計のほかの節に合わない場面がある。(1) 件数の上限に達した台帳と、手で直した id（U-x）がある台帳では、読める指示も自動では入らない（設計の『残る限界』74・78 行、session_ledge"
+      },
+      {
+       "criterion_id": "tdd_evidence",
+       "severity": "low",
+       "comment": "前回の指摘の直しについて、作業の記録に『振る舞いの欠陥／振る舞いを変えない直し』の区分が、その言葉では書かれていない。直した物の一覧（退行・名札と件数・届かない表の行・コメント）と、先に足した試験の一覧から区分は読み取れる。差分と突き合わせると、振る舞いが変わる直し 4 つの全部に、先に落ちた試験（A09d・A11・A"
+      },
+      {
+       "criterion_id": "theme_fit",
+       "severity": "low",
+       "comment": "前回の指摘の残り。Stop の案内は、残りが健全な指示だけの時（lock 待ちなど）にも『取り込めない file』の扱いの長い文を付ける。先頭の『入れ直さない』の 1 文があるので誤読のおそれは小さく、設計 2.2 の文のとおりなので仕様違反ではない。取り込めない file がある時だけ後半を付ければ短くなる。"
+      }
+     ]
+    },
+    {
+     "profile": "local-cli",
+     "score": 95,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "hooks-reference.md は「取り込めない file」だけは自動では入らないと言い切り、中を見て入れ直すよう案内する。実装では、書きかけの file は書き終われば次の処理で入る（設計 2.2 の 1 つ目の項）。別の process が一時的に開いていて読めなかった file も、読めるようになれば入る。"
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "保留の理由は、残りの中に取り込めない物が 1 つでもあれば「取り込めない file」になるが、一緒に出すパスは一番新しい file（left[-1]）で、別の file を指す事がある。前から壊れた file が残っている session で、取り込みの直後に正しい指示が届くと、「記録を保留（取り込めない file）:"
+      },
+      {
+       "criterion_id": "correctness",
+       "severity": "low",
+       "comment": "hook_capture は、読み直しの OSError で 1 を返すように変わった。設計 8 版の 2.2 は「0 以外を返すのは、id を断る時だけ」としており、実装と試験 A09d が設計の文と食い違う。動きは要件 A2 に合う（入口が次の候補を試し、全部だめなら保留と原文の場所を出す）ので、設計の文を直すのが"
+      },
+      {
+       "criterion_id": "code_quality",
+       "severity": "low",
+       "comment": "script の先頭の終了コードの一覧（0・2・3・4）に、今回足した hook capture の 1 が無い。入口がこの値に頼って保留を出すので、1 行足す。"
+      }
+     ]
+    }
+   ],
+   "after_round_2": "レビュアーが直し方を書いた指摘だけを反映した: 保留の理由を、添えるパスの file で決める（落ちる試験を先に足した）。説明の手順・終了コードの一覧・入れ直しの入力の形・更新履歴の文。この直しの後の版は、review-skill と公式準拠の監査が見た"
+  }
+ },
+ "compliance_audit": {
+  "machine": "FAIL 0・WARN 0（8 file）",
+  "verdict": "PASS",
+  "targets": [
+   {
+    "target": ".claude/hooks/test_session_ledger_hooks.py",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/hooks/user-prompt-capture.sh",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+    "score": 97,
+    "verdict": "PASS",
+    "audit_checks": [
+     {
+      "id": "skill-name-matches-directory",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:2"
+     },
+     {
+      "id": "skill-script-role",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:30"
+     },
+     {
+      "id": "skill-plan-validate",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:114"
+     },
+     {
+      "id": "skill-dependencies",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87"
+     },
+     {
+      "id": "skill-disallowed-tools",
+      "verdict": "PASS",
+      "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20"
+     }
+    ]
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/provenance.json",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   }
+  ]
+ },
+ "skill_review": ".claude/review-history/skill-review/agent-harness-bootstrap/20261227T140455Z-0027792d.json",
+ "tests": {
+  "red": "直す前の実物で、hook の試験 51 件のうち 29 件、script の試験 105 件のうち 57 件が、狙いどおりに落ちた（審査の後に足した 4 件も、直しの前に落ちた）",
+  "green": "hook の試験 51 件・script の試験 108 件が OK",
+  "mutants": "誤った実装 21 種を 1 つずつ入れ、全部が試験で落ちた",
+  "by_hand": "直す前の script と新しい入口を組にして register・end・orphans を流し、原文がバイトで同じまま残ることを確かめた"
+ },
+ "not_checked": [
+  "公開の後に抜けの件数が減ったか（数えて CR-61 の note に書く）",
+  "bash 5.1 より前と macOS での実機の動き",
+  "本物の高い負荷の下で、入口が原文を書き終えるまでの時間"
+ ],
+ "remaining_limit": "入口が原文を書き終える前に登録の timeout を超えた時は、その指示は残らない"
+}

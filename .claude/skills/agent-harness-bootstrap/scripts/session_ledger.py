@@ -8,6 +8,7 @@
 使い方（--root の既定は CLAUDE_PROJECT_DIR、無ければ cwd）:
   capture                                     stdin の hook 入力（session_id・prompt）を untriaged で記録する。
                                               まだ終えていない前の指示があれば、2 行目で知らせる
+  hook capture --session S --src F            入口（user-prompt-capture.sh）が <S>.spool/ に書いた原文を台帳に取り込み、F の番号を出す
   register --session S <path>...              .tmp/ の下の一時ファイルを in-use で台帳に足す（同じ path は 1 件）
   set --session S <U-id> --status X [--ref R] [--evidence E] [--reason T]
         X: untriaged / in-scope / satisfied（evidence に ':'・'$ '・'exit' のどれか）/ issued（ref CR-<n>）/
@@ -18,10 +19,14 @@
   report --session S                          完了報告に貼る表
   close --session S                           全件消化済みなら done の一時ファイルと台帳を消す（未消化は exit 3）
   end --session S                             SessionEnd 用。ended を立ててから close を試す（常に 0）
-  orphans --current S [--stale-hours 24]      他 session の孤児（ended か 24 時間更新なし）を close し、未消化を知らせる
+  orphans --current S [--stale-hours 24]      他 session の孤児（ended か 24 時間更新なし。spool に 24 時間以内の
+                                              file がある物は除く）を close し、未消化を知らせる
   hook capture|register|stop|end|orphans      hook 用（stdin の hook 入力を読む）
 
-終了コード: 0 正常 / 2 引数・台帳が不正 / 3 未消化がある・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
+指示は先に <session_id>.spool/ の file（入口が書く .raw は hook の入力、.json は {ts, text}）になり、台帳に保存した後で消える。
+次の書き込み・Stop・孤児の検査が残りを取り込む。取り込めない物は消さずに残して知らせ、残る間は close しない（3）。
+
+終了コード: 0 正常 / 1 hook capture が読み直しに失敗した（入口が「記録を保留」を出す） / 2 引数・台帳が不正 / 3 未消化がある・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
 限界: Bash で作ったファイルは PostToolUse（Write）で拾えないので register する。crash で SessionEnd が走らない時は
       次の SessionStart の orphans が拾う。並行 session の生死は ended と last_seen（時刻）で見分ける。
 """
@@ -112,7 +117,7 @@ def lock_wait():
 
 
 def capture_wait():
-    """capture の lock の待ち（秒）。既定 1.5（待ちきれなければ spool に書くので長く待たない。hook の timeout の内に収める）。
+    """capture の lock の待ち（秒）。既定 1.5（待ちきれなくても原文は spool に残るので長く待たない。hook の timeout の内に収める）。
     SESSION_LEDGER_CAPTURE_WAIT が優先し、無ければ SESSION_LEDGER_LOCK_WAIT（試験用）、どちらも無ければ 1.5。"""
     if "SESSION_LEDGER_CAPTURE_WAIT" in os.environ:
         return _env_seconds("SESSION_LEDGER_CAPTURE_WAIT", 1.5)
@@ -197,6 +202,7 @@ class Store:
         self.root = Path(root).resolve()
         self.dir = self.root / ".tmp" / "session-ledger"
         self.lock_path = self.dir / ".lock"
+        self.why = None  # 読める file を取り込めなかった理由（「記録を保留」に出す）
 
     def ledger_path(self, sid):
         return self.dir / f"{sid}.json"
@@ -257,17 +263,36 @@ class Store:
 
     def spool_files(self, sid):
         d = self.spool_dir(sid)
-        return sorted(d.glob("*.json")) if d.exists() else []
+        out = []
+        for f in [*d.glob("*.json"), *d.glob("*.raw")]:
+            try:
+                out.append((f.stat().st_mtime_ns, f.name, f))
+            except OSError:  # 消えたか、開けない。台帳に入った物は read_view が src で除く
+                out.append((0, f.name, f))
+        return [f for _, _, f in sorted(out)]
 
     def spool_items(self, sid):
         out = []
         for f in self.spool_files(sid):
+            text, ts = None, fmt(utcnow())  # text が None の物は、取り込めない file（消さずに残して知らせる）
             try:
-                j = json.loads(f.read_text(encoding="utf-8"))
-                out.append((f, j.get("ts") or fmt(utcnow()), str(j.get("text", ""))))
-            except (ValueError, OSError):
-                continue
+                ts = fmt(datetime.fromtimestamp(f.stat().st_mtime, timezone.utc))
+                j = json.loads(f.read_bytes().decode("utf-8", "replace"))
+                ts = j.get("ts") or ts
+                text = j.get("prompt" if f.suffix == ".raw" else "text")
+                text = writable(text) if isinstance(text, str) else None
+            except Exception:  # 書きかけ・開けない・形が違う。種類によらず残す
+                pass
+            out.append((f, ts, text))
         return out
+
+    def spool_is_fresh(self, sid, stale_hours):
+        """届いたばかりの指示がある（動いている session が取り込む前かもしれない）。"""
+        try:
+            newest = max((f.stat().st_mtime for f in self.spool_files(sid)), default=0)
+        except OSError:
+            return True
+        return time.time() - newest <= stale_hours * 3600
 
     def write_spool(self, sid, text):
         d = self.spool_dir(sid)
@@ -302,10 +327,20 @@ class Store:
     def merge_spool(self, sid, d):
         """spool を台帳 d に取り込み、取り込んだ file の一覧を返す（file は消さない。save の成功後に commit が消す）。"""
         merged = []
+        seen = {r.get("src") for r in d["requests"]}
         for f, ts, text in self.spool_items(sid):
-            if len(d["requests"]) >= REQ_MAX:
-                break
-            self.add_request(sid, d, text, ts)
+            if text is None:
+                continue
+            if f.name not in seen:
+                if len(d["requests"]) >= REQ_MAX:
+                    self.why = f"件数の上限 {REQ_MAX} 件"
+                    break
+                try:
+                    self.add_request(sid, d, text, ts)
+                except Exception as e:
+                    self.why = type(e).__name__  # この 1 件は spool に残す
+                    continue
+                d["requests"][-1]["src"] = f.name
             merged.append(f)
         return merged
 
@@ -376,9 +411,25 @@ class Store:
             return True
 
 
-def open_count(store, sid, d):
-    n = sum(1 for r in (d or {}).get("requests", []) if r.get("status") in OPEN)
-    return n + len(store.spool_items(sid))
+def spool_text(path, text):
+    return f"取り込めない file {path}" if text is None else short(text)
+
+
+def read_view(store, sid):
+    """lock なしで読む。(台帳, spool の残りの (パス, 文) の一覧, 台帳を読めない時の CliError)。取り込めない file の文は None。
+    spool を先に、台帳を後に読み、台帳に入った物を src で除く（逆の順だと、間に取り込まれた指示がどちらにも見えない）。"""
+    items = store.spool_items(sid)
+    err = None
+    try:
+        d = store.load(sid)
+    except CliError as e:
+        d, err = None, e
+    seen = {r.get("src") for r in (d or {}).get("requests", [])}
+    return d, [(store.rel(f), t) for f, _, t in items if f.name not in seen], err
+
+
+def open_count(d, left):
+    return sum(1 for r in (d or {}).get("requests", []) if r.get("status") in OPEN) + len(left)
 
 
 def check_sid(sid):
@@ -416,48 +467,58 @@ def locked(store):
 
 
 def do_capture(store, sid, text):
-    text = writable(text)  # 以後の全経路（台帳・spool・別ファイル）がこの文を使う
-    msg_rec = "[session-ledger] {rid} を記録: .tmp/session-ledger/{sid}.json（session {sid}）"
-    lk = Lock(store.lock_path, capture_wait())
-    if not lk.acquire():
-        f = store.write_spool(sid, text)
-        return f"[session-ledger] 記録を保留（lock 待ち）: {store.rel(f)}"
     try:
-        return _capture_locked(store, sid, text, msg_rec)
-    except (CliError, OSError):
-        # lock を取った後の失敗（台帳の書き込み・壊れた台帳の退避）でも指示を失わないよう spool に書く
-        f = store.write_spool(sid, text)
-        return f"[session-ledger] 記録を保留（書き込みの失敗）: {store.rel(f)}"
-    finally:
-        lk.release()
+        f = store.write_spool(sid, writable(text))
+    except OSError as e:
+        return f"[session-ledger] 記録できなかった: {e.filename or store.spool_dir(sid)} に書けない（{type(e).__name__}）"
+    return take_in(store, sid, f.name)
 
 
-def _capture_locked(store, sid, text, msg_rec):
+def take_in(store, sid, src=None):
+    """spool を台帳に取り込み、成否によらず読み直して、src の指示の番号か、残った原文の場所を返す。"""
+    try:
+        lk = Lock(store.lock_path, capture_wait())
+        if not lk.acquire():
+            raise CliError(4, "lock 待ち")
+        try:
+            _take_in_locked(store, sid)
+        finally:
+            lk.release()
+        why = store.why
+    except Exception as e:
+        why = str(e) if isinstance(e, CliError) else type(e).__name__
+    d, left, _ = read_view(store, sid)
+    reqs = (d or {}).get("requests", [])
+    own = next((r for r in reqs if src and r.get("src") == src), None)
+    lines = []
+    if own is not None and own.get("reason") != AUTO_REASON:
+        lines.append(f"[session-ledger] {own['id']} を記録: .tmp/session-ledger/{sid}.json（session {sid}）")
+        try:
+            lines += pending_notice(store.root, [r for r in reqs if r.get("status") in OPEN and r is not own])
+        except Exception as e:
+            print(f"[session-ledger] 前の指示の知らせを作れなかった: {type(e).__name__}", file=sys.stderr)
+    if left:
+        if not why:
+            why = "取り込めない file" if left[-1][1] is None else "取り込み待ち"
+        more = f" ほか {len(left) - 1} 件" if len(left) > 1 else ""
+        lines.append(f"[session-ledger] 記録を保留（{why}）: {left[-1][0]}{more}")
+    return "\n".join(lines)
+
+
+def _take_in_locked(store, sid):
+    """lock の中で台帳を読み直し、spool を取り込んで保存する。壊れた台帳は別名に退ける。"""
     p = store.ledger_path(sid)
     try:
         d = store.load(sid)
     except CliError:
-        broken = p.with_name(f"{p.name}.broken-{utcnow().strftime('%Y%m%dT%H%M%SZ')}")
-        _replace(p, broken)
+        _replace(p, p.with_name(f"{p.name}.broken-{utcnow().strftime('%Y%m%dT%H%M%SZ')}"))
         d = None
+    if d is None and not store.spool_files(sid):
+        return
     d = d or store.new(sid)
     merged = store.merge_spool(sid, d)
     d["ended"] = False
-    if len(d["requests"]) >= REQ_MAX:
-        store.commit(sid, d, merged)
-        f = store.write_spool(sid, text)
-        return f"[session-ledger] 記録を保留（件数の上限 {REQ_MAX} 件）: {store.rel(f)}"
-    pending = [r for r in d["requests"] if r.get("status") in OPEN]
-    rid = store.add_request(sid, d, text)
     store.commit(sid, d, merged)
-    if is_auto_turn(text):
-        return None  # 自動の turn は記録だけ残し、1 行は出さない
-    lines = [msg_rec.format(rid=rid, sid=sid)]
-    try:
-        lines += pending_notice(store.root, pending)
-    except Exception as e:  # 付け足しの知らせの失敗で、記録の 1 行目まで失わない（指示は保存済み）
-        print(f"[session-ledger] 前の指示の知らせを作れなかった: {type(e).__name__}", file=sys.stderr)
-    return "\n".join(lines)
 
 
 def writable(text):
@@ -638,13 +699,17 @@ def _close(store, sid, out, touch=True):
         return 0
     opens = [r for r in d["requests"] if r.get("status") in OPEN]
     in_use = _in_use(store, d)
-    if opens or in_use:
-        store.commit(sid, d, merged, touch=touch)
+    store.commit(sid, d, merged, touch=touch)
+    kept = store.spool_files(sid)
+    if opens or in_use or kept:
+        waiting = read_view(store, sid)[1]  # 台帳に入ったのに消せない file は、未消化に数えない
         for r in opens:
             out.append(f"未消化: {r['id']}（{r['status']}）{short(r.get('text', ''))}")
         for f in in_use:
             out.append(f"使用中: {f['path']}")
-        out.append(f"close しない: 未消化 {len(opens)} 件・使用中 {len(in_use)} 件。振り分けてから再実行する")
+        out += [f"残った file: {store.rel(f)}" for f in kept]
+        rest = f"・残った file {len(kept)} 件" if kept else ""
+        out.append(f"close しない: 未消化 {len(opens) + len(waiting)} 件・使用中 {len(in_use)} 件{rest}。振り分けてから再実行する")
         return 3
     others = _live_in_use(store, sid)
     for f in d["files"]:
@@ -666,12 +731,12 @@ def _close(store, sid, out, touch=True):
         if full.exists() or full.is_symlink():
             _unlink(full)
             out.append(f"削除: {rel}")
-    for f in merged:  # 取り込んだ spool（自動の turn など消化済みのもの）は台帳と一緒に消す
-        _unlink(f)
     shutil.rmtree(store.texts_dir(sid), ignore_errors=True)
     sd = store.spool_dir(sid)
-    if sd.exists() and not any(sd.iterdir()):
-        shutil.rmtree(sd, ignore_errors=True)
+    try:
+        sd.rmdir()  # 空の時だけ消える（close の間に届いた指示の file を消さない）
+    except OSError:
+        pass
     _unlink(store.ledger_path(sid))
     out.append(f"close: .tmp/session-ledger/{sid}.json を削除した")
     return 0
@@ -739,19 +804,18 @@ def _orphans_locked(store, cur, stale_hours, out):
             store.commit(cur, d, merged)
     except CliError:
         pass
-    # 台帳が無く spool だけある session は台帳を作り直す（すぐ孤児として扱う）
+    # 台帳が無く spool だけある session は台帳を作り直し、下で孤児として扱う（stale_hours 以内の file がある物は、動いているかもしれないので触れない）
     for sd in sorted(store.dir.glob("*.spool")):
         sid = sd.name[:-6]
         if sid == cur or not SID_RE.match(sid) or store.ledger_path(sid).exists() or not store.spool_files(sid):
             continue
+        if store.spool_is_fresh(sid, stale_hours):
+            continue
         d = store.new(sid)
-        items = store.spool_items(sid)
-        merged = store.merge_spool(sid, d)
         d["ended"] = True
-        d["last_seen"] = max((ts for _, ts, _ in items), default=d["last_seen"])
         try:
-            store.commit(sid, d, merged, touch=False)
-        except CliError:
+            store.commit(sid, d, store.merge_spool(sid, d), touch=False)
+        except (CliError, OSError):
             continue
     for sid in store.ledger_ids():
         if sid == cur or not SID_RE.match(sid):
@@ -761,16 +825,16 @@ def _orphans_locked(store, cur, stale_hours, out):
         except CliError as e:
             out.append(f"読めない台帳: .tmp/session-ledger/{sid}.json（{e}）")
             continue
-        if d is None or not store.is_orphan(d, stale_hours):
+        if d is None or not store.is_orphan(d, stale_hours) or store.spool_is_fresh(sid, stale_hours):
             continue
         try:
             rc = _close(store, sid, [], touch=False)
         except CliError:
             continue
         if rc == 3:
-            d = store.load(sid) or {}
-            n = open_count(store, sid, d)
-            busy = len(_in_use(store, d))
+            d, left, _ = read_view(store, sid)
+            n = open_count(d, left)
+            busy = len(_in_use(store, d or {}))
             line = f"孤児: .tmp/session-ledger/{sid}.json 未消化 {n} 件"
             if busy:
                 line += f"（使用中の一時ファイル {busy} 件）"
@@ -782,21 +846,23 @@ def _orphans_locked(store, cur, stale_hours, out):
 # ---------- 読むだけの操作 ----------
 
 def _rows(store, sid, only_open=False):
-    d = store.load(sid)
+    d, left, err = read_view(store, sid)
+    if err:
+        raise err
     rows = []
     for r in (d or {}).get("requests", []):
         if only_open and r.get("status") not in OPEN:
             continue
         rows.append((r["id"], r.get("status"), r.get("ref") or "-", short(r.get("text", "")),
                      r.get("evidence") or r.get("reason") or "-"))
-    for _, _, text in store.spool_items(sid):
-        rows.append(("(spool)", "untriaged", "-", short(text), "-"))
-    return d, rows
+    for path, text in left:
+        rows.append(("(spool)", "untriaged", "-", spool_text(path, text), "-"))
+    return d, left, rows
 
 
 def cmd_list(store, a):
     sid = check_sid(a.session)
-    _, rows = _rows(store, sid, a.open)
+    _, _, rows = _rows(store, sid, a.open)
     for rid, st, ref, text, _ in rows:
         print(f"{rid}\t{st}\t{ref}\t{text}")
     return 0
@@ -804,14 +870,14 @@ def cmd_list(store, a):
 
 def cmd_report(store, a):
     sid = check_sid(a.session)
-    d, rows = _rows(store, sid)
+    d, left, rows = _rows(store, sid)
     print("| U-id | 原文（先頭 60 字） | 状態 | 参照 | 証跡 |")
     print("|---|---|---|---|---|")
     for rid, st, ref, text, ev in rows:
         cell = lambda s: str(s).replace("|", "\\|")
         print(f"| {rid} | {cell(text)} | {st} | {cell(ref)} | {cell(ev)} |")
     print("")
-    print(f"未消化: {open_count(store, sid, d)} 件")
+    print(f"未消化: {open_count(d, left)} 件")
     return 0
 
 
@@ -831,17 +897,21 @@ def valid_sid(ev):
     return sid if isinstance(sid, str) and SID_RE.match(sid) and ".." not in sid else None
 
 
-def hook_capture(store):
-    ev = read_hook_input()
-    sid = valid_sid(ev)
-    if not sid or not isinstance(ev.get("prompt"), str):
-        return 0
+def hook_capture(store, sid=None, src=None):
     try:
-        msg = do_capture(store, sid, ev["prompt"])
-        if msg:
-            print(msg)
-    except (CliError, OSError) as e:
+        if sid is None:  # 標準入力の hook 入力（手で打つ時と、入口だけが古い間）
+            ev = read_hook_input()
+            sid = valid_sid(ev)
+            if not sid or not isinstance(ev.get("prompt"), str):
+                return 0
+            msg = do_capture(store, sid, ev["prompt"])
+        else:
+            msg = take_in(store, check_sid(sid), src)
+    except OSError as e:
         print(f"[session-ledger] 記録できなかった: {e}", file=sys.stderr)
+        return 1 if src else 0  # 入口は 0 以外なら「記録を保留」と原文の場所を出す
+    if msg:
+        print(msg)
     return 0
 
 
@@ -868,21 +938,25 @@ def hook_stop(store):
     sid = valid_sid(ev)
     if not sid:
         return 0
-    try:
-        d = store.load(sid)
-    except CliError as e:
-        print(json.dumps({"systemMessage": f"[session-ledger] {e}（指示の台帳を確かめられない）"}, ensure_ascii=False))
+    held = take_in(store, sid) if store.spool_files(sid) else ""
+    d, left, err = read_view(store, sid)
+    if err and not left:
+        print(json.dumps({"systemMessage": f"[session-ledger] {err}（指示の台帳を確かめられない）"}, ensure_ascii=False))
         return 0
     reqs = (d or {}).get("requests", [])
-    untriaged = [(r["id"], r.get("text", "")) for r in reqs if r.get("status") == "untriaged"]
-    untriaged += [("(spool)", t) for _, _, t in store.spool_items(sid)]
+    untriaged = [(r["id"], short(r.get("text", ""))) for r in reqs if r.get("status") == "untriaged"]
+    untriaged += [("(spool)", spool_text(p, t)) for p, t in left]
     in_scope = [(r["id"], r.get("text", "")) for r in reqs if r.get("status") == "in-scope"]
     msg = ev.get("last_assistant_message") or ""
     reasons = []
     if untriaged:
-        items = "、".join(f"{i}「{short(t)}」" for i, t in untriaged)
+        items = "、".join(f"{i}「{t}」" for i, t in untriaged)
         reasons.append(f"[session-ledger] 振り分けていない指示が {len(untriaged)} 件: {items}。"
                        f"python {CLI_ARG} set --session {sid} U-xxx --status ... で振り分ける")
+        if left:
+            reasons.append((held + "。" if held else "") + "(spool) は、次の指示か Stop で自動で入るので、入れ直さない。"
+                           "「取り込めない file」だけは、書いている途中かもしれないので、もう一度 list を見て、"
+                           "残っていれば中を見て、指示なら capture に標準入力（session_id と prompt を持つ JSON）で入れ直してから消す")
     if in_scope and COMPLETION_RE.search(msg):
         items = "、".join(f"{i}「{short(t)}」" for i, t in in_scope)
         reasons.append(f"[session-ledger] 完了と報告したが満たしていない指示が {len(in_scope)} 件: {items}。"
@@ -937,6 +1011,7 @@ def build_parser():
     p = add("orphans"); p.add_argument("--current", required=True)
     p.add_argument("--stale-hours", type=float, default=24)
     p = add("hook"); p.add_argument("event", choices=["capture", "register", "stop", "end", "orphans"])
+    p.add_argument("--session"); p.add_argument("--src")  # capture だけが使う
     return ap
 
 
@@ -955,8 +1030,10 @@ def main(argv=None):
     try:
         if a.cmd == "capture":
             return hook_capture(store)
+        if a.cmd == "hook" and a.event == "capture":
+            return hook_capture(store, a.session, a.src)
         if a.cmd == "hook":
-            return {"capture": hook_capture, "register": hook_register, "stop": hook_stop,
+            return {"register": hook_register, "stop": hook_stop,
                     "end": hook_end, "orphans": hook_orphans}[a.event](store)
         return {"register": cmd_register, "set": cmd_set, "file": cmd_file, "list": cmd_list,
                 "report": cmd_report, "close": cmd_close, "end": cmd_end, "orphans": cmd_orphans}[a.cmd](store, a)

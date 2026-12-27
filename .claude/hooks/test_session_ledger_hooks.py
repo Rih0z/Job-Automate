@@ -6,11 +6,13 @@ script はこのリポジトリの実物を使う。
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -69,7 +71,7 @@ class Base(unittest.TestCase):
         self.root = Path(self._td.name).resolve()
         (self.root / ".tmp").mkdir()
 
-    def hook(self, name, payload, path_override=None, utf8_env=True):
+    def hook(self, name, payload, path_override=None, utf8_env=True, timeout=60):
         env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.root), SESSION_LEDGER_LOCK_WAIT="1")
         for k in ("PYTHONUTF8", "PYTHONIOENCODING"):
             env.pop(k, None)
@@ -78,7 +80,7 @@ class Base(unittest.TestCase):
         if path_override is not None:
             env["PATH"] = path_override
         return subprocess.run([BASH, str(HERE / name)], input=json.dumps(payload, ensure_ascii=False),
-                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=timeout)
 
     def ledger_path(self, sid):
         return self.root / LD / f"{sid}.json"
@@ -224,6 +226,9 @@ class HookTests(Base):
             self.assertEqual(r.returncode, 0, (n, r.stderr))
             if n == "stop-session-ledger-gate.sh":
                 self.assertIn("session_ledger.py", json.loads(r.stdout)["systemMessage"])
+            if n == "user-prompt-capture.sh":
+                self.assertEqual(r.stdout, "")
+                self.assertFalse((self.root / LD / "s1.spool").exists())
 
     def test_H15_capture_hook_returns_well_within_timeout_while_lock_held(self):
         lk = self.root / LD / ".lock"
@@ -249,7 +254,7 @@ class HookTests(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertLess(took, 8.0)
         self.assertTrue(r.stdout.startswith("[session-ledger] 記録を保留（lock 待ち）:"), r.stdout)
-        self.assertEqual(len(list((self.root / LD / "s1.spool").glob("*.json"))), 1)
+        self.assertEqual(len(list((self.root / LD / "s1.spool").glob("*.raw"))), 1)
 
     def test_H11_stop_merges_untriaged_and_completion_reasons(self):
         self.write_ledger("s1", ["untriaged", "in-scope"])
@@ -392,6 +397,9 @@ class LedgerHooksPythonWithoutSite(LedgerHooksBase):
                 if name == "stop-session-ledger-gate.sh":
                     self.assertNotIn("decision", self.parsed(r))
                     self.assertIn("python が見つからない", self.parsed(r)["systemMessage"])
+                elif name == "user-prompt-capture.sh":  # 原文は spool に残り、保留を知らせる（CR-61）
+                    self.assertTrue(r.stdout.startswith("[session-ledger] 記録を保留（記録の script を動かせない）: "), r.stdout)
+                    self.assertEqual(len(list((self.root / LD / "s1.spool").glob("*.raw"))), 1)
                 else:
                     self.assertEqual(r.stdout, "")
 
@@ -445,6 +453,349 @@ class WindowsAppsPathWithBackslashes(LedgerHooksBase):
                 (self.root / "broken.txt").unlink(missing_ok=True)
                 self.assert_works(name)
                 self.assertFalse(self.broken_was_run())
+
+
+class SpoolFirstTests(Base):
+    """入口が原文を spool に書いてから台帳に入れる動き（CR-61 段 A の設計 A01〜A08・A14・A18・A20）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.ledgers = self.root / LD
+        self.bin = self.root / "fakebin"
+        self.bin.mkdir()
+
+    # ---------- 部品 ----------
+
+    def fake(self, name, body):
+        """PATH の先頭に置く偽の命令。"""
+        p = self.bin / name
+        p.write_text("#!/bin/sh\n" + body + "\n", encoding="utf-8", newline="\n")
+        p.chmod(0o755)
+
+    def fake_pythons(self, *bodies):
+        real = f'exec "{Path(sys.executable).as_posix()}" "$@"'
+        for name, body in zip(("python3", "python", "py"), bodies):
+            self.fake(name, real if body == "real" else body)
+
+    def prompt(self, raw, *, sid="s1", before="", script=None, cwd=None, project_dir=True):
+        """入口を起動する。raw は指示の文か、hook の入力のバイト列。before は入口の先頭で実行する bash の文（BASH_ENV）。"""
+        if isinstance(raw, str):
+            raw = json.dumps({"session_id": sid, "hook_event_name": "UserPromptSubmit", "prompt": raw},
+                             ensure_ascii=False).encode("utf-8")
+        env = dict(os.environ, SESSION_LEDGER_LOCK_WAIT="1")
+        for k in ("CLAUDE_PROJECT_DIR", "PYTHONUTF8", "PYTHONIOENCODING", "BASH_ENV"):
+            env.pop(k, None)
+        if project_dir:
+            env["CLAUDE_PROJECT_DIR"] = str(self.root)
+        start = self.root / "bash_env.sh"
+        start.write_text(f'PATH="$(cygpath -u "{self.bin.as_posix()}" 2>/dev/null || echo "{self.bin.as_posix()}"):$PATH"\n{before}\n',
+                         encoding="utf-8", newline="\n")
+        env["BASH_ENV"] = start.as_posix()
+        r = subprocess.run([BASH, script or str(HERE / "user-prompt-capture.sh")], input=raw,
+                           capture_output=True, env=env, timeout=120, cwd=cwd)
+        return subprocess.CompletedProcess(r.args, r.returncode, r.stdout.decode("utf-8").replace("\r\n", "\n"),
+                                           r.stderr.decode("utf-8", "replace"))
+
+    def raws(self, sid="s1"):
+        return sorted((self.ledgers / f"{sid}.spool").glob("*.raw"))
+
+    def texts(self, sid="s1"):
+        return [e["text"] for e in self.ledger(sid)["requests"]]
+
+    def lose(self, raw):
+        """python が起動した所で hook が終わらされた形にし、その時点の spool の写しを返す。"""
+        snap = self.root / "snap"
+        shutil.rmtree(snap, ignore_errors=True)
+        self.fake_pythons(*[f'cp -r "{self.ledgers.as_posix()}" "{snap.as_posix()}"\nkill -9 $PPID\nexit 1'] * 3)
+        self.prompt(raw)
+        self.fake_pythons("real", "real", "real")
+        return {p.name: p.read_bytes() for p in sorted(snap.glob("s1.spool/*.raw"))}
+
+    def assert_held(self, r, why, sid="s1"):
+        """0 で終わり、「記録を保留（理由）」と、残った原文のパスが出ている。"""
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(self.raws(sid)), 1)
+        line = r.stdout.strip().replace("\\", "/")
+        self.assertTrue(line.startswith(f"[session-ledger] 記録を保留（{why}）: "), line)
+        self.assertTrue(line.endswith(f".tmp/session-ledger/{sid}.spool/{self.raws(sid)[0].name}"), line)
+
+    def copy_tree(self, script_body=None):
+        """入口と script を別のルートへ写す。script_body があれば、script の代わりにその中身を置く。"""
+        top = self.root / "other place"  # 空白のあるパスでも動く
+        hooks = top / ".claude" / "hooks"
+        scripts = top / ".claude" / "skills" / "agent-harness-bootstrap" / "scripts"
+        hooks.mkdir(parents=True)
+        scripts.mkdir(parents=True)
+        shutil.copy(HERE / "user-prompt-capture.sh", hooks)
+        real = HERE.parent / "skills" / "agent-harness-bootstrap" / "scripts" / "session_ledger.py"
+        if script_body is None:
+            shutil.copy(real, scripts)
+        else:
+            (scripts / "session_ledger.py").write_text(script_body, encoding="utf-8")
+        return top
+
+    # ---------- 原文が先に残る ----------
+
+    WHOLE = ('{"session_id":"s1","hook_event_name":"UserPromptSubmit",'
+             '"prompt":"日本語 \U0001f363 C:\\\\a \\"引用\\" \\ud800 終わり",'
+             '"transcript_path":"C:/record/abc.jsonl","cwd":"C:/work/place"}\n\n').encode("utf-8")
+
+    def test_A01_raw_input_is_saved_before_python(self):
+        seen = self.lose(self.WHOLE)
+        self.assertEqual(list(seen.values()), [self.WHOLE])
+        self.assertEqual([p.read_bytes() for p in self.raws()], [self.WHOLE])
+        self.assertFalse(self.ledger_path("s1").exists())
+
+    def test_A02_next_prompt_takes_in_the_lost_one(self):
+        self.lose(self.WHOLE)
+        for f in self.raws():
+            os.utime(f, (1_700_000_000, 1_700_000_000))
+        r = self.prompt("次の指示")
+        first = '日本語 \U0001f363 C:\\a "引用" ? 終わり'
+        self.assertEqual(self.texts(), [first, "次の指示"])
+        self.assertEqual(self.ledger("s1")["requests"][0]["ts"], "2023-11-14T22:13:20Z")
+        for private in ("abc.jsonl", "C:/work/place"):  # 台帳へ写すのは指示の文だけ
+            self.assertNotIn(private, self.ledger_path("s1").read_text(encoding="utf-8"))
+        lines = r.stdout.splitlines()
+        self.assertEqual(lines[0], "[session-ledger] U-002 を記録: .tmp/session-ledger/s1.json（session s1）")
+        self.assertIn(f"まだ終えていない前の指示が 1 件: U-001（untriaged）「{first}」", lines[1])
+        self.assertEqual(self.raws(), [])
+
+    def test_A02b_lost_ones_enter_in_the_order_they_arrived(self):
+        d = self.ledgers / "s1.spool"
+        d.mkdir(parents=True)
+        for name, text, at in (("9-1-1.raw", "先に届いた", 1_700_000_000), ("1-1-1.raw", "後に届いた", 1_700_000_100)):
+            (d / name).write_text(json.dumps({"session_id": "s1", "prompt": text}), encoding="utf-8")
+            os.utime(d / name, (at, at))
+        self.prompt("今の指示")
+        self.assertEqual(self.texts(), ["先に届いた", "後に届いた", "今の指示"])
+
+    def test_A03_stop_takes_in_the_lost_one(self):
+        self.lose("時間切れの指示")
+        j = self.parsed(self.stop("s1")) or {}
+        self.assertEqual(j.get("decision"), "block")
+        self.assertIn("振り分けていない指示が 1 件: U-001「時間切れの指示」", j["reason"])
+        self.assertEqual(self.texts(), ["時間切れの指示"])
+        self.assertEqual(self.raws(), [])
+
+    def test_A03b_stop_passes_when_everything_is_settled_and_nothing_is_left(self):
+        self.write_ledger("s1", ["satisfied"])
+        r = self.stop("s1")
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, ""))
+
+    def test_A04_nothing_runs_before_saving(self):
+        log = self.root / "calls.txt"
+        self.fake_pythons("real", "real", "real")
+        # PATH を偽の python の場所だけにし、ほかの命令は、名前によらず「見つからない時の関数」で書いてから本物に渡す。
+        # 子プロセスになる $( ) と、場所を求める cd・pwd も書く。before は、原文がまだ無い時に動いた物
+        spy = f"""
+real_path=$PATH
+PATH="${{PATH%%:*}}"
+note() {{
+  local when=before f
+  for f in "{(self.ledgers / "s1.spool").as_posix()}"/*.raw; do [[ -e $f ]] && when=after; done
+  builtin echo "$when $1" >> "{log.as_posix()}"
+}}
+command_not_found_handle() {{ note "$1"; PATH=$real_path; "$@"; }}
+cd() {{ note cd; builtin cd "$@"; }}
+pwd() {{ note pwd; builtin pwd "$@"; }}
+set -o functrace
+trap '[[ $BASH_SUBSHELL -gt 0 && " ${{FUNCNAME[*]-}} " != *" command_not_found_handle "* && $BASH_COMMAND != command_not_found_handle* ]] && note subshell' DEBUG
+"""
+
+        def before():
+            lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+            log.unlink(missing_ok=True)
+            return [x.split()[1] for x in lines if x.startswith("before ")]
+        self.prompt("最初の指示", before=spy)
+        self.assertEqual(before(), ["mkdir"])
+        (self.ledgers / "s1.spool").mkdir(exist_ok=True)
+        self.prompt("2 つ目の指示", before=spy)
+        self.assertEqual(before(), [])
+        self.assertEqual(self.texts(), ["最初の指示", "2 つ目の指示"])
+
+    # ---------- 台帳に入れられない時 ----------
+
+    def noted_pythons(self, *bodies):
+        """fake_pythons に、呼ばれた名前と引数を書く行を足す。書かれた物を読む関数を返す。"""
+        log = self.root / "pythons.txt"
+        note = f'echo "${{0##*/}} $*" >> "{log.as_posix()}"\n'
+        real = f'exec "{Path(sys.executable).as_posix()}" "$@"'
+        self.fake_pythons(*[note + (real if b == "real" else b) for b in bodies])
+        return lambda: log.read_text(encoding="utf-8").splitlines()
+
+    def assert_started(self, calls, names):
+        """候補ごとに 1 回だけ、`hook capture` で起動した（動くかを確かめるだけの起動は無い）。"""
+        self.assertEqual([c.split()[0] for c in calls], names)
+        for c in calls:
+            self.assertIn(" hook capture ", c)
+
+    def test_A05_hold_is_reported_when_no_python_works(self):
+        calls = self.noted_pythons("exit 1", "exit 1", "exit 1")
+        raw = json.dumps({"session_id": "s1", "prompt": "長" * 34000}, ensure_ascii=False).encode("utf-8")  # 100 KB を超える
+        r = self.prompt(raw)
+        self.assert_held(r, "記録の script を動かせない")
+        self.assertEqual(self.raws()[0].read_bytes(), raw)
+        self.assertFalse(self.ledger_path("s1").exists())
+        self.assert_started(calls(), ["python3", "python", "py"])
+
+    def test_A05b_next_candidate_is_used_when_the_first_fails(self):
+        calls = self.noted_pythons("exit 1", "real", "real")
+        r = self.prompt("指示")
+        self.assertEqual(r.stdout.strip(), "[session-ledger] U-001 を記録: .tmp/session-ledger/s1.json（session s1）")
+        self.assertEqual(self.texts(), ["指示"])
+        self.assert_started(calls(), ["python3", "python"])
+
+    def test_A05c_python_starts_only_once_when_the_first_works(self):
+        calls = self.noted_pythons("real", "real", "real")
+        self.prompt("指示")
+        self.assertEqual(self.texts(), ["指示"])
+        self.assert_started(calls(), ["python3"])
+
+    def noted_mkdir(self):
+        log = self.root / "mkdirs.txt"
+        self.fake("mkdir", f'echo x >> "{log.as_posix()}"\nexec /usr/bin/mkdir "$@"')
+        return lambda: len(log.read_text(encoding="utf-8").splitlines()) if log.exists() else 0
+
+    def assert_not_saved(self, r):
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout.replace("\\", "/"),
+                         r"^\[session-ledger\] 記録できなかった: .*/\.tmp/session-ledger/s1\.spool/[^/]+\.raw に書けない\n$")
+
+    def test_A06_unwritable_place_is_reported(self):
+        self.ledgers.write_text("通常の file", encoding="utf-8")
+        mkdirs = self.noted_mkdir()
+        self.assert_not_saved(self.prompt("書けない指示"))
+        self.assertEqual(mkdirs(), 1)  # 書き直しは 1 回だけ
+        self.assertEqual(self.ledgers.read_text(encoding="utf-8"), "通常の file")
+
+    def test_A06b_half_written_file_is_reported_and_listed(self):
+        half = '{"session_id":"s1","pro'
+        mkdirs = self.noted_mkdir()
+        r = self.prompt("途中で切れる指示", before=f"printf() {{ builtin printf '%s' '{half}'; return 1; }}")
+        self.assert_not_saved(r)
+        self.assertEqual(mkdirs(), 1)
+        self.assertEqual([p.read_text(encoding="utf-8") for p in self.raws()], [half])
+        script = HERE.parent / "skills" / "agent-harness-bootstrap" / "scripts" / "session_ledger.py"
+        got = subprocess.run([sys.executable, str(script), "list", "--session", "s1", "--root", str(self.root)],
+                             capture_output=True, text=True, encoding="utf-8",
+                             env=dict(os.environ, PYTHONUTF8="1"))
+        self.assertEqual(got.stdout.strip().split("\t"),
+                         ["(spool)", "untriaged", "-",
+                          f"取り込めない file .tmp/session-ledger/s1.spool/{self.raws()[0].name}"])
+
+    # ---------- 名前と session ----------
+
+    def test_A07_existing_file_is_not_overwritten(self):
+        spool = (self.ledgers / "s1.spool").as_posix()
+        r = self.prompt("後の指示", before=f'unset SRANDOM; SRANDOM=7\n/usr/bin/mkdir -p "{spool}"\n'
+                                       f'echo first > "{spool}/$$-7-7.raw"')
+        self.assert_not_saved(r)
+        self.assertEqual([p.read_bytes() for p in self.raws()], [b"first\n"])
+
+    def test_A07b_name_uses_two_random_numbers(self):
+        self.fake_pythons("exit 1", "exit 1", "exit 1")
+        self.prompt("指示", before='unset SRANDOM; N=(0 1 2 3 4 5); i=2; declare -n SRANDOM="N[i++]"')
+        self.assertEqual(len(self.raws()), 1)
+        self.assertRegex(self.raws()[0].name, r"^[0-9]+-2-3\.raw$")
+
+    def test_A07c_two_prompts_get_different_names(self):
+        for label, before in (("SRANDOM がある", ""), ("SRANDOM が無い版", "unset SRANDOM")):
+            with self.subTest(label):
+                shutil.rmtree(self.ledgers, ignore_errors=True)
+                for text in ("同じ文", "同じ文"):
+                    self.prompt(text, before=before)
+                self.assertEqual(self.texts(), ["同じ文", "同じ文"])
+                names = [e.get("src") for e in self.ledger("s1")["requests"]]
+                for n in names:
+                    self.assertRegex(str(n), r"^[0-9]+-[0-9]+-[0-9]+\.raw$")
+                self.assertEqual(len({n.split("-", 1)[1] for n in names}), 2)  # pid を除いた乱数の部分も違う
+
+    def test_A08_session_id_comes_from_the_key(self):
+        text = '文の中の "session_id":"evil" は使わない'
+        self.prompt(json.dumps({"prompt": text, "session_id": "s1"}, ensure_ascii=False).encode("utf-8"))
+        self.assertEqual(self.texts(), [text])
+        self.assertEqual([p.name for p in self.ledgers.iterdir() if "evil" in p.name], [])
+
+    def test_A08b_input_without_session_id_goes_to_unknown(self):
+        self.prompt(json.dumps({"prompt": "id の無い指示"}, ensure_ascii=False).encode("utf-8"))
+        self.assertTrue(self.ledger_path("unknown").exists())
+        self.assertEqual(self.texts("unknown"), ["id の無い指示"])
+
+    def test_A08f_ids_that_are_not_plain_names_go_to_unknown(self):
+        def outside():
+            return {p for p in self.root.rglob("*") if self.ledgers not in p.parents} - {self.ledgers, self.root / "bash_env.sh"}
+        was = outside()
+        for i, sid in enumerate(("../x", "a/b", "..\\x", "a b", "", 5, None, ["s1"]), 1):
+            with self.subTest(repr(sid)):
+                self.prompt(json.dumps({"session_id": sid, "prompt": f"指示 {i}"}, ensure_ascii=False).encode("utf-8"))
+                self.assertTrue(self.ledger_path("unknown").exists())
+                self.assertEqual(self.texts("unknown"), [f"指示 {k}" for k in range(1, i + 1)])
+                self.assertEqual(outside(), was)  # .tmp/session-ledger/ の外に書かない
+                self.assertEqual({p.name for p in self.ledgers.iterdir()} - {".lock"}, {"unknown.json", "unknown.spool"})
+
+    def test_A08c_refused_ids_are_held(self):
+        for sid in ("a..b", "x" * 129):
+            with self.subTest(sid[:5]):
+                self.assert_held(self.prompt("断られる id の指示", sid=sid), "記録の script を動かせない", sid)
+                self.assertFalse(self.ledger_path(sid).exists())
+
+    def test_A08d_id_of_128_characters_is_recorded(self):
+        sid = "x" * 128
+        self.prompt("長い id の指示", sid=sid)
+        self.assertEqual(self.texts(sid), ["長い id の指示"])
+
+    def test_A08e_empty_input_does_nothing(self):
+        r = self.prompt(b"")
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        self.assertFalse(self.ledgers.exists())
+
+    # ---------- 同時 ----------
+
+    def test_A14_concurrent_hooks_lose_nothing(self):
+        outside = {p for p in self.root.rglob("*") if self.ledgers not in p.parents} | {self.ledgers, self.root / "bash_env.sh"}
+        texts = [f"同時の指示 {i}" for i in range(10)]
+        with ThreadPoolExecutor(15) as ex:
+            prompts = [ex.submit(self.hook, "user-prompt-capture.sh", {"session_id": "s1", "prompt": t}, timeout=180) for t in texts]
+            stops = [ex.submit(self.stop, "s1", timeout=180) for _ in range(5)]
+        for s in stops:
+            self.assertEqual(s.result().returncode, 0, s.result().stderr)
+        # 残りの取り込みは、番号が要る set（全部が保留だと 2 で終わる）でなく、次の指示で起こす
+        self.prompt("最後の指示")
+        self.assertEqual(sorted(self.texts()), sorted(texts + ["最後の指示"]))
+        self.assertEqual([p for p in self.ledgers.glob("s1.spool/*")], [])
+        by_id = {e["id"]: e["text"] for e in self.ledger("s1")["requests"]}
+        self.assertEqual(len(by_id), 11)
+        for text, f in zip(texts, prompts):
+            self.assertEqual(f.result().returncode, 0, f.result().stderr)
+            out = f.result().stdout
+            m = re.match(r"\[session-ledger\] (U-\d+) を記録: ", out)
+            if m:
+                self.assertEqual(by_id[m.group(1)], text)
+            else:
+                self.assertTrue(out.startswith("[session-ledger] 記録を保留（"), out)
+        names = [e.get("src") for e in self.ledger("s1")["requests"]]
+        self.assertEqual(len(set(names) - {None}), 11)
+        self.assertEqual({p for p in self.root.rglob("*") if self.ledgers not in p.parents} - outside, set())
+
+    # ---------- 入れ替えと場所 ----------
+
+    def test_A18_new_hook_with_old_script_keeps_the_raw_file(self):
+        top = self.copy_tree("import sys\nsys.exit(2 if '--session' in sys.argv else 0)\n")
+        r = self.prompt("入れ替えの間の指示", script=(top / ".claude/hooks/user-prompt-capture.sh").as_posix())
+        self.assert_held(r, "記録の script を動かせない")
+        self.assertEqual(json.loads(self.raws()[0].read_bytes())["prompt"], "入れ替えの間の指示")
+        self.assertEqual(list((self.ledgers / "s1.spool").glob("*.json")), [])  # 古い script が拾う名前
+
+    def test_A20_root_defaults_to_two_levels_up(self):
+        top = self.copy_tree()
+        hook = top / ".claude" / "hooks" / "user-prompt-capture.sh"
+        for i, (script, cwd) in enumerate(((str(hook), None), (hook.as_posix(), None), (hook.name, hook.parent)), 1):
+            with self.subTest(script):
+                self.prompt(f"指示 {i}", script=script, cwd=cwd, project_dir=False)
+                d = json.loads((top / LD / "s1.json").read_text(encoding="utf-8"))
+                self.assertEqual([e["text"] for e in d["requests"]], [f"指示 {k}" for k in range(1, i + 1)])
+        self.assertFalse(self.ledgers.exists())
 
 
 if __name__ == "__main__":
