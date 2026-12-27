@@ -26,7 +26,7 @@ if [[ -n "${LOCAL_PROPAGATION_PYTHON:-}" ]]; then
 else
   for cand in python3 python py; do
     p="$(command -v "$cand" 2>/dev/null)" || continue
-    case "$p" in */WindowsApps/*) continue ;; esac
+    case "$p" in *[\\/]WindowsApps[\\/]*) continue ;; esac
     if "$cand" -S -c "print(1)" >/dev/null 2>&1; then PYTHON="$cand"; break; fi
   done
 fi

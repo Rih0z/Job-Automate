@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""会話の始まりと終わりの hook などが、python を -S 付きで起動することの試験（CR-245）。
+"""会話の始まりと終わりの hook などが、python を -S 付きで起動することと、WindowsApps の候補を起動しないことの試験（CR-245）。
 
 実行: python -X utf8 -B .claude/hooks/test_hooks_start_light_python.py
 
@@ -27,11 +27,18 @@ LAUNCHES = {
     "session-start-catalog-gate.sh": "catalog_gate.py",
     "session-start-local-propagation.sh": "local_propagation.py",
     "stop-local-propagation-gate.sh": "local_propagation.py",
+    "post-tool-local-propagation.sh": "local_propagation.py",
     "pre-handoff-discovery-gate.sh": "-c",
 }
+LOCAL_PROPAGATION = tuple(hook for hook, target in LAUNCHES.items() if target == "local_propagation.py")
 # python の候補を、起動してみてから選ぶ hook
-PROBING = ("session-start-ledger-orphans.sh", "session-start-local-propagation.sh", "stop-local-propagation-gate.sh",
-           "pre-handoff-discovery-gate.sh")
+PROBING = LOCAL_PROPAGATION + ("session-start-ledger-orphans.sh", "pre-handoff-discovery-gate.sh")
+# command -v が返す WindowsApps のパスの形。mixed は、PATH に \ 区切りの項目がある時に Git Bash が実際に返した形
+STORE_PATHS = {
+    "backslash": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\%s",
+    "mixed": r"\Users\x\AppData\Local\Microsoft\WindowsApps/%s",
+    "slash": "/c/Users/x/AppData/Local/Microsoft/WindowsApps/%s",
+}
 
 
 @unittest.skipUnless(BASH and shutil.which("git"), "bash か git が無い")
@@ -62,17 +69,26 @@ class LightPython(unittest.TestCase):
         (self.bin / name).write_text("#!/bin/sh\n" + body, encoding="utf-8", newline="\n")
         (self.bin / name).chmod(0o755)
 
+    def in_store(self, form, *names):
+        """この名前の command -v が、WindowsApps のパスを返すようにする（bash の script は、始まる前に BASH_ENV の file を読む）。"""
+        cases = "".join("    '-v %s') printf '%%s\\n' '%s' ;;\n" % (n, STORE_PATHS[form] % n) for n in names)
+        fake = self.top / "fake-command.sh"
+        fake.write_text('command() {\n  case "$1 $2" in\n%s    *) builtin command "$@" ;;\n  esac\n}\n' % cases,
+                        encoding="utf-8", newline="\n")
+        self.env["BASH_ENV"] = fake.as_posix()
+
     def launches(self, hook):
-        """新しい repo で hook を 1 回動かし、起動の記録の行を返す。"""
+        """新しい repo で hook を 1 回動かし、起動の記録の行を返す。hook の出力は self.out に残す。"""
         for f in (self.log, self.site):
             f.unlink(missing_ok=True)
         root = Path(tempfile.mkdtemp(dir=self.top))
         subprocess.run(["git", "init", "-q", str(root)], check=True, env=self.env)
         event = {"session_id": "s1", "cwd": str(root), "stop_hook_active": False, "source": "startup", "tool_name": "Write",
-                 "tool_input": {"file_path": str(root / ".tmp/handoffs/a.md"), "content": "x"}}
+                 "tool_input": {"file_path": str(root / ".tmp/handoffs/a.md"), "content": "x", "command": "git commit -m x"}}
         p = subprocess.run([BASH, str(HOOKS / hook)], input=json.dumps(event).encode(), capture_output=True,
                            env=dict(self.env, CLAUDE_PROJECT_DIR=str(root)), timeout=120)
         self.assertEqual(p.returncode, 0, p.stderr)
+        self.out = p.stdout.decode("utf-8")
         return self.log.read_text(encoding="utf-8").splitlines() if self.log.exists() else []
 
     def test_every_start_is_without_site(self):
@@ -93,6 +109,27 @@ class LightPython(unittest.TestCase):
                 got = self.launches(hook)
                 self.assertEqual(got[0].split()[0], "python3")
                 self.assertEqual(got[-1:], ["python -S %s rc=0" % LAUNCHES[hook]])
+
+    def test_windowsapps_candidate_is_not_started(self):
+        self.put("python3", broken=True)
+        self.put("python")
+        for form in STORE_PATHS:
+            self.in_store(form, "python3")
+            for hook in LOCAL_PROPAGATION:
+                with self.subTest(hook, form=form):
+                    self.assertEqual(self.launches(hook), ["python -S probe rc=0", "python -S local_propagation.py rc=0"])
+
+    def test_only_windowsapps_candidates_means_no_python(self):
+        for name in ("python3", "python", "py"):
+            self.put(name)
+        self.in_store("mixed", "python3", "python", "py")
+        for hook in LOCAL_PROPAGATION:
+            with self.subTest(hook):
+                self.assertEqual(self.launches(hook), [])
+                if hook.startswith("session-start"):
+                    self.assertEqual(self.out, "")
+                else:
+                    self.assertIn("python が見つからない", json.loads(self.out)["systemMessage"])
 
 
 if __name__ == "__main__":
