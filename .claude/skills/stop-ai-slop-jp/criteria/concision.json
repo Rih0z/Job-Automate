@@ -1,6 +1,6 @@
 {
   "schema": "concision/v1",
-  "note": "冗長の機械の検査（scripts/check_concision.py）の型。出力は採点の候補で、合否を決めない。根拠の id は、DOC-xx が architecture-diagram-docs の criteria/doc-practices.json の観点、japanese-writing.xx がこの skill の criteria/japanese-writing.json の項目。正規表現は、文字の種類の繰り返しに上限を付け（{m,n}）、入れ子の繰り返しを使わない（上限の無い繰り返しの後に要る字が続く形は、その字の無い長い連続で時間が二乗で増える）。例文は一般の作業の文だけで書く。",
+  "note": "冗長の機械の検査（scripts/check_concision.py）の型。出力は採点の候補で、合否を決めない。根拠の id は、DOC-xx が architecture-diagram-docs の criteria/doc-practices.json の観点、先頭が japanese-writing の id がこの skill の criteria/japanese-writing.json の項目。正規表現は、文字の種類の繰り返しに上限を付け（{m,n}）、入れ子の繰り返しを使わない（上限の無い繰り返しの後に要る字が続く形は、その字の無い長い連続で時間が二乗で増える）。例文は一般の作業の文だけで書く。",
   "patterns": [
     {
       "id": "CN-01",
