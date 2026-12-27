@@ -3,7 +3,7 @@ name: skill-authoring-guide
 description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing, structuring, and testing SKILL.md files and Claude Code slash commands: folder structure, YAML frontmatter rules, progressive disclosure, instruction-quality patterns, and a pre-publish checklist. Use when the user asks to 'Skillを作りたい', 'SKILL.mdの書き方を教えて', 'スキル作成のベストプラクティスを確認して', 'descriptionの書き方', 'frontmatterに何を書く？', 'スキルを新規設計したい'. Not for: auditing a just-edited skill against official practices (use harness-compliance-audit), scoring a skill or command after an update (use /review-skill), or whole skill-system audits (use skills-audit); this guide is a reference to consult while writing, not an executor."
 metadata:
   provenance: official-derived
-  version: "1.4"
+  version: "1.4.1"
 ---
 
 # Claude Skills 作成マニュアル
@@ -109,7 +109,7 @@ Skills は3段階の情報開示構造を持つ:
 | **第2層: SKILL.md 本文** | 完全な命令・ガイダンス | スキルが関連すると判断された時 |
 | **第3層: リンクファイル** | references/ 等の追加ドキュメント | 必要に応じて参照 |
 
-**設計原則**: トークン消費を最小化しつつ、専門的な知識を維持する。
+**設計原則**: トークン消費を最小化しつつ、専門的な知識を維持する。SKILL.md は 500 行未満にする（TD-17）。
 
 ---
 
@@ -279,7 +279,8 @@ Claude Code では custom commands は skills に統合されている。`.claud
 
 ## 更新履歴
 
-- 1.4（2026-12-25、現行）: 個人用に写す時は、ディレクトリごと写して `name` も変えることを書いた（CR-215）。
+- 1.4.1（2026-12-27、現行）: SKILL.md の行数の目安を 2 節に書いた（CR-225）。
+- 1.4（2026-12-25）: 個人用に写す時は、ディレクトリごと写して `name` も変えることを書いた（CR-215）。
 - 1.3（2026-12-25）: 公開条件の `name` の決まり（使えない語を含む）を書き、「公開前チェックリスト」の呼び名をそろえた。動的コンテキストの記法を、実行される形で書いていたのを言葉に直した。
 - 1.2（2026-12-24）: 公式原則の鮮度を共通の命令（`anthropic_catalog.py --freshness`）で見る形にし、「前提と代替」の表にその行を足した。
 - 1.1（2026-12-22）: `/review-skill` の評価基準だという記述を、実際の採点基準（skill-quality.json）に合わせて直した。良い例から強調語（CRITICAL）を外し、参照先の節名のずれを直した。

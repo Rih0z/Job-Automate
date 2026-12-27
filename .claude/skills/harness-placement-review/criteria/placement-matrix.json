@@ -41,7 +41,7 @@
       "use_when": "再利用する内容・参照資料・繰り返す作業。同じ手順を 3 回目に貼る時。同じ開始の文を何度も打つ時",
       "not_for": "常に知っているべき決まり（CLAUDE.md）、判断の要らない毎回の動作（hook）、外部への接続そのもの（MCP）、大量の読み込みを主の文脈から外したい作業（subagent）",
       "trigger": "同じ手順・playbook を 3 回目に会話へ貼った時。同じ開始の prompt を打ち続ける時。CLAUDE.md の参照資料・手順を外に出す時",
-      "bloat_signal": "本文が 500 行を超える。model が呼べる skill の description が一覧の予算を超えて切られる。副作用のある skill を model が自動で呼べる。中身が常に要る決まりだけ",
+      "bloat_signal": "SKILL.md が 500 行以上（TD-17）。model が呼べる skill の description が一覧の予算を超えて切られる。副作用のある skill を model が自動で呼べる。中身が常に要る決まりだけ",
       "basis": "official",
       "principles": ["placement.one-problem-per-extension", "placement.claude-md-vs-skill", "placement.build-setup-over-time", "skills.listing-budget", "skills.side-effect-workflows-manual", "skills.body-length-guideline", "skills.progressive-disclosure"]
     },

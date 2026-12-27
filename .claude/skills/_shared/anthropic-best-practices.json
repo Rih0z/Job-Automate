@@ -499,14 +499,19 @@
       "section": "Add supporting files",
       "statement": "SKILL.md は 500 行未満に保ち、詳細なリファレンスは別ファイルに移す（skills docs / skill-authoring とも明記）。命名は kebab-case で、name に claude / anthropic を含めない。",
       "quote": "Keep `SKILL.md` under 500 lines.",
-      "check": "SKILL.md が 500 行以下、kebab-case、name に claude / anthropic 不含（skills-audit 1）",
+      "check": "SKILL.md が 500 行未満、kebab-case、name に claude / anthropic 不含（skills-audit 1）",
       "verified": true,
       "used_by": [
         "skills-audit",
         "review-skill",
         "skill-authoring-guide",
         "harness-compliance-audit"
-      ]
+      ],
+      "note": "語数の推奨は別にある: 公式の PDF「The Complete Guide to Building Skills for Claude」27 ページ \"Keep SKILL.md under 5,000 words\"（2026-12-26 取得）。用途ごとの扱いは tool-and-description-rules.json の TD-17。",
+      "threshold": {
+        "below": 500,
+        "unit": "lines"
+      }
     },
     {
       "id": "review.adversarial-subagent",

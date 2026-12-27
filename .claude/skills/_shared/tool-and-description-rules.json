@@ -1,9 +1,9 @@
 {
   "schema": "tool-and-description-rules/v1",
-  "updated": "2026-11-28",
+  "updated": "2026-12-27",
   "purpose": "tool・skill・subagent・MCP の『数』と『description の書き方』の基準を 1 か所にまとめた統一ルール。数値・判定方法・既存の記述との対応をここに置き、公式の根拠（逐語の引用・節の URL）は anthropic-principles/ の原則 ID で参照する（根拠を 2 か所に持たない）。",
   "how_to_use": [
-    "skill・subagent・tool を作る、直す、監査する時は rules[] を上から当てはめる。数値は threshold を使い、ほかのファイルに数値を書く時は本ファイルの rule ID を併記する。",
+    "skill・subagent・tool を作る、直す、監査する時は rules[] を上から当てはめる。数値は threshold を使い（threshold_from がある規則は、その ID の原則の threshold を使う。overrides は、その場所だけに当てる別の値）、ほかのファイルに数値を書く時は本ファイルの rule ID を併記する。",
     "normativity が official-limit は仕様上の上限で、超えると切れる・読まれない。official-recommendation は公式の推奨。official-derived は公式の推奨を別の対象（tool の推奨を skill に、など）へ当てはめたもので、公式に直接の記述は無い。operator は公式に数値・記述の無い運用者の目安。公式と食い違う時は公式を優先する。",
     "根拠を確かめる時は principles[] の ID で .claude/skills/_shared/anthropic-principles/<ID>.json を読む（quote と section_url がある）。",
     "公式の記述が変わった疑いがある時は sources[] を取り直し、principle を直してから本ファイルの threshold をそろえる。"
@@ -343,6 +343,41 @@
         "skills.file-location-and-precedence"
       ],
       "check": "一覧全体の検査（R10）で、hash の違う写し（copy・skill_copy）が無いか、由来と差分の理由がレビューで説明されている"
+    },
+    {
+      "id": "TD-17",
+      "target": "skill",
+      "aspect": "SKILL.md の本文の長さ",
+      "rule": "SKILL.md は、threshold_from の原則の行数より短くする。数えるのは改行の数（wc -l）で、frontmatter を含む。その行数以上なら、詳細を参照用の file に分ける。",
+      "threshold": null,
+      "threshold_from": "skills.body-length-guideline",
+      "normativity": "official-recommendation",
+      "applies_to": [
+        "claude-code",
+        "claude-ai",
+        "api",
+        "portable"
+      ],
+      "basis": "値は原則の JSON だけに置き、script はそこから読む。表と案内に写した数字は、この ID を添え、_shared/scripts/test_length_rule.py で正本と結ぶ。例外は 2 つ: review-skill の S3（overrides。採点の表を変えると、採点の記録が全部失効する）と、agent-harness-bootstrap の maintainer-checklist.md（値が同じで、審査に使わない。次に直す時にこの ID を添える）。",
+      "on_over": {
+        "harness-compliance-audit S07": "WARN",
+        "skills-audit": "SPLIT",
+        "harness-placement-review": "肥大の兆候"
+      },
+      "overrides": [
+        {
+          "where": "review-skill S3",
+          "max": 5000,
+          "unit": "words",
+          "source": "The Complete Guide to Building Skills for Claude（PDF）27 ページ",
+          "reason": "公式が語数で示した別の推奨。語は空白で区切った数（wc -w）。日本語は語を空白で区切らないので、この値では長さを測れず、日本語の長さは行数で見る。公式は未満、S3 は以内で 1 語だけ違うが、当たる skill は無い。"
+        }
+      ],
+      "principles": [
+        "skills.body-length-guideline",
+        "skills.progressive-disclosure"
+      ],
+      "check": "SKILL.md の行数が、threshold_from の原則の値より小さい"
     }
   ],
   "reconciliation": [

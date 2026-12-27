@@ -126,7 +126,7 @@
     {
       "id": "S07",
       "target": "SKILL.md",
-      "check": "500 行未満を推奨（500 行以上は WARN）",
+      "check": "500 行未満を推奨（TD-17。500 行以上は WARN。基準を読めない時も WARN）",
       "principles": [
         "skills.body-length-guideline",
         "skills.progressive-disclosure"

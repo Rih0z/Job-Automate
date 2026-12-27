@@ -1,0 +1,661 @@
+{
+ "schema": "compliance-review/cr225-v1",
+ "date": "2026-12-27",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-225",
+ "purpose": "SKILL.md の長さの基準をそろえた時の、自動化しない確かめと棚卸し",
+ "principles": [
+  {
+   "id": "skills.body-length-guideline",
+   "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files"
+  },
+  {
+   "id": "skills.progressive-disclosure",
+   "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files"
+  }
+ ],
+ "pdf": {
+  "title": "The Complete Guide to Building Skills for Claude",
+  "page": 27,
+  "quote": "Keep SKILL.md under 5,000 words",
+  "fetched": "2026-12-26"
+ },
+ "base_commit": "62af7c3ff783e0e700b4df777b77e7fbab6e456b",
+ "compared_commit": "ebb1bd0",
+ "environment": "Windows 11、Git Bash、Python 3.11",
+ "files": {
+  ".claude/skills/harness-compliance-audit/scripts/harness_check.sh": "9e60c0689ae46048083e84fb57b6462c96817c6c510a749bf65e5717c7c24d21",
+  ".claude/skills/harness-compliance-audit/scripts/test_date_and_length.sh": "68570f86b0495c90aff29618d70ff3b80f0cc98d82e1c1d9028df6a7dcd284a3",
+  ".claude/skills/_shared/scripts/test_length_rule.py": "ff562ddbd5705478967ef48ece3f204e6f8515854db7a9bdf0c7f557b7b0b04c",
+  ".claude/skills/_shared/anthropic-principles/skills.body-length-guideline.json": "d34a8fd5a69c20bb792d52ceecc0bdacd16a2351602fe2d3ccd6144f3b10a9e6",
+  ".claude/skills/_shared/tool-and-description-rules.json": "16ec24a60944f699953d5ea2c7cc5ae609e23f5bd2fa0d3b1aa9022b82959507"
+ },
+ "logs_note": "logs は、作業した端末の作業用フォルダ（git で追跡しない）の、リポジトリの直下からのパス",
+ "files_note": "sha256 は改行を LF にそろえて取った",
+ "tests": [
+  {
+   "command": "bash .claude/skills/harness-compliance-audit/scripts/test_date_and_length.sh",
+   "before": [
+    "SUMMARY PASS=27 FAIL=10",
+    "rc=1"
+   ],
+   "after": [
+    "SUMMARY PASS=50 FAIL=0",
+    "rc=0"
+   ],
+   "logs": [
+    ".tmp/work/CR-225/red/red.txt",
+    ".tmp/work/CR-225/red/green.txt"
+   ]
+  },
+  {
+   "command": "python .claude/skills/_shared/scripts/test_length_rule.py",
+   "before": [
+    "Ran 3 tests in 0.010s",
+    "FAILED (failures=3)",
+    "rc=1"
+   ],
+   "after": [
+    "Ran 3 tests in 0.026s",
+    "OK",
+    "rc=0"
+   ],
+   "logs": [
+    ".tmp/work/CR-225/red/red2.txt",
+    ".tmp/work/CR-225/red/green-python.txt",
+    ".tmp/work/CR-225/red/mutation-t6-t8.txt"
+   ],
+   "mutations": [
+    "なし: rc=0 ",
+    "criteria.md の 500 行以上を 400 に: rc=1 FAIL: test_t6_copied_line_counts_match_the_principle (__main__.LengthRule.test_t6_copied_line_counts_match_the_principle) [skills-audit/references/criteria.md]",
+    "placement-matrix を元の「500 行を超える」の向きに: rc=1 FAIL: test_t6_copied_line_counts_match_the_principle (__main__.LengthRule.test_t6_copied_line_counts_match_the_principle) [harness-placement-review/criteria/placement-matrix.json]",
+    "S3 を 6,000 語に: rc=1 FAIL: test_t7_s3_word_count_matches_the_declared_override (__main__.LengthRule.test_t7_s3_word_count_matches_the_declared_override)",
+    "threshold_from を別の ID に: rc=1 FAIL: test_t7_s3_word_count_matches_the_declared_override (__main__.LengthRule.test_t7_s3_word_count_matches_the_declared_override)",
+    "集約から threshold を消す: rc=1 FAIL: test_t8_aggregate_carries_the_threshold (__main__.LengthRule.test_t8_aggregate_carries_the_threshold)"
+   ]
+  },
+  {
+   "name": "T5 の変異（基準を監査の対象の側から読む形に変えた写し）",
+   "result": [
+    "変えた行の数: 1",
+    "now: PASS\t10 行",
+    "mut: WARN\t10 行（1 行未満を推奨）"
+   ],
+   "logs": [
+    ".tmp/work/CR-225/red/mutation-t5.txt"
+   ]
+  }
+ ],
+ "before_after": {
+  "command": "bash harness_check.sh .claude/skills/*/SKILL.md",
+  "target": "compared_commit の 76 個の skill（変える前の script は作業ツリー、後の script は同じ commit の写しに当てた）",
+  "lines": [
+   740,
+   740
+  ],
+  "s07_lines_same": true,
+  "diff": [
+   "diff rc=0"
+  ],
+  "logs": [
+   ".tmp/work/CR-225/before.txt",
+   ".tmp/work/CR-225/after.txt",
+   ".tmp/work/CR-225/compare.txt"
+  ],
+  "before_summary": "SUMMARY FAIL=0 WARN=30 targets=76",
+  "exit_code": {
+   "after": "rc=0"
+  }
+ },
+ "samples": {
+  "what": "499・500・501 行の英語と日本語の見本 6 つ",
+  "machine": "S07 は 499 が PASS、500 と 501 が WARN（T1）",
+  "reader": "readonly-reviewer（別エージェント。sonnet）。文だけを渡して当てさせた",
+  "skills-audit criteria.md 8 行": "499 は満たす、500 と 501 は満たさない",
+  "skills-audit criteria.md 77 行": "499 は当たらない、500 と 501 は SPLIT",
+  "harness-placement-review placement-matrix.json 44 行": "1 回目は 6 つとも「当たらない」（「本文が」を、frontmatter を除いた行数と読んだ）。「SKILL.md が」に直した 2 回目は、499 が当たらない、500 と 501 が当たる",
+  "review-skill S3": "6 つとも満たす（wc -w で英語 3,969〜3,985、日本語 504〜506）",
+  "answers": {
+   "first": {
+    "A8": {
+     "en-499": "満たす",
+     "en-500": "満たさない",
+     "en-501": "満たさない",
+     "ja-499": "満たす",
+     "ja-500": "満たさない",
+     "ja-501": "満たさない"
+    },
+    "A77": {
+     "en-499": "当たらない",
+     "en-500": "SPLIT",
+     "en-501": "SPLIT",
+     "ja-499": "当たらない",
+     "ja-500": "SPLIT",
+     "ja-501": "SPLIT"
+    },
+    "B": {
+     "en-499": "当たらない",
+     "en-500": "当たらない",
+     "en-501": "当たらない",
+     "ja-499": "当たらない",
+     "ja-500": "当たらない",
+     "ja-501": "当たらない"
+    },
+    "C": {
+     "en-499": "満たす",
+     "en-500": "満たす",
+     "en-501": "満たす",
+     "ja-499": "満たす",
+     "ja-500": "満たす",
+     "ja-501": "満たす"
+    },
+    "note_B": "「本文が」なので、先頭の frontmatter 4 行を除いた行数（495・496・497）で判定した。file 全体と読むと、500 行と 501 行は「当たる」に変わる"
+   },
+   "second_after_wording_fix": {
+    "B": {
+     "en-499": "当たらない",
+     "en-500": "当たる",
+     "en-501": "当たる",
+     "ja-499": "当たらない",
+     "ja-500": "当たる",
+     "ja-501": "当たる"
+    }
+   }
+  },
+  "logs": [
+   ".tmp/work/CR-225/samples/reader-answers.json"
+  ],
+  "matches_td17": "on_over（WARN・SPLIT・肥大の兆候）と overrides（5,000 語）のとおり",
+  "declared_difference": "S3 は日本語の長さを測れない。TD-17 の overrides の reason に書いた"
+ },
+ "leftover_search": {
+  "command": "git grep -nE '500 ?行|500 lines|5,?000 ?(語|words)|-(lt|ge|gt|le) 500|[=<>] ?500' -- .claude/skills workflows",
+  "scripts": "判定に使う script の当たりは 0 件（試験 test_date_and_length.sh の期待値だけ）",
+  "copies": "TD-17 のある写し 5 行",
+  "exceptions": [
+   "review-skill/criteria/skill-quality.json の S3 と、その生成物 workflows/software-development/review-skill.md",
+   "agent-harness-bootstrap/maintainer-checklist.md"
+  ],
+  "official_or_ledger": [
+   "_shared/anthropic-principles/ と集約 JSON",
+   "_shared/compliance-status.json"
+  ],
+  "other_meaning": [
+   "workflows/software-development/rules/coding-principles.md の PR の行数",
+   "workflows/software-development/three-agent/executor.md の計算の例"
+  ]
+ },
+ "inventory": [
+  {
+   "skill": "agent-harness-bootstrap",
+   "lines": 259,
+   "result": "例外: maintainer-checklist.md。値は同じで、審査に使わない。TD-17 の basis に理由を書いた",
+   "hits": [
+    "agent-harness-bootstrap/maintainer-checklist.md:46"
+   ]
+  },
+  {
+   "skill": "ai-automation",
+   "lines": 163,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "architecture-diagram-docs",
+   "lines": 242,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "article-html-from-json",
+   "lines": 130,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "avoid-ai-generated-design-look",
+   "lines": 102,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "blind-eval-harness",
+   "lines": 111,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "blog-seo-growth-planner",
+   "lines": 280,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "business-idea",
+   "lines": 142,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "business-proposal",
+   "lines": 191,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "chatbot-operation-design",
+   "lines": 68,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "craft-beer-news-research",
+   "lines": 98,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "creative-text-art",
+   "lines": 64,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "customer-persona-design",
+   "lines": 119,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "debate-proposal",
+   "lines": 174,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "docs-portal-html",
+   "lines": 101,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "general-news-research",
+   "lines": 97,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "generic-proposal",
+   "lines": 121,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "handoff-cold-read",
+   "lines": 96,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "harness-compliance-audit",
+   "lines": 140,
+   "result": "直した: script は原則の JSON から読む。表に TD-17 を添えた",
+   "hits": [
+    "harness-compliance-audit/reference/checks.json:129",
+    "harness-compliance-audit/scripts/test_date_and_length.sh:90",
+    "harness-compliance-audit/scripts/test_date_and_length.sh:96",
+    "harness-compliance-audit/scripts/test_date_and_length.sh:97"
+   ]
+  },
+  {
+   "skill": "harness-placement-review",
+   "lines": 110,
+   "result": "直した:「本文が 500 行を超える」を「SKILL.md が 500 行以上（TD-17）」にした",
+   "hits": [
+    "harness-placement-review/criteria/placement-matrix.json:44"
+   ]
+  },
+  {
+   "skill": "harness-setup-review",
+   "lines": 85,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "ibm-carbon-design-system",
+   "lines": 70,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "investment-portfolio-analysis",
+   "lines": 165,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "issue-lifecycle-tracking",
+   "lines": 192,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "it-proposal",
+   "lines": 145,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "it-tech-news-research",
+   "lines": 94,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "mcp-server-review",
+   "lines": 74,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "mcp-server-setup",
+   "lines": 123,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "minimal-first-development",
+   "lines": 85,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "model-cost-optimization-routing",
+   "lines": 119,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "multi-tenant-template-injector",
+   "lines": 90,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "parallel-push-queue",
+   "lines": 115,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "playwright-mcp-e2e-testing",
+   "lines": 229,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "progress-report-format",
+   "lines": 89,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "readable-tech-docs",
+   "lines": 221,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "repo-hygiene-patrol",
+   "lines": 132,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "research-deliverable-review",
+   "lines": 215,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-ai-automation",
+   "lines": 165,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-blog",
+   "lines": 191,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-business-idea",
+   "lines": 102,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-changes",
+   "lines": 188,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-chatbot-operation-design",
+   "lines": 109,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-gate",
+   "lines": 178,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-implementation",
+   "lines": 158,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-ops",
+   "lines": 166,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-oss-contribution",
+   "lines": 140,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-persona-analysis",
+   "lines": 130,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-proposal",
+   "lines": 125,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-skill",
+   "lines": 77,
+   "result": "例外: S3 の 5,000 語は別の推奨。TD-17 の overrides に理由と出典を書いた",
+   "hits": [
+    "review-skill/criteria/skill-quality.json:45"
+   ]
+  },
+  {
+   "skill": "review-slides",
+   "lines": 183,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-specification",
+   "lines": 195,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "review-thumbnail",
+   "lines": 102,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "select-slop-viewpoints",
+   "lines": 113,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "seo-keyword-article-planner",
+   "lines": 198,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "server-automation",
+   "lines": 192,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "server-init",
+   "lines": 139,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "server-windows-standard",
+   "lines": 184,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "single-session-tdd",
+   "lines": 101,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "skill-authoring-guide",
+   "lines": 288,
+   "result": "直した: 作る側の案内に値が無かったので、1 文と TD-17 を足した",
+   "hits": [
+    "skill-authoring-guide/SKILL.md:112"
+   ]
+  },
+  {
+   "skill": "skills-audit",
+   "lines": 121,
+   "result": "直した: 表の 2 か所に TD-17 を添えた",
+   "hits": [
+    "skills-audit/references/criteria.md:8",
+    "skills-audit/references/criteria.md:77"
+   ]
+  },
+  {
+   "skill": "slide-clarity-review",
+   "lines": 172,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "slide-composition-planner",
+   "lines": 227,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "slide-japanese-review",
+   "lines": 131,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "slides-pro",
+   "lines": 104,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "sns-square-slides",
+   "lines": 111,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "source-verification-scan",
+   "lines": 110,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "specification",
+   "lines": 244,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "staged-investigation-workflow",
+   "lines": 189,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "stop-ai-slop-jp",
+   "lines": 263,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "table-message-design",
+   "lines": 68,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "test-first-development",
+   "lines": 149,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "three-agent-tdd-workflow",
+   "lines": 111,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "thumbnail-generation",
+   "lines": 93,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "ui-design-guidelines",
+   "lines": 412,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "workflow-coverage-and-structure",
+   "lines": 96,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  },
+  {
+   "skill": "year-end-adjustment-csv",
+   "lines": 261,
+   "result": "当てない: 長さの基準を書いていない（検索で 0 件）"
+  }
+ ],
+ "reviews": [
+  {
+   "stage": "design",
+   "score": 89,
+   "verdict": "PASS",
+   "note": "1 回目は 61 点で不合格（範囲が広い）。縮めて再審査"
+  },
+  {
+   "stage": "test",
+   "score": 90,
+   "verdict": "PASS",
+   "note": "指摘のうち、境目の向き（未満・以上）と threshold_from の照合を試験に足した"
+  },
+  {
+   "stage": "implementation",
+   "round": 1,
+   "score": 77,
+   "verdict": "FAIL",
+   "note": "版の履歴に TD-17 と書いた行を T6 が数えて落ちた。記録の実行の結果が固定の文だった。履歴を直し、記録を実行の結果とログから作る形にした"
+  },
+  {
+   "stage": "implementation",
+   "round": 2,
+   "score": 94,
+   "verdict": "PASS"
+  },
+  {
+   "stage": "harness-compliance-audit",
+   "targets": 14,
+   "machine": "FAIL 0・WARN 1（S06。前からある物）",
+   "blocker": 0,
+   "major": 0,
+   "minor": 1,
+   "audit_checks": "5 観点 × 4 skill とも PASS",
+   "verdict": "PASS",
+   "note": "minor は、skill-authoring-guide の 112 行から TD-17 の正本の file が分からないこと。残した"
+  },
+  {
+   "stage": "review-skill",
+   "skill": "harness-compliance-audit",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/harness-compliance-audit/20261227T085330Z-0abf1f68.json"
+  },
+  {
+   "stage": "review-skill",
+   "skill": "harness-placement-review",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/harness-placement-review/20261227T091253Z-d84f2e5d.json"
+  },
+  {
+   "stage": "review-skill",
+   "skill": "skill-authoring-guide",
+   "score": 91,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/skill-authoring-guide/20261227T090147Z-3ea87cb9.json"
+  },
+  {
+   "stage": "review-skill",
+   "skill": "skills-audit",
+   "score": 92,
+   "verdict": "PASS",
+   "record": ".claude/review-history/skill-review/skills-audit/20261227T091712Z-105108f9.json"
+  }
+ ],
+ "pending": [
+  "公式の仕様の「本文 5,000 tokens 未満」は、どの経路も見ていない（範囲の外）",
+  "Linux と Python 3.10 の実行は CI で見る"
+ ]
+}

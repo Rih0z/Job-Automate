@@ -6,8 +6,8 @@ allowed-tools: Glob Grep Read Agent Bash(python .claude/skills/_shared/scripts/a
 argument-hint: "[target=PATH] [skill-name or blank for all]"
 metadata:
   provenance: official-derived
-  version: 1.5.0
-  history: "1.5.0 一括監査を途中で止めても続きから再開でき、前回の判定と比べられるようにした（scripts/audit_records.py。CR-231）。ステップの番号を行う順に付け直し（旧 0 → 2）、使用例・取得できない出典の書き方・評価のシナリオを足した。1.4.3 全体の監査は、ステップ 1 の全部を済ませてからステップ 0 を行う順にした。対象が 0 件の時に、一覧全体のレビュアーが先に起動しないようにするため（課題 anthropic-03）。1.4.2 公式ソースの鮮度を確かめられない時（命令の失敗と、HOLD・REFETCH が解けない時）は、監査を始めずに終えると決めた。全体の監査では、鮮度をステップ 0 より先に見る（CR-112）。1.4.1 Python が無い時は、ステップ 0 だけでなく監査全体を始めない形にした（CR-112）。1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（課題 anthropic-05）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
+  version: 1.5.1
+  history: "1.5.1 criteria.md の行数の基準に、共通の規則の番号（TD-17）を添えた。値は変えていない（CR-225）。1.5.0 一括監査を途中で止めても続きから再開でき、前回の判定と比べられるようにした（scripts/audit_records.py。CR-231）。ステップの番号を行う順に付け直し（旧 0 → 2）、使用例・取得できない出典の書き方・評価のシナリオを足した。1.4.3 全体の監査は、ステップ 1 の全部を済ませてからステップ 0 を行う順にした。対象が 0 件の時に、一覧全体のレビュアーが先に起動しないようにするため（課題 anthropic-03）。1.4.2 公式ソースの鮮度を確かめられない時（命令の失敗と、HOLD・REFETCH が解けない時）は、監査を始めずに終えると決めた。全体の監査では、鮮度をステップ 0 より先に見る（CR-112）。1.4.1 Python が無い時は、ステップ 0 だけでなく監査全体を始めない形にした（CR-112）。1.4.0 基準 2 の allowed-tools と基準 4 の定型文・更新履歴に、未達の条件（2-a〜2-d・4-a〜4-d）を足した（CR-113）。1.3.2 公式ソースの鮮度を共通の命令（anthropic_catalog.py --freshness）で見る形にした（課題 anthropic-05）。1.3.1 使われた回数を /skill-doctor の結果で確かめる手順を追加。1.3.0 一覧全体の検査（ステップ 0・scripts/skill_roster_check.py）と target=PATH を追加、判定列の記入を一意にした。1.2.0 基準とテンプレートを references/ に分離、出力例・JSON 形式・基準古化時の手順を追加"
 ---
 
 # Skill Quality Audit

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test_date_and_length.sh — harness_check.sh の BP02（日数）・S05（文字数）・S08（deploy の語）の回帰テスト（CR-45・CR-71）。
+# test_date_and_length.sh — harness_check.sh の BP02（日数）・S05（文字数）・S07（行数）・S08（deploy の語）の回帰テスト（CR-45・CR-71・CR-225）。
 # 一時ディレクトリに fixture を作り、harness_check.sh の出力の行を結果と detail まで照合する。
 # BP02 は、UTC の日付（date -u +%Y-%m-%d）にだけ答える偽の date を PATH の先頭に置いて動かす（-d も地方時も失敗する）。
 # 使い方: bash test_date_and_length.sh [dates|lengths]（省略時は両方。2 つの組は同時に動かせる）
@@ -66,7 +66,7 @@ if [ "$GROUP" != lengths ]; then
   rm -f "${SOT%.json}.yaml"
 fi
 
-# ---- S05・S08 ----
+# ---- S05・S07・S08 ----
 rep() { printf "%${2}s" '' | sed "s/ /$1/g"; }   # rep <文字> <回数>
 skill() { mkdir -p ".claude/skills/$1"; cat > ".claude/skills/$1/SKILL.md"; }
 line() { printf '%s\n' "$OUT" | awk -F'\t' -v id="$1" -v f=".claude/skills/$2/SKILL.md" '$2==id && $4==f{print $3"\t"$5}'; }
@@ -86,6 +86,42 @@ if [ "$GROUP" != dates ]; then
   check "K1 名詞の deployment だけなら副作用と見なさない" "$(line S08 at-limit)" PASS "副作用語なし"
   check "K2 deploy の手順があれば WARN になる" "$(line S08 over-limit)" WARN "副作用"
   check "K3 行末の deploy でも WARN になる" "$(line S08 astral)" WARN "副作用"
+
+  # ---- S07（本文の行数）。期待値は公式の推奨（500 行未満）から決める ----
+  body() { { printf -- '---\ndescription: d\n---\n'; for ((i = 3; i < $2; i++)); do echo "$3"; done; } | skill "$1"; }   # body <名前> <行数> <行の文字>
+  for n in 499 500 501; do body "en-$n" "$n" line; body "ja-$n" "$n" 行の本文; done
+  OUT="$(bash "$SCRIPT" .claude/skills/{en,ja}-*/SKILL.md 2>/dev/null)"
+  for w in en ja; do
+    check "T1 499 行なら PASS になる（$w）" "$(line S07 $w-499)" PASS "499 行"
+    check "T1 500 行ちょうどなら WARN になる（$w）" "$(line S07 $w-500)" WARN "500 行（500 行未満を推奨）"
+    check "T1 501 行なら WARN になる（$w）" "$(line S07 $w-501)" WARN "501 行（500 行未満を推奨）"
+  done
+  # script と基準の JSON だけを写した木。基準は script の側の JSON から読む
+  COPY="$TMP/copy/harness-compliance-audit/scripts/harness_check.sh"; BASE="$TMP/copy/_shared/anthropic-best-practices.json"
+  mkdir -p "${COPY%/*}" "${BASE%/*}" && cp "$SCRIPT" "$COPY"
+  limit() { printf '{"principles": [{"id": "skills.body-length-guideline", "threshold": {"below": %s, "unit": "lines"}}]}\n' "$1"; }
+  body ten 10 line; body at-299 299 line; body at-300 300 line
+  limit 300 > "$BASE"
+  OUT="$(bash "$COPY" .claude/skills/at-*/SKILL.md 2>/dev/null)"
+  check "T2 基準の JSON を 300 にすると 299 行は PASS になる" "$(line S07 at-299)" PASS "299 行"
+  check "T2 基準の JSON を 300 にすると 300 行は WARN になる" "$(line S07 at-300)" WARN "300 行（300 行未満を推奨）"
+  # unread <名前>: 基準を読めない時、S07 だけが WARN になり、ほかの検査は変わらない
+  unread() {
+    OUT="$(bash "$COPY" .claude/skills/ten/SKILL.md 2>/dev/null)"
+    check "T3 $1なら PASS にしない" "$(line S07 ten)" WARN "10 行（基準を読めない"
+    check "T3 $1でも S03 は PASS のまま" "$(line S03 ten)" PASS "kebab-case"
+  }
+  rm -f "$BASE"; unread "基準の file が無い"
+  echo '{"principles": [' > "$BASE"; unread "基準の JSON が壊れている"
+  echo '{"principles": [{"id": "skills.body-length-guideline"}]}' > "$BASE"; unread "基準の欄が無い"
+  for v in 0 -1 1.5 true '"500"'; do limit "$v" > "$BASE"; unread "基準の値が $v "; done
+  limit 500 > "$BASE"
+  mkdir -p nopy; for p in python3 python py; do printf '#!/bin/sh\nexit 1\n' > "nopy/$p"; chmod +x "nopy/$p"; done
+  OUT="$(PATH="$TMP/nopy:$PATH" bash "$COPY" .claude/skills/ten/SKILL.md 2>/dev/null)"
+  check "T4 python が無いなら PASS にしない" "$(line S07 ten)" WARN "10 行（基準を読めない"
+  limit 1 > "$SOT"
+  OUT="$(bash "$COPY" .claude/skills/ten/SKILL.md 2>/dev/null)"
+  check "T5 監査の対象の側の JSON を基準にしない" "$(line S07 ten)" PASS "10 行"
 fi
 
 echo "SUMMARY PASS=$PASS FAIL=$FAIL"

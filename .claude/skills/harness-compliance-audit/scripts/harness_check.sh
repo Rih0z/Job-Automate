@@ -6,7 +6,7 @@
 #   bash harness_check.sh path/a path/b   # 指定ファイルのみ
 # 出力: CHECK <id> <PASS|WARN|FAIL> <file> <detail>  （1 行 1 検査）
 # 終了コード: FAIL が 1 件以上なら 1、無効な指定か、git の失敗で対象を集められない時は 2、それ以外 0。
-# check id と公式原則（anthropic-best-practices.json の principle id）の対応は reference/checks.json（SoT）。数値の閾値は公式 docs 由来（skills 500 行・description 1536 文字・CLAUDE.md 200 行・目次 100 行）。例外は C03 の 3 か所と R03 の 200 行（CLAUDE.md の目安を借りた物）で、このリポジトリの目安。
+# check id と公式原則（anthropic-best-practices.json の principle id）の対応は reference/checks.json（SoT）。数値の閾値は公式 docs 由来（SKILL.md の行数は原則の JSON から読む〈TD-17〉。description 1536 文字・CLAUDE.md 200 行・目次 100 行）。例外は C03 の 3 か所と R03 の 200 行（CLAUDE.md の目安を借りた物）で、このリポジトリの目安。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -56,6 +56,13 @@ for c in python3 python py; do
   case "$cp_" in */WindowsApps/*) continue;; esac
   "$c" -I -c 'print(1)' >/dev/null 2>&1 && { PY="$c"; break; }
 done
+
+# SKILL.md の行数の基準（TD-17）。監査の対象でなく、この script の側の集約 JSON から読む。1 以上の整数でなければ空のまま（S07 が WARN にする）
+SKILL_LINES=$([ -n "$PY" ] && "$PY" -I -c 'import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    found = [p["threshold"]["below"] for p in json.load(f)["principles"] if p["id"] == "skills.body-length-guideline"]
+if len(found) == 1 and type(found[0]) is int and found[0] >= 1:
+    sys.stdout.buffer.write(b"%d" % found[0])' "$HERE/../../_shared/anthropic-best-practices.json" 2>/dev/null)
 
 # ---- SoT（公式原則キャッシュ）の鮮度 ----
 # 判定は _shared/scripts/anthropic_catalog.py の freshness（review-skill の gate と保存の script も同じ判定を使う）。監査の対象でなくこの script の側の物を使い、
@@ -153,7 +160,9 @@ for f in "${TARGETS[@]}"; do
         t="${d//使用しない/}"; t="${t//使用しません/}"
         { [ -n "$w" ] || echo "$t" | grep -qiE 'use when|とき|時に|場合|依頼|when |で使用|に使用|で発動'; } && emit S06 PASS "$f" "いつ使うかの記述あり" || emit S06 WARN "$f" "description と when_to_use に『いつ使うか』が読み取れない"
       fi
-      n=$(count_lines "$f"); [ "$n" -lt 500 ] && emit S07 PASS "$f" "$n 行" || emit S07 WARN "$f" "$n 行（500 行未満を推奨）"
+      n=$(count_lines "$f")
+      if [ -z "$SKILL_LINES" ]; then emit S07 WARN "$f" "$n 行（基準を読めない。python と集約の JSON を見る）"
+      elif [ "$n" -lt "$SKILL_LINES" ]; then emit S07 PASS "$f" "$n 行"; else emit S07 WARN "$f" "$n 行（$SKILL_LINES 行未満を推奨）"; fi
       body=$(awk 'NR==1 {if ($0=="---") {s=1;next} s=2} s==1&&/^---$/{s=2;next} s==2{print}' "$f")
       if echo "$body" | grep -qiE 'git (commit|push)|deploy([^m]|$)|rm -rf|Remove-Item|\.mcp\.json を(編集|登録)|上書き保存'; then
         frontmatter "$f" | grep -qE '^disable-model-invocation: *true' && emit S08 PASS "$f" "副作用あり・disable-model-invocation: true" || emit S08 WARN "$f" "副作用（commit/push/deploy 等）を含むが disable-model-invocation が無い（意図的なら根拠を記す）"
