@@ -183,8 +183,7 @@
       "read_status": "verbatim",
       "license": "PSF License Version 2",
       "url": "https://docs.python.org/3/library/sqlite3.html",
-      "sha256": "5e966b7c2763d70b378272d0c127ebf18d9d2a5599d8b75bc3317eb387799e9d",
-      "note": "ページ末尾の表示で確かめた。ページは頻繁に更新され版を固定した URL が無いので、sha256 は取得の時点の値にすぎない。取り直して sha256 が合わない時は、引用の照合（check --sources-dir の verbatim の判定）で合否を決め、合えば sha256 と retrieved_on を更新する。"
+      "note": "ページ末尾の表示で確かめた。版を固定した URL が無く、ページの作り直しの時刻の表示が短い間に変わる（2026-12-28 に 1 時間の間に 2 回取った本文の違いは、その 1 行だけだった）ので、sha256 を持たない。合否は引用の照合（check --sources-dir の verbatim の判定）で決める。"
     },
     {
       "id": "otel-logs-data-model",
@@ -262,6 +261,32 @@
       "url": "https://www.sqlite.org/wal.html",
       "sha256": "b413239fcbc674c5738d53e9c81da7777e15a55720e2a8aeee68e92f57a09ba7",
       "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。2026-12-28 の取り直しで sha256 が変わり、引用は本文に含まれたので、sha256 と retrieved_on を更新した。"
+    },
+    {
+      "id": "sqlite-json1",
+      "title": "JSON Functions And Operators",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/json1.html",
+      "sha256": "9dd2de74d2e13d9ee57ebfca36b48b4a790c76bcc7e41c5a0d71e8deb395bd1d",
+      "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。"
+    },
+    {
+      "id": "sqlite-gencol",
+      "title": "Generated Columns",
+      "publisher": "SQLite",
+      "authority": "official-vendor",
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "public domain",
+      "url": "https://www.sqlite.org/gencol.html",
+      "sha256": "bfeda4cc84fe0e9c5aaa836bf0084eefbe71f58af2334ec8edcff6b94288f323",
+      "note": "sqlite-uri と同じく public domain（https://www.sqlite.org/copyright.html）。"
     }
   ],
   "practices": [
@@ -695,6 +720,40 @@
           "quote_kind": "verbatim"
         }
       ]
+    },
+    {
+      "id": "log-analysis.storage.promote-filtered-attributes",
+      "title": "よく絞る属性は、JSON の中に置いたままにせず、取り込みの時に列へ出す",
+      "statement": "SQLite は JSON をふつう文字列として保存し（3.45.0 からは内部の形〈JSONB〉の BLOB でも持てる）、多くの JSON の関数は、文字列を受け取るとまず内部の形に直す。多くの行を対象に絞る・並べる属性は、取り込みの時に値を取り出し、普通の列か、書き込みの時に計算する生成列（STORED）に入れて、その列で引く。めったに引かない属性は JSON のままでよい。",
+      "check": "定型の問い合わせの WHERE・ORDER BY・GROUP BY で、JSON の関数を多くの行に当てていないかを見る。残っている所は、先に別の条件で行が少数に絞られるか、式の索引（index.expression-for-derived-keys）が使われるかを確かめる。",
+      "normativity": "may",
+      "evidence": [
+        {
+          "source_id": "sqlite-json1",
+          "locator": "3. Interface Overview",
+          "quote": "SQLite stores JSON as ordinary text.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-json1",
+          "locator": "3.7. Performance Considerations",
+          "quote": "So if the input is text, they first must translate the input text into JSONB.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-gencol",
+          "locator": "2.1. VIRTUAL versus STORED columns",
+          "quote": "the value of a STORED column is computed when the row is written.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "sqlite-gencol",
+          "locator": "2.2. Capabilities",
+          "quote": "Generated columns can participate in indexes, just like ordinary columns.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "出典は、JSON の持ち方と関数の動き、生成列の動きを述べている。よく絞る属性を列へ出すという使い分けは、それをログの表に当てはめた判断。列にすると DB は大きくなるので、実際に絞る属性だけにする。"
     },
     {
       "id": "log-analysis.query.read-only-connection",
