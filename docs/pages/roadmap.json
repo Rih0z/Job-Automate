@@ -229,18 +229,6 @@
             ],
             [
               "5",
-              "<code>CR-245</code>",
-              "会話の始まりと終わりの待ちを短くする（自動の検査の、python の起動を軽くする）",
-              "<code>P2</code>",
-              "1",
-              "<code>.claude/hooks/</code>",
-              "進行中",
-              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
-              "",
-              "<code>CR-235</code>（試験の側の同じ直し）・<code>CR-61</code>（指示の記録の抜け）"
-            ],
-            [
-              "6",
               "<code>CR-173</code>",
               "並走する session の push を 1 本の経路にまとめる skill（自分の commit だけを作業ツリーに触らずに載せ直して 1 本ずつ送る道具・作者の記録・作業の終わりの hook）を作り、端末ローカルの対象へ配る",
               "<code>P1</code>",
@@ -250,6 +238,18 @@
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-102</code>・<code>CR-74</code>"
+            ],
+            [
+              "6",
+              "<code>CR-246</code>",
+              "会話の始まりに残っている長い待ちを短くする（スキルの点検の記録を確かめる検査の遅さと、残り 3 本の起動）",
+              "<code>P2</code>",
+              "1",
+              "<code>review-skill</code>・<code>agent-harness-bootstrap</code>",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
+              "",
+              "<code>CR-245</code>（前の直し）・<code>CR-216</code>（同じ skill を変えている）"
             ],
             [
               "7",
@@ -2844,30 +2844,6 @@
       ]
     },
     {
-      "id": "issue-cr-245",
-      "label": "CR-245",
-      "sections": [
-        {
-          "id": "issue-cr-245-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-27"
-            },
-            {
-              "type": "p",
-              "html": "会話の始まりと終わりの待ちを短くする（自動の検査の、python の起動を軽くする）"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "issue-cr-104",
       "label": "CR-104",
       "sections": [
@@ -2886,6 +2862,30 @@
             {
               "type": "p",
               "html": "provenance-check.sh の @import と link の先を対象のルートの中に限る"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-246",
+      "label": "CR-246",
+      "sections": [
+        {
+          "id": "issue-cr-246-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "会話の始まりに残っている長い待ちを短くする（スキルの点検の記録を確かめる検査の遅さと、残り 3 本の起動）"
             }
           ]
         }

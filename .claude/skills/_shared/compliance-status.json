@@ -1859,7 +1859,7 @@
       "severity": "Medium",
       "status": "backlog",
       "priority": "P2",
-      "note": "2026-11-25 の review-skill の medium 指摘。部分的に直すと別の箇所と矛盾したため差し戻した。全体で順序を 1 つに決めて揃える。 2026-12-18（気づきの記録から。skill レビューの medium、前からある食い違い）: Step 7 が審査する rules・hooks の下書きを作る手順が SKILL.md の Step 8 の節から案内され、Step 7 の前に作ることが参照先を開くまで分からない。書き出す時を決める時に一緒に直す。 2026-12-19 この課題の正本の docs は docs/pages/setup-guide.json の節 steps に置く。 2026-12-25 agent-harness-bootstrap の採点（b7096a9）でも同じ指摘: SKILL.md:45 で、下書きを作る手順の案内が、必要になる Step 7 より後にある。",
+      "note": "2026-11-25 の review-skill の medium 指摘。部分的に直すと別の箇所と矛盾したため差し戻した。全体で順序を 1 つに決めて揃える。 2026-12-18（気づきの記録から。skill レビューの medium、前からある食い違い）: Step 7 が審査する rules・hooks の下書きを作る手順が SKILL.md の Step 8 の節から案内され、Step 7 の前に作ることが参照先を開くまで分からない。書き出す時を決める時に一緒に直す。 2026-12-19 この課題の正本の docs は docs/pages/setup-guide.json の節 steps に置く。 2026-12-25 agent-harness-bootstrap の採点（b7096a9）でも同じ指摘: SKILL.md:45 で、下書きを作る手順の案内が、必要になる Step 7 より後にある。 2026-12-28 CR-61 の採点で、step8-step9-output-and-verify.md の 34 行が、Step 9 で合格する前に PASS の行を記録するよう読めると指摘された（medium）。同じ手順の食い違いなので、ここで直す。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-63"
       ],
@@ -2978,7 +2978,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 77,
-      "note": "2026-12-02 に CR-81 の段 3 の design・implementation・review-skill の審査で見つかった別件（.tmp/discovery-log.md の 2 行を起票。@import・path_map の件は既存の CR-104 に足す）。 2026-12-10 追記: (3) provenance-check.sh の abs()（:53）は / で始まるパスだけを絶対パスとみなすので、Windows のドライブつきのパス（C:/... の形）を --target などに渡すと、今の dir の下の相対パスとして扱われ『ディレクトリでない』で落ちる（CR-118 の手での確かめで見つかった）。 2026-12-19 agent-harness-bootstrap 1.8.41 の採点で残った、前からある小さな指摘: 剪定で当てる段が SKILL.md:115（Step 1〜8）と :225（Step 2・3・6）で違う。maintainer-checklist.md に目次が無く、:6 の Step の番号が SKILL.md と合わない。移植の手順の案内（SKILL.md:210）に doc-hygiene が無い。hooks-reference.md の『6 hook 例』と表の 9 行が合わない。template.md:74 に公式の数値が固定で入る。session_ledger.py:47 と handoff_lifecycle.py:284 の定数に根拠のコメントが無い。評価シナリオへの案内が無い（任意）。 2026-12-19 この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。",
+      "note": "2026-12-02 に CR-81 の段 3 の design・implementation・review-skill の審査で見つかった別件（.tmp/discovery-log.md の 2 行を起票。@import・path_map の件は既存の CR-104 に足す）。 2026-12-10 追記: (3) provenance-check.sh の abs()（:53）は / で始まるパスだけを絶対パスとみなすので、Windows のドライブつきのパス（C:/... の形）を --target などに渡すと、今の dir の下の相対パスとして扱われ『ディレクトリでない』で落ちる（CR-118 の手での確かめで見つかった）。 2026-12-19 agent-harness-bootstrap 1.8.41 の採点で残った、前からある小さな指摘: 剪定で当てる段が SKILL.md:115（Step 1〜8）と :225（Step 2・3・6）で違う。maintainer-checklist.md に目次が無く、:6 の Step の番号が SKILL.md と合わない。移植の手順の案内（SKILL.md:210）に doc-hygiene が無い。hooks-reference.md の『6 hook 例』と表の 9 行が合わない。template.md:74 に公式の数値が固定で入る。session_ledger.py:47 と handoff_lifecycle.py:284 の定数に根拠のコメントが無い。評価シナリオへの案内が無い（任意）。 2026-12-19 この課題の正本の docs は docs/pages/setup-guide.json の節 scope に置く。 2026-12-28 CR-61 の採点で、(2) の template.md の 74 行（公式の目標の行数を取得日なしで固定）が再び指摘された。同じ採点の selection-flow.md の 82 行の文の崩れも、ここで直す。",
       "requests": []
     },
     {
@@ -4766,7 +4766,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-74"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 6,
+      "plan_rank": 5,
       "note": "2026-12-23 引き取り: T2 で起動した session が引き取った。状態の訂正: design ゲートは 7 回目の後も進み、8 回目 PASS 84、9 回目 PASS 90（重大 0。design rev.10・計画 rev.14）。7 回目の medium 4 件は直っている。残りは 9 回目の持ち越し 1 件（merge の判定で分岐点の中身を数えない）。【次の一手】.tmp/work/CR-173/design-rev11-draft.md の 1 節を設計と計画へ写し、design ゲートを 1 回通してから、送る道具の核の試験（Red）を書く。手元の作業ツリーを上流へ追い付かせる所は T2 の課題が持つ。 / 2026-12-11 起票（session c5549fa7）。T1 で同じ仕組みを先に作り、別エージェントのレビュー 7 周で重大 0、実機で送れた（T1 の名前は公開側に書かない。KH-0013）。計画は .tmp/plans/2026-12-11-cr173-parallel-push-queue-plan.md。順位は roadmap の s6『運用の前提（commit・push・hook）を壊しているもの → 工程 1 の先頭』で 1 位にした。 2026-12-11（session c5549fa7）: 計画を criteria/harness-plan.json で別エージェントが審査し、rev.1〜6 は FAIL（57・59・70・75・73・73）、rev.7 で PASS 80（重大 0）。主な直し: Job-Automate 自身にも入れる・Stop の『自分の未 push commit』の判定（E1・E2・dropped）と止め続けの打ち切り・部品の境目のやり取りの形・機微情報の検査を道具の中で実際に送る範囲に掛ける（利用者全体の git の gate は範囲が作業ツリーとずれるため変えない）・裏の自動送信は最小の版から外す。PASS の後の MEDIUM 4・LOW 6 を rev.8 で直し、acceptance の 1・2・3・6・7 を計画 9 節の文に合わせた。版の控えと審査の要点は .tmp/work/CR-173/。次は段 1（design ゲート）。 2026-12-15（session 08103c81）: 段 1（design ゲート）は 1〜3 回目が FAIL（68・76・76）で、見直し（.tmp/work/CR-173/design-gate/reexam-design-3.json）の結論は例外 R-2（道具が解かない言い換え）。利用者が認めた（承認 .tmp/work/CR-173/approval-2026-12-15-1.json）。review-gate 1.9.0 で [R-2] を足す計画は PASS 82（.tmp/work/CR-173/criteria-change/plan.md）。設計は rev.5、計画は rev.9 に揃え、acceptance の 7 を名指しの例外つきの文に直した。次の一手: 自己検証（criteria-change/selfcheck-expected.json と一致）と review-skill の PASS → commit・push → design ゲートの 4 回目（readonly-reviewer、profile local-cli、前の回の指摘を渡して recurs を返させる）を rounds.json に足す。段 1 の終わりの条件: 最後の round が PASS で serious 0、T1・T2 の未反映 0 件、check-new・build_portal の check・doc_hygiene の check --all が通る。cli_contract_env が同じ趣旨でまた FAIL したら loop_policy の R5 で利用者に聞く。 2026-12-16（session 08103c81）: 上の次の一手のうち、自己検証（14 件すべて期待値と一致）・review-skill（PASS 90）・commit と push（c338d66）・端末ローカルの対象への反映まで済んだ。design ゲートの 4 回目（design rev.5、計画 rev.9）は FAIL 72（must_pass: cli_contract_env）。重大 2 件はどちらも手元で再現した: (1) ISO-2022-JP・UTF-7・RTF のような 7 bit の符号化は厳密な UTF-8 として読めてしまい、止まらずに通る。(2) JSON の \\n・\\t の escape のすぐ後ろにある IP は、\\b が成り立たず見逃す。medium: Job-Automate の設定が {} なので検査が掛からない・設定の仕様が 3 か所に分かれ same_content_paths が抜けている・設定のキーの綴りの誤りで検査が黙って外れる・作者の記録の片付けの条件が作り直した sha と合わない・結果の記録の上書きで dropped と failed の理由が消える・試験の抜け。other_matching_profiles に service が挙がった。記録は .tmp/work/CR-173/design-gate/rounds.json。見直しの後に S2 がまた出たので、loop_policy の R5 で利用者に聞いている（直して 5 回目に出すか、機微情報の検査を今の git push の検査と同じ範囲まで絞るか）。答えが出るまで段 1 は止める。 2026-12-16（続き）: 利用者の判断は「直して続ける」（「naosite tdukkete」）。design ゲートは 5 回目 FAIL 74（UTF-7 の見分けの漏れ）→ 6 回目 FAIL 76（same_content_paths が _shared/ まで比べ、並走の送信の多くが止まる）→ 7 回目 PASS 83（重大 0、design rev.8・計画 rev.12。記録 .tmp/work/CR-173/design-gate/rounds.json）。段 1 は合格。【次の一手】合格の時の medium 4 件を設計に反映する: 機微情報で止まった後の作り直しの手順、自分の merge commit の Stop での扱い、除外の path でも local_terms の当たりは止める、試験の当てが無い 4 点。反映の差分を design ゲートで確かめてから、段 1 の試験（Red）に進む。 2026-12-17（CR-185 の段 0 の矛盾の確認で観察）: AGENTS.md の KH-0017（同じファイルに混ざる別の session の変更も一緒に commit する）と、利用者の全体の CLAUDE.md の共有の作業ツリーの節（他の session の未 commit の変更を自分の commit に混ぜない）が前から両立しない。CR-185 で並行の作業を入れたので、当たる回数が増える。この課題の push の経路を決める時に、どちらに寄せるかを決める。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 push-checks に置く。KH-0017 と全 session 共通の決まりの寄せ方は、5bc70a4 で済んでいる。 2026-12-23 利用者の返事（T2 の session が推奨案つきで聞いた）: 公開の道具はこの課題の物にそろえ、T2 の課題は残りの部分に絞る。全体の決まりの「遅れていたら報告」の行の書き換えは、同じ返事を了承と読んだ（この点だけを名指しした返事ではない）ので、道具の合格の後に、直した文を利用者に見せてから行う。 / 2026-12-24 出す順 1（送る道具と試験・skill レビューの hook と対象名の検査を道具の起動にも掛ける）を 4e6de94 で main に送った。審査は test ゲート、implementation ゲート PASS 94（74・88・88 の後）、review-skill PASS 91、公式準拠の監査 PASS。由来の台帳へは 4003e74 で登録した（provenance-check の違反 0）。続けて、後の直し 3 件（載せ直した commit で Co-Authored-By が読まれなくなる・送れた後に記録の書き込みが失敗すると failed と残る・一部を省いた送信の応答だけが切れると failed になる）を、試験を先に書いて直した（この行を足した commit。design ゲート PASS 83、implementation ゲート PASS 92、review-skill PASS 92。PC が混むと落ちる試験 4 件も、時間に頼らない形に直した）。acceptance の 2 つ目と 4 つ目は満たした。1 つ目・3 つ目・7 つ目は出す順 2・3 で残りを作る。【次の一手】出す順 2（機微情報の検査を道具に入れる。設計 1・2 節）で、まず持ち越しを設計に反映して design ゲートを通し、試験（Red）を書く。持ち越し: git merge-base の誤りの扱いのほかの 2 か所、失敗に決まった後の例外で元の理由も残すか、--dry-run の fetch の記載、SKILL.md の終了コード 4 と『届いたかを確かめられない』の説明・記録の file 名・fetch の失敗の行、環境変数で設定を渡す理由のコメント。review-skill の SKILL.md は、評価できない時は hook が通すことの 1 文。作業場所は .tmp/work/wt_cr173、記録は .tmp/work/CR-173/test-record.txt。 2026-12-24（CR-203 このリポジトリと対象の差の一覧と、相互の展開 からの追記）: T1 が前の版で持つ判定の部品 skill_review_narrow.py を今の版にするかは、この課題の道具（4e6de94）を T1 に入れるかと一緒に決める。差の一覧では、この課題の番号で「未定」に残した。 / 2026-12-24 出す順 2（送る中身の機微情報の検査と、当たり・照合できない物を名指しで通す引数）を実装した（この行を足した commit。parallel-push-queue 1.1.0）。足した行・足した file の名前・commit メッセージを、設定の規則の file と端末だけの語の file に照らし、当たれば送らずに理由と作り直しの手順を出す。照合できない物（バイナリ・UTF-8 でない・別の形式・LFS）も止める。Job-Automate の設定には sensitive_check を置かないので、ここの送信の動きは変わらない。skill レビューの hook が --accept-* を知らない引数として止めないようにした。審査は design ゲート PASS（13〜18 回目。83〜86）、test ゲート PASS 84、implementation ゲート PASS 86（1 回目は 77。CRLF の file の見逃しと、限界の説明の不足を直した）、review-skill PASS 91。【次の一手】T2 へ道具と設定を入れる（計画の段 5 のうち道具と設定）。続けて出す順 3（作者の記録・終わりの検査・利用者全体の Stop hook との接続。hook の変更は利用者の承認が要る）の設計の持ち越しを直し、design ゲートを通す。持ち越しは設計書 rev.23 の行（試験のコードだけにある期待値を 8 節に書く、通常の push の案内を hook に通す試験など）。採点に残った指摘も出す順 3 で見る: 作り直しの案内の git worktree add・remove に -C（対象の repo）を付ける、機微情報の検査の説明を references へ分ける、LFS で止まるのは検査を設定した repo だけと書く、上限の値の根拠。作業場所と記録は前の行と同じ。 2026-12-27 前の担当（2 つ目の対象の会話）が今は進めていないと答え、ほかの会話も担当でないと確かめたので、起点の側で引き継いだ。今の段は、道具と設定を 2 つ目の対象に入れる計画（応答の終わりの知らせの変更と、作者の記録の仕組みは入れない）。その 2 つは利用者の返事が要り、判断のページの 41 に載せた（前の担当が 2026-12-24 から待っていた 3 つの問いを 1 項目にまとめた）。3 段目の設計は審査に合格している（87 点。前の担当の申告）。 2026-12-28 起点の受け手が計画を作った。使い捨ての clone で確かめた結果、機微情報の検査は載せ直した commit にも掛かる。作者の検査と対応表の検査は、道具の送信では働かない。この 2 つを塞ぐまで 2 つ目の対象に入れない。順は、道具に送る直前の作者の確かめを足す（1.2.0、始めた）→ 対応表の検査を直す（対象の票の公開は待たない。対象の会話の返事） → 道具と設定を入れる。1 つ目の対象には入れない（同じ役目の道具が既にあり、送信が 1 列に並ばなくなるため）。審査の記録を合わせる: 設計のゲートは 22 回で、7〜22 回目が合格（最後は 87 点）。19〜22 回目が 3 段目の設計で、実装は判断のページの 41 の返事待ち。計画は .tmp/work/CR-173/progress.md。",
       "requests": [
         {
@@ -7087,7 +7087,7 @@
       "finding": "会話の始まりと応答の終わりに動く hook のうち、少なくとも 5 本（session-start-catalog-gate・session-start-ledger-orphans・session-start-local-propagation・session-start-local-targets・stop-local-propagation-gate）が、python を site を読む形で起動している。この端末では、その起動だけで 2〜3 秒掛かる（-S なら 0.3 秒）。利用者が毎回待つ所で、混んだ時は時間切れにも近づく。ほかの hook は、混雑の時に時間切れになったために -S に直してある。",
       "principles": [],
       "severity": "Medium",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "settings.json に登録した hook と git の hook が python を起動する所を全部数え、-S にしたか、しない理由が残っている",
@@ -7103,8 +7103,34 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 5,
-      "note": "2026-12-27 起票（CR-235 の担当が見つけ、起点が grep で確かめた）。hook の登録と timeout は変えない。止める条件も変えない。 2026-12-27 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-245/progress.md。 2026-12-27 CR-235 の担当に割り当てた。"
+      "plan_rank": null,
+      "note": "2026-12-27 起票（CR-235 の担当が見つけ、起点が grep で確かめた）。hook の登録と timeout は変えない。止める条件も変えない。 2026-12-27 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-245/progress.md。 2026-12-27 CR-235 の担当に割り当てた。 2026-12-28 完了（39cbdc0・ea4fb64、CI 成功）。hook 6 本の 9 行に -S を付け、1 行ずつ戻すと落ちる試験を足した。会話の始まりの 7 本の合計は、前 31.6 秒・後 18.4 秒・前 29.9 秒（混んだ端末で、ばらつきは大きい。担当の計測）。反映の hook 3 本は、バックスラッシュを含む WindowsApps のパスも除く。その python しか無い時だけ、終わりの検査は検査せずに知らせて通す（スラッシュ区切りの時の前からの扱いと同じ）。審査は、パスの型の分が設計 95・試験 95・実装 98 で PASS（担当の報告）。残した物: stop-handoff-knowhow-gate.sh は CR-234、agent-harness-bootstrap の 3 本と、スキルの点検の検査の遅さは CR-246。対象 2 つには同じ名前の hook が無く、当てはまらないと記録した。"
+    },
+    {
+      "id": "CR-246",
+      "date": "2026-12-28",
+      "finding": "CR-245 の後も、会話の始まりに長く掛かる所が残っている。(1) agent-harness-bootstrap の handoff-remind.sh は、引継ぎ資料のあるリポジトリで会話の始まりのたびに、python を site を読む形で 2 回起動する（この端末では 1 回 2〜3 秒）。同じ skill の hook-session-start-setup.sh・hook-stop-setup-gate.sh も同じ。(2) hook-skill-review-gate.sh は、起動を軽くした後も 1 回 7〜22 秒掛かり、直した後の会話の始まりでは一番長い。原因は調べていない。(3) hooks-reference.md の反映の hook の説明が、起動の形を古いまま書いている。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "hook-skill-review-gate.sh の時間の内訳を測った記録があり、一番長い所が名指しで分かる",
+        "一番長い所を直し、直す前・後・前の時間で後が短い。または、直さない理由が残っている",
+        "agent-harness-bootstrap の 3 本が python を -S で起動し、-S が外れると落ちる試験がある",
+        "止める・知らせる条件と終了コードが前と同じ（今ある試験を書き換えずに通る）",
+        "hooks-reference.md の説明が実物と合う",
+        "CI が成功している"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-245",
+        ".claude/skills/_shared/compliance-status.json#CR-216",
+        ".claude/skills/_shared/compliance-status.json#CR-234"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 6,
+      "note": "2026-12-28 起票（CR-245 の担当が測って見つけた）。hook の登録・timeout・止める条件は変えない。(2) は読むだけの計測から始められる。agent-harness-bootstrap の分は CR-216 の公開の後に、ほかの直しとまとめて 1 回で採点する。python の置き換えのパスの型で、最後だけスラッシュの形を拾わない script がほかに 23 本あるが、ふつうの PATH では起きず実害は見ていないので、この課題には入れない。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-246/progress.md。"
     }
   ],
   "audit_log": [
