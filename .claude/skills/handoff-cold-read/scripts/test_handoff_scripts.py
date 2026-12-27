@@ -255,6 +255,7 @@ class CriteriaTests(unittest.TestCase):
         for name, text, part in (("終了コードの説明", skill, "30 分の上限"),
                                  ("行き先", skill, "時間の上限で止まった物は「使えない時」へ"),
                                  ("使えない時の節", skill.split("\n## 使えない時\n")[1].split("\n## ")[0], "時間の上限"),
+                                 ("手順 1 の案内", skill, "`run_in_background: true` で起動し、終わりの通知を待"),
                                  ("retry_and_incomplete", self.c["retry_and_incomplete"][0], "CLAUDE_TIMEOUT")):
             with self.subTest(name):
                 self.assertTrue(part in text, part)
@@ -298,7 +299,7 @@ def judged(verdict="PASS"):
 
 @unittest.skipUnless(shutil.which("git"), "git が要る")
 class RunColdReadTests(unittest.TestCase):
-    """claude は起動しない。起動の部分（runner）を差し替えて試す。"""
+    """本物の claude は起動しない。起動の部分（runner）を差し替えるか、偽の claude を PATH の先頭に置いて試す。"""
 
     def setUp(self):
         self.repo = Path(tempfile.mkdtemp()).resolve()
@@ -464,8 +465,8 @@ class RunColdReadTests(unittest.TestCase):
                 self.assertEqual(RUN.default_runner(["claude", "-c", code], self.repo, prompt, self.repo / "o"), 4)
                 self.assertEqual(body in out.getvalue(), whole)
 
-    def check_over_the_limit(self, slow):
-        """slow（reader か judge）だけが、fail を含む返答を書いた後も終わらない claude を PATH の先頭に置いて回す。
+    def fake_claude(self, slow):
+        """slow（reader か judge）だけが、fail を含む返答を書いた後も終わらない claude を作り、(置き場, beat) を返す。
         Windows では本物と同じく .cmd の下で本体を動かす。本体は、止められなければ 60 秒の間に beat へ 120 字を書く。
         本物のプロセスを止める所を見るので、時計は差し替えずに待つ。"""
         fake, bindir, beat = self.repo / "fake.py", self.repo / "bin", self.repo / "beat"
@@ -485,6 +486,18 @@ class RunColdReadTests(unittest.TestCase):
         else:
             (bindir / "claude").write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fake}" "$@"\n', encoding="utf-8")
             (bindir / "claude").chmod(0o755)
+        return bindir, beat
+
+    def check_stopped(self, beat):
+        sizes = []
+        for seconds in (2, 4):  # 本体が残っていれば、beat が増え続ける
+            time.sleep(seconds)
+            sizes.append(beat.stat().st_size if beat.exists() else 0)
+        self.assertEqual(sizes[0], sizes[1], "claude の本体が残った")
+        self.assertTrue(0 < sizes[0] < 120, f"本体が動く前か、最後まで動いた後に戻った: {sizes[0]}")
+
+    def check_over_the_limit(self, slow):
+        bindir, beat = self.fake_claude(slow)
         works, make = [], RUN.make_workdir
 
         def runner(argv, *paths):  # 終わる側は、混んだ端末で起動が遅くても止めない
@@ -494,16 +507,53 @@ class RunColdReadTests(unittest.TestCase):
                 mock.patch.object(RUN, "make_workdir", lambda root: works.append(make(root)) or works[0]):
             code, out = self.outcome(runner)
         self.assertEqual(code, 3, out)
-        sizes = []
-        for seconds in (2, 4):  # 本体が残っていれば、beat が増え続ける
-            time.sleep(seconds)
-            sizes.append(beat.stat().st_size if beat.exists() else 0)
-        self.assertEqual(sizes[0], sizes[1], "claude の本体が残った")
-        self.assertTrue(0 < sizes[0] < 120, f"本体が動く前か、最後まで動いた後に戻った: {sizes[0]}")
-        lines = out.splitlines()
+        self.check_stopped(beat)
+        # taskkill は、止める途中で先に終わったプロセスがあると 0 以外を返し、止まっていても注意の行が出ることがある
+        lines = [x for x in out.splitlines() if not x.startswith("注意: claude の本体が残っているかもしれない")]
         self.assertEqual(len(lines), 1, lines)
         self.assertRegex(lines[0], rf"^未完了: claude が 8 秒で終わらないので止めた（出力 .+-{slow}\.jsonl）$")
         self.assertEqual([w.exists() for w in works], [False])
+
+    def test_interrupt_while_waiting_stops_claude(self):
+        bindir, beat = self.fake_claude("reader")
+        prompt = self.repo / "p.txt"
+        prompt.write_text("p", encoding="utf-8")
+
+        class Interrupted(subprocess.Popen):
+            def wait(self, timeout=None):
+                if timeout == RUN.CLAUDE_TIMEOUT:  # 本体が動き始めた所で、Ctrl+C と同じ例外を起こす
+                    end = time.monotonic() + 50
+                    while not (beat.exists() and beat.stat().st_size) and time.monotonic() < end:
+                        time.sleep(0.1)
+                    raise KeyboardInterrupt
+                return super().wait(timeout)
+        with mock.patch.dict(os.environ, {"PATH": str(bindir) + os.pathsep + os.environ["PATH"]}), \
+                mock.patch.object(RUN.subprocess, "Popen", Interrupted), self.assertRaises(KeyboardInterrupt):
+            RUN.default_runner(["claude"], self.repo, prompt, self.repo / "o")
+        self.check_stopped(beat)
+
+    @unittest.skipUnless(os.name == "nt", "taskkill は Windows だけで使う")
+    def test_taskkill_failure_is_told_and_waiting_is_limited(self):
+        for error in (FileNotFoundError("taskkill"), subprocess.TimeoutExpired("taskkill", 1),
+                      subprocess.CalledProcessError(128, "taskkill")):
+            p, out = mock.Mock(pid=4321), Out()
+
+            def failing(argv, **kw):
+                self.assertEqual(argv, ["taskkill", "/T", "/F", "/PID", "4321"])
+                if not isinstance(error, subprocess.CalledProcessError) or kw.get("check"):
+                    raise error
+            with self.subTest(error=type(error).__name__), contextlib.redirect_stdout(out), \
+                    mock.patch.object(RUN.subprocess, "run", side_effect=failing) as run_:
+                try:
+                    RUN.stop_tree(p)
+                    raised = None
+                except (OSError, subprocess.SubprocessError) as e:
+                    raised = type(e).__name__
+                self.assertIsNone(raised)
+                self.assertEqual(run_.call_args.kwargs.get("timeout"), 30)
+                self.assertRegex(out.getvalue(), r"^注意: claude の本体が残っているかもしれない（.*4321.*）\n$")
+                p.kill.assert_called_once_with()
+                p.wait.assert_called_once_with()
 
     def test_reader_over_the_time_limit_is_stopped_and_exit_3(self):
         self.check_over_the_limit("reader")
@@ -533,7 +583,8 @@ class RunColdReadTests(unittest.TestCase):
                 if len(tries) <= failures:
                     raise PermissionError("使用中")
                 real(p)
-            with self.subTest(failures=failures), mock.patch.object(RUN.shutil, "rmtree", busy), mock.patch.object(time, "sleep"):
+            with self.subTest(failures=failures), mock.patch.object(RUN.shutil, "rmtree", busy), \
+                    mock.patch.object(time, "sleep") as sleep:
                 try:
                     RUN.remove_workdir(work, work)
                     raised = False
@@ -542,6 +593,7 @@ class RunColdReadTests(unittest.TestCase):
                 exists = work.exists()
                 real(work, ignore_errors=True)
                 self.assertEqual((raised, exists, len(tries)), (left, left, min(failures + 1, 10)))
+                self.assertEqual(sleep.call_args_list, [mock.call(1)] * min(failures, 9))
 
     def test_preapproval_fixes_the_script_path(self):
         text = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")

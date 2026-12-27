@@ -5,7 +5,7 @@ allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/run_cold_read.py" *) 
 argument-hint: "[引継ぎ資料の絶対パス]"
 metadata:
   provenance: author-preference
-  version: "1.3.5"
+  version: "1.3.6"
 ---
 
 # handoff-cold-read — 引継ぎ資料の冷読
@@ -33,10 +33,22 @@ metadata:
 
 ## 手順
 
-いつ: 引継ぎ資料を書いた後、commit・共有の前に回す。決まり（例: リポジトリの CLAUDE.md）がこの時機に AI 自身が回すことを求めるので、`disable-model-invocation` は付けずに自動起動を許している。副作用は、`claude -p` を 2 回起動して利用枠を使うこと、記録の置き場に 4 つのファイルを書くこと、一時フォルダに読み手の置き場を作って消すこと、PASS の時に資料へ 1 行を置くことだけで、資料の本文・他のファイルは変えない。対象は引継ぎ資料だけ（課題の「次の一手」節は課題の本文と組で読まれるので対象にしない）。以下の `<rec>` は記録の置き場（`record_location`）の絶対パス、`<name>` は `<資料のファイル名>-<YYYYMMDDTHHMMSS>`。
+いつ: 引継ぎ資料を書いた後、commit・共有の前に回す。決まり（例: リポジトリの CLAUDE.md）がこの時機に AI 自身が回すことを求めるので、`disable-model-invocation` は付けずに自動起動を許している。script の副作用は、`claude -p` を 2 回起動して利用枠を使うこと、記録の置き場に 4 つのファイルを書くこと、一時フォルダに読み手の置き場を作って消すことだけで、資料は変えない。資料を変えるのは作者の手順で、冷読の行（PASS・FAIL・未完了）を置くことと、不合格の所を直すことだけ（手順 3 と「使えない時」）。対象は引継ぎ資料だけ（課題の「次の一手」節は課題の本文と組で読まれるので対象にしない）。以下の `<rec>` は記録の置き場（`record_location`）の絶対パス、`<name>` は `<資料のファイル名>-<YYYYMMDDTHHMMSS>`。
 
-1. 冷読を回す: `python -I "${CLAUDE_SKILL_DIR}/scripts/run_cold_read.py" --handoff "<資料の絶対パス>" --records "<rec>"`。script が読み手の置き場を作り、写し 2 つを置き、依頼文の 2 ファイル（`<name>-reader-prompt.txt`・`<name>-judge-prompt.txt`。照合役への依頼文は `judge_launch.prompt_template` の 8 行で、作者の判断を足す道は無い）を書き、読み手（`reader_launch.argv`）と照合役（`judge_launch.argv`。許可は facts と digest の 2 本の script だけで、git を直に許さない。理由は `judge_launch.why`）を順に起動し、出力を `<rec>/<name>-reader.jsonl`・`<rec>/<name>-judge.jsonl` に保存して、読み手の置き場を消す。照合役は `judge_instruction` の 1〜7 を行い、最後の返答に `record_format` の JSON を返す。
-2. 終了コードで分ける: 0 = PASS（`verdict=PASS` と `pass_line=` の行を出す）/ 1 = FAIL（照合役の verdict が PASS でも、`answers` か `fact_check` に fail があれば FAIL。返答が読めない時も、fail の項目を拾えれば FAIL〈無効の回だと決められないので、厳しい側に倒す〉。返答を読めた時は、起動の検査の外れと照合役の未完了を先に取り、3 にする）。`verdict=` の行が無い 1 は判定ではなく script の失敗なので、3 と同じに扱う / 2 = 引数の誤り（資料・記録の置き場を絶対パスで渡し直す。資料が git の作業ツリーの外の時も 2）/ 3 = 未完了（git か claude が無い・起動に失敗した・読み手か照合役が 30 分の上限までに終わらない・置き場の検査に外れた・PASS だが読み手の置き場を消せなかった・返答の全体が 1 つの JSON でない・同じ欄が重なる・答えの漏れ・理由の無い FAIL・決まりの形に合わない PASS）。3 の時は出力の理由の行（claude の失敗では「claude の stderr の末尾:」の行も）を見て、起動できない物と、時間の上限で止まった物は「使えない時」へ（上限で止まった照合役の途中の出力は、合否にも直しにも使わない）、ほかは手順 3 の未完了へ。理由を資料に書く時は自分の言葉の 1 行にし、stderr の文と利用者名の入るパスを写さない。機械が合否に使わないのは、`excess` や `reason` の文だけに書いた fail と、`fact_check` の Q2 か Q3（または両方）の欠け。PASS で `excess` に項目がある時と `fact_check` に欠けがある時は「注意:」の行が出る。`answers` の `reason` の文だけの fail には何も出ない。どれも手順 3 で確かめる。
+1. 冷読を回す: `python -I "${CLAUDE_SKILL_DIR}/scripts/run_cold_read.py" --handoff "<資料の絶対パス>" --records "<rec>"`。Bash のツールの前面の実行は長くても 600 秒で切れるので、`run_in_background: true` で起動し、終わりの通知を待ってから手順 2 へ進む。掛かる時間は、読み手と照合役を合わせてふだん 3 分前後で、混んだ端末では 10 分 46 秒掛かった（止めるのは、それぞれ 1800 秒を過ぎた時）。途中で切れて終了コードが取れない回は、合否にしない。後片付けも走らないので、その回の `claude -p` と一時フォルダの `handoff-cold-read-*` が残っていないかを見て、その回の物と確かめられた物だけを片付けてから、新しく回し直す。script が読み手の置き場を作り、写し 2 つを置き、依頼文の 2 ファイル（`<name>-reader-prompt.txt`・`<name>-judge-prompt.txt`。照合役への依頼文は `judge_launch.prompt_template` の 8 行で、作者の判断を足す道は無い）を書き、読み手（`reader_launch.argv`）と照合役（`judge_launch.argv`。許可は facts と digest の 2 本の script だけで、git を直に許さない。理由は `judge_launch.why`）を順に起動し、出力を `<rec>/<name>-reader.jsonl`・`<rec>/<name>-judge.jsonl` に保存して、読み手の置き場を消す。照合役は `judge_instruction` の 1〜7 を行い、最後の返答に `record_format` の JSON を返す。
+2. 終了コードと出力の行で分ける。
+
+   | 終了コード | 当たる時 | 次にすること |
+   |---|---|---|
+   | 0 = PASS | `verdict=PASS` と `pass_line=` の行が出る | 手順 3 の PASS |
+   | 1 = FAIL（`verdict=FAIL` の行がある） | 照合役の FAIL。verdict が PASS でも、`answers` か `fact_check` に fail がある。返答が読めなくても、fail の項目を拾えた（無効の回だと決められないので、厳しい側に倒す） | 手順 3 の FAIL |
+   | 1 で `verdict=` の行が無い | 判定ではなく script の失敗 | 「使えない時」へ |
+   | 2 = 引数の誤り | 資料・記録の置き場が絶対パスでない、資料が無い、資料が git の作業ツリーの外にある | 絶対パスで渡し直す。作業ツリーの外の資料は、リポジトリの中に置いてから回す |
+   | 3 で「未完了: 」の行が出る（起動できない） | git・python・claude のどれかが無い、起動に失敗した、読み手か照合役が 0 以外で終わった、置き場の検査に外れた、記録の置き場を作れないなど、下の 2 行に当たらない物の全部 | 「使えない時」へ |
+   | 3 で「未完了: claude が 1800 秒で終わらない…」の行が出る | 読み手か照合役が、それぞれ 30 分の上限までに終わらない | 時間の上限で止まった物は「使えない時」へ。照合役の途中の出力は、合否にも直しにも使わない |
+   | 3 で `verdict=未完了` の行が出る | 起動の検査の外れ・照合役の未完了・PASS だが読み手の置き場を消せなかった・返答の全体が 1 つの JSON でない・同じ欄が重なる・答えの漏れ・理由の無い FAIL・決まりの形に合わない PASS | 手順 3 の未完了 |
+
+   返答を読めた時は、起動の検査の外れと照合役の未完了を、fail より先に取る。3 の時は、出力の理由の行（claude の失敗では「claude の stderr の末尾:」の行も）を見て分ける。「注意: claude の本体が残っているかもしれない」の行は、止まっていても出ることがある。その行の番号から起動されたプロセスが残っていないかを見て、この回の `claude -p` と確かめられた物だけを、番号を指定して止める。確かめられない物は止めず、残っているかもしれないことを報告する。理由を資料に書く時は自分の言葉の 1 行にし、stderr の文と利用者名の入るパスを写さない。機械が合否に使わないのは、`excess` や `reason` の文だけに書いた fail と、`fact_check` の Q2 か Q3（または両方）の欠け。PASS で `excess` に項目がある時と `fact_check` に欠けがある時は「注意:」の行が出る。`answers` の `reason` の文だけの fail には何も出ない。どれも手順 3 で確かめる。
 3. 結果の読み方: 判定は `<rec>/<name>-judge.jsonl` の最後の `result` の行の JSON。作者は判定を書き換えない・書き写さない（記録は照合役の出力のファイルそのもの）。受け取った側が回した時は、どの結果でも資料を変えず、「受け取った側」の節に従う。
    - PASS: 次の順に確かめる。
      1. `answers` の `reason` を読む。不合格に当たる事が書いてあれば、FAIL と同じに直して回し直す。

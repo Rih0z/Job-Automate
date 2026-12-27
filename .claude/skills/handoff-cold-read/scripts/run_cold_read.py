@@ -42,6 +42,7 @@ MAX_TEXT = 200  # 照合役の文字を出す時の上限。実際の pass_line 
 # 読み手と照合役の、1 回の起動ごとの時間の上限（秒）。2026-12-26 までの記録では、読み手 75 回の最長が 81 秒、
 # 照合役 71 回の中央値が 100 秒・最長が 425 秒。最長の 4 倍あまりを取った
 CLAUDE_TIMEOUT = 1800
+STOP_TIMEOUT = 30  # taskkill を待つ上限（秒）。混んだ端末の実測では、止め始めてから戻るまで長くて 10 秒ほどだった
 DROP_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")
 
 
@@ -107,7 +108,10 @@ def stop_tree(p: subprocess.Popen) -> None:
     """自分が起動した p を止める。Windows の claude は .cmd の下で動き、p だけを止めると本体が残るので、下のプロセスも止める。"""
     try:
         if os.name == "nt":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=STOP_TIMEOUT, check=True)
+    except (OSError, subprocess.SubprocessError):
+        print(f"注意: claude の本体が残っているかもしれない（taskkill の失敗。番号 {p.pid} を親に持つプロセスを確かめる）")
     finally:
         p.kill()
         p.wait()
