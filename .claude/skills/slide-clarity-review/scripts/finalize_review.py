@@ -18,7 +18,7 @@ reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passe
   applicable:false（対象外）にできるのは applies_when.deck を持つ practice だけ。auto_trigger を持つ practice を
   対象外にするには --facts が要り、機械の条件が成り立つ資料では対象外にできない。
   undetermined:true（画像が無くて判断できない）は、limitations に「描画未確認」がある時だけ使える。
-  「描画未確認の箇所は無い」のように文の終わりで無いと言い切った分は、「描画未確認」に数えない（NOTHING_UNRENDERED）。
+  1 項目の全体が「描画未確認の箇所は無い」の時だけは、「描画未確認」に数えない（NOTHING_UNRENDERED）。
   citations の先頭に任意で [practice-id] を付けられる。対象外にした practice を接頭辞にした引用は不正。
 手順: validate_axes → validate_llm_results → validate_not_applicable → validate_axis_citations → compute_gate → build_record。
   record には target.sha256（点検した .pptx のハッシュ。読めなければ null と limitations の "hash not computed"）と
@@ -32,7 +32,6 @@ import glob
 import hashlib
 import json
 import os
-import re
 import sys
 import traceback
 from datetime import datetime
@@ -56,8 +55,8 @@ except Exception as e:  # _shared を写し忘れた時など。例外のまま�
 SKILL = "slide-clarity-review"
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))  # .claude/skills/<skill>/scripts -> repo root
 DEFAULT_HISTORY = os.path.join(REPO_ROOT, ".claude", "review-history")
-# 「描画未確認の箇所は無い」の形。当てはまらない書き方は未確認として扱う（上限を掛けすぎた時は出し直しで気づけるが、掛け漏れは気づけない）
-NOTHING_UNRENDERED = re.compile(r"描画未確認(の(箇所|スライド|ページ|もの))?\s*[はが:：]?\s*(無い|ない|ありません|なし)(?=\s*(。|$))")
+# 画像を全部見た点検が書いてよい、ただ 1 つの文。言い方を見分けない（上限を掛けすぎた時は出し直しで気づけるが、掛け漏れは気づけない）
+NOTHING_UNRENDERED = "描画未確認の箇所は無い"
 SCORING_ARGS = ("deck", "auto", "review", "practices", "clarity", "facts", "reviewed_at")
 
 
@@ -181,9 +180,13 @@ def main(argv=None):
     if not errors:
         errors = gate.validate_not_applicable(llm_results, llm_practices, totals) + \
             gate.validate_axis_citations(axes, llm_results, set(practices))
-        unrendered = any("描画未確認" in NOTHING_UNRENDERED.sub("", x) for x in review.get("limitations", []))
+        unrendered = [x for x in review.get("limitations", []) if "描画未確認" in x and x.strip().rstrip("。") != NOTHING_UNRENDERED]
         if unrendered:
-            errors += gate.validate_unrendered_caps(axes, clarity)
+            over = gate.validate_unrendered_caps(axes, clarity)
+            if over:
+                over.append("limitations の「%s」を、見ていない画像があるという意味に読んだ。全部の画像を見た点検なら、点を下げずに、この項目を消すか「%s」だけにする"
+                            % ("」「".join(unrendered), NOTHING_UNRENDERED))
+            errors += over
         elif gate.undetermined(llm_results):
             errors.append("undetermined は、limitations に「描画未確認」がある時（画像を渡せなかった点検）だけ使える")
     story = review.get("story_findings")

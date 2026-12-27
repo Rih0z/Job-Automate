@@ -1208,26 +1208,30 @@ class Finalize(unittest.TestCase):
         self.assertEqual(caps, {"ax-design": 14, "ax-legibility": 14})
 
     def test_saying_nothing_is_unrendered_is_not_unrendered(self):
-        """「描画未確認の箇所は無い」は、画像を全部見たという意味。上限を掛けず、undetermined も使わせない（CR-221）。"""
+        """1 項目の全体が「描画未確認の箇所は無い」なら、画像を全部見た点検。上限を掛けず、undetermined も使わせない（CR-221）。
+        ほかの書き方で「描画未確認」を含む物は、どれも未確認として扱う。言い方を見分けると、一部だけ見ていない点検で
+        上限が外れ、黙って高い点が通る（CR-236）。"""
         self.clarity = write_json(self.d, "c.json", {"axes": [
             {"id": i, "weight": 20, "unrendered_max": 14, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
         yes, cannot = {"passed": True}, {"undetermined": True, "reason": "画像が無い"}
-        for note in ("描画未確認の箇所は無い", "描画未確認の箇所がない。", "描画未確認のスライドはありません", "描画未確認なし", "描画未確認の箇所: なし",
-                     "描画未確認のページ：なし", "描画未確認のものは無い",
-                     "全 12 枚の画像を見たので、描画未確認の箇所は無い。折り返しは描画ソフトの差かもしれない"):
-            with self.subTest(note):
-                code, out = self.finalize(self.unrendered(yes, yes, score=90, notes=(note,)))
+        for notes in (("描画未確認の箇所は無い",), (" 描画未確認の箇所は無い。 ", "折り返しは描画ソフトの差かもしれない")):
+            with self.subTest(notes):
+                code, out = self.finalize(self.unrendered(yes, yes, score=90, notes=notes))
                 self.assertEqual(code, 0, out)
-                self.assertEqual(self.finalize(self.unrendered(cannot, yes, notes=(note,)))[0], 3)
-        # 本当に未確認の時は、書き方が違っても上限を掛ける（見落とすと、黙って高い点が通る）
-        for notes in (("描画未確認",), ("描画未確認: 描画ソフトが無い",), ("描画ソフトが無いため描画未確認",), ("描画未確認の図は判断できない",),
-                      ("描画未確認のスライドは 3 枚",), ("描画未確認の箇所は無いとは言えない",), ("描画未確認のスライドはないが、描画未確認の図が 2 つある",),
-                      ("描画未確認の箇所は無い", "描画未確認"), ("描画未確認のため画像はない",), ("描画未確認のまま。問題はない",),
-                      ("描画未確認のまま問題はない",), ("描画未確認の理由: なし",)):
+                self.assertEqual(self.finalize(self.unrendered(cannot, yes, notes=notes))[0], 3)
+        for notes in (("描画未確認",), ("描画ソフトが無いため描画未確認",), ("スライド 3 以外に描画未確認の箇所は無い",),
+                      ("スライド 3 を除き、描画未確認の箇所は無い",), ("本編には描画未確認の箇所は無い",),
+                      ("描画未確認の箇所は無い。ただしスライド 3 は見ていない",), ("描画未確認の箇所は無いとは言えない",),
+                      ("描画未確認のため画像はない",), ("描画未確認なし",), ("描画未確認の箇所は無い", "描画未確認: スライド 3")):
             with self.subTest(notes):
                 code, out = self.finalize(self.unrendered(yes, yes, score=90, notes=notes))
                 self.assertEqual(code, 3, out)
                 self.assertIn("14", out)
+                self.assertIn(notes[-1], out)  # 点を下げるのでなく、書き方を直せばよい時に気づける
+        # 一部だけ見ていない点検は、上限の中の点なら通り、見ていない分は undetermined にできる
+        partly = ("描画未確認: スライド 3",)
+        self.assertEqual(self.finalize(self.unrendered(yes, yes, score=69, notes=partly))[0], 1)  # 80 点に届かない FAIL。形は正しい
+        self.assertEqual(self.finalize(self.unrendered(cannot, yes, score=69, notes=partly))[0], 4)
 
     def test_known_must_failure_wins_over_undetermined(self):
         """画像が無くても分かる重大な違反は、欠けた答えがあっても不合格。"""

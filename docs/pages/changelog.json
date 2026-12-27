@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-27</strong>: 完成したスライドの点検（<code>slide-clarity-review</code> 1.7.2）で、一部のスライドの画像を見ていないのに、画像なしの時の 14 点の上限が外れる穴を塞いだ（<code>CR-236</code>（スライドの点検が、一部だけ見ていない時に点の上限を外してしまう所を直す））。外すのは、項目の全体が決まった文「描画未確認の箇所は無い」と同じ時だけにした。色が明示されない文字の扱いを、観点のデータと手順でそろえた。",
             "<strong>12-27</strong>: 公式準拠の監査（<code>harness-compliance-audit</code> 1.3.0）が、公式の審査の道具が読む <code>REVIEW.md</code> と、workflows の中の決まり（<code>workflows/*/rules/</code>）も受け付けるようにした。これまでは対象の外として断っていた。<code>.claude/</code> にある、必要な時に読む決まり 4 つと合わせて、審査役に渡す公式の原則を対応表で決めた。この種類を監査する時は、食い違いを見つけられるように <code>CLAUDE.md</code> と <code>AGENTS.md</code> も渡す（<code>CR-227</code>（決まりの変更にも使える独立したレビューを用意する））。監査の結果を、変えた中身と結び付けて残す分は、まだ作っていない。",
             "<strong>12-27</strong>: 子プロセスを起動する試験 2 つを速くした（<code>CR-95</code>（子プロセスを起動する試験が遅い））。遅い原因は hook ではなく、<code>python</code> の起動のたびに端末の追加 package が重い部品を読むことと、試験ごとに <code>git</code> の置き場を作り直していたことだった。試験の中の <code>python</code> を追加 package を読まない <code>-S</code> で起動し、図の検査の試験では <code>git</code> の置き場を 1 回だけ作って写す。試験の件数は減らしていない。あわせて図の手順書（<code>architecture-diagram-docs</code> 2.14.7）で、詳細資料の節の頭の順を <code>readable-tech-docs</code> に合わせ、雛形の link を修飾キー（<code>Ctrl</code> など）を押しながら click した時に元の page のタブが替わることがあったのを直した。",
             "<strong>12-27</strong>: 完成したスライドの点検（<code>slide-clarity-review</code> 1.7.1）で、空白だけの文字の色と大きさを数えないようにした（<code>CR-221</code>（スライドの検査が、空白だけの文字の色まで数えて、読める資料を不合格にする所を直す））。前は、白い背景に空白だけの白い文字があると、読める資料でも必須の違反になった。「描画未確認の箇所は無い」と書いた点検に、画像なしの時の 14 点の上限を掛けないようにした。",
