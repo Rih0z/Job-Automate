@@ -210,7 +210,7 @@ def validate_story_findings(findings):
     return errors
 
 
-CITATION_PREFIX = re.compile(r"^\[([a-z][a-z0-9-]*)\]\s")
+CITATION_PREFIX = re.compile(r"^\[((?:presentation\.)?[a-z][a-z0-9-]*)\]\s")
 
 
 def validate_axis_citations(axes, llm_results, known_ids):

@@ -4,9 +4,9 @@
     {
       "source_id": "wcag-contrast",
       "url": "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "ad649a40af1d453dabcbb1e1ce5694358206d929e0e06d18ce88bdd5b5fdb18c",
+      "sha256": "16f0c1b198ee132a306fc63bd3ac35ccb27c70470bff7c5967e35c7f1530c311",
       "excerpts": [
         "at least 18 point or 14 point bold",
         "contrast ratio of at least 4.5:1"
@@ -15,9 +15,9 @@
     {
       "source_id": "assertion-evidence",
       "url": "https://www.assertion-evidence.com/",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "62d6ab302f81c41f0720204b40e39845d3bb9213ebcb36470b047bffc1234c36",
+      "sha256": "e1a3ad2494fd965056b1f8d186d71f29a0e865e307820242ce71047bfb0e549f",
       "excerpts": [
         "you build your presentations on succinct messages (assertions), rather than phrase topics",
         "you provide visual evidence rather than bulleted lists"
@@ -26,9 +26,9 @@
     {
       "source_id": "nngroup-scan",
       "url": "https://www.nngroup.com/articles/how-users-read-on-the-web/",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "7eeaf7e46780b18ecd2cb84df9649b7ddc9a546b691c8f8b47f0f088aeb134c8",
+      "sha256": "7f38aaf0608db5ba514d39fac05b26e2804fda4e13bb24860ce76d81ebb04ac7",
       "excerpts": [
         "the inverted pyramid style, starting with the conclusion",
         "half the word count (or less) than conventional writing",
@@ -48,9 +48,9 @@
     {
       "source_id": "duarte-storytelling",
       "url": "https://www.duarte.com/blog/tips-for-crafting-a-storytelling-presentation/",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "85aa216f752266cb2d0bf13f5aac67ade2c1f2218e4d466ce792b9860063ecc4",
+      "sha256": "2959730126c3ff094cb34ed89d8bba02298d3013c546f68107762a0bfa660e93",
       "excerpts": [
         "using the contrast to keep the audience engaged",
         "When you make your audience the hero, it frees you as a presenter to focus on the problems you get to solve.",
@@ -60,9 +60,9 @@
     {
       "source_id": "duarte-glance",
       "url": "https://www.duarte.com/resources/guides-tools/the-glance-test/",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "fcb597d25e3b948beed20211f66c7bd5d650ebc20b5b063a90f45b59a1149caa",
+      "sha256": "331f0461d84760ec5b0f4cfe4f8248f9225de308f4fbd18e92afe731cf2b8e11",
       "excerpts": [
         "Sharpen your focus to a single, precise point on each slide to avoid muddling your message",
         "Will your audience understand the main point of your slide in 3 seconds or less?"
@@ -71,9 +71,9 @@
     {
       "source_id": "reynolds-design-tips",
       "url": "https://www.garrreynolds.com/design-tips",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "20472402ab55b33d7248cedab240adeeca74d88b4fdb83aa557507c3833e6a55",
+      "sha256": "061b2f37356922908a6fcb1593a5af62228c97905543a23ff363fd9ca0967047",
       "excerpts": [
         "Nothing in your slide should be superfluous.",
         "Your slides should have plenty of empty space"
@@ -82,9 +82,9 @@
     {
       "source_id": "pz-crap",
       "url": "https://presentationzen.com/blog/design-fundamentals-contrast-repetition-alignment-proximity",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "8b9e585c65f41b79b204d8aa0fceaae08ba43abfdb769e999bdb5cda31cc8c3b",
+      "sha256": "97fd971863a6b243ba4d61a95bcc64a7069a7b053d0a34b1cc6ab87690ee267f",
       "excerpts": [
         "they sit on an invisible grid which then makes the design feel clean, related, and easy to follow",
         "When things are close to each other, we read them as belonging together",
@@ -94,9 +94,9 @@
     {
       "source_id": "swd-crushing",
       "url": "https://www.storytellingwithdata.com/blog/2011/08/crushing-on-your-data-viz",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "d2c7ae1c7c71bec9ace0728481f595ef0309da6f9707515292546711db44db99",
+      "sha256": "c33d8c16caeedb1c842079a2a72cbf52d7dfab051ad1f3850ade050accfdce75",
       "excerpts": [
         "Use preattentive attributes (e.g. color, size) to create a visual hierarchy of information",
         "Use color sparingly and strategically."
@@ -105,9 +105,9 @@
     {
       "source_id": "wcag-use-of-color",
       "url": "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "969e2b43a032b50dc79c93ddda9ffebcc65e9b0136ce6a3407c3af467643b7f5",
+      "sha256": "a14bb31eee26dcd31701f36fd1412ad8b850fdcfc56ad036e1d97fb2139b367c",
       "excerpts": [
         "Use information in addition to color, such as shape or text, to convey meaning."
       ]
@@ -115,9 +115,9 @@
     {
       "source_id": "wcag-non-text-contrast",
       "url": "https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "cd94147b314334a6e97e4e094f8178f97d0ae8695b1ab1de989a973f4d833a29",
+      "sha256": "24f41ae18bb10c34cc1ff538e8a395919480866ad08ff63c6a3d8fe63cf5a8f0",
       "excerpts": [
         "contrast ratio of at least 3:1 against adjacent color(s)"
       ]
@@ -125,9 +125,9 @@
     {
       "source_id": "datawrapper-style-guides",
       "url": "https://www.datawrapper.de/blog/colors-for-data-vis-style-guides",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "008b5a26da9d0464d1f8463a97d56fc84a018f37a18d99a3d907fec9974c6554",
+      "sha256": "37a866b50a42f308e478bafa100fc66bdfc73f3c64264d7c9a254b6ff22a2320",
       "excerpts": [
         "Gray is the most important color in data visualization"
       ]
@@ -135,9 +135,9 @@
     {
       "source_id": "datawrapper-background",
       "url": "https://www.datawrapper.de/blog/background-color-of-data-visualizations",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "fa263a74006d80dcf91ea9218f1ba202e870f5a1ea908f6d090e96ab7cfe16ab",
+      "sha256": "9af7161edcbdaac2707139d1d6425a3b66c003197dec27fc72e1812a32a3635a",
       "excerpts": [
         "Your background color should be desaturated, and either very bright or very dark."
       ]
@@ -145,7 +145,7 @@
     {
       "source_id": "okabe-ito-cud",
       "url": "https://jfly.uni-koeln.de/color/",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
       "sha256": "b2f97100088d8e562814c8ccb3ba66f1bca4463cae668fb00ae2992e930306d0",
       "excerpts": [
@@ -155,9 +155,9 @@
     {
       "source_id": "ms-accessible-pptx",
       "url": "https://support.microsoft.com/en-us/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "b6d69ab98429e7939ad5791f803f03c133c6cb517a1c4eac2100c6d812db470c",
+      "sha256": "311bc28b8a3f3ecd7fd2dc7327cd681eae5c567d69fe12c0bdc581d721930a41",
       "excerpts": [
         "Use a larger font size (18pt or larger), sans serif fonts, and sufficient white space.",
         "Strong contrast between text and background makes it easier for people with low vision or colorblindness to see and use the content."
@@ -166,9 +166,9 @@
     {
       "source_id": "kawasaki-102030",
       "url": "https://guykawasaki.com/the_102030_rule/",
-      "fetched_on": "2026-10-30",
+      "fetched_on": "2026-12-28",
       "method": "raw-http",
-      "sha256": "2c4460ecd756da80bfa53d579f9593750884b3233ea673cfb61c73c1b02c8a8d",
+      "sha256": "7a8a2a3920e1b792259b7b24b98a9478aadc081128f822b096e76ba61e06216f",
       "excerpts": [
         "contain no font smaller than thirty points"
       ]

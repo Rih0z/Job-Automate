@@ -6,7 +6,7 @@ allowed-tools: Read Write Glob Grep Agent Bash(python .claude/skills/slide-clari
 argument-hint: "<レビュー対象 .pptx の絶対パス>"
 metadata:
   provenance: domain-prompt
-  version: "1.7.3"
+  version: "1.7.4"
 ---
 
 # 完成スライドの分かりやすさレビュー（点検 → 修正 → 再点検）
@@ -15,7 +15,7 @@ metadata:
 
 > **判定は別エージェント（`readonly-reviewer`）に任せる。** 現在のセッションで採点しない。作成の意図・会話履歴は渡さない。点検員（`readonly-reviewer`）はファイルを書き換えない。修正は作成側セッションが、そのスライドを作った生成 skill（標準の `pptx` skill、または組織の標準テンプレート用の作成 skill など）で行う。
 
-根拠データ: `.claude/skills/_shared/slide-best-practices.json`（出典 URL・著者・機関・原文の抜粋つき）。観点と配点: `criteria/clarity.json`（5 軸・各 20 点）。ランクの意味: `.claude/skills/_shared/review-rubrics.yaml` の `rank5_100`。行動原則（証拠主義・引用義務・非破壊）は同ファイルの `common_principles` を適用する。
+根拠データ: `.claude/skills/_shared/slide-best-practices.json`（出典 URL・著者・機関・原文の抜粋つき）。項目の ID は `presentation.assertion-title` の形で、点検員に渡す物・返却・記録ではこの形を使う（この文書の説明文では、先頭の `presentation.` を省く）。観点と配点: `criteria/clarity.json`（5 軸・各 20 点）。ランクの意味: `.claude/skills/_shared/review-rubrics.yaml` の `rank5_100`。行動原則（証拠主義・引用義務・非破壊）は同ファイルの `common_principles` を適用する。
 
 移植するときの前提: この skill は同じリポジトリの `.claude/skills/_shared/`（`slide-best-practices.json`・`slide-sources/`・`review-rubrics.yaml`・`review-record.schema.json`・`scripts/` の `slide_checks.py`・`append_review_record.py`）を使い、コマンドはリポジトリのルートから実行する前提で書いている。別のプロジェクトへ入れる時は、これらを同じ相対パスに置く（一覧は `docs/slide-creation-kit.html` の「手でコピーする」。その文書が無い環境では、この段落の一覧に従う）。点検員の定義 `readonly-reviewer` が無ければ `general-purpose` に「ファイルを作成・変更・削除しない」と明記して使う。移植先の `.gitignore` にも `/.claude/review-history/slide-clarity-review/` を足す（record には資料の名前・絶対パス・中身の引用が入る）。作業フォルダの既定の置き場 `/.tmp/` も足す（抽出した文面と画像が入る）。試験は `python .claude/skills/_shared/scripts/test_slide_skills.py`。
 
@@ -47,7 +47,7 @@ metadata:
      - `notes_only_context`: ノートが長く画面が短いスライド（ノート 200 字以上かつ画面の 2 倍以上。暫定値）
 3. **別エージェントで観点判定**: `readonly-reviewer` を起動し、下記の入力だけを渡す。
    - `deck-facts.json`（`shapes` の位置・大きさ・塗りを、整列・余白・視線の起点の判定に使わせる。`text_blocks` は、表のセルを含む文面を位置順に並べたもの）、`auto-results.json`、**手順 1b の画像（全スライド。標準出力に出たパスだけを渡し、フォルダごと渡さない。1 枚ずつ開かせる）**
-   - `clarity.json` の軸（id・title・practices）と、軸が参照する `method: llm` の practice の `id` / `title` / `rule` / `check.how` と、適用条件 `applies_when.deck.condition`（ある場合）（severity は渡さない）
+   - `clarity.json` の軸（id・title・practices）と、軸が参照する practice のうち `ext.check.method` が `llm` の物の `id` / `title` / `statement` / `check` と、適用条件 `ext.applies_when.deck.condition`（ある場合）（`ext.severity` と `normativity` は渡さない）
    - 返却形式: `{"axes":[{"id","score","citations":["[practice-id] slide 3: …"]}],"llm_results":[{"practice_id","passed"} | {"practice_id","applicable":false,"reason"} | {"practice_id","undetermined":true,"reason"}],"fixes":[{"slide","practice_id","problem","fix"}],"story_findings":[{"slide","kind","problem","fix"}],"limitations":["…"],"viewed_images":["slide-1.png"]}`。`viewed_images` は、点検員が実際に開いた画像のファイル名の一覧（画像を渡した点検では必ず返させる。手順 4 で、渡した画像と見比べる）。`story_findings` は必須（無ければ空配列）。`limitations` は、点検員が確かめられなかった事（任意。空でない文字列の配列で、record の summary に残る）。下の「話の流れの点検」。各軸 0〜20 点、citations は成果物内の記述の引用を最低 1 つ。引用の先頭に、理由にした観点の id を `[practice-id] ` の形で付けてよい（任意）。
    - **対象外と、判定できないの区別**: 適用条件（`applies_when.deck`）を持つ観点で、資料がその条件に当たらないときだけ `applicable: false` と理由を返す（減点も加点もしない）。適用条件の無い観点は対象外にできない。資料が条件に当たるのに判断材料が足りない観点は、対象外にせず passed を false にし、理由を fixes に書く（画像を渡せない時と、見ていないスライドがある時は、下の `undetermined`）。
    - 点検員への指示に「対象外にした観点を理由に、軸の点を下げない」と「構造の id（`bridge`・`supports-takeaway` など、practice でない id）を軸の引用の接頭辞に使わない」を含める。
@@ -121,8 +121,8 @@ LibreOffice など、実機の PowerPoint と違う描画ソフトを使った�
     {"id": "ax-design", "score": 17, "citations": ["slide 5: 左端が揃っていない図が 2 つある"]},
     {"id": "ax-legibility", "score": 20, "citations": ["slide 2: 本文は明示指定で十分な大きさ"]}
   ],
-  "llm_results": [{"practice_id": "assertion-title", "passed": false}],
-  "fixes": [{"slide": 3, "practice_id": "assertion-title", "problem": "見出しが話題名",
+  "llm_results": [{"practice_id": "presentation.assertion-title", "passed": false}],
+  "fixes": [{"slide": 3, "practice_id": "presentation.assertion-title", "problem": "見出しが話題名",
              "fix": "「売上は 2 年で 2 割伸びた」のように結論の一文にする"}],
   "story_findings": [{"slide": 9, "kind": "tangent", "problem": "製品比較の章が、結論のどの持ち帰りも支えない",
                       "fix": "付録に移すか削り、目次も直す"}],
@@ -131,7 +131,7 @@ LibreOffice など、実機の PowerPoint と違う描画ソフトを使った�
 }
 ```
 
-対象外の例: `{"practice_id": "before-after-order", "applicable": false, "reason": "改善の前後や良い例と悪い例の対を含まない"}`。
+対象外の例: `{"practice_id": "presentation.before-after-order", "applicable": false, "reason": "改善の前後や良い例と悪い例の対を含まない"}`。
 
 実際は 5 軸すべてと、軸が参照する llm 観点すべての判定（合否か、対象外。画像を渡せない時と、見ていないスライドがある時は `undetermined` も）と、`story_findings`（空配列可）が要る（足りないと手順 4 で終了コード 3）。
 
@@ -140,7 +140,7 @@ LibreOffice など、実機の PowerPoint と違う描画ソフトを使った�
 - ゲート: must の機械検査違反が 1 件でもある、または llm 観点の must が不合格、または総合点が 79 点以下なら FAIL。must の失敗が無く、画像が無くて判断できない観点（`undetermined`）が残れば、点数に関わらず未完了（`.claude/skills/_shared/review-conflict-policy.json` の review_outcomes の O1 の順）。
 - ランクはゲートと別: 95 点でも must 違反があれば「ランク S・FAIL」と両方を報告する。
 - `verdict` の PASS / FAIL は修正ループのゲート結果であり、`review-rubrics.yaml` の点数ランクの scale とは別物（ランクは summary に書く）。
-- severity は `slide-best-practices.json` の定義が正。点検員の申告は使わない。
+- severity は `slide-best-practices.json` の `ext.severity` が正（`normativity` は採点に使わない）。点検員の申告は使わない。
 - **点数の決め方（既定は `--score-mode min`）**: 軸の点数 = min(軸が参照する 28 項目の合否から導いた点数（28 項目のうち `closing-slide` と `content-source`、それに軸が参照しない 5 項目は設計図〈deck-spec〉の段階の検査で、完成後の点検では判定も減点もしない。設計図を通していない資料では、締めのスライドと根拠の所在を点検員が画像と `text_blocks` で見て、欠けていれば点検員の点数と `fixes` に出す）, 点検員が付けた点数)。対象外の観点は減点しない（対象外と合格は同じ点）。導出は、must の失敗で −6、llm 判定の should の失敗で −3、機械検査の should の失敗で −2（違反が 3 枚以上なら −4）を、20 点から引く（暫定値）。点検員は、引用を付けて点数を下げられるが、導出点より上げられない。出力の `axis_basis` に、軸ごとの減点の内訳が出る。`--score-mode derived` は導出のみ、`reviewer` は点検員の点数のみ（旧方式）。
 - 二次資料のみを根拠とする practice は should 止まり。出力では「secondary（未照合）」と区別して示す。
 
@@ -183,6 +183,7 @@ limitations: <描画未確認・描画ソフトの差・検査できた割合>
 
 ## 更新履歴
 
+- 1.7.4（2026-12-28）: 根拠データをカタログの共通の形へ移したのに合わせ、読む欄の名前と、項目の ID を直した（`presentation.` が付いた。観点・重さ・点の付き方は同じ。CR-82）
 - 1.7.3（2026-12-27）: `undetermined` を使ってよい時の説明を、SKILL.md と script の出力で、画像を渡せない時と、見ていないスライドがある時の両方にそろえた。点検員が開いた画像の一覧（`viewed_images`）を返し、呼び出し側が点を確定する前に、渡した画像と見比べる手順と、画像の枚数をスライドの数と比べる確認を足した（前は、「スライド 3 は見ていない」とだけ書いた返却に 14 点の上限が掛からなかった）。終了コード 3 の一覧に、真偽値でない判定を足した。必須の条件・軸・配点・合格点は変えていない（CR-241）。
 - 1.7.2（2026-12-27）: 14 点の上限を外すのは、`limitations` の 1 項目の全体が「描画未確認の箇所は無い」の時だけにした（1.7.1 は、「スライド 3 以外に描画未確認の箇所は無い」のように一部を見ていない点検でも外していた）。色が明示されない文字の扱いは、観点のデータ（`contrast-minimum` の `check.how`）に書き、手順での打ち消しを消した。終了コード 3 の一覧と返却例の漏れを足した（CR-236）。
 - 1.7.1（2026-12-27）: 空白だけの文字の色と大きさを数えないようにした（前は、白い背景に空白だけの白い文字があると、読める資料でも必須の違反になった）。「描画未確認の箇所は無い」と書いた点検に 14 点の上限を掛けないようにした。画像を渡した点検での `contrast-minimum` の判定の仕方を、点検員への指示に足した。候補・終了コード 3 の条件・抜け道を箇条書きに分けた（CR-221）。

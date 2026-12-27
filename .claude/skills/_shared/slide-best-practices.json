@@ -1,1088 +1,1320 @@
 {
-  "schema": "slide-best-practices/v1",
+  "schema": "best-practice-catalog/v1",
+  "domain": "presentation",
+  "title": "スライドの構成と見せ方",
   "sources": [
     {
       "id": "wcag-contrast",
       "title": "Understanding Success Criterion 1.4.3: Contrast (Minimum)",
+      "publisher": "W3C Web Accessibility Initiative (WAI)",
+      "authority": "standard",
       "url": "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
-      "kind": "standard",
-      "authors": [],
-      "organization": "W3C Web Accessibility Initiative (WAI)",
-      "year": "2018",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "W3C Software and Document License（ページの末尾のリンク先）",
+      "ext": {
+        "kind": "standard",
+        "year": "2018",
+        "verification": "fetched"
+      }
     },
     {
       "id": "assertion-evidence",
       "title": "The Assertion-Evidence Approach",
+      "publisher": "Leonhard Center, Penn State University",
+      "authority": "article",
       "url": "https://www.assertion-evidence.com/",
-      "kind": "article",
       "authors": [
         "Michael Alley"
       ],
-      "organization": "Leonhard Center, Penn State University",
-      "year": "n.d.",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "fetched"
+      }
     },
     {
       "id": "nngroup-scan",
       "title": "How Users Read on the Web",
+      "publisher": "Nielsen Norman Group",
+      "authority": "article",
       "url": "https://www.nngroup.com/articles/how-users-read-on-the-web/",
-      "kind": "article",
       "authors": [
         "Jakob Nielsen"
       ],
-      "organization": "Nielsen Norman Group",
-      "year": "1997",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "All rights reserved（ページの表示。短い引用だけにする）",
+      "ext": {
+        "kind": "article",
+        "year": "1997",
+        "verification": "fetched"
+      }
     },
     {
       "id": "cowan-2001",
       "title": "The magical number 4 in short-term memory: a reconsideration of mental storage capacity",
+      "publisher": "Behavioral and Brain Sciences 24(1)",
+      "authority": "article",
       "url": "https://pubmed.ncbi.nlm.nih.gov/11515286/",
-      "kind": "paper",
       "authors": [
         "Nelson Cowan"
       ],
-      "organization": "Behavioral and Brain Sciences 24(1)",
-      "year": "2001",
-      "verification": "fetched",
       "retrieved_on": "2026-10-30",
-      "max_age_days": 1095
+      "max_age_days": 1095,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "論文の要旨のページ。2026-12-28 の取り直しでは、cookie を求めるページだけが返り、要旨を読めなかった。引用は 2026-10-30 に取った本文（sha256 は _shared/slide-sources/fetch-log.json）と照合した。",
+      "ext": {
+        "kind": "paper",
+        "year": "2001",
+        "verification": "fetched"
+      }
     },
     {
       "id": "duarte-storytelling",
       "title": "7 Storytelling Tips for Better Business Presentations",
+      "publisher": "Duarte, Inc.",
+      "authority": "article",
       "url": "https://www.duarte.com/blog/tips-for-crafting-a-storytelling-presentation/",
-      "kind": "article",
       "authors": [
         "Josh Storie"
       ],
-      "organization": "Duarte, Inc.",
-      "year": "2026",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 365
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "2026",
+        "verification": "fetched"
+      }
     },
     {
       "id": "duarte-glance",
       "title": "Get the Point Across Fast with The Glance Test",
+      "publisher": "Duarte, Inc.",
+      "authority": "article",
       "url": "https://www.duarte.com/resources/guides-tools/the-glance-test/",
-      "kind": "article",
-      "authors": [],
-      "organization": "Duarte, Inc.",
-      "year": "n.d.",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 365
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "fetched"
+      }
     },
     {
       "id": "reynolds-design-tips",
       "title": "How to Design a Great Presentation",
+      "publisher": "garrreynolds.com",
+      "authority": "article",
       "url": "https://www.garrreynolds.com/design-tips",
-      "kind": "article",
       "authors": [
         "Garr Reynolds"
       ],
-      "organization": "garrreynolds.com",
-      "year": "n.d.",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "fetched"
+      }
     },
     {
       "id": "pz-crap",
       "title": "Design Fundamentals: Contrast, Repetition, Alignment, Proximity",
+      "publisher": "Presentation Zen",
+      "authority": "article",
       "url": "https://presentationzen.com/blog/design-fundamentals-contrast-repetition-alignment-proximity",
-      "kind": "article",
       "authors": [
         "Garr Reynolds"
       ],
-      "organization": "Presentation Zen",
-      "year": "n.d.",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "fetched"
+      }
     },
     {
       "id": "swd-crushing",
       "title": "crushing on your data viz",
+      "publisher": "storytelling with data",
+      "authority": "article",
       "url": "https://www.storytellingwithdata.com/blog/2011/08/crushing-on-your-data-viz",
-      "kind": "article",
       "authors": [
         "Cole Nussbaumer Knaflic"
       ],
-      "organization": "storytelling with data",
-      "year": "2011",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "All rights reserved（ページの表示。短い引用だけにする）",
+      "ext": {
+        "kind": "article",
+        "year": "2011",
+        "verification": "fetched"
+      }
     },
     {
       "id": "wcag-use-of-color",
       "title": "Understanding Success Criterion 1.4.1: Use of Color",
+      "publisher": "W3C Web Accessibility Initiative (WAI)",
+      "authority": "standard",
       "url": "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html",
-      "kind": "standard",
-      "authors": [],
-      "organization": "W3C Web Accessibility Initiative (WAI)",
-      "year": "2018",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "W3C Software and Document License（ページの末尾のリンク先）",
+      "ext": {
+        "kind": "standard",
+        "year": "2018",
+        "verification": "fetched"
+      }
     },
     {
       "id": "wcag-non-text-contrast",
       "title": "Understanding Success Criterion 1.4.11: Non-text Contrast",
+      "publisher": "W3C Web Accessibility Initiative (WAI)",
+      "authority": "standard",
       "url": "https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html",
-      "kind": "standard",
-      "authors": [],
-      "organization": "W3C Web Accessibility Initiative (WAI)",
-      "year": "2018",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "W3C Software and Document License（ページの末尾のリンク先）",
+      "ext": {
+        "kind": "standard",
+        "year": "2018",
+        "verification": "fetched"
+      }
     },
     {
       "id": "datawrapper-style-guides",
       "title": "A detailed guide to colors in data vis style guides",
+      "publisher": "Datawrapper",
+      "authority": "article",
       "url": "https://www.datawrapper.de/blog/colors-for-data-vis-style-guides",
-      "kind": "article",
       "authors": [
         "Lisa Charlotte Muth"
       ],
-      "organization": "Datawrapper",
-      "year": "n.d.",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "fetched"
+      }
     },
     {
       "id": "datawrapper-background",
       "title": "What background color should your data vis have?",
+      "publisher": "Datawrapper",
+      "authority": "article",
       "url": "https://www.datawrapper.de/blog/background-color-of-data-visualizations",
-      "kind": "article",
       "authors": [
         "Lisa Charlotte Muth"
       ],
-      "organization": "Datawrapper",
-      "year": "2022",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "2022",
+        "verification": "fetched"
+      }
     },
     {
       "id": "okabe-ito-cud",
       "title": "Color Universal Design (CUD) - How to make figures and presentations that are friendly to Colorblind people",
+      "publisher": "Jikei Medical School; University of Tokyo (Institute for Molecular and Cellular Biosciences)",
+      "authority": "article",
       "url": "https://jfly.uni-koeln.de/color/",
-      "kind": "article",
       "authors": [
         "Masataka Okabe",
         "Kei Ito"
       ],
-      "organization": "Jikei Medical School; University of Tokyo (Institute for Molecular and Cellular Biosciences)",
-      "year": "2002",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 1095
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 1095,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "best_practices_catalog.py fetch は 403 になる。_shared/slide-sources/README.md の手順の curl で取った。本文は 2026-10-30 に取った物と同じだった。",
+      "ext": {
+        "kind": "article",
+        "year": "2002",
+        "verification": "fetched"
+      }
     },
     {
       "id": "ms-accessible-pptx",
       "title": "Make your PowerPoint presentations accessible to people with disabilities",
+      "publisher": "Microsoft Corporation (Microsoft Support)",
+      "authority": "article",
       "url": "https://support.microsoft.com/en-us/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities",
-      "kind": "article",
-      "authors": [],
-      "organization": "Microsoft Corporation (Microsoft Support)",
-      "year": "n.d.",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 365
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "fetched"
+      }
     },
     {
       "id": "kawasaki-102030",
       "title": "The 10/20/30 Rule of PowerPoint",
+      "publisher": "guykawasaki.com",
+      "authority": "article",
       "url": "https://guykawasaki.com/the_102030_rule/",
-      "kind": "article",
       "authors": [
         "Guy Kawasaki"
       ],
-      "organization": "guykawasaki.com",
-      "year": "2005",
-      "verification": "fetched",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 1095
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 1095,
+      "read_status": "verbatim",
+      "license": "All rights reserved（ページの表示。短い引用だけにする）",
+      "ext": {
+        "kind": "article",
+        "year": "2005",
+        "verification": "fetched"
+      }
     },
     {
       "id": "mayer-aace",
       "title": "A Picture is Worth a Thousand Words: A Summary of Mayer's 12 Principles of Multimedia Learning",
+      "publisher": "AACE Review",
+      "authority": "article",
       "url": "https://aace.org/review/designing-online-learning-spaces-3-a-picture-is-worth-a-thousand-words-a-summary-of-mayers-12-principles-of-multimedia-learning/",
-      "kind": "article",
-      "authors": [],
-      "organization": "AACE Review (Mayer の原典の要約記事)",
-      "year": "n.d.",
-      "verification": "secondary",
-      "retrieved_on": "2026-10-30",
-      "max_age_days": 730
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 730,
+      "read_status": "verbatim",
+      "license": "All rights reserved（ページの表示。短い引用だけにする）",
+      "note": "Mayer の原典の要約記事。引用はこの記事の文で、原典は読んでいない（ext.verification は secondary）。",
+      "ext": {
+        "kind": "article",
+        "year": "n.d.",
+        "verification": "secondary"
+      }
     }
   ],
   "practices": [
     {
-      "id": "assertion-title",
-      "category": "message",
+      "id": "presentation.assertion-title",
       "title": "スライドの見出しは主張の一文にする",
-      "rule": "各スライドの見出しは話題の名詞句ではなく、言いたい結論を述べる文にする。",
+      "statement": "各スライドの見出しは話題の名詞句ではなく、言いたい結論を述べる文にする。",
       "rationale": "見出しだけでスライドの要点が伝わると、聴衆は本文を読まずに流れを追える。",
-      "severity": "must",
-      "check": {
-        "method": "llm",
-        "how": "見出しだけを順に読み、それぞれが結論（主張）を述べる文になっているか判定する。"
-      },
+      "check": "見出しだけを順に読み、それぞれが結論（主張）を述べる文になっているか判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "assertion-evidence",
           "locator": "web page body",
-          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics"
+          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "日本語では体言止めの話題名（例: 売上の推移）を不合格、主張文（例: 売上は 2 割伸びた）を合格とする。"
+      "adaptation": "日本語では体言止めの話題名（例: 売上の推移）を不合格、主張文（例: 売上は 2 割伸びた）を合格とする。",
+      "ext": {
+        "category": "message",
+        "severity": "must",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "visual-evidence",
-      "category": "visual",
+      "id": "presentation.visual-evidence",
       "title": "主張の根拠は箇条書きより図表で示す",
-      "rule": "主張を支える根拠は、可能な限り図・表・画像などの視覚的な証拠で示す。",
+      "statement": "主張を支える根拠は、可能な限り図・表・画像などの視覚的な証拠で示す。",
       "rationale": "箇条書きの羅列より、図表の方が主張と根拠の関係が一目で伝わる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "主張スライドの根拠が箇条書きだけになっていないか、図表で示せる内容が文章になっていないかを判定する。"
-      },
+      "check": "主張スライドの根拠が箇条書きだけになっていないか、図表で示せる内容が文章になっていないかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "assertion-evidence",
           "locator": "web page body",
-          "quote": "you provide visual evidence rather than bulleted lists"
+          "quote": "you provide visual evidence rather than bulleted lists",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "技術・科学向けの手法を一般の業務資料に広げた解釈。手順や定義の列挙は箇条書きでよい。"
+      "adaptation": "技術・科学向けの手法を一般の業務資料に広げた解釈。手順や定義の列挙は箇条書きでよい。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "conclusion-first",
-      "category": "message",
+      "id": "presentation.conclusion-first",
       "title": "結論を先に置く",
-      "rule": "資料全体と各スライドで、結論を最初に示し、理由や詳細を後に続ける。",
+      "statement": "資料全体と各スライドで、結論を最初に示し、理由や詳細を後に続ける。",
       "rationale": "読み手は最初の数語で読むかを決めるため、結論が先にあると要点が確実に届く。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "デッキの冒頭と各スライドの先頭で、結論が最初に述べられているかを判定する。"
-      },
+      "check": "デッキの冒頭と各スライドの先頭で、結論が最初に述べられているかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "nngroup-scan",
           "locator": "list of writing guidelines",
-          "quote": "the inverted pyramid style, starting with the conclusion"
+          "quote": "the inverted pyramid style, starting with the conclusion",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は Web 文章の研究。スライドの構成にも同じ読まれ方が当てはまるとみなした解釈。"
+      "adaptation": "出典は Web 文章の研究。スライドの構成にも同じ読まれ方が当てはまるとみなした解釈。",
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "concise-text",
-      "category": "text",
+      "id": "presentation.concise-text",
       "title": "本文量を抑える",
-      "rule": "1 スライドの本文は短くし、長い説明は分割するか口頭に回す。",
+      "statement": "1 スライドの本文は短くし、長い説明は分割するか口頭に回す。",
       "rationale": "読み手は全文を読まず拾い読みするため、文章量が少ない方が使いやすさが高い。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "本文の文字数（表・グループ内を含む）が上限以下か。",
-        "scope": "deck",
-        "metric": "body_chars",
-        "op": "max",
-        "threshold": 200,
-        "threshold_origin": "adaptation"
-      },
+      "check": "本文の文字数（表・グループ内を含む）が上限以下か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "nngroup-scan",
           "locator": "list of writing guidelines",
-          "quote": "half the word count (or less) than conventional writing"
+          "quote": "half the word count (or less) than conventional writing",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "上限 200 文字は運用上の目安（HTML スライドの規約では 1 段落 150 文字・分割判断 200 文字）。出典は『従来の半分以下』と述べるのみで数値は与えない。"
+      "adaptation": "上限 200 文字は運用上の目安（HTML スライドの規約では 1 段落 150 文字・分割判断 200 文字）。出典は『従来の半分以下』と述べるのみで数値は与えない。",
+      "ext": {
+        "category": "text",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "body_chars",
+          "op": "max",
+          "threshold": 200,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "bullets-limit",
-      "category": "text",
+      "id": "presentation.bullets-limit",
       "title": "箇条書きの項目数を抑える",
-      "rule": "1 スライドに並べる項目は少数にし、多い場合は分割または階層化する。",
+      "statement": "1 スライドに並べる項目は少数にし、多い場合は分割または階層化する。",
       "rationale": "短期記憶が一度に扱える単位は少数で、並べすぎると保持されない。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "タイトル以外の非空段落数が上限以下か。",
-        "scope": "deck",
-        "metric": "bullet_count",
-        "op": "max",
-        "threshold": 5,
-        "threshold_origin": "adaptation"
-      },
+      "check": "タイトル以外の非空段落数が上限以下か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "cowan-2001",
           "locator": "abstract",
-          "quote": "it is only three to five chunks"
+          "quote": "it is only three to five chunks",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は 3〜5 単位と述べる。上限 5 はその上端に合わせた運用値（HTML スライド規約の上位項目 5 以内と整合）。"
+      "adaptation": "出典は 3〜5 単位と述べる。上限 5 はその上端に合わせた運用値（HTML スライド規約の上位項目 5 以内と整合）。",
+      "ext": {
+        "category": "text",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "bullet_count",
+          "op": "max",
+          "threshold": 5,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "points-limit",
-      "category": "text",
+      "id": "presentation.points-limit",
       "title": "構成段階で 1 枚の要点数を抑える",
-      "rule": "構成仕様の段階で、1 スライドの要点（points）を少数にする。",
+      "statement": "構成仕様の段階で、1 スライドの要点（points）を少数にする。",
       "rationale": "作る前に絞らないと、生成後に詰め込みが起きる。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "構成仕様の points の件数が上限以下か。",
-        "scope": "deck-spec",
-        "metric": "points_count",
-        "op": "max",
-        "threshold": 5,
-        "threshold_origin": "adaptation"
-      },
+      "check": "構成仕様の points の件数が上限以下か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "cowan-2001",
           "locator": "abstract",
-          "quote": "it is only three to five chunks"
+          "quote": "it is only three to five chunks",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "bullets-limit と同じ根拠・同じ上限。構成仕様側の検査。"
+      "adaptation": "bullets-limit と同じ根拠・同じ上限。構成仕様側の検査。",
+      "ext": {
+        "category": "text",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "points_count",
+          "op": "max",
+          "threshold": 5,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "one-idea",
-      "category": "message",
+      "id": "presentation.one-idea",
       "title": "1 スライドに 1 つの要点",
-      "rule": "各スライドは 1 つの要点に絞り、複数の主張を混在させない。",
+      "statement": "各スライドは 1 つの要点に絞り、複数の主張を混在させない。",
       "rationale": "要点が複数あると、聴衆はどこを見るべきか分からず主張がぼやける。",
-      "severity": "must",
-      "check": {
-        "method": "llm",
-        "how": "スライドごとに要点を一文で言えるか。複数の主張が混じっていないかを判定する。"
-      },
+      "check": "スライドごとに要点を一文で言えるか。複数の主張が混じっていないかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "duarte-glance",
           "locator": "tool description list",
-          "quote": "Sharpen your focus to a single, precise point on each slide to avoid muddling your message"
+          "quote": "Sharpen your focus to a single, precise point on each slide to avoid muddling your message",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は発行元（Duarte）の指針で、実証研究ではない。"
+      "adaptation": "出典は発行元（Duarte）の指針で、実証研究ではない。",
+      "ext": {
+        "category": "message",
+        "severity": "must",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "glance-test",
-      "category": "delivery",
+      "id": "presentation.glance-test",
       "title": "数秒で要点が伝わる",
-      "rule": "スライドを数秒見ただけで、聴衆が主な要点を理解できる状態にする。",
+      "statement": "スライドを数秒見ただけで、聴衆が主な要点を理解できる状態にする。",
       "rationale": "発表中の聴衆は聞きながら見るため、読み込みを要する資料は伝わらない。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "スライドを数秒だけ見たと仮定して、要点を言えるか判定する。文字量・視線の流れ・要素数を根拠にする。"
-      },
+      "check": "スライドを数秒だけ見たと仮定して、要点を言えるか判定する。文字量・視線の流れ・要素数を根拠にする。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "duarte-glance",
           "locator": "page lead",
-          "quote": "Will your audience understand the main point of your slide in 3 seconds or less?"
+          "quote": "Will your audience understand the main point of your slide in 3 seconds or less?",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "3 秒は発行元の目安で、実証研究ではない。"
+      "adaptation": "3 秒は発行元の目安で、実証研究ではない。",
+      "ext": {
+        "category": "delivery",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "min-font",
-      "category": "accessibility",
+      "id": "presentation.min-font",
       "title": "文字サイズを下限以上にする",
-      "rule": "本文の文字サイズは、遠くからでも読める下限を下回らない。",
+      "statement": "本文の文字サイズは、遠くからでも読める下限を下回らない。",
       "rationale": "小さい文字は読み取れない。基準側も『大きい文字』を一定以上の大きさとして定義している。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "明示指定された文字サイズの最小値が下限以上か（継承値は判定不能として扱う）。",
-        "scope": "deck",
-        "metric": "min_font_pt",
-        "op": "min",
-        "threshold": 18,
-        "threshold_origin": "source"
-      },
+      "check": "明示指定された文字サイズの最小値が下限以上か（継承値は判定不能として扱う）。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "ms-accessible-pptx",
           "locator": "fonts and white space",
-          "quote": "Use a larger font size (18pt or larger), sans serif fonts, and sufficient white space."
+          "quote": "Use a larger font size (18pt or larger), sans serif fonts, and sufficient white space.",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "wcag-contrast",
           "locator": "definition of large scale text",
-          "quote": "at least 18 point or 14 point bold"
+          "quote": "at least 18 point or 14 point bold",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "kawasaki-102030",
           "locator": "the rule",
-          "quote": "contain no font smaller than thirty points"
+          "quote": "contain no font smaller than thirty points",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "下限 18 は出典（アクセシビリティ指針）の値。室内で発表する場合は 30 ポイントを下限とする意見もあり（Kawasaki）、発表用途では 18 を最低線として可能な限り大きくする。基準 WCAG の 18 ポイントは『大きい文字』の定義であり、本文の最小サイズの要求ではない。"
+      "adaptation": "下限 18 は出典（アクセシビリティ指針）の値。室内で発表する場合は 30 ポイントを下限とする意見もあり（Kawasaki）、発表用途では 18 を最低線として可能な限り大きくする。基準 WCAG の 18 ポイントは『大きい文字』の定義であり、本文の最小サイズの要求ではない。",
+      "ext": {
+        "category": "accessibility",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "min_font_pt",
+          "op": "min",
+          "threshold": 18,
+          "threshold_origin": "source"
+        }
+      }
     },
     {
-      "id": "contrast-minimum",
-      "category": "accessibility",
+      "id": "presentation.contrast-minimum",
       "title": "文字と背景のコントラストを確保する",
-      "rule": "文字と背景の明暗差（コントラスト比）を、基準で定められた値以上にする。",
+      "statement": "文字と背景の明暗差（コントラスト比）を、基準で定められた値以上にする。",
       "rationale": "コントラストが低い文字は、視力や環境によって読めなくなる。",
-      "severity": "must",
-      "check": {
-        "method": "llm",
-        "how": "文字色と背景色の組み合わせを確認し、基準を下回る箇所を挙げる。色が明示されない箇所は、スライドの画像がある時は画像で読めるかを見て合否を決め、画像が無い時は判定不能として記録する。"
-      },
+      "check": "文字色と背景色の組み合わせを確認し、基準を下回る箇所を挙げる。色が明示されない箇所は、スライドの画像がある時は画像で読めるかを見て合否を決め、画像が無い時は判定不能として記録する。",
+      "normativity": "must",
       "evidence": [
         {
           "source_id": "wcag-contrast",
           "locator": "Success Criterion text",
-          "quote": "contrast ratio of at least 4.5:1"
+          "quote": "contrast ratio of at least 4.5:1",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "ms-accessible-pptx",
           "locator": "text and background colors",
-          "quote": "Strong contrast between text and background makes it easier for people with low vision or colorblindness to see and use the content."
+          "quote": "Strong contrast between text and background makes it easier for people with low vision or colorblindness to see and use the content.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "基準は通常の文字で 4.5:1、大きい文字で 3:1。ここでは通常の文字の値を採る。機械で測れる組（文字色・背景色が両方明示）は contrast-measured が担い、継承色・テーマ色・画像上の文字はこの観点で判定する。"
-    },
-    {
-      "id": "focal-point",
-      "category": "visual",
-      "title": "視線が最初に向かう要素を決める",
-      "rule": "色や大きさの差で情報に階層をつけ、最初に見てほしい要素を 1 つに絞る。",
-      "rationale": "視線の行き先が設計されていないと、重要でない要素が先に目に入る。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "スライドから目を離して見直した時に最初に目が行く要素が、伝えたい要点と一致しているかを判定する。"
-      },
-      "evidence": [
-        {
-          "source_id": "swd-crushing",
-          "locator": "tip 2: Highlight the important stuff",
-          "quote": "Use preattentive attributes (e.g. color, size) to create a visual hierarchy of information"
+      "adaptation": "基準は通常の文字で 4.5:1、大きい文字で 3:1。ここでは通常の文字の値を採る。機械で測れる組（文字色・背景色が両方明示）は contrast-measured が担い、継承色・テーマ色・画像上の文字はこの観点で判定する。",
+      "ext": {
+        "category": "accessibility",
+        "severity": "must",
+        "check": {
+          "method": "llm"
         }
-      ],
-      "adaptation": "出典はデータ可視化向けの助言。スライド全体の視覚設計に広げた解釈。"
-    },
-    {
-      "id": "focal-spec",
-      "category": "visual",
-      "title": "構成段階で視線の起点を決める",
-      "rule": "構成仕様の段階で、本文スライドごとに視線が最初に向かう要素（図・数字・画像・見出し）を決める。",
-      "rationale": "作る前に起点を決めないと、生成後に強調がばらつく。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "本文スライドの focal_element が none でないか。",
-        "scope": "deck-spec",
-        "metric": "focal_element_present",
-        "op": "required"
-      },
-      "evidence": [
-        {
-          "source_id": "swd-crushing",
-          "locator": "tip 2: Highlight the important stuff",
-          "quote": "Use preattentive attributes (e.g. color, size) to create a visual hierarchy of information"
-        }
-      ],
-      "adaptation": "focal-point と同じ根拠。構成仕様側の検査で、役割が content のスライドだけを対象にする。",
-      "applies_when": {
-        "role_in": [
-          "content"
-        ]
       }
     },
     {
-      "id": "color-restraint",
-      "category": "visual",
-      "title": "色の使用を絞る",
-      "rule": "強調色は要点にだけ使い、色数と強調の面積を小さく保つ。",
-      "rationale": "色を多用すると、どこが重要かが分からなくなる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "強調色の使われ方を確認し、要点以外に強調色が使われていないか、色数が多すぎないかを判定する。強調色の面積は小さい範囲に収まっているか。"
-      },
+      "id": "presentation.focal-point",
+      "title": "視線が最初に向かう要素を決める",
+      "statement": "色や大きさの差で情報に階層をつけ、最初に見てほしい要素を 1 つに絞る。",
+      "rationale": "視線の行き先が設計されていないと、重要でない要素が先に目に入る。",
+      "check": "スライドから目を離して見直した時に最初に目が行く要素が、伝えたい要点と一致しているかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "swd-crushing",
           "locator": "tip 2: Highlight the important stuff",
-          "quote": "Use color sparingly and strategically."
+          "quote": "Use preattentive attributes (e.g. color, size) to create a visual hierarchy of information",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "面積比の目安（強調色は小さく、機能色は最小限）は運用上の値で、出典は定量値を与えない。"
+      "adaptation": "出典はデータ可視化向けの助言。スライド全体の視覚設計に広げた解釈。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "declutter-whitespace",
-      "category": "visual",
+      "id": "presentation.focal-spec",
+      "title": "構成段階で視線の起点を決める",
+      "statement": "構成仕様の段階で、本文スライドごとに視線が最初に向かう要素（図・数字・画像・見出し）を決める。",
+      "rationale": "作る前に起点を決めないと、生成後に強調がばらつく。",
+      "check": "本文スライドの focal_element が none でないか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swd-crushing",
+          "locator": "tip 2: Highlight the important stuff",
+          "quote": "Use preattentive attributes (e.g. color, size) to create a visual hierarchy of information",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "focal-point と同じ根拠。構成仕様側の検査で、役割が content のスライドだけを対象にする。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "focal_element_present",
+          "op": "required"
+        },
+        "applies_when": {
+          "role_in": [
+            "content"
+          ]
+        }
+      }
+    },
+    {
+      "id": "presentation.color-restraint",
+      "title": "色の使用を絞る",
+      "statement": "強調色は要点にだけ使い、色数と強調の面積を小さく保つ。",
+      "rationale": "色を多用すると、どこが重要かが分からなくなる。",
+      "check": "強調色の使われ方を確認し、要点以外に強調色が使われていないか、色数が多すぎないかを判定する。強調色の面積は小さい範囲に収まっているか。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "swd-crushing",
+          "locator": "tip 2: Highlight the important stuff",
+          "quote": "Use color sparingly and strategically.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "面積比の目安（強調色は小さく、機能色は最小限）は運用上の値で、出典は定量値を与えない。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
+    },
+    {
+      "id": "presentation.declutter-whitespace",
       "title": "不要な要素を除き、余白を残す",
-      "rule": "要点に寄与しない装飾・ロゴ・重複した文字を除き、余白を十分に残す。",
+      "statement": "要点に寄与しない装飾・ロゴ・重複した文字を除き、余白を十分に残す。",
       "rationale": "余分な要素は雑音になり、要点が埋もれる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "要点に寄与しない要素（装飾・繰り返しのロゴ・重複情報）の有無と、余白が確保されているかを判定する。"
-      },
+      "check": "要点に寄与しない要素（装飾・繰り返しのロゴ・重複情報）の有無と、余白が確保されているかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "reynolds-design-tips",
           "locator": "slide design section",
-          "quote": "Nothing in your slide should be superfluous."
+          "quote": "Nothing in your slide should be superfluous.",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "reynolds-design-tips",
           "locator": "slide design section",
-          "quote": "Your slides should have plenty of empty space"
+          "quote": "Your slides should have plenty of empty space",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "ms-accessible-pptx",
           "locator": "fonts and white space",
-          "quote": "Use a larger font size (18pt or larger), sans serif fonts, and sufficient white space."
+          "quote": "Use a larger font size (18pt or larger), sans serif fonts, and sufficient white space.",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "mayer-aace",
           "locator": "Coherence Principle",
-          "quote": "Extraneous words, pictures, or sounds hinder learning."
+          "quote": "Extraneous words, pictures, or sounds hinder learning.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "Mayer の項は二次資料（要約記事）のため補強としてのみ使う。"
+      "adaptation": "Mayer の項は二次資料（要約記事）のため補強としてのみ使う。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "alignment-consistency",
-      "category": "visual",
+      "id": "presentation.alignment-consistency",
       "title": "整列・近接・反復をそろえる",
-      "rule": "要素を共通の線に揃え、関連するものを近づけ、同じ役割の要素は同じ書式にする。",
+      "statement": "要素を共通の線に揃え、関連するものを近づけ、同じ役割の要素は同じ書式にする。",
       "rationale": "整列と近接は関係を示し、反復は資料全体の統一感を作る。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "要素の左端・中心の揃い、関連要素のまとまり、同役割の見出し・図の書式の一貫性を判定する。"
-      },
+      "check": "要素の左端・中心の揃い、関連要素のまとまり、同役割の見出し・図の書式の一貫性を判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "pz-crap",
           "locator": "Alignment",
-          "quote": "they sit on an invisible grid which then makes the design feel clean, related, and easy to follow"
+          "quote": "they sit on an invisible grid which then makes the design feel clean, related, and easy to follow",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "pz-crap",
           "locator": "Proximity",
-          "quote": "When things are close to each other, we read them as belonging together"
+          "quote": "When things are close to each other, we read them as belonging together",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "pz-crap",
           "locator": "Repetition",
-          "quote": "they subtly connect slides together and create a sense of unity and familiarity"
+          "quote": "they subtly connect slides together and create a sense of unity and familiarity",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は非デザイナー向けのデザイン原則の解説。"
+      "adaptation": "出典は非デザイナー向けのデザイン原則の解説。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "storyline-contrast",
-      "category": "message",
+      "id": "presentation.storyline-contrast",
       "title": "聴衆を主役に、現状と望ましい姿を対比する",
-      "rule": "話の流れは、聴衆の課題を主役にし、現状と望ましい姿を交互に示して対比をつくる。",
+      "statement": "話の流れは、聴衆の課題を主役にし、現状と望ましい姿を交互に示して対比をつくる。",
       "rationale": "対比があると聴衆の関心が続き、提案の意味が伝わる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "資料が発表者側の話ではなく聴衆の課題を中心にしているか、現状と望ましい姿の対比があるかを判定する。"
-      },
+      "check": "資料が発表者側の話ではなく聴衆の課題を中心にしているか、現状と望ましい姿の対比があるかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "duarte-storytelling",
           "locator": "tip 4: Add Contrast",
-          "quote": "using the contrast to keep the audience engaged"
+          "quote": "using the contrast to keep the audience engaged",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "duarte-storytelling",
           "locator": "tip 3",
-          "quote": "When you make your audience the hero, it frees you as a presenter to focus on the problems you get to solve."
+          "quote": "When you make your audience the hero, it frees you as a presenter to focus on the problems you get to solve.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は発行元（Duarte）の指針。"
+      "adaptation": "出典は発行元（Duarte）の指針。",
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "closing-slide",
-      "category": "message",
+      "id": "presentation.closing-slide",
       "title": "最後に望ましい姿と次の行動を示す",
-      "rule": "本編の最終スライド（参考の区切りより前）は礼だけで終えず、望ましい姿と次の行動を示す。",
+      "statement": "本編の最終スライド（参考の区切りより前）は礼だけで終えず、望ましい姿と次の行動を示す。",
       "rationale": "聴衆が持ち帰る内容が最後に決まる。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "構成仕様に role=closing のスライドがあるか。",
-        "scope": "deck-spec",
-        "metric": "closing_present",
-        "op": "required"
-      },
+      "check": "構成仕様に role=closing のスライドがあるか。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "duarte-storytelling",
           "locator": "tip 7: End with a New Bliss",
-          "quote": "By giving their audience a vision of what could be."
+          "quote": "By giving their audience a vision of what could be.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は『望ましい姿で締める』という助言。次の行動の明示は運用上の追加。"
+      "adaptation": "出典は『望ましい姿で締める』という助言。次の行動の明示は運用上の追加。",
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "closing_present",
+          "op": "required"
+        }
+      }
     },
     {
-      "id": "content-source",
-      "category": "evidence",
+      "id": "presentation.content-source",
       "title": "本文の主張に根拠を付ける",
-      "rule": "意見・提案を除く本文の主張には、根拠の URL または資料のパスを付ける。",
+      "statement": "意見・提案を除く本文の主張には、根拠の URL または資料のパスを付ける。",
       "rationale": "出典が分かると、読み手は内容を信頼しやすい。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "content_source が空でないか（evidence_type が opinion / proposal のスライドは対象外）。",
-        "scope": "deck-spec",
-        "metric": "content_source_present",
-        "op": "required"
-      },
+      "check": "content_source が空でないか（evidence_type が opinion / proposal のスライドは対象外）。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "nngroup-scan",
           "locator": "credibility paragraph",
-          "quote": "We found that credibility is important for Web users"
+          "quote": "We found that credibility is important for Web users",
+          "quote_kind": "verbatim"
         }
       ],
       "adaptation": "出典は Web 利用者の信頼性に関する知見。根拠明記は本リポジトリの推奨（advisory）として運用。",
-      "applies_when": {
-        "evidence_type_not_in": [
-          "opinion",
-          "proposal"
-        ]
+      "ext": {
+        "category": "evidence",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "content_source_present",
+          "op": "required"
+        },
+        "applies_when": {
+          "evidence_type_not_in": [
+            "opinion",
+            "proposal"
+          ]
+        }
       }
     },
     {
-      "id": "title-present",
-      "category": "message",
+      "id": "presentation.title-present",
       "title": "全スライドに見出しを付ける",
-      "rule": "すべてのスライドに見出し（タイトル）を付ける。",
+      "statement": "すべてのスライドに見出し（タイトル）を付ける。",
       "rationale": "見出しが主張を担うため、無いスライドは要点が伝わらない。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "タイトルプレースホルダが空でないか。",
-        "scope": "deck",
-        "metric": "title",
-        "op": "required"
-      },
+      "check": "タイトルプレースホルダが空でないか。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "assertion-evidence",
           "locator": "web page body",
-          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics"
+          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "assertion-title の前提となる存在検査。"
+      "adaptation": "assertion-title の前提となる存在検査。",
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "title",
+          "op": "required"
+        }
+      }
     },
     {
-      "id": "title-nonempty",
-      "category": "message",
+      "id": "presentation.title-nonempty",
       "title": "構成段階で見出しを空にしない",
-      "rule": "構成仕様の action_title を空にしない。",
+      "statement": "構成仕様の action_title を空にしない。",
       "rationale": "主張を決めずに作り始めると、生成後に見出しが話題名になる。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "action_title が 1 文字以上か。",
-        "scope": "deck-spec",
-        "metric": "action_title_chars",
-        "op": "min",
-        "threshold": 1,
-        "threshold_origin": "adaptation"
-      },
+      "check": "action_title が 1 文字以上か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "assertion-evidence",
           "locator": "web page body",
-          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics"
+          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "存在検査。"
+      "adaptation": "存在検査。",
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "action_title_chars",
+          "op": "min",
+          "threshold": 1,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "title-length",
-      "category": "message",
+      "id": "presentation.title-length",
       "title": "見出しを一文に収める長さにする",
-      "rule": "見出しは主張を一文で言い切れる長さに収める。",
+      "statement": "見出しは主張を一文で言い切れる長さに収める。",
       "rationale": "長すぎる見出しは読まれず、要約にもならない。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "action_title の文字数が上限以下か。",
-        "scope": "deck-spec",
-        "metric": "action_title_chars",
-        "op": "max",
-        "threshold": 40,
-        "threshold_origin": "adaptation"
-      },
+      "check": "action_title の文字数が上限以下か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "assertion-evidence",
           "locator": "web page body",
-          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics"
+          "quote": "you build your presentations on succinct messages (assertions), rather than phrase topics",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は『短い主張』と述べるのみ。上限 40 文字は運用上の目安。"
+      "adaptation": "出典は『短い主張』と述べるのみ。上限 40 文字は運用上の目安。",
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "action_title_chars",
+          "op": "max",
+          "threshold": 40,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "raw-color",
-      "category": "visual",
+      "id": "presentation.raw-color",
       "title": "構成仕様では色を役割で指定する",
-      "rule": "構成仕様に色コードを直接書かず、役割名（強調・地・文字など）で指定する。",
+      "statement": "構成仕様に色コードを直接書かず、役割名（強調・地・文字など）で指定する。",
       "rationale": "色を役割で扱うと、資料全体の統一と生成側での再現が保てる。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "構成仕様の文字列に色コードが含まれないか。",
-        "scope": "deck-spec",
-        "metric": "raw_color_absent",
-        "op": "required"
-      },
+      "check": "構成仕様の文字列に色コードが含まれないか。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "pz-crap",
           "locator": "Repetition",
-          "quote": "they subtly connect slides together and create a sense of unity and familiarity"
+          "quote": "they subtly connect slides together and create a sense of unity and familiarity",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "反復の原則を、色の指定方法に適用した運用ルール。"
+      "adaptation": "反復の原則を、色の指定方法に適用した運用ルール。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck-spec",
+          "metric": "raw_color_absent",
+          "op": "required"
+        }
+      }
     },
     {
-      "id": "contrast-measured",
-      "category": "accessibility",
+      "id": "presentation.contrast-measured",
       "title": "明示された文字色と背景色のコントラスト比を確保する",
-      "rule": "文字色と背景色が明示されている箇所は、コントラスト比を基準以上にする。",
+      "statement": "文字色と背景色が明示されている箇所は、コントラスト比を基準以上にする。",
       "rationale": "コントラストが低い文字は、視力や環境によって読めなくなる。",
-      "severity": "must",
-      "check": {
-        "method": "auto",
-        "how": "文字色と背景色（図形の塗り。塗りが無ければ重なりの下の図形の塗り、それも無ければ明示されたスライド背景）が両方 RGB で明示された組の最小コントラスト比が下限以上か。",
-        "scope": "deck",
-        "metric": "min_contrast",
-        "op": "min",
-        "threshold": 4.5,
-        "threshold_origin": "source"
-      },
+      "check": "文字色と背景色（図形の塗り。塗りが無ければ重なりの下の図形の塗り、それも無ければ明示されたスライド背景）が両方 RGB で明示された組の最小コントラスト比が下限以上か。",
+      "normativity": "must",
       "evidence": [
         {
           "source_id": "wcag-contrast",
           "locator": "Success Criterion text",
-          "quote": "contrast ratio of at least 4.5:1"
+          "quote": "contrast ratio of at least 4.5:1",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "ms-accessible-pptx",
           "locator": "text and background colors",
-          "quote": "Strong contrast between text and background makes it easier for people with low vision or colorblindness to see and use the content."
+          "quote": "Strong contrast between text and background makes it easier for people with low vision or colorblindness to see and use the content.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "測れるのは両方の色が RGB で明示された組だけ。継承色・テーマ色・画像上の文字は測れず、contrast-minimum（reviewer の判定）に回る。"
+      "adaptation": "測れるのは両方の色が RGB で明示された組だけ。継承色・テーマ色・画像上の文字は測れず、contrast-minimum（reviewer の判定）に回る。",
+      "ext": {
+        "category": "accessibility",
+        "severity": "must",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "min_contrast",
+          "op": "min",
+          "threshold": 4.5,
+          "threshold_origin": "source"
+        }
+      }
     },
     {
-      "id": "alignment-edges",
-      "category": "visual",
+      "id": "presentation.alignment-edges",
       "title": "左端の揃いを保つ",
-      "rule": "要素の左端を少数の共通線に揃え、ばらつかせない。",
+      "statement": "要素の左端を少数の共通線に揃え、ばらつかせない。",
       "rationale": "共通の線に揃えると、整理されて追いやすい印象になる。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "トップレベルの text / picture / table 図形の左端の種類数が上限以下か。",
-        "scope": "deck",
-        "metric": "left_edge_count",
-        "op": "max",
-        "threshold": 4,
-        "threshold_origin": "adaptation"
-      },
+      "check": "トップレベルの text / picture / table 図形の左端の種類数が上限以下か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "pz-crap",
           "locator": "Alignment",
-          "quote": "they sit on an invisible grid which then makes the design feel clean, related, and easy to follow"
+          "quote": "they sit on an invisible grid which then makes the design feel clean, related, and easy to follow",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は『共通の端に揃える』と述べるのみで数値は与えない。複数列の配置を許す運用上の上限として 4 を採る。グループ内の図形は座標系が違うため数えない。"
+      "adaptation": "出典は『共通の端に揃える』と述べるのみで数値は与えない。複数列の配置を許す運用上の上限として 4 を採る。グループ内の図形は座標系が違うため数えない。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "left_edge_count",
+          "op": "max",
+          "threshold": 4,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "distinct-colors",
-      "category": "visual",
+      "id": "presentation.distinct-colors",
       "title": "1 枚で使う色数を絞る",
-      "rule": "1 つのスライドで明示的に使う色の種類を絞る。",
+      "statement": "1 つのスライドで明示的に使う色の種類を絞る。",
       "rationale": "色を多用すると、どこが重要かが分からなくなる。",
-      "severity": "should",
-      "check": {
-        "method": "auto",
-        "how": "明示された RGB の色（文字・塗り・背景）の種類数が上限以下か。",
-        "scope": "deck",
-        "metric": "distinct_colors",
-        "op": "max",
-        "threshold": 5,
-        "threshold_origin": "adaptation"
-      },
+      "check": "明示された RGB の色（文字・塗り・背景）の種類数が上限以下か。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "swd-crushing",
           "locator": "tip 2: Highlight the important stuff",
-          "quote": "Use color sparingly and strategically."
+          "quote": "Use color sparingly and strategically.",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "datawrapper-style-guides",
           "locator": "Grays for data",
-          "quote": "Gray is the most important color in data visualization"
+          "quote": "Gray is the most important color in data visualization",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は『控えめに』と述べるのみで数値は与えない。グレーの階調を含めた運用上の上限として 5 を採る。テーマ色は数えない。"
+      "adaptation": "出典は『控えめに』と述べるのみで数値は与えない。グレーの階調を含めた運用上の上限として 5 を採る。テーマ色は数えない。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "auto",
+          "scope": "deck",
+          "metric": "distinct_colors",
+          "op": "max",
+          "threshold": 5,
+          "threshold_origin": "adaptation"
+        }
+      }
     },
     {
-      "id": "color-not-sole",
-      "category": "accessibility",
+      "id": "presentation.color-not-sole",
       "title": "意味を色だけで伝えない",
-      "rule": "意味の区別を色だけに頼らず、形・文字・位置などの手がかりを添える。赤と緑のように見分けにくい組み合わせを避ける。",
+      "statement": "意味の区別を色だけに頼らず、形・文字・位置などの手がかりを添える。赤と緑のように見分けにくい組み合わせを避ける。",
       "rationale": "色の見え方は人によって違い、色だけの区別は伝わらない人がいる。",
-      "severity": "must",
-      "check": {
-        "method": "llm",
-        "how": "凡例・強調・良否の区別が色だけで表されていないか、形や文字の手がかりが添えられているかを判定する。"
-      },
+      "check": "凡例・強調・良否の区別が色だけで表されていないか、形や文字の手がかりが添えられているかを判定する。",
+      "normativity": "must",
       "evidence": [
         {
           "source_id": "wcag-use-of-color",
           "locator": "In Brief: What to do",
-          "quote": "Use information in addition to color, such as shape or text, to convey meaning."
+          "quote": "Use information in addition to color, such as shape or text, to convey meaning.",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "okabe-ito-cud",
           "locator": "introduction",
-          "quote": "There are always colorblind people among the audience and readers."
+          "quote": "There are always colorblind people among the audience and readers.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は色覚の多様性への配慮の指針。『赤と緑を避ける』は同じ出典が示す見分けにくい組み合わせの例に基づく運用。"
+      "adaptation": "出典は色覚の多様性への配慮の指針。『赤と緑を避ける』は同じ出典が示す見分けにくい組み合わせの例に基づく運用。",
+      "ext": {
+        "category": "accessibility",
+        "severity": "must",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "graphic-contrast",
-      "category": "accessibility",
+      "id": "presentation.graphic-contrast",
       "title": "図・グラフの要素にも十分な明暗差を付ける",
-      "rule": "図形やグラフの要素と、隣り合う色との明暗差を十分に確保する。",
+      "statement": "図形やグラフの要素と、隣り合う色との明暗差を十分に確保する。",
       "rationale": "要素が背景に溶けると、図の意味が読み取れない。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "図形・グラフの線や塗りが、隣り合う色と区別できる明暗差を持っているかを判定する。"
-      },
+      "check": "図形・グラフの線や塗りが、隣り合う色と区別できる明暗差を持っているかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "wcag-non-text-contrast",
           "locator": "Success Criterion text",
-          "quote": "contrast ratio of at least 3:1 against adjacent color(s)"
+          "quote": "contrast ratio of at least 3:1 against adjacent color(s)",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "基準は画面部品と情報を担うグラフィックスを対象に 3:1 を定める。スライドの図表に当てはめた解釈。"
+      "adaptation": "基準は画面部品と情報を担うグラフィックスを対象に 3:1 を定める。スライドの図表に当てはめた解釈。",
+      "ext": {
+        "category": "accessibility",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "neutral-base",
-      "category": "visual",
+      "id": "presentation.neutral-base",
       "title": "グレーを土台に、要点だけに色を使う",
-      "rule": "資料の土台は中立色（グレーの階調）で組み、重要でない情報はグレーに落とし、色は要点にだけ使う。",
+      "statement": "資料の土台は中立色（グレーの階調）で組み、重要でない情報はグレーに落とし、色は要点にだけ使う。",
       "rationale": "土台が静かだと、色を付けた要点が際立つ。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "背景・補助情報・重要でない要素がグレー系で、強調色が要点にだけ使われているかを判定する。"
-      },
+      "check": "背景・補助情報・重要でない要素がグレー系で、強調色が要点にだけ使われているかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "datawrapper-style-guides",
           "locator": "Grays for data",
-          "quote": "Gray is the most important color in data visualization"
+          "quote": "Gray is the most important color in data visualization",
+          "quote_kind": "verbatim"
         },
         {
           "source_id": "swd-crushing",
           "locator": "tip 2: Highlight the important stuff",
-          "quote": "Use color sparingly and strategically."
+          "quote": "Use color sparingly and strategically.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典はデータ可視化向けの指針。スライド全体の配色に広げた解釈。"
+      "adaptation": "出典はデータ可視化向けの指針。スライド全体の配色に広げた解釈。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "calm-background",
-      "category": "visual",
+      "id": "presentation.calm-background",
       "title": "背景は彩度を抑える",
-      "rule": "背景色は彩度を抑え、とても明るいか、とても暗い色にする。",
+      "statement": "背景色は彩度を抑え、とても明るいか、とても暗い色にする。",
       "rationale": "彩度の高い背景は、前景の情報と競合して読みにくくなる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "背景色が彩度の高い色になっていないか、前景の文字・図と十分に離れた明るさかを判定する。"
-      },
+      "check": "背景色が彩度の高い色になっていないか、前景の文字・図と十分に離れた明るさかを判定する。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "datawrapper-background",
           "locator": "conclusion",
-          "quote": "Your background color should be desaturated, and either very bright or very dark."
+          "quote": "Your background color should be desaturated, and either very bright or very dark.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典はデータ可視化の調査に基づく助言。スライドの背景に広げた解釈。"
+      "adaptation": "出典はデータ可視化の調査に基づく助言。スライドの背景に広げた解釈。",
+      "ext": {
+        "category": "visual",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        }
+      }
     },
     {
-      "id": "one-topic-one-place",
-      "category": "message",
+      "id": "presentation.one-topic-one-place",
       "title": "1 つの話題は資料の中の 1 か所で説明する",
-      "rule": "同じ話題の説明は資料の中で 1 か所にまとめ、他の箇所では説明を繰り返さず参照だけにする。",
+      "statement": "同じ話題の説明は資料の中で 1 か所にまとめ、他の箇所では説明を繰り返さず参照だけにする。",
       "rationale": "同じ話題が離れた章に分かれると、聴衆はどこが正しい説明か分からず、関係もつかみにくい。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "同じ話題（手順・定義・注意点など）の説明が、離れた章やページに分かれて 2 回以上出ていないかを判定する。2 回目以降が「第 N 章の手順で行う」のような参照だけなら合格。同じ文の言い直し（文面の重複）は日本語の点検が数えるので、ここでは話題の置き場所だけを見る。候補 repeated_topic_terms（複数の章の見出しに出る語）は手がかりで、語の一致は話題の一致ではない。例: 承認の手順の説明が 3 章・6 章・9 章に分かれて出る → 3 章にまとめ、6 章と 9 章は参照だけにする。"
-      },
+      "check": "同じ話題（手順・定義・注意点など）の説明が、離れた章やページに分かれて 2 回以上出ていないかを判定する。2 回目以降が「第 N 章の手順で行う」のような参照だけなら合格。同じ文の言い直し（文面の重複）は日本語の点検が数えるので、ここでは話題の置き場所だけを見る。候補 repeated_topic_terms（複数の章の見出しに出る語）は手がかりで、語の一致は話題の一致ではない。例: 承認の手順の説明が 3 章・6 章・9 章に分かれて出る → 3 章にまとめ、6 章と 9 章は参照だけにする。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "pz-crap",
           "locator": "Proximity",
-          "quote": "When things are close to each other, we read them as belonging together"
+          "quote": "When things are close to each other, we read them as belonging together",
+          "quote_kind": "verbatim"
         }
       ],
       "adaptation": "出典は近接の原則（近いものはまとまりとして読まれる）を述べる。同じ話題を資料全体の 1 か所に集めることは、この原則を資料全体の構成に当てはめた本リポジトリの解釈である。",
-      "applies_when": {
-        "deck": {
-          "condition": "8 枚以上の資料、または章が 2 つ以上ある資料",
-          "auto_trigger": {
-            "any_of": [
-              {
-                "fact": "slide_count",
-                "op": ">=",
-                "value": 8
-              },
-              {
-                "fact": "section_count",
-                "op": ">=",
-                "value": 2
-              }
-            ]
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        },
+        "applies_when": {
+          "deck": {
+            "condition": "8 枚以上の資料、または章が 2 つ以上ある資料",
+            "auto_trigger": {
+              "any_of": [
+                {
+                  "fact": "slide_count",
+                  "op": ">=",
+                  "value": 8
+                },
+                {
+                  "fact": "section_count",
+                  "op": ">=",
+                  "value": 2
+                }
+              ]
+            }
           }
         }
       }
     },
     {
-      "id": "before-after-order",
-      "category": "message",
+      "id": "presentation.before-after-order",
       "title": "改善の前後は、前 → 起きたこと → 後 → 効果の順に置く",
-      "rule": "改善の前後を示すときは、改善前、起きたこと、改善後、何が良くなったか、の順に並べ、効果を言葉で示す。",
+      "statement": "改善の前後を示すときは、改善前、起きたこと、改善後、何が良くなったか、の順に並べ、効果を言葉で示す。",
       "rationale": "改善後が先に出たり効果が書かれていなかったりすると、聴衆は何が変わったのかを自分で組み立てる必要がある。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "改善の前後・良い例と悪い例・現状と提案の対について、判定の前に、対ごとに改善前（悪い例・現状）と改善後（良い例・提案・その結果）のページ番号を書き出す。改善後やその結果のページの番号が、対応する改善前のページより小さい（先に出る）なら不合格。資料が長い場合も、全ページを通して対を探す。改善後に何が良くなったか（効果）が言葉で書かれていなければ不合格。良い例と悪い例の対で、起きたことが無い場合は、その段階を求めない。例: 改善後の画面が先で改善前が後ろ → 改善前 → 起きたこと（問い合わせが増えた）→ 改善後 → 効果（問い合わせが半分になった）。"
-      },
+      "check": "改善の前後・良い例と悪い例・現状と提案の対について、判定の前に、対ごとに改善前（悪い例・現状）と改善後（良い例・提案・その結果）のページ番号を書き出す。改善後やその結果のページの番号が、対応する改善前のページより小さい（先に出る）なら不合格。資料が長い場合も、全ページを通して対を探す。改善後に何が良くなったか（効果）が言葉で書かれていなければ不合格。良い例と悪い例の対で、起きたことが無い場合は、その段階を求めない。例: 改善後の画面が先で改善前が後ろ → 改善前 → 起きたこと（問い合わせが増えた）→ 改善後 → 効果（問い合わせが半分になった）。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "duarte-storytelling",
           "locator": "tip 4: Add Contrast",
-          "quote": "using the contrast to keep the audience engaged"
+          "quote": "using the contrast to keep the audience engaged",
+          "quote_kind": "verbatim"
         }
       ],
       "adaptation": "出典は話の中で対比を使うことを述べる。対比を「前 → 後 → 効果」の順に置くことは、本リポジトリの解釈である。資料全体に対比があるかは storyline-contrast が見る。",
-      "applies_when": {
-        "deck": {
-          "condition": "改善の前後・良い例と悪い例・現状と提案の対を含む資料"
-        }
-      }
-    },
-    {
-      "id": "source-locator-visible",
-      "category": "evidence",
-      "title": "外部の根拠は、辿れる所在を同じページで示す",
-      "rule": "外部の根拠に基づく主張のページには、読み手が辿れる所在（URL・文献名・資料名）を同じページに示す。番号で参照する場合は、その番号が同じページか参考文献のページで所在に対応していること。",
-      "rationale": "所在が無い根拠は、読み手が確かめられず、主張の信頼性が下がる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "外部の資料・調査・記事・公式文書に基づく主張のページに、URL・文献名・資料名のいずれかがあるか、出典番号（[1]・※1 など）が同じページか参考文献のページで所在に対応しているかを判定する。候補 orphan_citations（所在に対応しない出典番号）は手がかりで、コードの中の番号は出典ではない。例: 本文に [2] とあるのに、そのページにも参考文献のページにも所在が無い → 所在を書く（番号を消すのは直し方ではない）。"
-      },
-      "evidence": [
-        {
-          "source_id": "nngroup-scan",
-          "locator": "credibility paragraph",
-          "quote": "We found that credibility is important for Web users"
-        }
-      ],
-      "adaptation": "出典は読み手にとって信頼性が重要であることを述べる。所在を同じページに示すことは、信頼性を保つための本リポジトリの解釈である。content-source は設計図の段階の検査で、この観点は完成後の資料での所在の見え方を見る。",
-      "applies_when": {
-        "deck": {
-          "condition": "外部の根拠（資料・調査・記事・公式文書）を使う資料",
-          "auto_trigger": {
-            "any_of": [
-              {
-                "fact": "citation_marker_total",
-                "op": ">=",
-                "value": 1
-              },
-              {
-                "fact": "hyperlink_total",
-                "op": ">=",
-                "value": 1
-              },
-              {
-                "fact": "url_text_total",
-                "op": ">=",
-                "value": 1
-              },
-              {
-                "fact": "source_label_total",
-                "op": ">=",
-                "value": 1
-              }
-            ]
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        },
+        "applies_when": {
+          "deck": {
+            "condition": "改善の前後・良い例と悪い例・現状と提案の対を含む資料"
           }
         }
       }
     },
     {
-      "id": "main-before-reference",
-      "category": "message",
+      "id": "presentation.source-locator-visible",
+      "title": "外部の根拠は、辿れる所在を同じページで示す",
+      "statement": "外部の根拠に基づく主張のページには、読み手が辿れる所在（URL・文献名・資料名）を同じページに示す。番号で参照する場合は、その番号が同じページか参考文献のページで所在に対応していること。",
+      "rationale": "所在が無い根拠は、読み手が確かめられず、主張の信頼性が下がる。",
+      "check": "外部の資料・調査・記事・公式文書に基づく主張のページに、URL・文献名・資料名のいずれかがあるか、出典番号（[1]・※1 など）が同じページか参考文献のページで所在に対応しているかを判定する。候補 orphan_citations（所在に対応しない出典番号）は手がかりで、コードの中の番号は出典ではない。例: 本文に [2] とあるのに、そのページにも参考文献のページにも所在が無い → 所在を書く（番号を消すのは直し方ではない）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nngroup-scan",
+          "locator": "credibility paragraph",
+          "quote": "We found that credibility is important for Web users",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "adaptation": "出典は読み手にとって信頼性が重要であることを述べる。所在を同じページに示すことは、信頼性を保つための本リポジトリの解釈である。content-source は設計図の段階の検査で、この観点は完成後の資料での所在の見え方を見る。",
+      "ext": {
+        "category": "evidence",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        },
+        "applies_when": {
+          "deck": {
+            "condition": "外部の根拠（資料・調査・記事・公式文書）を使う資料",
+            "auto_trigger": {
+              "any_of": [
+                {
+                  "fact": "citation_marker_total",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "fact": "hyperlink_total",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "fact": "url_text_total",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "fact": "source_label_total",
+                  "op": ">=",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "presentation.main-before-reference",
       "title": "本編と参考を分け、まとめは本編の最後に置く",
-      "rule": "本編には聴衆に持ち帰ってほしい内容だけを置く。補足・詳細・付録は「参考」と分かる区切りの後ろに置き、まとめは本編の最後（区切りの前）に置く。",
+      "statement": "本編には聴衆に持ち帰ってほしい内容だけを置く。補足・詳細・付録は「参考」と分かる区切りの後ろに置き、まとめは本編の最後（区切りの前）に置く。",
       "rationale": "本編と補足が混ざると要点が埋もれ、まとめが付録の後ろにあると聴衆が最後に受け取る話がずれる。",
-      "severity": "should",
-      "check": {
-        "method": "llm",
-        "how": "判定の前に、まとめのページ（要点の振り返り・持ち帰ってほしいこと）と、「参考」「付録」などの区切りのページと、補足・詳細・付録のページの番号を書き出す。まとめの番号が区切りや付録の番号より大きい（付録の後ろにある）、本編の途中に詳細の資料が挟まる、区切りが無く本編と付録の境目が分からない場合は不合格。資料が長い場合も、最後のページまで確かめる。例: まとめのページが付録の後ろにある → まとめを本編の最後に移し、その後ろに「参考」の区切りを置く。"
-      },
+      "check": "判定の前に、まとめのページ（要点の振り返り・持ち帰ってほしいこと）と、「参考」「付録」などの区切りのページと、補足・詳細・付録のページの番号を書き出す。まとめの番号が区切りや付録の番号より大きい（付録の後ろにある）、本編の途中に詳細の資料が挟まる、区切りが無く本編と付録の境目が分からない場合は不合格。資料が長い場合も、最後のページまで確かめる。例: まとめのページが付録の後ろにある → まとめを本編の最後に移し、その後ろに「参考」の区切りを置く。",
+      "normativity": "should",
       "evidence": [
         {
           "source_id": "nngroup-scan",
           "locator": "scannable text list",
-          "quote": "the inverted pyramid style, starting with the conclusion"
+          "quote": "the inverted pyramid style, starting with the conclusion",
+          "quote_kind": "verbatim"
         }
       ],
       "adaptation": "出典は結論を先に置く逆ピラミッドの書き方を述べる。本編（要点）を先に、詳細を参考の区切りの後ろに置くことは、これを資料の構成に当てはめた本リポジトリの解釈である。まとめがあるかは closing-slide が見る。",
-      "applies_when": {
-        "deck": {
-          "condition": "補足・詳細・付録を含む資料"
+      "ext": {
+        "category": "message",
+        "severity": "should",
+        "check": {
+          "method": "llm"
+        },
+        "applies_when": {
+          "deck": {
+            "condition": "補足・詳細・付録を含む資料"
+          }
         }
       }
     }
-  ]
+  ],
+  "ext": {
+    "how_to_read": "practices の 1 件が観点 1 つで、求める事は statement、判定の仕方は check。採点の軸（slide-clarity-review の criteria/clarity.json の practices）・点検員の返却・記録の practice_id は、項目の id を使う。2026-12-28 より前の記録と、説明の文にある短い名前（assertion-title など）は、id の先頭の presentation. を省いた物。採点と合否に使う重さは ext.severity（must・should）。normativity は共通の形の欄で、採点には使わない。機械の検査の条件（method・scope・metric・op・threshold・threshold_origin）は ext.check、当てる条件は ext.applies_when にある。出典の ext.verification は、fetched が本文を読んで引いた物、secondary が原典を読まずに要約から引いた物で、secondary だけを根拠にした項目の ext.severity は must にしない。fetched の出典の取得の記録（本文の sha256 と抜粋）は _shared/slide-sources/fetch-log.json が持つ。"
+  }
 }

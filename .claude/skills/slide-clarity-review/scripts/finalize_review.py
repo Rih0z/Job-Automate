@@ -155,8 +155,13 @@ def main(argv=None):
         with open(args.review, encoding="utf-8") as f:
             review_text = f.read()
         doc = sc.load_json(args.practices)
+        practices = {p["id"]: p for p in sc.practice_rules(doc)}
+        unknown = sorted({str(v.get("practice_id")) for v in auto["violations"]} - set(practices))
+        if unknown:  # 点から黙って抜ける
+            raise ValueError("%s: カタログに無い項目の違反がある（前の版の結果ではないか。check_deck.py を動かし直す）: %s"
+                             % (args.auto, "、".join(unknown)))
         clarity = sc.load_json(args.clarity)
-        errors = sc.axis_basis_errors(clarity["axes"], {p["id"] for p in doc["practices"]})  # 参照する項目が 0 件と読むと、点検なしで PASS になる
+        errors = sc.axis_basis_errors(clarity["axes"], set(practices))  # 参照する項目が 0 件と読むと、点検なしで PASS になる
         if errors:
             raise ValueError("%s: %s" % (args.clarity, "、".join(errors)))
         facts = sc.load_json(args.facts) if args.facts else None
@@ -172,7 +177,6 @@ def main(argv=None):
         print("reviewer 出力が不正です。再出力を依頼してください: %s" % e, file=sys.stderr)
         return 3
 
-    practices = {p["id"]: p for p in doc["practices"]}
     referenced = {pid for a in clarity["axes"] for pid in a.get("practices", [])}
     llm_practices = [p for pid, p in practices.items() if pid in referenced and p["check"].get("method") == "llm"]
 

@@ -6,14 +6,14 @@
       "title": "主張と構成",
       "weight": 20,
       "practices": [
-        "assertion-title",
-        "conclusion-first",
-        "storyline-contrast",
-        "closing-slide",
-        "one-idea",
-        "one-topic-one-place",
-        "before-after-order",
-        "main-before-reference"
+        "presentation.assertion-title",
+        "presentation.conclusion-first",
+        "presentation.storyline-contrast",
+        "presentation.closing-slide",
+        "presentation.one-idea",
+        "presentation.one-topic-one-place",
+        "presentation.before-after-order",
+        "presentation.main-before-reference"
       ]
     },
     {
@@ -21,10 +21,10 @@
       "title": "テキスト量と読みやすさ",
       "weight": 20,
       "practices": [
-        "concise-text",
-        "bullets-limit",
-        "glance-test",
-        "title-present"
+        "presentation.concise-text",
+        "presentation.bullets-limit",
+        "presentation.glance-test",
+        "presentation.title-present"
       ]
     },
     {
@@ -33,14 +33,14 @@
       "title": "視覚設計（焦点・色・余白・整列）",
       "weight": 20,
       "practices": [
-        "focal-point",
-        "color-restraint",
-        "neutral-base",
-        "calm-background",
-        "distinct-colors",
-        "declutter-whitespace",
-        "alignment-consistency",
-        "alignment-edges"
+        "presentation.focal-point",
+        "presentation.color-restraint",
+        "presentation.neutral-base",
+        "presentation.calm-background",
+        "presentation.distinct-colors",
+        "presentation.declutter-whitespace",
+        "presentation.alignment-consistency",
+        "presentation.alignment-edges"
       ]
     },
     {
@@ -48,9 +48,9 @@
       "title": "根拠と図表",
       "weight": 20,
       "practices": [
-        "visual-evidence",
-        "content-source",
-        "source-locator-visible"
+        "presentation.visual-evidence",
+        "presentation.content-source",
+        "presentation.source-locator-visible"
       ]
     },
     {
@@ -59,11 +59,11 @@
       "title": "可読性・アクセシビリティ（コントラスト・文字サイズ・色以外の手がかり）",
       "weight": 20,
       "practices": [
-        "contrast-minimum",
-        "contrast-measured",
-        "graphic-contrast",
-        "color-not-sole",
-        "min-font"
+        "presentation.contrast-minimum",
+        "presentation.contrast-measured",
+        "presentation.graphic-contrast",
+        "presentation.color-not-sole",
+        "presentation.min-font"
       ]
     }
   ],

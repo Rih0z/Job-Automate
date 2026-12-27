@@ -81,13 +81,8 @@
       "path": ".claude/skills/_shared/slide-best-practices.json",
       "domain": "presentation",
       "owner_skill": null,
-      "conformance": "migrating",
-      "cr": "CR-82",
-      "items": {
-        "at": ["practices"],
-        "source": "evidence",
-        "count": 33
-      }
+      "conformance": "conformant",
+      "cr": null
     },
     {
       "id": "doc-practices",
@@ -300,7 +295,6 @@
   ],
   "migrating_allowlist": [
     "anthropic-principles",
-    "slide-best-practices",
     "doc-practices"
   ]
 }

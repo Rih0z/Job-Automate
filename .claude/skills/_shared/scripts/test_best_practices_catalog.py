@@ -358,10 +358,11 @@ class PassingTests(Base):
 class RepositoryDeclarationTests(unittest.TestCase):
     """実物の登録簿の例外（移行中のカタログ・項目の数・出典の無い項目）を、今より広げない。
 
-    check は宣言と中身が合うことしか見ないので、両方を一緒に書き換えて増やす変更はここで止める。減らすのは自由。
+    check は宣言と中身が合うことしか見ないので、両方を一緒に書き換えて増やす変更はここで止める。減らすのは自由で、
+    カタログを共通の形へ移した時も、この表を直さずに通る。
     """
 
-    MAX_COUNT = {"slide-best-practices": 33, "doc-practices": 160}
+    MAX_COUNT = {"doc-practices": 160}
     UNSOURCED = {"doc-practices": {"DOC-04", "DOC-18", "DOC-35", "DOC-156", "DOC-157", "DOC-158", "DOC-159", "DOC-160"}}
 
     def test_migrating_declarations_do_not_grow(self):
@@ -375,13 +376,16 @@ class RepositoryDeclarationTests(unittest.TestCase):
                 self.assertLessEqual(set(entry["items"].get("unsourced", [])), self.UNSOURCED.get(entry["id"], set()))
 
     # 期限を判定できない出典（retrieved_on と max_age_days が揃わない）の数の上限。増やさない
-    MAX_UNDATED = {"slide-best-practices": 0, "doc-practices": 0}
+    MAX_UNDATED = {"doc-practices": 0}
 
     def test_undated_sources_do_not_grow(self):
         module, root = load_module(), HERE.parents[3]
+        index = module.read_json(root / module.INDEX_REL)
         found = {cid: sum(expires is None for _, expires in module.source_expiries(data))
-                 for cid, data in module.migrating_files(module.read_json(root / module.INDEX_REL), root)}
-        self.assertEqual(set(found), set(self.MAX_UNDATED))  # 1 件も読まずに合格しない
+                 for cid, data in module.migrating_files(index, root)}
+        declared = {e["id"] for e in index["catalogs"] if e["conformance"] == "migrating"} - {"anthropic-principles"}
+        self.assertEqual(set(found), declared)  # 読み落としたまま合格しない
+        self.assertLessEqual(declared, set(self.MAX_UNDATED))
         for cid, count in found.items():
             with self.subTest(cid):
                 self.assertLessEqual(count, self.MAX_UNDATED[cid])

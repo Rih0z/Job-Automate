@@ -73,9 +73,26 @@ def auto(pid, scope, metric, op, threshold=None, severity="should", **kw):
     return practice(pid, severity=severity, check=chk, **kw)
 
 
+def to_catalog(row, moved, names, **top):
+    """fixture の短い書き方（検査・採点が使う形）を、カタログの file の形に直す。無い欄は無いまま写す。"""
+    row = dict(row)
+    ext = {key: row.pop(key) for key in moved if key in row}
+    return {**{names.get(key, key): value for key, value in row.items()}, **top, "ext": ext}
+
+
 def practices_doc(practices=None, sources=None):
-    return {"schema": "slide-best-practices/v1", "sources": sources or [source()],
-            "practices": practices or [practice()]}
+    out = []
+    for p in practices or [practice()]:
+        q = to_catalog(p, ("category", "severity", "check", "applies_when", "numeric_in_rule_ok"), {"rule": "statement"},
+                       normativity=p["severity"])
+        if "how" in p["check"]:
+            q["check"] = p["check"]["how"]
+            q["ext"]["check"] = {key: value for key, value in p["check"].items() if key != "how"}
+        out.append(q)
+    return {"schema": "best-practice-catalog/v1", "domain": "presentation", "title": "fx", "practices": out,
+            "sources": [to_catalog(s, ("kind", "year", "verification"), {"organization": "publisher"},
+                                   authority="article", read_status="verbatim", license="CC0")
+                        for s in sources or [source()]]}
 
 
 def fx_deck_practices():
@@ -315,6 +332,18 @@ class ValidatePractices(unittest.TestCase):
         self.assertEqual((code, "invalid severity" in out), (1, True), out)
         code, out = self.v(practices_doc([practice(method="magic")]))
         self.assertEqual((code, "invalid method" in out), (1, True), out)
+
+    def test_required_fields_are_checked_one_by_one(self):
+        for group, path in (("sources", ("publisher",)), ("sources", ("ext", "kind")), ("sources", ("ext", "year")),
+                            ("sources", ("ext", "verification")), ("practices", ("statement",)),
+                            ("practices", ("ext", "category")), ("practices", ("ext", "check"))):
+            with self.subTest(group=group, path=path):
+                doc = practices_doc()
+                row = doc[group][0]
+                del (row["ext"] if len(path) == 2 else row)[path[-1]]
+                code, out = self.v(doc)
+                self.assertEqual(code, 1, out)
+                self.assertIn(": %s missing" % ".".join(path), out)
 
     def test_T13_count_warning(self):
         ps = [practice("fx-%02d" % i) for i in range(50)]
@@ -1132,6 +1161,14 @@ class Finalize(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn('"verdict": "FAIL"', out)
 
+    def test_violation_of_an_unknown_practice_cannot_run(self):
+        """ID の違う版の検査の結果を渡すと、違反が点から抜けて合格になりうる（CR-82）。"""
+        self.auto = write_json(self.d, "a.json", {"violations": [
+            {"practice_id": "old-name", "severity": "should", "slide": 1, "message": "x"}], "limitations": []})
+        code, out = self.finalize({"axes": axes_of(90), "llm_results": llm_ok(), "fixes": [], "story_findings": []})
+        self.assertEqual(code, 2, out)
+        self.assertIn("old-name", out)
+
     def test_T53_invalid_reviewer_output_exit_3(self):
         code, out = self.finalize({"axes": axes_of(90)[:4], "llm_results": llm_ok()[:1], "fixes": [], "story_findings": []})
         self.assertEqual(code, 3, out)
@@ -1321,6 +1358,45 @@ class CannotRunIsNotAVerdict(unittest.TestCase):
                 self.assert_cannot_run(CHECK, write_json(self.dir, "facts.json", doc["facts"]),
                                        "--practices", write_json(self.dir, "p.json", doc["practices"]),
                                        "-o", os.path.join(self.dir, "out.json"))
+
+    def test_catalog_without_scoring_fields_is_not_read(self):
+        """採点の欄（ext）が無いカタログを「検査する項目が無い」と読むと、違反 0 件になる（CR-82）。"""
+        bare = practices_doc()
+        del bare["practices"][0]["ext"]
+        pp = write_json(self.dir, "p.json", bare)
+        self.assert_cannot_run(CHECK, write_json(self.dir, "facts.json", {"slides": []}), "--practices", pp,
+                               "-o", os.path.join(self.dir, "out.json"))
+        self.assert_cannot_run(VALIDATE, "deck-spec", write_json(self.dir, "spec.json", good_spec()), "--practices", pp)
+        code, text = run(VALIDATE, "practices", pp)
+        self.assertEqual(code, 1, text)
+        self.assertIn("ext.severity missing", text)
+
+    def test_broken_scoring_fields_are_not_read_as_no_violation(self):
+        """機械の条件や重さの書き誤りを読み飛ばすと、違反なし・合格になる（CR-82）。"""
+        clarity = {"axes": [{"id": "ax", "weight": 20, "practices": ["fx-a"]}]}
+        cases = {"check": [{}, {"method": "Auto"}, {"method": "auto", "metric": "body_chars", "op": "max", "threshold": 1},
+                           {"method": "auto", "scope": "deck", "metric": "body_char", "op": "max", "threshold": 1},
+                           {"method": "auto", "scope": "deck", "metric": "body_chars", "op": "max"},
+                           {"method": "auto", "scope": "deck", "metric": "body_chars", "op": "max", "threshold": True},
+                           {"method": "auto", "scope": "deck", "metric": "body_chars", "op": "max", "threshold": float("nan")}],
+                 "severity": ["MUST"],
+                 "applies_when": [{"deck": {}}, {"deck": COND["deck"]}, {"rolein": ["content"]}, {"role_in": ["content"]}, ["content"]]}
+        broken = [(key, value) for key, values in cases.items() for value in values]
+        twice = practices_doc([auto("fx-a", "deck", "body_chars", "max", 1), practice("fx-a")])["practices"]  # 後の方が勝つと、前の重さが消える
+        broken += [("practices", []), ("practices", twice)]
+        facts = write_json(self.dir, "facts.json", {"slides": []})
+        auto_results = write_json(self.dir, "auto.json", {"violations": [], "limitations": []})
+        for key, value in broken:
+            with self.subTest(key=key, value=value):
+                doc = practices_doc([auto("fx-a", "deck", "body_chars", "max", 1)])
+                if key == "practices":
+                    doc["practices"] = value
+                else:
+                    doc["practices"][0]["ext"][key] = value
+                pp = write_json(self.dir, "p.json", doc)
+                self.assert_cannot_run(CHECK, facts, "--practices", pp, "-o", os.path.join(self.dir, "out.json"))
+                self.assert_cannot_run(os.path.join(REVIEW_SCRIPTS, "finalize_review.py"), "--deck", facts, "--auto", auto_results,
+                                       "--review", facts, "--practices", pp, "--clarity", write_json(self.dir, "c.json", clarity))
 
     def test_scripts_without_shared_modules(self):
         """_shared を写し忘れた環境。import の失敗も 1 にしない。"""
@@ -1678,6 +1754,8 @@ class DeckConditionFormat(unittest.TestCase):
                           "auto_trigger unknown op: <"),
                          ({"deck": {"condition": "c", "auto_trigger": {"any_of": [{"fact": "slide_count", "op": ">=", "value": "8"}]}}},
                           "auto_trigger value must be a number"),
+                         ({"deck": {"condition": "c", "auto_trigger": {"any_of": [{"fact": "slide_count", "op": ">=", "value": float("nan")}]}}},
+                          "auto_trigger value must be a number"),
                          ({"deck": {"condition": "c", "extra": 1}}, "applies_when.deck unknown key: extra")):
             code, out = self.v(practice("fx-a", applies_when=bad))
             self.assertEqual(code, 1, out)
@@ -1688,6 +1766,14 @@ class DeckConditionFormat(unittest.TestCase):
         # 既存の applies_when（スライド単位）は deck の検査に影響しない
         self.assertEqual(self.v(auto("fx-cs", "deck-spec", "content_source_present", "required",
                                      applies_when={"evidence_type_not_in": ["opinion"]}))[0], 0)
+
+    def test_slide_condition_vocabulary(self):
+        """値の書き誤りで、どのスライドにも当たらない項目になる（CR-82）。"""
+        for cond in ({"role_in": ["Content"]}, {"role_in": []}, {"role_in": "content"}, {"evidence_type_not_in": ["opinions"]}):
+            with self.subTest(cond):
+                code, out = self.v(auto("fx-a", "deck-spec", "focal_element_present", "required", applies_when=cond))
+                self.assertEqual(code, 1, out)
+                self.assertIn("fx-a: applies_when.%s must be a list of known values" % next(iter(cond)), out)
 
     def test_T71_new_deck_metrics_accepted(self):
         ps = [auto("fx-empty", "deck", "empty_placeholder_count", "max", 0),
@@ -1879,7 +1965,13 @@ class NotApplicable(unittest.TestCase):
         code, out = self.finalize(self.ok(), axes=axes)
         self.assertEqual(code, 3, out)
         self.assertIn("unknown practice in citation prefix: fx-zzz", out)
-        for ok_cite in ("[1] has no locator on slide 3", "slide 4: plain citation", "[fx-plain] slide 2: fine"):
+        # カタログの ID は「presentation.assertion-title」の形。「.」で接頭辞と読めなくなると、照合されずに通る（CR-82）
+        axes[0]["citations"] = ["[presentation.zzz] slide 4: unknown"]
+        code, out = self.finalize(self.ok(), axes=axes)
+        self.assertEqual(code, 3, out)
+        self.assertIn("unknown practice in citation prefix: presentation.zzz", out)
+        for ok_cite in ("[1] has no locator on slide 3", "slide 4: plain citation", "[fx-plain] slide 2: fine",
+                        "[fig.2] slide 3: label", "[example.com] slide 5: source shown"):
             axes[0]["citations"] = [ok_cite]
             code, out = self.finalize(llm, axes=axes)
             self.assertEqual(code, 0, ok_cite + out)

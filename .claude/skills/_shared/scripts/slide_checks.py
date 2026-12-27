@@ -1,5 +1,8 @@
 """slide_checks.py — スライド系 skill の共有ロジック（標準ライブラリのみ）。
 
+- practice_rules(doc): カタログ（best-practice-catalog/v1）の項目を、検査と採点に使う形にして返す
+- check_errors(pid, check) / applies_when_errors(pid, cond, check): 項目の機械の条件（ext.check）と、
+  当てる条件（ext.applies_when）の書き誤りの一覧
 - evaluate_check(practice, value): auto practice 1 件を値に当てて、違反本文 or None を返す
 - normalize_text(raw): 取得本文の正規化（fetch-log の照合用）
 - contrast_ratio(hex_a, hex_b): WCAG の相対輝度式によるコントラスト比
@@ -10,6 +13,7 @@ check_deck.py（pptx 側）と validate_slide_data.py deck-spec（構成仕様�
 """
 import html
 import json
+import math
 import re
 
 SCOPES = ("deck", "deck-spec")
@@ -19,6 +23,11 @@ DECK_METRICS = ("body_chars", "bullet_count", "min_font_pt", "title",
 SPEC_METRICS = ("points_count", "action_title_chars", "closing_present", "content_source_present",
                 "focal_element_present", "raw_color_absent")
 OPS = ("max", "min", "required")
+SEVERITIES = ("must", "should")
+METHODS = ("auto", "llm")
+ROLES_OK = ("title", "agenda", "section", "content", "closing", "appendix")
+EVIDENCE_TYPES = ("chart", "diagram", "image", "table", "quote", "list", "opinion", "proposal")
+SLIDE_CONDITIONS = {"role_in": ROLES_OK, "evidence_type_not_in": EVIDENCE_TYPES}  # スライドごとの applies_when
 # applies_when.deck.auto_trigger で使える、deck-facts.json から計算する集計の名前と演算子
 DECK_FACTS = ("slide_count", "section_count", "citation_marker_total", "hyperlink_total",
               "url_text_total", "source_label_total")
@@ -30,6 +39,75 @@ HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 def load_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def is_number(value):
+    """真偽値と NaN・無限大を除く。NaN はどの比較も偽になり、違反も適用の条件も無いことになる。"""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def check_errors(pid, check):
+    if check.get("method") not in METHODS:
+        return ["%s: invalid method" % pid]
+    if check["method"] != "auto":
+        return []
+    errors, scope, metric = [], check.get("scope"), check.get("metric")
+    if scope not in SCOPES:
+        errors.append("%s: scope missing" % pid)
+    if metric not in DECK_METRICS + SPEC_METRICS:
+        errors.append("%s: unknown metric" % pid)
+    elif scope in SCOPES and metric not in (DECK_METRICS if scope == "deck" else SPEC_METRICS):
+        errors.append("%s: metric not allowed for scope" % pid)
+    if check.get("op") not in OPS:
+        errors.append("%s: unknown op" % pid)
+    elif check["op"] in ("max", "min"):
+        if not is_number(check.get("threshold")):
+            errors.append("%s: threshold required" % pid)
+    return errors
+
+
+def applies_when_errors(pid, cond, check):
+    if cond is None:
+        return []
+    if not isinstance(cond, dict):
+        return ["%s: applies_when must be an object" % pid]
+    errors = []
+    for key, value in cond.items():
+        if key == "deck":
+            errors += deck_condition_errors(pid, value)
+            if check.get("method") != "llm":
+                errors.append("%s: applies_when.deck is only for llm practices" % pid)
+        elif key not in SLIDE_CONDITIONS:
+            errors.append("%s: applies_when unknown key: %s" % (pid, key))
+        elif not isinstance(value, list) or not value or any(v not in SLIDE_CONDITIONS[key] for v in value):
+            errors.append("%s: applies_when.%s must be a list of known values" % (pid, key))
+        elif check.get("scope") != "deck-spec":
+            errors.append("%s: applies_when.%s is only for deck-spec practices" % (pid, key))
+    return errors
+
+
+def practice_rules(doc):
+    """カタログの項目を、検査と採点に使う形（採点の欄は ext から）にして返す。
+
+    欄の欠けや書き誤りのある項目を黙って外すと「違反なし」になるので、ValueError にする。
+    """
+    if not doc["practices"]:
+        raise ValueError("practices が空")
+    rules = []
+    for i, p in enumerate(doc["practices"], 1):
+        ext = p.get("ext") if isinstance(p, dict) else None
+        if not isinstance(ext, dict) or not (p.get("id") and ext.get("severity") and isinstance(ext.get("check"), dict)):
+            raise ValueError("practices の %d 件目に id・ext.severity・ext.check が無い（別の file か、前の形）" % i)
+        errors = check_errors(p["id"], ext["check"]) + applies_when_errors(p["id"], ext.get("applies_when"), ext["check"])
+        if ext["severity"] not in SEVERITIES:
+            errors.append("%s: invalid severity" % p["id"])
+        if any(p["id"] == r["id"] for r in rules):
+            errors.append("%s: duplicate practice id" % p["id"])
+        if errors:
+            raise ValueError("カタログの項目の誤り: %s" % "、".join(errors))
+        rules.append({"id": p["id"], "severity": ext["severity"], "check": ext["check"],
+                      "applies_when": ext.get("applies_when"), "evidence": p.get("evidence", [])})
+    return rules
 
 
 def fmt(value):
@@ -147,6 +225,6 @@ def deck_condition_errors(pid, cond):
                 errors.append("%s: auto_trigger unknown fact: %s" % (pid, c.get("fact") if isinstance(c, dict) else c))
             elif c.get("op") not in FACT_OPS:
                 errors.append("%s: auto_trigger unknown op: %s" % (pid, c.get("op")))
-            elif isinstance(c.get("value"), bool) or not isinstance(c.get("value"), (int, float)):
+            elif not is_number(c.get("value")):
                 errors.append("%s: auto_trigger value must be a number" % pid)
     return errors

@@ -243,7 +243,7 @@ def main(argv=None):
         for doc, key, path in ((facts, "slides", args.facts), (practices, "practices", args.practices)):
             if not isinstance(doc, dict) or not isinstance(doc.get(key), list):  # 0 件と読むと「違反なし」になる
                 raise ValueError("%s: %s の配列が無い（別の file ではないか）" % (path, key))
-        practices = practices["practices"]
+        practices = sc.practice_rules(practices)
     except (OSError, ValueError) as e:
         print("ERROR: %s" % e, file=sys.stderr)
         return 2

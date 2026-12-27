@@ -5,7 +5,7 @@ allowed-tools: Read Write Glob Grep Bash(python .claude/skills/_shared/scripts/v
 argument-hint: "<元資料の絶対パス（任意）> [目的・聴衆・発表時間]"
 metadata:
   provenance: domain-prompt
-  version: "1.4.4"
+  version: "1.4.5"
 ---
 
 # スライド構成決定（pptx 生成の前段）
@@ -58,7 +58,7 @@ pptx 生成 skill に任せる前に、「誰に・何を・どの順で・ど�
 | `emphasis_role` | focus / neutral / functional / null |
 | `text_size_class` | title / body / note（pt は書かない） |
 
-数値の上限（要点数・見出し長など）は `slide-best-practices.json` の `check.threshold` が正で、この表には書かない。
+数値の上限（要点数・見出し長など）は `slide-best-practices.json` の `ext.check.threshold` が正で、この表には書かない。
 
 ### 設計図 v2 の項目
 
@@ -177,7 +177,7 @@ v3 の例（抜粋）:
 
 ### 色と見せ方の原則（構成の段階で決めておく）
 
-根拠の出典と抜粋は `slide-best-practices.json` の各 practice にある。数値の基準もそちらが正。
+根拠の出典と抜粋は `slide-best-practices.json` の各 practice にある（下の括弧の名前は、項目の ID の先頭の `presentation.` を省いた物）。数値の基準もそちらが正。
 
 - **土台はグレーの階調、色は要点にだけ使う**（`neutral-base`、`color-restraint`）。重要でない情報はグレーに落とし、`emphasis_role: focus` は要点のスライドにだけ付ける。
 - **意味を色だけで伝えない**（`color-not-sole`）。比較・良否・凡例には、形・文字・位置などの手がかりを添える。赤と緑のように見分けにくい組み合わせは避ける。
@@ -193,11 +193,11 @@ python .claude/skills/_shared/scripts/validate_slide_data.py deck-spec <deck-spe
 python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.json>
 ```
 
-終了コード 0 で合格。1 は違反（`slide N: <practice id> violated (...)` の形で出る。設計図 v2・v3 の構造の誤りは `slide 3: intent missing (purpose-and-premise)`・`slide 5: bridge missing (bridge)` のように、関係する観点の id を括弧で添えて出る）、2 は検査できなかった時（読込エラー、`slides` が無い・`slides` や `points` が配列でないなど JSON の形の誤り）で、違反の有無は分からない。
+終了コード 0 で合格。1 は違反（`slide N: <practice id> violated (...)` の形で出る。設計図 v2・v3 の構造の誤りは `slide 3: intent missing (purpose-and-premise)`・`slide 5: bridge missing (bridge)` のように、関係する観点の短い名前を括弧で添えて出る）、2 は検査できなかった時（読込エラー、`slides` が無い・`slides` や `points` が配列でないなど JSON の形の誤り）で、違反の有無は分からない。
 
 ## 機械検査できない観点（作る側のセルフチェック）
 
-`slide-best-practices.json` の `check.method` が `llm` の practice を読み、構成が満たしているかを自分で確かめる（主張の一文になっているか、結論が先か、1 枚 1 要点か、視線の起点が要点と一致するか、色を絞れているか、対比があるか、同じ話題を 1 か所で説明しているか、例と条件が一致するか）。`applies_when.deck` を持つ practice は、資料がその条件に当たるときだけ確かめる。ここは自己確認であり、判定は完成後に別エージェントが行う（`slide-clarity-review`）。
+`slide-best-practices.json` の `ext.check.method` が `llm` の practice（求める事は `statement`、確かめ方は `check`）を読み、構成が満たしているかを自分で確かめる（主張の一文になっているか、結論が先か、1 枚 1 要点か、視線の起点が要点と一致するか、色を絞れているか、対比があるか、同じ話題を 1 か所で説明しているか、例と条件が一致するか）。`ext.applies_when.deck` を持つ practice は、資料がその条件に当たるときだけ確かめる。ここは自己確認であり、判定は完成後に別エージェントが行う（`slide-clarity-review`）。
 
 ## 生成 skill への渡し方
 
@@ -217,6 +217,7 @@ python .claude/skills/_shared/scripts/validate_slide_data.py palette <palette.js
 
 ## 更新履歴
 
+- 1.4.5（2026-12-28）: 根拠データをカタログの共通の形へ移したのに合わせ、読む欄の名前と、検査の出力に出る項目の ID（`presentation.` が付いた）の説明を直した（CR-82）
 - 1.4.4（2026-12-26）: 使用例のパスを `/` 区切りにした（CR-220）
 - 1.4.3（2026-12-25）: 最小の例を版 3 の形にした（前の例は版 1 で、写すと新しい検査を受けずに合格した）。JSON の形の誤りを、違反（1）でなく終了コード 2 で返す（CR-217）
 - 1.4.2（2026-12-25）: `deck-spec.json` の既定の保存先を決めた（CR-112）

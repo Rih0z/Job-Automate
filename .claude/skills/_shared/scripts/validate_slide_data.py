@@ -9,7 +9,8 @@
 
 終了コード: 0=合格（警告は WARN: として出る）/ 1=検査違反 / 2=検査できない（引数の誤り、読み込みの失敗、想定外の例外、JSON の形の誤り）。
 形の誤りとするのは、最上位がオブジェクトでない、検査の対象の欄（slides・axes・sources・practices の配列、
-palette の roles のオブジェクト）が無いか型が違う、practices が空、points が配列でない、の時。ほかの欄の欠けや誤りは 1。
+palette の roles のオブジェクト）が無いか型が違う、practices が空、points が配列でない、の時と、
+--practices に渡したカタログの項目に誤りがある時。ほかの欄の欠けや誤りは 1（practices の検査では、カタログの項目の誤りも 1）。
 違反は stderr、警告は stdout に出す。
 """
 import argparse
@@ -31,21 +32,19 @@ except Exception as e:  # 例外のまま落ちると終了コードが 1 にな
     print("ERROR: 部品を読み込めない: %s: %s" % (type(e).__name__, e), file=sys.stderr)
     sys.exit(2)
 
-SOURCE_KEYS = ("id", "title", "url", "kind", "year", "verification", "retrieved_on", "max_age_days")
-PRACTICE_KEYS = ("id", "category", "title", "rule", "rationale", "severity", "check", "evidence", "adaptation")
+SOURCE_KEYS = ("id", "title", "url", "publisher", "retrieved_on", "max_age_days")
+SOURCE_EXT_KEYS = ("kind", "year", "verification")
+PRACTICE_KEYS = ("id", "title", "statement", "rationale", "check", "evidence", "adaptation")
+PRACTICE_EXT_KEYS = ("category", "severity", "check")
 KINDS = ("standard", "book", "paper", "article")
 VERIFICATIONS = ("fetched", "secondary")
-SEVERITIES = ("must", "should")
-METHODS = ("auto", "llm")
 ORIGINS = ("source", "adaptation")
 NUMERIC_RULE = re.compile(r"\d+(?:\.\d+)?\s*(?:pt|px|文字|項目|行|枚|%)")
 NUMBER_TOKEN = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?![\d.])")
 RAW_COLOR = re.compile(r"#[0-9A-Fa-f]{6}\b|rgb\(", re.I)
-ROLES_OK = ("title", "agenda", "section", "content", "closing", "appendix")
 SECTION_KINDS = ("main", "reference")
 EXAMPLE_PATTERNS = ("before-after", "good-bad")
 EXAMPLE_STEPS = ("before", "result", "after", "effect")
-EVIDENCE_TYPES = ("chart", "diagram", "image", "table", "quote", "list", "opinion", "proposal")
 LAYOUTS = ("title", "section", "content-1col", "content-2col", "chart", "image", "closing")
 FOCALS = ("title", "figure", "number", "image", "none")
 EMPHASIS = ("focus", "neutral", "functional", None)
@@ -91,11 +90,13 @@ def check_practices(doc, rep, today):
         for k in SOURCE_KEYS:
             if k not in s or s[k] in (None, ""):
                 rep.err("%s: %s missing" % (sid, k))
-        if not s.get("authors") and not s.get("organization"):
-            rep.err("%s: authors or organization missing" % sid)
-        if s.get("kind") not in KINDS and "kind" in s:
+        ext = s.get("ext") or {}
+        for k in SOURCE_EXT_KEYS:
+            if ext.get(k) in (None, ""):
+                rep.err("%s: ext.%s missing" % (sid, k))
+        if ext.get("kind") not in KINDS and "kind" in ext:
             rep.err("%s: invalid kind" % sid)
-        if s.get("verification") not in VERIFICATIONS and "verification" in s:
+        if ext.get("verification") not in VERIFICATIONS and "verification" in ext:
             rep.err("%s: invalid verification" % sid)
         try:
             due = datetime.strptime(s["retrieved_on"], "%Y-%m-%d").date() + timedelta(days=int(s["max_age_days"]))
@@ -106,6 +107,7 @@ def check_practices(doc, rep, today):
 
     seen = set()
     for p in doc.get("practices", []):
+        ext = p.get("ext") or {}
         pid = p.get("id", "?")
         if pid in seen:
             rep.err("duplicate practice id: %s" % pid)
@@ -113,36 +115,22 @@ def check_practices(doc, rep, today):
         for k in PRACTICE_KEYS:
             if k not in p:
                 rep.err("%s: %s missing" % (pid, k))
-        if p.get("severity") not in SEVERITIES and "severity" in p:
+        for k in PRACTICE_EXT_KEYS:
+            if k not in ext:
+                rep.err("%s: ext.%s missing" % (pid, k))
+        if ext.get("severity") not in sc.SEVERITIES and "severity" in ext:
             rep.err("%s: invalid severity" % pid)
-        chk = p.get("check", {})
-        if chk.get("method") not in METHODS:
-            rep.err("%s: invalid method" % pid)
-        if chk.get("method") == "auto":
-            scope = chk.get("scope")
-            if scope not in sc.SCOPES:
-                rep.err("%s: scope missing" % pid)
-            metric = chk.get("metric")
-            if metric not in sc.DECK_METRICS + sc.SPEC_METRICS:
-                rep.err("%s: unknown metric" % pid)
-            elif scope in sc.SCOPES and metric not in (sc.DECK_METRICS if scope == "deck" else sc.SPEC_METRICS):
-                rep.err("%s: metric not allowed for scope" % pid)
-            if chk.get("op") not in sc.OPS:
-                rep.err("%s: unknown op" % pid)
-            elif chk["op"] in ("max", "min") and not isinstance(chk.get("threshold"), (int, float)):
-                rep.err("%s: threshold required" % pid)
+        chk = ext.get("check") or {}
+        for e in sc.check_errors(pid, chk):
+            rep.err(e)
         if "threshold" in chk:
             origin = chk.get("threshold_origin")
             if origin not in ORIGINS:
                 rep.err("%s: threshold_origin missing" % pid)
-        deck_cond = (p.get("applies_when") or {}).get("deck")
-        if deck_cond is not None:
-            for e in sc.deck_condition_errors(pid, deck_cond):
-                rep.err(e)
-            if chk.get("method") != "llm":
-                rep.err("%s: applies_when.deck is only for llm practices" % pid)
+        for e in sc.applies_when_errors(pid, ext.get("applies_when"), chk):
+            rep.err(e)
         origin_ok = chk.get("threshold_origin") == "source" and "threshold" in chk
-        if NUMERIC_RULE.search(p.get("rule", "")) and not (origin_ok or p.get("numeric_in_rule_ok")):
+        if NUMERIC_RULE.search(p.get("statement", "")) and not (origin_ok or ext.get("numeric_in_rule_ok")):
             rep.err("%s: numeric in rule requires threshold_origin=source" % pid)
 
         evidence = p.get("evidence") or []
@@ -154,7 +142,7 @@ def check_practices(doc, rep, today):
             src = sources.get(ev.get("source_id"))
             if src is None:
                 rep.err("%s: unknown source_id %s" % (pid, ev.get("source_id")))
-            elif src.get("verification") == "fetched":
+            elif (src.get("ext") or {}).get("verification") == "fetched":
                 has_fetched = True
             if not str(ev.get("locator", "")).strip():
                 rep.err("%s: locator empty" % pid)
@@ -164,7 +152,7 @@ def check_practices(doc, rep, today):
             elif len(q) < 15:
                 rep.err("%s: quote shorter than 15" % pid)
             quotes.append(q)
-        if p.get("severity") == "must" and evidence and not has_fetched:
+        if ext.get("severity") == "must" and evidence and not has_fetched:
             rep.err("%s: must requires fetched evidence" % pid)
         if chk.get("threshold_origin") == "source" and isinstance(chk.get("threshold"), (int, float)):
             wanted = float(chk["threshold"])
@@ -178,7 +166,8 @@ def check_practices(doc, rep, today):
 
 def check_fetch_log(doc, log, rep, sources_dir):
     entries = {e.get("source_id"): e for e in log.get("entries", [])}
-    fetched = {s["id"]: s for s in doc.get("sources", []) if s.get("verification") == "fetched"}
+    fetched = {s["id"]: s for s in doc.get("sources", [])
+               if (s.get("ext") or {}).get("verification") == "fetched"}
     for sid, src in fetched.items():
         e = entries.get(sid)
         if e is None:
@@ -491,9 +480,9 @@ def check_deck_spec(spec, practices, rep):
         if missing:
             continue
         valid_slides.append(s)
-        if s["role"] not in ROLES_OK:
+        if s["role"] not in sc.ROLES_OK:
             rep.err("slide %s: invalid role" % no)
-        if s["evidence_type"] not in EVIDENCE_TYPES:
+        if s["evidence_type"] not in sc.EVIDENCE_TYPES:
             rep.err("slide %s: invalid evidence_type" % no)
         if s["layout_hint"] not in LAYOUTS:
             rep.err("slide %s: invalid layout_hint" % no)
@@ -614,7 +603,9 @@ def main(argv=None):
             if not args.practices:
                 print("--practices is required", file=sys.stderr)
                 return 2
-            practices = need_list(sc.load_json(args.practices), "practices", args.practices)
+            catalog = sc.load_json(args.practices)
+            need_list(catalog, "practices", args.practices)
+            practices = sc.practice_rules(catalog)
             if args.command == "clarity":
                 need_list(data, "axes", args.path)
             else:
