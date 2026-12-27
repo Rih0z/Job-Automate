@@ -226,7 +226,7 @@
     {
       "id": "H02",
       "target": "settings.json / settings.local.json",
-      "check": "hook が呼ぶ .claude/ 配下のスクリプトの実在（欠落は FAIL）",
+      "check": "hook が呼ぶ .claude/ 配下のスクリプトの実在（欠落は FAIL）。有るディレクトリへの cd の移動先と、親のディレクトリが有る出力の書き込み先は、スクリプトと読まずに飛ばす",
       "principles": [
         "hooks.deterministic-zero-exceptions",
         "hooks.exec-form-for-path-placeholders"

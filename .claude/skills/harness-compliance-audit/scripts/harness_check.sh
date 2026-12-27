@@ -204,16 +204,29 @@ for f in "${TARGETS[@]}"; do
         while IFS= read -r p; do
           p="${p%$'\r'}"; [ -z "$p" ] && continue
           [ -f "$p" ] && emit H02 PASS "$f" "hook script $p 実在" || emit H02 FAIL "$f" "hook script $p が無い"
-        done < <("$PY" -I -X utf8 -c 'import json,re,sys
+        done < <("$PY" -I -X utf8 -c 'import json,os,re,sys
 try: d=json.load(open(sys.argv[1],encoding="utf-8"))
 except Exception: sys.exit()
-# このリポジトリの .claude/ だけを拾う（~ や $HOME の下は外）。1 つの hook につき最初の 1 つ
+# このリポジトリの .claude/ だけを拾う（~ や $HOME の下は外）。1 つの hook につき、飛ばさない最初の 1 つ
 pat=re.compile(r"""(?:\$\{?CLAUDE_PROJECT_DIR\}?["\x27]?/|(?<![^\s"\x27=;&|(])(?:\./)?)(\.claude/[^\s"\x27;&|)<>]+)""")
+# script でなく、hook が失敗する理由にもならないパス: 有るディレクトリへの cd と、親が有る出力の書き込み先。
+# 展開や空白で途中までしか読み取れないパスは飛ばさない（途中までの有無で決めると、失敗する hook を見逃す）
+def skip(text,m):
+    path,head,tail=m[1],text[:m.start()],text[m.end():]
+    if head[-1:] in ("\x22","\x27"):
+        if head[-1] not in m[0]:   # 引用符がパスの後ろで閉じる形
+            if tail[:1]!=head[-1]: return False
+            tail=tail[1:]
+        head=head[:-1]
+    if not re.fullmatch(r"[\w./-]+",path) or not re.match(r"[\s;&|)]|\Z",tail): return False
+    if re.search(r"(?<![\w./-])cd[ \t]+\Z",head): return os.path.isdir(path)
+    return bool(re.search(r">[ \t]*\Z",head)) and os.path.isdir(os.path.dirname(path)) and not os.path.isdir(path)
 def walk(o):
     if isinstance(o,dict):
         if isinstance(o.get("command"),str):
-            m=pat.search("\n".join([o["command"]]+[a for a in o.get("args") or [] if isinstance(a,str)]))
-            if m: print(m[1])
+            text="\n".join([o["command"]]+[a for a in o.get("args") or [] if isinstance(a,str)])
+            for m in pat.finditer(text):
+                if not skip(text,m): print(m[1]); break
         for v in o.values(): walk(v)
     elif isinstance(o,list):
         for v in o: walk(v)
