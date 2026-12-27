@@ -426,8 +426,8 @@
               "<code>P1</code>",
               "2",
               "<code>未割当</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-231</code>"
             ],
@@ -1302,8 +1302,8 @@
               "<code>P3</code>",
               "7",
               "<code>skill:slide-clarity-review</code> + <code>skill:slide-composition-planner</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-220</code>（図形に重ねた文字の色の比の直し）"
             ]
@@ -2790,6 +2790,54 @@
             {
               "type": "p",
               "html": "1 つ目の対象の決まりと設定の監査で見つかった指摘を、今の中身と照らし直し、残っている物を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-221",
+      "label": "CR-221",
+      "sections": [
+        {
+          "id": "issue-cr-221-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-27"
+            },
+            {
+              "type": "p",
+              "html": "スライドの点検が、空白だけの文字の色を読みにくい文字と数えて不合格にする所を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-72",
+      "label": "CR-72",
+      "sections": [
+        {
+          "id": "issue-cr-72-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-27"
+            },
+            {
+              "type": "p",
+              "html": "clone した直後に、対象全体を公式原則ごとに監査する入口"
             }
           ]
         }
