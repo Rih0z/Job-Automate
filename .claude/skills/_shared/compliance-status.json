@@ -6976,7 +6976,7 @@
       "finding": "docs-portal-html の build_portal.py が作るページで、タブのリンクのクリックの処理が、Ctrl・Command・Shift・Alt を押したクリックでも既定の動きを止めてタブを切り替える。利用者が別のタブで開こうとしても、今のページの表示が変わる。本文の中のリンクも、キーを見ずに openHash を呼ぶので、別のタブで開いた時に今のページの位置が動くことがある。同じ問題は architecture-diagram-docs の 2 つのひな形では直してある。",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "修飾キー（Ctrl・Command・Shift・Alt）を押したクリックでは、タブの切り替えも既定の動きの打ち消しもしない（直す前に落ちる試験がある）",
@@ -6990,8 +6990,8 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 39,
-      "note": "2026-12-27 起票（2 つ目の対象の会話からの知らせ。起点が build_portal.py を読んで確かめた。ブラウザーではまだ確かめていない）。docs の全ページの HTML が作り直しになるので、ほかの課題の docs の変更とぶつかりにくい時に 1 回で行う。 2026-12-27 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-240/progress.md。 2026-12-27 CR-238 の担当に割り当てた。docs の全ページの作り直しは、公開の直前に最新の main の上で 1 回だけ行う。"
+      "plan_rank": null,
+      "note": "2026-12-27 起票（2 つ目の対象の会話からの知らせ。起点が build_portal.py を読んで確かめた。ブラウザーではまだ確かめていない）。docs の全ページの HTML が作り直しになるので、ほかの課題の docs の変更とぶつかりにくい時に 1 回で行う。 2026-12-27 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-240/progress.md。 2026-12-27 CR-238 の担当に割り当てた。docs の全ページの作り直しは、公開の直前に最新の main の上で 1 回だけ行う。 2026-12-27 完了（c66a1b9、docs-portal-html 1.8.3。review-skill 91 点 PASS で、記録と今の中身の一致を起点が確かめた。CI 52116338511 成功）。修飾キーを押したクリックでは、タブも本文のリンクも script が何もしない。node と chromium の試験を足し、直す前に落ちる事を確かめた。docs の 14 枚を作り直し、chromium で元のページが動かない事を見た。Firefox・Safari と Mac の Command キーは確かめていない。タブの矢印キーが修飾キーを見ない事（前からの動き）は CR-244 にした。"
     },
     {
       "id": "CR-241",
@@ -7013,7 +7013,7 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 40,
+      "plan_rank": 39,
       "note": "2026-12-27 起票（CR-236 の採点と、2 つ目の対象に入れる時の審査 2 本がそろって挙げた）。 2026-12-27 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-241/progress.md。 2026-12-27 CR-210 の担当に割り当てた。"
     },
     {
@@ -7034,7 +7034,7 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 41,
+      "plan_rank": 40,
       "note": "2026-12-27 起票（2 つ目の対象に入れる時の審査で見つかった）。"
     },
     {
@@ -7057,8 +7057,30 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 42,
+      "plan_rank": 41,
       "note": "2026-12-27 起票（CR-238 の採点と担当の報告から）。同じ手順書を短い間に 3 回直しているので、実際の提案で使った時の結果を見てから始めてよい。"
+    },
+    {
+      "id": "CR-244",
+      "date": "2026-12-27",
+      "finding": "docs-portal-html 1.8.3 の build_portal.py が作るページで、タブにフォーカスがある時の矢印キーの処理が修飾キーを見ない。Alt と右の矢印（ブラウザーの「進む」）を押すと、進まずにタブが替わる（CR-240 の担当が chromium で確かめた）。Alt と左の矢印（戻る）も同じコード。",
+      "principles": [],
+      "severity": "Low",
+      "status": "open",
+      "priority": "P3",
+      "acceptance": [
+        "修飾キーを押した矢印キー・Home・End では、タブを替えず、既定の動きも止めない（直す前に落ちる試験がある）",
+        "修飾キーの無い矢印キー・Home・End は前と同じに動く",
+        "作り直した docs の全ページが verify で ERROR 0、変えた skill の今の content_hash に review-skill の PASS の記録があり、CI が成功している"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-240",
+        ".claude/skills/_shared/compliance-status.json#CR-205"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 42,
+      "note": "2026-12-27 起票。docs の全ページの作り直しがまた要るので、次に生成器を変える課題と一緒に 1 回で行う。"
     }
   ],
   "audit_log": [
