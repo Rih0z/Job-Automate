@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -231,6 +232,33 @@ class CriteriaTests(unittest.TestCase):
             self.assertIn(word, text)
         self.assertNotIn("<skill_dir>", text)
 
+    def test_only_the_reason_of_answers_is_asked_for(self):
+        """fact_check の記録の形に reason は無いので、読めと求めない。置いてある PASS を確かめる所だけは excess の reason も読む。"""
+        self.assertNotIn("reason", self.c["record_format"]["fact_check"][0])
+        self.assertIn("reason", self.c["record_format"]["answers"][0])
+        skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+        for name, text, wanted in (
+                ("SKILL.md", skill, ("、answersのreasonの文だけのfail", "1.answersのreasonを読む", "、answers・excessのreasonに不合格",
+                                     "先にanswersのreasonを読んで")),
+                ("pass_line_rule", self.c["pass_line_rule"], ("、answersのどの項目のreasonにも不合格",)),
+                ("incomplete_handling", self.c["incomplete_handling"], ("先にanswersのreasonを読み",))):
+            text = text.replace("`", "").replace(" ", "")
+            for part in wanted:
+                with self.subTest(name, part=part):
+                    self.assertTrue(part in text.replace("。", "、"), "求める文が無い")
+            with self.subTest(name):
+                self.assertNotRegex(text, r"fact_check(の|のどの項目の)reason")
+
+    def test_time_limit_is_the_same_in_the_documents(self):
+        self.assertEqual(getattr(RUN, "CLAUDE_TIMEOUT", None), 1800)
+        skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+        for name, text, part in (("終了コードの説明", skill, "30 分の上限"),
+                                 ("行き先", skill, "時間の上限で止まった物は「使えない時」へ"),
+                                 ("使えない時の節", skill.split("\n## 使えない時\n")[1].split("\n## ")[0], "時間の上限"),
+                                 ("retry_and_incomplete", self.c["retry_and_incomplete"][0], "CLAUDE_TIMEOUT")):
+            with self.subTest(name):
+                self.assertTrue(part in text, part)
+
     def test_judge_is_allowed_only_the_two_scripts(self):
         jl = self.c["judge_launch"]
         self.assertEqual(len(jl["allowed_tools"]), 2)
@@ -435,6 +463,85 @@ class RunColdReadTests(unittest.TestCase):
                     mock.patch.object(RUN.shutil, "which", return_value=sys.executable):
                 self.assertEqual(RUN.default_runner(["claude", "-c", code], self.repo, prompt, self.repo / "o"), 4)
                 self.assertEqual(body in out.getvalue(), whole)
+
+    def check_over_the_limit(self, slow):
+        """slow（reader か judge）だけが、fail を含む返答を書いた後も終わらない claude を PATH の先頭に置いて回す。
+        Windows では本物と同じく .cmd の下で本体を動かす。本体は、止められなければ 60 秒の間に beat へ 120 字を書く。
+        本物のプロセスを止める所を見るので、時計は差し替えずに待つ。"""
+        fake, bindir, beat = self.repo / "fake.py", self.repo / "bin", self.repo / "beat"
+        answer = judged("FAIL")
+        answer["answers"][2]["result"] = "fail"
+        line = json.dumps({"type": "result", "result": json.dumps(answer)})
+        fake.write_text("import sys, time\n"
+                        f"print({line!r}, flush=True)\n"
+                        f"if ('--model' in sys.argv) == {slow == 'judge'}:\n"
+                        "    for _ in range(120):\n"
+                        "        time.sleep(0.5)\n"
+                        f"        with open({str(beat)!r}, 'a') as f:\n"
+                        "            f.write('x')\n", encoding="utf-8")
+        bindir.mkdir()
+        if os.name == "nt":
+            (bindir / "claude.cmd").write_text(f'@ECHO off\n"{sys.executable}" "{fake}" %*\n', encoding="utf-8")
+        else:
+            (bindir / "claude").write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fake}" "$@"\n', encoding="utf-8")
+            (bindir / "claude").chmod(0o755)
+        works, make = [], RUN.make_workdir
+
+        def runner(argv, *paths):  # 終わる側は、混んだ端末で起動が遅くても止めない
+            with mock.patch.object(RUN, "CLAUDE_TIMEOUT", 8 if ("--model" in argv) == (slow == "judge") else 60, create=True):
+                return RUN.default_runner(argv, *paths)
+        with mock.patch.dict(os.environ, {"PATH": str(bindir) + os.pathsep + os.environ["PATH"]}), \
+                mock.patch.object(RUN, "make_workdir", lambda root: works.append(make(root)) or works[0]):
+            code, out = self.outcome(runner)
+        self.assertEqual(code, 3, out)
+        sizes = []
+        for seconds in (2, 4):  # 本体が残っていれば、beat が増え続ける
+            time.sleep(seconds)
+            sizes.append(beat.stat().st_size if beat.exists() else 0)
+        self.assertEqual(sizes[0], sizes[1], "claude の本体が残った")
+        self.assertTrue(0 < sizes[0] < 120, f"本体が動く前か、最後まで動いた後に戻った: {sizes[0]}")
+        lines = out.splitlines()
+        self.assertEqual(len(lines), 1, lines)
+        self.assertRegex(lines[0], rf"^未完了: claude が 8 秒で終わらないので止めた（出力 .+-{slow}\.jsonl）$")
+        self.assertEqual([w.exists() for w in works], [False])
+
+    def test_reader_over_the_time_limit_is_stopped_and_exit_3(self):
+        self.check_over_the_limit("reader")
+
+    def test_judge_over_the_time_limit_is_exit_3_even_with_a_fail(self):
+        self.check_over_the_limit("judge")
+
+    def test_time_limit_with_workdir_left_is_exit_3(self):
+        def runner(argv, cwd, *paths):
+            works.append(cwd)
+            raise TimeoutError("終わらないので止めた")
+        works = []
+        with mock.patch.object(RUN, "remove_workdir", side_effect=PermissionError("使用中")):
+            code, out = self.outcome(runner)
+        shutil.rmtree(works[0], ignore_errors=True)
+        self.assertEqual(code, 3)
+        self.assertIn("未完了: 終わらないので止めた", out)
+        self.assertIn("注意: 読み手の置き場を消せなかった", out)
+        self.assertNotIn("verdict=", out)
+
+    def test_workdir_in_use_is_retried_up_to_10_times(self):
+        for failures, left in ((2, False), (9, False), (10, True)):
+            work, real, tries = Path(tempfile.mkdtemp(prefix=RUN.PREFIX)), shutil.rmtree, []
+
+            def busy(p):
+                tries.append(p)
+                if len(tries) <= failures:
+                    raise PermissionError("使用中")
+                real(p)
+            with self.subTest(failures=failures), mock.patch.object(RUN.shutil, "rmtree", busy), mock.patch.object(time, "sleep"):
+                try:
+                    RUN.remove_workdir(work, work)
+                    raised = False
+                except PermissionError:
+                    raised = True
+                exists = work.exists()
+                real(work, ignore_errors=True)
+                self.assertEqual((raised, exists, len(tries)), (left, left, min(failures + 1, 10)))
 
     def test_preapproval_fixes_the_script_path(self):
         text = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")

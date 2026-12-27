@@ -18,7 +18,7 @@ claude の引数・許可の一覧は cold-read.json だけが正本で、この
 資料に PASS の行を置くのは作者（SKILL.md の手順）で、この script は資料を書き換えない。
 
 終了コード: 0 = PASS / 1 = FAIL（verdict が PASS でも、問いか照合に fail があれば FAIL）/ 2 = 引数の誤り
-  / 3 = 未完了（git か claude を起動できない・置き場の検査に外れた・返答を読めない・答えの漏れ・理由の無い FAIL。
+  / 3 = 未完了（git か claude を起動できない・claude が時間の上限で終わらない・置き場の検査に外れた・返答を読めない・答えの漏れ・理由の無い FAIL。
   PASS でも、読み手の置き場を消せなければ 3。FAIL は 1 のまま）
 """
 from __future__ import annotations
@@ -32,12 +32,16 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 CRITERIA = SKILL_DIR / "criteria" / "cold-read.json"
 PREFIX = "handoff-cold-read-"
 MAX_TEXT = 200  # 照合役の文字を出す時の上限。実際の pass_line は 100〜121 字
+# 読み手と照合役の、1 回の起動ごとの時間の上限（秒）。2026-12-26 までの記録では、読み手 75 回の最長が 81 秒、
+# 照合役 71 回の中央値が 100 秒・最長が 425 秒。最長の 4 倍あまりを取った
+CLAUDE_TIMEOUT = 1800
 DROP_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR")
 
 
@@ -78,7 +82,13 @@ def remove_workdir(path: Path, created: Path) -> None:
     tmp = Path(tempfile.gettempdir()).resolve()
     if p != c or p.parent != tmp or not p.name.startswith(PREFIX) or not p.is_dir() or p.is_symlink():
         raise ValueError(f"自分が作った読み手の置き場でないので消さない: {path}")
-    shutil.rmtree(p)
+    for left in range(9, -1, -1):  # 止めた claude の本体が終わりきるまで、Windows では消せないことがある
+        try:
+            return shutil.rmtree(p)
+        except OSError:
+            if not left:
+                raise
+            time.sleep(1)
 
 
 def fill(items: list[str], values: dict[str, str], allowed: list[str]) -> list[str]:
@@ -93,15 +103,35 @@ def fill(items: list[str], values: dict[str, str], allowed: list[str]) -> list[s
     return out
 
 
+def stop_tree(p: subprocess.Popen) -> None:
+    """自分が起動した p を止める。Windows の claude は .cmd の下で動き、p だけを止めると本体が残るので、下のプロセスも止める。"""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    finally:
+        p.kill()
+        p.wait()
+
+
 def default_runner(argv: list[str], cwd: Path, stdin_path: Path, stdout_path: Path) -> int:
     exe = shutil.which(argv[0])
     if exe is None:
         raise FileNotFoundError(f"{argv[0]} が見つからない")
-    with open(stdin_path, "rb") as fin, open(stdout_path, "wb") as fout:
-        r = subprocess.run([exe] + argv[1:], cwd=str(cwd), stdin=fin, stdout=fout, stderr=subprocess.PIPE)
-    if r.returncode != 0:
-        print("claude の stderr の末尾: " + one_line(r.stderr.decode("utf-8", "replace").strip()[-MAX_TEXT:]))
-    return r.returncode
+    # stderr をパイプで受けない（止めた後も、下のプロセスがパイプを持つ間は待たされるため）
+    with open(stdin_path, "rb") as fin, open(stdout_path, "wb") as fout, tempfile.TemporaryFile() as err:
+        p = subprocess.Popen([exe] + argv[1:], cwd=str(cwd), stdin=fin, stdout=fout, stderr=err)
+        try:
+            code = p.wait(CLAUDE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise TimeoutError(f"claude が {CLAUDE_TIMEOUT} 秒で終わらないので止めた（出力 {posix(stdout_path)}）") from None
+        finally:
+            if p.returncode is None:
+                stop_tree(p)
+        err.seek(0)
+        text = err.read().decode("utf-8", "replace")
+    if code != 0:
+        print("claude の stderr の末尾: " + one_line(text.strip()[-MAX_TEXT:]))
+    return code
 
 
 def last_text(path: Path) -> str:
