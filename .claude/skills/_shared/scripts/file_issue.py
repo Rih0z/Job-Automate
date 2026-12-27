@@ -106,6 +106,15 @@ class Refuse(Exception):
         self.code = code
 
 
+def reason(x):
+    """例外の説明。OS と子プロセスの例外の文は絶対パスを含みうるので、型と OS の説明だけにする。"""
+    if isinstance(x, OSError):
+        return f"{type(x).__name__}: {x.strerror}" if x.strerror else type(x).__name__
+    if isinstance(x, subprocess.SubprocessError):
+        return type(x).__name__
+    return f"{type(x).__name__}: {x}"
+
+
 def read_bytes(path):
     return Path(path).read_bytes()
 
@@ -134,7 +143,7 @@ def load_entry(path):
         e = json.loads(raw.decode("utf-8"))
         json.dumps(e, ensure_ascii=False).encode("utf-8")  # 単独のサロゲートは UTF-8 で書けない
     except (OSError, ValueError, RecursionError) as x:
-        raise Refuse(2, f"entry を読めない: {x}")
+        raise Refuse(2, f"entry を読めない: {reason(x)}")
     if not isinstance(e, dict):
         raise Refuse(2, "entry が object でない")
     check_entry(e)
@@ -191,7 +200,7 @@ def load_state(root):
         ledger, plan = (parse_json(rel, texts[rel]) for rel in (LEDGER, ROADMAP))
         rows, ranks = read_rows(ledger, plan)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as x:
-        raise Refuse(3, f"台帳か長期計画を読めない: {type(x).__name__}: {x}")
+        raise Refuse(3, f"台帳か長期計画を読めない: {reason(x)}")
     check_copies(rows, ranks)
     try:
         tickets = list_tickets(root, False)
@@ -300,7 +309,7 @@ def last_number_in_history(root):
         r = subprocess.run(["git", "-C", str(root), "log", "--all", "-p", "-m", "-U0", "--no-color", "--no-ext-diff",
                             "--format=", "--", LEDGER], capture_output=True, timeout=HISTORY_TIMEOUT)
     except (OSError, subprocess.SubprocessError) as x:
-        raise Refuse(4, f"git の履歴で使った番号を確かめられない: {x}")
+        raise Refuse(4, f"git の履歴で使った番号を確かめられない: {reason(x)}")
     if r.returncode != 0:
         raise Refuse(4, "git の履歴で使った番号を確かめられない: " + r.stderr.decode("utf-8", "replace").strip())
     return max((int(n) for n in re.findall(rb'^[+-]\s*"id": "CR-([0-9]+)"', r.stdout, re.M)), default=0)
@@ -372,7 +381,7 @@ def check_committed(root, rels):
         r = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *rels],
                            capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError) as x:
-        raise Refuse(4, f"git で確かめられない: {x}")
+        raise Refuse(4, f"git で確かめられない: {reason(x)}")
     if r.returncode != 0:
         raise Refuse(4, "git で確かめられない: " + r.stderr.decode("utf-8", "replace").strip())
     if r.stdout.strip():
@@ -435,7 +444,7 @@ def write_all(root, raw, files):
                     lost.append(rel)
             except BaseException:
                 lost.append(rel)
-        why = f"{type(x).__name__}: {x}"
+        why = reason(x)
         if lost:
             raise Refuse(6, f"書き込みに失敗し、元に戻せなかった（{why}）:\n  " + "\n  ".join(lost))
         raise Refuse(5, f"書き込みに失敗し、元に戻した（{why}）")

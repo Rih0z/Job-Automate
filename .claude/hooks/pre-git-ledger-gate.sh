@@ -30,6 +30,7 @@
 #   長期計画の検査は主の作業ツリーの index だけを見る（別の worktree では file_issue.py check を手で打つ）。--git-dir・--work-tree・
 #   変数で組み立てた -C は見ない。commit の文の中に git commit とあると、cwd の木への commit とも読む（止める側に倒す）。
 #   cd <別の木> とつないだ commit は cwd の木への物とみなし、stage と commit を 1 つにつなぐと、その stage の分は見ない。
+#   名前が .md で終わるディレクトリの中の file（issue/d.md/x.txt）だけを stage した commit では、長期計画の検査を呼ばない。
 #   前の commit で既に壊れている時は、長期計画に関わるファイルを次に stage した session が止まる（直すのはその session）。
 #   .claude/request-intake.json を消すと、この検査は動かない。
 #   オプションの値が commit の命令は、status と命令なしのほか（git -C commit log など）は、commit でなくても止めうる。

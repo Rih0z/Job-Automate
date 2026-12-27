@@ -680,6 +680,33 @@ class SafetyTests(Base):
             self.assertIn("エラー: git で確かめられない", self.err)
             self.assertEqual(self.add(None, "--dry-run"), 0, self.err)
 
+    def test_failures_do_not_show_absolute_paths(self):
+        """add・move の失敗の文は画面と CI のログに残るので、例外の文にある場所を出さない（CR-206）。"""
+        def fails(x):
+            def f(*a, **kw):
+                raise x
+            return f
+        ledger = str(self.path(LEDGER))
+        late = subprocess.TimeoutExpired(["git", "-C", str(self.root), "log"], 60)
+        cases = [
+            ("台帳を読めない", 3, "台帳か長期計画を読めない: PermissionError", self.mod, "read_bytes", PermissionError(13, "Permission denied", ledger)),
+            ("git が無い", 4, "確かめられない: FileNotFoundError", self.mod.subprocess, "run", FileNotFoundError(2, "not found", str(self.root))),
+            ("git の時間切れ", 4, "確かめられない: TimeoutExpired", self.mod.subprocess, "run", late),
+            ("書けない", 5, "PermissionError", self.mod, "write_file", PermissionError(13, "Permission denied", ledger)),
+        ]
+        for case, code, text, where, name, x in cases:
+            for call in (self.add, lambda: self.run_main("move", "CR-5", "--rank", "1")):
+                with self.subTest(case=case), mock.patch.object(where, name, fails(x)):
+                    self.assert_refused(code, call)
+                    self.assertIn(text, self.err)
+                    for path in (str(self.root), self.root.as_posix(), repr(str(self.root))[1:-1]):
+                        self.assertNotIn(path, self.out + self.err)
+        with self.subTest(case="entry が無い"):
+            missing = self.root / "none.json"
+            self.assert_refused(2, lambda: self.run_main("add", str(missing)))
+            self.assertIn("entry を読めない: FileNotFoundError", self.err)
+            self.assertNotIn(repr(str(self.root))[1:-1], self.err)
+
     def test_F11b_staged_changes_are_refused(self):
         self.put(LEDGER, dump(dict(ledger(), note="x")), commit=False)
         git(self.root, "add", LEDGER)

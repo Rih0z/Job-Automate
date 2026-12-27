@@ -5,7 +5,7 @@ argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス�
 allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.3.2"
+  version: "1.3.3"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し
@@ -79,6 +79,7 @@ metadata:
 2. **群ごとに判定させる。** 群 1 つに `readonly-reviewer` を 1 体起動する（4 体まで。並列で可。互いの結果は渡さない）。`readonly-reviewer` の定義が無い環境では `general-purpose` で起動し、依頼文の冒頭に「ファイルを作成・変更・削除しない」と書く。渡すのは次のものだけで、会話の経緯や期待する結論は渡さない。
    - 対象の項目の一覧と件数（G1 は節ごとに「ファイルの絶対パス#見出し」と開始行、G2〜G4 は絶対パスか登録の名前）
    - 判定表の絶対パス、その群の観点 ID
+   - 群の観点に P04 がある時（G1〜G3）は、`.claude/settings.json` と、あれば `settings.local.json` の絶対パス（対応する hook・deny が有るかを照らすため。G1・G2 では判定する項目に数えない）
    - 観点の `principles` を `--resolve --id` で解決した原則ファイルの絶対パス
    - 下の出力形式
 
