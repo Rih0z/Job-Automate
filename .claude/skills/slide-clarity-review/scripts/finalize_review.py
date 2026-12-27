@@ -11,7 +11,8 @@
       ある時、PASS でも合格を止めた理由（blocking_findings）がある時、置き場に読めない record がある時も 1。
 
 reviewer.json: {"axes":[{id,score,citations}], "llm_results":[{practice_id,passed} | {practice_id,applicable:false,reason} | {practice_id,undetermined:true,reason}], "fixes":[...],
-  "story_findings":[{slide,kind,problem,fix}], "limitations":["描画未確認"]}
+  "story_findings":[{slide,kind,problem,fix}], "limitations":["描画未確認"], "viewed_images":["slide-1.png"]}
+  viewed_images（開いた画像）は、呼び出し側が渡した画像と見比べるための欄。この script は見ない。
   limitations（点検員が確かめられなかった事。任意。空でない文字列の配列）は、record の summary の limitations に足す。
   story_findings（話の流れの指摘。必須・空配列可。全ての --score-mode で検査）は点数・ゲートに入れず、record の
   story_findings と summary の末尾「話の流れの指摘 N 件」に出す。形は gate.validate_story_findings。
@@ -188,7 +189,7 @@ def main(argv=None):
                             % ("」「".join(unrendered), NOTHING_UNRENDERED))
             errors += over
         elif gate.undetermined(llm_results):
-            errors.append("undetermined は、limitations に「描画未確認」がある時（画像を渡せなかった点検）だけ使える")
+            errors.append("undetermined は、limitations に「描画未確認」がある時（画像を渡せない点検と、見ていないスライドがある点検）だけ使える")
     story = review.get("story_findings")
     errors += gate.validate_story_findings(story)
     if errors:

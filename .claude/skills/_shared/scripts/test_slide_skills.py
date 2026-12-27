@@ -1234,6 +1234,18 @@ class Finalize(unittest.TestCase):
         self.assertEqual(self.finalize(self.unrendered(yes, yes, score=69, notes=partly))[0], 1)  # 80 点に届かない FAIL。形は正しい
         self.assertEqual(self.finalize(self.unrendered(cannot, yes, score=69, notes=partly))[0], 4)
 
+    def test_messages_cover_partly_unseen_deck(self):
+        """出し直しの理由の文が、画像を渡せない点検だけでなく、見ていないスライドがある点検も挙げる（CR-241）。"""
+        self.clarity = write_json(self.d, "c.json", {"axes": [
+            {"id": i, "weight": 20, "unrendered_max": 14, "practices": ["fx-llm-must", "fx-llm-should"]} for i in AXIS_IDS]})
+        yes, cannot = {"passed": True}, {"undetermined": True, "reason": "スライド 3 を見ていない"}
+        for name, review in (("cap", self.unrendered(yes, yes, score=90, notes=("描画未確認: スライド 3",))),
+                             ("undetermined", self.unrendered(cannot, yes, notes=()))):
+            with self.subTest(name):
+                code, out = self.finalize(review)
+                self.assertEqual(code, 3, out)
+                self.assertIn("見ていないスライドがある点検", out)
+
     def test_known_must_failure_wins_over_undetermined(self):
         """画像が無くても分かる重大な違反は、欠けた答えがあっても不合格。"""
         cannot = {"undetermined": True, "reason": "画像が無い"}
