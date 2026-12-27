@@ -1158,7 +1158,7 @@
               "<code>P2</code>",
               "7",
               "<code>catalog</code> + <code>targets:T1</code> + <code>targets:T2</code>",
-              "保留",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "",
               "<code>CR-147</code>・<code>CR-151</code>・<code>CR-162</code>"
@@ -1849,7 +1849,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2026-12-11"
+              "html": "状態: 進行中　日付: 2026-12-28"
             },
             {
               "type": "p",
