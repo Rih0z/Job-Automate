@@ -1,0 +1,228 @@
+{
+ "schema": "compliance-review/cr237-v1",
+ "date": "2026-12-27",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-237",
+ "purpose": "開発の決まりのひな形と、CLAUDE.md の決まりの逆向きを直す",
+ "base_commit": "9079a45",
+ "hash_rule": "改行を LF にそろえた中身の sha256",
+ "target_versions": {
+  "workflows/software-development/rules/coding-principles.md": "a48ce33f73652476f4281180671aef248fa686d516844a95b054d78e0a6a3e56"
+ },
+ "changes": [
+  {
+   "where": "第4条と、architecture・execution_checklist・宣言の例の写し",
+   "reason": "どの修正でもエンタープライズ級の実装を求め、最初は単純に作る決まりと逆だった"
+  },
+  {
+   "where": "第10条と、bug_tracking",
+   "reason": "どのバグでも報告資料と確認を求め、明らかな単純な修正はそのまま直す決まりと逆だった"
+  },
+  {
+   "where": "mandatory_declaration・第1条・第9条・execution_checklist・使用方法・重要な注意事項",
+   "reason": "宣言の範囲が、全条と、関係する条だけの 2 通りに読めた。関係する条だけにそろえ、重なっていた強調を外した。第1条の参照先を、この文書に直した"
+  },
+  {
+   "where": "例外と更新",
+   "reason": "ひな形はほかのリポジトリでも使う。食い違った時に従う先を 1 つに決めた"
+  }
+ ],
+ "copies": "同じ条を写している file を検索し、この file の外には無かった（この file を指すだけの文書は、説明が今の中身と合う）",
+ "judgment": "設計の判断が要る時と複数のファイルにまたがる時に、利用者の確認を 2 回求める形は残る。CLAUDE.md と向きが違う場面は、CLAUDE.md を優先する 1 文で従う先が決まる",
+ "machine_check": {
+  "command": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh workflows/software-development/rules/coding-principles.md",
+  "exit": 0,
+  "FAIL": 0,
+  "WARN": 0,
+  "note": "監査の 1 回目の前に流した。種別は、機械の検査の対象外（X00）"
+ },
+ "before": "直す前の監査は .claude/review-history/compliance/2026-12-27-cr227-a.json の before_after（major 4 件）",
+ "audits": [
+  {
+   "round": 1,
+   "reviewer": "readonly-reviewer",
+   "score": 66,
+   "verdict": "PASS",
+   "major": 1,
+   "findings": [
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "major",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:22",
+     "comment": "第4条（22行）は、新しい層と汎用化を「必要と分かってから足す」とする。一方、377行「実装より抽象インターフェースに依存」、402行「AIモデル呼び出しは専用サービス層に分離」、100行・376行の依存性注入、192行「アーキテクチャ設計」は無条件のまま残る。小さな実装で interface や層を作るかどうかが、読む行によって逆になる。92行と197行の DDD/CQRS には条件が付いたが、これらの行には付いていない。CLAUDE.md の「作り方の基本」（KH-0020）とも、無条件の行の側が食い違う。直し方の例: 該当行に「必要と分かった時」の条件を付けるか、ぶつかる時は第4条を優先すると 1 行書く。"
+    },
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:175",
+     "comment": "単純な修正は「そのまま直す → テスト」（40行・175行）だが、execution_checklist（189-206行）は作業の大きさで分けず、アーキテクチャ設計（192行）とデプロイ（205行）まで求める。132行も、作業が完了したらデプロイするとしている。単純な修正でチェックリストのどこまでを行うかが決まらない。"
+    },
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:31",
+     "comment": "一時ファイルの置き場が食い違う。31行は「それぞれのフォルダの.tmpフォルダ」、58行と286行は直下の「.tmp/」。81行の「.script/.tmp/」は31行の側に合うが、docs 側の一時文書は 31 行なら docs/.tmp、59行なら .tmp/ になる。"
+    },
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:239",
+     "comment": "宣言の例の第3条は「モックや仮のコード、ハードコードを一切禁止する」とだけ書く。19行の「試験の代役は 7. テスト規則に従う」という例外が無く、369行（使いにくい外部などは代役にする）と逆に読める。git diff では、変更前の宣言例にはこの例外があり、今回の変更で落ちている。"
+    },
+    {
+     "criterion_id": "claude-md.drop-older-model-prompting",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+     "location": "workflows/software-development/rules/coding-principles.md:16",
+     "comment": "第2条「常にプロの世界最高エンジニアとして対応する」と、19行の「プロとして恥ずかしくない実装を計画して」は、合否を確かめられない励ましの文で、検査を伴わない。273行と277行の宣言例でも第2条を宣言させている。消すか、確かめられる条件に置き換えるとよい。"
+    },
+    {
+     "criterion_id": "review.writer-reviewer-separate-sessions",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+     "location": "workflows/software-development/rules/coding-principles.md:221",
+     "comment": "品質保証のレビューは「セルフレビューの実施」（221行）と「自己レビュー」（384行）だけで、実装の会話を見ていない別 session か subagent のレビューへの案内が無い。139行の「コードレビューの徹底」も、誰が行うかを書いていない。review.adversarial-subagent にも当たるが、同じ欠けなので 1 件に数えた。"
+    },
+    {
+     "criterion_id": "verification.give-a-check-and-show-evidence",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+     "location": "workflows/software-development/rules/coding-principles.md:202",
+     "comment": "テストの実行（202行）と通過の確認（222行）は求めるが、実行したコマンドと結果を証拠として示す指示が無い。第9条（37行）の完了時の確認も、宣言し直して自分で確かめる形にとどまる。"
+    },
+    {
+     "criterion_id": "permissions.never-rules-in-deny",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox",
+     "location": "workflows/software-development/rules/coding-principles.md:49",
+     "comment": "「AIがサーバーを起動してテストを始めることは許されない」を例外なしの禁止として書いているが、守らせるには deny ルールか hook が要るという案内が無い。28行の push 前の機微情報の確認も同じ。文章だけでは強制されない。permissions.enforced-not-instructed も同じ論点なので 1 件に数えた。"
+    },
+    {
+     "criterion_id": "verification.give-a-check-and-show-evidence",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+     "location": "workflows/software-development/rules/coding-principles.md:49",
+     "comment": "サーバーが要るテストは利用者の起動待ちになり、Claude が自分で成否を読める検証がそこで途切れる。利用者が起動するまでの間に何を確かめ、未確認の分をどう報告するかが書かれていない。サーバーを起動しない方針自体は運用者の選択なので、指摘の対象にしない。"
+    }
+   ],
+   "fix": "第4条に、ほかの節の層の分離・抽象インターフェース・依存性注入も必要と分かった所に当てる、と足した。宣言の例の第3条に、試験の代役の例外を戻した"
+  },
+  {
+   "round": 2,
+   "reviewer": "readonly-reviewer",
+   "score": 75,
+   "verdict": "PASS",
+   "major": 1,
+   "findings": [
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "major",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:202",
+     "comment": "execution_checklist は after_coding に「テスト実装・実行」を置き、before_coding（189-193 行）と during_coding（195-199 行）にテストを書く項目が無い。実装の後にテストを書く順に読める。CLAUDE.md:56 は「設計 → テスト設計 → テスト実装(Red) → 実装」の順と「テストを書く前に実装コードを書かない」を明示しているので、同じ事柄への指示が食い違う。直し方の例: 失敗するテストを書く項目を before_coding に置き、after_coding は実行と結果の確認だけにする。"
+    },
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:40",
+     "comment": "第10条は、設計の判断が要るバグと複数ファイルにまたがるバグで、原因の報告の後と修正の前に利用者の確認を必須にする（179 行も同じ）。CLAUDE.md:47 は同じ場面で Plan Mode の計画とレビューを求め、CLAUDE.md:35 は基本は人間に聞かず 7 種の判断だけを聞くとする。単純な修正をそのまま直す部分は CLAUDE.md:47 と合っている。配布先向けの決まりなら、この repo の CLAUDE.md とどちらを優先するかを 1 文で書くと食い違いが消える。"
+    },
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:31",
+     "comment": "第7条は一時的なスクリプトと文書を「それぞれのフォルダの.tmpフォルダ」に置くとする（文書なら docs/.tmp と読める）。57-63 行と 286 行は一時ファイル・分析レポート・バグ報告をルートの .tmp/ に置くとし、.script/.tmp/（81 行）だけが第7条と合う。一時の文書の置き場が 2 通りに読める。"
+    },
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:245",
+     "comment": "第4条の関連作業では deployment_requirements も宣言するとあるが、第3条・第4条を宣言するアーキテクチャ変更時の例（187 行、269-270 行）は deployment_requirements を含まない。264 行は例を範囲の目安とするので、宣言する関連セクションが場所によって変わる。"
+    },
+    {
+     "criterion_id": "verification.give-a-check-and-show-evidence",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+     "location": "workflows/software-development/rules/coding-principles.md:37",
+     "comment": "第9条の完了時の確認は、条を再び宣言して準拠を自分で確かめる形で、実行したコマンドと結果などの証拠を求めていない。202 行と 222 行もテストの実行と通過の確認だけで、証拠を示す指示が無い。完了報告にコマンドと結果を付ける 1 文を足すと、公式の勧めに合う。"
+    },
+    {
+     "criterion_id": "review.writer-reviewer-separate-sessions",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+     "location": "workflows/software-development/rules/coding-principles.md:221",
+     "comment": "quality_assurance.code_review に書かれているのはセルフレビューだけで、実装の経緯を見ていない別セッションか subagent のレビューへの導線が無い。139 行の「コードレビューの徹底」と 385 行のレビューコメントへの対応も、誰がレビューするかを書いていない。CLAUDE.md:56 は自己レビューで通過扱いにしないとする。"
+    }
+   ],
+   "fix": "試験を先に書く項目を実装の前に移し、使うプロジェクトの CLAUDE.md と食い違う時はそちらを優先する、と足した。major が毎回違う食い違いだったので、行ごとでなく元の原因を直した。アーキテクチャ変更時の宣言の例を、第4条の関連セクションとそろえた"
+  },
+  {
+   "round": 3,
+   "reviewer": "readonly-reviewer",
+   "score": 91,
+   "verdict": "PASS",
+   "major": 0,
+   "findings": [
+    {
+     "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+     "location": "workflows/software-development/rules/coding-principles.md:31",
+     "comment": "optional。同じ事柄の書き方が文書の中で 2 通りあり、どちらを取るかの句が無い。(1) 一時文書の置き場: 31 行は「それぞれのフォルダの .tmp」（文書なら docs/.tmp と読める）、57-63 行と 287 行はルートの .tmp/。スクリプトだけは 81 行の .script/.tmp/ が 31 行と合う。(2) commit の type: 143-150 行に style が無く、392 行にはある。391 行だけがチケット番号を付ける。(3) ブランチ: 152-156 行は main・develop・feature・bugfix に決め、393 行は GitFlow か GitHub Flow などから選ぶ形。(4) カバレッジ 80%: 106 行は「維持」、368 行は「目標」。どれも置き場や書式の差にとどまり、使うプロジェクトの CLAUDE.md があれば 293 行で決まるので minor とした。片方にそろえるか、優先する側を 1 行書けば解ける。"
+    },
+    {
+     "criterion_id": "review.writer-reviewer-separate-sessions",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+     "location": "workflows/software-development/rules/coding-principles.md:222",
+     "comment": "optional。quality_assurance の code_review（221-225 行）で、レビューとして挙がるのはセルフレビューだけ。139 行の「コードレビューの徹底」と 382-387 行にも、実装の会話を見ていない別の session か subagent に見せる案内が無い。386 行の自己レビューは提出前の追加の確認なので、それ自体は問題ない。独立したレビューの 1 行を足すと原則に沿う（review.adversarial-subagent も同じ所に当たるので、別の finding にしない）。"
+    },
+    {
+     "criterion_id": "permissions.never-rules-in-deny",
+     "severity": "minor",
+     "source_url": "https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox",
+     "location": "workflows/software-development/rules/coding-principles.md:49",
+     "comment": "optional。49 行（AI によるサーバーの起動は許されない）、28 行（push 前の機密の確認）、43 行（バージョン番号付きファイルの禁止）は例外なしの形の決まりだが、例外なく守らせるには使うプロジェクトの deny か hook に置く、という案内が文書に無い。文だけでは強制にならない（permissions.enforced-not-instructed、https://code.claude.com/docs/en/permissions#manage-permissions、claude-md.overspecified-prune-or-hook も同じ所に当たる）。使うプロジェクト側の deny・hook の有無は対象と指定資料からは確かめられないので、違反とは判定せず minor とした。"
+    }
+   ]
+  }
+ ],
+ "docs_check": {
+  "reviewer": "readonly-reviewer",
+  "verdict": "PASS",
+  "findings": [
+   {
+    "severity": "low",
+    "location": "workflows/software-development/rules/coding-principles.md:40",
+    "comment": "場合分けにすき間がある。「修正箇所が明らかな単純な修正」と「設計の判断が要る時・複数のファイルにまたがる時」の間、つまり原因がまだ分からないが 1 つのファイルで済みそうなバグをどう進めるかが書かれていない。変える前の版は、どのバグでも原因の分析を求めていた。第4条（22 行）の「根本原因を直し」が残るので逆の指示にはならない。直すなら「修正箇所が明らかでない時は、まず原因を分析する」を足す。176 行のコメントも同じ。"
+   },
+   {
+    "severity": "low",
+    "location": "workflows/software-development/rules/coding-principles.md:40",
+    "comment": "複数のファイルにまたがる時は、設計の判断が要らなくても、ユーザーの確認を 2 回（原因の報告の後と、修正の前）求める形が残る。CLAUDE.md:43 の「基本は人間に聞かず」、CLAUDE.md:47 の「Plan Mode で計画・レビュー」とは、この場面で向きが違う。293 行の「使うプロジェクトの CLAUDE.md と食い違う時は、そちらを優先する」で従う先は 1 つに決まるので、止める指摘にはしない。CR-237 の合格の条件の 1 つ目（同じ場面で逆の指示にならない）は、この優先の文を根拠に満たすと読んだ。その判断を課題の記録に書いておくとよい。"
+   },
+   {
+    "severity": "low",
+    "location": "workflows/software-development/rules/coding-principles.md:175",
+    "comment": "simple_fix の「そのまま直す → テスト」（40 行の「そのまま直してテストする」も同じ）は、今回 194 行に足した「失敗するテストを先に書く」と順番が逆に読める。単純な修正では試験を後にしてよいのか、先に書くのかを一言で決めるとよい。"
+   },
+   {
+    "severity": "low",
+    "location": "docs/pages/design-philosophy.json:335",
+    "comment": "CR-237 の進み具合の欄が「済んだこと: まだ無い。残り: 逆向きの 2 か条と、宣言の範囲の食い違いを直す」のままで、この変更の後は事実と合わなくなる（表示は docs/design-philosophy.html:142）。差分には入っていない。課題を終える時の更新で直す。"
+   },
+   {
+    "severity": "low",
+    "location": "workflows/software-development/rules/coding-principles.md:19",
+    "comment": "変更の外: 第3条は、新規機能なら大きさによらず .tmp に実装計画を作り serena mcp で詳細に分析するよう求める。「支持がを」の誤字も前からある。"
+   }
+  ]
+ },
+ "held": "合格に残った minor と low は直していない"
+}

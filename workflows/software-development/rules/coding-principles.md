@@ -3,14 +3,14 @@
 ```yaml
 ai_coding_principles:
   meta:
-    version: "4.7"
-    last_updated: "2026-12-25 (特定のアプリだけの設定を外した)"
+    version: "4.8"
+    last_updated: "2026-12-27 (第4条・第10条を単純に始める向きに直し、宣言を関係する条だけにした)"
     description: "Claude AIコーディング実行原則"
     
   core_principles:
-    mandatory_declaration: "全てのコーディング作業開始時に必ずcore_principlesを完全に宣言すること"
+    mandatory_declaration: "コーディング作業の開始時に、core_principles のうち作業に関係する条を宣言する"
     第1条: 
-      rule: "常に思考開始前にClaude.mdの第1条から第16条のAIコーディング原則を全て宣言してから実施する"
+      rule: "思考開始前に、この文書のAIコーディング原則（第1条から第16条）のうち、作業に関係する条を宣言してから実施する"
       related_sections: ["execution_checklist", "mindset"]
     第2条: 
       rule: "常にプロの世界最高エンジニアとして対応する"
@@ -19,7 +19,7 @@ ai_coding_principles:
       rule: "モックや仮のコード、ハードコードを一切禁止する（試験の代役は「汎用的なコード規則」の 7. テスト規則に従う）。コーディング前にread Serena's initial instructions,ユーザーから新規機能の実装支持がを受けたら、まずは.tmpフォルダ以下に実装計画を作成して。既存の実装をserena mcpを利用して詳細に分析し、プロとして恥ずかしくない実装を計画して。プロジェクトの構造は、README か docs の索引を参照すること"
       related_sections: ["implementation", "architecture", "quality_standards", "https://github.com/oraios/serena"]
     第4条: 
-      rule: "エンタープライズレベルの実装を実施し、修正は表面的ではなく、全体のアーキテクチャを意識して実施する"
+      rule: "最初は単純に作り、重い仕組み（新しい層・汎用化・将来のためだけの機能）は、必要と分かってから足す。この文書のほかの節にある層の分離・抽象インターフェース・依存性注入なども、必要と分かった所に当てる。修正は表面的ではなく、根本原因を直し、全体のアーキテクチャの中で影響先を確かめる"
       related_sections: ["architecture", "quality_standards", "deployment_requirements"]
     第5条: 
       rule: "問題に詰まったら、まずCLAUDE.mdやプロジェクトドキュメント内に解決策がないか確認する"
@@ -34,10 +34,10 @@ ai_coding_principles:
       rule: "デザインはhttps://atlassian.design/components を読み込み、これに準拠する。"
       related_sections: ["https://atlassian.design/components", "design_standards"]
     第9条: 
-      rule: "作業完了後にもう一度すべての宣言を実施し、宣言どうりに作業を実施できているか確認する。"
+      rule: "作業完了後に、宣言した条をもう一度宣言し、宣言どおりに作業を実施できているか確認する。"
       related_sections: ["execution_checklist", "quality_assurance"]
     第10条: 
-      rule: "バグを修正する場合は、serena mcp を利用して原因の分析をし、.tmpフォルダ以下に報告資料を作成して。ユーザーに原因について報告する。すでに同様のバグの報告資料がある場合は、それを更新する。ユーザーが確認したら修正方法を提案する。修正方法が妥当か十分にレビューし、他の宣言に矛盾していないか確認した上でユーザーの確認をとり修正を実施する。バグ報告はドキュメントを作成し、.tmpフォルダ以下に保存する。ユーザーがバグが解決したと言うまでドキュメントを残し、バグが解決したらドキュメントは削除する。"
+      rule: "バグの修正箇所が明らかな単純な修正は、そのまま直してテストする。設計の判断が要る時と、複数のファイルにまたがる時は、serena mcp を利用して原因の分析をし、.tmpフォルダ以下に報告資料を作成して。ユーザーに原因について報告する。すでに同様のバグの報告資料がある場合は、それを更新する。ユーザーが確認したら修正方法を提案する。修正方法が妥当か十分にレビューし、他の宣言に矛盾していないか確認した上でユーザーの確認をとり修正を実施する。バグ報告はドキュメントを作成し、.tmpフォルダ以下に保存する。ユーザーがバグが解決したと言うまでドキュメントを残し、バグが解決したらドキュメントは削除する。"
       related_sections: ["bug_tracking", "testing_standards"]
     第11条:
       rule: "ファイルバージョン管理の禁止: v2、_new、_oldなどのバージョン番号付きファイル作成を禁止する。既存ファイルの直接更新を徹底し、バックアップが必要な場合はGitを使用する。"
@@ -89,9 +89,9 @@ ai_coding_principles:
     
     architecture:
       - "SOLID原則に従っているか確認する"
-      - "DDD（ドメイン駆動設計）/CQRSに従う"
-      - "エンタープライズレベルのアーキテクチャにする"
-      - "スケーラビリティを考慮した設計"
+      - "DDD（ドメイン駆動設計）/CQRSは、必要と分かった時に使う"
+      - "今の規模に合う単純なアーキテクチャから始める"
+      - "必要な規模が分かっている所は、スケーラビリティを考慮する"
     
     implementation:
       - "デモデータではなく、実際に機能するシステムにする"
@@ -172,7 +172,8 @@ ai_coding_principles:
       - "パフォーマンス最適化"
 
   bug_tracking:
-    process:
+    simple_fix: "修正箇所が明らかな単純な修正 → そのまま直す → テスト"
+    process:  # 設計の判断が要る時と、複数のファイルにまたがる時
       - "バグ発見 → .tmp/bugs/ に報告書作成"
       - "原因分析 → serena mcp使用"
       - "修正提案 → ユーザー確認"
@@ -181,24 +182,25 @@ ai_coding_principles:
 
   execution_checklist:
     mandatory_declaration:
-      - "[ ] **CORE_PRINCIPLES宣言**: 第1条〜第16条を完全に宣言"
+      - "[ ] **CORE_PRINCIPLES宣言**: 作業に関係する条を宣言"
       - "[ ] **関連セクション宣言**: 実行する作業に関連するセクションを宣言"
-      - "[ ] 例：アーキテクチャ変更時は第3条・第4条 + architecture + quality_standards + implementation を宣言"
+      - "[ ] 例：アーキテクチャ変更時は第3条・第4条 + architecture + quality_standards + implementation + deployment_requirements を宣言"
     
     before_coding:
       - "[ ] AIコーディング原則を宣言"
       - "[ ] 要件の理解と確認"
       - "[ ] アーキテクチャ設計"
       - "[ ] セキュリティ要件の確認"
+      - "[ ] 失敗するテストを先に書く"
     
     during_coding:
       - "[ ] SOLID原則の適用"
-      - "[ ] DDD/CQRSパターンの実装"
+      - "[ ] DDD/CQRSパターンの実装（必要と分かった時だけ）"
       - "[ ] ハードコード回避"
       - "[ ] 適切なエラーハンドリング"
     
     after_coding:
-      - "[ ] テスト実装・実行"
+      - "[ ] テストの実行（コマンドと結果を示す）"
       - "[ ] セキュリティチェック"
       - "[ ] ドキュメント更新"
       - "[ ] デプロイ・動作確認"
@@ -230,30 +232,16 @@ ai_coding_principles:
 
 ## 使用方法
 
-### 🚨 必須実行手順
+### 実行手順
 
-1. **CORE_PRINCIPLES完全宣言**: 
+1. **CORE_PRINCIPLES宣言**: 作業に関係する条だけを、番号と要点で宣言する。例（アーキテクチャ変更時）:
    ```
    【AIコーディング原則宣言】
-   第1条: 常に思考開始前にこれらのAIコーディング原則を宣言してから実施する
-   第2条: 常にプロの世界最高エンジニアとして対応する  
    第3条: モックや仮のコード、ハードコードを一切禁止する（試験の代役は 7. テスト規則に従う）
-   第4条: エンタープライズレベルの実装を実施し、修正は表面的ではなく、全体のアーキテクチャを意識して実施する
-   第5条: 問題に詰まったら、まずCLAUDE.mdやプロジェクトドキュメント内に解決策がないか確認する
-   第6条: 顧客データやセキュリティなど、push前にアップロードするべきではない情報が含まれていないか確認する
-   第7条: 不要な文書やスクリプトは増やさない
-   第8条: デザインはAtlassian Design Systemに準拠する
-   第9条: 作業完了後にもう一度すべての宣言を実施し、宣言どうりに作業を実施できているか確認する
-   第10条: バグを修正する場合は、serena mcpを利用して原因の分析をする
-   第11条: ファイルバージョン管理の禁止（v2等の番号付きファイル作成禁止）
-   第12条: 環境変数によるハードコード排除（全設定値を環境変数化）
-   第13条: サーバーの起動が必要なテストは、AIが起動せずユーザーに起動を依頼する
-   第14条: バックグラウンドタスクの実行は避け、必要な場合はユーザーに許可をとる
-   第15条: ドキュメントに沿って実行する場合は、出力の最初と最後にその完全パスを出し、準拠しているか見直す
-   第16条: 一時的な解決策は実施せず、長期的に見て根本的な解決策を選ぶ
+   第4条: 最初は単純に作り、重い仕組みは必要と分かってから足す。修正は根本原因を直し、影響先を確かめる
    ```
 
-2. **関連セクション宣言**: 実行する作業に応じて関連セクションも必ず宣言
+2. **関連セクション宣言**: 実行する作業に応じて関連セクションも宣言
    - **第3条関連作業時**: implementation + architecture + quality_standards を宣言
    - **第4条関連作業時**: architecture + quality_standards + deployment_requirements を宣言
    - **全体設計時**: 全セクションを宣言
@@ -262,37 +250,35 @@ ai_coding_principles:
    ```
    【関連セクション宣言】
    - implementation: ハードコード禁止、環境変数使用、依存性注入
-   - architecture: SOLID原則、DDD/CQRS、エンタープライズレベル設計
+   - architecture: SOLID原則、今の規模に合う単純な構成
    - quality_standards: セキュリティチェック、テスト実装
    - file_structure: .tmp、docs、.test、.scriptフォルダ構成
    ```
 
 4. **チェックリスト活用**: mandatory_declaration → execution_checklistの順で確認
 5. **品質保証**: quality_standardsに基づいて実装品質を担保
-6. **継続的改善**: mindsetに基づいて常に最高品質を追求
+6. **継続的改善**: mindsetに基づいて見直しとコードレビューを行う
 
 ## ⚠️ 重要な注意事項
 
-### 🔴 絶対遵守ルール
-- **CORE_PRINCIPLES必須宣言**: 作業開始時に第1条〜第16条を**必ず完全に宣言**
-- **関連セクション必須宣言**: 実行する作業に関連するセクションを**必ず事前に宣言**
-- **宣言なしでの作業開始は厳禁**: 宣言を省略・簡略化してはいけません
+### 宣言のルール
+- 作業の開始時に、作業に関係する条と関連セクションを宣言する。範囲は、下の宣言パターン例を目安にする
 
 ### 📋 宣言パターン例
 ```yaml
-# アーキテクチャ変更時の必須宣言
+# アーキテクチャ変更時の宣言
 core_principles: [第3条, 第4条]
-related_sections: [architecture, implementation, quality_standards]
+related_sections: [architecture, implementation, quality_standards, deployment_requirements]
 
-# セキュリティ実装時の必須宣言  
+# セキュリティ実装時の宣言
 core_principles: [第1条, 第2条, 第4条, 第6条]
 related_sections: [quality_standards.security, architecture, deployment_requirements, security_checklist]
 
-# テスト実装時の必須宣言
+# テスト実装時の宣言
 core_principles: [第2条, 第3条]
 related_sections: [testing_standards, implementation, quality_standards, file_structure.tests]
 
-# バグ修正時の必須宣言
+# バグ修正時の宣言
 core_principles: [第10条]
 related_sections: [bug_tracking, testing_standards, file_structure.temporary_files]
 ```
@@ -303,15 +289,10 @@ related_sections: [bug_tracking, testing_standards, file_structure.temporary_fil
 - **テスト**: `.test/` 以下に配置
 - **スクリプト**: `.script/` 以下に配置
 
-### 🚫 禁止事項
-- この原則は**必須遵守事項**です
-- 宣言の省略・簡略化は**一切認められません**
+### 例外と更新
+- 使うプロジェクトの CLAUDE.md（プロジェクトの指示）と食い違う時は、そちらを優先する
 - 例外的な対応が必要な場合は、事前に原則からの逸脱理由を明記してください
 - 原則の更新時は、version番号とlast_updatedを必ず更新してください
-
-### ✅ 品質保証
-- 宣言なしの作業は**品質保証対象外**となります
-- 関連セクション未宣言の作業は**不完全な実装**とみなされます
 
 ---
 
