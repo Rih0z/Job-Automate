@@ -6857,7 +6857,7 @@
       "finding": "この端末では、python を 1 回起動するだけで 2〜3 秒かかる（site-packages の pip_system_certs.pth が起動のたびに重い package を読む）。-S を付けると 0.3 秒ほどになる。CR-95 で 2 つの試験を -S での起動に替えたら、時間が半分以下になった。ほかの試験にも sys.executable を -S 無しで起動する物が 31 file 残っていて、並行して働くエージェントの待ちと端末の混雑の一因になっている。",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P2",
       "acceptance": [
         "対象の試験の中の python の起動を -S にし、替えなかった物は理由（外の package を使う、起動の形そのものを試している）を記録に書いている。試験の件数は減っていない",
@@ -6873,8 +6873,8 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 5,
-      "note": "2026-12-27 起票（CR-95 の担当の報告から）。起点も測った: ふつうの起動は 2.75 秒、-S は 0.30 秒。端末の pip_system_certs は、社内の証明書を使う通信に要るおそれがあるので触らない。CI では python の起動が軽いので、効き目は主にこの端末で出る。 2026-12-27 始めた（起点が CR-95 の担当に割り当てた）。続きの状態は端末の .tmp/work/CR-235/progress.md。"
+      "plan_rank": null,
+      "note": "2026-12-27 起票（CR-95 の担当の報告から）。起点も測った: ふつうの起動は 2.75 秒、-S は 0.30 秒。端末の pip_system_certs は、社内の証明書を使う通信に要るおそれがあるので触らない。CI では python の起動が軽いので、効き目は主にこの端末で出る。 2026-12-27 始めた（起点が CR-95 の担当に割り当てた）。続きの状態は端末の .tmp/work/CR-235/progress.md。 2026-12-27 完了（8501968、CI 52116102178 成功）。hook の試験 9 本と _shared の試験 8 本で、子として起動する python を -S にした。32 件を前・後・前で測り、所要時間は 141.8・81.3・109.4 秒、CPU 時間は 107.2・68.9・89.7 秒。試験の件数は同じ。CI では差が見えない。壊した版との比べで、落ちなくなった試験は 1 件（検査の道具が壊れて入らない時の道筋が変わったため。全体で落ちる数は 9 から 14 に増えた）。test_doc_hygiene.py は CR-206 の担当の未 commit の変更があるので残した。skill の下の試験は、次に変える時に替える（dispatch-brief に 1 文）。run_checks.py の起動は、外の package を使う試験が黙って飛ばされるおそれがあり、得が小さいので変えない。hook の本体の同じ問題は CR-245 にした。"
     },
     {
       "id": "CR-236",
@@ -7081,6 +7081,30 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 42,
       "note": "2026-12-27 起票。docs の全ページの作り直しがまた要るので、次に生成器を変える課題と一緒に 1 回で行う。"
+    },
+    {
+      "id": "CR-245",
+      "date": "2026-12-27",
+      "finding": "会話の始まりと応答の終わりに動く hook のうち、少なくとも 5 本（session-start-catalog-gate・session-start-ledger-orphans・session-start-local-propagation・session-start-local-targets・stop-local-propagation-gate）が、python を site を読む形で起動している。この端末では、その起動だけで 2〜3 秒掛かる（-S なら 0.3 秒）。利用者が毎回待つ所で、混んだ時は時間切れにも近づく。ほかの hook は、混雑の時に時間切れになったために -S に直してある。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P2",
+      "acceptance": [
+        "settings.json に登録した hook と git の hook が python を起動する所を全部数え、-S にしたか、しない理由が残っている",
+        "直した hook ごとに、止める・知らせる条件と終了コードが前と同じ（今ある試験が通り、-S が外れると落ちる試験がある）",
+        "会話の始まりの hook の合計の時間を、直す前・後・前で測った記録があり、後が短い",
+        "CI が成功している"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-235",
+        ".claude/skills/_shared/compliance-status.json#CR-61",
+        ".claude/skills/_shared/compliance-status.json#CR-206"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 5,
+      "note": "2026-12-27 起票（CR-235 の担当が見つけ、起点が grep で確かめた）。hook の登録と timeout は変えない。止める条件も変えない。 2026-12-27 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-245/progress.md。 2026-12-27 CR-235 の担当に割り当てた。"
     }
   ],
   "audit_log": [

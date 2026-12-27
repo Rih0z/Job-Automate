@@ -17,6 +17,7 @@ R は、起点が渡すリポジトリのルート（完全パス）。課題の
    - `python .claude/skills/_shared/scripts/check_compliance_status.py`（終了コード 0）
    - `python .claude/hooks/doc_hygiene.py check --staged`
    - シェルか Python の file を変えた時は `python .claude/skills/_shared/scripts/lint_code.py`（CI と同じ書き方の検査。省くと main の検査が落ちる）
+   - skill の下の試験を変える時は、同じ変更で、標準ライブラリだけで動く script を起動する `sys.executable` に `-S` を付ける（外の package を使う物と、起動の形そのものを試す物は除く。それだけのために skill を変えない）。
    - ベストプラクティスのカタログか `index.json` に触れる時は、先に作業ツリーを最新の origin/main に合わせる（登録簿に items の宣言が要り、古い版では検査が止める）。
    - SKILL.md に `review-conflict-policy` の文字列を足した時は、同じ commit で `.claude/skills/_shared/review-conflict-policy.json` の `adopted_by` にもその skill の行（skill と where）を足す（検査 V10）。
 7. push は `git -C '<作業ツリー>' push origin HEAD:main`。断られたら（non-fast-forward）、rebase せず、parallel-push-queue の `push_own_commits.py --from '<作業ツリー>' --sha <完全な sha>` を単独で打つ。同じファイルが動いていれば、採点の内容の hash が有効かを見直す。force push・stash・`git add -A`・`--no-verify`・`reset --hard`・`git clean` は使わない。

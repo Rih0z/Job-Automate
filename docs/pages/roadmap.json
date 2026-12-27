@@ -229,15 +229,15 @@
             ],
             [
               "5",
-              "<code>CR-235</code>",
-              "試験の中の python の起動を軽くして、端末の混雑を減らす",
+              "<code>CR-245</code>",
+              "会話の始まりと終わりの待ちを短くする（自動の検査の、python の起動を軽くする）",
               "<code>P2</code>",
               "1",
-              "<code>.claude/hooks/test_*.py</code> + <code>.claude/skills/_shared/scripts/test_*.py</code>（<code>CR-206</code>・<code>CR-216</code> が使用中の file を除く）",
+              "<code>.claude/hooks/</code>",
               "進行中",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
-              "<code>CR-95</code>（子プロセスを起動する試験が遅い）・<code>CR-185</code>（重ならない課題を並行で任せる）"
+              "<code>CR-235</code>（試験の側の同じ直し）・<code>CR-61</code>（指示の記録の抜け）"
             ],
             [
               "6",
@@ -2844,30 +2844,6 @@
       ]
     },
     {
-      "id": "issue-cr-235",
-      "label": "CR-235",
-      "sections": [
-        {
-          "id": "issue-cr-235-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-27"
-            },
-            {
-              "type": "p",
-              "html": "試験の中の python の起動を軽くして、端末の混雑を減らす"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "issue-cr-234",
       "label": "CR-234",
       "sections": [
@@ -2910,6 +2886,30 @@
             {
               "type": "p",
               "html": "スライドの点検で、一部だけ見ていない時の説明と確認の漏れを直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-245",
+      "label": "CR-245",
+      "sections": [
+        {
+          "id": "issue-cr-245-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-27"
+            },
+            {
+              "type": "p",
+              "html": "会話の始まりと終わりの待ちを短くする（自動の検査の、python の起動を軽くする）"
             }
           ]
         }
