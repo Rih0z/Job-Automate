@@ -2678,7 +2678,7 @@
       "severity": "Low",
       "status": "backlog",
       "priority": "P3",
-      "note": "次の一手: 試験の中の git 呼び出しで、どの hook（core.hooksPath・Claude Code の hook）が動くかを確かめ、試験の環境では hook を切る（GIT_CONFIG_* で hooksPath を空にする等）か、検査の中心を関数の呼び出しで試して子プロセスを減らす。 2026-11-30 discovery-log から（2026-11-30）: architecture-diagram-docs の test_check_diagram_html.py（118 件）が 238 秒から 1682 秒に延びた。子の git 呼び出しのたびに他の hook が動いている様子があり、原因は未確認",
+      "note": "次の一手: 試験の中の git 呼び出しで、どの hook（core.hooksPath・Claude Code の hook）が動くかを確かめ、試験の環境では hook を切る（GIT_CONFIG_* で hooksPath を空にする等）か、検査の中心を関数の呼び出しで試して子プロセスを減らす。 2026-11-30 discovery-log から（2026-11-30）: architecture-diagram-docs の test_check_diagram_html.py（118 件）が 238 秒から 1682 秒に延びた。子の git 呼び出しのたびに他の hook が動いている様子があり、原因は未確認 2026-12-26 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-95/progress.md。 2026-12-27 始めた（起点が割り当てた）。段 1 で、どこで時間を使っているかを測ってから直す。hook が動いているという見立ては、まだ確かめていない。",
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
@@ -6450,7 +6450,7 @@
       "finding": "slide-clarity-review の extract_deck.py は、空白だけの文字の並び（run）の色もコントラスト比に数える。白い背景に空白だけの白い run があると比が 1.0 になり、読める資料でも必須の違反で不合格になる（CR-220 の採点役が再現した。CR-220 より前からある動き）。ほかに軽い指摘: 画像がある時の contrast-minimum の指示が足りない、「描画未確認の箇所は無い」という文でも 14 点の上限が掛かる、SKILL.md の長い行（38・50・56 行）、slide-composition-planner の設計図の版 2・3 の表が本文に長く残る。",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "白い背景に空白だけの白い run がある合成の見本で、直す前は違反になり、直した後は違反にならない試験がある。同じ背景に文字のある白い run は、今までどおり違反になる",
@@ -6463,8 +6463,8 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 93,
-      "note": "2026-12-26 起票（CR-220 の採点役の報告から）。採点のやり直しが要るので、次に slide-clarity-review を変える時にまとめて直してよい。 2026-12-27 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-221/progress.md。"
+      "plan_rank": null,
+      "note": "2026-12-26 起票（CR-220 の採点役の報告から）。採点のやり直しが要るので、次に slide-clarity-review を変える時にまとめて直してよい。 2026-12-27 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-221/progress.md。 2026-12-27 完了（48ce107、CI 52090877007 成功）。空白だけの文字の色と大きさを数えないようにした（slide-clarity-review 1.7.1、91 点 PASS。記録と今の中身の一致を起点が確かめた）。文字のある白い文字は、空白の隣でも違反のまま。軽い指摘: (ア) 画像がある時の contrast-minimum は、色が明示されていない文字も画像で見て合否を付けるよう、点検員への指示に足した。(イ)「描画未確認の箇所は無い」と言い切った点検には 14 点の上限を掛けない。決まった形でない書き方には、今までどおり掛ける。(ウ) 長い 3 行は、候補・終了コード 3 の条件・抜け道の箇条書きに分けた。(エ) slide-composition-planner の版 2・3 の表は残した。新しく作る設計図は版 3 で、版 3 は版 2 の全検査を含むので、作るたびに両方の表を使う。限界: 合成の見本だけで確かめた。幅の無い空白（U+200B など）は文字として数える。共有の観点のデータ slide-best-practices.json の contrast-minimum の how は「色が明示されない箇所は判定不能」のままで、次にこのデータを直す時にそろえる。"
     },
     {
       "id": "CR-222",
