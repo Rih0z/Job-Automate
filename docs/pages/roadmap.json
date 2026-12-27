@@ -318,7 +318,7 @@
               "<code>P1</code>",
               "1",
               "<code>targets:T1</code>",
-              "進行中",
+              "保留",
               "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "",
               "<code>CR-61</code>（抜けた指示の調査で見つかった）・<code>CR-203</code>（1 つ目の対象への反映。書き込みが重ならないように順を決める）"
@@ -654,7 +654,7 @@
               "<code>P2</code>",
               "3",
               "<code>rules</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-225</code>・<code>CR-02</code>"
@@ -1158,8 +1158,8 @@
               "<code>P3</code>",
               "7",
               "<code>workflows</code> + <code>skill:three-agent-tdd-workflow</code>",
-              "未着手",
-              "",
+              "保留",
+              "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-81</code>"
             ],
@@ -1837,7 +1837,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-11-28"
+              "html": "状態: 保留　日付: 2026-12-28"
             },
             {
               "type": "p",
@@ -2581,7 +2581,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-27"
+              "html": "状態: 保留　日付: 2026-12-28"
             },
             {
               "type": "p",
@@ -2682,6 +2682,30 @@
             {
               "type": "p",
               "html": "会話の始まりに残っている長い待ちを短くする（スキルの点検の記録を確かめる検査の遅さと、残り 3 本の起動）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-98",
+      "label": "CR-98",
+      "sections": [
+        {
+          "id": "issue-cr-98-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 保留　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる"
             }
           ]
         }
