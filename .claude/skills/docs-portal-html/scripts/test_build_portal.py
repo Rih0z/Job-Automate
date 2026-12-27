@@ -1671,7 +1671,7 @@ BASE_SHA = {  # aef952c（CR-205 の前）の生成器で examples/site を rend
 }
 SHELL_SHA = {  # 全ページに入る共通の CSS と JS。変えた時だけ、この 2 つを書き直す
     "style": "e80d14f6a33fe3bd301e239b13f68927eb13c15c8c541b58da4068351bc04c81",
-    "script": "40dfeffb88b16abcc1c6a47ac8feec3844342f4f662337143e41c90b1bc67643",
+    "script": "d49b398abe3139525b3a0231cde0f7536e506b87f4fe5b5caab6417aefbbf865",
 }
 
 
@@ -3829,6 +3829,20 @@ class AccessibilityTests(DocRuleBase):
         self.assertEqual(got["lists"], [["tablist", "ページの表示"], ["tablist", "本文の節"]])
         self.assertEqual(got["panels"], [["tabpanel", "0"]] * 8)
 
+    def test_script_leaves_modified_clicks_to_the_browser(self):  # A08
+        """修飾キーを押したクリックでは、タブを替えず、既定の動きも止めない。キーの無いクリックは前と同じ。"""
+        got = self.run_script("""
+            globalThis.setTimeout=f=>f();
+            const now=()=>document.querySelectorAll('a[data-portal-tab]').filter(t=>t.getAttribute('aria-selected')==='true').map(t=>t.getAttribute('href'));
+            const link=one('a[href^="#g-"]:not([data-portal-tab])'), tab=one('a[href="#tab-body"]');
+            const click=(el,e)=>{choose('tab-summary');location.hash=link.getAttribute('href');let stopped=false;
+             fire(el,'click',{...e,preventDefault(){stopped=true;}});return [now()[0],stopped];};
+            for(const k of ['ctrlKey','metaKey','shiftKey','altKey'])out[k]=[click(tab,{[k]:true}),click(link,{[k]:true})];
+            out.plain=[click(tab,{}),click(link,{})];""")
+        still = [["#tab-summary", False]] * 2
+        self.assertEqual(got, {"ctrlKey": still, "metaKey": still, "shiftKey": still, "altKey": still,
+                               "plain": [["#tab-body", True], ["#tab-glossary", False]]})
+
     def test_inline_lang_is_rendered(self):  # A03
         q = '<span lang="en">Keep it simple.</span>'
         for block in ({"type": "p", "html": q}, {"type": "ul", "items": [q]}, {"type": "table", "columns": ["文"], "rows": [[q]]}):
@@ -3859,6 +3873,86 @@ class AccessibilityTests(DocRuleBase):
         for dp, words in (("DP-14", ("aria-label", 'tabindex="0"')), ("DP-30", ("横に送る枠", "Tab")), ("DP-33", ("span[lang]",))):
             for w in words:
                 self.assertIn(w, reqs[dp], dp)
+
+
+class BrowserClickTests(DocRuleBase):
+    """実際のブラウザー（Playwright の chromium。無ければ skip）で、手元に作ったページのクリックとキー操作を確かめる（CR-240）。"""
+
+    MOVE = "() => new Promise(done => setTimeout(done, 0))"  # 生成した script の setTimeout(…, 0) より後に並ぶ
+
+    def open_page(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("Playwright が無い")
+        pw = sync_playwright().start()
+        self.addCleanup(pw.stop)
+        try:
+            browser = pw.chromium.launch()
+        except Exception as x:  # ブラウザーの実体が無い
+            self.skipTest(f"chromium を起動できない（{type(x).__name__}）")
+        self.addCleanup(browser.close)
+        page = page_backup()
+        page["sections"] = [{"id": f"s{i}", "heading": f"節 {i}", "blocks": [{"type": "p", "html": "NAS を使う。"}]} for i in range(4)]
+        out = self.render(self.make(pages=[page, page_wiki()]))
+        tab = browser.new_page()
+        tab.set_default_timeout(10000)
+        tab.goto((out / "backup.html").as_uri())
+        return tab
+
+    def state(self, tab):
+        """(選ばれているタブ, 見えているパネル, 送りの位置, 開いている URL の # の先)"""
+        tab.evaluate(self.MOVE)
+        return tab.evaluate("""() => [
+            [...document.querySelectorAll('[data-portal-tabs] [aria-selected="true"]')].map(t => t.getAttribute('href')),
+            [...document.querySelectorAll('[data-portal-panel]')].filter(p => p.offsetHeight).map(p => '#' + p.id), scrollY, location.hash]""")
+
+    def test_plain_click_and_keys_move_tabs(self):  # A09
+        tab = self.open_page()
+        body, first = tab.locator('a[href="#tab-body"]'), tab.locator('a[href="#tab-summary"]')
+        body.click()
+        self.assertEqual(self.state(tab)[:2] + self.state(tab)[3:], [["#tab-body"], ["#tab-body"], "#tab-body"])
+        for key, want in (("ArrowRight", "#tab-glossary"), ("ArrowLeft", "#tab-body"), ("Home", "#tab-summary"), ("ArrowLeft", "#tab-info"),
+                          ("ArrowRight", "#tab-summary"), ("End", "#tab-info")):
+            tab.keyboard.press(key)
+            self.assertEqual(self.state(tab)[:2], [[want], [want]], key)
+            self.assertEqual(tab.evaluate("document.activeElement.getAttribute('href')"), want, key)
+        for _ in range(2):  # 2 回目は # が変わらず hashchange が起きない
+            body.click()
+            tab.locator('#tab-body a[href^="#g-"]:visible').first.click()
+            self.assertEqual(self.state(tab)[:2], [["#tab-glossary"], ["#tab-glossary"]])
+        first.click()
+        self.assertEqual(len(tab.context.pages), 1)
+
+    def test_modified_click_opens_another_tab_and_keeps_this_one(self):  # A10
+        tab = self.open_page()
+        tab.locator('a[href="#tab-body"]').click()
+        link = tab.locator('#tab-body a[href^="#g-"]:visible').first
+        for name, target, frag in (("タブ", tab.locator('a[href="#tab-glossary"]'), "#tab-glossary"), ("本文のリンク", link, link.get_attribute("href"))):
+            with self.subTest(name):
+                before = self.state(tab)
+                with tab.context.expect_page(timeout=10000) as opened:
+                    target.click(modifiers=["ControlOrMeta"])
+                opened.value.wait_for_url(lambda u: u.endswith("backup.html" + frag), timeout=10000)  # 開いた直後は about:blank
+                self.assertEqual(self.state(opened.value)[:2], [["#tab-glossary"], ["#tab-glossary"]])
+                self.assertEqual(self.state(tab), before)
+                opened.value.close()
+
+    def test_no_modifier_key_is_taken_over_by_the_script(self):  # A11
+        """4 つのキーとも script が何もしないことを見る。キーごとのブラウザー自身の動き（保存・別の窓）は、最後の listener で止める。"""
+        tab = self.open_page()
+        tab.evaluate("window.addEventListener('click', e => { window.stopped = e.defaultPrevented; e.preventDefault(); })")
+        for key in ("Control", "Meta", "Shift", "Alt"):
+            for css in ('a[href="#tab-info"]', '#tab-body a[href^="#g-"]:visible'):
+                with self.subTest(key=key, css=css):
+                    tab.locator('a[href="#tab-glossary"]').focus()
+                    tab.keyboard.press("ArrowLeft")  # # を変えずに本文へ移る。script が # の先を開き直せば、用語解説へ動く
+                    tab.evaluate("history.replaceState(null, '', document.querySelector('#tab-body a[href^=\"#g-\"]').getAttribute('href'))")
+                    before = self.state(tab)
+                    self.assertEqual(before[0], ["#tab-body"])
+                    tab.locator(css).first.click(modifiers=[key])
+                    self.assertEqual(self.state(tab), before)
+                    self.assertIs(tab.evaluate("window.stopped"), False)
 
 
 if __name__ == "__main__":

@@ -162,7 +162,7 @@ Array.prototype.forEach.call(d.querySelectorAll('[data-portal-tabs],[data-portal
  ts.forEach(function(t,i){
   var p=panelOf(t);if(!t.id){t.id='t-'+t.getAttribute('href').slice(1);}
   t.setAttribute('role','tab');if(p){t.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);p.setAttribute('tabindex','0');}
-  t.addEventListener('click',function(e){e.preventDefault();select(g,t,false);if(history.replaceState){history.replaceState(null,'','#'+p.id);}});
+  t.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}e.preventDefault();select(g,t,false);if(history.replaceState){history.replaceState(null,'','#'+p.id);}});
   t.addEventListener('keydown',function(e){var k=e.key,j=-1;
    if(k==='ArrowRight'){j=(i+1)%ts.length;}else if(k==='ArrowLeft'){j=(i-1+ts.length)%ts.length;}else if(k==='Home'){j=0;}else if(k==='End'){j=ts.length-1;}
    if(j>=0){e.preventDefault();select(g,ts[j],true);}});
@@ -175,7 +175,7 @@ function openHash(){var id='';try{id=decodeURIComponent(location.hash.slice(1));
  chain.forEach(function(p){var a=d.querySelector('a[data-portal-tab][href="#'+p.id+'"],a[data-portal-subtab][href="#'+p.id+'"]');if(a){select(groupOf(a),a,false);}});
  if(el.scrollIntoView){el.scrollIntoView();}}
 window.addEventListener('hashchange',openHash);window.addEventListener('resize',markBoxes);window.addEventListener('load',markBoxes);
-Array.prototype.forEach.call(d.querySelectorAll('a[href^="#"]:not([data-portal-tab]):not([data-portal-subtab])'),function(a){a.addEventListener('click',function(){setTimeout(openHash,0);});});
+Array.prototype.forEach.call(d.querySelectorAll('a[href^="#"]:not([data-portal-tab]):not([data-portal-subtab])'),function(a){a.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}setTimeout(openHash,0);});});
 openHash();
 Array.prototype.forEach.call(d.querySelectorAll('.lv-filter button'),function(b){b.addEventListener('click',function(){
  var lv=b.getAttribute('data-lvf');Array.prototype.forEach.call(d.querySelectorAll('.gl-item[data-level]'),function(it){it.classList.toggle('lv-off',lv!==''&&it.getAttribute('data-level')!==lv);});});});
