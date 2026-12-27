@@ -536,7 +536,7 @@ def test_calculation():
 まず、上記の「---REVIEW OUTPUT START---」から「---REVIEW OUTPUT END---」までをコピーしてください。
 
 次に、以下のリーダープロンプトを貼り付けてください：
-https://github.com/Rih0z/Job-Automate/blob/main/Coding/Base/%E3%83%AA%E3%83%BC%E3%83%80%E3%83%BC%E3%83%97%E3%83%AD%E3%83%B3%E3%83%97%E3%83%88.md
+https://github.com/Rih0z/Job-Automate/blob/main/workflows/software-development/three-agent/leader.md
 
 ### 2. 貼り付け順序
 
