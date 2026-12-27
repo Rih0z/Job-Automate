@@ -3,8 +3,8 @@
 ```yaml
 ai_coding_principles:
   meta:
-    version: "4.9"
-    last_updated: "2026-12-27 (第4条・第10条を単純に始める向きに直し、宣言を関係する条だけにした。第10条に、原因が明らかでない時と試験の順を足した)"
+    version: "4.10"
+    last_updated: "2026-12-27 (第4条・第10条を単純に始める向きに直し、宣言を関係する条だけにした。第10条に、原因が明らかでない時と試験の順を足した。デザインの基準を、ほかの文書と同じ IBM Carbon Design System にそろえた)"
     description: "Claude AIコーディング実行原則"
     
   core_principles:
@@ -31,8 +31,8 @@ ai_coding_principles:
       rule: "不要な文書やスクリプトは増やさない。スクリプト作成時は常に既存のスクリプトで使用可能なものがないか確認する、スクリプトを作成したら.scriptフォルダに、ドキュメントはdocsフォルダに格納する。一時スクリプトや文書はそれぞれのフォルダの.tmpフォルダに保存し、使用後に必ず削除する。ファイルをさくせいしたら、作成したファイルの完全パスと作成日時を必ず .history/files.md に書き込む。ドキュメント作成の際は、必ずすべての関連ドキュメントの完全パスを含める。"
       related_sections: ["file_structure", "how_to_use_scripts"]
     第8条: 
-      rule: "デザインはhttps://atlassian.design/components を読み込み、これに準拠する。"
-      related_sections: ["https://atlassian.design/components", "design_standards"]
+      rule: "デザインは https://carbondesignsystem.com/ を読み込み、これに準拠する。"
+      related_sections: ["https://carbondesignsystem.com/", "design_standards"]
     第9条: 
       rule: "作業完了後に、宣言した条をもう一度宣言し、宣言どおりに作業を実施できているか確認する。"
       related_sections: ["execution_checklist", "quality_assurance"]
@@ -163,8 +163,8 @@ ai_coding_principles:
       - "[ ] 環境変数による設定オーバーライドが正しく機能しているか"
 
   design_standards:
-    ui_framework: "Atlassian Design System"
-    components: "https://atlassian.design/components"
+    ui_framework: "IBM Carbon Design System"
+    components: "https://carbondesignsystem.com/"
     principles:
       - "一貫性のあるUI/UX"
       - "アクセシビリティの確保"
