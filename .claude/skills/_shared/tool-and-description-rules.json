@@ -323,7 +323,7 @@
       "principles": [
         "authoring.consistent-terminology"
       ],
-      "check": "skills-audit のステップ 0 の一覧全体のレビューで、書き方のそろわない項目が挙がっていない（機械の検査は 2 段目）"
+      "check": "skills-audit の一覧全体のレビューで、書き方のそろわない項目が挙がっていない（機械の検査は 2 段目）"
     },
     {
       "id": "TD-16",
@@ -399,7 +399,7 @@
         "R08",
         "R09"
       ],
-      "review": "skills-audit のステップ 0 で、全件の description を別エージェント 1 本が一覧として見る"
+      "review": "skills-audit の一覧全体の検査で、全件の description を別エージェント 1 本が一覧として見る"
     },
     {
       "id": "FM-2",
@@ -462,7 +462,7 @@
         "TD-15"
       ],
       "checks": [],
-      "review": "skills-audit のステップ 0 の一覧全体のレビューで、trigger の近い組と境界の有無を判断する（機械の材料は 2 段目）"
+      "review": "skills-audit の一覧全体のレビューで、trigger の近い組と境界の有無を判断する（機械の材料は 2 段目）"
     }
   ],
   "roster_checks": [

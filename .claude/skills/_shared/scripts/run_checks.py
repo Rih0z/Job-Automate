@@ -74,6 +74,7 @@ EXCLUDED = {  # 「script」か「script と引数」 → 回さない理由
     S + "issue-lifecycle-tracking/scripts/issue_tracker.py":
         "棚卸しの候補を出す道具で、合否が無い。check-new は commit の前の差分を見る物で、commit した後には見る物が無い",
     S + "skills-audit/scripts/skill_roster_check.py": "一覧の候補を出す道具で、利用者のホームの skill も見る",
+    S + "skills-audit/scripts/audit_records.py": "一括監査の途中の記録を読み書きする道具で、合否が無い",
     S + "architecture-diagram-docs/scripts/check_diagram_html.py": _ARTIFACT,
     S + "article-html-from-json/scripts/render_article.py": _ARTIFACT,
     S + "readable-tech-docs/scripts/check_essence.py": _ARTIFACT,

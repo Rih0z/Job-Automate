@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""skill・command・agent の一覧全体を検査する（skills-audit のステップ 0 の機械検査）。
+"""skill・command・agent の一覧全体を検査する（skills-audit のステップ 2 の機械検査）。
 
 使い方:
   python skill_roster_check.py --target DIR [--home DIR] [--rules FILE] [--format json|text]
@@ -42,10 +42,10 @@ REQUIRED_PARAMS = {"R04": ("patterns", "exclude_prefixes"), "R10": ("catalog_bas
 
 DESC_LIMIT = 1024          # TD-01
 LISTING_LIMIT = 1536       # TD-02
-MAX_FILE = 1024 * 1024     # 1 MiB
-HEAD_BYTES = 64 * 1024
-CHUNK = 64 * 1024
-REGEX_INPUT_CAP = 4096
+MAX_FILE = 1024 * 1024     # 1 MiB。SKILL.md は大きくても数十 KB なので、超える物は誤って置いた file とみなす
+HEAD_BYTES = 64 * 1024     # 大き過ぎる file は、frontmatter が入る先頭だけを読む
+CHUNK = 64 * 1024          # hash を取る時に 1 度に読む量。結果には影響しない
+REGEX_INPUT_CAP = 4096     # 一覧の上限（LISTING_LIMIT）の 2 倍を超える長さ。対象の作者が書く長い文で、照合が遅くなるのを防ぐ
 DASHES = "‐‑‒–—―−﹘﹣－"
 NAME_RE = re.compile(r"[a-z0-9-]+")
 BLOCK_INDICATORS = (">", ">-", ">+", "|", "|-", "|+")

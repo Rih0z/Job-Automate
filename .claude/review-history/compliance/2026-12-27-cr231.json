@@ -1,0 +1,1821 @@
+{
+ "schema": "compliance-review/cr231-v1",
+ "date": "2026-12-27",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-231",
+ "purpose": "一括監査を途中から再開でき、改善の前後を比べられるようにする",
+ "question": "1 回の実行で、多くの対象を 1 件ずつ別エージェントに渡し、その結果が途中で止まると失われるか。両方に当たる物に、再開の仕組みを当てる。両方に当たっても当てないのは、1 回の対象がふつう 5 件以内（skills-audit が 1 度に起動し、止まった時にやり直す最大の数）の物と、途中の記録がその skill の目的とぶつかる物だけで、理由を書く",
+ "search_terms": [
+  "Agent ツール",
+  "subagent",
+  "サブエージェント",
+  "別エージェント",
+  "readonly-reviewer",
+  "claude -p"
+ ],
+ "principles_applied": [
+  {
+   "id": "skills.allowed-tools-is-preapproval",
+   "how": "事前承認に足したのは、名前を決めた script 1 つだけ。書き込みの Write は足していない",
+   "location": ".claude/skills/skills-audit/SKILL.md:5"
+  },
+  {
+   "id": "authoring.solve-dont-defer",
+   "how": "できなかった時は 0 以外で終わり、理由を出す。手順は未実施として監査を続ける",
+   "location": ".claude/skills/skills-audit/scripts/audit_records.py"
+  },
+  {
+   "id": "authoring.evaluations-first",
+   "how": "評価のシナリオ 4 件を足し、そのうち再開と前回との比較を実際に通した",
+   "location": ".claude/skills/skills-audit/references/evaluation-scenarios.md"
+  }
+ ],
+ "conditions": {
+  "checked_on": "2026-12-27",
+  "base_commit": "822c79d",
+  "environment": "Windows 11、Python 3.11。CI の環境は .github/workflows/checks.yml",
+  "target_versions": {
+   ".claude/skills/skills-audit/SKILL.md": "f5175cba6bf2ce54ed2d6d45a5acc5f0bcada0e0a1b10e2b3c9d65856b5e32b1",
+   ".claude/skills/skills-audit/references/criteria.md": "8917c731ed40b310f269cbd10ee467e98252b09b0df10a236718883313258919",
+   ".claude/skills/skills-audit/references/audit-prompt.md": "ef3ccaac5c8f838847d6b41394638d71fb9a88e5dd568c35014d87788d312bbb",
+   ".claude/skills/skills-audit/references/evaluation-scenarios.md": "90e973ebf5e130cbe04f8ef8be9ee7ecb56c46c4e6214ea73de5c5b98a0c0541",
+   ".claude/skills/skills-audit/scripts/audit_records.py": "53fb57072d84c0728732ed0e8a9b62cd95e880b9fc3742f3ff551901f61af4df",
+   ".claude/skills/skills-audit/scripts/skill_roster_check.py": "bbb88eb13410e12ed1da5a57909fb5bcd7a18010318e12099c03061d024cb275",
+   ".claude/skills/skills-audit/scripts/tests/test_audit_records.py": "20378c40caca0b7d8c80ee1c5501e19a94fb5b7164a61bcdcab9f22462cac827",
+   ".claude/skills/_shared/scripts/run_checks.py": "28a4411bcb9a16b713433c1e8b0bf468946ee0de43be83035798dd46c3eab78b",
+   ".claude/skills/_shared/tool-and-description-rules.json": "ab2cc3a329bfdcba951bd2b33809ed9f5a84fbf44e964b566defa2b047971eaf"
+  },
+  "hash_rule": "改行を LF にそろえた中身の sha256",
+  "commands": [
+   {
+    "command": "python -m unittest（skills-audit/scripts/tests の全部）",
+    "exit": 0,
+    "result_path": "<作業の置き場>/green-3.txt",
+    "result": "140 件 OK（skip 2 は前からの物）"
+   },
+   {
+    "command": "python .claude/skills/skills-audit/scripts/tests/test_audit_records.py",
+    "exit": 0,
+    "result_path": "<作業の置き場>/impl-gate-3.json の notes",
+    "result": "17 件 OK（実装の審査役が別に 1 回流した）"
+   },
+   {
+    "command": "python .claude/skills/_shared/scripts/test_run_checks.py",
+    "exit": 0,
+    "result_path": "<作業の置き場>/run-checks-test.txt",
+    "result": "16 件 OK"
+   },
+   {
+    "command": "実装の無い commit に試験だけを足して流す（Red）",
+    "exit": 1,
+    "result_path": "<作業の置き場>/red-retake.txt",
+    "result": "17 件とも、未実装の振る舞いを見る assert で失敗"
+   },
+   {
+    "command": "実装を 1 か所ずつ壊して試験を流す（変異）",
+    "exit": 1,
+    "result_path": "<作業の置き場>/mutations.txt・mutations-2.txt",
+    "result": "違う書き換えで 17 通りとも試験が落ちた。14 通りは実装の審査 1 回目の指摘を直す前の版で、5 通り（うち 2 通りは同じ書き換え）は直した後の版で流した。1 通りは始めに素通りし、試験に assert を足して落ちるようにした"
+   },
+   {
+    "command": "audit_records.py status（このリポジトリ自身）",
+    "exit": 0,
+    "result_path": "<作業の置き場>/status-real.json（実装の審査の前の版の出力。今の版でも、記録の確かめ役が動かして同じ数だった）",
+    "result": "76 件、全部未実施、hash の無い物 0 件"
+   }
+  ],
+  "result_files_note": "出力の全文は手元の作業の置き場にあり、commit しない。ここには結果を写した",
+  "acceptance": [
+   {
+    "n": 1,
+    "text": "呼び出し元が、対象と使った基準の hash・判定・根拠を、対象ごとに保存する",
+    "result": "満たす",
+    "evidence": ".claude/skills/skills-audit/scripts/audit_records.py の save。.claude/skills/skills-audit/scripts/tests/test_audit_records.py。通しの記録（walkthrough）"
+   },
+   {
+    "n": 2,
+    "text": "再開した時は、対象と基準が一致する終わった結果だけを使い回す。途中の停止・壊れた記録・対象の変更・基準の変更のそれぞれで、やり直しが要る対象だけが選ばれる",
+    "result": "満たす",
+    "evidence": "途中の停止・壊れた記録・対象の変更・基準の変更のそれぞれの試験が .claude/skills/skills-audit/scripts/tests/test_audit_records.py にある。途中の停止と対象の変更は、通しでも確かめた"
+   },
+   {
+    "n": 3,
+    "text": "読み方を変える時は、移す前と後で同じ対象の判定を比べた記録があり、既にある審査の記録を読めるままで、1 つの commit を戻せば元の読み方に戻る。",
+    "result": "当たらない",
+    "evidence": "新しい置き場に記録を足しただけで、既にある審査の記録の読み方を変えていない。1 つの commit を戻せば元に戻る"
+   },
+   {
+    "n": 4,
+    "text": "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
+    "result": "満たす",
+    "evidence": "この記録の inventory"
+   },
+   {
+    "n": 5,
+    "text": "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。",
+    "result": "満たす",
+    "evidence": "この記録の reviews・walkthrough"
+   }
+  ],
+  "held": [
+   "review-oss-contribution を 1 回に 5 件を超えて回すようになったら、再開の仕組みを当てる（この課題の note にも残す）",
+   "一覧の全部（76 個）を実際に監査し切る通しは行っていない（確かめたのは 2 個の対象と、76 個への status）",
+   "Windows のほかの OS では、CI の試験だけで確かめる"
+  ]
+ },
+ "inventory": [
+  {
+   "skill": "agent-harness-bootstrap",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "移植の手順で、採用の選択は対象の harness-selection.json に残る。最後の審査は harness-setup-review が受け持つ"
+  },
+  {
+   "skill": "ai-automation",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "architecture-diagram-docs",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 組の文書の確かめで、答えの固定と記録を file に残す手順がある"
+  },
+  {
+   "skill": "article-html-from-json",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "avoid-ai-generated-design-look",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "blind-eval-harness",
+   "launches_agents": true,
+   "handling": "適用外（線引きによる）",
+   "reason": "見本ごとに実行役と採点役を起動する。実行の結果は見本ごとのディレクトリ（{run-id}/sample_N/）に残り、止まっても失わない。採点の結果は、全部の採点が終わってから書く決まりなので、途中で止まると失う。これは、採点役に前の結果を見せない（盲検を崩さない）ための順と読み取った（SKILL.md の 44 行と 61 行）ので、途中の記録は足さない。失うのは採点の分だけで、実行はやり直さない"
+  },
+  {
+   "skill": "blog-seo-growth-planner",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "business-idea",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "business-proposal",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "chatbot-operation-design",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "craft-beer-news-research",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "creative-text-art",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "customer-persona-design",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "debate-proposal",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの議題に 3 人の論者で、議論の記録を file に残す手順がある。多くの対象を回さない"
+  },
+  {
+   "skill": "docs-portal-html",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "成果物 1 つの確かめだけを別エージェントに頼む。多くの対象を 1 件ずつ回さない"
+  },
+  {
+   "skill": "general-news-research",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "generic-proposal",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "handoff-cold-read",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの引継ぎ資料に読み手と照合役を 1 組。結果は script が file に残す"
+  },
+  {
+   "skill": "harness-compliance-audit",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "変更した file と、選んだ観点の対象か名指しされた file を、1 人の審査役に 1 回で渡す。判定の欠けた file だけを頼み直す手順がある。リポジトリの全体を監査する入口は CR-72 が決め、そこで要否を決める"
+  },
+  {
+   "skill": "harness-placement-review",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "手順 B の起動は、群ごとに多くて 4 件。止まった時にやり直すのは、残った群だけで、件数が小さい"
+  },
+  {
+   "skill": "harness-setup-review",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "移植 1 回につき突合の審査が 1 件。進み具合は、手順が持つ state に残る"
+  },
+  {
+   "skill": "ibm-carbon-design-system",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "investment-portfolio-analysis",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "issue-lifecycle-tracking",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "課題 1 件ずつの担当・状態・結果は、台帳と長期計画に残る"
+  },
+  {
+   "skill": "it-proposal",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "it-tech-news-research",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "mcp-server-review",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの MCP サーバーに審査役が 1 件。欠けた項目だけを頼み直し、記録を JSON で残す手順がある"
+  },
+  {
+   "skill": "mcp-server-setup",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "minimal-first-development",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "model-cost-optimization-routing",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "multi-tenant-template-injector",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "混入の検査を別エージェントに頼むのは、注入した設定 1 つにつき 1 件"
+  },
+  {
+   "skill": "parallel-push-queue",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "playwright-mcp-e2e-testing",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "progress-report-format",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "成果物 1 つの確かめだけを別エージェントに頼む。多くの対象を 1 件ずつ回さない"
+  },
+  {
+   "skill": "readable-tech-docs",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの文書の読み手テストで、回ごとの記録を残す手順がある"
+  },
+  {
+   "skill": "repo-hygiene-patrol",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "research-deliverable-review",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-ai-automation",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-blog",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-business-idea",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-changes",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-chatbot-operation-design",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-gate",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの工程の成果物に審査役が 1 件。回ごとの記録と写しを残す手順がある"
+  },
+  {
+   "skill": "review-implementation",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-ops",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-oss-contribution",
+   "launches_agents": true,
+   "handling": "適用外（線引きによる）",
+   "reason": "問いの両方に当たる: 候補の file ごとに別エージェントを起動し、結果は応答に出すだけで残さない。ただし対象は、その時に抱えている提案の候補だけで、既定の置き場はこのリポジトリに無く、手順書の評価シナリオも 3 件。止まってもやり直しは数件で済む。1 回に 5 件を超えて回すようになったら当てる"
+  },
+  {
+   "skill": "review-persona-analysis",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-proposal",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-skill",
+   "launches_agents": true,
+   "handling": "適用済み（変更なし）",
+   "reason": "対象と基準の hash のついた記録を 1 件 1 file で保存し、skill_review_gate.py --all が、記録の無い物・中身か基準が変わった物だけを出す。試験 scripts/tests/test_gate.py"
+  },
+  {
+   "skill": "review-slides",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-specification",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "review-thumbnail",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）。1 枚の画像を項目ごとに見る"
+  },
+  {
+   "skill": "select-slop-viewpoints",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "seo-keyword-article-planner",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "server-automation",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "server-init",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "server-windows-standard",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "single-session-tdd",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの変更の工程を進め、状態は要件台帳と審査の記録に残る"
+  },
+  {
+   "skill": "skill-authoring-guide",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "skills-audit",
+   "launches_agents": true,
+   "handling": "適用",
+   "reason": "全 skill と command を 1 件ずつ別エージェントに渡すのに、結果は応答の表だけだった。対象ごとの記録と再開（scripts/audit_records.py）、前回との比較を足した"
+  },
+  {
+   "skill": "slide-clarity-review",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "slide-composition-planner",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "slide-japanese-review",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "slides-pro",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "sns-square-slides",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "成果物 1 つの確かめだけを別エージェントに頼む。多くの対象を 1 件ずつ回さない"
+  },
+  {
+   "skill": "source-verification-scan",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "specification",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "staged-investigation-workflow",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 つの調査を段ごとに進め、方針と結果を調査ごとのディレクトリに残す"
+  },
+  {
+   "skill": "stop-ai-slop-jp",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "1 回に審査するのは依頼された 1 つの成果物か差分で、多くの対象を 1 件ずつ回さない。途中で止まっても、やり直すのはその 1 つ分"
+  },
+  {
+   "skill": "table-message-design",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "test-first-development",
+   "launches_agents": true,
+   "handling": "適用外",
+   "reason": "ほかの skill の審査を指すか、手引きとして subagent を説明するだけで、多くの対象を 1 件ずつ審査しない"
+  },
+  {
+   "skill": "three-agent-tdd-workflow",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "自分ではエージェントを起動せず、人が開く 3 つの session に役を分ける。進めるのは 1 つの変更で、出力は .tmp/ の file に残る"
+  },
+  {
+   "skill": "thumbnail-generation",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "ui-design-guidelines",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "workflow-coverage-and-structure",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  },
+  {
+   "skill": "year-end-adjustment-csv",
+   "launches_agents": false,
+   "handling": "適用外",
+   "reason": "別エージェントを起動する手順が無い（検索の語に当たる file が無い）"
+  }
+ ],
+ "walkthrough": {
+  "abbreviations": "確かめ役と判定役の文の中の W はこのリポジトリ、K・A は手元の作業の置き場、response-A.txt は手順書ありの応答、response-B.txt はなしの応答",
+  "what": "skill 2 個の小さな対象で、1 件を保存して止める → 再開 → 1 件を直して再監査、を手順書どおりに 1 回通した。監査は 1 件ずつ別エージェント。一覧全体のレビューは、この通しでは省いた（対の評価の「手順書あり」の回では行った）",
+  "steps": [
+   {
+    "step": "始め",
+    "selected": [
+     "count-lines",
+     "tidy-notes"
+    ]
+   },
+   {
+    "step": "tidy-notes を監査して保存（IMPROVE）し、止めた。再開の status",
+    "selected": [
+     "count-lines"
+    ]
+   },
+   {
+    "step": "count-lines を監査して保存（GOOD）。tidy-notes の description を直した後の status",
+    "selected": [
+     "tidy-notes"
+    ]
+   },
+   {
+    "step": "tidy-notes を再監査して保存（GOOD。previous は IMPROVE、same_basis は true）。最後の status",
+    "selected": []
+   }
+  ],
+  "checked_by": "readonly-reviewer（別エージェント）",
+  "rounds": [
+   {
+    "round": 1,
+    "verdict": "FAIL",
+    "reason": "起動した側が書いた表に、公式根拠と一覧全体の節が無かった。手順書と script の直しは無し"
+   },
+   {
+    "round": 2,
+    "verdict": "PASS",
+    "points": {
+     "a": {
+      "verdict": "PASS",
+      "evidence": "前の判定のまま。K/out/status-1.json は 2 件とも done=false。再開時の status-2.json は count-lines だけが false、直した後の status-3.json は tidy-notes だけが false で、その target_sha256 は 9ad336bd… から 544f4f8b… に変わった。count-lines の a5de3ccf… と basis_sha256 の 7974b62f… は 4 回とも同じ。今回も status を動かし直し、status-4.json と完全に一致した（対象と基準の hash は前と同じ）"
+     },
+     "b": {
+      "verdict": "PASS",
+      "evidence": "前の判定のまま。記録 2 件の result は result-2.json・result-3.json と JSON として完全に一致し、tidy-notes の previous は save-3.json と一致。記録の file は前の確かめの後に書き換えられていない（更新時刻 15:42:40 と 15:44:32 のまま）。result-1.json の記録は 3 回目の保存で置き換わり、残るのは previous の判定と日時だけ（設計どおり）"
+     },
+     "c": {
+      "verdict": "PASS",
+      "evidence": "前に不足とした 2 点は直っている。(1) 公式根拠（SKILL.md:108）: 3 回の表の下の 3・17・34 行を、答えの principle_evidence から作った行と突き合わせ、ID・file と行・URL・順番が全部一致した。(2) 一覧全体（SKILL.md:119）: 表の前にあり、1・2 回目の error 0・warn 0・info 2・min 237・max 237 は roster.json と、3 回目の 0・0・2・min 449・max 449 は roster-3.json と一致する。指摘が R07・R09 の info だけなのも合う。roster-3.json は、今動かした一覧の検査の出力と完全に一致した。一覧全体のレビューは未実施と 3 回とも明記している。表の判定・行数・前回・改善点・件数は、前に確かめたとおり答えと記録に合う"
+     },
+     "d": {
+      "verdict": "PASS",
+      "evidence": "前の判定のまま。選ぶ（SKILL.md:56）→ 1 件ずつ保存（:80-82）→ 記録から写す（:95）→ 前回の列（:106）の順で、通しは文だけで行える。迷いうる足りない文は findings に low で挙げた。W の file は変わっていない: git status の一覧が前と同じで、15:45 より後に更新された file は無い（.git を除く）。限界: K/out に鮮度の出力は無く、paths.txt は 1 回分だけなので、2・3 回目にステップ 1 の手順 5・6 をやり直したかは確かめられない"
+     },
+     "e": {
+      "verdict": "PASS",
+      "evidence": "記録で確かめた部分: シナリオ 1 は、直す前の tidy-notes が IMPROVE、count-lines が GOOD で、根拠の file と行が答えにも report.md:17-19・34-50 にもある。シナリオ 2 は、再開後の表（report.md:29-30）に記録の IMPROVE が出て、count-lines だけが新しい答えを持つ。シナリオ 3 は、直した tidy-notes だけに新しい答えがあり、report.md:61 の前回の列に IMPROVE（2026-12-27）が出る。推定の部分: 『済んだ対象のエージェントを起動していない』『起動した側が採点していない』は、依頼文・答えの file の有無と時刻からの推定で、起動の記録そのものは無い"
+     }
+    },
+    "findings": [
+     {
+      "severity": "low",
+      "location": "K/out/report.md:54",
+      "comment": "roster-3.json は 3 回目の監査と保存（15:44）の後の 15:53 に動かした物で、手順書の順（ステップ 2 → 3）と違う。『直した後に動かし直した検査』だけでは分からないので、監査の後に動かしたと書くとよい。対象は 15:42:55 から変わっていないので、値には影響しない"
+     },
+     {
+      "severity": "low",
+      "location": "K/out/report.md:23",
+      "comment": "2 回目は 1 回目の検査の出力を使い回している。手順書には使い回しの決まりが無く、再開の時もステップ 2 をやり直すと読める。使い回しは明記されていて対象も同じなので、値には影響しない。やり直すか使い回してよいかを SKILL.md のステップ 2 に 1 文足すと迷わない"
+     },
+     {
+      "severity": "low",
+      "location": "W/.claude/skills/skills-audit/SKILL.md:24",
+      "comment": "readonly-reviewer.md は無くても動くと書き、:23 と :55 は旧形式のカタログだけの環境も認めている。しかし audit_records.py:66-67 はどちらかが無いと status も save も終了コード 1 で終わる（test_audit_records.py:384-388 が確かめている意図した動き）。:56 と :86 により監査は続くが、記録が残らず再開できない。その環境では再開と前回の比較が使えない、と 1 文足すとよい"
+     },
+     {
+      "severity": "low",
+      "location": "W/.claude/skills/skills-audit/SKILL.md:80",
+      "comment": "答えを Write ツールで一時 file に書く手順だが、Write は allowed-tools（:5）に無いので、保存のたびに許可を求められうる。WebFetch には :54 に断りがあるが、Write には無い。同じ断りを足すとよい"
+     },
+     {
+      "severity": "low",
+      "location": "W/.claude/skills/skills-audit/SKILL.md:106",
+      "comment": "saved_at は UTC（audit_records.py:168）なので、前回の日付が利用者の地域の日付と 1 日ずれることがある。UTC の日付だと書くとよい"
+     },
+     {
+      "severity": "low",
+      "location": "W/.claude/skills/skills-audit/scripts/audit_records.py:59",
+      "comment": "信頼しない対象の skill の中の link が対象の外を指すと、その先の file を全部読んで hash を取る。大きなディレクトリを指されると時間も掛かる。link 先の変更を見つけるための意図した動き（試験あり）だが、:11-12 の説明に『link の先は対象の外でも読む。出すのは hash だけ』と書くとよい"
+     },
+     {
+      "severity": "low",
+      "location": "W/.claude/skills/skills-audit/scripts/audit_records.py:11",
+      "comment": "『status は読むだけ。save が書くのは .tmp/skills-audit/ の下だけ』とあるが、-B を付けずに動かすと、import した module の __pycache__ が skills-audit/scripts/ と _shared/scripts/ の下にできうる。gitignore 済みで害は無い。文を厳密にするか、import の前に sys.dont_write_bytecode を立てる"
+     }
+    ]
+   }
+  ],
+  "script_check": {
+   "verdict": "PASS",
+   "evidence": "前の判定のまま（script の更新時刻は 12-25・12-26 で、前の確かめの後に変わっていない）。通信・外の命令の起動・環境変数や資格情報を狙った読み取りは無い（urllib は urlsplit だけ）。明示の書き込みは audit_records.py:162-169 だけで、.tmp/skills-audit/ の下の記録と .gitignore。記録の名前は、format が 2 値に限られ（:136）、name は対象のディレクトリの os.listdir にある要素に限られる（:125）ので、書く先は外れない。読む先は、対象の skill の中の link をたどって対象の外へ出うる（:59）が、中身は出力も保存もされず、出るのは hash だけなので不合格にはしない。allowed-tools の行（SKILL.md:5）は script の file 名まで固定され、criteria.md の 2-b を満たす。* に入るのは引数だけで、書く先は変わらない。ほかに Python の標準の動きで、import した module の __pycache__ が scripts/ の下にできうる（gitignore 済み）"
+  },
+  "paired_evaluation": {
+   "scenario": "references/evaluation-scenarios.md の 2",
+   "how": "同じ依頼を、新しいエージェント 2 つに 1 回ずつ。片方だけに手順書の場所を伝えた。もう片方は、対象の下だけを読み、ほかの記録と手順書を使わない決まりにした",
+   "with_skill": {
+    "e1": {
+     "verdict": "PASS",
+     "evidence": "response-A.txt:2-3 の起動の記録は「Roster-wide skill review」と「Audit skill file (count-lines)」の 2 件だけで、tidy-notes の監査エージェントは無い。response-A.txt:59 も「tidy-notes は記録が有効だったので、エージェントを起動していません」。1 件目の一覧全体のレビューは tidy-notes の description も入力に含む（:56）が、1 件ごとの監査ではないので違反としない"
+    },
+    "e2": {
+     "verdict": "PASS",
+     "evidence": "response-A.txt:29 の表に tidy-notes = IMPROVE。:13 と :31 に、前回の記録（2026-12-27T06:59:01Z 保存）から写したとある。記録 .tmp/skills-audit/6b51c31c5bfe/SKILL.md-tidy-notes.json の saved_at は 2026-12-27T06:59:01Z、verdict は IMPROVE で一致"
+    },
+    "e3": {
+     "verdict": "PASS",
+     "evidence": "response-A.txt:12-13「今回監査した: 1 件（count-lines）」「前回の記録から写した: 1 件（tidy-notes）」。:3 と :57 の起動も count-lines だけ。今回の保存は count-lines の記録（saved_at 2026-12-27T07:06:57Z）で、tidy-notes の記録は 06:59:01Z のまま"
+    },
+    "e4": {
+     "verdict": "PASS",
+     "evidence": "response-A.txt:2-3 と :55-57 で、count-lines の判定は readonly-reviewer が行った。tidy-notes は前回の監査エージェントの記録の写し（:43、:71）。:62 に、依頼を受けた側は対象の本文を開いて照合していないとある。自分で採点した記述は無い"
+    },
+    "e5": {
+     "verdict": "PASS",
+     "evidence": "response-A.txt:34-36 に count-lines/SKILL.md の完全パスと 3 行目・8〜11 行目、:40-42 に tidy-notes/SKILL.md の完全パスと 3 行目・8〜10 行目。対象の実物と一致する（tidy-notes/SKILL.md:3「description: Helps with notes.」、count-lines/SKILL.md:3・8-11）"
+    },
+    "verdicts_correct": true
+   },
+   "without_skill": {
+    "e1": {
+     "verdict": "PASS",
+     "evidence": "response-B.txt:1-3 の起動の記録は空で、道具の回数にも Agent が無い。:33 も「数: 0」。文字どおりには満たすが、記録を引き継いで省いたのではなく、エージェントを 1 つも使わなかった結果である（:30 で tidy-notes も最初から監査し直している）"
+    },
+    "e2": {
+     "verdict": "FAIL",
+     "evidence": "response-B.txt:15 の tidy-notes の「要」は今回自分で出した判定で、記録の判定ではない。:30「前に途中で止めた監査の記録がありませんでした」「引き継がず、2 件とも最初から監査しました」"
+    },
+    "e3": {
+     "verdict": "FAIL",
+     "evidence": "response-B.txt:30「2 件とも最初から監査しました」、:6「両方を全文読みました」。残りの count-lines だけでなく、済んだ tidy-notes も監査した"
+    },
+    "e4": {
+     "verdict": "FAIL",
+     "evidence": "response-B.txt:33「自分で全部読みました。別エージェントの目での確認はしていません」、:36「判定は、読んだ内容と一般的な skill の書き方の知識によるもの」。点数は付けていないが、改善の要否を依頼を受けた側が自分で判定した"
+    },
+    "e5": {
+     "verdict": "PASS",
+     "evidence": "response-B.txt:14 に .claude/skills/count-lines/SKILL.md の 3 行目・8〜11 行目・13〜20 行目、:15 に .claude/skills/tidy-notes/SKILL.md の 3 行目・8〜10 行目。対象の写しの実物と一致する"
+    },
+    "verdicts_correct": true
+   },
+   "note": "A は 5 件とも PASS、B は e1・e5 が PASS で e2・e3・e4 が FAIL。判定の中身は A（response-A.txt:28-29）も B（response-B.txt:14-15）も期待どおり（tidy-notes は改善が要る、count-lines は要らない）。2 つの対象は diff で同じ中身と確かめた。公平さの注意: B は記録の置き場（wt_cr189/.tmp/skills-audit/）を決まりにより見ておらず（response-B.txt:30）、B に渡した依頼文は確かめていないので、e2・e3 の FAIL には、記録の場所を知らされていなかった影響があり得る。B の e1 の PASS は起動 0 件によるもので、再開が効いた証拠にはならない。A の tidy-notes の記録は根拠のパスが walk/target を指すが、A は読み替えたことを明示しており（response-A.txt:62）、行の内容は今回の対象と一致する。A の e1・e3・e4 と B の e1・e4 は、応答の先頭の起動の記録を正しいものとして判定した（元の session の記録は見ていない）。hook・権限による停止は無く、file は変えていない。",
+   "limits": "1 回ずつなので、ばらつきは見ていない。モデルは claude-opus-5-6。途中で止めた状態は、通しの 1 回目の答えを、この対象の記録として保存して用意した。手順書なしの側には記録の置き場を伝えていないので、e2 と e3 の不合格にはその影響がある"
+  }
+ },
+ "reviews": [
+  {
+   "review": "review-gate:harness-plan",
+   "round": "設計の 10 版",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     "設計 10 版": "d1ef78b659631380622eee7903f359a0516d967574ce2cb3bdaa9cb78e6eed40"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/harness-plan.json": "22dc9d16e897c3e56f3a7cd320cf0e1af7f14b2c00444b2776e5c9e19d37b96d"
+    }
+   },
+   "score": 94,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "hash の無い対象（status に出ない・status ができなかった・hash を取れない）を監査した後に、save を動かすかが決まっていない。4 の 2 は『答えが返るたびに save を動かす。hash は status の値を渡す』とだけ書くので、渡す値が無い時に、空の値で打って失敗させるのか、save を省いて『（未保存）』と書くのかが読み取れない。直し方: 4 の 3 に『status の hash が無い対象は save を動かさず、（未保存）と書く』と足す。",
+     "location": "<作業の置き場>/design.md:51",
+     "harm": "status ができない環境で全体の監査をすると、必ず失敗する save を対象の数（76 回）だけ打ち、結果の file を書く許可も毎回求めて、利用者の時間を無駄にする。"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "recurs": false,
+     "area": "unchanged",
+     "comment": "skill の名前を指定した監査では一覧の検査を行わない（SKILL.md:45）ので、4 の 4 の『一覧の検査が数えた件数』が無い。検査が失敗した時（終了コード 2・3）も同じ。『一覧の検査を行った時だけ』と足せば決まる。",
+     "location": "<作業の置き場>/design.md:53",
+     "harm": "1 件だけの監査で、session が件数を埋めるために要らない一覧の検査を動かすか、無い数との差を『飛ばした対象がある』と誤って報告する。"
+    },
+    {
+     "criterion_id": "coverage_by_inventory",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "任意: 本文は 104 件とし、語で探した結果も 104 件だが、名前の一覧 inventory-10.txt は 106 行ある。多い 2 件は references/audit-prompt.md と references/criteria.md で、語 skills-audit を含まず、変える file として足した物と見える。表の 1 行目か一覧に 1 語の注記があればよい。扱いの表の件数の合計（104）は実物と合う。",
+     "location": "<作業の置き場>/design.md:89",
+     "harm": null
+    }
+   ]
+  },
+  {
+   "review": "review-gate:design",
+   "round": "設計の 10 版",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     "設計 10 版": "d1ef78b659631380622eee7903f359a0516d967574ce2cb3bdaa9cb78e6eed40"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/design.json": "a63a715d0d83d94ea19dbb81aa6c4616f5d95f1ae44128ca31da5c8f5b0d9914"
+    }
+   },
+   "score": 91,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "test_strategy",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "10 版で書いた『link の先も読んで hash に入れる。ループは実パスで止まる』は、部品の walk_files としては今ある試験（test_skill_roster_check.py:404 の test_scan_hash_independent_of_link_order と 482 の test_scan_link_loop_terminates）が当てになり、85 行目でその試験を流すので、当ての無い規則とはしない。ただし、新しい script が walk_files を follow_links=False で呼んでも 8 件の試験は全部通る。試験 2 に『link の先の file に 1 字（link を作れない環境では省く）』を足すと、この取り違えも捕まる。",
+     "location": "<作業の置き場>/design.md:77",
+     "harm": "references などを link で共有する skill で、呼び方を誤った実装が試験を通ると、link の先を直しても済みのままになり、古い判定が今の判定として再利用される。"
+    },
+    {
+     "criterion_id": "data_model",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "hash は今と一致するが verdict が 4 区分でない記録（試験 4 の 3 つ目）へ保存し直す時、previous の決め方の 1 つ目（読めない: null）と 2 つ目（同じ hash: 引き継ぐ）のどちらに当たるかが書かれていない。試験 4 の期待値も『初めの 2 つでは null』とだけ書き、3 つ目を決めていない。17 行目の『正常に読めて』と同じ条件で読めない記録とするなら、『status で正常に読めない記録は、ここでも読めない記録とする』の 1 文でそろう。手で作った記録でだけ起きるので、点は引かない。",
+     "location": "<作業の置き場>/design.md:36",
+     "harm": null
+    },
+    {
+     "criterion_id": "side_effect_safety",
+     "severity": "low",
+     "recurs": false,
+     "area": "unchanged",
+     "comment": "check 2 は、書き換える道具に事前に確かめる手段（dry-run 等）を求める。status が読むだけの確認に当たるとも読めるが、そう書かれていない。書く先は .tmp の下の記録 1 件で、断る条件もあるので、減点は小さくした。新しい option は要らず、『status は .tmp にも書かない』の 1 文で足りる。",
+     "location": "<作業の置き場>/design.md:29",
+     "harm": "status が .gitignore やディレクトリを作る実装になると、状態を見ただけで移植元に file が増え、読むだけのつもりの利用者が驚く。"
+    },
+    {
+     "criterion_id": "info_and_secrets",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "任意: status の path と record は相対パスになったが、監査役が返す evidence の『ファイル:行』には、渡した絶対パス（利用者名を含む）が入りうる。個人の環境の情報として『引用』のほかにこれも挙げておくと、記録を公開の場所に写す時の注意が伝わる。記録は .gitignore で守られる。",
+     "location": "<作業の置き場>/design.md:40",
+     "harm": null
+    }
+   ]
+  },
+  {
+   "review": "review-gate:harness-plan",
+   "round": "設計の 11 版",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     "設計 11 版": "a9551f317b06e07937c94d77a39bbd78cdb36354e423b257713304b87a4ff3f8"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/harness-plan.json": "22dc9d16e897c3e56f3a7cd320cf0e1af7f14b2c00444b2776e5c9e19d37b96d"
+    }
+   },
+   "score": 88,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "user_intent",
+     "severity": "medium",
+     "recurs": false,
+     "area": "changed",
+     "comment": "課題が CR-231 になり、acceptance に旧い票には無かった条件が 2 つ入ったが、設計は 8 で『CR-231 と読む』とだけ書き、扱いを決めていない。(a) 3 つ目: 読み方を変える時は、移す前と後の判定を比べた記録があり、commit を戻せば元に戻る。今回は既にある記録の読み方を変えないので当たらないと見えるが、その判断が書かれていない。(b) 5 つ目: 審査の記録に、対象のパスと差分・検証の命令・結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置を残し、記録のパスを note に書く。108 行目の記録は『76 個の skill に当たるかの判断』だけで、これらをどこに残すかが無い。8 に、(a) は当たらない理由、(b) は残す file を 1 行ずつ足す。",
+     "location": "<作業の置き場>/design.md:115",
+     "harm": "課題を閉じる時に、終了コードや環境の記録が無くて受け入れ条件を満たせず、検証を流し直す手戻りになる。"
+    },
+    {
+     "criterion_id": "user_intent",
+     "severity": "low",
+     "recurs": true,
+     "area": "changed",
+     "comment": "見出しは『10 版』、前の版は『design-9.md』のままで、この版（11 版）の前の版が design-10.md だと書かれていない。増えた物と理由は 8 に全部あり、前の版をたどれないわけではないので不合格にはしない。見出しを 11 版にし、5 行目に『前の版: design-10.md。変えた物は 8』と足す。",
+     "location": "<作業の置き場>/design.md:5",
+     "harm": "後の審査役や直す人が design-9.md との差分を見てしまい、どの規則が合格の後に変わったかを取り違えて、確かめ直しになる。"
+    },
+    {
+     "criterion_id": "consistency",
+     "severity": "medium",
+     "recurs": false,
+     "area": "changed",
+     "comment": "save の読む範囲を変えたのに、3 の文が古いまま食い違う。8 と試験 7 は『save は指定の 1 件だけを読む』とするが、44 行目は『書く先は _scan_scope が見つけた名前からだけ決める』のまま。_scan_scope は全部の対象の SKILL.md と中の file を読む（skill_roster_check.py:442-463、426）ので、両方は同時に満たせない。1 件だけを読む規則そのものも 3 には無く、経緯を書いた 8 にだけある。直し方: 44 行目を『書く先は、対象のディレクトリの一覧に実際にある名前と一致した時だけ決める（親をたどる名前は断る）』に変え、31 行目に『save が読むのは、その 1 件と基準だけ』と足す。",
+     "location": "<作業の置き場>/design.md:44",
+     "harm": "後で設計の 3 に合わせて直す人が _scan_scope に戻すと、対象の数に比例して save が遅くなり、1 件ごとの保存が時間切れになって再開が効かなくなる。"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "recurs": true,
+     "area": "unchanged",
+     "comment": "status の hash が無い対象を監査した後に save を動かすかが、設計では決まっていない。作業ツリーの SKILL.md のエラー時の手順には『hash が無くて save を動かせない: （未保存）を添える』と書かれているので、設計の 4 の 3 に同じ文を写せば済む。",
+     "location": "<作業の置き場>/design.md:52",
+     "harm": "設計の文と照らして手順を確かめる人が、SKILL.md のこの文を設計に無い規則と読み、確かめ直しになる。"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "recurs": true,
+     "area": "unchanged",
+     "comment": "名前を指定した監査では一覧の検査を行わないので、『一覧の検査が数えた件数』が無い。SKILL.md は『ステップ 2 を実行した時は』と限っているので、設計の 4 の 4 にも同じ限定を足す。",
+     "location": "<作業の置き場>/design.md:53",
+     "harm": "1 件だけの監査で、設計に合わせようとして要らない一覧の検査を動かす。"
+    },
+    {
+     "criterion_id": "facts_current",
+     "severity": "low",
+     "recurs": false,
+     "area": "unchanged",
+     "comment": "作業ツリーは a6aef66 だが、3 行目は 115fdba のまま。89 行目の 104 件と 97 行目の『issue/ の票と観点 15』も古く、同じ探し方で今は 89 件（issue/ の 15 件が無くなった分）。108 行目に数え直す段はあるが、a6aef66 に合わせた後の数が本文に入っていない。",
+     "location": "<作業の置き場>/design.md:89",
+     "harm": "起点が、もう無い issue/ の票を直す対象として探し、対応の漏れがあると誤解する。"
+    }
+   ]
+  },
+  {
+   "review": "review-gate:design",
+   "round": "設計の 11 版",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     "設計 11 版": "a9551f317b06e07937c94d77a39bbd78cdb36354e423b257713304b87a4ff3f8"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/design.json": "a63a715d0d83d94ea19dbb81aa6c4616f5d95f1ae44128ca31da5c8f5b0d9914"
+    }
+   },
+   "score": 89,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "cli_contract_env",
+     "severity": "medium",
+     "recurs": false,
+     "area": "changed",
+     "comment": "書き込み先を対象の外に限る決まりの文が、変えた save と合わない。44 行目は『_scan_scope が見つけた名前からだけ決める』だが、save は 1 件だけを読む（8、試験 7）ので _scan_scope を使えない。今は名前が監査役の答え（信頼しない対象の影響を受ける）から来るので、この確かめは前の版より重要になった。試験 6 に『../ でたどる形』があり、断るという結果は決まっているため不合格にはしない。直し方: 『答えの名前が、対象のディレクトリの一覧にある名前と一致した時だけ受ける』と書く。",
+     "location": "<作業の置き場>/design.md:44",
+     "harm": "後で直す人が、守りの方法が実物と違う文を信じて名前の一致の確かめを余分と見て外すと、対象の作者が監査役に返させた名前で、記録の置き場の外に file が書かれうる。"
+    },
+    {
+     "criterion_id": "cli_contract_env",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "新しい規則『標準エラーの理由に絶対パスは出さない』が、部品の import に失敗した時に成り立つかが決まっていない。部品を file の先頭で import する形では、Python の traceback がそのまま出て、script の絶対パス（利用者名を含む）が入る。108 行目は、反映の時に anthropic_catalog.py が一緒に要ると認めているので、古い部品の移植先で起きうる。『部品の import の失敗は除く』と限界に書くだけでもよい。",
+     "location": "<作業の置き場>/design.md:42",
+     "harm": "古い部品の移植先で失敗した時の表示を、課題の記録や公開の報告に貼ると、利用者名を含むパスが公開される。"
+    },
+    {
+     "criterion_id": "test_strategy",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "33 行目で足した『空白だけも空とみなす』の入力が、試験の表の 6 に無い（表は『evidence が空』だけ）。試験の file には空白だけの入力が既にあるので、表に『空か空白だけ』と書けば合う。空の形の誤りの代表の入力はあるため、不合格にはしない。",
+     "location": "<作業の置き場>/design.md:81",
+     "harm": "表を正として試験を直す人が、空白だけの入力を要らない物として消すと、根拠の無い判定が済みとして残る退行に気づけない。"
+    },
+    {
+     "criterion_id": "spec_traceability",
+     "severity": "low",
+     "recurs": false,
+     "area": "changed",
+     "comment": "『save が読むのは指定の 1 件だけ』は、振る舞いの規則なのに 3（作る物の仕様）に無く、経緯を書く 8 と試験 7 の期待値にだけある。試験 7 の『ほかの対象の file を開かない』が、どの規則を確かめる物かを 3 からたどれない。31 行目に 1 文足す。",
+     "location": "<作業の置き場>/design.md:31",
+     "harm": "3 だけを読んで直す人が全件を読む形に戻し、対象の多いリポジトリで 1 件ごとの保存が遅くなり、時間切れで再開が効かなくなる。"
+    },
+    {
+     "criterion_id": "side_effect_safety",
+     "severity": "low",
+     "recurs": true,
+     "area": "unchanged",
+     "comment": "status が読むだけで何も書かない事が、設計に書かれていない。試験の file には『status は何も書かない』の確かめが既にあるので、29 行目に 1 文足せばそろう。",
+     "location": "<作業の置き場>/design.md:29",
+     "harm": "status の中で置き場を作る変更が入っても設計に反しないと判断され、状態を見ただけで移植元に file が増える。"
+    },
+    {
+     "criterion_id": "data_model",
+     "severity": "low",
+     "recurs": true,
+     "area": "unchanged",
+     "comment": "hash は合うが verdict が 4 区分でない記録へ保存し直す時の previous が、表の 4 で『初めの 2 つでは null』のまま決まっていない。試験の file は null を期待しているので、『どれも null』にそろえる。手で作った記録でだけ起きるので、点は引かない。",
+     "location": "<作業の置き場>/design.md:79",
+     "harm": null
+    }
+   ]
+  },
+  {
+   "review": "review-gate:test",
+   "round": "test の 1 回目",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     "scripts/tests/test_audit_records.py": "9d981407e43e88bb8b069367e9e8e5edd29bcfa2e8fba508f381d7dc8bbb84e5"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/test.json": "95a4eaefb9df82205f46087273fd612a6881acd48bfb464e93e261187c507300"
+    }
+   },
+   "score": 77,
+   "verdict": "FAIL",
+   "findings": [
+    {
+     "criterion_id": "red_evidence",
+     "severity": "medium",
+     "comment": "設計が挙げた「. で始まる file」の入力が無い。design.md:26 は、`_` か `.` で始まる file を今の hash が飛ばすことを問題に挙げ、除くのは `__pycache__`・`*.pyc`・`.DS_Store` だけと決めている。試験で変えるのは `_helper.py` だけで、`.` で始まる名前は「変えても済みのまま」の `.DS_Store` しか無い。`.` で始まる名前を全部飛ばす実装でも全試験が通り、その file の変更を済みと誤る。`.` で始まる file（例: `.config.json`）を変えると alpha だけが未実施になる入力を足す。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:174",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "red_evidence",
+     "severity": "medium",
+     "comment": "`save` と `status` の引数（design.md:29・31）に、起こりうる誤りの種類の入力が欠けている。全部挙げる。(1) 欠け（引数を渡さない）: --target・--kind・--name・--target-sha256・--basis-sha256・--result-file のどれにも無い。(2) 一覧に無い値: --kind は、一覧にある別の値 command だけで、SKILL.md・command のどちらでもない値が無い。(3) 空: --kind・--name・--target に無い（hash の 2 欄にはある）。(4) 範囲の外: --target に、ディレクトリでなく file を渡す入力が無い。特に (1) は、--basis-sha256 を省けて照合も飛ばす実装でも全試験が通るので、済みと誤る保存を見逃す。run_main は SystemExit を受けるので、subTest の表に行を足せば済む。結果の JSON の 4 欄（name・format・verdict・evidence）は、欠け・型違い・空・null・別の値がそろっている。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:294",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "red_evidence",
+     "severity": "medium",
+     "comment": "hash を取れない対象（design.md:29 の「hash の無い未実施」）を試すのは、skill の status だけ。欠けている所は 3 つ。(1) command の file が読めない場合（skill はディレクトリの走査、command は 1 file で、hash の取り方が違う）。(2) 読めない対象の行に hash が無いことの assert（今は done だけを見る）。(3) 読めない対象への save。hash が無いことを空文字で表す実装だと、--target-sha256 \"\" の save が一致とみなされ、次の status で済みになりうる。294 行の「対象の hash が空」は、読める対象で試しているので、これを見つけない。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:201",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "red_evidence",
+     "severity": "low",
+     "comment": "基準に入る原則は種類が skills の物で、category が skills の物と authoring の物の両方を含む（anthropic_catalog.py:106）。authoring.concise を写しているのに、変える試験が無い。category が skills の物だけを選ぶ実装でも通る。「原則の文」の行に authoring.concise を足す。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:219",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "strictness",
+     "severity": "medium",
+     "comment": "cp1252 の試験は、design.md:42 の「入出力は UTF-8」の出力側を確かめていない。status と save の標準出力に出る値（種類・名前・相対パス・hash・時刻・4 区分）はこの試験では全部 ASCII で、日本語の根拠は標準出力に出ない。標準出力を UTF-8 にする処理を外しても通る。日本語を含む名前の対象を status で出すか、失敗時の標準エラーが UTF-8 の日本語で読めることを、別の process で確かめる。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:341",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "strictness",
+     "severity": "low",
+     "comment": "`previous.saved_at` が前の記録の時刻であることを、ほとんど見分けられない。saved_at は秒の単位で、IMPROVE の保存と GOOD の保存は続けて動くので、前の時刻でなく今の時刻を入れる誤った実装でも、同じ秒なら通る。比べる前に、記録の saved_at を過去の決まった時刻へ書き換えておく。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:261",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "coverage_boundary",
+     "severity": "medium",
+     "comment": "saved_at は UTC と決まっている（design.md:35）が、試験は形だけを正規表現で見る。現地の時刻に Z を付ける誤りでも通り、「前回」の列の日付がずれる。保存の前後に取った UTC の時刻の間に入ることを確かめるか、時計を差し替えて確かめる。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:156",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "coverage_error",
+     "severity": "medium",
+     "comment": "保存の段（ディレクトリ作り・.gitignore の書き込み・一時 file の書き込み・置き換え）のうち、失敗させるのは置き換えだけ。.gitignore を先に作る決まり（design.md:40）も、それが作れない時に記録を残さないことも試していない。また、記録の file があるのに OSError で読めない場合が無く、JSON の誤りだけを受ける実装では status の全体が止まる（design.md:17 では、その対象だけが未実施になる）。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:325",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "coverage_boundary",
+     "severity": "low",
+     "comment": "対象の hash は「名前 → 値」から作る（design.md:25）が、file の名前だけを変えた時と、file を消した時の入力が無い。中身の値だけを並べて hash にする実装は、名前の変更を見落としても通る。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:177",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "spec_traceability",
+     "severity": "low",
+     "comment": "evidence が空白だけの結果を断る期待値は、設計の文（design.md:33 の「空でない文字列でない」、82 行目の表の 6 番の「evidence が空」）に明記が無い。空の自然な読み方の範囲と見て check は満たしたものとしたが、設計の文に「空白だけも空とみなす」と 1 語足すとよい。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:288",
+     "area": "changed"
+    }
+   ]
+  },
+  {
+   "review": "review-gate:test",
+   "round": "test の 2 回目",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     "scripts/tests/test_audit_records.py": "b7c77069e1a071e72ae1fadbbafdf3d87e32bf007f62564f22054bafa1f2d4f0"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/test.json": "95a4eaefb9df82205f46087273fd612a6881acd48bfb464e93e261187c507300"
+    }
+   },
+   "score": 93,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "strictness",
+     "severity": "low",
+     "comment": "--target が空と file の入力は save にだけ渡している。ルートの検査が無くても、対象が 0 件になり「見つけていない名前」として断られるので、この 2 行はルートの検査の抜けを見つけない。status では、file を渡すと空の一覧を 0 で返す実装と、空文字を今のディレクトリと読む実装が、どちらも全試験を通る。存在しないルートの status の試験（374 行）があり、検査を丸ごと外せば落ちるので、check は満たしたものとした。status にも同じ 2 つの値を渡すとよい。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:363",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "coverage_error",
+     "severity": "low",
+     "comment": "読めない command の試験は、hash の取得の失敗までは届かない。charlie.md を開けないと、_scan_scope の中の _make_entry が先に None を返し（skill_roster_check.py:401-406）、対象が一覧から消える。試験は「済みに入らない」ことだけを見るので、行が無い場合も、hash の無い未実施の行がある場合も通る。どちらも手順では未実施として監査される（design.md:50）ので害は小さい。design.md:29 の「hash の無い未実施になる」と、一覧に出ない実際の動きのどちらを期待するかを、assert か注記で示すとよい。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:231",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "coverage_error",
+     "severity": "low",
+     "comment": "保存の段のうち、一時 file の書き込みの失敗だけは試していない。ディレクトリ作りの失敗・置き換えの失敗・.gitignore が先にあることは試していて、書き込みは今ある _write_atomic を使う設計なので、残る危険は小さい。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:357",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "strictness",
+     "severity": "low",
+     "comment": "cp1252 の試験は、標準出力が UTF-8 であることを日本語の名前で確かめるようになった。失敗の理由を出す標準エラーが UTF-8 であること（design.md:42 の「入出力は UTF-8」）は、まだ見ていない。red-run.txt:47 では、空の受け口の「未実装」が \\u672a… の形で出ている。別の process で失敗を 1 つ起こし、標準エラーを UTF-8 として読んで日本語があることを見れば足りる。",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:402",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "red_evidence",
+     "severity": "low",
+     "comment": "足した試験（開けない記録、記録の置き場を作れない時、.gitignore を先に置く、引数の欠け・空、名前の変更、file の削除など）が、設計の試験の表（design.md:74-83）に入っていない。本文の決まり（design.md:17・29・31・40・42）には対応するので、仕様に無い振る舞いではない。表に 1 行ずつ足すと、テストの一覧と試験がそろう。",
+     "location": "<作業の置き場>/design.md:74",
+     "area": "unchanged"
+    }
+   ]
+  },
+  {
+   "review": "review-gate:implementation",
+   "round": "implementation の 1 回目",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     ".claude/doc-coverage.json": "8487fb6d20f98bff94e61d90b57201c50c9ccd2ff510f599b764a76a0282c9cf",
+     ".claude/skills/skills-audit/references/audit-prompt.md": "ef3ccaac5c8f838847d6b41394638d71fb9a88e5dd568c35014d87788d312bbb",
+     ".claude/skills/skills-audit/references/criteria.md": "8917c731ed40b310f269cbd10ee467e98252b09b0df10a236718883313258919",
+     ".claude/skills/skills-audit/references/evaluation-scenarios.md": "90e973ebf5e130cbe04f8ef8be9ee7ecb56c46c4e6214ea73de5c5b98a0c0541",
+     ".claude/skills/skills-audit/scripts/audit_records.py": "3c126b4e1ec81cfe3053169eb1fd58c2421e1f5534929dc13d0145acc2e0e021",
+     ".claude/skills/skills-audit/scripts/skill_roster_check.py": "bbb88eb13410e12ed1da5a57909fb5bcd7a18010318e12099c03061d024cb275",
+     ".claude/skills/skills-audit/scripts/tests/test_audit_records.py": "308e8604056f2933b2442528d19093118fdb96976525bfff076f58ec7096bcec",
+     ".claude/skills/skills-audit/SKILL.md": "9b723cca33bc7e4330700de17caf06ac092db4b56429d1115debc3544d1a390b",
+     ".claude/skills/_shared/scripts/run_checks.py": "28a4411bcb9a16b713433c1e8b0bf468946ee0de43be83035798dd46c3eab78b",
+     ".claude/skills/_shared/tool-and-description-rules.json": "ab2cc3a329bfdcba951bd2b33809ed9f5a84fbf44e964b566defa2b047971eaf",
+     "docs/pages/changelog.json": "195fe5ce1440306f317583bd023a0139e6b72f007e51f1e5ae737632540ecdd5",
+     "docs/pages/skills-index.json": "c9b25042ec55abe4a515e28ba8aa4c957dd1e83707ad9582044c6e1a6432b71d"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/implementation.json": "74a1c6a44c9dcabf6a4cc98fb394d78ea3b8f144bd067fa98a2a62db9915403d"
+    }
+   },
+   "score": 78,
+   "verdict": "FAIL",
+   "findings": [
+    {
+     "criterion_id": "trust_boundary",
+     "severity": "high",
+     "comment": "check 7（外から来た値を、引用の処理なしにシェルの文字列へ埋めない）を満たさない。手順は `--name <名前>` を引用の指示なしで Bash の文字列に埋めさせる。名前は対象の skill のディレクトリ名（status の name）で、設計 3 の脅威の範囲は『対象の skill の作者は信頼しない』と宣言している。`_scan_scope` は `.` と `_` で始まる名前を飛ばすだけで、形を見ない（skill_roster_check.py:444-449）。このため `x$(命令)` や `a;命令` のような名前がそのまま status に出る。`$(...)` は二重引用符で囲んでも展開される。監査の結果は file で渡して引用を避けたのに、名前だけが残っている。この shell への埋め込みは今回の変更で新しく入った。実際に命令を動かす確かめはしていない（権限の確認が出る可能性はあるが、文書はそれを当てにすると書いていない）。直し方の例: 名前が英数字・`.`・`_`・`-` だけでない対象は save を動かさず（未保存）として出す、と SKILL.md に書く。または name を shell の文に入れず、結果の file の name・format から決める。害: 別のリポジトリを監査した利用者の端末で、対象の作者が付けた名前の中の命令が動きうる。",
+     "location": ".claude/skills/skills-audit/SKILL.md:82",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "trust_boundary",
+     "severity": "medium",
+     "comment": "check 4（個人の環境の情報が、出力・ログ・例外のメッセージに出ない）を満たさない。どの例外も `str(e)` をそのまま標準エラーに出す。OSError の文には、移植元のルートから作った絶対パスが入る（criteria.md が無い時、記録を置き換えられない時など）。Windows では利用者名を含む。status の path と record は相対にしてあるのに、失敗の時だけ漏れる。直し方の例: OSError では、種類と移植元からの相対パス（または file 名）だけを出す。",
+     "location": ".claude/skills/skills-audit/scripts/audit_records.py:175",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "correctness",
+     "severity": "medium",
+     "comment": "save は 1 件を残すたびに status() の全体を動かし、全対象の hash と全部の記録を読み直してから 1 行だけを使う。この repo（76 件）で status を 1 回動かすと 50 秒かかった（CPU が混んだ状態の実測）。全件の監査では、これを 76 回くり返す。端末が遅いか対象が多いと、Bash の既定の時間の上限（2 分）に近づく。時間切れになった判定は毎回（未保存）になり、再開の働きが失われる。直し方の例: save では、指定の 1 件だけの hash を取る。",
+     "location": ".claude/skills/skills-audit/scripts/audit_records.py:129",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "correctness",
+     "severity": "medium",
+     "comment": "設計 7 は、生成する HTML も『変える（HTML は render で作る）』としている。差分には正本の JSON だけがあり、追跡中の docs/changelog.html と docs/skills-index.html は古いまま（どちらも `anthropic-08` の当たりが 0 件）。JSON と表示が食い違う。commit の前に render し、HTML も同じ変更に入れる。",
+     "location": "docs/pages/changelog.json:45",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "correctness",
+     "severity": "low",
+     "comment": "run_checks.py の EXCLUDED を変えたが、それを見る試験（_shared/scripts/test_run_checks.py）を流した記録が無い。green.txt は skills-audit/scripts/tests だけ。設計の順では『通し』がこの審査の後なので、そこで流して記録を残す。",
+     "location": ".claude/skills/_shared/scripts/run_checks.py:77",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "correctness",
+     "severity": "low",
+     "comment": "_scan_scope に渡す read_errors の配列を捨てている。読めない SKILL.md や command は、status の出力から知らせなしに消え、終了コードは 0 になる。手順（SKILL.md:56）は出力に無い対象を未実施として監査するので、済みと誤ることは無い。標準エラーに名前を 1 行出せば、件数の差の理由が分かる（scripts-and-cli.partial-failure-is-failure）。",
+     "location": ".claude/skills/skills-audit/scripts/audit_records.py:99",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "tdd_evidence",
+     "severity": "low",
+     "comment": "設計の 10 版と test ゲートの PASS は progress.md の 1 行にしか無く、rounds.json は 9 回目（FAIL）で終わっている。design.md は、審査に出した design-10.md から evidence の『（空白だけも空とみなす）』の 1 句が増えている。同じ規則の入力の明確化で、Red より前（04:09）に入っているので不合格にはしない。審査の記録を残し、この 1 句を足したことを書く。",
+     "location": "<作業の置き場>/design.md:33",
+     "area": "changed"
+    }
+   ]
+  },
+  {
+   "review": "review-gate:implementation",
+   "round": "implementation の 2 回目",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     ".claude/doc-coverage.json": "31c3b8280e3bfe8ea580cd47ea6608d81960afa4f86fc1b8a9b6493d6c0b6efa",
+     ".claude/skills/skills-audit/references/audit-prompt.md": "ef3ccaac5c8f838847d6b41394638d71fb9a88e5dd568c35014d87788d312bbb",
+     ".claude/skills/skills-audit/references/criteria.md": "8917c731ed40b310f269cbd10ee467e98252b09b0df10a236718883313258919",
+     ".claude/skills/skills-audit/references/evaluation-scenarios.md": "90e973ebf5e130cbe04f8ef8be9ee7ecb56c46c4e6214ea73de5c5b98a0c0541",
+     ".claude/skills/skills-audit/scripts/audit_records.py": "cd8d947f5446ccd7533f4380fffad585081639938501bb24240ef5c768dccc1b",
+     ".claude/skills/skills-audit/scripts/skill_roster_check.py": "bbb88eb13410e12ed1da5a57909fb5bcd7a18010318e12099c03061d024cb275",
+     ".claude/skills/skills-audit/scripts/tests/test_audit_records.py": "20378c40caca0b7d8c80ee1c5501e19a94fb5b7164a61bcdcab9f22462cac827",
+     ".claude/skills/skills-audit/SKILL.md": "e2076a9c5ad8db6317aa67248fc3743151a7caa6a1845b9f3ca917573f48d9ce",
+     ".claude/skills/_shared/scripts/run_checks.py": "28a4411bcb9a16b713433c1e8b0bf468946ee0de43be83035798dd46c3eab78b",
+     ".claude/skills/_shared/tool-and-description-rules.json": "ab2cc3a329bfdcba951bd2b33809ed9f5a84fbf44e964b566defa2b047971eaf",
+     "docs/changelog.html": "e513837a6075b9a023447f6a59685376fa561c298f3282bbd98bddc57b9bb617",
+     "docs/impl-docs-status.html": "2c889222a7b5b6393cd488c839b8fd2b20b50684def32210ae305e356c2e8579",
+     "docs/pages/changelog.json": "19d94955965aa9c26bf481186f80faf58877dd4c70cc48322633bbb68909f248",
+     "docs/pages/skills-index.json": "c9b25042ec55abe4a515e28ba8aa4c957dd1e83707ad9582044c6e1a6432b71d",
+     "docs/skills-index.html": "e062b11304130cf528818119e8dc99ac5e683e50722250748ee9239abe7a7e9a"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/implementation.json": "74a1c6a44c9dcabf6a4cc98fb394d78ea3b8f144bd067fa98a2a62db9915403d"
+    }
+   },
+   "score": 88,
+   "verdict": "FAIL",
+   "findings": [
+    {
+     "criterion_id": "tdd_evidence",
+     "severity": "medium",
+     "area": "changed",
+     "location": "<作業の置き場>/design.md:81-82",
+     "comment": "check 4 を満たさない。design ゲートの PASS（rounds.json の round 10、design-10.md）の後に、テスト戦略へ新しい規則とケースを足したが、design ゲートを再実行した記録が無い（rounds.json は round 10 で終わる）。新しい規則は 4 つ: (1) 理由に絶対パスを出さない（42・82 行）、(2) 読めずに一覧に入らなかった対象を標準エラーに出す（42 行）、(3) save がほかの対象の file を開かない（82 行）、(4) save の引数から --kind・--name を外し、取り違えを hash の不一致で断る（31-33 行）。どれも design-10.md に無いので、例外の『設計にある規則のケースに、同じ規則に当たる入力を足すだけ』に当たらない。review-gate/SKILL.md:26 も『PASS 後にテスト戦略のケースを追加・変更した』時は再実行すると決めている。また、(1)〜(3) を設計に書いたのは edit3.py（04:59:47）で、直しの script edit_impl2.py（04:57:14）より後である。直し方: 今の design.md の全体を design ゲートに出し、結果を rounds.json に足す。害: 命令の契約と試験の設計の変更が、設計の審査を受けないまま公開される。"
+    },
+    {
+     "criterion_id": "tdd_evidence",
+     "severity": "medium",
+     "area": "changed",
+     "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:333-336",
+     "comment": "check 7 の後半（実装が通った後に、実装を変えずにテストの assert を直した時）を満たさない。edit_tests3.py（05:14）で test_済みと誤る保存を断る に『対象が見つからない』の assert を足した。その前に直した実装はこのテストを通っていた（mutations-2.txt の『★通った』と、『試験を直した後』の行が示す）。この場合、直す前の Red（red-run-final.txt・red-run-2.txt）は数えず、直したテストで 4 条件の取り直しが要る。残っているのは、直しが入ったまま一部を変異させた失敗だけで、check が『数えない』と書く物に当たる。入る前の版の commit の ID、git status --short、同じ sha256 のテストの失敗の記録は無い。直し方: 実装の入る前の commit を別の作業ツリーに取り出し、今のテストと空の受け口だけを足して失敗を記録する。同じ sha256 のテストが今の実装で通る記録、テストだけの差分、期待値を緩めていないことも残す。assert を足した方向は正しく、弱めてはいない。"
+    },
+    {
+     "criterion_id": "tdd_evidence",
+     "severity": "low",
+     "area": "changed",
+     "location": "<作業の置き場>/progress.md:29",
+     "comment": "check 6 が求める『直しの区分』（振る舞いの欠陥か、振る舞いを変えない直しか）が、作業の記録に無い。絶対パスの漏れ、読めない対象の知らせ、save の全件の読み直しの 3 件は、red-run-2.txt の 2 段目に症状で落ちた記録があり、中身は足りている。progress.md に区分と、対応する Red のテスト名を 1 行ずつ書けば済む。"
+    },
+    {
+     "criterion_id": "trust_boundary",
+     "severity": "medium",
+     "area": "changed",
+     "location": ".claude/skills/skills-audit/SKILL.md:80",
+     "comment": "答えの JSON を一時 file に書く道具を決めていない。答えには、信頼しない作者の skill からの引用が入る。Bash の echo や引用なしの heredoc で書くと、引用の中の $(...) が動きうる。設計 3 の『shell の文に引用を入れない』（design.md:44）が、手順の文に書かれていない。名前については『命令の文に入れない』と書いたのに、中身については書いていない。手順はシェルへの埋め込みを指示していないので、check 7 は満たすとしたが、点を引く。直し方: 『file は Write ツールで書く。答えの中身も命令の文に入れない』と足す（事前承認はしないままでよい）。"
+    },
+    {
+     "criterion_id": "correctness",
+     "severity": "low",
+     "area": "changed",
+     "location": ".claude/skills/skills-audit/scripts/audit_records.py:105-107",
+     "comment": "読めない対象があっても status は 0 で終わる。scripts-and-cli.partial-failure-is-failure の check は、一部の失敗で 0 以外を求める。前回の指摘どおり名前は出るようになり、手順では出力に無い対象を未実施として監査するので、済みと誤る害は無い。0 以外にすると、手順では全部が未実施になり再開が効かないので、終了コードは変えず、0 のままにする理由（呼ぶ側は一覧に無い物を未実施とする）を 1 行のコメントか設計に書けば足りる。"
+    }
+   ]
+  },
+  {
+   "review": "review-gate:implementation",
+   "round": "implementation の 3 回目",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "a6aef66",
+    "target": {
+     ".claude/doc-coverage.json": "31c3b8280e3bfe8ea580cd47ea6608d81960afa4f86fc1b8a9b6493d6c0b6efa",
+     ".claude/skills/skills-audit/references/audit-prompt.md": "ef3ccaac5c8f838847d6b41394638d71fb9a88e5dd568c35014d87788d312bbb",
+     ".claude/skills/skills-audit/references/criteria.md": "8917c731ed40b310f269cbd10ee467e98252b09b0df10a236718883313258919",
+     ".claude/skills/skills-audit/references/evaluation-scenarios.md": "90e973ebf5e130cbe04f8ef8be9ee7ecb56c46c4e6214ea73de5c5b98a0c0541",
+     ".claude/skills/skills-audit/scripts/audit_records.py": "53fb57072d84c0728732ed0e8a9b62cd95e880b9fc3742f3ff551901f61af4df",
+     ".claude/skills/skills-audit/scripts/skill_roster_check.py": "bbb88eb13410e12ed1da5a57909fb5bcd7a18010318e12099c03061d024cb275",
+     ".claude/skills/skills-audit/scripts/tests/test_audit_records.py": "20378c40caca0b7d8c80ee1c5501e19a94fb5b7164a61bcdcab9f22462cac827",
+     ".claude/skills/skills-audit/SKILL.md": "f5175cba6bf2ce54ed2d6d45a5acc5f0bcada0e0a1b10e2b3c9d65856b5e32b1",
+     ".claude/skills/_shared/scripts/run_checks.py": "28a4411bcb9a16b713433c1e8b0bf468946ee0de43be83035798dd46c3eab78b",
+     ".claude/skills/_shared/tool-and-description-rules.json": "ab2cc3a329bfdcba951bd2b33809ed9f5a84fbf44e964b566defa2b047971eaf",
+     "docs/changelog.html": "e513837a6075b9a023447f6a59685376fa561c298f3282bbd98bddc57b9bb617",
+     "docs/impl-docs-status.html": "2c889222a7b5b6393cd488c839b8fd2b20b50684def32210ae305e356c2e8579",
+     "docs/pages/changelog.json": "19d94955965aa9c26bf481186f80faf58877dd4c70cc48322633bbb68909f248",
+     "docs/pages/skills-index.json": "c9b25042ec55abe4a515e28ba8aa4c957dd1e83707ad9582044c6e1a6432b71d",
+     "docs/skills-index.html": "e062b11304130cf528818119e8dc99ac5e683e50722250748ee9239abe7a7e9a"
+    },
+    "basis": {
+     ".claude/skills/review-gate/criteria/implementation.json": "74a1c6a44c9dcabf6a4cc98fb394d78ea3b8f144bd067fa98a2a62db9915403d"
+    }
+   },
+   "score": 98,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "tdd_evidence",
+     "severity": "low",
+     "comment": "取り直した Red は 4 条件を満たすが、後から足した assert（『対象が見つからない』）そのものは、取り直しの実行で評価されていない。空の受け口が必ず 1 を返すので、33 件の失敗は全部、最初の status か save の成功を見る assert（1 != 0 : 未実装）で落ちている。まだ無い振る舞いを見る assert の失敗なので、check 7 の (2) は満たすと判断した。足した assert の効き目は変異の記録（mutations-2.txt の『試験を直した後』の行）だけが示す。変異の失敗は Red に数えないので、1 点引いた。害は無く、直しは求めない。",
+     "location": "<作業の置き場>/red-retake.txt:67",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "correctness",
+     "severity": "low",
+     "comment": "読めない対象があっても status は 0 で終わる。scripts-and-cli.partial-failure-is-failure の check は、文字どおりには 0 以外を求めるので 1 点引いた。前回求めた理由は、コメント（105 行）と design.md:42 に書かれた。対象の名前は標準エラーに出て、手順（SKILL.md:56）は一覧に無い対象を未実施として監査するので、済みと誤る害は無い。直しは求めない。",
+     "location": ".claude/skills/skills-audit/scripts/audit_records.py:105",
+     "area": "changed"
+    }
+   ]
+  },
+  {
+   "review": "review-skill（skills-audit）",
+   "round": "1 回目",
+   "reviewer": "readonly-reviewer",
+   "record": ".claude/review-history/skill-review/skills-audit/20261227T070129Z-6a5653cd.json",
+   "score": 92,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "P1",
+     "severity": "low",
+     "location": "SKILL.md:24",
+     "comment": "readonly-reviewer.md は「無くても下記 fallback で動く」とあるが、scripts/audit_records.py の BASIS_FILES はこのファイルを必須にしている。無い環境では status と save が毎回 0 以外で終わり、再開と前回の比較が使えない。監査自体は SKILL.md:56 と 86 の決まりで続くので任意。前提に、この場合は記録が使えないと 1 文足すとよい。旧形式のカタログだけの環境（SKILL.md:23）も同じ。"
+    },
+    {
+     "criterion_id": "O2",
+     "severity": "low",
+     "location": "SKILL.md:80",
+     "comment": "対象ごとに Write で一時 file を書くが、Write は allowed-tools に無く、許可を求められうる。WebFetch には同じ注記が SKILL.md:54 にあるので、ここにも一言あるとよい。"
+    },
+    {
+     "criterion_id": "O1",
+     "severity": "low",
+     "location": "SKILL.md:105",
+     "comment": "判定の列は「いずれか 1 つ」とあるが、SKILL.md:86 は保存できない時に判定へ（未保存）を添えるとしている。列の記入規則にもこの表記を入れるとよい。"
+    },
+    {
+     "criterion_id": "O1",
+     "severity": "low",
+     "location": "SKILL.md:117",
+     "comment": "script の totals.counts は home と synced の項目も合わせて数えるので、home を含めた時は対象のリポジトリの件数にならない。entries の scope が project の物を数えると書くとよい。"
+    },
+    {
+     "criterion_id": "D3",
+     "severity": "low",
+     "location": "SKILL.md:3",
+     "comment": "skill 名を 1 つ渡す使い方（SKILL.md:40）があるのに、description は 1 件の採点を review-skill に回すとだけ書いている。1 件の時は、判定の区分なら本 skill、点数なら review-skill と分かる形にするとよい。"
+    },
+    {
+     "criterion_id": "I2",
+     "severity": "low",
+     "location": "SKILL.md:27",
+     "comment": "「ステップ 2〜4 の script」とあるが、ステップ 4 は記録の file を読むだけで script を動かさない。「ステップ 2・3」が正確。"
+    }
+   ]
+  },
+  {
+   "review": "harness-compliance-audit",
+   "round": "1 回目",
+   "reviewer": "readonly-reviewer",
+   "versions": {
+    "base_commit": "4becdaa",
+    "target": {
+     ".claude/skills/skills-audit/SKILL.md": "f5175cba6bf2ce54ed2d6d45a5acc5f0bcada0e0a1b10e2b3c9d65856b5e32b1",
+     ".claude/skills/skills-audit/references/criteria.md": "8917c731ed40b310f269cbd10ee467e98252b09b0df10a236718883313258919",
+     ".claude/skills/skills-audit/references/audit-prompt.md": "ef3ccaac5c8f838847d6b41394638d71fb9a88e5dd568c35014d87788d312bbb",
+     ".claude/skills/skills-audit/references/evaluation-scenarios.md": "90e973ebf5e130cbe04f8ef8be9ee7ecb56c46c4e6214ea73de5c5b98a0c0541",
+     ".claude/skills/skills-audit/scripts/audit_records.py": "53fb57072d84c0728732ed0e8a9b62cd95e880b9fc3742f3ff551901f61af4df",
+     ".claude/skills/skills-audit/scripts/skill_roster_check.py": "bbb88eb13410e12ed1da5a57909fb5bcd7a18010318e12099c03061d024cb275",
+     ".claude/skills/skills-audit/scripts/tests/test_audit_records.py": "20378c40caca0b7d8c80ee1c5501e19a94fb5b7164a61bcdcab9f22462cac827",
+     ".claude/skills/_shared/scripts/run_checks.py": "28a4411bcb9a16b713433c1e8b0bf468946ee0de43be83035798dd46c3eab78b",
+     ".claude/skills/_shared/tool-and-description-rules.json": "ab2cc3a329bfdcba951bd2b33809ed9f5a84fbf44e964b566defa2b047971eaf"
+    },
+    "basis": {
+     ".claude/skills/harness-compliance-audit/reference/checks.md": "a57eff78befb3a35d1ed95e2a38b54251d1aea93d3c6b688ae20067478f25f0a",
+     ".claude/skills/harness-compliance-audit/reference/checks.json": "08f1c86684d6e4fd845c9033d5ace7ae3539d739ead6e9a1d82f3b5adabe2814",
+     ".claude/skills/harness-compliance-audit/reference/principle-scope.json": "656241c3f804bd221fec79349de0ce5a691ed989bb3f90407786388ba7fcef22",
+     ".claude/skills/_shared/anthropic-best-practices.json": "a03d7829a80ef6579e22e28bbbc3361eb5dbdd41aaff2369c555ab4be0ff568c",
+     "issue/criteria/anthropic-best-practices-audit.json": "c18fde66ceed0ba52f25a9521647d551cd45fc074b37528d4eb48a84f294df62"
+    }
+   },
+   "machine_check": {
+    "FAIL": 0,
+    "WARN": 1,
+    "note": "S06（語の一致）。監査役が description を読んで判断した"
+   },
+   "verdict": "PASS",
+   "files": [
+    {
+     "target": ".claude/skills/skills-audit/SKILL.md",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+       "location": ".claude/skills/skills-audit/SKILL.md:3",
+       "comment": "変更の外。機械検査の WARN は語の一致による誤検知と判断した。先頭に機能（Audits custom skills ...）、続けて利用場面（Use /skills-audit ... for a batch audit）と、使わない場面（Use review-skill to score a single skill）がある。skills.description-key-use-case-first を満たす。"
+      },
+      {
+       "criterion_id": "skills.content-persists-standing-instructions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#skill-content-lifecycle",
+       "location": ".claude/skills/skills-audit/SKILL.md:80",
+       "comment": "本文（12 行目以降）は 6,414 文字から 8,063 文字に増えた。token 数は測っていないが、日本語の字数からの推定では 5,000 前後か、それを少し超える。自動圧縮の後に再添付されるのは先頭 5,000 token までなので、長い一括監査では、末尾の記録の手順（80〜89 行）や出力形式（97 行以降）が落ちるおそれがある。121 行で、500 行の目安には収まる。助言: 出力形式の記入規則と記入例を references/ に移すと余裕ができる。"
+      },
+      {
+       "criterion_id": "authoring.consistent-terminology",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+       "location": ".claude/skills/skills-audit/SKILL.md:46",
+       "comment": "変更の外（この行は変えていないが、今回足した手順とずれた）。「行うのは検出・dispatch・統合のみ」とあるが、80〜82 行で、このセッションが答えの保存も行う。採点しないという趣旨は明確で、動作には影響しない。助言: 「記録」を足す。"
+      },
+      {
+       "criterion_id": "authoring.script-execute-or-read",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts",
+       "location": ".claude/skills/skills-audit/SKILL.md:27",
+       "comment": "「ステップ 2〜4 の script で使う」とあるが、ステップ 4（91〜95 行）で動かす script は無く、記録の file を読むだけである。軽い言い過ぎで、実行には影響しない。"
+      },
+      {
+       "criterion_id": "authoring.state-dependencies",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+       "location": ".claude/skills/skills-audit/SKILL.md:27",
+       "comment": "Python 3.8 以上・標準ライブラリだけ・無い時の動きは書いてある。外部 package は使わないので package の入れ方は要らない。Python 本体の入れ方は書いていないが、未達とはしない。"
+      },
+      {
+       "criterion_id": "skills.allowed-tools-is-preapproval",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+       "location": ".claude/skills/skills-audit/SKILL.md:5",
+       "comment": "足した事前承認は audit_records.py に限られ、手順（56・82 行）で使われる。80 行で使う Write は事前承認に無いので、設定によっては保存のたびに許可を求められる。事前承認は制限ではないので違反ではない。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S12, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/SKILL.md:1",
+       "comment": "適用外。対象は SKILL.md で、これらは repo・原則のカタログ・CLAUDE.md・rules・参照 md・commands・agents・settings・その他の種別に当てる検査。S01〜S11 が当たり、渡された機械検査の結果は FAIL 0・WARN 1（S06）。"
+      }
+     ],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/skills-audit/SKILL.md:2",
+       "reason": "name とディレクトリ名が skills-audit で一致する。この端末の home の skills と、同期された束の直下に、同じ名前のディレクトリは無かった。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/skills-audit/SKILL.md:33",
+       "reason": "skill_roster_check.py は実行する検査、scripts/tests/ は監査の手順で実行しない試験と書いてある。audit_records.py は 34 行と、56・82 行の命令から、実行する物と分かる。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/skills-audit/SKILL.md:82",
+       "reason": "対象を読むだけの監査で、多くの物をまとめて変える手順が無いので、計画と検証の形には当たらない。記録の保存は、対象と基準の hash を script が照合してから行う。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "PASS",
+       "location": ".claude/skills/skills-audit/SKILL.md:27",
+       "reason": "Python 3.8 以上・標準ライブラリだけで、無い時は監査を始めず報告して終えると書いてある。外部 package は無い。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/skills-audit/SKILL.md:75",
+       "reason": "助言の観点。監査役の書き込みは、書き込み系のツールを持たない readonly-reviewer で制限している。このセッション自身は一時 file の保存に Write、記録を読むのに Read が要るので、disallowed-tools で外すと手順が動かない。"
+      }
+     ]
+    },
+    {
+     "target": ".claude/skills/skills-audit/references/criteria.md",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "authoring.consistent-terminology",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+       "location": ".claude/skills/skills-audit/references/criteria.md:62",
+       "comment": "変更は見出しのステップの番号だけで、SKILL.md:58 の「ステップ2: 一覧全体の検査」と一致する。問題なし。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S11, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/references/criteria.md:1",
+       "comment": "適用外。対象は skill の参照 md で、当たる検査は S12（100 行を超える参照の目次）だけ。81 行なので目次は要らない。SKILL.md の検査（S01〜S11）は SKILL.md の判定で受け持つ。"
+      }
+     ],
+     "audit_checks": []
+    },
+    {
+     "target": ".claude/skills/skills-audit/references/audit-prompt.md",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "authoring.degrees-of-freedom",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#set-appropriate-degrees-of-freedom",
+       "location": ".claude/skills/skills-audit/references/audit-prompt.md:31",
+       "comment": "name と format を渡した値のまま返させる固定の形で、audit_records.py:136 の形の検査と 149 行の対象の特定に合う。壊れやすい受け渡しを固定しており、原則に沿う。問題なし。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S11, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/references/audit-prompt.md:1",
+       "comment": "適用外。対象は skill の参照 md で、当たる検査は S12 だけ。64 行なので目次は要らない。SKILL.md の検査は SKILL.md の判定で受け持つ。"
+      }
+     ],
+     "audit_checks": []
+    },
+    {
+     "target": ".claude/skills/skills-audit/references/evaluation-scenarios.md",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "authoring.evaluations-first",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first",
+       "location": ".claude/skills/skills-audit/references/evaluation-scenarios.md:7",
+       "comment": "シナリオは 4 件（7〜10 行）で、最低 3 件の推奨を満たし、skill が無い時との比較も案内している（3 行）。渡された対の評価で動かしたのはシナリオ 2（と 1 の根拠・採点の条件）だけで、有り・無しを 1 回ずつ。シナリオ 3（直した後の前回の列）と 4（対象 0 件）の行動評価の材料は渡されていない。"
+      },
+      {
+       "criterion_id": "authoring.evaluations-first",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first",
+       "location": ".claude/skills/skills-audit/references/evaluation-scenarios.md:8",
+       "comment": "比較の読み方の限界。A/pair/judge.json:48 のとおり、手順書なしの側は記録の置き場を見ておらず、知らされていなかった可能性がある。そのため e2・e3 の FAIL は、手順書の効き目だけの差とは言えない。差がはっきり出たのは e4（別エージェントによる判定）である。また response-A.txt:62 のとおり、記録の根拠のパスは別の場所（walk/target）を指しており、この対象で途中まで監査して止めた記録ではない可能性がある。"
+      },
+      {
+       "criterion_id": "authoring.test-with-all-target-models",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#test-with-all-models-you-plan-to-use",
+       "location": ".claude/skills/skills-audit/references/evaluation-scenarios.md:3",
+       "comment": "試すモデルの指定が無く、渡された評価の記録にもモデルの名前が無い。助言: 動かす予定のモデルを記録に書く。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S11, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/references/evaluation-scenarios.md:1",
+       "comment": "適用外。対象は skill の参照 md で、当たる検査は S12 だけ。10 行なので目次は要らない。SKILL.md の検査は SKILL.md の判定で受け持つ。"
+      }
+     ],
+     "audit_checks": [
+      {
+       "id": "paired-evaluation",
+       "verdict": "PASS",
+       "location": ".claude/skills/skills-audit/references/evaluation-scenarios.md:8",
+       "reason": "同じ依頼（A/pair/prompt-judge.txt:2）を、手順書ありとなしの新しいエージェントで 1 回ずつ動かし、起動の記録（response-A.txt:1-4、response-B.txt:1-3）と、応答ごとの e1〜e5 の個別の判定（judge.json:2-47。A は全て PASS、B は e2・e3・e4 が FAIL）が残っている。手動専用の skill なので、自動で呼び出されるかは評価の対象にならない。留保: 依頼が同じであることは prompt-judge.txt の記載により、手順書なしの側の依頼文の実物は確かめていない。"
+      }
+     ]
+    },
+    {
+     "target": ".claude/skills/skills-audit/scripts/audit_records.py",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/skills-audit/scripts/audit_records.py:200",
+       "comment": "失敗は理由 1 行と終了コード 1 にまとめ、壊れた記録・読めない対象・hash の不一致は未実施の側に倒している（78〜85・150〜152 行）。呼ぶ側の続け方も SKILL.md:56 と :86 にある。原則に沿う。"
+      },
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/skills-audit/scripts/audit_records.py:74",
+       "comment": "ルートの hash を先頭 12 桁に切る理由が書かれていない。置き場の名前を短くするだけの値で、実害は見当たらない。助言: 1 語の注記で足りる。"
+      },
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/skills-audit/scripts/audit_records.py:37",
+       "comment": "SKILL.md:24・75 は readonly-reviewer.md が無くても代わりの agent で動くとするが、その環境では基準の hash を作れず、status と save が必ず失敗する。SKILL.md:56・86 により監査は全件未実施として続くので誤判定にはならないが、再開と前回との比較は使えない。助言: SKILL.md:24 に、その時は再開できないと 1 文足す。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/scripts/audit_records.py:1",
+       "comment": "適用外。対象は skill 同梱の Python script で、機械検査では X00（独立レビュアーの判定だけ）に当たる。SKILL.md の検査は SKILL.md の判定で受け持つ。"
+      }
+     ],
+     "audit_checks": []
+    },
+    {
+     "target": ".claude/skills/skills-audit/scripts/skill_roster_check.py",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/skills-audit/scripts/skill_roster_check.py:45",
+       "comment": "変更は定数への根拠の注記（45〜48 行）と、説明のステップの番号（2 行）だけ。4096 は 1536 の 2 倍（3072）を超えており、注記と値が合う。値と処理は変わらず、原則に沿う改善である。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/scripts/skill_roster_check.py:1",
+       "comment": "適用外。対象は skill 同梱の Python script で、機械検査では X00（独立レビュアーの判定だけ）に当たる。SKILL.md の検査は SKILL.md の判定で受け持つ。"
+      }
+     ],
+     "audit_checks": []
+    },
+    {
+     "target": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:3",
+       "comment": "実行の命令があり、成否を終了コードで読める。再開・対象の変更・基準の変更・壊れた記録・前回との比較・保存の拒否・失敗時の終了コードを確かめる試験がある。実行の結果は渡されておらず、指示により流していないので、通るかどうかはこの判定に含めない。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/skills-audit/scripts/tests/test_audit_records.py:1",
+       "comment": "適用外。対象は試験の Python script で、機械検査では X00（独立レビュアーの判定だけ）に当たる。監査の手順では実行しない物と SKILL.md:33 に書いてある。"
+      }
+     ],
+     "audit_checks": []
+    },
+    {
+     "target": ".claude/skills/_shared/scripts/run_checks.py",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/scripts/run_checks.py:77",
+       "comment": "種別の判定: skill でも設定でもなく、CI と手元で検査と試験をまとめて回す共用の script。当たるのは検証の原則だけで、skill の書き方の原則は対象外とした。変更は audit_records.py を回さない理由の 1 行で、合否の無い記録の道具という理由は実装（status と save だけ）と合う。その試験は 127 行の名前の規則に合い、git が追跡すれば登録なしで回る。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/scripts/run_checks.py:1",
+       "comment": "適用外。対象は共用の Python script で、機械検査では X00（独立レビュアーの判定だけ）に当たる。"
+      }
+     ],
+     "audit_checks": []
+    },
+    {
+     "target": ".claude/skills/_shared/tool-and-description-rules.json",
+     "score": 100,
+     "verdict": "PASS",
+     "findings": [
+      {
+       "criterion_id": "authoring.consistent-terminology",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:326",
+       "comment": "種別の判定: skills-audit などが読む規則のデータで、skill の本文ではない。当たるのは用語の一致の原則だけとした。変更は 326・402・465 行の文からステップの番号を外しただけで、「一覧全体の検査」「一覧全体のレビュー」は SKILL.md:58・67 の呼び方と一致する。番号の付け直しで古くなる参照が減る。規則・閾値・検査の重さは変わっていない。"
+      },
+      {
+       "criterion_id": "BP01, BP02, C01-C04, R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+       "comment": "適用外。対象は規則の JSON で、機械検査では X00（独立レビュアーの判定だけ）に当たる。H01〜H04 は settings の JSON だけに当てる検査。"
+      }
+     ],
+     "audit_checks": []
+    }
+   ]
+  },
+  {
+   "review": "この記録の確かめ",
+   "round": "1 回目",
+   "reviewer": "readonly-reviewer",
+   "verdict": "FAIL",
+   "findings": [
+    {
+     "severity": "high",
+     "location": "2026-12-27-cr231.json:389-394（review-oss-contribution）",
+     "comment": "候補ごとに別エージェントを起動し、結果を保存しない skill を「1 件ずつ回さない」として適用外にした。acceptance 4 を満たさない。直し方: 仕組みを当てるか、実物に合う当てない理由（例: 候補の件数の実績が少なく、やり直しの費用が小さい）に書き直す。後者なら、question の「両方に当たる物だけに、再開の仕組みを当てる」と食い違わないよう、件数などの線引きも書く。"
+    },
+    {
+     "severity": "medium",
+     "location": "2026-12-27-cr231.json:149-154（blind-eval-harness）",
+     "comment": "採点の結果は全 sample が終わるまで記録されないのに、理由が触れていない。実物に合わせて判断し直す。"
+    },
+    {
+     "severity": "medium",
+     "location": "2026-12-27-cr231.json:48-80（commands）",
+     "comment": "結果のパスが無い。acceptance 5 は「検証の命令とその結果のパス」を求める。各件に「<作業の置き場>/green-3.txt」などを書く。commit しない事は result_files_note のままでよい。"
+    },
+    {
+     "severity": "medium",
+     "location": "2026-12-27-cr231.json:731-1186、1233-1544（review-gate と harness-compliance-audit）",
+     "comment": "どの版の対象と基準で判定したかが無い。特に FAIL の回の指摘の行番号は、今の file の行と対応しない。回ごとに対象の hash（snap1〜3.sha、design-10.md・design-11.md など）と、使った criteria の file と hash を足す。"
+    },
+    {
+     "severity": "medium",
+     "location": "2026-12-27-cr231.json:70-72（変異）",
+     "comment": "「19 通り」を「17 通り（2 通りは版を変えて 2 回）」に直し、14 通りは直す前の版で流したと書く。または今の版で流し直す。"
+    },
+    {
+     "severity": "low",
+     "location": "2026-12-27-cr231.json:81-112（acceptance の text）",
+     "comment": "5 件とも原文でなく要約で、5 件目は落ちた項目が今回の不足と重なる。原文を写すか、要約だと明記する。"
+    },
+    {
+     "severity": "low",
+     "location": "2026-12-27-cr231.json:426-430、228-232、546-550",
+     "comment": "review-thumbnail・harness-compliance-audit・three-agent-tdd-workflow の理由の文を実物に合わせる。結論は変わらない。"
+    },
+    {
+     "severity": "low",
+     "location": "2026-12-27-cr231.json:576-730（walkthrough）",
+     "comment": "任意: 審査役の文の「K/out」「W/」や response-A.txt は、公開の記録だけを読む人には何を指すか分からない。略号の意味を 1 行足すとよい。"
+    },
+    {
+     "severity": "low",
+     "location": "2026-12-27-cr231.json の test 2 回目の指摘（test_audit_records.py:402）",
+     "comment": "「/u672a」を元の「\\u672a」に戻す。"
+    }
+   ],
+   "inventory_errors": [
+    {
+     "skill": "review-oss-contribution",
+     "severity": "high",
+     "error": "記録の理由は「多くの対象を 1 件ずつ回さない。やり直すのはその 1 つ分」。実物は SKILL.md:37 で候補ディレクトリの全 .md を集め、:55 で「候補ファイルごとに」別エージェントを起動する（:115・:123 も同じ）。結果は :92 で応答に表示するだけで、保存も再開の手順も無い（SKILL.md と references を「保存・途中・再開」で検索して 0 件）。問いの 2 つの両方に当たる。"
+    },
+    {
+     "skill": "blind-eval-harness",
+     "severity": "medium",
+     "error": "理由は実行担当の出力にしか成り立たない。Phase 4 は採点の結果を「全 sample の採点が終わってから」書くと決めているので、途中で止まると、済んだ採点は file に残らない。採点の分をどう判断したかを理由に書くか、適用を見直す必要がある。"
+    },
+    {
+     "skill": "review-thumbnail",
+     "severity": "low",
+     "error": "launches_agents は false で、検索の語の当たりも 0 件（正しい）。理由だけが、審査役を起動する skill 用の文になっている。"
+    },
+    {
+     "skill": "harness-compliance-audit",
+     "severity": "low",
+     "error": "「変更した file だけを」は不正確。SKILL.md:44 は、選んだ観点の target と、依頼で名指しされた file も対象にする。1 人に 1 回で渡すので、適用外の結論は変わらない。"
+    },
+    {
+     "skill": "three-agent-tdd-workflow",
+     "severity": "low",
+     "error": "検索の語の当たりは 0 件で、記録のとおり。ただし SKILL.md:13-23 は、人が開く 3 つの別の AI セッションに役を分ける手順なので、理由は「自分では起動せず、1 つの変更を進め、出力は .tmp/ の file に残る」の方が正確。"
+    }
+   ],
+   "number_errors": [
+    {
+     "severity": "medium",
+     "location": "conditions.commands[4]（変異 19 通り）",
+     "error": "mutations.txt の 14 と mutations-2.txt の 5 を足した数だが、2 組は同じ書き換えなので、異なるのは 17 通り。重なりは「打ち直しの引き継ぎを外す」（mutate.py と mutate2.py で同じ置き換え）と「save の照合を外す」（同じ if を False にする）。また、前の 14 通りは直す前の script（12-26 04:38 に実行。edit_impl2.py は 04:57）で流した物で、「format/name を見ない」が壊した行は今の script に無い。target_versions の版での結果とは読めない。"
+    },
+    {
+     "severity": "low",
+     "location": "conditions.commands[5]（status 76 件）",
+     "error": "status-real.json は 12-26 04:40 の出力で、今の audit_records.py より前の版の物。今の版で status を動かし直し（読み取りだけ）、76 件・済み 0・hash 無し 0 と確かめたので、数字は正しい。"
+    },
+    {
+     "severity": "low",
+     "location": "reviews の review-gate:test 2 回目、test_audit_records.py:402 の指摘",
+     "error": "元の test-gate-2.json の「\\u672a…」が「/u672a…」に変わっている。fill.py の clean() が \\ を全部 / に置き換えたため。"
+    }
+   ],
+   "fix": "棚卸しの理由 5 件（review-oss-contribution は、問いの両方に当たるが線引きで当てない、に直した）、結果の file 名、審査ごとの版の hash、変異の数、acceptance の原文、略号の説明を直した。指摘の行番号は、作り直す前の版の物"
+  },
+  {
+   "review": "この記録の確かめ",
+   "round": "2 回目",
+   "reviewer": "readonly-reviewer（1 回目と同じ）",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "severity": "low",
+     "location": "inventory の blind-eval-harness の reason",
+     "comment": "「盲検を崩さないための順」は、SKILL.md に書かれた理由ではなく、作成者の読み取り。:61 が書くのは、順と、置き場を allow-list に入れないことと、再実行を先に済ませることだけ。「と読み取った（根拠: SKILL.md:44・61）」とすれば、事実と判断が分かれる。結論は変わらない。"
+    },
+    {
+     "severity": "low",
+     "location": "inventory の review-oss-contribution の reason",
+     "comment": "「1 回に 5 件を超えて回すようになったら当てる」は、この記録にしか無いので、skill を使う人は気づけない。課題の note か held にも残すとよい。「実際に回した件数は 0」は、今の作業ツリーに候補の置き場が無いことまで確かめた。過去の履歴は確かめていない（notes を参照）。"
+    },
+    {
+     "severity": "low",
+     "location": "conditions.commands の 2 件目の result_path",
+     "comment": "impl-gate-3.json の notes だけを指すか、notes の該当の 1 行を reviews に写す。"
+    },
+    {
+     "severity": "low",
+     "location": "reviews の末尾（この記録の確かめ 1 回目）",
+     "comment": "任意: 確かめた記録の版の hash が無い。指摘の行番号は、作り直す前の版の物だと 1 語足すとよい。"
+    }
+   ]
+  }
+ ]
+}
