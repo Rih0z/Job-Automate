@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 LEGACY_FIELDS = (
     "id", "category", "source", "section", "statement", "quote",
-    "check", "verified", "used_by", "note",
+    "check", "verified", "used_by", "note", "threshold",
 )
 ID_PATTERN = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+")
 SOURCE_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
