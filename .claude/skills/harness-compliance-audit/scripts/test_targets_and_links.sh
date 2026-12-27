@@ -93,17 +93,17 @@ for f in $OTHERS; do
   OUT="$(bash "$SCRIPT" "$f" 2>&1)"; code=$?
   ok "T26 決まりでない $f をパスで渡すと、対象でないと断って 2" "終了コード $code、出力: $OUT" [ "$code $OUT" = "2 監査対象のリポジトリ相対パスまたは git ref を指定してください: $f" ]
 done
-RULES="REVIEW.md workflows/a/rules/b.md workflows/a/b/rules/規約.md"
-for f in $RULES; do
+RULES=(REVIEW.md workflows/a/rules/b.md workflows/a/b/rules/規約.md)
+for f in "${RULES[@]}"; do
   put "$f"; OUT="$(bash "$SCRIPT" 2>/dev/null)"; rm "$f"
   expect "T27 引数なしで、$f だけを変えた時に対象になる" "$OUT" X00 PASS "	$f	"
 done
 # 公式原則の集約 JSON があれば、固有の検査が無い決まりは 0 で終わる。BP02 の結果は日付で変わるので、行があることだけを見る
-for f in $RULES; do put "$f"; done
+for f in "${RULES[@]}"; do put "$f"; done
 mkdir -p .claude/skills/_shared && cp "$HERE/../../_shared/anthropic-best-practices.json" .claude/skills/_shared/
-OUT="$(bash "$SCRIPT" $RULES 2>/dev/null)"; code=$?
+OUT="$(bash "$SCRIPT" "${RULES[@]}" 2>/dev/null)"; code=$?
 ok "T28 決まりをパスで渡すと 0 で、BP02 の行が出る" "終了コード $code、出力: $OUT" [ "$code $(printf '%s\n' "$OUT" | grep -c '	BP02	')" = "0 1" ]
-for f in $RULES; do expect "T28 パスで渡した $f が対象になる" "$OUT" X00 PASS "	$f	"; done
+for f in "${RULES[@]}"; do expect "T28 パスで渡した $f が対象になる" "$OUT" X00 PASS "	$f	"; done
 cd "$TMP/repo" || exit 2
 
 # ---- C02 ----

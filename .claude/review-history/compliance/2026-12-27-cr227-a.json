@@ -2146,5 +2146,29 @@
    "inventory_errors": [],
    "number_errors": []
   }
- ]
+ ],
+ "after_publish": {
+  "published": "de0970e",
+  "ci": {
+   "run": "https://github.com/Rih0z/Job-Automate/actions/runs/52101689460",
+   "result": "8 組のうち 1 組が失敗。.claude/skills/_shared/scripts/lint_code.py が .claude/skills/harness-compliance-audit/scripts/test_targets_and_links.sh:104 の引用符の無い変数（SC2086）を指した。公開の前に、この検査を流していなかった"
+  },
+  "fix": "対象のパスの並びを配列に変えた。試験が見る事と件数は同じ（48 件 PASS）。lint_code.py は終了 0",
+  "version": {
+   ".claude/skills/harness-compliance-audit/scripts/test_targets_and_links.sh": "5bb00d0b86b0266e6a5550a37314025a819fd2ad5eb7e7ffd5bd69a11ab8cceb"
+  },
+  "reviews": [
+   {
+    "review": "/code-review medium",
+    "findings": 0
+   },
+   {
+    "review": "review-skill",
+    "score": 91,
+    "verdict": "PASS",
+    "record": ".claude/review-history/skill-review/harness-compliance-audit/20261227T114814Z-8d74f5b2.json"
+   }
+  ],
+  "note": "target_versions と、これより前の審査は、直す前の版の物"
+ }
 }
