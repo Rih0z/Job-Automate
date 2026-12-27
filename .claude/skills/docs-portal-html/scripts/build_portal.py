@@ -33,9 +33,9 @@ MAX_INLINE_DEPTH = 100
 MAX_DOC_RULE_ITEMS, MAX_CONTEXT_TERM = 20, 50  # md_link_allow・context_terms の件数と語の長さの上限（DP-37・DP-38）
 NUMBER_SUFFIX = r"[ ]?(?:[0-9]+|[A-Z][0-9a-z]*)(?:[.\-][0-9A-Za-z]+)*(?![0-9A-Za-z])"
 INFO_NO_TERMS = "INFO DP-38 context_terms が無いので、他の資料で意味が決まる語は見ていない"
-ID_RE = re.compile(r"^[a-z0-9-]+$")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-SHA1_RE = re.compile(r"^[0-9a-f]{40}$")
+ID_RE = re.compile(r"^[a-z0-9-]+\Z")
+DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+SHA1_RE = re.compile(r"^[0-9a-f]{40}\Z")
 ACRONYM_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]{1,}(?![A-Za-z0-9])")
 ACRONYM_TERM_RE = re.compile(r"^[A-Z][A-Z0-9]{1,}$")
 RESERVED_PREFIX = ("g-", "tab-", "sec-")
@@ -1301,6 +1301,8 @@ class _Scan(HTMLParser):
         self.has_heading = {}
         self.script = []
         self._in_script = False
+        self.css = []  # style 要素の中身と、CSS の値が入りうる属性の値
+        self._in_style = False
         self.table_cols = None
         self._in_list_table = False
         self.image_refs = []
@@ -1331,6 +1333,9 @@ class _Scan(HTMLParser):
                 self.has_heading[s] = True
         if tag == "script":
             self._in_script = True
+        if tag == "style":
+            self._in_style = True
+        self.css += [v for k, v in attrs if v and k not in ("alt", "title", "aria-label")]  # 文を書く属性のほかは、CSS の値が入りうる（style・SVG の fill など）
         if tag == "table" and a.get("data-portal") == "page-list" and self.table_cols is None:
             self.table_cols, self._in_list_table = [], True
         if tag == "th" and self._in_list_table:
@@ -1354,12 +1359,16 @@ class _Scan(HTMLParser):
             self.sec_stack.pop()
         if tag == "script":
             self._in_script = False
+        if tag == "style":
+            self._in_style = False
         if tag == "table":
             self._in_list_table = False
 
     def handle_data(self, data):
         if self._in_script:
             self.script.append(data)
+        if self._in_style:
+            self.css.append(data)
 
 
 def _subseq(want, have):
@@ -1394,13 +1403,13 @@ def conform_html(text, kind, require_toc=False):
             break
     if kind == "index" and not (s.table_cols is not None and _subseq(["page", "summary", "status"], s.table_cols)):
         out.append(("DP-01", '一覧の表（data-portal="page-list"）に data-col の page・summary・status がこの順で無い'))
-    for pat, what in ((r"@import", "@import"),):
-        if re.search(pat, text, re.I):
-            out.append(("DP-30", f"{what} を読んでいる"))
+    css = "\n".join(s.css)  # 本文やコードに書いた CSS の例は見ない
+    if re.search(r"@import", css, re.I):
+        out.append(("DP-30", "@import を読んでいる"))
     for what, ref in s.res_refs:  # 生成物は script と stylesheet を埋め込み、外から読まない
         out.append(("DP-30", f"{what} を持つ（埋め込む）: {ref}"))
         break
-    css_refs = [canon_ref(m.group(1)) for m in re.finditer(r"url\(\s*[\"']?([^\"')]*)", text, re.I)]
+    css_refs = [canon_ref(m.group(1)) for m in re.finditer(r"url\(\s*[\"']?([^\"')]*)", css, re.I)]
     for ref in s.image_refs + css_refs:
         if re.match(r"^(https?:|//)", ref, re.I):
             out.append(("DP-30", f"外部の画像を読んでいる: {ref}"))

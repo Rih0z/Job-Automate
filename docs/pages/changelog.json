@@ -42,6 +42,7 @@
         {
           "type": "ul",
           "items": [
+            "<strong>12-28</strong>: 文書のページを作る道具（<code>docs-portal-html</code> 1.8.4）で、設計の時に持ち越した 10 項目を実物と照らし、足りない試験を足した（<code>CR-79</code>（文書の見せ方の型））。その中で、<code>id</code>・日付・記録の番号の末尾に改行が付いていても検査を通る誤りと、本文に書いた <code>CSS</code> の例を外の読み込みと数えて不合格にする誤りを直した。型の検査が見ない <code>CSS</code> の書き方と、Python の下限の理由も手順書に書いた。",
             "<strong>12-28</strong>: 並行する session の <code>push</code> を 1 本ずつ送る <code>parallel-push-queue</code> 1.2.0 で、送る直前の <code>commit</code> の作者と <code>committer</code> が会社のメールアドレスなら送らない設定を足した（<code>CR-173</code>（並行する <code>push</code> を 1 本の経路にまとめる））。この道具は中で <code>commit</code> を作り直すことがあり、<code>commit</code> を打つ時の検査だけでは見つけられなかった。会社のドメインは端末だけの <code>file</code> に書く。設定を書いていない repo の動きは変わらない。",
             "<strong>12-28</strong>: 会話を終える時の検査（<code>agent-harness-bootstrap</code> 1.8.55）が、別の会話が受け取った引継ぎ資料では止めないようにした（<code>CR-234</code>（会話を終える時の検査が、別の会話の引継ぎ資料でも止める所を直す））。前は、受け取った時刻だけで選んでいたので、同時に開いた別の会話の資料でも止まった。今は、受け取った会話の <code>ID</code> を台帳に残して見分ける。誰が受け取ったか分からない資料では、今までどおり止める。2 つの会話が同時に受け取っても記録が消えないようにし、検査が動かなかった時は、黙って通さずに知らせる。",
             "<strong>12-27</strong>: 決まりの文と設定を監査した時に、合格した中身の番号を <code>.claude/review-history/compliance/</code> の記録に残し、記録の無い変更を命令 1 つで並べられるようにした（<code>CR-227</code>（決まりの変更も記録つきで審査する））。これまでは、監査したのか忘れたのかが後から分からなかった。課題を任されたエージェントが <code>commit</code> の前に、起点が週 1 回動かす。新しい <code>script</code> と <code>hook</code> は足していない。",

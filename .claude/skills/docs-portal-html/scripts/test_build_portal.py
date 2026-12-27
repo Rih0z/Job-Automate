@@ -130,6 +130,19 @@ def site_doc():
 
 
 class Base(unittest.TestCase):
+    def _make_dir_link(self, target, link):
+        try:
+            os.symlink(str(target), str(link), target_is_directory=True)
+            return True
+        except (OSError, NotImplementedError):
+            pass
+        try:
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+            return True
+        except (ImportError, OSError, AttributeError):
+            return False
+
     def setUp(self):
         self.outer = Path(tempfile.mkdtemp(prefix="dp-test-"))
         self.addCleanup(shutil.rmtree, self.outer, ignore_errors=True)
@@ -284,6 +297,42 @@ class CheckTests(Base):
         pg2["id"] = "backup"
         rc, _, _ = self.run_cli("check", self.make(pages=[page_backup(), pg2]))
         self.assertExit(rc, 1)
+
+    def test_check_id_form(self):  # CR-79: id は小文字・数字・ハイフンだけ。末尾の改行も通さない
+        def tab(v):
+            return [{"id": v, "label": "質問", "sections": [{"id": "q", "heading": "h", "blocks": [{"type": "p", "html": "a。"}]}]}]
+        fields = {"page の id": lambda pg, v: pg.update(id=v),
+                  "節の id": lambda pg, v: pg["sections"][0].update(id=v),
+                  "extra_tabs の id": lambda pg, v: pg.update(extra_tabs=tab(v))}
+        for name, put in fields.items():
+            for v, want in (("prep-2", 0), ("Prep", 1), ("prep\n", 1)):
+                with self.subTest(field=name, value=v):
+                    pg = page_backup()
+                    put(pg, v)
+                    rc, out, _ = self.run_cli("check", self.make(pages=[pg, page_wiki()]))
+                    self.assertExit(rc, want, out)
+                    if want:
+                        self.assertTrue(any(l.startswith("ERROR ") and " 形 " in l and "id は [a-z0-9-]+" in l for l in out.splitlines()), out)
+
+    def test_check_date_and_sha1_form(self):  # CR-79: 末尾の改行と全角の数字を通さない
+        for bad in ("2026-11-28\n", "２０２６-11-28"):
+            with self.subTest(date=bad):
+                site = site_doc()
+                site["date"] = bad
+                rc, out, _ = self.run_cli("check", self.make(site=site))
+                self.assertExit(rc, 1, out)
+                rc, _, err = self.run_cli("stamp", self.make(), "--page", "backup", "--term", "NAS", "--by", "確認者 A", "--at", bad, "--evidence", "w.md")
+                self.assertExit(rc, 2, err)
+        pg = page_backup()
+        good = {"checked_by": "確認者 A", "at": "2026-11-28", "sha1": sha1_of(pg["glossary"][0]), "evidence": "w.md"}
+        for k, want in ((None, 0), ("at", 1), ("sha1", 1)):
+            with self.subTest(field=k):
+                rec = dict(good)
+                if k:
+                    rec[k] += "\n"
+                pg["glossary_checks"] = {"NAS": rec}
+                rc, out, _ = self.run_cli("check", self.make(pages=[pg, page_wiki()]))
+                self.assertExit(rc, want, out)
 
     def test_check_inline_tags(self):  # T09
         for html, want in (("<script>x</script>", 1), ('<a href="https://example.com">x</a>', 0)):
@@ -463,6 +512,18 @@ class CheckTests(Base):
         self.assertExit(rc, 2)
         self.assertIn("INPUT ERROR path", err)
 
+    def test_check_linked_dir_outside_rejected(self):  # CR-79: symlink を作れない端末では、ジャンクションで確かめる
+        self.outside_file("p.json")
+        site = site_doc()
+        self.make(site=site)
+        if not self._make_dir_link(self.outer, self.tmp / "linked"):
+            self.skipTest("ディレクトリのリンクを作れない環境")
+        site["pages"] = ["pages/backup.json", "linked/p.json"]
+        wtext(self.tmp / "site.json", json.dumps(site))
+        rc, _, err = self.run_cli("check", self.tmp / "site.json")
+        self.assertExit(rc, 2)
+        self.assertIn("INPUT ERROR path", err)
+
     def test_cli_usage_errors(self):  # T19f
         rc, _, err = self.run_cli("nosuch")
         self.assertExit(rc, 2)
@@ -534,6 +595,21 @@ class RenderTests(Base):
         self.assertNotIn("事実確認 未了", nas)
         bk = gl.split(f'id="{anchor("バックアップ")}"', 1)[1].split('id="g-', 1)[0].split("</section>", 1)[0]
         self.assertIn("事実確認 未了", bk)
+
+    def test_render_stale_record_shows_unchecked(self):  # CR-79: 確かめた後に説明を直した語は、画面でも未了に戻る
+        sp = self.make()
+        self.run_cli("stamp", sp, "--page", "backup", "--all-terms", "--by", "確認者 A", "--at", "2026-11-28", "--evidence", "w.md")
+        self.assertNotIn("事実確認 未了", self.read(self.render(sp) / "backup.html").split('id="tab-glossary"', 1)[1])
+        p = self.tmp / "pages" / "backup.json"
+        pg = json.loads(self.read(p))
+        pg["glossary"][0]["explanation"] = "説明を直した。"
+        wtext(p, json.dumps(pg, ensure_ascii=False))
+        gl = self.read(self.render(sp) / "backup.html").split('id="tab-glossary"', 1)[1]
+        parts = {t: gl.split(f'id="{anchor(t)}"', 1)[1].split('class="gl-item"', 1)[0].split("</section>", 1)[0] for t in ("NAS", "バックアップ")}
+        self.assertIn("事実確認 未了", parts["NAS"])
+        self.assertNotIn("事実確認 済", parts["NAS"])
+        self.assertIn("事実確認 済", parts["バックアップ"])
+        self.assertNotIn("事実確認 未了", parts["バックアップ"])
 
     def test_render_info_tab_fields(self):  # T26
         sp = self.make()
@@ -825,6 +901,41 @@ class VerifyStampConformTests(Base):
         rc, so, _ = self._mutate("backup.html", lambda h: h.replace("</head>", '<link rel="stylesheet" href="https://example.com/a.css"></head>'), "page")
         self.assertExit(rc, 1)
         self.assertIn("DP-30", so)
+
+    def test_conform_dark_and_print_css_required(self):  # CR-79
+        for css in ("prefers-color-scheme: dark", "@media print"):
+            with self.subTest(css=css):
+                rc, so, _ = self._mutate("backup.html", lambda h: h.replace(css, "x"), "page")
+                self.assertExit(rc, 1, so)
+                self.assertTrue(any(" DP-30 " in l and "暗色" in l for l in so.splitlines()), so)
+
+    def test_conform_panel_heading_required(self):  # CR-79
+        def drop(h):
+            head, rest = h.split('id="tab-summary"', 1)
+            panel, tail = rest.split("</section>", 1)
+            cut = re.sub(r"<(/?)h[234]\b", r"<\1p", panel)
+            self.assertNotEqual(cut, panel)
+            return head + 'id="tab-summary"' + cut + "</section>" + tail
+        rc, so, _ = self._mutate("backup.html", drop, "page")
+        self.assertExit(rc, 1, so)
+        self.assertTrue(any(" DP-14 " in l and "パネル #tab-summary に見出しが無い" in l for l in so.splitlines()), so)
+
+    def test_conform_accepts_bom(self):  # CR-79
+        p = self.render(self.make()) / "backup.html"
+        p.write_bytes(b"\xef\xbb\xbf" + p.read_bytes())
+        with mock.patch.object(B, "conform_html", wraps=B.conform_html) as seen:
+            rc, so, _ = self.run_cli("conform", p, "--kind", "page")
+        self.assertExit(rc, 0, so)
+        self.assertFalse(seen.call_args[0][0].startswith("\ufeff"))
+
+    def test_conform_ignores_css_shown_as_text(self):  # CR-79: 本文やコードに書いた CSS の例は、読み込みに数えない
+        pg = page_backup()
+        pg["sections"][0]["blocks"].append({"type": "code", "lang": "css", "text": "@import 'a.css'; b{background:url(https://example.com/a.png)}"})
+        rc, so, _ = self.run_cli("conform", self.render(self.make(pages=[pg, page_wiki()])) / "backup.html", "--kind", "page")
+        self.assertExit(rc, 0, so)
+        rc, so, _ = self._mutate("backup.html", lambda h: h.replace("</head>", "<style>@import 'a.css';</style></head>"), "page")
+        self.assertExit(rc, 1, so)
+        self.assertIn("@import を読んでいる", so)
 
     def test_conform_tab_target_missing_fails(self):  # T48
         rc, so, _ = self._mutate("backup.html", lambda h: h.replace('id="tab-info"', 'id="tab-gone"'), "page")
@@ -1166,7 +1277,7 @@ class MoreTests(Base):
                 for k in ("url", "retrieved", "quote"):
                     self.assertTrue(s.get(k), (r["id"], k))
 
-    def test_misc_contracts(self):  # T74
+    def test_lead_and_source_refs(self):  # T74（T74 は確かめる物ごとに 6 つに分けた）
         site = site_doc()
         site["lead"] = {"text": "案内。", "href": "docs/a.html#sec"}
         pg = page_backup()
@@ -1181,7 +1292,8 @@ class MoreTests(Base):
         pg["sources"] = [{"label": "s", "url": "docs/a.html"}]
         rc, _, _ = self.run_cli("check", self.make(pages=[pg, page_wiki()]))
         self.assertExit(rc, 1)
-        # conform: 必須タブの順序・script の欠け・内側のタブ
+
+    def test_conform_tab_order_script_and_subtabs(self):  # T74
         sp = self.make()
         out = self.render(sp)
         html = self.read(out / "backup.html")
@@ -1197,7 +1309,8 @@ class MoreTests(Base):
         out4 = self.render(self.make(pages=[pg, page_wiki()]))
         rc, so, _ = self.run_cli("conform", out4 / "backup.html", "--kind", "page")
         self.assertExit(rc, 0, so)  # 内側のタブ（data-portal-subtab）は最上位の並びに数えない
-        # stamp --site --all-terms
+
+    def test_stamp_site_all_terms_and_index_order(self):  # T74
         site = site_doc()
         site["glossary"] = [{"term": "VPN", "full_name": "Virtual Private Network", "explanation": "つなぐ仕組み。", "level": "basic"},
                             {"term": "LAN", "full_name": "Local Area Network", "explanation": "建物の中の網。", "level": "basic"}]
@@ -1209,15 +1322,18 @@ class MoreTests(Base):
         gl = self.read(self.render(sp) / "index.html").split('id="tab-glossary"', 1)[1]
         order = [gl.index(f'id="{anchor(t)}"') for t in sorted(["VPN", "LAN", "NAS", "バックアップ"], key=key_of)]
         self.assertEqual(order, sorted(order))
-        # full_name の無い語の sha1
+
+    def test_term_sha1_without_full_name(self):  # T74
         item = page_backup()["glossary"][1]
         self.assertEqual(B.term_sha1(item), sha1_of(item))
-        # extra_tabs のパネルの id
+
+    def test_extra_tab_panel_id(self):  # T74
         pg = page_backup()
         pg["extra_tabs"] = [{"id": "faq", "label": "質問", "sections": [{"id": "q", "heading": "h", "blocks": [{"type": "p", "html": "a。"}]}]}]
         html = self.read(self.render(self.make(pages=[pg, page_wiki()])) / "backup.html")
         self.assertIn('id="tab-x-faq"', html)
-        # stdout が reconfigure を持たなくても落ちない（run_cli は StringIO で呼んでいる）
+
+    def test_stdout_without_reconfigure(self):  # T74（run_cli は reconfigure の無い StringIO で呼ぶ）
         rc, out, _ = self.run_cli("check", self.make())
         self.assertExit(rc, 0, out)
 
@@ -1368,16 +1484,40 @@ class MoreTests(Base):
         self.assertExit(rc, 2)
         self.assertIn("INPUT ERROR json", err)
 
-    def test_misc_input_guards(self):  # T86（sources[].path の URL、宣言・CDATA、output_dir がファイル）
+    def test_source_path_rejects_url(self):  # T86（T86 は確かめる物ごとに 3 つに分けた）
         pg = page_backup()
         pg["sources"] = [{"label": "s", "path": "https://example.com/"}]
         rc, _, _ = self.run_cli("check", self.make(pages=[pg, page_wiki()]))
         self.assertExit(rc, 1)
+
+    def test_inline_declarations_rejected(self):  # T86
         for html_s in ("a<!DOCTYPE x>b", "a<?pi x?>b", "a<![CDATA[y]]>b"):
             pg = page_backup()
             pg["sections"][0]["blocks"].append({"type": "p", "html": html_s})
             rc, _, _ = self.run_cli("check", self.make(pages=[pg, page_wiki()]))
             self.assertExit(rc, 1, html_s)
+
+    def test_inline_comments(self):  # CR-79: コメントは ERROR。閉じていない物は、黙って消さない
+        for html_s in ("a<!-- x -->b", "<code><!-- x --></code>"):
+            with self.subTest(html=html_s):
+                pg = page_backup()
+                pg["sections"][0]["blocks"].append({"type": "p", "html": html_s})
+                rc, out, _ = self.run_cli("check", self.make(pages=[pg, page_wiki()]))
+                self.assertExit(rc, 1, out)
+                self.assertTrue(any(l.startswith("ERROR ") and " DP-33 " in l and "コメント" in l for l in out.splitlines()), out)
+        for html_s in ("a<!--b", "a<!-->b"):  # Python の版で、コメント（ERROR）とも文字とも読まれる
+            with self.subTest(html=html_s):
+                pg = page_backup()
+                pg["sections"][0]["blocks"].append({"type": "p", "html": html_s})
+                sp = self.make(pages=[pg, page_wiki()])
+                rc, out, _ = self.run_cli("check", sp)
+                self.assertIn(rc, (0, 1), out)
+                if rc == 0:
+                    self.assertIn(html_s.replace("<", "&lt;").replace(">", "&gt;"), self.read(self.render(sp) / "backup.html"))
+                else:
+                    self.assertIn("コメント", out)
+
+    def test_output_dir_is_a_file(self):  # T86
         sp = self.make()
         wtext(self.tmp / "out", "a file")
         rc, _, err = self.run_cli("render", sp)
@@ -1639,6 +1779,7 @@ class MoreTests(Base):
                '<style>@font-face{src:url(//e/f.woff2)}</style>', '<style>.x{background:url(' + bs + '/e/f.png)}</style>',
                '<style>.y{background:url("//e/f.png")}</style>', '<p style="background:url(https://e/x.png)">x</p>',
                '<style>.z{background:url(HTTPS://e/x.png)}</style>',
+               '<svg><rect fill="url(https://e/x.svg#a)"/></svg>',
                '<img srcset="a.png 1x, https://e/x.png 2x" alt="x">', '<script src="app.js"></script>',
                '<img src="/&#9;/e/x.png" alt="x">']
         for extra in bad:
@@ -1774,12 +1915,12 @@ class GroupsTests(GroupedBase):
     def test_groups_shape_errors(self):  # T125
         sp = self.g()
         site = self.gsite()
-        site["groups"] += [{"id": "start", "title": "重複"}, {"id": "Bad", "title": "形の誤り"}, {"id": "t3", "title": ""}]
+        site["groups"] += [{"id": "start", "title": "重複"}, {"id": "Bad", "title": "形の誤り"}, {"id": "rules\n", "title": "改行つき"}, {"id": "t3", "title": ""}]
         site["links"] += [self.link("b", "docs/policy.md#b", "Bad"), self.link("t", "docs/policy.md#t", "t3")]
         self.gsave(site)
         rc, out, _ = self.run_cli("check", sp)
         self.assertExit(rc, 1, out)
-        self.assertEqual(dp_count(out, "DP-34"), 3, out)
+        self.assertEqual(dp_count(out, "DP-34"), 4, out)
 
     def test_empty_group_warns_and_strict_errors(self):  # T126
         sp = self.g()
@@ -1934,19 +2075,6 @@ class InventoryTests(GroupedBase):
         self.assertExit(rc, 1, out)  # 走査と判定が実際に走ったことを確かめる
         self.assertEqual(out.strip().splitlines()[-1], "CANDIDATE 4")
         self.assertEqual(snap(), before)
-
-    def _make_dir_link(self, target, link):
-        try:
-            os.symlink(str(target), str(link), target_is_directory=True)
-            return True
-        except (OSError, NotImplementedError):
-            pass
-        try:
-            import _winapi
-            _winapi.CreateJunction(str(target), str(link))
-            return True
-        except (ImportError, OSError, AttributeError):
-            return False
 
     def test_inventory_skips_fixed_dirs_and_links(self):  # T140
         sp = self.g()

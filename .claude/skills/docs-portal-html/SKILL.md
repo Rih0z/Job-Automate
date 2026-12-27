@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python -X utf8 -B .claude/skills/d
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.8.3"
+  version: "1.8.4"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -16,7 +16,7 @@ metadata:
 
 ## 前提
 
-- Python 3.8 以上（標準ライブラリだけ）。コマンドの書き方（以下 `P` と略す）: `python -X utf8 -B {この skill のディレクトリ}/scripts/build_portal.py`。repo のルートから `.claude/skills/docs-portal-html/scripts/…` の形で打つ時だけ、事前の許可が効く（ほかの置き場の時と、`git show` や file を消すコマンドは、毎回の許可で行う）
+- Python 3.8 以上（標準ライブラリだけ）。下限が 3.8 なのは、試験が 3.8 で入った `shutil.copytree` の `dirs_exist_ok` を使うため。動かして確かめた版は 3.11 で、3.8 は構文だけを確かめた。コマンドの書き方（以下 `P` と略す）: `python -X utf8 -B {この skill のディレクトリ}/scripts/build_portal.py`。repo のルートから `.claude/skills/docs-portal-html/scripts/…` の形で打つ時だけ、事前の許可が効く（ほかの置き場の時と、`git show` や file を消すコマンドは、毎回の許可で行う）
 - subagent を起動できない環境では、手順 A-5 の別エージェントによる事実確認を未完了として課題の「次の一手」に残し、起動できる環境の session が行う。済むまで `stamp` で記録せず、確定しない。
 - 置き場: site.json の隣に page.json を置き（例 `pages/*.json`）、`output_dir`（site.json の下）に `index.html` と `{page id}.html` が平らに出る。site.json に書く相対 path は全て site.json のディレクトリが基準で、生成時に output_dir からの相対に書き換わる。例外として `toc.source` と `subsites` の要素は、site.json の外（`..` を含む `/` 区切りの相対 path）の `.json` を指せる。ただし site.json と同じ git の repo（`.git` がある所）の中に限り、`.git` が見つからない・repo の外・絶対 path・network-path・scheme 付き・`\`・`?`・`#` を含む値は INPUT ERROR path。
 - 生成物を git で管理する時は、output_dir に `*.html text eol=lf` の `.gitattributes` を置く（Windows の改行の変換で verify が全部不一致になるのを防ぐ。script は repo の設定を変えない）。
@@ -72,7 +72,7 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 ### D. 別の生成器を持つ repo の docs を型に合わせる
 
-生成器を持つ repo では、その repo の生成器を直し、出力に `P conform {index.html} --kind index`・`P conform {page.html} --kind page` を当てて 0 にする。conform は日本語のラベルでなく、固定の id と data 属性で判定する（タブ `a[data-portal-tab]` の href が `#tab-summary`・`#tab-body`・`#tab-glossary`・`#tab-info`〈入口は `#tab-list`・`#tab-glossary`〉の順、パネルは見出しを持つ `section[data-portal-panel]`、静的な HTML に role を書かず script が付ける、入口の表は `table[data-portal="page-list"]` の `th[data-col]` が page・summary・status の順、暗色と印刷の CSS、外部の資源を読まない）。conform が見ないキーボードの決まり（DP-14・DP-30）は、ブラウザで確かめる。`--require-toc` を付けると、資料全体の目次（`nav[data-portal="doc-toc"]` が body の最初の要素で、summary 要素を持つ）も求める（DP-39）。
+生成器を持つ repo では、その repo の生成器を直し、出力に `P conform {index.html} --kind index`・`P conform {page.html} --kind page` を当てて 0 にする。conform は日本語のラベルでなく、固定の id と data 属性で判定する（タブ `a[data-portal-tab]` の href が `#tab-summary`・`#tab-body`・`#tab-glossary`・`#tab-info`〈入口は `#tab-list`・`#tab-glossary`〉の順、パネルは見出しを持つ `section[data-portal-panel]`、静的な HTML に role を書かず script が付ける、入口の表は `table[data-portal="page-list"]` の `th[data-col]` が page・summary・status の順、暗色と印刷の CSS、外部の資源を読まない）。conform が見ないキーボードの決まり（DP-14・DP-30）は、ブラウザで確かめる。CSS から外を読む書き方で見るのは `@import` と `url(…)` だけで、`image-set("…")`・`src("…")` のように url( を使わない書き方は見ない。HTML の要素で見るのは `script`・stylesheet の `link`・`img`・`source` だけで、`iframe`・`video`・`link rel="preload"`・SVG の `image` などは見ない。別の生成器の出力は、`image-set(`・`src(` と、これらの要素を grep して確かめる。`--require-toc` を付けると、資料全体の目次（`nav[data-portal="doc-toc"]` が body の最初の要素で、summary 要素を持つ）も求める（DP-39）。
 
 ## 制約
 
@@ -82,6 +82,8 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 - DP-38 の誤検出: 前の文で言い換えた番号、別の語の一部に当たる物（「電波 5」に「波」）、大文字で始まる英語の語（「Phase In」）、題名の前に空白を置いた「段 5 （…）」、そのページの中で定義した番号、生成器の固定の文。直し方は、題名を直後に添えるか用語解説に入れる。見逃し: 直後の括弧が題名でない場合（「段 5（済み）」も通る）。同じ文が複数の出力に描かれる時（ページの題名とまとめは入口にも出る）は出力ごとに 1 行。
 - 用語解説との一致は、NFKC と casefold の後に空白を除いて比べる。語の照合は大文字と小文字を区別しない。英字と日本語では同じ結果で、違いが出るのは ß のような一部の字だけ。
 - 横に送る枠（表・コード）は、はみ出している時だけ JS が Tab で入れるようにする（フォーカス中に収まった枠は、フォーカスが離れてから外す）。JS が動かない環境では、枠に Tab で入れるかはブラウザの既定しだい。
+- インラインの欄に HTML のコメント（`<!-- … -->`）は書けない（DP-33 の ERROR）。閉じていない `<!--` は、Python の版によって ERROR になるか、文字としてそのまま画面に出る。
+- `pages` などの path は、symlink とジャンクションを解いた先の場所で判定する。site.json の下に見えても、解いた先が外なら INPUT ERROR path（外を指せる `toc.source`・`subsites`・対応表の `source` は、それぞれの範囲で見る）。
 - OS が path として受け付けない値（Windows の `nul` など）は `INPUT ERROR path`（終了コード 2）で止まる。
 - 出力の行（ERROR・WARN・INPUT ERROR・stamp の「記録」）に入る値の改行・制御文字・行の区切り（U+2028 など）・見えない書式の文字は `\x0a`・`\x1b`・`\u2028` の形で出す（貼り付けた文などで偽の行や端末の制御が出ないように）。
 - `md_link_allow` の path は大文字と小文字を区別する。output_dir を入れ子にした site で、href と output_dir の綴りの大文字と小文字が違うと（`Docs/x.md` と `docs`）、Windows と POSIX で結果が割れうる。同じ綴りで書く。
