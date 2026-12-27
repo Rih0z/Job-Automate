@@ -3,7 +3,7 @@ name: parallel-push-queue
 description: "同じ repo で複数の session が commit している時に、名指しした自分の未 push commit だけを、作業ツリー・index・branch を触らずに origin の既定の branch へ送る。origin が先に進んでいれば最新の上に載せ直し、ぶつかる・他の担当の commit と重なる・レビューした中身と違う・機微情報の規則に当たる時は、送らずに理由と次の一手を出す。Use when 'push が拒否された', 'origin が先に進んで push できない', '自分の commit だけ push して', '他の session の commit を混ぜずに送って', or when a push is rejected as non-fast-forward in a shared repo. 使わない場面: pull request を作る、手元の branch を origin に揃える、merge・rebase をする、force push をする。"
 metadata:
   provenance: author-preference
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # parallel-push-queue — 並行する session の push を 1 本の経路で送る
@@ -55,6 +55,8 @@ metadata:
 | 送る物と手元の HEAD で skill の中身が違う | origin が進んだ時は作り直してレビューし直す。他の担当の commit が原因の時は一緒に名指しする（どちらかは道具が出す） |
 | `merge で止まった` | merge commit は送れない。出た `--sha` でふつうの commit だけを送る。merge の中で手で直した所があるか分からない時は人に聞く |
 | 機微情報の検査で止まった | 下の「機微情報の検査で止まった時」 |
+| 会社のアドレスの commit がある | 理由に出る `git var` の command で今の名義を見て、会社のアドレスなら直す。続きは理由に出た方を行う: 作り直しの手順が出たら、それで commit を作り直す。「打ち直す」と出たら、同じ command を打つ。通すための引数は無い。値を課題の票や commit の文に写さない |
+| 会社のドメインの file を読めない | 理由に出た path に、理由に出た形の file を置く（main の作業ツリー。git に無視させる）。書くドメインが分からなければ利用者に聞く |
 | 設定・規則の file・語の file の誤り | 理由に出た側（origin・作業ツリー・main の作業ツリー）の file を直す。origin の側の誤りは、直すまでこの道具では何も送れない。この時だけ、理由に出る手順で、直しの commit だけを通常の `git push` で送る |
 | git fetch が失敗した | 通信・認証を直して、同じ command を打つ |
 | git push が失敗した | git の hook・server の規則の拒否などの出力を読み、原因を直す。hook を飛ばさない。「届いたかを確かめられない」なら、通信が戻ってから同じ command を打つ（2 回は送られない） |
@@ -89,10 +91,13 @@ metadata:
 |---|---|
 | `same_content_paths` | `/` で終わる path の配列。その直下の、`SKILL.md` のある dir を触る commit は、送る中身が手元の HEAD と同じ時だけ送る（レビューした中身と違う物を出さないため） |
 | `sensitive_check` | 機微情報の検査。`patterns`（必須）は規則の file、`local_terms`（任意）は端末だけに置く語の file で、どちらも repo からの相対 path。無ければ検査を掛けず、`warnings` に出す |
+| `identity_check` | 作者と committer の確かめ。値は、会社のメールのドメインを書いた端末だけの file の、repo からの相対 path。送る直前の commit（載せ直した物を含む）の作者か committer が会社のアドレスなら送らない。無ければ確かめない（`warnings` にも出さない） |
 
 - `patterns` の file: `{"patterns": [{"id": "…", "regex": "…"}], "allow_regex": ["…"], "path_exclude_regex": ["…"]}`。`allow_regex` に合う当たりは数えない。`path_exclude_regex` に合う path の当たりは止めずに `warnings` に出す（語の当たり・file の名前の当たり・照合できない物は止める）。設定と同じ側（origin か作業ツリー）の版を読む。
 - `local_terms` の file: `{"terms": ["語", …]}`。大文字小文字を区別しない。規則に書くと語そのものが公開される顧客名などを置き、必ず git に無視させる。main の作業ツリーから読む。file が無ければ語の照合をせずに送り、`warnings` に出す（出たら、綴りの誤りか置き忘れかを確かめる）。
-- 見る物は、送る commit の足した行・足した file の名前・commit メッセージ。消した行と作者の名前・アドレスは見ない。
+- `identity_check` の file: `{"blocked_domains": ["example.com"]}`。そのドメインと、その下のドメイン（`x.example.com`）に当たる。main の作業ツリーから読み、必ず git に無視させる。file が無い・読めない・形が違う時は送らない（語の file と違い、無いと確かめが 1 つも残らないため）。commit を打つ時の hook が同じ形の file を読む repo では、その file を指す。
+- `push-queue.json` がまだ origin に入っていない間は、作り直しの作業ツリーにも同じ設定を置く（無いと検査が掛からない）。
+- 機微情報の検査が見る物は、送る commit の足した行・足した file の名前・commit メッセージ。消した行と作者の名前は見ない。作者と committer のアドレスは `identity_check` だけが見る。
 
 `push-queue.json` のほかのキー・形の違いは、綴りの誤りで検査が黙って外れないように、送らずに失敗にする。
 
@@ -108,8 +113,9 @@ metadata:
 - merge の中で手で直した所は見分けない。名指ししない merge があれば「重なりを見ていない」と出す。
 - 機微情報の検査が解いて照合する表記は 3 つだけ: そのままの綴り、JSON の escape（`\uXXXX` や `\n` など）、7 bit の文字コード（UTF-7 と HZ）。後の 2 つは、重なっていても 3 回まで解く。
 - 機微情報の検査が見つけられない物: base64・16 進・`%XX`・HTML の文字参照などのほかの符号化、4 重以上の入れ子、改行などで分けた語、全角と半角の違いを含む別の綴り。規則の `^`・`$` は file の行の始まりと終わりだけに当たり、JSON の文字列の中の `\n` で分かれる行には当たらない。
+- `identity_check` が見ない物: commit メッセージの中のアドレス（`Co-Authored-By:` など）、file に書いていないドメイン。
 - 並べるのは、同じ clone（作業ツリーを分けた物を含む）の中だけ。別の PC に先を越された時は、取り直してやり直す（既定 5 回）。
 - 送れたのに `failed` になることがある。push の応答が切れ、続く確かめ（fetch か手元の git）も失敗した時で、理由に「届いたかを確かめられない」と出る。通信が戻ってから同じ command を打ち直すと `nothing` になる（2 回は送られない）。
 - 道具の中の push は、コマンドの文字列だけを見る hook には見えない。`git push` を文字列で検査する hook のある repo では、この道具の名前も拾うように直してから使う。
 
-試験: `python '<この skill の絶対パス>/scripts/test_push_own_commits.py'`（どの dir からでも打てる。一時フォルダに bare の origin を作る。外との通信なし）。`Recovery` の試験は、この skill を置いた repo の `.claude/hooks/pre-git-*.sh` で案内の command が止まらないかを見るので、その hook の無い repo では落ちる。その時は `Recovery` のほかの class の名前を引数に並べて動かす。
+試験: `python '<この skill の絶対パス>/scripts/test_push_own_commits.py'`（どの dir からでも打てる。一時フォルダに bare の origin を作る。外との通信なし）。この skill を置いた repo の hook と合うかを見る試験は、その hook（`.claude/hooks/` の `pre-git-*.sh` か `commit_identity.py`）が 1 つも無い repo では飛ばす（skip と出る）。

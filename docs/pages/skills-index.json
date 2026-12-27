@@ -181,7 +181,7 @@
             ],
             [
               "<a href=\"../.claude/skills/parallel-push-queue/SKILL.md\"><code>parallel-push-queue</code></a>",
-              "複数の session が同じ repo で commit している時に、名指しした自分の未 push の commit だけを、作業ツリーと branch を触らずに origin の既定の branch へ送る。同じ clone の送信は 1 本ずつ並べ、先を越されたら最新の上に載せ直す。ぶつかる時・他の担当の commit と重なる時は、送らずに次の一手を出す。機微情報の検査はまだ持たない。"
+              "複数の session が同じ repo で commit している時に、名指しした自分の未 push の commit だけを、作業ツリーと branch を触らずに origin の既定の branch へ送る。同じ clone の送信は 1 本ずつ並べ、先を越されたら最新の上に載せ直す。ぶつかる時・他の担当の commit と重なる時は、送らずに次の一手を出す。秘密や顧客名などの文字列と、作者のメールアドレスの確かめは、設定に書いた repo だけで働く。"
             ],
             [
               "<a href=\"../.claude/skills/workflow-coverage-and-structure/SKILL.md\"><code>workflow-coverage-and-structure</code></a>",

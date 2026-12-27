@@ -36,6 +36,7 @@ LOCAL_SEC, NET_SEC, PUSH_SEC = 600, 600, 3600   # git 1 回を待つ上限（手
 ONE_TRY_SEC = PUSH_SEC + 3 * NET_SEC            # 1 回分の最悪
 LOCK_OFFSET = 1 << 30                           # lock する位置（中身を読み書きする所から離す）
 SCAN_SEC, SCAN_MB = 60, 50                     # 機微情報の照合の上限（時間・読む file の合計）
+DOMAIN_RE = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+", re.ASCII)
 NO_SENSITIVE = "機微情報の検査は掛けていない（設定に sensitive_check が無い）"
 REASON_MAX, OUTPUT_MAX, LIST_MAX = 2000, 1500, 50
 MORE = "（続きは標準エラー）"
@@ -258,11 +259,13 @@ def parse_config(raw: bytes, where: str) -> dict:
     what = "設定 %s（%s）" % (CONFIG, where)
     data = parse_object(raw, what)
     for key in data:
-        if key not in ("same_content_paths", "sensitive_check"):
+        if key not in ("same_content_paths", "sensitive_check", "identity_check"):
             raise Failed("%sに知らないキーがある: %s" % (what, key))
     paths = data.get("same_content_paths", [])
     if not isinstance(paths, list) or not all(isinstance(p, str) and p.endswith("/") and inside(p[:-1]) for p in paths):
         raise Failed("%sの same_content_paths は、/ で終わる repo からの相対 path の配列にする" % what)
+    if "identity_check" in data and not inside(data["identity_check"]):
+        raise Failed("%sの identity_check は、repo からの相対 path にする" % what)
     if "sensitive_check" in data:
         check = data["sensitive_check"]
         if not isinstance(check, dict):
@@ -303,6 +306,44 @@ def parse_terms(raw: bytes, path: str) -> list:
     if not isinstance(terms, list) or not all(isinstance(t, str) and t for t in terms):
         raise Failed('語の file %s は {"terms": ["語", ...]} の形にする（空の語は置けない）' % path)
     return terms
+
+
+# ---- 会社のドメインの file。読み方と当たりの決め方は、commit の前の hook（commit_identity.py）と同じにする（同じ file を読むため）
+def domains_error(path: str) -> Failed:
+    return Failed('会社のドメインの file %s（main の作業ツリー）を読めないので送らない。{"blocked_domains": ["example.com"]} の形で置き、'
+                  '会社のメールのドメインを 1 つ以上書く（git に無視させる）' % path)
+
+
+def parse_domains(raw: bytes, path: str) -> list:
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except ValueError:
+        raise domains_error(path) from None
+    found = data.get("blocked_domains") if isinstance(data, dict) else None
+    if not isinstance(found, list) or not found or not all(isinstance(d, str) for d in found):
+        raise domains_error(path)
+    domains = [d.strip().removeprefix("@").lower() for d in found]
+    if not all(DOMAIN_RE.fullmatch(d) for d in domains):
+        raise domains_error(path)
+    return domains
+
+
+def is_company(address: str, domains: list) -> bool:
+    domain = address.rsplit("@", 1)[-1].strip().lower()
+    return any(domain == d or domain.endswith("." + d) for d in domains)
+
+
+def addresses(raw: bytes, sha: str) -> dict:
+    """commit の生の中身の {役: アドレス}。どちらかを読めなければ Failed。"""
+    found = {}
+    for ln in raw.split(b"\n\n", 1)[0].decode("latin-1").split("\n"):      # splitlines は、名前の中の byte（0x85 など）でも切る
+        role = {"author": "作者", "committer": "committer"}.get(ln.split(" ", 1)[0])
+        inner = re.findall(r"<([^<>]*)>", ln)
+        if role and inner:
+            found[role] = inner[-1]
+    if len(found) < 2:
+        raise Failed("commit の作者か committer のアドレスを読めないので送らない: " + sha)
+    return found
 
 
 # ---------------------------------------------------------------- 差分の解釈
@@ -397,6 +438,7 @@ class Sender:
         self.dropped: list = []
         self.warnings: list = []
         self.side = ""              # sensitive_check を読んだ側
+        self.identity_shared = False    # identity_check が origin の設定にあるか
 
     # ---- 今の状態
     def refresh(self) -> None:
@@ -474,11 +516,14 @@ class Sender:
         """todo と extra を古い順に名指しする引数。"""
         return "--sha " + " ".join(s for s in self.order if s in self.todo or s in extra)
 
+    def rebuild_place(self, shas: list) -> str:
+        return (self.common.parent / ".tmp" / "push-queue" / shas[0][:12]).as_posix()
+
     def rebuild_guide(self, shas: list) -> str:
         """origin の上に作り直す手順。置き場は決まった 1 か所だけを案内する。"""
         if self.common.name != ".git":
             return "origin/%s の上に作り直す場所を人が決めて、commit し直してから送る" % self.branch
-        place = (self.common.parent / ".tmp" / "push-queue" / shas[0][:12]).as_posix()
+        place = self.rebuild_place(shas)
         if os.path.exists(place):
             return ("前の作り直しが残っている: %s\n中身を見て、続けるなら git -C %s add -- <path> から進む。要らなければ "
                     "git -C %s status --porcelain が空なことを確かめて git worktree remove %s をし、同じ command を打ち直す"
@@ -526,6 +571,7 @@ class Sender:
         if self.git.line("ls-tree", "--name-only", self.origin, "--", CONFIG):
             raw = self.git.out("cat-file", "blob", "%s:%s" % (self.origin, CONFIG))
             parts["origin"] = self.with_fix("origin", parse_config, raw, "origin")
+        self.identity_shared = "identity_check" in parts.get("origin", {})
         found: dict = {}
         for side, part in parts.items():
             found.update(part)
@@ -547,9 +593,12 @@ class Sender:
         else:
             tip, new = self.replay()
         if new:
+            source = dict(zip(new, [s for s in self.todo if s not in self.dropped]))
+            if "identity_check" in conf:
+                self.check_identity(conf["identity_check"], source)
             self.check_same_content(conf.get("same_content_paths", []), tip)
             if "sensitive_check" in conf:
-                self.check_sensitive(conf["sensitive_check"], dict(zip(new, [s for s in self.todo if s not in self.dropped])), tip)
+                self.check_sensitive(conf["sensitive_check"], source, tip)
         return tip, new
 
     def replay(self) -> tuple[str, list]:
@@ -650,6 +699,47 @@ class Sender:
         lines.append("origin の上に作り直し、作り直した中身でレビューし直してから送る。\n" + self.rebuild_guide(mine))
         return "\n".join(lines)
 
+    # ---- 作者と committer の確かめ
+    def main_file(self, key: str, path: str) -> Path:
+        """端末だけに置く file（追跡しない物）の場所。main の作業ツリーから読む。"""
+        if self.common.name != ".git":
+            raise Failed("%s を読む main の作業ツリーが決まらない（git の dir の名前が .git でない: %s）" % (key, self.common))
+        return self.common.parent / path
+
+    def check_identity(self, path: str, source: dict) -> None:
+        """送る commit（source は {送る sha: 手元の sha}）の作者か committer が会社のアドレスなら止める。値はどこにも出さない。"""
+        try:
+            raw = self.main_file("identity_check", path).read_bytes()
+        except OSError:
+            raise domains_error(path) from None
+        domains = parse_domains(raw, path)
+        data = self.contents(list(source), {"GIT_NO_REPLACE_OBJECTS": "1"})     # push が送るのは、差し替える前の中身
+        rows, rebuild = [], []
+        for sha, mine in source.items():
+            hit = [role for role, address in addresses(data[sha], mine).items() if is_company(address, domains)]
+            if hit:
+                rows.append("- %s %s" % (mine, "・".join(hit)))
+                # 載せ直しで付いた committer だけなら、名義を直して打ち直せば済む
+                rebuild += [mine] if sha == mine or "作者" in hit else []
+        if not rows:
+            return
+        here = quote(self.git.cwd.as_posix())
+        fix = ("先に git -C %s var GIT_COMMITTER_IDENT で今の名義を見る（値を課題の票や commit の文に写さない）。会社のアドレスなら、git の設定の "
+               "committer.email・user.email（無ければ環境変数 EMAIL）を直す。環境変数 GIT_AUTHOR_EMAIL・GIT_COMMITTER_EMAIL があれば外す。"
+               % here)
+        if rebuild:
+            fix += "作り直す commit の作者になる名義も git -C %s var GIT_AUTHOR_IDENT で見て、会社のアドレスなら author.email も直す。\n" % here
+            if not self.identity_shared:
+                fix += "identity_check の設定がまだ origin に無いので、作り直した物を送る前に %s を %s に写す（無いと、この確かめが掛からない。送れたら消す）\n" % (
+                    quote((self.git.cwd / CONFIG).as_posix()), quote("%s/%s" % (self.rebuild_place(rebuild), CONFIG)))
+            rest = [s for s in self.todo if s not in rebuild and s not in self.dropped]
+            if rest:
+                fix += "残りの名指しは、作り直した物を送れた後に送る: この道具を --from %s --sha %s で打つ\n" % (here, " ".join(rest))
+            fix += self.rebuild_guide(rebuild)
+        else:
+            fix += "\n直したら同じ command を打ち直す"
+        raise Failed("会社のアドレスの commit があるので送らない（値は出さない。ドメインの file: %s）:\n%s\n%s" % (path, "\n".join(rows), fix))
+
     # ---- 機微情報の検査
     def check_sensitive(self, conf: dict, source: dict, tip: str) -> None:
         """送る commit（source は {送る sha: 手元の sha}）の足した行・足す path・文を規則に照らし、当たれば止める。"""
@@ -704,9 +794,7 @@ class Sender:
         """規則は設定と同じ側から、語の file（追跡しない物）は main の作業ツリーから読む。"""
         rules = {**self.with_fix(self.side, self.read_patterns, conf["patterns"]), "terms": []}
         if "local_terms" in conf:
-            if self.common.name != ".git":
-                raise Failed("local_terms を読む main の作業ツリーが決まらない（git の dir の名前が .git でない: %s）" % self.common)
-            terms = self.common.parent / conf["local_terms"]
+            terms = self.main_file("local_terms", conf["local_terms"])
             if terms.exists():
                 rules["terms"] = parse_terms(terms.read_bytes(), conf["local_terms"])
             else:
@@ -723,10 +811,10 @@ class Sender:
             raise Failed("規則の file %s が無い（%s）" % (path, self.side))
         return parse_patterns(raw, path, self.side)
 
-    def contents(self, shas: list) -> dict:
+    def contents(self, shas: list, env: dict | None = None) -> dict:
         """object の中身（byte のまま）。"""
         shas = list(dict.fromkeys(shas))
-        out, found, at = self.git.out("cat-file", "--batch", stdin="".join(s + "\n" for s in shas).encode()), {}, 0
+        out, found, at = self.git.out("cat-file", "--batch", stdin="".join(s + "\n" for s in shas).encode(), env=env), {}, 0
         for sha in shas:
             end = out.index(b"\n", at)
             size = int(out[at:end].split()[2])

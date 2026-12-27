@@ -23,8 +23,8 @@ HERE = Path(__file__).resolve().parent
 TOOL = HERE / "push_own_commits.py"
 REPO = HERE.parents[3]
 HOOKS = REPO / ".claude" / "hooks"
+needs_hooks = unittest.skipUnless(any(HOOKS.glob("pre-git-*.sh")), "この repo に .claude/hooks/pre-git-*.sh が無い")
 SID = "s1"
-WHO = "author <author@example.com> 1700000000 +0000"
 CFG = ".claude/push-queue.json"
 SKILL = ".claude/skills/foo/SKILL.md"
 SHARED = ".claude/skills/_shared/x.json"
@@ -50,10 +50,17 @@ def git(cwd, *args, ok=True, stdin=None, env=None):
     return p.stdout.decode("utf-8", "replace").strip() if ok else p
 
 
-def stream(files, parent, ref="refs/heads/main", merge=None, msg="m"):
+def who(mail, name=b"author"):
+    return b"%s <%s> 1700000000 +0000" % (name, mail.encode())
+
+
+AUTHOR = who("author@example.com")
+
+
+def stream(files, parent, ref="refs/heads/main", merge=None, msg="m", author=AUTHOR, committer=AUTHOR):
     """1 つの commit を作る fast-import の入力。files の値は 文字列・bytes・(mode, 中身)・None（消す）。"""
     body = msg if isinstance(msg, bytes) else msg.encode()
-    out = [b"commit %s\nmark :1\nauthor %s\ncommitter %s\ndata %d\n%s\n" % (ref.encode(), WHO.encode(), WHO.encode(), len(body), body)]
+    out = [b"commit %s\nmark :1\nauthor %s\ncommitter %s\ndata %d\n%s\n" % (ref.encode(), author, committer, len(body), body)]
     if parent:
         out.append(b"from %s\n" % parent.encode())
     if merge:
@@ -120,13 +127,13 @@ class Base(unittest.TestCase):
         self.result_file = self.r / ".git" / ("push-queue-result-%s.json" % SID)
 
     # ---- 作る
-    def commit(self, files=None, parent=None, merge=None, ref="refs/heads/main", msg="m", repo=None):
+    def commit(self, files=None, parent=None, merge=None, ref="refs/heads/main", msg="m", repo=None, **people):
         repo = repo or self.r
         if parent is None and ref == "refs/heads/main":
             parent = "refs/heads/main^0"
         marks = self.tmp / "marks"
         git(repo, "fast-import", "--quiet", "--force", "--export-marks=" + marks.as_posix(),
-            stdin=stream(files or {}, parent, ref, merge, msg))
+            stdin=stream(files or {}, parent, ref, merge, msg, **people))
         return marks.read_text(encoding="utf-8").split()[1]
 
     def advance(self, files=None, msg="upstream"):
@@ -162,7 +169,7 @@ class Base(unittest.TestCase):
     # ---- 動かす
     def run_tool(self, *args, env=None):
         self.stamp = self.result_file.stat().st_mtime_ns if self.result_file.exists() else None
-        p = subprocess.run([sys.executable, str(TOOL), *map(str, args)], capture_output=True, env={**ENV, **(env or {})},
+        p = subprocess.run([sys.executable, "-S", str(TOOL), *map(str, args)], capture_output=True, env={**ENV, **(env or {})},
                            cwd=str(self.tmp), timeout=300)
         p.out, p.err = p.stdout.decode("utf-8"), p.stderr.decode("utf-8")
         return p
@@ -173,7 +180,7 @@ class Base(unittest.TestCase):
     def send_patched(self, change, *shas):
         """別の process で道具を読み込み（名前は m）、change で一部を差し替えてから送る。"""
         code = ("import sys\nsys.path.insert(0, sys.argv[1])\nimport push_own_commits as m\n%s\nsys.exit(m.main(sys.argv[2:]))" % change)
-        p = subprocess.run([sys.executable, "-c", code, str(TOOL.parent), "--from", self.r.as_posix(), "--session", SID, "--sha", *shas],
+        p = subprocess.run([sys.executable, "-S", "-c", code, str(TOOL.parent), "--from", self.r.as_posix(), "--session", SID, "--sha", *shas],
                            capture_output=True, env=ENV, cwd=str(self.tmp), timeout=300)
         p.out, p.err, self.stamp = p.stdout.decode("utf-8"), p.stderr.decode("utf-8"), None
         return p
@@ -1290,6 +1297,266 @@ FAIL_ONCE = ("w, n = m.write_result, []\n"
              "m.write_result = once")
 
 
+CORP, BAD = "corp.example.net", "x@corp.example.net"       # 架空の会社のドメイン
+DOMAINS = ".claude/commit-identity.local.json"
+# (アドレス, 会社のアドレスか)
+ADDRESSES = (("X@CORP.Example.NET", True), ("x@sub.corp.example.net", True), ("x@notcorp.example.net", False),
+             ("corp.example.net@example.com", False), ("x@corp.example.net.example.com", False))
+BROKEN = ("{", "[]", "{}", '{"blocked_domains": "%s"}' % CORP, '{"blocked_domains": []}', '{"blocked_domains": [1]}',
+          '{"blocked_domains": ["a b"]}', '{"blocked_domains": ["localhost"]}', '{"blocked_domains": ["%s", "%s x"]}' % (CORP, CORP),
+          b'{"blocked_domains": ["corp.example.net"], "x": "\xff"}')
+
+
+class Identity(Base):
+    """送る直前の、作者と committer の確かめ。"""
+
+    def setUp(self):
+        super().setUp()
+        self.config({"identity_check": DOMAINS})
+        self.domains({"blocked_domains": [CORP]})
+
+    def domains(self, data, root=None):
+        data = data if isinstance(data, (str, bytes)) else json.dumps(data)
+        ((root or self.r) / DOMAINS).write_bytes(data if isinstance(data, bytes) else data.encode())
+
+    def by(self, author="author@example.com", committer="author@example.com", files=None, **kw):
+        """作者と committer を決めた commit。"""
+        self.n = getattr(self, "n", 0) + 1
+        return self.commit(files or {"n%d" % self.n: "x\n"}, author=who(author), committer=who(committer), **kw)
+
+    def hits(self, reason):
+        return [ln for ln in reason.splitlines() if ln.startswith("- ")]
+
+    # ---- 当たり
+    def test_identity_author_fails(self):
+        a = self.by(author=BAD)
+        reason = self.assertFailed(self.send(a), "会社のアドレス", "git worktree add --detach", "author.email", DOMAINS)
+        self.assertEqual(self.hits(reason), ["- %s 作者" % a])
+
+    def test_identity_committer_fails(self):
+        a = self.by(committer=BAD)
+        reason = self.assertFailed(self.send(a), "会社のアドレス", "git worktree add --detach")
+        self.assertEqual(self.hits(reason), ["- %s committer" % a])
+
+    def test_identity_rebuilt_committer_fails_until_config_fixed(self):
+        for key in ("user.email", "committer.email"):
+            with self.subTest(key=key):
+                self.sync()
+                a, up = self.by(), self.advance()
+                git(self.r, "config", key, BAD)
+                reason = self.assertFailed(self.send(a), "var GIT_COMMITTER_IDENT", "committer.email", "user.email", "環境変数 EMAIL",
+                                           "GIT_COMMITTER_EMAIL", "打ち直す", tip=up)
+                self.assertEqual(self.hits(reason), ["- %s committer" % a])
+                self.assertNotIn("git worktree add", reason)
+                git(self.r, "config", key, "me@example.com")
+                self.assertPushed(self.send(a), a)
+                self.assertEqual(git(self.o, "log", "-1", "--format=%ce", "main"), "me@example.com")
+
+    def test_identity_rebuilt_author_fails(self):
+        a, up = self.by(author=BAD), self.advance()
+        reason = self.assertFailed(self.send(a), "git worktree add --detach", tip=up)
+        self.assertEqual(self.hits(reason), ["- %s 作者" % a])
+
+    def test_identity_rechecked_after_retry_fails(self):
+        a = self.by()
+        git(self.r, "config", "user.email", BAD)
+        self.pre_push(stream({"up": "u\n"}, "refs/heads/main^0", msg="先に入った"))
+        p = self.send(a)
+        self.assertEqual((self.pushes(), self.body()), (1, "先に入った"))
+        self.assertEqual(self.hits(self.assertFailed(p, tip=self.origin())), ["- %s committer" % a])
+
+    def test_identity_several_hits_all_listed(self):
+        a, b, c = self.by(author=BAD), self.by(), self.by(committer=BAD)
+        self.assertEqual(self.hits(self.assertFailed(self.send(a, b, c))), ["- %s 作者" % a, "- %s committer" % c])
+
+    def test_identity_mixed_hits_guide_only_author(self):
+        a, b, up = self.by(author=BAD), self.by(), self.advance()
+        git(self.r, "config", "user.email", BAD)
+        reason = self.assertFailed(self.send(a, b), tip=up)
+        self.assertEqual(self.hits(reason), ["- %s 作者・committer" % a, "- %s committer" % b])
+        self.assertEqual(re.findall(r"cherry-pick --no-commit (\w+)", reason), [a])
+        self.assertNotIn("打ち直す", reason)
+        self.assertIn("--from '%s' --sha %s" % (self.r.as_posix(), b), reason)      # 残りの名指しも、送り忘れないように出す
+
+    def test_identity_domain_and_subdomain_match_only(self):
+        for conf in (CORP, " @Corp.Example.net "):
+            self.domains({"blocked_domains": [conf]})
+            for address, bad in ADDRESSES:
+                with self.subTest(conf=conf, address=address):
+                    self.sync()
+                    a, tip = self.by(author=address), self.origin()
+                    p = self.send(a)
+                    self.assertFailed(p, "会社のアドレス", tip=tip) if bad else self.assertPushed(p, a)
+
+    def test_identity_mailmap_and_replace_do_not_hide(self):
+        (self.r / ".mailmap").write_text("me <me@example.com> <%s>\n" % BAD, encoding="utf-8")
+        a = self.by(author=BAD)
+        self.assertEqual(git(self.r, "log", "-1", "--format=%aE", a), "me@example.com")         # 前提: 読み替えが効いている
+        self.assertFailed(self.send(a), a, "会社のアドレス")
+        good = self.by(parent=self.base)
+        git(self.r, "update-ref", "refs/heads/main", a)
+        git(self.r, "replace", a, good)
+        self.assertEqual(git(self.r, "log", "-1", "--format=%ae", a), "author@example.com")     # 前提: 差し替えが効いている
+        self.assertFailed(self.send(a), a, "会社のアドレス")
+
+    def test_identity_latin1_name_is_read(self):
+        for name in ("é".encode("latin-1"), "元".encode()):     # 「元」の 2 byte 目 0x85 は、latin-1 では改行の仲間
+            for mail in ("author@example.com", BAD):
+                with self.subTest(name=name, mail=mail):
+                    self.sync()
+                    a, tip = self.commit({"n": name + mail.encode()}, author=who(mail, name)), self.origin()
+                    p = self.send(a)
+                    self.assertFailed(p, "会社のアドレス", tip=tip) if mail == BAD else self.assertPushed(p, a)
+
+    def test_identity_dry_run_fails(self):
+        a = self.by(author=BAD)
+        p = self.send(a, extra=("--dry-run",))
+        self.assertEqual((p.returncode, self.origin()), (1, self.base))
+        self.assertEqual(self.hits(json.loads(p.out.splitlines()[-1])["reason"]), ["- %s 作者" % a])
+
+    def test_identity_accept_sensitive_does_not_pass(self):
+        a = self.by(author=BAD)
+        self.accepted = {"unscanned": [], "sensitive": [a], "reason": "x"}
+        self.assertFailed(self.send(a, extra=("--accept-sensitive", a, "--accept-reason", "x")), "会社のアドレス")
+
+    def quiet(self, p, *needles, tip=None):
+        self.assertFailed(p, *needles, tip=tip)
+        self.assertNotIn("corp.example", (p.out + p.err + self.result_file.read_text(encoding="utf-8")).lower())
+
+    def test_identity_address_never_in_output(self):
+        a = self.by(author=BAD)
+        self.quiet(self.send(a), "会社のアドレス")
+        self.domains(BROKEN[8])
+        self.quiet(self.send(a), DOMAINS)
+        self.domains({"blocked_domains": [CORP]})
+        git(self.r, "update-ref", "refs/heads/main", self.base)
+        b, up = self.by(), self.advance()
+        git(self.r, "config", "user.email", BAD)
+        self.quiet(self.send(b), "会社のアドレス", tip=up)
+
+    # ---- 見る範囲
+    def test_identity_without_setting_sends_as_before(self):
+        self.config({})
+        a = self.by(author=BAD, committer=BAD)
+        self.assertEqual(len(self.assertPushed(self.send(a), a)["warnings"]), 1)
+
+    def test_identity_unsent_commits_do_not_stop(self):
+        self.by(author=BAD)
+        b = self.by()
+        self.assertPushed(self.send(b), b)
+        self.sync()
+        a = self.by(author=BAD, files={"F": text(l1="a", l12="z")})
+        self.advance({"F": text(l1="a")})
+        self.advance({"F": text(l1="a", l12="z")})          # 2 つに分かれて入ったので、送り済みでなく、載せ直しで省かれる
+        c = self.by()
+        self.assertEqual(self.assertPushed(self.send(a, c), a, c)["dropped_shas"], [a])
+
+    def test_identity_both_checks_apply(self):
+        self.config({"identity_check": DOMAINS, "sensitive_check": {"patterns": "p.json"}})
+        (self.r / "p.json").write_text(json.dumps(RULES), encoding="utf-8")
+        for author, body, there, absent in (("author@example.com", IP, "a: IPV4", "会社のアドレス"), (BAD, "x", "会社のアドレス", "IPV4"),
+                                            (BAD, IP, "会社のアドレス", "IPV4")):      # 両方に当たる時は、会社のアドレスが先
+            with self.subTest(author=author, body=body):
+                git(self.r, "update-ref", "refs/heads/main", self.base)
+                self.assertNotIn(absent, self.assertFailed(self.send(self.by(author=author, files={"a": body + "\n"})), there))
+
+    def test_identity_recovery_steps_change_author(self):
+        up = self.advance({CFG: json.dumps({"identity_check": DOMAINS})})
+        self.sync()
+        a = self.by(author=BAD, committer=BAD)
+        reason = self.assertFailed(self.send(a), "GIT_AUTHOR_IDENT", tip=up)
+        self.assertNotIn("まだ origin に無い", reason)
+        self.assertNotIn("残りの名指し", reason)
+        place = self.place(reason)
+        git(self.r, "worktree", "add", "-q", "--detach", place, "origin/main")
+        git(place, "cherry-pick", "--no-commit", a)
+        git(place, "commit", "-q", "-m", "直した", "-m", "(cherry picked from commit %s)" % a)
+        new = git(place, "rev-parse", "HEAD")
+        self.assertPushed(self.send(new, src=Path(place)), new)
+        self.assertEqual(git(self.o, "log", "-1", "--format=%ae %ce", "main"), "me@example.com me@example.com")
+        self.assertNothing(self.send(a), new)
+
+    def test_identity_setting_not_in_origin_tells_to_copy(self):
+        """作り直しの作業ツリーは origin の版なので、設定が手元にしか無いと、確かめが掛からないまま送ってしまう。"""
+        reason = self.assertFailed(self.send(self.by(author=BAD)), "まだ origin に無い")
+        self.assertIn("'%s/%s'" % (self.place(reason), CFG), reason)
+
+    # ---- 設定と端末の file
+    def test_identity_missing_file_fails_until_made(self):
+        (self.r / DOMAINS).unlink()
+        a = self.by()
+        self.assertFailed(self.send(a), DOMAINS, "blocked_domains", "main の作業ツリー")
+        self.domains({"blocked_domains": [CORP]})
+        self.assertPushed(self.send(a), a)
+
+    def test_identity_broken_file_fails(self):
+        a = self.by()
+        for data in BROKEN:
+            with self.subTest(data=data):
+                self.domains(data)
+                self.assertFailed(self.send(a), DOMAINS, "blocked_domains", "main の作業ツリー")
+        (self.r / DOMAINS).unlink()
+        (self.r / DOMAINS).mkdir()
+        self.assertFailed(self.send(a), DOMAINS, "main の作業ツリー")
+        (self.r / DOMAINS).rmdir()
+        self.domains(b"\xef\xbb\xbf" + json.dumps({"blocked_domains": [CORP], "zzz": 1}).encode())
+        self.assertPushed(self.send(a), a)
+
+    def test_identity_bad_setting_fails(self):
+        a = self.by()
+        for value in (1, None, "", "../x", "/x", "C:/x"):
+            with self.subTest(value=value):
+                self.config({"identity_check": value})
+                self.assertFailed(self.send(a), "identity_check は、repo からの相対 path")
+
+    def test_identity_unreadable_header_fails(self):
+        raw = "tree %s\nparent %s\nauthor a <a@example.com> 1700000000 +0000\ncommitter nobody 1700000000 +0000\n\nm\n" % (
+            git(self.r, "rev-parse", "main^{tree}"), self.base)
+        a = git(self.r, "hash-object", "-t", "commit", "-w", "--literally", "--stdin", stdin=raw.encode())
+        git(self.r, "update-ref", "refs/heads/main", a)
+        self.assertFailed(self.send(a), a, "読めない")
+
+    def test_identity_main_worktree_unknown_fails(self):
+        a = self.by()
+        sep = self.tmp / "sep.git"
+        (self.r / ".git").rename(sep)
+        (self.r / ".git").write_text("gitdir: %s\n" % sep.as_posix(), encoding="utf-8")
+        self.result_file = sep / self.result_file.name
+        self.assertFailed(self.send(a), "identity_check", "main の作業ツリーが決まらない")
+
+    def test_identity_setting_only_in_origin_applies(self):
+        up = self.advance({CFG: json.dumps({"identity_check": DOMAINS})})
+        self.sync()
+        (self.r / CFG).unlink()
+        self.assertFailed(self.send(self.by(author=BAD)), "会社のアドレス", tip=up)
+
+    def test_identity_file_read_from_main_worktree(self):
+        a = self.by(author=BAD)
+        place = self.r / ".tmp" / "wt"
+        git(self.r, "worktree", "add", "-q", "--detach", place.as_posix(), "main")
+        self.config({"identity_check": DOMAINS}, root=place)
+        self.domains({"blocked_domains": ["other.example.net"]}, root=place)
+        self.assertFailed(self.send(a, src=place), "会社のアドレス")
+
+    @unittest.skipUnless((HOOKS / "commit_identity.py").exists(), "この repo に .claude/hooks/commit_identity.py が無い")
+    def test_identity_same_answers_as_hook(self):
+        """commit の前の hook と同じ file を読むので、読み方と当たりの決め方がずれていないかを見る。"""
+        spec = importlib.util.spec_from_file_location("commit_identity", HOOKS / "commit_identity.py")
+        hook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hook)
+        tool = load_tool()
+        for address, bad in (*ADDRESSES, ("corp.example.net", True), ("", False), ("x@corp.example.net ", True)):
+            with self.subTest(address=address):
+                self.assertEqual((hook.is_blocked("a <%s> 1 +0000" % address, [CORP]), tool.is_company(address, [CORP])), (bad, bad))
+        good = json.dumps({"blocked_domains": [" @Corp.Example.net ", "a-b.example"], "zzz": 1}).encode()
+        self.assertEqual((hook.parse_config(good), tool.parse_domains(good, "x")), ([CORP, "a-b.example"],) * 2)
+        for data in BROKEN:
+            data = data if isinstance(data, bytes) else data.encode()
+            with self.subTest(data=data):
+                self.assertRaises(ValueError, hook.parse_config, data)
+                self.assertRaises(tool.Failed, tool.parse_domains, data, "x")
+
+
 class Failures(Base):
     """失敗・時間の上限・記録。"""
 
@@ -1528,7 +1795,7 @@ class Lock(Base):
         code = ("import importlib.util, os, sys, time\nfrom pathlib import Path\n"
                 "s = importlib.util.spec_from_file_location('t', sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
                 "k = m.QueueLock(Path(sys.argv[2])); k.acquire('other', 0); print('held', flush=True)\nsys.stdin.read(); k.release()\n")
-        p = subprocess.Popen([sys.executable, "-c", code, str(TOOL), str(self.r / ".git" / "push-queue.lock")], stdin=subprocess.PIPE,
+        p = subprocess.Popen([sys.executable, "-S", "-c", code, str(TOOL), str(self.r / ".git" / "push-queue.lock")], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=ENV)
         self.addCleanup(lambda: (p.kill(), p.wait(), p.stdin.close(), p.stdout.close(), p.stderr.close()))
         line = p.stdout.readline().strip()
@@ -1549,7 +1816,7 @@ class Lock(Base):
     def test_lock_released_while_waiting(self):
         a = self.commit({"F": text(l1="a")})
         other = self.hold()
-        p = subprocess.Popen([sys.executable, str(TOOL), "--from", self.r.as_posix(), "--session", SID, "--sha", a, "--wait-minutes", "4"],
+        p = subprocess.Popen([sys.executable, "-S", str(TOOL), "--from", self.r.as_posix(), "--session", SID, "--sha", a, "--wait-minutes", "4"],
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=ENV, cwd=str(self.tmp))
         self.addCleanup(lambda: (p.kill(), p.wait(), p.stdout.close(), p.stderr.close()))
         self.stamp, p.out = None, ""
@@ -1669,7 +1936,7 @@ class Recovery(Base):
         reason = self.assertFailed(self.send(a), "無視されない", tip=up)
         self.assertNotIn("git worktree add", reason)
 
-    # ---- repo の commit の前の hook
+    # ---- repo の commit の前の hook（この skill だけを写した、hook の無い repo では飛ばす）
     def hygiene_env(self):
         """文書の検査の中身（この repo の index の中身と機械の速さで変わる）を外し、command の形だけを見る。"""
         fake = self.tmp / "fake_checker.py"
@@ -1698,6 +1965,7 @@ class Recovery(Base):
 
     COMMIT = "git -C '%s' commit -m '直した' -m '(cherry picked from commit 0123456789012345678901234567890123456789)'"
 
+    @needs_hooks
     def test_recovery_commands_pass_repo_hooks(self):
         place, env = REPO.as_posix(), {**self.fake_gate(0), **self.hygiene_env()}
         commands = ("git worktree add --detach '%s' origin/main" % place, "git -C '%s' cherry-pick --no-commit 0123456789" % place,
@@ -1710,15 +1978,18 @@ class Recovery(Base):
                 with self.subTest(hook=name, command=command[:40]):
                     self.assertEqual(self.hook(name, command, env=env), "")
 
+    @needs_hooks
     def test_recovery_commit_blocked_by_unreviewed_skill(self):
         env, gate = self.fake_gate(1), "pre-git-skill-review-gate.sh"
         self.assertIn("other", self.hook(gate, self.COMMIT % Path(env["SKILL_REVIEW_REPO_ROOT"]).as_posix(), env=env))  # 作り直しの場所は同じ repo
         self.assertIn("other", self.hook(gate, "git commit -m '直した'", cwd=self.r, env=env))
-        # 道具の案内: この hook のある repo では、止まった時の 3 つの順を出す
+
+    def test_guide_tells_unreviewed_skill_steps(self):
+        """道具の案内: skill レビューの hook のある repo では、止まった時の 3 つの順を出す。"""
         a, up, reason = self.conflict()
         self.assertNotIn("未レビューの skill", reason)
         (self.r / ".claude" / "hooks").mkdir()
-        (self.r / ".claude" / "hooks" / gate).write_text("", encoding="utf-8")
+        (self.r / ".claude" / "hooks" / "pre-git-skill-review-gate.sh").write_text("", encoding="utf-8")
         reason = self.assertFailed(self.send(a), "未レビューの skill", tip=up)
         order = [reason.index(w) for w in ("自分が変えた skill なら", "担当を尋ね", "1 時間以上")]
         self.assertEqual(order, sorted(order))
