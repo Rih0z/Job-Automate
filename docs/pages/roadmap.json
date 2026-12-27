@@ -409,18 +409,6 @@
             ],
             [
               "20",
-              "<code>CR-72</code>",
-              "clone した直後に、対象全体を公式原則ごとに監査する入口",
-              "<code>P1</code>",
-              "2",
-              "<code>未割当</code>",
-              "進行中",
-              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
-              "",
-              "<code>CR-231</code>"
-            ],
-            [
-              "21",
               "<code>CR-247</code>",
               "このリポジトリを公式の原則で監査して見つかった、足りない 46 項目を仕分けて直す",
               "<code>P1</code>",
@@ -432,7 +420,7 @@
               ""
             ],
             [
-              "22",
+              "21",
               "<code>CR-73</code>",
               "監査の結果を、対象側に原則ごとの課題と改善計画として残す",
               "<code>P1</code>",
@@ -440,11 +428,11 @@
               "<code>rules</code> + <code>catalog</code> + <code>skill:issue-lifecycle-tracking</code>",
               "未着手",
               "",
-              "<code>CR-72</code>",
+              "",
               ""
             ],
             [
-              "23",
+              "22",
               "<code>CR-74</code>",
               "移植先の担当者からの feedback を受けて観点を直すループ（受け取る形・振り分けの手順・実践由来の観点の層・再監査の周期と指標）。対象名の gate（push の時の照合）の部分は 2026-12-06 に終え、残りの指摘は <code>CR-118</code>・<code>CR-119</code> へ移した",
               "<code>P1</code>",
@@ -452,11 +440,11 @@
               "<code>未割当</code>",
               "保留",
               "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
-              "<code>CR-72</code>・<code>CR-73</code>",
+              "<code>CR-73</code>",
               "<code>CR-80</code>・<code>CR-118</code>"
             ],
             [
-              "24",
+              "23",
               "<code>CR-216</code>",
               "移植の検査が <code>CLAUDE.md</code> の取り込みを公式より狭く読み、選ばない要素の残りを見逃すのを直す",
               "<code>P2</code>",
@@ -468,7 +456,7 @@
               "<code>CR-44</code>・<code>CR-41</code>・<code>CR-54</code>（同じ検査を直す）・<code>CR-182</code>（対象の選択の記録）"
             ],
             [
-              "25",
+              "24",
               "<code>CR-44</code>",
               "移植の契約を、移植先の配置の規則に合わせて判定できるようにする",
               "<code>P1</code>",
@@ -480,7 +468,7 @@
               "<code>CR-41</code>・<code>CR-05</code>"
             ],
             [
-              "26",
+              "25",
               "<code>CR-41</code>",
               "モデル選択の方針の移植の判定を直す",
               "<code>P1</code>",
@@ -492,7 +480,7 @@
               "<code>CR-44</code>"
             ],
             [
-              "27",
+              "26",
               "<code>CR-54</code>",
               "rubric の判定で、opt-out の記録の扱いを直す（<code>CR-47</code>・<code>CR-52</code> と同時に直して、再レビューを 1 回で済ませる）",
               "<code>P1</code>",
@@ -504,7 +492,7 @@
               "<code>CR-47</code>・<code>CR-52</code>"
             ],
             [
-              "28",
+              "27",
               "<code>CR-227</code>",
               "ルールの変更にも使える独立レビュー",
               "<code>P1</code>",
@@ -516,7 +504,7 @@
               "<code>CR-37</code>"
             ],
             [
-              "29",
+              "28",
               "<code>CR-229</code>",
               "改善の前後を行動で比べる評価",
               "<code>P1</code>",
@@ -528,7 +516,7 @@
               "<code>CR-27</code>"
             ],
             [
-              "30",
+              "29",
               "<code>CR-75</code>",
               "clone の置き場の名前を自由にする（<code>C12</code> の契約に触れる）",
               "<code>P2</code>",
@@ -540,7 +528,7 @@
               "<code>CR-44</code>・<code>CR-72</code>"
             ],
             [
-              "31",
+              "30",
               "<code>CR-66</code>",
               "採用セットを書き出す時点を、文書の間でそろえる（agent-harness-bootstrap）",
               "<code>P2</code>",
@@ -552,7 +540,7 @@
               "agent-harness-bootstrap の <code>P1</code> 群（<code>CR-44</code>・<code>CR-54</code>・<code>CR-47</code>・<code>CR-52</code>）と再レビューをまとめる"
             ],
             [
-              "32",
+              "31",
               "<code>CR-50</code>",
               "handoff の closed の判定を、状態ディレクトリの深さに合わせる",
               "<code>P2</code>",
@@ -564,7 +552,7 @@
               "<code>CR-44</code>・<code>CR-54</code>（台帳の note: <code>P1</code> 群の再レビューに間に合えば一緒に直す）"
             ],
             [
-              "33",
+              "32",
               "<code>CR-215</code>",
               "手順書の採点で見つかった残りの指摘を見分け、手順を誤らせる物だけを直す",
               "<code>P2</code>",
@@ -576,7 +564,7 @@
               "<code>CR-112</code>・<code>CR-115</code>・<code>CR-197</code>（同じ種類の残り）"
             ],
             [
-              "34",
+              "33",
               "<code>CR-76</code>",
               "<code>README</code>・docs に、監査から始まる移植の流れを書く",
               "<code>P2</code>",
@@ -584,8 +572,20 @@
               "<code>rules</code> + <code>docs</code> + <code>workflows</code>",
               "未着手",
               "<a href=\"setup-guide.html#sec-steps\">別プロジェクトへ移す手順</a>",
-              "<code>CR-72</code>・<code>CR-73</code>・<code>CR-75</code>",
+              "<code>CR-73</code>・<code>CR-75</code>",
               "<code>CR-74</code>（feedback の段も流れに入る）"
+            ],
+            [
+              "34",
+              "<code>CR-248</code>",
+              "全体の監査の道具で、途中の点数が全体の点数と読まれる所と、残した軽い指摘を直す",
+              "<code>P1</code>",
+              "2",
+              "<code>skills-audit</code>",
+              "未着手",
+              "",
+              "",
+              ""
             ],
             [
               "35",
@@ -596,7 +596,7 @@
               "<code>skill:skills-audit</code>",
               "未着手",
               "",
-              "<code>CR-72</code>",
+              "",
               "<code>CR-72</code>（対象の全体を監査する入口を作る）"
             ],
             [
@@ -2442,30 +2442,6 @@
             {
               "type": "p",
               "html": "1 つ目の対象の決まりと設定の監査で見つかった指摘を、今の中身と照らし直し、残っている物を直す"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-72",
-      "label": "CR-72",
-      "sections": [
-        {
-          "id": "issue-cr-72-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-28"
-            },
-            {
-              "type": "p",
-              "html": "clone した直後に、対象全体を公式原則ごとに監査する入口"
             }
           ]
         }
