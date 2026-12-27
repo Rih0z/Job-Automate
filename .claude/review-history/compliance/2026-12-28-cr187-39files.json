@@ -1,0 +1,333 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-28",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-187",
+ "purpose": "受け手の決まりに、利用者が触らないと答えた 39 本を変えない 1 行を足す",
+ "form": "reviews と audited は、.claude/agent-separation.md の「監査の記録」の形",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/dispatch-brief.md": "28b6c45dba2eb8d530cfd7166e6b92a9100c0b13"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "ea67a005e0e9b306ade904688753119b88ac6f04",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "df8357f9b29b20d3c76512bddc2fc6ba86611de2",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "b37a078b2d7ba416c6b2b776963062389422a4da"
+   },
+   "previous": {
+    ".claude/dispatch-brief.md": "a4d4b7b42a51443f7392855d9fc264a5463e12a1"
+   },
+   "principles": [
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.emphasis-single-line",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "workflow.self-contained-spec",
+    "verification.give-a-check-and-show-evidence"
+   ],
+   "commands": [
+    {
+     "cmd": "git diff --no-index --stat .claude/dispatch-brief.md .tmp/work/CR-185/dispatch-brief.new.md",
+     "exit_code": "個別には取っていない（差分があるので 1 のはず）",
+     "output": "1 file changed, 1 insertion(+)。Python で行を比べても、足した行は 11 行めだけ"
+    },
+    {
+     "cmd": "git hash-object .tmp/work/CR-185/dispatch-brief.new.md",
+     "exit_code": "個別には取っていない（出力あり）",
+     "output": "28b6c45dba2eb8d530cfd7166e6b92a9100c0b13（patch の index 行 28b6c45 と一致）"
+    },
+    {
+     "cmd": "git hash-object .claude/dispatch-brief.md",
+     "exit_code": "個別には取っていない（出力あり）",
+     "output": "a4d4b7b42a51443f7392855d9fc264a5463e12a1（前回の合格の記録 2026-12-27-cr227-b.json の targets と一致）"
+    },
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .tmp/work/CR-185/dispatch-brief.new.md .claude/dispatch-brief.md",
+     "exit_code": 2,
+     "output": "監査対象のリポジトリ相対パスまたは git ref を指定してください: .tmp/work/CR-185/dispatch-brief.new.md（.tmp の下の file は対象に取れない）"
+    },
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "BP02 PASS（fetched=2026-12-24）、X00 PASS（検査対象外の種別）、SUMMARY FAIL=0 WARN=0 targets=1。当たったのは前の版の中身。X00 は file の種別による判定なので、新しい版を置いても同じになる見込み（置いた後の実行はしていない）"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "区分 read-rules、原則 13 件。このうち review.* の 3 件、context.* の 2 件、workflow.explore-plan-code は、足した 1 行が扱わない事柄なので読んでおらず、判定にも使っていない"
+    },
+    {
+     "cmd": "python .claude/skills/review-skill/scripts/check_skill_review_consistency.py",
+     "exit_code": 0,
+     "output": "整合検査: 全項目 OK"
+    },
+    {
+     "cmd": "git rev-parse --short HEAD origin/main",
+     "exit_code": 128,
+     "output": "fatal: Needed a single revision（私の打ち方の誤り。判定には使っていない）"
+    },
+    {
+     "cmd": "git show origin/main:.claude/skills/_shared/compliance-status.json | grep '39 本'",
+     "exit_code": "個別には取っていない（git show は失敗）",
+     "output": "fatal: ambiguous argument（Git Bash がパスを変換したため）。origin/main の版は見ておらず、作業ツリーの compliance-status.json で確かめた"
+    },
+    {
+     "cmd": "python -c（docs-redundancy の集計。読み取りだけ）",
+     "exit_code": 0,
+     "output": "workflows 50 件、統合 39 件（重複なし、全部実在）、pairs の統合のうち 39 本の外の物 0 件"
+    },
+    {
+     "cmd": "python -c（.claude の下で 39 本のパスを参照する行を探す。読み取りだけ）",
+     "exit_code": "個別には取っていない（出力を head -80 で切ったので、python は途中で終わった）",
+     "output": "skill の側の参照は並んだが、.claude/worktrees の途中で切れたため、.claude の全部を見終えたとは言えない。写しも直せと求める文は mcp-server-setup:53 と playwright-mcp-e2e-testing:40 の 2 か所を見つけた"
+    }
+   ],
+   "environment": "Windows 11、Python 3.11、審査役のモデル claude-opus-5-6",
+   "results": {
+    "overall_reason": "blocker 0 件、機械検査の FAIL 0 件。major 1 件（skill 2 つの文との食い違い）は、11 行めが「対の skill を直す時も同じ」と行き先を決めているので blocker にしなかった。ただし実在する食い違いなので、commit の前に 1 句足すことを勧める。点数は 84（major 1・minor 2）。",
+    "results": [
+     {
+      "id": "事実: 利用者の答え",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11「利用者が「触らない」と答えたので、誤りの直しでも変えない」。元は .claude/skills/_shared/compliance-status.json の CR-187 の requests（2026-12-19）「2 ha hozisite」「2 ha sawaranaid …」（note「workflows/ の 39 本には触らない」）と、acceptance の最後「消さず、書き換えもせずに残す」。docs/pages/guide.json:610 と docs/pages/decisions.json:1219「返事をもらうまでは、39 本に何も入れない」とも合う",
+      "source_url": ""
+     },
+     {
+      "id": "workflow.self-contained-spec / verification.give-a-check-and-show-evidence（39 本を特定できるか）",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11「`.claude/review-history/docs-redundancy/2026-12-19.json` で「統合」の物」。JSON の workflows 50 件のうち verdict=統合 は 39 件で、counts.workflows の 39 と一致し、重複は無く、39 件とも実在する。pairs の「統合」31 件に出る workflows のパスも 39 件の中に収まるので、どちらを見ても外の file は混ざらない。欄を名指ししていない点は minor",
+      "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+     },
+     {
+      "id": "claude-md.contradictions-picked-arbitrarily（同じ file・CLAUDE.md・AGENTS.md）",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:10「担当の範囲の外は変えない。要ると分かったら、直さずに報告に書く」と同じ向き。CLAUDE.md・AGENTS.md・agent-separation.md に、39 本の変更を求める文は見つからなかった。review-skill・review-gate の criteria と SKILL.md にも、対の skill との一致を求める観点は見つからなかった（出たのは 39 本に入らない review-skill.md の生成区間だけ）",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions"
+     },
+     {
+      "id": "claude-md.contradictions-picked-arbitrarily（skill の文）",
+      "verdict": "指摘あり（major、blocker ではない）",
+      "evidence": ".claude/skills/mcp-server-setup/SKILL.md:53「このリポジトリでは `workflows/software-development/mcp/serena.md` の写しも同じ hash にする」と、.claude/skills/playwright-mcp-e2e-testing/SKILL.md:40「（出元の repo では `workflows/software-development/mcp/playwright.md` の写しも）」。2 本とも 39 本に入る",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions"
+     },
+     {
+      "id": "claude-md.emphasis-single-line / claude-md.drop-older-model-prompting（言い回しの強さ）",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11 は平叙文で、強調の語・急かす語・深さを指定する語が無い。範囲も 39 本に限る。承認された時の例外が無い点は minor",
+      "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing"
+     },
+     {
+      "id": "claude-md.line-necessity / claude-md.include-exclude（簡潔さ・要る行か）",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11 はコードから読み取れない利用者の判断を 1 行で書いている。docs/pages/decisions.json:1207「承認の記録の無いまま 12 本に入っていた。対になる手順書を直した時に、同じ誤りを一緒に直した物がほとんど」とあり、「対の skill を直す時も同じ」は実際の失敗に当たる",
+      "source_url": "https://code.claude.com/docs/en/best-practices#keep-claude-md-short"
+     },
+     {
+      "id": "claude-md.overspecified-prune-or-hook / permissions.enforced-not-instructed / permissions.never-rules-in-deny",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11。文だけの決まりで、強制はしない。受け手の決まりに書くのは今回が初めてで、変更は git で戻せ、利用者の答え（判断のページの 44）も待っているので、今 hook か deny にしなくてよい。足した後も変更が入るなら hook を検討する",
+      "source_url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions"
+     },
+     {
+      "id": "公式照合の観点JSON",
+      "verdict": "該当なし",
+      "evidence": "issue/criteria/anthropic-best-practices-audit.json の checks[].target に .claude/dispatch-brief.md と一致する物が無い。target の無い paired-evaluation（49-58 行）は行動評価の依頼ではないので当てない",
+      "source_url": ""
+     },
+     {
+      "id": "checks.json の種別ごとの検査",
+      "verdict": "適用外",
+      "evidence": "harness_check.sh の X00「検査対象外の種別（独立レビュアーの判定のみ）」。.claude/dispatch-brief.md は CLAUDE.md・rules・skill・agent・hook・settings のどれでもない",
+      "source_url": ""
+     }
+    ],
+    "findings": [
+     {
+      "severity": "major",
+      "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+      "location": ".tmp/work/CR-185/dispatch-brief.new.md:11（相手は .claude/skills/mcp-server-setup/SKILL.md:53、.claude/skills/playwright-mcp-e2e-testing/SKILL.md:40）",
+      "harm": "MCP の版を上げる課題の受け手は、skill の手順では 39 本のうち serena.md・playwright.md の写しも同じ版に直せと言われ、11 行めでは変えるなと言われる。skill の文に従うと、利用者の答えに反する変更がまた入る。12 本に入っていた直しのうち 0cec626 は、この 2 本を変えている。",
+      "fix": "11 行めの「対の skill を直す時も同じ」を「対の skill を直す時も、skill の文が写しも直すと書いていても（mcp-server-setup・playwright-mcp-e2e-testing の版）同じ」とする。skill の 2 か所は、判断のページの 44 の答えが出た後に、答えに合わせて直すよう CR-187 に残す。"
+     },
+     {
+      "severity": "minor",
+      "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+      "location": ".tmp/work/CR-185/dispatch-brief.new.md:11",
+      "harm": "例外が無いので、利用者が承認した直し（判断のページの 44a の 1 件ずつの承認、44c の戻し）を起点が渡した時、受け手が止まるか、どちらに従うか迷う。44b が選ばれると「誤りの直しでも変えない」は答えと逆になる。答えを待つ今の時点では、文は正しい。",
+      "fix": "「起点が渡す文に、利用者の承認があると書かれた物を除く」を足す（同じ file の 29 行め「起点が渡す文で任された時だけ」と同じ形）。44 の答えが出たら、この行を見直す。"
+     },
+     {
+      "severity": "minor",
+      "criterion_id": "verification.give-a-check-and-show-evidence",
+      "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+      "location": ".tmp/work/CR-185/dispatch-brief.new.md:11",
+      "harm": "「統合」は pairs（31 件）と workflows（39 件）の両方にあり、file は約 145KB で 1 回の Read に収まりにくい。受け手が見る欄を探す手間が出る。結果の 39 本は変わらない。",
+      "fix": "「（… の `workflows` のうち `verdict` が「統合」の物）」と欄の名前を書く。"
+     },
+     {
+      "severity": "info",
+      "criterion_id": "claude-md.line-necessity",
+      "source_url": "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
+      "location": ".tmp/work/CR-185/dispatch-brief.new.md:3",
+      "harm": "この file を読むのは起点から課題を任された受け手なので、起点や別の session が自分で直す時には、この行は届かない。",
+      "fix": "今回は直さなくてよい。受け手以外からも 39 本への変更が入るなら、置き場を見直す。"
+     }
+    ],
+    "not_verified": [
+     "hook・権限に止められた操作は無い",
+     "principle_scope.py --check は動かしていない（原則のカタログと対応表は、この変更に入っていない）",
+     "12 本に入った直しの承認の有無は、判断のページと台帳の記述によった。会話の記録では確かめていない"
+    ]
+   }
+  },
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/dispatch-brief.md": "6eb7f0d10dbab91c990c98e86c10fd421e50f410"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "ea67a005e0e9b306ade904688753119b88ac6f04",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "df8357f9b29b20d3c76512bddc2fc6ba86611de2",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "b37a078b2d7ba416c6b2b776963062389422a4da"
+   },
+   "previous": {
+    ".claude/dispatch-brief.md": "28b6c45dba2eb8d530cfd7166e6b92a9100c0b13"
+   },
+   "principles": [
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.emphasis-single-line",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "workflow.self-contained-spec",
+    "verification.give-a-check-and-show-evidence"
+   ],
+   "commands": [
+    {
+     "cmd": "git hash-object .tmp/work/CR-185/dispatch-brief.new.md .tmp/work/CR-185/dispatch-brief.new1.md .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "6eb7f0d10dbab91c990c98e86c10fd421e50f410 / 28b6c45dba2eb8d530cfd7166e6b92a9100c0b13 / a4d4b7b42a51443f7392855d9fc264a5463e12a1"
+    },
+    {
+     "cmd": "git diff --no-index .tmp/work/CR-185/dispatch-brief.new1.md .tmp/work/CR-185/dispatch-brief.new.md",
+     "exit_code": 1,
+     "output": "差分あり（1 は差分がある時の正常な値）。変わったのは 11 行めだけ"
+    },
+    {
+     "cmd": "git diff --no-index --stat .claude/dispatch-brief.md .tmp/work/CR-185/dispatch-brief.new.md",
+     "exit_code": 1,
+     "output": "1 file changed, 1 insertion(+)"
+    },
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "BP02 PASS、X00 PASS（検査対象外の種別）、SUMMARY FAIL=0 WARN=0 targets=1。当たったのは今リポジトリにある版の中身。新しい版は .tmp にあるので対象に取れない（前の回に exit 2 を確認）。X00 は種別による判定"
+    },
+    {
+     "cmd": "git grep -nE '写し(も|を|に)|原文(も|を)|元の?プロンプト(も|を)|原本(も|を)' -- skill の SKILL.md と references（後ろで workflows・原文・原本・元プロンプトの行に絞った）",
+     "exit_code": 0,
+     "output": "39 本の写しを直せと求める文は、mcp-server-setup/SKILL.md:53 と playwright-mcp-e2e-testing/SKILL.md:40 の 2 か所"
+    }
+   ],
+   "environment": "Windows 11、Python 3.11、審査役のモデル claude-opus-5-6",
+   "results": {
+    "overall_reason": "前の回の major 1 件と minor 2 件は解けた。足した文から、合否に関わる新しい食い違いは見つからない。blocker 0・major 0・minor 0・info 2、点数 100。",
+    "results": [
+     {
+      "id": "前の major: skill 2 つの文との食い違い（claude-md.contradictions-picked-arbitrarily）",
+      "verdict": "PASS（解けた）",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11「対の skill を直す時は、skill の文が「写しも直す」と書いていても（`mcp-server-setup`・`playwright-mcp-e2e-testing`）、skill の側だけを直す」。.claude/skills/mcp-server-setup/SKILL.md:53 と .claude/skills/playwright-mcp-e2e-testing/SKILL.md:40 の文は残るが、受け手がどちらに従うかは決まった。skill の SKILL.md と references を「写し・原文・原本・元プロンプト」の語で探し直し、39 本を直せと求める文はこの 2 か所のほかに見つからなかった（.claude/skills/review-blog/SKILL.md:169 の原本は 39 本に入らない）",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions"
+     },
+     {
+      "id": "前の minor: 承認された直しの例外（claude-md.contradictions-picked-arbitrarily）",
+      "verdict": "PASS（解けた）",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11「起点が渡す文に、利用者の承認があると書かれた物は除く」。docs/pages/decisions.json:1212 の 44a「1 件ずつ承認をもらわない限り触らない」と、1214 の 44c の戻しを渡せる。同じ file の 29 行め「起点が渡す文で任された時だけ」とも同じ形",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions"
+     },
+     {
+      "id": "前の minor: 39 本を見る欄（verification.give-a-check-and-show-evidence / workflow.self-contained-spec）",
+      "verdict": "PASS（解けた）",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11「`.claude/review-history/docs-redundancy/2026-12-19.json` の `workflows` のうち、`verdict` が「統合」の物」。欄の名前は JSON の実物と合い、前の回に数えた 39 件になる",
+      "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+     },
+     {
+      "id": "claude-md.emphasis-single-line / claude-md.drop-older-model-prompting / claude-md.line-necessity / claude-md.include-exclude",
+      "verdict": "PASS",
+      "evidence": ".tmp/work/CR-185/dispatch-brief.new.md:11。足した語も平叙文で、強調や急かす語は無い。長くなった分は、対象の特定・skill の文との優先・例外で、どれもコードから読み取れない",
+      "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing"
+     },
+     {
+      "id": "事実: 利用者の答え、CLAUDE.md・AGENTS.md との関係、hook か deny の要否",
+      "verdict": "PASS",
+      "evidence": "前の回と同じ",
+      "source_url": ""
+     },
+     {
+      "id": "公式照合の観点JSON と checks.json の種別ごとの検査",
+      "verdict": "該当なし・適用外",
+      "evidence": "前の回と同じ（一致する target が無い。X00 は検査対象外の種別）",
+      "source_url": ""
+     }
+    ],
+    "findings": [
+     {
+      "severity": "info",
+      "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+      "location": ".tmp/work/CR-185/dispatch-brief.new.md:11",
+      "harm": "今は無い。判断のページの 44b（誤りの直しだけは入れてよい）が選ばれた時は、「誤りの直しでも変えない」が答えと逆になる。",
+      "fix": "今回は直さなくてよい。44 の答えが出た時に、skill 2 つの文と一緒にこの行も見直すよう、CR-187 に残す。"
+     },
+     {
+      "severity": "info",
+      "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+      "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+      "location": ".tmp/work/CR-185/dispatch-brief.new.md:11",
+      "harm": "末尾の「物は除く」は、承認された直しだけとも、その file 全体とも読める。広く読むと、承認の無い別の直しまで同じ file に入りうる。起点が承認の範囲を書けば起きにくい。",
+      "fix": "任意。「利用者の承認があると書かれた直しは除く」とすると 1 通りに読める。直さない時は、起点が渡す文に承認の範囲を書く。"
+     }
+    ],
+    "not_verified": [
+     "hook・権限に止められた操作は無い",
+     "skill の中の探し直しは語の一致によるもので、別の言い方で写しの直しを求める文は見落としうる",
+     "principle_scope.py と check_skill_review_consistency.py は前の回に exit 0 で、今回は動かしていない",
+     "12 本に入った直しの承認の有無は、前の回と同じく台帳と判断のページの記述によった"
+    ]
+   }
+  }
+ ],
+ "audited": [
+  "監査PASS 6eb7f0d10dbab91c990c98e86c10fd421e50f410 .claude/dispatch-brief.md"
+ ]
+}

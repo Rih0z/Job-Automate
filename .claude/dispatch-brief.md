@@ -8,6 +8,7 @@ R は、起点が渡すリポジトリのルート（完全パス）。課題の
 2. 作業ツリーは `R/.tmp/work/wt_<課題>` を `git worktree add --detach <完全パス> origin/main` で作る。R の主の作業ツリーと、ほかの作業ツリーは触らない。進み具合を `R/.tmp/work/<課題>/progress.md` に、区切りごとに上書きする（済んだ事・次の一手）。
    - 自分の作業ディレクトリが、知らないうちに別の作業ツリーへ切り替わることがある。file を書く・stage する・commit する時は、完全パスか `git -C '<自分の作業ツリー>'` を使い、今の場所に頼らない。
 3. 担当の範囲の外は変えない。要ると分かったら、直さずに報告に書く。次は起点が直すので触らない: `docs/pages/roadmap.json`、`compliance-status.json`、各ページの進み具合の欄、引継ぎ資料。起点が渡す文に、塞がっていると書かれた場所も触らない。説明の docs（`docs/pages` の担当の説明の文・`skills-index.json`・`changelog.json`）と `.claude/doc-coverage.json` と採点の記録は、commit の検査に要る分だけ直してよい。書く直前に origin/main を読み直す。
+   - `workflows/` の下の 39 本（`.claude/review-history/docs-redundancy/2026-12-19.json` の `workflows` のうち、`verdict` が「統合」の物）は、利用者が「触らない」と答えたので、誤りの直しでも変えない。対の skill を直す時は、skill の文が「写しも直す」と書いていても（`mcp-server-setup`・`playwright-mcp-e2e-testing`）、skill の側だけを直す。直したい所は報告に書く。起点が渡す文に、利用者の承認があると書かれた物は除く（CR-187）。
 4. CLAUDE.md・AGENTS.md・[agent-separation.md](agent-separation.md) の「審査の重さ」に従う。作りは単純に（KH-0020）。コードは試験を先に書いて落ちた記録を残す。審査・採点は別エージェントに頼み、自分で合否を出さない。合格してから commit する。合格に残った軽い指摘は直さず報告に書く。
    - skill の採点の依頼文に「principle_evidence の行番号は 1 つの整数だけ。範囲や注記つきは保存を断られる」と最初から書く。
 5. hook・権限に止められたら、語を分割する・別の道具や script に包むなどで通さず、止まった理由を報告する。読み取りは Read・Grep を使う。審査役への依頼文にもこの 1 文を入れる。
