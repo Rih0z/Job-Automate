@@ -229,7 +229,7 @@
     }
   },
   "blocker_checks": {
-    "note": "スコア対象外で、スコアに関わらず最優先で是正する。misattribution と audience_underassertion は事実の誤り、instruction_echo は依頼者の指示文が表示に漏れる誤り、single_meaning は読み方が 2 通りに割れる誤り、conveyance は非専門の読み手が言い直せない誤り、parenthetical_note・spoken_language・repeated_caveat は書き方の必須。conveyance は、語の意味の正誤と説明の有無を見るので、元の英語の行や用語の説明など、判定に使う資料が採点入力にある時だけ判定し、無い時は対象外として報告する（calque-terms.json で source_required が false の項目〈CT-05 など〉は、資料が無くても判定する）",
+    "note": "スコア対象外で、スコアに関わらず最優先で是正する。misattribution と audience_underassertion は事実の誤り、instruction_echo は依頼者の指示文が表示に漏れる誤り、single_meaning は読み方が 2 通りに割れる誤り、conveyance は非専門の読み手が言い直せない誤り、parenthetical_note・spoken_language・repeated_caveat は書き方の必須。conveyance は、判定に使う資料が採点入力に無い時も判定する。対象外にするのは、元の英語を示せる資料が無い時の calque_wording と、比較先の資料が無い時の新規かどうかの判定だけで、対象外として報告する（calque-terms.json で source_required が false の項目〈CT-05 など〉は、資料が無くても判定する）",
     "items": [
       {
         "id": "misattribution",
