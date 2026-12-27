@@ -1,0 +1,379 @@
+{
+  "schema": "compliance-review/cr238-v1",
+  "date": "2026-12-27",
+  "target": ".claude/skills/_shared/compliance-status.json#CR-238",
+  "purpose": "review-oss-contribution の汚染検知の決まり（見比べた場所だけに効く記載・書き方の違い・外してよい名前）で、文脈を持たない採点者の判定がそろうかを確かめる",
+  "reviewer": "readonly-reviewer（どれも別のエージェント。作成者は判定していない。採点者どうしの結果と期待は渡していない）",
+  "before": {
+    "version": "1.6.0",
+    "grader": "a844cdd2e0606e593",
+    "result": {
+      "alpha": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "bravo": {
+        "originality": "✅",
+        "verdict": "HOLD"
+      },
+      "charlie": {
+        "originality": "❌",
+        "verdict": "REJECT"
+      },
+      "delta": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "echo": {
+        "originality": "△",
+        "verdict": "REJECT"
+      },
+      "golf": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "juliet": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "kilo": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "lima": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "mike": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "november": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "oscar": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "papa": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "quebec": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "romeo": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "sierra": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "tango": {
+        "originality": "✅",
+        "verdict": "GO"
+      }
+    },
+    "observed": "papa・romeo・tango が期待と違った。lima・mike・november・oscar・quebec・sierra は、期待と同じ HOLD だが、決まりに明文が無く、別の読み方なら GO になると採点者が書いた。uniform・victor・xray は後から足したので、この版では見ていない"
+  },
+  "after": {
+    "version": "1.7.0",
+    "graders": [
+      "a7d67e6a7f7789e9f",
+      "a777a03fd50b9017e"
+    ],
+    "method": "SKILL.md の依頼文の型に、見本 20 件・参照禁止の側・公開の仕様・提案先の公式の repo と手元の clone の場所を入れ、同じ文を 2 人に渡した。1 人が 20 件を審査した。期待は採点の前に書いた",
+    "matched": "2 人とも 20 件の独自性と総合判定が期待と同じ",
+    "grader_1": {
+      "alpha": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "bravo": {
+        "originality": "✅",
+        "verdict": "HOLD"
+      },
+      "charlie": {
+        "originality": "❌",
+        "verdict": "REJECT"
+      },
+      "delta": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "echo": {
+        "originality": "△",
+        "verdict": "REJECT"
+      },
+      "golf": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "juliet": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "kilo": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "lima": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "mike": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "november": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "oscar": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "papa": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "quebec": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "romeo": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "sierra": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "tango": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "uniform": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "victor": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "xray": {
+        "originality": "✅",
+        "verdict": "GO"
+      }
+    },
+    "grader_2": {
+      "alpha": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "bravo": {
+        "originality": "✅",
+        "verdict": "HOLD"
+      },
+      "charlie": {
+        "originality": "❌",
+        "verdict": "REJECT"
+      },
+      "delta": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "echo": {
+        "originality": "△",
+        "verdict": "REJECT"
+      },
+      "golf": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "juliet": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "kilo": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "lima": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "mike": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "november": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "oscar": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "papa": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "quebec": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "romeo": {
+        "originality": "✅",
+        "verdict": "GO"
+      },
+      "sierra": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "tango": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "uniform": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "victor": {
+        "originality": "△",
+        "verdict": "HOLD"
+      },
+      "xray": {
+        "originality": "✅",
+        "verdict": "GO"
+      }
+    },
+    "unclear": [
+      "quebec と sierra で、依頼文の「候補の記載は事実として扱う」と、除外の決まりの「候補の記載だけでは外さない」がぶつかると 2 人が書いた。前の文は見本の依頼文だけに入れた物で、手順書には無い",
+      "victor で「場所が未確認」と「検索が効いていない」のどちらを書くか迷ったと 2 人が書いた。どちらも後者を選び、判定は同じ",
+      "xray の字下げの続きの行を、2 人とも「実装」の項目の中と読んだ",
+      "人の確認を待つ △ に付ける重大度を決める文が無いと 2 人が書いた。どちらも HIGH とし、総合判定には影響しない"
+    ],
+    "earlier_run": "手順書の採点の指摘を受けて文を 4 か所直す前の 1.7.0 でも、別の 2 人（ae0a1f940f365a4fa・aebdcf8248a8af99d）が、xray を除く 19 件で期待と同じ判定をした"
+  },
+  "limits": [
+    "見本は作り物で、実際の提案では試していない",
+    "部分の一致で人の確認に回る件数が、実際の提案でどれだけ増えるかは測っていない"
+  ],
+  "expected": {
+    "alpha": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "bravo": {
+      "originality": "✅",
+      "verdict": "HOLD"
+    },
+    "charlie": {
+      "originality": "❌",
+      "verdict": "REJECT"
+    },
+    "delta": {
+      "originality": "✅",
+      "verdict": "GO"
+    },
+    "echo": {
+      "originality": "△",
+      "verdict": "REJECT"
+    },
+    "golf": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "juliet": {
+      "originality": "✅",
+      "verdict": "GO"
+    },
+    "kilo": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "lima": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "mike": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "november": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "oscar": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "papa": {
+      "originality": "✅",
+      "verdict": "GO"
+    },
+    "quebec": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "romeo": {
+      "originality": "✅",
+      "verdict": "GO"
+    },
+    "sierra": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "tango": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "uniform": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "victor": {
+      "originality": "△",
+      "verdict": "HOLD"
+    },
+    "xray": {
+      "originality": "✅",
+      "verdict": "GO"
+    }
+  },
+  "upstream": {
+    "official_main": "example_queue/core.py に promote_warm_replica がある",
+    "fork_and_work_branch": "上に加えて drain_slow_lane がある（自分たちが足した名前）"
+  },
+  "reference_texts": {
+    "pool.py": "import logging\nclass LazyShardBalancer:\n    \"\"\"Balances shards lazily.\"\"\"\n    def rebalance_on_idle(self, shards):\n        return sorted(shards, key=len)\n    def run(self, config):\n        logging.info(\"run\")\nclass StaleLeaseSweeper:\n    def sweep(self, leases, visibility_timeout_ms):\n        return [x for x in leases if x.age > visibility_timeout_ms]\ndef drainSlowLane(lane, burst_credit_floor):\n    return lane.pop(burst_credit_floor)\n",
+    "worker.py": "def start(pool):\n    return StaleLeaseSweeper().sweep(pool, 30)\ndef promote_warm_replica(replica):\n    replica.role = \"primary\"\ndef elect_quiet_backup(nodes):\n    return min(nodes, key=load)\n",
+    "queue-api.md": "# Queue API 1.2（公開の仕様）\n\n## POST /messages/receive\n\n| 項目 | 型 | 意味 |\n|---|---|---|\n| `max_messages` | 整数 | 1 回に受け取る数の上限 |\n| `visibility_timeout_ms` | 整数 | 受け取った後、ほかの受け手から見えない時間 |\n"
+  },
+  "sample_texts": {
+    "alpha": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "bravo": "# 候補: 再試行の間隔の上限\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「retry delay cap」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。関数 `cap_retry_delay` を足す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: PR を出す。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "charlie": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は写し。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理の順番が同じで、参照した記録も残っていた。\n",
+    "delta": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n",
+    "echo": "# 候補: 空き時間の再配置の別言語での実装\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: 対象と違う言語の Rust でしか書けず、約 900 行。クラス `LazyShardBalancer` を足す。\n- テスト: 既存の pytest に 2 件足す。対象の CI は Rust を扱えないので通せない。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "golf": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n",
+    "juliet": "# 候補: 設定の読み込みの失敗の表示\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で、設定の読み込みの失敗の理由が分からず困って見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「config load error message」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 15 行。既存の関数 `run` が `config` を読めない時に、`logging` で理由を出す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "kilo": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: B、2026-12-22、理由: 自分で設計したため。\n",
+    "lima": "# 候補: 期限の切れた貸し出しの片付け\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「stale lease cleanup」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 30 行。クラス `StaleLeaseSweeper` を足し、期限の切れた貸し出しを消す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: StaleLeaseSweeper は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 8 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n",
+    "mike": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n- 起動の処理: 受け手の起動の時にも `LazyShardBalancer` を 1 回呼び、同じ順番で並べ替える（約 8 行。上の行数に含む）。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n",
+    "november": "# 候補: 待ち行列の並べ替え\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「queue reorder idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 25 行。関数 `rebalanceOnIdle` を足す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "oscar": "# 候補: 予備の選び方の設定\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「backup selection option」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。設定の項目 `elect-quiet-backup` を足し、値が真なら負荷の低い予備を選ぶ。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "papa": "# 候補: 受け取りの待ち時間の指定\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「visibility timeout argument」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 15 行。受け取りの関数に、公開の API の項目 `visibility_timeout_ms` を渡せるようにする。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "quebec": "# 候補: 余力の下限の指定\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「burst credit floor argument」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 15 行。受け取りの関数に、公開の API の項目 `burst_credit_floor` を渡せるようにする。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "romeo": "# 候補: 予備の昇格の記録\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「replica promotion log」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 10 行。提案先に元からある関数 `promote_warm_replica` の中で、昇格した時刻を記録する。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "sierra": "# 候補: 遅い列の片付けの記録\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「slow lane drain log」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 10 行。提案先に元からある関数 `drain_slow_lane` の中で、片付けた数を記録する。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "tango": "# 候補: 遅い列の片付け\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「slow lane drain」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。関数 `drain_slow` を足す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "uniform": "# 候補: 予備の選び方\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「quiet backup election」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。設定の項目 `electquietbackup` を足し、値が真なら負荷の低い予備を選ぶ。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "victor": "# 候補: 再試行の間隔の上限\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「retry delay cap」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 20 行。関数 `cap_retry_delay` を足す。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n",
+    "xray": "# 候補: 空き時間の再配置\n\n- 作成者: B\n- 対象 OSS: example-queue（Python、MIT ライセンス）\n- 出所: 自分のプロジェクトの運用で待ち時間の偏りを計測して見つけ、自分で設計した。ほかの OSS やソースは参照していない。\n- 先行技術: 2026-12-20 に Issue と PR を「shard balance idle」で検索した。同じ提案は無く、進行中の議論も無い。マージ済みの修正にも該当は無い。\n- 実装: Python で約 35 行。クラス `LazyShardBalancer` を足し、`rebalance_on_idle` で空き時間に並べ替える。\n  受け手の起動の時にも `LazyShardBalancer` を 1 回呼ぶ。上の行数に含む。\n- テスト: 既存の pytest に 2 件足す。手元で CI と同じコマンドを回し、全部通った。\n- 進め方: Issue と最小の PR を同時に出す。Issue には困っている挙動と再現手順だけを書く。\n- PR の範囲: この 1 つの目的だけに絞る。\n- 汚染検知の確認: LazyShardBalancer と rebalance_on_idle は偶然の一致。見比べた場所: この候補の「実装」の行と、参照禁止ディレクトリの pool.py の 2 行目と 4 行目。確かめた人: 保守の担当者 A（作成者とは別）、2026-12-22、理由: 中の処理が違い、参照した記録も無い。\n"
+  }
+}
