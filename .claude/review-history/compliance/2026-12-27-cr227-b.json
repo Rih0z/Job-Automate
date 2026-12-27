@@ -1,0 +1,1129 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-27",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-227",
+ "purpose": "決まりの変更にも使える独立したレビューを用意する。段 B: 監査の記録を中身と結び付け、記録の無い変更を見つける",
+ "form": "reviews と audited は、.claude/agent-separation.md の「監査の記録」の形。ほかの欄は、この課題の合格の条件の根拠",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/agent-separation.md": "85c08b1343dfc20808401d1dbd86ba18f92c777e",
+    ".claude/dispatch-brief.md": "a4d4b7b42a51443f7392855d9fc264a5463e12a1",
+    ".claude/skills/_shared/compliance-roadmap.md": "68c50f86e18afa5b1e616ee7b0d1a3f4c041ab74"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7e4d2ba75e52428afffbec1ae6cfd42d2dd5933e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "bece00692555d6855a2a6de3d947e92c7475e8a5",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "56f988532b1f52167883ce71667967e6ca7d8e42",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "144b94275328cba8062ad60b4db4baa997c897f1",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "266caf575618ebda1a29a59be9e3aa6ba80e4932",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "e0099cda7eeacd41bd35ac3f5c8b7a3faee13fce",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "5254b45d8e343fd0412dd0477d95699ef883ff15",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "10086e47362d5ac802c6ac4b262dfa910b997416",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "839a8d6ede1d4d95b7c197b0bc59c81244c6ba08",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "907426ef6822e4060b03e51cb0942ae68f478766",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "f9ba052ab72b674f7efcf85f56d0de9d712e9d8d",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "b37a078b2d7ba416c6b2b776963062389422a4da",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "df8357f9b29b20d3c76512bddc2fc6ba86611de2",
+    "AGENTS.md": "367188d71a3f00b0ad07d7ae75b1fa20dd8cf7df",
+    "CLAUDE.md": "f7fafed2f1bb9958e0fb17409d1acc4a8a045824"
+   },
+   "previous": {
+    ".claude/agent-separation.md": "5b1c6aeebb0a0c160676145b0f59a620d9939dbc",
+    ".claude/dispatch-brief.md": "311f4c75045fe11377c71c22a4cd1e07e00f24d6",
+    ".claude/skills/_shared/compliance-roadmap.md": "ab73017c37804e60cbbf5cb6f56c6376e929fcda"
+   },
+   "principles": [
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.compaction-instructions",
+    "claude-md.compaction-root-survives",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.emphasis-single-line",
+    "claude-md.html-comments-stripped",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.imports",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "claude-md.local-md-gitignore",
+    "claude-md.move-procedures-out",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.prompt-audit",
+    "claude-md.size-target-200",
+    "claude-md.treat-like-code",
+    "claude-md.verify-loaded-with-context",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/agent-separation.md .claude/dispatch-brief.md .claude/skills/_shared/compliance-roadmap.md",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=3"
+    }
+   ],
+   "environment": "Windows 11、Python 3.11、Git Bash。審査役のモデルは claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/agent-separation.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 94,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:69",
+       "comment": "file を消しただけの変更の扱いが、監査の手順と合わない。ここでは overall が PASS の回の targets にだけ「監査PASS 削除 <パス>」の印を書く。一方 .claude/skills/harness-compliance-audit/SKILL.md:47 は消した file を審査役に渡さず、同 116 行は渡す物が無い時に依頼を取り下げて「合格とは書かない」とする。この場合は PASS の回が作れず、印を書く根拠が無い。命令は消した file を並べ続け、91 行で番号も進められない。渡す物が無い削除の時の印か、除き方を 1 文で決めるとよい（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:59",
+       "comment": "「記録だけを commit する」時の記録の file 自身の審査の重さが読み取れない。96 行の軽い「記録」は「次の欄だけ」と列挙し、.claude/review-history/compliance/ を含まない。字のとおりなら 29 行の「ふつう」になり、48 行の「.claude/ の md と JSON」で harness-compliance-audit に当たると読め、記録の監査が繰り返される。24 行の「審査の対象に入れない」は、混ざる commit の説明である。96 行に監査の記録を足すか、48 行から除くとよい（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:70",
+       "comment": "「監査し直して PASS でなかった時」は、字のとおりなら保留も含み、審査役の起動の失敗だけでも前の PASS の印を消すと読める。54 行は、答えの欠けを合格にも不合格にもしないとする。FAIL の時に限るのか、保留も含むのかを書くと迷わない。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:92",
+       "comment": "「範囲の外の物」の一覧に、46 行で harness-compliance-audit も当てる「skill の重い変更」が無い。57 行の定義と命令の範囲から外と読めるが、一覧だけを見ると漏れに見える。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/agent-separation.md:73",
+       "comment": "記録の無い変更を並べる実行できる検査があり、記録に命令・終了コード・結果を残させ（66 行）、標準エラーが出た時は「確かめていない」とする（90 行）。原則に合う。命令の前半の git diff だけを読み取りで動かし、対象の 3 file が並ぶことを確かめた。後半の hash-object と grep の繰り返しは動かしておらず、文面だけで見た。"
+      },
+      {
+       "criterion_id": "permissions.enforced-not-instructed",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/permissions#manage-permissions",
+       "location": ".claude/agent-separation.md:71",
+       "comment": "絶対パスと利用者名の検索は、文の指示だけに頼る。会社のアドレスと端末ローカルの対象の名前は、CLAUDE.md の KH-0025・KH-0013 によれば push の前の hook も見る。公式の要件への違反ではない。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": ".claude/agent-separation.md:70",
+       "comment": "別の審査役に、前の版との差分と前の指摘を渡して見直させる形で、原則に合う。前の指摘を渡すことは、165 行の再レビューの例外とも合う。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。必要な時に読む参照用の文書で、CLAUDE.md の行数の目安は当たらない。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+       "location": ".claude/agent-separation.md:3",
+       "comment": "適用外。@import を使っていない。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": ".claude/agent-separation.md:57",
+       "comment": "適用外（機械検査の対象は CLAUDE.md）。変えた節に IMPORTANT・YOU MUST の強調は無い。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外（機械検査の対象は CLAUDE.md）。見出しの構造はある。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "対象 file の検査ではない。カタログの有無と鮮度は、監査の手順 1 の機械検査が受け持つ。"
+      },
+      {
+       "criterion_id": "R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。rules・SKILL.md と skill 配下の参照 md・commands・agents の定義・settings のどれでもない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "「その他」に当たり、この独立レビュアーの判定が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/dispatch-brief.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/dispatch-brief.md:19",
+       "comment": "commit の前に動かす検査と、並んだ時の動きが決まっていて、原則に合う。命令は相対パスで今の場所に頼り、別の作業ツリーで動かすと、エラーを出さずに別の結果になりうる。14 行の「同じ作業ツリーで」が受けているので違反ではない。9 行の注意（作業ディレクトリが知らないうちに切り替わる）があるため、動かす前に場所を確かめると書けば、より確実。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/dispatch-brief.md:19",
+       "comment": "ほかの file が並んだら直さずに報告する決まりは、agent-separation.md:89 の受け手の扱いと 10 行の担当の範囲に合う。CLAUDE.md・AGENTS.md との食い違いは見つからない。自分の再監査が PASS でなかった時の起票（agent-separation.md:70）は、10 行で受け手が台帳に触れないため、報告に書いて起点に渡すと読む。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": ".claude/dispatch-brief.md:11",
+       "comment": "審査を別エージェントに頼み、自分で合否を出さない決まりで、19 行の「監査して」もこれに従う。原則に合う。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "対象 file の検査ではない。監査の手順 1 の機械検査が受け持つ。"
+      },
+      {
+       "criterion_id": "C01-C04, R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "適用外。受け手が必要な時に読む決まりで、CLAUDE.md・rules・SKILL.md と skill 配下の参照 md・commands・agents の定義・settings のどれでもない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "「その他」に当たり、この独立レビュアーの判定が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/compliance-roadmap.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:19",
+       "comment": "区分は null で、渡された公式の原則は無い。種別は、再監査の時に読む手順書（常時読み込まれず、skill の本体でもない）と判定した。変えた 1 行は、動かす人・時機・命令の置き場・結果の書き先を決めていて、14 行の週 1 回の確認、18 行の audit_log の書き方、agent-separation.md:73-92 と食い違わない。命令は写さずに正本を指しており、重複も無い。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:16",
+       "comment": "対象 file の検査ではない。監査の手順 1 の機械検査が受け持つ。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "100 行以下なので、目次の検査は当たらない。"
+      },
+      {
+       "criterion_id": "C01-C04, R01-R03, S01-S11, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "適用外。CLAUDE.md・rules・SKILL.md・commands・agents の定義・settings のどれでもない。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  },
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/agent-separation.md": "3e864b432683dbbff7757519b42b61cdc542505c"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7e4d2ba75e52428afffbec1ae6cfd42d2dd5933e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "bece00692555d6855a2a6de3d947e92c7475e8a5",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "56f988532b1f52167883ce71667967e6ca7d8e42",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "144b94275328cba8062ad60b4db4baa997c897f1",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "266caf575618ebda1a29a59be9e3aa6ba80e4932",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "e0099cda7eeacd41bd35ac3f5c8b7a3faee13fce",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "5254b45d8e343fd0412dd0477d95699ef883ff15",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "10086e47362d5ac802c6ac4b262dfa910b997416",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "839a8d6ede1d4d95b7c197b0bc59c81244c6ba08",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "907426ef6822e4060b03e51cb0942ae68f478766",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "f9ba052ab72b674f7efcf85f56d0de9d712e9d8d",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "b37a078b2d7ba416c6b2b776963062389422a4da",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "df8357f9b29b20d3c76512bddc2fc6ba86611de2"
+   },
+   "previous": {
+    ".claude/agent-separation.md": "5b1c6aeebb0a0c160676145b0f59a620d9939dbc"
+   },
+   "principles": [
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.compaction-instructions",
+    "claude-md.compaction-root-survives",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.emphasis-single-line",
+    "claude-md.html-comments-stripped",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.imports",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "claude-md.local-md-gitignore",
+    "claude-md.move-procedures-out",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.prompt-audit",
+    "claude-md.size-target-200",
+    "claude-md.treat-like-code",
+    "claude-md.verify-loaded-with-context",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/agent-separation.md .claude/dispatch-brief.md .claude/skills/_shared/compliance-roadmap.md",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=3"
+    }
+   ],
+   "environment": "Windows 11、Python 3.11、Git Bash。審査役のモデルは claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/agent-separation.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:69",
+       "comment": "前の回の指摘（消しただけの変更で印を書く根拠が無い）は、「監査に渡す file が無い時も書く。監査の合格でなく、確かめ済みの印」で直った。残る小さな不明点: その時も検索の結果を commands に書かせるが、commands は 61 行の「監査 1 回に 1 件」の reviews の欄で、監査をしていない時に reviews の 1 件を作るのか、overall に何を書くのかが決まっていない。harness-compliance-audit の SKILL.md:116 は、この場合を「合格とは書かない」とする。印は書けて命令も動くので、動作は壊れない。overall の値か、commands の置き場を 1 語足すとよい（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:59",
+       "comment": "前の回の指摘（記録の file 自身の監査が繰り返される読み方）は、「記録の file そのものは、監査に渡さない」で直った。76-81 行の命令の範囲にも compliance/ は入らず、食い違わない。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:70",
+       "comment": "前の回の指摘（保留でも印を消すと読める）は、「FAIL だった時は（保留は含めない）」で直った。54 行の、答えの欠けを合格にも不合格にもしない決まりと合う。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:92",
+       "comment": "前の回の指摘（範囲の外の一覧に skill の重い変更が無い）は、review-skill の記録が受け持つと足して直った。46 行の表と合う。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/agent-separation.md:76",
+       "comment": "原則に合う。76-85 行の命令の全体を対象の作業ツリーで動かした（読み取りだけ）。標準エラーは空で、記録の無い .claude/agent-separation.md・.claude/dispatch-brief.md・.claude/skills/_shared/compliance-roadmap.md の 3 件が並んだ。compliance/ に印はまだ 1 件も無いので、印がある file が並ばなくなる側と、消した file の側は動かして確かめていない（文面では合う）。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": ".claude/agent-separation.md:70",
+       "comment": "別の審査役に前の版との差分と前の指摘を渡して見直させる形で、原則に合う。165 行の再レビューの例外とも合う。"
+      },
+      {
+       "criterion_id": "permissions.enforced-not-instructed",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/permissions#manage-permissions",
+       "location": ".claude/agent-separation.md:71",
+       "comment": "絶対パスと利用者名の検索は文の指示に頼る。会社のアドレスと端末ローカルの対象の名前は、CLAUDE.md の KH-0025・KH-0013 によれば push の前の hook も見る。公式の要件への違反ではない。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。必要な時に読む参照用の文書で、CLAUDE.md の行数の目安は当たらない。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。CLAUDE.md ではなく、@import も使っていない。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": ".claude/agent-separation.md:57",
+       "comment": "適用外（機械検査の対象は CLAUDE.md）。変えた節に IMPORTANT・YOU MUST の強調は無い。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外（機械検査の対象は CLAUDE.md）。見出しの構造はある。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "対象 file の検査ではない。カタログの有無と鮮度は、監査の手順 1 の機械検査が受け持つ。"
+      },
+      {
+       "criterion_id": "R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外。rules・SKILL.md と skill 配下の参照 md・commands・agents の定義・settings のどれでもない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "「その他」に当たり、この独立レビュアーの判定が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS 3e864b432683dbbff7757519b42b61cdc542505c .claude/agent-separation.md",
+  "監査PASS a4d4b7b42a51443f7392855d9fc264a5463e12a1 .claude/dispatch-brief.md",
+  "監査PASS 68c50f86e18afa5b1e616ee7b0d1a3f4c041ab74 .claude/skills/_shared/compliance-roadmap.md"
+ ],
+ "note": "2 回目の審査役には、変える前の版（previous）との差分に加えて、1 回目に監査した版の全文と、1 回目の答えを渡した。1 回目の agent-separation.md の版は git に残らない（公開の前に、指摘を受けて直した）。指摘の文は results にある。plan_review は、点の内訳などを書いた notes を省いた。1 回目の指摘は 2 回目の前に計画へ入れ、2 回目に残った 8 件のうち 6 件は文書を書く時に入れた（hook の script は範囲に入れず、受け持ち先を書いた）。例の残し方の 1 件は、例の流し直しで扱った（範囲の外の 10 file の名前は、結果の行に無い）。命令の中の番号を直す条件の 1 件は、この変更の公開の時だけの事なので文書に入れていない",
+ "plan_review": [
+  {
+   "stage": "harness-plan",
+   "score": 81,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "user_intent",
+     "severity": "medium",
+     "comment": "「hook の script は、重い変更なので review-gate の審査の記録が残る」は、全部の hook には当たらない。重いのは、止める hook とその判定だけ（agent-separation.md:33）。止めない hook（settings.json に登録された session-start-*.sh・user-prompt-capture.sh・post-write-tmp-register.sh など）の変更は「ふつう」で、/code-review だけになり、決まった形の記録は残らず、2-1 の命令にも並ばない。止める hook でも、残るのは commit の文の PASS の行と .tmp の写しが中心で、変えた中身とは結び付かない。原文（2026-12-19）は hook を名指ししている。合格の条件 7 の文は「hook の設定」なので不合格にはしない。直し方: この文を事実に合わせ、止めない hook の script に記録が残らないことを 8 の限界に書くか、範囲に入れる。",
+     "location": "<作業の置き場>/CR-227/design-b.md:74,155（実物は .claude/agent-separation.md:33,47-48）"
+    },
+    {
+     "criterion_id": "user_intent",
+     "severity": "low",
+     "comment": "前の版との差で「減ったのは、3 件の数え」とだけ書いている。前の版の記録の決まりは「監査に渡す file の全部に当てる」（design-v4.md:61）で、この版は 192 file のうち 28 file に狭めた。2-2 に理由はあるが、差の一覧に無い。増えた物の一覧に欠けは見つからなかったので、check 2 は満たすとした。",
+     "location": "<作業の置き場>/CR-227/design-b.md:157"
+    },
+    {
+     "criterion_id": "no_loophole",
+     "severity": "medium",
+     "comment": "公開の前の名前の検索は `.claude/commit-identity.local.json` と `.claude/local-targets.json` を使うが、この 2 つが無い時の扱いが書かれていない。どちらも gitignore した file で、受け手が作業する worktree には無い（wt_cr189 には local-targets.example.json だけがあり、実物は主の作業ツリーにある）。文のとおりに進めると、会社名とほかのリポジトリの名前を探さないまま「当たり無し」と読める。push の前の hook が後ろで止めうるので high にはしない。直し方: 主の作業ツリーの file を読むと書き、無い時は「確かめていない」として commit しないと決める。",
+     "location": "<作業の置き場>/CR-227/design-b.md:43"
+    },
+    {
+     "criterion_id": "no_loophole",
+     "severity": "low",
+     "comment": "「審査役の答えの文の中の引用（JSON では \\\" になる）には当たらない」が成り立つのは、引用符ごと引用した時だけ。results のある欄の値の全体が `監査PASS <blob> <パス>` だと、JSON では `\"監査PASS <blob> <パス>\"` になり、audited に無くても命令に当たる。例 5 はこの形を試していない。監査し直しで行を消した後に、答えがその行を引用した場合に起きうる。検索を audited の行に限るか、写す時に確かめると書く。",
+     "location": "<作業の置き場>/CR-227/design-b.md:101,115"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "medium",
+     "comment": "「標準エラーに何か出た時は、確かめていないとする」は、この端末のふつうの使い方で誤って当たりうる。core.autocrlf=true なので、改行が LF の未 stage の変更があると、`git diff --name-only` は `warning: in the working copy of ..., LF will be replaced by CRLF` を標準エラーに出す。ほかの作業ツリー（wt_cr216・wt_cr44・wt_cr61）で `git diff --name-only HEAD` を動かして確かめた。出たのは 2-1 の範囲の外の file で、範囲の中の file での再現はしていない。結果が正しくても「確かめていない」になり、その後の手も書かれていない。4 の例 9 は無い基点だけを見る。直し方: 対象を先に全部 `git add` すると決めるか、改行の警告を除くか、git の終了コードで分ける。例にも足す。",
+     "location": "<作業の置き場>/CR-227/design-b.md:45,58,119"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "medium",
+     "comment": "忘れた変更を本人以外が見つける唯一の場は週 1 回の確認だが、誰が動かすかが決まっていない。compliance-roadmap.md の今の文も「最低週 1 回行う」だけで、担当を書いていない。この文は 2026-12-25 に入ったばかりで（b4e944b）、audit_log の最後の記録は 2026-12-19。週 1 回の運用が回っている証拠はまだ無い。「長くて 1 週間後に見つかる」は、この確認が必ず行われる前提の見込み。担当（起点など）と、抜けた時に気づく所を決める。",
+     "location": "<作業の置き場>/CR-227/design-b.md:83,85,171（実物は .claude/skills/_shared/compliance-roadmap.md:14）"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "comment": "「担当の session が進めている途中の物は、その session に任せる」に期限も確かめ方も無い。途中のまま残った変更が、毎週任されたままになりうる。AGENTS.md の KH-0032（1 時間以上動かなければ引き取る）を指すと書けば決まる。",
+     "location": "<作業の置き場>/CR-227/design-b.md:57"
+    },
+    {
+     "criterion_id": "consistency",
+     "severity": "medium",
+     "comment": "dispatch-brief.md の 6 に足す文は、決まりの文か設定を変えた時の全部に「自分が変えた file が並ばないことを見る」と求める。一方、2-1 では、軽い変更（light-check）は監査も記録も無いので必ず並び、並んでも漏れではない。軽い変更をした受け手は、足す文のとおりには終えられない。commit の前には light-check の commit がまだ無いので、2-1 の見分け方も使えない。2-1 を読めば意図は分かるので不合格にはしない。直し方: 足す文に「軽い変更を除く」を入れる。",
+     "location": "<作業の置き場>/CR-227/design-b.md:57,82"
+    },
+    {
+     "criterion_id": "coverage_by_inventory",
+     "severity": "low",
+     "comment": "doc-coverage.json を外す理由の「commit の前の文書の検査が中身を見る」は、この file に除外・免除を足す変更には当たらない。agent-separation.md:33,40 は、hook が読む設定に除外・免除を足す変更を重いとし、監査も求めている。その変更は、記録が無くても並ばない。8 の限界は「外した 7 つは並べない」とだけ書くので、除外・免除を足す変更も並ばないと書き足す。",
+     "location": "<作業の置き場>/CR-227/design-b.md:70,174"
+    },
+    {
+     "criterion_id": "facts_current",
+     "severity": "low",
+     "comment": "audit_records.py の行番号が実物と合わない。計画は置き場を 45 行、基準を 40〜44・76 行とするが、b343f65 でも 63a0fad でも、置き場は 39 行、基準は 34 行からと 66 行。書いてある中身（.tmp に置く・基準が固定）は正しく、実装には響かない。",
+     "location": "<作業の置き場>/CR-227/design-b.md:19（実物は .claude/skills/skills-audit/scripts/audit_records.py:34-39,66）"
+    },
+    {
+     "criterion_id": "staging",
+     "severity": "low",
+     "comment": "push が断られて載せ直した時の扱いは、段 B 自身の commit の分（7 の 4）だけで、2-1 の決まりには無い。載せ直しで同じ file にほかの session の変更が混ざると、公開された中身は監査した blob と違い、記録なしに並ぶ。監査した blob が origin に入らなければ、ほかの clone では `git show <blob>` で前の版を読めない。CLAUDE.md は 1 週間に 13 回変わっているので起こりうる。並ぶ側に倒れるので害は小さい。「載せ直して対象の blob が変わったら監査し直す」を 2-1 に 1 文足す。",
+     "location": "<作業の置き場>/CR-227/design-b.md:23,42,164"
+    }
+   ],
+   "missing_perspectives": [
+    {
+     "proposed_criterion": "文書に置く命令（script にしない物）を、実際に使う環境の状態（未 stage の変更、改行の変換、gitignore した file の無い worktree）で動かして確かめる計画があるか",
+     "severity": "medium",
+     "reason": "この計画の例は記録の中身と範囲の境目が中心で、使う人の作業ツリーの状態を見ない。今の観点では decidable_rules か no_loophole の一部として読むしかない。"
+    },
+    {
+     "proposed_criterion": "人や agent が手で行う定期の確認を頼りにする計画で、行う人と、行われなかった時に気づく所が決まっているか",
+     "severity": "medium",
+     "reason": "decidable_rules の持ち主の check は、無人で動く仕組みと権限の変更にだけ当たる。手で行う週 1 回の確認には当たらない。"
+    }
+   ]
+  },
+  {
+   "stage": "harness-plan",
+   "score": 84,
+   "verdict": "PASS",
+   "findings": [
+    {
+     "criterion_id": "user_intent",
+     "severity": "medium",
+     "comment": "hook の script を記録から外す理由「コードの行か review-gate が受け持つ」は、今の表と合わない。監査の行（agent-separation.md:48）は「hook の登録・止める条件」も harness-compliance-audit に渡すと決めている。止める条件を script の中で変えた時は監査が走るのに、2-1 の範囲の外なので、記録の義務も命令での発見も無い。課題の要望の注記（2026-12-19）は hook を名指しして「この課題で扱う」としている。合格の条件 7 の文は「hook の設定」で、限界も 8 に書いてあるので不合格にはしない。直し方: 2-2 と 8 に「止める条件を変えた script は監査も受けるが、その結果はこの記録に入らない」と事実どおり書き、残りを引き受ける課題を示すか、止める hook の script だけ範囲に入れる。",
+     "location": "<作業の置き場>/CR-227/design-b.md:74,158,180（実物は .claude/agent-separation.md:48）",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "no_loophole",
+     "severity": "medium",
+     "comment": "決まりの file を消した変更は、監査も記録も無くても命令に並ばない（--diff-filter=d）。消す変更も審査の対象で（agent-separation.md:32 の「新しく作る・変える・消す」）、CLAUDE.md・REVIEW.md・観点の JSON を消す影響は大きい。計画は「消した file を指す file の側を監査する」とするが、指す側を直さなければ何も並ばない。例 10 はこれを期待どおりとし、8 の限界には書いていない。直し方: 消した file を「消した: <パス>」として別に並べるか、少なくとも 8 に限界として書く。",
+     "location": "<作業の置き場>/CR-227/design-b.md:47,123,174-180",
+     "area": "unchanged"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "medium",
+     "comment": "軽い変更の見分けの起点「最後に記録のある版」が、記録の一度も無い file では決まらない。段 B の公開の直後は、範囲の 28 file のうち監査した 3 file のほかは全部この状態になる。最初の変更が light-check だけの時に、漏れでないと言えるかが文から決まらない。記録のある版の commit の探し方も無い。どの課題でも受け手が動かすので、軽い変更をした file は次の監査まで毎回並び、そのたびにこの見分けが要る。直し方: 「記録が無ければ <基点> から後」と書き、見る命令（git log <基点>.. -- <パス> など）を 1 つ示す。",
+     "location": "<作業の置き場>/CR-227/design-b.md:57",
+     "area": "unchanged"
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "comment": "local の設定 2 つを読めない時は commit しない、としたのは厳しい側で正しい。ただし、読めない理由が「その環境にそもそも無い」時（新しい clone、別の端末）の次の手が無く、決まりの変更をずっと commit できない。CLAUDE.md は、local-targets が無い環境では推測せず利用者に聞くと決めている。「無い環境では利用者に聞く」と足せば進み方が決まる。この端末では主の作業ツリーに両方あることを確かめた。",
+     "location": "<作業の置き場>/CR-227/design-b.md:43",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "consistency",
+     "severity": "low",
+     "comment": "並んだ file の扱いが、置く文どうしで少し違う。2-1 は「見つけた側が監査して記録を残すか、課題を起票する」、dispatch-brief.md に足す文は「直さずに報告に書く」。受け手は見つけた側なのに、監査も起票もしない。起点が引き取る事は計画の 85 行だけにあり、置く文には無い（parallel-work.md:60 の「別に気づいた事を起票」で拾えるので、害は小さい）。2-1 に「受け手は報告し、起点が行う」と足す。",
+     "location": "<作業の置き場>/CR-227/design-b.md:57,82,85",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "consistency",
+     "severity": "low",
+     "comment": "2-1 は記録を「対象の変更と同じ commit に入れる」とだけ決めるが、同じ節で、見つけた側が後から監査して記録を残すことも求めている。この時は、対象の変更はもう commit 済みなので守れない。「後から見つけた分は、記録だけを commit する」と例外を書く。",
+     "location": "<作業の置き場>/CR-227/design-b.md:32,57",
+     "area": "unchanged"
+    },
+    {
+     "criterion_id": "facts_current",
+     "severity": "low",
+     "comment": "「8・9・9b・10 も一度流して期待どおりだった」を、b-examples2.log だけでは確かめ切れない。9b でどの file を LF にしたか、autocrlf の値、標準エラーが空だったことが書かれておらず、変えた「外の 9 つ」の名前も無い（計画は 2-2 の 7 つ）。並んだ 12 件は範囲の 10 個の形と合う。実装の時の流し直しでは、変えた file の一覧と標準エラーを分けて残す。",
+     "location": "<作業の置き場>/CR-227/design-b.md:125（<作業の置き場>/CR-227/b-examples2.log:1-15）",
+     "area": "changed"
+    },
+    {
+     "criterion_id": "staging",
+     "severity": "low",
+     "comment": "push が断られるたびに <基点> を新しい親へ直すと、agent-separation.md の中身が変わり、監査をやり直すことになる。並行の push が多いと繰り返しうる。<基点> は段 B の commit より前の版であれば命令は動くので、直前の親に合わせ直す必要があるのは、間に入った commit がほかの範囲の file を変えて並ぶ時だけ。直す条件をそこに絞れば、やり直しが減る。",
+     "location": "<作業の置き場>/CR-227/design-b.md:61,169",
+     "area": "unchanged"
+    }
+   ],
+   "missing_perspectives": [
+    {
+     "proposed_criterion": "漏れを見つける仕組みの計画で、足す・変える・消す・名前を変えるの 4 種の変更それぞれについて、見つかるか、見つからない事を限界に書いているか",
+     "severity": "medium",
+     "reason": "この計画は、消した file が並ばないことを期待どおりの例として扱い、限界には挙げていない。今の観点では no_loophole の一部として読むしかない。"
+    },
+    {
+     "proposed_criterion": "全部の課題で毎回行う手順を足す計画で、ふだんの誤検知の量（並んでも漏れでない物）と、それを見分ける手間が見積もられているか",
+     "severity": "low",
+     "reason": "2-3 の 1 つ目は全課題の受け手が動かす形になった。軽い変更や、扱い中の file が毎回並ぶと、読み飛ばされやすくなる。今の観点には、手順の手間と信号の質を見る check が無い。"
+    }
+   ]
+  }
+ ],
+ "command_examples": {
+  "what": "「監査の記録」の命令を文書から写し取り、使い捨ての clone で流した結果",
+  "lines": [
+   "期待どおり | 3・9b 記録が無い（autocrlf=true、LF、git add しない CLAUDE.md） | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 2 前の中身の印だけ | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 4 targets にだけある | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 5 答えの文の中の引用 | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 5b 前に「引用: 」を足した値 | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 6 同じ中身で別のパスの印 | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 1 今の中身の印 | 並んだ物: [] | 標準エラー: 空",
+   "期待どおり | 7a 2 つの記録の片方だけ消した | 並んだ物: [] | 標準エラー: 空",
+   "期待どおり | 7b 全部消した | 並んだ物: ['CLAUDE.md'] | 標準エラー: 空",
+   "期待どおり | 9 無い基点 | 並んだ物: [] | 標準エラー: fatal: bad revision 'deadbeef'",
+   "期待どおり | 8a 新しい file を git add する前（範囲の 10 file と、外の 10 file を変えた） | 並んだ物: ['.claude/agent-separation.md', '.claude/agents/readonly-reviewer.md', '.claude/doc-audience.json', '.claude/settings.json', '.claude/skills/_shared/review-conflict-policy.json', 'AGENTS.md', 'CLAUDE.md', 'REVIEW.md', 'issue/criteria/anthropic-best-practices-audit.json', 'workflows/software-development/rules/coding-principles.md'] | 標準エラー: 空",
+   "期待どおり | 8b 新しい file を git add した後 | 並んだ物: ['.claude/agent-separation.md', '.claude/agents/readonly-reviewer.md', '.claude/doc-audience.json', '.claude/rules/r.md', '.claude/settings.json', '.claude/skills/_shared/review-conflict-policy.json', 'AGENTS.md', 'CLAUDE.md', 'REVIEW.md', 'issue/criteria/anthropic-best-practices-audit.json', 'packages/x/CLAUDE.md', 'workflows/a/b/rules/規約.md', 'workflows/software-development/rules/coding-principles.md'] | 標準エラー: 空",
+   "期待どおり | 10a 消した file | 並んだ物: ['.claude/dispatch-brief.md'] | 標準エラー: 空",
+   "期待どおり | 10b 消した file に「削除」の印 | 並んだ物: [] | 標準エラー: 空",
+   "期待どおり | 10c 範囲の外へ名前を変えた file | 並んだ物: ['.claude/session-boundary.json'] | 標準エラー: 空"
+  ]
+ },
+ "docs_check": [
+  {
+   "check": "docs",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "severity": "low",
+     "location": "docs/pages/design-philosophy.json:271",
+     "comment": "同じ節の CR-227 の進み具合の欄が「残り: 監査した中身と結果を結び付けて残し、記録の無い変更を見つける」のままで、259 行の段落（もう残して見つけると書く）と食い違って読める。この欄は dispatch-brief.md:10 で起点が直す物なので、段落の誤りとは数えない。同じ公開の回で欄も直すと食い違いが残らない。"
+    },
+    {
+     "severity": "low",
+     "location": "docs/pages/changelog.json:45",
+     "comment": "「起点が週 1 回動かす」の「起点」に説明が無い。この語は変更履歴のほかの行には出てこない（検索で 45 行だけ）。初めて読む人には誰のことか分からない。「利用者と話すエージェントが週 1 回」などにすると伝わる。直前の「課題を任されたエージェントが commit の前に」も、動かす物（命令）が文の中に無い。"
+    },
+    {
+     "severity": "low",
+     "location": "docs/pages/changelog.json:45",
+     "comment": "「合格した中身の番号」（design-philosophy.json:259 では「合格した時の中身の番号」）が何の番号かが分からない。実物は、審査役に渡した file の git hash-object の値（agent-separation.md:63・69）。「中身から計算した番号（1 文字でも変わると変わる）」のように一言足すと、課題の番号や版の番号と取り違えない。"
+    },
+    {
+     "severity": "low",
+     "location": "docs/pages/design-philosophy.json:259",
+     "comment": "任意。限界に hook の script だけを挙げているが、命令の範囲の外には knowhow.json・compliance-status.json・doc-coverage.json・原則のカタログもある（agent-separation.md:79-81・92）。リンク先に全部あるので誤りではない。"
+    }
+   ]
+  },
+  {
+   "check": "inventory",
+   "verdict": "PASS",
+   "findings": [
+    {
+     "severity": "low",
+     "location": ".tmp/work/CR-227/inventory-b.json:217",
+     "comment": "review-gate の理由「『審査の重さ』を agent-separation.md に任せていて、その節は変えていない」は実物と合わない。段 B の「監査の記録」は、見出し「### 審査の重さ」（agent-separation.md:23）の中の 57-92 行に足された。重さの表・①〜④・種類ごとの審査の表は変わっておらず、review-gate が引く「どの変更をゲートに通すか」（review-gate/SKILL.md:171）には影響しないので、「直さない」の結論は正しい。理由を「その節に監査の記録の段が足されたが、重さの決め方は変わっていない」に直すとよい。"
+    },
+    {
+     "severity": "low",
+     "location": ".tmp/work/CR-227/inventory-b.json:207",
+     "comment": "review-changes（207 行）・review-implementation（222 行）・review-ops（227 行）の「変えた節ではない」も正確でない。3 つが指す「レビューの選び方」（review-changes/SKILL.md:164 など）は agent-separation.md:21 の親の節で、足した段はその中にある。使い分けの表と起動文（98-116 行）は変わっていないので、結論は正しい。"
+    },
+    {
+     "severity": "low",
+     "location": ".claude/skills/harness-compliance-audit/SKILL.md:60",
+     "comment": "段 B は、前に PASS した版との差分と前の指摘を審査役に渡すと決めた（agent-separation.md:70）が、この skill の「渡す情報は次のとおり」の一覧（60-71 行）にはその欄が無い。禁じているのは会話履歴と変更意図だけ（21 行）で、頼む側が足して渡せるので、今すぐ直す食い違いではない。次にこの skill を直す時に、任意の 1 行を足すと渡し忘れを防げる。"
+    },
+    {
+     "severity": "low",
+     "location": ".claude/skills/harness-compliance-audit/SKILL.md:116",
+     "comment": "file を消しただけで監査に渡す物が無い時、skill は「調べた命令と結果を課題か報告に残す（合格とは書かない）」とし、段 B は「監査PASS 削除 <パス>」の印を書く（agent-separation.md:69）。段 B に「監査の合格でなく、確かめ済みの印」とあるので意味は食い違わないが、印の文字は合格に読める。棚卸しの理由（97 行）に、この場合も確かめたと書いておくとよい。"
+    },
+    {
+     "severity": "low",
+     "location": ".tmp/work/CR-227/inventory-b.json:4",
+     "comment": "確かめた範囲の記録（指摘ではない）。棚卸しは 76 件で、.claude/skills/ の skill のディレクトリ（_shared を除く）と過不足なく一致した。名指しの 10 件のうち、agent-harness-bootstrap と issue-lifecycle-tracking は、SKILL.md の全文でなく、関係する語の検索の結果と references/parallel-work.md の全文で確かめた。ほかの 8 件は SKILL.md を全文読んだ。残りの 66 件は、description の先頭と、決まりの file・監査の記録・変えた 3 file に触れる語の検索で見た。直すべきなのに「直さない」とした skill は見つからなかった。"
+    }
+   ]
+  }
+ ],
+ "question": "この skill は、決まりの監査の結果をどこに・どの形で・誰が残すか、または記録の無い変更の見つけ方を、自分の中に持っているか。持っていて段 B と食い違えば直す",
+ "inventory": [
+  {
+   "skill": "agent-harness-bootstrap",
+   "handling": "直さない",
+   "reason": "由来の台帳の要素は、変えた 3 file のうち compliance-roadmap.md（移植しない要素）と agent-separation.md の別の節（ツールの範囲の限定）を指すだけ。移した先に作る点検の手順は自分用の別の file で、この記録を前提にしない。段 A の残り（監査の対象の一覧の写し）は CR-216 の後に直す"
+  },
+  {
+   "skill": "ai-automation",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "architecture-diagram-docs",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は構成の文書と図。CLAUDE.md は、読み手に読み込ませない物と、出典を書く規約の名前として出てくるだけ"
+  },
+  {
+   "skill": "article-html-from-json",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。記事の HTML を作る。CLAUDE.md は、貼るルールの置き場として指すだけ"
+  },
+  {
+   "skill": "avoid-ai-generated-design-look",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "blind-eval-harness",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。生成物の盲検の評価の仕組み。決まりの file の監査をしない"
+  },
+  {
+   "skill": "blog-seo-growth-planner",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "business-idea",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "business-proposal",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "chatbot-operation-design",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "craft-beer-news-research",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "creative-text-art",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "customer-persona-design",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "debate-proposal",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。1 つの提案を 3 人の論者で議論する。決まりの file の監査をしない"
+  },
+  {
+   "skill": "docs-portal-html",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。docs の HTML を作る。決まりの file を審査しない"
+  },
+  {
+   "skill": "general-news-research",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "generic-proposal",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "handoff-cold-read",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は引継ぎ資料。CLAUDE.md は、読み手に読み込ませない物として出てくるだけ"
+  },
+  {
+   "skill": "harness-compliance-audit",
+   "handling": "直さない",
+   "reason": "監査の結果を返すだけで、回ごとの記録は監査を頼んだ側がこの skill の外で行うと書いてある（手順 3 の最後の項）。段 B はその「頼んだ側」の決まりで、手順と食い違わない"
+  },
+  {
+   "skill": "harness-placement-review",
+   "handling": "直さない",
+   "reason": "決まりの置き場を決める。書き方の監査は harness-compliance-audit に任せると description に書いてある"
+  },
+  {
+   "skill": "harness-setup-review",
+   "handling": "直さない",
+   "reason": "移した先の選択の記録と監査を扱う。このリポジトリの決まりの監査の記録には触れない"
+  },
+  {
+   "skill": "ibm-carbon-design-system",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "investment-portfolio-analysis",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "issue-lifecycle-tracking",
+   "handling": "直さない",
+   "reason": "受け手が「別に気づいた事」を報告し、起点が起票する手順が parallel-work.md にあり、並んだ file の報告と扱いはそれで拾える。commit の前に流す物は、このリポジトリの dispatch-brief.md に任せている"
+  },
+  {
+   "skill": "it-proposal",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "it-tech-news-research",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "mcp-server-review",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は MCP サーバー。渡す観点は自分のカタログで決まる"
+  },
+  {
+   "skill": "mcp-server-setup",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。.mcp.json に MCP サーバーを足す。.mcp.json は監査の対象の一覧に今も入っていない"
+  },
+  {
+   "skill": "minimal-first-development",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。作る大きさの判断と削る候補を扱う。決まりの公式準拠の監査をしない"
+  },
+  {
+   "skill": "model-cost-optimization-routing",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。CLAUDE.md・rules・agents を直す手順を持つが、見るのはモデルの振り分けの方針だけ。公式準拠の監査と原則の一覧を持たない"
+  },
+  {
+   "skill": "multi-tenant-template-injector",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "parallel-push-queue",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。commit を送る道具。中身の監査をしない"
+  },
+  {
+   "skill": "playwright-mcp-e2e-testing",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "progress-report-format",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。進捗報告を整形する。CLAUDE.md は、応答の末尾の表を別の規則として指すだけ"
+  },
+  {
+   "skill": "readable-tech-docs",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は技術文書。CLAUDE.md は、読み手に読み込ませない物として出てくるだけ"
+  },
+  {
+   "skill": "repo-hygiene-patrol",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。CLAUDE.md・.claude・docs は、数値目標の食い違いを文字列で探す範囲。決まりの中身の監査をしない"
+  },
+  {
+   "skill": "research-deliverable-review",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-ai-automation",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-blog",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-business-idea",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-changes",
+   "handling": "直さない",
+   "reason": "差分の採点。agent-separation.md の「レビューの選び方」と写しの渡し方を指す。使い分けの表と起動文は変わっていない"
+  },
+  {
+   "skill": "review-chatbot-operation-design",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-gate",
+   "handling": "直さない",
+   "reason": "工程の審査の記録の形を持つ。「審査の重さ」を agent-separation.md に任せている。その節に「監査の記録」の段が足されたが、どの変更をゲートに通すかの決め方は変わっていない"
+  },
+  {
+   "skill": "review-implementation",
+   "handling": "直さない",
+   "reason": "実装の採点。agent-separation.md の「レビューの選び方」を指す。使い分けの表と起動文は変わっていない"
+  },
+  {
+   "skill": "review-ops",
+   "handling": "直さない",
+   "reason": "運用の script の採点。agent-separation.md の「レビューの選び方」を指す。使い分けの表と起動文は変わっていない"
+  },
+  {
+   "skill": "review-oss-contribution",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は貢献の候補の file。CLAUDE.md は、参照を禁じた場所を探す先として出てくるだけ"
+  },
+  {
+   "skill": "review-persona-analysis",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-proposal",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-skill",
+   "handling": "直さない",
+   "reason": "skill の採点の記録（.claude/review-history/skill-review/）と検査を持つが、対象は skill だけ。決まりの監査は harness-compliance-audit に任せると description に書いてある"
+  },
+  {
+   "skill": "review-slides",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-specification",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "review-thumbnail",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "select-slop-viewpoints",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "seo-keyword-article-planner",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "server-automation",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "server-init",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "server-windows-standard",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "single-session-tdd",
+   "handling": "直さない",
+   "reason": "「審査の重さ」を agent-separation.md に任せている。重さの決め方は変わっていない"
+  },
+  {
+   "skill": "skill-authoring-guide",
+   "handling": "直さない",
+   "reason": "skill の書き方の手引き。監査は harness-compliance-audit に案内するだけ"
+  },
+  {
+   "skill": "skills-audit",
+   "handling": "直さない",
+   "reason": "一括の監査の途中の記録を .tmp/skills-audit/ に持つ。commit しない、再開のための別の記録で、決まりの変更ごとの記録ではない"
+  },
+  {
+   "skill": "slide-clarity-review",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "slide-composition-planner",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "slide-japanese-review",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。審査の対象は、その分野の成果物（文書・スライド・画像など）。決まりの file も、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "slides-pro",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "sns-square-slides",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "source-verification-scan",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は調査や記事の成果物の出典。決まりの file を見ない"
+  },
+  {
+   "skill": "specification",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "staged-investigation-workflow",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。調査を段ごとに進める。決まりの file の監査をしない"
+  },
+  {
+   "skill": "stop-ai-slop-jp",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。対象は日本語の文章。CLAUDE.md は例文の中の語"
+  },
+  {
+   "skill": "table-message-design",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "test-first-development",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。CLAUDE.md は、途中で届いた要望の扱いを決める file として名前を引くだけ。決まりの監査をしない"
+  },
+  {
+   "skill": "three-agent-tdd-workflow",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。coding-principles.md を、実装の時の規約として読む側。決まりの中身は変えていないので、読み方も変わらない"
+  },
+  {
+   "skill": "thumbnail-generation",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "ui-design-guidelines",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  },
+  {
+   "skill": "workflow-coverage-and-structure",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。workflows/ の file が README に載っているかだけを見る。決まりの中身は見ない"
+  },
+  {
+   "skill": "year-end-adjustment-csv",
+   "handling": "直さない",
+   "reason": "決まりの監査の記録に触れない。その分野の成果物を作るか整える手順。決まりの file を審査せず、監査の対象や原則の一覧も持たない"
+  }
+ ]
+}

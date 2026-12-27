@@ -54,6 +54,43 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 - 審査役の答えが欠けた時（起動の失敗・時間切れ・空・形の不正・答えの漏れ）は、合格にも不合格にもしない。分け方と補い方は `.claude/skills/_shared/review-conflict-policy.json` の review_outcomes に従う（重大な指摘が 1 件でもあれば、欠けがあっても不合格）。
 - 「1 回」は始める回数で、FAIL の後は PASS まで直す。PASS に残った指摘は review-gate の「PASS後のfindings対応」に従い、skill の分は直さず課題へ書く。
 
+**監査の記録**（上の表で harness-compliance-audit に渡す物のうち、下の命令の範囲の file）
+
+監査を頼んだ側が、`.claude/review-history/compliance/<日付>-<課題>.json` に残し、対象の変更と同じ commit に入れる（後から見つけた分は、記録だけを commit する）。記録の file そのものは、監査に渡さない。
+
+- `reviews`: 監査 1 回に 1 件。欄は次の 8 つ。
+  - `overall`: PASS・FAIL・保留
+  - `targets` と `basis`: 対象と、渡した原則・観点・検査の項目の file。どちらも `{"<パス>": "<blob>"}`。`<blob>` は、審査役に渡した file の `git hash-object <パス>` の値
+  - `previous`: 差分を取った前の blob。形は `targets` と同じで、無ければ `{}`
+  - `principles`: 渡した公式の原則の ID
+  - `commands`: `{"cmd", "exit_code", "output"}` の並び。`output` は結果の要点か、結果の file のパス
+  - `environment`: OS・Python の版・審査役のモデル。端末の名前は書かない
+  - `results`: 審査役の JSON（出典の URL と根拠の位置を含む）。値の全体が次の印と同じ形なら、前に「引用: 」を足して写す
+- `audited`: `overall` が PASS の回の `targets` を、1 file 1 行の印 `"監査PASS <blob> <パス>"` で書く。消した file は、残りの file がそれを指していないことを検索で確かめて `commands` に書き、`<blob>` の所に `削除` と書く（監査に渡す file が無い時も書く。監査の合格でなく、確かめ済みの印）。JSON は、日本語を `\u` に替えずに保存する。
+- 前に PASS した版があれば、`git show <blob>` との差分と前の指摘を審査役に渡す。前の PASS を理由に監査を省かない。中身を変えずに監査し直して FAIL だった時は（保留は含めない）、`compliance/` の下から、同じ blob とパスの印を全部消し、課題を起票する。公開の前の載せ直しで対象の blob が変わったら、監査し直す。
+- 公開する file なので、絶対パス・利用者名・会社名・ほかのリポジトリの名前は書かない。commit の前に、この記録を、`:/`・`:\`・`/c/`・利用者名と、`.claude/commit-identity.local.json`・`.claude/local-targets.json` にある名前で検索し、URL のほかに当たりが無いことを確かめる。この 2 つの設定は git に入らず、追加の作業ツリーには無いので、主の作業ツリーの物を読む。読めない時は commit せず、主の作業ツリーにも無ければ利用者に聞く。
+
+記録の無い変更は、リポジトリのルートの Git Bash で次を動かして並べる（新しい file は先に `git add` する）。
+
+```bash
+git -c core.quotePath=false -c core.safecrlf=false diff --name-only --no-renames c7b3be9dcfb8 -- \
+  ':(glob)**/CLAUDE.md' ':(glob)**/AGENTS.md' REVIEW.md .claude/agents .claude/rules \
+  ':(glob).claude/*.md' ':(glob).claude/*.json' issue/criteria .claude/skills/_shared 'workflows/*/rules/*' \
+  ':!.claude/knowhow.json' ':!.claude/doc-coverage.json' ':!.claude/skills/_shared/scripts' \
+  ':!.claude/skills/_shared/anthropic-principles' ':!.claude/skills/_shared/anthropic-best-practices.json' \
+  ':!.claude/skills/_shared/best-practices' ':!.claude/skills/_shared/compliance-status.json' |
+while read -r f; do
+  b=$([ -e "$f" ] && git -c core.safecrlf=false hash-object "$f" || echo 削除)
+  grep -rqF "\"監査PASS $b $f\"" .claude/review-history/compliance || echo "記録なし: $f"
+done
+```
+
+- 並んだ file は、下の「軽いの条件」の説明文の直しだけなら漏れでない。commit 済みの分は `git log <起点>..HEAD --format='%h %s%n%b' -- <パス>` を見て、全部に `light-check:` の印がある時に軽いとする。`<起点>` は、そのパスの印がある一番新しい記録を入れた commit で、印が無ければ命令の中の番号。
+- 軽くない物は、監査して記録を残すか、課題を起票する。受け手（起点から課題を任されたエージェント）は、自分の変更でなければ報告に書き、起点が扱う。担当の session が進めている途中の物は任せる（1 時間以上動いていなければ、AGENTS.md の KH-0032 のとおり引き取る）。
+- 標準エラーに何か出た時は、何も並ばなくても「確かめていない」とし、原因を直して動かし直す。
+- 命令の中の番号は進めず、範囲を狭めない（並ぶ数を減らす手段にしない）。それより前の変更は、この決まりの前の物なので並べない。
+- 範囲の外の物: skill の中は、重い変更で監査も当てた時も、`review-skill` の記録が受け持つ。`.claude/hooks/` の script と止める条件の審査はこの記録に入らず、上の「審査の重さ」の①の審査が受け持つ（止めない hook はコードの行）。`knowhow.json` と `compliance-status.json` は表の別の行、カタログ（`anthropic-principles/`・`best-practices/` と集約）は出典の検査、`doc-coverage.json` は commit の前の文書の検査が見る。`doc-coverage.json` に除外・免除を足した監査の記録が無くても、ここには並ばない。
+
 **軽いの条件**
 - 説明文の直し: 誤字・言い換え・リンクの直しで、次の全部に合う。対象は skill の外の `.md` と `docs/pages/*.json` の本文（作り直した HTML も）。増減の合計が 5 行以内で、行が増えない。見出し・frontmatter・コード・番号の手順・JSON のキーに触れない。`readonly-reviewer` が差分だけを見て、手順・条件・承認の意味が変わらないと確かめ、commit の文に `light-check: <agent_id> 意味は変わらない` と残す。
 - 記録: 次の欄だけ（作り直した HTML も）。`compliance-status.json` の課題の追加と note・status・plan_rank・requests・related、`docs/pages/roadmap.json`、`docs/pages/decisions.json`（KH-0035）、`docs/pages/*.json` の「進み具合」の欄。

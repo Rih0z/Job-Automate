@@ -16,6 +16,7 @@ R は、起点が渡すリポジトリのルート（完全パス）。課題の
    - `python .claude/skills/_shared/scripts/file_issue.py check`（violations=0）
    - `python .claude/skills/_shared/scripts/check_compliance_status.py`（終了コード 0）
    - `python .claude/hooks/doc_hygiene.py check --staged`
+   - どの課題でも、[agent-separation.md](agent-separation.md) の「監査の記録」の命令を動かす。自分が変えた file が並んだら、軽い変更のほかは、監査して記録を残してから commit する。ほかの file が並んだら、直さずに報告に書く。
    - シェルか Python の file を変えた時は `python .claude/skills/_shared/scripts/lint_code.py`（CI と同じ書き方の検査。省くと main の検査が落ちる）
    - skill の下の試験を変える時は、同じ変更で、標準ライブラリだけで動く script を起動する `sys.executable` に `-S` を付ける（外の package を使う物と、起動の形そのものを試す物は除く。それだけのために skill を変えない）。
    - ベストプラクティスのカタログか `index.json` に触れる時は、先に作業ツリーを最新の origin/main に合わせる（登録簿に items の宣言が要り、古い版では検査が止める）。
