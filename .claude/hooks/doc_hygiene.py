@@ -46,7 +46,8 @@
 使い方:
   python doc_hygiene.py check (--staged | --worktree | --all) [--base REV] [--root R] [--config C]
     --staged   index（commit される状態）と基準（既定 HEAD）の差分で見る。H-1・H-2 は足すファイルだけ、
-               H-4 はこの変更で孤立した物だけ（既存の違反で無関係な変更を止めない）。
+               H-4 はこの変更で孤立した物だけ（既存の違反で無関係な変更を止めない）。新しい孤立が生まれないと、変わった
+               ファイルだけで言える時は、全文を検索しない（答えは同じ。CR-206）。
     --worktree 作業ツリーと基準の差分で見る（git commit -a 用）。
     --all      追跡中の全部を見る（課題を終えた時と引継ぎの前）。
     --base     差分の基準。既定 HEAD。無い時（最初の commit）は空の木。
@@ -104,8 +105,9 @@ ISSUE_RE = re.compile(r"CR-[0-9]+|issue/[A-Za-z0-9_.-]+\.md")
 DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 SKILL_MD_RE = re.compile(r"\.claude/skills/([^/]+)/SKILL\.md")
 SKILL_PART_RE = re.compile(r"(\.claude/skills/[^/]+/)(?!scripts/).+")
-# git の差分。changed は変わった全部のパス（R は古い方と新しい方、C は新しい方）、renamed は {古いパス: 新しいパス}
-DiffResult = namedtuple("DiffResult", "added deleted changed renamed")
+# git の差分。changed は変わった全部のパス（R は古い方と新しい方、C は新しい方）、renamed は {古いパス: 新しいパス}、
+# retyped は種類（ふつうのファイル・シンボリックリンクなど）の変わったパス
+DiffResult = namedtuple("DiffResult", "added deleted changed renamed retyped")
 
 
 class ConfigError(ValueError):
@@ -568,7 +570,7 @@ class GitView:
             args.append("--cached")
         args.append(base)
         toks = self.run(*args)[1].split("\0")
-        added, deleted, changed, renamed, i = set(), set(), set(), {}, 0
+        added, deleted, changed, renamed, retyped, i = set(), set(), set(), {}, set(), 0
         while i < len(toks) and toks[i]:
             st = toks[i]
             if st[0] in "RC":
@@ -587,8 +589,10 @@ class GitView:
                     added.add(path)
                 elif st[0] == "D":
                     deleted.add(path)
+                elif st[0] == "T":
+                    retyped.add(path)
                 i += 2
-        return DiffResult(added, deleted, changed, renamed)
+        return DiffResult(added, deleted, changed, renamed, retyped)
 
     def grep(self, words, where, fixed=True):
         """where: 'cached' | 'worktree' | rev。[(path, 行番号, 行)] を返す。"""
@@ -631,18 +635,26 @@ class GitView:
             self.known_texts[spec] = out
         return self.known_texts[spec]
 
+    def at_top(self):
+        """root が作業ツリーの一番上か（.git は、git worktree の作業ツリーではファイル）。"""
+        return os.path.lexists(os.path.join(self.root, ".git"))
+
     def read_many(self, paths, where):
         """複数の path を 1 回の git cat-file --batch で読む（{path: 本文 か None}）。表の項目ごとに git を呼ぶと、
         実物の規模で gate の時間の上限（20 秒）を超えて検査が外れるため（CR-187 B1 の実装の審査 rev.1）。"""
-        paths = list(dict.fromkeys(paths))
         if where == "worktree":
             return {p: self.read(p, "worktree") for p in paths}
-        out = {p: None for p in paths}
-        ok = [p for p in paths if "\n" not in p and "\r" not in p]
+        prefix = ":" if where == "cached" else f"{where}:"
+        texts = self.batch([prefix + p for p in paths])
+        return {p: texts[prefix + p] for p in paths}
+
+    def batch(self, specs):
+        """:<path> と <rev>:<path> を混ぜて 1 回で読む。無い物・blob でない物は None。"""
+        out = {x: None for x in specs}
+        ok = [x for x in out if "\n" not in x and "\r" not in x]
         if not ok:
             return out
-        prefix = ":" if where == "cached" else f"{where}:"
-        stdin = "".join(prefix + p + "\n" for p in ok).encode("utf-8")
+        stdin = "".join(x + "\n" for x in ok).encode("utf-8")
         try:
             r = subprocess.run(["git", "-c", "core.quotepath=off", "cat-file", "--batch"], cwd=self.root, input=stdin,
                                capture_output=True, env=self.env)
@@ -651,7 +663,7 @@ class GitView:
         if r.returncode != 0:
             raise InputError(f"git cat-file が失敗した（終了コード {r.returncode}）")
         buf, i = r.stdout, 0
-        for p in ok:
+        for x in ok:
             j = buf.index(b"\n", i)
             head = buf[i:j].rsplit(b" ", 2)  # 「<sha> <種類> <大きさ>」か「<名前> missing」（名前は空白を含みうる）
             i = j + 1
@@ -659,7 +671,7 @@ class GitView:
                 continue
             size = int(head[2])
             if head[1] == b"blob":  # ほか（ディレクトリなど）は読めない扱い
-                out[p] = buf[i:i + size].decode("utf-8", "replace")
+                out[x] = buf[i:i + size].decode("utf-8", "replace")
             i += size + 1
         return out
 
@@ -717,7 +729,7 @@ class Checker:
         lines_h1, lines_h2, lines_h3, lines_h4 = [], [], [], []
         if mode == "all":
             tree = set(index)
-            head_files, base_ref, diff = [], None, DiffResult(set(), set(), set(), {})
+            head_files, base_ref, diff = [], None, DiffResult(set(), set(), set(), {}, set())
         else:
             base_rev = base or "HEAD"
             base_ref = base_rev if git.has_rev(base_rev) else None
@@ -778,10 +790,11 @@ class Checker:
             violations += len(seen)
 
         # H-4
-        after = self.orphans(tree, where, toplevel)
-        new = after
-        if after & set(head_files):  # 基準の木に無い物だけなら、基準の木で孤立していたかは結果に効かない（CR-154）
-            new = after - self.orphans(set(head_files), base_ref, toplevel)
+        new = set()
+        if mode != "staged" or self.may_add_orphans(set(head_files), tree, base_ref, diff, toplevel):
+            new = after = self.orphans(tree, where, toplevel)
+            if after & set(head_files):  # 基準の木に無い物だけなら、基準の木で孤立していたかは結果に効かない（CR-154）
+                new = after - self.orphans(set(head_files), base_ref, toplevel)
         for p in sorted(new):
             lines_h4.append(MSG_H4.format(p=sanitize(p)))
 
@@ -915,25 +928,57 @@ class Checker:
         return [sanitize(x) for x in lines_e + [MSG_H5.format(p=f) for f in sorted(unreg)]
                 + self._entry_lines(scope, entries, kinds, tree, where) + stale]
 
-    def orphans(self, tree, where, toplevel):
-        cfg = self.cfg
-        targets = {p for p in tree if p.endswith(".md") and any(r.fullmatch(p) for r in cfg["orphan_scope"])
-                   and not any(e["re"].fullmatch(p) for e in cfg["orphan_exclude"])}
-        if not targets:
-            return set()
+    def targets(self, tree):
+        """H-4 の対象の md。"""
+        return {p for p in tree if p.endswith(".md") and any(r.fullmatch(p) for r in self.cfg["orphan_scope"])
+                and not any(e["re"].fullmatch(p) for e in self.cfg["orphan_exclude"])}
+
+    def referenced(self, hits, targets, where, toplevel):
+        """grep の当たりの中の参照が指す対象。"""
         names = {}
         for t in targets:
             names.setdefault(posixpath.basename(t), set()).add(t)
-        hits = [h for h in self.git.grep(sorted(names), where) if h[0] in tree]
-        referenced = set()
+        out = set()
         for g, _, c in self.ref_units(hits, where):
-            for t in names.get(posixpath.basename(c), ()):
-                if t != g:
-                    referenced.add(t)
-            for x in resolve(c, g, toplevel):
-                if x in targets and x != g:
-                    referenced.add(x)
-        return targets - referenced
+            out |= {t for t in names.get(posixpath.basename(c), ()) if t != g}
+            out |= {x for x in resolve(c, g, toplevel) if x in targets and x != g}
+        return out
+
+    def orphans(self, tree, where, toplevel):
+        targets = self.targets(tree)
+        if not targets:
+            return set()
+        hits = [h for h in self.git.grep(sorted({posixpath.basename(t) for t in targets}), where) if h[0] in tree]
+        return targets - self.referenced(hits, targets, where, toplevel)
+
+    def may_add_orphans(self, head, tree, base_ref, diff, toplevel):
+        """この変更で新しい孤立が生まれうるか。偽なら H-4 は必ず空なので、負荷の高い時に遅い全文の検索を省ける（CR-206）。
+
+        対象の md が同じなら、孤立が生まれるのは、変わったファイルのどれかが自分の参照を失った時だけである。比べるのは
+        必ず同じファイルの前と後: 別のファイルへ移った参照は、行き先（属性やリンク）を git grep が読まないことがある。
+        確かめられない時は真を返し、今までどおり全部を調べる。"""
+        try:
+            targets = self.targets(tree)
+            if not targets or targets != self.targets(head) or head - tree:
+                return True
+            if diff.retyped or self.config_rel in diff.changed or not self.git.at_top():
+                return True
+            # 復号・行の分け方・段の番号（:0:a.txt は a.txt）で、別のファイルの名前に読める名前。変わっていない物も見る
+            if any(c in p for p in tree for c in "\ufffd\n:"):
+                return True
+            paths = sorted(p for p in diff.changed & head if self.exclusion(p) != "skip")
+            texts = self.git.batch([x for p in paths for x in (f"{base_ref}:{p}", ":" + p)])
+            if None in texts.values() or any(c in texts[":" + p] for p in paths for c in "\0\ufffd"):
+                return True  # git grep -I は NUL のあるファイルを読まない
+            self.git.known_texts.update(texts)
+            named = re.compile("|".join(re.escape(posixpath.basename(t)) for t in sorted(targets)))
+
+            def refs(path, spec, where):
+                hits = [(path, n, line) for n, line in enumerate(texts[spec].split("\n"), 1) if named.search(line)]
+                return self.referenced(hits, targets, where, toplevel)
+            return any(refs(p, f"{base_ref}:{p}", base_ref) - refs(p, ":" + p, "cached") for p in paths)
+        except Exception:  # noqa: BLE001 — 省けると言い切れない時は、全部を調べる側に倒す
+            return True
 
 
 def _loc_key(loc):

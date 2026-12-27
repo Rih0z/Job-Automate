@@ -98,7 +98,8 @@ class Repo:
         e.pop("DOC_HYGIENE_TEST_RAISE", None)
         if env:
             e.update(env)
-        p = subprocess.run([sys.executable, str(SCRIPT), "check", *args, "--root", str(self.root)],
+        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), "check", *args, "--root", str(self.root)],
                            capture_output=True, text=True, encoding="utf-8", env=e)
         return p.returncode, p.stdout, p.stderr
 
@@ -1528,9 +1529,8 @@ class TestCoverageStale(CovRepoMixin, unittest.TestCase):
 LEDGER_REL = ".claude/skills/_shared/compliance-status.json"
 
 
-@unittest.skipUnless(GIT, "git が無い")
-class TestGitLaunches(CovRepoMixin, unittest.TestCase):
-    """負荷の高い時に hook の持ち時間を超えないよう、答えの得られた問い合わせを繰り返さず、結果に使わない問い合わせをしない。"""
+class LaunchMixin(CovRepoMixin):
+    """main を呼び、git の起動を記録する。"""
 
     def setUp(self):
         self.make_repo(commit=False)
@@ -1541,7 +1541,7 @@ class TestGitLaunches(CovRepoMixin, unittest.TestCase):
         self.r.commit("base")
         self.m = load_module()
 
-    def main(self):
+    def main(self, mode="--staged", root=None):
         """(終了コード, 出力の行, git の起動の [(引数, 標準入力)])。git は本物を動かし、引数と標準入力を記録するだけ。"""
         launches, out = [], io.StringIO()
 
@@ -1556,7 +1556,7 @@ class TestGitLaunches(CovRepoMixin, unittest.TestCase):
 
         with mock.patch.object(subprocess, "Popen", Recorder), contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(io.StringIO()):
-            code = self.m.main(["check", "--staged", "--root", str(self.r.root)])
+            code = self.m.main(["check", mode, "--root", str(root or self.r.root)])
         return code, out.getvalue().splitlines(), [tuple(x) for x in launches]
 
     def counts(self, launches):
@@ -1599,11 +1599,22 @@ class TestGitLaunches(CovRepoMixin, unittest.TestCase):
         self.r.write("workflows/n.md", "n\n")
         self.r.add("workflows/n.md")
 
-    def test_clean_change_starts_git_eleven_times(self):  # L1
+    def add_referenced_doc(self):
+        """対象の md を足すので、H-4 は必ず全文を検索する。"""
+        self.r.write("workflows/n.md", "n\n")
+        self.r.write("workflows/README.md", "- [b](b.md)\n- [c](c.md)\n- [n](n.md)\n")
+        self.r.add("workflows")
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestGitLaunches(LaunchMixin, unittest.TestCase):
+    """負荷の高い時に hook の持ち時間を超えないよう、答えの得られた問い合わせを繰り返さず、結果に使わない問い合わせをしない。"""
+
+    def test_clean_change_starts_git_ten_times(self):  # L1
         self.edit_readme()
         code, lines, launches = self.main()
         self.assertEqual((code, lines), (0, [summary(0)]))
-        self.assertEqual(self.counts(launches), {"rev-parse": 2, "show": 5, "ls-files": 1, "ls-tree": 1, "diff": 1, "grep": 1})
+        self.assertEqual(self.counts(launches), {"rev-parse": 2, "show": 4, "ls-files": 1, "ls-tree": 1, "diff": 1, "cat-file": 1})
 
     def test_deletion_with_fixed_reference_starts_git_twelve_times(self):  # L2
         self.delete_c()
@@ -1624,7 +1635,7 @@ class TestGitLaunches(CovRepoMixin, unittest.TestCase):
 
     def test_orphan_in_the_base_tree_is_still_compared_with_the_base(self):  # L5
         self.add_old_orphan()
-        self.edit_readme()
+        self.add_referenced_doc()
         code, lines, launches = self.main()
         self.assertEqual((code, lines), (0, [summary(0)]))
         self.assertEqual(self.counts(launches)["grep"], 2)
@@ -1663,13 +1674,13 @@ class TestGitLaunches(CovRepoMixin, unittest.TestCase):
 
     def test_failing_grep_is_still_exit2(self):  # L8
         self.add_old_orphan()
-        self.edit_readme()
+        self.add_referenced_doc()
         for place in ("--cached", "HEAD"):
             with self.subTest(place=place), self.failing(lambda a: a[0] == "grep" and place in a, self.broken):
                 self.assertEqual(self.main()[:2], (2, []))
 
     def test_failing_base_grep_does_not_matter_when_it_is_not_needed(self):  # L8c
-        self.edit_readme()
+        self.add_referenced_doc()
         with self.failing(lambda a: a[0] == "grep" and "HEAD" in a, self.broken):
             self.assertEqual(self.main()[:2], (0, [summary(0)]))
 
@@ -1677,6 +1688,301 @@ class TestGitLaunches(CovRepoMixin, unittest.TestCase):
         self.set_config(CONFIG)
         with self.failing(lambda a: a == ("show", "HEAD:.claude/doc-audience.json"), lambda: (128, "")):
             self.assertEqual(self.main()[:2], (1, [H5E_AUD.format(r="coverage_config を消した"), summary(1, key=False)]))
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestOrphanSearchSkipped(LaunchMixin, unittest.TestCase):
+    """H-4 の全文の検索は、新しい孤立が生まれないと言える時だけ省く。省いても、省かない計算と答えが同じ（CR-206）。"""
+
+    ORPHAN_B, ORPHAN_C = H4.format(p="workflows/b.md"), H4.format(p="workflows/c.md")
+
+    def setUp(self):
+        super().setUp()
+        self.r.write("notes.txt", "memo\n")
+        self.r.commit("notes")
+
+    def expect(self, violations, greps, key=True, **where):
+        """答え（手で書いた値）と grep の回数を確かめ、いつも全部を調べる計算とも同じことを確かめる。起動の回数を返す。"""
+        want = (1 if violations else 0, violations + [summary(len(violations), key=key)])
+        code, lines, launches = self.main(**where)
+        self.assertEqual((code, lines), want)
+        with mock.patch.object(self.m.Checker, "may_add_orphans", lambda *a: True):
+            self.assertEqual(self.main(**where)[:2], want)
+        counts = self.counts(launches)
+        self.assertEqual(counts.get("grep", 0), greps)
+        return counts
+
+    def stage(self, rel, text):
+        self.r.write(rel, text)
+        self.r.add(rel)
+
+    def stage_bytes(self, rel, data):
+        (self.r.root / rel).write_bytes(data)
+        self.r.add(rel)
+
+    def index(self, mode, rel, text, stages=(0,)):
+        """index にだけ入れる（Windows で作れない種類・名前のため）。"""
+        blob = self.top / "blob"
+        blob.write_text(text, encoding="utf-8", newline="\n")
+        write = [] if mode == "160000" else ["-w"]  # サブモジュールの版は、この repo には無い物を指す
+        sha = git(self.r.root, "hash-object", *write, "--no-filters", str(blob)).strip()
+        rows = [f"0 {'0' * 40}\t{rel}"] + [f"{mode} {sha} {n}\t{rel}" for n in stages]
+        subprocess.run(["git", "update-index", "-z", "--index-info"], cwd=self.r.root, check=True,
+                       input="".join(x + "\0" for x in rows).encode("utf-8", "surrogateescape"), capture_output=True)
+
+    def drop_b(self):
+        self.stage("workflows/README.md", "- [c](c.md)\n")
+
+    # 省く側
+    def test_edit_without_references_does_not_search(self):  # N1
+        self.stage("notes.txt", "memo 2\n")
+        self.assertEqual(self.expect([], 0)["cat-file"], 1)
+
+    def test_added_file_without_documents_does_not_search(self):  # N2
+        self.stage("new.txt", "workflows/b.md\n")
+        self.assertNotIn("cat-file", self.expect([], 0))
+
+    def test_old_orphan_is_neither_searched_nor_reported(self):  # N3
+        self.add_old_orphan()
+        self.stage("notes.txt", "memo 2\n")
+        self.expect([], 0)
+
+    def test_change_in_skipped_reference_source_is_not_read(self):  # N4
+        self.r.write(".claude/review-history/r.md", "workflows/b.md\n")
+        self.r.commit("history")
+        self.stage(".claude/review-history/r.md", "x\n")
+        self.assertNotIn("cat-file", self.expect([], 0))
+
+    def test_line_edit_that_keeps_the_reference_does_not_search(self):  # N5
+        self.stage("workflows/README.md", "- b の説明は [ここ](./b.md)\n- [c](c.md)\n")
+        self.expect([], 0)
+
+    def ledger(self, **item):
+        self.r.write(LEDGER_REL, json.dumps({"items": [item]}, ensure_ascii=False) + "\n")
+
+    def ledger_document(self):
+        self.r.write("workflows/d.md", "d\n")
+        self.ledger(related="workflows/d.md", note="n")
+        self.r.commit("ledger")
+
+    def test_ledger_edit_keeping_references_does_not_search(self):  # N6
+        self.ledger_document()
+        self.ledger(related="workflows/d.md", note="n 2")
+        self.r.add(LEDGER_REL)
+        self.assertEqual(self.expect([], 0)["show"], 4)  # L1 と同じ。台帳を git show で読み直さない
+
+    def test_linked_worktree_does_not_search(self):  # N7
+        tree = self.top / "wt"
+        git(self.r.root, "worktree", "add", "-q", "--detach", str(tree))
+        (tree / "notes.txt").write_text("memo 2\n", encoding="utf-8", newline="\n")
+        git(tree, "add", "notes.txt")
+        self.expect([], 0, root=tree)
+
+    # 全部を調べる側
+    def test_removed_reference_reports_the_orphan(self):  # F1
+        self.drop_b()
+        self.expect([self.ORPHAN_B], 2)
+
+    def test_removed_reference_with_another_referrer_passes(self):  # F2
+        self.r.write("notes.txt", "workflows/b.md\n")
+        self.r.commit("another")
+        self.drop_b()
+        self.expect([], 1)
+
+    def test_reference_moved_to_another_file_passes_after_the_search(self):  # F2b
+        for rel in ("notes.txt", "new.txt"):
+            with self.subTest(to=rel):
+                self.drop_b()
+                self.stage(rel, "workflows/b.md\n")
+                self.expect([], 1)
+                git(self.r.root, "read-tree", "HEAD")
+
+    def test_reference_moved_into_an_excluded_json_field_reports_the_orphan(self):  # F3
+        self.ledger_document()
+        self.ledger(related="n", note="workflows/d.md")
+        self.r.add(LEDGER_REL)
+        self.expect([H4.format(p="workflows/d.md")], 2)
+
+    def test_reference_changed_only_in_case_reports_the_orphan(self):  # F4
+        self.stage("workflows/README.md", "- [b](B.md)\n- [c](c.md)\n")
+        self.expect([self.ORPHAN_B], 2)
+
+    def test_escaped_ledger_reference_is_lost_when_the_file_no_longer_names_the_document(self):  # F4b
+        self.r.write("workflows/d.md", "d\n")
+        self.r.write(LEDGER_REL, '{"related": "workflows/\\u0064.md", "note": "d.md"}\n')
+        self.r.commit("ledger")
+        self.stage(LEDGER_REL, '{"related": "workflows/\\u0064.md", "note": "D.MD"}\n')
+        self.expect([H4.format(p="workflows/d.md")], 2)
+
+    def test_file_whose_name_reads_the_same_as_another_reports_the_orphan(self):  # F19（UTF-8 でない名前と U+FFFD の名前）
+        self.r.write("workflows/d.md", "d\n")
+        self.r.commit("document")
+        self.index("100644", "n\udcff.txt", "workflows/d.md")
+        self.index("100644", "n\ufffd.txt", "x")
+        git(self.r.root, "commit", "-qm", "names")
+        self.index("100644", "n\udcff.txt", "y")
+        self.expect([H4.format(p="workflows/d.md")], 2)
+
+    def test_nul_in_the_referrer_reports_the_orphan(self):  # F5
+        self.stage_bytes("workflows/README.md", b"- [b](b.md)\n- [c](c.md)\n\0\n")
+        self.expect([self.ORPHAN_B, self.ORPHAN_C], 2)
+
+    def test_undecodable_bytes_in_the_referrer_search_everything(self):  # F5b
+        self.stage_bytes("workflows/README.md", b"- [b](b.md)\n- [c](c.md)\n\xff\n")
+        self.expect([], 1)
+
+    def test_referrer_turned_into_a_symlink_reports_the_orphan(self):  # F6
+        self.index("120000", "workflows/README.md", "b.md c.md")
+        self.expect([self.ORPHAN_B, self.ORPHAN_C], 2)
+
+    def test_reference_moved_into_a_new_symlink_reports_the_orphan(self):  # F16
+        self.drop_b()
+        self.index("120000", "link.txt", "workflows/b.md")
+        self.expect([self.ORPHAN_B], 2)
+
+    def test_reference_moved_into_a_retargeted_symlink_reports_the_orphan(self):  # F16b
+        self.index("120000", "link.txt", "notes.txt")
+        git(self.r.root, "commit", "-qm", "link")
+        self.drop_b()
+        self.index("120000", "link.txt", "workflows/b.md")
+        self.expect([self.ORPHAN_B], 2)
+
+    def test_reference_moved_into_a_file_with_binary_attribute_reports_the_orphan(self):  # F17
+        self.r.write(".gitattributes", "notes.txt -diff\n")
+        self.r.commit("attributes")
+        self.drop_b()
+        self.stage("notes.txt", "workflows/b.md\n")
+        self.expect([self.ORPHAN_B], 2)
+
+    def test_reference_moved_into_a_file_that_gets_the_attribute_reports_the_orphan(self):  # F17b
+        self.drop_b()
+        self.stage("notes.txt", "workflows/b.md\n")
+        self.stage(".gitattributes", "notes.txt -diff\n")
+        self.expect([self.ORPHAN_B], 2)
+
+    def test_attribute_added_to_a_referrer_agrees_with_the_search(self):  # F18
+        self.stage(".gitattributes", "workflows/README.md -diff\n")
+        self.stage("workflows/README.md", "- [b](b.md)\n- [c](c.md)\n- x\n")
+        self.expect([], 0)
+        self.drop_b()
+        self.expect([], 2)
+
+    def test_deleted_file_searches_everything(self):  # F7（H-3 の検索と合わせて 2 回。参照元として見ないファイルでも）
+        self.r.write(".claude/review-history/r.md", "x\n")
+        self.r.commit("history")
+        self.r.rm(".claude/review-history/r.md")
+        self.assertNotIn("cat-file", self.expect([], 2))
+
+    def test_document_renamed_with_its_reference_searches_everything(self):  # F7c（H-3 の検索と合わせて 2 回）
+        self.r.mv("workflows/c.md", "workflows/e.md")
+        self.stage("workflows/README.md", "- [b](b.md)\n- [e](e.md)\n")
+        self.expect([], 2)
+
+    def test_referrer_renamed_into_an_excluded_place_reports_the_orphan(self):  # F7b（H-3 の検索と合わせて 3 回）
+        (self.r.root / ".claude/review-history").mkdir()
+        self.r.mv("workflows/README.md", ".claude/review-history/README.md")
+        self.expect([self.ORPHAN_B, self.ORPHAN_C], 3)
+
+    def test_config_change_searches_everything(self):  # F8
+        config = json.loads(json.dumps(CONFIG_COV))
+        config["rules"][0]["reason"] = "直した理由"
+        self.set_config(config)
+        self.expect([], 1)
+
+    def test_intent_to_add_document_is_still_reported(self):  # F9
+        self.r.write("workflows/n.md", "n\n")
+        git(self.r.root, "add", "-N", "workflows/n.md")
+        self.expect([H4.format(p="workflows/n.md")], 1)
+
+    def test_unmerged_index_searches_everything(self):  # F10
+        self.index("100644", "notes.txt", "memo\n", stages=(1, 2, 3))
+        self.expect([], 1)
+
+    def test_submodule_moved_to_another_version_searches_everything(self):  # F10b（cat-file の答えを解けず、例外の側で全部を調べる）
+        self.index("160000", "sub", "1")
+        git(self.r.root, "commit", "-qm", "sub")
+        self.index("160000", "sub", "2")
+        self.expect([], 1)
+
+    def test_referrer_turned_into_a_submodule_reports_the_orphan(self):  # F6b
+        self.index("160000", "workflows/README.md", "1")
+        self.expect([self.ORPHAN_B, self.ORPHAN_C], 2)
+
+    def test_referrer_that_was_already_unreadable_loses_nothing(self):  # F5c
+        self.stage_bytes("workflows/README.md", b"- [b](b.md)\n- [c](c.md)\n\0\n")
+        git(self.r.root, "commit", "-qm", "nul")
+        self.drop_b()
+        self.expect([], 2)
+
+    def test_root_below_the_repository_top_searches_everything(self):  # F11
+        outer = self.top / "outer"
+        self.r = Repo(outer, init=False)
+        git(outer, "init", "-q")
+        self.r.write("README.md", "# r\n")
+        self.r.write("workflows/README.md", "- [b](b.md)\n- [c](c.md)\n")
+        self.r.write("workflows/b.md", "b\n")
+        self.r.write("workflows/c.md", "c\n")
+        self.r.commit("base")
+        self.drop_b()
+        self.expect([self.ORPHAN_B], 2, key=False)
+
+    def test_first_version_searches_everything(self):  # F12
+        self.r = Repo(self.top / "first")
+        self.r.write("README.md", "[b](workflows/b.md)\n")
+        self.r.write("workflows/b.md", "b\n")
+        self.r.write("workflows/c.md", "c\n")
+        self.r.add()
+        self.expect([self.ORPHAN_C], 1, key=False)
+
+    def test_worktree_mode_still_searches(self):  # F13
+        self.r.write("notes.txt", "memo 2\n")
+        self.expect([], 1, mode="--worktree")
+
+    def broken_read(self):
+        """この検査の読み出し（最初の、空でない batch）だけを失敗させる。後の対応表の読み出しは本物。"""
+        real, done = self.m.GitView.batch, []
+
+        def batch(view, specs):
+            if specs and not done:
+                done.append(specs)
+                raise self.m.InputError("test")
+            return real(view, specs)
+        return mock.patch.object(self.m.GitView, "batch", batch)
+
+    def test_failed_read_falls_back_to_the_search(self):  # F14
+        self.stage("notes.txt", "memo 2\n")
+        with self.broken_read():
+            self.expect([], 1)
+        with self.broken_read(), self.failing(lambda a: a[0] == "grep", self.broken):
+            self.assertEqual(self.main()[:2], (2, []))
+        self.drop_b()
+        with self.broken_read():
+            self.expect([self.ORPHAN_B], 2)
+
+    def test_names_git_may_misread_search_everything(self):  # F15（改行の入った名前は Windows の index に入れられないので、直に聞く）
+        files = set(git(self.r.root, "ls-files").split())
+        config = json.loads(json.dumps(CONFIG_COV))
+        config["orphan_scope"] = ["workflows/*.md"]  # 末尾の ** は改行の入った名前に当たらない
+        checker = self.m.Checker(self.m.GitView(str(self.r.root)), self.m.load_config(config), ".claude/doc-audience.json", "")
+
+        def ask(changed, before=(), after=()):
+            diff = self.m.DiffResult(added=set(), deleted=set(), changed={changed}, renamed={}, retyped=set())
+            with mock.patch.object(self.m.GitView, "batch", lambda view, specs: dict.fromkeys(specs, "")):
+                return checker.may_add_orphans(files | set(before), files | set(before) | set(after), "HEAD", diff, {"workflows"})
+        for name in ("other.txt", ".claude/review-history/r.md"):
+            self.assertFalse(ask(name, before=[name]))
+            self.assertFalse(ask(name, after=[name]))
+        # 0:notes.txt を :<path> の形で読むと、別のファイル notes.txt の段 0 になる
+        skipped = ".claude/review-history/0:r.md"
+        self.assertEqual(checker.exclusion(skipped), "skip")
+        for name in ("a\nb.txt", "0:notes.txt", skipped):
+            with self.subTest(changed=name):
+                self.assertTrue(ask(name, before=[name]))
+                self.assertTrue(ask(name, after=[name]))
+        # 変わっていないファイルの名前でも、復号・行の分け方・段の番号で、別のファイルの名前に読める
+        for name in ("workflows/x\ny.md", "workflows/\ufffd.md", "x\nledger.json", "n\ufffd.txt", "0:a.json"):
+            with self.subTest(unchanged=name):
+                self.assertTrue(ask("notes.txt", before=[name]))
 
 
 if __name__ == "__main__":
