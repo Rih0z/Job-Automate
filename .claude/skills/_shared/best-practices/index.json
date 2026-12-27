@@ -116,13 +116,8 @@
       "path": ".claude/skills/review-chatbot-operation-design/criteria/chatbot-operation.json",
       "domain": "chatbot-operation",
       "owner_skill": "review-chatbot-operation-design",
-      "conformance": "migrating",
-      "cr": "CR-82",
-      "items": {
-        "at": ["criteria", "checks"],
-        "source": "source",
-        "count": 43
-      }
+      "conformance": "conformant",
+      "cr": null
     },
     {
       "id": "blog-article",
@@ -306,7 +301,6 @@
   "migrating_allowlist": [
     "anthropic-principles",
     "slide-best-practices",
-    "doc-practices",
-    "chatbot-operation"
+    "doc-practices"
   ]
 }

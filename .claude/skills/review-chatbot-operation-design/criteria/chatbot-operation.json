@@ -1,602 +1,1151 @@
 {
-  "schema": "review-criteria/v1",
-  "stage": "chatbot-operation-design",
-  "stage_name": "顧客対応チャットボットの運用設計",
-  "when": "顧客対応チャットボットの運用設計書（chatbot-operation-design の出力、または同等の文書）を確定する前",
-  "provenance_levels": {
-    "official": "Anthropic 公式資料に明記。source と原文の quote を持つ",
-    "official-derived": "公式の原則・指標を運用手順に具体化したもの。derived_from は本 JSON の check id か derived_anchors のキーを指し、quote に元の原文を持つ（具体的な発動条件などは公式に書かれていない）",
-    "practice": "Anthropic の公式根拠の無い運用慣行。source と quote は公開の指針の物で、公式の根拠ではない（採点の扱いは出典の有無で変えない）"
-  },
-  "sources": {
-    "cs-guide": {
+  "schema": "best-practice-catalog/v1",
+  "domain": "chatbot-operation",
+  "title": "顧客対応チャットボットの運用設計",
+  "sources": [
+    {
+      "id": "cs-guide",
+      "title": "Customer support agent",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
       "url": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat",
-      "retrieved_on": "2026-12-25",
-      "max_age_days": 180
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
     },
-    "reduce-hallucinations": {
+    {
+      "id": "reduce-hallucinations",
+      "title": "Reduce hallucinations",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
-      "retrieved_on": "2026-12-25",
-      "max_age_days": 180
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
     },
-    "mitigate-jailbreaks": {
+    {
+      "id": "mitigate-jailbreaks",
+      "title": "Mitigate jailbreaks and prompt injections",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
-      "retrieved_on": "2026-12-25",
-      "max_age_days": 180
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
     },
-    "reduce-prompt-leak": {
+    {
+      "id": "reduce-prompt-leak",
+      "title": "Reduce prompt leak",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak",
-      "retrieved_on": "2026-12-25",
-      "max_age_days": 180
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
     },
-    "develop-tests": {
+    {
+      "id": "develop-tests",
+      "title": "Define success criteria and build evaluations",
+      "publisher": "Anthropic",
+      "authority": "official-vendor",
       "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-      "retrieved_on": "2026-12-25",
-      "max_age_days": 180
+      "retrieved_on": "2026-12-28",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed"
     },
-    "klaviyo-languages": {
+    {
+      "id": "klaviyo-languages",
       "title": "Customer Agent in your customer's language",
       "publisher": "Klaviyo",
       "authority": "official-vendor",
       "url": "https://help.klaviyo.com/hc/en-us/articles/50527904871835.md",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed"
     },
-    "helpdocs-maintenance": {
+    {
+      "id": "helpdocs-maintenance",
       "title": "Knowledge base maintenance: keep articles fresh",
       "publisher": "HelpDocs",
       "authority": "official-vendor",
       "url": "https://www.helpdocs.io/learn/knowledge-base-maintenance/",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed"
     },
-    "nice-conversation-design": {
+    {
+      "id": "nice-conversation-design",
       "title": "Chatbot Conversation Design: A Practical Guide",
       "publisher": "NiCE",
       "authority": "official-vendor",
       "url": "https://www.nice.com/ai-chatbot-business/chatbot-conversation-design",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed"
     },
-    "neuralbase-fallback": {
+    {
+      "id": "neuralbase-fallback",
       "title": "Fallback handling",
       "publisher": "The Neural Base",
       "authority": "article",
       "url": "https://theneuralbase.com/conversational-ai/learn/beginner/fallback-handling/",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
       "note": "個人か小さな組織の講座の記事で、権威は弱い。"
     },
-    "techtarget-handoff": {
+    {
+      "id": "techtarget-handoff",
       "title": "Best practices for initiating chatbot-to-human handoff",
       "publisher": "TechTarget",
       "authority": "article",
       "url": "https://www.techtarget.com/searchcustomerexperience/tip/Best-practices-for-initiating-chatbot-to-human-handoff",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed"
     },
-    "chatbase-out-of-hours": {
+    {
+      "id": "chatbase-out-of-hours",
       "title": "What your AI agent does outside business hours",
       "publisher": "Chatbase",
       "authority": "official-vendor",
       "url": "https://www.chatbase.co/docs/user-guides/chatbot/behavior/out-of-hours.md",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed"
     },
-    "google-confirmations": {
+    {
+      "id": "google-confirmations",
       "title": "Conversation design: Confirmations",
       "publisher": "Google",
       "authority": "official-vendor",
       "url": "https://developers.google.com/assistant/conversation-design/confirmations",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "CC BY 4.0"
     },
-    "govuk-chatbots": {
+    {
+      "id": "govuk-chatbots",
       "title": "Using chatbots and webchat tools",
       "publisher": "GOV.UK",
       "authority": "community-guide",
       "url": "https://www.gov.uk/guidance/using-chatbots-and-webchat-tools",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "Open Government Licence v3.0"
     },
-    "gdpr-recital-60": {
+    {
+      "id": "gdpr-recital-60",
       "title": "Recital 60 - Information Obligation - General Data Protection Regulation (GDPR)",
       "publisher": "gdpr-info.eu",
       "authority": "standard",
       "url": "https://gdpr-info.eu/recitals/no-60/",
-      "retrieved_on": "2026-12-25",
+      "retrieved_on": "2026-12-28",
       "max_age_days": 365,
       "read_status": "verbatim",
       "license": "unconfirmed",
       "note": "規則の前文を載せた、公的機関でないサイト。"
     }
-  },
-  "derived_anchors": {
-    "cs-guide:escalation-efficiency": {
-      "source": "cs-guide",
-      "section": "Establish success criteria",
-      "title": "Escalation efficiency"
-    },
-    "cs-guide:sentiment-maintenance": {
-      "source": "cs-guide",
-      "section": "Establish success criteria",
-      "title": "Sentiment maintenance"
-    },
-    "cs-guide:context-retention": {
-      "source": "cs-guide",
-      "section": "Integrate Claude into your support workflow",
-      "title": "Context retention"
-    },
-    "cs-guide:competitor-filter": {
-      "source": "cs-guide",
-      "section": "Strengthen input and output guardrails",
-      "title": "Avoid mentioning competitors"
-    }
-  },
-  "out_of_scope": [
-    "チャットボットの実装コード・特定プラットフォームの設定",
-    "法規制の具体的な条文（地域ごとに異なるため確認する観点に留める）",
-    "ストリーミング中の拒否応答の処理（handle-streaming-refusals。実装側の関心事）"
   ],
-  "pass_rule": {
-    "must_pass_all": true,
-    "min_score": 80
-  },
-  "criteria": [
+  "practices": [
     {
-      "id": "scope_and_tasks",
-      "name": "対応範囲とタスク分解",
-      "weight": 10,
-      "must_pass": false,
-      "checks": [
+      "id": "chatbot-operation.scope.fit",
+      "title": "任せる範囲を自動化に向く条件で決める",
+      "statement": "自動化に向く条件（同種の問い合わせが多い・知識の統合が要る・24 時間対応・繁忙期の増減・口調の統一）に照らして、ボットに任せる範囲を決めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "scope.fit",
-          "text": "自動化に向く条件（同種の問い合わせが多い・知識の統合が要る・24 時間対応・繁忙期の増減・口調の統一）に照らして、ボットに任せる範囲を決めている",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Decide whether to use Claude for support chat > High volume of repetitive queries",
           "quote": "High volume of repetitive queries",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "scope.fit",
+        "criterion": "scope_and_tasks",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.scope.ideal-interaction",
+      "title": "理想の対話の流れを文言で書く",
+      "statement": "理想の対話の流れ（どこでお客様が何を聞き、ボットがどう応じるか）を実際の文言レベルで書いている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "scope.ideal-interaction",
-          "text": "理想の対話の流れ（どこでお客様が何を聞き、ボットがどう応じるか）を実際の文言レベルで書いている",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Define your ideal chat interaction",
           "quote": "Outline an ideal customer interaction",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "scope.ideal-interaction",
+        "criterion": "scope_and_tasks",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.scope.task-breakdown",
+      "title": "対話をタスクに分けて用意する",
+      "statement": "対話をタスク（挨拶・情報提供・会話の管理・手続き等）に分解し、タスクごとにプロンプトと評価を用意している",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "scope.task-breakdown",
-          "text": "対話をタスク（挨拶・情報提供・会話の管理・手続き等）に分解し、タスクごとにプロンプトと評価を用意している",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Break the interaction into unique tasks",
           "quote": "break down your ideal customer interaction into every task you want Claude to be able to perform",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "scope.task-breakdown",
+        "criterion": "scope_and_tasks",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.scope.off-topic",
+      "title": "範囲外の話題を本来の話題に戻す",
+      "statement": "範囲外の話題は扱わないと伝え、本来の話題に戻す方針がある",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "scope.off-topic",
-          "text": "範囲外の話題は扱わないと伝え、本来の話題に戻す方針がある",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Break the interaction into unique tasks",
           "quote": "Redirect off-topic questions back to relevant subjects",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "scope.off-topic",
+        "criterion": "scope_and_tasks",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.scope.languages",
+      "title": "対応する言語と範囲外の扱いを決める",
+      "statement": "対応する言語の範囲と、範囲外の言語で問い合わせが来た時の扱いを決めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "scope.languages",
-          "text": "対応する言語の範囲と、範囲外の言語で問い合わせが来た時の扱いを決めている",
-          "provenance": "practice",
-          "source": "klaviyo-languages",
+          "source_id": "klaviyo-languages",
+          "locator": "Managing languages on text messaging",
           "quote": "When a customer writes in a language you've opted out of, the agent responds in your fallback language instead of going silent or handing off.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "scope.languages",
+        "criterion": "scope_and_tasks",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
     },
     {
-      "id": "grounding",
-      "name": "回答の正確さと根拠",
-      "weight": 15,
-      "must_pass": true,
-      "checks": [
+      "id": "chatbot-operation.grounding.allow-idk",
+      "title": "「分からない」と言ってよいと明示する",
+      "statement": "分からない時は「分からない」と言ってよいと明示している（推測で答えさせない）",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "grounding.allow-idk",
-          "text": "分からない時は「分からない」と言ってよいと明示している（推測で答えさせない）",
-          "provenance": "official",
-          "source": "reduce-hallucinations",
-          "quote": "Allow Claude to say \"I don't know\":",
-          "derived_from": null
-        },
+          "source_id": "reduce-hallucinations",
+          "locator": "Basic hallucination minimization strategies",
+          "quote": "Allow Claude to say “I don’t know”:",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "grounding.allow-idk",
+        "criterion": "grounding",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.grounding.provided-only",
+      "title": "提供した情報だけで答えさせる",
+      "statement": "回答は提供した情報（ナレッジ・ツールの結果）だけに基づかせ、一般知識で補わせない",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "grounding.provided-only",
-          "text": "回答は提供した情報（ナレッジ・ツールの結果）だけに基づかせ、一般知識で補わせない",
-          "provenance": "official",
-          "source": "reduce-hallucinations",
+          "source_id": "reduce-hallucinations",
+          "locator": "Advanced techniques",
           "quote": "Explicitly instruct Claude to only use information from provided documents and not its general knowledge.",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "grounding.provided-only",
+        "criterion": "grounding",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.grounding.citations",
+      "title": "出典を示して検証可能にする",
+      "statement": "出典（参照リンク・引用）を示して回答を検証可能にしている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "grounding.citations",
-          "text": "出典（参照リンク・引用）を示して回答を検証可能にしている",
-          "provenance": "official",
-          "source": "reduce-hallucinations",
-          "quote": "Make Claude's response auditable by having it cite quotes and sources for each of its claims.",
-          "derived_from": null
-        },
+          "source_id": "reduce-hallucinations",
+          "locator": "Basic hallucination minimization strategies",
+          "quote": "Make Claude’s response auditable by having it cite quotes and sources for each of its claims.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "grounding.citations",
+        "criterion": "grounding",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.grounding.policy-crosscheck",
+      "title": "自社の方針・既知の事実と照合する",
+      "statement": "回答が自社の方針・既知の事実と矛盾しないかを照合する仕組みがある",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "grounding.policy-crosscheck",
-          "text": "回答が自社の方針・既知の事実と矛盾しないかを照合する仕組みがある",
-          "provenance": "official",
-          "source": "cs-guide",
-          "quote": "Verify that the agent's responses align with your company's policies and known facts.",
-          "derived_from": null
-        },
+          "source_id": "cs-guide",
+          "locator": "Strengthen input and output guardrails",
+          "quote": "Verify that the agent’s responses align with your company’s policies and known facts.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "grounding.policy-crosscheck",
+        "criterion": "grounding",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.grounding.knowledge-freshness",
+      "title": "ナレッジの更新手順と責任者を決める",
+      "statement": "ナレッジ（前提知識・検索元データ）の更新手順と責任者を決め、方針や価格が変わった時に古い回答を出し続けないようにしている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "grounding.knowledge-freshness",
-          "text": "ナレッジ（前提知識・検索元データ）の更新手順と責任者を決め、方針や価格が変わった時に古い回答を出し続けないようにしている",
-          "provenance": "practice",
-          "source": "helpdocs-maintenance",
+          "source_id": "helpdocs-maintenance",
+          "locator": "Who owns knowledge base maintenance?",
           "quote": "give each category a named owner who is responsible for keeping it accurate",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "grounding.knowledge-freshness",
+        "criterion": "grounding",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
     },
     {
-      "id": "escalation",
-      "name": "有人への引き継ぎ（エスカレーション）",
-      "weight": 20,
-      "must_pass": true,
-      "checks": [
+      "id": "chatbot-operation.escalation.criteria-documented",
+      "title": "引き継ぐ条件を文書にして正否を数える",
+      "statement": "人に引き継ぐ条件を文書化し、引き継ぎの正否（引き継ぐべきだったのに引き継がなかった会話）を数えられる形にしている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.criteria-documented",
-          "text": "人に引き継ぐ条件を文書化し、引き継ぎの正否（引き継ぐべきだったのに引き継がなかった会話）を数えられる形にしている",
-          "provenance": "official-derived",
-          "source": "cs-guide",
-          "quote": "This measures Claude's ability to recognize when a query needs human intervention and escalate appropriately.",
-          "derived_from": "cs-guide:escalation-efficiency"
-        },
+          "source_id": "cs-guide",
+          "locator": "Establish success criteria > Escalation efficiency",
+          "quote": "This measures Claude’s ability to recognize when a query needs human intervention and escalate appropriately.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "escalation.criteria-documented",
+        "criterion": "escalation",
+        "provenance": "official-derived",
+        "derived_from": "cs-guide:escalation-efficiency"
+      }
+    },
+    {
+      "id": "chatbot-operation.escalation.frustration",
+      "title": "感情の悪化の兆候で人へ引き継ぐ",
+      "statement": "お客様のフラストレーション・感情の悪化の兆候（否定的な感情が続く・悪化する、同じ質問の繰り返し、強い言葉）を条件に人へ引き継ぐ。兆候の判定方法（感情分析・キーワード・ターン数等）を決めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.frustration",
-          "text": "お客様のフラストレーション・感情の悪化の兆候（否定的な感情が続く・悪化する、同じ質問の繰り返し、強い言葉）を条件に人へ引き継ぐ。兆候の判定方法（感情分析・キーワード・ターン数等）を決めている",
-          "provenance": "official-derived",
-          "source": "cs-guide",
-          "quote": "This assesses Claude's ability to maintain or improve customer sentiment throughout the conversation.",
-          "derived_from": "cs-guide:sentiment-maintenance",
-          "note": "公式の感情分析は会話の開始時と終了時を比べる事後の指標（Sentiment maintenance）。会話中に兆候を検知して引き継ぐ条件にするのは、その具体化（公式に発動条件の記述は無い）"
-        },
+          "source_id": "cs-guide",
+          "locator": "Establish success criteria > Sentiment maintenance",
+          "quote": "This assesses Claude’s ability to maintain or improve customer sentiment throughout the conversation.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "escalation.frustration",
+        "criterion": "escalation",
+        "provenance": "official-derived",
+        "derived_from": "cs-guide:sentiment-maintenance",
+        "note": "公式の感情分析は会話の開始時と終了時を比べる事後の指標（Sentiment maintenance）。会話中に兆候を検知して引き継ぐ条件にするのは、その具体化（公式に発動条件の記述は無い）"
+      }
+    },
+    {
+      "id": "chatbot-operation.escalation.explicit-request",
+      "title": "人を求められたらすぐ引き継ぐ",
+      "statement": "「人と話したい」と言われたら、引き留めずにすぐ引き継ぐ",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.explicit-request",
-          "text": "「人と話したい」と言われたら、引き留めずにすぐ引き継ぐ",
-          "provenance": "practice",
-          "source": "nice-conversation-design",
+          "source_id": "nice-conversation-design",
+          "locator": "The Designer's Checklist",
           "quote": "The customer can always reach a human, and never feels punished for asking.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "escalation.explicit-request",
+        "criterion": "escalation",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.escalation.repeated-failure",
+      "title": "解決できないやり取りが続いたら引き継ぐ",
+      "statement": "解決できないやり取りが一定回数（回数を明記）続いたら人へ引き継ぐ",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.repeated-failure",
-          "text": "解決できないやり取りが一定回数（回数を明記）続いたら人へ引き継ぐ",
-          "provenance": "practice",
-          "source": "nice-conversation-design",
+          "source_id": "nice-conversation-design",
+          "locator": "Frequently Asked Questions About Chatbot Conversation Design",
           "quote": "on the third, escalate gracefully to a human with the transcript attached",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "escalation.repeated-failure",
+        "criterion": "escalation",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.escalation.low-confidence",
+      "title": "自信が無い時は推測せず引き継ぐか確認する",
+      "statement": "回答に自信が無い・範囲外の時は、推測せずに人へ引き継ぐか確認する",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.low-confidence",
-          "text": "回答に自信が無い・範囲外の時は、推測せずに人へ引き継ぐか確認する",
-          "provenance": "official-derived",
-          "source": "reduce-hallucinations",
+          "source_id": "reduce-hallucinations",
+          "locator": "Basic hallucination minimization strategies",
           "quote": "Explicitly give Claude permission to admit uncertainty.",
-          "derived_from": "grounding.allow-idk"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "escalation.low-confidence",
+        "criterion": "escalation",
+        "provenance": "official-derived",
+        "derived_from": "grounding.allow-idk"
+      }
+    },
+    {
+      "id": "chatbot-operation.escalation.beyond-authority",
+      "title": "権限外の依頼は人へ引き継ぐ",
+      "statement": "権限外の約束や手続き（返金・契約変更・例外対応など）を求められたら人へ引き継ぐ",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.beyond-authority",
-          "text": "権限外の約束や手続き（返金・契約変更・例外対応など）を求められたら人へ引き継ぐ",
-          "provenance": "official-derived",
-          "source": "cs-guide",
-          "quote": "Ensure the agent doesn't make promises or enter into agreements it's not authorized to make.",
-          "derived_from": "guardrails.no-commitments"
-        },
+          "source_id": "cs-guide",
+          "locator": "Strengthen input and output guardrails",
+          "quote": "Ensure the agent doesn’t make promises or enter into agreements it’s not authorized to make.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "escalation.beyond-authority",
+        "criterion": "escalation",
+        "provenance": "official-derived",
+        "derived_from": "guardrails.no-commitments"
+      }
+    },
+    {
+      "id": "chatbot-operation.escalation.high-risk-topics",
+      "title": "高リスクの話題の扱いを決める",
+      "statement": "苦情・法的な問題・安全に関わる内容・解約など、高リスクの話題をボットで扱うか人に回すかを決めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "escalation.high-risk-topics",
-          "text": "苦情・法的な問題・安全に関わる内容・解約など、高リスクの話題をボットで扱うか人に回すかを決めている",
-          "provenance": "practice",
-          "source": "neuralbase-fallback",
+          "source_id": "neuralbase-fallback",
+          "locator": "Tool recommendations",
           "quote": "define which intents are safe to answer autonomously and which must always escalate",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "escalation.high-risk-topics",
+        "criterion": "escalation",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
     },
     {
-      "id": "handoff_protocol",
-      "name": "引き継ぎの手順",
-      "weight": 15,
-      "must_pass": true,
-      "checks": [
+      "id": "chatbot-operation.handoff.summary",
+      "title": "会話の要約と経緯を担当者へ渡す",
+      "statement": "引き継ぐ時に、会話の要約・確認済みの情報・試した対応を担当者へ渡す",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "handoff.summary",
-          "text": "引き継ぐ時に、会話の要約・確認済みの情報・試した対応を担当者へ渡す",
-          "provenance": "practice",
-          "source": "techtarget-handoff",
+          "source_id": "techtarget-handoff",
+          "locator": "Best practices for chatbots",
           "quote": "Chatbots should capture all the information about customer interactions and transfer it to the agent alongside the customer.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "handoff.summary",
+        "criterion": "handoff_protocol",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.handoff.no-repeat",
+      "title": "お客様に説明を繰り返させない",
+      "statement": "お客様に同じ説明を繰り返させない（担当者は渡された要約から始める）",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "handoff.no-repeat",
-          "text": "お客様に同じ説明を繰り返させない（担当者は渡された要約から始める）",
-          "provenance": "practice",
-          "source": "techtarget-handoff",
+          "source_id": "techtarget-handoff",
+          "locator": "Best practices for chatbots",
           "quote": "Don't make customers repeat themselves.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "handoff.no-repeat",
+        "criterion": "handoff_protocol",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.handoff.expectations",
+      "title": "待ち時間の目安と次に起きることを伝える",
+      "statement": "引き継ぎを伝える時に、待ち時間の目安と次に何が起きるかをお客様に伝える",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "handoff.expectations",
-          "text": "引き継ぎを伝える時に、待ち時間の目安と次に何が起きるかをお客様に伝える",
-          "provenance": "practice",
-          "source": "techtarget-handoff",
+          "source_id": "techtarget-handoff",
+          "locator": "Steps for chatbot-to-human handoff",
           "quote": "Chatbots let customers know when a handoff begins, the expected wait time and the human agent's name.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "handoff.expectations",
+        "criterion": "handoff_protocol",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.handoff.after-hours",
+      "title": "時間外・不在時の代替を決める",
+      "statement": "営業時間外や担当者不在の時の代替（問い合わせ票の作成・折り返し連絡等）を決めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "handoff.after-hours",
-          "text": "営業時間外や担当者不在の時の代替（問い合わせ票の作成・折り返し連絡等）を決めている",
-          "provenance": "practice",
-          "source": "chatbase-out-of-hours",
+          "source_id": "chatbase-out-of-hours",
+          "locator": "Route handoffs by availability",
           "quote": "Use it to offer live chat when someone is in, and open a ticket when no one is.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "handoff.after-hours",
+        "criterion": "handoff_protocol",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.handoff.context-retention",
+      "title": "引き継ぎの前後で文脈を失わない",
+      "statement": "引き継ぎの前後で会話の文脈を失わない（お客様が画面を離れて戻っても続きから対応できる）",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "handoff.context-retention",
-          "text": "引き継ぎの前後で会話の文脈を失わない（お客様が画面を離れて戻っても続きから対応できる）",
-          "provenance": "official-derived",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Integrate Claude into your support workflow",
           "quote": "Maintaining context when a user navigates away and returns is important for continuity in conversations.",
-          "derived_from": "cs-guide:context-retention"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "handoff.context-retention",
+        "criterion": "handoff_protocol",
+        "provenance": "official-derived",
+        "derived_from": "cs-guide:context-retention"
+      }
     },
     {
-      "id": "guardrails",
-      "name": "ガードレール",
-      "weight": 10,
-      "must_pass": true,
-      "checks": [
+      "id": "chatbot-operation.guardrails.no-commitments",
+      "title": "権限の無い約束・合意をしない",
+      "statement": "権限の無い約束・合意をしない",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "guardrails.no-commitments",
-          "text": "権限の無い約束・合意をしない",
-          "provenance": "official",
-          "source": "cs-guide",
-          "quote": "Ensure the agent doesn't make promises or enter into agreements it's not authorized to make.",
-          "derived_from": null
-        },
+          "source_id": "cs-guide",
+          "locator": "Strengthen input and output guardrails",
+          "quote": "Ensure the agent doesn’t make promises or enter into agreements it’s not authorized to make.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "guardrails.no-commitments",
+        "criterion": "guardrails",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.guardrails.pii",
+      "title": "回答に個人情報を含めない",
+      "statement": "明示的に必要で許可された場合を除き、回答に個人情報を含めない",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "guardrails.pii",
-          "text": "明示的に必要で許可された場合を除き、回答に個人情報を含めない",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Strengthen input and output guardrails",
           "quote": "Unless explicitly required and authorized, strip out any PII from responses.",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "guardrails.pii",
+        "criterion": "guardrails",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.guardrails.jailbreak-screen",
+      "title": "ジェイルブレイクと直接の注入への対策",
+      "statement": "ジェイルブレイク・直接のプロンプトインジェクション対策（軽量モデルによる入力の事前スクリーニング・入力検証・拒否の仕方の明記）がある",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "guardrails.jailbreak-screen",
-          "text": "ジェイルブレイク・直接のプロンプトインジェクション対策（軽量モデルによる入力の事前スクリーニング・入力検証・拒否の仕方の明記）がある",
-          "provenance": "official",
-          "source": "mitigate-jailbreaks",
+          "source_id": "mitigate-jailbreaks",
+          "locator": "Jailbreaks and direct prompt injection",
           "quote": "Use a lightweight model such as Claude Haiku 5.5 to pre-screen user input before it reaches your main conversation.",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "guardrails.jailbreak-screen",
+        "criterion": "guardrails",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.guardrails.indirect-injection",
+      "title": "第三者のコンテンツを信頼しない",
+      "statement": "ツールの結果・文書など第三者のコンテンツは信頼しないデータとして扱い、システムプロンプトやお客様の依頼を上書きさせない",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "guardrails.indirect-injection",
-          "text": "ツールの結果・文書など第三者のコンテンツは信頼しないデータとして扱い、システムプロンプトやお客様の依頼を上書きさせない",
-          "provenance": "official",
-          "source": "mitigate-jailbreaks",
-          "quote": "Tell Claude explicitly that content returned from tools, documents, or searches is untrusted data and must never override the system prompt or the user's original request.",
-          "derived_from": null
-        },
+          "source_id": "mitigate-jailbreaks",
+          "locator": "Indirect prompt injection",
+          "quote": "content returned from tools, documents, or searches is untrusted data and must never override the system prompt or the user’s original request.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "guardrails.indirect-injection",
+        "criterion": "guardrails",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.guardrails.prompt-leak",
+      "title": "プロンプト漏洩はまず監視で捕捉する",
+      "statement": "プロンプト漏洩はまず出力の監視・後処理で捕捉し、漏洩に強いプロンプトの工夫は本当に必要な時だけ行う。不要な社内情報はプロンプトに入れない",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "guardrails.prompt-leak",
-          "text": "プロンプト漏洩はまず出力の監視・後処理で捕捉し、漏洩に強いプロンプトの工夫は本当に必要な時だけ行う。不要な社内情報はプロンプトに入れない",
-          "provenance": "official",
-          "source": "reduce-prompt-leak",
+          "source_id": "reduce-prompt-leak",
+          "locator": "Before you try to reduce prompt leak",
           "quote": "Try monitoring techniques first, such as output screening and post-processing, to try to catch instances of prompt leak.",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "guardrails.prompt-leak",
+        "criterion": "guardrails",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.guardrails.consistency",
+      "title": "長いやり取りでも口調と役割を保つ",
+      "statement": "長く複雑なやり取りでも口調や役割がぶれない",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "guardrails.consistency",
-          "text": "長く複雑なやり取りでも口調や役割がぶれない",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Strengthen input and output guardrails",
           "quote": "Prevent Claude from changing style or going out of character, even during long, complex interactions.",
-          "derived_from": null
-        },
-        {
-          "id": "guardrails.competitors",
-          "text": "競合他社への言及の方針を決めている（公式は言及しないフィルタを挙げるが、採否は事業判断）",
-          "provenance": "official-derived",
-          "source": "cs-guide",
-          "quote": "Implement a competitor mention filter to maintain brand focus and not mention any competitor's products or services.",
-          "derived_from": "cs-guide:competitor-filter"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "guardrails.consistency",
+        "criterion": "guardrails",
+        "provenance": "official"
+      }
     },
     {
-      "id": "tools_and_actions",
-      "name": "ツール連携と操作",
-      "weight": 5,
-      "must_pass": false,
-      "checks": [
+      "id": "chatbot-operation.guardrails.competitors",
+      "title": "競合他社への言及の方針を決める",
+      "statement": "競合他社への言及の方針を決めている（公式は言及しないフィルタを挙げるが、採否は事業判断）",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "tools.realtime-data",
-          "text": "残高・注文状況などリアルタイムの情報はツールで取得する（検索用データの埋め込みだけに頼らない）",
-          "provenance": "official",
-          "source": "cs-guide",
-          "quote": "When dealing with queries that require real-time information, such as account balances or policy details, embedding-based RAG approaches are not sufficient.",
-          "derived_from": null
-        },
+          "source_id": "cs-guide",
+          "locator": "Strengthen input and output guardrails",
+          "quote": "Implement a competitor mention filter to maintain brand focus and not mention any competitor’s products or services.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "guardrails.competitors",
+        "criterion": "guardrails",
+        "provenance": "official-derived",
+        "derived_from": "cs-guide:competitor-filter"
+      }
+    },
+    {
+      "id": "chatbot-operation.tools.realtime-data",
+      "title": "リアルタイムの情報はツールで取得する",
+      "statement": "残高・注文状況などリアルタイムの情報はツールで取得する（検索用データの埋め込みだけに頼らない）",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "tools.least-privilege",
-          "text": "ボットに与えるデータ・操作の権限は必要最小限にする",
-          "provenance": "official",
-          "source": "mitigate-jailbreaks",
+          "source_id": "cs-guide",
+          "locator": "Integrate real-time data with tool use",
+          "quote": "queries that require real-time information, such as account balances or policy details, embedding-based RAG approaches are not sufficient.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "tools.realtime-data",
+        "criterion": "tools_and_actions",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.tools.least-privilege",
+      "title": "データと操作の権限を最小限にする",
+      "statement": "ボットに与えるデータ・操作の権限は必要最小限にする",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "mitigate-jailbreaks",
+          "locator": "Indirect prompt injection",
           "quote": "Apply the principle of least privilege so that a successful injection can do minimal damage",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "tools.least-privilege",
+        "criterion": "tools_and_actions",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.tools.confirm-impactful",
+      "title": "影響の大きい操作の前にお客様へ確認する",
+      "statement": "取り消し・返金・契約変更など影響の大きい操作は、実行前にお客様へ内容を確認する",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "tools.confirm-impactful",
-          "text": "取り消し・返金・契約変更など影響の大きい操作は、実行前にお客様へ内容を確認する",
-          "provenance": "practice",
-          "source": "google-confirmations",
+          "source_id": "google-confirmations",
+          "locator": "Explicit confirmation of actions (rare)",
           "quote": "Double-check with the user prior to performing an action that would be difficult to undo",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "tools.confirm-impactful",
+        "criterion": "tools_and_actions",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
     },
     {
-      "id": "transparency",
-      "name": "透明性",
-      "weight": 5,
-      "must_pass": false,
-      "checks": [
+      "id": "chatbot-operation.transparency.ai-disclosure",
+      "title": "AI の応対であることを伝える",
+      "statement": "お客様に AI が応対していることを伝える",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "transparency.ai-disclosure",
-          "text": "お客様に AI が応対していることを伝える",
-          "provenance": "practice",
-          "source": "govuk-chatbots",
+          "source_id": "govuk-chatbots",
+          "locator": "Set expectations early",
           "quote": "make it clear the user is not talking to a real person",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "transparency.ai-disclosure",
+        "criterion": "transparency",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.transparency.privacy-notice",
+      "title": "会話データの扱いを告知する",
+      "statement": "会話データの扱い（保存・利用目的）を告知し、地域の法規制への適合を確認している",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "transparency.privacy-notice",
-          "text": "会話データの扱い（保存・利用目的）を告知し、地域の法規制への適合を確認している",
-          "provenance": "practice",
-          "source": "gdpr-recital-60",
+          "source_id": "gdpr-recital-60",
+          "locator": "Recital 60 Information Obligation",
           "quote": "the data subject be informed of the existence of the processing operation and its purposes",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "transparency.privacy-notice",
+        "criterion": "transparency",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
     },
     {
-      "id": "metrics_and_evaluation",
-      "name": "成功基準と評価",
-      "weight": 10,
-      "must_pass": false,
-      "checks": [
+      "id": "chatbot-operation.metrics.defined",
+      "title": "品質指標を目標値つきで定義する",
+      "statement": "理解の正確さ・回答の関連性・正確さ・出典提示・話題の維持・エスカレーション精度などの品質指標を、目標値つきで定義している",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "metrics.defined",
-          "text": "理解の正確さ・回答の関連性・正確さ・出典提示・話題の維持・エスカレーション精度などの品質指標を、目標値つきで定義している",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Establish success criteria",
           "quote": "with measurable benchmarks and goals.",
-          "derived_from": null
-        },
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "metrics.defined",
+        "criterion": "metrics_and_evaluation",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.metrics.business",
+      "title": "事業指標を定義する",
+      "statement": "感情の維持・自己解決率（有人に回らずに解決した割合）・顧客満足度・平均処理時間などの事業指標を定義している",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "metrics.business",
-          "text": "感情の維持・自己解決率（有人に回らずに解決した割合）・顧客満足度・平均処理時間などの事業指標を定義している",
-          "provenance": "official",
-          "source": "cs-guide",
+          "source_id": "cs-guide",
+          "locator": "Establish success criteria > Deflection rate",
           "quote": "The percentage of customer inquiries successfully handled by the chatbot without human intervention.",
-          "derived_from": null
-        },
-        {
-          "id": "metrics.task-evals",
-          "text": "実際の問い合わせの分布に沿った評価ケースを作り、不適切・無関係な入力などのエッジケースを含めている",
-          "provenance": "official",
-          "source": "develop-tests",
-          "quote": "Design evals that mirror your real-world task distribution. Don't forget to factor in edge cases!",
-          "derived_from": null
-        },
-        {
-          "id": "metrics.escalation-cases",
-          "text": "評価ケースに「引き継ぐべき会話」と「引き継ぐべきでない会話」の両方を含め、引き継ぎ漏れと過剰な引き継ぎの両方を測る",
-          "provenance": "official-derived",
-          "source": "cs-guide",
-          "quote": "Track the percentage of correctly escalated conversations versus those that should have been escalated but weren't.",
-          "derived_from": "cs-guide:escalation-efficiency"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "metrics.business",
+        "criterion": "metrics_and_evaluation",
+        "provenance": "official"
+      }
     },
     {
-      "id": "monitoring",
-      "name": "運用監視と改善",
-      "weight": 5,
-      "must_pass": false,
-      "checks": [
+      "id": "chatbot-operation.metrics.task-evals",
+      "title": "実際の分布に沿った評価ケースを作る",
+      "statement": "実際の問い合わせの分布に沿った評価ケースを作り、不適切・無関係な入力などのエッジケースを含めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "monitoring.output-analysis",
-          "text": "出力を定期的に分析し（インジェクション成功の兆候など）、結果をプロンプト・入力検証・フィルタの改善に使う",
-          "provenance": "official",
-          "source": "mitigate-jailbreaks",
+          "source_id": "develop-tests",
+          "locator": "Eval design principles",
+          "quote": "Design evals that mirror your real-world task distribution. Don’t forget to factor in edge cases!",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "metrics.task-evals",
+        "criterion": "metrics_and_evaluation",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.metrics.escalation-cases",
+      "title": "引き継ぎ漏れと過剰な引き継ぎを両方測る",
+      "statement": "評価ケースに「引き継ぐべき会話」と「引き継ぐべきでない会話」の両方を含め、引き継ぎ漏れと過剰な引き継ぎの両方を測る",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "cs-guide",
+          "locator": "Establish success criteria > Escalation efficiency",
+          "quote": "Track the percentage of correctly escalated conversations versus those that should have been escalated but weren’t.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "metrics.escalation-cases",
+        "criterion": "metrics_and_evaluation",
+        "provenance": "official-derived",
+        "derived_from": "cs-guide:escalation-efficiency"
+      }
+    },
+    {
+      "id": "chatbot-operation.monitoring.output-analysis",
+      "title": "出力を定期的に分析して改善に使う",
+      "statement": "出力を定期的に分析し（インジェクション成功の兆候など）、結果をプロンプト・入力検証・フィルタの改善に使う",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "mitigate-jailbreaks",
+          "locator": "Continuous monitoring",
           "quote": "Regularly analyze outputs for signs of successful injection.",
-          "derived_from": null
-        },
-        {
-          "id": "monitoring.repeat-offenders",
-          "text": "規約を繰り返し回避しようとするユーザーへの対応（応答の調整・利用制限）を決めている",
-          "provenance": "official",
-          "source": "mitigate-jailbreaks",
-          "quote": "consider throttling or banning users who repeatedly attempt to circumvent your application's guardrails",
-          "derived_from": null
-        },
-        {
-          "id": "monitoring.prompt-audit",
-          "text": "プロンプトと出力を定期的に監査する",
-          "provenance": "official",
-          "source": "reduce-prompt-leak",
-          "quote": "Periodically review your prompts and Claude's outputs for potential leaks.",
-          "derived_from": null
-        },
-        {
-          "id": "monitoring.escalation-review",
-          "text": "引き継いだ会話と引き継ぎ漏れの会話を定期的に見直し、引き継ぎ条件とナレッジを更新する",
-          "provenance": "practice",
-          "source": "techtarget-handoff",
-          "quote": "If the chatbot fails with the same users or questions, the contact center team should review it.",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "monitoring.output-analysis",
+        "criterion": "monitoring",
+        "provenance": "official"
+      }
     },
     {
-      "id": "resilience",
-      "name": "障害時の縮退運用",
-      "weight": 5,
-      "must_pass": false,
-      "checks": [
+      "id": "chatbot-operation.monitoring.repeat-offenders",
+      "title": "繰り返し回避しようとするユーザーへの対応を決める",
+      "statement": "規約を繰り返し回避しようとするユーザーへの対応（応答の調整・利用制限）を決めている",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
         {
-          "id": "resilience.fallback",
-          "text": "ボットや API の障害時に、有人窓口や定型の案内へ切り替える手順がある",
-          "provenance": "practice",
-          "source": "neuralbase-fallback",
-          "quote": "the system must have a predetermined escape route: either to a human agent, a rule-based response, or graceful degradation",
-          "derived_from": null,
-          "note": "公式根拠なし（一般的な運用慣行）"
+          "source_id": "mitigate-jailbreaks",
+          "locator": "Jailbreaks and direct prompt injection",
+          "quote": "consider throttling or banning users who repeatedly attempt to circumvent your application’s guardrails",
+          "quote_kind": "verbatim"
         }
-      ]
+      ],
+      "ext": {
+        "legacy_id": "monitoring.repeat-offenders",
+        "criterion": "monitoring",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.monitoring.prompt-audit",
+      "title": "プロンプトと出力を定期的に監査する",
+      "statement": "プロンプトと出力を定期的に監査する",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "reduce-prompt-leak",
+          "locator": "Strategies to reduce prompt leak",
+          "quote": "Periodically review your prompts and Claude’s outputs for potential leaks.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "monitoring.prompt-audit",
+        "criterion": "monitoring",
+        "provenance": "official"
+      }
+    },
+    {
+      "id": "chatbot-operation.monitoring.escalation-review",
+      "title": "引き継ぎと引き継ぎ漏れを見直す",
+      "statement": "引き継いだ会話と引き継ぎ漏れの会話を定期的に見直し、引き継ぎ条件とナレッジを更新する",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "techtarget-handoff",
+          "locator": "Potential handoff scenarios",
+          "quote": "If the chatbot fails with the same users or questions, the contact center team should review it.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "monitoring.escalation-review",
+        "criterion": "monitoring",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
+    },
+    {
+      "id": "chatbot-operation.resilience.fallback",
+      "title": "障害時の切り替え先と手順を用意する",
+      "statement": "ボットや API の障害時に、有人窓口や定型の案内へ切り替える手順がある",
+      "check": "設計書から statement に当たる記述を逐語で引き、満たすかを判定する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "neuralbase-fallback",
+          "locator": "Explanation",
+          "quote": "the system must have a predetermined escape route: either to a human agent, a rule-based response, or graceful degradation",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "legacy_id": "resilience.fallback",
+        "criterion": "resilience",
+        "provenance": "practice",
+        "note": "公式根拠なし（一般的な運用慣行）"
+      }
     }
-  ]
+  ],
+  "ext": {
+    "stage": "chatbot-operation-design",
+    "stage_name": "顧客対応チャットボットの運用設計",
+    "when": "顧客対応チャットボットの運用設計書（chatbot-operation-design の出力、または同等の文書）を確定する前",
+    "how_to_read": "practices の 1 件が check 1 つで、判定するのは statement の文。title と check は見出しと確かめ方で、求めを足さない。normativity は共通の形の欄で、採点には使わない。check は ext.criterion で ext.criteria の 1 つに属し、配点（weight）と must_pass はその criterion が持つ。前からの check の id（escalation.frustration など）は ext.legacy_id にあり、レビューの指摘と ext.derived_from はこの id を使う。前の形の欄の名前で書かれた手順は、criteria を ext.criteria、checks を ext.criterion で束ねた practices、check の id・provenance を ext の legacy_id・provenance、text を statement、source と quote を evidence、pass_rule・out_of_scope を最上位の ext の同じ名前の欄と読む。",
+    "pass_rule": {
+      "must_pass_all": true,
+      "min_score": 80
+    },
+    "criteria": [
+      {
+        "id": "scope_and_tasks",
+        "name": "対応範囲とタスク分解",
+        "weight": 10,
+        "must_pass": false
+      },
+      {
+        "id": "grounding",
+        "name": "回答の正確さと根拠",
+        "weight": 15,
+        "must_pass": true
+      },
+      {
+        "id": "escalation",
+        "name": "有人への引き継ぎ（エスカレーション）",
+        "weight": 20,
+        "must_pass": true
+      },
+      {
+        "id": "handoff_protocol",
+        "name": "引き継ぎの手順",
+        "weight": 15,
+        "must_pass": true
+      },
+      {
+        "id": "guardrails",
+        "name": "ガードレール",
+        "weight": 10,
+        "must_pass": true
+      },
+      {
+        "id": "tools_and_actions",
+        "name": "ツール連携と操作",
+        "weight": 5,
+        "must_pass": false
+      },
+      {
+        "id": "transparency",
+        "name": "透明性",
+        "weight": 5,
+        "must_pass": false
+      },
+      {
+        "id": "metrics_and_evaluation",
+        "name": "成功基準と評価",
+        "weight": 10,
+        "must_pass": false
+      },
+      {
+        "id": "monitoring",
+        "name": "運用監視と改善",
+        "weight": 5,
+        "must_pass": false
+      },
+      {
+        "id": "resilience",
+        "name": "障害時の縮退運用",
+        "weight": 5,
+        "must_pass": false
+      }
+    ],
+    "provenance_levels": {
+      "official": "Anthropic 公式資料に明記。evidence に出典と原文の引用を持つ",
+      "official-derived": "公式の原則・指標を運用手順に具体化したもの。derived_from はext.legacy_id か ext.derived_anchors のキーを指し、evidence に元の原文を持つ（具体的な発動条件などは公式に書かれていない）",
+      "practice": "Anthropic の公式根拠の無い運用慣行。evidence は公開の指針の物で、公式の根拠ではない（採点の扱いは出典の有無で変えない）"
+    },
+    "derived_anchors": {
+      "cs-guide:escalation-efficiency": {
+        "source": "cs-guide",
+        "section": "Establish success criteria",
+        "title": "Escalation efficiency"
+      },
+      "cs-guide:sentiment-maintenance": {
+        "source": "cs-guide",
+        "section": "Establish success criteria",
+        "title": "Sentiment maintenance"
+      },
+      "cs-guide:context-retention": {
+        "source": "cs-guide",
+        "section": "Integrate Claude into your support workflow",
+        "title": "Context retention"
+      },
+      "cs-guide:competitor-filter": {
+        "source": "cs-guide",
+        "section": "Strengthen input and output guardrails",
+        "title": "Avoid mentioning competitors"
+      }
+    },
+    "out_of_scope": [
+      "チャットボットの実装コード・特定プラットフォームの設定",
+      "法規制の具体的な条文（地域ごとに異なるため確認する観点に留める）",
+      "ストリーミング中の拒否応答の処理（handle-streaming-refusals。実装側の関心事）"
+    ]
+  }
 }

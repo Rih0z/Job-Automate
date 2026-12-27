@@ -5,7 +5,7 @@ when_to_use: "「チャットボットの運用設計をレビューして」「
 argument-hint: "[運用設計書のパス]"
 metadata:
   provenance: domain-prompt
-  version: "1.5"
+  version: "1.6"
 ---
 
 # /review-chatbot-operation-design — 顧客対応チャットボット運用設計レビュー（エージェント分離実行）
@@ -16,7 +16,7 @@ metadata:
 起動: レビューを起動するだけでファイルを変更する副作用が無いため、`/review-chatbot-operation-design` のほか、運用設計書のレビュー依頼の自然文でも自動起動してよい（手動専用にしない）。
 
 対象: `chatbot-operation-design` skill の出力、または同等の顧客対応チャットボット運用設計書
-観点の SoT: [criteria/chatbot-operation.json](criteria/chatbot-operation.json)（観点ごとに由来 `official` / `official-derived` / `practice` と、出典 URL・原文の引用を持つ。`practice` の出典は公開の指針で、公式の根拠ではない。本文へ観点を重複して書かない）
+観点の SoT: [criteria/chatbot-operation.json](criteria/chatbot-operation.json)（登録簿の共通の形。観点ごとに由来 `official` / `official-derived` / `practice` と、出典・原文の引用を持つ。欄の読み方は同じ JSON の `ext.how_to_read`。`practice` の出典は公開の指針で、公式の根拠ではない。本文へ観点を重複して書かない）
 
 ## 実行手順
 
@@ -48,7 +48,8 @@ Agent ツールの設定:
 [運用設計書の完全パス。内容は自分で Read すること]
 
 ## 観点定義
-[criteria/chatbot-operation.json の完全パス。criteria ごとの weight / must_pass / checks と pass_rule を自分で Read すること]
+[criteria/chatbot-operation.json の完全パス。自分で Read すること]
+欄の読み方: `practices` の 1 件が check 1 つで、判定するのは `statement` の文だけ（`title` と `check` は求めを足さない。`normativity` は採点に使わない）。criterion は `ext.criteria` にあり、weight / must_pass を持つ。check は `ext.criterion` の id の criterion に属する。check の id は `ext.legacy_id`、provenance は `ext.provenance`、pass_rule は最上位の `ext.pass_rule`。
 
 ## 採点のしかた
 - 各 criterion を checks ごとに「満たす / 一部 / 満たさない / 該当なし」で判定し、根拠として設計書の該当箇所を逐語で引用する（無ければ「記述なし」）
@@ -103,6 +104,7 @@ skill 無し（「この設計書をレビューして」とだけ頼む）と�
 
 ## 更新履歴
 
+- 1.6: 観点の JSON を登録簿の共通の形に移し、レビュアーへの依頼文に欄の読み方を足した。公開の資料 14 件を 2026-12-28 に取り直し、引用 14 件を今の本文の文字に合わせた（12 件は引用符の形だけ、2 件は 150 字以内に縮めた）。観点の文・配点・採点のしかたは変えていない（CR-82）。
 - 1.5: Anthropic の公開の資料 5 件を 2026-12-25 に取り直し、言い回しが変わっていた引用 2 件を今の文にした。出典の取得日と期限の欄の名前をほかのカタログと揃えた。観点の文・配点・採点のしかたは変えていない（CR-146）。
 - 1.4: `practice` の観点 14 件に、公開の指針の出典と引用を付けた。観点の文・配点・採点のしかたは変えていない（CR-145）。
 - 1.3: 判定欄に未判定を足し、must_pass を不合格にした check は practice でも必須の指摘に入れると決めた。

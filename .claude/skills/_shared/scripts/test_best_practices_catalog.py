@@ -361,7 +361,7 @@ class RepositoryDeclarationTests(unittest.TestCase):
     check は宣言と中身が合うことしか見ないので、両方を一緒に書き換えて増やす変更はここで止める。減らすのは自由。
     """
 
-    MAX_COUNT = {"slide-best-practices": 33, "doc-practices": 160, "chatbot-operation": 43}
+    MAX_COUNT = {"slide-best-practices": 33, "doc-practices": 160}
     UNSOURCED = {"doc-practices": {"DOC-04", "DOC-18", "DOC-35", "DOC-156", "DOC-157", "DOC-158", "DOC-159", "DOC-160"}}
 
     def test_migrating_declarations_do_not_grow(self):
@@ -375,7 +375,7 @@ class RepositoryDeclarationTests(unittest.TestCase):
                 self.assertLessEqual(set(entry["items"].get("unsourced", [])), self.UNSOURCED.get(entry["id"], set()))
 
     # 期限を判定できない出典（retrieved_on と max_age_days が揃わない）の数の上限。増やさない
-    MAX_UNDATED = {"slide-best-practices": 0, "doc-practices": 0, "chatbot-operation": 0}
+    MAX_UNDATED = {"slide-best-practices": 0, "doc-practices": 0}
 
     def test_undated_sources_do_not_grow(self):
         module, root = load_module(), HERE.parents[3]
@@ -385,6 +385,21 @@ class RepositoryDeclarationTests(unittest.TestCase):
         for cid, count in found.items():
             with self.subTest(cid):
                 self.assertLessEqual(count, self.MAX_UNDATED[cid])
+
+    def test_chatbot_scoring_fields_stay_linked(self):
+        """採点に使う配点と項目のつながりは ext にあり、check は中を見ないので、ここで見る（CR-82）。"""
+        path = HERE.parents[1] / "review-chatbot-operation-design" / "criteria" / "chatbot-operation.json"
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        ext, practices = catalog["ext"], catalog["practices"]
+        criteria = [c["id"] for c in ext["criteria"]]
+        short_ids = [p["ext"]["legacy_id"] for p in practices]
+        self.assertEqual(len(criteria), len(set(criteria)))
+        self.assertEqual(set(criteria), {p["ext"]["criterion"] for p in practices})  # 項目の無い組も、組の無い項目も無い
+        self.assertEqual([p["id"] for p in practices], ["chatbot-operation." + i for i in short_ids])
+        self.assertEqual(sum(c["weight"] for c in ext["criteria"]), 100)
+        self.assertLessEqual({p["ext"]["provenance"] for p in practices}, set(ext["provenance_levels"]))
+        self.assertLessEqual({p["ext"]["derived_from"] for p in practices if "derived_from" in p["ext"]},
+                             set(short_ids) | set(ext["derived_anchors"]))
 
 
 class FailingTests(Base):
