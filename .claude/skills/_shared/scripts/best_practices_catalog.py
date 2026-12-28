@@ -399,8 +399,9 @@ def validate_catalog(data, catalog_id, *, bodies=None):
             src = sources.get(sid)
             if src is None:
                 continue
-            if src.get("sha256") and hashlib.sha256(body).hexdigest() != src["sha256"]:
-                errors.append("%s%s: sha256: 本文と合わない（出典が取得時から変わった）" % (top, sid))
+            actual = hashlib.sha256(body).hexdigest()
+            if src.get("sha256") and actual != src["sha256"]:
+                errors.append("%s%s: sha256: 本文と合わない（出典が取得時から変わった。今の本文は %s）" % (top, sid, actual))
             if body.startswith(PDF_MAGIC):  # 標準ライブラリでは文字を取り出せない。cmd_check が ID を出す
                 continue
             text = normalize(body)

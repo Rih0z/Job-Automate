@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""check_doc_practices.py — 文書整備の観点 JSON（schema doc-practices/v1）を検査し、出典を取り直す。
+"""check_doc_practices.py — 文書整備の観点 JSON を検査し、出典を取り直す。
+
+読む形は 2 つ: doc-practices/v1 と、カタログの共通の形 best-practice-catalog/v1（移行の間だけ両方を読む。CR-82）。
+共通の形は、欄・出典・引用・本文との照合を best_practices_catalog.py の validate_catalog に任せ、ここではこの
+カタログに固有の決まり（id の番号の形・ext の欄・必須の観点の根拠・引用の長さ・採否の参照）だけを見る。
 
 使い方:
   python check_doc_practices.py check <doc-practices.json> [--sources-dir D]
@@ -13,8 +17,9 @@ fetch: JSON の各出典の url を取り直し、D に無い本文だけを D/<
        既にある本文は上書きせず、違う時は "WARN: <source id>: ..." で知らせる。取り直しの手順は SKILL.md の「観点 JSON を直す時」。
 
 出力: 誤りは stderr に 1 件 1 行 "<位置>: <キー>: <内容>"。警告と案内は stdout に "WARN: ..."。
-終了コード: 0 = 合格（警告は合否に影響しない）/ 1 = 誤りあり / 2 = 引数・ファイル・JSON の読み込みの誤りと、fetch の保存の失敗（途中で止まる）。
-標準ライブラリだけを使う。
+終了コード: 0 = 合格（警告は合否に影響しない）/ 1 = 誤りあり / 2 = 引数・ファイル・JSON の読み込みの誤りと、fetch の保存の失敗（途中で止まる）
+         / 3 = 想定外の例外（"internal: <型>: <文>" の 1 行）。
+標準ライブラリだけを使う。共通の形の検査には best_practices_catalog.py が要る（同じディレクトリか、../../_shared/scripts）。
 """
 import argparse
 import hashlib
@@ -27,6 +32,19 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+# 共通の検査の script は、この file の実体と同じディレクトリ（commit の前の検査は 2 つを並べて置く）、次に skill の隣の
+# _shared/scripts から探す。無くても import では落とさない（この module の定数だけを使う試験がある）。
+_HERE = Path(__file__).resolve().parent
+for _dir in (_HERE.parent.parent / "_shared" / "scripts", _HERE):
+    if (_dir / "best_practices_catalog.py").is_file() and str(_dir) not in sys.path:
+        sys.path.insert(0, str(_dir))
+try:
+    import best_practices_catalog as common
+except ImportError:
+    common = None
+
+CATALOG_ID = "doc-practices"
+CATALOG_SCHEMA = "best-practice-catalog/v1"
 SCHEMA = "doc-practices/v1"
 TOP_KEYS = ("schema", "retrieved", "purpose", "method", "sources", "viewpoints", "vendor_skills",
             "not_found", "disagreements", "must_pass_rule")
@@ -120,8 +138,51 @@ def _not_object(item, where, first_key, errors):
     return True
 
 
+def _members(obj, key, where, errors):
+    """obj[key] が配列ならその要素を、そうでなければ誤りを足して空を返す（欄が無い時は _missing が知らせる）。"""
+    value = obj.get(key, [])
+    if not isinstance(value, list):
+        errors.append("%s: %s: invalid (配列でない)" % (where, key))
+        return []
+    return value
+
+
+def _validate_adoption(data, vids, errors):
+    """vendor_skills と disagreements の形と、観点の参照を見る。"""
+    # vendor_skills
+    for i, vs in enumerate(_items(data, "vendor_skills", errors)):
+        where = "vendor_skills[%d]" % i
+        if _not_object(vs, where, "vendor", errors):
+            continue
+        _missing(vs, VENDOR_KEYS, where, "", errors)
+        _enum(vs, "vendor", where, errors)
+        for a in _members(vs, "adopted", where, errors):
+            if not isinstance(a, str):
+                errors.append("%s: adopted: invalid %r" % (where, a))
+            elif a not in vids:
+                errors.append("%s: adopted: unknown viewpoint %s" % (where, a))
+        for j, r in enumerate(_members(vs, "rejected", where, errors)):
+            if _not_object(r, where, "rejected[%d].what" % j, errors):
+                continue
+            _missing(r, REJECTED_KEYS, where, "rejected[%d]." % j, errors)
+
+    # disagreements
+    for i, dg in enumerate(_items(data, "disagreements", errors)):
+        where = "disagreements[%d]" % i
+        if _not_object(dg, where, "topic", errors):
+            continue
+        _missing(dg, DISAGREEMENT_KEYS, where, "", errors)
+        for a in _members(dg, "viewpoints", where, errors):
+            if not isinstance(a, str):
+                errors.append("%s: viewpoints: invalid %r" % (where, a))
+            elif a not in vids:
+                errors.append("%s: viewpoints: unknown viewpoint %s" % (where, a))
+
+
 def validate(data, bodies=None):
     """data（dict）を検査して誤りの list を返す。bodies（source id → 生の bytes）があれば sha と逐語も見る。"""
+    if is_catalog(data):
+        return validate_shared(data, bodies)
     errors = []
     if not isinstance(data, dict):
         return ["top: schema: invalid (JSON の object でない)"]
@@ -224,34 +285,7 @@ def validate(data, bodies=None):
         if must is True and origin != "repo-practice" and not strong:
             errors.append("%s: must_pass: verbatim の出典（read_status verbatim）からの verbatim の引用が要る" % where)
 
-    # vendor_skills
-    for i, vs in enumerate(_items(data, "vendor_skills", errors)):
-        where = "vendor_skills[%d]" % i
-        if _not_object(vs, where, "vendor", errors):
-            continue
-        _missing(vs, VENDOR_KEYS, where, "", errors)
-        _enum(vs, "vendor", where, errors)
-        for a in vs.get("adopted") or []:
-            if not isinstance(a, str):
-                errors.append("%s: adopted: invalid %r" % (where, a))
-            elif a not in vids:
-                errors.append("%s: adopted: unknown viewpoint %s" % (where, a))
-        for j, r in enumerate(vs.get("rejected") or []):
-            if _not_object(r, where, "rejected[%d].what" % j, errors):
-                continue
-            _missing(r, REJECTED_KEYS, where, "rejected[%d]." % j, errors)
-
-    # disagreements
-    for i, dg in enumerate(_items(data, "disagreements", errors)):
-        where = "disagreements[%d]" % i
-        if _not_object(dg, where, "topic", errors):
-            continue
-        _missing(dg, DISAGREEMENT_KEYS, where, "", errors)
-        for a in dg.get("viewpoints") or []:
-            if not isinstance(a, str):
-                errors.append("%s: viewpoints: invalid %r" % (where, a))
-            elif a not in vids:
-                errors.append("%s: viewpoints: unknown viewpoint %s" % (where, a))
+    _validate_adoption(data, vids, errors)
 
     # bodies
     if bodies is not None:
@@ -265,13 +299,129 @@ def validate(data, bodies=None):
     return errors
 
 
+# 共通の形の id。番号の決まりは VIEWPOINT_ID と同じ。
+PRACTICE_ID = re.compile(r"technical-documentation\.doc-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
+TOP_EXT_KEYS = ("how_to_read", "retrieved", "purpose", "method", "must_pass_rule", "vendor_skills", "not_found",
+                "disagreements")
+TOP_EXT_OPTIONAL = ("situations", "uncited", "same_refs")  # best_practices_catalog.py が読む任意の欄
+PRACTICE_EXT_KEYS = ("phase", "check_method", "must_pass", "origin")
+SOURCE_EXT_KEYS = ("kind", "method")
+
+
+def is_catalog(data):
+    return isinstance(data, dict) and data.get("schema") == CATALOG_SCHEMA
+
+
+def _ext_of(obj, keys, where, errors, optional=()):
+    """obj["ext"] を返す。欠けた欄と、知らない欄（書き損じ）を誤りにする。"""
+    ext = obj.get("ext")
+    if not isinstance(ext, dict):
+        errors.append("%s: ext: missing" % where)
+        return {}
+    _missing(ext, keys, where, "ext.", errors)
+    for k in ext:
+        if k not in keys and k not in optional:
+            errors.append("%s: ext.%s: unknown" % (where, k))
+    return ext
+
+
+def _enum_ext(ext, key, where, errors):
+    if key in ext and not (isinstance(ext[key], str) and ext[key] in ENUMS[key]):
+        errors.append("%s: ext.%s: invalid %r" % (where, key, ext[key]))
+
+
+def validate_shared(data, bodies=None):
+    """共通の形のカタログを検査して誤りの list を返す。行の頭は、共通の検査と同じ "doc-practices:<位置>: "。"""
+    errors = common.validate_catalog(data, CATALOG_ID, bodies=bodies)
+    if not isinstance(data, dict):
+        return errors
+    top = "%s: top" % CATALOG_ID
+    at = lambda name: "%s:%s" % (CATALOG_ID, name)
+    dicts = lambda value: [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
+
+    sources = {}
+    for s in dicts(data.get("sources")):
+        sid = s.get("id")
+        if not isinstance(sid, str):
+            continue
+        sources.setdefault(sid, s)
+        _missing(s, ("url", "sha256"), at(sid), "", errors)
+        if s.get("sha256") == PLACEHOLDER_SHA:
+            errors.append("%s: sha256: invalid (仮の値のまま)" % at(sid))
+        ext = _ext_of(s, SOURCE_EXT_KEYS, at(sid), errors, optional=("read_status",))
+        for k in ("kind", "method"):
+            _enum_ext(ext, k, at(sid), errors)
+
+    ids = set()
+    for i, p in enumerate(dicts(data.get("practices"))):
+        pid = p.get("id")
+        where = at(pid if isinstance(pid, str) else "practices[%d]" % i)
+        if isinstance(pid, str):
+            ids.add(pid)
+            if not PRACTICE_ID.fullmatch(pid):
+                errors.append("%s: id: invalid（technical-documentation.doc- に、01〜99 か 100〜999 を続ける）" % where)
+        ext = _ext_of(p, PRACTICE_EXT_KEYS, where, errors)
+        for k in ("phase", "check_method", "origin"):
+            _enum_ext(ext, k, where, errors)
+        must = ext.get("must_pass")
+        if "must_pass" in ext and not isinstance(must, bool):
+            errors.append("%s: ext.must_pass: invalid %r" % (where, must))
+        if ext.get("origin") == "repo-practice":
+            if must is True:
+                errors.append("%s: ext.must_pass: repo-practice は必須にできない" % where)
+            if not p.get("rationale"):
+                errors.append("%s: rationale: missing (repo-practice には理由が要る)" % where)
+        strong = False
+        cited = []
+        for j, e in enumerate(dicts(p.get("evidence"))):
+            src = sources.get(e.get("source_id")) if isinstance(e.get("source_id"), str) else None
+            cited.append(src)
+            quote, verbatim = e.get("quote"), e.get("quote_kind") == "verbatim"
+            if isinstance(quote, str):
+                if verbatim and len(quote.strip()) < MIN_VERBATIM_CHARS:
+                    errors.append("%s: evidence[%d].quote: verbatim の引用は %d 字以上" % (where, j, MIN_VERBATIM_CHARS))
+                if len(quote.split()) > MAX_QUOTE_WORDS:
+                    errors.append("%s: evidence[%d].quote: 引用は %d 語以内" % (where, j, MAX_QUOTE_WORDS))
+            strong = strong or bool(verbatim and src and src.get("read_status") == "verbatim")
+        if must is True and not strong:
+            errors.append("%s: ext.must_pass: 本文を読んだ出典（read_status verbatim）からの verbatim の引用が要る" % where)
+        # 合否は ext.must_pass で決まる。normativity はその写しで、利用条件を確かめられない出典だけの時だけ should に下がる
+        weak = bool(cited) and all(s is not None and s.get("license") == common.UNCONFIRMED for s in cited)
+        want = "must" if must is True and not weak else "should"
+        if isinstance(must, bool) and p.get("normativity") != want:
+            errors.append("%s: normativity: ext.must_pass と合わない（%s にする）" % (where, want))
+
+    ext = _ext_of(data, TOP_EXT_KEYS, top, errors, optional=TOP_EXT_OPTIONAL)
+    if "method" in ext:
+        if isinstance(ext["method"], dict):
+            _missing(ext["method"], METHOD_KEYS, top, "ext.method.", errors)
+        else:
+            errors.append("%s: ext.method: invalid (object でない)" % top)
+    for k in ("how_to_read", "must_pass_rule"):
+        if k in ext and not (isinstance(ext[k], str) and ext[k].strip()):
+            errors.append("%s: ext.%s: invalid (空でない文字列にする)" % (top, k))
+    if ext.get("vendor_skills") == []:
+        errors.append("%s: ext.vendor_skills: missing (空の配列)" % top)
+    found = []
+    _validate_adoption(ext, ids, found)
+    errors += ["%s: ext.%s" % (top, e) for e in found]
+
+    if bodies is not None:
+        for sid, s in sources.items():
+            if sid not in bodies:
+                errors.append("%s: body: missing (%s.html が無い)" % (at(sid), sid))
+            elif bodies[sid].startswith(common.PDF_MAGIC):
+                errors.append("%s: body: PDF は引用を照らせない（文字で読める頁を出典にする）" % at(sid))
+    return errors
+
+
 def warnings(data, errors=()):
     out = []
-    vps = data.get("viewpoints") if isinstance(data, dict) else None
+    vps = data.get("practices" if is_catalog(data) else "viewpoints") if isinstance(data, dict) else None
     n = len(vps) if isinstance(vps, list) else 0
     if n < WARN_MIN_VIEWPOINTS:
-        out.append("WARN: viewpoints が %d 件（%d 件未満）" % (n, WARN_MIN_VIEWPOINTS))
-    if any(": sha256: mismatch" in e for e in errors):
+        out.append("WARN: 観点が %d 件（%d 件未満）" % (n, WARN_MIN_VIEWPOINTS))
+    if any(": sha256: mismatch" in e or ": sha256: 本文と合わない" in e for e in errors):
         out.append("WARN: sha256 が合わない出典がある。直し方（引用の差し替えと、retrieved_on と sha256 の更新）は、"
                    "SKILL.md の「観点 JSON を直す時」の「出典を足す・取り直す手順」")
     return out
@@ -345,6 +495,14 @@ class _UsageError(Exception):
 
 
 def main(argv=None, opener=None):
+    try:
+        return _main(argv, opener)
+    except Exception as e:  # noqa: BLE001 - 想定外の例外は 1 行で出して 3 で終える（best_practices_catalog.py と同じ）
+        sys.stderr.write("internal: %s: %s\n" % (type(e).__name__, " ".join(str(e).split())))
+        return 3
+
+
+def _main(argv, opener):
     for st in (sys.stdout, sys.stderr):
         if hasattr(st, "reconfigure"):
             try:
@@ -371,6 +529,15 @@ def main(argv=None, opener=None):
     except (OSError, ValueError) as e:
         sys.stderr.write("top: file: %s\n" % e)
         return 2
+    if is_catalog(data) and common is None:
+        sys.stderr.write("top: module: best_practices_catalog.py が無い（同じディレクトリか ../../_shared/scripts に置く）\n")
+        return 2
+    if is_catalog(data):  # 共通の形は重複キーも誤りにする
+        try:
+            data = common.read_json(args.json)
+        except common.InputError as e:
+            sys.stderr.write("top: file: %s\n" % e)
+            return 2
     if args.cmd == "fetch":
         errs, stopped = [], False
         try:

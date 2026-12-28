@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "2.14.7"
+  version: "2.14.8"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -213,6 +213,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 | E4 | タブの `aria-controls` と `role="tabpanel"` の id を対応させる |
 | E5・E6 | `meta`（name="viewport"）・`prefers-color-scheme` の CSS・`title` 要素を足す（雛形に入っている） |
 | 観点 JSON の検査が exit 2 | JSON の書式の誤りかファイルが無い。メッセージの位置を直す |
+| 観点 JSON の検査か `fetch` が exit 3 で `internal:` の行を出す | script の想定外の例外。行の型と文を、script の不具合として報告する（JSON を合格と扱わない） |
 | `fetch` が exit 2 で `save:` の行を出す | 本文を `--out` に保存できず、その出典で止まった。理由（権限・空き容量・同じ名前の file）を直して、もう一度取る |
 | 観点 JSON の検査が exit 1 | stderr の `{位置}: {キー}: {内容}` の行ごとに JSON を直す。`sha256: mismatch` と `quote: not found in body` は「観点 JSON を直す時」の「出典を足す・取り直す手順」に従う |
 | `fetch` が exit 1 | `{id}: fetch:` の行の出典が取れなかった（ネットワーク・URL の移転）。404 なら「出典を足す・取り直す手順」で URL を直し、ほかは時間をおいて取り直す。`{id}: url:` は https 以外の URL で、取りに行かない |
@@ -231,6 +232,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 2.14.8: 観点 JSON の検査 `check_doc_practices.py` が、今の形に加えて、カタログの共通の形（best-practice-catalog/v1）も読むようにした（CR-82。観点 JSON を移す前の準備で、JSON と判定の決まりは変えていない）。想定外の例外を、traceback でなく 1 行と exit 3 で終えるようにした。
 - 2.14.7: 検査器の試験 `test_check_diagram_html.py` を速くした。試験用の repo は 1 回だけ作って写し、検査器は site-packages を読まない `python -S` で起動する。試験の件数は同じ。検査器の行数の数え方が壊れても通っていた 7 つの照合を、行数・行の範囲の文言まで見る形にした（CR-95）。詳細資料の節の頭の順を、readable-tech-docs の手順 5 に合わせた。雛形 2 つで、同じ page の中の link を修飾キー付きで click した時（別のタブで開く時など）に、元の page のタブが替わることがあったのを直した。
 - 2.14.6: 期限の切れた出典を取り直した時に `retrieved_on` を進める段と、逐語の引用が無い出典を人が読んで確かめる段を足し、`retrieved_on` の意味と期限 180 日の線引きを書いた。線引きに合わせて、Mermaid の書式の出典 4 件の期限を 180 日にした（CR-106）。検査器を別の process で起動する試験を、設定の無い写しで走らせ、写し先の `diagram-check.json` に左右されないようにした（CR-178）。
 - 2.14.5: 観点 JSON の出典 97 件の取得日を `retrieved_on` に移し（日付は元の値のまま）、期限 `max_age_days` を足した。検査は 2 つの欄を必須にし、日付と日数の形も見る。前の欄名は受けない（CR-146）。

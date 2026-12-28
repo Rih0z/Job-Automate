@@ -17,6 +17,8 @@ import copy
 import hashlib
 import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -643,6 +645,253 @@ class ViewpointIdDigitsTest(unittest.TestCase):
         for vid in ("DOC-01", "DOC-09", "DOC-10", "DOC-99"):
             with self.subTest(vid=vid):
                 self.assertEqual(C.validate(with_viewpoint_id(vid)), [])
+
+
+PID = "technical-documentation.doc-01"
+
+
+def shared():
+    """共通の形（best-practice-catalog/v1）の、観点 1 件のカタログ。"""
+    m = minimal()
+    s = m["sources"][0]
+    return {
+        "schema": "best-practice-catalog/v1",
+        "domain": "technical-documentation",
+        "title": "試験用",
+        "sources": [{"id": "src-a", "title": "A", "publisher": "P", "authority": "community-guide", "retrieved_on": s["retrieved_on"],
+                     "max_age_days": 365, "read_status": "verbatim", "license": "CC BY 4.0", "url": s["url"], "sha256": SHA_A,
+                     "ext": {"kind": "community-standard", "method": "raw-http"}}],
+        "practices": [{"id": PID, "title": "題", "statement": "題を付ける。", "check": "題があるか。", "normativity": "must",
+                       "evidence": [{"source_id": "src-a", "locator": "冒頭", "quote": QUOTE_A, "quote_kind": "verbatim"}],
+                       "ext": {"phase": "notation", "check_method": "machine", "must_pass": True, "origin": "community"}}],
+        "ext": {"how_to_read": "h", "retrieved": m["retrieved"], "purpose": m["purpose"], "method": m["method"],
+                "must_pass_rule": m["must_pass_rule"], "vendor_skills": [dict(m["vendor_skills"][0], adopted=[PID])],
+                "not_found": [], "disagreements": [dict(m["disagreements"][0], viewpoints=[PID])]},
+    }
+
+
+class SharedFormTest(TmpCase):
+    """共通の形の検査（CR-82）。欄・列挙・日付・本文との照合は best_practices_catalog.py に任せ、固有の決まりを足す。"""
+
+    def errs(self, mutate, bodies=None):
+        d = shared()
+        mutate(d)
+        return C.validate(d, bodies)
+
+    def test_shared_minimal_passes(self):
+        self.assertEqual(C.validate(shared()), [])
+        self.assertEqual(C.validate(shared(), {"src-a": BODY_A}), [])
+        code, out, err = run_main(["check", str(self.write(shared()))])
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("観点が 1 件", out)
+
+    def test_shared_rules_delegated(self):
+        """共通の検査が呼ばれている（欄・参照・列挙・未知のキー・重なり・日付）。"""
+        cases = [
+            (lambda d: d["practices"][0].pop("title"), PID, "title"),
+            (lambda d: d["practices"][0].pop("evidence"), PID, "evidence"),
+            (lambda d: d["practices"][0].__setitem__("evidence", []), PID, "evidence"),
+            (lambda d: d["practices"][0].__setitem__("must_pass", True), PID, "must_pass"),
+            (lambda d: d["practices"][0]["evidence"][0].__setitem__("source_id", "nope"), PID, "source_id"),
+            (lambda d: d["practices"][0]["evidence"][0].__setitem__("quote_kind", "summary"), PID, "quote_kind"),
+            (lambda d: d["sources"][0].__setitem__("retrieved_on", "2026-02-29"), "src-a", "retrieved_on"),
+            (lambda d: d["sources"][0].pop("license"), "src-a", "license"),
+            (lambda d: d["sources"].append(copy.deepcopy(d["sources"][0])), "src-a", "id"),
+            (lambda d: d["practices"].append(copy.deepcopy(d["practices"][0])), PID, "id"),
+        ]
+        for mutate, where, key in cases:
+            with self.subTest(where=where, key=key):
+                errs = self.errs(mutate)
+                self.assertTrue(hit(errs, "doc-practices:" + where, key), errs)
+
+    def test_own_rules(self):
+        def ext(d):
+            return d["practices"][0]["ext"]
+
+        def prac(d):
+            return d["practices"][0]
+
+        cases = [(lambda d, k=k: ext(d).pop(k), PID, "ext." + k) for k in ("phase", "check_method", "must_pass", "origin")]
+        cases += [(lambda d, k=k: ext(d).__setitem__(k, "x"), PID, "ext." + k)
+                  for k in ("phase", "check_method", "must_pass", "origin")]
+        cases += [(lambda d, k=k: ext(d).__setitem__(k, ["x"]), PID, "ext." + k) for k in ("phase", "check_method", "origin")]
+        cases += [(lambda d, k=k: d["ext"].pop(k), " top", "ext." + k)
+                  for k in ("how_to_read", "retrieved", "purpose", "method", "must_pass_rule", "vendor_skills", "not_found",
+                            "disagreements")]
+        cases += [(lambda d, k=k: d["ext"]["method"].pop(k), " top", "ext.method." + k)
+                  for k in ("how_read", "origin_rule", "paraphrase_rule", "cache", "license_policy", "reverify")]
+        cases += [
+            (lambda d: d.pop("ext"), " top", "ext"),
+            (lambda d: prac(d).pop("ext"), PID, "ext"),
+            (lambda d: ext(d).__setitem__("mustpass", True), PID, "ext.mustpass"),
+            (lambda d: d["ext"].__setitem__("method", "x"), " top", "ext.method"),
+            (lambda d: d["ext"].__setitem__("must_pass_rule", " "), " top", "ext.must_pass_rule"),
+            (lambda d: d["ext"].__setitem__("vendor_skills", []), " top", "ext.vendor_skills"),
+            (lambda d: d["ext"]["vendor_skills"][0].__setitem__("adopted", ["DOC-01"]), " top", "ext.vendor_skills[0]: adopted"),
+            (lambda d: d["ext"]["vendor_skills"][0].__setitem__("vendor", "acme"), " top", "ext.vendor_skills[0]: vendor"),
+            (lambda d: d["ext"]["disagreements"][0].__setitem__("viewpoints", ["DOC-01"]), " top",
+             "ext.disagreements[0]: viewpoints"),
+            (lambda d: d["sources"][0].pop("sha256"), "src-a", "sha256"),
+            (lambda d: d["sources"][0].__setitem__("sha256", "0" * 64), "src-a", "sha256"),
+            (lambda d: d["sources"][0].pop("ext"), "src-a", "ext"),
+            (lambda d: d["sources"][0]["ext"].__setitem__("kind", "blog"), "src-a", "ext.kind"),
+            (lambda d: d["sources"][0]["ext"].__setitem__("method", "webfetch"), "src-a", "ext.method"),
+            (lambda d: prac(d)["evidence"][0].__setitem__("quote", "a" * 14), PID, "evidence[0].quote"),
+            (lambda d: prac(d)["evidence"][0].__setitem__("quote", " ".join(["word"] * 31)), PID, "evidence[0].quote"),
+            (lambda d: prac(d)["evidence"][0].__setitem__("quote_kind", "paraphrase"), PID, "ext.must_pass"),
+            (lambda d: d["sources"][0].__setitem__("read_status", "summary-only"), PID, "ext.must_pass"),
+            (lambda d: (ext(d).__setitem__("origin", "repo-practice"), prac(d).__setitem__("rationale", "r")), PID,
+             "ext.must_pass"),
+            (lambda d: (ext(d).update(origin="repo-practice", must_pass=False), prac(d).__setitem__("normativity", "should")),
+             PID, "rationale"),
+        ]
+        for mutate, where, key in cases:
+            with self.subTest(where=where, key=key):
+                errs = self.errs(mutate)
+                self.assertTrue(hit(errs, "doc-practices:" + where, key), errs)
+
+    def test_shared_optional_ext_is_accepted(self):
+        """共通の検査と scan が読む任意の欄（場面の表・引かれていない項目・同じ組の引用）は、書き誤りとして止めない。"""
+        self.assertEqual(self.errs(lambda d: d["ext"].update(
+            situations=[{"id": "s", "when": "w", "practices": [PID]}], uncited=[{"ids": [PID], "reason": "r"}],
+            same_refs=[{"marker": "m", "files": ["a.md"]}])), [])
+        self.assertTrue(self.errs(lambda d: d["ext"].update(uncite=[])))
+
+    def test_quote_limits_accept_the_boundary(self):
+        for quote in ("a" * 15, " ".join(["word"] * 30)):
+            with self.subTest(quote=quote[:20]):
+                self.assertEqual(self.errs(lambda d: d["practices"][0]["evidence"][0].__setitem__("quote", quote)), [])
+
+    def test_id_form(self):
+        def ids(d, pid):
+            d["practices"][0]["id"] = pid
+            d["ext"]["vendor_skills"][0]["adopted"] = [pid]
+            d["ext"]["disagreements"][0]["viewpoints"] = [pid]
+
+        for num in ("01", "09", "10", "99", "100", "999"):
+            with self.subTest(num=num):
+                self.assertEqual(self.errs(lambda d: ids(d, "technical-documentation.doc-" + num)), [])
+        for pid in ("technical-documentation.doc-" + n for n in ("00", "1", "010", "1000", "１２", "", "x")):
+            with self.subTest(pid=pid):
+                errs = self.errs(lambda d: ids(d, pid))
+                self.assertTrue(hit(errs, "doc-practices:" + pid, "id", "01〜99"), errs)
+                self.assertFalse(any("unknown viewpoint" in e for e in errs), errs)
+        self.assertTrue(self.errs(lambda d: ids(d, "DOC-01")))
+
+    def test_normativity_follows_must_pass(self):
+        """合否の欄は ext.must_pass。normativity は、根拠の出典が全部 unconfirmed の時だけ should に下がる。"""
+        def weak(d):
+            d["sources"][0]["license"] = "unconfirmed"
+
+        self.assertTrue(hit(self.errs(lambda d: d["practices"][0].__setitem__("normativity", "should")),
+                            "doc-practices:" + PID, "normativity", "must"))
+        self.assertTrue(hit(self.errs(lambda d: d["practices"][0]["ext"].__setitem__("must_pass", False)),
+                            "doc-practices:" + PID, "normativity", "should"))
+        self.assertTrue(self.errs(weak))
+        self.assertEqual(self.errs(lambda d: (weak(d), d["practices"][0].__setitem__("normativity", "should"))), [])
+
+        def mixed(d):  # 1 つでも利用条件を確かめた出典があれば must のまま
+            d["sources"].append(dict(copy.deepcopy(d["sources"][0]), id="src-b", license="unconfirmed"))
+            d["practices"][0]["evidence"].append(dict(d["practices"][0]["evidence"][0], source_id="src-b"))
+
+        self.assertEqual(self.errs(mixed), [])
+
+    def test_shared_bodies(self):
+        self.assertTrue(hit(self.errs(lambda d: None, {}), "doc-practices:src-a", "body", "missing"))
+        errs = self.errs(lambda d: None, {"src-a": BODY_B})
+        self.assertTrue(hit(errs, "doc-practices:src-a", "sha256", hashlib.sha256(BODY_B).hexdigest()), errs)
+        self.assertTrue(hit(errs, "doc-practices:" + PID, "quote", "not found"), errs)
+        pdf = b"%PDF-1.7 x"  # 共通の検査は PDF の引用の照合を飛ばすので、ここで落とす
+        errs = self.errs(lambda d: d["sources"][0].__setitem__("sha256", hashlib.sha256(pdf).hexdigest()), {"src-a": pdf})
+        self.assertEqual(len(errs), 1, errs)
+        self.assertTrue(hit(errs, "doc-practices:src-a", "body", "PDF"), errs)
+
+    def test_shared_cli_guidance_and_fetch(self):
+        p, out_dir = self.write(shared()), self.tmp / "out"
+        op = opener_from({"https://example.com/a": BODY_A})
+        self.assertEqual(run_main(["fetch", str(p), "--out", str(out_dir)], opener=op), (0, "", ""))
+        self.assertEqual(run_main(["check", str(p), "--sources-dir", str(out_dir)])[0], 0)
+        (out_dir / "src-a.html").write_bytes(BODY_A + b"<!-- x -->")
+        code, out, err = run_main(["check", str(p), "--sources-dir", str(out_dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("出典を足す・取り直す手順", out)
+
+    def test_broken_shared_input_is_not_ok(self):
+        """形の壊れた入力は、traceback にも合格にもならない。"""
+        junk = [None, "x", 3, float("nan"), True, [], {}, [None], ["x"], [[]], {"a": 1}]
+        spots = [("sources",), ("practices",), ("ext",), ("sources", 0), ("practices", 0), ("sources", 0, "id"),
+                 ("sources", 0, "ext"), ("sources", 0, "sha256"), ("practices", 0, "id"),
+                 ("practices", 0, "ext"), ("practices", 0, "evidence"), ("practices", 0, "evidence", 0),
+                 ("practices", 0, "evidence", 0, "source_id"), ("practices", 0, "evidence", 0, "quote"),
+                 ("practices", 0, "normativity"), ("practices", 0, "ext", "must_pass"), ("practices", 0, "ext", "origin"),
+                 ("ext", "method"), ("ext", "vendor_skills"), ("ext", "vendor_skills", 0), ("ext", "disagreements", 0),
+                 ("ext", "vendor_skills", 0, "adopted"), ("ext", "vendor_skills", 0, "rejected"),
+                 ("ext", "disagreements", 0, "viewpoints")]
+        refs = {("ext", "vendor_skills", 0, "adopted"), ("ext", "vendor_skills", 0, "rejected"),
+                ("ext", "disagreements", 0, "viewpoints")}  # 空の一覧だけは正しい
+        for spot in spots:
+            for value in junk:
+                if (spot[-1] == "must_pass" and value is True) or (spot in refs and value == []):
+                    continue
+                with self.subTest(spot=spot, value=repr(value)):
+                    d = shared()
+                    node = d
+                    for k in spot[:-1]:
+                        node = node[k]
+                    node[spot[-1]] = value
+                    code, out, err = run_main(["check", str(self.write(d))])
+                    self.assertEqual(code, 1, err)
+                    self.assertNotIn("OK ", out)
+
+    def test_duplicate_key_and_top_level(self):
+        text = json.dumps(shared(), ensure_ascii=False)
+        dup = self.tmp / "dup.json"
+        dup.write_text(text[:-1] + ', "title": "x"}', encoding="utf-8")
+        code, out, err = run_main(["check", str(dup)])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("duplicate key", err)
+        for raw in ("[]", "null", "1", "{}", '{"schema": ["best-practice-catalog/v1"]}', '{"schema": "best-practice-catalog/v2"}'):
+            with self.subTest(raw=raw):
+                p = self.tmp / "t.json"
+                p.write_text(raw, encoding="utf-8")
+                self.assertEqual(run_main(["check", str(p)])[0], 1)
+
+    def test_unexpected_exception_is_one_line(self):
+        """想定外の例外は 1 行と終了コード 3（best_practices_catalog.py と同じ）。"""
+        with mock.patch.object(C, "validate", side_effect=RuntimeError("a\nb")):
+            self.assertEqual(run_main(["check", str(self.write(minimal()))]), (3, "", "internal: RuntimeError: a b\n"))
+
+    def script_copy(self, *names):
+        d = self.tmp / "flat"
+        d.mkdir()
+        for n in names:
+            src = HERE / n if (HERE / n).is_file() else SKILL.parent / "_shared" / "scripts" / n
+            (d / n).write_bytes(src.read_bytes())
+        return d
+
+    def run_script(self, directory, data):
+        return subprocess.run([sys.executable, "-S", str(directory / "check_doc_practices.py"), "check", str(self.write(data))],
+                              capture_output=True, text=True, encoding="utf-8", cwd=str(self.tmp),
+                              env=dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
+
+    def test_flat_layout_of_the_commit_gate(self):
+        """commit の前の検査は、2 つの script を 1 つのディレクトリに並べ、python -S で起動する。"""
+        d = self.script_copy("check_doc_practices.py", "best_practices_catalog.py")
+        for data in (minimal(), shared()):
+            p = self.run_script(d, data)
+            self.assertEqual((p.returncode, p.stderr), (0, ""))
+        broken = shared()
+        broken["practices"][0]["evidence"] = []
+        self.assertEqual(self.run_script(d, broken).returncode, 1)
+
+    def test_without_common_script(self):
+        """共通の検査の script が無い所: 前の形は今までどおり動き、共通の形は 1 行と 2 で終わる。"""
+        d = self.script_copy("check_doc_practices.py")
+        p = self.run_script(d, minimal())
+        self.assertEqual((p.returncode, p.stderr), (0, ""))
+        p = self.run_script(d, shared())
+        self.assertEqual((p.returncode, len(p.stderr.splitlines())), (2, 1), p.stderr)
+        self.assertIn("best_practices_catalog.py が無い", p.stderr)
 
 
 if __name__ == "__main__":
