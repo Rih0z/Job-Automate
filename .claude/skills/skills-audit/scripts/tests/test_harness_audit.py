@@ -1007,8 +1007,8 @@ class HarnessAudit(unittest.TestCase):
         self.assertEqual((got["counts"], got["score"]), (counts, score))
         self.assertEqual(sorted(got["gaps"]), sorted(i for i, k in judged.items() if k == "gap"))
         head = self.head(text)
-        line = next(x for x in head if "全体の点数" in x)
-        self.assertRegex(line, "点数なし" if score is None else rf"全体の点数\D*{score}(?!\d)")
+        line = next(x for x in head if ("全体の点数" if got["complete"] else "途中の点数") in x)
+        self.assertRegex(line, "点数なし" if score is None else rf"(?:全体|途中)の点数\D*{score}(?!\d)")
         for kind, (name, _) in JUDGED.items():
             self.assertRegex("\n".join(head), rf"{name} {counts[kind]}(?!\d)", "件数は、点数と一緒に表の先頭に書く")
         rows = {next(i for i in IDS if self.plain(r[0]).startswith(i)): r for r in self.rows_of(text)}
@@ -1253,6 +1253,171 @@ class HarnessAudit(unittest.TestCase):
         self.assertEqual({row: self.record(row).read_bytes() for row in BY_ROW}, records)
         self.assertEqual(self.done(), set(BY_ROW))
         self.assert_no_leftover()
+
+    # 22
+    def test_22_途中の表は_全体の点数と書かず_何行と何件からの点かを同じ行に書く(self):
+        def gone(row):
+            return lambda: self.record(row).unlink()
+
+        def broken():
+            write(self.record("enforcement"), "{")
+
+        def short():
+            path = self.record("enforcement")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            write(path, json.dumps({**data, "principles": data["principles"][:1]}))
+
+        def number():
+            path = self.record("enforcement")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["principles"][0]["note"] = 1
+            write(path, json.dumps(data))
+
+        def basis():
+            path = self.source / PRINCIPLES / f"{ENFORCEMENT[0]}.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            write(path, json.dumps({**data, "check": data["check"] + "。変えた"}, ensure_ascii=False))
+
+        def everything():
+            shutil.rmtree(self.source / ".tmp", ignore_errors=True)
+
+        def no_parts():
+            everything()
+            (self.source / PARTS).unlink()
+
+        parts = (self.source / PARTS).read_bytes()
+        bad = {"location": ""}  # 形に合わない答え。その原則だけが未実施に替わる
+        gap, na = {"result": "gap"}, {"result": "na"}
+        # 答えの変え方、その後の変化、使える記録のある行の数、達成と未達の件数の和、点、4 つの件数（達成・未達・未実施・対象なし）
+        cases = {
+            "1 行の記録が無い": ({}, gone("enforcement"), 2, 4, 100, (4, 0, 2, 0)),
+            "1 行の記録が壊れた": ({}, broken, 2, 4, 100, (4, 0, 2, 0)),
+            "1 行の記録に ID が足りない": ({}, short, 2, 4, 100, (4, 0, 2, 0)),
+            "1 行の記録の note が数": ({}, number, 2, 4, 100, (4, 0, 2, 0)),
+            "1 行の基準が変わった": ({}, basis, 2, 4, 100, (4, 0, 2, 0)),
+            "未達と対象なしがある": ({INSTRUCTIONS[0]: gap, REST[0]: na}, gone("enforcement"), 2, 3, 66, (2, 1, 2, 1)),
+            "替えた答えだけがある": ({INSTRUCTIONS[0]: bad}, lambda: None, 3, 5, 100, (5, 0, 1, 0)),
+            "答えの note が数": ({INSTRUCTIONS[0]: {"note": 1}}, lambda: None, 3, 5, 100, (5, 0, 1, 0)),
+            "答えの should が null": ({INSTRUCTIONS[0]: {"should": None}}, lambda: None, 3, 5, 100, (5, 0, 1, 0)),
+            "1 行の答えが全部替えられた": ({i: bad for i in INSTRUCTIONS}, lambda: None, 3, 4, 100, (4, 0, 2, 0)),
+            "記録の無い行と替えた答え": ({**{i: bad for i in INSTRUCTIONS}, REST[1]: bad}, gone("enforcement"), 2, 1, 100,
+                            (1, 0, 5, 0)),
+            "済んだ行に未達だけがある": ({i: gap for i in IDS}, gone("enforcement"), 2, 4, 0, (0, 4, 2, 0)),
+            "済んだ行に達成も未達も無い": ({i: na for i in IDS}, gone("enforcement"), 2, 0, None, (0, 0, 2, 4)),
+            "対象が変わった": ({}, lambda: write(self.target / "CLAUDE.md", "変えた\n"), 0, 0, None, (0, 0, 6, 0)),
+            "まだ 1 行も無い": ({}, everything, 0, 0, None, (0, 0, 6, 0)),
+            "起動の部品が無い": ({}, no_parts, 0, 0, None, (0, 0, 6, 0)),
+        }
+        names = ("達成", "未達", "未実施", "対象なし")
+        for label, (change, after, rows, judged, score, counts) in cases.items():
+            with self.subTest(label):
+                everything()
+                self.run_all(change=change)
+                after()
+                got, text = self.summary()
+                self.assertFalse(got["complete"])
+                self.assertNotIn("全体の点数", self.plain(text))
+                line = next(x for x in self.head(text) if "点数" in x)
+                self.assertRegex(line, "途中の点数: 点数なし" if score is None else rf"途中の点数: {score}(?!\d)")
+                self.assertIn(f"3 行のうち {rows} 行", line)
+                self.assertIn(f"達成と未達の {judged} 件から", line)
+                for name, count in zip(names, counts):
+                    self.assertRegex(line, rf"{name} {count}(?!\d)")
+        write(self.source / PARTS, parts)
+        with self.subTest("3 行とも済んだ"):
+            everything()
+            self.run_all(change={INSTRUCTIONS[0]: gap})
+            got, text = self.summary()
+            self.assertTrue(got["complete"])
+            self.assertIn("全体の点数: 83（達成 5 / 未達 1 / 未実施 0 / 対象なし 0）", self.head(text), "この行は変えない")
+            self.assertNotIn("途中", "\n".join(self.head(text)))
+
+    # 23
+    def test_23_壊れた設定は_読めなくなった行を_statusと表に出し_審査役には渡さない(self):
+        path, other = self.target / ".claude/settings.json", self.target / ".mcp.json"
+        write(other, "")  # 空の file は、1 行目で読めなくなる。壊れる行の違う 2 つを置き、行と file の組も見る
+        text = '{\n  "env": {},\n  "hooks": [}\n}\n'  # 3 行目で読めなくなる
+        for label, body, line in (("LF", text.encode(), 3),
+                                  ("BOM と CRLF", b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode(), 3),
+                                  ("UTF-8 でない", b'{\n"a": "\xff"}\n', None), ("深すぎる入れ子", b"[" * 200000, None)):
+            with self.subTest(label):
+                write(path, body)
+                expected = [{"path": ".claude/settings.json", "reason": "broken-json"},
+                            {"path": ".mcp.json", "reason": "broken-json"}]
+                self.assertEqual(self.status()["skipped"], [{**expected[0], **({"line": line} if line else {})},
+                                                            {**expected[1], "line": 1}])
+                self.run_row()
+                self.assertEqual(self.files_json()["skipped"], expected, "審査役に渡す一覧の形は変えない")
+                tail = self.tail(self.summary()[1])
+                note = "行目で読めなくなった。直す所は、その前の行のこともある"
+                self.assertIn(f"1 {note}", next(x for x in tail if ".mcp.json" in x))
+                shown = next(x for x in tail if ".claude/settings.json" in x)
+                if line:
+                    self.assertIn(f"{line} {note}", shown)
+                else:
+                    self.assertNotIn("行目", shown)
+
+    # 24
+    def test_24_壊れた行の番号が変わっても_済みの行は済みのまま(self):
+        path = self.target / ".claude/settings.json"
+        write(path, '{\n  "hooks": [}\n}\n')
+        self.run_all()
+        write(path, '{\n\n  "hooks": [}\n}\n')
+        self.assertEqual(self.done(), set(BY_ROW))
+
+    # 25
+    def test_25_足りない物の名前が_標準エラーに出る(self):
+        functions = ["make_workdir", "remove_workdir", "default_runner", "last_text", "last_result"]
+        parts, prompt = self.source / PARTS, self.source / PROMPT
+        principles = self.source / PRINCIPLES
+        good = parts.read_bytes()
+        git, script = "git が見つからない", "run_cold_read.py が無い"
+        unreadable, lacking = "run_cold_read.py を読み込めない", "run_cold_read.py に"
+        cases = {  # 部品の中身（None は file が無い）、git があるか、出る文
+            "git が無い": (good, False, [git]),
+            "部品の file が無い": (None, True, [script]),
+            "両方が無い": (None, False, [git, script]),
+            "git が無く_部品に文法の誤りがある": (b"def (", False, [git, unreadable]),
+            "git が無く_名前も足りない": (b"PREFIX = 'x-'\n", False, [git, lacking, *functions]),
+            "部品に文法の誤りがある": (b"def (", True, [unreadable]),
+            "名前だけが足りない": (b"PREFIX = 'x-'\n", True, [lacking, *functions]),
+            "名前が 1 つだけ足りない": (good + b"\ndel last_text\n", True, [lacking, "last_text"]),
+            "読み込みの途中で例外が出る": (f"raise RuntimeError({f'{ANSWER_TEXT} {self.tmp.as_posix()}'!r})\n".encode(), True,
+                             [unreadable]),  # 例外の文とパスを出さない事は call() が見る
+            "名前が 1 つも無い": (b"\n", True, [lacking, "PREFIX", *functions]),
+        }
+        for label, (body, has_git, shown) in cases.items():
+            with self.subTest(label):
+                parts.unlink(missing_ok=True)
+                if body is not None:
+                    write(parts, body)
+                with contextlib.nullcontext() if has_git else without("git"):
+                    got = self.call("run", "--target", self.target, "--row", "rest", runner=self.never)
+                self.assert_failed(got, "起動の部品が無い")
+                for word in (git, script, unreadable, lacking, "PREFIX", *functions):
+                    self.assertEqual(word in got[2], word in shown, word)
+                self.assertEqual([got[2].index(word) for word in shown], sorted(got[2].index(word) for word in shown),
+                                 "調べる順に並ぶ")
+                names = "・".join(word for word in shown if word in ("PREFIX", *functions))
+                self.assertIn("・".join(word for word in shown if word not in ("PREFIX", *functions)), got[2])
+                self.assertIn(names, got[2])
+        write(parts, good)
+        index, first = principles / "index.json", principles / f"{IDS[0]}.json"
+        names = ("harness-prompt.md", "anthropic-principles")
+        for label, path, broken, (shown, other) in (
+                ("依頼文が無い", prompt, None, names), ("原則が無い", first, None, names[::-1]),
+                ("原則の一覧が無い", index, None, names[::-1]), ("原則の欄が無い", first, "{}", names[::-1]),
+                ("原則の一覧の欄が無い", index, "{}", names[::-1]), ("原則が壊れている", first, "{", names[::-1])):
+            with self.subTest(label):
+                body = path.read_bytes()
+                path.unlink()
+                if broken is not None:
+                    write(path, broken)
+                got = self.call("status", "--target", self.target, runner=self.never)
+                write(path, body)
+                self.assert_failed(got, "基準を読めない")
+                self.assertIn(shown, got[2])
+                self.assertNotIn(other, got[2])
 
 
 if __name__ == "__main__":

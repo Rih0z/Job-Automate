@@ -53,6 +53,7 @@ PLACES = {
 IGNORED = (".git", "node_modules", ".tmp", "__pycache__")  # 入らず、見ない物にも出さない
 HIDDEN = {"settings.json": {"env", "headers"}, ".mcp.json": {"env", "headers", "args", "url"}}
 MASKED = "<伏せた値>"
+# 設定と文書の写しには十分に大きく、誤って大きな木を指した時に止めるための値。測って決めた値ではない
 MAX_BYTES = 100 * 1024 * 1024
 
 FIELDS = ("location", "note", "should")
@@ -142,6 +143,22 @@ def mask(body: bytes, keys: set):
     return "".join(out).encode("utf-8"), count
 
 
+def _broken_line(body: bytes):
+    """JSON として読めなくなった行の番号。行が決まらない壊れ方（UTF-8 でない・入れ子が深すぎる）では None。"""
+    try:
+        json.loads(body.decode("utf-8-sig"))
+    except json.JSONDecodeError as e:
+        return e.lineno
+    except (ValueError, RecursionError):
+        pass
+    return None
+
+
+def _without_line(skipped: list) -> list:
+    """見ない物の一覧から行の番号を除く。審査役に渡す一覧と hash に使い、番号だけの違いで監査し直さない。"""
+    return [{"path": s["path"], "reason": s["reason"]} for s in skipped]
+
+
 def _lines(body: bytes) -> int:
     """LF で分けた行の数。末尾の LF の後は数えない。"""
     return body.count(b"\n") + (1 if body and not body.endswith(b"\n") else 0)
@@ -157,6 +174,7 @@ def read_target(target: str) -> dict:
         if sum(os.path.getsize(full) for _, full, reason in found if reason is None) > MAX_BYTES:
             raise Failed(f"対象が大きすぎる（写す物の合計が {MAX_BYTES} バイトを超える）")
         for rel, full, reason in found:
+            line = None
             if reason is None:
                 with open(full, "rb") as fh:
                     body = fh.read()
@@ -165,12 +183,13 @@ def read_target(target: str) -> dict:
                 if got:
                     files.append({"path": rel, "body": got[0], "lines": _lines(got[0]), "masked": got[1]})
                 else:
-                    reason = "broken-json"
+                    reason, line = "broken-json", _broken_line(body)
             if reason:
-                skipped.append({"path": rel, "reason": reason})
+                skipped.append({"path": rel, "reason": reason, **({"line": line} if line else {})})
     except OSError as e:
         raise Failed(f"対象を読めない（{type(e).__name__}）") from None
-    digest = _digest({"files": {f["path"]: hashlib.sha256(f["body"]).hexdigest() for f in files}, "skipped": skipped})
+    digest = _digest({"files": {f["path"]: hashlib.sha256(f["body"]).hexdigest() for f in files},
+                      "skipped": _without_line(skipped)})
     return {"files": files, "skipped": skipped, "sha256": digest}
 
 
@@ -198,8 +217,10 @@ def _json_lines(items: list) -> str:
 
 
 def read_basis(source: Path) -> dict:
+    part = "harness-prompt.md"
     try:
         prompt = (source / PROMPT).read_bytes()
+        part = "anthropic-principles"
         index, items = load_catalog(source / PRINCIPLES)
         rows = {}
         for row, ids in split_rows(index).items():
@@ -210,7 +231,7 @@ def read_basis(source: Path) -> dict:
         return {"prompt": prompt, "rows": rows, "order": list(index["order"]),
                 "items": {p: _principle(items[p]) for p in index["order"]}}
     except Exception as e:  # 基準が欠けた・壊れた形は、例外の種類を問わず同じ理由にする
-        raise Failed(f"基準を読めない（{type(e).__name__}）") from None
+        raise Failed(f"基準を読めない（{part}、{type(e).__name__}）") from None
 
 
 # ---- 答えの照合
@@ -264,22 +285,31 @@ def check_answers(answers: list, ids: list, files: dict, opened: set):
 # ---- 審査役の起動
 def load_parts(source: Path):
     """冷読の起動の部品を読み込み、一時ディレクトリの名前だけを替える（読み込んだ側だけ。元は変わらない）。"""
-    missing = Failed("起動の部品が無い（handoff-cold-read の run_cold_read.py と git が要る。"
-                     "無い環境では監査できず、まだ済んでいない行は未実施のまま残る）")
+    name = PARTS.rsplit("/", 1)[-1]
+    parts, missing = None, []  # 足りない物を、調べる順に
     if shutil.which("git") is None:
-        raise missing
-    old, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # 隣の skill に __pycache__ を作らない
-    try:
-        spec = importlib.util.spec_from_file_location("skills_audit_parts", source / PARTS)
-        parts = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(parts)
-    except Exception:
-        raise missing from None
-    finally:
-        sys.dont_write_bytecode = old
-    names = ("make_workdir", "remove_workdir", "default_runner", "last_text", "last_result")
-    if not hasattr(parts, "PREFIX") or not all(callable(getattr(parts, n, None)) for n in names):
-        raise missing
+        missing.append("git が見つからない")
+    if not (source / PARTS).is_file():
+        missing.append(f"{name} が無い")
+    else:
+        old, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # 隣の skill に __pycache__ を作らない
+        try:
+            spec = importlib.util.spec_from_file_location("skills_audit_parts", source / PARTS)
+            parts = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(parts)
+        except Exception:
+            missing.append(f"{name} を読み込めない")
+        else:
+            functions = ("make_workdir", "remove_workdir", "default_runner", "last_text", "last_result")
+            lacking = [] if hasattr(parts, "PREFIX") else ["PREFIX"]
+            lacking += [n for n in functions if not callable(getattr(parts, n, None))]
+            if lacking:
+                missing.append(f"{name} に {'・'.join(lacking)} が無い")
+        finally:
+            sys.dont_write_bytecode = old
+    if missing:
+        raise Failed("起動の部品が無い（handoff-cold-read の run_cold_read.py と git が要る。"
+                     "無い環境では監査できず、まだ済んでいない行は未実施のまま残る）: " + "・".join(missing))
     parts.PREFIX = PREFIX
     return parts
 
@@ -337,7 +367,7 @@ def _fill_view(work: Path, scope: dict, prompt: bytes, principles: str) -> Path:
         with open(path, "wb") as fh:
             fh.write(item["body"])
     files = _json_lines([{k: f[k] for k in ("path", "lines", "masked")} for f in scope["files"]])
-    listing = f'{{"files": {files},\n"skipped": {_json_lines(scope["skipped"])}}}\n'
+    listing = f'{{"files": {files},\n"skipped": {_json_lines(_without_line(scope["skipped"]))}}}\n'
     for path, body in ((view / "files.json", listing.encode("utf-8", "replace")),
                        (view / "principles.json", principles.encode("utf-8")), (work / "prompt.txt", prompt)):
         with open(path, "wb") as fh:
@@ -454,6 +484,11 @@ def _cell(text: str) -> str:
     return re.sub(r"([\\`*_\[\]<>|!&~#])", r"\\\1", flat).strip()
 
 
+def _skipped_row(item: dict) -> str:
+    line = f"（{item['line']} 行目で読めなくなった。直す所は、その前の行のこともある）" if "line" in item else ""
+    return f"- {_cell(item['path'])}{line}"
+
+
 def render(basis: dict, records: dict, skipped: list) -> tuple:
     """採点表の文と、標準出力に出す値を作る。file は読み書きしない。"""
     answers = {p["id"]: p for record in records.values() for p in record["principles"]}
@@ -467,7 +502,13 @@ def render(basis: dict, records: dict, skipped: list) -> tuple:
     replaced = sum(record["replaced"] for record in records.values())
     complete = not not_run and not replaced
     numbers = " / ".join(f"{JUDGED[k][0]} {counts[k]}" for k in ("ok", "gap", "unseen", "na"))
-    lines = ["# 公式原則ごとの採点表", "", f"全体の点数: {'点数なし' if total is None else total}（{numbers}）", ""]
+    title, basis_of_score = "全体の点数", ""
+    if not complete:
+        title = "途中の点数"
+        basis_of_score = (f"{len(ROWS)} 行のうち {len(ROWS) - len(not_run)} 行、"
+                          f"達成と未達の {counts['ok'] + counts['gap']} 件から。")
+    lines = ["# 公式原則ごとの採点表", "",
+             f"{title}: {'点数なし' if total is None else total}（{basis_of_score}{numbers}）", ""]
     if not complete:
         lines += [f"途中の結果。使える記録の無い行: {'・'.join(not_run) or 'なし'}。替えた原則: {replaced} 件", ""]
     for row in ROWS:
@@ -484,9 +525,9 @@ def render(basis: dict, records: dict, skipped: list) -> tuple:
             f"確かめる事: {_cell(item['check'])} 引用: {_cell(item['quote'])} {item['section_url']}"]) + " |")
     lines += ["", "## 写しに入れなかった物", ""]
     for reason, text in REASONS.items():
-        paths = [s["path"] for s in skipped if s["reason"] == reason]
-        if paths:
-            lines += [f"{reason}（{text}）: {len(paths)} 件", "", *(f"- {_cell(p)}" for p in paths), ""]
+        items = [s for s in skipped if s["reason"] == reason]
+        if items:
+            lines += [f"{reason}（{text}）: {len(items)} 件", "", *(_skipped_row(s) for s in items), ""]
     lines += ["## 見ていない場所", "", "- 利用者のホーム（`~/.claude/`）", "- 組織の管理設定",
               "- 写す表の場所のほか（ソースコードなど。範囲は references/harness-prompt.md の表）", ""]
     return "\n".join(lines), {"complete": complete, "counts": counts, "score": total,
