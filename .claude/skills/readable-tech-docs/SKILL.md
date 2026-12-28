@@ -1,6 +1,6 @@
 ---
 name: readable-tech-docs
-description: "技術文書（記事・ブログ・報告書・検証や比較の結果・説明の文書）を、人が読んで本質を理解できる形で作る・確かめる・レビューする。書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、伝えたい内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手が自分の言葉で言い直せるかで確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', '技術文書のグラフを作って', '報告書を読みやすく', 'ブログ記事を書いて', '記事が長すぎる', '記事を分けてシリーズにして'. 使わない場面: 表だけを直す（table-message-design）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、ブログ記事の採点（review-blog）、ニュース・SEO の成果物の採点（research-deliverable-review）、記事 HTML の生成（article-html-from-json）、docs の入口とタブ（docs-portal-html）。"
+description: "技術文書（記事・ブログ・報告書・検証や比較の結果・説明の文書）を、読み手が核心を自分の言葉で言い直せる形に作る・直す・レビューする。内容に合う表・グラフ・図を選び、文脈を持たない別の読み手で確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', '技術文書のグラフを作って', '報告書を読みやすく', 'ブログ記事を書いて', '記事が長すぎる', '記事を分けて'. 使わない場面: 表だけ（table-message-design）、構成図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、採点（review-blog・research-deliverable-review）、HTML の生成（article-html-from-json・docs-portal-html）。"
 allowed-tools: Read Write Edit Glob Grep Bash(mktemp -d) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/count_body_chars.py *)
 argument-hint: "文書の path、または書きたい文書の読み手と問い"
 metadata:
