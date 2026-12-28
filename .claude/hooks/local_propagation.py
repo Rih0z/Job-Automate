@@ -13,8 +13,13 @@
                                     commit に記録が無ければ {"decision":"block"} を出す。この session が作ったと確かめられない
                                     commit（開始後のもの）は止めずに systemMessage で知らせる（rev.7・rev.7.4）。判定の前に、
                                     入力の transcript_path の transcript から commit の出力の行を拾い直して commits file に
-                                    足す（rev.7.5。負荷で PostToolUse の hook が時間切れで中断され、記録が落ちた物を戻す）
-  hook session-start [--root R]       SessionStart の hook。開始時刻を書き、前からある未反映を stdout で知らせる
+                                    足す（rev.7.5。負荷で PostToolUse の hook が時間切れで中断され、記録が落ちた物を戻す）。
+                                    1 回止めた後（stop_hook_active が真）は、もう止めない。この session の commit に記録が
+                                    無いままなら systemMessage で知らせ、残りが無ければ何も出さない。commits file が無いか
+                                    空の時は、調べずに終わる（CR-247）
+  hook session-start [--root R]       SessionStart の hook。開始時刻を書き、前からある未反映を stdout で知らせる。
+                                    git の時間切れ・想定外の誤りで検査できなかった時も stdout の 1 行で知らせる
+                                    （終了コード 0 の hook の stderr は Claude に見えない。CR-247）
   hook post-tool [--root R]           PostToolUse・PostToolUseFailure の hook。この session のツールが実行した commit の
                                     出力（[<branch> <sha>] の行）から sha を取り、.tmp/local-propagation/commits-<id>.txt
                                     に足す（rev.7。Stop はここにある commit だけで止める）
@@ -45,10 +50,14 @@ Stop の拾い直し（下）だけになり、それが空・失敗の時は St
 新しい hex から調べる。拾い直しの失敗・予算切れは黙って判定へ進む（既にある記録で止める物は今どおり止める）。限界:
 transcript の形は Claude Code の内部の形で公式の契約ではない（変わると拾い直しは黙って空になる）。最後の turn の Stop の hook
 も中断されると戻らない。subagent の transcript は読まない。開始時刻の file が無い session では拾い直さない。
+transcript のパスは、絶対パスで .. の段が無く .jsonl で終わる物だけを開く（usable_transcript。CR-247）。
+1 回止めた後の 2 回目の限界（CR-247）: 待ちを増やさないため拾い直さない。1 回目に拾えなかった commit と、1 回目の後に作って
+PostToolUse の記録も落ちた commit は、2 回目の知らせに出ない（基準があれば、次の session の始まりの一覧に出る）。
+commits file を読めない時も空と同じに扱い、2 回目は何も出さない（1 回目に、確かめられない commit として知らせている）。
 設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5）と
 .tmp/work/cr102/stage2/stop-attribution/design.md（rev.7）と .tmp/work/cr102/stage2/register-hooks/plan.md §3
-（rev.7.4）と .tmp/work/cr102/stage2/transcript-recovery/design.md（rev.7.5）と .tmp/work/CR-117/design.md（rev.8。
-どれも端末ローカル）。
+（rev.7.4）と .tmp/work/cr102/stage2/transcript-recovery/design.md（rev.7.5）と .tmp/work/CR-117/design.md（rev.8）と
+.tmp/work/CR-247/d456/design.md（2 回目の知らせ・会話の始まりの知らせ・transcript のパス。どれも端末ローカル）。
 試験: .claude/hooks/test_local_propagation.py
 """
 import argparse
@@ -74,6 +83,10 @@ NOT_PORTABLE = (".claude/skills/_shared/compliance-status.json",  # provenance.j
                 ".claude/skills/_shared/scripts/check_compliance_status.py",
                 ".claude/skills/_shared/scripts/test_check_compliance_status.py",
                 ".claude/skills/_shared/compliance-roadmap.md")
+STATUS_CMD = "python .claude/hooks/local_propagation.py status"
+AGAIN_NOTICE = ("この session が作った移植できる要素の commit に反映の記録が無いまま終わる（1 回止めた後なので、もう止めない）。"
+                f"状態と直し方は次の命令で確かめる: {STATUS_CMD}")
+CHECK_LATER = f"後で確かめる: {STATUS_CMD}"
 ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 SHOW_SHAS = 10
 STATUSES = ("applied", "not-applicable")
@@ -664,10 +677,16 @@ def transcript_hexes_from_lines(lines):
     return list(order)
 
 
+def usable_transcript(path):
+    """開いてよい transcript のパスか。絶対パスで、.. の段が無く、拡張子が .jsonl（大文字小文字は問わない）。"""
+    return (isinstance(path, str) and os.path.isabs(path) and ".." not in re.split(r"[\\/]", path)
+            and path.lower().endswith(".jsonl"))
+
+
 def transcript_hexes(path, deadline):
-    """transcript の file を読む（読み取りだけ。場所は確かめない）。読めない時は空、途中の OSError・期限切れは
-    そこまでに拾った分を返す。期限は行ごとに _now() >= deadline で確かめる。"""
-    if not isinstance(path, str):
+    """transcript の file を読む（読み取りだけ）。パスの形が合わない時（usable_transcript）と読めない時は空、
+    途中の OSError・期限切れはそこまでに拾った分を返す。期限は行ごとに _now() >= deadline で確かめる。"""
+    if not usable_transcript(path):
         return []
 
     def lines(fh):
@@ -701,10 +720,11 @@ def recover(proj, sid, started, path):
 
 
 def hook_stop(root, ev):
-    if ev.get("stop_hook_active") is True:
-        return None
+    again = ev.get("stop_hook_active") is True   # 1 回止めた後。もう止めず、残りがある時だけ知らせる（CR-247）
     try:
         maybe_raise()
+        if again and not read_own(Path(root), ev.get("session_id")):
+            return None   # この session の記録が空なら残りは無い。対象ごとに数秒掛かる調べを省く
         proj, conf = roots(root)
         targets, err = load_targets(conf)
         if err:
@@ -714,7 +734,7 @@ def hook_stop(root, ev):
             return None
         sid = ev.get("session_id")
         started = read_started(proj, sid)
-        if started is not None and valid_sid(sid):
+        if not again and started is not None and valid_sid(sid):
             recover(proj, sid, started, ev.get("transcript_path"))
         own = read_own(proj, sid)
         state, _serr = load_state(conf)
@@ -728,6 +748,9 @@ def hook_stop(root, ev):
             mine = [x for x, _t in cands if x in own]
             others = [x for x in decide(cands, started) if x not in own] if started is not None else []
             rows.append((path, entry, bs, mine, others))
+        if again:
+            left = [f"\n- 対象: {path}: {len(mine)} 件（{short_list(mine, bs)}）" for path, _e, bs, mine, _o in rows if mine]
+            return {"systemMessage": PREFIX + AGAIN_NOTICE + "".join(left)} if left else None
         if not any(r[3] for r in rows):
             if started is None:
                 if not n_all:
@@ -808,9 +831,9 @@ def hook_session_start(root, ev):
                     print(f"- 対象: {path}: 未反映の移植できる要素の commit {len(shas)} 件（{short_list(shas)}。KH-0021）。"
                           f"記録: {RECORD_HINT.format(path=path)}")
     except GitTimeout as ex:
-        sys.stderr.write(f"{PREFIX}{ex}\n")
+        print(f"{PREFIX}{ex}。{CHECK_LATER}")
     except Exception as ex:
-        sys.stderr.write(f"{PREFIX}想定外の誤り（{type(ex).__name__}）\n")
+        print(f"{PREFIX}想定外の誤り（{type(ex).__name__}）。{CHECK_LATER}")
 
 
 # ---------- CLI ----------

@@ -11,6 +11,8 @@
 Stop で transcript から拾い直す。試験 P1〜P11・T1〜T16。transcript は試験の中で合成した物だけ）。
 CR-117 の設計（.tmp/work/CR-117/design.md、rev.8）のテスト戦略（status の明細の行に要素の名前を出す・「ほか n 件」と
 同じ秒の注記の条件。TestStatus の T14〜T27・R34・TestStopMoreHint の H31〜H34）。
+CR-247 の設計（.tmp/work/CR-247/d456/design.md）のテスト戦略（1 回止めた後の 2 回目の知らせ・会話の始まりに検査できなかった時の
+知らせ・transcript のパスの確かめ。N1〜N12・E3・E3b・S9・S13・U9・P12・P13 と TestTranscriptRecovery の T17）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -1309,6 +1311,154 @@ class TestHookStop(Base):
         self.assertEqual(self.out_json(self.hook(root=wt))["decision"], "block")
 
 
+class TestStopAgain(Base):
+    """1 回止めた後の 2 回目（stop_hook_active が真）は、止めずに、残りがある時だけ知らせる（CR-247）。"""
+    HEAD = ("local-propagation: この session が作った移植できる要素の commit に反映の記録が無いまま終わる"
+            "（1 回止めた後なので、もう止めない）。状態と直し方は次の命令で確かめる: "
+            "python .claude/hooks/local_propagation.py status")
+
+    def setUp(self):
+        super().setUp()
+        self.write_start()
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+
+    def mine(self, rel=".claude/skills/x.md", when=T1):
+        c = commit(self.src, rel, when)
+        self.own(c)
+        return c
+
+    def recorded_and_unsure(self):
+        """自分の commit は record 済み（記録の file は空でない）で、確かめられない commit が 1 件残る形。"""
+        self.assertEqual(self.run_record("--source", self.mine(), "--not-applicable", "x").returncode, 0)
+        commit(self.src, ".claude/skills/y.md", T1 + 1)
+
+    def again(self):
+        return self.out_json(self.hook(active=True))
+
+    def line(self, shas, path=None):
+        return f"\n- 対象: {path or self.tgt}: {shas}"
+
+    def test_stop_again_notifies_when_own_commit_remains(self):  # N1
+        c = self.mine()
+        self.assertEqual(self.out_json(self.hook())["decision"], "block")   # 1 回目は止める（今のまま）
+        self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(f"1 件（{c[:8]}）")})
+
+    def test_stop_again_is_silent_after_record(self):  # N2
+        c = self.mine()
+        self.assertEqual(self.out_json(self.hook())["decision"], "block")
+        self.assertEqual(self.run_record("--source", c, "--not-applicable", "x").returncode, 0)
+        self.assertIsNone(self.again())
+
+    def test_stop_again_is_silent_for_unsure_commits(self):  # N3
+        self.recorded_and_unsure()
+        self.assertIn("systemMessage", self.out_json(self.hook()))   # 1 回目は知らせる（今のまま）
+        self.assertIsNone(self.again())
+
+    def test_stop_again_is_silent_without_start_file(self):  # N4
+        self.recorded_and_unsure()
+        (self.src / ".tmp" / "local-propagation" / f"session-{SID}.json").unlink()
+        self.assertIn("開始時刻", self.out_json(self.hook())["systemMessage"])
+        self.assertIsNone(self.again())
+
+    def test_stop_again_does_not_read_transcript(self):  # N5
+        own = self.mine()
+        c = commit(self.src, ".claude/skills/y.md", T1 + 1)
+        f = self.tmp / "tx.jsonl"
+        f.write_text("\n".join(tx_commit("u1", [c[:7]])) + "\n", encoding="utf-8")
+        ev = {"session_id": SID, "hook_event_name": "Stop", "stop_hook_active": True, "transcript_path": str(f)}
+        self.assertEqual(self.out_json(self.run_cli("hook", "stop", stdin=json.dumps(ev))),
+                         {"systemMessage": self.HEAD + self.line(f"1 件（{own[:8]}）")})
+        self.assertEqual(self.own_lines(), [own])
+
+    def test_stop_again_reports_when_it_cannot_evaluate(self):  # N6
+        import local_propagation as lp
+        self.mine()
+        with self.subTest("想定外の誤り"):
+            raised = self.out_json(self.hook(active=True, env={"LOCAL_PROPAGATION_TEST_RAISE": "1"}))
+            self.assertEqual(raised, {"systemMessage": "local-propagation: 反映の検査で想定外の誤り（RuntimeError）"})
+        with self.subTest("git の時間切れ"):   # 子プロセスの timeout は時計を差し替えられないので、5 秒眠る子を 0.5 秒で打ち切る
+            with mock.patch.object(lp, "GIT_CMD", SLEEPER), mock.patch.object(lp, "GIT_TIMEOUT_SEC", 0.5):
+                slow = lp.hook_stop(str(self.src), {"session_id": SID, "stop_hook_active": True})
+            self.assertEqual(slow, {"systemMessage": "local-propagation: git が 0.5 秒で応答しないので検査をしていない"})
+        with self.subTest("local-targets.json が壊れている"):
+            self.write_targets(raw="{bad")
+            self.assertEqual(self.again(),
+                             {"systemMessage": "local-propagation: local-targets.json を読めないので反映の検査をしていない"})
+
+    def test_stop_again_notifies_with_broken_baseline_or_state(self):  # N7
+        shas = [self.mine()]
+        cases = {"基準が壊れている": lambda: self.write_state(synced="f" * 40),
+                 "記録の file が壊れている": lambda: self.write_state(raw="{bad"),
+                 "基準が無い": lambda: self.state_path().unlink()}
+        def check(want):
+            for name, prepare in cases.items():
+                with self.subTest(name, n=len(shas)):
+                    prepare()
+                    self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(want)})
+                    self.write_state(synced=self.base_commit)
+        check(f"1 件（{shas[0][:8]}）")
+        shas += [self.mine(f".claude/skills/n{i}.md", T1 + i) for i in range(1, 11)]
+        newest = " ".join(x[:8] for x in reversed(shas[1:]))
+        check(f"11 件（{newest} ほか 1 件）")   # status が sha を並べない状態では「status で全件」と言わない
+
+    def test_stop_again_lists_only_targets_with_own_commits(self):  # N8
+        other = self.tmp / "tgt2"
+        other.mkdir()
+        git(other, "init", "-q", "-b", "main")
+        commit(other, "a.txt", T0 - 10)
+        self.write_targets([str(self.tgt), str(other)])
+        c = self.mine()
+        one = f"1 件（{c[:8]}）"
+        with self.subTest("両方に残りがある"):
+            self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(one) + self.line(one, other)})
+        with self.subTest("片方だけに残りがある"):
+            self.assertEqual(self.run_record("--source", c, "--not-applicable", "x").returncode, 0)
+            self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(one, other)})
+
+    def test_stop_again_ten_shas_and_more(self):  # N9
+        shas = [self.mine(f".claude/skills/n{i}.md", T1 + i) for i in range(10)]
+        ten = " ".join(x[:8] for x in reversed(shas))
+        with self.subTest("10 件"):
+            self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(f"10 件（{ten}）")})
+        shas.append(self.mine(".claude/skills/n10.md", T1 + 10))
+        newest = " ".join(x[:8] for x in reversed(shas[1:]))
+        with self.subTest("11 件"):
+            self.assertEqual(self.again(),
+                             {"systemMessage": self.HEAD + self.line(f"11 件（{newest} ほか 1 件（status で全件））")})
+
+    def test_stop_again_lists_own_commits_only_when_mixed(self):  # N10
+        c = self.mine()
+        other = commit(self.src, ".claude/skills/y.md", T1 + 1)
+        self.assertIn(other[:8], self.out_json(self.hook())["reason"])   # 1 回目は両方を出す（今のまま）
+        self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(f"1 件（{c[:8]}）")})
+
+    def test_stop_again_calls_no_git_without_own_commits(self):  # N11
+        import local_propagation as lp
+        commit(self.src, ".claude/skills/x.md", T1)   # 未反映の候補はある
+        ev = {"session_id": SID, "stop_hook_active": True}
+        record = lp.commits_file(self.src, SID)
+
+        def as_folder():
+            record.unlink()
+            record.mkdir()
+
+        for name, prepare in {"記録が無い": lambda: None, "記録が空": self.own,
+                              "記録が UTF-8 でない": lambda: record.write_bytes(b"\xff\xfe\n"),
+                              "記録を開けない（同じ名前のフォルダ）": as_folder,
+                              "記録を開けず設定も壊れている": lambda: self.write_targets(raw="{bad")}.items():
+            with self.subTest(name):
+                prepare()
+                with mock.patch.object(lp, "git", side_effect=lp.git) as called:
+                    self.assertIsNone(lp.hook_stop(str(self.src), ev))
+                self.assertEqual(called.call_count, 0)
+
+    def test_stop_again_notifies_without_start_file_when_own_commit_remains(self):  # N12
+        c = self.mine()
+        (self.src / ".tmp" / "local-propagation" / f"session-{SID}.json").unlink()
+        self.assertEqual(self.again(), {"systemMessage": self.HEAD + self.line(f"1 件（{c[:8]}）")})
+
+
 class TestStopMoreHint(Base):
     """rev.8 B: 「（status で全件）」は、status が sha を並べる時（基準が ok）だけ付ける。"""
 
@@ -1731,10 +1881,12 @@ class TestGitTimeout(Base):
         d = lp.hook_stop(str(self.src), {"session_id": SID, "stop_hook_active": False})
         self.assertNotIn("decision", d)
         self.assertIn("応答しない", d["systemMessage"])
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             lp.hook_session_start(str(self.src), {"session_id": "s2"})
-        self.assertIn("応答しない", err.getvalue())
+        self.assertEqual(out.getvalue(), "local-propagation: git が 0.5 秒で応答しないので検査をしていない"
+                                         "。後で確かめる: python .claude/hooks/local_propagation.py status\n")
+        self.assertEqual(err.getvalue(), "")
         self.assertTrue((self.src / ".tmp" / "local-propagation" / "session-s2.json").exists())
         for argv in (["status", "--root", str(self.src)],
                      ["record", "--target", str(self.tgt), "--source", "HEAD", "--not-applicable", "x",
@@ -1850,8 +2002,9 @@ class TestHookSessionStart(Base):
     def test_session_start_unexpected_error(self):  # S9
         self.write_targets()
         p = self.hook("session-start", env={"LOCAL_PROPAGATION_TEST_RAISE": "1"})
-        self.assertEqual(p.returncode, 0)
-        self.assertIn("RuntimeError", p.stderr)
+        self.assertEqual((p.returncode, p.stderr), (0, ""))
+        self.assertEqual(p.stdout, "local-propagation: 想定外の誤り（RuntimeError）"
+                                   "。後で確かめる: python .claude/hooks/local_propagation.py status\n")
 
     def test_session_start_tampered_is_broken(self):  # S10
         self.write_targets()
@@ -1885,8 +2038,8 @@ class TestHookSessionStart(Base):
 class TestEntries(Base):
     def run_entry(self, entry, ev, env=None):
         e = base_env(dict(env or {}, CLAUDE_PROJECT_DIR=str(self.src)))
-        p = subprocess.run([BASH, str(entry)], input=json.dumps(ev), capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", env=e)
+        p = subprocess.run([BASH, str(entry)], input=ev if isinstance(ev, str) else json.dumps(ev), capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", env=e)
         return p
 
     def test_stop_entry_passes_through(self):  # E1
@@ -1905,10 +2058,26 @@ class TestEntries(Base):
         self.assertEqual(p.returncode, 0)
         self.assertIn("systemMessage", json.loads(p.stdout))
 
-    def test_stop_entry_active_skips_python(self):  # E3
-        p = self.run_entry(STOP_ENTRY, {"session_id": SID, "stop_hook_active": True},
-                           env={"LOCAL_PROPAGATION_PYTHON": str(self.tmp / "no-python")})
-        self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
+    def test_stop_entry_active_runs_check(self):  # E3（CR-247: 2 回目も調べ、残りがあれば知らせる）
+        self.write_start()
+        self.write_targets()
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        self.own(c)
+        ev = {"session_id": SID, "stop_hook_active": True}
+        for name, text in (("空白のある JSON", json.dumps(ev)), ("空白のない JSON", json.dumps(ev, separators=(",", ":")))):
+            with self.subTest(name):
+                p = self.run_entry(STOP_ENTRY, text)
+                self.assertEqual(p.returncode, 0, p.stderr)
+                d = self.out_json(p)
+                self.assertIsNotNone(d, "入口が何も出さない")
+                self.assertEqual(d, self.out_json(self.hook(active=True)))
+                self.assertEqual(list(d), ["systemMessage"])
+                self.assertIn(c[:8], d["systemMessage"])
+        with self.subTest("python が無い"):
+            p = self.run_entry(STOP_ENTRY, ev, env={"LOCAL_PROPAGATION_PYTHON": str(self.tmp / "no-python")})
+            self.assertEqual(p.returncode, 0)
+            self.assertIn("python が見つからない", (self.out_json(p) or {}).get("systemMessage", ""))
 
     def test_session_start_entry_passes_through(self):  # E4
         self.write_targets()
@@ -1919,6 +2088,14 @@ class TestEntries(Base):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("1 件", p.stdout)
         self.assertEqual(p.stdout, direct)
+
+    def test_session_start_entry_shows_failed_check(self):  # S13
+        self.write_targets()
+        p = self.run_entry(START_ENTRY, {"session_id": SID, "hook_event_name": "SessionStart"},
+                           env={"LOCAL_PROPAGATION_TEST_RAISE": "1"})
+        self.assertEqual(p.returncode, 0)
+        self.assertEqual(p.stdout, "local-propagation: 想定外の誤り（RuntimeError）"
+                                   "。後で確かめる: python .claude/hooks/local_propagation.py status\n")
 
     def test_session_start_entry_without_python(self):  # E5
         p = self.run_entry(START_ENTRY, {"session_id": SID},
@@ -1966,6 +2143,13 @@ class TestEntriesRev5(Base):
         d = json.loads(p.stdout)
         self.assertIn("異常終了", d["systemMessage"])
         self.assertIn("exit 3", d["systemMessage"])
+
+    def test_stop_entry_active_reports_crash(self):  # E3b
+        _, f = self.fake("crashpy", 3)
+        p = self.run_entry(STOP_ENTRY, {"session_id": SID, "stop_hook_active": True},
+                           env={"LOCAL_PROPAGATION_PYTHON": str(f)})
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("異常終了", json.loads(p.stdout)["systemMessage"])
 
     @unittest.skipUnless(startable_python_after_fake(), "WindowsApps の外で起動できる python・py が PATH に無い")
     def test_session_start_entry_skips_unstartable_python(self):  # E7
@@ -2075,6 +2259,28 @@ class TestTranscriptHexes(unittest.TestCase):
     def test_reader_missing_path_or_non_string(self):  # P10
         for path in (str(self.tmp / "none.jsonl"), None, 3):
             with self.subTest(path=path):
+                self.assertEqual(self.lp.transcript_hexes(path, self.lp._now() + 60), [])
+
+    def test_usable_transcript_forms(self):  # P12
+        top = str(self.tmp)
+        good = (os.path.join(top, "t.jsonl"), os.path.join(top, "T.JSONL"), os.path.join(top, "a..b.jsonl"))
+        bad = ("t.jsonl", "./t.jsonl", top + "/x/../t.jsonl", top + "\\x\\..\\t.jsonl", os.path.join(top, "t.json"),
+               os.path.join(top, "t"), os.path.join(top, "t.jsonl.txt"), "", None, 3)
+        for path in good:
+            with self.subTest(path=path):
+                self.assertIs(self.lp.usable_transcript(path), True)
+        for path in bad:
+            with self.subTest(path=path):
+                self.assertIs(self.lp.usable_transcript(path), False)
+
+    def test_reader_does_not_open_unusable_path(self):  # P13
+        body = "\n".join(tx_commit("u1", ["abc1234"])) + "\n"
+        (self.tmp / "x").mkdir()
+        for name in ("t.jsonl", "t.txt"):
+            (self.tmp / name).write_text(body, encoding="utf-8")
+        for path in (str(self.tmp) + "/x/../t.jsonl", str(self.tmp / "t.txt"),
+                     "t.jsonl"):
+            with self.subTest(path=path), mock.patch.object(self.lp, "open", create=True, side_effect=AssertionError("開いた")):
                 self.assertEqual(self.lp.transcript_hexes(path, self.lp._now() + 60), [])
 
     def test_reader_stops_at_deadline(self):  # P11
@@ -2191,6 +2397,17 @@ class TestTranscriptRecovery(Base):
                 self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
                 self.assertNotIn("想定外の誤り", d["systemMessage"])
                 self.assertFalse(self.commits_file().exists())
+
+    def test_stop_with_unusable_transcript_keeps_judging(self):  # T17
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        f = self.tmp / "tx.txt"
+        f.write_text("\n".join(tx_commit("u1", [c[:7]])) + "\n", encoding="utf-8")
+        d = self.out_json(self.stop(str(f)))
+        self.assertNotIn("decision", d)
+        self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
+        self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
+        self.assertNotIn("想定外の誤り", d["systemMessage"])
+        self.assertFalse(self.commits_file().exists())
 
     def test_stop_no_recovery_without_start_file(self):  # T7
         c = commit(self.src, ".claude/skills/x.md", T1)

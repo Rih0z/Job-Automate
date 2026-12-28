@@ -3,7 +3,8 @@
 #   変えた commit が、端末ローカルの対象（.claude/local-targets.json）へ反映した記録を持たなければ、終了を止める。
 #
 # 規則の本体: CLAUDE.md の KH-0021（改善を端末ローカルの対象へ反映する）。判定は local_propagation.py hook stop に任せる。
-# 動作: stdin の stop_hook_active が true なら python を起動せずに通す（1 turn に 1 回だけ止める）。
+# 動作: 1 turn に 1 回だけ止める。stdin の stop_hook_active が true の 2 回目は止めず、記録の無い commit が残る時だけ
+#   systemMessage で知らせる（判定は local_propagation.py。CR-247）。
 #   python が見つからない時は、評価できない旨を systemMessage で出して通す。
 #   python が異常終了した（終了コードが 0 でない）時も、その旨を systemMessage で出して通す。
 # 試験の継ぎ目: LOCAL_PROPAGATION_PYTHON が設定されていれば、その python だけを使う（無いパスなら python が無い扱い）。
@@ -14,7 +15,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$HERE/local_propagation.py"
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && (pwd -W 2>/dev/null || pwd))}"
 INPUT="$(cat 2>/dev/null || true)"
-case "$INPUT" in *'"stop_hook_active": true'*|*'"stop_hook_active":true'*) exit 0 ;; esac
 
 PYTHON=""
 if [[ -n "${LOCAL_PROPAGATION_PYTHON:-}" ]]; then
