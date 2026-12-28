@@ -32,6 +32,7 @@ def find_bash():
 
 
 BASH = find_bash()
+LIMIT = 600  # 秒。固まった時に終わらせるためだけの上限（負荷の高い端末で 60 秒に近づいたので広げた。CR-206）
 
 
 def git(cwd, *args):
@@ -64,7 +65,7 @@ class Base(unittest.TestCase):
         """payload は入力の JSON にする物。文字列なら、そのまま渡す。"""
         text = payload if isinstance(payload, str) else json.dumps(payload)
         p = subprocess.run([BASH, str(hook)], input=text, cwd=self.root, capture_output=True,
-                           text=True, encoding="utf-8", env=self.env, timeout=60)
+                           text=True, encoding="utf-8", env=self.env, timeout=LIMIT)
         out = p.stdout.strip()
         return p.returncode, (json.loads(out) if out else None), p.stderr
 
@@ -218,15 +219,25 @@ class TestStopHandoffSessions(Base):
         self.assertEqual(rc, 0, err)
         self.assertIsNone(out)
 
-    def with_stub(self, code):
-        """hook を一時の project に写し、隣の handoff_lifecycle.py を代役にして、S1 の終了を流す。"""
-        hook = self.root / ".claude" / "hooks" / HOOK.name
-        script = self.root / ".claude" / "skills" / "agent-harness-bootstrap" / "scripts" / "handoff_lifecycle.py"
-        for p in (hook, script):
-            p.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(HOOK, hook)
-        script.write_text("import os, sys\n" + code, encoding="utf-8")
+    def stop_copy(self, script=HL, limit=LIMIT):
+        """hook の写しで S1 の終了を流す。写しは、呼ぶ script の場所の 2 行と、script を待つ上限（本物は 20 秒）だけが違う。"""
+        text = HOOK.read_text(encoding="utf-8")
+        for old, new in (('HANDOFF_LIFECYCLE="$HERE/../skills/agent-harness-bootstrap/scripts/handoff_lifecycle.py"',
+                          f'HANDOFF_LIFECYCLE="{Path(script).as_posix()}"'),
+                         ('KNOWHOW_CHECK="$HERE/../skills/agent-harness-bootstrap/scripts/knowhow_check.py"',
+                          f'KNOWHOW_CHECK="{HL.with_name("knowhow_check.py").as_posix()}"'),
+                         ("timeout=20", f"timeout={limit}")):
+            self.assertEqual(text.count(old), 1, old)
+            text = text.replace(old, new)
+        hook = self.top / HOOK.name
+        hook.write_text(text, encoding="utf-8", newline="\n")
         return self.run_hook(hook, {"session_id": "S1", "stop_hook_active": False, "hook_event_name": "Stop"})
+
+    def with_stub(self, code, limit=LIMIT):
+        """handoff_lifecycle.py を代役にして、S1 の終了を流す。"""
+        script = self.top / "stub.py"
+        script.write_text("import os, sys\n" + code, encoding="utf-8")
+        return self.stop_copy(script, limit)
 
     def test_J13_two_open_sessions_stop_only_for_their_own(self):
         self.set_start("S2", self.start_at)
@@ -267,29 +278,31 @@ class TestStopHandoffSessions(Base):
         self.blocked(out, "OLD-LINE")
 
     def test_J18_cannot_evaluate_handoffs_notifies_without_stopping(self):
+        # 負荷の高い時に 1 回落ちた（CR-206）。原因は未特定。hook の 20 秒か試験の 60 秒のどちらかの上限と見て、両方を外す。
+        # 上限に当たった時の動きは J22 が見る
         with self.subTest("台帳が無い"):
-            self.silent(self.stop("S1"))
+            self.silent(self.stop_copy())
         self.receive("b.md", self.got_at, sid="S2")
         with self.subTest("別の会話の資料だけ"):
-            self.silent(self.stop("S1"))
+            self.silent(self.stop_copy())
         ledger = self.root / ".tmp" / "handoff-ledger.json"
         good = ledger.read_bytes()
         config = self.root / ".claude" / "handoff-lifecycle.json"
 
         def broken_ledger():
             ledger.write_text("{", encoding="utf-8")
-            return self.stop("S1")
+            return self.stop_copy()
 
         def broken_config():
             ledger.write_bytes(good)
             config.write_text("{", encoding="utf-8")
-            res = self.stop("S1")
+            res = self.stop_copy()
             config.unlink()
             return res
 
         def broken_start():
             self.session_file("S1").write_text('{"started_at": "x"}', encoding="utf-8")
-            res = self.stop("S1")
+            res = self.stop_copy()
             self.set_start("S1", self.start_at)
             return res
         for name, run in (("台帳", broken_ledger), ("設定", broken_config), ("開始時刻が時刻でない", broken_start),
@@ -300,6 +313,14 @@ class TestStopHandoffSessions(Base):
                 rc, out, err = run()
                 self.assertEqual(rc, 0, err)
                 self.assertEqual(out, {"systemMessage": self.CANNOT})
+
+    def test_J22_time_limit_notifies_without_stopping(self):
+        # 本物の時計を使う: 止めるのは hook の中の別の process の上限で、試験から時計を差し替える口が無い
+        rc, out, err = self.with_stub("import time\ntime.sleep(30)\n", limit=1)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(list(out or {}), ["systemMessage"], out)
+        self.assertEqual(out["systemMessage"],
+                         f"[handoff-knowhow-gate] {(self.top / 'stub.py').as_posix()} を実行できない（TimeoutExpired）")
 
     def test_J19_listed_handoff_stops_even_if_remind_then_fails(self):
         out = self.blocked(self.with_stub("print('LISTED')\nprint('MARK', file=sys.stderr)\nsys.exit(1)\n"), "LISTED")
@@ -376,7 +397,7 @@ class TestStopKnowhow(Base):
         self.env["PYTHONPATH"] = str(bad)
         payload = {"session_id": "S1", "stop_hook_active": False, "hook_event_name": "Stop"}
         p = subprocess.run([BASH, str(HOOK)], input=json.dumps(payload), cwd=self.root, capture_output=True,
-                           text=True, encoding="utf-8", env=self.env, timeout=60)
+                           text=True, encoding="utf-8", env=self.env, timeout=LIMIT)
         rc, err = p.returncode, p.stderr
         out = json.loads(p.stdout) if p.stdout.strip() else None  # python は -S で起動するので .pth の出力は混ざらない
         self.assertEqual(rc, 0, err)

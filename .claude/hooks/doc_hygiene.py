@@ -30,12 +30,22 @@
        なぜ docs を変えないか>"}] を書く（改名した物は新しいパスのキーに）。verified は最新の 1 件に置き換える（前の記録と
        date・why が同じ物は数えない。古い記録は git の履歴から読む）。why に組織・案件・個人の名前を書かない。
   H-6d reflected から別の状態へ倒した項目の知らせ（REPORT。違反に数えない。H-6 の出た項目には出さない）。
-  H-6 の限界: 進み具合の欄のほかは、page のどこを直したかを見ない（無関係な直し・整形・改名でも通る。page を壊した時も
-       通り、項目を変えなければ H-5b にも出ない。--all と生成器の check が見つける）。
+  H-6 の限界: 進み具合の欄のほかは、page のどこを直したかを見ない（無関係な直し・整形・改名でも通る。page の形を壊した
+       時も通り、項目を変えなければ H-5b にも出ない。--all と生成器の check が見つける。JSON として読めない物は H-8 が止める）。
        大きく書き直して改名すると git が改名と見なさず当たらない。1 つの実装を kinds の中と外の 2 つに同時に分けると、git が外の方を改名の先と見なすことが
        あり、その時も当たらない。先の commit で状態を倒せば次の commit では当たらない。--worktree は、中身が同じで
        更新時刻だけが変わったファイルも変わったと数える（git add で stat をそろえる）。この検査を通らない commit は後から --all でも拾えない
        （--staged --base <前の commit> で見られる）。
+  H-7  一覧の作り直し漏れ（CR-206）: 対応表を変えたのに、対応表から作る docs/impl-docs-status.html がこの変更に無く、
+       作り直すと違う物になる。--staged だけ。一覧の HTML・docs/site.json・生成器 build_portal.py のどれかが無い repo、
+       site.json の pages に一覧のページが無い repo では動かない。ほかの違反が 1 件でもあれば動かさない（時間を足さない）。
+       index の docs/ などを一時の場所に写し、一覧と、対応表の docs が指すページだけに絞って、生成器の verify で比べる
+       （一覧は、指すページの題と節の見出しを出すので、一覧の 1 ページだけには絞れない）。確かめられない時（写しや起動の
+       失敗・site.json の形の誤り・比べる前に verify が終わった）も違反にする。
+       見ない物: 一覧の HTML も入れたが中身が違う時（add していない他の行が混ざった時など）、指すページの題だけを変えた時、
+       一覧の HTML を同じ変更で消した時。CI の verify が見つける。
+  H-8  読めない docs の JSON（CR-206）: この変更で足した・変えた docs/ の下の .json が JSON として読めない（先頭の BOM は
+       読み飛ばす）か、中身を取れない。--staged・--worktree だけ。UTF-8 でないバイトと、生成器の形の決まりは見ない。
   限界: --staged の H-5b は変えた項目しか見ないので、page の節を消す・agent-doc の文書から名前を消すと、既存の
   項目が壊れても commit は止まらない（page ごと消した時は H-3 が拾う。課題を終えた時の --all が拾う）。
   設定（規則・鍵）と表の読み元: --staged と --all は index、--worktree は作業ツリー、--config はそのパス。index にも
@@ -52,7 +62,9 @@
     --all      追跡中の全部を見る（課題を終えた時と引継ぎの前）。
     --base     差分の基準。既定 HEAD。無い時（最初の commit）は空の木。
 終了コード: 0 違反なし、1 違反あり、2 入力の誤り（設定・git でない）、3 想定外の例外。
-読むだけで、ファイルも index も書かない（GIT_OPTIONAL_LOCKS=0 と diff.autoRefreshIndex=false で、index の stat の更新も index.lock も行わない）。
+作業ツリーも index も書かない。書くのは H-7 の一時の場所（OS の一時フォルダの doc-hygiene-*）だけで、終わる時に消す
+（途中で強制的に止められると残りうる。中身は docs の写し）。index を書かないのは、GIT_OPTIONAL_LOCKS=0 と
+diff.autoRefreshIndex=false で、stat の更新も index.lock も行わないため。
 出力に出すのはリポジトリ相対の path・行番号・規則の ID だけ（絶対パスや行の中身は出さない）。
 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TEST_RAISE=1 で想定外の例外（exit 3）、=exit1 で何も出さずに exit 1 で終わる
 （hook が「違反の行の無い exit 1」を評価できないと扱うかの試験用）。=coverage・=coverage-git は、対応表の検査で鍵の値を
@@ -64,8 +76,10 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from collections import namedtuple
 
 # 課題の進み具合の欄の始まり。file_issue.py の PROGRESS_RE と同じ式（同じことは test_file_issue.py が確かめる）
@@ -93,6 +107,18 @@ MSG_H5E_NARROW = "VIOLATION H-5e {k}: 対象の範囲を狭めた（{i}）"
 MSG_H6 = ("VIOLATION H-6 {p}: 反映先 {d} を直していない"
           "（直すか、doc-coverage.json の {w} の verified に、前の記録と違う新しい確かめの記録を書く）")
 MSG_H6D = "REPORT H-6d {p}: reflected から {s} へ"
+# H-7。対応表から作る一覧のページ。設定の鍵にしない（使う repo が 1 つで、鍵にすると、消して外すのを止める規則まで要る）
+LIST_HTML, LIST_PAGE, SITE = "docs/impl-docs-status.html", "docs/pages/impl-docs-status.json", "docs/site.json"
+PORTAL = ".claude/skills/docs-portal-html/scripts/build_portal.py"
+STALE = "stale"
+MSG_H7 = (f"VIOLATION H-7 {LIST_HTML}: 対応表を変えたのに作り直していない。先に git status で docs と対応表を見て、"
+          "add していない変更があれば、自分の物は add し、ほかの session の物なら、origin/main から作った別の作業ツリーで直すか、"
+          "その担当に先に入れてもらう（残したまま作ると HTML に混ざる）。その後、この作業ツリーで次の 2 つを順に打つ: "
+          f"python {PORTAL} render {SITE} ／ git add -- {LIST_HTML}")
+MSG_H7_UNKNOWN = (f"VIOLATION H-7 {LIST_HTML}: 対応表に合っているかを確かめられない（{{r}}）。この作業ツリーで verify を打って"
+                  f"原因を直す: python {PORTAL} verify {SITE}")
+MSG_H8 = "VIOLATION H-8 {p}: JSON として読めない（{n} 行目）。直して add し直す"
+MSG_H8_NONE = "VIOLATION H-8 {p}: 中身を取れないので、JSON として読めるかを確かめられない"
 COV_KEY = "coverage_config"
 COV_DEFAULT = ".claude/doc-coverage.json"  # --all で、鍵が無いのに表があるかを見るパス
 COV_SCHEMA = "doc-coverage/v1"
@@ -402,6 +428,29 @@ def only_progress_changed(old, new):
             and _without_progress(old) == _without_progress(new))
 
 
+def _load_json(text):
+    """docs の JSON を、生成器（build_portal.py）と同じく先頭の BOM を読み飛ばして読む。"""
+    return json.loads(text[1:] if text.startswith("\ufeff") else text)
+
+
+def only_pages(site, entries):
+    """site.json の pages を、一覧のページと、対応表の docs が指すページだけに減らした写し。一覧のページが無ければ None。"""
+    pages = site.get("pages") if isinstance(site, dict) else None
+    if not _is_str_list(pages):
+        raise ValueError("site.json の pages が文字列の配列でない")
+    want = {LIST_PAGE} | {p for e in entries.values() for p in pages_of(e)}
+    path = {p: posixpath.normpath(posixpath.join(posixpath.dirname(SITE), p)) for p in pages}
+    return dict(site, pages=[p for p in pages if path[p] in want]) if LIST_PAGE in path.values() else None
+
+
+def page_state(code, out):
+    """生成器の verify の終了コードと出力から、一覧が古ければ STALE、合っていれば None、比べ終えていなければその理由。"""
+    found = [x for x in out.splitlines() if ": DP-31 " in x]
+    if any("/" + posixpath.basename(LIST_HTML) + ": DP-31 " in x for x in found):
+        return STALE
+    return None if found or code == 0 else f"終了コード {code}"
+
+
 def _has_key(aud):
     return isinstance(aud, dict) and COV_KEY in aud
 
@@ -646,6 +695,7 @@ class GitView:
             return {p: self.read(p, "worktree") for p in paths}
         prefix = ":" if where == "cached" else f"{where}:"
         texts = self.batch([prefix + p for p in paths])
+        self.known_texts.update((x, t) for x, t in texts.items() if t is not None)
         return {p: texts[prefix + p] for p in paths}
 
     def batch(self, specs):
@@ -684,6 +734,7 @@ class Checker:
         self.config_text, self.keyed, self.explicit = config_text, keyed, explicit
         self.unregistered = None  # 対応表の鍵がある時だけ件数（SUMMARY の unregistered=）
         self.cov_subject = COV_KEY  # H-5c の行の主語
+        self.table = None  # この変更の後の対応表の (パス, 項目)。読めた時だけ
 
     def exclusion(self, path):
         """参照元として見ない時は 'skip'、JSON の鍵を外して見る時は json_fields の集合、普通に見る時は None。"""
@@ -807,7 +858,69 @@ class Checker:
         cov_reports = sum(1 for x in cov_lines if x.startswith("REPORT "))
         nviol += len(cov_lines) - cov_reports
         reports += cov_reports
+        broken = self.broken_docs(mode, diff, where)
+        out += broken
+        nviol += len(broken)
+        if mode == "staged" and not nviol:  # 時間がかかるので最後に置き、もう止まる変更では動かさない
+            stale = self.stale_list(diff, tree)
+            out += stale
+            nviol += len(stale)
         return out, nviol, reports
+
+    # -------------------------------------------------------------- docs の JSON と、対応表から作る一覧（H-8・H-7）
+    def broken_docs(self, mode, diff, where):
+        if mode == "all" or self.unregistered is None:  # None は、対応表の鍵が無い
+            return []
+        paths = sorted(p for p in diff.changed - diff.deleted if p.startswith("docs/") and p.endswith(".json"))
+        known = {} if where == "worktree" else self.git.known_texts
+        rest = [p for p in paths if ":" + p not in known]
+        texts = self.git.read_many(rest, where) if rest else {}
+        out = []
+        for p in paths:
+            text = texts[p] if p in texts else known[":" + p]
+            if text is None:
+                out.append(sanitize(MSG_H8_NONE.format(p=p)))
+                continue
+            try:
+                _load_json(text)
+            except json.JSONDecodeError as x:
+                out.append(sanitize(MSG_H8.format(p=p, n=x.lineno)))
+        return out
+
+    def stale_list(self, diff, tree):
+        if self.table is None:
+            return []
+        table, entries = self.table
+        if table not in diff.changed or LIST_HTML in diff.changed or not {table, LIST_HTML, SITE, PORTAL} <= tree:
+            return []
+        try:
+            why = self._list_state(table, entries, tree)
+        except Exception as x:  # noqa: BLE001 — 確かめられない時は止める側に倒す
+            why = type(x).__name__
+        if why is None:
+            return []
+        return [MSG_H7 if why == STALE else MSG_H7_UNKNOWN.format(r=why)]
+
+    def _list_state(self, table, entries, tree):
+        """index の中身を一時の場所に写し、生成器で一覧を比べる。答えは page_state と同じ。"""
+        site = only_pages(_load_json(self.git.read(SITE, "cached")), entries)
+        if site is None:
+            return None
+        top = tempfile.mkdtemp(prefix="doc-hygiene-")
+        try:
+            os.mkdir(os.path.join(top, ".git"))  # 生成器は、.git のある所を repo の一番上と見る
+            # 一覧でない HTML は比べないので写さない（写すと 2 倍の時間がかかった。無い HTML の DP-31 は page_state が見ない）
+            files = sorted(p for p in tree if p in (table, PORTAL, LIST_HTML)
+                           or p.startswith("docs/") and not p.endswith(".html"))
+            self.git.run("checkout-index", "-z", "--stdin", "--prefix=" + top.replace(os.sep, "/") + "/",
+                         stdin="".join(p + "\0" for p in files).encode("utf-8"))
+            with open(os.path.join(top, SITE), "w", encoding="utf-8") as f:
+                json.dump(site, f, ensure_ascii=False)
+            p = subprocess.run([sys.executable, "-S", PORTAL, "verify", SITE], cwd=top, capture_output=True,
+                               env=dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
+            return page_state(p.returncode, p.stdout.decode("utf-8", "replace"))
+        finally:
+            shutil.rmtree(top, ignore_errors=True)
 
     # -------------------------------------------------------------- 対応表（H-5・H-5b・H-5c・H-5e・H-6・H-6d）
     def coverage(self, mode, base_ref, head_files, tree, diff):
@@ -916,6 +1029,7 @@ class Checker:
         if base_aud is not None and is_repo_relative(base_aud[COV_KEY]):
             base_cov = self._load_table(base_aud[COV_KEY], base_ref)[0]
         kinds, entries = new_cov["kinds"], new_cov["entries"]
+        self.table = (val, entries)
         candidates, scope, stale = (tree if mode == "all" else diff.added & tree), set(entries), []
         if base_cov is not None:
             old = base_cov["entries"]

@@ -10,6 +10,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -597,6 +598,17 @@ H5E_AUD = "VIOLATION H-5e .claude/doc-audience.json: {r}"
 H5E_NARROW = "VIOLATION H-5e .claude/doc-coverage.json: 対象の範囲を狭めた（{k}）"
 H4 = "VIOLATION H-4 {p}: どこからも参照されない（消すか、入口から案内する）"
 H1X = "VIOLATION H-1 docs/x.md: 分類の外（doc-audience.json の rules）"
+PORTAL_REL = ".claude/skills/docs-portal-html/scripts/build_portal.py"
+LIST_HTML = "docs/impl-docs-status.html"
+RENDER, ADD = f"python {PORTAL_REL} render docs/site.json", f"git add -- {LIST_HTML}"
+H7 = (f"VIOLATION H-7 {LIST_HTML}: 対応表を変えたのに作り直していない。先に git status で docs と対応表を見て、"
+      "add していない変更があれば、自分の物は add し、ほかの session の物なら、origin/main から作った別の作業ツリーで直すか、"
+      "その担当に先に入れてもらう（残したまま作ると HTML に混ざる）。その後、この作業ツリーで次の 2 つを順に打つ: "
+      f"{RENDER} ／ {ADD}")
+H7_UNKNOWN = (f"VIOLATION H-7 {LIST_HTML}: 対応表に合っているかを確かめられない（{{r}}）。この作業ツリーで verify を打って"
+              f"原因を直す: python {PORTAL_REL} verify docs/site.json")
+H8 = "VIOLATION H-8 {p}: JSON として読めない（{n} 行目）。直して add し直す"
+H8_NONE = "VIOLATION H-8 {p}: 中身を取れないので、JSON として読めるかを確かめられない"
 
 
 def cov_text(cov):
@@ -1494,9 +1506,10 @@ class TestCoverageStale(CovRepoMixin, unittest.TestCase):
 
     def test_h6_broken_page_is_counted_as_before(self):  # S36
         good = self.page(progress("a"))
-        for name, old, new in (("直した", "{\n", good), ("壊れた", good, "{\n"), ("最上位が配列", "[1]\n", "[2]\n")):
+        for name, old, new, want in (("直した", "{\n", good, ()), ("壊れた", good, "{\n", (H8.format(p=P, n=2),)),
+                                     ("最上位が配列", "[1]\n", "[2]\n", ())):
             with self.subTest(name):
-                self.change_page(old, new)
+                self.change_page(old, new, *want)
 
     def test_duplicate_key_is_h5c(self):  # S37
         good = cov_text(self.table())
@@ -1983,6 +1996,364 @@ class TestOrphanSearchSkipped(LaunchMixin, unittest.TestCase):
         for name in ("workflows/x\ny.md", "workflows/\ufffd.md", "x\nledger.json", "n\ufffd.txt", "0:a.json"):
             with self.subTest(unchanged=name):
                 self.assertTrue(ask("notes.txt", before=[name]))
+
+
+def page_json(pid, *blocks):
+    return json.dumps({"id": pid, "title": f"頁 {pid}", "status": "final", "summary": {"text": "頁のまとめ。"}, "glossary": [],
+                       "sections": [{"id": "s1", "heading": "本文", "blocks": list(blocks) or [{"type": "p", "html": "文。"}]}]},
+                      ensure_ascii=False) + "\n"
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestListPage(LaunchMixin, unittest.TestCase):
+    """H-7: 対応表を変えたのに、対応表から作る一覧の HTML を作り直していない commit を止める（CR-206）。
+
+    docs は、本物の build_portal.py と、一覧・対応表が指すページ p・指さないページ other の小さな site。
+    正しい HTML は、同じ道具の render で作る。"""
+    SITE = {"title": "見本の入口", "date": "2026-12-21", "output_dir": ".",
+            "pages": ["pages/impl-docs-status.json", "pages/p.json", "pages/other.json"]}
+    B = ".claude/hooks/b.py"
+    C, D, E = ".claude/hooks/c.py", ".claude/hooks/d.py", ".claude/hooks/e.py"
+    ENTRIES = {A: {"status": "reflected", "docs": [P + "#s1"], "verified": [dict(VERIFIED)]},
+               C: {"status": "pending", "issue": "CR-1"},
+               D: {"status": "agent-doc", "docs": [".claude/notes.md"], "reason": "エージェントだけが使う"},
+               E: {"status": "exempt", "reason": "一時の道具"}}
+
+    @classmethod
+    def setUpClass(cls):
+        """1 回だけ作り、試験ごとに写す（render が 1 秒ほどかかるため）。"""
+        cls.base = Path(tempfile.mkdtemp())
+        r = Repo(cls.base, config=CONFIG_COV)
+        r.write("README.md", "# r\n")
+        r.write(".claude/notes.md", "a.py と d.py を使う\n")
+        for f in (A, cls.B, cls.C, cls.D, cls.E):
+            r.write(f, "print(1)\n")
+        r.write(PORTAL_REL, (HERE.parent.parent / PORTAL_REL).read_text(encoding="utf-8"))
+        r.write("docs/.gitattributes", "*.html text eol=lf\n")
+        r.write("docs/site.json", json.dumps(cls.SITE, ensure_ascii=False) + "\n")
+        r.write("docs/pages/impl-docs-status.json", page_json("impl-docs-status", {"type": "doc_coverage", "source": "../" + COV_REL}))
+        r.write(P, page_json("p"))
+        r.write("docs/pages/other.json", page_json("other"))
+        r.write(COV_REL, cov_text(cov(entries=cls.ENTRIES)))
+        cls.render_in(r.root)
+        r.commit("base")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.base, ignore_errors=True)
+
+    @staticmethod
+    def render_in(root):
+        p = subprocess.run([sys.executable, "-S", PORTAL_REL, "render", "docs/site.json"], cwd=root, capture_output=True, text=True,
+                           encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
+        if p.returncode != 0:
+            raise AssertionError(p.stdout + p.stderr)
+
+    def setUp(self):
+        self.fresh()
+        self.m = load_module()
+
+    def fresh(self):
+        """作ったばかりの repo に置き換える（subTest の間でも使う）。"""
+        if getattr(self, "top", None):
+            shutil.rmtree(self.top, ignore_errors=True)
+        self.top = Path(tempfile.mkdtemp())
+        shutil.copytree(self.base / "proj", self.top / "proj")
+        self.r = Repo.__new__(Repo)
+        self.r.root, self.r.top = self.top / "proj", self.top
+
+    def table(self, stage=True, more=None, verified=()):
+        """対応表に項目 more と確かめの記録を足す。何も渡さなければ、一覧に出る「記録の件数」が変わる。"""
+        e = json.loads(json.dumps(self.ENTRIES))
+        e[A]["verified"] = list(verified) or [dict(VERIFIED), dict(VERIFIED, date="2026-12-20", why="2 つ目")]
+        e.update(more or {})
+        self.set_table(cov(entries=e), stage=stage)
+
+    def hidden(self):
+        """確かめの記録の理由だけを変える（一覧には出ない）。"""
+        self.table(verified=[dict(VERIFIED, why="別の理由")])
+
+    def started(self, launches):
+        """一覧を確かめるための起動（index の写しと、生成器の verify）。"""
+        return [a for a, _ in launches if "checkout-index" in a or ("verify" in a and "docs/site.json" in a)]
+
+    def expect(self, *want, mode="--staged", started=None):
+        code, lines, launches = self.main(mode)
+        self.assertEqual((code, lines[:-1]), (1 if want else 0, list(want)))
+        if started is not None:
+            self.assertEqual(len(self.started(launches)), started, launches)
+
+    def test_c1_table_changed_without_page_is_stopped(self):  # C1
+        self.table()
+        self.expect(H7)
+
+    def test_c2_rebuilt_page_passes(self):  # C2
+        self.table()
+        self.render_in(self.r.root)
+        self.r.add(LIST_HTML)
+        self.expect()
+
+    def test_c3_table_change_that_does_not_show_passes(self):  # C3
+        self.hidden()
+        self.expect()
+
+    def test_c4_page_already_up_to_date_passes(self):  # C4
+        self.table(stage=False)
+        self.render_in(self.r.root)
+        self.r.add(LIST_HTML)
+        git(self.r.root, "commit", "-qm", "page first")
+        self.r.add(COV_REL)
+        self.expect()
+
+    def test_c5_rebuilt_but_not_added_page_is_stopped(self):  # C5
+        self.table()
+        self.render_in(self.r.root)
+        self.expect(H7)
+
+    def test_c6_unfinished_worktree_is_not_looked_at(self):  # C6
+        self.hidden()
+        for rel in (COV_REL, P, "docs/site.json", PORTAL_REL):
+            self.r.write(rel, "{ 書きかけ")
+        self.expect()
+
+    def test_c7_nothing_is_started_without_the_shape(self):  # C7
+        def without(rel):
+            def make():
+                self.r.rm(rel)
+                self.r.commit("without " + rel)
+                self.table()
+            return make
+
+        def no_key():
+            self.set_config(CONFIG)
+            self.r.commit("no key")
+            self.table()
+        for name, make in (("対応表を変えない", self.edit_readme), ("一覧の HTML が無い", without(LIST_HTML)),
+                           ("生成器が無い", without(PORTAL_REL)), ("site.json が無い", without("docs/site.json")), ("鍵が無い", no_key)):
+            with self.subTest(name):
+                self.fresh()
+                make()
+                self.expect(started=0)
+
+    def test_c8_verify_input_error_is_reported_as_unknown(self):  # C8
+        self.table()
+        self.r.write("docs/site.json", json.dumps(dict(self.SITE, output_dir="../..")) + "\n")
+        self.r.add("docs/site.json")
+        self.expect(H7_UNKNOWN.format(r="終了コード 2"))
+
+    def test_c9_other_stale_page_passes(self):  # C9
+        self.r.write("docs/p.html", (self.r.root / "docs/p.html").read_text(encoding="utf-8") + "<!-- 古い -->\n")
+        self.r.commit("stale p")
+        self.hidden()
+        self.expect()
+
+    def test_c10_index_and_worktree_are_untouched(self):  # C10
+        self.table()
+        self.r.write("README.md", "# 書きかけ\n")
+        self.r.write("untracked.txt", "x\n")
+        temp = self.top / "temp"
+        temp.mkdir()
+
+        def files():
+            return {p.relative_to(self.r.root).as_posix(): p.read_bytes() for p in self.r.root.rglob("*") if p.is_file()}
+        before = files()
+        with mock.patch.object(tempfile, "tempdir", str(temp)):
+            self.expect(H7)
+        self.assertEqual(files(), before)
+        self.assertEqual(list(temp.iterdir()), [])
+
+    def test_c11_skipped_when_already_stopped(self):  # C11
+        for name, rel, text, more, want in (
+                ("H-1", "docs/x.md", "x\n", None, H1X), ("H-8", "docs/x.json", "{", None, H8.format(p="docs/x.json", n=1)),
+                ("対応表", "README.md", "# x\n", {self.E: {"status": "exempt"}}, H5B.format(p=self.E, r="reason が空"))):
+            with self.subTest(name):
+                self.fresh()
+                self.table(more=more)
+                self.r.write(rel, text)
+                self.r.add(rel)
+                self.expect(want, started=0)
+
+    def test_c12_message_shows_both_commands(self):  # C12
+        self.table()
+        line = self.main()[1][0]
+        found = re.search(r"順に打つ: (python \S+ render \S+) ／ (git add -- \S+)$", line)
+        self.assertIsNotNone(found, line)
+        self.assertEqual(found.groups(), (RENDER, ADD))
+        for args in ([sys.executable, *RENDER.split()[1:]], ADD.split()):  # 文のとおりに打つと通る
+            subprocess.run(args, cwd=self.r.root, check=True, capture_output=True, env=dict(os.environ, PYTHONUTF8="1"))
+        self.expect()
+
+    def test_c13_verify_ends_before_comparing(self):  # C13
+        self.table()
+        self.r.write("docs/pages/impl-docs-status.json", '{"id": "impl-docs-status"}\n')
+        self.r.add("docs/pages/impl-docs-status.json")
+        self.expect(H7_UNKNOWN.format(r="終了コード 1"))
+
+    def test_c14_tool_cannot_start(self):  # C14
+        self.table()
+        temp = self.top / "temp"
+        temp.mkdir()
+        real = subprocess.run
+
+        def run(args, *a, **kw):
+            if "verify" in args and "docs/site.json" in args:
+                raise PermissionError("test")
+            return real(args, *a, **kw)
+        with mock.patch.object(subprocess, "run", run), mock.patch.object(tempfile, "tempdir", str(temp)):
+            self.expect(H7_UNKNOWN.format(r="PermissionError"))
+        self.assertEqual(list(temp.iterdir()), [])
+
+    def test_c15_page_in_the_change_is_not_looked_at(self):  # C15
+        """見ない物: HTML も入れたが中身が違う（ほかの session の add していない行が混ざった時など）。CI の verify が見つける。"""
+        self.table()
+        self.table(stage=False, more={self.B: {"status": "pending", "issue": "CR-9"}})
+        self.render_in(self.r.root)
+        self.r.add(LIST_HTML)
+        self.expect(started=0)
+
+    def test_c16_copy_failure_is_reported_as_unknown(self):  # C16
+        self.table()
+        temp = self.top / "temp"
+        temp.mkdir()
+        with self.failing(lambda a: "checkout-index" in a, self.broken), mock.patch.object(tempfile, "tempdir", str(temp)):
+            self.expect(H7_UNKNOWN.format(r="InputError"))
+        self.assertEqual(list(temp.iterdir()), [])
+
+    def test_c17_other_modes_do_not_run_it(self):  # C17
+        self.table(more={self.B: {"status": "pending", "issue": "CR-9"}})  # --all は全部の実装の登録を見る
+        git(self.r.root, "update-index", "-q", "--refresh")  # 写した repo は更新時刻が違い、--worktree が全部を「変わった」と数える
+        self.assertEqual(git(self.r.root, "diff", "--name-only", "HEAD").split(), [COV_REL])
+        for mode in ("--worktree", "--all"):
+            with self.subTest(mode):
+                self.expect(mode=mode, started=0)
+
+    def test_c18_page_not_in_site_is_ignored(self):  # C18
+        self.r.write("docs/site.json", json.dumps(dict(self.SITE, pages=self.SITE["pages"][1:])) + "\n")
+        self.r.commit("no list page")
+        self.table()
+        self.expect(started=0)
+
+    def test_c19_page_state_table(self):  # C19
+        mine, other = "ERROR ./impl-docs-status.html: DP-31 違う", "ERROR ./p.html: DP-31 違う"
+        for code in (0, 1, 2):
+            for name, out, want in (("一覧", [other, mine], [H7]), ("ほかだけ", [other], []),
+                                    ("無し", ["ERROR 0 / WARN 0"], [H7_UNKNOWN.format(r=f"終了コード {code}")] if code else [])):
+                with self.subTest(code=code, name=name):
+                    self.fresh()
+                    self.table()
+                    self.r.write(PORTAL_REL, "import sys\nprint(%r)\nsys.exit(%d)\n" % ("\n".join(out), code))  # 生成器の代役
+                    self.r.add(PORTAL_REL)
+                    self.expect(*want)
+
+    def test_c20_report_alone_does_not_skip(self):  # C20
+        self.table(more={A: {"status": "pending", "issue": "CR-9"}})
+        self.expect(H6D.format(p=A, s="pending"), H7)
+
+    def test_c21_unreadable_site_or_docs_is_unknown(self):  # C21
+        def site(value):
+            return lambda: self.r.write("docs/site.json", value if isinstance(value, str) else json.dumps(value) + "\n")
+        wrong = {self.E: {"status": "exempt", "reason": "一時の道具", "docs": 5}}
+        for name, make, why in (("JSON でない", site("{"), "JSONDecodeError"), ("最上位が配列", site([]), "ValueError"),
+                                ("pages が無い", site({}), "ValueError"), ("pages が配列でない", site({"pages": "x"}), "ValueError"),
+                                ("要素が文字列でない", site(dict(self.SITE, pages=[5] + self.SITE["pages"])), "ValueError"),
+                                ("docs の型が違う", lambda: self.table(more=wrong, verified=[dict(VERIFIED)]), "終了コード 1")):
+            with self.subTest(name):
+                self.fresh()
+                make()
+                self.r.commit("already broken")
+                self.table(more=wrong if name == "docs の型が違う" else None)
+                self.expect(H7_UNKNOWN.format(r=why))
+
+    def test_c22_harmless_state_does_not_hide_it(self):  # C22
+        for name, rel, text in (("指さないページの形の誤り", "docs/pages/other.json", '{"id": "other"}\n'),
+                                ("site.json の先頭の BOM", "docs/site.json", "\ufeff" + json.dumps(self.SITE) + "\n")):
+            with self.subTest(name):
+                self.fresh()
+                self.r.write(rel, text)
+                self.r.commit("already there")
+                self.table()
+                self.expect(H7)
+
+
+@unittest.skipUnless(GIT, "git が無い")
+class TestDocsJson(LaunchMixin, unittest.TestCase):
+    """H-8: この変更で足した・変えた docs の JSON が、JSON として読める（CR-206）。"""
+
+    def stage(self, rel, text):
+        self.r.write(rel, text)
+        self.r.add(rel)
+
+    def expect(self, *want, mode="--staged"):
+        code, lines, launches = self.main(mode)
+        self.assertEqual((code, lines[:-1]), (1 if want else 0, list(want)))
+        return self.counts(launches)
+
+    def test_k1_broken_page_json_is_stopped(self):  # K1
+        self.stage(P, '{"id": "p",\n "x": }\n')
+        with self.subTest("ページだけ"):
+            self.expect(H8.format(p=P, n=2))
+        with self.subTest("対応表も読めない"):
+            self.set_table("{")
+            self.expect(H5C.format(k=COV_REL, r="JSON として読めない"), H8.format(p=P, n=2))
+
+    def test_k2_untouched_removed_and_repaired_json_pass(self):  # K2
+        for name, change in (("変えていない", self.edit_readme), ("消す", lambda: self.r.rm(Q)), ("直す", lambda: self.stage(Q, "{}\n"))):
+            with self.subTest(name):
+                self.r.write(Q, "{\n")
+                self.r.commit("broken q")
+                change()
+                self.expect()
+
+    def test_k3_site_json_is_stopped_and_bom_passes(self):  # K3
+        self.stage("docs/site.json", "{")
+        self.stage(P, "\ufeff{}\n")  # 生成器は先頭の BOM を読み飛ばす
+        self.expect(H8.format(p="docs/site.json", n=1))
+
+    def test_k4_json_outside_docs_passes(self):  # K4
+        for rel in (".claude/x.json", "docsx/x.json", "docs/x.txt"):
+            self.stage(rel, "{")
+        self.expect()
+
+    def test_k5_no_extra_git_when_text_is_known(self):  # K5
+        self.edit_readme()
+        before = self.expect()
+        self.stage(P, '{"sections": []}\n')
+        self.assertEqual(before["cat-file"], 1)  # 孤立の検査が、変わったファイルの本文を読む 1 回
+        self.assertEqual(self.expect(), before)
+
+    def test_k6_worktree_mode(self):  # K6
+        self.r.write(P, "{\n")
+        self.expect(H8.format(p=P, n=2), mode="--worktree")
+        self.expect()  # stage していないので、--staged では見ない
+
+    def test_k7_renamed_and_added_json(self):  # K7
+        self.r.write(P, page_text("s1"))
+        self.r.commit("long page")
+        new = "docs/pages/p2.json"
+        self.r.mv(P, new)
+        self.stage(new, page_text("s1")[:-3] + "\n")
+        self.stage(Q, "{\n")
+        self.assertRegex(git(self.r.root, "diff", "--cached", "--name-status", "-M"), rf"R\d+\t{P}\t{new}")
+        self.expect(H8.format(p=new, n=1), H8.format(p=Q, n=2))
+
+    def test_k8_missing_text_is_stopped(self):  # K8
+        sha = git(self.r.root, "rev-parse", "HEAD").strip()  # サブモジュールの登録（blob でないので本文が無い）
+        git(self.r.root, "update-index", "--add", "--cacheinfo", f"160000,{sha},docs/x.json")
+        (self.r.root / "docs/x.json").mkdir()
+        for mode in ("--staged", "--worktree"):
+            with self.subTest(mode):
+                self.expect(H8_NONE.format(p="docs/x.json"), mode=mode)
+
+    def test_k9_no_key_and_all_mode(self):  # K9
+        self.stage(P, "{\n")
+        with self.subTest("--all"):
+            self.expect(mode="--all")
+        with self.subTest("鍵が無い"):
+            git(self.r.root, "reset", "-q", "--hard")
+            self.set_config(CONFIG)
+            self.r.commit("no key")
+            self.stage(P, "{\n")
+            self.expect()
 
 
 if __name__ == "__main__":

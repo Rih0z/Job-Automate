@@ -95,7 +95,7 @@
         },
         {
           "type": "p",
-          "html": "実装と説明の文書の対応の一覧（<code>docs/impl-docs-status.html</code>）は、render の時に対応表 <code>.claude/doc-coverage.json</code> から作る。対応表、またはページの題名か節の見出しを直したら、render して、変わったこの <code>HTML</code> も同じ commit に入れる。ただし、対応表に自分の物でない未 commit の変更がある時（<code>git diff -- .claude/doc-coverage.json</code> で見る）は入れず、その session に尋ねて任せる。render を忘れた物は commit の前には止まらず、<code>verify</code> がこのページだけを <code>ERROR</code> にする。気づいた人が、同じ条件を確かめて render し、この <code>HTML</code> だけを commit する。"
+          "html": "実装と説明の文書の対応の一覧（<code>docs/impl-docs-status.html</code>）は、render の時に対応表 <code>.claude/doc-coverage.json</code> から作る。対応表、またはページの題名か節の見出しを直したら、render して、変わったこの <code>HTML</code> も同じ commit に入れる。ただし、対応表か docs に自分の物でない未 commit の変更がある時（<code>git status -- .claude/doc-coverage.json docs</code> で見る）は、render するとその行も <code>HTML</code> に混ざる。<code>origin/main</code> から作った別の作業ツリーで直すか、その session に先に入れてもらう。対応表を直したのにこの <code>HTML</code> を入れず、一覧が古くなる commit は、commit の前の hook が止めて、打つ命令を示す。この確かめは、端末が混んでいると時間切れで止まることがある。その時は、まず同じ <code>commit</code> を打ち直す。止まらないのは、この <code>HTML</code> を入れたが中身が違う時と、ページの題名か節の見出しだけを直した時で、公開した後の <code>verify</code> が、このページを <code>ERROR</code> にする。気づいた人が、同じ条件を確かめて render し、この <code>HTML</code> だけを commit する。"
         },
         {
           "type": "note",
@@ -179,7 +179,7 @@
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code> → <code>render docs/site.json</code> の順に行う。render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
             "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる",
             "消す・移すと、それを指す参照が残りやすい。<code>docs/</code> の外も含めて、同じ変更で参照を直す。退避用のディレクトリ（<code>archive/</code>・<code>old/</code> など）には移さず、消した物は git の履歴から読む。commit の前の hook（<code>.claude/hooks/pre-git-doc-hygiene-gate.sh</code>）が、分類の外の文書・退避用のディレクトリ・消した path への参照・この変更で孤立した文書を止める。課題を終えた時と引継ぎの前に <code>python .claude/hooks/doc_hygiene.py check --all</code> で違反を 0 にする（誤検知の直し方は <code>KH-0024</code>）",
-            "hook・skill・skill の scripts を足す・名前を変える・消す時は、実装と説明の文書の対応表 <code>.claude/doc-coverage.json</code> も同じ変更で直す。同じ hook が、表に無い実装と、表で <code>reflected</code>（説明済み）の実装だけを直して反映先のページを直さない変更を止める（直し忘れは <code>check --all</code> では見つからない）。ページを直すか、直さなくてよいと確かめた時は、表のその項目の <code>verified</code> に、日付・対象・何を見てなぜ変えないかを 1 件書く（前の記録は置き換える）。説明がまだ無い実装は <code>pending</code> と課題の番号で登録する。対応表を直したら、一覧の <code>HTML</code> も作り直す（条件は「文書を足す時」の最後）"
+            "hook・skill・skill の scripts を足す・名前を変える・消す時は、実装と説明の文書の対応表 <code>.claude/doc-coverage.json</code> も同じ変更で直す。同じ hook が、表に無い実装と、表で <code>reflected</code>（説明済み）の実装だけを直して反映先のページを直さない変更を止める（直し忘れは <code>check --all</code> では見つからない）。ページを直すか、直さなくてよいと確かめた時は、表のその項目の <code>verified</code> に、日付・対象・何を見てなぜ変えないかを 1 件書く（前の記録は置き換える）。説明がまだ無い実装は <code>pending</code> と課題の番号で登録する。対応表を直したら、一覧の <code>HTML</code> も作り直す（忘れて一覧が古くなる変更も、同じ hook が止める。条件は「文書を足す時」の最後）"
           ]
         }
       ]
@@ -232,12 +232,20 @@
             [
               "対応表が読めない、または同じ実装の行が 2 回ある",
               "対応表を直す"
+            ],
+            [
+              "対応表を直したのに、対応表から作る一覧（<code>docs/impl-docs-status.html</code>）を作り直していない",
+              "表示された 2 つの命令（作り直しと <code>git add</code>）を順に打つ。先に、自分の物でない未 commit の変更が無いかを見る（節「文書を足す時」の最後）"
+            ],
+            [
+              "足した、または変えた <code>docs/</code> の <code>JSON</code> が、<code>JSON</code> として読めない",
+              "表示された行を直して、<code>git add</code> し直す"
             ]
           ]
         },
         {
           "type": "p",
-          "html": "今どの実装が説明済みで、どれが未説明かは、対応表から作る一覧 <a href=\"impl-docs-status.html\">実装と説明の文書の対応</a> で見る。対応表を直したら、この一覧も作り直して同じ <code>commit</code> に入れる（手順は節「文書を足す時」）。作り直しを忘れても <code>commit</code> は止まらず、次に誰かが同じ手順の <code>verify</code> を走らせた時に見つかる。"
+          "html": "今どの実装が説明済みで、どれが未説明かは、対応表から作る一覧 <a href=\"impl-docs-status.html\">実装と説明の文書の対応</a> で見る。対応表を直したら、この一覧も作り直して同じ <code>commit</code> に入れる（手順は節「文書を足す時」）。作り直しを忘れて一覧が古くなる <code>commit</code> は止まる。止まらずに残る場合も、同じ節に書いてある。"
         },
         {
           "type": "h3",
