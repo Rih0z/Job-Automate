@@ -45,12 +45,12 @@
       "note": ""
     },
     "authoring.concise": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/skill-authoring-guide/SKILL.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-135",
+      "note": "2026-12-28 CR-247 の仕分け: ui-design-guidelines に一般的な CSS の例の全文がある。CR-135（画面のデザインの手順書 2 本をまとめるか）の結論の後に直す。"
     },
     "authoring.consistent-terminology": {
       "status": "adopted",
@@ -103,12 +103,12 @@
       "note": ""
     },
     "authoring.references-one-level-deep": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/skill-authoring-guide/SKILL.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: agent-harness-bootstrap の参照 file が、別の skill の参照 file を読ませる所が 1 つある。CR-216 の公開の後に CR-247 で直す。"
     },
     "authoring.solve-dont-defer": {
       "status": "adopted",
@@ -135,13 +135,13 @@
       "note": ""
     },
     "authoring.toc-for-long-references": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/harness-compliance-audit/scripts/harness_check.sh",
         ".claude/skills/agent-harness-bootstrap/operational-knowhow.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: it-proposal の proposal-template.md（335 行）に目次が無い。CR-247 で足す。"
     },
     "claude-md.agents-md-import": {
       "status": "not-applicable",
@@ -177,13 +177,13 @@
       "note": ""
     },
     "claude-md.emphasis-single-line": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/harness-compliance-audit/scripts/harness_check.sh",
         ".claude/skills/agent-harness-bootstrap/SKILL.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: 例外の無い禁止の 1 つが、文だけで設定に入っていない。設定で確認を挟むかは判断のページの 50 で返事待ち。検査の置き場の設定の変更は、読むだけの命令と試験を止めすぎるので、文だけに残す。"
     },
     "claude-md.html-comments-stripped": {
       "status": "not-applicable",
@@ -251,7 +251,7 @@
         ".claude/skills/agent-harness-bootstrap/operational-knowhow.md"
       ],
       "cr": "CR-230",
-      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。"
+      "note": "2026-12-19 CR-100: 2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16 あり、段落ごとの要否を確かめていないので partial に下げた。直しは CR-230（旧 issue/anthropic-07）。 判定の根拠は .claude/review-history/compliance/2026-12-19-cr100.json の claude_md_review。組み込み先: harness-placement-review の手順 B（今の置き場の点検。CLAUDE.md の段落ごとの置き場を判定する）と harness_check の C01（大きさ）。 2026-12-23 CR-192: 直しを持つ CR-230（旧 issue/anthropic-07）（常時読み込む指示と用途別の手順を見直す）へ付け替えた。 2026-12-28 CR-247 の仕分け: 例外の無い禁止の 1 つが文だけで残る件は、CR-247 が判断のページの 50 で聞く。CLAUDE.md の本文を短くする分は CR-230 のまま。"
     },
     "claude-md.size-target-200": {
       "status": "adopted",
@@ -264,13 +264,13 @@
       "note": "2026-12-19 CR-100: 行数は目安を下回る。2026 年 12 月 19 日の手順 3 の後で、CLAUDE.md と AGENTS.md は改行を除いて 2 ファイルで 24,291 字（CLAUDE.md 19,335・AGENTS.md 4,956）、400 字を超える行が 16。公式の 40,000 文字の警告には届かない。"
     },
     "claude-md.treat-like-code": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/harness-compliance-audit/SKILL.md",
         ".claude/skills/_shared/compliance-roadmap.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: このリポジトリの点検の手順（compliance-roadmap.md）に、/context all で読み込まれた指示を確かめる段が無い。CR-247 で足す。"
     },
     "claude-md.verify-loaded-with-context": {
       "status": "adopted",
@@ -319,7 +319,7 @@
         ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh"
       ],
       "cr": "CR-12",
-      "note": "Stop ゲートで setup 検証を強制済み。工程順序（設計→テスト設計→Red→実装）の機械的強制は未実装（CR-12）"
+      "note": "Stop ゲートで setup 検証を強制済み。工程順序（設計→テスト設計→Red→実装）の機械的強制は未実装（CR-12） 2026-12-28 CR-247 の仕分け: 例外の無い禁止の 1 つが文だけで残る件は、CR-247 が判断のページの 50 で聞く。工程の順の分は CR-12 のまま。"
     },
     "hooks.exec-form-for-path-placeholders": {
       "status": "adopted",
@@ -331,13 +331,13 @@
       "note": ""
     },
     "hooks.exit0-stderr-debug-only": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh",
         ".claude/skills/agent-harness-bootstrap/hooks-reference.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: 会話の始まりの hook 2 本で、検査できなかった時の知らせが利用者に届かない。CR-247 で直す（1 本は CR-216 の公開の後）。"
     },
     "hooks.pretooluse-block-exit2": {
       "status": "adopted",
@@ -348,13 +348,13 @@
       "note": ""
     },
     "hooks.security-best-practices": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
         ".claude/settings.json"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: hook の 1 か所で、入力の確かめが 5 項目に足りない。CR-247 で直す。"
     },
     "hooks.sessionstart-stdout-is-context": {
       "status": "adopted",
@@ -382,13 +382,13 @@
       "note": ""
     },
     "hooks.stop-gate-and-block-cap": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh",
         ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.test.sh"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: 終了の時の hook 3 本が、1 回止めた後に残りがあっても知らせない。CR-247 で直す（止める条件と回数は変えない。2 本は CR-206 と CR-61 の後）。"
     },
     "hooks.stop-hook-active-loop-guard": {
       "status": "adopted",
@@ -465,10 +465,10 @@
       "note": "auto memory はユーザーごと・マシンローカルの機能で、リポジトリには置かれない。本リポジトリの discovery-log / handoff はリポジトリ単位で共有する作業記録で役割が違う（同じ事実を二重管理しない）"
     },
     "permissions.bash-arg-patterns-fragile": {
-      "status": "not-applicable",
+      "status": "partial",
       "evidence": [],
-      "cr": null,
-      "note": "本リポジトリは Bash の引数パターンによる allow / deny を使っていない。使う時に参照する観点として保持"
+      "cr": "CR-207",
+      "note": "本リポジトリは Bash の引数パターンによる allow / deny を使っていない。使う時に参照する観点として保持 2026-12-28 CR-247 の仕分け: 今は、取り消せない git の操作を引数の形の deny で止めているので、対象に入る。文字列の形に頼らない守りのうち、GitHub の側で main を守るかは判断のページの 4 で返事待ち（答えの残し先は CR-207）。"
     },
     "permissions.deny-sensitive-reads": {
       "status": "adopted",
@@ -480,13 +480,13 @@
       "note": ""
     },
     "permissions.enforced-not-instructed": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/settings.json",
         ".claude/skills/agent-harness-bootstrap/SKILL.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: 例外の無い禁止の 1 つが、文だけで設定に入っていない。設定で確認を挟むかは判断のページの 50 で返事待ち。検査の置き場の設定の変更は、読むだけの命令と試験を止めすぎるので、文だけに残す。"
     },
     "permissions.preapprove-and-sandbox": {
       "status": "not-applicable",
@@ -495,12 +495,12 @@
       "note": "事前承認と sandbox は利用者ごとの設定（~/.claude や settings.local.json）で行う。公開リポジトリの共有 settings.json には個人の許可を入れない。2026-12-02 確認（CR-34）: 出典の付け替え後も not-applicable のまま（許可ルールと sandbox は利用者ごとの設定）"
     },
     "permissions.rule-order-deny-ask-allow": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/settings.json"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-112",
+      "note": "2026-12-28 CR-247 の仕分け: 事前の許可の Bash に範囲の無い skill が 3 本残る。CR-112（監査の不足の直し）が受ける。"
     },
     "review.adversarial-subagent": {
       "status": "adopted",
@@ -521,13 +521,13 @@
       "note": ""
     },
     "review.writer-reviewer-separate-sessions": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         "agents.md",
         ".claude/skills/review-changes/SKILL.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: year-end-adjustment-csv は、作った会話が自分で最後の突き合わせをする。CR-247 で別エージェントの突き合わせに替える。"
     },
     "rules.no-paths-loaded-at-launch": {
       "status": "adopted",
@@ -539,13 +539,13 @@
       "note": ""
     },
     "rules.path-scoped-trigger-on-read": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/agent-harness-bootstrap/operational-knowhow.md",
         ".claude/skills/agent-harness-bootstrap/rubric.md"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-247",
+      "note": "2026-12-28 CR-247 の仕分け: agent-harness-bootstrap の 8 か所が、パスを絞った決まりは Read した時だけ読み込まれると書く。今の公式は Read・Write・Edit と、読むと数える Bash。CR-61 の段 B と CR-216 の公開の後に CR-247 で直す。"
     },
     "rules.paths-only-frontmatter": {
       "status": "adopted",
@@ -615,12 +615,12 @@
       "note": "機械検査 S06 で『いつ使うか』を検査。description の長さの整理は backlog（CR-02）"
     },
     "skills.description-spec-limits": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/_shared/tool-and-description-rules.json"
       ],
-      "cr": null,
-      "note": "TD-01。2026-11-26 の計測で 1,024 文字を超える description は 0 件"
+      "cr": "CR-11",
+      "note": "TD-01。2026-11-26 の計測で 1,024 文字を超える description は 0 件 2026-12-28 CR-247 の仕分け: 説明の欄に山括弧がある skill が 1 本（slide-clarity-review）。この端末では害が無い。CR-11（説明の欄の記号を直す）が受け、判断のページの 8 で返事待ち。"
     },
     "skills.description-specific-keywords": {
       "status": "partial",
@@ -637,7 +637,7 @@
         ".claude/skills/harness-compliance-audit/scripts/harness_check.sh"
       ],
       "cr": null,
-      "note": ""
+      "note": "2026-12-28 CR-247 の仕分け: 直さない例外: 同梱の script をリポジトリの根からのパスで呼ぶ skill が 13 本ある。根から動かす前提で今は動き、13 回の採点と動かす確かめに見合わない。次にその skill を変える時に、issue-lifecycle-tracking の SKILL.md の形（変数と、展開されない時の読み替えの 1 文）に替える。"
     },
     "skills.file-location-and-precedence": {
       "status": "adopted",
@@ -681,13 +681,13 @@
       "note": ""
     },
     "skills.progressive-disclosure": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/skill-authoring-guide/SKILL.md",
         ".claude/skills/harness-compliance-audit/scripts/harness_check.sh"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-135",
+      "note": "2026-12-28 CR-247 の仕分け: ui-design-guidelines の実装例が本文にある（412 行）。CR-135（画面のデザインの手順書 2 本をまとめるか）の結論の後に references へ分ける。"
     },
     "skills.reserved-names": {
       "status": "adopted",
@@ -796,13 +796,13 @@
       "note": "このリポジトリは自作 tool を持たない。TD-11 に基準として載せた"
     },
     "verification.gate-strength": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/settings.json",
         ".claude/skills/agent-harness-bootstrap/scripts/hook-stop-setup-gate.sh"
       ],
-      "cr": null,
-      "note": ""
+      "cr": "CR-12",
+      "note": "2026-12-28 CR-247 の仕分け: コードの工程の順は、審査役の判定だけに頼る。CR-12（工程の順を機械で確かめる）が受ける。"
     },
     "verification.give-a-check-and-show-evidence": {
       "status": "adopted",
@@ -865,23 +865,23 @@
       "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 登録 23 件のうち止める物は 10 件（PreToolUse 5、Stop 5）、知らせる・記録するだけの物は 13 件、deny は 3 件。公式の例の 40 個より少ないが、運用者の好みと明記した session-ledger が終了を止めている。最小の直しは、それを通知だけにするか handoff-knowhow の gate とまとめること。 組み込み先: 組み込み済み: harness-placement-review の P05（placement-matrix.json:194）。止める物の件数を手順 B の G3 で分けて数えるとなおよい 2026-12-23 CR-192: 止める hook 11 本を同じ節の表で 1 本ずつ確かめ、session-ledger の Stop のほかは、防ぐ害があり減らす物は無いと判断した。session-ledger は、利用者が好みとして頼んだ「要求を全部満たしたかを確実に確かめる仕組み」（2026-11-20、CR-60 の原文）で、終了を止めることまで利用者が決めた記録は無い。止めるまま残すか、知らせるだけにするかを利用者に聞いており、返事まで partial。 2026-12-24 CR-192: 利用者が、session の指示の台帳の hook を、応答の終わりを止めるまま残すと決めた（判断のページの 2a）。止める hook 11 本は全部、残す理由がある。"
     },
     "permissions.never-rules-in-deny": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/settings.json",
         ".claude/skills/agent-harness-bootstrap/provenance.json"
       ],
-      "cr": null,
-      "note": "2026-12-19 CR-100（文字列の deny のすり抜けが残るので partial）: 取り消せない git の操作（reset --hard・clean・stash drop/clear・force push）を Bash と PowerShell の deny に置いた。別エージェントの判定 PASS（97 点、記録 .claude/review-history/compliance/2026-12-19-cr100.json）。git -C・-c・-uf・+refspec の形は文字列の deny ではすり抜ける（公式の permissions の docs の限界と同じ）ので、hook での判定は CR-192 で扱う。組み込み先: harness-placement-review の P04（ID は CR-192 で足す）。 2026-12-23 CR-192: -C・-c・-uf・-fu・+ の形を止める 18 行を足し、取り消せない git の操作の deny を 36 行にした。残る限界（sh -c・別名・変数、-C と -uf・+ の組み合わせ、-qf のような束ね、引用符で囲んだ +）は provenance.json の permissions-deny-irreversible-git の note。"
+      "cr": "CR-247",
+      "note": "2026-12-19 CR-100（文字列の deny のすり抜けが残るので partial）: 取り消せない git の操作（reset --hard・clean・stash drop/clear・force push）を Bash と PowerShell の deny に置いた。別エージェントの判定 PASS（97 点、記録 .claude/review-history/compliance/2026-12-19-cr100.json）。git -C・-c・-uf・+refspec の形は文字列の deny ではすり抜ける（公式の permissions の docs の限界と同じ）ので、hook での判定は CR-192 で扱う。組み込み先: harness-placement-review の P04（ID は CR-192 で足す）。 2026-12-23 CR-192: -C・-c・-uf・-fu・+ の形を止める 18 行を足し、取り消せない git の操作の deny を 36 行にした。残る限界（sh -c・別名・変数、-C と -uf・+ の組み合わせ、-qf のような束ね、引用符で囲んだ +）は provenance.json の permissions-deny-irreversible-git の note。 2026-12-28 CR-247 の仕分け: 例外の無い禁止の 1 つが、文だけで設定に入っていない。設定で確認を挟むかは判断のページの 50 で返事待ち。検査の置き場の設定の変更は、読むだけの命令と試験を止めすぎるので、文だけに残す。設定と hook の編集に毎回の確認を置く案は採らない（1 か月に 140 回ほどの編集があり、任せた作業が止まるため）。"
     },
     "workflow.unattended-run-checklist": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/skills/_shared/best-practices/general/loop-engineering.json",
         ".claude/skills/harness-placement-review/SKILL.md",
         ".claude/skills/review-gate/criteria/harness-plan.json"
       ],
-      "cr": null,
-      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 繰り返し動くループを足す計画は、この原則の各項目への答えを ID ごとに書くことが審査の条件で、止まる数か手で止める手段が無ければ high で返る。限界: 判定はレビュアーに依り、ループでない 1 回きりの無人実行は対象に入らない。このリポジトリの手順には、常時動く無人実行は見つからなかった。 組み込み先: 組み込み済み: review-gate の harness-plan.json:52 と harness-placement-review の手順 A（loop-engineering.json の official_companion 経由）"
+      "cr": "CR-219",
+      "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 繰り返し動くループを足す計画は、この原則の各項目への答えを ID ごとに書くことが審査の条件で、止まる数か手で止める手段が無ければ high で返る。限界: 判定はレビュアーに依り、ループでない 1 回きりの無人実行は対象に入らない。このリポジトリの手順には、常時動く無人実行は見つからなかった。 組み込み先: 組み込み済み: review-gate の harness-plan.json:52 と harness-placement-review の手順 A（loop-engineering.json の official_companion 経由） 2026-12-28 CR-247 の仕分け: 受け手に任せる作業に、ターン数か費用の上限が無い。CR-219（改善のループを自分で回せるかの確かめ）が受ける。push の前の承認は、利用者が聞かずに行うと決めている（KH-0017）ので足さない。"
     },
     "claude-md.prompt-audit": {
       "status": "adopted",
@@ -924,12 +924,12 @@
       "note": "2026-12-19 CR-100 の判定（別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: harness_check.sh を実行し、settings.json は H01 が PASS だった。settings.local.json も JSON として読めた。H01 は parse エラーを FAIL にする。 組み込み先: 実質は組み込み済み: harness_check の H01。checks.json:219 の principles は hooks.config-locations だけなので、この ID を足すのがよい"
     },
     "settings.deny-applies-before-trust": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/settings.json"
       ],
-      "cr": null,
-      "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 共有設定の permissions は deny の 3 件だけで、allow に頼る制限は無い。push の許可は共有されない端末ローカルの設定にある。 組み込み先: 未組み込み。単独の観点は要らない。P04 の note に『共有する制限は deny か ask』と書けば足りる"
+      "cr": "CR-247",
+      "note": "2026-12-19 CR-100 の判定（手順 3 の前の判定。手順 3 で deny は 21 件になった。別エージェント、記録 .claude/review-history/compliance/2026-12-19-cr100.json）: 共有設定の permissions は deny の 3 件だけで、allow に頼る制限は無い。push の許可は共有されない端末ローカルの設定にある。 組み込み先: 未組み込み。単独の観点は要らない。P04 の note に『共有する制限は deny か ask』と書けば足りる 2026-12-28 CR-247 の仕分け: 例外の無い禁止の 1 つが、deny にも ask にも入っていない。設定で確認を挟むかは判断のページの 50 で返事待ち。検査の置き場の設定の変更は、読むだけの命令と試験を止めすぎるので、文だけに残す。"
     },
     "skills.fork-self-contained": {
       "status": "not-applicable",
@@ -1061,8 +1061,8 @@
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘（常時の場所に手順の本文）"
+      "cr": "CR-230",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘（常時の場所に手順の本文） 2026-12-28 CR-247 の仕分け: 判断のページを更新する手順が CLAUDE.md の本文に残る。直しは CR-230（常時読み込む指示と用途別の手順を見直す）が受ける。"
     },
     "placement.build-setup-over-time": {
       "status": "adopted",
@@ -1077,40 +1077,40 @@
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P01・P02"
+      "cr": "CR-230",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P01・P02 2026-12-28 CR-247 の仕分け: 時々しか要らない手順が CLAUDE.md の本文に残る。直しは CR-230（常時読み込む指示と用途別の手順を見直す）が受ける。"
     },
     "placement.rules-vs-skills": {
       "status": "partial",
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P03"
+      "cr": "CR-230",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P03 2026-12-28 CR-247 の仕分け: docs を作る時だけの指針が CLAUDE.md にあり、パスを絞った決まりは使っていない。置き場は CR-230（常時読み込む指示と用途別の手順を見直す）で決める。"
     },
     "placement.skill-vs-subagent": {
+      "status": "partial",
+      "evidence": [
+        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
+      ],
+      "cr": "CR-230",
+      "note": "readonly-reviewer を定義し、調査とレビューを委ねる 2026-12-28 CR-247 の仕分け: 必要な時だけ使う手順の一部が、skill でなく CLAUDE.md の本文にある。直しは CR-230（常時読み込む指示と用途別の手順を見直す）が受ける。"
+    },
+    "placement.subagent-vs-dynamic-workflow": {
       "status": "adopted",
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
       "cr": null,
-      "note": "readonly-reviewer を定義し、調査とレビューを委ねる"
-    },
-    "placement.subagent-vs-dynamic-workflow": {
-      "status": "partial",
-      "evidence": [
-        ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
-      ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P14（minor）"
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P14（minor） 2026-12-28 CR-247 の仕分け: 直さない例外: skills-audit は subagent を 5 件ずつ起動する。対象ごとの記録と再開を CR-231（一括監査の中断と再開）で持ったので、途中の結果を会話の外に置く目的は満たしている。足りない点が出た時に見直す。"
     },
     "placement.output-style-vs-claude-md": {
-      "status": "partial",
+      "status": "adopted",
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P13（minor）"
+      "cr": null,
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P13（minor） 2026-12-28 CR-247 の仕分け: 直さない例外: 貼って使う文面の決まり（KH-0027）は CLAUDE.md に残す。利用者が貼る文面を求めた時だけの決まりで、応答の全部の形を変える output style に移すと、切り替えた時に決まりごと外れるため。"
     },
     "placement.mcp-vs-skill": {
       "status": "adopted",
@@ -1125,24 +1125,24 @@
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P04・P05"
+      "cr": "CR-115",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P04・P05 2026-12-28 CR-247 の仕分け: CR-72 の監査の『commit が止まらない』という見立ては外れ（PowerShell のツールの commit は、文書の検査の hook が止める）。一部の hook を PowerShell のツールにも当てるかは CR-115（監査で残った、範囲の外の指摘）の合格の条件にある。"
     },
     "placement.context-cost-by-feature": {
       "status": "partial",
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P01・P08"
+      "cr": "CR-230",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P01・P08 2026-12-28 CR-247 の仕分け: 文書を変える時だけ要る細目が CLAUDE.md の本文に残る。直しは CR-230（常時読み込む指示と用途別の手順を見直す）が受ける。"
     },
     "plugins.package-for-reuse": {
       "status": "partial",
       "evidence": [
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": "CR-160",
-      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P11。plugin への切り替えは利用者の判断"
+      "cr": "CR-247",
+      "note": "試運転 .tmp/placement-review/20261208-trial.json の指摘 P11。plugin への切り替えは利用者の判断 2026-12-28 CR-247 の仕分け: 部品は写しで配っている。plugin に替えるかは方針の転換なので利用者の判断。今は聞かず、CR-203（リポジトリ間の差を見る）と CR-210（端末ローカルの対象への反映の残り）が終わった時に、残った手間を見て聞く。"
     },
     "plugins.enabled-plugin-costs-every-session": {
       "status": "not-applicable",
@@ -1161,13 +1161,13 @@
       "note": "このリポジトリは plugin を作っていない"
     },
     "permissions.narrow-allow-skips-classifier": {
-      "status": "adopted",
+      "status": "partial",
       "evidence": [
         ".claude/settings.json",
         ".claude/skills/harness-placement-review/criteria/placement-matrix.json"
       ],
-      "cr": null,
-      "note": "2026-12-19 CR-100: 共有の設定に allow は無く、force push は deny で止まる。個人の設定の狭い allow（git push の 4 行）は残り、消すかは利用者の判断。組み込み先: harness-placement-review の P04 の note（CR-192 で足す）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。 2026-12-23 CR-192: 共有の設定に allow は無い。個人の設定の git push の 4 行が通していた force push の形のうち、測った形（-uf・-fu・+main・-C 付き）は足した deny で止まる。-qf のような束ねと引用符で囲んだ + は、照合の規則からは止まらない見込み。4 行を消すかは利用者の判断として聞いている。"
+      "cr": "CR-247",
+      "note": "2026-12-19 CR-100: 共有の設定に allow は無く、force push は deny で止まる。個人の設定の狭い allow（git push の 4 行）は残り、消すかは利用者の判断。組み込み先: harness-placement-review の P04 の note（CR-192 で足す）。 判定の確かめは .claude/review-history/compliance/2026-12-19-cr100.json の new_principles_judgment。 2026-12-23 CR-192: 共有の設定に allow は無い。個人の設定の git push の 4 行が通していた force push の形のうち、測った形（-uf・-fu・+main・-C 付き）は足した deny で止まる。-qf のような束ねと引用符で囲んだ + は、照合の規則からは止まらない見込み。4 行を消すかは利用者の判断として聞いている。 2026-12-28 CR-247 の仕分け: review-changes の事前の許可に、手順で使う形より広い物がある。CR-247 で、狭めても手順が止まらないと確かめられた分だけ狭める。"
     },
     "permissions.automode-prose-user-scope": {
       "status": "not-applicable",
@@ -1366,7 +1366,7 @@
       ],
       "severity": "Medium",
       "status": "backlog",
-      "note": "移設前の表記: 優先度「Medium」/ 状態「open / backlog」/ 原則列「`hooks.deterministic-zero-exceptions`」。候補: `review-gate/SKILL.md` が定めるコミットメッセージ規約 `review-gate:<stage> PASS <score>` を commit 直前の hook で検査する（該当工程の行が無ければ block）。誤検出（docs のみの変更・規約導入前のコミット）の除外条件を先に決める必要がある。次のフル判定スイープ（四半期）で再検討。それまでは `review-gate/SKILL.md` の「強制の限界」の表記で運用する。**関連 (2026-09-14 追加)**: レビュー結果自体（観点別合否・出典URL・要約）の永続化は `review-record/v1`（`.claude/skills/_shared/review-record.schema.json` + `.claude/review-history/`）で対応済み（`research-deliverable-review`/`source-verification-scan`/`staged-investigation-workflow` に導入）。本CR-12が指す「工程順序の通過そのものの機械的検査」は別課題として残る。`review-gate` が同機構を採用する場合は同じスキーマ・スクリプトをそのまま流用できる 2026-11-28: review-gate のコミットの行は、profiles を持つ観点定義（design）では `review-gate:<stage>(<profile>) PASS <score>` の形になった（CR-70）。hook で検査する時はこの形も受け付ける。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-loop に置く。",
+      "note": "移設前の表記: 優先度「Medium」/ 状態「open / backlog」/ 原則列「`hooks.deterministic-zero-exceptions`」。候補: `review-gate/SKILL.md` が定めるコミットメッセージ規約 `review-gate:<stage> PASS <score>` を commit 直前の hook で検査する（該当工程の行が無ければ block）。誤検出（docs のみの変更・規約導入前のコミット）の除外条件を先に決める必要がある。次のフル判定スイープ（四半期）で再検討。それまでは `review-gate/SKILL.md` の「強制の限界」の表記で運用する。**関連 (2026-09-14 追加)**: レビュー結果自体（観点別合否・出典URL・要約）の永続化は `review-record/v1`（`.claude/skills/_shared/review-record.schema.json` + `.claude/review-history/`）で対応済み（`research-deliverable-review`/`source-verification-scan`/`staged-investigation-workflow` に導入）。本CR-12が指す「工程順序の通過そのものの機械的検査」は別課題として残る。`review-gate` が同機構を採用する場合は同じスキーマ・スクリプトをそのまま流用できる 2026-11-28: review-gate のコミットの行は、profiles を持つ観点定義（design）では `review-gate:<stage>(<profile>) PASS <score>` の形になった（CR-70）。hook で検査する時はこの形も受け付ける。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-loop に置く。 2026-12-28 CR-247 の仕分け: 台帳の verification.gate-strength の行も、この課題を指すようにした。",
       "priority": "P2",
       "reviewed": "2026-11-12",
       "related": [
@@ -1408,7 +1408,7 @@
       ],
       "severity": "Low",
       "status": "backlog",
-      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.description-key-use-case-first`（style 目安であり違反ではない）」。他の理由でそのスキルを触る時に機会があれば整える。一括修正はしない。2026-11-12 の棚卸しで再計測: 60/65 skills が 250 文字超（frontmatter の簡易な読み取りによる。問題は残る）。",
+      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.description-key-use-case-first`（style 目安であり違反ではない）」。他の理由でそのスキルを触る時に機会があれば整える。一括修正はしない。2026-11-12 の棚卸しで再計測: 60/65 skills が 250 文字超（frontmatter の簡易な読み取りによる。問題は残る）。 2026-12-28 CR-247 の仕分け: 説明が『手動専用』で始まる skill が 5 本ある（review-ops・server-init・source-verification-scan・staged-investigation-workflow・thumbnail-generation）。先頭を用途の文にし、手動専用は後ろへ移す。5 本とも説明は会話に読み込まれないので、このためだけに採点し直さず、次に触る時に直す。",
       "priority": "P2",
       "reviewed": "2026-11-12",
       "related": [
@@ -1583,7 +1583,7 @@
       ],
       "severity": "Low",
       "status": "backlog",
-      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.spec-fields-outside-claude-code`」。Claude Code 専用利用なら実害なし。claude.ai 等への配布を計画する時にまとめて対応 2026-11-12 の棚卸し: claude.ai 等へ配布するかの判断待ち。",
+      "note": "移設前の表記: 優先度「Low」/ 状態「open / backlog」/ 原則列「`skills.spec-fields-outside-claude-code`」。Claude Code 専用利用なら実害なし。claude.ai 等への配布を計画する時にまとめて対応 2026-11-12 の棚卸し: claude.ai 等へ配布するかの判断待ち。 2026-12-28 CR-247 の仕分け: 説明の欄に山括弧があるのは slide-clarity-review の 1 本で、残りの 7 本は argument-hint の欄だけ。公式の資料で禁止の範囲が違う（作り方のページは name と description、PDF の手引きの 11・31 ページは frontmatter 全体）。範囲をそろえる直しは CR-247 が受け持つ。",
       "priority": "P3",
       "reviewed": "2026-11-12",
       "related": [
@@ -1913,7 +1913,8 @@
         "tool-and-description-rules.json の数値と出典が、公式の原則のカタログの今の版と一致する（.claude/review-history/compliance/ の監査の記録で確かめる）",
         "一覧全体の検査の 2 段目が、親ディレクトリの .claude/skills を R03 の範囲に含め、R04 の拾い漏れの例を試験で持つ。しないと決めた物は、理由が note にある。1 段目の low 8 件も、直すか理由を書く",
         "写しの例外 sanctioned-port-copy の採否が決まり、R10 の copy_same の重さがそれに合う",
-        "重なる skill の統合は CR-128〜CR-137 が受け持つと note に書かれている"
+        "重なる skill の統合は CR-128〜CR-137 が受け持つと note に書かれている",
+        "readable-tech-docs の説明（2026-12-28 に 552 字）を TD-05 に照らして縮めるか、残す理由が note に書かれている"
       ]
     },
     {
@@ -3807,7 +3808,8 @@
       "acceptance": [
         "組に入る skill を description と手順を読んで特定し、重なる部分と違う部分を表にして note に書く",
         "統合する・境界を書き直す・そのままのどれにするかを利用者と決め、結論と理由を note に書く（決めるまで統合しない）",
-        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す"
+        "統合や境界の書き直しをした時は、各 skill の review-skill が PASS し、参照を全て直す",
+        "残すと決まった時は、ui-design-guidelines のダークモード・レスポンシブ・アイコンの実装例を references へ分け、一般的な CSS の例を消してある（review-skill の PASS の記録つき）。これが済むまで閉じない"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-107",
@@ -6449,7 +6451,7 @@
       ],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 11,
-      "note": "2026-12-26 起票（利用者の依頼）。監査と列挙を先に行い、直しはその結果で決める。agent-harness-bootstrap は CR-216 が変更中なので、その部分の実装は CR-216 の公開の後にする。 2026-12-26 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-219/progress.md。 2026-12-26 監査と計画を終えた。段ごとの表は別エージェントの照合の 3 回目で PASS、計画は 73→87→95 点で PASS。起点が、表と計画の要約値と、T1 の確かめ待ちの件数（12-11 ごろ 54 件、今 288 件）を実物で確かめた。発見から決まりへの反映までは 3 つとも回っている。切れているのは、直しが効いたかの確かめ（このリポジトリと T1）、対象から戻すきっかけ（3 つとも）、部品を一部だけ選んだ時の知らせ。戻した実例は T1 に 2 件、T2 に 3 件あり、きっかけは全部、利用者の依頼か会話の気づきだった。直すべき点は 17 件で、全部に直す・引き受ける課題・直さない理由のどれかを付けた。段 1 = issue-lifecycle-tracking（また起きた時の扱いと、効き目の確かめ）と受け手の共通の決まりを git に入れる、段 2 = agent-harness-bootstrap（段と部品の表。CR-216 の後）、段 3 = 自己確認、段 4 = T1（CR-203 の後）→ T2、段 5 = 2027-01-26 以後の効き目の確かめ。新しい hook・script・常時の決まりは足さない。反映の記録を求める hook は緩めない。T1 の確かめ待ちは、T1 の会話に事実と案を知らせた。段 1 を始めた。 2026-12-26 段 0・段 1 を公開した（b7e8107、CI 成功。issue-lifecycle-tracking 1.17.0 は 90 点、公式準拠の監査は 4 file とも PASS）。起票の前の検索が終えた課題も出し、また起きた時の扱いと、効き目の確かめの書き方が手順に入った。受け手の共通の決まりは .claude/dispatch-brief.md として git に入った。KH-0005 の文は「終えていない近いものがあれば」に直した。残りは段 2（CR-216 の後）以降。段 4 の T1 は CR-203 の後。次に触る時に直す物: references/issue-template.md:20 の検索の引数が古い、SKILL.md の 134 行目の「行の数」と 130 行目の詰まり、dispatch-brief.md の軽い指摘 5 件（端末の .tmp/work/CR-219/progress.md）。 効き目の確かめ: 審査役・採点役が hook を避けて通したか（CR-103） / 2026-12-24 の後 / 2027-01-26 以後の棚卸し / 語を割|語の分割|照合を避け 効き目の確かめ: 採点の記録の保存が、根拠の行の書き方で拒まれたか（CR-108） / 2026-12-25 の後 / 2027-01-26 以後の棚卸し / principle_evidence|採点のやり直し|保存が拒|範囲や注記|範囲と注記 効き目の確かめ: 2 回目の記録で、優先度か仕組みを上げたか、理由を書いたか（CR-219） / 2026-12-26 の後 / 2027-01-26 以後の棚卸し / 再発|また起き"
+      "note": "2026-12-26 起票（利用者の依頼）。監査と列挙を先に行い、直しはその結果で決める。agent-harness-bootstrap は CR-216 が変更中なので、その部分の実装は CR-216 の公開の後にする。 2026-12-26 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-219/progress.md。 2026-12-26 監査と計画を終えた。段ごとの表は別エージェントの照合の 3 回目で PASS、計画は 73→87→95 点で PASS。起点が、表と計画の要約値と、T1 の確かめ待ちの件数（12-11 ごろ 54 件、今 288 件）を実物で確かめた。発見から決まりへの反映までは 3 つとも回っている。切れているのは、直しが効いたかの確かめ（このリポジトリと T1）、対象から戻すきっかけ（3 つとも）、部品を一部だけ選んだ時の知らせ。戻した実例は T1 に 2 件、T2 に 3 件あり、きっかけは全部、利用者の依頼か会話の気づきだった。直すべき点は 17 件で、全部に直す・引き受ける課題・直さない理由のどれかを付けた。段 1 = issue-lifecycle-tracking（また起きた時の扱いと、効き目の確かめ）と受け手の共通の決まりを git に入れる、段 2 = agent-harness-bootstrap（段と部品の表。CR-216 の後）、段 3 = 自己確認、段 4 = T1（CR-203 の後）→ T2、段 5 = 2027-01-26 以後の効き目の確かめ。新しい hook・script・常時の決まりは足さない。反映の記録を求める hook は緩めない。T1 の確かめ待ちは、T1 の会話に事実と案を知らせた。段 1 を始めた。 2026-12-26 段 0・段 1 を公開した（b7e8107、CI 成功。issue-lifecycle-tracking 1.17.0 は 90 点、公式準拠の監査は 4 file とも PASS）。起票の前の検索が終えた課題も出し、また起きた時の扱いと、効き目の確かめの書き方が手順に入った。受け手の共通の決まりは .claude/dispatch-brief.md として git に入った。KH-0005 の文は「終えていない近いものがあれば」に直した。残りは段 2（CR-216 の後）以降。段 4 の T1 は CR-203 の後。次に触る時に直す物: references/issue-template.md:20 の検索の引数が古い、SKILL.md の 134 行目の「行の数」と 130 行目の詰まり、dispatch-brief.md の軽い指摘 5 件（端末の .tmp/work/CR-219/progress.md）。 効き目の確かめ: 審査役・採点役が hook を避けて通したか（CR-103） / 2026-12-24 の後 / 2027-01-26 以後の棚卸し / 語を割|語の分割|照合を避け 効き目の確かめ: 採点の記録の保存が、根拠の行の書き方で拒まれたか（CR-108） / 2026-12-25 の後 / 2027-01-26 以後の棚卸し / principle_evidence|採点のやり直し|保存が拒|範囲や注記|範囲と注記 効き目の確かめ: 2 回目の記録で、優先度か仕組みを上げたか、理由を書いたか（CR-219） / 2026-12-26 の後 / 2027-01-26 以後の棚卸し / 再発|また起き 2026-12-28 CR-247 の仕分け: 受け手ごとのターン数か費用の上限を dispatch-brief.md に置くかを、この課題で決める。置く時は、超えたら『止まった』と返させる。数は人が決める（費用）。"
     },
     {
       "id": "CR-220",
@@ -6755,7 +6757,8 @@
         "短くする前と後で、典型的な作業に要る手順へ辿れ、関係の無い作業では用途別の指示を読み込まないことを確かめた記録がある",
         "台帳の principles の claude-md.include-exclude・claude-md.line-necessity・claude-md.move-procedures-out・claude-md.on-demand-goes-to-skills・claude-md.overspecified-prune-or-hook・claude-md.contradictions-picked-arbitrarily の 6 行が、adopted か、理由を note に書いた別の status になり、cr がこの課題を指す行が 0 になっている",
         "全 skill を棚卸しし、影響を受ける skill に反映して、当てた原則の ID・変更・検証の結果、または当てない理由を skill ごとに記録している。基盤のコードだけを変えて終わりにしない。",
-        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。"
+        "別エージェントの審査が PASS で、審査の記録に、対象のパスと差分・検証の命令とその結果のパス・終了コード・環境・対象の版・当てた公式原則の ID・出典の URL・根拠の位置があり（判定と指摘は、対象と基準の版に結び付ける。記録の形と置き場は、既にある物を先に使い、記録のパスを note に書く）、指摘を直した版が再審査を通っている。実行できなかった物と判定できなかった物は保留として残っている。",
+        "台帳の principles の placement.claude-md-vs-skill・placement.skill-vs-subagent・placement.context-cost-by-feature・placement.one-problem-per-extension・placement.rules-vs-skills の 5 行も、adopted か、理由を note に書いた別の status になり、cr がこの課題を指す行が 0 になっている"
       ],
       "related": [
         ".claude/skills/_shared/compliance-status.json#CR-227",
