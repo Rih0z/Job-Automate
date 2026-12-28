@@ -1,5 +1,5 @@
 """file_issue.py の試験（設計: CR-190 の計画 rev.5 の M2 と 5 節の F01〜F18。check は CR-187 の段 B の B4 の K01〜K23 と K12b。
-課題の票を置かせないことは CR-77 の段 C の C01〜C08）。
+課題の票を置かせないことは CR-77 の段 C の C01〜C08。課題の関連と計画のパスは CR-186 の Q01〜Q14）。
 
 一時ディレクトリに、作り物の小さな台帳・順位表を置いて git の repo にし、main() を同じプロセスで呼ぶ
 （F15・F18 だけは子プロセスで起動する）。実物の台帳と長期計画には触れない。
@@ -817,7 +817,7 @@ class CheckTests(Base):
     def check(self, *args):
         code = self.run_main("check", *args)
         self.assertNotIn("Traceback", self.out + self.err)
-        return code, sorted(set(re.findall(r"^VIOLATION (P[0-9]) ", self.out, re.M)))
+        return code, sorted(set(re.findall(r"^VIOLATION (P[0-9]+) ", self.out, re.M)))
 
     def both(self, want_code, want_rules):
         """作業ツリーと index の両方で、終了コードと規則が同じになる。"""
@@ -1172,6 +1172,206 @@ class CheckTests(Base):
         self.put(ROADMAP, dump(d))
         self.assert_refused(3, self.add)
         self.assert_refused(3, lambda: self.run_main("move", "CR-5", "--rank", "1"))
+
+    # ---- P11: 課題の関連・計画のパス・終えた課題の行（CR-186 の段 3）----
+    def ledgers(self, want, change, name=None):
+        """正しい台帳から 1 か所だけを変え、作業ツリーと index の両方を見る。want は出るはずの規則で、空なら通る。"""
+        self.reset()
+        d = ledger()
+        change({f["id"]: f for f in d["findings"]})
+        self.path(LEDGER).write_bytes(dump(d))
+        self.both(1 if want else 0, want)
+        if name:
+            self.assertRegex(self.out, rf"(?m)^VIOLATION P11 {name}: ")
+
+    def back(self):
+        """最初の木に戻す。前の場面が途中で落ちても、次の場面に残らない。"""
+        if not hasattr(self, "first"):
+            self.first = git(self.root, "rev-parse", "HEAD").strip()
+        git(self.root, "reset", "-q", "--hard", self.first)
+
+    def stage_broken_ledger(self):
+        """CR-3 の related だけが悪い台帳を、作業ツリーと index に置く。"""
+        d = ledger()
+        d["findings"][2]["related"] = ["CR-2"]
+        self.path(LEDGER).parent.mkdir(parents=True, exist_ok=True)
+        self.path(LEDGER).write_bytes(dump(d))
+        self.stage()
+
+    def head_ledger(self, body):
+        """HEAD の台帳だけを body にする（None なら無くす）。"""
+        self.back()
+        if body is None:
+            git(self.root, "rm", "-q", LEDGER)
+        else:
+            self.path(LEDGER).write_bytes(body)
+            self.stage()
+        git(self.root, "commit", "-q", "-m", "head")
+        self.stage_broken_ledger()
+
+    def add_by_hand(self, **over):
+        """行と順位の正しい新しい課題 CR-10 を、台帳と順位表に手で足す。値が None の欄は消す。"""
+        self.back()
+        d, plan = ledger(), good_plan()
+        d["findings"].append({k: v for k, v in dict(cr(10, 6), **over).items() if v is not None})
+        plan["sections"][1]["blocks"][0]["rows"].append(row(6, "CR-10", "2"))
+        self.path(LEDGER).write_bytes(dump(d))
+        self.write(plan)
+        self.stage()
+
+    def test_Q01_valid_related_values_pass(self):
+        for name, value in {
+                "none": [], "one": [f"{LEDGER}#CR-2"], "finished": [f"{LEDGER}#CR-9"],
+                "two": [f"{LEDGER}#CR-2", f"{LEDGER}#CR-4"], "md": ["issue/README.md"], "root-md": ["AGENTS.md"],
+                "missing-md": ["docs/none.md"], "dot-dir-md": [".claude/x.md"], "dots-in-name": ["docs/a..b.md", "..x.md"],
+                "other-json": ["issue/criteria/a.json#x"], "missing-json": ["docs/none.json#x"]}.items():
+            with self.subTest(case=name):
+                self.ledgers([], lambda f, v=value: f["CR-3"].update(related=v))
+
+    def test_Q02_bad_related_of_an_existing_issue_is_p11(self):
+        with self.subTest(case="missing"):
+            self.ledgers(["P11"], lambda f: f["CR-3"].pop("related"), "CR-3")
+        for name, value in {
+                "null": None, "string": f"{LEDGER}#CR-2", "object": {}, "number-only": ["CR-2"], "no-path": ["#CR-2"],
+                "int": [5], "ledger-only": [LEDGER], "empty-id": [f"{LEDGER}#"], "unknown": [f"{LEDGER}#CR-99"],
+                "second-is-bad": [f"{LEDGER}#CR-2", "CR-2"], "empty": [""], "json-without-id": ["docs/none.json"],
+                "json-empty-id": ["docs/none.json#"], "md-empty-id": ["AGENTS.md#"],
+                # 台帳を別の書き方で指す値と、check-new が拒む書き方のパス
+                "ledger-dot": [f"./{LEDGER}#CR-99"], "ledger-dot-known": [f"./{LEDGER}#CR-2"],
+                "ledger-case": [f"{LEDGER.replace('_shared', '_Shared')}#CR-99"], "ledger-space": [f" {LEDGER}#CR-99"],
+                "ledger-space-after": [f"{LEDGER} #CR-99"], "ledger-double-slash": [f"{LEDGER.replace('/', '//', 1)}#CR-99"],
+                "ledger-inner-dots": [f"docs/../{LEDGER}#CR-99"], "backslash": [LEDGER.replace("/", "\\") + "#CR-99"],
+                "root": [f"/{LEDGER}#CR-99"], "drive": [f"C:/repo/{LEDGER}#CR-99"], "url": [f"https://x/{LEDGER}#CR-99"],
+                "home": ["~/x.md"], "parent": ["../x.md"], "backslash-md": ["docs\\x.md"]}.items():
+            with self.subTest(case=name):
+                self.ledgers(["P11"], lambda f, v=value: f["CR-3"].update(related=v), "CR-3")
+                self.assertIn(f"{LEDGER}#CR-<番号>", self.out)
+        with self.subTest(case="backlog"):
+            self.ledgers(["P11"], lambda f: f["CR-5"].update(related=["CR-2"]), "CR-5")
+        with self.subTest(case="no-row"):  # 順位表に行の無い課題。前からある課題にするため、HEAD にも入れる
+            self.reset()
+            d = ledger()
+            d["findings"].append(dict(cr(10, None), related=["CR-2"], plan="x"))
+            self.put(LEDGER, dump(d))
+            self.both(1, ["P11"])
+            self.assertEqual(len(re.findall(r"(?m)^VIOLATION P11 CR-10: ", self.out)), 2, self.out)
+
+    def test_Q03_wrong_plan_is_p11(self):
+        with self.subTest(case="missing"):
+            self.ledgers(["P11"], lambda f: f["CR-3"].pop("plan"), "CR-3")
+        for name, value in {"null": None, "empty": "", "other-file": "docs/roadmap.html", "int": 5}.items():
+            with self.subTest(case=name):
+                self.ledgers(["P11"], lambda f, v=value: f["CR-3"].update(plan=v), "CR-3")
+                self.assertIn(ROADMAP, self.out)
+        with self.subTest(case="backlog"):
+            self.ledgers(["P11"], lambda f: f["CR-5"].update(plan="x"), "CR-5")
+
+    def test_Q04_row_of_a_finished_issue_is_p11(self):
+        for status in ("done", "false-positive", "obsolete"):
+            with self.subTest(status=status):
+                self.ledgers(["P11"], lambda f, s=status: f["CR-4"].update(status=s), "CR-4")
+                self.assertIn("plan_rank", self.out)
+
+    def test_Q05_finished_issues_need_no_plan_or_related(self):
+        for status in ("done", "false-positive", "obsolete"):
+            with self.subTest(status=status):
+                self.ledgers([], lambda f, s=status: (f["CR-9"].pop("plan"), f["CR-9"].pop("related"), f["CR-9"].update(status=s)))
+
+    def test_Q06_related_of_a_new_issue_is_left_to_check_new_until_committed(self):
+        for name, value in {"number-only": ["CR-2"], "missing": None}.items():
+            with self.subTest(case=name):
+                self.add_by_hand(related=value)
+                self.assertEqual(self.check("--staged"), (0, []), self.out)
+                self.assertEqual(self.check(), (1, ["P11"]), self.out)
+                git(self.root, "commit", "-q", "-m", "new")
+                self.both(1, ["P11"])
+                self.assertIn("VIOLATION P11 CR-10: ", self.out)
+
+    def test_Q07_wrong_plan_of_a_new_issue_is_p11(self):
+        self.add_by_hand(plan=None)
+        self.both(1, ["P11"])
+        self.assertIn("VIOLATION P11 CR-10: ", self.out)
+
+    def test_Q08_related_to_a_deleted_issue_is_p11(self):
+        d = ledger()
+        d["findings"][2]["related"] = [f"{LEDGER}#CR-9"]
+        self.put(LEDGER, dump(d))
+        self.both(0, [])
+        d["findings"] = [f for f in d["findings"] if f["id"] != "CR-9"]
+        self.path(LEDGER).write_bytes(dump(d))
+        self.both(1, ["P11"])
+        self.assertIn("VIOLATION P11 CR-3: ", self.out)
+
+    def test_Q09_each_problem_gets_its_own_line(self):
+        self.ledgers(["P11"], lambda f: (f["CR-3"].update(plan="x", related=["CR-2", "CR-4"]), f["CR-4"].update(status="done")))
+        self.assertEqual(len(re.findall(r"(?m)^VIOLATION P11 CR-3: ", self.out)), 2, self.out)
+        self.assertEqual(len(re.findall(r"(?m)^VIOLATION P11 CR-4: ", self.out)), 1, self.out)
+        self.assertIn("SUMMARY violations=3 ", self.out)
+
+    def test_Q10_unusable_head_ledger_skips_related(self):
+        def passes_only_staged():
+            self.assertEqual(self.check("--staged"), (0, []), self.out + self.err)
+            self.assertEqual(self.check(), (1, ["P11"]), self.out)
+        for name, body in {"not-in-head": None, "cut": b"{", "array": b"[1]", "findings-is-int": b'{"findings": 5}',
+                           "no-findings": b"{}", "not-utf8": dump(ledger()).replace("問題".encode("utf-8"), b"\xff\xfe")}.items():
+            with self.subTest(case=name):
+                self.head_ledger(body)
+                passes_only_staged()
+        with self.subTest(case="no-head"):
+            self.stage_broken_ledger()
+            git(self.root, "update-ref", "-d", "HEAD")
+            passes_only_staged()
+
+    def test_Q10b_head_ledger_layout_does_not_matter(self):
+        odd = ledger()
+        odd["findings"] += [5, {"x": 1}, {"id": 5}]
+        for name, body in {"indent": json.dumps(ledger(), ensure_ascii=False, indent=1).encode("utf-8"),
+                           "mixed-newlines": dump(ledger()).replace(b"\n", b"\r\n", 1), "odd-elements": dump(odd),
+                           "bom": b"\xef\xbb\xbf" + dump(ledger())}.items():
+            with self.subTest(case=name):
+                self.head_ledger(body)
+                self.assertEqual(self.check("--staged"), (1, ["P11"]), self.out + self.err)
+
+    def test_Q11_values_are_bounded(self):
+        long = "あ\n\x1b[31m\u2028" + "う" * 2000
+        for key, value in (("related", [long]), ("plan", long)):
+            with self.subTest(key=key):
+                self.ledgers(["P11"], lambda f, k=key, v=value: f["CR-3"].update({k: v}), "CR-3")
+                lines = self.out.rstrip("\n").split("\n")
+                self.assertEqual(len(lines), 2, lines)
+                self.assertLessEqual(max(map(len, lines)), 400)
+                self.assertNotRegex(self.out, "[\x00-\x09\x0b-\x1f\x7f-\x9f\u2028\u2029]")
+                self.assertIn("う" * 40, self.out)
+                self.assertNotIn("う" * 61, self.out)
+
+    def test_Q12_a_row_without_an_issue_stays_p2(self):
+        self.plans(["P2"], {"unknown": lambda d, r, t: r.append(row(6, "CR-99", "2"))}, names={"unknown": "CR-99"})
+
+    def test_Q13_add_and_move_work_while_an_existing_issue_is_broken(self):
+        self.stage_broken_ledger()
+        git(self.root, "commit", "-q", "-m", "broken")
+        self.assertEqual(self.add(), 0, self.err)
+        self.back()
+        self.assertEqual(self.run_main("move", "CR-5", "--rank", "1"), 0, self.err)
+
+    def test_Q14_failing_head_read_exits_3(self):
+        real, where = subprocess.run, str(self.root)
+
+        def fail_head(result):
+            def run(cmd, *args, **kw):
+                if b"HEAD:" not in (kw.get("input") or b"") and not any("HEAD:" in str(c) for c in cmd):
+                    return real(cmd, *args, **kw)
+                if isinstance(result, Exception):
+                    raise result
+                return result
+            return run
+        for name, result in (("exit-1", subprocess.CompletedProcess(["git", where], 1, b"", where.encode("utf-8"))),
+                             ("timeout", subprocess.TimeoutExpired(["git", where], 10))):
+            with self.subTest(case=name), mock.patch.object(self.mod.subprocess, "run", side_effect=fail_head(result)):
+                self.assertEqual(self.check("--staged"), (3, []), self.out)
+                self.assertNotIn("SUMMARY", self.out)
+                for s in (where, self.root.as_posix()):
+                    self.assertNotIn(s, self.out + self.err)
 
     # ---- 課題の票を置かせない（CR-77 の段 C。課題の置き場は台帳だけ）----
     def stray(self, rel, body=b"x\n"):

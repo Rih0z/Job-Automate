@@ -26,7 +26,7 @@ entry.json のキー:
        after（先にやる課題）・relation（関係）・note: 文字列（既定は空）
   content・owner・after・relation に使えるタグは <code>…</code> だけ。
 
-check は何も書かず、順位表・課題のタブ・順位の写しの形と一致を確かめる（CR-187。規則の正本はこの一覧）。
+check は何も書かず、順位表・課題のタブ・順位の写しの形と一致、課題の関連と計画のパスを確かめる（CR-187・CR-186。規則の正本はこの一覧）。
   読むのは作業ツリー。--staged では index。commit の前に pre-git-ledger-gate.sh が --staged で呼ぶ。
   VIOLATION <規則> <場所>: <説明>（1 件でもあれば終了コード 1）
     P1 台帳・長期計画を読めないか、形が違う（無い・衝突の印・JSON や UTF-8 の誤り・型の違い）。ほかの規則は見ない
@@ -37,6 +37,10 @@ check は何も書かず、順位表・課題のタブ・順位の写しの形�
     P5 タブの 3 行が、順位表の 正本の docs・状態（と実在する日付）・内容 と同じでない
     P6 正本の docs のセルが、空（未着手だけ）・DOCS_TODO（進行中・保留だけ）・DOCS_NONE・リンクを「・」でつないだ物の
        どれでもない。リンクは DOCS_PAGES のページか、その #sec-<節の id>（page.json に節があること）
+    P11 順位表の行の課題が、台帳で終えている。終えていない課題の plan が docs/pages/roadmap.json でない、
+       related が配列でない（無い時も）か、番号だけの値・台帳に無い番号・台帳を別の書き方（./ や \\ など）で指す値がある（[] は通す）
+       --staged では、HEAD の台帳に無い新しい課題の related は見ない（issue_tracker.py check-new が見る）。
+       HEAD の台帳を読めない時は、どの課題の related も見ない
   REPORT <規則> <課題>: <説明>（終了コードには、--strict の時だけ数える。P7 だけは 1 行にまとめる）
     P7 DOCS_TODO の課題
     P8 正本の docs の最初のリンクの節に、課題の進み具合の欄（PROGRESS_RE の形の note）がちょうど 1 つ無いか、
@@ -47,6 +51,9 @@ check は何も書かず、順位表・課題のタブ・順位の写しの形�
   最後に SUMMARY violations=<VIOLATION の行の数> reports=<REPORT の行の数>
   check の終了コード: 0 誤り無し / 1 VIOLATION がある / 2 引数の誤り / 3 git か読み込みの失敗・想定外の例外
   限界: 形と一致だけを見る。欄に書いた「済んだこと・残り」が本当かは見ない。状態と日付が本当か、リンク先が課題の本文の名指しに合うかは見ない。
+        related が台帳でない file を指す時は、その file があるかを見ない。終えていない課題が、順位表にも順位の写しにも無い形は見つけない。
+        別の worktree や merge で入った誤りは commit の時に見ないので、次に台帳か docs/pages を commit する人が P11 で止まる
+        （worktree では、commit の前に check を打つ）。
 
 add と move の終了コード: 0 正常 / 2 入力の誤り / 3 写しの食い違い・形の違い / 4 未 commit の変更・git で確かめられない・
           読んだ後の変更・ロックを取れない（ほかの session が
@@ -59,6 +66,7 @@ import datetime
 import importlib.util
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -483,8 +491,8 @@ def list_tickets(root, staged):
     return [f"issue/{n}" for n in ticket_names(names)]
 
 
-def read_tree(root, staged, rels):
-    """相対パス → bytes。無いファイルと、衝突中で決まった版の無いファイルは入れない。"""
+def read_tree(root, staged, rels, rev=""):
+    """相対パス → bytes。無いファイルと、衝突中で決まった版の無いファイルは入れない。staged で読むのは rev の版（"" は index）。"""
     raw = {}
     if not staged:
         for rel in rels:
@@ -493,7 +501,7 @@ def read_tree(root, staged, rels):
             except (FileNotFoundError, NotADirectoryError):
                 pass
         return raw
-    out = run_git(root, "cat-file", "cat-file", "--batch", input="".join(f":{r}\n" for r in rels).encode("utf-8"))
+    out = run_git(root, "cat-file", "cat-file", "--batch", input="".join(f"{rev}:{r}\n" for r in rels).encode("utf-8"))
     at = 0
     for rel in rels:
         end = out.index(b"\n", at)
@@ -728,8 +736,60 @@ def unreadable(x, rel):
     return "P1", rel, why if isinstance(x, Refuse) else f"読めない（{type(x).__name__}: {why}）"
 
 
-def check_tree(raw):
-    """読んだ物から、誤りと知らせの一覧 (規則, 課題, 説明) を作る。読めない・形が違う時は P1 だけを返す。"""
+def head_ids(body):
+    """HEAD の台帳にある課題の番号。読めない時は空。書き方の違いは問わない（check-new と同じ読み方）。"""
+    try:
+        return {f["id"] for f in json.loads(body.decode("utf-8-sig"))["findings"]
+                if isinstance(f, dict) and isinstance(f.get("id"), str)}
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return set()
+
+
+def plain_path(path):
+    """このリポジトリからの相対パスを / 区切りで書き、余分な . と .. と // が無い物だけ真。
+
+    拒む書き方は issue_tracker.py の _ref_problem に合わせてある。どちらかを変える時は、もう片方も見る。
+    """
+    return bool(path) and posixpath.normpath(path) == path and not re.match(r"[/~]|\.\.(/|$)|[A-Za-z]:", path) and "\\" not in path
+
+
+def related_error(items, ids):
+    """related の値の誤りの文。無ければ None。issue_tracker.py check-new が通す値は、ここでも通す。"""
+    if not isinstance(items, list):
+        return f"related が無いか、配列でない（関連する課題の「{LEDGER}#CR-<番号>」の配列にする。無ければ []）"
+    for v in items:
+        path, sep, name = v.partition("#") if isinstance(v, str) else ("", "", "")
+        if path == LEDGER:
+            ok = name in ids
+        elif path.strip().casefold() == LEDGER.casefold() or not plain_path(path):  # 台帳の別の書き方か、check-new が拒む書き方
+            ok = False
+        else:
+            ok = name if sep else path.endswith(".md")
+        if not ok:
+            return f"related の値が、台帳にある課題の「{LEDGER}#CR-<番号>」でない: {clip(str(v))}"
+    return None
+
+
+def ledger_errors(ledger, rows, old):
+    """P11。old は HEAD の台帳の番号で、None なら全部の課題の related を見る。"""
+    bad, ids = [], {f["id"] for f in ledger["findings"]}
+    listed = {row_name(r) for r in rows if isinstance(r, list) and len(r) > 1 and isinstance(r[1], str)}
+    for f in ledger["findings"]:
+        name = f["id"]
+        if f.get("status") in CLOSED:
+            if name in listed:
+                bad.append((name, "台帳で終えた課題の行が残っている（行を消して順位を詰め、台帳の plan_rank を null にする）"))
+            continue
+        if f.get("plan") != ROADMAP:
+            bad.append((name, f"plan が {ROADMAP} でない: {clip(str(f.get('plan')))}"))
+        why = related_error(f.get("related"), ids) if old is None or name in old else None
+        if why:
+            bad.append((name, why))
+    return [("P11", name, why) for name, why in bad]
+
+
+def check_tree(raw, old=None):
+    """読んだ物から、誤りと知らせの一覧 (規則, 課題, 説明) を作る。読めない・形が違う時は P1 だけを返す。old は ledger_errors に渡す。"""
     missing = [("P1", rel, "無いか、衝突中で決まった版が無い") for rel in (LEDGER, ROADMAP) if rel not in raw]
     if missing:
         return missing, []
@@ -760,13 +820,14 @@ def check_tree(raw):
     notes = [("P7", DOCS_TODO, f"{len(todo)} 件: {'・'.join(todo)}")] if todo else []
     blocks = [b for page, rel in PAGE_FILES.items() if rel in raw for b in progress_blocks(page, raw[rel])]
     notes += progress_notes(rows, plan["extra_tabs"], blocks, {name for rule, name, _ in bad if rule == "P6"})
-    return [("P2", "順位", why) for why in copy_errors(rows, ranks)] + bad, notes
+    return [("P2", "順位", why) for why in copy_errors(rows, ranks)] + bad + ledger_errors(ledger, rows, old), notes
 
 
 def cmd_check(a):
     root = Path(a.root or DEFAULT_ROOT).resolve()
     tickets = list_tickets(root, a.staged)
-    bad, notes = check_tree(read_tree(root, a.staged, [LEDGER, ROADMAP, *PAGE_FILES.values()]))
+    old = head_ids(read_tree(root, True, [LEDGER], "HEAD").get(LEDGER, b"")) if a.staged else None
+    bad, notes = check_tree(read_tree(root, a.staged, [LEDGER, ROADMAP, *PAGE_FILES.values()]), old)
     if not any(rule == "P1" for rule, _, _ in bad):  # 読めない時は P1 だけを出す
         bad = [("P2", rel, NO_TICKETS) for rel in tickets] + bad
     for rule, place, why in bad:
@@ -844,7 +905,7 @@ def main(argv=None):
         p.add_argument("--rank", type=int)
         p.add_argument("--dry-run", action="store_true")
         p.add_argument("--root")
-    p = sub.add_parser("check", help="順位表・タブ・順位の写しの形と一致を確かめる（書かない）")
+    p = sub.add_parser("check", help="順位表・タブ・順位の写しの形と一致、課題の関連と計画のパスを確かめる（書かない）")
     p.add_argument("--staged", action="store_true", help="作業ツリーでなく index を読む")
     p.add_argument("--strict", action="store_true", help="REPORT も終了コードに数える")
     p.add_argument("--root")
