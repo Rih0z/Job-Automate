@@ -1,0 +1,9 @@
+2026-01-02 03:04:05.123 INFO app: started on host-a
+2026-01-02 03:04:06 WARN disk: usage 91% on host-a
+2026-01-02 03:04:07.5 ERROR app: request failed
+Traceback (most recent call last):
+  File "app.py", line 10, in handle
+TimeoutError: no answer from db.example.com
+2026-01-02 03:04:08 DEBUG Authorization: Basic EXAMPLE-NOT-REAL
+2026-01-02 03:04:09 NOTICE app: reloaded
+2026-01-02 03:04:10 connection closed

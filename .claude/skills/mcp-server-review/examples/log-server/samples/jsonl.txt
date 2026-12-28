@@ -1,0 +1,4 @@
+{"ts": "2026-01-02T03:04:05+09:00", "level": "info", "logger": "api", "msg": "started", "port": 8080}
+{"ts": "2026-01-01T18:04:06.250Z", "level": "error", "logger": "api", "msg": "日本語の本文", "request": {"path": "/items", "api_key": "EXAMPLE-NOT-REAL"}}
+{"ts": "2026-01-01T18:04:07Z", "level": "notice", "msg": "no logger here"}
+{"msg": "no time here", "args": ["tool", "--password", "EXAMPLE-NOT-REAL"]}

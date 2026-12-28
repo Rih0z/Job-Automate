@@ -1,12 +1,12 @@
 ---
 name: mcp-server-review
 description: "MCP サーバー（ソース・README・ツールの定義）が、Claude（Anthropic）の公式資料から集めたベストプラクティスのカタログ（mcp-server-authoring.json）に沿っているかを、別エージェントに項目ごとの PASS・FAIL・N/A で判定させ、記録を JSON で残す。ログを DB に入れて問い合わせる MCP には、ログ解析のカタログの義務を足した観点の組を当てる。Use when the user asks 'MCP サーバーをレビューして', 'この MCP がベストプラクティスに沿っているか確かめて', 'MCP のツールの設計を点検して', 'ログ解析の MCP をレビューして'. 使わない場面: MCP サーバーを .mcp.json に登録するだけ（mcp-server-setup）、MCP を使う E2E 試験（playwright-mcp-e2e-testing）、変更差分の一般のレビュー（review-changes）、skill の採点（review-skill）。"
-when_to_use: "MCP サーバーを作った・直した後、登録や公開の前。ほかの repo の MCP を、決まった観点で見たい時"
+when_to_use: "MCP サーバーを作った・直した後、登録や公開の前。ほかの repo の MCP を、決まった観点で見たい時。ログを DB に入れて問い合わせる MCP を、見本から作り始める時"
 argument-hint: "[MCP サーバーのディレクトリのパス] [general|log-analysis]"
 metadata:
   provenance: official-derived
-  version: "1.1.0"
-  updated: "2026-12-25"
+  version: "1.2.0"
+  updated: "2026-12-28"
 ---
 
 # MCP サーバーのレビュー（別エージェントで判定する）
@@ -66,9 +66,16 @@ Agent ツールで `readonly-reviewer` を起動し、次だけを渡す:
 
 同じ対象に 2 人のレビュアーの判定が食い違ったら、読み方の補足を profiles.json の `reading_notes` に足す。カタログの check の文そのものが誤っている時だけカタログを直し、`best_practices_catalog.py check` と別エージェントの審査を回し直す。
 
+## ログを DB に入れる MCP の見本
+
+ログを DB に入れて問い合わせる MCP を新しく作りたいと頼まれた時は、[examples/log-server](examples/log-server/README.md) をディレクトリごと写して始める。1 件が表の 1 行に入る形のログなら、`log_types.py` に読み取り関数を 1 つ書き、`LOG_TYPES` に 1 行足して種類を増やせる。伏せられない秘密・上限・合わないログの形は、その README を先に読む。
+
+- レビューの時は、見本をレビュアーに渡さない（合否はカタログだけで決め、見本と違う事を不合格の理由にしない）
+- 写した物も、この skill の `log-analysis` の組でレビューする
+
 ## 限界
 
 - この記録は一般のベストプラクティスのレビューで、AGENTS.md の公式準拠の採点（principles[]）ではない。`log-analysis` の profile には、MCP 仕様・OWASP など Anthropic の外の出典が入る
 - カタログの数値（説明の長さ・応答の大きさの上限など）は取得時点の Claude Code の値で、版で変わる。数値で FAIL にする前に、カタログの出典の取得日を見る
-- この skill は同じ repo の `.claude/skills/_shared/`（2 つのカタログ・review-record.schema.json・review-conflict-policy.json と、記録を確かめる `scripts/append_review_record.py`。実行に Python 3 が要る）と、レビュアーの定義 `.claude/agents/readonly-reviewer.md` を参照する。他のプロジェクトへ移す時は、それらも一緒に要る
+- この skill は同じ repo の `.claude/skills/_shared/`（2 つのカタログ・review-record.schema.json・review-conflict-policy.json と、記録を確かめる `scripts/append_review_record.py`。実行に Python 3 が要る）と、レビュアーの定義 `.claude/agents/readonly-reviewer.md` を参照する。他のプロジェクトへ移す時は、それらも一緒に要る。見本 `examples/log-server/` は、この skill のディレクトリごと写せば付いていく
 - `_shared/tool-and-description-rules.json` は参考資料で、採点の観点には入れない。カタログと食い違う所（文の数・ツールをまとめる向き）はカタログを採る

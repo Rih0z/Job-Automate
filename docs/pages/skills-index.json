@@ -435,7 +435,7 @@
           "rows": [
             [
               "<a href=\"../.claude/skills/mcp-server-review/SKILL.md\"><code>mcp-server-review</code></a>",
-              "Claude にツールを出すサーバーの作りが、Claude の公式資料から集めたベストプラクティスのカタログに沿っているかを、別エージェントが項目ごとに判定する。観点の組は <code>criteria/profiles.json</code>。"
+              "Claude にツールを出すサーバーの作りが、Claude の公式資料から集めたベストプラクティスのカタログに沿っているかを、別エージェントが項目ごとに判定する。観点の組は <code>criteria/profiles.json</code>。ログを <code>DB</code> に入れて問い合わせるサーバーを作る時に写して使う見本が、<code>examples/log-server/</code> にある。"
             ],
             [
               "<a href=\"../.claude/skills/architecture-diagram-docs/SKILL.md\"><code>architecture-diagram-docs</code></a>",
