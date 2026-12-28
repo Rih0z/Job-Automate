@@ -625,18 +625,6 @@
             ],
             [
               "38",
-              "<code>CR-244</code>",
-              "文書のページのタブで、ブラウザーの「戻る」「進む」のキー操作を奪わないようにする",
-              "<code>P3</code>",
-              "3",
-              "<code>skill:docs-portal-html</code>",
-              "進行中",
-              "<a href=\"docs-portal-kit.html#sec-s1\">1. 目的</a>",
-              "",
-              "<code>CR-240</code>（修飾キーを押したクリックを直した課題）"
-            ],
-            [
-              "39",
               "<code>CR-68</code>",
               "tool・skill の数と description の基準の統一を、各 skill に反映する",
               "<code>P2</code>",
@@ -648,7 +636,7 @@
               "<code>CR-225</code>・<code>CR-02</code>"
             ],
             [
-              "40",
+              "39",
               "<code>CR-123</code>",
               "手順 B の候補: review-skill/scripts/skill_review_githook.py・.claude/hooks/test_skill_review_githook.py・.githooks/ を外すか残すかを決める",
               "<code>P3</code>",
@@ -660,7 +648,7 @@
               "<code>CR-107</code>"
             ],
             [
-              "41",
+              "40",
               "<code>CR-124</code>",
               "手順 B の候補: skill multi-tenant-template-injector を外すか残すかを決める",
               "<code>P3</code>",
@@ -672,7 +660,7 @@
               "<code>CR-107</code>"
             ],
             [
-              "42",
+              "41",
               "<code>CR-125</code>",
               "手順 B の候補: skill blind-eval-harness を外すか残すかを決める",
               "<code>P3</code>",
@@ -684,7 +672,7 @@
               "<code>CR-107</code>・<code>CR-113</code>"
             ],
             [
-              "43",
+              "42",
               "<code>CR-126</code>",
               "手順 B の候補: skill staged-investigation-workflow を外すか残すかを決める",
               "<code>P3</code>",
@@ -696,7 +684,7 @@
               "<code>CR-107</code>・<code>CR-112</code>"
             ],
             [
-              "44",
+              "43",
               "<code>CR-127</code>",
               "手順 B の候補: skill model-cost-optimization-routing を外すか残すかを決める",
               "<code>P3</code>",
@@ -708,7 +696,7 @@
               "<code>CR-107</code>・<code>CR-41</code>"
             ],
             [
-              "45",
+              "44",
               "<code>CR-128</code>",
               "手順 B の統合の候補: テストを先に書く開発の 3 本 をどうするかを決める",
               "<code>P3</code>",
@@ -720,7 +708,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "46",
+              "45",
               "<code>CR-129</code>",
               "手順 B の統合の候補: skill の公式準拠の審査の 4 本 をどうするかを決める",
               "<code>P3</code>",
@@ -732,7 +720,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "47",
+              "46",
               "<code>CR-131</code>",
               "手順 B の統合の候補: 日本語の文体の点検の 3 本 をどうするかを決める",
               "<code>P3</code>",
@@ -744,7 +732,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "48",
+              "47",
               "<code>CR-132</code>",
               "手順 B の統合の候補: スライドの作成・採点の 2 系統 をどうするかを決める",
               "<code>P3</code>",
@@ -756,7 +744,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "49",
+              "48",
               "<code>CR-133</code>",
               "手順 B の統合の候補: ニュース調査の 3 本 をどうするかを決める",
               "<code>P3</code>",
@@ -768,7 +756,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "50",
+              "49",
               "<code>CR-134</code>",
               "手順 B の統合の候補: 企画の採点の 4 本 をどうするかを決める",
               "<code>P3</code>",
@@ -780,7 +768,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "51",
+              "50",
               "<code>CR-135</code>",
               "手順 B の統合の候補: 画面のデザインの 2 本 をどうするかを決める",
               "<code>P3</code>",
@@ -792,7 +780,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "52",
+              "51",
               "<code>CR-136</code>",
               "手順 B の統合の候補: 調査の確定前検査の 2 本 をどうするかを決める",
               "<code>P3</code>",
@@ -804,7 +792,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "53",
+              "52",
               "<code>CR-137</code>",
               "手順 B の統合の候補: サーバーの 2 本 をどうするかを決める",
               "<code>P3</code>",
@@ -816,7 +804,7 @@
               "<code>CR-107</code>・<code>CR-68</code>"
             ],
             [
-              "54",
+              "53",
               "<code>CR-178</code>",
               "skill の試験を端末ローカルの対象へ写す時の可搬性（対象の試験の置き場の決まりを確かめる段が移植の手順に無い、別 process の試験が skill フォルダの実物の設定を読む）",
               "<code>P3</code>",
@@ -828,7 +816,7 @@
               "<code>CR-172</code>・<code>CR-176</code>"
             ],
             [
-              "55",
+              "54",
               "<code>CR-181</code>",
               "<code>CR-179</code> の review-skill で残った中・軽の指摘（依頼文に指摘を絞る文が無い・移植の注記の依存の欠け・表記のゆれ・評価のシナリオの欠け）を直す",
               "<code>P3</code>",
@@ -840,7 +828,7 @@
               "<code>CR-179</code>"
             ],
             [
-              "56",
+              "55",
               "<code>CR-184</code>",
               "<code>review-gate</code> の観点と依頼文の改善（計画の膨らみ・解く表記の実データの記録・重大な観点の漏れの保留・形式の書き方の境界）",
               "<code>P3</code>",
@@ -852,7 +840,7 @@
               "<code>CR-180</code>・<code>CR-181</code>"
             ],
             [
-              "57",
+              "56",
               "<code>CR-82</code>",
               "既存カタログを共通の形に移す。順番は tdd-practices → chatbot-operation → slide → doc-practices（<code>CR-78</code> の後）→ anthropic-principles（<code>CR-34</code> の後に 1 回だけ）",
               "<code>P2</code>",
@@ -864,7 +852,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "58",
+              "57",
               "<code>CR-79</code>",
               "文書の見せ方の型（入口の index とタブ）",
               "<code>P2</code>",
@@ -876,7 +864,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "59",
+              "58",
               "<code>CR-155</code>",
               "日本語の基準 71 項目の中身の重なりを点検し、重なる項目をまとめるか書き分ける（採点の対応表に割り振る前に）",
               "<code>P2</code>",
@@ -886,6 +874,18 @@
               "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "判断のページの 23 の返事",
               "<code>CR-147</code>・<code>CR-156</code>・<code>CR-82</code>"
+            ],
+            [
+              "59",
+              "<code>CR-249</code>",
+              "図の雛形のタブが、ブラウザーの戻る・進むのキー操作を奪わないようにする",
+              "<code>P1</code>",
+              "4",
+              "<code>architecture-diagram-docs</code>",
+              "進行中",
+              "<a href=\"architecture-doc-kit.html#sec-s1\">1. 目的</a>",
+              "",
+              ""
             ],
             [
               "60",
@@ -2640,16 +2640,16 @@
       ]
     },
     {
-      "id": "issue-cr-244",
-      "label": "CR-244",
+      "id": "issue-cr-249",
+      "label": "CR-249",
       "sections": [
         {
-          "id": "issue-cr-244-s",
+          "id": "issue-cr-249-s",
           "heading": "この課題の要約",
           "blocks": [
             {
               "type": "p",
-              "html": "正本の docs: <a href=\"docs-portal-kit.html#sec-s1\">1. 目的</a>"
+              "html": "正本の docs: <a href=\"architecture-doc-kit.html#sec-s1\">1. 目的</a>"
             },
             {
               "type": "p",
@@ -2657,7 +2657,7 @@
             },
             {
               "type": "p",
-              "html": "文書のページのタブで、ブラウザーの「戻る」「進む」のキー操作を奪わないようにする"
+              "html": "図の雛形のタブが、ブラウザーの戻る・進むのキー操作を奪わないようにする"
             }
           ]
         }

@@ -1908,7 +1908,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-29"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 39,
+      "plan_rank": 38,
       "acceptance": [
         "tool-and-description-rules.json の数値と出典が、公式の原則のカタログの今の版と一致する（.claude/review-history/compliance/ の監査の記録で確かめる）",
         "一覧全体の検査の 2 段目が、親ディレクトリの .claude/skills を R03 の範囲に含め、R04 の拾い漏れの例を試験で持つ。しないと決めた物は、理由が note にある。1 段目の low 8 件も、直すか理由を書く",
@@ -2298,7 +2298,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 58
+      "plan_rank": 57
     },
     {
       "id": "CR-80",
@@ -2394,7 +2394,7 @@
         }
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 57
+      "plan_rank": 56
     },
     {
       "id": "CR-83",
@@ -3485,7 +3485,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-91"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 40,
+      "plan_rank": 39,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
       "requests": [
         {
@@ -3512,7 +3512,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-69"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 41,
+      "plan_rank": 40,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
       "requests": [
         {
@@ -3539,7 +3539,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-113"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 42,
+      "plan_rank": 41,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
       "requests": [
         {
@@ -3566,7 +3566,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-112"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 43,
+      "plan_rank": 42,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
       "requests": [
         {
@@ -3593,7 +3593,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-41"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 44,
+      "plan_rank": 43,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（削除はまだしない）。",
       "requests": [
         {
@@ -3620,7 +3620,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 45,
+      "plan_rank": 44,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: test-first-development・single-session-tdd・three-agent-tdd-workflow。推奨: three-agent-tdd-workflow だけ外す。別エージェントの審査で採点の客観性は single-session-tdd が 1 画面で果たす。結論は利用者の返事待ち（判断のページの 22）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3647,7 +3647,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 46,
+      "plan_rank": 45,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: review-skill・skills-audit・harness-compliance-audit・harness-setup-review。推奨: 残す。見る対象と使う時が違う。結論は利用者の返事待ち（判断のページの 21）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3707,7 +3707,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 47,
+      "plan_rank": 46,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: stop-ai-slop-jp・select-slop-viewpoints・slide-japanese-review。推奨: select-slop-viewpoints を stop-ai-slop-jp に入れ、slide-japanese-review は残す。結論は利用者の返事待ち（判断のページの 23）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。 2026-12-25 select-slop-viewpoints は範囲の無い Bash を事前に許可している（CR-113 の条件 2-a で未達）。残す時に絞る。 2026-12-27 CR-223 が終わり、この課題の返事（判断のページの 23）を待つ物が 2 つ残っている: stop-ai-slop-jp のリズムの軸と技術文書の段落の数え方の食い違い、select-slop-viewpoints の axes.json の 4 行の文。",
       "requests": [
         {
@@ -3734,7 +3734,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 48,
+      "plan_rank": 47,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: slides-pro・review-slides と、slide-composition-planner・slide-clarity-review・slide-japanese-review。推奨: 残す。できる物が違う。結論は利用者の返事待ち（判断のページの 21）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3761,7 +3761,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 49,
+      "plan_rank": 48,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: it-tech-news-research・general-news-research・craft-beer-news-research。推奨: 1 本にまとめて分野を選ぶ。違うのは分野だけ。結論は利用者の返事待ち（判断のページの 24）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3788,7 +3788,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 50,
+      "plan_rank": 49,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: review-business-idea・review-proposal・review-specification・review-ai-automation。推奨: 残す。採点する書類と基準が違う。結論は利用者の返事待ち（判断のページの 21）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3816,7 +3816,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 51,
+      "plan_rank": 50,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: avoid-ai-generated-design-look・ui-design-guidelines。推奨: 残す。頼む時と返る物が違う。ibm-carbon-design-system とも一部重なる。結論は利用者の返事待ち（判断のページの 21）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3843,7 +3843,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 52,
+      "plan_rank": 51,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: research-deliverable-review・source-verification-scan。推奨: 残す。出来の採点と漏れの検査は別の問い。結論は利用者の返事待ち（判断のページの 21）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -3870,7 +3870,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-68"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 53,
+      "plan_rank": 52,
       "note": "2026-12-07 起票。利用者は候補ごとに慎重に考えたい（統合はまだしない）。 2026-12-24 比べた（読むだけ。どの skill が組に入るかは中身から決めた推定）。組: server-init・server-automation。推奨: 残す。最初の 1 回と毎回の作業で場面が違う。結論は利用者の返事待ち（判断のページの 21）。重なる所・違う所・参照の数の表は端末の .tmp/work/CR-128/compare.md。",
       "requests": [
         {
@@ -4316,7 +4316,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-82"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 59,
+      "plan_rank": 58,
       "note": "2026-12-08 起票（session 199520bf）。利用者の問い『正本は Job-Automate の stop-ai-slop-jp/criteria/japanese-writing.json です。71 kono nihongo mo onazi youni kannsa site tyoukitekini saitekininattairu?』に答えるために確かめた時に見つけ、依頼『tyoukiteki keikakuwo irete hikitugi siryou wo tukutte』で長期計画に入れた。前回の監査（CR-143〜CR-152）は項目 ID の文字列だけを数えたため、項目の中身の重なりと、ほかの skill が ID を引いていない点は見ていなかった。長期計画は docs/pages/roadmap.json の節『ベストプラクティスの参照と運用の改善』。 CR-147 の合格の条件の 4 番目（71 項目を対応表か not_covered に置く）は、本件で重なりを整理した後の項目に当てる。 2026-12-25 着手した（利用者の「可能な限り並列でできる作業を進めて。古いissueも棚卸しして実行して。」による振り分け）。続きの状態は端末の .tmp/work/CR-155/progress.md。 2026-12-25（89097c1、CI 成功）: 扱いは (a)。やさしい日本語の 12 項目は、scoring.json の evidence_catalog.plain_profile の条件に当たる文書だけに当て、対の一般の項目と二重に指摘しない。どの文書にも使う対応表に入っていた 2 項目（plain-limit-passive-causative・no-vague-expressions）を外した。(b) まとめる案を採らない理由は、略語と外来語で強さが違い両立しないため。(c) 書き分ける案を採らない理由は、違いが適用先にあり adaptation に書いてあるため。ID は消していない。採点は 92 点（記録 20261224T183608Z-ca880eb9）。条件の 1〜3・5・6 は満たした。残りは 4 つ目だけ: select-slop-viewpoints の criteria/axes.json:4 の「第三者 OSS の vendoring で編集しない」を、「scoring.json に無い軸の定義。この skill だけが使う軸なので、ここに持つ。」に直す。この skill をまとめるかは利用者の返事待ち（判断のページの 23）なので、返事の後に直して閉じる。項目は今 73 件。重なりの表（項目＝重なる項目〈関係〉）: one-message-per-sentence＝one-point-per-sentence（同じ規範）、one-message-per-sentence＝sentence-length（一部が同じ）、bullets-for-three-or-more＝list-three-or-more-as-bullets（同じ規範）、plain-no-double-negative＝avoid-double-negative（同じ向きで plain が強い）、plain-limit-passive-causative＝limit-passive（plain が含む）、no-vague-expressions＝vague-degree-and-time（plain が含む）、simple-words＝plain-words（同じ向きで plain が強い）、simple-words＝jargon-by-nature（同じ向きで plain が強い）、simple-words＝choose-words-for-reader（一部が同じ）、no-abbreviations＝abbreviations-define-first（強さが違い、両立しない）、loanword-only-if-no-alternative＝loanword-handling（強さが違い、両立しない）、information-triage＝narrow-the-message（同じ規範）、prefer-native-words＝replace-hard-kango（同じ向きで plain が強い）、prefer-native-words＝verb-choice-kango-or-kun（一部が同じ）、furigana-and-kanji-amount＝script-mixed-kanji-kana（同じ向きで plain が強い）、do-not-chain-sentences＝avoid-chained-clauses（一方が他方を含む）、do-not-chain-sentences＝sentence-length（一部が同じ）、information-triage＝reader-viewpoint-structure（一部が同じ）、one-point-per-sentence＝avoid-chained-clauses（同じ向き）、sentence-length＝avoid-chained-clauses（同じ向き）、jargon-by-nature＝explain-step-by-step（一部が同じ）、plain-words＝jargon-by-nature（一方が他方を含む）、plain-words＝loanword-handling（一方が他方を含む）、plain-words＝choose-words-for-reader（一部が同じ）、narrow-the-message＝set-length-limit（一部が同じ）、choose-style-by-purpose＝keigo-register-for-explanations（一部が同じ）。ほかと重ならない 40 項目: subject-predicate、keep-related-words-close、no-ambiguous-attachment、comma-purpose、long-modifier-first、no-repeated-particle、basic-word-order、conclusion-first、avoid-homophone-confusion、careful-with-nado、kara-yori、avoid-redundancy、no-discriminatory-expression、avoid-stock-phrases、one-style-per-document、replace-classical-forms、beki-usage、keigo-moderate、keigo-no-double、keigo-mutual-respect、title-states-subject-and-nature、headings-carry-the-argument、structure-by-document-nature、jouyou-kanji、okurigana-honsoku、katakana-long-vowel、katakana-compound、fullwidth-japanese-halfwidth-alnum、fullwidth-symbols、no-space-between-width、unit-notation-consistent、arabic-numerals-horizontal、ka-sho-ka-getsu、punctuation-unify、nakaguro-usage、brackets-usage、indent-and-repeat-mark、figures-need-titles、no-romaji、vary-repeated-endings"
     },
     {
@@ -4906,7 +4906,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-102"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 54,
+      "plan_rank": 53,
       "note": "2026-12-14 起票（session 60909fb4、CR-176 の作業の中で見つけた。discovery-log の 2026-12-14T21:40 の行と、T2 の第17条のレビューの軽の指摘をまとめた）。工程は CR-172（写しの正しさの課題）と同じ工程 3 の、その直後に置いた（決め方 3 の関係・決め方 5 の同じ種類の作業を続ける）。P3 にしたのは、どちらも今の対象で試験が落ちる・検査が抜けるわけではなく、写す先が変わった時の備えであるため。 2026-12-19 この課題の正本の docs は docs/pages/guide.json の節 other-repos に置く。 2026-12-26 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-178/progress.md。 2026-12-26 architecture-diagram-docs の分（合格の条件の 2 つ目）を先に進める。CR-106 の note の図の手順書の軽い直しも一緒に行う。1 つ目の条件（agent-harness-bootstrap の手順）は CR-216 の後、3 つ目（T1 の古い試験の扱い）は CR-203 の担当が仕分ける。 2026-12-26 2 つ目の条件（architecture-diagram-docs の試験）を 5e71de1 で入れた（2.14.6、採点 92 点 PASS、CI 成功）。直す前に落ちるのは、設定の形が外れている時の 1 件だけ。厳しくて正しい形の設定の写しでは全 159 件が合格（条件の文の「155 件」は起票の時の数）。形の外れた設定の写しでの全件は負荷のため途中で止め（97 件まで失敗なし）、落ちていた 1 件だけを単独で確かめた。残りは 1 つ目（CR-216 の公開の後）と 3 つ目（CR-203 の担当）。"
     },
     {
@@ -5002,7 +5002,7 @@
         ".claude/skills/_shared/compliance-status.json#CR-172"
       ],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 55,
+      "plan_rank": 54,
       "note": "2026-12-17 起票（session 1531d6de、CR-179 の review-skill の記録 3 件から）。工程は残った指摘の課題 CR-171・CR-172・CR-178 と同じ工程 3 の、CR-178 の直後に置いた。P3 にしたのは、どの指摘も手順が動かない・誤る物ではないため（high・medium の誤りは CR-179 の中で直した。review-gate の medium は前からある物）。 2026-12-26 着手した（利用者の 2026-12-26 の依頼による振り分け）。続きの状態は端末の .tmp/work/CR-181/progress.md。 2026-12-26 review-gate の分は caaef4a で済んだ（好みの指摘は任意とし点を引かない、移植の注記、比べる評価を作らない理由）。残りは harness-placement-review と agent-harness-bootstrap。後者は CR-216 の後。 2026-12-26 harness-placement-review の分を a12f146 で入れた（1.3.1、review-skill 92 点 PASS、差分の審査 PASS、CI 成功）。review-gate の分は caaef4a で済み。残りは agent-harness-bootstrap の分（CR-216 の公開の後）と、対象への反映。直さず残した medium: ファイル全体や全 skill の合計を見る観点（P01・P08）の指摘を付ける項目と、hook と permissions の登録の名前の書式が決まっていない。手順 B を新しい保存の形で動かす試しはしていない。"
     },
     {
@@ -5081,7 +5081,7 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 56,
+      "plan_rank": 55,
       "note": "2026-12-17 起票（session 08103c81）。.tmp/discovery-log.md の queued 4 件を drain した。CR-181（CR-179 の残りの指摘）と同じ skill なので、まとめて行ってよい。 2026-12-19 CR-187 の段 B から、観点の抜けの案 2 件: (5) design に、今ある検査の判定を変える設計では、直す今ある試験を先に列挙しているかを問う（B5a の設計の 1 回目で、影響する試験 12 件の漏れを見落としかけた）。(6) test に、変異の表の 1 行ずつが、別の検査・予備の規則・読み飛ばしに隠れず、指した試験で落ちる入力になっているかを問う（同じ処理が複数の所にある時は所ごとに数える。B3 で 4 つ、B5a で 1 つ見つかった）。 2026-12-19 この課題の正本の docs は docs/pages/design-philosophy.json の節 review-loop に置く。 2026-12-24 CR-208 から: harness-plan.json に足す観点の案 3 つ（証拠のコマンドが不十分な状態を見分けられるか、正しいふつうの作業を変えた後の全部の check に通した結果があるか、「満たしたものとする」免除の及ぶ単位が決まっているか）。review-gate の採点（93 点。記録 20261224T125320Z-7bc29f52）に残った軽い指摘 8 件の主な物: check の文が長い、「テストだけの差分」の記録をどの工程で見るかが test.json に無い、取り直しの時のゲートの順が無い、2 か所の写しを照らす機械の検査が無い。手順 4 が commit まで進みうる点は前からある。 2026-12-25 issue/anthropic-05（公式ソースの更新を、どのレビュー経路でも同じに扱う）を終えた時に移した、前からある指摘: review-gate の観点の候補: 守りの試験が、守りを外すと落ちることを確かめてあるか。信頼しない入力が行・列の出力の形を崩さないか。 2026-12-25 着手した（利用者の「可能な限り並列でできる作業を進めて。古いissueも棚卸しして実行して。」による振り分け）。続きの状態は端末の .tmp/work/CR-184/progress.md。 2026-12-25 CR-144（審査に渡らない公式の原則を無くす。14a44f0）から: 観点の候補 3 つ: 絞り込みは「入る物」と「入らない物」の両側を照らす、環境によって飛ばす試験を見る、続けて使う道具どうしで引数の解釈が一致するかを見る。 2026-12-25 1.15.0（99bf4fe）で (1)(3)(4) と、note の守りの試験・計画の案を直した。12-24 の計画の観点 3 案は今の観点で見つかっているので足さない。CR-208 の軽い指摘 8 件は、手順を誤らせた記録が無いので直さない。残り: (2) は判断のページの 25 の答え。12-25 に CR-144 から届いた候補 3 つはまだ見ていない。"
     },
     {
@@ -7111,7 +7111,7 @@
       "finding": "docs-portal-html 1.8.3 の build_portal.py が作るページで、タブにフォーカスがある時の矢印キーの処理が修飾キーを見ない。Alt と右の矢印（ブラウザーの「進む」）を押すと、進まずにタブが替わる（CR-240 の担当が chromium で確かめた）。Alt と左の矢印（戻る）も同じコード。",
       "principles": [],
       "severity": "Low",
-      "status": "open",
+      "status": "done",
       "priority": "P3",
       "acceptance": [
         "修飾キーを押した矢印キー・Home・End では、タブを替えず、既定の動きも止めない（直す前に落ちる試験がある）",
@@ -7128,8 +7128,8 @@
       ],
       "requests": [],
       "plan": "docs/pages/roadmap.json",
-      "plan_rank": 38,
-      "note": "2026-12-27 起票。docs の全ページの作り直しがまた要るので、次に生成器を変える課題と一緒に 1 回で行う。 2026-12-28 CR-106 から 3 件を引き受けた。(1) # だけのリンクが、文書の候補の一覧に path が空のまま出る（今の docs には無い）。空の時は元の href を出す。(2) Windows で置き場と除外の綴りの大文字と小文字が違うと、除外した file が候補に出る。除外が大文字と小文字を分けるのは試験 T142 が決めた動きなので変えず、置き場の側を実物の綴りに合わせる。(3) 長い code が幅 390px ではみ出す。実際の code 60 個で測ると 6 個、最大 73px。code{overflow-wrap:break-word} を足すと 0 になった（試料のページでの測定）。全ページの作り直しは、タブのキーの直しと一緒に 1 回で行う。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-244/progress.md。 2026-12-28 2026-12-28 着手した（起点の振り分け）。先にやる CR-79 の持ち越しが済んだので始める。"
+      "plan_rank": null,
+      "note": "2026-12-27 起票。docs の全ページの作り直しがまた要るので、次に生成器を変える課題と一緒に 1 回で行う。 2026-12-28 CR-106 から 3 件を引き受けた。(1) # だけのリンクが、文書の候補の一覧に path が空のまま出る（今の docs には無い）。空の時は元の href を出す。(2) Windows で置き場と除外の綴りの大文字と小文字が違うと、除外した file が候補に出る。除外が大文字と小文字を分けるのは試験 T142 が決めた動きなので変えず、置き場の側を実物の綴りに合わせる。(3) 長い code が幅 390px ではみ出す。実際の code 60 個で測ると 6 個、最大 73px。code{overflow-wrap:break-word} を足すと 0 になった（試料のページでの測定）。全ページの作り直しは、タブのキーの直しと一緒に 1 回で行う。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-244/progress.md。 2026-12-28 2026-12-28 着手した（起点の振り分け）。先にやる CR-79 の持ち越しが済んだので始める。 2026-12-28 docs-portal-html 1.8.5 で終えた（f93e7af、CI 52245580483 成功）。合格の条件 6 つとも満たした。修飾キーつきの矢印・Home・End を script が奪わない（直す前に落ちる試験 A12・A13）。長い code の折り返しで、幅 390px のはみ出しは 14 ページとも 0。# だけの href は元の値で候補に出す。綴りの違う除外は、置き場の path を書き換えず、残った候補を実物の綴りどうしで照らし直す形にした（置き場を書き換えると、大文字と小文字を区別する設定で登録済みの文書が候補に出るため）。審査は /code-review（指摘 4 件を直した。直した後は掛け直さず採点に渡した）、review-skill 92 点 PASS（20261228T065907Z-dadc5600.json）、文書の確かめ PASS。確かめていない事: Alt と左の矢印で実際に前のページへ戻る所（script が止めない事だけを確かめた）、Mac での動き。残した物: 棚卸しの ignore を ./ や \\ で書くと当たらない（前からの動き）。図の雛形 2 つに残る同じ型の不備は CR-249 で直す。対象への反映は CR-203・CR-210 で扱う（全ページの render が要る）。"
     },
     {
       "id": "CR-245",
@@ -7231,6 +7231,30 @@
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 34,
       "note": "2026-12-28 起票（CR-72 の最後の報告から）。CR-239 も同じ skill を変えるので、一緒に進めて採点を 1 回にする。写しを作る処理と制限付きの起動は CR-239 で使い回せる。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-248/progress.md。 2026-12-28 2026-12-28 着手した（起点の振り分け）。CR-239 と一緒に、設計・公開・採点を 1 回で行う。 2026-12-28 設計の審査は 2 回とも不合格（計画 51→69、設計 56→74）。重い指摘は、1 件ずつの監査の審査役が Bash と Web の道具を持つので、信頼できない対象の文にだまされうる件（前からの弱点）。別の見直し役は、審査の例外にせず直すべき本物の欠陥と答えた。起点の判断: target を付けた監査では、始める前に『この対象の中身を信頼できるか』を 1 問聞き、『はい』の時だけ全部を監査する。『いいえ』・『分からない』・聞けない時は、読む道具だけの審査役が写しを読む全体の監査だけを行い、行わなかった物を『見ていない』と出す。3 つ目の合格の条件は、1 つ目と両立しない試験の 2 行だけを直してよい形に改めた。 2026-12-28 2026-12-28 設計とテスト設計が 5 回目の審査で PASS した（計画 89・設計 94。CR-239 と一緒）。信頼の答えはその 1 回の依頼だけに効き、次の依頼では聞き直す。信頼しない対象では、記録の script と一覧の検査の script も動かさない。実装中。"
+    },
+    {
+      "id": "CR-249",
+      "date": "2026-12-28",
+      "finding": "CR-244（文書のページのタブがブラウザーのキー操作を奪わないようにする）と同じ型の不備が、architecture-diagram-docs の図の雛形 2 つに残っている。templates/concept_diagram.html の 244 行付近と templates/diagram_types.html の 202 行付近は、Alt・Ctrl・Command・Shift と左右の矢印などを押した時もタブを切り替え、既定の動き（前のページへ戻るなど）を止める。クリックの側は直っている。同じ skill には、CR-82 の審査で残した小さな指摘も 2 件ある: SKILL.md 17 行の disagreements だけ頭の ext. が無い、references/doc-practices-adoption.tsv の 5 行に前の欄の名前が残り、過去の記録だという断りが欄の名前の分だけ無い。",
+      "principles": [],
+      "severity": "Medium",
+      "status": "open",
+      "priority": "P1",
+      "acceptance": [
+        "2 つの雛形で、修飾キー（Alt・Ctrl・Command・Shift）と矢印・Home・End を押してもタブが替わらず、既定の動きも止めない（直す前に落ちる試験がある）",
+        "修飾キーを押さない時の矢印・Home・End の動きは前と同じ",
+        "リポジトリの中で同じ型のキーの処理を持つほかの雛形・生成器を探し、直したか、当たらない理由が note に書かれている",
+        "SKILL.md の disagreements の書き方と、採否の表の欄の名前の断りが直っている",
+        "architecture-diagram-docs の review-skill の PASS の記録があり、CI が成功している"
+      ],
+      "related": [
+        ".claude/skills/_shared/compliance-status.json#CR-244",
+        ".claude/skills/_shared/compliance-status.json#CR-82"
+      ],
+      "requests": [],
+      "plan": "docs/pages/roadmap.json",
+      "plan_rank": 59,
+      "note": "2026-12-28 起票（CR-244 の最後の報告から）。変えるのは 1 つの skill だけで、採点は 1 回にまとめる。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-249/progress.md。"
     }
   ],
   "audit_log": [
