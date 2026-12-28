@@ -34,7 +34,8 @@ source は 2 種類:
 
   triage [--now YYYY-MM-DD] [--stale-days 30] [--dup-threshold 0.5] [--json]
       active な issue の棚卸しの候補を出す（読み取り専用。exit は常に 0、引数・設定の不正だけ 2）。節は
-      優先度順（priority → severity → 起票日 → id の自然順）/ 前提が崩れた候補（premise のファイル・文言が無い、
+      優先度順（priority → severity → 起票日 → id の自然順。棚卸しで見る順で、課題の順番の正本がある repo の着手の順ではない）/
+      前提が崩れた候補（premise のファイル・文言が無い、
       本文の backtick のパスが無い）/ 確認が古い（reviewed、無ければ起票日から stale-days 日を超えた）/
       欄の欠け（priority・関連・合格の条件）/ 重複の候補（題名の token の Jaccard 係数が閾値以上の組）。
       起票日の欄名は source の created（既定 created）。md は frontmatter の行の値（ # 以降と引用符を外す）を読み、

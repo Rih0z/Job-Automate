@@ -1,0 +1,627 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-28",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-186",
+ "purpose": "長期計画を 1 つのファイルにまとめる。段 4: ほかのリポジトリに触れる前の、このリポジトリの自己確認（KH-0023）と、合格の条件 1・2 の確かめ",
+ "form": "reviews と audited は、.claude/agent-separation.md の「監査の記録」の形。ほかの欄は、段 4 の結果",
+ "checked_version": {
+  "base": "3d59dc027a6c93b822d43d9554c44a3440881edd",
+  "plus": "この記録と同じ commit の変更を当てた作業ツリー",
+  "published_on": "16edbb362e9f32a7562d409062a3cb9ba94009df",
+  "rechecked": "公開の直前に、published_on の上で、file_issue.py check・台帳・knowhow・docs の verify・数え上げを流し直して、どれも同じ結果"
+ },
+ "summary": [
+  "(1) CLAUDE.md・AGENTS.md の公式準拠の監査: PASS（CLAUDE.md 91 点・AGENTS.md 97 点。blocker 0・major 0。機械検査は FAIL 0・WARN 0）",
+  "(2) doc_hygiene.py check --all: 違反 0（unregistered 0）",
+  "(3) docs の verify と、knowhow・provenance・台帳の検査: どれも合格（verify は ERROR 0・WARN 0、knowhow は 36 件すべて反映済み、provenance と台帳は違反 0）",
+  "(4) 課題の関連・長期計画・順位の決まりの矛盾の確かめ: 矛盾 0 件・片方だけの義務 0 件（1 回目の 3 件を直した後の、2 回目の結果）"
+ ],
+ "commands": [
+  {
+   "cmd": "長期計画と台帳の数え上げ（作業の置き場の script stage4-count.py。追跡していない。最後の審査役も、自分のコードで数え直して同じ結果を得た）",
+   "exit_code": 0,
+   "output": "終えていない課題 85 件・順位表 85 行。関連の一覧・計画のパス・順位の欠け 0、写しと表の違い 0。関連が空の配列の課題は CR-43 の 1 件（確かめて無かった）"
+  },
+  {
+   "cmd": "python .claude/skills/_shared/scripts/file_issue.py check",
+   "exit_code": 0,
+   "output": "SUMMARY violations=0 reports=0"
+  },
+  {
+   "cmd": "python .claude/skills/_shared/scripts/check_compliance_status.py",
+   "exit_code": 0,
+   "output": "SUMMARY principles=137 findings=214 violations=0"
+  },
+  {
+   "cmd": "python .claude/skills/_shared/scripts/test_check_compliance_status.py",
+   "exit_code": 0,
+   "output": "54 件 OK"
+  },
+  {
+   "cmd": "python .claude/skills/agent-harness-bootstrap/scripts/knowhow_check.py --config .claude/knowhow.json",
+   "exit_code": 0,
+   "output": "OK（36 件。reflected 36 / retired 0）"
+  },
+  {
+   "cmd": "bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh",
+   "exit_code": 0,
+   "output": "SUMMARY elements=99 skills=76 violations=0"
+  },
+  {
+   "cmd": "python .claude/hooks/doc_hygiene.py check --all",
+   "exit_code": 0,
+   "output": "SUMMARY violations=0 unregistered=0"
+  },
+  {
+   "cmd": "python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py verify docs/site.json",
+   "exit_code": 0,
+   "output": "ERROR 0 / WARN 0"
+  },
+  {
+   "cmd": "git grep -n -i 'ROADMAP\\.md' -- ':!.claude/review-history' ':!*.html'",
+   "exit_code": 0,
+   "output": "消した 2 つ目の計画の文書を指す物は 0 件。当たりは再監査の手順 compliance-roadmap.md と、変更履歴、業務用のひな形の例だけ"
+  },
+  {
+   "cmd": "git grep -nE '工程 ?[A-D]' -- issue/",
+   "exit_code": 1,
+   "output": "当たり 0 件"
+  }
+ ],
+ "rule_consistency": {
+  "method": "別エージェント（readonly-reviewer）に、決まりを書いた文書のパスと 5 つの主題（課題の関連の一覧・計画のパスと順位の写し・計画の文書の数・終えた課題の写し・関連の書き方）だけを渡した",
+  "reviewer_model": "claude-opus-5-6",
+  "rounds": [
+   {
+    "round": 1,
+    "contradictions": 2,
+    "one_sided": 1,
+    "items": [
+     "台帳の説明が、終えた課題を消してよいと書き、消さない決まりと食い違っていた → 台帳の説明を直した（d0a7f1d）",
+     "台帳の説明が、優先度と並びを着手の順と書き、順位表だけが順番を持つ決まりと食い違っていた → 台帳の説明を直した（d0a7f1d）。issue-lifecycle-tracking にも注記を足した",
+     "再監査の手順と issue-lifecycle-tracking が、関連を任意と書き、順位表に載せる道具を挙げていなかった → この commit で直した"
+    ]
+   },
+   {
+    "round": 2,
+    "contradictions": 0,
+    "one_sided": 0,
+    "items": [
+     "主題の外で 1 件: KH-0016 が、状態の列を並行の組を選ぶ判定に使わないと書き、保留の課題を選ばない決まりと食い違っていた → この commit で knowhow.json を直した"
+    ]
+   }
+  ]
+ },
+ "acceptance_review": {
+  "verdict": "PASS",
+  "conditions": [
+   {
+    "id": 1,
+    "verdict": "PASS",
+    "evidence": "作業ツリー（HEAD 3d59dc0 + 未 commit の変更）の台帳と順位表を、渡された script とは別の自分のコードで数え直した。台帳の課題は 214 件で番号の重複 0（done 119・obsolete 10・open 51・backlog 34）、active は 85 件。(1) 関連の一覧: related が配列でない課題 0 件、値の file が無い・台帳に無い番号・自分自身を指す値 0 件。空の配列は CR-43 だけで、その note に『2026-12-17 related 確認済み・関連なし』とある。(2) 計画のパス: plan が docs/pages/roadmap.json でない active は 0 件。(3) 通しの順位: 順位表は 85 行で 1〜85 の連番、1 行 1 課題、表の課題の集合と active の集合が一致。(4) 写し: plan_rank と表の順位の違い 0 件、終えた課題に残る plan_rank 0 件。issue/ にあるのは README.md と criteria/anthropic-best-practices-audit.json だけで、票は 0 件。stage4-count.py も同じ結果、file_issue.py check は violations=0 reports=0。",
+    "gaps": []
+   },
+   {
+    "id": 2,
+    "verdict": "PASS",
+    "evidence": "渡された語に、通し順位・着手順・長期の計画・改善計画・ロードマップ・roadmap・backlog・バックログ・実施順・取り組む順・次にやる・マイルストーン・TODO・順番の正本・工程 1-7・フェーズなどを足して git grep し（未追跡の file も含む。review-history と docs/*.html は除く）、file 名の plan・roadmap・backlog・todo・milestone・phase と、CR の番号が 1 行に 6 個以上並ぶ file も見た。課題の順番の正本を名乗る別の文書は 0 件。正本を示す文は CLAUDE.md:70、.claude/knowhow.json:270、docs/pages/guide.json:606 で、どれも docs/pages/roadmap.json の 1 つを指す。名前の似た .claude/skills/_shared/compliance-roadmap.md:3 は『課題の取り組む順番は docs/pages/roadmap.json の順位表が正本』という案内で、中身は再監査の手順。docs/pages/decisions.json は利用者の判断を待つ項目の一覧、docs/pages の進み具合の欄は順位表への案内、workflows/ と提案・記事の skill のロードマップは業務用のひな形、changelog は済んだ記録。検査を足す判断は済み（CR-186 の note の段 3 の見直しと、p11-design.md の rev.4）、commit bb8cf48 で P11 が入った。記憶の上で写しを崩して check_tree を呼ぶと、前からある課題 CR-43 で、related 無し・番号だけの値・台帳に無い番号・plan 無し・終えた課題の行の残りは P11、順位の写し無し・順位の違いは P2 が、作業ツリー用と --staged 相当の両方の呼び方で出た。末尾の行の削除も P2 で出た。崩さない版は誤り 0 件。commit の前の hook（.claude/hooks/pre-git-ledger-gate.sh:175）が check --staged を呼び、.claude/settings.json:63 に登録されている。確かめの前後で作業ツリーの変更は 10 行のまま。",
+    "gaps": []
+   }
+  ],
+  "findings": [
+   {
+    "severity": "low",
+    "location": ".claude/skills/_shared/scripts/file_issue.py:53",
+    "comment": "必須でない。前からある未着手の課題から、順位表の行と plan_rank の両方が抜け、残りの順位と写しが詰められた形は止まらない（CR-101 で再現し、誤り 0 件）。この限界は help と設計に書いてあり、今の実物は 0 件なので、条件の不合格にはしない。active なのに表に行が無い課題も見る 1 行を ledger_errors に足せば塞がる。"
+   },
+   {
+    "severity": "low",
+    "location": ".tmp/work/CR-186/ja/inventory.py（ROOT の行）",
+    "comment": "必須でない。ROOT を script の置き場から決める（parents[4]）ので、カレントを worktree にしても、読むのは主の作業ツリーの台帳と順位表になる。mech2.txt の inventory.py の『欠け 0 件』は worktree の証拠にならない。worktree の側は stage4-count.py と、この審査の数え直しで 0 件と確かめた。"
+   }
+  ],
+  "notes": [
+   "試験の一式は打っていない。hook は、呼び出しの行と登録を読んだだけで、実際の commit では動かしていない。",
+   "--staged では、HEAD に無い新しい課題の related は P11 でなく issue_tracker.py check-new が見る（file_issue.py の help に書いてある作り）。",
+   "この判定は条件 1 と 2 だけのもので、CR-186 のほかの条件（対象のリポジトリへの反映、各段の審査）は見ていない。"
+  ]
+ },
+ "not_covered": [
+  "ほかの 2 つのリポジトリの段（合格の条件 3）",
+  "終えていない課題のうち 24 件に合格の条件（acceptance）が無いこと（KH-0018 より前の課題。新しい課題の欠けは check-new が止める）"
+ ],
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    "CLAUDE.md": "f7fafed2f1bb9958e0fb17409d1acc4a8a045824",
+    "AGENTS.md": "367188d71a3f00b0ad07d7ae75b1fa20dd8cf7df",
+    ".claude/skills/_shared/compliance-roadmap.md": "ca5a5d902b4c20ba45021eaebe6ced56b7f2f94b"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "839a8d6ede1d4d95b7c197b0bc59c81244c6ba08",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "e0099cda7eeacd41bd35ac3f5c8b7a3faee13fce",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "bece00692555d6855a2a6de3d947e92c7475e8a5",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "10086e47362d5ac802c6ac4b262dfa910b997416",
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7e4d2ba75e52428afffbec1ae6cfd42d2dd5933e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "f9ba052ab72b674f7efcf85f56d0de9d712e9d8d",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "5254b45d8e343fd0412dd0477d95699ef883ff15",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "56f988532b1f52167883ce71667967e6ca7d8e42",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "144b94275328cba8062ad60b4db4baa997c897f1",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "907426ef6822e4060b03e51cb0942ae68f478766",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "266caf575618ebda1a29a59be9e3aa6ba80e4932",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+   },
+   "previous": {
+    ".claude/skills/_shared/compliance-roadmap.md": "68c50f86e18afa5b1e616ee7b0d1a3f4c041ab74"
+   },
+   "principles": [
+    "claude-md.line-necessity",
+    "claude-md.include-exclude",
+    "claude-md.size-target-200",
+    "claude-md.emphasis-single-line",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.imports",
+    "claude-md.treat-like-code",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.compaction-instructions",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "claude-md.move-procedures-out",
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.verify-loaded-with-context",
+    "claude-md.local-md-gitignore",
+    "claude-md.compaction-root-survives",
+    "claude-md.html-comments-stripped",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "claude-md.prompt-audit",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.drop-older-model-prompting"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh CLAUDE.md AGENTS.md .claude/skills/_shared/compliance-roadmap.md",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=3"
+    }
+   ],
+   "environment": {
+    "os": "Windows 11",
+    "python": "3.11.9",
+    "reviewer_model": "claude-opus-5-6"
+   },
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": "CLAUDE.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles",
+     "score": 91,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "CLAUDE.md:47",
+       "comment": "47 行は、エラーの文が修正箇所を示す単純な修正を「そのまま直接修正する」とする。56 行は、コードを直す作業を設計・テスト設計・Red・実装の順で行い、テストの前に実装を書かないとする。単純なコードの修正で Red を先に取るかが、2 つの文だけでは決まらない。56 行が指す .claude/agent-separation.md:29 は、ふつうの重さのコードに試験を先に書くことを求めるので、そちらを読めば決まる。47 行に「コードの修正では 56 行の順に従う」と足すと迷わない（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.include-exclude",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": "CLAUDE.md:159",
+       "comment": "トップレベルの構成の列挙は、リポジトリを見れば分かる。公式は、コードから分かる構成の説明を省くよう勧める。見ても分からない部分（issue/ に課題を置かない、.githooks/ を基本的に使わない）だけを残せば短くなる（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.move-procedures-out",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#when-to-add-to-claude-md",
+       "location": "CLAUDE.md:70",
+       "comment": "順位表・タブ・進み具合の欄の直し方という複数段階の手順が、毎回読み込まれる。18 行（作者のアドレスの設定と付け直し）、35 行（判断のページの直し方）、117 行（他のリポジトリに触れる前の順序の細部）も同じ形。すでに長期計画の節・knowhow.json・skill に正本があるので、毎回要る決まりの 1〜2 文とリンクに縮められる（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "CLAUDE.md:39",
+       "comment": "37 行（1 回きりの指示は issue を作らない）と 39 行（独立した依頼は起票する）はぶつかりうるが、39 行に優先の順が書いてあり、矛盾として残らない。153 行と 154 行の引継ぎメモの扱いも、除外が書いてある。"
+      },
+      {
+       "criterion_id": "claude-md.size-target-200",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "CLAUDE.md:1",
+       "comment": "163 行で 200 行未満。文字数は 20,943 で、警告の出る 40,000 文字より少ない。1 行が長い段落が多く、行数だけでは読み込む量が見えにくい。"
+      },
+      {
+       "criterion_id": "claude-md.agents-md-import",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools",
+       "location": "CLAUDE.md:3",
+       "comment": "AGENTS.md を @import で取り込み、取り込み先もある。原則に合う。"
+      },
+      {
+       "criterion_id": "claude-md.html-comments-stripped",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#how-claude-md-files-load",
+       "location": "CLAUDE.md:29",
+       "comment": "決まりの番号のコメントは行の途中にある。公式が取り除くとするのはブロックレベルのコメントなので、読み込みの時に残りうる。短い番号だけで、動作には影響しない。"
+      },
+      {
+       "criterion_id": "permissions.enforced-not-instructed",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/permissions#manage-permissions",
+       "location": "CLAUDE.md:22",
+       "comment": "名前の混入・作者のアドレス・台帳の欠け・文書の検査には、文の指示に加えて hook があり、強制の push などは settings.json の deny にもある。hook の限界も書いてある。原則に合う。"
+      },
+      {
+       "criterion_id": "claude-md.compaction-instructions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#keep-cost-and-context-down",
+       "location": "CLAUDE.md:60",
+       "comment": "残す 3 点を決め、155 行で /compact の焦点に入れるとしている。原則に合う。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": "CLAUDE.md:1",
+       "comment": "対象 file の検査ではない。カタログの有無と鮮度は機械検査が受け持ち、BP02 は PASS。"
+      },
+      {
+       "criterion_id": "R01-R03, S01-S12, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": "CLAUDE.md:1",
+       "comment": "適用外。rules・SKILL.md と skill 配下の参照 md・commands・agents の定義・settings・その他のどれでもない。CLAUDE.md に当たる C01〜C04 は機械検査で PASS。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": "AGENTS.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.move-procedures-out",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#when-to-add-to-claude-md",
+       "location": "AGENTS.md:14",
+       "comment": "1 つの箇条書きに、commit の書き方、ほかの session の stage 済みの物の扱い、担当の引き取り、push の区切り、hook ごとの評価できない時の動きと限界までが続けて入っている。CLAUDE.md から取り込まれて毎回読み込まれ、大事な決まり（PASS の記録の前に commit しない、使える commit の形）が埋もれやすい。hook の限界の細部は、同じ行が指す hooks-reference.md と review-skill の SKILL.md に任せ、残りを決まりごとの箇条書きに分けるとよい（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "AGENTS.md:5",
+       "comment": "公式準拠の監査を当てる条件は、.claude/agent-separation.md の「審査の重さ」と種類ごとの審査の表と合う。AGENTS.md:14 の「台帳と local-targets の hook は Bash のツールだけを見る」も、settings.json の matcher と合う。CLAUDE.md との食い違いは見つからない。"
+      },
+      {
+       "criterion_id": "claude-md.emphasis-single-line",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": "AGENTS.md:10",
+       "comment": "強調の語は見出しの YOU MUST の 1 か所だけで、対応する commit と push の前の hook がある。過多ではない。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": "AGENTS.md:13",
+       "comment": "作成者本人は採点せず、別エージェントに採点させ、記録を残す。原則に合う。"
+      },
+      {
+       "criterion_id": "claude-md.agents-md-import",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools",
+       "location": "AGENTS.md:8",
+       "comment": "Claude Code では CLAUDE.md から取り込み、ほかの道具では直接使うと分けている。原則に合う。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": "AGENTS.md:1",
+       "comment": "対象 file の検査ではない。機械検査が受け持ち、BP02 は PASS。"
+      },
+      {
+       "criterion_id": "C01-C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "AGENTS.md:1",
+       "comment": "機械検査の対象は CLAUDE.md だけなので、この判定が受け持つ。19 行・5,808 文字で、@import は使わず、強調は 1 か所、見出しがある。"
+      },
+      {
+       "criterion_id": "R01-R03, S01-S12, K01, K02, A01-A03, H01-H04",
+       "severity": "info",
+       "source_url": "",
+       "location": "AGENTS.md:1",
+       "comment": "適用外。rules・SKILL.md と skill 配下の参照 md・commands・agents の定義・settings のどれでもない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": "AGENTS.md:1",
+       "comment": "機械検査では「その他」に当たり、この独立レビュアーの判定が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/compliance-roadmap.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:54",
+       "comment": "54 行は 1 件の形に `principles`（関係する principle id）を挙げ、53 行は手で書かずに file_issue.py add を使うとする。しかし add は entry.json の `principles` を「知らないキー」として終了コード 2 で断り（.claude/skills/_shared/scripts/file_issue.py:105-108,168-169）、台帳には常に空の配列を書く（同 339 行）。公式原則の監査で見つけた finding（20 行）では、原則の ID をどう残すかが文から決まらない。add は使えるので動作は壊れない。「principles は、add の後に台帳のその欄だけを直す」などの 1 文を足すか、道具で受けるとよい（任意）。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:53",
+       "comment": "変えた文を今の道具と照らした。add が台帳・順位表・順位の写しを一度に書くこと、`acceptance` と `related` が入力で必須なこと、`plan` と `plan_rank` を add が書くことは、file_issue.py:105,326-352,370-382 と合う。使う時の注意が 3 つある。entry.json の形が出るのは file_issue.py --help で、add --help には出ない。監査の finding のように requests が空の時は --rank が要る（同 329-331 行）。同じ回の audit_log などの未 commit の変更が台帳にあると、終了コード 4 で止まる（同 387-397 行）。どれも道具の文で分かるので、違反ではない。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:54",
+       "comment": "終えていない課題に要る欄を決めた文は、CLAUDE.md:41（合格の条件と関連する課題）、CLAUDE.md:70（計画のパスと順位）、台帳の description と合い、前の版で `related` を任意としていた食い違いも直っている。一方、台帳の終えていない課題のうち 24 件（CR-02・CR-90 など）には、今も `acceptance` が無い。file_issue.py check はこの欄の欠けを見ない（P11 は plan と related）。文の誤りではなく台帳の側の残りなので、減点しない。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:56",
+       "comment": "20 行と 56 行に足した「file_issue.py add で」は、53 行と CLAUDE.md:53 の見返しの手順に合い、課題を台帳だけに置く決まりとも食い違わない。"
+      },
+      {
+       "criterion_id": "claude-md.on-demand-goes-to-skills",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#put-team-procedures-in-skills",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "種別は、再監査と台帳の編集の時に CLAUDE.md:68 のリンクから読む手順の文書と判定した。常時は読み込まれず、手順を CLAUDE.md の外に置く形で、原則に合う。29 件のうち、矛盾の無さ・検査を渡すこと・独立した審査・強調・古いモデル向けの書き方・手順の置き場に関わる物を当てた。CLAUDE.md の行数・取り込み・読み込みと圧縮・CLAUDE.local.md・HTML コメントの原則は、形が違うので当てない。"
+      },
+      {
+       "criterion_id": "claude-md.prompt-audit",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#audit-your-instruction-files",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:24",
+       "comment": "指示の文面の点検の時機・担当・報告の置き場が決まっていて、原則に合う。この節は前の版から変わっていない。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "57 行で 100 行以下なので、目次は要らない。機械検査は PASS。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:16",
+       "comment": "対象 file の検査ではない。機械検査が受け持ち、BP02 は PASS。"
+      },
+      {
+       "criterion_id": "C01-C04, R01-R03, S01-S11, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "適用外。CLAUDE.md・rules・SKILL.md・commands・agents の定義・settings のどれでもなく、機械検査では skill 配下の参照 md（S12）に分類される。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  },
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/skills/_shared/compliance-roadmap.md": "f7eb15ed23ff071d57d4db7e274eb479e63676f1"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "839a8d6ede1d4d95b7c197b0bc59c81244c6ba08",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "e0099cda7eeacd41bd35ac3f5c8b7a3faee13fce",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "bece00692555d6855a2a6de3d947e92c7475e8a5",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "10086e47362d5ac802c6ac4b262dfa910b997416",
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7e4d2ba75e52428afffbec1ae6cfd42d2dd5933e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "f9ba052ab72b674f7efcf85f56d0de9d712e9d8d",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "5254b45d8e343fd0412dd0477d95699ef883ff15",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "56f988532b1f52167883ce71667967e6ca7d8e42",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "144b94275328cba8062ad60b4db4baa997c897f1",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "907426ef6822e4060b03e51cb0942ae68f478766",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "266caf575618ebda1a29a59be9e3aa6ba80e4932",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+   },
+   "previous": {
+    ".claude/skills/_shared/compliance-roadmap.md": "ca5a5d902b4c20ba45021eaebe6ced56b7f2f94b"
+   },
+   "principles": [
+    "claude-md.line-necessity",
+    "claude-md.include-exclude",
+    "claude-md.size-target-200",
+    "claude-md.emphasis-single-line",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.imports",
+    "claude-md.treat-like-code",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.compaction-instructions",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "claude-md.move-procedures-out",
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.verify-loaded-with-context",
+    "claude-md.local-md-gitignore",
+    "claude-md.compaction-root-survives",
+    "claude-md.html-comments-stripped",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "claude-md.prompt-audit",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.drop-older-model-prompting"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh CLAUDE.md AGENTS.md .claude/skills/_shared/compliance-roadmap.md",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=3"
+    }
+   ],
+   "environment": {
+    "os": "Windows 11",
+    "python": "3.11.9",
+    "reviewer_model": "claude-opus-5-6"
+   },
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/compliance-roadmap.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:54",
+       "comment": "前の回の指摘（add が principles を受けないのに、残し方が書かれていない）は、「add が空の配列で書くので、足した後に台帳のその欄だけを直す」で直った。file_issue.py の add は、principles を知らないキーとして断り、常に空の配列を書く（.claude/skills/_shared/scripts/file_issue.py:168-169,339）。命令の無い欄は直前に読み直してその欄だけを直すとする issue-lifecycle-tracking の SKILL.md の「JSON の台帳への書き込み」の節（同 149 行）とも合う。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:54",
+       "comment": "acceptance を「新しく足す課題に要る欄」に分けた文は、実物と合う。add は入力で必須とし（file_issue.py:105,181）、check-new は新しい課題の欠けだけを止め（issue_tracker.py の check-new は、前の版の台帳にある番号を飛ばす）、check の P11 は acceptance を見ない。台帳の description の今の版（related は終えていない課題で必須、acceptance は新しい課題で必須）、CLAUDE.md:41 とも食い違わない。acceptance の無い終えていない課題は 24 件で、日付は全部 2026-11-29 以前、KH-0018 の登録は 2026-12-01 なので、「KH-0018 より前の課題には無い物がある」も事実と合う。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:54",
+       "comment": "related・plan・plan_rank を終えていない課題に必ず要る欄とした文は、file_issue.py check の P2（順位の写し）と P11（plan と related）が確かめる範囲と合う。check を動かし、violations=0 reports=0 だった。終えていない課題が順位表にも順位の写しにも無い形は、check が見つけない限界として道具の説明に書いてある。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:53",
+       "comment": "前の回に書いた使う時の注意（entry.json の形は add --help でなく file_issue.py --help に出る、requests が空なら --rank が要る、台帳に未 commit の変更があると add が止まる）は、今も同じ。principles を直した後に続けて起票する時は、先に commit が要る。道具の文で分かるので、違反ではない。"
+      },
+      {
+       "criterion_id": "claude-md.on-demand-goes-to-skills",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#put-team-procedures-in-skills",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "種別は、再監査と台帳の編集の時に CLAUDE.md:68 のリンクから読む手順の文書と判定した。常時は読み込まれず、原則に合う。29 件のうち、矛盾の無さ・検査を渡すこと・独立した審査・強調・古いモデル向けの書き方・手順の置き場に関わる物を当てた。CLAUDE.md の行数・取り込み・読み込みと圧縮・CLAUDE.local.md・HTML コメントの原則は、形が違うので当てない。前の回に見た版との差は 54 行の 1 項目だけで、ほかの節の判定は前の回から変わらない。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "57 行で 100 行以下なので、目次は要らない。機械検査は PASS。"
+      },
+      {
+       "criterion_id": "BP01, BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:16",
+       "comment": "対象 file の検査ではない。機械検査が受け持ち、BP02 は PASS。"
+      },
+      {
+       "criterion_id": "C01-C04, R01-R03, S01-S11, K01, K02, A01-A03, H01-H04, X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+       "comment": "適用外。CLAUDE.md・rules・SKILL.md・commands・agents の定義・settings のどれでもなく、機械検査では skill 配下の参照 md（S12）に分類される。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS f7fafed2f1bb9958e0fb17409d1acc4a8a045824 CLAUDE.md",
+  "監査PASS 367188d71a3f00b0ad07d7ae75b1fa20dd8cf7df AGENTS.md",
+  "監査PASS f7eb15ed23ff071d57d4db7e274eb479e63676f1 .claude/skills/_shared/compliance-roadmap.md"
+ ]
+}

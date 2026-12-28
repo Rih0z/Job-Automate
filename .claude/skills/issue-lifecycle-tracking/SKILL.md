@@ -3,7 +3,7 @@ name: issue-lifecycle-tracking
 description: "バグ・改善点を、リポジトリ内の issue ファイル（issues/状態名/*.md）とディレクトリ移動(open→processing→closed)で起票・追跡・close し、起票前の関連確認と棚卸しを issue_tracker.py で行う（JSON の finding 台帳も対象）。Use when the user asks to '問題を起票して', 'バグを記録したい', 'issueをcloseして', 'Issueをディレクトリ移動で管理して', '課題管理の仕組みを作りたい', 'issueを棚卸しして優先度を付け直して', '課題台帳(JSON)を棚卸しして', '重複したissueを統合して', '長期計画に担当を付けて', '重ならない課題を並列で進めて', 'issue-lifecycle-tracking'. 使わない場面: GitHub Issues など外部トラッカーでの管理、定期バッチ等の高頻度な失敗記録(ログ集約を使う)、文書の文体レビュー(stop-ai-slop-jp)、skill の採点(review-skill)."
 metadata:
   provenance: author-preference
-  version: 1.17.0
+  version: 1.17.1
 ---
 
 # issue ライフサイクル追跡（ファイルベース状態遷移）
@@ -159,11 +159,11 @@ JSON の課題（finding）を足す・要望か記録を足す時は、台帳�
 
 ## issue ファイルの必須項目
 
-- frontmatter: `id`（連番。既存の最大値 + 1）/ `title` / `severity`（high / medium / low）/ `category`（bug / improvement / docs など運用側で決めた語）/ `created` / `status`（ディレクトリ名と一致）。任意で `priority`（P1 次に着手 / P2 関係する所を触る時 / P3 判断待ち。`severity` とは別）と `reviewed`（棚卸しで前提を確かめた日 YYYY-MM-DD。無ければ `created` で古さを測る）
+- frontmatter: `id`（連番。既存の最大値 + 1）/ `title` / `severity`（high / medium / low）/ `category`（bug / improvement / docs など運用側で決めた語）/ `created` / `status`（ディレクトリ名と一致）。任意で `priority`（P1 次に着手 / P2 関係する所を触る時 / P3 判断待ち。`severity` とは別。課題の順番の正本〈長期計画・順位表など〉がある repo では、着手の順はその正本に従う）と `reviewed`（棚卸しで前提を確かめた日 YYYY-MM-DD。無ければ `created` で古さを測る）
 - 本文: 「関連:」欄（相対パス）・`## 合格の条件` の節（issue どうしの相互リンクはすべてここに書く。再発の過去 issue もここ）・症状・再現手順・該当箇所（パス:行）・仮説・修正候補・関連ファイル
 - close 時に足す: 修正内容・関連コミット・検証結果（「直したはず」の申告だけでは close しない）
 - JSON の issue（finding）の新規に要る欄: `related`（`<パス>#<id>` の配列。無ければ `[]`）と `acceptance`（確かめ方の分かる文の配列）
-- JSON の issue（finding）の任意の欄: `priority` / `reviewed` / `premise` / `related`、status `obsolete` の時の `resolution`（理由）と `superseded_by`（統合先 id）
+- JSON の issue（finding）の任意の欄: `priority` / `reviewed` / `premise`、status `obsolete` の時の `resolution`（理由）と `superseded_by`（統合先 id）
 
 ## 報告と close 時の検証記録
 
