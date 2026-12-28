@@ -7190,7 +7190,7 @@
       "requests": [],
       "plan": "docs/pages/roadmap.json",
       "plan_rank": 20,
-      "note": "2026-12-28 起票（CR-72 の最後の報告）。未達の一覧は .claude/review-history/compliance/2026-12-28-cr72.json の repository の rows、根拠の文は端末の .tmp/work/CR-72/self2/check.json。CLAUDE.md の行を増やさずに直す。agent-harness-bootstrap の分は CR-61・CR-216 の公開の後。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-247/progress.md。 2026-12-28 2026-12-28 着手した（起点の振り分け）。まず仕分けの表と、別の担当の照らしまで。slide-clarity-review・slide-composition-planner の frontmatter の山括弧、山括弧の禁止の範囲の違い（TD-01 と skill-authoring-guide）、個人用に写す案内に TD-16 が無い件も表に入れる。"
+      "note": "2026-12-28 起票（CR-72 の最後の報告）。未達の一覧は .claude/review-history/compliance/2026-12-28-cr72.json の repository の rows、根拠の文は端末の .tmp/work/CR-72/self2/check.json。CLAUDE.md の行を増やさずに直す。agent-harness-bootstrap の分は CR-61・CR-216 の公開の後。 2026-12-28 着手した（起点の振り分け）。続きの状態は端末の .tmp/work/CR-247/progress.md。 2026-12-28 2026-12-28 着手した（起点の振り分け）。まず仕分けの表と、別の担当の照らしまで。slide-clarity-review・slide-composition-planner の frontmatter の山括弧、山括弧の禁止の範囲の違い（TD-01 と skill-authoring-guide）、個人用に写す案内に TD-16 が無い件も表に入れる。 2026-12-28 2026-12-28 仕分けの表ができ、別の担当の審査に 3 回目で合格した。監査の未達 49 件から外れの 3 件を引いた 46 件に、後から足した 3 件を加え、外れの 3 件も含めた 52 件を 36 行にまとめた: 直す 10 行、既にある課題で扱う 11 行、直さない 13 行（監査の外れ 3 件を含む）、利用者の判断 2 行。CLAUDE.md の本文の件は CR-230 で扱い、この課題では変えない。直す順: (1) 会話の終わりの hook の知らせ・年末調整の手順書の別の担当による確かめ・review-changes の許可・it-proposal の目次・再監査の手順の 1 文、(2) CR-206 の後に、引継ぎ資料の hook、(3) CR-61・CR-216 の公開の後に、agent-harness-bootstrap の分を 1 回の採点で、(4) 返事の後の分。利用者の判断のうち、公開の前の検査を飛ばす時の確認は判断のページの 50 に載せた。部品の配り方（plugin）は、今は変えない案が推奨なので聞かず、CR-203 と CR-210 が終わった時に聞く。判断のページの 8 と 21a の文も実物に合わせた。"
     },
     {
       "id": "CR-248",
