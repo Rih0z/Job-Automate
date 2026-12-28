@@ -26,7 +26,7 @@
 指示は先に <session_id>.spool/ の file（入口が書く .raw は hook の入力、.json は {ts, text}）になり、台帳に保存した後で消える。
 次の書き込み・Stop・孤児の検査が残りを取り込む。取り込めない物は消さずに残して知らせ、残る間は close しない（3）。
 
-終了コード: 0 正常 / 1 hook capture が読み直しに失敗した（入口が「記録を保留」を出す） / 2 引数・台帳が不正 / 3 未消化がある・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
+終了コード: 0 正常 / 1 hook capture が読み直しに失敗した（入口が「記録を保留」を出す） / 2 引数・台帳が不正か、台帳を開けない（「台帳を読めない」と出る。待つか、続くなら原因を直す） / 3 未消化がある・使用中の一時ファイルか残った file がある（close）・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
 限界: Bash で作ったファイルは PostToolUse（Write）で拾えないので register する。crash で SessionEnd が走らない時は
       次の SessionStart の orphans が拾う。並行 session の生死は ended と last_seen（時刻）で見分ける。
 """
@@ -81,6 +81,10 @@ class CliError(Exception):
     def __init__(self, code, msg):
         super().__init__(msg)
         self.code = code
+
+
+class BrokenLedger(CliError):
+    """台帳の中身が壊れている（開けないだけの時は CliError）。"""
 
 
 def _replace(src, dst):
@@ -218,27 +222,49 @@ class Store:
 
     def load(self, sid):
         p = self.ledger_path(sid)
-        text = None
         for _ in range(40):  # Windows では os.replace の最中に開くと PermissionError になるので少し待つ
             if not p.exists():
                 return None
             try:
-                text = p.read_text(encoding="utf-8")
+                raw = p.read_bytes()
                 break
             except PermissionError:
                 time.sleep(0.05)
             except FileNotFoundError:
                 return None
             except OSError:
-                break
+                pass
+        else:
+            raise CliError(2, f"台帳を読めない: {self.rel(p)}")
         try:
-            d = json.loads(text)
-        except (ValueError, TypeError):
-            raise CliError(2, f"台帳が壊れている: {self.rel(p)}")
+            d = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            raise BrokenLedger(2, f"台帳が壊れている: {self.rel(p)}")
         if not isinstance(d, dict) or d.get("schema") != SCHEMA or not isinstance(d.get("requests"), list):
-            raise CliError(2, f"台帳の形が不正: {self.rel(p)}")
+            raise BrokenLedger(2, f"台帳の形が不正: {self.rel(p)}")
         d.setdefault("files", [])
         return d
+
+    def aside(self, sid, kind):
+        """退けた台帳（json）か、その全文の置き場（texts）の一覧。名前の順。"""
+        return sorted(self.dir.glob(f"{sid}.{kind}.broken-*"))
+
+    def aside_places(self, sid):
+        """退けた台帳の場所。台帳の行の full_text は元の場所のままなので、移した全文の置き場を添える。"""
+        full = f"（長い文の全文は {self.rel(self.dir)}/{sid}.texts.broken-*/）" if self.aside(sid, "texts") else ""
+        return [self.rel(f) + full for f in self.aside(sid, "json")]
+
+    def set_aside(self, sid):
+        """壊れた台帳を、全文の置き場と一緒に別名に退ける。lock の中で呼ぶ。前に退けた物は上書きしない。"""
+        stamp = base = utcnow().strftime("%Y%m%dT%H%M%SZ")
+        n = 1
+        while any((self.dir / f"{sid}.{k}.broken-{stamp}").exists() for k in ("json", "texts")):
+            n += 1
+            stamp = f"{base}-{n}"
+        # 置き場を先に動かす。台帳が先だと、途中で止まった時に置き場が残って上書きされる
+        for kind, src in (("texts", self.texts_dir(sid)), ("json", self.ledger_path(sid))):
+            if src.exists():
+                _replace(src, self.dir / f"{sid}.{kind}.broken-{stamp}")
 
     def new(self, sid):
         t = fmt(utcnow())
@@ -416,7 +442,7 @@ def spool_text(path, text):
 
 
 def read_view(store, sid):
-    """lock なしで読む。(台帳, spool の残りの (パス, 文) の一覧, 台帳を読めない時の CliError)。取り込めない file の文は None。
+    """lock なしで読む。(台帳, 退けた台帳と spool の残りの (パス, 文) の一覧, 台帳を読めない時の CliError)。取り込めない file の文は None。
     spool を先に、台帳を後に読み、台帳に入った物を src で除く（逆の順だと、間に取り込まれた指示がどちらにも見えない）。"""
     items = store.spool_items(sid)
     err = None
@@ -425,7 +451,8 @@ def read_view(store, sid):
     except CliError as e:
         d, err = None, e
     seen = {r.get("src") for r in (d or {}).get("requests", [])}
-    return d, [(store.rel(f), t) for f, _, t in items if f.name not in seen], err
+    aside = [(p, None) for p in store.aside_places(sid)]
+    return d, aside + [(store.rel(f), t) for f, _, t in items if f.name not in seen], err
 
 
 def open_count(d, left):
@@ -506,12 +533,15 @@ def take_in(store, sid, src=None):
 
 
 def _take_in_locked(store, sid):
-    """lock の中で台帳を読み直し、spool を取り込んで保存する。壊れた台帳は別名に退ける。"""
-    p = store.ledger_path(sid)
+    """lock の中で台帳を読み直し、spool を取り込んで保存する。壊れた台帳は別名に退ける。
+    取り込む file が無ければ退けない（台帳も spool も無くなり、close と orphans が見つけない）。
+    その時はすぐ戻る。先へ進むと、直後に届いた file で新しい台帳を作り、壊れた台帳を上書きする。"""
     try:
         d = store.load(sid)
-    except CliError:
-        _replace(p, p.with_name(f"{p.name}.broken-{utcnow().strftime('%Y%m%dT%H%M%SZ')}"))
+    except BrokenLedger:
+        if not store.spool_files(sid):
+            return
+        store.set_aside(sid)
         d = None
     if d is None and not store.spool_files(sid):
         return
@@ -692,7 +722,7 @@ def _live_in_use(store, sid):
 
 
 def _close(store, sid, out, touch=True):
-    """lock の中で呼ぶ。0（消した）/ 3（未消化）。touch=False は他 session の台帳を触る時（last_seen を変えない）。"""
+    """lock の中で呼ぶ。0（消した・台帳なし）/ 3（未消化・使用中・残った file がある）。touch=False は他 session の台帳を触る時（last_seen を変えない）。"""
     d, merged = load_for_write(store, sid)
     if d is None:
         out.append("close: 台帳なし")
@@ -700,14 +730,14 @@ def _close(store, sid, out, touch=True):
     opens = [r for r in d["requests"] if r.get("status") in OPEN]
     in_use = _in_use(store, d)
     store.commit(sid, d, merged, touch=touch)
-    kept = store.spool_files(sid)
+    kept = store.aside_places(sid) + [store.rel(f) for f in store.spool_files(sid)]
     if opens or in_use or kept:
         waiting = read_view(store, sid)[1]  # 台帳に入ったのに消せない file は、未消化に数えない
         for r in opens:
             out.append(f"未消化: {r['id']}（{r['status']}）{short(r.get('text', ''))}")
         for f in in_use:
             out.append(f"使用中: {f['path']}")
-        out += [f"残った file: {store.rel(f)}" for f in kept]
+        out += [f"残った file: {f}" for f in kept]
         rest = f"・残った file {len(kept)} 件" if kept else ""
         out.append(f"close しない: 未消化 {len(opens) + len(waiting)} 件・使用中 {len(in_use)} 件{rest}。振り分けてから再実行する")
         return 3
@@ -731,7 +761,8 @@ def _close(store, sid, out, touch=True):
         if full.exists() or full.is_symlink():
             _unlink(full)
             out.append(f"削除: {rel}")
-    shutil.rmtree(store.texts_dir(sid), ignore_errors=True)
+    for td in [store.texts_dir(sid), *store.aside(sid, "texts")]:
+        shutil.rmtree(td, ignore_errors=True)
     sd = store.spool_dir(sid)
     try:
         sd.rmdir()  # 空の時だけ消える（close の間に届いた指示の file を消さない）
@@ -954,8 +985,9 @@ def hook_stop(store):
         reasons.append(f"[session-ledger] 振り分けていない指示が {len(untriaged)} 件: {items}。"
                        f"python {CLI_ARG} set --session {sid} U-xxx --status ... で振り分ける")
         if left:
-            reasons.append((held + "。" if held else "") + "(spool) は、次の指示か Stop で自動で入るので、入れ直さない。"
-                           "「取り込めない file」だけは、書いている途中かもしれないので、もう一度 list を見て、"
+            reasons.append((held + "。" if held else "") + "(spool) は、次の指示か Stop で自動で入るので、入れ直さない。")
+        if any(t is None for _, t in left):
+            reasons.append("「取り込めない file」だけは、書いている途中かもしれないので、もう一度 list を見て、"
                            "残っていれば中を見て、指示なら capture に標準入力（session_id と prompt を持つ JSON）で入れ直してから消す")
     if in_scope and COMPLETION_RE.search(msg):
         items = "、".join(f"{i}「{short(t)}」" for i, t in in_scope)

@@ -1,0 +1,330 @@
+{
+ "schema": "compliance-review/cr61-b-v1",
+ "date": "2026-12-28",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-61",
+ "purpose": "利用者の指示の記録から漏れる物を無くす。段 B: 壊れた台帳を退ける時に、前の台帳が指す長い文の全文を上書きせず、退けた台帳を知らせ、残る間は閉じない。説明を今の動きに合わせる",
+ "cause": "台帳だけを別名にし、番号を U-001 から付け直していたので、同じ名前の全文の file が新しい指示で上書きされた。退けた事も知らされなかった",
+ "environment": "Windows 11、Python 3.11、Git Bash。審査役のモデルは claude-opus-5-6",
+ "hash_rule": "改行を LF にそろえた中身の sha256",
+ "target_versions": {
+  ".claude/skills/agent-harness-bootstrap/SKILL.md": "ba73f73cb77dc35f715996c2f4db152cdf88e50f98d02c5e930f01654e00eade",
+  ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "f1c3f45f33f711283a208099c186b35441d263ec4671b0594510de86d69b0d2c",
+  ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "713eaaff8bbd010f7064119af8e0f8b4131207a0e1b0ddf26a13fbef6dc8b4dc",
+  ".claude/skills/agent-harness-bootstrap/provenance.json": "2aea0adc4209efd89693ba9ebaccf51f9e395bfb5218f65727b2baf3fa0e32b9",
+  ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md": "7d3bf4c1e468761670d532c1c8a5e2a041f047f91b0ddee6d2d58c7c737e59ee",
+  ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py": "fb58af1a552ed6a30a7c2ca5b477ec407d7d757a43ea49841f1a69fd00f8554e",
+  ".claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py": "9e34853e7fc5f8f67c027dbb21f66138a3fb855850813dd6d28be1a9204a9a18"
+ },
+ "gates": {
+  "design": {
+   "criteria": ".claude/skills/review-gate/criteria/design.json",
+   "result": "1〜5 回目は 6 版までで、local-cli 98・service 99 の PASS。6 回目に 12 版を審査し直した",
+   "round_6": [
+    {
+     "profile": "local-cli",
+     "score": 97,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "data_model",
+       "severity": "low",
+       "comment": "退けた後の新しい台帳は U-001 から番号を付け直すので、同じ session の中で同じ U-id が別の指示を指す。cmd_set は id だけで行を選び、今の状態を確かめずに上書きする（head-b の session_ledger.py:633-638）。12 版は hooks-reference.md に"
+      },
+      {
+       "criterion_id": "side_effect_safety",
+       "severity": "low",
+       "comment": "close は、退けた台帳が残っていなければ `<session_id>.texts.broken-*/` を丸ごと消すが、消した事を出力に出すとは決めていない。2 節の 4 は「消し方は今の texts と同じ」としただけで、B03 の期待にも無い。3 節の 2 つ目の限界（38 行）は、手で直した台帳の全文が、知ら"
+      },
+      {
+       "criterion_id": "side_effect_safety",
+       "severity": "low",
+       "comment": "2 節の 1 は「台帳も spool も無くなると close と orphans が退けた台帳を見つけない」ことを、spool が空の時に退けない理由にしている。12 版は、取り込めない file だけがある時も退けると決めたので、その状態に届く道が 1 つ残る。退けた後、新しい台帳を保存する前に止まり（時間切れ・保"
+      },
+      {
+       "criterion_id": "test_strategy",
+       "severity": "low",
+       "comment": "任意: ケースは ID と「場と操作」「期待」の文で書かれ、仕様として読めるが、設計書に試験の関数名は無い。試験の file には、振る舞いを述べる名前（test_B10c_file_arriving_after_the_empty_check_does_not_overwrite_the_broken_ledger "
+      }
+     ]
+    },
+    {
+     "profile": "service",
+     "score": 99,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "data_model",
+       "severity": "low",
+       "comment": "前の回の指摘（番号の付け直しの注意が無い）には、2 節の 6 で hooks-reference.md に 1 句が入り、3 節に限界も書かれた。ただし、番号が重なる形はそのまま残る。同じ session で同じ U-id が、退けた台帳と新しい台帳の別の指示を指し、set は id だけで行を選んで上書きする（hea"
+      },
+      {
+       "criterion_id": "test_strategy",
+       "severity": "low",
+       "comment": "任意: ケースは ID と「場と操作」「期待」の文で書かれ、仕様として読めるが、試験の関数名は設計書に無い。試験の file には振る舞いを述べる名前（test_B10c_file_arriving_after_the_empty_check_does_not_overwrite_the_broken_ledger な"
+      }
+     ]
+    }
+   ]
+  },
+  "test": {
+   "criteria": ".claude/skills/review-gate/criteria/test.json",
+   "result": "1 回目 90 FAIL、2 回目 98 PASS、3 回目（足した試験を含む file の全体）",
+   "round_3": {
+    "profile": null,
+    "score": 99,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+     {
+      "criterion_id": "red_evidence",
+      "severity": "low",
+      "comment": "設計 5 節の B10c は、次の取り込みで「台帳と前の全文は退けられ、届いた指示が入る」までを期待にしている（.tmp/work/CR-61/design-b.md:99）。試験の 2 回目の取り込みの後は、退けた台帳と前の全文だけを見て、届いた指示が新しい台帳の U-001 に入った事と、その全文（s1.texts"
+     }
+    ]
+   }
+  },
+  "implementation": {
+   "criteria": ".claude/skills/review-gate/criteria/implementation.json",
+   "round_1": {
+    "profile": "service",
+    "score": 96,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+     {
+      "criterion_id": "correctness",
+      "severity": "medium",
+      "comment": "_take_in_locked は spool の有無を 542 行と 544 行で別々に読む。入口の hook は .raw を lock の外で書くので、2 つの読みの間に .raw が届きうる。台帳が壊れていて 542 行の時に spool が空、544 行の時に .raw がある並びでは、退けずに d=None"
+     },
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "close は、退けた全文の置き場を rmtree(ignore_errors=True) で消し、消せなかった時も何も出さずに台帳を消して「削除した」と 0 で終わる。今ある .texts の書き方に合わせた物だが、今回 .texts.broken-* に広がった。台帳が消えた後は close も orphans も"
+     },
+     {
+      "criterion_id": "tdd_evidence",
+      "severity": "low",
+      "comment": "record.md は設計の 6 版から 9 版の差を「条件の言い換え 1 つ」と書くが、「取り込む原文が spool にある時だけ」から「file が 1 つでもある時（取り込めない file だけの時も含む）」への変更は動きを決めている（誤った実装「読める原文がある時だけ退ける」が B10b で落ちる）。中身は妥当"
+     },
+     {
+      "criterion_id": "code_quality",
+      "severity": "low",
+      "comment": "load の「text = None」は、読んだ中身を raw に入れる形に変えた後は使われていない。消す。"
+     }
+    ]
+   },
+   "round_2": {
+    "profile": "local-cli",
+    "score": 94,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+     {
+      "criterion_id": "correctness",
+      "severity": "medium",
+      "comment": "消せなかった全文の置き場の知らせが、手で打つ close でしか出ない。_close は「残った file: …（消せなかった。手で消す）」を out に足すが、cmd_end は _close(store, sid, []) と、_orphans_locked は _close(store, sid, [], tou"
+     },
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "退けた直後の出力に、番号が U-001 から付け直された事が出ない。take_in は「U-001 を記録」と「記録を保留（取り込めない file）: 場所」だけを出し、退ける前の番号で set しない注意は hooks-reference.md にしか無い。set は番号だけで行を選ぶので、前の U-001 のつもり"
+     },
+     {
+      "criterion_id": "tdd_evidence",
+      "severity": "low",
+      "comment": "B03b と B10c は、実装が通った後の審査の指摘を受けてテスト戦略に足した行で、設計の 7〜10 版について design ゲートを再実行した記録が無い。B10c は、審査を通った規則（取り込む file が無ければ退けない）の、読みの間に届く場合の再現である。B03b の「消せない置き場の場所を出し、0 で終わ"
+     },
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "任意: 「台帳を読めない」の説明が一律に「待てば直る」としているが、load は PermissionError のほか全部の OSError（入出力の誤りや、権限の設定の誤り）も同じ文にする。続く時は原因を直す、の 1 句があると正確になる。"
+     },
+     {
+      "criterion_id": "code_quality",
+      "severity": "low",
+      "comment": "任意: aside の説明は「古い順」だが、名前の文字列の順なので、同じ秒に 10 個以上退けると -10 が -2 より前に来る。順に頼る処理は無い。"
+     }
+    ]
+   },
+   "round_3": {
+    "profile": "local-cli",
+    "score": 94,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+     {
+      "criterion_id": "tdd_evidence",
+      "severity": "medium",
+      "comment": "B03b の試験の file は、直しが入った後にもう一度書かれているが、何を変えたかの記録が無い。更新時刻は red-fix-ib2.log 10:45:58、session_ledger.py 10:46:08、test_session_ledger.py・record.md・design-b.md 10:48:0"
+     },
+     {
+      "criterion_id": "tdd_evidence",
+      "severity": "low",
+      "comment": "前回の指摘の残り。消せない間は 3 で終わり台帳を残す、の規則は設計 11 版の 2 節の 4 に入り、試験と実装とも合っている。しかし、テスト戦略に B03b・B10c を足し B03b の期待を変えた 7〜11 版について、design ゲートを再実行した記録が無い。中身はこの審査で読み、規則どうしの食い違いは見つ"
+     },
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "全文の置き場をまだ消せない間の orphans の知らせが、場面に合わない。_close が置き場のせいで 3 を返しても、_orphans_locked は出力を捨て、「孤児: … 未消化 0 件。CR 等へ移してから … close」と出す。この審査で rmtree を効かなくして流し、この文が出る事を確かめた。移"
+     },
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "前回の指摘が直っていない。退けた直後の出力に、番号が U-001 から付け直された事が出ない。take_in は「U-001 を記録」と「記録を保留（取り込めない file）: 場所」だけを出し、退ける前の番号で set しない注意は hooks-reference.md にしか無い。set は番号だけで行を選ぶので、"
+     }
+    ]
+   },
+   "round_4": {
+    "profile": "service",
+    "score": 90,
+    "verdict": "FAIL",
+    "must_pass_failures": [
+     "tdd_evidence"
+    ],
+    "findings": [
+     {
+      "criterion_id": "tdd_evidence",
+      "severity": "medium",
+      "comment": "tdd_evidence の 4 番目の check を満たさない。設計の審査で PASS した最後の版は 6 版で、B03b と B10c は実装が一度 Green になり審査を受けた後に、テスト戦略へ足したケース。check は、足す必要が生じた時に『設計に戻してテスト戦略を更新し design ゲートを再実行した"
+     },
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "全文の置き場を消せない時に _close が 3 を返すようにした結果、_orphans_locked はその 3 も未消化と同じに扱う。_close の出力は空の一覧に捨てられるので、『孤児: … 未消化 0 件。CR 等へ移してから … close』と出て、本当の理由（全文の置き場を消せない）も場所も出ない。今回の"
+     },
+     {
+      "criterion_id": "code_quality",
+      "severity": "low",
+      "comment": "_close の docstring は『0（消した）/ 3（未消化）』のままで、置き場を消せない時も 3 になった今の動きと合わない。script の先頭と hooks-reference.md のコマンドの行の終了コード 3 の説明にも、残った file と置き場を消せない時が無い（hooks-reference."
+     },
+     {
+      "criterion_id": "tdd_evidence",
+      "severity": "low",
+      "comment": "record.md は 6 版から 11 版の差を『退ける規則 1 つ、説明の 1 句、試験の行 B10・B10b、4 節の表の 1 行』と書くが、実物の差には 2 節の 4 の新しい閉じる規則と、試験の行 B03b・B10c もある。同じ file の下の節（審査 1 回目と 2 回目の後の直し）には書いてあるので、"
+     },
+     {
+      "criterion_id": "code_quality",
+      "severity": "low",
+      "comment": "任意: 設計の 2 節の 1 と 6 は『待てば直る』のままで、script と hooks-reference.md は『待つか、続くなら原因を直す』に変わっている。実装の側の文のほうが正確なので、設計の文をそろえるとよい。点は引いていない。"
+     }
+    ]
+   },
+   "reexam_4": "4 回目の不合格は、審査の指摘で規則とケースを足した時に、設計と試験の審査をやり直していなかった事が理由。別エージェントの見直し（兆候 S4・S2、判定 real_defect）に従い、要件に要らない規則 1 つを取り下げ、設計・試験・実装の順に審査し直した",
+   "round_5": {
+    "profile": "local-cli",
+    "score": 98,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "close は、この変更で新しく `<session_id>.texts.broken-*/` もディレクトリごと消すようになったが、消した事を出力に出さない。一時ファイルと台帳には「削除: …」「close: … を削除した」が出るのに、退けた全文の置き場だけは黙って消える（handcheck.log の最後の cl"
+     }
+    ]
+   },
+   "round_6": {
+    "profile": "service",
+    "score": 99,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+     {
+      "criterion_id": "correctness",
+      "severity": "low",
+      "comment": "退けた台帳だけが残ると、close・end・orphans のどれも見つけない道が 1 つ残る。取り込めない file だけがある時も台帳を退ける（B10b）ので、退けた後、新しい台帳を保存する前に止まり（時間切れ・保存の失敗）、その後に案内どおり取り込めない file が消されると、台帳も spool も無くなる。c"
+     }
+    ]
+   },
+   "same_version": "5 回目と 6 回目は同じ版を見た。その後に変えたのは、版・更新の履歴・公開ページ・provenance.json の history の 1 行だけで、script・試験・説明は変えていない"
+  }
+ },
+ "compliance_audit": {
+  "machine": "FAIL 0・WARN 0（7 file）",
+  "verdict": "PASS",
+  "targets": [
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+    "score": 97,
+    "verdict": "PASS",
+    "audit_checks": [
+     {
+      "id": "skill-name-matches-directory",
+      "verdict": "PASS",
+      "location": "SKILL.md:2"
+     },
+     {
+      "id": "skill-script-role",
+      "verdict": "PASS",
+      "location": "SKILL.md:30"
+     },
+     {
+      "id": "skill-plan-validate",
+      "verdict": "PASS",
+      "location": "SKILL.md:114"
+     },
+     {
+      "id": "skill-dependencies",
+      "verdict": "PASS",
+      "location": "SKILL.md:87"
+     },
+     {
+      "id": "skill-disallowed-tools",
+      "verdict": "PASS",
+      "location": "SKILL.md:20"
+     }
+    ]
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/provenance.json",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py",
+    "score": 97,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md",
+    "score": 100,
+    "verdict": "PASS",
+    "audit_checks": []
+   }
+  ]
+ },
+ "skill_review": ".claude/review-history/skill-review/agent-harness-bootstrap/20261228T085055Z-b644437d.json",
+ "tests": {
+  "red": "段 B の試験と期待を変えた試験は、公開済みの script で全部落ちた。審査で見つかった競合（spool の有無を 2 回読む）を再現する試験は、直しの前に、壊れた台帳の上書きで落ちた",
+  "green": "script の試験 124 件・hook の試験 51 件が OK",
+  "mutants": "誤った実装 33 種を 1 つずつ入れ、全部が試験で落ちた",
+  "by_hand": "使い捨ての場所で、実物の入口と Stop の hook を通し、台帳を壊した後も前の全文が残り、退けた台帳がある間は close が 3 で終わることを確かめた"
+ },
+ "not_checked": [
+  "公開の後に抜けの件数が減ったか（数えて CR-61 の note に書く）",
+  "本物の台帳が壊れた時の動き（写しと試験だけで見た）"
+ ],
+ "remaining_limit": "退けた後は番号が U-001 から付け直され、出力には出ない。close は消せなかった物を知らせない。退けた直後に止まり、取り込めない file を人が消すと、退けた台帳だけが残って close と orphans が見つけない（コードを読んだ指摘で、再現はしていない）。別の課題で扱う"
+}
