@@ -414,8 +414,8 @@
               "<code>P1</code>",
               "2",
               "<code>CLAUDE.md</code>・hook・各 skill（仕分けの後に分ける）",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               ""
             ],
@@ -426,8 +426,8 @@
               "<code>P1</code>",
               "2",
               "<code>rules</code> + <code>catalog</code> + <code>skill:issue-lifecycle-tracking</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               ""
             ],
@@ -582,8 +582,8 @@
               "<code>P1</code>",
               "2",
               "<code>skills-audit</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               ""
             ],
@@ -594,8 +594,8 @@
               "<code>P3</code>",
               "2",
               "<code>skill:skills-audit</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               "<code>CR-72</code>（対象の全体を監査する入口を作る）"
             ],
@@ -2538,6 +2538,102 @@
             {
               "type": "p",
               "html": "home の claude-md skill の旧い handoff の規約を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-73",
+      "label": "CR-73",
+      "sections": [
+        {
+          "id": "issue-cr-73-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "監査の結果を、対象側に原則ごとの課題と改善計画として残す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-247",
+      "label": "CR-247",
+      "sections": [
+        {
+          "id": "issue-cr-247-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "このリポジトリを公式の原則で監査して見つかった、足りない 46 項目を仕分けて直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-248",
+      "label": "CR-248",
+      "sections": [
+        {
+          "id": "issue-cr-248-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "全体の監査の道具で、途中の点数が全体の点数と読まれる所と、残した軽い指摘を直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-239",
+      "label": "CR-239",
+      "sections": [
+        {
+          "id": "issue-cr-239-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "手順書の監査で、根拠にしてよいファイルの決まりを 1 通りにする"
             }
           ]
         }
