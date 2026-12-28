@@ -1804,7 +1804,7 @@ class TypedDiagramTest(unittest.TestCase):
         self.assertIn("W3", r2.stdout)
 
 
-# ---------- 雛形の script: # の先を含むタブを開く（C-49）----------
+# ---------- 雛形の script: # の先を含むタブを開く（C-49）、キーと click でのタブの切替 ----------
 def _inline_script(path):
     found = re.findall(r"<script>(.*?)</script>", path.read_text(encoding="utf-8").replace("\r\n", "\n"), re.DOTALL)
     return found[0] if len(found) == 1 else None
@@ -1908,6 +1908,37 @@ class TemplateTabHashTest(unittest.TestCase):
                     page.click("#again", modifiers=[key])
                     page.evaluate("() => new Promise(done => setTimeout(done, 0))")  # 雛形の setTimeout(…, 0) より後に並ぶ
                     self.assertEqual(page.get_attribute("#" + tabs[0], "aria-selected"), "true")
+
+    TAB_STATE = """() => [[...document.querySelectorAll('[role="tab"][aria-selected="true"]')].map(t => t.id),
+        [...document.querySelectorAll('[role="tabpanel"]:not([hidden])')].map(p => p.getAttribute('aria-labelledby')), document.activeElement.id]"""
+
+    def test_plain_keys_move_tabs(self):
+        """修飾キーの無い矢印・Home・End は、端で反対側へ回り、選んだタブへフォーカスを移す。"""
+        page, tmp = self.open_browser()
+        for src in self.TEMPLATES:
+            p, tabs = self.page_copy(src, tmp)
+            page.goto(p.as_uri())
+            page.focus("#" + tabs[0])
+            for key, want in (("ArrowRight", 1), ("ArrowLeft", 0), ("ArrowLeft", -1), ("ArrowRight", 0), ("End", -1), ("Home", 0)):
+                with self.subTest(template=src.name, key=key, want=want):
+                    page.keyboard.press(key)
+                    self.assertEqual(page.evaluate(self.TAB_STATE), [[tabs[want]], [tabs[want]], tabs[want]])
+
+    def test_modified_keys_are_left_to_the_browser(self):
+        """修飾キー付きの矢印・Home・End では、タブを替えず、既定の動き（戻る・進むなど）も止めない（CR-249）。"""
+        page, tmp = self.open_browser()
+        for src in self.TEMPLATES:
+            p, tabs = self.page_copy(src, tmp)
+            page.goto(p.as_uri())
+            # 雛形の script が止めたかを記録してから、ブラウザ自身の動きを止める（page が移ると続きを試せない）
+            page.evaluate("addEventListener('keydown', e => { window.last = [e.key, e.defaultPrevented]; e.preventDefault(); })")
+            for mod in ("Control", "Meta", "Shift", "Alt"):
+                for key in ("ArrowLeft", "ArrowRight", "Home", "End"):
+                    with self.subTest(template=src.name, mod=mod, key=key):
+                        page.click("#" + tabs[1])
+                        page.keyboard.press("%s+%s" % (mod, key))
+                        self.assertEqual(page.evaluate(self.TAB_STATE), [[tabs[1]], [tabs[1]], tabs[1]])
+                        self.assertEqual(page.evaluate("window.last"), [key, False])  # 修飾キー自身の keydown と取り違えない
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "3.0.0"
+  version: "3.0.1"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -14,7 +14,7 @@ metadata:
 
 ## 前提
 
-- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（technical-documentation.doc-27 の `accTitle`・`accDescr` を必ず付ける。付けられない `mindmap` と `ishikawa` は HTML で描く）。ただし「詳しく見る資料」として指される詳細資料には Mermaid を使わない（詳細資料は docs の下に正本を置いて HTML で公開する）。両方の書式の食い違いの扱いは JSON の `disagreements`。
+- 出力は 2 経路。**既定は自己完結の HTML**（1 概念 1 枚、インライン SVG と CSS、外部から何も読まない。オフラインの配布先でも読める）。対象 repo が Markdown の Mermaid を描画する場所（GitHub 等）だけで読む文書なら Mermaid も使える（technical-documentation.doc-27 の `accTitle`・`accDescr` を必ず付ける。付けられない `mindmap` と `ishikawa` は HTML で描く）。ただし「詳しく見る資料」として指される詳細資料には Mermaid を使わない（詳細資料は docs の下に正本を置いて HTML で公開する）。両方の書式の食い違いの扱いは JSON の `ext.disagreements`。
 - 検査 script は Python 3.9 以上の標準ライブラリだけで動く。観点 JSON の検査 `check_doc_practices.py` は `../_shared/scripts/best_practices_catalog.py` も使う（他の repo へ写す時は、この file も同じ相対の場所に写す。無いと exit 2 で終わる）。HTML の検査は git の追跡を見るので、対象は git の repo の中に置く。
 - 読み手テストの記録（E10）の置き場の決まりがある repo は、skill フォルダの直下に `diagram-check.json` を置く（形は「設定」の節）。無ければ、git で追跡された file ならどこに置いてもよい。
 - 手順 8-3 の読み手テストには Claude Code の `claude -p` を使う（Agent ツールの subagent はリポジトリの CLAUDE.md などを読み込むので、文脈を持たない読み手にならない）。分離の考え方は [review-snapshot-reader.md](../_shared/review-snapshot-reader.md)（他の repo へ写す時は、この file も同じ相対の場所に写す）。同資料の manifest は、手順 8-3 では作らず、起動文で写しの file 名を名指しして代える。`--restricted` は file のツールを作業ディレクトリの中に絞る（`claude --help`）が、読んだ file は起動の出力でも確かめる。
@@ -190,7 +190,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ### 採否の記録
 
-- Google の資料の文の観点と構造と要素の観点（technical-documentation.doc-46〜122）と、図の種類と図の作り方の観点（technical-documentation.doc-123〜143）と、文書の組の整理の観点（technical-documentation.doc-144〜148）と、表の観点（technical-documentation.doc-149〜151）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。採否の理由に出てくる端末ローカルの試しの文書（F1〜F7・P1 など）は移植元の記録で、この skill には入っていない。2 つの tsv の `draft_id`・`draft_ids` の DOC-NN は下書きの番号で、観点の番号（`core_id` の列）とは別の物。採否の理由の文の中の DOC-NN も、下書きか、移行の前の観点の番号のまま残してある。
+- Google の資料の文の観点と構造と要素の観点（technical-documentation.doc-46〜122）と、図の種類と図の作り方の観点（technical-documentation.doc-123〜143）と、文書の組の整理の観点（technical-documentation.doc-144〜148）と、表の観点（technical-documentation.doc-149〜151）の採否と理由は [references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv)、下書きの id との対応は [references/doc-practices-id-map.tsv](references/doc-practices-id-map.tsv)。採否の理由に出てくる端末ローカルの試しの文書（F1〜F7・P1 など）は移植元の記録で、この skill には入っていない。2 つの tsv の `draft_id`・`draft_ids` の DOC-NN は下書きの番号で、観点の番号（`core_id` の列）とは別の物。採否の理由の文の中の DOC-NN も、下書きか、移行の前の観点の番号のまま残してある。文の中の欄の名前（`check_ja`・`adaptation_ja` など）も移行の前のままで、今の名前は `check`・`adaptation`。
 - Anthropic・OpenAI・Google の skill から取り込んだ所と取り込まなかった所・理由・ライセンスは、JSON の `ext.vendor_skills` と `ext.not_found` が正本。
 
 ## 試験
@@ -233,6 +233,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 3.0.1: 雛形 2 つで、タブを選んだまま Alt・Ctrl・Command・Shift と矢印・Home・End を押すと、ブラウザの動き（Alt と左右の矢印の「戻る」「進む」など）を止めてタブを替えていたのを直した（CR-249）。前の雛形から作った図は、タブの `keydown` の処理の先頭（`var j = …` の前）に、雛形と同じ 1 行を足すと直る（`click` の側にある似た行とは別）。
 - 3.0.0: 観点 JSON を、カタログの共通の形（best-practice-catalog/v1）へ移した（CR-82）。観点の id は `DOC-65` から `technical-documentation.doc-65` に、欄の名前は `statement_ja`・`check_ja`・`must_pass` などから `statement`・`check`・`ext.must_pass` などに変わる。観点の文・見る事・必須の 24 件・当てる組は変えていない。出典の無かった 8 件に、文の一部を支える出典を付けた（支えていない部分は `adaptation` に書いた）。検査は `../_shared/scripts/best_practices_catalog.py` に寄せ、前の形の JSON は読まない。前の id や欄の名前を引いている写し先は、一緒に直す。
 - 2.14.8: 観点 JSON の検査 `check_doc_practices.py` が、今の形に加えて、カタログの共通の形（best-practice-catalog/v1）も読むようにした（CR-82。観点 JSON を移す前の準備で、JSON と判定の決まりは変えていない）。想定外の例外を、traceback でなく 1 行と exit 3 で終えるようにした。
 - 2.14.7: 検査器の試験 `test_check_diagram_html.py` を速くした。試験用の repo は 1 回だけ作って写し、検査器は site-packages を読まない `python -S` で起動する。試験の件数は同じ。検査器の行数の数え方が壊れても通っていた 7 つの照合を、行数・行の範囲の文言まで見る形にした（CR-95）。詳細資料の節の頭の順を、readable-tech-docs の手順 5 に合わせた。雛形 2 つで、同じ page の中の link を修飾キー付きで click した時（別のタブで開く時など）に、元の page のタブが替わることがあったのを直した。

@@ -241,6 +241,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () { show(t, false); });
       t.addEventListener('keydown', function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;  /* Alt と矢印の「戻る」「進む」など、ブラウザの操作に任せる */
         var j = ev.key === 'ArrowRight' ? (i + 1) % tabs.length : ev.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
           : ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : null;
         if (j !== null) { ev.preventDefault(); show(tabs[j], true); }
