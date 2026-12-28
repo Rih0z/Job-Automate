@@ -630,8 +630,8 @@
               "<code>P3</code>",
               "3",
               "<code>skill:docs-portal-html</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"docs-portal-kit.html#sec-s1\">1. 目的</a>",
               "",
               "<code>CR-240</code>（修飾キーを押したクリックを直した課題）"
             ],
@@ -2634,6 +2634,30 @@
             {
               "type": "p",
               "html": "手順書の監査で、根拠にしてよいファイルの決まりを 1 通りにする"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-244",
+      "label": "CR-244",
+      "sections": [
+        {
+          "id": "issue-cr-244-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"docs-portal-kit.html#sec-s1\">1. 目的</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-28"
+            },
+            {
+              "type": "p",
+              "html": "文書のページのタブで、ブラウザーの「戻る」「進む」のキー操作を奪わないようにする"
             }
           ]
         }
