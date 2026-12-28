@@ -88,7 +88,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "スライドの contrast-minimum は pptx の文字、DOC-29 は図の線と枠が対象。HTML の頁の文字を見る項目はどこにも無い。明るい表示と暗い表示の両方で測るのは、頁が両方の配色を持つための当てはめ。2026-12-23 に build_portal.py の fg・muted・accent・warn と bg・card の組と、選んだタブを計算し、最小は 5.8:1 で全部合格。",
+      "adaptation": "スライドの contrast-minimum は pptx の文字、technical-documentation.doc-29 は図の線と枠が対象。HTML の頁の文字を見る項目はどこにも無い。明るい表示と暗い表示の両方で測るのは、頁が両方の配色を持つための当てはめ。2026-12-23 に build_portal.py の fg・muted・accent・warn と bg・card の組と、選んだタブを計算し、最小は 5.8:1 で全部合格。",
       "ext": {
         "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
         "used_by": [
@@ -194,7 +194,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "docs-portal-html 1.8.0 の build_portal.py は、.tablewrap と pre がはみ出している時だけ、JS が tabindex=\"0\"・role=\"region\"・名前を付け、収まったら外す（フォーカス中の枠は、フォーカスが離れてから外す）。2026-12-24 に見本を Chromium の幅 320px で確かめた。Chromium のほかのブラウザ、実際の読み上げソフト、JS が動かない時は確かめていない（JS が無い時はブラウザの既定しだい）。render_article.py の pre は、この直しの対象に入っていない。DOC-117（キーボードで全部に届く）の、送れる枠についての具体的な確かめ方にあたる。",
+      "adaptation": "docs-portal-html 1.8.0 の build_portal.py は、.tablewrap と pre がはみ出している時だけ、JS が tabindex=\"0\"・role=\"region\"・名前を付け、収まったら外す（フォーカス中の枠は、フォーカスが離れてから外す）。2026-12-24 に見本を Chromium の幅 320px で確かめた。Chromium のほかのブラウザ、実際の読み上げソフト、JS が動かない時は確かめていない（JS が無い時はブラウザの既定しだい）。render_article.py の pre は、この直しの対象に入っていない。technical-documentation.doc-117（キーボードで全部に届く）の、送れる枠についての具体的な確かめ方にあたる。",
       "ext": {
         "cited_from": ".claude/skills/docs-portal-html/SKILL.md の「試験」",
         "used_by": [

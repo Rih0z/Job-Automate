@@ -23,7 +23,7 @@
 
 ## 2. dark と狭い幅
 
-- dark: `document.documentElement.dataset.theme = 'dark'` にして見る（雛形は `prefers-color-scheme` と `data-theme` の両方に対応）。線・枠と背景の差が 3:1 以上か（DOC-29）。
+- dark: `document.documentElement.dataset.theme = 'dark'` にして見る（雛形は `prefers-color-scheme` と `data-theme` の両方に対応）。線・枠と背景の差が 3:1 以上か（technical-documentation.doc-29）。
 - 幅 390px: `document.documentElement.scrollWidth <= document.documentElement.clientWidth` が真か。図の枠の中だけ横に送り、page 全体は横にはみ出さない。
 
 ## 3. 目で見る

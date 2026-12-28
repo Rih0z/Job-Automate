@@ -4,7 +4,7 @@
   "source": {
     "title": "文化審議会「公用文作成の考え方」(令和 4 年 1 月 7 日建議)。主に Ⅲ「伝わる公用文のために」",
     "url": "https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf",
-    "note": "各項目の原文の引用は practices の catalog にある (DOC-66 だけは architecture-diagram-docs の criteria/doc-practices.json)。この file は工程の順と、どの項目をどこで使うかだけを持つ (本文を写さない)。公用文向けの建議を記事に当てるのは、この repo の運用の判断。"
+    "note": "各項目の原文の引用は practices の catalog にある (technical-documentation.doc-66 だけは architecture-diagram-docs の criteria/doc-practices.json)。この file は工程の順と、どの項目をどこで使うかだけを持つ (本文を写さない)。公用文向けの建議を記事に当てるのは、この repo の運用の判断。"
   },
   "catalog": "../../stop-ai-slop-jp/criteria/japanese-writing.json",
   "stages": [
@@ -27,7 +27,7 @@
         "japanese-writing.set-length-limit",
         "japanese-writing.narrow-the-message"
       ],
-      "output": "字数の上限（全体と要約。要約の分量は手順 3 の DOC-157）",
+      "output": "字数の上限（全体と要約。要約の分量は手順 3 の technical-documentation.doc-157）",
       "check": "全体と要約の字数を数えて上限と比べる（記事の JSON の全体の字数は scripts/count_body_chars.py。ほかは道具を決めない）。1 文の長さは check_message_plan.py --text-file（要約の 1 文の字数）と check_concision.py の LN-01 で見る"
     },
     {
@@ -99,7 +99,7 @@
       "practices": [
         "japanese-writing.one-style-per-document",
         "japanese-writing.brackets-usage",
-        "DOC-66",
+        "technical-documentation.doc-66",
         "japanese-writing.replace-classical-forms"
       ],
       "output": "本文",

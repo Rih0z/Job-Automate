@@ -3,7 +3,7 @@ name: specification
 description: "企画書のMarkdownファイルを受け取り、システム概要・技術スタック・機能仕様・データ設計・API設計・特殊機能実装・開発工程・テスト仕様・デプロイ/運用・セキュリティを含む、開発者がそのまま実装に着手できる詳細な技術仕様書（MD形式）に変換する。「企画書を技術仕様書にして」「実装できる仕様書に落とし込んで」「この企画をテックリードとして仕様化して」等で使用。企画書そのものの作成、完成済み仕様書の採点(review-specification を使う)、企画書が無い状態でのゼロからの設計には使わない。"
 metadata:
   provenance: domain-prompt
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # 企画書から技術仕様書生成プロンプト
@@ -192,7 +192,7 @@ const specialFeature = () => {
 描き方の正本は `architecture-diagram-docs` skill で、ここには中身を写さない。仕様書の構成図は、次の 2 つに沿って描く。
 
 - 手順: 同 skill の SKILL.md の「4. 図の種類を選ぶ」と「6. 描く」。仕様書は md なので、図は Mermaid のコードブロックで描き、`accTitle` と `accDescr` を付ける(これらを付けられない `mindmap` と `ishikawa` は使わない)。「6. 描く」のうち、HTML の雛形・部品集と svg の属性の手順は使わない
-- 観点: 同 skill の `criteria/doc-practices.json` の `DOC-15`・`DOC-22`〜`DOC-25`。file が大きいので、全部を読まずに `"id": "DOC-15"` のように id で検索して、その項目の `statement_ja` と `check_ja` を読む
+- 観点: 同 skill の `criteria/doc-practices.json` の `technical-documentation.doc-15`・`technical-documentation.doc-22`〜`technical-documentation.doc-25`。file が大きいので、全部を読まずに `"id": "technical-documentation.doc-15"` のように id で検索して、その項目の `statement` と `check` を読む
 
 同 skill の読み手テストや HTML の検査は、仕様書の中の構成図には求めない。
 
@@ -240,5 +240,6 @@ const specialFeature = () => {
 
 ## 更新履歴
 
+- 1.2.1: 構成図の観点の番号と欄の名前を、共通の形へ移した観点 JSON に合わせた（CR-82）。観点の中身は変えていない。
 - 1.2.0: 仕様書の保存先・名前・同名のファイルがある時の扱いを手順に書いた。構成図の書式を Mermaid に決めた。企画書に無い期間の印を「(推測)」にそろえた。
 - 1.1.0: 出力テンプレートの第 1.1 節にシステム構成図を足し、描き方の正本として `architecture-diagram-docs` を指した。正本が無い repo での扱いを書いた。

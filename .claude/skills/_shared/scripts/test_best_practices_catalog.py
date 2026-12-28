@@ -362,8 +362,8 @@ class RepositoryDeclarationTests(unittest.TestCase):
     カタログを共通の形へ移した時も、この表を直さずに通る。
     """
 
-    MAX_COUNT = {"doc-practices": 160}
-    UNSOURCED = {"doc-practices": {"DOC-04", "DOC-18", "DOC-35", "DOC-156", "DOC-157", "DOC-158", "DOC-159", "DOC-160"}}
+    MAX_COUNT = {}
+    UNSOURCED = {}
 
     def test_migrating_declarations_do_not_grow(self):
         index = json.loads((HERE.parents[3] / BP_REL / "index.json").read_text(encoding="utf-8"))
@@ -376,7 +376,7 @@ class RepositoryDeclarationTests(unittest.TestCase):
                 self.assertLessEqual(set(entry["items"].get("unsourced", [])), self.UNSOURCED.get(entry["id"], set()))
 
     # 期限を判定できない出典（retrieved_on と max_age_days が揃わない）の数の上限。増やさない
-    MAX_UNDATED = {"doc-practices": 0}
+    MAX_UNDATED = {}
 
     def test_undated_sources_do_not_grow(self):
         module, root = load_module(), HERE.parents[3]

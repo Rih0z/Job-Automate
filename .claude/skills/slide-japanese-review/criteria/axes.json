@@ -73,9 +73,9 @@
       "title": "言い回しの自然さ",
       "practices": [
         "japanese-writing.avoid-stock-phrases",
-        "DOC-51"
+        "technical-documentation.doc-51"
       ],
-      "operational_reason": "avoid-stock-phrases が支えるのは型どおりの表現を避けること、DOC-51 が支えるのは大げさな修飾を避けることだけ。直訳調、理由の無い二項対比、文字の折り返しは運用判断。",
+      "operational_reason": "avoid-stock-phrases が支えるのは型どおりの表現を避けること、technical-documentation.doc-51 が支えるのは大げさな修飾を避けることだけ。直訳調、理由の無い二項対比、文字の折り返しは運用判断。",
       "look_for": "直訳調、大げさな修飾、理由のない定型の二項対比（「A ではなく B」）、AI が好む常套句、作業メモや指示文の言い回しが出ていないか。語彙と構造の判断には、`stop-ai-slop-jp` の語彙・構造の一覧を、スライドの書き方（体言止め・箇条書きを許容）に合わせて参照する。",
       "good": "読み手に向けた、普通の業務の言葉。",
       "bad": "「〜を実現します」「〜を可能にします」の連続。依頼文がそのまま見出しになる。"
@@ -97,7 +97,7 @@
       "title": "作業メモ・内部語彙の露出",
       "practices": [
         "japanese-writing.plain-words",
-        "DOC-47"
+        "technical-documentation.doc-47"
       ],
       "operational_reason": "項目が支えるのは、内部の用語と識別子の所だけ。作成時の指示文の露出を数えることと、1 件で不合格にすることは運用判断。",
       "rule": "作成時の指示文、内部の作業用語、識別子がそのままスライドに出ている。",
@@ -135,7 +135,7 @@
   },
   "japanese_items": {
     "catalog": "../../stop-ai-slop-jp/criteria/japanese-writing.json",
-    "other_catalog": "DOC-47 と DOC-51 は ../../architecture-diagram-docs/criteria/doc-practices.json にある。",
+    "other_catalog": "technical-documentation.doc-47 と technical-documentation.doc-51 は ../../architecture-diagram-docs/criteria/doc-practices.json にある。",
     "how_to_use": "観点の practices は、その観点の指摘の根拠になる項目。指摘に当たる項目があれば、fixes の practice に ID を書く。項目に外れているだけで、軸の問いにもブロッカーにも当たらない所は減点しない。項目と、軸の文か not_penalized が食い違う時は、軸の文と not_penalized に従う。どの観点にも not_used にも無い項目は、後からカタログに増えた物で、使うかをまだ決めていない。",
     "not_used": [
       {

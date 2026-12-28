@@ -27,7 +27,7 @@
                            conformant はファイル名か項目 ID で照らす。migrating は項目の形が違うのでファイル名だけで照らし、
                            見つからなくても違反にしない。
                            使う側に書かれた項目 ID（<領域名>.<名前> と、移行中のカタログの DOC-65 の形）が登録簿に
-                           無ければ 1。範囲と列挙の書き方（DOC-06〜10、DOC-56・77）は、先頭の ID だけを見る。領域名・
+                           無ければ 1。範囲と列挙の書き方（<領域名>.doc-06〜10）は、先頭の ID だけを見る。領域名・
                            大文字・下線の書き損じと、領域名を省いた書き方は見つけない。移行中のカタログの、
                            ほかの形の ID は見ない。
                            conformant の項目がどこからも引かれず、カタログの ext.uncited（[{ids, reason}]）にも無ければ 1。
@@ -408,7 +408,7 @@ def validate_catalog(data, catalog_id, *, bodies=None):
             for pr in raw_practices:
                 if not isinstance(pr, dict):
                     continue
-                for ev in pr.get("evidence") or []:
+                for ev in pr["evidence"] if isinstance(pr.get("evidence"), list) else []:
                     if (isinstance(ev, dict) and ev.get("source_id") == sid and ev.get("quote_kind") == "verbatim"
                             and isinstance(ev.get("quote"), str) and squash(ev["quote"]) not in text):
                         errors.append("%s%s: quote: not found（%s の本文に逐語で無い）" % (top, pr.get("id"), sid))

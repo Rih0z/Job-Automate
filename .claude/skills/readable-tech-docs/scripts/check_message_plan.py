@@ -31,7 +31,7 @@ import unicodedata
 from pathlib import Path
 
 # lead = 要約の冒頭で本質 (最も驚いたこと・前回から何が変わったか) を先に言い切る段。使うなら最初に置く
-# 方法 (method) は結果の後ろ (DOC-153: 問い → 数字つきの結論 → 何をどう調べたか → 意味)
+# 方法 (method) は結果の後ろ (technical-documentation.doc-153: 問い → 数字つきの結論 → 何をどう調べたか → 意味)
 ROLES = ("lead", "question", "result", "method", "contrast", "meaning", "limit", "next")
 DEFAULTS = {"max_sentences": 5, "max_commas_per_sentence": 3, "max_chars_per_sentence": 120}
 SPLIT = re.compile(r"(?<=[。！？])")

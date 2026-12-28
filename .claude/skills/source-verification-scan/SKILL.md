@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob, WebFetch, Agent, Write, Bash(python .claude/ski
 argument-hint: "[検査対象ファイルのパス(複数可)]"
 metadata:
   provenance: author-preference
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 
 # ソース検証スキャン(非公開情報・伝聞・捏造導線チェック)
@@ -102,6 +102,7 @@ python .claude/skills/_shared/scripts/append_review_record.py <一時JSONファ�
 
 作成: 2026-09-01(非公開情報スキャナの設計から汎用パターンを抽出)。version を上げた時に、先頭へ 1 行足す。
 
+- 1.4.2 (2026-12-28): 根拠の項目の番号 1 つを、共通の形へ移した観点 JSON の id に直した (CR-82)。観点の文と判定は変えていない。
 - 1.4.1 (2026-12-25): カテゴリごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。観点の文と判定は変えていない。手動専用であることと起動の仕方を説明の先頭に書き、WebFetch と原文の取得の使い分けを書いた。推奨処置の語と検査エージェントの呼び名をそろえ、評価シナリオを足し、更新履歴を箇条書きにした。
 - 1.4 (2026-12-25): 表現の中立化が、出典の無い一般論を残せると読めた所を直し、残る文の全部を公開出典で確認できる時に限った（CR-197）。
 - 1.3 (2026-12-25): 記録に残った BLOCKER の一覧（`blocking_findings`）を書き、判定と食い違う記録は保存されないことと、その時の直し方を書いた（CR-213）。

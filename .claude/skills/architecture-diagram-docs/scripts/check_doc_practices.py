@@ -1,35 +1,31 @@
 #!/usr/bin/env python3
-"""check_doc_practices.py — 文書整備の観点 JSON を検査し、出典を取り直す。
+"""check_doc_practices.py — 文書整備の観点 JSON（カタログの共通の形 best-practice-catalog/v1）を検査し、出典を取り直す。
 
-読む形は 2 つ: doc-practices/v1 と、カタログの共通の形 best-practice-catalog/v1（移行の間だけ両方を読む。CR-82）。
-共通の形は、欄・出典・引用・本文との照合を best_practices_catalog.py の validate_catalog に任せ、ここではこの
-カタログに固有の決まり（id の番号の形・ext の欄・必須の観点の根拠・引用の長さ・採否の参照）だけを見る。
+欄・出典・引用・本文との照合は best_practices_catalog.py の validate_catalog に任せ、ここではこのカタログに固有の
+決まり（id の番号の形・ext の欄・必須の観点の根拠・引用の長さ・採否の参照）だけを見る。
 
 使い方:
   python check_doc_practices.py check <doc-practices.json> [--sources-dir D]
   python check_doc_practices.py fetch <doc-practices.json> --out D
 
-check: 必須キー・値の種類・id の一意と書式・参照の解決・must_pass の根拠（verbatim の出典からの verbatim 引用）・
-       引用の長さ（verbatim は 15 字以上、どれも 30 語以内）・repo-practice の決まり・全出典の license を見る。
+check: 共通の検査に加えて、id の番号の形・ext の必須の欄と列挙・必須の観点の根拠（本文を読んだ出典からの verbatim 引用）と
+       normativity の対応・引用の長さ（verbatim は 15 字以上、どれも 30 語以内）・repo-practice の決まり・全出典の sha256 を見る。
        --sources-dir を付けると、D/<source id>.html の sha256 と、verbatim の引用が本文（タグ・script・style を除き、
        実体参照を展開し、空白を 1 つに詰めた文字列）に含まれることも見る。
 fetch: JSON の各出典の url を取り直し、D に無い本文だけを D/<source id>.html に保存する（sha は check で照合する）。
        既にある本文は上書きせず、違う時は "WARN: <source id>: ..." で知らせる。取り直しの手順は SKILL.md の「観点 JSON を直す時」。
 
-出力: 誤りは stderr に 1 件 1 行 "<位置>: <キー>: <内容>"。警告と案内は stdout に "WARN: ..."。
+出力: check の誤りは stderr に 1 件 1 行 "doc-practices:<位置>: <キー>: <内容>"（最上位は "doc-practices: top: ..."）。
+      fetch の誤りは "<source id>: <段>: <内容>"。警告と案内は stdout に "WARN: ..."。
 終了コード: 0 = 合格（警告は合否に影響しない）/ 1 = 誤りあり / 2 = 引数・ファイル・JSON の読み込みの誤りと、fetch の保存の失敗（途中で止まる）
          / 3 = 想定外の例外（"internal: <型>: <文>" の 1 行）。
-標準ライブラリだけを使う。共通の形の検査には best_practices_catalog.py が要る（同じディレクトリか、../../_shared/scripts）。
+標準ライブラリだけを使う。best_practices_catalog.py が要る（同じディレクトリか、../../_shared/scripts）。
 """
 import argparse
-import hashlib
-import html
-import json
 import os
 import re
 import sys
 import urllib.request
-from datetime import date
 from pathlib import Path
 
 # 共通の検査の script は、この file の実体と同じディレクトリ（commit の前の検査は 2 つを並べて置く）、次に skill の隣の
@@ -44,16 +40,12 @@ except ImportError:
     common = None
 
 CATALOG_ID = "doc-practices"
-CATALOG_SCHEMA = "best-practice-catalog/v1"
-SCHEMA = "doc-practices/v1"
-TOP_KEYS = ("schema", "retrieved", "purpose", "method", "sources", "viewpoints", "vendor_skills",
-            "not_found", "disagreements", "must_pass_rule")
-NONEMPTY_TOP = ("sources", "viewpoints", "vendor_skills")
+TOP_EXT_KEYS = ("how_to_read", "retrieved", "purpose", "method", "must_pass_rule", "vendor_skills", "not_found",
+                "disagreements")
+TOP_EXT_OPTIONAL = ("situations", "uncited", "same_refs")  # best_practices_catalog.py が読む任意の欄
+PRACTICE_EXT_KEYS = ("phase", "check_method", "must_pass", "origin")
+SOURCE_EXT_KEYS = ("kind", "method")
 METHOD_KEYS = ("how_read", "origin_rule", "paraphrase_rule", "cache", "license_policy", "reverify")
-SOURCE_KEYS = ("id", "title", "publisher", "url", "kind", "retrieved_on", "max_age_days", "method", "sha256",
-               "read_status", "license")
-VIEWPOINT_KEYS = ("id", "phase", "statement_ja", "check_ja", "check_method", "must_pass", "origin", "sources")
-VP_SOURCE_KEYS = ("id", "quote", "quote_kind")
 VENDOR_KEYS = ("vendor", "name", "url", "license", "adopted", "rejected")
 REJECTED_KEYS = ("what", "why")
 DISAGREEMENT_KEYS = ("topic", "positions_ja", "resolution_ja", "viewpoints")
@@ -61,44 +53,23 @@ DISAGREEMENT_KEYS = ("topic", "positions_ja", "resolution_ja", "viewpoints")
 ENUMS = {
     "kind": ("official-vendor", "vendor-skill", "standard", "community-standard", "style-guide"),
     "method": ("raw-http",),
-    "read_status": ("verbatim", "partial"),
     "phase": ("plan", "structure", "writing", "diagram", "notation", "accessibility", "decision", "accuracy",
               "verification"),
     "check_method": ("machine", "agent", "human"),
     "origin": ("anthropic", "openai", "google", "standard", "community", "government", "repo-practice"),
-    "quote_kind": ("verbatim", "paraphrase"),
     "vendor": ("anthropic", "openai", "google"),
 }
-# DOC- に続く 01〜99 の 2 桁か、先頭が 0 でない 3 桁（100〜999）。\d は ASCII 以外の数字にも当たるので [0-9] を使う。
-# DOC-00 と先頭が 0 の 3 桁（DOC-010 は DOC-10 と同じ番号の別の綴り）は誤り。上限は DOC-999。超える時はこの正規表現を広げ、試験を先に足す。
-VIEWPOINT_ID = re.compile(r"DOC-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
-SOURCE_ID = re.compile(r"[a-z0-9-]+")
-SHA256 = re.compile(r"[0-9a-f]{64}")
-DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+# technical-documentation.doc- に続く 01〜99 の 2 桁か、先頭が 0 でない 3 桁（100〜999）。\d は ASCII 以外の数字にも当たるので
+# [0-9] を使う。00 と先頭が 0 の 3 桁（010 は 10 と同じ番号の別の綴り）は誤り。上限は 999。超える時は、試験を先に足して式を広げる。
+PRACTICE_ID = re.compile(r"technical-documentation\.doc-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
+SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")  # fetch の保存名にもなる
 PLACEHOLDER_SHA = "0" * 64  # 出典を足す時に仮に入れる値（SKILL.md の「出典を足す・取り直す手順」）
 # 逐語の引用が短すぎると、出典の本文のどこにでも当たって照合の意味が無くなる。15 字は、1〜2 語の句を外し、短い 1 文を通す下限（運用の値）。
 MIN_VERBATIM_CHARS = 15
-# 引用の長さの上限。criteria/doc-practices.json の method.license_policy（短い逐語の目安 30 語以内）と同じ値にする。
+# 引用の長さの上限。criteria/doc-practices.json の ext.method.license_policy（短い逐語の目安 30 語以内）と同じ値にする。
 MAX_QUOTE_WORDS = 30
 # 観点がこれより少ない時は、観点 JSON を取り違えた・中身が欠けた疑いとして警告する（合否には影響しない。運用の値）。
 WARN_MIN_VIEWPOINTS = 10
-
-_SKIP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1\s*>")
-_TAG = re.compile(r"(?s)<[^>]+>")
-_SPACE = re.compile(r"\s+")
-
-
-def normalize(raw):
-    """生の本文（bytes）を、引用の照合用の文字列にする。"""
-    text = raw.decode("utf-8", "replace")
-    text = _SKIP_BLOCKS.sub(" ", text)
-    text = _TAG.sub(" ", text)
-    text = html.unescape(text)
-    return _SPACE.sub(" ", text)
-
-
-def _squash(s):
-    return _SPACE.sub(" ", s).strip()
 
 
 def _missing(obj, keys, where, prefix, errors):
@@ -108,27 +79,8 @@ def _missing(obj, keys, where, prefix, errors):
 
 
 def _enum(obj, key, where, errors, prefix=""):
-    if key in obj and obj[key] not in ENUMS[key]:
+    if key in obj and not (isinstance(obj[key], str) and obj[key] in ENUMS[key]):
         errors.append("%s: %s%s: invalid %r" % (where, prefix, key, obj[key]))
-
-
-def _is_date(value):
-    if not (isinstance(value, str) and DATE.fullmatch(value)):
-        return False
-    try:
-        date.fromisoformat(value)
-    except ValueError:
-        return False
-    return True
-
-
-def _items(data, key, errors):
-    """data[key] が配列ならその要素を、そうでなければ誤りを足して空を返す。"""
-    value = data.get(key, [])
-    if not isinstance(value, list):
-        errors.append("top: %s: invalid (配列でない)" % key)
-        return []
-    return value
 
 
 def _not_object(item, where, first_key, errors):
@@ -147,10 +99,15 @@ def _members(obj, key, where, errors):
     return value
 
 
-def _validate_adoption(data, vids, errors):
+def _listed(ext, key):
+    """配列でない時は空を返す（誤りは validate が知らせる）。"""
+    return ext[key] if isinstance(ext.get(key), list) else []
+
+
+def _validate_adoption(ext, vids, errors):
     """vendor_skills と disagreements の形と、観点の参照を見る。"""
     # vendor_skills
-    for i, vs in enumerate(_items(data, "vendor_skills", errors)):
+    for i, vs in enumerate(_listed(ext, "vendor_skills")):
         where = "vendor_skills[%d]" % i
         if _not_object(vs, where, "vendor", errors):
             continue
@@ -167,7 +124,7 @@ def _validate_adoption(data, vids, errors):
             _missing(r, REJECTED_KEYS, where, "rejected[%d]." % j, errors)
 
     # disagreements
-    for i, dg in enumerate(_items(data, "disagreements", errors)):
+    for i, dg in enumerate(_listed(ext, "disagreements")):
         where = "disagreements[%d]" % i
         if _not_object(dg, where, "topic", errors):
             continue
@@ -177,139 +134,6 @@ def _validate_adoption(data, vids, errors):
                 errors.append("%s: viewpoints: invalid %r" % (where, a))
             elif a not in vids:
                 errors.append("%s: viewpoints: unknown viewpoint %s" % (where, a))
-
-
-def validate(data, bodies=None):
-    """data（dict）を検査して誤りの list を返す。bodies（source id → 生の bytes）があれば sha と逐語も見る。"""
-    if is_catalog(data):
-        return validate_shared(data, bodies)
-    errors = []
-    if not isinstance(data, dict):
-        return ["top: schema: invalid (JSON の object でない)"]
-    _missing(data, TOP_KEYS, "top", "", errors)
-    if "schema" in data and data["schema"] != SCHEMA:
-        errors.append("top: schema: invalid %r" % data["schema"])
-    for k in NONEMPTY_TOP:
-        if k in data and isinstance(data[k], list) and not data[k]:
-            errors.append("top: %s: missing (空の配列)" % k)
-    if "method" in data:
-        if isinstance(data["method"], dict):
-            _missing(data["method"], METHOD_KEYS, "method", "", errors)
-        else:
-            errors.append("top: method: invalid (object でない)")
-
-    # sources
-    sources = {}
-    for i, s in enumerate(_items(data, "sources", errors)):
-        if _not_object(s, "sources[%d]" % i, "id", errors):
-            continue
-        sid = s.get("id") if isinstance(s.get("id"), str) else None
-        where = sid or "sources[%d]" % i
-        _missing(s, SOURCE_KEYS, where, "", errors)
-        if "id" in s and not (sid and SOURCE_ID.fullmatch(sid)):
-            errors.append("%s: id: invalid %r（[a-z0-9-]+ に限る）" % (where, s["id"]))
-        if sid and sid in sources:
-            errors.append("%s: id: duplicate" % where)
-        if "retrieved_on" in s and not _is_date(s["retrieved_on"]):
-            errors.append("%s: retrieved_on: invalid %r（YYYY-MM-DD の日付）" % (where, s["retrieved_on"]))
-        if "max_age_days" in s:
-            age = s["max_age_days"]
-            if isinstance(age, bool) or not isinstance(age, int) or age < 1:
-                errors.append("%s: max_age_days: invalid %r（1 以上の整数）" % (where, age))
-        for k in ("kind", "method", "read_status"):
-            _enum(s, k, where, errors)
-        if "sha256" in s and not (isinstance(s["sha256"], str) and SHA256.fullmatch(s["sha256"])):
-            errors.append("%s: sha256: invalid %r" % (where, s["sha256"]))
-        elif s.get("sha256") == PLACEHOLDER_SHA:
-            errors.append("%s: sha256: invalid (仮の値のまま)" % where)
-        if sid:
-            sources[sid] = s
-
-    # viewpoints
-    vids = set()
-    for i, v in enumerate(_items(data, "viewpoints", errors)):
-        if _not_object(v, "viewpoints[%d]" % i, "id", errors):
-            continue
-        vid = v.get("id") if isinstance(v.get("id"), str) else None
-        where = vid or "viewpoints[%d]" % i
-        _missing(v, VIEWPOINT_KEYS, where, "", errors)
-        if "id" in v:
-            if not (vid and VIEWPOINT_ID.fullmatch(vid)):
-                errors.append("%s: id: invalid %r" % (where, v["id"]))
-            if vid and vid in vids:
-                errors.append("%s: id: duplicate" % where)
-            if vid:
-                vids.add(vid)
-        for k in ("phase", "check_method", "origin"):
-            _enum(v, k, where, errors)
-        must = v.get("must_pass")
-        if "must_pass" in v and not isinstance(must, bool):
-            errors.append("%s: must_pass: invalid %r" % (where, must))
-            must = False
-        origin = v.get("origin")
-        if origin == "repo-practice":
-            if must is True:
-                errors.append("%s: must_pass: repo-practice は must_pass にできない" % where)
-            if not v.get("rationale_ja"):
-                errors.append("%s: rationale_ja: missing (repo-practice には理由が要る)" % where)
-        elif "sources" in v and not v["sources"]:
-            errors.append("%s: sources: missing (出典が 1 件以上要る)" % where)
-        strong = False
-        vsrc = v.get("sources") or []
-        if not isinstance(vsrc, list):
-            errors.append("%s: sources: invalid (配列でない)" % where)
-            vsrc = []
-        for j, q in enumerate(vsrc):
-            pre = "sources[%d]." % j
-            if _not_object(q, where, pre + "id", errors):
-                continue
-            _missing(q, VP_SOURCE_KEYS, where, pre, errors)
-            _enum(q, "quote_kind", where, errors, pre)
-            sid, quote, kind = q.get("id"), q.get("quote", ""), q.get("quote_kind")
-            if "id" in q and not isinstance(sid, str):
-                errors.append("%s: %sid: invalid %r" % (where, pre, sid))
-                sid = None
-            elif "id" in q and sid not in sources:
-                errors.append("%s: %sid: unknown source %s" % (where, pre, sid))
-            if isinstance(quote, str):
-                if kind == "verbatim" and len(quote.strip()) < MIN_VERBATIM_CHARS:
-                    errors.append("%s: %squote: verbatim の引用は %d 字以上" % (where, pre, MIN_VERBATIM_CHARS))
-                if len(quote.split()) > MAX_QUOTE_WORDS:
-                    errors.append("%s: %squote: 引用は %d 語以内" % (where, pre, MAX_QUOTE_WORDS))
-            src = sources.get(sid)
-            if kind == "verbatim" and src and src.get("read_status") == "verbatim":
-                strong = True
-            if bodies is not None and kind == "verbatim" and src and sid in bodies and isinstance(quote, str):
-                if _squash(quote) not in normalize(bodies[sid]):
-                    errors.append("%s: %squote: not found in body of %s" % (where, pre, sid))
-        if must is True and origin != "repo-practice" and not strong:
-            errors.append("%s: must_pass: verbatim の出典（read_status verbatim）からの verbatim の引用が要る" % where)
-
-    _validate_adoption(data, vids, errors)
-
-    # bodies
-    if bodies is not None:
-        for sid, s in sources.items():
-            if sid not in bodies:
-                errors.append("%s: body: missing (%s.html が無い)" % (sid, sid))
-            elif s.get("sha256"):
-                actual = hashlib.sha256(bodies[sid]).hexdigest()
-                if actual != s["sha256"]:
-                    errors.append("%s: sha256: mismatch (取得時の本文と違う。今の本文は %s)" % (sid, actual))
-    return errors
-
-
-# 共通の形の id。番号の決まりは VIEWPOINT_ID と同じ。
-PRACTICE_ID = re.compile(r"technical-documentation\.doc-(?:0[1-9]|[1-9][0-9]|[1-9][0-9]{2})")
-TOP_EXT_KEYS = ("how_to_read", "retrieved", "purpose", "method", "must_pass_rule", "vendor_skills", "not_found",
-                "disagreements")
-TOP_EXT_OPTIONAL = ("situations", "uncited", "same_refs")  # best_practices_catalog.py が読む任意の欄
-PRACTICE_EXT_KEYS = ("phase", "check_method", "must_pass", "origin")
-SOURCE_EXT_KEYS = ("kind", "method")
-
-
-def is_catalog(data):
-    return isinstance(data, dict) and data.get("schema") == CATALOG_SCHEMA
 
 
 def _ext_of(obj, keys, where, errors, optional=()):
@@ -325,13 +149,8 @@ def _ext_of(obj, keys, where, errors, optional=()):
     return ext
 
 
-def _enum_ext(ext, key, where, errors):
-    if key in ext and not (isinstance(ext[key], str) and ext[key] in ENUMS[key]):
-        errors.append("%s: ext.%s: invalid %r" % (where, key, ext[key]))
-
-
-def validate_shared(data, bodies=None):
-    """共通の形のカタログを検査して誤りの list を返す。行の頭は、共通の検査と同じ "doc-practices:<位置>: "。"""
+def validate(data, bodies=None):
+    """data を検査して誤りの list を返す。bodies（source id → 生の bytes）があれば sha と逐語も見る。"""
     errors = common.validate_catalog(data, CATALOG_ID, bodies=bodies)
     if not isinstance(data, dict):
         return errors
@@ -350,7 +169,7 @@ def validate_shared(data, bodies=None):
             errors.append("%s: sha256: invalid (仮の値のまま)" % at(sid))
         ext = _ext_of(s, SOURCE_EXT_KEYS, at(sid), errors, optional=("read_status",))
         for k in ("kind", "method"):
-            _enum_ext(ext, k, at(sid), errors)
+            _enum(ext, k, at(sid), errors, "ext.")
 
     ids = set()
     for i, p in enumerate(dicts(data.get("practices"))):
@@ -362,7 +181,7 @@ def validate_shared(data, bodies=None):
                 errors.append("%s: id: invalid（technical-documentation.doc- に、01〜99 か 100〜999 を続ける）" % where)
         ext = _ext_of(p, PRACTICE_EXT_KEYS, where, errors)
         for k in ("phase", "check_method", "origin"):
-            _enum_ext(ext, k, where, errors)
+            _enum(ext, k, where, errors, "ext.")
         must = ext.get("must_pass")
         if "must_pass" in ext and not isinstance(must, bool):
             errors.append("%s: ext.must_pass: invalid %r" % (where, must))
@@ -400,6 +219,9 @@ def validate_shared(data, bodies=None):
     for k in ("how_to_read", "must_pass_rule"):
         if k in ext and not (isinstance(ext[k], str) and ext[k].strip()):
             errors.append("%s: ext.%s: invalid (空でない文字列にする)" % (top, k))
+    for k in ("vendor_skills", "not_found", "disagreements"):
+        if k in ext and not isinstance(ext[k], list):
+            errors.append("%s: ext.%s: invalid (配列でない)" % (top, k))
     if ext.get("vendor_skills") == []:
         errors.append("%s: ext.vendor_skills: missing (空の配列)" % top)
     found = []
@@ -417,11 +239,11 @@ def validate_shared(data, bodies=None):
 
 def warnings(data, errors=()):
     out = []
-    vps = data.get("practices" if is_catalog(data) else "viewpoints") if isinstance(data, dict) else None
+    vps = data.get("practices") if isinstance(data, dict) else None
     n = len(vps) if isinstance(vps, list) else 0
     if n < WARN_MIN_VIEWPOINTS:
         out.append("WARN: 観点が %d 件（%d 件未満）" % (n, WARN_MIN_VIEWPOINTS))
-    if any(": sha256: mismatch" in e or ": sha256: 本文と合わない" in e for e in errors):
+    if any(": sha256: 本文と合わない" in e for e in errors):
         out.append("WARN: sha256 が合わない出典がある。直し方（引用の差し替えと、retrieved_on と sha256 の更新）は、"
                    "SKILL.md の「観点 JSON を直す時」の「出典を足す・取り直す手順」")
     return out
@@ -524,20 +346,14 @@ def _main(argv, opener):
     if not args.cmd:
         ap.print_usage(sys.stderr)
         return 2
-    try:
-        data = json.loads(Path(args.json).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as e:
-        sys.stderr.write("top: file: %s\n" % e)
-        return 2
-    if is_catalog(data) and common is None:
+    if common is None:
         sys.stderr.write("top: module: best_practices_catalog.py が無い（同じディレクトリか ../../_shared/scripts に置く）\n")
         return 2
-    if is_catalog(data):  # 共通の形は重複キーも誤りにする
-        try:
-            data = common.read_json(args.json)
-        except common.InputError as e:
-            sys.stderr.write("top: file: %s\n" % e)
-            return 2
+    try:
+        data = common.read_json(args.json)
+    except common.InputError as e:
+        sys.stderr.write("top: file: %s\n" % e)
+        return 2
     if args.cmd == "fetch":
         errs, stopped = [], False
         try:

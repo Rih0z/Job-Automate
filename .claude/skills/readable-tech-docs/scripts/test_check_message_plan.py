@@ -91,7 +91,7 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(any("数字" in x[2] for x in errs(M.check_plan(p))))
 
     def test_document_without_numbers_needs_a_reason(self):
-        """値の無い文書は、理由を書いた時だけ result の数字を求めない（DOC-153、CR-195 の採点の指摘）。"""
+        """値の無い文書は、理由を書いた時だけ result の数字を求めない（technical-documentation.doc-153、CR-195 の採点の指摘）。"""
         p = plan()
         p["chain"][1]["must_include"] = ["速い"]
         for reason, want in ((None, 1), ("", 1), (True, 1), ("手順の説明で、比べる値が無い", 0)):
@@ -172,9 +172,9 @@ class WritingProcessTests(unittest.TestCase):
         used = [i for s in proc["stages"] for i in s["practices"]]
         docs = base.parents[1] / "architecture-diagram-docs/criteria/doc-practices.json"
         if docs.is_file():
-            have |= {x["id"] for x in json.loads(docs.read_text(encoding="utf-8"))["viewpoints"]}
+            have |= {x["id"] for x in json.loads(docs.read_text(encoding="utf-8"))["practices"]}
         else:
-            used = [i for i in used if not i.startswith("DOC-")]
+            used = [i for i in used if not i.startswith("technical-documentation.")]
         self.assertEqual([i for i in used if i not in have], [])
         self.assertEqual([s["id"] for s in proc["stages"]], ["W%d" % n for n in range(1, len(proc["stages"]) + 1)])
 

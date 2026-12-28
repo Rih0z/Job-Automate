@@ -2,6 +2,10 @@
 
 この記録の `CR-xx` は、移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+## [0.2.23-local] - 2026-12-28
+
+- 根拠の観点の番号を、共通の形へ移した観点 JSON（architecture-diagram-docs 3.0.0）の id に直した（`DOC-65` → `technical-documentation.doc-65`。CR-82）。検査の型・5 軸の問い・配点・合格点・blocker は変えていない。検査の出力の「根拠」の番号も新しい id になる。
+
 ## [0.2.22-local] - 2026-12-27
 
 - 資料が無い時に `conveyance` のどこまでを対象外にするかが、`criteria/scoring.json` の説明では全体、check では一部と食い違っていた。説明と `references/fact-integrity.md` を check にそろえた（CR-233）。対象外は、元の英語の資料が無い時の字面訳の判定と、比較先の資料が無い時の新規かどうかの判定だけ。check・5 軸の問い・配点・合格点・blocker は変えていない。

@@ -13,8 +13,9 @@ allowed-tools: Read Glob Grep Bash
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.2.2"
+  version: "1.2.3"
   history: |
+    1.2.3 (2026-12-28) `other_ids` の例の番号を、共通の形へ移した文書の観点 JSON の id に直した（CR-82）。使う観点・配点・合格点は変えていない。
     1.2.2 (2026-12-27) event-report の attribution 軸に、採点者へ渡す原文（`materials`）と、渡せない時は「未確認」と書くことを足した（CR-233）。軸の問い・配点・合格点は変えていない。
     1.2.1 (2026-12-26) G3 の exceptions への追記が「編集しない」の例外だと書き、終了コード 1 の見分け方と、対になる項目は ID だけを渡すことを直した。偏見や差別につながる表現を、点と合否を変えずに必ず直すよう求める 1 文を、採点者への指示に足した（CR-223）。
     1.2.0 (2026-12-26) 選んだ JSON に、使う軸と blocker に当たる日本語の基準の項目（ID・文・確かめ方）を入れた。やさしい日本語の項目は `--plain` の時だけ渡す。前提の節を足し、採点者が読んでよい file の書き方を JSON の指示とそろえた。
@@ -49,7 +50,7 @@ metadata:
    - `rules`: 14 規則それぞれの扱い（`apply` 適用 / `skip` 指摘しない / `modify` 条件付きで変えて適用 / `conditional` 条件の範囲だけ適用）、条件（`condition`）、`skip` の受け持ち先（`covered_by`）。
    - `axes`: 使う 5 軸の質問文・1/5/10 点の anchor・配点。種類ごとの調整（`override`）があれば、根拠・緩めない点・減点が残る反例を含む。資料のほかに要る物がある軸は `materials` を持つ（今は `event-report` の attribution の原文だけ）。
    - `blockers`: 点に関わらず最優先で是正する項目。
-   - `japanese_items`: 使う軸と blocker に当たる、日本語の基準の項目（ID・題・文・確かめ方）。`stop-ai-slop-jp` の対応表から引くので、この skill には写しを持たない。種類による差は、使う軸の差から出る（`event-report` は stance を使わないので、その項目も入らない）。`other_ids` は別のカタログの項目（例: `DOC-66`）の番号だけを持つ。`plain` は、`--plain` を付けた時は、やさしい日本語の項目と、対になる一般の項目の ID と、指摘の置き場を持ち、付けない時は `applied: false` と当てる場面だけを持つ。対応表の無い版の `stop-ai-slop-jp` では `null`。
+   - `japanese_items`: 使う軸と blocker に当たる、日本語の基準の項目（ID・題・文・確かめ方）。`stop-ai-slop-jp` の対応表から引くので、この skill には写しを持たない。種類による差は、使う軸の差から出る（`event-report` は stance を使わないので、その項目も入らない）。`other_ids` は別のカタログの項目（例: `technical-documentation.doc-66`）の番号だけを持つ。`plain` は、`--plain` を付けた時は、やさしい日本語の項目と、対になる一般の項目の ID と、指摘の置き場を持ち、付けない時は `applied: false` と当てる場面だけを持つ。対応表の無い版の `stop-ai-slop-jp` では `null`。
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
 3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と、手順 2 の JSON と、`stop-ai-slop-jp` のフォルダのパスの 3 つを渡す。`axes` に `materials` を持つ軸がある時だけ、そこに書かれた物も渡す（`event-report` では、報告の元になった発表資料や公式ページの写しなどの原文）。渡した原文と、用意できなかった原文の一覧も採点者に伝える。用意できなかった分は、採点者が原文とのずれを「未確認」と書く。これ以外は渡さない。採点者は、JSON の文がパスを挙げる file（`references/tech-writing.md`・`criteria/calque-terms.json` など）をそのフォルダから読んでよい。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。

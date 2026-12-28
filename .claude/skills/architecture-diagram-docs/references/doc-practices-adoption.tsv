@@ -1,189 +1,189 @@
 draft_id	pages	decision	core_id	reason
-DOC-44	tech-writing/accessibility/self-study/editing-accessibility tech-writing/accessibility/self-study/inclusive-design tech-writing/one/audience	adopted	DOC-46	
-DOC-45	style/jargon tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-47	
-DOC-46	style/abbreviations style/tone style/translation	adopted	DOC-48	
-DOC-47	style/inclusive-documentation style/tone	adopted	DOC-48	生々しい語（graphic language）は、比喩の語として DOC-48 の「比喩」に含めた
-DOC-48	style/translation	adopted	DOC-48	
-DOC-49	style/tone style/translation tech-writing/one/audience	adopted	DOC-49	
-DOC-50	style/dates-times style/translation	adopted	DOC-49	2b の頁（style/dates-times）の本文は、季節で時期を指さないこと（核 DOC-49 にある）の他に足す決まりを持たない（切り分け 2b で確かめた）
-DOC-51	style/tone style/translation	adopted	DOC-50	
-DOC-53	tech-writing/one/clear-sentences	adopted	DOC-50	
-DOC-56	style/inclusive-documentation style/jargon	adopted	DOC-46	
-DOC-57	style/excessive-claims style/inclusive-documentation tech-writing/one/clear-sentences	adopted	DOC-51	
-DOC-58	style/excessive-claims	adopted	DOC-51	「規格への準拠の主張」の部分は範囲外の頁（style/word-list）だけが支えるので外した。最上級・保証の部分を DOC-51 に入れた
-DOC-59	style/prescriptive-documentation	adopted	DOC-52	
-DOC-70	tech-writing/one/audience	adopted	DOC-67	
-DOC-71	tech-writing/one/audience	adopted	DOC-67	
-DOC-73	tech-writing/one/lists-and-tables tech-writing/one/short-sentences tech-writing/one/summary	adopted	DOC-63	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
-DOC-100	style/paragraph-structure tech-writing/one/paragraphs tech-writing/one/summary	adopted	DOC-64	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
-DOC-101	style/paragraph-structure tech-writing/one/paragraphs	adopted	DOC-64	
-DOC-102	tech-writing/one/paragraphs	adopted	DOC-64	
-DOC-103	style/accessibility style/translation tech-writing/one/short-sentences	adopted	DOC-57	2b の頁（style/accessibility）の本文の 1 文 26 語の目安は英語の語数で、日本語に当てはまる決まりを足さない（切り分け 2b で確かめた）
-DOC-104	style/tone	adopted	DOC-57 DOC-62	ぶつ切りの文は DOC-62 に、文を短くする部分は DOC-57 に入れた。冗長な語句は DOC-65 が受け持つ
-DOC-105	style/tone	adopted	DOC-62	
-DOC-106	style/tone	adopted	DOC-62	
-DOC-107	tech-writing/one/short-sentences	adopted	DOC-65	
-DOC-108	tech-writing/one/short-sentences tech-writing/one/summary	adopted	DOC-65	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
-DOC-110	style/translation	adopted	DOC-65	
-DOC-111	style/translation	adopted	DOC-61	
-DOC-112	style/parentheses	adopted	DOC-66	
-DOC-114	style/abbreviations tech-writing/one/words	adopted	DOC-56	切り分け 2a の前試しで、4 本目の文書に当たった（広げて核に入れた）
-DOC-115	tech-writing/one/words	adopted	DOC-55	
-DOC-116	style/abbreviations	adopted	DOC-56	
-DOC-117	style/abbreviations	adopted	DOC-56	
-DOC-119	style/abbreviations style/headings	adopted	DOC-55	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
-DOC-120	style/abbreviations	adopted	DOC-56	
-DOC-123	style/accessibility style/images style/translation	adopted	DOC-72	2b の頁（style/images・style/accessibility）の本文は、本文で同じ説明を与えること（核 DOC-72 にある）の他に足す決まりを持たない。図の流れを本文で説明する決まりは下書き DOC-125・135 として核 DOC-72 に足した（切り分け 2b で確かめた）
+DOC-44	tech-writing/accessibility/self-study/editing-accessibility tech-writing/accessibility/self-study/inclusive-design tech-writing/one/audience	adopted	technical-documentation.doc-46	
+DOC-45	style/jargon tech-writing/accessibility/self-study/editing-accessibility	adopted	technical-documentation.doc-47	
+DOC-46	style/abbreviations style/tone style/translation	adopted	technical-documentation.doc-48	
+DOC-47	style/inclusive-documentation style/tone	adopted	technical-documentation.doc-48	生々しい語（graphic language）は、比喩の語として DOC-48 の「比喩」に含めた
+DOC-48	style/translation	adopted	technical-documentation.doc-48	
+DOC-49	style/tone style/translation tech-writing/one/audience	adopted	technical-documentation.doc-49	
+DOC-50	style/dates-times style/translation	adopted	technical-documentation.doc-49	2b の頁（style/dates-times）の本文は、季節で時期を指さないこと（核 DOC-49 にある）の他に足す決まりを持たない（切り分け 2b で確かめた）
+DOC-51	style/tone style/translation	adopted	technical-documentation.doc-50	
+DOC-53	tech-writing/one/clear-sentences	adopted	technical-documentation.doc-50	
+DOC-56	style/inclusive-documentation style/jargon	adopted	technical-documentation.doc-46	
+DOC-57	style/excessive-claims style/inclusive-documentation tech-writing/one/clear-sentences	adopted	technical-documentation.doc-51	
+DOC-58	style/excessive-claims	adopted	technical-documentation.doc-51	「規格への準拠の主張」の部分は範囲外の頁（style/word-list）だけが支えるので外した。最上級・保証の部分を DOC-51 に入れた
+DOC-59	style/prescriptive-documentation	adopted	technical-documentation.doc-52	
+DOC-70	tech-writing/one/audience	adopted	technical-documentation.doc-67	
+DOC-71	tech-writing/one/audience	adopted	technical-documentation.doc-67	
+DOC-73	tech-writing/one/lists-and-tables tech-writing/one/short-sentences tech-writing/one/summary	adopted	technical-documentation.doc-63	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
+DOC-100	style/paragraph-structure tech-writing/one/paragraphs tech-writing/one/summary	adopted	technical-documentation.doc-64	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
+DOC-101	style/paragraph-structure tech-writing/one/paragraphs	adopted	technical-documentation.doc-64	
+DOC-102	tech-writing/one/paragraphs	adopted	technical-documentation.doc-64	
+DOC-103	style/accessibility style/translation tech-writing/one/short-sentences	adopted	technical-documentation.doc-57	2b の頁（style/accessibility）の本文の 1 文 26 語の目安は英語の語数で、日本語に当てはまる決まりを足さない（切り分け 2b で確かめた）
+DOC-104	style/tone	adopted	technical-documentation.doc-57 technical-documentation.doc-62	ぶつ切りの文は DOC-62 に、文を短くする部分は DOC-57 に入れた。冗長な語句は DOC-65 が受け持つ
+DOC-105	style/tone	adopted	technical-documentation.doc-62	
+DOC-106	style/tone	adopted	technical-documentation.doc-62	
+DOC-107	tech-writing/one/short-sentences	adopted	technical-documentation.doc-65	
+DOC-108	tech-writing/one/short-sentences tech-writing/one/summary	adopted	technical-documentation.doc-65	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
+DOC-110	style/translation	adopted	technical-documentation.doc-65	
+DOC-111	style/translation	adopted	technical-documentation.doc-61	
+DOC-112	style/parentheses	adopted	technical-documentation.doc-66	
+DOC-114	style/abbreviations tech-writing/one/words	adopted	technical-documentation.doc-56	切り分け 2a の前試しで、4 本目の文書に当たった（広げて核に入れた）
+DOC-115	tech-writing/one/words	adopted	technical-documentation.doc-55	
+DOC-116	style/abbreviations	adopted	technical-documentation.doc-56	
+DOC-117	style/abbreviations	adopted	technical-documentation.doc-56	
+DOC-119	style/abbreviations style/headings	adopted	technical-documentation.doc-55	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
+DOC-120	style/abbreviations	adopted	technical-documentation.doc-56	
+DOC-123	style/accessibility style/images style/translation	adopted	technical-documentation.doc-72	2b の頁（style/images・style/accessibility）の本文は、本文で同じ説明を与えること（核 DOC-72 にある）の他に足す決まりを持たない。図の流れを本文で説明する決まりは下書き DOC-125・135 として核 DOC-72 に足した（切り分け 2b で確かめた）
 DOC-139	style/accessibility tech-writing/accessibility/self-study/editing-accessibility	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める。音だけ・拡大表示で全部が伝わるかを試す指針も同じ（切り分け 2b の棚卸し）
-DOC-143	style/accessibility style/paragraph-structure	adopted	DOC-76	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
-DOC-144	style/accessibility style/paragraph-structure	adopted	DOC-76	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
+DOC-143	style/accessibility style/paragraph-structure	adopted	technical-documentation.doc-76	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
+DOC-144	style/accessibility style/paragraph-structure	adopted	technical-documentation.doc-76	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
 DOC-152	style/accessibility style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-153	tech-writing/accessibility/self-study/inclusive-language	adopted	DOC-53	
+DOC-153	tech-writing/accessibility/self-study/inclusive-language	adopted	technical-documentation.doc-53	
 DOC-154	style/inclusive-documentation tech-writing/accessibility/self-study/inclusive-language	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-155	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-156	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-157	style/inclusive-documentation	adopted	DOC-53	
-DOC-158	style/inclusive-documentation style/tone	adopted	DOC-53	
-DOC-159	style/inclusive-documentation	adopted	DOC-53	
+DOC-157	style/inclusive-documentation	adopted	technical-documentation.doc-53	
+DOC-158	style/inclusive-documentation style/tone	adopted	technical-documentation.doc-53	
+DOC-159	style/inclusive-documentation	adopted	technical-documentation.doc-53	
 DOC-160	style/inclusive-documentation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、初出で括弧に入れて触れる・コードの書体で示すという中身は、DOC-53・79 の check_ja の例外として使っている
 DOC-164	style/inclusive-documentation style/translation	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-167	style/dates-times style/translation	adopted	DOC-71	2b の頁（style/dates-times）の本文の、数字だけの日付を YYYY-MM-DD にする決まりを核 DOC-71 に足した。日付を語で書く決まりは、英語の月の名前の綴りを勧めるもので (a) 英語に固有として足さない（切り分け 2b で確かめた）
-DOC-177	style/code-in-text tech-writing/two/editing	adopted	DOC-70	2b の頁（style/code-in-text）の本文が足す決まりは、新しい観点（下書き DOC-178・179 と DOC-180・182・185）にした。核 DOC-70 は引用が 4 件に近く、主題も「コードの書体にする」なので広げない（切り分け 2b で確かめた）
-DOC-183	style/code-in-text style/translation	adopted	DOC-70	2b の頁（style/code-in-text）の本文は、種類の名詞を添えること（核 DOC-70 にある）の他に足す決まりを持たない（切り分け 2b で確かめた）
-DOC-192	style/translation	adopted	DOC-69	
+DOC-167	style/dates-times style/translation	adopted	technical-documentation.doc-71	2b の頁（style/dates-times）の本文の、数字だけの日付を YYYY-MM-DD にする決まりを核 DOC-71 に足した。日付を語で書く決まりは、英語の月の名前の綴りを勧めるもので (a) 英語に固有として足さない（切り分け 2b で確かめた）
+DOC-177	style/code-in-text tech-writing/two/editing	adopted	technical-documentation.doc-70	2b の頁（style/code-in-text）の本文が足す決まりは、新しい観点（下書き DOC-178・179 と DOC-180・182・185）にした。核 DOC-70 は引用が 4 件に近く、主題も「コードの書体にする」なので広げない（切り分け 2b で確かめた）
+DOC-183	style/code-in-text style/translation	adopted	technical-documentation.doc-70	2b の頁（style/code-in-text）の本文は、種類の名詞を添えること（核 DOC-70 にある）の他に足す決まりを持たない（切り分け 2b で確かめた）
+DOC-192	style/translation	adopted	technical-documentation.doc-69	
 DOC-236	tech-writing/two/editing tech-writing/two/summary	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-245	style/tone tech-writing/one/clear-sentences	not_adopted		(i) 判定できるかが文書で割れた
-DOC-246	style/tone tech-writing/two/editing	adopted	DOC-54	
-DOC-247	style/anthropomorphism	adopted	DOC-54	
+DOC-246	style/tone tech-writing/two/editing	adopted	technical-documentation.doc-54	
+DOC-247	style/anthropomorphism	adopted	technical-documentation.doc-54	
 DOC-249	style/tone	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-250	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-251	style/tone tech-writing/two/editing tech-writing/two/summary	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-252	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-253	tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-254	style/tone tech-writing/accessibility/self-study/editing-accessibility tech-writing/two/editing	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
-DOC-270	style/prescriptive-documentation style/procedures	adopted	DOC-73	切り分け 1 で DOC-73 として採った。切り分け 2a で style/procedures の「同じ作業の複数の手順」の決まり（分けて書く）を DOC-73 に足した
-DOC-271	style/prescriptive-documentation	adopted	DOC-73	
-DOC-277	style/timeless-documentation	adopted	DOC-68	
-DOC-278	style/future style/timeless-documentation	adopted	DOC-68	
-DOC-281	style/translation	adopted	DOC-60	
-DOC-283	style/voice tech-writing/one/active-voice	adopted	DOC-58	
-DOC-284	style/sentence-structure style/translation tech-writing/two/editing	adopted	DOC-58	
-DOC-285	style/translation	adopted	DOC-59	
-DOC-286	style/translation	adopted	DOC-59	
-DOC-287	style/translation	adopted	DOC-61	
-DOC-303	style/cross-references style/translation	adopted	DOC-69	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
-DOC-310	tech-writing/one/words	adopted	DOC-74	
-DOC-311	tech-writing/accessibility/self-study/editing-accessibility tech-writing/two/large-docs	adopted	DOC-74	背景の資料へのリンクの部分を、切り分け 1 で DOC-74 に入れた。「迷わないための道案内」の部分は、切り分け 2a で two/large-docs が範囲に入ったので、DOC-74 に足した（目次・関連する資料・次に読むもの）
-DOC-312	style/accessibility tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-75	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
-DOC-313	style/accessibility tech-writing/accessibility/self-study/editing-accessibility	adopted	DOC-75	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
--	style/tone	adopted	DOC-77	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
--	tech-writing/one/paragraphs style/paragraph-structure	adopted	DOC-78	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
--	style/inclusive-documentation	adopted	DOC-79	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
+DOC-270	style/prescriptive-documentation style/procedures	adopted	technical-documentation.doc-73	切り分け 1 で DOC-73 として採った。切り分け 2a で style/procedures の「同じ作業の複数の手順」の決まり（分けて書く）を DOC-73 に足した
+DOC-271	style/prescriptive-documentation	adopted	technical-documentation.doc-73	
+DOC-277	style/timeless-documentation	adopted	technical-documentation.doc-68	
+DOC-278	style/future style/timeless-documentation	adopted	technical-documentation.doc-68	
+DOC-281	style/translation	adopted	technical-documentation.doc-60	
+DOC-283	style/voice tech-writing/one/active-voice	adopted	technical-documentation.doc-58	
+DOC-284	style/sentence-structure style/translation tech-writing/two/editing	adopted	technical-documentation.doc-58	
+DOC-285	style/translation	adopted	technical-documentation.doc-59	
+DOC-286	style/translation	adopted	technical-documentation.doc-59	
+DOC-287	style/translation	adopted	technical-documentation.doc-61	
+DOC-303	style/cross-references style/translation	adopted	technical-documentation.doc-69	2a の頁の本文は足す決まりを持たない（切り分け 2a で確かめた）
+DOC-310	tech-writing/one/words	adopted	technical-documentation.doc-74	
+DOC-311	tech-writing/accessibility/self-study/editing-accessibility tech-writing/two/large-docs	adopted	technical-documentation.doc-74	背景の資料へのリンクの部分を、切り分け 1 で DOC-74 に入れた。「迷わないための道案内」の部分は、切り分け 2a で two/large-docs が範囲に入ったので、DOC-74 に足した（目次・関連する資料・次に読むもの）
+DOC-312	style/accessibility tech-writing/accessibility/self-study/editing-accessibility	adopted	technical-documentation.doc-75	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
+DOC-313	style/accessibility tech-writing/accessibility/self-study/editing-accessibility	adopted	technical-documentation.doc-75	2b の頁（style/accessibility）の本文は足す決まりを持たない（切り分け 2b で確かめた）
+-	style/tone	adopted	technical-documentation.doc-77	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
+-	tech-writing/one/paragraphs style/paragraph-structure	adopted	technical-documentation.doc-78	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
+-	style/inclusive-documentation	adopted	technical-documentation.doc-79	下書きの候補に無かった指針。成果物レビューで、切り分け 1 の頁の本文から足した
 -	style/abbreviations	not_adopted		(a) 英語に固有: 略語を動詞として使わない決まり。日本語の「〜する」で動詞にする用法は語の作り方が違い、当てはめの根拠が出典に無い
 -	style/tone	not_adopted		(a) 英語に固有: please を多用しない決まり。日本語の敬語（「〜してください」）は扱いが違い、当てはめの根拠が出典に無い
-G-1	tech-writing/one/words	adopted	DOC-104	切り分け 2a の前試しで、4 本目の文書に当たった（仮の id G-1）
+G-1	tech-writing/one/words	adopted	technical-documentation.doc-104	切り分け 2a の前試しで、4 本目の文書に当たった（仮の id G-1）
 -	tech-writing/two/editing style/translation	not_adopted		(a) 英語に固有: 読み手を you で呼び、the user・we を使わない決まり。日本語の文書は二人称の代名詞を省くのが普通で、当てはめの根拠が出典に無い
 -	style/translation	not_adopted		(c) 指針を持たない: 句読点を「適切に」使うとだけ書き、日本語に当てはめられる具体的な指針が本文に無い。日本語の句読点はその repo の文体の決まりに任せる
 -	tech-writing/one/words	not_adopted		(a) 英語の文書の書式に固有: 略語の初出を太字にする決まり（style-abbreviations は斜体とし、出典どうしでも割れる）。文字の装飾は文の層の観点にしない
 -	style/inclusive-documentation	not_adopted		(g) 未検証: 高齢の人について書く時は、年齢を関係する時だけ書き、年齢の層を一括りにする言い方を避ける指針。試しの 4 本に高齢の人について書いた所が無く、当てられない。その記述を持つ文書で試せた時に足す
 DOC-62	tech-writing/two/large-docs tech-writing/two/summary	not_adopted		(i) 判定できるかが文書で割れた
-DOC-63	tech-writing/two/large-docs	adopted	DOC-80	
+DOC-63	tech-writing/two/large-docs	adopted	technical-documentation.doc-80	
 DOC-64	tech-writing/two/large-docs	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
-DOC-65	tech-writing/one/documents tech-writing/two/large-docs	adopted	DOC-81	
-DOC-66	tech-writing/two/large-docs	adopted	DOC-92	
+DOC-65	tech-writing/one/documents tech-writing/two/large-docs	adopted	technical-documentation.doc-81	
+DOC-66	tech-writing/two/large-docs	adopted	technical-documentation.doc-92	
 DOC-67	tech-writing/two/large-docs	not_adopted		(b) 既存の観点と同じ: 核 DOC-09 と同じ決まり
 DOC-68	tech-writing/two/large-docs	not_adopted		(b) 既存の観点と同じ: 核 DOC-09 と同じ決まり
-DOC-69	tech-writing/one/documents	adopted	DOC-82	
+DOC-69	tech-writing/one/documents	adopted	technical-documentation.doc-82	
 DOC-74	style/accessibility tech-writing/two/large-docs	not_adopted		(b) 既存の観点と同じ: 核 DOC-64 と同じ決まり
-DOC-75	tech-writing/two/large-docs	adopted	DOC-80	
-DOC-76	style/lists tech-writing/one/lists-and-tables tech-writing/one/summary	adopted	DOC-83	
-DOC-77	style/procedures	adopted	DOC-93	
-DOC-78	style/lists	adopted	DOC-83	
-DOC-79	style/lists	adopted	DOC-84	
-DOC-80	style/lists	adopted	DOC-83	
+DOC-75	tech-writing/two/large-docs	adopted	technical-documentation.doc-80	
+DOC-76	style/lists tech-writing/one/lists-and-tables tech-writing/one/summary	adopted	technical-documentation.doc-83	
+DOC-77	style/procedures	adopted	technical-documentation.doc-93	
+DOC-78	style/lists	adopted	technical-documentation.doc-83	
+DOC-79	style/lists	adopted	technical-documentation.doc-84	
+DOC-80	style/lists	adopted	technical-documentation.doc-83	
 DOC-81	style/lists	not_adopted		(d) 文書でない対象: 番号を手で振るかは書く道具の操作で、表示される文書からは判定できない
-DOC-82	style/lists	adopted	DOC-84	
-DOC-83	style/lists style/tables tech-writing/one/lists-and-tables	adopted	DOC-84	
-DOC-86	style/procedures	adopted	DOC-92	
-DOC-89	style/accessibility style/tables	adopted	DOC-85	
-DOC-90	style/tables tech-writing/one/lists-and-tables	adopted	DOC-86	
-DOC-91	tech-writing/one/lists-and-tables	adopted	DOC-87	
-DOC-92	style/accessibility style/tables	adopted	DOC-86	
-DOC-93	style/accessibility style/tables	adopted	DOC-87	
-DOC-94	style/tables	adopted	DOC-88	
-DOC-95	style/tables	adopted	DOC-85	
-DOC-96	style/tables	adopted	DOC-88	
-DOC-97	style/tables	adopted	DOC-88	
-DOC-98	style/accessibility style/tables	adopted	DOC-85	
+DOC-82	style/lists	adopted	technical-documentation.doc-84	
+DOC-83	style/lists style/tables tech-writing/one/lists-and-tables	adopted	technical-documentation.doc-84	
+DOC-86	style/procedures	adopted	technical-documentation.doc-92	
+DOC-89	style/accessibility style/tables	adopted	technical-documentation.doc-85	
+DOC-90	style/tables tech-writing/one/lists-and-tables	adopted	technical-documentation.doc-86	
+DOC-91	tech-writing/one/lists-and-tables	adopted	technical-documentation.doc-87	
+DOC-92	style/accessibility style/tables	adopted	technical-documentation.doc-86	
+DOC-93	style/accessibility style/tables	adopted	technical-documentation.doc-87	
+DOC-94	style/tables	adopted	technical-documentation.doc-88	
+DOC-95	style/tables	adopted	technical-documentation.doc-85	
+DOC-96	style/tables	adopted	technical-documentation.doc-88	
+DOC-97	style/tables	adopted	technical-documentation.doc-88	
+DOC-98	style/accessibility style/tables	adopted	technical-documentation.doc-85	
 DOC-99	style/tables	not_adopted		(d) 文書でない対象: 表を画面の幅に合わせて崩れない作りにするのは、表示する site の CSS の決まり
 DOC-113	style/footnotes style/tables	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった（参照の記号のある脚注が無い）。その要素を持つ文書で試せた時に足す。脚注を使う時の書き方（上付きの番号で頁の末尾に置く、表の脚注は表の直後に置く）も同じ理由で足さない
 DOC-124	style/accessibility style/tables	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-128	style/accessibility style/procedures	adopted	DOC-89	
+DOC-128	style/accessibility style/procedures	adopted	technical-documentation.doc-89	
 DOC-138	style/cross-references	not_adopted		(i) 判定できるかが文書で割れた
-DOC-141	style/accessibility style/lists	adopted	DOC-90	
-DOC-161	style/examples	adopted	DOC-91	
-DOC-162	style/examples	adopted	DOC-91	
+DOC-141	style/accessibility style/lists	adopted	technical-documentation.doc-90	
+DOC-161	style/examples	adopted	technical-documentation.doc-91	
+DOC-162	style/examples	adopted	technical-documentation.doc-91	
 DOC-165	style/examples	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-166	style/examples	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-201	tech-writing/two/sample-code tech-writing/two/summary	adopted	DOC-91	
-DOC-219	style/code-syntax style/procedures	adopted	DOC-92	
+DOC-201	tech-writing/two/sample-code tech-writing/two/summary	adopted	technical-documentation.doc-91	
+DOC-219	style/code-syntax style/procedures	adopted	technical-documentation.doc-92	
 DOC-255	tech-writing/two/llms	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
 DOC-256	tech-writing/two/llms	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
-DOC-257	style/procedures	adopted	DOC-93	
-DOC-258	tech-writing/one/lists-and-tables tech-writing/one/summary	adopted	DOC-93	
+DOC-257	style/procedures	adopted	technical-documentation.doc-93	
+DOC-258	tech-writing/one/lists-and-tables tech-writing/one/summary	adopted	technical-documentation.doc-93	
 DOC-259	style/procedures	not_adopted		(b) 既存の観点と同じ: 核 DOC-58 と同じ決まり
 DOC-260	style/procedures	not_adopted		(b) 既存の観点と同じ: 核 DOC-58 と同じ決まり
-DOC-261	style/procedures	adopted	DOC-95	
-DOC-262	style/notices style/procedures	adopted	DOC-94	
+DOC-261	style/procedures	adopted	technical-documentation.doc-95	
+DOC-262	style/notices style/procedures	adopted	technical-documentation.doc-94	
 DOC-263	style/procedures	not_adopted		(g) 未検証: 任意の段に段の頭で「任意:」の印を付け、一部の読み手だけの節は見出しの頭に印を付ける指針。試しの 4 本に任意の段・節が無く、確認の当て直し（round 9）で 4 本とも N/A だった。その要素を持つ文書で試せた時に足す
-DOC-264	style/procedures	adopted	DOC-94	
+DOC-264	style/procedures	adopted	technical-documentation.doc-94	
 DOC-265	style/procedures	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、1 段の手順を 1 項目で書いてよいという中身は、DOC-83 の check_ja の例外として使っている
-DOC-266	style/procedures	adopted	DOC-95	
-DOC-267	style/procedures	adopted	DOC-95	
-DOC-268	style/procedures	adopted	DOC-94	
+DOC-266	style/procedures	adopted	technical-documentation.doc-95	
+DOC-267	style/procedures	adopted	technical-documentation.doc-95	
+DOC-268	style/procedures	adopted	technical-documentation.doc-94	
 DOC-274	style/procedures	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
 DOC-275	style/procedures	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す。なお、Enter を同じ段に含めるという中身は、DOC-93 の adaptation_ja の例外の元として使っている
-DOC-289	style/cross-references	adopted	DOC-96	
-DOC-290	style/cross-references	adopted	DOC-96	
-DOC-291	style/cross-references style/other-sources	adopted	DOC-97	
-DOC-292	style/cross-references	adopted	DOC-96	
-DOC-294	style/cross-references	adopted	DOC-96	
-DOC-295	style/accessibility style/cross-references style/link-text	adopted	DOC-98	
-DOC-296	style/cross-references	adopted	DOC-98	
-DOC-297	style/cross-references	adopted	DOC-99	
-DOC-298	style/cross-references	adopted	DOC-99	
-DOC-299	style/cross-references	adopted	DOC-98	
-DOC-300	style/code-in-text style/cross-references	adopted	DOC-98	
+DOC-289	style/cross-references	adopted	technical-documentation.doc-96	
+DOC-290	style/cross-references	adopted	technical-documentation.doc-96	
+DOC-291	style/cross-references style/other-sources	adopted	technical-documentation.doc-97	
+DOC-292	style/cross-references	adopted	technical-documentation.doc-96	
+DOC-294	style/cross-references	adopted	technical-documentation.doc-96	
+DOC-295	style/accessibility style/cross-references style/link-text	adopted	technical-documentation.doc-98	
+DOC-296	style/cross-references	adopted	technical-documentation.doc-98	
+DOC-297	style/cross-references	adopted	technical-documentation.doc-99	
+DOC-298	style/cross-references	adopted	technical-documentation.doc-99	
+DOC-299	style/cross-references	adopted	technical-documentation.doc-98	
+DOC-300	style/code-in-text style/cross-references	adopted	technical-documentation.doc-98	
 DOC-301	style/cross-references	not_adopted		(g) 未検証: 試しの 4 本でどれも当たる要素が無かった。その要素を持つ文書で試せた時に足す
-DOC-302	style/cross-references	adopted	DOC-99	
-DOC-304	style/cross-references	adopted	DOC-99	
-DOC-305	style/accessibility style/cross-references style/link-text	adopted	DOC-100	
-DOC-306	style/cross-references	adopted	DOC-100	
-DOC-307	style/cross-references	adopted	DOC-100	
-DOC-308	style/cross-references	adopted	DOC-100	目次からの外部へのリンクは、できる限り避け、置く時は外へ出ることを示す（DOC-100）
-DOC-314	style/accessibility style/headings	adopted	DOC-75	
-DOC-315	style/headings	adopted	DOC-101	
-DOC-316	style/accessibility style/headings	adopted	DOC-101	
-DOC-318	style/headings	adopted	DOC-102	
-DOC-319	style/headings	adopted	DOC-102	
-DOC-320	style/headings	adopted	DOC-102	
+DOC-302	style/cross-references	adopted	technical-documentation.doc-99	
+DOC-304	style/cross-references	adopted	technical-documentation.doc-99	
+DOC-305	style/accessibility style/cross-references style/link-text	adopted	technical-documentation.doc-100	
+DOC-306	style/cross-references	adopted	technical-documentation.doc-100	
+DOC-307	style/cross-references	adopted	technical-documentation.doc-100	
+DOC-308	style/cross-references	adopted	technical-documentation.doc-100	目次からの外部へのリンクは、できる限り避け、置く時は外へ出ることを示す（DOC-100）
+DOC-314	style/accessibility style/headings	adopted	technical-documentation.doc-75	
+DOC-315	style/headings	adopted	technical-documentation.doc-101	
+DOC-316	style/accessibility style/headings	adopted	technical-documentation.doc-101	
+DOC-318	style/headings	adopted	technical-documentation.doc-102	
+DOC-319	style/headings	adopted	technical-documentation.doc-102	
+DOC-320	style/headings	adopted	technical-documentation.doc-102	
 DOC-321	style/headings	not_adopted		(g) 未検証: 任意の段に段の頭で「任意:」の印を付け、一部の読み手だけの節は見出しの頭に印を付ける指針。試しの 4 本に任意の段・節が無く、確認の当て直し（round 9）で 4 本とも N/A だった。その要素を持つ文書で試せた時に足す
-DOC-324	style/notices	adopted	DOC-103	
-DOC-325	style/notices	adopted	DOC-103	
+DOC-324	style/notices	adopted	technical-documentation.doc-103	
+DOC-325	style/notices	adopted	technical-documentation.doc-103	
 -	style/notices	not_adopted		(g) 未検証: 注意（Caution）と警告（Warning）を危険の度合い（取り消せない操作か）で分ける指針。試しの 4 本に注意・警告が無く当てられない。その要素を持つ文書で試せた時に足す
--	tech-writing/one/documents	adopted	DOC-105	成果物レビューで、範囲外の書き方の指針を落としていたと分かった。DOC-02 は変えないので新しい観点にした
+-	tech-writing/one/documents	adopted	technical-documentation.doc-105	成果物レビューで、範囲外の書き方の指針を落としていたと分かった。DOC-02 は変えないので新しい観点にした
 -	style/cross-references	not_adopted		(d) 文書でない対象: リンクの文字に下線を引く・訪問済みのリンクの色を変える指針。文書でなく表示する site の書式（CSS）の決まり
--	style/tables	adopted	DOC-85	各項目が 3 つ以上の関係するデータを持つ時は表にする指針。成果物レビュー 4 回目で、DOC-85 と向きが逆で同じではないと分かったので、DOC-85 に足した
+-	style/tables	adopted	technical-documentation.doc-85	各項目が 3 つ以上の関係するデータを持つ時は表にする指針。成果物レビュー 4 回目で、DOC-85 と向きが逆で同じではないと分かったので、DOC-85 に足した
 -	style/tables	not_adopted		(g) 未検証: できる限り表へリンクせず、表の番号で指す指針。DOC-88 は近くに複数の表がある時に番号で指すことだけを持ち、表へのリンクの部分は持たない。試しの 4 本に表へのリンクが無く当てられない。その要素を持つ文書で試せた時に足す
 -	tech-writing/two/summary	not_adopted		(b) 既存の観点と同じ: サンプルコードを正確・明快・短く、注釈つきにする指針は、切り分け 2b で DOC-107・DOC-108（コード例の動かし方と中身）に入れた。難しさに幅のある例を示す指針は下書き DOC-202 と同じで、試しの 4 本に当たらず (g)
--	style/headings	adopted	DOC-101	成果物レビューで落としていたと分かった 2 つ（節の見出しを中身の種類で書き分ける、文書の組の中で頁の題を固有にする）を DOC-101 に足した
+-	style/headings	adopted	technical-documentation.doc-101	成果物レビューで落としていたと分かった 2 つ（節の見出しを中身の種類で書き分ける、文書の組の中で頁の題を固有にする）を DOC-101 に足した
 -	style/examples	not_adopted		(g) 未検証: 例の人物に Alice・Bob を使うのは、それを使う仕様を指す時だけにする指針と、例のメールアドレスに人名・製品名・作った名前を使わない指針。試しの 4 本に例の人物とメールアドレスが無く当てられない
 -	style/notices	not_adopted		(g) 未検証: 成功（Success）の注記は動きのある内容だけで使う指針。試しの 4 本に成功の注記が無く当てられない
 -	style/cross-references	not_adopted		(a) 英語に固有: リンクにしない参照で、作品全体をイタリックで示す指針。イタリックは日本語の書式に無い
 -	style/cross-references	not_adopted		(e) 範囲外（段 D に回す）: リンクにしない参照で、節の名前を引用符で示す指針。日本語ではかぎ括弧に当たるが、リンクでない参照の表記は文体の決まり（stop-ai-slop-jp の段 D）で扱う
 -	style/headings	not_adopted		(b) 既存の観点と同じ: 節の組を「次の節」と呼び、「この節」「これらの節」のような曖昧な指示語を使わない指針。核 DOC-12（曖昧な指示語を避ける）と同じ
--	style/procedures	adopted	DOC-95	成果物レビューで落としていたと分かった 2 つ（理由は操作の後、結果は操作と同じ段）を DOC-95 に足した
--	style/tables	adopted	DOC-86 DOC-88	成果物レビューで落としていたと分かった 2 つ（scope の属性を DOC-86、表の番号つきの題を DOC-88）に足した
+-	style/procedures	adopted	technical-documentation.doc-95	成果物レビューで落としていたと分かった 2 つ（理由は操作の後、結果は操作と同じ段）を DOC-95 に足した
+-	style/tables	adopted	technical-documentation.doc-86 technical-documentation.doc-88	成果物レビューで落としていたと分かった 2 つ（scope の属性を DOC-86、表の番号つきの題を DOC-88）に足した
 -	tech-writing/two/llms	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（LLM への指示の出し方〈役割・読み手・文書の種類・目的・文体・制約を書く、部分を渡す、繰り返して直す、校正・文体・論理の点検・形式の変換・要約を頼む〉の 20 件。棚卸しで数えた）
 -	tech-writing/two/summary	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（LLM に詳しい指示を出す・直させる・要約させる、の 3 件。two/llms の頁のまとめ）
 -	tech-writing/one/documents	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（冒頭の要点の頁を何度も直す）
@@ -195,28 +195,28 @@ DOC-325	style/notices	adopted	DOC-103
 -	style/notices	not_adopted		(h) 書き手の作業: 文書の中身からは判定できない。書く手順の側に置くかは段 F で決める（注記にするか迷う時は、まず本文で書いてから決める）
 -	style/examples	not_adopted		(a) 英語に固有: 例の人物の姓を名の後の頭文字（Quinn N.）で書く指針。英語の人名の書き方の決まり
 -	style/notices	not_adopted		(b) 既存の観点と同じ: 前の文を言い直すだけの情報を注記にしない指針。言い直しは削れる情報として核 DOC-65 で数える
-DOC-84	style/code-samples tech-writing/two/sample-code	adopted	DOC-106	
-DOC-85	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
-DOC-87	style/accessibility	adopted	DOC-117	
-DOC-118	style/images	adopted	DOC-121	
+DOC-84	style/code-samples tech-writing/two/sample-code	adopted	technical-documentation.doc-106	
+DOC-85	style/images	adopted	technical-documentation.doc-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
+DOC-87	style/accessibility	adopted	technical-documentation.doc-117	
+DOC-118	style/images	adopted	technical-documentation.doc-121	
 DOC-122	style/accessibility tech-writing/accessibility/self-study/visual-cues	not_adopted		(g) 未検証: 色・大きさ・位置などの見た目の手がかりを情報を伝える主な手段にせず、説明の文を添える指針。再試しの最後の回で 4 本とも N/A（本文に見た目だけで意味を伝える要素が無い。図の中の色は核 DOC-28 で見る）。その要素を持つ文書で試せた時に足す
-DOC-125	tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-72	
-DOC-126	tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-143	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-143 に入れた（前は (g)）
+DOC-125	tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-72	
+DOC-126	tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-143	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-143 に入れた（前は (g)）
 DOC-127	style/accessibility style/images	not_adopted		(b) 既存の観点と同じ: 核 DOC-89 と同じ決まり
-DOC-129	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
-DOC-130	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-129	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-130	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
 DOC-131	style/accessibility style/images tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 飾りの画像と、本文と同じ情報を示す画像は、代替テキストを空にする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない。飾りの画像と本文で既に述べた画像の代替テキストを空にしてよい所は、DOC-141 の check_ja の除外として取り込んだ
-DOC-132	style/images	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
-DOC-133	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
-DOC-134	tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
-DOC-135	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	DOC-72	
+DOC-132	style/images	adopted	technical-documentation.doc-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-133	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-134	tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-141	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-141 に入れた（前は (g)）
+DOC-135	style/images tech-writing/accessibility/self-study/write-alt-text	adopted	technical-documentation.doc-72	
 DOC-136	tech-writing/accessibility/self-study/write-alt-text	not_adopted		(g) 未検証: 人物の年齢・性別などの属性は、画像の要点に欠かせない時だけ代替テキストに書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-137	style/accessibility tech-writing/accessibility/self-study/sufficient-contrast	not_adopted		(i) 判定できるかが文書で割れた: 文字の色を背景に対して 4.5:1 以上にする指針。色を指定しない Markdown では判定の対象が無く、HTML でも描画した色を測らないと判定できない。図の線と記号の 3:1 は DOC-29 で見る。大きい文字の 3:1 と、道具でコントラストを測る勧めも同じ（切り分け 2b の棚卸し）
-DOC-140	style/accessibility	adopted	DOC-117	
-DOC-145	style/accessibility	adopted	DOC-118	
-DOC-146	style/accessibility	adopted	DOC-117	
-DOC-147	style/accessibility	adopted	DOC-117	
-DOC-148	style/accessibility	adopted	DOC-119	
+DOC-140	style/accessibility	adopted	technical-documentation.doc-117	
+DOC-145	style/accessibility	adopted	technical-documentation.doc-118	
+DOC-146	style/accessibility	adopted	technical-documentation.doc-117	
+DOC-147	style/accessibility	adopted	technical-documentation.doc-117	
+DOC-148	style/accessibility	adopted	technical-documentation.doc-119	
 DOC-149	style/accessibility	not_adopted		(g) 未検証: メニューの道筋を記号でつなぐ時は、スクリーンリーダー向けのラベルを付ける。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-150	style/accessibility	not_adopted		(g) 未検証: 音声と動画には字幕・書き起こし・説明を付け、字幕は主要な言語に翻訳できる形にする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-151	style/accessibility	not_adopted		(g) 未検証: 製品にアクセシビリティの機能があれば、それを明示して書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
@@ -228,53 +228,53 @@ DOC-171	style/dates-times	not_adopted		(g) 未検証: 時刻の表記（24 時�
 DOC-172	style/dates-times	not_adopted		(g) 未検証: 時間帯は本当に要る時だけ書き、書く時は地域名と UTC との差を添え、読み手の現地時刻かどうかを示す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。時間帯を画面の時刻の形に合わせる指針と、夏時間で変わらない時刻は UTC を添えない指針も同じ（切り分け 2b の棚卸し）。時間帯の名前を略さない指針（Don't abbreviate the name of the time zone.）も同じ（切り分け 2b の成果物レビュー）
 DOC-173	style/numbers style/units-of-measure	not_adopted		(g) 未検証: 金額は、どの国の通貨かが分かるように書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-174	style/units-of-measure	not_adopted		(g) 未検証: バイトの単位は、説明する技術と同じ系（10 進か 2 進か）で書く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-175	style/numbers	adopted	DOC-120	
-DOC-176	style/numbers	adopted	DOC-120	
-DOC-178	style/code-in-text	adopted	DOC-115	
-DOC-179	style/code-in-text	adopted	DOC-115	
-DOC-180	style/code-in-text	adopted	DOC-116	
+DOC-175	style/numbers	adopted	technical-documentation.doc-120	
+DOC-176	style/numbers	adopted	technical-documentation.doc-120	
+DOC-178	style/code-in-text	adopted	technical-documentation.doc-115	
+DOC-179	style/code-in-text	adopted	technical-documentation.doc-115	
+DOC-180	style/code-in-text	adopted	technical-documentation.doc-116	
 DOC-181	style/code-in-text	not_adopted		(g) 未検証: メールアドレスは、入力する値ならコードの書体に、連絡先ならリンクにする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-182	style/code-in-text	adopted	DOC-116	
+DOC-182	style/code-in-text	adopted	technical-documentation.doc-116	
 DOC-184	style/code-in-text	not_adopted		(g) 未検証: API の名前はコードの書体にして参照の頁にリンクし、リンクは節の中の初出だけにする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-185	style/code-in-text	adopted	DOC-116	
-DOC-187	style/accessibility	adopted	DOC-118	
+DOC-185	style/code-in-text	adopted	technical-documentation.doc-116	
+DOC-187	style/accessibility	adopted	technical-documentation.doc-118	
 DOC-193	tech-writing/two/sample-code	not_adopted		(h) 書き手の作業: コード例が述べたとおりに働くかは、文書の中身からは判定できない（動かして確かめる作業）。書く手順の側に置くかは段 F で決める
 DOC-194	tech-writing/two/sample-code	not_adopted		(h) 書き手の作業: コード例を必ず試す指針。文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
-DOC-195	tech-writing/two/sample-code	adopted	DOC-107	
-DOC-196	tech-writing/two/sample-code	adopted	DOC-107	
-DOC-197	tech-writing/two/sample-code	adopted	DOC-108	
-DOC-198	tech-writing/two/sample-code	adopted	DOC-108	
-DOC-199	tech-writing/two/sample-code	adopted	DOC-108	
-DOC-200	tech-writing/two/sample-code	adopted	DOC-107	
+DOC-195	tech-writing/two/sample-code	adopted	technical-documentation.doc-107	
+DOC-196	tech-writing/two/sample-code	adopted	technical-documentation.doc-107	
+DOC-197	tech-writing/two/sample-code	adopted	technical-documentation.doc-108	
+DOC-198	tech-writing/two/sample-code	adopted	technical-documentation.doc-108	
+DOC-199	tech-writing/two/sample-code	adopted	technical-documentation.doc-108	
+DOC-200	tech-writing/two/sample-code	adopted	technical-documentation.doc-107	
 DOC-202	tech-writing/two/sample-code	not_adopted		(g) 未検証: コード例の組で、簡単なものから複雑なものまでの幅を示す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-203	style/code-samples	adopted	DOC-109	
-DOC-204	style/code-samples	adopted	DOC-109	
-DOC-205	style/code-samples	adopted	DOC-109	
-DOC-206	style/code-samples	adopted	DOC-108	
-DOC-207	style/code-syntax	adopted	DOC-110	
-DOC-208	style/code-syntax	adopted	DOC-110	
-DOC-209	style/code-syntax	adopted	DOC-111	
+DOC-203	style/code-samples	adopted	technical-documentation.doc-109	
+DOC-204	style/code-samples	adopted	technical-documentation.doc-109	
+DOC-205	style/code-samples	adopted	technical-documentation.doc-109	
+DOC-206	style/code-samples	adopted	technical-documentation.doc-108	
+DOC-207	style/code-syntax	adopted	technical-documentation.doc-110	
+DOC-208	style/code-syntax	adopted	technical-documentation.doc-110	
+DOC-209	style/code-syntax	adopted	technical-documentation.doc-111	
 DOC-210	style/code-syntax	not_adopted		(g) 未検証: 選択肢ごとに、コードのかたまりを分ける。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-211	style/code-syntax	not_adopted		(g) 未検証: 省略できる引数の使い分けを別の作業として書く指針。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。省略可の記法を含める時に紹介の文でそう述べる部分は、核 DOC-111（記法を残す時は紹介する所で断る）に入れた（切り分け 2b の成果物レビュー）
-DOC-212	style/code-syntax	adopted	DOC-112	
-DOC-213	style/code-syntax	adopted	DOC-111	
-DOC-214	style/code-syntax	adopted	DOC-112	
+DOC-212	style/code-syntax	adopted	technical-documentation.doc-112	
+DOC-213	style/code-syntax	adopted	technical-documentation.doc-111	
+DOC-214	style/code-syntax	adopted	technical-documentation.doc-112	
 DOC-215	style/code-syntax	not_adopted		(g) 未検証: 入力と出力は、別のコードのかたまりにする。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-216	style/code-syntax	not_adopted		(g) 未検証: コマンドの出力は、役に立つ時だけ載せる。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-217	style/code-syntax	not_adopted		(g) 未検証: コマンドと出力の間に、決まった紹介の言い回しを置く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
 DOC-218	style/code-syntax	not_adopted		(g) 未検証: 出力を省いた所は、独立した行の三点で示す。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-220	style/placeholders	adopted	DOC-113	
-DOC-221	style/placeholders	adopted	DOC-113	
-DOC-222	style/placeholders	adopted	DOC-114	
-DOC-223	style/code-syntax style/placeholders	adopted	DOC-114	
+DOC-220	style/placeholders	adopted	technical-documentation.doc-113	
+DOC-221	style/placeholders	adopted	technical-documentation.doc-113	
+DOC-222	style/placeholders	adopted	technical-documentation.doc-114	
+DOC-223	style/code-syntax style/placeholders	adopted	technical-documentation.doc-114	
 DOC-224	style/placeholders	not_adopted		(g) 未検証: 出力例に出てくるプレースホルダーも、説明する。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。出力例の後に placeholder の一覧を出てくる順に置く指針も同じ（切り分け 2b の棚卸し）
 DOC-243	style/images	not_adopted		(g) 未検証: 画像の file に中身の分かる名前を付ける指針。再試しで 4 本とも N/A（画像の file が無い）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-244	style/images	not_adopted		(g) 未検証: 1 つの文書（群）の画面写真は、OS も見た目も揃える。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
-DOC-269	style/numbers	adopted	DOC-120	
-DOC-279	style/accessibility	adopted	DOC-60	
-DOC-293	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
-DOC-309	style/accessibility	adopted	DOC-122	
-DOC-317	style/accessibility	adopted	DOC-102	
+DOC-269	style/numbers	adopted	technical-documentation.doc-120	
+DOC-279	style/accessibility	adopted	technical-documentation.doc-60	
+DOC-293	style/images	adopted	technical-documentation.doc-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
+DOC-309	style/accessibility	adopted	technical-documentation.doc-122	
+DOC-317	style/accessibility	adopted	technical-documentation.doc-102	
 DOC-326	style/accessibility style/images	not_adopted		(g) 未検証: 文字・コード例・端末の出力を画像にせず文字で載せる指針。段 C の C1（2026-12-03）で、前試しでは当たると見たが、再試しで、端末ローカルの試しの文書 F1〜F7・P1 と前の 4 本の全部が N/A（画像の file が無く、図はインライン SVG の text）。その要素（画像にした文字）を持つ文書で試せた時に足す
 DOC-327	style/images	not_adopted		(g) 未検証: 画面写真は、要る所に切り詰める。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
 DOC-328	style/accessibility style/images tech-writing/two/illustrations	not_adopted		(e) 範囲外（段 C に回す）: 図をできれば SVG にする指針。画像の形式と HTML での表し方は段 C で扱う
@@ -282,8 +282,8 @@ DOC-329	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像の�
 DOC-330	style/images	not_adopted		(e) 範囲外（段 C に回す）: 動く画像を GIF でなく動画の形式にする指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-331	style/images	not_adopted		(e) 範囲外（段 C に回す）: 層を持つ形式で書き出す時に層を統合する指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-332	style/images	not_adopted		(g) 未検証: 画像の領域リンクを使わず、画像の後に文字の参照の一覧を置く。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す。段 C で中身の入った図の HTML を作った時に、その文書で試す。段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）が、ここでも 8 本とも当たる要素が無い（N/A）。C2 の雛形で前試しする時は、要素の在ることの確かめまでにし、採用の根拠にしない
-DOC-333	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
-DOC-334	style/images	adopted	DOC-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
+DOC-333	style/images	adopted	technical-documentation.doc-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
+DOC-334	style/images	adopted	technical-documentation.doc-142	段 C の C1 で、端末ローカルの試しの文書 F1〜F7（実際の図の page）と P1（Mermaid の状態遷移図の例）で前試しにかけた（2026-12-03）。当たる要素があり、DOC-142 に入れた（前は (g)）
 DOC-335	style/images	not_adopted		(e) 範囲外（段 C に回す）: 高解像度の画像を別に用意する指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-336	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像の配置を個別に調整せず中央にも寄せない指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-337	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像の大きさを本文の段の幅に合わせる指針。画像の形式と HTML での表し方は段 C で扱う
@@ -291,8 +291,8 @@ DOC-338	style/images	not_adopted		(e) 範囲外（段 C に回す）: 画像を�
 DOC-339	style/images	not_adopted		(e) 範囲外（段 C に回す）: img の要素を p の要素の中に入れない指針。画像の形式と HTML での表し方は段 C で扱う
 DOC-340	tech-writing/two/illustrations	not_adopted		(e) 範囲外（段 C に回す）: 図の色を控えめに選ぶ指針。図の描き方（色・線・配置）は段 C で扱う
 DOC-341	style/accessibility	not_adopted		(g) 未検証: 必要の無い限り、同じ画像を繰り返し載せない。（指針）。試しの 4 本に当たる要素が無い（前試し 2026-12-02）。その要素を持つ文書で試せた時に足す
-DOC-342	style/accessibility	adopted	DOC-89	
-DOC-348	style/images	adopted	DOC-121	
+DOC-342	style/accessibility	adopted	technical-documentation.doc-89	
+DOC-348	style/images	adopted	technical-documentation.doc-121	
 -	style/code-in-text style/code-samples style/code-syntax style/placeholders tech-writing/accessibility/self-study/write-alt-text style/images style/accessibility	not_adopted		(e) 範囲外（段 C に回す）: HTML での表し方の指針（文の中のコードに code の要素を使う、placeholder を var の要素で示し構文の記号を var に入れない、省略を含むかたまりをコピーのボタン付きにしない、プロンプトの記号を選べなくする、表の見出しが複数行の時の headers の属性、画像を figure と figcaption で包む、飾りの画像を CSS の背景にする、longdesc を使わない、PNG を次に選ぶ）。段 C で HTML の表し方を扱う時に見る
 -	style/code-in-text style/code-samples style/code-syntax style/placeholders style/numbers style/units-of-measure style/images	not_adopted		(e) 範囲外（段 D に回す）: 表記と文体の細部の指針（コードの要素名を山括弧で囲まない、導入の文をコロンか句点で終える、引数の説明の句点、継続の文字の前の空白、placeholder の一覧と出力の一覧を導く決まった言い回し、数と名詞・単位の間の改行しない空白、小数の前の 0、分数を小数で、百分率・金額・角度の記号の前の空白、3 桁の区切り、小数点、寸法の x、指数、千の k、範囲の両方に単位を付ける、範囲を語でつなぐ、温度の書き方、図の番号の書式）。日本語の表記の細部は段 D で扱う
 -	style/code-in-text style/code-syntax	not_adopted		(a) 英語に固有: HTTP の状態コードを status code と呼ぶ・文脈で明らかなら HTTP を省く・範囲を Nxx で示す、コマンドの組も commands と呼ぶ、の英語の呼び名の指針。状態コードの番号（範囲で示す時も）をコードの書体にする部分は、核 DOC-70（コードに関わる文字列）にある
@@ -315,42 +315,42 @@ DOC-348	style/images	adopted	DOC-121
 -	tech-writing/two/sample-code	not_adopted		(b) 既存の観点と同じ: コード例の一部を太字や色で強調する時は控えめにする指針は、核 DOC-118（要らない字の装飾を避ける）と同じ
 -	style/accessibility	not_adopted		(b) 既存の観点と同じ: mouseover の事象をできるだけ使わず、focus と blur の代わりを足す指針は、核 DOC-117（キーボードだけで届くようにする）と同じ
 -	style/code-syntax	not_adopted		(h) 書き手の作業: 載せる引数を製品の担当や技術支援の担当に確かめる指針。文書の中身からは判定できない。書く手順の側に置くかは段 F で決める
--	wiki-flowchart	adopted	DOC-123	段 C の C1 の指針 G01: フローチャートの開始と終了を端子の記号（角丸・楕円）で示す。
--	wiki-flowchart	adopted	DOC-124	段 C の C1 の指針 G02: 判断はひし形で示し、そこから出る道（はい/いいえ など）を分ける。
--	wiki-flowchart	adopted	DOC-123	段 C の C1 の指針 G03: 処理の段は四角で示す。
--	wiki-flowchart	adopted	DOC-125	段 C の C1 の指針 G04: 流れは上から下・左から右を基本にし、それ以外の向きには矢印の先を付ける。
--	wiki-flowchart	adopted	DOC-125	段 C の C1 の指針 G05: 長く入り組んだ線は、ラベルの付いた結合子の対で置き換える。
--	wiki-flowchart	adopted	DOC-126	段 C の C1 の指針 G06: 受け持ちの違う段は、縦か横の区画（cross-functional）に分けて置く。
--	wiki-flowchart	adopted	DOC-123	段 C の C1 の指針 G07: 入力と出力の段は、平行四辺形で示す。
--	wiki-dfd	adopted	DOC-127	段 C の C1 の指針 G08: データフロー図には制御の流れ（判断の規則・ループ）を描かない。判断はフローチャートで描く。
--	wiki-dfd	adopted	DOC-129	段 C の C1 の指針 G09: データの流れの両端の少なくとも片方は処理にする（外部と置き場、置き場と置き場を直接つながない）。
--	wiki-dfd	adopted	DOC-130	段 C の C1 の指針 G10: データの流れに、何の情報が動くかを述べる名前を付ける。1 本の流れは 1 種類の情報だけを運ぶ。
--	wiki-dfd	adopted	DOC-129	段 C の C1 の指針 G11: 各処理は、名前・入力・出力を持つ。処理が名前を持つことは DOC-129 の文に無く、要素の名前一般は核 DOC-24（種類と短い説明）で見る（段 C の C1 の棚卸し）
--	wiki-dfd	adopted	DOC-129	段 C の C1 の指針 G12: データ置き場は、入る流れと出る流れを持つ（系の外の置き場を除く）。
+-	wiki-flowchart	adopted	technical-documentation.doc-123	段 C の C1 の指針 G01: フローチャートの開始と終了を端子の記号（角丸・楕円）で示す。
+-	wiki-flowchart	adopted	technical-documentation.doc-124	段 C の C1 の指針 G02: 判断はひし形で示し、そこから出る道（はい/いいえ など）を分ける。
+-	wiki-flowchart	adopted	technical-documentation.doc-123	段 C の C1 の指針 G03: 処理の段は四角で示す。
+-	wiki-flowchart	adopted	technical-documentation.doc-125	段 C の C1 の指針 G04: 流れは上から下・左から右を基本にし、それ以外の向きには矢印の先を付ける。
+-	wiki-flowchart	adopted	technical-documentation.doc-125	段 C の C1 の指針 G05: 長く入り組んだ線は、ラベルの付いた結合子の対で置き換える。
+-	wiki-flowchart	adopted	technical-documentation.doc-126	段 C の C1 の指針 G06: 受け持ちの違う段は、縦か横の区画（cross-functional）に分けて置く。
+-	wiki-flowchart	adopted	technical-documentation.doc-123	段 C の C1 の指針 G07: 入力と出力の段は、平行四辺形で示す。
+-	wiki-dfd	adopted	technical-documentation.doc-127	段 C の C1 の指針 G08: データフロー図には制御の流れ（判断の規則・ループ）を描かない。判断はフローチャートで描く。
+-	wiki-dfd	adopted	technical-documentation.doc-129	段 C の C1 の指針 G09: データの流れの両端の少なくとも片方は処理にする（外部と置き場、置き場と置き場を直接つながない）。
+-	wiki-dfd	adopted	technical-documentation.doc-130	段 C の C1 の指針 G10: データの流れに、何の情報が動くかを述べる名前を付ける。1 本の流れは 1 種類の情報だけを運ぶ。
+-	wiki-dfd	adopted	technical-documentation.doc-129	段 C の C1 の指針 G11: 各処理は、名前・入力・出力を持つ。処理が名前を持つことは DOC-129 の文に無く、要素の名前一般は核 DOC-24（種類と短い説明）で見る（段 C の C1 の棚卸し）
+-	wiki-dfd	adopted	technical-documentation.doc-129	段 C の C1 の指針 G12: データ置き場は、入る流れと出る流れを持つ（系の外の置き場を除く）。
 -	wiki-dfd	not_adopted		(b) 既存の観点と同じ: 処理の名前を本質を表す短い句にし、要素の名前を説明なしで分かるものにする指針（段 C の C1 の指針 G13）は、核 DOC-24（各要素に種類と短い説明を書く）と、核 DOC-11（同じものは同じ語で呼ぶ）の範囲。DOC-131 は番号・段・処理の数だけを判定する（段 C の C1 の棚卸しと成果物レビュー）
--	wiki-dfd	adopted	DOC-131	段 C の C1 の指針 G14: 処理に番号を付け、段をまたいで番号をそろえる。
--	wiki-dfd	adopted	DOC-131	段 C の C1 の指針 G15: 1 枚の処理は 6〜9 個までにし、多い時は段に分ける。
--	wiki-dfd	adopted	DOC-128	段 C の C1 の指針 G16: 外部の相手（系の外にあって系とやり取りする人・組織・システム）を系の中の処理と分けて描く。
--	wiki-state-diagram	adopted	DOC-132	段 C の C1 の指針 G17: 開始の状態を、元の無い矢印で示す。
--	wiki-state-diagram	adopted	DOC-132	段 C の C1 の指針 G18: 遷移の線に、その遷移を起こす入力（きっかけ）を書く。
--	wiki-state-diagram	adopted	DOC-132	段 C の C1 の指針 G19: 状態には互いに違う名前を付ける。
--	wiki-state-diagram	adopted	DOC-127	段 C の C1 の指針 G20: 状態遷移図とフローチャートを混ぜない（状態遷移図は出来事への応答、フローチャートは段の進行）。
--	wiki-sequence-diagram	adopted	DOC-133	段 C の C1 の指針 G21: 参加者を平行な縦の線（生存線）にし、やり取りを横の矢印で、起きた順に上から並べる。
--	wiki-sequence-diagram	adopted	DOC-134	段 C の C1 の指針 G22: 外部の相手・送るメッセージ・戻り値・繰り返しの範囲を示す。
--	wiki-sequence-diagram	adopted	DOC-134	段 C の C1 の指針 G23: 同期の呼び出し・非同期のメッセージ・応答を、矢印の形で描き分ける。
+-	wiki-dfd	adopted	technical-documentation.doc-131	段 C の C1 の指針 G14: 処理に番号を付け、段をまたいで番号をそろえる。
+-	wiki-dfd	adopted	technical-documentation.doc-131	段 C の C1 の指針 G15: 1 枚の処理は 6〜9 個までにし、多い時は段に分ける。
+-	wiki-dfd	adopted	technical-documentation.doc-128	段 C の C1 の指針 G16: 外部の相手（系の外にあって系とやり取りする人・組織・システム）を系の中の処理と分けて描く。
+-	wiki-state-diagram	adopted	technical-documentation.doc-132	段 C の C1 の指針 G17: 開始の状態を、元の無い矢印で示す。
+-	wiki-state-diagram	adopted	technical-documentation.doc-132	段 C の C1 の指針 G18: 遷移の線に、その遷移を起こす入力（きっかけ）を書く。
+-	wiki-state-diagram	adopted	technical-documentation.doc-132	段 C の C1 の指針 G19: 状態には互いに違う名前を付ける。
+-	wiki-state-diagram	adopted	technical-documentation.doc-127	段 C の C1 の指針 G20: 状態遷移図とフローチャートを混ぜない（状態遷移図は出来事への応答、フローチャートは段の進行）。
+-	wiki-sequence-diagram	adopted	technical-documentation.doc-133	段 C の C1 の指針 G21: 参加者を平行な縦の線（生存線）にし、やり取りを横の矢印で、起きた順に上から並べる。
+-	wiki-sequence-diagram	adopted	technical-documentation.doc-134	段 C の C1 の指針 G22: 外部の相手・送るメッセージ・戻り値・繰り返しの範囲を示す。
+-	wiki-sequence-diagram	adopted	technical-documentation.doc-134	段 C の C1 の指針 G23: 同期の呼び出し・非同期のメッセージ・応答を、矢印の形で描き分ける。
 -	wiki-sequence-diagram	not_adopted		(b) 既存の観点と同じ: 主な成功の場面と、多いか複雑な別の場面を描く指針（wiki-sequence-diagram）は、核 DOC-16（動きの図は代表的な場面を少数だけ）と同じ向き。別の場面を足す所は DOC-16 の「代表的な場面」の範囲
--	mermaid-sequence	adopted	DOC-133	段 C の C1 の指針 G25: メッセージに通し番号を付ける（autonumber）。
--	ln25-skill	adopted	DOC-135	段 C の C1 の指針 G26: 図ごとに読み手の問いを決め、その問いに答える段・範囲を選ぶ。
--	dd-semantic-patterns	adopted	DOC-136	段 C の C1 の指針 G27: 量には単位と値を付ける（「多い」で止めない）。
+-	mermaid-sequence	adopted	technical-documentation.doc-133	段 C の C1 の指針 G25: メッセージに通し番号を付ける（autonumber）。
+-	ln25-skill	adopted	technical-documentation.doc-135	段 C の C1 の指針 G26: 図ごとに読み手の問いを決め、その問いに答える段・範囲を選ぶ。
+-	dd-semantic-patterns	adopted	technical-documentation.doc-136	段 C の C1 の指針 G27: 量には単位と値を付ける（「多い」で止めない）。
 -	dd-semantic-patterns	not_adopted		(b) 既存の観点と同じ: 部品に安定した識別子と実装への対応を持たせる指針（dd-semantic-patterns の traceable block decomposition）は、核 DOC-35（各主張を根拠の file と行に結びつける）と、この skill の検査 E8（data-impl）と同じ
--	wiki-timing-diagram	adopted	DOC-137	段 C の C1 の指針 G29: 時間で変わる振る舞いは、時間を横軸にして状態・量の変化と時間の制約を描く。
--	excalidraw-skill	adopted	DOC-138	段 C の C1 の指針 G30: 描く前に、実際の形式・名前・値を調べて図に入れる（箱に名前を貼るだけにしない）。（出典 excalidraw-skill は license の表示が無いので、Research Mandate の考え方だけを言い換えて使い、文は写さない）
+-	wiki-timing-diagram	adopted	technical-documentation.doc-137	段 C の C1 の指針 G29: 時間で変わる振る舞いは、時間を横軸にして状態・量の変化と時間の制約を描く。
+-	excalidraw-skill	adopted	technical-documentation.doc-138	段 C の C1 の指針 G30: 描く前に、実際の形式・名前・値を調べて図に入れる（箱に名前を貼るだけにしない）。（出典 excalidraw-skill は license の表示が無いので、Research Mandate の考え方だけを言い換えて使い、文は写さない）
 -	design-docs-google	not_adopted		(b) 既存の観点と同じ: 選択肢を並べ trade-off を示す指針（design-docs-google）は、核 DOC-18（案ごとの差分を描く）と DOC-34（検討した案を並べる）と同じ
 -	ln25-skill	not_adopted		(b) 既存の観点と同じ: 自己申告・exit 0 を証拠にしない指針（ln25-skill）は、核 DOC-40（読み手テスト）と DOC-42（独立レビュー）と同じ
--	c4-code	adopted	DOC-139	段 C の C1 の指針 G33: コードの段の図は、最も重要か複雑な部品だけに描き、できれば道具で起こす。
+-	c4-code	adopted	technical-documentation.doc-139	段 C の C1 の指針 G33: コードの段の図は、最も重要か複雑な部品だけに描き、できれば道具で起こす。
 -	dd-adr-0005	not_adopted		(b) 既存の観点と同じ: 文だけにある描き方の決まりを検査で守る指針（dd-adr-0005）は、核 DOC-41（機械で判定できる決まりは検査 script で確かめる）と同じ。この指針の文は、2026-12-03 に取得した ADR 0005 の本文の Consequences の節に在る（改行をまたぐ）
--	ln25-skill	adopted	DOC-138	段 C の C1 の指針 G35: 詳しい根拠は、要素に詰め込まず図の横に置く。
--	ln25-skill	adopted	DOC-140	段 C の C1 の指針 G36: 分かりやすい既存の記法を保ち、新しい記法は読み手の問いにより良く答える時だけ使う。
+-	ln25-skill	adopted	technical-documentation.doc-138	段 C の C1 の指針 G35: 詳しい根拠は、要素に詰め込まず図の横に置く。
+-	ln25-skill	adopted	technical-documentation.doc-140	段 C の C1 の指針 G36: 分かりやすい既存の記法を保ち、新しい記法は読み手の問いにより良く答える時だけ使う。
 -	wiki-flowchart	not_adopted		(g) 未検証: フローチャートの拡張の記号の指針（端子に開始・終了の語を書く、頁をまたぐ結合子、注記の記号、定義済みの処理、円柱のデータ、文書の記号、手作業と手入力の記号、準備の六角形）。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本のフローチャートは、これらの段を記号でなく名前で描いており、記号の決まりで判定できる要素が無い。C2 の雛形で記号を決める時に試す（段 C の C1 の棚卸し）
 -	wiki-flowchart	not_adopted		(g) 未検証: 並行して進む区間を横棒の fork と join で示し、join は全部の完了を待つ指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本に並行の区間を持つフローチャートが無い（段 C の C1 の棚卸し）
 -	wiki-dfd	not_adopted		(b) 既存の観点と逆: 情報が論理で結びつく時は双方向の流れを認める指針は、核 DOC-25（線は一方向の矢印。must_pass）と向きが逆。核を保ち、データフロー図でも問いと答えは 2 本の流れに分ける（段 C の C1 の棚卸し）
@@ -376,13 +376,13 @@ DOC-348	style/images	adopted	DOC-121
 -	ln25-skill	not_adopted		(g) 未検証: 今の形・目標の形・移る途中の図を見分けて示す指針と、安全・個人情報・所在に関わる時に data-flow か信頼の境界の図を作る指針。端末ローカルの試しの文書 F1〜F7 と P1 と前の 4 本に目標の形の図と信頼の境界の図が無い（段 C の C1 の棚卸し）
 -	excalidraw-skill	not_adopted		(b) 既存の観点と逆: 1 枚に要約の流れ・区画・区画の中の詳細の段を持たせる考え方（excalidraw-skill の Multi-Zoom。license の表示が無いので考え方だけを書く）は、SKILL.md の手順 4 と核 DOC-15・17（1 枚に 1 つの抽象度）と向きが逆。この skill は段ごとにタブを分ける（段 C の C1 の棚卸し）
 -	-	not_adopted		(b) 既存の観点と同じ: 概念図の密度の基準（ノードの数で分ける）を実装の段の図にそのまま当てない、という運用の判断（出典の無い判断）は、核 DOC-17（1 枚の情報量の目安）の範囲の運用で、新しい指針でない（段 C の C1 の棚卸し）
--	swe-book-ch10	adopted	DOC-144	(a) 話題ごとに正本を 1 つ決め、他はまとめるか廃止にする。リンクで指す部分は既存の DOC-94・96・97 の当てはめ（2026-12-06 の文書の整理の還元）
--	swe-book-ch10	adopted	DOC-145	(b) 文書の持ち主。既存の観点に無かった（DOC-38 は版管理・レビューまで）
--	swe-book-ch10	adopted	DOC-37	(c) 役目を終えた文書は消すか廃止の表示。消すだけの DOC-37 に、廃止の表示と新しい在りかを足した（新しい番号にしない）
--	diataxis-how-to-use	adopted	DOC-146	(d) 中身の無い分類の枠を先に作らない。DOC-102（頁の中の中身の無い見出し）・DP-34（入口の中身の無い分野の WARN）と範囲が違う（文書の組の枠と、作り方の順）
--	gitlab-topic-types	adopted	DOC-147	(e) 1〜2 文の話題を独立させない・リンクだけの頁を作らない。DOC-78（1 文の段落）・DOC-80（節は 1 つの概念）と単位が違う（話題・頁）
--	gitlab-redirects	adopted	DOC-148	(f) 移す・名前を変える・消す時に古い path を全ての書き方で探して直し、転送を同じ変更で置く。DOC-39 は見出しの変更だけ
+-	swe-book-ch10	adopted	technical-documentation.doc-144	(a) 話題ごとに正本を 1 つ決め、他はまとめるか廃止にする。リンクで指す部分は既存の DOC-94・96・97 の当てはめ（2026-12-06 の文書の整理の還元）
+-	swe-book-ch10	adopted	technical-documentation.doc-145	(b) 文書の持ち主。既存の観点に無かった（DOC-38 は版管理・レビューまで）
+-	swe-book-ch10	adopted	technical-documentation.doc-37	(c) 役目を終えた文書は消すか廃止の表示。消すだけの DOC-37 に、廃止の表示と新しい在りかを足した（新しい番号にしない）
+-	diataxis-how-to-use	adopted	technical-documentation.doc-146	(d) 中身の無い分類の枠を先に作らない。DOC-102（頁の中の中身の無い見出し）・DP-34（入口の中身の無い分野の WARN）と範囲が違う（文書の組の枠と、作り方の順）
+-	gitlab-topic-types	adopted	technical-documentation.doc-147	(e) 1〜2 文の話題を独立させない・リンクだけの頁を作らない。DOC-78（1 文の段落）・DOC-80（節は 1 つの概念）と単位が違う（話題・頁）
+-	gitlab-redirects	adopted	technical-documentation.doc-148	(f) 移す・名前を変える・消す時に古い path を全ての書き方で探して直し、転送を同じ変更で置く。DOC-39 は見出しの変更だけ
 -	claude-code-bp	not_adopted		(g) 毎回守らせる決まりは機械で強制する: 既存と同じ。公式原則カタログの hooks.deterministic-zero-exceptions と、機械で判定できる決まりを検査 script で確かめる DOC-41 にある。出典 https://code.claude.com/docs/en/best-practices の逐語は一致を確かめた（2026-12-06）が、文書の観点としては足さない
--	ms-tables	adopted	DOC-149	(h) 表のセルを空欄・ダッシュにしない。既存の観点に表のセルの中身を見る物が無かった
--	govuk-table	adopted	DOC-150	(i) 数字の列を右に揃える。既存の観点に表の列の揃えを見る物が無かった
--	govuk-table	adopted	DOC-151	(j) 表の題と行・列の見出しが中身を述べる。番号つきの題の DOC-88 は近くに複数の表がある時だけを見るので、題の中身を見る観点として足した
+-	ms-tables	adopted	technical-documentation.doc-149	(h) 表のセルを空欄・ダッシュにしない。既存の観点に表のセルの中身を見る物が無かった
+-	govuk-table	adopted	technical-documentation.doc-150	(i) 数字の列を右に揃える。既存の観点に表の列の揃えを見る物が無かった
+-	govuk-table	adopted	technical-documentation.doc-151	(j) 表の題と行・列の見出しが中身を述べる。番号つきの題の DOC-88 は近くに複数の表がある時だけを見るので、題の中身を見る観点として足した

@@ -89,14 +89,8 @@
       "path": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json",
       "domain": "technical-documentation",
       "owner_skill": "architecture-diagram-docs",
-      "conformance": "migrating",
-      "cr": "CR-82",
-      "items": {
-        "at": ["viewpoints"],
-        "source": "sources",
-        "count": 160,
-        "unsourced": ["DOC-04", "DOC-18", "DOC-35", "DOC-156", "DOC-157", "DOC-158", "DOC-159", "DOC-160"]
-      }
+      "conformance": "conformant",
+      "cr": null
     },
     {
       "id": "tdd-practices",
@@ -294,7 +288,6 @@
     }
   ],
   "migrating_allowlist": [
-    "anthropic-principles",
-    "doc-practices"
+    "anthropic-principles"
   ]
 }

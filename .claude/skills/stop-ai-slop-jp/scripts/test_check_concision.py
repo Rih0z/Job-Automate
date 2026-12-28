@@ -35,7 +35,7 @@ def _load(path, name):
     return mod
 
 
-VIEWPOINT_ID = _load(DOC_CHECK, "check_doc_practices_for_concision").VIEWPOINT_ID if DOC_CHECK.is_file() else None
+PRACTICE_ID = _load(DOC_CHECK, "check_doc_practices_for_concision").PRACTICE_ID if DOC_CHECK.is_file() else None
 
 
 def basis_problems(rules, repo_root):
@@ -61,10 +61,10 @@ def basis_problems(rules, repo_root):
             for eid, b in jw_ids:
                 if b not in have_jw:
                     errors.append("%s: basis の項目がカタログに無い: %s" % (eid, b))
-    if VIEWPOINT_ID is None:
+    if PRACTICE_ID is None:
         return errors, "check_doc_practices.py が無いので形と実在を確かめない"
     for eid, b in ids:
-        if not (isinstance(b, str) and VIEWPOINT_ID.fullmatch(b)):
+        if not (isinstance(b, str) and PRACTICE_ID.fullmatch(b)):
             errors.append("%s: basis の形が違う: %r" % (eid, b))
     root = Path(repo_root)
     index = root / ".claude" / "skills" / "_shared" / "best-practices" / "index.json"
@@ -84,9 +84,9 @@ def basis_problems(rules, repo_root):
         if not target.is_file():
             errors.append("architecture-diagram-docs があるのに criteria/doc-practices.json が無い")
             return errors, None
-    have = {v["id"] for v in json.loads(target.read_text(encoding="utf-8")).get("viewpoints", [])}
+    have = {v["id"] for v in json.loads(target.read_text(encoding="utf-8")).get("practices", [])}
     for eid, b in ids:
-        if isinstance(b, str) and VIEWPOINT_ID.fullmatch(b) and b not in have:
+        if isinstance(b, str) and PRACTICE_ID.fullmatch(b) and b not in have:
             errors.append("%s: basis の観点が無い: %s" % (eid, b))
     return errors, None
 
@@ -367,12 +367,12 @@ class ConcisionTest(unittest.TestCase):
         with self.subTest(case="CN-01"):
             p = self.write("設定を確認することができる。\n", name="fmt.md")
             rc, out, err = self.run_cli(p, "--mode", "tech")
-            self.assertIn("fmt.md:1: CN-01 「設定を確認することができる。」 → できる（根拠 DOC-65）", out.splitlines())
+            self.assertIn("fmt.md:1: CN-01 「設定を確認することができる。」 → できる（根拠 technical-documentation.doc-65）", out.splitlines())
             self.assertEqual(out.strip().splitlines()[-1], "指摘 1 件")
         with self.subTest(case="LN-01"):
             p = self.write("あ" * 120 + "。\n", name="len.md")
             rc, out, err = self.run_cli(p, "--mode", "tech")
-            self.assertRegex(out, r"len\.md:1: LN-01 「%s…」\(120 字\) → .+（根拠 DOC-57" % ("あ" * 20))
+            self.assertRegex(out, r"len\.md:1: LN-01 「%s…」\(120 字\) → .+（根拠 technical-documentation.doc-57" % ("あ" * 20))
 
     def test_display_path_is_relative(self):
         with self.subTest(case="中"):
@@ -613,8 +613,8 @@ class ConcisionTest(unittest.TestCase):
             self.skipTest(skip)  # architecture-diagram-docs の無いリポジトリへ移した時（分岐は次の試験で確かめる）
 
     def test_basis_problems_branches(self):
-        good = {"patterns": [{"id": "CN-01", "basis": ["DOC-65"]}], "length_rule": {"id": "LN-01", "basis": ["DOC-57"]}}
-        vp = json.dumps({"viewpoints": [{"id": "DOC-65"}, {"id": "DOC-57"}]})
+        good = {"patterns": [{"id": "CN-01", "basis": ["technical-documentation.doc-65"]}], "length_rule": {"id": "LN-01", "basis": ["technical-documentation.doc-57"]}}
+        vp = json.dumps({"practices": [{"id": "technical-documentation.doc-65"}, {"id": "technical-documentation.doc-57"}]})
 
         def root(name, skill_json=None, skill_dir=False, registry=None):
             r = self.tmp / name
@@ -631,7 +631,7 @@ class ConcisionTest(unittest.TestCase):
             return r
 
         def with_basis(b):
-            return {"patterns": [{"id": "CN-01", "basis": b}], "length_rule": {"id": "LN-01", "basis": ["DOC-57"]}}
+            return {"patterns": [{"id": "CN-01", "basis": b}], "length_rule": {"id": "LN-01", "basis": ["technical-documentation.doc-57"]}}
 
         cases = (
             ("無し", good, root("r1"), "skip"),
@@ -640,9 +640,9 @@ class ConcisionTest(unittest.TestCase):
             ("登録簿に無く skill に有り", good, root("r4", skill_json=vp, registry=[{"id": "other", "path": "y.json"}]), "ok"),
             ("空の basis", with_basis([]), root("r5", skill_json=vp), "basis が空"),
             ("形の誤り", with_basis(["DOC44"]), root("r6", skill_json=vp), "basis の形が違う"),
-            ("無い id", with_basis(["DOC-999"]), root("r7", skill_json=vp), "basis の観点が無い"),
+            ("無い id", with_basis(["technical-documentation.doc-999"]), root("r7", skill_json=vp), "basis の観点が無い"),
         )
-        if VIEWPOINT_ID is None:
+        if PRACTICE_ID is None:
             self.skipTest("check_doc_practices.py が無い")
         for name, rules, r, want in cases:
             with self.subTest(case=name):
@@ -661,12 +661,12 @@ class ConcisionTest(unittest.TestCase):
         mod = self.module()
         mod.load_rules(RULES)
         # 設計 3 節の表から書いた期待（型の集合・mode・根拠・長さの値）
-        want = {"CN-01": ["DOC-65"], "CN-02": ["DOC-65"], "CN-03": ["DOC-65"], "CN-04": ["DOC-65"], "CN-05": ["DOC-60"], "PN-01": ["DOC-66"], "SP-01": ["DOC-48"]}
+        want = {"CN-01": ["technical-documentation.doc-65"], "CN-02": ["technical-documentation.doc-65"], "CN-03": ["technical-documentation.doc-65"], "CN-04": ["technical-documentation.doc-65"], "CN-05": ["technical-documentation.doc-60"], "PN-01": ["technical-documentation.doc-66"], "SP-01": ["technical-documentation.doc-48"]}
         self.assertEqual({p["id"]: p["basis"] for p in rules["patterns"]}, want)
         for p in rules["patterns"]:
             self.assertEqual(sorted(p["modes"]), ["prose", "tech"], p["id"])
         lr = rules["length_rule"]
-        self.assertEqual((lr["id"], lr["max_chars"], lr["modes"], lr["basis"]), ("LN-01", 100, ["tech"], ["DOC-57", "DOC-63"]))
+        self.assertEqual((lr["id"], lr["max_chars"], lr["modes"], lr["basis"]), ("LN-01", 100, ["tech"], ["technical-documentation.doc-57", "technical-documentation.doc-63"]))
 
     def test_repeated_caveat_is_reported_once_per_extra_sentence(self):
         mod = self.module()

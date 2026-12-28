@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(find:*) Bash(grep:*) Bash(ls:*) Bash(pwd:*) Bash(git ls-files:*) Bash(git rev-parse:*)
 metadata:
   provenance: author-preference
-  version: "1.3.5"
+  version: "1.3.6"
 ---
 
 # リポジトリ衛生パトロール
@@ -130,3 +130,4 @@ HIGH または MEDIUM の問題が検出された場合、修正を実施して�
 - 1.3.3 (2026-12-26): 出力の形に [対象外] の節を足し、件数と Total の数え方を決めた（CR-156）。検査の項目と重さは変えていない。
 - 1.3.4 (2026-12-26): `gitignore_gaps` の precheck が 0 以外の時を、git 管理外（128）は「対象外」、git が無い時（127）などは「検査不能」に分けた。時間切れの扱い、項目の内訳の行、数値目標とみなさない行の例を足した（CR-223）。検査のコマンドと重さは変えていない。
 - 1.3.5 (2026-12-27): 目視の root_clutter が要確認の時に、対象のパスと理由と照らした記載を書く欄を足した。出力が空の項目の書き場所を、OK の数にそろえた（CR-233）。検査の項目と重さは変えていない。
+- 1.3.6 (2026-12-28): 根拠の項目の番号 1 つを、共通の形へ移した観点 JSON の id に直した (CR-82)。観点の文と判定は変えていない。

@@ -166,7 +166,7 @@
     },
     {
       "id": "R5",
-      "practices": ["DOC-14"],
+      "practices": ["technical-documentation.doc-14"],
       "operational_reason": "項目が支えるのは、古くなる情報にいつ時点かを添える所。数値の全部に求めることと、期間でもよいとすることは運用判断。",
       "check": "数値には時点か期間が付いている（『直近』だけで終わらない）"
     },

@@ -121,7 +121,7 @@ LLM が大量生成する、中身のない型に誘惑されない。書き上�
 
 ## 冗長の排除
 
-無駄な文章をなるべく残さない。機械で見つけられる型（「することができる」「〜を行う」など）と 1 文 100 字超えは `criteria/concision.json` にあり、`scripts/check_concision.py` が候補に出す（根拠は architecture-diagram-docs の criteria/doc-practices.json の DOC-57・60・63・65）。
+無駄な文章をなるべく残さない。機械で見つけられる型（「することができる」「〜を行う」など）と 1 文 100 字超えは `criteria/concision.json` にあり、`scripts/check_concision.py` が候補に出す（根拠は architecture-diagram-docs の criteria/doc-practices.json の technical-documentation.doc-57・60・63・65）。
 
 - 同じ主張を言い換えて繰り返さない。一つの主張は一度だけ書く。
 - 隣接する節が同じことを別の角度で述べているなら、役割が重複している。片方に吸収して一つの節にまとめる。

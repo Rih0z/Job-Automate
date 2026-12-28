@@ -54,7 +54,7 @@
     {
       "id": "numeric_target_drift",
       "name": "数値目標の整合性ドリフト",
-      "practices": ["DOC-14"],
+      "practices": ["technical-documentation.doc-14"],
       "operational_reason": "項目が支えるのは、値にいつ時点かを添える所だけ。測定コマンドも書かせること、宣言と実際に強制している値の食い違い、同じ値の重複、それぞれの重さは運用判断。",
       "command": "grep -rnE \"[0-9]+%|[0-9]+点以上|閾値\" CLAUDE.md .claude docs",
       "severity_rules": {

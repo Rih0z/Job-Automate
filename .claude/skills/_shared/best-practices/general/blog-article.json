@@ -277,7 +277,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "rationale": "題と見出しを中身の言葉にすることは doc-practices の DOC-101 (題は主目的で書く)・DOC-08 (見出しは中身を述べる) と japanese-writing.title-states-subject-and-nature (標題は主題と性格を示す) にあり、ここでは足さない。この項目が足すのは、誇張・驚かせる言い方の禁止だけ。記事の決まりの誇張の釣り合い (BA-25) は、題のつかみの適度な強調を許すが、根拠の無い最上級を避ける点でこの項目と同じ向きになる。"
+      "rationale": "題と見出しを中身の言葉にすることは doc-practices の technical-documentation.doc-101 (題は主目的で書く)・technical-documentation.doc-08 (見出しは中身を述べる) と japanese-writing.title-states-subject-and-nature (標題は主題と性格を示す) にあり、ここでは足さない。この項目が足すのは、誇張・驚かせる言い方の禁止だけ。記事の決まりの誇張の釣り合い (BA-25) は、題のつかみの適度な強調を許すが、根拠の無い最上級を避ける点でこの項目と同じ向きになる。"
     },
     {
       "id": "blog-article.title-concise-no-stuffing",
@@ -293,7 +293,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "rationale": "題を頁ごとに固有にすることは doc-practices の DOC-101、題の長さは下の title-length にあり、この項目は語の詰め込みの禁止だけを受け持つ。連載にした記事 (BA-03) は、シリーズ名を全回で共有するので、シリーズ名を題に重ねて詰め込みにならないよう、回ごとの中身の語を選ぶ。"
+      "rationale": "題を頁ごとに固有にすることは doc-practices の technical-documentation.doc-101、題の長さは下の title-length にあり、この項目は語の詰め込みの禁止だけを受け持つ。連載にした記事 (BA-03) は、シリーズ名を全回で共有するので、シリーズ名を題に重ねて詰め込みにならないよう、回ごとの中身の語を選ぶ。"
     },
     {
       "id": "blog-article.title-length",
@@ -371,7 +371,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "rationale": "見出しを中身の言葉にし汎用の見出しを避けることは doc-practices の DOC-08 と japanese-writing.headings-carry-the-argument にあり、ここでは足さない。この項目が足すのは問いの形の見出しを避けることだけ。記事の決まり BA-04 は、問いの形の見出しの節の先頭の 1〜2 文を答えにすることを確かめる (問いの見出しを使う場合の確かめとして読める)。GOV.UK は問いの見出しを避けるとするので、避けるのを既定にし、使う時は BA-04 の確かめを当てる。"
+      "rationale": "見出しを中身の言葉にし汎用の見出しを避けることは doc-practices の technical-documentation.doc-08 と japanese-writing.headings-carry-the-argument にあり、ここでは足さない。この項目が足すのは問いの形の見出しを避けることだけ。記事の決まり BA-04 は、問いの形の見出しの節の先頭の 1〜2 文を答えにすることを確かめる (問いの見出しを使う場合の確かめとして読める)。GOV.UK は問いの見出しを避けるとするので、避けるのを既定にし、使う時は BA-04 の確かめを当てる。"
     },
     {
       "id": "blog-article.visible-labeled-dates",
@@ -431,11 +431,11 @@
           "quote_kind": "verbatim"
         }
       ],
-      "rationale": "代替文の書き方は doc-practices の DOC-27・DOC-141、図の題とキャプションは DOC-22・DOC-19 と japanese-writing.figures-need-titles にあり、ここでは足さない。この項目が足すのは、記事の中での画像の置き場所だけ。"
+      "rationale": "代替文の書き方は doc-practices の technical-documentation.doc-27・technical-documentation.doc-141、図の題とキャプションは technical-documentation.doc-22・technical-documentation.doc-19 と japanese-writing.figures-need-titles にあり、ここでは足さない。この項目が足すのは、記事の中での画像の置き場所だけ。"
     }
   ],
   "ext": {
-    "related_catalogs": "Web の流し読み・結論を先に・文書を短く保つ・リンクの選び方と文字・代替文・題と見出しを中身の言葉にすること・題の固有さは architecture-diagram-docs の doc-practices (DOC-08・10・19・22・27・57・65・94・96・97・98・99・101・141・153) にあり、ここには写さない。日本語の文と標題・見出し・図表の標題の書き方は stop-ai-slop-jp の japanese-writing",
+    "related_catalogs": "Web の流し読み・結論を先に・文書を短く保つ・リンクの選び方と文字・代替文・題と見出しを中身の言葉にすること・題の固有さは architecture-diagram-docs の doc-practices (technical-documentation.doc-08・10・19・22・27・57・65・94・96・97・98・99・101・141・153) にあり、ここには写さない。日本語の文と標題・見出し・図表の標題の書き方は stop-ai-slop-jp の japanese-writing",
     "used_by": ".claude/skills/readable-tech-docs/criteria/blog-article-rules.json の各規則の evidence"
   }
 }

@@ -115,7 +115,7 @@
           "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "設計の決定の記録では DOC-34（採った案と理由）が既に持つ。こちらは企画書と、判断をお願いする項目に当てる。",
+      "adaptation": "設計の決定の記録では technical-documentation.doc-34（採った案と理由）が既に持つ。こちらは企画書と、判断をお願いする項目に当てる。",
       "ext": {
         "cited_from": ".claude/skills/review-proposal/references/rubric.md の 2 の実現可能性チェックと 4 のチェック",
         "used_by": [

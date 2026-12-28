@@ -7,7 +7,7 @@ metadata:
   language: ja
   inspired-by: hardikpandya/stop-slop
   author: Daichi Nagashima (https://genshi.ai/)
-  version: "0.2.22-local"
+  version: "0.2.23-local"
 ---
 
 # Stop AI Slop(日本語版)
@@ -19,7 +19,7 @@ AIで書いた日本語を、そのまま外に出せる文章に戻す。
 **名指す skill が無い repo では**: この skill は、ほかの skill を行き先や根拠として名指す。description の「使わない場面」に挙げた skill も含む。写した先に無い時は次のとおりにする。採点の基準と合否は変えない。
 
 - 行き先の skill が無い時: その repo に同じ役目の skill か手順があれば、それを使う。それも無ければ、この skill で代わりに採点せず、扱える手順が無いことを依頼者に伝える。
-- 根拠の id `DOC-xx` の正本 `architecture-diagram-docs` が無い時: id は根拠の出どころの記録なので、そのまま残す。機械の検査と採点は、この skill の中の file だけで動く。
+- 根拠の id `technical-documentation.*` の正本 `architecture-diagram-docs` が無い時: id は根拠の出どころの記録なので、そのまま残す。機械の検査と採点は、この skill の中の file だけで動く。
 
 ## 大原則
 

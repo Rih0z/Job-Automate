@@ -1,7 +1,7 @@
 <!--
 アーキテクチャの概要文書の雛形。章立ての考え方は arc42（https://arc42.org/ 、CC BY-SA 4.0）を参考にし、
 見出しと説明はこの skill が独自に書いた（arc42 の文は使っていない）。要らない章は消さずに「省略: {理由}」と書く。
-各章の観点の id（DOC-xx）は criteria/doc-practices.json。
+各章の観点の id（technical-documentation.*）は criteria/doc-practices.json。
 -->
 
 # {システム名} のアーキテクチャ概要

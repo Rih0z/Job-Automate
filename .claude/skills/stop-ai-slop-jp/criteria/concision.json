@@ -1,13 +1,13 @@
 {
   "schema": "concision/v1",
-  "note": "冗長の機械の検査（scripts/check_concision.py）の型。出力は採点の候補で、合否を決めない。根拠の id は、DOC-xx が architecture-diagram-docs の criteria/doc-practices.json の観点、先頭が japanese-writing の id がこの skill の criteria/japanese-writing.json の項目。正規表現は、文字の種類の繰り返しに上限を付け（{m,n}）、入れ子の繰り返しを使わない（上限の無い繰り返しの後に要る字が続く形は、その字の無い長い連続で時間が二乗で増える）。例文は一般の作業の文だけで書く。",
+  "note": "冗長の機械の検査（scripts/check_concision.py）の型。出力は採点の候補で、合否を決めない。根拠の id は、technical-documentation.* が architecture-diagram-docs の criteria/doc-practices.json の観点、先頭が japanese-writing の id がこの skill の criteria/japanese-writing.json の項目。正規表現は、文字の種類の繰り返しに上限を付け（{m,n}）、入れ子の繰り返しを使わない（上限の無い繰り返しの後に要る字が続く形は、その字の無い長い連続で時間が二乗で増える）。例文は一般の作業の文だけで書く。",
   "patterns": [
     {
       "id": "CN-01",
       "regex": "することが(?:でき|可能)",
       "fix": "できる",
       "basis": [
-        "DOC-65"
+        "technical-documentation.doc-65"
       ],
       "modes": [
         "tech",
@@ -27,7 +27,7 @@
       "regex": "[一-龥々]{2,12}を行(?:う|い|っ|わ|え|お)",
       "fix": "〜する",
       "basis": [
-        "DOC-65"
+        "technical-documentation.doc-65"
       ],
       "modes": [
         "tech",
@@ -47,7 +47,7 @@
       "regex": "ということにな",
       "fix": "〜になる",
       "basis": [
-        "DOC-65"
+        "technical-documentation.doc-65"
       ],
       "modes": [
         "tech",
@@ -65,7 +65,7 @@
       "regex": "させていただ",
       "fix": "〜する",
       "basis": [
-        "DOC-65"
+        "technical-documentation.doc-65"
       ],
       "modes": [
         "tech",
@@ -83,7 +83,7 @@
       "regex": "ないわけではな|ないことはな(?:い|かった)",
       "fix": "肯定の形で言う",
       "basis": [
-        "DOC-60"
+        "technical-documentation.doc-60"
       ],
       "modes": [
         "tech",
@@ -103,7 +103,7 @@
       "regex": "[（(][^（()）]{0,60}(?:[ぁ-ん]|概算|推測|未測定|調べた範囲)[^（()）]{0,60}[)）]",
       "fix": "丸括弧をやめ、必要な説明は文にする。要らなければ消す",
       "basis": [
-        "DOC-66"
+        "technical-documentation.doc-66"
       ],
       "modes": [
         "tech",
@@ -125,7 +125,7 @@
       "regex": "ちゃんと|やっぱ|すごく|いっぱい|ちょっと|だけど|ですけど|ますけど|っていう|ってこと|じゃない|じゃなく|してる|してた|なってる|なってた|あんまり|めっちゃ|(?:^|。)なので",
       "fix": "書き言葉にする。例: だけど→しかし、なので→そのため、してる→している、じゃない→ではない",
       "basis": [
-        "DOC-48"
+        "technical-documentation.doc-48"
       ],
       "modes": [
         "tech",
@@ -152,10 +152,10 @@
       "tech"
     ],
     "basis": [
-      "DOC-57",
-      "DOC-63"
+      "technical-documentation.doc-57",
+      "technical-documentation.doc-63"
     ],
-    "rationale_ja": "出典（DOC-57）は文を短くとだけ言い、日本語の字数を決めていない。100 字は運用の値。2026-12-04 にこの repo の文書 146 本の 9,655 文で数えた所、中央値 34 字・90 パーセンタイル 87 字で、100 字を超える文は 706 文（約 7%）だった。そのうち 20 文を見ると、15 文は列挙を埋め込んだ長い説明で、5 文はコマンド・path・英語の引用の行だった。読み手が直すかを決める候補として、多すぎない割合。技術文書だけで見る（ブログでは短文と長文の揃いを本則で扱う）。"
+    "rationale_ja": "出典（technical-documentation.doc-57）は文を短くとだけ言い、日本語の字数を決めていない。100 字は運用の値。2026-12-04 にこの repo の文書 146 本の 9,655 文で数えた所、中央値 34 字・90 パーセンタイル 87 字で、100 字を超える文は 706 文（約 7%）だった。そのうち 20 文を見ると、15 文は列挙を埋め込んだ長い説明で、5 文はコマンド・path・英語の引用の行だった。読み手が直すかを決める候補として、多すぎない割合。技術文書だけで見る（ブログでは短文と長文の揃いを本則で扱う）。"
   },
   "comma_rule": {
     "id": "CM-01",

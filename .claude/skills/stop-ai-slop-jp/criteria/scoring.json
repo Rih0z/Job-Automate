@@ -269,14 +269,14 @@
       {
         "id": "parenthetical_note",
         "name": "丸括弧の補足",
-        "practices": ["DOC-66"],
+        "practices": ["technical-documentation.doc-66"],
         "operational_reason": "項目は、大事な情報を括弧に入れないことと、文の途中の括弧書きを短くすることを言う。補足の丸括弧を原則として使わないのは、項目より強い運用判断。",
         "check": "丸括弧で説明・但し書き・注意を足していないか。例:「(費用は概算)」「ダンプ (停止時のメモリの記録)」。必要な説明は文にして書き、要らないものは消す。残してよいのは、箇条の記号・回数や版などの短いラベル・出典の番号・固有名の一部の括弧だけ"
       },
       {
         "id": "spoken_language",
         "name": "話し言葉",
-        "practices": ["DOC-48"],
+        "practices": ["technical-documentation.doc-48"],
         "operational_reason": "項目が支えるのは、俗語とくだけた言い方（引用は colloquialisms, idioms, or slang）を避ける所だけ。地の文を書き言葉でそろえ、点に関わらず直させるのは運用判断。",
         "check": "説明の文を書き言葉で書いているか。話し言葉 (だけど・なので・してる・じゃない・ちゃんと・すごく・ちょっと等) が地の文に無いか。発言の引用と、会話を再現する台詞は対象外"
       },

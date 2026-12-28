@@ -1,7 +1,7 @@
 {
   "schema": "blog-article-rules/v1",
   "title": "ブログ記事を書く時の決まり",
-  "basis": "運用者の経験と、外部の出典の両方。規則は社内ブログの記事を 100 本以上書いて読者・著者・社内レビューから受けた指摘を、組織に依存しない形に書き直した (2026-12-10)。各規則の practices は、その規則の根拠になる出典つきの項目の id (文字列の配列)。引き先は、blog-article.* が .claude/skills/_shared/best-practices/general/blog-article.json、japanese-writing.* が stop-ai-slop-jp の criteria/japanese-writing.json、DOC-xx が architecture-diagram-docs の criteria/doc-practices.json。operational_reason は、項目が支える範囲と、残りが運用者の経験や既定だということ。practices の無い規則は、外部の出典を持たない。",
+  "basis": "運用者の経験と、外部の出典の両方。規則は社内ブログの記事を 100 本以上書いて読者・著者・社内レビューから受けた指摘を、組織に依存しない形に書き直した (2026-12-10)。各規則の practices は、その規則の根拠になる出典つきの項目の id (文字列の配列)。引き先は、blog-article.* が .claude/skills/_shared/best-practices/general/blog-article.json、japanese-writing.* が stop-ai-slop-jp の criteria/japanese-writing.json、technical-documentation.* が architecture-diagram-docs の criteria/doc-practices.json。operational_reason は、項目が支える範囲と、残りが運用者の経験や既定だということ。practices の無い規則は、外部の出典を持たない。",
   "precedence": [
     "repo や組織が自分の記事の決まり (組織の定型文・著者ごとの設定・題の形・同じ趣旨の別の ID の規則) を持つ時は、そちらを優先する。この file は、決まりの無い所を埋める既定として使う",
     "数値 (length の 4 つ) は運用者の既定で、決まりではない。記事の計画が字数を決めている時 (例: seo-keyword-article-planner の想定文字数) は計画に従う"
@@ -41,7 +41,7 @@
         "blog-article.no-scaled-unoriginal",
         "japanese-writing.narrow-the-message",
         "japanese-writing.set-length-limit",
-        "DOC-02"
+        "technical-documentation.doc-02"
       ],
       "operational_reason": "項目が支えるのは、伝えることを絞り、答える問いを 1 つに決め、分量の限度を先に決めることと、分けた記事がそれぞれ独自の価値を持つこと。字数の値、数える時、著者が決める手順は運用者の既定。"
     },
@@ -64,7 +64,7 @@
         "blog-article.title-concise-no-stuffing",
         "blog-article.specific-change-notes",
         "japanese-writing.narrow-the-message",
-        "DOC-09"
+        "technical-documentation.doc-09"
       ],
       "operational_reason": "項目が支えるのは、1 本にするか短い記事の集まりにするかを決めることと、分けた回が独自の価値を持つこと、題に同じ語を詰め込まないこと、直した所を具体的に書くこと。分ける字数と、連載の案内や記録の形は運用者の既定。"
     },
@@ -87,7 +87,7 @@
         "blog-article.original-value-not-summary",
         "blog-article.headings-not-questions",
         "japanese-writing.conclusion-first",
-        "DOC-10"
+        "technical-documentation.doc-10"
       ],
       "operational_reason": "項目が支えるのは、結論を先に置くこと、出典を写すだけにしないこと、問いの形の見出しの扱い。1 段落の字数、引用の数、足した後の確かめ方は運用者の既定。"
     },
@@ -99,7 +99,7 @@
       "litmus": "この注意書きを節の末尾へ移しても、読み手が主張を誤解しないか。誤解しないなら節末の注へ、誤解するなら主張の直近に短く残す",
       "exceptions": "事実誤認・機密・帰属 (誰の主張か) に関わる限定は主張の直近に置く。注意書きを消してよいわけではないが、一次情報で確かめられる事実への限定は注へ移さず削る (過剰なヘッジ)",
       "relation": "同じ注意書きを記事で繰り返さない点は stop-ai-slop-jp の criteria/concision.json の RC-01 が見る",
-      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い DOC-103 は注記の数を減らすことを言い、置き場所と大きさは扱わない。business-reporting.limits-beside-finding（限界を結論の近くにも書く）は報告書の項目で、ブログ記事には当てない。"
+      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い technical-documentation.doc-103 は注記の数を減らすことを言い、置き場所と大きさは扱わない。business-reporting.limits-beside-finding（限界を結論の近くにも書く）は報告書の項目で、ブログ記事には当てない。"
     },
     {
       "id": "BA-06",
@@ -107,7 +107,7 @@
       "stage": "draft",
       "rule": "冒頭で「この記事でわかること」に挙げた項目は、どれも本文の節で独立した段落として説明する。まとめの 1 文だけで回収しない",
       "litmus": "約束した項目ごとに、それを説明する本文の段落を指せるか",
-      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い DOC-81 は、本文が冒頭の範囲から外れないことを言い、約束した項目を本文で説明するこの決まりとは向きが逆。"
+      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い technical-documentation.doc-81 は、本文が冒頭の範囲から外れないことを言い、約束した項目を本文で説明するこの決まりとは向きが逆。"
     },
     {
       "id": "BA-07",
@@ -129,7 +129,7 @@
       "litmus": "読み手が、どの数字を今の状態として読めばよいか迷わないか",
       "exceptions": "版の変化そのもの (変更点・回帰) を述べる節は、比較に要る旧版の結果を載せてよい。他社の公式ベンチマークの引用、公開済み記事へのリンクも対象外",
       "practices": [
-        "DOC-14"
+        "technical-documentation.doc-14"
       ],
       "operational_reason": "項目が支えるのは、古くなる情報にいつ時点かを添えること。最新版で取り直した結果だけを載せることは運用者の経験。"
     },
@@ -140,7 +140,7 @@
       "rule": "古い版・preview が GA や新しい版に置き換わった時は、記事の焦点から外す。経緯が要る時だけ短く触れる",
       "litmus": "その旧版の記述を消すと、読み手の判断が変わるか",
       "practices": [
-        "DOC-14"
+        "technical-documentation.doc-14"
       ],
       "operational_reason": "項目が支えるのは、古い情報を今の情報と分けること。置き換わった版を記事の焦点から外す線は運用者の経験。"
     },
@@ -214,7 +214,7 @@
       ],
       "litmus": "当事者が読んで「そうは言っていない」と言う所が無いか",
       "practices": [
-        "DOC-51"
+        "technical-documentation.doc-51"
       ],
       "operational_reason": "項目が支えるのは、宣伝の文言でなく確かめられる事実を書くことと、最上級や強い主張を控えること。因果、名前、主語、強調の置き方の確かめ方は運用者の経験。"
     },
@@ -232,7 +232,7 @@
       "stage": "draft",
       "rule": "「〇〇ならここまでできる」「〇〇だけができる」と特定のツール専用に読める言い切りをする前に、同じベンダー・同じ系統の別のツールや別のプランに同じ仕組みが無いか確かめる。あれば、専用と読めない言い方にし、関連する記事へ案内する",
       "litmus": "読み手が「これはこのツールだけの機能だ」と誤解しないか",
-      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い DOC-51 は宣伝の言い方を扱い、同じ仕組みがほかに無いかを調べることは扱わない。"
+      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い technical-documentation.doc-51 は宣伝の言い方を扱い、同じ仕組みがほかに無いかを調べることは扱わない。"
     },
     {
       "id": "BA-17",
@@ -251,7 +251,7 @@
       "litmus": "そのリンクは、触れている話題の詳しい説明へ読み手を連れて行くか",
       "relation": "BA-04 の「詳細は情報源へ案内する」の情報源が自分たちの記事の時の書き方。連載の各回の案内は BA-03 に置き、関連記事とは別に扱う",
       "practices": [
-        "DOC-74"
+        "technical-documentation.doc-74"
       ],
       "operational_reason": "項目が支えるのは、役に立つ背景の資料へリンクすること。同じ段落の中で案内することと、URL を台帳から引くことは運用者の決まり。"
     },
@@ -310,7 +310,7 @@
       "rule": "対象読者を「全員」「初心者を含む」と広く設定する前に、主題が特定の職種向けの専門的な内容でないかを確かめる。専門的なら、対象読者をその分野の実務者に絞る",
       "litmus": "対象読者に書いた人が、前提知識なしで本文の大半を読めるか",
       "practices": [
-        "DOC-01"
+        "technical-documentation.doc-01"
       ],
       "operational_reason": "項目が支えるのは、読み手を役割と前提の知識で決めること。専門的な主題の時に実務者へ絞る線は運用者の経験。"
     },
@@ -322,7 +322,7 @@
       "litmus": "分類が割れる時は、想定読者が説明なしで意味を取れるか。取れなければ専門用語として載せる",
       "practices": [
         "japanese-writing.jargon-by-nature",
-        "DOC-104"
+        "technical-documentation.doc-104"
       ],
       "operational_reason": "項目が支えるのは、専門用語に説明を付けることと、定義を用語集にまとめること。専門用語と一般用語の分け方は運用者の既定。"
     },
@@ -334,7 +334,7 @@
       "litmus": "読み手が番号から出典へ 1 回で行けるか",
       "practices": [
         "blog-article.clear-sourcing-and-author",
-        "DOC-71"
+        "technical-documentation.doc-71"
       ],
       "operational_reason": "項目が支えるのは、出典を明示することと、日付を年月日の形で書くこと。確認日を必ず書くことと、番号から参考文献へのリンクは運用者の決まり。"
     },
@@ -347,7 +347,7 @@
       "relation": "AI が好む語・常套句・翻訳調の一覧は stop-ai-slop-jp の references/phrases.md が持つ。ここは最上級の使い方の釣り合いだけを持つ",
       "practices": [
         "blog-article.title-descriptive-not-exaggerated",
-        "DOC-51"
+        "technical-documentation.doc-51"
       ],
       "operational_reason": "項目が支えるのは、題で誇張しないことと、最上級を本当に言える時だけ使うこと。根拠のある 1 回の強調を許す釣り合いは運用者の判断。"
     },
@@ -358,7 +358,7 @@
       "rule": "太字は 1 つの節に 1〜2 か所、核心の語か短い句 (目安 30 字未満) に限る。文や段落をまるごと太字にしない",
       "litmus": "太字を 1 か所に減らすなら、どれを残すか。残す 1 か所以外は地の文に戻す",
       "exceptions": "「対象読者:」のような、見出しの代わりのコロンつきのラベルは対象外",
-      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い DOC-118 は読み上げの妨げになる装飾を扱い、太字の数と長さは扱わない。"
+      "operational_reason": "登録簿に当たる項目が無い、運用者の経験による決まり。近い technical-documentation.doc-118 は読み上げの妨げになる装飾を扱い、太字の数と長さは扱わない。"
     },
     {
       "id": "BA-27",
@@ -369,7 +369,7 @@
       "exceptions": "記事が skill やスクリプトそのものを紹介する時は、初出で何をする物かを書けば使ってよい",
       "practices": [
         "japanese-writing.plain-words",
-        "DOC-47"
+        "technical-documentation.doc-47"
       ],
       "operational_reason": "項目が支えるのは、読み手に通じない語を説明なしに使わないこと。レビューの符号、道具の中の語、節の番号だけのメモを名指しで外すことは運用者の経験。"
     },
@@ -387,13 +387,13 @@
       "stage": "check",
       "rule": "公開の前に、検索の結果と一覧に出る所を整える: 題は短くし同じ語を詰め込まない、説明文 (meta description・一覧の要約の欄) は記事ごとに固有にして要点を先頭に置き「この記事では〜」のような種類の言及をしない、公開日と更新日を「公開」「最終更新」のラベルつきで目立つ所に書く",
       "litmus": "題と説明文だけを読んで、他の記事と区別でき、記事が何に答えるか分かるか。日付がラベルつきで見えるか",
-      "how": "題と説明文の長さの目安の値は運用者が決める (出典の 65 字・160 字は英語の文字数で、日本語にそのまま当てない)。題の固有さは doc-practices の DOC-101 で確かめる",
+      "how": "題と説明文の長さの目安の値は運用者が決める (出典の 65 字・160 字は英語の文字数で、日本語にそのまま当てない)。題の固有さは doc-practices の technical-documentation.doc-101 で確かめる",
       "practices": [
         "blog-article.title-length",
         "blog-article.title-concise-no-stuffing",
         "blog-article.unique-summary",
         "blog-article.visible-labeled-dates",
-        "DOC-101"
+        "technical-documentation.doc-101"
       ],
       "operational_reason": "項目が支えるのは、題、説明文、日付の書き方。公開の前にまとめて見ることと、日本語の長さの目安を運用者が決めることは運用者の既定。"
     },
@@ -403,7 +403,7 @@
       "stage": "draft",
       "rule": "図と画像は、それを説明する段落の直前か直後に置き、記事の主題に関係する図だけを載せる。公開した記事を、読み手の行動や知識に関わる形で直した時は、何をどこで変えたかを追記・訂正の欄に具体的に書く (誤字と体裁の直しには要らない)",
       "litmus": "図の近くにその図を説明する段落があるか。更新の記録が「更新しました」だけで終わっていないか",
-      "relation": "図の題・キャプション・代替文は doc-practices の DOC-19・22・27・141 と japanese-writing.figures-need-titles が持つ。ここは置き場所と更新の記録だけを持つ",
+      "relation": "図の題・キャプション・代替文は doc-practices の technical-documentation.doc-19・22・27・141 と japanese-writing.figures-need-titles が持つ。ここは置き場所と更新の記録だけを持つ",
       "practices": [
         "blog-article.images-near-relevant-text",
         "blog-article.specific-change-notes"
@@ -446,7 +446,7 @@
       },
       {
         "topic": "要約の中身と分量、見出しを主張の文にする、結果の図表を要約の次に置く",
-        "where": "readable-tech-docs SKILL.md 手順 3・4 と architecture-diagram-docs の criteria/doc-practices.json (DOC-153・157)"
+        "where": "readable-tech-docs SKILL.md 手順 3・4 と architecture-diagram-docs の criteria/doc-practices.json (technical-documentation.doc-153・157)"
       },
       {
         "topic": "文脈を持たない読み手で、言い直せるかを確かめる",

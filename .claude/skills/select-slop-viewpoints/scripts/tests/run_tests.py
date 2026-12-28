@@ -285,7 +285,7 @@ def main():
         "avoid-homophone-confusion"], ji.get("by_blocker"))
     check("japanese_items: 観点の行にある項目（repeated_caveat）", ids(ji.get("by_blocker", {}).get("repeated_caveat")) == ["avoid-redundancy"])
     check("japanese_items: 日本語の基準でない ID は番号だけ（parenthetical_note）",
-          ji.get("other_ids", {}).get("parenthetical_note") == ["DOC-66"] and "parenthetical_note" not in ji.get("by_blocker", {}), ji.get("other_ids"))
+          ji.get("other_ids", {}).get("parenthetical_note") == ["technical-documentation.doc-66"] and "parenthetical_note" not in ji.get("by_blocker", {}), ji.get("other_ids"))
     plain = ji.get("plain", {})
     simple = next((r for r in plain.get("items", []) if r["id"] == "japanese-writing.simple-words"), {})
     check("--plain: 12 項目と、対・二重に出さない決まり・置き場が入る",
