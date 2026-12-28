@@ -42,12 +42,19 @@ def is_target(cmd):
 
 
 # git の次が commit か、git の次がオプションで後ろのどこかの行に語 commit がある。オプションの値は読まない。
-ACROSS_LINES = re.compile(r"git(?:\.exe)?\s+(?:-.*(?<![\w./-]))?commit(?![\w./-])", re.ASCII | re.DOTALL)
+GIT_THEN_COMMIT = re.compile(r"git(?:\.exe)?\s+commit(?![\w./-])", re.ASCII)
+GIT_THEN_OPTION = re.compile(r"git(?:\.exe)?\s+-", re.ASCII)
 
 
 def mentions_commit(cmd):
     """この hook が見るコマンドか（1 行の中の照合か、行をまたぐ照合に当たる）。"""
-    return is_target(cmd) or ACROSS_LINES.search(re.sub(r"[\"'`^\\]", "", cmd.lower())) is not None
+    if is_target(cmd):
+        return True
+    text = re.sub(r"[\"'`^\\]", "", cmd.lower())
+    if GIT_THEN_COMMIT.search(text):
+        return True
+    option = GIT_THEN_OPTION.search(text)  # 最初の 1 つの後ろに、ほかの物の後ろも全部入る。1 つずつ探すと長さの 2 乗の時間が掛かる
+    return option is not None and COMMIT_WORD.search(text, option.end()) is not None
 
 
 def parse_config(data):

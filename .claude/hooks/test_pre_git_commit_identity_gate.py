@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -128,6 +129,16 @@ class TestUnit(unittest.TestCase):
         self.assertTrue(c.is_blocked("N <corp.example> 1 +0900", ["corp.example"]))
         self.assertFalse(c.is_blocked("N <host> 1 +0900", ["corp.example"]))
         self.assertRaises(ValueError, c.is_blocked, "N 1 +0900", ["corp.example"])
+
+    def test_u07_repeated_git_words_do_not_slow_the_search(self):
+        """git の語が何千回も並んでも、照合の時間が長さの 2 乗で延びない。CPU の時間で測る（実時間は負荷で延びる）"""
+        c = core()
+        for cmd in ("git - " * 15000, "git -a\n" * 15000 + "commits", "git -c x-commit " * 8000):
+            with self.subTest(cmd[:9]):
+                t = time.process_time()
+                self.assertFalse(c.mentions_commit(cmd))
+                self.assertLess(time.process_time() - t, 2.0)
+        self.assertTrue(c.mentions_commit("git - " * 15000 + "\ncommit"))
 
     def test_shared_plain_git_is_not_widened(self):
         """N07 守り: ほかの hook と共用の plain_git は、新しく通す書き方を commit と読まない"""
@@ -414,6 +425,38 @@ class TestGate(unittest.TestCase):
                 self.silent(self.run_hook(cmd, r))
         self.stopped(self.run_hook("git -C commit commit -m x", r), "見る場所を決められない")
         self.stopped(self.run_hook("git -C commit -c a.b=c status", r), "単独")
+
+    def test_commits_next_to_value_named_commit_stay_stopped(self):
+        """commit を作る・作りうる命令は、オプションの値が commit の物と並んでも、前の版と同じく止める"""
+        r = self.repo("r", CORP)
+        (r / "commit").mkdir()
+        for cmd in ("git -c alias.x=commit x", "git -C commit -c alias.status=commit status", "git -C commit x",
+                    "git -C commit status && git commit", "git -C commit status; git commit", "git -C commit status\ngit commit -m x",
+                    "git -C commit status $(git commit -m x)", "git -C $(git commit -m x) status", "echo $(git commit -m x)",
+                    'git -C "$(git commit -m x)" status', 'git -C "`git commit`" status',
+                    "git -C commit status `git commit`", "A=b git -C commit status", "env git -C commit status",
+                    "git -C commit commit-tree x", "git -C commit merge x", "git -C commit cherry-pick x", "git -C commit rebase x",
+                    "git -C commit revert x", "git -C commit am x", "git -C commit pull", "git -C commit stash", "git -C commit notes add",
+                    "git -C commit status commit", "git -C commit status > commit", "git -C commit --exec-path=x status"):
+            with self.subTest(cmd):
+                self.stopped(self.run_hook(cmd, r), "単独")
+        for cmd in ("git -C commit commit", "git -C commit commit -m x"):  # 通す形なので、作者を照らして止める
+            with self.subTest(cmd):
+                self.stopped(self.run_hook(cmd, r), BOTH)
+        self.stopped(self.run_hook("git -C commit status", r, tool="PowerShell"), "PowerShell")
+
+    def test_corporate_address_elsewhere_stays_stopped(self):
+        """session のルートが個人用の repo でも、別の repo と、ルートの repo の別の作業ツリーへの commit は、会社のアドレスなら止める"""
+        side, other = self.worktree(ME), self.repo("other", CORP)
+        main = self.top / "main"
+        self.git(main, "config", "extensions.worktreeConfig", "true")
+        self.git(side, "config", "--worktree", "user.email", CORP)
+        env = {"CLAUDE_PROJECT_DIR": str(main)}  # git の repo にする。そうでないと「別の repo か」の判定がいつも「違う」になる
+        self.silent(self.run_hook(OK, main, env=env))
+        for place in (other, side):
+            for cmd, cwd in (("git -C '%s' commit -m 'x'" % place.as_posix(), main), (OK, place)):
+                with self.subTest(place=place.name, cwd=cwd.name):
+                    self.stopped(self.run_hook(cmd, cwd, env=env), BOTH)
 
     def test_unusable_matcher_is_stopped(self):
         """I2（CR-191）: 照合の部品が使えない時は、古い版で関数が足りない時も、止める"""

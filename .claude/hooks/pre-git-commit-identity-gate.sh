@@ -20,7 +20,7 @@
 # 既知の限界（事故を防ぐもので、意図した回避は防がない）:
 #   1. コマンドの文字列に語 git と commit がそのまま現れない書き方（変数や展開・文字コードの引用・git の設定にある別名・script の中の commit・git の設定で起動するプログラムの中の commit、語の途中の行の継続、
 #      git の直後にオプションでない物を置いて行を分ける書き方など）。
-#   2. commit を作るほかの命令（merge・revert・cherry-pick・rebase・am・pull）と、元の作者を引き継ぐ commit。
+#   2. commit を作るほかの命令（merge・revert・cherry-pick・rebase・am・pull・commit-tree）と、元の作者を引き継ぐ commit。
 #   3. 人の端末、Codex、ほかのリポジトリから起動した session。
 #   4. Bash のツールの環境だけに入った GIT_AUTHOR_EMAIL など。
 #   5. この判定から commit までの間に設定が変わること。
