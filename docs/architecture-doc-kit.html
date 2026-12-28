@@ -66,7 +66,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <ul><li><strong>観点は出典つきの <code>JSON</code></strong>: 良い文書・図の条件を、Google Tech Writing・<a href="#g-e4666a670f">C4</a> model・arc42・<a href="#g-d121dbfb8b">ADR</a>・<a href="#g-a7ab22daac">W3C</a>（<a href="#g-0c7f4a65d3">WCAG</a>）・OpenSSF・Anthropic・OpenAI・Google の公開資料と <a href="index.html#g-34b33e00b1">skill</a>、図の種類の描き方の資料（Wikipedia・Mermaid）と公開の図の <a href="index.html#g-34b33e00b1">skill</a> から、逐語の引用つきで <code>criteria/doc-practices.json</code> に持つ。必須（<code>ext.must_pass</code>）と推奨を分け、判定のしかたも書いてある</li><li><strong>描く前に問いを決める</strong>: この文書で答える問いと、読み手テストの問い・正答を、作る人とは別のエージェントが先に決める</li><li><strong>機械の検査と、別エージェントの確認</strong>: <code>HTML</code> の決まり（外部から読まない・代替テキスト・参照先の実在・タブ）は検査 script、読み手が図だけで答えられるかは、リポジトリの外の一時フォルダで起動した制限付きの <code>claude -p</code>（文脈を持たない読み手）が確かめ、事実の照合は別のエージェントが確かめる</li></ul>
 <p>検査の script に通っただけでは完成としません。読み手の確かめと、別のエージェントによる事実と観点の確認が済んで、完成です。</p>
 <p class="note"><strong><code>CR-195</code>（図と文書を作る手順書に残った不備を直す）の進み具合</strong>　状態: 終えた　日付: 2026-12-28。済んだこと: 資料を作る 4 つの手順書の不備を直した。</p>
-<p class="note"><strong><code>CR-249</code>（図の雛形のタブが、ブラウザーの戻る・進むのキー操作を奪わないようにする）の進み具合</strong>　状態: 進行中　日付: 2026-12-28。済んだこと: まだ無い。残り: 2 つの雛形で、修飾キーを押した時はタブを替えないようにする。順位と概要: <a href="roadmap.html#tab-x-issue-cr-249">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-249</code>（図の雛形のタブが、ブラウザーの戻る・進むのキー操作を奪わないようにする）の進み具合</strong>　状態: 終えた　日付: 2026-12-28。済んだこと: 図の雛形 2 つで、タブを選んだまま戻る・進むのキーを押しても、ブラウザーの動きを止めないようにした。</p>
 <h3>まだ始めていない課題</h3>
 <p class="note"><strong><code>CR-171</code>（読み手の確かめの手順の不足を補う）の進み具合</strong>　状態: 終えた　日付: 2026-12-28。済んだこと: 図の読み手を起動する手順の軽い指摘を、全部直した。</p>
 </section>
