@@ -546,8 +546,8 @@
               "<code>P2</code>",
               "2",
               "<code>skill:agent-harness-bootstrap</code> + <code>skill:issue-lifecycle-tracking</code>",
-              "未着手",
-              "",
+              "進行中",
+              "<a href=\"guide.html#sec-handoff\">引継ぎ資料を作り、確かめ、片付ける仕組み</a>",
               "",
               "<code>CR-44</code>・<code>CR-54</code>（台帳の note: <code>P1</code> 群の再レビューに間に合えば一緒に直す）"
             ],
@@ -978,7 +978,7 @@
               "<code>P3</code>",
               "6",
               "<code>skill:architecture-diagram-docs</code> + <code>rules</code>",
-              "未着手",
+              "進行中",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               ""
@@ -2526,6 +2526,54 @@
             {
               "type": "p",
               "html": "このリポジトリを公式の原則で監査して見つかった、足りない 46 項目を仕分けて直す"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-50",
+      "label": "CR-50",
+      "sections": [
+        {
+          "id": "issue-cr-50-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-handoff\">引継ぎ資料を作り、確かめ、片付ける仕組み</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-29"
+            },
+            {
+              "type": "p",
+              "html": "handoff の closed の判定を、状態ディレクトリの深さに合わせる"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "issue-cr-65",
+      "label": "CR-65",
+      "sections": [
+        {
+          "id": "issue-cr-65-s",
+          "heading": "この課題の要約",
+          "blocks": [
+            {
+              "type": "p",
+              "html": "正本の docs: <a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>"
+            },
+            {
+              "type": "p",
+              "html": "状態: 進行中　日付: 2026-12-29"
+            },
+            {
+              "type": "p",
+              "html": "図の <code>HTML</code> の検査を commit 前の hook に入れる"
             }
           ]
         }
