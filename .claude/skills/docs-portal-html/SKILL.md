@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python -X utf8 -B .claude/skills/d
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.8.4"
+  version: "1.8.5"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -87,6 +87,7 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 - OS が path として受け付けない値（Windows の `nul` など）は `INPUT ERROR path`（終了コード 2）で止まる。
 - 出力の行（ERROR・WARN・INPUT ERROR・stamp の「記録」）に入る値の改行・制御文字・行の区切り（U+2028 など）・見えない書式の文字は `\x0a`・`\x1b`・`\u2028` の形で出す（貼り付けた文などで偽の行や端末の制御が出ないように）。
 - `md_link_allow` の path は大文字と小文字を区別する。output_dir を入れ子にした site で、href と output_dir の綴りの大文字と小文字が違うと（`Docs/x.md` と `docs`）、Windows と POSIX で結果が割れうる。同じ綴りで書く。
+- `inventory` の `ignore` は大文字と小文字を区別する。Windows のように区別しない file system では、綴りの違う `roots` と `ignore` を実物の名前にそろえてからも照らす。そろえるのは `*`・`?`・`[` を含む階より前だけ。
 
 ## 終了コード
 

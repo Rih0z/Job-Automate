@@ -921,6 +921,7 @@ h1{font-size:1.6rem;line-height:1.4;margin:0 0 .75rem}
 h2{font-size:1.2rem;margin:1.6rem 0 .6rem;padding-bottom:.25rem;border-bottom:2px solid var(--line)}
 h3{font-size:1rem;margin:1.2rem 0 .4rem}
 a{color:var(--accent)}
+code{overflow-wrap:break-word}
 .crumb{font-size:.9rem;color:var(--muted)}
 .tabs{display:flex;flex-wrap:wrap;gap:.3rem;border-bottom:2px solid var(--line);margin:1rem 0 0}
 .tabs a{padding:.35rem .8rem;border:1px solid var(--line);border-bottom:0;text-decoration:none;background:var(--card)}
@@ -966,7 +967,7 @@ Array.prototype.forEach.call(d.querySelectorAll('[data-portal-tabs],[data-portal
   var p=panelOf(t);if(!t.id){t.id='t-'+t.getAttribute('href').slice(1);}
   t.setAttribute('role','tab');if(p){t.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',t.id);p.setAttribute('tabindex','0');}
   t.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}e.preventDefault();select(g,t,false);if(history.replaceState){history.replaceState(null,'','#'+p.id);}});
-  t.addEventListener('keydown',function(e){var k=e.key,j=-1;
+  t.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){return;}var k=e.key,j=-1;
    if(k==='ArrowRight'){j=(i+1)%ts.length;}else if(k==='ArrowLeft'){j=(i-1+ts.length)%ts.length;}else if(k==='Home'){j=0;}else if(k==='End'){j=ts.length-1;}
    if(j>=0){e.preventDefault();select(g,ts[j],true);}});
  });
@@ -2226,6 +2227,26 @@ def _walk(d, rel, out):
             out.add(r)
 
 
+def _disk_case(site_dir, path):
+    """path（/ 区切り）の、* ? [ を含まない先頭の部分の大文字と小文字を、実物の名前に合わせる。大文字と小文字を分ける file system では変えない。"""
+    parts, here = path.split("/"), str(site_dir)
+    for i, name in enumerate(parts):
+        if re.search(r"[*?[]", name) or not os.path.exists(os.path.join(here, name)):
+            break
+        try:
+            names = os.listdir(here)
+        except OSError:
+            break
+        if name not in names:  # あるのに一覧に無い名前: 綴りだけが違うか、.・..・8.3 の短い名前
+            parts[i] = next((n for n in names if _nfc_lower(n) == _nfc_lower(name)), name)
+        here = os.path.join(here, parts[i])
+    return unicodedata.normalize("NFC", "/".join(parts))
+
+
+def _nfc_lower(name):
+    return unicodedata.normalize("NFC", name).lower()
+
+
 def scan_roots(site_dir, roots):
     """roots（site.json からの相対）の下のファイルを、site.json からの相対 path（/ 区切り・NFC）の昇順で返す。"""
     out = set()
@@ -2334,11 +2355,13 @@ def cmd_inventory(a):
         remote = bool(re.match(r"^(https?:|#)", canon_ref(href), re.I))
         path = canon_ref(href).split("#", 1)[0] if remote else re.split(r"[?#]", canon_ref(href), 1)[0]
         exists = remote or os.path.exists(os.path.join(site_dir, path))
-        rows.append({"path": path, "exists": exists, "reviewed": reviewed, "check_stale": chk})
+        rows.append({"path": path or href, "exists": exists, "reviewed": reviewed, "check_stale": chk})
     for _shown, _p, pg in pages:
         listed += [s["path"] for s in _list(pg.get("sources")) if isinstance(s, dict) and isinstance(s.get("path"), str)]
     page_rows = [{"path": shown, "reviewed": pg.get("reviewed")} for shown, _p, pg in pages]
     cands = classify(files, listed, generated, rows, page_rows, today, inv)
+    ign = [_disk_case(site_dir, g["path"]) for g in inv.get("ignore") or []]  # 綴りの大文字と小文字だけが違う除外は、両方を実物の綴りにして照らす
+    cands = [c for c in cands if c[0] != "unlisted" or not any(fnmatch.fnmatchcase(_disk_case(site_dir, c[1]), g) for g in ign)]
     for line in format_candidates(cands):
         print(line)
     return 1 if cands else 0

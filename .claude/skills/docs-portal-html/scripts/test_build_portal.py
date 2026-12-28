@@ -1811,8 +1811,8 @@ BASE_SHA = {  # aef952c（CR-205 の前）の生成器で examples/site を rend
     "wiki.html": "33c437c6c75b1c3137b8d3e4a600a633f49b94aa1255388f8df70cd19efaaf73",
 }
 SHELL_SHA = {  # 全ページに入る共通の CSS と JS。変えた時だけ、この 2 つを書き直す
-    "style": "e80d14f6a33fe3bd301e239b13f68927eb13c15c8c541b58da4068351bc04c81",
-    "script": "d49b398abe3139525b3a0231cde0f7536e506b87f4fe5b5caab6417aefbbf865",
+    "style": "e015e8ee302491ac9b0cbd82bbf6428f7cc8f6a6b089795b19aa0443f4df35ee",
+    "script": "6734c54a3c1c626f977c96a856763c3bc69b9f8739543f9a9d0f35b2ac26976c",
 }
 
 
@@ -2143,6 +2143,52 @@ class InventoryTests(GroupedBase):
         self.gsave(site)
         rc, out, err = self.inv(sp)
         self.assertExit(rc, 0, out + err)
+
+    def test_inventory_href_without_path_is_shown_as_written(self):  # T148
+        for href in ("#start", "?x=1"):
+            with self.subTest(href):
+                sp = self.g()
+                site = self.gsite()
+                site["inventory"]["stale_days"] = 30
+                site["links"].append(self.link("先頭へ", href, "start"))
+                site["links"][-1].pop("reviewed", None)
+                self.gsave(site)
+                _rc, out, err = self.inv(sp)
+                self.assertIn(f"CANDIDATE stale {href}: 確かめた日が無い", cand_lines(out), out + err)
+                self.assertNotIn("CANDIDATE missing", out)
+
+    def test_inventory_root_and_ignore_match_the_name_on_disk(self):  # T149
+        """置き場と除外の綴りの大文字と小文字が実物（docs/Data/x.md）と違っても、除外した file は候補に出ない。"""
+        sp = self.g()
+        (self.tmp / "docs" / "Data").mkdir()
+        wtext(self.tmp / "docs" / "Data" / "x.md", "x\n")
+        if not (self.tmp / "DOCS").exists():
+            self.skipTest("大文字と小文字を分ける file system")
+        kept = self.gsite()["inventory"]["ignore"]
+        for root, ignore in (("DOCS", "docs/Data/*"), ("docs", "DOCS/data/*"), ("DOCS", "DOCS/data/X.md"), ("DOCS", "DOCS/D*"),
+                             ("./Docs/", "docs/Data/*"), ("Docs/DATA", "*/DATA/*"), ("DOCS", None)):
+            with self.subTest(root=root, ignore=ignore):
+                site = self.gsite()
+                site["inventory"]["roots"] = [root]
+                site["inventory"]["ignore"] = kept + ([{"path": ignore, "reason": "r"}] if ignore else [])
+                self.gsave(site)
+                _rc, out, err = self.inv(sp)
+                want = [] if ignore else [f"CANDIDATE unlisted {root}/Data/x.md"]  # 除外が無ければ候補に出る
+                self.assertEqual([ln.split(":")[0] for ln in cand_lines(out)], want, out + err)
+
+    def test_disk_case_changes_only_the_spelling(self):  # T150
+        """大文字と小文字を分けない file system の代わりに、一覧と在るかの答えを差し替えて見る。"""
+        tree = {"s": ["Docs", "two", "Two"], "s/Docs": ["Data"], "s/two": [], "s/Two": []}
+
+        def names(d):
+            d = d.replace(os.sep, "/")
+            if d not in tree:
+                raise PermissionError(d)
+            return tree[d]
+        with mock.patch.object(B.os, "listdir", names), mock.patch.object(B.os.path, "exists", lambda p: "gone" not in p):
+            got = {p: B._disk_case("s", p) for p in ("DOCS/data/X.md", "docs/d*/DATA", "two/x", "Two/x", "TWO", "gone/DOCS", "./docs", "docs/DATA/a/B")}
+        self.assertEqual(got, {"DOCS/data/X.md": "Docs/Data/X.md", "docs/d*/DATA": "Docs/d*/DATA", "two/x": "two/x", "Two/x": "Two/x",
+                               "TWO": "two", "gone/DOCS": "gone/DOCS", "./docs": "./docs", "docs/DATA/a/B": "Docs/Data/a/B"})
 
     def test_inventory_unicode_line_separators_escaped(self):  # T147
         import datetime
@@ -3971,6 +4017,17 @@ class AccessibilityTests(DocRuleBase):
         self.assertEqual(got, {"ctrlKey": still, "metaKey": still, "shiftKey": still, "altKey": still,
                                "plain": [["#tab-body", True], ["#tab-glossary", False]]})
 
+    def test_script_leaves_modified_keys_to_the_browser(self):  # A12
+        """修飾キーを押した矢印キー・Home・End では、タブを替えず、既定の動き（戻る・進むなど）も止めない（CR-244）。"""
+        got = self.run_script("""
+            const now=()=>document.querySelectorAll('a[data-portal-tab]').filter(t=>t.getAttribute('aria-selected')==='true').map(t=>t.getAttribute('href'));
+            const press=(key,mod)=>{choose('tab-body');let stopped=false;
+             fire(one('a[href="#tab-body"]'),'keydown',{key,[mod]:true,preventDefault(){stopped=true;}});return [now()[0],stopped];};
+            for(const m of ['ctrlKey','metaKey','shiftKey','altKey','none'])out[m]=['ArrowLeft','ArrowRight','Home','End'].map(k=>press(k,m));""")
+        still = [["#tab-body", False]] * 4
+        self.assertEqual(got, {"ctrlKey": still, "metaKey": still, "shiftKey": still, "altKey": still,
+                               "none": [["#tab-summary", True], ["#tab-glossary", True], ["#tab-summary", True], ["#tab-info", True]]})
+
     def test_inline_lang_is_rendered(self):  # A03
         q = '<span lang="en">Keep it simple.</span>'
         for block in ({"type": "p", "html": q}, {"type": "ul", "items": [q]}, {"type": "table", "columns": ["文"], "rows": [[q]]}):
@@ -4008,7 +4065,7 @@ class BrowserClickTests(DocRuleBase):
 
     MOVE = "() => new Promise(done => setTimeout(done, 0))"  # 生成した script の setTimeout(…, 0) より後に並ぶ
 
-    def open_page(self):
+    def open_page(self, page=None):
         try:
             from playwright.sync_api import sync_playwright
         except ImportError:
@@ -4020,8 +4077,9 @@ class BrowserClickTests(DocRuleBase):
         except Exception as x:  # ブラウザーの実体が無い
             self.skipTest(f"chromium を起動できない（{type(x).__name__}）")
         self.addCleanup(browser.close)
-        page = page_backup()
-        page["sections"] = [{"id": f"s{i}", "heading": f"節 {i}", "blocks": [{"type": "p", "html": "NAS を使う。"}]} for i in range(4)]
+        if page is None:
+            page = page_backup()
+            page["sections"] = [{"id": f"s{i}", "heading": f"節 {i}", "blocks": [{"type": "p", "html": "NAS を使う。"}]} for i in range(4)]
         out = self.render(self.make(pages=[page, page_wiki()]))
         tab = browser.new_page()
         tab.set_default_timeout(10000)
@@ -4081,6 +4139,31 @@ class BrowserClickTests(DocRuleBase):
                     tab.locator(css).first.click(modifiers=[key])
                     self.assertEqual(self.state(tab), before)
                     self.assertIs(tab.evaluate("window.stopped"), False)
+
+    def test_modified_keys_are_not_taken_over_by_the_script(self):  # A13
+        """script が止めないことを見る。実際に戻る・進むかはブラウザーしだいなので、最後の listener で止める。"""
+        tab = self.open_page()
+        tab.evaluate("window.addEventListener('keydown', e => { window.stopped = e.defaultPrevented; e.preventDefault(); })")
+        tab.locator('a[href="#tab-body"]').click()
+        for mod in ("Control", "Meta", "Shift", "Alt"):
+            for key in ("ArrowLeft", "ArrowRight", "Home", "End"):
+                with self.subTest(mod=mod, key=key):
+                    tab.locator('a[href="#tab-body"]').focus()
+                    before = self.state(tab)
+                    tab.keyboard.press(f"{mod}+{key}")
+                    self.assertEqual(self.state(tab), before)
+                    self.assertIs(tab.evaluate("window.stopped"), False)
+
+    def test_long_code_does_not_widen_a_narrow_page(self):  # A14
+        long = "<code>.claude/skills/_shared/scripts/" + "long_name_" * 6 + ".py</code>"
+        page = page_backup()
+        page["sections"][0]["blocks"] += [{"type": "p", "html": long}, {"type": "ul", "items": [long]}, {"type": "code", "text": "x" * 200}]
+        tab = self.open_page(page)
+        tab.set_viewport_size({"width": 390, "height": 844})
+        tab.locator('a[href="#tab-body"]').click()
+        self.assertEqual(tab.evaluate("(scrollTo(9999, 0), [scrollX, document.documentElement.scrollWidth])"), [0, 390])
+        pre = tab.locator("#tab-body pre:visible").first
+        self.assertTrue(pre.evaluate("x => x.scrollWidth > x.clientWidth"))  # コードの枠は折り返さず、枠の中で横に送る
 
 
 if __name__ == "__main__":
