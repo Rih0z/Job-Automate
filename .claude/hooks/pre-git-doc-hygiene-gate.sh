@@ -21,10 +21,11 @@
 #     スクリプトの中・文字コードの引用・`echo commit | xargs git`・複数行に分けた引数の配列・値の中の改行・PowerShell の ` と改行の継続・
 #     git の設定で起動するプログラムの中など）と、git merge・revert・cherry-pick・rebase・am・pull。
 #     (2) 人の端末と Codex。(3) この判定から commit までの間に別の session が index を変えること。(4) Bash のツールの環境だけに入った
-#     GIT_INDEX_FILE・GIT_DIR・GIT_WORK_TREE。受け持ちは、課題を終えた時と引継ぎの前の `doc_hygiene.py check --all`（H-1〜H-5c と、鍵が無いのに
-#     表がある時の H-5e。範囲を狭める変更・実装だけを直した変更（H-6）・棚卸しには受け持ちが無い。
-#     一覧の作り直し漏れ（H-7）と読めない docs の JSON（H-8）は、push の後の CI の verify が受け持つ）。この sh と、棚卸しの build_portal.py は
-#     作業ツリーの版で動く（H-7 の build_portal.py は index の版）。
+#     GIT_INDEX_FILE・GIT_DIR・GIT_WORK_TREE。ここに当たる commit は、課題を終えた時と引継ぎの前の `doc_hygiene.py check --all` で後から見る。
+#     ただし --all は、消した path への参照（H-3）を知らせるだけで違反に数えず、範囲を狭める変更（H-5e）と実装だけを直した変更（H-6）を見ない。
+#     この 3 つは `doc_hygiene.py check --staged --base <前の commit>` で見る（検査ごとの条件は doc_hygiene.py の先頭の説明）。棚卸しは
+#     `build_portal.py inventory docs/site.json` で見る。一覧の作り直し漏れ（H-7）と読めない docs の JSON（H-8）は、push の後の CI の verify が
+#     受け持つ。この sh と、棚卸しの build_portal.py は作業ツリーの版で動く（H-7 の build_portal.py は index の版）。
 #     文字列に git と commit が並ぶだけの読むコマンド（`rg "git commit"` など）も止まるので、Grep・Read・Write のツールを使う。
 #
 # 鍵が無い時（評価できない時は知らせて通す。--staged と --all の検査は、設定も作業ツリーでなく index の版を読む）:
@@ -53,7 +54,7 @@
 #   標準ライブラリだけを使う。外の module を import すると、検査は止まり（鍵がある時）、棚卸しは評価できないと知らせる。
 # リポジトリのルート: CLAUDE_PROJECT_DIR > この script の位置（.claude/hooks/ の 2 つ上）。
 # hook の外で通る時: bash が起動できない時、settings.json の timeout 60 秒を超えた時、この sh が壊れて 2 でない終了コードで終わった時（bash の構文の
-#   誤りは 2 で終わるので、逆に全 session の commit が止まる）。上に書いた受け持ちの範囲は、check --all が後から拾う。
+#   誤りは 2 で終わるので、逆に全 session の commit が止まる）。通った commit を後から見る方法は、上の「範囲の外」に書いた。
 # 登録に onFailure: "block" を付けない理由: matcher が Bash と PowerShell の全部なので、bash や hook の起動の失敗だけで、直すためのコマンドも含めて
 #   全 session のコマンドが止まるのを避ける。
 # 緊急時に外すのは人（リポジトリの管理者）が行う: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
