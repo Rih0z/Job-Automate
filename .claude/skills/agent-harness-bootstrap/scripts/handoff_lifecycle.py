@@ -18,17 +18,22 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
   sweep [--dir DIR] [--days 30] [--now ISO] [--apply] [--config CFG] [--keep-referenced DIR]...
                                               未受領で古いものを一覧する。--apply で .tmp/archive/handoffs/ へ退避する
                                               （退避は標準動作で確認は要らない。移動なので archive から戻せる）
-  release --issue <path> [--config CFG]       close・取り下げ・統合した issue の handoff を片付ける。候補は (i) issue の
-                                              handoff 欄（release.handoff_field_regex）に書かれたパスと (ii) frontmatter の
-                                              issue: がその issue のパスか file 名と一致する handoff だけ（本文の語の一致では
-                                              選ばない）。handoffs_dir の直下に無いもの（別 repo 等）は触らない。別の active な
+  release --issue <path> [--config CFG]       close・取り下げ・統合した issue の handoff を片付ける。片付けてよいかは
+                                              handoff 自身の frontmatter の issue: だけで決める: (A) パスがその issue、または
+                                              (B) .claude/issue-tracker.json がある repo で、file 名が同じで、状態だけを移した前の
+                                              パスか file 名だけの値で、同じ名前の別の file が置き場に無い（CR-50）。issue の handoff
+                                              欄（release.handoff_field_regex）にあるだけの物は、理由を出して残す。相対パスはこの
+                                              repo の物と読むので、別の repo の issue は絶対パスで書く。
+                                              handoffs_dir の直下に無いもの（別 repo 等）は触らない。別の active な
                                               issue からの参照・work_status: in_progress・受領済みで未 done のものは理由を出して
                                               残す。close した issue の handoff は、既定では使い終わったものとして削除する（CR-60）。
                                               git_tracked: true で追跡中なら削除を stage する。config の release_untracked が
                                               archive なら、追跡中として stage しないもの（追跡外・git を呼べない）は削除せず
-                                              .tmp/archive/handoffs/released/ へ移す（既定 delete）。issue が closed の状態ディレクトリに無ければ exit 2 で何もしない。closed の
-                                              名前は .claude/issue-tracker.json（あれば。issue の所属する source の closed と
-                                              merged_dir）、無ければ config の release.closed_dirs から読む。
+                                              .tmp/archive/handoffs/released/ へ移す（既定 delete）。issue が closed の状態になければ exit 2 で何もしない。状態は、
+                                              .claude/issue-tracker.json があれば、issue を含むいちばん深い状態ディレクトリで
+                                              決める（その下のサブフォルダも扱う）。無ければ、親ディレクトリの名前が config の
+                                              release.closed_dirs にあるかで決める（サブフォルダは扱わない）。参照先に読めない物が
+                                              ある時も exit 2 で何もしない（参照された handoff を消さないため）。
                                               --config が無ければ、cwd の git の作業ツリーの root（git の外なら cwd）の
                                               .claude/handoff-lifecycle.json を自動で読む（親へは辿らない。1.8.36）。見つからなければ
                                               exit 2 で何もしない（--keep-referenced だけの呼び出しも同じ）。自動で読んだ config の時は、
@@ -52,11 +57,13 @@ git_tracked: true の時、sweep --apply と done は追跡中のファイルを
 """
 import argparse
 import contextlib
+import functools
 import hashlib
 import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -396,12 +403,14 @@ def load_config(a):
             a.dir = str(base / cfg["handoffs_dir"])
         if getattr(a, "days", "absent") is None and isinstance(cfg.get("days"), int) and not isinstance(cfg.get("days"), bool):
             a.days = cfg["days"]
-        for e in cfg.get("keep_referenced", []):
-            if isinstance(e, str):
-                e = {"path": e, "required": True}
-            if not isinstance(e, dict) or "path" not in e:
-                raise CliError(2, f"config の keep_referenced が不正: {e}")
-            a.keep.append((base / e["path"], bool(e.get("required", True)), e["path"]))
+        keep = cfg.get("keep_referenced", [])
+        for e in keep if isinstance(keep, list) else [None]:  # 配列でない時も、下の検査で止める
+            e = {"path": e} if isinstance(e, str) else e
+            if not (isinstance(e, dict) and isinstance(e.get("path"), str) and e["path"]
+                    and isinstance(e.get("required", True), bool)):
+                raise CliError(2, f"config の keep_referenced が不正: {json.dumps(keep, ensure_ascii=False)}。"
+                                  "正しい形: 参照先のディレクトリを、文字列か、path（と required）を持つ object の配列で書く")
+            a.keep.append((base / e["path"], e.get("required", True), e["path"]))
         a.git_tracked = bool(cfg.get("git_tracked", False))
         if "release_untracked" in cfg:
             v = cfg["release_untracked"]
@@ -417,14 +426,86 @@ def load_config(a):
     return cfg
 
 
-def _check_keep_dirs(a, strict):
-    """参照先のディレクトリを確かめ、使えるものだけを返す。strict なら required の欠落で exit 2。"""
+def _presence(p):
+    """p が在れば True、無いと確かめられた時だけ False、どちらとも言えなければ None（release だけが使う）。
+
+    誤りの種類では分けない。長いパスを許していない Windows では、在る物でも FileNotFoundError になるため。
+    調べられない時は、一覧できる所まで上へ上がり、そこに名前が無い時だけ「無い」とする。"""
+    p = Path(p)
+    try:
+        os.stat(p)
+        return True
+    except (OSError, ValueError):
+        pass
+    while p.parent != p:
+        try:
+            with os.scandir(p.parent) as it:
+                names = {os.path.normcase(e.name) for e in it}
+        except (OSError, ValueError):
+            p = p.parent
+            continue
+        return None if os.path.normcase(p.name) in names else False
+    return None
+
+
+def _cannot_check(p):
+    return CliError(2, f"{p} を確かめられない。何も消していない。読めるようにするか、切れた link を直してから release を打ち直す")
+
+
+def _exists_or_stop(p):
+    found = _presence(p)
+    if found is None:
+        raise _cannot_check(p)
+    return found
+
+
+def _walk_files(tops, failed):
+    """tops の下の file を順に返す。link の先も読み、もう通った実の場所には入らない（release だけが使う）。
+    一覧できないディレクトリと、種類を確かめられない物は failed に足す。"""
+    seen, stack = set(), list(reversed(tops))
+    while stack:
+        d = stack.pop()
+        real = os.path.normcase(os.path.realpath(d))
+        if real in seen:
+            continue
+        seen.add(real)
+        try:
+            with os.scandir(d) as it:
+                names = sorted(e.name for e in it)
+        except OSError:
+            failed.append(d)
+            continue
+        for name in names:
+            p = d / name
+            try:
+                is_dir = stat.S_ISDIR(os.stat(p).st_mode)
+            except OSError:
+                failed.append(p)
+                continue
+            if is_dir:
+                stack.append(p)
+            else:
+                yield p
+
+
+def _check_keep_dirs(a, strict, release=False):
+    """参照先のディレクトリを確かめ、使えるものだけを返す。strict なら required の欠落で exit 2。
+    release なら、任意の参照先も、無いと確かめられた時だけ飛ばす。"""
     dirs = []
     for p, required, label in a.keep:
-        if p.is_dir():
+        if release:
+            try:
+                is_dir = stat.S_ISDIR(os.stat(p).st_mode)
+            except (OSError, ValueError):
+                is_dir = False
+        else:
+            is_dir = p.is_dir()
+        if is_dir:
             dirs.append(p)
         elif required and strict:
             raise CliError(2, f"参照を確かめるディレクトリが無い: {label}（退避しない）")
+        elif release and _presence(p) is not False:
+            raise _cannot_check(p)
         else:
             print(f"警告: 参照を確かめるディレクトリが無いので飛ばす: {label}", file=sys.stderr)
     return dirs
@@ -439,13 +520,14 @@ def _names_of(paths):
     return out
 
 
-def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None, exclude=None):
+def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None, exclude=None, unreadable=None):
     """参照先の本文から、handoff 名の形の語を集める（小文字、末尾の . を除く）。
 
     names（handoff 名の集合）を渡すと、そのどれも部分文字列として含まない file は語に分けずに飛ばし、
     返す語も names に入るものだけにする（大きな repo で remind が時間切れになるのを避ける。1.6.0）。
     語は本文の部分文字列なので、部分文字列に無い名前が語として一致することはなく、判定は変わらない。
-    exclude（resolve 済みパスの集合）にある file は読まない。"""
+    exclude（resolve 済みパスの集合）にある file は読まない。
+    読めない物は飛ばす。unreadable（list）を渡すと、link の先も読み、読めなかったパスをそこへ足す（release だけが使う）。"""
     tokens = set()
     wanted = {n.casefold() for n in names} if names is not None else None
     if wanted is not None and not wanted:
@@ -456,32 +538,33 @@ def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None, exclude=
         search = sorted({n for n in wanted if not (n.endswith(".md") and n[:-3] in wanted)})
         if len(search) > PREFILTER_MAX_NAMES:
             search = None
-    for d in dirs:
-        for root, _, files in os.walk(d):
-            for name in files:
-                if deadline is not None and time.monotonic() >= deadline:
-                    raise _Timeout()
-                p = Path(root) / name
-                if p.suffix.casefold() not in REF_SUFFIXES:
-                    continue
-                if exclude and key_of(p.resolve()) in exclude:
-                    continue
-                try:
-                    if max_bytes is not None and p.stat().st_size > max_bytes:
-                        print(f"警告: 大きいので参照の検査で読まない: {p}", file=sys.stderr)
-                        continue
-                    text = p.read_text(encoding="utf-8", errors="replace")
-                except OSError:
-                    continue
-                if search is not None:
-                    low = text.casefold()
-                    if not any(n in low for n in search):
-                        continue
-                for pat in (_TOKEN, _TOKEN_ASCII):
-                    for t in pat.findall(text):
-                        t = t.rstrip(".").casefold()
-                        if wanted is None or t in wanted:
-                            tokens.add(t)
+    paths = _walk_files(dirs, unreadable) if unreadable is not None else (
+        Path(root) / name for d in dirs for root, _, files in os.walk(d) for name in files)
+    for p in paths:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise _Timeout()
+        if p.suffix.casefold() not in REF_SUFFIXES:
+            continue
+        if exclude and key_of(p.resolve()) in exclude:
+            continue
+        try:
+            if max_bytes is not None and p.stat().st_size > max_bytes:
+                print(f"警告: 大きいので参照の検査で読まない: {p}", file=sys.stderr)
+                continue
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            if unreadable is not None:
+                unreadable.append(p)
+            continue
+        if search is not None:
+            low = text.casefold()
+            if not any(n in low for n in search):
+                continue
+        for pat in (_TOKEN, _TOKEN_ASCII):
+            for t in pat.findall(text):
+                t = t.rstrip(".").casefold()
+                if wanted is None or t in wanted:
+                    tokens.add(t)
     return tokens
 
 
@@ -489,7 +572,8 @@ def _is_referenced(p, tokens):
     return p.name.casefold() in tokens or p.stem.casefold() in tokens
 
 
-def _in_progress(p):
+def _in_progress(p, unreadable=False):
+    """work_status: in_progress なら True。読めない時は unreadable の値を返す。"""
     try:
         with p.open(encoding="utf-8-sig", errors="replace") as f:
             for i, line in enumerate(f):
@@ -498,7 +582,7 @@ def _in_progress(p):
                 if _IN_PROGRESS.match(line):
                     return True
     except OSError:
-        pass
+        return unreadable
     return False
 
 
@@ -776,41 +860,143 @@ def cmd_sweep(a):
 DEFAULT_HANDOFF_FIELDS = [r"最新\s*handoff[^:：\n]*[:：]\s*(.+)$", r"^latest_handoff:\s*(.+)$"]
 
 
-def _closed_dirs_for(issue, base, cfg):
-    """issue が closed（close・取り下げ・統合）の状態にあるかを決める。名前の正本は .claude/issue-tracker.json の
-    closed と merged_dir で、issue のパスを各 source の root 配下で照合して所属する source の名前で判定する。
-    issue-tracker.json が無い repo だけ config の release.closed_dirs（親ディレクトリ名）を使う。"""
+SOURCE_SHAPE = ("正しい形: type は md_dirs か json_findings。md_dirs には root（文字列）と active・closed（空でない文字列の配列）を書き、"
+                "merged_dir を書く時は空でない文字列にする")
+
+
+def _bad_source_field(s):
+    """source の誤っている欄を「.名前」で返す。object でなければ空文字、誤りが無ければ None。"""
+    def names(v):
+        return isinstance(v, list) and all(isinstance(x, str) and x for x in v)
+    if not isinstance(s, dict):
+        return ""
+    if s.get("type") not in ("md_dirs", "json_findings"):
+        return ".type"
+    if s["type"] == "md_dirs":
+        if not isinstance(s.get("root"), str):
+            return ".root"
+        for k in ("active", "closed"):
+            if not names(s.get(k)):
+                return "." + k
+        if "merged_dir" in s and not names([s["merged_dir"]]):
+            return ".merged_dir"
+    return None
+
+
+def _load_sources(base):
+    """.claude/issue-tracker.json の md_dirs の source の一覧。file が無い時だけ None。誤りは exit 2（active を見落とすと消す側に倒れる）。"""
     tracker = base / ".claude" / "issue-tracker.json"
-    if tracker.is_file():
-        try:
-            t = json.loads(tracker.read_text(encoding="utf-8-sig"))
-            sources = t["sources"]
-            if not isinstance(sources, list):
-                raise TypeError
-        except (OSError, ValueError, KeyError, TypeError) as ex:
-            raise CliError(2, f"issue-tracker.json を読めない: {tracker}（{ex}）")
-        for s in sources:
-            if not isinstance(s, dict) or s.get("type") != "md_dirs" or not isinstance(s.get("root"), str):
-                continue
-            root = (base / s["root"]).resolve()
-            try:
-                rel = issue.relative_to(root)
-            except ValueError:
-                continue
-            names = [x for x in (s.get("closed") or []) if isinstance(x, str)]
-            if isinstance(s.get("merged_dir"), str):
-                names.append(s["merged_dir"])
-            if len(rel.parts) == 2 and rel.parts[0] in names:
-                return
+    if not _exists_or_stop(tracker):
+        return None
+    try:
+        t = json.loads(tracker.read_text(encoding="utf-8-sig"))
+        if not isinstance(t, dict):
+            raise ValueError("object でない")
+    except (OSError, ValueError) as ex:
+        raise CliError(2, f"issue-tracker.json を読めない: {tracker}（{ex}）")
+    sources = t.get("sources")
+    if not isinstance(sources, list) or not sources:
+        raise CliError(2, f"issue-tracker.json の sources が不正: {tracker}。"
+                          "正しい形: sources は、source の object を 1 つ以上並べた配列で書く")
+    for i, s in enumerate(sources):
+        bad = _bad_source_field(s)
+        if bad is not None:
+            raise CliError(2, f"issue-tracker.json の sources[{i}]{bad} が不正: {tracker}。{SOURCE_SHAPE}")
+    return [s for s in sources if s["type"] == "md_dirs"]
+
+
+def _issue_state(path, base, sources):
+    """path の状態を、それを含むいちばん深い状態ディレクトリで決める。(状態, そのディレクトリ, closed の名前) を返す。
+    状態は closed / active / None（どれにも含まれない）/ unknown（有無を確かめられない状態ディレクトリがある）。
+    同じディレクトリが両方に書かれていれば active。root 自身か root の外に解ける closed と merged_dir は数えない。"""
+    best, closed_names = (None, None), []
+    for s in sources:
+        root = (base / s["root"]).resolve()
+        closed = s["closed"] + ([s["merged_dir"]] if "merged_dir" in s else [])
+        closed_names += [n for n in closed if n not in closed_names]
+        for state, names in (("active", s["active"]), ("closed", closed)):
+            for n in names:
+                if _presence(root / n) is None:
+                    return "unknown", root / n, closed_names
+                d = (root / n).resolve()
+                if state == "closed" and (key_of(d) == key_of(root) or not _is_under(d, root)):
+                    continue
+                if not _is_under(path, d):
+                    continue
+                deeper = best[1] is None or len(d.parts) > len(best[1].parts)
+                if deeper or (len(d.parts) == len(best[1].parts) and state == "active"):
+                    best = (state, d)
+    return (*best, closed_names)
+
+
+def _closed_dirs_for(issue, base, cfg):
+    """issue が closed（close・取り下げ・統合）の状態になければ exit 2。(source の一覧, 状態ディレクトリ) を返す。
+    名前の正本は .claude/issue-tracker.json で、状態ディレクトリの下のサブフォルダにある issue も扱う。
+    issue-tracker.json が無い repo だけ config の release.closed_dirs（親ディレクトリ名）を使い、(None, None) を返す。"""
+    sources = _load_sources(base)
+    if sources is not None:
+        state, d, names = _issue_state(issue, base, sources)
+        if state == "unknown":
+            raise _cannot_check(d)
+        if state != "closed":
             raise CliError(2, f"issue が closed の状態ディレクトリ（{', '.join(names) or 'なし'}）に無い: {issue}"
-                              f"（issue-tracker.json の source root: {s['root']}）。close・取り下げ・統合の後に実行する")
-        raise CliError(2, f"issue がどの md_dirs の source の root 配下にも無い: {issue}")
+                              f"（{'active の ' + str(d) + ' にある' if d else 'どの状態ディレクトリの下にも無い'}）。"
+                              "close・取り下げ・統合の後に実行する")
+        return sources, d
     rel_cfg = cfg.get("release") if isinstance(cfg.get("release"), dict) else {}
     names = rel_cfg.get("closed_dirs")
     if not (isinstance(names, list) and names and all(isinstance(x, str) for x in names)):
-        raise CliError(2, "closed の名前が分からない（.claude/issue-tracker.json も config の release.closed_dirs も無い）")
+        raise CliError(2, "closed の名前が分からない（.claude/issue-tracker.json も config の release.closed_dirs も使えない）。"
+                          "正しい形: 閉じた状態のディレクトリ名を、空でない文字列の配列で書く")
     if issue.parent.name not in names:
-        raise CliError(2, f"issue の親ディレクトリ（{issue.parent.name}）が release.closed_dirs（{', '.join(names)}）に無い: {issue}")
+        raise CliError(2, f"issue の親ディレクトリ（{issue.parent.name}）が release.closed_dirs（{', '.join(names)}）に無い: {issue}。"
+                          "状態ディレクトリの下にサブフォルダを作る repo は、.claude/issue-tracker.json に source を書く")
+    return None, None
+
+
+def _same_name_elsewhere(issue, base, sources):
+    """issue と同じ名前の別の file を、全部の source の root の下で探す。(見つけたパス, 確かめられなかったパス) を返す。"""
+    failed, tops = [], []
+    for s in sources:
+        root = (base / s["root"]).resolve()
+        found = _presence(root)
+        if found is None:
+            failed.append(root)
+        elif found:
+            tops.append(root)
+    for p in _walk_files(tops, failed):
+        if os.path.normcase(p.name) == os.path.normcase(issue.name) and key_of(p.resolve()) != key_of(issue):
+            return p, None
+    return None, failed[0] if failed else None
+
+
+def _why_not_ours(v, issue, base, sources, state_dir, same_name):
+    """handoff の issue: の値 v が、この issue を指すなら空文字、指すとは言い切れなければ残す理由を返す。結び付かなければ None。"""
+    if not v or v.casefold() == "none":
+        return None
+    target = _resolve_under(base, v)
+    if key_of(target) == key_of(issue):
+        return ""
+    if Path(v.replace("\\", "/")).name != issue.name:
+        return None
+    # ここからは file 名だけの一致。状態を移した issue の、移す前のパスと言える時だけ片付ける
+    unsure = "同じ名前の別の file が無い事を確かめられない: "
+    found = _presence(target)
+    if found:
+        return f"issue: が別の課題を指す: {target}"
+    if found is None:
+        return unsure + str(target)
+    if sources is None:
+        return f"issue-tracker.json が無いので、同じ名前の別の課題と見分けられない: {v}"
+    if v != issue.name:
+        _, d, _ = _issue_state(target, base, sources)
+        if d is None or [os.path.normcase(x) for x in target.parts[len(d.parts):]] != \
+                [os.path.normcase(x) for x in issue.parts[len(state_dir.parts):]]:
+            return f"issue: が、この課題の移る前のパスの形でない: {v}"
+    other, failed = same_name()
+    if other:
+        return f"同じ名前の別の file がある: {other}"
+    return unsure + str(failed) if failed else ""
 
 
 def _field_patterns(cfg):
@@ -912,7 +1098,12 @@ def cmd_release(a):
         raise CliError(2, f"issue のファイルが無い: {a.issue}")
     if not issue.is_file():
         raise CliError(2, f"issue が通常のファイルではない: {a.issue}")
-    _closed_dirs_for(issue, base, cfg)
+    sources, state_dir = _closed_dirs_for(issue, base, cfg)
+    try:
+        shown = issue.relative_to(base).as_posix()
+    except ValueError:
+        shown = str(issue)
+    next_step = f"。この課題の物なら、資料の issue: に {shown} を書いて release を打ち直す"
     text = issue.read_text(encoding="utf-8-sig", errors="replace")
     found = []  # (表示用の値, resolve したパス)
     for pat in _field_patterns(cfg):
@@ -920,13 +1111,15 @@ def cmd_release(a):
             v = _clean_value(m.group(1) if m.groups() else m.group(0))
             if v:
                 found.append((v, _resolve_under(base, v, d)))
+    # 片付けてよいかは、handoff 自身の issue: だけで決める。issue の handoff 欄は、残した物を知らせるためだけに読む
+    kept_why = {}  # handoff -> 残す理由（空文字なら片付けてよい）
+    # 置き場の探しは、file 名だけで結び付く handoff が出た時に、1 回だけ行う
+    same_name = functools.lru_cache(maxsize=None)(lambda: _same_name_elsewhere(issue, base, sources))
     if d.is_dir():
         for p in md_files(d):
-            v = frontmatter_field(p, "issue")
-            if not v or v.casefold() == "none":
-                continue
-            target = _resolve_under(base, v)
-            if key_of(target) == key_of(issue) or Path(v.replace("\\", "/")).name == issue.name:
+            why = _why_not_ours(frontmatter_field(p, "issue"), issue, base, sources, state_dir, same_name)
+            if why is not None:
+                kept_why[key_of(p.resolve())] = why
                 found.append((str(p), p.resolve()))
     cands, seen = [], set()
     dkey = key_of(d.resolve())
@@ -941,21 +1134,35 @@ def cmd_release(a):
         if not p.is_file():
             print(f"対象外（もう無い）: {v}")
             continue
+        why = kept_why.get(k)
+        if why is None:
+            why = ("課題の handoff 欄にあるが、資料の issue: がこの課題を指していない: "
+                   + (frontmatter_field(p, "issue") or "無いか読めない"))
+        if why:
+            print(f"残す（{why}{next_step}）: {p.name}")
+            continue
         cands.append(p)
     if not cands:
         print(f"片付ける handoff は無い: {issue}")
         return 0
+    _exists_or_stop(ledger_path(d))
     rec, ok = load_ledger(ledger_path(d))
     if not ok:
         raise CliError(2, "台帳が壊れているので片付けない（受領済みのものを消すおそれがある）")
-    dirs = _check_keep_dirs(a, strict=True)
-    tokens = _referenced_tokens(dirs, names=_names_of(cands), exclude={key_of(issue)}) if dirs else set()
+    dirs, unreadable = _check_keep_dirs(a, strict=True, release=True), []
+    tokens = _referenced_tokens(dirs, names=_names_of(cands), exclude={key_of(issue)}, unreadable=unreadable)
+    if unreadable:
+        raise _cannot_check(unreadable[0])
     archive = a.release_untracked == "archive"
     for p in cands:
         if _is_referenced(p, tokens):
             print(f"残す（別の active な issue から参照されている）: {p.name}")
             continue
-        if _in_progress(p):
+        working = _in_progress(p, unreadable=None)
+        if working is None:
+            print(f"残す（work_status を読めない{next_step}）: {p.name}")
+            continue
+        if working:
             print(f"残す（work_status: in_progress）: {p.name}")
             continue
         if key_of(p) in rec:

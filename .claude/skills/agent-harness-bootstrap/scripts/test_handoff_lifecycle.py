@@ -5,10 +5,12 @@
 時刻は --now と os.utime で固定する。本文には印 BODY-MARKER-XYZ を入れ、出力に本文が出ないことを確かめる。
 """
 import contextlib
+import errno
 import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -755,6 +757,10 @@ class ReleaseBase(Base):
     def release(self, issue_rel, *extra):
         return self.run_cli("release", "--issue", issue_rel, "--config", str(self.cfg), *extra)
 
+    def write_tracker(self, sources):
+        t = self.root / ".claude" / "issue-tracker.json"
+        t.write_text(json.dumps({"sources": sources}, ensure_ascii=False), encoding="utf-8")
+
     @property
     def released_dir(self):
         return self.root / ".tmp" / "archive" / "handoffs" / "released"
@@ -762,6 +768,7 @@ class ReleaseBase(Base):
 
 class TestReleaseCandidates(ReleaseBase):
     def test_H1_candidates_from_handoff_field_and_issue_frontmatter_only(self):
+        self.write_tracker([{"type": "md_dirs", "root": "issues", "active": ["open"], "closed": ["closed"]}])
         a = self.mk("a.md")
         b = self.mk("b.md")
         c = self.mk("c.md", hbody(issue="issues/closed/0001.md"))
@@ -772,11 +779,16 @@ class TestReleaseCandidates(ReleaseBase):
                    f"**最新 handoff**: {a}\n\n本文で e.md に触れる\n")
         rc, out, err = self.release("issues/closed/0001.md")
         self.assertEqual(rc, 0, err)
-        for f in (a, b, c, d):
+        for f in (c, d):
             self.assertFalse(f.exists(), f.name)
+        # CR-50: 課題の handoff 欄だけでは消さず、理由を出して残す
+        for f in (a, b):
+            self.assertTrue(f.exists(), f.name)
+            self.assertRegex(out, r"(?m)^残す（課題の handoff 欄にあるが.*: " + re.escape(f.name) + "$")
         # CR-60: close した issue の handoff は使い終わったものとして退避せず削除する
         self.assertFalse(self.released_dir.exists())
         self.assertTrue(e.exists())
+        self.assertNotIn("e.md", out)
 
     def test_H1b_other_repo_path_is_not_candidate_and_quoted_paths_are_parsed(self):
         other = Path(tempfile.mkdtemp())
@@ -793,9 +805,10 @@ class TestReleaseCandidates(ReleaseBase):
             self.assertEqual(rc, 0, err)
             self.assertTrue(ox.exists())
             self.assertIn("別 repo", out)
-            self.assertFalse(sp.exists())
-            self.assertFalse(bt.exists())
-            self.assertFalse(qt.exists())
+            # CR-50: 欄だけでは消さない。欄のパスを読めた事は「残す」の行に名前が出る事で見る
+            for f in (sp, bt, qt):
+                self.assertTrue(f.exists(), f.name)
+                self.assertRegex(out, r"(?m)^残す（課題の handoff 欄にあるが.*: " + re.escape(f.name) + "$")
             self.assertFalse(self.released_dir.exists())
         finally:
             shutil.rmtree(other, ignore_errors=True)
@@ -805,13 +818,14 @@ class TestReleaseCandidates(ReleaseBase):
         self.issue("issues/closed/0012.md", "# x\n\n最新 handoff: 2026-11-01-x.md\n")
         rc, out, err = self.release("issues/closed/0012.md")
         self.assertEqual(rc, 0, err)
-        self.assertFalse(h.exists())
+        self.assertTrue(h.exists())
+        self.assertRegex(out, r"(?m)^残す（課題の handoff 欄にあるが.*: 2026-11-01-x\.md$")
         self.assertNotIn("対象外", out)
 
     def test_H2_referenced_in_progress_and_received_are_kept_with_reason(self):
-        r = self.mk("ref.md")
-        w = self.mk("wip.md", "---\nwork_status: in_progress\n---\n" + body())
-        g = self.mk("got.md")
+        r = self.mk("ref.md", hbody(issue="issues/closed/0003.md"))
+        w = self.mk("wip.md", "---\nissue: issues/closed/0003.md\nwork_status: in_progress\n---\n" + body())
+        g = self.mk("got.md", hbody(issue="issues/closed/0003.md"))
         self.receive_at(g, 1)
         self.issue("issues/open/0005.md", "# 別の active な issue\n\n最新 handoff: .tmp/handoffs/ref.md\n")
         self.issue("issues/closed/0003.md",
@@ -829,7 +843,7 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertFalse(self.released_dir.exists())
 
     def test_H3_issue_must_be_in_closed_dirs(self):
-        h = self.mk("a.md")
+        h = self.mk("a.md", hbody(issue="issues/open/0004.md"))
         self.issue("issues/open/0004.md", "# open\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/open/0004.md")
         self.assertEqual(rc, 2)
@@ -838,7 +852,7 @@ class TestReleaseCandidates(ReleaseBase):
 
     def test_H3b_closed_dir_name_comes_from_config(self):
         self.cfg = self.mk_cfg(release={"closed_dirs": ["close"]})
-        h = self.mk("a.md")
+        h = self.mk("a.md", hbody(issue="issues/close/0006.md"))
         self.issue("issues/closed/0006.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/closed/0006.md")
         self.assertEqual(rc, 2)
@@ -849,7 +863,7 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertFalse(h.exists())
 
     def test_H4_untracked_is_deleted_and_released_is_untouched(self):
-        h = self.mk("a.md")
+        h = self.mk("a.md", hbody(issue="issues/closed/0007.md"))
         self.released_dir.mkdir(parents=True)
         (self.released_dir / "a.md").write_text("先にあった", encoding="utf-8")
         self.issue("issues/closed/0007.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
@@ -864,7 +878,7 @@ class TestReleaseCandidates(ReleaseBase):
         self.cfg = self.mk_cfg(git_tracked=True)
         git(self.root, "init", "-q")
         (self.root / ".gitignore").write_text(".tmp/handoff-ledger.json\n", encoding="utf-8")
-        h = self.mk("a.md")
+        h = self.mk("a.md", hbody(issue="issues/closed/0008.md"))
         self.issue("issues/closed/0008.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         git(self.root, "add", "-A"); git(self.root, "commit", "-qm", "x")
         rc, out, err = self.release("issues/closed/0008.md")
@@ -875,7 +889,7 @@ class TestReleaseCandidates(ReleaseBase):
 
     def test_H4c_git_unavailable_with_git_tracked_still_deletes(self):
         self.cfg = self.mk_cfg(git_tracked=True)
-        h = self.mk("a.md")
+        h = self.mk("a.md", hbody(issue="issues/closed/0009.md"))
         self.issue("issues/closed/0009.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/closed/0009.md")
         self.assertEqual(rc, 0, err)
@@ -887,19 +901,16 @@ class TestReleaseCandidates(ReleaseBase):
         rc, out, err = self.release("issues/closed/nope.md")
         self.assertEqual(rc, 2)
 
-    def write_tracker(self, sources):
-        t = self.root / ".claude" / "issue-tracker.json"
-        t.write_text(json.dumps({"sources": sources}, ensure_ascii=False), encoding="utf-8")
-
     def test_H7_closed_names_come_from_issue_tracker_when_present(self):
         self.cfg = self.mk_cfg(release={"closed_dirs": ["closed"]})
         self.write_tracker([{"type": "md_dirs", "root": "issues", "active": ["open"], "closed": ["close"],
                              "merged_dir": "withdrawn"}])
-        h = self.mk("a.md")
+        h = self.mk("a.md", hbody(issue="issues/closed/0010.md"))
         self.issue("issues/closed/0010.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/closed/0010.md")
         self.assertEqual(rc, 2, "issue-tracker.json があれば release.closed_dirs は使わない")
         self.assertTrue(h.exists())
+        self.mk("a.md", hbody(issue="issues/withdrawn/0011.md"))
         self.issue("issues/withdrawn/0011.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/withdrawn/0011.md")
         self.assertEqual(rc, 0, err)
@@ -910,16 +921,759 @@ class TestReleaseCandidates(ReleaseBase):
             {"type": "md_dirs", "root": "issuesA", "active": ["open"], "closed": ["closed"]},
             {"type": "md_dirs", "root": "issuesB", "active": ["open"], "closed": ["done"]},
         ])
-        h = self.mk("a.md")
+        h = self.hd / "a.md"
         for rel in ("issuesB/closed/x.md", "issuesA/done/z.md"):
+            self.mk("a.md", hbody(issue=rel))
             self.issue(rel, "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
             rc, out, err = self.release(rel)
             self.assertEqual(rc, 2, rel)
             self.assertTrue(h.exists(), rel)
+        self.mk("a.md", hbody(issue="issuesB/done/y.md"))
         self.issue("issuesB/done/y.md", "# y\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issuesB/done/y.md")
         self.assertEqual(rc, 0, err)
         self.assertFalse(h.exists())
+
+
+WIN = os.name == "nt"
+
+
+class TestReleaseNestedState(ReleaseBase):
+    """N: 状態ディレクトリの深さと、資料を消してよい条件（CR-50）。"""
+
+    LISTED = "残す（課題の handoff 欄にあるが"
+    OTHER = "残す（issue: が別の課題を指す"
+    SHAPE = "残す（issue: が、この課題の移る前のパスの形でない"
+    SAME_NAME = "残す（同じ名前の別の file がある"
+    UNSURE = "残す（同じ名前の別の file が無い事を確かめられない"
+    NO_TRACKER = "残す（issue-tracker.json が無いので"
+
+    def setUp(self):
+        super().setUp()
+        self.tracker()
+        self.rel = "issues/closed/x.md"  # 片付ける課題。「残す」の行が案内する相対パス
+
+    def src(self, active=("open",), closed=("closed",), root="issues", **kw):
+        return dict({"type": "md_dirs", "root": root, "active": list(active), "closed": list(closed)}, **kw)
+
+    def tracker(self, *sources):
+        self.write_tracker(list(sources) or [self.src()])
+
+    def no_tracker(self):
+        (self.root / ".claude" / "issue-tracker.json").unlink()
+
+    def issues(self, *rels):
+        for rel in rels:
+            self.issue(rel, "# x\n")
+
+    def h(self, name, issue=None):
+        return self.mk(name, hbody(issue=issue))
+
+    def assertReleased(self, rel, *files):
+        self.rel = rel
+        rc, out, err = self.release(rel)
+        self.assertEqual(rc, 0, out + err)
+        for f in files:
+            self.assertFalse(f.exists(), f.name + "\n" + out)
+        return out
+
+    def assertRefused(self, rel, *files):
+        rc, out, err = self.release(rel)
+        self.assertEqual(rc, 2, out + err)
+        for f in files:
+            self.assertTrue(f.exists(), f.name + "\n" + out)
+        return err
+
+    def assertKept(self, out, f, start, detail=""):
+        self.assertTrue(f.exists(), f.name + "\n" + out)
+        lines = [l for l in out.splitlines() if l.endswith(": " + f.name)]
+        self.assertEqual(len(lines), 1, out)
+        self.assertTrue(lines[0].startswith(start), lines[0])
+        self.assertIn(f"この課題の物なら、資料の issue: に {self.rel} を書いて release を打ち直す", lines[0])
+        self.assertIn(detail, lines[0])
+
+    @contextlib.contextmanager
+    def failing(self, path, exc, after=0, stat=False):
+        """path を開くか一覧する時（stat=True なら、あるかを調べる時も）に、after 回の後から exc を出す（同じプロセスで動かす時だけ使う）。通った回の list を渡す。"""
+        # 一時フォルダは短い名前（8.3 形式）のことがあり、script は解く前と後の両方のパスで開く
+        want, seen = {os.path.normcase(str(p)) for p in (Path(path), Path(path).resolve())}, []
+        real_open, real_scan, real_stat = Path.open, os.scandir, os.stat
+
+        def hit(p):
+            if isinstance(p, int) or os.path.normcase(os.path.abspath(str(p))) not in want:
+                return
+            seen.append(1)
+            if len(seen) > after:
+                raise exc(errno.ENOENT if exc is FileNotFoundError else errno.EACCES, "試験で出した誤り", str(p))
+
+        def fake_open(p, *a, **k):
+            hit(p)
+            return real_open(p, *a, **k)
+
+        def fake_read(p, encoding=None, errors=None):
+            with fake_open(p, encoding=encoding, errors=errors) as f:
+                return f.read()
+
+        def fake_scan(p="."):
+            hit(p)
+            return real_scan(p)
+
+        def fake_stat(p, *a, **k):
+            if stat:
+                hit(p)
+            return real_stat(p, *a, **k)
+        with mock.patch.object(Path, "open", fake_open), mock.patch.object(Path, "read_text", fake_read), \
+                mock.patch("os.scandir", fake_scan), mock.patch("os.stat", fake_stat):
+            yield seen
+
+    def path_of(self, rel):
+        """文に出るパス（script は config の親を解いた物を基準にする。最後の段の link は解かない）。"""
+        return str(self.root.resolve() / rel)
+
+    def outside(self):
+        d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        return d
+
+    @contextlib.contextmanager
+    def fresh(self, **params):
+        """subTest を、別の一時 repo で動かす（前の形の残りが、後の形の結果を変えないように）。"""
+        with self.subTest(**params):
+            self.tearDown()
+            self.setUp()
+            yield
+
+    @contextlib.contextmanager
+    def junction(self, rel, target):
+        import _winapi
+        link = self.root / rel
+        link.parent.mkdir(parents=True, exist_ok=True)
+        _winapi.CreateJunction(str(target), str(link))
+        try:
+            yield link
+        finally:
+            os.rmdir(link)
+
+    @contextlib.contextmanager
+    def symlink(self, rel, target):
+        link = self.root / rel
+        link.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.symlink(str(target), str(link), target_is_directory=True)
+        except OSError as ex:
+            self.skipTest(f"symlink を作れない: {ex}")
+        try:
+            yield link
+        finally:
+            os.rmdir(link) if WIN else os.unlink(link)
+
+    def in_process(self, *args):
+        m, out, err = _load_module(), io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = m.main([*args, "--config", str(self.cfg)])
+        return rc, out.getvalue(), err.getvalue()
+
+    def refusedWhile(self, path, exc, *files, stat=False):
+        """path が exc を出す間に release を打つと、2 で止まり何も消えない。標準エラーを返す。"""
+        with self.failing(path, exc, stat=stat) as seen:
+            rc, out, err = self.in_process("release", "--issue", self.rel)
+        self.assertEqual(rc, 2, out + err)
+        for f in files:
+            self.assertTrue(f.exists(), f.name + "\n" + out)
+        self.assertTrue(seen, "誤りを出す所を通っていない")
+        return err
+
+    def assertCannotCheck(self, err, rel):
+        self.assertIn(f"{self.path_of(rel)} を確かめられない。何も消していない。", err)
+        self.assertIn("release を打ち直す", err)
+
+    # ---- 状態の判定（設計 2.1）
+
+    def test_N1_closed_issue_in_subfolders_is_released_and_rerun_is_harmless(self):
+        for i, rel in enumerate(("issues/closed/cat/x.md", "issues/closed/a/b/y.md")):
+            with self.subTest(rel=rel):
+                self.issues(rel)
+                self.assertReleased(rel, self.h(f"h{i}.md", rel))
+                self.assertReleased(rel)
+
+    def test_N2_two_segment_state_names_work_in_any_source_order(self):
+        two = [self.src(), self.src(["open/sub"], ["closed/sub"])]
+        for order in (two, two[::-1]):
+            with self.subTest(first=order[0]["closed"]):
+                self.tracker(*order)
+                self.issues("issues/closed/sub/x.md")
+                self.assertReleased("issues/closed/sub/x.md", self.h("a.md", "issues/closed/sub/x.md"),
+                                    self.h("moved.md", "issues/open/sub/x.md"), self.h("up.md", "issues/open/x.md"))
+
+    def test_N3_open_subfolder_is_refused_in_any_source_order(self):
+        two = [self.src(), self.src(["open/sub"], ["closed/sub"])]
+        for order in (two, two[::-1]):
+            with self.subTest(first=order[0]["closed"]):
+                self.tracker(*order)
+                self.issues("issues/open/sub/x.md")
+                self.assertRefused("issues/open/sub/x.md", self.h("a.md", "issues/open/sub/x.md"))
+
+    def test_N4_active_dir_inside_closed_is_refused(self):
+        self.tracker(self.src(["open", "closed/reopened"]))
+        self.issues("issues/closed/reopened/x.md")
+        self.assertRefused("issues/closed/reopened/x.md", self.h("a.md", "issues/closed/reopened/x.md"))
+
+    def test_N4b_active_dir_of_another_source_inside_closed_is_refused(self):
+        two = [self.src(), self.src(["closed/reopened"], ["done"])]
+        for order in (two, two[::-1]):
+            with self.subTest(first=order[0]["closed"]):
+                self.tracker(*order)
+                self.issues("issues/closed/reopened/x.md")
+                self.assertRefused("issues/closed/reopened/x.md", self.h("a.md", "issues/closed/reopened/x.md"))
+
+    def test_N5_folder_named_closed_inside_open_is_refused(self):
+        self.issues("issues/open/closed/x.md")
+        self.assertRefused("issues/open/closed/x.md", self.h("a.md", "issues/open/closed/x.md"))
+
+    def test_N6_state_name_pointing_at_or_above_root_is_ignored(self):
+        for name, rel in ((".", "issues/other/x.md"), ("..", "issues/other/x.md"),
+                          (str(self.root / "issues"), "issues/other/x.md"), ("../archive", "archive/x.md"),
+                          (str(self.root / "archive"), "archive/x.md")):
+            for field, source in (("closed", self.src(closed=[name])), ("merged_dir", self.src(merged_dir=name))):
+                with self.subTest(field=field, name=name):
+                    self.tracker(source)
+                    self.issues(rel)
+                    self.assertRefused(rel, self.h("a.md", rel))
+
+    def test_N6b_absolute_state_name_under_root_is_used(self):
+        root = self.root / "issues"
+        self.tracker(self.src([str(root / "closed" / "reopened")]))
+        self.issues("issues/closed/reopened/x.md")
+        self.assertRefused("issues/closed/reopened/x.md", self.h("a.md", "issues/closed/reopened/x.md"))
+        for source, rel in ((self.src(closed=[str(root / "closed")]), "issues/closed/x.md"),
+                            (self.src(merged_dir=str(root / "merged")), "issues/merged/x.md")):
+            with self.subTest(rel=rel):
+                self.tracker(source)
+                self.issues(rel)
+                self.assertReleased(rel, self.h("a.md", rel))
+
+    def test_N6c_active_resolving_to_or_outside_its_root_is_counted(self):
+        for root, active in (("issues/closed/reopened", ["."]), ("issues/other", ["../closed/reopened"]),
+                             ("issues/other", [str(self.root / "issues" / "closed" / "reopened")])):
+            two = [self.src(), self.src(active, ["done"], root=root)]
+            for order in (two, two[::-1]):
+                with self.subTest(active=active, first=order[0]["root"]):
+                    self.tracker(*order)
+                    self.issues("issues/closed/reopened/x.md")
+                    self.assertRefused("issues/closed/reopened/x.md", self.h("a.md", "issues/closed/reopened/x.md"))
+
+    def test_N6d_state_dir_that_cannot_be_checked_is_refused(self):
+        if WIN:
+            with self.fresh(case="先の切れた junction"):
+                self.tracker(self.src(["open", "reopened"]))
+                self.issues("issues/closed/x.md")
+                a, gone = self.h("a.md", "issues/closed/x.md"), self.outside()
+                with self.junction("issues/reopened", gone):
+                    gone.rmdir()
+                    err = self.assertRefused("issues/closed/x.md", a)
+                self.assertCannotCheck(err, "issues/reopened")
+        with self.fresh(case="在るのに無いと言われる root"):
+            self.tracker(self.src(), self.src(root="other"))
+            self.issues("issues/closed/x.md")
+            (self.root / "other").mkdir()
+            err = self.refusedWhile(self.root / "other", FileNotFoundError, self.h("a.md", "issues/closed/x.md"), stat=True)
+            self.assertCannotCheck(err, "other/open")
+
+    def test_N7_dir_listed_as_both_active_and_closed_is_refused(self):
+        a, c = self.src(["closed"], ["done"]), self.src(["open"], ["closed"])
+        for name, order in (("1 つの source", [self.src(["open", "closed"])]),
+                            ("merged_dir", [self.src(["open", "closed"], ["done"], merged_dir="closed")]),
+                            ("closed が先", [c, a]), ("active が先", [a, c])):
+            with self.subTest(order=name):
+                self.tracker(*order)
+                self.issues("issues/closed/x.md")
+                self.assertRefused("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+
+    def test_N13_without_tracker_subfolder_is_refused_with_next_step(self):
+        self.no_tracker()
+        self.issues("issues/closed/cat/x.md")
+        err = self.assertRefused("issues/closed/cat/x.md", self.h("a.md", "issues/closed/cat/x.md"))
+        self.assertIn(".claude/issue-tracker.json", err)
+        self.assertIn("source", err)
+
+    def test_N18_malformed_sources_are_refused(self):
+        def without(key):
+            s = self.src()
+            del s[key]
+            return s
+        cases = [("active が無い", [without("active")], "sources[0].active"),
+                 ("closed が無い", [without("closed")], "sources[0].closed"),
+                 ("active が文字列", [dict(self.src(), active="open")], "sources[0].active"),
+                 ("active に空文字", [self.src(["open", ""])], "sources[0].active"),
+                 ("closed に数", [self.src(closed=["closed", 1])], "sources[0].closed"),
+                 ("merged_dir が数", [self.src(merged_dir=1)], "sources[0].merged_dir"),
+                 ("root が無い", [self.src(), without("root")], "sources[1].root"),
+                 ("object でない", [self.src(), "x"], "sources[1]"),
+                 ("知らない type", [self.src(), dict(self.src(), type="other")], "sources[1].type"),
+                 ("root が数", [self.src(root=1)], "sources[0].root"),
+                 ("closed が文字列", [dict(self.src(), closed="closed")], "sources[0].closed"),
+                 ("closed に空文字", [self.src(closed=["closed", ""])], "sources[0].closed"),
+                 ("merged_dir が空文字", [self.src(merged_dir="")], "sources[0].merged_dir"),
+                 ("type が無い", [without("type")], "sources[0].type")]
+        for name, sources, where in cases:
+            with self.subTest(case=name):
+                self.tracker(*sources)
+                self.issues("issues/closed/x.md")
+                err = self.assertRefused("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+                self.assertIn(where, err)
+                self.assertIn("正しい形: type は md_dirs か json_findings", err)
+
+    def test_N18b_valid_tracker_shapes_are_accepted(self):
+        findings = {"type": "json_findings", "path": "f.json", "array": "findings", "id": "id",
+                    "title": "t", "status": "status", "closed_values": ["done"]}
+        for name, sources, enc in (("json_findings が後ろ", [self.src(), findings], "utf-8"),
+                                   ("BOM つき", [self.src()], "utf-8-sig"),
+                                   ("active が空の配列", [self.src([])], "utf-8"),
+                                   ("closed が空の配列", [self.src(closed=[], merged_dir="closed")], "utf-8")):
+            with self.subTest(case=name):
+                (self.root / ".claude" / "issue-tracker.json").write_text(json.dumps({"sources": sources}), encoding=enc)
+                self.issues("issues/closed/x.md")
+                self.assertReleased("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+
+    @unittest.skipUnless(WIN, "大文字と小文字を区別しない Windows だけの試験")
+    def test_N19_case_difference_of_state_dir_is_ignored_on_windows(self):
+        with self.fresh(state="closed"):
+            self.tracker(self.src(closed=["Closed"]))
+            self.issues("issues/closed/x.md")
+            self.assertReleased("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+        with self.fresh(state="active"):
+            self.tracker(self.src(["open", "closed/Reopened"]))
+            self.issues("issues/closed/reopened/x.md")
+            self.assertRefused("issues/closed/reopened/x.md", self.h("a.md", "issues/closed/reopened/x.md"))
+
+    def test_N20_merged_dir_subfolder_is_released(self):
+        self.tracker(self.src(merged_dir="merged"))
+        self.issues("issues/merged/cat/x.md")
+        self.assertReleased("issues/merged/cat/x.md", self.h("a.md", "issues/merged/cat/x.md"))
+
+    def test_N22_closed_dir_inside_active_is_released(self):
+        self.tracker(self.src(closed=["open/done"]))
+        self.issues("issues/open/done/x.md", "issues/open/y.md")
+        with self.subTest(issue="x"):
+            self.assertReleased("issues/open/done/x.md", self.h("a.md", "issues/open/done/x.md"))
+        with self.subTest(issue="y"):
+            self.assertRefused("issues/open/y.md", self.h("b.md", "issues/open/y.md"))
+
+    # ---- 資料を消してよい条件（設計 2.2）
+
+    def test_N8_same_name_issue_in_another_subfolder_keeps_its_handoff(self):
+        self.issues("issues/closed/a/x.md", "issues/closed/b/x.md")
+        a, b, n = self.h("a.md", "issues/closed/a/x.md"), self.h("b.md", "issues/closed/b/x.md"), self.h("n.md", "x.md")
+        out = self.assertReleased("issues/closed/a/x.md", a)
+        self.assertKept(out, b, self.OTHER)
+        self.assertKept(out, n, self.SAME_NAME)
+
+    def test_N9_same_name_open_issue_keeps_its_handoff(self):
+        self.issues("issues/open/x.md", "issues/closed/x.md")
+        a = self.h("a.md", "issues/open/x.md")
+        self.assertKept(self.assertReleased("issues/closed/x.md"), a, self.OTHER,
+                        self.path_of("issues/open/x.md"))
+
+    def test_N10_same_name_in_another_source_root_is_found(self):
+        self.tracker(self.src(root="issuesA"), self.src(root="issuesB"))
+        self.issues("issuesA/closed/x.md", "issuesB/closed/x.md")
+        a = self.h("a.md", "issuesA/open/x.md")
+        self.assertKept(self.assertReleased("issuesA/closed/x.md"), a, self.SAME_NAME)
+
+    def test_N11_moved_issue_is_still_matched_by_unique_name(self):
+        self.tracker(self.src(), self.src(root="not-yet"))
+        self.issues("issues/closed/cat/x.md")
+        self.assertReleased("issues/closed/cat/x.md", self.h("a.md", "issues/open/cat/x.md"))
+
+    def test_N11b_issue_moved_between_closed_and_merged_is_released(self):
+        self.tracker(self.src(merged_dir="merged"))
+        for rel, old in (("issues/closed/x.md", "issues/merged/x.md"), ("issues/merged/y.md", "issues/closed/y.md")):
+            with self.subTest(rel=rel, old=old):
+                self.issues(rel)
+                self.assertReleased(rel, self.h("a.md", old))
+
+    def test_N12_listed_handoff_is_judged_only_by_its_issue_field(self):
+        self.issues("issues/closed/b/x.md")
+        self.issue("issues/closed/a/x.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n最新 handoff: .tmp/handoffs/old.md\n")
+        a, old = self.h("a.md", "issues/closed/a/x.md"), self.h("old.md", "issues/open/a/x.md")
+        self.assertKept(self.assertReleased("issues/closed/a/x.md", a), old, self.SAME_NAME)
+
+    def test_N12b_listed_handoff_owned_by_another_issue_is_kept(self):
+        self.issues("issues/closed/y.md")
+        self.issue("issues/closed/x.md", "# x\n\n最新 handoff: .tmp/handoffs/y.md\n最新 handoff: .tmp/handoffs/z.md\n")
+        y, z = self.h("y.md", "issues/closed/y.md"), self.h("z.md", "issues/open/z.md")
+        out = self.assertReleased("issues/closed/x.md")
+        self.assertKept(out, y, self.LISTED, "issues/closed/y.md")
+        self.assertKept(out, z, self.LISTED, "issues/open/z.md")
+
+    def test_N24_listed_handoff_without_usable_issue_field_is_kept(self):
+        self.issue("issues/closed/x.md", "# x\n\n最新 handoff: .tmp/handoffs/no.md\n最新 handoff: .tmp/handoffs/none.md\n"
+                                         "最新 handoff: .tmp/handoffs/empty.md\n\n"
+                                         "貼った文:\n\n> 最新 handoff: .tmp/handoffs/locked.md\n")
+        no, none, locked = self.h("no.md"), self.h("none.md", "none"), self.h("locked.md", "issues/closed/x.md")
+        empty = self.h("empty.md", "")
+        with self.failing(locked, PermissionError):
+            rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertEqual(rc, 0, out + err)
+        for f, detail in ((no, "無いか読めない"), (none, "指していない: none"), (empty, "無いか読めない"), (locked, "無いか読めない")):
+            self.assertKept(out, f, self.LISTED, detail)
+
+    def test_N25_release_that_keeps_handoffs_succeeds_and_adds_nothing_to_remind(self):
+        self.issues("issues/closed/y.md")
+        self.issue("issues/closed/x.md", "# x\n\n最新 handoff: .tmp/handoffs/no.md\n最新 handoff: .tmp/handoffs/y.md\n")
+        no, y = self.h("no.md"), self.h("y.md", "issues/closed/y.md")
+        out = self.assertReleased("issues/closed/x.md")
+        self.assertKept(out, no, self.LISTED)
+        self.assertKept(out, y, self.LISTED)
+        since = (NOW - timedelta(hours=2)).isoformat()
+        rc, out, err = self.run_cli("remind", "--received-since", since, "--now", NOW_S, "--config", str(self.cfg))
+        self.assertEqual((rc, out.strip()), (0, ""), err)
+
+    def test_N14_issue_value_that_is_not_the_former_path_is_kept(self):
+        other = self.outside()
+        (other / "x.md").write_text("# x\n", encoding="utf-8")
+        self.issues("issues/closed/x.md")
+        exists = self.h("exists.md", str(other / "x.md"))
+        rest = [(self.h(f"v{i}.md", v), v) for i, v in enumerate((
+            str(other / "open" / "x.md"), "~/other/issues/open/x.md", "https://example.invalid/r/issues/open/x.md",
+            "docs/x.md", "issues/open/a.md, issues/open/x.md", "issues/open/0012, issues/open/x.md"))]
+        out = self.assertReleased("issues/closed/x.md")
+        for f, start, detail in [(exists, self.OTHER, str(other / "x.md"))] + [(f, self.SHAPE, v) for f, v in rest]:
+            with self.subTest(file=f.name):
+                self.assertKept(out, f, start, detail)
+
+    def test_N14b_root_equal_to_repo_accepts_only_bare_name(self):
+        for root in (".", ""):
+            with self.subTest(root=root):
+                self.tracker(self.src(root=root))
+                self.issues("closed/x.md")
+                home, bare = self.h("home.md", "~/other/open/x.md"), self.h("bare.md", "x.md")
+                self.assertKept(self.assertReleased("closed/x.md", bare), home, self.SHAPE)
+
+    def test_N14c_issue_moved_into_a_new_subfolder_keeps_old_path_matches(self):
+        for others in ((), ("issues/closed/b/x.md",)):  # 同じ名前の別の file があっても、行は 1 つで、値の形が先
+            with self.subTest(others=others):
+                self.issues("issues/closed/cat/x.md", *others)
+                a = self.h("a.md", "issues/open/x.md")
+                self.assertKept(self.assertReleased("issues/closed/cat/x.md"), a, self.SHAPE)
+
+    def test_N15_without_tracker_only_exact_path_is_released(self):
+        self.no_tracker()
+        self.issues("issues/closed/x.md")
+        for open_exists in (False, True):
+            with self.subTest(open_exists=open_exists):
+                if open_exists:
+                    self.issues("issues/open/x.md")
+                exact, old, bare = (self.h("exact.md", "issues/closed/x.md"), self.h("old.md", "issues/open/x.md"),
+                                    self.h("bare.md", "x.md"))
+                out = self.assertReleased("issues/closed/x.md", exact)
+                start, detail = ((self.OTHER, self.path_of("issues/open/x.md")) if open_exists
+                                 else (self.NO_TRACKER, "見分けられない: issues/open/x.md"))
+                self.assertKept(out, old, start, detail)
+                self.assertKept(out, bare, self.NO_TRACKER, "見分けられない: x.md")
+
+    def test_N15b_without_tracker_same_name_in_another_group_is_kept(self):
+        self.no_tracker()
+        self.issues("issues/a/closed/x.md", "issues/b/open/x.md")
+        a = self.h("a.md", "x.md")
+        self.assertKept(self.assertReleased("issues/a/closed/x.md"), a, self.NO_TRACKER)
+
+    def test_N16_same_name_outside_state_dirs_is_found(self):
+        self.issues("issues/closed/x.md", "issues/notes/deep/x.md")
+        a = self.h("a.md", "issues/open/x.md")
+        self.assertKept(self.assertReleased("issues/closed/x.md"), a, self.SAME_NAME,
+                        self.path_of("issues/notes/deep/x.md"))
+
+    @unittest.skipUnless(WIN, "大文字と小文字を区別しない Windows だけの試験")
+    def test_N16b_same_name_with_other_case_is_found_on_windows(self):
+        self.issues("issues/closed/x.md", "issues/notes/deep/X.md")
+        a = self.h("a.md", "issues/open/x.md")
+        self.assertKept(self.assertReleased("issues/closed/x.md"), a, self.SAME_NAME)
+
+    def assertNameOnlyIsKeptWhile(self, rel, exc, stat=False):
+        self.issues("issues/closed/x.md")
+        exact, old = self.h("exact.md", "issues/closed/x.md"), self.h("old.md", "issues/open/x.md")
+        with self.failing(self.root / rel, exc, stat=stat) as seen:
+            rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertEqual(rc, 0, out + err)
+        self.assertFalse(exact.exists(), out)
+        self.assertKept(out, old, self.UNSURE, self.path_of(rel))
+        self.assertTrue(seen, "誤りを出す所を通っていない")
+
+    def test_N17_unreadable_folder_keeps_name_only_matches(self):
+        with self.fresh(case="置き場の下のフォルダ"):
+            self.issues("issues/locked/z.md")
+            self.assertNameOnlyIsKeptWhile("issues/locked", PermissionError)
+        for exc in (PermissionError, FileNotFoundError):
+            with self.fresh(case="もう 1 つの source の root", exc=exc.__name__):
+                self.tracker(self.src(), self.src(root="other"))
+                self.issues("other/open/z.md", "other/closed/z.md")
+                self.assertNameOnlyIsKeptWhile("other", exc, stat=exc is FileNotFoundError)
+
+    def test_N17b_folder_that_fails_as_not_found_keeps_name_only_matches(self):
+        self.issues("issues/locked/z.md")
+        self.assertNameOnlyIsKeptWhile("issues/locked", FileNotFoundError, stat=True)
+
+    @unittest.skipUnless(WIN, "junction は Windows だけ")
+    def test_N21_links_under_the_root_are_searched_once(self):
+        with self.fresh(case="自分の親を指す junction"):
+            self.issues("issues/closed/cat/x.md")
+            with self.junction("issues/loop", self.root / "issues"):
+                self.assertReleased("issues/closed/cat/x.md", self.h("a.md", "issues/open/cat/x.md"))
+        with self.fresh(case="外を指す junction"):
+            self.issues("issues/closed/cat/x.md")
+            ext, a = self.outside(), self.h("a.md", "issues/open/cat/x.md")
+            (ext / "x.md").write_text("# x\n", encoding="utf-8")
+            with self.junction("issues/ext", ext):
+                self.assertKept(self.assertReleased("issues/closed/cat/x.md"), a, self.SAME_NAME)
+        with self.fresh(case="root そのものが junction"):
+            ext, a = self.outside(), self.h("a.md", "issues/open/cat/x.md")
+            with self.junction("issues", ext):
+                self.issues("issues/closed/cat/x.md", "issues/notes/x.md")
+                out = self.assertReleased("issues/closed/cat/x.md")
+            self.rel = str(ext / "closed" / "cat" / "x.md")  # 課題が repo の外に解けるので、案内は絶対パス
+            self.assertKept(out, a, self.SAME_NAME, str(ext / "notes" / "x.md"))
+
+    def test_N28_issue_name_is_compared_with_case(self):
+        self.issues("issues/closed/x.md")
+        a = self.h("a.md", "issues/open/X.md")
+        out = self.assertReleased("issues/closed/x.md")
+        self.assertTrue(a.exists(), out)
+        self.assertNotIn("a.md", out)
+
+    # ---- 読めない時と、途中の失敗
+
+    def test_N23_failure_midway_leaves_the_rest_and_rerun_finishes(self):
+        self.issues("issues/closed/x.md")
+        files = [self.h("a.md", "issues/closed/x.md"), self.h("b.md", "issues/closed/x.md")]
+        before, real, calls = files[0].read_bytes(), Path.unlink, []
+
+        def fake(p, *a, **k):
+            calls.append(p)
+            if len(calls) == 2:
+                raise PermissionError(13, "試験で出した誤り", str(p))
+            return real(p, *a, **k)
+        with mock.patch.object(Path, "unlink", fake), self.assertRaises(PermissionError):
+            self.in_process("release", "--issue", "issues/closed/x.md")
+        left = [f for f in files if f.exists()]
+        self.assertEqual(len(left), 1)
+        self.assertEqual(left[0].read_bytes(), before)
+        self.assertReleased("issues/closed/x.md", *files)
+
+    def test_N26_unreadable_reference_stops_release_without_deleting(self):
+        for name, rel, exc, stat in (("読めない file", "issues/open/y.md", PermissionError, False),
+                                     ("一覧できないディレクトリ", "issues/open/sub", PermissionError, False),
+                                     ("開くと無いと言われる file", "issues/open/y.md", FileNotFoundError, False),
+                                     ("在るのに無いと言われるディレクトリ", "issues/open/sub", FileNotFoundError, True),
+                                     ("参照先そのもの", "issues/open", PermissionError, False)):
+            with self.fresh(case=name):
+                self.issues("issues/closed/x.md", "issues/open/y.md", "issues/open/sub/z.md")
+                a = self.h("a.md", "issues/closed/x.md")
+                self.assertCannotCheck(self.refusedWhile(self.root / rel, exc, a, stat=stat), rel)
+        if WIN:
+            with self.fresh(case="先の切れた junction"):
+                self.issues("issues/closed/x.md")
+                a, gone = self.h("a.md", "issues/closed/x.md"), self.outside()
+                with self.junction("issues/open/link", gone):
+                    gone.rmdir()
+                    err = self.assertRefused("issues/closed/x.md", a)
+                self.assertCannotCheck(err, "issues/open/link")
+
+    def test_N26b_unreadable_reference_does_not_change_sweep_and_remind(self):
+        optional = [{"path": "refs", "required": False}]
+        for name, rel, exc, stat, keep in (
+                ("参照先の file を読めない", "issues/open/y.md", PermissionError, False, None),
+                ("work_status を読めない", ".tmp/handoffs/old.md", PermissionError, False, None),
+                ("任意の参照先が通常の file", None, None, False, optional),
+                ("台帳が在るのに無いと言われる", ".tmp/handoff-ledger.json", FileNotFoundError, True, None)):
+            with self.fresh(case=name):
+                self.issues("issues/open/y.md")
+                self.issue("refs", "old.md\n")
+                self.ledger.write_text('{"received": {}}', encoding="utf-8")
+                if keep is not None:
+                    self.cfg = self.mk_cfg(keep_referenced=keep)
+                old = self.mk("old.md", age_days=40)
+                for args in (("remind",), ("sweep", "--apply")):
+                    with (self.failing(self.root / rel, exc, stat=stat) if rel else contextlib.nullcontext()) as seen:
+                        rc, out, err = self.in_process(*args, "--now", NOW_S)
+                    if exc is PermissionError:
+                        self.assertTrue(seen, "誤りを出す所を通っていない")
+                    self.assertEqual(rc, 0, out + err)
+                    self.assertIn("old.md", out)
+                self.assertFalse(old.exists(), out)
+                self.assertTrue((self.root / ".tmp" / "archive" / "handoffs" / "old.md").is_file(), out)
+
+    @unittest.skipUnless(WIN, "junction は Windows だけ")
+    def test_N26c_reference_search_reads_each_real_directory_once(self):
+        self.issues("issues/closed/x.md", "issues/open/y.md")
+        a, real, listed = self.h("a.md", "issues/closed/x.md"), os.scandir, []
+
+        def fake(p="."):
+            listed.append(os.path.normcase(str(p)))
+            return real(p)
+        with self.junction("issues/open/loop", self.root / "issues" / "open"), mock.patch("os.scandir", fake):
+            rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertEqual(rc, 0, out + err)
+        self.assertFalse(a.exists(), out)
+        self.assertTrue([p for p in listed if p.endswith(os.path.join("issues", "open"))], "参照先を見ていない")
+        self.assertEqual([p for p in listed if p.endswith(os.path.join("loop", "loop"))], [])
+
+    def test_N26d_reference_behind_a_link_is_read(self):
+        kinds = [("symlink", self.symlink)] + ([("junction", self.junction)] if WIN else [])
+        for name, link in kinds:
+            with self.fresh(kind=name):
+                self.issues("issues/closed/x.md")
+                ext, a = self.outside(), self.h("a.md", "issues/open/x.md")
+                (ext / "y.md").write_text("続きは a.md を見る\n", encoding="utf-8")
+                with link("issues/open/ext", ext):
+                    out = self.assertReleased("issues/closed/x.md")
+                self.assertTrue(a.exists(), out)
+                self.assertIn("残す（別の active な issue から参照されている）: a.md", out)
+
+    def test_N27_unreadable_work_status_keeps_the_handoff(self):
+        self.issues("issues/closed/x.md")
+        a = self.h("a.md", "issues/closed/x.md")
+        with self.failing(a, PermissionError, after=1):
+            rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertEqual(rc, 0, out + err)
+        self.assertKept(out, a, "残す（work_status を読めない")
+
+    def test_N29_unreadable_issue_target_keeps_only_that_handoff(self):
+        for exc in (PermissionError, FileNotFoundError):
+            with self.fresh(exc=exc.__name__):
+                self.cfg = self.mk_cfg(keep_referenced=[])  # 既定の issues/open のままだと、参照の検査で先に止まる
+                self.issues("issues/open/x.md")
+                self.assertNameOnlyIsKeptWhile("issues/open/x.md", exc, stat=True)
+
+    def test_N30_broken_tracker_file_is_refused(self):
+        tracker = self.root / ".claude" / "issue-tracker.json"
+        self.issues("issues/closed/x.md")
+        a = self.h("a.md", "issues/closed/x.md")
+        for text in ("{", "[]", "{}", '{"sources": []}', '{"sources": {}}'):
+            with self.subTest(text=text):
+                tracker.write_text(text, encoding="utf-8")
+                err = self.assertRefused("issues/closed/x.md", a)
+                self.assertIn("issue-tracker.json", err)
+                if text not in ("{", "[]"):
+                    self.assertIn("正しい形: sources は、source の object を 1 つ以上並べた配列で書く", err)
+        with self.subTest(case="読めない"):
+            self.tracker()
+            self.assertIn("issue-tracker.json", self.refusedWhile(tracker, PermissionError, a))
+        with self.subTest(case="在るのに無いと言われる"):
+            a = self.h("a.md", "issues/closed/x.md")
+            self.assertCannotCheck(self.refusedWhile(tracker, FileNotFoundError, a, stat=True), ".claude/issue-tracker.json")
+        with self.subTest(case="ディレクトリ"):
+            a = self.h("a.md", "issues/closed/x.md")
+            tracker.unlink()
+            tracker.mkdir()
+            self.assertIn("issue-tracker.json", self.assertRefused("issues/closed/x.md", a))
+
+    def test_N31_issue_that_is_not_a_readable_file_deletes_nothing(self):
+        a = self.h("a.md", "issues/closed/x.md")
+        d = self.root / "issues" / "closed" / "x.md"
+        d.mkdir(parents=True)
+        self.assertRefused("issues/closed/x.md", a)
+        d.rmdir()
+        self.issues("issues/closed/x.md")
+        with self.failing(d, PermissionError), self.assertRaises(PermissionError):
+            self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertTrue(a.exists())
+
+    def test_N32_missing_required_reference_dir_is_refused(self):
+        self.issues("issues/closed/x.md", "plain")  # plain は通常の file
+        for entry in ({"path": "nope", "required": True}, {"path": "nope"}, {"path": "plain"}):
+            with self.subTest(entry=entry):
+                self.cfg = self.mk_cfg(keep_referenced=[entry])
+                err = self.assertRefused("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+                self.assertIn("参照を確かめるディレクトリが無い: " + entry["path"], err)
+
+    def test_N32b_optional_reference_is_skipped_only_when_absent(self):
+        def put(path):
+            self.cfg = self.mk_cfg(keep_referenced=[{"path": path, "required": False}])
+            self.issues("issues/closed/x.md")
+            return self.h("a.md", "issues/closed/x.md")
+        with self.fresh(case="無い"):
+            a = put("refs")
+            rc, out, err = self.release("issues/closed/x.md")
+            self.assertEqual((rc, a.exists()), (0, False), out + err)
+            self.assertIn("警告: 参照を確かめるディレクトリが無いので飛ばす: refs", err)
+        with self.fresh(case="通常の file"):
+            a = put("refs")
+            self.issue("refs", "a.md\n")
+            self.assertCannotCheck(self.assertRefused("issues/closed/x.md", a), "refs")
+        with self.fresh(case="在るのに無いと言われる"):
+            name = "Refs" if WIN else "refs"  # Windows では、設定と実物の大文字と小文字が違っても同じ物
+            a = put(name)
+            (self.root / "refs").mkdir()
+            self.assertCannotCheck(self.refusedWhile(self.root / "refs", FileNotFoundError, a, stat=True), name)
+
+    def test_N33_broken_receipt_ledger_is_refused(self):
+        self.issues("issues/closed/x.md")
+        a = self.h("a.md", "issues/closed/x.md")
+        for text in ("{", "{}", '{"received": []}'):
+            with self.subTest(text=text):
+                self.ledger.write_text(text, encoding="utf-8")
+                self.assertRefused("issues/closed/x.md", a)
+        self.ledger.unlink()
+        self.receive_at(a, 1)
+        with self.subTest(case="読めない"):
+            self.refusedWhile(self.ledger, PermissionError, a)
+        with self.subTest(case="在るのに無いと言われる"):
+            self.assertCannotCheck(self.refusedWhile(self.ledger, FileNotFoundError, a, stat=True), ".tmp/handoff-ledger.json")
+
+    def test_N34_broken_config_is_refused(self):
+        self.issues("issues/closed/x.md")
+        good = json.loads(self.cfg.read_text(encoding="utf-8"))
+        name = self.cfg.name
+
+        def refused(case, cfg, *want, enc="utf-8"):
+            with self.subTest(case=case):
+                self.cfg.write_text(json.dumps(cfg), encoding=enc)
+                err = self.assertRefused("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+                for w in want:
+                    self.assertIn(w, err)
+        refused("object でない", [], name)
+        refused("BOM つき", good, name, enc="utf-8-sig")
+        with self.subTest(case="読めない"):
+            self.cfg.write_text(json.dumps(good), encoding="utf-8")
+            self.assertIn(name, self.refusedWhile(self.cfg, PermissionError, self.h("a.md", "issues/closed/x.md")))
+        for keep in ({}, "", "issues/open", 1, None,
+                     [1], [{}], [{"path": 1}], [{"path": ""}], [""], [{"path": "nope", "required": None}]):
+            refused(f"keep_referenced={keep!r}", dict(good, keep_referenced=keep), "keep_referenced",
+                    "正しい形: 参照先のディレクトリを、文字列か、path（と required）を持つ object の配列で書く")
+        self.no_tracker()
+        without = {k: v for k, v in good.items() if k != "release"}
+        for rel in (None, [], {}, {"closed_dirs": "closed"}, {"closed_dirs": ["closed", 1]}, {"closed_dirs": []}):
+            refused(f"release={rel!r}", without if rel is None else dict(good, release=rel),
+                    "closed の名前が分からない", "正しい形: 閉じた状態のディレクトリ名を、空でない文字列の配列で書く")
+
+    def test_N34b_config_without_references_still_releases(self):
+        self.issues("issues/closed/x.md", "issues/open/y.md")
+        good = json.loads(self.cfg.read_text(encoding="utf-8"))
+        without = {k: v for k, v in good.items() if k != "keep_referenced"}
+        for name, cfg in (("欄が無い", without), ("空の配列", dict(good, keep_referenced=[])),
+                          ("required を省く", dict(good, keep_referenced=[{"path": "issues/open"}]))):
+            with self.subTest(case=name):
+                self.cfg.write_text(json.dumps(cfg), encoding="utf-8")
+                self.assertReleased("issues/closed/x.md", self.h("a.md", "issues/closed/x.md"))
+
+    def test_N35_broken_keep_referenced_stops_every_command_without_changes(self):
+        def snapshot():
+            return {str(p.relative_to(self.root)): p.read_bytes()
+                    for p in (self.root / ".tmp").rglob("*") if p.is_file() and p.suffix != ".lock"}
+        for cmd, want in (("receive", 2), ("done", 2), ("sweep", 2), ("remind", 0)):
+            with self.fresh(cmd=cmd):
+                old, got = self.mk("old.md", age_days=40), self.mk("got.md")
+                self.receive_at(got, 1)
+                self.cfg = self.mk_cfg(keep_referenced={})
+                before = snapshot()
+                args = {"receive": [str(old)], "done": [str(got)], "sweep": ["--apply", "--now", NOW_S],
+                        "remind": ["--now", NOW_S]}[cmd]
+                rc, out, err = self.run_cli(cmd, *args, "--config", str(self.cfg))
+                self.assertEqual(rc, want, out + err)
+                self.assertIn("keep_referenced", err)
+                self.assertEqual("警告" in err, cmd == "remind", err)
+                self.assertEqual(snapshot(), before)
 
 
 class TestSessionAndIssueField(ReleaseBase):
@@ -1054,6 +1808,10 @@ class TestReferenceIndexCost(Base):
 class TestReleaseUntracked(ReleaseBase):
     """RU: config の release_untracked（1.8.12。CR-102 段 2 の 1-2、設計 rev.2.3）。"""
 
+    def mk(self, name, text=None, **kw):
+        # CR-50: 消す根拠は資料の issue: だけなので、既定でこの class の課題のパスを書く
+        return super().mk(name, text if text is not None else hbody(issue="issues/closed/0101.md"), **kw)
+
     def closed_issue(self, n="0101"):
         rel = f"issues/closed/{n}.md"
         self.issue(rel, "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
@@ -1161,14 +1919,14 @@ class TestReleaseUntracked(ReleaseBase):
 
     def test_RU9_kept_candidates_unaffected_by_archive(self):
         self.cfg = self.mk_cfg(release_untracked="archive")
-        w = self.mk("a.md", text="---\nwork_status: in_progress\n---\n" + body())
+        w = self.mk("a.md", text="---\nissue: issues/closed/0101.md\nwork_status: in_progress\n---\n" + body())
         rc, out, err = self.release(self.closed_issue())
         self.assertEqual(rc, 0, err)
         self.assertTrue(w.exists())
         self.assertIn("残す（work_status: in_progress）", out)
         self.assertFalse(self.released_dir.exists())
         w.unlink()
-        r = self.mk("a.md")
+        r = self.mk("a.md", text=hbody(issue="issues/closed/0102.md"))
         self.receive_at(r, 1)
         rc, out, err = self.release(self.closed_issue("0102"))
         self.assertEqual(rc, 0, err)
@@ -1219,7 +1977,7 @@ class TestReleaseConfigDiscovery(ReleaseBase):
         super().setUp()
         self.cfg_path = self.root / ".claude" / "handoff-lifecycle.json"
         (self.root / ".claude" / "issue-tracker.json").write_text(json.dumps(
-            {"sources": [{"type": "md_dirs", "root": "issues", "closed": ["closed"]}]}), encoding="utf-8")
+            {"sources": [{"type": "md_dirs", "root": "issues", "active": ["open"], "closed": ["closed"]}]}), encoding="utf-8")
         self.cfg_path.unlink()
         self.extra_dirs = []
 
@@ -1233,6 +1991,10 @@ class TestReleaseConfigDiscovery(ReleaseBase):
         d.update(kw)
         self.cfg_path.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
         return self.cfg_path
+
+    def mk(self, name, text=None, **kw):
+        # CR-50: 消す根拠は資料の issue: だけなので、既定でこの class の課題のパスを書く
+        return super().mk(name, text if text is not None else hbody(issue="issues/closed/0201.md"), **kw)
 
     def closed(self, text=None):
         return self.issue("issues/closed/0201.md", "# Issue 0201\n\n" + (text or self.REF))
@@ -1249,7 +2011,7 @@ class TestReleaseConfigDiscovery(ReleaseBase):
         hd = other / ".tmp" / "handoffs"
         hd.mkdir(parents=True)
         h = hd / "a.md"
-        h.write_text(body(), encoding="utf-8")
+        h.write_text(hbody(issue="issues/closed/0201.md"), encoding="utf-8")
         return h
 
     def test_RC1_autodiscovered_config_keeps_referenced_handoff(self):
