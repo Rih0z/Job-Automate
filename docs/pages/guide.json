@@ -179,7 +179,7 @@
             "<code>python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py</code> の <code>check docs/site.json --strict</code> → <code>render docs/site.json</code> の順に行う。render が「古い生成物（消すのは人）」と出した <code>HTML</code> のうち、自分の変更で名前を変えたか消したページのものは、同じ変更で消す（正本の <code>JSON</code> か git から作り直せるため）。それ以外の文書を消すのは利用者の判断",
             "<code>verify docs/site.json</code> を 0 にし、<code>inventory docs/site.json</code> で自分の変更で出た候補を 0 にする。それ以外の候補は完了報告に載せる",
             "消す・移すと、それを指す参照が残りやすい。<code>docs/</code> の外も含めて、同じ変更で参照を直す。退避用のディレクトリ（<code>archive/</code>・<code>old/</code> など）には移さず、消した物は git の履歴から読む。commit の前の hook（<code>.claude/hooks/pre-git-doc-hygiene-gate.sh</code>）が、分類の外の文書・退避用のディレクトリ・消した path への参照・この変更で孤立した文書を止める。課題を終えた時と引継ぎの前に <code>python .claude/hooks/doc_hygiene.py check --all</code> で違反を 0 にする（誤検知の直し方は <code>KH-0024</code>）",
-            "hook・skill・skill の scripts を足す・名前を変える・消す時は、実装と説明の文書の対応表 <code>.claude/doc-coverage.json</code> も同じ変更で直す。同じ hook が、表に無い実装と、表で <code>reflected</code>（説明済み）の実装だけを直して反映先のページを直さない変更を止める（直し忘れは <code>check --all</code> では見つからない）。ページを直すか、直さなくてよいと確かめた時は、表のその項目の <code>verified</code> に、日付・対象・何を見てなぜ変えないかを 1 件書く（前の記録は置き換える）。説明がまだ無い実装は <code>pending</code> と課題の番号で登録する。対応表を直したら、一覧の <code>HTML</code> も作り直す（忘れて一覧が古くなる変更も、同じ hook が止める。条件は「文書を足す時」の最後）"
+            "hook・skill・skill の scripts（試験と試験用のデータは除く）を足す・名前を変える・消す時は、実装と説明の文書の対応表 <code>.claude/doc-coverage.json</code> も同じ変更で直す。同じ hook が、表に無い実装と、表で <code>reflected</code>（説明済み）の実装だけを直して反映先のページを直さない変更を止める（直し忘れは <code>check --all</code> では見つからない）。ページを直すか、直さなくてよいと確かめた時は、表のその項目の <code>verified</code> に、日付・対象・何を見てなぜ変えないかを 1 件書く（前の記録は置き換える）。説明がまだ無い実装は <code>pending</code> と課題の番号で登録する。対応表を直したら、一覧の <code>HTML</code> も作り直す（忘れて一覧が古くなる変更も、同じ hook が止める。条件は「文書を足す時」の最後）"
           ]
         }
       ]
@@ -190,7 +190,7 @@
       "blocks": [
         {
           "type": "p",
-          "html": "実装を直したのに、それを説明する文書が古いまま残ることを防ぐ仕組みである。ここで言う実装は、<code>commit</code> の前や session の始めと終わりなどに自動で走る検査とその部品（hook）・skill・skill が使う script の 3 種類を指す。実装 1 つずつについて、どの文書のどの節が説明しているかを対応表 <code>.claude/doc-coverage.json</code> に書いておき、<code>commit</code> の前の検査がこの表を引いて、登録漏れと直し忘れを止める。"
+          "html": "実装を直したのに、それを説明する文書が古いまま残ることを防ぐ仕組みである。ここで言う実装は、<code>commit</code> の前や session の始めと終わりなどに自動で走る検査とその部品（hook）・skill・skill が使う script の 3 種類を指す。実装 1 つずつについて、どの文書のどの節が説明しているかを対応表 <code>.claude/doc-coverage.json</code> に書いておき、<code>commit</code> の前の検査がこの表を引いて、登録漏れと直し忘れを止める。skill は、script のほかのファイル（<code>references</code>・<code>criteria</code> など）を直した時も、その skill の行で見る。試験と試験用のデータは入れない。"
         },
         {
           "type": "img",
@@ -232,6 +232,10 @@
             [
               "対応表が読めない、または同じ実装の行が 2 回ある",
               "対応表を直す"
+            ],
+            [
+              "検査が見る範囲を狭めた（対応表の種類を消した・減らした、など）",
+              "元に戻す。狭める必要がある時は、利用者の判断の項目にする"
             ],
             [
               "対応表を直したのに、対応表から作る一覧（<code>docs/impl-docs-status.html</code>）を作り直していない",
@@ -514,6 +518,10 @@
           "html": "このリポジトリで直した決まりや skill を、実際に使っているほかのリポジトリへ届け忘れないための仕組みである。反映先は、この端末だけに置いて公開しない一覧 <code>.claude/local-targets.json</code> に登録する。"
         },
         {
+          "type": "p",
+          "html": "ほかのリポジトリへ広げることや、監査・テストが目的の課題では、先にこのリポジトリを確かめ、別のエージェントの審査に合格してから、ほかのリポジトリに触れる（読むだけは含めない。<code>KH-0023</code>）。課題を終えた時の反映の決まり（反映先での <code>commit</code> と <code>push</code>、差の見方）は <code>KH-0021</code> にある。"
+        },
+        {
           "type": "img",
           "src": "img/other-repos-flow.svg",
           "alt": "改善を commit してから、反映の記録を残して session を終えるまでの流れ。「改善を commit する（skill・hook など）」から「反映先ごとに決める（一覧はこの端末だけ）」へ進む。「反映先ごとに決める（一覧はこの端末だけ）」から「取り込む（または当てはまらない）」へ進む。「取り込む（または当てはまらない）」から「記録する（commit の番号か理由）」へ進む。「記録する（commit の番号か理由）」から「終える時の検査（記録が無ければ止まる）」へ進む。「終える時の検査（記録が無ければ止まる）」から「session を終える」へ進む（記録あり）。",
@@ -521,7 +529,7 @@
         },
         {
           "type": "p",
-          "html": "skill・hook・エージェントの定義を変えて <code>commit</code> したら、反映先ごとに、取り込んだ <code>commit</code> か、当てはまらない理由を、<code>.claude/hooks/local_propagation.py</code> の <code>record</code> で記録する。記録の無い <code>commit</code> は同じ道具の <code>status</code> で一覧でき、変えた skill などの名前が 3 個まで付く。session を始める時に記録の無い変更を知らせ、その session が作った <code>commit</code> の記録が無いまま終えようとすると、記録するまで、応答の区切りごとに 1 回ずつ止める。止めた後も残っていれば、画面に知らせて終わる。記録とは別に、<code>.claude/hooks/local_diff.py</code> の <code>list</code> が、このリポジトリと反映先の今の中身を直に比べて両方の向きの差を出し、1 行ごとの決め（入れる・未定・入れない・合わせて変えた）を <code>decide</code> で残せる。"
+          "html": "skill・hook・エージェントの定義を変えて <code>commit</code> したら、反映先ごとに、取り込んだ <code>commit</code> か、当てはまらない理由を、<code>.claude/hooks/local_propagation.py</code> の <code>record</code> で記録する。記録の無い <code>commit</code> は同じ道具の <code>status</code> で一覧でき、変えた skill などの名前が 3 個まで付く。session を始める時に記録の無い変更を知らせ、その session が作った <code>commit</code> の記録が無いまま終えようとすると、記録するまで、応答の区切りごとに 1 回ずつ止める。止めた後も残っていれば、画面に知らせて終わる。記録とは別に、<code>.claude/hooks/local_diff.py</code> の <code>list</code> が、このリポジトリと反映先の今の中身を直に比べて両方の向きの差を出し、1 行ごとの決め（入れる・未定・入れない・合わせて変えた）を <code>decide</code> で残せる。後で反映する物は、「当てはまらない」と記録して終わりにせず、「入れる」と課題の番号を残す。"
         },
         {
           "type": "p",

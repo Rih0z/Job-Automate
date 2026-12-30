@@ -592,6 +592,7 @@ COVERAGE = {
 }
 H5 = "VIOLATION H-5 {p}: 実装と docs の対応表（doc-coverage.json）に無い。pending と issue を足せば通る"
 H5B = "VIOLATION H-5b {p}: {r}"
+MANY_VERIFIED = "verified が {n} 件ある（最新の 1 件だけを残す。前の記録は git の履歴で読む）"
 H5C = "VIOLATION H-5c {k}: 対応表を読めない（{r}）"
 H5C_EXC = "VIOLATION H-5c {k}: 対応表の検査で想定外の例外（{e}）"
 H5E_AUD = "VIOLATION H-5e .claude/doc-audience.json: {r}"
@@ -713,6 +714,19 @@ class TestCoveragePure(unittest.TestCase):
         e = {"status": "pending", "issue": "CR-1",
              "verified": [{"date": "2026/12/18", "commit_scope": ".claude/hooks/a.py", "why": "w"}]}
         self.assertEqual(self.m.entry_problems(".claude/hooks/a.py", e, self.ctx()), ["verified の 0 番目の形が違う"])
+
+    def test_entry_problems_more_than_one_verified(self):  # CR-187 段 C8
+        a = ".claude/hooks/a.py"
+        v = lambda day: {"date": day, "commit_scope": a, "why": day}
+        one, two, three = v("2026-12-18"), v("2026-12-19"), v("2026-12-20")
+        cases = [("2 件", [one, two], [MANY_VERIFIED.format(n=2)]),
+                 ("3 件", [one, two, three], [MANY_VERIFIED.format(n=3)]),
+                 ("1 件の形が違う", [one, dict(two, date="2026/12/19")],
+                  [MANY_VERIFIED.format(n=2), "verified の 1 番目の形が違う"])]
+        for name, records, want in cases:
+            with self.subTest(name):
+                e = {"status": "pending", "issue": "CR-1", "verified": records}
+                self.assertEqual(self.m.entry_problems(a, e, self.ctx()), want)
 
     def test_entry_problems_reasons_table(self):  # P9
         a = ".claude/hooks/a.py"
@@ -1136,7 +1150,7 @@ VERIFIED = {"date": "2026-12-18", "commit_scope": A, "why": "出力は変わら�
 
 def h6(key, pages, write=None):
     return (f"VIOLATION H-6 {key}: 反映先 {pages} を直していない"
-            f"（直すか、doc-coverage.json の {write or key} の verified に、前の記録と違う新しい確かめの記録を書く）")
+            f"（直すか、doc-coverage.json の {write or key} の verified を、前の記録と違う新しい確かめの記録 1 件に置き換える）")
 
 
 def body(tag, n=20):
@@ -1267,6 +1281,20 @@ class TestCoverageStale(CovRepoMixin, unittest.TestCase):
     def test_h6_replaced_verified_passes(self):  # S07
         self.base_verified(); self.edit(A)
         self.set_table(self.table(entries=self.entry_a(verified=[dict(VERIFIED, why="別の理由")]))); self.expect()
+
+    def test_h5b_second_verified_is_stopped(self):  # CR-187 段 C8
+        self.base_verified(); self.edit(A)
+        self.set_table(self.table(entries=self.entry_a(verified=[VERIFIED, dict(VERIFIED, date="2026-12-20", why="別の理由")])))
+        for mode in ("--staged", "--worktree"):
+            with self.subTest(mode):
+                self.expect(H5B.format(p=A, r=MANY_VERIFIED.format(n=2)), mode=(mode,))
+
+    def test_h5b_untouched_entry_with_two_verified(self):  # CR-187 段 C8
+        two = self.entry_a(verified=[VERIFIED, dict(VERIFIED, date="2026-12-20", why="別の理由")])
+        self.set_table(self.table(entries=two)); self.r.commit("two")
+        self.set_table(self.table(entries=dict(two, **{".claude/hooks/c.py": {"status": "pending", "issue": "CR-2"}})))
+        self.expect()
+        self.expect(H5B.format(p=A, r=MANY_VERIFIED.format(n=2)), mode=("--all",))
 
     def test_h6_malformed_verified_does_not_count(self):  # S08
         self.edit(A); self.set_table(self.table(entries=self.entry_a(verified=[dict(VERIFIED, date="2026/12/18")])))
@@ -2063,9 +2091,9 @@ class TestListPage(LaunchMixin, unittest.TestCase):
         self.r.root, self.r.top = self.top / "proj", self.top
 
     def table(self, stage=True, more=None, verified=()):
-        """対応表に項目 more と確かめの記録を足す。何も渡さなければ、一覧に出る「記録の件数」が変わる。"""
+        """対応表に項目 more と確かめの記録を足す。何も渡さなければ、一覧に出る「一番古い日付」が変わる。"""
         e = json.loads(json.dumps(self.ENTRIES))
-        e[A]["verified"] = list(verified) or [dict(VERIFIED), dict(VERIFIED, date="2026-12-20", why="2 つ目")]
+        e[A]["verified"] = list(verified) or [dict(VERIFIED, date="2026-12-20", why="別の記録")]
         e.update(more or {})
         self.set_table(cov(entries=e), stage=stage)
 
@@ -2124,11 +2152,18 @@ class TestListPage(LaunchMixin, unittest.TestCase):
                 self.table()
             return make
 
+        def removed_here():
+            self.r.rm("docs/index.html")  # 一覧へのリンクがあると H-3 が先に止める
+            self.r.commit("no index")
+            self.table()
+            self.r.rm(LIST_HTML)
+
         def no_key():
             self.set_config(CONFIG)
             self.r.commit("no key")
             self.table()
         for name, make in (("対応表を変えない", self.edit_readme), ("一覧の HTML が無い", without(LIST_HTML)),
+                           ("一覧の HTML を同じ変更で消した", removed_here),
                            ("生成器が無い", without(PORTAL_REL)), ("site.json が無い", without("docs/site.json")), ("鍵が無い", no_key)):
             with self.subTest(name):
                 self.fresh()
@@ -2273,6 +2308,23 @@ class TestListPage(LaunchMixin, unittest.TestCase):
                 self.r.commit("already there")
                 self.table()
                 self.expect(H7)
+
+    def test_c23_subsite_does_not_hide_it(self):  # C23（CR-187 段 C8）
+        """下位サイトのページは写しに HTML が無く、その DP-31 の行を「比べ終えた」と読み違えない。"""
+        page = json.loads(page_json("impl-docs-status", {"type": "doc_coverage", "source": "../" + COV_REL}))
+        broken = json.dumps({k: v for k, v in page.items() if k != "summary"}) + "\n"  # id と題は読めるので、下位の検査は続く
+        for name, text, want in (("一覧が古い", None, H7), ("比べる前に終わる", broken, H7_UNKNOWN.format(r="終了コード 1"))):
+            with self.subTest(name):
+                self.fresh()
+                self.r.write("docs/sub/site.json", json.dumps({"title": "下位", "date": "2026-12-21", "output_dir": ".",
+                                                               "pages": ["pages/q.json"], "toc": {"source": "../site.json"}}) + "\n")
+                self.r.write("docs/sub/pages/q.json", page_json("q"))
+                self.r.write("docs/site.json", json.dumps(dict(self.SITE, subsites=["sub/site.json"])) + "\n")
+                if text:
+                    self.r.write("docs/pages/impl-docs-status.json", text)
+                self.r.commit("subsite")
+                self.table()
+                self.expect(want)
 
 
 @unittest.skipUnless(GIT, "git が無い")

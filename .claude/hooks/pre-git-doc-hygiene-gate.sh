@@ -137,7 +137,7 @@ def emit(denies, notes, notice=None):
     if denies:
         shown = denies[:10] + ([f"ほか {len(denies) - 10} 件"] if len(denies) > 10 else [])
         deny(PFX + "git commit の前に直すものがあります。\n" + "\n".join(shown)
-             + "\n直し方: 参照を直すか消す。規則が合わない時は .claude/doc-audience.json を理由つきで直す（hook の登録を外すのは人）。"
+             + "\n直し方: 各行に手当てが書いてあればそのとおりにする。参照（H-3）は、直すか消す。検査を弱める変更（H-5e）は、元に戻すか、利用者の判断の項目にする。規則が合わない時は .claude/doc-audience.json を理由つきで直す（hook の登録を外すのは人）。"
              + ("\n" + notice if notice else ""))
     msgs = notes + ([notice] if notice else [])
     if msgs:

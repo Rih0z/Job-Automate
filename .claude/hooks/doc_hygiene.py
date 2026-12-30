@@ -12,7 +12,7 @@
   H-5  未登録: 表の kinds に当たる追跡中のファイルで entries に無い物（--staged・--worktree は、この変更で足した
        ファイルと、この変更で表から消した項目のうち実装が残る物。--all は全件。SUMMARY に unregistered=<件数>）。
   H-5b 項目の形: status ごとの必須（reflected は docs/pages/<id>.json#<節>、pending は docs か issue、agent-doc は
-       名前の出るエージェント向けの文書と reason、exempt は reason）・欄の型・実在・kinds の外・verified の形。
+       名前の出るエージェント向けの文書と reason、exempt は reason）・欄の型・実在・kinds の外・verified の形と件数（1 件まで）。
        --staged・--worktree は、この変更で足した・変えた項目と消した実装の項目だけ。--all は全件。
   H-5c 表を読めない: 無い・JSON でない・同じキーが 2 回ある（この変更の後の表だけ）・最上位の形が違う・
        鍵の値が文字列でないかリポジトリ相対でない・対応表の検査の中の想定外の例外と git の失敗。exit 2・3 にせず違反に数える（gate が評価できないとして通さないため）。
@@ -63,7 +63,7 @@
     --base     差分の基準。既定 HEAD。無い時（最初の commit）は空の木。
 終了コード: 0 違反なし、1 違反あり、2 入力の誤り（設定・git でない）、3 想定外の例外。
 作業ツリーも index も書かない。書くのは H-7 の一時の場所（OS の一時フォルダの doc-hygiene-*）だけで、終わる時に消す
-（途中で強制的に止められると残りうる。中身は docs の写し）。index を書かないのは、GIT_OPTIONAL_LOCKS=0 と
+（途中で強制的に止められると残りうる。中身は docs・対応表・生成器の写し）。index を書かないのは、GIT_OPTIONAL_LOCKS=0 と
 diff.autoRefreshIndex=false で、stat の更新も index.lock も行わないため。
 出力に出すのはリポジトリ相対の path・行番号・規則の ID だけ（絶対パスや行の中身は出さない）。
 試験用の継ぎ目（本番では設定しない）: DOC_HYGIENE_TEST_RAISE=1 で想定外の例外（exit 3）、=exit1 で何も出さずに exit 1 で終わる
@@ -105,7 +105,7 @@ MSG_H5E = "VIOLATION H-5e {a}: {r}"
 WHY_TABLE_ONLY = "対応表があるのに coverage_config が無い"
 MSG_H5E_NARROW = "VIOLATION H-5e {k}: 対象の範囲を狭めた（{i}）"
 MSG_H6 = ("VIOLATION H-6 {p}: 反映先 {d} を直していない"
-          "（直すか、doc-coverage.json の {w} の verified に、前の記録と違う新しい確かめの記録を書く）")
+          "（直すか、doc-coverage.json の {w} の verified を、前の記録と違う新しい確かめの記録 1 件に置き換える）")
 MSG_H6D = "REPORT H-6d {p}: reflected から {s} へ"
 # H-7。対応表から作る一覧のページ。設定の鍵にしない（使う repo が 1 つで、鍵にすると、消して外すのを止める規則まで要る）
 LIST_HTML, LIST_PAGE, SITE = "docs/impl-docs-status.html", "docs/pages/impl-docs-status.json", "docs/site.json"
@@ -344,6 +344,8 @@ def entry_problems(path, e, ctx):
     elif valid and status == "exempt":
         if not reason.strip():
             out.append("reason が空")
+    if len(verified) > 1:
+        out.append(f"verified が {len(verified)} 件ある（最新の 1 件だけを残す。前の記録は git の履歴で読む）")
     for i, v in enumerate(verified):
         if not verified_ok(v, path):
             out.append(f"verified の {i} 番目の形が違う")
@@ -916,7 +918,9 @@ class Checker:
                          stdin="".join(p + "\0" for p in files).encode("utf-8"))
             with open(os.path.join(top, SITE), "w", encoding="utf-8") as f:
                 json.dump(site, f, ensure_ascii=False)
-            p = subprocess.run([sys.executable, "-S", PORTAL, "verify", SITE], cwd=top, capture_output=True,
+            # --no-subsites: 写しに無い下位サイトの HTML の DP-31 を、page_state が「比べ終えた」と読み違えないように
+            p = subprocess.run([sys.executable, "-S", PORTAL, "verify", "--no-subsites", SITE], cwd=top,
+                               capture_output=True,
                                env=dict(os.environ, PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1"))
             return page_state(p.returncode, p.stdout.decode("utf-8", "replace"))
         finally:
