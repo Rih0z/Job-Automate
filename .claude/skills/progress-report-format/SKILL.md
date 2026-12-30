@@ -1,11 +1,11 @@
 ---
 name: progress-report-format
 description: "進捗報告（今週の進捗・週報・状況報告）を、固定の章立て（既定は今回できるようになったこと／まだ課題として残っていること／取り組み別の状況／対外活動／来週の予定）で出力する。形式は criteria/report-format.json に構造化して保存してあり、データ（既定は progress-report/v1）を検証して整形する。別の章立ては criteria で決める。Use when the user asks '今週の進捗を出して', '進捗報告をまとめて', '週報を作って', '進捗を報告形式で'. 使わない場面: 応答末尾の 4 行の進捗サマリ（各 CLAUDE.md の別の規則）、議事録、成果物のレビュー。"
-allowed-tools: Read Write Glob Grep Bash(python -X utf8 -B "${CLAUDE_SKILL_DIR}/scripts/render_report.py" *) Bash(git log:*)
+allowed-tools: Read Write Glob Grep Bash(python -X utf8 -B "${CLAUDE_SKILL_DIR}/scripts/render_report.py" *)
 argument-hint: "[期間 YYYY-MM-DD〜YYYY-MM-DD（省略時は直近 1 週間）]"
 metadata:
   provenance: domain-prompt
-  version: "2.4.3"
+  version: "2.4.4"
 ---
 
 # 進捗報告の形式
@@ -79,6 +79,7 @@ metadata:
 
 ## 更新履歴
 
+- 2.4.4: 事前の許可（`allowed-tools`）から `git log` を外した（CR-247）。その許可は、出力をファイルに書く指定の付いた命令にも当たるため。読むだけの形は、許可が無くても Claude Code が確認なしで動かす（2.1.358 で、使い捨ての repo と skill で確かめた）。
 - 2.4.3: `writing_rules` の観点ごとに、根拠の項目の番号（`practices`）か、出典の無い運用判断だという理由（`operational_reason`）を付けた（CR-149）。規則の文と判定は変えていない。
 - 2.4.2: allowed-tools の `Bash` を、`${CLAUDE_SKILL_DIR}` で場所まで決めた `render_report.py` と `git log` に絞り、本文のコマンドを同じ書き方にした（CR-112）。
 - 2.4.1: `--spec` を使う時に手順 2 と 4 の criteria を読み替えることと、終了コード 2 のうち引数の誤り（`usage: `）の見分けを書いた。取り組みの章でも、事実が無い時の「なし」「記録なし（要記入）」の 1 件を受ける（それまでは誤りになり、段階を作らないと通らなかった）（CR-195）。

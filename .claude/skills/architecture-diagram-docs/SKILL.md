@@ -1,11 +1,11 @@
 ---
 name: architecture-diagram-docs
 description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャートと、記事・報告書の文書全体の読みやすさ（readable-tech-docs）。"
-allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(git grep:*) Bash(git show:*) Bash(mktemp -d)
+allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(mktemp -d)
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "3.0.2"
+  version: "3.0.3"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -235,6 +235,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 3.0.3: 事前の許可（`allowed-tools`）から `git grep` と `git show` を外した（CR-247）。その許可は、出力をファイルに書く指定や、別の命令を動かす指定の付いた命令にも当たるため。読むだけの形は、許可が無くても Claude Code が確認なしで動かす（2.1.358 で、使い捨ての repo と skill で確かめた）。
 - 3.0.2: 出典を取り直す手順で、本文が PDF に変わった出典の引用を、確かめないまま日付と `sha256` を新しくできたのを直した（CR-82）。`body:` で始まる行の全部と、形の誤りの行と、終了コード 2・3 でも、先へ進まない。検査 script は変えていない。
 - 3.0.1: 雛形 2 つで、タブを選んだまま Alt・Ctrl・Command・Shift と矢印・Home・End を押すと、ブラウザの動き（Alt と左右の矢印の「戻る」「進む」など）を止めてタブを替えていたのを直した（CR-249）。前の雛形から作った図は、タブの `keydown` の処理の先頭（`var j = …` の前）に、雛形と同じ 1 行を足すと直る（`click` の側にある似た行とは別）。
 - 3.0.0: 観点 JSON を、カタログの共通の形（best-practice-catalog/v1）へ移した（CR-82）。観点の id は `DOC-65` から `technical-documentation.doc-65` に、欄の名前は `statement_ja`・`check_ja`・`must_pass` などから `statement`・`check`・`ext.must_pass` などに変わる。観点の文・見る事・必須の 24 件・当てる組は変えていない。出典の無かった 8 件に、文の一部を支える出典を付けた（支えていない部分は `adaptation` に書いた）。検査は `../_shared/scripts/best_practices_catalog.py` に寄せ、前の形の JSON は読まない。前の id や欄の名前を引いている写し先は、一緒に直す。

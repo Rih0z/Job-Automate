@@ -1,11 +1,11 @@
 ---
 name: minimal-first-development
 description: "作る前に、解く問題と最小の版と『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す。レビューの指摘を直す途中では、周ごとに大きさを比べて膨らみを止める。根拠は Google（eng-practices・SRE 本・Software Engineering at Google・DORA）・Anthropic・W3C・アジャイル宣言・Fowler などから逐語で引いた出典つきのカタログ（_shared/best-practices/general/incremental-design.json）。Use when the user asks '最小構成で作って', '大きく作りすぎていないか見て', 'YAGNI で見直して', '過剰設計を点検して', 'まず小さく作りたい', 'レビューの指摘を直すたびに大きくなっていないか見て', or before adding a new skill・hook・script・層・設定. 使わない場面: テストを先に書く手順、工程ごとの合否の審査、変更差分の採点、skill 一覧全体の一括監査、ファイル構造・置き場の検査（それぞれ専用の skill があればそちらを使う）。"
-allowed-tools: Read Glob Grep Bash(git log:*) Bash(git ls-files:*) Bash(wc:*)
+allowed-tools: Read Glob Grep Bash(git ls-files:*) Bash(wc:*)
 argument-hint: "[作る物の説明 | 点検する対象のパス | 直している計画や変更のパス]"
 metadata:
   provenance: official-derived
-  version: "1.3.3"
+  version: "1.3.4"
 ---
 
 # 最小構成から始める開発
