@@ -1,0 +1,103 @@
+{
+ "schema": "compliance-review/cr250-v1",
+ "date": "2026-12-30",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-250",
+ "purpose": "指示の台帳を閉じる時に、見つからない物と知らせない物を無くす（5 か所）",
+ "environment": "Windows 11、Python 3.11、Git Bash。審査役のモデルは claude-opus-5-6",
+ "hash_rule": "改行を LF にそろえた中身の sha256",
+ "target_versions": {
+  ".claude/skills/agent-harness-bootstrap/SKILL.md": "0dcaa442a5cb4acb17ae58bf26a6e41c0bd02a87d4d71d1479a1c7c9ae2e5dc3",
+  ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "32b077487109949fdf883c58102763a2e8dd76a643e5f2c059a9e2b86615fb13",
+  ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "7c6305cca47ada94703e08741204ffae33ba23bcdc9161632dcb54a2ae88c16b",
+  ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py": "729bf955fdc672a0fbb7d2cde6d373d7f1196cbe001344f806100596c56f2cc2",
+  ".claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py": "db29dbc3dc461b4bbd5012ece14fbf27083a8c8e18f19c32ff3b8f906fdab39e"
+ },
+ "gates": {
+  "design": {
+   "criteria": ".claude/skills/review-gate/criteria/design.json",
+   "result": "local-cli は 1 版 75・2 版 83・3 版 64（重大な指摘 1）・5 版 84 で FAIL。3 版の後に別エージェントの見直し（判定 real_defect）で規則を 1 つ減らした。6 版が local-cli 91・service 93 で PASS。その後は案内の文・限界・試験の見る点だけを直した"
+  },
+  "test": {
+   "criteria": ".claude/skills/review-gate/criteria/test.json",
+   "result": "1 回目 90 FAIL（Red の記録に、流したコマンドが無い）、2 回目 98 PASS。2 回目の指摘に合わせて試験を 1 件足した"
+  },
+  "implementation": {
+   "criteria": ".claude/skills/review-gate/criteria/implementation.json",
+   "result": "同じ版で local-cli 93・service 92 の PASS（重大な指摘 0）",
+   "after_pass": "審査の後に変えたのは、説明の文とコメント（構文木が同じ事を確かめた）だけ",
+   "left": [
+    "一時ファイルか全文の置き場を消せなくても、台帳を消せれば終了コードは 0。設計で決めた形で、出力の「消せなかった」の行で見ると説明に書いた",
+    "24 時間を過ぎた退けた台帳と古い原文が両方あり、今の台帳が無い session で、保存が容量不足などで失敗すると、その回の孤児の知らせが全部出ない（コードを読んだ指摘で、実行はしていない）"
+   ]
+  }
+ },
+ "compliance_audit": {
+  "machine": "FAIL 0・WARN 0（5 file）",
+  "verdict": "PASS",
+  "targets": [
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+    "score": 100,
+    "verdict": "PASS"
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
+    "score": 100,
+    "verdict": "PASS"
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+    "score": 100,
+    "verdict": "PASS"
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/scripts/session_ledger.py",
+    "score": 100,
+    "verdict": "PASS"
+   },
+   {
+    "target": ".claude/skills/agent-harness-bootstrap/scripts/test_session_ledger.py",
+    "score": 100,
+    "verdict": "PASS"
+   }
+  ],
+  "audit_checks": [
+   {
+    "id": "skill-name-matches-directory",
+    "verdict": "PASS",
+    "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:2"
+   },
+   {
+    "id": "skill-script-role",
+    "verdict": "PASS",
+    "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:30"
+   },
+   {
+    "id": "skill-plan-validate",
+    "verdict": "PASS",
+    "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:114"
+   },
+   {
+    "id": "skill-dependencies",
+    "verdict": "PASS",
+    "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87"
+   },
+   {
+    "id": "skill-disallowed-tools",
+    "verdict": "PASS",
+    "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20"
+   }
+  ]
+ },
+ "skill_review": ".claude/review-history/skill-review/agent-harness-bootstrap/20261230T115934Z-c896c9d5.json",
+ "tests": {
+  "red": "足した試験 14 件のうち 12 件が、直す前の script で狙いの理由で落ちた。残る 2 件は、変えない動きを見る試験",
+  "green": "script の試験 138 件と hook の入口の試験 51 件が OK",
+  "mutants": "誤った実装 35 種を 1 つずつ入れ、全部が試験で落ちた",
+  "note": "試験が誤った実装を落とすかを見るため、作業ツリーに入れる前の実装の案を、写しで先に動かしていた。Red は直す前の script に当てて取った"
+ },
+ "not_checked": [
+  "本物の台帳が壊れた時の動き（写しと試験だけで見た）",
+  "実際に別の process が file を掴む時の動き（消す関数の差し替えで代えた）"
+ ]
+}

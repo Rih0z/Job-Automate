@@ -19,14 +19,15 @@
   report --session S                          完了報告に貼る表
   close --session S                           全件消化済みなら done の一時ファイルと台帳を消す（未消化は exit 3）
   end --session S                             SessionEnd 用。ended を立ててから close を試す（常に 0）
-  orphans --current S [--stale-hours 24]      他 session の孤児（ended か 24 時間更新なし。spool に 24 時間以内の
-                                              file がある物は除く）を close し、未消化を知らせる
+  orphans --current S [--stale-hours 24]      他 session の孤児（ended か 24 時間更新なしの台帳と、退けて 24 時間を
+                                              過ぎた台帳だけが残る物。spool に 24 時間以内の file がある物は除く）を
+                                              close し、未消化と残った file を知らせる
   hook capture|register|stop|end|orphans      hook 用（stdin の hook 入力を読む）
 
 指示は先に <session_id>.spool/ の file（入口が書く .raw は hook の入力、.json は {ts, text}）になり、台帳に保存した後で消える。
 次の書き込み・Stop・孤児の検査が残りを取り込む。取り込めない物は消さずに残して知らせ、残る間は close しない（3）。
 
-終了コード: 0 正常 / 1 hook capture が読み直しに失敗した（入口が「記録を保留」を出す） / 2 引数・台帳が不正か、台帳を開けない（「台帳を読めない」と出る。待つか、続くなら原因を直す） / 3 未消化がある・使用中の一時ファイルか残った file がある（close）・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
+終了コード: 0 正常（close は、台帳を消せれば、消せない一時ファイルか全文の置き場が残っても 0。出力の「消せなかった」の行で見る） / 1 hook capture が読み直しに失敗した（入口が「記録を保留」を出す） / 2 引数・台帳が不正か、台帳を開けない（「台帳を読めない」と出る。待つか、続くなら原因を直す） / 3 未消化がある・使用中の一時ファイルか残った file がある・台帳を消せない（close）・ref が見つからない・長期計画の順位が無い / 4 lock が取れない
 限界: Bash で作ったファイルは PostToolUse（Write）で拾えないので register する。crash で SessionEnd が走らない時は
       次の SessionStart の orphans が拾う。並行 session の生死は ended と last_seen（時刻）で見分ける。
 """
@@ -69,6 +70,8 @@ CLOSED_VALUES = ("done", "false-positive", "obsolete")
 PENDING_MAX = 10  # 知らせる前の指示の数
 NOTICE_PATH = ".claude/request-intake.json"  # 任意。hook_notice があれば 3 行目に出す
 NOTICE_MAX = 200
+KEPT_MAX = 3  # 孤児の案内に場所を並べる数
+RENUMBERED = "[session-ledger] 前の台帳は退けてある。指示の番号は U-001 から付け直したので、前の番号で set しない"
 COMPLETION_RE = re.compile(r"^\|\s*状態\s*\|\s*完了|^\|\s*U-id\s*\|", re.M)
 # Claude Code が自動で始めた turn（バックグラウンドの終了通知・別エージェントの報告・別の session からの連絡）の開きタグと閉じタグ。
 # prompt の全体がこのブロックの並びと空白だけの時に限り自動の turn とみなす（is_auto_turn。先頭から線形に読む）
@@ -144,6 +147,17 @@ def _unlink(p):
             time.sleep(0.02)
         except OSError:
             return
+
+
+def _gone(p):
+    """p が無いと分かった時だけ True。link はたどらない。"""
+    try:
+        os.lstat(p)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        pass
+    return False
 
 
 def _os_trylock(fd):
@@ -253,6 +267,23 @@ class Store:
         """退けた台帳の場所。台帳の行の full_text は元の場所のままなので、移した全文の置き場を添える。"""
         full = f"（長い文の全文は {self.rel(self.dir)}/{sid}.texts.broken-*/）" if self.aside(sid, "texts") else ""
         return [self.rel(f) + full for f in self.aside(sid, "json")]
+
+    def aside_ids(self, stale_hours):
+        """退けた台帳が残る session の id。今の台帳があるかは見ない。退けてから stale_hours 以内の物は、持ち主が動いているかもしれないので除く。"""
+        since = (utcnow() - timedelta(hours=stale_hours)).strftime("%Y%m%dT%H%M%SZ")
+        newest = {}
+        for p in self.dir.glob("*.json.broken-*"):
+            sid, stamp = p.name.rsplit(".json.broken-", 1)
+            newest[sid] = max(stamp, newest.get(sid, ""))
+        return [sid for sid, stamp in newest.items() if stamp < since]
+
+    def left_files(self, sid):
+        """閉じるのを止める file の場所。退けた台帳と、spool の残り。"""
+        return self.aside_places(sid) + [self.rel(f) for f in self.spool_files(sid)]
+
+    def text_places(self, sid):
+        """長い文の全文の置き場。今の物と、退けた物。"""
+        return [d for d in (self.texts_dir(sid), *self.aside(sid, "texts")) if not _gone(d)]
 
     def set_aside(self, sid):
         """壊れた台帳を、全文の置き場と一緒に別名に退ける。lock の中で呼ぶ。前に退けた物は上書きしない。"""
@@ -517,7 +548,7 @@ def take_in(store, sid, src=None):
     d, left, _ = read_view(store, sid)
     reqs = (d or {}).get("requests", [])
     own = next((r for r in reqs if src and r.get("src") == src), None)
-    lines = []
+    lines = [RENUMBERED] if d is not None and store.aside(sid, "json") else []
     if own is not None and own.get("reason") != AUTO_REASON:
         lines.append(f"[session-ledger] {own['id']} を記録: .tmp/session-ledger/{sid}.json（session {sid}）")
         try:
@@ -534,7 +565,7 @@ def take_in(store, sid, src=None):
 
 def _take_in_locked(store, sid):
     """lock の中で台帳を読み直し、spool を取り込んで保存する。壊れた台帳は別名に退ける。
-    取り込む file が無ければ退けない（台帳も spool も無くなり、close と orphans が見つけない）。
+    取り込む file が無ければ退けない（入れる指示が無いのに退けると、新しい台帳ができず、退けた物だけが残る）。
     その時はすぐ戻る。先へ進むと、直後に届いた file で新しい台帳を作り、壊れた台帳を上書きする。"""
     try:
         d = store.load(sid)
@@ -668,6 +699,8 @@ def cmd_set(store, a):
         store.commit(sid, d, merged)
     finally:
         lk.release()
+    if store.aside(sid, "json"):
+        print(RENUMBERED, file=sys.stderr)
     return 0
 
 
@@ -721,16 +754,28 @@ def _live_in_use(store, sid):
     return out
 
 
+def _next_step(store, d, kept):
+    """閉じられない理由に合う案内。残っている物の分だけを並べる。kept は left_files。"""
+    steps = (
+        (any(r.get("status") in OPEN for r in d["requests"]), "未消化の指示は set で振り分ける（引き継ぐ物は CR 等へ移す）"),
+        (_in_use(store, d), "一時ファイルは done か keep にする"),
+        (kept, "残った file は、もう一度 close を打っても残る時だけ中を見て、まだ要る利用者の指示だけを、自分の session の capture に標準入力（session_id と prompt を持つ JSON）で入れ直してから消す"))
+    return "。".join(text for hit, text in steps if hit)
+
+
 def _close(store, sid, out, touch=True):
-    """lock の中で呼ぶ。0（消した・台帳なし）/ 3（未消化・使用中・残った file がある）。touch=False は他 session の台帳を触る時（last_seen を変えない）。"""
+    """lock の中で呼ぶ。0（消した・台帳なし）/ 3（未消化・使用中・残った file がある・台帳を消せない）。touch=False は他 session の台帳を触る時（last_seen を変えない）。"""
     d, merged = load_for_write(store, sid)
     if d is None:
-        out.append("close: 台帳なし")
-        return 0
+        if not store.aside(sid, "json") and not store.text_places(sid):
+            out.append("close: 台帳なし")
+            return 0
+        d = store.new(sid)  # 退けた物だけが残っている。保存はしない
+    else:
+        store.commit(sid, d, merged, touch=touch)
     opens = [r for r in d["requests"] if r.get("status") in OPEN]
     in_use = _in_use(store, d)
-    store.commit(sid, d, merged, touch=touch)
-    kept = store.aside_places(sid) + [store.rel(f) for f in store.spool_files(sid)]
+    kept = store.left_files(sid)
     if opens or in_use or kept:
         waiting = read_view(store, sid)[1]  # 台帳に入ったのに消せない file は、未消化に数えない
         for r in opens:
@@ -739,9 +784,22 @@ def _close(store, sid, out, touch=True):
             out.append(f"使用中: {f['path']}")
         out += [f"残った file: {f}" for f in kept]
         rest = f"・残った file {len(kept)} 件" if kept else ""
-        out.append(f"close しない: 未消化 {len(opens) + len(waiting)} 件・使用中 {len(in_use)} 件{rest}。振り分けてから再実行する")
+        out.append(f"close しない: 未消化 {len(opens) + len(waiting)} 件・使用中 {len(in_use)} 件{rest}。{_next_step(store, d, kept)}。その後で再実行する")
         return 3
     others = _live_in_use(store, sid)
+    stuck = []
+
+    def remove(p, kind):
+        if p.is_dir() and not p.is_symlink():
+            shutil.rmtree(p, ignore_errors=True)
+        else:
+            _unlink(p)
+        if _gone(p):
+            out.append(f"削除（{kind}）: {store.rel(p)}")
+        else:
+            stuck.append(p)
+            out.append(f"消せなかった（{kind}）: {store.rel(p)}")
+
     for f in d["files"]:
         path = f["path"]
         if f.get("status") == "keep":
@@ -759,23 +817,24 @@ def _close(store, sid, out, touch=True):
             out.append(f"残す: {path}（ディレクトリは消さない）")
             continue
         if full.exists() or full.is_symlink():
-            _unlink(full)
-            out.append(f"削除: {rel}")
-    for td in [store.texts_dir(sid), *store.aside(sid, "texts")]:
-        shutil.rmtree(td, ignore_errors=True)
+            remove(full, "一時ファイル")
+    for td in store.text_places(sid):
+        remove(td, "全文の置き場")
     sd = store.spool_dir(sid)
     try:
         sd.rmdir()  # 空の時だけ消える（close の間に届いた指示の file を消さない）
     except OSError:
         pass
-    _unlink(store.ledger_path(sid))
-    out.append(f"close: .tmp/session-ledger/{sid}.json を削除した")
-    return 0
+    if not _gone(store.ledger_path(sid)):
+        remove(store.ledger_path(sid), "台帳")
+    if stuck:
+        out.append(f"消せなかった物は、使っている process が終わるのを待って、close --session {sid} を打ち直す。一時ファイルだけは、別の session が作り直した物でない事を見てから、手で消す")
+    return 3 if store.ledger_path(sid) in stuck else 0
 
 
 def cmd_close(store, a):
     sid = check_sid(a.session)
-    if store.load(sid) is None and not store.spool_files(sid):
+    if store.load(sid) is None and not store.left_files(sid) and not store.text_places(sid):
         print("close: 台帳なし")
         return 0
     lk = locked(store)
@@ -848,7 +907,8 @@ def _orphans_locked(store, cur, stale_hours, out):
             store.commit(sid, d, store.merge_spool(sid, d), touch=False)
         except (CliError, OSError):
             continue
-    for sid in store.ledger_ids():
+    aside = store.aside_ids(stale_hours)
+    for sid in sorted({*store.ledger_ids(), *aside}):
         if sid == cur or not SID_RE.match(sid):
             continue
         try:
@@ -856,11 +916,16 @@ def _orphans_locked(store, cur, stale_hours, out):
         except CliError as e:
             out.append(f"読めない台帳: .tmp/session-ledger/{sid}.json（{e}）")
             continue
-        if d is None or not store.is_orphan(d, stale_hours) or store.spool_is_fresh(sid, stale_hours):
+        if (sid not in aside if d is None else not store.is_orphan(d, stale_hours)) or store.spool_is_fresh(sid, stale_hours):
             continue
+        told = []
         try:
-            rc = _close(store, sid, [], touch=False)
+            rc = _close(store, sid, told, touch=False)
         except CliError:
+            continue
+        failed = [x for x in told if x.startswith("消せなかった")]
+        out += failed
+        if failed and rc == 3:
             continue
         if rc == 3:
             d, left, _ = read_view(store, sid)
@@ -869,7 +934,10 @@ def _orphans_locked(store, cur, stale_hours, out):
             line = f"孤児: .tmp/session-ledger/{sid}.json 未消化 {n} 件"
             if busy:
                 line += f"（使用中の一時ファイル {busy} 件）"
-            out.append(line + f"。CR 等へ移してから python {CLI_ARG} close --session {sid}")
+            kept = store.left_files(sid)
+            if kept:
+                line += f"・残った file {len(kept)} 件（{'、'.join(kept[:KEPT_MAX])}{' ほか' if len(kept) > KEPT_MAX else ''}）"
+            out.append(line + f"。{_next_step(store, d or store.new(sid), kept)}。その後で python {CLI_ARG} close --session {sid}")
         else:
             out.append(f"孤児を close: .tmp/session-ledger/{sid}.json")
 
@@ -986,6 +1054,10 @@ def hook_stop(store):
                        f"python {CLI_ARG} set --session {sid} U-xxx --status ... で振り分ける")
         if left:
             reasons.append((held + "。" if held else "") + "(spool) は、次の指示か Stop で自動で入るので、入れ直さない。")
+        if isinstance(err, BrokenLedger):
+            reasons.append(f"[session-ledger] {err}。次の指示の取り込みが退けるので、手で直さず消さない")
+        elif err:
+            reasons.append(f"[session-ledger] {err}。待つか、続くなら原因を直す。それまで set は使えない")
         if any(t is None for _, t in left):
             reasons.append("「取り込めない file」だけは、書いている途中かもしれないので、もう一度 list を見て、"
                            "残っていれば中を見て、指示なら capture に標準入力（session_id と prompt を持つ JSON）で入れ直してから消す")
