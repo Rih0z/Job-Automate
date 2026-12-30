@@ -8,6 +8,7 @@
 - id 列に**選択済みの要素が 1 つでもある**項目 → 選択された id の観点で Y/N を判定する（例: 項目 18 で `governance-multi-aspect` が非選択でも `official-claude-md-core` は選択済みなので、「新しい○○を追加する手順」が CLAUDE.md 本体に残っているかを判定する）
 - `selected: false` の要素が生成物に現れていれば、対応する項目は N（混入）
 - `harness-selection.json` が無い生成では opt-out を認めず、全項目を検査する
+- **このリポジトリ自身の生成・剪定**（Step 0 を行わないので選択記録が無い。上の行の例外）: id 列に台帳で `official` / `official-derived` の要素を 1 つでも含む項目は、その id の観点で必ず判定する。ほかの項目は、作業の前の CLAUDE.md と rules にその内容が在ったなら判定し、無かったなら「対象外（前から無い）」と、確かめた file を添えて書いて Y と同じに扱う（在った内容を剪定で落とした時は対象外にせず、落とした理由を書いて判定を受ける）
 
 id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機械検査する。
 
@@ -27,7 +28,7 @@ id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機�
 | 12 | 各 issue ファイル冒頭ヘッダ（タイトル / 概要 1〜2 行 / 状態 / 最新 handoff 完全パス / 起票日）の標準形式が明記され、handoff 更新時の同期更新ルールがある | issue-lifecycle |  |
 | 13 | issues/ 3 段階（または pending 検証バッファを挟む 4 段階・採用判定は該当条件に基づく）のフォルダ管理（git mv 遷移）と問題発見即起票（scope creep 禁止・現タスクで触らない）が独立セクションとして明記されている | issue-lifecycle |  |
 | 14 | PC 再起動・session 復元の自動化（SessionStart hook はポインタ + verdict のみ注入＝本文を注入しない、`issues/processing/*.md` 全 scan で User 通知 → 選択後 1 件のみ Read + 並列委任）が明記されている（並走なし小規模では `selected: false, decided_by: "scale"` の記録で opt-out 可） | session-restore-hook |  |
-| 15 | Step 8 で採用セット（CLAUDE.md + 採用 rules + settings.json hooks + hook scripts）の **実生成手順** が明記され、雛形が示されている | rules-split-progressive-disclosure |  |
+| 15 | 採用セット（CLAUDE.md・採用した rules・採用した hooks の settings.json と hook の script）の **実物** が下書き dir に揃い、雛形の埋め忘れ（`[...]` の穴・要素 id のマーカー）が残っていない（末尾の行数と KB は Step 6 で入れるので、Step 5 では見ない）。移植元からそのまま写す script と hook は、Step 8 で写すと一覧に書いてあればよい | rules-split-progressive-disclosure |  |
 | 16 | 詳細ルールは別ファイルに分離 or リンクのみ | official-claude-md-core / official-skills-core |  |
 | 17 | 意思決定支援（decision tree / 前提条件表 / ルール参照テーブル）が 1 つ以上ある | official-claude-md-core |  |
 | 18 | 「新しい○○を追加する手順」のガバナンスがある | official-claude-md-core / governance-multi-aspect / claude-md-add-before-check |  |
@@ -47,7 +48,7 @@ id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機�
 | 31 | close 前検証 4 段（再現→pass / negative test / regression smoke / 証拠アーカイブ）が `test-verify.md` または issue lifecycle に明記されている | close-verification-4-steps |  |
 | 32 | 別エージェントレビューが 2〜4 本並列 + converged findings 抽出・直しが進まない兆候での見直し（operational-knowhow.md の「進まない時」の項の文。回数で止めない）で `review.md` に明記され、レビュアに渡すのは**対象完全パス + レビュー用 skill のみ**になっている | review-cycle-parameters / separate-agent-review-cycle |  |
 | 33 | stale handoff（7 日以上前 / 完了済 / 次 session 不要）を提示時に注記し user が誤選択しないようにする設計が明記されている | handoff-management |  |
-| 34 | 公式（best-practices / skills / hooks）の文言・テーブル・数値・API 契約を本プロンプトに焼き込まず、`_shared/anthropic-best-practices.json`（取得日 `fetched` + `refetch_when` 付き）を参照し、該当時は WebFetch で現行版と突合する設計（日付・再取得条件の無い転記が残っていない） | shared-anthropic-best-practices |  |
+| 34 | 生成物（CLAUDE.md・rules・settings.json・hook の script）に、公式（best-practices / skills / hooks）の文言・テーブル・数値の、出典と取得日の無い転記が残っていない（値を載せる時は、どの公式文書の何年何月何日時点の値かを添える） | shared-anthropic-best-practices |  |
 | 35 | reviewer への過剰報告抑制（reviewer は gap を過剰報告しがち → correctness と明示要件に関わる gap のみ採用）が明記されている | official-adversarial-review |  |
 | 36 | `test-verify.md` に数値目標の単一 SoT 化条文（閾値は強制する設定ファイルのみを SoT とし prose に重複記載しない。カバレッジ%が無い場合は合格率等に読み替え）があり、生成 CLAUDE.md / rules の prose に閾値の重複記載が無い | numeric-target-single-sot |  |
 | 37 | handoff の本文の固定の 8 見出し（目的 / 現在の状態 / 得られた成果と証拠 / 作業したファイル / データ・証跡の置き場 / 決めたこと・理由・試して駄目だったこと / 次の一手と完了条件 / 注意点）と過不足の基準（目的・次の一手・完了条件を資料に自分の言葉で書く・会話でしか分からない語を使わない・作業したファイルは絶対パス・完了条件の確かめ方は資料だけで行える形）が `issue-workflow.md` に明記されている。`skill-handoff-cold-read` を選んだ時は、資料を書いた後・commit の前の冷読と「未完了・FAIL のまま合格と書かない」も明記されている | handoff-management |  |

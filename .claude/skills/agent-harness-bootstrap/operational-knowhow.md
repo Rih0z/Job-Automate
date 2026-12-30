@@ -128,7 +128,7 @@ Claude はタスク開始時に関連 docs を最低 1 つ読み、**宣言の�
 
 `skills-audit` / `harness-compliance-audit` は既定で対象へ移植される「監査能力」だが、それをセットアップ後いつ・何に対して再実行するかの足場が無いというギャップがある。`harness-setup-review`（`provenance-check.sh --target` の文言レベル契約検査 + 別エージェント突合レビュー）は移植元でのみ実行され対象へはコピーされないため、対象は自分が元々どの選択依存ファイルにどの契約語句を持たせたかの記録を setup 完了後に失う。
 
-このギャップを埋めるのが `harness-compliance-roadmap-seed`: セットアップ完了直後に、対象自身の `.claude/harness-selection.json` から `selected: true` の選択依存ファイル生成要素を拾い、各要素の `target_contract.when_selected` の grep パターンをそのまま「再検証すべき契約語句」として記録した `.claude/skills/_shared/harness-compliance-roadmap.md` を生成する。二段 cadence（軽量 `harness_check.sh` 全ファイルスイープを頻繁に / 四半期ごとか軽量スイープが新規異常を見つけた時にフル判定）は、Job-Automate 自身が自分用に運用している `compliance-roadmap.md` の cadence と同一構造だが、findings は対象自身のものだけで構成する（Job-Automate 自身の findings 内容は移植しない）。
+このギャップを埋めるのが `harness-compliance-roadmap-seed`: セットアップの Step 4 で、選択記録（下書き dir の `.claude/harness-selection.json`。Step 8 で対象へ写す）から `selected: true` の選択依存ファイル生成要素を拾い、各要素の `target_contract.when_selected` の grep パターンをそのまま「再検証すべき契約語句」として記録した `.claude/skills/_shared/harness-compliance-roadmap.md` を生成する。二段 cadence（軽量 `harness_check.sh` 全ファイルスイープを頻繁に / 四半期ごとか軽量スイープが新規異常を見つけた時にフル判定）は、Job-Automate 自身が自分用に運用している `compliance-roadmap.md` の cadence と同一構造だが、findings は対象自身のものだけで構成する（Job-Automate 自身の findings 内容は移植しない）。
 
 **生成先ファイル名は Job-Automate 自身の `shared-compliance-roadmap`（`.claude/skills/_shared/compliance-roadmap.md`）とは意図的に別名にする**: 同名にすると、対象では常に非選択（`repo-specific`）の `shared-compliance-roadmap` 要素側で、`provenance-check.sh` の C12 が「ファイルは存在するが非選択要素の `files[]` に無い」＝非選択要素の混入と誤検知する（`files[]` の所有権は要素ごとに dedup されないため）。
 

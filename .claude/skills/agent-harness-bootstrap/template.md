@@ -71,7 +71,7 @@ frontmatter に `paths:` の無い rules（`meta.md` / `code-quality.md` / `test
 <!-- id: size-guideline-100-lines / governance-multi-aspect -->
 ## サイズ運用
 
-公式目標は 1 ファイル 200 行未満（memory docs の Size 記述）。本プロジェクトは概ね 100 行を剪定検討の目安とする。新項目は rules / docs / skills / .tmp に振り分け、CLAUDE.md 直接記入は避ける（詳細 `.claude/rules/governance.md`）。
+公式目標は 1 ファイル 200 行未満（memory docs の Size 記述。[取得日 YYYY-MM-DD] 時点）。本プロジェクトは概ね 100 行を剪定検討の目安とする。新項目は rules / docs / skills / .tmp に振り分け、CLAUDE.md 直接記入は避ける（詳細 `.claude/rules/governance.md`）。
 
 セットアップ: [quick_start](docs/...) / 検証: [...](docs/...) / ロードマップ: [...](docs/...)
 

@@ -62,7 +62,7 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 ## 0-5. 以降の手順との接続
 
 - Step 1〜8 は **selected な要素だけ**を対象にする。非選択の author-preference 要素は rules 条文・hooks・template のブロック・skills コピー・付随 `files` のいずれにも現れてはならない（「念のため」の持ち込み禁止）。
-- Step 8-2 の rules 表には「要素 id」列がある。各条文は対応 id が selected の時だけ生成し、id 列の要素が全て非選択のファイルは作らない。
+- `step8-step9-output-and-verify.md` の「採用セットの実生成」の 2（rules）の表には「要素 id」列がある。各条文は対応 id が selected の時だけ生成し、id 列の要素が全て非選択のファイルは作らない。
 - 選択した要素の `target_contract`（台帳に定義された契約語句・ファイル・`@import`・`paths:`）を生成物に必ず含める。語句は言い換えずそのまま使う（`provenance-check.sh --target` が正規表現で検査するため）。
 - `template.md` の各ブロックには対応する要素 id が `<!-- id: ... -->` で付いている。非選択 id のブロック（複数 id の行はその断片）は削除する。
 - `rubric.md` の各項目には要素 id 列がある。**id 列の全要素が非選択の項目**は「opt-out 宣言済み」として Y 扱い。1 つでも選択されていれば、選択された id の観点で Y/N を判定する。Step 7 のレビュアにも `harness-selection.json` の完全パスを渡し、同じ基準で判定させる。

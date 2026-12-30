@@ -1,17 +1,17 @@
-# Step 8 の採用セット実生成 / Step 9 setup 後レビュー
+# 採用セットの実生成（Step 4 で下書き・Step 8 で対象へ）/ Step 9 setup 後レビュー
 
 SKILL.md の生成（下書き dir への採用セットの生成。Step 7 の前）と、Step 8・Step 9（Step 7 合格後に対象へ写して検証する）の詳細。
 
 ## 目次
 
-- Step 8 採用セットの実生成（1. CLAUDE.md 本体 / 2. rules / 3. hooks / 4. roadmap / 5. CHANGELOG）
+- 採用セットの実生成（1. CLAUDE.md 本体 / 2. rules / 3. hooks / 4. roadmap / 5. CHANGELOG）
 - ユーザーへの最終報告
 - Step 8 記録と検査の script・hook の移植
 - Step 9 setup 後レビュー（機械検査・突合レビュー・/clear）
 
 ---
 
-project の事実に合わせて **採用セットを下書き dir に生成**し（SKILL.md「起動と副作用」。Step 7 のレビューはこの下書きを読む）、レビュー合格後に Step 8 の確認を経て対象へ写す（Step 1 で集めた事実から条文・規約・hook を埋める。スケール調整で落とした要素は生成しない）:
+**採用セットの実生成**: Step 4 で、project の事実に合わせて 1〜5 を**下書き dir に生成**し（SKILL.md「起動と副作用」。Step 5 と Step 7 はこの下書きを読む）、レビュー合格後に Step 8 の確認を経て対象へ写す（Step 1 で集めた事実から条文・規約・hook を埋める。スケール調整で落とした要素は生成しない）:
 
 **1. CLAUDE.md 本体** — `template.md` に project 固有値（プロジェクト名・一行サマリ・コマンド・ルート構成・末尾入口リンク）を埋めて生成
 
@@ -31,9 +31,9 @@ project の事実に合わせて **採用セットを下書き dir に生成**�
 
 **3. `settings.json` の hooks セット + hook scripts**（採用時のみ） — 参考 6 hook 構成・settings.json 例（Windows PowerShell / Mac・Linux bash）・hook script（該当するもののみ生成）の役割と生成方法は **`hooks-reference.md` を参照**する。既存設定がある場合は `hooks` フィールドのみ追記（既存の permissions / model 等は保持）。あわせて `"$schema": "https://json.schemastore.org/claude-code-settings.json"` の行と、`permissions-deny-sensitive` 選択時の `permissions.deny`（`Read(./.env)` 等）と、`permissions-deny-irreversible-git` 選択時の deny の行を入れる（既にある deny は消さず、足りない行だけを足す）。外部プロセスを起動する hook には `timeout` を付ける。`.gitignore` に `CLAUDE.local.md` と `.claude/settings.local.json` を追記する。
 
-**4. `.claude/skills/_shared/harness-compliance-roadmap.md`**（**選択依存**: `harness-compliance-roadmap-seed`） — セットアップ完了直後に、対象自身の `.claude/harness-selection.json` を読み、`selected: true` の選択依存ファイル生成要素（`governance-multi-aspect` / `agent-design-*` 3件 / `issue-lifecycle` 系 3件 / `review-cycle-parameters` / `execution-routing` / `docs-management` 等）を1行ずつ拾い、各要素自身の `target_contract.when_selected` の grep パターンをそのまま「再検証すべき契約語句」列に転記した findings 表を生成する（新しい語彙は作らない）。冒頭に二段 cadence（軽量 `harness_check.sh` 全ファイルスイープ / 四半期 `skills-audit`・`harness-compliance-audit` フル判定）を明記し、末尾に setup 完了日 + `provenance-check.sh --target PASS`（Step 9）の1行を監査ログの初期エントリとして入れる。**生成先ファイル名は、このリポジトリ自身の `.claude/skills/_shared/compliance-roadmap.md` とは意図的に別名にする**（同名だと非選択の `shared-compliance-roadmap` 要素側で C12 が「非選択要素の混入」を誤検知するため）。非採用時はファイルを作らない。
+**4. `.claude/skills/_shared/harness-compliance-roadmap.md`**（**選択依存**: `harness-compliance-roadmap-seed`） — Step 0 で下書き dir に書いた選択記録（`.claude/harness-selection.json`）を読み、`selected: true` の選択依存ファイル生成要素（`governance-multi-aspect` / `agent-design-*` 3件 / `issue-lifecycle` 系 3件 / `review-cycle-parameters` / `execution-routing` / `docs-management` 等）を1行ずつ拾い、各要素自身の `target_contract.when_selected` の grep パターンをそのまま「再検証すべき契約語句」列に転記した findings 表を生成する（新しい語彙は作らない）。冒頭に二段 cadence（軽量 `harness_check.sh` 全ファイルスイープ / 四半期 `skills-audit`・`harness-compliance-audit` フル判定）を明記し、末尾に監査ログの見出しだけを置く（下書きの時点では Step 9 をまだ行っていないので、結果の行は書かない）。初期エントリの 1 行（setup 完了日と、`provenance-check.sh --target` が実際に出した結果）は、Step 9 の `harness-setup-review` が `done` まで終わった後、最終報告の前に、対象の file に足す。**生成先ファイル名は、このリポジトリ自身の `.claude/skills/_shared/compliance-roadmap.md` とは意図的に別名にする**（同名だと非選択の `shared-compliance-roadmap` 要素側で C12 が「非選択要素の混入」を誤検知するため）。非採用時はファイルを作らない。
 
-**5. `CHANGELOG.md`**（**選択依存**: `changelog-practice`） — 対象の**リポジトリルート**に生成する（`docs/` を採用しているかに依存させない）。ヘッダー1行 + setup 完了日を種として1エントリ（例:「<日付>: harness をセットアップした（`CLAUDE.md`・`.claude/rules/`）」）を記す。エントリには変更した harness のパス（`CLAUDE.md` か `.claude/` 配下）を書く。`--target` の契約は、このパスの有無で harness の変更エントリかどうかを判定する（製品の変更履歴だけの `CHANGELOG.md` は、非採用でも違反にならない）。既存の `CHANGELOG.md` があれば新規作成せずそこへ追記する運用に合流する。非採用時はファイルを作らない。
+**5. `CHANGELOG.md`**（**選択依存**: `changelog-practice`） — 対象の**リポジトリルート**に生成する（`docs/` を採用しているかに依存させない）。ヘッダー1行 + setup の日付を種として1エントリ（例:「<日付>: harness をセットアップした（`CLAUDE.md`・`.claude/rules/`）」）を記す。エントリには変更した harness のパス（`CLAUDE.md` か `.claude/` 配下）を書く。`--target` の契約は、このパスの有無で harness の変更エントリかどうかを判定する（製品の変更履歴だけの `CHANGELOG.md` は、非採用でも違反にならない）。既存の `CHANGELOG.md` があれば新規作成せずそこへ追記する運用に合流する。非採用時はファイルを作らない。
 
 **ユーザーへの最終報告**:
 - **プロジェクト概要**（プロジェクト未読の第三者が読んでも理解できるレベルで書く。Step 1 で収集した事実のみを使い推測・捏造はしない）:
@@ -52,7 +52,7 @@ project の事実に合わせて **採用セットを下書き dir に生成**�
 
 ## Step 8 記録と検査の script・hook の移植
 
-選んだ要素の分だけ行う。script のコピー先はどれも対象の `.claude/scripts/`。
+選んだ要素の分だけ行う。写して書き換えた hook は、登録した後に、SKILL.md の Step 7 の段落のとおり、止まる（知らせる）はずの入力と通るはずの入力で 1 回ずつ動かして確かめる。script のコピー先はどれも対象の `.claude/scripts/`。
 
 - `knowhow-ledger`: `scripts/knowhow_check.py` と `scripts/knowhow.schema.json` をコピーし、対象で決めた決まりだけで `.claude/knowhow.json` を作る（移植元の KH を写さない。移植元の file を写した時は、中にある `<!-- KH-xxxx -->` の形のアンカーと json の `knowhow` 配列を消すか、対象の KH に付け替える。残すと対象の検査で孤立したアンカーになる）。
 - `issue-tracker`: issue-lifecycle-tracking skill の `scripts/issue_tracker.py` をコピーし、対象の issue の置き場に合わせて `.claude/issue-tracker.json` を書く（例は issue-lifecycle-tracking の `references/issue-tracker-config.md`）。
@@ -71,6 +71,6 @@ project の事実に合わせて **採用セットを下書き dir に生成**�
 
 ## Step 9 setup 後レビュー
 
-生成が終わったら `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、**`harness-setup-review` skill を実行する**。同 skill は (1) `provenance-check.sh --target <対象>` による決定的な契約検査（選択要素の抜け・非選択要素の混入・マーカー残存・`@import` と `paths:`）、(2) `criteria/porting-reconciliation.json` による別エージェントの突合レビュー、(3) 対象の既存 skills を列挙し、利用者が明示起動した `skills-audit` の結果を集約、(4) 対象で新しいセッションを開いて `/context` を実行し、Memory files に CLAUDE.md と常時 load の rules が載っていることを確認する手順の案内（対話操作のためユーザーに依頼し、最終報告に含める）、を行い、(1)(2) が両方 PASS した時だけ `harness-setup-state.sh verify --machine PASS --review PASS` → `done` で state を閉じる。この clone の Stop hook は `done` 前の終了を block する。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。最終報告には Step 9 の機械検査出力・レビュー verdict・既存 skills の tier または未実施を含める。
+生成が終わったら `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、**`harness-setup-review` skill を実行する**。同 skill は (1) `provenance-check.sh --target <対象>` による決定的な契約検査（選択要素の抜け・非選択要素の混入・マーカー残存・`@import` と `paths:`）、(2) `criteria/porting-reconciliation.json` による別エージェントの突合レビュー、(3) 対象の既存 skills を列挙し、利用者が明示起動した `skills-audit` の結果を集約、(4) 対象で新しいセッションを開いて `/context` を実行し、Memory files に CLAUDE.md と常時 load の rules が載っていることを確認する手順の案内（対話操作のためユーザーに依頼し、最終報告に含める）、を行い、(1)(2) が両方 PASS した時だけ `harness-setup-state.sh verify --machine PASS --review PASS` → `done` で state を閉じる。`harness-compliance-roadmap-seed` を選んだ時は、`harness-setup-review` が終わって戻った後、最終報告の前に、対象の `harness-compliance-roadmap.md` の監査ログへ初期エントリの 1 行を足す。この clone の Stop hook は `done` 前の終了を block する。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。最終報告には Step 9 の機械検査出力・レビュー verdict・既存 skills の tier または未実施を含める。
 
 大タスク完了のため `/clear` を促す。`handoff-management` が選択済みで、`session-boundary-policy` の判定（別の人や別の PC が続きを引き取る時など）に当たる時だけ `/clear` 前に handoff を保存する（命名・保持・issue 連携の規約本体は「独自運用: handoff 管理」を正本とし、ここでは参照のみ）。非選択なら handoff は作らず、最終報告を引継ぎとする。

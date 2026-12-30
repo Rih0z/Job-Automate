@@ -213,7 +213,7 @@
       "provenance": "official-derived",
       "summary": ".claude/rules/*.md への規約分離（条文方式・通し番号）・meta.md の条インデックスと load 戦略（paths: 無し = 起動時に常時 load・@import 不要 / paths: 付き = 一致ファイルの Read 時に load する公式仕様 / compaction 後にディスクから再注入されるのはルート CLAUDE.md で、paths: 付き rules は該当ファイルを再び読むまで戻らない）。公式の rules 仕様を著者が構造化したもの。",
       "applies_to": [
-        "SKILL.md Step 3 / Step 8-2",
+        "SKILL.md Step 3 / 採用セットの実生成 2",
         "template.md ルール一覧",
         "operational-knowhow.md 標準セット"
       ],
@@ -367,7 +367,7 @@
       "provenance": "author-preference",
       "summary": "長時間・並列 subagent 運用でコーディネーターがクラッシュ/再起動しても、各 subagent が進捗を構造化 manifest（JSON）として節目ごとに書き出していれば、未完了分だけを既存 manifest を種に再開できる。ツール単発リトライやコーディネーターの --resume だけでは各 subagent の内部進捗までは復元できない。Workflow ツールの resumeFromRunId とは併用（同一 (prompt, opts) 単位でしか再利用できないため代替にならない）。",
       "applies_to": [
-        "SKILL.md Step 8-2 agent-design.md",
+        "SKILL.md 採用セットの実生成 2 agent-design.md",
         "生成 rules agent-design.md",
         "operational-knowhow.md マルチエージェント/subagent 設計原則"
       ],
@@ -405,7 +405,7 @@
       "provenance": "author-preference",
       "summary": "複数の調査・取得系 subagent の結果をコーディネーターが別の統合（synthesis）エージェントへ中継する構成では、各結果の出典（URL・ファイルパス等）を本文と分離した構造化データとして保持したまま渡す。平文で要点だけ抜き出して渡すと、統合エージェントに出典を引用する材料が失われ、根拠のない主張を含む成果物になる。取得系 subagent 自体が正しく出典を返していても、中継部分で構造が失われれば無意味。review.md の実装コンテキスト遮断・アンカリング防止（separate-agent-review-cycle）とは別軸（あちらはレビュー時の入力設計、これはコーディネーターの中継設計）。",
       "applies_to": [
-        "SKILL.md Step 8-2 agent-design.md",
+        "SKILL.md 採用セットの実生成 2 agent-design.md",
         "生成 rules agent-design.md",
         "operational-knowhow.md マルチエージェント/subagent 設計原則"
       ],
@@ -436,7 +436,7 @@
       "provenance": "author-preference",
       "summary": "1 subagent のツール（subagent 定義の tools / disallowedTools。skill の allowed-tools は事前承認であって制限ではない）は 4〜5 個・単一ロールを目安にする。全く異なる専門領域（コード分析・セキュリティスキャン・デプロイ検証等）を 1 エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する。",
       "applies_to": [
-        "SKILL.md Step 8-2 agent-design.md",
+        "SKILL.md 採用セットの実生成 2 agent-design.md",
         "生成 rules agent-design.md",
         "operational-knowhow.md マルチエージェント/subagent 設計原則"
       ],
@@ -467,7 +467,7 @@
       "provenance": "author-preference",
       "summary": "harness（CLAUDE.md / rules / skills）に変更を加えるたび、日付付きの短い1行エントリを CHANGELOG.md に追記する運用。本文中に「(2026-09-XX 追加)」のような日付注記を散在させる代わりに、変更履歴を1箇所に集約する。Anthropic 公式ベストプラクティスに直接の根拠はなく、著者の運用嗜好。",
       "applies_to": [
-        "SKILL.md Step 8-4",
+        "SKILL.md 採用セットの実生成 4",
         "operational-knowhow.md 変更履歴運用"
       ],
       "rubric_items": [],
@@ -1297,7 +1297,7 @@
       "default_selection_override": "recommend",
       "summary": "カバレッジ%・合格率等の数値目標は、それを強制する設定ファイル（CI 閾値・validator 定数等）のみを SoT とし、prose に重複記載しない。対応する機械検査は repo-hygiene-patrol の numeric_target_drift。",
       "applies_to": [
-        "SKILL.md Step 8-2 test-verify.md",
+        "SKILL.md 採用セットの実生成 2 test-verify.md",
         "本要素の history（再分類の経緯。2026-09-25 に CLAUDE.md の段落から台帳へ一本化）"
       ],
       "rubric_items": [
@@ -1455,7 +1455,7 @@
       "id": "skill-skills-audit",
       "kind": "skill",
       "provenance": "official-derived",
-      "summary": "リポジトリ内の全 skills を Anthropic 公式ベストプラクティス基準で一括監査する。",
+      "summary": "リポジトリ内の全 skills を Anthropic 公式ベストプラクティス基準で一括監査し、指示・設定・hook を含む harness の全体を公式原則の全件に当てて採点表を作る。",
       "skills": [
         "skills-audit"
       ],
@@ -1466,9 +1466,10 @@
         "shared-tool-and-description-rules"
       ],
       "soft_depends_on": [
-        "shared-review-conflict-policy"
+        "shared-review-conflict-policy",
+        "skill-handoff-cold-read"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。harness の全体の監査（ステップ 5）は、handoff-cold-read の起動の部品 run_cold_read.py を使う。handoff-cold-read を選ばない移植先では、この段だけが「監査未実施」と理由つきで出て、合格に数えない（skill の仕分けは動く）。SKILL.md が handoff-cold-read の名前を書いていることは、非選択の著者嗜好の混入と数えない（CR-72）。"
     },
     {
       "id": "skill-harness-compliance-audit",
@@ -1774,9 +1775,9 @@
       "kind": "process",
       "provenance": "author-preference",
       "default_selection_override": "recommend",
-      "summary": "セットアップ完了直後に、対象自身の `.claude/harness-selection.json` から選択済みの選択依存ファイル（governance.md / agent-design.md / issue-workflow.md 等）を種にした実質再検証ロードマップ `.claude/skills/_shared/harness-compliance-roadmap.md` を生成する。Job-Automate 自身の `shared-compliance-roadmap`（repo-specific・移植不可）と同じ二段 cadence 構造（軽量 harness_check.sh スイープ / 四半期 skills-audit・harness-compliance-audit フル判定）を、対象自身の findings で満たした移植可能版。skills-audit / harness-compliance-audit という『監査能力』は既定で移植されるが、セットアップ後にそれを定期的に再実行する運用そのものの足場が無かったギャップを埋める。",
+      "summary": "セットアップの中（Step 4 の下書き）で、選択記録 `.claude/harness-selection.json` から選択済みの選択依存ファイル（governance.md / agent-design.md / issue-workflow.md 等）を種にした実質再検証ロードマップ `.claude/skills/_shared/harness-compliance-roadmap.md` を生成する。Job-Automate 自身の `shared-compliance-roadmap`（repo-specific・移植不可）と同じ二段 cadence 構造（軽量 harness_check.sh スイープ / 四半期 skills-audit・harness-compliance-audit フル判定）を、対象自身の findings で満たした移植可能版。skills-audit / harness-compliance-audit という『監査能力』は既定で移植されるが、セットアップ後にそれを定期的に再実行する運用そのものの足場が無かったギャップを埋める。",
       "applies_to": [
-        "SKILL.md Step 8-4 harness-compliance-roadmap.md",
+        "SKILL.md 採用セットの実生成 4 harness-compliance-roadmap.md",
         "operational-knowhow.md governance.md の項目群",
         "operational-knowhow.md ハーネス実質再監査ロードマップ"
       ],
@@ -2359,7 +2360,7 @@
       "source": "https://code.claude.com/docs/en/permissions",
       "summary": "settings.json の permissions.deny に機密ファイルの Read deny（Read(./.env) / Read(./.env.*) / Read(./secrets/**) 等。対象に実在する鍵ファイル等があれば追加）を置く。該当ファイルが今は無くても害は無く、後から置かれた時の防壁になる。CLAUDE.md の『読むな』は advisory で、強制は Claude Code の permissions が行う（公式: Permission rules are enforced by Claude Code, not by the model）。",
       "applies_to": [
-        "SKILL.md Step 1 機密ファイルの有無 / Step 8-3"
+        "SKILL.md Step 1 機密ファイルの有無 / 採用セットの実生成 3"
       ],
       "rubric_items": [],
       "depends_on": [],
@@ -2381,7 +2382,7 @@
       "source": "https://code.claude.com/docs/en/permissions",
       "summary": "settings.json の permissions.deny に、取り消せない git の操作（reset --hard・clean・stash drop と clear・force push）を Bash と PowerShell の両方で禁止する 36 行（18 形 × 2 つのツール）を置く。公式は『絶対にしない』操作を CLAUDE.md の文でなく deny か hook に置くよう勧め、deny は allow より先に効く。",
       "applies_to": [
-        "SKILL.md Step 1 機密ファイルの有無の次の項 / Step 8-3"
+        "SKILL.md Step 1 機密ファイルの有無の次の項 / 採用セットの実生成 3"
       ],
       "rubric_items": [],
       "depends_on": [],

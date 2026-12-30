@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.56
+  version: 1.8.57
 ---
 
 # CLAUDE.md 生成 harness
@@ -37,12 +37,12 @@ metadata:
 | `template.md` | CLAUDE.md 本体の出力テンプレート（雛形・ブロックごとに要素 id マーカー付き） | Step 4 |
 | `rubric.md` | 自己評価ルーブリック（Y/N・要素 id 列付き。非選択要素の項目は opt-out 宣言で Y） | Step 5 / Step 7 |
 | `scripts/session_ledger.py` | session ごとの指示と一時ファイルの台帳（記録・未完の前の指示の知らせ・振り分け・完了の確認・close で消す）。試験は `scripts/test_session_ledger.py` | Step 8（`session-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
-| `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash）・session-ledger の hook 5 本・local-targets と local-propagation の hook・catalog-gate（カタログの検査の git の pre-commit）・commit-identity-gate（作者のアドレスの検査）| Step 8（hook の登録） |
+| `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash。Step 4 で hook を作る時に読む）・session-ledger の hook 5 本・local-targets と local-propagation の hook・catalog-gate（カタログの検査の git の pre-commit）・commit-identity-gate（作者のアドレスの検査）| Step 4（hook と settings.json の下書き）/ Step 8（hook の登録） |
 | `operational-knowhow.md` | 本スキル独自の運用ノウハウの詳細本文（スケール調整・標準セット・governance.md 項目群・handoff/issue 運用・レビューサイクル等、下記索引の全項目） | Step 1〜8 全般。索引だけで足りない時に参照 |
 | `official-sources.md` | 公式 URL ごとの確認項目表と構造化データの再取得条件 | 公式準拠の核 |
 | `operational-knowhow-index.md` | 独自運用ノウハウの項目一覧（索引） | Step 1 / Step 2 |
 | `step7-reviewer-procedure.md` | Step 7 のレビュアの実施事項・受け渡し・合格基準 | Step 7 |
-| `step8-step9-output-and-verify.md` | 採用セットの実生成・最終報告・Step 9 の手順 | Step 8 / Step 9 |
+| `step8-step9-output-and-verify.md` | 採用セットの作り方（下書き dir に作る）・最終報告・Step 9 の手順 | Step 4（rules・settings.json・hook の script 等を作る時）/ Step 8 / Step 9 |
 | `maintainer-checklist.md` | 本スキル更新者向けメンテ checklist（生成物評価には無関係） | 本スキル改修時 |
 | `scripts/*.test.sh`・`scripts/test_*.py` | 同じ名前の script の試験（`source-phrases.test.sh` は、対象へ写す文の正本が台帳の契約の語を持つかの検査）。セットアップの手順では実行しない | 本スキル改修時に実行 |
 
@@ -84,7 +84,7 @@ URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `per
 | `harness-setup-review` skill・`skills-audit` skill・`_shared/anthropic-best-practices.json` | 無い場合は別エージェントに `criteria/porting-reconciliation.json` と `rubric.md` を渡して同じ観点で突合させ、公式 URL は WebFetch で直接確認する。鮮度の命令（`official-sources.md` の「構造化データ」）は、`_shared/scripts/anthropic_catalog.py` か集約 JSON が無ければ省き、WebFetch も失敗したら中断する |
 | 移植元 clone の置き場 `.setup-automate/` と handoff 用 `.tmp/` | 実際に使った置き場を対象の `.gitignore` に追記する（`.tmp/handoffs/` だけは追跡する。書き方は operational-knowhow.md「handoff 管理」の script の項） |
 | このリポジトリの `.claude/hooks/*.sh`（skill の外。commit 前・Stop・handoff を書く前の検査）と、issue-lifecycle-tracking の `scripts/issue_tracker.py` | hook を持ち込まない移植先では、Step 8 の「hook を持ち込まない時」のとおり手で検査を実行する。`issue_tracker.py` は issue-lifecycle-tracking の `scripts/` から取る。issue-lifecycle-tracking を選ばない移植先でも、JSON の finding 台帳（json_findings の source）だけで `issue-tracker` を使える（台帳の note） |
-| 動作する python（`python3` / `python` / `py` のいずれか。`scripts/` の検査と state 管理、`handoff_lifecycle.py` が使う） | 代替は無い。`provenance-check.sh` は「動作する python が見つからない」で FAIL するので、python を入れてから Step 0 を始める |
+| 動作する python（`python3` / `python` / `py` のいずれか。`scripts/` の検査と state 管理、`handoff_lifecycle.py` が使う） | 代替は無い。`provenance-check.sh` は「動作する python が見つからない」で FAIL するので、python を入れてから Step 0 を始める（入れ方は公式の手引き: <https://docs.python.org/3/using/>。Windows では、script は `WindowsApps` フォルダの下の物を、動く物でも使わない。入れた後、Git Bash の `command -v python3 python py` に、`WindowsApps` の下でないパスが 1 つ以上出ることを確かめる。出なければ、`python.exe` の実体があるフォルダを PATH の先頭に足す） |
 
 ---
 
@@ -113,7 +113,7 @@ Step 0 で由来別の選択を確定し、次に**選択済み要素の範囲�
 5. 以降の Step は選択済み要素だけを対象にする。非選択の author-preference 要素は rules 条文・hooks・template ブロック・skills コピー・付随 `files` のいずれにも現れてはならない。逆に選択した要素は台帳の `target_contract`（契約語句・ファイル・`@import`・`paths:`）を生成物に必ず含める（Step 9 の `provenance-check.sh --target` が決定的に検査する）
 6. 記録を `bash <本スキル dir>/scripts/provenance-check.sh --selection <下書き dir の絶対パス>/.claude/harness-selection.json` で機械検証する（全要素の網羅・`decided_by` の値域・`depends_on` の充足・repo-specific の非選択・skill-group の `skills[]`。cwd に依存しないので任意の場所から実行できる）
 
-Step 0 は省略しない。対話が取れない場合も `default_selection` で `harness-selection.json` を生成する（省略 = 非対話扱い）。rubric の opt-out 判定はこの記録だけを根拠にするため、記録の無い生成では author-preference 要素を全て検査対象として扱う（事実上の必須化）。例外はこのリポジトリ自身の CLAUDE.md の生成・剪定で、移植ではないので Step 0 の選択記録と Step 9 の移植の検証は行わず、Step 1〜8 だけを当てる（この節の見出しのとおり、Step 0 は対象が別プロジェクトの時の手順）。
+Step 0 は省略しない。対話が取れない場合も `default_selection` で `harness-selection.json` を生成する（省略 = 非対話扱い）。rubric の opt-out 判定はこの記録だけを根拠にするため、記録の無い生成では author-preference 要素を全て検査対象として扱う（事実上の必須化）。例外はこのリポジトリ自身の CLAUDE.md の生成・剪定で、移植ではないので Step 0 の選択記録と Step 9 の移植の検証は行わず、Step 1〜8 だけを当てる（この節の見出しのとおり、Step 0 は対象が別プロジェクトの時の手順）。この時の rubric の当て方は `rubric.md` 冒頭の「このリポジトリ自身の生成・剪定」の項。
 
 ### Step 1: 事実収集
 
@@ -176,6 +176,8 @@ rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / 
 
 `template.md` の出力テンプレートに project 固有値を埋める。該当しないセクションは削除可、ただし削除理由を明示する。
 
+続けて、採用した rules・settings.json の hooks・hook の script・roadmap・CHANGELOG も、`step8-step9-output-and-verify.md` の「採用セットの実生成」の 2〜5 を読んで同じ下書き dir に作る（Step 5 と Step 7 は、この下書きの全部を見る）。移植元からそのまま写す script と hook だけは、Step 8 で対象へ写す。
+
 ### Step 5: 自己評価ルーブリック
 
 `rubric.md` の全項目で Y/N 評価する。N が 1 つでもあれば書き直す。opt-out の根拠は `harness-selection.json`（この時点では下書き dir のもの）だけに置く: 要素 id 列の**全要素**が `selected: false`（`decided_by` は `user` か `scale`）の項目は「opt-out 記録済み」として Y、1 つでも選択済みならその id の観点で判定する（rubric.md 冒頭の規則）。スケール調整で落とした hooks / execution-routing.md / docs-management.md 等も `decided_by: "scale"` で記録してから Y にする（口頭の「不要宣言」では Y にしない）。逆に非選択要素が生成物に現れていれば、その項目は N（混入）。
@@ -186,7 +188,7 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 
 ### Step 7: 別エージェント公式準拠レビュー
 
-下書き dir の生成物（CLAUDE.md + 採用 rules + settings.json hooks + hook scripts）を別エージェントに渡してレビューを受ける（まだ対象には写さない）。レビュアには判定ごとに根拠（ファイル:行の引用）を出させる。対象の絶対パス、選択記録、ルーブリック、該当する公式原則を渡す。Step 8 で移植元から直接写して変数を書き換える hook と script は、Step 7 では移植元の版を見せ、書き換えた後の版は Step 9 の `--target` の検査で確かめる。
+下書き dir の生成物（CLAUDE.md + 採用 rules + settings.json hooks + hook scripts）を別エージェントに渡してレビューを受ける（まだ対象には写さない）。レビュアには判定ごとに根拠（ファイル:行の引用）を出させる。対象の絶対パス、選択記録、ルーブリック、該当する公式原則を渡す。Step 8 で移植元から直接写して変数を書き換える hook と script は、Step 7 では移植元の版を見せる。書き換えた後の版は、Step 8 で写した後に、対象の settings.json に登録した命令のまま、止まる（知らせる）はずの入力と通るはずの入力で 1 回ずつ動かして確かめる（Step 9 の `--target` は、ファイルの有無・契約の語句・一部の登録を見るだけで、hook の動きは確かめない）。動かせなかった物は、最終報告の「7. 要確認」に書く。
 
 レビュアの実施事項（WebFetch 取得・公式項目との突合・rules 実在確認・該当箇所の並置）、入力の一覧、合格基準（公式項目全 Y かつ `rubric.md` 全 Y）、不合格時の扱いは `step7-reviewer-procedure.md`。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
 
@@ -194,7 +196,7 @@ PowerShell では `(Get-Content <path>).Count` と `(Get-Item <path>).Length`、
 
 Step 7 に合格した下書き dir の生成物（選択記録を含む）を対象へ写す。写す前に、作る・書き換えるファイルの絶対パスの一覧を示し、対話できる時は `AskUserQuestion` で可否を確かめる。対話できない時は、書き換える既存ファイルを `<作業の置き場>/setup-backup/<日時>/` に写してから書く（冒頭の「起動と副作用」）。
 
-採用セットの実生成（CLAUDE.md 本体・`.claude/rules/*.md`・hooks・roadmap・CHANGELOG）と最終報告の項目は `step8-step9-output-and-verify.md`。最終報告は次の項目を必ず含める: プロジェクト概要（大まかな説明・細かな説明・進捗状況）/ 生成内容の要約 / `> [要確認]` 残項目 / 生成ファイルのフルパス一覧 / 対象側のコミット・gitignore の区分 / 由来別の選択結果 / スケール調整で落とした要素と理由 / レビュア合格の事実と WebFetch 取得日時。見出しと順序は次で固定する（該当なしの節も「なし」と書いて残す）:
+採用セット（CLAUDE.md 本体・`.claude/rules/*.md`・hooks・roadmap・CHANGELOG。Step 4 で下書き dir に作った物）の作り方と、最終報告の項目は `step8-step9-output-and-verify.md`。最終報告は次の項目を必ず含める: プロジェクト概要（大まかな説明・細かな説明・進捗状況）/ 生成内容の要約 / `> [要確認]` 残項目 / 生成ファイルのフルパス一覧 / 対象側のコミット・gitignore の区分 / 由来別の選択結果 / スケール調整で落とした要素と理由 / レビュア合格の事実と WebFetch 取得日時。見出しと順序は次で固定する（該当なしの節も「なし」と書いて残す）:
 
 ```markdown
 ## harness セットアップ結果: <対象の絶対パス>
@@ -224,7 +226,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 | ユーザー発言 | 動作 | 結果 |
 |---|---|---|
 | 「`<別ディレクトリ>` に、この repo の仕組みを入れて」 | `harness-setup-state.sh start` → Step 0 で由来別に取捨選択 → Step 1〜8 で生成 → Step 9 の `harness-setup-review` | `CLAUDE.md` + 採用 rules + `.claude/harness-selection.json` が生成され、`provenance-check.sh --target` が PASS |
-| 「CLAUDE.md が肥大化したので剪定して」（このリポジトリ内） | Step 0 を省略（新規生成物なし）し、Step 2・3・6 で要否判定・rules への分離・実測サイズ確認 | 剪定後の `CLAUDE.md` と、移した先の rules の一覧 |
+| 「CLAUDE.md が肥大化したので剪定して」（このリポジトリ内） | Step 0 と Step 9 を省略（移植ではない）し、Step 1〜8 を当てる。中心は Step 2・3・6 の要否判定・rules への分離・実測サイズ確認で、Step 7 の別エージェントのレビューに合格してから Step 8 で書き戻す | 剪定後の `CLAUDE.md` と、移した先の rules の一覧 |
 | 「`<別ディレクトリ>` をセットアップして」（対象に既存の CLAUDE.md と skills がある） | Step 0 で選択 → 既存 CLAUDE.md は書き換え前に内容を読み、残す節・移す節を Step 2 で判定 → Step 9 で既存スキルを列挙し、明示起動された `skills-audit` の結果があれば集約 | 既存の記述を失わずに再構成した CLAUDE.md と、既存 skills の監査結果または未実施を含む最終報告 |
 | 「セットアップして」（対象の記載なし） | この skill の対象外（リポジトリの CLAUDE.md のとおり、通常の作業支援として扱う） | 対象のディレクトリが明示された依頼になってから、この skill を使う |
 

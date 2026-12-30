@@ -4,8 +4,9 @@
 #
 # 規則の本体: CLAUDE.md「応答ルール」の discovery-log の drain・要望の反映と、「セッションの区切り方」。
 # 動作:
-#   - stdin の Stop 入力の stop_hook_active が true なら何もしない（block で継続中の turn。別の hook の block も含む）。
-#     false の turn だけ判定するので、block は 1 turn に 1 回だけで、次の turn でまた判定する。
+#   - stdin の Stop 入力の stop_hook_active が true なら（block で継続中の turn。別の hook の block も含む）止めない。
+#     残りがあるか、評価できない時だけ、systemMessage で知らせる（CR-247）。前からある queued だけなら黙る。
+#     止めるのは false の turn だけなので、block は 1 turn に 1 回だけで、次の turn でまた判定する。
 #   - handoff: SessionStart（hook-session-start-setup.sh）が書いた .tmp/session-start/<session_id>.json の開始時刻を読み、
 #     handoff_lifecycle.py remind --received-since <開始時刻> で「この session の開始後に受領し、done していない」ものを出す。
 #     開始時刻の file が無い session（hook の導入前に始まった等）では見ない。
@@ -13,7 +14,7 @@
 #     remind が失敗した時（終了コードが 0 でないか、標準エラーに出力がある）は、止めずに systemMessage で知らせる。
 #   - knowhow: .claude/knowhow.json があれば knowhow_check.py --new-since HEAD で、HEAD と比べて増えた queued を見る。
 #     前からある queued だけなら止めず、systemMessage で知らせる（関係ない session を止めない）。
-#   - どちらかがあれば {"decision":"block","reason":...} を出す。
+#   - どちらかがあれば {"decision":"block","reason":...} を出す（stop_hook_active が true なら systemMessage）。
 # 限界: 受領した session の ID が分からない handoff（ID を残す前の受領など）は、別 session の受領でも混じる。その時は Claude が
 #   「自分の受領でない」と判断して終われる。/clear・/resume・/branch の前に裏で始めた作業が、後から receive した時は、
 #   前の ID が残り、本人にも知らせないことがある（hooks-reference.md に記載）。
@@ -28,8 +29,6 @@ HANDOFF_LIFECYCLE="$HERE/../skills/agent-harness-bootstrap/scripts/handoff_lifec
 KNOWHOW_CHECK="$HERE/../skills/agent-harness-bootstrap/scripts/knowhow_check.py"
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$HERE/../.." && pwd)}"
 INPUT="$(cat 2>/dev/null || true)"
-# 継続中の turn は python を起動せずに通す
-case "$INPUT" in *'"stop_hook_active": true'*|*'"stop_hook_active":true'*) exit 0 ;; esac
 
 PYTHON=""
 for cand in python3 python py; do
@@ -58,10 +57,12 @@ raw = sys.stdin.read()
 PFX = "[handoff-knowhow-gate] "
 try:
     ev = json.loads(raw) if raw.strip() else {}
-except ValueError:
+    if not isinstance(ev, dict):
+        sys.exit(0)
+    again = bool(ev.get("stop_hook_active"))
+except ValueError:  # 読めない入力でも、継続中の turn と分かる時は止めない
     ev = {}
-if not isinstance(ev, dict) or ev.get("stop_hook_active"):
-    sys.exit(0)
+    again = bool(re.search(r'"stop_hook_active"\s*:\s*true', raw))
 reasons, notes = [], []
 
 
@@ -106,7 +107,7 @@ if os.path.isfile(kh):
     p = run([knowhow_check, "--config", kh, "--new-since", "HEAD"])
     if p is not None:
         out = [l for l in p.stdout.splitlines() if l.strip()]
-        if p.returncode in (0, 1):
+        if p.returncode in (0, 1) and not again:
             notes += [l for l in out if l.startswith("前からある queued")]
         if p.returncode == 1:
             reasons.append("この作業で増えた未反映の knowhow があります: "
@@ -115,7 +116,9 @@ if os.path.isfile(kh):
         elif p.returncode != 0:
             notes.append("knowhow の検査を評価できない: " + (p.stderr.strip()[:200] or f"exit {p.returncode}"))
 
-if reasons:
+if reasons and again:
+    print(json.dumps({"systemMessage": PFX + "まだ残っています（止めていません）。" + " ".join(reasons)}, ensure_ascii=False))
+elif reasons:
     print(json.dumps({"decision": "block", "reason": PFX + " ".join(reasons)}, ensure_ascii=False))
 elif notes:
     print(json.dumps({"systemMessage": PFX + " / ".join(notes)}, ensure_ascii=False))

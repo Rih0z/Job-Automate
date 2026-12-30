@@ -7,6 +7,7 @@ hook には stdin の JSON（Stop / SessionStart の入力）を渡し、stdout 
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,7 @@ def find_bash():
 
 
 BASH = find_bash()
+AGAIN = "[handoff-knowhow-gate] まだ残っています（止めていません）。"
 LIMIT = 600  # 秒。固まった時に終わらせるためだけの上限（負荷の高い端末で 60 秒に近づいたので広げた。CR-206）
 
 
@@ -71,6 +73,19 @@ class Base(unittest.TestCase):
 
     def stop(self, sid="S1", active=False):
         return self.run_hook(HOOK, {"session_id": sid, "stop_hook_active": active, "hook_event_name": "Stop"})
+
+    def told_again(self, res, *names, without=()):
+        """2 回目の終了で、止めずに残りを知らせた事を確かめる。"""
+        rc, out, err = res
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(list(out or {}), ["systemMessage"], out)
+        text = out["systemMessage"]
+        self.assertTrue(text.startswith(AGAIN), text)
+        self.assertEqual(text.count(AGAIN), 1, text)
+        for n in names:
+            self.assertIn(n, text)
+        for n in without:
+            self.assertNotIn(n, text)
 
     def start(self, sid="S1", source="startup"):
         return self.run_hook(SESSION_START, {"session_id": sid, "source": source, "hook_event_name": "SessionStart"})
@@ -144,8 +159,7 @@ class TestStopHandoff(Base):
         self.assertEqual(out and out.get("decision"), "block", out)
         self.assertIn("mine.md", out["reason"])
         self.assertIn("done", out["reason"])
-        rc, out, err = self.stop("S1", active=True)
-        self.assertIsNone(out, "stop_hook_active=true では block しない")
+        self.told_again(self.stop("S1", active=True), "mine.md")
 
     def test_J1b_handoff_received_before_session_start_does_not_block(self):
         now = datetime.now(timezone.utc).astimezone()
@@ -188,8 +202,7 @@ class TestStopHandoff(Base):
         now = datetime.now(timezone.utc).astimezone()
         self.set_start("S1", now - timedelta(hours=1))
         self.receive("mine.md", now - timedelta(minutes=30))
-        rc, out, err = self.stop("S1", active=True)
-        self.assertIsNone(out, "別の hook の block で継続中の turn では発火しない")
+        self.told_again(self.stop("S1", active=True), "mine.md")  # 別の hook の block で継続中の turn でも止めない
         rc, out, err = self.stop("S1", active=False)
         self.assertEqual(out and out.get("decision"), "block", out)
 
@@ -378,8 +391,7 @@ class TestStopKnowhow(Base):
         self.assertEqual(out and out.get("decision"), "block", out)
         self.assertIn("KH-0002", out["reason"])
         self.assertNotIn("KH-0001", out["reason"], "前からある queued は block の理由に入れない")
-        rc, out, err = self.stop("S1", active=True)
-        self.assertIsNone(out)
+        self.told_again(self.stop("S1", active=True), "KH-0002", without=["KH-0001"])
 
     # 計画 2026-11-12-issue-bp-alignment.md r2 の S-long・S-crash
     def test_S_long_input_is_still_checked(self):
@@ -414,10 +426,111 @@ class TestStopKnowhow(Base):
 
     def test_J2c_other_hook_blocked_first_then_fires_next_turn(self):
         self.ledger([kh("KH-0001", "queued"), kh("KH-0002", "queued")])
-        rc, out, err = self.stop("S1", active=True)
-        self.assertIsNone(out)
+        self.told_again(self.stop("S1", active=True), "KH-0002", without=["KH-0001"])
         rc, out, err = self.stop("S1", active=False)
         self.assertEqual(out and out.get("decision"), "block", out)
+
+    # CR-247: 1 回止めた後の 2 回目の終了でも、残りと、評価できない事を、止めずに知らせる
+    def received(self, name, sid):
+        """開始の後に受領した資料を 1 つ作る。"""
+        now = datetime.now(timezone.utc).astimezone()
+        self.set_start("S1", now - timedelta(hours=1))
+        return self.receive(name, now - timedelta(minutes=30), sid=sid)
+
+    @staticmethod
+    def same_place(text):
+        """Git Bash の /c/…・短い名前と、Windows のパスの違いを消す（文の残りは、そのまま照らす）。"""
+        return re.sub(r"[^ ]*/\.claude/hooks/", "<HOOKS>/", text.replace("\\", "/"))
+
+    def grow(self):
+        self.ledger([kh("KH-0001", "queued"), kh("KH-0002", "queued")])
+
+    def test_J23_again_reports_both_remains_in_one_message(self):
+        self.received("mine.md", "S1")
+        self.grow()
+        self.told_again(self.stop("S1", active=True), "mine.md", "KH-0002", without=["KH-0001"])
+
+    def test_J24_again_is_silent_when_nothing_remains(self):
+        def silent(name):
+            with self.subTest(name):
+                rc, out, err = self.stop("S1", active=True)
+                self.assertEqual(rc, 0, err)
+                self.assertIsNone(out)
+        silent("前からある queued だけ")
+        self.done(self.received("mine.md", "S1"))
+        silent("done した")
+        self.received("other.md", "S2")
+        silent("別の会話だけが受領した")
+        self.grow()
+        for payload in ("[]", "5"):
+            with self.subTest(payload):
+                rc, out, err = self.run_hook(HOOK, payload)
+                self.assertEqual(rc, 0, err)
+                self.assertIsNone(out)
+
+    def test_J25_again_reports_when_it_cannot_evaluate(self):
+        def message(name, res):
+            rc, out, err = res
+            self.assertEqual(rc, 0, err)
+            self.assertEqual(list(out or {}), ["systemMessage"], (name, out))
+            return out["systemMessage"]
+        self.received("mine.md", "S1")
+        ledger = self.root / ".tmp" / "handoff-ledger.json"
+        good = ledger.read_bytes()
+        with self.subTest("台帳が壊れている"):
+            ledger.write_text("{", encoding="utf-8")
+            self.assertEqual(message("台帳", self.stop("S1", active=True)), TestStopHandoffSessions.CANNOT)
+        ledger.write_bytes(good)
+        with self.subTest("script が無い"):
+            hooks = self.root / ".claude" / "hooks"
+            hooks.mkdir()
+            shutil.copy(HOOK, hooks / HOOK.name)  # 隣に .claude/skills/ が無い場所で動かす
+            missing = " / ".join("script が無いので評価できない: " + (hooks / "../skills/agent-harness-bootstrap/scripts" / n).as_posix()
+                                 for n in ("handoff_lifecycle.py", "knowhow_check.py"))
+            got = message("script", self.run_hook(hooks / HOOK.name, {"session_id": "S1", "stop_hook_active": True}))
+            self.assertEqual(self.same_place(got), self.same_place("[handoff-knowhow-gate] " + missing))
+        with self.subTest("検査の python が異常終了する"):
+            bad = self.top / "badpy"
+            bad.mkdir()
+            (bad / "json.py").write_text("raise RuntimeError('壊れた json')\n", encoding="utf-8")
+            self.env["PYTHONPATH"] = str(bad)
+            self.assertEqual(message("異常終了", self.stop("S1", active=True)),
+                             "[handoff-knowhow-gate] 検査の python が終了コード 1 で終わったため、受領した handoff と knowhow の"
+                             "未反映を評価できない（止めていません）。")
+            del self.env["PYTHONPATH"]
+        with self.subTest("python が見つからない"):
+            usr_bin = Path(BASH).parent.parent / "usr" / "bin"
+            if not (usr_bin / "cat.exe").exists() or any(usr_bin.glob("py*")):
+                self.skipTest("python の無い PATH を作れない")
+            self.env["PATH"] = str(usr_bin)
+            self.assertEqual(message("python", self.stop("S1", active=True)),
+                             "[handoff-knowhow-gate] python が見つからないため、受領した handoff と knowhow の未反映を"
+                             "確かめられません（止めていません）。")
+
+    def test_J26_broken_input_of_second_turn_never_blocks(self):
+        self.grow()
+        for flag in ('"stop_hook_active": true', '"stop_hook_active":true', '"stop_hook_active"  :\n  true'):
+            with self.subTest(flag):
+                self.told_again(self.run_hook(HOOK, '{"session_id": "S1", ' + flag), "KH-0002", without=["KH-0001"])
+
+    def test_J27_broken_input_without_true_still_blocks(self):
+        self.grow()
+        for text in ('{"session_id": "S1", "stop_hook_active": false', '{"session_id": "S1"'):
+            with self.subTest(text):
+                rc, out, err = self.run_hook(HOOK, text)
+                self.assertEqual(rc, 0, err)
+                self.assertEqual((out or {}).get("decision"), "block", out)
+
+    def test_J28_again_with_remains_and_unevaluable(self):
+        self.received("mine.md", "S1")
+        (self.root / ".tmp" / "handoff-ledger.json").write_text("{", encoding="utf-8")
+        with self.subTest("前からある queued と"):
+            rc, out, err = self.stop("S1", active=True)
+            self.assertEqual(rc, 0, err)
+            self.assertEqual(out, {"systemMessage": TestStopHandoffSessions.CANNOT})
+        self.grow()
+        with self.subTest("増えた queued と"):
+            self.told_again(self.stop("S1", active=True), "KH-0002", without=["KH-0001", "評価できない"])
 
 
 if __name__ == "__main__":
