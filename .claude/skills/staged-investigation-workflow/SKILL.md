@@ -2,11 +2,11 @@
 name: staged-investigation-workflow
 description: "手動専用。/staged-investigation-workflow で起動する。深い調査(障害原因分析・競合調査・技術検証等)を、承認済みの探索戦略のもとで段階ゲート付きに自走させ、証拠の質に応じて確信度を上限キャップし、代替仮説を残したレポートを出す。単発の調べもの、記事・レポートの出典検査(source-verification-scan)、成果物の採点(research-deliverable-review)には使わない。"
 disable-model-invocation: true
-allowed-tools: Read Write Grep Glob Bash WebSearch WebFetch Agent
+allowed-tools: Read Write Grep Glob WebSearch WebFetch Agent Bash(python .claude/skills/_shared/scripts/list_review_records.py *) Bash(python .claude/skills/_shared/scripts/append_review_record.py *)
 argument-hint: "<調査対象・問い>"
 metadata:
   provenance: author-preference
-  version: "1.3"
+  version: "1.4"
 ---
 
 # 段階的調査ワークフロー(ゲート付き反復)
@@ -27,6 +27,7 @@ metadata:
 - Python 3 が実行できること。レビュー連携は `.claude/skills/_shared/scripts/` と `.claude/skills/_shared/review-record.schema.json` に依存する。他リポジトリへ移す場合は `_shared` も一緒に配置する
 - Web 検索(Phase 1)が使えない環境では、その旨を調査の限界に明記して Phase 2 へ進む
 - 別エージェントを起動できること(段階ゲートとレビューに使う)
+- 事前に許可してあるシェルの命令は、過去の記録の検索と記録の保存の 2 つだけ(「レビュー連携」の形で、リポジトリ直下から打つ)。調査でほかの命令を使う時は、読み取りだけの物を除き、Phase 3 の承認の後でも利用者の確認が出ることがある
 
 ## 適用対象
 
@@ -187,3 +188,4 @@ skill 無しで同じ依頼をした場合との比較を観点にする。
 - 1.1 (2026-10-30): 段階記録の保存先・形式、Phase 5 レポートの見出しテンプレートを定義し、記録と永続化の記述の食い違いを解消
 - 1.2 (2026-11-26): 手動専用の起動方法を冒頭に明記、方針とレポートのレビュー手順を各 Phase に記載、review-record の最小例・評価シナリオ・Write 権限を追加
 - 1.3 (2026-12-25): 記録に、満たさない合否基準の一覧（`blocking_findings`）を書くことと、判定と食い違う記録は保存されないこと、その時の直し方を追加（CR-213）
+- 1.4 (2026-12-30): 事前の許可を、シェルの全部から、過去の記録の検索と記録の保存の 2 つの命令に絞った（CR-253）

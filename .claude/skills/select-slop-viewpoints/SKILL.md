@@ -9,12 +9,13 @@ description: |
   使わない場面: 文章の採点そのもの、AI 臭い文章の書き直し（stop-ai-slop-jp を使う）、事実の裏取り、スライドの文面（slide-japanese-review）。この skill は観点を選んで JSON を返すだけで、採点も書き直しもしない。
   Trigger phrases: '資料の種類に合わせて stop slop の観点を選んで', '報告資料の AI 臭レビューの観点',
   'ブログと報告資料で観点を切り替えて', 'stop-ai-slop の観点を JSON で', 'select slop viewpoints'.
-allowed-tools: Read Glob Grep Bash
+allowed-tools: Read Glob Grep Bash(python .claude/skills/select-slop-viewpoints/scripts/select_viewpoints.py --list) Bash(python .claude/skills/select-slop-viewpoints/scripts/select_viewpoints.py --validate)
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.2.3"
+  version: "1.2.4"
   history: |
+    1.2.4 (2026-12-30) 事前の許可を、シェルの全部から、読むだけの `--list` と `--validate` に絞った（CR-253）。観点・配点・合格点は変えていない。
     1.2.3 (2026-12-28) `other_ids` の例の番号を、共通の形へ移した文書の観点 JSON の id に直した（CR-82）。使う観点・配点・合格点は変えていない。
     1.2.2 (2026-12-27) event-report の attribution 軸に、採点者へ渡す原文（`materials`）と、渡せない時は「未確認」と書くことを足した（CR-233）。軸の問い・配点・合格点は変えていない。
     1.2.1 (2026-12-26) G3 の exceptions への追記が「編集しない」の例外だと書き、終了コード 1 の見分け方と、対になる項目は ID だけを渡すことを直した。偏見や差別につながる表現を、点と合否を変えずに必ず直すよう求める 1 文を、採点者への指示に足した（CR-223）。
@@ -42,6 +43,7 @@ metadata:
 - Python 3（標準ライブラリだけ）。
 - `stop-ai-slop-jp` の skill が、この skill の隣のフォルダにあること。script が `SKILL.md`・`criteria/scoring.json`・`criteria/japanese-writing.json`（日本語の基準のカタログ）を読む。別の場所にある時は `--stop-slop-dir <フォルダ>` で渡す。
 - `stop-ai-slop-jp` が無ければ観点を選べない。終了コード 2 で止まるので、入れるか場所を渡すように依頼者へ伝え、観点を推測で作らない。
+- 事前に許可してあるのは、リポジトリ直下から `python .claude/skills/select-slop-viewpoints/scripts/select_viewpoints.py --list` か、同じ形の `--validate` を、ほかの引数を付けずに打つ時だけ。観点を選ぶ手順 2 と試験は、実行の前に利用者の確認が出る。
 
 ## 手順
 
