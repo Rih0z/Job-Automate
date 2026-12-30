@@ -489,6 +489,19 @@ class ContractTest(Case):
         self.assertEqual(log_db.visible("a\x1b[1m\u202e\x00\r\x7f\x85\U000e0001"),
                          "a\\x1b[1m\\u202e\\x00\\x0d\\x7f\\x85\\U000e0001")
         self.assertEqual(log_db.visible("改行\nタブ\t日本語 é 😀"), "改行\nタブ\t日本語 é 😀")
+        self.assertEqual(log_db.visible("e\u0301\u3000\u00a0"), "e\u0301\u3000\u00a0")
+        for char, shown in (("\u2028", "\\u2028"), ("\u2029", "\\u2029"), ("\u3164", "\\u3164"), ("\ufe0f", "\\ufe0f"),
+                            ("\u034f", "\\u034f"), ("\u2065", "\\u2065"), ("\uffa0", "\\uffa0"), ("\U000e0100", "\\U000e0100")):
+            with self.subTest(shown):
+                self.assertEqual(log_db.visible(f"a{char}b"), f"a{shown}b")
+        # 字の種類では分からない、見えない字の範囲（Default_Ignorable_Code_Point）の両端と、すぐ外
+        for first, last in ((0x34F, 0x34F), (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F), (0x2065, 0x2065), (0x3164, 0x3164),
+                            (0xFE00, 0xFE0F), (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0xE0000, 0xE0FFF)):
+            with self.subTest(first=hex(first)):
+                for code in (first, last):
+                    self.assertEqual(log_db.visible(chr(code)), f"\\u{code:04x}" if code < 0x10000 else f"\\U{code:08x}")
+        for char in "\u034e\u0350\u115e\u1161\u17b3\u17b6\u180a\u1810\u3163\u3165\ufdff\ufe10\uff9f\uffa1":
+            self.assertEqual(log_db.visible(char), char)
         self.use("bad", [rec(1, **{"k\x1b[1m": 1})])
         self.write("\u202ea.log", "x")
         code, _, err = self.ingest("\u202ea.log", type="bad")
@@ -737,6 +750,25 @@ class PathTest(Case):
         self.assertEqual(self.ingest("ok.log", type="jsonl", db=self.tmp / "nope" / "x.db")[0], 2)
         self.assertEqual(self.ingest("ok.log", type="jsonl", db=self.logs)[0], 2)
 
+    def test_network_spelling_is_refused_before_touching(self):
+        self.write("ok.log", '{"msg": "x"}')
+        real, touched = Path.resolve, []
+
+        def resolve(path, strict=False):
+            if "share" in str(path):
+                touched.append(str(path))
+                raise OSError
+            return real(path, strict)
+
+        for place in ("\\\\host\\share\\x", "//host/share/x", "\\/host/share/x", "/\\host\\share\\x", "\\??\\UNC\\host\\share\\x"):
+            for option, db, logs in (("--db", place, self.logs), ("--logs", self.db, place)):
+                touched.clear()
+                with self.subTest(place=place, option=option), mock.patch.object(Path, "resolve", resolve):
+                    code, out, err = self.main("ingest", "--type", "jsonl", "--db", db, "--logs", logs, "ok.log")
+                    self.assertEqual((code, out, touched), (2, "", []))
+                    self.assertRegex(err, f"^INPUT ERROR: {option} .*ネットワーク")
+                    self.assertFalse(self.db.exists())
+
     def test_drive_that_leads_to_network_is_refused(self):
         self.write("ok.log", '{"msg": "x"}')
         real = Path.resolve
@@ -791,33 +823,37 @@ UNCHANGED = ["token_count=5", "tokens: 300", "password is wrong", "invalid token
              "Bearer", "bearer  ", "one-time-password is sent", "- password reset", "[password, x]", "a [PASSWORD]",
              "sudo: a : TTY=pts/0 ; PWD=/home/a ; USER=root ; COMMAND=/bin/ls", "OLDPWD=/tmp USER=a",  # 作業ディレクトリ
              "日本語の本文", "", R]
+FORMS = [
+    ("password={}", "password"), ("x password = {}", "x password"), ("db_password: {}", "db_password"),
+    ('{{"password": "{}"}}', '{"password'), ('{{\\"password\\": \\"{}\\"}}', '{\\"password'),
+    ("password => {}", "password"), ("password := {}", "password"), ("password == {}", "password"),
+    ("Authorization: Basic {}", "Authorization"), ("X-Auth-Token: Basic {}", "X-Auth-Token"),
+    ("<password>{}</password>", "<password"), ("password: |\n  {}", "password"), ("[password] => {}", "[password"),
+    ('["--password","{}"]', '["--password'), ('"name":"password","value":"{}"', '"name":"password'),
+    ('<add key="password" value="{}"/>', '<add key="password'), ('"password";"{}"', '"password'),
+    ("'--password' '{}'", "'--password"),
+    ("--password {}", "--password"), ("-password {}", "-password"), ("run (--db-password {})", "run (--db-password"),
+    ('<password value="{}"/>', "<password"), ("Bearer {}", "Bearer"), ("x BEARER\t{} y", "x BEARER"),
+]
+NOISE = ("\x1b[0m", "\x1b[?25l", "\x1b[0 q", "\x1b[1;31m\x1b[K", "\x9b0m", "\x1b(B\x1b[m", "\x1b]8;;http://h/\x07", "\x1b]8;;\x1b\\",
+         *(f"{start}q{end}" for start in ("\x1b]", "\x1bP", "\x1bX", "\x1b^", "\x1b_", *"\x90\x98\x9d\x9e\x9f")
+           for end in ("\x07", "\x1b\\", "\x9c")),
+         "\x1b7", "\x1b=", "\u200b", "\ufe0f", "\u3164", "\x07")  # 見えずに、語と記号の間に入る物
 
 
 class MaskTest(Case):
     def test_mask_forms(self):
-        forms = [
-            ("password={}", "password"), ("x password = {}", "x password"), ("db_password: {}", "db_password"),
-            ('{{"password": "{}"}}', '{"password'), ('{{\\"password\\": \\"{}\\"}}', '{\\"password'),
-            ("password => {}", "password"), ("password := {}", "password"), ("password == {}", "password"),
-            ("Authorization: Basic {}", "Authorization"), ("X-Auth-Token: Basic {}", "X-Auth-Token"),
-            ("<password>{}</password>", "<password"), ("password: |\n  {}", "password"), ("[password] => {}", "[password"),
-            ('["--password","{}"]', '["--password'), ('"name":"password","value":"{}"', '"name":"password'),
-            ('<add key="password" value="{}"/>', '<add key="password'), ('"password";"{}"', '"password'),
-            ("'--password' '{}'", "'--password"),
-            ("--password {}", "--password"), ("-password {}", "-password"), ("run (--db-password {})", "run (--db-password"),
-            ('<password value="{}"/>', "<password"), ("Bearer {}", "Bearer"), ("x BEARER\t{} y", "x BEARER"),
-        ]
         values = (V, "!@#$%", "p@ss;word,1", "=x", "a" * 400, "a\nb\nc", 'a\\"b', "-----BEGIN X-----\nab\n-----END X-----",
                   "a secret=b token: c", "ひみつ")
-        for form, kept in forms:
+        for form, kept in FORMS:
             for value in values:
                 with self.subTest(form=form, value=value[:20]):
                     self.assertEqual(log_db.mask_text(form.format(value)), (f"{kept} {R}", 1))
-        url = [("https://u:{}@host/p", f"https://u:{R}@host/p", 1), ("https://u:a@{}@host", f"https://u:{R}@host", 1),
-               ("a://:{}@h b://x:{}@h", f"a://:{R}@h b://x:{R}@h", 2)]
+        url = [("https://u:{}@host/p", f"https://{R}@host/p", 1), ("https://u:a@{}@host", f"https://{R}@host", 1),
+               ("a://:{}@h b://x:{}@h", f"a://{R}@h b://{R}@h", 2)]
         for form, want, n in url:
             self.assertEqual(log_db.mask_text(form.replace("{}", V)), (want, n))
-        self.assertEqual(log_db.mask_text(f"https://u:{V}@h token={V}"), (f"https://u:{R}@h token {R}", 2))
+        self.assertEqual(log_db.mask_text(f"https://u:{V}@h token={V}"), (f"https://{R}@h token {R}", 2))
         for text in UNCHANGED:
             with self.subTest(text=text):
                 self.assertEqual(log_db.mask_text(text), (text, 0))
@@ -863,6 +899,14 @@ class MaskTest(Case):
             (["--password", None, V], ["--password", None, R], 1),
             ({"password=" + V: 1}, {f"password {R}": 1}, 1),
             ({"t": f"token: {V}"}, {"t": f"token {R}"}, 1),
+            ({"bearer": V}, {"bearer": R}, 1),
+            ({"private key": V}, {"private key": R}, 1),
+            ({"password\x1b[0m": V}, {"password\x1b[0m": R}, 1),
+            ({"ｔｏｋｅｎ": V}, {"ｔｏｋｅｎ": R}, 1),
+            (["\x1b[1mpassword\x1b[0m", V], ["\x1b[1mpassword\x1b[0m", R], 1),
+            ({"name": "bearer", "value": V}, {"name": "bearer", "value": R}, 1),
+            ({"name": "password\x1b[0m", "value": V}, {"name": "password\x1b[0m", "value": R}, 1),
+            (["-----BEGIN PRIVATE KEY-----", V, "x"], [f"-----BEGIN PRIVATE KEY {R}", R, R], 3),
             ({"op": "refresh_token", "status": "failed"}, {"op": "refresh_token", "status": "failed"}, 0),
             ({"a": [1, True, None, 2.5, "x"], "token_count": 5}, {"a": [1, True, None, 2.5, "x"], "token_count": 5}, 0),
         ]
@@ -935,6 +979,126 @@ class MaskTest(Case):
             self.assertEqual(self.ingest("s.log", type=name)[0], 0)
             self.assertNotIn(V.encode(), self.db.read_bytes())
 
+    def test_mask_seen_through_noise(self):
+        cases = [
+            ("\x1b[36mpassword\x1b[0m=\x1b[35m{}\x1b[0m", "\x1b[36mpassword"), ("password\u200b={}", "password"),
+            ("password：{}", "password"), ("password＝{}", "password"), ("＂password＂：＂{}＂", "＂password"),
+            ("x pass\u200bword={} y", "x pass\u200bword"), ("ｐａｓｓｗｏｒｄ＝{}", "ｐａｓｓｗｏｒｄ"),
+            ("password\ufe0f={}", "password"), ("password\u3164={}", "password"), ("password\x9b0m={}", "password"),
+            ("\x1b[01;31m\x1b[Kpassword\x1b[m\x1b[K={}", "\x1b[01;31m\x1b[Kpassword"), ("日本 token\x1b[0m: {}", "日本 token"),
+            ("password\x1b(B\x1b[m={}", "password"), ("\x1b]8;;http://h/\x07password\x1b]8;;\x07={}", "\x1b]8;;http://h/\x07password"),
+            ("password\x1b]8;;\x1b\\={}", "password"), ("password\x1b7: {}", "password"), ("\x1b]0;password\u200b={}\x07", "\x1b]0;password"),
+            ("password\x1b[0m={} token=x", "password"), ("token={} password\x1b[0m=x", "token"),
+            ("\x1b[1mBearer\x1b[0m {}", "\x1b[1mBearer"), ("㍿ \x1b[1mtok\x1b[0men={}", "㍿ \x1b[1mtok\x1b[0men"),
+        ]
+        for form, kept in cases:
+            with self.subTest(form):
+                self.assertEqual(log_db.mask_text(form.format(V)), (f"{kept} {R}", 1))
+        for text in ("\x1b[31m日本語\x1b[0m：本文", "ｔｏｋｅｎｓ：３", "a\u200bb", "\x1b[1mpassword\x1b[0m is wrong",
+                     *(f"pass{space}word=x" for space in "\u2028\u2029\x85\x1c\x1d\x1e\x1f")):  # 空白の仲間は、語の区切りのまま
+            with self.subTest(text):
+                self.assertEqual(log_db.mask_text(text), (text, 0))
+
+    def test_noise_in_every_form(self):
+        words = re.compile("password|Authorization|X-Auth-Token|Bearer", re.IGNORECASE)
+        for (form, _), noise in itertools.product(FORMS, NOISE):
+            text = words.sub(lambda found: found[0] + noise, form, count=1).replace("{{", "{").replace("}}", "}").replace("{}", V)
+            with self.subTest(text):
+                self.assertIn(noise, text)
+                masked, n = log_db.mask_text(text)
+                self.assertNotIn(V, masked)
+                self.assertEqual(n, 1)
+
+    def test_noise_never_weakens_mask(self):
+        # 雑音を外した写しに当てる事で、元の文のままなら伏せられた物が残ってはいけない
+        for text in (f"\x1b[password={V}", f"\x1b]0;password={V}\x07", f"\x1b[31token={V}", f"\x9bsecret: {V}",
+                     f"app\x07-token {V}"):  # 最後の物は、BEL を外すと app-token とつながって当たらなくなる
+            with self.subTest(text):
+                self.assertNotIn(V, log_db.mask_text(text)[0])
+        for name in ("\x1b[password", "\x1b[31token"):
+            self.assertEqual(log_db.mask_attrs({name: V}), ({name: R}, 1))
+        rng = random.Random(1229)
+        parts = ["password", "token", "Bearer", "api_key", "app", "日本", "=", ": ", " ", '"', ">", "-", "\x1b[", "\x1b[3", "0m", "\x1b(", "\x1b\\", "\x9d", "\x1b]0;",
+                 "\x07", "\u200b", "\ufe0f", "：", "://", "://", "@", "@", ";", "/"]
+        hidden = 0
+        for _ in range(10000):
+            text = "".join(rng.choice(parts) for _ in range(rng.randint(2, 8))) + V
+            if any(pattern.search(text) for pattern in log_db.CUTS):
+                hidden += 1
+                self.assertNotIn(V, log_db.mask_text(text)[0], repr(text))
+        self.assertGreaterEqual(hidden, 500)
+
+    def test_mask_new_shapes(self):
+        for form, kept in (("PRIVATE KEY: {}", "PRIVATE KEY"), ("api key: {}", "api key"), ("secret key: {}", "secret key"), ("Access Key = {}", "Access Key"),
+                           ("bearer: {}", "bearer"), ('{"bearer": "{}"}', '{"bearer')):
+            with self.subTest(form):
+                self.assertEqual(log_db.mask_text(form.replace("{}", V)), (f"{kept} {R}", 1))
+        for kind, tail in (("RSA PRIVATE KEY", ""), ("PRIVATE KEY", ""), ("ENCRYPTED PRIVATE KEY", ""), ("PGP PRIVATE KEY BLOCK", ""),
+                           ("OPENSSH PRIVATE KEY", "Proc-Type: 4\n"),
+                           ("A" * 200 + " PRIVATE KEY", "")):
+            for line in ("\n", "\\n", " "):
+                text = f"key -----BEGIN {kind}-----{line}{tail}{V}{line}-----END {kind}-----"
+                with self.subTest(text):
+                    cut = text.index("PRIVATE KEY") + len("PRIVATE KEY")
+                    self.assertEqual(log_db.mask_text(text), (f"{text[:cut]} {R}", 1))
+        self.assertNotIn(V, log_db.mask_text(f"---- BEGIN SSH2 ENCRYPTED PRIVATE KEY ----\n{V}")[0])
+        for start in ("--BEGIN PRIVATE KEY", "--begin private key"):
+            self.assertEqual(log_db.mask_text(f"{start} {V}"), (f"{start} {R}", 1))
+        for text in ("--  BEGIN PRIVATE KEY abc", "-----BEGIN PUBLIC KEY-----\nabc", "-----BEGIN CERTIFICATE-----\nabc", "api keys are here", "the bearer of news",
+                     "private key is missing",
+                     "begin the private key rotation on a"):
+            with self.subTest(text):
+                want = (text, 0) if text != "the bearer of news" else (f"the bearer {R}", 1)  # 「Bearer 値」と見分けられない
+                self.assertEqual(log_db.mask_text(text), want)
+
+    def test_mask_url_userinfo(self):
+        for form in ("https://{}@h/x", "https://{}:@h/x", "https://{}:x-oauth-basic@h/x", "https://u:{}@h/x", "https://\x1b[31m{}\x1b[0m@h/x",
+                     'https://u:a"{}@h/x'):
+            with self.subTest(form):
+                self.assertEqual(log_db.mask_text(form.replace("{}", V)), (f"https://{R}@h/x", 1))
+        self.assertEqual(log_db.mask_text(f"a://{V}@h b://{V}@h token={V}"), (f"a://{R}@h b://{R}@h token {R}", 3))
+        # 写しを作る文でも、ふつうの URL は間だけを伏せて、後ろの文を残す
+        for form in ("https://u:{}@h に接続", "\x1b[1mhttps://{}@h\x1b[0m ok"):
+            with self.subTest(form):
+                self.assertEqual(log_db.mask_text(form.replace("{}", V)), (form.replace("u:{}", R).replace("{}", R), 1))
+        self.assertEqual(log_db.mask_text(f"token=a https://u:{V}@h"), (f"token {R}", 1))
+        for form, kept in (("https://u:{}＠h x", "https://"), ("https：／／{}@h x", "https：／／"), ("a://u:{}@h b://u:{}＠h", f"a://{R}@h b://")):
+            with self.subTest(form):
+                n = 1 + kept.count(R)
+                self.assertEqual(log_db.mask_text(form.replace("{}", V)), (f"{kept} {R}", n))
+        for text in ('["https://h","a@b"]', "'https://h','a@b'", "<https://h>a@b", "http://h:80/p@x", "http://h/a@b", "mail a@b", "https://h a@b"):
+            with self.subTest(text):
+                self.assertEqual(log_db.mask_text(text), (text, 0))
+
+    def test_word_inside_url_hides_the_rest(self):
+        # URL の置き換えが語を先に消すと、値の @ より後ろが残る
+        for form, kept in (("x://h;user=sa;password=P@{}", "x://"), ("https://h?token=a@{}&x=1", "https://"), ("x://h:1433;password=P@{}", "x://"),
+                           ("x://{};password=P@{}", "x://"), ("x://{};password=P＠{}", "x://"), ("x://h;password\x1b[0m=P@{}", "x://"),
+                           ("x://h\\i;password=P@{};encrypt=true", "x://"), ("https://x-access-token:{}@h/p", "https://"),
+                           ("a://u@h b://u:{}＠h token={}", f"a://{R}@h b://"), ("a://uuuuuuuuuuuuuuuu@h b://u:{}＠h", f"a://{R}@h b://"),
+                           ("x://h/p?token=a@{}", "x://h/p?token"), ("a://u:{}@h x://h;password=P@{}", f"a://{R}@h x://")):
+            with self.subTest(form):
+                self.assertEqual(log_db.mask_text(form.replace("{}", V)), (f"{kept} {R}", 1 + kept.count(R)))
+                self.assertNotIn(V, json.dumps(log_db.mask_attrs({"a": [form.replace("{}", V)]})))
+
+    def test_noise_is_masked_before_storage(self):
+        pem = "-----BEGIN RSA PRIVATE KEY-----"
+        texts = [f"\x1b[36mpassword\x1b[0m=\x1b[35m{V}\x1b[0m", f"password=\x1b[35m{V}", f"{pem}\n{V}\n-----END RSA PRIVATE KEY-----",
+                 f"PRIVATE KEY: {V}", f"api key: {V}", f"https://{V}@host/x", f"https://u:{V}@host/x", f"bearer: {V}", f"Bearer {V}",
+                 f"password：{V}", f"password＝{V}", f"password\u200b={V}"]
+        values = [{"bearer": V}, {"name": "bearer", "value": V}, {"private key": V}, {"password\x1b[0m": V}, {"a": [pem, V]}]
+        records = [{"message": text} for text in texts] + [{"attrs": {"a": text}} for text in texts] + [{"attrs": v} for v in values]
+        self.load([rec(i, **over) for i, over in enumerate(records, 1)])
+        self.assertEqual(self.count(), len(records))
+        self.assertNotIn(V.encode(), self.db.read_bytes())
+        answers = [log_db.describe_database(self.db), self.search(limit=100)]
+        answers += [log_db.get_record(self.db, 1, i) for i in range(1, len(records) + 1)]
+        self.assertNotIn(V, json.dumps(answers, ensure_ascii=False))
+        # 1 行ずつ読む種類でも、色の付いた語が出し元に入る形と、続きの行の塊を伏せる
+        self.write("c.log", f"2026-01-02 03:04:05 INFO \x1b[36mpassword\x1b[0m: {V}\n2026-01-02 03:04:05 INFO a: {pem}\n{V}\n")
+        self.assertEqual(self.ingest("c.log")[0], 0)
+        self.assertNotIn(V.encode(), self.db.read_bytes())
+
     def test_mask_file_name(self):
         self.write("password=x.log", '{"msg": "x"}')
         code, out, err = self.ingest("password=x.log", type="jsonl")
@@ -944,8 +1108,10 @@ class MaskTest(Case):
 
     def test_mask_long_line_is_linear(self):
         units = ["password", "a", "--a-", 'password="', "password'", "password=", "password= ", "password ", "<password ",
-                 "-password ", "\\", "bearer ", "://a:", "'password' ", 'password\\"', "://", 'password" ', "<a", "-", "token,"]
-        shapes = ["password", "password ", "-", "a ", "a", "token.", "bearer ", " ", "[password]"]
+                 "-password ", "\\", "bearer ", "://a:", "'password' ", 'password\\"', "://", 'password" ', "<a", "-", "token,",
+                 "://a", "://a@", "BEGIN ", "BEGIN PRIVATE", "password：", "\x1b[", "\x1b[0m", "\x1b[0", "\x1b(", "\x1b]", "\x9d", "\x1b]a", "--BEGIN ", "://a＠",
+                 "password\u200b", "あ", "api key ", "\u200b"]
+        shapes = ["password\u200b", "\x1b[0", "あ", "password", "password ", "-", "a ", "a", "token.", "bearer ", " ", "[password]"]
 
         def text(unit):
             return (unit * (200000 // len(unit) + 1))[:200000]
@@ -1207,6 +1373,14 @@ class QueryTest(Case):
                 for got in (log_db.describe_database(self.db)["files"][0], log_db.get_record(self.db, 1, 1)):
                     self.assertEqual((got["name"], [x for x in got["truncated"] if x == "name"]), ("n" * 200, want))
 
+    def test_hint_asks_a_person(self):
+        # 元のファイルには伏せる前の値がある。クライアントに開かせず、人に頼ませる
+        self.load([rec(1, message="a" * 7000), rec(2, message="a" * 7001)])
+        self.assertIsNone(log_db.get_record(self.db, 1, 1)["hint"])
+        hint = log_db.get_record(self.db, 1, 2)["hint"]
+        for words in ("記録 2 ", "人に頼んで", "開かないで"):
+            self.assertIn(words, hint)
+
     def test_response_size_limit(self):
         def size(result):
             return len(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
@@ -1287,6 +1461,20 @@ class QueryFailureTest(Case):
                 self.assertEqual((code, out), (2, ""))
                 self.assertRegex(err, "^INPUT ERROR: .*新しい DB")
                 self.assertEqual(self.db.read_bytes(), before)
+
+    def test_database_of_older_mask_rules_is_refused(self):
+        # 前の決まりで作った DB には、伏せていない値が残っている
+        self.write("a.log", '{"msg": "x"}')
+        self.assertEqual(self.ingest("a.log", type="jsonl")[0], 0)
+        with contextlib.closing(sqlite3.connect(self.db)) as con, con:
+            con.execute("UPDATE meta SET value = '1' WHERE key = 'schema_version'")
+        before = self.db.read_bytes()
+        for call in self.calls():
+            self.refused(call, "新しい DB")
+        code, out, err = self.ingest("a.log", type="jsonl")
+        self.assertEqual((code, out), (2, ""))
+        self.assertRegex(err, "^INPUT ERROR: .*新しい DB")
+        self.assertEqual(self.db.read_bytes(), before)
 
     def test_query_connection_cannot_write(self):
         self.load([rec(1)])
