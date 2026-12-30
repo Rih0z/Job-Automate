@@ -28,6 +28,7 @@
 - **いつ**: 次のどれか。使うモデルの版を変えた時。1 つの課題で CLAUDE.md・AGENTS.md・規則・skill の指示の file を 5 本以上変えた時。フル判定スイープの時。手引き（prompt-audit.md）の sha256 が前の報告の値から変わった時（フル判定スイープのたびに見る）。
 - **誰が**: 気づいた session が課題を起票し、点検は別エージェントに任せる。
 - **起動文**: `/claude-api prompt-audit <対象のパス>` に続けて次を書く。「In the same report, also list what the skill itself lacks: the usual errors and how to handle them (missing, empty or broken input), examples where the output depends on them, and wrong results from its scripts.」（この 1 文が無いと、skill の作りの不足を見落とす。CR-196 の比較で確かめた）
+- **読み込みの確かめ**: 点検した指示が実際に読み込まれているかを、利用者がこのリポジトリで新しく起動した Claude Code で `/context all` を打ち、出力の Memory files に `CLAUDE.md` と `AGENTS.md` が載るかで見る（`/context` は利用者が打つ命令なので、エージェントだけで行う回は、報告に「読み込みは未確認」と書く）。
 - **報告の置き場**: `.claude/review-history/compliance/<日付>-<課題>-prompt-audit/`。モデル、Claude Code の版、手引き（prompt-audit.md）の sha256、読んだ file、読まなかった file と理由を書く。
 - **差分案の当て方**: 確度が High か Medium で動きを変えない物は session が当てる。skill を変えたら review-skill を通す。門・上限・承認・禁止・合否の条件を変える物と、手引きが flag にした物は、一覧にして利用者に聞く。
 

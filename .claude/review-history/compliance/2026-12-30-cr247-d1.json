@@ -1,0 +1,349 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-30",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-247",
+ "purpose": "指示の文面の点検に、点検した指示が実際に読み込まれているかを /context all で見る段を足した事が、公式の原則に合うかを確かめる（CR-247 公式の原則で監査して見つかった、足りない 46 項目を仕分けて直す）",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/skills/_shared/compliance-roadmap.md": "96b448bc96165e71bc97c17c4160b2a91fe21976"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7e4d2ba75e52428afffbec1ae6cfd42d2dd5933e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "bece00692555d6855a2a6de3d947e92c7475e8a5",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "56f988532b1f52167883ce71667967e6ca7d8e42",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "144b94275328cba8062ad60b4db4baa997c897f1",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "266caf575618ebda1a29a59be9e3aa6ba80e4932",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "e0099cda7eeacd41bd35ac3f5c8b7a3faee13fce",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "5254b45d8e343fd0412dd0477d95699ef883ff15",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "10086e47362d5ac802c6ac4b262dfa910b997416",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "839a8d6ede1d4d95b7c197b0bc59c81244c6ba08",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "907426ef6822e4060b03e51cb0942ae68f478766",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "f9ba052ab72b674f7efcf85f56d0de9d712e9d8d",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+   },
+   "previous": {
+    ".claude/skills/_shared/compliance-roadmap.md": "f7eb15ed23ff071d57d4db7e274eb479e63676f1"
+   },
+   "principles": [
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.compaction-instructions",
+    "claude-md.compaction-root-survives",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.emphasis-single-line",
+    "claude-md.html-comments-stripped",
+    "claude-md.imports",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "claude-md.local-md-gitignore",
+    "claude-md.move-procedures-out",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.prompt-audit",
+    "claude-md.size-target-200",
+    "claude-md.treat-like-code",
+    "claude-md.verify-loaded-with-context",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code"
+   ],
+   "commands": [
+    "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/skills/_shared/compliance-roadmap.md → SUMMARY FAIL=0 WARN=0 targets=1",
+    "python .claude/skills/_shared/scripts/check_compliance_status.py → violations=0"
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/compliance-roadmap.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-best-practices.json",
+     "score": 94,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.treat-like-code",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:31",
+       "comment": "公式の best-practices は「run /context all in a new session with Remote Control off」と、Remote Control を切った session で打つ条件を付けている。足した行にはこの条件が無い。memory の同じ手順には条件が無いので誤りではない。「Remote Control を切って」を足すとよい。"
+      },
+      {
+       "criterion_id": "claude-md.verify-loaded-with-context",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:31",
+       "comment": "import の構成で公式が Memory files に載ると明記するのは CLAUDE.md だけで、取り込んだ AGENTS.md が別の行で載るとは書いていない。AGENTS.md の行が無い時に「読み込まれていない」と決めてよいかが、この行からは分からない。利用者が 1 回打って実際の表示を確かめるか、AGENTS.md の行が無い時の扱い(CLAUDE.md:3 の @AGENTS.md を確かめる、InstructionsLoaded hook の include で見る、など)を 1 句足すとよい。"
+      },
+      {
+       "criterion_id": "claude-md.verify-loaded-with-context",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/agent-sdk/slash-commands",
+       "location": ".claude/skills/_shared/compliance-roadmap.md:31",
+       "comment": "任意。公式の SDK の説明は、対話の端末なしで送れる命令の例に context を挙げている。claude -p \"/context all\" で確かめられるなら「未確認」と書く回を減らせる(未検証)。"
+      },
+      {
+       "criterion_id": "claude-md.treat-like-code",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
+       "location": ".claude/skills/_shared/compliance-status.json:273",
+       "comment": "対象の外の参考。台帳のこの原則の note は「確かめる段が無い。CR-247 で足す」のままで、未 commit の差分にも台帳の直しは無い。段を足したので、台帳の側も直す必要がある。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:6",
+       "comment": "適用外: repo 全体の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:13",
+       "comment": "適用外: 原則のカタログの期限の検査。受け持ちは harness_check.sh と anthropic_catalog.py --freshness。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:20",
+       "comment": "適用外: CLAUDE.md の行数の検査。対象は毎回は読み込まれない手順の文書。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:28",
+       "comment": "適用外: CLAUDE.md の @import の検査。対象に @import は無い。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:36",
+       "comment": "適用外: CLAUDE.md の強調語の検査。対象に強調語は無い。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:44",
+       "comment": "適用外: CLAUDE.md の見出しの検査。対象は見出しで分かれている。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:53",
+       "comment": "適用外: rules の検査。対象は .claude/rules/ の file ではない。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:61",
+       "comment": "適用外: rules の検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:70",
+       "comment": "適用外: rules の検査。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:78",
+       "comment": "適用外: SKILL.md の検査。対象は _shared の文書で SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:86",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:95",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:103",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:111",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:119",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:127",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:136",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:144",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:152",
+       "comment": "適用外: SKILL.md の検査。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:161",
+       "comment": "適用外: SKILL.md のリンクの検査。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:170",
+       "comment": "当たらない: 100 行を超える参照の文書の目次の検査で、対象は 58 行。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:178",
+       "comment": "適用外: commands の検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:187",
+       "comment": "適用外: commands の検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:195",
+       "comment": "適用外: agents の検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:203",
+       "comment": "適用外: agents の検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:211",
+       "comment": "適用外: agents の検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:219",
+       "comment": "適用外: settings の検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:227",
+       "comment": "適用外: settings の hook の検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:236",
+       "comment": "適用外: settings の検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:244",
+       "comment": "適用外: settings の hook の検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json:252",
+       "comment": "対象はこの区分(機械検査の対象外の種別)に当たる。判定はこの独立レビューが受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS 96b448bc96165e71bc97c17c4160b2a91fe21976 .claude/skills/_shared/compliance-roadmap.md"
+ ]
+}
