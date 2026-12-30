@@ -541,18 +541,6 @@
             ],
             [
               "31",
-              "<code>CR-50</code>",
-              "handoff の closed の判定を、状態ディレクトリの深さに合わせる",
-              "<code>P2</code>",
-              "2",
-              "<code>skill:agent-harness-bootstrap</code> + <code>skill:issue-lifecycle-tracking</code>",
-              "進行中",
-              "<a href=\"guide.html#sec-handoff\">引継ぎ資料を作り、確かめ、片付ける仕組み</a>",
-              "",
-              "<code>CR-44</code>・<code>CR-54</code>（台帳の note: <code>P1</code> 群の再レビューに間に合えば一緒に直す）"
-            ],
-            [
-              "32",
               "<code>CR-215</code>",
               "手順書の採点で見つかった残りの指摘を見分け、手順を誤らせる物だけを直す",
               "<code>P2</code>",
@@ -564,7 +552,7 @@
               "<code>CR-112</code>・<code>CR-115</code>・<code>CR-197</code>（同じ種類の残り）"
             ],
             [
-              "33",
+              "32",
               "<code>CR-254</code>",
               "採点の記録が壊れて読めない時に、古い合格が生きないようにする",
               "<code>P1</code>",
@@ -576,7 +564,7 @@
               ""
             ],
             [
-              "34",
+              "33",
               "<code>CR-76</code>",
               "<code>README</code>・docs に、監査から始まる移植の流れを書く",
               "<code>P2</code>",
@@ -588,7 +576,7 @@
               "<code>CR-74</code>（feedback の段も流れに入る）"
             ],
             [
-              "35",
+              "34",
               "<code>CR-70</code>",
               "review-gate の設計の観点を、対象の種類（profile）に合わせる",
               "<code>P2</code>",
@@ -600,7 +588,7 @@
               ""
             ],
             [
-              "36",
+              "35",
               "<code>CR-243</code>",
               "公開ソフトへの提案の審査で、検索から外れたファイルと、名前を変えた再提出を見逃さないようにする",
               "<code>P3</code>",
@@ -610,6 +598,18 @@
               "",
               "",
               "<code>CR-238</code>（写しを見逃す穴を 3 つ塞いだ課題）"
+            ],
+            [
+              "36",
+              "<code>CR-255</code>",
+              "引継ぎ資料を片付ける道具の、残っている弱い所を直す",
+              "<code>P1</code>",
+              "3",
+              "<code>agent-harness-bootstrap</code> の引継ぎの道具",
+              "未着手",
+              "",
+              "",
+              ""
             ],
             [
               "37",
@@ -2514,30 +2514,6 @@
             {
               "type": "p",
               "html": "このリポジトリを公式の原則で監査して見つかった、足りない 46 項目を仕分けて直す"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-50",
-      "label": "CR-50",
-      "sections": [
-        {
-          "id": "issue-cr-50-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: <a href=\"guide.html#sec-handoff\">引継ぎ資料を作り、確かめ、片付ける仕組み</a>"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-29"
-            },
-            {
-              "type": "p",
-              "html": "handoff の closed の判定を、状態ディレクトリの深さに合わせる"
             }
           ]
         }
