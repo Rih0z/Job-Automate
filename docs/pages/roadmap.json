@@ -414,7 +414,7 @@
               "<code>P1</code>",
               "2",
               "<code>rules</code> + <code>catalog</code> + <code>skill:issue-lifecycle-tracking</code>",
-              "進行中",
+              "保留",
               "<a href=\"design-philosophy.html#sec-review-records\">skill と決まりを審査し、記録で確かめる仕組み</a>",
               "",
               ""
@@ -2485,7 +2485,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-28"
+              "html": "状態: 保留　日付: 2026-12-31"
             },
             {
               "type": "p",
