@@ -15,10 +15,13 @@
                            --require-bodies で名指しした conformant のカタログは、本文が無い出典（url の無い物と
                            not-accessible は除く）か、sha256 も無い PDF があれば 1。照合できない名指しは 2。
                            migrating のファイルに期限を判定できない出典があれば、INFO の行で数を出す（合否は変えない）。
+                           conformant のカタログは、1 つの file か、1 項目 1 file のディレクトリ（index.json の practices に
+                           項目の ID を並べ、項目を <ID>.json に置く）。ディレクトリは 1 つのカタログに組んでから同じ検査を
+                           当て、組めない時（並びと file の食い違いなど）は 2。
   list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
   stale [--today DATE] [--fail]
                            retrieved_on + max_age_days を過ぎた出典（当日はまだ期限内）と、この 2 つの欄が揃わず期限を
-                           判定できない出典を出す。migrating のファイルも読む（ディレクトリのカタログは
+                           判定できない出典を出す。migrating のファイルも読む（migrating のディレクトリは
                            anthropic_catalog.py --freshness が見る）。--fail を付けると、1 件でもあれば 1。
                            登録したカタログを読めない時は、--fail が無くても 2。未来の retrieved_on は見つけない。
   scan                     カタログごとに、引いている手順と観点の file を出す。どこからも引かれない物と、
@@ -28,7 +31,8 @@
                            見つからなくても違反にしない。
                            使う側に書かれた項目 ID（<領域名>.<名前> と、移行中のカタログの DOC-65 の形）が登録簿に
                            無ければ 1。範囲と列挙の書き方（<領域名>.doc-06〜10）は、先頭の ID だけを見る。領域名・
-                           大文字・下線の書き損じと、領域名を省いた書き方は見つけない。移行中のカタログの、
+                           大文字・下線の書き損じと、領域名を省いた書き方は見つけない。ext.id_prefixes の頭で始まる語は、
+                           項目に有る ID だけを数え、無い語を誤りにしない（permissions.deny のような一般の語と見分けられない）。移行中のカタログの、
                            ほかの形の ID は見ない。
                            conformant の項目がどこからも引かれず、カタログの ext.uncited（[{ids, reason}]）にも無ければ 1。
                            使う側にファイル名があるカタログは、丸ごと読ませる使い方として全項目が引かれていると数え、
@@ -123,6 +127,7 @@ FETCHED_KEYS = ("fetched", "fetched_on", "retrieved", "retrieved_on")
 _WEB_URL = re.compile(r"(?i)https?://")
 SOURCE_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
+SPLIT_ID = re.compile(r"[a-z0-9][a-z0-9.-]*")  # 1 項目 1 file のカタログの項目の ID。file の名前になる
 # <領域名>.<この中の語> はファイル名なので、項目の ID と見ない（ci-release.yml など）
 FILE_SUFFIXES = {"json", "md", "py", "sh", "html", "htm", "yml", "yaml", "toml", "txt", "svg", "png", "js", "ts", "css",
                  "csv", "ps1", "pptx", "pdf"}
@@ -132,7 +137,8 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 PDF_MAGIC = b"%PDF-"
 _SKIP_BLOCKS = re.compile(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1\s*>")
-_TAG = re.compile(r"(?s)<[^>]+>")
+# 文中の「< file」や「<&3」から次の > までを消さないよう、名前か ! が続く物だけをタグと見る
+_TAG = re.compile(r"</?[A-Za-z!][^>]*>")
 _SPACE = re.compile(r"\s+")
 # .claude/hooks/doc_hygiene.py の CTRL_RE と同じ組
 _CONTROL = re.compile("[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
@@ -317,6 +323,18 @@ def _validate_situations(rows, practice_ids, top, errors):
         errors.append("%s: %s がどの場面からも引かれていない" % (where, pid))
 
 
+def _id_heads(data, top, errors):
+    """項目の ID の頭に使ってよい語の集合を返す。ext.id_prefixes が無ければ None（領域名だけ）。"""
+    ext = data.get("ext")
+    if not isinstance(ext, dict) or "id_prefixes" not in ext:
+        return None
+    heads = ext["id_prefixes"]
+    if not (_names(heads) and all(SLUG.fullmatch(h) for h in heads) and len(set(heads)) == len(heads)):
+        errors.append("%s top: ext.id_prefixes: [a-z0-9-]+ の、空でなく重なりの無い配列にする" % top)
+        return {h for h in heads if isinstance(h, str)} if isinstance(heads, list) else set()
+    return set(heads)
+
+
 def validate_catalog(data, catalog_id, *, bodies=None):
     """conformant のカタログ 1 件を検査し、エラーの文字列の一覧を返す。
 
@@ -359,6 +377,7 @@ def validate_catalog(data, catalog_id, *, bodies=None):
     if not isinstance(raw_practices, list) or not raw_practices:
         errors.append("%s top: practices: 1 件以上の配列にする" % top)
         raw_practices = []
+    heads = _id_heads(data, top, errors)
     seen = set()
     for i, pr in enumerate(raw_practices):
         if not isinstance(pr, dict):
@@ -366,9 +385,10 @@ def validate_catalog(data, catalog_id, *, bodies=None):
             continue
         pid = pr.get("id")
         where = "%s%s" % (top, pid if isinstance(pid, str) else "practices[%d]" % i)
-        if not (isinstance(pid, str) and "." in pid and pid.split(".", 1)[0] == domain
-                and SLUG.fullmatch(pid.split(".", 1)[1].replace(".", "-"))):
-            errors.append("%s: id: <domain>.<slug> の形にし、domain を %r にする" % (where, domain))
+        head, _, slug = pid.partition(".") if isinstance(pid, str) else (None, "", "")
+        if not (SLUG.fullmatch(slug.replace(".", "-")) and (head == domain if heads is None else head in heads)):
+            errors.append("%s: id: <domain>.<slug> の形にし、domain を %r にする" % (where, domain) if heads is None else
+                          "%s: id: <頭>.<slug> の形にし、頭を ext.id_prefixes から選ぶ" % where)
         elif pid in seen:
             errors.append("%s: id: duplicate（項目の id が重複）" % where)
         if isinstance(pid, str):
@@ -389,6 +409,9 @@ def validate_catalog(data, catalog_id, *, bodies=None):
         if pr.get("normativity") == "must" and cited and all(
                 s is not None and s.get("license") == UNCONFIRMED for s in cited):
             errors.append("%s: normativity: license が未確認の出典だけを根拠にする項目は must にしない" % where)
+
+    for unused in sorted((heads or set()) - {pid.split(".", 1)[0] for pid in seen}):
+        errors.append("%s top: ext.id_prefixes: %s で始まる項目が無い" % (top, unused))
 
     ext = data.get("ext")
     if isinstance(ext, dict) and "situations" in ext:
@@ -559,8 +582,8 @@ def validate_index(index, root, ledger):
                 errors.append("%s: cr: 課題台帳に実在する CR を書く（%r）" % (where, cr))
             elif cr not in active:
                 errors.append("%s: cr: %s は open か backlog でない" % (where, cr))
-        elif entry.get("conformance") == "conformant" and full.is_dir():
-            errors.append("%s: path: conformant のカタログは 1 つの JSON ファイルにする" % where)
+        elif entry.get("conformance") == "conformant" and not catalog_exists(full):
+            errors.append("%s: path: conformant のカタログは、1 つの JSON ファイルか、index.json のあるディレクトリにする" % where)
     if general_dir.is_dir():
         for p in sorted(general_dir.glob("*.json")):
             if p.resolve() not in registered:
@@ -717,10 +740,13 @@ def practice_references(index, catalogs, numbered, texts, unused):
     ids_of = {cid: {p["id"] for p in data.get("practices") or [] if isinstance(p, dict) and isinstance(p.get("id"), str)}
               for cid, data in catalogs}
     known = numbered.union(*ids_of.values())
-    pattern = item_id_pattern({d["domain"] for _, d in catalogs if isinstance(d.get("domain"), str)},
-                              {NUMBERED_ID.fullmatch(i).group(1) for i in numbered})
+    domains = {d["domain"] for _, d in catalogs if isinstance(d.get("domain"), str)}
+    # ext.id_prefixes の頭は一般の語でもあるので、項目に無い語を書き違いと見ない
+    loose = set().union(*(_id_heads(d, "", []) or set() for _, d in catalogs)) - domains
+    pattern = item_id_pattern(domains | loose, {NUMBERED_ID.fullmatch(i).group(1) for i in numbered})
     found = {rel: cited_ids(pattern, text) for rel, text in texts.items()}
-    errors = ["%s: %s: 登録簿に無い項目の ID" % (rel, i) for rel in sorted(found) for i in sorted(found[rel] - known)]
+    errors = ["%s: %s: 登録簿に無い項目の ID" % (rel, i) for rel in sorted(found) for i in sorted(found[rel] - known)
+              if i.split(".", 1)[0] not in loose]
     infos, cited = [], set().union(*found.values())
     for cid, data in catalogs:
         ids, by_id = ids_of[cid], ids_of[cid] & cited
@@ -878,6 +904,7 @@ def criteria_basis(root, files, index, catalogs, ledger):
                           and isinstance(i.get("id"), str)} - set(specs[cid].get("unsourced") or [])
     principles = {p.stem for e in entries if (Path(root) / e["path"]).is_dir()
                   for p in (Path(root) / e["path"]).glob("*.json") if p.name != "index.json"}
+    practices -= principles  # 公式の原則の ID は、principles の欄にだけ書く
     findings = ledger.get("findings") if isinstance(ledger, dict) else None
     active = {f.get("id") for f in findings or [] if isinstance(f, dict) and f.get("status") in ACTIVE_CR}
 
@@ -967,7 +994,7 @@ def load_all(root):
     catalogs = []
     for entry in conformant_entries(index):
         path = entry.get("path")
-        if _rel_path_ok(path) and (Path(root) / path).is_file():
+        if _rel_path_ok(path) and catalog_exists(Path(root) / path):
             catalogs.append((entry["id"], read_catalog(Path(root) / path)))
     return index, ledger, catalogs
 
@@ -990,12 +1017,46 @@ def load_bodies(directory, catalog_id, data):
     return bodies
 
 
+def catalog_exists(path):
+    """conformant のカタログとして読める物（1 つの file か、index.json のあるディレクトリ）があるか。"""
+    return path.is_file() or (path / "index.json").is_file()
+
+
 def read_catalog(path):
-    """カタログを読む。最上位が object でなければ入力の誤り（list・stale・fetch が形を前提に読むため）。"""
+    """カタログを読む。最上位が object でなければ入力の誤り（list・stale・fetch が形を前提に読むため）。
+
+    path がディレクトリなら、index.json の practices の ID を <ID>.json の中身に替え、1 つの file のカタログと同じ形で返す。
+    """
+    if path.is_dir():
+        return _read_split(path)
     data = read_json(path)
     if not isinstance(data, dict):
         raise InputError("%s: カタログの最上位が JSON の object でない" % path)
     return data
+
+
+def _read_split(directory):
+    index = directory / "index.json"
+    data = read_catalog(index)
+    ids = data.get("practices")
+    if not isinstance(ids, list) or not ids:
+        raise InputError("%s: practices: 項目の ID の、空でない配列にする" % index)
+    for i, pid in enumerate(ids):  # file の名前になるので、パスを作る前に形を見る
+        if not (isinstance(pid, str) and SPLIT_ID.fullmatch(pid)):
+            raise InputError("%s: practices[%d]: 英小文字・数字・.・- の ID にする" % (index, i))
+        if pid in ids[:i]:
+            raise InputError("%s: practices: %s が重複" % (index, pid))
+    differ = ({p.stem for p in directory.glob("*.json")} - {"index"}) ^ set(ids)
+    if differ:
+        raise InputError("%s: practices と file が合わない: %s" % (index, ", ".join(sorted(differ))))
+    items = []
+    for pid in ids:
+        path = directory / (pid + ".json")
+        item = read_catalog(path)
+        if item.get("id") != pid:
+            raise InputError("%s: id が file の名前と違う" % path)
+        items.append(item)
+    return {**data, "practices": items}
 
 
 def migrating_files(index, root):
@@ -1016,7 +1077,7 @@ def check_migrating(index, root):
             continue
         cid, path = str(entry.get("id")), Path(root) / entry["path"]
         if path.is_dir():
-            # 1 項目 1 ファイルのカタログは、anthropic_catalog.py --check が中身を見る
+            # 共通の形でない 1 項目 1 ファイルのカタログは、anthropic_catalog.py --check が中身を見る
             results[cid] = (sum(p.name != "index.json" for p in path.glob("*.json")), "delegated")
         elif path.is_file():
             data = read_catalog(path)
@@ -1110,7 +1171,8 @@ def _readable(entry, root):
     if not (isinstance(entry, dict) and isinstance(entry.get("id"), str) and _rel_path_ok(entry.get("path"))):
         return False
     path, conformance = Path(root) / entry["path"], entry.get("conformance")
-    return (conformance in CONFORMANCE and path.is_file()) or (conformance == "migrating" and path.is_dir())
+    return (conformance in CONFORMANCE and path.is_file()) or (conformance == "migrating" and path.is_dir()) \
+        or (conformance == "conformant" and catalog_exists(path))
 
 
 def cmd_stale(args, root):
@@ -1228,8 +1290,8 @@ def cmd_fetch(args, root, opener=None):
     opener = opener or default_opener().open
     index = read_json(Path(root) / INDEX_REL)
     entry = next((e for e in index.get("catalogs") or [] if isinstance(e, dict) and e.get("id") == args.catalog), None)
-    if entry is None or not _rel_path_ok(entry.get("path")) or not (Path(root) / entry["path"]).is_file():
-        raise InputError("catalog %r が登録簿に無いか、ファイルでない" % args.catalog)
+    if entry is None or not _rel_path_ok(entry.get("path")) or not catalog_exists(Path(root) / entry["path"]):
+        raise InputError("catalog %r が登録簿に無いか、読めるカタログでない" % args.catalog)
     data = read_catalog(Path(root) / entry["path"])
     out = Path(args.out) / args.catalog
     errors = []

@@ -30,6 +30,7 @@ LEDGER_REL = ".claude/skills/_shared/compliance-status.json"
 GENERAL_REL = BP_REL + "/general/vc.json"
 LEGACY_REL = ".claude/skills/foo/criteria/legacy.json"
 LEGACY_DIR_REL = ".claude/skills/_shared/legacy-dir"
+SPLIT_REL = ".claude/skills/_shared/split"
 
 
 def load_module():
@@ -118,6 +119,7 @@ class Tree:
         self.index = make_index()
         self.catalog = make_catalog()
         self.legacy = make_legacy()
+        self.split = {}  # 1 項目 1 file のカタログ {file の名前: 中身}
         self.ledger = {"findings": [{"id": "CR-1", "status": "open"}, {"id": "CR-2", "status": "done"}]}
 
     def path(self, rel):
@@ -141,6 +143,8 @@ class Tree:
         self.write_json(GENERAL_REL, self.catalog)
         self.write_json(LEDGER_REL, self.ledger)
         self.write_json(LEGACY_REL, self.legacy)
+        for name, value in self.split.items():
+            self.write_json("%s/%s.json" % (SPLIT_REL, name), value)
         self.path(LEGACY_DIR_REL).mkdir(parents=True, exist_ok=True)
         return self
 
@@ -1580,6 +1584,231 @@ class CriteriaBasisTests(ScanBase):
         process = self.scan({"CLAUDE.md": "vc.small-changes", self.A: "{}"})
         self.assert_ok(process)
         self.assertIn("INFO 観点の根拠: %s が無いので見ていない\n" % self.BASIS, process.stdout)
+
+
+class SplitCatalogTests(ScanBase):
+    """1 項目 1 file のカタログ（ディレクトリの中の index.json と <ID>.json）を、1 file のカタログと同じに検査する。"""
+
+    CONSUMER = "CLAUDE.md"
+    MARK = "zz-marker-zz"
+
+    def setUp(self):
+        super().setUp()
+        self.reset()
+
+    def reset(self):
+        """領域名 split のカタログに、頭が hooks と rules の項目を 1 件ずつ置く。"""
+        self.tree.index = make_index()
+        self.tree.index["catalogs"].append({"id": "split", "path": SPLIT_REL, "domain": "split", "owner_skill": None,
+                                            "conformance": "conformant", "cr": None})
+        self.tree.split = {
+            "index": {"schema": "best-practice-catalog/v1", "domain": "split", "title": "Split",
+                      "sources": [make_source()], "practices": ["hooks.first", "rules.second"],
+                      "ext": {"id_prefixes": ["hooks", "rules"]}},
+            "hooks.first": make_practice(id="hooks.first"),
+            "rules.second": make_practice(id="rules.second"),
+        }
+
+    def assert_input_error(self, process, *needles):
+        self.assertEqual(process.returncode, 2, process.stdout + process.stderr)
+        for needle in needles:
+            self.assertIn(needle, process.stderr)
+
+    def test_split_catalog_is_checked_like_a_file(self):
+        process = self.check()
+        self.assert_ok(process)
+        self.assertIn("catalog\tsplit\tconformant\titems=2\trules=full\n", process.stdout)
+
+    def test_split_catalog_with_one_practice_and_one_prefix(self):
+        del self.tree.split["rules.second"]
+        self.tree.split["index"].update(practices=["hooks.first"], ext={"id_prefixes": ["hooks"]})
+        process = self.check()
+        self.assert_ok(process)
+        self.assertIn("catalog\tsplit\tconformant\titems=1\trules=full\n", process.stdout)
+
+    def test_split_catalog_rejects_a_broken_practice(self):
+        del self.tree.split["rules.second"]["check"]
+        self.assert_fails_with(self.check(), "split:rules.second: check: 必須の欄が無い")
+
+    def test_split_catalog_input_errors(self):
+        def practices(value):
+            return lambda split: split["index"].update(practices=value)
+
+        def item_id(value):
+            return lambda split: split["rules.second"].update(id=value)
+
+        def listed_only(split):
+            split["index"]["practices"].append("rules.third")
+
+        def file_only(split):
+            split["rules.third"] = make_practice(id="rules.third")
+
+        def not_object(split):
+            split["rules.second"] = [self.MARK]
+
+        shape = "practices: 項目の ID の、空でない配列にする"
+        cases = [
+            ("無い", lambda split: split["index"].pop("practices"), shape),
+            ("文字列", practices(self.MARK), shape),
+            ("空", practices([]), shape),
+            ("文字列でない ID", practices(["hooks.first", 5]), "practices[1]"),
+            ("object の並び", practices([make_practice(id="hooks.first", statement=self.MARK)]), "practices[0]"),
+            ("空の ID", practices(["hooks.first", ""]), "practices[1]"),
+            ("大文字の ID", practices(["hooks.first", "Rules.second"]), "practices[1]"),
+            ("ID の重なり", practices(["hooks.first", "rules.second", "hooks.first"]), "hooks.first が重複"),
+            ("file が無い", listed_only, "practices と file が合わない: rules.third"),
+            ("並びに無い file", file_only, "practices と file が合わない: rules.third"),
+            ("id が名前と違う", item_id("rules.other"), "id が file の名前と違う"),
+            ("id が文字列でない", item_id(["rules.second"]), "id が file の名前と違う"),
+            ("id が無い", lambda split: split["rules.second"].pop("id"), "id が file の名前と違う"),
+            ("項目が object でない", not_object, "rules.second.json: カタログの最上位が JSON の object でない"),
+        ]
+        for name, mutate, needle in cases:
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                self.tree.root = Path(directory)
+                self.reset()
+                mutate(self.tree.split)
+                process = self.check()
+                self.assert_input_error(process, needle)
+                self.assertNotIn(self.MARK, process.stderr)
+
+    def test_split_catalog_duplicate_key_exits_2(self):
+        self.tree.write()
+        text = json.dumps(self.tree.split["rules.second"], ensure_ascii=False)
+        self.write_text(SPLIT_REL + "/rules.second.json", '{"id": "rules.second", ' + text[1:])
+        self.assert_input_error(run_cli("check", "--root", self.tree.root), "rules.second.json", "duplicate key id")
+
+    def test_split_catalog_does_not_open_a_file_outside(self):
+        # 外に正しい形の file があっても、ID の形で断る
+        self.tree.write_json(".claude/skills/_shared/x.json", make_practice(id="../x"))
+        for identifier in ("../x", "..\\x", "/x", "C:x"):
+            with self.subTest(identifier):
+                self.tree.split["index"]["practices"] = ["hooks.first", "rules.second", identifier]
+                self.assert_input_error(self.check(), "practices[2]")
+
+    def test_string_practices_in_a_single_file_fail(self):
+        self.tree.catalog["practices"] = ["vc.small-changes"]
+        self.assert_fails_with(self.check(), "vc: practices[0]: object にする")
+
+    def test_id_prefixes_allow_only_the_listed_heads(self):
+        self.assert_ok(self.check())
+        for identifier in ("skills.third", "split.third"):  # 一覧に無い頭と、領域名を頭にした ID
+            with self.subTest(identifier):
+                self.reset()
+                self.tree.split["index"]["practices"].append(identifier)
+                self.tree.split[identifier] = make_practice(id=identifier)
+                self.assert_fails_with(self.check(), "split:%s: id" % identifier)
+                self.tree.path("%s/%s.json" % (SPLIT_REL, identifier)).unlink()
+
+    def test_id_prefixes_must_be_well_formed_and_used(self):
+        for value in (None, "hooks", [], ["hooks", "rules", "hooks"], ["hooks", "rules", "Bad Head"],
+                      ["hooks", "rules", 5], ["hooks", "rules", ["x"]]):
+            with self.subTest(value=value):
+                self.tree.split["index"]["ext"]["id_prefixes"] = value
+                self.assert_fails_with(self.check(), "split: top: ext.id_prefixes: [a-z0-9-]+ の、空でなく重なりの無い配列にする")
+        self.tree.split["index"]["ext"]["id_prefixes"] = ["hooks", "rules", "unused"]
+        self.assert_fails_with(self.check(), "split: top: ext.id_prefixes: unused で始まる項目が無い")
+
+    def test_catalog_without_prefixes_still_needs_the_domain(self):
+        self.tree.split["index"]["ext"] = {}
+        self.assert_fails_with(self.check(), "split:hooks.first: id: <domain>.<slug> の形にし、domain を 'split' にする")
+
+    def bodies(self, text):
+        base = self.tree.root / "bodies"
+        (base / "split").mkdir(parents=True, exist_ok=True)
+        (base / "split" / "s1.html").write_text(text, encoding="utf-8")
+        return base
+
+    def test_split_catalog_quotes_are_compared_with_bodies(self):
+        args = ("--require-bodies", "split")
+        self.assert_ok(self.check("--sources-dir", self.bodies("<p>keep it small</p>"), *args))
+        self.assert_fails_with(self.check("--sources-dir", self.bodies("<p>keep it smalL</p>"), *args),
+                               "split:hooks.first: quote: not found", "split:rules.second: quote: not found")
+        self.assert_fails_with(self.check("--sources-dir", self.tree.root, *args), "split:s1: 本文が無い")
+
+    def test_fetch_reads_a_split_catalog(self):
+        self.tree.split["index"]["sources"].append(make_source(id="s2", url="https://example.org/two"))
+        self.tree.write()
+        calls = []
+
+        def opener(request, timeout):
+            calls.append(request.full_url)
+            return contextlib.closing(io.BytesIO(request.full_url.encode()))
+
+        out = self.tree.root / "out"
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            code = load_module().main(["fetch", "--catalog", "split", "--out", str(out), "--root", str(self.tree.root)],
+                                      opener=opener)
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, ["https://example.org/spec", "https://example.org/two"])
+        self.assertEqual({p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*.html")},
+                         {"split/s1.html": b"https://example.org/spec", "split/s2.html": b"https://example.org/two"})
+
+    def test_stale_reads_a_split_catalog(self):
+        self.tree.catalog["sources"][0]["max_age_days"] = 3650
+        self.tree.legacy["sources"][0]["max_age_days"] = 3650
+        self.tree.split["index"]["sources"][0].update(retrieved_on="2026-11-01", max_age_days=10)
+        self.tree.write()
+        for today, code, out in (("2026-11-11", 0, ""), ("2026-11-12", 1, "split:s1\t2026-11-11\n")):
+            with self.subTest(today):
+                process = run_cli("stale", "--root", self.tree.root, "--today", today, "--fail")
+                self.assertEqual((process.returncode, process.stdout), (code, out), process.stderr)
+
+    def test_scan_counts_prefixed_ids_and_ignores_unknown_words(self):
+        # hooks は一般の語でもあるので、項目に無い hooks.… を書き違いと見ない。領域名の頭は今までどおり見る
+        used = "vc.json hooks.first hooks.pre-commit rules.deny"
+        process = self.scan({self.CONSUMER: used + " rules.second"})
+        self.assert_ok(process)
+        self.assertIn("split\tsplit\tCLAUDE.md\n", process.stdout)
+        process = self.scan({self.CONSUMER: used + " split.nope"})
+        self.assertEqual(process.returncode, 1, process.stdout)
+        errors = process.stderr.splitlines()
+        self.assertEqual(errors[0], "CLAUDE.md: split.nope: 登録簿に無い項目の ID")
+        self.assertTrue(errors[1].startswith("rules.second: どこからも引かれていない"), errors)
+        self.assertEqual(len(errors), 2, errors)
+
+    def scan_basis(self, **check):
+        a = ".claude/skills/bar/criteria/a.json"
+        basis = {"schema": "criteria-basis/v1", "scored": [{"path": a, "at": ["checks"]}], "pending": [], "not_scored": []}
+        return self.scan({self.CONSUMER: "vc.json split", a: json.dumps({"checks": [{"id": "c", **check}]}),
+                          ".claude/skills/_shared/criteria-basis.json": json.dumps(basis)})
+
+    def test_basis_accepts_principles_of_a_split_catalog(self):
+        self.assert_ok(self.scan_basis(principles=["hooks.first"], practices=["vc.small-changes"]))
+
+    def test_basis_rejects_a_principle_written_as_a_practice(self):
+        self.assert_fails_with(self.scan_basis(practices=["vc.small-changes", "hooks.first"]),
+                               "c: practices: hooks.first は出典のある項目として登録簿に無い")
+
+
+class NormalizeTests(unittest.TestCase):
+    """本文を照合用の文字列にする時、タグだけを消し、文中の < は残す。"""
+
+    def assert_normalized(self, cases):
+        normalize = load_module().normalize
+        for raw, expected in cases.items():
+            with self.subTest(raw):
+                self.assertEqual(normalize(raw.encode("utf-8")).strip(), expected)
+
+    def test_normalize_keeps_text_after_a_bare_less_than(self):
+        self.assert_normalized({
+            "a < b and c > d": "a < b and c > d",
+            "run <&3 then stop > here": "run <&3 then stop > here",
+            "cmd < file and <b>bold</b>": "cmd < file and bold",
+            '<p class="x">one</p>': "one",
+            "one<!-- x -->two": "one two",
+            "one<br/>two": "one two",
+            "use <skill-name> here": "use here",  # 限界: 印の形をした語は消える
+        })
+
+    def test_normalize_leaves_broken_tags(self):
+        self.assert_normalized({
+            "x <p unclosed": "x <p unclosed",
+            "a < b": "a < b",
+            "a <> b": "a <> b",
+            "<<p>q": "< q",
+            "<p\nclass=x>q": "q",
+        })
 
 
 class ScanTests(ScanBase):
