@@ -358,7 +358,7 @@ def _opened(stream: list, view: Path, files: dict) -> set:
     return {rel for rel in files if _real(str(view / "target" / rel)) in paths}
 
 
-def _fill_view(work: Path, scope: dict, prompt: bytes, principles: str) -> Path:
+def _fill_view(work: Path, scope: dict, prompt: bytes, extra: dict) -> Path:
     view = work / "view"
     (view / "target").mkdir(parents=True)
     for item in scope["files"]:
@@ -368,22 +368,25 @@ def _fill_view(work: Path, scope: dict, prompt: bytes, principles: str) -> Path:
             fh.write(item["body"])
     files = _json_lines([{k: f[k] for k in ("path", "lines", "masked")} for f in scope["files"]])
     listing = f'{{"files": {files},\n"skipped": {_json_lines(_without_line(scope["skipped"]))}}}\n'
-    for path, body in ((view / "files.json", listing.encode("utf-8", "replace")),
-                       (view / "principles.json", principles.encode("utf-8")), (work / "prompt.txt", prompt)):
+    for path, body in ((view / "files.json", listing.encode("utf-8", "replace")), (work / "prompt.txt", prompt),
+                       *((view / name, text.encode("utf-8", "replace")) for name, text in extra.items())):
         with open(path, "wb") as fh:
             fh.write(body)
     return view
 
 
-def ask(parts, runner, target: str, scope: dict, prompt: bytes, basis: dict) -> dict:
-    """審査役を 1 回起動して、答えを照らした結果を返す。写しは、できてもできなくても消す。"""
+def launch(parts, runner, target: str, scope: dict, prompt: bytes, extra: dict) -> tuple:
+    """制限付きの claude を 1 回起動して、(答えの object, モデルの名前, 開いた写しの file) を返す。
+
+    extra は、写しの隣に置く file（名前 → 中身の文）。写しは、できてもできなくても消す。
+    """
     try:
         work = parts.make_workdir(Path(target))
     except (OSError, RuntimeError) as e:
         raise Failed(f"置き場を作れない（{type(e).__name__}。OS の一時ディレクトリが、対象の下か git の中にある時もなる）") from None
     try:
         try:
-            view = _fill_view(work, scope, prompt, basis["text"])
+            view = _fill_view(work, scope, prompt, extra)
         except OSError as e:
             raise Failed(f"置き場を作れない（写しを書けない: {type(e).__name__}）") from None
         output = work / "output.jsonl"
@@ -398,17 +401,24 @@ def ask(parts, runner, target: str, scope: dict, prompt: bytes, basis: dict) -> 
         stream = _stream(output)
         model = _model(stream, view)
         answer = parts.last_result(parts.last_text(output))
-        if answer is None or not isinstance(answer.get("principles"), list):
-            raise Failed("答えの形が違う（principles の配列を持つ JSON の object 1 つでない）")
-        files = {f["path"]: f["lines"] for f in scope["files"]}
-        opened = _opened(stream, view, files)
-        principles, replaced = check_answers(answer["principles"], basis["ids"], files, opened)
-        return {"model": model, "read": [len(opened), len(files)], "replaced": replaced, "principles": principles}
+        if answer is None:
+            raise Failed("答えの形が違う（JSON の object 1 つでない）")
+        return answer, model, _opened(stream, view, {f["path"]: f["lines"] for f in scope["files"]})
     finally:
         try:
             parts.remove_workdir(work, work)
         except (OSError, ValueError):
             print(f"注意: 一時ディレクトリ {work.name} を消せなかった（対象の写しを含む。OS の一時ディレクトリにある）", file=sys.stderr)
+
+
+def ask(parts, runner, target: str, scope: dict, prompt: bytes, basis: dict) -> dict:
+    """審査役を 1 回起動して、答えを照らした結果を返す。"""
+    answer, model, opened = launch(parts, runner, target, scope, prompt, {"principles.json": basis["text"]})
+    if not isinstance(answer.get("principles"), list):
+        raise Failed("答えの形が違う（principles の配列を持つ JSON の object 1 つでない）")
+    files = {f["path"]: f["lines"] for f in scope["files"]}
+    principles, replaced = check_answers(answer["principles"], basis["ids"], files, opened)
+    return {"model": model, "read": [len(opened), len(files)], "replaced": replaced, "principles": principles}
 
 
 # ---- 記録
