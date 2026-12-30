@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "3.0.1"
+  version: "3.0.2"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -178,15 +178,17 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 1. 出典を足す時は、JSON に出典を足す。`retrieved_on` は本文を取る日（手順 2 を行う日。資料の公開日や更新日ではない）。`max_age_days`（取り直すまでの日数）は 365。製品の機能・書式・設定・API の説明で、URL が版や commit に固定されていない物は 180 にする（例: Mermaid の書式、Agent Skills の文書）。製品の会社が出していても、文書の書き方や考え方の手引きは 365。迷ったら 180。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
 2. `.tmp/doc-sources-new` に前の物があれば消し、今の本文を取る: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources-new`。`{id}: fetch:` に HTTP 404 が出た出典は、資料の今の置き場を探して `url` を直す（`publisher` と同じ発行元の repo・ドメインかを確かめる。写しや別人の置き場を出典にしない）。`url` を直したら、前の URL で取れた `{id}.html` があれば消してから、もう一度取る。
-3. `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources-new` を走らせ、行ごとに分ける。
-   - `quote: not found`: 引用が本文に無い。今の本文から引用を選び直し、別のエージェントに、引用が観点の文を支えるかを判定させる。
+3. `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources-new` を走らせる。終了コードが 2 か 3 なら、引用を照らしていない。先へ進まず、「エラーと対処」で直して走らせ直す。0 か 1 なら、行ごとに分ける（`WARN:` と `OK` で始まる行は知らせなので数えない）。**`sha256:` の行のほかに 1 行でも残っている出典は、引用を確かめたことにならないので、4. へ進めない。**
+   - `quote: not found`: 引用が本文に無い。今の本文から引用を選び直し、別のエージェントに、引用が観点の文を支えるかを判定させてから、3. の `check` を走らせ直す。
+   - `body:` で始まる行（`body: missing` は本文を取れなかった、`body: PDF …` は本文が PDF に変わった）: その出典の引用は 1 つも照らしていない。`quote: not found` が出ていなくても、引用が在ることにはならない。取得の一時的な失敗（時間切れなど）なら、同じ `url` で 2. からやり直す。ほかは、文字で読める頁を探して `url` を直し、2. からやり直す。見つからなければ、更新する出典に入れず、`retrieved_on` と `sha256` を変えないで、id と理由を報告に書く（足した出典なら JSON から外す）。
+   - この 3 種類（`quote: not found`・`body:`・`sha256:`）のどれでもない行: JSON の形の誤り。その引用は照らされていないことがあるので、直して走らせ直す。
    - `sha256: 本文と合わない` だけで、足しても直しても期限が切れてもいない出典: 引用は残っているので、そのままでよい。取得のたびにバイト列が変わるページがあるので、この置き場で exit 0 になることは求めない。
-   - 期限の切れた出典: `quote: not found` と `body: missing` の行が無ければ、引用は今の本文にある。`sha256:` の行の有無によらず、4. で日付を進める。本文を取れなかった出典（`body: missing`）は、更新する出典に入れず、日付を進めないで、id と理由を報告に書く。
+   - 期限の切れた出典: その出典の `body:` の行と、その出典の本文に無いという `quote: not found` の行と、形の誤りの行が、どれも無ければ、引用は今の本文にある。`sha256:` の行の有無によらず、4. で日付を進める。
    - 日付を進める出典のうち、JSON の観点に逐語の引用（`quote_kind: verbatim`）が 1 つも無い物: 機械が照らす物が無いので、行が出なくても確かめたことにならない。今の本文を読み、その出典を使っている所（言い換えの引用の観点と、[references/doc-practices-adoption.tsv](references/doc-practices-adoption.tsv) の行）が今の本文でも成り立つかを確かめてから進める。tsv は、出典の id と、`url` の path の終わりの部分（例: `self-study/inclusive-design`）の両方で探す（Google の資料は path で書いてある）。どちらでも見つからない出典は、日付を進めずに、消すかどうかを報告に書く。
 4. 更新する出典（足した・直した物、3. で引用だけを選び直した物、期限が切れて取り直した物。5. も同じ）だけ、JSON の `retrieved_on` を本文を取った日に、`sha256:` の行が出た物は `sha256` をその行の今の値にする。
 5. commit の前に確かめる。本文を取らずに出典だけを commit しない（逐語の試験が skip になり、欠けに気づけない）。
    - 固定した本文がある時（別の作業ツリーにだけある時は写す）: 更新する出典の本文を `.tmp/doc-sources-new` から `.tmp/doc-sources` へ写し（ここは上書きする）、`check` に `--sources-dir .tmp/doc-sources` を付けて exit 0 になり、`python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py` が skip なしで通る。
-   - 固定した本文が無い時（clone した直後など）: 3. の `check` をもう一度走らせ、`quote: not found` の行が無く、更新する出典に `body: missing` と `sha256:` の行が無い。`.tmp/doc-sources` は作らない（作ると、同じ試験がほかの出典の版の違いで落ちる）。同じ試験は逐語の分が skip になる。
+   - 固定した本文が無い時（clone した直後など）: 3. の `check` をもう一度走らせ、終了コードが 0 か 1 で、残っている行が、更新しない出典の `body:` と `sha256:` の行だけになる（更新する出典の行は 1 つも無い）。`.tmp/doc-sources` は作らない（作ると、同じ試験がほかの出典の版の違いで落ちる）。同じ試験は逐語の分が skip になる。
 
 ### 採否の記録
 
@@ -216,7 +218,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 | 観点 JSON の検査が exit 2 | JSON の書式の誤り（同じキーの重なりを含む）かファイルが無い。メッセージの位置を直す。`top: module:` の行なら、`best_practices_catalog.py` を「前提」の場所に置く |
 | 観点 JSON の検査か `fetch` が exit 3 で `internal:` の行を出す | script の想定外の例外。行の型と文を、script の不具合として報告する（JSON を合格と扱わない） |
 | `fetch` が exit 2 で `save:` の行を出す | 本文を `--out` に保存できず、その出典で止まった。理由（権限・空き容量・同じ名前の file）を直して、もう一度取る |
-| 観点 JSON の検査が exit 1 | stderr の `{位置}: {キー}: {内容}` の行ごとに JSON を直す。`sha256: 本文と合わない` と `quote: not found` は「観点 JSON を直す時」の「出典を足す・取り直す手順」に従う |
+| 観点 JSON の検査が exit 1 | stderr の `{位置}: {キー}: {内容}` の行ごとに JSON を直す。`sha256: 本文と合わない`・`quote: not found`・`body:` で始まる行は「観点 JSON を直す時」の「出典を足す・取り直す手順」に従う |
 | `fetch` が exit 1 | `{id}: fetch:` の行の出典が取れなかった（ネットワーク・URL の移転）。404 なら「出典を足す・取り直す手順」で URL を直し、ほかは時間をおいて取り直す。`{id}: url:` は https 以外の URL で、取りに行かない |
 
 ## 例
@@ -233,6 +235,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 3.0.2: 出典を取り直す手順で、本文が PDF に変わった出典の引用を、確かめないまま日付と `sha256` を新しくできたのを直した（CR-82）。`body:` で始まる行の全部と、形の誤りの行と、終了コード 2・3 でも、先へ進まない。検査 script は変えていない。
 - 3.0.1: 雛形 2 つで、タブを選んだまま Alt・Ctrl・Command・Shift と矢印・Home・End を押すと、ブラウザの動き（Alt と左右の矢印の「戻る」「進む」など）を止めてタブを替えていたのを直した（CR-249）。前の雛形から作った図は、タブの `keydown` の処理の先頭（`var j = …` の前）に、雛形と同じ 1 行を足すと直る（`click` の側にある似た行とは別）。
 - 3.0.0: 観点 JSON を、カタログの共通の形（best-practice-catalog/v1）へ移した（CR-82）。観点の id は `DOC-65` から `technical-documentation.doc-65` に、欄の名前は `statement_ja`・`check_ja`・`must_pass` などから `statement`・`check`・`ext.must_pass` などに変わる。観点の文・見る事・必須の 24 件・当てる組は変えていない。出典の無かった 8 件に、文の一部を支える出典を付けた（支えていない部分は `adaptation` に書いた）。検査は `../_shared/scripts/best_practices_catalog.py` に寄せ、前の形の JSON は読まない。前の id や欄の名前を引いている写し先は、一緒に直す。
 - 2.14.8: 観点 JSON の検査 `check_doc_practices.py` が、今の形に加えて、カタログの共通の形（best-practice-catalog/v1）も読むようにした（CR-82。観点 JSON を移す前の準備で、JSON と判定の決まりは変えていない）。想定外の例外を、traceback でなく 1 行と exit 3 で終えるようにした。
