@@ -1,0 +1,596 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-31",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-251",
+ "purpose": "監査の記録が無いまま公開された 2 つの file（5b2e66a。スライドの根拠のカタログを共通の形へ移した変更と、その出典を取った記録）を、後から監査する。カタログは合否の重さとしきい値を持つので、監査の記録の命令の範囲から外さない",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/skills/_shared/slide-best-practices.json": "1080ca03012a5203090d5b2e330b2c686746c324",
+    ".claude/skills/_shared/slide-sources/fetch-log.json": "39b478a373c1ac38ab09b9f8ca68ab9ed3ab7c2e"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+    ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "9eaeae845d5c7d11e52399873eb394f986cc058d",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+   },
+   "previous": {
+    ".claude/skills/_shared/slide-best-practices.json": "2c55383bab377e24070b828f2308eb8a951a0b01",
+    ".claude/skills/_shared/slide-sources/fetch-log.json": "df186815e17fab1a1d6b5df00ada3c5dde01c184"
+   },
+   "principles": [
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "verification.gate-strength",
+    "verification.give-a-check-and-show-evidence"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/skills/_shared/slide-best-practices.json .claude/skills/_shared/slide-sources/fetch-log.json",
+     "exit_code": 0,
+     "output": "BP02 PASS（公式の原則は期限内。7 日）、X00 PASS（検査対象外の種別）、FAIL=0 WARN=0"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/skills/_shared/slide-best-practices.json .claude/skills/_shared/slide-sources/fetch-log.json",
+     "exit_code": 0,
+     "output": "どちらも区分は null。原則は ID で 4 件を選んで渡した"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py --check",
+     "exit_code": 0,
+     "output": "137 件: 区分で届く 115・適用外 22・未分類 0"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/validate_slide_data.py practices .claude/skills/_shared/slide-best-practices.json --fetch-log .claude/skills/_shared/slide-sources/fetch-log.json",
+     "exit_code": 0,
+     "output": "誤り 0"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/best_practices_catalog.py check",
+     "exit_code": 0,
+     "output": "OK 28 catalogs (28 conformant)"
+    },
+    {
+     "cmd": "（端末の一時の script）c7b3be9dcfb8 の版と今の版の 33 項目を、題・求める文・理由・判定の文・重さ・種類・機械の検査の条件・日本語への当てはめ・当てる条件・引用の欄ごとに比べた",
+     "exit_code": 0,
+     "output": "ID の差 0・違い 0。審査役も別に、normativity を除く全部の欄を比べて違い 0"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/slide-best-practices.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-best-practices.json:960",
+       "comment": "任意の改善。前の版から同じで、今回の移行で生じた物ではない。contrast-measured（must）の check は「両方 RGB で明示された組の最小コントラスト比」、:976 の adaptation は「測れるのは両方の色が RGB で明示された組だけ」と書くが、実装は見出しの文字を測らない（.claude/skills/slide-clarity-review/scripts/extract_deck.py:12、SKILL.md:34）。:586 も、両方明示の組は contrast-measured が担うと書くので、色を明示した見出しは機械の検査で見たと読める。distinct-colors の check（:1024）と min-font の check（:529）にも、見出しを除く事が無い。見出しは点検員が画像で見る決まりが SKILL.md:34 にあり、contrast-minimum の check（:570）は見出しを除いていないので、合否が直ちに壊れる物ではない。check か adaptation に「見出しは測らず contrast-minimum で見る」と足すとよい。"
+      },
+      {
+       "criterion_id": "review.adversarial-subagent",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-best-practices.json:316",
+       "comment": "(1) 弱まりも意味の変化も無い。前の版（c7b3be9dcfb8。渡された slide-old.json は、改行をそろえた後の sha256 が git show の出力と一致）の 33 件から今の形を組み立て、normativity 以外の全欄（id・title・statement・rationale・check・adaptation・evidence の source_id/locator/quote・ext.category/severity/check/applies_when）を厳密に比べ、違い 0 件、順序も同じだった。両方の版の項目も読んで照らした。sources は、発行元・URL・種類・年・verification・期限が同じで、違いは mayer-aace の発行元名から「Mayer の原典の要約記事」の説明が外れ、note（:308）へ移った事だけ。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-best-practices.json:316",
+       "comment": "(1) 作成者の slide-cmp.py の欄の対応（rule→statement、check.how→check、check の残り→ext.check、severity・category・applies_when→ext）は正しく、「違い 0」の結論も正しい。ただし、evidence の locator・quote_kind、sources の全欄、normativity、項目の順序と id の重複は比べていない。applies_when は、最上位と ext のどちらにあっても一致と見る。これらはレビュアーの比較で補い、中身の問題は無かった。"
+      },
+      {
+       "criterion_id": "verification.gate-strength",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-best-practices.json:323",
+       "comment": "(1)(2) assertion-title（:323 と :335）と one-idea（:482 と :494）は、normativity が should、ext.severity が must。矛盾ではない。共通の検査（_shared/scripts/best_practices_catalog.py:411-413）が、license 未確認の出典だけを根拠にする項目の normativity を must にさせないためで、2 件の出典（:34、:108）はどちらも unconfirmed。採点は ext.severity だけを読み（slide_checks.py:89-110 の practice_rules）、normativity を使わない事は :1318 と SKILL.md:143 に書いてあるので、must の効きは前の版と同じ。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1318",
+       "comment": "(2) 読み方の説明は使い方と合う。clarity.json の軸が参照する 28 件は、重複なく全部カタログの id にある。参照されない 5 件（focal-spec・points-limit・raw-color・title-length・title-nonempty）は全部 deck-spec の検査で、SKILL.md:144 の説明と一致する。check_deck.py:246-257、finalize_review.py:157-164、gate.py:67・238 は、practice_rules を通した ext.severity・ext.check・ext.applies_when を使う。SKILL.md:50 は点検員に statement・check・ext.applies_when.deck.condition を渡し、ext.severity と normativity を渡さない。軸の配点・合格点 80・14 点の上限を持つ clarity.json とも食い違わない。"
+      },
+      {
+       "criterion_id": "verification.gate-strength",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-best-practices.json:701",
+       "comment": "(4) 出典の無い項目も、secondary だけを根拠にした must も無い。33 件とも fetched の出典を 1 つ以上引く。secondary は mayer-aace（:312）だけで、使うのは declutter-whitespace（severity は should。fetched の出典も 2 つ引く）だけ。must の 5 件（assertion-title・one-idea・contrast-minimum・contrast-measured・color-not-sole）は全部 fetched が根拠。validate_slide_data.py:155-156 も同じ条件を検査し、終了コード 0 だった。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: 公式原則のキャッシュの有無を見るリポジトリ単位の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: 公式原則のカタログの鮮度の検査。受け持ちは harness_check.sh。このカタログの出典の期限は retrieved_on と max_age_days で best_practices_catalog.py が見る。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: rules ではない。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: rules ではない。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: rules ではない。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: skill 配下の参照 .md ではなく JSON。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: commands ではない。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: commands ではない。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: agents ではない。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: agents ではない。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: agents ではない。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: settings ではない。JSON として読める事は確かめた。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: settings ではない。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: settings ではない。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "適用外: settings ではない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-best-practices.json:1",
+       "comment": "この対象に当たる項目。機械検査の対象外の種別なので、独立レビュアーの判定だけで見た。形の検査は best_practices_catalog.py check と validate_slide_data.py が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/slide-sources/fetch-log.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:3",
+       "comment": "(3) 出典と引用に合う。fetched の 16 件は全部記録があり、URL と取得日（fetched_on = retrieved_on）が一致し、excerpts の集合がカタログの引用の集合と過不足なく一致した。記録の無い mayer-aace は secondary で、how_to_read の説明どおり。保存本文 .tmp/work/CR-82/sb1/slide-best-practices（12-28 の取得分と、10-30 の cowan-2001）を --sources-dir に渡した validate_slide_data.py practices は終了コード 0 で、16 件の sha256 と全抜粋が本文と合った。mayer-aace の引用も保存本文にあった。URL への取り直しはしていない。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:41",
+       "comment": "(3) cowan-2001 だけ取得日が 2026-10-30 のままなのは正しい。12-28 の取り直しの本文（.tmp/work/CR-82/sb2）は 5,590 バイトの短いページで引用が無く、10-30 の本文の sha256 は記録と一致する。理由はカタログの note（slide-best-practices.json:73）にある。okabe-ito-cud（:150）は取得日だけが 12-28 に変わり sha256 が前の版と同じだが、カタログの note（:256）の「本文は同じだった」と合う。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:9",
+       "comment": "(1)(3) 前の版との違いは sha256 と fetched_on だけで、schema・出典の並び・url・method・excerpts は同じ。参考: README の既定の置き場 .tmp/slide-sources には 10 月の本文が残っているので、そこを --sources-dir に渡すと 14 件が sha256 mismatch になる。記録の誤りではない。取るたびに本文が少し変わる出典もあり、同じ日の sb1 と sb2 でも sha256 が違う物があった。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: 公式原則のキャッシュの有無を見るリポジトリ単位の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: 公式原則のカタログの鮮度の検査。受け持ちは harness_check.sh。出典の期限は slide-best-practices.json が持つ。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: CLAUDE.md ではない。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: rules ではない。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: rules ではない。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: rules ではない。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: SKILL.md ではない。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: skill 配下の参照 .md ではなく JSON。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: commands ではない。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: commands ではない。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: agents ではない。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: agents ではない。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: agents ではない。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: settings ではない。JSON として読める事は確かめた。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: settings ではない。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: settings ではない。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "適用外: settings ではない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/slide-sources/fetch-log.json:1",
+       "comment": "この対象に当たる項目。機械検査の対象外の種別なので、独立レビュアーの判定だけで見た。形の検査は validate_slide_data.py の --fetch-log が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS 1080ca03012a5203090d5b2e330b2c686746c324 .claude/skills/_shared/slide-best-practices.json",
+  "監査PASS 39b478a373c1ac38ab09b9f8ca68ab9ed3ab7c2e .claude/skills/_shared/slide-sources/fetch-log.json"
+ ]
+}
