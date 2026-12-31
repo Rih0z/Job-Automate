@@ -5,7 +5,7 @@ when_to_use: "MCP サーバーを作った・直した後、登録や公開の�
 argument-hint: "[MCP サーバーのディレクトリのパス] [general|log-analysis]"
 metadata:
   provenance: official-derived
-  version: "1.2.3"
+  version: "1.2.4"
   updated: "2026-12-31"
 ---
 
@@ -43,7 +43,7 @@ Agent ツールで `readonly-reviewer` を起動し、次だけを渡す:
 
 - 対象のディレクトリの完全パスと、手順 1 の 2〜4 の事実
 - profiles.json と、使う profile が引くカタログの完全パス（`log-analysis` では log-analysis.json も）
-- 指示: 「profiles.json の選んだ profile の全項目について、カタログの check で判定し、PASS・FAIL・N/A と根拠（file:行）を返す。N/A は na_policy の allowed の項目と条件だけ。条件つきの check は当たる物が無ければ PASS。求める成果物が無ければ FAIL。should の FAIL に、手順 1 の 4 の場所に直さない理由が書いてあれば、その理由が妥当かも判定する。profile を選んだ理由を書く。1 行 1 項目で「<項目 ID> | <PASS/FAIL/N/A> | <根拠 file:行 と一言>」の形で返す」
+- 指示: 「profiles.json の選んだ profile の全項目について、カタログの check で判定し（その profile の `overlap`・`extra_items_note`・`normativity_override`・`direction_override`・`reading_notes` に書かれた項目は、書かれたとおりに合わせて当てる）、PASS・FAIL・N/A と根拠（file:行）を返す。N/A は na_policy の allowed の項目と条件だけ。条件つきの check は当たる物が無ければ PASS。求める成果物が無ければ FAIL。should の FAIL に、手順 1 の 4 の場所に直さない理由が書いてあれば、その理由が妥当かも判定する。profile を選んだ理由を書く。1 行 1 項目で「<項目 ID> | <PASS/FAIL/N/A> | <根拠 file:行 と一言>」の形で返す」
 
 返答の 1 行の例: `mcp-server-authoring.transport.stdio-logs-to-stderr | FAIL | server.py:44 の print が標準出力に書き、stdio の流れを壊す`
 
