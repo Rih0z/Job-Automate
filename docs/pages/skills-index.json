@@ -92,7 +92,7 @@
         },
         {
           "type": "p",
-          "html": "詳細な評価基準（<code>workflows/software-development/review-*.md</code> / <code>skills-building-guide.md</code>）も一緒にコピーすると、埋め込みの簡易基準ではなく詳細なチェックリストを使って評価する。"
+          "html": "<code>/review-changes</code> と <code>/review-implementation</code> は、レビューするプロジェクトの <code>workflows/software-development/</code> に、同じ名前の文書（<code>review-changes.md</code>・<code>review-implementation.md</code>）があれば、その詳細なチェックリストも使う。<code>/review-changes</code> では、軸と配点は手順書の表のままで、チェックリストは追加の確認項目になる。<code>/review-skill</code> は、自分のフォルダの <code>criteria/skill-quality.json</code> で採点する。"
         }
       ]
     },
