@@ -421,9 +421,9 @@
               "<code>P2</code>",
               "1",
               "<code>rules</code> + <code>catalog</code> + <code>skill:agent-harness-bootstrap</code> + <code>skill:harness-compliance-audit</code> + <code>skill:review-gate</code> + <code>skill:review-skill</code>",
-              "進行中",
+              "保留",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
-              "",
+              "判断のページの 25〜27・35・36 の返事",
               "<code>CR-199</code>（会社のアドレスの commit を止める hook を、ほかの 2 つのリポジトリにも入れる）"
             ],
             [
@@ -2036,7 +2036,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 進行中　日付: 2026-12-31"
+              "html": "状態: 保留　日付: 2027-01-01"
             },
             {
               "type": "p",
