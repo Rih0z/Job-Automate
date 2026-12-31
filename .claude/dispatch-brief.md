@@ -12,13 +12,15 @@ R は、起点が渡すリポジトリのルート（完全パス）。課題の
 4. CLAUDE.md・AGENTS.md・[agent-separation.md](agent-separation.md) の「審査の重さ」に従う。作りは単純に（KH-0020）。コードは試験を先に書いて落ちた記録を残す。審査・採点は別エージェントに頼み、自分で合否を出さない。合格してから commit する。合格に残った軽い指摘は直さず報告に書く。
    - skill の採点の依頼文に「principle_evidence の行番号は 1 つの整数だけ。範囲や注記つきは保存を断られる」と最初から書く。
 5. hook・権限に止められたら、語を分割する・別の道具や script に包むなどで通さず、止まった理由を報告する。読み取りは Read・Grep を使う。審査役への依頼文にもこの 1 文を入れる。
+   - Bash の文に、入力待ちになる命令（引数の無い `cat` など）を書かない。背景に回した命令は、終わりに、自分が始めた process の残りを確かめて id で止める。`timeout` で切った試験は、残った子も確かめる。
 6. commit は Bash で `git -C '<完全パス>' commit -q -m '…'` を単独で打つ（単一引用符。帰属の行は `-m` を重ねる。`git add -- <パス>` と push は別の呼び出し）。文には課題の番号と短い題名を書く。その前に、同じ作業ツリーで次を通す（Python は `PYTHONUTF8=1` で動かす）:
    - `python .claude/skills/docs-portal-html/scripts/build_portal.py render docs/site.json` と `verify docs/site.json`（ERROR 0）
    - `python .claude/skills/_shared/scripts/file_issue.py check`（violations=0）
    - `python .claude/skills/_shared/scripts/check_compliance_status.py`（終了コード 0）
    - `python .claude/hooks/doc_hygiene.py check --staged`
    - どの課題でも、[agent-separation.md](agent-separation.md) の「監査の記録」の命令を動かす。自分が変えた file が並んだら、軽い変更のほかは、監査して記録を残してから commit する。ほかの file が並んだら、直さずに報告に書く。
-   - シェルか Python の file を変えた時は `python .claude/skills/_shared/scripts/lint_code.py`（CI と同じ書き方の検査。省くと main の検査が落ちる）
+   - シェルか Python の file を変えた時は `python .claude/skills/_shared/scripts/lint_code.py`（CI と同じ書き方の検査。省くと main の検査が落ちる。新しい file は先に `git add` する）
+   - docs と実装の対応表に「確かめた」と記録するのは、実際に読んで照らした所だけにし、読んだ範囲を書く。`verified` は 1 項目に 1 件だけ
    - skill の下の試験を変える時は、同じ変更で、標準ライブラリだけで動く script を起動する `sys.executable` に `-S` を付ける（外の package を使う物と、起動の形そのものを試す物は除く。それだけのために skill を変えない）。
    - ベストプラクティスのカタログか `index.json` に触れる時は、先に作業ツリーを最新の origin/main に合わせる（登録簿に items の宣言が要り、古い版では検査が止める）。
    - SKILL.md に `review-conflict-policy` の文字列を足した時は、同じ commit で `.claude/skills/_shared/review-conflict-policy.json` の `adopted_by` にもその skill の行（skill と where）を足す（検査 V10）。
@@ -26,6 +28,7 @@ R は、起点が渡すリポジトリのルート（完全パス）。課題の
    - 載せ直した後と、`.claude/doc-coverage.json`・採点の記録を変えた後は、`docs/impl-docs-status.html` が古くなることがある。送る直前に、最新の origin/main の上で render と verify を通す。ぶつかるのが docs の HTML だけなら、手で直さず render で作り直す。
 8. push の後、`gh run list --workflow checks.yml` で自分の回を見る。落ちていれば直す。
 9. 端末の負荷と温度に気をつける。重い試験は 1 度に 1 本、審査のエージェントは 1 度に 1 つ。試験は、関係する物を先に単独で流し、全件は最後に 1 回。
+   - 手元の GPU でモデルを動かす時は、先に起点へ、温度と時間の上限を見張る道具を示す。上限はゆるめない。
 10. 公開リポジトリなので、会社名・ほかのリポジトリの名前とパス・個人のアドレスを、追跡されるファイルと commit の文に書かない（対象は T1・T2 と書く）。ほかのリポジトリへの反映は、起点が渡す文で任された時だけ行う。
 11. 人の判断が要る点は決めずに、「問い」として選択肢・起きること・推奨と理由を付けて返す。
 12. 最後に「終えた」か「止まった」（理由も）と、次を返す: origin に入った後の commit、変えた file、合格の条件（acceptance）ごとの結果と根拠、審査の点数と記録のパス、CI の結果、台帳の note の文案（事実だけを短く）、失敗した事、確かめていない事、別に気づいた事。
