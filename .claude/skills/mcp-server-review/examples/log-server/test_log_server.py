@@ -9,6 +9,7 @@ import importlib.util
 import io
 import itertools
 import json
+import math
 import os
 import random
 import re
@@ -745,6 +746,12 @@ class PathTest(Case):
                     code, out, err = self.main("ingest", "--type", "jsonl", "--db", db, "--logs", logs, "ok.log")
                     self.assertEqual((code, out), (2, ""))
                     self.assertRegex(err, f"^INPUT ERROR: .*{option}.*{reason}")
+        for place in (":memory:", "./:memory:"):  # SQLite が、ファイルを作らずメモリーに入れる名前
+            with self.subTest(place=place):
+                code, out, err = self.ingest("ok.log", type="jsonl", db=place)
+                self.assertEqual((code, out), (2, ""))
+                self.assertRegex(err, "^INPUT ERROR: .*--db.*:memory:")
+                self.assertEqual(self.ingest("ok.log", "--check", type="jsonl", db=place)[0], 0)  # 確かめるだけなら、DB は開かない
         self.assertEqual(self.ingest("ok.log", type="jsonl", logs=self.tmp / "nope")[0], 2)
         self.assertEqual(self.ingest("ok.log", type="jsonl", logs=self.logs / "ok.log")[0], 2)
         self.assertEqual(self.ingest("ok.log", type="jsonl", db=self.tmp / "nope" / "x.db")[0], 2)
@@ -833,6 +840,7 @@ FORMS = [
     ('<add key="password" value="{}"/>', '<add key="password'), ('"password";"{}"', '"password'),
     ("'--password' '{}'", "'--password"),
     ("--password {}", "--password"), ("-password {}", "-password"), ("run (--db-password {})", "run (--db-password"),
+    ("**password**: {}", "**password"), ("`api_key`: {}", "`api_key"), ("(token) = {}", "(token"), ("Password *: {}", "Password"), ("( token ) = {}", "( token"), ("| *secret* | {} |", "| *secret"),
     ('<password value="{}"/>', "<password"), ("Bearer {}", "Bearer"), ("x BEARER\t{} y", "x BEARER"),
 ]
 NOISE = ("\x1b[0m", "\x1b[?25l", "\x1b[0 q", "\x1b[1;31m\x1b[K", "\x9b0m", "\x1b(B\x1b[m", "\x1b]8;;http://h/\x07", "\x1b]8;;\x1b\\",
@@ -913,7 +921,16 @@ class MaskTest(Case):
         for key in ("name", "key", "field", "header", "Name"):
             cases.append(({key: "password", "value": V, "n": 1}, {key: "password", "value": R, "n": R}, 2))
         cases.append(({"name": "headers[Authorization]", "value": V}, {"name": "headers[Authorization]", "value": R}, 1))
-        cases.append(({"name": "password", "key": "k", "value": V}, {"name": "password", "key": "k", "value": R}, 1))
+        # 名前の欄に語があれば、ほかの欄は、名前の欄に使う名前の物も値とみなす。語で終わる欄が 2 つ以上なら、どれが名前か決められないので全部伏せる
+        cases += [
+            ({"name": "password", "key": "k", "value": V}, {"name": "password", "key": R, "value": R}, 2),
+            ({"name": "password", "key": V}, {"name": "password", "key": R}, 1),
+            ({"key": V, "name": "password"}, {"key": R, "name": "password"}, 1),
+            ({"field": "password", "Header": {"a": V}, "n": 1}, {"field": "password", "Header": R, "n": R}, 2),
+            ({"name": "password", "key": V + "-token"}, {"name": R, "key": R}, 2),
+            ({"header": "Authorization", "name": "x-token", "value": V}, {"header": R, "name": R, "value": R}, 3),
+            ({"name": "a", "key": "b", "value": "c"}, {"name": "a", "key": "b", "value": "c"}, 0),
+        ]
         for value, want, n in cases:
             with self.subTest(value=str(value)[:80]):
                 self.assertEqual(log_db.mask_attrs(value), (want, n))
@@ -1000,7 +1017,7 @@ class MaskTest(Case):
                 self.assertEqual(log_db.mask_text(text), (text, 0))
 
     def test_noise_in_every_form(self):
-        words = re.compile("password|Authorization|X-Auth-Token|Bearer", re.IGNORECASE)
+        words = re.compile("password|Authorization|X-Auth-Token|Bearer|api_key|token|secret", re.IGNORECASE)
         for (form, _), noise in itertools.product(FORMS, NOISE):
             text = words.sub(lambda found: found[0] + noise, form, count=1).replace("{{", "{").replace("}}", "}").replace("{}", V)
             with self.subTest(text):
@@ -1062,18 +1079,20 @@ class MaskTest(Case):
             with self.subTest(form):
                 self.assertEqual(log_db.mask_text(form.replace("{}", V)), (form.replace("u:{}", R).replace("{}", R), 1))
         self.assertEqual(log_db.mask_text(f"token=a https://u:{V}@h"), (f"token {R}", 1))
-        for form, kept in (("https://u:{}＠h x", "https://"), ("https：／／{}@h x", "https：／／"), ("a://u:{}@h b://u:{}＠h", f"a://{R}@h b://")):
+        for form, kept in (("https://u:{}＠h x", "https://"), ("https：／／{}@h x", "https：／／"), *((f"https:{s}{s}{who}h x", f"https:{s}{s}") for s in ("\\/", "\\\\/") for who in ("{}@", "u:{}@", "u:{}＠", "：／／?@:{}@")),
+                           ("a://{}@h b:\\/\\/{}@h", f"a://{R}@h b:\\/\\/"), ("a://u:{}@h b://u:{}＠h", f"a://{R}@h b://")):
             with self.subTest(form):
                 n = 1 + kept.count(R)
                 self.assertEqual(log_db.mask_text(form.replace("{}", V)), (f"{kept} {R}", n))
-        for text in ('["https://h","a@b"]', "'https://h','a@b'", "<https://h>a@b", "http://h:80/p@x", "http://h/a@b", "mail a@b", "https://h a@b"):
+        for text in ("http:\\/\\/h:80\\/p@x", "http:\\/\\/h\\/a@b", '{"url":"https:\\/\\/h","mail":"a@b","status":500}',
+                     '["https://h","a@b"]', "'https://h','a@b'", "<https://h>a@b", "http://h:80/p@x", "http://h/a@b", "mail a@b", "https://h a@b"):
             with self.subTest(text):
                 self.assertEqual(log_db.mask_text(text), (text, 0))
 
     def test_word_inside_url_hides_the_rest(self):
         # URL の置き換えが語を先に消すと、値の @ より後ろが残る
         for form, kept in (("x://h;user=sa;password=P@{}", "x://"), ("https://h?token=a@{}&x=1", "https://"), ("x://h:1433;password=P@{}", "x://"),
-                           ("x://{};password=P@{}", "x://"), ("x://{};password=P＠{}", "x://"), ("x://h;password\x1b[0m=P@{}", "x://"),
+                           ("x://{};password=P@{}", "x://"), ("x://{};password=P＠{}", "x://"), ("x://h;password\x1b[0m=P@{}", "x://"), ("x:\\/\\/h;password=P@{}", "x:\\/\\/"),
                            ("x://h\\i;password=P@{};encrypt=true", "x://"), ("https://x-access-token:{}@h/p", "https://"),
                            ("a://u@h b://u:{}＠h token={}", f"a://{R}@h b://"), ("a://uuuuuuuuuuuuuuuu@h b://u:{}＠h", f"a://{R}@h b://"),
                            ("x://h/p?token=a@{}", "x://h/p?token"), ("a://u:{}@h x://h;password=P@{}", f"a://{R}@h x://")):
@@ -1111,21 +1130,37 @@ class MaskTest(Case):
         units = ["password", "a", "--a-", 'password="', "password'", "password=", "password= ", "password ", "<password ",
                  "-password ", "\\", "bearer ", "://a:", "'password' ", 'password\\"', "://", 'password" ', "<a", "-", "token,",
                  "://a", "://a@", "BEGIN ", "BEGIN PRIVATE", "password：", "\x1b[", "\x1b[0m", "\x1b[0", "\x1b(", "\x1b]", "\x9d", "\x1b]a", "--BEGIN ", "://a＠",
-                 "password\u200b", "あ", "api key ", "\u200b"]
+                 "password\u200b", "あ", "api key ", "\u200b", ":\\/\\/a", ":\\/\\/a:", ":\\", "password)", "password*`"]
         shapes = ["password\u200b", "\x1b[0", "あ", "password", "password ", "-", "a ", "a", "token.", "bearer ", " ", "[password]"]
 
-        def text(unit):
-            return (unit * (200000 // len(unit) + 1))[:200000]
+        def text(unit, size):
+            return (unit * (size // len(unit) + 1))[:size]
 
-        jobs = [(u, log_db.mask_text, text(u)) for u in units]
-        for u in shapes:
-            long = text(u) + "!x"
-            jobs.append((u, log_db.mask_attrs, [long, "x", {long: 1, "name": long}]))
-        for unit, function, value in jobs:
+        def line(unit, size):
+            return text(unit, size) + " key"  # 語の断片。無い行は、正規表現を当てる前の速い確かめで終わる
+
+        def attrs(unit, size):
+            long = text(unit, size) + "!x"
+            return [long, "x", {long: 1, "name": long}]
+
+        # 正規表現の戻りの多さは、時間でしか測れない。端末の重さに左右されにくいように、秒数でなく、長さを 8 倍にした時の
+        # 比で見る（長さに比例なら 8、2 乗なら 64）
+        jobs = [(u, log_db.mask_text, line) for u in units]
+        for start, unit in itertools.product(("://", ":\\/\\/", "password", "-", "<"), "a :-\\"):  # 1 つの始まりの後に、長い並び
+            jobs.append((start + unit, log_db.mask_text, lambda _, size, start=start, unit=unit: start + line(unit, size)))
+        jobs += [(u, log_db.mask_attrs, attrs) for u in shapes]
+        for unit, function, make in jobs:
             with self.subTest(unit=unit, function=function.__name__):
-                start = time.perf_counter()
-                function(value)
-                self.assertLess(time.perf_counter() - start, 10)
+                values = [make(unit, size) for size in (2000, 16000)]
+                best = [math.inf, math.inf]
+                for turn in range(15):  # ほかの作業に邪魔された回を捨てるため、一番速い値どうしを比べる
+                    for i, value in enumerate(values):
+                        start = time.perf_counter()
+                        function(value)
+                        best[i] = min(best[i], time.perf_counter() - start)
+                    if turn >= 4 and best[1] < 24 * best[0]:
+                        break
+                self.assertLess(best[1] / best[0], 24)
 
 
 class QueryTest(Case):
@@ -1468,7 +1503,7 @@ class QueryFailureTest(Case):
         self.write("a.log", '{"msg": "x"}')
         self.assertEqual(self.ingest("a.log", type="jsonl")[0], 0)
         with contextlib.closing(sqlite3.connect(self.db)) as con, con:
-            con.execute("UPDATE meta SET value = '1' WHERE key = 'schema_version'")
+            con.execute("UPDATE meta SET value = '1.1' WHERE key = 'schema_version'")
         before = self.db.read_bytes()
         for call in self.calls():
             self.refused(call, "新しい DB")
