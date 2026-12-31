@@ -973,6 +973,27 @@ class TestCli(Base):
                                        "--out", str(self.home / "r.json")]), 2)
         self.assertFalse((self.home / "r.json").exists())
 
+    def test_cli_out_refuses_existing_path(self):
+        outp = self.outdir / "keep.txt"
+        outp.write_text("old", encoding="utf-8")
+        sub = self.outdir / "sub"
+        sub.mkdir()
+        for path in (outp, sub):
+            code, _, err = self.run_main(["--target", str(self.tgt), "--rules", str(self.rules_file()), "--out", str(path)])
+            self.assertEqual(code, 2)
+            self.assertIn("--out", err)
+        self.assertEqual(outp.read_text(encoding="utf-8"), "old")
+        self.assertEqual(sorted(p.name for p in self.outdir.iterdir()), ["keep.txt", "sub"])
+
+    def test_cli_out_refuses_dangling_link(self):
+        link = self.outdir / "link.json"
+        try:
+            link.symlink_to(self.outdir / "missing.json")
+        except OSError:
+            self.skipTest("symlink を作れない環境")
+        self.assertEqual(self.code_of(["--target", str(self.tgt), "--rules", str(self.rules_file()), "--out", str(link)]), 2)
+        self.assertTrue(link.is_symlink())
+
     def test_cli_out_refuses_default_rules(self):
         root = self.base / "copyroot2"
         scripts = root / ".claude" / "skills" / "skills-audit" / "scripts"
@@ -1134,13 +1155,11 @@ class TestCli(Base):
 
     def test_cli_out_atomic_no_partial_file(self):
         outp = self.outdir / "r.json"
-        outp.write_text("old", encoding="utf-8")
         with mock.patch.object(M().os, "replace", side_effect=OSError("disk")):
             code, _, _ = self.run_main(["--target", str(self.tgt), "--rules", str(self.rules_file()),
                                         "--out", str(outp)])
         self.assertEqual(code, 3)
-        self.assertEqual(outp.read_text(encoding="utf-8"), "old")
-        self.assertEqual(sorted(p.name for p in self.outdir.iterdir()), ["r.json"])
+        self.assertEqual(sorted(p.name for p in self.outdir.iterdir()), [])
 
     def test_script_has_no_network_or_subprocess_imports(self):
         src = SCRIPT.read_text(encoding="utf-8")

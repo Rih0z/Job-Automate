@@ -7,7 +7,7 @@
 
 - 規則（検査の重さと params）の正本は _shared/tool-and-description-rules.json の roster_checks。
   この script は重さの既定値を持たない。
-- target・home・規則は読むだけで書き換えない。書くのは --out のファイルだけ。
+- target・home・規則は読むだけで書き換えない。書くのは --out のファイルだけで、始めた時に既にある path なら、書かずに終わる。
 - ネットワーク・外部コマンドを使わない。資格情報を読まない（読むのは項目の md と検査の候補だけ）。
 - 終了コード: 0 = error なし、1 = error あり、2 = 入力の誤り、3 = 想定外の例外。
 """
@@ -844,8 +844,8 @@ def _validate(args, rules_path: str):
                 t = _real(root)
                 if o == t or o.startswith(t.rstrip(os.sep) + os.sep):
                     raise InputError(f"--out が {label} の中にある（読むだけの入力には書かない）")
-        if _real(args.out) == _real(rules_path):
-            raise InputError("--out が rules と同じファイル（読むだけの入力には書かない）")
+        if os.path.lexists(args.out):
+            raise InputError("--out が既にある（上書きしない。まだ無い名前にする）")
 
 
 def _utf8_stream(stream) -> None:

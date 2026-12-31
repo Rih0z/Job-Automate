@@ -8,11 +8,11 @@ description: |
   工程（仕様・設計・テスト・実装・リリース）ごとの合否ゲートは review-gate、
   skill 定義の採点は review-skill を使う。
 disable-model-invocation: true
-allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py *) Bash(mkdir -p .tmp/work*) Bash(claude -p --restricted --safe-mode --strict-mcp-config --tools Read --no-session-persistence --output-format stream-json --verbose *)
+allowed-tools: Read Bash(python .claude/skills/_shared/scripts/review_target_snapshot.py --output .tmp/work/*) Bash(mkdir -p .tmp/work)
 argument-hint: "[ファイルパス | コミット範囲（例: HEAD~3..HEAD）]"
 metadata:
   provenance: official-derived
-  version: "1.5.4"
+  version: "1.5.5"
 ---
 
 # /review-changes — 変更レビュー（エージェント分離実行）
@@ -27,6 +27,7 @@ metadata:
 - git リポジトリ内で実行する（git diff / git log が使える状態）。
 - 評価基準は下記「既定の評価基準」（4 軸・配点・軸ごとの採点目安）を SKILL.md 内に持つ。この手順には Git、Python、固定対象の読取り手順を実行できる環境が必要。プロジェクトに評価基準ファイル（例: `workflows/software-development/review-changes.md`）があれば任意の補助として渡すが、軸・配点・判定表は既定のまま変えない。
 - この skill はフォルダ外の共有ファイル `.claude/skills/_shared/scripts/review_target_snapshot.py` と `.claude/skills/_shared/review-snapshot-reader.md` に依存する。別のプロジェクトへ移すときは skill フォルダと一緒にこの 2 つも同じ相対パスで写す（`docs/skills-index.html`〈正本 `docs/pages/skills-index.json`〉の `cp -r` は skill フォルダだけを写すので、2 つは別に写す）。
+- 事前に許可してあるシェルの命令は、`mkdir -p .tmp/work` と、出力先を `.tmp/work/` で始めた対象の固定（`review_target_snapshot.py --output .tmp/work/…`。`--output` を最初に書く）だけ。`aux/` の作成・ファイルへの書き出し・レビュアーの起動（`claude -p`）は、実行の前に利用者の確認が出ることがある。
 - 親は Bash で対象を固定し、別の読取り専用セッションを起動する。固定対象の読取り手順で制限した Read のみをレビュアーに許可する。
 
 ## 既定の評価基準
@@ -177,6 +178,7 @@ metadata:
 
 ## 更新履歴
 
+- 1.5.5: 事前の許可を狭くした（CR-247）。`mkdir -p .tmp/work*` は、後ろに別のパスを足した形にも当たり、`.tmp/work` の外にもフォルダを作れたので、親ディレクトリを作る形だけにした。対象の固定も、出力先が `.tmp/work/` で始まる形だけにした。`claude -p` の許可は外した。手順の形（`cd` の後に標準入力で渡す）は許可があっても確認になり、後ろに別のオプションを足すなど、手順に無い形を確認なしで通していたため（2.1.358 で確かめた）。採点は変えない。
 - 1.5.4: 事前の許可（`allowed-tools`）から `git show` と `git log` を外した（CR-247）。`git show *` の形の許可は、出力を file に書く指定（`--output`）の付いた命令にも当たるため。読むだけの `git show`・`git log` は、許可が無くても Claude Code が確認なしで動かす。手順の `>` で書き出す命令は、外す前と後で動きが同じ（ふつうの設定では書き出し先の確認が出て、編集を自動で通す設定では確認なしで動く。この 2 つの設定を、使い捨ての skill で確かめた）。採点は変えない。
 - 1.5.3: 書かれていない事の指摘が、引用できないために落ちて点が高く出ていた所を直した。「記述なし」と探した範囲を書けば出せる（CR-197）。軸・配点・判定帯は変えていない。「試験が無い」の決まりが先なのは前と同じ。コミット範囲のレビューで差分外の設定を渡す時は、終点の版を取る。レビュアーに渡す物の一覧を、ステップ1で置く物に合わせた。
 - 1.5.2: 確認なしで使える `claude -p` を、固定対象の読取り手順のオプションを全部付けた形だけに絞った（CR-112）。採点は変えない。書かれたとおりに打つと失敗したコマンド 2 つ（`aux/` を作る前の書き出し、`cd` の後の相対パス）を直した。

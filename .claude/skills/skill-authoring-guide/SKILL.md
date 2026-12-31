@@ -3,7 +3,7 @@ name: skill-authoring-guide
 description: "Reference manual (based on Anthropic's official 'The Complete Guide to Building Skills for Claude') for designing, structuring, and testing SKILL.md files and Claude Code slash commands: folder structure, YAML frontmatter rules, progressive disclosure, instruction-quality patterns, and a pre-publish checklist. Use when the user asks to 'Skillを作りたい', 'SKILL.mdの書き方を教えて', 'スキル作成のベストプラクティスを確認して', 'descriptionの書き方', 'frontmatterに何を書く？', 'スキルを新規設計したい'. Not for: auditing a just-edited skill against official practices (use harness-compliance-audit), scoring a skill or command after an update (use /review-skill), or whole skill-system audits (use skills-audit); this guide is a reference to consult while writing, not an executor."
 metadata:
   provenance: official-derived
-  version: "1.4.3"
+  version: "1.4.4"
 ---
 
 # Claude Skills 作成マニュアル
@@ -95,7 +95,7 @@ your-skill-name/
 
 ### 個人用にカスタマイズする場合
 
-既存の共有 skill（project 直下 `.claude/skills/`）を個人用に調整したい時は、**ゼロから作り直さず**、skill のディレクトリごと（SKILL.md だけでなく `references/`・`scripts/` なども）`~/.claude/skills/<別名>/` にコピーし、frontmatter の `name` も同じ別名に変えてから、内容を変更する。本文にディレクトリの外へのパス（`.claude/skills/...` で始まるコマンドなど）があれば、コピー先で動く形に直す。既存の動作する実装を土台にでき、車輪の再発明を避けられる。**別名にすること**でチーム共有 skill との名前衝突（shadowing、同名なら user-level が project-level を覆い隠す）も避けられる。
+既存の共有 skill（project 直下 `.claude/skills/`）を個人用に調整したい時は、**ゼロから作り直さず**、skill のディレクトリごと（SKILL.md だけでなく `references/`・`scripts/` なども）`~/.claude/skills/<別名>/` にコピーし、frontmatter の `name` も同じ別名に変えてから、内容を変更する。本文にディレクトリの外へのパス（`.claude/skills/...` で始まるコマンドなど）があれば、コピー先で動く形に直す。既存の動作する実装を土台にでき、車輪の再発明を避けられる。**別名にすること**でチーム共有 skill との名前衝突（shadowing、同名なら user-level が project-level を覆い隠す）も避けられる。写した skill の本文に、写し元のパスと写した時の版（`version` か commit）を書いておく。写し元が直った時は、書いた版と今の写し元の差分を見て、要る直しを写しにも入れる（書かないと、古くなった写しに気づけない。`tool-and-description-rules.json` の TD-16）。
 
 ---
 
@@ -279,7 +279,8 @@ Claude Code では custom commands は skills に統合されている。`.claud
 
 ## 更新履歴
 
-- 1.4.3（2026-12-28、現行）: 行数の目安の番号は、行数を書いた行だけに置く形に戻した（CR-206）。
+- 1.4.4（2026-12-31、現行）: 個人用に写した skill に、写し元のパスと版を書き、後で差分を見ることを書いた（CR-247）。
+- 1.4.3（2026-12-28）: 行数の目安の番号は、行数を書いた行だけに置く形に戻した（CR-206）。
 - 1.4.2（2026-12-28）: 行数の目安の番号が、どの file の物かを書いた（CR-206）。
 - 1.4.1（2026-12-27）: SKILL.md の行数の目安を 2 節に書いた（CR-225）。
 - 1.4（2026-12-25）: 個人用に写す時は、ディレクトリごと写して `name` も変えることを書いた（CR-215）。

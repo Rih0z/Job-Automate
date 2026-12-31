@@ -2,10 +2,10 @@
 name: harness-placement-review
 description: "決まり・手順・連携を CLAUDE.md・rules・skill・subagent・hook・permissions・MCP・plugin・output style のどれに置くかを、Anthropic 公式の判定表で決める。新しい要望の置き場を決めて形を整えた案を出す手順 A（定期実行など、自律して繰り返し動くエージェントの設計の確かめを含む）と、今の harness 全体を棚卸しして置き違い・肥大を別エージェントが判定する手順 B を持つ。Use when the user asks 'このルールはどこに置くべき', 'skill にするか hook にするか', 'plugin にするタイミング', 'rule にするべきか', 'CLAUDE.md が肥大化した', 'ハーネスの振り分けをレビューして', '定期実行のエージェントの設計を見て'. 使わない場面: 変更したファイルが種類ごとの書き方に従うかの監査（harness-compliance-audit）、skill 1 件の採点（review-skill）、skill の品質の一括監査（skills-audit）、CLAUDE.md の生成（agent-harness-bootstrap）。"
 argument-hint: "[A 要望・決まりの文 | B 対象リポジトリのパス（省略可）]"
-allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py *) Bash(wc:*) Bash(git ls-files:*)
+allowed-tools: Read Glob Grep Agent Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness *) Bash(python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --resolve *) Bash(wc:*) Bash(git ls-files:*)
 metadata:
   provenance: official-derived
-  version: "1.3.3"
+  version: "1.3.4"
 ---
 
 # harness-placement-review — 仕組みの置き場の判定と棚卸し
