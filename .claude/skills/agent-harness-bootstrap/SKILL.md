@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.62
+  version: 1.8.63
 ---
 
 # CLAUDE.md 生成 harness
@@ -41,6 +41,7 @@ metadata:
 | `operational-knowhow.md` | 本スキル独自の運用ノウハウの詳細本文（スケール調整・標準セット・governance.md 項目群・handoff/issue 運用・レビューサイクル等、下記索引の全項目） | Step 1〜8 全般。索引だけで足りない時に参照 |
 | `official-sources.md` | 公式 URL ごとの確認項目表と構造化データの再取得条件 | 公式準拠の核 |
 | `operational-knowhow-index.md` | 独自運用ノウハウの項目一覧（索引） | Step 1 / Step 2 |
+| `../issue-lifecycle-tracking/references/issue-tracker-config.md` | 対象の `.claude/issue-tracker.json` の書き方の例（別の skill の file） | Step 8 で `issue-tracker` を選んだ時 |
 | `step7-reviewer-procedure.md` | Step 7 のレビュアの実施事項・受け渡し・合格基準 | Step 7 |
 | `step8-step9-output-and-verify.md` | 採用セットの作り方（下書き dir に作る）・最終報告・Step 9 の手順 | Step 4（rules・settings.json・hook の script 等を作る時）/ Step 8 / Step 9 |
 | `maintainer-checklist.md` | 本スキル更新者向けメンテ checklist（生成物評価には無関係） | 本スキル改修時 |
@@ -84,6 +85,7 @@ URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `per
 | `harness-setup-review` skill・`skills-audit` skill・`_shared/anthropic-best-practices.json` | 無い場合は別エージェントに `criteria/porting-reconciliation.json`・`rubric.md`・`provenance.json`・対象の `harness-selection.json`・対象ルート・最終報告の「4. 由来別の選択結果」と「5. スケール調整で落とした要素と理由」に入れる内容の下書きを渡して同じ観点で突合させ、公式 URL は WebFetch で直接確認する。鮮度の命令（`official-sources.md` の「構造化データ」）は、`_shared/scripts/anthropic_catalog.py` か集約 JSON が無ければ省き、WebFetch も失敗したら中断する |
 | 移植元 clone の置き場 `.setup-automate/` と handoff 用 `.tmp/` | 実際に使った置き場を対象の `.gitignore` に追記する（標準では `.tmp/handoffs/` だけは追跡する。追跡しない時と書き方は operational-knowhow.md「handoff 管理」の同期と script の項） |
 | このリポジトリの `.claude/hooks/*.sh`（skill の外。commit 前・Stop・handoff を書く前の検査）と、issue-lifecycle-tracking の `scripts/issue_tracker.py` | hook を持ち込まない移植先では、Step 8 の「hook を持ち込まない時」のとおり手で検査を実行する。`issue_tracker.py` は issue-lifecycle-tracking の `scripts/` から取る。issue-lifecycle-tracking を選ばない移植先でも、JSON の finding 台帳（json_findings の source）だけで `issue-tracker` を使える（台帳の note） |
+| bash と git（Windows では Git for Windows〈<https://git-scm.com/downloads/win>〉で入る） | 代替は無い。`scripts/` の実行に要る |
 | 動作する python（`python3` / `python` / `py` のいずれか。`scripts/` の検査と state 管理、`handoff_lifecycle.py` が使う） | 代替は無い。`provenance-check.sh` は「動作する python が見つからない」で FAIL するので、python を入れてから Step 0 を始める（入れ方は公式の手引き: <https://docs.python.org/3/using/>。Windows では、script は `WindowsApps` フォルダの下の物を、動く物でも使わない。入れた後、Git Bash の `command -v python3 python py` に、`WindowsApps` の下でないパスが 1 つ以上出ることを確かめる。出なければ、`python.exe` の実体があるフォルダを PATH の先頭に足す） |
 
 ---
@@ -170,7 +172,7 @@ paths:
 [ルール本文]
 ```
 
-rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / `description` 等は無視されるので書かない。用途の説明は本文の 1 行目に書く）。`paths:` に一致するファイルを Claude が Read した時に load される（公式仕様）。常時 load させたい場合は `paths:` を省略する（起動時に自動で読まれるので `@import` は不要）。
+rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / `description` 等は無視されるので書かない。用途の説明は本文の 1 行目に書く）。`paths:` に一致するファイルに Claude が Read・Write・Edit を使った時に load される（公式仕様。シェルでの書き換えでは load されない）。常時 load させたい場合は `paths:` を省略する（起動時に自動で読まれるので `@import` は不要）。
 
 ### Step 4: テンプレートで組み立て
 
@@ -211,11 +213,11 @@ Step 7 に合格した下書き dir の生成物（選択記録を含む）を�
 
 script の移植（検証の前に置く。Step 9 の `--target` は、選んだ要素の script と台帳が対象に在ることを確かめる）: 対象で `handoff-management` が選択済みなら `scripts/handoff_lifecycle.py` を対象の `.claude/scripts/` にコピーする（`session-restore-hook` も選択済みなら `scripts/handoff-remind.sh` も同じディレクトリにコピーして SessionStart に登録する）。
 
-記録と検査の script・hook の移植（`knowhow-ledger`・`issue-tracker`・機械で止める hook・`session-ledger`・`local-targets`・`local-propagation`・`catalog-gate`・`commit-identity-gate` を選んだ時と、hook を持ち込まない時）は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節の手順で行う。
+記録と検査の script・hook の移植（`knowhow-ledger`・`issue-tracker`・機械で止める hook・`session-ledger`・`local-targets`・`local-propagation`・`catalog-gate`・`commit-identity-gate`・`doc-hygiene` を選んだ時と、hook を持ち込まない時）は `step8-step9-output-and-verify.md` の「Step 8 記録と検査の script・hook の移植」節の手順で行う。
 
 ### Step 9: setup 後レビュー（対象が別プロジェクトの時は必須・省略不可）
 
-生成後は `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、`harness-setup-review` skill で機械検査（`provenance-check.sh --target`）と別エージェントの突合レビューを両方 PASS させ（検査は、契約の語を文字列の一致で探す。そろえるのは、改行（LF・CRLF・CR）、先頭の BOM、settings.json の hook の登録を見る時の JSON の escape、`@` のパスの逆斜線つきの空白だけで、ほかの書き方（別の符号化・語の分割・同じ意味の別の綴り）の語は見つけられず、終了コード 0 でも残りうる。意味で読むのは突合レビュー）、`bash <本スキル dir>/scripts/harness-setup-state.sh verify --machine PASS --review PASS` を実行してから `done` にする（`done` は verify の後でないと通らない）。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。詳細手順と最終報告への記載事項は `step8-step9-output-and-verify.md`。
+生成後は `bash <本スキル dir>/scripts/harness-setup-state.sh phase generated` を実行し、`harness-setup-review` skill で機械検査（`provenance-check.sh --target`）と別エージェントの突合レビューを両方 PASS させ（検査は、契約の語を文字列の一致で探す。そろえるのは、改行（LF・CRLF・CR）、先頭の BOM、settings.json の hook の登録と deny を見る時の JSON の escape、`@` のパスの逆斜線つきの空白だけで、ほかの書き方（別の符号化・語の分割・同じ意味の別の綴り）の語は見つけられず、終了コード 0 でも残りうる。意味で読むのは突合レビュー）、`bash <本スキル dir>/scripts/harness-setup-state.sh verify --machine PASS --review PASS` を実行してから `done` にする（`done` は verify の後でないと通らない）。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。詳細手順と最終報告への記載事項は `step8-step9-output-and-verify.md`。
 
 大タスク完了のため `/clear` を促す。`handoff-management` が選択済みで、`session-boundary-policy` の判定（別の人や別の PC が続きを引き取る時など）に当たる時だけ `/clear` 前に handoff を保存する（規約本体は「独自運用: handoff 管理」）。非選択なら handoff は作らず、最終報告を引継ぎとする。
 

@@ -55,7 +55,7 @@ set -uo pipefail
 # 環境変数で上書きする相対パスは「呼び出し時の cwd」基準で絶対化してから使う（--selection も同様）。
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT="${PROVENANCE_ROOT:-$(cd "$SKILL_DIR/../../.." && pwd)}"
-abs() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
+abs() { case "$1" in /*|[A-Za-z]:[\\/]*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
 abs_list() { local out="" item; IFS=: read -ra items <<<"$1"; for item in "${items[@]}"; do [[ -z "$item" ]] && continue; out="${out:+$out:}$(abs "$item")"; done; printf '%s' "$out"; }
 
 MANIFEST="$(abs "${PROVENANCE_MANIFEST:-$SKILL_DIR/provenance.json}")"
@@ -748,7 +748,8 @@ if target and sels is not None:
             if os.name != "nt" and not os.access(hook, os.X_OK):
                 return False, f"pre-push の hook に実行の権限が無い（{_place(hook)}）"
             if hooks_path_set:
-                if rx.search(raw):
+                # local_targets.py の _SH_COMMENT の写し（ずれは試験 T108 が見る）。字を見るだけで、実行されるかは見分けない
+                if rx.search(re.sub(r"(?m)(?:^|(?<=[\s;&|()]))#.*$", "", raw)):
                     return True, ""
                 return False, f"pre-push の hook が入口を呼んでいない（{_place(hook)}）"
             if c["mark"].encode() in raw and raw.replace(b"\r\n", b"\n") == raw_of(entry).replace(b"\r\n", b"\n"):      # バイトで比べ、違う字を同じに見ない

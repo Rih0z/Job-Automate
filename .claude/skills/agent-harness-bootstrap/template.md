@@ -14,7 +14,7 @@
 | 起動時手順 4 | 「並走 4 軸 verdict」 | concurrent-agent-4-axis-recheck | 語句を削除 |
 | 起動時手順 5 | 「`issues/open\|processing/[ID].md` 冒頭に…」「`issue-[ID]-`」 | issue-lifecycle | 命名を `[YYYY-MM-DD]-[識別単語].md` に、issue 連携の句を削除 |
 | ルール一覧 | `governance.md` 行 | governance-multi-aspect | 行を削除し、代わりに official 由来の「新しい○○を追加する手順」（rubric 18）を CLAUDE.md 本体に 2〜3 行の節として残す |
-| サイズ運用 | 「概ね 100 行を剪定検討の目安」 | size-guideline-100-lines | 「公式目標（取得した memory docs の Size 記述。2026-09-25 時点では 1 ファイル 200 行未満）に収める。新項目は rules / docs / skills に振り分ける」のみ残す |
+| サイズ運用 | 「概ね 100 行を剪定検討の目安」 | size-guideline-100-lines | 「公式目標は 1 ファイル [開始時に取得した現行の目標の行数]（memory docs の Size 記述。[取得日 YYYY-MM-DD] 時点）。新項目は rules / docs / skills に振り分ける」のみ残す |
 
 ````markdown
 # CLAUDE.md - [プロジェクト名]
@@ -47,7 +47,7 @@
 <!-- id: rules-split-progressive-disclosure -->
 ## ルール一覧
 
-frontmatter に `paths:` の無い rules（`meta.md` / `code-quality.md` / `test-verify.md`）は起動時に自動で常時 load される（`@import` は不要。書くと同じ内容を二重に指定するだけになる）。`paths:` 付きの rules は、一致するファイルを Claude が Read した時に load される（公式仕様）:
+frontmatter に `paths:` の無い rules（`meta.md` / `code-quality.md` / `test-verify.md`）は起動時に自動で常時 load される（`@import` は不要。書くと同じ内容を二重に指定するだけになる）。`paths:` 付きの rules は、一致するファイルに Claude が Read・Write・Edit を使った時に load される（公式仕様。シェルでの書き換えでは load されない）:
 
 | タスク種別 | rules | 含む条 |
 |-----------|-------|-------|
@@ -71,7 +71,7 @@ frontmatter に `paths:` の無い rules（`meta.md` / `code-quality.md` / `test
 <!-- id: size-guideline-100-lines / governance-multi-aspect -->
 ## サイズ運用
 
-公式目標は 1 ファイル 200 行未満（memory docs の Size 記述。[取得日 YYYY-MM-DD] 時点）。本プロジェクトは概ね 100 行を剪定検討の目安とする。新項目は rules / docs / skills / .tmp に振り分け、CLAUDE.md 直接記入は避ける（詳細 `.claude/rules/governance.md`）。
+公式目標は 1 ファイル [開始時に取得した現行の目標の行数]（memory docs の Size 記述。[取得日 YYYY-MM-DD] 時点）。本プロジェクトは概ね 100 行を剪定検討の目安とする。新項目は rules / docs / skills / .tmp に振り分け、CLAUDE.md 直接記入は避ける（詳細 `.claude/rules/governance.md`）。
 
 セットアップ: [quick_start](docs/...) / 検証: [...](docs/...) / ロードマップ: [...](docs/...)
 

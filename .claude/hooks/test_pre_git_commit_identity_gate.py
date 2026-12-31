@@ -115,7 +115,7 @@ class TestUnit(unittest.TestCase):
         c = core()
         for cmd in ("git -C 'a\nb' commit -m x", "cd x && git --git-dir='a\nb' commit", 'git -c "a\\"\nb" commit',
                     "git -C \\\n'a\nb' commit", "C:\\bin\\git.exe -C 'a\nb' commit", "git `\ncommit -m x",
-                    "git -C a status\necho commit"):
+                    "git -C a status\necho commit", "git -C a status\necho commit\ngit -C b status"):
             with self.subTest(cmd):
                 self.assertTrue(c.mentions_commit(cmd))
         for cmd in ("git status\necho commit", "git tag -m 'a\ncommit'", "git -C a status\necho done",

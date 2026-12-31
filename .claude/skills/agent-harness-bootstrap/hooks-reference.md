@@ -27,7 +27,7 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 - python は `-S`（site を読まない）で起動する。混雑した端末では、site を読むだけで期限を過ぎることがあるため。呼ぶ script は標準ライブラリと同じ repo の部品だけを使う。移植元でまだ付けていないのは、この skill の `scripts/` の 3 本（`hook-stop-setup-gate.sh`・`hook-session-start-setup.sh`・`handoff-remind.sh`）だけ
 - PreToolUse は `exit 2` + stderr で block。誤 reject を避けるため対象 path を厳密にフィルタする
 - スクリプトは**絶対パス**で呼ぶ。shell form（`args` 無し）では `"$CLAUDE_PROJECT_DIR"/.claude/scripts/...` のように二重引用符で囲み、exec form（`args` あり）では `${CLAUDE_PROJECT_DIR}` を引用せずに使う。shell form の実行 shell は macOS/Linux が `sh -c`、Windows が Git Bash（無ければ PowerShell）で、どれも**非対話 shell**（ログイン shell ではない）。`"shell"` フィールドで明示できる。Windows の exec form は `.exe` を要し、`bash` が WSL の `System32\bash.exe` に解決される環境があるので、Git Bash を前提にするなら shell form が無難
-- 外部プロセス（python / node / pwsh 等）を起動する hook には `"timeout"`（秒）を付ける。既定は 600 秒（UserPromptSubmit は 30 秒）で、起動がハングすると最悪その時間止まる
+- 外部プロセス（python / node / pwsh 等）を起動する hook には `"timeout"`（秒）を付ける。既定はイベントごとに違い、長い物は数分以上なので、起動がハングするとその時間止まる（値は公式の hooks reference で確かめる）
 - JSON を返す shell form の hook は、shell profile（`.bashrc` 等）の無条件 `echo` が stdout の先頭に混ざると JSON として解釈されなくなる。profile 側を対話時のみに限定するか、exec form を使う
 - 各 script の冒頭で標準入力から event data（JSON）を受け取り、`tool_input.file_path` でフィルタする。PowerShell は `[Console]::In.ReadToEnd() | ConvertFrom-Json`、bash は `input=$(cat); jq -r '.tool_input.file_path' <<<"$input"`（または `python3` で parse）
 - エラー抑制は全域上書きせず局所化する（debug ログを潰さない）。PowerShell は各 cmdlet の `-ErrorAction SilentlyContinue`、bash は各コマンド末尾の `2>/dev/null`
@@ -53,9 +53,11 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 
 ## 参考 hook 構成（6 hook 例・すべて任意採用）
 
+始めの 6 行が、生成する 6 hook。その後の 3 行は、移植元の `.claude/hooks/` から写す hook。
+
 | イベント | 用途 | reject/notify |
 |---|---|---|
-| `SessionStart` | **ポインタと verdict のみ注入**: `.tmp/handoffs/` 最新の**ファイル名** + `issues/processing/*.md` 全 scan（タイトル + handoff ファイル名）+ 並走 4 軸 **verdict**（clean / 痕跡あり）。別の hook `handoff-remind.sh`（`handoff_lifecycle.py remind` を呼ぶ）が、受領から閾値（既定 4h）超で残る handoff と未受領で 30 日超の handoff の**ファイル名**（中断の疑い・片付け忘れ）を出す（hook は通知だけでファイルを動かさない。未受領で 30 日超のものは、通知を見たエージェントが確認なしで `sweep --apply` で archive へ退避する）。**本文は注入しない**（汚染防止）。再開対象は user 選択後にその 1 件のみ Read | notify |
+| `SessionStart` | **ポインタと verdict のみ注入**: `.tmp/handoffs/` 最新の**ファイル名** + `issues/processing/*.md` 全 scan（タイトル + handoff ファイル名）+ 並走 4 軸 **verdict**（clean / 痕跡あり）。別の hook `handoff-remind.sh`（`handoff_lifecycle.py remind` を呼ぶ）が、受領済みで残る handoff の全部（受領から 4 時間を超えた物には中断の疑いを付ける）と、未受領で 30 日を超えた handoff の**ファイル名**を出す（hook は通知だけでファイルを動かさない。未受領で 30 日超のものは、通知を見たエージェントが確認なしで `sweep --apply` で archive へ退避する）。**本文は注入しない**（汚染防止）。再開対象は user 選択後にその 1 件のみ Read | notify |
 | `UserPromptSubmit` | `docs/*.md` 直近 3 ファイルを候補として注入し関連 docs 宣言を促す | notify |
 | `PreToolUse(Write)` | `.tmp/handoffs/` への Write 時に命名規約（課題があれば `[YYYY-MM-DD]-issue-[ID]-[kebab].md`、無ければ `[YYYY-MM-DD]-[kebab].md`）を検証 | reject (`exit 2`) |
 | `PostToolUse(Edit\|Write\|MultiEdit)` | CLAUDE.md / `.claude/skills/**` / `.claude/commands/**` 更新時に公式 WebFetch + 別エージェントレビューを促す | notify (additionalContext JSON) |
@@ -103,6 +105,8 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 | Stop の skill-review・handoff-knowhow | 終わりの確かめの抜け | 知らせて通す | 同じ | 同じ |
 | Stop の session-ledger | 指示の振り分けの抜け | 知らせて通す。ただし、台帳に取り込めていない指示か、退けた台帳が残っていれば止める（1 turn に 1 回） | 同じ | 同じ |
 | Stop の local-propagation | 反映の抜け | python が無い・git が時間内に答えない・想定外の誤りは知らせて通す。反映の記録か基準が壊れていて、この session の commit がある時は止める | 同じ | 同じ |
+
+pre-git-local-targets と pre-git-ledger は Bash のツールだけに登録し、PowerShell のツールの commit・push を見ない。名前の公開は、git の pre-push hook が有効な間は、どのツールの push でもその hook が止めるので、足りる（有効かは `local_targets.py hook-status` で見る）。台帳の欠けは後で直せる。その間は、pre-git-doc-hygiene が PowerShell のツールの commit を書き方で止めるので、対応表の鍵がある repo では、ツールで直に打った commit は欠けたまま入らない。鍵が無い repo では、Bash で commit するか、手で検査する。
 
 記録の hook（PostToolUse・UserPromptSubmit）は止めないので、表に入れない。PostToolUse は、登録の `timeout` を過ぎると記録が落ちる。UserPromptSubmit は、原文を file に書き終える前に過ぎた時だけ落ちる（書いた後なら、次の指示か Stop が取り込む）。落ちた時、一時ファイルは台帳に載らずに `.tmp/` に残り、知らせる物は無い（`session_ledger.py register` で足すか、手で消す）。利用者の指示の記録が落ちた時も、知らせる物は無い。移植できる要素の commit の記録は Stop が transcript から拾い直すが、subagent の commit などは拾い直さず、main に入った後の SessionStart の知らせに出る。skill の編集の記録が落ちた時は、commit と push の前の gate と CI が、記録を読まずに見る。
 
@@ -232,9 +236,9 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
   8. HEAD の `index.json` が壊れている時は固定の接頭辞だけで割り当てるので、その外の `catalogs[].path`（doc_practices）だけに触れる commit は通る。同じ commit で登録簿から外したファイルにも検査を割り当てない。
   9. submodule の中のカタログは見ない。
   10. 外から中断された時（Ctrl-C・ツールの待ちの上限）は一時ディレクトリ `catalog-gate-*` と子のプロセスが残りうる（repo は変わらない）。次に入口が動いた時に 1 日より古い一時ディレクトリを消す。
-  11. `core.hooksPath` を設定した端末では `.git/hooks` の入口は動かない（hook-status が not-chained を返して知らせる）。同じ repo の `.githooks/pre-commit`（skill のレビューの gate）とは別の入口で、つながない。
+  11. `core.hooksPath` を設定した端末では `.git/hooks` の入口は動かない（hook-status が not-chained を返して知らせる。判定は、git が使う置き場を作業ツリーごとに全部見る）。同じ repo の `.githooks/pre-commit`（skill のレビューの gate）とは別の入口で、つながない。
   12. main の HEAD にも `main`・`master` の branch にも `catalog_gate.py` が無い repo では、登録簿のある作業ツリーの commit は止まる。python が見つからない時は、入口がカタログに触れない commit も含めて全部止める（`CATALOG_GATE_PYTHON` で指定する案内を出す）。入口が入ったまま main から `catalog_gate.py` を消した時は、それを戻す commit も同じ入口で止まるので、運用者が `.git/hooks/pre-commit` を退けてから戻し、戻した後に `catalog_gate.py ensure` で入れ直す（hook を外すのは人の判断）。
-  13. ensure・hook-status の判定は `local_targets.py` と同じ形を 2 か所に持つ。
+  13. ensure・hook-status の判定は `local_targets.py` とは別の実装で、コメントの中の入口の名前も、呼んでいるとみなす（`local_targets.py` はコメントを除く）。
 
 ## commit-identity-gate（作者のアドレスを commit の前に確かめる・任意採用）
 

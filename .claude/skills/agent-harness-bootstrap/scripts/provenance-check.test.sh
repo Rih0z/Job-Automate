@@ -31,6 +31,7 @@
 #   T53-T55 実台帳の claude-md-tdd-order: CLAUDE.md の工程順序の段落の契約 (C12) と depends_on (C11)
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
+#   T200-T203 C:/ と C:\ の形のパス・コメントの中の入口名・実台帳の local-propagation の hook の登録・壊れた選択記録の --report
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
 #   T210-T217 実台帳の契約（CR-44・CR-41・CR-54）: .env の deny の書き方・通知の script の置き場・選ばない要素に残った参照・外した要素の記録・check の欄の誤り
 #   T160-T162 handoff-management・session-ledger の .gitignore の契約: .tmp/ の代わりに .tmp/* も認める (C12。CR-199)
@@ -780,7 +781,7 @@ if [[ -n "$SHORT21" && "$SHORT21" != "$LONG21" ]]; then
   t "T119 綴りが対象と違う置き場は「対象の中の置き場（綴りが対象と違う）」で FAIL し、短い名前を写さない" "1 yes yes no" "$(gh_run gh21) $(gh_has 'pre-push の hook が無い') $(gh_has '対象の中の置き場（綴りが対象と違う）') $(gh_has "$SHORT_PART21")"
 else echo "skip - T119 8.3 の短い名前を取れない端末では見ない"; fi
 
-# T108 hook-status と同じ判定（実物の台帳・local_targets.py・入口で 8 状態を比べる）
+# T108 hook-status と同じ判定（実物の台帳・local_targets.py・入口で 11 状態を比べる）
 REAL_DIR="$(cd "$(dirname "$CHECK")/.." && pwd)"
 REAL_LT="$REAL_DIR/../../hooks/local_targets.py"
 REAL_ENTRY="$REAL_DIR/../../hooks/git-pre-push-local-targets.sh"
@@ -801,7 +802,7 @@ PY
     gh_manifest "$REAL_CHECK"
     ENTRY_REL=$(python -c 'import json,sys;print(json.loads(sys.argv[1])["entry"])' "$REAL_CHECK")
     t108_mismatch=0
-    for st in same crlf extra other none hp_runner hp_entry hp_none; do
+    for st in same crlf extra other none hp_runner hp_entry hp_none hp_comment hp_list hp_args_first; do
       gh_setup gh10; mkdir -p "gh10/$(dirname "$ENTRY_REL")"; cp "$REAL_ENTRY" "gh10/$ENTRY_REL"
       hp=0; hookf=gh10/.git/hooks/pre-push
       case $st in hp_*) hp=1; git -C gh10 config core.hooksPath .githooks; hookf=gh10/.githooks/pre-push;; esac
@@ -814,6 +815,9 @@ PY
         hp_runner) gh_hook "$hookf" '#!/bin/sh\npython .claude/hooks/local_targets.py githook pre-push "$@"\n';;
         hp_entry) gh_hook "$hookf" '#!/bin/sh\nexec .claude/hooks/git-pre-push-local-targets.sh "$@"\n';;
         hp_none) gh_hook "$hookf" '#!/bin/sh\necho nothing\n';;
+        hp_comment) gh_hook "$hookf" '#!/bin/sh\n# .claude/hooks/git-pre-push-local-targets.sh\necho nothing # local_targets.py githook pre-push\n';;
+        hp_list) gh_hook "$hookf" '#!/bin/sh\npython .claude/hooks/local_targets.py list\n';;
+        hp_args_first) gh_hook "$hookf" '#!/bin/sh\nset -- githook pre-push "$@"\npython .claude/hooks/local_targets.py "$@"\n';;
       esac
       want=$(python - "$REAL_LT" "$hp" "$hookf" "gh10/$ENTRY_REL" <<'PY'
 import importlib.util, os, sys
@@ -824,10 +828,10 @@ print(0 if st in ("keep", "chained") else 1)
 PY
 )
       got=$(gh_run gh10)
-      case $st in same|crlf|hp_runner|hp_entry) design=0;; *) design=1;; esac   # 設計の表: keep 2・chained 2 は満たす、他は違反
+      case $st in same|crlf|hp_runner|hp_entry|hp_args_first) design=0;; *) design=1;; esac   # 設計の表: keep 2・chained 3 は満たす、他は違反
       [[ "$want" == "$got" && "$want" == "$design" ]] || { t108_mismatch=$((t108_mismatch+1)); echo "  T108 $st: 設計=$design hook_install_decision=$want provenance-check=$got"; }
     done
-    t "T108 8 状態で設計の表・hook_install_decision・provenance-check の判定が一致" 0 "$t108_mismatch"
+    t "T108 11 状態で設計の表・hook_install_decision・provenance-check の判定が一致" 0 "$t108_mismatch"
   fi
 fi
 t "T109 実台帳の local-targets に git_pre_push_hook 1 件と settings_hook 2 件（PreToolUse・SessionStart）が設計の値で" yes "$(python - "$REAL_DIR/provenance.json" <<'PY'
@@ -835,7 +839,7 @@ import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 ws = next(x for x in d["elements"] if x.get("id") == "local-targets")["target_contract"]["when_selected"]
 want = [{"type": "git_pre_push_hook", "entry": ".claude/hooks/git-pre-push-local-targets.sh", "mark": "# local-targets pre-push v1",
-         "chained_pattern": "local_targets\\.py|git-pre-push-local-targets\\.sh"},
+         "chained_pattern": r"git-pre-push-local-targets\.sh|\A(?=[\s\S]*local_targets\.py)[\s\S]*githook\s+pre-push"},
         {"type": "settings_hook", "event": "PreToolUse", "pattern": "pre-git-local-targets-gate\\.sh"},
         {"type": "settings_hook", "event": "SessionStart", "pattern": "session-start-local-targets\\.sh"}]
 got = [c for c in ws if c.get("type") in ("git_pre_push_hook", "settings_hook")]
@@ -843,6 +847,44 @@ key = lambda c: json.dumps(c, sort_keys=True)
 print("yes" if sorted(map(key, got)) == sorted(map(key, want)) else "no")
 PY
 )"
+
+# ---------- T200-T203: Windows の形のパス・コメントの中の入口名・local-propagation の登録・壊れた記録の --report（CR-105・CR-115・CR-206） ----------
+gh_manifest "$GH_GIT"; gh_setup w20; git -C w20 config core.hooksPath .githooks
+w20_ok() { gh_hook w20/.githooks/pre-push '#!/bin/sh\nexec .claude/hooks/entry.sh "$@"\n'; }
+w20_sel() { env PROVENANCE_ROOT="$FIX/ghroot" PROVENANCE_MANIFEST=harness/gh.json PROVENANCE_RUBRIC=harness/gh-rubric.md bash "$CHECK" "$@" > "$FIX/gh.out" 2>&1; echo $?; }
+w20_ok
+if command -v cygpath > /dev/null 2>&1; then
+  w_m=$(cygpath -m "$FIX/w20"); w_b=$(cygpath -w "$FIX/w20")
+  t "T200a C:/ の形の --target は、違反の無い対象で 0 になる" 0 "$(gh_run "$w_m")"
+  t "T200c C:\\ の形の --target も、違反の無い対象で 0 になる" 0 "$(gh_run "$w_b")"
+  gh_hook w20/.githooks/pre-push '#!/bin/sh\necho nothing\n'
+  t "T200b C:/ の形の --target は、違反のある対象で 1 と、その違反の文を出す" "1 yes" "$(gh_run "$w_m") $(gh_has 'pre-push の hook が入口を呼んでいない')"; w20_ok
+  printf '{' > w20/bad.json
+  t "T200d C:/ の形の --selection は、その選択記録を読む（違反の無い記録で 0、壊れた記録で 1 と位置）" "0 1 yes" "$(w20_sel --selection "$w_m/.claude/harness-selection.json") $(w20_sel --selection "$w_m/bad.json") $(gh_has 'selection JSON parse error')"
+else echo "skip - T200a-T200d C:/ と C:\\ の形のパス（Windows だけ）"; fi
+t "T200e 相対の --target は、cwd から読む（見張り）" 0 "$(gh_run w20)"
+for v in 'C:foo' 'C:' 'ab:/x'; do t "T200f $v は相対のまま、cwd の下として扱う（見張り）" "1 yes" "$(gh_run "$v") $(gh_has "--target $FIX/$v がディレクトリでない")"; done
+gh_hook w20/.githooks/pre-push '#!/bin/sh\necho "$#"; exec .claude/hooks/entry.sh "$@"\n'
+t "T201a \"\$#\" の後ろで呼ぶ hook は、呼んでいるとみなす（見張り）" 0 "$(gh_run w20)"
+gh_hook w20/.githooks/pre-push '#!/bin/sh\nexec .claude/hooks/entry.sh "$@"   # 名前の検査\n'
+t "T201b 呼ぶ行の後ろにコメントがあっても、呼んでいるとみなす（見張り）" 0 "$(gh_run w20)"
+gh_manifest "$(python - "$REAL_DIR/provenance.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+ws = next(x for x in d["elements"] if x.get("id") == "local-propagation")["target_contract"]["when_selected"]
+print(",".join(json.dumps(c) for c in ws if c.get("type") == "settings_hook"))
+PY
+)"
+w_stop='"Stop":[{"hooks":[{"type":"command","command":"bash .claude/hooks/stop-local-propagation-gate.sh"}]}]'
+w_start='"SessionStart":[{"hooks":[{"type":"command","command":"bash .claude/hooks/session-start-local-propagation.sh"}]}]'
+w20_reg() { gh_settings w20 "{\"hooks\":{$1}}"; echo "$(gh_run w20) $(gh_has 'settings.json の Stop に') $(gh_has 'settings.json の SessionStart に')"; }
+t "T202a 実台帳の local-propagation は、2 本とも未登録なら、2 つの登録の違反を両方出す" "1 yes yes" "$(w20_reg '')"
+t "T202b Stop だけ登録なら、SessionStart の違反だけを出す" "1 no yes" "$(w20_reg "$w_stop")"
+t "T202b SessionStart だけ登録なら、Stop の違反だけを出す" "1 yes no" "$(w20_reg "$w_start")"
+t "T202c 2 本とも登録なら、違反が無い（見張り）" "0 no no" "$(w20_reg "$w_stop,$w_start")"
+printf '{' > w20/.claude/harness-selection.json; w20_sel --report --target w20 > /dev/null
+t "T203 壊れた選択記録では、--report も parse error の位置を出す（見張り）" "yes yes no" "$(gh_has 'selection JSON parse error') $(gh_has 'line 1 column') $(gh_has Traceback)"
+rm -rf w20
 
 # ---------- CR-168: 実台帳の commit-identity-gate（設計 plan.md 4 節の P1〜P3） ----------
 CI_CONTRACT=$(python - "$REAL_DIR/provenance.json" harness/gh.json <<'PY'

@@ -43,6 +43,7 @@
 #     単独の commit の時はその作業ツリー（このリポジトリが git の作業ツリーの一番上の時だけ）。
 #   - このリポジトリ自身への commit は、全件が PASS なら stage した中身を見ない。stage の後に書き換えた中身で PASS を得ていると、stage したままの
 #     中身が通る。
+#   - 別の作業ツリーで、原則のカタログか負債の台帳だけを stage した commit は、stage した中身と file の違いを照合しない。
 #   - 送る道具: 判定は --from の HEAD の中身で行う。HEAD より前の commit だけを名指しした時に、送る中身と HEAD の中身が違う skill は、ここでは
 #     見分けない。設定 .claude/push-queue.json の same_content_paths がある repo では、道具が送る前に止める。道具の名前と --from の両方が文字列に出るだけのコマンドも、起動とみなして止めることがある。
 # 試験用の継ぎ目: SKILL_REVIEW_TIMEOUT_SEC（gate を待つ総秒数。既定 20）。
@@ -215,7 +216,7 @@ lines = [l for l in p.stdout.decode("utf-8", "replace").replace(cr, "").splitlin
 detail = " / ".join(lines)[:600]
 D = (PFX + "git %s の前に、未レビューまたは要再レビューの skill があります: %s。"
      "review-skill で別エージェントのレビューを通し、PASS の記録を保存してからやり直してください"
-     "（CLAUDE.md「YOU MUST: skill の作成・変更は review-skill を通す」）。" % (kind, detail or "（gate の出力なし）"))
+     "（AGENTS.md「YOU MUST: skill の作成・変更は review-skill を通す」）。" % (kind, detail or "（gate の出力なし）"))
 
 # CR-91 (c): 単独の commit・push は、その commit・push に入る skill だけで判定する（skill_review_narrow.py。gate は呼ばない）。
 # 当たらない・判定できない時は、今と同じく deny する（今より弱くしない）。

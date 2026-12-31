@@ -533,17 +533,62 @@ class TestReferencedAndConfig(Base):
         self.assertEqual(rc, 0)
         self.assertIn("時間内に終わらなかった", out)
 
-    def test_V16_remind_is_fast_on_large_issue_text(self):
+    def test_V16_scans_do_not_grow_with_names(self):
+        """参照の検査が本文を調べる回数が、名前の数で変わらない（名前の数だけ本文を探す作りに戻らない）。
+
+        時計で測ると、端末が混んだ時に、変更が無くても落ちた（CR-206）。そのため回数を数える。数えるのは、本文への in と、
+        正規表現と str の C の処理の呼び出し（CPython の sys.setprofile）。待ち時間だけが延びる遅さ（file を読む回数が
+        増えるなど）と、1 回の調べ方が何倍か遅くなる事は見なくなる。
+        """
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("hl", SCRIPT)
+        hl = importlib.util.module_from_spec(spec); spec.loader.exec_module(hl)
+        calls = []
+
+        class Text(str):
+            def __contains__(self, x):
+                calls.append("in")
+                return super().__contains__(x)
+
+            def casefold(self):
+                return Text(super().casefold())
+
+            def lower(self):
+                return Text(super().lower())
+
+        def prof(frame, event, arg):
+            if event == "c_call" and isinstance(getattr(arg, "__self__", None), (Text, re.Pattern)):
+                calls.append(arg.__name__)
+
+        real = Path.read_text
+        for label, text in (("名前を含む本文", "lorem ipsum 20260801_handoff_n001.md " * 20), ("含まない本文", "名前なし " * 20)):
+            for i in range(3):
+                self.issue(f"issues/open/{i}.md", text)
+            for n in (40, 500):
+                names = hl._names_of([Path(f"20260801_handoff_n{i:03d}.md") for i in range(n)])
+                calls.clear()
+                with mock.patch.object(Path, "read_text", lambda p, *a, **k: Text(real(p, *a, **k))):
+                    before = sys.getprofile()
+                    sys.setprofile(prof)
+                    try:
+                        hl._referenced_tokens([self.root / "issues"], names=names)
+                    finally:
+                        sys.setprofile(before)
+                with self.subTest(label, names=n):
+                    self.assertEqual(len(calls), 6, calls[:12])  # 3 file を、2 つの式で 1 回ずつ
+
+    def test_V16b_large_issue_text_counts_all(self):
+        """500 件の名前と 30 MB の本文でも、数え漏らさない。上限の 600 秒は、止まらなくなった時のためで、速さは見ない。"""
         for i in range(500):
             self.mk(f"20260801_handoff_n{i:03d}.md", age_days=60)
         chunk = ("lorem ipsum 20260801_handoff_n001.md " * 30000)[:1000000]
         for j in range(30):
             self.issue(f"issues/open/big{j}.md", chunk)
-        t0 = time.time()
-        rc, out, err = self.run_cli("remind", "--keep-referenced", "issues", "--now", NOW_S)
-        self.assertEqual(rc, 0, err)
-        self.assertLess(time.time() - t0, 10)
-        self.assertIn(": 499 件", out)
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), "remind", "--keep-referenced", "issues", "--ref-timeout",
+                            "600", "--now", NOW_S], cwd=self.root, capture_output=True, text=True, encoding="utf-8",
+                           env=base_env(), timeout=600)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn(": 499 件", p.stdout)
 
     def test_V17_sweep_reads_large_files_remind_skips(self):
         f = self.mk("big-ref.md", age_days=60)

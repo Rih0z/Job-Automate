@@ -75,7 +75,7 @@ CLAUDE.md は単体ではなく次のセットで構成しうる（あり得る�
 
 **`docs-management.md` 採用判定**: `docs/` 配下に **複数 section（概ね 5 以上）**があり、複数箇所で同じ section リストを SoT として保持するプロジェクトでのみ採用する。単一 `docs/README.md` で完結する小規模は不要。
 
-rules の load 戦略（公式 memory docs の仕様）: frontmatter に `paths:` の無い rules は起動時に常時 load される（`@import` で二重に指定しない）。`paths:` 付き rules は、一致するファイルを Claude が **Read した時**に load される（ツール使用のたびではない。新規ファイルの Write 前には効かない）。これは不具合ではなく仕様なので、Write 前から効かせたい条文は `paths:` 無しの常時 load 側に置き、path-scope 側はタスク開始時に該当ファイルを Read する運用で補う。frontmatter で読まれるのは `paths` だけ（`name` / `description` は無視される）。`/compact` 後にディスクから再注入されるのはルート CLAUDE.md で、path-scope rules は該当ファイルを再び読むまで戻らない。生成 rules の `meta.md` にこの load 戦略を明記する。
+rules の load 戦略（公式 memory docs の仕様）: frontmatter に `paths:` の無い rules は起動時に常時 load される（`@import` で二重に指定しない）。`paths:` 付き rules は、一致するファイルに Claude が **Read・Write・Edit を使った時**に load される（1 つのファイルへの `cat`・`head` など、読み取りに数える Bash も含む）。`sed -i` などシェルの命令での書き換えでは load されない。これは不具合ではなく仕様なので、シェルでの書き換えにも効かせたい条文は `paths:` 無しの常時 load 側に置く。frontmatter で読まれるのは `paths` だけ（`name` / `description` は無視される）。`/compact` 後にディスクから再注入されるのはルート CLAUDE.md で、path-scope rules は該当ファイルを次に使うまで戻らない。生成 rules の `meta.md` にこの load 戦略を明記する。
 
 ### 独自運用: 実行主体・モデル格の振り分け規約（`execution-routing.md`）
 
@@ -219,7 +219,7 @@ handoff 更新のたびに該当 issue の「最新 handoff」行も同期更新
 
 PC 再起動 / session 切断後に進行中タスクを自動検出し、User に通知して並列委任できる仕組み。
 
-**SessionStart hook の責務**（matcher: `startup|resume|clear|compact`）:
+**SessionStart hook の責務**（matcher: `startup|resume|clear|compact|fork`）:
 1. `.tmp/handoffs/` 最新ファイルの**ファイル名のみ**を検出（本文は Read/注入しない）
 2. `issues/processing/*.md` を全 scan し、各 issue の「タイトル」「最新 handoff のファイル名」を抽出（**本文は注入しない・ポインタのみ**）
 3. 並走 4 軸 verdict と合わせ「中断作業 N 件あり。再開対象を user に確認し、選択された 1 件のみ本文 Read、または別 Agent に並列委任せよ（stale は注記）」と指示
@@ -233,7 +233,7 @@ PC 再起動 / session 切断後に進行中タスクを自動検出し、User �
 - ファイル名: `[YYYY-MM-DD]-issue-[ID]-[識別単語].md`（issue 紐付けあり）／ `[YYYY-MM-DD]-[識別単語].md`（紐付けなし）。識別単語は 2〜4 語 kebab-case、作業内容が一目で分かるもの
 - 保持と削除: handoff は引継ぎが**完了するまで**保持し、完了したら `handoff_lifecycle.py done <パス>` で削除する（受領済みのものだけを消す。git で追跡していれば履歴から戻せるが、`.tmp/` を gitignore している時は戻せない）。issue 側は削除せず `issues/closed/` へ `git mv` で移動するだけにする
 - 同期: 標準では、`.tmp/handoffs/` は `.gitignore` で除外せず追跡対象にし、作成したら当日中に commit して push する（未 commit の handoff は GitHub に上がらず、別 PC・別 session から見えない）。Stop hook で未 commit の handoff を検出して終了を block すると忘れない。公開リポジトリなど、資料に書く名前を外に出せない repo は追跡しなくてよい: `.gitignore` は `.tmp/` の 1 行にし、資料はその PC の中だけで引き継ぎ、理由を選択記録の `handoff-management` の `note` に書く。`handoffs_dir` を `.tmp/` の外へ移した時は、台帳 `handoff-ledger.json` と `handoff-ledger.lock` も移した先の親にできるので、その 2 つのパスを `.gitignore` に足す（移植の検査は移した先を見ないので、突合レビューで見る）
-- 受領の記録: handoff の本体は書き換えず、受領側は着手時に `handoff_lifecycle.py receive <パス>`（パスが無ければ `--title "<最初の見出し>"`）で台帳 `.tmp/handoff-ledger.json` に受領日時・sha256・受領した session の ID（`session_ids`。受領し直すと、前の ID を残して足す）を記録する。`receive` と `done` は台帳の lock を取って書き、5 秒待っても取れない時は、何も変えずに終了コード 8 で終わるので、打ち直す。`sweep --apply` と `release` は lock を取らないので、受領と同時に動くと、受領したばかりの handoff を動かすか消すことがある。受領から閾値（既定 4 時間）を超えて残る handoff と、未受領で 30 日を超えた handoff は、SessionStart hook（`handoff-remind.sh`）が**ファイル名のみ**通知する（本文は注入しない）。未受領で 30 日超の通知を見たら、確認なしで `sweep --apply` で archive へ退避する（hook は通知だけで、ファイルは動かさない）。作業中に本体を更新したら receive をやり直す（`done` は受領後の変更を exit 7 で止める）。見出しで特定したものは `done --confirmed` の前に利用者に確かめる。作成者は最初の見出しの直後に `このファイル: <完全パス>` を書く
+- 受領の記録: handoff の本体は書き換えず、受領側は着手時に `handoff_lifecycle.py receive <パス>`（パスが無ければ `--title "<最初の見出し>"`）で台帳 `.tmp/handoff-ledger.json` に受領日時・sha256・受領した session の ID（`session_ids`。受領し直すと、前の ID を残して足す）を記録する。`receive` と `done` は台帳の lock を取って書き、5 秒待っても取れない時は、何も変えずに終了コード 8 で終わるので、打ち直す。`sweep --apply` と `release` は lock を取らないので、受領と同時に動くと、受領したばかりの handoff を動かすか消すことがある。受領済みで残る handoff の全部（受領から 4 時間を超えた物には中断の疑いを付ける）と、未受領で 30 日を超えた handoff は、SessionStart hook（`handoff-remind.sh`）が**ファイル名のみ**通知する（本文は注入しない）。未受領で 30 日超の通知を見たら、確認なしで `sweep --apply` で archive へ退避する（hook は通知だけで、ファイルは動かさない）。作業中に本体を更新したら receive をやり直す（`done` は受領後の変更を exit 7 で止める）。見出しで特定したものは `done --confirmed` の前に利用者に確かめる。作成者は最初の見出しの直後に `このファイル: <完全パス>` を書く
 - script: 本スキルの `scripts/handoff_lifecycle.py`（Python 標準ライブラリのみ、試験は `scripts/test_handoff_lifecycle.py`）。移植先では Step 8 で `.claude/scripts/handoff_lifecycle.py` にコピーする（別の場所に置く時は selection-flow.md 0-4 の `path_map`）。台帳 `.tmp/handoff-ledger.json` は PC ごとの絶対パスを持つので git で追跡しない。隣の lock の file `.tmp/handoff-ledger.lock` も追跡せず、残っていても消さない（`.tmp/handoffs/` を追跡する運用でも、台帳は gitignore する。`.gitignore` が `.tmp/` を除外している時は、親のディレクトリごと除外された中は否定行で戻せないので、まず `.tmp/` を `.tmp/*` に書き換えてから `!.tmp/handoffs/` の否定行を足し、`git check-ignore -v .tmp/handoffs/<ファイル>` で除外されていないことを確かめる。台帳 `.tmp/handoff-ledger.json` と `.tmp/handoff-ledger.lock` は除外のまま）。台帳の項目が壊れていると台帳全体が `handoff-ledger.json.bak-<時刻>` に退避されて空から作り直されるので、受領済みの記録を戻したい時は `.bak` から手で戻す。追跡している handoff を `done` で消した時は、削除を commit する
 - issue 連携: `issues/open|processing/[ID].md` 本文冒頭に「進行中 handoff: [完全パス]」を記載。handoff 更新時は issue 側も同期更新する。handoff の frontmatter には `issue: <issue のパス>` か `issue: none` を書く（無いと `receive` が警告し、`remind` の一覧に「issue 未記載」と付く）
 - 進捗の置き場: 長時間の作業の進捗と次の一手は、対象の issue があればその issue の「次の一手」節に書く。handoff を作るのは、issue が無い作業・別の人や別の PC が引き取る時・利用者が常時の指示で頼んだ時（例: 課題を 1 件終えるたびに作る）だけ（session-boundary.json の R1〜R3）。常時の指示で作る時は、作る側が session ごとに 1 件のファイルを上書きして保ち（未受領の handoff は done で消せない）、受領済みのものは上書きせず受領側の done を待つか新しい 1 件を作る（受領後の変更は done が exit 7 で止める）。課題を閉じた時の handoff の frontmatter `issue:` には、閉じた課題でなく次の課題か none を書く（閉じた課題を書くと、受領される前に下の release で消える） <!-- KH-0007 -->
@@ -266,7 +266,7 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 対象プロジェクトが独自 skill（Step 3 表「時々しか使わない知識・ワークフロー」）や独自 MCP ツールを新規作成する場合、次を該当時のみ生成物に反映する（無関係なプロジェクトへの一律注入はしない）:
 
 - **独自 skill を新規作成する場合**: `skill-authoring-guide` の「決定的な強制 vs 確率的な依頼」（本当に保証したい規律は指示文でなく検証スクリプト/スキーマで強制する）・「Few-shot 例の設計」（2〜4個・多様性重視・欠損値の例を1つ含める）・「個人用にカスタマイズする場合」（`~/.claude/skills/` へ別名コピー、shadowing 回避）の 3 観点を、生成した skill のレビュー基準に含める
-- **独自 MCP ツールを実装する場合**: `mcp-server-setup` の「カスタムツール実装時のエラー応答設計」（エラー種別の区別・「本当に失敗」と「正常処理だが結果が空」の区別・リトライ可否の明示）を、生成したツール実装のレビュー基準に含める
+- **独自 MCP ツールを実装する場合**: `mcp-server-review` が使うカタログ `mcp-server-authoring.json` の誤りの項目（`mcp-server-authoring.errors.actionable-in-result`: 誤りを結果の中で返し、原因と次の一手を書く。`mcp-server-authoring.errors.no-internal-details`: 内部の詳細を出さない）を、生成したツール実装のレビュー基準に含める
 
 いずれも Step 1 事実収集で「独自 skill / MCP ツールを新規作成するか」を確認し、該当する場合のみ Step 7 のレビュー観点に追加する。
 

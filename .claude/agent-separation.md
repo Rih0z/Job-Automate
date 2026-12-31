@@ -110,7 +110,7 @@ commit の前の差分に当てる時は `<対象>` を省く。origin の既定
 | 運用 script に点数・性能の軸が要る、git に無い設定や手順書を見る | `/review-ops`（利用者が起動） |
 | モデルの版を変えた、指示の file を大きく変えた、四半期の点検 | prompt-audit（`.claude/skills/_shared/compliance-roadmap.md`） |
 | 全 skill の仕分け、一覧の費用、リポジトリの harness の全体を公式原則の全件に当てた採点 | `/skills-audit`（利用者が起動） |
-| 変えたコードを整理して直す | `/simplify`。当てた差分を読んでから commit する |
+| 変えたコードを整理する（不具合の直しには使わない） | `/simplify`。当てた差分を読んでから commit する |
 | 作る前に、要るかを決める。指摘で膨らむのを止める | minimal-first-development の節 A・C |
 
 変えた時に必ず受ける審査は、上の「種類ごとの審査」で決める。公式の起動は門ではなく、点数も付かない。文書だけの変更には使わない。`/code-review ultra` は有料で cloud に送るので、利用者が自分で起動する時だけ使う。
@@ -119,14 +119,14 @@ commit の前の差分に当てる時は `<対象>` を省く。origin の既定
 
 | エージェント | 役割 | 起動方法 | コンテキスト分離 |
 |-------------|------|----------|----------------|
-| **readonly-reviewer**（subagent 定義） | 上記・下記の各レビュアー／論者が共通で使う独立レビュアーの定義（`.claude/agents/readonly-reviewer.md`）。`tools` / `disallowedTools` で Edit・Write・NotebookEdit を持たせず、ファイル編集ツールによる書き込みを依頼文でなくツール制限で止める（Bash は検査のため残すので、Bash 経由の書き込みは定義本文の指示で抑える） | 各 skill が Agent ツールの `subagent_type: readonly-reviewer` で起動（review-changes は除く。別の `claude -p` セッションで読ませる）（定義が無い環境・新設直後で未読込のセッションは `general-purpose` + 書き込み禁止の明記で代替） | 対象の完全パスと評価基準のみ。保存が必要な結果は応答で返し、保存は呼び出し元が行う |
+| **readonly-reviewer**（subagent 定義） | 上記・下記の各レビュアー／論者が共通で使う独立レビュアーの定義（`.claude/agents/readonly-reviewer.md`）。`tools` / `disallowedTools` で Edit・Write・NotebookEdit を持たせず、ファイル編集ツールによる書き込みを依頼文でなくツール制限で止める（Bash は検査のため残すので、Bash 経由の書き込みは定義本文の指示で抑える） | 各 skill が Agent ツールの `subagent_type: readonly-reviewer` で起動（起動のしかたに、別の `claude -p` と書いた行は除く。model は渡さず本体を継ぐ〈`model-selection.operator.json` の `reviewers`〉。ほかの subagent には、判定表で決めたモデルを渡す）（定義が無い環境・新設直後で未読込のセッションは `general-purpose` + 書き込み禁止の明記で代替） | 対象の完全パスと評価基準のみ。保存が必要な結果は応答で返し、保存は呼び出し元が行う |
 | **review-changes** | 変更差分のテスト・実装レビュー | `/review-changes`（手動専用。対象を固定し、制限付きの別の `claude -p` セッションに読ませる。Agent ツールの subagent では起動しない） | 実装コンテキストを遮断。固定した差分の写しと評価基準だけを渡す |
 | **handoff-cold-read**（読み手と照合役） | 引継ぎ資料を、会話の履歴を持たない読み手が資料だけで再開できるかで確かめる冷読。読み手が 5 問に答え、照合役が資料の行・commit・過剰で判定する | 読み手も照合役も制限付きの別の `claude -p` セッション（Agent ツールの subagent では起動しない）。起動のコマンドの正本は `.claude/skills/handoff-cold-read/criteria/cold-read.json` の `reader_launch`・`judge_launch` | 読み手は repo の外の一時ディレクトリで資料の写しと問いの JSON だけを Read で読む。照合役は資料の repo のルートで起動し、許可は読み取り専用の 2 本の script（`handoff_facts.py`・`handoff_digest.py`）だけで git を直に許さない。依頼文は固定の形（作者の判断を渡さない） |
 | **year-end-adjustment-csv の読み手** | 年末調整の CSV の行ごとの氏名と金額、明細の漏れと重なりを、CSV を作った会話とは別の読み手が明細と突き合わせる | 制限付きの別の `claude -p` セッション（道具は Read だけ。Agent ツールの subagent では起動しない）。起動の形と依頼文の正本は `.claude/skills/year-end-adjustment-csv/SKILL.md` の手順 4 | 端末の一時フォルダに置いた利用者の資料・CSV・利用者の答え・作った側の決めた物（列の対応表・式・保留の一覧）を渡す。検査の結果と「合っている」という判断は渡さない。終わったらフォルダを消す |
 | **review-gate** | 工程別（仕様・設計・テスト・実装・リリース）の成果物レビュー。PASSするまで次工程に進ませない | `review-gate` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象ファイルのパスと観点JSON（`criteria/*.json`）のみ渡す。実装意図・設計判断は渡さない |
 | **mcp-server-review** | MCP サーバー（ソース・README・ツールの定義）が、ベストプラクティスのカタログ（mcp-server-authoring.json。ログ解析の MCP は log-analysis.json も）に沿っているかを項目ごとに PASS・FAIL・N/A で判定する | `mcp-server-review` skill の手順で Agent ツール（`readonly-reviewer`）を起動 | 対象のパス・観点の組の JSON・カタログのパスだけを渡し、作った時の考えと会話の履歴は渡さない |
 | **review-chatbot-operation-design** | 顧客対応チャットボットの運用設計書を 10 観点（有人への引き継ぎ・ガードレール・評価など）で採点する | `/review-chatbot-operation-design` → Agent ツール（`readonly-reviewer`）で起動 | 設計書の完全パスと観点 JSON（`criteria/chatbot-operation.json`）のみ渡す。作成時の会話履歴は渡さない |
-| **skills-audit の harness の審査役** | 対象の指示・設定・hook・skill などの全体を、公式原則の全件に当てて判定する（1 回に 1 体で、多くて 3 回に分ける） | `harness_audit.py` が起動する制限付きの別の `claude -p` セッション（道具は Read だけ。Agent ツールの subagent では起動しない） | 決めた場所だけの写し（設定の値は伏せる）・原則・依頼文だけを渡す。会話の経緯と、期待する結論は渡さない |
+| **skills-audit の harness の審査役** | 対象の指示・設定・hook・skill などの全体を、公式原則の全件に当てて判定する（原則を 3 行に分け、1 行に 1 体。失敗した時の動かし直しは別に数える） | `harness_audit.py` が起動する制限付きの別の `claude -p` セッション（道具は Read だけ。Agent ツールの subagent では起動しない） | 決めた場所だけの写し（`settings.json` の `env`・`headers` と、`.mcp.json` の `env`・`headers`・`args`・`url` の値は伏せる）・原則・依頼文だけを渡す。会話の経緯と、期待する結論は渡さない |
 | **skills-audit の計画の仕分け役と照らし役** | 仕分け役が、監査の未達を元の事実ごとにまとめて直し方と合格の条件を付け、照らし役が、その案を対象の中身と照らす（1 度に 1 体。合わせて多くて 8 回） | `audit_plan.py` が、上の審査役と同じ制限付きの別の `claude -p` セッションで起動する（道具は Read だけ） | 審査役と同じ写し・監査の未達の一覧・依頼文を渡す。照らし役には仕分け役の案を、直しの回の仕分け役には前の案と直す所も渡す。会話の経緯は渡さない |
 | **debate-proposal** | 新規提案の採否を、推進側/反対側/OSS前例調査+中立裁定の3エージェントで議論させ、本セッションは統合と裁定のみ行う | `/debate-proposal` → Agent ツールで3本を並列起動 | 中立に書き直した提案ファイルと一次資料の path 一覧・役割のみ渡す。発案経緯・会話履歴・期待する結論は渡さない |
 
@@ -210,7 +210,7 @@ commit の前の差分に当てる時は `<対象>` を省く。origin の既定
 | **非破壊** | レビューエージェントはコードを編集しない。レビューのみ |
 | **再現性（ベストエフォート）** | 同じ入力に対して近い評価が得られること。LLMベースのため完全な再現性は保証されない |
 | **採点の厳格性** | 証拠不十分時は各レンジの下限で採点。好意的解釈をしない |
-| **ツールスコープの限定** | （数値は [tool-and-description-rules.json](skills/_shared/tool-and-description-rules.json) の TD-09 が正本。4〜5 個は運用者の目安で公式の数値ではない）1エージェントのツール（`.claude/agents/*.md` の `tools` / `disallowedTools`。skill の `allowed-tools` は事前承認であってツールを制限しない）は TD-09 の目安の数・単一ロールに絞る。全く異なる専門領域（例: コード分析・セキュリティスキャン・デプロイ検証）を1エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、1エージェントに多ツールを持たせるのではなく、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する（`review-skill` の skill 1 つ=1エージェント起動が具体例。同じ物を見る審査を 1 人に頼む 2 組は「種類ごとの審査」に従う） |
+| **ツールスコープの限定** | （数値は [tool-and-description-rules.json](skills/_shared/tool-and-description-rules.json) の TD-09 が正本。4〜5 個は運用者の目安で公式の数値ではない）1エージェントのツール（`.claude/agents/*.md` の `tools` / `disallowedTools`。skill の `allowed-tools` は事前承認であってツールを制限しない）は TD-09 の目安の数・単一ロールに絞る（`readonly-reviewer` は目安を超えるが、読んで判定する役割 1 つに絞っている）。全く異なる専門領域（例: コード分析・セキュリティスキャン・デプロイ検証）を1エージェントに詰め込むと選択精度が落ちる。複数領域を横断する必要がある場合は、1エージェントに多ツールを持たせるのではなく、対象単位（ファイル1件・工程1件等）ごとにロール別のエージェントを分けて起動する（`review-skill` の skill 1 つ=1エージェント起動が具体例。同じ物を見る審査を 1 人に頼む 2 組は「種類ごとの審査」に従う） |
 
 ---
 
