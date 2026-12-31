@@ -46,6 +46,37 @@
       ]
     },
     {
+      "id": "s9",
+      "heading": "MacBook の会話へ",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "この節は、MacBook でこのリポジトリを開いた Claude Code の会話への頼みである（2026-12-31 の利用者の指示: MacBook でテストできる物は、そちらに流す）。Windows のパソコンは熱で重い試験が進みにくいので、Mac でできる確かめを受け持ってほしい。"
+        },
+        {
+          "type": "p",
+          "html": "始め方: 最新の main を取り込み、<code>CLAUDE.md</code> と <code>AGENTS.md</code> を読んでから、下を上から順に 1 件ずつ進める。重い試験は 1 度に 1 本だけ流す。"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "<strong>アプリのリポジトリの確かめを先に行う。</strong>端末ローカルの対象のうち、アプリのリポジトリの長期計画の <code>message_to_macbook</code> の欄に、Safari・スマートフォンの実機・本物のモデルで試す事の一覧がある。こちらが最優先。",
+            "<strong>検査と試験の全部を Mac で流す。</strong><code>python3 .claude/skills/_shared/scripts/run_checks.py --jobs 2</code>。普段は Windows の上でしか回していない。落ちた物を「Mac だけで落ちる」と「Windows でも落ちる」に分け、Windows の結果は GitHub の上の検査の記録で見る。",
+            "<strong><code>CR-49</code>（<code>python</code> が見つからない時の hook の試験が、Mac で落ちる）を直す。</strong>前は Mac を後回しにしていたが、ここで進めてよい。変えるのは <code>review-skill</code> の試験だけにし、skill の採点を受けてから公開する。",
+            "<strong>hook が Mac でも働くかを確かめる。</strong>使い捨てのリポジトリの写しで、会社のアドレス・未採点の skill・未登録の文書を、登録の前に止めるかを見る。本物の設定は変えない。"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "結果の書き方: 落ちた物は、この計画の「この計画の更新」の節の決まりどおりに課題にする。<code>CR-49</code> の結果はその課題に書く。どちらも、日付・機種・打ったコマンド・結果・確かめていない事を残して main へ公開する。"
+        },
+        {
+          "type": "p",
+          "html": "触らない所: <code>agent-harness-bootstrap</code>・<code>harness-setup-review</code>・<code>skills-audit</code> の 3 つの skill は、<code>CR-216</code>（移植の検査の読み方を直す）で Windows の側が直している途中なので、不具合は課題に書くだけにする。会社名・ほかのリポジトリの名前・個人のアドレスは書かない。"
+        }
+      ]
+    },
+    {
       "id": "s1",
       "heading": "次の一手",
       "blocks": [

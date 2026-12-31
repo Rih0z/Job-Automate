@@ -54,7 +54,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 </section>
 <section id="tab-body" data-portal-panel>
 <h2>本文</h2>
-<nav class="tabs subtabs" data-portal-subtabs><a href="#sec-s0" data-portal-subtab>はじめに</a><a href="#sec-s1" data-portal-subtab>次の一手</a><a href="#sec-s2" data-portal-subtab>順位の決め方</a><a href="#sec-s3" data-portal-subtab>工程</a><a href="#sec-s4" data-portal-subtab>順位表</a><a href="#sec-s8" data-portal-subtab>担当</a><a href="#sec-s7" data-portal-subtab>ベストプラクティスの参照と運用の改善</a><a href="#sec-s5" data-portal-subtab>守る決まりと、ぶつかる所</a><a href="#sec-s6" data-portal-subtab>この計画の更新</a></nav>
+<nav class="tabs subtabs" data-portal-subtabs><a href="#sec-s0" data-portal-subtab>はじめに</a><a href="#sec-s9" data-portal-subtab>MacBook の会話へ</a><a href="#sec-s1" data-portal-subtab>次の一手</a><a href="#sec-s2" data-portal-subtab>順位の決め方</a><a href="#sec-s3" data-portal-subtab>工程</a><a href="#sec-s4" data-portal-subtab>順位表</a><a href="#sec-s8" data-portal-subtab>担当</a><a href="#sec-s7" data-portal-subtab>ベストプラクティスの参照と運用の改善</a><a href="#sec-s5" data-portal-subtab>守る決まりと、ぶつかる所</a><a href="#sec-s6" data-portal-subtab>この計画の更新</a></nav>
 <section id="sec-s0" data-portal-subpanel>
 <h3>はじめに</h3>
 <p class="note">直す時は、このページの正本 <code>docs/pages/roadmap.json</code> の表の行を直し、<code>CR-xx</code> などの符号は <code>&lt;code&gt;</code> に入れ、新しい略語は用語の確認を受ける（手順は <a href="guide.html">docs の歩き方と管理の決まり</a> の「文書を足す時」。page の <code>JSON</code> を直し、render と verify を通してから、<code>JSON</code> と生成した <code>HTML</code> を一緒に commit する）。生成した <code>HTML</code> は直接直さない。</p>
@@ -63,6 +63,14 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <p>課題の置き場は <a href="../.claude/skills/_shared/compliance-status.json">課題台帳 compliance-status.json の <code>CR</code></a>（1 件ずつ番号を持つ記録で、何が問題か〈finding〉・合格の条件〈acceptance〉・進み具合のメモ〈note〉を持つ）の 1 つだけである。全部の課題を 1 つの順位表に載せ、この計画のパス（<code>docs/pages/roadmap.json</code>）と各課題の順位を、台帳の各 <code>CR</code> の <code>plan</code> と <code>plan_rank</code> の欄に写す。</p>
 <p>順位表には「状態」と「正本の docs」の列がある。状態は、未着手（まだ始めていない）・進行中（始めて、今進めている）・保留（始めたが、利用者の判断や他の課題を待って止めている）の 3 つで、終えた課題は表から行ごと消す。「正本の docs」は、その課題の仕組みを人向けに説明する docs/ の下のページへのリンクである。進行中と保留の課題には、ページ上部に課題の番号をラベルにしたタブがあり、正本の docs・状態と日付・課題の内容の 3 行を置く。書き方の決まりは節「この計画の更新」にある。</p>
 <p>課題の順番を持つ文書はこの計画だけである（各課題に関連の一覧と計画のパスを書き、計画を 1 つのファイルにまとめる課題 <code>CR-186</code> で決めた）。前は issue/ にあった票 9 件は、課題の置き場を寄せる課題 <code>CR-77</code> で台帳の <code>CR-224</code>〜<code>CR-232</code> に移した。</p>
+</section>
+<section id="sec-s9" data-portal-subpanel>
+<h3>MacBook の会話へ</h3>
+<p>この節は、MacBook でこのリポジトリを開いた Claude Code の会話への頼みである（2026-12-31 の利用者の指示: MacBook でテストできる物は、そちらに流す）。Windows のパソコンは熱で重い試験が進みにくいので、Mac でできる確かめを受け持ってほしい。</p>
+<p>始め方: 最新の main を取り込み、<code>CLAUDE.md</code> と <code>AGENTS.md</code> を読んでから、下を上から順に 1 件ずつ進める。重い試験は 1 度に 1 本だけ流す。</p>
+<ol><li><strong>アプリのリポジトリの確かめを先に行う。</strong>端末ローカルの対象のうち、アプリのリポジトリの長期計画の <code>message_to_macbook</code> の欄に、Safari・スマートフォンの実機・本物のモデルで試す事の一覧がある。こちらが最優先。</li><li><strong>検査と試験の全部を Mac で流す。</strong><code>python3 .claude/skills/_shared/scripts/run_checks.py --jobs 2</code>。普段は Windows の上でしか回していない。落ちた物を「Mac だけで落ちる」と「Windows でも落ちる」に分け、Windows の結果は GitHub の上の検査の記録で見る。</li><li><strong><code>CR-49</code>（<code>python</code> が見つからない時の hook の試験が、Mac で落ちる）を直す。</strong>前は Mac を後回しにしていたが、ここで進めてよい。変えるのは <code>review-skill</code> の試験だけにし、<a href="index.html#g-34b33e00b1">skill</a> の採点を受けてから公開する。</li><li><strong>hook が Mac でも働くかを確かめる。</strong>使い捨てのリポジトリの写しで、会社のアドレス・未採点の <a href="index.html#g-34b33e00b1">skill</a>・未登録の文書を、登録の前に止めるかを見る。本物の設定は変えない。</li></ol>
+<p>結果の書き方: 落ちた物は、この計画の「この計画の更新」の節の決まりどおりに課題にする。<code>CR-49</code> の結果はその課題に書く。どちらも、日付・機種・打ったコマンド・結果・確かめていない事を残して main へ公開する。</p>
+<p>触らない所: <code>agent-harness-bootstrap</code>・<code>harness-setup-review</code>・<code>skills-audit</code> の 3 つの <a href="index.html#g-34b33e00b1">skill</a> は、<code>CR-216</code>（移植の検査の読み方を直す）で Windows の側が直している途中なので、不具合は課題に書くだけにする。会社名・ほかのリポジトリの名前・個人のアドレスは書かない。</p>
 </section>
 <section id="sec-s1" data-portal-subpanel>
 <h3>次の一手</h3>
