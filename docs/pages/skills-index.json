@@ -52,7 +52,7 @@
             [
               "<code>/review-changes</code>",
               "<a href=\"../.claude/skills/review-changes/SKILL.md\"><code>.claude/skills/review-changes/SKILL.md</code></a>",
-              "直近の変更差分を4軸（実装正確性・テストカバレッジ・テスト品質/戦略・追跡可能性）で100点満点評価。<strong>別エージェントで実行</strong>し客観性を確保"
+              "直近の変更差分を4軸（実装正確性・テストカバレッジ・テスト品質/戦略・追跡可能性）で100点満点評価。文書か設定だけの変更では、テストの2軸を「書く事の網羅」と「確かめやすさ」に替える。<strong>別エージェントで実行</strong>し客観性を確保"
             ],
             [
               "<code>/review-skill</code>",
@@ -92,7 +92,7 @@
         },
         {
           "type": "p",
-          "html": "<code>/review-changes</code> と <code>/review-implementation</code> は、レビューするプロジェクトの <code>workflows/software-development/</code> に、同じ名前の文書（<code>review-changes.md</code>・<code>review-implementation.md</code>）があれば、その詳細なチェックリストも使う。<code>/review-changes</code> では、軸と配点は手順書の表のままで、チェックリストは追加の確認項目になる。<code>/review-skill</code> は、自分のフォルダの <code>criteria/skill-quality.json</code> で採点する。"
+          "html": "<code>/review-changes</code> と <code>/review-implementation</code> は、レビューするプロジェクトの <code>workflows/software-development/</code> に、同じ名前の文書（<code>review-changes.md</code>・<code>review-implementation.md</code>）があれば、その詳細なチェックリストも使う。<code>/review-changes</code> では、軸と配点は手順書の表のままで、チェックリストは追加の確認項目になる（文書か設定だけの変更では、チェックリストのテストの 2 軸は使わない）。<code>/review-skill</code> は、自分のフォルダの <code>criteria/skill-quality.json</code> で採点する。"
         }
       ]
     },
