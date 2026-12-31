@@ -1,0 +1,243 @@
+line	section	finding	decision	basis
+35-49	「AIくさい」とは	「AIくさい」の意味・気になる理由・人の文を AI 扱いする心配	対象外	言葉の定義と背景で、文の直し方の指摘でない。単語 1 つで決めつけない点は references/phrases.md の冒頭（撒くな。全部消す必要はない）と同じ向き
+55-64	記号・書式	全角ダッシュの多用、補足を挟むダッシュ	扱い済み	SKILL.md 規則 14、references/phrases.md「全角ダッシュ」、references/tech-writing.md「整形」
+65-66	記号・書式	カンマとピリオドしか使わない	採らない	英語の記号の話。記事も要出典と書く
+68	記号・書式	見出し・太字・箇条書きで何でも構造化する	扱い済み	太字は references/tech-writing.md「演出の抑制」（一節に 1〜2 か所）。箇条は SKILL.md 冒頭（散文では箇条書きを減点する）。見出しの数の上限は、文書の長さで変わり出典も無いので足さない
+69-70	記号・書式	過剰な箇条書きで流れが消える	扱い済み	SKILL.md 冒頭（散文では箇条書きを減点する）。並列が 3 つ以上の時に箇条にする japanese-writing.list-three-or-more-as-bullets とは向きが逆なので、件数の上限は足さない
+71-73	記号・書式	太字の多用	扱い済み	references/tech-writing.md「演出の抑制」、references/phrases.md「強調の ** 残骸」
+74-76	記号・書式	箇条書きの頭に太字のラベルを付ける	採らない	用語と説明を並べる箇条は references/tech-writing.md「整形」が認める形。ラベルだけで中身の無い項目は blocker conveyance の predicate_missing で見る
+77	記号・書式	短い説明でも細かく見出しを付ける	採らない	どこから細かすぎるかは文書の長さと使われ方で変わり、記事も目安を示していない。同じ事を述べる隣の節だけは、references/tech-writing.md「冗長の排除」がまとめる
+78	記号・書式	太字の箇条・表・インラインコード・図が並ぶ	採らない	並ぶこと自体は文の癖でない。図と表の要否は readable-tech-docs が受け持つ
+79-80	記号・書式	節を「§5」などの記号で参照する	採らない	番号の付いた節を番号で指すことは、技術文書でふつうに使う。読み手が節を見つけられる限り止めない
+81-82	記号・書式	読点が多い。主題の「は」や接続詞の後にほぼ必ず入る	扱い済み	SKILL.md 規則 15、criteria/concision.json CM-01・CM-02、japanese-writing.comma-purpose
+84	記号・書式	普通の形容詞をカギ括弧で囲む	扱い済み	SKILL.md 規則 13
+85-87	記号・書式	強調や装飾のカギ括弧、括弧や記号の繰り返しの強調、引用との混在	扱い済み	SKILL.md 規則 13、references/tech-writing.md「整形」（太字と「」の使い分け）
+88-89	記号・書式	括弧による補足が多い	扱い済み	SKILL.md 規則 20、blocker parenthetical_note、criteria/concision.json PN-01
+91	記号・書式	絵文字	扱い済み	SKILL.md 規則 14、references/phrases.md「装飾絵文字の均等撒布」
+92	記号・書式	「！」の多用	扱い済み	references/tech-writing.md「演出の抑制」（感嘆符は山場の一文まで）、SKILL.md 規則 3（強度）
+93	記号・書式	コロンの多用、文末のコロン	扱い済み	references/tech-writing.md「整形」（コロンを使う所）、japanese-writing.punctuation-unify
+95	記号・書式	英単語の前後の半角空白	扱い済み	japanese-writing.no-space-between-width と、その adaptation（文書の中の統一を優先）
+96	記号・書式	コロン後の半角スペース	扱い済み	SKILL.md 規則 14、references/phrases.md「機械的なアーティファクト」
+97-99	記号・書式	強調記号の消し忘れ	扱い済み	SKILL.md 規則 14、references/phrases.md「強調の ** 残骸」
+101	記号・書式	中黒で 3 つ並べる	扱い済み	SKILL.md 規則 10・14、japanese-writing.nakaguro-usage
+102	記号・書式	絵文字のバツとチェックで悪い例と良い例を並べる	扱い済み	references/structures.md 3-5
+103	記号・書式	台詞の最後の句点	採らない	漫画や脚本の台詞の話で、この skill の対象の散文でない
+110-111,114	単語・コロケーション	「また」「さらに」「加えて」が文頭で続く、接続詞が多い	扱い済み	references/tech-writing.md「LLM っぽい表現の禁止」（接続の型）、reduction 軸。消しすぎると文のつながりが切れるので、数の上限は足さない
+112	単語・コロケーション	「第一に」「第二に」	扱い済み	references/examples.md 例 6、SKILL.md 規則 10
+113	単語・コロケーション	「これにより」	扱い済み	references/examples.md 例 6、references/tech-writing.md「論証の厳密さ」（因果は機構を示す）
+116-119	単語・コロケーション	同じ物を別の言葉で言い換える、同義語の循環	扱い済み	references/tech-writing.md「視点と語り」（導入した語で通す）。別の物と読める時は blocker single_meaning。記事も古い癖とする
+121-127,131	単語・コロケーション	英語の頻出語、モデルごとの頻出語、語彙の幅	採らない	英語の語で、この skill は日本語の文章だけを扱う。モデルの版で変わる
+128-130	単語・コロケーション	新しい英語の頻出語、load-bearing など	採らない	同上。記事は、その一覧の出典の信頼性が疑われているとも書く
+133-135	単語・コロケーション	「重要」「効果的」「画期的」などの抽象語・評価語	扱い済み	references/phrases.md「曖昧な断言」「強い評価+根拠なし」、references/tech-writing.md「空虚な形容」、SKILL.md 規則 2
+136-138	単語・コロケーション	「手触り」「解像度」「腹落ち」「営み」「余白」「接続」「収斂」	扱い済み	SKILL.md 規則 11、references/phrases.md「AI偏愛語」「翻訳調動詞」、references/examples.md 例 11
+139	単語・コロケーション	「使う」の代わりに「活用する」	採らない	語の禁止は言い換えを生むだけ（記事の「修正の難しさ」）。意味の足りない時は reduction 軸と japanese-writing.plain-words で見る
+140	単語・コロケーション	「掘り下げる」「言語化する」	扱い済み	references/tech-writing.md「空虚な動詞」
+141-145	単語・コロケーション	「正本」	問い	このリポジトリの決まりの語彙そのもの。禁止語に足すと、決まりの文と食い違う。社外の読み手に向けた文で通じない時は、今の blocker conveyance（term_unexplained・calque_wording）が拾う
+147,149	単語・コロケーション	具体的な動作が分からない比喩、行為を抽象動詞にした言い換え	扱い済み	references/tech-writing.md「演出の抑制」（指す内容が決まらない比喩）、blocker conveyance
+148	単語・コロケーション	分かりにくい擬人化	扱い済み	SKILL.md 規則 1、references/tech-writing.md「演出の抑制」
+150	単語・コロケーション	横文字メタファー	扱い済み	SKILL.md 規則 12、references/phrases.md「横文字メタファー」
+151	単語・コロケーション	定番の比喩の連発	扱い済み	references/phrases.md「比喩のテンプレ語」
+152	単語・コロケーション	「地味に効いてくる」などのくだけた言い方	扱い済み	SKILL.md 規則 21、blocker spoken_language。語は足さない（記事が、禁じると「効果を発揮する」に替わるだけと書く）
+153	単語・コロケーション	仕組みを場所にたとえる（「入口」）	扱い済み	references/tech-writing.md「視点と語り」（術語でない場面への流用）、blocker conveyance
+154	単語・コロケーション	役割を大げさに呼ぶ（「契約」「ゲート」「台帳」）	問い	「ゲート」「台帳」はこのリポジトリの決まりの語彙。141-145 と同じ問い。「契約」は設計の術語として定着しているので採らない
+155	単語・コロケーション	比喩や造語の代わりに既存の用語を使う	扱い済み	references/tech-writing.md「視点と語り」（その分野の慣用の語）
+157	単語・コロケーション	短くしすぎた独自の表現	扱い済み	blocker conveyance（言い直しテスト）
+158	単語・コロケーション	専門家っぽい造語	扱い済み	SKILL.md 規則 11・12、blocker conveyance の term_unexplained
+159-160	単語・コロケーション	必殺技造語による壮大化	扱い済み	SKILL.md 規則 11、references/structures.md 1-2、references/phrases.md「必殺技造語」
+161	単語・コロケーション	業界の話し言葉を書き言葉に持ち込む	扱い済み	SKILL.md 規則 21、blocker spoken_language
+163-164	単語・コロケーション	副詞の重ね、極端な程度の表現	扱い済み	SKILL.md 規則 3・11、references/phrases.md「根拠なし副詞」
+165	単語・コロケーション	「一気に」「正確に」など、無くても意味が変わらない語	扱い済み	reduction 軸（無くても論旨が変わらない修飾語）。語の一覧は長くしない
+167	単語・コロケーション	普通の日本語に戻せるカタカナ	扱い済み	SKILL.md 規則 12、references/phrases.md「過剰なカタカナ表記」、japanese-writing.loanword-handling
+168	単語・コロケーション	英語の固有名詞を毎回正式名称で書く	扱い済み	references/phrases.md「英語固有名詞の律儀さ」
+170	単語・コロケーション	version・head・mark に漢字 1 字を当てた名詞	扱い済み	blocker conveyance の calque_wording。表（criteria/calque-terms.json）に語は足さない（語の一覧を長くしない）
+171-172	単語・コロケーション	英語の言い回しの直訳、動詞句の翻訳借用	扱い済み	blocker conveyance の calque_wording、references/tech-writing.md「演出の抑制」（平易な動詞で言う）
+173	単語・コロケーション	分野で慣用の訳語と違う	扱い済み	references/tech-writing.md「視点と語り」（術語・訳語は慣用の語）
+174	単語・コロケーション	名詞と動詞の組が普段の日本語に無い	採る	japanese-naturalness.natural-collocation
+178-179	単語・コロケーション	禁止語の名指し、hook での置き換え	採らない	言い換えを生むだけ（記事の「修正の難しさ」）。今の phrases.md の一覧は残し、長くしない
+183-184	単語・コロケーション	書き言葉の接続詞だけが指摘され、「ただ」「なので」は勧められる	採らない	「なので」を文頭に使うのは規則 21 に反する
+188-192	単語・コロケーション	ジャンルに合わない語（レジスター）	扱い済み	japanese-writing.choose-style-by-purpose、select-slop-viewpoints（種類ごとの扱い）。研究の数値は使わない
+198-200	定型表現	「〜として位置づけられています」などの回りくどい述語	採る	japanese-naturalness.direct-predicate
+201-202	定型表現	「一枚岩ではない」「TL;DR」などの説明用の定型句	扱い済み	references/structures.md 3-4、references/tech-writing.md「LLM っぽい表現の禁止」
+204	定型表現	「断っておくと」など威圧的な前置き	扱い済み	references/phrases.md「咳払いの前置き」
+205	定型表現	「結論から言うと」「正直に言うと」	扱い済み	references/phrases.md「咳払いの前置き」
+206	定型表現	「重要なのは」「避けたいのは」の前置き	扱い済み	references/phrases.md「咳払いの前置き」、references/tech-writing.md「演出の抑制」。続く時は japanese-naturalness.no-repeated-clefts
+208-210	定型表現	宣伝調、反響の強調	扱い済み	references/phrases.md「強い評価+根拠なし」、SKILL.md 規則 2
+212-213,234-236	定型表現	「いかがでしたか」	扱い済み	references/phrases.md「表層の定型句」
+214	定型表現	「〜と言えるでしょう」	扱い済み	references/examples.md 例 17、references/tech-writing.md「弱い緩和と称賛」
+215	定型表現	「解説します」「見ていきましょう」「ご紹介します」	扱い済み	references/structures.md 3-4、references/phrases.md「メタコメント」
+216	定型表現	「今後も注目です」などの無難な結論	扱い済み	references/phrases.md「表層の定型句」、reduction 軸の anchor 1
+218-219	定型表現	「ケースバイケース」などの結論回避	扱い済み	SKILL.md 規則 6、references/phrases.md「結論回避フレーズ」
+220	定型表現	「あくまで個人の経験です」	扱い済み	references/structures.md 5-2
+221	定型表現	「重要な役割を果たします」「〜も重要です」	扱い済み	references/phrases.md「表層の定型句」。前者は japanese-naturalness.direct-predicate、後者は japanese-naturalness.importance-needs-consequence でも見る
+222-224	定型表現	「〜することができます」、AI 以前の文書のほうに多いという測定	扱い済み	criteria/concision.json CN-01。根拠は冗長で、AI の印としては使っていないので、測定と食い違わない。「まさに」「最後に」は元から禁止語に無く、足さない
+225	定型表現	「以下の通りです」の後に箇条書き	扱い済み	references/structures.md 3-4
+226	定型表現	標語っぽい言い回し	扱い済み	references/structures.md 2-3、references/tech-writing.md「演出の抑制」（対句の決め台詞）
+227	定型表現	「おっしゃる通りです」などの同意	採る	japanese-naturalness.no-work-traces（会話の返事の混入）
+228	定型表現	「〜に他ならない」	扱い済み	references/phrases.md「表層の定型句」
+229	定型表現	「正面から扱う」	扱い済み	references/tech-writing.md「正面から系」
+230	定型表現	見立ての主語や中身が無い（「〜という見立てです」「多岐にわたる」）	扱い済み	blocker conveyance の predicate_missing、references/phrases.md「曖昧な断言」
+245-250	文法・構文	「X ではなく Y」	扱い済み	SKILL.md 規則 8、references/structures.md 2-1。誰も X と思っていない時の判定は japanese-naturalness.no-unprompted-negation で足す
+251	文法・構文	「Y より X と見るべき」	採らない	references/structures.md 2-1 は、対比を残す時の書き方として「より」の形を勧めている
+253-254,256,302-306	文法・構文	いきなり否定から入る、否定文が多い	採る	japanese-naturalness.no-unprompted-negation
+255	文法・構文	否定的列挙	扱い済み	references/structures.md 2-2
+258,310-316	文法・構文	分裂文「困るのは、〜だ」	採る	japanese-naturalness.no-repeated-clefts（1 つだけなら指摘しない）
+260	文法・構文	無生物主語	扱い済み	SKILL.md 規則 1、references/structures.md 1-1。直す時に主語を作らない守りは japanese-naturalness.no-added-content で足す
+261	文法・構文	受け身などで動作主を書かない	扱い済み	SKILL.md 規則 1・17、japanese-writing.limit-passive。動作主が分からない時は japanese-naturalness.ask-the-writer
+262,264-266,320-325,327-329	文法・構文	動作を名詞にまとめる、名詞化、名詞の連続	採る	japanese-naturalness.no-noun-stacking
+326,330-331,873	文法・構文	間接疑問（「何を指すのか」）と形式名詞の節（「指しているもの」）が多い。記事などでは名詞にまとめる	採る	japanese-naturalness.no-noun-stacking（節が続いて長くなり、定着した名詞がある時だけまとめる。名詞にまとめすぎない注意と同じ項目に置く）
+263	文法・構文	主語も目的語も書かずに他動詞を並べる	扱い済み	blocker single_meaning・conveyance
+268-269	文法・構文	関係をぼかす述語	採らない	記事の中でも向きが分かれる（753・760-761 行）。研究の報告では、言い過ぎないために要る。因果の書き方は references/tech-writing.md「論証の厳密さ」が持つ
+270	文法・構文	2 つの節の間が原因か対比か分からない	扱い済み	references/tech-writing.md「段落と論証の構成」（論理関係を接続表現で示す）、blocker single_meaning
+271	文法・構文	良いことか悪いことかが分からない	扱い済み	blocker single_meaning（読み方が 2 通りに割れる文）
+272-274,292-298	文法・構文	文末の意義づけ	採る	japanese-naturalness.no-tacked-on-significance。研究の数値は使わない
+275-276	文法・構文	同じ構文の繰り返し	扱い済み	references/structures.md 4-3、select-slop-viewpoints の tech-doc の rhythm の問い（同じ文型の反復）
+278	文法・構文	「これにより、効率的に〜できます」	扱い済み	references/examples.md 例 6
+279	文法・構文	読点で区切って止めるコピーのような形	扱い済み	references/structures.md 2-3
+280	文法・構文	「難しいです」（イ形容詞 + です）	採らない	敬体の普通の書き方。指摘すると正しい文を止める
+281-284	文法・構文	文法の誤り（係り方の崩れ、主語と述語のねじれ）	扱い済み	SKILL.md 規則 16・17、japanese-writing.subject-predicate、blocker conveyance の subject_predicate_fit
+288	文法・構文	「エラーは 0 件でした」のように否定形でない否定	採る	japanese-naturalness.no-unprompted-negation の確かめ方に入れる
+334-340	文法・構文	帰結の無い「重要だ」「ポイントだ」	採る	japanese-naturalness.importance-needs-consequence
+344-355	文法・構文	途中で読み違える文を文法の誤りと呼ぶ	採る	japanese-naturalness.hard-to-parse-is-not-ungrammatical
+359-360	文法・構文	AI が読む文書でも読みやすくする	対象外	感想。文の指摘でない
+361	文法・構文	AI が読んで従う文書でも、意味が曖昧になる比喩を避ける	扱い済み	references/tech-writing.md の比喩の決まり、blocker conveyance。対象は人が読む散文だが、決まりは同じ
+367-375	文の長さ・リズム	長さ・文末・段落の長さが均一	扱い済み	SKILL.md 規則 9・23、rhythm 軸、references/structures.md 4-1・4-2・4-5、criteria/concision.json EN-01
+376-379,381	文の長さ・リズム	緩急の設計、文末を散らす、10 字前後の短い文を置く	採らない	散らすこと自体を目的にすると、短い決め台詞が混ざる（記事の 717 行）。規則 9 に限りを書く。規則 23 は文の役割で変えるまま
+380	文の長さ・リズム	同じ文末を 3 文以上続けない	扱い済み	SKILL.md 規則 23、check_concision.py の EN-01
+382-384,386-387	文の長さ・リズム	短い断片の連続、決め台詞だけの段落、ぶつ切りの短文	扱い済み	references/structures.md 2-3、references/tech-writing.md「演出の抑制」
+385	文の長さ・リズム	改行が多すぎる	採らない	references/tech-writing.md「整形」は、技術文書の原稿では一文ごとに改行すると決めている。表示した時の段落の分け方は、段落の長さの決まり（規則 9）で見る
+388	文の長さ・リズム	主語と述語が離れた長い文、長文の連続	扱い済み	SKILL.md 規則 16・17、criteria/concision.json LN-01
+389-391	文の長さ・リズム	文の長さや段落の構造の並びが同じ	扱い済み	references/structures.md 4-1・4-3
+395-396	文の長さ・リズム	一文ごとに引っかかる、集中が切れる	対象外	影響の説明
+400	文の長さ・リズム	一人称・「ただ」「なので」・口語を混ぜる	採らない	規則 21（書き言葉）に反する。原文に無い一人称の意思は japanese-naturalness.no-added-content が止める
+401	文の長さ・リズム	声に出して読む	扱い済み	SKILL.md「クイックチェック」の冒頭
+405-406	文の長さ・リズム	リズムとは何か	対象外	感想
+407	文の長さ・リズム	体言止めは見方が分かれる	扱い済み	種類で向きが変わる。散文は references/structures.md 2-3、技術文書は references/tech-writing.md「演出の抑制」（山場だけ）、スライドは対象外（SKILL.md の冒頭）
+415-416,419	談話	三点セット、個数を先に言う列挙	扱い済み	SKILL.md 規則 10、references/structures.md 4-4・3-4
+417	談話	箇条書きの粒度や構造が揃いすぎる	採らない	並列の項目の形をそろえるのは、構造として正しい（criteria/scoring.json の conflict_types の structured-document-vs-prose-question）
+418	談話	「A する→B する→まとめる」という地の文	採らない	記事の 1 件だけの指摘で、手順や経過を順に書く正しい文と形で分けられない
+420-421	談話	結論の言い直し	扱い済み	references/tech-writing.md「冗長の排除」、reduction 軸の anchor 1
+422-423	談話	具体例の後に同じ結論を言い直す	扱い済み	references/tech-writing.md「冗長の排除」（場面の直後に要約し直さない）
+424-426	談話	場面の転換が急	扱い済み	references/tech-writing.md「段落と論証の構成」（前の段落との関係を示す）、「読み手の負荷の管理」（例を増やす時の前置き）
+427-429	談話	短い否定文の後に短い肯定文（2 文に分けた対比）	採る	japanese-naturalness.no-unprompted-negation に、2 文に分けた形も入れる
+430-432,443	談話	構造の予告、メタ宣言	扱い済み	references/structures.md 3-4。中身のある前置きは references/tech-writing.md「読み手の負荷の管理」が認める
+433	談話	書き方についての宣言（「ここは密度を上げる」）	採る	japanese-naturalness.no-work-traces
+434	談話	何もつないでいない橋渡し	扱い済み	references/tech-writing.md「段落と論証の構成」（前方参照の位置）、「論証の厳密さ」（回収されない予告）
+435	談話	内容でなく文書そのものの説明	扱い済み	references/structures.md 3-4
+436-437	談話	因果を同じ言い回しでつなぐ、推論の段差が見えない	扱い済み	references/tech-writing.md「論証の厳密さ」（因果の機構）
+438-439	談話	指示語が何を指すか分からない	扱い済み	references/tech-writing.md「読み手の負荷の管理」（一意に決まらない時は特定する）、blocker single_meaning
+447-450	文章の構成	冒頭と結論が定型	扱い済み	references/phrases.md「表層の定型句」「メタコメント」
+451-452	文章の構成	壮大な導入と免責	扱い済み	references/structures.md 1-2・5-2
+453-454	文章の構成	チェックリスト・再掲のまとめで締める	扱い済み	reduction 軸（同じ主張の繰り返し）、references/tech-writing.md「冗長の排除」。所感や問いで終える対処は、原文に無ければ足さない
+455-456	文章の構成	前置きが長い、問いかけで始まる	扱い済み	references/phrases.md「咳払いの前置き」、references/tech-writing.md「演出の抑制」（修辞疑問）
+457	文章の構成	引用から始める	採らない	引用で始めること自体は不自然でない。中身と関係が無ければ reduction 軸で見る
+458	文章の構成	序文の決めつけ	扱い済み	references/structures.md 3-2、references/examples.md 例 8
+459	文章の構成	いかにも AI な序章	扱い済み	references/structures.md 3-2
+460	文章の構成	冒頭の免責、執筆方針の説明、情報の少ないまとめ	扱い済み	references/structures.md 3-4・5-2、blocker repeated_caveat。作業の経緯は japanese-naturalness.no-work-traces
+461	文章の構成	読めば分かることを繰り返すまとめ	扱い済み	reduction 軸、references/tech-writing.md「冗長の排除」
+462-463	文章の構成	心得で終わる考察	扱い済み	references/structures.md 1-2（教訓を付けない）、SKILL.md 規則 2。選んだ物や見逃した理由は、書き手に聞いて得る（japanese-naturalness.ask-the-writer）
+464-466	文章の構成	同じ長さの節、機械的な三分割、読者の種類ごとの複製	扱い済み	SKILL.md 規則 9・10、references/tech-writing.md「冗長の排除」
+467-469	文章の構成	定義・背景・用語・対象読者を毎回置く、見出しの雛形を埋める	扱い済み	references/tech-writing.md「見出しの付け方」「冗長の排除」、japanese-writing.structure-by-document-nature
+470	文章の構成	目次の自動挿入	採らない	目次は長い文書で読み手の役に立つ。要否は文書の形の側で決める
+471-472	文章の構成	五段落の型、予想どおりの構成	扱い済み	references/structures.md 3・4
+473	文章の構成	Step の段取りだけで条件が足りない	採らない	手順書の中身の過不足で、文の自然さでない。技術文書の組み立ては readable-tech-docs が受け持つ
+474-477,483	文章の構成	設計書・PR で結論が最後に来る	扱い済み	SKILL.md 規則 18、japanese-writing.conclusion-first・structure-by-document-nature
+478	文章の構成	ブログで結論を先に出して箇条書きで展開する	採らない	上と逆の向きで、文書の種類の違い（記事の 483 行）。規則 18 は伝える内容を先に置く決まりのまま残す
+479	文章の構成	思い込み・異変・種明かしの筋書き	扱い済み	references/structures.md 2・3-2、references/tech-writing.md「演出の抑制」（転回点）
+487	見出し・タイトル	抽象的すぎる見出し、唐突な見出し	扱い済み	references/tech-writing.md「見出しの付け方」
+488-489	見出し・タイトル	ドラマチックな見出し	扱い済み	references/structures.md 2・3-1、references/tech-writing.md「整形」（二要素を詰めない）
+490-491	見出し・タイトル	見出しが主張になっている	扱い済み	SKILL.md 規則 7、references/structures.md 3-1
+492	見出し・タイトル	内容が分からない見出し、並べても結論が追えない	扱い済み	references/tech-writing.md「見出しの付け方」、japanese-writing.headings-carry-the-argument。結論を書くかは種類で逆になり、event-report は select-slop-viewpoints の R07 が許す
+493	見出し・タイトル	見出しのコロン	扱い済み	references/tech-writing.md「整形」（見出しに二要素を詰めない）
+494-495	見出し・タイトル	見出しの「です・ます」	扱い済み	SKILL.md 規則 7（名詞句で立てる）
+496-502,507	見出し・タイトル	題名が内容の要約になっている	採らない	記事の題名を読ませる工夫で、仕事の文書では逆に japanese-writing.title-states-subject-and-nature が主題と性格を示すことを求める。書き手しか知らない言葉は conveyance が見る
+503	見出し・タイトル	見出しと同じことを最初の文で言い直す	扱い済み	references/structures.md 3-1
+515-517	読者や状況との関係	調べたことを全部載せる	採る	japanese-naturalness.no-work-traces（調べた経過）。論旨に効かない節は reduction 軸
+518-520	読者や状況との関係	していないこと・起きていないことを並べる	採る	japanese-naturalness.no-unprompted-negation
+521-525	読者や状況との関係	工程・段階の名前が出る	採る	japanese-naturalness.no-work-traces。依頼者の指示の言い回しと作業中の呼び名は blocker instruction_echo が前から持つ
+526-528	読者や状況との関係	制作メモ・社内用語が残る	採る	japanese-naturalness.no-work-traces
+529-531	読者や状況との関係	会話の返事が残る	採る	japanese-naturalness.no-work-traces
+532	読者や状況との関係	AI に出した指示が残る	扱い済み	blocker instruction_echo
+533	読者や状況との関係	報告のような装飾的な精度	扱い済み	references/tech-writing.md「読み手の負荷の管理」（装飾的精度）
+534	読者や状況との関係	コードのコメントに経緯を書く	対象外	コードのコメントは、この skill の対象でない
+535	読者や状況との関係	仮置きの文字が残る	採る	japanese-naturalness.no-work-traces
+536-537	読者や状況との関係	相手に関係のない裏側、会話の中の仮の名前	採る	japanese-naturalness.no-work-traces
+538-540	読者や状況との関係	読み手に合わない実装の都合を並べる	扱い済み	japanese-writing.reader-viewpoint-structure・narrow-the-message
+541	読者や状況との関係	読者がもう知っていることを説明し直す	扱い済み	references/tech-writing.md「冗長の排除」（自力で補える説明は書かない）
+545-549	読者や状況との関係	誰の主張か分からない断定	扱い済み	references/tech-writing.md「読者への誠実さ」、select-slop-viewpoints の attribution 軸。出典の有無は source-verification-scan。直す時は japanese-naturalness.keep-certainty
+549	読者や状況との関係	AI が作った文であることを付記する	対象外	公開する側の開示の決まりで、文の直し方でない
+550	読者や状況との関係	曖昧な出典への言及	扱い済み	references/phrases.md「弱い否定」（〜とされています）。出典の確かめは source-verification-scan
+551-552	読者や状況との関係	記録の所在を本文で言う	採らない	英語の履歴書の例。この skill は、証拠をパスで示す文を減点しない（references/fact-integrity.md）
+553-559	読者や状況との関係	断りの文、頼まれていない留保、弁明、免責	扱い済み	references/structures.md 5-2、SKILL.md 規則 22、references/tech-writing.md「冗長の排除」（弁明を書かない）。分析の限界の表示は「分析レポート・調査報告モード」で残す
+560	読者や状況との関係	先回りの否定	採る	japanese-naturalness.no-unprompted-negation
+561-562	読者や状況との関係	過剰なヘッジ	扱い済み	references/phrases.md「三段ヘッジ」
+563-564	読者や状況との関係	強い否定ができない	扱い済み	references/phrases.md「弱い否定」。元の確かさが分からない時は japanese-naturalness.keep-certainty を先に当てる
+565-566	読者や状況との関係	伝聞の消失	扱い済み	SKILL.md 規則 4。混ぜる決まりから、人や資料から得たと分かる時に残す決まりへ直す（744 行）
+567	読者や状況との関係	「5 つとも」と言い過ぎる	扱い済み	references/tech-writing.md「論証の厳密さ」（主張の範囲を例に合わせる）。実物との突き合わせは範囲外メモ
+568-569	読者や状況との関係	版の数字を推測で書く	扱い済み	references/tech-writing.md「読者への誠実さ」。直す時は japanese-naturalness.no-added-content
+570-571	読者や状況との関係	未検証の範囲が書かれていない	扱い済み	references/tech-writing.md「読者への誠実さ」。無い時に作らず聞くのは japanese-naturalness.ask-the-writer
+572	読者や状況との関係	必ず検出・保証できるように書く	扱い済み	references/tech-writing.md「論証の厳密さ」
+573	読者や状況との関係	決まっていないことを「合意した」と書く	扱い済み	select-slop-viewpoints の attribution 軸（限定の強さ）、blocker misattribution
+574-575	読者や状況との関係	確認していない挙動や仮説を事実として書く	扱い済み	references/tech-writing.md「読者への誠実さ」「論証の厳密さ」
+579-592	読者や状況との関係	事柄への判断と聞き手への態度、「留保」という語	対象外	言語学の説明と感想。確かさを変えない守りの背景
+595	読者や状況との関係	お世辞の調子	採る	japanese-naturalness.no-work-traces（会話の返事）。中身のある評価は対象にしない
+596-597	読者や状況との関係	解読が要るユーモア	扱い済み	references/tech-writing.md「演出の抑制」（ひねった言い回し）、blocker conveyance
+598	読者や状況との関係	過剰な共感	採らない	会話の応答の癖で、文書に出た時は japanese-naturalness.no-work-traces が拾う
+599	読者や状況との関係	「面白いのは」と感じ方を先に指定する	採る	japanese-naturalness.no-repeated-clefts（続く時だけ）。1 回だけなら、書き手が感想を述べる普通の形なので指摘しない
+600-601	読者や状況との関係	毒・自虐・皮肉が出ない	扱い済み	SKILL.md 規則 6（書き手が自分で書き足す）
+602	読者や状況との関係	共感を引く仕掛けが無い	採らない	原文に無い体験や感情を足させる向きに働く
+603	読者や状況との関係	読者への問いかけ、想像上の読者との問答	扱い済み	references/tech-writing.md「冗長の排除」（問答）、references/structures.md 3-2
+604	読者や状況との関係	遠くから社会を論じる	扱い済み	SKILL.md 規則 5、references/structures.md 5-3
+610-611,615	文章全体	認知負荷が高い、長いだけで AI っぽい	対象外	個々の指摘の総称
+612	文章全体	長くて堅く、留保が多い	扱い済み	references/phrases.md「三段ヘッジ」、SKILL.md 規則 16
+613	文章全体	整いすぎる、誤字や言い淀みが無い	扱い済み	references/structures.md 4-6（残すことを許す）。誤字を足させない
+614	文章全体	温度が均一	扱い済み	SKILL.md 規則 3・9
+617-634,636-638	文章全体	原因と影響（読み手の負担、疑われる、癖がうつる）	対象外	原因と影響の説明
+635	文章全体	元から自分が持っていた癖まで消す	採る	japanese-naturalness.no-over-correction
+642-644	文章全体	規範を渡す、自問する、書いていないエージェントに引用で指摘させる	扱い済み	SKILL.md「大原則」「採点」（別のエージェント、逐語の引用）
+645	文章全体	自分の文章を見本として渡す	採らない	書き手の手元の文章が要り、必須の手順にできない。渡されれば no-over-correction の書き手の癖の手がかりになる
+646	文章全体	全部は直さない。理解の妨げを優先し、残りは受け入れる	採る	japanese-naturalness.no-over-correction
+650-652	文章全体	指示チューニングと文体の研究	対象外	研究の数値で、原典を取っていないので使わない
+656	文章全体	意義の過剰な強調	扱い済み	references/structures.md 1-2。文末に足す形は japanese-naturalness.no-tacked-on-significance
+657-658,661	文章全体	一般論が続く、誰でも言える教訓	扱い済み	SKILL.md 規則 2・5、concreteness 軸
+659	文章全体	体験が無い、体験をすぐ教訓に変える	扱い済み	references/structures.md 1-2・4-3。無い体験は足さず聞く（japanese-naturalness.ask-the-writer）
+660,662	文章全体	製品名・数値・条件が出てこない、一次情報を入れる	扱い済み	concreteness 軸、SKILL.md 規則 5。書き手から得て入れる形に直す
+663-667	文章全体	両論併記、立場を取らない、丸い意見	扱い済み	SKILL.md 規則 2・6、stance 軸
+668	文章全体	評価が両極端	扱い済み	SKILL.md 規則 3、references/structures.md 5-1
+669-670	文章全体	原因と、言いたいことを先に決める対処	扱い済み	SKILL.md「大原則」
+671-672	文章全体	すべてが同じ量で山場が無い	扱い済み	SKILL.md 規則 9、references/structures.md 4-1
+673-675	文章全体	網羅と重要度を区別しない	扱い済み	japanese-writing.narrow-the-message
+676-677	文章全体	情報量ばかりの記事	扱い済み	reduction 軸、japanese-writing.narrow-the-message
+678	文章全体	必要な説明が足りず、本題と違うことを説明する	扱い済み	blocker conveyance の term_unexplained、reduction 軸
+679	文章全体	書き手が知らない情報が混ざる	採る	japanese-naturalness.no-added-content
+680	文章全体	スライドの文章の意味が取れない	対象外	スライドは slide-japanese-review が受け持つ
+684	文章全体	指示が曖昧だと平均的な文になる	対象外	原因の説明
+688	文章全体	意見や感情、一人称を挿入する対処	採らない	書き手でない者が行うと、原文に無い意見を足す
+689-690	文章全体	角度・制約を渡す、AI に推敲させない	対象外	AI への頼み方の話
+696-699	修正の難しさ	書いた AI に推敲を頼んでも削らない	扱い済み	SKILL.md「採点」（作成者と別のエージェント）
+700	修正の難しさ	「困るのは」はスキルを使っても残る	採る	japanese-naturalness.no-repeated-clefts
+701-703	修正の難しさ	直らない癖と、開発元が直す癖	対象外	見通しの話。癖が版で変わる点は、出典の期限を短くして受ける
+704-706	修正の難しさ	反対側へ極端に直る、上限と下限を決める	採る	japanese-naturalness.no-over-correction
+707	修正の難しさ	読点を減らして誤読しやすくなる	扱い済み	SKILL.md「規則が矛盾する時の優先順位」（読点は意味の正しさが上）
+708	修正の難しさ	和語に寄せて「結果の確かめ」が増える	採る	japanese-naturalness.no-noun-stacking の逆の注意と、japanese-naturalness.check-swapped-habits
+709	修正の難しさ	接続を消しすぎる	採る	japanese-naturalness.no-over-correction
+710-719	修正の難しさ	別の癖に入れ替わる（比喩、副詞、題名の型、言い換え、決め台詞、同じ言い方の反復）	採る	japanese-naturalness.check-swapped-habits
+720-723	修正の難しさ	必要なものまで消える、規則の例文がそのまま真似される	採る	japanese-naturalness.check-swapped-habits。例文は写さないよう、例の表の前に書く
+724	修正の難しさ	癖を全部消すと別の意味で AI 臭い	採る	japanese-naturalness.no-over-correction
+725	修正の難しさ	skill の指示文の比喩がうつる	採る	japanese-naturalness.check-swapped-habits（手本の文をそのまま使わない、別の比喩への置き換えを見る）。0.2.24-local で足した文には比喩の動詞を使わない
+726	修正の難しさ	原文にいない担当者が主語になる	採る	japanese-naturalness.no-added-content
+730,732	修正の難しさ	言語学の用語で指摘を伝える、言い換えた先が自然かを見る	採る	言い換えた先は japanese-naturalness.check-swapped-habits と SKILL.md 規則 24 で見る。用語で伝える工夫は、頼む側の書き方なので足さない
+731	修正の難しさ	「どこの話なのか」を「該当箇所」に替えたら読みやすくなった	採る	japanese-naturalness.no-noun-stacking（節が続く時だけ）
+738-739	スキルで重視されていること	原文にない内容を足さない	採る	japanese-naturalness.no-added-content
+740	スキルで重視されていること	足りないものは書き手に聞く	採る	japanese-naturalness.ask-the-writer
+741-743	スキルで重視されていること	確信の度合いを変えない	採る	japanese-naturalness.keep-certainty
+744	スキルで重視されていること	調べた事実に「らしい」を混ぜる（少数派）	採る	規則 4 を直す。混ぜると確かさが変わるので、得た先が分かる時だけ残す
+745-747	スキルで重視されていること	直しすぎない、書き手の癖や勢いは残す	採る	japanese-naturalness.no-over-correction
+749	スキルで重視されていること	見出しに結論を書くかの違い	扱い済み	SKILL.md 規則 7 は書かない側。event-report は select-slop-viewpoints の R07 が許す
+750	スキルで重視されていること	文末をばらけさせる（少数派）	採る	規則 9 に限りを書く。散らすこと自体を目的にしない。規則 23 は文の役割で変える決まりなので変えない
+751	スキルで重視されていること	英数字の前後の空白	扱い済み	japanese-writing.no-space-between-width
+752	スキルで重視されていること	正しいと知っている事実なら足してよいか	採る	足さない側にする（japanese-naturalness.no-added-content）。知っている事実は、書き手への問いか案として別に示す
+753,760-761	スキルで重視されていること	「associated with」の扱い	採らない	英語の語。強さを研究の設定に合わせる考えは japanese-naturalness.keep-certainty と同じ
+757-759	スキルで重視されていること	言い切りすぎは推敲だけで直せない	採る	japanese-naturalness.keep-certainty（根拠の有無を書き手に聞く）
+765-786	補足：日本語の文章を数えた記事	増えた語・減った語の測定	採らない	元の記事を取っていないので、数を根拠に使わない。体言止めや「しましょう」を足して人らしく見せることもしない
+790-802	おわりに	記号や単語の指摘は多く、文の指摘は少ない	対象外	語の一覧を長くせず、文の水準の項目を優先する判断の背景
+802,875	おわりに	連体修飾節の、限る用法と限らない用法は形が同じで、読み手が混乱しうる	扱い済み	blocker single_meaning（2 通りに読める文）。読めない理由を文法の種類で分ける必要は無い

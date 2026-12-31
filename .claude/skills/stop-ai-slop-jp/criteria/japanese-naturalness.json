@@ -1,0 +1,632 @@
+{
+  "schema": "best-practice-catalog/v1",
+  "domain": "japanese-naturalness",
+  "title": "AI の書いた日本語を直す時の守りと、文の水準の不自然さ",
+  "sources": [
+    {
+      "id": "piijey-ai-kusasa-2026",
+      "title": "「AIくささ」の指摘まとめ 2026年版",
+      "publisher": "piijey（Qiita）",
+      "authority": "article",
+      "retrieved_on": "2026-12-31",
+      "max_age_days": 180,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "url": "https://qiita.com/piijey/items/5e60a15028b305d2f285.md",
+      "sha256": "c91e94d6074da4ddb81da344d387b1a3af21aa9ae30ba5f55083c8b9a2300a3a",
+      "note": "記事のページは https://qiita.com/piijey/items/5e60a15028b305d2f285 。url は同じ記事の Markdown の版で、取り直しても同じバイト列になる。記事 28 件・投稿 6 件・推敲の skill 8 件の指摘を集めた二次のまとめで、AI の手伝いで作られ、文献の一部は要旨だけの確認と書かれている。引用は記事の地の文だけにし、記事がほかから引いた文と研究の数値は使わない。癖はモデルの版で変わるので期限を短くした。"
+    }
+  ],
+  "practices": [
+    {
+      "id": "japanese-naturalness.no-added-content",
+      "title": "原文に無い内容を足さない",
+      "statement": "書き手でない者が直す時は、原文に無い人・事実・数値・理由・意見・体験を足さない。動作をした人が原文から分からない時は、主語を作らず、モノの動作にしない言い方へ直す。",
+      "check": "直した文の人・事実・数値・理由・意見・体験を 1 つずつ拾い、原文か書き手の答えに元があるかを見る。元が無ければ消す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "修正の難しさ",
+          "quote": "人でないものを主語にした文を直させたら、原文にない担当者が主語になった",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "スキルで重視されていること",
+          "quote": "事実、数値、人名、理由、意見などを足さない。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "revision",
+        "examples": [
+          {
+            "bad": "原文「確認の遅れが課題として浮き彫りになった。」を「担当者が確認の遅れに気づいた。」と直す。",
+            "good": "「確認の遅れが課題だと分かった。」と直し、気づいた人を書く必要があれば書き手に聞く。"
+          },
+          {
+            "bad": "原文「多くのエンジニアが型定義に悩んでいる。」を「自分も型定義にずっと悩んでいる。」と直す。",
+            "good": "文を残し、誰の話かを書き手に聞く。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "点数に入れない。直す側の守り。採点者が示す直し方の案にも当てる"
+      }
+    },
+    {
+      "id": "japanese-naturalness.ask-the-writer",
+      "title": "足りない物は書き手に聞く",
+      "statement": "主体・具体・根拠・出所が足りない所は、推測で埋めずに書き手に聞く。直した文と分けて、原文の引用と聞きたい事を並べる。",
+      "check": "足りないと見た所のそれぞれに、書き手への質問があるかを見る。本文を推測で埋めた所が無いかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "スキルで重視されていること",
+          "quote": "足りないものは書き手に聞く",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "revision",
+        "examples": [
+          {
+            "bad": "根拠の無い「処理が速くなった。」に、もっともらしい割合を足す。",
+            "good": "文を残し、「どの処理が、どの条件で、どれだけ速くなりましたか」と聞く。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "点数に入れない。直す側の守り。採点者が示す直し方の案にも当てる"
+      }
+    },
+    {
+      "id": "japanese-naturalness.keep-certainty",
+      "title": "確かさと評価の強さを変えない",
+      "statement": "残す文の断定・推量・伝聞・評価の強さは、原文のままにする。変えてよいのは、本文の中の根拠か書き手の答えで決まる時だけ。事実の後ろの一般的な意義づけを節ごと消すこと（no-tacked-on-significance）は、残る事実の確かさを変えないので、この守りに反しない。",
+      "check": "残した文について、直す前と後の述語を並べ、「〜だ」「〜だろう」「〜かもしれない」「〜らしい」と、評価の語の強さが変わっていないかを見る。変わっていれば、決め手になった根拠を示せるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "スキルで重視されていること",
+          "quote": "断定は断定のまま、推量は推量のまま書く",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "スキルで重視されていること",
+          "quote": "根拠があるかどうかは、文章だけを見ても分からないため。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "revision",
+        "examples": [
+          {
+            "bad": "「設定が原因かもしれない。」を「設定が原因だ。」と直す。",
+            "good": "「設定が原因の可能性がある。」と直す。"
+          },
+          {
+            "bad": "「この版は来月に出る。」を、人が書いたように見せるために「来月に出るらしい。」と直す。",
+            "good": "「この版は来月に出る。」のまま残し、出所を書き手に聞く。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "点数に入れない。直す側の守り。採点者が示す直し方の案にも当てる"
+      }
+    },
+    {
+      "id": "japanese-naturalness.no-over-correction",
+      "title": "直しすぎない",
+      "statement": "読み手の理解を妨げる所から直し、好みの差と書き手の癖は残す。減らす時は、残す物も決める。規則や観点に当たる形で、内容を変えずに直せる物は、好みの差に数えない。",
+      "check": "直した箇所のそれぞれについて、直す前の文で読み手が何を取り違えるか、何を読まされて無駄になるかを言えるかを見る。言えない直しは元に戻す。ただし、規則や観点に当たる形の直しは、言えなくても戻さない。直した後の文どうしのつながりが、直す前より分かりにくくなっていないかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文章全体",
+          "quote": "理解の妨げになるものを優先し、残りは受け入れる",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "スキルで重視されていること",
+          "quote": "書き手の癖や勢いは残す",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "revision",
+        "examples": [
+          {
+            "bad": "接続詞が多いと言われて全部を消し、前の文との関係が分からなくなる。",
+            "good": "前の文と逆の内容に移る「しかし」は残し、新しい関係を示さない「また」だけを消す。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "点数に入れない。直す側の守り。採点者が示す直し方の案にも当てる"
+      }
+    },
+    {
+      "id": "japanese-naturalness.check-swapped-habits",
+      "title": "直した後に、別の癖へ入れ替わっていないかを見る",
+      "statement": "1 つの癖を直すと、別の癖に替わることがある。直した文だけを読み返し、新しい癖が出ていないか、要る物まで消えていないかを見る。手本の文をそのまま使わない。",
+      "check": "直した文だけを抜き出して並べ、同じ言い方の繰り返し、別の比喩への置き換え、短い決め台詞、副詞の重なりが新しく出ていないかを見る。原文にあった語や記号で、意味を持つ物が消えていないかも見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "修正の難しさ",
+          "quote": "ルールを足したら生成し直し、副作用が出ていないかを見る",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "修正の難しさ",
+          "quote": "言い換えるだけになる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "revision",
+        "examples": [
+          {
+            "bad": "「手触り」を消すために「実感」と書き換え、文の中身は変わらない。",
+            "good": "何についての感想かが原文にあればそれを書き、無ければ書き手に聞く。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "点数に入れない。直す側の守り。採点者が示す直し方の案にも当てる"
+      }
+    },
+    {
+      "id": "japanese-naturalness.no-unprompted-negation",
+      "title": "読み手が思っていない事を否定しない",
+      "statement": "読み手がそう思うと言える理由が無い事を、わざわざ否定しない。「X ではなく Y」、2 文に分けた「X ではない。Y だ。」、していない事の並べ立て、先回りの否定に当てる。「X ではなく Y」の X を残すのは、X だと書いた文が本文にある時だけで、無ければ X を落として Y だけを書く。",
+      "check": "否定の文ごとに、打ち消される内容を読み手に思わせた文を、本文の中から 1 つ指す。指せなければ指摘する。「ふつうはそう思うだろう」という推測は、理由に数えない。「0 件」「なし」のように否定形でない否定も同じに見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "先回りの否定も、誰もXだと思っていなければ、語用論的前提が満たされていないと言えるだろう。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "今日は画面の色を変えました。文字の大きさは変えていません。",
+            "good": "今日は画面の色を変えました。"
+          },
+          {
+            "bad": "この手順は難しい作業ではない。設定を 1 つ変えるだけだ。",
+            "good": "この手順では、設定を 1 つ変える。"
+          },
+          {
+            "bad": "この版では、速さではなく見やすさを改善した。",
+            "good": "この版では、見やすさを改善した。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": [
+            {
+              "doc_type": "tech-doc",
+              "note": "読者が立てそうな誤った解釈は、否定してから理由を述べる。禁止と例外、読み手が試しそうで効かない方法は、否定のまま残す。"
+            },
+            {
+              "doc_type": "analysis-report",
+              "note": "調べて無かったという結果は報告の中身なので残す。退けた仮説も同じ。"
+            },
+            {
+              "doc_type": "event-report",
+              "note": "発表で言われなかった事を、読み手が期待している時は残す。"
+            }
+          ]
+        },
+        "scoring": "reduction 軸の問いに当たる時はその軸。当たらない時は軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.importance-needs-consequence",
+      "title": "「重要だ」には、何が決まるかを書く",
+      "statement": "「重要だ」「ポイントだ」「鍵だ」と書く時は、それで何が決まるか、欠けると何が起きるかを同じ文か次の文に書く。本文のどこにも無い時、書き手でない者は文を残して書き手に聞く。評価の語だけを消したり弱めたりしない。",
+      "check": "「重要」「ポイント」「鍵」「大事」の文ごとに、何にとって重要かと、それで何が変わるかを本文から指せるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "決め手だけがあって、帰結が書かれていないときだと言えるだろう。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "バックアップの世代管理は重要だ。",
+            "good": "後の段落に「2 日前の版に戻せずに困った」とある時: 「バックアップを 1 世代しか残さないと、2 日前の版に戻せない。」。本文に帰結が無い時は、何のために重要かを書き手に聞く。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "stance 軸の anchor（「重要だ」で終わる）に当たる時はその軸。stance を使わない種類では軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.no-repeated-clefts",
+      "title": "「〜のは、…だ」を続けない",
+      "statement": "「困るのは、〜だ」「大事なのは、〜だ」「面白いのは、〜だ」の形は、1 つなら話題を出す働きがある。近い段落で繰り返すと、強調が続いて読みにくい。",
+      "check": "「〜のは、…だ」「〜のは…です」の文を数える。同じ段落か隣の段落に 2 つ以上ある時だけ指摘し、1 つを残して、ほかをふつうの語順に戻せるかを見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "1つだけなら自然に読めそうだ。",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "段落ごとに続くと、くどいと感じる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "難しいのは、原因を 1 つに絞ることだ。助かるのは、操作の記録が残っていることだ。",
+            "good": "難しいのは、原因を 1 つに絞ることだ。操作の記録が残っているので助かる。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.no-tacked-on-significance",
+      "title": "事実の後ろに意義づけを足さない",
+      "statement": "事実やデータを述べた文の後ろに、「〜の重要性を示しています」「〜を浮き彫りにしている」のような一般的な意義づけを付けない。事実だけで止める。",
+      "check": "事実の文に続く評価の節を 1 つずつ消してみて、読み手が受け取る事実や判断が減らないなら指摘する。その節に、書き手だけが言える判断や次の行動があれば残す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "文末の意義づけを事実やデータの後に足す。",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "データはそのまま置き、意義づけは読者に任せる",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "問い合わせは 40 件から 25 件に減り、改善の重要性を示しています。",
+            "good": "問い合わせは 40 件から 25 件に減りました。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": [
+            {
+              "doc_type": "analysis-report",
+              "note": "結果から何が言えるかの解釈は報告の中身なので、根拠と確度が付いていれば残す。"
+            },
+            {
+              "doc_type": "event-report",
+              "note": "所感・示唆の節の判断は残す。"
+            }
+          ]
+        },
+        "scoring": "reduction 軸の問いに当たる時はその軸。当たらない時は軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.direct-predicate",
+      "title": "「〜として位置づけられている」を「〜だ」に直す",
+      "statement": "「〜として位置づけられています」「〜の役割を果たしています」のような回りくどい述語は、意味が変わらなければ「〜です」「〜します」と書く。",
+      "check": "述語を「〜だ」か動詞 1 つに置き換え、意味が変わらなければ指摘する。残すのは、そう決めた人か文書が本文に書いてある時だけ。書いていなければ直す。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "定型表現",
+          "quote": "回りくどい表現を使う。",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "定型表現",
+          "quote": "「XはYとして位置づけられています」は「XはYです」と書く",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "この画面は、全体の入り口として位置づけられています。",
+            "good": "この画面は、全体の入り口です。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": [
+            {
+              "doc_type": "event-report",
+              "note": "発表者がそう位置づけたと述べた文は、発表の内容なので残す。"
+            }
+          ]
+        },
+        "scoring": "軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.no-work-traces",
+      "title": "作業の経緯・工程の名前・会話の返事を本文に残さない",
+      "statement": "読み手の用に立たない、作った側の跡を本文に残さない。調べた経過、工程や段階の呼び名、作業中の仮の名前、書き方についての宣言、制作の覚え書き、仮置きの文字、会話の返事に当てる。",
+      "check": "その文書だけを受け取った読み手に要るかを文ごとに見る。作った順番や、作った側だけが知る名前を消しても読み手の理解が変わらなければ指摘する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "読者や状況との関係",
+          "quote": "工程の名前ではなく、中身を直接書く",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "読者や状況との関係",
+          "quote": "相手に関係のない裏側を書く。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "context",
+        "examples": [
+          {
+            "bad": "Phase 2 で確かめた結果、A 案の設定では起動しませんでした。",
+            "good": "キャッシュを切る設定では起動しませんでした。"
+          },
+          {
+            "bad": "承知しました。以下に手順をまとめます。1. 設定を開く。",
+            "good": "1. 設定を開く。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": [
+            {
+              "doc_type": "analysis-report",
+              "note": "調べた方法と範囲は、結果の確かさを読み手が判断する材料なので残す。"
+            },
+            {
+              "doc_type": "blog",
+              "note": "体験記で、試した順番そのものが話の中身の時は残す。"
+            }
+          ]
+        },
+        "scoring": "blocker instruction_echo の check に当たる時はその blocker。reduction 軸の問いに当たる時はその軸。どちらでもない時は軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.no-noun-stacking",
+      "title": "動作を名詞に詰め込まず、節も続けすぎない",
+      "statement": "動作を名詞に替えて「の」や漢語でつなげると、誰が何をするかが読み取りにくい。動詞に戻す。戻した結果が不自然な名詞になるなら、元の語のほうがよい。逆に、「何を〜するのか」「〜しているもの」のような節が続いて長くなる時は、定着した名詞があればそれを使う。",
+      "check": "名詞が 3 つ以上つながる所と、「〜の〜の〜」を拾い、動詞に戻した文と比べる。動詞に戻しても節が幾重にも重なる時は、文を分ける。「〜のか」「〜もの」の節は、続いて出る所だけを見て、置き換える定着した名詞を挙げられる時だけ指摘する。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "ただし、複雑な名詞にまとめすぎると",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "言語学の紹介：名詞にまとめるか、節にするか",
+          "quote": "間接疑問が多いと話し言葉っぽく見えるのかもしれない",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "監視機能の停止の検知の遅延の防止を行う。",
+            "good": "監視機能が止まったら、すぐに気づけるようにする。"
+          },
+          {
+            "bad": "漢語を減らすために「設定の変更」を「設定の変え」と直す。",
+            "good": "「設定を変える」と動詞にするか、「設定の変更」のまま残す。"
+          },
+          {
+            "bad": "何を集めるのかと、どこに置くのかと、いつ消すのかを決める。",
+            "good": "集める対象と、置き場所と、消す時期を決める。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": [
+            {
+              "doc_type": "tech-doc",
+              "note": "定着した術語と、見出し・表のセルの名詞句は対象にしない。"
+            }
+          ]
+        },
+        "scoring": "blocker conveyance の check に当たる時はその blocker。当たらない時は軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.natural-collocation",
+      "title": "名詞と動詞は、ふだん使う組にする",
+      "statement": "名詞と動詞の組が、ふだんの日本語で使わない組になっていないかを見る。",
+      "check": "名詞と動詞の組を取り出し、ふだん使う組を 1 つ挙げられる時だけ、それを添えて指摘する。挙げられない時は指摘しない。その分野で定着した言い方は対象にしない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "単語・コロケーション",
+          "quote": "名詞と動詞の組み合わせが、普段の日本語にない。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "sentence",
+        "examples": [
+          {
+            "bad": "この設定は、起動の速さに影響を起こす。",
+            "good": "この設定は、起動の速さに影響を与える。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "blocker conveyance の check に当たる時はその blocker。当たらない時は軽微な指摘。点数と合否を変えない"
+      }
+    },
+    {
+      "id": "japanese-naturalness.hard-to-parse-is-not-ungrammatical",
+      "title": "読み違えやすい文を、文法の誤りと呼ばない",
+      "statement": "途中まで読むと別の意味に取れるが、最後まで読むと 1 通りに決まる文は、読みにくい文であって文法の誤りではない。採点者は、この 2 つを分けて書く。",
+      "check": "文法の誤りだと指摘する前に、省かれた主語や、離れた述語を補って読める読み方が無いかを 1 つ探す。読めれば「読みにくい」とし、語順か読点の直しを勧める。読めなければ文法の誤りとする。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "piijey-ai-kusasa-2026",
+          "locator": "文法・構文",
+          "quote": "読みにくいことは確かだが、文法的誤りは言い過ぎかもしれない。",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "ext": {
+        "category": "judging",
+        "examples": [
+          {
+            "bad": "「店長が荷物を運んだ学生に礼を言った。」を、主語と述語が合わない誤りだと指摘する。",
+            "good": "誤りとせず、「荷物を運んだ学生に、店長が礼を言った。」の語順を勧める。"
+          }
+        ],
+        "doc_types": {
+          "apply": [
+            "blog",
+            "event-report",
+            "analysis-report",
+            "tech-doc"
+          ],
+          "reverse": []
+        },
+        "scoring": "最後まで読んでも読み方が 2 通り残る時は blocker single_meaning。1 通りに決まる時は軽微な指摘。点数と合否を変えない"
+      }
+    }
+  ],
+  "ext": {
+    "scope_note": "japanese-writing は出典のある読みやすさの基準、こちらは直す側の守りと、AI の文に多い文の水準の癖を持つ。語の一覧は持たない。項目の例文は、この repo で作った文。",
+    "categories": {
+      "revision": "直す時の守り",
+      "sentence": "文の水準の癖",
+      "context": "読み手と場面に合わない内容",
+      "judging": "指摘の分け方"
+    },
+    "fields": "ext.doc_types.apply は当てる文書の種類（id は select-slop-viewpoints の doc-types.json と同じ）。ext.doc_types.reverse は、向きが逆になるか、残す物がある種類と、その中身。ext.scoring は、指摘を置く先。どの項目も、軸の問い・配点・合格点・blocker を増やさない。",
+    "adoption": "記事の指摘を 1 件ずつ、扱い済み・採る・採らないに分けた表は references/ai-habits-adoption.tsv にある。"
+  }
+}

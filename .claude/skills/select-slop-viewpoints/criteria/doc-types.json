@@ -1,6 +1,6 @@
 {
   "schema": "slop-doc-types/v1",
-  "updated": "2026-11-26",
+  "updated": "2027-01-01",
   "description": "資料の種類ごとに、stop-ai-slop-jp のどの観点をどう使うかを決める。規則は R01〜R14 の全てに扱い（apply / skip / modify / conditional）を付ける。skip には受け持ち先（covered_by）、modify と conditional には条件（condition）を付ける。軸は 5 つ、blocker は 8 種（misattribution・audience_underassertion・instruction_echo・single_meaning・conveyance・parenthetical_note・spoken_language・repeated_caveat）を全ての種類が持つ（検査が落とすのは、先頭 2 種のどちらかが欠ける場合）。軸の調整（axis_overrides）には根拠（ground）・緩めない点（keeps）・減点が残る反例（counter_examples、2 件以上）を付ける。扱いは提案値で、使って食い違えば、根拠を付けてこのファイルを直す。",
   "doc_types": [
     {
@@ -71,7 +71,8 @@
       ],
       "notes": [
         "規則 1〜14 と 5 軸を、stop-ai-slop-jp の定義どおりに使う。",
-        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。",
+        "stop-ai-slop-jp/criteria/japanese-naturalness.json の項目のうち、ext.doc_types.apply にこの種類がある物を、指摘の根拠に使ってよい。ext.doc_types.reverse にこの種類の行があれば、そこに書かれた物には、その項目を根拠にした指摘だけを出さない。コアルール・軸・blocker の指摘は妨げない。指摘の置き先は ext.scoring に従い、点・合格点・blocker は変えない。直し方の案に、原文に無い人・事実・数値・意見・体験を足さない。"
       ]
     },
     {
@@ -152,7 +153,8 @@
         "報告された内容の節は attribution 軸、所感・示唆の節は R02 の条件付き適用で見る。stance 軸は使わない。",
         "確定の判定の読み替え: confirm_rule の other_axes_good は stance・rhythm・reduction を各 7 点以上と定めるが、この種類では stance の代わりに attribution を使うので、attribution・rhythm・reduction を各 7 点以上として判定する（stance は採点しないので、stance の点を求めない）。agency と concreteness が各 10 点、single_meaning と conveyance の指摘が 0 件の条件は変えない。",
         "報告資料の一部だけが報告で、残りがブログ調の所感である文書は、節ごとに種類を分けて採点してよい（依頼者が宣言する）。",
-        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。",
+        "stop-ai-slop-jp/criteria/japanese-naturalness.json の項目のうち、ext.doc_types.apply にこの種類がある物を、指摘の根拠に使ってよい。ext.doc_types.reverse にこの種類の行があれば、そこに書かれた物には、その項目を根拠にした指摘だけを出さない。コアルール・軸・blocker の指摘は妨げない。指摘の置き先は ext.scoring に従い、点・合格点・blocker は変えない。直し方の案に、原文に無い人・事実・数値・意見・体験を足さない。"
       ],
       "axis_replacements": {
         "attribution": {
@@ -213,7 +215,8 @@
           "treatment": "apply"
         },
         "R08": {
-          "treatment": "apply"
+          "treatment": "modify",
+          "condition": "調べて退けた仮説の否定は、本文に A だと書いた文が無くても残す。ほかの二項対比には適用する。"
         },
         "R09": {
           "treatment": "apply"
@@ -252,8 +255,9 @@
         "repeated_caveat"
       ],
       "notes": [
-        "上記 2 点以外（構造・語彙・記号レベル）は通常のコアルールをそのまま適用する。",
-        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
+        "扱いが modify の規則のほかは、通常のコアルールをそのまま適用する。",
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。",
+        "stop-ai-slop-jp/criteria/japanese-naturalness.json の項目のうち、ext.doc_types.apply にこの種類がある物を、指摘の根拠に使ってよい。ext.doc_types.reverse にこの種類の行があれば、そこに書かれた物には、その項目を根拠にした指摘だけを出さない。コアルール・軸・blocker の指摘は妨げない。指摘の置き先は ext.scoring に従い、点・合格点・blocker は変えない。直し方の案に、原文に無い人・事実・数値・意見・体験を足さない。"
       ]
     },
     {
@@ -288,7 +292,8 @@
           "treatment": "apply"
         },
         "R08": {
-          "treatment": "apply"
+          "treatment": "modify",
+          "condition": "読み手が立てそうな誤解を理由と一緒に否定する文は、本文に A だと書いた文が無くても残す。ほかの二項対比には適用する。"
         },
         "R09": {
           "treatment": "skip",
@@ -332,7 +337,8 @@
         "整形（一文一改行、脚注、太字と「」の使い分け）は stop-ai-slop-jp/references/tech-writing.md に従う。",
         "アカデミック自称（phrases.md）の例外: 「本書」「本章」は可。ただし「本章では〜を探求する」型の空虚な予告は不可。",
         "劇的な断片化（structures.md）の例外: 段落内の短い体言止めは、場面の山場に限り使ってよい（山場限定の条件付き許容）。",
-        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。"
+        "規則 9 の扱いにかかわらず、同じ文末の連続は stop-ai-slop-jp の規則 23 (check_concision.py の EN-01: 同じ段落で「〜ました」「〜でした」を 3 文続けない) で見る。直す時は文をつながず、文末の形を変える。",
+        "stop-ai-slop-jp/criteria/japanese-naturalness.json の項目のうち、ext.doc_types.apply にこの種類がある物を、指摘の根拠に使ってよい。ext.doc_types.reverse にこの種類の行があれば、そこに書かれた物には、その項目を根拠にした指摘だけを出さない。コアルール・軸・blocker の指摘は妨げない。指摘の置き先は ext.scoring に従い、点・合格点・blocker は変えない。直し方の案に、原文に無い人・事実・数値・意見・体験を足さない。"
       ],
       "axis_overrides": {
         "rhythm": {

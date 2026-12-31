@@ -13,8 +13,9 @@ allowed-tools: Read Glob Grep Bash(python .claude/skills/select-slop-viewpoints/
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.2.4"
+  version: "1.2.5"
   history: |
+    1.2.5 (2027-01-01) 規則 1〜5・8・9 の要約を、直した stop-ai-slop-jp に合わせ、文の水準の観点（japanese-naturalness.json）の引き方を全種類の notes に足した（CR-257）。分析レポートと技術文書の R08 に、残してよい否定の条件を書いた。配点・合格点は変えていない。
     1.2.4 (2026-12-30) 事前の許可を、シェルの全部から、読むだけの `--list` と `--validate` に絞った（CR-253）。観点・配点・合格点は変えていない。
     1.2.3 (2026-12-28) `other_ids` の例の番号を、共通の形へ移した文書の観点 JSON の id に直した（CR-82）。使う観点・配点・合格点は変えていない。
     1.2.2 (2026-12-27) event-report の attribution 軸に、採点者へ渡す原文（`materials`）と、渡せない時は「未確認」と書くことを足した（CR-233）。軸の問い・配点・合格点は変えていない。
@@ -80,7 +81,7 @@ metadata:
 | `analysis-report` | 調査・分析レポート | 確度を示すヘッジと、確度を添えた代替仮説の併記を slop として指摘しない |
 | `tech-doc` | 技術文書 | 口語の評価語・毒・語尾のムラは `skip`。整形は `stop-ai-slop-jp/references/tech-writing.md` に従う |
 
-この JSON が扱いを決めるのは規則 1〜14。規則 20〜22 は `blockers`、規則 23 は `notes` に入る。規則 15〜19（読点・文の長さ・語順・結論の先出し・表記の統一）と 24（直した後の見直し）は、規則としては採点者に渡さず、書く時と直した後に `stop-ai-slop-jp` の側で使う。ただし 15〜18 に近い内容は、使う軸と blocker に当たる項目（文の長さ・語順・読点の目的など）として `japanese_items` に入る。当たる軸か blocker が無い指摘は軽微な指摘にし、点と合否を変えない。
+この JSON が扱いを決めるのは規則 1〜14。規則 20〜22 は `blockers`、規則 23 は `notes` に入る。規則 15〜19（読点・文の長さ・語順・結論の先出し・表記の統一）と 24（直した後の見直し）は、規則としては採点者に渡さず、書く時と直した後に `stop-ai-slop-jp` の側で使う。ただし 15〜18 に近い内容は、使う軸と blocker に当たる項目（文の長さ・語順・読点の目的など）として `japanese_items` に入る。当たる軸か blocker が無い指摘は軽微な指摘にし、点と合否を変えない。`stop-ai-slop-jp` の「直す時の守り」は直す側で使い、文の水準の癖の観点（`stop-ai-slop-jp/criteria/japanese-naturalness.json`）は、全種類の `notes` から引く。
 
 扱いは**提案値**。使って食い違えば、根拠を付けて `criteria/doc-types.json` を直す（下記）。
 

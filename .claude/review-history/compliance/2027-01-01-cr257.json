@@ -1,0 +1,1177 @@
+{
+  "schema": "compliance-review/audit-v1",
+  "date": "2027-01-01",
+  "target": ".claude/skills/_shared/compliance-status.json#CR-257",
+  "purpose": "CR-257（日本語を自然にする手順書に、直す時の守りと文の観点を足す）の変更の監査と、リポジトリの決まりとの矛盾の確認",
+  "note": "2 回目の合格の後、残った軽い指摘のうち、この直しで生じた doc-types.json の notes の 1 文（「上記 2 点以外」）だけを直した。直した後の doc-types.json は監査し直していないので、下の印に入れない。skill の採点が見る",
+  "reviews": [
+    {
+      "overall": "保留",
+      "targets": {
+        ".claude/skills/_shared/best-practices/index.json": "dfe82e60a93422b175b6569f9292e7f848ae32da",
+        ".claude/skills/select-slop-viewpoints/SKILL.md": "188ce9e7d891b2e1f11f3f4d0753a55ab2e661a3",
+        ".claude/skills/select-slop-viewpoints/criteria/doc-types.json": "450840b5f29e6f77fdb3f2dd69923f1c58fd63a3",
+        ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json": "4a04eab120cabdae177b8f9dbdb0f988728fd494",
+        ".claude/skills/stop-ai-slop-jp/CHANGELOG.md": "1cb56aa342d0a629591688ea1bb423d7732ef3dc",
+        ".claude/skills/stop-ai-slop-jp/SKILL.md": "03932b096cc331a9d3c0c6aae95767964a0fb789",
+        ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json": "9ba7261791fff771c5a1c0d914c74a4aa33cc843",
+        ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv": "42972c34b0502ae22ac4b5f6ce8075066e65746c",
+        ".claude/skills/stop-ai-slop-jp/references/examples.md": "f1e18c0550ca6ddc8378b012f61860f2e2476e78",
+        ".claude/skills/stop-ai-slop-jp/references/phrases.md": "bc473255d953524b6badeecc84418e39f82967f3",
+        ".claude/skills/stop-ai-slop-jp/references/structures.md": "a5f09b780969617b92c4df5d71d909f122b7cc08",
+        ".claude/skills/stop-ai-slop-jp/references/tech-writing.md": "de21a9f713f25691e5c4b055ee245627687930ca"
+      },
+      "basis": {
+        ".claude/skills/_shared/anthropic-principles/authoring.avoid-time-sensitive.json": "794b1e79e3770f195c987efefcb05848125bf310",
+        ".claude/skills/_shared/anthropic-principles/authoring.avoid-too-many-options.json": "9bac67e773f538694a2500b805efa3a388d937df",
+        ".claude/skills/_shared/anthropic-principles/authoring.concise.json": "bba89d70230e5a5639a5c452a57f3316f0985da1",
+        ".claude/skills/_shared/anthropic-principles/authoring.consistent-terminology.json": "d25177bf411d75f827856d5b74716724393c7914",
+        ".claude/skills/_shared/anthropic-principles/authoring.degrees-of-freedom.json": "6a20b86003ac40a9ea688d1b9d81798b59466590",
+        ".claude/skills/_shared/anthropic-principles/authoring.evaluations-first.json": "651dffa6d68e215ad061e0f560692354e718ebf9",
+        ".claude/skills/_shared/anthropic-principles/authoring.feedback-loops.json": "4f1951e7aafc2db693560e2bc12e11912b173cd6",
+        ".claude/skills/_shared/anthropic-principles/authoring.forward-slashes.json": "db728aeb2763d8992d901769920cb808af5565cb",
+        ".claude/skills/_shared/anthropic-principles/authoring.mcp-fully-qualified-names.json": "45197518f578706ba53caadba419c46bdc3b8d3d",
+        ".claude/skills/_shared/anthropic-principles/authoring.plan-validate-execute.json": "0b6ee85ca3bdfc6fb8b614b4cb73cb109eef23d5",
+        ".claude/skills/_shared/anthropic-principles/authoring.references-one-level-deep.json": "b15a6b090152da6a9e7e3b00589fa1d22ba11c04",
+        ".claude/skills/_shared/anthropic-principles/authoring.script-execute-or-read.json": "c463c525bff60fe71011cba88c6002c304d251ea",
+        ".claude/skills/_shared/anthropic-principles/authoring.solve-dont-defer.json": "9080bed3532cb87445ac893842b03b1029ea4916",
+        ".claude/skills/_shared/anthropic-principles/authoring.state-dependencies.json": "1eb184553e653dee5dd38bdef977b5a86d49f143",
+        ".claude/skills/_shared/anthropic-principles/authoring.test-with-all-target-models.json": "4e5b3aad991225739f98df5125fba0d20cec45e4",
+        ".claude/skills/_shared/anthropic-principles/authoring.third-person-description.json": "ae5a11066d52ad2e2acbcc1dec10c0ab4222bcf6",
+        ".claude/skills/_shared/anthropic-principles/authoring.toc-for-long-references.json": "7df9af985b86eb07e2158e8ae02d808836fb5c70",
+        ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "a9db6546930cde7123612c4e217848615fcd7ec6",
+        ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "e3e40ebd05db5846b10bfa53888f5ff1735d1b5d",
+        ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "2bc0b4cbfd14e70cfe78c6a1976c158df8b3eaf2",
+        ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "4e38cb1f7cd5612c3f6096cb777fbede27eab4a9",
+        ".claude/skills/_shared/anthropic-principles/interview.askuserquestion-spec.json": "122e59fd26bb40c745cacd9dc4c49df7e59261d3",
+        ".claude/skills/_shared/anthropic-principles/permissions.deny-sensitive-reads.json": "d31a4acc3d765354a92b416f5746268dd303093c",
+        ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "4262dc8ae45e01a71bdd0b74910cabc4257b0a16",
+        ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "c89c4bcd34300d3b1b17cea65cc6a377542fa0f9",
+        ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+        ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+        ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "8110ec1edfdf5e3d383eacdd3d956cc216d69142",
+        ".claude/skills/_shared/anthropic-principles/skills.allowed-tools-is-preapproval.json": "7970ab1a0f3f5d39a4ec154a03afb34759935563",
+        ".claude/skills/_shared/anthropic-principles/skills.body-length-guideline.json": "97f353469b7b776428a0b54d5c80bfd1c6bb0746",
+        ".claude/skills/_shared/anthropic-principles/skills.content-persists-standing-instructions.json": "89c1ae43dbef792940b3c443307a2b17361d95e6",
+        ".claude/skills/_shared/anthropic-principles/skills.context-fork-runs-in-background.json": "e185681200d88c6d4a702a36537f88efdfb3f38f",
+        ".claude/skills/_shared/anthropic-principles/skills.description-key-use-case-first.json": "24b439e885c67661b98359dfce43b0b3d21a6d6f",
+        ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "9f48cbb6440cc29b29a14c545fe57e91a2d9f47d",
+        ".claude/skills/_shared/anthropic-principles/skills.description-specific-keywords.json": "e8558d74c021c9771bc6d52c067e822767f465ee",
+        ".claude/skills/_shared/anthropic-principles/skills.disallowed-tools.json": "a108e121354aaf9b72e41b95ec8605b9e1177c09",
+        ".claude/skills/_shared/anthropic-principles/skills.dynamic-context-and-arguments.json": "e1a2dba6ff9b0ed32c79b7d99a526bdb1324f8a7",
+        ".claude/skills/_shared/anthropic-principles/skills.file-location-and-precedence.json": "eca80d908382eee3b43cb420ba341b60b6c7f954",
+        ".claude/skills/_shared/anthropic-principles/skills.fork-background-tool-set.json": "9da27d4cad9d7654b1f51fd335fc4f4e4d630c9e",
+        ".claude/skills/_shared/anthropic-principles/skills.fork-self-contained.json": "1f5d228781805b8c451b07b68f593821fa542595",
+        ".claude/skills/_shared/anthropic-principles/skills.frontmatter-fields.json": "e289e3498485ae17cfc8bc6612b964842d7f5a95",
+        ".claude/skills/_shared/anthropic-principles/skills.injected-command-exit-code.json": "313997a632f1f171ca39461efe95047f9f9848de",
+        ".claude/skills/_shared/anthropic-principles/skills.listing-budget.json": "e616fb420c29021b15b44fb6557467469b0d8d2e",
+        ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a23ac14850766d2773b552a395d27a71001c6644",
+        ".claude/skills/_shared/anthropic-principles/skills.name-matches-directory.json": "ec65f7f5b55e7e9a107d7ec8b17c331aa392a57b",
+        ".claude/skills/_shared/anthropic-principles/skills.nested-and-live-reload.json": "a67b11a5d614d79bd93bd7d1ace112c06effa455",
+        ".claude/skills/_shared/anthropic-principles/skills.progressive-disclosure.json": "f25e3ff744e2f0e13447569f16a96a19213228fa",
+        ".claude/skills/_shared/anthropic-principles/skills.reserved-names.json": "d05e2dd1fb01256073338cb50930e4b42d15c75b",
+        ".claude/skills/_shared/anthropic-principles/skills.side-effect-workflows-manual.json": "dcca6d3f2d85abc1e17013d396e0e1b078b7f423",
+        ".claude/skills/_shared/anthropic-principles/skills.skill-doctor-unused.json": "a9aee0a8460ebd772550939b532c082ea2232ad7",
+        ".claude/skills/_shared/anthropic-principles/skills.skilloverrides-visibility.json": "5dee22b3f0d407f32d5f15ae2f47567ab6aad8c9",
+        ".claude/skills/_shared/anthropic-principles/skills.spec-fields-outside-claude-code.json": "a7a9ae180151ec1f8b6a381f8a1b1d3e95c056c8",
+        ".claude/skills/_shared/anthropic-principles/skills.synced-name-matching.json": "48d17234e91bebdbec03d59c80f9c1d36ae5233f",
+        ".claude/skills/_shared/anthropic-principles/skills.user-invocable-false-keeps-description.json": "cd21c69b6a6873a7dbe93f1a213f46f40eb7013a",
+        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "9eaeae845d5c7d11e52399873eb394f986cc058d",
+        ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+        ".claude/skills/_shared/anthropic-principles/workflow.fan-out-scope-allowed-tools.json": "48a6e6ae1121ee1a32a6b78648bde312e2442751",
+        ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "4ed65d2deddd59366d8bcf8b6cd7af9dc9a093f0",
+        ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json": "bcfa3c5cf168eb7dec9d86700b7fe3ad896488bb",
+        ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+        ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+        "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+      },
+      "previous": {
+        ".claude/skills/_shared/best-practices/index.json": "2a07992f8afddacb1ed4542a684482e0cd2e08f5",
+        ".claude/skills/select-slop-viewpoints/SKILL.md": "aa3663fa71b2a84ca05cc9e82f7acdd4dfc9a30c",
+        ".claude/skills/select-slop-viewpoints/criteria/doc-types.json": "e83c7b81ed42c294256f8373e3b7e0b68ec878dc",
+        ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json": "a70862bde8dacc4855794816a2cccc8be513a68c",
+        ".claude/skills/stop-ai-slop-jp/CHANGELOG.md": "ac79707a4ec2af23dcbb040694cf7b4e76b2fa49",
+        ".claude/skills/stop-ai-slop-jp/SKILL.md": "5418520ac02d7ce076b8b241e1d72999d4faed00",
+        ".claude/skills/stop-ai-slop-jp/references/examples.md": "ca13910cbb4d02ef48900b7a8d505a1dd7fb95ff",
+        ".claude/skills/stop-ai-slop-jp/references/phrases.md": "7def3959bd1f5793d59612acb71c09a05f32f588",
+        ".claude/skills/stop-ai-slop-jp/references/structures.md": "6ae14ab68f0fc8e2cbffef6840acdac568bc0a10",
+        ".claude/skills/stop-ai-slop-jp/references/tech-writing.md": "baa3874175e084bb5fddb86bf0698b564d3018e4"
+      },
+      "principles": [
+        "authoring.avoid-time-sensitive",
+        "authoring.avoid-too-many-options",
+        "authoring.concise",
+        "authoring.consistent-terminology",
+        "authoring.degrees-of-freedom",
+        "authoring.evaluations-first",
+        "authoring.feedback-loops",
+        "authoring.forward-slashes",
+        "authoring.mcp-fully-qualified-names",
+        "authoring.plan-validate-execute",
+        "authoring.references-one-level-deep",
+        "authoring.script-execute-or-read",
+        "authoring.solve-dont-defer",
+        "authoring.state-dependencies",
+        "authoring.test-with-all-target-models",
+        "authoring.third-person-description",
+        "authoring.toc-for-long-references",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "interview.askuserquestion-spec",
+        "permissions.deny-sensitive-reads",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny",
+        "review.adversarial-subagent",
+        "review.over-report-caution",
+        "review.writer-reviewer-separate-sessions",
+        "skills.allowed-tools-is-preapproval",
+        "skills.body-length-guideline",
+        "skills.content-persists-standing-instructions",
+        "skills.context-fork-runs-in-background",
+        "skills.description-key-use-case-first",
+        "skills.description-spec-limits",
+        "skills.description-specific-keywords",
+        "skills.disallowed-tools",
+        "skills.dynamic-context-and-arguments",
+        "skills.file-location-and-precedence",
+        "skills.fork-background-tool-set",
+        "skills.fork-self-contained",
+        "skills.frontmatter-fields",
+        "skills.injected-command-exit-code",
+        "skills.listing-budget",
+        "skills.metadata-token-estimate",
+        "skills.name-matches-directory",
+        "skills.nested-and-live-reload",
+        "skills.progressive-disclosure",
+        "skills.reserved-names",
+        "skills.side-effect-workflows-manual",
+        "skills.skill-doctor-unused",
+        "skills.skilloverrides-visibility",
+        "skills.spec-fields-outside-claude-code",
+        "skills.synced-name-matching",
+        "skills.user-invocable-false-keeps-description",
+        "verification.gate-strength",
+        "verification.give-a-check-and-show-evidence",
+        "workflow.fan-out-scope-allowed-tools",
+        "workflow.self-contained-spec",
+        "workflow.unattended-run-checklist"
+      ],
+      "commands": [
+        {
+          "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh <対象 12 件>",
+          "exit_code": 0,
+          "output": "FAIL=0 WARN=1（S12: CHANGELOG.md に目次が無い。前からの物）targets=12"
+        },
+        {
+          "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py <対象 12 件>",
+          "exit_code": 0,
+          "output": "skills 11 件、index.json は null。原則 59 件"
+        },
+        {
+          "cmd": "python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness",
+          "exit_code": 0,
+          "output": "期限内（取得日 2026-12-24）"
+        }
+      ],
+      "environment": {
+        "os": "Windows 10",
+        "python": "3.11.9",
+        "reviewer_model": "claude-opus-5-6"
+      },
+      "results": {
+        "reviews": [
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/_shared/best-practices/index.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/_shared/best-practices/index.json:71",
+                "comment": "対象外。区分は null で、渡された 6 観点の target は .claude/skills/*/SKILL.md か target なしなので、カタログの登録簿には当たらない。形の検査は best_practices_catalog.py check が受け持つ（実行して OK。29 件が全部 conformant）。登録した path の file はあり、使う側の stop-ai-slop-jp/SKILL.md:106 がファイル名で引いている。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/select-slop-viewpoints/SKILL.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 94,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "authoring.references-one-level-deep",
+                "severity": "minor",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-deeply-nested-references",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:84",
+                "comment": "この差分で足した文の `criteria/japanese-naturalness.json` は stop-ai-slop-jp の側の file だが、同じ文書の 86 行と 90 行では、頭に何も付かない `criteria/...` がこの skill 自身のフォルダを指す。`stop-ai-slop-jp/criteria/japanese-naturalness.json` と書けば迷わない（doc-types.json の notes はその形）。"
+              },
+              {
+                "criterion_id": "skills.metadata-token-estimate",
+                "severity": "minor",
+                "source_url": "https://agentskills.io/specification#progressive-disclosure",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:1",
+                "comment": "本文は約 1 万文字の日本語で、推奨の 5,000 tokens 未満を超える見込み（tokens の実測はしていない）。前からの物。history の移動や「緩めない保証」の分割で減らせる。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": [
+              {
+                "id": "skill-name-matches-directory",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:2",
+                "reason": "name とディレクトリ名が一致。この端末の同期された skill に、同じ名前も、綴りだけが違う名前も無い。"
+              },
+              {
+                "id": "skill-script-role",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:52",
+                "reason": "select_viewpoints.py は手順で実行する物（51・52・94 行）、tests/run_tests.py は試験として実行する物（94・117 行）と分かる。"
+              },
+              {
+                "id": "skill-plan-validate",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:94",
+                "reason": "ふだんの手順は選択だけで、まとめて変えない。扱いを直す時は構造化データを変え、--validate と試験を通してから使う。73 行に失敗時の扱いもある。"
+              },
+              {
+                "id": "skill-dependencies",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:44",
+                "reason": "Python 3 の標準ライブラリだけと書き、隣の skill が無い時の動き（終了コード 2）と場所の渡し方を 45〜46 行に書いている。"
+              },
+              {
+                "id": "skill-disallowed-tools",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:106",
+                "reason": "本文の禁止は、別の skill の file を編集しない事だけで、tool の種類の禁止ではない。同じ turn で criteria の直しもする skill（88〜94 行）なので、disallowed-tools は付けないのが妥当。"
+              }
+            ]
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:2",
+                "comment": "機械検査は対象外の種別。形は select_viewpoints.py --validate が受け持つ（実行して 4 種類・違反 0 件）。足した notes は script が出力へ渡し、採点者への指示（JSON がパスを挙げる file は読んでよい）とも合う。"
+              },
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "info",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:293",
+                "comment": "tech-doc の R08 は apply で条件が無い。stop-ai-slop-jp/SKILL.md:64 の major を直す時に、ここを modify にして条件を書くかも合わせて決める。"
+              },
+              {
+                "criterion_id": "authoring.avoid-time-sensitive",
+                "severity": "info",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:3",
+                "comment": "notes を変えたが updated は 2026-11-26 のまま。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json:36",
+                "comment": "R02 の要約は「降りられない文は削る。」のまま。正本は、書き手でない者は文を残して質問の欄に書くと変えた（stop-ai-slop-jp/SKILL.md:46）。採点者に渡る JSON の notes は「足さない」だけを言い、削らない事は言わないので、採点者が削る案を出せる。R08（84 行）の要約にも、規則 8 に足した「A を残すのは…時だけ」が入っていない。同じ差分で R01・R03・R04・R05・R09 は直している。"
+              },
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json:2",
+                "comment": "機械検査は対象外の種別。形は select_viewpoints.py --validate が受け持つ（違反 0 件）。updated（3 行）は 2025 年でなく 2026-12-25 のままで、今回の変更の日付になっていない。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/CHANGELOG.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "authoring.toc-for-long-references",
+                "severity": "minor",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+                "location": ".claude/skills/stop-ai-slop-jp/CHANGELOG.md:1",
+                "comment": "機械検査 S12 の WARN と同じ。231 行で目次が無い。前からの物で、SKILL.md の手順から読ませる参照ではないので影響は小さい。書かれた項目の数（14 項目、守り 5・文 7・場面 1・分け方 1）は JSON と一致した。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/SKILL.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 81,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "major",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:64",
+                "comment": "この差分で規則 8 に「A を残すのは、A だと書いた文が本文にあり、それを打ち消す時だけにする」と足した。一方 references/tech-writing.md:43-44 は、読者が立てそうな誤った解釈を、本文に無くても明示的に否定させ、「AではなくB」には否定の根拠を添えさせる。上書き表（tech-writing.md:157-168）に規則 8 は無く、109 行は「reverse は規則 1〜24 の指摘を妨げない」と言うので、japanese-naturalness.json:263・267 の「残す」も規則 8 には効かない。技術文書と分析レポートでは、一方に従うと他方に反する。直し方の例: 規則 8 に、種類ごとの例外（技術文書の誤解の否定、分析レポートの退けた仮説）を書くか、tech-writing.md の上書き表に規則 8 の行を足す。"
+              },
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:43",
+                "comment": "この差分で「文の水準の観点に当たる形も、好みの差とせずに直す」と足したが、その観点の指摘の多くは ext.scoring で「軽微な指摘」に置かれ、146 行は軽微な指摘を「1 点未満の好みの差」とし、直すかは呼び出し元が決めるとする。必ず直すのか任意なのかが決まらない。直す人への決まりと、採点の後の決まりを分けて書けば解ける。"
+              },
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:156",
+                "comment": "分析レポートの節が「根拠なく主張を弱める『伝聞口調』(コアルール4)」と書き、規則 4 を伝聞を減らす規則のように引いている。規則 4（60 行）は伝聞か出所を残す規則で、今回さらに「足さない・消さない」と狭めた。引き方は前からの物だが、今の規則 4 と合わない。"
+              },
+              {
+                "criterion_id": "skills.metadata-token-estimate",
+                "severity": "minor",
+                "source_url": "https://agentskills.io/specification#progressive-disclosure",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:1",
+                "comment": "291 行で行数の目安は満たすが、約 1 万 8 千文字の日本語なので、本文の推奨 5,000 tokens 未満を大きく超える見込み（tokens の実測はしていない）。圧縮の後に残るのは先頭だけなので、守りを前に置いたのはよい。採点の節や出典の表は references へ分けられる。大半は前からの物。"
+              },
+              {
+                "criterion_id": "authoring.test-with-all-target-models",
+                "severity": "info",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#test-with-all-models-you-plan-to-use",
+                "location": ".claude/review-history/compliance/2027-01-01-cr257-revision-comparison.json:10",
+                "comment": "比べは 1 種類のモデルだけ。分析レポートの原稿では確かめていないと、記録の limits にも書いてある。"
+              },
+              {
+                "criterion_id": "S11",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:280",
+                "comment": "機械検査の出力に S11 の行は無い。参照はリンクでなくコード書きのパス。リファレンスの節に挙げた file が git の追跡の中に全部ある事は確かめた。"
+              }
+            ],
+            "missing_perspectives": [
+              "skill を無効にした時との比べと、呼び出しの記録"
+            ],
+            "audit_checks": [
+              {
+                "id": "skill-name-matches-directory",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:2",
+                "reason": "name とディレクトリ名が一致。この端末の同期された skill に、同じ名前も、綴りだけが違う名前も無い。"
+              },
+              {
+                "id": "skill-script-role",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:235",
+                "reason": "check_concision.py は採点の前に実行する物、test_check_concision.py は試験として実行する物と分かる。scripts にあるのはこの 2 つだけ。"
+              },
+              {
+                "id": "skill-plan-validate",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:267",
+                "reason": "破壊的な一括の変更をする手順ではない。文意が変わりそうな時は変える前に案を並べて書き手に確かめ、直した後は機械の検査を全部の型で回す（122 行）。"
+              },
+              {
+                "id": "skill-dependencies",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:265",
+                "reason": "追加の package を求めていない。python が無い時と検査が動かない時の動きが書いてある。隣の skill や登録簿が無い repo での扱いも 19〜22 行と 85〜86 行にある。"
+              },
+              {
+                "id": "skill-disallowed-tools",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:233",
+                "reason": "使わせない tool を本文で禁じていない。原稿の直しを同じ turn で行う skill なので、disallowed-tools を付けないのが妥当。採点は別のエージェントに分けている。"
+              },
+              {
+                "id": "paired-evaluation",
+                "verdict": "INCOMPLETE",
+                "location": ".claude/review-history/compliance/2027-01-01-cr257-revision-comparison.json:8",
+                "reason": "観点は、同じ入力を skill の有効と無効で動かし、呼び出しと成果物の判定を別々に記録する事を求める。記録は前の版（0.2.23-local）と後の版の比べで、無効の側が無く、skill が呼び出されたかの記録も無い。満たしている所: 3 本の同じ原稿、3 体ずつ、名前を伏せた答えごとの判定、不合格の 2 回と原因、限界の記載。公式のページは版どうしの比べも挙げているので（https://code.claude.com/docs/en/skills#run-evals-with-skill-creator）、直しの効き目の証拠にはなるが、この観点の代わりにはならない。補い方: round3 と同じ原稿を skill を無効にした新しい会話で動かし、起動の有無と判定を足す。"
+              }
+            ]
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:147",
+                "comment": "no-over-correction の statement（146 行）は、規則や観点に当たる形で内容を変えずに直せる物は好みの差に数えないとする。check（147 行）は、読み手が何を取り違えるか、何が無駄になるかを言えない直しは元に戻せとする。観点に当たるが害を言えない形（例: direct-predicate の述語）で、直すのか戻すのかが分かれる。check に「規則か観点に当たる直しは除く」と足せば解ける。"
+              },
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "info",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:263",
+                "comment": "tech-doc と analysis-report の reverse が残せとする否定を、規則 8 は残させない。stop-ai-slop-jp/SKILL.md:64 の major を参照（点はそちらで引いた）。"
+              },
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:2",
+                "comment": "機械検査は対象外の種別。形は best_practices_catalog.py check が受け持つ（合格。ただし引用と記事の本文の照合は、この実行ではしていない）。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv:1",
+                "comment": "機械検査は対象外の種別。採否の記録の表で、手順の中で全部を読ませる物ではないので、目次の原則は当てない。SKILL.md:111・288 から直接引かれている。"
+              },
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "info",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv:80",
+                "comment": "「Y より X と見るべき」を採らない理由が、structures.md 2-1 が「より」の形を勧めている事。structures.md:106 を規則 8 に合わせて直す時は、この理由も見直す。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/examples.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/references/examples.md:219",
+                "comment": "例 9 の人間版は「何かを置き換えるというより、考えを広げる感じ」「早く書けるかどうかより、…」と、対比を「より」に替えて A を残す。規則 8 の新しい限定（A だと書いた文が本文にある時だけ残す）と、「〜を直接的な肯定文に変える」という同じ例の修正点（222 行）に合わない。手本は前からの物で、限定は今回足した物。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/phrases.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "info",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/references/phrases.md:215",
+                "comment": "「書けないなら、その文を削る」は守りと逆向きに見えるが、SKILL.md:46 が references の同じ直し方も書き手が決める事とし、この file の 3 行も守りを先に当てるとするので、矛盾には数えない。3 行に「削らない」も書くと、この file だけを読んだ人にも伝わる。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/structures.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 94,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/references/structures.md:106",
+                "comment": "「対比を残すなら、XとYの違いを具体的に書く」は、違いを書けば対比を残してよいと読める。規則 8（SKILL.md:64）は、残す条件を、A だと書いた文が本文にある時だけに限った。file の中のほかの節は今回直したが、2-1 は直していない。"
+              },
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/references/structures.md:229",
+                "comment": "「段落の終わり方を意図的にバラけさせる。…別の話に逸れる、を混ぜる」と、247 行の「1段落に1〜2回は別の結びの形を混ぜる」は、変化を付けるために回数や内容を足させる。規則 9（SKILL.md:65）に今回足した「ばらつかせること自体を目的にしない」「新しい内容を足さない」に反する。書き手でない者には守りが優先するが、書き手本人が書く時はどちらに従うかが決まらない。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/tech-writing.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "info",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/stop-ai-slop-jp/references/tech-writing.md:43",
+                "comment": "43〜44 行の否定の書き方が、規則 8 の新しい限定とぶつかる。直す所の候補は 157〜168 行の上書き表。点は stop-ai-slop-jp/SKILL.md:64 の major で引いた。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          }
+        ],
+        "contradictions": [
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:64「A を残すのは、A だと書いた文が本文にあり、それを打ち消す時だけにする。」と、同 109「規則 1〜24・5 軸・blocker の指摘は妨げない。」",
+            "b": ".claude/skills/stop-ai-slop-jp/references/tech-writing.md:43「読者が立てそうな誤った解釈は、明示的に否定してから本当の理由を述べる」、同 44「「AではなくB」と否定するときは、否定の根拠を一文添える。」、.claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:263「読者が立てそうな誤った解釈は、否定してから理由を述べる。」、同 267「退けた仮説も同じ。」",
+            "why": "本文に A が書かれていない時、規則 8 は A を落とさせ、技術文書の規範と reverse は否定を残させる。reverse は規則 8 の指摘を止めない。上書き表に規則 8 は無く、doc-types.json では tech-doc と analysis-report の R08 が apply で条件も無い。規則 8 の限定は、この差分で足した物。",
+            "severity": "major",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:43「コアルールと文の水準の観点に当たる形も、好みの差とせずに直す。」",
+            "b": ".claude/skills/stop-ai-slop-jp/SKILL.md:146「軽微な指摘（1 点未満の好みの差）…直すかは呼び出し元が決め」（criteria/scoring.json:24 も同じ）と、criteria/japanese-naturalness.json:349・443「軽微な指摘。点数と合否を変えない」",
+            "why": "同じ観点の指摘が、一方では必ず直す物、他方では好みの差で任意の物になる。この差分で生じた。",
+            "severity": "minor",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:146「規則や観点に当たる形で、内容を変えずに直せる物は、好みの差に数えない。」",
+            "b": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:147「言えない直しは元に戻す。」",
+            "why": "観点に当たるが、読み手への害を言えない直しを、残すか戻すかが分かれる。この差分で生じた。",
+            "severity": "minor",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:46「降りられない文を削る(規則 2)…文を残して質問の欄に書く」",
+            "b": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json:36「降りられない文は削る。」",
+            "why": "採点者に渡る要約に、書き手でない者は削らないという限りが無く、notes も「足さない」しか言わない。84 行の R08 の要約にも新しい限定が無い。",
+            "severity": "minor",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:64「A を残すのは…時だけにする。」",
+            "b": ".claude/skills/stop-ai-slop-jp/references/structures.md:106「対比を残すなら、XとYの違いを具体的に書く。」と、references/examples.md:219「何かを置き換えるというより、考えを広げる感じ。」",
+            "why": "対比を残す条件が違う。手本は「より」に替えて A を残している。守りの優先は、書き手本人が書く時には効かない。",
+            "severity": "minor",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:65「ばらつかせること自体を目的にしない。…新しい内容を足さない。」",
+            "b": ".claude/skills/stop-ai-slop-jp/references/structures.md:229「意図的にバラけさせる。途中で文を切る、結論を保留する、別の話に逸れる、を混ぜる。」、同 247「1段落に1〜2回は別の結びの形を混ぜる。」",
+            "why": "references は、変化のための回数や脱線を勧める。規則 9 の限りは、この差分で足した。",
+            "severity": "minor",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:65「変化を付けるために短い決め台詞…を足さない。」",
+            "b": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json:70「意図的にバラけ、山場では短く体言止め、説明部では長く、と緩急がある」",
+            "why": "rhythm の 10 点の目安は、作った緩急を高く採る。確定に要るのは 7 点なので実害は小さい。軸の文は対象の 12 file の外にある。",
+            "severity": "minor",
+            "in_scope": false
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:60「断定に変えず、「らしい」「そうです」「と聞いた」か出所を残す。」",
+            "b": ".claude/skills/stop-ai-slop-jp/SKILL.md:156「根拠なく主張を弱める「伝聞口調」(コアルール4)とは別物であり、削らない。」",
+            "why": "156 行は、規則 4 を伝聞を削る規則のように引く。規則 4 は残す規則。引き方は前からの物で、今の規則 4 に合わせる直しが要る。",
+            "severity": "minor",
+            "in_scope": true
+          }
+        ],
+        "overall": "保留",
+        "note": "保留の理由は、stop-ai-slop-jp/SKILL.md に当てた paired-evaluation が INCOMPLETE である事だけ。blocker は 0 件、機械検査の FAIL は 0 件、ほかの 10 件の観点は PASS。major は 1 件（規則 8 と技術文書の規範・reverse の食い違い）。リポジトリの CLAUDE.md・AGENTS.md・決まりの JSON・ほかの skill（review-blog、readable-tech-docs、slide-japanese-review、source-verification-scan）との間に、一方に従うと他方に反する決まりは見つからなかった。ただし CLAUDE.md・AGENTS.md 以外は、rules_grep.txt と、伝聞・主語の語で探して当たった行と前後だけを読み、全文は読んでいない。見られなかった物: (1) stop-ai-slop-jp と select-slop-viewpoints の試験は流していない。(2) japanese-naturalness.json の引用と、採否の表の行番号・抜けを、元の記事の本文と照らしていない。(3) 比べの記録の数は数え直しておらず、round3 の判定は一部だけ読んだ。(4) 観点の整合の検査は全項目 OK で終わったが、台帳の項目は git の応答が時間内に返らず確かめられていない。(5) 本文の tokens は文字数からの見込みで、実測ではない。(6) 公式のページは skills の評価の節を読み、ほかの原則は保存版（取得日 2026-12-24、期限内）で判定した。"
+      }
+    },
+    {
+      "overall": "PASS",
+      "targets": {
+        ".claude/skills/_shared/best-practices/index.json": "dfe82e60a93422b175b6569f9292e7f848ae32da",
+        ".claude/skills/select-slop-viewpoints/SKILL.md": "3ff781c64aaac0d9b593066ceba66506ba048ef3",
+        ".claude/skills/select-slop-viewpoints/criteria/doc-types.json": "dab6cb33745c4ffdc5e070b3fd11642b1a21053f",
+        ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json": "fac58e6c36d2313f89ee0785e2a37f8da0aa9153",
+        ".claude/skills/stop-ai-slop-jp/CHANGELOG.md": "bf6fc3b889e061c47dc71dd2585a7dbce0eaafc3",
+        ".claude/skills/stop-ai-slop-jp/SKILL.md": "6c7c38c53738134fb8cef676bb619f100b1a986b",
+        ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json": "98ab96226257b7b2c86ee33e2c04ea6a6e0646f4",
+        ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv": "42972c34b0502ae22ac4b5f6ce8075066e65746c",
+        ".claude/skills/stop-ai-slop-jp/references/examples.md": "ae48c568a2bf2edec215903fca8a61000ff90fe2",
+        ".claude/skills/stop-ai-slop-jp/references/phrases.md": "580c6bb8b24da0a683550f9b0015801bbad1a192",
+        ".claude/skills/stop-ai-slop-jp/references/structures.md": "f511221180e6776b41187f50b5e7e5fbc6f0714c",
+        ".claude/skills/stop-ai-slop-jp/references/tech-writing.md": "119a874f78a8fcb32c128e2909c97e627e6a88ef"
+      },
+      "basis": {
+        ".claude/skills/_shared/anthropic-principles/authoring.avoid-time-sensitive.json": "794b1e79e3770f195c987efefcb05848125bf310",
+        ".claude/skills/_shared/anthropic-principles/authoring.avoid-too-many-options.json": "9bac67e773f538694a2500b805efa3a388d937df",
+        ".claude/skills/_shared/anthropic-principles/authoring.concise.json": "bba89d70230e5a5639a5c452a57f3316f0985da1",
+        ".claude/skills/_shared/anthropic-principles/authoring.consistent-terminology.json": "d25177bf411d75f827856d5b74716724393c7914",
+        ".claude/skills/_shared/anthropic-principles/authoring.degrees-of-freedom.json": "6a20b86003ac40a9ea688d1b9d81798b59466590",
+        ".claude/skills/_shared/anthropic-principles/authoring.evaluations-first.json": "651dffa6d68e215ad061e0f560692354e718ebf9",
+        ".claude/skills/_shared/anthropic-principles/authoring.feedback-loops.json": "4f1951e7aafc2db693560e2bc12e11912b173cd6",
+        ".claude/skills/_shared/anthropic-principles/authoring.forward-slashes.json": "db728aeb2763d8992d901769920cb808af5565cb",
+        ".claude/skills/_shared/anthropic-principles/authoring.mcp-fully-qualified-names.json": "45197518f578706ba53caadba419c46bdc3b8d3d",
+        ".claude/skills/_shared/anthropic-principles/authoring.plan-validate-execute.json": "0b6ee85ca3bdfc6fb8b614b4cb73cb109eef23d5",
+        ".claude/skills/_shared/anthropic-principles/authoring.references-one-level-deep.json": "b15a6b090152da6a9e7e3b00589fa1d22ba11c04",
+        ".claude/skills/_shared/anthropic-principles/authoring.script-execute-or-read.json": "c463c525bff60fe71011cba88c6002c304d251ea",
+        ".claude/skills/_shared/anthropic-principles/authoring.solve-dont-defer.json": "9080bed3532cb87445ac893842b03b1029ea4916",
+        ".claude/skills/_shared/anthropic-principles/authoring.state-dependencies.json": "1eb184553e653dee5dd38bdef977b5a86d49f143",
+        ".claude/skills/_shared/anthropic-principles/authoring.test-with-all-target-models.json": "4e5b3aad991225739f98df5125fba0d20cec45e4",
+        ".claude/skills/_shared/anthropic-principles/authoring.third-person-description.json": "ae5a11066d52ad2e2acbcc1dec10c0ab4222bcf6",
+        ".claude/skills/_shared/anthropic-principles/authoring.toc-for-long-references.json": "7df9af985b86eb07e2158e8ae02d808836fb5c70",
+        ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "a9db6546930cde7123612c4e217848615fcd7ec6",
+        ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "e3e40ebd05db5846b10bfa53888f5ff1735d1b5d",
+        ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "2bc0b4cbfd14e70cfe78c6a1976c158df8b3eaf2",
+        ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "4e38cb1f7cd5612c3f6096cb777fbede27eab4a9",
+        ".claude/skills/_shared/anthropic-principles/interview.askuserquestion-spec.json": "122e59fd26bb40c745cacd9dc4c49df7e59261d3",
+        ".claude/skills/_shared/anthropic-principles/permissions.deny-sensitive-reads.json": "d31a4acc3d765354a92b416f5746268dd303093c",
+        ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "4262dc8ae45e01a71bdd0b74910cabc4257b0a16",
+        ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "c89c4bcd34300d3b1b17cea65cc6a377542fa0f9",
+        ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+        ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+        ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "8110ec1edfdf5e3d383eacdd3d956cc216d69142",
+        ".claude/skills/_shared/anthropic-principles/skills.allowed-tools-is-preapproval.json": "7970ab1a0f3f5d39a4ec154a03afb34759935563",
+        ".claude/skills/_shared/anthropic-principles/skills.body-length-guideline.json": "97f353469b7b776428a0b54d5c80bfd1c6bb0746",
+        ".claude/skills/_shared/anthropic-principles/skills.content-persists-standing-instructions.json": "89c1ae43dbef792940b3c443307a2b17361d95e6",
+        ".claude/skills/_shared/anthropic-principles/skills.context-fork-runs-in-background.json": "e185681200d88c6d4a702a36537f88efdfb3f38f",
+        ".claude/skills/_shared/anthropic-principles/skills.description-key-use-case-first.json": "24b439e885c67661b98359dfce43b0b3d21a6d6f",
+        ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "9f48cbb6440cc29b29a14c545fe57e91a2d9f47d",
+        ".claude/skills/_shared/anthropic-principles/skills.description-specific-keywords.json": "e8558d74c021c9771bc6d52c067e822767f465ee",
+        ".claude/skills/_shared/anthropic-principles/skills.disallowed-tools.json": "a108e121354aaf9b72e41b95ec8605b9e1177c09",
+        ".claude/skills/_shared/anthropic-principles/skills.dynamic-context-and-arguments.json": "e1a2dba6ff9b0ed32c79b7d99a526bdb1324f8a7",
+        ".claude/skills/_shared/anthropic-principles/skills.file-location-and-precedence.json": "eca80d908382eee3b43cb420ba341b60b6c7f954",
+        ".claude/skills/_shared/anthropic-principles/skills.fork-background-tool-set.json": "9da27d4cad9d7654b1f51fd335fc4f4e4d630c9e",
+        ".claude/skills/_shared/anthropic-principles/skills.fork-self-contained.json": "1f5d228781805b8c451b07b68f593821fa542595",
+        ".claude/skills/_shared/anthropic-principles/skills.frontmatter-fields.json": "e289e3498485ae17cfc8bc6612b964842d7f5a95",
+        ".claude/skills/_shared/anthropic-principles/skills.injected-command-exit-code.json": "313997a632f1f171ca39461efe95047f9f9848de",
+        ".claude/skills/_shared/anthropic-principles/skills.listing-budget.json": "e616fb420c29021b15b44fb6557467469b0d8d2e",
+        ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a23ac14850766d2773b552a395d27a71001c6644",
+        ".claude/skills/_shared/anthropic-principles/skills.name-matches-directory.json": "ec65f7f5b55e7e9a107d7ec8b17c331aa392a57b",
+        ".claude/skills/_shared/anthropic-principles/skills.nested-and-live-reload.json": "a67b11a5d614d79bd93bd7d1ace112c06effa455",
+        ".claude/skills/_shared/anthropic-principles/skills.progressive-disclosure.json": "f25e3ff744e2f0e13447569f16a96a19213228fa",
+        ".claude/skills/_shared/anthropic-principles/skills.reserved-names.json": "d05e2dd1fb01256073338cb50930e4b42d15c75b",
+        ".claude/skills/_shared/anthropic-principles/skills.side-effect-workflows-manual.json": "dcca6d3f2d85abc1e17013d396e0e1b078b7f423",
+        ".claude/skills/_shared/anthropic-principles/skills.skill-doctor-unused.json": "a9aee0a8460ebd772550939b532c082ea2232ad7",
+        ".claude/skills/_shared/anthropic-principles/skills.skilloverrides-visibility.json": "5dee22b3f0d407f32d5f15ae2f47567ab6aad8c9",
+        ".claude/skills/_shared/anthropic-principles/skills.spec-fields-outside-claude-code.json": "a7a9ae180151ec1f8b6a381f8a1b1d3e95c056c8",
+        ".claude/skills/_shared/anthropic-principles/skills.synced-name-matching.json": "48d17234e91bebdbec03d59c80f9c1d36ae5233f",
+        ".claude/skills/_shared/anthropic-principles/skills.user-invocable-false-keeps-description.json": "cd21c69b6a6873a7dbe93f1a213f46f40eb7013a",
+        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "9eaeae845d5c7d11e52399873eb394f986cc058d",
+        ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+        ".claude/skills/_shared/anthropic-principles/workflow.fan-out-scope-allowed-tools.json": "48a6e6ae1121ee1a32a6b78648bde312e2442751",
+        ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "4ed65d2deddd59366d8bcf8b6cd7af9dc9a093f0",
+        ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json": "bcfa3c5cf168eb7dec9d86700b7fe3ad896488bb",
+        ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+        ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+        "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+      },
+      "previous": {
+        ".claude/skills/_shared/best-practices/index.json": "dfe82e60a93422b175b6569f9292e7f848ae32da",
+        ".claude/skills/select-slop-viewpoints/SKILL.md": "188ce9e7d891b2e1f11f3f4d0753a55ab2e661a3",
+        ".claude/skills/select-slop-viewpoints/criteria/doc-types.json": "450840b5f29e6f77fdb3f2dd69923f1c58fd63a3",
+        ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json": "4a04eab120cabdae177b8f9dbdb0f988728fd494",
+        ".claude/skills/stop-ai-slop-jp/CHANGELOG.md": "1cb56aa342d0a629591688ea1bb423d7732ef3dc",
+        ".claude/skills/stop-ai-slop-jp/SKILL.md": "03932b096cc331a9d3c0c6aae95767964a0fb789",
+        ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json": "9ba7261791fff771c5a1c0d914c74a4aa33cc843",
+        ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv": "42972c34b0502ae22ac4b5f6ce8075066e65746c",
+        ".claude/skills/stop-ai-slop-jp/references/examples.md": "f1e18c0550ca6ddc8378b012f61860f2e2476e78",
+        ".claude/skills/stop-ai-slop-jp/references/phrases.md": "bc473255d953524b6badeecc84418e39f82967f3",
+        ".claude/skills/stop-ai-slop-jp/references/structures.md": "a5f09b780969617b92c4df5d71d909f122b7cc08",
+        ".claude/skills/stop-ai-slop-jp/references/tech-writing.md": "de21a9f713f25691e5c4b055ee245627687930ca"
+      },
+      "principles": [
+        "authoring.avoid-time-sensitive",
+        "authoring.avoid-too-many-options",
+        "authoring.concise",
+        "authoring.consistent-terminology",
+        "authoring.degrees-of-freedom",
+        "authoring.evaluations-first",
+        "authoring.feedback-loops",
+        "authoring.forward-slashes",
+        "authoring.mcp-fully-qualified-names",
+        "authoring.plan-validate-execute",
+        "authoring.references-one-level-deep",
+        "authoring.script-execute-or-read",
+        "authoring.solve-dont-defer",
+        "authoring.state-dependencies",
+        "authoring.test-with-all-target-models",
+        "authoring.third-person-description",
+        "authoring.toc-for-long-references",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "interview.askuserquestion-spec",
+        "permissions.deny-sensitive-reads",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny",
+        "review.adversarial-subagent",
+        "review.over-report-caution",
+        "review.writer-reviewer-separate-sessions",
+        "skills.allowed-tools-is-preapproval",
+        "skills.body-length-guideline",
+        "skills.content-persists-standing-instructions",
+        "skills.context-fork-runs-in-background",
+        "skills.description-key-use-case-first",
+        "skills.description-spec-limits",
+        "skills.description-specific-keywords",
+        "skills.disallowed-tools",
+        "skills.dynamic-context-and-arguments",
+        "skills.file-location-and-precedence",
+        "skills.fork-background-tool-set",
+        "skills.fork-self-contained",
+        "skills.frontmatter-fields",
+        "skills.injected-command-exit-code",
+        "skills.listing-budget",
+        "skills.metadata-token-estimate",
+        "skills.name-matches-directory",
+        "skills.nested-and-live-reload",
+        "skills.progressive-disclosure",
+        "skills.reserved-names",
+        "skills.side-effect-workflows-manual",
+        "skills.skill-doctor-unused",
+        "skills.skilloverrides-visibility",
+        "skills.spec-fields-outside-claude-code",
+        "skills.synced-name-matching",
+        "skills.user-invocable-false-keeps-description",
+        "verification.gate-strength",
+        "verification.give-a-check-and-show-evidence",
+        "workflow.fan-out-scope-allowed-tools",
+        "workflow.self-contained-spec",
+        "workflow.unattended-run-checklist"
+      ],
+      "commands": [
+        {
+          "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh <対象 12 件>",
+          "exit_code": 0,
+          "output": "FAIL=0 WARN=1（S12: CHANGELOG.md に目次が無い。前からの物）targets=12"
+        },
+        {
+          "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py <対象 12 件>",
+          "exit_code": 0,
+          "output": "skills 11 件、index.json は null。原則 59 件"
+        },
+        {
+          "cmd": "python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness",
+          "exit_code": 0,
+          "output": "期限内（取得日 2026-12-24）"
+        }
+      ],
+      "environment": {
+        "os": "Windows 10",
+        "python": "3.11.9",
+        "reviewer_model": "claude-opus-5-6"
+      },
+      "results": {
+        "reviews": [
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/_shared/best-practices/index.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/_shared/best-practices/index.json:71",
+                "comment": "前回と同じ blob。対象外。区分は null で、渡された観点の target にも当たらない。形の検査は best_practices_catalog.py check が受け持つ（今回も実行して OK。29 件が全部 conformant）。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/select-slop-viewpoints/SKILL.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "skills.metadata-token-estimate",
+                "severity": "minor",
+                "source_url": "https://agentskills.io/specification#progressive-disclosure",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:1",
+                "comment": "前回と同じ。本文は約 1 万文字の日本語で、推奨の 5,000 tokens 未満を超える見込み（実測ではない）。今回の変更の前からの物。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": [
+              {
+                "id": "skill-name-matches-directory",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:2",
+                "reason": "name とディレクトリ名が一致。この端末の同期された skill に、同じ名前も綴りだけが違う名前も無い（前回確かめた）。"
+              },
+              {
+                "id": "skill-script-role",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:52",
+                "reason": "select_viewpoints.py は手順で実行する物、tests/run_tests.py は試験として実行する物（94・117 行）と分かる。"
+              },
+              {
+                "id": "skill-plan-validate",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:94",
+                "reason": "扱いを直す時は、--validate と試験を通してから使う。"
+              },
+              {
+                "id": "skill-dependencies",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:44",
+                "reason": "標準ライブラリだけと書き、隣の skill が無い時の動きと場所の渡し方もある（45〜46 行）。"
+              },
+              {
+                "id": "skill-disallowed-tools",
+                "verdict": "PASS",
+                "location": ".claude/skills/select-slop-viewpoints/SKILL.md:106",
+                "reason": "tool の種類の禁止は無い。criteria の直しもする skill なので、disallowed-tools は付けないのが妥当。"
+              }
+            ]
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:258",
+                "comment": "今回の直しで生じた食い違い。analysis-report の notes は「上記 2 点以外（構造・語彙・記号レベル）は通常のコアルールをそのまま適用する」のままだが、217〜219 行で R08（構造の規則）も modify になり、変えて当てる規則は R04・R06・R08 の 3 つになった。「modify の規則以外は」と書けば、数の写しも要らない。"
+              },
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:2",
+                "comment": "機械検査は対象外の種別。形は select_viewpoints.py --validate が受け持つ（今回も実行して 4 種類・違反 0 件）。updated も直っている。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/select-slop-viewpoints/criteria/viewpoints.json:36",
+                "comment": "機械検査は対象外の種別で、--validate は違反 0 件。前回の指摘（R02 と R08 の要約が古い）は解けた。R08 の要約（84 行）に無い種類ごとの例外は、doc-types.json の condition が採点者に渡すので足りる。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/CHANGELOG.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 97,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "authoring.toc-for-long-references",
+                "severity": "minor",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+                "location": ".claude/skills/stop-ai-slop-jp/CHANGELOG.md:1",
+                "comment": "前回と同じ。機械検査 S12 の WARN（231 行で目次が無い）。前からの物で、手順から読ませる参照ではないので影響は小さい。規則 8・9 の行に足した説明は、変えた file の中身と一致した。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/SKILL.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 94,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "authoring.evaluations-first",
+                "severity": "minor",
+                "source_url": "https://code.claude.com/docs/en/skills#evaluate-and-iterate-on-a-skill",
+                "location": ".claude/review-history/compliance/2027-01-01-cr257-revision-comparison.json:290",
+                "comment": "公式の節は、求める場面で skill が自動で呼び出されるかも、成果物とは別に測る事を勧める。round4 は有効か無効かを依頼文で指定していて、自動の呼び出しは見ていないと記録にも書いてある。description は今回変えていないので、今回の変更の合否には響かない。"
+              },
+              {
+                "criterion_id": "skills.metadata-token-estimate",
+                "severity": "minor",
+                "source_url": "https://agentskills.io/specification#progressive-disclosure",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:1",
+                "comment": "前回と同じ。行数の目安は満たすが、約 1 万 8 千文字の日本語で、推奨の 5,000 tokens 未満を大きく超える見込み（実測ではない）。大半は前からの物。"
+              },
+              {
+                "criterion_id": "authoring.test-with-all-target-models",
+                "severity": "info",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#test-with-all-models-you-plan-to-use",
+                "location": ".claude/review-history/compliance/2027-01-01-cr257-revision-comparison.json:10",
+                "comment": "比べは 1 種類のモデルだけ。規則 8 に足した分析レポートの例外は、原稿で確かめていない（記録の limits にも書いてある）。"
+              },
+              {
+                "criterion_id": "S11",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:280",
+                "comment": "機械検査の出力に S11 の行は無い。参照はリンクでなくコード書きのパスで、挙げた file が全部ある事は前回確かめた。"
+              }
+            ],
+            "missing_perspectives": [
+              "依頼の文だけで skill が自動で呼び出されるか"
+            ],
+            "audit_checks": [
+              {
+                "id": "skill-name-matches-directory",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:2",
+                "reason": "name とディレクトリ名が一致。この端末の同期された skill に、同じ名前も綴りだけが違う名前も無い（前回確かめた）。"
+              },
+              {
+                "id": "skill-script-role",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:235",
+                "reason": "check_concision.py は採点の前に、test_check_concision.py は試験として実行する物と分かる。"
+              },
+              {
+                "id": "skill-plan-validate",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:267",
+                "reason": "破壊的な一括の変更をする手順ではない。文意が変わりそうな時は変える前に確かめ、直した後は機械の検査を全部の型で回す（122 行）。"
+              },
+              {
+                "id": "skill-dependencies",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:265",
+                "reason": "追加の package を求めない。python が無い時と検査が動かない時の動きが書いてある。"
+              },
+              {
+                "id": "skill-disallowed-tools",
+                "verdict": "PASS",
+                "location": ".claude/skills/stop-ai-slop-jp/SKILL.md:233",
+                "reason": "使わせない tool を本文で禁じていない。原稿の直しをする skill なので、付けないのが妥当。"
+              },
+              {
+                "id": "paired-evaluation",
+                "verdict": "PASS",
+                "location": ".claude/review-history/compliance/2027-01-01-cr257-revision-comparison.json:290",
+                "reason": "同じ原稿を、skill を使わない 3 体と最後の版を使う 3 体に直させ、file を読んだかの記録（skill_read）と、名前を伏せた答えごとの判定が別々に残っている。足した内容は 6 対 0、残った癖は 8 対 3、確かさの変化は 4 対 0。答えごとの合計と集計の数は一致した。留保: 無効は設定でなく依頼文の指定で作り、file を読んでいない事を道具の記録で確かめた形。その記録の実物と、使った版が今の blob と同じかは、見ていない。"
+              }
+            ]
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json:147",
+                "comment": "機械検査は対象外の種別で、形は best_practices_catalog.py check が受け持つ（合格）。前回の指摘（statement と check の食い違い）は、147 行の「ただし、規則や観点に当たる形の直しは、言えなくても戻さない」で解けた。263・267 行の reverse も、規則 8 の例外と合うようになった。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "X00",
+                "severity": "info",
+                "source_url": "",
+                "location": ".claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv:80",
+                "comment": "前回と同じ blob。機械検査は対象外の種別で、採否の記録なので目次の原則は当てない。80 行の理由（structures.md 2-1 が「より」の形を勧める）は、直した後の 2-1 にもその例が残るので成り立つ。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/examples.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [
+              {
+                "criterion_id": "authoring.consistent-terminology",
+                "severity": "info",
+                "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+                "location": ".claude/skills/stop-ai-slop-jp/references/examples.md:223",
+                "comment": "前回の指摘は解けた。手本の文は「考えが広がる感じ」に変わったが、修正点の行は「考えを広げる感じ」のまま。意味は通る。"
+              }
+            ],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/phrases.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/structures.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [],
+            "missing_perspectives": [],
+            "audit_checks": []
+          },
+          {
+            "schema": "review-result/v1",
+            "target": ".claude/skills/stop-ai-slop-jp/references/tech-writing.md",
+            "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+            "score": 100,
+            "total": 100,
+            "verdict": "PASS",
+            "must_pass_failures": [],
+            "findings": [],
+            "missing_perspectives": [],
+            "audit_checks": []
+          }
+        ],
+        "contradictions": [
+          {
+            "a": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:258「上記 2 点以外（構造・語彙・記号レベル）は通常のコアルールをそのまま適用する。」",
+            "b": ".claude/skills/select-slop-viewpoints/criteria/doc-types.json:219「調べて退けた仮説の否定は、本文に A だと書いた文が無くても残す。」",
+            "why": "今回の直しで新しく生じた。変えて当てる規則が 3 つになったのに、notes は 2 点のままで、構造の規則はそのまま当てると言う。正本の規則 8 にも同じ例外があるので、結果が変わる恐れは小さい。",
+            "severity": "minor",
+            "in_scope": true
+          },
+          {
+            "a": ".claude/skills/stop-ai-slop-jp/SKILL.md:65「変化を付けるために短い決め台詞…を足さない。」",
+            "b": ".claude/skills/stop-ai-slop-jp/criteria/scoring.json:70「意図的にバラけ、山場では短く体言止め、説明部では長く、と緩急がある」",
+            "why": "前回の 7 件目がそのまま残る。確定に要るのは rhythm 7 点なので実害は小さい。直す file は対象の 12 file の外で、軸の文は変えない決まりの変更になる。",
+            "severity": "minor",
+            "in_scope": false
+          }
+        ],
+        "overall": "PASS",
+        "note": "前回の矛盾 8 件のうち 7 件は解けた（major だった規則 8 と技術文書の規範・reverse の食い違いは、SKILL.md:64 の例外、tech-writing.md:165 の上書き表、doc-types.json の R08 の条件で、どこを読んでも同じ結論になる）。残る 1 件は対象の外の scoring.json。直しで生じた新しい食い違いは doc-types.json:258 の 1 件（minor）。blocker 0、major 0、機械検査の FAIL 0・WARN 1、観点 11 件は全部 PASS。index の 12 file が blobs2.txt と一致し、index の外に未 stage の差が無い事を確かめた。見られなかった物: (1) 2 つの skill の試験は流していない。(2) 観点の JSON の引用と採否の表を、元の記事の本文と照らしていない。(3) 比べの判定は合計の一致だけを見て、答えの文から数え直していない。(4) round4 の道具の記録の実物と、round4 が使った版の hash は見ていない。(5) 観点の整合の検査（check_skill_review_consistency.py）は今回は動かしていない（前回は全項目 OK で、台帳の項目だけ git の時間切れで未確認）。観点の JSON は今回の stage の差に入っていない。(6) tokens は文字数からの見込み。(7) リポジトリのほかの決まりとの読み比べは前回の結果を使い、今回変わった行だけを見直した。"
+      }
+    }
+  ],
+  "audited": [
+    "監査PASS dfe82e60a93422b175b6569f9292e7f848ae32da .claude/skills/_shared/best-practices/index.json",
+    "監査PASS 3ff781c64aaac0d9b593066ceba66506ba048ef3 .claude/skills/select-slop-viewpoints/SKILL.md",
+    "監査PASS fac58e6c36d2313f89ee0785e2a37f8da0aa9153 .claude/skills/select-slop-viewpoints/criteria/viewpoints.json",
+    "監査PASS bf6fc3b889e061c47dc71dd2585a7dbce0eaafc3 .claude/skills/stop-ai-slop-jp/CHANGELOG.md",
+    "監査PASS 6c7c38c53738134fb8cef676bb619f100b1a986b .claude/skills/stop-ai-slop-jp/SKILL.md",
+    "監査PASS 98ab96226257b7b2c86ee33e2c04ea6a6e0646f4 .claude/skills/stop-ai-slop-jp/criteria/japanese-naturalness.json",
+    "監査PASS 42972c34b0502ae22ac4b5f6ce8075066e65746c .claude/skills/stop-ai-slop-jp/references/ai-habits-adoption.tsv",
+    "監査PASS ae48c568a2bf2edec215903fca8a61000ff90fe2 .claude/skills/stop-ai-slop-jp/references/examples.md",
+    "監査PASS 580c6bb8b24da0a683550f9b0015801bbad1a192 .claude/skills/stop-ai-slop-jp/references/phrases.md",
+    "監査PASS f511221180e6776b41187f50b5e7e5fbc6f0714c .claude/skills/stop-ai-slop-jp/references/structures.md",
+    "監査PASS 119a874f78a8fcb32c128e2909c97e627e6a88ef .claude/skills/stop-ai-slop-jp/references/tech-writing.md"
+  ]
+}
