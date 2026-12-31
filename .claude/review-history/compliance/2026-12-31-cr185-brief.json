@@ -1,0 +1,277 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-31",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-185",
+ "purpose": "監査の記録が無いまま公開された 2 つの file を、後から監査する。受け手の共通の決まり（486d70a、CR-185 の振り分けの 4 行）と、スライドの出典を取る手順（5b2e66a、CR-82 カタログを共通の形へそろえる）",
+ "form": "reviews と audited は、.claude/agent-separation.md の「監査の記録」の形",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/dispatch-brief.md": "c7830a85ae1f2e6a7157223400f4e19c7fb4d6ab",
+    ".claude/skills/_shared/slide-sources/README.md": "7f03d2be29022857d747fb56146c92fca1ef41a5"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "15cde0f470b4f961f6affb83cd6a07e30cae092b",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "60999be23db085af25b839d3d3715b4f36b31990",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "9ec69286255053baae0d342a562db01b8dca4d3f",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+   },
+   "previous": {
+    ".claude/dispatch-brief.md": "6eb7f0d10dbab91c990c98e86c10fd421e50f410",
+    ".claude/skills/_shared/slide-sources/README.md": "ea987320b36eeef69913b427dddc8ff887c40f64"
+   },
+   "principles": [
+    "claude-md.emphasis-single-line",
+    "claude-md.overspecified-prune-or-hook",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "BP02 PASS、X00 PASS（検査対象外の種別）、FAIL=0 WARN=0"
+    },
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/skills/_shared/slide-sources/README.md",
+     "exit_code": 0,
+     "output": "BP02 PASS、X00 PASS（README は目次の検査の対象外）、FAIL=0 WARN=0"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "区分 read-rules、原則 13 件。slide-sources/README.md は区分なし"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/validate_slide_data.py practices .claude/skills/_shared/slide-best-practices.json --fetch-log .claude/skills/_shared/slide-sources/fetch-log.json",
+     "exit_code": 0,
+     "output": "違反なし（保存本文との照合はしていない）"
+    }
+   ],
+   "environment": {
+    "os": "Windows 11",
+    "python": "3.11.9",
+    "reviewer_model": "claude-opus-5-6"
+   },
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/dispatch-brief.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "change-check-1",
+       "severity": "minor",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:31",
+       "comment": "「先に起点へ、温度と時間の上限を見張る道具を示す」は、示した後に起点の返事を待つのか、示せば動かしてよいのかが読み取れない。示す経路（33 行の「問い」で返すのか、進み具合の書き出しに書くのか）と、上限の値を誰が決めるかも無い。安全側（問いとして返して待つ）に読めば害は無く、ほかの決まりとの矛盾でもないので optional。直すなら「問いとして返し、返事を得てから動かす」のように 1 つに決める。"
+      },
+      {
+       "criterion_id": "change-check-1",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:15",
+       "comment": "15 行（入力待ちの命令・背景の process）を 5 の項（hook に止められた時と、読み取りの道具）の下に置くのは、主題が少しずれる。Bash の使い方として読め、受け手は全部を読む（3 行）ので迷いは生まない。中身は、14 行の「読み取りは Read・Grep」、27 行の禁止の一覧、30 行の負荷の決まりとぶつからず、重ならない。「自分が始めた process」を「id で止める」に限るので、ほかの session の process を止める読み方にもならない。CLAUDE.md・AGENTS.md・agent-separation.md に、逆の事を求める文は見つからなかった。"
+      },
+      {
+       "criterion_id": "change-check-1",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:22",
+       "comment": "「新しい file は先に `git add` する」は、16 行（`git add -- <パス>` は commit と別の呼び出し）、27 行（`git add -A` は使わない）、.claude/agent-separation.md:73 と 103（新しい file は先に `git add`）と同じ向き。置いた場所（6 の commit の前の検査）も合う。"
+      },
+      {
+       "criterion_id": "change-check-1",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:23",
+       "comment": "10 行（doc-coverage.json は commit の検査に要る分だけ直してよい）とも、34 行（確かめていない事を返す）とも合う。CLAUDE.md の KH-0024 の段落は、対応表と commit の検査の説明で、記録の仕方は書いておらず、重ならない。6 の一覧は「次を通す」命令の並びだが、前からある 24〜26 行も同じ形の決まりなので、場所は不自然でない。「読んだ範囲を書く」先が `verified` の `why` である事は書いていないが、欄が date・commit_scope・why に限られるので実際には迷わない。"
+      },
+      {
+       "criterion_id": "change-check-2",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:23",
+       "comment": "「`verified` は 1 項目に 1 件だけ」は実装と合う。.claude/hooks/doc_hygiene.py:347-348 は 2 件以上を誤りにし、「最新の 1 件だけを残す」と出す。同 29-31 行にも、最新の 1 件に置き換えるとある。.claude/doc-coverage.json の形（date・commit_scope・why）も verified_ok（272-277 行）と合う。"
+      },
+      {
+       "criterion_id": "change-check-2",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:22",
+       "comment": "「新しい file は先に `git add` する」は実装と合う。.claude/skills/_shared/scripts/lint_code.py の targets() は `git ls-files -z` の結果だけを調べるので、追跡に入っていない新しい file は対象から外れる。参考: 手元に道具が無い時は「OK (skipped=1)」と出して終了コード 0 で終わる（同 script の main）。この行にはその説明が無いが、script が入れる命令を表示する。"
+      },
+      {
+       "criterion_id": "change-check-4",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "全 34 行を読み、会社名・個人のアドレス・絶対パス・利用者名の形を検索して当たり 0。端末ローカルの対象の設定と作者のドメインの設定にある語とも照らした。（端末ローカルの設定の中身に触れる 1 文を、記録では省いた。結果は、名前の当たりなし）会社名・ほかのリポジトリの名前とパス・個人のアドレスは無い。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/dispatch-brief.md:15",
+       "comment": "足した 4 行（15・22・23・31 行）と、前からの項・CLAUDE.md・AGENTS.md・.claude/agent-separation.md の間に、同じ事柄への食い違う指示は見つからなかった。"
+      },
+      {
+       "criterion_id": "claude-md.emphasis-single-line",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": ".claude/dispatch-brief.md:15",
+       "comment": "足した 4 行はどれも平叙文で、強調の語や急かす語は無い。claude-md.drop-older-model-prompting（深さの指定・検査を伴わず続けさせる語）に当たる語も無い。"
+      },
+      {
+       "criterion_id": "claude-md.overspecified-prune-or-hook",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+       "location": ".claude/dispatch-brief.md:15",
+       "comment": "15 行と 31 行は文だけの決まり。どちらも場面ごとの判断が要る指針で、機械で合否を決めにくいので、今 hook にしなくてよい。23 行の件数は .claude/hooks/doc_hygiene.py が commit の前に止める。22 行の漏れは、commit の後の CI が追跡済みの file を調べるので見つかる。"
+      },
+      {
+       "criterion_id": "permissions.enforced-not-instructed",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/permissions#manage-permissions",
+       "location": ".claude/dispatch-brief.md:27",
+       "comment": "足した 4 行に、権限で止めるべき新しい禁止の操作は無い。前からある禁止のうち force push・`reset --hard`・`git clean` は .claude/settings.json:4-44 の deny にある（stash は drop と clear だけ）。permissions.never-rules-in-deny も同じ根拠。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/dispatch-brief.md:17",
+       "comment": "17〜22 行が、受け手が自分で動かして合否を読める命令を渡し、34 行が根拠と CI の結果を返させる。23 行の「実際に読んで照らした所だけ」は、証拠の無い確認済みの記録を防ぐ向きで原則に合う。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": ".claude/dispatch-brief.md:12",
+       "comment": "12 行の「審査・採点は別エージェントに頼み、自分で合否を出さない」は変わっていない。review.adversarial-subagent・review.over-report-caution・workflow.explore-plan-code・context.clear-between-tasks・context.subagents-for-investigation は、足した 4 行がその事柄に触れないので、新しい指摘は無い。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "機械検査は harness_check.sh を動かして FAIL 0・WARN 0。BP02 は PASS（原則のカタログは期限内）。この file は X00（検査対象外の種別。独立レビュアーの判定のみ）で PASS。C01〜C04（CLAUDE.md）、R01〜R03（rules）、S01〜S12（SKILL.md と skill の参照 md）、K01・K02（commands）、A01〜A03（agents）、H01〜H04（settings）は種類が違うので適用外。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/slide-sources/README.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "change-check-3",
+       "severity": "minor",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:26",
+       "comment": "「保存本文が無い環境では `--fetch-log` までの構造検査になる」は、21〜24 行の命令をそのまま動かした時の動きと合わない。自動では構造検査に切り替わらず、本文の無い出典ごとに `source body missing` を出して終了コード 1 になる（validate_slide_data.py:187-191。この作業ツリーで実行して 16 件・終了コード 1）。`--sources-dir` を外すと終了コード 0。同じ理由で、28〜32 行の手順で 1 件だけ取り直した時も、残りの出典の本文が手元に無いか古いと、手順 3 の「上の検査コマンドを通す」は通らない。誤って合格にはならず失敗の側に倒れるので optional。今回の差分より前からある文。直すなら「保存本文が無い時は `--sources-dir` を外して動かす」と書く。"
+      },
+      {
+       "criterion_id": "change-check-3",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:14",
+       "comment": "14〜16 行の欄の名前と値は実物と合う。slide-best-practices.json の sources 17 件は全部 ext.verification（fetched 16・secondary 1）と ext.year（n.d. は 7 件）を持ち、practices 33 件は ext.severity を持つ。「secondary だけでは must の根拠に使わない」は validate_slide_data.py:155-156（must requires fetched evidence）と、カタログの ext.how_to_read の文に合い、fetched の根拠が無い must は 0 件。前の版の `verification`・`year`・`severity: must` からの直しは正しい。"
+      },
+      {
+       "criterion_id": "change-check-3",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:17",
+       "comment": "警告の動きは合う。validate_slide_data.py:102-104 が retrieved_on + max_age_days を過ぎた出典に WARN の `stale source` を出す。`--today 2029-06-01` を付けて、その警告が出る事を確かめた。"
+      },
+      {
+       "criterion_id": "change-check-3",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:9",
+       "comment": "fetch-log.json の欄（source_id・url・fetched_on・method・sha256・excerpts）は 16 件とも一致し、method は全部 raw-http。url と、fetched_on・retrieved_on の日付も、カタログとの食い違いは 0 件。"
+      },
+      {
+       "criterion_id": "change-check-3",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:31",
+       "comment": "31〜33 行の欄（evidence[].quote・excerpts[]・sha256・fetched_on・retrieved_on・statement・rationale・adaptation）は実物にある。statement・rationale・adaptation は 33 項目の全部にある。fetched の出典の quote は、全部 fetch-log.json の excerpts に同じ文字列である。前の版の `rule` を `statement` にした直しは正しい。"
+      },
+      {
+       "criterion_id": "change-check-3",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:32",
+       "comment": "命令とパスは実在する。`--sources-dir` を外した構造検査は終了コード 0、`best_practices_catalog.py check` も終了コード 0（slide-best-practices は conformant・items=33）。26 行の「タグ除去・実体参照の展開・空白の畳み込み」は slide_checks.py:141-146 の normalize_text と合う。確かめていない事: sha256 が今の記録と合う保存本文での照合。主の作業ツリーにある保存本文に当てると、14 件が sha256 mismatch で終了コード 1（保存本文が記録と違う版で、この README の誤りではない）。その本文でも、抜粋が無いという誤りは 0 件。30 行の curl は、外へ取りに行くので動かしていない。"
+      },
+      {
+       "criterion_id": "change-check-4",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:1",
+       "comment": "全 33 行を読み、会社名・個人のアドレス・絶対パス・利用者名の形と、端末ローカルの対象の設定と作者のドメインの設定にある語を検索し、当たり 0。30 行の User-Agent は一般の名前（research-fetch）で、個人の連絡先を含まない。"
+      },
+      {
+       "criterion_id": "scope",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:1",
+       "comment": "種別の判定: スライドの根拠のカタログの、出典の取得の記録と更新の手順を説明する参照の文書。CLAUDE.md・rules・SKILL.md・agent・hook・settings のどれでもなく、毎回読み込まれる指示でもない。渡された公式の原則は CLAUDE.md の書き方・審査の分け方・権限・会話の運用についての物で、この文書の形を直接に定める物を特定できなかったので、公式の原則への違反の指摘は無い。内容の近い 2 つは参考に照らし、合っている: 動かして合否を読める検査を渡す（21〜24 行・32 行。verification.give-a-check-and-show-evidence https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run）、別のエージェントに照らさせる（33 行。review.writer-reviewer-separate-sessions https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel）。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "なし",
+       "location": ".claude/skills/_shared/slide-sources/README.md:1",
+       "comment": "機械検査は harness_check.sh を動かして FAIL 0・WARN 0。この file は X00 で PASS（「README は参照ファイルの目次検査の対象外」）。S12 は README を除く決まりで、33 行なので目次も要らない。C01〜C04・R01〜R03・S01〜S11・K01・K02・A01〜A03・H01〜H04 は種類が違うので適用外。カタログの形の検査は best_practices_catalog.py と validate_slide_data.py が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS c7830a85ae1f2e6a7157223400f4e19c7fb4d6ab .claude/dispatch-brief.md",
+  "監査PASS 7f03d2be29022857d747fb56146c92fca1ef41a5 .claude/skills/_shared/slide-sources/README.md"
+ ],
+ "notes": [
+  "slide-sources/README.md の previous は、変更の前の版（監査の合格の版ではない）。",
+  "同じ命令に並ぶ slide-best-practices.json と slide-sources/fetch-log.json は監査していない。前者は登録簿（best-practices/index.json）に載るカタログ、後者はその出典の取得の記録で、出典の検査が受け持つ。命令の除外に入っていないので、今も並ぶ。"
+ ]
+}
