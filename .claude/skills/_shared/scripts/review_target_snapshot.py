@@ -76,6 +76,15 @@ def scope_path(repo, value):
     return None if path == Path(".") else path_name(path.as_posix().encode("utf-8"))
 
 
+def output_path(repo, value):
+    """Resolve links and ".." first, then accept only paths below the .tmp folder of the reviewed repo."""
+    path = Path(os.path.realpath(value))
+    root = repo / ".tmp"
+    if path == root or not path.is_relative_to(root):
+        raise SnapshotError(f"snapshot output {path} must be under {root}")
+    return path
+
+
 def windows_handle_path(fd):
     import ctypes
     import msvcrt
@@ -333,7 +342,8 @@ def save(output, modes, snapshots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path,
+                        help="a new path below the .tmp folder of the reviewed repository")
     parser.add_argument("--mode", choices=[*COMBINED_MODES, "worktree", "index", "commit", "branch", "range"],
                         default="changes")
     parser.add_argument("--commit")
@@ -346,13 +356,14 @@ def main():
         parser.error("branch and range require --commit; range also requires --base")
     try:
         repo = Path(git(args.repo, "rev-parse", "--show-toplevel").decode("utf-8").strip()).resolve()
+        output = output_path(repo, args.output)
         modes = select_modes(repo, args)
         snapshots = capture(repo, modes, scope_path(repo, args.path), args.include)
-        save(args.output.absolute(), modes, snapshots)
+        save(output, modes, snapshots)
     except (SnapshotError, OSError, ValueError) as exc:
         print(f"Review input incomplete: {exc}", file=sys.stderr)
         return 1
-    print(args.output.absolute() / "manifest.json")
+    print(output / "manifest.json")
     return 0
 
 

@@ -88,6 +88,10 @@
         },
         {
           "type": "p",
+          "html": "<code>/review-changes</code> には、ほかに 2 つのファイルが要る。<code>.claude/skills/_shared/scripts/review_target_snapshot.py</code> は、レビューするプロジェクトの同じ場所に写す。<code>.claude/skills/_shared/review-snapshot-reader.md</code> は、<code>~/.claude/skills/_shared/</code> に写す。"
+        },
+        {
+          "type": "p",
           "html": "詳細な評価基準（<code>workflows/software-development/review-*.md</code> / <code>skills-building-guide.md</code>）も一緒にコピーすると、埋め込みの簡易基準ではなく詳細なチェックリストを使って評価する。"
         }
       ]

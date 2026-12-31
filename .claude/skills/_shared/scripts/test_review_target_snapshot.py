@@ -70,6 +70,72 @@ class LockWindowsPathTest(unittest.TestCase):
         self.assertIn("a.txt", str(caught.exception))
 
 
+def link_folder(path, target):
+    """フォルダへの link を作る（Windows は権限の要らない junction）。"""
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(str(target), str(path))
+    else:
+        path.symlink_to(target, target_is_directory=True)
+
+
+class OutputPathTest(unittest.TestCase):
+    """出力先は、実際のパスで見て、対象の repo の .tmp/ の下だけ。"""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name).resolve()
+        self.repo, self.outside = self.base / "repo", self.base / "outside"
+        self.tmp = self.repo / ".tmp"
+        (self.tmp / "work").mkdir(parents=True)
+        self.outside.mkdir()
+        self.addCleanup(os.chdir, os.getcwd())  # 一時フォルダを消す前に、元の場所へ戻る
+        os.chdir(self.repo)
+
+    def assert_refused(self, *values):
+        for value in values:
+            with self.subTest(output=value), self.assertRaisesRegex(snapshot.SnapshotError, "must be under"):
+                snapshot.output_path(self.repo, Path(value))
+
+    def assert_resolved(self, cases):
+        for value, expected in cases.items():
+            with self.subTest(output=value):
+                self.assertEqual(snapshot.output_path(self.repo, Path(value)), self.tmp / expected)
+
+    def test_outside_tmp_is_refused(self):
+        self.assert_refused("out", "../out", self.base / "out", ".tmp-other", ".tmp-other/out", "src/.tmp/out",
+                            "../.tmp/out")
+
+    def test_tmp_itself_is_refused(self):
+        self.assert_refused(".tmp", ".tmp/", ".tmp/work/..", self.tmp)
+
+    def test_parent_parts_that_leave_tmp_are_refused(self):
+        self.assert_refused(".tmp/../out", ".tmp/work/../../out", ".tmp/work/../../../out", ".tmp/missing/../../out")
+
+    def test_links_that_leave_tmp_are_refused(self):
+        link_folder(self.tmp / "away", self.outside)
+        link_folder(self.tmp / "back", self.repo)
+        self.assert_refused(".tmp/away/out", ".tmp/away", ".tmp/back/out")
+
+    def test_tmp_that_is_a_link_is_refused(self):
+        (self.tmp / "work").rmdir()
+        self.tmp.rmdir()
+        link_folder(self.tmp, self.outside)
+        self.assert_refused(".tmp/out")
+
+    def test_forms_that_stay_under_tmp_are_resolved(self):
+        link_folder(self.tmp / "same", self.tmp / "work")
+        self.assert_resolved({".tmp/n": "n", "./.tmp/work/n": "work/n", ".tmp/work/../n": "n",
+                              "src/../.tmp/n": "n", self.tmp / "work" / "n": "work/n", ".tmp/same/n": "work/n"})
+
+    @unittest.skipUnless(os.name == "nt", "区切りの \\ と、大文字小文字を分けないパスの試験")
+    def test_windows_separators_and_case(self):
+        self.assert_refused(".tmp\\work\\..\\..\\out", ".tmp/work\\..\\../out", ".TMP/work/../../out")
+        self.assert_resolved({".tmp\\work\\n": "work/n", ".tmp\\work/n": "work/n", ".TMP/Work/n": "work/n",
+                              str(self.tmp / "n").swapcase(): "n"})
+
+
 class CaptureTest(unittest.TestCase):
     """repo をカレントにして script を動かす。"""
 
@@ -77,9 +143,10 @@ class CaptureTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         base = Path(temp.name).resolve()
-        self.repo, self.output = base / "repo", base / "out"
+        self.repo = base / "repo"
+        self.output = self.repo / ".tmp" / "work" / "out"
         self.target = self.repo / "a.txt"
-        self.repo.mkdir()
+        self.output.parent.mkdir(parents=True)
         settings = base / "gitconfig"
         settings.write_text("", encoding="utf-8")
         # 端末の git の設定（署名・hook の置き場・改行）に左右されないようにする。
@@ -96,16 +163,37 @@ class CaptureTest(unittest.TestCase):
                         "-c", "user.email=test-user@example.invalid", *args],
                        check=True, capture_output=True, env=self.env)
 
-    def collect(self):
+    def collect(self, *args, cwd=None):
         # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
         return subprocess.run([sys.executable, "-S", str(SCRIPT), "--output", str(self.output),
-                               "--mode", "worktree"], cwd=self.repo, capture_output=True, env=self.env)
+                               "--mode", "worktree", *args], cwd=cwd or self.repo, capture_output=True, env=self.env)
 
     def test_worktree_change_is_saved(self):
+        saved_at, self.output = self.output, ".tmp/work/out"  # 手順と同じ、相対の書き方
         run = self.collect()
         self.assertEqual(run.returncode, 0, run.stderr)
+        self.output = saved_at
+        self.assertEqual(run.stdout.decode("utf-8").strip(), str(self.output / "manifest.json"))
+        self.assertTrue((self.output / "manifest.json").is_file())
         saved = sorted(blob.read_bytes() for blob in (self.output / "blobs").iterdir())
         self.assertEqual(saved, [b"new\n", b"old\n"])
+
+    def test_output_outside_tmp_ends_without_writing(self):
+        for self.output in (self.repo / "out", self.repo / ".tmp" / "work" / ".." / ".." / "out"):
+            with self.subTest(output=self.output):
+                run = self.collect()
+                self.assertEqual(run.returncode, 1, run.stdout)
+                self.assertIn(b"must be under", run.stderr)
+                self.assertEqual(sorted(path.name for path in self.repo.iterdir()), [".git", ".tmp", "a.txt"])
+
+    def test_output_is_checked_against_the_reviewed_repo(self):
+        other = self.repo.parent / "other"
+        (other / ".tmp").mkdir(parents=True)
+        self.output = other / ".tmp" / "out"
+        run = self.collect("--repo", str(self.repo), cwd=other)
+        self.assertEqual(run.returncode, 1, run.stdout)
+        self.assertIn(b"must be under", run.stderr)
+        self.assertEqual(list((other / ".tmp").iterdir()), [])
 
     @unittest.skipUnless(os.name == "nt", "Windows の開き方の試験")
     def test_file_open_for_writing_ends_as_incomplete_and_names_the_file(self):
