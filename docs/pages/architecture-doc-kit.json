@@ -108,11 +108,11 @@
             ],
             [
               "<code>scripts/test_*.py</code>",
-              "上の 2 つの script の試験。script を直したら両方を通す"
+              "上の 2 つの script の試験と、図の文字のはみ出しを測る式の試験（<code>test_browser_check.py</code>。Playwright と Chromium が要り、Playwright が無ければ飛ばす）。script を直したら script の試験を 2 つとも、式を直したら式の試験を通す"
             ],
             [
               "<code>references/</code>",
-              "ブラウザでの見た目の測り方（<code>browser-check.md</code>）と、観点を採った理由・採らなかった理由の表（<code>tsv</code> 2 つ）"
+              "ブラウザでの見た目の測り方（<code>browser-check.md</code>）、観点と出典を直す手順（<code>edit-practices.md</code>）、文書の組の決め方（<code>doc-tiers.md</code>）、前の版の履歴（<code>history.md</code>）、1.x からの移行（<code>migration-from-1x.md</code>）、観点を採った理由・採らなかった理由と番号の対応の表（<code>tsv</code> 2 つ）"
             ],
             [
               "<code>.claude/skills/_shared/review-snapshot-reader.md</code>",
@@ -152,7 +152,7 @@
         },
         {
           "type": "p",
-          "html": "<code>.claude/skills/architecture-diagram-docs/</code> と <code>.claude/skills/_shared/scripts/best_practices_catalog.py</code>（観点の <code>JSON</code> の検査が使います）とこの文書を、同じ相対の場所にコピーし、Claude Code を起動し直します。依存は Python 3.9 以上だけです（標準ライブラリのみ）。図の <code>HTML</code> の検査は git の追跡を見るので、git の repo の中で使います。"
+          "html": "<code>.claude/skills/architecture-diagram-docs/</code> と <code>.claude/skills/_shared/scripts/best_practices_catalog.py</code>（観点の <code>JSON</code> の検査が使います）とこの文書を、同じ相対の場所にコピーし、Claude Code を起動し直します。検査の script の依存は Python 3.9 以上だけです（標準ライブラリのみ）。図の文字のはみ出しを測る式の試験には、Playwright と Chromium も要ります。図の <code>HTML</code> の検査は git の追跡を見るので、git の repo の中で使います。"
         }
       ]
     },
