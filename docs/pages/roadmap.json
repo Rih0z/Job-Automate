@@ -337,7 +337,7 @@
               "<code>P2</code>",
               "1",
               "<code>targets:T2</code>",
-              "保留",
+              "進行中",
               "<a href=\"guide.html#sec-other-repos\">改善をほかのリポジトリへ反映する仕組み</a>",
               "<code>CR-203</code>・<code>CR-199</code>",
               "<code>CR-192</code>・<code>CR-173</code>"
@@ -824,18 +824,6 @@
             ],
             [
               "52",
-              "<code>CR-252</code>",
-              "公式の原則の台帳を読む道具から、前の形の読み取りを消す",
-              "<code>P1</code>",
-              "5",
-              "<code>_shared</code>",
-              "進行中",
-              "まだ無い（置き場を確かめ中）",
-              "",
-              ""
-            ],
-            [
-              "53",
               "<code>CR-05</code>",
               "provenance.json の大きさを減らす",
               "<code>P3</code>",
@@ -847,7 +835,7 @@
               "<code>CR-41</code>・<code>CR-44</code>"
             ],
             [
-              "54",
+              "53",
               "<code>CR-49</code>",
               "review-skill の試験が macOS で落ちる",
               "<code>P2</code>",
@@ -859,7 +847,7 @@
               ""
             ],
             [
-              "55",
+              "54",
               "<code>CR-02</code>",
               "description の長さを、統一した基準に合わせる",
               "<code>P2</code>",
@@ -871,7 +859,7 @@
               "<code>CR-68</code>・<code>CR-11</code>・<code>CR-29</code>"
             ],
             [
-              "56",
+              "55",
               "<code>CR-11</code>",
               "frontmatter の山括弧のプレースホルダを直す",
               "<code>P3</code>",
@@ -883,7 +871,7 @@
               "<code>CR-02</code>"
             ],
             [
-              "57",
+              "56",
               "<code>CR-29</code>",
               "<code>SKILL.md</code> の本文の日付の注記を <code>CHANGELOG</code> に寄せる",
               "<code>P3</code>",
@@ -895,7 +883,7 @@
               "<code>CR-02</code>"
             ],
             [
-              "58",
+              "57",
               "<code>CR-43</code>",
               "home の claude-md skill の旧い handoff の規約を直す",
               "<code>P2</code>",
@@ -907,7 +895,7 @@
               ""
             ],
             [
-              "59",
+              "58",
               "<code>CR-197</code>",
               "レビュー skill の全文読みと採点で残った指摘（採点の基準・門・合否の条件・観点の食い違い・落ちる試験）を、直すか直さないか 1 件ずつ決める",
               "<code>P2</code>",
@@ -919,7 +907,7 @@
               "<code>CR-113</code>・<code>CR-175</code>・<code>CR-195</code>"
             ],
             [
-              "60",
+              "59",
               "<code>CR-87</code>",
               "大規模な開発の実践（Software Engineering at Google）",
               "<code>P3</code>",
@@ -931,7 +919,7 @@
               " の tdd-practices の移し替え"
             ],
             [
-              "61",
+              "60",
               "<code>CR-90</code>",
               "アプリの構成と配置（Twelve-Factor）",
               "<code>P3</code>",
@@ -943,7 +931,7 @@
               ""
             ],
             [
-              "62",
+              "61",
               "<code>CR-86</code>",
               "信頼性と運用（SRE・DORA）",
               "<code>P3</code>",
@@ -955,7 +943,7 @@
               ""
             ],
             [
-              "63",
+              "62",
               "<code>CR-88</code>",
               "API の設計（Google AIP・Microsoft）",
               "<code>P3</code>",
@@ -967,7 +955,7 @@
               "<code>CR-72</code>"
             ],
             [
-              "64",
+              "63",
               "<code>CR-98</code>",
               "three-agent のレビュアーの『100 点になるまで指摘し続ける』を、公式の過剰報告の注意に合わせる",
               "<code>P3</code>",
@@ -979,7 +967,7 @@
               "<code>CR-81</code>"
             ],
             [
-              "65",
+              "64",
               "<code>CR-101</code>",
               "skill-quality.json が参照する原則 4 件の判定の項目を現行の公式にそろえる（全 skill の記録が失効するので基準の変更と同じ回）",
               "<code>P3</code>",
@@ -991,7 +979,7 @@
               "<code>CR-34</code> から分けた"
             ],
             [
-              "66",
+              "65",
               "<code>CR-112</code>",
               "skills-audit で改善が要るとされた 32 件（固有名・副作用の自動起動・範囲の無い Bash ほか）を直す",
               "<code>P2</code>",
@@ -1003,7 +991,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "67",
+              "66",
               "<code>CR-115</code>",
               "F-2 の監査と矛盾の確認で残った範囲外の指摘（hook の PowerShell・maintainer-checklist・矛盾）を直す",
               "<code>P2</code>",
@@ -1015,7 +1003,7 @@
               "<code>CR-78</code>"
             ],
             [
-              "68",
+              "67",
               "<code>CR-170</code>",
               "エージェントにツールを渡すサーバーを作るベストプラクティスを Claude の公式資料から出典つきで集め、沿っているかをレビューできる観点を作り、ログの種類を差し替えて使えるサーバーの型を端末ローカルの対象と相談して作る",
               "<code>P2</code>",
@@ -1027,7 +1015,7 @@
               "<code>CR-162</code>"
             ],
             [
-              "69",
+              "68",
               "<code>CR-188</code>",
               "起票の検査（check-new）が、本文に貼った引用の「関連:」の行で関連の欄の欠けを見逃す",
               "<code>P3</code>",
@@ -1868,7 +1856,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2026-12-28"
+              "html": "状態: 進行中　日付: 2027-01-01"
             },
             {
               "type": "p",
@@ -2233,30 +2221,6 @@
             {
               "type": "p",
               "html": "日本語を自然にする手順書に、機械が書いたような不自然さの指摘を集めた記事から、直す時の守りと文の観点を、番号と出典つきのデータで足し、端末ローカルの対象 2 つへ反映する"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "issue-cr-252",
-      "label": "CR-252",
-      "sections": [
-        {
-          "id": "issue-cr-252-s",
-          "heading": "この課題の要約",
-          "blocks": [
-            {
-              "type": "p",
-              "html": "正本の docs: まだ無い（置き場を確かめ中）"
-            },
-            {
-              "type": "p",
-              "html": "状態: 進行中　日付: 2027-01-01"
-            },
-            {
-              "type": "p",
-              "html": "公式の原則の台帳を読む道具から、前の形の読み取りを消す"
             }
           ]
         }
