@@ -437,11 +437,22 @@ def _decide(root, bad, deadline, scope, paths, kind):
 
 
 # ---------------------------------------------------------------- 送る道具（CR-173）
-def tool_called(command):
-    """command が送る道具を起動するか。道具の名前が出るだけの物（cat・git add・単独の git commit の文）は False。"""
+def tool_called(command, bash=False):
+    """command が送る道具を起動するか。道具の名前が出るだけの物（cat・git add・単独の commit の文）は False。
+
+    bash: Bash のツールのコマンドか。git -C '<場所>' commit を commit と読むのはこの時だけ（PowerShell は曲がった引用符でも文が閉じる）。
+    """
     if not isinstance(command, str) or not TOOL_WORD.search(command) or plain_git(command)[0] == "commit":
         return False
+    if bash and _commit_in_place(command):
+        return False
     return "--from" in command or bool(TOOL_RUN.search(command))
+
+
+def _commit_in_place(command):
+    """単独の git -C <場所> commit で、hook がこの後 commit として検査する物か。find_kinds が見つけない書き方まで外すと、検査されずに通る。"""
+    place, words = _split_place(command)
+    return place is not None and _plain(words)[0] == "commit" and "commit" in find_kinds(command)
 
 
 def tool_args(command):

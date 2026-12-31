@@ -45,7 +45,8 @@
 #     中身が通る。
 #   - 別の作業ツリーで、原則のカタログか負債の台帳だけを stage した commit は、stage した中身と file の違いを照合しない。
 #   - 送る道具: 判定は --from の HEAD の中身で行う。HEAD より前の commit だけを名指しした時に、送る中身と HEAD の中身が違う skill は、ここでは
-#     見分けない。設定 .claude/push-queue.json の same_content_paths がある repo では、道具が送る前に止める。道具の名前と --from の両方が文字列に出るだけのコマンドも、起動とみなして止めることがある。
+#     見分けない。設定 .claude/push-queue.json の same_content_paths がある repo では、道具が送る前に止める。道具の名前と --from の両方が文字列に出るだけのコマンドも、起動とみなして止めることがある
+#     （単独の git commit -m '…' と、Bash のツールの単独の git -C '<場所>' commit -m '…' は、文に名前があっても commit として見る）。
 # 試験用の継ぎ目: SKILL_REVIEW_TIMEOUT_SEC（gate を待つ総秒数。既定 20）。
 # 緊急時に外すのは人（リポジトリの管理者）が行う手順: .claude/settings.json の PreToolUse にある本 hook の登録を外す。
 #   エージェントが自分の判断でこの登録を外したり、hook を回避したりしてはならない（止まったらレビューを通す）。
@@ -138,7 +139,7 @@ except (Exception, SystemExit):  # 部品が無い・壊れている・古い時
 tool = False  # 送る道具の呼び出しか（CR-173）
 if "push_own_commits" in command.lower():
     try:
-        tool = load_narrow().tool_called(command)
+        tool = load_narrow().tool_called(command, bash=ev["tool_name"] == "Bash")
     except (Exception, SystemExit) as e:
         deny(PFX + "送る道具の呼び出しかを評価できない（%s）" % type(e).__name__)
 if not kinds and not tool:

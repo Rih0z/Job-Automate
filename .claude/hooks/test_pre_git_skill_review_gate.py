@@ -1220,6 +1220,70 @@ class CommitWorktree(NarrowBase):
                 self.assertIn("当たらなかった理由: -C が絶対パスでない", reason)
                 self.assertIn("絶対パス（Windows は C:/ から）を単一引用符で書けば", reason)
 
+    # ---- commit の文に、送る道具の名前がある時（CR-206）
+    CALL = "python C:/work/push_own_commits.py --from C:/work"
+    NAMING = ("-q -m 'fix: push_own_commits.py の --from を直す'", "-m 'python push_own_commits.py の使い方'", '-m "%s"' % CALL)
+
+    def guided(self, command, **more):
+        """道具の起動とみなして止まった（ほかの理由で止まったのではない）。"""
+        self.assertIn("送る道具は、Bash のツールで単独に", self.deny_reason(self.run_hook(command, **more)))
+
+    def test_commit_message_naming_the_tool_is_judged_as_a_commit(self):
+        """文に道具の名前がある git -C '<場所>' commit は、名前の無い同じ commit と同じ答えになる。"""
+        other = os.path.join(self.tmp.name, "other")
+        os.makedirs(other)
+        self.git("init", "-q", cwd=other)
+        self.stage(self.wt, self.FOO)
+        self.full(self.root, 0)
+        self.full(self.wt, 0)
+        for rest in self.NAMING:
+            with self.subTest("全部 PASS", rest=rest):
+                self.assertEqual(self.judged(self.c(self.wt, rest=rest)), ("", ["wt"]))
+        bare = os.path.realpath(self.wt).replace(os.sep, "/")  # Windows の短い名前（RUNNER~1 など）を長い名前に直す
+        if re.fullmatch(r"[A-Za-z0-9._/:-]+", bare):  # 一時ディレクトリのパスに、引用符なしで書けない字がある環境では見ない
+            with self.subTest("引用符なしの場所"):
+                self.assertEqual(self.judged("git -C %s commit %s" % (bare, self.NAMING[0])), ("", ["wt"]))
+        self.full(self.wt, 1, ["foo"])
+        for rest in self.NAMING:
+            with self.subTest("未レビューが入る", rest=rest):
+                out, trees = self.judged(self.c(self.wt, rest=rest))
+                self.assertIn("担当分の skill が PASS でない: foo", self.deny_reason(out))
+                self.assertEqual(trees, ["wt"])
+        self.full(self.root, 1, ["foo"])
+        for rest in self.NAMING:
+            with self.subTest("別の repo", rest=rest):
+                self.assertIn("別の repo への commit", self.allow_note(self.run_hook(self.c(other, rest=rest))))
+
+    def test_real_tool_calls_next_to_a_commit_stay_denied(self):
+        """本物の起動・決められない書き方・PowerShell は、今までどおり道具の起動として止まる。"""
+        self.full(self.root, 0)
+        self.full(self.wt, 0)
+        there, named = self.c(self.wt), self.c(self.wt, rest=self.NAMING[0])
+        base = self.tmp.name.replace(os.sep, "/")
+        for command in (there + " && " + self.CALL, there + "; " + self.CALL, there + "\n" + self.CALL, self.CALL + " && " + there,
+                        self.c(self.wt, rest='-m "$(%s)"' % self.CALL), self.c(self.wt, rest='-m "`%s`"' % self.CALL),
+                        "git -c alias.x='!%s' -C '%s' commit -m 'x'" % (self.CALL, base),
+                        self.c(self.wt, rest="--amend " + self.NAMING[0]), named + " -- README.md",
+                        "git -C '%s/a b'/c commit %s" % (base, self.NAMING[0]),      # この 2 つは、commit を見つける式に当たらない。
+                        "git '-C' '%s/a b' commit %s" % (base, self.NAMING[0])):     # 起動でないとすると、何も検査せずに通る
+            with self.subTest(command=command.replace(base, "~")):
+                self.guided(command)
+        for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):  # 場所が、書いた場所と違いうる
+            with self.subTest(env=name):
+                self.guided(named, env_extra={name: base + "/repo/.git"}, start=self.root)
+        for command in (named, self.c(self.wt, rest='-m "a\u201d; %s; echo \u201cb"' % self.CALL)):  # PowerShell は曲がった引用符でも文が閉じる
+            with self.subTest("PowerShell", command=command.replace(base, "~")):
+                self.guided(command, tool="PowerShell")
+
+    def test_part_and_hook_of_different_versions_stay_denied(self):
+        """hook と部品の片方だけが新しい時も、通る側に倒れない。"""
+        import skill_review_narrow
+        named = self.c(self.wt, rest=self.NAMING[0])
+        self.assertTrue(skill_review_narrow.tool_called(named))  # 前の hook は、引数を 1 つだけ渡す
+        with open(os.path.join(HERE, "skill_review_narrow.py"), encoding="utf-8") as f:
+            put_part(self.hookdir, re.sub(r"def tool_called\(.*\):", "def tool_called(command):", f.read()))
+        self.assertIn("送る道具の呼び出しかを評価できない", self.deny_reason(self.run_hook(named)))
+
 
 class PushTool(NarrowBase):
     """送る道具（parallel-push-queue の push_own_commits.py）の呼び出しを push として見る（CR-173）。"""
