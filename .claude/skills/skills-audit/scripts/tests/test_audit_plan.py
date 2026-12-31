@@ -303,7 +303,8 @@ class AuditPlan(unittest.TestCase):
         principle = json.loads((H.REPO / H.PRINCIPLES / f"{REC}.json").read_text(encoding="utf-8"))
         self.assertEqual(found[REC], {
             "id": REC, "normativity": "recommendation", "location": "CLAUDE.md:2", "note": "未達の根拠",
-            "should": "未達の直し方", **{k: principle[k] for k in ("check", "quote", "section_url")}})
+            "should": "未達の直し方", "check": principle["check"],
+            "quote": principle["evidence"][0]["quote"], "section_url": principle["evidence"][0]["locator"]})
         self.assertEqual(found["skill:split"], {
             "id": "skill:split", "verdict": "SPLIT", "location": ".claude/skills/split", "note": "根拠 split",
             "should": "提案 split"})
@@ -557,7 +558,7 @@ class AuditPlan(unittest.TestCase):
         for item, owners in ((a, {"G1": "課題にする"}), (b, {"G2": "課題にする"}), (c, {"G3": "利用者の判断", "G1": "課題にする"}),
                              (d, {"G4": "直さない"}), (e, {"G5": "直さない"}), (REC, {"G6": "直さない"})):
             self.assertEqual(dict(re.findall(r"(G\d)（([^、）]+)", found[item])), owners)
-        quote = json.loads((H.REPO / H.PRINCIPLES / f"{REC}.json").read_text(encoding="utf-8"))["quote"]
+        quote = json.loads((H.REPO / H.PRINCIPLES / f"{REC}.json").read_text(encoding="utf-8"))["evidence"][0]["quote"]
         for text in ("根拠 ", "提案 ", "未達の根拠", "未達の直し方", quote, "点数"):
             self.assertNotIn(text, plain)
 

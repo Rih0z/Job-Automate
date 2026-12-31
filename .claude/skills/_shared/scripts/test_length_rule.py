@@ -37,7 +37,7 @@ def only(items, identifier):
 
 class LengthRule(unittest.TestCase):
     def setUp(self):
-        self.threshold = read(SHARED / "anthropic-principles" / f"{PRINCIPLE}.json").get("threshold")
+        self.threshold = read(SHARED / "anthropic-principles" / f"{PRINCIPLE}.json")["ext"].get("threshold")
 
     def test_t6_copied_line_counts_match_the_principle(self):
         self.assertIsNotNone(self.threshold, "原則に threshold が無い")

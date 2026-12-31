@@ -1,26 +1,32 @@
 {
   "id": "skills.allowed-tools-is-preapproval",
-  "category": "skills",
-  "source": "skills",
-  "section": "Pre-approve tools for a skill",
-  "statement": "skill の allowed-tools は、列挙ツールを確認無しで使える事前承認（skill を呼んだ turn の後に次のメッセージを送ると消える。auto mode では分類器が止めることがある）であり、使えるツールを制限するものではない。制限したい場合は subagent の tools / disallowedTools か permissions の deny を使う。",
-  "quote": "its `allowed-tools` field lets Claude use the listed tools without prompting you for approval",
+  "title": "Pre-approve tools for a skill",
+  "statement": "allowed-tools pre-approves listed tools for the invoking turn. Use disallowed-tools, subagent tool selection, or permission rules to restrict access as appropriate.",
   "check": "allowed-tools を『ツール制限』として説明・利用していない",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "skill-authoring-guide",
-    "review-skill",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skills",
+      "locator": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+      "quote": "its `allowed-tools` field lets Claude use the listed tools without prompting you for approval",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
-  "normativity_note": "When present, the field grants approval during the invoking turn. Baseline permissions still govern other tools.",
-  "current_statement": "allowed-tools pre-approves listed tools for the invoking turn. Use disallowed-tools, subagent tool selection, or permission rules to restrict access as appropriate.",
-  "note": "2026-12-24（CR-212）: 公式の文が変わったので quote を現行の文に差し替えた。 2026-12-24（CR-212）: 承認が消える時の説明を statement で公式の現行の文に合わせた。"
+  "ext": {
+    "category": "skills",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "skills-audit",
+      "skill-authoring-guide",
+      "review-skill",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "normativity_note": "When present, the field grants approval during the invoking turn. Baseline permissions still govern other tools.",
+    "note": "2026-12-24（CR-212）: 公式の文が変わったので quote を現行の文に差し替えた。 2026-12-24（CR-212）: 承認が消える時の説明を statement で公式の現行の文に合わせた。",
+    "official_normativity": "requirement",
+    "legacy_statement": "skill の allowed-tools は、列挙ツールを確認無しで使える事前承認（skill を呼んだ turn の後に次のメッセージを送ると消える。auto mode では分類器が止めることがある）であり、使えるツールを制限するものではない。制限したい場合は subagent の tools / disallowedTools か permissions の deny を使う。"
+  }
 }

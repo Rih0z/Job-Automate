@@ -1,23 +1,29 @@
 {
   "id": "claude-md.verify-loaded-with-context",
-  "category": "claude-md",
-  "source": "memory",
-  "section": "Claude isn't following my CLAUDE.md",
-  "statement": "指示が効かない時は /context で Memory files に CLAUDE.md や rules が載っているかを確認する。InstructionsLoaded hook で、どのファイルがいつ・なぜ読み込まれたかを記録できる。",
-  "quote": "Run `/context all` and check the list under **Memory files** to verify the CLAUDE.md and CLAUDE.local.md files that should load at launch.",
+  "title": "Claude isn't following my CLAUDE.md",
+  "statement": "起動時に読み込まれた指示を /context all の Memory files で確認する。子ディレクトリで遅延読み込みされる場合は、対象ファイルを読ませて端末の Loaded 表示を確認する。",
   "check": "生成・移植の完了確認手順に /context での読み込み確認が含まれる",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "memory",
+      "locator": "https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md",
+      "quote": "Run `/context all` and check the list under **Memory files** to verify the CLAUDE.md and CLAUDE.local.md files that should load at launch.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/memory#claude-isn’t-following-my-claude-md",
-  "current_statement": "起動時に読み込まれた指示を /context all の Memory files で確認する。子ディレクトリで遅延読み込みされる場合は、対象ファイルを読ませて端末の Loaded 表示を確認する。"
+  "ext": {
+    "category": "claude-md",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "指示が効かない時は /context で Memory files に CLAUDE.md や rules が載っているかを確認する。InstructionsLoaded hook で、どのファイルがいつ・なぜ読み込まれたかを記録できる。"
+  }
 }

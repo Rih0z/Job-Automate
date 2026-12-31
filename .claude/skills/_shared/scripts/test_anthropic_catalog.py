@@ -249,6 +249,12 @@ class SharedShape(unittest.TestCase):
             ("host の無い page_url", self.changed("index", "sources", 0, "ext", "page_url", "https:///one"), "one", "page_url"),
             ("https でない locator", self.changed(FULL, "evidence", 0, "locator", "Section A"), FULL, "locator"),
             ("日付の形", self.changed("index", "sources", 0, "retrieved_on", "2026-02-30"), "one", "retrieved_on"),
+            ("日付の区切りが無い", self.changed("index", "sources", 0, "retrieved_on", "20261002"), "one", "retrieved_on"),
+            ("日付が 1 桁", self.changed("index", "sources", 0, "retrieved_on", "2026-10-2"), "one", "retrieved_on"),
+            ("index が配列", {**NEW, "index": [MARK]}, "not a JSON object"),
+            ("index が null", {**NEW, "index": None}, "not a JSON object"),
+            ("practices の重複キー", {**NEW, "index": '{"practices": [], ' + json.dumps(NEW["index"])[1:]}, "duplicate key practices"),
+            ("schema の重複キー", {**NEW, "index": '{"schema": "x", ' + json.dumps(NEW["index"])[1:]}, "duplicate key schema"),
             ("規範性の列挙", self.changed(FULL, "ext", "official_normativity", "must"), FULL, "official_normativity"),
             ("適用先が空", self.changed(FULL, "ext", "applies_to", []), FULL, "applies_to"),
             ("verified の型", self.changed(FULL, "ext", "verified", "yes"), FULL, "verified"),
@@ -425,7 +431,7 @@ class SharedShape(unittest.TestCase):
     def test_refetch_text_names_the_new_places(self):
         result = anthropic_catalog.freshness(AGGREGATE, date(2026, 12, 1))
         self.assertEqual(result["next"], "REFETCH")
-        for phrase in ("出典の取得日", "legacy.fetched", "ext.legacy.fetched", "--render"):
+        for phrase in ("出典の取得日", "引用", "legacy.fetched", "ext.legacy.fetched", "--render"):
             self.assertIn(phrase, result["next_text"])
         self.assertNotIn("項目の取得日", result["next_text"])
 

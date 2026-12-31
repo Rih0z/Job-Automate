@@ -1,19 +1,25 @@
 {
   "id": "skills.fork-self-contained",
-  "category": "skills",
-  "source": "skills",
-  "section": "Run skills in a subagent",
+  "title": "Run skills in a subagent",
   "statement": "Explore・Plan など CLAUDE.md を持たない agent で動く context: fork の skill は、作業に要ることをすべて SKILL.md に書く。",
-  "quote": "Put everything the task needs in your SKILL.md.",
   "check": "context: fork の skill が CLAUDE.md にしか無い決まりに頼っていない",
-  "verified": true,
-  "used_by": [],
-  "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skills",
+      "locator": "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
+      "quote": "Put everything the task needs in your SKILL.md.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
-  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+  "ext": {
+    "category": "skills",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [],
+    "verified": true,
+    "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。",
+    "official_normativity": "recommendation"
+  }
 }

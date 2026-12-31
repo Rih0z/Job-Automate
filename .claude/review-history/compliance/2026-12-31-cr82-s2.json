@@ -1,0 +1,627 @@
+{
+  "schema": "compliance-review/audit-v1",
+  "date": "2026-12-31",
+  "target": ".claude/skills/_shared/compliance-status.json#CR-82",
+  "purpose": "CR-82（既存のカタログを共通の形に移す）の段 2: 公式の原則の正本の形が変わったのに合わせ、_shared の 2 つの file の案内の文を 1 行ずつ直した変更の監査",
+  "reviews": [
+    {
+      "overall": "PASS",
+      "targets": {
+        ".claude/skills/_shared/compliance-roadmap.md": "eaf13969bfc9788ac1bea1a418c66bf22e38486a"
+      },
+      "basis": {
+        ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "d86fa4716e6c6c9c4ff6589ec7b1cc295694fb83",
+        ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7383b1ff6bb7404aad3feec5df9b7c87a74eaa07",
+        ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "e970c76e78b604d00b627661e30b503a11b64189",
+        ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "fb7cd96d161093c8aa5a026b67bc1492544ef1a2",
+        ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "a9db6546930cde7123612c4e217848615fcd7ec6",
+        ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "e3e40ebd05db5846b10bfa53888f5ff1735d1b5d",
+        ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "467f111d511e1d62a4ef4e5986491ebad865467a",
+        ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "c52530dcf51dc017484c4a77055e9c80df0ad0f2",
+        ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "13975c2a740d85611dc52ca4ea06bbe1416dde23",
+        ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "96e2f7242f94f1b34fba6a8adacdf41d8059f5e1",
+        ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "963bf830f0b71028c664d7d1e89a507576d5b594",
+        ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "affb13becfa4b642fca7b4bce3e6bade5210f90f",
+        ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "b13f6daf9e000dfb70b2dfcf5f32a2f91be9e03e",
+        ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "fe9b8d2f0e921b76c3240a48560a1ee7c48d5f29",
+        ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "94fc5ad97b7745b0c30624c39cddb891f4646354",
+        ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "2e0817f830a6b1fcc66075346ef9ee03ac8b1b30",
+        ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "02ec080bff2754c5048e5d3619df2bbbadb0e080",
+        ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "6813c0d6bf8f186eb5a3c46f3d2abb6a70377e97",
+        ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "a8e19bb6acaf1ee5758f928e0cb8513b5fba8f4f",
+        ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "329ea95d32326887d1a293d3c8796d5daffd9548",
+        ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "2bc0b4cbfd14e70cfe78c6a1976c158df8b3eaf2",
+        ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "4e38cb1f7cd5612c3f6096cb777fbede27eab4a9",
+        ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "4262dc8ae45e01a71bdd0b74910cabc4257b0a16",
+        ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "c89c4bcd34300d3b1b17cea65cc6a377542fa0f9",
+        ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+        ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+        ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "8110ec1edfdf5e3d383eacdd3d956cc216d69142",
+        ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+        ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "83c14d3e3ee0f9def73d002e2800bc16512adb3e",
+        ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+        ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+      },
+      "previous": {
+        ".claude/skills/_shared/compliance-roadmap.md": "96b448bc96165e71bc97c17c4160b2a91fe21976"
+      },
+      "principles": [
+        "claude-md.agents-md-import",
+        "claude-md.ancestor-concatenation",
+        "claude-md.compaction-instructions",
+        "claude-md.compaction-root-survives",
+        "claude-md.contradictions-picked-arbitrarily",
+        "claude-md.drop-older-model-prompting",
+        "claude-md.emphasis-single-line",
+        "claude-md.html-comments-stripped",
+        "claude-md.imports",
+        "claude-md.imports-dont-reduce-cost",
+        "claude-md.include-exclude",
+        "claude-md.line-necessity",
+        "claude-md.local-md-gitignore",
+        "claude-md.move-procedures-out",
+        "claude-md.on-demand-goes-to-skills",
+        "claude-md.overspecified-prune-or-hook",
+        "claude-md.prompt-audit",
+        "claude-md.size-target-200",
+        "claude-md.treat-like-code",
+        "claude-md.verify-loaded-with-context",
+        "context.clear-between-tasks",
+        "context.subagents-for-investigation",
+        "permissions.enforced-not-instructed",
+        "permissions.never-rules-in-deny",
+        "review.adversarial-subagent",
+        "review.over-report-caution",
+        "review.writer-reviewer-separate-sessions",
+        "verification.give-a-check-and-show-evidence",
+        "workflow.explore-plan-code"
+      ],
+      "commands": [
+        {
+          "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/skills/_shared/compliance-roadmap.md",
+          "exit_code": 0,
+          "output": "SUMMARY FAIL=0 WARN=0（X00: 機械の検査の対象外の種別）"
+        },
+        {
+          "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/skills/_shared/compliance-roadmap.md",
+          "exit_code": 0,
+          "output": "区分は null。前の監査と同じ原則を渡した"
+        },
+        {
+          "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py --check",
+          "exit_code": 0,
+          "output": "137 件: 区分で届く 115・適用外 22・未分類 0"
+        },
+        {
+          "cmd": "python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness",
+          "exit_code": 0,
+          "output": "全部 fresh"
+        }
+      ],
+      "environment": "Windows 11、Git Bash、Python 3.11、審査役のモデル claude-opus-5-6",
+      "results": {
+        "schema": "review-result/v1",
+        "target": ".claude/skills/_shared/compliance-roadmap.md",
+        "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+        "score": 100,
+        "total": 100,
+        "verdict": "PASS",
+        "must_pass_failures": [],
+        "findings": [
+          {
+            "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:22",
+            "comment": "変えた文は事実と合う。登録簿の anthropic-principles は conformant のディレクトリで（best-practices/index.json:72-76）、cmd_stale は load_all の conformant のカタログを読む（best_practices_catalog.py:1180-1198）。`stale --today 2027-06-01` の出力に anthropic-principles の出典が期限 2027-01-23（取得日 2026-12-24 + 30 日）で出て、今日の日付では 1 件も出ない。anthropic_catalog.py --freshness も動き（status=fresh、age_days=7）、14-18 行の週 1 回の確認と食い違わない。消えた「移行中のカタログも読む」は、migrating_allowlist が空（index.json:290）なので、今の手順に影響しない。"
+          },
+          {
+            "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:22",
+            "comment": "任意の改善。「今までどおり」は経緯を知らない読み手には要らない語で、消しても意味は変わらない。「出た出典を取り直す」も括弧の中で --freshness の文の後ろにあり、stale の出力を指すことが少し読み取りにくい。"
+          },
+          {
+            "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:20",
+            "comment": "任意の改善（今回変えていない行）。「anthropic-best-practices.json に原則を足した時」とあるが、この file は anthropic-principles から作る集約（index.json:266-267、anthropic_catalog.py の --render）。足す先は anthropic-principles/ で、集約は作り直す、と書くと直接の編集を避けられる。3 行目の「判定基準の SoT」も同じ。"
+          },
+          {
+            "criterion_id": "BP01",
+            "severity": "info",
+            "source_url": "",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: リポジトリ単位の検査で、この file の中身は見ない。公式原則でなく運用上の前提なので出典 URL は無い。"
+          },
+          {
+            "criterion_id": "C01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: CLAUDE.md でなく、必要な時に読む参照用の文書。"
+          },
+          {
+            "criterion_id": "C02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: CLAUDE.md でない。"
+          },
+          {
+            "criterion_id": "C03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: CLAUDE.md でない。強調の積み重ねが無いことはレビュアーが全文を読んで確かめた。"
+          },
+          {
+            "criterion_id": "C04",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: CLAUDE.md でない。"
+          },
+          {
+            "criterion_id": "R01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#rules-frontmatter-reference",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: .claude/rules/ の file でない。"
+          },
+          {
+            "criterion_id": "R02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: .claude/rules/ の file でない。"
+          },
+          {
+            "criterion_id": "R03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: .claude/rules/ の file でない。"
+          },
+          {
+            "criterion_id": "S01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S04",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S05",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S06",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S07",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S08",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S09",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#inject-dynamic-context",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S10",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S11",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "K01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: commands の file でない。"
+          },
+          {
+            "criterion_id": "K02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: commands の file でない。"
+          },
+          {
+            "criterion_id": "A01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: agents の file でない。"
+          },
+          {
+            "criterion_id": "A02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: agents の file でない。"
+          },
+          {
+            "criterion_id": "A03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: agents の file でない。"
+          },
+          {
+            "criterion_id": "H01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/hooks#hook-locations",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: settings の file でない。"
+          },
+          {
+            "criterion_id": "H02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: settings の file でない。"
+          },
+          {
+            "criterion_id": "H03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: settings の file でない。"
+          },
+          {
+            "criterion_id": "H04",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/hooks#timeouts",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: settings の file でない。"
+          },
+          {
+            "criterion_id": "X00",
+            "severity": "info",
+            "source_url": "",
+            "location": ".claude/skills/_shared/compliance-roadmap.md:1",
+            "comment": "適用外: harness_check.sh はこの file を S12 で見る（PASS、58 行。BP02 も PASS）。FAIL=0 WARN=0。"
+          }
+        ],
+        "missing_perspectives": [],
+        "audit_checks": []
+      }
+    },
+    {
+      "overall": "PASS",
+      "targets": {
+        ".claude/skills/_shared/tool-and-description-rules.json": "dbc47d6728bf7c07974c6c079f924113a9ac57e4"
+      },
+      "basis": {
+        ".claude/skills/_shared/anthropic-principles/subagents.limit-tools-to-enforce.json": "ae0213bc649d5a3b8341c040e715c017e2cf5b3b",
+        ".claude/skills/_shared/anthropic-principles/subagents.frontmatter-fields-and-name-rules.json": "aa640b095a0dd5dd15242b8d1d22ddb94299422c",
+        ".claude/skills/_shared/anthropic-principles/subagents.description-routing.json": "2013fbf2d807c4935e4110fac065de82a9f09f0f",
+        ".claude/skills/_shared/anthropic-principles/tools.count-threshold-tool-search.json": "6b08b278a402ff04ab88d2cb5ec52fcba4b77746",
+        ".claude/skills/_shared/anthropic-principles/tools.input-examples.json": "2cc481ae78ed5a440b8472ae756d5386d18a21cd",
+        ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "9f48cbb6440cc29b29a14c545fe57e91a2d9f47d",
+        ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a23ac14850766d2773b552a395d27a71001c6644",
+        ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+        ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+      },
+      "previous": {
+        ".claude/skills/_shared/tool-and-description-rules.json": "59f676dfafa768106dc241d181289ea036764072"
+      },
+      "principles": [
+        "subagents.limit-tools-to-enforce",
+        "subagents.frontmatter-fields-and-name-rules",
+        "subagents.description-routing",
+        "tools.count-threshold-tool-search",
+        "tools.input-examples",
+        "skills.description-spec-limits",
+        "skills.metadata-token-estimate"
+      ],
+      "commands": [
+        {
+          "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/skills/_shared/tool-and-description-rules.json",
+          "exit_code": 0,
+          "output": "SUMMARY FAIL=0 WARN=0（X00: 機械の検査の対象外の種別）"
+        },
+        {
+          "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/skills/_shared/tool-and-description-rules.json",
+          "exit_code": 0,
+          "output": "区分は null。前の監査と同じ原則を渡した"
+        },
+        {
+          "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py --check",
+          "exit_code": 0,
+          "output": "137 件: 区分で届く 115・適用外 22・未分類 0"
+        },
+        {
+          "cmd": "python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness",
+          "exit_code": 0,
+          "output": "全部 fresh"
+        }
+      ],
+      "environment": "Windows 11、Git Bash、Python 3.11、審査役のモデル claude-opus-5-6",
+      "results": {
+        "schema": "review-result/v1",
+        "target": ".claude/skills/_shared/tool-and-description-rules.json",
+        "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+        "score": 100,
+        "total": 100,
+        "verdict": "PASS",
+        "must_pass_failures": [],
+        "findings": [
+          {
+            "criterion_id": "skills.description-spec-limits",
+            "severity": "info",
+            "source_url": "https://agentskills.io/specification#description-field",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:8",
+            "comment": "変えた文は事実と合う。rules[] が引く原則の ID 24 件の file はすべて実在し、evidence に quote と https の locator がある。例外は tools.count-threshold-tool-search の locator だけで、引用がページの冒頭にあるため節の印（#）の無いページの URL になっている（同 file の note に理由がある）。直しは要らない。渡された 7 原則と TD-01・05・08・09・10・11 の数値・要件の区分にも食い違いは無い。"
+          },
+          {
+            "criterion_id": "BP01",
+            "severity": "info",
+            "source_url": "",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: リポジトリ単位の検査で、この file の中身は見ない。公式原則でなく運用上の前提なので出典 URL は無い。"
+          },
+          {
+            "criterion_id": "BP02",
+            "severity": "info",
+            "source_url": "",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: 公式原則のカタログの期限の検査で、この file の中身は見ない（実行結果は PASS）。"
+          },
+          {
+            "criterion_id": "C01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: CLAUDE.md でなく、規則の JSON。"
+          },
+          {
+            "criterion_id": "C02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#import-additional-files",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: CLAUDE.md でない。"
+          },
+          {
+            "criterion_id": "C03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: CLAUDE.md でない。"
+          },
+          {
+            "criterion_id": "C04",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: CLAUDE.md でない。"
+          },
+          {
+            "criterion_id": "R01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#rules-frontmatter-reference",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: .claude/rules/ の file でない。"
+          },
+          {
+            "criterion_id": "R02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: .claude/rules/ の file でない。"
+          },
+          {
+            "criterion_id": "R03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: .claude/rules/ の file でない。"
+          },
+          {
+            "criterion_id": "S01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S04",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S05",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S06",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S07",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S08",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S09",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#inject-dynamic-context",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S10",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S11",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: SKILL.md でない。"
+          },
+          {
+            "criterion_id": "S12",
+            "severity": "info",
+            "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: 参照用の .md でなく JSON。"
+          },
+          {
+            "criterion_id": "K01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: commands の file でない。"
+          },
+          {
+            "criterion_id": "K02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: commands の file でない。"
+          },
+          {
+            "criterion_id": "A01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: agents の file でない。"
+          },
+          {
+            "criterion_id": "A02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: agents の file でない。"
+          },
+          {
+            "criterion_id": "A03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/sub-agents#restrict-which-tools-a-subagent-can-use",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: agents の file でない。"
+          },
+          {
+            "criterion_id": "H01",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/hooks#hook-locations",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: settings の file でない（JSON としては読めることを確かめた）。"
+          },
+          {
+            "criterion_id": "H02",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: settings の file でない。"
+          },
+          {
+            "criterion_id": "H03",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: settings の file でない。"
+          },
+          {
+            "criterion_id": "H04",
+            "severity": "info",
+            "source_url": "https://code.claude.com/docs/en/hooks#timeouts",
+            "location": ".claude/skills/_shared/tool-and-description-rules.json:1",
+            "comment": "適用外: settings の file でない。"
+          }
+        ],
+        "missing_perspectives": [],
+        "audit_checks": []
+      }
+    }
+  ],
+  "audited": [
+    "監査PASS eaf13969bfc9788ac1bea1a418c66bf22e38486a .claude/skills/_shared/compliance-roadmap.md",
+    "監査PASS dbc47d6728bf7c07974c6c079f924113a9ac57e4 .claude/skills/_shared/tool-and-description-rules.json"
+  ]
+}

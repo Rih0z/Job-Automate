@@ -1,24 +1,30 @@
 {
   "id": "rules.no-paths-loaded-at-launch",
-  "category": "rules",
-  "source": "memory",
-  "section": "Organize rules with .claude/rules/",
-  "statement": "paths の無い rules は起動時に .claude/CLAUDE.md と同じ優先度で読み込まれる。",
-  "quote": "Rules without paths frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`.",
+  "title": "Organize rules with .claude/rules/",
+  "statement": "When project rules are enabled and the file is not excluded, rules without paths load at launch with the same priority as .claude/CLAUDE.md.",
   "check": "常に読ませたい rules の frontmatter に paths が無い",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "memory",
+      "locator": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/",
+      "quote": "Rules without [`paths` frontmatter](#path-specific-rules) are loaded at launch with the same priority as `.claude/CLAUDE.md`.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/",
-  "normativity_note": "This describes startup loading when project rules are enabled and the file is not excluded.",
-  "current_statement": "When project rules are enabled and the file is not excluded, rules without paths load at launch with the same priority as .claude/CLAUDE.md."
+  "ext": {
+    "category": "rules",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "normativity_note": "This describes startup loading when project rules are enabled and the file is not excluded.",
+    "official_normativity": "requirement",
+    "legacy_statement": "paths の無い rules は起動時に .claude/CLAUDE.md と同じ優先度で読み込まれる。"
+  }
 }

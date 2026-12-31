@@ -1,26 +1,32 @@
 {
   "id": "memory.auto-memory-limits",
-  "category": "memory",
-  "source": "memory",
-  "section": "Auto memory",
-  "statement": "auto memory は既定で有効。MEMORY.md は先頭 200 行または 25KB のどちらか先に達するまでが毎セッション読み込まれる。autoMemoryEnabled で無効化できる。",
-  "quote": "the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load at session start",
+  "title": "Auto memory",
+  "statement": "ローカルセッションでは auto memory が既定で有効。ただしバックグラウンドセッションと Claude Code が起動した子セッションではオフになり、その場で再有効化できない。有効時の起動読込は MEMORY.md の先頭200行または25KBの早い方まで。トピックファイルは必要時に読み、プロジェクト単位では autoMemoryEnabled で切り替える。",
   "check": "auto memory の起動時の読み込み上限（200 行か 25KB）を前提に MEMORY.md を使っている",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "memory",
+      "locator": "https://code.claude.com/docs/en/memory#how-it-works",
+      "quote": "the first 200 lines or 25KB of `MEMORY.md`, whichever comes first, load at session start",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/memory#how-it-works",
-  "current_statement": "ローカルセッションでは auto memory が既定で有効。ただしバックグラウンドセッションと Claude Code が起動した子セッションではオフになり、その場で再有効化できない。有効時の起動読込は MEMORY.md の先頭200行または25KBの早い方まで。トピックファイルは必要時に読み、プロジェクト単位では autoMemoryEnabled で切り替える。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/memory#enable-or-disable-auto-memory"
-  ]
+  "ext": {
+    "category": "memory",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/memory#enable-or-disable-auto-memory"
+    ],
+    "official_normativity": "recommendation",
+    "legacy_statement": "auto memory は既定で有効。MEMORY.md は先頭 200 行または 25KB のどちらか先に達するまでが毎セッション読み込まれる。autoMemoryEnabled で無効化できる。"
+  }
 }

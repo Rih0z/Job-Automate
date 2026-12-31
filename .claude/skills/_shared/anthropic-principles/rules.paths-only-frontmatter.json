@@ -1,23 +1,29 @@
 {
   "id": "rules.paths-only-frontmatter",
-  "category": "rules",
-  "source": "memory",
-  "section": "Rule frontmatter reference",
+  "title": "Rule frontmatter reference",
   "statement": "rules の frontmatter で Claude Code が読むのは paths だけ。他のフィールド（name / description 等）はエラー無しで無視される。",
-  "quote": "`paths` is the only field Claude Code reads from a rule; any other field is ignored without an error",
   "check": "rules の frontmatter に paths 以外のキーが無い（harness_check R01）",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "memory",
+      "locator": "https://code.claude.com/docs/en/memory#rules-frontmatter-reference",
+      "quote": "`paths` is the only field Claude Code reads from a rule; any other field is ignored without an error",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/memory",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/memory#rules-frontmatter-reference",
-  "normativity_note": "Path scoping uses paths as the only recognized frontmatter key. Frontmatter itself is optional."
+  "ext": {
+    "category": "rules",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "normativity_note": "Path scoping uses paths as the only recognized frontmatter key. Frontmatter itself is optional.",
+    "official_normativity": "requirement"
+  }
 }

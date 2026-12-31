@@ -1,22 +1,28 @@
 {
   "id": "hooks.shell-profile-echo",
-  "category": "hooks",
-  "source": "hooks-guide",
-  "section": "Shell profile output before the JSON",
-  "statement": "shell form の hook では shell profile の無条件 echo が stdout の先頭に混ざり、JSON として解釈されなくなることがある（Git Bash も profile を読む）。",
-  "quote": "anything the profile prints reaches stdout ahead of your hook's JSON",
+  "title": "Shell profile output before the JSON",
+  "statement": "非対話シェルでも設定次第でプロファイルの出力が JSON より先に stdout に混ざる。非同期でない hook では先頭が開き波括弧でない出力をプレーンテキストとして扱う。",
   "check": "JSON を返す hook テンプレートが profile 出力の混入に触れている、または exec form を使っている",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "hooks-guide",
+      "locator": "https://code.claude.com/docs/en/hooks-guide#shell-profile-output-before-the-json",
+      "quote": "anything the profile prints reaches stdout ahead of your hook's JSON",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/hooks-guide",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/hooks-guide#shell-profile-output-before-the-json",
-  "current_statement": "非対話シェルでも設定次第でプロファイルの出力が JSON より先に stdout に混ざる。非同期でない hook では先頭が開き波括弧でない出力をプレーンテキストとして扱う。"
+  "ext": {
+    "category": "hooks",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "requirement",
+    "legacy_statement": "shell form の hook では shell profile の無条件 echo が stdout の先頭に混ざり、JSON として解釈されなくなることがある（Git Bash も profile を読む）。"
+  }
 }

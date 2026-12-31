@@ -19,7 +19,7 @@
   この週 1 回の確認と一緒に、起点（利用者と話す session）が、`.claude/agent-separation.md` の「監査の記録」の命令を動かす（決まりの変更のうち、監査の記録が無い物を並べる）。並んだ file を同じ節のとおり扱い、並んだ数と扱いを `audit_log` の同じ 1 件に書く。
 - **フル判定スイープ（別エージェント判定つき・低頻度）**: 四半期に一度、または軽量スイープで新規 FAIL が出た時。`skills-audit`（リポジトリ全体）または `harness-compliance-audit`（特定ファイル指定）を実行し、新規の finding を `compliance-status.json` の `findings` に追加する（下の「findings の書式と drain」のとおり `file_issue.py add` で）。公式 docs を再取得して `anthropic-best-practices.json` に原則を足した時は、同じ id を `compliance-status.json` の `principles` にも追加する。続けて `python .claude/skills/harness-compliance-audit/scripts/principle_scope.py --check` を動かし、未分類が出たら同 skill の `reference/principle-scope.json` に行き先を書く（書かないと CI の試験が落ちる）。
 
-フル判定スイープの時は、登録簿のカタログも見る: `python .claude/skills/_shared/scripts/best_practices_catalog.py stale`（移行中のカタログも読む。anthropic-principles は anthropic_catalog.py --freshness。出た出典を取り直す）と、同じ script の `scan`（使う側の無いカタログをつなぐか外す。登録簿に無い、出典つきの JSON は catalogs に載せるか、理由を書いて excluded に入れる）。`stale` は登録簿の `excluded` を読まないので、理由に「全部の判定を見直す時」と書いてある file は、出典の取得日（`fetched`・`retrieved`・`checked_sources_on`・URL の後ろの「取得」の日付）を見て、180 日（登録簿のカタログで、製品の資料に付けている期限と同じ）より古い物を取り直す。取得日の無いリンクは、開いて中身が由来と合うかを見る。
+フル判定スイープの時は、登録簿のカタログも見る: `python .claude/skills/_shared/scripts/best_practices_catalog.py stale`（anthropic-principles の出典も出す。採点や審査の前の判定は、今までどおり anthropic_catalog.py --freshness。出た出典を取り直す）と、同じ script の `scan`（使う側の無いカタログをつなぐか外す。登録簿に無い、出典つきの JSON は catalogs に載せるか、理由を書いて excluded に入れる）。`stale` は登録簿の `excluded` を読まないので、理由に「全部の判定を見直す時」と書いてある file は、出典の取得日（`fetched`・`retrieved`・`checked_sources_on`・URL の後ろの「取得」の日付）を見て、180 日（登録簿のカタログで、製品の資料に付けている期限と同じ）より古い物を取り直す。取得日の無いリンクは、開いて中身が由来と合うかを見る。
 
 ## 指示の文面の点検（prompt-audit）
 

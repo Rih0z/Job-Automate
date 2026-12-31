@@ -1,26 +1,32 @@
 {
   "id": "hooks.config-locations",
-  "category": "hooks",
-  "source": "hooks",
-  "section": "Hook locations / Reference scripts by path",
-  "statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR は session を始めたディレクトリ（--worktree で始めた時はその worktree）。",
-  "quote": "`${CLAUDE_PROJECT_DIR}`: the directory the session started in",
+  "title": "Hook locations / Reference scripts by path",
+  "statement": "設定ファイルのユーザー・プロジェクト・ローカル・管理スコープ、プラグイン、スキルやエージェントの frontmatter に hook を定義できる。",
   "check": "共有したい hook は .claude/settings.json にあり、スクリプトは ${CLAUDE_PROJECT_DIR} を基準に呼ばれている",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "hooks",
+      "locator": "https://code.claude.com/docs/en/hooks#hook-locations",
+      "quote": "`${CLAUDE_PROJECT_DIR}`: the directory the session started in",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/hooks",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/hooks#hook-locations",
-  "current_statement": "設定ファイルのユーザー・プロジェクト・ローカル・管理スコープ、プラグイン、スキルやエージェントの frontmatter に hook を定義できる。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/hooks#reference-scripts-by-path"
-  ],
-  "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。"
+  "ext": {
+    "category": "hooks",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/hooks#reference-scripts-by-path"
+    ],
+    "note": "2026-12-19（CR-100）: 公式の文が変わったので quote を現行の文に差し替えた。",
+    "official_normativity": "requirement",
+    "legacy_statement": "hooks は ~/.claude/settings.json（全プロジェクト・非共有）/ .claude/settings.json（プロジェクト・コミットして共有）/ .claude/settings.local.json（非共有）/ managed policy / plugin hooks.json / skill・subagent frontmatter に置ける。$CLAUDE_PROJECT_DIR は session を始めたディレクトリ（--worktree で始めた時はその worktree）。"
+  }
 }

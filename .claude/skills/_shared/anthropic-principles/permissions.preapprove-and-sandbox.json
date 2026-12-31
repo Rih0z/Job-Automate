@@ -1,30 +1,36 @@
 {
   "id": "permissions.preapprove-and-sandbox",
-  "category": "permissions",
-  "source": "permission-modes",
-  "section": "Available modes",
+  "title": "Available modes",
   "statement": "確認の頻度を下げるには、信頼できる操作を許可ルール（permission rules）で事前承認する。対応環境（macOS・Linux・WSL2）では Bash サンドボックスの自動許可も使えるが、v2.1.345 以降の auto mode では自動許可は働かない。deny ルールと、コマンドの内容を指定した ask ルールは引き続き効く。Windows で Bash サンドボックスを使うには WSL2 で動かす。Bash サンドボックスは security boundary ではない。",
-  "quote": "Modes set the baseline. Layer permission rules on top to pre-approve or block specific tools.",
   "check": "頻出の読み取り系コマンドは allow に入れ、確認プロンプトの多発を避けている（任意）",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "permission-modes",
+      "locator": "https://code.claude.com/docs/en/permission-modes#available-modes",
+      "quote": "Layer [permission rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) on top to pre-approve or block specific tools",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/permission-modes",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/permission-modes#available-modes",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/permission-modes#common-setups",
-    "https://code.claude.com/docs/en/sandboxing",
-    "https://code.claude.com/docs/en/sandbox-setup#sandbox-modes",
-    "https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2",
-    "https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing"
-  ],
-  "note": "2026-12-02（CR-34）: best-practices から記述が消えたため、出典を permission-modes（Available modes・Common setups）と sandboxing（Auto-allow mode）に付け替え、verified を true にした。sandboxing の冒頭に 'On native Windows, Claude Code runs commands unsandboxed.' がある。 2026-12-24（CR-212）: sandbox の説明が複数のページに分かれ、自動許可の説明は sandbox-setup へ移ったので、参照先と文を直した。上の 2026-12-02 の note にある sandboxing の冒頭の引用は、今のページには無い。"
+  "ext": {
+    "category": "permissions",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/permission-modes#common-setups",
+      "https://code.claude.com/docs/en/sandboxing",
+      "https://code.claude.com/docs/en/sandbox-setup#sandbox-modes",
+      "https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2",
+      "https://code.claude.com/docs/en/permissions#how-permissions-interact-with-sandboxing"
+    ],
+    "note": "2026-12-02（CR-34）: best-practices から記述が消えたため、出典を permission-modes（Available modes・Common setups）と sandboxing（Auto-allow mode）に付け替え、verified を true にした。sandboxing の冒頭に 'On native Windows, Claude Code runs commands unsandboxed.' がある。 2026-12-24（CR-212）: sandbox の説明が複数のページに分かれ、自動許可の説明は sandbox-setup へ移ったので、参照先と文を直した。上の 2026-12-02 の note にある sandboxing の冒頭の引用は、今のページには無い。",
+    "official_normativity": "recommendation"
+  }
 }

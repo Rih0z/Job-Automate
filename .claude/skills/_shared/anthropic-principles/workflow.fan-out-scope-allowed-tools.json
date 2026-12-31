@@ -1,26 +1,32 @@
 {
   "id": "workflow.fan-out-scope-allowed-tools",
-  "category": "workflow",
-  "source": "best-practices",
-  "section": "Run Claude from a script",
-  "statement": "claude -p でタスクをループ実行する時は --allowedTools で使うツールを事前承認し、--permission-mode dontAsk でそれ以外を拒否して権限を絞る。",
-  "quote": "pre-approves its tools",
+  "title": "Run Claude from a script",
+  "statement": "非対話実行では --allowedTools で指定したツールを事前承認する。dontAsk は通常なら確認を求める操作を原則として拒否する。",
   "check": "非対話の一括実行手順が --allowedTools で権限を限定している",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "best-practices",
+      "locator": "https://code.claude.com/docs/en/best-practices#run-claude-from-a-script",
+      "quote": "pre-approves its tools",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#run-claude-from-a-script",
-  "current_statement": "非対話実行では --allowedTools で指定したツールを事前承認する。dontAsk は通常なら確認を求める操作を原則として拒否する。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/permission-modes#available-modes"
-  ]
+  "ext": {
+    "category": "workflow",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/permission-modes#available-modes"
+    ],
+    "official_normativity": "recommendation",
+    "legacy_statement": "claude -p でタスクをループ実行する時は --allowedTools で使うツールを事前承認し、--permission-mode dontAsk でそれ以外を拒否して権限を絞る。"
+  }
 }

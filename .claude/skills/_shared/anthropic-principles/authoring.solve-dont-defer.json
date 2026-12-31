@@ -1,25 +1,31 @@
 {
   "id": "authoring.solve-dont-defer",
-  "category": "authoring",
-  "source": "skill-authoring",
-  "section": "Solve, don’t defer",
-  "statement": "同梱スクリプトはエラーを自分で処理し、Claude に丸投げしない。設定値には根拠を書き、理由の無い定数（voodoo constants）を置かない。",
-  "quote": "Also justify and document configuration parameters to avoid “voodoo constants” (Ousterhout’s law).",
+  "title": "Solve, don’t defer",
+  "statement": "スキル同梱スクリプトは予期できるエラーを明示的に処理し、定数には根拠を添える。",
   "check": "同梱スクリプトの閾値・待ち時間等の定数に根拠コメントがある",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "skill-authoring-guide",
-    "review-skill",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skill-authoring",
+      "locator": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+      "quote": "Also justify and document configuration parameters to avoid “voodoo constants” (Ousterhout’s law).",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "agent-skills"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
-  "current_statement": "スキル同梱スクリプトは予期できるエラーを明示的に処理し、定数には根拠を添える。",
-  "note": "2026-12-24（CR-212）: 公式の HTML の節の id は solve-dont-punt で、section_url の fragment とは合わない（ページと引用は合っている）。section_url を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。"
+  "ext": {
+    "category": "authoring",
+    "applies_to": [
+      "agent-skills"
+    ],
+    "used_by": [
+      "skills-audit",
+      "skill-authoring-guide",
+      "review-skill",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "note": "2026-12-24（CR-212）: 公式の HTML の節の id は solve-dont-punt で、section_url の fragment とは合わない（ページと引用は合っている）。section_url を変えると全 skill の採点の記録が失効するので、次に全 skill を採点し直す時に直す（CR-101）。",
+    "official_normativity": "recommendation",
+    "legacy_statement": "同梱スクリプトはエラーを自分で処理し、Claude に丸投げしない。設定値には根拠を書き、理由の無い定数（voodoo constants）を置かない。"
+  }
 }

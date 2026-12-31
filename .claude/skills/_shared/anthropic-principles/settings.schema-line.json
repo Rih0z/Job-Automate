@@ -1,22 +1,28 @@
 {
   "id": "settings.schema-line",
-  "category": "settings",
-  "source": "settings",
-  "section": "Edit a settings file",
-  "statement": "settings.json の先頭に \"$schema\": \"https://json.schemastore.org/claude-code-settings.json\" を置くと、エディタで補完と検証が効く。",
-  "quote": "\"$schema\": \"https://json.schemastore.org/claude-code-settings.json\"",
+  "title": "Edit a settings file",
+  "statement": "settings.json から公開 JSON Schema を参照すると補完と検証を使える。最新 CLI の項目がスキーマでまだ未定義の場合がある。",
   "check": "settings.json に $schema がある（harness_check H03）",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "settings",
+      "locator": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
+      "quote": "\"$schema\": \"https://json.schemastore.org/claude-code-settings.json\"",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/settings",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
-  "current_statement": "settings.json から公開 JSON Schema を参照すると補完と検証を使える。最新 CLI の項目がスキーマでまだ未定義の場合がある。"
+  "ext": {
+    "category": "settings",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "settings.json の先頭に \"$schema\": \"https://json.schemastore.org/claude-code-settings.json\" を置くと、エディタで補完と検証が効く。"
+  }
 }

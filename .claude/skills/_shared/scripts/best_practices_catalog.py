@@ -183,6 +183,8 @@ def read_json(path):
         return json.loads(text, object_pairs_hook=unique)
     except InputError:
         raise
+    except RecursionError:
+        raise InputError("%s: JSON の入れ子が深過ぎる" % path) from None
     except (OSError, UnicodeDecodeError, ValueError) as e:
         raise InputError("%s: %s" % (path, e)) from None
 

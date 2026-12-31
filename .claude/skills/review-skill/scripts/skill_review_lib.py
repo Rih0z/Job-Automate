@@ -258,8 +258,16 @@ def skill_content(root, name):
 
 
 # ------------------------------------------------------------------ JSON の読み込み
+def loads(text):
+    """json.loads。入れ子が深過ぎる時も、壊れた JSON と同じ ValueError にする（ほかの例外は gate が終了コード 3 になり、hook が通す）。"""
+    try:
+        return json.loads(text)
+    except RecursionError:
+        raise ValueError("JSON の入れ子が深過ぎる") from None
+
+
 def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return loads(Path(path).read_text(encoding="utf-8"))
 
 
 def criteria_info(root):
@@ -271,7 +279,7 @@ def criteria_info(root):
         return None, None, "criteria を読めない: %s" % e
     sha = sha256_hex(normalize_bytes(raw))
     try:
-        return sha, json.loads(raw.decode("utf-8")), None
+        return sha, loads(raw.decode("utf-8")), None
     except (ValueError, UnicodeDecodeError) as e:
         return sha, None, "criteria が JSON として読めない: %s" % e
 
@@ -402,7 +410,7 @@ def load_records(root, skill):
         return recs, warns
     for f in sorted(d.glob("*.json")):
         try:
-            recs.append((f.name, json.loads(f.read_text(encoding="utf-8"))))
+            recs.append((f.name, loads(f.read_text(encoding="utf-8"))))
         except (OSError, ValueError):
             warns.append("WARN: 記録ファイルを JSON として読めない（無視）: %s/%s" % (skill, f.name))
     return recs, warns
@@ -414,7 +422,7 @@ def load_ledger(root):
     if not p.exists():
         return {}, None
     try:
-        d = json.loads(p.read_text(encoding="utf-8"))
+        d = loads(p.read_text(encoding="utf-8"))
         sk = d.get("skills", {})
         if not isinstance(sk, dict):
             raise ValueError("skills が辞書でない")
@@ -453,11 +461,11 @@ def verify_ledger(root):
     except (OSError, subprocess.SubprocessError) as e:
         return 2, ["UNVERIFIABLE: git を実行できない: %s" % e]
     try:
-        base = json.loads(out.decode("utf-8")).get("skills", {})
+        base = loads(out.decode("utf-8")).get("skills", {})
     except (ValueError, AttributeError):
         return 2, ["UNVERIFIABLE: 基準 commit の台帳が JSON として読めない"]
     try:
-        cur = json.loads(ledger.read_text(encoding="utf-8")).get("skills", {})
+        cur = loads(ledger.read_text(encoding="utf-8")).get("skills", {})
         if not isinstance(cur, dict) or not isinstance(base, dict):
             raise ValueError("skills が辞書でない")
     except (OSError, ValueError, AttributeError):

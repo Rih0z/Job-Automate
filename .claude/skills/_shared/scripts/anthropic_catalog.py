@@ -25,7 +25,7 @@ NORMATIVITY = ("requirement", "recommendation", "unverified")
 UNAVAILABLE_REASON = re.compile(r"http-[1-5][0-9]{2}|timeout|network|blocked")
 NEXT_TEXT = {
     "HOLD": "判定を確定しない（合格にも不合格にもしない）。この出力を保留の記録に残し、unavailable のある出典を取得できてから動かし直す。",
-    "REFETCH": "refetch が true の出典の url を取得し、その出典を指す原則と照らす。食い違いは直し、照合できた出典だけ、出典の取得日を進める。"
+    "REFETCH": "refetch が true の出典の url を取得し、その出典を指す原則と照らす。食い違いは直し、原則の文と引用（本文に有るか）の両方を照合できた出典だけ、出典の取得日を進める。"
                "sources の全部を照合できたら索引の集約の取得日（ext.legacy.fetched。前の形では legacy.fetched）も進め、--render で集約を作り直してから動かし直す。"
                "取得できない出典は取得日を進めず、--unavailable 出典ID=理由（http-NNN・timeout・network・blocked）を付けて動かし直す。"
                "カタログを直さない担当は、照合の結果を報告に書いて依頼元に更新を頼み、直るまで判定を確定しない。",

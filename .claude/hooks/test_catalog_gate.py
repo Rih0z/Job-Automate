@@ -736,12 +736,12 @@ class RealChecks(unittest.TestCase):
         write_json(root, VC, data)
 
     def first_principle(self):
-        return f"{AP_DIR}/{read_json(self.root, AP_INDEX)['order'][0]}.json"
+        return f"{AP_DIR}/{read_json(self.root, AP_INDEX)['practices'][0]}.json"
 
     def touch_principle(self):
         rel = self.first_principle()
         item = read_json(self.root, rel)
-        item["statement"] += "（試験）"
+        item["check"] += "（試験）"  # 集約にも出る欄
         write_json(self.root, rel, item)
         return rel
 

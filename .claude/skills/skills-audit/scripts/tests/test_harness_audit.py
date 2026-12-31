@@ -190,11 +190,9 @@ class HarnessAudit(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
-    def write_index(self, ids, extra_kinds=None):
+    def write_index(self, ids):
         index = json.loads((REPO / PRINCIPLES / "index.json").read_text(encoding="utf-8"))
-        kept = {kind: [i for i in values if i in ids] for kind, values in index["by_kind"].items()}
-        kept.update(extra_kinds or {})
-        index.update(order=list(ids), by_kind={k: v for k, v in kept.items() if v})
+        index["practices"] = list(ids)
         write(self.source / PRINCIPLES / "index.json", json.dumps(index, ensure_ascii=False))
 
     # ---- 道具
@@ -266,7 +264,7 @@ class HarnessAudit(unittest.TestCase):
 
     # 1
     def test_01_原則の全件が_どれか1つの行だけに入る(self):
-        real = json.loads((REPO / PRINCIPLES / "index.json").read_text(encoding="utf-8"))
+        real, _ = M().load_catalog(REPO / PRINCIPLES)
         rows = M().split_rows(real)
         self.assertEqual(list(rows), ["instructions", "enforcement", "rest"])
         flat = [i for ids in rows.values() for i in ids]
@@ -461,10 +459,18 @@ class HarnessAudit(unittest.TestCase):
         everything = set(BY_ROW)
         principle = self.source / PRINCIPLES / f"{ENFORCEMENT[0]}.json"
 
-        def edit(path, **values):
+        def edit(path, keys, value):
             data = json.loads(path.read_text(encoding="utf-8"))
-            data.update(values)
+            holder = data
+            for key in keys[:-1]:
+                holder = holder[key]
+            holder[keys[-1]] = value
             write(path, json.dumps(data, ensure_ascii=False))
+
+        def redate():
+            index = self.source / PRINCIPLES / "index.json"
+            sources = json.loads(index.read_text(encoding="utf-8"))["sources"]
+            edit(index, ("sources",), [{**source, "retrieved_on": "2026-01-01"} for source in sources])
 
         def rename(old, new):
             path = self.target / old
@@ -473,11 +479,13 @@ class HarnessAudit(unittest.TestCase):
         write(self.target / "sub/CLAUDE.md", "名前を替える\n")
         write(self.target / ".claude/run.log", "名前を替える\n")
         # 基準の hash は、審査役に渡す原則の欄の全部から作る。1 つずつ変えて見る
-        fields = {"current_statement": "変えた文", "applies_to": ["agent-skills"], "normativity": "requirement",
-                  "normativity_note": "足した注記", "section_url": "https://example.invalid/a",
-                  "additional_section_urls": ["https://example.invalid/b"], "check": "変えた check", "quote": "変えた引用"}
+        fields = {("statement",): "変えた文", ("ext", "applies_to"): ["agent-skills"],
+                  ("ext", "official_normativity"): "requirement", ("ext", "normativity_note"): "足した注記",
+                  ("evidence", 0, "locator"): "https://example.invalid/a",
+                  ("ext", "additional_section_urls"): ["https://example.invalid/b"], ("check",): "変えた check",
+                  ("evidence", 0, "quote"): "変えた引用"}
         cases = {
-            **{f"enforcement の原則の {k}": (lambda k=k, v=v: edit(principle, **{k: v}), everything - {"enforcement"})
+            **{f"enforcement の原則の {k[-1]}": (lambda k=k, v=v: edit(principle, k, v), everything - {"enforcement"})
                for k, v in fields.items()},
             "写す file の名前だけ": (lambda: rename("sub/CLAUDE.md", "AGENTS.md"), set()),
             "見ない物の名前だけ": (lambda: rename(".claude/run.log", "run2.log"), set()),
@@ -486,7 +494,7 @@ class HarnessAudit(unittest.TestCase):
             "写す file が増えた": (lambda: write(self.target / "AGENTS.md", "足した\n"), set()),
             "見ない物が増えた": (lambda: write(self.target / ".claude/data.json", "{}"), set()),
             "依頼文": (lambda: write(self.source / PROMPT, "変えた依頼文\n"), set()),
-            "原則の取得日": (lambda: edit(principle, fetched="2026-01-01"), everything),
+            "原則の取得日": (redate, everything),
             "対象のほかの file": (lambda: write(self.target / "src/app.py", "x = 1\n"), everything),
         }
         for label, (change, expected) in cases.items():
@@ -702,7 +710,9 @@ class HarnessAudit(unittest.TestCase):
         # 省いてよい欄（注記・追加の節）は、持つ原則と持たない原則の両方を渡す
         path = self.source / PRINCIPLES / f"{ENFORCEMENT[1]}.json"
         extra = {"normativity_note": "注記", "additional_section_urls": ["https://example.invalid/a", "https://example.invalid/b"]}
-        write(path, json.dumps({**json.loads(path.read_text(encoding="utf-8")), **extra}, ensure_ascii=False))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["ext"].update(extra)
+        write(path, json.dumps(data, ensure_ascii=False))
         self.run_row("enforcement")
         self.assertEqual(len(self.last.calls), 1)
         call = self.last.calls[0]
@@ -724,12 +734,13 @@ class HarnessAudit(unittest.TestCase):
         self.assertGreaterEqual(len(call["view"]["principles.json"].decode("utf-8").splitlines()), len(ENFORCEMENT))
         for given in call["principles"]:
             real = json.loads((self.source / PRINCIPLES / f"{given['id']}.json").read_text(encoding="utf-8"))
+            ext, evidence = real["ext"], real["evidence"][0]
             self.assertEqual(given, {
-                "id": real["id"], "statement": real.get("current_statement", real["statement"]),
-                "applies_to": sorted(real["applies_to"]), "normativity": real["normativity"],
-                "normativity_note": real.get("normativity_note", ""), "section_url": real["section_url"],
-                "additional_section_urls": real.get("additional_section_urls", []), "check": real["check"],
-                "quote": real["quote"]})
+                "id": real["id"], "statement": real["statement"],
+                "applies_to": sorted(ext["applies_to"]), "normativity": ext["official_normativity"],
+                "normativity_note": ext.get("normativity_note", ""), "section_url": evidence["locator"],
+                "additional_section_urls": ext.get("additional_section_urls", []), "check": real["check"],
+                "quote": evidence["quote"]})
 
     def test_09b_依頼文の場所の表が_scriptの定数と同じ(self):
         self.assertTrue((REPO / PROMPT).is_file(), "依頼文がある")
@@ -1069,10 +1080,10 @@ class HarnessAudit(unittest.TestCase):
             with self.subTest(identifier):
                 row = [self.plain(c) for c in by_id[identifier]]
                 item = json.loads((REPO / PRINCIPLES / f"{identifier}.json").read_text(encoding="utf-8"))
-                self.assertIn({"requirement": "必須", "recommendation": "推奨"}[item["normativity"]], row[0])
-                for part in (item["check"], item["quote"]):
+                self.assertIn({"requirement": "必須", "recommendation": "推奨"}[item["ext"]["official_normativity"]], row[0])
+                for part in (item["check"], item["evidence"][0]["quote"]):
                     self.assertIn(escaped(part), " ".join(by_id[identifier][5].split()), "原則の文も記号の前に \\")
-                self.assertIn(item["section_url"], by_id[identifier][5])
+                self.assertIn(item["evidence"][0]["locator"], by_id[identifier][5])
                 self.assertEqual(row[3:5], [change[identifier]["note"], change[identifier]["should"]])
                 if expected[identifier] in ("ok", "gap"):
                     self.assertEqual(row[2], change[identifier]["location"])

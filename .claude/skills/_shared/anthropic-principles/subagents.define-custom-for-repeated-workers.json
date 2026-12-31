@@ -1,24 +1,30 @@
 {
   "id": "subagents.define-custom-for-repeated-workers",
-  "category": "subagents",
-  "source": "sub-agents",
-  "section": "Overview",
-  "statement": "同じ指示で同じ種類の worker を繰り返し起動するなら、custom subagent として定義する。",
-  "quote": "Define a custom subagent when you keep spawning the same kind of worker with the same instructions",
+  "title": "Overview",
+  "statement": "繰り返し同じ指示で同種のエージェントを起動するなら、カスタムサブエージェントとして定義する。",
   "check": "複数の skill が同型のレビュアー／調査役を起動しているなら .claude/agents/ に定義があり、skill はそれを subagent_type で指す",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "skill-authoring-guide",
-    "review-skill",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "sub-agents",
+      "locator": "https://code.claude.com/docs/en/sub-agents",
+      "quote": "Define a custom subagent when you keep spawning the same kind of worker with the same instructions",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/sub-agents",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/sub-agents",
-  "current_statement": "繰り返し同じ指示で同種のエージェントを起動するなら、カスタムサブエージェントとして定義する。"
+  "ext": {
+    "category": "subagents",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "skills-audit",
+      "skill-authoring-guide",
+      "review-skill",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "同じ指示で同じ種類の worker を繰り返し起動するなら、custom subagent として定義する。"
+  }
 }

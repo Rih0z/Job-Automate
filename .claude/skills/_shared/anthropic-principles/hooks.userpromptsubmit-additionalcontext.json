@@ -1,22 +1,28 @@
 {
   "id": "hooks.userpromptsubmit-additionalcontext",
-  "category": "hooks",
-  "source": "hooks-guide",
-  "section": "Structured JSON output",
-  "statement": "UserPromptSubmit で context を注入するには hookSpecificOutput.additionalContext を使う。トップレベルに置くと無視される。",
-  "quote": "Nest `additionalContext` inside `hookSpecificOutput`; if you place it at the top level of the JSON, Claude Code silently ignores it.",
+  "title": "Structured JSON output",
+  "statement": "構造化した UserPromptSubmit の追加コンテキストは hookSpecificOutput.additionalContext に置く。トップレベルに置くと無視される。",
   "check": "UserPromptSubmit の context 注入が hookSpecificOutput の中にある",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "hooks-guide",
+      "locator": "https://code.claude.com/docs/en/hooks-guide#structured-json-output",
+      "quote": "Nest `additionalContext` inside `hookSpecificOutput`; if you place it at the top level of the JSON, Claude Code silently ignores it.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/hooks-guide",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/hooks-guide#structured-json-output",
-  "current_statement": "構造化した UserPromptSubmit の追加コンテキストは hookSpecificOutput.additionalContext に置く。トップレベルに置くと無視される。"
+  "ext": {
+    "category": "hooks",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "requirement",
+    "legacy_statement": "UserPromptSubmit で context を注入するには hookSpecificOutput.additionalContext を使う。トップレベルに置くと無視される。"
+  }
 }

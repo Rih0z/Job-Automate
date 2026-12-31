@@ -24,7 +24,7 @@ dispatch 時に、括弧の箇所に対応する値を入れる。
 （criteria.md の絶対パス）
 （該当する公式原則 JSON の絶対パス一覧）
 
-各原則の current_statement（無ければ statement）、applies_to、normativity、section_url を照合する。判定区分には criteria.md を用い、該当した公式原則の ID、節 URL、対象のファイルと行を返す。
+各原則の statement、ext.applies_to、ext.official_normativity（要件か推奨か。normativity は全件 should なので使わない）、evidence の locator（節の URL）を照合する。判定区分には criteria.md を用い、該当した公式原則の ID、節 URL、対象のファイルと行を返す。
 公式原則は、対象の 1 file に書いてある事だけで照合する。ほかの file・評価の記録・一覧の合計・動かした結果が要る原則は照合せず、principle_evidence にも checks にも書かない（「見ていない」にも適用外にも数えない）。判定区分は criteria.md の基準 1〜4 だけで決める。
 旧集約形式が指定された環境ではカテゴリ skills と authoring の該当項目を参照し、節 URL がなければ sources に登録された公式 URL を返す。
 判定区分のローカル条件は公式要件と区別する。基準 1〜4 の項目のうち、適用外の物は理由を添える。
@@ -40,7 +40,7 @@ dispatch 時に、括弧の箇所に対応する値を入れる。
   "description": "基準2の description 項目の結果",
   "frontmatter": "基準2のその他項目の結果。未達も見ていないも無い時だけ OK。ほかは <未達の項目名>／見ていない（2-c） の当たる物",
   "checks": { "1": "達成 / 未達（項目と引用）", "2": "達成。または 未達（項目と引用。allowed-tools は 2-a〜2-d の記号も書く）と 見ていない（2-c。引用と、見れば決まる物）の、当たる物を ／ でつないで全部", "3": "...", "4": "達成 / 未達（項目と引用。定型文は 4-a〜4-d の記号も書く）" },
-  "principle_evidence": [{"id": "公式原則 ID", "source_url": "section_url", "location": "対象ファイル:行"}],
+  "principle_evidence": [{"id": "公式原則 ID", "source_url": "evidence の locator の値", "location": "対象ファイル:行"}],
   "suggestions": ["具体的な修正提案（未達の項目ごとに 1 件、優先度順。見ていない項目は書かない）"]
 }
 

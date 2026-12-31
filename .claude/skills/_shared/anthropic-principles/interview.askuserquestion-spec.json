@@ -1,22 +1,28 @@
 {
   "id": "interview.askuserquestion-spec",
-  "category": "workflow",
-  "source": "best-practices",
-  "section": "Brainstorm with Claude first",
-  "statement": "大きな機能は Claude にインタビューさせて仕様（SPEC.md）を固め、新しいセッションで実装する。",
-  "quote": "Interview me until you could write the spec, then write it to SPEC.md.",
+  "title": "Brainstorm with Claude first",
+  "statement": "要件が固まっていない機能は質問を通じて仕様を作り、別セッションで仕様をもとに実装する。",
   "check": "Step 0 の取捨選択を AskUserQuestion で行い、決定を記録（harness-selection.json）してから生成に入る",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "best-practices",
+      "locator": "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first",
+      "quote": "Interview me until you could write the spec, then write it to SPEC.md.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first",
-  "current_statement": "要件が固まっていない機能は質問を通じて仕様を作り、別セッションで仕様をもとに実装する。"
+  "ext": {
+    "category": "workflow",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "大きな機能は Claude にインタビューさせて仕様（SPEC.md）を固め、新しいセッションで実装する。"
+  }
 }

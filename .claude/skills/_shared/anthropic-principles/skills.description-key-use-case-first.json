@@ -1,28 +1,34 @@
 {
   "id": "skills.description-key-use-case-first",
-  "category": "skills",
-  "source": "skills",
-  "section": "Frontmatter reference",
-  "statement": "description は『何をするか・いつ使うか』を書き、主要ユースケースを先頭に置く。Claude はこれで自動発動を判断する。",
-  "quote": "Put the key use case first",
+  "title": "Frontmatter reference",
+  "statement": "機能と利用場面を記述し、主要な用途を先頭に置く。スキル一覧の description と when_to_use の合計上限は既定で1,536文字で、設定により変更できる。",
   "check": "description の先頭が主用途で、トリガー文言や除外条件が続く（skills-audit 2 / review-skill トリガー軸）",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "review-skill",
-    "skill-authoring-guide",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skills",
+      "locator": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+      "quote": "Put the key use case first",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/skills",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
-  "current_statement": "機能と利用場面を記述し、主要な用途を先頭に置く。スキル一覧の description と when_to_use の合計上限は既定で1,536文字で、設定により変更できる。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short"
-  ],
-  "note": "2026-12-23 再取得: 1,536 字の上限は設定 skillListingMaxDescChars で変えられる（skills の Skill descriptions are cut short の節と settings-reference）。2026-12-01 の『どこにも無い』の記述は誤り。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。"
+  "ext": {
+    "category": "skills",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "skills-audit",
+      "review-skill",
+      "skill-authoring-guide",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short"
+    ],
+    "note": "2026-12-23 再取得: 1,536 字の上限は設定 skillListingMaxDescChars で変えられる（skills の Skill descriptions are cut short の節と settings-reference）。2026-12-01 の『どこにも無い』の記述は誤り。skill-quality.json が参照するので、statement の直しは基準の変更と同じ回にまとめる。",
+    "official_normativity": "recommendation",
+    "legacy_statement": "description は『何をするか・いつ使うか』を書き、主要ユースケースを先頭に置く。Claude はこれで自動発動を判断する。"
+  }
 }

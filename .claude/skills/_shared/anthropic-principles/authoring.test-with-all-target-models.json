@@ -1,24 +1,30 @@
 {
   "id": "authoring.test-with-all-target-models",
-  "category": "authoring",
-  "source": "skill-authoring",
-  "section": "Test with all models you plan to use",
-  "statement": "skill の効き方はモデルで変わるので、使う予定のモデル（Haiku / Sonnet / Opus 等）すべてで試す。",
-  "quote": "Tested with Haiku, Sonnet, and Opus",
+  "title": "Test with all models you plan to use",
+  "statement": "実運用で使う予定の各モデルで試し、モデルごとの指示量や実行結果を確認する。",
   "check": "skill の評価記録に、使う予定のモデルごとの結果がある",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "skill-authoring-guide",
-    "review-skill",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skill-authoring",
+      "locator": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#test-with-all-models-you-plan-to-use",
+      "quote": "Tested with Haiku, Sonnet, and Opus",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "agent-skills"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#test-with-all-models-you-plan-to-use",
-  "current_statement": "実運用で使う予定の各モデルで試し、モデルごとの指示量や実行結果を確認する。"
+  "ext": {
+    "category": "authoring",
+    "applies_to": [
+      "agent-skills"
+    ],
+    "used_by": [
+      "skills-audit",
+      "skill-authoring-guide",
+      "review-skill",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "skill の効き方はモデルで変わるので、使う予定のモデル（Haiku / Sonnet / Opus 等）すべてで試す。"
+  }
 }

@@ -79,8 +79,7 @@ class AuditRecords(unittest.TestCase):
         for identifier in IDS:
             shutil.copyfile(REPO / PRINCIPLES / f"{identifier}.json", self.source / PRINCIPLES / f"{identifier}.json")
         index = json.loads((REPO / PRINCIPLES / "index.json").read_text(encoding="utf-8"))
-        kept = {kind: [i for i in ids if i in IDS] for kind, ids in index["by_kind"].items()}
-        index.update(order=[i for i in index["order"] if i in IDS], by_kind={k: v for k, v in kept.items() if v})
+        index["practices"] = [i for i in index["practices"] if i in IDS]
         (self.source / PRINCIPLES / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
         shutil.copytree(SCRIPTS, self.source / SKILL / "scripts",
                         ignore=shutil.ignore_patterns("tests", "__pycache__"))
@@ -240,9 +239,9 @@ class AuditRecords(unittest.TestCase):
             "criteria.md": lambda: append(self.source / CRITERIA, "x"),
             "audit-prompt.md": lambda: append(self.source / PROMPT, "x"),
             "readonly-reviewer.md": lambda: append(self.source / REVIEWER, "x"),
-            "原則の文（分類 skills）": lambda: edit_json(self.source / PRINCIPLE, current_statement="変えた文"),
+            "原則の文（分類 skills）": lambda: edit_json(self.source / PRINCIPLE, statement="変えた文"),
             "原則の文（分類 authoring）": lambda: edit_json(self.source / PRINCIPLES / f"{IDS[1]}.json",
-                                                      current_statement="変えた文"),
+                                                      statement="変えた文"),
         }
         for label, change in changes.items():
             with self.subTest(label):
@@ -252,8 +251,10 @@ class AuditRecords(unittest.TestCase):
 
     def test_判定に使わない物を変えても_済みのまま(self):
         self.save_all()
-        edit_json(self.source / PRINCIPLE, fetched="2020-01-02")
-        edit_json(self.source / OTHER_KIND_PRINCIPLE, current_statement="skill の監査に渡さない種類の原則")
+        index = self.source / PRINCIPLES / "index.json"
+        sources = json.loads(index.read_text(encoding="utf-8"))["sources"]
+        edit_json(index, sources=[{**source, "retrieved_on": "2020-01-02"} for source in sources])
+        edit_json(self.source / OTHER_KIND_PRINCIPLE, statement="skill の監査に渡さない種類の原則")
         alpha = self.target / ".claude/skills/alpha"
         (alpha / "__pycache__").mkdir()
         for rel in ("__pycache__/a.txt", "scripts/b.pyc", ".DS_Store"):
@@ -340,7 +341,7 @@ class AuditRecords(unittest.TestCase):
         principle = self.source / PRINCIPLE
         original = principle.read_bytes()
         with self.subTest("監査の間に原則が変わった"):
-            edit_json(principle, current_statement="変えた文")
+            edit_json(principle, statement="変えた文")
             self.assert_failed(self.run_main(*self.save_args(row, good)))
             self.assertEqual(path.read_bytes(), before)
         principle.write_bytes(original)

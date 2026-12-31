@@ -118,8 +118,7 @@ class PrincipleScopeTest(unittest.TestCase):
         extra = {**ITEMS["context.btw-and-checkpoints"], "id": "context.brand-new"}
         (folder / "context.brand-new.json").write_text(json.dumps(extra, ensure_ascii=False), encoding="utf-8")
         index = json.loads((folder / "index.json").read_text(encoding="utf-8"))
-        index["order"].append("context.brand-new")
-        index["by_kind"]["context"].append("context.brand-new")
+        index["practices"].append("context.brand-new")
         (folder / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
         code, out, _ = self.call("--check")
         self.assertEqual(code, 1)
@@ -166,7 +165,7 @@ class PrincipleScopeTest(unittest.TestCase):
 
     def test_settingsのpermissionsを変えるとpermissionsの原則が全部渡る(self):
         found = {Path(path).stem for path in self.resolve(".claude/settings.json")["principles"]["settings"]}
-        wanted = {name for name, item in ITEMS.items() if item["category"] == "permissions"}
+        wanted = {name for name, item in ITEMS.items() if item["ext"]["category"] == "permissions"}
         self.assertTrue(wanted)
         self.assertEqual(wanted - found, set())
 
@@ -174,7 +173,7 @@ class PrincipleScopeTest(unittest.TestCase):
         for name, (categories, extra) in GIVEN.items():
             with self.subTest(name):
                 found = {Path(path).stem for path in self.resolve(name)["principles"][KIND_OF[name]]}
-                wanted = {key for key, item in ITEMS.items() if item["category"] in categories}
+                wanted = {key for key, item in ITEMS.items() if item["ext"]["category"] in categories}
                 self.assertEqual(found, wanted | set(extra))
 
     def test_skillの下でhookの答えを書くscriptは全部hookの区分に入っている(self):

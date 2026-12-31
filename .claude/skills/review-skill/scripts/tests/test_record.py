@@ -275,7 +275,8 @@ class FreshnessByTheSharedLoader(SaveBase):
             with self.subTest(case=case):
                 self.catalog(**changed)
                 self.check(lib.sot_status(self.repo, now), expected, changed.get("fetched", "2026-12-01"))
-        for case, content in (("壊れた JSON（対照）", b"{"), ("集約が無い（対照）", None)):
+        for case, content in (("壊れた JSON（対照）", b"{"), ("深過ぎる入れ子", b"[" * 100000 + b"]" * 100000),
+                              ("集約が無い（対照）", None)):
             with self.subTest(case=case):
                 path = self.repo / h.SOT_REL
                 path.unlink()

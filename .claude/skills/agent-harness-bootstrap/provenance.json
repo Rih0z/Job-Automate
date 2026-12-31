@@ -1442,7 +1442,11 @@
         ".claude/skills/_shared/best-practices/general/network-communication.json",
         ".claude/skills/_shared/best-practices/general/distributed-systems.json",
         ".claude/skills/_shared/best-practices/general/supply-chain-security.json",
-        ".claude/skills/_shared/best-practices/general/agent-tool-security.json"
+        ".claude/skills/_shared/best-practices/general/agent-tool-security.json",
+        ".claude/skills/_shared/best-practices/general/code-review.json",
+        ".claude/skills/_shared/best-practices/general/test-run-gating.json",
+        ".claude/skills/_shared/best-practices/general/version-control.json",
+        ".claude/skills/_shared/anthropic-principles/index.json"
       ],
       "rubric_items": [],
       "depends_on": [
@@ -1451,7 +1455,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security・agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security・agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。 コードの審査・試験の流し方・版の管理のカタログ（code-review・test-run-gating・version-control）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。"
     },
     {
       "id": "skill-skills-audit",
@@ -1542,9 +1546,10 @@
       "files": [
         "workflows/software-development/review-changes.md",
         "workflows/software-development/review-skill.md",
-        "workflows/software-development/skills-building-guide.md"
+        "workflows/software-development/skills-building-guide.md",
+        ".claude/skills/_shared/best-practices/general/code-review.json"
       ],
-      "note": "各コマンドは files[] の評価基準ファイルを Read して使うため、同じ相対パスでコピーする（対象に workflows/software-development/ が生まれるが、台帳登録済みの付随物であり混入ではない）。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。",
+      "note": "各コマンドは files[] の評価基準ファイルを Read して使うため、同じ相対パスでコピーする（対象に workflows/software-development/ が生まれるが、台帳登録済みの付随物であり混入ではない）。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 コードの審査のカタログ（code-review）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。",
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ]
@@ -1732,6 +1737,10 @@
       "skills": [
         "review-oss-contribution"
       ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/code-review.json"
+      ],
+      "note": "コードの審査のカタログ（code-review）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。",
       "rubric_items": [],
       "depends_on": [
         "separate-agent-review-cycle",
@@ -2009,11 +2018,12 @@
         "architecture-diagram-docs"
       ],
       "files": [
-        "docs/architecture-doc-kit.html"
+        "docs/architecture-doc-kit.html",
+        ".claude/skills/_shared/scripts/best_practices_catalog.py"
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.9 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は check_doc_practices.py と `_shared/scripts/best_practices_catalog.py` で行い（後ろの script は files に無いので、対象に無ければ一緒に写す）、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
+      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.9 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は check_doc_practices.py と `_shared/scripts/best_practices_catalog.py` で行い（後ろの script は files に入れてある。無いと終了コード 2 で終わる）、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
     },
     {
       "id": "model-selection-policy",
@@ -3075,12 +3085,13 @@
         ".claude/hooks/catalog_gate.py",
         ".claude/hooks/git-pre-commit-catalog.sh",
         ".claude/hooks/session-start-catalog-gate.sh",
-        ".claude/hooks/test_catalog_gate.py"
+        ".claude/hooks/test_catalog_gate.py",
+        ".claude/skills/_shared/scripts/best_practices_catalog.py"
       ],
       "rubric_items": [],
       "depends_on": [],
       "soft_depends_on": [],
-      "note": "ベストプラクティスのカタログ（.claude/skills/_shared/best-practices/ と anthropic-principles/ と anthropic-best-practices.json）と 3 つの検査 script を持つ移植先向け。カタログの無い移植先では割り当てが空になり何も検査しないので選ばない。files[] は同じ相対パスへコピーし、settings.json の SessionStart（timeout 30）に session-start-catalog-gate.sh を登録する（手順は step8-step9-output-and-verify.md の「Step 8 記録と検査の script・hook の移植」節）。git の pre-commit の hook は catalog_gate.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-commit に入口を置く。別の pre-commit がある時・core.hooksPath を設定している時は ensure は書き込まず、hook-status が 0 以外を返して session の始めに知らせる。core.hooksPath の時は、その hooks の pre-commit から入口を呼ぶ 1 行を足すと chained になる。.git/hooks の別の pre-commit との衝突（conflict）は、行を足しても解けないので人が既存の hook のまとめ方を決める。前提のカタログと 3 つの検査 script はこの要素の files[] に入らない（移植先にある時だけ選ぶ）。入口は main の作業ツリーの HEAD の版の本体を使うので、本体を直した commit を main に入れてから ensure する。移植先の .gitattributes に `*.sh text eol=lf` を足す。振る舞いと限界は hooks-reference.md の「catalog-gate」節。",
+      "note": "ベストプラクティスのカタログ（.claude/skills/_shared/best-practices/ と anthropic-principles/ と anthropic-best-practices.json）と、検査 script のうち anthropic_catalog.py・check_doc_practices.py を持つ移植先向け。カタログの無い移植先では割り当てが空になり何も検査しないので選ばない。files[] は同じ相対パスへコピーし、settings.json の SessionStart（timeout 30）に session-start-catalog-gate.sh を登録する（手順は step8-step9-output-and-verify.md の「Step 8 記録と検査の script・hook の移植」節）。git の pre-commit の hook は catalog_gate.py ensure（SessionStart からも呼ばれる）が .git/hooks/pre-commit に入口を置く。別の pre-commit がある時・core.hooksPath を設定している時は ensure は書き込まず、hook-status が 0 以外を返して session の始めに知らせる。core.hooksPath の時は、その hooks の pre-commit から入口を呼ぶ 1 行を足すと chained になる。.git/hooks の別の pre-commit との衝突（conflict）は、行を足しても解けないので人が既存の hook のまとめ方を決める。前提のカタログと、3 つの検査 script のうち anthropic_catalog.py・check_doc_practices.py は、この要素の files[] に入らない（前は要素 shared-anthropic-best-practices、後は architecture-doc-kit の skill の中にある。best_practices_catalog.py は files[] に入れた。カタログの無い移植先では選ばない）。入口は main の作業ツリーの HEAD の版の本体を使うので、本体を直した commit を main に入れてから ensure する。移植先の .gitattributes に `*.sh text eol=lf` を足す。振る舞いと限界は hooks-reference.md の「catalog-gate」節。",
       "history": "2026-12-11: 新設（CR-143）。利用者の判断（2026-12-11）で、PreToolUse の hook でコマンドの文字列から commit の中身を予測する方式でなく、git の pre-commit で commit される index を検査する方式にした。",
       "target_contract": {
         "when_selected": [

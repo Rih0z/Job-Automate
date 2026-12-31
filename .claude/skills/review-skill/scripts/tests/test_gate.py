@@ -203,6 +203,28 @@ class GateStates(RepoTestCase):
             self.assertEqual(data["skills"]["alpha"]["state"], "UNREVIEWED")
             self.assertTrue(any("deadbeef" in w for w in data["warnings"]), data["warnings"])
 
+    def test_deeply_nested_files_never_make_the_gate_unevaluable(self):
+        """入れ子が深過ぎる JSON は、壊れた JSON と同じ答えになる（終了コード 3 は hook が知らせて通すので、3 にしない）。"""
+        extra, only = "20261001T000000Z-extra.json", "20261002T000000Z-only.json"
+        cases = [  # (名前, 替える file, 終了コード, alpha の状態, 警告にある語)
+            ("観点", h.CRITERIA_REL, 1, "STALE", "criteria"),
+            ("集約", h.SOT_REL, 0, "PASS", "best-practices SoT を読めない"),
+            ("負債台帳", h.LEDGER_REL, 0, "PASS", "負債台帳を読めない"),
+            ("ほかの記録", h.HISTORY_REL + "/alpha/" + extra, 0, "PASS", extra),
+            ("ただ 1 つの記録", h.HISTORY_REL + "/alpha/" + only, 1, "UNREVIEWED", only)]
+        for n, (name, rel, code, state, word) in enumerate(cases):
+            repo = self.fresh("deep-%d" % n, git=True)
+            h.pass_records(repo, names=["review-skill"] if rel.endswith(only) else None)
+            for content, text in (("壊れた JSON", "{"), ("深い入れ子", "[" * 100000 + "]" * 100000)):
+                with self.subTest(file=name, content=content):
+                    h.write_text(repo / rel, text)
+                    h.git(repo, "add", "-A")
+                    self.assertEqual(h.run_gate(repo, "--all", "--strict").code, code)
+                    data = h.gate_json(repo)
+                    self.assertEqual(data["skills"]["alpha"]["state"], state)
+                    self.assertTrue(any(word in warning for warning in data["warnings"]), data["warnings"])
+                    self.assertEqual(h.run_gate(repo, "--strict", "--skills", "alpha", "--source", "INDEX").code, code)
+
     def test_criteria_change_makes_all_passes_stale(self):  # T12
         repo = self.mk(("alpha", "bravo"))
         h.write_skill(repo, "alpha", alpha_files())
@@ -482,6 +504,23 @@ class LedgerVerification(RepoTestCase):
             h.write_ledger(repo2, {"alpha": None, "bravo": None})  # 初回に未レビュー skill をそのまま載せる
             h.git_commit_paths(repo2, [h.LEDGER_REL], "first ledger")
             self.assertEqual(self.verify(repo2).code, 0)
+
+    def test_verify_ledger_rejects_a_deeply_nested_ledger(self):
+        deep = "[" * 100000 + "]" * 100000
+        with self.subTest("今の台帳"):
+            repo = self.ledger_repo("deep-now")
+            h.write_text(repo / h.LEDGER_REL, deep)
+            r = self.verify(repo)
+            self.assertEqual(r.code, 1, r)
+            self.assertIn("TAMPERED (台帳そのもの)", r.out)
+        with self.subTest("基準の commit の台帳"):
+            repo = h.make_repo(self.tmp / "deep-base", git=True)
+            h.write_text(repo / h.LEDGER_REL, deep)
+            h.git_commit_paths(repo, [h.LEDGER_REL], "deep ledger")
+            h.write_ledger(repo, {"alpha": None})
+            r = self.verify(repo)
+            self.assertEqual(r.code, 2, r)
+            self.assertIn("UNVERIFIABLE: 基準 commit の台帳", r.out)
 
     def test_ledger_rebaselining_by_delete_then_add_commits_makes_the_new_ledger_the_anchor(self):  # 台帳の再基準化（計画書 改訂 5）
         repo = self.ledger_repo("rebase")

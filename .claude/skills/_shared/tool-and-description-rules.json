@@ -5,7 +5,7 @@
   "how_to_use": [
     "skill・subagent・tool を作る、直す、監査する時は rules[] を上から当てはめる。数値は threshold を使い（threshold_from がある規則は、その ID の原則の threshold を使う。overrides は、その場所だけに当てる別の値）、ほかのファイルに数値を書く時は本ファイルの rule ID を併記する。",
     "normativity が official-limit は仕様上の上限で、超えると切れる・読まれない。official-recommendation は公式の推奨。official-derived は公式の推奨を別の対象（tool の推奨を skill に、など）へ当てはめたもので、公式に直接の記述は無い。operator は公式に数値・記述の無い運用者の目安。公式と食い違う時は公式を優先する。",
-    "根拠を確かめる時は principles[] の ID で .claude/skills/_shared/anthropic-principles/<ID>.json を読む（quote と section_url がある）。",
+    "根拠を確かめる時は principles[] の ID で .claude/skills/_shared/anthropic-principles/<ID>.json を読む（evidence に quote と、節の URL の locator がある）。",
     "公式の記述が変わった疑いがある時は sources[] を取り直し、principle を直してから本ファイルの threshold をそろえる。"
   ],
   "evidence_sot": ".claude/skills/_shared/anthropic-principles/",

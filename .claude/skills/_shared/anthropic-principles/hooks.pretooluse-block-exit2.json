@@ -1,25 +1,31 @@
 {
   "id": "hooks.pretooluse-block-exit2",
-  "category": "hooks",
-  "source": "hooks-guide",
-  "section": "Hook output",
-  "statement": "PreToolUse は exit 2 でツール呼び出しを block し、stderr が Claude へのフィードバックになる。構造化制御は JSON の permissionDecision（allow / deny）を使う。",
-  "quote": "exit 2 = block the action",
+  "title": "Hook output",
+  "statement": "PreToolUse の終了コード2はツール呼び出しをブロックする。構造化された許可や拒否は hookSpecificOutput.permissionDecision で返す。",
   "check": "reject 分岐が実際に exit 2（または deny の JSON）に到達している（ログ出力だけで素通りしていない）",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "hooks-guide",
+      "locator": "https://code.claude.com/docs/en/hooks-guide#hook-output",
+      "quote": "exit 2 = block the action",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/hooks-guide",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/hooks-guide#hook-output",
-  "current_statement": "PreToolUse の終了コード2はツール呼び出しをブロックする。構造化された許可や拒否は hookSpecificOutput.permissionDecision で返す。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/hooks-guide#structured-json-output"
-  ]
+  "ext": {
+    "category": "hooks",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/hooks-guide#structured-json-output"
+    ],
+    "official_normativity": "requirement",
+    "legacy_statement": "PreToolUse は exit 2 でツール呼び出しを block し、stderr が Claude へのフィードバックになる。構造化制御は JSON の permissionDecision（allow / deny）を使う。"
+  }
 }

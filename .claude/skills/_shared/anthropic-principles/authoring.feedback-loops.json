@@ -1,24 +1,30 @@
 {
   "id": "authoring.feedback-loops",
-  "category": "authoring",
-  "source": "skill-authoring",
-  "section": "Implement feedback loops",
-  "statement": "複雑な作業はチェックリスト付きの手順にし、検証 → 修正 → 再検証のループを組み込む。",
-  "quote": "Implement feedback loops",
+  "title": "Implement feedback loops",
+  "statement": "品質が重要な作業に検証・修正・再検証のループを入れる。",
   "check": "品質が重要な skill に検証ステップと、失敗時の戻り先がある",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "skill-authoring-guide",
-    "review-skill",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skill-authoring",
+      "locator": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops",
+      "quote": "Implement feedback loops",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "agent-skills"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops",
-  "current_statement": "品質が重要な作業に検証・修正・再検証のループを入れる。"
+  "ext": {
+    "category": "authoring",
+    "applies_to": [
+      "agent-skills"
+    ],
+    "used_by": [
+      "skills-audit",
+      "skill-authoring-guide",
+      "review-skill",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "複雑な作業はチェックリスト付きの手順にし、検証 → 修正 → 再検証のループを組み込む。"
+  }
 }

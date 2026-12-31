@@ -1,26 +1,32 @@
 {
   "id": "claude-md.include-exclude",
-  "category": "claude-md",
-  "source": "best-practices",
-  "section": "What you can stop doing",
-  "statement": "含める: 作業の確認コマンド / コードが誤解を招く箇所 / リポジトリに無い判断 / 2 回訂正した事項。除外: アーキテクチャやファイル構成の説明（Claude が repo を読めば分かる）。",
-  "quote": "Claude reads the repo itself. Only write down what isn't in there.",
+  "title": "What you can stop doing",
+  "statement": "正確な検証コマンド、コードから読み取りにくい方針、繰り返す訂正を置く。コードから分かる構成説明は省く。",
   "check": "CLAUDE.md の各行が含める側に当たり、除外する側（コードから分かる構成の説明）に当たらない",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "best-practices",
+      "locator": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+      "quote": "Claude reads the repo itself. Only write down what isn't in there.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
-  "current_statement": "正確な検証コマンド、コードから読み取りにくい方針、繰り返す訂正を置く。コードから分かる構成説明は省く。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/best-practices#keep-claude-md-short"
-  ]
+  "ext": {
+    "category": "claude-md",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/best-practices#keep-claude-md-short"
+    ],
+    "official_normativity": "recommendation",
+    "legacy_statement": "含める: 作業の確認コマンド / コードが誤解を招く箇所 / リポジトリに無い判断 / 2 回訂正した事項。除外: アーキテクチャやファイル構成の説明（Claude が repo を読めば分かる）。"
+  }
 }

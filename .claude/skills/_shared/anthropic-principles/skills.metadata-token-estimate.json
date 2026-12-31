@@ -1,29 +1,35 @@
 {
   "id": "skills.metadata-token-estimate",
-  "category": "skills",
-  "source": "agentskills-spec",
-  "section": "Progressive disclosure",
+  "title": "Progressive disclosure",
   "statement": "起動時に全 skill の name と description（metadata）が読み込まれ、その目安は skill 1 件あたり約 100 tokens。本文（instructions）は呼ばれた時に読み込まれ、5,000 tokens 未満が推奨。",
-  "quote": "Metadata (~100 tokens): The `name` and `description` fields are loaded at startup for all skills",
   "check": "description が metadata の目安（約 100 tokens）から大きく外れていない。手順や観点は本文か references/ にある",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "review-skill",
-    "skill-authoring-guide",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "agentskills-spec",
+      "locator": "https://agentskills.io/specification#progressive-disclosure",
+      "quote": "**Metadata** (\\~100 tokens): The `name` and `description` fields are loaded at startup for all skills",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://agentskills.io/specification",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code",
-    "api",
-    "claude-ai"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://agentskills.io/specification#progressive-disclosure",
-  "additional_section_urls": [
-    "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#how-skills-work"
-  ],
-  "note": "2026-12-24（CR-212）: 仕様の文から末尾のピリオドが無くなったので quote を合わせた（語は同じ）。"
+  "ext": {
+    "category": "skills",
+    "applies_to": [
+      "claude-code",
+      "api",
+      "claude-ai"
+    ],
+    "used_by": [
+      "skills-audit",
+      "review-skill",
+      "skill-authoring-guide",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#how-skills-work"
+    ],
+    "note": "2026-12-24（CR-212）: 仕様の文から末尾のピリオドが無くなったので quote を合わせた（語は同じ）。",
+    "official_normativity": "recommendation"
+  }
 }

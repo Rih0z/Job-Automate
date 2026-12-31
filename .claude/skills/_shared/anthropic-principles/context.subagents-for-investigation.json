@@ -1,26 +1,32 @@
 {
   "id": "context.subagents-for-investigation",
-  "category": "context",
-  "source": "best-practices",
-  "section": "Know what subagents cost",
-  "statement": "長い出力（全テスト実行・広範な検索）を main の会話に残したくない時は subagent に委ねる。ただし context 保護だけが目的の委譲は不要になりつつあり、subagent は別途 token を消費する。",
-  "quote": "Keeping long output, like a full test run or a wide search, out of your main conversation",
+  "title": "Know what subagents cost",
+  "statement": "並行作業、長い調査出力の分離、独立レビューにはサブエージェントを使える。追加トークンが必要なので、コンテキスト保護だけの目的で常用する必要は薄い。同じ作業を subagent に渡しても答えは良くならない。効くのは、会話を見ていないレビュアーである。",
   "check": "生成 rules / skills で広範な調査を subagent に委譲する導線がある（任意）",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "best-practices",
+      "locator": "https://code.claude.com/docs/en/best-practices#know-what-subagents-cost",
+      "quote": "Keeping long output, like a full test run or a wide search, out of your main conversation",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#know-what-subagents-cost",
-  "current_statement": "並行作業、長い調査出力の分離、独立レビューにはサブエージェントを使える。追加トークンが必要なので、コンテキスト保護だけの目的で常用する必要は薄い。同じ作業を subagent に渡しても答えは良くならない。効くのは、会話を見ていないレビュアーである。",
-  "additional_section_urls": [
-    "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing"
-  ],
-  "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。"
+  "ext": {
+    "category": "context",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "additional_section_urls": [
+      "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing"
+    ],
+    "note": "2026-12-19（CR-100）: 公式の現行の文から 1 文を current_statement に足した。",
+    "official_normativity": "recommendation",
+    "legacy_statement": "長い出力（全テスト実行・広範な検索）を main の会話に残したくない時は subagent に委ねる。ただし context 保護だけが目的の委譲は不要になりつつあり、subagent は別途 token を消費する。"
+  }
 }

@@ -1,24 +1,30 @@
 {
   "id": "authoring.avoid-time-sensitive",
-  "category": "authoring",
-  "source": "skill-authoring",
-  "section": "Avoid time-sensitive information",
-  "statement": "時間とともに古くなる条件分岐（『〇年〇月以前は旧方式』等）を本文に書かない。必要なら『Old patterns』節に隔離する。",
-  "quote": "Don’t include information that will become outdated",
+  "title": "Avoid time-sensitive information",
+  "statement": "時間経過で古くなる記述を避ける。履歴が必要な場合は旧方式としてまとめる。",
   "check": "本文に日付で分岐する手順が無い（変更履歴の日付注記はこれに当たらない）",
-  "verified": true,
-  "used_by": [
-    "skills-audit",
-    "skill-authoring-guide",
-    "review-skill",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "skill-authoring",
+      "locator": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information",
+      "quote": "Don’t include information that will become outdated",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "agent-skills"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information",
-  "current_statement": "時間経過で古くなる記述を避ける。履歴が必要な場合は旧方式としてまとめる。"
+  "ext": {
+    "category": "authoring",
+    "applies_to": [
+      "agent-skills"
+    ],
+    "used_by": [
+      "skills-audit",
+      "skill-authoring-guide",
+      "review-skill",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "official_normativity": "recommendation",
+    "legacy_statement": "時間とともに古くなる条件分岐（『〇年〇月以前は旧方式』等）を本文に書かない。必要なら『Old patterns』節に隔離する。"
+  }
 }

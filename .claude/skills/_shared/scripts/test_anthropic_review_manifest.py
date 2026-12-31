@@ -60,15 +60,19 @@ with tempfile.TemporaryDirectory() as directory:
     related = catalog / (entry["id"] + ".json")
     original = related.read_bytes()
     modified = json.loads(original)
-    modified["current_statement"] = "Changed during review."
+    modified["statement"] = "Changed during review."
     related.write_text(json.dumps(modified), encoding="utf-8")
     run(append, *args, "--principle-manifest", manifest_file, expected=1)
-    modified = json.loads(original)
-    modified["fetched"] = "2001-01-01"
-    related.write_text(json.dumps(modified), encoding="utf-8")
+    related.write_bytes(original)
+    index = catalog / "index.json"
+    index_bytes = index.read_bytes()
+    dated = json.loads(index_bytes)
+    for source in dated["sources"]:
+        source["retrieved_on"] = "2001-01-01"
+    index.write_text(json.dumps(dated), encoding="utf-8")
     assert run(append, *args, "--principle-manifest", manifest_file).startswith("SAVED ")
     assert run(append, *args, "--principle-manifest", manifest_file).startswith("ALREADY_RECORDED ")
-    related.write_bytes(original)
+    index.write_bytes(index_bytes)
     assert run(append, *args, "--principle-manifest", manifest_file).startswith("ALREADY_RECORDED ")
     def state():
         return json.loads(run(gate, "--repo-root", root, "--json"))["skills"]["probe"]["state"]
@@ -78,11 +82,10 @@ with tempfile.TemporaryDirectory() as directory:
     assert state() == "PASS"
     related.write_bytes(original + b" ")
     assert state() == "PASS"
-    updated = json.loads(original)
-    updated["fetched"] = "2001-01-01"
-    related.write_text(json.dumps(updated), encoding="utf-8")
+    index.write_text(json.dumps(dated), encoding="utf-8")
     assert state() == "PASS"
-    updated["current_statement"] = "Changed review guidance."
+    updated = json.loads(original)
+    updated["statement"] = "Changed review guidance."
     related.write_text(json.dumps(updated), encoding="utf-8")
     assert state() == "STALE"
 print("PASS: evidence, changed input rejection, deduplication and record staleness")

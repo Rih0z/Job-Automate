@@ -372,7 +372,7 @@ class RepositoryDeclarationTests(unittest.TestCase):
     def test_migrating_declarations_do_not_grow(self):
         index = json.loads((HERE.parents[3] / BP_REL / "index.json").read_text(encoding="utf-8"))
         for entry in index["catalogs"]:
-            if entry["conformance"] != "migrating" or entry["id"] == "anthropic-principles":
+            if entry["conformance"] != "migrating":
                 continue
             with self.subTest(entry["id"]):
                 self.assertIn(entry["id"], self.MAX_COUNT)
@@ -387,7 +387,7 @@ class RepositoryDeclarationTests(unittest.TestCase):
         index = module.read_json(root / module.INDEX_REL)
         found = {cid: sum(expires is None for _, expires in module.source_expiries(data))
                  for cid, data in module.migrating_files(index, root)}
-        declared = {e["id"] for e in index["catalogs"] if e["conformance"] == "migrating"} - {"anthropic-principles"}
+        declared = {e["id"] for e in index["catalogs"] if e["conformance"] == "migrating"}
         self.assertEqual(set(found), declared)  # 読み落としたまま合格しない
         self.assertLessEqual(declared, set(self.MAX_UNDATED))
         for cid, count in found.items():
@@ -546,6 +546,12 @@ class FailingTests(Base):
     def test_missing_registered_path_fails(self):
         self.tree.index["catalogs"][1]["path"] = ".claude/skills/foo/criteria/missing.json"
         self.assert_fails_with(self.check(), "legacy: path")
+
+    def test_sources_dates_must_be_iso(self):
+        for value in ("20261002", "2026-10-2"):
+            with self.subTest(value):
+                self.tree.catalog["sources"][0]["retrieved_on"] = value
+                self.assert_fails_with(self.check(), self.tree.catalog["sources"][0]["id"], "retrieved_on")
 
     def test_unhashable_ids_fail_not_crash(self):
         cases = [
@@ -1678,6 +1684,37 @@ class SplitCatalogTests(ScanBase):
         self.write_text(SPLIT_REL + "/rules.second.json", '{"id": "rules.second", ' + text[1:])
         self.assert_input_error(run_cli("check", "--root", self.tree.root), "rules.second.json", "duplicate key id")
 
+    def test_split_index_that_is_not_one_object_exits_2(self):
+        index = json.dumps(self.tree.split["index"], ensure_ascii=False)
+        for name, text, needle in (
+                ("配列", '["%s"]' % self.MARK, "object"), ("null", "null", "object"), ("文字列", '"%s"' % self.MARK, "object"),
+                ("重複キー", '{"title": "%s", ' % self.MARK + index[1:], "duplicate key title")):
+            with self.subTest(name):
+                self.tree.write()
+                self.write_text(SPLIT_REL + "/index.json", text)
+                process = run_cli("check", "--root", self.tree.root)
+                self.assert_input_error(process, "index.json" if name == "重複キー" else "split", needle)
+                self.assertEqual(process.stdout, "")
+                self.assertNotIn(self.MARK, process.stderr)
+
+    def test_deeply_nested_json_is_an_input_error(self):
+        deep = "[" * 100000 + '"%s"' % self.MARK + "]" * 100000
+        for rel in (BP_REL + "/index.json", GENERAL_REL, SPLIT_REL + "/index.json", SPLIT_REL + "/rules.second.json"):
+            with self.subTest(rel):
+                self.tree.write()
+                self.write_text(rel, deep)
+                process = run_cli("check", "--root", self.tree.root)
+                self.assert_input_error(process, rel.rsplit("/", 1)[1], "入れ子が深過ぎる")
+                self.assertEqual(len(process.stderr.splitlines()), 1)
+                self.assertNotIn(self.MARK, process.stdout + process.stderr)
+
+    def test_deep_json_of_the_shared_reader_is_an_input_error(self):
+        self.write_text("doc.json", "[" * 100000 + "]" * 100000)
+        script = HERE.parents[1] / "architecture-diagram-docs" / "scripts" / "check_doc_practices.py"
+        process = subprocess.run([*PYTHON, str(script), "check", str(self.tree.root / "doc.json")],
+                                 capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assert_input_error(process, "doc.json", "入れ子が深過ぎる")
+
     def test_split_catalog_does_not_open_a_file_outside(self):
         # 外に正しい形の file があっても、ID の形で断る
         self.tree.write_json(".claude/skills/_shared/x.json", make_practice(id="../x"))
@@ -1685,6 +1722,15 @@ class SplitCatalogTests(ScanBase):
             with self.subTest(identifier):
                 self.tree.split["index"]["practices"] = ["hooks.first", "rules.second", identifier]
                 self.assert_input_error(self.check(), "practices[2]")
+                module, opened = load_module(), []
+                original = module.read_json
+                with mock.patch.object(module, "read_json", side_effect=lambda path: opened.append(Path(path)) or original(path)), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(module.main(["check", "--root", str(self.tree.root)]), 2)
+                allowed = [self.tree.path(rel).resolve() for rel in (BP_REL + "/index.json", LEDGER_REL, GENERAL_REL, SPLIT_REL)]
+                self.assertTrue(opened)
+                for path in (path.resolve() for path in opened):
+                    self.assertTrue(path in allowed or allowed[-1] in path.parents, path)
 
     def test_string_practices_in_a_single_file_fail(self):
         self.tree.catalog["practices"] = ["vc.small-changes"]
@@ -1692,7 +1738,7 @@ class SplitCatalogTests(ScanBase):
 
     def test_id_prefixes_allow_only_the_listed_heads(self):
         self.assert_ok(self.check())
-        for identifier in ("skills.third", "split.third"):  # 一覧に無い頭と、領域名を頭にした ID
+        for identifier in ("skills.third", "split.third", "hooks.", "hooks..x"):  # 一覧に無い頭、領域名の頭、頭の後ろの形の違い
             with self.subTest(identifier):
                 self.reset()
                 self.tree.split["index"]["practices"].append(identifier)

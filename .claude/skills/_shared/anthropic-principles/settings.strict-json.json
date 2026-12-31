@@ -1,19 +1,25 @@
 {
   "id": "settings.strict-json",
-  "category": "settings",
-  "source": "settings",
-  "section": "Edit a settings file",
+  "title": "Edit a settings file",
   "statement": "settings.json は厳密な JSON。// のコメントや末尾のカンマは構文エラーになり、そのファイルの設定（hooks・permission rules を含む）が効かなくなる。",
-  "quote": "Settings files are strict JSON: a `//` comment or a trailing comma is a syntax error",
   "check": "settings.json が JSON として読める（コメント・末尾カンマが無い）",
-  "verified": true,
-  "used_by": [],
-  "source_url": "https://code.claude.com/docs/en/settings",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "settings",
+      "locator": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
+      "quote": "Settings files are strict JSON: a `//` comment or a trailing comma is a syntax error",
+      "quote_kind": "verbatim"
+    }
   ],
-  "normativity": "requirement",
-  "section_url": "https://code.claude.com/docs/en/settings#edit-a-settings-file",
-  "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。"
+  "ext": {
+    "category": "settings",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [],
+    "verified": true,
+    "note": "2026-12-01 の再取得（CR-34）で新設。各 skill の観点への組み込みは未実施。",
+    "official_normativity": "requirement"
+  }
 }

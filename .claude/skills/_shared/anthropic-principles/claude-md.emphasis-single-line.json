@@ -1,25 +1,31 @@
 {
   "id": "claude-md.emphasis-single-line",
-  "category": "claude-md",
-  "source": "best-practices",
-  "section": "What you can stop doing",
-  "statement": "指示は平易に書く。強調を重ねると規則が過剰に適用される。例外なしで守らせる規則は hook か deny に移す。",
-  "quote": "Current ones follow a plainly worded line, and piling on emphasis mostly makes Claude over-apply the rule.",
+  "title": "What you can stop doing",
+  "statement": "指示を平易に記す。重要な指示が長いファイルに埋もれるなら短くし、例外なしで強制する規則は hook や deny に移す。",
   "check": "IMPORTANT / YOU MUST などの強調が積み重なっておらず、例外なしで守らせる規則は hook か deny にある",
-  "verified": true,
-  "used_by": [
-    "agent-harness-bootstrap",
-    "harness-setup-review",
-    "skills-audit",
-    "harness-compliance-audit"
+  "normativity": "should",
+  "evidence": [
+    {
+      "source_id": "best-practices",
+      "locator": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+      "quote": "Current ones follow a plainly worded line, and piling on emphasis mostly makes Claude over-apply the rule.",
+      "quote_kind": "verbatim"
+    }
   ],
-  "source_url": "https://code.claude.com/docs/en/best-practices",
-  "fetched": "2026-12-24",
-  "applies_to": [
-    "claude-code"
-  ],
-  "normativity": "recommendation",
-  "section_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
-  "current_statement": "指示を平易に記す。重要な指示が長いファイルに埋もれるなら短くし、例外なしで強制する規則は hook や deny に移す。",
-  "note": "2026-12-01 再取得: 現行は強調を勧めない方向（What you can stop doing の表）。check の欄から運用者の数値（5 件以下）を外した（policy: 公式に無い運用判断を入れない）。"
+  "ext": {
+    "category": "claude-md",
+    "applies_to": [
+      "claude-code"
+    ],
+    "used_by": [
+      "agent-harness-bootstrap",
+      "harness-setup-review",
+      "skills-audit",
+      "harness-compliance-audit"
+    ],
+    "verified": true,
+    "note": "2026-12-01 再取得: 現行は強調を勧めない方向（What you can stop doing の表）。check の欄から運用者の数値（5 件以下）を外した（policy: 公式に無い運用判断を入れない）。",
+    "official_normativity": "recommendation",
+    "legacy_statement": "指示は平易に書く。強調を重ねると規則が過剰に適用される。例外なしで守らせる規則は hook か deny に移す。"
+  }
 }

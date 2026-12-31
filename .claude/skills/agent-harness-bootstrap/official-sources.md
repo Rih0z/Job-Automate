@@ -22,4 +22,12 @@ SKILL.md「公式準拠の核」から分離した取得対象表。生成・レ
 
 取得後、冒頭に「取得日時 + 確認した現行原則の要点」を出力してから生成・レビューに進む。
 
-**構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/<原則ID>.json` を参照する。各項目に公式節、適用先、規範性を保持する。生成・レビュー開始時はリポジトリのルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない。取得できなかった出典には `--unavailable 出典ID=理由` を付けて動かし直す）。この script か集約 JSON が無い配置では命令を省き、上の表の URL の取得の結果で判定する（取得も失敗したら、判定を確定せず中断する）。生成・レビューでは、答えが `USE` でも上の表の URL を取得する。照合できた出典だけ、同一出典を参照する項目の取得日を揃えて正本を更新する。全出典を照合した後に索引の legacy.fetched を進め、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --render .claude/skills/_shared/anthropic-best-practices.json` で互換用ファイルを再生成する。旧形式のみの配布では、公式照合結果を旧ファイルに反映する。移植対象のファイル契約は `provenance.json` に従う。判定を確定しない時は、取得できるまで中断する。
+**構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/<原則ID>.json` を参照する。各項目に公式節（`evidence` の `locator`）、適用先（`ext.applies_to`）、規範性（`ext.official_normativity`）を保持する。生成・レビュー開始時はリポジトリのルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない。取得できなかった出典には `--unavailable 出典ID=理由` を付けて動かし直す）。この script か集約 JSON が無い配置では命令を省き、上の表の URL の取得の結果で判定する（取得も失敗したら、判定を確定せず中断する）。生成・レビューでは、答えが `USE` でも上の表の URL を取得する。照合できた出典だけ、`index.json` の `sources` の `retrieved_on` を進めて正本を更新する（照合の条件は下の「引用の照合」）。全出典を照合した後に`index.json` の `ext.legacy.fetched` を進め、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --render .claude/skills/_shared/anthropic-best-practices.json` で互換用ファイルを再生成する。旧形式のみの配布では、公式照合結果を旧ファイルに反映する。移植対象のファイル契約は `provenance.json` に従う。判定を確定しない時は、取得できるまで中断する。
+
+**引用の照合**: 出典の取得日を進めてよいのは、その出典を引く原則の文を公式の節と照らし終え、さらに引用の照合に通った出典だけ。引用の照合だけでは進めない。登録簿 `.claude/skills/_shared/best-practices/index.json` がある所では、引用の照合を次の順で行う。
+
+1. 毎回新しい空のディレクトリを `.tmp/` の下に作る（前の本文が残った置き場を使うと、取れなかった出典を古い本文と照らして合格にする）。
+2. `python .claude/skills/_shared/scripts/best_practices_catalog.py fetch --catalog anthropic-principles --out <その置き場>`
+3. `python .claude/skills/_shared/scripts/best_practices_catalog.py check --sources-dir <その置き場> --require-bodies anthropic-principles`
+
+2 か 3 が 0・1 以外で終わった時と、3 の出力に照合の件数（`bodies of conformant: verified=…`）が無い時は、照合ができていないので、どの出典も進めない。それ以外の時は、2 に取得の失敗の行が無く、3 にその出典の行もその出典を引く原則の行も無い出典が、照合に通った出典になる。通らない出典があっても、ほかの出典は進めてよい。一部だけ進めた時も、上の `--render` で集約を作り直す。`ext.legacy.fetched` は、全部の出典を照らし終え、2 と 3 がどちらも 0 で終わった時だけ進める。登録簿か script が無い所では、引用が取った本文にあるかを読んで確かめる。
