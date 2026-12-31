@@ -9,11 +9,13 @@
   python skill_review_gate.py [--repo-root R] --verify-ledger   負債台帳の検証（0 = 問題なし / 1 = 改ざん / 2 = UNVERIFIABLE）
 終了コード: 0 / 1（--strict で要レビュー、--verify-ledger で改ざん）/ 2（引数不備・UNVERIFIABLE）/ 3（内部エラー）。
 判定表（上から順に最初に当たる行）: PASS / FAIL / INVALID / BASELINE_DEBT / STALE / UNREVIEWED。
+読めない記録（どの内容の採点かを言えない記録）があると、それより古い合格と、負債台帳の免除は使わず、UNREVIEWED にして名前を出す（CR-254）。
 標準ライブラリのみ。出力は UTF-8。環境変数 SKILL_REVIEW_REPO_ROOT・CLAUDE_PROJECT_DIR・SKILL_REVIEW_NOW でルート・現在日時を差し替えられる。
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -28,8 +30,9 @@ import skill_review_source as src  # noqa: E402
 NEEDS_REVIEW_STATES = ("FAIL", "INVALID", "STALE", "UNREVIEWED")
 
 
-def decide(cur_hash, records, ledger_entry, crit_sha, axes, min_score, manifest=None):
-    """判定表を上から順に当てる純粋関数。records は [(ファイル名, オブジェクト)]。(state, notes) を返す。"""
+def decide(cur_hash, records, ledger_entry, crit_sha, axes, min_score, manifest=None, unreadable=()):
+    """判定表を上から順に当てる純粋関数。records は [(ファイル名, オブジェクト)]、unreadable は読めない記録のファイル名。
+    (state, notes, UNREVIEWED にした理由の読めない記録) を返す。"""
     applicable, invalid_match, any_record = [], False, False
     has_current_target_snapshot = False
     for fname, rec in records:
@@ -71,17 +74,33 @@ def decide(cur_hash, records, ledger_entry, crit_sha, axes, min_score, manifest=
         if latest["reviewer"]["agent_id"] == "unavailable":
             notes.append("agent_id_unavailable")
         if latest["result"]["verdict"] == "PASS":
+            newer = not_older_than(latest["reviewed_at"], unreadable)
+            if newer:
+                return "UNREVIEWED", notes, newer
             if ledger_entry is not None:
                 notes.append("ledger_removable")
-            return "PASS", notes
-        return "FAIL", notes
+            return "PASS", notes, []
+        return "FAIL", notes, []
     if invalid_match:
-        return "INVALID", notes
+        return "INVALID", notes, []
     if not has_current_target_snapshot and isinstance(ledger_entry, dict) and ledger_entry.get("content_hash") == cur_hash:
-        return "BASELINE_DEBT", notes
+        if unreadable:
+            return "UNREVIEWED", notes, list(unreadable)
+        return "BASELINE_DEBT", notes, []
     if any_record:
-        return "STALE", notes
-    return "UNREVIEWED", notes
+        return "STALE", notes, []
+    return "UNREVIEWED", notes, list(unreadable)
+
+
+def not_older_than(reviewed_at, names):
+    """names のうち、reviewed_at と同じ秒か、それより新しい記録。名前の先頭に時刻が無い物は、分からないので入れる。"""
+    since = re.sub("[-:]", "", reviewed_at)
+    return [n for n in names if not re.match(r"\d{8}T\d{6}Z-", n) or n[:len(since)] >= since]
+
+
+def state_text(v):
+    """状態の語。読めない記録で UNREVIEWED にした時は、その名前を付ける（空白を入れない。hook が行を語で区切って読む）。"""
+    return v["state"] + ("（読めない記録:%s）" % "、".join(v["unreadable"]) if "unreadable" in v else "")
 
 
 def evaluate(root):
@@ -106,13 +125,16 @@ def evaluate(root):
         warnings.append("WARN: 公式原則カタログを確認できない: %s" % e)
     skills = {}
     for name in lib.skill_names(root):
-        cur, _files, unreadable = lib.skill_content(root, name)
-        records, rw = lib.load_records(root, name)
-        warnings.extend(rw)
-        state, notes = decide(cur, records, ledger.get(name), crit_sha, axes, min_score, manifest)
-        if unreadable:
-            warnings.append("WARN: %s に読めないファイル %d 件（追跡済みで作業ツリーに無い、または読めない。hash から除外した）" % (name, unreadable))
+        cur, _files, missing = lib.skill_content(root, name)
+        records, unreadable = lib.load_records(root, name)
+        warnings.extend("WARN: 記録ファイルを読めない（直し方は review-skill の SKILL.md の「gate と hook」）: %s/%s"
+                        % (name, lib.printable_name(n)) for n in unreadable)
+        state, notes, blocking = decide(cur, records, ledger.get(name), crit_sha, axes, min_score, manifest, unreadable)
+        if missing:
+            warnings.append("WARN: %s に読めないファイル %d 件（追跡済みで作業ツリーに無い、または読めない。hash から除外した）" % (name, missing))
         skills[name] = {"state": state, "notes": notes, "content_hash": cur}
+        if blocking:
+            skills[name]["unreadable"] = [lib.printable_name(n) for n in blocking]
     counts = {"PASS": 0, "BASELINE_DEBT": 0, "NEEDS_REVIEW": 0}
     for v in skills.values():
         counts[v["state"] if v["state"] in ("PASS", "BASELINE_DEBT") else "NEEDS_REVIEW"] += 1
@@ -130,7 +152,7 @@ def print_all(res):
             extra += "（台帳から外せる）"
         if "agent_id_unavailable" in v["notes"]:
             extra += "（WARN: reviewer.agent_id unavailable）"
-        print("%s: %s%s" % (name, v["state"], extra))
+        print("%s: %s%s" % (name, state_text(v), extra))
     for w in res["warnings"]:
         print(w)
     print(counts_line(res["counts"]))
@@ -173,7 +195,7 @@ def main_source(a):
         if v is None:
             print("WARN: skill が SRC に無い: %s" % n)
         elif v["state"] in NEEDS_REVIEW_STATES:
-            bad.append((n, v["state"]))
+            bad.append((n, state_text(v)))
     counts = {"PASS": 0, "BASELINE_DEBT": 0, "NEEDS_REVIEW": 0}
     for n in wanted:
         v = res["skills"].get(n)
@@ -237,7 +259,7 @@ def main(argv):
         print(json.dumps(res, ensure_ascii=False))
         return 0
     if a.strict:
-        bad = [(n, v["state"]) for n, v in res["skills"].items() if v["state"] in NEEDS_REVIEW_STATES]
+        bad = [(n, state_text(v)) for n, v in res["skills"].items() if v["state"] in NEEDS_REVIEW_STATES]
         for n, s in bad:
             print("NEEDS_REVIEW: %s %s" % (n, s))
         for w in res["warnings"]:

@@ -24,7 +24,7 @@ metadata:
 
 skill 1 つにつき、次を順に行う。
 
-引数が無い場合は `python .claude/skills/review-skill/scripts/skill_review_gate.py --all` を実行し、FAIL・INVALID・STALE・UNREVIEWED の対象を処理する。該当が無ければ終了する。
+引数が無い場合は `python .claude/skills/review-skill/scripts/skill_review_gate.py --all` を実行し、FAIL・INVALID・STALE・UNREVIEWED の対象を処理する。`（読めない記録:…）` が付く対象は、採点の前に「gate と hook」の節の順で直す。該当が無ければ終了する。
 
 1. 現在の内容 hash を取る: `python .claude/skills/review-skill/scripts/skill_review_gate.py --hash SKILL名`。この値を手順 4 まで保持する。
    - 先に `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない）。取得できない出典に付けた `--unavailable 出典ID=理由` は、手順 4 の命令にも同じ形で付けて記録に残す。
@@ -52,6 +52,10 @@ skill 1 つにつき、次を順に行う。
 ## gate と hook
 
 - `python .claude/skills/review-skill/scripts/skill_review_gate.py --all` で全 skill の状態を見る（PASS・FAIL・INVALID・BASELINE_DEBT・STALE・UNREVIEWED）。`--strict` は PASS と BASELINE_DEBT 以外があれば exit 1。
+- `UNREVIEWED（読めない記録:<ファイル名>）` は、どの内容の採点かを言えない記録（JSON でない、`target.content_hash` が無いなど）があり、それより古い合格と負債台帳の免除を使えない事を示す。hook の文には採点の案内しか出ないので、ここの順で直す。中身を推測で書き直さない。`target.content_hash` が正しい形なら、ほかの欄が壊れた記録はこの扱いにならず、ほかに合格があれば PASS のまま。
+  1. git の履歴に元の中身があれば戻す。その記録の答えに戻るので、不合格だったなら、いつものとおり skill を直して採点し直す。
+  2. 元の中身が無く、ファイル名が `20261231T123524Z-` の形の時刻で始まり、それが今より前なら、採点し直す。新しい合格の方が後になり、通る。
+  3. 元の中身が無く、名前がその形でないか、時刻が今より先なら、採点し直しても通らない。保存の script がふつうは付けない名前なので、中身を利用者に示し、確認を得てから記録の置き場の外へ移す。
 - git の hook（`.githooks/pre-commit`・`pre-push`）は基本的に使わない（KH-0019。`core.hooksPath` を設定しない。例外は、端末ローカルの対象の名前の混入を止める `.git/hooks/pre-push` と、ベストプラクティスのカタログの検査の `.git/hooks/pre-commit`〈CR-143〉で、どちらも skill のレビューの検査ではない）。仕組みは残してあり、`skill_review_gate.py --strict --skills=<名前> --source=INDEX|<sha>` で、その commit に入る skill だけを確定する内容とその中の記録で判定できる（終了コード 0 PASS・1 要レビュー・2 入力の誤り・3 評価不能）。git の hook が有効かは `--githooks-status`（0 有効・1 無効・3 不明）。有効にした場合は、別の session が担当する skill の未レビューでは止まらず、評価できない時は止める。
 - commit と push は PreToolUse の hook（`.claude/hooks/pre-git-skill-review-gate.sh`、Bash と PowerShell）が全件（`--all --strict`）で検査する。全件で未レビューの skill があっても、Bash のツールの単独の `git commit -m '…'`（git add は別のコマンド）と今の branch の単独の `git push` は、その commit・push に入る skill がどれも PASS で、判定の材料が作業ツリーと確定する内容で同じなら通す（`.claude/hooks/skill_review_narrow.py`。CR-91）。別のリポジトリへの commit は、Bash のツールの単独の `git -C '<絶対パス>' commit` なら、このリポジトリの skill が入らないので通す。同じリポジトリの別の作業ツリーへの、Bash のツールの単独の commit（その中で打つか、`git -C '<絶対パス>'` を付ける）は、その作業ツリーで全件を検査し、同じように入る skill だけで判定する。そこが全部 PASS でも、入る skill の stage した中身が検査した中身と違えば止める（違うかを確かめられない時は、知らせて通す）。相対パスの `-C` は場所を読まず、このリポジトリの全件で未レビューの skill があれば止める。送る道具 `push_own_commits.py`（`parallel-push-queue` skill）の起動も push とみなす（`--dry-run` も同じ）。Bash のツールの単独の起動で `--from` が絶対パスなら、`--sha` の commit に入る skill だけで同じように判定し、PowerShell からの起動と、`--from` の場所が決まらない書き方は止める。全件の検査そのものを評価できない時（python が無い・時間切れなど）は、知らせて通す。担当分の判定を評価できない時は止める。git の hook が有効な時だけ何もしない（その時は git の hook が担当分を検査する）。
 - Stop hook（`scripts/hook-skill-review-gate.sh`）は、この session が編集した未レビューの skill があると turn の終了を最大 3 回 block する（編集は同じ script が PostToolUse で session ごとに記録する。別の session の未レビューの skill は名前を知らせて通す。記録が無い・PostToolUse の登録が無い時は全件で block する。Bash で編集した skill は記録されない）。1 turn に 1 skill ずつ依頼する。上限に達すると未レビュー名を通知して通す。SessionStart では件数と整合検査の結果を表示する。

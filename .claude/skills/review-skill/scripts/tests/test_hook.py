@@ -262,6 +262,15 @@ class StopHook(HookBase):
         self.assertBlocks(r, "alpha")
         self.assertEqual(self.blocks(), 1)
 
+    def test_stop_hook_blocks_and_names_the_record_that_became_unreadable(self):  # CR-254
+        repo = self.mk(("alpha",))
+        h.pass_records(repo, reviewed_at="2026-10-10T00:00:00Z")
+        failed = h.write_record(repo, "alpha", reviewed_at="2026-10-18T00:00:00Z", result=h.make_result("FAIL"))
+        failed.write_bytes(b"{")
+        r = h.run_hook(repo, STOP_NEW)
+        self.assertBlocks(r, "alpha")
+        self.assertIn(failed.name, r.data["reason"])
+
 
 class SessionStartHook(HookBase):
     def test_session_start_hook_reports_counts_without_blocking(self):  # T23

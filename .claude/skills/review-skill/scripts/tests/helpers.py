@@ -51,8 +51,8 @@ TDD の Red 工程で先に書いた試験であり、本ファイルと各 test
 [hash の境界]  「テキスト」= 先頭 8000 バイトに NUL を含まない（index 7999 の NUL は含む=バイナリ、index 8000 の NUL は含まない=テキスト）。BOM は特別扱いしない
             （BOM 付きと無しは別 hash、BOM 付きの CRLF と LF は同じ hash）。core.autocrlf=true で commit・checkout した作業ツリー（CRLF）でも
             LF の作業ツリーと同じ hash。
-[壊れた記録]  記録ファイルが JSON として読めない: gate は例外を出さず、その記録は無視し（skill の hash と結びつけられない）、--json の warnings に
-            ファイル名を入れる。JSON として読めて target.content_hash が現在の hash と一致するが、必須キー欠落・型違い・整合不一致
+[壊れた記録]  記録ファイルが JSON として読めない: gate は例外を出さず、--json の warnings にファイル名を入れる。それより古い合格と台帳の免除は使わず、
+            UNREVIEWED にして unreadable に名前を出す（CR-254）。target.content_hash が 64 桁の 16 進でない記録も同じ。JSON として読めて target.content_hash が現在の hash と一致するが、必須キー欠落・型違い・整合不一致
             （PASS なのに must_pass_failures が空でない等）・reviewer.kind 不正のものは INVALID の候補（判定表の行 3）。INVALID は台帳より優先（行 3 が行 4 に優先）。
 [render の妥当性]  render は criteria の weight 合計を検査しない（検査は整合検査の criteria の役目）。合計が 100 でなくても生成して exit 0。
 [T15 の前提]  浅い clone の判定（git rev-parse --is-shallow-repository が true なら UNVERIFIABLE）が実装に暗黙に必要。git の無い・実行できない環境も同じく UNVERIFIABLE。

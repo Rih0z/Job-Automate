@@ -120,7 +120,7 @@
     ".claude/skills/review-oss-contribution/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/review-persona-analysis/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
     ".claude/skills/review-proposal/SKILL.md": {"status": "pending", "docs": ["docs/pages/skills-index.json"], "issue": "CR-187"},
-    ".claude/skills/review-skill/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"], "verified": [{"date": "2026-12-31", "commit_scope": ".claude/skills/review-skill/SKILL.md", "why": "変えたのは、原則の file を照らす時の欄の名前だけ（CR-82）。skills-index の行と注記は、用途・記録の置き場・hook の働きを書いていて、欄の名前に触れていないので変わらない"}]},
+    ".claude/skills/review-skill/SKILL.md": {"status": "reflected", "docs": ["docs/pages/skills-index.json#s1"], "verified": [{"date": "2027-01-01", "commit_scope": ".claude/skills/review-skill/SKILL.md", "why": "変えたのは、読めない記録がある時の扱いと直し方、手順からの案内だけ（CR-254）。skills-index の行と、記録の置き場・hook の働きの注記を読み、読めない記録の扱いには触れていないので変わらない"}]},
     ".claude/skills/review-skill/scripts/append_skill_review_record.py": {"status": "agent-doc", "docs": [".claude/skills/review-skill/SKILL.md"], "reason": "review-skill の手順で PASS の記録を保存する内部部品で、記録の仕組みは skills-index に説明済み"},
     ".claude/skills/review-skill/scripts/check_skill_review_consistency.py": {"status": "agent-doc", "docs": ["AGENTS.md", ".claude/skills/review-skill/SKILL.md"], "reason": "観点 JSON の整合をエージェントが確かめる内部の検査で、個別の説明は要らない"},
     ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh": {"status": "agent-doc", "docs": ["AGENTS.md", ".claude/skills/review-skill/SKILL.md"], "reason": "skill レビューの Stop hook の実体で、働きは skills-index の review-skill の節に仕組みとして書かれている"},

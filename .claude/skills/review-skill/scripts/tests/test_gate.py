@@ -617,5 +617,177 @@ class JapaneseUnderCp1252(RepoTestCase):
             self.assertTrue(re.search(r"[぀-ヿ一-鿿]", r.err), "拒否理由に日本語が含まれる: %r" % r.err)
 
 
+OLD, MID, NEW = "2026-10-10T00:00:00Z", "2026-10-15T00:00:00Z", "2026-10-18T00:00:00Z"
+RESCORED = "2026-10-19T00:00:00Z"
+
+
+class UnreadableRecords(RepoTestCase):
+    """どの内容の採点かを言えない記録（読めない記録）を、無かった事にしない（CR-254）。"""
+
+    def fresh(self, name, skills=("alpha",), git=False):
+        repo = h.make_repo(self.tmp / name, skills=skills, git=git)
+        h.pass_records(repo, names=["review-skill"] + [s for s in skills if s != "alpha"], reviewed_at=OLD)  # 混ざれば止まる、古い合格
+        return repo
+
+    def broken(self, repo, name, text="{"):
+        return h.write_text(repo / h.HISTORY_REL / "alpha" / name, text)
+
+    def failed_after_pass(self, name, **kw):
+        """前の合格（OLD）と、それより新しい不合格（NEW）がある repo と、不合格の記録の file。"""
+        repo = self.fresh(name, **kw)
+        h.write_record(repo, "alpha", reviewed_at=OLD)
+        return repo, h.write_record(repo, "alpha", reviewed_at=NEW, result=h.make_result("FAIL"))
+
+    def assertAlpha(self, repo, state, unreadable=None, warned=()):
+        """alpha の状態・止めた理由の名前・警告・--strict の終了コードを一度に見る。"""
+        data = h.gate_json(repo)
+        got = data["skills"]["alpha"]
+        self.assertEqual((got["state"], got.get("unreadable")), (state, unreadable), data)
+        warnings = [w for w in data["warnings"] if "記録ファイル" in w]
+        self.assertEqual([w.rsplit("alpha/", 1)[-1] for w in warnings], list(warned), data["warnings"])
+        self.assertEqual(h.run_gate(repo, "--strict").code, 0 if state in ("PASS", "BASELINE_DEBT") else 1)
+
+    def test_an_older_pass_does_not_cover_a_newer_failure_that_became_unreadable(self):
+        def as_directory(p):
+            p.unlink()
+            p.mkdir()
+
+        def short_hash(p):
+            text = p.read_text(encoding="utf-8")
+            current = h.skill_hash(p.parents[4], "alpha")
+            self.assertIn(current, text)
+            p.write_text(text.replace(current, current[:-1]), encoding="utf-8", newline="\n")
+
+        damages = {
+            "壊れた JSON": lambda p: p.write_bytes(b"{"),
+            "途中で切れた": lambda p: p.write_bytes(p.read_bytes()[:-20]),
+            "衝突の印": lambda p: p.write_bytes(b"<<<<<<< HEAD\n" + p.read_bytes() + b"=======\n>>>>>>> x\n"),
+            "UTF-8 でない": lambda p: p.write_bytes(p.read_bytes().replace(b"FAIL", b"FAIL\xff", 1)),
+            "配列": lambda p: p.write_bytes(b"[]"),
+            "null": lambda p: p.write_bytes(b"null"),
+            "空の object": lambda p: p.write_bytes(b"{}"),
+            "hash が 63 桁": short_hash,
+            "開けない（ディレクトリ）": as_directory,
+        }
+        for n, (label, damage) in enumerate(damages.items()):
+            with self.subTest(damage=label):
+                repo, failed = self.failed_after_pass("d%d" % n)
+                self.assertAlpha(repo, "FAIL")
+                damage(failed)
+                self.assertAlpha(repo, "UNREVIEWED", [failed.name], [failed.name])
+
+    def test_the_ledger_does_not_exempt_a_skill_that_has_an_unreadable_record(self):
+        for n, label in enumerate(("読めない記録だけ", "読める別の内容の記録が、より新しい")):
+            with self.subTest(records=label):
+                repo = self.fresh("l%d" % n)
+                h.write_ledger(repo, {"alpha": None})
+                if n:
+                    h.write_record(repo, "alpha", reviewed_at=NEW, content_hash="a" * 64)
+                self.assertAlpha(repo, "BASELINE_DEBT")
+                bad = self.broken(repo, "20261010T000000Z-deadbeef.json").name
+                self.assertAlpha(repo, "UNREVIEWED", [bad], [bad])
+
+    def test_unreadable_records_block_from_the_same_second_as_the_pass_onward(self):
+        for stamp, state in (("20261014T235959Z", "PASS"), ("20261015T000000Z", "UNREVIEWED"), ("20261015T000001Z", "UNREVIEWED")):
+            for passed in ("保存の script の名前", "時刻の無い名前"):  # 合格の側の時刻は、名前でなく reviewed_at
+                with self.subTest(unreadable=stamp, passed=passed):
+                    repo = self.fresh("%s-%d" % (stamp, len(passed)))
+                    record = h.write_record(repo, "alpha", reviewed_at=MID)
+                    if passed == "時刻の無い名前":
+                        record.rename(record.with_name("passed.json"))
+                    bad = self.broken(repo, stamp + "-deadbeef.json").name
+                    self.assertAlpha(repo, state, [bad] if state == "UNREVIEWED" else None, [bad])
+
+    def test_only_the_records_that_block_the_pass_are_named_as_the_reason(self):
+        repo = self.fresh("reason")
+        h.write_record(repo, "alpha", reviewed_at=MID)
+        old = self.broken(repo, "20261010T000000Z-deadbeef.json").name
+        new = self.broken(repo, "20261018T000000Z-deadbeef.json").name
+        self.assertAlpha(repo, "UNREVIEWED", [new], [old, new])
+
+    def test_a_record_whose_name_gives_no_past_time_blocks_until_it_is_moved_away(self):
+        for n, name in enumerate(("broken.json", "20261001-x.json", "29990101T000000Z-deadbeef.json")):
+            with self.subTest(name=name):
+                repo = self.fresh("n%d" % n)
+                h.write_record(repo, "alpha", reviewed_at=OLD)
+                bad = self.broken(repo, name)
+                self.assertAlpha(repo, "UNREVIEWED", [name], [name])
+                h.write_record(repo, "alpha", reviewed_at=RESCORED)
+                self.assertAlpha(repo, "UNREVIEWED", [name], [name])
+                bad.unlink()
+                self.assertAlpha(repo, "PASS")
+
+    def test_a_later_pass_clears_an_unreadable_record(self):
+        repo, failed = self.failed_after_pass("rescored")
+        failed.write_bytes(b"{")
+        h.write_record(repo, "alpha", reviewed_at=RESCORED)
+        self.assertAlpha(repo, "PASS", None, [failed.name])
+
+    def test_restoring_the_record_brings_back_its_own_verdict(self):
+        for verdict in ("PASS", "FAIL"):
+            with self.subTest(verdict=verdict):
+                repo = self.fresh("restore-" + verdict)
+                h.write_record(repo, "alpha", reviewed_at=OLD)
+                latest = h.write_record(repo, "alpha", reviewed_at=NEW, result=h.make_result(verdict))
+                original = latest.read_bytes()
+                latest.write_bytes(original[:-20])
+                self.assertAlpha(repo, "UNREVIEWED", [latest.name], [latest.name])
+                latest.write_bytes(original)
+                self.assertAlpha(repo, verdict)
+
+    def test_a_skill_with_only_unreadable_records_is_unreviewed_and_names_them(self):
+        for n, text in enumerate(("{}", "{")):
+            with self.subTest(text=text):
+                repo = self.fresh("only%d" % n)
+                bad = self.broken(repo, "20261010T000000Z-deadbeef.json", text).name
+                self.assertAlpha(repo, "UNREVIEWED", [bad], [bad])
+                self.assertIn(bad, h.run_gate(repo, "--strict").out.split("NEEDS_REVIEW: alpha ", 1)[1].splitlines()[0])
+
+    def test_other_reasons_for_review_are_not_replaced(self):
+        def edited(repo):
+            h.write_record(repo, "alpha", reviewed_at=OLD)
+            p = repo / h.SKILLS_REL / "alpha" / "SKILL.md"
+            p.write_bytes(p.read_bytes() + b"x")
+
+        cases = {"FAIL": lambda repo: h.write_record(repo, "alpha", reviewed_at=OLD, result=h.make_result("FAIL")),
+                 "STALE": edited,
+                 "INVALID": lambda repo: h.write_record(repo, "alpha", reviewed_at=OLD, kind=None)}
+        for state, prepare in cases.items():
+            with self.subTest(state=state):
+                repo = self.fresh("keep-" + state)
+                prepare(repo)
+                bad = self.broken(repo, "20261018T000000Z-deadbeef.json").name
+                self.assertAlpha(repo, state, None, [bad])
+
+    def test_an_unreadable_record_does_not_stop_another_skill(self):
+        repo, failed = self.failed_after_pass("other", skills=("alpha", "bravo"), git=True)
+        failed.write_bytes(b"{")
+        h.git(repo, "add", "-A")
+        bravo = h.gate_json(repo)["skills"]["bravo"]
+        self.assertEqual((bravo["state"], "unreadable" in bravo), ("PASS", False))
+        self.assertEqual(h.run_gate(repo, "--strict", "--skills", "bravo", "--source", "INDEX").code, 0)
+
+    def test_the_line_names_every_blocking_record_and_stays_three_words(self):
+        repo = self.fresh("names")
+        h.write_record(repo, "alpha", reviewed_at=OLD)
+        names = [self.broken(repo, "20261018T00000%dZ-deadbeef.json" % n).name for n in range(4)]
+        self.broken(repo, "20261018T000004Z-with space.json")
+        out = h.run_gate(repo, "--strict").out
+        lines = [line for line in out.splitlines() if line.startswith("NEEDS_REVIEW: ")]
+        reason = "、".join(names + ["20261018T000004Z-with_space.json"])
+        self.assertEqual(lines, ["NEEDS_REVIEW: alpha UNREVIEWED（読めない記録:%s）" % reason])
+        self.assertEqual(len(lines[0].split()), 3)
+        warned = [line.split()[-1] for line in out.splitlines() if line.startswith("WARN: 記録ファイル")]
+        self.assertEqual(warned, ["alpha/" + name for name in names + ["20261018T000004Z-with_space.json"]])
+
+    def test_the_warning_does_not_say_the_record_was_ignored(self):
+        repo, failed = self.failed_after_pass("warning")
+        failed.write_bytes(b"{")
+        warnings = [line for line in h.run_gate(repo, "--strict").out.splitlines() if line.startswith("WARN: 記録ファイル")]
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("alpha/" + failed.name, warnings[0])
+        self.assertNotIn("無視", warnings[0])
+
+
 if __name__ == "__main__":
     unittest.main()

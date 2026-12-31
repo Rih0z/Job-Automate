@@ -394,5 +394,42 @@ class MutantRecordsFromWorktree(SourceTestCase):
         self.assertEqual(mutant.code, 0, "変異体（作業ツリーの記録を読む）は通してしまう。同じ場面で本物が止めるので、この試験は変異を殺す")
 
 
+class UnreadableRecordAtEveryEntry(SourceTestCase):
+    def test_every_entry_prints_the_same_line_for_an_unreadable_record(self):
+        repo = self.mk(("alpha",), git=True)
+        h.pass_records(repo, reviewed_at="2026-10-10T00:00:00Z")
+        failed = h.write_record(repo, "alpha", reviewed_at="2026-10-18T00:00:00Z", result=h.make_result("FAIL"))
+        failed.write_bytes(b"{")
+        h.git_commit_all(repo, "a broken record")
+        word = "alpha%s UNREVIEWED（読めない記録:" + failed.name + "）"
+        for args in (["--strict"], src_args("alpha"), src_args("alpha", "HEAD"), src_args("*", "HEAD")):
+            with self.subTest(args=args):
+                r = self.gate(repo, *args)
+                self.assertEqual(r.code, 1, r)
+                self.assertEqual([x for x in r.out.splitlines() if x.startswith("NEEDS_REVIEW: ")], ["NEEDS_REVIEW: " + word % ""])
+        with self.subTest(args="--all"):
+            self.assertIn(word % ":", self.gate(repo, "--all").out.splitlines())
+
+    def test_a_record_without_a_well_formed_content_hash_is_unreadable(self):
+        import skill_review_lib as lib
+        good = "0123456789abcdef" * 4
+        bad = {"target が無い": {}, "target が null": {"target": None}, "target が文字列": {"target": good}, "target が配列": {"target": [good]},
+               "hash が無い": {"target": {}}, "hash が null": {"target": {"content_hash": None}}, "hash が数": {"target": {"content_hash": 1}},
+               "hash が配列": {"target": {"content_hash": [good]}}, "hash が空": {"target": {"content_hash": ""}},
+               "63 桁": {"target": {"content_hash": good[:-1]}}, "65 桁": {"target": {"content_hash": good + "0"}},
+               "末尾に改行": {"target": {"content_hash": good + "\n"}},
+               "大文字": {"target": {"content_hash": good.upper()}}, "16 進でない": {"target": {"content_hash": good[:-1] + "g"}}}
+        for n, (label, record) in enumerate(bad.items()):
+            with self.subTest(record=label):
+                h.write_json(self.tmp / str(n) / h.HISTORY_REL / "alpha" / "bad.json", record)
+                h.write_json(self.tmp / str(n) / h.HISTORY_REL / "alpha" / "good.json", {"target": {"content_hash": good}})
+                readable, unreadable = lib.load_records(self.tmp / str(n), "alpha")
+                self.assertEqual(([name for name, _ in readable], unreadable), (["good.json"], ["bad.json"]))
+
+    def test_record_names_are_made_printable_as_one_word(self):
+        import skill_review_lib as lib
+        self.assertEqual(lib.printable_name("a b\tc\u3000d\ne\x1bf\udcffg採点.json"), "a_b_c_d_e_f_g採点.json")
+
+
 if __name__ == "__main__":
     unittest.main()

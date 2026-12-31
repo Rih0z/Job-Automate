@@ -403,17 +403,25 @@ def validate_record(rec, axes=None, min_score=None):
 
 
 def load_records(root, skill):
-    """([(ファイル名, オブジェクト)], [警告])。JSON として読めない記録は無視して警告にする。"""
+    """([(ファイル名, オブジェクト)], [読めない記録のファイル名])。どの内容の採点か（content_hash）を言えない記録は、読めない側に入れる。"""
     d = Path(root) / HISTORY_REL / skill
-    recs, warns = [], []
+    recs, unreadable = [], []
     if not d.is_dir():
-        return recs, warns
+        return recs, unreadable
     for f in sorted(d.glob("*.json")):
         try:
-            recs.append((f.name, loads(f.read_text(encoding="utf-8"))))
-        except (OSError, ValueError):
-            warns.append("WARN: 記録ファイルを JSON として読めない（無視）: %s/%s" % (skill, f.name))
-    return recs, warns
+            rec = loads(f.read_text(encoding="utf-8"))
+            if not re.fullmatch(r"[0-9a-f]{64}", rec["target"]["content_hash"]):
+                raise ValueError("content_hash の形が違う")
+            recs.append((f.name, rec))
+        except (OSError, ValueError, KeyError, TypeError):
+            unreadable.append(f.name)
+    return recs, unreadable
+
+
+def printable_name(name):
+    """ファイル名を、空白の無い 1 語として必ず出力できる形にする（hook が行を語で区切って読む）。"""
+    return "".join(c if c.isprintable() and not c.isspace() else "_" for c in name)
 
 
 def load_ledger(root):
