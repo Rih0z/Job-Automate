@@ -6,7 +6,7 @@ allowed-tools: Read Write Grep Glob WebSearch WebFetch Agent Bash(python .claude
 argument-hint: "<調査対象・問い>"
 metadata:
   provenance: author-preference
-  version: "1.4"
+  version: "1.5"
 ---
 
 # 段階的調査ワークフロー(ゲート付き反復)
@@ -80,7 +80,7 @@ while 終了条件を満たさない:
 
 ## Phase 5: レポート作成
 
-段階記録(`stage-NN.md`)を材料に、次の見出し構成でレポートを作成する(見出し名と順序は固定)。
+段階記録(`stage-NN.md`)を材料に、次の見出し構成でレポートを作成する(見出し名と順序は固定)。保存先は、利用者の指定があればそこ、無ければ `.tmp/staged-investigation/<調査名>/report.md` にする。
 
 ```
 # <調査対象> 調査レポート
@@ -136,7 +136,7 @@ python .claude/skills/_shared/scripts/list_review_records.py --target "<調査�
 
 Phase 2の方針とPhase 5のレポートのレビューは、それぞれの Phase の手順に書いた(起動規約は冒頭)。
 
-**永続化(Phase 5完了時)**: Phase 5のレビュー結果は、以下の review-record/v1 JSON（スキーマ: `.claude/skills/_shared/review-record.schema.json`）としても出力させ、`.claude/review-history/staged-investigation-workflow/` へ永続化する（各段階の逐次記録は上記 `.tmp/staged-investigation/` の作業ファイルで行い、review-history への永続化はPhase 5完了時の1回だけ行う）。`skill: "staged-investigation-workflow"`, `verdict` はレポートのレビューがPASS/FAILのどちらか、`blocking_findings` は「レポートレビュー」の 5 つの合否基準のうち満たさない物を 1 件 1 要素の文字列で全部(PASS なら空の配列)、`criteria` は「事実/解釈の分離」「代替仮説の有無」等のレビュー観点(`result` は `"pass"` か `"fail"`)、`sources_cited` は調査で参照した一次情報・URL一覧を入れる。
+**永続化(Phase 5完了時)**: Phase 5のレビュー結果は、以下の review-record/v1 JSON（スキーマ: `.claude/skills/_shared/review-record.schema.json`）としても出力させ、`.claude/review-history/staged-investigation-workflow/` へ永続化する（各段階の逐次記録は上記 `.tmp/staged-investigation/` の作業ファイルで行い、review-history への永続化はPhase 5完了時の1回だけ行う）。`skill: "staged-investigation-workflow"`, `verdict` はレポートのレビューがPASS/FAILのどちらか、`blocking_findings` は「レポートレビュー」の 5 つの合否基準のうち満たさない物を 1 件 1 要素の文字列で全部(PASS なら空の配列)、`criteria` は「レポートレビュー」の 5 つの合否基準を 1 つ 1 件で全部(`result` は `"pass"` か `"fail"`。否定結論が無くて (4) に当たる物が無い時は `"pass"` とし、`summary` に「否定結論なし」と書く)、`sources_cited` は調査で参照した一次情報・URL一覧を入れる。
 
 ```bash
 # レビューエージェントが出力したJSONを一時ファイルに保存した上で:
@@ -155,8 +155,11 @@ python .claude/skills/_shared/scripts/append_review_record.py <一時JSONファ�
   "blocking_findings": [],
   "score": null,
   "criteria": [
+    {"id": "confidence-cap", "name": "結論と確信度が上限に反していない", "result": "pass", "summary": "直接証拠があり、確信度は高", "source_urls": []},
     {"id": "fact-interpretation-split", "name": "事実と解釈の分離", "result": "pass", "summary": "2 と 3 が分かれている", "source_urls": []},
-    {"id": "alternative-hypotheses", "name": "代替仮説の有無", "result": "pass", "summary": "2 件を棄却理由つきで記載", "source_urls": []}
+    {"id": "alternative-hypotheses", "name": "代替仮説が棄却理由つきで 2 件以上", "result": "pass", "summary": "2 件を棄却理由つきで記載", "source_urls": []},
+    {"id": "exhaustive-check-for-negatives", "name": "否定結論の網羅的な確認", "result": "pass", "summary": "否定結論なし", "source_urls": []},
+    {"id": "limitations", "name": "調査の限界の記載", "result": "pass", "summary": "5 に確認できなかった点を記載", "source_urls": []}
   ],
   "sources_cited": ["<参照した一次情報のパスまたは URL>"],
   "summary": "レポートは確信度の上限と段階ゲートの基準を満たす"
@@ -189,3 +192,4 @@ skill 無しで同じ依頼をした場合との比較を観点にする。
 - 1.2 (2026-11-26): 手動専用の起動方法を冒頭に明記、方針とレポートのレビュー手順を各 Phase に記載、review-record の最小例・評価シナリオ・Write 権限を追加
 - 1.3 (2026-12-25): 記録に、満たさない合否基準の一覧（`blocking_findings`）を書くことと、判定と食い違う記録は保存されないこと、その時の直し方を追加（CR-213）
 - 1.4 (2026-12-30): 事前の許可を、シェルの全部から、過去の記録の検索と記録の保存の 2 つの命令に絞った（CR-253）
+- 1.5 (2027-01-01): レポートの保存先を決め、記録の `criteria` に合否の 5 基準を全部入れることにした（前は見本が 2 件だけで、判定していない基準があっても合格の記録になった。CR-215）。合否基準は変えていない
