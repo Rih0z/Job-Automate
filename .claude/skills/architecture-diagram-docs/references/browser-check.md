@@ -13,7 +13,7 @@
     const vb = s.viewBox.baseVal;
     const rects = [...s.querySelectorAll('rect')].map(r => r.getBBox());
     s.querySelectorAll('text').forEach(t => { const b = t.getBBox();
-      if (b.x < 0 || b.x + b.width > vb.width + 1 || b.y + b.height > vb.height + 1) out.push(i + ' viewBox: ' + t.textContent);
+      if (b.x < vb.x || b.y < vb.y || b.x + b.width > vb.x + vb.width + 1 || b.y + b.height > vb.y + vb.height + 1) out.push(i + ' viewBox: ' + t.textContent);
       const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
       const inside = rects.filter(r => cx > r.x && cx < r.x + r.width && cy > r.y && cy < r.y + r.height);
       if (inside.length) { const r = inside.reduce((a, c) => a.width * a.height < c.width * c.height ? a : c);

@@ -1,11 +1,11 @@
 ---
 name: architecture-diagram-docs
 description: "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・シーケンス図・選択肢の比較図・設計の決定（ADR）の図を、読み手が図だけで仕組みを理解できる形で作る・直す・検査する。図は 1 概念 1 枚の自己完結 HTML、観点は出典つきの JSON。Use when the user asks '図にして', '構成図を作って', 'アーキテクチャを図で説明して', 'データの流れを図にして', 'フローチャートを描いて', '設計の決定を記録して', 'OSS や案を図で比べて', 'ドキュメントを整備して', 'アーキテクチャの概要文書を作って'. 使わない場面: docs の入口の index.html とタブのページ（docs-portal-html）、スライド（slide-composition-planner 等）、記事の HTML（article-html-from-json）、企画書から技術仕様書を作る（specification）、日本語の文体の点検だけ（stop-ai-slop-jp）、グラフ・チャートと、記事・報告書の文書全体の読みやすさ（readable-tech-docs）。"
-allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/*) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/*) Bash(mktemp -d)
+allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture-diagram-docs/scripts/check_diagram_html.py *) Bash(python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check *) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_diagram_html.py) Bash(python -X utf8 -B .claude/skills/architecture-diagram-docs/scripts/test_check_doc_practices.py) Bash(mktemp -d)
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "3.0.3"
+  version: "3.0.4"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -177,7 +177,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 出典を足す時も、期限の切れた出典を取り直す時も、改版と URL の移転を確かめる時も、この手順で行う。期限の切れた出典は、`python .claude/skills/_shared/scripts/best_practices_catalog.py stale` の `doc-practices:` の行に出る。固定した本文の置き場は `.tmp/doc-sources`、今の本文を取る置き場は `.tmp/doc-sources-new`（どちらも git に入れない）。`fetch` は置き場に無い本文だけを保存し、既にある本文は上書きせず、今の本文と違えば `WARN: {id}:` で知らせる。
 
 1. 出典を足す時は、JSON に出典を足す。`retrieved_on` は本文を取る日（手順 2 を行う日。資料の公開日や更新日ではない）。`max_age_days`（取り直すまでの日数）は 365。製品の機能・書式・設定・API の説明で、URL が版や commit に固定されていない物は 180 にする（例: Mermaid の書式、Agent Skills の文書）。製品の会社が出していても、文書の書き方や考え方の手引きは 365。迷ったら 180。`sha256` は仮に 0 を 64 個並べる（残すと `check` が誤りにする）。
-2. `.tmp/doc-sources-new` に前の物があれば消し、今の本文を取る: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources-new`。`{id}: fetch:` に HTTP 404 が出た出典は、資料の今の置き場を探して `url` を直す（`publisher` と同じ発行元の repo・ドメインかを確かめる。写しや別人の置き場を出典にしない）。`url` を直したら、前の URL で取れた `{id}.html` があれば消してから、もう一度取る。
+2. `.tmp/doc-sources-new` に前の物があれば消し、今の本文を取る: `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py fetch .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --out .tmp/doc-sources-new`（外へ取りに行くので事前承認に入れていない。毎回の許可で行う）。`{id}: fetch:` に HTTP 404 が出た出典は、資料の今の置き場を探して `url` を直す（`publisher` と同じ発行元の repo・ドメインかを確かめる。写しや別人の置き場を出典にしない）。`url` を直したら、前の URL で取れた `{id}.html` があれば消してから、もう一度取る。
 3. `python .claude/skills/architecture-diagram-docs/scripts/check_doc_practices.py check .claude/skills/architecture-diagram-docs/criteria/doc-practices.json --sources-dir .tmp/doc-sources-new` を走らせる。終了コードが 2 か 3 なら、引用を照らしていない。先へ進まず、「エラーと対処」で直して走らせ直す。0 か 1 なら、行ごとに分ける（`WARN:` と `OK` で始まる行は知らせなので数えない）。**`sha256:` の行のほかに 1 行でも残っている出典は、引用を確かめたことにならないので、4. へ進めない。**
    - `quote: not found`: 引用が本文に無い。今の本文から引用を選び直し、別のエージェントに、引用が観点の文を支えるかを判定させてから、3. の `check` を走らせ直す。
    - `body:` で始まる行（`body: missing` は本文を取れなかった、`body: PDF …` は本文が PDF に変わった）: その出典の引用は 1 つも照らしていない。`quote: not found` が出ていなくても、引用が在ることにはならない。取得の一時的な失敗（時間切れなど）なら、同じ `url` で 2. からやり直す。ほかは、文字で読める頁を探して `url` を直し、2. からやり直す。見つからなければ、更新する出典に入れず、`retrieved_on` と `sha256` を変えないで、id と理由を報告に書く（足した出典なら JSON から外す）。
@@ -235,6 +235,7 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
+- 3.0.4: 事前の許可（`allowed-tools`）を、`scripts/` の下の全部から、手順が使う検査 2 つと試験 2 つの形だけにした（CR-253）。出典を取りに行く `fetch` を、毎回の確認に戻すため。フォルダの外の script を指す形（`scripts/../…`）には、前の許可でも当たらなかった（2.1.358 で、使い捨ての repo と skill で確かめた）。あわせて、図の文字のはみ出しの測り方（[references/browser-check.md](references/browser-check.md)）で、上の端から出た文字と、viewBox の始まりが 0 でない図も見るようにし、観点 technical-documentation.doc-42 に、出典が支えていない部分（`adaptation`）を書いた。観点の文と合否の決まりは変えていない。
 - 3.0.3: 事前の許可（`allowed-tools`）から `git grep` と `git show` を外した（CR-247）。その許可は、出力をファイルに書く指定や、別の命令を動かす指定の付いた命令にも当たるため。読むだけの形は、許可が無くても Claude Code が確認なしで動かす（2.1.358 で、使い捨ての repo と skill で確かめた）。
 - 3.0.2: 出典を取り直す手順で、本文が PDF に変わった出典の引用を、確かめないまま日付と `sha256` を新しくできたのを直した（CR-82）。`body:` で始まる行の全部と、形の誤りの行と、終了コード 2・3 でも、先へ進まない。検査 script は変えていない。
 - 3.0.1: 雛形 2 つで、タブを選んだまま Alt・Ctrl・Command・Shift と矢印・Home・End を押すと、ブラウザの動き（Alt と左右の矢印の「戻る」「進む」など）を止めてタブを替えていたのを直した（CR-249）。前の雛形から作った図は、タブの `keydown` の処理の先頭（`var j = …` の前）に、雛形と同じ 1 行を足すと直る（`click` の側にある似た行とは別）。

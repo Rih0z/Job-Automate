@@ -2685,6 +2685,7 @@
         }
       ],
       "rationale": "docs-writer は書き手自身がコードと照合する手順で、別のエージェントに任せることは述べていない。自己確認の見落としを避けるため、この repo の別エージェントのレビューの運用（CLAUDE.md の review-gate）に合わせて強めた。",
+      "adaptation": "出典が支えるのは「書いた内容が実装と動作に合うかを確かめる」まで。照らすのを、作った人とは別のエージェントが行うことは、この repo の足し分。",
       "ext": {
         "phase": "verification",
         "check_method": "agent",
