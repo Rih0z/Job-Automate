@@ -8,6 +8,7 @@
     "text": "決まりと skill への変更を、日付つきの 1 行で記録する。",
     "points": [
       "はじめに",
+      "2027-01",
       "2026-12",
       "2026-11"
     ]
@@ -32,6 +33,18 @@
         {
           "type": "p",
           "html": "Anthropic 公式ベストプラクティスへの逸脱・改善バックログ（公式原則ごとの採用状況と <code>CR-01</code>〜）は構造化データ → <a href=\"../.claude/skills/_shared/compliance-status.json\">.claude/skills/_shared/compliance-status.json</a>、再監査手順 → <a href=\"../.claude/skills/_shared/compliance-roadmap.md\">.claude/skills/_shared/compliance-roadmap.md</a>。"
+        }
+      ]
+    },
+    {
+      "id": "s2027-01",
+      "heading": "2027-01",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "<strong>01-01</strong>: 公開ソフトへの提案の審査（<code>review-oss-contribution</code> 1.8.0）で、参照を禁じたソースの写しを見逃す所を 2 つ直した（<code>CR-243</code>（検索から外れたファイルと、名前を変えた再提出を見逃さない））。参照を禁じたソースのファイルの全部の数と、検索が届いた数を比べ、検索から外れたままのファイルが 1 つでもあれば、独自性を満たしたと判定しない。画像や <code>.git</code> も外れたファイルに入るので、除いてよいと利用者が決めた写しを渡し直す。名前の一致で人の確認に回した候補は、候補のディレクトリの <code>_contamination-holds.md</code> に残し、名前を変えて出し直しても、確認の記載がそろうまで、独自性を満たしたと判定しない。4 基準と総合判定の規則は変えていない。"
+          ]
         }
       ]
     },
