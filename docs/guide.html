@@ -101,7 +101,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <h3>この仕組みで分からないこと</h3>
 <ul><li>未説明（<code>pending</code>）の実装を直しても、<code>commit</code> は止まらない</li><li>検査が見るのは、文書を直したかどうかだけである。直した所が実装の変更に合っているかは、審査で人か別のエージェントが確かめる</li><li>止めるのは Claude のツールから行う <code>commit</code> だけで、人が端末で直接行う <code>commit</code> は止まらない。課題を終える時に <code>python .claude/hooks/doc_hygiene.py check --all</code> を走らせると、登録漏れと表の誤りは見つかる。文書の直し忘れと、検査の範囲を狭める変更の大半は見ず、消した path への参照は知らせるだけなので、この 3 つは <code>python .claude/hooks/doc_hygiene.py check --staged --base &lt;前の commit&gt;</code> で見る</li><li>進み具合の欄に書いた内容が本当かは、検査では分からない</li></ul>
 <p class="note"><strong><code>CR-187</code>（実装と docs の対応を管理する）の進み具合</strong>　状態: 進行中　日付: 2026-12-28。済んだこと: 対応表、直し忘れの検査、一覧のページ、長期計画から各課題の文書へのリンクを作った。残り: ほかの 2 つのリポジトリの分。12 本の直しを残すかの返事。順位と概要: <a href="roadmap.html#tab-x-issue-cr-187">長期計画のこの課題のタブ</a>。</p>
-<p class="note"><strong><code>CR-256</code>（図の文字のはみ出しを正しく測る）の進み具合</strong>　状態: 進行中　日付: 2026-12-31。済んだこと: 回した文字で測り方が外れる事を、見本の図で確かめた。残り: 測り方を直し、長い手順書を使う場面ごとに分ける。順位と概要: <a href="roadmap.html#tab-x-issue-cr-256">長期計画のこの課題のタブ</a>。</p>
+<p class="note"><strong><code>CR-256</code>（図の文字のはみ出しを正しく測る）の進み具合</strong>　状態: 終えた　日付: 2027-01-01。済んだこと: 回した文字や動かした文字でも、画面に出る位置ではみ出しを測れる。使う場面の限られる手順は別のファイルに分けた。</p>
 <h3>まだ始めていない課題</h3>
 <p class="note"><strong><code>CR-177</code>（文書の検査が端末で落ちるのを直す）の進み具合</strong>　状態: 終えた　日付: 2026-12-28。済んだこと: 文書の検査が、端末の文字コードで落ちる所を直した。</p>
 </section>
