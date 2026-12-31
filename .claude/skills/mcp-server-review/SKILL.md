@@ -5,8 +5,8 @@ when_to_use: "MCP サーバーを作った・直した後、登録や公開の�
 argument-hint: "[MCP サーバーのディレクトリのパス] [general|log-analysis]"
 metadata:
   provenance: official-derived
-  version: "1.2.1"
-  updated: "2026-12-30"
+  version: "1.2.2"
+  updated: "2026-12-31"
 ---
 
 # MCP サーバーのレビュー（別エージェントで判定する）

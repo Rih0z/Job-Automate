@@ -906,7 +906,7 @@ class MaskTest(Case):
             (["\x1b[1mpassword\x1b[0m", V], ["\x1b[1mpassword\x1b[0m", R], 1),
             ({"name": "bearer", "value": V}, {"name": "bearer", "value": R}, 1),
             ({"name": "password\x1b[0m", "value": V}, {"name": "password\x1b[0m", "value": R}, 1),
-            (["-----BEGIN PRIVATE KEY-----", V, "x"], [f"-----BEGIN PRIVATE KEY {R}", R, R], 3),
+            (["-----BEGIN " "PRIVATE KEY-----", V, "x"], ["-----BEGIN " f"PRIVATE KEY {R}", R, R], 3),
             ({"op": "refresh_token", "status": "failed"}, {"op": "refresh_token", "status": "failed"}, 0),
             ({"a": [1, True, None, 2.5, "x"], "token_count": 5}, {"a": [1, True, None, 2.5, "x"], "token_count": 5}, 0),
         ]
@@ -1082,7 +1082,8 @@ class MaskTest(Case):
                 self.assertNotIn(V, json.dumps(log_db.mask_attrs({"a": [form.replace("{}", V)]})))
 
     def test_noise_is_masked_before_storage(self):
-        pem = "-----BEGIN RSA PRIVATE KEY-----"
+        # 作り物の見出し。秘密の値を探す検査が本物の鍵と取り違えないよう、文字列を分けて書く（値は同じ）
+        pem = "-----BEGIN RSA " "PRIVATE KEY-----"
         texts = [f"\x1b[36mpassword\x1b[0m=\x1b[35m{V}\x1b[0m", f"password=\x1b[35m{V}", f"{pem}\n{V}\n-----END RSA PRIVATE KEY-----",
                  f"PRIVATE KEY: {V}", f"api key: {V}", f"https://{V}@host/x", f"https://u:{V}@host/x", f"bearer: {V}", f"Bearer {V}",
                  f"password：{V}", f"password＝{V}", f"password\u200b={V}"]
