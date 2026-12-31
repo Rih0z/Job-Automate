@@ -1,0 +1,242 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-31",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-187",
+ "purpose": "評価できない時も止める hook の一覧（AGENTS.md）と、check --all で見えない物の説明（docs の案内）を、実際の動きに合わせた変更が、公式の原則と実物に合うかを確かめる（CR-187 実装と docs の対応を管理する）",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    "AGENTS.md": "9ff9e77091dabd2c093e70dd2119e53e42dfda5f",
+    "docs/pages/guide.json": "3cdcd4b342e7bff57a9f5bdc6eb1b310f4a34023"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "f682847597e2e31852c64515507ad930d2dc81c4",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "71673c2322b814d5c6900cffbc145390b4e81ef6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "bda2bd1a4e955392d157fafbfd9e51144171676a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "7d0269d596edcacd2a920d6c81aed432b9647f91",
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "423b5f9e15fe35d8a3868107c6e5db7c783fc08a",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    ".claude/skills/review-gate/criteria/harness-plan.json": "1a0c5710193c8a485f0ded108a0784129904bb94"
+   },
+   "previous": {
+    "AGENTS.md": "367188d71a3f00b0ad07d7ae75b1fa20dd8cf7df",
+    "docs/pages/guide.json": "3d26c1177a752d5a60d9403a8e0830d42e1c3a10"
+   },
+   "principles": [
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.line-necessity",
+    "claude-md.include-exclude",
+    "claude-md.size-target-200",
+    "claude-md.treat-like-code",
+    "claude-md.agents-md-import"
+   ],
+   "commands": [
+    {
+     "cmd": "python .claude/skills/docs-portal-html/scripts/build_portal.py verify docs/site.json",
+     "exit_code": 0,
+     "output": "ERROR 0 / WARN 0"
+    },
+    {
+     "cmd": "python .claude/hooks/doc_hygiene.py check --all",
+     "exit_code": 0,
+     "output": "violations=0 unregistered=0"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/file_issue.py check",
+     "exit_code": 0,
+     "output": "violations=0"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": "AGENTS.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "AGENTS.md:14",
+       "comment": "前の指摘は直った。足した skill レビューの hook の条件は、hooks-reference.md:99、review-skill/SKILL.md:56、pre-git-skill-review-gate.sh の担当分の判定（評価不能なら deny）と合う。送る場所を決められない時の分は、同じ行の後ろの括弧にある。Stop の 2 つの条件も、local_propagation.py・session_ledger.py・表の 104・105 行と合う。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "AGENTS.md:14",
+       "comment": "正本の文を括弧の最後へ移したので、「どれも」が一覧の hook を指すと読めるようになった。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "AGENTS.md:14",
+       "comment": "一覧は表の要約で、細かい条件は省かれている（例: 対象の名前の hook は、時間切れと異常終了なら設定の file が無くても止める。作者のアドレスの hook は、worktree で設定の有無を確かめられない時も止める。hooks-reference.md:96-97）。正本が表だと明記されたので欠陥とはしない。"
+      },
+      {
+       "criterion_id": "claude-md.line-necessity",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
+       "location": "AGENTS.md:14",
+       "comment": "条件は表と重なるが、毎回読まれる所に残す理由が計画に書かれた。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "location": "AGENTS.md:1-19",
+       "comment": "19 行で 200 行未満。行は増えていない。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "location": "CLAUDE.md:3",
+       "comment": "CLAUDE.md が @AGENTS.md で取り込んでいて、取り込み先がある（claude-md.agents-md-import も満たす）。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "location": "AGENTS.md:10",
+       "comment": "強調語のある行は 1 行で、3 箇所以下。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "location": "AGENTS.md:3,10,17",
+       "comment": "見出しで構造化されている。"
+      },
+      {
+       "criterion_id": "claude-md.include-exclude",
+       "severity": "info",
+       "location": "AGENTS.md:14",
+       "comment": "足した内容は hook の例外の振る舞いで、含める側に当たる。"
+      },
+      {
+       "criterion_id": "claude-md.treat-like-code",
+       "severity": "info",
+       "location": "AGENTS.md:14",
+       "comment": "今回の変更は、食い違いの点検と直しに当たる。/context all と /doctor の手順の有無は、変えた所に関わらないので見ていない。"
+      },
+      {
+       "criterion_id": "BP01,BP02,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00",
+       "severity": "info",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json",
+       "comment": "当てはまらない。対象は指示の file 1 つで、これらの種別を変えていない。検査の script は流さず、C01〜C04 は読んで判定した。"
+      }
+     ]
+    },
+    {
+     "schema": "review-result/v1",
+     "target": "docs/pages/guide.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "docs/pages/guide.json:275",
+       "comment": "前の指摘は直った。「検査の範囲を狭める変更の大半は見ず」は、doc_hygiene.py の H-5e の説明とコード、hooks-reference.md:98 の「H-5e の大半」と合う。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "docs/pages/guide.json:181",
+       "comment": "前の版から変わっていない。doc_hygiene.py の H-3 の説明、KH-0024、CLAUDE.md:145 と食い違わない。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "location": "docs/pages/guide.json:181,275",
+       "comment": "文書は機械検査の対象外の種別なので、読んで判定した。"
+      },
+      {
+       "criterion_id": "claude-md.line-necessity,claude-md.include-exclude,claude-md.size-target-200,claude-md.treat-like-code,claude-md.agents-md-import",
+       "severity": "info",
+       "location": "docs/pages/guide.json",
+       "comment": "当てはまらない。毎回読み込まれる指示の file ではなく、人向けの文書の正本。"
+      },
+      {
+       "criterion_id": "BP01,BP02,C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04",
+       "severity": "info",
+       "location": ".claude/skills/harness-compliance-audit/reference/checks.json",
+       "comment": "当てはまらない。対象の種別が違う。"
+      },
+      {
+       "criterion_id": "generated-html",
+       "severity": "info",
+       "location": "docs/guide.html",
+       "comment": "HTML の差分は、JSON の 2 か所と同じ文だけ（今回は 2 か所とも末尾まで見た）。verify は実行していない。"
+      }
+     ]
+    }
+   ],
+   "plan_review": {
+    "stage": "harness-plan",
+    "score": 92,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "na_criteria": [],
+    "findings": [
+     {
+      "criterion_id": "decidable_rules",
+      "severity": "low",
+      "comment": "最後の「主題 3・4 をもう一度見る」を誰が行うか（作成者と別のエージェントか）と、食い違いが出た時にどうするかが書かれていない。前の指摘のうち、審査の重さ・監査・読み手テストを省く理由・verify と check の時点は直った。",
+      "location": "計画:26"
+     },
+     {
+      "criterion_id": "coverage_by_inventory",
+      "severity": "low",
+      "comment": "探した語・範囲と、表の 10 行を一覧と突き合わせたことは書かれた。ただし、当たりの 1 件ごとの扱い（変える・対象外とその理由）と、範囲から外したパスの理由は無い。provenance.json も範囲に無いが、この審査で見た doc-hygiene の項は、すでに check --staged --base を案内していて直しは要らない。",
+      "location": "計画:15"
+     },
+     {
+      "criterion_id": "facts_current",
+      "severity": "low",
+      "comment": "変更の見出しが前の差分 change.patch を指したまま。今の作業ツリーと一致するのは change2.patch。見出しのパスを直す。",
+      "location": "計画:9"
+     }
+    ],
+    "missing_perspectives": [],
+    "matched_situations": [],
+    "profile": null,
+    "profile_mismatch": null,
+    "other_matching_profiles": [],
+    "pending_exclusions": [],
+    "out_of_scope_findings": [],
+    "new_in_unchanged": [],
+    "conditions": [],
+    "notes": [
+     "配点の内訳: user_intent 20/20、no_loophole 20/20、decidable_rules 18/20、consistency 15/15、coverage_by_inventory 10/15、facts_current 4/5、staging 5/5。",
+     "追記が入った後の plan.md を読み直して採点した。",
+     "前の指摘 6 件: skill レビューの hook の欠け・一覧に写しを残す理由・事実の読み直しの手順は直った。確かめの一覧と時点・再確認の担当・網羅の表は大半が直り、残りを上の low に書いた。",
+     "作業ツリーの HEAD との差が change2.patch と同じことを確かめた。",
+     "verify・check --all・file_issue.py check・commit の hook・CI は実行しておらず、合格の根拠にしていない。",
+     "hook・権限に止められた操作は無い。"
+    ]
+   }
+  }
+ ],
+ "audited": [
+  "監査PASS 9ff9e77091dabd2c093e70dd2119e53e42dfda5f AGENTS.md",
+  "監査PASS 3cdcd4b342e7bff57a9f5bdc6eb1b310f4a34023 docs/pages/guide.json"
+ ]
+}
