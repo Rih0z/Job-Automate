@@ -21,8 +21,7 @@
   list                     登録された全カタログの項目 ID・出典 ID・authority（migrating は ID と CR）を出す。
   stale [--today DATE] [--fail]
                            retrieved_on + max_age_days を過ぎた出典（当日はまだ期限内）と、この 2 つの欄が揃わず期限を
-                           判定できない出典を出す。migrating のファイルも読む（migrating のディレクトリは
-                           anthropic_catalog.py --freshness が見る）。--fail を付けると、1 件でもあれば 1。
+                           判定できない出典を出す。migrating のファイルも読む。--fail を付けると、1 件でもあれば 1。
                            登録したカタログを読めない時は、--fail が無くても 2。未来の retrieved_on は見つけない。
   scan                     カタログごとに、引いている手順と観点の file を出す。どこからも引かれない物と、
                            owner_skill の中から引かれない物があれば 1（書かれているかだけを見る）。
@@ -575,6 +574,9 @@ def validate_index(index, root, ledger):
             errors.append("%s: items: migrating で、path がファイルのカタログだけに書く" % where)
         in_general = full.parent == general_dir
         if entry.get("conformance") == "migrating":
+            if full.is_dir():
+                errors.append("%s: path: migrating のカタログは 1 つの JSON ファイルに限る（1 項目 1 file の前の形は読まない。"
+                              "登録簿が古い時は origin/main を取り込む）" % where)
             if in_general:
                 errors.append("%s: conformance: general/ のカタログは conformant に限る" % where)
             if cid not in allow:
@@ -1078,10 +1080,7 @@ def check_migrating(index, root):
         if not (isinstance(entry, dict) and entry.get("conformance") == "migrating" and _rel_path_ok(entry.get("path"))):
             continue
         cid, path = str(entry.get("id")), Path(root) / entry["path"]
-        if path.is_dir():
-            # 共通の形でない 1 項目 1 ファイルのカタログは、anthropic_catalog.py --check が中身を見る
-            results[cid] = (sum(p.name != "index.json" for p in path.glob("*.json")), "delegated")
-        elif path.is_file():
+        if path.is_file():
             data = read_catalog(path)
             if "items" not in entry:
                 errors.append("index: %s: items が要る（項目の置き場・出典の欄・項目の数。登録簿が古い時は "
@@ -1169,12 +1168,11 @@ def cmd_list(args, root):
 
 
 def _readable(entry, root):
-    """登録の行のカタログを、stale が読むか、ディレクトリとして anthropic_catalog.py に任せられるか。"""
+    """登録の行のカタログを、stale が読めるか。"""
     if not (isinstance(entry, dict) and isinstance(entry.get("id"), str) and _rel_path_ok(entry.get("path"))):
         return False
     path, conformance = Path(root) / entry["path"], entry.get("conformance")
-    return (conformance in CONFORMANCE and path.is_file()) or (conformance == "migrating" and path.is_dir()) \
-        or (conformance == "conformant" and catalog_exists(path))
+    return (conformance == "migrating" and path.is_file()) or (conformance == "conformant" and catalog_exists(path))
 
 
 def cmd_stale(args, root):

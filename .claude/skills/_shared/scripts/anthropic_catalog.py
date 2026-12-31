@@ -26,7 +26,7 @@ UNAVAILABLE_REASON = re.compile(r"http-[1-5][0-9]{2}|timeout|network|blocked")
 NEXT_TEXT = {
     "HOLD": "判定を確定しない（合格にも不合格にもしない）。この出力を保留の記録に残し、unavailable のある出典を取得できてから動かし直す。",
     "REFETCH": "refetch が true の出典の url を取得し、その出典を指す原則と照らす。食い違いは直し、原則の文と引用（本文に有るか）の両方を照合できた出典だけ、出典の取得日を進める。"
-               "sources の全部を照合できたら索引の集約の取得日（ext.legacy.fetched。前の形では legacy.fetched）も進め、--render で集約を作り直してから動かし直す。"
+               "sources の全部を照合できたら索引の集約の取得日（ext.legacy.fetched）も進め、--render で集約を作り直してから動かし直す。"
                "取得できない出典は取得日を進めず、--unavailable 出典ID=理由（http-NNN・timeout・network・blocked）を付けて動かし直す。"
                "カタログを直さない担当は、照合の結果を報告に書いて依頼元に更新を頼み、直るまで判定を確定しない。",
     "UNVERIFIED": "保存版で判定してよい。報告に「公式現行版との突合未実施」と、この出力を残す。",
@@ -160,19 +160,17 @@ def shared_item(item, identifier, sources):
 
 
 def load_catalog(directory, digests=None):
-    """Read index.json and one file per principle. Both shapes come back as the same (index, items).
-
-    The shared shape is best-practice-catalog/v1. The previous shape has "order" in its index.
-    """
-    index, sources = read_json(directory / "index.json"), None
+    """Read index.json and one file per principle: (index with legacy, order and by_kind; {ID: item})."""
+    index = read_json(directory / "index.json")
     if not isinstance(index, dict):
         raise ValueError("index: not a JSON object")
-    if index.get("schema") == SHARED_SCHEMA:
-        index, sources = shared_index(index)
-    elif "order" not in index:
-        raise ValueError("index: neither the shared shape (schema) nor the previous one (order)")
+    if index.get("schema") != SHARED_SCHEMA:
+        if "order" in index:
+            raise ValueError("index: previous catalog shape, no longer read; merge origin/main into this working tree")
+        raise ValueError(f"index: invalid schema (must be {SHARED_SCHEMA})")
+    index, sources = shared_index(index)
     ids = index["order"]
-    if not ids or any(not ID_PATTERN.fullmatch(identifier) for identifier in ids):
+    if any(not ID_PATTERN.fullmatch(identifier) for identifier in ids):
         raise ValueError("index contains no IDs or an invalid ID")
     if len(ids) != len(set(ids)):
         raise ValueError("index contains duplicate IDs")
@@ -183,55 +181,21 @@ def load_catalog(directory, digests=None):
     items = {}
     by_kind = {}
     for identifier in ids:
-        item = read_json(directory / f"{identifier}.json", digests)
-        if sources is not None:
-            item = shared_item(item, identifier, sources)
+        item = shared_item(read_json(directory / f"{identifier}.json", digests), identifier, sources)
         if item["id"] != identifier:
             raise ValueError(f"{identifier}: ID does not match filename")
-        for field in LEGACY_FIELDS[:7]:
-            if not isinstance(item[field], str) or not item[field].strip():
-                raise ValueError(f"{identifier}: invalid {field}")
-        if not isinstance(item["verified"], bool):
-            raise ValueError(f"{identifier}: invalid verified flag")
-        for field in ("used_by", "applies_to"):
-            values = item[field]
-            if not isinstance(values, list) or any(not isinstance(value, str) or not value for value in values):
-                raise ValueError(f"{identifier}: invalid {field}")
-        if not item["applies_to"] or item["normativity"] not in NORMATIVITY:
-            raise ValueError(f"{identifier}: missing or invalid applicability")
-        if not is_https(item["source_url"]):
-            raise ValueError(f"{identifier}: missing HTTPS source URL")
-        if item["normativity"] != "unverified" and not is_https(item.get("section_url")):
-            raise ValueError(f"{identifier}: missing HTTPS section URL")
-        if date.fromisoformat(item["fetched"]).isoformat() != item["fetched"]:
-            raise ValueError(f"{identifier}: noncanonical fetch date")
         items[identifier] = item
         kind = "skills" if item["category"] == "authoring" else item["category"]
         by_kind.setdefault(kind, []).append(identifier)
     for kind, category in (("agents", "subagents"), ("commands", "skills")):
         if category in by_kind:
             by_kind[kind] = by_kind[category]
-    if sources is not None:
-        index["by_kind"] = by_kind
-    elif index["by_kind"] != by_kind:
-        raise ValueError("target index differs from item categories")
-    return index, items
+    return {**index, "by_kind": by_kind}, items
 
 
 def render_legacy(index, items):
-    legacy = index["legacy"]
-    sources = {key: dict(value) for key, value in legacy["sources"].items()}
-    seen = {}
-    principles = []
-    for identifier, item in items.items():
-        key = item["source"]
-        attribution = {"url": item["source_url"], "fetched": item["fetched"]}
-        if key in seen and seen[key] != attribution:
-            raise ValueError(f"{identifier}: inconsistent attribution for {key}")
-        seen[key] = attribution
-        sources[key].update(attribution)
-        principles.append({field: item[field] for field in LEGACY_FIELDS if field in item})
-    return {**legacy, "sources": sources, "principles": principles}
+    principles = [{field: item[field] for field in LEGACY_FIELDS if field in item} for item in items.values()]
+    return {**index["legacy"], "principles": principles}
 
 
 def criteria_ids(criteria):
@@ -248,7 +212,7 @@ def judgment_digest(item):
     """Hash the source and content a reviewer uses, excluding cache metadata."""
     fields = {
         "id": item["id"],
-        "statement": item.get("current_statement", item["statement"]),
+        "statement": item["current_statement"],
         "applies_to": sorted(set(item["applies_to"])),
         "normativity": item["normativity"],
         "normativity_note": item.get("normativity_note", ""),

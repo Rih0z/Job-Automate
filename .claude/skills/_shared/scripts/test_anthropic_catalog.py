@@ -13,61 +13,9 @@ import unittest
 from unittest import mock
 
 shared = Path('.claude/skills/_shared')
-source = shared / 'anthropic-best-practices.json'
-old = json.loads(source.read_text(encoding='utf-8'))
 script = shared / 'scripts/anthropic_catalog.py'
 def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
-with tempfile.TemporaryDirectory() as temporary:
-    base = Path(temporary)
-    catalog = base / 'catalog'
-    catalog.mkdir()
-    kinds = {}
-    order = []
-    for item in old['principles']:
-        identifier = item['id']
-        order.append(identifier)
-        kind = 'skills' if item['category'] == 'authoring' else item['category']
-        kinds.setdefault(kind, []).append(identifier)
-        attribution = old['sources'][item['source']]
-        write(catalog / (identifier + '.json'), {**item, 'source_url': attribution['url'], 'fetched': attribution['fetched'], 'applies_to': ['fixture'], 'normativity': 'unverified'})
-    kinds.update(agents=kinds['subagents'], commands=kinds['skills'])
-    index = {'legacy': {k: v for k, v in old.items() if k != 'principles'}, 'order': order, 'by_kind': kinds}
-    write(catalog / 'index.json', index)
-    def run(*args, expected=0):
-        # -S: site-packages の .pth を読まない（読むと起動が重い端末がある。CR-235）
-        process = subprocess.run([sys.executable, "-S", str(script), str(catalog), *map(str, args)], capture_output=True, text=True)
-        assert process.returncode == expected, process.stderr
-        return process
-    run('--check', source)
-    run('--render', base / 'a.json')
-    run('--render', base / 'b.json')
-    assert (base / 'a.json').read_bytes() == (base / 'b.json').read_bytes()
-    paths = run('--resolve', '--kind', 'skills', '--id', kinds['rules'][0]).stdout.splitlines()
-    assert len(paths) == len(kinds['skills']) + 1
-    assert all(Path(path).is_absolute() for path in paths)
-    assert run('--resolve', '--kind', 'commands').stdout == run('--resolve', '--kind', 'skills').stdout
-    assert run('--resolve', '--kind', 'agents').stdout == run('--resolve', '--kind', 'subagents').stdout
-    run('--resolve', '--kind', 'unknown', expected=1)
-    run('--resolve', '--id', 'unknown.id', expected=1)
-    run('--resolve', expected=1)
-    write(catalog / 'index.json', {**index, 'order': [*order, order[0]]})
-    assert 'duplicate IDs' in run('--check', source, expected=1).stderr
-    write(catalog / 'index.json', index)
-    first = catalog / (order[0] + '.json')
-    item = json.loads(first.read_text(encoding='utf-8'))
-    write(first, {**item, 'source_url': 'https:///missing-host'})
-    assert 'missing HTTPS source URL' in run('--resolve', '--id', order[0], expected=1).stderr
-    first.write_text('{"id": "duplicate", ' + json.dumps(item)[1:], encoding='utf-8')
-    assert 'duplicate key id' in run('--resolve', '--id', order[0], expected=1).stderr
-    write(first, {**item, 'quote': ''})
-    assert 'invalid quote' in run('--resolve', '--id', order[0], expected=1).stderr
-    for field in ('id', 'category', 'source', 'section', 'statement', 'quote', 'check'):
-        write(first, {**item, field: ' '})
-        assert f'invalid {field}' in run('--resolve', '--id', order[0], expected=1).stderr or (
-            field == 'id' and 'ID does not match filename' in run('--resolve', '--id', order[0], expected=1).stderr), field
-    write(first, item)
-print('PASS: legacy parity, deterministic rendering, absolute path selection, empty/unknown/duplicate/missing-source rejection')
 
 # ---- 共通の形（best-practice-catalog/v1。index.json と 1 原則 1 file）。値は架空で、期待値は手で書いた ----
 sys.path.insert(0, str(script.parent.resolve()))
@@ -182,14 +130,12 @@ class SharedShape(unittest.TestCase):
 
     def test_new_shape_renders_the_same_aggregate(self):
         self.assertEqual(anthropic_catalog.render_legacy(*anthropic_catalog.load_catalog(self.write(NEW))), AGGREGATE)
-        # 前の形からも同じ物ができる（比べる相手の手書きの誤りを見つける）
-        self.assertEqual(anthropic_catalog.render_legacy(*anthropic_catalog.load_catalog(self.write(OLD))), AGGREGATE)
 
     def test_new_shape_keeps_the_judgment_digest(self):
         def digest(value):
             return anthropic_catalog.judgment_digest(anthropic_catalog.load_catalog(self.write(value))[1][FULL])
 
-        same = digest(OLD)
+        same = anthropic_catalog.judgment_digest(OLD_ITEMS[FULL])  # 共通の形へ移す前の項目の値から作った hash
         self.assertEqual(digest(NEW), same)
         for keys in (("statement", "x"), ("ext", "applies_to", ["a"]), ("ext", "official_normativity", "recommendation"),
                      ("ext", "normativity_note", "x"), ("ext", "additional_section_urls", []),
@@ -351,17 +297,54 @@ class SharedShape(unittest.TestCase):
                 self.assert_value_error(self.changed(FULL, "ext", field, [""]), "invalid ext." + field)
 
     def test_errors_that_the_gate_would_pass_are_value_errors(self):
-        """gate が受けない RecursionError・AttributeError を、前の形を読む時も集約を読む時も外へ出さない。"""
-        for name, shape in (("new", NEW), ("old", OLD)):
-            for stem in ("index", FULL):
-                with self.subTest(deep=stem, shape=name):
-                    self.assert_value_error({**shape, stem: DEEP}, stem, "nested too deeply")
+        """gate が受けない RecursionError を、カタログを読む時も集約を読む時も外へ出さない。"""
+        for stem in ("index", FULL):
+            with self.subTest(deep=stem):
+                self.assert_value_error({**NEW, stem: DEEP}, stem, "nested too deeply")
         with self.subTest("aggregate"), self.assertRaises(ValueError):
             anthropic_catalog.read_json(self.write({"aggregate": DEEP}) / "aggregate.json")
-        for field in ("source_url", "section_url"):
-            for wrong in (5, ["x"], None):
-                with self.subTest(old=field, wrong=wrong):
-                    self.assert_value_error({**OLD, FULL: {**OLD[FULL], field: wrong}}, FULL)
+
+    def test_old_shape_is_rejected_with_the_fix(self):
+        directory, aggregate, rubric, out = (self.write(OLD), self.base / "aggregate.json", self.base / "rubric.json",
+                                             self.base / "out.json")
+        write(aggregate, AGGREGATE)
+        write(rubric, {"axes": [{"criteria": [{"principles": [FULL]}]}]})
+        for args in (("--check", aggregate), ("--render", out), ("--resolve", "--id", FULL), ("--review-manifest", rubric)):
+            with self.subTest(args[0]):
+                process = self.cli(directory, *args)
+                self.assert_exit(process, 1)
+                self.assertEqual(process.stdout, "")
+                self.assertEqual(len(process.stderr.splitlines()), 1, process.stderr)
+                self.assertIn("previous catalog shape", process.stderr)
+                self.assertIn("origin/main", process.stderr)
+        self.assertFalse(out.exists())
+        self.assert_value_error(OLD, "previous catalog shape")  # gate が受けて不合格にする型
+
+    def test_old_shape_is_known_by_the_order_key(self):
+        for name, index in [("order が " + repr(order), {**OLD["index"], "order": order}) for order in ([], None, "x", 5, {})] + [
+                ("order と別の schema", {**OLD["index"], "schema": "other/v1"})]:
+            with self.subTest(name):
+                self.assert_value_error({**OLD, "index": index}, "previous catalog shape", "origin/main")
+
+    def test_unknown_shape_is_not_called_the_previous_one(self):
+        no_schema = {key: value for key, value in NEW["index"].items() if key != "schema"}
+        for name, index in [("schema が無い", no_schema)] + [
+                ("schema が " + repr(wrong), {**NEW["index"], "schema": wrong}) for wrong in ("other/v1", "", None, 5, ["x"], {"x": 1})]:
+            with self.subTest(name):
+                with self.assertRaises(ValueError) as caught:
+                    anthropic_catalog.load_catalog(self.write({**NEW, "index": index}))
+                self.assertIn("invalid schema", str(caught.exception))
+                self.assertNotIn("previous catalog shape", str(caught.exception))
+
+    def test_conditions_hidden_by_other_checks_are_value_errors(self):
+        for wrong in (" ", None, 5, ["x"]):  # unverified は https を求めないので、空でない文字列かの検査だけが断る
+            with self.subTest(locator=wrong):
+                value = self.changed(FULL, "ext", "official_normativity", "unverified")
+                value[FULL]["evidence"][0]["locator"] = wrong
+                self.assert_value_error(value, FULL, "invalid evidence.locator")
+        for wrong in (5, None, ""):
+            with self.subTest(practice=wrong):
+                self.assert_value_error(self.changed("index", "practices", [FULL, wrong]), "invalid practices")
 
     def test_gate_blocks_on_a_deeply_nested_principle(self):
         """skill の採点の gate が、読めない原則を「評価できない」（3。hook は通す）でなく、不合格（1）にする。"""
@@ -378,7 +361,7 @@ class SharedShape(unittest.TestCase):
         criteria.parent.mkdir(parents=True)
         write(criteria, rubric)
         write(skills / "_shared/anthropic-best-practices.json", AGGREGATE)
-        catalog = Path(shutil.copytree(self.write(OLD), skills / "_shared/anthropic-principles"))
+        catalog = Path(shutil.copytree(self.write(NEW), skills / "_shared/anthropic-principles"))
         env = {k: v for k, v in os.environ.items() if not k.startswith("SKILL_REVIEW_") and k != "CLAUDE_PROJECT_DIR"}
         env["SKILL_REVIEW_NOW"] = "2026-10-10T00:00:00Z"
 
@@ -418,11 +401,11 @@ class SharedShape(unittest.TestCase):
         select(BARE)
         self.assertEqual([entry["id"] for entry in manifest(NEW)["principles"]], [BARE])
         select(BARE, FULL)
-        new, old = manifest(NEW), manifest(OLD)
+        new = manifest(NEW)
         self.assertEqual([(entry["id"], entry["source_url"]) for entry in new["principles"]],
                          [(FULL, PAGE + "one#a"), (BARE, PAGE + "two#b")])
         self.assertEqual([entry["judgment_sha256"] for entry in new["principles"]],
-                         [entry["judgment_sha256"] for entry in old["principles"]])
+                         [anthropic_catalog.judgment_digest(OLD_ITEMS[identifier]) for identifier in (FULL, BARE)])
         process = self.cli(self.write(self.changed(FULL, "ext", "official_normativity", "unverified")),
                            "--review-manifest", rubric)
         self.assert_exit(process, 1)
@@ -434,6 +417,11 @@ class SharedShape(unittest.TestCase):
         for phrase in ("出典の取得日", "引用", "legacy.fetched", "ext.legacy.fetched", "--render"):
             self.assertIn(phrase, result["next_text"])
         self.assertNotIn("項目の取得日", result["next_text"])
+
+    def test_refetch_text_names_only_the_current_place(self):
+        text = anthropic_catalog.freshness(AGGREGATE, date(2026, 12, 1))["next_text"]
+        self.assertIn("索引の集約の取得日（ext.legacy.fetched）", text)
+        self.assertNotIn("前の形", text)
 
     def test_errors_do_not_echo_values(self):
         cases = [(FULL, "statement", [MARK]), (FULL, "evidence", 0, "quote", {"x": MARK}),

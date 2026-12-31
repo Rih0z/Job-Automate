@@ -196,10 +196,6 @@ class PassingTests(Base):
         # legacy は形の違うカタログだが、migrating なので最小の検査だけを当てる
         self.assert_ok(self.check())
 
-    def test_directory_catalog_path_passes(self):
-        self.tree.use_legacy_directory()
-        self.assert_ok(self.check())
-
     def test_list_outputs_ids(self):
         self.tree.write()
         process = run_cli("list", "--root", self.tree.root)
@@ -571,6 +567,15 @@ class FailingTests(Base):
         self.tree.index["migrating_allowlist"] = []
         self.assert_fails_with(self.check(), "legacy: path")
 
+    def test_migrating_directory_is_rejected_with_the_fix(self):
+        self.tree.use_legacy_directory()
+        self.tree.write_json(LEGACY_DIR_REL + "/index.json", {"legacy": {}, "order": ["rule.one"], "by_kind": {}})
+        self.tree.write_json(LEGACY_DIR_REL + "/rule.one.json", {"id": "rule.one"})
+        process = self.check()
+        self.assert_fails_with(process, "legacy: path: migrating", "origin/main")
+        self.assertNotIn("catalog\t", process.stdout)
+        self.assertNotIn("OK ", process.stdout)
+
     def test_authorities_mismatch_fails(self):
         del self.tree.index["authorities"]["book"]
         self.assert_fails_with(self.check(), "authorities")
@@ -771,20 +776,20 @@ class MigratingTests(Base):
 
     def test_check_prints_item_count_and_rule_for_every_catalog(self):
         self.tree.index["catalogs"].append({
-            "id": "dir", "path": LEGACY_DIR_REL, "domain": "dir", "owner_skill": None,
-            "conformance": "migrating", "cr": "CR-1"})
-        self.tree.index["migrating_allowlist"].append("dir")
-        for name in ("index.json", "x.json", "y.json", "z.md", "sub/w.json"):  # 直下の JSON だけを数える
-            self.tree.write_json(LEGACY_DIR_REL + "/" + name, {})
+            "id": "dir", "path": SPLIT_REL, "domain": "dir", "owner_skill": None, "conformance": "conformant", "cr": None})
+        self.tree.split = {"index": make_catalog(domain="dir", practices=["dir.x", "dir.y"]),
+                           "dir.x": make_practice(id="dir.x"), "dir.y": make_practice(id="dir.y")}
+        for name in ("z.md", "sub/w.json"):  # 直下の JSON だけを数える
+            self.tree.write_json(SPLIT_REL + "/" + name, {})
         process = self.check()
         self.assert_ok(process)
         lines = process.stdout.splitlines()
         self.assertEqual(lines[:3], [
             "catalog\tvc\tconformant\titems=1\trules=full",
             "catalog\tlegacy\tmigrating\titems=2\trules=minimal",
-            "catalog\tdir\tmigrating\titems=2\trules=delegated",
+            "catalog\tdir\tconformant\titems=2\trules=full",
         ])
-        self.assertTrue(lines[3].startswith("OK 3 catalogs (1 conformant)"), lines)
+        self.assertTrue(lines[3].startswith("OK 3 catalogs (2 conformant)"), lines)
         self.assertEqual(len(lines), 4)
 
     def test_failed_check_prints_no_catalog_lines(self):
@@ -1055,9 +1060,14 @@ class StaleTests(Base):
                     del self.tree.index["catalogs"]
                 self.assertEqual(self.stale("2026-11-02", "--fail")[0], 2)
 
-    def test_stale_skips_directory_catalog(self):
+    def test_stale_rejects_a_migrating_directory(self):
         self.tree.use_legacy_directory()
-        self.assertEqual(self.stale("2026-11-02", "--fail"), (0, []))
+        self.tree.write()
+        for extra in ((), ("--fail",)):
+            with self.subTest(extra):
+                process = run_cli("stale", "--root", self.tree.root, "--today", "2026-11-02", *extra)
+                self.assertEqual((process.returncode, process.stdout), (2, ""), process.stderr)
+                self.assertIn("catalogs[1]", process.stderr)
 
     def test_check_reports_undated_sources_and_passes(self):
         self.tree.legacy["sources"] = [{"id": "a"}, make_source()]
