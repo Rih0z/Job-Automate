@@ -5,7 +5,7 @@ disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(find:*) Bash(grep:*) Bash(ls:*) Bash(pwd:*) Bash(git ls-files:*) Bash(git rev-parse:*)
 metadata:
   provenance: author-preference
-  version: "1.3.6"
+  version: "1.3.7"
 ---
 
 # リポジトリ衛生パトロール
@@ -103,7 +103,7 @@ Total: X issues found
 ## 対応アクション
 
 - **HIGH**: 即時修正を提案(バージョン番号付きファイルは Git 履歴への統合、OS由来ゴミは削除+`.gitignore`追記)
-- **MEDIUM**: 報告後にユーザー確認を取って削除/移動
+- **MEDIUM**: 報告後にユーザー確認を取って、項目ごとの直し方で直す（`root_build_residue` は削除か移動。`gitignore_gaps` は `.gitignore` への追記と、`git rm --cached` で追跡だけを外すこと。`numeric_target_drift` は、数値を消して、強制する設定の行への参照に書き換えること。後の 2 つでは、ファイルを削除・移動しない）
 - **WARN**: 報告のみ(ユーザー判断)
 - **OK**: 項目の数だけを書く(対応は不要)
 
@@ -131,3 +131,4 @@ HIGH または MEDIUM の問題が検出された場合、修正を実施して�
 - 1.3.4 (2026-12-26): `gitignore_gaps` の precheck が 0 以外の時を、git 管理外（128）は「対象外」、git が無い時（127）などは「検査不能」に分けた。時間切れの扱い、項目の内訳の行、数値目標とみなさない行の例を足した（CR-223）。検査のコマンドと重さは変えていない。
 - 1.3.5 (2026-12-27): 目視の root_clutter が要確認の時に、対象のパスと理由と照らした記載を書く欄を足した。出力が空の項目の書き場所を、OK の数にそろえた（CR-233）。検査の項目と重さは変えていない。
 - 1.3.6 (2026-12-28): 根拠の項目の番号 1 つを、共通の形へ移した観点 JSON の id に直した (CR-82)。観点の文と判定は変えていない。
+- 1.3.7 (2027-01-01): MEDIUM の対応を項目ごとの直し方に分けた（前は全部「削除/移動」で、数値を書いた文書や追跡中のファイルの削除を提案しうる書き方だった）。`numeric_target_drift` に、実際の強制値の探し先と、探せなかった時は HIGH にしないことを足した（CR-215）。検査のコマンドと重さの区分は変えていない。
