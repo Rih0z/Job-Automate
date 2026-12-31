@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# stop-session-ledger-gate.sh — Stop hook: 振り分けていない指示と、完了と報告したのに満たしていない指示を 1 回の block にまとめて知らせる（stop_hook_active の turn は通す）。
+# stop-session-ledger-gate.sh — Stop hook: 振り分けていない指示と、完了と報告したのに満たしていない指示を 1 回の block にまとめて知らせる（stop_hook_active の turn は止めず、残りを systemMessage で知らせる）。
 #
 # 規則の本体: CLAUDE.md「利用者の新しい要望の扱い」（session-ledger。運用者の好み・CR-60）。
 # 処理は session_ledger.py hook stop に任せる（stdin の hook 入力をそのまま渡す）。台帳は <project>/.tmp/session-ledger/。

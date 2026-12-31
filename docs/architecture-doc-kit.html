@@ -79,7 +79,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s3" data-portal-subpanel>
 <h3>3. 他のプロジェクトへ入れる</h3>
 <h3>依頼して入れる（推奨）</h3>
-<ol><li>入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href="setup-guide.html">setup-guide.html</a>）</li><li><code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに、アーキテクチャ文書キットを入れて」のように依頼します</li><li>取り込む要素の選択で「アーキテクチャ文書キット」（由来台帳 <code>provenance.json</code> の <code>architecture-doc-kit</code>）を選びます</li></ol>
+<ol><li>入れたいプロジェクトの直下に、このリポジトリを clone し（名前は自由。例 <code>.setup-automate/</code>）、<code>.gitignore</code> に登録します（手順の詳細は <a href="setup-guide.html">setup-guide.html</a>）</li><li>その clone の中で Claude Code を起動し、「親ディレクトリに、アーキテクチャ文書キットを入れて」のように依頼します</li><li>取り込む要素の選択で「アーキテクチャ文書キット」（由来台帳 <code>provenance.json</code> の <code>architecture-doc-kit</code>）を選びます</li></ol>
 <h3>手でコピーする</h3>
 <p><code>.claude/skills/architecture-diagram-docs/</code> と <code>.claude/skills/_shared/scripts/best_practices_catalog.py</code>（観点の <code>JSON</code> の検査が使います）とこの文書を、同じ相対の場所にコピーし、Claude Code を起動し直します。検査の script の依存は Python 3.9 以上だけです（標準ライブラリのみ）。図の文字のはみ出しを測る式の試験には、Playwright と Chromium も要ります。図の <code>HTML</code> の検査は git の追跡を見るので、git の repo の中で使います。</p>
 </section>

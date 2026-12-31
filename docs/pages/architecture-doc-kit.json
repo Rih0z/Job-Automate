@@ -141,8 +141,8 @@
         {
           "type": "ol",
           "items": [
-            "入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
-            "<code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに、アーキテクチャ文書キットを入れて」のように依頼します",
+            "入れたいプロジェクトの直下に、このリポジトリを clone し（名前は自由。例 <code>.setup-automate/</code>）、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
+            "その clone の中で Claude Code を起動し、「親ディレクトリに、アーキテクチャ文書キットを入れて」のように依頼します",
             "取り込む要素の選択で「アーキテクチャ文書キット」（由来台帳 <code>provenance.json</code> の <code>architecture-doc-kit</code>）を選びます"
           ]
         },

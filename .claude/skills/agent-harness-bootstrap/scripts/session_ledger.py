@@ -51,7 +51,7 @@ REF_RE = {"issued": re.compile(r"^CR-\d+$"), "knowhow": re.compile(r"^KH-\d{4}$"
 EXCLUDED = (".tmp/session-ledger/", ".tmp/handoffs/", ".tmp/handoff-ledger.json", ".tmp/discovery-log.md",
             ".tmp/session-start/", ".tmp/archive/", ".tmp/harness-setup/", ".tmp/work/",
             ".tmp/skill-review-gate/", ".tmp/local-propagation/", ".tmp/push-queue/", ".tmp/handoff-ledger.lock")
-TEXT_MAX = 20000
+TEXT_MAX = 20000  # 字。これより長い指示は全文を別の file に置き、台帳には先頭の TEXT_HEAD 字を残す（貼られた長い log で、毎回読み書きする台帳が膨らむのを防ぐ目安。実測で決めた値ではない）
 TEXT_HEAD = 2000
 REQ_MAX = 2000
 SHOW = 60
@@ -877,14 +877,22 @@ def cmd_orphans(store, a):
     out = []
     try:
         _orphans_locked(store, cur, a.stale_hours, out)
-    finally:
+    finally:  # 途中で落ちても、集めた知らせは出す
         lk.release()
-    if out:
-        print("[session-ledger] " + "\n".join(out) if len(out) == 1 else "[session-ledger]\n" + "\n".join(out))
-    return 0
+        if out:
+            print("[session-ledger] " + "\n".join(out) if len(out) == 1 else "[session-ledger]\n" + "\n".join(out))
+    return 0  # 飛ばした session があっても 0。片付けを試すだけの操作で、残りは「飛ばした」の行と次の session の開始が受け持つ
 
 
 def _orphans_locked(store, cur, stale_hours, out):
+    skipped = set()
+
+    def skip(sid, e):
+        """保存か後始末に失敗した session だけを飛ばし、1 行で知らせる。"""
+        skipped.add(sid)
+        why = str(e) if isinstance(e, CliError) else type(e).__name__
+        out.append(f"飛ばした: .tmp/session-ledger/{sid}（{why}）。次の session の開始でまた試す")
+
     # current の ended を戻す（resume した session を孤児と誤認しない）
     try:
         d = store.load(cur)
@@ -892,7 +900,7 @@ def _orphans_locked(store, cur, stale_hours, out):
             d, merged = load_for_write(store, cur)
             d["ended"] = False
             store.commit(cur, d, merged)
-    except CliError:
+    except (CliError, OSError):  # 今の session は孤児に数えない。次の指示の取り込みが ended を書き直す
         pass
     # 台帳が無く spool だけある session は台帳を作り直し、下で孤児として扱う（stale_hours 以内の file がある物は、動いているかもしれないので触れない）
     for sd in sorted(store.dir.glob("*.spool")):
@@ -905,11 +913,11 @@ def _orphans_locked(store, cur, stale_hours, out):
         d["ended"] = True
         try:
             store.commit(sid, d, store.merge_spool(sid, d), touch=False)
-        except (CliError, OSError):
-            continue
+        except (CliError, OSError) as e:
+            skip(sid, e)
     aside = store.aside_ids(stale_hours)
     for sid in sorted({*store.ledger_ids(), *aside}):
-        if sid == cur or not SID_RE.match(sid):
+        if sid == cur or sid in skipped or not SID_RE.match(sid):
             continue
         try:
             d = store.load(sid)
@@ -921,7 +929,9 @@ def _orphans_locked(store, cur, stale_hours, out):
         told = []
         try:
             rc = _close(store, sid, told, touch=False)
-        except CliError:
+        except (CliError, OSError) as e:
+            out += [x for x in told if x.startswith("消せなかった")]
+            skip(sid, e)
             continue
         failed = [x for x in told if x.startswith("消せなかった")]
         out += failed
@@ -1032,8 +1042,9 @@ def hook_register(store):
 
 def hook_stop(store):
     ev = read_hook_input()
-    if not ev or ev.get("stop_hook_active"):
+    if not ev:
         return 0
+    again = bool(ev.get("stop_hook_active"))  # どれかの Stop の hook が 1 度止めた後の turn。止めずに、残りだけを知らせる
     sid = valid_sid(ev)
     if not sid:
         return 0
@@ -1065,9 +1076,12 @@ def hook_stop(store):
         items = "、".join(f"{i}「{short(t)}」" for i, t in in_scope)
         reasons.append(f"[session-ledger] 完了と報告したが満たしていない指示が {len(in_scope)} 件: {items}。"
                        f"satisfied（evidence 付き）か issued にする")
-    if reasons:
+    if reasons and again:
+        text = "[session-ledger] まだ残っています（止めていません）。\n" + "\n".join(reasons)
+        print(json.dumps({"systemMessage": text}, ensure_ascii=False))
+    elif reasons:
         print(json.dumps({"decision": "block", "reason": "\n".join(reasons)}, ensure_ascii=False))
-    elif in_scope:
+    elif in_scope and not again:
         print(json.dumps({"systemMessage": f"[session-ledger] 作業中の指示が {len(in_scope)} 件（in-scope）"},
                          ensure_ascii=False))
     return 0

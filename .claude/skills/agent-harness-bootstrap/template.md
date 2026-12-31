@@ -66,7 +66,7 @@ frontmatter に `paths:` の無い rules（`meta.md` / `code-quality.md` / `test
 <!-- id: official-claude-md-core -->
 ## ルート構成
 
-`[entry]` / `[dir1]/` / `[dir2]/` / 一時: `.tmp/` `.history/`（gitignore 推奨）/ 移植元 clone: `.setup-automate/`（gitignore・再同期用）。git 完全追跡の例外: [明記。`handoff-management` を選び、引継ぎ資料を追跡する時は `.tmp/handoffs/`]
+`[entry]` / `[dir1]/` / `[dir2]/` / 一時: `.tmp/` `.history/`（gitignore 推奨）/ 移植元 clone: `[clone を置いた名前。例 .setup-automate]/`（gitignore・再同期用。対象の外に置いた時は書かない）。git 完全追跡の例外: [明記。`handoff-management` を選び、引継ぎ資料を追跡する時は `.tmp/handoffs/`]
 
 <!-- id: size-guideline-100-lines / governance-multi-aspect -->
 ## サイズ運用

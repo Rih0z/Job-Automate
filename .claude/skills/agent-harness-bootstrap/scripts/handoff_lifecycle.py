@@ -11,6 +11,7 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
   done <path> --config CFG                    config が git_tracked の時、追跡中なら削除を stage する（staged: 行）
   remind [--dir DIR] [--hours 4] [--days 30] [--now ISO] [--config CFG] [--keep-referenced DIR]...
          [--only-main-worktree]               受領済みの残りと、未受領で古いものをファイル名だけで出す
+                                              （設定や台帳を確かめられない時は「確かめられなかった」の 1 行も出す）
          [--received-since ISO]               --received-since を付けると、その時刻以降に受領して done していない
                                               ものだけを出す（Stop hook 用。未受領の古いものは見ない）。
                                               別の会話だけが受領したと分かるものは出さない。会話の ID は環境変数
@@ -373,7 +374,7 @@ def cmd_done(a):
 
 REF_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt"}
 REF_MAX_BYTES = 2 * 1024 * 1024  # remind ではこれより大きいファイルを読まない（sweep は全部読む）
-LOCK_STALE_SECONDS = 600
+LOCK_STALE_SECONDS = 600  # 10 分。これより古いロックは、落ちた process の残りとみなす（目安。実測で決めた値ではない）
 PREFILTER_MAX_NAMES = 32  # 参照の検査で、部分文字列による事前の絞り込みを使う名前の数の上限
 _TOKEN = re.compile(r"[\w.\-]+")
 _TOKEN_ASCII = re.compile(r"[\w.\-]+", re.ASCII)  # 日本語が直に続く「a.mdを参照」も拾う
@@ -701,31 +702,48 @@ def _remind_since(a, d, since_s):
     return 0
 
 
+def _tell_unchecked(a, why):
+    """確かめられない事を標準出力にも 1 行出す（SessionStart の hook の標準エラーは Claude に届かない）。
+    --received-since の標準出力は、Stop の hook が「残っている handoff」と読むので、出さない。"""
+    if not a.received_since:
+        print(f"[handoff] 確かめられなかった: {why}")
+
+
 def cmd_remind(a):
     started = time.monotonic()
     days_given = a.days is not None and not getattr(a, "config", None) and a.days != DEFAULT_DAYS
     if getattr(a, "config", None) and a.days is not None:
         days_given = True
+    if a.only_main_worktree and _is_linked_worktree(Path.cwd()):
+        return 0
     try:
         load_config(a)
     except CliError as e:
         print(f"警告: {e}", file=sys.stderr)
+        _tell_unchecked(a, e)
         return 0
-    if a.only_main_worktree and _is_linked_worktree(Path.cwd()):
+    except Exception as ex:  # 値の型が違う時など
+        if a.received_since:
+            raise
+        print(f"警告: 設定を読む途中で落ちた: {ex}", file=sys.stderr)
+        _tell_unchecked(a, f"設定を読む途中で落ちた（{type(ex).__name__}）")
         return 0
     now = parse_now(a.now)
     try:
         d = check_dir(a.dir)
     except CliError as e:
         print(str(e), file=sys.stderr)
+        _tell_unchecked(a, e)
         return 2
     if not d.is_dir():
         return 0
     if a.received_since:
         return _remind_since(a, d, a.received_since)
     try:
-        rec, _ = load_ledger(ledger_path(d))
+        rec, ok = load_ledger(ledger_path(d))
         lines = []
+        if not ok:
+            _tell_unchecked(a, "受領の台帳を読めない（受領済みで残る物は、ここに出ない）")
         for e in rec.values():
             p = Path(e.get("path", ""))
             if not p.is_file():
@@ -767,6 +785,7 @@ def cmd_remind(a):
             print(l)
     except Exception as ex:  # 通知は失敗しても session を止めない
         print(f"警告: remind に失敗: {ex}", file=sys.stderr)
+        _tell_unchecked(a, type(ex).__name__)
     return 0
 
 

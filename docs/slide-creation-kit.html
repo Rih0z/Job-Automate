@@ -99,7 +99,7 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s7" data-portal-subpanel>
 <h3>7. 他のプロジェクトへ入れる</h3>
 <h3>依頼して入れる（推奨）</h3>
-<ol><li>入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href="setup-guide.html">setup-guide.html</a>）</li><li><code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに資料作成キットを入れて」のように依頼します</li><li>移植の手順（<a href="setup-guide.html">setup-guide.html</a>）のうち、取り込む要素の選択で「資料作成キット」（由来台帳 <code>provenance.json</code> の <code>slide-creation-kit</code>）を選びます。次が対象に入ります</li></ol>
+<ol><li>入れたいプロジェクトの直下に、このリポジトリを clone し（名前は自由。例 <code>.setup-automate/</code>）、<code>.gitignore</code> に登録します（手順の詳細は <a href="setup-guide.html">setup-guide.html</a>）</li><li>その clone の中で Claude Code を起動し、「親ディレクトリに資料作成キットを入れて」のように依頼します</li><li>移植の手順（<a href="setup-guide.html">setup-guide.html</a>）のうち、取り込む要素の選択で「資料作成キット」（由来台帳 <code>provenance.json</code> の <code>slide-creation-kit</code>）を選びます。次が対象に入ります</li></ol>
 <ul><li><code>.claude/skills/</code> の <code>slide-composition-planner</code>・<code>slide-clarity-review</code>・<code>slide-japanese-review</code>・<code>sns-square-slides</code> と、共有のデータ・スクリプト</li><li>この文書（<code>docs/slide-creation-kit.html</code>）</li><li>下の「そのまま貼れるルール」を、対象の <code>CLAUDE.md</code>（Claude Code が毎回読む指示ファイル）に貼ったもの</li></ul>
 <h3>手でコピーする</h3>
 <p>コピー先のプロジェクトのルートを基準に、同じ相対パスへ置きます。</p>

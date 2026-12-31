@@ -63,9 +63,33 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 | `PostToolUse(Edit\|Write\|MultiEdit)` | CLAUDE.md / `.claude/skills/**` / `.claude/commands/**` 更新時に公式 WebFetch + 別エージェントレビューを促す | notify (additionalContext JSON) |
 | `PostToolUse(Edit\|Write\|MultiEdit)`（派生成果物の自動再生成） | 監視対象ファイル（例: CLAUDE.md）の編集を検知し、そこから派生する成果物（生成 README / 目次 / 索引等）を **advisory reminder ではなく hook 自身が再生成する**。複数 generator を実行する場合は各 exit code を実行直後に退避し OR 結合する（後発の成功が先発の失敗を隠さないようにする） | notify（再生成結果 or 失敗詳細を additionalContext に含める） |
 | `Stop` | 最新 handoff が 1 時間以上未更新なら更新リマインド。未 commit の handoff があれば終了を block して commit + push を促す | notify / block |
-| `Stop`（handoff と knowhow の片付け・`stop-handoff-knowhow-gate.sh`） | SessionStart（`hook-session-start-setup.sh`）が `.tmp/session-start/<session_id>.json` に書いた開始時刻を読み、`handoff_lifecycle.py remind --received-since <開始時刻>` で「この session で受領して done していない」handoff があれば止める。別の session だけが受領したと分かるもの（台帳の `session_ids` に、この session の ID が無い）では止めない（CR-234）。`.claude/knowhow.json` があれば `knowhow_check.py --new-since HEAD` で、この作業で増えた `queued` があれば止める（前からある `queued` だけなら systemMessage で知らせる）。`stop_hook_active` が true の turn（どれかの Stop の hook が止めた後）では止めない（block は 1 turn に 1 回）。その時は、残りがあれば残りを、残りが無くて評価できなければその事を、systemMessage で知らせる（CR-247。前からある `queued` だけなら出さない）。残りと評価できない事が両方ある時は、1 回目も 2 回目も残りだけを出す。限界: 受領した session の ID が分からないもの（1.8.55 より前の受領、環境変数 `CLAUDE_CODE_SESSION_ID` が無い所での受領）は、別の session の受領でも止めるので、Claude が自分の受領でないと判断して終えてよい。`/clear`・`/resume`・`/branch` の前に裏で始めた作業（命令・subagent）が後から `receive` すると、前の session の ID が残り、受領した本人にも知らせないことがある（主の作業ツリーでは、次の開始の時の `handoff-remind.sh` が「受領済みで残っている」と出す）。開始より前の受領は知らせない。python が無い・検査の python が異常終了した・`remind` が失敗した（台帳や設定を読めないなど）時は、止めずに systemMessage で知らせる | block（1 回）/ notify |
-| `PreToolUse(Write\|Edit\|MultiEdit)`（handoff を書く前・`pre-handoff-discovery-gate.sh`） | 書き先が `.tmp/handoffs/` の下なら `.tmp/discovery-log.md` を 1 行ずつ JSON で読み、`status: queued` の行か JSON として読めない行があれば deny する（理由に件数・summary の先頭 3 件・行番号と直し方）。既存の handoff の更新も止める。入力に `handoffs` を含まなければ python を起動しない。python が無い・途中で落ちた時は systemMessage で通す。限界: Bash で handoff を書く経路は見ない | reject（deny）/ notify |
-| `PreToolUse(Bash)`（commit の前・`pre-git-ledger-gate.sh`） | `.claude/issue-tracker.json` があれば `issue_tracker.py check-new`（index で新しく足された issue の「関連:」欄と合格の条件の節、新しい JSON finding の `related` と `acceptance`。関連は相対パスで index にあるものだけを通す）、`.claude/knowhow.json` があれば `knowhow_check.py`（`queued` の残り・反映先のアンカー）を実行し、exit 1（欠け）か exit 2（台帳・設定の不正。`check-new` は git の失敗と想定外の例外も）なら deny する。python が無い・検査の python が途中で落ちた・時間切れ・その他の終了コードは止めずに systemMessage で知らせる。移植元の repo（`.claude/request-intake.json` がある repo）だけは、commit する木がこの repo の主の作業ツリーで、長期計画に関わるファイル（台帳・順位表・`issue/` の直下の `.md`・`docs/pages/*.json`）が stage してある時に、`file_issue.py check --staged`（順位表・タブ・順位の写しの形と一致）も実行し、誤りを見つけた時に deny する。移植先では何も出さずに飛ばす。commit の命令は、隣の `skill_review_narrow.py` で見つける（skill のレビュー記録の gate と、対応表の鍵が無い時の文書の検査の hook も同じ）。オプションをいくつ並べても時間切れにならず、`git -C commit status` のように、`-C`・`--git-dir`・`--work-tree`・`--namespace` の値だけが commit で命令が status か無しの単独のコマンドは対象にしない。部品が無い・壊れている・古い時は、commit とみなして検査する。見つける書き方と見つけない書き方の一覧は hook の先頭のコメント。skill のレビュー記録の gate とは別の hook にして止めた理由を分ける | reject（deny）/ notify |
+| `Stop`（handoff と knowhow の片付け・`stop-handoff-knowhow-gate.sh`） | この session で受領して done していない handoff と、この作業で増えた knowhow の `queued` があれば止める。細かい動きは表の下 | block（1 回）/ notify |
+| `PreToolUse(Write\|Edit\|MultiEdit)`（handoff を書く前・`pre-handoff-discovery-gate.sh`） | 書き先が `.tmp/handoffs/` の下なら、`.tmp/discovery-log.md` に `queued` の行か読めない行がある間は deny する。細かい動きは表の下 | reject（deny）/ notify |
+| `PreToolUse(Bash)`（commit の前・`pre-git-ledger-gate.sh`） | `issue_tracker.py check-new` と `knowhow_check.py` で、新しい課題の「関連:」欄・合格の条件と、knowhow の反映の欠けを止める。細かい動きは表の下 | reject（deny）/ notify |
+
+### 移植元から写す 3 本の細かい動き
+
+**`stop-handoff-knowhow-gate.sh`**
+
+- SessionStart（`hook-session-start-setup.sh`）が `.tmp/session-start/<session_id>.json` に書いた開始時刻を読み、`handoff_lifecycle.py remind --received-since <開始時刻>` で「この session で受領して done していない」handoff があれば止める。別の session だけが受領したと分かるもの（台帳の `session_ids` に、この session の ID が無い）では止めない（CR-234）。
+- `.claude/knowhow.json` があれば `knowhow_check.py --new-since HEAD` で、この作業で増えた `queued` があれば止める（前からある `queued` だけなら systemMessage で知らせる）。`knowhow_check.py` が途中で落ちた時も止め、理由に「knowhow の検査が途中で落ちた」と標準エラーの最後の 1 行を出す（CR-251）。
+- `stop_hook_active` が true の turn（どれかの Stop の hook が止めた後）では止めない（block は 1 turn に 1 回）。その時は、残りがあれば残りを、残りが無くて評価できなければその事を、systemMessage で知らせる（CR-247。前からある `queued` だけなら出さない）。残りと評価できない事が両方ある時は、1 回目も 2 回目も残りだけを出す。
+- 限界: 受領した session の ID が分からないもの（1.8.55 より前の受領、環境変数 `CLAUDE_CODE_SESSION_ID` が無い所での受領）は、別の session の受領でも止めるので、Claude が自分の受領でないと判断して終えてよい。`/clear`・`/resume`・`/branch` の前に裏で始めた作業（命令・subagent）が後から `receive` すると、前の session の ID が残り、受領した本人にも知らせないことがある（主の作業ツリーでは、次の開始の時の `handoff-remind.sh` が「受領済みで残っている」と出す）。開始より前の受領は知らせない。
+- python が無い・検査の python が異常終了した・`remind` が失敗した（台帳や設定を読めないなど）時は、止めずに systemMessage で知らせる
+
+**`pre-handoff-discovery-gate.sh`**
+
+- 書き先が `.tmp/handoffs/` の下なら `.tmp/discovery-log.md` を 1 行ずつ JSON で読み、`status: queued` の行か JSON として読めない行があれば deny する（理由に件数・summary の先頭 3 件・行番号と直し方）。既存の handoff の更新も止める。
+- 入力に `handoffs` を含まなければ python を起動しない。python が無い・途中で落ちた時は systemMessage で通す。
+- 限界: Bash で handoff を書く経路は見ない
+
+**`pre-git-ledger-gate.sh`**
+
+- `.claude/issue-tracker.json` があれば `issue_tracker.py check-new`（index で新しく足された issue の「関連:」欄と合格の条件の節、新しい JSON finding の `related` と `acceptance`。関連は相対パスで index にあるものだけを通す）、`.claude/knowhow.json` があれば `knowhow_check.py`（`queued` の残り・反映先のアンカー）を実行し、exit 1（欠け）か exit 2（台帳・設定の不正。`check-new` は git の失敗と想定外の例外も）なら deny する。
+- python が無い・時間切れ・その他の終了コードは止めずに systemMessage で知らせる（`knowhow_check.py` が想定外の誤りで落ちた時だけは、終了コードが欠けと同じ 1 になるので止まる）。
+- 移植元の repo（`.claude/request-intake.json` がある repo）だけは、commit する木がこの repo の主の作業ツリーで、長期計画に関わるファイル（台帳・順位表・`issue/` の直下の `.md`・`docs/pages/*.json`）が stage してある時に、`file_issue.py check --staged`（順位表・タブ・順位の写しの形と一致）も実行し、誤りを見つけた時に deny する。移植先では何も出さずに飛ばす。
+- commit の命令は、隣の `skill_review_narrow.py` で見つける（skill のレビュー記録の gate と、対応表の鍵が無い時の文書の検査の hook も同じ）。オプションをいくつ並べても時間切れにならず、`git -C commit status` のように、`-C`・`--git-dir`・`--work-tree`・`--namespace` の値だけが commit で命令が status か無しの単独のコマンドは対象にしない。部品が無い・壊れている・古い時は、commit とみなして検査する。見つける書き方と見つけない書き方の一覧は hook の先頭のコメント。
+- skill のレビュー記録の gate とは別の hook にして止めた理由を分ける
 
 ## 外部規約のキャッシュ運用（任意・PostToolUse レビュー系 hook 向け）
 
@@ -102,7 +126,7 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 | pre-git-ledger（Bash） | 台帳の欠け。後で直せる | `check-new` の終了コード 2（台帳・設定の不正、git の失敗、想定外の例外）と `knowhow_check.py` の終了コード 2（台帳の不正）は止める（`knowhow_check.py` の異常終了は、欠けと同じ終了コード 1 になるので止まる）。ほか（python や検査の script が無い・時間切れ・0〜2 でない終了コード・長期計画の検査が最後まで動かない時）は知らせて通す | CI の `knowhow_check.py` と `file_issue.py check`。新しい課題の「関連:」欄と合格の条件は見ない（`check-new --base` で後から見られる） | 同じ |
 | pre-handoff-discovery（Write・Edit・MultiEdit） | 気づきの取りこぼし。後で直せる | 知らせて通す | 引継ぎの手順 | 編集が止まると直せない |
 | Stop の setup | 検証の前の終わり | python が無い時は知らせて通す。`state.json` を読めない時は知らせずに通す | SessionStart の知らせ | 公式が、Stop に onFailure は効かないと書く |
-| Stop の skill-review・handoff-knowhow | 終わりの確かめの抜け | 知らせて通す | 同じ | 同じ |
+| Stop の skill-review・handoff-knowhow | 終わりの確かめの抜け | 知らせて通す（handoff-knowhow は、`knowhow_check.py` が途中で落ちた時だけ、1 turn に 1 回止める） | 同じ | 同じ |
 | Stop の session-ledger | 指示の振り分けの抜け | 知らせて通す。ただし、台帳に取り込めていない指示か、退けた台帳が残っていれば止める（1 turn に 1 回） | 同じ | 同じ |
 | Stop の local-propagation | 反映の抜け | python が無い・git が時間内に答えない・想定外の誤りは知らせて通す。反映の記録か基準が壊れていて、この session の commit がある時は止める | 同じ | 同じ |
 
@@ -116,7 +140,10 @@ pre-git-local-targets と pre-git-ledger は Bash のツールだけに登録し
 
 既存設定がある場合は `hooks` フィールドのみ追記（既存の permissions / model 等は保持）。先頭に `"$schema": "https://json.schemastore.org/claude-code-settings.json"` を置く（補完と検証が効く）。**OS に応じて shell を選ぶ**。スクリプトは `$CLAUDE_PROJECT_DIR` 起点の絶対パスで呼ぶ。
 
-Windows（PowerShell）の例:
+Windows（PowerShell）の例。先に 2 つを確かめる:
+
+- `pwsh`（PowerShell 7）は Windows に初めからは入っていない。`Get-Command pwsh` で出なければ、入れる（<https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows>）
+- `Get-Command python` の Source が `WindowsApps` の下なら、その `python` は Store の入口で、python を起動しないことがある。`python` の所を、python.exe の完全パスに書き換える（`& \"C:/…/python.exe\" -S …`）
 
 ```json
 {
@@ -125,7 +152,7 @@ Windows（PowerShell）の例:
       "hooks": [{ "type": "command", "shell": "powershell", "timeout": 30,
         "command": "pwsh -NoProfile -File \"$env:CLAUDE_PROJECT_DIR/.claude/scripts/hook-session-start.ps1\"" },
         { "type": "command", "shell": "powershell", "timeout": 30,
-        "command": "python \"$env:CLAUDE_PROJECT_DIR/.claude/scripts/handoff_lifecycle.py\" remind --dir \"$env:CLAUDE_PROJECT_DIR/.tmp/handoffs\" --only-main-worktree" }] }],
+        "command": "python -S \"$env:CLAUDE_PROJECT_DIR/.claude/scripts/handoff_lifecycle.py\" remind --dir \"$env:CLAUDE_PROJECT_DIR/.tmp/handoffs\" --only-main-worktree" }] }],
     "UserPromptSubmit": [{ "hooks": [{ "type": "command", "shell": "powershell", "timeout": 20,
       "command": "pwsh -NoProfile -File \"$env:CLAUDE_PROJECT_DIR/.claude/scripts/hook-user-prompt-submit.ps1\"" }] }],
     "PreToolUse": [{ "matcher": "Write",
@@ -163,7 +190,7 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
 役割は言語共通:
 
 - `hook-session-start` — ポインタ（handoff ファイル名 + `issues/processing/*.md` のタイトル）と並走 4 軸 verdict のみ注入（**本文は Read/注入しない**）。検出時は (a)hold+確認 (b)引継ぎ切替 (c)scope 弁別 (d)handoff 明示を促す。本文は user 選択後にその 1 件のみ Read（PC 再起動復元 + 並走衝突防止 + context 汚染防止）
-- `handoff-remind.sh`（bash）— `.claude/handoff-lifecycle.json` があれば `handoff_lifecycle.py remind --config <それ> --only-main-worktree`、無ければ `remind --dir .tmp/handoffs --only-main-worktree` を呼び、残っている handoff のファイル名だけを出す（ファイルは動かさない。未受領で 30 日超のものの退避は、通知を見たエージェントが確認なしで `sweep --apply` を実行する）。python が無い時と `.tmp/handoffs` が無い時は何も出さない（WindowsApps の python stub は避ける）。PowerShell で組む時は wrapper を作らず、上の Windows の例のように `python .../handoff_lifecycle.py remind --dir ...` を直接登録する（`.claude/handoff-lifecycle.json` を作った対象では `--dir` を `--config <その file>` に替える。file が無いのに `--config` を付けると、警告だけで何も知らせない）。どちらも python 3 が要る。PowerShell から呼ぶ時は、日本語が化けないよう hook の先頭で `[Console]::OutputEncoding` と `$OutputEncoding` を UTF-8 にし、`$env:PYTHONUTF8 = '1'` を設定する
+- `handoff-remind.sh`（bash）— `.claude/handoff-lifecycle.json` があれば `handoff_lifecycle.py remind --config <それ> --only-main-worktree`、無ければ `remind --dir .tmp/handoffs --only-main-worktree` を呼び、残っている handoff のファイル名だけを出す（ファイルは動かさない。未受領で 30 日超のものの退避は、通知を見たエージェントが確認なしで `sweep --apply` を実行する）。python が無い時と、設定も `.tmp/handoffs` も無い時は何も出さない（WindowsApps の python stub は避ける）。設定・台帳・置き場を確かめられない時は「確かめられなかった」の 1 行を出す（CR-251。SessionStart の標準エラーは Claude に届かないため）。設定の `handoffs_dir` に使えるのは `<任意の親>/.tmp/handoffs` の形だけ。PowerShell で組む時は wrapper を作らず、上の Windows の例のように `python .../handoff_lifecycle.py remind --dir ...` を直接登録する（`.claude/handoff-lifecycle.json` を作った対象では `--dir` を `--config <その file>` に替える。file が無いのに `--config` を付けると、「確かめられなかった」とだけ出る）。どちらも python 3 が要る。PowerShell から呼ぶ時は、日本語が化けないよう hook の先頭で `[Console]::OutputEncoding` と `$OutputEncoding` を UTF-8 にし、`$env:PYTHONUTF8 = '1'` を設定する
 - `.claude/handoff-lifecycle.json`（repo ごとの設定）— `script`（script の置き場）、`source` と `source_sha256`（正本と複製時の hash）、`handoffs_dir`、`keep_referenced`（`[{"path": "<active な issue のディレクトリ>", "required": true}]`。文字列だけなら required。無くても止めない参照先は `required: false`）、`days`、`git_tracked`（handoff を git で追跡している repo は true。sweep / done が rename・削除を stage して `staged:` 行に出す）、`release`（`closed_dirs`: issue-tracker.json が無い repo の閉じた状態のディレクトリ名、`handoff_field_regex`: issue の handoff 欄の正規表現）、`release_untracked`（`archive` で release が追跡外の handoff を handoffs_dir の親の `archive/handoffs/released/`〈既定では `.tmp/archive/handoffs/released/`〉へ移す。既定 `delete`）。相対パスは `.claude/` の親が基準。release は `--config` が無い時、cwd の git の作業ツリーの root（git の外なら cwd）にあるこのファイルを自動で読み、無ければ exit 2 で止まる（link を解いた先の `.claude/` の親が作業ツリーの root と違う時や、handoffs_dir が作業ツリーの外の時も exit 2。1.8.36）。`--only-main-worktree` は git の worktree の中では何も出さない
 - `hook-user-prompt-submit` — `docs/*.md` 直近 3 ファイルを context 注入
 - `hook-pre-tool-use-handoff` — handoff 命名規約（課題があれば `[YYYY-MM-DD]-issue-[ID]-[kebab].md`、無ければ `[YYYY-MM-DD]-[kebab].md`）検証、違反なら `exit 2` + stderr で reject
@@ -186,13 +213,13 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
 - 指示の残し方: `user-prompt-capture.sh` は、python を起動する前に、bash だけで hook の入力を `<session_id>.spool/<pid>-<乱数>.raw` にそのまま書く（session_id を読み取れない時は `unknown.spool/`）。その後で script が台帳に入れ、台帳を保存してから file を消す。途中で時間切れになっても原文は残り、同じ session の次の指示・Stop と、台帳に書く操作（set・register・close など）が取り込む。台帳の行の `src` に file の名前を残し、同じ file を 2 度入れない。list・report は読むだけで、残っている分も `(spool)` として数える。
 - 入れられない時の知らせ: 台帳に入らなかった file があれば「記録を保留（理由）: パス」を出す。原文も書けない時は「記録できなかった」を出す。どちらも利用者の入力は止めない。Stop は、取り込んでも残る物があれば `(spool)` として止める。`(spool)` は次の指示か Stop で自動で入るので、入れ直さない。「取り込めない file」（途中で切れた物・指示の文が無い物）だけは、書いている途中かもしれないので、もう一度 `list` を見て、残っていれば中を見て、指示なら `capture` に標準入力（`{"session_id": "<id>", "prompt": "<指示の原文>"}` の JSON。文だけを渡すと記録されない）で入れ直してから消す。件数の上限と、手で書き換えて番号を読めない台帳では、読める指示も自動では入らない。同じ理由の保留が続く時は、その原因を先に直す。file が残る間、close は 3 で終わる。
 - 壊れた台帳: 中身を読めて JSON・形・UTF-8 が不正な時だけ、取り込む file がある時に `<session_id>.json.broken-<時刻>` に退け、新しい台帳を作る。20,000 字を超える文の全文も `<session_id>.texts.broken-<時刻>/` に移す（退けた台帳の `full_text` は元の場所のままなので、こちらを読む）。退けた台帳は「取り込めない file」として知らされ、残る間 close は 3 で終わる。中を見て、まだ要る利用者の指示だけを `capture` で入れ直してから、退けた台帳を消す（`no-action` の自動の turn などは入れ直さない。まだ使う一時ファイルは `register` し直す。全文の置き場は close が消す）。番号は U-001 から付け直されるので、退ける前に見た番号で `set` しない（退けた台帳が残る間、`capture`・取り込む物がある Stop・通った `set` が 1 行で知らせる）。退けた台帳だけが残り、今の台帳が無い時も、close は場所を出して 3 で終わり、退けて 24 時間を過ぎたら別の session の SessionStart の orphans が知らせる。ほかの process が掴んでいて開けないだけの時は「台帳を読めない」と出し、何も動かさない（待つか、続くなら原因を直す）。
-- 自動の turn: Claude Code が自動で始めた turn（prompt の全体が `<task-notification>…</task-notification>` か `<agent-message …>…</agent-message>`・別の session からの連絡の `<cross-session-message …>…</cross-session-message>` のブロックだけ）は、記録は残すが `no-action` で入れ、1 行は出さない。ブロックの外に文字があれば利用者の指示として untriaged にする。
+- 自動の turn: Claude Code が自動で始めた turn（prompt の全体が `<task-notification>…</task-notification>` か `<agent-message …>…</agent-message>`・別の session からの連絡の `<cross-session-message …>…</cross-session-message>` のブロックだけ）は、記録は残すが `no-action` で入れ、1 行は出さない（退けた台帳が残る間の、番号の付け直しの 1 行だけは出る）。ブロックの外に文字があれば利用者の指示として untriaged にする。
 - 未完の前の指示の知らせ: 利用者の指示を記録した時、同じ台帳にそれより前の untriaged・in-scope があれば、件数と U-id・状態・先頭 60 字を古い順に 10 件まで 2 行目に出す（同じ session で依頼が続いた時に、前の依頼を忘れないため。今の指示がまだ台帳に入っていない時は出さない）。その時だけ、`.claude/request-intake.json` の `hook_notice`（空でない文字列。200 字まで）を 3 行目に出す。このファイルが無い repo では出ない。出力は Claude の context に入り、利用者の画面に出るとは公式 docs に書かれていない。指示の文のうち UTF-8 で書けない文字（対になっていないサロゲート）は `?` に置き換えて記録する。
 - 指示の状態: `untriaged`（記録しただけ）/ `in-scope`（今の作業の要件・未完）/ `satisfied`（evidence に実行したコマンドと結果か file:行）/ `issued`（ref CR-xx）/ `knowhow`（ref KH-xxxx）/ `requirement`（ref R-xxx）/ `no-action`（reason）。未消化は untriaged と in-scope。ref は実在を確かめる。issued は、終えていない CR に長期計画の順位（`plan_rank`。1 以上の整数）が無ければ exit 3 にする（どの finding にも `plan_rank` のキーが無い repo では確かめない。終わった状態の値は script 先頭の `CLOSED_VALUES`）。report の「証跡」の列は、evidence が無ければ reason を出す。
 - 一時ファイル: `.tmp/` の下のファイルだけを `in-use` で足し（ディレクトリは扱わず、close も一時ファイルの消去に rmtree を使わない）、`done` は close で消し、`keep`（reason 必須）は残す。永続の置き場（`.tmp/session-ledger/`・`.tmp/handoffs/`・`.tmp/handoff-ledger.json`・`.tmp/handoff-ledger.lock`・`.tmp/discovery-log.md`・`.tmp/session-start/`・`.tmp/archive/`・`.tmp/harness-setup/`・`.tmp/work/`・`.tmp/skill-review-gate/`・`.tmp/local-propagation/`・`.tmp/push-queue/`）は足さず消さない。前の版で足されて台帳に残っている対象の外の行は、`in-use` のままでも close は待たない。消す直前に realpath で解決し直し、他の生きている session が in-use で持つものは消さない。
 - 閉じる時の知らせ: close は、消した物と消せなかった物を「削除（種類）: 場所」「消せなかった（種類）: 場所」で出す（種類は一時ファイル・全文の置き場・台帳）。消せない物があっても残りと台帳は消し、台帳を消せれば 0、台帳を消せない時だけ 3 で終わる（0 でも残った物があるかは「消せなかった」の行で見る）。消せなかった物は、使っている process が終わってから close を打ち直す。一時ファイルだけは、台帳を消した後の close では消えないので、別の session が作り直した物でない事を見てから手で消す。閉じられない時の案内は、残っている物（未消化の指示・使用中の一時ファイル・残った file）の分だけを出し、orphans も同じ案内を出す。
 - コマンド: `capture`（hook）/ `register --session S <path>...` / `set --session S U-xxx --status X [--ref|--evidence|--reason]` / `file --session S <path> --status done|keep` / `list --session S [--open]` / `report --session S` / `close --session S` / `end --session S` / `orphans --current S`。入口は `hook capture --session S --src F` を呼ぶ。終了コード 0 / 1 hook capture が読み直しに失敗（入口が「記録を保留」を出す） / 2 引数か台帳が不正、または台帳を開けない（「台帳を読めない」と出る。待つか、続くなら原因を直す） / 3 未消化・使用中の一時ファイルか残った file がある・台帳を消せない（close）・ref なし・終えていない CR に長期計画の順位が無い / 4 lock。
-- hook（`.claude/hooks/`）: `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse Write）・`stop-session-ledger-gate.sh`（Stop。未振り分けと、完了報告の印〈進捗サマリの「状態 | 完了」か report の表の見出し〉があるのに in-scope が残る時を 1 回の block にまとめる）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart）。
+- hook（`.claude/hooks/`）: `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse Write）・`stop-session-ledger-gate.sh`（Stop。未振り分けと、完了報告の印〈進捗サマリの「状態 | 完了」か report の表の見出し〉があるのに in-scope が残る時を 1 回の block にまとめる。`stop_hook_active` が true の turn では止めず、その残りを systemMessage で知らせる〈CR-251〉）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart。保存か後始末に失敗した session は「飛ばした」と 1 行で知らせ、ほかの孤児の知らせは続ける）。
 - 限界: Bash で作った一時ファイルは PostToolUse で拾えないので `register` で足す。crash で SessionEnd が走らない時は次の SessionStart の orphans が拾う（ended か 24 時間更新なしの台帳と、退けて 24 時間を過ぎた台帳だけが残る session を孤児とみなす。全文の置き場だけが残った時は拾わないので、その session の id で close を打つ。spool に 24 時間以内の file がある session には触れない。全件消化済みなら消し、未消化は知らせる）。並行 session の生死は時刻で見分ける。生きている持ち主が止まったまま（ハング・PC のスリープ）だと、その間の書き込み操作は待ちの上限（`SESSION_LEDGER_LOCK_WAIT`、既定 5 秒）で exit 4 になる（capture は 1.5 秒で待つのをやめ、原文は spool に残る）。入口が原文を書き終える前に登録の timeout を超えた時は、その指示は残らない。ネットワークドライブ上では OS の lock が効かないことがある。作業中に割り込んで届いた指示で UserPromptSubmit が発火するかは公式 docs に書かれていない（導入した repo で実機で確かめる）。satisfied の中身の正しさは成果物のレビューで突き合わせる。
 
 ## local-targets・local-propagation（端末ローカルの対象・任意採用）

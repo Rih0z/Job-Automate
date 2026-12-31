@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# handoff-remind.sh の試験。実行: bash .claude/skills/agent-harness-bootstrap/scripts/handoff-remind.test.sh
+# handoff-remind.sh の試験。実行: bash .claude/skills/agent-harness-bootstrap/scripts/handoff-remind.test.sh（追加の作業ツリーの外の場所から流す。中からだと hook が通知しない）
 #   H0 fixture の mtime を 40 日前にできている（以降のケースの前提）
 #   H1 未受領で古い handoff があれば名前が出て exit 0
 #   H2 .tmp/handoffs が無ければ出力なしで exit 0
 #   H3 python が見つからなければ出力なしで exit 0
 #   H4 .claude/handoff-lifecycle.json があれば --config を渡し、案内にも入る
+#   H5 設定の置き場が別の親の .tmp/handoffs なら、repo の .tmp/handoffs が無くても知らせる
+#   H6 支えない置き場を設定した時は、確かめられなかったと知らせる
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/handoff-remind.sh"
@@ -60,6 +62,20 @@ printf '{"handoffs_dir": ".tmp/handoffs", "keep_referenced": ["issues"]}' > "$FI
 out="$(CLAUDE_PROJECT_DIR="$FIX/p4" "$BASH_BIN" "$HOOK" 2>/dev/null)"; rc=$?
 t "H4 exit 0" 0 "$rc"
 t "H4 config があれば案内に --config が入る" 1 "$(grep -c 'sweep --config' <<<"$out")"
+
+mkdir -p "$FIX/p5/sub/.tmp/handoffs" "$FIX/p5/.claude"
+printf '# old\n' > "$FIX/p5/sub/.tmp/handoffs/old-five.md"
+age_days "$FIX/p5/sub/.tmp/handoffs/old-five.md" 40
+printf '{"handoffs_dir": "sub/.tmp/handoffs"}' > "$FIX/p5/.claude/handoff-lifecycle.json"
+out="$(CLAUDE_PROJECT_DIR="$FIX/p5" "$BASH_BIN" "$HOOK" 2>/dev/null)"; rc=$?
+t "H5 exit 0" 0 "$rc"
+t "H5 名前が出る" 1 "$(grep -c 'old-five.md' <<<"$out")"
+
+mkdir -p "$FIX/p6/docs/handoffs" "$FIX/p6/.claude"
+printf '{"handoffs_dir": "docs/handoffs"}' > "$FIX/p6/.claude/handoff-lifecycle.json"
+out="$(CLAUDE_PROJECT_DIR="$FIX/p6" "$BASH_BIN" "$HOOK" 2>/dev/null)"; rc=$?
+t "H6 exit 0" 0 "$rc"
+t "H6 確かめられなかったと 1 行出る" 1 "$(grep -c '確かめられなかった' <<<"$out")"
 
 echo "---"
 echo "PASS=$PASS FAIL=$FAIL"

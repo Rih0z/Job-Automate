@@ -23,7 +23,7 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 
 ## 0-3. 選択を取る
 
-- **対話が可能な時**: `AskUserQuestion` を使う。ツールの制約は **1 回の呼び出しで最大 4 問・各問の選択肢は 2〜4 個・header は 12 文字以内**なので、群 C は「4 択 × 最大 4 問 = 1 呼び出し」を単位に分割し、**先に問数と呼び出し回数の見込みを 1 行で宣言**してから始める（例: 「著者嗜好 30 要素 → 8 問・2 呼び出し」）。選択肢の label は要素 id、description は台帳の `summary` を使う。`multiSelect: true`。群 B は最後に「外す要素はあるか」を 1 問で聞く（群 A は聞かない）。
+- **対話が可能な時**: `AskUserQuestion` を使う。ツールの制約は **1 回の呼び出しで最大 4 問・各問の選択肢は 2〜4 個・header は 12 文字以内**なので、群 C は「4 択 × 最大 4 問 = 1 呼び出し」を単位に分割し、**先に問数と呼び出し回数の見込みを 1 行で宣言**してから始める（例: 「著者嗜好 30 要素 → 8 問・2 呼び出し」）。選択肢の label は要素 id、description は台帳の `summary` を使う。`multiSelect: true`。群 B は、表を見せた後に「外す要素はあるか」を 1 問で聞く。選択肢は「全部採用する」と「外す物がある」の 2 個にし、後の方なら、外す要素の id を自由な文で受ける（群 B は選択肢の上限より多いので、要素を選択肢に並べない。群 A は聞かない）。
 - **Step 0 の質問はメインセッションで行う**: `AskUserQuestion` は Agent ツールで起動した subagent 内では使えない。本スキルが subagent や `context: fork` で走っていて利用不可を検知した場合は、default で進めずに「Step 0 の選択が必要」と親セッションへ返す（ユーザーがいるのに非対話扱いにしない）。
 - **対話が不可能な時**（メインセッションで `AskUserQuestion` が利用不可 / エラーを返す・headless 実行・ユーザー応答が得られない）: `default_selection` のみ採用する（A = 採用、B = 採用、C = 非採用、D = 除外）。**この場合は最終報告の冒頭に「著者嗜好要素はデフォルト非採用で生成した。`harness-selection.json` を編集して再実行できる」と明記する**。推測でユーザーの好みを補わない。
 - **依存関係の検証**: 選んだ要素の `depends_on` に非選択の要素があれば、その組合せは成立しないことを示して**選び直させる**（例: `session-restore-hook` を選ぶには `handoff-management` と `issue-lifecycle` と `hooks-reference-set` が要る）。`soft_depends_on` は**警告のみ**で成立させ、台帳の `note` に従う縮退形で採用する。
@@ -56,8 +56,8 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 - `selections` には**台帳の全要素**を載せる（選ばなかった要素も `selected: false` で残す。後で「あの観点は取り込めているか」と聞かれた時に、検討済みで外したのか未検討なのかを区別するため）。
 - 要素側 `decided_by` は `user` / `default` / `excluded`（群 D）/ `scale`（Step 0 後のスケール調整で落とした）のいずれか。
 - `skill-group` を `selected: true` にする時は `skills[]` に採用した skill 名を**必ず**列挙する（空・省略は不可。省略を全採用とみなさない — 「デフォルト非採用」の逆転を防ぐ）。
-- 書いたら機械検証する: `bash <本スキル dir>/scripts/provenance-check.sh --selection <下書き dir の絶対パス>/.claude/harness-selection.json`（初回の移植では Step 8 で対象へ写すまで下書き dir にある。再同期で対象の既存の記録を直す時は対象のパス）（全要素の網羅・値域・`depends_on` 充足・repo-specific ⇔ excluded・skill-group の `skills[]` を検査。`soft_depends_on` の欠落は WARN として表示）。既定パスはスクリプトの位置から解決するので cwd はどこでもよい。推奨配置（移植元 clone が対象の `.setup-automate/` にある）なら対象ルートで `bash .setup-automate/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection "$PWD/.claude/harness-selection.json"`。
-- **対象側のコミット / gitignore**: `harness-selection.json`・生成 CLAUDE.md・`.claude/rules|skills|commands|settings.json`・採用した `files[]`（`workflows/software-development/` 等）は対象にコミットする。移植元 clone の `.setup-automate/` と、handoff 規約採用時の `.tmp/` は `.gitignore` に追加する。ただし標準では `.tmp/handoffs/` は追跡するので、`.tmp/` でなく `.tmp/*` と `!.tmp/handoffs/` の 2 行を書く（詳しくは operational-knowhow.md「handoff 管理」の script の項。未追加なら Step 8 で追記し、最終報告に明記する）。対象が公開リポジトリか、公開か分からない時は、追跡する前に利用者に尋ねる。対話できない時は追跡せず、最終報告の要確認に書く。追跡しないと決めたら `.tmp/` の 1 行にし、理由を `handoff-management` の `note` に書く。
+- 書いたら機械検証する: `bash <本スキル dir>/scripts/provenance-check.sh --selection <下書き dir の絶対パス>/.claude/harness-selection.json`（初回の移植では Step 8 で対象へ写すまで下書き dir にある。再同期で対象の既存の記録を直す時は対象のパス）（全要素の網羅・値域・`depends_on` 充足・repo-specific ⇔ excluded・skill-group の `skills[]` を検査。`soft_depends_on` の欠落は WARN として表示）。既定パスはスクリプトの位置から解決するので cwd はどこでもよい。移植元 clone が対象の直下にある時は、対象ルートで（`.setup-automate` は例。clone を置いた名前に替える） `bash .setup-automate/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection "$PWD/.claude/harness-selection.json"`。
+- **対象側のコミット / gitignore**: `harness-selection.json`・生成 CLAUDE.md・`.claude/rules|skills|commands|settings.json`・採用した `files[]`（`workflows/software-development/` 等）は対象にコミットする。対象の直下に置いた移植元 clone（名前は自由。例 `.setup-automate/`）は `<名前>/` の行を、handoff 規約採用時は `.tmp/` の行を `.gitignore` に追加する（clone の行が無いと `--target` が違反にする。clone は名前でなく中身で見つける）。ただし標準では `.tmp/handoffs/` は追跡するので、`.tmp/` でなく `.tmp/*` と `!.tmp/handoffs/` の 2 行を書く（詳しくは operational-knowhow.md「handoff 管理」の同期と script の項。未追加なら Step 8 で追記し、最終報告に明記する）。対象が公開リポジトリか、公開か分からない時は、追跡する前に利用者に尋ねる。対話できない時は追跡せず、最終報告の要確認に書く。追跡しないと決めたら `.tmp/` の 1 行にし、理由を `handoff-management` の `note` に書く。
 - **置き場を変える時は `path_map`**: 対象の配置の決まりで、契約のパス（台帳の `target_contract`・`files[]` など）と違う場所に置く時は、選択記録の一番上の階に `"path_map": {"<契約のパス>": "<対象の中の実在するパス>"}` を書く（例: `{".claude/scripts/handoff_lifecycle.py": "tools/handoff_lifecycle.py"}`）。`provenance-check.sh --target` は読み替えた先を検査する。空・文字列でない値・対象のルート・実在しない先は違反、対象の外と link の先は「未確認」になる。file は file に、ディレクトリはディレクトリに読み替える。`handoff-remind.sh` は自分と同じディレクトリの `handoff_lifecycle.py` を呼ぶので、2 本は一緒に移し、`settings.json` の SessionStart の command のパスも同じ場所に直す。検査は、登録のパスと script の中身を見ないので、突合レビューで読む。`.claude/settings.json` と `.gitignore` は、Claude Code と git が決まった場所だけを読むので読み替えない。CLAUDE.md は、読み替えても、選んだ要素の契約は決まった場所（ルート）の CLAUDE.md で判定するので、ルートに置く。
 
 ## 0-5. 以降の手順との接続
@@ -68,11 +68,11 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 - `template.md` の各ブロックには対応する要素 id が `<!-- id: ... -->` で付いている。非選択 id のブロック（複数 id の行はその断片）は削除する。
 - `rubric.md` の各項目には要素 id 列がある。**id 列の全要素が非選択の項目**は「opt-out 宣言済み」として Y 扱い（`decided_by` の値は問わない）。1 つでも選択されていれば、選択された id の観点で Y/N を判定する。Step 7 のレビュアにも `harness-selection.json` の完全パスを渡し、同じ基準で判定させる。
 - skills / commands のコピー: 各要素の `skills[]` / `commands[]` を対象の `.claude/skills/` / `.claude/commands/` へコピーする（`skill-group` は選択記録の `skills[]` に列挙したものだけ）。`files[]` は**同じ相対パス**へコピーする（参照元の SKILL.md / command がそのパスで Read するため。対象に `workflows/software-development/` 等が生まれるが、台帳登録済みの付随物であり突合レビューの「混入」判定からは除外される）。台帳の summary / note で「対象固有に調整する」とある要素（例: `skill-review-gate` の criteria JSON）は対象固有に調整する。`third-party` は無改変で LICENSE と作者表記を保つ。
-- Step 8 の最終報告に「選択記録の完全パス」「群 C で採用した要素の一覧」「群 B で外した要素と理由（`decided_by` の値を問わず全部）」「`decided_by: scale` で落とした要素」を含める。
+- 最終報告に「選択記録の完全パス」「群 C で採用した要素の一覧」「群 B で外した要素と理由（`decided_by` の値を問わず全部）」「`decided_by: scale` で落とした要素」を含める。
 
 ## 0-6. 再セットアップ・同期時
 
-再同期には移植元 clone が要る（`provenance.json` と `provenance-check.sh` はそこにしか無い）。推奨配置なら対象の `.setup-automate/` で `git pull` する。gitignore されているため無いメンバーは同じ場所に再 clone する。対象に `harness-selection.json` が既にある場合は先に Read し、`selected: false, decided_by: "user"` の要素を**再提案しない**（ユーザーが「再検討したい」と明示した時のみ再提示）。台帳側に新要素が増えていれば `--selection` 検証が「entry が無い」と報告するので、その新要素だけを提示して追記する。`decided_by: "scale"` で落とした要素は前提（規律の有無・規模）が変わりうるので再同期時に再提示してよい。
+再同期には移植元 clone が要る（`provenance.json` と `provenance-check.sh` はそこにしか無い）。対象の直下の clone で `git pull` する。gitignore されているため無いメンバーは同じ場所に再 clone する。対象に `harness-selection.json` が既にある場合は先に Read し、`selected: false, decided_by: "user"` の要素を**再提案しない**（ユーザーが「再検討したい」と明示した時のみ再提示）。台帳側に新要素が増えていれば `--selection` 検証が「entry が無い」と報告するので、その新要素だけを提示して追記する。`decided_by: "scale"` で落とした要素は前提（規律の有無・規模）が変わりうるので再同期時に再提示してよい。
 
 ## 突合レビュー（移植完了後）— `harness-setup-review` skill が担う
 
@@ -83,4 +83,4 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 3. **既存 skills の監査**: 対象に setup 前からある skill の監査は、利用者が `/skills-audit target=<対象の絶対パス> スキル名` を起動した時だけ行う。結果があれば tier を報告に添え、無ければ未実施と記録する。どちらも合否には入れない（setup 後にハーネスを編集した際の変更分監査は `harness-compliance-audit`）
 4. 1 と 2 の両方 PASS で `harness-setup-state.sh verify --machine PASS --review PASS` → `done`。FAIL なら findings を修正して 1 から再実行する。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。loop_policy の R5 で利用者に聞く時は、対象で `issue-lifecycle` が選択済みなら起票、非選択なら報告のみ
 
-強制: この clone の Stop hook（`scripts/hook-stop-setup-gate.sh`）が `done` 前の終了を block する。
+強制: この clone の Stop hook（`scripts/hook-stop-setup-gate.sh`）が `done` 前の終了を止める。止めるのは 1 turn に 3 回までで、その後は検証が未完了と画面に出して通す（次の turn でまた止める）。

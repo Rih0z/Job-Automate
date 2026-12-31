@@ -36,8 +36,10 @@ PYTHON="$(resolve_python)" || { echo "FAIL: 動作する python (python3 / pytho
 # Windows のコンソールコードページ (cp1252 等) だと日本語 print() で UnicodeEncodeError になるため強制 UTF-8
 export PYTHONUTF8=1
 
-SCRATCH="$(mktemp -d)"; git init -q "$SCRATCH"   # git の無い対象は「未確認」（終了コード 3）になる
+SCRATCH="$(mktemp -d)" || { echo "FAIL: 一時ディレクトリを作れない" >&2; exit 1; }
 [[ "${SELFCHECK_KEEP:-0}" == "1" ]] || trap 'rm -rf "$SCRATCH"' EXIT
+# git の無い対象は「未確認」（終了コード 3）になり、契約の矛盾と見分けが付かないので、先に止める
+git init -q "$SCRATCH" || { echo "FAIL: git init に失敗した（契約は検査していない）" >&2; exit 1; }
 
 "$PYTHON" - "$MANIFEST" "$SCRATCH" "$ROOT" <<'PY'
 import json, os, re, sys, shutil

@@ -22,7 +22,9 @@ SKILL.md「公式準拠の核」から分離した取得対象表。生成・レ
 
 取得後、冒頭に「取得日時 + 確認した現行原則の要点」を出力してから生成・レビューに進む。
 
-**構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/<原則ID>.json` を参照する。各項目に公式節（`evidence` の `locator`）、適用先（`ext.applies_to`）、規範性（`ext.official_normativity`）を保持する。生成・レビュー開始時はリポジトリのルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない。取得できなかった出典には `--unavailable 出典ID=理由` を付けて動かし直す）。この script か集約 JSON が無い配置では命令を省き、上の表の URL の取得の結果で判定する（取得も失敗したら、判定を確定せず中断する）。生成・レビューでは、答えが `USE` でも上の表の URL を取得する。照合できた出典だけ、`index.json` の `sources` の `retrieved_on` を進めて正本を更新する（照合の条件は下の「引用の照合」）。全出典を照合した後に`index.json` の `ext.legacy.fetched` を進め、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --render .claude/skills/_shared/anthropic-best-practices.json` で互換用ファイルを再生成する。旧形式のみの配布では、公式照合結果を旧ファイルに反映する。移植対象のファイル契約は `provenance.json` に従う。判定を確定しない時は、取得できるまで中断する。
+**構造化データ**: 公式原則は `.claude/skills/_shared/anthropic-principles/<原則ID>.json` を参照する。各項目に公式節（`evidence` の `locator`）、適用先（`ext.applies_to`）、規範性（`ext.official_normativity`）を保持する。生成・レビュー開始時はリポジトリのルートで `python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness` を動かし、出力の `next_text` に従う（命令が 0 以外で終わったら判定を確定しない。取得できなかった出典には `--unavailable 出典ID=理由` を付けて動かし直す）。この script か集約 JSON が無い配置では命令を省き、上の表の URL の取得の結果で判定する（取得も失敗したら、判定を確定せず中断する）。生成・レビューでは、答えが `USE` でも上の表の URL を取得する。
+
+**正本の更新**: 照合できた出典だけ、`index.json` の `sources` の `retrieved_on` を進めて正本を更新する（照合の条件は下の「引用の照合」）。全出典を照合した後に `index.json` の `ext.legacy.fetched` を進め、`python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-principles --render .claude/skills/_shared/anthropic-best-practices.json` で互換用ファイルを再生成する。旧形式のみの配布では、公式照合結果を旧ファイルに反映する。移植対象のファイル契約は `provenance.json` に従う。判定を確定しない時は、取得できるまで中断する。
 
 **引用の照合**: 出典の取得日を進めてよいのは、その出典を引く原則の文を公式の節と照らし終え、さらに引用の照合に通った出典だけ。引用の照合だけでは進めない。登録簿 `.claude/skills/_shared/best-practices/index.json` がある所では、引用の照合を次の順で行う。
 

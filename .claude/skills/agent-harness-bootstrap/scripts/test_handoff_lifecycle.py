@@ -298,7 +298,8 @@ class TestRemindSweep(Base):
         self.hd.mkdir()
         self.ledger.write_text("{broken", encoding="utf-8")
         rc, out, err = self.run_cli("remind", "--now", NOW_S)
-        self.assertEqual((rc, out), (0, ""))
+        self.assertEqual((rc, len(out.splitlines())), (0, 1), out)
+        self.assertIn("確かめられなかった", out)
         self.assertTrue(err)
 
     def test_U15_dir_must_be_tmp_handoffs(self):
@@ -681,6 +682,98 @@ class TestReviewFixes(Base):
         rc, out, err = self.run_cli("sweep", "--apply", "--now", NOW_S)
         self.assertEqual(rc, 0, err)
         self.assertFalse(f.exists())
+
+
+class TestRemindTellsWhatItCannotCheck(Base):
+    """確かめられない事を、Claude に届く標準出力にも 1 行出す（CR-251）。"""
+    CANNOT = "[handoff] 確かめられなかった: "
+
+    def cfg(self, text):
+        c = self.root / ".claude" / "handoff-lifecycle.json"
+        c.parent.mkdir(exist_ok=True)
+        c.write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
+        return str(c)
+
+    def told(self, out, *needles):
+        lines = [x for x in out.splitlines() if x.startswith(self.CANNOT)]
+        self.assertEqual(len(lines), 1, out)
+        for n in needles:
+            self.assertIn(n, lines[0])
+
+    def test_remind_tells_a_config_it_cannot_read(self):
+        for config, why in (("{", "config を読めない"), ({"keep_referenced": {}}, "keep_referenced が不正"),
+                            ({"release_untracked": "move"}, "release_untracked が archive / delete でない")):
+            with self.subTest(why):
+                rc, out, err = self.run_cli("remind", "--config", self.cfg(config), "--now", NOW_S)
+                self.assertEqual(rc, 0, err)
+                self.told(out, why)
+                self.assertIn("警告", err)
+
+    def test_remind_tells_a_config_value_of_a_wrong_type(self):
+        rc, out, err = self.run_cli("remind", "--config", self.cfg({"handoffs_dir": 5}), "--now", NOW_S)
+        self.assertEqual(rc, 0, err)
+        self.told(out, "設定を読む途中で落ちた（TypeError）")
+
+    def test_remind_tells_a_refused_directory(self):
+        rc, out, err = self.run_cli("remind", "--config", self.cfg({"handoffs_dir": "docs/handoffs"}), "--now", NOW_S)
+        self.assertEqual(rc, 2, err)
+        self.told(out, ".tmp/handoffs でなければならない")
+        self.assertIn(".tmp/handoffs でなければならない", err)
+
+    def test_remind_tells_a_broken_ledger_and_still_lists_old_ones(self):
+        self.mk("old.md", age_days=60)
+        self.ledger.write_text("{broken", encoding="utf-8")
+        rc, out, err = self.run_cli("remind", "--now", NOW_S)
+        self.assertEqual(rc, 0, err)
+        self.told(out, "受領の台帳を読めない")
+        self.assertIn("未受領で 30 日を超えたもの: 1 件（old.md）", out)
+        self.assertTrue(err)
+
+    def test_remind_tells_an_unexpected_failure_by_its_kind(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("hl_cr251", SCRIPT)
+        hl = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hl)
+
+        def broken(*a, **k):
+            raise RuntimeError("試験")
+        hl._old_unreceived = broken
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = hl.main(["remind", "--dir", str(self.hd), "--now", NOW_S])
+        self.assertEqual(rc, 0)
+        self.assertEqual(out.getvalue(), self.CANNOT + "RuntimeError\n")
+        self.assertIn("remind に失敗", err.getvalue())
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_remind_is_silent_in_a_linked_worktree_even_if_the_config_is_broken(self):
+        git(self.root, "init", "-q")
+        (self.root / "f").write_text("x", encoding="utf-8")
+        git(self.root, "add", "f")
+        git(self.root, "commit", "-qm", "x")
+        wt = self.root / "wt"
+        git(self.root, "worktree", "add", "-q", str(wt))
+        c = self.cfg("{")
+        for cwd, silent in ((self.root, False), (wt, True)):
+            p = subprocess.run([sys.executable, "-S", str(SCRIPT), "remind", "--config", c, "--only-main-worktree",
+                                "--now", NOW_S], cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=base_env())
+            self.assertEqual((p.returncode, p.stdout == ""), (0, silent), (cwd, p.stdout, p.stderr))
+
+    def test_received_since_keeps_its_stdout_and_exit_code(self):
+        for name, config, want in (("設定が壊れている", "{", 0), ("置き場を断る", {"handoffs_dir": "docs/handoffs"}, 2),
+                                   ("型が違う", {"handoffs_dir": 5}, 1), ("台帳が壊れている", {}, 0)):
+            with self.subTest(name):
+                self.ledger.write_text("{broken", encoding="utf-8")
+                rc, out, err = self.run_cli("remind", "--received-since", NOW_S, "--config", self.cfg(config), "--now", NOW_S)
+                self.assertEqual((rc, out), (want, ""))
+                self.assertTrue(err)
+
+    def test_remind_adds_nothing_when_it_can_check(self):
+        self.mk("old.md", age_days=60)
+        rc, out, err = self.run_cli("remind", "--config", self.cfg({}), "--now", NOW_S)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("old.md", out)
+        self.assertNotIn("確かめられなかった", out)
 
 
 @unittest.skipUnless(GIT, "git が無い")

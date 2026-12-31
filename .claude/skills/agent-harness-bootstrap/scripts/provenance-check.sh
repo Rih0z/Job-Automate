@@ -28,7 +28,7 @@
 #   C12 --target <対象ルート> 指定時: 対象の生成物を台帳の target_contract と突合する（--selection 省略時は
 #       <対象>/.claude/harness-selection.json）。選択要素の when_selected / 非選択要素の when_unselected を全て評価し、
 #       skills[] / commands[] / files[] の存在・不在も自動で検査する。共通: <!-- id: --> マーカーの残存禁止、
-#       対象に .setup-automate/ があれば .gitignore に登録されていること
+#       対象の直下に移植元の clone（中身で見つける。.setup-automate/ は名前でも見つける）があれば、.gitignore に <名前>/ の行があること
 #       deferred: entry に {"selected": true, "deferred": true, "issue": "<対象内の issue ファイル>"} があれば
 #       長期計画として扱い、契約（when_selected / when_unselected）と skills/commands/files の検査を skip する。
 #       issue ファイルの実在は検査する（C11）。突合レビューは deferred 要素を「計画済み・未実装」として報告する
@@ -49,6 +49,7 @@
 #   bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --report   # 件数サマリーのみ（exit 0）
 #   bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection <対象>/.claude/harness-selection.json  # C11 も検査
 #   bash .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --target <対象ルート>   # C11 + C12（生成物の契約検査）
+# 終了コード: 0 = 違反も未確認も無い / 1 = 違反がある、または検査できない / 3 = 違反は無いが「未確認」の行がある（人か審査役が見るまで合格としない）
 
 set -uo pipefail
 # 既定パスは本スクリプトの位置（移植元リポジトリの skill ディレクトリ）から解決し、cwd に依存しない。
@@ -609,16 +610,16 @@ if target and sels is not None:
                 if len(ref) > 1000:                                 # 長すぎる名前。始めの 1,000 字の中は見る
                     unread.setdefault(f, set()).add(ref); ref = ref[:1000]
                 full = os.path.join(base, ref)
-                shut = ref.startswith("~") or not _inside(lt, os.path.abspath(full)) or first_link(os.path.dirname(full)) is not None
+                closed = ref.startswith("~") or not _inside(lt, os.path.abspath(full)) or first_link(os.path.dirname(full)) is not None
                 # 広い方は、後ろに続く字（句点・#sec など）を 1 字ずつ外した名前も全部見る
-                for n in range(len(ref), len(ref) - 1 if sure or shut else 0, -1):
+                for n in range(len(ref), len(ref) - 1 if sure or closed else 0, -1):
                     pay(1, len(base) + n)
                     p = os.path.abspath(os.path.join(base, ref[:n]))       # OS が触れる形にする。.. は字の上で解く（実測。無いディレクトリを戻る形も読まれる）
                     if n < len(ref) and not _inside(lt, p) or os.path.normcase(p) == os.path.normcase(lt):      # 字を外すと対象の外へ出る名前とルート自身には触れない。@ の先でもないが、# で切った名前だけは、読まれうるので「未確認」
                         if ref[n:n + 1] == "#" and not _inside(lt, p):
                             unread.setdefault(f, set()).add(ref)
                         continue
-                    ok = None if shut else is_file(p)
+                    ok = None if closed else is_file(p)
                     if ok is None:
                         unread.setdefault(f, set()).add(ref)
                     elif ok:
@@ -700,6 +701,7 @@ if target and sels is not None:
             if there(os.path.join(d, "HEAD")) or os.path.dirname(d) == d:
                 raise OSError
             d = os.path.dirname(d)
+        # 20 秒: どの命令もふつう 1 秒かからない。混んだ端末でも終わり、git が待ち続けても検査が止まったままにならない長さ。過ぎたら「確かめられない」になる
         r = subprocess.run(["git", "-c", "core.fsmonitor=", "-C", target, *a], capture_output=True, timeout=20,
                            env={**{k: x for k, x in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")}, "LC_ALL": "C"})
         if r.returncode not in ok or b"could not open" in r.stderr:       # 入れないディレクトリがある時は、一覧が足りない
@@ -788,13 +790,18 @@ if target and sels is not None:
         any_of = c.get("any_of")
         if not isinstance(any_of, list) or not any_of or not all(isinstance(x, str) and x for x in any_of):
             return False, "check の欄が不正"
-        try:
-            deny = json.loads(text_at(".claude/settings.json", True) or "")["permissions"]["deny"]      # 固定の場所（settings_hook と同じ）
-        except (ValueError, TypeError, KeyError, RecursionError):
-            deny = None
+        text = text_at(".claude/settings.json", True)           # 固定の場所（settings_hook と同じ）
+        doc = None; why = "（settings.json が無い）"
+        if text is not None:
+            try:
+                doc = json.loads(text); why = ""
+            except (ValueError, RecursionError):
+                why = "（JSON として読めない）"
+        perms = doc.get("permissions") if isinstance(doc, dict) else None
+        deny = perms.get("deny") if isinstance(perms, dict) else None
         rules = [x for x in deny if isinstance(x, str)] if isinstance(deny, list) else []
         if not any(x in any_of for x in rules):
-            return False, "settings.json の permissions.deny に、次のどれも無い: " + " / ".join(any_of)
+            return False, "settings.json の permissions.deny に、次のどれも無い: " + " / ".join(any_of) + why
         if any(x.startswith("Read(!") for x in rules):
             holds.append(f"{who} deny の打ち消し: settings.json の permissions.deny に Read(!…) の行がある。.env を deny から外していないかは、この検査では分からない")
         return True, ""
@@ -916,8 +923,27 @@ if target and sels is not None:
         v.append("C12 common: CLAUDE.md に <!-- id: --> マーカーが残っている")
     if look(grep_any, ".claude/rules", r"<!-- id:") is True:
         v.append("C12 common: .claude/rules に <!-- id: --> マーカーが残っている")
-    if look(lambda p: at(p)[1] == "dir", ".setup-automate") and look(lambda p: any(l.strip() == ".setup-automate/" for l in (text_at(p) or "").split("\n")), ".gitignore") is False:
-        v.append("C12 common: .setup-automate/ があるのに .gitignore に '.setup-automate/' が無い")
+    # 対象の直下の、移植元の clone は .gitignore に <名前>/ の行が要る。.setup-automate は名前だけで決め（中が空でも・link でも）、ほかは置き場の名前が自由なので、台帳を持つかで見分ける
+    ignored = look(lambda p: {l.strip() for l in (text_at(p) or "").split("\n")}, ".gitignore")
+    def dirs():
+        try:
+            with os.scandir(lt) as it:
+                names = sorted(e.name for e in it if e.is_dir(follow_symlinks=False) and link_to(e.path) is None)
+        except OSError:
+            raise Unsure({lt: "を調べられない"})
+        pay(len(names), sum(len(lt) + len(n) for n in names))
+        return [n for n in names if os.path.normcase(n) != ".setup-automate"]
+    def is_clone(n):
+        try:
+            return at(n + "/.claude/skills/agent-harness-bootstrap/provenance.json", True)[1] == "file"
+        except Over:
+            raise
+        except Unsure:                                          # 1 つを調べられなくても、ほかは調べる
+            raise Unsure({os.path.join(lt, n): "が移植元の clone かを調べられない"})
+    if ignored is not None:
+        found = [".setup-automate"] if ".setup-automate/" not in ignored and look(lambda p: at(p)[1] == "dir", ".setup-automate") else []
+        found += [n for n in look(dirs) or [] if n + "/" not in ignored and look(is_clone, n)]
+        v += [f"C12 common: 移植元の clone '{clean(n)}/' があるのに、.gitignore に '{clean(n)}/' の行が無い" for n in found]
     told = {os.path.normcase(os.path.abspath(f)) for f in unread}
     holds += [f"契約のパス: {rel(b)} {why}" for b, why in notes.items() if os.path.normcase(b) not in told]
     git_list = lambda *a: [x for x in git("ls-files", "-z", *a).split("\0") if x]

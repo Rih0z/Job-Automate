@@ -533,5 +533,48 @@ class TestStopKnowhow(Base):
             self.told_again(self.stop("S1", active=True), "KH-0002", without=["KH-0001", "評価できない"])
 
 
+class TestCrashedKnowhowCheck(Base):
+    """knowhow_check.py が落ちた時は、増えた queued とは別の理由で知らせる（CR-251）。"""
+    CRASHED = "knowhow の検査が途中で落ちた（残りがあるかは分からない）: "
+    COMMAND = "knowhow_check.py --config .claude/knowhow.json --new-since HEAD"
+
+    def stop_with(self, code, active=False):
+        """knowhow_check.py を代役にして終了を流す。"""
+        (self.root / ".claude" / "knowhow.json").write_text("{}", encoding="utf-8")
+        stub = self.top / "stub.py"
+        stub.write_text("import sys\n" + code, encoding="utf-8")
+        line = 'KNOWHOW_CHECK="$HERE/../skills/agent-harness-bootstrap/scripts/knowhow_check.py"'
+        text = HOOK.read_text(encoding="utf-8")
+        self.assertEqual(text.count(line), 1)
+        hook = self.top / HOOK.name
+        hook.write_text(text.replace(line, f'KNOWHOW_CHECK="{stub.as_posix()}"'), encoding="utf-8", newline="\n")
+        rc, out, err = self.run_hook(hook, {"session_id": "S1", "stop_hook_active": active, "hook_event_name": "Stop"})
+        self.assertEqual(rc, 0, err)
+        return out or {}
+
+    def test_crashed_knowhow_check_blocks_with_its_own_reason(self):
+        out = self.stop_with("raise RuntimeError('読めない形')\n")
+        self.assertEqual(out.get("decision"), "block", out)
+        self.assertIn(self.CRASHED + "RuntimeError: 読めない形", out["reason"])
+        self.assertIn(self.COMMAND, out["reason"])
+        self.assertNotIn("増えた未反映", out["reason"])
+
+    def test_crashed_knowhow_check_is_only_told_on_second_stop(self):
+        out = self.stop_with("raise RuntimeError('読めない形')\n", active=True)
+        self.assertEqual(list(out), ["systemMessage"])
+        self.assertTrue(out["systemMessage"].startswith(AGAIN), out)
+        self.assertIn(self.CRASHED + "RuntimeError: 読めない形", out["systemMessage"])
+
+    def test_crash_reason_is_cut_at_200_characters(self):
+        for n, want in ((200, "x" * 200 + "。"), (201, "x" * 200 + "。"), (0, "出力なし。")):
+            with self.subTest(n):
+                out = self.stop_with(f"sys.stderr.write('x' * {n})\nsys.exit(1)\n")
+                self.assertIn(self.CRASHED + want, out.get("reason", ""))
+
+    def test_knowhow_exit_2_on_second_stop_is_told(self):
+        out = self.stop_with("sys.stderr.write('git が無い')\nsys.exit(2)\n", active=True)
+        self.assertEqual(out, {"systemMessage": "[handoff-knowhow-gate] knowhow の検査を評価できない: git が無い"})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

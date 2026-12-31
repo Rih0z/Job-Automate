@@ -151,11 +151,14 @@ class HookTests(Base):
             self.assertIn(needle, j["reason"])
         self.assertNotIn("切れる部分", j["reason"])
 
-    def test_H04_stop_passes_when_stop_hook_active(self):
+    def test_H04_stop_tells_but_does_not_block_when_stop_hook_active(self):
         self.write_ledger("s1", ["untriaged"])
         r = self.stop("s1", active=True)
         self.assertEqual(r.returncode, 0)
-        self.assertEqual(r.stdout.strip(), "")
+        j = self.parsed(r)
+        self.assertEqual(list(j or {}), ["systemMessage"])
+        self.assertIn("まだ残っています（止めていません）", j["systemMessage"])
+        self.assertIn("U-001", j["systemMessage"])
 
     def test_H05_stop_blocks_completion_report_with_in_scope(self):
         self.write_ledger("s1", ["in-scope"])

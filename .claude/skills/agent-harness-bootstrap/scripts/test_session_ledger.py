@@ -2339,6 +2339,142 @@ class SpoolIntakeTests(Base):
         self.assertIn("手で直さず消さない", why)
         self.assertNotIn("それまで set は使えない", why)
 
+    # ---------- 1 度止めた後の turn（CR-251） ----------
+
+    REMAINS = "[session-ledger] まだ残っています（止めていません）。"
+
+    def second_stop(self, sid="s1", msg="途中", active=True, mod=None):
+        ev = json.dumps({"session_id": sid, "stop_hook_active": active, "last_assistant_message": msg}).encode()
+        rc, j, err = self.stop(sid, mod, raw=ev)
+        self.assertEqual(rc, 0, err)
+        return j
+
+    def test_second_stop_reports_untriaged_without_blocking(self):
+        self.write_ledger("s1", requests=["untriaged"])
+        j = self.second_stop()
+        self.assertEqual(list(j or {}), ["systemMessage"])
+        self.assertTrue(j["systemMessage"].startswith(self.REMAINS), j)
+        self.assertIn("U-001", j["systemMessage"])
+
+    def test_second_stop_reports_unmet_requests_after_a_completion_report(self):
+        self.write_ledger("s1", requests=["in-scope"])
+        done = "| 状態 | 完了 |"
+        self.assertEqual(self.second_stop(msg=done, active=False)["decision"], "block")
+        j = self.second_stop(msg=done)
+        self.assertEqual(list(j or {}), ["systemMessage"])
+        self.assertTrue(j["systemMessage"].startswith(self.REMAINS), j)
+        self.assertIn("完了と報告したが満たしていない指示が 1 件", j["systemMessage"])
+
+    def test_second_stop_is_silent_for_work_in_progress_or_nothing_left(self):
+        for status in ("in-scope", "satisfied"):
+            with self.subTest(status):
+                self.write_ledger("s1", requests=[status])
+                self.assertIsNone(self.second_stop())
+
+    def test_second_stop_reports_an_unreadable_ledger(self):
+        self.write_ledger("s1", requests=["untriaged"])
+        mod = load_module()
+        mod.time = mock.Mock(wraps=mod.time, sleep=lambda s: None)
+        self.opening(self.ledger_path("s1"), PermissionError("試験"))
+        first, second = self.second_stop(active=False, mod=mod), self.second_stop(mod=mod)
+        mock.patch.stopall()
+        self.assertIn("指示の台帳を確かめられない", first["systemMessage"])
+        self.assertEqual(second, first)
+
+    def test_second_stop_takes_in_a_waiting_request_once(self):
+        self.raw("s1", "待っている指示")
+        for _ in range(2):
+            j = self.second_stop()
+            self.assertEqual(list(j or {}), ["systemMessage"])
+            self.assertIn("U-001「待っている指示」", j["systemMessage"])
+            self.assertEqual(self.texts("s1"), ["待っている指示"])
+
+    # ---------- 1 つの session の失敗で、ほかの孤児の知らせを失わない（CR-251） ----------
+
+    def orphan(self, sid, **kw):
+        self.write_ledger(sid, requests=["untriaged"], ended=True, last_seen=now_minus(hours=72), **kw)
+
+    def failing_store(self, name, sid, error):
+        """Store の name が sid の時だけ error を上げる module。"""
+        mod = load_module()
+        real = getattr(mod.Store, name)
+
+        def fake(store, s, *a, **k):
+            if s == sid:
+                raise error(mod)
+            return real(store, s, *a, **k)
+        setattr(mod.Store, name, fake)
+        return mod
+
+    def orphans(self, mod):
+        rc, out, err = self.call("hook", "orphans", stdin=b'{"session_id": "now"}', mod=mod)
+        self.assertEqual(rc, 0, err)
+        return out
+
+    def skipped(self, out, sid, why):
+        lines = [x for x in out.splitlines() if "飛ばした: " in x]
+        self.assertEqual(len(lines), 1, out)
+        self.assertIn(f"飛ばした: {LD.as_posix()}/{sid}（{why}）。次の session の開始でまた試す", lines[0])
+
+    ERRORS = ((lambda mod: OSError(28, "試験"), "OSError"),
+              (lambda mod: mod.CliError(4, "台帳を書き換えられない: 試験"), "台帳を書き換えられない: 試験"))
+
+    def test_orphans_one_failing_session_does_not_hide_the_others(self):
+        for error, why in self.ERRORS:
+            with self.subTest(why):
+                self.orphan("a")
+                self.orphan("z")
+                out = self.orphans(self.failing_store("save", "a", error))
+                self.skipped(out, "a", why)
+                self.assertIn(f"孤児: {LD.as_posix()}/z.json 未消化 1 件", out)
+
+    def test_orphans_failure_while_cleaning_up_is_reported_as_skipped(self):
+        self.tmpfile(".tmp/left.txt")
+        self.write_ledger("a", files=[(".tmp/left.txt", "done")], ended=True, last_seen=now_minus(hours=72))
+        self.orphan("z")
+        mod = self.failing_store("text_places", "a", lambda mod: OSError(5, "試験"))
+        real = mod._unlink
+        mod._unlink = lambda p: None if Path(p).name == "left.txt" else real(p)
+        out = self.orphans(mod)
+        self.assertIn("消せなかった（一時ファイル）: .tmp/left.txt", out)
+        self.skipped(out, "a", "OSError")
+        self.assertIn(f"孤児: {LD.as_posix()}/z.json 未消化 1 件", out)
+
+    def test_orphans_set_aside_ledger_with_old_spool_that_cannot_be_saved_is_told_once(self):
+        for error, why in self.ERRORS:
+            with self.subTest(why):
+                self.raw("a", "古い原文", hours=72)
+                (self.root / LD / "a.json.broken-20200101T000000Z").write_text("{壊れた", encoding="utf-8")
+                self.orphan("z")
+                out = self.orphans(self.failing_store("save", "a", error))
+                self.skipped(out, "a", why)
+                self.assertIn(f"孤児: {LD.as_posix()}/z.json 未消化 1 件", out)
+
+    def test_orphans_unreadable_ledger_keeps_its_own_line(self):
+        self.orphan("a")
+        self.orphan("z")
+        self.ledger_path("a").write_text("{壊れた", encoding="utf-8")
+        out = self.orphans(load_module())
+        self.assertIn(f"読めない台帳: {LD.as_posix()}/a.json", out)
+        self.assertNotIn("飛ばした", out)
+        self.assertIn(f"孤児: {LD.as_posix()}/z.json 未消化 1 件", out)
+
+    def test_orphans_failure_of_the_current_session_does_not_hide_the_others(self):
+        self.orphan("now")
+        self.orphan("z")
+        out = self.orphans(self.failing_store("save", "now", self.ERRORS[0][0]))
+        self.assertIn(f"孤児: {LD.as_posix()}/z.json 未消化 1 件", out)
+        self.assertNotIn(f"{LD.as_posix()}/now", out)
+
+    def test_orphans_collected_lines_are_shown_even_if_the_listing_fails(self):
+        self.raw("a", "古い原文", hours=72)
+        mod = self.failing_store("save", "a", self.ERRORS[0][0])
+        mod.Store.ledger_ids = mock.Mock(side_effect=OSError(5, "試験"))
+        self.skipped(self.orphans(mod), "a", "OSError")
+        out = io.StringIO()
+        with self.assertRaises(OSError), contextlib.redirect_stdout(out):  # 手で打った時は、失敗が伝わる
+            mod.main(["orphans", "--current", "now", "--root", str(self.root)])
+        self.skipped(out.getvalue(), "a", "OSError")
 
 if __name__ == "__main__":
     unittest.main()

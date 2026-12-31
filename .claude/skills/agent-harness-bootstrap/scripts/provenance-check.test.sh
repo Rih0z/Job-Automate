@@ -32,6 +32,8 @@
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
 #   T200-T203 C:/ と C:\ の形のパス・コメントの中の入口名・実台帳の local-propagation の hook の登録・壊れた選択記録の --report
+#   T196-T199 契約と共通の検査が読むパスの入口・調べる量の上限・読めない物・選択記録の file 自身（CR-216）
+#   T220-T224 移植元の clone を中身で見つける・deny の違反の理由の文・review-commands だけの移植・調べられない隣と link・gate の要素の script の欠け（CR-75・CR-251）
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
 #   T210-T217 実台帳の契約（CR-44・CR-41・CR-54）: .env の deny の書き方・通知の script の置き場・選ばない要素に残った参照・外した要素の記録・check の欄の誤り
 #   T160-T162 handoff-management・session-ledger の .gitignore の契約: .tmp/ の代わりに .tmp/* も認める (C12。CR-199)
@@ -886,6 +888,53 @@ printf '{' > w20/.claude/harness-selection.json; w20_sel --report --target w20 >
 t "T203 壊れた選択記録では、--report も parse error の位置を出す（見張り）" "yes yes no" "$(gh_has 'selection JSON parse error') $(gh_has 'line 1 column') $(gh_has Traceback)"
 rm -rf w20
 
+# ---------- T220-T224: 移植元の clone を中身で見つける・deny の理由の文・review-commands だけの移植（CR-75・CR-251） ----------
+rm -rf cc && mkdir -p cc/.claude && git init -q cc && printf '# x\n' > cc/CLAUDE.md
+printf '{"schema":"harness-provenance/v1","provenance_levels":{"author-preference":{"default_selection":"ask"}},"elements":[{"id":"a","provenance":"author-preference"}]}' > harness/cc.json
+printf '{"schema":"harness-selection/v1","decided_by":"user","selections":{"a":{"selected":true,"decided_by":"user"}}}' > cc/.claude/harness-selection.json
+cc_clone() { mkdir -p "cc/$1/.claude/skills/agent-harness-bootstrap" && printf '{}' > "cc/$1/.claude/skills/agent-harness-bootstrap/provenance.json"; }
+cc() { PROVENANCE_SKILLS_DIR="$FIX/none" PROVENANCE_MANIFEST=harness/cc.json PROVENANCE_RUBRIC=harness/cc.md bash "$CHECK" --target cc > cc.out 2>&1; echo "$? $(grep -c '^C12 common: 移植元の clone' cc.out)"; }
+: > harness/cc.md
+t "T220 clone が無ければ合格" "0 0" "$(cc)"
+cc_clone .job-automate
+t "T220 別の名前の clone が .gitignore に無ければ違反（CR-75）" "1 1" "$(cc)"
+t "T220 違反の文が、見つけた置き場の名前を出す" 1 "$(grep -c "^C12 common: 移植元の clone '.job-automate/' " cc.out)"
+printf '.job-automate/\n' > cc/.gitignore; t "T220 .gitignore に書けば合格" "0 0" "$(cc)"
+cc_clone tools; t "T220 clone が 2 つで片方だけ .gitignore にあれば、無い方だけが違反" "1 1" "$(cc)"
+t "T220 無い方の名前を出す" 1 "$(grep -c "^C12 common: 移植元の clone 'tools/' " cc.out)"; rm -rf cc/tools
+mkdir -p cc/.setup-automate; t "T220 .setup-automate/ は、中が空でも今までどおり違反" "1 1" "$(cc)"
+cc_clone .setup-automate; t "T220 .setup-automate/ が clone の時も、違反は 1 件だけ" "1 1" "$(cc)"; rm -rf cc/.setup-automate
+mkdir -p cc/lib/.claude/skills/other cc/deep; mv cc/.job-automate cc/deep/clone; t "T220 clone でないディレクトリと、直下でない clone は違反にしない" "0 0" "$(cc)"; rm -rf cc/lib cc/deep
+cc_clone .job-automate; rm cc/.gitignore; mkdir cc/.gitignore; t "T220 .gitignore がディレクトリなら、行が無い時と同じ違反" "1 1" "$(cc)"; rmdir cc/.gitignore; rm -rf cc/.job-automate
+cc_link() { MSYS=winsymlinks:nativestrict ln -s "$1" "$2" 2>/dev/null && [[ -L "$2" ]]; }
+mkdir -p cc/.setup-automate cc/web cc/shared cc/kit; cc_clone .job-automate
+if [[ "$(uname -s)" == Linux ]]; then ln -s ../shared cc/web/.claude; else (cd cc/web && cmd //c "mklink /J .claude ..\\shared") > /dev/null; fi
+t "T223 調べられない隣のディレクトリがあっても、ほかの clone の違反は消えない" "1 2" "$(cc)"
+t "T223 調べられない物は、何が分からないかを「未確認」に出す" 1 "$(grep -c 'web が移植元の clone かを調べられない' cc.out)"
+printf '.setup-automate/\n.job-automate/\nweb/\n' > cc/.gitignore; cc > /dev/null
+t "T223 .gitignore に書いてあるディレクトリは、clone かを調べない" 0 "$(grep -c 'clone かを調べられない' cc.out)"; rm -f cc/.gitignore
+rm -rf cc/.setup-automate cc/.job-automate cc/web/.claude
+if cc_link kit cc/.setup-automate; then t "T223 .setup-automate が同じ階の別名の link でも、今までどおり違反" "1 1" "$(cc)"
+else echo "skip - T223 symlink を作れない端末（.setup-automate が別名の link の場合だけ）"; fi
+rm -rf cc/.setup-automate cc/.job-automate cc/web cc/shared cc/kit
+
+rm -rf de && mkdir -p de/.claude && printf '# x\n' > de/CLAUDE.md && gen_real_sel de/.claude/harness-selection.json permissions-deny-sensitive ""
+de() { env -u PROVENANCE_ROOT -u PROVENANCE_KNOWHOW bash "$CHECK" --target de 2>&1 | grep '^C12 permissions-deny-sensitive ' | grep -cF -- "$1"; }
+t "T221 settings.json が無い時は、無いと書く" 1 "$(de '（settings.json が無い）')"
+printf '{' > de/.claude/settings.json; t "T221 settings.json が壊れている時は、読めないと書く" 1 "$(de '（JSON として読めない）')"
+printf '{}' > de/.claude/settings.json; t "T221 deny が無いだけの時は、どちらも書かない（見張り）" "1 0 0" "$(de '次のどれも無い') $(de 'settings.json が無い）') $(de 'JSON として読めない')"
+
+rm -rf rc && mkdir -p rc/.claude/skills && printf '# x\n' > rc/CLAUDE.md && printf '{}' > rc/.claude/settings.json
+gen_real_sel rc/.claude/harness-selection.json review-commands skill-review-gate-hook
+cp -R "$(dirname "$REAL_MANIFEST")/../review-skill" rc/.claude/skills/review-skill
+t "T222 review-commands だけを選んで review-skill を丸ごと写しても、選ばない gate の要素の違反は出ない" 0 "$(runid skill-review-gate-hook --target rc)"
+printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"bash .claude/skills/review-skill/scripts/hook-skill-review-gate.sh"}]}]}}' > rc/.claude/settings.json
+t "T222 選ばないのに gate の hook を登録していれば違反 1 件" 1 "$(runid skill-review-gate-hook --target rc)"
+gen_real_sel rc/.claude/harness-selection.json "review-commands,skill-review-gate-hook" ""
+t "T224 gate の要素を選び、review-skill がそろっていれば違反 0" 0 "$(runid skill-review-gate-hook --target rc)"
+rm rc/.claude/skills/review-skill/scripts/hook-skill-review-gate.sh
+t "T224 gate の要素を選んだのに、hook の script が無ければ違反 1 件" 1 "$(runid skill-review-gate-hook --target rc)"
+
 # ---------- CR-168: 実台帳の commit-identity-gate（設計 plan.md 4 節の P1〜P3） ----------
 CI_CONTRACT=$(python - "$REAL_DIR/provenance.json" harness/gh.json <<'PY'
 import json, sys
@@ -1228,7 +1277,7 @@ i_a=$(cost "$i_q" 1); printf '.claude/rules\n' >> im/.git/info/exclude; mkdir -p
 t "T189 rules の下は、file もディレクトリも 1 つと数える（file 3・ディレクトリ 1 と、.claude/rules を確かめる 1）" 5 "$(($(cost "$i_q" 1) - i_a))"
 rm -rf im/.claude/rules; sed -i '$d' im/.git/info/exclude
 im_map '{}'; i_a=$(cost "$i_q" 1); im_map '{"docs/k0.md":"docs/x.md","docs/k1.md":"docs/x.md"}'; t "T189 選択記録の項目は、間のコンマ 1 つを 1 と数える（読み替え 2 件の間の 1 つ）" 1 "$(($(cost "$i_q" 1) - i_a))"; im_map '{}'
-i_a=$(cost "$i_q" 1); mkdir -p im/nw; : > im/nw/a; : > im/nw/b; t "T189 git の一覧の名前も数える（名前 2 とディレクトリ 1）" 3 "$(($(cost "$i_q" 1) - i_a))"; rm -rf im/nw
+i_a=$(cost "$i_q" 1); mkdir -p im/nw; : > im/nw/a; : > im/nw/b; t "T189 git の一覧の名前も数える（一覧の名前 2 とディレクトリ 1、直下の clone 探しの名前 1 と途中の階 3）" 7 "$(($(cost "$i_q" 1) - i_a))"; rm -rf im/nw
 rm -f im/docs/v.md
 # 名前とディレクトリは、その字数も数える。深い 1 つのパスから、段の 2 乗の字を作らせない
 t "T189 @ の先の名前は、字数も読む量に数える（7 字長い名前）" 7 "$(more 'x @~/aaaaaaaa' 'x @~/a aaaaaa' 2)"
@@ -1663,9 +1712,9 @@ print({"mods": " ".join(sorted(mods)), "raw": show(raw), "entry": show(entry)}[s
 PY
 }
 t "T197 検査の python が使う部品は、この一覧だけ（増えたら、file に触れるかを見て、下の 2 つの表に足す）" "errno functools json os re stat subprocess sys unicodedata" "$(touch_calls mods)"
-# 対象の物に触れるのは、入口 kind の下（link_to・state・raw_of・under）と、設計 5.3 の表に理由のある所（git・上の階・pre-push の hook・置き場の表示・lexists・(?)＝覚える鍵の real）だけ。括弧は移植元の物を読む所
-t "T197 file に触れる命令は、決めた関数の中に、決めた数だけある" "e.is_dir: under; getattr: state; open: (knowhow) (manifest) (p) (rubric) raw_of; os.access: check_git_pre_push_hook; os.listdir: (skills_dir); os.lstat: there; os.path.exists: (f); os.path.isdir: (skills_dir); os.path.isfile: (c,commands_dir) (k) (p) (rubric) (s,skills_dir); os.path.lexists: run_check; os.path.realpath: _place*2 git; os.readlink: link_to; os.scandir: under; os.stat: state; subprocess.SubprocessError: (?); subprocess.run: git" "$(touch_calls raw)"
-t "T197 有無を調べる state を、入口 kind を通さずに呼ぶのは pre-push の hook だけ。触れる関数を呼ぶ所と数も決めてある" "git: ()*2 check_git_pre_push_hook*2; kind: (selection) (top) at grep_any is_file kind recorded stopped; link_to: (dot) (p) (q) link_in unalias under; load: (f) loaded_files; raw_of: (selection) check_git_pre_push_hook*2 load read; read: check_git_pre_push_hook grep_any text_at; real: (main_md) import_refs load loaded_files visible wide_hit; state: check_git_pre_push_hook kind; there: (d,x) (dot,x) git*2; under: (top) grep_any" "$(touch_calls entry)"
+# 対象の物に触れるのは、入口 kind の下（link_to・state・raw_of・under）と、設計 5.3 の表に理由のある所（git・上の階・pre-push の hook・置き場の表示・lexists・(?)＝覚える鍵の real・dirs＝clone を探す時の対象の直下の名前の一覧。link は除く）だけ。括弧は移植元の物を読む所
+t "T197 file に触れる命令は、決めた関数の中に、決めた数だけある" "e.is_dir: dirs under; getattr: state; open: (knowhow) (manifest) (p) (rubric) raw_of; os.access: check_git_pre_push_hook; os.listdir: (skills_dir); os.lstat: there; os.path.exists: (f); os.path.isdir: (skills_dir); os.path.isfile: (c,commands_dir) (k) (p) (rubric) (s,skills_dir); os.path.lexists: run_check; os.path.realpath: _place*2 git; os.readlink: link_to; os.scandir: dirs under; os.stat: state; subprocess.SubprocessError: (?); subprocess.run: git" "$(touch_calls raw)"
+t "T197 有無を調べる state を、入口 kind を通さずに呼ぶのは pre-push の hook だけ。触れる関数を呼ぶ所と数も決めてある" "git: ()*2 check_git_pre_push_hook*2; kind: (selection) (top) at grep_any is_file kind recorded stopped; link_to: (dot) (p) (q) dirs link_in unalias under; load: (f) loaded_files; raw_of: (selection) check_git_pre_push_hook*2 load read; read: check_git_pre_push_hook grep_any text_at; real: (main_md) import_refs load loaded_files visible wide_hit; state: check_git_pre_push_hook kind; there: (d,x) (dot,x) git*2; under: (top) grep_any" "$(touch_calls entry)"
 s_link im-side lk; s_shut2='が link なので、先の有無も中も見ていない'
 s_doc '{"docs/k.md":"lk/x.md"}'; t "T197 link のディレクトリを通る読み替え先も「未確認」" "3 1" "$(s_rc) $(s_n "path_map: 'docs/k.md' → 'lk/x.md' は、$s_shut")"
 s_doc '{}' ',"deferred":true,"issue":"lk/x.md"'; t "T197 link のディレクトリを通る issue も「未確認」" "3 1" "$(s_rc) $(s_n "'lk/x.md' は、$s_shut")"

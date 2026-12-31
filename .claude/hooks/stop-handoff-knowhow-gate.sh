@@ -14,6 +14,7 @@
 #     remind が失敗した時（終了コードが 0 でないか、標準エラーに出力がある）は、止めずに systemMessage で知らせる。
 #   - knowhow: .claude/knowhow.json があれば knowhow_check.py --new-since HEAD で、HEAD と比べて増えた queued を見る。
 #     前からある queued だけなら止めず、systemMessage で知らせる（関係ない session を止めない）。
+#     knowhow_check.py が途中で落ちた時（終了コードは増えた時と同じ 1）は、「途中で落ちた」の理由で止める（CR-251）。
 #   - どちらかがあれば {"decision":"block","reason":...} を出す（stop_hook_active が true なら systemMessage）。
 # 限界: 受領した session の ID が分からない handoff（ID を残す前の受領など）は、別 session の受領でも混じる。その時は Claude が
 #   「自分の受領でない」と判断して終われる。/clear・/resume・/branch の前に裏で始めた作業が、後から receive した時は、
@@ -109,9 +110,13 @@ if os.path.isfile(kh):
         out = [l for l in p.stdout.splitlines() if l.strip()]
         if p.returncode in (0, 1) and not again:
             notes += [l for l in out if l.startswith("前からある queued")]
-        if p.returncode == 1:
-            reasons.append("この作業で増えた未反映の knowhow があります: "
-                           + " / ".join(l for l in out if "増えた queued" in l)
+        grew = [l for l in out if "増えた queued" in l]
+        if p.returncode == 1 and not grew:  # 想定外の例外でも終了コードは 1 になる
+            last = (p.stderr.strip().splitlines() or ["出力なし"])[-1][:200]
+            reasons.append(f"knowhow の検査が途中で落ちた（残りがあるかは分からない）: {last}。"
+                           "knowhow_check.py --config .claude/knowhow.json --new-since HEAD を手で流して原因を直してください。")
+        elif p.returncode == 1:
+            reasons.append("この作業で増えた未反映の knowhow があります: " + " / ".join(grew)
                            + "。反映先に書いてアンカーを置き、status を reflected にしてください。")
         elif p.returncode != 0:
             notes.append("knowhow の検査を評価できない: " + (p.stderr.strip()[:200] or f"exit {p.returncode}"))

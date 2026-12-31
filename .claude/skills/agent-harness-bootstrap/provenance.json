@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -574,20 +574,59 @@
         "hooks-promotion-judgement",
         "review-commands"
       ],
-      "files": [
-        ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh",
-        ".claude/skills/review-skill/scripts/skill_review_gate.py",
-        ".claude/skills/review-skill/scripts/skill_review_lib.py",
-        ".claude/skills/review-skill/scripts/skill_review_own.py",
-        ".claude/skills/review-skill/scripts/skill_review_scope.py",
-        ".claude/skills/review-skill/scripts/skill_review_source.py",
-        ".claude/skills/review-skill/scripts/append_skill_review_record.py",
-        ".claude/skills/review-skill/scripts/check_skill_review_consistency.py",
-        ".claude/skills/review-skill/scripts/render_review_skill_md.py",
-        ".claude/skills/review-skill/criteria/skill-quality.json",
-        ".claude/skills/_shared/skill-review-record.schema.json"
-      ],
-      "note": "移植候補だが既定は取り込まない（author-preference の既定 ask）。理由: 検査は turn の終了時だけで commit・push 時点では働かず、hook を settings.json に登録する対象 repo でしか効かない。負債台帳（.claude/review-history/skill-review/baseline-unreviewed.json）は対象 repo の skill 一覧から新規に作る必要があり、コピーできない。review-skill の skills[] は review-commands が所有しているので、この要素は files[] だけを持つ。"
+      "files": [],
+      "note": "移植候補だが既定は取り込まない（author-preference の既定 ask）。理由: 検査は turn の終了時だけで commit・push 時点では働かず、hook を settings.json に登録する対象 repo でしか効かない。負債台帳（.claude/review-history/skill-review/baseline-unreviewed.json）は対象 repo の skill 一覧から新規に作る必要があり、コピーできない。script と観点は review-skill の中にあり、depends_on の review-commands が丸ごと写すので、files[] には並べず、選んだ時の契約（when_selected の file_exists）で有無を見る（並べると、review-commands だけを選んだ対象で、選んでいないこの要素の混入になった。CR-251）。選ばない時は、settings.json に gate の hook の登録が無いことを契約で見る。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/hook-skill-review-gate.sh"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/skill_review_gate.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/skill_review_lib.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/skill_review_own.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/skill_review_scope.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/skill_review_source.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/append_skill_review_record.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/check_skill_review_consistency.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/scripts/render_review_skill_md.py"
+          },
+          {
+            "type": "file_exists",
+            "path": ".claude/skills/review-skill/criteria/skill-quality.json"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "grep_absent",
+            "path": ".claude/settings.json",
+            "pattern": "hook-skill-review-gate"
+          }
+        ]
+      }
     },
     {
       "id": "size-guideline-100-lines",
@@ -1357,20 +1396,9 @@
       "provenance": "author-preference",
       "summary": "審査・採点で採点基準と対象が食い違った時の矛盾の型と、例外（対象の種類ごとの観点の組・N/A・除外）の作り方の共通の参照（_shared/review-conflict-policy.json）。実際に起きた矛盾と、運用で必要になった例外の型（受け持ち先が実在する active と、記録だけの candidate）を持つ。審査の結果を合格・不合格・未完了の 3 つに分ける決まり（review_outcomes）も持つ。",
       "applies_to": [
-        "review-gate SKILL.md 運用ノート「観点と対象の矛盾」・不合格の後の進め方の共通の 1 行",
-        "review-skill SKILL.md 手順 5",
-        "single-session-tdd SKILL.md 独立レビューの回し方の共通の 1 行",
-        "skills-audit references/criteria.md 冒頭",
-        "harness-compliance-audit SKILL.md「### 3. 統合」",
-        "chatbot-operation-design SKILL.md 手順 4 の共通の 1 行と対応の 1 文",
-        "slide-clarity-review・slide-japanese-review・sns-square-slides・source-verification-scan SKILL.md の修正の手順の共通の 1 行と対応の 1 文",
-        "slide-composition-planner SKILL.md「エラー時」",
-        "thumbnail-generation SKILL.md「レビュー判定と戻り先」「失敗時の判定と対処」",
-        "issue-lifecycle-tracking references/related-practices.md「レビューが同じ対象で続けて FAIL した時は起票する」",
+        "_shared/review-conflict-policy.json の adopted_by に並ぶ skill（一覧の正本。ここには写さない）",
         "docs/slide-creation-kit.html「6. 修正のルール」と「そのまま貼れるルール」",
-        "agent-harness-bootstrap SKILL.md・step7-reviewer-procedure.md・step8-step9-output-and-verify.md・selection-flow.md の不合格時の共通の 1 行",
-        "harness-setup-review SKILL.md 手順の共通の 1 行",
-        "審査の結果の分け方（review_outcomes）を指す審査の skill と .claude/agent-separation.md"
+        ".claude/agent-separation.md の、審査の結果の分け方（review_outcomes）を指す文"
       ],
       "files": [
         ".claude/skills/_shared/review-conflict-policy.json"
@@ -1452,16 +1480,20 @@
         ".claude/skills/_shared/best-practices/general/code-review.json",
         ".claude/skills/_shared/best-practices/general/test-run-gating.json",
         ".claude/skills/_shared/best-practices/general/version-control.json",
-        ".claude/skills/_shared/anthropic-principles/index.json"
+        ".claude/skills/_shared/anthropic-principles/index.json",
+        ".claude/skills/_shared/best-practices/general/incremental-design.json",
+        ".claude/skills/_shared/best-practices/general/task-management.json",
+        ".claude/skills/_shared/best-practices/general/web-accessibility.json"
       ],
       "rubric_items": [],
       "depends_on": [
         "separate-agent-review-cycle"
       ],
       "soft_depends_on": [
-        "shared-review-conflict-policy"
+        "shared-review-conflict-policy",
+        "skill-test-first-development"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security・agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。 コードの審査・試験の流し方・版の管理のカタログ（code-review・test-run-gating・version-control）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security・agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。 コードの審査・試験の流し方・版の管理のカタログ（code-review・test-run-gating・version-control）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。 カタログ（incremental-design・task-management・web-accessibility）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。"
     },
     {
       "id": "skill-skills-audit",
@@ -1553,9 +1585,11 @@
         "workflows/software-development/review-changes.md",
         "workflows/software-development/review-skill.md",
         "workflows/software-development/skills-building-guide.md",
-        ".claude/skills/_shared/best-practices/general/code-review.json"
+        ".claude/skills/_shared/best-practices/general/code-review.json",
+        ".claude/skills/_shared/best-practices/general/incremental-design.json",
+        ".claude/skills/_shared/skill-review-record.schema.json"
       ],
-      "note": "各コマンドは files[] の評価基準ファイルを Read して使うため、同じ相対パスでコピーする（対象に workflows/software-development/ が生まれるが、台帳登録済みの付随物であり混入ではない）。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 コードの審査のカタログ（code-review）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。",
+      "note": "各コマンドは files[] の評価基準ファイルを Read して使うため、同じ相対パスでコピーする（対象に workflows/software-development/ が生まれるが、台帳登録済みの付随物であり混入ではない）。共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 コードの審査のカタログ（code-review）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-82）。 カタログ（incremental-design）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。",
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ]
@@ -1588,16 +1622,17 @@
       ],
       "files": [
         "workflows/software-development/review-implementation.md",
-        "workflows/software-development/rules/coding-principles.md"
+        "workflows/software-development/rules/coding-principles.md",
+        ".claude/skills/_shared/best-practices/general/incremental-design.json"
       ],
-      "note": "persona.md / design-guidelines.md は対象プロジェクト側が用意する入力（無ければ推定評価）なので files[] に含めない"
+      "note": "persona.md / design-guidelines.md は対象プロジェクト側が用意する入力（無ければ推定評価）なので files[] に含めない カタログ（incremental-design）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。"
     },
     {
       "id": "skill-test-first-development",
       "kind": "skill",
       "provenance": "official-derived",
       "source": [
-        "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+        "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
         "https://code.claude.com/docs/en/best-practices"
       ],
@@ -1617,7 +1652,7 @@
       "kind": "skill",
       "provenance": "official-derived",
       "source": [
-        "https://www.anthropic.com/engineering/building-effective-agents"
+        "https://www.anthropic.com/research/building-effective-agents"
       ],
       "summary": "作る前に、解く問題・今起きている証拠・より単純な代案・最小の版・足さない物ごとの『どうなったら足すか』の合図を決め、既存の物は『今使われている／推測で足した／使われていない』に分けて削る候補を出す（削除はしない）。公式の『最も単純な解から始め、必要な時だけ複雑にする』を手順に落としたもの。出典つきのカタログ _shared/best-practices/general/incremental-design.json（Google eng-practices・Google SRE 本・DORA・アジャイル宣言・Fowler を含む）を観点にする。",
       "skills": [
@@ -1665,7 +1700,8 @@
       "rubric_items": [],
       "depends_on": [],
       "soft_depends_on": [
-        "skill-review-gate"
+        "skill-review-gate",
+        "skill-test-first-development"
       ],
       "files": [
         "workflows/software-development/three-agent/README.md",
@@ -1722,7 +1758,10 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。"
+      "note": "共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 カタログ（blog-article）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。",
+      "files": [
+        ".claude/skills/_shared/best-practices/general/blog-article.json"
+      ]
     },
     {
       "id": "skill-multi-tenant-template-injector",
@@ -1879,15 +1918,19 @@
       ],
       "files": [
         ".claude/skills/_shared/best-practices/general/proposal-options.json",
-        ".claude/skills/_shared/best-practices/general/agent-tool-security.json"
+        ".claude/skills/_shared/best-practices/general/agent-tool-security.json",
+        ".claude/skills/_shared/best-practices/general/blog-article.json",
+        ".claude/skills/_shared/best-practices/general/business-reporting.json",
+        ".claude/skills/_shared/best-practices/general/mcp-server-authoring.json"
       ],
       "rubric_items": [],
       "depends_on": [],
       "soft_depends_on": [
         "shared-review-rubrics",
-        "shared-review-conflict-policy"
+        "shared-review-conflict-policy",
+        "architecture-doc-kit"
       ],
-      "note": "review-* / research-deliverable-review を選ぶ時は shared-review-rubrics が必須（各 SKILL.md が .claude/skills/_shared/review-rubrics.yaml を参照する）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 files の proposal-options.json は review-proposal が引くカタログで、一般の観点（公式準拠の採点には使わない。CR-201）。 files の agent-tool-security.json は mcp-server-setup が引くカタログ。一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89。群の中の 1 つの skill だけが引く物も、review-proposal の proposal-options.json と同じく群の files に置く。群を選ばず mcp-server-setup だけを写す時も、この file を一緒に写す）。"
+      "note": "review-* / research-deliverable-review を選ぶ時は shared-review-rubrics が必須（各 SKILL.md が .claude/skills/_shared/review-rubrics.yaml を参照する）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 files の proposal-options.json は review-proposal が引くカタログで、一般の観点（公式準拠の採点には使わない。CR-201）。 files の agent-tool-security.json は mcp-server-setup が引くカタログ。一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89。群の中の 1 つの skill だけが引く物も、review-proposal の proposal-options.json と同じく群の files に置く。群を選ばず mcp-server-setup だけを写す時も、この file を一緒に写す）。 specification・review-specification を選ぶ時は、図の決まりを引く architecture-doc-kit も選ぶ（CR-169）。 カタログ（blog-article・business-reporting・mcp-server-authoring）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。"
     },
     {
       "id": "slide-creation-kit",
@@ -1910,7 +1953,8 @@
         ".claude/skills/_shared/slide-sources/fetch-log.json",
         ".claude/skills/_shared/scripts/slide_checks.py",
         ".claude/skills/_shared/scripts/validate_slide_data.py",
-        ".claude/skills/_shared/scripts/test_slide_skills.py"
+        ".claude/skills/_shared/scripts/test_slide_skills.py",
+        ".claude/skills/_shared/best-practices/general/blog-article.json"
       ],
       "rubric_items": [],
       "depends_on": [],
@@ -1919,7 +1963,7 @@
         "skill-stop-ai-slop-jp",
         "shared-review-conflict-policy"
       ],
-      "note": "選んだ時は、docs/slide-creation-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
+      "note": "選んだ時は、docs/slide-creation-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。_shared/scripts/append_review_record.py と _shared/review-record.schema.json も一緒にコピーする（research-deliverable-review と共用のため files[] には載せない。載せると非選択時の不在検査が、それらを使う他の skill を選んだ対象で誤検知する）。散文の日本語の点検（stop-ai-slop-jp）は別要素。sns-square-slides は同じ要素の slide-clarity-review/scripts/render_deck.py（道具の探し方）と slide-japanese-review を使うため、この要素に置く（2026-11-12 追加。この要素を既に選んで移植した対象は、再同期でこの skill を入れるまで C12 の selected skill の欠落になる）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。 カタログ（blog-article）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。"
     },
     {
       "id": "article-html-kit",
@@ -1937,7 +1981,11 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/article-html-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
+      "note": "選んだ時は、docs/article-html-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）。 新しく作る台帳（init-ledger）の関門は、隣の skill の script（stop-ai-slop-jp の scripts/check_concision.py・readable-tech-docs の scripts/check_essence.py）を使う。どちらかが無いと check と render が止まるので、新しい記事を作るなら 2 つとも選ぶ。関門の旗の無い前からの台帳だけを使う対象では要らないので、depends_on にはしない（CR-169）。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。",
+      "soft_depends_on": [
+        "skill-stop-ai-slop-jp",
+        "skill-readable-tech-docs"
+      ]
     },
     {
       "id": "docs-portal-kit",
@@ -2610,7 +2658,7 @@
       "kind": "asset",
       "provenance": "official-derived",
       "source": "https://code.claude.com/docs/en/sub-agents",
-      "summary": "別エージェントレビュー用の subagent 定義（tools: Read, Grep, Glob, Bash, WebFetch, WebSearch / disallowedTools: Edit, Write, NotebookEdit）。review-* / skills-audit / harness-compliance-audit / harness-setup-review / review-gate / debate-proposal がレビュアー・論者を subagent_type: readonly-reviewer で起動し、書き込み禁止を依頼文でなくツール制限で強制する。公式『同じ worker を繰り返し起動するなら custom subagent を定義』『tools で制約を強制』の具体化。",
+      "summary": "別エージェントレビュー用の subagent 定義（tools: Read, Grep, Glob, Bash, WebFetch, WebSearch / disallowedTools: Edit, Write, NotebookEdit）。review-* / skills-audit / harness-compliance-audit / harness-setup-review / review-gate / debate-proposal がレビュアー・論者を subagent_type: readonly-reviewer で起動し、Edit・Write・NotebookEdit はツールの制限で使えなくする（Bash を通した書き込みは、定義の本文の指示で禁じるだけで、ツールの制限では止まらない）。公式『同じ worker を繰り返し起動するなら custom subagent を定義』『tools で制約を強制』の具体化。",
       "files": [
         ".claude/agents/readonly-reviewer.md"
       ],
@@ -2873,8 +2921,14 @@
       "depends_on": [
         "handoff-management"
       ],
-      "note": "引継ぎ資料の決まり（handoff-management）が無い移植先では、資料も冷読を呼ぶ決まりも置けないので depends_on にする。handoff-management を選びこの要素を選ばない移植先には、冷読の 1 文を載せない（step8 の issue-workflow.md の行の条件）。claude CLI がある環境で使い、無い環境では冷読未完了と書く（合格にしない）。target_contract は持たない（既存の kind: skill の要素と同じく、skill の実在は C12 の skills の自動検査で確かめる）。",
-      "history": "2026-12-11: CR-167 で新設。"
+      "note": "引継ぎ資料の決まり（handoff-management）が無い移植先では、資料も冷読を呼ぶ決まりも置けないので depends_on にする。handoff-management を選びこの要素を選ばない移植先には、冷読の 1 文を載せない（step8 の issue-workflow.md の行の条件）。claude CLI がある環境で使い、無い環境では冷読未完了と書く（合格にしない）。target_contract は持たない（既存の kind: skill の要素と同じく、skill の実在は C12 の skills の自動検査で確かめる）。 カタログ（task-management）は、手順か観点が ID で引く一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-251）。",
+      "history": "2026-12-11: CR-167 で新設。",
+      "soft_depends_on": [
+        "shared-review-conflict-policy"
+      ],
+      "files": [
+        ".claude/skills/_shared/best-practices/general/task-management.json"
+      ]
     },
     {
       "id": "skill-mcp-server-review",
@@ -2887,7 +2941,8 @@
       "files": [
         ".claude/skills/_shared/best-practices/general/mcp-server-authoring.json",
         ".claude/skills/_shared/best-practices/general/log-analysis.json",
-        ".claude/skills/_shared/review-record.schema.json"
+        ".claude/skills/_shared/review-record.schema.json",
+        ".claude/skills/_shared/scripts/append_review_record.py"
       ],
       "rubric_items": [],
       "depends_on": [
@@ -3175,7 +3230,9 @@
         ".claude/skills/_shared/best-practices/general/agent-tool-security.json"
       ],
       "rubric_items": [],
-      "depends_on": ["shared-anthropic-best-practices"],
+      "depends_on": [
+        "shared-anthropic-best-practices"
+      ],
       "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 セキュリティのカタログ（agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。"
     }
   ],

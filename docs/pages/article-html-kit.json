@@ -7,9 +7,9 @@
   "summary": {
     "text": "この仕組み（台帳と変換器を含む流れ全体）の核心: 記事の HTML を手で直さず、正本の article.json を直して変換器で作り直し、修正の依頼は原文のまま台帳（fix-ledger.json）に 1 件ずつ記録し、変換器は、台帳に未反映の依頼が残っている時と、台帳に書かれていない変更が article.json にある時は HTML を作らずに止まるので、HTML を手で直す時に起きがちな直し漏れと記録の無い書き換えが機械で見つかります。読み手（この流れを自分のプロジェクトに入れるか決める人と、入れた後に修正の依頼を受けて動く人・エージェント）は、読み終えると、この流れを使うかどうかと入れ方、修正の依頼を受けた時の動き方、仕組みに任せられる所と人が別に確かめる所を判断できます。",
     "points": [
-      "HTML を手で直すやり方と比べて良くなること（2 点）と、その代わりに増える負担が無いこと（1 点）: (1) 手で直すと依頼の一部が直らずに残っても気づけないが、未反映の依頼や台帳に無い変更があると変換器が止まる。(2) 手で直すと直した人ごとに形がぶれるが、同じ入力からは毎回同じ HTML ができ、verify で手で直された HTML を見つけられる。(3) 負担が増えない点として、変換器は Python の標準ライブラリだけで動くので、仕組みを入れても、追加で入れる物（ライブラリ）は増えない",
+      "HTML を手で直すやり方と比べて良くなること（2 点）と、その代わりに増える負担が無いこと（1 点）: (1) 手で直すと依頼の一部が直らずに残っても気づけないが、未反映の依頼や台帳に無い変更があると変換器が止まる。(2) 手で直すと直した人ごとに形がぶれるが、同じ入力からは毎回同じ HTML ができ、verify で手で直された HTML を見つけられる。(3) 負担が増えない点として、変換器は Python の標準ライブラリだけで動くので、追加で入れるライブラリは無い（新しい台帳の検査には、隣に置く 2 つの skill が要る）",
       "使う場面: 1 本の記事の HTML を作り、依頼を受けて何度も直す時。使わない場面: スライド、ブログ記事の採点（review-blog という別の skill の役目）、HTML 以外の形式、入口とタブのある複数ページの docs（docs-portal-html という別の skill の役目）",
-      "動き方: 依頼を台帳に原文で記録 → article.json を直す → 台帳に直したブロックを書く（直さない依頼は理由をつけて却下）→ 依頼者が「指示は以上」と示したら check（形と台帳の検査）→ render（HTML を作る）→ 反映した依頼と出力の場所を依頼者に伝える。verify は流れの外で、手で直された疑いがある時と作り直しを忘れていないか確かめる時に使う",
+      "動き方: 依頼を台帳に原文で記録 → article.json を直す → 台帳に直したブロックを書く（直さない依頼は理由をつけて却下）→ 依頼者が「指示は以上」と示したら check（形・台帳・関門の検査）→ render（HTML を作る）→ 反映した依頼と出力の場所を依頼者に伝える。verify は流れの外で、手で直された疑いがある時と作り直しを忘れていないか確かめる時に使う",
       "保証しないこと: 文章の正しさと事実（別のレビューで人やエージェントが確かめる）、article.json の外にある原稿との同期（台帳に、合わせたかどうかを書くだけで、合わせるのは人）",
       "入れ方: このリポジトリを入れたいプロジェクトに clone して依頼する方法（推奨。要素の選択と、移した後の検査までエージェントが行う）と、skill のフォルダを手でコピーする方法（clone できない時。対象の決まりの文書へのルールの貼り付けも自分で行う）の 2 つがある",
       "本文の書き方: このキットの外の skill（readable-tech-docs）が受け持つ。決まりの要点と流れは「記事の本文を書く時の決まり」の節にある"
@@ -55,7 +55,7 @@
           "items": [
             "<strong>正本は <code>JSON</code></strong>: <code>HTML</code> は <code>JSON</code> から変換器（<code>render_article.py</code>）が毎回同じ形で作る。<code>HTML</code> は直接直さないので、<code>HTML</code> への手直しが次の作り直しで消えることが起きない",
             "<strong>指摘台帳</strong>: 修正の依頼を <code>fix-ledger.json</code> に原文のまま記録し、どのブロックをどう直したかを残す。同じ修正が二重にかかった・前の修正が後の修正で消えたは、この記録から追える（変換器はそこまでは検査しない）",
-            "<strong>全件反映してから再生成</strong>: 台帳に未反映の依頼が残っている間、変換器は <code>HTML</code> を作らない。依頼の直し漏れはここで止まる",
+            "<strong>全件反映してから再生成</strong>: 台帳に未反映の依頼が残っている間、変換器は <code>HTML</code> を作らない。依頼の直し漏れはここで止まる。新しく作った台帳では、文章と記事の核心の検査（関門）に通らない時も作らない",
             "<strong>部品の逐語の差し込み</strong>: 組織の定型文は <code>partials/</code> の部品から逐語のまま差し込むので、修正のついでに書き換わらない"
           ]
         }
@@ -63,7 +63,7 @@
     },
     {
       "id": "s2",
-      "heading": "2. 3 つのファイル",
+      "heading": "2. 4 つのファイル",
       "blocks": [
         {
           "type": "table",
@@ -84,6 +84,11 @@
               "AI（依頼を受けるたび）"
             ],
             [
+              "<code>essence.json</code>",
+              "記事の核心。読み手・持ち帰る 1 文・概念と置き場所・事実の根拠を持つ。新しく作った台帳では必ず置く。本文より先に書く",
+              "AI（依頼者の材料で）"
+            ],
+            [
               "<code>partials/&lt;名前&gt;.html</code>",
               "組織の定型文など、記事をまたいで同じ文面を使う部品。<code>include</code> ブロックで逐語のまま差し込む",
               "組織の担当者"
@@ -92,7 +97,7 @@
         },
         {
           "type": "p",
-          "html": "変換器は、この 3 つから出力の <code>HTML</code> を作ります。向きは一方向で、出力の <code>HTML</code> は生成物なので手で直しません。"
+          "html": "変換器は、<code>article.json</code> と部品から出力の <code>HTML</code> を作り、台帳と <code>essence.json</code> で、作ってよいかを確かめます。向きは一方向で、出力の <code>HTML</code> は生成物なので手で直しません。"
         },
         {
           "type": "p",
@@ -106,7 +111,7 @@
       "blocks": [
         {
           "type": "code",
-          "text": "最初の版:  原稿 → article.json → init-ledger → check → render → HTML\n修正:      依頼を受ける → 台帳に原文で追記（open）→ JSON を直す → 台帳を applied\n           （直さないなら rejected と理由）→ …依頼者が「指示は以上」と示すまで繰り返す（その間は render しない）…\n           → check → render（未反映が 1 件でもあれば止まる）→ HTML\n           → 反映した id と出力の path を依頼者に伝える（ここで HTML を渡す）\n確かめ:    verify（流れの外。手で直された疑いがある時と、作り直しを忘れていないか確かめる時）"
+          "text": "最初の版:  原稿 → essence.json → article.json → init-ledger → check（形・台帳・関門）→ render → HTML\n修正:      依頼を受ける → 台帳に原文で追記（open）→ JSON を直す → 台帳を applied\n           （直さないなら rejected と理由）→ …依頼者が「指示は以上」と示すまで繰り返す（その間は render しない）…\n           → check → render（未反映が 1 件でもあれば止まる）→ HTML\n           → 反映した id と出力の path を依頼者に伝える（ここで HTML を渡す）\n確かめ:    verify（流れの外。手で直された疑いがある時と、作り直しを忘れていないか確かめる時）"
         },
         {
           "type": "ul",
@@ -114,11 +119,53 @@
             "依頼者は修正点を自由な言葉で伝えればよく、<code>JSON</code> を読む必要はありません。AI が台帳と <code>JSON</code> を管理します",
             "1 回の発言に複数の依頼があれば、発言の順に、依頼ごとに 1 件に分けて記録し、各件にも原文のまま書きます（要約・言い換えをしない）。<code>id</code> は <code>F-001</code> からの連番で（台帳に <code>F-004</code> まであれば、次は <code>F-005</code>、その次は <code>F-006</code>）、新しく記録した件の状態は <code>open</code> です（既にある件の状態は、追記しても変わりません）",
             "<code>applied</code> にする時は、直したブロックの <code>bid</code>（<code>targets</code>）と変更の内容を書きます。<code>render</code> の後、依頼者に反映した <code>id</code> と出力の path を伝えます",
-            "<code>check</code> は、<code>article.json</code> の形（ブロックの種類と必須の欄・許可外のタグ・絵文字）と、台帳との食い違いを検査します。終了コード 0 で終わるまで直してから <code>render</code> します",
-            "変換器は次の時に <code>HTML</code> を作りません: 台帳が無い、未反映（open）がある、反映済みなのに直したブロックの記録が無い、台帳に書かれていない変更が <code>JSON</code> にある",
+            "<code>check</code> は、<code>article.json</code> の形（ブロックの種類と必須の欄・許可外のタグ・絵文字）と、台帳との食い違いと、下の「新しい台帳の関門」を検査します。終了コード 0 で終わるまで直してから <code>render</code> します",
+            "変換器は次の時に <code>HTML</code> を作りません: 台帳が無い、未反映（open）がある、反映済みなのに直したブロックの記録が無い、台帳に書かれていない変更が <code>JSON</code> にある、下の「新しい台帳の関門」に通らない",
             "<code>verify</code> で、今の <code>HTML</code> が <code>JSON</code> から作ったものと同じかを確かめられます（手で直された <code>HTML</code> を見つける）",
             "<code>verify</code> は、<code>HTML</code> が手で直された疑いがある時と、<code>JSON</code> を直した後の作り直しを忘れていないかを確かめる時に実行します"
           ]
+        },
+        {
+          "type": "h3",
+          "text": "新しい台帳の関門"
+        },
+        {
+          "type": "p",
+          "html": "<code>init-ledger</code> で作った台帳は 4 つの旗を持ち、変換器は、旗の検査に通らない間は <code>HTML</code> を作りません。一度記録した旗は、消しても <code>false</code> にしても止まります。旗の無い前からの台帳には当てません。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "旗",
+            "確かめること",
+            "使う物"
+          ],
+          "rows": [
+            [
+              "<code>writing_gate</code>",
+              "本文と題の文章の指摘（冗長など）が残っていない。引用の原文など直さない指摘は、理由をつけて <code>writing_waivers</code> に書く",
+              "隣の skill <code>stop-ai-slop-jp</code> の <code>check_concision.py</code>"
+            ],
+            [
+              "<code>essence_required</code>",
+              "<code>essence.json</code>（読み手・持ち帰る 1 文・概念と置き場所・事実の根拠）があり、本文と合う。依頼を反映した後に見直してある",
+              "隣の skill <code>readable-tech-docs</code> の <code>check_essence.py</code>"
+            ],
+            [
+              "<code>related_links_required</code>",
+              "記事の登録簿を使う記事では、本文から関連記事のどれかへ案内していて、関連記事の一覧（<code>related_articles</code> のブロック）もある。合う記事が無い時だけ、理由を <code>related_links_waiver</code> に書く",
+              "登録簿の <code>JSON</code>"
+            ],
+            [
+              "<code>skill_reflection_required</code>",
+              "反映した依頼ごとに、同じ誤りを防ぐ決まりを入れた場所か、決まりにしない理由が書いてある",
+              "台帳の <code>skill_reflection</code> の欄"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "<strong>記事の登録簿</strong>は、記事の題・<code>URL</code>・分野などの一覧を持つ <code>JSON</code> で、記事が何本かある時に使います。記事から <code>meta.articles_index</code> で指すと、本文の <code>{{article:N}}</code> が登録簿の記事へのリンクになり、<code>related_articles</code> のブロックを置いた所の一覧も登録簿から作られます。登録簿を直したら、<code>render</code> し直します。形と選び方の正本は <code>criteria/article-schema.json</code>、見本は <code>examples/articles-index.json</code> と <code>examples/series/</code> です。"
         },
         {
           "type": "h3",
@@ -150,7 +197,7 @@
               "手で直された <code>HTML</code> を自動で戻すこと（<code>verify</code> は見つけるだけ）"
             ],
             [
-              "同じ <code>JSON</code>・同じ部品・同じ年なら、同じバイト列の <code>HTML</code> ができる",
+              "同じ <code>JSON</code>・同じ部品・同じ年（登録簿を使う記事は、同じ登録簿）なら、同じバイト列の <code>HTML</code> ができる",
               "文章の正しさ・事実かどうか（別のレビューで点検する）"
             ],
             [
@@ -162,7 +209,7 @@
               "<code>JSON</code> 以外の原稿（Markdown など）との本文の一致（台帳の <code>source_sync</code> で記録するだけ）"
             ],
             [
-              "本文の項目（段落・見出し・表など）には許可外のタグが入らず、出力の <code>HTML</code> には絵文字と行き先の無いアンカーが入らない（<code>raw_html</code> と <code>partials/</code> の中身はタグを検査しない）",
+              "本文の項目（段落・見出し・表など）には許可外のタグが入らず、出力の <code>HTML</code> には絵文字と行き先の無いアンカーが入らない（<code>raw_html</code> は <code>script</code> など危ない物だけを止め、<code>partials/</code> の中身はタグを検査しない）",
               "見た目の好み（<code>CSS</code> は <code>page</code> テンプレートの最小限だけ）"
             ]
           ]
@@ -184,9 +231,9 @@
         {
           "type": "ol",
           "items": [
-            "入れたいプロジェクトの直下に、このリポジトリを <code>.setup-automate/</code> という名前で clone し、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
-            "<code>.setup-automate/</code> の中で Claude Code を起動し、「親ディレクトリに、<code>HTML</code> を <code>JSON</code> から作るキットを入れて」のように依頼します",
-            "取り込む要素の選択で「記事 <code>HTML</code> キット」（由来台帳 <code>provenance.json</code> の <code>article-html-kit</code>）を選びます。次が対象に入ります"
+            "入れたいプロジェクトの直下に、このリポジトリを clone し（名前は自由。例 <code>.setup-automate/</code>）、<code>.gitignore</code> に登録します（手順の詳細は <a href=\"setup-guide.html\">setup-guide.html</a>）",
+            "その clone の中で Claude Code を起動し、「親ディレクトリに、<code>HTML</code> を <code>JSON</code> から作るキットを入れて」のように依頼します",
+            "取り込む要素の選択で「記事 <code>HTML</code> キット」（由来台帳 <code>provenance.json</code> の <code>article-html-kit</code>）を選びます。新しい記事を作るなら、関門が使う <code>skill-stop-ai-slop-jp</code> と <code>skill-readable-tech-docs</code> も一緒に選びます（<code>skill-readable-tech-docs</code> には、アーキテクチャ文書のキット <code>architecture-doc-kit</code> も一緒に選ぶ必要があります）。キットを選ぶと次が対象に入ります"
           ]
         },
         {
@@ -213,6 +260,10 @@
               "skill 一式（<code>SKILL.md</code>・criteria・scripts・examples）"
             ],
             [
+              "<code>.claude/skills/stop-ai-slop-jp/</code> と <code>.claude/skills/readable-tech-docs/</code>",
+              "新しい台帳の関門が使う skill（新しい記事を作る時に要る）"
+            ],
+            [
               "<code>docs/article-html-kit.html</code>",
               "この文書"
             ],
@@ -224,7 +275,7 @@
         },
         {
           "type": "p",
-          "html": "<strong>必要なもの（どちらの入れ方でも）</strong>: 上の skill のフォルダ・この文書・ルールの貼り付けに加えて、動かすのに Python 3.8 以上だけが要ります（標準ライブラリのみ）。<strong>気をつけること（どちらの入れ方でも）</strong>: Windows では日本語の出力で落ちないよう、<code>python -X utf8</code> で実行します。試験は <code>python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py</code> です。組織固有の <code>HTML</code> の形（決まった class 名や定型の箱）が要る場合は、変換器を書き換えるより先に <code>partials/</code> と <code>raw_html</code> で足りるかを確かめてください。"
+          "html": "<strong>必要なもの（どちらの入れ方でも）</strong>: 上の skill のフォルダ・この文書・ルールの貼り付けに加えて、Python 3.8 以上が要ります（標準ライブラリのみ）。新しく作る台帳の関門は、同じ <code>.claude/skills/</code> に並べた <code>stop-ai-slop-jp</code> の <code>check_concision.py</code> と <code>readable-tech-docs</code> の <code>check_essence.py</code> を使い、無ければ <code>check</code> と <code>render</code> が止まります。関門の旗が無い前からの台帳だけを使う時は、この 2 つは要りません。<strong>気をつけること（どちらの入れ方でも）</strong>: Windows では日本語の出力で落ちないよう、<code>python -X utf8</code> で実行します。試験は <code>python -X utf8 -B .claude/skills/article-html-from-json/scripts/test_render_article.py</code> です。組織固有の <code>HTML</code> の形（決まった class 名や定型の箱）が要る場合は、変換器を書き換えるより先に <code>partials/</code> と <code>raw_html</code> で足りるかを確かめてください。"
         }
       ]
     },
@@ -234,7 +285,7 @@
       "blocks": [
         {
           "type": "code",
-          "text": "## 記事の HTML を作る・直すとき\n\n- 記事の HTML は article.json を正本にし、`article-html-from-json` skill の変換器で作る（手順の詳細は docs/article-html-kit.html）\n- HTML を直接編集しない。直すのは article.json\n- 修正の依頼は、受けた時点で fix-ledger.json に原文のまま記録する。依頼者が「以上」と示すまで HTML を作り直さない\n- 全件を反映（applied）か理由つきで却下（rejected）にしてから render する。render が止まったら、台帳を事実どおりに直して通す（記録をごまかして通さない）"
+          "text": "## 記事の HTML を作る・直すとき\n\n- 記事の HTML は article.json を正本にし、`article-html-from-json` skill の変換器で作る（手順の詳細は docs/article-html-kit.html）\n- HTML を直接編集しない。直すのは article.json\n- 修正の依頼は、受けた時点で fix-ledger.json に原文のまま記録する。依頼者が「以上」と示すまで HTML を作り直さない\n- 全件を反映（applied）か理由つきで却下（rejected）にしてから render する。render が止まったら、台帳を事実どおりに直して通す（記録をごまかして通さない）\n- 新しい記事は、本文より先に essence.json（読み手・持ち帰る 1 文・事実の根拠）を書く。文章と核心の検査で止まったら、台帳の関門の旗を消さず、記事か essence.json を直す（引用の原文など直さない指摘だけ、理由をつけて台帳の writing_waivers に書く）\n- ほかの記事への案内は、記事の登録簿（JSON）に題と URL を置き、本文には {{article:N}} と書く。URL を本文に直書きしない"
         },
         {
           "type": "p",
