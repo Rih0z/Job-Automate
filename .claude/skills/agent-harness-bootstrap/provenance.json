@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -467,7 +467,7 @@
       "provenance": "author-preference",
       "summary": "harness（CLAUDE.md / rules / skills）に変更を加えるたび、日付付きの短い1行エントリを CHANGELOG.md に追記する運用。本文中に「(2026-09-XX 追加)」のような日付注記を散在させる代わりに、変更履歴を1箇所に集約する。Anthropic 公式ベストプラクティスに直接の根拠はなく、著者の運用嗜好。",
       "applies_to": [
-        "SKILL.md 採用セットの実生成 4",
+        "SKILL.md 採用セットの実生成 5",
         "operational-knowhow.md 変更履歴運用"
       ],
       "rubric_items": [],
@@ -1440,7 +1440,9 @@
         ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json",
         ".claude/skills/_shared/best-practices/general/test-design.json",
         ".claude/skills/_shared/best-practices/general/network-communication.json",
-        ".claude/skills/_shared/best-practices/general/distributed-systems.json"
+        ".claude/skills/_shared/best-practices/general/distributed-systems.json",
+        ".claude/skills/_shared/best-practices/general/supply-chain-security.json",
+        ".claude/skills/_shared/best-practices/general/agent-tool-security.json"
       ],
       "rubric_items": [],
       "depends_on": [
@@ -1449,7 +1451,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。"
+      "note": "共通の決まり（_shared/review-conflict-policy.json）が無い環境では、参照の文だけで動く。参照の 1 文は非選択の著者嗜好の混入と数えない。 criteria/design.json の移行中の除外の pending（CR-70）は、移植先の課題の ID に置き換えるか、移植先で受け持ち先を決める（課題の台帳が無い移植先では「移植元で移行中」と読み替え、出力に列挙するだけにする）。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 SKILL.md の依頼文の早見表の後の harm_rule の 1 行（loop_policy を指す共通の参照）も、非選択の著者嗜好の混入と数えない（CR-180）。 4 つのカタログ（ai-agent-operation・secure-development・ci-release・scripts-and-cli）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-201）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security・agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。"
     },
     {
       "id": "skill-skills-audit",
@@ -1475,7 +1477,7 @@
       "id": "skill-harness-compliance-audit",
       "kind": "skill",
       "provenance": "official-derived",
-      "summary": "CLAUDE.md・rules・skills・commands・agents・hooks 設定を新規作成または編集した直後に、その変更分だけを公式ベストプラクティスの構造化データに照らして監査する（機械検査 script + 変更ファイルごとの独立エージェント判定・review-result JSON）。全 skill の一括監査（skills-audit）と単一 skill の 5 軸採点（review-skill）を補完し、変更のたびに走らせる用途。",
+      "summary": "CLAUDE.md・rules・skills・commands・agents・hooks 設定・REVIEW.md・workflows の中の決まり（`workflows/*/rules/`）を新規作成または編集した直後に、その変更分だけを公式ベストプラクティスの構造化データに照らして監査する（機械検査 script + 変更ファイルごとの独立エージェント判定・review-result JSON）。全 skill の一括監査（skills-audit）と単一 skill の 5 軸採点（review-skill）を補完し、変更のたびに走らせる用途。",
       "skills": [
         "harness-compliance-audit"
       ],
@@ -1628,7 +1630,8 @@
       "files": [
         ".claude/skills/_shared/best-practices/general/test-design.json",
         ".claude/skills/_shared/best-practices/general/network-communication.json",
-        ".claude/skills/_shared/best-practices/general/distributed-systems.json"
+        ".claude/skills/_shared/best-practices/general/distributed-systems.json",
+        ".claude/skills/_shared/best-practices/general/supply-chain-security.json"
       ],
       "rubric_items": [],
       "depends_on": [
@@ -1638,7 +1641,7 @@
       "soft_depends_on": [
         "shared-review-conflict-policy"
       ],
-      "note": "不合格の後の進め方は、loop_policy を指す共通の 1 行（参照の 1 文）で書く。shared-review-conflict-policy を選ばない移植先でも混入と数えない（括弧の中の中立の文『不合格なら修正して再レビューする。回数で止めない』で動く）。2026-11-29 に足した（CR-81 の段 1）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。"
+      "note": "不合格の後の進め方は、loop_policy を指す共通の 1 行（参照の 1 文）で書く。shared-review-conflict-policy を選ばない移植先でも混入と数えない（括弧の中の中立の文『不合格なら修正して再レビューする。回数で止めない』で動く）。2026-11-29 に足した（CR-81 の段 1）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。"
     },
     {
       "id": "skill-three-agent-tdd-workflow",
@@ -1860,7 +1863,8 @@
         "select-slop-viewpoints"
       ],
       "files": [
-        ".claude/skills/_shared/best-practices/general/proposal-options.json"
+        ".claude/skills/_shared/best-practices/general/proposal-options.json",
+        ".claude/skills/_shared/best-practices/general/agent-tool-security.json"
       ],
       "rubric_items": [],
       "depends_on": [],
@@ -1868,7 +1872,7 @@
         "shared-review-rubrics",
         "shared-review-conflict-policy"
       ],
-      "note": "review-* / research-deliverable-review を選ぶ時は shared-review-rubrics が必須（各 SKILL.md が .claude/skills/_shared/review-rubrics.yaml を参照する）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 files の proposal-options.json は review-proposal が引くカタログで、一般の観点（公式準拠の採点には使わない。CR-201）。"
+      "note": "review-* / research-deliverable-review を選ぶ時は shared-review-rubrics が必須（各 SKILL.md が .claude/skills/_shared/review-rubrics.yaml を参照する）。共通の規則（_shared/review-conflict-policy.json の loop_policy）を指す 1 行と、重大な指摘の対応の 1 文は、非選択の著者嗜好の混入と数えない（無い環境向けの括弧書きで自己完結する）。 files の proposal-options.json は review-proposal が引くカタログで、一般の観点（公式準拠の採点には使わない。CR-201）。 files の agent-tool-security.json は mcp-server-setup が引くカタログ。一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89。群の中の 1 つの skill だけが引く物も、review-proposal の proposal-options.json と同じく群の files に置く。群を選ばず mcp-server-setup だけを写す時も、この file を一緒に写す）。"
     },
     {
       "id": "slide-creation-kit",
@@ -1943,7 +1947,7 @@
       "id": "doc-hygiene",
       "kind": "hooks",
       "provenance": "author-preference",
-      "summary": "文書の読み手の分類と古い文書の残りの検査（著者の好み）: 人向けの文書は HTML（JSON を正本に生成）、エージェント向けは md か JSON とし、どの path がどちらかを .claude/doc-audience.json に理由つきで書く。検査 .claude/hooks/doc_hygiene.py が、分類の外の文書（H-1）・退避用のディレクトリ（H-2）・消した・移した path への参照（H-3）・どこからも参照されない文書（H-4）を見つけ、doc-audience.json に鍵 coverage_config がある時は、実装（hook・skill・skill の scripts）と docs の対応表 .claude/doc-coverage.json への登録漏れ（H-5）・項目の形（H-5b）・表を読めない・表に同じ実装の行が 2 回ある（H-5c）・検査を弱める変更（H-5e）・説明済みの実装だけを直して反映先の docs を直さない変更（H-6。表の verified に確かめた記録を書けば通る。docs の違いが課題の進み具合の欄だけの時は、直したと数えない）も見て、commit の前の hook .claude/hooks/pre-git-doc-hygiene-gate.sh が止める（docs/ を変えた commit では docs-portal-html の inventory も走らせる）。hook は Claude のツールの commit しか見ないので（鍵 coverage_config が無い時は Bash のツールだけを見る。ある時は Bash と PowerShell を見て、Bash の単独の git commit -m だけを検査して通し、ほかの書き方は止める）、課題を終えた時と引継ぎの前に check --all を走らせる。",
+      "summary": "文書の読み手の分類と古い文書の残りの検査（著者の好み）: 人向けの文書は HTML（JSON を正本に生成）、エージェント向けは md か JSON とし、どの path がどちらかを .claude/doc-audience.json に理由つきで書く。検査 .claude/hooks/doc_hygiene.py が、分類の外の文書（H-1）・退避用のディレクトリ（H-2）・消した・移した path への参照（H-3）・どこからも参照されない文書（H-4）を見つけ、doc-audience.json に鍵 coverage_config がある時は、実装（hook・skill・skill の scripts）と docs の対応表 .claude/doc-coverage.json への登録漏れ（H-5）・項目の形（H-5b）・表を読めない・表に同じ実装の行が 2 回ある（H-5c）・検査を弱める変更（H-5e）・説明済みの実装だけを直して反映先の docs を直さない変更（H-6。表の verified に確かめた記録を書けば通る。docs の違いが課題の進み具合の欄だけの時は、直したと数えない）・対応表を変えたのに、対応表から作る一覧の HTML を作り直していない変更（H-7。一覧のページと docs-portal-html の生成器がある repo だけ）・JSON として読めない docs の JSON（H-8）も見て、commit の前の hook .claude/hooks/pre-git-doc-hygiene-gate.sh が止める（docs/ を変えた commit では docs-portal-html の inventory も走らせる）。hook は Claude のツールの commit しか見ないので（鍵 coverage_config が無い時は Bash のツールだけを見る。ある時は Bash と PowerShell を見て、Bash の単独の git commit -m だけを検査して通し、ほかの書き方は止める）、課題を終えた時と引継ぎの前に check --all を走らせる。",
       "applies_to": [
         ".claude/doc-audience.json（分類と除外の規則。規則ごとに reason）",
         ".claude/hooks/doc_hygiene.py（check --staged / --worktree / --all）と test_doc_hygiene.py",
@@ -1962,8 +1966,8 @@
         "docs-portal-kit",
         "knowhow-ledger"
       ],
-      "note": "著者の好みなので既定で非採用。選んだ時は、doc-audience.json の rules・reference_exclude・orphan_scope を対象の置き場に合わせて書き直し（このリポジトリの path をそのまま写さない）、先に check --all で H-1・H-2・H-4 を 0 にしてから settings.json の PreToolUse に hook を登録する。docs-portal-html を使わない対象では hook の inventory の段は動かない（docs/site.json が無い時は呼ばない）。依存は Python 3.8 以上（標準ライブラリのみ）と git。CR-111 で追加（2026-12-06）。対応表（coverage_config と doc-coverage.json）は任意で、使わない移植先には .claude/doc-coverage.json を写さず、写した doc-audience.json から鍵 coverage_config と、reference_exclude の doc-coverage.json の行を消す（表だけがあると H-5e、鍵だけがあると H-5c で検査が止まる）。hook が commit の命令かを見分けるのに使う .claude/hooks/skill_review_narrow.py も、hook と同じ commit の版を写す（無いか古いと、鍵を入れた移植先では commit を全部止め、鍵の無い移植先では commit でないコマンドも検査の対象になる。CR-191）。鍵を書かない移植先では H-5 系と H-6 は動かない。H-6 は --staged と --worktree だけで見て --all では見ないので、hook を通らない commit の直し忘れは check --staged --base <前の commit> で見る。入れる時は kinds を対象の置き場に合わせ、全件を登録した表と鍵を一緒に git add し、check --all で violations=0 と unregistered=0 を確かめてから commit する（鍵を入れた後で kinds を狭める変更は H-5e で止まり、利用者の判断の項目にする）。",
-      "history": "2026-12-06: 新設（CR-111。利用者の依頼「古いドキュメントがいつまでも残り続けないようにしてほしい」「人向けのドキュメントは html、AI 向けのドキュメントは json か md を徹底してほしい」）。2026-12-18: 実装と docs の対応表の検査 H-5・H-5b・H-5c・H-5e を足した（CR-187 段 B の B1）。2026-12-18: 反映先の直し忘れの検査 H-6 を足した（CR-187 段 B の B2）。2026-12-19: H-6 は進み具合の欄だけの違いを直したと数えず、H-5c は対応表の重なったキーを止めるようにした（CR-187 段 B の B5a）。",
+      "note": "著者の好みなので既定で非採用。選んだ時は、doc-audience.json の rules・reference_exclude・orphan_scope を対象の置き場に合わせて書き直し（このリポジトリの path をそのまま写さない）、先に check --all で H-1・H-2・H-4 を 0 にしてから settings.json の PreToolUse に hook を登録する。docs-portal-html を使わない対象では hook の inventory の段は動かない（docs/site.json が無い時は呼ばない）。依存は Python 3.8 以上（標準ライブラリのみ）と git。CR-111 で追加（2026-12-06）。対応表（coverage_config と doc-coverage.json）は任意で、使わない移植先には .claude/doc-coverage.json を写さず、写した doc-audience.json から鍵 coverage_config と、reference_exclude の doc-coverage.json の行を消す（表だけがあると H-5e、鍵だけがあると H-5c で検査が止まる）。hook が commit の命令かを見分けるのに使う .claude/hooks/skill_review_narrow.py も、hook と同じ commit の版を写す（無いか古いと、鍵を入れた移植先では commit を全部止め、鍵の無い移植先では commit でないコマンドも検査の対象になる。CR-191）。鍵を書かない移植先では H-5 系と H-6〜H-8 は動かない。--all では見えない物（H-6 など）があるので、hook を通らない commit は check --staged --base <前の commit> で見る（検査ごとの条件と、--all で見えない物の正本は doc_hygiene.py の先頭の説明）。入れる時は kinds を対象の置き場に合わせ、全件を登録した表と鍵を一緒に git add し、check --all で violations=0 と unregistered=0 を確かめてから commit する（鍵を入れた後で kinds を狭める変更は H-5e で止まり、利用者の判断の項目にする）。",
+      "history": "2026-12-06: 新設（CR-111。利用者の依頼「古いドキュメントがいつまでも残り続けないようにしてほしい」「人向けのドキュメントは html、AI 向けのドキュメントは json か md を徹底してほしい」）。2026-12-18: 実装と docs の対応表の検査 H-5・H-5b・H-5c・H-5e を足した（CR-187 段 B の B1）。2026-12-18: 反映先の直し忘れの検査 H-6 を足した（CR-187 段 B の B2）。2026-12-19: H-6 は進み具合の欄だけの違いを直したと数えず、H-5c は対応表の重なったキーを止めるようにした（CR-187 段 B の B5a）。2026-12-30: 要約に抜けていた H-7（一覧の作り直し漏れ）と H-8（読めない docs の JSON）を書いた（検査は CR-206 で足した物。CR-187）。",
       "target_contract": {
         "when_selected": [
           {
@@ -2009,7 +2013,7 @@
       ],
       "rubric_items": [],
       "depends_on": [],
-      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.8 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は skill 内の check_doc_practices.py で完結し、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
+      "note": "選んだ時は、docs/architecture-doc-kit.html の「そのまま貼れるルール」節を対象の CLAUDE.md に貼る（HTML は生成器が無くても読める。外枠の入口・用語集への link は移植先では使わない。2026-12-04 に md から移した。md で移植した対象は再同期の時に HTML に入れ替える）。依存は Python 3.9 以上（標準ライブラリのみ）と git（図の HTML の検査が追跡を見る）。観点 JSON の検査は check_doc_practices.py と `_shared/scripts/best_practices_catalog.py` で行い（後ろの script は files に無いので、対象に無ければ一緒に写す）、slide 系の validator を使わない（2026-11-25 追加、CR-63）。 2.0.0（CR-78 段 A1）で検査に E7〜E10・W1・W2 を足した破壊的な変更がある。1.x で移植した対象は、再同期の時に SKILL.md の「1.x からの移行」節に従って既存の図の page を直す（diagram-kind の meta・図ごとの問い・実装の段・読み手の課題の記録）。repo 固有の記録の置き場は skill フォルダの diagram-check.json に書く。 対象が docs-portal-html で docs を生成していて、その出力先がキットの HTML を置く場所（docs/）と同じなら、生成物の注記を持つ HTML を写すと render と verify が古い生成物と判定する（verify が 1 になり、決まりではキットを消すことになる）。その時は HTML を写さず、docs/pages/<キット>.json を対象の pages に入れ、group を対象の分野に直し、対象に無いリンクと用語の記録（glossary_checks）を外して render し、対象で用語の確認をやり直す（2026-12-05 追加）。"
     },
     {
       "id": "model-selection-policy",
@@ -2818,7 +2822,7 @@
       "id": "skill-table-message-design",
       "kind": "skill",
       "provenance": "author-preference",
-      "summary": ".claude/skills/table-message-design — 記事・技術文書・報告書の表を、先に結論を 1 文で決め、基準との差・倍率・印の列と、見出し・表の下の 1 文で結論が伝わる形に作る・直す。表の形式の規則の正本は architecture-diagram-docs の doc-practices.json（DOC-83〜88・149〜151）で、この skill はその上に結論を伝えるための筆者の運用判断を足したもの（skill の metadata.provenance が author-preference）。",
+      "summary": ".claude/skills/table-message-design — 記事・技術文書・報告書の表を、先に結論を 1 文で決め、基準との差・倍率・印の列と、見出し・表の下の 1 文で結論が伝わる形に作る・直す。表の形式の規則の正本は architecture-diagram-docs の doc-practices.json（technical-documentation.doc-83〜88・149〜151）で、この skill はその上に結論を伝えるための筆者の運用判断を足したもの（skill の metadata.provenance が author-preference）。",
       "skills": [
         "table-message-design"
       ],
@@ -2849,7 +2853,7 @@
       "id": "skill-mcp-server-review",
       "kind": "skill",
       "provenance": "official-derived",
-      "summary": ".claude/skills/mcp-server-review — MCP サーバー（ソース・README・ツールの定義）が、Anthropic の公式資料から集めたカタログ _shared/best-practices/general/mcp-server-authoring.json に沿っているかを、別エージェント（readonly-reviewer）に項目ごとの PASS・FAIL・N/A で判定させ、review-record/v1 の JSON で残す。ログを DB に入れて問い合わせる MCP には log-analysis.json の 3 項目を足した観点の組（criteria/profiles.json の log-analysis）を当てる。",
+      "summary": ".claude/skills/mcp-server-review — MCP サーバー（ソース・README・ツールの定義）が、Anthropic の公式資料から集めたカタログ _shared/best-practices/general/mcp-server-authoring.json に沿っているかを、別エージェント（readonly-reviewer）に項目ごとの PASS・FAIL・N/A で判定させ、review-record/v1 の JSON で残す。ログを DB に入れて問い合わせる MCP には log-analysis.json の 3 項目を足した観点の組（criteria/profiles.json の log-analysis）を当てる。ログを DB に入れて問い合わせる MCP を、写して作り始める見本 examples/log-server を持つ。",
       "skills": [
         "mcp-server-review"
       ],
@@ -2888,7 +2892,7 @@
       "id": "skill-readable-tech-docs",
       "kind": "skill",
       "provenance": "domain-prompt",
-      "summary": ".claude/skills/readable-tech-docs — 技術文書（記事・報告書・検証や比較の結果・説明の文書）を、書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手（制限付きの claude -p）が自分の言葉で言い直せるかで確かめる。観点の正本は architecture-diagram-docs の doc-practices.json（DOC-152〜160 はこの skill の文書にだけ当てる組）。ブログ記事の決まり（criteria/blog-article-rules.json）の出典は _shared/best-practices/general/blog-article.json（CR-166）。報告書と結果の文書の観点は、同じ置き場の business-reporting.json（CR-201）。",
+      "summary": ".claude/skills/readable-tech-docs — 技術文書（記事・報告書・検証や比較の結果・説明の文書）を、書く前に読み手の問い・核心の 1 文・「だから何か」を決め、要約を先頭に置き、内容に合う表・グラフ・図を選んで作り、文脈を持たない別の読み手（制限付きの claude -p）が自分の言葉で言い直せるかで確かめる。観点の正本は architecture-diagram-docs の doc-practices.json（technical-documentation.doc-152〜160 はこの skill の文書にだけ当てる組）。ブログ記事の決まり（criteria/blog-article-rules.json）の出典は _shared/best-practices/general/blog-article.json（CR-166）。報告書と結果の文書の観点は、同じ置き場の business-reporting.json（CR-201）。",
       "skills": [
         "readable-tech-docs"
       ],
@@ -3129,27 +3133,28 @@
         ".claude/skills/_shared/scripts/anthropic_catalog.py",
         ".claude/skills/_shared/best-practices/general/loop-engineering.json",
         ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json",
-        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json"
+        ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json",
+        ".claude/skills/_shared/best-practices/general/agent-tool-security.json"
       ],
       "rubric_items": [],
       "depends_on": ["shared-anthropic-best-practices"],
-      "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。"
+      "note": "2026-12-08 追加（CR-159）。判定表の basis: operator の行（人向けの文書への移動）は公式に無い運用者の判断で、公式準拠の合否に使わない。 loop-engineering のカタログは個人の記事に基づく一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-179）。 セキュリティのカタログ（agent-tool-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。"
     }
   ],
   "target_contract_schema": {
-    "description": "各要素の target_contract は、対象プロジェクトの生成物に対する決定的な契約。when_selected は選択時に必ず満たす条件、when_unselected は非選択時に必ず満たす条件（混入禁止）。provenance-check.sh --target <対象> が評価する（C12）。path は対象ルート基準の相対パス。契約に無い要素は突合レビュー（LLM）のみで判定する。skills[] / commands[] / files[] の存在・不在は契約に書かなくても自動で検査する。",
+    "description": "各要素の target_contract は、対象プロジェクトの生成物に対する決定的な契約。when_selected は選択時に必ず満たす条件、when_unselected は非選択時に必ず満たす条件（混入禁止）。provenance-check.sh --target <対象> が評価する（C12）。path は対象ルート基準の相対パス。path か、選択記録の path_map で読み替えた先が、対象の外か link の先（同じディレクトリの中の別名は除く）なら、有無も中も見ずに「未確認」に出す。調べられない・開けない・4 MiB を超える・UTF-8 の文章として読めない（UTF-8 として正しくないか、タブと改行のほかの制御文字がある）file も「未確認」に出し、中は見ない。契約に無い要素は突合レビュー（LLM）のみで判定する。skills[] / commands[] / files[] の存在・不在は契約に書かなくても自動で検査する。",
     "check_types": {
       "file_exists": "path のファイルが存在する",
       "file_absent": "path が存在しない",
       "dir_absent": "path のディレクトリが存在しない",
-      "grep": "path（ファイルまたはディレクトリ再帰）に pattern（正規表現）が現れる。path が無ければ違反",
-      "grep_absent": "path に pattern が現れない。path が無ければ合格",
+      "grep": "path（ファイルまたはディレクトリ再帰）に pattern（正規表現）が現れる。path が無ければ違反。path が .claude/rules の時は、読み込まれる .md の語だけを数える。path が CLAUDE.md の時は、本文のほかに、本文から直に取り込んだ file（最初の囲みと塊の HTML より前にある、@<パス> だけの行の先）も見る。2〜4 段目にだけある時は「未確認」に出す",
+      "grep_absent": "path に pattern が現れない。path が無ければ合格。path が CLAUDE.md の時は、.claude/CLAUDE.md・CLAUDE.local.md と、読み込まれうる取り込みの先を全部（文の途中やコードの中の @ も）4 段まで見る。中を確かめられない物（対象の外を指す取り込みなど）は「未確認」に出す",
       "import": "CLAUDE.md に '@<path>' の行があり、かつ path が存在する",
       "frontmatter_paths": "path の frontmatter に paths: がある（path-scope rules）",
       "no_frontmatter_paths": "path が存在し、その frontmatter に paths: が無い（起動時に常時 load される rules）。本文中の paths: は対象外",
       "emphasis_max": "path 内の IMPORTANT / YOU MUST の出現が max 以下",
       "gitignore": ".gitignore に pattern か、alternatives（任意。代わりに認める行の一覧）のどれかの行がある",
-      "git_pre_push_hook": "対象の git が使う pre-push の hook（git -C <対象> rev-parse --git-path hooks/pre-push。core.hooksPath と worktree を git が解く）が、core.hooksPath の設定が無い時は entry（対象の中の写し）と同じ（改行の CRLF は LF にそろえて比べる。mark を含む）、設定がある時は chained_pattern（正規表現）に当たる行を持つ。欄 entry・mark・chained_pattern は必須の文字列。POSIX では hook に実行の権限も求める。入口が無い・入口が対象の外（path_map や symlink で外を指す）・hook が無い・git が使えない・欄が不正の時は違反。違反の文の置き場は、git が返した置き場の対象からの相対パスか固定の文で出し、symlink の先の名前を出さない。local_targets.py の hook_install_decision と同じ判定（CR-118）",
+      "git_pre_push_hook": "対象の git が使う pre-push の hook（git -C <対象> rev-parse --git-path hooks/pre-push。core.hooksPath と worktree を git が解く）が、core.hooksPath の設定が無い時は entry（対象の中の写し）と同じ（改行の CRLF は LF にそろえて比べる。mark を含む）、設定がある時は chained_pattern（正規表現）に当たる行を持つ。欄 entry・mark・chained_pattern は必須の文字列。POSIX では hook に実行の権限も求める。入口が無い・入口が対象の外（path_map で外を指す）・hook が無い・git が使えない・欄が不正の時は違反。入口が link か、開けない・4 MiB を超える時は「未確認」。違反の文の置き場は、git が返した置き場の対象からの相対パスか固定の文で出し、symlink の先の名前を出さない。local_targets.py の hook_install_decision と同じ判定（CR-118）",
       "settings_hook": "対象の .claude/settings.json の hooks.<event>[*].hooks[*].command のどれかが pattern（正規表現）に当たる。欄 event・pattern は必須の文字列。file が無い・JSON でない・当たらない時は違反（形が違う要素は読み飛ばす。matcher は見ない）。settings.json は対象の .claude/settings.json の固定の場所で読み、path_map で読み替えない（移植で共有し、Claude Code が project の設定として読む file はその場所のため）"
     }
   }

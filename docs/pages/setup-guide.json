@@ -43,7 +43,7 @@
             ],
             [
               "構成（何が入り、何が入らないか）",
-              "台帳の各要素が持つ契約（選択時に必ず現れる語句・ファイル・<code>@import</code>・<code>paths:</code> / 非選択時に現れてはならないもの）を <code>provenance-check.sh --target</code> が<strong>決定的に</strong>検査し、別エージェントの突合レビューで「選択済みの抜けゼロ・非選択の混入ゼロ」を must_pass 判定する。両方に合格するまで <code>harness-setup-review</code> は完了を認めない。合格の前に応答を終えようとすると、hook が止めて検証を促す（止める回数は下の「配置と gitignore」の節）"
+              "台帳の各要素が持つ契約（選択時に必ず現れる語句・ファイル・<code>@import</code>・<code>paths:</code> / 非選択時に現れてはならないもの）を <code>provenance-check.sh --target</code> が<strong>決定的に</strong>検査し、別エージェントの突合レビューで「選択済みの抜けゼロ・非選択の混入ゼロ」を must_pass 判定する。<code>CLAUDE.md</code> が <code>@</code> で取り込むファイルも見る。中を見られない物（対象の外を指す取り込みや、下の階の <code>CLAUDE.md</code> など）は「未確認」と出し、検証を進める側が 1 件ずつ確かめるまで合格としない（突合レビューの担当には任せない）。両方に合格するまで <code>harness-setup-review</code> は完了を認めない。合格の前に応答を終えようとすると、hook が止めて検証を促す（止める回数は下の「配置と gitignore」の節）"
             ],
             [
               "既存 skills の公式準拠",

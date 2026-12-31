@@ -1,0 +1,1259 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2026-12-31",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-216",
+ "purpose": "移植の検査が、CLAUDE.md の取り込みを実際の読み込みに合わせて読むようにした変更が、公式の原則に合うかを確かめる（CR-216 移植の検査が、CLAUDE.md の取り込みを公式より狭く読む）",
+ "reviews": [
+  {
+   "overall": "FAIL",
+   "targets": {
+    ".claude/skills/_shared/criteria-basis.json": "aa4d52562a877d094cd75b4a61d27d16d267ca4f",
+    ".claude/skills/agent-harness-bootstrap/SKILL.md": "427600c80b5ad118b5b22d91640a1ac37b3ff962",
+    ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json": "638c887237dc3d25d386e0bab7deb675554a4a02",
+    ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "73ed41d69ccea36982cd4f56a78a66a669a8c108",
+    ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "245d3207641d0fd918ede7d00eb47e66017268e4",
+    ".claude/skills/agent-harness-bootstrap/operational-knowhow.md": "23a78c5b59d6e005b4bdba2c2258eff5498852a6",
+    ".claude/skills/agent-harness-bootstrap/provenance.json": "9b47cd5cf3655f2143d3a237fd364e1a697e5ed3",
+    ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh": "05d075226823fa1fbe5eb6c0aa410fc9fee41669",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh": "f47486fb60bee91b0b9d448df9e6c014354dc130",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh": "098b054c06f1b785bd31136ac98cc978fe4ad817",
+    ".claude/skills/agent-harness-bootstrap/selection-flow.md": "7b37c07d9d5a2c3890a85817c384c15cf365b2b9",
+    ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md": "5f3190a7b877ba1fd020fddebbe76b220c8e7d08",
+    ".claude/skills/harness-setup-review/SKILL.md": "47d86cb4d2f89f65ccfe278c9d6aef6b1217ac75"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/authoring.avoid-time-sensitive.json": "70dc89c05d07f124599cf04d28f5ef1363f752d8",
+    ".claude/skills/_shared/anthropic-principles/authoring.avoid-too-many-options.json": "7da459f6ed276c062913da64bb510be5d35e46cd",
+    ".claude/skills/_shared/anthropic-principles/authoring.concise.json": "551e31f42dd8c6deed523834b446556fd708b7cb",
+    ".claude/skills/_shared/anthropic-principles/authoring.consistent-terminology.json": "b6655b3fc92f8193fce32995f49d729a3ca18fb7",
+    ".claude/skills/_shared/anthropic-principles/authoring.degrees-of-freedom.json": "571f5162d75618766123b8109e2bb3fba085be09",
+    ".claude/skills/_shared/anthropic-principles/authoring.evaluations-first.json": "e348dccbf89fac1786eb852d3c8f2c1784496ba9",
+    ".claude/skills/_shared/anthropic-principles/authoring.feedback-loops.json": "4f241ff322cea6c6af9525351b7a0b7f02c366d1",
+    ".claude/skills/_shared/anthropic-principles/authoring.forward-slashes.json": "d2a1771e612a70c79da1b720b8cad49896f233c2",
+    ".claude/skills/_shared/anthropic-principles/authoring.mcp-fully-qualified-names.json": "e5ab78835f75c34f5e1c05452bd248f9516b6132",
+    ".claude/skills/_shared/anthropic-principles/authoring.plan-validate-execute.json": "de8f3632b9f302c32f1182f4de9f56d5f4d616c4",
+    ".claude/skills/_shared/anthropic-principles/authoring.references-one-level-deep.json": "3c881ac45c0dbd8e763f162cee8c1c16d724ee48",
+    ".claude/skills/_shared/anthropic-principles/authoring.script-execute-or-read.json": "4319488ccfbff8c76295e1c3b739aafdabcfcf45",
+    ".claude/skills/_shared/anthropic-principles/authoring.solve-dont-defer.json": "dc088a3605e28739a19294d3a0b326b9af46b771",
+    ".claude/skills/_shared/anthropic-principles/authoring.state-dependencies.json": "879d7b9c3e0e5ed05c7bab756b63d466fdc5876f",
+    ".claude/skills/_shared/anthropic-principles/authoring.test-with-all-target-models.json": "ebedc6d164739200e6cb74394f66026798b0b744",
+    ".claude/skills/_shared/anthropic-principles/authoring.third-person-description.json": "be05bb51801794bd499e7bc674b3e78af2dc7db0",
+    ".claude/skills/_shared/anthropic-principles/authoring.toc-for-long-references.json": "a458589d55b0d94362d0e9a06fb31d37c95363f8",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/interview.askuserquestion-spec.json": "41bf3caea953b0b8d5179acf4079a03f2cd933c0",
+    ".claude/skills/_shared/anthropic-principles/permissions.deny-sensitive-reads.json": "86c7ce52bd24f12cf316fdae30439116020fcf1d",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/skills.allowed-tools-is-preapproval.json": "c165698d43e2cd2f1762d5325c23b18231e1ee51",
+    ".claude/skills/_shared/anthropic-principles/skills.body-length-guideline.json": "e833c04584847d896acbb2eea190539c5a6cb99e",
+    ".claude/skills/_shared/anthropic-principles/skills.content-persists-standing-instructions.json": "b65f2802d5d983f50ed36ee5784d28138144fca6",
+    ".claude/skills/_shared/anthropic-principles/skills.context-fork-runs-in-background.json": "98a421e1859e1819e080d53dd31a828d7be44240",
+    ".claude/skills/_shared/anthropic-principles/skills.description-key-use-case-first.json": "398134730320994ec869b773391b5214f738bc2e",
+    ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "bf332092ee3a00329b643eaea8d47f3e199f3646",
+    ".claude/skills/_shared/anthropic-principles/skills.description-specific-keywords.json": "0b54bc7cf4838233c88d95606923bb9db9dabb7e",
+    ".claude/skills/_shared/anthropic-principles/skills.disallowed-tools.json": "ff7f9c4da2e67e7fe980c4eeace78ca79aeb126d",
+    ".claude/skills/_shared/anthropic-principles/skills.dynamic-context-and-arguments.json": "9b14c9054c6bf5b370ad93d5009c668d341c21b5",
+    ".claude/skills/_shared/anthropic-principles/skills.file-location-and-precedence.json": "5497d5903172580951ce191b7ed2262f68a8f1eb",
+    ".claude/skills/_shared/anthropic-principles/skills.fork-background-tool-set.json": "5844044dd866c7c1a6aaf8820c1ead25eba57728",
+    ".claude/skills/_shared/anthropic-principles/skills.fork-self-contained.json": "374651412f7da72b97f6ced09df4ec8a7cf19fc0",
+    ".claude/skills/_shared/anthropic-principles/skills.frontmatter-fields.json": "fec81a42c1693946a05fabcc382677365aac9e2d",
+    ".claude/skills/_shared/anthropic-principles/skills.injected-command-exit-code.json": "c3bbb98bcee6cce0b31a9f10f3aea1a3af9e46cb",
+    ".claude/skills/_shared/anthropic-principles/skills.listing-budget.json": "5a731b03d97f37d9e0b4b7983309cced205de3aa",
+    ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a9147ed21a4436db86880d1af568c1c27a00ae4e",
+    ".claude/skills/_shared/anthropic-principles/skills.name-matches-directory.json": "f8225df63b2d20da16028ce025e79e506ecc5403",
+    ".claude/skills/_shared/anthropic-principles/skills.nested-and-live-reload.json": "7f066f6b07b1c773c432297209856a4356967ac2",
+    ".claude/skills/_shared/anthropic-principles/skills.progressive-disclosure.json": "d47d300ca1248d9b86c995ffea58a6e3a5f13c30",
+    ".claude/skills/_shared/anthropic-principles/skills.reserved-names.json": "e8be3b2a4d27f7aaeb1137775cfc34807f544532",
+    ".claude/skills/_shared/anthropic-principles/skills.side-effect-workflows-manual.json": "493f69cad87997d7d78aadcd78e1b8714741a3d7",
+    ".claude/skills/_shared/anthropic-principles/skills.skill-doctor-unused.json": "331fc7a6462d9d8756533809949c1fb963936966",
+    ".claude/skills/_shared/anthropic-principles/skills.skilloverrides-visibility.json": "730e5b006e790be530c6abf077c8ddf3a8b04566",
+    ".claude/skills/_shared/anthropic-principles/skills.spec-fields-outside-claude-code.json": "73beebb959f66d781d41ad9d745195db5e5560a9",
+    ".claude/skills/_shared/anthropic-principles/skills.synced-name-matching.json": "bb7fef0d2d3be5f052a3e1c2bba978eda2ab6f3c",
+    ".claude/skills/_shared/anthropic-principles/skills.user-invocable-false-keeps-description.json": "a8f5494e2575ec7ac1cbb9f19f6189e9c7928fc8",
+    ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "eb3798d335da0373ae73fe4a416aff8382150b8f",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.fan-out-scope-allowed-tools.json": "195ed6cdc7eb6a40624f1483189d091b3480a1c8",
+    ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "ea67a005e0e9b306ade904688753119b88ac6f04",
+    ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json": "843c902d9e13183a74e5864ec97b3fb50cc99cff",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+   },
+   "previous": {
+    ".claude/skills/_shared/criteria-basis.json": "cb78435f08490d2bfe9be137d6401932244f096e",
+    ".claude/skills/agent-harness-bootstrap/SKILL.md": "8654f18cf45711ca34bfcd758249ccc38c25c0c5",
+    ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json": "4146c66b24ccbf809ef9076461926a2d4cb24ee6",
+    ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "4e70ad1e9a18fdb072227487b3ec939cad16d44f",
+    ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "4dda3c42b53bd5cf481d723280fc5cd02f6c4000",
+    ".claude/skills/agent-harness-bootstrap/operational-knowhow.md": "0aa0cb9052b88ac3eddd7c1b147e866f0e796705",
+    ".claude/skills/agent-harness-bootstrap/provenance.json": "fba85e847b2f3bf8cf288eb0fbc457652da53c7b",
+    ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh": "05cf35e31aa39aead49797e6404434bc8514c234",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh": "f22733fa4ec45d5fa3b6e25937062e56cb80fe4d",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh": "c9109e7bcd1c3a05984f1498f95aec874f2502a8",
+    ".claude/skills/agent-harness-bootstrap/selection-flow.md": "48dc02bc56d13ced51f66a70c613115d36b2e56f",
+    ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md": "6b69e24bf31c6a945dacc6a0e6f74b47847bb86e",
+    ".claude/skills/harness-setup-review/SKILL.md": "602a36a3bb3a9655281e191fcc37a6051e7e3365"
+   },
+   "principles": [
+    "authoring.avoid-time-sensitive",
+    "authoring.avoid-too-many-options",
+    "authoring.concise",
+    "authoring.consistent-terminology",
+    "authoring.degrees-of-freedom",
+    "authoring.evaluations-first",
+    "authoring.feedback-loops",
+    "authoring.forward-slashes",
+    "authoring.mcp-fully-qualified-names",
+    "authoring.plan-validate-execute",
+    "authoring.references-one-level-deep",
+    "authoring.script-execute-or-read",
+    "authoring.solve-dont-defer",
+    "authoring.state-dependencies",
+    "authoring.test-with-all-target-models",
+    "authoring.third-person-description",
+    "authoring.toc-for-long-references",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "interview.askuserquestion-spec",
+    "permissions.deny-sensitive-reads",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "skills.allowed-tools-is-preapproval",
+    "skills.body-length-guideline",
+    "skills.content-persists-standing-instructions",
+    "skills.context-fork-runs-in-background",
+    "skills.description-key-use-case-first",
+    "skills.description-spec-limits",
+    "skills.description-specific-keywords",
+    "skills.disallowed-tools",
+    "skills.dynamic-context-and-arguments",
+    "skills.file-location-and-precedence",
+    "skills.fork-background-tool-set",
+    "skills.fork-self-contained",
+    "skills.frontmatter-fields",
+    "skills.injected-command-exit-code",
+    "skills.listing-budget",
+    "skills.metadata-token-estimate",
+    "skills.name-matches-directory",
+    "skills.nested-and-live-reload",
+    "skills.progressive-disclosure",
+    "skills.reserved-names",
+    "skills.side-effect-workflows-manual",
+    "skills.skill-doctor-unused",
+    "skills.skilloverrides-visibility",
+    "skills.spec-fields-outside-claude-code",
+    "skills.synced-name-matching",
+    "skills.user-invocable-false-keeps-description",
+    "verification.gate-strength",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.fan-out-scope-allowed-tools",
+    "workflow.self-contained-spec",
+    "workflow.unattended-run-checklist"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh（対象 13 file のパス）",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=13"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness",
+     "exit_code": 0,
+     "output": "fresh（取得日 2026-12-24、7 日）"
+    },
+    {
+     "cmd": "python .claude/skills/review-skill/scripts/check_skill_review_consistency.py",
+     "exit_code": 0,
+     "output": "整合検査: 全項目 OK"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11.9、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/criteria-basis.json",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/criteria-basis.json:3",
+       "comment": "種別は「その他」（採点の観点の根拠を宣言する台帳）、範囲は scored・pending・not_scored の宣言だけと判定した。Claude への指示でも skill の本文でもないので、当たる公式原則を特定できない。変更は porting-reconciliation.json を pending から scored へ移しただけで、移した先の 5 つの観点は全部 operational_reason を持ち、no_omission は principles も持つ（この 3 つの原則ファイルは実在する）。宣言と実体は合っている。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/criteria-basis.json:1",
+       "comment": "適用外。CLAUDE.md・rules・SKILL.md・参照 .md・commands・agents・settings のどれでもない JSON のため。BP01・BP02 は repo 単位の検査で、機械検査（harness_check.sh）が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "適用外の検査 id は、同じ理由の物を 1 件の finding にまとめ、criterion_id に範囲で書いた（全対象で同じ）。",
+      "best_practices_catalog.py scan での照合は流していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "skills.metadata-token-estimate",
+       "severity": "minor",
+       "source_url": "https://agentskills.io/specification#progressive-disclosure",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:218",
+       "comment": "本文は 262 行で 500 行の目安は守るが、約 21,000 字あり、推奨の 5,000 tokens を超える見込み（tokens は実測していない）。自動圧縮の後に再添付されるのは先頭の 5,000 tokens までなので（skills.content-persists-standing-instructions）、後半の Step 7〜9 が落ちうる。大半はこの変更の前からの量だが、今回 218 行に足した検査の限界の説明は harness-setup-review の手順 1 と同じ内容で、参照 1 つに縮められる。"
+      },
+      {
+       "criterion_id": "skills.side-effect-workflows-manual",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20",
+       "comment": "対象の file を書き換えるが disable-model-invocation は無い。自動起動を残す理由と、書く前の確認・下書き・退避が本文にあるので、推奨からの理由つきの逸脱と見て減点しない。"
+      },
+      {
+       "criterion_id": "authoring.state-dependencies",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87",
+       "comment": "前提の表には python だけがあり、--target が使う git は書かれていない。git に聞けない時は「未確認」の行と終了コード 3 になり、黙って合格にはならない。表に 1 行足すと分かりやすい。"
+      },
+      {
+       "criterion_id": "S12,C01-C04,R01-R03,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:1",
+       "comment": "適用外。S12 は SKILL.md 以外の参照 .md、C・R・K・A・H は CLAUDE.md・rules・commands・agents・settings、X00 は検査対象外の種別が対象。BP01・BP02 は repo 単位で、機械検査が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "Step 0〜9 を実際の対象で通した動きと、使う予定の各モデルでの試行は確かめていない。"
+     ],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:2",
+       "reason": "name はディレクトリ名と一致し、小文字とハイフンだけ。渡された資料に同期された skill の一覧は無いので、同期側との同名は照らしていない。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:47",
+       "reason": "30〜47 行の表と 212 行で、実行する物・hook に登録済みの物・対象へ写す物・改修時だけ動かす試験の区別が分かる。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:114",
+       "reason": "選択記録を作って --selection で機械検証し、下書きを別エージェントが審査し、file の一覧を示してから写し（197 行）、--target で検査する。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87",
+       "reason": "python の入れ方の URL、確かめ方、無い時の動きがある。76〜87 行にほかの依存の代替もある。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20",
+       "reason": "特定の tool を本文だけで禁じる記述は無い。同じ turn で file を書く skill なので、disallowed-tools を付けないのが適切。"
+      }
+     ]
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.consistent-terminology",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+       "location": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json:80",
+       "comment": "観点 report_disclosure は報告の『意図的に落とした要素』と照らすと書くが、最終報告の見出しは「スケール調整で落とした要素と理由」（SKILL.md:207）で、この file の 10 行もその語を使う。同じ語にそろえると、下書きを読むレビュアーが迷わない。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json:1",
+       "comment": "適用外。skill の補助の JSON で、機械検査の対象の種類（SKILL.md・参照 .md など）に当たらない。独立レビュアーの判定だけが受け持つ。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/agent-harness-bootstrap/hooks-reference.md:66",
+       "comment": "66 行は、検査の python が途中で落ちた時は止めずに systemMessage で知らせると書く。100 行の表は、knowhow_check.py の異常終了は終了コード 1 になるので止まると書く。hook の本体（.claude/hooks/pre-git-ledger-gate.sh）は knowhow の検査の終了コード 1 と 2 をどちらも deny にするので、100 行が正しい。66 行を合わせる。"
+      },
+      {
+       "criterion_id": "authoring.avoid-time-sensitive",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information",
+       "location": ".claude/skills/agent-harness-bootstrap/hooks-reference.md:27",
+       "comment": "「移植元でまだ付けていないのは 3 本だけ」は、登録された hook の script を検索した範囲で今は正しい。直すと古くなる記述なので、直した時に一緒に消す。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S11,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/hooks-reference.md:6",
+       "comment": "適用外。skill の参照 .md なので当たるのは S12 だけで、目次は 6 行にある。hook の登録そのもの（H01〜H04）は settings.json の監査が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "渡された原則に区分 hooks の物が無いので、hook の設計の助言は hooks の公式原則と照らしていない。",
+      "止める hook の表（92〜107 行）は、台帳の hook と setup の Stop hook の、評価できない時の動きだけを本体と照らした。ほかの行は照らしていない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.concise",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key",
+       "location": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md:53",
+       "comment": "1.8.60 の更新履歴が 1 つの長い段落で、読み方の仕様・上限・限界・試験の決まり・移植済みの対象への影響・由来台帳の変更が混ざる。検査に触れる人が守る決まり（kind・read・under を必ず通す、T197 の一覧）と、移植先で要る対応が埋もれる。箇条に分けるか、守る決まりを「更新時の確認」へ移す。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S11,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md:5",
+       "comment": "適用外。skill の参照 .md なので当たるのは S12 だけで、目次は 5 行にある。"
+      }
+     ],
+     "missing_perspectives": [
+      "更新履歴に書かれた実測値（読む時間、Claude Code の読み方）は測り直していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "review.over-report-caution",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#review-against-your-spec",
+       "location": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md:287",
+       "comment": "変更は 1 か所。評価基準を「4 項目」から step7-reviewer-procedure.md の全項目に改めたので、不合格の理由を正しさと明示要件に絞る項目 5 も含まれるようになった。原則に沿う。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S11,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md:7",
+       "comment": "適用外。skill の参照 .md なので当たるのは S12 だけで、目次は 7 行にある。"
+      }
+     ],
+     "missing_perspectives": [
+      "変更の無い部分は、目次と 287 行の周辺のほかは通読していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/provenance.json",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/agent-harness-bootstrap/provenance.json:3150",
+       "comment": "provenance-check.sh を引数なしで実行し、「PASS: provenance.json は実体と整合（elements=99 skills=76 violations=0）」、終了コード 0 を確かめた。grep と grep_absent の説明（3150〜3151 行）は、script の grep と grep_absent の処理と合う。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/provenance.json:1",
+       "comment": "適用外。skill の補助の JSON で、機械検査の対象の種類に当たらない。台帳と実体の整合は provenance-check.sh が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "全 3,161 行の通読はせず、差分の一部と機械検査の結果で見た。各要素の由来の分類が妥当かは判定していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh:39",
+       "comment": "足した git init の失敗を見ていない。git が無いか失敗すると --target は終了コード 3（違反 0・未確認あり）で終わり、末尾の else が「契約に矛盾または満たせない要件がある（上記 C12 行を見て…）」と、違う原因を出す。git init の失敗をその場で知らせて止めるか、終了コード 3 の文を分ける。誤って合格にはならない。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh:1",
+       "comment": "適用外。skill の script で、機械検査の対象の種類に当たらない。動きは provenance-check.test.sh の T45 が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "この script は実行していない（読んで判定した）。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:160",
+       "comment": "全体の上限（名前 50,000 個・16 MiB）と git の timeout 20 秒（703 行）に、その値にした根拠が無い。MAX_FILE（142 行）と別名の連なりの上限（207 行）には理由がある。同じように 1 行添える。予期できる誤りは「未確認」・違反・途中停止に分けて処理していて、黙って合格にする経路は、読んだ範囲では見つからなかった。"
+      },
+      {
+       "criterion_id": "authoring.script-execute-or-read",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:48",
+       "comment": "先頭の usage に、新しい終了コード 3（違反 0・未確認あり）が無い。49 行の --report は exit 0 と書くが、検査が途中で止まった時は 973 行で 1 になる。SKILL.md:240 と harness-setup-review の手順 1 には終了コード 3 の受け方があるので、使う人は困らない。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:1",
+       "comment": "適用外。skill の script で、機械検査の対象の種類に当たらない。動きは provenance-check.test.sh が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "動かしたのは引数なしの検査だけ。--target と --selection は実行していない。",
+      "取り込みの読み方が今の Claude Code の実際の読み込みと合うかは、測り直していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.consistent-terminology",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh:29",
+       "comment": "先頭のカバー範囲は T181-T195 までで、足した T196 と T198 などが載っていない。T196 の名は、961 行（ディレクトリの別の書き方の @）と 1337 行（選択記録に書かれた字）の別の試験に使われている。maintainer-checklist.md:53 は T181〜T199 と書くので、一覧と番号をそろえる。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh:1",
+       "comment": "適用外。skill の試験の script で、機械検査の対象の種類に当たらない。"
+      }
+     ],
+     "missing_perspectives": [
+      "依頼のとおり試験は流していないので、全件が通るかは確かめていない。",
+      "先頭と一部の行だけを読み、足された試験の全部は通読していない。期待値の正しさと網羅は判定していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/selection-flow.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "review.adversarial-subagent",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/agent-harness-bootstrap/selection-flow.md:81",
+       "comment": "突合レビューに渡す 5 点と原則ファイルは、harness-setup-review/SKILL.md:52〜59 と porting-reconciliation.json の inputs に合い、会話履歴と実装意図を渡さない。終了コード 3 の扱い（80 行）も同じ skill の手順 1 と合う。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/selection-flow.md:1",
+       "comment": "適用外。skill の参照 .md。S12 は 100 行を超える物だけが対象で、この file は 85 行。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.feedback-loops",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops",
+       "location": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md:74",
+       "comment": "終了コード 3 の扱いと下書きの受け渡しは、harness-setup-review の手順 1・2 と合う。検証・修正・再検証の流れもある。足した 2 文は段落の末尾にあり、(1)(2) の説明から離れているので、箇条にすると追いやすい（任意）。"
+      },
+      {
+       "criterion_id": "C01-C04,R01-R03,S01-S12,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md:5",
+       "comment": "適用外。skill の参照 .md。S12 は 100 行を超える物だけが対象で、この file は 76 行（目次は 5 行にある）。"
+      }
+     ],
+     "missing_perspectives": [
+      "変更の無い前半（採用セットの作り方）は通読していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/harness-setup-review/SKILL.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 94,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.state-dependencies",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:14",
+       "comment": "bash と python を使うことと、無い時は中断して報告すること（99 行）は書いてあるが、入れ方も、入れ方のある場所への参照も無い。agent-harness-bootstrap/SKILL.md:87 に入れ方と確かめ方があるので、そこを指す 1 文を足す。"
+      },
+      {
+       "criterion_id": "skills.metadata-token-estimate",
+       "severity": "minor",
+       "source_url": "https://agentskills.io/specification#progressive-disclosure",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:35",
+       "comment": "110 行だが約 9,200 字あり、推奨の 5,000 tokens を超える見込み（tokens は実測していない）。圧縮の後に再添付されるのは先頭の 5,000 tokens までなので、後半の手順 4 以降と禁止事項が落ちうる。今回足した終了コード 3 の行ごとの受け方（35〜41 行）は、その時だけ要る詳細なので、参照 file に分けて手順 1 から指すとよい。"
+      },
+      {
+       "criterion_id": "skills.side-effect-workflows-manual",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:16",
+       "comment": "state の更新と起票をするが disable-model-invocation は無い。利用者が始めたセットアップか明示起動の時に限ると書いてあり、bootstrap から続けて呼ぶ設計なので、減点しない。"
+      },
+      {
+       "criterion_id": "verification.gate-strength",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:36",
+       "comment": "利用者に /context の確認を頼んで結果を待つ間も phase は generated のままなので、Stop hook が 1 turn に最大 3 回止める（110 行）。上限の後は終われるので詰まらないが、待つ間は止まることがあると 1 文添えるとよい（任意）。"
+      },
+      {
+       "criterion_id": "S12,C01-C04,R01-R03,K01-K02,A01-A03,H01-H04,X00,BP01-BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:1",
+       "comment": "適用外。S12 は SKILL.md 以外の参照 .md、C・R・K・A・H は CLAUDE.md・rules・commands・agents・settings、X00 は検査対象外の種別が対象。BP01・BP02 は repo 単位で、機械検査が受け持つ。"
+      }
+     ],
+     "missing_perspectives": [
+      "未確認の行の受け方が、利用者の負担に見合うかは、実際の移植での試行が無いので判定していない。"
+     ],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:2",
+       "reason": "name はディレクトリ名と一致し、小文字とハイフンだけ。渡された資料に同期された skill の一覧は無いので、同期側との同名は照らしていない。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:25",
+       "reason": "この skill 自身に scripts/ は無い。使う bootstrap と _shared の script は、実行する命令の形で書いてある（14・28・59・66 行）。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:27",
+       "reason": "多くの物をまとめて変える手順は無く、検証を受け持つ skill。機械検査と別エージェントの審査の後に state を進め、直した後は手順 1 からやり直す。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "FAIL",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:14",
+       "reason": "依存（bash・python）と無い時の動き（99 行）はあるが、入れ方も、その参照も無い。推奨の項目なので minor とした。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:52",
+       "reason": "書き込みを禁じたいのはレビュアーだけで、readonly-reviewer を使う。定義が無い時の general-purpose だけは文での禁止になる。同じ turn で findings を直す skill なので、disallowed-tools を付けないのが適切。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/skills/_shared/criteria-basis.json": "aa4d52562a877d094cd75b4a61d27d16d267ca4f",
+    ".claude/skills/agent-harness-bootstrap/SKILL.md": "427600c80b5ad118b5b22d91640a1ac37b3ff962",
+    ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json": "638c887237dc3d25d386e0bab7deb675554a4a02",
+    ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "73ed41d69ccea36982cd4f56a78a66a669a8c108",
+    ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "245d3207641d0fd918ede7d00eb47e66017268e4",
+    ".claude/skills/agent-harness-bootstrap/operational-knowhow.md": "23a78c5b59d6e005b4bdba2c2258eff5498852a6",
+    ".claude/skills/agent-harness-bootstrap/provenance.json": "9b47cd5cf3655f2143d3a237fd364e1a697e5ed3",
+    ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh": "05d075226823fa1fbe5eb6c0aa410fc9fee41669",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh": "f47486fb60bee91b0b9d448df9e6c014354dc130",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh": "098b054c06f1b785bd31136ac98cc978fe4ad817",
+    ".claude/skills/agent-harness-bootstrap/selection-flow.md": "7b37c07d9d5a2c3890a85817c384c15cf365b2b9",
+    ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md": "5f3190a7b877ba1fd020fddebbe76b220c8e7d08",
+    ".claude/skills/harness-setup-review/SKILL.md": "b390f3e758cfeb7c79a2cd02c978c450ca1bdcae"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/authoring.avoid-time-sensitive.json": "70dc89c05d07f124599cf04d28f5ef1363f752d8",
+    ".claude/skills/_shared/anthropic-principles/authoring.avoid-too-many-options.json": "7da459f6ed276c062913da64bb510be5d35e46cd",
+    ".claude/skills/_shared/anthropic-principles/authoring.concise.json": "551e31f42dd8c6deed523834b446556fd708b7cb",
+    ".claude/skills/_shared/anthropic-principles/authoring.consistent-terminology.json": "b6655b3fc92f8193fce32995f49d729a3ca18fb7",
+    ".claude/skills/_shared/anthropic-principles/authoring.degrees-of-freedom.json": "571f5162d75618766123b8109e2bb3fba085be09",
+    ".claude/skills/_shared/anthropic-principles/authoring.evaluations-first.json": "e348dccbf89fac1786eb852d3c8f2c1784496ba9",
+    ".claude/skills/_shared/anthropic-principles/authoring.feedback-loops.json": "4f241ff322cea6c6af9525351b7a0b7f02c366d1",
+    ".claude/skills/_shared/anthropic-principles/authoring.forward-slashes.json": "d2a1771e612a70c79da1b720b8cad49896f233c2",
+    ".claude/skills/_shared/anthropic-principles/authoring.mcp-fully-qualified-names.json": "e5ab78835f75c34f5e1c05452bd248f9516b6132",
+    ".claude/skills/_shared/anthropic-principles/authoring.plan-validate-execute.json": "de8f3632b9f302c32f1182f4de9f56d5f4d616c4",
+    ".claude/skills/_shared/anthropic-principles/authoring.references-one-level-deep.json": "3c881ac45c0dbd8e763f162cee8c1c16d724ee48",
+    ".claude/skills/_shared/anthropic-principles/authoring.script-execute-or-read.json": "4319488ccfbff8c76295e1c3b739aafdabcfcf45",
+    ".claude/skills/_shared/anthropic-principles/authoring.solve-dont-defer.json": "dc088a3605e28739a19294d3a0b326b9af46b771",
+    ".claude/skills/_shared/anthropic-principles/authoring.state-dependencies.json": "879d7b9c3e0e5ed05c7bab756b63d466fdc5876f",
+    ".claude/skills/_shared/anthropic-principles/authoring.test-with-all-target-models.json": "ebedc6d164739200e6cb74394f66026798b0b744",
+    ".claude/skills/_shared/anthropic-principles/authoring.third-person-description.json": "be05bb51801794bd499e7bc674b3e78af2dc7db0",
+    ".claude/skills/_shared/anthropic-principles/authoring.toc-for-long-references.json": "a458589d55b0d94362d0e9a06fb31d37c95363f8",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "ad6bacd4490cc2ae3a38b04366b1ec8c5c39cd25",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "0c4fd5c9352344163b8a7e684a2084cbcc94cb11",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "8213c5302a6f0c913dc12866797478a04ed9714e",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "c91f756b16f496de35deeafb8388fa403dd48f02",
+    ".claude/skills/_shared/anthropic-principles/interview.askuserquestion-spec.json": "41bf3caea953b0b8d5179acf4079a03f2cd933c0",
+    ".claude/skills/_shared/anthropic-principles/permissions.deny-sensitive-reads.json": "86c7ce52bd24f12cf316fdae30439116020fcf1d",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "5e2a7064c744dc5f7f9de4de4d051f66a9cf2207",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "65171af80100beb94d854e090aee96fe3e9c94de",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "0cfaec948c1682bc31d0ef1a8f1b0f982833343f",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "1d985e3ab97fe7e4c8fa066c0098094f32e3979c",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "e9d3b4b8499d4f56921fadf94072fae4d146df53",
+    ".claude/skills/_shared/anthropic-principles/skills.allowed-tools-is-preapproval.json": "c165698d43e2cd2f1762d5325c23b18231e1ee51",
+    ".claude/skills/_shared/anthropic-principles/skills.body-length-guideline.json": "e833c04584847d896acbb2eea190539c5a6cb99e",
+    ".claude/skills/_shared/anthropic-principles/skills.content-persists-standing-instructions.json": "b65f2802d5d983f50ed36ee5784d28138144fca6",
+    ".claude/skills/_shared/anthropic-principles/skills.context-fork-runs-in-background.json": "98a421e1859e1819e080d53dd31a828d7be44240",
+    ".claude/skills/_shared/anthropic-principles/skills.description-key-use-case-first.json": "398134730320994ec869b773391b5214f738bc2e",
+    ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "bf332092ee3a00329b643eaea8d47f3e199f3646",
+    ".claude/skills/_shared/anthropic-principles/skills.description-specific-keywords.json": "0b54bc7cf4838233c88d95606923bb9db9dabb7e",
+    ".claude/skills/_shared/anthropic-principles/skills.disallowed-tools.json": "ff7f9c4da2e67e7fe980c4eeace78ca79aeb126d",
+    ".claude/skills/_shared/anthropic-principles/skills.dynamic-context-and-arguments.json": "9b14c9054c6bf5b370ad93d5009c668d341c21b5",
+    ".claude/skills/_shared/anthropic-principles/skills.file-location-and-precedence.json": "5497d5903172580951ce191b7ed2262f68a8f1eb",
+    ".claude/skills/_shared/anthropic-principles/skills.fork-background-tool-set.json": "5844044dd866c7c1a6aaf8820c1ead25eba57728",
+    ".claude/skills/_shared/anthropic-principles/skills.fork-self-contained.json": "374651412f7da72b97f6ced09df4ec8a7cf19fc0",
+    ".claude/skills/_shared/anthropic-principles/skills.frontmatter-fields.json": "fec81a42c1693946a05fabcc382677365aac9e2d",
+    ".claude/skills/_shared/anthropic-principles/skills.injected-command-exit-code.json": "c3bbb98bcee6cce0b31a9f10f3aea1a3af9e46cb",
+    ".claude/skills/_shared/anthropic-principles/skills.listing-budget.json": "5a731b03d97f37d9e0b4b7983309cced205de3aa",
+    ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a9147ed21a4436db86880d1af568c1c27a00ae4e",
+    ".claude/skills/_shared/anthropic-principles/skills.name-matches-directory.json": "f8225df63b2d20da16028ce025e79e506ecc5403",
+    ".claude/skills/_shared/anthropic-principles/skills.nested-and-live-reload.json": "7f066f6b07b1c773c432297209856a4356967ac2",
+    ".claude/skills/_shared/anthropic-principles/skills.progressive-disclosure.json": "d47d300ca1248d9b86c995ffea58a6e3a5f13c30",
+    ".claude/skills/_shared/anthropic-principles/skills.reserved-names.json": "e8be3b2a4d27f7aaeb1137775cfc34807f544532",
+    ".claude/skills/_shared/anthropic-principles/skills.side-effect-workflows-manual.json": "493f69cad87997d7d78aadcd78e1b8714741a3d7",
+    ".claude/skills/_shared/anthropic-principles/skills.skill-doctor-unused.json": "331fc7a6462d9d8756533809949c1fb963936966",
+    ".claude/skills/_shared/anthropic-principles/skills.skilloverrides-visibility.json": "730e5b006e790be530c6abf077c8ddf3a8b04566",
+    ".claude/skills/_shared/anthropic-principles/skills.spec-fields-outside-claude-code.json": "73beebb959f66d781d41ad9d745195db5e5560a9",
+    ".claude/skills/_shared/anthropic-principles/skills.synced-name-matching.json": "bb7fef0d2d3be5f052a3e1c2bba978eda2ab6f3c",
+    ".claude/skills/_shared/anthropic-principles/skills.user-invocable-false-keeps-description.json": "a8f5494e2575ec7ac1cbb9f19f6189e9c7928fc8",
+    ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "eb3798d335da0373ae73fe4a416aff8382150b8f",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "28ab0af1eca172413a36f441781e3a3eb92f198c",
+    ".claude/skills/_shared/anthropic-principles/workflow.fan-out-scope-allowed-tools.json": "195ed6cdc7eb6a40624f1483189d091b3480a1c8",
+    ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "ea67a005e0e9b306ade904688753119b88ac6f04",
+    ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json": "843c902d9e13183a74e5864ec97b3fb50cc99cff",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+   },
+   "previous": {
+    ".claude/skills/_shared/criteria-basis.json": "cb78435f08490d2bfe9be137d6401932244f096e",
+    ".claude/skills/agent-harness-bootstrap/SKILL.md": "8654f18cf45711ca34bfcd758249ccc38c25c0c5",
+    ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json": "4146c66b24ccbf809ef9076461926a2d4cb24ee6",
+    ".claude/skills/agent-harness-bootstrap/hooks-reference.md": "4e70ad1e9a18fdb072227487b3ec939cad16d44f",
+    ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md": "4dda3c42b53bd5cf481d723280fc5cd02f6c4000",
+    ".claude/skills/agent-harness-bootstrap/operational-knowhow.md": "0aa0cb9052b88ac3eddd7c1b147e866f0e796705",
+    ".claude/skills/agent-harness-bootstrap/provenance.json": "fba85e847b2f3bf8cf288eb0fbc457652da53c7b",
+    ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh": "05cf35e31aa39aead49797e6404434bc8514c234",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh": "f22733fa4ec45d5fa3b6e25937062e56cb80fe4d",
+    ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh": "c9109e7bcd1c3a05984f1498f95aec874f2502a8",
+    ".claude/skills/agent-harness-bootstrap/selection-flow.md": "48dc02bc56d13ced51f66a70c613115d36b2e56f",
+    ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md": "6b69e24bf31c6a945dacc6a0e6f74b47847bb86e",
+    ".claude/skills/harness-setup-review/SKILL.md": "47d86cb4d2f89f65ccfe278c9d6aef6b1217ac75"
+   },
+   "principles": [
+    "authoring.avoid-time-sensitive",
+    "authoring.avoid-too-many-options",
+    "authoring.concise",
+    "authoring.consistent-terminology",
+    "authoring.degrees-of-freedom",
+    "authoring.evaluations-first",
+    "authoring.feedback-loops",
+    "authoring.forward-slashes",
+    "authoring.mcp-fully-qualified-names",
+    "authoring.plan-validate-execute",
+    "authoring.references-one-level-deep",
+    "authoring.script-execute-or-read",
+    "authoring.solve-dont-defer",
+    "authoring.state-dependencies",
+    "authoring.test-with-all-target-models",
+    "authoring.third-person-description",
+    "authoring.toc-for-long-references",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "interview.askuserquestion-spec",
+    "permissions.deny-sensitive-reads",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "skills.allowed-tools-is-preapproval",
+    "skills.body-length-guideline",
+    "skills.content-persists-standing-instructions",
+    "skills.context-fork-runs-in-background",
+    "skills.description-key-use-case-first",
+    "skills.description-spec-limits",
+    "skills.description-specific-keywords",
+    "skills.disallowed-tools",
+    "skills.dynamic-context-and-arguments",
+    "skills.file-location-and-precedence",
+    "skills.fork-background-tool-set",
+    "skills.fork-self-contained",
+    "skills.frontmatter-fields",
+    "skills.injected-command-exit-code",
+    "skills.listing-budget",
+    "skills.metadata-token-estimate",
+    "skills.name-matches-directory",
+    "skills.nested-and-live-reload",
+    "skills.progressive-disclosure",
+    "skills.reserved-names",
+    "skills.side-effect-workflows-manual",
+    "skills.skill-doctor-unused",
+    "skills.skilloverrides-visibility",
+    "skills.spec-fields-outside-claude-code",
+    "skills.synced-name-matching",
+    "skills.user-invocable-false-keeps-description",
+    "verification.gate-strength",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.fan-out-scope-allowed-tools",
+    "workflow.self-contained-spec",
+    "workflow.unattended-run-checklist"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh（対象 13 file のパス）",
+     "exit_code": 0,
+     "output": "SUMMARY FAIL=0 WARN=0 targets=13"
+    },
+    {
+     "cmd": "python .claude/skills/_shared/scripts/anthropic_catalog.py .claude/skills/_shared/anthropic-best-practices.json --freshness",
+     "exit_code": 0,
+     "output": "fresh（取得日 2026-12-24、7 日）"
+    },
+    {
+     "cmd": "python .claude/skills/review-skill/scripts/check_skill_review_consistency.py",
+     "exit_code": 0,
+     "output": "整合検査: 全項目 OK"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11.9、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/criteria-basis.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/criteria-basis.json:27",
+       "comment": "種別は、採点の観点の根拠を宣言する共有のデータ。CLAUDE.md・rules・SKILL.md・hook・settings のどれでもなく、当たる公式原則を特定できない。変更は pending の 1 件を scored へ移しただけ。移した先の観点は全部が principles か operational_reason を持ち、best_practices_catalog.py scan も「まだ 0 file・0 観点」と出した。BP・C・R・S・K・A・H の各検査は種別が違うので適用外（機械検査は X00 だけを出した）。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/SKILL.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "skills.metadata-token-estimate",
+       "severity": "minor",
+       "source_url": "https://agentskills.io/specification#progressive-disclosure",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:218",
+       "comment": "前の回の指摘は今も当たる。本文は 262 行で 500 行の目安は守るが、約 20,000 字あり、推奨の 5,000 tokens を超える見込み（tokens は実測していない）。自動圧縮の後に再添付されるのは先頭の 5,000 tokens までなので（skills.content-persists-standing-instructions）、後半の Step 7〜9 が落ちうる。218 行に足した検査の限界の説明は harness-setup-review の手順 1 の終了コード 0 の説明と同じ内容で、参照 1 つに縮められる。"
+      },
+      {
+       "criterion_id": "authoring.state-dependencies",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87",
+       "comment": "任意。前提の表は python の入れ方と無い時の動きを書くが、scripts が使う bash と git は「Git Bash の」と触れるだけ。harness-setup-review の 14 行に今回足した Git for Windows の案内と同じ 1 文を、この表にも置くとそろう。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:1",
+       "comment": "機械検査は S02〜S10 が全部 PASS。S01 は frontmatter があり問題なし。S11 は references/・scripts/・assets/ への Markdown の link が無く出力なし。S12 は参照用の md が受け持つ。C・R・K・A・H の各検査は種別が違うので適用外。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:2",
+       "reason": "name がディレクトリ名と一致し、予約名でない。同期された skill の一覧との突き合わせはしていない。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:30",
+       "reason": "30〜47 行の表と 212 行で、実行する script・自動で動く hook・対象へ写す script・改修時だけの試験が分かる。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:114",
+       "reason": "選択記録を計画として作り --selection で機械検証し、下書き dir に作って審査した後、一覧の確認を経て対象へ写す（20・112〜114・197 行）。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:87",
+       "reason": "別に入れる必要がある python の入れ方・確かめ方・無い時の動きがある。bash と git は clone して使う前提の道具とみなし、案内の追加は任意の指摘にした。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/agent-harness-bootstrap/SKILL.md:20",
+       "reason": "同じ turn で対象への書き込みと直しをする skill なので、disallowed-tools を付けないのが観点に合う。"
+      }
+     ]
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json:10",
+       "comment": "JSON の観点の定義なので、C・R・S・K・A・H の各検査は適用外。足した 5 点目の入力は harness-setup-review の手順 2、selection-flow.md:81 と一致し、principles の 3 つの ID はどれもカタログに実在する。渡す物を成果物と基準に絞り、会話履歴を渡さない点も review.adversarial-subagent に合う。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/hooks-reference.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/agent-harness-bootstrap/hooks-reference.md:66",
+       "comment": "前の回の指摘は今も当たる。66 行は「検査の python が途中で落ちた」時は止めずに知らせると書き、100 行は knowhow_check.py の異常終了は終了コード 1 なので止まると書く。hook の本体（.claude/hooks/pre-git-ledger-gate.sh:224）は検査の終了コード 1 と 2 を deny にし、知らせて通すのは hook 自身の python が落ちた時（同 242〜245 行）。66 行の語は後者を指すとも読めるが、読み手には 100 行と食い違って見える。「hook 自身の python が落ちた時」と書き分ける。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/agent-harness-bootstrap/hooks-reference.md:1",
+       "comment": "S12 は PASS（263 行・目次あり）。S01〜S11 は SKILL.md が受け持つ。C・R・K・A・H の各検査は種別が違うので適用外。この file は差分と該当行の周りを読んで判定した。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.concise",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key",
+       "location": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md:53",
+       "comment": "前の回の指摘は今も当たる。1.8.60 の更新履歴が 1 つの長い段落で、読み方の仕様・上限・限界・試験の決まり・移植済みの対象への影響・由来台帳の変更が混ざる。検査に触れる人が守る決まり（kind・read・under を必ず通す、T197 の一覧）と、移植先で要る対応が埋もれる。箇条に分けるか、守る決まりを「更新時の確認」へ移す。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/agent-harness-bootstrap/maintainer-checklist.md:1",
+       "comment": "S12 は PASS（126 行・目次あり）。S01〜S11 は SKILL.md が受け持つ。C・R・K・A・H の各検査は種別が違うので適用外。この file は冒頭と、更新履歴の新しい側を読んで判定した。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/agent-harness-bootstrap/operational-knowhow.md:287",
+       "comment": "S12 は PASS（356 行・目次あり）。S01〜S11 は SKILL.md が受け持つ。C・R・K・A・H の各検査は種別が違うので適用外。変えた 287 行は、step7-reviewer-procedure.md の実施事項と「レビュアーへの入力」を指す形で、項目数の食い違いを無くしている。この file は差分と冒頭を読んで判定した。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/provenance.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/agent-harness-bootstrap/provenance.json:3151",
+       "comment": "由来台帳の JSON なので、C・R・S・K・A・H の各検査は適用外。JSON として読め、全要素の files[] は実在する。grep・grep_absent・git_pre_push_hook の説明は provenance-check.sh の動きと合う。この file は差分と冒頭を読んで判定した。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh:39",
+       "comment": "前の回の指摘は今も当たる。足した git init の失敗を見ていない（set -e でもない）。git が無いか失敗すると --target は終了コード 3（違反 0・未確認あり）で終わり得て、末尾の else（134 行）が「契約に矛盾または満たせない要件がある（上記 C12 行を見て…）」と、違う原因を出す。git init の失敗をその場で知らせて止めるか、終了コード 3 の文を分ける。誤って合格にはならない。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh:1",
+       "comment": "skill の同梱 script なので、C・R・S・K・A の各検査は適用外。hook として登録しないので H の各検査も適用外。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.solve-dont-defer",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:160",
+       "comment": "前の回の指摘は今も当たる。全体の上限（名前 50,000 個・16 MiB）と git の timeout 20 秒（703 行）に、その値にした根拠が無い。MAX_FILE（142 行）と別名の連なりの上限（207 行）には理由がある。同じように 1 行添える。予期できる誤りは「未確認」・違反・途中停止に分けて処理していて、黙って合格にする経路は、読んだ範囲では見つからなかった。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh:1",
+       "comment": "skill の同梱 script なので、C・R・S・K・A の各検査は適用外。hook として登録しないので H の各検査も適用外。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh:29",
+       "comment": "任意。先頭の一覧は T181-T195 までだが、本体には T196〜T199 もある（961・1398・1498・1660 行）。maintainer-checklist.md:53 の「T181〜T199」に合わせる。試験は依頼のとおり流していないので、合否の結果は確かめていない。この file は冒頭と差分の先頭を読んで判定した。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh:1",
+       "comment": "試験の script なので、C・R・S・K・A・H の各検査は適用外。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/selection-flow.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/agent-harness-bootstrap/selection-flow.md:81",
+       "comment": "S12 は PASS（85 行で、目次は要らない）。S01〜S11 は SKILL.md が受け持つ。C・R・K・A・H の各検査は種別が違うので適用外。渡す 5 点と終了コード 3 の受け方は harness-setup-review の手順 1・2 と合う。この file は差分と冒頭を読んで判定した。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md:74",
+       "comment": "S12 は PASS（76 行で、目次もある）。S01〜S11 は SKILL.md が受け持つ。C・R・K・A・H の各検査は種別が違うので適用外。足した終了コード 3 の受け方と下書きの受け渡しは harness-setup-review の手順 1・2 と合う。この file は差分と冒頭を読んで判定した。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/harness-setup-review/SKILL.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "skills.metadata-token-estimate",
+       "severity": "minor",
+       "source_url": "https://agentskills.io/specification#progressive-disclosure",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:36",
+       "comment": "前の回の指摘は今も当たる。111 行だが本文は約 8,200 字あり、推奨の 5,000 tokens を超える見込み（tokens は実測していない）。圧縮の後に再添付されるのは先頭の 5,000 tokens までなので、後半の手順と禁止事項が落ちうる。終了コード 3 の行ごとの受け方（36〜42 行）は、その時だけ要る詳細なので、参照 file に分けて手順 1 から指すとよい。"
+      },
+      {
+       "criterion_id": "authoring.state-dependencies",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:14",
+       "comment": "前の回の指摘は直った。bash と git の入れ方と、python の入れ方のある場所が書かれ、指す先（agent-harness-bootstrap/SKILL.md:87）も実在する。任意: 100 行の「無い時」は script と python だけなので、bash と git も並べるとそろう（git が無い時は検査が「未確認」か違反を出すので、合格にはならない）。"
+      },
+      {
+       "criterion_id": "authoring.feedback-loops",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:21",
+       "comment": "直した所は script と合う。show の none、start と phase generated の順、登録が無いと verify が失敗することは harness-setup-state.sh のとおり。35 行の「C で始まる違反の行が無い 1 は結果が無い」も、違反の文が全部 C で始まる provenance-check.sh と合う。任意: target が同じで phase が done の時の扱いが無い。そのまま再検証して verify が FAIL になっても phase は done のままで、Stop hook は止めない。この時も登録し直すと書くと漏れが無い。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:1",
+       "comment": "機械検査は S02〜S10 が全部 PASS。S01 は frontmatter があり問題なし。S11 は references/・scripts/・assets/ への Markdown の link が無く出力なし。S12 は参照用の md が無いので適用外。C・R・K・A・H の各検査は種別が違うので適用外。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:2",
+       "reason": "name がディレクトリ名と一致し、予約名でない。同期された skill の一覧との突き合わせはしていない。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:26",
+       "reason": "自前の scripts/ は無い。使う script は、どれも実行する命令の形で書かれている（14・20・21・29・60・67・72 行）。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:26",
+       "reason": "多くの物をまとめて変える手順ではなく検証の手順。選択記録を計画として機械検査し、FAIL の直しの後は手順 1 からやり直す（73 行）。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:14",
+       "reason": "bash・git の入れ方と python の入れ方への参照があり、python か script が無い時は中断して報告する（100 行）。git に聞けない時は検査が「未確認」か違反を出し、36〜42 行の手順で受ける。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/harness-setup-review/SKILL.md:53",
+       "reason": "同じ turn で下書きの作成と FAIL の直しをするので、skill には付けないのが観点に合う。書き込みを禁じるレビュアーは、readonly-reviewer の disallowedTools（Edit・Write・NotebookEdit）で外している。"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS aa4d52562a877d094cd75b4a61d27d16d267ca4f .claude/skills/_shared/criteria-basis.json",
+  "監査PASS 427600c80b5ad118b5b22d91640a1ac37b3ff962 .claude/skills/agent-harness-bootstrap/SKILL.md",
+  "監査PASS 638c887237dc3d25d386e0bab7deb675554a4a02 .claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json",
+  "監査PASS 73ed41d69ccea36982cd4f56a78a66a669a8c108 .claude/skills/agent-harness-bootstrap/hooks-reference.md",
+  "監査PASS 245d3207641d0fd918ede7d00eb47e66017268e4 .claude/skills/agent-harness-bootstrap/maintainer-checklist.md",
+  "監査PASS 23a78c5b59d6e005b4bdba2c2258eff5498852a6 .claude/skills/agent-harness-bootstrap/operational-knowhow.md",
+  "監査PASS 9b47cd5cf3655f2143d3a237fd364e1a697e5ed3 .claude/skills/agent-harness-bootstrap/provenance.json",
+  "監査PASS 05d075226823fa1fbe5eb6c0aa410fc9fee41669 .claude/skills/agent-harness-bootstrap/scripts/contract-selfcheck.sh",
+  "監査PASS f47486fb60bee91b0b9d448df9e6c014354dc130 .claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh",
+  "監査PASS 098b054c06f1b785bd31136ac98cc978fe4ad817 .claude/skills/agent-harness-bootstrap/scripts/provenance-check.test.sh",
+  "監査PASS 7b37c07d9d5a2c3890a85817c384c15cf365b2b9 .claude/skills/agent-harness-bootstrap/selection-flow.md",
+  "監査PASS 5f3190a7b877ba1fd020fddebbe76b220c8e7d08 .claude/skills/agent-harness-bootstrap/step8-step9-output-and-verify.md",
+  "監査PASS b390f3e758cfeb7c79a2cd02c978c450ca1bdcae .claude/skills/harness-setup-review/SKILL.md"
+ ]
+}

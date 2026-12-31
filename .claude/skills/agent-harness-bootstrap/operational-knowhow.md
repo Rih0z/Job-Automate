@@ -284,7 +284,7 @@ CLAUDE.md に書いた規約は advisory なので Claude が長文中で見落�
 
 不合格が続く時の扱いは、review-cycle-parameters を選んだ時だけ下の「進まない時」の項に従う（review-cycle-parameters を選ばない時は、この参照行を削る）。
 
-レビュアに渡すのは **レビュー対象の完全パスと、適用するレビュー用 skill / コマンドの 2 点のみ**。レビュアは対象を自分で Read し（proof-by-presence で客観性確保）、評価基準は skill から取得する。実装意図・会話履歴・生成過程・本スキルは渡さない（例外: 対象に CLAUDE.md レビュー用 skill が無い時は step7-reviewer-procedure.md の「レビュアが必ず実施すること」4 項目だけを評価基準として渡す）。公式の Writer/Reviewer pattern と整合する独自強化。
+レビュアに渡すのは **レビュー対象の完全パスと、適用するレビュー用 skill / コマンドの 2 点のみ**。レビュアは対象を自分で Read し（proof-by-presence で客観性確保）、評価基準は skill から取得する。実装意図・会話履歴・生成過程・本スキルは渡さない（例外: 対象に CLAUDE.md レビュー用 skill が無い時は、step7-reviewer-procedure.md の「レビュアが必ず実施すること」の全項目を評価基準とし、渡す物は同じ file の「レビュアーへの入力」に従う）。公式の Writer/Reviewer pattern と整合する独自強化。
 
 **レビュー強度の運用基準**（テストを先に書く規則はここでは扱わない。test-first-development skill〈official-derived · skill-test-first-development〉にある）:
 - **並列本数**: 重要成果物（CLAUDE.md / skills / 破壊的変更）は独立エージェント **2〜4 本を並列起動**し、**converged findings（複数エージェントで一致した指摘）**を抽出する。Blocker は次工程前に修正。軽微な変更は 1 本で可

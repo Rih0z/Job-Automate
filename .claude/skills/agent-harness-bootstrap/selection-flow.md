@@ -63,7 +63,7 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 
 - Step 1〜8 は **selected な要素だけ**を対象にする。非選択の author-preference 要素は rules 条文・hooks・template のブロック・skills コピー・付随 `files` のいずれにも現れてはならない（「念のため」の持ち込み禁止）。
 - `step8-step9-output-and-verify.md` の「採用セットの実生成」の 2（rules）の表には「要素 id」列がある。各条文は対応 id が selected の時だけ生成し、id 列の要素が全て非選択のファイルは作らない。
-- 選択した要素の `target_contract`（台帳に定義された契約語句・ファイル・`@import`・`paths:`）を生成物に必ず含める。語句は言い換えずそのまま使う（`provenance-check.sh --target` が正規表現で検査するため）。
+- 選択した要素の `target_contract`（台帳に定義された契約語句・ファイル・`@import`・`paths:`）を生成物に必ず含める。語句は言い換えずそのまま使う（`provenance-check.sh --target` が正規表現で検査するため）。語句を CLAUDE.md から取り込む file に置く時は、`@<パス>` だけの行（.md か .txt）を、最初のコードの囲みと塊の HTML より前に書く。それより後や文の途中の `@` の先にだけある語句は、読み込まれると確かめられないので「無い」とみなす。逆に、選ばない要素の語句は、文の途中やコードの中の `@` の先に残っていても違反になる。読み込ませないなら `@` を外して書く。`未確認` の行は、検査が中を見られなかった物（対象の外を指す取り込み・下の階の CLAUDE.md など）。違反の数には入らず、違反が無い時の終了コードは 3 になる。選ばない要素の決まりが残っていないかを読んで確かめるまで、合格としない（受け方は `harness-setup-review/SKILL.md` の手順 1）。
 - `template.md` の各ブロックには対応する要素 id が `<!-- id: ... -->` で付いている。非選択 id のブロック（複数 id の行はその断片）は削除する。
 - `rubric.md` の各項目には要素 id 列がある。**id 列の全要素が非選択の項目**は「opt-out 宣言済み」として Y 扱い。1 つでも選択されていれば、選択された id の観点で Y/N を判定する。Step 7 のレビュアにも `harness-selection.json` の完全パスを渡し、同じ基準で判定させる。
 - skills / commands のコピー: 各要素の `skills[]` / `commands[]` を対象の `.claude/skills/` / `.claude/commands/` へコピーする（`skill-group` は選択記録の `skills[]` に列挙したものだけ）。`files[]` は**同じ相対パス**へコピーする（参照元の SKILL.md / command がそのパスで Read するため。対象に `workflows/software-development/` 等が生まれるが、台帳登録済みの付随物であり突合レビューの「混入」判定からは除外される）。台帳の summary / note で「対象固有に調整する」とある要素（例: `skill-review-gate` の criteria JSON）は対象固有に調整する。`third-party` は無改変で LICENSE と作者表記を保つ。
@@ -77,8 +77,8 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 
 手順の本体は `.claude/skills/harness-setup-review/SKILL.md`。要点:
 
-1. **機械検査**: `bash <本 clone>/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --target <対象の絶対パス>`（C11 + C12。決定的）
-2. **別エージェントの突合レビュー**: 渡すのは **対象パス 3 点と観点定義のパスの計 4 点のみ**（このリポジトリの `provenance.json` / 対象の `harness-selection.json` / 対象ルート / `criteria/porting-reconciliation.json`）。会話履歴・実装意図・本スキルの他の部分は渡さない。レビュアは `review-gate` と同じ手順で criteria を検証し JSON で結果を返す（must_pass 全合格かつ min_score 以上で PASS）
+1. **機械検査**: `bash <本 clone>/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --target <対象の絶対パス>`（C11 + C12。決定的）。終了コード 3（違反 0・未確認あり）の時は、`harness-setup-review/SKILL.md` の手順 1 のとおり、未確認の行を全部確かめるまで合格としない
+2. **別エージェントの突合レビュー**: 渡すのは **5 点**（このリポジトリの `provenance.json` / 対象の `harness-selection.json` / 対象ルート / `criteria/porting-reconciliation.json` / 最終報告の下書き）と、観点で使う公式原則のファイルだけ。会話履歴・実装意図・本スキルの他の部分は渡さない。レビュアは `review-gate` と同じ手順で criteria を検証し JSON で結果を返す（must_pass 全合格かつ min_score 以上で PASS）
 3. **既存 skills の監査**: 対象に setup 前から `.claude/skills/` があれば 利用者が `/skills-audit target=<対象の絶対パス> スキル名` を明示起動した結果があれば tier を報告に添える。結果が無ければ未実施を記録する（setup 後にハーネスを編集した際の変更分監査は `harness-compliance-audit`）
 4. 1 と 2 の両方 PASS で `harness-setup-state.sh verify --machine PASS --review PASS` → `done`。FAIL なら findings を修正して 1 から再実行する。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。loop_policy の R5 で利用者に聞く時は、対象で `issue-lifecycle` が選択済みなら起票、非選択なら報告のみ
 

@@ -6,9 +6,10 @@
     "移植元 .claude/skills/agent-harness-bootstrap/provenance.json の完全パス",
     "対象 .claude/harness-selection.json の完全パス",
     "対象プロジェクトのルートの完全パス",
-    "本観点定義（criteria/porting-reconciliation.json）の完全パス"
+    "本観点定義（criteria/porting-reconciliation.json）の完全パス",
+    "最終報告の下書きの完全パス（由来別の選択結果と、スケール調整で落とした要素。観点 report_disclosure が見る）"
   ],
-  "reviewer_note": "まず provenance.json と harness-selection.json を通読して『何が選ばれ何が選ばれなかったか』を把握してから対象を読む。呼び出し元の実装意図・会話履歴は受け取らない。判定は対象に実在するファイルの内容のみを根拠にし、location を file:line で示す。用語検査は完全一致の語句のみを根拠にし、部分一致（例: 『条文』が『条文宣言』に含まれる）で誤検知しない。",
+  "reviewer_note": "まず provenance.json と harness-selection.json を通読して『何が選ばれ何が選ばれなかったか』を把握してから対象を読む。呼び出し元の実装意図・会話履歴は受け取らない。判定は対象に実在するファイルの内容のみを根拠にし（report_disclosure だけは最終報告の下書きを根拠にする）、location を file:line で示す。用語検査は完全一致の語句のみを根拠にし、部分一致（例: 『条文』が『条文宣言』に含まれる）で誤検知しない。",
   "pass_rule": {
     "must_pass_all": true,
     "min_score": 90
@@ -19,6 +20,7 @@
       "name": "選択記録の完全性",
       "weight": 20,
       "must_pass": true,
+      "operational_reason": "選択記録はこの skill の仕組みで、何を採用しなかったかまで残させるのは運用の判断。記録が欠けると、後の突合で抜けと意図した省略を見分けられない",
       "checks": [
         "harness-selection.json の selections に provenance.json の全要素 id が載っている（`bash <移植元>/.claude/skills/agent-harness-bootstrap/scripts/provenance-check.sh --selection <対象の絶対パス>/.claude/harness-selection.json` を任意の cwd から実行し、結果を引用する）",
         "各 entry に selected（boolean）と decided_by（user / default / excluded / scale のいずれか）がある。repo-specific / portable:false の要素だけが excluded",
@@ -31,6 +33,8 @@
       "name": "選択済み要素の抜けゼロ",
       "weight": 30,
       "must_pass": true,
+      "principles": ["claude-md.agents-md-import", "rules.paths-only-frontmatter", "rules.no-paths-loaded-at-launch"],
+      "operational_reason": "AGENTS.md の取り込みと rules の frontmatter のほかは運用の判断。移植で一部の要素だけが入り、後から何度も足し直したため",
       "checks": [
         "selected:true の各要素について、applies_to に対応する条文・ブロック、skills / commands に対応するディレクトリ・ファイル、files に列挙された付随ファイル（同じ相対パス）が対象に実在する",
         "provenance.json の summary / note で『対象固有に調整する』と明記された要素（例: skill-review-gate の criteria JSON）は、対象プロジェクトの実名詞（認証方式・主要サービス名・設計テーマ等）まで踏み込んで調整されている",
@@ -45,6 +49,7 @@
       "name": "非選択要素の混入ゼロ",
       "weight": 30,
       "must_pass": true,
+      "operational_reason": "採用を利用者が決める仕組みなので、選ばなかった運用の好みが移植先に混じらないことを求める（運用の判断）",
       "checks": [
         "selected:false の各要素について、対応する rules 条文・hooks・template ブロック・skills・付随 files・ディレクトリ（issues/ や .tmp/handoffs/ 等）が対象に存在しない",
         "生成 CLAUDE.md・rules に `<!-- id: ... -->` マーカーが残っていない",
@@ -57,6 +62,7 @@
       "name": "依存関係の整合",
       "weight": 10,
       "must_pass": false,
+      "operational_reason": "依存の関係は由来台帳が持つこのリポジトリの決まりで、合わせるのは運用の判断",
       "checks": [
         "selected:true の要素の depends_on が全て selected:true である",
         "soft_depends_on が非選択の要素は、provenance.json の note に従う縮退形で生成されている（例: issue-lifecycle 非選択時の handoff 命名は issue 紐付けなし形式）"
@@ -67,6 +73,7 @@
       "name": "報告の開示",
       "weight": 10,
       "must_pass": false,
+      "operational_reason": "何を採用し何を外したかを利用者が報告だけで確かめ、選び直せるようにするため（運用の判断）",
       "checks": [
         "最終報告に harness-selection.json の完全パス・群 C で採用した要素の一覧・群 B で外した要素と理由が含まれている",
         "対話不可で default のみ採用した場合、その旨と『harness-selection.json を編集して再実行できる』案内が報告冒頭にある",

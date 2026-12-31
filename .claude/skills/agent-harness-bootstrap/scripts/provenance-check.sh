@@ -32,9 +32,14 @@
 #       deferred: entry に {"selected": true, "deferred": true, "issue": "<対象内の issue ファイル>"} があれば
 #       長期計画として扱い、契約（when_selected / when_unselected）と skills/commands/files の検査を skip する。
 #       issue ファイルの実在は検査する（C11）。突合レビューは deferred 要素を「計画済み・未実装」として報告する
-#       既存プロジェクト向け: 選択記録トップレベルの path_map {"契約パス": "実在パス"} で契約の path を読み替える
+#       既存プロジェクト向け: 選択記録トップレベルの path_map {"契約パス": "実在パス"} で契約の path を読み替える。CLAUDE.md だけは、読み替えても
+#       選んだ側は決まった場所の CLAUDE.md を見て（無ければ違反）、読み替え先は選ばない側だけが足して見る。
+#       契約の path・path_map の先・deferred の issue は、対象の外・link の先・調べられない所なら、有無も中も言わずに「未確認」に出す（同じディレクトリの中の別名だけは解く）。
+#       読む file が開けない・4 MiB を超える・UTF-8 の文章として読めない時も「未確認」に出す
 #       （例 ".claude/rules/review.md" → "docs/protocols/rules-development.md"）。path が "CLAUDE.md" の grep /
-#       grep_absent は CLAUDE.md 本文に加えて @import 先（深さ 1）も検索対象にする。読み替えた path の
+#       grep_absent は @ の取り込み先（4 段まで）も見る。grep は、本文から直に「@<パス> だけの行」で取り込んだ先だけ（2 段目より先は「未確認」）。
+#       grep_absent は、読まれうる @ の先の全部（囲みや ` の中も含む）と .claude/CLAUDE.md・CLAUDE.local.md・rules の @ の先。対象の外を指す @ は中を読まず
+#       「未確認」に出す。読み替えた path の
 #       frontmatter_paths / no_frontmatter_paths 検査は skip する（load 戦略は対象プロジェクト側の設計に従う）
 #       no_frontmatter_paths: path のファイルが存在し、frontmatter に paths: が無い（= 起動時に常時 load される rules）
 #   実行場所: cwd に依存しない（既定パスは本スクリプトの位置から解決。環境変数・--selection・--target の相対パスは呼び出し時の cwd 基準）
@@ -59,7 +64,7 @@ KNOWHOW="$(abs_list "${PROVENANCE_KNOWHOW:-$SKILL_DIR/operational-knowhow.md:$SK
 SKILLS_DIR="$(abs "${PROVENANCE_SKILLS_DIR:-$ROOT/.claude/skills}")"
 COMMANDS_DIR="$(abs "${PROVENANCE_COMMANDS_DIR:-$ROOT/.claude/commands}")"
 
-MODE="check"; SELECTION=""; TARGET=""
+MODE="check"; SELECTION=""; TARGET=""; SEL_DEFAULT=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --report) MODE="report"; shift ;;
@@ -70,10 +75,13 @@ while [[ $# -gt 0 ]]; do
 done
 if [[ -n "$TARGET" ]]; then
   [[ -d "$TARGET" ]] || { echo "FAIL: --target $TARGET がディレクトリでない" >&2; exit 1; }
-  [[ -n "$SELECTION" ]] || SELECTION="$TARGET/.claude/harness-selection.json"
-  [[ -f "$SELECTION" ]] || { echo "FAIL: 選択記録 $SELECTION が無い（Step 0 を経ていない生成物は検査できない）" >&2; exit 1; }
+  # 途中の .. を字の上で 1 度だけ畳む。選択記録・契約・git が、いつも同じディレクトリを見る
+  TARGET="$(cd -- "$TARGET" > /dev/null && pwd)" || { echo "FAIL: --target のディレクトリに入れない" >&2; exit 1; }
+  [[ -n "$SELECTION" ]] || { SELECTION="$TARGET/.claude/harness-selection.json"; SEL_DEFAULT=1; }
+  # 既定の置き場が link なら、先に触れない（python の側が違反にする）
+  [[ -n "$SEL_DEFAULT" && ( -L "$TARGET/.claude" || -L "$SELECTION" ) ]] || [[ -f "$SELECTION" ]] || { echo "FAIL: 選択記録 $SELECTION が無い（Step 0 を経ていない生成物は検査できない）" >&2; exit 1; }
 fi
-[[ -z "$SELECTION" || -f "$SELECTION" ]] || { echo "FAIL: $SELECTION が存在しない" >&2; exit 1; }
+[[ -z "$SELECTION" || -n "$SEL_DEFAULT" || -f "$SELECTION" ]] || { echo "FAIL: $SELECTION が存在しない" >&2; exit 1; }
 
 # python3 という名前の実行ファイルが PATH にあっても動作するとは限らない（Windows の
 # Microsoft Store App Execution Alias スタブ等、`command -v` は成功するが実行すると
@@ -104,15 +112,189 @@ cd "$ROOT" || { echo "FAIL: ROOT $ROOT に cd できない" >&2; exit 1; }
 
 # Python 側で C1〜C11 をまとめて判定し、違反行を stdout に出す（1 行 1 違反。WARN 行は違反に数えない）。
 # 末尾に "SUMMARY elements=<n> skills=<n> violations=<n>" を出す。
-OUT=$("$PYTHON" - "$MANIFEST" "$RUBRIC" "$SKILLS_DIR" "$COMMANDS_DIR" "$KNOWHOW" "$SELECTION" "$TARGET" <<'PY'
-import json, os, re, subprocess, sys
-manifest, rubric, skills_dir, commands_dir, knowhow, selection, target = sys.argv[1:8]
+OUT=$("$PYTHON" - "$MANIFEST" "$RUBRIC" "$SKILLS_DIR" "$COMMANDS_DIR" "$KNOWHOW" "$SELECTION" "$TARGET" "$SEL_DEFAULT" <<'PY'
+import errno, functools, json, os, re, stat, subprocess, sys, unicodedata
+def stopped(kind, _, tb):
+    # 想定外の例外。文と traceback はパスを含みうるので、種類と、この検査の中の行だけを出す
+    n = 0
+    while tb:
+        n = tb.tb_lineno if tb.tb_frame.f_code.co_filename == "<stdin>" else n; tb = tb.tb_next
+    print(f"検査が途中で止まった（{kind.__name__}、検査の中の python の {n} 行）", file=sys.stderr)
+sys.excepthook = stopped
+manifest, rubric, skills_dir, commands_dir, knowhow, selection, target, sel_default = sys.argv[1:9]
 v = []
 warns = []
+holds = []   # 中を見られなかった物。違反に数えないが、見るまで合格としない
+def why_unread(e):
+    # 読めない理由。開けない誤りの文はパスを含むので、種類だけ
+    return e if isinstance(e, ValueError) else type(e).__name__
+def breaks(ch):
+    # 行を割る・見えない・向きを変える字（制御文字・書式の字・行と段落の区切り）と、UTF-8 でない字
+    return unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp", "Cs")
+def clean(x):
+    # 対象の中で見つけた名前
+    return "".join("?" if breaks(ch) else ch for ch in x)
+def said(x):
+    # 選択記録に書かれた字。対象からの相対の形だけを、そのまま出す（ほかは利用者の名前や改行を含みうる）
+    ok = isinstance(x, str) and re.fullmatch(r"(?!/)(?!(?:.*/)?\.\.(?:/|\Z))[^\\:~]+", x) and not any(map(breaks, x))
+    return x if ok else "（出さない形の値）"
+# 対象の中の物に触れる入口は、在るかの kind・読む read・ディレクトリの中の under の 3 つだけ。分からない物は例外 Unsure にし、無いとも合格とも言わない
+MAX_FILE = 4 * 1024 * 1024                                      # 公式は、これを超える CLAUDE.md を読まない。契約が見る file も同じにする
+lt = os.path.abspath(target) if target else ""
+def _inside(root, p):
+    # p が root の下か（normcase して commonpath で比べる。Windows でドライブが違う時の ValueError は外とする）
+    try:
+        r, q = os.path.normcase(root), os.path.normcase(p)
+        return os.path.commonpath([r, q]) == r
+    except ValueError:
+        return False
+def stream(p):
+    # Windows でドライブの後にコロンのある名前（file の中の名前つきの流れ）か。link の名前に付くと、link と気づけないまま先へ行くので、触れない
+    return os.name == "nt" and ":" in os.path.splitdrive(p)[1]
+class Unsure(Exception):
+    """分からない物。items = {置き場: 理由（固定の文）}。told = 選択記録の欄の名前で、もう「未確認」に出した"""
+    def __init__(self, items, told=False):
+        super().__init__(); self.items, self.told = items, told
+class Over(Unsure):
+    """調べる量の予算を使い切った。ここから後は、何を調べても分からない物になる"""
+LIMIT = [50000, 16 * 1024 * 1024]                               # 検査の全体で調べてよい量 [名前の数, 読むバイト]
+spent = [0, 0]
+def over():
+    return spent[0] > LIMIT[0] or spent[1] > LIMIT[1]
+def pay(names=0, size=0):
+    # 対象の側が増やせる仕事は、する前にここで数える: 名前・ディレクトリ・畳む前の字の段 1 つ = 名前 1 と、その字数。読んだ file = その大きさ。形ごとの上限は置かない
+    if not over():
+        spent[0] += names; spent[1] += size
+    if over():
+        raise Over({})
+# link（symlink と junction）の先には触れない。先がネットワークの場所なら触れるだけでつながり、中の相対パスをどこから解くかも決められない
+@functools.lru_cache(None)
+def link_to(p):
+    try:
+        return None if stream(p) else os.readlink(p)
+    except (OSError, ValueError):
+        return None
+def alias(to):
+    # link に書かれた字が、同じディレクトリの中の別名（AGENTS.md・./AGENTS.md）なら、その名前。ほかは None
+    to = re.sub(r"\A(?:\./)+", "", to)
+    return None if to in ("", ".", "..") or re.search(r"[/\\:]", to) else to
+above_link = {}
+def link_in(d):
+    # 畳んだ絶対パスのディレクトリ d の下に触れてよければ None。だめなら、その理由の所（対象の外の d か、対象の中の一番上の link）。答えはディレクトリごとに覚える
+    if not _inside(lt, d):
+        return d
+    pay()                                                       # 使い切った後は、覚えている答えも出さない
+    todo = []
+    while d not in above_link and os.path.normcase(d) != os.path.normcase(lt):
+        pay(1, len(d)); todo.append(d); d = os.path.dirname(d)
+    hit = above_link.get(d)
+    for x in reversed(todo):
+        hit = above_link[x] = hit or (x if link_to(x) is not None else None)
+    return hit
+@functools.lru_cache(None)
+def first_link(d):
+    # 畳む前の字のディレクトリ d までの段にある、最初の link（無ければ None）。link を .. で戻る形も見つける。途中で対象の外を通る段は、触れずに進む
+    drive, rest = os.path.splitdrive(os.path.join(os.getcwd(), d)); cur = drive + os.sep
+    parts = re.split(r"[/\\]" if os.name == "nt" else "/", rest)
+    n = max(0, len(parts) - 1 - lt.count(os.sep)); pay(n, n * len(rest))      # 対象より後ろの段
+    for part in parts:
+        cur = os.path.normpath(cur.rstrip(os.sep) + os.sep + part)      # つなぐだけ（join は「D:x」をドライブと読む）
+        if _inside(lt, cur) and link_in(cur):
+            return link_in(cur)
+    return None
+def unalias(p):
+    # 同じディレクトリの中の別名（CLAUDE.md -> AGENTS.md など）だけを解いた先。相対の先が変わらない。ほかの link は None
+    for _ in range(11):                                         # 10 個までの別名の連なりと、その先の file（OS の上限 40 より小さくし、いつもここで止める）
+        to = link_to(p)
+        if to is None:
+            return p
+        if alias(to) is None:
+            return None
+        p = os.path.join(os.path.dirname(p), alias(to))
+    return None
+def shut(p):
+    # p（字の上で畳んだ絶対パス）に触れてよければ None。だめなら、対象の外の所か、link の置き場
+    return link_in(os.path.dirname(p)) or (p if unalias(p) is None else None)
+def state(p):
+    # 在るか: "file"・"dir"・None（無い）。無いと言えるのは、無い・途中がディレクトリでない・名前が長すぎる・名前に使えない字の時だけ
+    # Windows の python は、調べられない物（1920 など）も EINVAL にするので、名前に使えない字（123）だけを通す
+    try:
+        m = os.stat(p).st_mode
+    except ValueError:
+        return None
+    except OSError as e:
+        if e.errno in (errno.ENOENT, errno.ENOTDIR, errno.ENAMETOOLONG) or e.errno == errno.EINVAL and getattr(e, "winerror", None) in (None, 123):
+            return None
+        raise Unsure({p: "を調べられない"})
+    if not (stat.S_ISREG(m) or stat.S_ISDIR(m)):
+        raise Unsure({p: "が、ふつうの file でもディレクトリでもない"})
+    return "file" if stat.S_ISREG(m) else "dir"
+def kind(p):
+    # 渡すのは、畳んだ絶対パス（os.path.abspath）。同じ字で触れる。対象の外と link の先には、有無を調べるためにも触れない
+    if stream(p):                                               # ディレクトリの別の書き方（docs::$INDEX_ALLOCATION）もあるので、元の名前が在れば「分からない」
+        drive, rest = os.path.splitdrive(p); head = rest.split(":")[0]
+        if head[-1:] in ("\\", "/") or kind(os.path.abspath(drive + head)) is None:
+            return None
+        raise Unsure({p: "は Windows でコロンのある名前なので、中を見ていない"})
+    b = shut(p)
+    if b:
+        raise Unsure({b: "が link なので、先の有無も中も見ていない"})
+    return state(p)
+raws = {}
+def raw_of(p):
+    # ふつうの file の中身。同じ file は 1 度だけ読む
+    if p not in raws:
+        pay()                                                   # 予算を使い切った後は、開かない
+        try:
+            with open(p, "rb") as fh:
+                raws[p] = fh.read(MAX_FILE + 1)
+        except OSError:
+            raws[p] = None
+        pay(size=len(raws[p] or b""))
+    if raws[p] is None:
+        raise Unsure({p: "を開けないので、中を見ていない"})
+    if len(raws[p]) > MAX_FILE:
+        raise Unsure({p: "が 4 MiB を超えるので、中を見ていない"})
+    return raws[p]
+def text_of(p, raw):
+    # 本文。読めたと言えるのは、UTF-8 として正しく、タブと改行のほかの制御文字が無い file だけ。文字コードの種類は見分けず、ほかは全部「分からない」にする
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = "\0"
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", text):
+        raise Unsure({p: "を UTF-8 の文章として読めないので、中を見ていない"})
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+def read(p):
+    return text_of(p, raw_of(p))
+@functools.lru_cache(None)
+def under(top):
+    # ディレクトリ top の下の、ディレクトリでない物（link を含む。link の先には入らない）と、入れない所 {置き場: 理由}
+    out = []; bad = {}; stack = [top]
+    while stack:
+        d = stack.pop()
+        try:
+            with os.scandir(d) as it:
+                es = sorted(it, key=lambda e: e.name)
+        except OSError:
+            bad[d] = "を調べられない"; continue
+        pay(len(es), sum(len(e.path) for e in es))
+        for e in es:
+            (stack if link_to(e.path) is None and e.is_dir(follow_symlinks=False) else out).append(e.path)
+    return out, bad
+def recorded(raw):
+    # 選択記録に書かれたパスは、全部ここを通す。None = 分からない、False = 無いか、使えない値、ほかは kind の答え
+    full = os.path.abspath(os.path.join(lt, raw)) if isinstance(raw, str) else lt
+    if os.path.normcase(full) == os.path.normcase(lt):
+        return False
+    try:
+        return kind(full) or False
+    except Unsure:
+        return None
 try:
     d = json.load(open(manifest, encoding="utf-8"))
 except Exception as e:
-    print(f"C1 JSON parse error: {e}")
+    print(f"C1 JSON parse error: {why_unread(e)}")
     print("SUMMARY elements=0 skills=0 violations=1")
     sys.exit(0)
 if d.get("schema") != "harness-provenance/v1":
@@ -201,35 +383,47 @@ for knowhow in [k for k in knowhow.split(":") if k and os.path.isfile(k)]:
                 v.append(f"C10 {knowhow}:{ln}: id '{kid}' は台帳では '{prov_by_id[kid]}'、本文は '{level}'")
 
 # C11: --selection 指定時、対象の harness-selection.json を台帳と突合
+sels = path_map = None   # 選択記録を読めない時は None のままで、C12 に進まない
 if selection:
     by_id = {e.get("id"): e for e in elements}
     try:
-        s = json.load(open(selection, encoding="utf-8"))
+        if sel_default:
+            kind(os.path.abspath(selection))
+        raw = raw_of(selection)
+        pay(raw.count(b","))                                    # 中の項目の数。値が使えるかを見る前に、1 度に数える。多過ぎれば、中を見ない
+        s = json.loads(raw.decode("utf-8"))
+        if not isinstance(s, dict):
+            v.append("C11 選択記録の一番上が object でない")
+    except Unsure as ex:
+        s = None
+        v.append(f"C11 選択記録{next(iter(ex.items.values()), 'の中を見ていない（項目が多過ぎて、調べる量が上限に達した）')}")
     except Exception as ex:
         s = None
-        v.append(f"C11 selection JSON parse error: {ex}")
+        v.append(f"C11 selection JSON parse error: {why_unread(ex)}")
     if isinstance(s, dict):
         if s.get("schema") != "harness-selection/v1":
-            v.append(f"C11 selection schema が harness-selection/v1 ではない: {s.get('schema')}")
+            v.append("C11 selection schema が harness-selection/v1 ではない")
         if s.get("decided_by") not in ("user", "default"):
-            v.append(f"C11 selection トップレベル decided_by '{s.get('decided_by')}' は user / default のいずれかでない")
+            v.append("C11 selection トップレベル decided_by が user / default のいずれかでない")
         sels = s.get("selections", {})
-        if not isinstance(sels, dict):
+        if isinstance(sels, dict):
+            path_map = s.get("path_map", {})
+        else:
             v.append("C11 selection の selections が object でない")
-            sels = {}
-        for i in ids:
+            sels = None
+        for i in ids if sels is not None else []:
             if i not in sels:
                 v.append(f"C11 selection に要素 '{i}' の entry が無い（全要素を載せる）")
         valid_by = ("user", "default", "excluded", "scale")
-        for i, ent in sels.items():
+        for i, ent in (sels or {}).items():
             if i not in idset:
-                v.append(f"C11 selection の '{i}' は台帳に存在しない id")
+                v.append(f"C11 selection の '{said(i)}' は台帳に存在しない id")
                 continue
             if not isinstance(ent, dict) or not isinstance(ent.get("selected"), bool):
                 v.append(f"C11 selection '{i}': selected が boolean でない")
                 continue
             if ent.get("decided_by") not in valid_by:
-                v.append(f"C11 selection '{i}': decided_by '{ent.get('decided_by')}' は {list(valid_by)} のいずれかでない")
+                v.append(f"C11 selection '{i}': decided_by が {list(valid_by)} のいずれかでない")
             e = by_id[i]
             is_group_d = e.get("provenance") == "repo-specific" or e.get("portable") is False
             if is_group_d and ent.get("decided_by") != "excluded":
@@ -244,8 +438,12 @@ if selection:
                 iss = ent.get("issue")
                 if not isinstance(iss, str) or not iss:
                     v.append(f"C11 selection '{i}': deferred には issue（対象内の issue ファイルパス）が必要")
-                elif target and not os.path.isfile(os.path.join(target, iss)):
-                    v.append(f"C11 selection '{i}': deferred の issue '{iss}' が対象に存在しない")
+                elif target:
+                    found = recorded(iss)
+                    if found is None:
+                        holds.append(f"選択記録の deferred の issue: 要素 '{i}' の '{said(iss)}' は、対象の外・link の先・調べられない所のどれかなので、有無も言えない")
+                    elif found != "file":
+                        v.append(f"C11 selection '{i}': deferred の issue '{said(iss)}' が対象に存在しない")
             if not ent["selected"]:
                 continue
             if is_group_d:
@@ -257,7 +455,7 @@ if selection:
                 else:
                     for sk in chosen:
                         if sk not in e.get("skills", []):
-                            v.append(f"C11 selection '{i}': skills[] の '{sk}' は要素の skills に存在しない")
+                            v.append(f"C11 selection '{i}': skills[] の '{said(sk)}' は要素の skills に存在しない")
             def _sel(dep):
                 d = sels.get(dep)
                 return isinstance(d, dict) and d.get("selected") is True
@@ -269,69 +467,252 @@ if selection:
                     warns.append(f"WARN selection '{i}': soft_depends_on '{dep}' が非選択 → 縮退形で採用: {e.get('note', '(note なし)')}")
 
 # C12: --target 指定時、対象の生成物を target_contract と突合
-if target and selection:
-    try:
-        sel_doc = json.load(open(selection, encoding="utf-8"))
-        sels = sel_doc.get("selections", {}) if isinstance(sel_doc, dict) else {}
-    except Exception:
-        sels = {}
-    by_id = {e.get("id"): e for e in elements}
-    path_map = sel_doc.get("path_map", {}) if isinstance(sel_doc, dict) else {}
+if target and sels is not None:
     if not isinstance(path_map, dict):
         v.append("C12 common: path_map が object でない"); path_map = {}
     for k_, v_ in path_map.items():
-        if not os.path.exists(os.path.join(target, str(v_))):
-            v.append(f"C12 common: path_map '{k_}' → '{v_}' の実在パスが無い")
+        if over():                                              # 使い切ったら、残りは全体の「未確認」の 1 行が言う
+            break
+        found = recorded(v_)
+        if found is None and k_ != "CLAUDE.md":                 # CLAUDE.md の読み替え先は、下の取り込みの所で「未確認」に出す
+            holds.append(f"選択記録の path_map: '{said(k_)}' → '{said(v_)}' は、対象の外・link の先・調べられない所のどれかなので、有無も中も見ていない")
+        elif found is False or found == "dir" and k_ == "CLAUDE.md":
+            v.append(f"C12 common: path_map '{said(k_)}' → '{said(v_)}' の実在パスが無い（空・文字列でない値・対象のルート自身と、CLAUDE.md の先がディレクトリなのも使えない）")
+    path_map = {k_: v_ for k_, v_ in path_map.items() if isinstance(v_, str) and v_}
+    notes = {}                                                  # 契約と共通の検査で、分からなかった物 {置き場: 理由}
     def mp(p):
         return path_map.get(p, p)
-    def tp(p):
-        return os.path.join(target, mp(p))
-    def files_under(p):
-        if os.path.isfile(p):
-            return [p]
-        out = []
-        for root, _, fs in os.walk(p):
-            for f in fs:
-                if f.endswith((".md", ".json", ".sh", ".yaml", ".yml", ".ps1", ".txt")):
-                    out.append(os.path.join(root, f))
-        return out
-    def grep_any(p, pattern):
-        ap = tp(p)
-        if not os.path.exists(ap):
+    fold = functools.lru_cache(None)(lambda p: os.path.abspath(os.path.join(lt, p)))
+    def at(p, fixed=False):
+        # 契約の path の (絶対パス, kind の答え)。fixed = path_map で読み替えない
+        full = fold(p if fixed else mp(p))
+        try:
+            return full, kind(full)
+        except Unsure as e:
+            raise Unsure(e.items, told=not fixed and p in path_map)     # 読み替えた物は、上で鍵ごとに出している
+    def text_at(p, fixed=False):
+        # 契約の path が file なら本文、file が無ければ None
+        full, k = at(p, fixed)
+        return read(full) if k == "file" else None
+    def look(fn, *a):
+        # 契約と共通の検査は、全部ここから呼ぶ。分からない時は「未確認」に書き、None を返す（無いとも合格とも言わない）
+        try:
+            return fn(*a)
+        except Unsure as e:
+            if not e.told:
+                notes.update(e.items)
             return None
-        rx = re.compile(pattern)
-        targets = files_under(ap) + (import_files if p == "CLAUDE.md" else [])
-        for f in targets:
+    def grep_any(p, pattern, sure=False):
+        # sure = 選んだ側。.claude/rules で読み込まれるのは .md だけなので、ほかの file の語を根拠にしない
+        # True = 語がある、False = 全部見て無い、None = path が無い。語が見つからず、見ていない物がある時は「分からない」
+        ap, k = at(p)
+        if k is None:
+            return None
+        rx = re.compile(pattern); to = {}; files = [ap]
+        in_rules = os.path.normcase(ap) == os.path.normcase(os.path.join(lt, ".claude", "rules"))
+        if k == "dir":
+            files, bad = under(ap); to.update(bad)
+        for f in files:
             try:
-                if rx.search(open(f, encoding="utf-8", errors="ignore").read()):
+                if k == "dir":
+                    if sure and in_rules and unalias(f) is not None and not f.lower().endswith(".md"):
+                        continue
+                    kf = kind(f)
+                    if kf is None:                              # 一覧に出たのに、調べると無い（先の無い別名など）
+                        raise Unsure({f: "を調べられない"})
+                    if kf == "dir":                             # 同じディレクトリの中の別名。先は本来の置き場で見る
+                        continue
+                if rx.search(read(f)):
                     return True
-            except OSError:
-                continue
+            except Over:
+                raise
+            except Unsure as e:
+                to.update(e.items)
+        if to:
+            raise Unsure(to)
         return False
-    claude_md = ""
-    if os.path.isfile(tp("CLAUDE.md")):
-        claude_md = open(tp("CLAUDE.md"), encoding="utf-8", errors="ignore").read()
-    # CLAUDE.md の @import 先（深さ 1・実在するもの）。path=CLAUDE.md の grep はこれらも検索する
-    import_files = []
-    for m_ in re.finditer(r"^@([^\s]+)\s*$", claude_md, re.M):
-        ip = os.path.join(target, m_.group(1))
-        if os.path.isfile(ip):
-            import_files.append(ip)
     def _fields_ok(c, names):
         return all(isinstance(c.get(k), str) and c.get(k) for k in names)
-    def _inside(root, p):
-        # p が root の下か（normcase して commonpath で比べる。Windows でドライブが違う時の ValueError は外とする）
+    def sure_refs(text):
+        # 囲み・コード・HTML に隠れようのない「@<パス> だけの行」のパス。迷う所は取らない（読まれない file を合格の根拠にしない）
+        # 囲みや塊の HTML が閉じる所は追わない。最初の印から後は、全部取らない
+        out = []; block = []
+        hidden = lambda x: "\\`" in x or re.search(r"[`<\[]", re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", x))
+        for n, l in enumerate(text.split("\n") + [""]):
+            l = re.sub(r"<!--[^`<\[\\]*?-->", "x", l)              # 1 行で閉じる comment は普通の字とみなす
+            stop = re.search(r"```|~~~|<(?:!|\?|(?:pre|script|style|textarea)\b)", l, re.I) or (n == 0 and l.startswith("---"))
+            if l.strip(" \t") and not stop:
+                block.append(l); continue
+            got = []
+            for x in block:
+                r = x.lstrip(" ").startswith("@") and re.fullmatch(r" {0,3}@([A-Za-z0-9./](?:\\ |(?<=[^\W_])_(?=[^\W_])|[^\W_]|[./-]){0,999})[ \t]*", x)
+                if r and r.group(1).endswith((".md", ".txt")):  # ほかの拡張子は、読まれない物がある（.mdc など）
+                    got.append(r.group(1).replace("\\ ", " "))
+            if got and not any(hidden(x) for x in block):       # 行をまたいで隠れうる段落は取らない
+                out += got
+            block = []
+            if stop:
+                break
+        return out
+    # CLAUDE.md の取り込み。公式の読み方（文の途中の @・4 段まで・書いた file からの相対）と実測に合わせ、2 つの集まりに分ける:
+    # 確かに読まれる file（選んだ側の grep の根拠）と、読まれうる file の全部（選ばない側の grep_absent。囲みの中の @ も含む）
+    # 処理の量は、1 file の大きさと全体の予算（pay）で必ず止まる。文字列の処理は、長さに比例する時間で終わる物だけを使う
+    unread = {}; texts = {}; seen_refs = {}; shown = {}         # unread = 中を確かめられない物 {書いた file: {パス}}
+    real = functools.lru_cache(None)(unalias)                   # 渡すのは kind を通った名前だけ。途中に link は無いので、別名を解けば実体が決まる
+    def is_file(p):
+        # True = 読む file、False = 無い、None = 確かめられない
         try:
-            r, q = os.path.normcase(root), os.path.normcase(p)
-            return os.path.commonpath([r, q]) == r
-        except ValueError:
+            return kind(p) == "file"
+        except Unsure:
+            return None
+    def start(f):
+        # 起点の file を読めるか。確かめられない時は「未確認」に出す
+        ok = is_file(f)
+        if ok is None:
+            unread.setdefault(f, set()).add(f)
+        return ok
+    def load(f):
+        # f の本文。分からない時は None。本文は実体ごとに 1 度だけ解く
+        k = real(f)
+        if k not in texts:
+            texts[k] = None
+            try:
+                texts[k] = text_of(f, raw_of(f))
+            except Over:
+                pass                                            # 全体の「未確認」に出る
+            except Unsure:
+                unread.setdefault(f, set()).add(f)
+        return texts[k]
+    def visible(f):
+        # context に入る文（選んだ側の語探し用）。公式は塊の comment を、実測では先頭の frontmatter も除く
+        # 行の中の comment と、閉じない comment から後の全部も除く（狭い側へ外す）
+        if f not in shown:
+            text = re.sub(r"\A---[ \t]*\n.*?(?:\n---[ \t]*(?:\n|\Z)|\Z)", "", texts[real(f)], flags=re.S)
+            out = []; i = 0
+            while i >= 0:
+                a = text.find("<!--", i)
+                out.append(text[i:] if a < 0 else text[i:a])
+                b = text.find("-->", a + 4) if a >= 0 else -1
+                i = b + 3 if b >= 0 else -1
+            shown[f] = " ".join(out)
+        return shown[f]
+    def import_refs(f, sure):
+        # f に書かれた @ の先の file（対象の中に実在する物だけ）。字の上で対象の外の物と link は、触れる前に止める（//host/ は触れるだけでつながる）
+        if (f, sure) in seen_refs:
+            return seen_refs[f, sure]
+        text = texts[real(f)]; out = {}; base = os.path.dirname(f)
+        seen_refs[f, sure] = out
+        one = re.compile(r"(?:\\ |\S){1,1001}")
+        wide = (m.group().replace("\\ ", " ") for m in (one.match(text, a.end()) for a in re.finditer("@", text)) if m)
+        try:
+            for ref in sure_refs(text) if sure else wide:
+                if len(ref) > 1000:                                 # 長すぎる名前。始めの 1,000 字の中は見る
+                    unread.setdefault(f, set()).add(ref); ref = ref[:1000]
+                full = os.path.join(base, ref)
+                shut = ref.startswith("~") or not _inside(lt, os.path.abspath(full)) or first_link(os.path.dirname(full)) is not None
+                # 広い方は、後ろに続く字（句点・#sec など）を 1 字ずつ外した名前も全部見る
+                for n in range(len(ref), len(ref) - 1 if sure or shut else 0, -1):
+                    pay(1, len(base) + n)
+                    p = os.path.abspath(os.path.join(base, ref[:n]))       # OS が触れる形にする。.. は字の上で解く（実測。無いディレクトリを戻る形も読まれる）
+                    if n < len(ref) and not _inside(lt, p) or os.path.normcase(p) == os.path.normcase(lt):      # 字を外すと対象の外へ出る名前とルート自身には触れない。@ の先でもないが、# で切った名前だけは、読まれうるので「未確認」
+                        if ref[n:n + 1] == "#" and not _inside(lt, p):
+                            unread.setdefault(f, set()).add(ref)
+                        continue
+                    ok = None if shut else is_file(p)
+                    if ok is None:
+                        unread.setdefault(f, set()).add(ref)
+                    elif ok:
+                        out[p] = 1
+        except Over:
+            pass                                                # 見つけた所までを返す。残りは全体の「未確認」に出る
+        return out
+    def loaded_files(roots, sure, limit=4):
+        # {実体: file}。limit = 起点から何段目まで読むか（公式の上限は 4）
+        files = {}; done = set()
+        queue = [(r, 0) for r in roots if start(r)]
+        for f, depth in queue:
+            k = os.path.normcase(real(f))
+            if k in done:
+                continue                                       # 浅い段から順にたどるので、2 度目は見なくてよい
+            done.add(k)
+            if load(f) is None:
+                continue
+            files[k] = f
+            if depth < limit:
+                queue += [(p, depth + 1) for p in import_refs(f, sure)]
+        return files
+    # 起動の時に読まれる物。CLAUDE.md は、path_map で読み替えても、決まった場所の file を選ばない側に含める
+    main_md, root_md = os.path.abspath(os.path.join(lt, mp("CLAUDE.md"))), [os.path.join(lt, *x) for x in (("CLAUDE.md",), (".claude", "CLAUDE.md"), ("CLAUDE.local.md",))]
+    # 選んだ側の根拠は、本文と、本文から直に取り込んだ file だけ（読む順によらず、必ず読まれる）。2〜4 段目は、長い道で先に
+    # 4 段目として読まれると、その先が読まれない。読む順は解かず、そこにだけ語がある時は「未確認」に出す。読み替え先は起点にしない。
+    # 予算が切れても根拠が欠けないように、最初に読む
+    sure_files = loaded_files(root_md[:1], True, 1)
+    rules_md = []; to = {}; top = os.path.join(lt, ".claude", "rules")
+    try:
+        found, bad = under(top) if kind(top) == "dir" else ([], {})
+        to.update(bad)
+    except Over:
+        found = []
+    except Unsure:
+        to[top] = ""; found = []
+    for p in found:
+        if p.lower().endswith(".md"):
+            rules_md.append(p)
+        elif link_to(p) is not None:
+            to[p] = ""
+    for p in to:
+        unread.setdefault(p, set()).add(p)
+    wide_files = {**sure_files, **loaded_files([main_md, *root_md], False)}
+    far_files = loaded_files(root_md[:1], True)
+    claude_md = (texts.get(real(main_md)) if start(main_md) else None) or ""
+    by_rules = loaded_files(rules_md, False)
+    of_rules = set(rules_md)
+    rule_files = {k_: f for k_, f in by_rules.items() if f in of_rules and k_ not in wide_files}
+    wide_files.update({k_: f for k_, f in by_rules.items() if k_ not in rule_files})
+    def rel(f):
+        if not _inside(lt, os.path.abspath(f)):                 # path_map の読み替え先だけ。利用者の名前を含みうるので出さない（別のドライブでは相対パスも作れない）
+            return "path_map で読み替えた、対象の外のパス"
+        return clean(os.path.relpath(os.path.abspath(f), lt).replace(os.sep, "/"))
+    def wide_hit(pattern, files=wide_files):
+        # 語のある、読まれうる file の名前（無ければ None）
+        return next((rel(f) for f in files.values() if re.search(pattern, texts[real(f)])), None)
+    def sure_hit(pattern, files):
+        return next((rel(f) for f in files.values() if re.search(pattern, visible(f))), None)
+    excludes = False
+    for f in (os.path.join(lt, ".claude", x) for x in ("settings.json", "settings.local.json")):
+        if start(f):
+            excludes = "claudeMdExcludes" in (load(f) or "") or excludes
+    for f, refs in unread.items():
+        holds.append(f"CLAUDE.md の取り込み: {rel(f)} に、中を確かめられない物が {len(refs)} 件ある（対象の外を指す・link・読めない・名前が長すぎる・4 MiB を超える・UTF-8 の文章でない）")
+    def there(p):
+        try:
+            os.lstat(p); return True
+        except (FileNotFoundError, NotADirectoryError):
             return False
+        except OSError:                                         # 権限が無いなど。無いとは言えない
+            return True
+    @functools.lru_cache(None)
+    def git(*a, ok=(0,)):
+        # git に聞くのはここだけ。設定に書かれた監視の program（core.fsmonitor）は動かさない。repo に入れて運べる「git の repo の形をしたディレクトリ」の中では、
+        # git は起動しただけでその中の設定を読むので、.git より先に HEAD のある階が見つかる時は、git を起動しない
+        d = os.path.realpath(target)
+        while not there(os.path.join(d, ".git")):
+            if there(os.path.join(d, "HEAD")) or os.path.dirname(d) == d:
+                raise OSError
+            d = os.path.dirname(d)
+        r = subprocess.run(["git", "-c", "core.fsmonitor=", "-C", target, *a], capture_output=True, timeout=20,
+                           env={**{k: x for k, x in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")}, "LC_ALL": "C"})
+        if r.returncode not in ok or b"could not open" in r.stderr:       # 入れないディレクトリがある時は、一覧が足りない
+            raise OSError
+        return r.stdout.decode("utf-8", errors="surrogateescape")      # link を元の名前で調べる
+    if excludes:
+        holds.append("CLAUDE.md の取り込み: settings に claudeMdExcludes がある。読み込まれない file を、選んだ要素の根拠に数えているかもしれない")
     def _place(path):
         # 違反の時だけ作る置き場の表示（設計 design-l2l3.md rev.5 の (a)〜(c)）。表示は git が返した置き場から作り、
         # symlink をたどらない（追跡対象の symlink の先の名前を報告に入れない）。realpath は (b) の判定にだけ使う
         lt, lp = os.path.normpath(os.path.abspath(target)), os.path.normpath(os.path.abspath(path))
         if _inside(lt, lp):
-            return os.path.relpath(lp, lt).replace(os.sep, "/")              # (a) 字の上で対象の中
+            return clean(os.path.relpath(lp, lt).replace(os.sep, "/"))       # (a) 字の上で対象の中
         if _inside(os.path.realpath(target), os.path.realpath(path)):
             return "対象の中の置き場（綴りが対象と違う）"                     # (b) 8.3 の短い名前など綴りの違い
         return "対象の外の置き場"                                            # (c) ユーザー名を含む絶対パスを写さない
@@ -344,38 +725,37 @@ if target and selection:
         except re.error:
             return False, "check の欄が不正"
         try:
-            env = {k: x for k, x in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE")}
-            def git(*a):
-                return subprocess.run(["git", "-C", target, *a], capture_output=True, text=True, encoding="utf-8",
-                                      errors="replace", env=env, timeout=10)
-            hp = git("config", "--get", "core.hooksPath")
-            hooks_path_set = hp.returncode == 0 and hp.stdout.strip() != ""
-            r = git("rev-parse", "--git-path", "hooks/pre-push")
-            if r.returncode != 0 or not r.stdout.strip():
+            hooks_path_set = git("config", "--get", "core.hooksPath", ok=(0, 1)).strip() != ""      # 1 = 設定が無い
+            hook = git("rev-parse", "--git-path", "hooks/pre-push").strip()
+            if not hook:
                 return False, "git の hook を確かめられない"
-            hook = r.stdout.strip()
+            # hook は、push の時に git が動かす file そのもの。置き場は git の設定が決めるので、link もたどって読む
             if not os.path.isabs(hook):
                 hook = os.path.join(target, hook)
-            entry = tp(c["entry"])
-            if not _inside(os.path.realpath(target), os.path.realpath(entry)):
-                return False, f"入口が対象の外（{c['entry']}）"                # (3a) path_map や symlink で対象の外の file を読まない
-            if not os.path.isfile(entry):
+            if not _inside(lt, os.path.abspath(os.path.join(lt, mp(c["entry"])))):
+                return False, f"入口が対象の外（{c['entry']}）"                # (3a) path_map で対象の外の file を読まない
+            entry, k = at(c["entry"])
+            if k != "file":
                 return False, f"入口が無い（{c['entry']}）"
-            if not os.path.exists(hook):
+            try:
+                raw = None if state(hook) is None else read(hook) if hooks_path_set else raw_of(hook)
+            except Over:
+                raise
+            except Unsure:
+                raise OSError                                   # git の側の物なので、「未確認」でなく、下の「確かめられない」の違反にする
+            if raw is None:
                 return False, f"pre-push の hook が無い（{_place(hook)}）"
-            def rd(f):
-                with open(f, "rb") as fh:
-                    return fh.read().decode("utf-8", errors="replace").replace("\r\n", "\n")
-            text = rd(hook)
             if os.name != "nt" and not os.access(hook, os.X_OK):
                 return False, f"pre-push の hook に実行の権限が無い（{_place(hook)}）"
             if hooks_path_set:
-                if rx.search(text):
+                if rx.search(raw):
                     return True, ""
                 return False, f"pre-push の hook が入口を呼んでいない（{_place(hook)}）"
-            if c["mark"] in text and text == rd(entry):
+            if c["mark"].encode() in raw and raw.replace(b"\r\n", b"\n") == raw_of(entry).replace(b"\r\n", b"\n"):      # バイトで比べ、違う字を同じに見ない
                 return True, ""
             return False, f"pre-push の hook が入口と違う（古い版か別の hook）（{_place(hook)}）"
+        except Unsure:
+            raise
         except Exception as e:
             return False, f"git の hook を確かめられない（{type(e).__name__}）"
     def check_settings_hook(c):
@@ -386,12 +766,12 @@ if target and selection:
         except re.error:
             return False, "check の欄が不正"
         base = f"settings.json の {c['event']} に /{c['pattern']}/ に当たる登録が無い"
-        sp = os.path.join(target, ".claude", "settings.json")   # 固定の場所。path_map で読み替えない（移植で共有し、Claude Code が project の設定として読む file はここ。設計 design-l2l3.md rev.4）
-        if not os.path.isfile(sp):
+        # 固定の場所。path_map で読み替えない（移植で共有し、Claude Code が project の設定として読む file はここ。設計 design-l2l3.md rev.4）
+        text = text_at(".claude/settings.json", True)
+        if text is None:
             return False, base + "（settings.json が無い）"
         try:
-            with open(sp, encoding="utf-8-sig") as fh:
-                doc = json.load(fh)
+            doc = json.loads(text)
         except Exception:
             return False, base + "（JSON として読めない）"
         hooks = doc.get("hooks") if isinstance(doc, dict) else None
@@ -406,24 +786,39 @@ if target and selection:
         ty = c.get("type"); p = c.get("path", ""); pat = c.get("pattern", "")
         ok, msg = True, ""
         if ty == "file_exists":
-            ok = os.path.isfile(tp(p)); msg = f"{p} が無い"
+            ok = at(p)[1] == "file"; msg = f"{p} が無い"
         elif ty == "file_absent":
-            ok = not os.path.exists(tp(p)); msg = f"{p} が存在する（非選択要素の混入）"
+            ok = at(p)[1] is None; msg = f"{p} が存在する（非選択要素の混入）"
         elif ty == "dir_absent":
-            ok = not os.path.isdir(tp(p)); msg = f"{p}/ が存在する（非選択要素の混入）"
+            ok = at(p)[1] != "dir"; msg = f"{p}/ が存在する（非選択要素の混入）"
         elif ty == "grep":
-            r = grep_any(p, pat); ok = (r is True); msg = f"{p} に /{pat}/ が無い" + ("（path 自体が無い）" if r is None else "")
+            r = grep_any(p, pat, True) if p != "CLAUDE.md" else sure_hit(pat, sure_files) is not None if os.path.lexists(root_md[0]) else None
+            far = sure_hit(pat, far_files) if r is False and p == "CLAUDE.md" else None
+            if far:
+                r = True; holds.append(f"{eid} [{mode}] /{pat}/ は、2 段目より先の取り込み（{far}）にだけある。読む順によっては読み込まれない（CLAUDE.md から直に取り込めば確かめられる）")
+            if not r and p == "CLAUDE.md":
+                pay()                                           # 予算を使い切っていれば、見ていない取り込みがあるので「無い」と言わない
+            ok = (r is True); msg = f"{p} に /{pat}/ が無い" + ("（path 自体が無い）" if r is None else "")
+            hit = wide_hit(pat) if not ok and p == "CLAUDE.md" else None
+            if hit and wide_hit(pat, sure_files):
+                msg += f"。{hit} の、読み込まれない所（comment・先頭の frontmatter・閉じない <!-- の後）にはある。その外に書く"
+            elif hit:
+                msg += f"。確かに読まれると言えない @ の先（{hit}）にはある。CLAUDE.md の、最初の囲みと塊の HTML より前に、@<パス> だけの行で直に書く"
         elif ty == "grep_absent":
-            r = grep_any(p, pat); ok = (r is not True); msg = f"{p} に /{pat}/ が現れている（非選択要素の混入）"
+            hit = wide_hit(pat) if p == "CLAUDE.md" else None
+            ok = not hit if p == "CLAUDE.md" else grep_any(p, pat) is not True
+            in_rules = wide_hit(pat, rule_files) if ok and p == "CLAUDE.md" else None
+            if in_rules:                                        # rules を見る契約が無い要素もあるので、黙って通さない
+                holds.append(f"{eid} [{mode}] rules の本文（{in_rules}）に /{pat}/ がある。選ばない要素の決まりかもしれない")
+            msg = f"{p} に /{pat}/ が現れている（非選択要素の混入）" + (f"（{hit}。@ の先と .claude/CLAUDE.md も見る）" if hit else "")
         elif ty == "import":
-            ok = os.path.isfile(tp(p)) and re.search(r"^@" + re.escape(mp(p)) + r"\s*$", claude_md, re.M) is not None
-            msg = f"CLAUDE.md に '@{mp(p)}' の行が無いか {mp(p)} が無い（名ばかり常時 load）"
+            ok = at(p)[1] == "file" and re.search(r"^@" + re.escape(mp(p)) + r"\s*$", claude_md, re.M) is not None
+            msg = f"CLAUDE.md に、契約の '{p}'" + (f"（読み替え先 '{said(mp(p))}'）" if p in path_map else "") + " の @ の行が無いか、その file が無い（名ばかり常時 load）"
         elif ty == "frontmatter_paths":
             if p in path_map:
                 return  # 読み替え先は対象プロジェクトの load 戦略に従う（paths: を要求しない）
-            ap = tp(p); ok = False
-            if os.path.isfile(ap):
-                txt = open(ap, encoding="utf-8", errors="ignore").read()
+            txt = text_at(p); ok = False
+            if txt is not None:
                 m = re.match(r"^---\n(.*?)\n---", txt, re.S)
                 ok = bool(m and re.search(r"^paths:", m.group(1), re.M))
             msg = f"{p} の frontmatter に paths: が無い（path-scope になっていない）"
@@ -431,21 +826,16 @@ if target and selection:
             # 常時 load の担保: frontmatter（先頭の --- 〜 ---）に paths: が無いこと。本文中の paths: は対象外
             if p in path_map:
                 return  # 読み替え先は対象プロジェクトの load 戦略に従う
-            ap = tp(p); ok = False
-            if os.path.isfile(ap):
-                txt = open(ap, encoding="utf-8", errors="ignore").read()
+            txt = text_at(p); ok = False
+            if txt is not None:
                 m = re.match(r"^---\n(.*?)\n---", txt, re.S)
                 ok = not (m and re.search(r"^paths:", m.group(1), re.M))
             msg = f"{p} が無いか、frontmatter に paths: がある（常時 load になっていない）"
         elif ty == "emphasis_max":
-            ap = tp(p); n = 0
-            if os.path.isfile(ap):
-                n = len(re.findall(r"IMPORTANT|YOU MUST", open(ap, encoding="utf-8", errors="ignore").read()))
-            ok = n <= int(c.get("max", 5)); msg = f"{p} の emphasis が {n} 件（上限 {c.get('max', 5)}）"
+            txt = text_at(p); n = len(re.findall(r"IMPORTANT|YOU MUST", txt or ""))
+            ok = txt is not None and n <= int(c.get("max", 5)); msg = f"{p} の emphasis が {n} 件（上限 {c.get('max', 5)}）" if txt is not None else f"{p} が無い"
         elif ty == "gitignore":
-            gi = tp(".gitignore"); ok = False
-            if os.path.isfile(gi):
-                ok = any(l.strip() in (pat, *c.get("alternatives", [])) for l in open(gi, encoding="utf-8", errors="ignore"))
+            ok = any(l.strip() in (pat, *c.get("alternatives", [])) for l in (text_at(".gitignore") or "").split("\n"))
             msg = f".gitignore に {' か '.join(repr(x) for x in (pat, *c.get('alternatives', [])))} の行が無い"
         elif ty == "git_pre_push_hook":
             ok, msg = check_git_pre_push_hook(c)
@@ -461,6 +851,8 @@ if target and selection:
     def is_deferred(i):
         d0 = sels.get(i)
         return isinstance(d0, dict) and d0.get("deferred") is True
+    def has_file(p):
+        return at(p)[1] == "file"
     required_files = set()
     for e in elements:
         if is_selected(e.get("id")) and not is_deferred(e.get("id")):
@@ -471,37 +863,70 @@ if target and selection:
             continue  # 長期計画: issue の実在は C11 で確認済み。契約・付随物の検査は実装時に行う
         contract = e.get("target_contract", {})
         for c in contract.get("when_selected" if selected else "when_unselected", []):
-            run_check(c, eid, "selected" if selected else "unselected")
+            look(run_check, c, eid, "selected" if selected else "unselected")
         # skills / commands / files の自動検査
         chosen = sels.get(eid, {}).get("skills") if isinstance(sels.get(eid), dict) else None
         for s in e.get("skills", []):
             want = selected and (e.get("kind") != "skill-group" or (isinstance(chosen, list) and s in chosen))
-            exists = os.path.isfile(tp(f".claude/skills/{s}/SKILL.md"))
-            if want and not exists:
+            exists = look(has_file, f".claude/skills/{s}/SKILL.md")
+            if want and exists is False:
                 v.append(f"C12 {eid} [selected] skill: .claude/skills/{s}/SKILL.md が無い")
             if (not want) and exists:
                 v.append(f"C12 {eid} [unselected] skill: .claude/skills/{s}/ が存在する（非選択 skill の混入）")
         for cmd in e.get("commands", []):
-            exists = os.path.isfile(tp(f".claude/commands/{cmd}.md"))
-            if selected and not exists:
+            exists = look(has_file, f".claude/commands/{cmd}.md")
+            if selected and exists is False:
                 v.append(f"C12 {eid} [selected] command: .claude/commands/{cmd}.md が無い")
             if (not selected) and exists:
                 v.append(f"C12 {eid} [unselected] command: .claude/commands/{cmd}.md が存在する（非選択 command の混入）")
         for f in e.get("files", []):
-            exists = os.path.exists(tp(f))
-            if selected and not exists:
+            exists = look(lambda p: at(p)[1] is not None, f)
+            if selected and exists is False:
                 v.append(f"C12 {eid} [selected] file: {f} が無い")
             if (not selected) and exists and f not in required_files:
                 v.append(f"C12 {eid} [unselected] file: {f} が存在する（非選択要素の付随ファイルの混入）")
     # 共通契約
     if re.search(r"<!-- id:", claude_md):
         v.append("C12 common: CLAUDE.md に <!-- id: --> マーカーが残っている")
-    if grep_any(".claude/rules", r"<!-- id:") is True:
+    if look(grep_any, ".claude/rules", r"<!-- id:") is True:
         v.append("C12 common: .claude/rules に <!-- id: --> マーカーが残っている")
-    if os.path.isdir(tp(".setup-automate")):
-        gi = tp(".gitignore")
-        if not (os.path.isfile(gi) and any(l.strip() == ".setup-automate/" for l in open(gi, encoding="utf-8", errors="ignore"))):
-            v.append("C12 common: .setup-automate/ があるのに .gitignore に '.setup-automate/' が無い")
+    if look(lambda p: at(p)[1] == "dir", ".setup-automate") and look(lambda p: any(l.strip() == ".setup-automate/" for l in (text_at(p) or "").split("\n")), ".gitignore") is False:
+        v.append("C12 common: .setup-automate/ があるのに .gitignore に '.setup-automate/' が無い")
+    told = {os.path.normcase(os.path.abspath(f)) for f in unread}
+    holds += [f"契約のパス: {rel(b)} {why}" for b, why in notes.items() if os.path.normcase(b) not in told]
+    git_list = lambda *a: [x for x in git("ls-files", "-z", *a).split("\0") if x]
+    # 下の階と上の階。契約の検査の後に行う（git に入れていない file が多くて予算を使い切っても、契約の違反は出す）
+    above = n_links = 0
+    try:
+        kept = [x.split("\t", 1) for x in git_list("-s")]; new = git_list("-o", "--exclude-standard")
+        # .claude と .claude/rules で終わる名前は、それ自身が link の時だけ出る。大文字と小文字を区別しない file system でも読まれるので、どの OS でも区別しない
+        nested = lambda x: x != ".claude/claude.md" and (x.endswith(("/claude.md", "/claude.local.md", "/.claude", "/.claude/rules")) or "/.claude/rules/" in x and x.endswith(".md"))
+        below = {x for x in [n for _, n in kept] + new if nested(x.lower())}
+        below |= {x for x in new if x.endswith("/")} | {n for m, n in kept if m.startswith("160000 ")}      # 中の別の git の repo
+        # link は、先がどこでも数える（git に入れた link は、symlink の使えない端末では普通の file になっている）。同じディレクトリの中の別名だけを外す
+        names = [(True, n) for m, n in kept if m.startswith("120000 ")] + [(False, n) for n in new]
+        try:
+            pay(len(names), sum(len(lt) + len(n) for _, n in names))
+            links = [(link_in(os.path.dirname(q)), q, m) for m, q in ((m, os.path.abspath(os.path.join(lt, n))) for m, n in names)]
+            ends = [(None if via else link_to(q), m) for via, q, m in links]
+            n_links = sum(alias(to) is None if to is not None else m for to, m in ends) + len({via for via, _, m in links if via and not m})
+        except Over:
+            pass
+        # 対象が repo の下のディレクトリの時、上の階（repo の一番上まで）の物も起動の時に読まれる
+        up = [os.path.join(target, *[".."] * n) for n in range(1, git("rev-parse", "--show-cdup").count("..") + 1)]
+        for d in up:
+            dot = os.path.join(d, ".claude")
+            above += sum(there(os.path.join(d, x)) for x in ("CLAUDE.md", "CLAUDE.local.md"))
+            above += 1 if link_to(dot) is not None else sum(there(os.path.join(dot, x)) for x in ("CLAUDE.md", "rules"))
+    except (OSError, subprocess.SubprocessError):
+        below = None
+    if above:
+        holds.append(f"CLAUDE.md の取り込み: この repo の上の階に CLAUDE.md・.claude/rules が {above} 件ある。この検査は中を見ない")
+    if below is None or below or n_links:
+        holds.append("CLAUDE.md の取り込み: " + (f"下の階の CLAUDE.md・rules・別の git の repo が {len(below)} 件、link が {n_links} 件ある" if below is not None else "git に聞けないので、下の階の CLAUDE.md・rules の有無が分からない")
+                     + "。この検査は中を見ない")
+    if over():
+        holds.append(f"調べる量が上限（名前 {LIMIT[0]:,} 個、読む量 {LIMIT[1] >> 20} MiB）に達したので、残りを見ていない（CLAUDE.md の @ の先と .claude/rules の量か、git に入れていない file の数〔.gitignore の漏れ〕を減らす）")
 
 # C6: 各 SKILL.md の metadata.provenance と台帳の突合
 n_skills = 0
@@ -539,29 +964,41 @@ if os.path.isdir(skills_dir):
         elif declared is not None and expected is not None and declared != expected:
             v.append(f"C6 {name}: SKILL.md は '{declared}'、台帳は '{expected}' で不一致")
 
-for line in warns:
+for line in warns + ["未確認 " + x for x in holds]:
     print(line)
 for line in v:
     print(line)
-print(f"SUMMARY elements={len(elements)} skills={n_skills} violations={len(v)}")
+print(f"SUMMARY elements={len(elements)} skills={n_skills} violations={len(v)}" + (f" unconfirmed={len(holds)}" if holds else ""))
 PY
-)
+) || { echo "FAIL: 検査が途中で止まったので、結果は無い" >&2; exit 1; }   # --report でも、結果が無いのに 0 で終わらない
 
 SUMMARY=$(printf '%s\n' "$OUT" | tail -n 1)
 VIOL=$(printf '%s\n' "$OUT" | sed '$d')
 N_VIOL=$(printf '%s' "$SUMMARY" | sed -E 's/.*violations=([0-9]+).*/\1/')
 
+# 中を見られなかった物がある時は、合格の行だけで終わらせない
+N_HOLD=$(printf '%s' "$SUMMARY" | sed -nE 's/.*unconfirmed=([0-9]+).*/\1/p')
+hold_note() { if [[ -n "$N_HOLD" ]]; then echo "未確認 $N_HOLD 件: 上の「未確認」の行を人か審査役が見るまで、合格としない"; fi; }
+
 if [[ "$MODE" == "report" ]]; then
   echo "=== provenance-check report ==="
   echo "$SUMMARY"
   [[ -n "$VIOL" ]] && printf '%s\n' "$VIOL"
+  hold_note
   exit 0
 fi
 
 if [[ "$N_VIOL" != "0" ]]; then
   echo "FAIL: provenance.json と実体の不整合 ($N_VIOL 件)"
   printf '%s\n' "$VIOL"
+  hold_note
   exit 1
+fi
+if [[ -n "$N_HOLD" ]]; then                                    # 合格と見分けが付くよう、合格の行を出さず、終了コードも変える
+  echo "違反 0 件（未確認あり）: $SUMMARY"
+  printf '%s\n' "$VIOL"
+  hold_note
+  exit 3
 fi
 echo "PASS: provenance.json は実体と整合 ($SUMMARY)"
 [[ -n "$VIOL" ]] && printf '%s\n' "$VIOL"   # WARN 行（soft_depends_on の欠落）があれば表示

@@ -23,11 +23,10 @@
   {"path": ".claude/skills/slide-japanese-review/criteria/axes.json", "at": ["blockers"]},
   {"path": ".claude/skills/readable-tech-docs/criteria/blog-article-rules.json", "at": ["rules"]},
   {"path": ".claude/skills/select-slop-viewpoints/criteria/axes.json", "at": ["axes"]},
-  {"path": ".claude/skills/handoff-cold-read/criteria/cold-read.json", "at": ["questions"]}
+  {"path": ".claude/skills/handoff-cold-read/criteria/cold-read.json", "at": ["questions"]},
+  {"path": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json", "at": ["criteria"]}
  ],
- "pending": [
-  {"path": ".claude/skills/agent-harness-bootstrap/criteria/porting-reconciliation.json", "at": ["criteria"], "cr": "CR-216", "reason": "agent-harness-bootstrap の採点を 1 回にまとめるため、CR-216 がこの skill を直す時に一緒に付ける"}
- ],
+ "pending": [],
  "not_scored": [
   {"path": ".claude/skills/article-html-from-json/criteria/article-schema.json", "reason": "記事の JSON の形の定義。変換の script が形を確かめ、採点には使わない"},
   {"path": ".claude/skills/docs-portal-html/criteria/portal-pattern.json", "reason": "入口とページの作りの要件。大半は生成と検査の script と試験が確かめる。DP-32 は人が見る。DP-20 と DP-23 は用語の事実確認の依頼にも渡すが、点数は付けない"},
