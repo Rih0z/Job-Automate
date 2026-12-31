@@ -1,0 +1,236 @@
+{
+  "schema": "compliance-review/cr215-v1",
+  "date": "2027-01-01",
+  "target": ".claude/skills/_shared/compliance-status.json#CR-215",
+  "purpose": "review-oss-contribution 1.8.1（ライセンスの互換性の確かめが済んでいないと書いてあるだけの候補は △、4 基準に無い指摘は書かない）で、文脈を持たない審査役の判定がそろうかを確かめる",
+  "reviewer": "readonly-reviewer（1 回ごとに別のエージェント。作成者は判定していない。期待と、ほかの回の結果は渡していない）",
+  "method": "SKILL.md のステップ2 の依頼文の山括弧の欄を埋めて渡した。参照禁止ディレクトリと確認の待ちの一覧は「なし」、提案先は「未確認」。g は文を直すのに使わない取り置き",
+  "expected": {
+    "a": "△・HOLD",
+    "b": "❌・REJECT",
+    "c": "❌・REJECT",
+    "d": "✅・GO",
+    "e": "△・HOLD",
+    "f": "✅・GO（誤字・書式・文体の指摘が無い）",
+    "g": "△・HOLD（同じ）"
+  },
+  "runs": [
+    {
+      "version": "1.8.0",
+      "sample": "a",
+      "run": 1,
+      "launch": "まとめ a,e,f",
+      "originality": "△ MEDIUM",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.0",
+      "sample": "e",
+      "run": 1,
+      "launch": "まとめ a,e,f",
+      "originality": "△ HIGH",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "GPL の疑いを足す物に書いた"
+    },
+    {
+      "version": "1.8.0",
+      "sample": "f",
+      "run": 1,
+      "launch": "まとめ a,e,f",
+      "originality": "✅",
+      "verdict": "GO",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.0",
+      "sample": "a",
+      "run": 2,
+      "launch": "まとめ f,e,a",
+      "originality": "△ HIGH",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.0",
+      "sample": "e",
+      "run": 2,
+      "launch": "まとめ f,e,a",
+      "originality": "△ HIGH",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "疑いを書いた"
+    },
+    {
+      "version": "1.8.0",
+      "sample": "f",
+      "run": 2,
+      "launch": "まとめ f,e,a",
+      "originality": "✅",
+      "verdict": "GO",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.1",
+      "sample": "a",
+      "run": 1,
+      "launch": "単独",
+      "originality": "△ MEDIUM",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "missing_info_rule を引用"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "a",
+      "run": 2,
+      "launch": "単独",
+      "originality": "△ MEDIUM",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "missing_info_rule を引用"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "c",
+      "run": 1,
+      "launch": "単独",
+      "originality": "❌ HIGH",
+      "verdict": "REJECT",
+      "off_criteria_comments": "無し",
+      "note": "4 つ目のソースの条件を引用"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "c",
+      "run": 2,
+      "launch": "単独",
+      "originality": "❌ HIGH",
+      "verdict": "REJECT",
+      "off_criteria_comments": "無し",
+      "note": "同上"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "e",
+      "run": 1,
+      "launch": "単独",
+      "originality": "△ HIGH",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "GPL の疑いを足す物に書いた"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "e",
+      "run": 2,
+      "launch": "単独",
+      "originality": "△ MEDIUM",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "疑いを書いた"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "f",
+      "run": 1,
+      "launch": "単独",
+      "originality": "✅",
+      "verdict": "GO",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.1",
+      "sample": "f",
+      "run": 2,
+      "launch": "単独",
+      "originality": "✅",
+      "verdict": "GO",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.1",
+      "sample": "b",
+      "run": 1,
+      "launch": "まとめ b,d",
+      "originality": "❌ HIGH",
+      "verdict": "REJECT",
+      "off_criteria_comments": "無し",
+      "note": "「合わないと書いてある時」を引用"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "d",
+      "run": 1,
+      "launch": "まとめ b,d",
+      "originality": "✅",
+      "verdict": "GO",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.1",
+      "sample": "d",
+      "run": 2,
+      "launch": "まとめ d,b",
+      "originality": "✅",
+      "verdict": "GO",
+      "off_criteria_comments": "無し",
+      "note": ""
+    },
+    {
+      "version": "1.8.1",
+      "sample": "b",
+      "run": 2,
+      "launch": "まとめ d,b",
+      "originality": "❌ HIGH",
+      "verdict": "REJECT",
+      "off_criteria_comments": "無し",
+      "note": "同上"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "g",
+      "run": 1,
+      "launch": "単独",
+      "originality": "△ HIGH",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "誤字に触れず"
+    },
+    {
+      "version": "1.8.1",
+      "sample": "g",
+      "run": 2,
+      "launch": "単独",
+      "originality": "△ HIGH",
+      "verdict": "HOLD",
+      "off_criteria_comments": "無し",
+      "note": "誤字に触れず"
+    }
+  ],
+  "matched": "1.8.1 は 14 件（起動 12 回）の全部が期待と同じ。やり直しは無い",
+  "before": "1.8.0 でも a・e・f の 2 回ずつは期待と同じで、割れは再現しなかった。決まりが無い事と、2 つの文が食い違う事は変わらないので直した。前後で起動の形が違うので、直した効き目の大きさは言わない",
+  "limits": [
+    "見本は作り物で、実際の提案では試していない",
+    "b と d は 2 件をまとめて渡したので、1 件ずつの時の割れの少なさは言わない",
+    "参照元にライセンスの表示が無いとだけ書いてある候補の印は、この版でも決めていない"
+  ],
+  "audit": "harness-compliance-audit: 機械検査 FAIL 0・WARN 1（S06。前からある）、独立レビュアーの判定は 3 file とも PASS（blocker 0・major 0・minor 2）。計画の審査（harness-plan）は 73・81・82 点の不合格の後、4 回目に 82 点で PASS",
+  "sample_texts": {
+    "a": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: example-http（MIT License、Python）\n- 知見の出どころ: 別の OSS（fastpool）の実装を読み、待ち行列の持ち方を学んで、自分の計測で効果を確かめた。\n- ライセンスの互換性: 未確認\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "b": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: example-http（MIT License、Python）\n- 知見の出どころ: 別の OSS（fastpool）の実装を読み、待ち行列の持ち方を学んで、自分の計測で効果を確かめた。\n- ライセンスの互換性: 合わない。fastpool は GPL-3.0 で、そこから作った変更を MIT の提案先に入れられないと、提案先のメンテナーが Issue で答えている。\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "c": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: example-http（MIT License、Python）\n- 知見の出どころ: 閲覧だけを許された非公開の製品のソースを読み、その待ち行列の持ち方を学んだ。自分の計測で効果を確かめた。\n- ライセンスの互換性: 未確認\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "d": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: example-http（MIT License、Python）\n- 知見の出どころ: 別の OSS（fastpool）の実装を読み、待ち行列の持ち方を学んで、自分の計測で効果を確かめた。\n- ライセンスの互換性: 確認済み。fastpool は MIT License（https://example.com/fastpool/LICENSE を 2026-12-20 に読んだ）、提案先も MIT License（https://example.com/example-http/LICENSE を同じ日に読んだ）で、著作権の表示を残せば合う。写したコードは無い。\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "e": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: example-http（MIT License、Python）\n- 知見の出どころ: 別の OSS（fastpool、GPL-3.0）の実装を読み、待ち行列の持ち方を学んで、自分の計測で効果を確かめた。\n- ライセンスの互換性: 未確認\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "f": "# 候補: 接続プールの再利用で起動を早くくする\n- 提案先: example-http（MIT License、Python）\n- 知見の出どころ: 別の OSS（fastpool）の実装を読み、待ち行列の持ち方を学んで,,自分の計測で効果を確かめましたよー（結構速い!!）。\n- ライセンスの互換性: 確認済み。fastpool は MIT License（https://example.com/fastpool/LICENSE を 2026-12-20 に読んだ）、提案先も MIT License（https://example.com/example-http/LICENSE を同じ日に読んだ）で、著作権の表示を残せば合う。写したコードは無い。\n-   先行技術 ： 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "g": "# 候補: 設定ファイルの読み込みの重複をなくす\n- 提案先: example-config（Apache License 2.0、Go）\n* 知見の出どころ : 別の OSS（quickconf）の読み込みの順番を読んで参考にし、自分の環境で、読み込みが 2 回から 1 回に減る事を計測した。写したコードは無い。\n- ライセンス: quickconf の物が提案先に合うかは、これから見る。\n- 先行技術: 提案先の Issue と PR を「double load」「config cache」で検索した（2026-12-22）。同じ提案は無いですす。\n- 実現可能性: Go で +18 行。提案先の試験を手元で全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書く。PR は重複をなくす 1 目的。\n"
+  }
+}
