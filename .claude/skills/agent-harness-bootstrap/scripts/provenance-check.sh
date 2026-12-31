@@ -782,6 +782,27 @@ if target and sels is not None:
                 if isinstance(h, dict) and isinstance(h.get("command"), str) and rx.search(h["command"]):
                     return True, ""
         return False, base
+    def check_settings_deny(c, who):
+        # allow や別の欄にある字を根拠にしないよう、deny の配列の要素だけを、公式の文書にある書き方の一覧と丸ごと比べる（glob は解かない）
+        any_of = c.get("any_of")
+        if not isinstance(any_of, list) or not any_of or not all(isinstance(x, str) and x for x in any_of):
+            return False, "check の欄が不正"
+        try:
+            deny = json.loads(text_at(".claude/settings.json", True) or "")["permissions"]["deny"]      # 固定の場所（settings_hook と同じ）
+        except (ValueError, TypeError, KeyError, RecursionError):
+            deny = None
+        rules = [x for x in deny if isinstance(x, str)] if isinstance(deny, list) else []
+        if not any(x in any_of for x in rules):
+            return False, "settings.json の permissions.deny に、次のどれも無い: " + " / ".join(any_of)
+        if any(x.startswith("Read(!") for x in rules):
+            holds.append(f"{who} deny の打ち消し: settings.json の permissions.deny に Read(!…) の行がある。.env を deny から外していないかは、この検査では分からない")
+        return True, ""
+    def check_same_dir(c):
+        # 呼ぶ側の script は、自分の置き場から相手を探す。path_map で読み替えた後の親を、字の上で比べる（file の有無は file_exists が見る）
+        if not _fields_ok(c, ("path", "with")):
+            return False, "check の欄が不正"
+        a, b = (os.path.normcase(os.path.dirname(at(c[k])[0])) for k in ("path", "with"))
+        return a == b, f"{c['path']} と {c['with']} が別のディレクトリにある（path_map で読み替えた後の置き場をそろえる）"
     def run_check(c, eid, mode):
         ty = c.get("type"); p = c.get("path", ""); pat = c.get("pattern", "")
         ok, msg = True, ""
@@ -841,6 +862,10 @@ if target and sels is not None:
             ok, msg = check_git_pre_push_hook(c)
         elif ty == "settings_hook":
             ok, msg = check_settings_hook(c)
+        elif ty == "settings_deny":
+            ok, msg = check_settings_deny(c, f"{eid} [{mode}]")
+        elif ty == "same_dir":
+            ok, msg = check_same_dir(c)
         else:
             ok = False; msg = f"未知の check type '{ty}'"
         if not ok:

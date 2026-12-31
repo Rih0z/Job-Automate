@@ -1,10 +1,10 @@
 # 自己評価ルーブリック
 
-生成手順 Step 5 で使う。各項目を Y/N 評価する。N が 1 つでも残れば書き直して再評価する。「削除したら Claude が間違えるか」の基準に合格しない行は削る。**採用しなかった要素は、対象の `harness-selection.json` に `selected: false`（`decided_by: "scale"` または `"user"`）で記録済みであれば Y**（口頭・報告文だけの「不要宣言」では Y にしない。記録に載らない除外を作らないため）。Step 7 の別エージェントレビューでも本ルーブリックの全項目 Y を合格基準に含める（Step 5 と Step 7 で同一基準）。
+生成手順 Step 5 で使う。各項目を Y/N 評価する。N が 1 つでも残れば書き直して再評価する。「削除したら Claude が間違えるか」の基準に合格しない行は削る。**採用しなかった要素は、対象の `harness-selection.json` に `selected: false` で記録済みであれば Y**（`decided_by` の値は問わない。非対話の既定で外した `default` も同じ。口頭・報告文だけの「不要宣言」では Y にしない。記録に載らない除外を作らないため）。Step 7 の別エージェントレビューでも本ルーブリックの全項目 Y を合格基準に含める（Step 5 と Step 7 で同一基準）。
 
 **要素 id 列と opt-out**: 各項目は `provenance.json` の要素 id に紐づく。Step 0（`selection-flow.md`）で対象の `harness-selection.json` に記録された選択だけを根拠に判定する:
 
-- id 列の**全要素**が `selected: false` の項目 → 「opt-out 宣言済み」として **Y 扱い**（生成物にその要素が存在しないことが正しい状態）
+- id 列の**全要素**が `selected: false` の項目（`decided_by` の値は問わない）→ 「opt-out 宣言済み」として **Y 扱い**（生成物にその要素が存在しないことが正しい状態）
 - id 列に**選択済みの要素が 1 つでもある**項目 → 選択された id の観点で Y/N を判定する（例: 項目 18 で `governance-multi-aspect` が非選択でも `official-claude-md-core` は選択済みなので、「新しい○○を追加する手順」が CLAUDE.md 本体に残っているかを判定する）
 - `selected: false` の要素が生成物に現れていれば、対応する項目は N（混入）
 - `harness-selection.json` が無い生成では opt-out を認めず、全項目を検査する
@@ -27,7 +27,7 @@ id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機�
 | 11 | issue ファイル連携（`issues/open\|processing/[ID].md` 冒頭に進行中 handoff の完全パス記載）が明記されている | issue-lifecycle |  |
 | 12 | 各 issue ファイル冒頭ヘッダ（タイトル / 概要 1〜2 行 / 状態 / 最新 handoff 完全パス / 起票日）の標準形式が明記され、handoff 更新時の同期更新ルールがある | issue-lifecycle |  |
 | 13 | issues/ 3 段階（または pending 検証バッファを挟む 4 段階・採用判定は該当条件に基づく）のフォルダ管理（git mv 遷移）と問題発見即起票（scope creep 禁止・現タスクで触らない）が独立セクションとして明記されている | issue-lifecycle |  |
-| 14 | PC 再起動・session 復元の自動化（SessionStart hook はポインタ + verdict のみ注入＝本文を注入しない、`issues/processing/*.md` 全 scan で User 通知 → 選択後 1 件のみ Read + 並列委任）が明記されている（並走なし小規模では `selected: false, decided_by: "scale"` の記録で opt-out 可） | session-restore-hook |  |
+| 14 | PC 再起動・session 復元の自動化（SessionStart hook はポインタ + verdict のみ注入＝本文を注入しない、`issues/processing/*.md` 全 scan で User 通知 → 選択後 1 件のみ Read + 並列委任）が明記されている（並走なし小規模では `selected: false` の記録で opt-out 可） | session-restore-hook |  |
 | 15 | 採用セット（CLAUDE.md・採用した rules・採用した hooks の settings.json と hook の script）の **実物** が下書き dir に揃い、雛形の埋め忘れ（`[...]` の穴・要素 id のマーカー）が残っていない（末尾の行数と KB は Step 6 で入れるので、Step 5 では見ない）。移植元からそのまま写す script と hook は、Step 8 で写すと一覧に書いてあればよい | rules-split-progressive-disclosure |  |
 | 16 | 詳細ルールは別ファイルに分離 or リンクのみ | official-claude-md-core / official-skills-core |  |
 | 17 | 意思決定支援（decision tree / 前提条件表 / ルール参照テーブル）が 1 つ以上ある | official-claude-md-core |  |
@@ -40,10 +40,10 @@ id 列と台帳の整合（双方向）は `scripts/provenance-check.sh` で機�
 | 24 | `meta.md` / `@import` で常時 load される rules ファイル個別に **5KB soft cap** が宣言されている | always-load-5kb-cap |  |
 | 25 | 関連 docs 読込宣言が**最初と最後の両方**に「完全パス + 1 文要約 + タスク関連性 1 文」を出力する形になっている | docs-read-declaration |  |
 | 26 | 条文宣言が **lazy load 運用**（タスク該当条のみ宣言・全条一括宣言は不要）になっている | lazy-rule-declaration |  |
-| 27 | `docs/` 配下に概ね 5 section 以上ある場合は **`docs-management.md`**（docs 配置 mapping / 新 docs 配置 flow / 全 section README 必須化 + 同期更新義務 / 過時マーカー）が生成されている。該当しない小規模プロジェクトでは `selected: false, decided_by: "scale"` で記録されている | docs-management |  |
-| 28 | 複数の実行主体・モデル格を使い分けるプロジェクトでは **`execution-routing.md`**（司令塔 3 責務 + 振り分け表 + 高コスト主体抑制 + escalation）が生成されている。該当しない場合は `selected: false, decided_by: "scale"` で記録されている | execution-routing |  |
+| 27 | `docs/` 配下に概ね 5 section 以上ある場合は **`docs-management.md`**（docs 配置 mapping / 新 docs 配置 flow / 全 section README 必須化 + 同期更新義務 / 過時マーカー）が生成されている。該当しない小規模プロジェクトでは `selected: false` で記録されている | docs-management |  |
+| 28 | 複数の実行主体・モデル格を使い分けるプロジェクトでは **`execution-routing.md`**（司令塔 3 責務 + 振り分け表 + 高コスト主体抑制 + escalation）が生成されている。該当しない場合は `selected: false` で記録されている | execution-routing |  |
 | 28b | 28 で `execution-routing.md` を生成した場合、その frontmatter に **`paths:` が無い**（= 起動時に常時 load）。テーブルに「常時 load」と書きながら `paths:` を付けて path-scope になっている＝名ばかり常時 load になっていないか、生成物を Read して確認する | execution-routing |  |
-| 29 | 並走 agent 痕跡 4 軸 recheck（git log / handoff・plan / worktree / git status の 2 境界実行 + 検出時 action a〜d）が `issue-workflow.md` に明記され、SessionStart hook に **verdict のみ注入**の形で組込まれている（並走なし小規模では `selected: false, decided_by: "scale"` の記録で opt-out 可） | concurrent-agent-4-axis-recheck |  |
+| 29 | 並走 agent 痕跡 4 軸 recheck（git log / handoff・plan / worktree / git status の 2 境界実行 + 検出時 action a〜d）が `issue-workflow.md` に明記され、SessionStart hook に **verdict のみ注入**の形で組込まれている（並走なし小規模では `selected: false` の記録で opt-out 可） | concurrent-agent-4-axis-recheck |  |
 | 30 | 成果物の生成主体明示（LLM 生成物 vs script/lib 生成物の厳格区別・メタデータ突合）が `test-verify.md` に明記されている | artifact-generator-attribution |  |
 | 31 | close 前検証 4 段（再現→pass / negative test / regression smoke / 証拠アーカイブ）が `test-verify.md` または issue lifecycle に明記されている | close-verification-4-steps |  |
 | 32 | 別エージェントレビューが 2〜4 本並列 + converged findings 抽出・直しが進まない兆候での見直し（operational-knowhow.md の「進まない時」の項の文。回数で止めない）で `review.md` に明記され、レビュアに渡すのは**対象完全パス + レビュー用 skill のみ**になっている | review-cycle-parameters / separate-agent-review-cycle |  |

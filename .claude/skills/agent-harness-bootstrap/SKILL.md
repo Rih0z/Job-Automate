@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.61
+  version: 1.8.62
 ---
 
 # CLAUDE.md 生成 harness
@@ -82,7 +82,7 @@ URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `per
 | repo ルート `CLAUDE.md` の「他プロジェクトのセットアップ依頼への対応」節 | 本 SKILL.md の Step 0〜9 と `selection-flow.md` だけで進める（移植チェックリストは `provenance.json` の全要素から作る） |
 | この repo の `.claude/settings.json` に登録された Stop hook / SessionStart hook | state 更新は省略してよい。Step 9 の機械検査（`provenance-check.sh --target`）と突合レビューを手動で実行し、結果を最終報告に載せる |
 | `harness-setup-review` skill・`skills-audit` skill・`_shared/anthropic-best-practices.json` | 無い場合は別エージェントに `criteria/porting-reconciliation.json`・`rubric.md`・`provenance.json`・対象の `harness-selection.json`・対象ルート・最終報告の「4. 由来別の選択結果」と「5. スケール調整で落とした要素と理由」に入れる内容の下書きを渡して同じ観点で突合させ、公式 URL は WebFetch で直接確認する。鮮度の命令（`official-sources.md` の「構造化データ」）は、`_shared/scripts/anthropic_catalog.py` か集約 JSON が無ければ省き、WebFetch も失敗したら中断する |
-| 移植元 clone の置き場 `.setup-automate/` と handoff 用 `.tmp/` | 実際に使った置き場を対象の `.gitignore` に追記する（`.tmp/handoffs/` だけは追跡する。書き方は operational-knowhow.md「handoff 管理」の script の項） |
+| 移植元 clone の置き場 `.setup-automate/` と handoff 用 `.tmp/` | 実際に使った置き場を対象の `.gitignore` に追記する（標準では `.tmp/handoffs/` だけは追跡する。追跡しない時と書き方は operational-knowhow.md「handoff 管理」の同期と script の項） |
 | このリポジトリの `.claude/hooks/*.sh`（skill の外。commit 前・Stop・handoff を書く前の検査）と、issue-lifecycle-tracking の `scripts/issue_tracker.py` | hook を持ち込まない移植先では、Step 8 の「hook を持ち込まない時」のとおり手で検査を実行する。`issue_tracker.py` は issue-lifecycle-tracking の `scripts/` から取る。issue-lifecycle-tracking を選ばない移植先でも、JSON の finding 台帳（json_findings の source）だけで `issue-tracker` を使える（台帳の note） |
 | 動作する python（`python3` / `python` / `py` のいずれか。`scripts/` の検査と state 管理、`handoff_lifecycle.py` が使う） | 代替は無い。`provenance-check.sh` は「動作する python が見つからない」で FAIL するので、python を入れてから Step 0 を始める（入れ方は公式の手引き: <https://docs.python.org/3/using/>。Windows では、script は `WindowsApps` フォルダの下の物を、動く物でも使わない。入れた後、Git Bash の `command -v python3 python py` に、`WindowsApps` の下でないパスが 1 つ以上出ることを確かめる。出なければ、`python.exe` の実体があるフォルダを PATH の先頭に足す） |
 
@@ -130,7 +130,7 @@ Step 0 は省略しない。対話が取れない場合も `default_selection` �
 - **実行主体の使い分けの有無**（複数の AI エージェント / モデル格 / 人手を振り分ける運用があるか → あれば `execution-routing.md` 採用）
 - **独自 skill / MCP ツールの新規作成有無**（該当すれば「自作 skill / MCP ツールの品質基準の継承」を Step 7 レビュー観点に追加）
 - **`AGENTS.md` の有無**（対象ルートに `AGENTS.md` があれば、生成 CLAUDE.md の先頭に `@AGENTS.md` を置く。CLAUDE.md があると既定では AGENTS.md が読まれなくなるため。言葉で「AGENTS.md を読め」と書くだけでは読まれる保証が無い）
-- **機密ファイルの有無**（`.env`・`secrets/`・鍵ファイル等。`permissions-deny-sensitive` 選択時は、実在の有無にかかわらず `settings.json` の `permissions.deny` に `Read(./.env)` / `Read(./.env.*)` / `Read(./secrets/**)` を置き、実在する鍵ファイル等があれば追加する。CLAUDE.md の「読むな」は advisory で、強制は permissions が行う）
+- **機密ファイルの有無**（`.env`・`secrets/`・鍵ファイル等。`permissions-deny-sensitive` 選択時は、実在の有無にかかわらず `settings.json` の `permissions.deny` に `Read(./.env)` / `Read(./.env.*)` / `Read(./secrets/**)` を置き、実在する鍵ファイル等があれば追加する。`deny` に `Read(**/.env)` など、同じ要素の契約の `any_of` のどれかが既にあれば、`.env` の行は足さなくてよい。CLAUDE.md の「読むな」は advisory で、強制は permissions が行う）
 - **取り消せない git の操作の禁止**（`permissions-deny-irreversible-git` 選択時は、force push・`reset --hard`・`clean`・`stash drop` と `clear` を止める行を `permissions.deny` に置く。行は `provenance.json` の同じ要素の `target_contract` の `pattern` から、正規表現のための `\` を外した文字列の全部。限界は同じ要素の `note`）
 - **複数 subagent / マルチエージェント構成の新規実装有無**（対象プロジェクトが複数 subagent を並列・逐次で起動するオーケストレーション機能を新規実装するか → あれば `agent-design.md` 採用。単一エージェント運用のみのプロジェクトでは非採用）
 - **changelog 運用を望むか**（既存の `CHANGELOG.md` があれば追記運用に合流、無ければ `changelog-practice` 採用時のみ新規作成）
@@ -180,7 +180,7 @@ rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / 
 
 ### Step 5: 自己評価ルーブリック
 
-`rubric.md` の全項目で Y/N 評価する。N が 1 つでもあれば書き直す。opt-out の根拠は `harness-selection.json`（この時点では下書き dir のもの）だけに置く: 要素 id 列の**全要素**が `selected: false`（`decided_by` は `user` か `scale`）の項目は「opt-out 記録済み」として Y、1 つでも選択済みならその id の観点で判定する（rubric.md 冒頭の規則）。スケール調整で落とした hooks / execution-routing.md / docs-management.md 等も `decided_by: "scale"` で記録してから Y にする（口頭の「不要宣言」では Y にしない）。逆に非選択要素が生成物に現れていれば、その項目は N（混入）。
+`rubric.md` の全項目で Y/N 評価する。N が 1 つでもあれば書き直す。opt-out の根拠は `harness-selection.json`（この時点では下書き dir のもの）だけに置く: 要素 id 列の**全要素**が `selected: false` の項目は（`decided_by` の値は問わない。非対話の既定で外した `default` も同じ）「opt-out 記録済み」として Y、1 つでも選択済みならその id の観点で判定する（rubric.md 冒頭の規則）。スケール調整で落とした hooks / execution-routing.md / docs-management.md 等も、`selected: false`（`decided_by: "scale"`）で記録してから Y にする（口頭の「不要宣言」では Y にしない）。逆に非選択要素が生成物に現れていれば、その項目は N（混入）。
 
 ### Step 6: サイズ確認
 

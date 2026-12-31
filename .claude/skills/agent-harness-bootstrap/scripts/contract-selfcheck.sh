@@ -111,6 +111,11 @@ for e in d["elements"]:
             ensure_frontmatter_paths(tp(p))
         elif t == "gitignore":
             append(tp(".gitignore"), pat)
+        elif t == "settings_deny":
+            sp = tp(".claude/settings.json"); ensure_file(sp, "{}\n")
+            obj = json.load(open(sp, encoding="utf-8"))
+            obj.setdefault("permissions", {}).setdefault("deny", []).append(c["any_of"][0])
+            open(sp, "w", encoding="utf-8").write(json.dumps(obj) + "\n")
     for s in e.get("skills", []):
         if e.get("kind") == "skill-group" and s not in sel[e["id"]].get("skills", []):
             continue

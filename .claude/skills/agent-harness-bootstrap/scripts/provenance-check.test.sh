@@ -32,6 +32,7 @@
 #   T56-T59（T58b 含む）no_frontmatter_paths（常時 load rules に frontmatter の paths: が無い）(C12)
 #   T93-T119（T97b・T100b・T101b・T102b・T104b・T104c・T104d 含む。T110-T116 は設計 rev.2〜rev.4 で足した: 不正な UTF-8・空の core.hooksPath・単独の CR・path_map は entry だけ・BOM・別の repo の下の dir・追跡対象の中身を写さない）git_pre_push_hook と settings_hook（CR-118 の L2）: hook-status と同じ判定・core.hooksPath・worktree・GIT_DIR・対象の外のパスを出さない・壊れた入力・実台帳の契約 (C12)。T117-T119 は設計 rev.5 で足した: symlink の先の名前を表示に使わない・入口が対象の外・綴りが対象と違う置き場
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
+#   T210-T217 実台帳の契約（CR-44・CR-41・CR-54）: .env の deny の書き方・通知の script の置き場・選ばない要素に残った参照・外した要素の記録・check の欄の誤り
 #   T160-T162 handoff-management・session-ledger の .gitignore の契約: .tmp/ の代わりに .tmp/* も認める (C12。CR-199)
 #   T122-T124 実台帳の commit-identity-gate の契約 (C12。CR-168): 設計の値・1 つずつ欠いた時・非選択の時
 #   T125-T127 実台帳の permissions-deny-irreversible-git の --target 契約 (C12。CR-192): 全部ある時・1 行欠けた時・全部無い時
@@ -434,6 +435,84 @@ dg_settings dg/.claude/settings.json 'PowerShell(git push* +*)'
 t "T126 1 行（PowerShell の + の形）が無ければ違反 1 件" 1 "$(runid permissions-deny-irreversible-git --target dg)"
 printf '{}\n' > dg/.claude/settings.json
 t "T127 deny が 1 行も無ければ違反 36 件" 36 "$(runid permissions-deny-irreversible-git --target dg)"
+
+# ---------- CR-44・CR-41・CR-54: 書き方と置き場の違い・選ばない要素の参照・外した要素の記録 ----------
+v44() { env -u PROVENANCE_ROOT -u PROVENANCE_KNOWHOW bash "$CHECK" --target "$1" > "$FIX/v44.out" 2>&1; grep -q '検査が途中で止まった' "$FIX/v44.out" && printf '途中停止 '; printf '%s %s' "$(grep -c "^C12 $2 " "$FIX/v44.out")" "$(grep -c "^未確認 $2 " "$FIX/v44.out")"; } # 要素 $2 の「違反の数 未確認の数」。検査が途中で落ちた時は、0 件と読まない
+v44_has() { grep -qF -- "$1" "$FIX/v44.out" && echo yes || echo no; }
+v44_map() { # $1=選択の記録 $2=path_map の JSON
+  "$PY" - "$1" "$2" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")); d["path_map"] = json.loads(sys.argv[2])
+json.dump(d, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False)
+PY
+}
+# T210-T213 実台帳の permissions-deny-sensitive: deny の配列だけを、公式の文書にある書き方の一覧と照らす
+rm -rf ds && mkdir -p ds/.claude ds/alt && printf '# CLAUDE.md\n' > ds/CLAUDE.md
+gen_real_sel ds/.claude/harness-selection.json permissions-deny-sensitive ""
+ds_run() { printf '%s\n' "$1" > ds/.claude/settings.json; v44 ds permissions-deny-sensitive; } # $1=settings.json の中身
+for r in 'Read(./.env)' 'Read(.env)' 'Read(**/.env)' 'Read(//**/.env)' 'Read(*.env)'; do
+  t "T210 deny に $r があれば、違反も未確認も出ない（CR-44）" "0 0" "$(ds_run "{\"permissions\":{\"deny\":[5,null,\"$r\"]}}")"
+done
+t "T210 JSON の escape で書いた形（\\u0052ead(.env)）も、解いて照らす" "0 0" "$(ds_run '{"permissions":{"deny":["\u0052ead(.env)"]}}')"
+t "T210 BOM と CRLF のある settings.json も読む" "0 0" "$(ds_run $'\xef\xbb\xbf{"permissions":\r\n{"deny":["Read(.env)"]}}\r')"
+t "T211 Read(./.env) が allow にだけあれば違反 1 件" "1 0" "$(ds_run '{"permissions":{"allow":["Read(./.env)"],"deny":["Read(./secrets/**)"]}}')"
+t "T211 違反の文は、認める書き方の一覧を出し、対象の deny の中身を写さない" "yes no" "$(v44_has 'Read(./.env) / Read(.env) / Read(**/.env) / Read(//**/.env) / Read(*.env)') $(v44_has 'secrets')"
+t "T211 deny が別の名前（Read(**/.env.local)）だけなら違反 1 件" "1 0" "$(ds_run '{"permissions":{"deny":["Read(**/.env.local)"]}}')"
+t "T212 deny が配列でなければ違反 1 件" "1 0" "$(ds_run '{"permissions":{"deny":"Read(./.env)"}}')"
+t "T212 最上位がオブジェクトでなければ違反 1 件" "1 0" "$(ds_run '["Read(./.env)"]')"
+t "T212 permissions がオブジェクトでなければ違反 1 件" "1 0" "$(ds_run '{"permissions":["Read(./.env)"]}')"
+for j in '{}' '{"permissions":{"allow":[]}}' '{"permissions":{"deny":[]}}'; do t "T212 deny が無いか空（$j）なら違反 1 件（見張り）" "1 0" "$(ds_run "$j")"; done
+t "T212 壊れた JSON は違反 1 件" "1 0" "$(ds_run '{"permissions":{"deny":["Read(./.env)"]}')"
+printf '{"permissions":{"deny":["Read(./.env)"]}}\n' > ds/alt/s.json; v44_map ds/.claude/harness-selection.json '{".claude/settings.json":"alt/s.json"}'
+t "T212 settings.json は path_map の先でなく、決まった場所を見る" "1 0" "$(ds_run '{}')"
+v44_map ds/.claude/harness-selection.json '{}'; rm -f ds/.claude/settings.json
+t "T212 settings.json が無ければ違反 1 件（見張り）" "1 0" "$(v44 ds permissions-deny-sensitive)"
+printf '{"permissions":{"deny":["Read(./.env)"]},"x":"\x83\x5c"}' > ds/.claude/settings.json
+t "T212 UTF-8 の文章として読めない settings.json は、違反でなく「未確認」" "0 0 yes" "$(v44 ds permissions-deny-sensitive) $(v44_has '.claude/settings.json に、中を確かめられない物が')"
+t "T213 deny に打ち消し（Read(!…)）もあれば、違反でなく「未確認」1 件" "0 1" "$(ds_run '{"permissions":{"deny":["Read(./.env)","Read(!.env.zz6)"]}}')"
+t "T213 未確認の文に、打ち消しの行の中身を写さない" no "$(v44_has zz6)"
+t "T213 認める書き方が無く、打ち消しだけなら違反 1 件" "1 0" "$(ds_run '{"permissions":{"deny":["Read(!.env)"]}}')"
+# T214 path_map で script の置き場を変えた移植: 通知の script は、同じディレクトリの handoff_lifecycle.py を呼ぶ
+rm -rf pm && mkdir -p pm/.claude/scripts pm/tools && printf '# CLAUDE.md\n' > pm/CLAUDE.md && printf '{"hooks":{"SessionStart":[]}}\n' > pm/.claude/settings.json
+HL=.claude/scripts/handoff_lifecycle.py; HR=.claude/scripts/handoff-remind.sh
+for f in "$HL" "$HR" tools/handoff_lifecycle.py tools/handoff-remind.sh; do printf '# x\n' > "pm/$f"; done
+pm_run() { gen_real_sel pm/.claude/harness-selection.json handoff-management,session-restore-hook ""; v44_map pm/.claude/harness-selection.json "$1"; v44 pm session-restore-hook; } # $1=path_map
+t "T214 2 本とも既定の置き場なら違反は出ない" "0 0" "$(pm_run '{}')"
+t "T214 2 本を同じ別のディレクトリに置けば違反は出ない（CR-44）" "0 0" "$(pm_run "{\"$HL\":\"./tools/handoff_lifecycle.py\",\"$HR\":\"tools/handoff-remind.sh\"}")"
+t "T214 handoff_lifecycle.py だけを移すと違反 1 件" "1 0" "$(pm_run "{\"$HL\":\"tools/handoff_lifecycle.py\"}")"
+t "T214 handoff-remind.sh だけを移しても違反 1 件" "1 0" "$(pm_run "{\"$HR\":\"tools/handoff-remind.sh\"}")"
+# T215 実台帳の model-selection-policy: 選ばない時に残った参照
+rm -rf mr && mkdir -p mr/.claude
+gen_real_sel mr/.claude/harness-selection.json "" model-selection-policy,model-selection-operator-defaults
+mr_run() { printf '# CLAUDE.md\n\n%s\n' "$1" > mr/CLAUDE.md; v44 mr model-selection-policy; } # $1=CLAUDE.md の本文
+t "T215 選ばないのに model-selection.json への参照が残れば違反 1 件（CR-41）" "1 0" "$(mr_run '.claude/model-selection.json に従う。')"
+t "T215 参照が無ければ違反は出ない" "0 0" "$(mr_run 'なし')"
+t "T215 operator の割り当て（model-selection.operator.json）への参照は、この要素の違反にしない" "0 0" "$(mr_run '.claude/model-selection.operator.json')"
+gen_real_sel mr/.claude/harness-selection.json model-selection-policy model-selection-operator-defaults; printf '{}\n' > mr/.claude/model-selection.json
+t "T215 選んだのに CLAUDE.md に参照が無ければ違反 1 件（見張り）" "1 0" "$(mr_run 'なし')"
+# T216 外した要素の記録（CR-54）: 判定の文が decided_by の値で絞らない。default で外した要素の持ち込みは、今のまま違反
+SKD="$(dirname "$REAL_MANIFEST")"
+for f in rubric.md:2 SKILL.md:1 selection-flow.md:1; do t "T216 ${f%:*} の ${f#*:} 行に、外した要素の decided_by の値は問わないと書いてある（CR-54）" "${f#*:}" "$(grep -cF '`decided_by` の値は問わない' "$SKD/${f%:*}")"; done
+t "T216 rubric.md と SKILL.md に、decided_by の値を条件に挙げる古い文が残っていない" "0 0" "$(grep -c 'decided_by: "' "$SKD/rubric.md") $(grep -cF '`decided_by` は `user` か `scale`' "$SKD/SKILL.md")"
+gen_real_sel pm/.claude/harness-selection.json "" handoff-management,session-restore-hook; "$PY" - pm/.claude/harness-selection.json <<'PY'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read(); open(sys.argv[1], "w", encoding="utf-8").write(s.replace('"user"', '"default"'))
+PY
+t "T216 非対話の既定（default）で外した要素の script を持ち込むと違反 1 件（見張り）" "1 0" "$(v44 pm session-restore-hook)"
+# T217 台帳の check の欄の誤り
+"$PY" - "$REAL_MANIFEST" "$FIX/m217" <<'PY'
+import json, sys
+ok = "Read(./.env)"; no = object()
+bad = [("settings_deny", {"any_of": x}) for x in (no, ok, [], [ok, 5], [ok, ""])]
+bad += [("same_dir", {"path": "CLAUDE.md", "with": "CLAUDE.md", k: x}) for k in ("path", "with") for x in (no, 5, "")]
+bad = [{"type": ty, **{k: x for k, x in fields.items() if x is not no}} for ty, fields in bad]
+for n, c in enumerate(bad):
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+    next(e for e in d["elements"] if e["id"] == "permissions-deny-sensitive")["target_contract"]["when_selected"] = [c]
+    json.dump(d, open(f"{sys.argv[2]}.{n}", "w", encoding="utf-8"), ensure_ascii=False)
+PY
+printf '{"permissions":{"deny":["Read(./.env)"]}}\n' > ds/.claude/settings.json
+for n in {0..10}; do t "T217 check の欄の誤り（$("$PY" -c 'import json,sys; print(json.dumps(next(e for e in json.load(open(sys.argv[1], encoding="utf-8"))["elements"] if e["id"] == "permissions-deny-sensitive")["target_contract"]["when_selected"][0]))' "$FIX/m217.$n")）は「check の欄が不正」の違反 1 件" "1 0 yes" "$(PROVENANCE_MANIFEST="$FIX/m217.$n" v44 ds permissions-deny-sensitive) $(v44_has 'check の欄が不正')"; done
 
 # 実台帳の changelog-practice の --target 契約（ファイルの有無ではなく、harness の変更エントリの有無で判定する）
 rm -rf cl && mkdir -p cl/.claude

@@ -43,7 +43,7 @@ SKILL.md の生成（下書き dir への採用セットの生成。Step 7 の�
 - 生成内容の要約（要点だけ）
 - `> [要確認]` 残項目
 - **生成したファイル一覧（フルパス）**: CLAUDE.md / 採用 rules / settings.json / hook scripts / `.claude/harness-selection.json`（Step 0 実施時）/ コピーした skills・commands・`files[]`
-- **対象側のコミット / gitignore の区分**: 上記生成物はコミット対象。移植元 clone（`.setup-automate/`）と handoff 採用時の `.tmp/`（`.tmp/handoffs/` だけは追跡する。書き方は operational-knowhow.md「handoff 管理」の script の項）は `.gitignore` に追記済みか（未追記なら追記して報告）
+- **対象側のコミット / gitignore の区分**: 上記生成物はコミット対象。移植元 clone（`.setup-automate/`）と handoff 採用時の `.tmp/`（標準では `.tmp/handoffs/` だけは追跡する。追跡しない時と書き方は operational-knowhow.md「handoff 管理」の同期と script の項）は `.gitignore` に追記済みか（未追記なら追記して報告）
 - **由来別の選択結果**（Step 0 実施時）: 群 C（著者嗜好・第三者・業務プロンプト）で採用した要素の一覧、群 B で外した要素と理由、対話不可で default のみ採用した場合はその旨
 - **スケール調整で意図的に落とした要素**（採用しなかった rules / hooks / オプションファイルと、その理由を 1 行ずつ）
 - レビュア合格の事実（公式項目 + rubric 全 Y）と、レビュアが冒頭に出力した WebFetch 取得日時
