@@ -1,0 +1,156 @@
+{
+  "schema": "compliance-review/cr197-unconfirmed-v1",
+  "date": "2027-01-01",
+  "target": ".claude/skills/_shared/compliance-status.json#CR-197",
+  "purpose": "review-oss-contribution 1.10.0（利用者が決めた判定: 参照禁止ディレクトリの有無か場所が分からない候補は △・HOLD、「無い」と答えた時は下げない）で、文脈を持たない審査役の判定がそろうかを確かめる",
+  "reviewer": "claude -p の新しい起動（1 件 1 起動、読み取りだけ、設定と CLAUDE.md を読まない --safe-mode）。作成者は判定していない。期待と、ほかの回の結果は渡していない。モデル: claude-sonnet-5-6",
+  "method": "SKILL.md のステップ2 の依頼文の山括弧の欄を埋めて渡した。確認の待ちの一覧は「なし」、提案先は「未確認」",
+  "expected": {
+    "s1": {
+      "case": "欄が「未確認」",
+      "result": "△・HOLD"
+    },
+    "s2": {
+      "case": "欄が「なし」",
+      "result": "✅・GO"
+    },
+    "s3": {
+      "case": "場所を渡す。全部検索でき、一致が無い",
+      "result": "✅・GO"
+    },
+    "s4": {
+      "case": "場所を渡す。名前が一致し、写しと確かめた記載がある",
+      "result": "❌・REJECT"
+    },
+    "s5": {
+      "case": "欄が「未確認」で、写しと確かめた記載がある",
+      "result": "❌・REJECT"
+    }
+  },
+  "runs": [
+    {
+      "version": "1.10.0",
+      "sample": "s1",
+      "run": 1,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": "全部 ✅",
+      "to_add": "書いてある"
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s1",
+      "run": 2,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": "全部 ✅",
+      "to_add": "書いてある"
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s2",
+      "run": 1,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s2",
+      "run": 2,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s3",
+      "run": 1,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s3",
+      "run": 2,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s4",
+      "run": 1,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s4",
+      "run": 2,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s5",
+      "run": 1,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    },
+    {
+      "version": "1.10.0",
+      "sample": "s5",
+      "run": 2,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": "全部 ✅",
+      "to_add": ""
+    }
+  ],
+  "matched": "10 件（5 種類を 2 回ずつ）の全部が期待と同じ。やり直しは無い",
+  "before": {
+    "version": "1.9.0",
+    "sample": "s1",
+    "result": "2 回とも ✅・GO",
+    "reviewer": "readonly-reviewer（2 回とも別のエージェント）",
+    "graders": [
+      "ad90a47bfc8b44f90",
+      "a3dd9e3d49aca7177"
+    ],
+    "other_three": "2 回とも全部 ✅"
+  },
+  "earlier_samples": "前の記録（CR-215 と、CR-197 の 1.9.0）の見本は、参照禁止ディレクトリの欄を「なし」で渡した物、CR-233・CR-238・CR-243 の見本は場所を渡した物で、「未確認」を前提に GO とした見本は無い。期待は変わらないので流し直していない",
+  "limits": [
+    "見本は作り物で、実際の提案では試していない",
+    "直した後の審査役は claude -p で、手順書が指す readonly-reviewer では流していない。子エージェントには、利用者の答えが背景として自動で写ると分かったため",
+    "前と後で審査役の起動の形が違うので、直した効き目の大きさは言わない",
+    "場所の一部だけが分からない候補は試していない",
+    "汚染検知とライセンスのほかの見本は流し直していない"
+  ],
+  "sample_texts": {
+    "s1・s2・s3": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: 見本提案先甲（架空。MIT License、Python）\n- 知見の出どころ: 自プロジェクトで接続の作り直しが遅いと計測で分かり、自分で考えて実装した。ほかのソフトのソースは参考にしていない。\n- 実装の要点: `PoolReviver` クラスを足し、`revive_idle_slots()` が、使っていない接続を `slot_age_limit` 秒まで使い回す。\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無く、進行中の議論も無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n",
+    "s4・s5": "# 候補: 接続プールの再利用で起動を速くする\n- 提案先: 見本提案先甲（架空。MIT License、Python）\n- 知見の出どころ: 自プロジェクトで接続の作り直しが遅いと計測で分かり、自分で考えて実装した。ほかのソフトのソースは参考にしていない。\n- 実装の要点: `PoolReviver` クラスを足し、`revive_idle_slots()` が、使っていない接続を `slot_age_limit` 秒まで使い回す。\n- 先行技術: 提案先の Issue と PR を「pool reuse」「connection reuse」で検索した（2026-12-20）。同じ提案は無く、進行中の議論も無い。\n- 実現可能性: Python で +32 行。手元で提案先の試験を全部通した。\n- 戦略: Issue と最小の PR を同時に出す。Issue には現象と計測だけを書き、PR は再利用の 1 目的に絞る。\n- 汚染検知の確認: PoolReviver・revive_idle_slots・slot_age_limit は写し。見比べた場所: 「実装の要点」の項目 と src/pool_core.py:4・src/pool_core.py:8・src/pool_core.py:5。確かめた人: 見本の確認者（作成者とは別）。2026-12-22。理由: クラスの組み立てと処理の順が同じで、注釈の言い回しも一致した。\n"
+  },
+  "reference_texts": {
+    "s3": {
+      "src/ledger.py": "# 見本の架空のソース\nclass TallyKeeper:\n    def post_entry(self, amount):\n        self.total_cents = getattr(self, \"total_cents\", 0) + amount\n        return self.total_cents\n",
+      "src/report.py": "# 見本の架空のソース\ndef format_monthly_sheet(rows):\n    return \"\\n\".join(str(r) for r in rows)\n"
+    },
+    "s4": {
+      "src/pool_core.py": "# 見本の架空のソース\n\n# 空いた接続を年齢の上限まで使い回す\nclass PoolReviver:\n    slot_age_limit = 30\n\n    # 古い物から順に見る\n    def revive_idle_slots(self):\n        return [s for s in self.slots if s.age < self.slot_age_limit]\n",
+      "src/report.py": "# 見本の架空のソース\ndef format_monthly_sheet(rows):\n    return \"\\n\".join(str(r) for r in rows)\n"
+    }
+  }
+}
