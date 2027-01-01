@@ -332,6 +332,12 @@ class 文の対応(Base):
         found, out = self.kinds("利用者は窓を開けない。窓を開ける。", "利用者は窓を開ける。窓を開けない。")
         self.assertEqual(found, ["否定", "否定"], out)
 
+    def test_前後で同じ文は比べる前に除く(self):
+        # 平仮名だけが違う 2 文の入れ替え。同じ文を除かないと、近い行どうしが組になって候補が出る
+        self.assert_quiet("窓は閉めない。\n窓は閉める。", "窓は閉める。\n窓は閉めない。")
+        found = DRIFT.find("窓は閉めない。\n窓は閉めない。", "窓は閉めない。")  # 除くのは、同じ数だけ
+        self.assertEqual([f[1:4] for f in found], [("否定", 1, 0)])
+
     def test_同じ中身なら候補は無い(self):
         text = "約 30 件の連絡があった。窓は閉めない。雨の場合は中止する。\n"
         code, out, err = self.compare(text, text)

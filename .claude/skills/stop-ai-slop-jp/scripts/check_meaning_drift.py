@@ -8,9 +8,11 @@
 候補は確かめる場所で、合否ではない。0 件でも、意味が同じだとは言えない。
 流れ: 文に分け、前後で同じ文を除き、残った文を字の重なりで組にして（1 文を 2 文に分けた直しと、その逆も 1 組）、組ごとに数を比べる。
 見ない物:
-  「一日・一時・一番・ひとつ」のような、数と決められない語。期限の「まで・から・前」。「3万5000円」と「35,000円」が同じ額である事。「三畳」のように、表に無い漢字の数え方に付く漢数字。
-  「不合格・無効」のように、語の中にある打ち消し（不可・不要・不明と、未〜・非〜は見る）。「押すと消える」の「と」の条件。
-  主題・誰が誰に・許可と能力と義務の違い・名前、同じ組の中での入れ替わり。段落の途中で改行した文は、行ごとに見る。
+  「一日・一時・一番・ひとつ」のような、数と決められない語。期限の「まで・から・前・以降・以前」と、数の後ろの「近く・余り」。「3 時半」の「半」。「すべて・毎日」のような範囲の語。「3万5000円」と「35,000円」が同じ額である事。「三畳」のように、表に無い漢字の数え方に付く漢数字。
+  「数件・半分」のような、数字で書かない量。「数十人」と「十人」の違い（どちらも 10 と数える）。「3〜5 件」の「〜」のような範囲の記号（両端の数だけを比べる）。午前と午後。
+  「不合格・無効」のように、語の中にある打ち消し（不可・不要・不明と、未〜・非〜は見る）。「許可せぬ」の「ぬ」。「押すと消える」の「と」、「雨でも・降っても」の「でも・ても」、「会員次第で」の「次第」、平仮名の「かぎり」の条件。
+  主題・誰が誰に・「A だけでなく B も」から消えた A・禁止と許可の入れ替わり・許可と能力と義務の違い・名前、同じ組の中での入れ替わり。段落の途中で改行した文は、行ごとに見る。
+時間: ほぼ同じ形の文が多いと、直した文の数の 2 乗で増える（そういう 2,000 行を全部直した file で 7 秒ほど）。
 終了コード: 0 = 候補なし / 1 = 候補あり / 2 = 引数か file の誤り（stderr に 1 行）。
 file を書かず、ネットワークも外部コマンドも使わない。標準ライブラリだけを使う（Python 3.8 以上）。
 """
@@ -117,26 +119,20 @@ def groups(before, after):
             i = parent[i]
         return i
 
-    has, shared = {}, [Counter() for _ in nodes]  # shared[i][j] = 前後の文 i と j に共通する組の数
-    for j in range(len(before), len(nodes)):
+    size, has = [len(s) for s in shapes], ({}, {})  # has[側][組] = その組を持つ文の番号
+    for j, (side, _) in enumerate(nodes):
         for pair in shapes[j]:
-            has.setdefault(pair, []).append(j)
-    for i in range(len(before)):
+            has[side].setdefault(pair, []).append(j)
+    for i, (side, unit) in enumerate(nodes):
+        shared = Counter()  # shared[j] = 文 i と、反対の側の文 j に共通する組の数
         for pair in shapes[i]:
-            for j in has.get(pair, ()):
-                shared[i][j] += 1
-                shared[j][i] += 1
-
-    def like(i, j):
-        return shared[i][j] / min(len(shapes[i]), len(shapes[j]))
-
-    def closeness(i, j):
-        both = shared[i][j]
-        return like(i, j), both / (len(shapes[i]) + len(shapes[j]) - both), -abs(nodes[i][1][0] - nodes[j][1][0]), -j
-    for i in range(len(nodes)):
-        best = max(shared[i], key=lambda j: closeness(i, j), default=None)
+            shared.update(has[1 - side].get(pair, ()))
+        like = {j: both / min(size[i], size[j]) for j, both in shared.items()}
+        top = max(like.values(), default=0)
+        best = max((j for j in like if like[j] == top), default=None, key=lambda j: (
+            shared[j] / (size[i] + size[j] - shared[j]), -abs(unit[0] - nodes[j][1][0]), -j))
         # 0.4 以上では、言い換えた文が別の組になり、試験の正しい言い換えが候補に出た。0.1〜0.3 は試験の結果が同じで、無関係な文を結びにくい 0.3 にした
-        if best is not None and like(i, best) >= 0.3:
+        if best is not None and top >= 0.3:
             parent[root(i)] = root(best)
     packed = {}
     for i, node in enumerate(nodes):
