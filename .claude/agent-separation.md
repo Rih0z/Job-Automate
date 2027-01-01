@@ -33,7 +33,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 - ① ツールの実行・commit・push・終了を止める hook。呼ばれる script の判定、`.claude/settings.json` の hooks・permissions、hook が読む設定（`.claude/` の `doc-audience.json`・`doc-coverage.json`・`issue-tracker.json`・`request-intake.json`・`knowhow.json`・`local-targets.json`・`commit-identity.local.json` と、`baseline-unreviewed.json`）、`.claude/review-history/` の記録を作る・確かめる script を含む
 - ② 公開・送信・削除・戻せない上書きをする処理
 - ③ 秘密情報・個人情報を扱う処理
-- ④ 審査の合否と、どの審査を使うかを決める文と観点。観点の JSON（`criteria/`・`issue/criteria/`・`checks.json`・`review-conflict-policy.json`）、REVIEW.md、審査の skill・prompt（成果物の合否を出すのが役目の物。作る側の skill の中の確かめの手順は入らない）と single-session-tdd の、合否・採点・対象・通すゲートの文、`readonly-reviewer.md` の道具と書き込みの禁止、AGENTS.md の審査の 2 節、CLAUDE.md の工程の段落、この節
+- ④ 審査の合否と、どの審査を使うかを決める文と観点。観点の JSON（`criteria/`・`issue/criteria/`・`checks.json`・`review-conflict-policy.json`・`slide-best-practices.json`）、REVIEW.md、審査の skill・prompt（成果物の合否を出すのが役目の物。作る側の skill の中の確かめの手順は入らない）と single-session-tdd の、合否・採点・対象・通すゲートの文、`readonly-reviewer.md` の道具と書き込みの禁止、AGENTS.md の審査の 2 節、CLAUDE.md の工程の段落、この節
 
 例外は 1 つだけ: 動きが変わらないか、守り（止める条件・承認・伏せる処理・観点の求め）を足すだけの時は、ふつう。①は、動きが変わらない時だけ（止める条件を足すと、正しい作業を止めうるため）。動きとは、script が決める物は script の動作、文だけで決まる物は文の求めを指す。処理は、そこを見る試験が直す前からあり、書き換えずに通ることで示す。文・観点・設定は、消した求めや広げた範囲が無いことを差分で示す。示せない時は重い。
 
@@ -50,6 +50,7 @@ AGENTS.md から移した参照資料（CR-160）。常に守る決まり（公�
 | そのほかの文書（docs/pages・workflows・README など） | `readonly-reviewer` が、事実・リンク・意味の誤りを見る。commit の前 |
 
 - 同じ物を見る審査は、1 人の審査役に一度に頼む。依頼文は観点ごとに組み、観点ごとに JSON と合否を返させる。当たるのは次の 2 組だけ: 同じ計画書の harness-plan と design、1 つの commit の harness-compliance-audit の対象（JSON は file ごと）。1 つでも FAIL なら次へ進まず、直した後は両方の観点（監査は変えた file の全部）を見直させる。指摘が薄いと思ったら分けて頼んでよく、その時も 1 つでも FAIL なら FAIL。
+- 利用者の答えを反映する直しを見本で確かめる時、見本の採点は、答えを知らない採点役にするため、Agent ツールの subagent でなく別の `claude -p` に頼む。fork でない subagent は会話の履歴を見ないが、CLAUDE.md・git の状態・親の書く依頼文を受け取る（https://code.claude.com/docs/en/sub-agents#what-loads-at-startup 、2027-01-02 に確認）。公式の説明に無い、起点の session の背景の写しが付くこともあった（同じ日に見た）。打ち方と、起動できない時の扱いは [review-snapshot-reader.md](skills/_shared/review-snapshot-reader.md) に従う（manifest は作らない）。git の外の新しい一時フォルダに見本と採点の決まりの写しだけを置いて、そこから起動し、`--safe-mode` を省かない（`-p` だけでは CLAUDE.md や hook を読む。https://code.claude.com/docs/en/headless#start-faster-with-bare-mode ）。依頼文と file 名に、期待する結果と、利用者の答えで直したことを書かない。
 - 1 つの課題の skill の変更は 1 つの commit にまとめ、採点を 1 回にする。それまで作業ツリーに置き、Stop の hook が止めたら「CR-xx の途中。残り: …」と書いて続ける。session を終える時は、そこまでを採点して commit する。
 - 審査役の答えが欠けた時（起動の失敗・時間切れ・空・形の不正・答えの漏れ）は、合格にも不合格にもしない。分け方と補い方は `.claude/skills/_shared/review-conflict-policy.json` の review_outcomes に従う（重大な指摘が 1 件でもあれば、欠けがあっても不合格）。
 - 「1 回」は始める回数で、FAIL の後は PASS まで直す。PASS に残った指摘は review-gate の「PASS後のfindings対応」に従い、skill の分は直さず課題へ書く。
@@ -92,7 +93,7 @@ done
 - 範囲の外の物: skill の中は、重い変更で監査も当てた時も、`review-skill` の記録が受け持つ。`.claude/hooks/` の script と止める条件の審査はこの記録に入らず、上の「審査の重さ」の①の審査が受け持つ（止めない hook はコードの行）。`knowhow.json` と `compliance-status.json` は表の別の行、カタログ（`anthropic-principles/`・`best-practices/` と集約）は出典の検査、`doc-coverage.json` は commit の前の文書の検査が見る。`doc-coverage.json` に除外・免除を足した監査の記録が無くても、ここには並ばない。
 
 **軽いの条件**
-- 説明文の直し: 誤字・言い換え・リンクの直しで、次の全部に合う。対象は skill の外の `.md` と `docs/pages/*.json` の本文（作り直した HTML も）。増減の合計が 5 行以内で、行が増えない。見出し・frontmatter・コード・番号の手順・JSON のキーに触れない。`readonly-reviewer` が差分だけを見て、手順・条件・承認の意味が変わらないと確かめ、commit の文に `light-check: <agent_id> 意味は変わらない` と残す。
+- 説明文の直し: 誤字・言い換え・リンクの直しで、次の全部に合う。対象は skill の外の `.md` と `docs/pages/*.json` の本文（作り直した HTML も）。増減の合計が 5 行以内で、行が増えない。見出し・frontmatter・コード・番号の手順・JSON のキーに触れない。コードの囲みの中は文だけでも、番号の付いた手順の本文は誤字・リンクの直しだけでも、触れたと数える（軽いにしない）。`readonly-reviewer` が差分だけを見て、手順・条件・承認の意味が変わらないと確かめ、commit の文に `light-check: <agent_id> 意味は変わらない` と残す。
 - 記録: 次の欄だけ（作り直した HTML も）。`compliance-status.json` の課題の追加と note・status・plan_rank・requests・related、`docs/pages/roadmap.json`、`docs/pages/decisions.json`（KH-0035）、`docs/pages/*.json` の「進み具合」の欄。
 
 ### 使う物の表

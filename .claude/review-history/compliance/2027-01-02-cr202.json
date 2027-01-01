@@ -1,0 +1,212 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2027-01-02",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-202",
+ "purpose": "審査の重さの決まりの残りの文の直しを監査する（軽いの条件の読み方、重いの例、利用者の答えを反映する直しの見本の採点の頼み方、見直しの手順の最初の問い）",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/agent-separation.md": "e9ffd79e14a3d70d07d90089ab701067daa6d923",
+    ".claude/skills/_shared/review-conflict-policy.json": "ea1a4bb9ffd1be2c425a42124f04b472765f614e"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "d86fa4716e6c6c9c4ff6589ec7b1cc295694fb83",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7383b1ff6bb7404aad3feec5df9b7c87a74eaa07",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "e970c76e78b604d00b627661e30b503a11b64189",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "fb7cd96d161093c8aa5a026b67bc1492544ef1a2",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "a9db6546930cde7123612c4e217848615fcd7ec6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "e3e40ebd05db5846b10bfa53888f5ff1735d1b5d",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "467f111d511e1d62a4ef4e5986491ebad865467a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "c52530dcf51dc017484c4a77055e9c80df0ad0f2",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "96e2f7242f94f1b34fba6a8adacdf41d8059f5e1",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "13975c2a740d85611dc52ca4ea06bbe1416dde23",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "963bf830f0b71028c664d7d1e89a507576d5b594",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "affb13becfa4b642fca7b4bce3e6bade5210f90f",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "b13f6daf9e000dfb70b2dfcf5f32a2f91be9e03e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "fe9b8d2f0e921b76c3240a48560a1ee7c48d5f29",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "94fc5ad97b7745b0c30624c39cddb891f4646354",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "2e0817f830a6b1fcc66075346ef9ee03ac8b1b30",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "02ec080bff2754c5048e5d3619df2bbbadb0e080",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "6813c0d6bf8f186eb5a3c46f3d2abb6a70377e97",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "a8e19bb6acaf1ee5758f928e0cb8513b5fba8f4f",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "329ea95d32326887d1a293d3c8796d5daffd9548",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "2bc0b4cbfd14e70cfe78c6a1976c158df8b3eaf2",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "4e38cb1f7cd5612c3f6096cb777fbede27eab4a9",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "4262dc8ae45e01a71bdd0b74910cabc4257b0a16",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "c89c4bcd34300d3b1b17cea65cc6a377542fa0f9",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "8110ec1edfdf5e3d383eacdd3d956cc216d69142",
+    ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "9eaeae845d5c7d11e52399873eb394f986cc058d",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "83c14d3e3ee0f9def73d002e2800bc16512adb3e",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+   },
+   "previous": {
+    ".claude/agent-separation.md": "c4e6c842342810d78df00cfbdf262649f3cf8b87",
+    ".claude/skills/_shared/review-conflict-policy.json": "ea38aef87639b5ed151f3067ea249bc3e3934112"
+   },
+   "principles": [
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.compaction-instructions",
+    "claude-md.compaction-root-survives",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.emphasis-single-line",
+    "claude-md.html-comments-stripped",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.imports",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "claude-md.local-md-gitignore",
+    "claude-md.move-procedures-out",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.prompt-audit",
+    "claude-md.size-target-200",
+    "claude-md.treat-like-code",
+    "claude-md.verify-loaded-with-context",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.gate-strength",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh .claude/agent-separation.md .claude/skills/_shared/review-conflict-policy.json",
+     "exit_code": 0,
+     "output": "BP02 PASS（期限内。8 日）、X00 PASS（検査対象外の種別）、FAIL=0 WARN=0"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py .claude/agent-separation.md .claude/skills/_shared/review-conflict-policy.json",
+     "exit_code": 0,
+     "output": "agent-separation.md は claude-md、review-conflict-policy.json は区分が null なので原則を ID で 4 件選んで渡した"
+    },
+    {
+     "cmd": "python .claude/skills/review-skill/scripts/check_skill_review_consistency.py",
+     "exit_code": 0,
+     "output": "整合検査: 全項目 OK"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/agent-separation.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup",
+       "location": ".claude/agent-separation.md:53",
+       "comment": "指摘ではない。fork でない subagent は会話の履歴を見ず、CLAUDE.md・git の状態・依頼文を受け取る、は公式の今の文と合う。公式には例外（組み込みの Explore・Plan と、omitClaudeMd を付けた定義は CLAUDE.md を読まない）があるが、別の claude -p に頼むという結論は変わらない。背景の写しの文は「公式の説明に無い」観察と明記してあり、公式の説明とは読めない。"
+      },
+      {
+       "criterion_id": "review.adversarial-subagent",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration",
+       "location": ".claude/agent-separation.md:53",
+       "comment": "-p だけでは CLAUDE.md や hook を読む、は引用先（headless の bare mode の節）と合う。ただし引用先は --bare の説明で、--safe-mode が CLAUDE.md・skill・hook を止める事は書いていない。その根拠は左の URL にあり、内容は正しい。管理設定の hook は safe mode でも残る。URL を足すなら任意。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:53",
+       "comment": "指摘ではない。review-snapshot-reader.md:3・11 は manifest を置いて渡すと書くが、53 行は「manifest は作らない」と例外を明記している。写しだけを置く・そこから起動する・起動の引数・起動できない時は未完了（同 :13）は食い違わない。読んだ版の証拠（同 :13）は、写しを Read した記録で確かめる事になる。123 行の「別の claude -p と書いた行は除く」とも両立する。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/agent-separation.md:96",
+       "comment": "指摘ではない。消えた求めも弱まった求めも無い。96 行は軽いの範囲を狭める向き、36 行は重いの例に 1 file を足す向き。足した slide-best-practices.json は .claude/skills/_shared/ に在り、slide-clarity-review/SKILL.md:38・143 が検査と severity の正として使うので、④の観点の JSON に合う。80 行の命令の範囲にも入る。AGENTS.md:5・13 と CLAUDE.md:56 とも食い違わない。"
+      },
+      {
+       "criterion_id": "BP01,BP02,C01,C02,C03,C04,R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/agent-separation.md:1",
+       "comment": "適用外（まとめた）: BP01・BP02 はリポジトリ単位の検査とカタログの鮮度の検査。残りは CLAUDE.md・rules・skill・commands・agents の定義・settings.json の検査で、対象は必要な時に読む参照資料。種別は X00（独立レビュアーの判定だけ）。"
+      }
+     ],
+     "missing_perspectives": [
+      "原則ファイルは statement・applies_to・official_normativity・locator の欄を抜き出して読んだ（全文ではない）。memory・permissions・common-workflows の URL は取得していない。取得したのは sub-agents・headless・cli-reference・debug-your-config・best-practices。",
+      "「背景の写しが付くこともあった」という観察は、この審査では確かめていない。",
+      "差分の外の、変わっていない文の事実（公式の /code-review の動きなど）は取り直していない。"
+     ],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/_shared/review-conflict-policy.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "review.over-report-caution",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#review-against-your-spec",
+       "location": ".claude/skills/_shared/review-conflict-policy.json:114",
+       "comment": "指摘ではない。足した手順 0（大きさと害の釣り合い、減らせるか）は、指摘を全部直すと余分な層が増えるという公式の注意と同じ向き。受け入れ条件・要求・守り・合否の条件は減らさず、同じ審査を PASS まで回すと書いてあり、審査を弱めない。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/review-conflict-policy.json:120",
+       "comment": "手順 6 は「1〜5 のどれにも当たらない時だけ、本物の欠陥として直し方を提案する」のままで、同じ場合に手順 0（114 行）は plan_premise_change にもなりうる。手順 0 に決め方が書いてあるので判断は割れにくいが、手順 6 に「手順 0 で前提や範囲を変えると決めた時を除く」と足すとそろう。任意。"
+      },
+      {
+       "criterion_id": "verification.gate-strength",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+       "location": ".claude/skills/_shared/review-conflict-policy.json:122",
+       "comment": "指摘ではない。basis と official_divergence（123 行）の引用は、今の公式の文で確かめ、節の名前も合った（best-practices、building-effective-agents、agent-skills の best-practices）。公式の推奨と違う所（回数で止めない）は、差と理由と利用者の指示を明記している。「reexam_steps の 5」の参照は、0 を足した後も正しい項目を指す。"
+      },
+      {
+       "criterion_id": "review.adversarial-subagent",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/_shared/review-conflict-policy.json:98",
+       "comment": "指摘ではない。見直しと兆候 S1 の判定を別エージェントに任せ、作成者が指摘を外す事を禁じる形は原則に合う。差分は updated・status・手順 0 の 3 か所だけで、消えた求めは無い。JSON として読めた。CLAUDE.md:82・84 の要約とも食い違わない。"
+      },
+      {
+       "criterion_id": "BP01,BP02,C01,C02,C03,C04,R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/_shared/review-conflict-policy.json:1",
+       "comment": "適用外（まとめた）: BP01・BP02 はリポジトリ単位の検査とカタログの鮮度の検査。残りは CLAUDE.md・rules・skill・commands・agents・settings.json の検査で、対象は審査の決まりの共有 JSON。種別は X00。"
+      }
+     ],
+     "missing_perspectives": [
+      "原則ファイルは statement・applies_to・official_normativity・locator の欄を抜き出して読んだ（全文ではない）。",
+      "adopted_by の各 skill の記載箇所と、observed_conflicts の過去の経緯（承認の日付など）は、1 件ずつは照合していない。"
+     ],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS e9ffd79e14a3d70d07d90089ab701067daa6d923 .claude/agent-separation.md",
+  "監査PASS ea1a4bb9ffd1be2c425a42124f04b472765f614e .claude/skills/_shared/review-conflict-policy.json"
+ ]
+}
