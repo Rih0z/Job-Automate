@@ -1,12 +1,12 @@
 # 改善のループ（段と部品の表）
 
-> provenance: author-preference · id: claude-md-discovery-log, issue-lifecycle, issue-tracker, knowhow-ledger, claude-md-user-request-rule, close-verification-4-steps
+> provenance: author-preference · id: claude-md-discovery-log / issue-lifecycle / issue-tracker / knowhow-ledger / claude-md-user-request-rule / close-verification-4-steps
 
 気づいた問題を記録し、直し、決まりに入れ、効いたかを確かめ、移植元へ返す流れ。どの要素を選ぶと、どの段が動くかを見るために、selection-flow.md の 0-2 と 0-3 で使う。
 
 - この表は、選んだ組でどの段が動くかを見るための物で、どの要素も必須にしない。採用を決めるのは利用者。
 - 「組で入れる」は、要る要素のうち群 C の 6 つ（`claude-md-discovery-log`・`issue-lifecycle`・`issue-tracker`・`knowhow-ledger`・`claude-md-user-request-rule`・`close-verification-4-steps`）を選ぶ事。群 A・B の要素は、いつもの聞き方で決まる。
-- 選ばない要素の働きの全部を、対象が前から自分で持つ時は、その要素を欠けに数えず、「段 1（発見）は対象の `<置き場>` が受け持つ」と示す。ただし、対象の物の置き場や語が、選ばない要素の契約（`provenance.json` の `target_contract.when_unselected`。例: `issues/`・`.claude/knowhow.json`）に当たるなら、移植の検証で違反になる（`claude-md-discovery-log` は空なので当たらない）。その時は、要素を選んで今の物を使うか、置き場を分けるかを、確定の前に利用者に決めてもらう。
+- 選ばない要素の働きの全部を、対象が前から自分で持つ時は、その要素を欠けに数えず、「段 1（発見）は対象の `<置き場>` が受け持つ」と示し、選択の記録のその要素の `note` にも置き場を書く。ただし、対象の物の置き場や語が、選ばない要素の契約（`provenance.json` の `target_contract.when_unselected`。例: `issues/`・`.claude/knowhow.json`）に当たるなら、移植の検証で違反になる（`claude-md-discovery-log` は空なので当たらない）。その時は、要素を選んで今の物を使うか、置き場を分けるかを、確定の前に利用者に決めてもらう。
 
 ## 段と部品
 

@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.65
+  version: 1.8.66
 ---
 
 # CLAUDE.md 生成 harness
@@ -41,7 +41,7 @@ metadata:
 | `rubric.md` | 自己評価ルーブリック（Y/N・要素 id 列付き。非選択要素の項目は opt-out 宣言で Y） | Step 5 / Step 7 |
 | `scripts/session_ledger.py` | session ごとの指示と一時ファイルの台帳（記録・未完の前の指示の知らせ・振り分け・完了の確認・close で消す）。試験は `scripts/test_session_ledger.py` | Step 8（`session-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
 | `hooks-reference.md` | hooks 化判断・参考 6 hook 構成・settings.json 例・hook script 雛形（PowerShell / bash。Step 4 で hook を作る時に読む）・session-ledger の hook 5 本・local-targets と local-propagation の hook・catalog-gate（カタログの検査の git の pre-commit）・commit-identity-gate（作者のアドレスの検査）| Step 4（hook と settings.json の下書き）/ Step 8（hook の登録） |
-| `operational-knowhow.md` | 本スキル独自の運用ノウハウの詳細本文（スケール調整・標準セット・governance.md 項目群・handoff/issue 運用・レビューサイクル等、下記索引の全項目） | Step 1〜8 全般。索引だけで足りない時に参照 |
+| `operational-knowhow.md` | 本スキル独自の運用ノウハウの詳細本文（スケール調整・標準セット・governance.md 項目群・handoff/issue 運用〈参照の検査で見つける書き方と限界は handoff の節〉・レビューサイクル等、下記索引の全項目） | Step 1〜8 全般。索引だけで足りない時に参照 |
 | `official-sources.md` | 公式 URL ごとの確認項目表と構造化データの再取得条件 | 公式準拠の核 |
 | `operational-knowhow-index.md` | 独自運用ノウハウの項目一覧（索引） | Step 1 / Step 2 |
 | `../issue-lifecycle-tracking/references/issue-tracker-config.md` | 対象の `.claude/issue-tracker.json` の書き方の例（別の skill の file） | Step 8 で `issue-tracker` を選んだ時 |
@@ -177,7 +177,7 @@ rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / 
 
 ### Step 4: テンプレートで組み立て
 
-`template.md` の出力テンプレートに project 固有値を埋める。該当しないセクションは削除可、ただし削除理由を明示する。
+`template.md` の出力テンプレートに project 固有値を埋める。`template.md` にブロックの無い CLAUDE.md の要素（`claude-md-discovery-log`・`claude-md-user-request-rule`・`knowhow-ledger` など）を選んだ時は、移植元の CLAUDE.md の段落（台帳の `applies_to` が指す所）を、要素の `summary` と `note` に従って写す。`knowhow-ledger` は指す段落が無いので、`summary` に従って、決まりの台帳が `.claude/knowhow.json` に在る事を CLAUDE.md に 1 行で書く。該当しないセクションは削除可、ただし削除理由を明示する。
 
 続けて、採用した rules・settings.json の hooks・hook の script・roadmap・CHANGELOG も、`step8-step9-output-and-verify.md` の「採用セットの実生成」の 2〜5 を読んで同じ下書き dir に作る（Step 5 と Step 7 は、この下書きの全部を見る）。移植元からそのまま写す script と hook だけは、Step 8 で対象へ写す。
 
@@ -222,7 +222,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 ### 1. プロジェクト概要（大まかな説明 / 細かな説明 / 進捗状況）
 ### 2. 生成内容の要約（何が変わったかが先に分かる要点だけ）
 ### 3. 生成ファイル（フルパス一覧。対象側でコミットするもの / gitignore するものを分けて書く）
-### 4. 由来別の選択結果（official / official-derived / author-preference / third-party / domain-prompt / repo-specific ごとに、採用・非採用と decided_by）
+### 4. 由来別の選択結果（official / official-derived / author-preference / third-party / domain-prompt / repo-specific ごとに、採用・非採用と decided_by。改善のループの切れる段も）
 ### 5. スケール調整で落とした要素と理由
 ### 6. 検証結果（Step 7 レビュアの合否と WebFetch 取得日時 / Step 9 の provenance-check 出力・突合レビューの verdict・既存 skills の tier）
 ### 7. 要確認（`> [要確認]` の残項目。無ければ「なし」）

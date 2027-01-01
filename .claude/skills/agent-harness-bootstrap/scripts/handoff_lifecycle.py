@@ -4,7 +4,7 @@
 handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.json（台帳）に持つ。
 対象は、resolve 後に「.tmp/handoffs/ 直下の .md の通常ファイル」であるものだけ。
 
-使い方（cwd 基準の相対パスも可）:
+Python 3.9 以上（標準ライブラリだけ）。使い方（cwd 基準の相対パスも可）:
   receive <path> [--now ISO]                  受領を台帳に記録する（sha256 も記録）
   receive --title T [--dir DIR] [--now ISO]   最初の見出しが T と一致する 1 件を受領する
   done <path> [--force] [--confirmed]         受領済みのものを削除し、台帳から外す
@@ -19,7 +19,8 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
   sweep [--dir DIR] [--days 30] [--now ISO] [--apply] [--config CFG] [--keep-referenced DIR]...
                                               未受領で古いものを一覧する。--apply で .tmp/archive/handoffs/ へ退避する
                                               （退避は標準動作で確認は要らない。移動なので archive から戻せる）
-  release --issue <path> [--config CFG]       close・取り下げ・統合した issue の handoff を片付ける。片付けてよいかは
+  release --issue <path> [--config CFG] [--dry-run]
+                                              close・取り下げ・統合した issue の handoff を片付ける。片付けてよいかは
                                               handoff 自身の frontmatter の issue: だけで決める: (A) パスがその issue、または
                                               (B) .claude/issue-tracker.json がある repo で、file 名が同じで、状態だけを移した前の
                                               パスか file 名だけの値で、同じ名前の別の file が置き場に無い（CR-50）。issue の handoff
@@ -34,7 +35,9 @@ handoff の本体は書き換えない。受領の記録は .tmp/handoff-ledger.
                                               .claude/issue-tracker.json があれば、issue を含むいちばん深い状態ディレクトリで
                                               決める（その下のサブフォルダも扱う）。無ければ、親ディレクトリの名前が config の
                                               release.closed_dirs にあるかで決める（サブフォルダは扱わない）。参照先に読めない物が
-                                              ある時も exit 2 で何もしない（参照された handoff を消さないため）。
+                                              ある時も exit 2 で何もしない（参照された handoff を消さないため。sweep も同じ）。
+                                              --dry-run は、同じ検査をして、消す物を「消す予定」（移すなら「移す予定」）と
+                                              出すだけで、何も変えない。
                                               --config が無ければ、cwd の git の作業ツリーの root（git の外なら cwd）の
                                               .claude/handoff-lifecycle.json を自動で読む（親へは辿らない。1.8.36）。見つからなければ
                                               exit 2 で何もしない（--keep-referenced だけの呼び出しも同じ）。自動で読んだ config の時は、
@@ -44,7 +47,10 @@ receive は frontmatter に issue: <path> か issue: none が無ければ警告�
 
 除外: --keep-referenced（または config の keep_referenced）の配下（再帰、.md .json .yaml .yml .txt）の本文に
       ファイル名か拡張子なしの名前が出てくるもの（大文字・小文字は区別しない）、先頭 60 行に
-      work_status: in_progress があるもの、受領済みのもの。
+      work_status: in_progress があるもの、受領済みのもの。release と sweep は、
+      拡張子を問わず全部の file のバイト列を照らし、中を調べられない物（圧縮された物・実行用の物・読めない物）が
+      あれば exit 2、画像があれば警告を出す。空白・記号・日本語を含む名前は、書く道具ごとに形が変わる（%20 など）
+      ので、調べずに残す（CR-255）。
 config（.claude/handoff-lifecycle.json）: script / source / source_sha256 / handoffs_dir /
       keep_referenced [{"path", "required"}] / days / git_tracked / release_untracked（archive / delete）/
       release {"closed_dirs": [...], "handoff_field_regex": [...]}。相対パスは config のある .claude/ の親が基準。
@@ -53,7 +59,7 @@ git_tracked: true の時、sweep --apply と done は追跡中のファイルを
 
 終了コード: 0 正常 / 2 パス・引数が不正 / 3 未受領 / 4 見出しの一致なし / 5 見出しの一致が複数
             / 6 見出しで受領したものは --confirmed が要る / 7 受領した後に本体が変わった
-            / 8 台帳の lock が取れない（何も変えていない。receive と done だけ）
+            / 8 台帳の lock が取れない（何も変えていない。receive・done・release だけ）
 --force は利用者が指示した時だけ使う（未受領・変更・確認の検査を飛ばして削除する）。
 """
 import argparse
@@ -73,7 +79,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 REMIND_LIMIT = 5
-LEDGER_LOCK_WAIT = 5.0  # receive と done が台帳の lock を待つ長さ（秒）
+LEDGER_LOCK_WAIT = 5.0  # receive・done・release が台帳の lock を待つ長さ（秒）
 DEFAULT_DAYS = 30  # remind と sweep で同じ日数を使う（未受領で古いものの退避は確認なしの標準動作）
 
 
@@ -385,6 +391,25 @@ class _Timeout(Exception):
     pass
 
 
+CONFIG_TYPES = (  # (欄, 正しい値か, 正しい形)
+    ("handoffs_dir", lambda v: isinstance(v, str) and bool(v), ".tmp/handoffs で終わるパスを、空でない文字列で書く"),
+    ("git_tracked", lambda v: isinstance(v, bool), "引用符を付けずに true か false を書く"),
+)
+
+
+def _check_config_types(a, cfg):
+    """欄の型の誤りは exit 2。remind だけは、既定の値で一覧を出せる時に、知らせて続ける
+    （止めると、受領した資料が残る時に終了を止める Stop の hook が、知らせるだけに弱まる）。"""
+    for key, ok, shape in CONFIG_TYPES:
+        if key not in cfg or ok(cfg[key]):
+            continue
+        why = f"config の {key} が不正: {json.dumps(cfg[key], ensure_ascii=False)}。正しい形: {shape}"
+        if a.cmd != "remind" or (key == "handoffs_dir" and cfg[key] and a.dir is None):
+            raise CliError(2, why)
+        print(f"警告: {why}", file=sys.stderr)
+        _tell_unchecked(a, why)
+
+
 def load_config(a):
     """--config を読み、未指定の引数を埋める。相対パスの基準は config が置かれた .claude/ の親。"""
     a.keep = []  # [(Path, required, 表示名)]
@@ -399,6 +424,7 @@ def load_config(a):
                 raise ValueError
         except (OSError, ValueError) as ex:
             raise CliError(2, f"config を読めない: {a.config}（{ex}）")
+        _check_config_types(a, cfg)
         base = cp.resolve().parent.parent
         if getattr(a, "dir", None) is None and cfg.get("handoffs_dir"):
             a.dir = str(base / cfg["handoffs_dir"])
@@ -427,20 +453,34 @@ def load_config(a):
     return cfg
 
 
+def _openable(p):
+    """Windows の 260 字の上限を超える所も開ける形にしたパス（開く・一覧する・種類を調べる時だけ使う）。
+    240 は、file の上限 260 とディレクトリの上限 248 の手前。早めに直しても、開ける物は変わらない。"""
+    if os.name != "nt" or len(str(p)) < 240 or str(p).startswith("\\\\?\\"):
+        return p
+    s = os.path.abspath(p)
+    return Path("\\\\?\\UNC" + s[1:] if s.startswith("\\\\") else "\\\\?\\" + s)
+
+
+def _plain(s):
+    """_openable で付けた接頭辞を外す（同じ場所を、同じ文字列で比べるため）。"""
+    return "\\" + s[7:] if s.startswith("\\\\?\\UNC\\") else s[4:] if s.startswith("\\\\?\\") else s
+
+
 def _presence(p):
-    """p が在れば True、無いと確かめられた時だけ False、どちらとも言えなければ None（release だけが使う）。
+    """p が在れば True、無いと確かめられた時だけ False、どちらとも言えなければ None（release と sweep が使う）。
 
     誤りの種類では分けない。長いパスを許していない Windows では、在る物でも FileNotFoundError になるため。
     調べられない時は、一覧できる所まで上へ上がり、そこに名前が無い時だけ「無い」とする。"""
     p = Path(p)
     try:
-        os.stat(p)
+        os.stat(_openable(p))
         return True
     except (OSError, ValueError):
         pass
     while p.parent != p:
         try:
-            with os.scandir(p.parent) as it:
+            with os.scandir(_openable(p.parent)) as it:
                 names = {os.path.normcase(e.name) for e in it}
         except (OSError, ValueError):
             p = p.parent
@@ -449,8 +489,17 @@ def _presence(p):
     return None
 
 
-def _cannot_check(p):
-    return CliError(2, f"{p} を確かめられない。何も消していない。読めるようにするか、切れた link を直してから release を打ち直す")
+def _cannot_check(p, cmd="release"):
+    did = "消していない" if cmd == "release" else "退避していない"
+    return CliError(2, f"{p} を確かめられない。何も{did}。読めるようにするか、切れた link を直してから {cmd} を打ち直す")
+
+
+def _cannot_read_refs(bad, cmd):
+    did = "消していない" if cmd == "release" else "退避していない"
+    more = f"同じ物がほかに {len(bad) - 1} 件ある。" if len(bad) > 1 else ""
+    return CliError(2, f"{bad[0]} を確かめられない。何も{did}。{more}読めるようにするか（権限・切れた link）、"
+                       "圧縮された物・実行用の物なら、中を開いて資料の名前が無い事を確かめてから（あれば、参照先の文章の file に"
+                       f"名前を写す）参照先の外へ移し、{cmd} を打ち直す。作り直せる物は消してよい。使い終わった資料は done で消せる")
 
 
 def _exists_or_stop(p):
@@ -461,17 +510,17 @@ def _exists_or_stop(p):
 
 
 def _walk_files(tops, failed):
-    """tops の下の file を順に返す。link の先も読み、もう通った実の場所には入らない（release だけが使う）。
+    """tops の下の file を順に返す。link の先も読み、もう通った実の場所には入らない（release と sweep が使う）。
     一覧できないディレクトリと、種類を確かめられない物は failed に足す。"""
     seen, stack = set(), list(reversed(tops))
     while stack:
         d = stack.pop()
-        real = os.path.normcase(os.path.realpath(d))
+        real = os.path.normcase(_plain(os.path.realpath(_openable(d))))
         if real in seen:
             continue
         seen.add(real)
         try:
-            with os.scandir(d) as it:
+            with os.scandir(_openable(d)) as it:
                 names = sorted(e.name for e in it)
         except OSError:
             failed.append(d)
@@ -479,7 +528,7 @@ def _walk_files(tops, failed):
         for name in names:
             p = d / name
             try:
-                is_dir = stat.S_ISDIR(os.stat(p).st_mode)
+                is_dir = stat.S_ISDIR(os.stat(_openable(p)).st_mode)
             except OSError:
                 failed.append(p)
                 continue
@@ -489,27 +538,159 @@ def _walk_files(tops, failed):
                 yield p
 
 
-def _check_keep_dirs(a, strict, release=False):
-    """参照先のディレクトリを確かめ、使えるものだけを返す。strict なら required の欠落で exit 2。
-    release なら、任意の参照先も、無いと確かめられた時だけ飛ばす。"""
+def _check_keep_dirs(a, strict):
+    """参照先のディレクトリを確かめ、使えるものだけを返す。strict（release と sweep）なら、required の欠落で exit 2 にし、
+    任意の参照先も、無いと確かめられた時だけ飛ばす。"""
     dirs = []
     for p, required, label in a.keep:
-        if release:
-            try:
-                is_dir = stat.S_ISDIR(os.stat(p).st_mode)
-            except (OSError, ValueError):
-                is_dir = False
-        else:
-            is_dir = p.is_dir()
+        try:
+            is_dir = stat.S_ISDIR(os.stat(_openable(p)).st_mode)
+        except (OSError, ValueError):
+            is_dir = False
         if is_dir:
             dirs.append(p)
         elif required and strict:
             raise CliError(2, f"参照を確かめるディレクトリが無い: {label}（退避しない）")
-        elif release and _presence(p) is not False:
-            raise _cannot_check(p)
+        elif strict and _presence(p) is not False:
+            raise _cannot_check(p, a.cmd)
         else:
             print(f"警告: 参照を確かめるディレクトリが無いので飛ばす: {label}", file=sys.stderr)
     return dirs
+
+
+# ---- release と sweep の参照の検査（CR-255）。見つける書き方と限界の一覧は operational-knowhow.md の handoff の節にある
+# 100 は、24 ビットの色の符号・HTML のタグ・行頭の日時が収まり、実際の置き場で余分に残る資料が数件で済んだ長さ
+_GAP = 100  # 語と語の間と、1 つの語の切れ目に、はさまってよいバイト数（空白の続きは 1 つに縮めて数える）
+_NOT_IN_TEXT = bytes(set(range(0x20)) - set(b"\0\a\b\t\n\v\f\r\x1b"))  # 文章に出ない制御文字
+
+
+def _is_plain(p):
+    """どの道具が本文に書いても形が変わらない字だけの名前か（空白・記号・日本語は、%20 などの別の形になる）。"""
+    return re.fullmatch(r"[A-Za-z0-9_.\-]*[A-Za-z0-9][A-Za-z0-9_.\-]*", p.stem) is not None
+
+
+def _keep_odd_names(paths):
+    """名前に空白などがある handoff を、理由を出して除く。"""
+    plain = []
+    for p in paths:
+        if _is_plain(p):
+            plain.append(p)
+        else:
+            print("残す（名前に空白・記号・日本語があり、ほかの課題から参照されていない事を確かめきれない。"
+                  f"使い終わったなら receive して done する）: {p.name}")
+    return plain
+
+
+def _starts(text, part, lo, hi):
+    """lo 以上 hi 以下の、part が始まる位置。"""
+    at = text.find(part, lo, hi + len(part))
+    while at >= 0:
+        yield at
+        at = text.find(part, at + 1, hi + len(part))
+
+
+def _word_ends(text, at, word):
+    """at から word が、そのままか、途中の 1 か所で _GAP バイトまで切れて並ぶ時の、終わりの位置の集合。"""
+    n = 0
+    while n < len(word) and text[at + n:at + n + 1] == word[n:n + 1]:
+        n += 1
+    ends = {at + n} if n == len(word) else set()
+    for i in range(1, min(n, len(word) - 1) + 1):
+        ends.update(s + len(word) - i for s in _starts(text, word[i:], at + i + 1, at + i + _GAP))
+    return ends
+
+
+def _in_order(text, words):
+    """words が、間が _GAP バイトまでで順に並ぶ所があるか。同じ所は 2 度見ない。"""
+    seen, todo = set(), []  # どちらも（何番目の語か, 位置）。todo は語の終わり
+
+    def look(k, lo, hi):
+        for at in _starts(text, words[k][:1], lo, hi):
+            if (k, at) not in seen:
+                seen.add((k, at))
+                todo.extend((k, end) for end in _word_ends(text, at, words[k]))
+    for first in _starts(text, words[0][:1], 0, len(text)):
+        look(0, first, first)
+        while todo:
+            k, end = todo.pop()
+            if k + 1 == len(words):
+                return True
+            look(k + 1, end, end + _GAP)
+    return False
+
+
+def _spoken(text, words):
+    """text のどこかに words が順に並ぶか。遅い _in_order は、全部の語のかけらが近くにある所だけに当てる。"""
+    # 語を半分に分けると、1 か所で切れても、どちらかは切れずに残る。長い語ほど本文に少ないので、長い語から見る
+    halves = sorted(({w[:len(w) // 2] or w, w[len(w) // 2:]} for w in words), key=lambda ps: -max(map(len, ps)))
+    reach, done = sum(len(w) + 2 * _GAP for w in words), -1
+    for at in sorted(s for p in halves[0] for s in _starts(text, p, 0, len(text))):
+        if at > done:
+            near, done = text[max(0, at - reach):at + 2 * reach], at + reach  # done までの始まりは、near の中で足りる
+            if all(any(p in near for p in ps) for ps in halves) and _in_order(near, words):
+                return True
+    return False
+
+
+def _named_in(data, stems):
+    """data（file のバイト列）に出てくる、拡張子なしの名前の集合。"""
+    text = re.sub(rb"\s{2,}", b" ", data.lower().replace(b"\0", b""))
+    return {s for s in stems if s.lower().encode() in text
+            or _spoken(text, [w.encode() for w in re.findall(r"[a-z0-9]+", s.lower())])}
+
+
+def _png_hides_text(data):
+    """PNG が、文を圧縮して持つ所を含むか（壊れていて分からない時も True）。"""
+    at = 8
+    while at + 8 <= len(data):
+        kind, end = data[at + 4:at + 8], at + 8 + int.from_bytes(data[at:at + 4], "big")
+        if kind in (b"zTXt", b"iCCP") or (kind == b"iTXt" and data[at + 8:end].partition(b"\0")[2][:1] != b"\0"):
+            return True
+        if kind == b"IEND":
+            return False
+        at = end + 4
+    return True
+
+
+def _looks_like(p, data):
+    """text（照らせる）・image（画素の字は照らせない）・closed（中を調べられない）のどれか。"""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "closed" if _png_hides_text(data) else "image"
+    if data.startswith(b"\xff\xd8\xff") or (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
+        return "image"
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")) or (p.suffix == ".pyc" and data[2:4] == b"\r\n"):
+        return "text"  # UTF-16 と python の .pyc は、制御文字のバイトがあっても名前をそのまま持つ
+    return "closed" if data.startswith(b"%PDF") or len(data.translate(None, _NOT_IN_TEXT)) != len(data) else "text"
+
+
+def _mentioned(dirs, paths, cmd, exclude=None):
+    """paths のうち、dirs の下のどれかの file に名前が出てくる物の集合。exclude（key_of の値）の file にある名前は数えない。
+
+    中を調べられない file があれば exit 2（参照を見落として消さないため）。画像は警告だけを出す。"""
+    found, bad, images = set(), [], {}
+    stems = {p.stem for p in paths}
+    for f in _walk_files(dirs, bad) if stems else ():
+        try:
+            if not stat.S_ISREG(os.stat(_openable(f)).st_mode):  # 名前付きパイプなどは、開くと待ち続ける
+                raise OSError
+            data = _openable(f).read_bytes()
+            kind = _looks_like(f, data)
+            hits = _named_in(data, stems)
+        except (OSError, MemoryError):
+            bad.append(f)
+            continue
+        if kind == "closed":
+            bad.append(f)
+        elif kind == "image":
+            images.setdefault(f.parent, []).append(f.name)
+        if hits and key_of(f.resolve()) != exclude:
+            found |= hits
+    if bad:
+        raise _cannot_read_refs(bad, cmd)
+    if images:
+        print("警告: 画像に描かれた字は照らしていない（参照があっても見つけられない）: "
+              + " / ".join(f"{d}: {'、'.join(names)}" for d, names in images.items()), file=sys.stderr)
+    return {p for p in paths if p.stem in found}
 
 
 def _names_of(paths):
@@ -521,14 +702,12 @@ def _names_of(paths):
     return out
 
 
-def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None, exclude=None, unreadable=None):
-    """参照先の本文から、handoff 名の形の語を集める（小文字、末尾の . を除く）。
+def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None):
+    """参照先の本文から、handoff 名の形の語を集める（小文字、末尾の . を除く）。remind だけが使い、読めない物は飛ばす。
 
     names（handoff 名の集合）を渡すと、そのどれも部分文字列として含まない file は語に分けずに飛ばし、
     返す語も names に入るものだけにする（大きな repo で remind が時間切れになるのを避ける。1.6.0）。
-    語は本文の部分文字列なので、部分文字列に無い名前が語として一致することはなく、判定は変わらない。
-    exclude（resolve 済みパスの集合）にある file は読まない。
-    読めない物は飛ばす。unreadable（list）を渡すと、link の先も読み、読めなかったパスをそこへ足す（release だけが使う）。"""
+    語は本文の部分文字列なので、部分文字列に無い名前が語として一致することはなく、判定は変わらない。"""
     tokens = set()
     wanted = {n.casefold() for n in names} if names is not None else None
     if wanted is not None and not wanted:
@@ -539,14 +718,10 @@ def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None, exclude=
         search = sorted({n for n in wanted if not (n.endswith(".md") and n[:-3] in wanted)})
         if len(search) > PREFILTER_MAX_NAMES:
             search = None
-    paths = _walk_files(dirs, unreadable) if unreadable is not None else (
-        Path(root) / name for d in dirs for root, _, files in os.walk(d) for name in files)
-    for p in paths:
+    for p in (Path(root) / name for d in dirs for root, _, files in os.walk(d) for name in files):
         if deadline is not None and time.monotonic() >= deadline:
             raise _Timeout()
         if p.suffix.casefold() not in REF_SUFFIXES:
-            continue
-        if exclude and key_of(p.resolve()) in exclude:
             continue
         try:
             if max_bytes is not None and p.stat().st_size > max_bytes:
@@ -554,8 +729,6 @@ def _referenced_tokens(dirs, max_bytes=None, deadline=None, names=None, exclude=
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
         except OSError:
-            if unreadable is not None:
-                unreadable.append(p)
             continue
         if search is not None:
             low = text.casefold()
@@ -763,7 +936,7 @@ def cmd_remind(a):
         timed_out = False
         dirs = _check_keep_dirs(a, strict=False)
         # 参照の検査は、退避の候補（未受領で古いもの）がある時だけ、その名前に絞って行う（1.6.0）
-        pre = _old_unreceived(d, rec, now, a.days) if dirs else []
+        pre = [p for p in _old_unreceived(d, rec, now, a.days) if _is_plain(p)] if dirs else []
         if dirs and pre:
             try:
                 tokens = _referenced_tokens(dirs, max_bytes=REF_MAX_BYTES,
@@ -774,7 +947,12 @@ def cmd_remind(a):
         if timed_out:
             lines.append(f"[handoff] 参照の検査が時間内に終わらなかった。{cmd.replace(' --apply', '')} で一覧を確かめてから --apply する")
         else:
-            old = _old_unreceived(d, rec, now, a.days, tokens) if pre or not dirs else []
+            left = _old_unreceived(d, rec, now, a.days, tokens)
+            old, odd = [p for p in left if _is_plain(p)], [p for p in left if not _is_plain(p)]
+            if odd:
+                lines.append(f"[handoff] 未受領で {a.days} 日を超え、名前に空白・記号・日本語があるので sweep では動かないもの: "
+                             f"{len(odd)} 件（{', '.join(p.name for p in odd[:REMIND_LIMIT])}"
+                             f"{' ほか' if len(odd) > REMIND_LIMIT else ''}）。使い終わったなら receive して done する")
             if old:
                 names = ", ".join(p.name for p in old[:REMIND_LIMIT])
                 more = " ほか" if len(old) > REMIND_LIMIT else ""
@@ -824,12 +1002,11 @@ def _acquire_lock(lock):
 
 
 def _sweep_candidates(d, rec, now, days, dirs):
-    """未受領で古いものから、参照されているもの・作業中のものを除く。参照は候補の名前に絞って調べる。"""
-    pre = _old_unreceived(d, rec, now, days)
-    if not dirs or not pre:
-        return pre
-    tokens = _referenced_tokens(dirs, names=_names_of(pre))
-    return [p for p in pre if not _is_referenced(p, tokens)]
+    """未受領で古いものから、名前に空白などがあるもの・参照されているもの・作業中のものを除く。
+    参照は候補の名前に絞って調べる。中を調べられない参照先があれば exit 2。"""
+    pre = _keep_odd_names(_old_unreceived(d, rec, now, days))
+    found = _mentioned(dirs, pre, "sweep")
+    return [p for p in pre if p not in found]
 
 
 def cmd_sweep(a):
@@ -1164,51 +1341,96 @@ def cmd_release(a):
     if not cands:
         print(f"片付ける handoff は無い: {issue}")
         return 0
-    _exists_or_stop(ledger_path(d))
-    rec, ok = load_ledger(ledger_path(d))
-    if not ok:
-        raise CliError(2, "台帳が壊れているので片付けない（受領済みのものを消すおそれがある）")
-    dirs, unreadable = _check_keep_dirs(a, strict=True, release=True), []
-    tokens = _referenced_tokens(dirs, names=_names_of(cands), exclude={key_of(issue)}, unreadable=unreadable)
-    if unreadable:
-        raise _cannot_check(unreadable[0])
-    archive = a.release_untracked == "archive"
-    for p in cands:
-        if _is_referenced(p, tokens):
+    sure = _keep_odd_names(cands)
+    if not sure:
+        return 0
+    found = _mentioned(_check_keep_dirs(a, strict=True), sure, "release", exclude=key_of(issue))
+    todo = []
+    for p in sure:
+        if p in found:
             print(f"残す（別の active な issue から参照されている）: {p.name}")
-            continue
-        working = _in_progress(p, unreadable=None)
-        if working is None:
-            print(f"残す（work_status を読めない{next_step}）: {p.name}")
-            continue
-        if working:
-            print(f"残す（work_status: in_progress）: {p.name}")
-            continue
-        if key_of(p) in rec:
-            print(f"残す（受領済みで done していない。使い終わったなら done {p} を実行する）: {p.name}")
-            continue
-        tracked = _git_tracked(p) if a.git_tracked else False
-        if a.git_tracked and tracked is None:
-            print("警告: git を呼べないので stage しない（" + ("released/ へ移す" if archive else "削除だけ行う") + "）",
-                  file=sys.stderr)
-        if not tracked and archive:
-            released_dir = d.parent / "archive" / "handoffs" / "released"
-            released_dir.mkdir(parents=True, exist_ok=True)
-            dest = _unique_dest(released_dir, p.name)
-            shutil.move(str(p), str(dest))
-            print(f"released: {p} -> {dest}")
-            continue
-        p.unlink()
-        if tracked:
-            r = _git(p.parent, "rm", "--cached", "-q", "--", p.name)
-            print(f"released: {p}（削除。commit 前なら git restore --staged --worktree で戻せる）")
-            if r.returncode == 0:
+        else:
+            todo.append((p, _git_tracked(p) if a.git_tracked else False))  # git は遅いことがあるので、lock の前に済ませる
+    if todo:
+        def ours(p):
+            return _why_not_ours(frontmatter_field(p, "issue"), issue, base, sources, state_dir, same_name) == ""
+        _release_files(a, d, issue, todo, next_step, ours)
+    return 0
+
+
+def _release_files(a, d, issue, todo, next_step, ours):
+    """todo の (handoff, 追跡中か) を片付ける。参照を調べる間に受領された物や書き換わった物を消さないよう、台帳の lock の中で見直してから消す。"""
+    lp, deleted = ledger_path(d), []
+    archive = a.release_untracked == "archive"
+    lock = contextlib.nullcontext() if a.dry_run else ledger_lock(lp, "消していない。もう一度 release する")
+    try:
+        with lock:
+            _exists_or_stop(lp)
+            rec, ok = load_ledger(lp)
+            if not ok:
+                raise CliError(2, "台帳が壊れているので片付けない（受領済みのものを消すおそれがある）")
+            there = _presence(issue)
+            if there is None:
+                raise _cannot_check(issue)
+            if not there:
+                raise CliError(2, f"確かめている間に、課題の file が動いた: {issue}。何も消していない。課題の今の場所を確かめる")
+            for p, tracked in todo:
+                gone = f"対象外（もう無い）: {p.name}"
+                if _presence(p) is False:
+                    print(gone)
+                    continue
+                working = _in_progress(p, unreadable=None)
+                if working is None:
+                    print(f"残す（work_status を読めない{next_step}）: {p.name}")
+                    continue
+                if working:
+                    print(f"残す（work_status: in_progress）: {p.name}")
+                    continue
+                if not ours(p):
+                    print(f"残す（確かめている間に、資料の issue: が変わったか読めなくなった{next_step}）: {p.name}")
+                    continue
+                if key_of(p) in rec:
+                    print(f"残す（受領済みで done していない。使い終わったなら done {p} を実行する）: {p.name}")
+                    continue
+                move = archive and not tracked
+                if a.dry_run:
+                    print(f"{'移す' if move else '消す'}予定: {p}")
+                    continue
+                if a.git_tracked and tracked is None:
+                    print("警告: git を呼べないので stage しない（" + ("released/ へ移す" if move else "削除だけ行う") + "）",
+                          file=sys.stderr)
+                if move:
+                    released_dir = d.parent / "archive" / "handoffs" / "released"
+                    released_dir.mkdir(parents=True, exist_ok=True)
+                    dest = _unique_dest(released_dir, p.name)
+                    try:
+                        shutil.move(str(p), str(dest))
+                    except FileNotFoundError:  # lock を取らない sweep が先に動かした
+                        print(gone)
+                    else:
+                        print(f"released: {p} -> {dest}")
+                    continue
+                try:
+                    p.unlink()
+                except FileNotFoundError:
+                    print(gone)
+                    continue
+                if tracked:
+                    deleted.append(p)
+                    print(f"released: {p}（削除。commit 前なら git restore --staged --worktree で戻せる）")
+                else:
+                    print(f"released: {p}（削除）")
+    finally:  # 途中で失敗しても、もう消した物は stage する
+        for p in deleted:
+            try:
+                r = _git(p.parent, "rm", "--cached", "-q", "--", p.name)
+                why = r.stderr.strip() if r.returncode else None
+            except OSError as ex:
+                why = ex
+            if why is None:
                 print(f"staged: {p}")
             else:
-                print(f"警告: git で stage できなかった: {r.stderr.strip()}", file=sys.stderr)
-        else:
-            print(f"released: {p}（削除）")
-    return 0
+                print(f"警告: git で stage できなかった: {p}: {why}", file=sys.stderr)
 
 
 def build_parser():
@@ -1247,6 +1469,7 @@ def build_parser():
     rl.add_argument("--dir", default=None)
     rl.add_argument("--config")
     rl.add_argument("--keep-referenced", action="append")
+    rl.add_argument("--dry-run", action="store_true")
     return ap
 
 

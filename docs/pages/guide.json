@@ -621,7 +621,7 @@
         },
         {
           "type": "p",
-          "html": "課題を 1 件 1 ファイルで、状態ごとのフォルダに置くリポジトリでは、課題を閉じた後に <code>handoff_lifecycle.py release --issue &lt;閉じた課題のパス&gt;</code> で、その課題の資料を片付ける（設定の <code>.claude/handoff-lifecycle.json</code> が要る。課題を 1 つの台帳に持つこのリポジトリでは使えず、使い終わった資料は <code>done</code> で消す）。消すのは、資料の先頭の <code>issue:</code> がその課題を指す物だけ。<strong>まだ誰も受け取っていない資料も消え、既定では戻せない</strong>（設定の <code>release_untracked</code> を <code>archive</code> にすると、消さずに移す）。残すのは、課題の「最新 <code>handoff</code>」の欄にあるだけの物、同じ名前の別の課題と見分けられない物、ほかの課題から参照されている物、作業中の物、受け取ってまだ消していない物で、理由が出る。残った資料の <code>issue:</code> を書き換えるのは、中身を見て、この課題の資料だと確かめた時だけにする。"
+          "html": "課題を 1 件 1 ファイルで、状態ごとのフォルダに置くリポジトリでは、課題を閉じた後に <code>handoff_lifecycle.py release --issue &lt;閉じた課題のパス&gt;</code> で、その課題の資料を片付ける（設定の <code>.claude/handoff-lifecycle.json</code> が要る。課題を 1 つの台帳に持つこのリポジトリでは使えず、使い終わった資料は <code>done</code> で消す）。消すのは、資料の先頭の <code>issue:</code> がその課題を指す物だけ。<strong>まだ誰も受け取っていない資料も消え、既定では戻せない</strong>（設定の <code>release_untracked</code> を <code>archive</code> にすると、消さずに移す）。残すのは、課題の「最新 <code>handoff</code>」の欄にあるだけの物、同じ名前の別の課題と見分けられない物、ほかの課題から参照されている物、作業中の物、受け取ってまだ消していない物、名前に空白・記号・日本語がある物（ほかの課題から参照されていない事を確かめきれない）で、理由が出る。消える物を先に見たい時は、<code>--dry-run</code> を付ける。残った資料の <code>issue:</code> を書き換えるのは、中身を見て、この課題の資料だと確かめた時だけにする。"
         },
         {
           "type": "p",

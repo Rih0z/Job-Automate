@@ -276,6 +276,13 @@ class TestStopHandoffSessions(Base):
         self.done(f)
         self.silent(self.stop("S1"))
 
+    def test_J29_wrong_type_in_config_still_stops(self):
+        self.receive("a.md", self.got_at, sid="S1")
+        for wrong in ({"git_tracked": "false"}, {"handoffs_dir": None}):
+            with self.subTest(wrong=wrong):
+                (self.root / ".claude" / "handoff-lifecycle.json").write_text(json.dumps(wrong), encoding="utf-8")
+                self.blocked(self.stop("S1"), "a.md")
+
     def test_J16_hook_uses_session_id_of_its_input(self):
         self.set_start("S2", self.start_at)
         self.receive("a.md", self.got_at, sid="S1")

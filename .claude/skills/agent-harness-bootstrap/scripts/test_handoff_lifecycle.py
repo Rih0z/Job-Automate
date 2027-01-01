@@ -4,22 +4,29 @@
 各試験は一時ディレクトリに .tmp/handoffs/ を作り、そこを cwd にして script を subprocess で呼ぶ。
 時刻は --now と os.utime で固定する。本文には印 BODY-MARKER-XYZ を入れ、出力に本文が出ないことを確かめる。
 """
+import base64
 import contextlib
 import errno
+import functools
 import hashlib
+import html
 import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 import unittest
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from stat import S_IFIFO
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "handoff_lifecycle.py"
@@ -712,7 +719,15 @@ class TestRemindTellsWhatItCannotCheck(Base):
     def test_remind_tells_a_config_value_of_a_wrong_type(self):
         rc, out, err = self.run_cli("remind", "--config", self.cfg({"handoffs_dir": 5}), "--now", NOW_S)
         self.assertEqual(rc, 0, err)
-        self.told(out, "設定を読む途中で落ちた（TypeError）")
+        self.told(out, "config の handoffs_dir が不正: 5")
+
+    def test_remind_tells_an_unexpected_failure_while_reading_the_config(self):
+        hl, out, err = _load_module(), io.StringIO(), io.StringIO()
+        with mock.patch.object(hl, "load_config", side_effect=RuntimeError("試験")), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = hl.main(["remind", "--config", self.cfg({}), "--now", NOW_S])
+        self.assertEqual(rc, 0)
+        self.told(out.getvalue(), "設定を読む途中で落ちた（RuntimeError）")
 
     def test_remind_tells_a_refused_directory(self):
         rc, out, err = self.run_cli("remind", "--config", self.cfg({"handoffs_dir": "docs/handoffs"}), "--now", NOW_S)
@@ -761,7 +776,7 @@ class TestRemindTellsWhatItCannotCheck(Base):
 
     def test_received_since_keeps_its_stdout_and_exit_code(self):
         for name, config, want in (("設定が壊れている", "{", 0), ("置き場を断る", {"handoffs_dir": "docs/handoffs"}, 2),
-                                   ("型が違う", {"handoffs_dir": 5}, 1), ("台帳が壊れている", {}, 0)):
+                                   ("型が違う", {"handoffs_dir": 5}, 0), ("台帳が壊れている", {}, 0)):
             with self.subTest(name):
                 self.ledger.write_text("{broken", encoding="utf-8")
                 rc, out, err = self.run_cli("remind", "--received-since", NOW_S, "--config", self.cfg(config), "--now", NOW_S)
@@ -1617,7 +1632,8 @@ class TestReleaseNestedState(ReleaseBase):
                     err = self.assertRefused("issues/closed/x.md", a)
                 self.assertCannotCheck(err, "issues/open/link")
 
-    def test_N26b_unreadable_reference_does_not_change_sweep_and_remind(self):
+    def test_N26b_what_remind_and_sweep_do_not_stop_on(self):
+        """読めない参照先では、remind は止まらない（sweep は止まる。U1）。資料と台帳の側は、sweep も止まらない。"""
         optional = [{"path": "refs", "required": False}]
         for name, rel, exc, stat, keep in (
                 ("参照先の file を読めない", "issues/open/y.md", PermissionError, False, None),
@@ -1631,15 +1647,16 @@ class TestReleaseNestedState(ReleaseBase):
                 if keep is not None:
                     self.cfg = self.mk_cfg(keep_referenced=keep)
                 old = self.mk("old.md", age_days=40)
-                for args in (("remind",), ("sweep", "--apply")):
+                sweeps = "参照先" not in name
+                for args in (("remind",), ("sweep", "--apply"))[:1 + sweeps]:
                     with (self.failing(self.root / rel, exc, stat=stat) if rel else contextlib.nullcontext()) as seen:
                         rc, out, err = self.in_process(*args, "--now", NOW_S)
                     if exc is PermissionError:
                         self.assertTrue(seen, "誤りを出す所を通っていない")
                     self.assertEqual(rc, 0, out + err)
                     self.assertIn("old.md", out)
-                self.assertFalse(old.exists(), out)
-                self.assertTrue((self.root / ".tmp" / "archive" / "handoffs" / "old.md").is_file(), out)
+                self.assertEqual(old.exists(), not sweeps, out)
+                self.assertEqual((self.root / ".tmp" / "archive" / "handoffs" / "old.md").is_file(), sweeps, out)
 
     @unittest.skipUnless(WIN, "junction は Windows だけ")
     def test_N26c_reference_search_reads_each_real_directory_once(self):
@@ -2655,8 +2672,6 @@ class TestLedgerLock(SessionBase):
 
     def test_H20_read_only_commands_do_not_wait_for_lock(self):
         self.receive_at(self.doc("a.md"), 0, sid="S1")
-        issue = self.issue("issues/closed/0001.md", "# Issue 0001\n")
-        self.mk("rel.md", hbody(issue="issues/closed/0001.md"))
         self.mk("old.md", age_days=40)
         holder = self.hold_lock()
         m = _load_module()
@@ -2664,8 +2679,7 @@ class TestLedgerLock(SessionBase):
         d = ("--dir", str(self.hd))
         for args, want in ((("remind", *d, "--received-since", self.SINCE, "--now", NOW_S), "a.md"),
                            (("remind", *d, "--now", NOW_S), "a.md"),
-                           (("sweep", *d, "--now", NOW_S), "old.md"),
-                           (("release", "--issue", str(issue), "--config", str(self.cfg)), "released:")):
+                           (("sweep", *d, "--now", NOW_S), "old.md")):
             with self.subTest(args=args[:1]):
                 rc, out, err = self.call(m, *args, sid="S1")
                 self.assertEqual(rc, 0, err)
@@ -2749,6 +2763,811 @@ class TestLedgerLock(SessionBase):
         rc, out, err = self.call(m, "done", str(f), sid="S1")
         self.assertEqual(rc, 0, err)
         self.assertEqual(self.load_ledger()["received"], {})
+
+
+class CleanupBase(SessionBase):
+    """CR-255: 片付けの弱い所。課題は issues/closed/x.md、参照先は issues/open。"""
+    X = "issues/closed/x.md"
+    REFERENCED = "残す（別の active な issue から参照されている）: "
+
+    failing = TestReleaseNestedState.failing
+    symlink = TestReleaseNestedState.symlink
+    junction = TestReleaseNestedState.junction
+    in_process = TestReleaseNestedState.in_process
+    outside = TestReleaseNestedState.outside
+    fresh = TestReleaseNestedState.fresh
+    path_of = TestReleaseNestedState.path_of
+
+    def setUp(self):
+        super().setUp()
+        self.write_tracker([{"type": "md_dirs", "root": "issues", "active": ["open"], "closed": ["closed"]}])
+        self.issue(self.X, "# x\n")
+        self.ref("# y\n")
+
+    def h(self, name, **kw):
+        """release の対象にも sweep の対象にもなる資料。"""
+        return self.mk(name, hbody(issue=self.X), **{"age_days": 40, **kw})
+
+    def ref(self, text, rel="issues/open/y.md", enc="utf-8"):
+        f = self.root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(text.encode(enc))
+        return f
+
+    def go(self, *args, rc=0):
+        got, out, err = self.run_cli(*args, "--config", str(self.cfg))
+        self.assertEqual(got, rc, out + err)
+        return out if rc == 0 else err
+
+    def go_release(self, *extra, rc=0):
+        return self.go("release", "--issue", self.X, *extra, rc=rc)
+
+    def go_sweep(self, *extra, rc=0):
+        return self.go("sweep", "--now", NOW_S, *extra, rc=rc)
+
+    def snapshot(self):
+        return {p.relative_to(self.root).as_posix(): p.read_bytes() if p.is_file() else None
+                for p in (self.root / ".tmp").rglob("*")}
+
+
+class TestReleaseAndReceiveOverlap(CleanupBase):
+    RECEIVED = "残す（受領済みで done していない"
+
+    def test_P1_handoff_received_while_references_are_read_is_kept(self):
+        a, m = self.h("a.md"), _load_module()
+        real = m._walk_files
+
+        def slow(*args):
+            self.receive_at(a, 0, sid="S2")
+            return real(*args)
+        with mock.patch.object(m, "_walk_files", slow):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(a.exists(), out)
+        self.assertIn(self.RECEIVED, out)
+        self.assertEqual(self.ids(), ["S2"])
+
+    def test_P2_handoff_received_while_waiting_for_the_lock_is_kept(self):
+        a, b = self.h("a.md"), self.h("b.md")
+        self.receive_at(a, 1, sid="S2")
+        got = self.load_ledger()
+        self.edit(lambda rec: rec.clear())
+        holder = self.hold_lock()
+        p = self.start_waiting("release", "--issue", self.X, "--config", str(self.cfg))
+        self.ledger.write_text(json.dumps(got), encoding="utf-8")
+        self.free(holder)
+        rc, out, err = self.finish(p)
+        self.assertEqual(rc, 0, out + err)
+        self.assertEqual((a.exists(), b.exists()), (True, False), out)
+        self.assertIn(self.RECEIVED, out)
+        self.assertEqual(self.load_ledger(), got)
+
+    def test_P3_without_the_lock_nothing_is_deleted(self):
+        a, m = self.h("a.md"), _load_module()
+        self.receive_at(self.doc("other.md"), 1)
+        before = self.ledger.read_bytes()
+        m.LEDGER_LOCK_WAIT = 0.2
+
+        def check():
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+            self.assertEqual(rc, 8, out + err)
+            self.assertIn("台帳の lock が取れないので、消していない。もう一度 release する", err)
+            self.assertTrue(a.exists())
+            self.assertEqual(self.ledger.read_bytes(), before)
+        with self.subTest("持たれている"):
+            holder = self.hold_lock()
+            try:
+                check()
+            finally:
+                self.free(holder)
+        with self.subTest("開けない"):
+            self.lock.unlink(missing_ok=True)
+            self.lock.mkdir()
+            check()
+
+    def test_P4_release_asks_git_before_taking_the_lock(self):
+        a, m = self.h("a.md"), _load_module()
+        self.cfg = self.mk_cfg(git_tracked=True)
+        m.LEDGER_LOCK_WAIT, asked = 0, []
+
+        def tracked(path):
+            with m.ledger_lock(self.ledger, "取れない"):
+                asked.append(path.name)
+            return False
+        with mock.patch.object(m, "_git_tracked", tracked):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual((rc, asked, a.exists()), (0, ["a.md"], False), out + err)
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_P5_already_deleted_handoffs_are_staged_when_a_later_one_fails(self):
+        self.cfg = self.mk_cfg(git_tracked=True)
+        a, b = self.h("a.md"), self.h("b.md")
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-f", ".tmp/handoffs")
+        git(self.root, "commit", "-qm", "x")
+        real, calls = Path.unlink, []
+
+        def second_fails(p, *args, **kw):
+            calls.append(p)
+            if len(calls) == 2:
+                raise PermissionError(13, "試験で出した誤り", str(p))
+            return real(p, *args, **kw)
+        with mock.patch.object(Path, "unlink", second_fails), self.assertRaises(PermissionError):
+            self.in_process("release", "--issue", str(self.root / self.X))
+        self.assertEqual((a.exists(), b.exists()), (False, True))
+        self.assertEqual(git(self.root, "status", "--porcelain", ".tmp/handoffs"), "D  .tmp/handoffs/a.md\n")
+
+    def during_check(self, change, rc=0):
+        """参照の検査の途中で change を 1 回動かして release を打つ。"""
+        m = _load_module()
+        real = m._walk_files
+
+        def slow(*args):
+            change()
+            return real(*args)
+        with mock.patch.object(m, "_walk_files", slow):
+            got, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual(got, rc, out + err)
+        return out + err
+
+    def test_P10_issue_that_moves_while_references_are_read_stops(self):
+        with self.fresh(how="移した"):
+            a, issue = self.h("a.md"), self.root / self.X
+            (self.root / "issues/open").mkdir(exist_ok=True)
+            out = self.during_check(lambda: issue.rename(self.root / "issues/open/x.md"), rc=2)
+            self.assertIn("課題の file が動いた", out)
+            self.assertTrue(a.exists())
+        with self.fresh(how="有無を調べられない"):
+            a, issue, m = self.h("a.md"), self.root / self.X, _load_module()
+            walk, real, checking = m._walk_files, os.stat, []
+
+            def walked(*args):
+                checking.append(1)
+                return walk(*args)
+
+            def denied(p, *args, **kw):
+                if checking and Path(os.fsdecode(p)).name == "x.md":
+                    raise PermissionError(13, "DENIED", str(p))
+                return real(p, *args, **kw)
+            with mock.patch.object(m, "_walk_files", walked), mock.patch.object(os, "stat", denied):
+                rc, out, err = self.call(m, "release", "--issue", str(issue), "--config", str(self.cfg))
+            self.assertEqual((rc, a.exists()), (2, True), out + err)
+            self.assertIn(f"{self.path_of(self.X)} を確かめられない。何も消していない。", err)
+
+    def test_P11_lock_is_free_while_staging(self):
+        self.cfg = self.mk_cfg(git_tracked=True)
+        self.h("a.md")
+        m, asked = _load_module(), []
+        m.LEDGER_LOCK_WAIT = 0
+
+        def staged(*args):
+            with m.ledger_lock(self.ledger, "取れない"):
+                asked.append(args[1:3])
+            return subprocess.CompletedProcess([], 0, "", "")
+        with mock.patch.object(m, "_git_tracked", return_value=True), mock.patch.object(m, "_git", staged):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual((rc, asked), (0, [("rm", "--cached")]), out + err)
+
+    def test_P7_handoff_rewritten_while_references_are_read_is_kept(self):
+        for text, why in ((hbody(issue="issues/open/y.md"), "資料の issue: が変わった"),
+                          (hbody(issue="none"), "資料の issue: が変わった"),
+                          (hbody(issue=self.X, extra="work_status: in_progress\n"), "work_status: in_progress")):
+            with self.fresh(why=text):
+                a, b = self.h("a.md"), self.h("b.md")
+                out = self.during_check(lambda: a.write_text(text, encoding="utf-8"))
+                self.assertEqual((a.exists(), b.exists()), (True, False), out)
+                self.assertRegex(out, rf"残す（.*{re.escape(why)}.*: a\.md")
+
+    def test_P7b_handoff_whose_issue_field_becomes_unreadable_is_kept(self):
+        a = self.h("a.md")
+        with self.failing(a, PermissionError, after=2) as seen:
+            rc, out, err = self.in_process("release", "--issue", str(self.root / self.X))
+        self.assertEqual((rc, len(seen)), (0, 3), out + err)
+        self.assertTrue(a.exists())
+        self.assertIn("資料の issue: が変わったか読めなくなった", out)
+
+    GONE = "対象外（もう無い）: a.md"
+
+    def test_P8_handoff_that_disappears_does_not_stop_the_rest(self):
+        with self.fresh(when="検査の途中"):
+            a, b = self.h("a.md"), self.h("b.md")
+            out = self.during_check(a.unlink)
+            self.assertIn(self.GONE, out)
+            self.assertFalse(b.exists())
+        for mode, owner, name in (("delete", Path, "unlink"), ("archive", shutil, "move")):
+            with self.fresh(when="見直しの後", mode=mode):
+                self.cfg = self.mk_cfg(release_untracked=mode)
+                a, b = self.h("a.md"), self.h("b.md")
+                real = getattr(owner, name)
+
+                def raced(p, *args, **kw):
+                    if Path(p).name == "a.md" and Path(p).exists():
+                        os.remove(p)
+                    return real(p, *args, **kw)
+                with mock.patch.object(owner, name, raced):
+                    rc, out, err = self.in_process("release", "--issue", str(self.root / self.X))
+                self.assertEqual(rc, 0, out + err)
+                self.assertIn(self.GONE, out)
+                self.assertFalse(b.exists())
+
+    def test_P9_failure_to_stage_does_not_stop_the_rest(self):
+        failed = subprocess.CompletedProcess([], 1, "", "MARK")
+        for name, how in (("終了コード 1", {"return_value": failed}), ("起動できない", {"side_effect": OSError("MARK")})):
+            with self.fresh(how=name):
+                self.cfg = self.mk_cfg(git_tracked=True)
+                a, b, m = self.h("a.md"), self.h("b.md"), _load_module()
+                with mock.patch.object(m, "_git_tracked", return_value=True), mock.patch.object(m, "_git", **how):
+                    rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+                self.assertEqual((rc, a.exists(), b.exists()), (0, False, False), out + err)
+                self.assertEqual(len(re.findall(r"stage できなかった: .*MARK", err)), 2, err)
+
+    def test_P5b_failure_to_stage_does_not_hide_the_failed_deletion(self):
+        self.cfg = self.mk_cfg(git_tracked=True)
+        self.h("a.md")
+        b, m, real = self.h("b.md"), _load_module(), Path.unlink
+
+        def second_fails(p, *args, **kw):
+            if p.name == b.name:
+                raise PermissionError(13, "DELETE", str(p))
+            return real(p, *args, **kw)
+        with mock.patch.object(m, "_git_tracked", return_value=True), mock.patch.object(m, "_git", side_effect=OSError("STAGE")), \
+                mock.patch.object(Path, "unlink", second_fails), contextlib.redirect_stderr(io.StringIO()) as err, \
+                self.assertRaisesRegex(PermissionError, "DELETE"):
+            m.main(["release", "--issue", str(self.root / self.X), "--config", str(self.cfg)])
+        self.assertRegex(err.getvalue(), "警告: git で stage できなかった: .*a.md: STAGE")
+
+    def test_P6_release_with_nothing_to_delete_does_not_wait_for_the_lock(self):
+        self.doc("a.md")
+        self.hold_lock()
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual(rc, 0, err)
+        self.assertIn("片付ける handoff は無い", out)
+
+
+class TestReferenceNames(CleanupBase):
+    ODD = ("a (1).md", "my plan.md", "[x]y.md", "a&b.md", "ガイド.md", "--.md")
+
+    def test_Q1_release_keeps_names_it_cannot_check(self):
+        for name in self.ODD:
+            for text in (f"続きは {name}\n", "無関係\n"):
+                for extra in (("--dry-run",), ()):
+                    with self.fresh(name=name, text=text, extra=extra):
+                        f = self.h(name)
+                        self.ref(text)
+                        out = self.go_release(*extra)
+                        self.assertTrue(f.exists(), out)
+                        self.assertRegex(out, "残す（.*確かめきれない.*receive して done する）: " + re.escape(name))
+
+    def test_Q8_only_special_names_need_no_check(self):
+        f, m = self.h("my plan.md"), _load_module()
+        self.ref("PK\x03\x04", "issues/open/note.zip")
+        self.hold_lock()
+        m.LEDGER_LOCK_WAIT = 0
+        for args in (("release", "--issue", str(self.root / self.X)), ("sweep", "--apply", "--now", NOW_S)):
+            rc, out, err = self.call(m, *args, "--config", str(self.cfg))
+            self.assertEqual((rc, f.exists()), (0, True), out + err)
+
+    def test_Q2_plain_name_that_is_not_referenced_is_released(self):
+        for gap, kept in ((100, True), (101, False)):
+            with self.fresh(gap=gap):
+                f = self.h("old-1.md")
+                self.ref("1-old.md C:\\new % &amp; old-2.md old" + "." * gap + "1\n")
+                self.go_release()
+                self.assertEqual(f.exists(), kept)
+
+    def test_Q3_sweep_keeps_special_names(self):
+        for extra in ((), ("--apply",)):
+            with self.fresh(extra=extra):
+                odd, plain = [self.h(n) for n in ("my plan.md", "ガイド.md")], self.h("a.md")
+                out = self.go_sweep(*extra)
+                self.assertEqual([p.exists() for p in odd], [True, True])
+                for p in odd:
+                    self.assertRegex(out, "残す（.*確かめきれない.*receive して done する）: " + re.escape(p.name))
+                self.assertEqual(plain.exists(), not extra)
+                self.assertIn("moved: " if extra else "30 日超）: 1 件", out)
+
+    def test_Q4_remind_lists_special_names_separately(self):
+        for names, moved in ((("my plan.md", "ガイド.md", "a.md"), 1), (("my plan.md", "ガイド.md"), 0)):
+            with self.fresh(names=names):
+                for n in names:
+                    self.h(n)
+                self.ref("続きは my plan.md\n")  # 参照中でも知らせる
+                self.h("new plan.md", age_days=1)
+                self.go("receive", str(self.h("got plan.md")), "--now", NOW_S)
+                lines = [x for x in self.go("remind", "--now", NOW_S).splitlines() if "受領済み" not in x]
+                odd = [x for x in lines if "sweep では動かないもの: 2 件" in x]
+                self.assertEqual(len(odd), 1, lines)
+                self.assertTrue("my plan.md" in odd[0] and "ガイド.md" in odd[0] and "a.md" not in odd[0], odd)
+                old = [x for x in lines if "30 日を超えたもの: 1 件（a.md）" in x]
+                self.assertEqual((len(old), len(lines)), (moved, 1 + moved), lines)
+
+    def test_Q6_plain_name_is_found_however_it_is_written(self):
+        for text in ('{"note": "続き:\\nold_x.md"}', json.dumps("続きはold_x.md"), "?f=handoffs%2Fold_x.md",
+                     '"\\343\\203\\242old_x.md"', "_old_x.md_", r"old\_x.md", "OLD_X.MD", "続きは old_x を見る",
+                     '{"note": "続き:\\nold_x"}'):
+            for go in (self.go_release, lambda: self.go_sweep("--apply")):
+                with self.fresh(text=text):
+                    f = self.h("old_x.md")
+                    self.ref(text + "\n")
+                    out = go()
+                    self.assertTrue(f.exists(), out)
+
+    NAMES = ("new-release-plan-of-july", "handoff_cleanup_notes_for_july")  # \ の後で \n や \h に見える名前
+    AROUND = ("%s", "/c/repo/.tmp/handoffs/%s", r"C:\repo\.tmp\handoffs\%s", "<%s>", '"%s"')
+    HYPHENS, UNDERS = "2026-01-02-issue-7-ledger-lock-fix", "20260102_handoff_compare_engines_and_rerun"
+
+    def finds(self, name, data):
+        return self.m._named_in(data, {name}) == {name}
+
+    def shapes(self, name, form):
+        """名前を含む文の、折り方と飾り。"""
+        said = f"see the file {form % (name + '.md')} for details"
+        yield "そのまま", said
+        yield "大文字", said.upper()
+        yield "Markdown", said.replace("_", r"\_").replace("-", r"\-")
+        cut = name.rindex("e")  # 語の途中で色が変わる
+        yield "色", said.replace(name, name[:cut] + "\x1b[38;2;249;38;114;48;2;39;40;34m" + name[cut:] + "\x1b[0m")
+        yield "タグ", said.replace(name, name[:cut] + '<span class="k" style="color:#f92672">' + name[cut:] + "</span>")
+        for width in (24, 10):
+            lines = textwrap.wrap(said, width)
+            self.assertNotIn(name, "\n".join(lines))
+            for mark in ("", " " * 30, "> ", "- ", "-", "... ", "[INFO] 2026-01-02 10:11:12 ", "12: "):
+                yield f"幅 {width}・{mark!r}", "\n".join(mark + x for x in lines)
+
+    WRITERS = {
+        "そのまま": str.encode, "json": lambda t: json.dumps(t).encode(), "json を 2 重": lambda t: json.dumps(json.dumps(t)).encode(),
+        "CRLF の json": lambda t: json.dumps(t.replace("\n", "\r\n")).encode(), "repr": lambda t: repr(t).encode(),
+        "url": lambda t: urllib.parse.quote(t).encode(), "html": lambda t: html.escape(t).encode(), "shell": lambda t: shlex.quote(t).encode(),
+        "UTF-16": lambda t: t.encode("utf-16"), "cp932": lambda t: ("続き" + t).encode("cp932"), "ISO-2022-JP": lambda t: ("続き" + t).encode("iso2022_jp")}
+
+    def test_Q6b_plain_name_is_found_in_what_other_tools_write(self):
+        self.m = _load_module()
+        for name in (self.HYPHENS, self.UNDERS, *self.NAMES):
+            missed = [(form, shape, tool) for form in self.AROUND for shape, text in self.shapes(name, form)
+                      for tool, write in self.WRITERS.items() if not self.finds(name, write(text))]
+            self.assertEqual(missed, [], name)
+
+    def test_Q6c_folded_name_inside_json_is_found_by_both_commands(self):
+        text = json.dumps({"log": textwrap.fill(rf"see C:\repo\{self.UNDERS}.md for details", 24)})
+        for go in (self.go_release, lambda: self.go_sweep("--apply")):
+            with self.fresh():
+                f = self.h(self.UNDERS + ".md")
+                self.ref(text, "issues/open/log.jsonl")
+                out = go()
+                self.assertTrue(f.exists(), out)
+
+    def test_Q11_how_far_and_how_often_a_name_may_be_broken(self):
+        self.m = _load_module()
+        for gap, found in ((1, True), (100, True), (101, False)):
+            for cut in ("ledger", "-ledger", "ger", "r-lock"):  # 語の前と区切りの前（区切りの 1 字も数える）・語の途中の 2 か所
+                with self.subTest(gap=gap, cut=cut):
+                    at = self.HYPHENS.index(cut)
+                    self.assertEqual(self.finds(self.HYPHENS, (self.HYPHENS[:at] + "~" * (gap - cut.endswith("ledger")) + self.HYPHENS[at:]).encode()), found)
+        for cut in ("-ledger", "ger"):
+            with self.subTest(cut=cut, gap="空白の続き"):  # 1 つに縮めて数える
+                self.assertTrue(self.finds(self.HYPHENS, self.HYPHENS.replace(cut, "\n" + " \t" * 60 + cut).encode()))
+        for cuts, found in ((("led~ger", "lo~ck"), True), (("l~edg~er",), False)):  # 語ごとに 1 か所まで
+            with self.subTest(cuts=cuts):
+                text = self.HYPHENS
+                for c in cuts:
+                    text = text.replace(c.replace("~", ""), c)
+                self.assertEqual(self.finds(self.HYPHENS, text.encode()), found)
+        self.assertFalse(self.finds(self.HYPHENS, b"2026-01-02-issue-7-lock-ledger-fix"))  # 語の順が違う
+
+    def test_Q12_time_grows_with_the_length_only(self):
+        m = self.m = _load_module()
+        for name, unit, rest in (("1-1-1-1-1-1-1-1-x", b"1 ", b"x"), ("ttttx-b", rb"\t", b"xb"), ("2026-10-01-cr-1-2-3-x", b"2026-10-01 cr 1 2 3 1 2 3 ", b"x")):
+            steps = []
+            for n in (2000, 4000):
+                looked, real = [], m._word_ends
+                with mock.patch.object(m, "_word_ends", lambda *a: looked.append(1) or real(*a)):
+                    text = unit * (n // len(unit)) + b"~" * 101 + rest
+                    self.assertFalse(m._in_order(text, [w.encode() for w in name.split("-")]))
+                steps.append(len(looked))
+            with self.subTest(name=name, steps=steps):
+                self.assertGreater(steps[0], 100)
+                self.assertLessEqual(steps[1], 2.2 * steps[0])
+
+    def test_Q10_ways_of_writing_that_are_not_found(self):
+        self.m = _load_module()
+        painted = self.UNDERS.replace("compare", "co\x1b[31mmpa\x1b[mre")
+        for name, data in (("語の真ん中だけの色", painted.encode()), ("base64", base64.b64encode(self.UNDERS.encode())),
+                           ("1 字ずつの符号化", "".join(f"%{ord(c):x}" for c in self.UNDERS).encode())):
+            with self.subTest(name):
+                self.assertFalse(self.finds(self.UNDERS, data))
+
+    def test_Q9_special_and_plain_names_together(self):
+        special, plain = self.h("my plan.md"), self.h("a.md")
+        out = self.go_release()
+        self.assertEqual((special.exists(), plain.exists()), (True, False), out)
+
+    def test_Q7_name_that_begins_another_name_is_kept(self):
+        for name, said in (("old-1.md", "old-10"), ("old-1.md", "old1"), ("memo.md", "memos")):
+            with self.fresh(name=name, said=said):
+                f = self.h(name)
+                self.ref(f"続きは {said}\n")
+                self.assertIn(self.REFERENCED + name, self.go_release())
+                self.assertTrue(f.exists())
+
+
+class TestUnreadableReferences(CleanupBase):
+    def stopped(self, err, rel, cmd, more=0):
+        did = {"release": "消していない", "sweep": "退避していない"}[cmd]
+        self.assertIn(f"{self.path_of(rel)} を確かめられない。何も{did}。", err)
+        if rel != "refs":  # 参照先の設定の誤りは、今の文のまま
+            for part in ("中を開いて資料の名前が無い事を確かめてから", "参照先の外へ移し", "done で消せる"):
+                self.assertIn(part, err)
+            self.assertEqual(f"同じ物がほかに {more} 件ある" in err, bool(more), err)
+        self.assertIn(f"{cmd} を打ち直す", err)
+
+    def both(self, rc=0, dry=False):
+        """release と sweep（dry なら、変えない形も）を 1 つずつ返す。"""
+        for extra in ((), ("--dry-run",)) if dry else ((),):
+            yield "release", functools.partial(self.go_release, *extra, rc=rc)
+        for extra in (("--apply",), ()) if dry else (("--apply",),):
+            yield "sweep", functools.partial(self.go_sweep, *extra, rc=rc)
+
+    def test_U1_sweep_stops_on_a_reference_it_cannot_read(self):
+        cases = (("file", "issues/open/y.md", PermissionError), ("ディレクトリ", "issues/open/sub", PermissionError),
+                 ("開くと無いと言われる file", "issues/open/y.md", FileNotFoundError), ("任意の参照先が通常の file", "refs", None))
+        for name, rel, exc in cases:
+            for extra in ((), ("--apply",)):
+                with self.fresh(case=name, extra=extra):
+                    self.ref("z\n", "issues/open/sub/z.md")
+                    if exc is None:
+                        self.ref("a.md\n", "refs")
+                        self.cfg = self.mk_cfg(keep_referenced=[{"path": "refs", "required": False}])
+                    self.h("a.md")
+                    before = self.snapshot()
+                    with (self.failing(self.root / rel, exc) if exc else contextlib.nullcontext([1])) as seen:
+                        rc, out, err = self.in_process("sweep", "--now", NOW_S, *extra)
+                    self.assertTrue(seen, "誤りを出す所を通っていない")
+                    self.assertEqual(rc, 2, out + err)
+                    self.assertEqual(self.snapshot(), before)
+                    self.stopped(err, rel, "sweep")
+
+    def raw(self, data, rel):
+        f = self.root / rel
+        f.write_bytes(data)
+        return f
+
+    def test_U2_references_are_read_in_any_encoding(self):
+        pyc = b"\xa7\x0d\r\n" + b"\x01\x02" * 8
+        texts = {"cp932": lambda t: f"続きは、{t}。".encode("cp932"), "UTF-16": lambda t: f"続きは、{t}。".encode("utf-16"),
+                 "UTF-16 の BE": lambda t: f"\ufeff続きは、{t}。".encode("utf-16-be"),
+                 "BOM の無い UTF-16": lambda t: f"続き {t} を見る".encode("utf-16-le"), "BOM の無い UTF-16 の英文": lambda t: f"see {t}".encode("utf-16-be"),
+                 "ISO-2022-JP": lambda t: f"続きは、{t}。".encode("iso2022_jp"), "混ざった物": lambda t: "続き\n".encode() + f"続き {t}".encode("cp932"),
+                 "NUL の混ざったログ": lambda t: f"続き\0\0{t}\0".encode(), "pyc": lambda t: pyc + t.encode(),
+                 **{f"制御文字 {c!r}": lambda t, c=c: f"続き{c}x {t}{c}".encode() for c in "\a\b\t\v\f\r\x1b"}}
+        for name, enc in texts.items():
+            for said, kept in (("a-1.md", True), ("b-2.md", False)):
+                for cmd, go in self.both():
+                    with self.fresh(enc=name, said=said, cmd=cmd):
+                        f = self.h("a-1.md")
+                        self.raw(enc(said), "issues/open/note" + (".pyc" if name == "pyc" else ".log"))
+                        out = go()
+                        self.assertEqual(f.exists(), kept, out)
+
+    @staticmethod
+    def png(*chunks):
+        body = b"".join(len(d).to_bytes(4, "big") + k + d + b"CRC_" for k, d in (*chunks, (b"IDAT", b"\1\2\3"), (b"IEND", b"")))
+        return b"\x89PNG\r\n\x1a\n" + body
+
+    def test_U7_file_that_cannot_be_searched_stops(self):
+        bmp = b"BM" + b"\1\0\2\0\3\0" * 4
+        cases = {"z.zip": b"PK\3\4" + b"x" * 9, "z.gz": b"\x1f\x8b\x08\0x", "z.pdf": b"%PDF-1.7\n", "z.gif": b"GIF89a\1\2", "z.bmp": bmp,
+                 "z.txt": "続きは、a.md。".encode("utf-16-le"), "zTXt.png": self.png((b"zTXt", b"k\0\0x")),
+                 "iCCP.png": self.png((b"iCCP", b"k\0\0x")), "iTXt.png": self.png((b"iTXt", b"k\0\1\0\0\0x")), "cut.png": self.png()[:20], "long.png": b"\x89PNG\r\n\x1a\n\xff\xff\xff\xffIDATx",
+                 "z.pyc": b"\1\2\3\4", **{f"{c:02x}.log": b"log" + bytes([c]) for c in (0x06, 0x0e, 0x1a, 0x1c)}}  # 文章に出る字のすぐ外
+        for name, data in cases.items():
+            for cmd, go in self.both(rc=2, dry=True):
+                with self.fresh(name=name, cmd=cmd):
+                    self.h("a.md")
+                    self.raw(data, "issues/open/" + name)
+                    before = self.snapshot()
+                    self.stopped(go(), "issues/open/" + name, cmd)
+                    self.assertEqual(self.snapshot(), before)
+        with self.fresh(name="2 件"):
+            self.h("a.md")
+            self.raw(b"%PDF", "issues/open/1.pdf")
+            self.raw(b"%PDF", "issues/open/2.pdf")
+            self.stopped(self.go_release(rc=2), "issues/open/1.pdf", "release", more=1)
+
+    def test_U8_image_is_searched_and_warned(self):
+        itxt = (b"iTXt", b"k\0\0\0\0\0a-1.md")
+        images = {"1.png": (self.png(), self.png(itxt)), "2.jpg": (b"\xff\xd8\xff\1\2", b"\xff\xd8\xff\1\2a-1.md"),
+                  "3.webp": (b"RIFF\1\2\3\4WEBPx", b"RIFF\1\2\3\4WEBPx a-1.md")}
+        for named in (None, *images):
+            for cmd, args in (("release", ("release", "--issue", self.X)), ("sweep", ("sweep", "--apply", "--now", NOW_S))):
+                with self.fresh(named=named, cmd=cmd):
+                    f = self.h("a-1.md")
+                    (self.root / "issues/open/sub").mkdir(parents=True)
+                    self.raw(images["1.png"][0], "issues/open/sub/4.png")
+                    for name, data in images.items():
+                        self.raw(data[name == named], "issues/open/" + name)
+                    rc, out, err = self.run_cli(*args, "--config", str(self.cfg))
+                    self.assertEqual((rc, f.exists()), (0, named is not None), out + err)
+                    told = [x for x in err.splitlines() if "画像に描かれた字は照らしていない" in x]
+                    self.assertEqual(len(told), 1, err)
+                    self.assertIn(f"{self.path_of('issues/open')}: 1.png、2.jpg、3.webp", told[0])
+                    self.assertIn(f"{self.path_of('issues/open/sub')}: 4.png", told[0])
+        with self.fresh(named="画像なし"):
+            self.h("a-1.md")
+            self.assertNotIn("画像", self.run_cli("release", "--issue", self.X, "--config", str(self.cfg))[2])
+
+    def test_U9_memory_error_stops(self):
+        self.h("a.md")
+        m, real = _load_module(), Path.read_bytes
+
+        def read(p):
+            if p.name == "y.md":
+                raise MemoryError
+            return real(p)
+        with mock.patch.object(Path, "read_bytes", read):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual(rc, 2, out + err)
+        self.stopped(err, "issues/open/y.md", "release")
+
+    def test_U9b_named_pipe_stops_without_being_opened(self):
+        """Windows では名前付きパイプを file の置き場に作れないので、種類の答えだけを代役にする。"""
+        self.h("a.md")
+        pipe, m, real, read = self.raw(b"x", "issues/open/pipe"), _load_module(), os.stat, Path.read_bytes
+        opened = []
+
+        def kind(p, *args, **kw):
+            st = real(p, *args, **kw)
+            return os.stat_result((S_IFIFO | 0o600, *st[1:])) if Path(os.fsdecode(p)).name == "pipe" else st
+        with mock.patch.object(os, "stat", kind), \
+                mock.patch.object(Path, "read_bytes", lambda p: opened.append(p.name) or read(p)):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual(rc, 2, out + err)
+        self.assertNotIn(pipe.name, opened)
+        self.stopped(err, "issues/open/pipe", "release")
+
+    def test_U3_every_suffix_is_read(self):
+        for rel, enc in (("note.txt", "utf-8-sig"), ("note.log", "utf-8"), ("note.jsonl", "utf-8"), ("note.csv", "utf-8"), ("note.html", "utf-8"), ("note", "utf-8")):
+            for cmd, go in self.both():
+                with self.fresh(rel=rel, cmd=cmd):
+                    a, b = self.h("a-1.md"), self.h("b-2.md")
+                    self.ref("続きは a-1.md\r\n", "issues/open/" + rel, enc)
+                    out = go()
+                    self.assertEqual((a.exists(), b.exists()), (True, False), out)
+
+    def test_U4_sweep_without_candidates_checks_only_the_setting(self):
+        self.ref("%PDF", "issues/open/z.pdf")
+        self.h("a.md", age_days=1)
+        self.assertIn("退避の候補（未受領で 30 日超）: 0 件", self.go_sweep())
+        self.go_sweep("--apply")
+        with self.fresh(case="通常の file"):
+            self.h("a.md", age_days=1)
+            self.ref("x", "refs")
+            self.cfg = self.mk_cfg(keep_referenced=[{"path": "refs", "required": False}])
+            self.stopped(self.go_sweep(rc=2), "refs", "sweep")
+        with self.fresh(case="在るのに無いと言われる"):
+            (self.root / "refs").mkdir()
+            self.h("a.md", age_days=1)
+            self.cfg = self.mk_cfg(keep_referenced=[{"path": "refs", "required": False}])
+            with self.failing(self.root / "refs", FileNotFoundError, stat=True) as seen:
+                rc, out, err = self.in_process("sweep", "--now", NOW_S)
+            self.assertTrue(seen, "誤りを出す所を通っていない")
+            self.assertEqual(rc, 2, out + err)
+            self.stopped(err, "refs", "sweep")
+
+    def test_U5_remind_still_lists_when_references_cannot_be_read(self):
+        self.h("a.md")
+        self.ref("本文\n", "issues/open/note.txt", "cp932")
+        self.ref("%PDF", "issues/open/z.pdf")
+        with self.failing(self.root / "issues/open/y.md", PermissionError) as seen:
+            rc, out, err = self.in_process("remind", "--now", NOW_S)
+        self.assertTrue(seen, "誤りを出す所を通っていない")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("未受領で 30 日を超えたもの: 1 件（a.md）", out)
+
+    def test_U6_sweep_reads_references_behind_a_link(self):
+        for name, link in [("symlink", self.symlink)] + ([("junction", self.junction)] if WIN else []):
+            with self.fresh(kind=name):
+                a, ext = self.h("a.md"), self.outside()
+                (ext / "z.md").write_text("続きは a.md\n", encoding="utf-8")
+                with link("issues/open/ext", ext):
+                    self.go_sweep("--apply")
+                self.assertTrue(a.exists())
+
+
+@unittest.skipUnless(WIN, "長さの上限は Windows だけ")
+class TestLongReferencePaths(CleanupBase):
+    def put(self, text, length, long_dir=False, enc="utf-8"):
+        """参照先の下に、全体で length 字のパスの file を置く。long_dir なら、親のディレクトリも 260 字を超える。"""
+        d = (self.root / "issues" / "open").resolve()
+        while len(str(d)) < (270 if long_dir else 170):
+            d = d / ("d" * 40)
+        name = "n" * (length - len(str(d)) - 1 - 4) + ".txt"
+        f = d / name
+        self.assertEqual(len(str(f)), length)
+        os.makedirs("\\\\?\\" + str(d), exist_ok=True)
+        with open("\\\\?\\" + str(f), "w", encoding=enc) as fh:
+            fh.write(text)
+        return f
+
+    def tearDown(self):
+        shutil.rmtree("\\\\?\\" + str(self.root.resolve()), ignore_errors=True)
+        super().tearDown()
+
+    def test_L1_references_in_long_paths_are_read(self):
+        for length, long_dir in ((239, False), (240, False), (259, False), (260, False), (300, False), (330, True)):
+            for text, kept in (("続きは a.md\n", True), ("無関係\n", False)):
+                for go in (self.go_release, lambda: self.go_sweep("--apply")):
+                    with self.fresh(length=length, kept=kept):
+                        a = self.h("a.md")
+                        self.put(text, length, long_dir)
+                        out = go()
+                        self.assertEqual(a.exists(), kept, out)
+
+    def test_L2_shared_path_gets_its_own_prefix(self):
+        m, tail = _load_module(), "\\share\\" + "x" * 240
+        self.assertEqual(str(m._openable(Path("\\\\server" + tail))), "\\\\?\\UNC\\server" + tail)
+
+    def test_L3_message_names_the_path_as_written(self):
+        self.h("a.md")
+        f = self.put("%PDF", 300)
+        err = self.go_release(rc=2)
+        self.assertIn(f"{f} を確かめられない", err)
+        self.assertNotIn("\\\\?\\", err)
+
+    def test_L4_loop_below_a_long_directory_and_dotdot(self):
+        import _winapi
+        for text, kept in (("続きは a.md\n", True), ("無関係\n", False)):
+            with self.fresh(kept=kept):
+                a = self.h("a.md")
+                self.cfg = self.mk_cfg(keep_referenced=["issues/closed/../open"])
+                link = "\\\\?\\" + str(self.put(text, 330, True).parent / "loop")
+                _winapi.CreateJunction(str((self.root / "issues" / "open").resolve()), link)
+                try:
+                    out = self.go_release()
+                finally:
+                    os.rmdir(link)
+                self.assertEqual(a.exists(), kept, out)
+
+
+class TestConfigTypes(CleanupBase):
+    DIRS = (5, 0, False, None, "", [], {}, [1])
+    USABLE_DIRS = (0, False, None, "", [], {})  # remind が、今は既定の置き場で一覧を出せている値
+    TRACKED = ("false", "true", "", 0, 1, None, [])
+    SHAPE = {"handoffs_dir": "正しい形: .tmp/handoffs で終わるパスを、空でない文字列で書く",
+             "git_tracked": "正しい形: 引用符を付けずに true か false を書く"}
+
+    def bad(self):
+        yield from (("handoffs_dir", v) for v in self.DIRS)
+        yield from (("git_tracked", v) for v in self.TRACKED)
+
+    def test_C1_wrong_types_stop_with_a_reason_and_change_nothing(self):
+        for key, value in self.bad():
+            with self.fresh(key=key, value=value):
+                old, got = self.h("old.md"), self.doc("got.md")
+                self.receive_at(got, 1)
+                self.cfg = self.mk_cfg(**{key: value})
+                before = self.snapshot()
+                for args in (("receive", str(old)), ("done", str(got)), ("sweep", "--apply", "--now", NOW_S),
+                             ("release", "--issue", self.X)):
+                    err = self.go(*args, rc=2)
+                    self.assertIn(f"config の {key} が不正: {json.dumps(value, ensure_ascii=False)}。{self.SHAPE[key]}", err, args)
+                    self.assertNotIn("Traceback", err)
+                    self.assertEqual(self.snapshot(), before, args)
+
+    def test_C1b_wrong_type_stops_even_with_a_directory(self):
+        self.h("old.md")
+        self.cfg = self.mk_cfg(handoffs_dir=5)
+        self.assertIn("config の handoffs_dir が不正: 5", self.go_sweep("--apply", "--dir", str(self.hd), rc=2))
+
+    def usable(self):
+        yield from (("handoffs_dir", v) for v in self.USABLE_DIRS)
+        yield from (("git_tracked", v) for v in self.TRACKED)
+
+    def remind_warned(self, *keys, args=()):
+        """remind の標準出力。標準エラーにも欄ごとの警告がある事（Stop の hook が見る）を確かめる。"""
+        rc, out, err = self.run_cli("remind", "--now", NOW_S, *args, "--config", str(self.cfg))
+        self.assertEqual(rc, 0, err)
+        for key in keys:
+            self.assertIn(f"警告: config の {key} が不正", err)
+        return out
+
+    def test_C2_remind_keeps_listing_and_tells_the_wrong_value(self):
+        self.h("old.md")
+        self.receive_at(self.doc("got.md"), 1)
+        good = self.go("remind", "--now", NOW_S).splitlines()
+        self.assertEqual(len(good), 2, good)
+        for key, value in self.usable():
+            with self.subTest(key=key, value=value):
+                self.cfg = self.mk_cfg(**{key: value})
+                lines = self.remind_warned(key).splitlines()
+                told = [x for x in lines if x.startswith("[handoff] 確かめられなかった: ")]
+                self.assertEqual(len(told), 1, lines)
+                self.assertIn(f"config の {key} が不正", told[0])
+                self.assertEqual([x for x in lines if x not in told], good)
+
+    def test_C6_remind_with_a_directory_or_two_wrong_values(self):
+        self.h("old.md")
+        good = self.go("remind", "--now", NOW_S).splitlines()
+        self.assertEqual(len(good), 1, good)
+        for wrong, extra in (({"handoffs_dir": 5}, ("--dir", str(self.hd))), ({"handoffs_dir": None, "git_tracked": "false"}, ())):
+            with self.subTest(wrong=wrong):
+                self.cfg = self.mk_cfg(**wrong)
+                lines = self.remind_warned(*wrong, args=extra).splitlines()
+                told = [x for x in lines if x.startswith("[handoff] 確かめられなかった: ")]
+                self.assertEqual([k for k in wrong for x in told if f"config の {k} が不正" in x], list(wrong), lines)
+                self.assertEqual(len(told), len(wrong), lines)
+                self.assertTrue(any("old.md" in x for x in lines), lines)
+
+    def test_C3_remind_tells_a_value_it_cannot_use(self):
+        self.h("old.md")
+        for value in (5, [1]):
+            with self.subTest(value=value):
+                self.cfg = self.mk_cfg(handoffs_dir=value)
+                rc, out, err = self.run_cli("remind", "--now", NOW_S, "--config", str(self.cfg))
+                self.assertEqual(rc, 0, err)
+                self.assertEqual(len(out.splitlines()), 1, out)
+                self.assertTrue(out.startswith("[handoff] 確かめられなかった: config の handoffs_dir が不正"), out)
+                self.assertIn("警告", err)
+
+    def test_C4_received_since_prints_the_same_list(self):
+        self.receive_at(self.doc("got.md"), 0)
+        args = ("remind", "--received-since", self.SINCE, "--now", NOW_S, "--config", str(self.cfg))
+        good = self.run_cli(*args)
+        self.assertEqual((good[0], good[2]), (0, ""))
+        self.assertIn("got.md", good[1])
+        for key, value in (("handoffs_dir", None), ("git_tracked", "false")):
+            with self.subTest(key=key):
+                self.mk_cfg(**{key: value})
+                rc, out, err = self.run_cli(*args)
+                self.assertEqual((rc, out), (0, good[1]))
+                self.assertIn(f"config の {key} が不正", err)
+
+
+class TestReleaseDryRun(CleanupBase):
+    def test_D1_dry_run_names_the_same_files_and_changes_nothing(self):
+        for mode, word in (("delete", "消す予定: "), ("archive", "移す予定: ")):
+            with self.fresh(mode=mode):
+                self.cfg = self.mk_cfg(release_untracked=mode)
+                gone, named, got = self.h("gone.md"), self.h("named.md"), self.h("got.md")
+                self.ref("続きは named.md\n")
+                self.receive_at(got, 1)
+                self.lock.unlink()
+                before = self.snapshot()
+                dry = self.go_release("--dry-run").splitlines()
+                self.assertEqual(self.snapshot(), before)
+                self.assertEqual([x for x in dry if x.startswith(word)], [word + str(gone.resolve())])
+                kept = [x for x in dry if x.startswith("残す（")]
+                self.assertEqual(len(kept), 2, dry)
+                self.assertEqual(len(dry), 3, dry)
+                real = self.go_release().splitlines()
+                self.assertEqual([x for x in real if x.startswith("残す（")], kept)
+                self.assertEqual((gone.exists(), named.exists(), got.exists()), (False, True, True))
+
+    def test_D3_dry_run_tells_tracked_files_will_be_deleted_even_with_archive(self):
+        self.cfg = self.mk_cfg(git_tracked=True, release_untracked="archive")
+        for name in ("in.md", "out.md", "unknown.md"):
+            self.h(name)
+        m = _load_module()
+        with mock.patch.object(m, "_git_tracked", lambda p: {"in.md": True, "out.md": False}.get(p.name)):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg), "--dry-run")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(sorted((x.split(": ")[0], Path(x.split(": ", 1)[1]).name) for x in out.splitlines()),
+                         [("消す予定", "in.md"), ("移す予定", "out.md"), ("移す予定", "unknown.md")])
+
+    def test_D2_dry_run_stops_when_it_cannot_check(self):
+        self.h("gone.md")
+        self.ref("%PDF", "issues/open/z.pdf")
+        self.assertIn("を確かめられない", self.go_release("--dry-run", rc=2))
+
+    def test_D4_dry_run_does_not_wait_for_the_lock(self):
+        self.h("gone.md")
+        self.hold_lock()
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg), "--dry-run")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("消す予定: ", out)
 
 
 if __name__ == "__main__":
