@@ -1,0 +1,515 @@
+{
+ "purpose": "公開されている日本語を直す skill 5 つから、直す前後の意味の比べ・数値と否定と条件の検査・仕込みの文書での試しの 3 つを取り込んだ時の、採った所・採らなかった所・理由・ライセンスの記録。作業や審査に当てる観点ではない",
+ "adopted_on": "2027-01-01",
+ "decisions": {
+  "採る": "この skill か、この時の比べに入れた",
+  "一部採る": "理由に書いた分だけを入れた",
+  "扱い済み": "今ある決まりが同じ事を求めている",
+  "採らない": "理由を書いて入れない",
+  "対象外": "上の 3 つの外"
+ },
+ "sources": [
+  {
+   "id": "yomiyasu",
+   "url": "https://github.com/nanaism/yomiyasu",
+   "commit": "c39bffbcac7461f8d93c4f7c0c379d691ad947bc",
+   "retrieved_on": "2027-01-01",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2026 nanaism",
+   "read": "skills/yomiyasu/SKILL.md・references/rephrase-test.md・references/review-points.md は全文。scripts/yomiyasu_diff.py は先頭の説明と定義の名前だけ。evals/comparison_benchmark.md と docs/limitations.md は前半だけ。references の残り・scripts の残り・README・articles は読んでいない"
+  },
+  {
+   "id": "natural-japanese",
+   "url": "https://github.com/coji/natural-japanese",
+   "commit": "840bd400cbcb64c8b64d492a144da54fc05776c5",
+   "retrieved_on": "2027-01-01",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2026 coji",
+   "read": "skills/natural-japanese/SKILL.md・scripts/newfacts.py・dev/ct-eval/README.md は全文。dev/ct-eval は prompts/judge.txt と prompts/judge-rewrite.txt と fixtures/postmortem-planted.md の全文、その expected.json と fixtures/ringi-clean.md と RESULTS.md の前半、eval.py の関数の名前まで。skills/critical-thinking・references・ほかの script は読んでいない"
+  },
+  {
+   "id": "textlint-rule-preset-ai-writing",
+   "url": "https://github.com/textlint-ja/textlint-rule-preset-ai-writing",
+   "commit": "be7718490bbe441d34c27867bc6c60a581bdaf58",
+   "retrieved_on": "2027-01-01",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2025 azu",
+   "read": "README.md の全文。src と docs は読んでいない"
+  },
+  {
+   "id": "textlint-rule-preset-ai-words-ja",
+   "url": "https://github.com/p1ass/textlint-rule-preset-ai-words-ja",
+   "commit": "7c2aabdea39f8322ba0e0ccccf949446d58a5fdb",
+   "retrieved_on": "2027-01-01",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2026 p1ass",
+   "read": "README.md の全文。src と ai-words.json は読んでいない"
+  },
+  {
+   "id": "humanizer-ja",
+   "url": "https://github.com/gonta223/humanizer-ja",
+   "commit": "35d59240a1fc919fae818f55c76dd3f8205c79f1",
+   "retrieved_on": "2027-01-01",
+   "license": "MIT",
+   "copyright": "Copyright (c) 2025 Siqi Chen (original: blader/humanizer) と Copyright (c) 2026 SuguruKun_ai (Japanese version: humanizer-ja)",
+   "read": "SKILL.md の全文と README.md の前半"
+  }
+ ],
+ "items": [
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 2章 Step 2 の 3、rephrase-test.md 1・2章",
+   "finding": "直す案を 1 つ書き、原文と 6 点で比べ、1 つでも変わる案は捨てて原文を残す",
+   "decision": "採る",
+   "reason": "利用者の依頼の 1。SKILL.md「直す時の守り」の比べる段と references/meaning-check.md。文と例は自分で書いた"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 2章 Step 2 の 3、rephrase-test.md 1章",
+   "finding": "捨てた後、通るまで案を作り直して試さない",
+   "decision": "一部採る",
+   "reason": "SKILL.md の段落。ただし blocker と差別につながる表現は、今の守りが必ず直すと決めているので、誤っている点だけを根拠に合わせて直す。規則に当たる所は、別の直し方を 1 度だけ試す（守り no-over-correction が、規則に当たる形は直すと決めているため）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」3・「文書の立場と文末」",
+   "finding": "許可・能力・義務・保証も言い切りの強さに入れる",
+   "decision": "採る",
+   "reason": "6 点の「言い切りの強さ」。SKILL.md と meaning-check.md"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」4",
+   "finding": "文の働き（評価・説明・依頼・予定）と時制を変えない",
+   "decision": "採る",
+   "reason": "7 つ目の点にせず、6 点の「誰が誰に」（頼むのか、説明するのか）・「何の話か」（評価を目標にしない）・「数値・名前・時期」（済んだ事と予定）で見る。meaning-check.md"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」1・2・「段落と文の論理構造」",
+   "finding": "主張と比重、理由・目的・順序のつながりを保つ。文を分けるのは、つながりをつなぎ言葉で残せる時だけ",
+   "decision": "採る",
+   "reason": "6 点の「何の話か」と、対比を直した後の確かめ。meaning-check.md"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」の段落",
+   "finding": "書き直す前に、文の種類を内部のメモに全部記録する",
+   "decision": "採らない",
+   "reason": "直す所ごとに原文と並べて比べれば足りる。全文の種類を書き出すと、直さない文まで扱う事になる"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "rephrase-test.md 1章",
+   "finding": "削る案は、削る部分にしか無い主張・条件・数値・期限があるかで比べる",
+   "decision": "採る",
+   "reason": "meaning-check.md の「比べ方が違う直し」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "rephrase-test.md 3章、SKILL.md「否定対比の整理」",
+   "finding": "「A ではなく B」で A を消す案は、別の問いで確かめる。迷えば残す",
+   "decision": "一部採る",
+   "reason": "A を残すかどうかは、今の規則 8（A だと書いた文が本文にあるか、読み手の誤解や退けた仮説か）が決めているので変えない。採るのは、残りの 5 点を比べる事と、消した A が並べる側・目的の側へ移っていないかを見る事だけ"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "rephrase-test.md 3章、SKILL.md「2文の否定対比」",
+   "finding": "否定と肯定の 2 文を 1 文にまとめて否定を残す",
+   "decision": "採らない",
+   "reason": "規則 8 が B だけを書くと決めている。向きが逆"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "rephrase-test.md 2章",
+   "finding": "約 30 件を 30 件にしない。条件と、それが掛かる動作を変えない。伝聞や推量を言い切りにしない",
+   "decision": "採る",
+   "reason": "meaning-check.md の表。例文は作り直した"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」・「主語と目的語の明確化」、rephrase-test.md 3章の例",
+   "finding": "「〜することができる」を「〜できる」にする、前後から決まる主語を補う、は同じと見る",
+   "decision": "採る",
+   "reason": "meaning-check.md の「違いに数えない直し」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "rephrase-test.md 4章",
+   "finding": "残した所と、変わってしまう点を書く。直していない所を直したと書かない",
+   "decision": "採る",
+   "reason": "前半は「書き手への質問」の欄に書く（新しい欄は作らない）。後半は扱い済み（「直した時の出力形式」の 2「直した箇所と理由」と、「直していない」と書く決まり）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「情報の不増補」「主語と目的語の明確化」",
+   "finding": "原文に無い人・原因・数値を足さない。分からなければ尋ねる",
+   "decision": "扱い済み",
+   "reason": "SKILL.md の守り no-added-content・ask-the-writer"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「段落と文の論理構造」",
+   "finding": "締めの文を削る前に、そこにしか無い数値・条件・例外が無いかを見る",
+   "decision": "採る",
+   "reason": "meaning-check.md の削る案の見方と同じ物"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「案内用の見出し」",
+   "finding": "見出しを短くする時、見出しにあった条件と結論を本文へ移す",
+   "decision": "採る",
+   "reason": "meaning-check.md の「比べ方が違う直し」（規則 7 で見出しを名詞句にする時）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「直訳語」「文長と読点」「太字とラベル」ほか 1 章の残り",
+   "finding": "直訳語・読点・ラベル・装飾の直し方",
+   "decision": "対象外",
+   "reason": "利用者の依頼の 3 つの外。今の規則 11〜19 と criteria の観点が受け持つ"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「比喩動詞」",
+   "finding": "働きが一読で分かる無生物の主語は残す",
+   "decision": "採らない",
+   "reason": "今の規則 1 と向きが違う。規則と採点の軸を変える事になるので、この課題では扱わない"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「大げさな名詞」",
+   "finding": "正本・ゲート・台帳・契約を役割の語に直す",
+   "decision": "採らない",
+   "reason": "前に「禁止語に足さない」と決めた物（正本・台帳・ゲートは CR-257 の記録、契約は ai-habits-adoption.tsv）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "scripts/yomiyasu_diff.py、review-points.md 2章",
+   "finding": "直す前後を比べ、数値・否定の変化を、確かめる場所として出す。意味が同じだという証明ではない",
+   "decision": "採る",
+   "reason": "利用者の依頼の 2。scripts/check_meaning_drift.py。コードは写さず、数値・否定・条件の 3 種だけを標準ライブラリで作った"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "scripts/yomiyasu_diff.py、review-points.md 2章",
+   "finding": "文体の硬化・勢い・敬語の度合い・気持ちの語・引用の書き方・足した担当・許可と能力の検査、合否の終了コード、全文の差分",
+   "decision": "採らない",
+   "reason": "利用者の依頼は数値・否定・条件の小さな検査。足すのは、実際の直しで見落としが出てから（KH-0020）。許可と能力は、直す人が 6 点の比べで見る"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "review-points.md 冒頭",
+   "finding": "候補が無いことは、意味が保たれた証明ではない。候補を消すための言い換えをしない",
+   "decision": "採る",
+   "reason": "前半は SKILL.md の検査の段と、script の出力の最後の行。後半は meaning-check.md の「機械の検査」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "review-points.md 2章",
+   "finding": "「が」「を」の入れ替え、問いから平叙への変化、否定対比の逆転、かぎかっこの中・コード・URL・宛名の変化、限定の掛かる先、確かさの段階、未定・調査中などの状態の語、足した約束・保証・因果を機械で見る",
+   "decision": "採らない",
+   "reason": "見る事そのものは 6 点の比べに入れた（誰が誰に・範囲と条件・言い切りの強さ・時期・何の話か）。問いの文は「誰が誰に」の見方に足した。機械で見るには語の一覧が要り、正しい言い換えでも多く出るので、見落としが出てから足す（KH-0020）。「〜の範囲では」は検査の条件の語にも入れていない"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "rephrase-test.md 2章、SKILL.md「情報の不増補」",
+   "finding": "否定・限定・条件は、消えた時だけでなく足した時も違うと見る。限定を隣の文へ広げない",
+   "decision": "採る",
+   "reason": "meaning-check.md の「6 点」。検査も増えを出す"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「主語と目的語の明確化」ほか（natural-japanese SKILL.md 3章にもある）",
+   "finding": "2 通りに読める所は、選ばずに聞く",
+   "decision": "扱い済み",
+   "reason": "守り ask-the-writer と blocker の single_meaning。meaning-check.md の blocker の表に見方を書いた"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 1章「主語と目的語の明確化」",
+   "finding": "語順を変えたら、述語ごとの主語を原文と比べる",
+   "decision": "採る",
+   "reason": "meaning-check.md の「誰が誰に」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 2章",
+   "finding": "まとめて置き換えず、1 か所ずつ直す",
+   "decision": "採る",
+   "reason": "SKILL.md の段落の「直す所ごとに」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 2章",
+   "finding": "読みやすくなった点を言えない案は採らない",
+   "decision": "扱い済み",
+   "reason": "守り no-over-correction（読み手の理解を妨げる所から直し、好みの差は残す）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md Step 5 の周り",
+   "finding": "直した後に検査をもう一度動かす",
+   "decision": "採る",
+   "reason": "meaning-check.md の「機械の検査」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "docs/limitations.md",
+   "finding": "合格の条件を、測る前に決める",
+   "decision": "採る",
+   "reason": "この課題の比べの計画"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 1章「比喩動詞」ほか、rephrase-test.md 2章（natural-japanese SKILL.md 3章にもある）",
+   "finding": "言い換える語の意味の広さと、含み（ほめる・けなすの向き、うっかり・〜てしまった）を変えない",
+   "decision": "採る",
+   "reason": "meaning-check.md の表の下の段落"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」2",
+   "finding": "比べる相手と差を残す。大事さの評価を頻度の評価に変えない",
+   "decision": "採る",
+   "reason": "meaning-check.md の「何の話か」"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「最優先ルール」の段落",
+   "finding": "例え・反語・仮の話を、言い切り・疑問・予定に変えない",
+   "decision": "採る",
+   "reason": "meaning-check.md の「言い切りの強さ」（例え話と仮の話）と「誰が誰に」（尋ねる文と、答えを求めていない問いかけ）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md 2章",
+   "finding": "直す所を減らすための確かめではない",
+   "decision": "採る",
+   "reason": "SKILL.md の段落の終わり（規則に当たる所に案を書かない理由にしない）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「情報が足りない場合の暫定文」",
+   "finding": "主張を質問の欄へ移したり、伝聞に変えたりしても、本文で保った事にはならない",
+   "decision": "扱い済み",
+   "reason": "守り keep-certainty（伝聞に変えない）と、「直す時の守り」の終わりの段落（文を残して質問の欄に書く）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「実行するコマンド」と Step 5、review-points.md 4章（写しを残すのは natural-japanese SKILL.md 6章）",
+   "finding": "直す前の写しを残して比べる。検査を動かせない時は、目で見て、していないと書く",
+   "decision": "採る",
+   "reason": "SKILL.md の検査の段。版の履歴から前の中身を取り出して比べる選び方は、写しがあれば足りるので作らない"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "docs/limitations.md の前半、dev/ct-eval/README.md（natural-japanese）の「測るもの」",
+   "finding": "どの版の答えかを伏せ、同じ回にまとめて、2 つの判定役に渡す",
+   "decision": "採る",
+   "reason": "この課題の比べ"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 3章（概数と推量は humanizer-ja SKILL.md の 18 番と、終わりの注意にもある）",
+   "finding": "中身のある打ち消し、正確な概数、正当な推量は残す。条件や帰結を持つ文は、似ていても繰り返しと見ない。削って文が成り立たなければ残す",
+   "decision": "採る",
+   "reason": "meaning-check.md の「6 点」と、削る直しの行（最後の 1 つも同じ行）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「段落と文の論理構造」",
+   "finding": "見聞きした日時を、出来事の日時にしない",
+   "decision": "採る",
+   "reason": "6 点の「数値・名前・時期」に含まれる（別の文は足さない）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md「太字とラベル」の節",
+   "finding": "ラベルを文に入れる時、ラベルにしか無い語を落とさず、条件と否定の掛かる範囲が変わったら戻す",
+   "decision": "採る",
+   "reason": "6 点の「範囲と条件」と、meaning-check.md の削る直しの行に含まれる（別の文は足さない）"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 3章",
+   "finding": "2 通りに読める比喩を 1 つの読みに決めて直した時、どう読んだかを報告に書く",
+   "decision": "採らない",
+   "reason": "今の skill は、本文から決まらない読みを選ばずに聞く（single_meaning）。本文から決まる時は、報告を足さなくても原文と照らせる"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md Step 4、review-points.md 冒頭",
+   "finding": "検査の後の直しは 1 回に限る",
+   "decision": "採らない",
+   "reason": "直した所にまた候補が出た時に、読み比べずに終わる形になる。候補は合否でないので、終わらなくなる心配も無い"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/README.md「測るもの」、scripts/newfacts.py の説明",
+   "finding": "直す役が SKILL.md を本当に読んだかを確かめる。検査の候補を、判定役の結果と並べて当たり具合を見る",
+   "decision": "採る",
+   "reason": "この課題の比べの記録"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "SKILL.md Step 5",
+   "finding": "最終稿の hash を記録して照合する",
+   "decision": "採らない",
+   "reason": "直す人が自分で使う手順で、記録を足す理由が無い（KH-0020）"
+  },
+  {
+   "source": "yomiyasu",
+   "location": "evals/comparison_benchmark.md",
+   "finding": "点数で前後を比べる",
+   "decision": "採らない",
+   "reason": "その file 自身が、意味が保たれた合格の例ではないと断っている"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md「いちばん大事な規則」",
+   "finding": "元に無い事実・確かさの変化・数の枠組み・一般論を足さない",
+   "decision": "扱い済み",
+   "reason": "守り no-added-content・keep-certainty。「理由は 3 つある」のような数を足す形だけ、meaning-check.md の数値の例に入れた"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 3章",
+   "finding": "冒頭の要約と見出しを直す時、本文の条件を落とさない",
+   "decision": "採る",
+   "reason": "meaning-check.md の見出しと冒頭の要約の行（本文の条件が落ちて、本文より強い主張になっていないか）"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 5章",
+   "finding": "「無効でない限り」と「有効なら」は、未設定の時に違う",
+   "decision": "採る",
+   "reason": "meaning-check.md の「範囲と条件」。例文は作り直した"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 3章「演出の言葉」",
+   "finding": "演出の語は、削っても文が同じ事を言う時だけ削り、別の強める語に替えない",
+   "decision": "採る",
+   "reason": "meaning-check.md の強める語と演出の語の行"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 3章",
+   "finding": "数字が食い違っていても直さず、書き手に伝える",
+   "decision": "採る",
+   "reason": "meaning-check.md の表の下の段落（食い違う数）"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 3章「言い回しは、ふだんの言葉に戻す」、6章「読み手の分野の言葉と照らし合わせる」",
+   "finding": "比喩・直訳・擬人化を元の中身の言葉に戻す",
+   "decision": "対象外",
+   "reason": "利用者の依頼の 3 つの外。今の規則 12 と calque-terms.json が受け持つ"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "scripts/newfacts.py",
+   "finding": "直した文書にだけある数値・固有名詞・英字の語を一覧にする",
+   "decision": "一部採る",
+   "reason": "数値の増えは check_meaning_drift.py が出し、単位を書き添えただけの違いは出さない。固有名詞は形態素解析の部品（外の package）が要るので採らない。英字の語は、英語名に説明を添える正しい直しでも増えるので採らず、6 点の「名前」で見る"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/README.md「素材」",
+   "finding": "欠陥を仕込んだ文書と、仕込んでいない文書を組にする。仕込みの一覧は最初の実行より前に書き、結果を見て足さない",
+   "decision": "採る",
+   "reason": "利用者の依頼の 3。この課題の比べの作り方と、SKILL.md の評価シナリオ"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/README.md「測るもの」",
+   "finding": "直せた・本文では直さず書き手への問いに回した・残った・持ち込みを、回数を重ねて数える",
+   "decision": "採る",
+   "reason": "この課題の比べの数え方（直った、残して聞いた、残った、意味を変えた、直さなくてよい所を変えた）。聞く方を正しい扱いに数えるのは、skill が残して聞くと決めた型だけにした"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/README.md「使い方」",
+   "finding": "判定は、直したモデルと別のモデルにする",
+   "decision": "採る",
+   "reason": "この課題の比べ（直す役と数える役を別のモデルにした）"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/README.md「限界」",
+   "finding": "一度も落ちない仕込みは見落としが分からないので、細かい仕込みを足す",
+   "decision": "採らない",
+   "reason": "結果を見て仕込みを足すと、前と後の比べの条件が動く。落ちなかった仕込みは記録に書き、次に作る時に使う"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/README.md「測るもの」",
+   "finding": "取り違えた組を渡して、判定が緩くないかを確かめる",
+   "decision": "採る",
+   "reason": "この課題の比べ（罠を 4 つ変え、癖を 2 つ残した答えを 1 つ混ぜ、数える役が見つけるかを見る）"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "SKILL.md 冒頭の規則と 3章",
+   "finding": "文と文の間に、元に無いつなぎの言葉を足さない",
+   "decision": "採る",
+   "reason": "6 点の「何の話か」（理由・目的・順序のつながり）。文を分ける時に「そのため」で残すのは、原文の「〜ので」を移すだけで、足すのではない（この語を足さない例に挙げる取り込み元より、字面では緩い）"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "dev/ct-eval/eval.py",
+   "finding": "評価を回す仕組みの全体（自動の判定・模擬の書き手・集計）",
+   "decision": "採らない",
+   "reason": "仕組みを置いておく費用が大きい。skill を変えた時に、前と後を数回ずつ動かして比べれば足りる（KH-0020）。素材も写さず、作り直した。直した物を読む人の役に渡して返事を見る評価（outcome.py）も、同じ理由で作らない"
+  },
+  {
+   "source": "natural-japanese",
+   "location": "skills/critical-thinking",
+   "finding": "決裁者の目で中身を問う検査",
+   "decision": "採らない",
+   "reason": "文体でなく中身の話。入れるなら別の skill になる"
+  },
+  {
+   "source": "textlint-rule-preset-ai-writing",
+   "location": "README.md「含まれるルール」",
+   "finding": "絵文字・誇張・冗長の検出",
+   "decision": "扱い済み",
+   "reason": "規則 3・11・14、criteria/concision.json、references/phrases.md。textlint と node の部品は入れない"
+  },
+  {
+   "source": "textlint-rule-preset-ai-writing",
+   "location": "README.md「含まれるルール」",
+   "finding": "箇条の太字ラベル、コロンの後にブロックが続く形の検出",
+   "decision": "対象外",
+   "reason": "利用者の依頼の 3 つの外。太字ラベルは、前の取り込み（ai-habits-adoption.tsv）で採らないと決めた"
+  },
+  {
+   "source": "textlint-rule-preset-ai-words-ja",
+   "location": "README.md「検出する単語」",
+   "finding": "癖の単語の一覧（効く・正本・検査・入口など）",
+   "decision": "採らない",
+   "reason": "ふつうの用語を多く含み、単語だけでは癖と決められない。利用者の依頼の 3 つの外"
+  },
+  {
+   "source": "humanizer-ja",
+   "location": "SKILL.md「誤検知ガード」",
+   "finding": "引用文・固有名詞・題名・その表現を論じている例文の中は書き換えない",
+   "decision": "採る",
+   "reason": "meaning-check.md の表の下の段落（引いてきた文と名前）"
+  },
+  {
+   "source": "humanizer-ja",
+   "location": "SKILL.md 2・17・18、「声」を入れる",
+   "finding": "「と言えるでしょう」を言い切る、体験と意見を 1 つずつ足す",
+   "decision": "採らない",
+   "reason": "守り keep-certainty・no-added-content と逆の向き"
+  },
+  {
+   "source": "humanizer-ja",
+   "location": "SKILL.md のほかの型",
+   "finding": "定型の評価語・三点セット・接続詞・前置きなど 30 の型",
+   "decision": "対象外",
+   "reason": "利用者の依頼の 3 つの外。今の規則と references が受け持つ"
+  }
+ ]
+}

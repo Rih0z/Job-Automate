@@ -86,6 +86,7 @@ EXCLUDED = {  # 「script」か「script と引数」 → 回さない理由
     S + "slide-japanese-review/scripts/check_ja_slide.py": _ARTIFACT,
     S + "slide-clarity-review/scripts/finalize_review.py": _ARTIFACT,
     S + "stop-ai-slop-jp/scripts/check_concision.py": _ARTIFACT,
+    S + "stop-ai-slop-jp/scripts/check_meaning_drift.py": _ARTIFACT,
     S + "handoff-cold-read/scripts/handoff_digest.py": _ARTIFACT,
     S + "handoff-cold-read/scripts/run_cold_read.py": _ARTIFACT + "。別の claude を起動する",
     S + "progress-report-format/scripts/render_report.py": _ARTIFACT,

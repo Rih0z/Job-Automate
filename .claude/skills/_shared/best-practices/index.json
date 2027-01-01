@@ -293,6 +293,10 @@
     {
       "path": ".claude/review-history",
       "reason": "審査と採点の記録。書いた時の根拠の写しなので、出典が古くなっても直さない"
+    },
+    {
+      "path": ".claude/skills/stop-ai-slop-jp/references/oss-skills-adoption.json",
+      "reason": "公開されている skill から採った所・採らなかった所と理由の記録で、作業や審査に当てる項目の集まりではない。commit を固定した過去の判断なので、出典の古さは、取り込み元をもう一度見る時に commit と取得日を見る"
     }
   ],
   "migrating_allowlist": []

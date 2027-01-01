@@ -149,7 +149,7 @@
             ],
             [
               "<a href=\"../.claude/skills/stop-ai-slop-jp/SKILL.md\"><code>stop-ai-slop-jp</code></a>",
-              "AI で書いた日本語の文章から、書き手の見えない言い回しや大げさな表現など、AI らしい癖を見つけて、原文に無い人や数値を足さずに直し、採点する。足りない事は書き手への質問にして返す。記事・報告書・メールなどの文章が対象で、スライドの文面は <code>slide-japanese-review</code>、事実の裏取りは <code>source-verification-scan</code>。元は <a href=\"https://github.com/iKora128/stop-ai-slop-jp\"><code>iKora128/stop-ai-slop-jp</code></a>（<code>MIT</code> ライセンス）で、写しを同梱している。"
+              "AI で書いた日本語の文章から、書き手の見えない言い回しや大げさな表現など、AI らしい癖を見つけて、原文に無い人や数値を足さずに直し、採点する。直す案は原文と意味を比べ、意味が変わる案は捨てる。足りない事は書き手への質問にして返す。記事・報告書・メールなどの文章が対象で、スライドの文面は <code>slide-japanese-review</code>、事実の裏取りは <code>source-verification-scan</code>。元は <a href=\"https://github.com/iKora128/stop-ai-slop-jp\"><code>iKora128/stop-ai-slop-jp</code></a>（<code>MIT</code> ライセンス）で、写しを同梱している。"
             ],
             [
               "<a href=\"../.claude/skills/review-gate/SKILL.md\"><code>review-gate</code></a>",
