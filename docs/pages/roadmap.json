@@ -278,7 +278,7 @@
               "1",
               "受け手（2027-01-01〜）",
               "進行中",
-              "まだ無い（置き場を確かめ中）",
+              "<a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>",
               "",
               "<code>CR-257</code>（記事の観点を足した、同じ skill の前の課題）"
             ],
@@ -2164,7 +2164,7 @@
           "blocks": [
             {
               "type": "p",
-              "html": "正本の docs: まだ無い（置き場を確かめ中）"
+              "html": "正本の docs: <a href=\"design-philosophy.html#sec-best-practices\">ベストプラクティスを出典つきで集めて使う仕組み</a>"
             },
             {
               "type": "p",
