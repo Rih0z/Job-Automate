@@ -21,12 +21,15 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 
 群 C は要素数が多いので `kind` ごと（principle / process / rules / hooks / skill / command / asset / claude-md-section / skill-group）に小分けして提示する。`domain-skills-group` は先に業務カテゴリ（business-planning / content-creation / ops-management / research-intelligence / design・mcp）で該当有無を聞き、該当カテゴリの skill だけを個別に提示する。
 
+改善のループ（気づいた問題を記録し、直し、決まりに入れ、効いたかを確かめ、移植元へ返す流れ）の要素のうち、群 C の 6 つは、[improvement-loop.md](improvement-loop.md) の表を見せて、群 C の最初に 1 問で聞く。選択肢は「組で入れる」（6 つ全部）・「一部を選ぶ」・「入れない」で、既定は「入れない」。「一部を選ぶ」の時だけ、6 つを群 C の聞き方で聞く。この 1 問は群 A・B の採否を変えない（外した群 B の要素は、組で入れても外したまま）。この 6 つは、後の群 C の問いには出さない。再同期では、この 1 問を出さず、新しい要素だけを示す（0-6）。前に `claude-md-response-rules` を選んだ対象では、`claude-md-discovery-log` はそこから分けた要素なので、前の選択と `decided_by` を引き継ぎ、分けた事を伝える（前に外した対象には再提案しない）。
+
 ## 0-3. 選択を取る
 
 - **対話が可能な時**: `AskUserQuestion` を使う。ツールの制約は **1 回の呼び出しで最大 4 問・各問の選択肢は 2〜4 個・header は 12 文字以内**なので、群 C は「4 択 × 最大 4 問 = 1 呼び出し」を単位に分割し、**先に問数と呼び出し回数の見込みを 1 行で宣言**してから始める（例: 「著者嗜好 30 要素 → 8 問・2 呼び出し」）。選択肢の label は要素 id、description は台帳の `summary` を使う。`multiSelect: true`。群 B は、表を見せた後に「外す要素はあるか」を 1 問で聞く。選択肢は「全部採用する」と「外す物がある」の 2 個にし、後の方なら、外す要素の id を自由な文で受ける（群 B は選択肢の上限より多いので、要素を選択肢に並べない。群 A は聞かない）。
 - **Step 0 の質問はメインセッションで行う**: `AskUserQuestion` は Agent ツールで起動した subagent 内では使えない。本スキルが subagent や `context: fork` で走っていて利用不可を検知した場合は、default で進めずに「Step 0 の選択が必要」と親セッションへ返す（ユーザーがいるのに非対話扱いにしない）。
 - **対話が不可能な時**（メインセッションで `AskUserQuestion` が利用不可 / エラーを返す・headless 実行・ユーザー応答が得られない）: `default_selection` のみ採用する（A = 採用、B = 採用、C = 非採用、D = 除外）。**この場合は最終報告の冒頭に「著者嗜好要素はデフォルト非採用で生成した。`harness-selection.json` を編集して再実行できる」と明記する**。推測でユーザーの好みを補わない。
 - **依存関係の検証**: 選んだ要素の `depends_on` に非選択の要素があれば、その組合せは成立しないことを示して**選び直させる**（例: `session-restore-hook` を選ぶには `handoff-management` と `issue-lifecycle` と `hooks-reference-set` が要る）。`soft_depends_on` は**警告のみ**で成立させ、台帳の `note` に従う縮退形で採用する。
+- **改善のループの切れる段**: 確定の前に、improvement-loop.md の表の段ごとに、要る要素のうち、選ばず、その働きの全部を対象が自分で持つわけでもない物を探し、欠けのある段を「段 6（決まりへの反映）が切れる: 欠け `knowhow-ledger`。次の作業が同じ誤りをする」の形で 1 行ずつ利用者に示す。示すだけで、選び直しを求めない。「入れない」を選んだ時（6 つとも選ばない時）だけは「改善のループは入れない」の 1 行でよい。対象が自分で持つので欠けに数えない要素は、「段 1（発見）は対象の `<置き場>` が受け持つ」と示す（置き場が要素の契約と同じ時の扱いは improvement-loop.md）。再同期でも、新しい要素を決めた後に同じ行を示す。対話できない時は、最終報告の「由来別の選択結果」に同じ行を書く。
 - **「全部入れて」への対応**: ユーザーがそう言った場合も群 D は入れない。群 C を全採用する時は、要素数と生成される rules / hooks の量を 1 行で示した上で確定する（過剰生成に気付く機会を残す。スケール調整の原則と同じ）。
 - **skill レビュー gate（`skill-review-gate-hook`）**: 群 C の hooks に入る。既定は取り込まない。取り込む場合も、`settings.json` への hook 登録（Stop・SessionStart・PostToolUse の `Write|Edit|MultiEdit|NotebookEdit`）と負債台帳の作成は対象 repo 側で利用者が行う。台帳は対象の skill 一覧から新規に作り、元の repo の台帳はコピーしない。
 
@@ -68,11 +71,11 @@ SKILL.md 本体の生成手順 Step 0 から参照する supporting file。対�
 - `template.md` の各ブロックには対応する要素 id が `<!-- id: ... -->` で付いている。非選択 id のブロック（複数 id の行はその断片）は削除する。
 - `rubric.md` の各項目には要素 id 列がある。**id 列の全要素が非選択の項目**は「opt-out 宣言済み」として Y 扱い（`decided_by` の値は問わない）。1 つでも選択されていれば、選択された id の観点で Y/N を判定する。Step 7 のレビュアにも `harness-selection.json` の完全パスを渡し、同じ基準で判定させる。
 - skills / commands のコピー: 各要素の `skills[]` / `commands[]` を対象の `.claude/skills/` / `.claude/commands/` へコピーする（`skill-group` は選択記録の `skills[]` に列挙したものだけ）。`files[]` は**同じ相対パス**へコピーする（参照元の SKILL.md / command がそのパスで Read するため。対象に `workflows/software-development/` 等が生まれるが、台帳登録済みの付随物であり突合レビューの「混入」判定からは除外される）。台帳の summary / note で「対象固有に調整する」とある要素（例: `skill-review-gate` の criteria JSON）は対象固有に調整する。`third-party` は無改変で LICENSE と作者表記を保つ。
-- 最終報告に「選択記録の完全パス」「群 C で採用した要素の一覧」「群 B で外した要素と理由（`decided_by` の値を問わず全部）」「`decided_by: scale` で落とした要素」を含める。
+- 最終報告に「選択記録の完全パス」「群 C で採用した要素の一覧」「群 B で外した要素と理由（`decided_by` の値を問わず全部）」「`decided_by: scale` で落とした要素」「改善のループの切れる段（0-3）」を含める。
 
 ## 0-6. 再セットアップ・同期時
 
-再同期には移植元 clone が要る（`provenance.json` と `provenance-check.sh` はそこにしか無い）。対象の直下の clone で `git pull` する。gitignore されているため無いメンバーは同じ場所に再 clone する。対象に `harness-selection.json` が既にある場合は先に Read し、`selected: false, decided_by: "user"` の要素を**再提案しない**（ユーザーが「再検討したい」と明示した時のみ再提示）。台帳側に新要素が増えていれば `--selection` 検証が「entry が無い」と報告するので、その新要素だけを提示して追記する。`decided_by: "scale"` で落とした要素は前提（規律の有無・規模）が変わりうるので再同期時に再提示してよい。
+再同期には移植元 clone が要る（`provenance.json` と `provenance-check.sh` はそこにしか無い）。対象の直下の clone で `git pull` する。gitignore されているため無いメンバーは同じ場所に再 clone する。対象に `harness-selection.json` が既にある場合は先に Read し、`selected: false, decided_by: "user"` の要素を**再提案しない**（ユーザーが「再検討したい」と明示した時のみ再提示）。台帳側に新要素が増えていれば `--selection` 検証が「entry が無い」と報告するので、その新要素だけを提示して追記する（前からある要素を分けた物は 0-3 のとおり、前の選択を引き継ぐ）。`decided_by: "scale"` で落とした要素は前提（規律の有無・規模）が変わりうるので再同期時に再提示してよい。
 
 ## 突合レビュー（移植完了後）— `harness-setup-review` skill が担う
 

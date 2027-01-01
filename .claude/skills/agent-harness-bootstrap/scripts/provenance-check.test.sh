@@ -34,6 +34,7 @@
 #   T200-T203 C:/ と C:\ の形のパス・コメントの中の入口名・実台帳の local-propagation の hook の登録・壊れた選択記録の --report
 #   T196-T199 契約と共通の検査が読むパスの入口・調べる量の上限・読めない物・選択記録の file 自身（CR-216）
 #   T220-T224 移植元の clone を中身で見つける・deny の違反の理由の文・review-commands だけの移植・調べられない隣と link・gate の要素の script の欠け（CR-75・CR-251）
+#   T225-T227 改善のループの要素（CR-219）: 気づきの記録の契約・一部だけを選んだ時の WARN・組で入れた対象と気づきの記録だけを選ばない対象
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
 #   T210-T217 実台帳の契約（CR-44・CR-41・CR-54）: .env の deny の書き方・通知の script の置き場・選ばない要素に残った参照・外した要素の記録・check の欄の誤り
 #   T160-T162 handoff-management・session-ledger の .gitignore の契約: .tmp/ の代わりに .tmp/* も認める (C12。CR-199)
@@ -934,6 +935,38 @@ gen_real_sel rc/.claude/harness-selection.json "review-commands,skill-review-gat
 t "T224 gate の要素を選び、review-skill がそろっていれば違反 0" 0 "$(runid skill-review-gate-hook --target rc)"
 rm rc/.claude/skills/review-skill/scripts/hook-skill-review-gate.sh
 t "T224 gate の要素を選んだのに、hook の script が無ければ違反 1 件" 1 "$(runid skill-review-gate-hook --target rc)"
+
+# ---------- T225-T227: 改善のループの要素（CR-219。表は improvement-loop.md） ----------
+LOOP=issue-lifecycle,issue-tracker,knowhow-ledger,claude-md-user-request-rule,close-verification-4-steps
+lp_out() { env -u PROVENANCE_ROOT -u PROVENANCE_KNOWHOW bash "$CHECK" "$@" > lp.out 2>&1; }
+lp_sel() { rm -f lp/.claude/harness-selection.json; gen_real_sel lp/.claude/harness-selection.json "$1" "$2"; }
+lp_bad() { [[ -f lp/.claude/harness-selection.json ]] || { echo "選択記録を作れない"; return; }; lp_out --target lp; grep -q '検査が途中で止まった' lp.out && printf '途中停止 '; grep -cE "^C1[12] (claude-md-discovery-log|claude-md-response-rules|${LOOP//,/|}) |^C11 .*'(claude-md-discovery-log|${LOOP//,/|})'" lp.out; }
+rm -rf lp && mkdir -p lp/.claude/rules && printf '# x\n' > lp/CLAUDE.md && printf '{}' > lp/.claude/settings.json
+lp_sel claude-md-discovery-log ""
+t "T225 気づきの記録を選んだのに、CLAUDE.md に discovery-log が無ければ違反 1 件" 1 "$(lp_bad)"
+printf '# x\n別件に気づいたら .tmp/discovery-log.md に 1 行足す。\n' > lp/CLAUDE.md
+t "T225 あれば違反は出ない" 0 "$(lp_bad)"
+lp_sel "" claude-md-discovery-log
+t "T225 選ばない対象に、自前の気づきの記録があっても違反は出ない" 0 "$(lp_bad)"
+lp_sel claude-md-response-rules claude-md-discovery-log; printf '# x\n編集した file の完全パスを書く。\n' > lp/CLAUDE.md
+t "T225 応答ルールだけを選んだ対象は、discovery-log の語が無くても違反は出ない" 0 "$(lp_bad)"
+printf '# x\n' > lp/CLAUDE.md
+t "T225 応答ルールを選んだのに、完全パスの語が無ければ違反 1 件" 1 "$(lp_bad)"
+lp_sel knowhow-ledger ""; lp_out --selection lp/.claude/harness-selection.json
+lp_warn() { grep -c "^WARN selection '$1': soft_depends_on '$2' " lp.out; }
+t "T226 knowhow-ledger だけを選ぶと、足りない 2 つを WARN で知らせ、違反にはしない" "1 1 0" "$(lp_warn knowhow-ledger issue-lifecycle) $(lp_warn knowhow-ledger claude-md-user-request-rule) $(grep -c '^C11 ' lp.out)"
+lp_sel issue-lifecycle ""; lp_out --selection lp/.claude/harness-selection.json
+t "T226 issue-lifecycle だけを選ぶと、足りない 2 つを WARN で知らせ、違反にはしない" "1 1 0" "$(lp_warn issue-lifecycle close-verification-4-steps) $(lp_warn issue-lifecycle claude-md-discovery-log) $(grep -c '^C11 ' lp.out)"
+LP_BP=.claude/skills/_shared/best-practices/general; mkdir -p lp/issues/open "lp/$LP_BP" lp/.claude/skills/issue-lifecycle-tracking; printf "x\n" > lp/.claude/skills/issue-lifecycle-tracking/SKILL.md
+for f in task-management incident-learning ai-agent-operation; do printf '{}' > "lp/$LP_BP/$f.json"; done
+printf -- '---\npaths:\n  - "issues/**"\n---\nissues/open に置く。\n' > lp/.claude/rules/issue-workflow.md
+printf 'negative test をする。\n' > lp/.claude/rules/test-verify.md
+printf '{}' > lp/.claude/knowhow.json; printf '{}' > lp/.claude/issue-tracker.json
+printf '# x\n別件は .tmp/discovery-log.md に足す。決まりは .claude/knowhow.json に入れ、要望の反映先を書く。\n' > lp/CLAUDE.md
+lp_sel "$LOOP,claude-md-discovery-log" ""
+t "T227 6 つを組で入れた対象は、6 つに関わる違反が 0 で、6 つどうしの WARN も出ない" "0 0" "$(lp_bad) $(grep -cE "^WARN selection '[^']*': soft_depends_on '(claude-md-discovery-log|${LOOP//,/|})' " lp.out)"
+lp_sel "$LOOP" claude-md-discovery-log
+t "T227 気づきの記録だけを対象が自分で持つ時も、6 つに関わる違反は 0" 0 "$(lp_bad)"
 
 # ---------- CR-168: 実台帳の commit-identity-gate（設計 plan.md 4 節の P1〜P3） ----------
 CI_CONTRACT=$(python - "$REAL_DIR/provenance.json" harness/gh.json <<'PY'

@@ -144,7 +144,7 @@ SessionStart hook は**本文を注入せず、ポインタと verdict のみ通
 
 **stale handoff 誤受領防止**: 提示する handoff のうち **7 日以上前 / 既に「## 完了」marker 済 / 「次 session 不要」明記**のものは "stale" と注記する。**archive ローテーション**: 未受領のまま 30 日（既定）を超えた handoff は、SessionStart の通知に出たら利用者に確かめずに `handoff_lifecycle.py sweep --apply` を実行して `.tmp/archive/handoffs/` に退避し、context 肥大化を防ぐ（`--apply` を付けない時は一覧だけ。退避は移動なので戻せる。issue から参照されている handoff を残すには、`.claude/handoff-lifecycle.json` の `keep_referenced` に active な issue のディレクトリを書き、`--config` で呼ぶ。参照の判定はファイル名か拡張子なしの名前の出現で、大文字・小文字は区別しない。先頭 60 行に `work_status: in_progress` があるものも移らない。handoff を git で追跡している repo は config に `git_tracked: true` を書くと、移したものを rename として stage し `staged:` 行に出すので、そのパスだけを commit する。台帳が壊れている・参照先が無い・別の sweep が実行中の時は exit 2 で止まるので、その時は退避せず利用者に報告する。退避先に同名があると `-1` が付き、ファイル名で archive を探す仕組みとは合わなくなる。参照の照合の限界: 空白を含む handoff 名は参照されていても一致しない、`work_status: "in_progress"` のように引用符で囲んだ値は除外されない、拡張子なしの名前が一般的な語〈例: plan〉だとどこかに出てくるだけで残り続ける。参照先は、退避の候補がある時だけ、候補の名前に絞って読む）。 <!-- KH-0002 -->
 
-**受領したまま終わらせない**: SessionStart hook（`hook-session-start-setup.sh`）が `.tmp/session-start/<session_id>.json` に session の開始時刻を書き（既にあれば書かない）、Stop hook（`stop-handoff-knowhow-gate.sh`）が `remind --received-since <開始時刻>` で「この session で受領して done していない」handoff を見つけたら、1 回だけ終了を止める。使い終わったなら `done`、続くなら issue の次の一手に書いてから `done` する。別の session だけが受領したと台帳の ID で分かるものでは止めない。受領した session の ID が分からないもの（ID を残す前の受領など）は別の session の分でも止まるので、自分の受領でないと判断して終えてよい（限界は hooks-reference.md の `stop-handoff-knowhow-gate.sh` の行）。
+**受領したまま終わらせない**: SessionStart hook（`hook-session-start-setup.sh`）が `.tmp/session-start/<session_id>.json` に session の開始時刻を書き（既にあれば書かない）、Stop hook（`stop-handoff-knowhow-gate.sh`）が `remind --received-since <開始時刻>` で「この session で受領して done していない」handoff を見つけたら、1 回だけ終了を止める。使い終わったなら `done`、続くなら issue の次の一手に書いてから `done` する。別の session だけが受領したと台帳の ID で分かるものでは止めない。受領した session の ID が分からないもの（ID を残す前の受領など）は別の session の分でも止まるので、自分の受領でないと判断して終えてよい（限界は hooks-reference.md の「移植元から写す 3 本の細かい動き」）。
 
 ### 独自運用: 並走 agent 痕跡 4 軸 recheck（並走衝突防止）
 
@@ -245,7 +245,7 @@ PC 再起動 / session 切断後に進行中タスクを自動検出し、User �
 
 > provenance: author-preference · id: issue-tracker
 
-起票の前に `issue_tracker.py related --text "<題名や要約>"`（issue-lifecycle-tracking skill の `scripts/`。設定は `.claude/issue-tracker.json`）で近い issue を探す。近いものがあれば新規にせず `request` で利用者の要望を追記するか `merge` で統合する。新規にする時は本文に「関連: <候補の相対パス>（別にした理由）」か「関連: なし（related 確認済み）」と、合格の条件（md は `## 合格の条件` の節、確かめ方の分かる文で 1 行以上）を書く（JSON の issue なら `related: [<台帳のパス>#<id>...]` と `acceptance: [<文>...]`）。パスは `.claude/` の親からの `/` 区切りの相対パスで、index に追跡されたものを書く。git commit の前に `check-new` が新規の issue だけを見て、関連が無い・相対パスでない・index に無い・id が無い、または合格の条件が無ければ止める（PreToolUse hook `pre-git-ledger-gate.sh`）。一覧は判断材料で採点はしないので、担保は欄の形の機械検査で取る。
+起票の前に `issue_tracker.py related --text "<題名や要約>" --include-closed --limit 16`（issue-lifecycle-tracking skill の `scripts/`。設定は `.claude/issue-tracker.json`）で近い issue を探す。終えていない近いものがあれば新規にせず `request` で利用者の要望を追記するか `merge` で統合する。終えた issue と同じ問題なら、そこには足さず、新規に起票して相互リンクする。新規にする時は本文に「関連: <候補の相対パス>（別にした理由）」か「関連: なし（related 確認済み）」と、合格の条件（md は `## 合格の条件` の節、確かめ方の分かる文で 1 行以上）を書く（JSON の issue なら `related: [<台帳のパス>#<id>...]` と `acceptance: [<文>...]`）。パスは `.claude/` の親からの `/` 区切りの相対パスで、index に追跡されたものを書く。git commit の前に `check-new` が新規の issue だけを見て、関連が無い・相対パスでない・index に無い・id が無い、または合格の条件が無ければ止める（PreToolUse hook `pre-git-ledger-gate.sh`）。一覧は判断材料で採点はしないので、担保は欄の形の機械検査で取る。
 
 ### 独自運用: ノウハウの台帳（knowhow.json）
 

@@ -23,8 +23,8 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 
 ## hooks 設計指針
 
-- **OS に応じて shell 実装を選ぶ**。スクリプト本体は `.claude/scripts/` に分離して呼ぶ（settings.json の JSON エスケープを避け、debug しやすくする）。Windows は PowerShell（`pwsh -NoProfile -File <path>` + hook 設定に `"shell": "powershell"` 明示）、Mac / Linux は bash / sh（`bash <path>` + JSON パースは `jq` または `python3 -c ...`）。クロスプラットフォーム配布時は両方の script を用意し、OS 判定で振り分けるか、対象 OS 側の実装のみを生成する
-- python は `-S`（site を読まない）で起動する。混雑した端末では、site を読むだけで期限を過ぎることがあるため。呼ぶ script は標準ライブラリと同じ repo の部品だけを使う。移植元でまだ付けていないのは、この skill の `scripts/` の 3 本（`hook-stop-setup-gate.sh`・`hook-session-start-setup.sh`・`handoff-remind.sh`）だけ
+- **OS に応じて shell 実装を選ぶ**。スクリプト本体は `.claude/scripts/` に分離して呼ぶ（settings.json の JSON エスケープを避け、debug しやすくする）。Windows は PowerShell（`pwsh -NoProfile -File <path>` + hook 設定に `"shell": "powershell"` 明示）、Mac / Linux は bash / sh（`bash <path>` + JSON パースは `jq` または `python3 -S -c ...`）。クロスプラットフォーム配布時は両方の script を用意し、OS 判定で振り分けるか、対象 OS 側の実装のみを生成する
+- python は `-S`（site を読まない）で起動する。混雑した端末では、site を読むだけで期限を過ぎることがあるため。呼ぶ script は標準ライブラリと同じ repo の部品だけを使う
 - PreToolUse は `exit 2` + stderr で block。誤 reject を避けるため対象 path を厳密にフィルタする
 - スクリプトは**絶対パス**で呼ぶ。shell form（`args` 無し）では `"$CLAUDE_PROJECT_DIR"/.claude/scripts/...` のように二重引用符で囲み、exec form（`args` あり）では `${CLAUDE_PROJECT_DIR}` を引用せずに使う。shell form の実行 shell は macOS/Linux が `sh -c`、Windows が Git Bash（無ければ PowerShell）で、どれも**非対話 shell**（ログイン shell ではない）。`"shell"` フィールドで明示できる。Windows の exec form は `.exe` を要し、`bash` が WSL の `System32\bash.exe` に解決される環境があるので、Git Bash を前提にするなら shell form が無難
 - 外部プロセス（python / node / pwsh 等）を起動する hook には `"timeout"`（秒）を付ける。既定はイベントごとに違い、長い物は数分以上なので、起動がハングするとその時間止まる（値は公式の hooks reference で確かめる）
@@ -75,7 +75,7 @@ SKILL.md 本体「本スキル独自の運用ノウハウ（索引）」と、St
 - `.claude/knowhow.json` があれば `knowhow_check.py --new-since HEAD` で、この作業で増えた `queued` があれば止める（前からある `queued` だけなら systemMessage で知らせる）。`knowhow_check.py` が途中で落ちた時も止め、理由に「knowhow の検査が途中で落ちた」と標準エラーの最後の 1 行を出す（CR-251）。
 - `stop_hook_active` が true の turn（どれかの Stop の hook が止めた後）では止めない（block は 1 turn に 1 回）。その時は、残りがあれば残りを、残りが無くて評価できなければその事を、systemMessage で知らせる（CR-247。前からある `queued` だけなら出さない）。残りと評価できない事が両方ある時は、1 回目も 2 回目も残りだけを出す。
 - 限界: 受領した session の ID が分からないもの（1.8.55 より前の受領、環境変数 `CLAUDE_CODE_SESSION_ID` が無い所での受領）は、別の session の受領でも止めるので、Claude が自分の受領でないと判断して終えてよい。`/clear`・`/resume`・`/branch` の前に裏で始めた作業（命令・subagent）が後から `receive` すると、前の session の ID が残り、受領した本人にも知らせないことがある（主の作業ツリーでは、次の開始の時の `handoff-remind.sh` が「受領済みで残っている」と出す）。開始より前の受領は知らせない。
-- python が無い・検査の python が異常終了した・`remind` が失敗した（台帳や設定を読めないなど）時は、止めずに systemMessage で知らせる
+- python が無い・この hook 自身の python が異常終了した（上の `knowhow_check.py` が途中で落ちた時とは別）・`remind` が失敗した（台帳や設定を読めないなど）時は、止めずに systemMessage で知らせる
 
 **`pre-handoff-discovery-gate.sh`**
 
@@ -235,7 +235,7 @@ Mac / Linux（bash）の例 — 各 command を bash script 呼び出しに置�
   - PostToolUse と PostToolUseFailure の `post-tool-local-propagation.sh`（matcher `Bash|PowerShell`）: コマンドに commit・cherry-pick・revert の語があれば、出力（tool_response か error）の `[<branch> <sha>]` の行の sha を、この repo で解決できる物だけ（開始時刻を読める時は、committer の時刻が開始時刻以後の物だけ） `.tmp/local-propagation/commits-<id>.txt` に足す（この session が作った commit の記録）。PostToolUseFailure にも登録するのは、`git commit … && git push` で push が落ちても commit は残るため。python が無い・異常終了した時は systemMessage で知らせて通す。
   - Stop の `stop-local-propagation-gate.sh`: 判定の前に、入力の `transcript_path` の transcript から、Bash・PowerShell の tool_use（コマンドに commit の語）の結果に出た `[<branch> <sha>]` の行を拾い直し、post-tool と同じ確かめを通った sha を `commits-<id>.txt` に足す（負荷の高い時に PostToolUse の hook が timeout で中断されると、出力も知らせも無く記録が落ちるため。transcript から取り出すのは sha だけ。時間の予算は 20 秒〈期限の前に始めた git の 1 回を足して最大 30 秒〉で、新しい sha から調べ、失敗・予算切れは黙って判定へ進む）。そのうえで、この session が作った（`commits-<id>.txt` にある）該当 commit に記録が無ければ 1 turn に 1 回止める（`stop_hook_active` の時は通す）。この session が作ったと確かめられない開始後の commit（コマンドに commit の語が無い・出力に commit の行が出ないもの）は止めずに systemMessage で知らせる（止める時は reason にその件数の行を足す）。止める時の reason は Claude に届くが、止めない時の systemMessage は利用者の画面に出るだけで Claude の context には入らない。同じ session の Claude はこの知らせを読めず、Claude に届くのは次の SessionStart の知らせ（stdout。基準より後に記録の無い commit が残っている時だけ）になる。systemMessage の中の「この session が作った物なら record する」は利用者が読む文。帰属のある commit が無く開始時刻も確かめられない時は止めず、未反映の候補があれば件数を systemMessage で知らせる。python が無い・異常終了した時も systemMessage で知らせて通す。
   - git の 1 回の呼び出しは 10 秒まで（`GIT_TIMEOUT_SEC`）。超えた時は止めずに systemMessage（status・record は exit 3。ただし status の要素の名前を取る git だけは、超えても失敗しても exit 0 のまま、stderr に 1 行出して sha だけを出す）。1 回の hook の合計時間に上限は無い（Stop の拾い直しの部分だけは予算で最大 30 秒）ので、settings.json の登録では `timeout` を明示する。
-  - 入口の python は WindowsApps の外で `-c "print(1)"` で起動を確かめてから選ぶ。
+  - 入口の python は WindowsApps の外で `-S -c "print(1)"` で起動を確かめてから選び、本体も `-S`（site を読まない）で起動する。
   - 試験: `python .claude/hooks/test_local_propagation.py`。
 - local-diff（`.claude/hooks/local_diff.py`。hook ではなく手で使う道具で、要素 local-propagation に入る）: 上の記録は commit の単位でこちらから対象への向きだけを見るので、両側の HEAD の中身を直に比べ、両方の向きの差を行で出す。比べるのは `.claude/` の skills・hooks・agents・rules と直下の JSON、CLAUDE.md、AGENTS.md。`list` が残っている行を出し、`decide` が行ごとの決め（入れる・未定・入れない・合わせて変えた）を gitignore した `.claude/local-diff.json` に書く。「入れる」と「未定」は課題の番号が要り、中身がそろうまで出続ける。「入れない」と「合わせて変えた」は出なくなり、両側にある行はどちらかの中身が変わると戻る。後で反映する commit を record で「当てはまらない」と書く時は、差の一覧に「入れる」と課題の番号を残す（record の「当てはまらない」は status から消えるため）。名前や番号の違う組（`pairs`。選択の記録の `path_map` の組も自動では組にしない）と、repo ごとに中身を決める file（`ignore`）は、この file に手で書く。出力には対象の名前とパスがそのまま出るので、端末だけで見て公開側に貼らない。限界: 未 commit の変更は見ない。「入れない」と決めた片方だけの skill は、後で中身が変わっても出ない。終了コードは 0（残り無し）・1（残る行がある）・2（入力か設定の誤り）・3（比べられない対象がある・git の失敗）。形とほかの限界は script の先頭の説明。試験: `python .claude/hooks/test_local_diff.py`。
 - 共通の注意（shell の起動時の出力）: hook は非対話の bash で動くので、通常は `~/.bashrc` などの profile を読まない。`BASH_ENV` を設定していて、その file が何かを出力すると、hook の stdout の JSON に混ざって Claude Code が読めなくなる。hook が働かない時は `BASH_ENV` と、その file の出力を確かめる。

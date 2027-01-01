@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# handoff-remind.sh の試験。実行: bash .claude/skills/agent-harness-bootstrap/scripts/handoff-remind.test.sh（追加の作業ツリーの外の場所から流す。中からだと hook が通知しない）
+# handoff-remind.sh の試験。実行: bash .claude/skills/agent-harness-bootstrap/scripts/handoff-remind.test.sh
 #   H0 fixture の mtime を 40 日前にできている（以降のケースの前提）
 #   H1 未受領で古い handoff があれば名前が出て exit 0
 #   H2 .tmp/handoffs が無ければ出力なしで exit 0
@@ -13,7 +13,8 @@ HOOK="$HERE/handoff-remind.sh"
 BASH_BIN="$BASH"
 PASS=0; FAIL=0
 t() { if [[ "$2" == "$3" ]]; then echo "ok - $1"; PASS=$((PASS+1)); else echo "NOT OK - $1 (expect=[$2] got=[$3])"; FAIL=$((FAIL+1)); fi; }
-FIX="$(mktemp -d)"; trap 'rm -rf "$FIX"' EXIT
+FIX="$(mktemp -d)"; trap 'cd / && rm -rf "$FIX"' EXIT
+cd "$FIX" || exit 1  # 追加の作業ツリーの中では hook が通知しないので、外で流す
 # mtime を N 日前にする。touch -d の相対日時は GNU だけなので、python の os.utime を先に使う
 PY=""
 for cand in python3 python py; do

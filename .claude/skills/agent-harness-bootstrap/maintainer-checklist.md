@@ -31,7 +31,7 @@
 - [ ] スケール調整（小規模では rules / hooks / オプションを間引く）が Step 0 の後・選択済み要素の範囲内で行われ、落とした要素を `harness-selection.json` に `decided_by: "scale"` で記録する手順になっているか
 - [ ] PC 再起動・session 復元（SessionStart hook は processing scan をポインタ + verdict のみ注入＝本文非注入 → User 通知 + 選択後 1 件のみ Read + 並列委任）が含まれているか
 - [ ] Step 4 で下書き dir に作る採用セット（CLAUDE.md / コア rules / 採用オプション / settings.json hooks + hook scripts）の実生成手順と雛形が含まれているか
-- [ ] rules の load 戦略（`paths:` 無し = 起動時に常時 load・`@import` 不要 / `paths:` 付き = 一致ファイルに Read・Write・Edit を使った時に load する公式仕様 / compaction 後にディスクから再注入されるのはルート CLAUDE.md で、path-scope rules は該当ファイルを次に使うまで戻らない）が `meta.md` 生成指示に含まれているか。この時だけ load されることを「bug」と書いていないか
+- [ ] rules の load 戦略（`paths:` 無し = 起動時に常時 load・`@import` 不要 / `paths:` 付き = 一致ファイルに Read・Write・Edit を使った時（1 つのファイルへの `cat` など、読み取りに数える Bash も含む）に load する公式仕様 / compaction 後にディスクから再注入されるのはルート CLAUDE.md で、path-scope rules は該当ファイルを次に使うまで戻らない）が `meta.md` 生成指示に含まれているか。この時だけ load されることを「bug」と書いていないか
 - [ ] `governance.md` 生成指示が複数観点の項目群（増減可）で記述されているか
 - [ ] 常時 load rules ファイル個別の 5KB soft cap が明示されているか
 - [ ] `execution-routing.md` / `docs-management.md` のオプション扱い（採用判定基準と生成内容）が明示されているか
@@ -43,7 +43,7 @@
 - [ ] 別エージェントレビューが 2〜4 本並列 + 進まない時の見直しで記述され、レビュアに渡すのが対象完全パス + レビュー用 skill のみになっているか。operational-knowhow.md の「進まない時」の項が `_shared/review-conflict-policy.json` の loop_policy の R1〜R3 と食い違っていないか（S5 と R4 の細目は写さない決まり。同じ兆候がまた出たら利用者に報告する文は、移植先で固定し、R5 を変えても写し直さない）
 - [ ] stale handoff 誤受領防止が含まれているか
 - [ ] 特定の社内プロダクト名・実在企業/製品名が本文に混入していないか（汎用・匿名の維持）
-- [ ] Progressive Disclosure が維持されているか（SKILL.md 本体 500 行未満・出力テンプレート/ルーブリック/hooks/メンテ checklist は supporting files に分離）
+- [ ] Progressive Disclosure が維持されているか（SKILL.md 本体 500 行未満〈規則 TD-17〉・出力テンプレート/ルーブリック/hooks/メンテ checklist は supporting files に分離）
 - [ ] スキル名に `claude` / `anthropic` が含まれていないか（kebab-case）
 
 ## 評価のシナリオ
@@ -60,6 +60,7 @@
 
 新しい順。SKILL.md の metadata.version と合わせる。
 
+- 2027-01-01 (1.8.65): 改善のループの段と部品の表 `improvement-loop.md` を足し、組で選べ、一部だけを選んだ時に切れる段が分かるようにした（CR-219）。`claude-md-response-rules` から discovery-log の部分を要素 `claude-md-discovery-log` に分けた。前からの対象は、選択の記録にこの要素の entry を足す。SessionStart と Stop の hook 3 本の python を `-S` で起動し、待ちを短くした（CR-246）。
 - 2027-01-01 (1.8.64): 移植元の clone の置き場の名前を自由にした（CR-75。試験 T220）。`provenance-check.sh` は、対象の直下の clone を中身（この skill の `provenance.json`）で見つけ、`.gitignore` に `<名前>/` の行が無ければ違反にする。移植済みの対象では、`.setup-automate/` でない名前の clone が、新しく違反になる（直し方: `<名前>/` の行を足す）。skill のディレクトリだけを clone の外へ写した使い方は、対象外と書いた。採点で残っていた指摘（CR-251）のうち、手順の文・deny の違反の理由の文（T221）・台帳の依存とカタログの漏れ・review-commands だけの移植で出た偽の混入（T222）を直した。記事キットの要素に、関門が使う隣の 2 skill を soft_depends_on で足した（CR-169）。試験の番号 T191 は欠番。hook が黙って通していた所を知らせるようにした（止める条件・回数は同じ）: 1 度止めた後の turn で指示の台帳に残りがある時、`handoff_lifecycle.py remind` が設定・台帳・置き場を確かめられない時、孤児の片付けで 1 つの session に失敗した時、`knowhow_check.py` が途中で落ちた時の理由。`handoff-remind.sh` は、設定があれば `.tmp/handoffs` が無くても動く
 - 2026-12-31 (1.8.63): 監査と採点の道具に残った指摘を 1 つにまとめて直した（CR-115・CR-66・CR-105・CR-178・CR-206・CR-247。試験 T108・T109・T200〜T203）。`provenance-check.sh` は `--target "C:/…"` の形の絶対パスを受ける。`core.hooksPath` を使う対象の pre-push は、コメントを除いた本文で探し、`local_targets.py` は `githook pre-push` を伴う時だけ認める。`local-propagation` は Stop と SessionStart の hook の登録も見る。移植済みの対象では、入口の名前がコメントにしか無い pre-push・`local_targets.py` を別の用途で呼ぶだけの pre-push・`local-propagation` を選んだのに 2 つの hook を登録していない `settings.json` が、新しく違反になる（直し方: 入口を呼ぶ行を足す・hook を登録する）。`paths:` 付き rule が load される条件を、今の公式の文（Read・Write・Edit と、読み取りに数える Bash）に直した。前の文で作った移植先の `meta.md` は、次の点検で直す。生成する CLAUDE.md に書く公式の目標の行数は、転記せず、開始時に取得した値と取得日を入れる穴にした。`test_handoff_lifecycle.py` の V16 は、10 秒の壁の時計をやめ、本文を調べる回数を数える試験と、30 MB の本文で数え漏らさない試験の 2 つに分けた（端末が混んだ時に、変更が無くても落ちたため。待ち時間だけが延びる遅さは見なくなる）
 - 2026-12-31 (1.8.62): 移植の検査と判定を、対象ごとの書き方と置き場の違いに合わせた（CR-44・CR-41・CR-54。試験 T210〜T217）。`permissions-deny-sensitive` は settings.json 全体の grep をやめ、`permissions.deny` の配列だけを、公式の文書にある `.env` の書き方 5 つ（`any_of`）と照らす（check `settings_deny`）。通知の script と `handoff_lifecycle.py` が別のディレクトリなら違反にする（check `same_dir`）。`model-selection-policy` を外したのに CLAUDE.md に参照が残る時も違反にする。`selected: false` で記録した要素は、`decided_by` の値を問わず opt-out の記録済みと数える（非対話の既定で外した要素が Y にならなかった）。`.tmp/handoffs/` は追跡を標準とし、追跡しない形も認めると書いた。`path_map` の書き方を selection-flow.md 0-4 に書いた。移植済みの対象では、`Read(**/.env)` などの広い deny の違反が消える。`.env` の deny が allow にしか無い・通知の script と相手が別のディレクトリにある・外した `model-selection-policy` への参照が CLAUDE.md に残る・`.claude/settings.json` を `path_map` で読み替えていて、決まった場所の file に deny が無い、の 4 つは新しく違反になる（直し方: deny へ移す・2 本を同じ場所に置く・参照を消すか要素を選ぶ・決まった場所の file に書く）。deny に `Read(!…)` の行がある時と、外した `model-selection-policy` への参照が rules に残る時は「未確認」になる（正しい打ち消しでも、検査のたびに出る）

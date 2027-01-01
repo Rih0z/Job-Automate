@@ -30,7 +30,7 @@ for cand in python3 python py; do
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break
   fi
 done
@@ -43,7 +43,7 @@ fi
 export PYTHONUTF8=1
 input=$(cat 2>/dev/null || true)
 
-"$PYTHON" - "$STATE" "$input" <<'PY'
+"$PYTHON" -S - "$STATE" "$input" <<'PY'
 import json, sys
 state_path, raw = sys.argv[1], sys.argv[2]
 try:

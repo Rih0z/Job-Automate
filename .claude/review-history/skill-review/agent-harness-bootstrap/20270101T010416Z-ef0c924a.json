@@ -1,0 +1,513 @@
+{
+  "schema": "skill-review-record/v1",
+  "skill": "agent-harness-bootstrap",
+  "reviewed_at": "2027-01-01T01:04:16Z",
+  "target": {
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "68f8e57fd7d2bd4a803e61978384f8cb00f6ea4af47a3010bb060ffe50a6ae04"
+      },
+      {
+        "path": "criteria/porting-reconciliation.json",
+        "sha256": "70ef8d11a4caee6c8311a963fb0dd57e47a41c238370decc9de27099b534c7d5"
+      },
+      {
+        "path": "hooks-reference.md",
+        "sha256": "ff6c3ec2e90d58d8dc18e62a75e822bc1465d2a9b439a79713fe5071e5dd0af0"
+      },
+      {
+        "path": "improvement-loop.md",
+        "sha256": "b388b0e9e1db457d603c45725599e0ce4ac39e2e5ad53a150c154376b909d9c0"
+      },
+      {
+        "path": "maintainer-checklist.md",
+        "sha256": "035f345c802396215b1d94655f1670ecb05dcdf714efebedba5e9a4e85c2ed56"
+      },
+      {
+        "path": "official-sources.md",
+        "sha256": "62221502c71796c0d5d9371253faf55fb0477eaef0bfe81aa80e888cfab49e37"
+      },
+      {
+        "path": "operational-knowhow-index.md",
+        "sha256": "e40332a3e80669ec16f37efbf397b187a651b310b5f9b8efbac5f6c46e6d1d7b"
+      },
+      {
+        "path": "operational-knowhow.md",
+        "sha256": "ddb69278a1121363d71ed1a4b6d509b5832e04ab9705760333ad82fc038ea9b2"
+      },
+      {
+        "path": "provenance.json",
+        "sha256": "451bb2cbefbb80b8481e53baebfe42a2a3ca665126352351e4182058d33ff148"
+      },
+      {
+        "path": "rubric.md",
+        "sha256": "d5418da7ebc02e694c4292e390a05e892242fb110c9454895d80011cd0da5ade"
+      },
+      {
+        "path": "scripts/contract-selfcheck.sh",
+        "sha256": "d5cdafc00621ba6181ea4ee51e8864a9048577b913f512a6c4bd9c3dff324f0b"
+      },
+      {
+        "path": "scripts/handoff-remind.sh",
+        "sha256": "4aad410de87548a82a9caab681779b9ba6ce2161fb8499c33dd97d2eaaa2e035"
+      },
+      {
+        "path": "scripts/handoff-remind.test.sh",
+        "sha256": "346cfcc8c83dd0ee7c5a1eb34dc307a1c30c3329f45fbcac94fad2cfe7211c25"
+      },
+      {
+        "path": "scripts/handoff_lifecycle.py",
+        "sha256": "0657da1488e7da7400de536a2f92029cee03b4392db6af79d1961208a7c2c29d"
+      },
+      {
+        "path": "scripts/harness-setup-state.sh",
+        "sha256": "6c5002e48b131a4de64d427697a52b362999b7df80af2824daf794b6f384525b"
+      },
+      {
+        "path": "scripts/harness-setup-state.test.sh",
+        "sha256": "9382b738a7c66dde006e72c4df80b8690c04aea99bc2c6a44f357b5e9519bab7"
+      },
+      {
+        "path": "scripts/hook-session-start-setup.sh",
+        "sha256": "a17a39c1b9d1c231bcc82ac6073bd1279dc12a253cada757b2cf10128347d30e"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.sh",
+        "sha256": "e4f430a03d496b435e1178086fba3df0bacdc7807eae37d7cf0c0119b9eca2f7"
+      },
+      {
+        "path": "scripts/hook-stop-setup-gate.test.sh",
+        "sha256": "fe50edb26d5784d0fa1f3506e0dfcd0d6df6c190907ab191eda7eec83d49ef23"
+      },
+      {
+        "path": "scripts/knowhow.schema.json",
+        "sha256": "16940a31ce7be38de26420f4b7bce437bfcc3935e1c3980ccf062b5ce5d6edbc"
+      },
+      {
+        "path": "scripts/knowhow_check.py",
+        "sha256": "fc5a95f407497af8243a9b348e196ff4c95ed69e691795f443d1efb76c50a35b"
+      },
+      {
+        "path": "scripts/provenance-check.sh",
+        "sha256": "5041f2572495437aadb2b972d717ea16b35f18568d5349c22508194c3920c9ef"
+      },
+      {
+        "path": "scripts/provenance-check.test.sh",
+        "sha256": "5b14b93a8264a52b76d7b29d47ad49f4a16a63fa79d176273a82f41aacdd8c92"
+      },
+      {
+        "path": "scripts/session_ledger.py",
+        "sha256": "c8058f31fa5650e7dee97ee653d6bb25f0731d677ba4888f67912a92909f73d1"
+      },
+      {
+        "path": "scripts/source-phrases.test.sh",
+        "sha256": "a872f35f257e0a2337ca0d4ab541ea41090cb2a5229fb8a73975fa318bf13f20"
+      },
+      {
+        "path": "scripts/test_handoff_lifecycle.py",
+        "sha256": "c93409b47c609d62d31b3ba4e8a13b4f97fa78dde774733e1badf2f77d78ba71"
+      },
+      {
+        "path": "scripts/test_knowhow_check.py",
+        "sha256": "967a83ac6f23c0d37e13b7577ab91bc1d23fec3945dbf1357a5dc2c8cc1b1bb6"
+      },
+      {
+        "path": "scripts/test_session_ledger.py",
+        "sha256": "b6b1306a6df13f6aa84ae6d53bff8d529ce5ef8c677a4db3a345ce11eece543f"
+      },
+      {
+        "path": "selection-flow.md",
+        "sha256": "e3eba8a7757071fc03529c69d5023adc3541936c32d0ce6a4f124d3823e7f116"
+      },
+      {
+        "path": "step7-reviewer-procedure.md",
+        "sha256": "bf6a625f10b1aebd2039b8b47f2bbc6772276c0f24c9244ef3312d9af396e010"
+      },
+      {
+        "path": "step8-step9-output-and-verify.md",
+        "sha256": "a77e4cd36c42eeae9e22c6fd5966ee7de36b9d4e64bd9b16e9b9dfee9a814701"
+      },
+      {
+        "path": "template.md",
+        "sha256": "68e80f5261a56eb61d82873a453d169f4a6a6c585cf0c3cccf11b247af471a0b"
+      }
+    ],
+    "content_hash": "5406b2496773c87bb4be7a3d98f1a445030d687635966470f4738704a9de001a"
+  },
+  "criteria": {
+    "file": ".claude/skills/review-skill/criteria/skill-quality.json",
+    "sha256": "138ad2752068c5881c7bed1e06884003b02a3021f377142c446fd9b746b6810a"
+  },
+  "best_practices_snapshot": {
+    "fetched": "2026-12-24",
+    "max_age_days": 30,
+    "principles": [
+      {
+        "id": "skills.file-location-and-precedence",
+        "sha256": "9a701be833d2966e023a1ffc6b40403b7969e7d30aa7f77d871ee8de3a0eec8a",
+        "judgment_sha256": "f1644de333b75e8a0964414189c7a298ba1ec6b41dfb95bd0a1fba0cbda9c7b6",
+        "source_url": "https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name"
+      },
+      {
+        "id": "skills.frontmatter-fields",
+        "sha256": "e3cb3660660549ef5737a8a9346742339239940599a54ac07ec4870661e75cdf",
+        "judgment_sha256": "ea09f976722b854a1f8315a3e9ba88242390404c53d215a2663dc47fcac6c045",
+        "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference"
+      },
+      {
+        "id": "skills.description-key-use-case-first",
+        "sha256": "092e3c89eac20d1a7fb2117c73d53549dadd33867ae5f0f3bb388e4ed023e574",
+        "judgment_sha256": "54335930a58bc28228e699ff5f142ca3e73c533bcb9d8e0c2bc96d9c00483a22",
+        "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference"
+      },
+      {
+        "id": "skills.side-effect-workflows-manual",
+        "sha256": "3dbcf5ea176acd4f2e2c22400c5381d02028957fd9d7ff57ae10dc23b257477e",
+        "judgment_sha256": "d309972fb955c76c7772273e6dbe54b0353a28187a15ce836298d79d568622d3",
+        "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill"
+      },
+      {
+        "id": "skills.progressive-disclosure",
+        "sha256": "0e5d22bde704c1eb2d232c74e134d1314b23a528742c26d238a7aa0ce359329b",
+        "judgment_sha256": "5d16782c54cfe986852e1e4434fcdcfa2da6ef4c4c58788f56788341321e7e89",
+        "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files"
+      },
+      {
+        "id": "skills.body-length-guideline",
+        "sha256": "6b7b2e2ba27271af30c7f9be801a246efe00d90cabd0abbd474ab21b73c23649",
+        "judgment_sha256": "10f11f7960ebd308c9f9d9b2d1501698e9ddd2421ad65326ca6d89617c5a6a5b",
+        "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files"
+      },
+      {
+        "id": "review.over-report-caution",
+        "sha256": "68d859dfef1b310d221e170f9630b9dc0affeb36b4c82225f63a7f86cea43140",
+        "judgment_sha256": "fc77af445b416950fe5a5cf81cfd4d497c612258c667e121e64040d364b41ad6",
+        "source_url": "https://code.claude.com/docs/en/best-practices#review-against-your-spec"
+      },
+      {
+        "id": "verification.give-a-check-and-show-evidence",
+        "sha256": "413f22820a07d17a30c59c021d79c7ddadea71741a7651e6a692c0b3ba6867f7",
+        "judgment_sha256": "7b1e58a75905bc2df7562f893cd6a85486df1cb82f13b3b3c558be21ae528124",
+        "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+      },
+      {
+        "id": "skills.allowed-tools-is-preapproval",
+        "sha256": "8baf4ed60242ff596af0274ef8a27e40263390c96b0e4a92467861c5d4f28045",
+        "judgment_sha256": "111588ebc89e13e6b24c7b5c0a28c849c3bc4cac56d59ab6fa9f149a7f17f1c6",
+        "source_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill"
+      },
+      {
+        "id": "skills.reserved-names",
+        "sha256": "0a46d686b7659c59a66cec36732b530a00be85f71f79b0d949c64a761823bc00",
+        "judgment_sha256": "1054d42a8dd89ed53c35ef1aae4a3393aabae85ca7640ae48c9b90aeeba2dacb",
+        "source_url": "https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills"
+      },
+      {
+        "id": "authoring.concise",
+        "sha256": "734e8a28212cceed86dcc24c3d360228da3b03ada9024be132b43153b1313ae2",
+        "judgment_sha256": "8f93fc47844704c8cb29caa512e0e1a599c69daf9bccd8665caafa607af5f6d6",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key"
+      },
+      {
+        "id": "authoring.degrees-of-freedom",
+        "sha256": "be0cb16467a39ea2d7face1a37f0bef4639a5ab80fd73ede1680e2a6877656fa",
+        "judgment_sha256": "7d9ff494d307994b697159bbedc4c8f5df8e59a370848b95922bb988025fe13a",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#set-appropriate-degrees-of-freedom"
+      },
+      {
+        "id": "authoring.third-person-description",
+        "sha256": "901cc2189c971dfe01d92f6110130c6c3fb742cf7180700e176bc1ef6008c8f1",
+        "judgment_sha256": "ec98fccb7dfa17b5db371eb10ebc1c2e7752faedb8868ac248ef5f22e8e1be19",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#writing-effective-descriptions"
+      },
+      {
+        "id": "authoring.references-one-level-deep",
+        "sha256": "f71067c16646fa852fe7d1100bb7657348f65518e91f0540f1ff44fb07b51c1c",
+        "judgment_sha256": "24e4e06b1a97d9e635f7ab580c1d0006df5975a137c52686eb0e9ae75902a8a7",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-deeply-nested-references"
+      },
+      {
+        "id": "authoring.toc-for-long-references",
+        "sha256": "80293982c3ee21a4ac2727bba5f2d9fb42f477ee23d4d78fbf2a26a44f951a62",
+        "judgment_sha256": "876c983143ad1d859f9ed6d18e40f9c8f20e17f32d1dad25b69d98759b1a9797",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents"
+      },
+      {
+        "id": "authoring.feedback-loops",
+        "sha256": "890da1ee52a817a713f3ebd6166ceba60458367fb21773b0ea5ddf6457283cbd",
+        "judgment_sha256": "973ea82ac6f33967d78e7e487724c5e0ed1f23c1295d785a4445f94661db35cd",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops"
+      },
+      {
+        "id": "authoring.avoid-time-sensitive",
+        "sha256": "4cab77047539e03d6a4b09e85c8e433530e9d4afbe33c7e362f51d780417ba4a",
+        "judgment_sha256": "a72f85a4cb5915a321b8f62fa9b42cdf7c9185645f7e6cf4fcfd53035ca8c4b8",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information"
+      },
+      {
+        "id": "authoring.consistent-terminology",
+        "sha256": "58c85ac8e07a949d2ce78cd53faf58ad8b75f9abc88a01f30f1eb8c8004b3ee3",
+        "judgment_sha256": "e41214dd8488f5f395615bfeafd2b03f38c7771a0190602ec057a6c2b754d4ce",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology"
+      },
+      {
+        "id": "authoring.avoid-too-many-options",
+        "sha256": "e76f074c58516ecc77ec75e95e4c992617d070f14cf838822678b50287f02f84",
+        "judgment_sha256": "caee7bd4a04754fea3553402054d89c0071037033a92aef88a4309df20f87498",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-offering-too-many-options"
+      },
+      {
+        "id": "authoring.solve-dont-defer",
+        "sha256": "00abd46fa5e3e39939394cc39efa1460191331bfeeaf3ff293d3255c3ec3e51b",
+        "judgment_sha256": "b330ef66e89b20388080cb2522ac92452e8a7fa1acae39d0562cb012fe4efccd",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer"
+      },
+      {
+        "id": "authoring.mcp-fully-qualified-names",
+        "sha256": "38cd60a54a0571dc4f6aa34539d1d95d5a78e3ec85699cf2830cc8bf728b17ed",
+        "judgment_sha256": "30211ad475c42d1dea0cd4174461c0ba891d9252321237271835a9efd1829d57",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#mcp-tool-references"
+      },
+      {
+        "id": "authoring.forward-slashes",
+        "sha256": "59dc01523d92c37c2b9f463c472344df064af63bfa7fd2488f206e6bd918dc1a",
+        "judgment_sha256": "1d8622c2dc0b58b2e6d0aac47ed08ac978fce694fbb12716a0553d966e19598c",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-windows-style-paths"
+      },
+      {
+        "id": "authoring.evaluations-first",
+        "sha256": "51ba2915decdd5d6a76217434a4584f56832ebb530d4853eb92121db2b862100",
+        "judgment_sha256": "1a427da2fa7937656d32b966a28217915274f0a72fbd87a80dd9dfcca1b8cd81",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first"
+      },
+      {
+        "id": "verification.gate-strength",
+        "sha256": "70def60f82bc0b95edc7b31ad2e4c81975baebad1dfee1f68a044b9dbd943fbf",
+        "judgment_sha256": "da59b80fe810599276257207a84026de0ef760f0cc878e6f1b2cb0b0f5e597a6",
+        "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+      },
+      {
+        "id": "workflow.self-contained-spec",
+        "sha256": "324122ca4e9693bed62cc54cad3884f18c2931a4110848d3008d3e8858647f6e",
+        "judgment_sha256": "21036cd4a52179145fd82376e85ec2349ee1bdd373c4ffd413e911100dca09ac",
+        "source_url": "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first"
+      }
+    ]
+  },
+  "reviewer": {
+    "kind": "subagent",
+    "subagent_type": "readonly-reviewer",
+    "agent_id": "ac535e33c0cd9e6ee",
+    "model": "claude-opus-5-6"
+  },
+  "result": {
+    "axes": [
+      {
+        "id": "structure",
+        "score": 19,
+        "evidence": "SKILL.md:24-51 参照ファイルの表に内容と使う場面を記載。本文は 273 行。hooks-reference.md:6・operational-knowhow.md:7 などに目次あり"
+      },
+      {
+        "id": "description",
+        "score": 19,
+        "evidence": "SKILL.md:3-4 目的・成果物・依頼の言い回し・対象外の依頼を記載。SKILL.md:20 自動起動にする理由と書き込みの守りを記載"
+      },
+      {
+        "id": "instructions",
+        "score": 17,
+        "evidence": "SKILL.md:104-213 Step 0〜9 と関門、SKILL.md:235-254 使用例とエラー時の対処。CLAUDE.md 系の要素の文面の出所と、note への記録の手順が欠ける"
+      },
+      {
+        "id": "output",
+        "score": 19,
+        "evidence": "SKILL.md:217-229 最終報告の見出しと順序を固定。selection-flow.md:40-55 選択記録の形。criteria/porting-reconciliation.json:13-16 合格条件"
+      },
+      {
+        "id": "practicality",
+        "score": 18,
+        "evidence": "SKILL.md:80-90 依存と代替の表、SKILL.md:22 置き場の制約、maintainer-checklist.md:49-63 評価のシナリオと更新履歴"
+      }
+    ],
+    "score": 92,
+    "verdict": "PASS",
+    "must_pass_failures": [],
+    "findings": [
+      {
+        "criterion_id": "I2",
+        "severity": "medium",
+        "location": "improvement-loop.md:9",
+        "comment": "対象が前から自分で持つ気づきの記録を、選ばない要素の混入と数えないのは、選択記録の claude-md-discovery-log の note に置き場を書いた時だけ（provenance.json:2275）。ところが、improvement-loop.md:9 と selection-flow.md:32 は「対象の置き場が受け持つ」と示すことだけを求め、note に書く手順が無い。手順どおりに進めると、突合レビューで混入と判定されうる。置き場を note に書く 1 文を足す"
+      },
+      {
+        "criterion_id": "I1",
+        "severity": "medium",
+        "location": "SKILL.md:180",
+        "comment": "Step 4 は CLAUDE.md を template.md だけから組み立てると書くが、template.md には claude-md-discovery-log・claude-md-user-request-rule・knowhow-ledger のブロックが無い。この 3 つの契約は CLAUDE.md に決まった語（discovery-log・要望の反映先・knowhow.json）を求める（provenance.json:2281・1110・1071）。改善のループを組で入れた時に、文面をどこから取るかが手順に無く、台帳の applies_to から推測することになる。移植元の CLAUDE.md の該当の段落を、要素の summary と note に従って写すと書く"
+      },
+      {
+        "criterion_id": "I1",
+        "severity": "low",
+        "location": "selection-flow.md:78",
+        "comment": "分けた要素は「0-3 のとおり、前の選択を引き継ぐ」とあるが、その決まりは 0-2 にある（selection-flow.md:24）。節の番号を 0-2 に直す"
+      },
+      {
+        "criterion_id": "O2",
+        "severity": "low",
+        "location": "selection-flow.md:89",
+        "comment": "Stop hook は done 前の終了を止めると書くが、実装は phase が verified の時も通す（scripts/hook-stop-setup-gate.sh:54）。step8-step9-output-and-verify.md:108 も同じ。SKILL.md:106 の「Step 9 を PASS する前」にそろえる"
+      },
+      {
+        "criterion_id": "O1",
+        "severity": "low",
+        "location": "SKILL.md:225",
+        "comment": "最終報告には改善のループの切れる段を含めると決めている（selection-flow.md:74、step8-step9-output-and-verify.md:47）が、固定の見出しの型の「4. 由来別の選択結果」の説明に無い。型にも 1 語足すと漏れにくい"
+      },
+      {
+        "criterion_id": "I4",
+        "severity": "low",
+        "location": "SKILL.md:200",
+        "comment": "既存ファイルを退避してから書くのは、対話できない時だけになっている。対話で承認した後に問題が分かった時の戻し方が無い。対話の時も退避するか、git で戻せることを確かめる 1 文を足すとよい"
+      },
+      {
+        "criterion_id": "S3",
+        "severity": "low",
+        "location": "operational-knowhow.md:240",
+        "comment": "release の条件・例外・終了コード・戻し方が 1 つの箇条に詰まっていて、必要な所を拾いにくい。hooks-reference.md:242 も同じ。条件ごとの箇条か表に分けるとよい"
+      },
+      {
+        "criterion_id": "P2",
+        "severity": "low",
+        "location": "improvement-loop.md:3",
+        "comment": "provenance の行の id の区切りが読点の形で、ほかの参照ファイルのスラッシュ区切りと違う。このファイルは C10 の既定の検査対象にも入っていない（scripts/provenance-check.sh:64）ので、台帳とのずれを機械で見つけられない。書き方をそろえて検査対象に足すとよい"
+      }
+    ],
+    "principle_evidence": [
+      {
+        "id": "skills.file-location-and-precedence",
+        "source_url": "https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name",
+        "location": "SKILL.md:22"
+      },
+      {
+        "id": "skills.frontmatter-fields",
+        "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+        "location": "SKILL.md:2"
+      },
+      {
+        "id": "skills.description-key-use-case-first",
+        "source_url": "https://code.claude.com/docs/en/skills#frontmatter-reference",
+        "location": "SKILL.md:3"
+      },
+      {
+        "id": "skills.side-effect-workflows-manual",
+        "source_url": "https://code.claude.com/docs/en/skills#control-who-invokes-a-skill",
+        "location": "SKILL.md:20"
+      },
+      {
+        "id": "skills.progressive-disclosure",
+        "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+        "location": "SKILL.md:26"
+      },
+      {
+        "id": "skills.body-length-guideline",
+        "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+        "location": "SKILL.md:273"
+      },
+      {
+        "id": "review.over-report-caution",
+        "source_url": "https://code.claude.com/docs/en/best-practices#review-against-your-spec",
+        "location": "step7-reviewer-procedure.md:20"
+      },
+      {
+        "id": "verification.give-a-check-and-show-evidence",
+        "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+        "location": "SKILL.md:117"
+      },
+      {
+        "id": "skills.allowed-tools-is-preapproval",
+        "source_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+        "location": "operational-knowhow.md:350"
+      },
+      {
+        "id": "skills.reserved-names",
+        "source_url": "https://code.claude.com/docs/en/skills#names-reserved-for-synced-skills",
+        "location": "SKILL.md:2"
+      },
+      {
+        "id": "authoring.concise",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key",
+        "location": "SKILL.md:264"
+      },
+      {
+        "id": "authoring.degrees-of-freedom",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#set-appropriate-degrees-of-freedom",
+        "location": "SKILL.md:106"
+      },
+      {
+        "id": "authoring.third-person-description",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#writing-effective-descriptions",
+        "location": "SKILL.md:3"
+      },
+      {
+        "id": "authoring.references-one-level-deep",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-deeply-nested-references",
+        "location": "SKILL.md:32"
+      },
+      {
+        "id": "authoring.toc-for-long-references",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+        "location": "operational-knowhow.md:7"
+      },
+      {
+        "id": "authoring.feedback-loops",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#implement-feedback-loops",
+        "location": "SKILL.md:213"
+      },
+      {
+        "id": "authoring.avoid-time-sensitive",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-time-sensitive-information",
+        "location": "SKILL.md:57"
+      },
+      {
+        "id": "authoring.consistent-terminology",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+        "location": "SKILL.md:14"
+      },
+      {
+        "id": "authoring.avoid-too-many-options",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-offering-too-many-options",
+        "location": "selection-flow.md:24"
+      },
+      {
+        "id": "authoring.solve-dont-defer",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer",
+        "location": "scripts/hook-stop-setup-gate.sh:60"
+      },
+      {
+        "id": "authoring.mcp-fully-qualified-names",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#mcp-tool-references",
+        "location": "operational-knowhow.md:269"
+      },
+      {
+        "id": "authoring.forward-slashes",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-windows-style-paths",
+        "location": "SKILL.md:117"
+      },
+      {
+        "id": "authoring.evaluations-first",
+        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first",
+        "location": "maintainer-checklist.md:51"
+      },
+      {
+        "id": "verification.gate-strength",
+        "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+        "location": "scripts/hook-stop-setup-gate.sh:82"
+      },
+      {
+        "id": "workflow.self-contained-spec",
+        "source_url": "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first",
+        "location": "selection-flow.md:38"
+      }
+    ]
+  }
+}

@@ -31,21 +31,21 @@ fi
 # python3 という名前の実行ファイルが PATH にあっても動作するとは限らない（Windows の
 # Microsoft Store App Execution Alias スタブ等、実行自体がハングし `timeout` でも kill
 # できないケースが実機で確認された）。解決済みパスが既知の壊れた stub 配置（WindowsApps 配下）
-# でないかを文字列一致だけで判定し、危険な実行を避けてから `-c "print(1)"` で動作確認する。
+# でないかを文字列一致だけで判定し、危険な実行を避けてから `-S -c "print(1)"` で動作確認する。
 PYTHON=""
 for cand in python3 python py; do
   p="$(command -v "$cand" 2>/dev/null)" || continue
   case "$p" in
     */WindowsApps/*|*\\WindowsApps\\*) continue ;;
   esac
-  if "$cand" -c "print(1)" >/dev/null 2>&1; then
+  if "$cand" -S -c "print(1)" >/dev/null 2>&1; then
     PYTHON="$cand"; break
   fi
 done
 [[ -n "$PYTHON" ]] || exit 0
 # Windows のコンソールコードページ (cp1252 等) だと日本語 print() で UnicodeEncodeError になるため強制 UTF-8
 export PYTHONUTF8=1
-"$PYTHON" - "$STATE" <<'PY'
+"$PYTHON" -S - "$STATE" <<'PY'
 import json, sys
 try:
     s = json.load(open(sys.argv[1], encoding="utf-8"))

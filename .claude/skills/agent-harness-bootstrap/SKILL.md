@@ -1,10 +1,10 @@
 ---
 name: agent-harness-bootstrap
 description: 任意のプロジェクトに対し、Anthropic 公式 Best Practices（"Write an effective CLAUDE.md"）に準拠した CLAUDE.md と、それを支える運用 harness（rules ファイル群 + hooks）を生成・剪定する。公式準拠の核と、独自の運用ノウハウをラベル分離して適用する。要素ごとの由来（公式 / 著者嗜好）を provenance.json で分け、別プロジェクトへ適用する時は著者嗜好をデフォルト非採用にしてユーザーが取捨選択する。「CLAUDE.md を作って」「親ディレクトリをセットアップして」「この仕組みを別プロジェクトに入れて」等の依頼で使う。単発の SKILL.md 作成・採点、コード実装、README 執筆には使わない（skill-authoring-guide / review-skill 等を使う）。
-when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る (リポジトリ CLAUDE.md「他プロジェクトのセットアップ依頼への対応」と同じ条件)。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
+when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.64
+  version: 1.8.65
 ---
 
 # CLAUDE.md 生成 harness
@@ -29,6 +29,7 @@ metadata:
 |---|---|---|
 | `provenance.json` | 由来台帳（SoT）。全要素の provenance / default_selection / depends_on / rubric_items / 対応 skills | Step 0 / Step 5 / Step 7 / 本スキル改修時 |
 | `selection-flow.md` | Step 0 の手順: 由来別の提示・ユーザー選択の取り方・依存検証・対象への `harness-selection.json` 記録・突合レビュー | Step 0 |
+| `improvement-loop.md` | 改善のループの段と、段ごとに要る要素の表。組で選ぶ時と、一部だけを選んで切れる段を示す時に使う | Step 0 |
 | `scripts/provenance-check.sh` | 台帳と実体（skills / commands / 付随 files の存在・rubric 番号と id 列の双方向・operational-knowhow の provenance 行・各 SKILL.md の `metadata.provenance`）の整合検査。`--selection <path>` で対象の `harness-selection.json` も検証（regression: `provenance-check.test.sh`） | Step 0-6 / 本スキル改修時 |
 | `scripts/contract-selfcheck.sh` | 台帳の `target_contract` が default 選択で満たせて矛盾しないことの自己検査（生成物の最小雛形を scratch に組み立てて `--target` を通す） | 本スキル改修時 |
 | `criteria/porting-reconciliation.json` | 移植完了後の突合レビュー観点（review-gate 形式: 記録の完全性 / 抜けゼロ / 混入ゼロ / 依存整合 / 報告の開示） | Step 9（`harness-setup-review`） |
@@ -172,7 +173,7 @@ paths:
 [ルール本文]
 ```
 
-rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / `description` 等は無視されるので書かない。用途の説明は本文の 1 行目に書く）。`paths:` に一致するファイルに Claude が Read・Write・Edit を使った時に load される（公式仕様。シェルでの書き換えでは load されない）。常時 load させたい場合は `paths:` を省略する（起動時に自動で読まれるので `@import` は不要）。
+rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / `description` 等は無視されるので書かない。用途の説明は本文の 1 行目に書く）。`paths:` に一致するファイルに Claude が Read・Write・Edit を使った時に load される（公式仕様。`cat` など読み取りに数える Bash も含み、シェルでの書き換えでは load されない）。常時 load させたい場合は `paths:` を省略する（起動時に自動で読まれるので `@import` は不要）。
 
 ### Step 4: テンプレートで組み立て
 

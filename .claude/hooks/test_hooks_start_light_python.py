@@ -20,7 +20,8 @@ BASH = shutil.which("bash")
 if os.name == "nt" and shutil.which("git"):  # 素の bash は WSL のことがあるので、Git に付く物を使う
     BASH = next((str(p / "bin/bash.exe") for p in Path(shutil.which("git")).resolve().parents if (p / "bin/bash.exe").is_file()), BASH)
 
-# hook → その hook が最後に起動する物（-S の次の引数の file 名）
+BOOTSTRAP = "../skills/agent-harness-bootstrap/scripts/"
+# hook → その hook が最後に起動する物（-S の次の引数の file 名。- は標準入力から渡す本体）
 LAUNCHES = {
     "session-start-ledger-orphans.sh": "session_ledger.py",
     "session-start-local-targets.sh": "local_targets.py",
@@ -29,10 +30,17 @@ LAUNCHES = {
     "stop-local-propagation-gate.sh": "local_propagation.py",
     "post-tool-local-propagation.sh": "local_propagation.py",
     "pre-handoff-discovery-gate.sh": "-c",
+    BOOTSTRAP + "handoff-remind.sh": "handoff_lifecycle.py",
+    BOOTSTRAP + "hook-session-start-setup.sh": "-",
+    BOOTSTRAP + "hook-stop-setup-gate.sh": "-",
 }
 LOCAL_PROPAGATION = tuple(hook for hook, target in LAUNCHES.items() if target == "local_propagation.py")
+# WindowsApps の候補を飛ばす hook
+SKIPS_STORE = LOCAL_PROPAGATION + tuple(hook for hook in LAUNCHES if hook.startswith(BOOTSTRAP))
+# python が無い時に、何も出さない hook（ほかは「python が見つからない」と知らせる）
+SILENT = ("handoff-remind.sh", "hook-session-start-setup.sh")
 # python の候補を、起動してみてから選ぶ hook
-PROBING = LOCAL_PROPAGATION + ("session-start-ledger-orphans.sh", "pre-handoff-discovery-gate.sh")
+PROBING = SKIPS_STORE + ("session-start-ledger-orphans.sh", "pre-handoff-discovery-gate.sh")
 # command -v が返す WindowsApps のパスの形。mixed は、PATH に \ 区切りの項目がある時に Git Bash が実際に返した形
 STORE_PATHS = {
     "backslash": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\%s",
@@ -77,16 +85,23 @@ class LightPython(unittest.TestCase):
                         encoding="utf-8", newline="\n")
         self.env["BASH_ENV"] = fake.as_posix()
 
-    def launches(self, hook):
+    def launches(self, hook, config=False):
         """新しい repo で hook を 1 回動かし、起動の記録の行を返す。hook の出力は self.out に残す。"""
         for f in (self.log, self.site):
             f.unlink(missing_ok=True)
         root = Path(tempfile.mkdtemp(dir=self.top))
         subprocess.run(["git", "init", "-q", str(root)], check=True, env=self.env)
+        (root / ".tmp/handoffs").mkdir(parents=True)   # 引継ぎの知らせが動く条件
+        (root / ".tmp/harness-setup").mkdir()          # 移植の途中の知らせと検査が動く条件
+        (root / ".tmp/harness-setup/state.json").write_text('{"phase": "generated", "target": "t"}', encoding="utf-8")
+        if config:
+            (root / ".claude").mkdir()
+            (root / ".claude/handoff-lifecycle.json").write_text("{}", encoding="utf-8")
         event = {"session_id": "s1", "cwd": str(root), "stop_hook_active": False, "source": "startup", "tool_name": "Write",
                  "tool_input": {"file_path": str(root / ".tmp/handoffs/a.md"), "content": "x", "command": "git commit -m x"}}
-        p = subprocess.run([BASH, str(HOOKS / hook)], input=json.dumps(event).encode(), capture_output=True,
-                           env=dict(self.env, CLAUDE_PROJECT_DIR=str(root)), timeout=120)
+        p = subprocess.run([BASH, (HOOKS / hook).as_posix()], input=json.dumps(event).encode(), capture_output=True, cwd=root,
+                           env=dict(self.env, CLAUDE_PROJECT_DIR=str(root), PROVENANCE_ROOT=str(root),
+                                    HARNESS_SETUP_STATE_DIR=str(root / ".tmp/harness-setup")), timeout=120)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.out = p.stdout.decode("utf-8")
         return self.log.read_text(encoding="utf-8").splitlines() if self.log.exists() else []
@@ -100,6 +115,12 @@ class LightPython(unittest.TestCase):
                 self.assertEqual([line for line in got if not line.startswith("python3 -S ")], [])
                 self.assertEqual(got[-1:], ["python3 -S %s rc=0" % target])
                 self.assertFalse(self.site.exists(), "site を読む python が起動された")
+
+    def test_handoff_remind_with_config_is_without_site(self):
+        self.put("python3")
+        got = self.launches(BOOTSTRAP + "handoff-remind.sh", config=True)
+        self.assertEqual(got, ["python3 -S probe rc=0", "python3 -S handoff_lifecycle.py rc=0"])
+        self.assertFalse(self.site.exists(), "site を読む python が起動された")
 
     def test_broken_candidate_is_skipped(self):
         self.put("python3", broken=True)
@@ -115,18 +136,19 @@ class LightPython(unittest.TestCase):
         self.put("python")
         for form in STORE_PATHS:
             self.in_store(form, "python3")
-            for hook in LOCAL_PROPAGATION:
+            # mixed の形を見分けるのは、今は local-propagation の 3 本だけ
+            for hook in LOCAL_PROPAGATION if form == "mixed" else SKIPS_STORE:
                 with self.subTest(hook, form=form):
-                    self.assertEqual(self.launches(hook), ["python -S probe rc=0", "python -S local_propagation.py rc=0"])
+                    self.assertEqual(self.launches(hook), ["python -S probe rc=0", "python -S %s rc=0" % LAUNCHES[hook]])
 
     def test_only_windowsapps_candidates_means_no_python(self):
         for name in ("python3", "python", "py"):
             self.put(name)
-        self.in_store("mixed", "python3", "python", "py")
-        for hook in LOCAL_PROPAGATION:
+        for hook in SKIPS_STORE:
+            self.in_store("mixed" if hook in LOCAL_PROPAGATION else "slash", "python3", "python", "py")
             with self.subTest(hook):
                 self.assertEqual(self.launches(hook), [])
-                if hook.startswith("session-start"):
+                if hook.startswith("session-start") or hook.endswith(SILENT):
                     self.assertEqual(self.out, "")
                 else:
                     self.assertIn("python が見つからない", json.loads(self.out)["systemMessage"])

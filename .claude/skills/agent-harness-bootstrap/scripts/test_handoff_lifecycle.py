@@ -989,14 +989,14 @@ class TestReleaseCandidates(ReleaseBase):
         self.assertFalse(self.released_dir.exists())
 
     def test_H3b_closed_dir_name_comes_from_config(self):
-        self.cfg = self.mk_cfg(release={"closed_dirs": ["close"]})
-        h = self.mk("a.md", hbody(issue="issues/close/0006.md"))
+        self.cfg = self.mk_cfg(release={"closed_dirs": ["finished"]})
+        h = self.mk("a.md", hbody(issue="issues/finished/0006.md"))
         self.issue("issues/closed/0006.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/closed/0006.md")
         self.assertEqual(rc, 2)
         self.assertTrue(h.exists())
-        self.issue("issues/close/0006.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
-        rc, out, err = self.release("issues/close/0006.md")
+        self.issue("issues/finished/0006.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
+        rc, out, err = self.release("issues/finished/0006.md")
         self.assertEqual(rc, 0, err)
         self.assertFalse(h.exists())
 

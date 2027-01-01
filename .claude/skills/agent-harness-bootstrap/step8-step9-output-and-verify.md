@@ -19,7 +19,7 @@ SKILL.md の生成（下書き dir への採用セットの生成。Step 7 の�
 
 | ファイル | 内容 | 要素 id | YAML frontmatter | load |
 |---|---|---|---|---|
-| `meta.md` | 条インデックス（条見出し + 所在ファイル）+ **load 戦略**（`paths:` 無し = 起動時に常時 load / `paths:` 付き = 一致ファイルに Read・Write・Edit を使った時に load する公式仕様のため、シェルでの書き換えにも効かせたい条文は常時 load 側に置く / `/compact` 後にディスクから再注入されるのはルート CLAUDE.md で、path-scope rules は該当ファイルを次に使うまで戻らない）。`always-load-5kb-cap` 採用時のみ **常時 load ファイル 5KB soft cap 宣言** を加える | rules-split-progressive-disclosure / always-load-5kb-cap | なし | 常時 |
+| `meta.md` | 条インデックス（条見出し + 所在ファイル）+ **load 戦略**（`paths:` 無し = 起動時に常時 load / `paths:` 付き = 一致ファイルに Read・Write・Edit を使った時（1 つのファイルへの `cat` など、読み取りに数える Bash も含む）に load する公式仕様のため、シェルでの書き換えにも効かせたい条文は常時 load 側に置く / `/compact` 後にディスクから再注入されるのはルート CLAUDE.md で、path-scope rules は該当ファイルを次に使うまで戻らない）。`always-load-5kb-cap` 採用時のみ **常時 load ファイル 5KB soft cap 宣言** を加える | rules-split-progressive-disclosure / always-load-5kb-cap | なし | 常時 |
 | `code-quality.md` | コード変更規約（命名・import・型）の条文。`generic-discipline-menu` 採用時は Step 1 で採否判定を通った汎用規律条文を加える | rules-split-progressive-disclosure / generic-discipline-menu | なし（`paths:` を書かない） | 起動時に常時 |
 | `test-verify.md` | テスト・自検証規約（ランナー・lint・受入基準）+ **機械検査対象データの構造化**［script / hook / レビュアが検査する閾値・基準・チェックリストは散文でなく構造化データ（JSON / YAML）で定義し検証スクリプトで強制する・`deterministic-enforcement-structured-data`］。採用時のみ加える条文: **close 前検証 4 段**［再現→pass / negative test / regression smoke / 証拠アーカイブ・`close-verification-4-steps`］・**成果物の生成主体明示**［LLM 生成物 vs script/lib 生成物の厳格区別・`artifact-generator-attribution`］・**数値目標の単一 SoT 化**［カバレッジ%・合格率等の閾値を prose に手書きせず、閾値を強制する設定ファイル（CI workflow・validator script 等）を唯一の SoT とする。宣言値と実際の強制値が食い違う／複数箇所に重複記載されて片方だけ更新され stale 化する、という観察済みの失敗パターンを防ぐ条文。`numeric-target-single-sot`・author-preference だが default `recommend`（事前チェック済み・ユーザーが外せる）。実コードのカバレッジ計測対象がないプロジェクトでは「合格率」「品質スコア」等の類似閾値に読み替える］ | rules-split-progressive-disclosure / deterministic-enforcement-structured-data / close-verification-4-steps / artifact-generator-attribution / numeric-target-single-sot | なし（`paths:` を書かない） | 起動時に常時 |
 | `issue-workflow.md`（**選択依存**） | Issue 起票・handoff・/clear 規約の条文（`issue-lifecycle`）+ handoff 命名・保持・user 明示指示受領・stale handoff 誤受領防止・archive・本文の 8 見出しと過不足の基準（`handoff-management`。operational-knowhow.md の handoff 管理の節の「構成」の文を写す。`skill-handoff-cold-read` を選んだ時だけ、同じ節の「`handoff-cold-read` を選んだ repo では、資料を書いた後・commit の前に冷読し、未完了・FAIL のまま合格と書かない」の 1 文も載せる）+ **並走 agent 痕跡 4 軸 recheck**（`concurrent-agent-4-axis-recheck`）。選択された要素の条文だけを載せる | issue-lifecycle / handoff-management / concurrent-agent-4-axis-recheck | `paths: ["issues/**", ".tmp/**"]` | path-scope |
@@ -44,7 +44,7 @@ SKILL.md の生成（下書き dir への採用セットの生成。Step 7 の�
 - `> [要確認]` 残項目
 - **生成したファイル一覧（フルパス）**: CLAUDE.md / 採用 rules / settings.json / hook scripts / `.claude/harness-selection.json`（Step 0 実施時）/ コピーした skills・commands・`files[]`
 - **対象側のコミット / gitignore の区分**: 上記生成物はコミット対象。対象の直下に置いた移植元 clone（名前は自由。例 `.setup-automate/`）と handoff 採用時の `.tmp/`（標準では `.tmp/handoffs/` だけは追跡する。追跡しない時と書き方は operational-knowhow.md「handoff 管理」の同期と script の項）は `.gitignore` に追記済みか（未追記なら追記して報告）
-- **由来別の選択結果**（Step 0 実施時）: 群 C（著者嗜好・第三者・業務プロンプト）で採用した要素の一覧、群 B で外した要素と理由、対話不可で default のみ採用した場合はその旨
+- **由来別の選択結果**（Step 0 実施時）: 群 C（著者嗜好・第三者・業務プロンプト）で採用した要素の一覧、群 B で外した要素と理由、対話不可で default のみ採用した場合はその旨。改善のループの切れる段（selection-flow.md の 0-3）
 - **スケール調整で意図的に落とした要素**（採用しなかった rules / hooks / オプションファイルと、その理由を 1 行ずつ）
 - レビュア合格の事実（公式項目 + rubric 全 Y）と、レビュアが冒頭に出力した WebFetch 取得日時
 
@@ -62,7 +62,7 @@ skill の試験を写す前に、対象の試験の置き場の決まり（pytes
   - `.claude/hooks/pre-git-ledger-gate.sh`（commit 前。`issue-tracker` か `knowhow-ledger` を選んだ時）: PreToolUse の matcher `Bash` に、`"timeout": 60` を付けて登録する（中の待ち時間を 60 秒に収めてある）。commit の命令を見つける部品 `.claude/hooks/skill_review_narrow.py` も同じ場所にコピーする（無くても検査はするが、commit でないコマンドも検査の対象になり、台帳に欠けがある間は止まる）。
   - `.claude/hooks/stop-handoff-knowhow-gate.sh`（`handoff-management` か `knowhow-ledger` を選んだ時）: Stop に登録する。
   - 上の 2 つは、先頭にある script の完全パスの変数（`ISSUE_TRACKER`・`KNOWHOW_CHECK`・`HANDOFF_LIFECYCLE`）だけを `"$HERE/../scripts/<file 名>"` に書き換える。`FILE_ISSUE` は移植元だけの長期計画の検査なので、そのままでよい（`.claude/request-intake.json` の無い repo では動かない）。
-  - `.claude/hooks/pre-handoff-discovery-gate.sh`（handoff を書く前。`handoff-management` と `claude-md-response-rules` を両方選んだ時）: PreToolUse の matcher `Write|Edit|MultiEdit` に登録する。script のパスの変数は無い。handoff や discovery-log の置き場が違う時だけ、先頭の `HANDOFF_DIR`・`DISCOVERY_LOG` を書き換える。
+  - `.claude/hooks/pre-handoff-discovery-gate.sh`（handoff を書く前。`handoff-management` と `claude-md-discovery-log` を両方選んだ時）: PreToolUse の matcher `Write|Edit|MultiEdit` に登録する。script のパスの変数は無い。handoff や discovery-log の置き場が違う時だけ、先頭の `HANDOFF_DIR`・`DISCOVERY_LOG` を書き換える。
   - `session-ledger` を選んだ時:
     1. `scripts/session_ledger.py` をコピーし、`.claude/hooks/` の `user-prompt-capture.sh`（UserPromptSubmit）・`post-write-tmp-register.sh`（PostToolUse の matcher `Write`）・`stop-session-ledger-gate.sh`（Stop）・`session-end-ledger.sh`（SessionEnd）・`session-start-ledger-orphans.sh`（SessionStart）を登録する。5 本とも先頭の `LEDGER` だけを `"$HERE/../scripts/session_ledger.py"` に書き換える。
     2. script 側は、ref の照合先（CR・KH・要件台帳のファイルと key）が対象と違う時だけ、`session_ledger.py` 先頭の `REF_SOURCES` を対象に合わせる。課題の終わった状態の値が done・false-positive・obsolete と違う時は、その隣の `CLOSED_VALUES` も合わせる（案内に出す script のパスは置き場から自動で決まる）。
@@ -105,7 +105,7 @@ skill の試験を写す前に、対象の試験の置き場の決まり（pytes
    - (2) `criteria/porting-reconciliation.json` による別エージェントの突合レビュー。最終報告の「4. 由来別の選択結果」と「5. スケール調整で落とした要素と理由」に入れる内容の下書きも渡す（同 skill の手順 2）。
    - (3) 対象の既存 skills を列挙し、利用者が明示起動した `skills-audit` の結果を集約する。
    - (4) 対象で新しいセッションを開いて `/context` を実行し、Memory files に CLAUDE.md と常時 load の rules が載っていることを確認する手順を案内する（対話操作のためユーザーに依頼し、最終報告に含める）。
-3. (1)(2) が両方 PASS した時だけ `harness-setup-state.sh verify --machine PASS --review PASS` → `done` で state を閉じる。この clone の Stop hook は `done` 前の終了を止める。止めるのは 1 turn に 3 回までで、その後は検証が未完了と画面に出して通す（次の turn でまた止める）。
+3. (1)(2) が両方 PASS した時だけ `bash <本スキル dir>/scripts/harness-setup-state.sh verify --machine PASS --review PASS` を、続けて `bash <本スキル dir>/scripts/harness-setup-state.sh done` を実行して state を閉じる。この clone の Stop hook は `done` 前の終了を止める。止めるのは 1 turn に 3 回までで、その後は検証が未完了と画面に出して通す（次の turn でまた止める）。
 4. `harness-compliance-roadmap-seed` を選んだ時は、最終報告の前に、対象の `harness-compliance-roadmap.md` の監査ログへ初期エントリの 1 行を足す。
 5. 最終報告を出す。Step 9 の機械検査出力・レビュー verdict・既存 skills の tier または未実施を含める。
 
