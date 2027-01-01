@@ -11,9 +11,10 @@
                                     --reset-baseline の時だけ、source（1 つだけ）を床に置き、floor_at を書く
   hook stop [--root R]                Stop の hook（stdin に hook の入力）。この session が作った移植できる要素の
                                     commit に記録が無ければ {"decision":"block"} を出す。この session が作ったと確かめられない
-                                    commit（開始後のもの）は止めずに systemMessage で知らせる（rev.7・rev.7.4）。判定の前に、
-                                    入力の transcript_path の transcript から commit の出力の行を拾い直して commits file に
-                                    足す（rev.7.5。負荷で PostToolUse の hook が時間切れで中断され、記録が落ちた物を戻す）。
+                                    commit（開始後のもの）は止めずに systemMessage で知らせる（rev.7・rev.7.4）。既にある記録だけで
+                                    止めると決まらない時は、入力の transcript_path の transcript から commit の出力の行を
+                                    拾い直して commits file に足してから決める（rev.7.5・rev.9。負荷で PostToolUse の hook が
+                                    時間切れで中断され、記録が落ちた物を戻す）。
                                     1 回止めた後（stop_hook_active が真）は、もう止めない。この session の commit に記録が
                                     無いままなら systemMessage で知らせ、残りが無ければ何も出さない。commits file が無いか
                                     空の時は、調べずに終わる（CR-247）
@@ -43,11 +44,16 @@ commit だけ（コマンドに commit の語が無い・出力に commit の行
 committer の時刻の commit を記録しない（GIT_COMMITTER_DATE を過去にした commit や時計のずれでは自分の commit も
 記録されず、開始時刻より前なので Stop は止めも知らせもしない）。別の session の sha が commits-<id>.txt に入ると、その session が record するか
 運用者が判断する（その行を消すか、担当として record する）まで止まる。PostToolUse の入口を登録しない時は、帰属は
-Stop の拾い直し（下）だけになり、それが空・失敗の時は Stop は知らせるだけになる。
-拾い直し（rev.7.5）: Stop は判定の前に、transcript の Bash・PowerShell の tool_use（コマンドに commit の語）の結果から
-[<branch> <hex>] の hex を拾い、post-tool と同じ確かめを通った物を commits file に足す。transcript から取り出すのは hex だけで、
+Stop の拾い直し（下）だけになり、それが空・失敗・予算切れの時は Stop は知らせるだけになる。
+拾い直し（rev.7.5・rev.9）: 既にある記録だけで止めると決まらない回に、Stop は transcript の Bash・PowerShell の
+tool_use（コマンドに commit の語）の結果から [<branch> <hex>] の hex を拾い、post-tool と同じ確かめを通った物を commits file に足す。transcript から取り出すのは hex だけで、
 ほかの中身はどこにも出さない。時間の予算は RECOVER_BUDGET_SEC（20 秒。期限の前に始めた git の 1 回を足して最大 30 秒）で、
-新しい hex から調べる。拾い直しの失敗・予算切れは黙って判定へ進む（既にある記録で止める物は今どおり止める）。限界:
+新しい hex から調べる。拾い直しの失敗・予算切れは黙って先へ進む。既にある記録で止めると決まっている回は拾い直さない
+（rev.9、CR-203。拾い直しの時間で hook が登録の timeout を超えると、止まるはずの物も通るため）。その回に記録の落ちていた
+自分の commit は、確かめられない commit の行に出るだけで、止めた原因の commit を記録した後の、次の応答の終わりの Stop が
+拾い直して止める。拾い直しの間に別の所でできた commit と足された反映の記録は、次の Stop で見る。判定の git だけで
+timeout を超えた時と、止めると決まっていない回に拾い直しの途中で超えた時は、中断されて通る（次の Stop がもう一度調べる）。
+限界（全部の並びは hooks-reference.md）:
 transcript の形は Claude Code の内部の形で公式の契約ではない（変わると拾い直しは黙って空になる）。最後の turn の Stop の hook
 も中断されると戻らない。subagent の transcript は読まない。開始時刻の file が無い session では拾い直さない。
 transcript のパスは、絶対パスで .. の段が無く .jsonl で終わる物だけを開く（usable_transcript。CR-247）。
@@ -57,7 +63,8 @@ commits file を読めない時も空と同じに扱い、2 回目は何も出�
 設計: .tmp/work/cr102/design.md（rev.5）と .tmp/work/cr102/stage2/record-v2/design-rev6.md（rev.6〜6.5）と
 .tmp/work/cr102/stage2/stop-attribution/design.md（rev.7）と .tmp/work/cr102/stage2/register-hooks/plan.md §3
 （rev.7.4）と .tmp/work/cr102/stage2/transcript-recovery/design.md（rev.7.5）と .tmp/work/CR-117/design.md（rev.8）と
-.tmp/work/CR-247/d456/design.md（2 回目の知らせ・会話の始まりの知らせ・transcript のパス。どれも端末ローカル）。
+.tmp/work/CR-247/d456/design.md（2 回目の知らせ・会話の始まりの知らせ・transcript のパス）と
+.tmp/work/CR-203x/design-v4.md（rev.9。どれも端末ローカル）。
 試験: .claude/hooks/test_local_propagation.py
 """
 import argparse
@@ -98,7 +105,8 @@ PRUNE_SEC = 7 * 86400
 GIT_CMD = ["git"]
 GIT_TIMEOUT_SEC = 10  # PORTABLE の git log は 473 commit で 0.46 秒（2026-12-03）。その 20 倍の余裕
 # rev.7.5: Stop で transcript から拾い直す時間の予算。期限の前に始めた git の 1 回（GIT_TIMEOUT_SEC）を足して最大 30 秒。
-# 負荷の無い時の実測（50MB の transcript の読みで 3.6 秒）の 5 倍余りで、Stop の timeout 60 秒のうち 30 秒を判定に残す
+# 負荷の無い時の実測（50MB の transcript の読みで 3.6 秒）の 5 倍余りで、Stop の timeout 60 秒のうち 30 秒を、
+# 先に済ませる対象ごとの調べなどに残す。止めると決まっている回は拾い直さないので 0 秒（rev.9）
 RECOVER_BUDGET_SEC = 20
 SHELL_TOOLS = ("Bash", "PowerShell")
 PREFIX = "local-propagation: "
@@ -734,16 +742,21 @@ def hook_stop(root, ev):
             return None
         sid = ev.get("session_id")
         started = read_started(proj, sid)
-        if not again and started is not None and valid_sid(sid):
-            recover(proj, sid, started, ev.get("transcript_path"))
-        own = read_own(proj, sid)
         state, _serr = load_state(conf)
         corrupt = state is None
-        rows, n_all = [], 0
+        found = []
         for path, key in evaluable:
             entry = {"log": []} if corrupt else state["targets"].get(key, {"log": []})
             bs = "none" if corrupt else base_state(proj, entry)
-            cands = candidates(proj, entry, bs)
+            found.append((path, entry, bs, candidates(proj, entry, bs)))
+        own = read_own(proj, sid)
+        # 既にある記録で止めると決まっていれば拾い直さない（拾い直しの時間で hook が時間切れになると、その物も通る。rev.9）
+        known = any(x in own for _p, _e, _b, cands in found for x, _t in cands)
+        if not known and not again and started is not None and valid_sid(sid):
+            recover(proj, sid, started, ev.get("transcript_path"))
+            own = read_own(proj, sid)
+        rows, n_all = [], 0
+        for path, entry, bs, cands in found:
             n_all += len(cands)
             mine = [x for x, _t in cands if x in own]
             others = [x for x in decide(cands, started) if x not in own] if started is not None else []

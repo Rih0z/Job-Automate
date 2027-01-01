@@ -13,6 +13,8 @@ CR-117 の設計（.tmp/work/CR-117/design.md、rev.8）のテスト戦略（sta
 同じ秒の注記の条件。TestStatus の T14〜T27・R34・TestStopMoreHint の H31〜H34）。
 CR-247 の設計（.tmp/work/CR-247/d456/design.md）のテスト戦略（1 回止めた後の 2 回目の知らせ・会話の始まりに検査できなかった時の
 知らせ・transcript のパスの確かめ。N1〜N12・E3・E3b・S9・S13・U9・P12・P13 と TestTranscriptRecovery の T17）。
+CR-203 の設計（.tmp/work/CR-203x/design-v4.md、rev.9）のテスト戦略（既にある記録で止めると決まっている回は拾い直さない。
+TestStopKnownBlock の K1〜K10、場面を直した T5・T8・T9・T11・T13・N5・P11、P14〜P16・A29・A30）。
 実行: python .claude/hooks/test_local_propagation.py
 """
 import atexit
@@ -1363,12 +1365,16 @@ class TestStopAgain(Base):
 
     def test_stop_again_does_not_read_transcript(self):  # N5
         own = self.mine()
+        # own は反映済み（残っていると、それだけで拾い直さない。rev.9）。2 回目である事だけで拾い直さないのを見る
+        self.assertEqual(self.run_record("--source", own, "--not-applicable", "x").returncode, 0)
         c = commit(self.src, ".claude/skills/y.md", T1 + 1)
         f = self.tmp / "tx.jsonl"
         f.write_text("\n".join(tx_commit("u1", [c[:7]])) + "\n", encoding="utf-8")
         ev = {"session_id": SID, "hook_event_name": "Stop", "stop_hook_active": True, "transcript_path": str(f)}
-        self.assertEqual(self.out_json(self.run_cli("hook", "stop", stdin=json.dumps(ev))),
-                         {"systemMessage": self.HEAD + self.line(f"1 件（{own[:8]}）")})
+        import local_propagation as lp
+        with mock.patch.object(lp, "transcript_hexes", side_effect=lp.transcript_hexes) as read:
+            self.assertIsNone(lp.hook_stop(str(self.src), ev))
+        self.assertEqual(read.call_count, 0)
         self.assertEqual(self.own_lines(), [own])
 
     def test_stop_again_reports_when_it_cannot_evaluate(self):  # N6
@@ -1623,6 +1629,23 @@ class TestPostTool(Base):
               "tool_input": {"command": "[main 7777777] in command"}}
         self.assertEqual(lp.commit_hexes(ev), ["abc1234", "def5678", "0123456789abcdef"])
 
+    def test_commit_hexes_length_bounds(self):  # P16
+        import local_propagation as lp
+        lines = [f"[main {'a' * n}] x" for n in (6, 7, 40, 41)]
+        self.assertEqual(lp.commit_hexes({"tool_response": "\n".join(lines)}), ["a" * 7, "a" * 40])
+
+    def test_post_tool_ignores_non_string_command(self):  # A29
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        response = {"stdout": f"[main {c[:7]}] x"}
+        for name, tool_input in {"数": {"command": 3}, "配列": {"command": ["git", "commit"]}, "null": {"command": None},
+                                 "無い": {}, "入力が文字列": "commit"}.items():
+            with self.subTest(name):
+                ev = {"session_id": SID, "hook_event_name": "PostToolUse", "tool_name": "Bash",
+                      "tool_input": tool_input, "tool_response": response}
+                p = self.run_cli("hook", "post-tool", stdin=json.dumps(ev))
+                self.assertEqual((p.returncode, p.stdout.strip()), (0, ""), p.stderr)
+                self.assertFalse(self.commits_file().exists())
+
     def test_post_tool_without_start_file_keeps_old_commit(self):  # A26
         c0 = commit(self.src, ".claude/skills/x.md", T0)
         self.assertEqual(self.post_tool("git commit -m x", {"stdout": f"[main {c0[:7]}] x"},
@@ -1653,6 +1676,21 @@ class TestStopAttribution(Base):
                     f"- 対象: {self.tgt}: この session が作った移植できる要素の commit 1 件（{c[:8]}）に反映の記録が無い。"
                     "反映して対象で commit・push してから記録: " + RECORD_HINT_V.format(path=str(self.tgt)))
         self.assertEqual(d["reason"], expected)   # 逐語（D2）。旧い文（別の session の commit を含みうる…）も残らない
+
+    def test_stop_ignores_broken_lines_in_commits_file(self):  # A30
+        import local_propagation as lp
+        self.write_state(synced=self.base_commit)
+        c = commit(self.src, ".claude/skills/x.md", T1)
+        broken = [c[:39], "z" * 40, "", c + "0"]
+        self.own(*broken, f"  {c} ")
+        self.assertEqual(lp.read_own(self.src, SID), {c})
+        d = self.out_json(self.hook())
+        self.assertEqual(d["decision"], "block")
+        self.assertIn(f"この session が作った移植できる要素の commit 1 件（{c[:8]}）", d["reason"])
+        self.commits_file().write_text("\n".join(broken) + "\n", encoding="utf-8")
+        with mock.patch.object(lp, "git", side_effect=lp.git) as called:
+            self.assertIsNone(lp.hook_stop(str(self.src), {"session_id": SID, "stop_hook_active": True}))
+        self.assertEqual(called.call_count, 0)
 
     def test_stop_notifies_on_other_session_commit(self):  # A11
         self.write_state(synced=self.base_commit)
@@ -2217,6 +2255,14 @@ class TestTranscriptHexes(unittest.TestCase):
         lines = tx_pair("u1", "Bash", "cat log.txt", "[main abc1234] x")
         self.assertEqual(self.lp.transcript_hexes_from_lines(lines), [])
 
+    def test_lines_ignore_tool_use_after_its_result(self):  # P14
+        use, res = tx_commit("u1", ["abc1234"])
+        self.assertEqual(self.lp.transcript_hexes_from_lines([res, use]), [])
+
+    def test_lines_read_rows_of_any_type(self):  # P15
+        lines = [json.dumps(dict(json.loads(x), type="api-request-blob")) for x in tx_commit("u1", ["abc1234"])]
+        self.assertEqual(self.lp.transcript_hexes_from_lines(lines), ["abc1234"])
+
     def test_lines_skip_broken_and_foreign_lines(self):  # P6
         use, res = tx_commit("u1", ["abc1234"])
         foreign = json.dumps({"type": "user", "message": {"content": [
@@ -2286,10 +2332,14 @@ class TestTranscriptHexes(unittest.TestCase):
     def test_reader_stops_at_deadline(self):  # P11
         f = self.tmp / "t.jsonl"
         f.write_text("\n".join(tx_commit("u1", ["abc1234"])) + "\n", encoding="utf-8")
-        self.assertEqual(self.lp.transcript_hexes(str(f), self.lp._now() - 1), [])
+        with mock.patch.object(self.lp, "_now", lambda: 100.0):   # 期限 = 今 は、もう過ぎている
+            self.assertEqual(self.lp.transcript_hexes(str(f), 100.0), [])
+            self.assertEqual(self.lp.transcript_hexes(str(f), 100.5), ["abc1234"])
 
 
-class TestTranscriptRecovery(Base):
+class RecoveryBase(Base):
+    """transcript からの拾い直しの試験の補助（試験は持たない）。"""
+
     def setUp(self):
         super().setUp()
         import local_propagation as lp
@@ -2320,6 +2370,27 @@ class TestTranscriptRecovery(Base):
 
     def expected_block_with_other(self, own, other):
         return self.expected_block(own) + "\n" + OTHER_LINE_V.format(path=self.tgt, n=1, shas=other[:8])
+
+    def reflect(self, *shas):
+        """基準と、shas を反映したという記録を書く（shas は候補から外れる）。"""
+        rows = [{"source": self.base_commit, "status": "not-applicable", "target_commit": None, "reason": "基準", "at": BASE_AT}]
+        self.write_state(synced=self.base_commit, log=rows + [row_of(x, "2026-12-02T00:00:01Z") for x in shas])
+
+    def spy_transcript(self, during=None):
+        """transcript を読んだ回数を数える。during があれば、読んだ後に 1 回だけ呼ぶ（読む間に起きた事の代わり）。"""
+        orig, calls = self.lp.transcript_hexes, []
+
+        def spy(path, deadline):
+            out = orig(path, deadline)
+            calls.append(path)
+            if during is not None and len(calls) == 1:
+                during()
+            return out
+        self.patch(self.lp, "transcript_hexes", spy)
+        return calls
+
+    def expected_notice(self, c):
+        return f"local-propagation: {NOTICE_HEAD_V}- 対象: {self.tgt}: 1 件（{c[:8]}）"
 
     def patch(self, target, attr, new):
         pt = mock.patch.object(target, attr, new)
@@ -2353,6 +2424,8 @@ class TestTranscriptRecovery(Base):
             return out
         self.patch(self.lp, "git", wrapped)
 
+
+class TestTranscriptRecovery(RecoveryBase):
     def test_stop_recovers_commit_missing_from_commits_file(self):  # T1
         c = commit(self.src, ".claude/skills/x.md", T1)
         d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]]))))
@@ -2379,24 +2452,31 @@ class TestTranscriptRecovery(Base):
         self.assertFalse(self.commits_file().exists())
 
     def test_stop_no_duplicate_when_already_recorded(self):  # T5
-        c = commit(self.src, ".claude/skills/x.md", T1)
-        self.own(c)
-        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c[:7]]))))
-        self.assertEqual(d["decision"], "block")
-        self.assertEqual(self.own_lines(), [c])
+        c1 = commit(self.src, ".claude/skills/a.md", T1)
+        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.own(c1)
+        self.reflect(c1)   # c1 では止まらないので、拾い直しまで進む
+        d = self.out_json(self.stop(self.transcript(tx_commit("u1", [c1[:7], c2[:7]]))))
+        self.assertEqual(d, {"decision": "block", "reason": self.expected_block(c2)})
+        self.assertEqual(self.own_lines(), [c1, c2])
 
-    def test_stop_missing_or_broken_transcript_behaves_as_before(self):  # T6
+    def check_only_notifies(self, tx):
         c = commit(self.src, ".claude/skills/x.md", T1)
-        cases = {"missing": str(self.tmp / "none.jsonl"),
-                 "broken": self.transcript(['{"type": "tool_use",', '["tool_result"]']), "absent": AUTO}
-        for name, tx in cases.items():
-            with self.subTest(case=name):
-                d = self.out_json(self.stop(tx))
-                self.assertNotIn("decision", d)
-                self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
-                self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
-                self.assertNotIn("想定外の誤り", d["systemMessage"])
-                self.assertFalse(self.commits_file().exists())
+        d = self.out_json(self.stop(tx))
+        self.assertNotIn("decision", d)
+        self.assertIn(NOTICE_HEAD_V, d["systemMessage"])
+        self.assertIn(f"- 対象: {self.tgt}: 1 件（{c[:8]}）", d["systemMessage"])
+        self.assertNotIn("想定外の誤り", d["systemMessage"])
+        self.assertFalse(self.commits_file().exists())
+
+    def test_stop_missing_transcript_only_notifies(self):  # T6a
+        self.check_only_notifies(str(self.tmp / "none.jsonl"))
+
+    def test_stop_broken_transcript_only_notifies(self):  # T6b
+        self.check_only_notifies(self.transcript(['{"type": "tool_use",', '["tool_result"]']))
+
+    def test_stop_without_transcript_path_only_notifies(self):  # T6c
+        self.check_only_notifies(AUTO)
 
     def test_stop_with_unusable_transcript_keeps_judging(self):  # T17
         c = commit(self.src, ".claude/skills/x.md", T1)
@@ -2417,23 +2497,25 @@ class TestTranscriptRecovery(Base):
         self.assertIn("開始時刻を確かめられないので", d["systemMessage"])
         self.assertFalse(self.commits_file().exists())
 
-    def test_stop_recovery_git_timeout_keeps_existing_block(self):  # T8
+    def test_stop_recovery_git_timeout_keeps_judging(self):  # T8
         c1 = commit(self.src, ".claude/skills/a.md", T1)
         c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
         self.own(c1)
+        self.reflect(c1)
         calls = self.spy_resolve(c2[:7], fail=self.lp.GitTimeout("t"))
         d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]])))
         self.assertEqual(calls, [c2[:7]])   # 失敗の経路を通った
-        self.assertEqual(d["decision"], "block")
-        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
-        self.assertNotIn("systemMessage", d)
+        self.assertEqual(d, {"systemMessage": self.expected_notice(c2)})   # 時間切れの知らせに替わらず、判定を終える
         self.assertEqual(self.own_lines(), [c1])
 
     def test_stop_skips_git_for_recorded_prefix(self):  # T9
         c = commit(self.src, ".claude/skills/x.md", T1)
         self.own(c)
+        self.reflect(c)
+        reads = self.spy_transcript()
         calls = self.spy_resolve(c[:7])
         self.stop_inproc(self.transcript(tx_commit("u1", [c[:7]])))
+        self.assertEqual(len(reads), 1)   # 拾い直しまで進んだ
         self.assertEqual(calls, [])
 
     def test_post_tool_records_commit_from_bash_output(self):  # T10
@@ -2442,16 +2524,13 @@ class TestTranscriptRecovery(Base):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual(self.own_lines(), [c])
 
-    def test_stop_recovery_other_exception_keeps_existing_block(self):  # T11
-        c1 = commit(self.src, ".claude/skills/a.md", T1)
-        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
-        self.own(c1)
+    def test_stop_recovery_other_exception_keeps_recovered_block(self):  # T11
+        c2 = commit(self.src, ".claude/skills/b.md", T1)
+        c1 = commit(self.src, ".claude/skills/a.md", T1 + 1)
         calls = self.spy_resolve(c2[:7], fail=RuntimeError("x"))
-        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]])))
-        self.assertEqual(calls, [c2[:7]])   # 失敗の経路を通った
-        self.assertEqual(d["decision"], "block")
-        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
-        self.assertNotIn("systemMessage", d)
+        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]]) + tx_commit("u2", [c1[:7]])))
+        self.assertEqual(calls, [c2[:7]])   # c1 を拾った後に c2 で失敗した
+        self.assertEqual(d, {"decision": "block", "reason": self.expected_block_with_other(c1, c2)})
         self.assertEqual(self.own_lines(), [c1])
 
     def test_stop_keeps_shas_added_before_failure(self):  # T12
@@ -2465,23 +2544,21 @@ class TestTranscriptRecovery(Base):
         self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
 
     def test_stop_recovery_stops_at_budget(self):  # T13
-        c1 = commit(self.src, ".claude/skills/a.md", T1)
-        c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
-        self.own(c1)
+        c = commit(self.src, ".claude/skills/x.md", T1)
         self.patch(self.lp, "RECOVER_BUDGET_SEC", 0)
-        self.fake_clock()   # 時計を止める: 期限 = 今。比べ方が >= なら最初の確かめで止まり、> なら進んでしまう
-        calls = self.spy_resolve(c2[:7])
-        d = self.stop_inproc(self.transcript(tx_commit("u1", [c2[:7]])))
+        self.fake_clock()   # 時計を止める: 期限 = 今
+        calls = self.spy_resolve(c[:7])
+        d = self.stop_inproc(self.transcript(tx_commit("u1", [c[:7]])))
         self.assertEqual(calls, [])
-        self.assertEqual(d["decision"], "block")
-        self.assertEqual(d["reason"], self.expected_block_with_other(c1, c2))
-        self.assertEqual(self.own_lines(), [c1])
+        self.assertEqual(d, {"systemMessage": self.expected_notice(c)})
+        self.assertFalse(self.commits_file().exists())
 
     def test_attribute_checks_deadline_before_git(self):  # T14
         c = commit(self.src, ".claude/skills/x.md", T1)
+        clock = self.fake_clock()   # 期限 = 今。transcript を読む側の境目は P11 が見る
         calls = self.spy_resolve(c[:7])
         with self.assertRaises(self.lp.BudgetOver):
-            self.lp.attribute(self.src, SID, START, [c[:7]], deadline=self.lp._now() - 1)
+            self.lp.attribute(self.src, SID, START, [c[:7]], deadline=clock[0])
         self.assertEqual(calls, [])
         self.assertFalse(self.commits_file().exists())
 
@@ -2510,6 +2587,162 @@ class TestTranscriptRecovery(Base):
             self.lp.attribute(self.src, SID, START, [c[:7]], deadline=clock[0] + 10)
         self.assertEqual(logs, [])
         self.assertFalse(self.commits_file().exists())
+
+
+class TestStopKnownBlock(RecoveryBase):
+    """rev.9: 既にある記録だけで止めると決まっている回は、拾い直さない（拾い直しの時間で hook が時間切れになると、
+    止まるはずの物も通るため）。c1 = commits file にある commit、c2 = transcript にだけある commit。"""
+
+    def setUp(self):
+        super().setUp()
+        self.c1 = commit(self.src, ".claude/skills/a.md", T1)
+        self.c2 = commit(self.src, ".claude/skills/b.md", T1 + 1)
+        self.tx = self.transcript(tx_commit("u1", [self.c2[:7]]))
+
+    def own_line(self, path, *shas, broken=False):
+        """この session が作った commit の行（shas は新しい順）。"""
+        what = (f"- 対象: {path}: この session が作った移植できる要素の commit {len(shas)} 件"
+                f"（{' '.join(x[:8] for x in shas)}）")
+        if broken:
+            return f"{what}。基準が壊れている。回復: {RESET_HINT_V.format(path=path)}"
+        return (f"{what}に反映の記録が無い。反映して対象で commit・push してから記録: "
+                + RECORD_HINT_V.format(path=path))
+
+    def assertBlock(self, d, *lines):
+        self.assertEqual(d, {"decision": "block", "reason": BLOCK_HEAD_V + "\n".join(lines)})
+
+    def other_line(self, path, sha):
+        return OTHER_LINE_V.format(path=path, n=1, shas=sha[:8])
+
+    def two_targets(self, first, second, second_synced=None):
+        """対象を 2 つにし、それぞれに反映済みの commit を記録する。second_synced は 2 番目の基準（既定は正しい基準）。"""
+        tgt2 = self.tmp / "tgt2"
+        tgt2.mkdir()
+        git(tgt2, "init", "-q", "-b", "main")
+        commit(tgt2, "a.txt", T0 - 10)
+        self.write_targets([str(self.tgt), str(tgt2)])
+        self.write_entries({self.tgt: (self.base_commit, first), tgt2: (second_synced or self.base_commit, second)})
+        return tgt2
+
+    def write_entries(self, entries):
+        data = {}
+        for path, (synced, shas) in entries.items():
+            rows = [{"source": synced, "status": "not-applicable", "target_commit": None, "reason": "基準", "at": BASE_AT}]
+            data[self.lp.target_key(str(path))] = {"synced": synced, "floor_at": BASE_AT,
+                                                   "log": rows + [row_of(x, "2026-12-02T00:00:01Z") for x in shas]}
+        self.state_path().write_text(json.dumps({"schema": "local-propagation/v1", "targets": data}), encoding="utf-8")
+
+    def timeout_once(self, attr):
+        """attr の最初の 1 回だけ GitTimeout を起こし、次からは元の関数に通す。"""
+        orig, calls = getattr(self.lp, attr), []
+
+        def fake(*args):
+            calls.append(args)
+            if len(calls) == 1:
+                raise self.lp.GitTimeout("git が 10 秒で応答しないので検査をしていない")
+            return orig(*args)
+        self.patch(self.lp, attr, fake)
+        return calls
+
+    def assertNoAnswer(self, d):
+        self.assertEqual(d, {"systemMessage": "local-propagation: git が 10 秒で応答しないので検査をしていない"})
+
+    def test_stop_skips_recovery_when_block_is_known(self):  # K1
+        self.own(self.c1)
+        reads, calls = self.spy_transcript(), self.spy_resolve(self.c2[:7])
+        d = self.stop_inproc(self.tx)
+        self.assertBlock(d, self.own_line(self.tgt, self.c1), self.other_line(self.tgt, self.c2))
+        self.assertEqual((reads, calls), ([], []))
+        self.assertEqual(self.own_lines(), [self.c1])
+
+    def test_stop_known_block_on_second_target_skips_recovery(self):  # K2
+        tgt2 = self.two_targets([self.c1], [])
+        self.own(self.c1)
+        reads = self.spy_transcript()
+        d = self.stop_inproc(self.tx)
+        self.assertBlock(d, self.other_line(self.tgt, self.c2), self.own_line(tgt2, self.c1), self.other_line(tgt2, self.c2))
+        self.assertEqual(reads, [])
+
+    def test_stop_recovers_when_own_commit_is_already_reflected(self):  # K3
+        self.own(self.c1)
+        self.reflect(self.c1)
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c2))
+        self.assertEqual(self.own_lines(), [self.c1, self.c2])
+
+    def check_judging_timeout(self, attr):
+        self.reflect(self.c1)
+        calls = self.timeout_once(attr)
+        self.assertNoAnswer(self.stop_inproc(self.tx))
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(self.commits_file().exists())
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c2))
+
+    def test_stop_judging_timeout_recovers_at_next_stop(self):  # K4
+        self.check_judging_timeout("portable_commits")
+
+    def test_stop_base_state_timeout_recovers_at_next_stop(self):  # K4b
+        self.check_judging_timeout("base_state")
+
+    def test_stop_commit_made_during_recovery_is_judged_next_time(self):  # K5
+        self.reflect(self.c1)
+        made = []
+
+        def during():
+            made.append(commit(self.src, ".claude/skills/d.md", T1 + 2))
+            self.own(made[0])
+        self.spy_transcript(during)
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c2))
+        self.assertEqual(self.own_lines(), [made[0], self.c2])
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, made[0], self.c2))
+
+    def test_stop_hint_timeout_with_known_block_recovers_later(self):  # K6
+        self.write_entries({self.tgt: ("f" * 40, [])})
+        self.own(self.c1)
+        self.timeout_once("reset_hint")
+        self.assertNoAnswer(self.stop_inproc(self.tx))
+        self.assertEqual(self.own_lines(), [self.c1])
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c1, broken=True),
+                         self.other_line(self.tgt, self.c2))
+
+    def test_stop_hint_timeout_after_recovery_keeps_sha(self):  # K7
+        self.write_entries({self.tgt: ("f" * 40, [self.c1])})
+        self.timeout_once("reset_hint")
+        self.assertNoAnswer(self.stop_inproc(self.tx))
+        self.assertEqual(self.own_lines(), [self.c2])
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c2, broken=True))
+
+    def test_stop_hint_timeout_of_notice_keeps_sha(self):  # K7b
+        self.write_entries({self.tgt: ("f" * 40, [self.c1])})
+        self.timeout_once("reset_hint")
+        tx = self.transcript(tx_commit("u1", [self.c1[:7]]))
+        self.assertNoAnswer(self.stop_inproc(tx))
+        self.assertEqual(self.own_lines(), [self.c1])
+        self.assertEqual(self.stop_inproc(tx), {"systemMessage": self.expected_notice(self.c2)
+                                                + f"。基準が壊れている。回復: {RESET_HINT_V.format(path=self.tgt)}"})
+
+    def test_stop_recovers_missed_commit_after_reflecting_known_one(self):  # K8
+        self.own(self.c1)
+        self.stop_inproc(self.tx)
+        self.reflect(self.c1)
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c2))
+
+    def test_stop_missed_commit_is_not_in_second_stop_notice(self):  # K9
+        self.own(self.c1)
+        self.stop_inproc(self.tx)
+        d = self.lp.hook_stop(str(self.src), {"session_id": SID, "stop_hook_active": True, "transcript_path": self.tx})
+        self.assertEqual(list(d), ["systemMessage"])
+        self.assertTrue(d["systemMessage"].endswith(f"\n- 対象: {self.tgt}: 1 件（{self.c1[:8]}）"), d)
+        self.assertNotIn(self.c2[:8], d["systemMessage"])
+
+    def test_stop_broken_target_hint_waits_for_next_stop(self):  # K10
+        tgt2 = self.two_targets([], [self.c1], second_synced="f" * 40)
+        self.own(self.c1)
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c1), self.other_line(self.tgt, self.c2),
+                         self.other_line(tgt2, self.c2))
+        self.write_entries({self.tgt: (self.base_commit, [self.c1]), tgt2: ("f" * 40, [self.c1])})
+        self.assertBlock(self.stop_inproc(self.tx), self.own_line(self.tgt, self.c2),
+                         self.own_line(tgt2, self.c2, broken=True))
+
 
 if __name__ == "__main__":
     unittest.main()

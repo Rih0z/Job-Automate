@@ -17,7 +17,8 @@ Python 3.9 以上（標準ライブラリだけ）。使い方（cwd 基準の�
                                               別の会話だけが受領したと分かるものは出さない。会話の ID は環境変数
                                               CLAUDE_CODE_SESSION_ID で、分からない時は今までどおり出す（CR-234）
   sweep [--dir DIR] [--days 30] [--now ISO] [--apply] [--config CFG] [--keep-referenced DIR]...
-                                              未受領で古いものを一覧する。--apply で .tmp/archive/handoffs/ へ退避する
+                                              未受領で古いものを一覧する。--apply で、handoffs_dir の親の archive/handoffs/
+                                              （既定では .tmp/archive/handoffs/）へ退避する
                                               （退避は標準動作で確認は要らない。移動なので archive から戻せる）。
                                               台帳の lock の中で、受領・更新時刻・work_status を見直してから移す
   release --issue <path> [--config CFG] [--dry-run]
@@ -32,7 +33,8 @@ Python 3.9 以上（標準ライブラリだけ）。使い方（cwd 基準の�
                                               残す。close した issue の handoff は、既定では使い終わったものとして削除する（CR-60）。
                                               git_tracked: true で追跡中なら削除を stage する。config の release_untracked が
                                               archive なら、追跡中として stage しないもの（追跡外・git を呼べない）は削除せず
-                                              .tmp/archive/handoffs/released/ へ移す（既定 delete）。issue が closed の状態になければ exit 2 で何もしない。状態は、
+                                              handoffs_dir の親の archive/handoffs/released/（既定では
+                                              .tmp/archive/handoffs/released/）へ移す（既定 delete）。issue が closed の状態になければ exit 2 で何もしない。状態は、
                                               .claude/issue-tracker.json があれば、issue を含むいちばん深い状態ディレクトリで
                                               決める（その下のサブフォルダも扱う）。無ければ、親ディレクトリの名前が config の
                                               release.closed_dirs にあるかで決める（サブフォルダは扱わない）。参照先に読めない物が
@@ -63,7 +65,7 @@ git_tracked: true の時、sweep --apply・done・release は追跡中のファ�
             / 6 見出しで受領したものは --confirmed が要る / 7 受領した後に本体が変わった
             / 8 台帳の lock が取れない（何も変えていない。receive・done・release・sweep --apply）
             / 9 一部が済んでいない（出た文のとおりに直す）: file を読めない・消せない・移せない・書けない
-              （ほかの program が開いている時など。remind は除く。release と sweep が台帳を読めない時は 2）、git_tracked: true なのに stage できたか分からない
+              （ほかの program が開いている時など。remind は除く。release と sweep --apply が台帳を読めない時は 2）、git_tracked: true なのに stage できたか分からない
 --force は利用者が指示した時だけ使う（未受領・変更・確認の検査を飛ばして削除する）。
 """
 import argparse
@@ -83,8 +85,10 @@ import unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
 
-REMIND_LIMIT = 5
-LEDGER_LOCK_WAIT = 5.0  # receive・done・release・sweep --apply が台帳の lock を待つ長さ（秒）
+REMIND_LIMIT = 5  # remind が 1 行に並べる名前の数。会話の始まりの知らせを短く保つ目安（実測で決めた値ではない）
+# receive・done・release・sweep --apply が台帳の lock を待つ長さ（秒）。session_ledger.py の既定と同じ値
+# （1 回の読み書きはミリ秒なので、ふつうは待たない。CR-234）
+LEDGER_LOCK_WAIT = 5.0
 NOT_FINISHED = 9  # 終了コード: 頼まれた事の一部が済んでいない
 DEFAULT_DAYS = 30  # remind と sweep で同じ日数を使う（未受領で古いものの退避は確認なしの標準動作）
 
@@ -388,7 +392,9 @@ def cmd_done(a):
 REF_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt"}
 REF_MAX_BYTES = 2 * 1024 * 1024  # remind ではこれより大きいファイルを読まない（sweep は全部読む）
 LOCK_STALE_SECONDS = 600  # 10 分。これより古いロックは、落ちた process の残りとみなす（目安。実測で決めた値ではない）
-PREFILTER_MAX_NAMES = 32  # 参照の検査で、部分文字列による事前の絞り込みを使う名前の数の上限
+# 参照の検査で、部分文字列による事前の絞り込みを使う名前の数の上限。多いと、名前の数だけ本文を探すより、本文を 1 回
+# 語に分ける方が速い。境目は目安で、実測で決めた値ではない（どちらの道でも判定は同じ）
+PREFILTER_MAX_NAMES = 32
 _TOKEN = re.compile(r"[\w.\-]+")
 _TOKEN_ASCII = re.compile(r"[\w.\-]+", re.ASCII)  # 日本語が直に続く「a.mdを参照」も拾う
 # 作業中の印は、先頭 60 行のどこかに 2 つの語がそろうかだけで見る（書き方・順・離れ方を並べると、漏れた形の資料が消える）。
