@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.66
+  version: 1.8.67
 ---
 
 # CLAUDE.md 生成 harness
@@ -36,7 +36,7 @@ metadata:
 | `../_shared/anthropic-principles/`、`../_shared/anthropic-best-practices.json` | 項目別の Anthropic 公式原則と、取得日・再取得条件を持つ旧形式の生成物 | 公式準拠の核 / Step 2 / Step 7 |
 | `scripts/harness-setup-state.sh` | 別プロジェクト setup の進行状態（selecting → generated → verified → done）。Stop hook の block 根拠 | Step 0 / Step 8 / Step 9 |
 | `scripts/hook-stop-setup-gate.sh` / `scripts/hook-session-start-setup.sh` | このリポジトリの `.claude/settings.json` に登録された hook。検証前の終了を block / 進行中 setup のポインタ通知と、session の開始時刻の記録（`.tmp/session-start/<session_id>.json`。Stop の handoff の片付けの判定に使う） | 自動 |
-| `scripts/handoff_lifecycle.py` / `scripts/knowhow_check.py`（形は `scripts/knowhow.schema.json`） | handoff の受領・done・remind・sweep・release（閉じた issue の handoff の片付け）と、ノウハウの台帳 `.claude/knowhow.json` の反映の検査。試験は同じディレクトリの `test_*.py` | Step 8（`handoff-management` / `knowhow-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
+| `scripts/handoff_lifecycle.py` / `scripts/knowhow_check.py`（形は `scripts/knowhow.schema.json`） | handoff の受領・done・remind・sweep・release（閉じた issue の handoff の片付け。作業中と見分ける書き方と限界は operational-knowhow.md の「作業中の見分け」）と、ノウハウの台帳 `.claude/knowhow.json` の反映の検査。試験は同じディレクトリの `test_*.py` | Step 8（`handoff-management` / `knowhow-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
 | `template.md` | CLAUDE.md 本体の出力テンプレート（雛形・ブロックごとに要素 id マーカー付き） | Step 4 |
 | `rubric.md` | 自己評価ルーブリック（Y/N・要素 id 列付き。非選択要素の項目は opt-out 宣言で Y） | Step 5 / Step 7 |
 | `scripts/session_ledger.py` | session ごとの指示と一時ファイルの台帳（記録・未完の前の指示の知らせ・振り分け・完了の確認・close で消す）。試験は `scripts/test_session_ledger.py` | Step 8（`session-ledger` を選んだ時に対象の `.claude/scripts/` へコピー） |
@@ -177,7 +177,7 @@ rules の frontmatter で Claude Code が読むのは `paths` だけ（`name` / 
 
 ### Step 4: テンプレートで組み立て
 
-`template.md` の出力テンプレートに project 固有値を埋める。`template.md` にブロックの無い CLAUDE.md の要素（`claude-md-discovery-log`・`claude-md-user-request-rule`・`knowhow-ledger` など）を選んだ時は、移植元の CLAUDE.md の段落（台帳の `applies_to` が指す所）を、要素の `summary` と `note` に従って写す。`knowhow-ledger` は指す段落が無いので、`summary` に従って、決まりの台帳が `.claude/knowhow.json` に在る事を CLAUDE.md に 1 行で書く。該当しないセクションは削除可、ただし削除理由を明示する。
+`template.md` の出力テンプレートに project 固有値を埋める。`template.md` にブロックの無い CLAUDE.md の要素（`claude-md-discovery-log`・`claude-md-user-request-rule`・`knowhow-ledger` など）を選んだ時は、移植元の CLAUDE.md の段落（台帳の `applies_to` が指す所）を、要素の `summary` と `note` に従って写す。その時、移植元だけにある物への参照（課題と決まりの番号、`docs/` などのパス、台帳・hook・skill の名前）は、外すか、対象に在る物に直す。`knowhow-ledger` は指す段落が無いので、`summary` に従って、決まりの台帳が `.claude/knowhow.json` に在る事を CLAUDE.md に 1 行で書く。該当しないセクションは削除可、ただし削除理由を明示する。
 
 続けて、採用した rules・settings.json の hooks・hook の script・roadmap・CHANGELOG も、`step8-step9-output-and-verify.md` の「採用セットの実生成」の 2〜5 を読んで同じ下書き dir に作る（Step 5 と Step 7 は、この下書きの全部を見る）。移植元からそのまま写す script と hook だけは、Step 8 で対象へ写す。
 

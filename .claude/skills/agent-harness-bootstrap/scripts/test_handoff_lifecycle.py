@@ -24,6 +24,7 @@ import threading
 import time
 import unittest
 import urllib.parse
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from stat import S_IFIFO
@@ -867,9 +868,9 @@ class TestGit(Base):
         f = self.mk("a.md", age_days=60)
         c = self.cfg()
         rc, out, err = self.run_cli("sweep", "--apply", "--config", str(c), "--now", NOW_S)
-        self.assertEqual(rc, 0, err)
+        self.assertEqual(rc, 9, err)
         self.assertFalse(f.exists())
-        self.assertIn("警告", err)
+        self.assertIn("警告: git を呼べないので stage しない", err)
 
 
 def hbody(issue=None, title="引継ぎ: テスト用", extra=""):
@@ -1045,7 +1046,7 @@ class TestReleaseCandidates(ReleaseBase):
         h = self.mk("a.md", hbody(issue="issues/closed/0009.md"))
         self.issue("issues/closed/0009.md", "# x\n\n最新 handoff: .tmp/handoffs/a.md\n")
         rc, out, err = self.release("issues/closed/0009.md")
-        self.assertEqual(rc, 0, err)
+        self.assertEqual(rc, 9, err)
         self.assertFalse(h.exists())
         self.assertFalse(self.released_dir.exists())
         self.assertIn("警告: git を呼べないので stage しない", err)
@@ -1468,8 +1469,9 @@ class TestReleaseNestedState(ReleaseBase):
         with self.failing(locked, PermissionError):
             rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
         self.assertEqual(rc, 0, out + err)
-        for f, detail in ((no, "無いか読めない"), (none, "指していない: none"), (empty, "無いか読めない"), (locked, "無いか読めない")):
+        for f, detail in ((no, "無いか読めない"), (none, "指していない: none"), (empty, "無いか読めない")):
             self.assertKept(out, f, self.LISTED, detail)
+        self.assertKept(out, locked, "残す（work_status を読めない。")
 
     def test_N25_release_that_keeps_handoffs_succeeds_and_adds_nothing_to_remind(self):
         self.issues("issues/closed/y.md")
@@ -1606,8 +1608,10 @@ class TestReleaseNestedState(ReleaseBase):
             if len(calls) == 2:
                 raise PermissionError(13, "試験で出した誤り", str(p))
             return real(p, *a, **k)
-        with mock.patch.object(Path, "unlink", fake), self.assertRaises(PermissionError):
-            self.in_process("release", "--issue", "issues/closed/x.md")
+        with mock.patch.object(Path, "unlink", fake):
+            rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertEqual((rc, out.count("released: ")), (9, 1), out + err)
+        self.assertRegex(err, "途中で止まった: .*試験で出した誤り.*release を打ち直す")
         left = [f for f in files if f.exists()]
         self.assertEqual(len(left), 1)
         self.assertEqual(left[0].read_bytes(), before)
@@ -1633,7 +1637,8 @@ class TestReleaseNestedState(ReleaseBase):
                 self.assertCannotCheck(err, "issues/open/link")
 
     def test_N26b_what_remind_and_sweep_do_not_stop_on(self):
-        """読めない参照先では、remind は止まらない（sweep は止まる。U1）。資料と台帳の側は、sweep も止まらない。"""
+        """読めない参照先では、remind は止まらない（sweep は止まる。U1）。資料の側は、sweep も止まらない
+        （work_status を読めない資料は、理由を出して残す）。台帳が在るかを確かめられない時の sweep は S23。"""
         optional = [{"path": "refs", "required": False}]
         for name, rel, exc, stat, keep in (
                 ("参照先の file を読めない", "issues/open/y.md", PermissionError, False, None),
@@ -1647,7 +1652,7 @@ class TestReleaseNestedState(ReleaseBase):
                 if keep is not None:
                     self.cfg = self.mk_cfg(keep_referenced=keep)
                 old = self.mk("old.md", age_days=40)
-                sweeps = "参照先" not in name
+                sweeps = "参照先" not in name and "台帳" not in name
                 for args in (("remind",), ("sweep", "--apply"))[:1 + sweeps]:
                     with (self.failing(self.root / rel, exc, stat=stat) if rel else contextlib.nullcontext()) as seen:
                         rc, out, err = self.in_process(*args, "--now", NOW_S)
@@ -1655,8 +1660,9 @@ class TestReleaseNestedState(ReleaseBase):
                         self.assertTrue(seen, "誤りを出す所を通っていない")
                     self.assertEqual(rc, 0, out + err)
                     self.assertIn("old.md", out)
-                self.assertEqual(old.exists(), not sweeps, out)
-                self.assertEqual((self.root / ".tmp" / "archive" / "handoffs" / "old.md").is_file(), sweeps, out)
+                moved = sweeps and rel is None
+                self.assertEqual(old.exists(), not moved, out)
+                self.assertEqual((self.root / ".tmp" / "archive" / "handoffs" / "old.md").is_file(), moved, out)
 
     @unittest.skipUnless(WIN, "junction は Windows だけ")
     def test_N26c_reference_search_reads_each_real_directory_once(self):
@@ -1730,9 +1736,10 @@ class TestReleaseNestedState(ReleaseBase):
         self.assertRefused("issues/closed/x.md", a)
         d.rmdir()
         self.issues("issues/closed/x.md")
-        with self.failing(d, PermissionError), self.assertRaises(PermissionError):
-            self.in_process("release", "--issue", "issues/closed/x.md")
-        self.assertTrue(a.exists())
+        with self.failing(d, PermissionError):
+            rc, out, err = self.in_process("release", "--issue", "issues/closed/x.md")
+        self.assertEqual((rc, out, a.exists()), (9, "", True), err)
+        self.assertRegex(err, "途中で止まった: .*x.md.*release を打ち直す")
 
     def test_N32_missing_required_reference_dir_is_refused(self):
         self.issues("issues/closed/x.md", "plain")  # plain は通常の file
@@ -2047,10 +2054,10 @@ class TestReleaseUntracked(ReleaseBase):
         self.cfg = self.mk_cfg(git_tracked=True, release_untracked="archive")
         h = self.mk("a.md")
         rc, out, err = self.release(self.closed_issue())
-        self.assertEqual(rc, 0, err)
+        self.assertEqual(rc, 9, err)
         self.assertFalse(h.exists())
         self.assertTrue((self.released_dir / "a.md").exists(), out + err)
-        self.assertIn("released/ へ移す", err)
+        self.assertIn("警告: git を呼べないので stage しない", err)
 
     def test_RU8_invalid_value_is_exit_2_and_no_change(self):
         for bad in ("move", "", True, None):
@@ -2095,8 +2102,9 @@ class TestReleaseUntracked(ReleaseBase):
         self.released_dir.write_text("ディレクトリでない", encoding="utf-8")
         h = self.mk("a.md")
         rc, out, err = self.release(self.closed_issue())
-        self.assertEqual(rc, 1, out + err)
-        self.assertIn("Traceback", err)
+        self.assertEqual(rc, 9, out + err)
+        self.assertRegex(err, "途中で止まった: .*released.*release を打ち直す")
+        self.assertNotIn("Traceback", err)
         self.assertTrue(h.exists())
 
     def test_SRC1_repo_has_no_release_untracked(self):
@@ -2712,8 +2720,10 @@ class TestLedgerLock(SessionBase):
         for args, left in ((("receive", str(f), "--now", NOW_S), ["a.md"]), (("done", str(f)), [])):
             before = self.ledger.read_bytes()
             with mock.patch.object(m.os, "replace", side_effect=PermissionError("使用中")):
-                with self.assertRaises(PermissionError):
-                    self.call(m, *args, sid="S1")
+                rc, out, err = self.call(m, *args, sid="S1")
+            self.assertEqual(rc, 9, out + err)
+            self.assertRegex(err, f"途中で止まった: .*使用中.*{args[0]} を打ち直す")
+            self.assertEqual("deleted: " in out, args[0] == "done", out)
             self.assertEqual(self.ledger.read_bytes(), before)
             self.assertEqual(f.exists(), bool(left))
             rc, out, err = self.call(m, *args, sid="S1")
@@ -2756,8 +2766,9 @@ class TestLedgerLock(SessionBase):
         m = _load_module()
         m.LEDGER_LOCK_WAIT = 0
         with mock.patch.object(m.Path, "unlink", side_effect=PermissionError("使用中")):
-            with self.assertRaises(PermissionError):
-                self.call(m, "done", str(f), sid="S1")
+            rc, out, err = self.call(m, "done", str(f), sid="S1")
+        self.assertEqual((rc, out), (9, ""), err)
+        self.assertRegex(err, "途中で止まった: .*使用中.*done を打ち直す")
         self.assertEqual(self.ledger.read_bytes(), before)
         self.assertTrue(f.exists())
         rc, out, err = self.call(m, "done", str(f), sid="S1")
@@ -2892,8 +2903,10 @@ class TestReleaseAndReceiveOverlap(CleanupBase):
             if len(calls) == 2:
                 raise PermissionError(13, "試験で出した誤り", str(p))
             return real(p, *args, **kw)
-        with mock.patch.object(Path, "unlink", second_fails), self.assertRaises(PermissionError):
-            self.in_process("release", "--issue", str(self.root / self.X))
+        with mock.patch.object(Path, "unlink", second_fails):
+            rc, out, err = self.in_process("release", "--issue", str(self.root / self.X))
+        self.assertEqual(rc, 9, out + err)
+        self.assertRegex(err, "途中で止まった: .*試験で出した誤り.*b.md.*release を打ち直す")
         self.assertEqual((a.exists(), b.exists()), (False, True))
         self.assertEqual(git(self.root, "status", "--porcelain", ".tmp/handoffs"), "D  .tmp/handoffs/a.md\n")
 
@@ -2974,7 +2987,7 @@ class TestReleaseAndReceiveOverlap(CleanupBase):
             out = self.during_check(a.unlink)
             self.assertIn(self.GONE, out)
             self.assertFalse(b.exists())
-        for mode, owner, name in (("delete", Path, "unlink"), ("archive", shutil, "move")):
+        for mode, owner, name in (("delete", Path, "unlink"), ("archive", os, "rename")):
             with self.fresh(when="見直しの後", mode=mode):
                 self.cfg = self.mk_cfg(release_untracked=mode)
                 a, b = self.h("a.md"), self.h("b.md")
@@ -2998,7 +3011,7 @@ class TestReleaseAndReceiveOverlap(CleanupBase):
                 a, b, m = self.h("a.md"), self.h("b.md"), _load_module()
                 with mock.patch.object(m, "_git_tracked", return_value=True), mock.patch.object(m, "_git", **how):
                     rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
-                self.assertEqual((rc, a.exists(), b.exists()), (0, False, False), out + err)
+                self.assertEqual((rc, a.exists(), b.exists()), (9, False, False), out + err)
                 self.assertEqual(len(re.findall(r"stage できなかった: .*MARK", err)), 2, err)
 
     def test_P5b_failure_to_stage_does_not_hide_the_failed_deletion(self):
@@ -3011,10 +3024,11 @@ class TestReleaseAndReceiveOverlap(CleanupBase):
                 raise PermissionError(13, "DELETE", str(p))
             return real(p, *args, **kw)
         with mock.patch.object(m, "_git_tracked", return_value=True), mock.patch.object(m, "_git", side_effect=OSError("STAGE")), \
-                mock.patch.object(Path, "unlink", second_fails), contextlib.redirect_stderr(io.StringIO()) as err, \
-                self.assertRaisesRegex(PermissionError, "DELETE"):
-            m.main(["release", "--issue", str(self.root / self.X), "--config", str(self.cfg)])
-        self.assertRegex(err.getvalue(), "警告: git で stage できなかった: .*a.md: STAGE")
+                mock.patch.object(Path, "unlink", second_fails):
+            rc, out, err = self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg))
+        self.assertEqual(rc, 9, out + err)
+        self.assertRegex(err, "途中で止まった: .*DELETE.*b.md.*release を打ち直す")
+        self.assertRegex(err, "警告: git で stage できなかった: .*a.md: STAGE")
 
     def test_P6_release_with_nothing_to_delete_does_not_wait_for_the_lock(self):
         self.doc("a.md")
@@ -3522,6 +3536,601 @@ class TestConfigTypes(CleanupBase):
                 rc, out, err = self.run_cli(*args)
                 self.assertEqual((rc, out), (0, good[1]))
                 self.assertIn(f"config の {key} が不正", err)
+
+
+class TestLeftoverWeakPoints(CleanupBase):
+    """CR-219: 1.8.66 の後に残った弱い所（作業中の見分け・sweep と受領の重なり・終了コード 9）。"""
+    STOPPED = "途中で止まった: "
+    MOVED_ON = "残す（確かめている間に、受領されたか、書き換えられたか、読めなくなった）: "
+
+    UNREADABLE = "残す（work_status を読めない。開いている .*UTF-8 の文章として保存し直して.*receive して done する.*）: a.md"
+
+    def archived(self):
+        return sorted(p.name for p in (self.root / ".tmp/archive").rglob("*.md"))
+
+    def sweep_in(self, m, *extra):
+        return self.call(m, "sweep", "--now", NOW_S, "--apply", "--config", str(self.cfg), *extra)
+
+    def release_in(self, m, *extra):
+        return self.call(m, "release", "--issue", str(self.root / self.X), "--config", str(self.cfg), *extra)
+
+    def sweep_while(self, change, rc=0):
+        """参照の検査の途中で change を 1 回動かして sweep --apply を打つ。"""
+        m = _load_module()
+        real = m._walk_files
+
+        def slow(*args):
+            change()
+            return real(*args)
+        with mock.patch.object(m, "_walk_files", slow):
+            got, out, err = self.sweep_in(m)
+        self.assertEqual(got, rc, out + err)
+        return out + err
+
+    def tracked(self, *names):
+        """資料を git で追跡している一時の repo にする。"""
+        self.cfg = self.mk_cfg(git_tracked=True)
+        files = [self.h(n) for n in names]
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-f", ".tmp/handoffs")
+        git(self.root, "commit", "-qm", "x")
+        return files
+
+    def staged(self):
+        return sorted(git(self.root, "status", "--porcelain", "--untracked-files=no").splitlines())
+
+    # ---- 作業中の見分け
+
+    IN_PROGRESS = ("work_status: in_progress", 'work_status: "in_progress"', "work_status: 'in_progress'",
+                   "work_status: `in_progress`", '"work_status": "in_progress"', "WORK_STATUS: In_Progress",
+                   "work_status : in_progress", "work_status:in_progress", "work_status:   in_progress  ",
+                   "  work_status: in_progress", "- work_status: in_progress", "work_status:" + " " * 99 + "in_progress", "work_status：in_progress",
+                   "work_status: in-progress", 'work_status: "In Progress"', "work_status: inprogress",
+                   "work_status: in_progress（続きは次の会話）", "work_status: in_progress続き",
+                   'work_status: "in_progress"  # 途中', "work_status: >-\n  in_progress", "work_status: _in_progress_",
+                   "- **work_status**: __in_progress__", "| work_status | `in_progress` |", "・work_status: 「in_progress」",
+                   "work\\_status: in\\_progress", "work-status: in_progress", "work&#95;status: in&#95;progress", "note: 次は work_status: in_progress にする",
+                   "<b>work_status</b>: <code>in_progress</code>", "work_status: done  # not in progress",
+                   "| topic | work_status | next_step |\n|---|---|---|\n| x | in_progress | y |",
+                   "work_status: in\nprogress", "work\n_status: in_progress", "work_status: 段 2 の実装と試験がまだ終わっていないので、値は in_progress",
+                   "work_status:\n  - 段 1: done（試験と審査と公開まで全部済み）\n  - 段 2: in_progress",
+                   "in_progress（work_status）", "ｗｏｒｋ＿ｓｔａｔｕｓ：　ｉｎ＿ｐｒｏｇｒｅｓｓ", "- work_status: done\n- 別の段は in progress")
+
+    def test_S1_work_in_progress_is_kept_however_it_is_written(self):
+        forms = [(line, "\n", False) for line in self.IN_PROGRESS] + [('work_status: "in_progress"', "\r\n", True)]
+        m = _load_module()
+        for line, newline, bom in forms:
+            with self.fresh(line=line, newline=newline, bom=bom):
+                a = self.mk("a.md", hbody(issue=self.X).replace("\n---\n", f"\n{line}\n---\n", 1), age_days=40,
+                            newline=newline, bom=bom)
+                rc, out, err = self.release_in(m)
+                self.assertEqual((rc, a.exists()), (0, True), out + err)
+                self.assertIn("残す（work_status: in_progress）: a.md", out)
+                rc, out, err = self.sweep_in(m)
+                self.assertEqual((rc, a.exists(), out), (0, True, ""), out + err)
+                rc, out, err = self.call(m, "remind", "--now", NOW_S, "--config", str(self.cfg))
+                self.assertEqual((rc, out), (0, ""), err)
+
+    def test_S1b_file_that_is_not_utf8_text_is_kept(self):
+        m = _load_module()
+        old = (NOW - timedelta(days=40)).timestamp()
+        done, doing = (hbody(issue=self.X, extra=f"work_status: {v}\n") for v in ("done", "in_progress"))
+        for name, data in (("cp932", done.encode("cp932")), ("UTF-16", done.encode("utf-16")),
+                           ("BOM の無い UTF-16", done.encode("utf-16-le")), ("EBCDIC", "work_status: in_progress".encode("cp037")),
+                           ("圧縮", zlib.compress(doing.encode() * 9)),
+                           *((f"制御文字 {c!r}", (done + c).encode()) for c in "\x00\x08\x0e\x1b\x1f\x7f")):
+            with self.fresh(how=name):
+                a, b = self.h("a.md"), self.h("b.md")
+                a.write_bytes(data)
+                os.utime(a, (old, old))
+                for go in (self.sweep_in, self.release_in):
+                    rc, out, err = go(m)
+                    self.assertEqual((rc, a.exists(), b.exists()), (0, True, False), out + err)
+                    self.assertRegex(out, self.UNREADABLE)
+        with self.fresh(how="cp932 の作業中"):
+            a = self.h("a.md")
+            a.write_bytes(doing.encode("cp932"))
+            rc, out, err = self.release_in(m)
+            self.assertEqual((rc, a.exists()), (0, True), out + err)
+            self.assertIn("残す（work_status: in_progress）: a.md", out)
+
+    def test_S1c_how_far_each_word_may_be_broken(self):
+        m = _load_module()
+        for gaps, kept in (((0, 0), True), ((8, 8), True), ((9, 8), False), ((8, 9), False)):
+            with self.fresh(gaps=gaps):
+                a = self.mk("a.md", hbody(issue=self.X, extra="work{}status: in{}progress\n".format(*("." * n for n in gaps))))
+                rc, out, err = self.release_in(m)
+                self.assertEqual((rc, a.exists()), (0, kept), out + err)
+
+    def test_S2_work_that_is_not_in_progress_is_released_as_before(self):
+        m = _load_module()
+        for line in ("work_status: done", "work_status: in_review", "work_status: 進行中", "work_status: wip",
+                     "work_status:\tdone\x0b\x0c", "status: in_progress", "topic: in progress", "work_status: done\nnote: progress.md", "topic: x"):
+            with self.fresh(line=line):
+                a = self.h("a.md")
+                a.write_text(hbody(issue=self.X).replace("\n---\n", f"\n{line}\n---\n", 1), encoding="utf-8")
+                rc, out, err = self.release_in(m)
+                self.assertEqual((rc, a.exists()), (0, False), out + err)
+
+    def test_S3_only_the_first_60_lines_are_looked_at(self):
+        m = _load_module()
+        for at, kept, last in ((60, True, 'work_status: "in_progress"'), (61, False, 'work_status: "in_progress"'),
+                               (60, True, "\x1b"), (61, False, "\x1b")):
+            with self.fresh(line=at, last=last):
+                lines = hbody(issue=self.X).splitlines()
+                lines += ["x"] * (at - 1 - len(lines)) + [last]
+                self.assertEqual(len(lines), at)
+                a = self.mk("a.md", "\n".join(lines) + "\n")
+                rc, out, err = self.release_in(m)
+                self.assertEqual((rc, a.exists()), (0, kept), out + err)
+
+    # ---- sweep と受領の重なり
+
+    def test_S4_handoff_received_while_references_are_read_is_not_swept(self):
+        a, b = self.h("a.md"), self.h("b.md")
+        out = self.sweep_while(lambda: self.receive_at(a, 0, sid="S2"))
+        self.assertEqual((a.exists(), b.exists(), self.archived()), (True, False, ["b.md"]), out)
+        self.assertIn(self.MOVED_ON + "a.md", out)
+        self.assertIn("deleted: ", self.go("done", str(a)))
+
+    def test_S5_handoff_received_while_waiting_for_the_lock_is_not_swept(self):
+        a, b = self.h("a.md"), self.h("b.md")
+        self.receive_at(a, 1, sid="S2")
+        got = self.load_ledger()
+        self.edit(lambda rec: rec.clear())
+        holder = self.hold_lock()
+        p = self.start_waiting("sweep", "--apply", "--now", NOW_S, "--config", str(self.cfg))
+        self.ledger.write_text(json.dumps(got), encoding="utf-8")
+        self.free(holder)
+        rc, out, err = self.finish(p)
+        self.assertEqual((rc, a.exists(), b.exists()), (0, True, False), out + err)
+        self.assertEqual(self.load_ledger(), got)
+
+    def test_S6_handoff_that_changes_while_references_are_read_is_not_swept(self):
+        old = (NOW - timedelta(days=40)).timestamp()
+
+        def work(p):
+            p.write_text(hbody(issue=self.X, extra='work_status: "in_progress"\n'), encoding="utf-8")
+            os.utime(p, (old, old))
+        for name, change, why in (("更新された", lambda p: os.utime(p, (NOW.timestamp(),) * 2), self.MOVED_ON + "a.md"),
+                                  ("作業中になった", work, self.MOVED_ON + "a.md"),
+                                  ("無くなった", Path.unlink, "警告: もう無いので飛ばす: ")):
+            with self.fresh(how=name):
+                a, b = self.h("a.md"), self.h("b.md")
+                out = self.sweep_while(lambda: change(a))
+                self.assertIn(why, out)
+                self.assertEqual((a.exists(), b.exists(), self.archived()), (name != "無くなった", False, ["b.md"]), out)
+        with self.fresh(how="台帳が壊れた"):
+            a = self.h("a.md")
+            out = self.sweep_while(lambda: self.ledger.write_text("{", encoding="utf-8"), rc=2)
+            self.assertIn("台帳が壊れているか読めないので退避しない", out)
+            self.assertEqual((a.exists(), self.archived()), (True, []))
+        for name, exc, stat, why in (("台帳を読めなくなった", PermissionError, False, "台帳が壊れているか読めないので退避しない"),
+                                     ("台帳が在るかを確かめられなくなった", FileNotFoundError, True, "を確かめられない。何も退避していない")):
+            with self.fresh(how=name):
+                a = self.h("a.md")
+                self.receive_at(a, 1)
+                got = self.load_ledger()
+                self.edit(lambda rec: rec.clear())  # 1 度目の読みでは未受領で、候補になる
+                fails = self.failing(self.ledger, exc, stat=stat)
+
+                def change():
+                    self.ledger.write_text(json.dumps(got), encoding="utf-8")
+                    fails.__enter__()
+                try:
+                    out = self.sweep_while(change, rc=2)
+                finally:
+                    fails.__exit__(None, None, None)
+                self.assertIn(why, out)
+                self.assertEqual((a.exists(), self.archived()), (True, []))
+
+    def test_S7_without_the_lock_nothing_is_swept(self):
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0.2
+        for how in ("持たれている", "開けない"):
+            with self.fresh(how=how):
+                a = self.h("a.md")
+                self.receive_at(self.doc("other.md"), 1)
+                before, holder = self.ledger.read_bytes(), None
+                self.lock.unlink(missing_ok=True)
+                if how == "開けない":
+                    self.lock.mkdir()
+                else:
+                    holder = self.hold_lock()
+                try:
+                    rc, out, err = self.sweep_in(m)
+                finally:
+                    self.free(holder) if holder else None
+                self.assertEqual(rc, 8, out + err)
+                self.assertIn("台帳の lock が取れないので、退避していない。もう一度 sweep する", err)
+                self.assertEqual((a.exists(), self.archived(), self.ledger.read_bytes()), (True, [], before))
+                self.assertFalse((self.root / ".tmp/handoff-sweep.lock").exists())
+
+    def test_S8_sweep_holds_the_lock_only_while_moving(self):
+        m = _load_module()
+        m.LEDGER_LOCK_WAIT = 0
+        with self.fresh(how="候補が無い"):
+            self.doc("new.md")
+            holder = self.hold_lock()
+            rc, out, err = self.sweep_in(m)
+            self.assertEqual(rc, 0, out + err)
+            self.free(holder)
+        with self.fresh(how="git に尋ねる間と stage の間"):
+            a, asked = self.h("a.md"), []
+            self.cfg = self.mk_cfg(git_tracked=True)
+
+            def tracked(path):
+                with m.ledger_lock(self.ledger, "取れない"):
+                    asked.append("ls-files")
+                return True
+
+            def staged(cwd, *args):
+                with m.ledger_lock(self.ledger, "取れない"):
+                    asked.append(args[0])
+                return subprocess.CompletedProcess([], 0, "", "")
+            with mock.patch.object(m, "_git_tracked", tracked), mock.patch.object(m, "_git", staged):
+                rc, out, err = self.sweep_in(m)
+            self.assertEqual((rc, asked, a.exists()), (0, ["ls-files", "rm", "add"], False), out + err)
+
+    def test_S13_sweep_keeps_a_handoff_whose_work_status_it_cannot_read(self):
+        for extra in ((), ("--apply",)):
+            with self.fresh(extra=extra):
+                a, b = self.h("a.md"), self.h("b.md")
+                with self.failing(a, PermissionError) as seen:
+                    rc, out, err = self.in_process("sweep", "--now", NOW_S, *extra)
+                self.assertTrue(seen)
+                self.assertEqual((rc, a.exists(), b.exists()), (0, True, not extra), out + err)
+                self.assertRegex(out, self.UNREADABLE)
+                self.assertNotIn("  a.md", out)
+        with self.fresh(how="見直しの時だけ読めない"):
+            a, b = self.h("a.md"), self.h("b.md")
+            fails = self.failing(a, PermissionError)
+            try:
+                out = self.sweep_while(fails.__enter__)
+            finally:
+                fails.__exit__(None, None, None)
+            self.assertEqual((a.exists(), b.exists()), (True, False), out)
+            self.assertIn(self.MOVED_ON + "a.md", out)
+
+    # ---- 終了コード 9: stage できない
+
+    def commands(self):
+        """stage が要る 3 つの命令。(名前, 引数) を返す。"""
+        return (("done", ("done", ".tmp/handoffs/a.md", "--config", str(self.cfg))),
+                ("release", ("release", "--issue", self.X, "--config", str(self.cfg))),
+                ("sweep", ("sweep", "--now", NOW_S, "--apply", "--config", str(self.cfg))))
+
+    def assertTellsHowToStage(self, name, err, p):
+        """標準エラーに出た命令の行（sweep は 2 つ）を、Bash の決まりで引数に分けて返す。"""
+        found = [shlex.split(c) for c in re.findall(r"git -C .*", err)]
+        want = [["git", "-C", p.parent.resolve().as_posix(), "rm", "--cached", "--", p.name]]
+        if name == "sweep":
+            want.append(["git", "-C", (self.root / ".tmp/archive/handoffs").resolve().as_posix(), "add", "-f", "--", p.name])
+        self.assertEqual(found, want, err)
+        return found
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_S9_failure_to_stage_is_exit_9_and_tells_what_to_run(self):
+        for i, name in enumerate(("done", "release", "sweep")):
+            with self.fresh(command=name):
+                a, = self.tracked("a.md")
+                if name == "done":
+                    self.receive_at(a, 1)
+                index_lock = self.root / ".git/index.lock"
+                index_lock.write_text("", encoding="utf-8")
+                rc, out, err = self.run_cli(*self.commands()[i][1])
+                self.assertEqual((rc, a.exists()), (9, False), out + err)
+                self.assertNotIn("staged: ", out)
+                index_lock.unlink()
+                self.assertEqual(self.staged(), [" D .tmp/handoffs/a.md"])
+                for args in self.assertTellsHowToStage(name, err, a):
+                    subprocess.run(args, cwd=self.root.parent, check=True, capture_output=True)  # どこから打っても動く
+                self.assertEqual(self.staged(), ["R  .tmp/handoffs/a.md -> .tmp/archive/handoffs/a.md"]
+                                 if name == "sweep" else ["D  .tmp/handoffs/a.md"])
+
+    def test_S9c_git_that_cannot_start_is_exit_9_too(self):
+        m = _load_module()
+        for i, name in enumerate(("done", "release", "sweep")):
+            with self.fresh(command=name):
+                self.cfg = self.mk_cfg(git_tracked=True)
+                a = self.h("a.md")
+                self.receive_at(a, 1) if name == "done" else None
+                args = [str(a) if x.endswith("a.md") else str(self.root / x) if x == self.X else x
+                        for x in self.commands()[i][1]]
+                with mock.patch.object(m, "_git_tracked", return_value=True), \
+                        mock.patch.object(m, "_git", side_effect=OSError("MARK")):
+                    rc, out, err = self.call(m, *args)
+                self.assertEqual((rc, a.exists()), (9, False), out + err)
+                self.assertIn("MARK", err)
+                self.assertTellsHowToStage(name, err, a)
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_S9d_one_failure_to_stage_does_not_stop_the_next(self):
+        a, b = self.tracked("a.md", "b.md")
+        m = _load_module()
+        real = m._git
+
+        def first_fails(cwd, *args):
+            if args[:2] == ("rm", "--cached") and args[-1] == "a.md":
+                return subprocess.CompletedProcess([], 1, "", "MARK")
+            return real(cwd, *args)
+        with mock.patch.object(m, "_git", first_fails):
+            rc, out, err = self.sweep_in(m)
+        self.assertEqual((rc, a.exists(), b.exists()), (9, False, False), out + err)
+        self.assertEqual(self.staged(), [" D .tmp/handoffs/a.md", "R  .tmp/handoffs/b.md -> .tmp/archive/handoffs/b.md"])
+        with self.fresh(command="release"):
+            a, b = self.tracked("a.md", "b.md")
+            with mock.patch.object(m, "_git", first_fails):
+                rc, out, err = self.release_in(m)
+            self.assertEqual((rc, a.exists(), b.exists()), (9, False, False), out + err)
+            self.assertEqual(self.staged(), [" D .tmp/handoffs/a.md", "D  .tmp/handoffs/b.md"])
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_S9e_half_staged_move_is_put_back_and_the_shown_commands_finish_it(self):
+        a, = self.tracked("a.md")
+        m = _load_module()
+        real = m._git
+
+        def add_fails(cwd, *args):
+            return subprocess.CompletedProcess([], 1, "", "MARK") if args[0] == "add" else real(cwd, *args)
+        with mock.patch.object(m, "_git", add_fails):
+            rc, out, err = self.sweep_in(m)
+        self.assertEqual((rc, self.staged()), (9, [" D .tmp/handoffs/a.md"]), out + err)
+        for args in self.assertTellsHowToStage("sweep", err, a):
+            subprocess.run(args, cwd=self.root.parent, check=True, capture_output=True)
+        self.assertEqual(self.staged(), ["R  .tmp/handoffs/a.md -> .tmp/archive/handoffs/a.md"])
+
+    def test_S9f_git_that_does_not_answer_is_exit_9_when_the_config_says_tracked(self):
+        m = _load_module()
+        for i, name in enumerate(("done", "release", "sweep", "release-archive")):
+            for says, want in ((True, 9), (False, 0)):
+                with self.fresh(command=name, git_tracked=says):
+                    mode = "archive" if name == "release-archive" else "delete"
+                    self.cfg = self.mk_cfg(git_tracked=says, release_untracked=mode)
+                    a = self.h("a.md")
+                    self.receive_at(a, 1) if name == "done" else None
+                    args = [str(a) if x.endswith("a.md") else str(self.root / x) if x == self.X else x
+                            for x in self.commands()[i if i < 3 else 1][1]]
+                    with mock.patch.object(m, "_git_tracked", return_value=None):
+                        rc, out, err = self.call(m, *args)
+                    self.assertEqual((rc, a.exists()), (want, False), out + err)
+                    self.assertEqual(err.count("警告: git を呼べないので stage しない"), int(says), err)
+                    self.assertEqual(len(re.findall(r"git -C '.*' rm --cached -- 'a.md'", err)), int(says), err)
+                    self.assertEqual(len(re.findall(r"git -C '.*/archive/handoffs' add -f -- 'a.md'", err)),
+                                     int(says and name == "sweep"), err)
+
+    def test_S9g_command_to_run_quotes_the_path(self):
+        show = _load_module()._git_command
+        self.assertEqual(show(Path("r s/h/a b.md"), "rm", "--cached"), "git -C 'r s/h' rm --cached -- 'a b.md'")
+        self.assertEqual(show(Path("o'x/h/a.md"), "add", "-f"), "git -C \"o'x/h\" add -f -- 'a.md'")
+
+    # ---- 終了コード 9: 消せない・移せない・読めない
+
+    def test_S15_unreadable_ledger_is_not_taken_for_a_broken_one(self):
+        a, b = self.h("a.md"), self.h("b.md")
+        self.receive_at(a, 1)
+        before = self.ledger.read_bytes()
+        for args in (("receive", str(b), "--now", NOW_S), ("done", str(a))):
+            with self.subTest(args[0]):
+                with self.failing(self.ledger, PermissionError) as seen:
+                    rc, out, err = self.in_process(*args)
+                self.assertTrue(seen)
+                self.assertEqual((rc, out, a.exists(), self.ledger.read_bytes()), (9, "", True, before), err)
+                self.assertRegex(err, f"{self.STOPPED}.*handoff-ledger.json.*{args[0]} を打ち直す")
+                self.assertEqual(list((self.root / ".tmp").glob("*.bak-*")), [])
+
+    def test_S18_release_names_the_handoff_it_cannot_read(self):
+        a, b = self.h("a.md"), self.h("b.md")
+        with self.failing(a, PermissionError) as seen:
+            rc, out, err = self.in_process("release", "--issue", str(self.root / self.X))
+        self.assertTrue(seen)
+        self.assertEqual((rc, a.exists(), b.exists()), (0, True, False), out + err)
+        self.assertRegex(out, self.UNREADABLE)
+
+    def test_S19_release_and_sweep_do_not_call_an_unreadable_ledger_broken(self):
+        a = self.h("a.md")
+        self.receive_at(self.doc("other.md"), 1)
+        for args in (("release", "--issue", str(self.root / self.X)), ("sweep", "--now", NOW_S, "--apply")):
+            with self.subTest(args[0]):
+                with self.failing(self.ledger, PermissionError):
+                    rc, out, err = self.in_process(*args)
+                self.assertEqual((rc, a.exists()), (2, True), out + err)
+                self.assertRegex(err, "警告: 台帳を読めない: .*試験で出した誤り.*開いていれば閉じる")
+                self.assertNotIn("台帳が壊れている: ", err)
+
+    def test_S19b_remind_and_the_list_of_sweep_go_on_without_the_ledger(self):
+        a = self.h("a.md")
+        self.receive_at(self.doc("other.md"), 1)
+        since = (NOW - timedelta(hours=2)).isoformat()
+        for args, shown in ((("remind",), "未受領で 30 日を超えたもの: 1 件（a.md）"), (("sweep",), "退避の候補（未受領で 30 日超）: 1 件"),
+                            (("remind", "--received-since", since), "")):
+            with self.subTest(args[0], how="読めない", n=len(args)):
+                with self.failing(self.ledger, PermissionError):
+                    rc, out, err = self.in_process(*args, "--now", NOW_S)
+                self.assertEqual((rc, a.exists()), (0, True), out + err)
+                self.assertIn(shown, out)
+                self.assertEqual(bool(out), bool(shown), out)
+                self.assertRegex(err, "警告: 台帳を読めない: .*試験で出した誤り.*開いていれば閉じる")
+        self.ledger.write_text("{", encoding="utf-8")
+        with self.subTest("sweep", how="壊れている"):
+            rc, out, err = self.in_process("sweep", "--now", NOW_S)
+            self.assertEqual((rc, a.exists()), (0, True), out + err)
+            self.assertIn("退避の候補（未受領で 30 日超）: 1 件", out)
+            self.assertIn("警告: 台帳が壊れている: ", err)
+
+    def test_S23_sweep_stops_when_it_cannot_tell_whether_the_ledger_exists(self):
+        a = self.h("a.md")
+        self.receive_at(self.doc("other.md"), 1)
+        with self.failing(self.ledger, FileNotFoundError, stat=True):
+            rc, out, err = self.in_process("sweep", "--now", NOW_S, "--apply")
+        self.assertEqual((rc, a.exists(), self.archived()), (2, True, []), out + err)
+        self.assertIn("handoff-ledger.json を確かめられない。何も退避していない", err)
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_S20_done_again_stages_what_the_first_one_could_not(self):
+        m = _load_module()
+        for again, want, state in (("stage できる", 0, "D "), ("index.lock が残る", 9, " D"), ("git が答えない", 9, " D")):
+            with self.fresh(again=again):
+                a, = self.tracked("a.md")
+                self.receive_at(a, 1)
+                args = ("done", str(a), "--config", str(self.cfg))
+                index_lock = self.root / ".git/index.lock"
+                index_lock.write_text("", encoding="utf-8")
+                with mock.patch.object(m.os, "replace", side_effect=PermissionError("使用中")):
+                    rc, out, err = self.call(m, *args)
+                self.assertEqual((rc, a.exists()), (9, False), out + err)
+                silent = mock.patch.object(m, "_git_tracked", return_value=None) if want and "git" in again else contextlib.nullcontext()
+                index_lock.unlink() if "index.lock" not in again else None
+                with silent:
+                    rc, out, err = self.call(m, *args)
+                index_lock.unlink(missing_ok=True)
+                self.assertEqual((rc, self.staged()), (want, [state + " .tmp/handoffs/a.md"]), out + err)
+                self.assertIn("台帳から外した（本体は既に無い）", out)
+                self.assertEqual(len(re.findall(r"git -C '.*' rm --cached -- 'a.md'", err)), int(want == 9), err)
+
+    def test_S21_handoff_that_vanishes_just_before_the_move_does_not_stop_sweep(self):
+        a, b = self.h("a.md"), self.h("b.md")
+        real = os.rename
+
+        def raced(src, dst, *args, **kw):
+            if Path(src).name == "a.md":
+                os.remove(src)
+            return real(src, dst, *args, **kw)
+        with mock.patch.object(os, "rename", raced):
+            rc, out, err = self.sweep_in(_load_module())
+        self.assertEqual((rc, a.exists(), b.exists(), self.archived()), (0, False, False, ["b.md"]), out + err)
+        self.assertIn("警告: もう無いので飛ばす: ", err)
+
+    def test_S22_remind_tells_what_to_do_on_exit_codes_8_and_9(self):
+        self.h("a.md")
+        rc, out, err = self.run_cli("remind", "--now", NOW_S, "--config", str(self.cfg))
+        self.assertEqual(rc, 0, err)
+        self.assertIn("8 と 9 なら出た文のとおりに直す", out)
+
+    def test_S16_move_that_fails_on_the_other_side_is_not_called_gone(self):
+        self.cfg = self.mk_cfg(release_untracked="archive")
+        for name, exc, why in (("移す先が無い", FileNotFoundError(errno.ENOENT, "長すぎる"), "長すぎる.*パスの長さ"),
+                               ("別の drive", OSError(errno.EXDEV, "別の drive"), "同じ drive にある事")):
+            for go in (self.release_in, self.sweep_in):
+                with self.fresh(how=name, go=go.__name__):
+                    self.cfg = self.mk_cfg(release_untracked="archive")
+                    a = self.h("a.md")
+                    with mock.patch.object(os, "rename", side_effect=exc):
+                        rc, out, err = go(_load_module())
+                    self.assertEqual((rc, out, a.exists()), (9, "", True), err)
+                    self.assertRegex(err, f"{self.STOPPED}.*{why}")
+
+    def test_S17_other_unexpected_errors_are_not_hidden(self):
+        a, m = self.h("a.md"), _load_module()
+        self.receive_at(a, 1)
+        with mock.patch.object(m, "sha256_of", side_effect=RuntimeError("試験")), self.assertRaisesRegex(RuntimeError, "試験"):
+            self.call(m, "done", str(a))
+        self.assertTrue(a.exists())
+
+    @unittest.skipUnless(WIN, "開いている file を消せないのは Windows だけ")
+    def test_S10_file_opened_by_another_program_is_told_in_words(self):
+        for name, mode in (("done", "delete"), ("release", "delete"), ("release", "archive"), ("sweep", "delete")):
+            with self.fresh(command=name, mode=mode):
+                self.cfg = self.mk_cfg(release_untracked=mode)
+                a = self.h("a.md")
+                if name == "done":
+                    self.receive_at(a, 1)
+                args, before = dict(self.commands())[name], a.read_bytes()
+                ledger = self.ledger.read_bytes() if self.ledger.exists() else None
+                with a.open(encoding="utf-8"):
+                    rc, out, err = self.run_cli(*args)
+                self.assertEqual(rc, 9, out + err)
+                self.assertIn(self.STOPPED, err)
+                self.assertIn("a.md", err)
+                self.assertIn(f"{name} を打ち直す", err)
+                self.assertNotIn("Traceback", err)
+                self.assertEqual((a.read_bytes(), self.archived()), (before, []))
+                self.assertEqual(self.ledger.read_bytes() if self.ledger.exists() else None, ledger)
+                rc, out, err = self.run_cli(*args)
+                self.assertEqual((rc, a.exists()), (0, False), out + err)
+
+    def refuse(self, name):
+        """os.rename が、この名前の資料だけを断る。"""
+        real = os.rename
+
+        def rename(src, dst, *args, **kw):
+            if Path(src).name == name:
+                raise PermissionError(13, "使用中", str(src))
+            return real(src, dst, *args, **kw)
+        return mock.patch.object(os, "rename", rename)
+
+    def test_S11_failure_to_read_or_move_is_told_in_words_and_changes_nothing_more(self):
+        with self.fresh(how="done が中身を読めない"):
+            a, m = self.h("a.md"), _load_module()
+            self.receive_at(a, 1)
+            before = self.ledger.read_bytes()
+            with mock.patch.object(m, "sha256_of", side_effect=PermissionError(13, "使用中", str(a))):
+                rc, out, err = self.call(m, "done", str(a))
+            self.assertEqual((rc, out, a.exists(), self.ledger.read_bytes()), (9, "", True, before), err)
+            self.assertRegex(err, f"{self.STOPPED}.*a.md.*done を打ち直す")
+        with self.fresh(how="release が移せない"):
+            self.cfg = self.mk_cfg(release_untracked="archive")
+            a = self.h("a.md")
+            self.receive_at(self.doc("other.md"), 1)
+            before = self.ledger.read_bytes()
+            with self.refuse("a.md"):
+                rc, out, err = self.release_in(_load_module())
+            self.assertEqual((rc, out, a.exists(), self.archived(), self.ledger.read_bytes()), (9, "", True, [], before), err)
+            self.assertRegex(err, f"{self.STOPPED}.*a.md.*release を打ち直す")
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_S11b_what_sweep_already_moved_is_staged_when_a_later_one_fails(self):
+        a, b = self.tracked("a.md", "b.md")
+        with self.refuse("b.md"):
+            rc, out, err = self.sweep_in(_load_module())
+        self.assertEqual((rc, a.exists(), b.exists(), self.archived()), (9, False, True, ["a.md"]), out + err)
+        self.assertRegex(err, f"{self.STOPPED}.*b.md.*sweep を打ち直す")
+        self.assertEqual(self.staged(), ["R  .tmp/handoffs/a.md -> .tmp/archive/handoffs/a.md"])
+
+    def test_S11c_git_did_not_answer_and_a_later_one_fails(self):
+        for name in ("release", "sweep"):
+            with self.fresh(command=name):
+                self.cfg = self.mk_cfg(git_tracked=True, release_untracked="archive")
+                a, b, m = self.h("a.md"), self.h("b.md"), _load_module()
+                with self.refuse("b.md"), mock.patch.object(m, "_git_tracked", return_value=None):
+                    rc, out, err = (self.release_in if name == "release" else self.sweep_in)(m)
+                self.assertEqual((rc, a.exists(), b.exists()), (9, False, True), out + err)
+                self.assertEqual(len(re.findall(r"git -C '.*' rm --cached -- 'a.md'", err)), 1, err)
+                self.assertNotIn("-- 'b.md'", err)
+                self.assertRegex(err, f"{self.STOPPED}.*b.md")
+
+    @unittest.skipUnless(GIT, "git が無い")
+    def test_S12_done_that_cannot_write_the_ledger_still_tells_and_stages_the_deletion(self):
+        a, = self.tracked("a.md")
+        self.receive_at(a, 1)
+        m = _load_module()
+        args = ("done", str(a), "--config", str(self.cfg))
+        with mock.patch.object(m.os, "replace", side_effect=PermissionError("使用中")):
+            rc, out, err = self.call(m, *args)
+        self.assertEqual((rc, a.exists()), (9, False), out + err)
+        self.assertIn("deleted: ", out)
+        self.assertIn("staged: ", out)
+        self.assertEqual(self.staged(), ["D  .tmp/handoffs/a.md"])
+        rc, out, err = self.call(m, *args)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("台帳から外した（本体は既に無い）", out)
+
+    def test_S12b_done_tells_that_git_did_not_answer_even_if_the_ledger_cannot_be_written(self):
+        self.cfg = self.mk_cfg(git_tracked=True)
+        a, m = self.h("a.md"), _load_module()
+        self.receive_at(a, 1)
+        with mock.patch.object(m, "_git_tracked", return_value=None), \
+                mock.patch.object(m.os, "replace", side_effect=PermissionError("使用中")):
+            rc, out, err = self.call(m, "done", str(a), "--config", str(self.cfg))
+        self.assertEqual((rc, a.exists()), (9, False), out + err)
+        self.assertIn("警告: git を呼べないので stage しない", err)
+        self.assertIn("途中で止まった: ", err)
+
+    def test_S14_remind_still_ends_with_the_error_itself(self):
+        m = _load_module()
+        with mock.patch.object(m, "load_ledger", side_effect=PermissionError("使用中")), \
+                self.assertRaisesRegex(PermissionError, "使用中"):
+            self.call(m, "remind", "--received-since", self.SINCE, "--now", NOW_S, "--config", str(self.cfg))
 
 
 class TestReleaseDryRun(CleanupBase):

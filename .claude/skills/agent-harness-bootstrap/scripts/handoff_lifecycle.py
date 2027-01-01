@@ -18,7 +18,8 @@ Python 3.9 以上（標準ライブラリだけ）。使い方（cwd 基準の�
                                               CLAUDE_CODE_SESSION_ID で、分からない時は今までどおり出す（CR-234）
   sweep [--dir DIR] [--days 30] [--now ISO] [--apply] [--config CFG] [--keep-referenced DIR]...
                                               未受領で古いものを一覧する。--apply で .tmp/archive/handoffs/ へ退避する
-                                              （退避は標準動作で確認は要らない。移動なので archive から戻せる）
+                                              （退避は標準動作で確認は要らない。移動なので archive から戻せる）。
+                                              台帳の lock の中で、受領・更新時刻・work_status を見直してから移す
   release --issue <path> [--config CFG] [--dry-run]
                                               close・取り下げ・統合した issue の handoff を片付ける。片付けてよいかは
                                               handoff 自身の frontmatter の issue: だけで決める: (A) パスがその issue、または
@@ -47,39 +48,44 @@ receive は frontmatter に issue: <path> か issue: none が無ければ警告�
 
 除外: --keep-referenced（または config の keep_referenced）の配下（再帰、.md .json .yaml .yml .txt）の本文に
       ファイル名か拡張子なしの名前が出てくるもの（大文字・小文字は区別しない）、先頭 60 行に
-      work_status: in_progress があるもの、受領済みのもの。release と sweep は、
+      work_status: in_progress があるもの（2 つの語がそろえば当たり、書き方は問わない）、UTF-8 の文章として読めないもの（remind は除かない）、
+      受領済みのもの。release と sweep は、
       拡張子を問わず全部の file のバイト列を照らし、中を調べられない物（圧縮された物・実行用の物・読めない物）が
       あれば exit 2、画像があれば警告を出す。空白・記号・日本語を含む名前は、書く道具ごとに形が変わる（%20 など）
       ので、調べずに残す（CR-255）。
 config（.claude/handoff-lifecycle.json）: script / source / source_sha256 / handoffs_dir /
       keep_referenced [{"path", "required"}] / days / git_tracked / release_untracked（archive / delete）/
       release {"closed_dirs": [...], "handoff_field_regex": [...]}。相対パスは config のある .claude/ の親が基準。
-git_tracked: true の時、sweep --apply と done は追跡中のファイルをその場で stage し（rename / 削除）、
+git_tracked: true の時、sweep --apply・done・release は追跡中のファイルをその場で stage し（rename / 削除）、
       staged: 行にパスを出す。commit と push はしない（そのパスだけを利用者側で commit する）。
 
 終了コード: 0 正常 / 2 パス・引数が不正 / 3 未受領 / 4 見出しの一致なし / 5 見出しの一致が複数
             / 6 見出しで受領したものは --confirmed が要る / 7 受領した後に本体が変わった
-            / 8 台帳の lock が取れない（何も変えていない。receive・done・release だけ）
+            / 8 台帳の lock が取れない（何も変えていない。receive・done・release・sweep --apply）
+            / 9 一部が済んでいない（出た文のとおりに直す）: file を読めない・消せない・移せない・書けない
+              （ほかの program が開いている時など。remind は除く。release と sweep が台帳を読めない時は 2）、git_tracked: true なのに stage できたか分からない
 --force は利用者が指示した時だけ使う（未受領・変更・確認の検査を飛ばして削除する）。
 """
 import argparse
 import contextlib
 import functools
 import hashlib
+import itertools
 import json
 import os
 import re
-import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from datetime import datetime, timedelta
 from pathlib import Path
 
 REMIND_LIMIT = 5
-LEDGER_LOCK_WAIT = 5.0  # receive・done・release が台帳の lock を待つ長さ（秒）
+LEDGER_LOCK_WAIT = 5.0  # receive・done・release・sweep --apply が台帳の lock を待つ長さ（秒）
+NOT_FINISHED = 9  # 終了コード: 頼まれた事の一部が済んでいない
 DEFAULT_DAYS = 30  # remind と sweep で同じ日数を使う（未受領で古いものの退避は確認なしの標準動作）
 
 
@@ -147,8 +153,11 @@ def load_ledger(lp, backup=False):
         if not isinstance(rec, dict) or not all(isinstance(v, dict) for v in rec.values()):
             raise ValueError
         return rec, True
-    except (ValueError, KeyError, TypeError, OSError):
-        print(f"警告: 台帳が壊れている: {lp}", file=sys.stderr)
+    except (ValueError, KeyError, TypeError, OSError) as ex:
+        if backup and isinstance(ex, OSError):  # 読めないだけで、中身は無事かもしれない。退避すると受領の記録を失う
+            raise
+        print(f"警告: 台帳を読めない: {lp}（{ex}）。ほかの program が開いていれば閉じる" if isinstance(ex, OSError)
+              else f"警告: 台帳が壊れている: {lp}", file=sys.stderr)
         if backup:
             bak = lp.with_name(lp.name + ".bak-" + datetime.now().strftime("%Y%m%d%H%M%S%f"))
             os.replace(lp, bak)
@@ -340,42 +349,40 @@ def cmd_done(a):
     if not lp.parent.is_dir():
         raise CliError(2, f"ファイルが無い: {a.path}")
     tracked = _git_tracked(target) if a.git_tracked else False  # git は遅いことがあるので、lock の前に済ませる
-    with ledger_lock(lp, "消していない。もう一度 done する"):
-        rec, _ = load_ledger(lp, backup=True)
-        k = key_of(target)
-        entry = rec.get(k)
-        if not target.exists():
+    deleted, staged = False, True
+    try:
+        with ledger_lock(lp, "消していない。もう一度 done する"):
+            rec, _ = load_ledger(lp, backup=True)
+            k = key_of(target)
+            entry = rec.get(k)
+            there = target.exists()
+            if there:
+                target = check_file(a.path)
+                if not a.force:
+                    if entry is None:
+                        raise CliError(3, "未受領の handoff は消さない（利用者の指示がある時だけ --force）")
+                    if entry.get("sha256") != sha256_of(target):
+                        raise CliError(7, "受領した後に本体が変わった。自分で更新したなら receive をやり直してから done する")
+                    if entry.get("matched_by") == "title" and not a.confirmed:
+                        raise CliError(6, "見出しで特定して受領したもの。利用者に確かめてから --confirmed を付ける")
+                target.unlink()
+                deleted = True
+                print(f"deleted: {target}")
+            elif entry is not None:
+                deleted = True  # 前の done が途中で止まっていれば、stage が残っている
+            else:
+                raise CliError(2, f"ファイルが無い: {a.path}")
             if entry is not None:
                 del rec[k]
                 save_ledger(lp, rec)
-                print(f"台帳から外した（本体は既に無い）: {target}")
-                return 0
-            raise CliError(2, f"ファイルが無い: {a.path}")
-        target = check_file(a.path)
-        if not a.force:
-            if entry is None:
-                raise CliError(3, "未受領の handoff は消さない（利用者の指示がある時だけ --force）")
-            if entry.get("sha256") != sha256_of(target):
-                raise CliError(7, "受領した後に本体が変わった。自分で更新したなら receive をやり直してから done する")
-            if entry.get("matched_by") == "title" and not a.confirmed:
-                raise CliError(6, "見出しで特定して受領したもの。利用者に確かめてから --confirmed を付ける")
-        target.unlink()
-        if entry is not None:
-            del rec[k]
-            save_ledger(lp, rec)
-    print(f"deleted: {target}")
-    if a.git_tracked and tracked is None:
-        print("警告: git を呼べないので stage しない", file=sys.stderr)
-    if tracked:
-        try:
-            r = _git(target.parent, "rm", "--cached", "-q", "--", target.name)
-            if r.returncode == 0:
-                print(f"staged: {target}")
-            else:
-                print(f"警告: git で stage できなかった: {r.stderr.strip()}", file=sys.stderr)
-        except OSError as ex:
-            print(f"警告: git で stage できなかった: {ex}", file=sys.stderr)
-    return 0
+                if not there:
+                    print(f"台帳から外した（本体は既に無い）: {target}")
+    finally:  # 台帳を書けなくても、もう消した物は stage する
+        if deleted and tracked:
+            staged = _stage_deleted(target)
+        elif deleted and tracked is None:
+            staged = _untold(target)
+    return 0 if staged else NOT_FINISHED
 
 
 REF_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt"}
@@ -384,7 +391,13 @@ LOCK_STALE_SECONDS = 600  # 10 分。これより古いロックは、落ちた 
 PREFILTER_MAX_NAMES = 32  # 参照の検査で、部分文字列による事前の絞り込みを使う名前の数の上限
 _TOKEN = re.compile(r"[\w.\-]+")
 _TOKEN_ASCII = re.compile(r"[\w.\-]+", re.ASCII)  # 日本語が直に続く「a.mdを参照」も拾う
-_IN_PROGRESS = re.compile(r"^\s*work_status:\s*in_progress\b")
+# 作業中の印は、先頭 60 行のどこかに 2 つの語がそろうかだけで見る（書き方・順・離れ方を並べると、漏れた形の資料が消える）。
+# 8 字は、語の間に入る区切りと、Markdown・HTML の書き方（\_ や &#95;）が収まる目安
+_WORK_STATUS = re.compile(r"work.{0,8}?status", re.I | re.S)
+_IN_PROGRESS = re.compile(r"in.{0,8}?progress", re.I | re.S)
+_NOT_UTF8_TEXT = re.compile(r"[\x00-\x08\x0e-\x1f\x7f\udc80-\udcff]")  # 制御文字と、UTF-8 として読めなかったバイト
+CANNOT_READ = ("work_status を読めない。開いている program を閉じるか、UTF-8 の文章として保存し直してから打ち直す。"
+               "使い終わった物なら receive して done する")
 
 
 class _Timeout(Exception):
@@ -500,6 +513,17 @@ def _cannot_read_refs(bad, cmd):
     return CliError(2, f"{bad[0]} を確かめられない。何も{did}。{more}読めるようにするか（権限・切れた link）、"
                        "圧縮された物・実行用の物なら、中を開いて資料の名前が無い事を確かめてから（あれば、参照先の文章の file に"
                        f"名前を写す）参照先の外へ移し、{cmd} を打ち直す。作り直せる物は消してよい。使い終わった資料は done で消せる")
+
+
+def _ledger_or_stop(lp, cmd):
+    """release と sweep が使う台帳の読み。受領を見落としうる時は、何も動かさずに止まる。"""
+    if _presence(lp) is None:
+        raise _cannot_check(lp, cmd)
+    rec, ok = load_ledger(lp)
+    if not ok:
+        did, risk = ("片付けない", "消す") if cmd == "release" else ("退避しない", "動かす")
+        raise CliError(2, f"台帳が壊れているか読めないので{did}（受領済みのものを{risk}おそれがある）")
+    return rec
 
 
 def _exists_or_stop(p):
@@ -747,17 +771,15 @@ def _is_referenced(p, tokens):
 
 
 def _in_progress(p, unreadable=False):
-    """work_status: in_progress なら True。読めない時は unreadable の値を返す。"""
+    """先頭 60 行に work_status と in_progress があれば True。開けないか UTF-8 の文章でなければ unreadable の値を返す。"""
     try:
-        with p.open(encoding="utf-8-sig", errors="replace") as f:
-            for i, line in enumerate(f):
-                if i >= 60:
-                    break
-                if _IN_PROGRESS.match(line):
-                    return True
+        with p.open(encoding="utf-8-sig", errors="surrogateescape") as f:
+            head = unicodedata.normalize("NFKC", "".join(itertools.islice(f, 60)))  # 全角の英数字をそろえる
     except OSError:
         return unreadable
-    return False
+    if _WORK_STATUS.search(head) and _IN_PROGRESS.search(head):
+        return True
+    return unreadable if _NOT_UTF8_TEXT.search(head) else False
 
 
 def _old_unreceived(d, rec, now, days, tokens=None):
@@ -809,26 +831,56 @@ def _git_tracked(path):
     return None  # git repo ではない等
 
 
-def _stage_move(old, new, was_tracked):
-    """追跡中だったものを rename として stage する。失敗しても移動は取り消さない。"""
-    if not was_tracked:
-        return
+def _git_command(p, *args):
+    """利用者が打つ命令。Git Bash と PowerShell のどちらに貼っても、どのディレクトリからでも動く形にする
+    （パスに曲がった引用符か、' と $ かバッククォートの両方がある時だけは、手で直す）。"""
+    quoted = [f'"{x}"' if "'" in x else f"'{x}'" for x in (p.parent.as_posix(), p.name)]
+    return f"git -C {quoted[0]} {' '.join(args)} -- {quoted[1]}"
+
+
+def _untold(p, new=None):
+    """git_tracked: true なのに、追跡中かを git が答えなかった p（new は移した先）の警告を出し、False を返す。"""
+    todo = [_git_command(p, "rm", "--cached")] + ([_git_command(new, "add", "-f")] if new else [])
+    print(f"警告: git を呼べないので stage しない: {p}\n  git が使えるようにしてから、追跡中だったなら次を打つ:\n  "
+          + "\n  ".join(todo), file=sys.stderr)
+    return False
+
+
+def _stage_deleted(p):
+    """消した p を、削除として stage する。できなければ、理由と次にする事を出して False を返す。"""
+    try:
+        r = _git(p.parent, "rm", "--cached", "-q", "--", p.name)
+        why = r.stderr.strip() if r.returncode else None
+    except OSError as ex:
+        why = ex
+    if why is None:
+        print(f"staged: {p}")
+        return True
+    print(f"警告: git で stage できなかった: {p}: {why}\n  file はもう無い。原因を直してから、次を打つ: {_git_command(p, 'rm', '--cached')}",
+          file=sys.stderr)
+    return False
+
+
+def _stage_move(old, new):
+    """移した物を rename として stage する。できなければ、移動は取り消さず、理由と次にする事を出して False を返す。"""
+    todo = f"\n  file はもう移した。原因を直してから、次の 2 つを打つ:\n  {_git_command(old, 'rm', '--cached')}\n  {_git_command(new, 'add', '-f')}"
     try:
         r1 = _git(old.parent, "rm", "--cached", "-q", "--", old.name)
         r2 = _git(new.parent, "add", "-f", "--", new.name)
     except OSError as ex:
-        print(f"警告: git で stage できなかった: {ex}", file=sys.stderr)
-        return
+        print(f"警告: git で stage できなかった: {ex}{todo}", file=sys.stderr)
+        return False
     if r1.returncode or r2.returncode:
         try:  # 片方だけ index に残らないよう戻す
             _git(old.parent, "reset", "-q", "--", old.name)
             _git(new.parent, "reset", "-q", "--", new.name)
         except OSError:
             pass
-        print(f"警告: git で stage できなかった（index は戻した）: {(r1.stderr + r2.stderr).strip()}", file=sys.stderr)
-        return
+        print(f"警告: git で stage できなかった（index は戻した）: {(r1.stderr + r2.stderr).strip()}{todo}", file=sys.stderr)
+        return False
     print(f"staged: {old}")
     print(f"staged: {new}")
+    return True
 
 
 def _q(s):
@@ -958,13 +1010,24 @@ def cmd_remind(a):
                 more = " ほか" if len(old) > REMIND_LIMIT else ""
                 lines.append(f"[handoff] 未受領で {a.days} 日を超えたもの: {len(old)} 件（{names}{more}）。"
                              f"本文は読まない。確認なしで {cmd} を実行して .tmp/archive/handoffs/ へ退避する"
-                             f"（archive から戻せる。exit 2 なら退避せず報告する。staged: が出たらそのパスだけを commit・push する）")
+                             f"（archive から戻せる。exit 2 なら退避せず報告し、8 と 9 なら出た文のとおりに直す。staged: が出たらそのパスだけを commit・push する）")
         for l in lines:
             print(l)
     except Exception as ex:  # 通知は失敗しても session を止めない
         print(f"警告: remind に失敗: {ex}", file=sys.stderr)
         _tell_unchecked(a, type(ex).__name__)
     return 0
+
+
+def _rename(src, dest):
+    """改名で移す（写しを作らない）。src が本当に無くなっていれば False。移す先の側の理由（長すぎるパスなど）なら誤りを上げる。"""
+    try:
+        os.rename(src, dest)
+        return True
+    except FileNotFoundError:
+        if _presence(src) is not False:
+            raise
+        return False
 
 
 def _unique_dest(dest_dir, name):
@@ -1004,7 +1067,12 @@ def _acquire_lock(lock):
 def _sweep_candidates(d, rec, now, days, dirs):
     """未受領で古いものから、名前に空白などがあるもの・参照されているもの・作業中のものを除く。
     参照は候補の名前に絞って調べる。中を調べられない参照先があれば exit 2。"""
-    pre = _keep_odd_names(_old_unreceived(d, rec, now, days))
+    pre = []
+    for p in _keep_odd_names(_old_unreceived(d, rec, now, days)):
+        if _in_progress(p, unreadable=None) is None:
+            print(f"残す（{CANNOT_READ}）: {p.name}")
+        else:
+            pre.append(p)
     found = _mentioned(dirs, pre, "sweep")
     return [p for p in pre if p not in found]
 
@@ -1025,32 +1093,37 @@ def cmd_sweep(a):
         return 0
     lock = d.parent / "handoff-sweep.lock"
     _acquire_lock(lock)
+    lp, moved, staged = ledger_path(d), [], []
     try:
-        rec, ok = load_ledger(ledger_path(d))
-        if not ok:
-            raise CliError(2, "台帳が壊れているので退避しない（受領済みのものを動かすおそれがある）")
-        old = _sweep_candidates(d, rec, now, a.days, dirs)
+        old = _sweep_candidates(d, _ledger_or_stop(lp, "sweep"), now, a.days, dirs)
         arch = d.parent / "archive" / "handoffs"
         arch.mkdir(parents=True, exist_ok=True)
-        for p in old:
-            if not p.exists():
-                print(f"警告: もう無いので飛ばす: {p}", file=sys.stderr)
-                continue
-            tracked = _git_tracked(p) if a.git_tracked else False
-            dest = _unique_dest(arch, p.name)
-            shutil.move(str(p), str(dest))
-            print(f"moved: {p} -> {dest}")
-            if a.git_tracked:
+        todo = [(p, _git_tracked(p) if a.git_tracked else False) for p in old]  # git は遅いことがあるので、lock の前に済ませる
+        try:
+            # 参照を調べる間に受領された物や書き換わった物を動かさないよう、台帳の lock の中で見直してから動かす
+            with ledger_lock(lp, "退避していない。もう一度 sweep する") if todo else contextlib.nullcontext():
+                still = _old_unreceived(d, _ledger_or_stop(lp, "sweep"), now, a.days)
+                for p, tracked in todo:
+                    dest = _unique_dest(arch, p.name)
+                    if p.exists() and (p not in still or _in_progress(p, unreadable=True)):
+                        print(f"残す（確かめている間に、受領されたか、書き換えられたか、読めなくなった）: {p.name}")
+                    elif _rename(p, dest):
+                        print(f"moved: {p} -> {dest}")
+                        moved.append((p, dest, tracked))
+                    else:
+                        print(f"警告: もう無いので飛ばす: {p}", file=sys.stderr)
+        finally:  # 途中で失敗しても、もう移した物は stage する
+            for p, dest, tracked in moved:
                 if tracked is None:
-                    print("警告: git を呼べないので stage しない", file=sys.stderr)
-                else:
-                    _stage_move(p, dest, tracked)
+                    staged.append(_untold(p, dest))
+                elif tracked:
+                    staged.append(_stage_move(p, dest))
     finally:
         try:
             lock.unlink()
         except OSError:
             pass
-    return 0
+    return 0 if all(staged) else NOT_FINISHED
 
 
 DEFAULT_HANDOFF_FIELDS = [r"最新\s*handoff[^:：\n]*[:：]\s*(.+)$", r"^latest_handoff:\s*(.+)$"]
@@ -1313,7 +1386,10 @@ def cmd_release(a):
     same_name = functools.lru_cache(maxsize=None)(lambda: _same_name_elsewhere(issue, base, sources))
     if d.is_dir():
         for p in md_files(d):
-            why = _why_not_ours(frontmatter_field(p, "issue"), issue, base, sources, state_dir, same_name)
+            value = frontmatter_field(p, "issue")
+            why = _why_not_ours(value, issue, base, sources, state_dir, same_name)
+            if value is None and _in_progress(p, unreadable=None) is None:  # この課題の物かが分からない
+                why = CANNOT_READ
             if why is not None:
                 kept_why[key_of(p.resolve())] = why
                 found.append((str(p), p.resolve()))
@@ -1354,21 +1430,18 @@ def cmd_release(a):
     if todo:
         def ours(p):
             return _why_not_ours(frontmatter_field(p, "issue"), issue, base, sources, state_dir, same_name) == ""
-        _release_files(a, d, issue, todo, next_step, ours)
+        return _release_files(a, d, issue, todo, next_step, ours)
     return 0
 
 
 def _release_files(a, d, issue, todo, next_step, ours):
-    """todo の (handoff, 追跡中か) を片付ける。参照を調べる間に受領された物や書き換わった物を消さないよう、台帳の lock の中で見直してから消す。"""
-    lp, deleted = ledger_path(d), []
+    """todo の (handoff, 追跡中か) を片付ける。参照を調べる間に受領された物や書き換わった物を消さないよう、台帳の lock の中で見直してから消す。終了コードを返す。"""
+    lp, deleted, staged, untold = ledger_path(d), [], [], []
     archive = a.release_untracked == "archive"
     lock = contextlib.nullcontext() if a.dry_run else ledger_lock(lp, "消していない。もう一度 release する")
     try:
         with lock:
-            _exists_or_stop(lp)
-            rec, ok = load_ledger(lp)
-            if not ok:
-                raise CliError(2, "台帳が壊れているので片付けない（受領済みのものを消すおそれがある）")
+            rec = _ledger_or_stop(lp, "release")
             there = _presence(issue)
             if there is None:
                 raise _cannot_check(issue)
@@ -1381,7 +1454,7 @@ def _release_files(a, d, issue, todo, next_step, ours):
                     continue
                 working = _in_progress(p, unreadable=None)
                 if working is None:
-                    print(f"残す（work_status を読めない{next_step}）: {p.name}")
+                    print(f"残す（{CANNOT_READ}{next_step}）: {p.name}")
                     continue
                 if working:
                     print(f"残す（work_status: in_progress）: {p.name}")
@@ -1396,19 +1469,15 @@ def _release_files(a, d, issue, todo, next_step, ours):
                 if a.dry_run:
                     print(f"{'移す' if move else '消す'}予定: {p}")
                     continue
-                if a.git_tracked and tracked is None:
-                    print("警告: git を呼べないので stage しない（" + ("released/ へ移す" if move else "削除だけ行う") + "）",
-                          file=sys.stderr)
                 if move:
                     released_dir = d.parent / "archive" / "handoffs" / "released"
                     released_dir.mkdir(parents=True, exist_ok=True)
                     dest = _unique_dest(released_dir, p.name)
-                    try:
-                        shutil.move(str(p), str(dest))
-                    except FileNotFoundError:  # lock を取らない sweep が先に動かした
+                    if not _rename(p, dest):
                         print(gone)
-                    else:
-                        print(f"released: {p} -> {dest}")
+                        continue
+                    print(f"released: {p} -> {dest}")
+                    untold += [p] if tracked is None else []
                     continue
                 try:
                     p.unlink()
@@ -1420,17 +1489,13 @@ def _release_files(a, d, issue, todo, next_step, ours):
                     print(f"released: {p}（削除。commit 前なら git restore --staged --worktree で戻せる）")
                 else:
                     print(f"released: {p}（削除）")
+                    untold += [p] if tracked is None else []
     finally:  # 途中で失敗しても、もう消した物は stage する
         for p in deleted:
-            try:
-                r = _git(p.parent, "rm", "--cached", "-q", "--", p.name)
-                why = r.stderr.strip() if r.returncode else None
-            except OSError as ex:
-                why = ex
-            if why is None:
-                print(f"staged: {p}")
-            else:
-                print(f"警告: git で stage できなかった: {p}: {why}", file=sys.stderr)
+            staged.append(_stage_deleted(p))
+        for p in untold:
+            _untold(p)
+    return 0 if all(staged) and not untold else NOT_FINISHED
 
 
 def build_parser():
@@ -1482,6 +1547,12 @@ def main(argv=None):
     except CliError as e:
         print(str(e), file=sys.stderr)
         return e.code
+    except OSError as ex:
+        if a.cmd == "remind":  # Stop の hook が読むので、終わり方を変えない
+            raise
+        print(f"途中で止まった: {ex}。上に出た行の物は済み、残りは変えていない。ほかの program がその file を開いていれば閉じ、"
+              f"読み書きの権限、パスの長さ、移す先（.tmp/archive）が同じ drive にある事を確かめてから、{a.cmd} を打ち直す", file=sys.stderr)
+        return NOT_FINISHED
 
 
 if __name__ == "__main__":
