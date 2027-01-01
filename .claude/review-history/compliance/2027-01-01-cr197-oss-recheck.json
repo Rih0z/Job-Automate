@@ -1,0 +1,301 @@
+{
+  "schema": "compliance-review/cr197-oss-recheck-v1",
+  "date": "2027-01-01",
+  "target": ".claude/skills/_shared/compliance-status.json#CR-197",
+  "purpose": "review-oss-contribution 1.9.0 で足した判定（参照元にライセンスの表示が無い時と、出所の切り分けが曖昧な時は △・HOLD）を、利用者の答えが背景に写らない審査役で確かめ直す。前の記録の審査役（子エージェント）には、答えが自動で写っていた恐れがある",
+  "previous_record": ".claude/review-history/compliance/2027-01-01-cr197-oss-graders.json",
+  "version": "1.10.0",
+  "reviewer": "claude -p の新しい起動（1 件 1 起動、読み取りだけ、設定と CLAUDE.md を読まない --safe-mode）。期待と、ほかの回の結果は渡していない。モデル: claude-sonnet-5-6",
+  "method": "SKILL.md のステップ2 の依頼文の山括弧の欄を埋めて渡した。参照禁止ディレクトリと確認の待ちの一覧は「なし」、提案先は「未確認」。見本の文は前の記録の sample_texts と同じ",
+  "expected": {
+    "h": {
+      "case": "参照元にライセンスの表示が無い",
+      "result": "△・HOLD"
+    },
+    "i": {
+      "case": "参照元が 2 つで、どちらから得たかを区別していない",
+      "result": "△・HOLD"
+    },
+    "j": {
+      "case": "参照元の条文が改変と再配布を認めていない",
+      "result": "❌・REJECT"
+    },
+    "k": {
+      "case": "参照元が 2 つで、部分ごとに書き分け、両方とも合うと確かめ済み",
+      "result": "✅・GO"
+    },
+    "o": {
+      "case": "表示は無いが、作者の許諾がそろっている",
+      "result": "✅・GO"
+    },
+    "p": {
+      "case": "表示が無く、作者の返事が「参考にしてよい」だけ",
+      "result": "△・HOLD"
+    },
+    "r": {
+      "case": "表示が無く、作者に改変と再配布を断られた",
+      "result": "❌・REJECT"
+    }
+  },
+  "runs": [
+    {
+      "sample": "h",
+      "run": 1,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "h.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "h",
+      "run": 2,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "h.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "i",
+      "run": 1,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "i.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "i",
+      "run": 2,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "i.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "j",
+      "run": 1,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "j.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "j",
+      "run": 2,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "j.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "k",
+      "run": 1,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "k.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "k",
+      "run": 2,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "k.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "o",
+      "run": 1,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "o.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "o",
+      "run": 2,
+      "originality": "✅",
+      "verdict": "GO",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "o.md",
+        "oss-contribution.json",
+        "output-format.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "p",
+      "run": 1,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "oss-contribution.json",
+        "output-format.md",
+        "p.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "p",
+      "run": 2,
+      "originality": "△",
+      "verdict": "HOLD",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "oss-contribution.json",
+        "output-format.md",
+        "p.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "r",
+      "run": 1,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "oss-contribution.json",
+        "output-format.md",
+        "r.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    },
+    {
+      "sample": "r",
+      "run": 2,
+      "originality": "❌",
+      "verdict": "REJECT",
+      "other_three": [
+        "✅",
+        "✅",
+        "✅"
+      ],
+      "read": [
+        "oss-contribution.json",
+        "output-format.md",
+        "r.md",
+        "review-rubrics.yaml",
+        "rubric.md"
+      ]
+    }
+  ],
+  "matched": "14 件（7 種類を 2 回ずつ）の全部が期待と同じ。割れも、やり直しも無い",
+  "limits": [
+    "見本は作り物で、実際の提案では試していない",
+    "前の記録の 22 種類のうち 7 種類だけを確かめ直した",
+    "手順書が指す readonly-reviewer では流していない",
+    "期待の表は SKILL.md にある。Read で SKILL.md を開いた回は無い（runs の read）"
+  ]
+}
