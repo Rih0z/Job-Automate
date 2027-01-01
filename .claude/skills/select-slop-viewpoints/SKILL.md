@@ -13,8 +13,9 @@ allowed-tools: Read Glob Grep Bash(python .claude/skills/select-slop-viewpoints/
 argument-hint: "資料の種類の id（blog / event-report / analysis-report / tech-doc ほか）"
 metadata:
   provenance: domain-prompt
-  version: "1.2.5"
+  version: "1.2.6"
   history: |
+    1.2.6 (2027-01-01) 技術文書のリズムの見方を、stop-ai-slop-jp の scoring.json に足した正本にそろえた（CR-197）。同じ問いに答える項目の形のそろいは減点せず、長い文の連続・同じ文末の連続・言い換えの反復を減点する。種類と文書が合わない時は点を確定させない。ほかの種類・配点・合格点は変えていない。
     1.2.5 (2027-01-01) 規則 1〜5・8・9 の要約を、直した stop-ai-slop-jp に合わせ、文の水準の観点（japanese-naturalness.json）の引き方を全種類の notes に足した（CR-257）。分析レポートと技術文書の R08 に、残してよい否定の条件を書いた。配点・合格点は変えていない。
     1.2.4 (2026-12-30) 事前の許可を、シェルの全部から、読むだけの `--list` と `--validate` に絞った（CR-253）。観点・配点・合格点は変えていない。
     1.2.3 (2026-12-28) `other_ids` の例の番号を、共通の形へ移した文書の観点 JSON の id に直した（CR-82）。使う観点・配点・合格点は変えていない。
@@ -57,7 +58,7 @@ metadata:
    - `pass_rule`: 合格点（`stop-ai-slop-jp/criteria/scoring.json` と同値）。
    - `confirm_rule`: 合格した資料を確定する時の追加の条件（`scoring.json` と同値。無ければ `null`）。
 3. **採点者に渡す。** レビューを行う別エージェント（作成者とは別）に、資料と、手順 2 の JSON と、`stop-ai-slop-jp` のフォルダのパスの 3 つを渡す。`axes` に `materials` を持つ軸がある時だけ、そこに書かれた物も渡す（`event-report` では、報告の元になった発表資料や公式ページの写しなどの原文）。渡した原文と、用意できなかった原文の一覧も採点者に伝える。用意できなかった分は、採点者が原文とのずれを「未確認」と書く。これ以外は渡さない。採点者は、JSON の文がパスを挙げる file（`references/tech-writing.md`・`criteria/calque-terms.json` など）をそのフォルダから読んでよい。実装の経緯や会話履歴は渡さない。採点者は JSON の `instructions_for_scorers` に従い、`skip` の規則は指摘せず、`modify`・`conditional` は条件の範囲だけで適用する。
-4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。採点者が「未確認」と書いた文は、3 回分をまとめて、合否と一緒に利用者へ報告する。未確認が残る間は、点が条件に届いていても確定したと報告せず、原文で確かめるか、未確認のまま使うかを利用者に決めてもらう（原文を渡さないと、限定を強めた文があっても高い点が出るため）。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
+4. **点と合否。** 出力 JSON の `procedure`（独立 3 回の中央値で合否を決める `verdict_rule`、文体だけを採点する `scoring_scope`、反論の扱い）に従う。blocker は点に関わらず是正する。確定する時は `confirm_rule` の条件（主体性と具体性が各 10 点、他の軸が良の帯、意味の一意性と意味の伝達の指摘が 0 件）も満たし、指摘は確定条件に影響するものと軽微なものに分けて返す。採点者が「未確認」と書いた文は、3 回分をまとめて、合否と一緒に利用者へ報告する。採点者が「種類の不一致」と返したら、点と合否を出さず、依頼者に種類を選び直してもらって手順 1 からやり直す。未確認が残る間は、点が条件に届いていても確定したと報告せず、原文で確かめるか、未確認のまま使うかを利用者に決めてもらう（原文を渡さないと、限定を強めた文があっても高い点が出るため）。`confirm_rule` は `scoring.json` の文面のまま出力に入り、「他の軸」は stance・rhythm・reduction と書かれている。軸を置き換えた種類（`axes` に `replaces` を持つ軸がある。例: `event-report` は stance を attribution に置き換える）は、置き換え後の軸（attribution・rhythm・reduction）を各 7 点以上として判定し、置き換え前の軸（stance）の点は求めない。この読み替えは該当する種類の出力 JSON の `notes` にも入る。
 
 ## 使用例
 
@@ -79,7 +80,7 @@ metadata:
 | `blog` | ブログ・体験記 | 規則 1〜14 と 5 軸を `stop-ai-slop-jp` の定義どおりに使う |
 | `event-report` | イベント参加報告資料 | 帰属と限定（`attribution`）を主軸にする。反証可能な主張は所感・示唆の節だけ。口語の評価語と雑談調の伝聞は使わず、出所と確度を書く。3 項目並列は `skip` |
 | `analysis-report` | 調査・分析レポート | 確度を示すヘッジと、確度を添えた代替仮説の併記を slop として指摘しない |
-| `tech-doc` | 技術文書 | 口語の評価語・毒・語尾のムラは `skip`。整形は `stop-ai-slop-jp/references/tech-writing.md` に従う |
+| `tech-doc` | 技術文書 | 口語の評価語・毒・語尾のムラは `skip`。リズムの軸は、同じ問いに答える項目の形のそろいを減点しない見方に替える。整形は `stop-ai-slop-jp/references/tech-writing.md` に従う |
 
 この JSON が扱いを決めるのは規則 1〜14。規則 20〜22 は `blockers`、規則 23 は `notes` に入る。規則 15〜19（読点・文の長さ・語順・結論の先出し・表記の統一）と 24（直した後の見直し）は、規則としては採点者に渡さず、書く時と直した後に `stop-ai-slop-jp` の側で使う。ただし 15〜18 に近い内容は、使う軸と blocker に当たる項目（文の長さ・語順・読点の目的など）として `japanese_items` に入る。当たる軸か blocker が無い指摘は軽微な指摘にし、点と合否を変えない。`stop-ai-slop-jp` の「直す時の守り」は直す側で使い、文の水準の癖の観点（`stop-ai-slop-jp/criteria/japanese-naturalness.json`）は、全種類の `notes` から引く。
 

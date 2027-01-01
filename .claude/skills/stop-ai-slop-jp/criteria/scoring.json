@@ -68,6 +68,20 @@
         "1": "全段落が3〜5文・同じ文末(「です」「ます」)・同じ強度で着地し、金太郎飴になっている",
         "5": "一部の段落で長さや語尾を変えているが、大半は均質",
         "10": "段落の長さ・トーン・結論の有無が意図的にバラけ、山場では短く体言止め、説明部では長く、と緩急がある"
+      },
+      "by_doc_type": {
+        "tech-doc": {
+          "applies_when": "文書の種類が技術文書（tech-doc）と渡され、文書の中心が仕組み・手順・設定・使い方の説明である時だけ、全種類向けの question と anchors の代わりに使う。書籍の章・技術の記事・解説文のほか、技術的な手順書・README・設定や引数の説明を含み、調査・分析レポートは含めない。ほかの種類と、種類が「不明」の時は使わない。",
+          "mismatch": "技術文書と渡されたのに、文書の中心が説明でない時（書き手の体験・感想・意見が中心の文書や、調査の報告）は、この見方を使わず、点と合否を確定させない。「種類の不一致」と、そう読んだ所の逐語の引用を返し、種類を決め直してもらう。",
+          "question": "読み進めるのを妨げる単調さが無く、段落ごとに論証か説明が一歩進むか? 段落の長さ・文末・結論のムラは求めない。同じ問いに答える項目の並び（手順の段、設定項目、引数、用語と定義、表の行）を、同じ見出し・同じ順・同じ文の形・同じ文末で書いた所は、項目どうしのそろいを理由に減点しない。1 つの項目や段落の中の、長い文の連続・同じ文末の連続・言い換えの反復は、形がそろっていても減点する。",
+          "anchors": {
+            "1": "単調さが文書の大半にある。長い文の連続（1 文 100 字を超える文が目安）、1 つの段落や項目の中の同じ文末の連続（stop-ai-slop-jp の規則 23）、言い換えただけで話が進まない段落や項目の、どれかのために読み進めにくい",
+            "5": "大半の段落と項目は論証か説明が一歩進むが、長い文の連続、1 つの段落や項目の中の同じ文末の連続、言い換えの反復のどれかが一部に残り、そこで読みにくい",
+            "10": "全部の段落と項目で論証か説明が一歩進み、長い文の連続、1 つの段落や項目の中の同じ文末の連続、言い換えの反復が無い。同じ問いに答える項目の並びは、形がそろったままでよい"
+          },
+          "ground": "references/tech-writing.md の「ブログ前提コアルールの上書き表」は、規則 9（ムラを入れる）を「崩さない。段落は論証の一歩として揃える」に替える。全種類向けの question と anchors をそのまま当てると、この表が求める書き方を減点する。リストの項目を同じ文の形にそろえることと、手順の段の形をそろえることは、technical-documentation.doc-83 と technical-documentation.doc-93 が勧める。",
+          "copies": "select-slop-viewpoints の criteria/doc-types.json の tech-doc に写しがある（axis_overrides.rhythm の question と anchors、notes の範囲の文）。正本はここで、直す時は両方を同じ変更で直す。"
+        }
       }
     },
     {
@@ -213,8 +227,8 @@
       }
     },
     "unmapped": {
-      "japanese-writing.vary-repeated-endings": "同じ文末の連続の候補（criteria/concision.json の ending_rule）と、SKILL.md の規則 23 の根拠として引いている。採点の軸への対応は、リズムの扱いを決める時に決める（CR-197）。",
-      "japanese-writing.do-not-chain-sentences": "読点の密度と同じ文末の連続の候補（criteria/concision.json の density_rule・ending_rule）と、SKILL.md の規則 23 の根拠として引いている。採点の軸への対応は、リズムの扱いを決める時に決める（CR-197）。"
+      "japanese-writing.vary-repeated-endings": "同じ文末の連続の候補（criteria/concision.json の ending_rule）と、SKILL.md の規則 23 の根拠として引いている。技術文書のリズムの見方（criteria の rhythm の by_doc_type）もこの項目の内容を見る。by_criterion は全部の種類の採点者に渡るので、ほかの種類の見方を変えないために入れない（CR-197）。技術文書の指摘に使う時は、この id を明記する。",
+      "japanese-writing.do-not-chain-sentences": "読点の密度と同じ文末の連続の候補（criteria/concision.json の density_rule・ending_rule）と、SKILL.md の規則 23 の根拠として引いている。技術文書のリズムの見方（criteria の rhythm の by_doc_type）もこの項目の内容を見る。by_criterion は全部の種類の採点者に渡るので、ほかの種類の見方を変えないために入れない（CR-197）。技術文書の指摘に使う時は、この id を明記する。"
     },
     "plain_profile": {
       "items": "other_uses.plain_japanese_only_for_non_native_readers のキーの項目（やさしい日本語）。値は、対になる一般の項目。",

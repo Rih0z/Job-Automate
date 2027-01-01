@@ -90,7 +90,7 @@ line	section	finding	decision	basis
 270	文法・構文	2 つの節の間が原因か対比か分からない	扱い済み	references/tech-writing.md「段落と論証の構成」（論理関係を接続表現で示す）、blocker single_meaning
 271	文法・構文	良いことか悪いことかが分からない	扱い済み	blocker single_meaning（読み方が 2 通りに割れる文）
 272-274,292-298	文法・構文	文末の意義づけ	採る	japanese-naturalness.no-tacked-on-significance。研究の数値は使わない
-275-276	文法・構文	同じ構文の繰り返し	扱い済み	references/structures.md 4-3、select-slop-viewpoints の tech-doc の rhythm の問い（同じ文型の反復）
+275-276	文法・構文	同じ構文の繰り返し	扱い済み	references/structures.md 4-3、select-slop-viewpoints の tech-doc の rhythm の問い（同じ文末の連続と、言い換えの反復。中身の違う項目が同じ構文で並ぶだけなら減点しない）
 278	文法・構文	「これにより、効率的に〜できます」	扱い済み	references/examples.md 例 6
 279	文法・構文	読点で区切って止めるコピーのような形	扱い済み	references/structures.md 2-3
 280	文法・構文	「難しいです」（イ形容詞 + です）	採らない	敬体の普通の書き方。指摘すると正しい文を止める
@@ -189,7 +189,7 @@ line	section	finding	decision	basis
 604	読者や状況との関係	遠くから社会を論じる	扱い済み	SKILL.md 規則 5、references/structures.md 5-3
 610-611,615	文章全体	認知負荷が高い、長いだけで AI っぽい	対象外	個々の指摘の総称
 612	文章全体	長くて堅く、留保が多い	扱い済み	references/phrases.md「三段ヘッジ」、SKILL.md 規則 16
-613	文章全体	整いすぎる、誤字や言い淀みが無い	扱い済み	references/structures.md 4-6（残すことを許す）。誤字を足させない
+613	文章全体	整いすぎる、誤字や言い淀みが無い	扱い済み	references/structures.md 4-6（書き手の物は消さず、足さない）。誤字を足させない
 614	文章全体	温度が均一	扱い済み	SKILL.md 規則 3・9
 617-634,636-638	文章全体	原因と影響（読み手の負担、疑われる、癖がうつる）	対象外	原因と影響の説明
 635	文章全体	元から自分が持っていた癖まで消す	採る	japanese-naturalness.no-over-correction
