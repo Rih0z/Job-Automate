@@ -14,6 +14,7 @@ source は 2 種類:
   request <issue のパス | finding の id | <source の path>#<id>> --text "<原文>" [--now ISO]
       md は「## 利用者の要望」節（無ければ末尾に作る）へ「- <日時> <原文>」を足す。json は requests: [{at, text}] に足す。
       同じ原文が既にあれば足さずに already を出す。BOM と改行（CRLF）は保つ。
+      終えた課題（closed_values の状態・closed か merged_dir の下の md）なら、何も書かずに次の一手を出して exit 2。
   note <finding の id | <source の path>#<id>> --text "<記録>" [--now YYYY-MM-DD]
       json_findings だけ。note（文字列）の末尾に「<日付>: <記録>」を足す。末尾が同じ日付の同じ記録なら足さずに already を出す。
   merge <src のパス> --into <dst のパス>
@@ -725,6 +726,12 @@ def _rewrite_json(s, mutate):
     return True
 
 
+def _closed_error(shown):
+    # 写して関連に書くパスなので、_show のように 120 文字で切らない
+    return CliError(2, f"終えた課題には足さない: {_safe(shown)} （続きや再発なら新規に起票し、関連にこのパスを書く。"
+                       "統合して終えた課題なら、統合先の課題に足す）")
+
+
 def cmd_request(a):
     cfg = load_config(a.config)
     text = _one_line(a.text)
@@ -737,13 +744,18 @@ def cmd_request(a):
         s, d, kind = _state_of_path(cfg, cand)
         if s is None:
             raise CliError(2, f"どの source の状態ディレクトリにも無い: {a.issue}")
-        added = _request_md(cand, text, now)
         shown = _rel(cfg["_base"], cand)
+        if kind != "active":
+            raise _closed_error(shown)
+        added = _request_md(cand, text, now)
     else:
         s, ident = _resolve_finding(cfg, a.issue)
+        shown = f"{s['path']}#{ident}"
         def mutate(arr):
             for item in arr:
                 if isinstance(item, dict) and str(item.get(s["id"])) == ident:
+                    if item.get(s["status"]) in s["closed_values"]:
+                        raise _closed_error(shown)
                     reqs = item.setdefault("requests", [])
                     if any(isinstance(r, dict) and r.get("text") == text for r in reqs):
                         return False
@@ -751,7 +763,6 @@ def cmd_request(a):
                     return True
             return False
         added = _rewrite_json(s, mutate)
-        shown = f"{s['path']}#{ident}"
     print(("requested: " if added else "already: ") + _show(shown))
     return 0
 
@@ -1134,7 +1145,7 @@ def cmd_check_new(a):
         if cfg["check_json_acceptance"]:
             acc.append("json は acceptance（確かめ方の分かる文の配列）")
         acc_text = f"合格の条件は、{'、'.join(acc)}に書く" if acc else ""
-        print(f"{GUIDE_PREFIX} issue_tracker.py related --text \"<題名>\" で関連 issue を確かめ、関連は設定の基準からの相対パスで書く"
+        print(f"{GUIDE_PREFIX} issue_tracker.py related --text \"<題名>\" --include-closed --limit 16 で関連 issue を確かめ、関連は設定の基準からの相対パスで書く"
               f"（md は「{cfg['related_field']} <関連 issue のパス>（別にした理由）」か「{cfg['related_field']} なし（related 確認済み）」。"
               f"理由は括弧に入れる。json は related: [<パス>#<id>...]、無ければ []）。{acc_text}")
         return 1

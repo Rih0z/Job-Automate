@@ -46,11 +46,11 @@ JSON source の path が無い時、`check-new` は警告を出して飛ばす�
 
 `triage` は JSON の要素の `priority`・`reviewed`・`premise`（`[{"path", "contains"?}]`、path はリポジトリ相対か `~/` 始まり）・`related` を読む。md の issue は `premise` を読まず、本文に backtick で書いたパスを見る。
 
-`check-new` は、base（既定 HEAD）と index の id の差で増えた要素について、`related`（確かめた関連の配列。無ければ `[]`）があり、各要素が `<設定の基準からの相対パス>#<id>` か md の課題の相対パスで、index に追跡されたファイルとその index の版にある id を指すか、合格の条件（`acceptance`）があるかを見る。md の新規の issue は、「関連:」欄の値（括弧の中は除く）のパスと `## 合格の条件` の節を同じように見る。`git ls-files` に失敗した時、index にある台帳を `git show` で読めない時は exit 2。欠けの行は「起票の前に」で始めず、最後の案内の 1 行だけがそれで始まる。入力から取った値は制御文字を 16 進の表記にし、120 文字で切って出す。`triage` の「欄の欠け」は、合格の条件の欠けも出す（md は 1 MiB まで読み、超えたら警告して先頭だけで見る）。`merge` は JSON の要素には使えない（統合先の note に統合元の id と理由を書く）。
+`check-new` は、base（既定 HEAD）と index の id の差で増えた要素について、`related`（確かめた関連の配列。無ければ `[]`）があり、各要素が `<設定の基準からの相対パス>#<id>` か md の課題の相対パスで、index に追跡されたファイルとその index の版にある id を指すか、合格の条件（`acceptance`）があるかを見る。md の新規の issue は、「関連:」欄の値（括弧の中は除く）のパスと `## 合格の条件` の節を同じように見る。`git ls-files` に失敗した時、index にある台帳を `git show` で読めない時は exit 2。欠けの行は「起票の前に」で始めず、最後の案内の 1 行だけがそれで始まる。入力から取った値は制御文字を 16 進の表記にし、120 文字で切って出す。`triage` の「欄の欠け」は、合格の条件の欠けも出す（md は 1 MiB まで読み、超えたら警告して先頭だけで見る）。`merge` は JSON の要素には使えない（統合先の note に統合元の id と理由を書く）。`request` は、終えた課題（JSON は `closed_values` の状態、md は `closed` か `merged_dir` の下）なら、同じ原文が既にあっても、何も書かずに exit 2 で断る。`note` は断らない（終えた課題に足す `効き目の結果:`・`訂正:` のため）。
 
 ## 終了コード
 
-0 正常 / 1 `check-new` で欠けがある / 2 引数・設定・対象が不正、`check-new`・`request`・`note` で台帳の JSON を読めない（stage した版・base の版を含む）、`request`・`note`・`merge` が 20 秒待ってもほかの session の書き込みが終わらない、想定外の例外（何も変えない。例外は `merge` の「統合済みだが統合元が残った」で、統合先と移動先は書き終えている。統合元を手で消し、git で追跡していれば手で stage する）
+0 正常 / 1 `check-new` で欠けがある / 2 引数・設定・対象が不正（`request` の終えた課題も）、`check-new`・`request`・`note` で台帳の JSON を読めない（stage した版・base の版を含む）、`request`・`note`・`merge` が 20 秒待ってもほかの session の書き込みが終わらない、想定外の例外（何も変えない。例外は `merge` の「統合済みだが統合元が残った」で、統合先と移動先は書き終えている。統合元を手で消し、git で追跡していれば手で stage する）
 
 ## `triage` の出力例
 

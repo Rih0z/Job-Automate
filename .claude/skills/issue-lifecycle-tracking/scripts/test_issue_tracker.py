@@ -92,7 +92,7 @@ class Base(unittest.TestCase):
         return self.put("data/findings.json", json.dumps({"findings": items}, ensure_ascii=False, indent=2) + "\n")
 
     def run_cli(self, *args, cwd=None, config=True):
-        cmd = [sys.executable, str(SCRIPT), *args]
+        cmd = [sys.executable, "-S", str(SCRIPT), *args]
         if config:
             cmd += ["--config", str(self.cfg)]
         p = subprocess.run(cmd, cwd=cwd or self.root, capture_output=True, text=True,
@@ -252,6 +252,36 @@ class TestRequest(Base):
         self.assertEqual(rc, 2)
         rc, out, err = self.run_cli("request", "issues/open/nope.md", "--text", "x", "--now", NOW_S)
         self.assertEqual(rc, 2)
+
+    def test_RC1_request_refuses_closed_finding_without_writing(self):
+        self.findings([{"id": "CR-01", "finding": "x", "status": "done", "requests": [{"at": "x", "text": "前の要望"}]},
+                       {"id": "CR-02", "finding": "y", "status": "false-positive"}])
+        before = self.snapshot()
+        # 同じ原文がもうある時も、終えた課題なら断る（merge が終えた統合先を断るのと同じ）
+        for ident, text in (("CR-01", "要望"), ("data/findings.json#CR-01", "要望"), ("CR-02", "要望"), ("CR-01", "前の要望")):
+            with self.subTest((ident, text)):
+                rc, out, err = self.run_cli("request", ident, "--text", text, "--now", NOW_S)
+                self.assertEqual((rc, out), (2, ""), err)
+                self.assertIn("終えた課題", err)
+                self.assertIn("新規に起票", err)
+                self.assertIn("data/findings.json#" + ident[-5:], err)  # 関連に書く形をそのまま示す
+                self.assertEqual(self.snapshot(), before)
+
+    def test_RC2_request_refuses_closed_and_merged_md_without_writing(self):
+        # 場所で決める（status の欄が open のままでも、closed・merged_dir にあれば終えている）
+        rels = ("issues/closed/0001.md", "issues/withdrawn/0002.md", f"issues/closed/{'長い名前' * 15}{'a' * 60}.md")
+        for rel in rels:
+            self.put(rel, issue_text("A"))
+        rels += ("issues/closed/0003.md",)  # 同じ原文がもうある時も断る
+        self.put(rels[-1], issue_text("A", body=f"## 利用者の要望\n\n- {NOW_S} 要望"))
+        before = self.snapshot()
+        for rel in rels:
+            with self.subTest(rel):
+                rc, out, err = self.run_cli("request", rel, "--text", "要望", "--now", NOW_S)
+                self.assertEqual((rc, out), (2, ""), err)
+                self.assertIn("新規に起票", err)
+                self.assertIn(rel, err)
+                self.assertEqual(self.snapshot(), before)
 
     def test_RQB1_request_on_bom_crlf_ledger_keeps_bom_and_crlf(self):
         text = json.dumps({"findings": [{"id": "CR-01", "finding": "x", "status": "backlog"}]},
@@ -1124,7 +1154,7 @@ class TestAcceptanceAndRelatedPaths(Base):
         broken = self.root / "broken-index"
         broken.write_bytes(b"not an index")
         env = dict(self.env, GIT_INDEX_FILE=str(broken))
-        p = subprocess.run([sys.executable, str(SCRIPT), "check-new", "--config", str(self.cfg)], cwd=self.root,
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), "check-new", "--config", str(self.cfg)], cwd=self.root,
                            capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
         self.assertIn("ls-files", p.stdout + p.stderr)
@@ -1149,7 +1179,7 @@ class TestAcceptanceAndRelatedPaths(Base):
         broken = self.root / "broken-index"
         broken.write_bytes(b"not an index")
         env = dict(self.env, GIT_INDEX_FILE=str(broken))
-        p = subprocess.run([sys.executable, str(SCRIPT), "check-new", "--config", str(self.cfg)], cwd=self.root,
+        p = subprocess.run([sys.executable, "-S", str(SCRIPT), "check-new", "--config", str(self.cfg)], cwd=self.root,
                            capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
         both = p.stdout + p.stderr
@@ -1169,7 +1199,7 @@ class TestAcceptanceAndRelatedPaths(Base):
         other = Path(tempfile.mkdtemp())
         try:
             cfg = self.write_config([json_source()], base=other)
-            p = subprocess.run([sys.executable, str(SCRIPT), "check-new", "--config", str(cfg)], cwd=other,
+            p = subprocess.run([sys.executable, "-S", str(SCRIPT), "check-new", "--config", str(cfg)], cwd=other,
                                capture_output=True, text=True, encoding="utf-8",
                                env=dict(self.env, GIT_CEILING_DIRECTORIES=str(other.parent)))
             self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
@@ -1238,6 +1268,11 @@ class TestAcceptanceAndRelatedPaths(Base):
         self.assertTrue([l for l in report_lines(out) if "A/B" in l and "課題のパスでない" in l], out)
         guide = [l for l in out.splitlines() if l.startswith("起票の前に")]
         self.assertTrue(guide and "括弧" in guide[0], out)
+
+    def test_RP25_guide_searches_closed_issues_too(self):
+        rc, out, err = self.new_md(md_new("新しい issue", related="本文"))
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn('related --text "<題名>" --include-closed --limit 16', guide_line(out))
 
     def test_RP18_md_related_lines_in_comment_are_ignored_and_any_line_passes(self):
         body = "<!-- 関連: CR-01 -->\n関連: issues/open/0001.md（別件）"
@@ -1644,7 +1679,7 @@ class TestNoteAndLock(Base):
         return next(x for x in doc["findings"] if x["id"] == ident)
 
     def run_together(self, commands):
-        procs = [subprocess.Popen([sys.executable, str(SCRIPT), *c, "--config", str(self.cfg)], cwd=self.root,
+        procs = [subprocess.Popen([sys.executable, "-S", str(SCRIPT), *c, "--config", str(self.cfg)], cwd=self.root,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=self.env) for c in commands]
         outs = [p.communicate(timeout=60)[0].decode("utf-8", "replace") for p in procs]
         self.assertEqual([p.returncode for p in procs], [0] * len(procs), outs)
@@ -1720,7 +1755,7 @@ class TestNoteAndLock(Base):
         code = ("import importlib.util, os, sys\n"
                 "s = importlib.util.spec_from_file_location('m', sys.argv[1]); m = importlib.util.module_from_spec(s)\n"
                 "s.loader.exec_module(m); print(m._try_lock(os.open(sys.argv[2], os.O_RDONLY)), flush=True); sys.stdin.read()")
-        p = subprocess.Popen([sys.executable, "-c", code, str(SCRIPT), str(self.cfg)], stdin=subprocess.PIPE,
+        p = subprocess.Popen([sys.executable, "-S", "-c", code, str(SCRIPT), str(self.cfg)], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, env=self.env)
         try:
             self.assertEqual(p.stdout.readline().strip(), b"True")
@@ -1777,6 +1812,13 @@ class TestNoteAndLock(Base):
         self.assertEqual(self.snapshot(), before)
         self.run_cli("note", "CR-1", "--text", "段", "--now", "2026-12-25")  # 途中まで同じだけの別の記録は足す
         self.assertTrue(self.item()["note"].endswith("2026-12-25: 段 2 2026-12-25: 段"))
+
+    def test_NT4_note_is_still_added_to_a_closed_finding(self):
+        """回帰: 「効き目の結果:」「訂正:」は終えた課題の note に足す（SKILL.md の例外）。"""
+        self.findings([{"id": "CR-1", "finding": "x", "status": "done"}])
+        rc, out, err = self.run_cli("note", "CR-1", "--text", "効き目の結果: 記録なし", "--now", "2026-12-24")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.item()["note"], "2026-12-24: 効き目の結果: 記録なし")
 
     def test_NT3_note_uses_today_without_now(self):
         self.findings([{"id": "CR-1", "finding": "x", "status": "open"}])
