@@ -43,7 +43,7 @@
         "log-analysis.mcp.log-text-is-untrusted",
         "log-analysis.mcp.keep-sensitive-out-of-context"
       ],
-      "extra_items_note": "log-analysis.mcp.server-security は、log-analysis.json の ext.general_catalog.only_here にある分（アクセスの制御・呼び出しの頻度の制限・出力の無害化）だけを判定する。入力の検証の分は一般の security.validate-inputs で判定する。",
+      "extra_items_note": "log-analysis.mcp.server-security は、log-analysis.json の ext.general_catalog.only_here にある分（アクセスの制御・呼び出しの頻度の制限・出力の無害化）だけを判定する。入力の検証の分は一般の security.validate-inputs で判定する。カタログの check（許可の外のパスを渡す負の試験）は、ここのアクセスの制御の根拠として 1 回だけ当て、security.validate-inputs には当てない（そちらは、一般の check だけで今までどおり判定する。overlap の例外）。記録は 3 つの根拠をまとめて、この ID の 1 行にする。",
       "overlap": "log-analysis.json の ext.general_catalog.map にあるログ側の項目は、対応する一般の ID の判定に含める（ログ側の check も合わせて当て、記録は一般の ID で 1 回だけ。ログ側で足した確かめは根拠に書く）",
       "normativity_override": {
         "mcp-server-authoring.response.structured-output": "should（ログ側の strict-inputs が出力も厳密にと求めるため、強い方を採る）"
@@ -54,7 +54,7 @@
       "excluded": {},
       "reading_notes": {
         "mcp-server-authoring.security.credentials": "秘密の検査の道具（gitleaks など）が使えない時は、鍵・トークン・パスワードらしい文字列を grep で探し、使った方法と探した語を根拠に書く（試しの採点で、道具を使わずに判定した例があったため）",
-        "log-analysis.mcp.server-security": "カタログの check が見るのはアクセスの制御だけなので、check に加えて次の 2 つも判定し、3 つの根拠（file:行）を分けて書く。1 つでも無ければ FAIL。(1) 呼び出しの頻度の制限: 決めた時間の中の呼び出しの数を数え、超えた呼び出しを断る処理があり、それを通らないツールが無い。1 回の応答の大きさや件数の上限は、頻度の制限に数えない。(2) 出力の無害化: 応答に入る値について、返す前のどこか（DB に入れる時でもよい）に、そのまま返さない値を伏せるか外すか無害な形に変える処理がある。何をその処理と数えたかを書く。必須の根拠は、カタログの evidence にある MCP 仕様の 4 つの MUST。仕様は無害化の中身を決めていないので、(1) と (2) の見方は運用判断"
+        "log-analysis.mcp.server-security": "カタログの check が見るのはアクセスの制御だけなので、check に加えて次の 2 つも判定し、3 つの根拠（file:行）を分けて書く。1 つでも無ければ FAIL。(1) 呼び出しの頻度の制限: 決めた時間の中の呼び出しの数を数え、超えた呼び出しを断る処理があり、それを通らないツールが無い。1 回の応答の大きさや件数の上限は、頻度の制限に数えない。(2) 出力の無害化: 応答に入る値について、返す前のどこか（DB に入れる時でもよい）に、そのまま返さない値を伏せるか外すか無害な形に変える処理がある。何をその処理と数えたかを書く。この項目を必須とする理由は、カタログの evidence にある MCP 仕様の 4 つの MUST である。仕様は無害化の中身を決めていないので、(1) と (2) の見方は運用判断"
       }
     }
   }
