@@ -133,7 +133,7 @@
             ],
             [
               "<a href=\"../.claude/skills/review-oss-contribution/SKILL.md\"><code>review-oss-contribution</code></a>",
-              "（説明はまだ無い）"
+              "公開ソフトへ提案する前に、提案の候補（1 件 1 つの md ファイル）を、独自性・先行技術・実現可能性・戦略の 4 基準で別エージェントに審査させ、候補ごとに、進めてよい（<code>GO</code>）・直して出し直す（<code>HOLD</code>）・出さない（<code>REJECT</code>）のどれかを返す。参考にした元にライセンスの表示が無く、改変と再配布を認める作者の許諾もそろっていない時と、元が複数あって出所の切り分けが曖昧な時は <code>HOLD</code>、再配布や改変を認めていない元から得た候補は <code>REJECT</code> にする。<code>/review-oss-contribution</code> と打った時だけ動く。"
             ],
             [
               "<a href=\"../.claude/skills/skills-audit/SKILL.md\"><code>skills-audit</code></a>",

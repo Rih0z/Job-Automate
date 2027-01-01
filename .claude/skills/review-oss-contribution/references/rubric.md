@@ -1,6 +1,6 @@
 # 審査ルーブリック（4基準・判定規則・共通原則・重大度）
 
-SKILL.md と `criteria/oss-contribution.json` だけで審査を完結させるための要点。`.claude/skills/_shared/review-rubrics.yaml`（Job-Automate repo 固有）がある環境では、そちらの `verdict_scales.go3` と `severity` が正本。この文書はその要点の写しで、食い違ったら repo 側を優先する。ただし、記載が足りない時の扱いは `criteria/oss-contribution.json` の `missing_info_rule` に従う。
+SKILL.md と `criteria/oss-contribution.json` だけで審査を完結させるための要点。`.claude/skills/_shared/review-rubrics.yaml`（Job-Automate repo 固有）がある環境では、そちらの `verdict_scales.go3` と `severity` が正本。この文書はその要点の写しで、食い違ったら repo 側を優先する。ただし、記載が足りない時の扱いと、参照元のライセンスと出所の書き方で独自性を △ と ❌ のどちらにするかは、`criteria/oss-contribution.json` の `missing_info_rule` に従う。
 
 ## 4基準
 
@@ -28,7 +28,7 @@ SKILL.md と `criteria/oss-contribution.json` だけで審査を完結させる�
 
 ## 共通原則（common_principles の要点）
 
-- 証拠主義: 推測で判定しない。候補ファイルの記載だけで評価する。ただし汚染検知は、参照禁止ディレクトリと、公開の仕様・提案先の公式の repo を自分で開いて確かめる。記載が足りずに確かめられない基準は、記載の不足だけなら △ とし、足す物を書く。書いてある内容が重大な懸念に当たる時だけ ❌ にする。ライセンスの互換性の確かめが済んでいないと書いてあるだけの時も △（❌ にする時は正本に書いてある）（正本は `criteria/oss-contribution.json` の `missing_info_rule`）。
+- 証拠主義: 推測で判定しない。候補ファイルの記載だけで評価する。ただし汚染検知は、参照禁止ディレクトリと、公開の仕様・提案先の公式の repo を自分で開いて確かめる。記載が足りずに確かめられない基準は、記載の不足だけなら △ とし、足す物を書く。書いてある内容が重大な懸念に当たる時だけ ❌ にする。ライセンスの互換性の確かめが済んでいないと書いてあるだけの時、参照元にライセンスの表示が無い時、複数の参照元の切り分けが曖昧な時も △（許諾がそろった時と ❌ にする時は正本に書いてある）（正本は `criteria/oss-contribution.json` の `missing_info_rule`）。
 - 引用義務: 各基準の判定に、候補ファイルの該当箇所を逐語引用で添える（ファイル名と行番号つき。行番号が分からない場合は節見出し名）。
 - 非破壊: 審査のみ行い、候補ファイルを編集しない。修正案は「提案」として書く。
 
