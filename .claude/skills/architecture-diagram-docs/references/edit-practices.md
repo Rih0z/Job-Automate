@@ -27,7 +27,7 @@
 
 ### 採否の記録
 
-- Google の資料の文の観点と構造と要素の観点（technical-documentation.doc-46〜122）と、図の種類と図の作り方の観点（technical-documentation.doc-123〜143）と、文書の組の整理の観点（technical-documentation.doc-144〜148）と、表の観点（technical-documentation.doc-149〜151）の採否と理由は [doc-practices-adoption.tsv](doc-practices-adoption.tsv)、下書きの id との対応は [doc-practices-id-map.tsv](doc-practices-id-map.tsv)。採否の理由に出てくる端末ローカルの試しの文書（F1〜F7・P1 など）は移植元の記録で、この skill には入っていない。2 つの tsv の `draft_id`・`draft_ids` の DOC-NN は下書きの番号で、観点の番号（`core_id` の列）とは別の物。採否の理由の文の中の DOC-NN も、下書きか、移行の前の観点の番号のまま残してある。文の中の欄の名前（`check_ja`・`adaptation_ja` など）も移行の前のままで、今の名前は `check`・`adaptation`。
+- Google の資料の文の観点と構造と要素の観点（technical-documentation.doc-46〜122）と、図の種類と図の作り方の観点（technical-documentation.doc-123〜143）と、文書の組の整理の観点（technical-documentation.doc-144〜148）と、表の観点（technical-documentation.doc-149〜151）と、図の選び方と文字の量の調査の 44 件（draft_id が `CR200-` で始まる行。採った先は technical-documentation.doc-03・22・23・72・125・159・161〜165。採らない行の `core_id` は、その事を受け持つ観点。空の時は、受け持つ観点が無い）の採否と理由は [doc-practices-adoption.tsv](doc-practices-adoption.tsv)、下書きの id との対応は [doc-practices-id-map.tsv](doc-practices-id-map.tsv)。採否の理由に出てくる端末ローカルの試しの文書（F1〜F7・P1 など）は移植元の記録で、この skill には入っていない。2 つの tsv の `draft_id`・`draft_ids` の DOC-NN は下書きの番号で、観点の番号（`core_id` の列）とは別の物。採否の理由の文の中の DOC-NN も、下書きか、移行の前の観点の番号のまま残してある。文の中の欄の名前（`check_ja`・`adaptation_ja` など）も移行の前のままで、今の名前は `check`・`adaptation`。
 - Anthropic・OpenAI・Google の skill から取り込んだ所と取り込まなかった所・理由・ライセンスは、JSON の `ext.vendor_skills` と `ext.not_found` が正本。
 
 ## エラーと対処

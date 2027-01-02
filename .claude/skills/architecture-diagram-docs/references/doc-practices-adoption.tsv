@@ -386,3 +386,47 @@ DOC-348	style/images	adopted	technical-documentation.doc-121
 -	ms-tables	adopted	technical-documentation.doc-149	(h) 表のセルを空欄・ダッシュにしない。既存の観点に表のセルの中身を見る物が無かった
 -	govuk-table	adopted	technical-documentation.doc-150	(i) 数字の列を右に揃える。既存の観点に表の列の揃えを見る物が無かった
 -	govuk-table	adopted	technical-documentation.doc-151	(j) 表の題と行・列の見出しが中身を述べる。番号つきの題の DOC-88 は近くに複数の表がある時だけを見るので、題の中身を見る観点として足した
+CR200-R01	arxiv.org/abs/2505.16234 arxiv.org/abs/2609.28150	adopted	technical-documentation.doc-161	頁の文字の総量を数えて止める。値は運用値
+CR200-R02	scholarworks.boisestate.edu/literacy_facpubs/125 govuk-images	adopted	technical-documentation.doc-163	図の無い節には理由を残す形にした（数合わせの図を求めない）
+CR200-R03	nngroup.com/articles/how-little-do-users-read	not_adopted	technical-documentation.doc-161	段落の上限は doc-161 の検査が数える。独立した観点にすると二重になる
+CR200-R04	nng-inverted-pyramid	adopted	technical-documentation.doc-162	最初の 1 画面だけで判断できる形。逐語で照らせる出典に替えた（元の PDF は機械で照らせない）
+CR200-R05	govuk-images	not_adopted	technical-documentation.doc-163	図を先に決める。readable-tech-docs の手順 1c と doc-163 が持つ。描く順は doc-19
+CR200-R06	arxiv.org/abs/2208.01780	not_adopted	technical-documentation.doc-20	説明を図の中に置く。一部を doc-20 と、直した doc-23 が持つ。図の中を優先する決まりは足さない（doc-20 はキャプションでもよいとする）
+CR200-R07	arxiv.org/html/2411.07858v2 nng-genai-writing	adopted	technical-documentation.doc-165	削るための読み直し
+CR200-R08	atmarkit.itmedia.co.jp/ait/articles/2610/13/news017.html	not_adopted	technical-documentation.doc-161	短い文だけでは総量が減らない、という 1 件の実測。総量は doc-161 が見る
+CR200-R09	arxiv.org/abs/2310.10076 arxiv.org/abs/2401.13835	adopted	technical-documentation.doc-165	長さを良さに数えない。独立させず doc-165 にまとめた
+CR200-R10	martinfowler.com/bliki/ExcessiveBold.html	not_adopted		箇条と太字を減らす。根拠が意見だけで、文体の決まりは stop-ai-slop-jp が持つ
+CR200-R11	nngroup.com/articles/genai-write-for-the-web	not_adopted	technical-documentation.doc-01	読み手と判断を先に決める。doc-01 と doc-brief が持つ
+CR200-R12	govuk-images	not_adopted	technical-documentation.doc-135	図ごとの問い。doc-03・135・158 が持つ。引用は doc-03 に足した
+CR200-R13	af-dataviz-charts	not_adopted	technical-documentation.doc-159	線と区分を絞る。円の区分だけ doc-159 に入れた。線の本数は元の実験が示されていない
+CR200-R14	nng-accordions nng-progressive-disclosure	adopted	technical-documentation.doc-164	隠すのは一部の読み手だけが要る内容に限る
+CR200-R15	arxiv.org/abs/2608.27932	not_adopted		図が中心の版と文が中心の版を比べる事。doc-154 は 1 つの版の合否だけを見る。毎回 2 つの版を作る手間が大きいので、観点にしない
+CR200-R16	builtin.com/articles/what-is-workslop	not_adopted		量の責任。意見と二次の紹介だけ
+CR200-R17	docs.vale.sh/topics/styles	not_adopted		検査の道具の機能の話で、文書の観点でない
+CR200-R18	arxiv.org/abs/2505.01980	not_adopted	technical-documentation.doc-46	平易な言い回し。doc-46〜48 が持つ
+CR200-D01	govuk-images	adopted	technical-documentation.doc-03	関係を示す時と多くの情報をまとめる時に広げた。doc-159 の並びも直した
+CR200-D02	cs.umd.edu/users/ben/papers/Shneiderman1982Control.pdf	not_adopted	technical-documentation.doc-03	読める物を図に書き直さない。1〜2 文に置き換えられる図は doc-03 が止め、ほかは doc-16・139 が一部を持つ。出典は PDF で機械で照らせない
+CR200-D03	govuk-images	not_adopted	technical-documentation.doc-123	分岐の図の描き方は doc-123〜126 が持つ
+CR200-D04	iaorifors.com/paper/71861	not_adopted	technical-documentation.doc-159	条件の表。根拠が割れる。選び方だけ運用の決まりとして doc-159 に入れた
+CR200-D05	arxiv.org/abs/2005.06039	not_adopted	technical-documentation.doc-159	年表。形で正しさは変わらない実験だけ。選び方だけ doc-159 に入れた
+CR200-D06	nodelink-matrix	adopted	technical-documentation.doc-159	つながりと依存は箱と線の図
+CR200-D07	semantic-web-journal.net/system/files/swj672.pdf	not_adopted	technical-documentation.doc-159	階層。出典が PDF だけ。選び方だけ doc-159 に入れた
+CR200-D08	gao.gov/pdf/product/591240	not_adopted		並列の作業の図。2 つの図を組にする形は意見で、出典も PDF の草案
+CR200-D09	nhs-turas-chart	adopted	technical-documentation.doc-159	進み具合は全体に対する棒と数字と状態の語
+CR200-D10	af-dataviz-charts	not_adopted	technical-documentation.doc-159	値の比較。doc-159 の今の文が持つ。棒の軸は doc-155
+CR200-D11	af-dataviz-charts	not_adopted	technical-documentation.doc-159	推移は折れ線。今の文が持つ。線 4 本までの数は元の実験が示されていない
+CR200-D12	af-dataviz-charts	adopted	technical-documentation.doc-159	円は 5 区分まで
+CR200-D13	mechanism.ucsd.edu	not_adopted	technical-documentation.doc-132	状態の図の描き方は doc-127・132 が持つ
+CR200-D14	storytellingwithdata.com/blog/when-should-i-use-a-map	adopted	technical-documentation.doc-159	場所が値に関わる時だけ地図。元の出典は実務の記事なので、af-dataviz-charts の対応表を根拠にした
+CR200-D15	mechanism.ucsd.edu	not_adopted	technical-documentation.doc-35	因果の図の描き方。根拠は一般の理屈だけ。選び方だけ doc-159 に入れた。推定の線は doc-35 が持つ
+CR200-D16	vdaalst.com/publications/p574.pdf	not_adopted	technical-documentation.doc-17	箱の数。50 は図の作りの誤りの確率で、読み誤りではない。9 は出典の無い値
+CR200-D17	govuk-images	adopted	technical-documentation.doc-125	線の重なりと交差を、箱と線の図の全部で見る
+CR200-D18	govuk-images	not_adopted	technical-documentation.doc-125	向きは今の doc-125 と同じ
+CR200-D19	af-dataviz-charts aps-visual-data	adopted	technical-documentation.doc-23	名前を直接書くのが先で、書けない時に凡例
+CR200-D20	af-dataviz-charts	adopted	technical-documentation.doc-22	種類と範囲は副題でもよい
+CR200-D21	designsystem.digital.gov/components/data-visualizations	not_adopted	technical-documentation.doc-20	強調は 1 か所。数に出典が無い
+CR200-D22	govuk-images	adopted	technical-documentation.doc-72	図の詳しい説明は見える所に 1 か所
+CR200-D23	w3.org/WAI/WCAG22/Understanding/reflow.html	not_adopted		幅 320px。観点でなく検査の手順の値。まだ直していない（architecture-diagram-docs の手順 8 は 390px で見る）
+CR200-D24	arxiv.org/html/2510.25761v2	not_adopted	technical-documentation.doc-138	図と事実の表を機械で照らす。新しい検査が要る。今は architecture-diagram-docs の手順 8-4 が持つ
+CR200-D25	vis.csail.mit.edu	not_adopted		飾りを一律に禁じない。飾りを足さない今の決まりを変える根拠にならない
+CR200-D26	w3.org/TR/wcag-3.0	not_adopted	technical-documentation.doc-28	WCAG 2.2 のまま。今の観点と同じ

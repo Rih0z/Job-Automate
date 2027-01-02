@@ -62,7 +62,7 @@ svg .ahd { fill: var(--edge); }
 .questions { margin: 6px 0; padding: 8px 12px 8px 28px; background: var(--neutral-bg); border-radius: 6px; font-size: .9rem; }
 .questions::before { content: "この図から判断できること"; display: block; margin-left: -16px; font-weight: 600; }
 svg .thr { stroke: var(--bad); stroke-width: 2; fill: none; }   /* 閾値の線 (実線。点線は凡例で未確認・推定・想定の意味なので使わない。色だけに頼らず線の横の文字を併用) */
-svg .series { stroke: var(--a); stroke-width: 2; fill: none; }
+svg .series { stroke: var(--fg); stroke-width: 2; fill: none; }
 svg .fire { fill: var(--bad); stroke: var(--card); stroke-width: 2; }                  /* 発動点 (丸 + 文字) */
 svg .axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
 svg .code { font-family: Consolas, monospace; font-size: 12px; }
@@ -85,10 +85,12 @@ svg .dot { fill: var(--fg); }                                                   
 <div class="card">
   <p><b>属性の決まり</b>（検査 script の E11〜E15・W3・W4 が見る。属性は見た目を変えない）: 図の <code>svg</code> に <code>data-diagram-type</code>、箱に <code>data-node</code>（svg の中で一意）と <code>data-role</code>、線に <code>data-edge</code>・<code>data-from</code>・<code>data-to</code>・<code>data-label</code>（表示するラベルと同じ語）、シーケンス図の線に <code>data-order</code>（1 から）。</p>
   <div class="legend" aria-label="凡例">
-    <span>角の丸い箱 = 開始・終了（端子）</span><span>四角 = 処理の段</span><span>ひし形 = 判断</span>
-    <span>上下 2 本の線 = データ置き場</span><span>黒丸 = 状態遷移図の開始の印 / 二重丸 = 終了の状態</span>
-    <span>シーケンス図の細かい破線の矢印 = 応答</span>
+    <span>フローチャート: 両端の丸い箱 = 開始・終了 / 四角 = 処理の段 / ひし形 = 判断</span>
+    <span>データフロー図: 二重の枠 = 外部の相手 / 両端の丸い箱 = 処理 / 上下 2 本の線 = データ置き場</span>
+    <span>状態遷移図: 角の丸い箱 = 状態 / 黒丸 = 開始 / 二重丸 = 終了</span>
+    <span>シーケンス図: 上の箱 = 参加者 / 縦の点線 = 参加者の時間の線 / 細かい破線の矢印 = 応答</span>
   </div>
+  <p class="meta">写した図が使う記号は、写し先の page の凡例にも写す（technical-documentation.doc-23）。</p>
 </div>
 
 <div role="tablist" aria-label="図の種類">
@@ -110,7 +112,7 @@ svg .dot { fill: var(--fg); }                                                   
   <g data-edge="1" data-from="start" data-to="proc" data-label="(例) 受け取る"><path class="e" d="M480 46 V66"/><text class="ts" x="488" y="60">(例) 受け取る</text></g>
   <g data-node="proc" data-role="process"><rect class="n" x="400" y="68" width="160" height="40" rx="4"/><text x="480" y="93" text-anchor="middle">処理 (例)</text></g>
   <g data-edge="1" data-from="proc" data-to="dec" data-label="(例) 結果"><path class="e" d="M480 108 V124"/><text class="ts" x="488" y="122">(例) 結果</text></g>
-  <g data-node="dec" data-role="decision"><polygon class="n a" points="480,126 580,160 480,194 380,160"/><text x="480" y="164" text-anchor="middle">(例) 合格か?</text></g>
+  <g data-node="dec" data-role="decision"><polygon class="n" points="480,126 580,160 480,194 380,160"/><text x="480" y="164" text-anchor="middle">(例) 合格か?</text></g>
   <g data-edge="1" data-from="dec" data-to="end" data-label="はい"><path class="e" d="M580 160 H690"/><text class="ts" x="600" y="152">はい</text></g>
   <g data-node="end" data-role="end"><rect class="term" x="694" y="142" width="160" height="36" rx="18"/><text x="774" y="165" text-anchor="middle">終了 (例)</text></g>
   <g data-edge="1" data-from="dec" data-to="proc" data-label="いいえ"><path class="e" d="M380 160 H320 V88 H396"/><text class="ts" x="300" y="152">いいえ</text></g>
@@ -127,11 +129,11 @@ svg .dot { fill: var(--fg); }                                                   
 <svg viewBox="0 0 960 220" role="img" aria-labelledby="df-t df-d" data-diagram-type="dataflow">
   <title id="df-t">（データフロー図: 例「注文の受け付けの流れ」）</title>
   <desc id="df-d">（外部の相手・処理・置き場と、流れる情報を文で）</desc>
-  <g data-node="ext-in" data-role="external"><rect class="n b" x="20" y="40" width="150" height="44"/><text x="95" y="67" text-anchor="middle">外部の相手 (例)</text></g>
-  <g data-node="p1" data-role="process"><rect class="n a" x="260" y="36" width="170" height="52" rx="26"/><text x="345" y="67" text-anchor="middle">1. 受け付ける (例)</text></g>
+  <g data-node="ext-in" data-role="external"><rect class="n" x="20" y="40" width="150" height="44"/><rect class="n" x="24" y="44" width="142" height="36"/><text x="95" y="67" text-anchor="middle">外部の相手 (例)</text></g>
+  <g data-node="p1" data-role="process"><rect class="n" x="260" y="36" width="170" height="52" rx="26"/><text x="345" y="67" text-anchor="middle">1. 受け付ける (例)</text></g>
   <g data-node="store" data-role="store"><path class="store" d="M520 130 H700 M520 170 H700"/><text x="610" y="155" text-anchor="middle">D1 記録 (例)</text></g>
-  <g data-node="p2" data-role="process"><rect class="n a" x="560" y="36" width="170" height="52" rx="26"/><text x="645" y="67" text-anchor="middle">2. 知らせる (例)</text></g>
-  <g data-node="ext-out" data-role="external"><rect class="n b" x="800" y="40" width="140" height="44"/><text x="870" y="67" text-anchor="middle">外部の相手 (例)</text></g>
+  <g data-node="p2" data-role="process"><rect class="n" x="560" y="36" width="170" height="52" rx="26"/><text x="645" y="67" text-anchor="middle">2. 知らせる (例)</text></g>
+  <g data-node="ext-out" data-role="external"><rect class="n" x="800" y="40" width="140" height="44"/><rect class="n" x="804" y="44" width="132" height="36"/><text x="870" y="67" text-anchor="middle">外部の相手 (例)</text></g>
   <g data-edge="1" data-from="ext-in" data-to="p1" data-label="(例) 注文"><path class="e" d="M170 62 H256"/><text class="ts" x="180" y="54">(例) 注文</text></g>
   <g data-edge="1" data-from="p1" data-to="store" data-label="(例) 注文の記録"><path class="e" d="M345 88 V150 H516"/><text class="ts" x="355" y="140">(例) 注文の記録</text></g>
   <g data-edge="1" data-from="store" data-to="p2" data-label="(例) 注文の記録"><path class="e" d="M645 130 V92"/><text class="ts" x="652" y="116">(例) 注文の記録</text></g>
@@ -151,7 +153,7 @@ svg .dot { fill: var(--fg); }                                                   
   <desc id="st-d">（状態と、どの出来事でどの状態へ移るかを文で）</desc>
   <g data-node="init" data-role="initial"><circle class="dot" cx="60" cy="90" r="9"/></g>
   <g data-node="idle" data-role="state"><rect class="n" x="150" y="66" width="180" height="48" rx="16"/><text x="240" y="95" text-anchor="middle">停止中 (例)</text></g>
-  <g data-node="run" data-role="state"><rect class="n a" x="480" y="66" width="180" height="48" rx="16"/><text x="570" y="95" text-anchor="middle">動作中 (例)</text></g>
+  <g data-node="run" data-role="state"><rect class="n" x="480" y="66" width="180" height="48" rx="16"/><text x="570" y="95" text-anchor="middle">動作中 (例)</text></g>
   <g data-node="done" data-role="final"><circle class="n" cx="820" cy="90" r="16"/><circle class="dot" cx="820" cy="90" r="9"/></g>
   <g data-edge="1" data-from="init" data-to="idle" data-label="開始"><path class="e" d="M69 90 H146"/><text class="ts" x="80" y="82">開始</text></g>
   <g data-edge="1" data-from="idle" data-to="run" data-label="(例) 開く"><path class="e" d="M330 82 H476"/><text class="ts" x="370" y="74">(例) 開く</text></g>
@@ -170,8 +172,8 @@ svg .dot { fill: var(--fg); }                                                   
 <svg viewBox="0 0 960 240" role="img" aria-labelledby="sq-t sq-d" data-diagram-type="sequence">
   <title id="sq-t">（シーケンス図: 例「依頼から応答まで」）</title>
   <desc id="sq-d">（参加者と、上から順のやり取りを番号つきで文で）</desc>
-  <g data-node="client" data-role="participant"><rect class="n b" x="120" y="12" width="160" height="36" rx="4"/><text x="200" y="35" text-anchor="middle">参加者 A (例)</text><path class="life" d="M200 48 V228"/></g>
-  <g data-node="server" data-role="participant"><rect class="n a" x="640" y="12" width="160" height="36" rx="4"/><text x="720" y="35" text-anchor="middle">参加者 B (例)</text><path class="life" d="M720 48 V228"/></g>
+  <g data-node="client" data-role="participant"><rect class="n" x="120" y="12" width="160" height="36" rx="4"/><text x="200" y="35" text-anchor="middle">参加者 A (例)</text><path class="life" d="M200 48 V228"/></g>
+  <g data-node="server" data-role="participant"><rect class="n" x="640" y="12" width="160" height="36" rx="4"/><text x="720" y="35" text-anchor="middle">参加者 B (例)</text><path class="life" d="M720 48 V228"/></g>
   <g data-edge="1" data-from="client" data-to="server" data-label="(例) 依頼" data-order="1"><path class="e" d="M200 90 H716"/><text class="ts" x="210" y="82">1. (例) 依頼</text></g>
   <g data-edge="1" data-from="server" data-to="client" data-label="(例) 結果" data-order="2"><path class="e reply" d="M720 150 H204"/><text class="ts" x="560" y="142">2. (例) 結果</text></g>
 </svg>

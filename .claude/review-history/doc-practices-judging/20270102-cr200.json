@@ -1,0 +1,630 @@
+{
+ "cr": "CR-200",
+ "date": "2027-01-02",
+ "model": [
+  "claude-sonnet-5-6"
+ ],
+ "how": "直した観点の id・題・文（statement）・check と、抜粋の例だけを、リポジトリの外の一時フォルダに置き、別の claude -p（--restricted --safe-mode、Read だけ）に、check の文だけで判定するよう頼んだ。期待する結果と、直した事は知らせていない。例の番号は回ごとに混ぜて付け直した。1 回の起動で組の全部を判定させ、3 回行った。before は、直す前の観点で、必須の 3 観点の例のうち 16 件を 1 回だけ判定した結果で、B07〜B09 は含まない。",
+ "summary": {
+  "A": "27 / 27 件が 3 回とも期待と同じ",
+  "B": "9 / 9 件が 3 回とも期待と同じ"
+ },
+ "reruns": "A 組は、全部で 3 巡した（1 巡は 3 回の判定。載せたのは 3 巡目）。1 巡目は、進み具合が 1 つしか無い文を FAIL と期待した例が 3 回中 2 回 PASS になった。2 巡目は、進み具合が 1 つだけの棒の図を PASS と期待した例が 3 回中 1 回 FAIL になった。どちらも check の文では判定のほうが正しいので、例を直して A 組の全部をやり直した。check の文は直していない。B 組は 2 巡した。1 巡目で全部が期待と同じだったが、その後の審査で雛形 2 つ（B07〜B09）の凡例と線の色を直したので、B 組の全部をやり直した（載せたのは 2 巡目）。",
+ "limits": "例は短い抜粋で、作ったのは観点を直した者。判定したのは 1 つのモデルだけ。statement も見えていたので、check の文だけで足りるかは確かめていない。A 組の 1・2 巡目と、B 組の 1 巡目の生の出力は残していない。",
+ "sets": {
+  "A": [
+   {
+    "id": "A01",
+    "viewpoint": "technical-documentation.doc-03",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A02",
+    "viewpoint": "technical-documentation.doc-03",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A03",
+    "viewpoint": "technical-documentation.doc-22",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A04",
+    "viewpoint": "technical-documentation.doc-22",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A05",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A06",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A07",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A08",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A09",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A10",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A11",
+    "viewpoint": "technical-documentation.doc-72",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A12",
+    "viewpoint": "technical-documentation.doc-72",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A13",
+    "viewpoint": "technical-documentation.doc-125",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A14",
+    "viewpoint": "technical-documentation.doc-125",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A15",
+    "viewpoint": "technical-documentation.doc-159",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A16",
+    "viewpoint": "technical-documentation.doc-159",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A27",
+    "viewpoint": "technical-documentation.doc-159",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A17",
+    "viewpoint": "technical-documentation.doc-161",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A18",
+    "viewpoint": "technical-documentation.doc-161",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A19",
+    "viewpoint": "technical-documentation.doc-162",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A20",
+    "viewpoint": "technical-documentation.doc-162",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A21",
+    "viewpoint": "technical-documentation.doc-163",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A22",
+    "viewpoint": "technical-documentation.doc-163",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A23",
+    "viewpoint": "technical-documentation.doc-164",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A24",
+    "viewpoint": "technical-documentation.doc-164",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "A25",
+    "viewpoint": "technical-documentation.doc-165",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "A26",
+    "viewpoint": "technical-documentation.doc-165",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   }
+  ],
+  "B": [
+   {
+    "id": "B01",
+    "viewpoint": "technical-documentation.doc-03",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "B02",
+    "viewpoint": "technical-documentation.doc-03",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "B03",
+    "viewpoint": "technical-documentation.doc-22",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "B04",
+    "viewpoint": "technical-documentation.doc-22",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "B05",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "FAIL",
+    "results": [
+     "FAIL",
+     "FAIL",
+     "FAIL"
+    ]
+   },
+   {
+    "id": "B06",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "B07",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "B08",
+    "viewpoint": "technical-documentation.doc-23",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   },
+   {
+    "id": "B09",
+    "viewpoint": "technical-documentation.doc-22",
+    "expected": "PASS",
+    "results": [
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   }
+  ]
+ },
+ "before": [
+  {
+   "id": "A01",
+   "viewpoint": "technical-documentation.doc-03",
+   "expected_after": "FAIL",
+   "result_with_old_check": "FAIL"
+  },
+  {
+   "id": "A02",
+   "viewpoint": "technical-documentation.doc-03",
+   "expected_after": "PASS",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "A03",
+   "viewpoint": "technical-documentation.doc-22",
+   "expected_after": "FAIL",
+   "result_with_old_check": "FAIL"
+  },
+  {
+   "id": "A04",
+   "viewpoint": "technical-documentation.doc-22",
+   "expected_after": "PASS",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "A05",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "FAIL",
+   "result_with_old_check": "FAIL"
+  },
+  {
+   "id": "A06",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "PASS",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "A07",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "FAIL",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "A08",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "FAIL",
+   "result_with_old_check": "FAIL"
+  },
+  {
+   "id": "A09",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "PASS",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "A10",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "FAIL",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "B01",
+   "viewpoint": "technical-documentation.doc-03",
+   "expected_after": "FAIL",
+   "result_with_old_check": "FAIL"
+  },
+  {
+   "id": "B02",
+   "viewpoint": "technical-documentation.doc-03",
+   "expected_after": "PASS",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "B03",
+   "viewpoint": "technical-documentation.doc-22",
+   "expected_after": "FAIL",
+   "result_with_old_check": "FAIL"
+  },
+  {
+   "id": "B04",
+   "viewpoint": "technical-documentation.doc-22",
+   "expected_after": "PASS",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "B05",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "FAIL",
+   "result_with_old_check": "PASS"
+  },
+  {
+   "id": "B06",
+   "viewpoint": "technical-documentation.doc-23",
+   "expected_after": "PASS",
+   "result_with_old_check": "FAIL"
+  }
+ ],
+ "examples": [
+  {
+   "id": "A01",
+   "html": "<svg><title>部品の関係図: 送信の中</title><rect class=\"箱・色なし\"/><text>画面</text><rect class=\"箱・色なし\"/><text>API</text><path 矢印 画面→API/><text>注文を HTTP で送る</text></svg><p>画面は API に注文を HTTP で送る。</p>"
+  },
+  {
+   "id": "A02",
+   "html": "<svg><title>部品の関係図: 注文の受け付けの中</title><rect class=\"箱・色なし\"/><text>画面</text><rect class=\"箱・色なし\"/><text>受付</text><rect class=\"箱・色なし\"/><text>在庫</text><rect class=\"箱・色なし\"/><text>決済</text><rect class=\"箱・色なし\"/><text>通知</text><path 矢印 画面→受付/><text>注文を送る</text><path 矢印 受付→在庫/><text>数量を問い合わせる</text><path 矢印 在庫→受付/><text>残りの数を返す</text><path 矢印 受付→決済/><text>金額を渡す</text><path 矢印 決済→通知/><text>結果を渡す</text><path 矢印 決済→受付/><text>失敗の理由を返す</text></svg>"
+  },
+  {
+   "id": "A03",
+   "html": "<h3>全体のようす</h3><svg><title>全体のようす</title><rect class=\"箱・色なし\"/><text>受付</text><rect class=\"箱・色なし\"/><text>在庫</text><path 矢印 受付→在庫/><text>数量を問い合わせる</text></svg>"
+  },
+  {
+   "id": "A04",
+   "html": "<h3>在庫が止まると、受付も止まる</h3><p class=\"subtitle\">部品の関係図: 注文の受け付けの中</p><svg><title>在庫が止まると、受付も止まる</title><rect class=\"箱・色なし\"/><text>受付</text><rect class=\"箱・色なし\"/><text>在庫</text><path 矢印 受付→在庫/><text>数量を問い合わせる</text></svg>"
+  },
+  {
+   "id": "A05",
+   "html": "<p>（凡例は無い）</p><svg><title>部品の関係図: 注文の中</title><rect class=\"塗り:青\"/><text>受付</text><rect class=\"塗り:青\"/><text>在庫</text><rect class=\"塗り:緑\"/><text>決済</text><rect class=\"塗り:緑\"/><text>通知</text><path 矢印 受付→在庫/><text>数量を問い合わせる</text><path 矢印 決済→通知/><text>結果を渡す</text></svg>"
+  },
+  {
+   "id": "A06",
+   "html": "<p>（凡例は無い）</p><svg><title>折れ線: 月ごとの注文の数</title><path 折れ線 色:青/><text 線の右端>東の店の注文の数</text><path 折れ線 色:橙/><text 線の右端>西の店の注文の数</text><text>縦: 件</text><text>横: 月</text></svg>"
+  },
+  {
+   "id": "A07",
+   "html": "<div class=\"legend\">青 = 自社の部品 / 緑 = 外の会社の部品</div><svg><title>部品の関係図: 注文の中</title><rect class=\"塗り:青\"/><text>受付</text><rect class=\"塗り:緑\"/><text>決済</text><rect class=\"塗り:赤\"/><text>在庫</text><path 矢印 受付→在庫/><text>数量を問い合わせる</text><path 矢印 受付→決済/><text>金額を渡す</text></svg>"
+  },
+  {
+   "id": "A08",
+   "html": "<p>（凡例は無い）</p><svg><title>部品の関係図: ログインの中</title><rect class=\"塗り:赤\"/><text>認証</text><rect class=\"塗り:白\"/><text>画面</text><rect class=\"塗り:白\"/><text>記録</text><path 矢印 画面→認証/><text>名前と合言葉を送る</text><path 矢印 認証→記録/><text>結果を書く</text></svg>"
+  },
+  {
+   "id": "A09",
+   "html": "<p>読み手: 社内の開発者</p><svg><title>部品の関係図: 注文の中</title><rect class=\"箱・色なし\"/><text>画面</text><rect class=\"箱・色なし\"/><text>受付</text><path 矢印 画面→受付/><text>注文を HTTP で送る</text></svg>"
+  },
+  {
+   "id": "A10",
+   "html": "<p>読み手: 社内の開発者。本文にも凡例にも略語の説明は無い。</p><svg><title>部品の関係図: 注文の中</title><rect class=\"箱・色なし\"/><text>受付</text><rect class=\"箱・色なし\"/><text>ZKB</text><path 矢印 受付→ZKB/><text>注文を渡す</text></svg>"
+  },
+  {
+   "id": "A11",
+   "html": "<p>次の図は、注文の流れを示す。</p><svg><title>データの流れ: 注文</title><rect class=\"箱・色なし\"/><text>受付</text><rect class=\"箱・色なし\"/><text>在庫</text><rect class=\"箱・色なし\"/><text>決済</text><path 矢印 受付→在庫/><text>数量</text><path 矢印 在庫→決済/><text>金額</text></svg><p>受付が数量を在庫に渡し、在庫が金額を決済に渡す。</p><h2>補足</h2><p>まず受付が在庫へ数量を渡す。次に在庫が決済へ金額を渡す。決済で流れが終わる。</p>"
+  },
+  {
+   "id": "A12",
+   "html": "<p>次の図は、注文の流れを示す。</p><svg><title>データの流れ: 注文</title><rect class=\"箱・色なし\"/><text>受付</text><rect class=\"箱・色なし\"/><text>在庫</text><rect class=\"箱・色なし\"/><text>決済</text><path 矢印 受付→在庫/><text>数量</text><path 矢印 在庫→決済/><text>金額</text></svg><p>図 1. 在庫が止まると決済まで届かない。</p><ol><li>受付が、数量を在庫に渡す。</li><li>在庫が、金額を決済に渡す。</li></ol>"
+  },
+  {
+   "id": "A13",
+   "html": "<svg><title>部品の関係図: 倉庫の中</title><rect class=\"箱・色なし\"/><text>A 棟</text><rect class=\"箱・色なし\"/><text>B 棟</text><rect class=\"箱・色なし\"/><text>C 棟</text><rect class=\"箱・色なし\"/><text>D 棟</text><!-- 位置: A 左上、B 右上、C 左下、D 右下 --><path 矢印 A 棟→D 棟/><text>荷物を送る（斜めの長い線）</text><path 矢印 B 棟→C 棟/><text>空箱を返す（A→D の線と交わる）</text><path 矢印 C 棟→B 棟/><text>伝票を送る（A→D の線と交わる。B→C の線にも重なって 1 本に見える）</text></svg>"
+  },
+  {
+   "id": "A14",
+   "html": "<svg><title>部品の関係図: 倉庫の中</title><rect class=\"箱・色なし\"/><text>A 棟</text><rect class=\"箱・色なし\"/><text>B 棟</text><rect class=\"箱・色なし\"/><text>C 棟</text><!-- 位置: 左から A、B、C が横 1 列。線はどれも隣どうしの間だけを通り、交わらず、重ならない --><path 矢印 A 棟→B 棟/><text>荷物を送る</text><path 矢印 B 棟→C 棟/><text>伝票を送る</text></svg>"
+  },
+  {
+   "id": "A15",
+   "html": "<h2>進み具合</h2><p>改装は 12 店のうち 5 店が終わった。店員の訓練は 80 人のうち 31 人が終わった。看板の取り替えは 12 枚のうち 9 枚が終わった。棚の点検は 240 台のうち 66 台が終わった。契約の更新は 12 件のうち 2 件が終わった。図や表は無い。</p>"
+  },
+  {
+   "id": "A16",
+   "html": "<h2>契約の更新だけが遅れている</h2><table><tr><th>取り組み</th><th>進み具合</th><th>状態</th></tr><tr><td>店の改装</td><td><div 横棒 全体=12 塗り=9></div> 12 件中 9 件</td><td>進行中</td></tr><tr><td>店員の訓練</td><td><div 横棒 全体=80 塗り=80></div> 80 人中 80 人</td><td>完了</td></tr><tr><td>契約の更新</td><td><div 横棒 全体=12 塗り=2></div> 12 件中 2 件</td><td>遅れ</td></tr></table>"
+  },
+  {
+   "id": "A27",
+   "html": "<p>店の改装は、12 店のうち 5 店が終わった（進行中）。</p>"
+  },
+  {
+   "id": "A17",
+   "html": "<p>（HTML の説明のページ。判定役に渡された検査の出力:）</p><pre>NG section 812 字 図表なし「背景」\n合計 NG 1</pre><p>doc-brief の moved_out: []</p>"
+  },
+  {
+   "id": "A18",
+   "html": "<p>（HTML の説明のページ。判定役に渡された検査の出力:）</p><pre>OK NG 0</pre>"
+  },
+  {
+   "id": "A19",
+   "html": "<h1>店の改装の報告</h1><p>改装は 3 年前の会議で話が出た。その後、担当が 2 回替わり、会社も 4 社を比べた。</p><h2>経緯</h2><p>…</p><h2>結論</h2><p>改装した店は売上が 2 割増えた。残りの店も改装するかを今月中に決めてほしい。</p>"
+  },
+  {
+   "id": "A20",
+   "html": "<h1>店の改装の報告</h1><p>改装した 5 店は、売上が 2 割増えた（改装の後 3 か月の値）。残りの 7 店も改装するかを、今月中に決めてほしい。</p><figure>棒グラフ: 改装の前と後の売上</figure><h2>店ごとの値</h2><p>…</p>"
+  },
+  {
+   "id": "A21",
+   "html": "<p>（doc-brief は無い）</p><h2>注文の流れ</h2><p>画面が受付に注文を送る。受付は在庫に数量を問い合わせ、足りなければ画面に断りを返す。足りれば決済に金額を渡す。決済が失敗したら受付に理由を返し、受付は在庫の取り置きを外す。成功したら通知が客にメールを送る。</p>"
+  },
+  {
+   "id": "A22",
+   "html": "<p>（doc-brief の sections: [{\"節\": \"言葉の定義\", \"関係\": \"無し\", \"形\": \"文\"}]）</p><h2>言葉の定義</h2><p>取り置きとは、決済が終わるまで在庫を他の注文に渡さない事をいう。</p>"
+  },
+  {
+   "id": "A23",
+   "html": "<h1>改装の報告</h1><p>改装について調べた。</p><details><summary>くわしく</summary><p>結論: 残りの 7 店も改装するのがよい。今月中に承認してほしい。</p></details>"
+  },
+  {
+   "id": "A24",
+   "html": "<h1>改装の報告</h1><p>結論: 残りの 7 店も改装するのがよい。今月中に承認してほしい。</p><details><summary>調べた店の一覧（担当者向け）</summary><ul><li>東店</li><li>西店</li></ul></details>"
+  },
+  {
+   "id": "A25",
+   "html": "<h1>改装の報告</h1><p>残りの 7 店も改装するのがよい。</p><h2>売上</h2><p>ここでは、売上について説明していきたいと思います。売上は重要な指標です。改装した 5 店の売上は 2 割増えた。つまり、改装した 5 店では、売上が 2 割増えたということになります。</p>"
+  },
+  {
+   "id": "A26",
+   "html": "<h1>改装の報告</h1><p>要約: 改装した 5 店の売上が 2 割増えたので、残りの 7 店も改装するのがよい。</p><p>この報告でいう改装とは、床と照明を替える工事をいう。</p><h2>改装した店は、売上が 2 割増えた</h2><table><tr><th>店</th><th>前</th><th>後</th></tr><tr><td>東店</td><td>100</td><td>121</td></tr><tr><td>西店</td><td>80</td><td>95</td></tr></table><p>値は改装の後 3 か月の平均（単位: 万円）。工事の費用は含まない。次の節で、費用を見る。</p>"
+  },
+  {
+   "id": "B01",
+   "html": "<p>読み手: 店の担当者</p><svg><title>手順の図: 店を開ける</title><rect class=\"箱・色なし\"/><text>鍵を開ける</text><rect class=\"箱・色なし\"/><text>灯りをつける</text><path 矢印 鍵を開ける→灯りをつける/><text>次に</text></svg>"
+  },
+  {
+   "id": "B02",
+   "html": "<svg><title>状態遷移図: 注文の状態</title><rect class=\"箱・色なし\"/><text>受付済み</text><rect class=\"箱・色なし\"/><text>取り置き中</text><rect class=\"箱・色なし\"/><text>発送済み</text><rect class=\"箱・色なし\"/><text>取り消し</text><path 矢印 受付済み→取り置き中/><text>在庫があった</text><path 矢印 取り置き中→発送済み/><text>支払いが済んだ</text><path 矢印 取り置き中→受付済み/><text>支払いが 3 日無い</text><path 矢印 受付済み→取り消し/><text>客が取り消した</text><path 矢印 取り置き中→取り消し/><text>客が取り消した</text></svg>"
+  },
+  {
+   "id": "B03",
+   "html": "<h3>フローチャート</h3><svg><title>フローチャート</title><rect class=\"箱・色なし\"/><text>開始</text><polygon ひし形/><text>在庫があるか?</text><rect class=\"箱・色なし\"/><text>発送する</text><rect class=\"箱・色なし\"/><text>断る</text><path 矢印 開始→在庫があるか?/><text>注文を渡す</text><path 矢印 在庫があるか?→発送する/><text>はい</text><path 矢印 在庫があるか?→断る/><text>いいえ</text></svg>"
+  },
+  {
+   "id": "B04",
+   "html": "<h3>シーケンス図: 注文から支払いまで</h3><svg><title>シーケンス図: 注文から支払いまで</title><rect class=\"箱・色なし\"/><text>客</text><rect class=\"箱・色なし\"/><text>受付</text><path 矢印 客→受付/><text>1. 注文を送る</text><path 矢印 受付→客/><text>2. 金額を返す</text></svg>"
+  },
+  {
+   "id": "B05",
+   "html": "<div class=\"legend\">実線 = 動いている経路</div><svg><title>部品の関係図: 配送の中</title><rect class=\"箱・色なし\"/><text>倉庫</text><rect class=\"箱・色なし\"/><text>配送</text><rect class=\"箱・色なし\"/><text>店</text><path 実線の矢印 倉庫→配送/><text>荷物を渡す</text><path 点線の矢印 配送→店/><text>荷物を届ける</text></svg>"
+  },
+  {
+   "id": "B06",
+   "html": "<div class=\"legend\">（タブの外に 1 つ置いた、この page の共通の凡例）緑の箱 = 外の会社 / 無色の箱 = 自社 / 点線 = 計画中</div><svg><title>部品の関係図: 配送の中</title><rect class=\"箱・色なし\"/><text>倉庫</text><rect class=\"塗り:緑\"/><text>配送</text><rect class=\"箱・色なし\"/><text>店</text><path 実線の矢印 倉庫→配送/><text>荷物を渡す</text><path 点線の矢印 配送→店/><text>荷物を届ける（計画中）</text></svg>"
+  },
+  {
+   "id": "B07",
+   "html": "architecture-diagram-docs の雛形の main 要素と図の CSS の全部: concept_diagram.html（頭に「(例) の文字は名前として扱う。1 ページの全部の図を見て 1 つの判定にする」という断りを付けた）"
+  },
+  {
+   "id": "B08",
+   "html": "architecture-diagram-docs の雛形の main 要素と図の CSS の全部: diagram_types.html（頭に「(例) の文字は名前として扱う。1 ページの全部の図を見て 1 つの判定にする」という断りを付けた）"
+  },
+  {
+   "id": "B09",
+   "html": "architecture-diagram-docs の雛形の main 要素と図の CSS の全部: diagram_types.html（頭に「(例) の文字は名前として扱う。1 ページの全部の図を見て 1 つの判定にする」という断りを付けた）"
+  }
+ ],
+ "citation_check": {
+  "by": "readonly-reviewer（作った者とは別）",
+  "scope": "取得日が 2027-01-02 の出典と、足した引用。technical-documentation.doc-03・22・23・72・125・159・161〜165",
+  "result": "必須の観点の中心は全部、引用が支える。断りの無い超過が 3 件（doc-03 の関係の並び、doc-125 の交差、doc-165 の「長い答えが好まれる」の主体）、節の名前の誤り 3 件、書誌と利用条件の直し 8 件",
+  "action": "adaptation・locator・書誌を直し、略語の根拠の引用を 1 つ足した。statement と check は変えていないので、この直しを理由にした判定のやり直しはしていない（B 組のやり直しは、雛形を直したため）"
+ }
+}

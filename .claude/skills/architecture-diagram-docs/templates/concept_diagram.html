@@ -41,7 +41,7 @@ code { font-family: Consolas, monospace; font-size: .85em; background: var(--neu
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 12px 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .85rem; }
 .sw { width: 14px; height: 14px; border-radius: 3px; border: 2px solid; display: inline-block; vertical-align: -2px; }
-.sw.a { border-color: var(--a); background: var(--a-bg); } .sw.b { border-color: var(--b); background: var(--b-bg); }
+.sw.a { border-color: var(--a); background: var(--a-bg); } .sw.b { border-color: var(--b); background: var(--b-bg); } .sw.bad { border-color: var(--bad); background: var(--bad-bg); }
 [role="tablist"] { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin: 16px 0 0; }
 [role="tab"] { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .92rem;
   padding: 8px 12px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
@@ -64,11 +64,16 @@ svg .ahd { fill: var(--edge); }
 .questions { margin: 6px 0; padding: 8px 12px 8px 28px; background: var(--neutral-bg); border-radius: 6px; font-size: .9rem; }
 .questions::before { content: "この図から判断できること"; display: block; margin-left: -16px; font-weight: 600; }
 svg .thr { stroke: var(--bad); stroke-width: 2; fill: none; }   /* 閾値の線 (実線。点線は凡例で未確認・推定・想定の意味なので使わない。色だけに頼らず線の横の文字を併用) */
-svg .series { stroke: var(--a); stroke-width: 2; fill: none; }
+svg .series { stroke: var(--fg); stroke-width: 2; fill: none; }
 svg .fire { fill: var(--bad); stroke: var(--card); stroke-width: 2; }                  /* 発動点 (丸 + 文字) */
 svg .axis { stroke: var(--edge); stroke-width: 1.2; fill: none; }
 svg .code { font-family: Consolas, monospace; font-size: 12px; }
 .src { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
+svg .term { fill: var(--card); stroke: var(--edge); stroke-width: 1.5; }        /* 端子 (開始・終了): 角の丸い形 */
+svg .store { fill: none; stroke: var(--edge); stroke-width: 1.5; }                   /* データ置き場: 上下 2 本の線 */
+svg .life { stroke: var(--edge); stroke-width: 1.2; stroke-dasharray: 4 4; }         /* 生存線 */
+svg .e.reply { stroke-dasharray: 2 3; }                                              /* 応答 (シーケンス図だけ。凡例に書く) */
+svg .dot { fill: var(--fg); }                                                        /* 状態遷移図の開始の印 */
 </style>
 </head>
 <body>
@@ -82,7 +87,9 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
 <div class="card">
   <p><b>この page で答える問い</b>: （1 文）。読み手: （役割）。</p>
   <div class="legend" aria-label="凡例">
-    <span><i class="sw a"></i>（系 A）</span><span><i class="sw b"></i>（系 B）</span>
+    <span><i class="sw a"></i>（系 A）</span><span><i class="sw b"></i>（系 B）</span><span><i class="sw bad"></i>（例: 失敗・止める行き先）</span>
+    <span>無色の箱 = 色分けの対象でない部品・段</span><span>フローチャート: 両端の丸い箱 = 始まり・終わり / ひし形 = 判断</span>
+    <span>時間の図: 赤い横線 = 閾値 / 無彩色の折れ線 = 量 / 赤い丸 = 発動した時</span>
     <span>実線 = 確かめた事実 / 点線 = 未確認・推定・想定</span>
   </div>
 </div>
@@ -136,7 +143,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
   <desc id="f3-d">（条件と、それぞれの行き先を文で）</desc>
   <rect class="n" x="380" y="16" width="200" height="36" rx="18"/><text x="480" y="39" text-anchor="middle">始まり</text>
   <path class="e" d="M480 52 V70"/><text class="ts" x="488" y="65">（例）入力を渡す</text>
-  <polygon class="n a" points="480,72 580,108 480,144 380,108"/><text x="480" y="112" text-anchor="middle">条件?</text>
+  <polygon class="n" points="480,72 580,108 480,144 380,108"/><text x="480" y="112" text-anchor="middle">条件?</text>
   <path class="e" d="M580 108 H690"/><text class="ts" x="600" y="100">はい</text>
   <rect class="n" x="694" y="88" width="160" height="40" rx="6"/><text x="774" y="113" text-anchor="middle">行き先 1</text>
   <path class="e" d="M480 144 V170"/><text class="ts" x="488" y="162">いいえ</text>
@@ -162,7 +169,7 @@ svg .code { font-family: Consolas, monospace; font-size: 12px; }
   </g>
   <path class="e" d="M330 52 H356"/><text class="ts" x="356" y="14" text-anchor="end">（例）呼ぶ</text>
   <g data-impl="path/to/judge.py:1@0000000">
-    <polygon class="n a" points="560,14 760,52 560,90 360,52"/>
+    <polygon class="n" points="560,14 760,52 560,90 360,52"/>
     <text class="code" x="560" y="42" text-anchor="middle">should_x(): 条件 1 かつ 条件 2 (例)</text>
     <text class="code" x="560" y="58" text-anchor="middle">件数 &gt; 4 かつ 推定 &gt;= 閾値 (例)</text>
     <text class="ts" x="560" y="76" text-anchor="middle">path/to/judge.py:1</text>

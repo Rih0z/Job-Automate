@@ -1626,6 +1626,244 @@
         "kind": "style-guide",
         "method": "raw-http"
       }
+    },
+    {
+      "id": "govuk-images",
+      "title": "Images（GOV.UK content and publishing guidance）",
+      "publisher": "Government Digital Service (GOV.UK)",
+      "authority": "community-guide",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "Open Government Licence v3.0（ページ末尾の表示）",
+      "note": "英国政府の文書の書き方の手引き",
+      "url": "https://guidance.publishing.service.gov.uk/formatting-content/images/",
+      "sha256": "c9d207b4149b25bc1211d50262fed171e0385370f2d5a771997c58289e2ba810",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "nhs-turas-chart",
+      "title": "Choosing the right visualisation type",
+      "publisher": "Public Services Delivery Scotland（NHS Scotland、Turas Design System）",
+      "authority": "community-guide",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 転載の可否を確かめていない（引用は短い逐語のみ）",
+      "url": "https://www.turasdesignsystem.nhs.scot/design/data-visualisation/choosing-the-right-chart-type/",
+      "sha256": "a393ca0c9702c08f56da8f93ebc5ceedb5273d12e0869fb5498e0165136258a6",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "aps-visual-data",
+      "title": "The Science of Visual Data Communication: What Works（要約の頁）",
+      "publisher": "Association for Psychological Science",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 未確認（引用は短い逐語のみ）。読んだのは研究のまとめの要約の頁だけ",
+      "url": "https://www.psychologicalscience.org/publications/visual-data-communication.html",
+      "sha256": "c47b0528d925b5676ef73e7ba47d0a5599c0e4312057cd9efdeaa0601ba3f3cd",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "nng-accordions",
+      "title": "Accordions for Complex Website Content on Desktops",
+      "publisher": "Nielsen Norman Group",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 転載の可否を確かめていない（引用は短い逐語のみ）",
+      "url": "https://www.nngroup.com/articles/accordions-complex-content/",
+      "sha256": "542235c3e9397a19e6ba87478375837290e053fd670d8b72fcf530aa79836b2c",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "nng-progressive-disclosure",
+      "title": "Progressive Disclosure",
+      "publisher": "Nielsen Norman Group",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 転載の可否を確かめていない（引用は短い逐語のみ）",
+      "url": "https://www.nngroup.com/articles/progressive-disclosure/",
+      "sha256": "b521bac0bb941263a7894a39a9cf50fc947fe11155694e1065d8d50c1b994be1",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "nng-inverted-pyramid",
+      "title": "Inverted Pyramid: Writing for Comprehension",
+      "publisher": "Nielsen Norman Group",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 転載の可否を確かめていない（引用は短い逐語のみ）",
+      "url": "https://www.nngroup.com/articles/inverted-pyramid/",
+      "sha256": "9ecf6081ec22852eaeceed59478047b773249d414557728effaa81376eff1f6e",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "nng-genai-writing",
+      "title": "Product-Specific GenAI Needs to Write for the Web",
+      "publisher": "Nielsen Norman Group",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 転載の可否を確かめていない（引用は短い逐語のみ）",
+      "url": "https://www.nngroup.com/articles/genai-write-for-the-web/",
+      "sha256": "5d558380e8451ba7d429ca348ebb868373737360aa21dbb58d2fe5540b4fe6b8",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "lifebench",
+      "title": "LIFEBench: Evaluating Length Instruction Following in Large Language Models",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（要旨の頁のリンク）",
+      "note": "読んだのは要旨だけ",
+      "url": "https://arxiv.org/abs/2505.16234",
+      "sha256": "2316d9e3cbdbb3f44f72ad519ef4225aa5fe3ce134ac1117ecadf813a6f30c90",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "exact-feedback",
+      "title": "Exact Feedback Is Not Control: Evaluating Text-based Closed-Loop Revision in LLMs",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（要旨の頁のリンク）",
+      "note": "読んだのは要旨だけ",
+      "url": "https://arxiv.org/abs/2609.28150",
+      "sha256": "86b9dc43d0d8c12cde4f16e368d56a93ed0849ed1b6dcdb779055cb54028a9a6",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "verbosity-compensation",
+      "title": "Verbosity ≠ Veracity: Demystify Verbosity Compensation Behavior of Large Language Models",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY 4.0（ページの表示）",
+      "note": "短い質問応答での測定で、報告書ではない",
+      "url": "https://arxiv.org/html/2411.07858v2",
+      "sha256": "4b3fd99a4b6c12f3227c675bb9c06676f849d8a0b11b84a46af54af1436003bf",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "verbosity-bias",
+      "title": "Verbosity Bias in Preference Labeling by Large Language Models",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 要旨の頁の表示は arXiv nonexclusive-distrib/1.0（引用は短い逐語のみ）。読んだのは要旨だけ",
+      "url": "https://arxiv.org/abs/2310.10076",
+      "sha256": "30fd8af57283b41441158057101f8efe78199ff5ba5ccd3d907ec97a1a50f5d8",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "explanation-length",
+      "title": "What Large Language Models Know and What People Think They Know",
+      "publisher": "arXiv",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-SA 4.0（要旨の頁のリンク）",
+      "note": "読んだのは要旨だけ",
+      "url": "https://arxiv.org/abs/2401.13835",
+      "sha256": "094d411b29e38503ba4da1c4c691b7dca1a9541e144c4e6b89addbb525333fbb",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "graphics-meta-analysis",
+      "title": "Do You Get the Picture?: A Meta-Analysis of the Effect of Graphics on Reading Comprehension（要旨の頁）",
+      "publisher": "Boise State University ScholarWorks",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "CC BY-NC 4.0（ページの表示）",
+      "note": "読んだのは要旨だけ。対象は学習者",
+      "url": "https://scholarworks.boisestate.edu/literacy_facpubs/125",
+      "sha256": "02d30e410d733b1e44b393aa806a6cc26dafe1f5ae6dd181c91353325653661e",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
+    },
+    {
+      "id": "nodelink-matrix",
+      "title": "Understanding node-link and matrix visualizations of networks: A large-scale online experiment（要旨の頁）",
+      "publisher": "Cambridge University Press (Network Science)",
+      "authority": "article",
+      "retrieved_on": "2027-01-02",
+      "max_age_days": 365,
+      "read_status": "verbatim",
+      "license": "unconfirmed",
+      "note": "利用条件の表示: 未確認（引用は短い逐語のみ）。読んだのは要旨だけ",
+      "url": "https://www.cambridge.org/core/journals/network-science/article/understanding-nodelink-and-matrix-visualizations-of-networks-a-largescale-online-experiment/C293136C4761F09D4C2C328E2BC19287",
+      "sha256": "ddc8abb11ac1e2323271c7084b24e33801803fce698b14e017989757ef7f5f0c",
+      "ext": {
+        "kind": "style-guide",
+        "method": "raw-http"
+      }
     }
   ],
   "practices": [
@@ -1686,8 +1924,8 @@
     },
     {
       "id": "technical-documentation.doc-03",
-      "title": "図は、文では伝えにくい仕組みがある時だけにする",
-      "statement": "図にするのは、文章では伝えにくい仕組み（データの流れ・部品のつながり・選択肢の差・状態の移り変わり）がある時だけにする。1 文で言えることは文で書く。",
+      "title": "図は、関係を示す時か、多くの情報をまとめる時だけにする",
+      "statement": "図にするのは、関係（流れ・分岐・つながり・階層・時間の順・状態の移り変わり・原因と結果・選択肢の差）を示す時か、多くの情報を 1 枚にまとめる時だけにする。1〜2 文で言えることは文で書く。",
       "check": "各図について「この図を消して 1〜2 文に置き換えても同じだけ伝わるか」を問い、伝わるなら FAIL（図を文に替える）。",
       "normativity": "must",
       "evidence": [
@@ -1696,8 +1934,15 @@
           "locator": "Page Summary",
           "quote": "Use images only when they provide useful visual explanations of information that is otherwise difficult to express with words.",
           "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-images",
+          "locator": "Diagrams",
+          "quote": "Only use a diagram if it makes the content clearer or summarises a large amount of information.",
+          "quote_kind": "verbatim"
         }
       ],
+      "adaptation": "出典が支えるのは「文で表しにくい時、内容が明らかになる時、多くの情報をまとめる時だけ、図を使う」まで。図にしてよい関係の並びと、1〜2 文で言えるかという目安は、この repo の当てはめ。",
       "ext": {
         "phase": "plan",
         "check_method": "agent",
@@ -2181,9 +2426,9 @@
     },
     {
       "id": "technical-documentation.doc-22",
-      "title": "各図に、種類と範囲を述べる題を付ける",
-      "statement": "各図に、図の種類と範囲を述べる題を付ける。",
-      "check": "各図の題に、種類（例: 部品の関係図）と範囲（例: 〇〇の中）が入っているか。",
+      "title": "各図に、種類と範囲を、題か副題で述べる",
+      "statement": "各図に、図の種類と範囲を、題か、題のすぐ下の副題で述べる。題を結論の文にする時は、種類と範囲を副題に書く。",
+      "check": "各図の題か副題に、種類（例: 部品の関係図）と範囲（例: 〇〇の中）が入っているか。どちらか 1 つでも、題にも副題にも無ければ FAIL。",
       "normativity": "must",
       "evidence": [
         {
@@ -2191,8 +2436,15 @@
           "locator": "Diagrams",
           "quote": "Every diagram should have a title describing the diagram type and scope",
           "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "af-dataviz-charts",
+          "locator": "Titles",
+          "quote": "it is considered best practice to give them two",
+          "quote_kind": "verbatim"
         }
       ],
+      "adaptation": "題を結論の文、副題をデータの説明にする形は、グラフについての出典の勧め。副題に種類と範囲を書いてもよいとして図の全部に広げたのは、この repo の当てはめ。",
       "ext": {
         "phase": "notation",
         "check_method": "agent",
@@ -2202,9 +2454,9 @@
     },
     {
       "id": "technical-documentation.doc-23",
-      "title": "記号を使う図に凡例を付け、略語を説明する",
-      "statement": "記号（色・線の型・形）を使う図には凡例を付け、略語は凡例か本文で説明する。",
-      "check": "凡例が図にあるか、または同じ記号の繰り返しが無い単純な図か。",
+      "title": "図の記号の意味を、記号の横の文字か凡例で示し、略語を説明する",
+      "statement": "色・線の型・形で意味を分ける図では、その意味を記号の横の文字か凡例で示す。横に書けるなら横に書き、書けない記号を凡例に入れる。略語は図か凡例か本文で説明する。",
+      "check": "図が色・線の型・形で意味を分けている記号を種類ごとに挙げ、1 種類ごとに、意味が記号の横の文字か、その page の凡例（図の外・タブの外に 1 つ置いた共通の凡例でもよい）に書かれているか。1 種類でも無ければ FAIL。要素の名前だけの文字（例: 赤い箱の中の「認証」）は、色や形の意味に数えない。横の文字で示す時は、同じ記号の全部に文字が要る（一部だけなら凡例が要る）。想定する読み手の多くが知らない略語で、説明の無い物があれば FAIL（広く通じる略語は数えない。technical-documentation.doc-55 と同じ）。記号で意味を分けていない図は、略語だけを見る。",
       "normativity": "must",
       "evidence": [
         {
@@ -2212,8 +2464,27 @@
           "locator": "Diagrams",
           "quote": "Every diagram should have a key/legend explaining the notation being used",
           "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "c4-notation",
+          "locator": "Diagrams",
+          "quote": "Acronyms and abbreviations (business/domain or technology) should be understandable by all audiences",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "af-dataviz-charts",
+          "locator": "Line charts > Labelling lines",
+          "quote": "Avoiding using legends unless necessary.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "aps-visual-data",
+          "locator": "Key guidelines",
+          "quote": "Transform legends into labels embedded in the figures",
+          "quote_kind": "verbatim"
         }
       ],
+      "adaptation": "C4 の記法の手引きは全部の図に凡例を求め、グラフの手引きは凡例より直接書くことを勧める。両方が求める「記号の意味が図で分かる」ことを合否にし、示し方は横の文字と凡例のどちらでもよいとしたのは、この repo の当てはめ。略語を本文で説明してもよいとしたのも、この repo の当てはめ。",
       "ext": {
         "phase": "notation",
         "check_method": "agent",
@@ -3657,8 +3928,8 @@
     {
       "id": "technical-documentation.doc-72",
       "title": "新しい情報は本文で伝え、図や画像の中だけで出さない",
-      "statement": "新しい情報は本文で伝え、図や画像の中だけで出さない。フローチャートや図は、その流れや部分を本文で説明し、図の導入は代替テキストでなく本文で行う。",
-      "check": "図か画像がある文書（mermaid などの図の元データを載せた文書を含む。コードの区画に書いたディレクトリの木と、元データの中のコメントは、図にも本文にも数えない）で、図や画像の中にだけあって本文に無い情報、フローチャートや図の流れ・部分の説明が本文にもリンクした別の頁にも無い所、図の導入が代替テキストにだけある所が無いか（代替テキストと長い説明があるかは technical-documentation.doc-27、キャプションは technical-documentation.doc-19 で見る）。無ければ N/A。",
+      "statement": "新しい情報は本文で伝え、図や画像の中だけで出さない。フローチャートや図は、その流れや部分を本文で説明し、図の導入は代替テキストでなく本文で行う。図の流れか部分の詳しい説明は、本文かリンクした別の頁の、見える所に 1 か所だけ置く。",
+      "check": "図か画像がある文書（mermaid などの図の元データを載せた文書を含む。コードの区画に書いたディレクトリの木と、元データの中のコメントは、図にも本文にも数えない）で、図や画像の中にだけあって本文に無い情報、フローチャートや図の流れ・部分の説明が本文にもリンクした別の頁にも無い所、図の導入が代替テキストにだけある所が無いか（代替テキストと長い説明があるかは technical-documentation.doc-27、キャプションは technical-documentation.doc-19 で見る）。無ければ N/A。図の流れか部分を順に述べる詳しい説明が、2 か所以上にある時と、閉じた折りたたみの中にだけある時も FAIL。図の前の導入の文・図の後の読み方と分かることの 1〜2 文・キャプション・節の要点の文・代替テキスト・svg の desc は、詳しい説明に数えない。",
       "normativity": "should",
       "evidence": [
         {
@@ -3684,9 +3955,15 @@
           "locator": "Alt text",
           "quote": "Introduce diagrams in the text, not in the alt text.",
           "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-images",
+          "locator": "Diagrams",
+          "quote": "Include a detailed explanation of the processes and relationships explained in the diagram in the body text.",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "長い説明をリンクした別の頁に置く形は出典（write-alt-text）が認める。コードの区画に書いたディレクトリの木と元データの中のコメントを図にも本文にも数えないのは、試しの判定で割れたため。",
+      "adaptation": "長い説明をリンクした別の頁に置く形は出典（write-alt-text）が認める。コードの区画に書いたディレクトリの木と元データの中のコメントを図にも本文にも数えないのは、試しの判定で割れたため。詳しい説明を 1 か所だけにし、閉じた折りたたみだけに置かないのは、文字の量を減らすための運用の決まりで、出典は無い。",
       "ext": {
         "phase": "accessibility",
         "check_method": "agent",
@@ -5464,9 +5741,9 @@
     },
     {
       "id": "technical-documentation.doc-125",
-      "title": "フローチャートの流れは、上から下、左から右を基本の向きにする",
-      "statement": "フローチャートの流れは、上から下、左から右を基本の向きにする。戻る線など基本でない向きの線には矢印の先を付け、長く入り組んだ線は、ラベルの付いた結合子の対で置き換えることを考える。",
-      "check": "流れの線の向きを見る。基本の向きに逆らう線に矢印の先が無い時は fail。他の線と 2 回以上交わる長い線があり、結合子でも配置の見直しでも避けていない時は fail。ここでいうフローチャートは、判断（ひし形）か開始・終了の段を持つ、段が順に進む流れの描かれた図（名乗りは問わない）。状態遷移図（状態と出来事による遷移の図）は含めない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。線の矢印とラベル一般は核 technical-documentation.doc-25 で見る。ここでは流れの向きと、入り組んだ線の結合子を見る。",
+      "title": "フローチャートの流れは上から下・左から右を基本にし、箱と線の図では線の重なりと交差を減らす",
+      "statement": "フローチャートの流れは、上から下、左から右を基本の向きにする。戻る線など基本でない向きの線には矢印の先を付け、長く入り組んだ線は、ラベルの付いた結合子の対で置き換えることを考える。箱と線の図では、種類によらず、線どうしの重なりと、避けられる交差を減らす。",
+      "check": "流れの線の向きは、フローチャートだけで見る。基本の向きに逆らう線に矢印の先が無い時は fail。ここでいうフローチャートは、判断（ひし形）か開始・終了の段を持つ、段が順に進む流れの描かれた図（名乗りは問わない）。状態遷移図（状態と出来事による遷移の図）は含めない。描かれていない元データ（Mermaid などのコード）だけの文書には当てない。線の矢印とラベル一般は核 technical-documentation.doc-25 で見る。ここでは流れの向きと、入り組んだ線の結合子を見る。線の重なりと交差は、種類によらず箱と線の図の全部で見る: 他の線と 2 回以上交わる長い線があり、結合子でも配置の見直しでも避けていない時と、線どうしが重なって 1 本に見える所がある時は fail。",
       "normativity": "should",
       "evidence": [
         {
@@ -5486,9 +5763,15 @@
           "locator": "Common symbols",
           "quote": "Pairs of labeled connectors replace long or confusing lines on a flowchart page.",
           "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-images",
+          "locator": "Diagrams",
+          "quote": "avoid overlapping connector lines",
+          "quote_kind": "verbatim"
         }
       ],
-      "adaptation": "出典は基本の向きでない時だけ矢印の先を付けるとするが、核 technical-documentation.doc-25 が全ての線に一方向の矢印を求めるので、ここでは基本でない向きの線に矢印が欠けていないことだけを見る。「長く入り組んだ」の目安（他の線と 2 回以上交わる）は判定のための運用の値。",
+      "adaptation": "出典は基本の向きでない時だけ矢印の先を付けるとするが、核 technical-documentation.doc-25 が全ての線に一方向の矢印を求めるので、ここでは基本でない向きの線に矢印が欠けていないことだけを見る。「長く入り組んだ」の目安（他の線と 2 回以上交わる）は判定のための運用の値。govuk-images が支えるのは、線の重なりを避けることまで。避けられる交差も同じに減らすことは、この repo の当てはめ。",
       "ext": {
         "phase": "notation",
         "check_method": "agent",
@@ -6488,8 +6771,8 @@
     {
       "id": "technical-documentation.doc-159",
       "title": "伝えたい内容の型で、表・グラフ・図・文を選ぶ",
-      "statement": "伝えたい内容の型で形を選ぶ。値の比較は差の列つきの表か棒グラフ、時間の変化は折れ線、内訳は積み上げの棒か表、仕組み・流れ・分岐は図、1 次元の並びは箇条、1〜2 文で言えることは文にする。",
-      "check": "図表ごとに、伝えたい内容の型と形が合っているか（例: 時間の変化を表だけで示していないか、1 次元の一覧を表にしていないか、文で足りることを図にしていないか）。",
+      "statement": "伝えたい内容の型で形を選ぶ。値の比較は差の列つきの表か棒グラフ、時間の変化は折れ線、内訳と割合は積み上げの棒か表（円は 5 区分まで）、進み具合は全体に対する棒と数字と状態の語、条件の組み合わせを引くのは条件を列にした表、有無と重なりは行と列の表、仕組み・流れ・分岐・状態は図、つながり・依存・原因と結果は箱と一方向の矢印の図、階層は探すなら字下げの一覧で関係を考えるなら図、出来事の順と間隔は直線の年表、場所が値に関わる時は地図、分岐の無い手順は番号つきの箇条、1 次元の並びは箇条、1〜2 文で言えることは文にする。",
+      "check": "図表ごとに、伝えたい内容の型と形が合っているか（例: 時間の変化を表だけで示していないか、1 次元の一覧を表にしていないか、文で足りることを図にしていないか、全体の数がある進み具合が複数並ぶのに、文だけで示していないか（1 つだけで 1〜2 文で言える時は文でよい。technical-documentation.doc-03 が先）、分岐の無い手順をフローチャートにしていないか）。",
       "normativity": "should",
       "evidence": [
         {
@@ -6509,10 +6792,28 @@
           "locator": "Places not to use tables",
           "quote": "Use tables only to present two-dimensional data",
           "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "af-dataviz-charts",
+          "locator": "Pie charts",
+          "quote": "there are five categories or fewer",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nhs-turas-chart",
+          "locator": "Progress indicators",
+          "quote": "Use progress indicators to show progress towards a known total, target or benchmark.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nodelink-matrix",
+          "locator": "Abstract",
+          "quote": "higher accuracy and faster task times than the two matrix visualizations",
+          "quote_kind": "verbatim"
         }
       ],
-      "rationale": "時系列は折れ線・量の比較は棒は、af-dataviz-charts の型とグラフの対応表に出典がある。積み上げの棒は、同じ出典の Stacked bar charts の節に、複数の内訳を 1 つのグラフで比べる時の形として出典がある（内訳 1 つの時は対応表が棒・円などを挙げる）。",
-      "adaptation": "出典が支えるのは「グラフの形は、データの値と伝えたい関係で決まる。図は文で伝えにくい時だけ、表は 2 次元のデータだけ」まで。ここから先は運用の決まりで、出典は無い: 表・箇条・文・図を含む対応の全体を 1 つの決まりにしたこと（technical-documentation.doc-03・technical-documentation.doc-85 と合わせた本 repo の運用）と、差の列つきの表。",
+      "rationale": "時系列は折れ線・量の比較は棒・場所は地図は、af-dataviz-charts の型とグラフの対応表に出典がある。積み上げの棒は、同じ出典の Stacked bar charts の節に、複数の内訳を 1 つのグラフで比べる時の形として出典がある（内訳 1 つの時は対応表が棒・円などを挙げる）。",
+      "adaptation": "出典が支えるのは「グラフの形は、データの値と伝えたい関係で決まる。図は文で伝えにくい時だけ、表は 2 次元のデータだけ」「円は 5 区分まで（全体に意味があり、目立って大きい区分があることも条件。nhs-turas-chart は円を避けるよう勧める）」「進み具合は、分かっている全体に対する棒と数字」「つながりは点と線の図（20〜50 点の社会ネットワークの実験 1 つ。行列との差は慣れると縮んだ）」まで。ここから先は運用の決まりで、出典は無い: 表・箇条・文・図を含む対応の全体を 1 つの決まりにしたこと（technical-documentation.doc-03・technical-documentation.doc-85 と合わせた本 repo の運用）と、差の列つきの表。条件の組み合わせ・有無と重なり・階層・依存・原因と結果・年表・分岐の無い手順の形、矢印を一方向にすること、進み具合に状態の語を添えることも、運用の決まり。",
       "ext": {
         "phase": "structure",
         "check_method": "agent",
@@ -6542,6 +6843,157 @@
         "must_pass": false,
         "origin": "repo-practice"
       }
+    },
+    {
+      "id": "technical-documentation.doc-161",
+      "title": "ページの文字の量に上限を置き、数えて確かめる",
+      "statement": "HTML のページの文字の量（1 つの段落・図表の無い節・最初の 1 画面・本文の合計）に上限を置き、書いた後に script で数える。超えた所は、形を変える・分ける・削る。",
+      "check": "渡された文字の量の検査の出力に NG が無いか、残した NG の理由が doc-brief の moved_out にあるか。出力が無い HTML の page は FAIL。ブログ記事と HTML でない文書は N/A。引くだけの記録の page は --kind record の出力で見る。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "lifebench",
+          "locator": "Abstract",
+          "quote": "most models reasonably follow short-length instructions but deteriorate sharply beyond a certain threshold",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "exact-feedback",
+          "locator": "Abstract",
+          "quote": "Exact feedback makes revision errors observable, but does not make the closed loop reliable.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "長さを指示するだけでは守られず、書いたページが直すたびに長くなった運用の経験から、外から数えることにした。",
+      "adaptation": "出典が支えるのは「AI は、ある長さを超えると急に長さの指示を外す（短すぎる出力も含む）」「正確に数えて返すと誤りは見えるが、それだけでは確実に収まらない」まで。ここから先は運用の決まりで、出典は無い: 上限を置くこと、数える 4 つの単位、上限の値（値は readable-tech-docs の check_page_density.py にだけ置く）。",
+      "ext": {
+        "phase": "verification",
+        "check_method": "agent",
+        "must_pass": false,
+        "origin": "repo-practice"
+      }
+    },
+    {
+      "id": "technical-documentation.doc-162",
+      "title": "最初の 1 画面だけで、結論と、読み手がする事が分かる",
+      "statement": "ページの最初の 1 画面に、結論と、それを示す図か表 1 つと、読み手にしてほしい事（ある時だけ）を置き、そこで読むのをやめても判断できるようにする。",
+      "check": "最初の見出し（h2）より前か、先頭の要約だけを読んで、結論と、あれば読み手がする事を言えるか。結論を変える限界が、後ろの節にだけ無いか。言えないか、後ろにだけあれば FAIL。ブログ記事と、引くだけの記録の page は N/A。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nng-inverted-pyramid",
+          "locator": "Benefits of the Inverted-Pyramid Style for Web Writing",
+          "quote": "Readers can stop reading at any point on the page and still come away with the main point.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "読み手が最初の画面だけを見て閉じても、要る事が残るようにする。",
+      "adaptation": "出典が支えるのは「どこで読むのをやめても要点が残る書き方がよい」まで。ここから先は運用の決まりで、出典は無い: 最初の見出しより前か先頭の要約を 1 画面とみなすこと、図か表を 1 つ置くこと、してほしい事と結論を変える限界をそこに置くこと。",
+      "ext": {
+        "phase": "structure",
+        "check_method": "agent",
+        "must_pass": false,
+        "origin": "repo-practice"
+      }
+    },
+    {
+      "id": "technical-documentation.doc-163",
+      "title": "関係を伝える節に図表が無い時は、理由を残す",
+      "statement": "節が伝える関係を 1 つ決め、関係があれば図・表・グラフで見せる。図表にしない時は、理由を残す。1〜2 文で言える関係は文でよい。",
+      "check": "doc-brief の sections に、節ごとの関係と形があるか。関係があるのに図・表・グラフが無い節に、理由があるか。doc-brief が無い時は、節を読んで、関係（technical-documentation.doc-03 の並び）を 3 文以上で伝えているのに図表の無い節を挙げ、あれば FAIL。関係の無い節に図を足す事は求めない（technical-documentation.doc-03 が先）。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "graphics-meta-analysis",
+          "locator": "Abstract",
+          "quote": "the inclusion of graphics had a moderate overall positive effect",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "govuk-images",
+          "locator": "Diagrams",
+          "quote": "Only use a diagram if it makes the content clearer or summarises a large amount of information.",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "文字ばかりのページが続いた原因の 1 つが、節ごとの見せ方を決めずに書き始めることだったため。",
+      "adaptation": "出典が支えるのは「図を添えると読解に中くらいの効果がある（学習者での実験のまとめ）」「図は、中身が明らかになるか多くの情報をまとめる時だけ使う」まで。ここから先は運用の決まりで、出典は無い: 節ごとに関係を決めること、図表にしない理由を残すこと、3 文以上という目安。要旨に挙がる図の種類は絵や流れ図などで、表とグラフの効果は確かめていない。",
+      "ext": {
+        "phase": "structure",
+        "check_method": "agent",
+        "must_pass": false,
+        "origin": "repo-practice"
+      }
+    },
+    {
+      "id": "technical-documentation.doc-164",
+      "title": "隠すのは、一部の読み手だけが要る内容に限る",
+      "statement": "折りたたみとタブに入れるのは、一部の読み手だけが要る内容に限る。全員が読む内容は隠さず短くする。折りたたみは 1 段までにする。",
+      "check": "結論・判断に要る限界・読み手にしてほしい事が、折りたたみか、初めに開いていないタブの中にだけあれば FAIL。折りたたみの中に折りたたみがあれば FAIL。隠した所が無ければ N/A。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "nng-accordions",
+          "locator": "Criteria for Applying Accordions",
+          "quote": "Accordions should be avoided when your audience needs most or all of the content on the page to answer their questions.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nng-progressive-disclosure",
+          "locator": "Usability Criteria for Progressive Disclosure",
+          "quote": "designs that go beyond 2 disclosure levels typically have low usability",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "隠して文字を減らしたように見せると、要る内容が見落とされるため。",
+      "adaptation": "出典が支えるのは「読み手が中身のほとんどを要るなら折りたたみを避ける」「段が 2 つを超える開示は使いにくいことが多い」まで。ここから先は運用の決まりで、出典は無い: 隠してはいけない物の並び、タブも同じに扱うこと、折りたたみを 1 段まで（最初の画面と合わせて 2 段）とすること。段の数の出典は主にアプリの機能の見せ方の話で、文書の折りたたみへの当てはめは、この repo の判断。",
+      "ext": {
+        "phase": "structure",
+        "check_method": "agent",
+        "must_pass": false,
+        "origin": "repo-practice"
+      }
+    },
+    {
+      "id": "technical-documentation.doc-165",
+      "title": "書いた後と、指摘で文を足した後に、削るための読み直しをする",
+      "statement": "書いた後と、審査や指摘で文を足した後に、文ごとに「消しても結論と読み手の行動が変わらないか」を問い、変わらない文を消す。限定・出典・数値は残す。文が長い・詳しい事を良さに数えない。",
+      "check": "消しても結論と読み手の行動が変わらない文・前に述べた事の言い直し・誰も問わない前置きを、文書から引用で挙げる。1 つでもあれば FAIL。ほかの観点か readable-tech-docs の手順が求める文（定義・前提・範囲と読み手・図の導入と読み方・節の要点の文・次の節へのつながり・先頭の要約と結びでの述べ直し・キャプションなど）は、どの条件でも挙げない。限定・出典・数値は削る対象に数えない。文が長い・詳しい事を、良い点に数えない。",
+      "normativity": "should",
+      "evidence": [
+        {
+          "source_id": "verbosity-compensation",
+          "locator": "1 Introduction",
+          "quote": "generating responses that can be compressed without information loss when prompted to respond concisely",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "nng-genai-writing",
+          "locator": "Concision",
+          "quote": "Generative AI outputs often end up being unnecessarily long.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "verbosity-bias",
+          "locator": "Abstract",
+          "quote": "GPT-4 prefers longer answers more than humans.",
+          "quote_kind": "verbatim"
+        },
+        {
+          "source_id": "explanation-length",
+          "locator": "Abstract",
+          "quote": "longer explanations increased user confidence, even when the extra length did not improve answer accuracy",
+          "quote_kind": "verbatim"
+        }
+      ],
+      "rationale": "審査のたびに文が足され、削る回が無いとページが長くなり続けるため。",
+      "adaptation": "出典が支えるのは「AI の答えは、簡潔にと求めても情報を落とさず縮められることがある」「AI の出力は要らず長くなりやすい」「AI の採点役（GPT-4）は、人よりも長い答えを好むことがある」「説明が長いと、正しさが上がらない時でも、読み手の確信は上がる」まで。ここから先は運用の決まりで、出典は無い: 削る読み直しを 2 つの時点で行うこと、消してよい文を決める問い、残す物の並び。",
+      "ext": {
+        "phase": "writing",
+        "check_method": "agent",
+        "must_pass": false,
+        "origin": "repo-practice"
+      }
     }
   ],
   "ext": {
@@ -6553,12 +7005,12 @@
       "origin_rule": "観点の文全体を述べる出典の発行元で origin を決める（anthropic / openai / google / standard = W3C / community = C4・arc42・ADR・Diátaxis・Write the Docs・Mermaid・Kubernetes・OpenSSF・Wikipedia・GitLab の文書の手引き・公開の図の skill（diagram-design・claude-code-skills））。government = 各国政府の公開の手引き（Digital.gov・英国政府 Analysis Function など）。本 repo の運用が主で、出典が観点の一部しか支えない物は repo-practice とし、must_pass にしない。",
       "paraphrase_rule": "公開 URL の無い資料（Claude Code 組み込みの skill）と、ライセンスを確かめられない skill の本文は、言い換え（quote_kind: paraphrase）で扱う。paraphrase だけの観点は must_pass にしない。",
       "license_policy": "引用は根拠を示すための短い逐語（目安 30 語以内）だけにし、出典の文・雛形・vendor skill の本文を翻訳・複製しない。出典の license と note は取得時にページで観察した表示で、法的な確認ではない。",
-      "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる手順と、出典を取り直す・足す手順は、SKILL.md の「観点 JSON を直す時」にだけ書く。",
+      "reverify": "clone した環境には取得した本文が無いので、scripts/check_doc_practices.py check は構造の検査だけになる。逐語と sha256 も確かめる手順と、出典を取り直す・足す手順は、references/edit-practices.md にだけ書く。",
       "cache": "取得した本文は .tmp/doc-sources/<source id>.html（gitignore 対象）。sha256 は取得したバイト列のハッシュ。",
       "citation_support": "機械の検査（check_doc_practices.py）は、引用が出典の本文に逐語で在ることまでしか確かめない。引用が観点の文を支えているか（出典の主張を超えていないか）は、観点を足す・直す時に別のエージェントが読んで判定する。出典を超えた部分は adaptation に書くか、origin を repo-practice にする。",
       "check_method_rule": "ext.check_method: machine は、同梱の script が判定する観点だけに付ける（technical-documentation.doc-27 = check_diagram_html.py E2、technical-documentation.doc-41 = 検査 script の実行記録）。他は agent か human。"
     },
-    "must_pass_rule": "ext.must_pass: true の観点が 1 件でも満たされなければ不合格。false の観点は推奨で、満たさない時は理由を残す。対象に当てはまらない観点（例: 決定の記録が無い文書の decision）は N/A とし、理由を書く。 観点の組: technical-documentation.doc-152〜160 は readable-tech-docs が作る・確かめる文書（記事・報告書・結果の比較・説明の文書）にだけ当て、architecture-diagram-docs の図の page と概要文書の判定（同 skill の手順 8-5）には当てない（N/A ではなく範囲の外）。観点を足す時は、どちらの組に入るかを同じ変更でこの文に書く。",
+    "must_pass_rule": "ext.must_pass: true の観点が 1 件でも満たされなければ不合格。false の観点は推奨で、満たさない時は理由を残す。対象に当てはまらない観点（例: 決定の記録が無い文書の decision）は N/A とし、理由を書く。 観点の組: technical-documentation.doc-152〜165 は readable-tech-docs が作る・確かめる文書（記事・報告書・結果の比較・説明の文書）にだけ当て、architecture-diagram-docs の図の page と概要文書の判定（同 skill の手順 8-5）には当てない（N/A ではなく範囲の外）。観点を足す時は、どちらの組に入るかを同じ変更でこの文に書く。",
     "vendor_skills": [
       {
         "vendor": "anthropic",
@@ -6766,6 +7218,16 @@
         "resolution_ja": "手順書・調べもの・解説・技術記事など技術文書では、この観点を採る。体験記・随筆など技術文書でない散文では、その repo の文体の決まりを優先する。",
         "viewpoints": [
           "technical-documentation.doc-85"
+        ]
+      },
+      {
+        "topic": "図表を増やす向き（technical-documentation.doc-159・technical-documentation.doc-163）と、図を絞る向き（technical-documentation.doc-03）",
+        "positions_ja": "technical-documentation.doc-163 は関係を伝える節に図表を求め、technical-documentation.doc-159 は内容の型ごとに図表の形を選ばせる。technical-documentation.doc-03 は 1〜2 文で言えることを図にしない。",
+        "resolution_ja": "technical-documentation.doc-03 が先。図にするかは節が伝える関係で決め、1〜2 文で言えるなら文にする。その理由を doc-brief に書けば technical-documentation.doc-163 も満たす。",
+        "viewpoints": [
+          "technical-documentation.doc-03",
+          "technical-documentation.doc-159",
+          "technical-documentation.doc-163"
         ]
       }
     ]
