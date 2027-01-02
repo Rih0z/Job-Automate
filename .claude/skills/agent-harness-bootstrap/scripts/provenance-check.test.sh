@@ -35,6 +35,7 @@
 #   T196-T199 契約と共通の検査が読むパスの入口・調べる量の上限・読めない物・選択記録の file 自身（CR-216）
 #   T220-T224 移植元の clone を中身で見つける・deny の違反の理由の文・review-commands だけの移植・調べられない隣と link・gate の要素の script の欠け（CR-75・CR-251）
 #   T225-T227 改善のループの要素（CR-219）: 気づきの記録の契約・一部だけを選んだ時の WARN・組で入れた対象と気づきの記録だけを選ばない対象
+#   T228 第一原則の要素（CR-185）: 対象に貼る template.md の文面が契約を満たす・選ばない時の混入・既定で入らない・ほかの要素の混入と読まれない
 #   T120-T121 実台帳の handoff-management の --target 契約: issue-workflow.md に本文の 8 見出し（「得られた成果と証拠」）があるか (C12。CR-167)
 #   T210-T217 実台帳の契約（CR-44・CR-41・CR-54）: .env の deny の書き方・通知の script の置き場・選ばない要素に残った参照・外した要素の記録・check の欄の誤り
 #   T160-T162 handoff-management・session-ledger の .gitignore の契約: .tmp/ の代わりに .tmp/* も認める (C12。CR-199)
@@ -967,6 +968,38 @@ lp_sel "$LOOP,claude-md-discovery-log" ""
 t "T227 6 つを組で入れた対象は、6 つに関わる違反が 0 で、6 つどうしの WARN も出ない" "0 0" "$(lp_bad) $(grep -cE "^WARN selection '[^']*': soft_depends_on '(claude-md-discovery-log|${LOOP//,/|})' " lp.out)"
 lp_sel "$LOOP" claude-md-discovery-log
 t "T227 気づきの記録だけを対象が自分で持つ時も、6 つに関わる違反は 0" 0 "$(lp_bad)"
+
+# ---------- T228: 第一原則の要素（CR-185。対象に貼る文面の正本は template.md の同じ id の節） ----------
+OFP=orchestrator-first-principle
+rm -rf op && mkdir -p op/.claude && printf '{}' > op/.claude/settings.json
+"$PY" - "$SKD/template.md" op/sec.md "$OFP" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"^<!-- id: " + re.escape(sys.argv[3]) + r" -->\n(## [^\n]*\n.*?)(?=^(?:## |<!-- id: |````))", s, re.S | re.M)
+open(sys.argv[2], "w", encoding="utf-8", newline="\n").write(m.group(1) if m else "")
+PY
+op_md() { printf '# CLAUDE.md\n\n' > op/CLAUDE.md; if [[ "$1" == sec ]]; then cat op/sec.md >> op/CLAUDE.md; fi; } # $1=sec なら貼る文面を足す
+op_sel() { rm -f op/.claude/harness-selection.json; gen_real_sel op/.claude/harness-selection.json "$1" "$2" 2> /dev/null; grep -q "\"$OFP\"" op/.claude/harness-selection.json 2> /dev/null; }
+op_run() { [[ "$1" != sec || -s op/sec.md ]] || { echo "貼る文面が無い"; return; }; op_md "$1"; op_sel "$2" "$3" || { echo "要素が台帳に無い"; return; }; v44 op "$OFP"; } # $1=sec|none $2=選ぶ id $3=外す id
+t "T228 第一原則を選んだのに、CLAUDE.md に節が無ければ違反 1 件（CR-185）" "1 0" "$(op_run none "$OFP" "")"
+t "T228 template.md の文面を貼れば、選んだ要素の契約を満たす" "0 0" "$(op_run sec "$OFP" "")"
+t "T228 選ばないのに節が残れば違反 1 件" "1 0" "$(op_run sec "" "$OFP")"
+t "T228 選ばず節も無ければ違反は出ない" "0 0" "$(op_run none "" "$OFP")"
+t "T228 黙って入らず（著者の好みで、既定の上書きが無い）、移植もできる" "author-preference None True" "$("$PY" - "$REAL_MANIFEST" "$OFP" <<'PY'
+import json, sys
+e = next((x for x in json.load(open(sys.argv[1], encoding="utf-8"))["elements"] if x["id"] == sys.argv[2]), {})
+print(e.get("provenance"), e.get("default_selection_override"), e.get("portable", True))
+PY
+)"
+op_others() { # $1=sec|none。この要素のほかの行。検査が動かなかった時は、その文を返して終了コード 1
+  rm -f "$FIX/v44.out"; local r; r="$(op_run "$1" "$OFP" "")"; [[ "$r" =~ ^[0-9]+\ [0-9]+$ ]] || { echo "$r"; return 1; }
+  grep -E '^(C12|未確認) ' "$FIX/v44.out" | grep -vE "^(C12|未確認) $OFP " | sort; }
+op_more() { # 節を足して増える行の数。同じ一時 file を使うので、順に 1 つずつ流す
+  local a b; a="$(op_others none)" || { echo "$a"; return; }; b="$(op_others sec)" || { echo "$b"; return; }
+  [[ -n "$a" ]] || { echo "比べる行が無い"; return; }
+  comm -13 <(printf '%s\n' "$a") <(printf '%s\n' "$b") | grep -c .; }
+t "T228 貼る文面の語は、選ばないほかの要素の混入と読まれない（節を足して増える行が無い）" 0 "$(op_more)"
+t "T228 貼る文面は、この repo だけの file と番号を指さない" "有 0" "$([[ -s op/sec.md ]] && printf '有 ' || printf '節が無い '; grep -cE 'KH-|CR-|parallel-work|request-intake|model-selection' op/sec.md)"
 
 # ---------- CR-168: 実台帳の commit-identity-gate（設計 plan.md 4 節の P1〜P3） ----------
 CI_CONTRACT=$(python - "$REAL_DIR/provenance.json" harness/gh.json <<'PY'

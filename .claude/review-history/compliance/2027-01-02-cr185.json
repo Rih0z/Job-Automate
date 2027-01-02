@@ -1,0 +1,312 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2027-01-02",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-185",
+ "purpose": "利用者と話す session は全体の指揮に徹し、実作業はエージェントに任せる「第一原則」を CLAUDE.md に足し、依頼の受け方・区切り方・受け手の共通の文をそろえた変更を監査する",
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    "CLAUDE.md": "c772c216a3e73beb4d762aa249cfae24edad8e60",
+    ".claude/request-intake.json": "eccc13b3e1eaf1230141c7734287bbbeb8b9ed69",
+    ".claude/session-boundary.json": "27c5dd726413e1d42b4e2d4c1ad8bb707077eff4",
+    ".claude/dispatch-brief.md": "a2865dd408c1707578e3f3192c223c7569cf4667"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/claude-md.agents-md-import.json": "d86fa4716e6c6c9c4ff6589ec7b1cc295694fb83",
+    ".claude/skills/_shared/anthropic-principles/claude-md.ancestor-concatenation.json": "7383b1ff6bb7404aad3feec5df9b7c87a74eaa07",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-instructions.json": "e970c76e78b604d00b627661e30b503a11b64189",
+    ".claude/skills/_shared/anthropic-principles/claude-md.compaction-root-survives.json": "fb7cd96d161093c8aa5a026b67bc1492544ef1a2",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "a9db6546930cde7123612c4e217848615fcd7ec6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "e3e40ebd05db5846b10bfa53888f5ff1735d1b5d",
+    ".claude/skills/_shared/anthropic-principles/claude-md.emphasis-single-line.json": "467f111d511e1d62a4ef4e5986491ebad865467a",
+    ".claude/skills/_shared/anthropic-principles/claude-md.html-comments-stripped.json": "c52530dcf51dc017484c4a77055e9c80df0ad0f2",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports-dont-reduce-cost.json": "96e2f7242f94f1b34fba6a8adacdf41d8059f5e1",
+    ".claude/skills/_shared/anthropic-principles/claude-md.imports.json": "13975c2a740d85611dc52ca4ea06bbe1416dde23",
+    ".claude/skills/_shared/anthropic-principles/claude-md.include-exclude.json": "963bf830f0b71028c664d7d1e89a507576d5b594",
+    ".claude/skills/_shared/anthropic-principles/claude-md.line-necessity.json": "affb13becfa4b642fca7b4bce3e6bade5210f90f",
+    ".claude/skills/_shared/anthropic-principles/claude-md.local-md-gitignore.json": "b13f6daf9e000dfb70b2dfcf5f32a2f91be9e03e",
+    ".claude/skills/_shared/anthropic-principles/claude-md.move-procedures-out.json": "fe9b8d2f0e921b76c3240a48560a1ee7c48d5f29",
+    ".claude/skills/_shared/anthropic-principles/claude-md.on-demand-goes-to-skills.json": "94fc5ad97b7745b0c30624c39cddb891f4646354",
+    ".claude/skills/_shared/anthropic-principles/claude-md.overspecified-prune-or-hook.json": "2e0817f830a6b1fcc66075346ef9ee03ac8b1b30",
+    ".claude/skills/_shared/anthropic-principles/claude-md.prompt-audit.json": "02ec080bff2754c5048e5d3619df2bbbadb0e080",
+    ".claude/skills/_shared/anthropic-principles/claude-md.size-target-200.json": "6813c0d6bf8f186eb5a3c46f3d2abb6a70377e97",
+    ".claude/skills/_shared/anthropic-principles/claude-md.treat-like-code.json": "a8e19bb6acaf1ee5758f928e0cb8513b5fba8f4f",
+    ".claude/skills/_shared/anthropic-principles/claude-md.verify-loaded-with-context.json": "329ea95d32326887d1a293d3c8796d5daffd9548",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "2bc0b4cbfd14e70cfe78c6a1976c158df8b3eaf2",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "4e38cb1f7cd5612c3f6096cb777fbede27eab4a9",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "4262dc8ae45e01a71bdd0b74910cabc4257b0a16",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "c89c4bcd34300d3b1b17cea65cc6a377542fa0f9",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "8110ec1edfdf5e3d383eacdd3d956cc216d69142",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+    ".claude/skills/_shared/anthropic-principles/workflow.explore-plan-code.json": "83c14d3e3ee0f9def73d002e2800bc16512adb3e",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c"
+   },
+   "previous": {
+    "CLAUDE.md": "66c35e26b766aba07e559c4ef17f592b890b5b84",
+    ".claude/request-intake.json": "1baecede416fac21c83678c3c8416856f9a85bae",
+    ".claude/session-boundary.json": "990cb901b23e471ed649d988aec54676f798148b",
+    ".claude/dispatch-brief.md": "c7830a85ae1f2e6a7157223400f4e19c7fb4d6ab"
+   },
+   "principles": [
+    "claude-md.agents-md-import",
+    "claude-md.ancestor-concatenation",
+    "claude-md.compaction-instructions",
+    "claude-md.compaction-root-survives",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "claude-md.emphasis-single-line",
+    "claude-md.html-comments-stripped",
+    "claude-md.imports-dont-reduce-cost",
+    "claude-md.imports",
+    "claude-md.include-exclude",
+    "claude-md.line-necessity",
+    "claude-md.local-md-gitignore",
+    "claude-md.move-procedures-out",
+    "claude-md.on-demand-goes-to-skills",
+    "claude-md.overspecified-prune-or-hook",
+    "claude-md.prompt-audit",
+    "claude-md.size-target-200",
+    "claude-md.treat-like-code",
+    "claude-md.verify-loaded-with-context",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.explore-plan-code"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh CLAUDE.md .claude/request-intake.json .claude/session-boundary.json .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "FAIL=0 WARN=0 targets=4。BP02 PASS（期限内、9 日）、CLAUDE.md は 171 行"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py CLAUDE.md .claude/request-intake.json .claude/session-boundary.json .claude/dispatch-brief.md",
+     "exit_code": 0,
+     "output": "CLAUDE.md と session-boundary.json は claude-md（29 件）、request-intake.json と dispatch-brief.md は read-rules（13 件）。公式照合の観点JSON に当たる観点は無い"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py --check",
+     "exit_code": 0,
+     "output": "公式の原則 137 件: 区分で届く 115・適用外 22・未分類 0"
+    }
+   ],
+   "environment": "Windows 11、Git Bash、Python 3.11、審査役のモデル claude-opus-5-6",
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": "CLAUDE.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 94,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.emphasis-single-line",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing",
+       "location": "CLAUDE.md:15",
+       "comment": "1 段落に「小さくても急ぎでも自分でせず」「必ず任せる」「これは絶対の決まりとする」と強調が重なる。一方で 17 行に例外が 2 つ（利用者が起点に進めるよう言った時、Agent ツールが無い環境）あり、「絶対」と字面が合わない。公式は、平易な 1 行で足り、強調を重ねると当てはめすぎると書いている。.claude/hooks/ を「KH-0034」「第一原則」「起点」で検索しても当たりは無く、守らせる手段は文だけと読める。任せるかどうかは文脈の判断なので hook が無いこと自体は欠陥としない。「これは絶対の決まりとする」を消し、「例外は下の 2 つだけ」とすると意味は変わらず平易になる（任意）。"
+      },
+      {
+       "criterion_id": "claude-md.move-procedures-out",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#when-to-add-to-claude-md",
+       "location": "CLAUDE.md:100",
+       "comment": "今回変えていない所。skill を足す時だけ使う 6 段の手順（100-105 行）と、判断のページへ項目を足す・消す手順（43 行の後半）が本文にある。特定の場面だけの複数段の手順なので、skill か docs へのポインタにできる（任意）。"
+      },
+      {
+       "criterion_id": "context.subagents-for-investigation",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#know-what-subagents-cost",
+       "location": "CLAUDE.md:15",
+       "comment": "公式は、subagent は追加のトークンが要り、同じ作業を渡しても答えは良くならないと書く（推奨であり要件ではない）。小さな直しまで任せるのは費用が増える向きだが、由来の台帳は著者嗜好とし、knowhow の KH-0034 も source が user なので減点しない。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "CLAUDE.md:18",
+       "comment": "矛盾は見つからない。起点に直しを禁じる 15 行と、自分で直す前提の 55・64 行などの食い違いは、18 行の「下の節の直し方・工程・審査の手順は、作業を受け持つエージェントの手順として読む」で解ける。47 行（小さな直しは起票せずに任せる）は .claude/request-intake.json:30 と、116 行の「端末ローカルの対象には必ず入れる」は selection-flow.md:13 の例外と一致する。"
+      },
+      {
+       "criterion_id": "claude-md.size-target-200",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": "CLAUDE.md:171",
+       "comment": "171 行、20,870 文字（python で数えた）。200 行未満と 40,000 文字未満の両方に収まる。"
+      },
+      {
+       "criterion_id": "BP01,BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": "CLAUDE.md:1",
+       "comment": "適用外（まとめた）。リポジトリ単位の検査とカタログの鮮度の検査で、受け持ち先は harness_check.sh（呼び出し元の結果は FAIL 0・WARN 0）。"
+      },
+      {
+       "criterion_id": "R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04,X00",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": "CLAUDE.md:1",
+       "comment": "適用外（まとめた）。rules・SKILL.md と skill の参照文書・commands・agents・settings・その他の種別の検査で、CLAUDE.md には当たらない。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/request-intake.json",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "minor",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/request-intake.json:191",
+       "comment": "user_override は、利用者が起点に自分で進めるよう言った時に filing_steps の 1〜5（起票を含む）を済ませるとし、除くのは行 2（小さな直し）だけ。行 1b（24 行）は好み・決まりの文の直しに「そのための新しい課題は起票しない」と書く。「この決まりの文はあなたが直して」と言われた時に、起票するかどうかが 2 通りに読める。除く物を「行 1b と行 2」にすると揃う。起きる場面が狭く、害は余分な起票に留まるので minor。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": ".claude/request-intake.json:24",
+       "comment": "指摘ではない。決まりの文の反映は、commit の前に別エージェントの審査を通す求めが残っている。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/request-intake.json:30",
+       "comment": "指摘ではない。小さな直しを任せた後に、差分を見て確かめ、確かめるまで台帳を in-scope に残し、終わらない時は起票する形で、確かめと漏れの防止がある。"
+      },
+      {
+       "criterion_id": "BP01,BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/request-intake.json:1",
+       "comment": "適用外（まとめた）。リポジトリ単位の検査とカタログの鮮度の検査で、受け持ち先は harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01,C02,C03,C04,R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/request-intake.json:1",
+       "comment": "適用外（まとめた）。CLAUDE.md・rules・SKILL.md と参照文書・commands・agents・settings の検査。この file は X00（その他。独立レビュアーの判定のみ）に当たる。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/session-boundary.json",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/session-boundary.json:133",
+       "comment": "指摘ではない。R8（237 行）の「小さな修正を含む」「同じ session で続ける」が、CLAUDE.md:15 の「小さくても自分でしない」と食い違って読める所を、足した文（任せて結果を受け取るのも同じ session で続けるに含む）が解いている。R7（222 行）の subagent に任せる作業を除く文とも合う。"
+      },
+      {
+       "criterion_id": "context.clear-between-tasks",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#steer-the-session",
+       "location": ".claude/session-boundary.json:224",
+       "comment": "指摘ではない。無関係な作業の間の /clear（R7）と、2 回直しても直らない時の /clear と依頼文の出し直し（R5、195 行）が残り、公式の原則に合う。"
+      },
+      {
+       "criterion_id": "BP01,BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/session-boundary.json:1",
+       "comment": "適用外（まとめた）。リポジトリ単位の検査とカタログの鮮度の検査で、受け持ち先は harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01,C02,C03,C04,R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/session-boundary.json:1",
+       "comment": "適用外（まとめた）。区分は claude-md だが、形は必要な時に読む JSON の判定表で、CLAUDE.md の行数・import・見出しの検査は当たらない。残りは rules・SKILL.md と参照文書・commands・agents・settings の検査。この file は X00 に当たる。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/dispatch-brief.md",
+     "criteria_file": ".claude/skills/_shared/anthropic-principles/",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/dispatch-brief.md:7",
+       "comment": "指摘ではない。受け手に第一原則を当てない事と、1 件を丸ごと渡し直さない事は CLAUDE.md:18 と一致する。起票しない直しの読み替え（終わりの条件・作業ツリーの名前・commit の文・note の文案）は、8・16・34 行の課題の番号を前提にした決まりを補い、食い違いを残していない。"
+      },
+      {
+       "criterion_id": "review.writer-reviewer-separate-sessions",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#run-sessions-in-parallel",
+       "location": ".claude/dispatch-brief.md:12",
+       "comment": "指摘ではない。審査・採点は別エージェントに頼み、自分で合否を出さない決まりが、起票しない直しにも当たる形で残っている。"
+      },
+      {
+       "criterion_id": "permissions.never-rules-in-deny",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox",
+       "location": ".claude/dispatch-brief.md:27",
+       "comment": "指摘ではない。使わないとする force push・reset --hard・git clean は .claude/settings.json:8-43 の deny にもある。deny の stash は drop と clear だけで、stash 全体・git add -A・--no-verify は、settings.json の deny を語で検索した範囲では文だけに見える（今回変えていない所）。"
+      },
+      {
+       "criterion_id": "BP01,BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "適用外（まとめた）。リポジトリ単位の検査とカタログの鮮度の検査で、受け持ち先は harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01,C02,C03,C04,R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices",
+       "location": ".claude/dispatch-brief.md:1",
+       "comment": "適用外（まとめた）。CLAUDE.md・rules・SKILL.md と参照文書・commands・agents・settings の検査。この file は X00（その他。独立レビュアーの判定のみ）に当たる。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS c772c216a3e73beb4d762aa249cfae24edad8e60 CLAUDE.md",
+  "監査PASS eccc13b3e1eaf1230141c7734287bbbeb8b9ed69 .claude/request-intake.json",
+  "監査PASS 27c5dd726413e1d42b4e2d4c1ad8bb707077eff4 .claude/session-boundary.json",
+  "監査PASS a2865dd408c1707578e3f3192c223c7569cf4667 .claude/dispatch-brief.md"
+ ]
+}

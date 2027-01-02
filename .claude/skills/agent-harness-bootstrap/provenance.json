@@ -1,6 +1,6 @@
 {
   "schema": "harness-provenance/v1",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "purpose": "このリポジトリの harness 要素（原則・rules・hooks・skills・CLAUDE.md セクション）ごとに『Anthropic 公式ベストプラクティス由来』か『著者の運用嗜好』かの由来（provenance）を記録する唯一の SoT。別プロジェクトへのセットアップ時に selection-flow.md がこのファイルを読み、由来別にユーザーへ提示して取捨選択させる。両者を混ぜたまま他環境へ持ち込まないための分離台帳。",
   "provenance_levels": {
     "official": {
@@ -2210,6 +2210,36 @@
       "note": "移植先の CLAUDE.md に貼る文面（handoff-management を選ばない時）: 『同じ session で続けるか、区切るか、引継ぎメモを書くかは .claude/session-boundary.json の判定表（上から順に当てはめる）で決める。後始末や同じ作業の続きは同じ session で続け、引継ぎメモは作らない。』 handoff-management を選んだ時は、引継ぎメモの置き場所と命名をその規則に合わせる一文を足す。公式文書の更新に合わせて sources の fetched と要件を見直す。R5 の、審査の不合格を PASS まで直し続ける 1 文は著者の運用で、非選択の著者嗜好の混入と数えない。"
     },
     {
+      "id": "orchestrator-first-principle",
+      "kind": "claude-md-section",
+      "provenance": "author-preference",
+      "summary": "第一原則: 利用者と話す session は全体の指揮（長期計画の更新・依頼の受け付け・振り分け・結果の確かめ）に徹し、実作業は、難しさに応じて選んだモデルのエージェントに必ず任せる。CLAUDE.md の先頭に近い所に 1 節で置く。移植では、ほかの要素より前に、推奨として示す。",
+      "applies_to": [
+        "CLAUDE.md 第一原則",
+        "template.md「## 第一原則」節"
+      ],
+      "rubric_items": [],
+      "depends_on": [],
+      "note": "示し方は selection-flow.md の 0-2。既定では入らない（好みなので、採用はユーザーが決める）。対象に貼る文面の正本は template.md の同じ id の節で、長期計画やモデルの判定表が無い対象でも意味が通る。この repo の CLAUDE.md の同じ節は、この repo だけの file を指すので写さない。前に移植した対象に手で貼る時は、対象の .claude/harness-selection.json の selections にも、この id を selected: true・decided_by: \"user\" で足す（足さないと次の検査が違反にする）。選ばれたらスケール調整で落とさない。execution-routing か model-cost-optimization-routing の方針も入れる対象では、司令塔が自分でするのは方針の決定・振り分け・変更の採否・結果の確かめまでとし、設計と、CLAUDE.md・skill・エージェントの設定の変更の実施と反映も任せる形にそろえる（model-cost-optimization-routing の、変更の実施は常に司令塔とする行より、この要素が先。同じ skill は、プロジェクトに別の決まりがあればそれを優先すると書いている）。公式の要件（model-selection.json の MS-08）は、1 つの context に収まる作業ではモデル単体の方が費用の面でよいとする。この要素は費用でなく、指揮役が前の依頼を忘れず計画を保つ事のための運用者の判断。",
+      "history": "2027-01-02: 利用者の依頼で新設（CR-185）。それまで起点の役割は移植不可の request-intake にだけ入っていて、移植の時に黙って落ちていた。",
+      "target_contract": {
+        "when_selected": [
+          {
+            "type": "grep",
+            "path": "CLAUDE.md",
+            "pattern": "第一原則: 利用者と話す session は全体の指揮に徹する"
+          }
+        ],
+        "when_unselected": [
+          {
+            "type": "grep_absent",
+            "path": "CLAUDE.md",
+            "pattern": "第一原則: 利用者と話す session は全体の指揮に徹する"
+          }
+        ]
+      }
+    },
+    {
       "id": "claude-md-upload-policy",
       "kind": "claude-md-section",
       "provenance": "author-preference",
@@ -2809,7 +2839,7 @@
       "id": "request-intake",
       "kind": "asset",
       "provenance": "repo-specific",
-      "summary": "利用者の依頼の受け方（CR-190・KH-0034）: 依頼が届くたびに返事・好みややり方の指定・小さな直し・始まり・続き・独立に分け、独立した依頼は起票と長期計画の更新を同時に済ませて別の session へ案内する判定表と、それを 1 回で行う script。script の check は、順位表・課題のタブ・順位の写しの形と一致を確かめ、commit の前の hook（pre-git-ledger-gate.sh）が呼ぶ（CR-187）。Job-Automate の課題台帳と長期計画の順位表の形に依存する。",
+      "summary": "利用者の依頼の受け方（CR-190・KH-0034）: 依頼が届くたびに返事・好みややり方の指定・小さな直し・始まり・続き・独立に分け、小さな直しは起票せずにエージェントに任せ、独立した依頼は起票と長期計画の更新を同時に済ませてから受け手（独立したエージェント）に任せる判定表と、起票と計画の更新を 1 回で行う script。起点が指揮に徹する原則そのものは、移植できる要素 orchestrator-first-principle が受け持つ。script の check は、順位表・課題のタブ・順位の写しの形と一致を確かめ、commit の前の hook（pre-git-ledger-gate.sh）が呼ぶ（CR-187）。Job-Automate の課題台帳と長期計画の順位表の形に依存する。",
       "files": [
         ".claude/request-intake.json",
         ".claude/skills/_shared/scripts/file_issue.py"

@@ -4,7 +4,7 @@ description: 任意のプロジェクトに対し、Anthropic 公式 Best Practi
 when_to_use: 「CLAUDE.md を作って」「`/init` の代わりに公式準拠で生成して」「既存の CLAUDE.md を公式 Best Practices で書き直して」「CLAUDE.md が肥大化したので剪定して」「(この repo の) 仕組みを別プロジェクト 対象 にも入れて」「このリポジトリのノウハウで 対象ディレクトリ をセットアップして」等。別プロジェクトへのセットアップ・移植は、**対象(このリポジトリ以外の別ディレクトリ/別リポジトリ) が明示された**依頼に限る。このリポジトリ自身の CLAUDE.md の生成・剪定も対象。対象が明示されない曖昧な「セットアップして」は対象外
 metadata:
   provenance: mixed
-  version: 1.8.68
+  version: 1.8.69
 ---
 
 # CLAUDE.md 生成 harness
@@ -103,14 +103,14 @@ URL 表（`best-practices` / `memory` / `skills` / `hooks` / `sub-agents` / `per
 
 ## 生成手順
 
-Step 0 で由来別の選択を確定し、次に**選択済み要素の範囲内で**「規模に応じたスケール調整」を行い（フル装備を上限に、該当条文の無い rules・毎回実行したい規律の無い hooks・採用判定を通らないオプションを落とす。落とした要素は `harness-selection.json` に `selected: false, decided_by: "scale"` で追記し、選択記録と生成物を一致させる。`official` の要素は落とさない）、Step 1〜8 で生成し、Step 9 の検証を PASS させて完了とする。対象が別プロジェクトの時、Step 0 の冒頭で `bash <本スキル dir>/scripts/harness-setup-state.sh start <対象の絶対パス>` を実行して state を作る（この clone の Stop hook が、Step 9 を PASS する前の終了を止める。止めるのは 1 turn に 3 回までで、その後は検証が未完了と画面に出して通し、次の turn でまた止める。python が見つからない時は、評価できないと画面に出して通す）。
+Step 0 で由来別の選択を確定し、次に**選択済み要素の範囲内で**「規模に応じたスケール調整」を行い（フル装備を上限に、該当条文の無い rules・毎回実行したい規律の無い hooks・採用判定を通らないオプションを落とす。落とした要素は `harness-selection.json` に `selected: false, decided_by: "scale"` で追記し、選択記録と生成物を一致させる。`official` の要素と、選ばれた `orchestrator-first-principle` は落とさない）、Step 1〜8 で生成し、Step 9 の検証を PASS させて完了とする。対象が別プロジェクトの時、Step 0 の冒頭で `bash <本スキル dir>/scripts/harness-setup-state.sh start <対象の絶対パス>` を実行して state を作る（この clone の Stop hook が、Step 9 を PASS する前の終了を止める。止めるのは 1 turn に 3 回までで、その後は検証が未完了と画面に出して通し、次の turn でまた止める。python が見つからない時は、評価できないと画面に出して通す）。
 
 ### Step 0: 由来別の取捨選択（対象が別プロジェクトの時）
 
 手順の本体は `selection-flow.md`。要点:
 
-1. `provenance.json` を Read し、要素を 4 群で提示する: A `official`（**必ず採用・外せない**。`provenance-check.sh` C11 が `selected: false` を拒否する）/ B `official-derived`、および `default_selection_override: recommend` を持つ要素（推奨・事前チェック済み・外せる）/ C それ以外の `author-preference` `third-party` `domain-prompt`（**デフォルト非採用**・選んだものだけ）/ D `repo-specific`（移植不可・提示のみ）
-2. 対話可能なら `AskUserQuestion`（multiSelect）で C から取り込む要素を選ばせ、B から外す要素の有無を聞く（A は聞かない）。対話不可なら `default_selection` のみ採用し、その旨を最終報告の冒頭に明記する（ユーザーの好みを推測で補わない）
+1. `provenance.json` を Read する。最初に第一原則（`orchestrator-first-principle`。著者嗜好なので既定は非採用だが、推奨として）を 1 問で示し、次に要素を 4 群で提示する: A `official`（**必ず採用・外せない**。`provenance-check.sh` C11 が `selected: false` を拒否する）/ B `official-derived`、および `default_selection_override: recommend` を持つ要素（推奨・事前チェック済み・外せる）/ C それ以外の `author-preference` `third-party` `domain-prompt`（**デフォルト非採用**・選んだものだけ）/ D `repo-specific`（移植不可・提示のみ）
+2. 対話可能なら `AskUserQuestion`（multiSelect）で C から取り込む要素を選ばせ、B から外す要素の有無を聞く（A は聞かない）。対話不可なら `default_selection` のみ採用し、その旨（第一原則を入れなかった時は、その事も）を最終報告の冒頭に明記する（ユーザーの好みを推測で補わない）
 3. `depends_on` を欠く選択は成立しないことを示して再確認する
 4. 決定を下書き dir の `.claude/harness-selection.json` に**全要素分**（非選択も `selected: false` で）記録する（Step 8 で対象へ写す）
 5. 以降の Step は選択済み要素だけを対象にする。非選択の author-preference 要素は rules 条文・hooks・template ブロック・skills コピー・付随 `files` のいずれにも現れてはならない。逆に選択した要素は台帳の `target_contract`（契約語句・ファイル・`@import`・`paths:`）を生成物に必ず含める（Step 9 の `provenance-check.sh --target` が決定的に検査する）
@@ -218,7 +218,7 @@ script の移植（検証の前に置く。Step 9 の `--target` は、選んだ
 
 ```markdown
 ## harness セットアップ結果: <対象の絶対パス>
-（対話できなかった時だけ書く）著者嗜好要素はデフォルト非採用で生成した。`harness-selection.json` を編集して再実行できる
+（対話できなかった時だけ書く）著者嗜好要素はデフォルト非採用で生成した。`harness-selection.json` を編集して再実行できる。（第一原則を入れなかった時だけ続けて書く）第一原則（`orchestrator-first-principle`）も入れていない。推奨なので、入れるかを決めてほしい
 ### 1. プロジェクト概要（大まかな説明 / 細かな説明 / 進捗状況）
 ### 2. 生成内容の要約（何が変わったかが先に分かる要点だけ）
 ### 3. 生成ファイル（フルパス一覧。対象側でコミットするもの / gitignore するものを分けて書く）
