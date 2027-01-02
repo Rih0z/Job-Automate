@@ -2625,7 +2625,7 @@
         },
         {
           "at": "2026-12-01",
-          "text": "b de susumete（判断項目『git の pre-push hook のつなぎ直し』で (b) 私が .githooks/pre-push を直す、を選択）"
+          "text": "b de susumete（判断項目『git の pre-push hook のつなぎ直し』で (b) 私が共有の hooks フォルダの pre-push を直す、を選択）"
         },
         {
           "at": "2026-12-05",

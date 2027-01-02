@@ -477,7 +477,7 @@
             [
               "23",
               "<code>CR-123</code>",
-              "手順 B の候補: review-skill/scripts/skill_review_githook.py・.claude/hooks/test_skill_review_githook.py・.githooks/ を外すか残すかを決める",
+              "使っていない古い検査の部品 4 ファイル（skill のレビューを git の hook で確かめる物）を外す",
               "<code>P3</code>",
               "3",
               "<code>rules</code> + <code>catalog</code> + <code>docs</code> + <code>skill:review-skill</code> + <code>skill:agent-harness-bootstrap</code>",
@@ -751,7 +751,7 @@
           "rows": [
             [
               "<code>rules</code>",
-              "リポジトリの直下のファイル（<code>README.md</code> を除く）・<code>.claude/</code> の下で他の行に無い物全部（settings・hooks・agents・commands・直下のファイル・<code>.claude/skills/_shared/</code> の下で <code>catalog</code> の行に無い物）・<code>.githooks/</code>"
+              "リポジトリの直下のファイル（<code>README.md</code> を除く）・<code>.claude/</code> の下で他の行に無い物全部（settings・hooks・agents・commands・直下のファイル・<code>.claude/skills/_shared/</code> の下で <code>catalog</code> の行に無い物）"
             ],
             [
               "<code>catalog</code>",
