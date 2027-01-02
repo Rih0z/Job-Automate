@@ -151,13 +151,9 @@ class MappingTest(unittest.TestCase):
                     code, _, err = self.call("--tdd", tdd, "--criteria-dir", folder_)
                     self.assertEqual((code, len(err.splitlines())), (2, 1))
 
-    def test_本物の_file_は判断待ちの_2_件だけが残る(self):
-        # 判断のページの 35・36 の返事を当てたら、期待を 0（判断待ち 0 件）に直し、run_checks.py の CHECKS へ移す
+    def test_本物の_file_は食い違いも判断待ちも無い(self):
         code, _, err = self.call()
-        self.assertEqual(code, 3, err)
-        self.assertIn("判断待ち 2 件", err)
-        self.assertIn("testing.tdd-14", err)
-        self.assertIn("testing.tdd-17", err)
+        self.assertEqual((code, err), (0, ""))
 
 
 if __name__ == "__main__":
