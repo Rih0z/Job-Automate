@@ -47,7 +47,7 @@
         "properties": {
           "id": { "type": "string" },
           "name": { "type": ["string", "null"] },
-          "result": { "type": "string", "description": "書ける語は skill ごとに決まる: source-verification-scan・staged-investigation-workflow は pass / fail、mcp-server-review は PASS / FAIL / N/A、slide-clarity-review は「18/20」の形、research-deliverable-review は得点の文字列（合否が無いので検査しない）。verdict が PASS の時、fail の観点は残せない（mcp-server-review は、直さない理由を summary に書いた物だけ残せる）" },
+          "result": { "type": "string", "description": "書ける語は skill ごとに決まる: source-verification-scan は pass / fail、mcp-server-review は PASS / FAIL / N/A、slide-clarity-review は「18/20」の形、research-deliverable-review は得点の文字列（合否が無いので検査しない）。verdict が PASS の時、fail の観点は残せない（mcp-server-review は、直さない理由を summary に書いた物だけ残せる）" },
           "summary": { "type": ["string", "null"] },
           "source_urls": {
             "type": "array",

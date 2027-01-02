@@ -3,8 +3,8 @@ name: model-cost-optimization-routing
 description: "Audits and updates a project's CLAUDE.md, rules, Skills, and custom agent configs to enforce cost-optimal model routing (orchestrator model decides difficulty/scope/risk/cost and delegates simple work to a cheap model, complex work to a high-capability model, using the high-cost model only when necessary). Use when the user asks to 'モデル選択を最適化して', 'Claudeのコストを最適化して', 'サブエージェントの役割分担を整理して', 'コスト削減のため Sonnet と Opus の使い分けを決めて', 'orchestrator/executor/specialist の振り分けルールを作って', or wants a model-routing policy added to CLAUDE.md. 使わない場面: 個々の作業をどのモデルで実行するかをその場で決めるだけの依頼（このまま委任すればよい）、skill 単体の品質採点（review-skill）、skill 体系全体の点検（skills-audit）。プロジェクトに既にモデル振り分けの rules がある場合は、新規作成せず、その内容との差分を示し、更新を明示された時だけ直す。"
 metadata:
   provenance: domain-prompt
-  version: "1.6"
-  updated: "2026-12-25"
+  version: "1.7"
+  updated: "2027-01-02"
 ---
 
 # モデル選択・委任コスト最適化
@@ -16,6 +16,7 @@ metadata:
 - 使うツール: Read / Glob(対象ファイルの確認)、Edit / Write(更新を指示された場合のみ)。
 - 方針の詳細（第1〜9節）は [references/routing-policy.md](references/routing-policy.md) にある。本文の「第N節」はその節を指す。
 - `.claude/agents/` などのパスは Claude Code の標準構成を想定する。サブエージェントの仕組みが無い環境(他のツール等)では、同じ役割分担を CLAUDE.md 相当のルールファイルに文章で書く形で代えてよい。ファイルの場所が分からなければユーザーに確認する。
+- このリポジトリのように具体的な割り当ての設定（`.claude/model-selection.json` と `.claude/model-selection.operator.json`）がある時は、モデルの選び方はそちらが正で、この skill は役割名で書いた汎用の考え方。プロジェクトの指示に、司令塔（起点）は実作業をせず受け手に任せる決まり（CLAUDE.md の「第一原則」など）がある時は、その決まりが、本 skill の実施・反映を司令塔が持つ文（閾値の表の行 1・2、references/routing-policy.md の第4節）より優先する。
 - この skill は SKILL.md と references/routing-policy.md だけで動く。末尾に挙げる出元 repo の元プロンプトは、この repo 固有で参照しなくてよい。
 - 「司令塔 / 低コスト / 高コスト」は役割名。具体的なモデル名（Sonnet / Opus 等）を使うプロジェクトでは置き換えて適用してよい。
 
@@ -117,3 +118,4 @@ metadata:
 - 1.5 (2026-12-25): description の最後の文を手順 2 に合わせ、既に rules がある時も更新を明示されたら直すと書いた。反映の前に変更の一覧を確かめる段と、検証で未達が出た時に直して確かめ直す戻り先を足した。
 - 1.6 (2026-12-25): 閾値表に、難しい調査や障害の分析を高コストにする行を足し、顧客向けの下書きの扱いを判定例にそろえた。エージェント定義の `model` の書き方を routing-policy.md の第7節に足した。
 - 1.4: `.claude/agents/` などが無い時に、了承を待たずに必要なファイルを作って報告する形にした（案だけを求められた時は案で止める）
+- 1.7 (2027-01-02): 具体的な割り当ての設定ファイルを指し、司令塔が実作業をしない決まりがあるプロジェクトではそちらを優先すると書いた（CR-127）。

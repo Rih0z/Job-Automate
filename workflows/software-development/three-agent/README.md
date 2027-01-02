@@ -68,7 +68,9 @@
 
 ## 開発ベースとしての使い方
 
-**このシステムはすべての開発の起点**です。プロジェクト開始時は必ず three-agent システムを使って進めてください。
+3 つの端末に分けて回したい時に使います。1 つのセッションで進める時は `single-session-tdd` skill を使います。
+
+貼る範囲: 端末 2 には、リーダー出力の `---PROJECT PLAN---` から `---EXECUTION INSTRUCTION---` の終わりまでと、executor.md の全文を貼ります。端末 3 には、端末 2 に貼ったリーダー出力の同じ範囲、実行の出力の `---OUTPUT DOCUMENT---`〜`---OUTPUT METADATA---` と `---CREATED FILES---`、reviewer.md の全文を貼ります。
 
 細かい実装の詳細が必要になった場合は、以下の専用プロンプトを参照してください（旧世代の `bugfix/` `architecture/` `workflow/` `testing/` のプロンプトは 2026-12-06 に削除した。読む時は `git show f7fd757:archive/old-prompts/README.md` のように削除前の版から読む）：
 

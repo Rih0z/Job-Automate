@@ -133,7 +133,7 @@ class VerdictMatchesBlockingFindings(unittest.TestCase):
 
     def test_criterion_result_outside_the_words_of_the_skill_is_rejected(self):
         for skill, bad in (("source-verification-scan", ("FAIL", "NG", "不合格", "fail: 1", "12", "ＦＡＩＬ", "N/A")),
-                           ("staged-investigation-workflow", ("FAIL", "ok")),
+                           ("a-skill-without-own-words", ("FAIL", "ok")),
                            ("mcp-server-review", ("fail", "NG")), ("slide-clarity-review", ("fail", "NG"))):
             for result in bad:
                 with self.subTest(skill=skill, result=result):
@@ -209,11 +209,6 @@ class SkillExamples(unittest.TestCase):
 
     def test_research_example_can_be_saved(self):
         self.assertEqual(append.validate(self.example("research-deliverable-review")), [])
-
-    def test_staged_example_can_be_saved_and_shows_the_field(self):
-        rec = self.example("staged-investigation-workflow")
-        self.assertEqual(append.validate(rec), [])
-        self.assertEqual(rec.get("blocking_findings"), [])
 
 
 class HistoryCase(unittest.TestCase):

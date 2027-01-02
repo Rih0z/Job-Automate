@@ -1,14 +1,14 @@
 ---
 name: single-session-tdd
-description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 3ターミナル分離で回す場合は three-agent-tdd-workflow、工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
+description: "単一セッションで回すテスト駆動開発(TDD)ワークフロー。仕様確認→(曖昧ならユーザーに質問)→設計→テスト設計→テスト実装(Red)→実装(Green→Refactor)の順を強制し、各ゲートで review-gate skill の別エージェントによる独立レビューを受け、PASSするまで次工程に進まない。ハードコード・テストごまかしの検出例つき。Use when the user asks to 'TDDで進めて', 'テスト駆動で開発して', 'テストファーストで実装して', or when starting implementation work in a project that mandates TDD. 工程ごとの別エージェントのゲートが要らない通常の開発は test-first-development を使う。"
 metadata:
   provenance: author-preference
-  version: "1.10"
+  version: "1.11"
 ---
 
 # single-session-tdd — 単一セッションTDDワークフロー
 
-3ターミナル分離(`three-agent-tdd-workflow`)を使わず、1つのClaude Codeセッションで開発を回すときのTDDプロトコル。レビューの客観性は `Agent` ツールによる別エージェント委譲(`review-gate` skill)で担保する。
+1つのClaude Codeセッションで開発を回すときのTDDプロトコル。レビューの客観性は `Agent` ツールによる別エージェント委譲(`review-gate` skill)で担保する。
 
 基本のサイクル（要件台帳への記録 → 失敗するテスト → 最小の実装 → 整理 → 証跡を付けて完了）、テストを消さない・緩めない規則、TDD の観点（`criteria/tdd-practices.json`）は `test-first-development` skill にある。この skill はその上に、工程ごとの別エージェントのゲートを足す。
 
@@ -90,6 +90,7 @@ FAILなら修正内容: 何をどう直して再レビューするか
 - この順序の強制はレビュアーの判定に依るので確率的で、機械的に保証されるものではない。決定的な検査にする案は、Job-Automate リポジトリでは `.claude/skills/_shared/compliance-status.json` の findings（CR-12・backlog）にある。他のプロジェクトで使う場合はこの参照を読み替える。
 
 ## 更新履歴
+- 1.11 (2027-01-02): 外した手順書 three-agent-tdd-workflow への案内を消した（CR-128）。手順と合否は変えていない
 - 1.9 (2026-12-25): 観点を足した後の commit の時点を、review-gate の手順 4 にそろえた（その場でなく、skill の変更の審査に PASS した後）。手順 5 に、review-gate の途中の PASS（申告した未達か未検証が残る PASS）では、残った条件に当たる要件を passing にしないと書いた。レビュアーに渡す物と、ケースを足した時の design ゲートの例外も、review-gate の手順にそろえた（CR-197）。
 - 1.8 (2026-12-25): 設計で、外のパッケージ・workflow・配る物がある時に、登録簿の供給網のカタログから場面に当たる項目を引く文を足した（CR-89）。
 - 1.7 (2026-12-24): 設計とテスト設計で、登録簿の通信・分散・試験の作り方のカタログから、場面に当たる項目を引く文を足した。DB・API を一律に代役にする文を、本物で足りる所は本物を使う文に直した（CR-211）。

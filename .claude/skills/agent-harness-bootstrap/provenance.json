@@ -1696,29 +1696,6 @@
       "note": "不合格の後の進め方は、loop_policy を指す共通の 1 行（参照の 1 文）で書く。shared-review-conflict-policy を選ばない移植先でも混入と数えない（括弧の中の中立の文『不合格なら修正して再レビューする。回数で止めない』で動く）。2026-11-29 に足した（CR-81 の段 1）。 登録簿の試験の作り方・ネットワークの通信・分散したソフトウェアのカタログ（test-design・network-communication・distributed-systems のうち、この要素の files にある物）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-211）。 セキュリティのカタログ（supply-chain-security）は一般の観点で、公式準拠の採点には使わない。非選択の著者嗜好の混入と数えない（CR-89）。"
     },
     {
-      "id": "skill-three-agent-tdd-workflow",
-      "kind": "skill",
-      "provenance": "author-preference",
-      "summary": "リーダー / 実行 / レビューの 3 ターミナル分離型 TDD 開発システム。イテレーション内は 設計 → テスト設計 → テスト実装(Red) → 実装 の順序を固定する。",
-      "skills": [
-        "three-agent-tdd-workflow"
-      ],
-      "rubric_items": [],
-      "depends_on": [],
-      "soft_depends_on": [
-        "skill-review-gate",
-        "skill-test-first-development"
-      ],
-      "files": [
-        "workflows/software-development/three-agent/README.md",
-        "workflows/software-development/three-agent/leader.md",
-        "workflows/software-development/three-agent/executor.md",
-        "workflows/software-development/three-agent/reviewer.md",
-        "workflows/software-development/rules/coding-principles.md"
-      ],
-      "note": "SKILL.md は上記 files の全文貼付を前提にするため、skill 単体でなく files ごとコピーする。skill-review-gate 非選択時は SKILL.md「イテレーション内の工程順序」末尾の review-gate 参照の 1 文を落とす（3 ターミナル分離のレビューだけで回す）"
-    },
-    {
       "id": "skill-repo-hygiene-patrol",
       "kind": "skill",
       "provenance": "author-preference",
@@ -1741,17 +1718,6 @@
       "depends_on": []
     },
     {
-      "id": "skill-staged-investigation-workflow",
-      "kind": "skill",
-      "provenance": "author-preference",
-      "summary": "ゲート付き段階的調査ワークフロー（確信度キャップ・代替仮説の保持）。",
-      "skills": [
-        "staged-investigation-workflow"
-      ],
-      "rubric_items": [],
-      "depends_on": []
-    },
-    {
       "id": "skill-source-verification-scan",
       "kind": "skill",
       "provenance": "author-preference",
@@ -1768,17 +1734,6 @@
       "files": [
         ".claude/skills/_shared/best-practices/general/blog-article.json"
       ]
-    },
-    {
-      "id": "skill-multi-tenant-template-injector",
-      "kind": "skill",
-      "provenance": "author-preference",
-      "summary": "複数クライアント向けテンプレートのテナント固有文面を設定ファイルから注入する構造設計。",
-      "skills": [
-        "multi-tenant-template-injector"
-      ],
-      "rubric_items": [],
-      "depends_on": []
     },
     {
       "id": "skill-review-oss-contribution",

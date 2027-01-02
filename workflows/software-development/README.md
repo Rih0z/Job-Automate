@@ -2,7 +2,7 @@
 
 業務ワークフロー「ソフトウェア開発」のハーネス。Claude Code 向け harness 構築ノウハウ・3エージェント開発システム・デザインシステム・コーディング規約・MCPツール・実装/Skills品質レビューをまとめる。
 
-> **コーディングを含むすべての開発は [three-agent/](three-agent/) から始めてください。**
+> **コーディングを含む開発の手順は [single-session-tdd](../../.claude/skills/single-session-tdd/SKILL.md) skill が基本です。3 つの端末に分けて回したい時は [three-agent/](three-agent/) の文面を貼って使います。**
 
 ## Claude Code harness 構築（`.claude/skills/`）
 

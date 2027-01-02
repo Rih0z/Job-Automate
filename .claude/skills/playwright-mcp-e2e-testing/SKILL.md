@@ -1,10 +1,10 @@
 ---
 name: playwright-mcp-e2e-testing
-description: "Sets up the Playwright MCP server (.mcp.json) and runs a comprehensive frontend+backend+integration E2E test pass (responsive screenshots, form/auth flows, browser compatibility, API CRUD, performance, security, error handling) with a structured screenshot-evidence naming convention and results report. Use when the user asks to 'Playwright MCPをセットアップして', 'E2Eテストを実行して', 'PlaywrightでUIテストして', or asks for Playwright MCP browser testing. 使わない場面: 単体テスト・API 単体の自動テスト（single-session-tdd / three-agent-tdd-workflow）、変更差分のレビュー（review-changes）、MCP サーバーの一般的な導入（mcp-server-setup）。"
+description: "Sets up the Playwright MCP server (.mcp.json) and runs a comprehensive frontend+backend+integration E2E test pass (responsive screenshots, form/auth flows, browser compatibility, API CRUD, performance, security, error handling) with a structured screenshot-evidence naming convention and results report. Use when the user asks to 'Playwright MCPをセットアップして', 'E2Eテストを実行して', 'PlaywrightでUIテストして', or asks for Playwright MCP browser testing. 使わない場面: 単体テスト・API 単体の自動テスト（single-session-tdd）、変更差分のレビュー（review-changes）、MCP サーバーの一般的な導入（mcp-server-setup）。"
 metadata:
   provenance: domain-prompt
-  version: "1.5"
-  updated: "2026-12-25"
+  version: "1.6"
+  updated: "2027-01-02"
 ---
 
 # Playwright MCP による E2E テスト
@@ -26,7 +26,7 @@ metadata:
 - 必要な環境: Node.js と npm(`npx` で `@playwright/mcp` を起動する)、プロジェクトルートに `.mcp.json` を置ける Claude Code 環境。
 - 使うツール: Playwright MCP の `browser_*` ツール、`.mcp.json` の編集用 Read / Edit、`node --version` などの確認用のシェル。この文書では `browser_navigate` のように短い名前で書く。呼ぶ時は、環境が示すサーバー名つきの名前を使う（`.mcp.json` のサーバー名が `playwright` なら `mcp__playwright__browser_navigate`）。
 - この skill は SKILL.md と references/report-template.md だけで動く。末尾の出典に挙げる `workflows/...` は出元 repo 固有のパスで、無い環境では参照しなくてよい。
-- description が「使わない場面」で挙げる他の skill(`single-session-tdd`、`three-agent-tdd-workflow`、`review-changes`、`mcp-server-setup`)は、この skill には含まれない。環境に無い場合は、案内先として名前を出さず、「単体テストやコードレビューはこの skill の対象外」とだけ伝え、ユーザーの手元の手段(テストランナーや通常のレビュー)に任せる。MCP の導入は、下の「セットアップ」の手順で足りる範囲だけ行う。
+- description が「使わない場面」で挙げる他の skill(`single-session-tdd`、`review-changes`、`mcp-server-setup`)は、この skill には含まれない。環境に無い場合は、案内先として名前を出さず、「単体テストやコードレビューはこの skill の対象外」とだけ伝え、ユーザーの手元の手段(テストランナーや通常のレビュー)に任せる。MCP の導入は、下の「セットアップ」の手順で足りる範囲だけ行う。
 
 テストを始める前に、次の入力をユーザーから受け取る。欠けているものは推測せず質問する。
 
@@ -227,3 +227,4 @@ metadata:
 - 1.3: 設定ファイルの変更・データの変更・負荷・セキュリティテストの前に利用者の了承を取る決まりを冒頭にまとめ、自動起動を残す理由を書いた。今の版に無い `browser_install` を `install-browser` のコマンドに替え、通信の本文を取るツールを足し、ブラウザの切替の後に設定を戻す手順を足した
 - 1.4: 異常系テストで意図した 4xx/5xx によるコンソールのエラーを、FAIL に数えない形にした（CR-197）
 - 1.5: `@playwright/mcp` を 0.0.88 に固定し、版を上げる時の手順を書いた（CR-89）
+- 1.6: 外した手順書 three-agent-tdd-workflow への案内を消した（CR-128）
