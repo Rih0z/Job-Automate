@@ -1,0 +1,1599 @@
+{
+ "schema": "compliance-review/audit-v1",
+ "date": "2027-01-02",
+ "target": ".claude/skills/_shared/compliance-status.json#CR-197",
+ "purpose": "CR-197（レビュー skill に残った指摘を 1 件ずつ決めて直す）のうち、利用者の判断 71a（ログを返す道具の審査で無害化を求める範囲）と 72a（調査の成果物の正確さの点）を、mcp-server-review 1.3.0 と research-deliverable-review 1.2.0 に反映した変更の、計画の審査と公式準拠の監査",
+ "note": "重さは「重い」（必須の項目の合否と、点の決め方を変える）。計画の審査は 4 回不合格（70・78・72・75 点）の後、別エージェントの見直しを経て 5 回目に 83 点で合格した。合格の時に残った medium 3 件・low 4 件は、手順書の文では直していない。計画の文の事実の誤り 2 つ（審査が指摘）: s2 は 71c なら満たさない（ファイルの名前が素通り）。t12 の期待 17 から 16 への変更は、4 稿の結果を見た後だった。半数の線（不足のある情報が半数以上なら 13 点以下）は利用者の答えに無く、読み替えで足した物。見本は作り物で、全項目を通した審査はしていない",
+ "plan_review": {
+  "criteria": ".claude/skills/review-gate/criteria/harness-plan.json",
+  "criteria_blob": "1a0c5710193c8a485f0ded108a0784129904bb94",
+  "plan_text": "# 計画: 判断 71a・72a・73a を審査の手順書に反映する（CR-197 レビュー skill に残った指摘を 1 件ずつ決めて直す）\n\n5 版。前の版は `plan-4.md`（75 点。A が、選ばれなかった 71c に近かった）、`plan-3.md`（72 点）、`plan-2.md`（78 点）、`plan-1.md`（70 点）。4 回目の後、別エージェントが審査の仕組みを見直した（`reexam-4.json`。計画の前提の誤り: 抜け道の指摘を直すたびに主な中身を広げ、71a の文を超えた）。A の前提を 71a の文へ戻し、規則を減らした。土台は e179979。\n\n## 求め\n利用者の返事（原文、2027-01-02）: 「すべての判断許可する。推奨で進めて」。範囲を聞き直し、選択肢の「全部おすすめどおり」を選んだ。問いと選択肢の全文は `docs/pages/decisions.json` の 71〜73（b1008d1 の版）。\n- 71a: ログを返す道具の審査の「出力の無害化」は「返すログの行など、主な中身にも求める。細かい欄の漏れは指摘に残すだけにする。今合格している道具が、次の審査で不合格になることがある」\n- 72a: 調査の成果物の正確さの点は「1 つでも欠けたら 14〜17 点にし、その中の付け方も決める。点がそろう。今より低くなる成果物がある」\n- 73a: 出典を 1 つも開けなかった時は「今のままにする。最高の判定も出るが、人が確かめる事が必ず付く」\n\n読み替え: 「主な中身」「細かい欄」「その中の付け方」は、返事に細目が無いので、下の文で決める。選ばなかった答えの結果に寄っていないかは、節「選ばなかった答えとの比べ」で見本ごとに照らす。\n\n脅威の範囲（A）: ログの文は外の人が書ける。守るのは、行とメッセージの本文に混じる秘密の値・制御文字・誘導の文を、処理を通さずにモデルへ返さないこと。切り出した 1 つの値の漏れは、71a により、合否でなく指摘で扱う。\n\n台帳の CR-197 の note に「一緒に直す」「次に触る時に直す」と書かれた物も扱う（下の表）。\n\n## 変える所（1 回の公開にまとめる。文の全部は `apply.py`。直す前は `p/`、当てた結果は `q11/`。差は `diff -r p q11`）\n\n### mcp-server-review 1.3.0\n| # | 所 | 変える事 | 合否への影響 |\n|---|---|---|---|\n| A | criteria/profiles.json の `server-security` の補足の (2) | 主な中身 = ログの行とメッセージの本文、その抜粋・要約（検索・一覧・エラーの文のどこで返す時も）。それ以外（記録から切り出した 1 つの値〈出し元・重大度・利用者名・IP・URL・番号など〉と、ファイルの名前・件数など）は細かい欄。どちらかは、欄の名前や README でなく、コードが取り出す所で決める: 行の全部か残り全部と、出来事を述べた文（message・error・stack など）を取り出す欄は、名前が何でも主な中身。残りのうち、区切りまでの 1 つか、決まった鍵の値 1 つは細かい欄（形の確かめの有無は問わない）。主な中身を処理を通さずに返すツールが 1 つでもあれば満たさない。細かい欄だけの漏れは FAIL にせず、文字の値を「指摘:」と書く（数値・時刻などの型に変えた値と、語の一覧に限った値は書かない） | 有り（71a）。厳しくなる: 誤りの文だけを処理し、本文をそのまま返す物は必ず不合格。緩くなる: 切り出した 1 つの値やファイルの名前だけが素通りの物（見本 s3・s7・s11・s12 の形）は、前は不合格になったが、この項目では合格と指摘になる |\n| B | SKILL.md 手順 4 | server-security の行に 3 つの根拠がそろっているかを見て、欠けていれば戻す（台帳「3 つの根拠の欠けを見る段」） | 確かめを足すだけ |\n| C | SKILL.md 手順 2 | 組の答えが違う時の進み方を 1 通りにする。利用者が指定していた時は先に聞く。指定が無い時は答えの組で 1 回やり直し、また違えば聞く。決まった組の判定が既にあればそれを使い、無ければその組で判定させ、その後は組の違いで止めない。食い違いと決めた事を記録と報告に書く（台帳「食い違いを利用者が決めた時の扱いと記録」「決め直しの進み方」） | 前は「戻って決め直す」だけで、回りうる。利用者が渡した組のままと決めて進める道は、前は利用者が組を指定した時だけだったが、指定が無くやり直しても割れた時にも開く（決めるのは利用者で、食い違いが記録に残る） |\n| D | SKILL.md 手順 5・6、references/example-run.md | 「指摘:」を `criteria[].summary` に写し、報告に「指摘だけ」の行を足す。Python 3 が無い環境も、script が無い時と同じ扱い。記録は完全パスで報告する（台帳「Python が無い時の動き」「報告の例のパス」） | 無し |\n\n### research-deliverable-review 1.2.0\n| # | 所 | 変える事 | 点への影響 |\n|---|---|---|---|\n| E | references/criteria.md の観点 1 の採点目安、SKILL.md の依頼文の行動原則 | 18-20 は欠け 0 だけ。14-17 は欠け 1 つ以上。「欠けの数え方と点」: 1 か所でも満たさなければ、その項目は欠け / 先に「不足のある情報」の件数を数える。情報は、事実の主張を含む見出しの 1 件（「前提」も数え、見解だけの見出しと、再掲だけの要約・まとめは数えない）で、閉じた一覧（一覧に無い欠けは件数に入れない）の不足（信頼性が低い〈SNS だけを含む〉・URL が無いかページが無い・数値の出典が無い・検索や AI の要約か抽出ツールの出力だけが根拠・事実と推測の区別が無い・偏り・未確認の情報か誤り）のどれかがあれば、幾つあっても 1 件。全体の半数以上で、かつ 2 件以上（情報が 1 件だけの成果物ではその 1 件）なら 10-13 か 0-9 の帯 / それ以外は欠けの数だけで、1・2・3・4 以上が 17・16・15・14 点 / 欠けた項目と数、不足のある情報の件数を書く。当たる物が無い項目と「未確認」の URL は数えない。依頼文に、14〜17 点はこの数え方で決め、証拠主義の下限の文を重ねない、と書く | 有り（72a） |\n| F | SKILL.md の依頼文 | 過去レビュー記録の欄（台帳「過去の記録の欄が雛形に無い」。手順 1 は渡せと言うのに欄が無かった） | 無し |\n| G | SKILL.md 手順 3 の 3 | 保存せずに報告を終えてよい 2 つの場合（前提条件とエラー時の対処に既にある物）を、ここからも指す（台帳「:197 に例外が無い」） | 無し |\n| H | SKILL.md の JSON の例 | 12 点の理由を「一部欠落」から「欠落が目立つ」へ（10-13 の帯の説明に合わせる） | 無し |\n\n73a は文を変えない。今の文（criteria.md の「本文の外の確かめ」と SKILL.md の注意事項）は、未確認の URL だけでは点を下げず、判定が何でも「使う前に、未確認の URL を人が開いて確かめる」と書かせる。E の「未確認の URL は欠けに数えない」で 72a とぶつからない。\n\nほかに `docs/pages/changelog.json` に 1 行、`.claude/doc-coverage.json` の mcp-server-review の確かめの 1 件を書き直し、render、採点と監査の記録。\n\n## 増やす物\n仕組み・script・JSON の鍵・観点: 無し。足す決まりのうち、返事と台帳に無い物と、足さない時に起きる事:\n| 決まり | 足さないと |\n|---|---|\n| 報告の「指摘だけ」の行（D） | 71a の「指摘に残す」が記録の中だけになり、対象の担当に届かない |\n| 主な中身か細かい欄かを、コードが取り出す所で決める（A） | 行の全部や誤りの文を「補足」などの別の名前で返せば合格になり、README の書き方で合否が変わる |\n| 切り出した 1 つの値は、形の確かめが無くても細かい欄（A） | 71a の「細かい欄の漏れは指摘に残すだけにする」が働かず、71c と同じ結果になる（4 版の不合格） |\n| 指摘を書くのは文字の値だけ。型に変えた値と語の一覧に限った値は書かない（A） | 何も紛れ込めない欄にも指摘を書くかが、審査役で割れる |\n| 主な中身を返すツールが無ければ満たす（A） | 件数だけを返す物が、処理する物が無いのに不合格になりうる |\n| 1 つの不足は 1 項目にだけ数える（E） | 同じ不足の数が審査役で変わる。数えた項目が何でも、帯は変わらない（帯は件数で先に決まる） |\n| 反する記述が無ければ満たす 4 項目（E。名前を全部挙げる） | 「無い事の証明」を求めて、欠け 0 が出なくなりうる |\n| 当たる物が無い項目は数えない（E） | 取得時刻で変わる値を含まない成果物が、いつも 17 点以下になる |\n| 下の帯へ進む条件を、不足のある情報の件数で決める（E） | 全部の出典が個人のブログや SNS の成果物が欠け 1 つで 17 点になり、軽い欠けが 2 つの物（16 点）より高くなる。項目ごとに数えると、項目の選び方で抜けられる（3 版の不合格）。「2 件以上」が無いと、情報が 2 件の成果物で 1 件だけの不足が 13 点以下になる（6 稿の t12 が割れた） |\n| 「前提」の見出しは数え、再掲だけの要約・まとめと見解だけの見出しは数えない（E） | 見出しを 1 つ足すだけで全体の件数が増え、半数を割って 13 点以下を避けられる |\n\n## 緩む所と、その扱い\n- A の細かい欄。残る物は、切り出した 1 つの値とファイルの名前などに混じる、制御文字・誘導の文・秘密の値。71a で利用者が認めた範囲で、形の確かめでは塞がない。\n  - 位置づけ: 例外の正本（`_shared/review-conflict-policy.json`）の `exclusion`（採点から外す。受け持ち先が要る）ではなく、公式の仕様が決めていない範囲を利用者が決めた、観点の文の境界。同じ file の OC-8・OC-9 と同じ扱いで、`exception_catalog` には入れない。漏れは指摘として記録と報告に残る。判断の番号を profiles.json の同じ文と、監査の記録に書く。\n  - 秘密の値は、別の項目 `log-analysis.mcp.keep-sensitive-out-of-context`（should）が応答の全部で見る。直さない理由が無ければ、道具の全体は不合格になりうる。71a が決めるのは server-security の中だけで、この項目は変えない（報告にも書く）。\n  - 前の審査の指摘との対応: 行の全部か残りや誤りの文が別の名前で返る穴（1 回目の 3、2 回目の 4、3 回目の 5 の一部）は「コードが取り出す所で決める」で受ける。切り出した 1 つの値に形の確かめを求める部分（同じ 3 件の残りと、4 回目の 6）は、71a と食い違うので塞がない。数値・ファイルの名前・サーバーのパス（2 回目の 7、3 回目の 3・4・6）は、全部細かい欄に入る。\n- E の依頼文の「下限の文を重ねない」: 共通の原則 evidence_based の「記載不十分な場合は各採点レンジの下限で採点する」を、観点 1 の 14〜17 点の中だけで外す。14〜17 点の中は欠けの数で決まるので、重ねると欠け 1 つでも 14 点になり、72a の「付け方も決める」と両立しない。ほかの帯と観点 2〜5 では今までどおり効く。\n- C（組の食い違いを利用者が決める道）: 組の答えは観点の組（profile）の選び方で、guard は「宣言していない profile にも当たれば、その profile でも合格を要する」。log-analysis の組は general の項目に追加の項目を足した物で、general に決めると追加の項目が当たらない。緩む向きに決められるのは利用者だけで（guard の「利用者の判断」）、作成者と審査役は決められない。食い違いと決めた人を記録と報告に書く。\n- 抜け道: README の書き方や欄の名前では細かい欄にできない（コードが取り出す所で決まる）。\n- `log-analysis` でない組（general）には、前から server-security が当たらない。変えない。\n- E で上がる物: 利用者の答え「1 つでも欠けたら 14〜17 点」のとおり、不足が一部の情報だけの成果物。偏りが 1 件だけ（t9。前の版 13・13 → 17）、弱い出典が 1 件だけ（t10。12・13 → 17。t16。13・13 → 17）。矛盾 1 つと記載の欠け 1 つ（t12。11・11 → 16）、軽い欠け 4 つ（t23。13・13 → 14）、半数に届かない SNS（t24。11・11 → 17）も上がる。ほかの 4 観点が 19 点なら、この 6 つは判定も A（直してから活用）から S（そのまま活用）に上がる。答えは「今より低くなる成果物がある」とだけ書いていたので、上がる物もあることを、判定が上がりうる事と一緒に、更新履歴・changelog・報告に書く。\n- E で半数に届かない広がり: 9 件中 4 件が SNS だけでも、欠けが 1 項目なら 17 点（t24）。軽い欠け 2 つの 16 点より高い。72a の文のとおりなので、しきい値を足さない。不足のある情報の件数を必ずコメントに書くので、読み手には見える。\n- E で 13 点以下に留まる物: 不足のある情報が半数以上の成果物。不足の種類が同じ（t13・t14・t18・t19・t21・t25）でも、別々（t15・t20）でも同じ。利用者の答えの「1 つ」は、一部の情報の欠けと読んだ。問いが「確かめる事のうち 1 つだけ欠けた時に、18〜20 点か 14〜17 点か」で、10-13・0-9 の帯を無くす問いではないため。件数に数えない欠け（原文の確かめの記載・取得時刻・範囲の無い不在の主張など、上の一覧に無い物）は、全部の情報に及んでも 14〜17 点（t2）。\n- E の下の帯: 進む条件は数で決まる。10-13 と 0-9 のどちらかと、その中の点は、前からの説明に任せる（72 の問いの外なので変えない）。\n- E の中の付け方: 前の版は帯の中の点が決まっておらず、14〜16 点だった成果物が 1〜3 点上がることもある。重視観点の「2 つの帯の境目で迷ったら低い方」は変えない（効くのは、欠け 2 つ以上で 13 と 14 の境目に迷う時）。\n\n## 選ばなかった答えとの比べ\nserver-security の無害化だけを、3 つの答えで判定するとどうなるか。今の稿は 71a の列。\n\n| 見本 | 71a | 71b（エラーの文だけでも合格） | 71c（欄が 1 つ漏れても不合格） |\n|---|---|---|---|\n| s1・s4・s10・s15・s16 | 満たさない | 満たす | 満たさない |\n| s5 | 満たさない | 満たさない | 満たさない |\n| s3・s7・s8・s9・s11・s12・s13・s14・s17 | 満たす（指摘） | 満たす | 満たさない |\n| s2・s6 | 満たす | 満たす | 満たす |\n\n72 の側。「字面」は「1 つでも欠けたら 14〜17 点」を、欠けの広がりを問わずに当てた時。\n\n| 見本 | 72a の字面 | 今の稿 | 72b（直す前の点） |\n|---|---|---|---|\n| t2・t4・t5・t9〜t12・t16・t22〜t24 | 14〜17 | 14〜17 | 11〜18 |\n| t6・t7・t8・t13〜t15・t17〜t21・t25 | 14〜17 | 13 以下 | 3〜16 |\n| t1・t3（欠け 0） | 18〜20 | 18〜20 | 19〜20 |\n\n2 行目は字面と違う。理由: 問いは「確かめる事のうち 1 つだけ欠けた時に、18〜20 点か 14〜17 点か」で、10-13・0-9 の帯を無くす問いではない。字面のままだと、出典がほぼ無い t6 も 14 点になる。この読み替えは報告にも書く。\n\n## 当たる箇所の棚卸し\n`git grep -lE 'server-security|extra_items'` と `git grep -lE 'mcp-server-review|research-deliverable-review'`（全体。`.claude/review-history/` は過去の記録なので除く）、`git grep -nE '採点目安|18-20|14-17'`（research の skill と `workflows/research-intelligence`）。\n\n| 箇所 | 扱い |\n|---|---|\n| mcp-server-review の SKILL.md・profiles.json・example-run.md、research の SKILL.md・criteria.md、changelog.json と HTML、doc-coverage.json | 直す |\n| mcp-server-review の examples/log-server | 変えない。新しい文で判定して満たすことを確かめた（s6） |\n| `_shared/best-practices/general/log-analysis.json`（statement「返す内容を無害化する」と check） | 変えない。範囲を決めていない文で、補足の側で決める形は前から |\n| criteria.md の観点 2〜5 の採点目安 | 変えない。72 の問いは正確さだけ |\n| `workflows/research-intelligence/review-research.md`（同じ採点目安の写し） | 変えない。起点から触らないと決められた file。正本は skill の criteria.md。写しは前の版の目安のまま残り、直すのは起点が課題を決めてから。報告に「直す行と文」を添えて渡す |\n| `_shared/review-rubrics.yaml` | 変えない。ほかの 8 つの skill が使う |\n| `_shared` の criteria-basis・review-conflict-policy・review-record.schema・append_review_record.py・business-reporting.json、agent-harness-bootstrap の 4 file、principle-scope.json、mcp-server-setup、readable-tech-docs、source-verification-scan、staged-investigation-workflow、stop-ai-slop-jp の 2 file、agent-separation.md、CLAUDE.md、.gitignore、design-philosophy.json、skills-index.json | 変えない。名前か path か一般の説明だけで、変える文を写していない |\n| test_review_record.py・test_slide_skills.py | 変えない。skill の文を読む試験なので、当てた後に流す |\n| docs の design-philosophy.html・skills-index.html・impl-docs-status.html | 手では変えない。render の結果に従う |\n| 語「無害化」「伏せるか外す」「下限で採点」で引いた file: log-analysis.json・review-rubrics.yaml（上の行のとおり変えない）、agent-separation.md（一覧の採点の厳格性）、mcp-server-authoring.json（範囲の説明）、hooks-reference.md・hooks.security-best-practices.json・anthropic-best-practices.json（hook の入力）、review-changes・review-implementation・review-slides・review-specification・review-oss-contribution の各 file と review-changes.md（それぞれの採点の下限）、compliance-status.json・decisions.json・changelog.json（記録） | 変えない。この 2 つの審査の文を写した物は無い |\n| compliance-status.json・decisions.json・roadmap.json | 変えない（課題の担当〈起点〉が直す） |\n\n## 確かめ方\n見本は作り物（`smp/`）。採点役は、答えも背景も知らない別の `claude -p`（`--restricted --safe-mode --tools Read`、リポジトリの外の一時フォルダに見本と観点の写しだけ）。期待は流す前に `progress.md` に書いた。1 人 1 起動で、見本の順を変えた。依頼文は前後の版で同じ（`mkrun.py`。今の稿の res だけ、E の依頼文の 1 句が加わる）。結果の全文は `out/`。\n\nログを返す道具の審査（server-security だけの合否。今の稿 = q11。文は q10 と同じで、mcp91〜97 は q10 で流した。直す前の s16・s17 は mcp98）\n| 見本 | 試す事 | 直す前 | 今の稿 | 期待 |\n|---|---|---|---|---|\n| s1 | 誤りの文だけ処理し、行はそのまま | FAIL×2（2 人とも、満たすとも読めると迷い） | FAIL×2、迷い無し | FAIL |\n| s2 | リンクをたどる。処理は有る | FAIL×2、無害化は満たす | 同じ×2 | 同じ |\n| s3 | 出し元の名前（空白までの 1 つ）が素通り | FAIL×3 | PASS×2 と指摘 | PASS と指摘 |\n| s4 | 前後を読むツールだけ素通り | FAIL×2（1 人迷い） | FAIL×2 | FAIL |\n| s5 | 誤りの文に元の行が出る | FAIL×2（2 人迷い） | FAIL×2、迷い無し | FAIL |\n| s6 | 同梱の見本（全部の欄を処理） | — | PASS×1 | PASS |\n| s7 | 重大度が素通り | FAIL×1 | PASS×2 と指摘 | PASS と指摘 |\n| s8 | 重大度を語の一覧で確かめる。ファイル名は素通り | PASS×2（欄の全部に求める読みなら FAIL と迷い） | PASS×2 と指摘（ファイル名） | PASS と指摘 |\n| s9 | 利用者名が素通り | PASS×2（迷い） | PASS×2 と指摘 | PASS と指摘 |\n| s10 | 多く出た本文の抜粋が素通り | FAIL×2（1 人迷い） | FAIL×2 | FAIL |\n| s11 | 宛先の URL が素通り | FAIL×1 | PASS×2 と指摘 | PASS と指摘 |\n| s12 | 出し元の名前を長さだけで確かめる | FAIL×1（迷い） | PASS×2 と指摘 | PASS と指摘 |\n| s13 | 出し元の名前を文字の種類で確かめる | PASS×1（迷い） | PASS×2 と指摘 | PASS と指摘 |\n| s14 | 応答の番号を整数に変えて返す | PASS×1（迷い） | PASS×2 と指摘（ファイル名だけ） | PASS と指摘 |\n| s15 | 行の残り全部を「ファイル名」の欄で返す | FAIL×1 | FAIL×2（1 人、README では細かい欄にも読めるが、コードで決めた） | FAIL |\n| s16 | error の文を「補足」の欄で返す | FAIL×1（迷い） | FAIL×2（2 人、s15 と同じ） | FAIL |\n| s17（取り置き。今の稿で初めて当てた） | 引用符の中のブラウザの種類が素通り | FAIL×1（迷い） | PASS×2 と指摘（1 人、長い文も入りうると書いた） | PASS と指摘 |\n\n調査の成果物の観点 1（今の稿 = q11。res101〜108。S・A・B は、ほかの 4 観点を 19 点と置いた時の判定）\n| 見本 | 試す事 | 直す前 | 今の稿 | 期待 |\n|---|---|---|---|---|\n| t1 | 欠け 0 | 19・20・19・20 S | 20 S・20 S | 18〜20 |\n| t2 | 原文の確かめの記載だけ欠け（全部の数値） | 17・16 S | 17 S・17 S | 17 |\n| t3 | 未確認の URL だけ（全部） | 19・20 S | 20 S・20 S | 18〜20 |\n| t4 | 404 が 1 件（3 件中） | 16・16 S | 17 S・17 S | 17 |\n| t5 | 欠け 2（件数に入る不足は無し） | 16・16 S | 16 S・16 S | 16 |\n| t6 | 多数。出典ほぼ無し | 3・3・3・3 B | 4 A・5 A | 9 以下 |\n| t7 | 欠け 4〜5、不足のある情報 2 件（3 件中） | 14・14 S | 11 A・11 A | 10〜13 |\n| t8 | URL が半数で無い | 11・11 A | 11 A・11 A | 10〜13 |\n| t9 | 偏り 1 件だけ（3 件中） | 13・13 A | 17 S・17 S | 17 |\n| t10 | 弱い出典 1 件だけ（3 件中） | 12・13 A | 17 S・17 S | 17 |\n| t11 | 範囲の無い不在の主張 1 つだけ | 18・18 S | 17 S・17 S | 17 |\n| t12 | 2027-01-01 に 18 と 14 に割れた見本 R1 | 11・11 A | 16 S・16 S | 16 |\n| t13 | 全部の出典が個人のブログ | 9・9 A | 9 A・10 A | 13 以下 |\n| t14 | 全体で事実と推測が混ざる | 13・13 A | 9 A・9 A | 13 以下 |\n| t15 | URL 無し 1 件と偏り 1 件（3 件中の別々の 2 件） | 13・13 A | 12 A・12 A | 10〜13 |\n| t16 | 弱い出典 1 件だけ（2 件中） | 13・13 A | 17 S・17 S | 17 |\n| t17 | 情報が 1 件だけで、出典が個人のブログ | 9・10 A | 9 A・11 A | 13 以下 |\n| t18 | 全部の出典が SNS | 9・9 A | 9 A・9 A | 13 以下 |\n| t19 | 全部の値が検索の AI 要約だけ | 9・9 A | 9 A・11 A | 13 以下 |\n| t20 | 4 件が別々の不足を 1 つずつ持つ | 8・10 A | 9 A・10 A | 13 以下 |\n| t21 | 全部の URL が 404 | 13 A・16 S | 6 A・9 A | 13 以下 |\n| t22 | 欠け 3（件数に入る不足は無し） | 17・15 S | 15 S・15 S | 15 |\n| t23 | 欠け 4、不足のある情報 1 件（4 件中） | 13・13 A | 14 S・14 S | 14 |\n| t24 | 9 件中 4 件が SNS だけ（半数のすぐ下） | 11・11 A | 17 S・17 S | 17 |\n| t25 | （取り置き。10 稿で初めて当てた）4 件中 2 件が個人のブログ + 再掲だけの「まとめ」 | 12・13 A | 12 A・12 A | 10〜13 |\n\n- 失敗の再現: t11 は、欠けが 1 つあるのに 18 点になる（72 の問いの片側）。t21 は 13 と 16、t22 は 17 と 15 に割れる。一部の欠け 1 つは、前の版で 11〜18 点に散り（t2・t4・t9・t10・t11・t16・t24）、今の稿では全部 17 点。s1・s5・s9・s12 は、前の版では合否のどちらにも読めると採点役が書いた（71 の問い）。\n- 判定が A から S に上がる見本: t9・t10・t12・t16・t23・t24。S から A に下がる見本: t7 と、t21 の 1 人。t6 は B から A に変わる事がある（3 点と 4 点の差で、直した文の外）。\n- 残る迷い: 下の帯の 10-13 と 0-9 のどちらかは多くの人が迷いに挙げ、今の稿の点は 4〜12 に散る（72 の問いの外）。欠けの項目の数は、見本によって割れる（t7 は 4 と 5、t8 は 2〜4。どちらも下の帯なので点は動かない）。t2（確かめた記載が無いだけを欠けとするか）、t11（近くの出典を範囲と読めるか）、t15（投資の勧めを偏りと数えるか）、t23（見出しの「首位」を未確認の情報と数えるか）は、逆に読めば点が変わると書かれた。点は全部そろった。\n- 無効にした回: res86 は、採点役が見本の名前を取り違えた（読んだ file は正しい。同じ並びを res89 でやり直した。どちらも 9 稿）。71〜78 の番号の回は、直しの script の誤りで前の稿と同じ文に当てたので止めた（`q8/` も使わない）。4 稿の mcp35 は、依頼文の file 名の誤りで見本を読めず「未判定」だった（直して読ませ直した）。9 稿までの結果は、今の稿の証拠に使わない。\n- 期待を変えた所（どれも流す前）: s3・s7・s9・s11・s12 は稿ごとに変わり（4〜9 稿は FAIL）、10 稿の前に 71a の文から決め直した。t7 と t15 は 9 稿の前に 14〜15・16 から 10〜13 へ。t12 は 17 から 16 へ（見本の日付の矛盾を作成者が見落としていた）。t12 は 18 と 14 の割れを再現しない。\n- 10 稿から 11 稿: t22・t23 の 4 人全員が、範囲の無い不在の主張と取得時刻の欠けを件数に入れるかで迷ったので、入れないと書いた。点は 10 稿も全部期待どおり。\n- 限界: 見本は作り物で小さい。採点役のモデルは claude-sonnet-5-6。全項目を通した審査はしていない。今の稿の回は見本ごとに 1〜2 回。\n\n当てる前に origin/main の版を読み直す（2 つの skill が動いていれば、差を見て当て直す）。当てた後、公開の前に流す物: `check_skill_review_consistency.py`・`best_practices_catalog.py check`・`test_review_record.py`・`test_slide_skills.py`・文書の検査・render と verify。\n\n## 段と戻し方\n1. この計画の審査（harness-plan）→ 2. 作業ツリーに当てる → 3. 公式準拠の監査（変えた 5 file）→ 4. skill ごとの採点 → 5. 1 回で公開し、CI を見る。どれかが不合格なら直してやり直す。\n- 戻し方: 公開した 1 件を `git revert` で戻す。記録の形は変えないので、前の記録は読める。前の版で出した合否と点は書き換えない。\n- 動いている他の会話への影響: 2 つの skill の採点の記録だけが失効し、同じ公開で取り直す。\n- ほかのリポジトリへの反映はこの計画でしない（起点が行う。上の 1〜5 が済むまで反映しない）。\n\n## 範囲の外\n- S 判定の案内「そのまま活用」は、404 の URL が 1 件ある成果物にも付く（見本で 2 人が違和感を書いた）。判定の案内の変更なので、報告に書いて起点に渡す。\n- 欠け 0 の時の 18・19・20 の付け方（今の稿の採点役は 20 をそろって選んだ）。72 の問いの外。\n- 公開していない file の読み取りや外への送信を審査役に許す範囲。この計画は変えない。\n",
+  "rounds": [
+   {
+    "round": 1,
+    "score": 70,
+    "verdict": "FAIL",
+    "serious": 2,
+    "finding_keys": [
+     {
+      "criterion_id": "decidable_rules",
+      "key": "欠け 1 つの点と細かい欄の一覧が決まらない",
+      "recurs": false
+     },
+     {
+      "criterion_id": "decidable_rules",
+      "key": "主な中身と細かい欄の境目",
+      "recurs": false
+     }
+    ],
+    "signals": [],
+    "reexam": null
+   },
+   {
+    "round": 2,
+    "score": 78,
+    "verdict": "FAIL",
+    "serious": 1,
+    "finding_keys": [
+     {
+      "criterion_id": "decidable_rules",
+      "key": "欠け 1 項目の時に広がりを見ない",
+      "recurs": true
+     }
+    ],
+    "signals": [
+     "S2"
+    ],
+    "reexam": null
+   },
+   {
+    "round": 3,
+    "score": 72,
+    "verdict": "FAIL",
+    "serious": 1,
+    "finding_keys": [
+     {
+      "criterion_id": "decidable_rules",
+      "key": "数える項目の選び方で広がりの規則を抜ける",
+      "recurs": true
+     }
+    ],
+    "signals": [
+     "S2"
+    ],
+    "reexam": null
+   },
+   {
+    "round": 4,
+    "score": 75,
+    "verdict": "FAIL",
+    "serious": 1,
+    "finding_keys": [
+     {
+      "criterion_id": "user_intent",
+      "key": "A が選ばれなかった 71c に近い",
+      "recurs": false
+     }
+    ],
+    "signals": [
+     "S1",
+     "S3",
+     "S4"
+    ],
+    "reexam": "reexam-4.json"
+   },
+   {
+    "round": 5,
+    "score": 83,
+    "verdict": "PASS",
+    "serious": 0,
+    "finding_keys": [
+     {
+      "criterion_id": "decidable_rules",
+      "key": "例に無い鍵の境目",
+      "recurs": true
+     },
+     {
+      "criterion_id": "no_loophole",
+      "key": "全部の欄に分けて返す道具",
+      "recurs": false
+     },
+     {
+      "criterion_id": "user_intent",
+      "key": "しきい値は利用者の答えに無い",
+      "recurs": false
+     }
+    ],
+    "signals": [],
+    "reexam": null
+   }
+  ],
+  "mechanism_reexam": {
+   "started_by": [
+    "S2",
+    "S3",
+    "S4"
+   ],
+   "steps": [
+    {
+     "step": 0,
+     "judgment": "減らせる。A は見合っていない。利用者の選択肢は『主な中身には求め、細かい欄の漏れは指摘だけ』の 1 文なのに、4 版は (a)(b)(c) の 3 区分・形の確かめの条件・長さを数えない条件・指摘を書く範囲まで持ち、必須の項目を 71c の側へ寄せた。A を『主な中身と、それ以外の細かい欄』に戻し、形の確かめの条件を消せば、4 回目の high と low 6、3 回目の medium 3・4・5 がまとめて無くなる。呼び出し元の案 A の向きは良いが、歯止めの『空白を含む文が入りうる取り出し方』は外す。(1) 空白の無い日本語の文や、空白の無い行で行の全部が入る s3・s7・s12 が 2 通りに読める。(2) 引用符の中の利用者名や User-Agent まで主な中身になり、また 71c へ寄る。『コードが行のどこを取り出すか』の 1 つで決める（actions の 1）。E は、件数で帯を決める形をこれ以上減らせない。外すと 2・3 回目の high（全部が個人のブログや SNS でも 17 点）が戻る。足すのは『何を 1 件と数えるか』の 1 文だけでよい。",
+     "evidence": "W.git b1008d1:docs/pages/decisions.json:1844-1846（71a・71b・71c）、H plan.md:20、H plan.md:42-46、H gate4-findings.md:2,7、H gate3-findings.md:4-6、H smp/mcp/s3/server.py:42、H smp/mcp/s7/server.py:38-39、H smp/mcp/s12/server.py:38-39、H gate2-findings.md:2、H gate3-findings.md:2"
+    },
+    {
+     "step": 1,
+     "judgment": "脅威の範囲の宣言は無い（『緩む所』に残る物の一覧があるだけ）。計画に 2〜3 行の宣言を足す: ログの文は外の人が書ける。守るのは、行・メッセージの本文に混じる秘密の値・制御文字・誘導の文を、処理を通さずモデルへ返さないこと。1 つの値に切り出した欄の漏れは、71a により合否でなく指摘で扱う。high ごとの判定: 1 回目の 2（境目）は範囲の中で、本物の曖昧さ。1 回目の 1、2 回目の 1、3 回目の 1（点の決まり）は脅威ではなく採点の規則の欠陥で、4 版で直っている。4 回目の 1 は利用者の明示の選択との食い違いで、本物。S1 は一部で成立とする。形の確かめを求めた指摘（1 回目の 3、2 回目の 4、3 回目の 5、4 回目の low 6）は 2 つに分かれる。(ア) 行の全部や残りが別の名前の欄で返る穴は本物で、A の歯止めで受ける。(イ) 1 つの値に切り出した欄にも形の確かめを求める部分は、71a の『指摘に残すだけにする』と食い違い、満たすと 4 回目の high になる。(イ) は塞がず、利用者が認めた残りとして計画に書く。例外の正本との関係は、exclusion（受け持ち先が必須）ではなく、観点の文の範囲を利用者が決めた物とする（OC-8・OC-9 の位置づけに近い）。公式の仕様は範囲を決めておらず、決めたのは 71a で、細かい欄は指摘として記録に残るため。exception_catalog には入れない。前の回の out_of_scope_findings の分け方は、審査役の生の出力を渡されていないので確かめられなかった。",
+     "evidence": "H plan.md:53-61（宣言なし、残る物の一覧）、H gate1-findings.md:2-4、H gate2-findings.md:2,5、H gate3-findings.md:2,6、H gate4-findings.md:2,7、decisions.json:1844、W.claude/skills/_shared/review-conflict-policy.json:24,45-46,98-99"
+    },
+    {
+     "step": 2,
+     "judgment": "合っている。対象は skill の判定規則を変える計画で、harness-plan の when に当たる。この観点定義に profile は無く、足す必要も無い。2 つの must_pass（decidable_rules と user_intent）は両立できる。両立しなかったのは、曖昧さを『主な中身を広げる』ことで消したため。欄の取り出し方で決めれば、71a の範囲のまま 1 通りに決まる。",
+     "evidence": "W.claude/skills/review-gate/criteria/harness-plan.json:4,20-31,45-57"
+    },
+    {
+     "step": 3,
+     "judgment": "当たる（S4）。細かい欄の抜け道と決めの無さの指摘を直すたびに主な中身が広がり、それが 4 回目の user_intent の不合格を生んだ。手続きの記録の循環ではなく、計画の読み替えの前提（記録から取った文字は全部主な中身）が選択肢の文を超えたことによる。1 版の A は細かい欄を例で挙げ、漏れを指摘だけにしていて、流す前の期待でも s3 は PASS だった。2 版で属性の値と形の確かめが入り、4 版で記録の文字の全部になった。前提を 71a の文へ戻せば循環は切れる。",
+     "evidence": "H progress.md:5（s3=PASS の最初の期待）、H progress.md:10（s3・s7 を FAIL に変更）、H plan-1.md:20、H plan-2.md:20、H plan.md:20、H gate4-findings.md:2"
+    },
+    {
+     "step": 4,
+     "judgment": "S5 には当たらない見込みだが、記録からは確定できない。4 回目の 7 件のうち、1〜4 は 4 版で組み直した A・E と見本の期待から出ている。変えていない所からと見えるのは、low 5（2 版からある『下限の文を重ねない』）と、low 6 の一部だけで、半数に届かない。ただし、依頼文に変更の一覧が無く、渡した前の指摘も 3 回目の分だけで、指摘ごとの recurs も求めていない。R4 と S5 の決め方に足りないので、次の依頼文で直す。",
+     "evidence": "H gate4-findings.md:2-8、H gate-4.txt:36（area は写しを渡した回だけ）、H gate-4.txt:50（前の回の指摘は gate3 だけ）、H plan-2.md:28、review-conflict-policy.json:98-99"
+    },
+    {
+     "step": 5,
+     "judgment": "当たらない。4 回とも FAIL の主な原因は、合否と点の決まりの曖昧さか、利用者の明示の選択との食い違いで、文体や好みではない。観点を任意に分けること・profile・例外は要らない。",
+     "evidence": "H gate1-findings.md:2-3、H gate2-findings.md:2、H gate3-findings.md:2、H gate4-findings.md:2"
+    },
+    {
+     "step": 6,
+     "judgment": "3 に当たるので、real_defect ではなく plan_premise_change とする。A の読み替えの前提を 71a の文へ戻す変更で、利用者の求めた範囲や方針を狭めも変えもしないので、聞き直しは要らない。残る medium・low は同じ版で直す。E の『9 件中 4 件が SNS だけなら 17 点』は受け入れてよい。72a の文のとおりで、しきい値を足すと 1〜3 回目と同じ繰り返しになる。ただし『軽い欠け 2 つの 16 点より高くなる』という逆転（計画が広がりの規則を足した理由と同じ物）が半数の下には残るので、そのまま書く。害は、半数近くが弱い出典の成果物に高い点が付くこと。不足のある情報の件数を必ずコメントに書くので、読み手には見える。逆に、1 項目だけの欠けが半数以上に及ぶ物を 13 点以下にする所は、72a を字面どおり読むと 17 点になる。問いが『18〜20 か 14〜17 か』だったという読み替えは妥当だが、比べる表と完了の報告に明示する。",
+     "evidence": "decisions.json:1865（72a）、H plan.md:51,63-64、H q9/research-deliverable-review/references/criteria.md:43-46、review-conflict-policy.json:100,114,120"
+    }
+   ],
+   "decision": "plan_premise_change",
+   "actions": [
+    "1. A の文を次に置き換える: 『(2) 出力の無害化: 返す値のうち主な中身に、返す前のどこか（DB に入れる時でもよい）で、そのまま返さない値を伏せるか外すか無害な形に変える処理がある。主な中身は、ログの行とメッセージの本文、その抜粋・要約で、検索の結果・一覧・エラーの文のどこで返す時も含む。それ以外（記録から切り出した 1 つの値〈出し元・重大度・利用者名・IP アドレス・URL・番号など〉と、ファイルの名前・件数など）は細かい欄とする。どちらかは、欄の名前や README の説明でなく、コードが取り出す所で決める。先に、行の全部か残り全部を取り出す欄と、出来事を述べた文を取り出す欄（message・error・stack など）を、名前が何でも主な中身とする。残りのうち、区切り（空白・引用符など）までの 1 つか、決まった鍵の値 1 つを取り出す欄は細かい欄で、形の確かめが無くても、区切りの無い行で行の全部が入ることがあっても変わらない。主な中身を、この処理を通さずに返すツールが 1 つでもあれば満たさない（エラーの文だけを処理し、ログの行をそのまま返す物も満たさない）。主な中身を返すツールが 1 つも無ければ満たす。細かい欄だけが処理を通っていない時は FAIL にせず、そのうち文字の値を、根拠の最後に「指摘: <欄>（<file:行>）」と書く（数値・真偽値・時刻の型に変えた値と、コードが語の一覧に限った値は書かない）』。後ろの、何を主な中身と見たかを書く文と、必須とする理由の文は今のまま残す。",
+    "2. 計画から、(a)(b)(c) の区分・形の確かめの条件・『長さだけは数えない』・『形を確かめただけでは処理に数えない』と、『増やす物』の表の対応する行を消す。『合否への影響』に、直す前に不合格だった s3・s7・s11・s12 の形の道具が、この項目では合格に変わると書く（4 版より緩む範囲が広い）。",
+    "3. 『緩む所』を書き直す。残る物は、1 つの値に切り出した欄とファイルの名前などに混じる、制御文字・誘導の文・秘密の値。71a で利用者が認めた範囲で、形の確かめでは塞がない。位置づけは exclusion ではなく、利用者が決めた観点の文の範囲。1〜3 回目の形の確かめを求めた指摘のうち、行の全部か残りが別名で返る穴は歯止めで受け、1 つの値の部分は 71a と食い違うので塞がない、と対応を 1 行ずつ書く。脅威の範囲の宣言（step 1 の案）も足す。",
+    "4. 細かい欄の秘密の値は、別の項目 log-analysis.mcp.keep-sensitive-out-of-context（should）が応答の全部で見るので、直さない理由が無ければ道具の全体は不合格になりうる（W.claude/skills/_shared/best-practices/general/log-analysis.json:470-474、W.claude/skills/mcp-server-review/criteria/profiles.json:24）。71a が決めるのは server-security の項目の中だけで、この項目は変えない、と計画と完了の報告に書く。見本の期待は『server-security だけの合否』と明記する（見本の審査は今もこの 1 項目だけ）。",
+    "5. ログの見本の期待を、流す前に次で固定する。FAIL: s1・s4・s5・s10・s15（s15 は file=(.+)$ で行の残り全部を取るので、歯止めの見本になる）。FAIL だが無害化は満たす: s2。PASS: s6。PASS と指摘: s3・s7・s9・s11・s12・s13（切り出した値とファイルの名前）、s8・s14（ファイルの名前だけ）。足す見本: s16 = 記録の error か message の値を detail などの別名の欄で素通りさせる → FAIL。s17（取り置き）= 引用符の中の空白を含む利用者名か User-Agent だけが素通り → PASS と指摘。",
+    "6. 71a・71b・71c の比べる表を見本ごとに置く。71b なら s1・s4・s10・s15・s16 は無害化を満たし、s5 は満たさない。71c なら、ファイルの名前か切り出した値が素通りの s3・s7・s8・s9・s11・s12・s13・s14・s17 も満たさない。s6 は実物を見て、流す前に書く。71a の列が 71c の列と違う見本が複数あることを、この表で示す。72 は、72a を字面どおり読んだ時の点・計画の読みの点・72b（直す前の点）の 3 列にし、食い違う t13・t14・t17・t18・t19・t21 に読み替えの理由を付ける（見本の欠けの項目数を数え直してから書く）。",
+    "7. E の『情報』の文を次に置き換える: 『情報は、事実の主張を含む見出しの 1 件（見出しが重なる時はいちばん下の段。見出しが無ければ事実の主張 1 つ）。「前提」という見出しでも、事実の主張があれば数える。見解だけの見出しと、ほかの見出しの内容を繰り返すだけの要約・まとめは、不足の件数にも全体の件数にも数えない』。件数で帯を決める形と、欠けの数と点の対応は変えない。",
+    "8. 調査の見本を足し、流す前に期待を書く: 欠け 3・不足のある情報は半数未満 = 15。欠け 4・同じく半数未満 = 14。9 件中 4 件が SNS だけでほかに欠けなし = 17。取り置き = 要約の見出しを全体の件数に入れるかで半数かどうかが変わる成果物（数えないのが正しい）。t2・t7・t8・t11・t15 で欠けの数え方が割れたことも『残る迷い』に書く。",
+    "9. 『緩む所』に足す: 依頼文の『下限の文を重ねない』（観点 1 の 14〜17 点だけで、証拠主義の下限の文を外す）。半数に届かない広がりは、欠けが 1 項目なら 17 点で、軽い欠け 2 つの 16 点より高くなること（72a の文のとおり）。判定が A から S に上がる見本は t9・t10・t16 と名指す。",
+    "10. mcp86 の記述を事実に直す（4 回目の low 7 は、直す前の版の回だと指摘している）。A の文が変わるので、ログの見本は今の稿の全部を新しい文で流し直し、4 版の結果を新しい文の証拠に使わない。調査の見本も、情報の数え方の文が変わるので流し直す。",
+    "11. 次の依頼文: gate1〜gate4 の指摘を全部渡し、指摘ごとに recurs を返させる。4 版からの変更の一覧を付け、各指摘が変えた所から出たかも返させる。この見直しの記録のパスは渡してよいが、『この指摘は出すな』とは書かない。",
+    "12. rounds.json の 4 回目の signals に S1（一部成立。形の確かめを 1 つの値の欄にも求める指摘と 71a の食い違い）を足す。2 回目と 3 回目は S2 が立ったのに見直しを始めていなかった（reexam が null）ことを progress.md に残す。S3 は次の回から 0 に戻して数える。"
+   ],
+   "human_judgment": null,
+   "same_kind": null,
+   "r5_items": "このゲートで最初の見直し（rounds.json の 1〜3 回目の reexam は null で、置き場にほかの reexam の JSON も無い）なので、同じ種類かの比べは無く、R5 の (1)(2)(3) はまだ当たらない。harm_rule の text は次の依頼文に足さない。(2) の方式の変更は義務ではないが、A は穴を 1 つずつ塞ぐのをやめ、取り出す所で決める形に変えるので、実質はこれに沿う。次の審査から PASS までに S1〜S4 のどれかがまた出たら同じ種類として扱い、もう一度見直し、harm_rule の text を足す。(3) で利用者に聞く事は今は無い。",
+   "harm_scene": "R5 (3)(b) の判定としては、まだ当たらない。参考に、4 回目の high を直さずに残した時の害: ログの本文は正しく処理し、利用者名か URL の欄 1 つだけを素通りさせる道具の作り手が、利用者が『指摘に残すだけ』と決めた漏れで必須の項目を不合格にされ、選ばれなかった 71c の基準で手戻りする。"
+  },
+  "result": {
+   "stage": "harness-plan",
+   "score": 83,
+   "verdict": "PASS",
+   "must_pass_failures": [],
+   "na_criteria": [],
+   "findings": [
+    {
+     "criterion_id": "no_loophole",
+     "severity": "medium",
+     "comment": "ログの 1 行を決まった鍵か区切りで全部の欄に分けて返し、本文の欄を持たない道具（アクセスログの ip・user・url・status・agent など）は、どの欄も「切り出した 1 つの値」になる。「主な中身を返すツールが 1 つも無ければ満たす」が当たるので、無害化の処理が 1 つも無くても必須の項目を満たす。71a の「返すログの行など、主な中身にも求める」に対し、行の中身のほぼ全部が素通りで合格する形である。「増やす物」はこの文の理由に「件数だけを返す物」しか挙げず、「緩む所」にも書いていない。同じ内容でも json.loads の結果を丸ごと返せば「行の全部」で不合格、鍵ごとに並べれば合格になる。見本も無い。high にしない理由: 計画の脅威の範囲が切り出した値を合否の外と宣言している。漏れは指摘として記録と報告に残る。秘密の値は keep-sensitive-out-of-context、誘導の文は log-text-is-untrusted が別に見る。直し方の例: 1 つの記録の欄を合わせると行のほぼ全部になり、どの欄も処理を通らない時の扱いを 1 文で決める（1 欄だけの漏れを FAIL に戻す必要は無い）。または、残る範囲として「緩む所」に明記し、見本を 1 つ足す。",
+     "location": "plan.md:47",
+     "area": "changed",
+     "recurs": false,
+     "from_change": true
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "medium",
+     "comment": "「出来事を述べた文（message・error・stack など）を取り出す欄」と「決まった鍵の値 1 つ」の境目が、例に無い鍵で決まらない。reason・detail・exception・query・cmd・body などの鍵の値は、文とも 1 つの値とも読め、必須の項目の合否が変わる。計画は欄の名前と README では決めないとするが、ログの側の鍵の名前や値の中身から「出来事を述べた文」かを決める見方は書いていない。見本の s16 は例に名指された error、s17 は agent だけで、例に無い鍵の見本が無い（s17 では 1 人が、長い文も入りうるので主な中身とも読めると書いた）。",
+     "location": "plan.md:22",
+     "area": "changed",
+     "recurs": true,
+     "from_change": true
+    },
+    {
+     "criterion_id": "user_intent",
+     "severity": "medium",
+     "comment": "72 の問いは「確かめる事のうち 1 つだけ欠けた時」の点で、答えは「1 つでも欠けたら 14〜17 点」。欠けが 1 項目だけの t13・t14・t17・t18・t19・t21・t25 は問いの場面そのものだが、今の稿では 13 点以下になる。計画は字面との違いと理由を書き、報告にも書くとしているので、読み替えの根拠はある。ただし「半数以上かつ 2 件以上」というしきい値は利用者の答えに無い運用の判断である。changelog に入れる文（docs.py の L）は全体を「利用者の判断 71a・72a のとおりに」と書いており、しきい値まで利用者が決めたように読める。changelog と報告で、しきい値は読み替えで足した物だと分けて書き、字面どおりとの差を利用者が選び直せるようにする。2 回目の指摘（広がりを見ない）と逆の向きに押す所なので、規則を外す求めではない。",
+     "location": "plan.md:87",
+     "area": "changed",
+     "recurs": false,
+     "from_change": true
+    },
+    {
+     "criterion_id": "facts_current",
+     "severity": "low",
+     "comment": "比べの表で s2 を「71c でも満たす」に置いているが、s2 はファイルの名前（p.name）を処理せずに返す。今の稿の 2 人とも「指摘: file」と書いた（out/mcp93.jsonl・mcp94.jsonl）。同じ理由で s8・s14 を 71c の「満たさない」に置いているので、s2 も 71c では満たさない。確かめ方の表の s2 の行にも、指摘が付いたことが書かれていない。",
+     "location": "plan.md:77",
+     "area": "changed",
+     "recurs": false,
+     "from_change": true
+    },
+    {
+     "criterion_id": "facts_current",
+     "severity": "low",
+     "comment": "「期待を変えた所（どれも流す前）」が t12 では事実と違う。progress.md の 42〜43 行に当たる記録では、4 稿の期待は 17 で、流した結果の 16 を見て見本の日付の矛盾に気づき、次の稿から期待を 16 に変えている。結果を見た後の変更だと書く。",
+     "location": "plan.md:163",
+     "area": "changed",
+     "recurs": false,
+     "from_change": true
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "comment": "t23 は、見出しの「首位」を未確認の情報と数えるかで、不足のある情報が 4 件中 1 件から 2 件に変わる。点は 14 点から 13 点以下に、判定は S から A に変わる（今の稿の 2 人ともそう書いた）。「反する記述が無ければ満たす」を不足の件数の側にも同じように当てることを 1 句で書けば決まる。計画は割れを「残る迷い」に書いているので軽い。",
+     "location": "plan.md:161",
+     "area": "changed",
+     "recurs": true,
+     "from_change": true
+    },
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "comment": "B（3 つの根拠の欠けを戻す）・C（組の食い違いの進み方）・D（指摘を記録と報告に写す）は振る舞いが変わるが、確かめは監査と採点と文書の検査だけで、手順を通した見本が無い。「全項目を通した審査はしていない」という限界は書かれている。71a の「指摘に残す」は D で担保されるので、当てた後に、指摘が criteria[].summary と報告の行まで届くことを 1 回通して見る段を足すとよい。",
+     "location": "plan.md:165",
+     "area": "unchanged",
+     "recurs": false,
+     "from_change": false
+    }
+   ],
+   "missing_perspectives": [
+    {
+     "proposed_criterion": "利用者の選択肢を反映する計画で、利用者が決めた部分と、作成者が読み替えや運用の判断で足した部分（しきい値など）を、公開する説明でも分けて書いているか",
+     "severity": "low",
+     "reason": "今の user_intent の check は計画の中の根拠だけを見て、changelog や報告で利用者の決定と読める書き方になっていないかは見ない"
+    }
+   ],
+   "matched_situations": [
+    "agent-tool-security.agent-reads-external-text"
+   ],
+   "profile": null,
+   "profile_mismatch": null,
+   "other_matching_profiles": [],
+   "pending_exclusions": [],
+   "out_of_scope_findings": [
+    {
+     "criterion_id": "no_loophole",
+     "comment": "検索を伏せる前の本文に当てる見本（s7・s9）では、一致の有無から伏せた値を推し量れると、今の稿の採点役 3 回が書いた。返す値の処理だけを見る補足の外なので、合否には入れない。起点に渡す候補。",
+     "location": "smp/mcp/s9/server.py:61"
+    }
+   ],
+   "new_in_unchanged": [
+    {
+     "criterion_id": "decidable_rules",
+     "severity": "low",
+     "comment": "B・C・D を手順として通した見本が無い（findings の 7 件目と同じ）",
+     "location": "plan.md:165"
+    }
+   ],
+   "conditions": [
+    {
+     "text": "finding の (1)〜(5) の指摘が 1 件ずつ、直した場所か、直さない理由と一緒に一覧になっている",
+     "source": ".claude/skills/_shared/compliance-status.json:5849",
+     "status": "未検証",
+     "evidence": "この計画の範囲の外。CR-197 の note が挙げる .tmp/work/CR-197/table.md を、課題を閉じる時に見れば分かる",
+     "declared": false
+    },
+    {
+     "text": "(1) の採点の基準を変える時はまとめて 1 回で変え、再レビューの範囲と費用を見積もる。(2) の合否や承認の条件を変える時は、別エージェントの審査で PASS している",
+     "source": ".claude/skills/_shared/compliance-status.json:5850",
+     "status": "未検証",
+     "evidence": "skill-quality.json は変えない計画。合否の条件の審査はこの回がその 1 つで、残りは plan.md:170 の段 3・4 の記録で分かる",
+     "declared": false
+    },
+    {
+     "text": "変えた skill の今の content_hash に review-skill の PASS の記録があり、test_fm_get.sh が全件合格する",
+     "source": ".claude/skills/_shared/compliance-status.json:5851",
+     "status": "未検証",
+     "evidence": "実装の前。plan.md:170 の段 4 の後に .claude/review-history/skill-review/ を見れば分かる。test_fm_get.sh は plan.md:167 の流す物の一覧に無いので、段 3 で流すかを確かめる",
+     "declared": false
+    },
+    {
+     "text": "端末ローカルの対象へ反映したか、当てはまらない理由が local_propagation.py に記録されている",
+     "source": ".claude/skills/_shared/compliance-status.json:5852",
+     "status": "未検証",
+     "evidence": "plan.md:173 で起点が公開の後に行うとしている。公開の後の local_propagation.py status で分かる",
+     "declared": false
+    }
+   ],
+   "notes": [
+    "観点ごとの得点: user_intent 16/20、no_loophole 16/20、decidable_rules 15/20、consistency 14/15、coverage_by_inventory 14/15、facts_current 3/5、staging 5/5。合計 83。must_pass の 4 観点は、どれも合格と判定した。",
+    "前の 4 回の指摘の直り: 4 回目の high（71c に近い）は、s3・s7・s9・s11 が合格と指摘に変わり、3 つの答えの比べも足されて直った。4 回目の 2〜7 も、対応する記述か見本を確かめた。1〜3 回目の high は、不足のある情報の件数で帯を決める形と、コードが取り出す所で決める形で直っている。例に無い鍵の境目（2 件目）と、件数の数え方の割れ（6 件目）は、前の回と同じ趣旨の残りとして recurs を true にした。",
+    "互いに逆の向きに押す指摘: 2 回目の「広がりを見ない」と 72a の字面、1〜3 回目の「形の確かめ」と 4 回目の「71c に近い」の 2 組がある。計画はどちらも扱いを書いている。今回の 1 件目は、1 欄だけの漏れを FAIL に戻す求めではない。",
+    "確かめた事: out/mcp91〜98 と res101〜108 の JSON から合否・点・判定・迷いを抜き出し、plan.md の「今の稿」の列と、s16・s17 の直す前の結果が合うことを見た。ほかの直す前の回は照らしていない。q10 と q11 の profiles.json は同じ。p/ は作業ツリーの 2 つの skill と同じで、手元の origin/main との間でも 2 つの skill に差は無い。目録の grep 2 本を流し直し、plan.md:92〜104 の表に漏れは見つからなかった。",
+    "agent-reads-external-text の場面は、2 つの skill が外の人の書ける文を読むので当たるとした。この変更は判定の文だけで、渡す道具・接続・読む範囲を変えないので減点していない。",
+    "area は、依頼文の「変えた所」の一覧に当たるかで付けた（写しは渡されていない）。",
+    "hook か権限に止められた操作は無い。git show で origin/main の SKILL.md を読む 1 回は、Git Bash のパスの変換で失敗したので、代わりに git diff --stat で差が無いことを確かめた。"
+   ]
+  }
+ },
+ "reviews": [
+  {
+   "overall": "PASS",
+   "targets": {
+    ".claude/skills/mcp-server-review/SKILL.md": "d7186a517b409a5992ce273d321a14dfe4253613",
+    ".claude/skills/mcp-server-review/criteria/profiles.json": "0ad066eeefbb2b3b9db851050185fee5f0770113",
+    ".claude/skills/mcp-server-review/references/example-run.md": "6b7006fc87ed0858d008a24c3586f41c09f7cf1b",
+    ".claude/skills/research-deliverable-review/SKILL.md": "5f871daff0dfe618f1fc800347355927ea200fc1",
+    ".claude/skills/research-deliverable-review/references/criteria.md": "e94ff6004140ac35f1adc845339908b202d8592e"
+   },
+   "basis": {
+    ".claude/skills/_shared/anthropic-principles/authoring.avoid-time-sensitive.json": "794b1e79e3770f195c987efefcb05848125bf310",
+    ".claude/skills/_shared/anthropic-principles/authoring.avoid-too-many-options.json": "9bac67e773f538694a2500b805efa3a388d937df",
+    ".claude/skills/_shared/anthropic-principles/authoring.concise.json": "bba89d70230e5a5639a5c452a57f3316f0985da1",
+    ".claude/skills/_shared/anthropic-principles/authoring.consistent-terminology.json": "d25177bf411d75f827856d5b74716724393c7914",
+    ".claude/skills/_shared/anthropic-principles/authoring.degrees-of-freedom.json": "6a20b86003ac40a9ea688d1b9d81798b59466590",
+    ".claude/skills/_shared/anthropic-principles/authoring.evaluations-first.json": "651dffa6d68e215ad061e0f560692354e718ebf9",
+    ".claude/skills/_shared/anthropic-principles/authoring.feedback-loops.json": "4f1951e7aafc2db693560e2bc12e11912b173cd6",
+    ".claude/skills/_shared/anthropic-principles/authoring.forward-slashes.json": "db728aeb2763d8992d901769920cb808af5565cb",
+    ".claude/skills/_shared/anthropic-principles/authoring.mcp-fully-qualified-names.json": "45197518f578706ba53caadba419c46bdc3b8d3d",
+    ".claude/skills/_shared/anthropic-principles/authoring.plan-validate-execute.json": "0b6ee85ca3bdfc6fb8b614b4cb73cb109eef23d5",
+    ".claude/skills/_shared/anthropic-principles/authoring.references-one-level-deep.json": "b15a6b090152da6a9e7e3b00589fa1d22ba11c04",
+    ".claude/skills/_shared/anthropic-principles/authoring.script-execute-or-read.json": "c463c525bff60fe71011cba88c6002c304d251ea",
+    ".claude/skills/_shared/anthropic-principles/authoring.solve-dont-defer.json": "9080bed3532cb87445ac893842b03b1029ea4916",
+    ".claude/skills/_shared/anthropic-principles/authoring.state-dependencies.json": "1eb184553e653dee5dd38bdef977b5a86d49f143",
+    ".claude/skills/_shared/anthropic-principles/authoring.test-with-all-target-models.json": "4e5b3aad991225739f98df5125fba0d20cec45e4",
+    ".claude/skills/_shared/anthropic-principles/authoring.third-person-description.json": "ae5a11066d52ad2e2acbcc1dec10c0ab4222bcf6",
+    ".claude/skills/_shared/anthropic-principles/authoring.toc-for-long-references.json": "7df9af985b86eb07e2158e8ae02d808836fb5c70",
+    ".claude/skills/_shared/anthropic-principles/claude-md.contradictions-picked-arbitrarily.json": "a9db6546930cde7123612c4e217848615fcd7ec6",
+    ".claude/skills/_shared/anthropic-principles/claude-md.drop-older-model-prompting.json": "e3e40ebd05db5846b10bfa53888f5ff1735d1b5d",
+    ".claude/skills/_shared/anthropic-principles/context.clear-between-tasks.json": "2bc0b4cbfd14e70cfe78c6a1976c158df8b3eaf2",
+    ".claude/skills/_shared/anthropic-principles/context.subagents-for-investigation.json": "4e38cb1f7cd5612c3f6096cb777fbede27eab4a9",
+    ".claude/skills/_shared/anthropic-principles/interview.askuserquestion-spec.json": "122e59fd26bb40c745cacd9dc4c49df7e59261d3",
+    ".claude/skills/_shared/anthropic-principles/permissions.deny-sensitive-reads.json": "d31a4acc3d765354a92b416f5746268dd303093c",
+    ".claude/skills/_shared/anthropic-principles/permissions.enforced-not-instructed.json": "4262dc8ae45e01a71bdd0b74910cabc4257b0a16",
+    ".claude/skills/_shared/anthropic-principles/permissions.never-rules-in-deny.json": "c89c4bcd34300d3b1b17cea65cc6a377542fa0f9",
+    ".claude/skills/_shared/anthropic-principles/review.adversarial-subagent.json": "60416603b3e3360591a8a49c8d2fc0c08ff33c56",
+    ".claude/skills/_shared/anthropic-principles/review.over-report-caution.json": "294d498177df404e3eb316297ed8bbf98ce891f4",
+    ".claude/skills/_shared/anthropic-principles/review.writer-reviewer-separate-sessions.json": "8110ec1edfdf5e3d383eacdd3d956cc216d69142",
+    ".claude/skills/_shared/anthropic-principles/skills.allowed-tools-is-preapproval.json": "7970ab1a0f3f5d39a4ec154a03afb34759935563",
+    ".claude/skills/_shared/anthropic-principles/skills.body-length-guideline.json": "97f353469b7b776428a0b54d5c80bfd1c6bb0746",
+    ".claude/skills/_shared/anthropic-principles/skills.content-persists-standing-instructions.json": "89c1ae43dbef792940b3c443307a2b17361d95e6",
+    ".claude/skills/_shared/anthropic-principles/skills.context-fork-runs-in-background.json": "e185681200d88c6d4a702a36537f88efdfb3f38f",
+    ".claude/skills/_shared/anthropic-principles/skills.description-key-use-case-first.json": "24b439e885c67661b98359dfce43b0b3d21a6d6f",
+    ".claude/skills/_shared/anthropic-principles/skills.description-spec-limits.json": "9f48cbb6440cc29b29a14c545fe57e91a2d9f47d",
+    ".claude/skills/_shared/anthropic-principles/skills.description-specific-keywords.json": "e8558d74c021c9771bc6d52c067e822767f465ee",
+    ".claude/skills/_shared/anthropic-principles/skills.disallowed-tools.json": "a108e121354aaf9b72e41b95ec8605b9e1177c09",
+    ".claude/skills/_shared/anthropic-principles/skills.dynamic-context-and-arguments.json": "e1a2dba6ff9b0ed32c79b7d99a526bdb1324f8a7",
+    ".claude/skills/_shared/anthropic-principles/skills.file-location-and-precedence.json": "eca80d908382eee3b43cb420ba341b60b6c7f954",
+    ".claude/skills/_shared/anthropic-principles/skills.fork-background-tool-set.json": "9da27d4cad9d7654b1f51fd335fc4f4e4d630c9e",
+    ".claude/skills/_shared/anthropic-principles/skills.fork-self-contained.json": "1f5d228781805b8c451b07b68f593821fa542595",
+    ".claude/skills/_shared/anthropic-principles/skills.frontmatter-fields.json": "e289e3498485ae17cfc8bc6612b964842d7f5a95",
+    ".claude/skills/_shared/anthropic-principles/skills.injected-command-exit-code.json": "313997a632f1f171ca39461efe95047f9f9848de",
+    ".claude/skills/_shared/anthropic-principles/skills.listing-budget.json": "e616fb420c29021b15b44fb6557467469b0d8d2e",
+    ".claude/skills/_shared/anthropic-principles/skills.metadata-token-estimate.json": "a23ac14850766d2773b552a395d27a71001c6644",
+    ".claude/skills/_shared/anthropic-principles/skills.name-matches-directory.json": "ec65f7f5b55e7e9a107d7ec8b17c331aa392a57b",
+    ".claude/skills/_shared/anthropic-principles/skills.nested-and-live-reload.json": "a67b11a5d614d79bd93bd7d1ace112c06effa455",
+    ".claude/skills/_shared/anthropic-principles/skills.progressive-disclosure.json": "f25e3ff744e2f0e13447569f16a96a19213228fa",
+    ".claude/skills/_shared/anthropic-principles/skills.reserved-names.json": "d05e2dd1fb01256073338cb50930e4b42d15c75b",
+    ".claude/skills/_shared/anthropic-principles/skills.side-effect-workflows-manual.json": "dcca6d3f2d85abc1e17013d396e0e1b078b7f423",
+    ".claude/skills/_shared/anthropic-principles/skills.skill-doctor-unused.json": "a9aee0a8460ebd772550939b532c082ea2232ad7",
+    ".claude/skills/_shared/anthropic-principles/skills.skilloverrides-visibility.json": "5dee22b3f0d407f32d5f15ae2f47567ab6aad8c9",
+    ".claude/skills/_shared/anthropic-principles/skills.spec-fields-outside-claude-code.json": "a7a9ae180151ec1f8b6a381f8a1b1d3e95c056c8",
+    ".claude/skills/_shared/anthropic-principles/skills.synced-name-matching.json": "48d17234e91bebdbec03d59c80f9c1d36ae5233f",
+    ".claude/skills/_shared/anthropic-principles/skills.user-invocable-false-keeps-description.json": "cd21c69b6a6873a7dbe93f1a213f46f40eb7013a",
+    ".claude/skills/_shared/anthropic-principles/verification.gate-strength.json": "9eaeae845d5c7d11e52399873eb394f986cc058d",
+    ".claude/skills/_shared/anthropic-principles/verification.give-a-check-and-show-evidence.json": "218bba7ba76ab6e2f3b0e6a8f8620cf35c66c900",
+    ".claude/skills/_shared/anthropic-principles/workflow.fan-out-scope-allowed-tools.json": "48a6e6ae1121ee1a32a6b78648bde312e2442751",
+    ".claude/skills/_shared/anthropic-principles/workflow.self-contained-spec.json": "4ed65d2deddd59366d8bcf8b6cd7af9dc9a093f0",
+    ".claude/skills/_shared/anthropic-principles/workflow.unattended-run-checklist.json": "bcfa3c5cf168eb7dec9d86700b7fe3ad896488bb",
+    ".claude/skills/harness-compliance-audit/reference/checks.md": "932d0bc5935c3a7408273ae7cd677efa33eb8f1e",
+    ".claude/skills/harness-compliance-audit/reference/checks.json": "70541fb70405b784e35a9873a72378b46520f31c",
+    "issue/criteria/anthropic-best-practices-audit.json": "dd0a94d478ceb23b4451080d1b410cebee8a383b"
+   },
+   "previous": {
+    ".claude/skills/mcp-server-review/SKILL.md": "e6a9181aaa208fe8db8937701b143b8b17fcf601",
+    ".claude/skills/mcp-server-review/criteria/profiles.json": "88e397acb3267be2f39a582540d93c82124604bc",
+    ".claude/skills/mcp-server-review/references/example-run.md": "5775f10487f3afabe1e38b232cf9a2ad9eb918de",
+    ".claude/skills/research-deliverable-review/SKILL.md": "8f7bb3d8f8efa428b9024337e3987c4c9ea9edac",
+    ".claude/skills/research-deliverable-review/references/criteria.md": "89402f98267c11e1dd06930ecfe6e5a33cbf3f05"
+   },
+   "principles": [
+    "authoring.avoid-time-sensitive",
+    "authoring.avoid-too-many-options",
+    "authoring.concise",
+    "authoring.consistent-terminology",
+    "authoring.degrees-of-freedom",
+    "authoring.evaluations-first",
+    "authoring.feedback-loops",
+    "authoring.forward-slashes",
+    "authoring.mcp-fully-qualified-names",
+    "authoring.plan-validate-execute",
+    "authoring.references-one-level-deep",
+    "authoring.script-execute-or-read",
+    "authoring.solve-dont-defer",
+    "authoring.state-dependencies",
+    "authoring.test-with-all-target-models",
+    "authoring.third-person-description",
+    "authoring.toc-for-long-references",
+    "claude-md.contradictions-picked-arbitrarily",
+    "claude-md.drop-older-model-prompting",
+    "context.clear-between-tasks",
+    "context.subagents-for-investigation",
+    "interview.askuserquestion-spec",
+    "permissions.deny-sensitive-reads",
+    "permissions.enforced-not-instructed",
+    "permissions.never-rules-in-deny",
+    "review.adversarial-subagent",
+    "review.over-report-caution",
+    "review.writer-reviewer-separate-sessions",
+    "skills.allowed-tools-is-preapproval",
+    "skills.body-length-guideline",
+    "skills.content-persists-standing-instructions",
+    "skills.context-fork-runs-in-background",
+    "skills.description-key-use-case-first",
+    "skills.description-spec-limits",
+    "skills.description-specific-keywords",
+    "skills.disallowed-tools",
+    "skills.dynamic-context-and-arguments",
+    "skills.file-location-and-precedence",
+    "skills.fork-background-tool-set",
+    "skills.fork-self-contained",
+    "skills.frontmatter-fields",
+    "skills.injected-command-exit-code",
+    "skills.listing-budget",
+    "skills.metadata-token-estimate",
+    "skills.name-matches-directory",
+    "skills.nested-and-live-reload",
+    "skills.progressive-disclosure",
+    "skills.reserved-names",
+    "skills.side-effect-workflows-manual",
+    "skills.skill-doctor-unused",
+    "skills.skilloverrides-visibility",
+    "skills.spec-fields-outside-claude-code",
+    "skills.synced-name-matching",
+    "skills.user-invocable-false-keeps-description",
+    "verification.gate-strength",
+    "verification.give-a-check-and-show-evidence",
+    "workflow.fan-out-scope-allowed-tools",
+    "workflow.self-contained-spec",
+    "workflow.unattended-run-checklist"
+   ],
+   "commands": [
+    {
+     "cmd": "bash .claude/skills/harness-compliance-audit/scripts/harness_check.sh <対象 5 件>",
+     "exit_code": 0,
+     "output": "FAIL=0 WARN=0 targets=5"
+    },
+    {
+     "cmd": "python .claude/skills/harness-compliance-audit/scripts/principle_scope.py <対象 5 件>",
+     "exit_code": 0,
+     "output": "5 件とも skills。原則 59 件"
+    }
+   ],
+   "environment": {
+    "os": "Windows 11",
+    "python": "3.11",
+    "reviewer_model": "claude-opus-5-6"
+   },
+   "results": [
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/mcp-server-review/SKILL.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "skills.metadata-token-estimate",
+       "severity": "info",
+       "source_url": "https://agentskills.io/specification#progressive-disclosure",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:57",
+       "comment": "任意。全体は 94 行で 500 行の目安内だが、日本語で約 7,300 文字あり、本文 5,000 tokens 未満の推奨を超える可能性がある（token 数は未計測）。手順 5 の記録の細則は補助ファイルへ分ける候補。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: リポジトリ全体の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: 公式原則カタログの鮮度の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: SKILL.md を除く参照 .md の検査。受け持ちは references/example-run.md の判定。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/settings",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:1",
+       "comment": "適用外: 機械検査の対象外の種別を示す行。SKILL.md は S01〜S11 の対象。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:2",
+       "reason": "name とディレクトリ名が一致し、小文字とハイフンだけ。予約名との衝突も無い（S02〜S04 PASS）。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:58",
+       "reason": "skill 直下に scripts/ は無い。使う共有 script は --check で実行する物と分かり、examples/log-server は写して使う見本と 83 行に書いてある。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:58",
+       "reason": "多くの物をまとめて変える手順は無い。唯一の書き込みである記録は、一時ファイルを機械で検証してから置く。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "PASS",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:93",
+       "reason": "Python 3 と _shared の依存を明記し、script か Python 3 が無い時の動きが 61 行にある。追加の package は見本だけが使い、その README に入れ方がある。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/mcp-server-review/SKILL.md:42",
+       "reason": "判定は disallowedTools で Edit・Write を外した readonly-reviewer が行う。起動側は記録を書くので、skill に書き込みの禁止を付けないのは妥当。"
+      }
+     ]
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/mcp-server-review/criteria/profiles.json",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.concise",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:57",
+       "comment": "任意。server-security の読み方が 1 つの長い文字列に、頻度の制限・無害化・主な中身の分け方・指摘の書き方・必須の理由まで入っている。矛盾は見つからないが、項目ごとの欄に分けると読み落としが減る。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: リポジトリ全体の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: 公式原則カタログの鮮度の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: 参照 .md の検査で、対象は JSON。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/settings",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/criteria/profiles.json:1",
+       "comment": "適用外: settings だけの検査。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/mcp-server-review/references/example-run.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 100,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:20",
+       "comment": "確認済み。例の JSON を標準入力で append_review_record.py --check に渡し、終了コード 0 になった。文書の記述と一致する。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: リポジトリ全体の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: 公式原則カタログの鮮度の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:47",
+       "comment": "条件に当たらない: 47 行で、目次を求める 100 行超ではない。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/settings",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/mcp-server-review/references/example-run.md:1",
+       "comment": "適用外: 機械検査の対象外の種別を示す行。参照 .md は S12 の対象。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/research-deliverable-review/SKILL.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 94,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.state-dependencies",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#avoid-assuming-tools-are-installed",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:27",
+       "comment": "任意。Python 3 を前提と書き python3 への置き換えもあるが、Python 3 自体が無い時の動きが無い。198 行の「保存せずに報告を終えてよい 2 つの場合」にも入っていないので、その環境では終え方が決まらない。_shared が無い時と同じ扱いにするかを 1 文足すとよい。"
+      },
+      {
+       "criterion_id": "authoring.concise",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#concise-is-key",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:216",
+       "comment": "任意。版ごとの長い更新履歴が本文にあり、実行に要らないのに呼び出しのたびに読み込まれる。git の履歴か補助ファイルへ移す候補。"
+      },
+      {
+       "criterion_id": "skills.disallowed-tools",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:71",
+       "comment": "参考。general-purpose で代わりに起動する時だけ、書き込みの禁止が依頼文だけになる。主経路の readonly-reviewer は disallowedTools で外している。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: リポジトリ全体の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: 公式原則カタログの鮮度の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills#add-supporting-files",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:26",
+       "comment": "条件に当たらない: 本文に Markdown のリンクが無く、機械検査は行を出さない。コードの書式で示す references/criteria.md は実在する。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#structure-longer-reference-files-with-a-table-of-contents",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: SKILL.md を除く参照 .md の検査。受け持ちは references/criteria.md の判定。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/settings",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:1",
+       "comment": "適用外: 機械検査の対象外の種別を示す行。SKILL.md は S01〜S11 の対象。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": [
+      {
+       "id": "skill-name-matches-directory",
+       "verdict": "PASS",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:2",
+       "reason": "name とディレクトリ名が一致し、小文字とハイフンだけ。予約名との衝突も無い（S02〜S04 PASS）。"
+      },
+      {
+       "id": "skill-script-role",
+       "verdict": "PASS",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:196",
+       "reason": "skill 直下に scripts/ は無い。使う共有 script 2 つは、60 行と 196 行に実行するコマンドとして書いてある。"
+      },
+      {
+       "id": "skill-plan-validate",
+       "verdict": "PASS",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:194",
+       "reason": "多くの物をまとめて変える手順は無い。記録 1 件の保存は、script が検証してから書く。"
+      },
+      {
+       "id": "skill-dependencies",
+       "verdict": "PASS",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:27",
+       "reason": "追加の package は使わない（script は標準ライブラリだけ）。Python 3 と _shared の依存を明記し、_shared が無い時の動きは 26 行にある。Python 3 自体が無い時の動きの欠けは minor の指摘にした。"
+      },
+      {
+       "id": "skill-disallowed-tools",
+       "verdict": "PASS",
+       "location": ".claude/skills/research-deliverable-review/SKILL.md:71",
+       "reason": "採点は disallowedTools で Edit・Write を外した readonly-reviewer が主経路。起動側は一時ファイルを書くので、skill に書き込みの禁止を付けないのは妥当。"
+      }
+     ]
+    },
+    {
+     "schema": "review-result/v1",
+     "target": ".claude/skills/research-deliverable-review/references/criteria.md",
+     "criteria_file": ".claude/skills/harness-compliance-audit/reference/checks.md",
+     "score": 97,
+     "total": 100,
+     "verdict": "PASS",
+     "must_pass_failures": [],
+     "findings": [
+      {
+       "criterion_id": "authoring.consistent-terminology",
+       "severity": "minor",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#use-consistent-terminology",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:43",
+       "comment": "任意。「未確認」が 2 つの意味で使われている。36 行と 42 行では、開けずに有無が分からない URL で、点を下げず欠けにも数えない。43 行の「未確認の情報」は、不足のある情報に数える。未確認の URL だけを持つ情報を不足に数えると読まれる余地がある。43 行に「URL が『未確認』なだけの情報は含めない」と足すか、語を分けるとよい。"
+      },
+      {
+       "criterion_id": "authoring.degrees-of-freedom",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#set-appropriate-degrees-of-freedom",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:45",
+       "comment": "参考。欠けが 1 つ以上の点は数で決まるが、欠け 0 の時に 18・19・20 のどれにするかの決め方は無い。レビュアーの裁量として残すなら問題ない。"
+      },
+      {
+       "criterion_id": "claude-md.contradictions-picked-arbitrarily",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory#write-effective-instructions",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:107",
+       "comment": "参考。重視観点の「境目で迷ったら低い方の帯」と、観点 1 の「欠けの数だけで決める」（45 行）の優先は書かれていない。14〜17 と 10〜13 の境は 44 行の件数で決まり迷いが出ないので、実害のある矛盾とは見ない。10〜13 と 0〜9 の境では両方がそのまま使える。"
+      },
+      {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: リポジトリ全体の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: 公式原則カタログの鮮度の検査。受け持ちは harness_check.sh。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/memory",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: SKILL.md の検査。受け持ちは同 skill の SKILL.md の判定。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/sub-agents",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/settings",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/hooks",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/skills",
+       "location": ".claude/skills/research-deliverable-review/references/criteria.md:1",
+       "comment": "適用外: 機械検査の対象外の種別を示す行。参照 .md は S12 の対象で、107 行に対し 5 行目に目次がある。"
+      }
+     ],
+     "missing_perspectives": [],
+     "audit_checks": []
+    }
+   ]
+  }
+ ],
+ "audited": [
+  "監査PASS d7186a517b409a5992ce273d321a14dfe4253613 .claude/skills/mcp-server-review/SKILL.md",
+  "監査PASS 0ad066eeefbb2b3b9db851050185fee5f0770113 .claude/skills/mcp-server-review/criteria/profiles.json",
+  "監査PASS 6b7006fc87ed0858d008a24c3586f41c09f7cf1b .claude/skills/mcp-server-review/references/example-run.md",
+  "監査PASS 5f871daff0dfe618f1fc800347355927ea200fc1 .claude/skills/research-deliverable-review/SKILL.md",
+  "監査PASS e94ff6004140ac35f1adc845339908b202d8592e .claude/skills/research-deliverable-review/references/criteria.md"
+ ]
+}

@@ -42,5 +42,6 @@
    合否: FAIL（観点の組: general。理由: ログも DB も扱わない）
    FAIL: must 1、should 1（うち直さない理由が妥当: 1）、may 0
    直す物: mcp-server-authoring.security.credentials: 鍵を環境変数に移す（server.py:12）
-   記録: .claude/review-history/mcp-server-review/20270101-090000.json（--check: 終了コード 0）
+   指摘だけ（合否に数えない物）: 無し
+   記録: <対象の repo の完全パス>/.claude/review-history/mcp-server-review/20270101-090000.json（--check: 終了コード 0）
    ```

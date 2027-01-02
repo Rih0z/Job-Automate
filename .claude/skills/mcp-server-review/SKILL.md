@@ -5,8 +5,8 @@ when_to_use: "MCP サーバーを作った・直した後、登録や公開の�
 argument-hint: "[MCP サーバーのディレクトリのパス] [general|log-analysis]"
 metadata:
   provenance: official-derived
-  version: "1.2.5"
-  updated: "2027-01-01"
+  version: "1.3.0"
+  updated: "2027-01-02"
 ---
 
 # MCP サーバーのレビュー（別エージェントで判定する）
@@ -35,7 +35,7 @@ metadata:
 ### 2. 観点の組（profile）を決める
 
 - ログを DB に入れて問い合わせる MCP なら `log-analysis`、それ以外は `general`。`$ARGUMENTS` の 2 つ目で指定されていればそれを使う
-- どの組が当てはまるかは、手順 3 でレビュアーにも判定させる。渡した組と違う答えが返ったら、合否を決めずにここへ戻って決め直す（利用者が指定した組と違う時は、答えと根拠を利用者に示して決めてもらい、渡した組のままと決まれば、その判定で手順 4 へ進む）
+- どの組が当てはまるかは、手順 3 でレビュアーにも判定させる。渡した組と違う答えが返ったら、合否を決めない。利用者が組を指定していた時は、答えと根拠を利用者に示して決めてもらう。指定が無い時は、答えの組で手順 3 を 1 回やり直し、そのレビュアーも渡された組と違う組を答えたら、2 人の答えと根拠を利用者に示して決めてもらう。決まった組の判定が既にあれば、その判定で手順 4 へ進み、無ければその組で手順 3 を行って手順 4 へ進む（利用者が決めた後は、組の答えの違いで止めない）。決めてもらった時は、レビュアーの答えた組と、利用者が決めた組を、記録の全体の `summary` と報告に書く
 
 ### 3. 別エージェントに判定させる
 
@@ -49,16 +49,16 @@ Agent ツールで `readonly-reviewer` を起動し、次だけを渡す:
 
 ### 4. 記録の欠けを確かめる
 
-レビュアーの返した項目 ID（1 行目の profile の行は除く）を、profile の項目の一覧（カタログの practices[] の ID と extra_items）と 1 件ずつ突き合わせる。欠けた ID があれば、その ID だけをレビュアーに戻して判定させる。
+レビュアーの返した項目 ID（1 行目の profile の行は除く）を、profile の項目の一覧（カタログの practices[] の ID と extra_items）と 1 件ずつ突き合わせる。欠けた ID があれば、その ID だけをレビュアーに戻して判定させる。`log-analysis` の組では、`log-analysis.mcp.server-security` の行に、アクセスの制御・呼び出しの頻度の制限・出力の無害化の 3 つの根拠（無い物は、どこを見て無かったか）がそろっているかも見て、欠けていれば同じように戻す。
 
 ### 5. 全体の合否を決めて記録する
 
 - 合否は profiles.json の `pass_rule` のとおり（must の FAIL 0、かつ理由が妥当な should の FAIL だけなら PASS）。must・should の FAIL の件数は、レビュアーの文中の数でなく、記録の criteria[] とカタログの normativity（profile の normativity_override を当てた後）から数え直す
-- 記録は [review-record.schema.json](../_shared/review-record.schema.json)（`review-record/v1`）の形で保存する。`skill` は `mcp-server-review`、`criteria[].id` はカタログの項目 ID、`criteria[].result` は PASS・FAIL・N/A のどれか。N/A は na_policy の条件と根拠を、直さない理由が妥当な should の FAIL はその理由を、合否に数えない may の FAIL は指摘の一言を `summary` に書く（`summary` が空の FAIL を残した合格は、下の検査で止まる）。`blocking_findings` には、数え直した「must の FAIL」と「直さない理由が無いか妥当でない should の FAIL」を「<項目 ID>: <一言>」で全部書く。1 件も無ければ空の配列で `verdict` は PASS、1 件以上なら FAIL。記録の全体の `summary`（`criteria[].summary` とは別の欄）には、使った組とレビュアーが書いた理由、must・should の FAIL の件数を書く
+- 記録は [review-record.schema.json](../_shared/review-record.schema.json)（`review-record/v1`）の形で保存する。`skill` は `mcp-server-review`、`criteria[].id` はカタログの項目 ID、`criteria[].result` は PASS・FAIL・N/A のどれか。N/A は na_policy の条件と根拠を、直さない理由が妥当な should の FAIL はその理由を、合否に数えない may の FAIL は指摘の一言を、レビュアーが根拠に『指摘: 』と書いた行（PASS でも）はその指摘を、`summary` に書く（`summary` が空の FAIL を残した合格は、下の検査で止まる）。`blocking_findings` には、数え直した「must の FAIL」と「直さない理由が無いか妥当でない should の FAIL」を「<項目 ID>: <一言>」で全部書く。1 件も無ければ空の配列で `verdict` は PASS、1 件以上なら FAIL。記録の全体の `summary`（`criteria[].summary` とは別の欄）には、使った組とレビュアーが書いた理由、must・should の FAIL の件数を書く
 - 書く前に、JSON を一時ファイル（この skill を置いた repo の `.tmp/` の下）に UTF-8（BOM 無し）で置き、`python .claude/skills/_shared/scripts/append_review_record.py --check <一時ファイルのパス>`（この skill を置いた repo のルートで実行。保存はしない）で確かめ、終了コード 0 になってから置き場に書き、一時ファイルを消す
   - 止められた時: 判定と `blocking_findings` の食い違いで止められたら、`criteria[].result` は書き換えずに数え直す。行の欠けか重複で止められたら、行を自分で足したり消したりせず、手順 4 に戻ってレビュアーに判定させる。`INVALID_JSON` と出た時（終了コード 1）は、JSON の書き方か BOM を直す。終了コード 2 は、引数の誤りか、ファイルか schema を読めない時なので、パスと文字コードを直す
   - 検査の限界: 主に見つけるのは、欄の欠けと型の誤り、schema に無い欄、件数との食い違い、決まった語以外の `result`、`summary` が空の FAIL を残した合格、`criteria` が空か同じ `id` が 2 回ある記録。残した FAIL が must か should か、`summary` の文が直さない理由か、理由が妥当かは見ない
-  - script が無い環境: 上の決まりと、`verdict` が PASS か FAIL か、schema に無い欄が無いか、`criteria` が 1 件以上で同じ `id` が 2 回無いかを目で確かめ、機械の検査を省いたと報告に書く
+  - script か Python 3 が無い環境: 上の決まりと、`verdict` が PASS か FAIL か、schema に無い欄が無いか、`criteria` が 1 件以上で同じ `id` が 2 回無いかを目で確かめ、機械の検査を省いたと報告に書く
 - 置き場: 対象の repo に決まった置き場があればそこ、無ければ対象の repo のルートからの相対で `.claude/review-history/mcp-server-review/<日時>.json`。対象の repo に書けない時（読むだけの対象）は、この skill を動かした repo のルートからの相対で `.claude/review-history/mcp-server-review/<対象の名前>/<日時>.json`。保存は JSON を書くだけで、保存用の script は使わない（使うのは上の `--check` だけ）
 - FAIL なら、指摘を対象の担当（対象の repo の作業者）に渡し、直った後に手順 3 から回す。この skill の起動だけで対象のコードは直さない。回数で止めない。何度直しても割れる・減らない時は、対象より先に観点の組と N/A の表を疑い、別エージェントで見直す（review-conflict-policy.json の loop_policy）
 
@@ -70,7 +70,8 @@ Agent ツールで `readonly-reviewer` を起動し、次だけを渡す:
 合否: <PASS か FAIL>（観点の組: <general か log-analysis>。理由: <一言>）
 FAIL: must <件数>、should <件数>（うち直さない理由が妥当: <件数>）、may <件数>
 直す物: <項目 ID>: <一言>（<file:行>）を 1 行に 1 件。無ければ「無し」
-記録: <記録のパス>（--check: <終了コード 0 か、省いた理由>）
+指摘だけ（合否に数えない物）: <項目 ID>: <一言>（<file:行>）を 1 行に 1 件。無ければ「無し」
+記録: <記録の完全パス>（--check: <終了コード 0 か、省いた理由>）
 ```
 
 ### 7. 判定が割れた項目の扱い
