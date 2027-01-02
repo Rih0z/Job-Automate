@@ -50,15 +50,19 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <nav class="tabs" data-portal-tabs><a href="#tab-summary" data-portal-tab>まとめ</a><a href="#tab-body" data-portal-tab>本文</a><a href="#tab-glossary" data-portal-tab>用語解説</a><a href="#tab-info" data-portal-tab>記録の情報</a></nav>
 <section id="tab-summary" data-portal-panel>
 <h2>まとめ</h2>
-<p>今は、あなたの返事を待っている項目は無い。</p><ul><li>59 項目は、2027-01-02 に全部おすすめどおりと答えをもらった。31 だけは「入れる」に変えた。</li><li>答えは、それぞれの課題に写した。次に足す項目の番号は 74。</li></ul>
+<p>あなたの返事を待っている項目は 1 件。</p><ul><li>74 は、自動モードの個人の設定を、どこまで直して入れるか。</li><li>答えなければ、今の設定のまま動く。</li><li>次に足す項目の番号は 75。</li></ul>
 </section>
 <section id="tab-body" data-portal-panel>
 <h2>本文</h2>
 <section id="sec-list">
-<h3>返事を待っている項目</h3>
-<p class="note"><strong>今は 1 件も無い。</strong>新しく聞きたい事が出たら、ここに選択肢とおすすめを並べる。</p>
-<p>次の番号は 74。番号は詰めず、使い回さない。答えてもらった 59 項目の文は、git の履歴（<code>e179979</code> の docs/pages/decisions.json）で読める。</p>
-<p>進み具合は、<a href="roadmap.html">長期計画</a>で見られる。</p>
+<h3>答え方と、全部の項目</h3>
+<p class="note"><strong>「74a」のように返す。</strong>おすすめは a。「全部 a」で変わる物: この端末の自動モードの設定の文。</p>
+<div class="tablewrap"><table><thead><tr><th>番号</th><th>何を決めるか</th><th>推奨</th><th>急ぎ度</th><th>答えないとどうなるか</th></tr></thead><tbody><tr><td>74</td><td>自動モードの個人の設定を、どこまで直すか</td><td>74a 環境の説明も直す</td><td>低</td><td>古い説明のまま動く</td></tr></tbody></table></div>
+<h3>74. 自動モードの個人の設定を、どこまで直すか</h3>
+<p>自動モードの安全検査が読む個人の設定を、直した文を見せてから入れると決めてもらった。今の文と直した文の案ができた。設定は公開しない物なので、中身はこの端末の <code>.tmp/work/CR-207b/proposal.md</code> に置いた。</p>
+<ul><li><strong>74a</strong>（推奨） 禁じる操作の書き方を文章に直し、環境の説明も今の事実に合わせる。会話を始めたリポジトリの公開先を信頼するようになるなど、3 行はゆるむ。狭くなる行もある</li><li><strong>74b</strong> 禁じる操作の書き方だけを文章に直す。止まる範囲は変わらない。環境の説明には、事実と違う文が残る</li><li><strong>74c</strong> どちらも入れない</li></ul>
+<p>推奨の理由: 今の説明は公開先が無いと書いていて事実と違い、検査が誤って判断するおそれがあるため。残し先は端末の個人の設定の課題（<code>CR-207</code>）。</p>
+<p>次の番号は 75。番号は詰めず、使い回さない。2027-01-02 に答えてもらった 59 項目の文は、git の履歴（<code>e179979</code> の docs/pages/decisions.json）で読める。</p>
 </section>
 </section>
 <section id="tab-glossary" data-portal-panel>
