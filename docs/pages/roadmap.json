@@ -289,7 +289,7 @@
               "<code>P1</code>",
               "1",
               "<code>docs</code> + <code>skill:readable-tech-docs</code> + <code>skill:docs-portal-html</code> + <code>skill:architecture-diagram-docs</code> + <code>skill:progress-report-format</code> + <code>catalog</code>",
-              "保留",
+              "進行中",
               "<a href=\"guide.html#sec-add\">文書を足す時</a>",
               "",
               "<code>CR-187</code>・<code>CR-79</code>・<code>CR-106</code>・<code>CR-195</code>"
@@ -1388,7 +1388,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2027-01-02"
+              "html": "状態: 進行中　日付: 2027-01-02"
             },
             {
               "type": "p",
