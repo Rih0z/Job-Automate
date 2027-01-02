@@ -1,11 +1,11 @@
 ---
 name: readable-tech-docs
-description: "技術文書（記事・ブログ・報告書・検証や比較の結果・説明の文書）を、読み手が核心を自分の言葉で言い直せる形に作る・直す・レビューする。内容に合う表・グラフ・図を選び、文脈を持たない別の読み手で確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', '技術文書のグラフを作って', '報告書を読みやすく', 'ブログ記事を書いて', '記事が長すぎる', '記事を分けて'. 使わない場面: 表だけ（table-message-design）、構成図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、採点（review-blog・research-deliverable-review）、HTML の生成（article-html-from-json・docs-portal-html）。"
+description: "技術文書と、読み手に見せる HTML のページ（記事・ブログ・報告書・検証や比較の結果・仕組みや手順の説明・入口・計画）を、読み手が核心を自分の言葉で言い直せる形に作る・直す・レビューする。内容に合う表・グラフ・図を選び、文脈を持たない別の読み手で確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', '仕組みを説明するページを作って', '報告のページを HTML で作って', 'ページの文字が多すぎる', '技術文書のグラフを作って', '報告書を読みやすく', 'ブログ記事を書いて', '記事が長すぎる', '記事を分けて'. 使わない場面: 表だけ（table-message-design）、図だけ・構成図と概要文書（architecture-diagram-docs。ページの中の図を描く時は、この skill から使う）、文体の AI 臭だけ（stop-ai-slop-jp）、採点（review-blog・research-deliverable-review）、HTML の生成（article-html-from-json・docs-portal-html）。"
 allowed-tools: Read Write Edit Glob Grep Bash(mktemp -d) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/count_body_chars.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_page_density.py *)
 argument-hint: "文書の path、または書きたい文書の読み手と問い"
 metadata:
   provenance: domain-prompt
-  version: "1.21.0"
+  version: "1.21.1"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -86,7 +86,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 1. **1 画面目**（technical-documentation.doc-162）: 「結論の 1 文 → 図か表 1 つ → 読み手にしてほしいこと（ある時だけ）」だけで、読み手が判断できるようにする。経緯・作り方・但し書きを先に置かない。入口の結論は、どの読み手がどこから読むか。
    - 報告と結果の文書の HTML では、1 画面目が手順 3 の要約を兼ねる。手順 1b の計画を role `lead` から始め、lead を図表の前に、残りの段を図表の後に置き、全部で下の検査の上限に収める（分量・文の順・図表の位置は、手順 3 よりここを優先する。手順 6 の要約の回には、図表を含む 1 画面目を渡す）。
 2. **節ごとの見せ方**（technical-documentation.doc-163）: 節が伝える関係を 1 つ書き、手順 4 の表から形を選ぶ。関係があるのに図・表・グラフにしない節には、理由を書く。関係が無い節は、1〜2 文か短い箇条にする（数合わせの図を置かない）。関係が無い節には、手順 5 の節の頭の順と、次の節へつなぐ 1 文を当てない。
-3. **外へ出す物**（technical-documentation.doc-164）: 細かい条件・限界・例外・経緯・済んだことは、ページの後ろの節か別のページへ移すか、削る（限界・出典・数値は移すだけで、削らない）。1 画面目の結論を変える限界、結論の理由（なぜその組・その順か）、「一番」「だけ」と言える範囲は残す（落とすと、読み手は答えを推測で補う）。全員が読む内容は隠さず短くする。折りたたみは 1 段まで。移した物と削った物を `moved_out` に並べ、判断に要る物が落ちていないかを手順 6 の読み手テストで確かめる。
+3. **外へ出す物**（technical-documentation.doc-164）: 細かい条件・限界・例外・経緯・済んだことは、ページの後ろの節か別のページへ移すか、削る（限界・出典・数値は移すだけで、削らない）。1 画面目の結論を変える限界、結論の理由（なぜその組・その順か）、「一番」「だけ」と言える範囲は残す（落とすと、読み手は答えを推測で補う）。全員が読む内容は、折りたたみや、初めに開いていないタブに隠さず、短くする。折りたたみは 1 段まで。移した物と削った物を `moved_out` に並べ、判断に要る物が落ちていないかを手順 6 の読み手テストで確かめる。
 
 下書きの後と、指摘で文を足した後に、文ごとに「消しても結論と読み手の行動が変わらないか」を問い、変わらない文を消す（technical-documentation.doc-165）。限定・出典・数値は、この読み直しでは消さない（1 画面目に要らない物は、上の 3 のとおり後ろへ移す）。審査や指摘で文を足す時は、代わりに削る文も探す。
 
@@ -130,7 +130,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 | 仕組み・データの流れ・分岐・状態 | 図（分岐の線に答え、状態の線に出来事を書く） | architecture-diagram-docs |
 | つながり・依存・原因と結果 | 箱と一方向の矢印の図。混み合ったら範囲を分ける | architecture-diagram-docs |
 | 階層 | 探すなら字下げの一覧、関係を考えるなら箱と線の図 | 本文か architecture-diagram-docs |
-| 場所が値に関わる時 | 地図 | この節 |
+| 場所が値に関わる時 | 地図。描く元の図が無い時は、場所を行にした表 | この節 |
 | 出来事の順と間隔 | 直線の年表。順だけで足りるなら番号つきの箇条 | architecture-diagram-docs か本文 |
 | 分岐の無い手順 | 番号つきの箇条（1 段に 1 つの動作） | 本文 |
 | 1 次元の並び | 箇条 | 本文 |
@@ -180,7 +180,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 **審査役の答えが欠けた時**（(a) の照合役、(b) の判定役、(c) の事実の照合役）は、合格にも不合格にも数えず、`.claude/skills/_shared/review-conflict-policy.json` の review_outcomes に従う（このファイルが無い環境では、新しい審査役に 1 回だけ頼み直し、また欠けたら止めて報告する）。
 
-**(b) 観点の判定と、本質の票**: 別のエージェント（`readonly-reviewer`）に、次の 2 つを判定させる。渡す物は、文書の本文、essence.json、`check_essence.py {essence.json} --review-sheet` の出力、doc-practices.json、doc-brief（technical-documentation.doc-152 が照らす）、(a) の読み手テストの記録（technical-documentation.doc-154 が見る。先に (a) を終える）、HTML の page では check_page_density.py の出力（無ければ未実施と書く）、あれば指摘の一覧。
+**(b) 観点の判定と、本質の票**: 別のエージェント（`readonly-reviewer`）に、次の 2 つを判定させる。渡す物は、文書の本文、essence.json、`check_essence.py {essence.json} --review-sheet` の出力、doc-practices.json、doc-brief（technical-documentation.doc-152 が照らす）、(a) の読み手テストの記録（technical-documentation.doc-154 が見る。先に (a) を終える）、HTML の page では check_page_density.py の出力（無ければ未実施と書き、technical-documentation.doc-161 は fail にして理由を残す）、あれば指摘の一覧。
 1. 必須（`ext.must_pass` が true）の観点のうち、technical-documentation.doc-01〜151 と 152〜155。推奨の technical-documentation.doc-156〜165 と、報告書・結果の文書では business-reporting.json の 6 項目も判定し、満たさない時は直すか理由を残す。記事では W1〜W8 と BA も足す。
 2. 本質の票。概念ごとに「伝わる / 弱い / 伝わらない」と重複、事実ごとに「合う / 合わない / 確かめられない」を、引用つきで判定する。
 
@@ -228,6 +228,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 `CR-xx` は移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+- 1.21.1: skill ありとなしで同じ依頼を比べたら、説明と報告のページの依頼で選ばれなかったので、description にページの依頼の言い方を足した。タブに隠さない事、検査の出力が無い時の判定、地図を描けない時の代わりも書いた（CR-200）。
 - 1.21.0: 手順 1c と手順 5 のぶつかりを直した。図の説明を 1 か所だけにすること、凡例より先に名前を直接書くこと、種類と範囲を副題に書いてよいことを、直した観点に合わせた。文字の量・1 画面目・節ごとの図表・隠す物・削る読み直しの観点（technical-documentation.doc-161〜165）を引くようにした。手順 0 と手順 6 の細部と前の版の履歴を references に分けた（CR-200）。
 - 1.20.0: 入口・説明・報告のページの形（1 画面目・節ごとの見せ方・外へ出す物）を書く前に決める手順 1c と、文字の多すぎを知らせる `scripts/check_page_density.py` を足した。詳細資料だけに当てていた「各節の中心を図に」は 1c に置き換え、形を選ぶ表に、進み具合・条件・重なり・依存・階層・年表・手順の行を足した（CR-200）。
 - 前の版: [references/history.md](references/history.md)

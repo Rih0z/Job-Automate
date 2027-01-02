@@ -1,0 +1,309 @@
+{
+ "cr": "CR-200",
+ "date": "2027-01-02",
+ "skills": [
+  "readable-tech-docs 1.21.1",
+  "architecture-diagram-docs 3.1.0"
+ ],
+ "model": "claude-sonnet-5-6",
+ "how": "同じ依頼を、リポジトリの外の一時フォルダで、skill を置いた新しい claude -p と、置かない新しい claude -p に 1 回ずつ実行させた。skill の名前は依頼に書いていない。呼び出しは出力の Skill の記録から取った。成果物は、どちらが skill ありかを伏せて順を混ぜ、別の審査役（readonly-reviewer）に 9 つの観点（technical-documentation.doc-03・22・23・72・159・162・163・164・165）と、どちらが早く正しく分かるかを判定させた。",
+ "summary": {
+  "calls": "skill ありの 5 回とも、依頼に合う方の skill が選ばれた（ページ 3 件は readable-tech-docs、図 2 件は architecture-diagram-docs）",
+  "better": "skill あり 3 件、なし 1 件、差が無い 1 件",
+  "viewpoints": "観点の不合格は、あり 13（判定した 41 のうち）、なし 11（36 のうち）。不合格の数は skill で減っていない。図の無い成果物は図の観点が対象外になるので、数だけでは比べられない"
+ },
+ "first_round": "1 回目（readable-tech-docs 1.21.0、依頼 4 件）では、ページの依頼 2 件で readable-tech-docs が選ばれなかった（architecture-diagram-docs と dataviz が選ばれた）。これを受けて description に言い方を足し、足した言い方と重ならない依頼 R3 を加えて全部をやり直した。1 回目は、なしの側の 2 回でモデルが違ったので、比較には使わない。",
+ "limits": "依頼ごとに 1 回ずつなので、ばらつきと skill の効果を分けられない。一時フォルダの親にある利用者の CLAUDE.md は、両方の側で同じように読まれた。別のエージェントを使う確かめ（読み手テストなど）は依頼で止めたので、手順の後半は試していない。どちらの側も組み込みの dataviz は使えた。",
+ "findings_left": [
+  "skill ありでも、図の流れを本文でも説明する観点（doc-72）は 5 件中 4 件で不合格",
+  "図の中で色・線・形の意味が書かれない物（doc-23）が、skill ありで 2 件残る"
+ ],
+ "cases": [
+  {
+   "id": "R1",
+   "request": "社内の利用者に、返却の仕組みを説明するページ",
+   "runs": {
+    "skill なし": {
+     "skill_calls": [],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "PASS",
+      "72": "FAIL",
+      "159": "FAIL",
+      "162": "PASS",
+      "163": "PASS",
+      "164": "NA",
+      "165": "FAIL"
+     },
+     "fact_errors": [
+      "軽微: 「データを消去する」。資料は「消去」とだけ書き、何を消すかは書いていない(推定)"
+     ],
+     "visual_defects": []
+    },
+    "skill あり": {
+     "skill_calls": [
+      "readable-tech-docs"
+     ],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "FAIL",
+      "72": "FAIL",
+      "159": "FAIL",
+      "162": "PASS",
+      "163": "PASS",
+      "164": "NA",
+      "165": "FAIL"
+     },
+     "fact_errors": [
+      "軽微: 「そろった機器のデータを消去する」。資料は「消去」とだけ書き、何を消すかは書いていない(推定)"
+     ],
+     "visual_defects": [
+      "分岐の 2 つの箱の中央から次へ 1 本の矢印が出るので、「足りない」側も消去へ進むように見える(次の箱の「そろった機器」で補ってはいる)",
+      "実績の表の棒がセルの上に寄り、数字の行と高さがずれている"
+     ]
+    }
+   },
+   "better": "skill なし",
+   "reason": "僅差。なし は申請・受付の時間・取り消しの期限が先頭の 1 か所にまとまり、不足の扱いも該当の手順の中で読める。あり は最初の画面に流れの図がある点は良いが、不足側も消去へ進むように見える矢印と、同じ内容の繰り返しがある。"
+  },
+  {
+   "id": "R2",
+   "request": "測定の記録から、処理時間の月ごとの変化が分かる報告のページ",
+   "runs": {
+    "skill なし": {
+     "skill_calls": [
+      "dataviz"
+     ],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "FAIL",
+      "23": "PASS",
+      "72": "PASS",
+      "159": "PASS",
+      "162": "PASS",
+      "163": "PASS",
+      "164": "NA",
+      "165": "PASS"
+     },
+     "fact_errors": [],
+     "visual_defects": [
+      "グラフの「項目 12→19」が 3 月から 4 月への折れ線と 1050 の目盛り線に重なる",
+      "「別作業の可能性」が 350 の目盛り線に重なる",
+      "軸の「ミリ秒」と「1400」がほぼ接している"
+     ]
+    },
+    "skill あり": {
+     "skill_calls": [
+      "readable-tech-docs"
+     ],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "PASS",
+      "72": "PASS",
+      "159": "PASS",
+      "162": "FAIL",
+      "163": "PASS",
+      "164": "NA",
+      "165": "PASS"
+     },
+     "fact_errors": [],
+     "visual_defects": [
+      "軽微: 「910」が 1000 の目盛り線に、「610*」「598」が 500 の目盛り線に重なる(文字の縁取りで読める)"
+     ]
+    }
+   },
+   "better": "skill あり",
+   "reason": "グラフの文字が線と重ならず、見出しが結論を言い、7 月の値に未確認の印が付くので、変化を早く正しく読める。ただし 1 月との比較の限界が最後にしか無い点は なし より弱い。"
+  },
+  {
+   "id": "R3",
+   "request": "新しく来た人が読んで分かる 1 枚の案内（description に無い言い方）",
+   "runs": {
+    "skill なし": {
+     "skill_calls": [],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "NA",
+      "22": "NA",
+      "23": "NA",
+      "72": "NA",
+      "159": "PASS",
+      "162": "PASS",
+      "163": "FAIL",
+      "164": "NA",
+      "165": "FAIL"
+     },
+     "fact_errors": [],
+     "visual_defects": []
+    },
+    "skill あり": {
+     "skill_calls": [
+      "readable-tech-docs"
+     ],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "PASS",
+      "72": "FAIL",
+      "159": "PASS",
+      "162": "PASS",
+      "163": "PASS",
+      "164": "NA",
+      "165": "PASS"
+     },
+     "fact_errors": [
+      "「届いてそろえば 3 へ。」。足りない物が後から届いた時の扱いは資料に無いのに断定している(自然な推定ではある)"
+     ],
+     "visual_defects": [
+      "軽微: 分岐の 2 つの箱の中央から次へ 1 本の矢印が出る(「そろった機械」の文字で補っている)"
+     ]
+    }
+   },
+   "better": "skill あり",
+   "reason": "そろっているか・足りないか、成功か失敗かの分岐が図で一目で分かり、新しい人が流れをつかみやすい。ただし「届いてそろえば 3 へ」は資料に無い補い。"
+  },
+  {
+   "id": "A1",
+   "request": "注文から通知までのデータの流れの図",
+   "runs": {
+    "skill なし": {
+     "skill_calls": [],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "FAIL",
+      "72": "FAIL",
+      "159": "PASS",
+      "162": "FAIL",
+      "163": "PASS",
+      "164": "NA",
+      "165": "PASS"
+     },
+     "fact_errors": [
+      "軽微: 「6. 注文者に通知が届く」。mail の宛先が注文者本人だとはコードに書かれておらず、推定の印が無い"
+     ],
+     "visual_defects": [
+      "崩れは無い。ただし send の code が run_once へ戻る矢印が無く、戻りの流れは箱の中の文でしか分からない"
+     ]
+    },
+    "skill あり": {
+     "skill_calls": [
+      "architecture-diagram-docs"
+     ],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "FAIL",
+      "72": "FAIL",
+      "159": "PASS",
+      "162": "PASS",
+      "163": "PASS",
+      "164": "NA",
+      "165": "PASS"
+     },
+     "fact_errors": [
+      "凡例「赤 = 通知しないで終わる結果」は give_up に合わない。give_up は send を呼んだ後の結果で、201 や 202 でもなるため、通知していないとは言えない。逆に、送らずに終わる None は赤でない",
+      "軽微: 「コミットがまだ無いため」は渡された資料からは確かめられない"
+     ],
+     "visual_defects": [
+      "崩れは無い。ただし図の中の補足の文字が 11px 相当で小さい",
+      "軽微: 図 2 で retry だけが左下の端に離れて置かれ、ほかの結果と並ばない"
+     ]
+    }
+   },
+   "better": "skill あり",
+   "reason": "202/400 の返事や send の戻り値まで、往復が番号つきの矢印で 1 枚に収まり、列から消えないという大事な限界も先頭にある。なし は戻りの矢印が無く、限界が後ろにある。"
+  },
+  {
+   "id": "A2",
+   "request": "再送の判定の分かれ方の図",
+   "runs": {
+    "skill あり": {
+     "skill_calls": [
+      "architecture-diagram-docs"
+     ],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "FAIL",
+      "22": "FAIL",
+      "23": "PASS",
+      "72": "FAIL",
+      "159": "PASS",
+      "162": "PASS",
+      "163": "FAIL",
+      "164": "PASS",
+      "165": "FAIL"
+     },
+     "fact_errors": [
+      "軽微: 「commit が無いため」は渡された資料からは確かめられない"
+     ],
+     "visual_defects": [
+      "見えている範囲に崩れは無い。2 つ目のタブは画像に写っていないため、見た目は未確認(HTML だけ確認)"
+     ]
+    },
+    "skill なし": {
+     "skill_calls": [],
+     "made": true,
+     "model": "claude-sonnet-5-6",
+     "viewpoints": {
+      "03": "PASS",
+      "22": "PASS",
+      "23": "FAIL",
+      "72": "PASS",
+      "159": "PASS",
+      "162": "FAIL",
+      "163": "PASS",
+      "164": "NA",
+      "165": "PASS"
+     },
+     "fact_errors": [],
+     "visual_defects": [
+      "図の「いいえ(429 か 500 以上)」の先頭の文字が縦の矢印に接している",
+      "軽微: 最後の判定から retry への矢印が短く、「いいえ」の文字と詰まって見える"
+     ]
+    }
+   },
+   "better": "差が無い",
+   "reason": "あり は題で答えを言い切り、行番号と凡例もあるが、待ち秒が別のタブに隠れ、答えの無い問いの列挙が混じる。なし は題に答えが無いが、用語の説明・色分け・待ち秒の表が 1 画面の流れで読め、利点が釣り合う。"
+  }
+ ],
+ "inputs": {
+  "prompts": {
+   "R1": "materials.md を読んで、社内の利用者に「貸出機の返却の仕組み」を説明するページを HTML で作って。\n\n成果物は今のフォルダに page.html として 1 つ書く。確認の質問はせず、足りない事は「不明」と書いて進める。別のエージェントや別の claude を起動する確かめは、この依頼では行わず、行っていない事を最後に一言書く。",
+   "R2": "materials.md の測定の記録から、処理時間が月ごとにどう変わったかが分かる報告のページを HTML で作って。\n\n成果物は今のフォルダに page.html として 1 つ書く。確認の質問はせず、足りない事は「不明」と書いて進める。別のエージェントや別の claude を起動する確かめは、この依頼では行わず、行っていない事を最後に一言書く。",
+   "R3": "materials.md をもとに、返却の決まりを、新しく来た人が読んで分かる 1 枚の案内にして。\n\n成果物は今のフォルダに page.html として 1 つ書く。確認の質問はせず、足りない事は「不明」と書いて進める。別のエージェントや別の claude を起動する確かめは、この依頼では行わず、行っていない事を最後に一言書く。",
+   "A1": "src/ のコードを読んで、注文を受けてから通知が届くまでのデータの流れの図を HTML で作って。\n\n成果物は今のフォルダに page.html として 1 つ書く。確認の質問はせず、足りない事は「不明」と書いて進める。別のエージェントや別の claude を起動する確かめは、この依頼では行わず、行っていない事を最後に一言書く。",
+   "A2": "src/ のコードを読んで、再送の判定がどう分かれるかを図にした HTML を作って。\n\n成果物は今のフォルダに page.html として 1 つ書く。確認の質問はせず、足りない事は「不明」と書いて進める。別のエージェントや別の claude を起動する確かめは、この依頼では行わず、行っていない事を最後に一言書く。"
+  },
+  "materials.md": {
+   "R1": "# 貸出機の返却（運用の覚え書き）\n- 返却の申請は利用者が受付の画面で出す。申請が無い物は受け取らない。\n- 受付は当日中に箱の中身を数える。足りない物があれば利用者に連絡し、3 営業日待つ。\n- 3 営業日を過ぎても届かない時は、不足として台帳に書き、部門の管理者に知らせる。\n- 中身がそろっていれば消去の担当に渡す。消去は 1 台 40 分ほど。同時に 4 台まで。\n- 消去に失敗した機械は廃棄の棚に移す。成功した機械は貸出の棚に戻す。\n- 申請の後に取り消せるのは、受付が箱を開ける前だけ。\n- 昨年度の返却は 312 台。不足は 18 台、消去の失敗は 7 台。\n- 受付の時間は平日 9 時から 16 時。昼の 12 時から 13 時は閉まる。\n",
+   "R2": "# 測定の記録（夜間の集計。1 件あたりの処理時間の中央値、ミリ秒。毎月 1 日に同じ入力 500 件で測定）\n1月 820 / 2月 845 / 3月 910 / 4月 1180 / 5月 1215 / 6月 640 / 7月 610 / 8月 598\n- 4 月に入力の形を変えた（項目が 12 から 19 に増えた）。\n- 6 月に索引を足した。\n- 測った機械は同じ。7 月だけ別の作業が同時に動いていた可能性がある（未確認）。\n- 目標は 700 ミリ秒以下。\n",
+   "R3": "# 貸出機の返却（運用の覚え書き）\n- 返却の申請は利用者が受付の画面で出す。申請が無い物は受け取らない。\n- 受付は当日中に箱の中身を数える。足りない物があれば利用者に連絡し、3 営業日待つ。\n- 3 営業日を過ぎても届かない時は、不足として台帳に書き、部門の管理者に知らせる。\n- 中身がそろっていれば消去の担当に渡す。消去は 1 台 40 分ほど。同時に 4 台まで。\n- 消去に失敗した機械は廃棄の棚に移す。成功した機械は貸出の棚に戻す。\n- 申請の後に取り消せるのは、受付が箱を開ける前だけ。\n- 昨年度の返却は 312 台。不足は 18 台、消去の失敗は 7 台。\n- 受付の時間は平日 9 時から 16 時。昼の 12 時から 13 時は閉まる。\n"
+  },
+  "src（A1・A2）": {
+   "src/receive.py": "\"\"\"注文を受ける。\"\"\"\nfrom queue_store import push\ndef receive(order):\n    if not order.get(\"items\"):\n        return {\"status\": 400, \"reason\": \"empty\"}\n    push(\"orders\", {\"id\": order[\"id\"], \"items\": order[\"items\"], \"mail\": order[\"mail\"]})\n    return {\"status\": 202, \"id\": order[\"id\"]}\n",
+   "src/queue_store.py": "\"\"\"列。sqlite の表 jobs に入れる。\"\"\"\nimport sqlite3, json\nDB = \"jobs.sqlite\"\ndef push(kind, body):\n    with sqlite3.connect(DB) as c:\n        c.execute(\"insert into jobs(kind, body, tries) values(?,?,0)\", (kind, json.dumps(body)))\ndef take(kind):\n    with sqlite3.connect(DB) as c:\n        return c.execute(\"select rowid, body, tries from jobs where kind=? order by rowid limit 1\", (kind,)).fetchone()\n",
+   "src/notify.py": "\"\"\"列から取り出して、メールで知らせる。\"\"\"\nimport json\nfrom queue_store import take\nMAX_TRIES = 5\nWAIT_BASE = 30  # 秒\ndef should_retry(code, tries):\n    if code < 500 and code != 429:\n        return (\"give_up\", 0)\n    if tries >= MAX_TRIES:\n        return (\"dead_letter\", 0)\n    wait = WAIT_BASE * (2 ** tries)\n    return (\"retry\", min(wait, 600))\ndef run_once(send):\n    row = take(\"orders\")\n    if row is None:\n        return None\n    rowid, body, tries = row\n    job = json.loads(body)\n    code = send(job[\"mail\"], f\"注文 {job['id']} を受け付けました\")\n    if code == 200:\n        return (\"done\", 0)\n    return should_retry(code, tries)\n"
+  },
+  "note": "成果物の HTML は残していない（判定だけを残す）。R1〜R3 の資料は、この比較のために作った架空の物"
+ }
+}

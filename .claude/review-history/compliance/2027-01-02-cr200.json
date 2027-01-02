@@ -2,13 +2,13 @@
  "schema": "compliance-review/audit-v1",
  "date": "2027-01-02",
  "target": ".claude/skills/_shared/compliance-status.json#CR-200",
- "purpose": "図と文字の量の観点の直しと追加（architecture-diagram-docs 3.1.0、readable-tech-docs 1.21.0）を監査する",
+ "purpose": "図と文字の量の観点の直しと追加（architecture-diagram-docs 3.1.0、readable-tech-docs 1.21.1）を監査する",
  "reviews": [
   {
    "overall": "PASS",
    "targets": {
     ".claude/skills/architecture-diagram-docs/SKILL.md": "1d047051529d47ee6eb2d99d57001ef1ee0327d0",
-    ".claude/skills/readable-tech-docs/SKILL.md": "ac29433ced53ad25e049d2af7f4a346f493fe9d9",
+    ".claude/skills/readable-tech-docs/SKILL.md": "a06ceb029f1de92b1bf21c44e74542237f05a1a3",
     ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json": "4fc197e69ccb2f38ff82c57fd1bfba73d0f7605a"
    },
    "basis": {
@@ -161,7 +161,7 @@
     }
    ],
    "environment": "Windows 11、Git Bash、審査役は readonly-reviewer（モデルの指定なし）",
-   "note": "1 回目は総合 FAIL（blocker 0。観点 skill-dependencies が architecture-diagram-docs で、skill-script-role が readable-tech-docs で FAIL）。画面の撮影の道具の入れ方と、試験の script の役割を書き足し、同じ審査役に全部を判定し直させた結果を載せた。",
+   "note": "1 回目は総合 FAIL（blocker 0。skill-dependencies が architecture-diagram-docs で、skill-script-role が readable-tech-docs で FAIL）。直して 2 回目を PASS と記録し公開したが、観点 paired-evaluation を渡し漏れていた（総合 PASS は誤り）。この観点だけを判定させると 2 つとも FAIL（skill ありとなしの比較が無い）だったので、比較を実施し、readable-tech-docs を 1.21.1 に直し、2 つの SKILL.md を全観点で判定し直した結果が下の results。doc-practices.json は 2 回目から変わっていないので、その時の答え。比較の記録は .claude/review-history/skill-paired-evaluation/20270102-cr200.json（監査の後に、末尾へ依頼文と資料だけを足した）。results は審査役の返した JSON のまま。",
    "results": [
     {
      "schema": "review-result/v1",
@@ -183,8 +183,15 @@
        "criterion_id": "authoring.evaluations-first",
        "severity": "info",
        "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first",
-       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:181",
-       "comment": "例は 3 つあるが、期待する動きと比べる基準を持つ評価のシナリオは SKILL.md に無い。別の場所にあるかは確かめていない。"
+       "location": ".claude/review-history/skill-paired-evaluation/20270102-cr200.json:180",
+       "comment": "skill の有無の比較はできたが、この skill を試した依頼は 2 件（A1・A2）で、原則の目安の最低 3 件に 1 件足りない。期待する動きを書いた評価のシナリオも SKILL.md に無い（181〜185 行は例だけ）。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/review-history/skill-paired-evaluation/20270102-cr200.json:181",
+       "comment": "比較の記録には、依頼の短い説明だけがあり、渡した依頼文の全文・資料・成果物の置き場が無い。後から同じ入力で比べ直すには足りない。A2 の skill ありでは、2 つ目のタブの見た目が未確認と書かれている（260 行）。"
       },
       {
        "criterion_id": "skills.progressive-disclosure",
@@ -194,11 +201,151 @@
        "comment": "大きな doc-practices.json（7,000 行超）を別のエージェントに渡すが、判定に要る must_pass: true の 24 件だけを取り出す方法が書いていない。抜き出し方を 1 行示すと、読む量が減る。"
       },
       {
-       "criterion_id": "BP01,BP02,C01,C02,C03,C04,R01,R02,R03,S09,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04,X00",
+       "criterion_id": "BP01",
        "severity": "info",
        "source_url": "",
        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
-       "comment": "適用外（審査役の答えを id だけ並べてまとめた）: 対象の種類に当てはまらない検査"
+       "comment": "適用外: 対象は repo 全体。harness_check.sh が受け持つ。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: 対象は原則のカタログ。harness_check.sh の実行では PASS（期限内）。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:5",
+       "comment": "適用外: $ARGUMENTS を使っていない。argument-hint はある。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: 参照の md の検査で、SKILL.md は除く。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/SKILL.md:1",
+       "comment": "適用外: SKILL.md には S 系の機械検査がある。"
       }
      ],
      "missing_perspectives": [],
@@ -232,6 +379,12 @@
        "verdict": "PASS",
        "location": ".claude/skills/architecture-diagram-docs/SKILL.md:116",
        "reason": "tool を本文だけで禁じていない。読み手の制限は起動の引数（--restricted・--tools Read）で行う。同じ turn で作成と直しもするので、disallowed-tools を付けないのが妥当。"
+      },
+      {
+       "id": "paired-evaluation",
+       "verdict": "PASS",
+       "location": ".claude/review-history/skill-paired-evaluation/20270102-cr200.json:180",
+       "reason": "観点の文の 3 点を満たす。(1) 依頼 2 件（A1・A2）を、skill を置いた新しい claude -p と、置かない新しい claude -p で実行した（9 行）。(2) 呼び出しを回ごとに記録した（ありは 2 件とも architecture-diagram-docs、なしは空）。(3) 成果物を、どちらが skill ありかを伏せて、回ごとに 9 観点と事実・見た目で判定した。判定は skill あり 1 件、差なし 1 件。観点の文は良くなることまでは求めない。1 回ずつなのでばらつきと効果を分けられず、手順の後半は試していない（16 行）。"
       }
      ]
     },
@@ -249,14 +402,175 @@
        "severity": "minor",
        "source_url": "https://agentskills.io/specification#progressive-disclosure",
        "location": ".claude/skills/readable-tech-docs/SKILL.md:168",
-       "comment": "本文は 233 行で 500 行未満だが、約 18,900 文字あり、推奨の 5,000 tokens 未満を大きく超えると見込まれる（トークン数は実測していない）。手順 0 と手順 6 の細部は references に分けてあり、原則に沿う。ただし自動圧縮の後に再添付されるのは 1 skill あたり 5,000 tokens までなので（skills.content-persists-standing-instructions）、後ろの手順 3〜6 が落ちうる。ブログ記事の節（21〜33 行）やグラフの作り方（143〜149 行）も、分ける候補になる。"
+       "comment": "本文は 234 行で 500 行未満だが、約 19,200 文字あり、推奨の 5,000 tokens 未満を大きく超えると見込まれる（トークン数は実測していない）。手順 0 と手順 6 の細部は references に分けてあり、原則に沿う。ただし自動圧縮の後に再添付されるのは 1 skill あたり 5,000 tokens までなので（skills.content-persists-standing-instructions）、後ろの手順 3〜6 が落ちうる。ブログ記事の節（21〜33 行）やグラフの作り方（143〜149 行）も、分ける候補になる。"
       },
       {
-       "criterion_id": "BP01,BP02,C01,C02,C03,C04,R01,R02,R03,S09,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04,X00",
+       "criterion_id": "skills.description-specific-keywords",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#writing-effective-descriptions",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:3",
+       "comment": "使う依頼に「報告のページを HTML で作って」を足したが、使わない場面に「HTML の生成（article-html-from-json・docs-portal-html）」が残り、HTML を作る依頼でどちらを選ぶかが読み分けにくい。「JSON からの HTML の生成」のように範囲を書くと分かれる。比較の記録では、ページの依頼 3 件とも、この skill が選ばれている。"
+      },
+      {
+       "criterion_id": "verification.give-a-check-and-show-evidence",
+       "severity": "info",
+       "source_url": "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+       "location": ".claude/review-history/skill-paired-evaluation/20270102-cr200.json:24",
+       "comment": "比較の記録には、依頼の短い説明だけがあり、渡した依頼文の全文・資料・成果物の置き場が無い。後から同じ入力で比べ直すには足りない。全体の観点の不合格は、skill あり 13（41 のうち）、なし 11（36 のうち）で、減っていない（13 行に正直に書いてある）。ページの依頼 3 件の判定は、あり 2 件・なし 1 件。"
+      },
+      {
+       "criterion_id": "authoring.evaluations-first",
+       "severity": "info",
+       "source_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:208",
+       "comment": "評価のシナリオ 6 つと、有無の比較 3 件がある。ただし 208 行は直した後に 6 つで確かめると求め、比較の 3 件はシナリオの番号と結び付けていないので、どのシナリオが未実施かを記録から読めない。219 行の比べる基準に今回の記録の在りかも書くと、たどれる。"
+      },
+      {
+       "criterion_id": "BP01",
        "severity": "info",
        "source_url": "",
        "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
-       "comment": "適用外（審査役の答えを id だけ並べてまとめた）: 対象の種類に当てはまらない検査"
+       "comment": "適用外: 対象は repo 全体。harness_check.sh が受け持つ。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: 対象は原則のカタログ。harness_check.sh の実行では PASS（期限内）。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:5",
+       "comment": "適用外: $ARGUMENTS を使っていない。argument-hint はある。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: 参照の md の検査で、SKILL.md は除く。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "X00",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/readable-tech-docs/SKILL.md:1",
+       "comment": "適用外: SKILL.md には S 系の機械検査がある。"
       }
      ],
      "missing_perspectives": [],
@@ -290,6 +604,12 @@
        "verdict": "PASS",
        "location": ".claude/skills/readable-tech-docs/SKILL.md:37",
        "reason": "読み手に Agent を使わない決まりはあるが、同じ skill の別の段で Agent が要る（101・183 行）ので、disallowed-tools では外せない。読み手の制限は起動の引数で行う。同じ turn で直しもする。"
+      },
+      {
+       "id": "paired-evaluation",
+       "verdict": "PASS",
+       "location": ".claude/review-history/skill-paired-evaluation/20270102-cr200.json:22",
+       "reason": "観点の文の 3 点を満たす。(1) 依頼 3 件（R1〜R3）を、skill を置いた新しい claude -p と、置かない新しい claude -p で実行した（9 行）。(2) 呼び出しを回ごとに記録した（ありは 3 件とも readable-tech-docs、なしは空か dataviz）。(3) 成果物を、どちらが skill ありかを伏せて、回ごとに 9 観点と事実・見た目で判定した。判定は skill あり 2 件、なし 1 件。件数の要約は、各回の値を数え直して一致した。観点の文は良くなることまでは求めない。1 回ずつなのでばらつきと効果を分けられず、読み手テストなど手順の後半は試していない（16 行）。"
       }
      ]
     },
@@ -310,18 +630,221 @@
        "comment": "index の差分と、構造の検査で判定した。check_doc_practices.py check は終了コード 0。観点は 165 件（必須 24 件）で、番号の欠けも重なりも無い。引用が出典の本文に逐語で在るかは、この審査では照らしていない（--sources-dir を付けていない）。変えた観点と doc-161〜165 は、出典が支える範囲と運用の決まりを adaptation に分けて書き、図表を増やす向きと絞る向きのぶつかりは ext.disagreements で優先を決めている。"
       },
       {
+       "criterion_id": "BP01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: 対象は repo 全体。harness_check.sh が受け持つ。"
+      },
+      {
+       "criterion_id": "BP02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: 対象は公式原則のカタログ。この JSON の出典の期限は best_practices_catalog.py stale が受け持つ。"
+      },
+      {
+       "criterion_id": "C01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "C04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: CLAUDE.md だけの検査。"
+      },
+      {
+       "criterion_id": "R01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "R03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: rules だけの検査。"
+      },
+      {
+       "criterion_id": "S01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S05",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S06",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S07",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の行数の検査で、必要な時に読む JSON には当てない。"
+      },
+      {
+       "criterion_id": "S08",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S09",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S10",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: frontmatter の検査で、JSON には無い。"
+      },
+      {
+       "criterion_id": "S11",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: SKILL.md の本文のリンクの検査。同じ skill の SKILL.md の審査が受け持つ。"
+      },
+      {
+       "criterion_id": "S12",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: 参照の md の目次の検査で、JSON は対象外。"
+      },
+      {
+       "criterion_id": "K01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "K02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: commands だけの検査。"
+      },
+      {
+       "criterion_id": "A01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "A03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: agents だけの検査。"
+      },
+      {
+       "criterion_id": "H01",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H02",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H03",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
+       "criterion_id": "H04",
+       "severity": "info",
+       "source_url": "",
+       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
+       "comment": "適用外: settings だけの検査。"
+      },
+      {
        "criterion_id": "X00",
        "severity": "info",
        "source_url": "",
        "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
        "comment": "この種別は機械検査の対象外で、独立レビュアーの判定だけを受ける（harness_check.sh の出力も同じ）。"
-      },
-      {
-       "criterion_id": "BP01,BP02,C01,C02,C03,C04,R01,R02,R03,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12,K01,K02,A01,A02,A03,H01,H02,H03,H04",
-       "severity": "info",
-       "source_url": "",
-       "location": ".claude/skills/architecture-diagram-docs/criteria/doc-practices.json:1",
-       "comment": "適用外（審査役の答えを id だけ並べてまとめた）: 対象の種類に当てはまらない検査"
       }
      ],
      "missing_perspectives": [],
@@ -332,7 +855,7 @@
  ],
  "audited": [
   "監査PASS 1d047051529d47ee6eb2d99d57001ef1ee0327d0 .claude/skills/architecture-diagram-docs/SKILL.md",
-  "監査PASS ac29433ced53ad25e049d2af7f4a346f493fe9d9 .claude/skills/readable-tech-docs/SKILL.md",
+  "監査PASS a06ceb029f1de92b1bf21c44e74542237f05a1a3 .claude/skills/readable-tech-docs/SKILL.md",
   "監査PASS 4fc197e69ccb2f38ff82c57fd1bfba73d0f7605a .claude/skills/architecture-diagram-docs/criteria/doc-practices.json"
  ]
 }
