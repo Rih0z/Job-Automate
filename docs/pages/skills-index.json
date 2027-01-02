@@ -443,11 +443,11 @@
             ],
             [
               "<a href=\"../.claude/skills/architecture-diagram-docs/SKILL.md\"><code>architecture-diagram-docs</code></a>",
-              "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 <code>HTML</code> で作り検査する。観点は出典の逐語引用つき <code>JSON</code> <code>criteria/doc-practices.json</code> 160 件。詳しく見る資料は docs の下に <code>HTML</code> で置き、各節の中心を図にして文を減らす。実装のコードが無い図の種類は偽らず、図と文書の日本語は、日本語の点検の skill がある repo ではそれで点検する。流れは <a href=\"architecture-doc-kit.html\">architecture-doc-kit.html</a>。"
+              "アーキテクチャの概要文書と、構成図・データフロー図・フローチャート・設計の決定の図を、1 概念 1 枚の自己完結 <code>HTML</code> で作り検査する。観点は出典の逐語引用つき <code>JSON</code> <code>criteria/doc-practices.json</code> 160 件。図の外に文を持つページの形と文字の量は、<code>readable-tech-docs</code> の決まりで決める。実装のコードが無い図の種類は偽らず、図と文書の日本語は、日本語の点検の skill がある repo ではそれで点検する。流れは <a href=\"architecture-doc-kit.html\">architecture-doc-kit.html</a>。"
             ],
             [
               "<a href=\"../.claude/skills/readable-tech-docs/SKILL.md\"><code>readable-tech-docs</code></a>",
-              "記事・報告書・結果の比較などの技術文書を、書く前に核心の 1 文と「だから何か」を決め、内容に合う表・グラフ・図を選び、文脈を持たない別の読み手が言い直せるかの読み手テストで確かめる。詳しく見る資料は docs の下に <code>HTML</code> で置き、各節の要点の 1 文の次に図を見せ、他の資料で意味が決まる語は言い換えるか用語解説に入れ、番号だけの参照には短い題名を添える。ブログ記事は本文の字数の目安と記事の分け方・段落の書き方・事実と所感の帰属などの決まり <code>criteria/blog-article-rules.json</code> も当て、規則の根拠は Google と英国政府の文書の指針を出典にしたカタログ <code>_shared/best-practices/general/blog-article.json</code> で読める。報告書と、検証・比較・調査の結果の文書には、結論の限界・件数の母数・仮定・勧めの書き方のカタログ <code>_shared/best-practices/general/business-reporting.json</code> の 6 項目も当てる。"
+              "記事・報告書・結果の比較などの技術文書を、書く前に核心の 1 文と「だから何か」を決め、内容に合う表・グラフ・図を選び、文脈を持たない別の読み手が言い直せるかの読み手テストで確かめる。入口・説明・報告のページは、1 画面目・節ごとの見せ方（図・表・文）・外へ出す細かい条件を先に決め、文字の多すぎを検査 <code>check_page_density.py</code> で知らせる。詳しく見る資料は docs の下に <code>HTML</code> で置き、各節の要点の 1 文の次に図を見せ、他の資料で意味が決まる語は言い換えるか用語解説に入れ、番号だけの参照には短い題名を添える。ブログ記事は本文の字数の目安と記事の分け方・段落の書き方・事実と所感の帰属などの決まり <code>criteria/blog-article-rules.json</code> も当て、規則の根拠は Google と英国政府の文書の指針を出典にしたカタログ <code>_shared/best-practices/general/blog-article.json</code> で読める。報告書と、検証・比較・調査の結果の文書には、結論の限界・件数の母数・仮定・勧めの書き方のカタログ <code>_shared/best-practices/general/business-reporting.json</code> の 6 項目も当てる。"
             ],
             [
               "<a href=\"../.claude/skills/table-message-design/SKILL.md\"><code>table-message-design</code></a>",

@@ -78,12 +78,12 @@ footer{margin-top:2.5rem;padding-top:.8rem;border-top:1px solid var(--line);colo
 <section id="sec-s3" data-portal-subpanel>
 <h3>3. 運用の流れ</h3>
 <pre><code>作る:   site.json と page.json を書く → check → render
-確かめる: 別エージェントが用語を事実確認して判定を返す → 作成者が判定のとおりに記録と stamp → check --strict → verify
-直す:   page.json を直す → check → render（説明を直した語は確認をやり直す）
+確かめる: 別エージェントが用語を事実確認して判定を返す → 作成者が判定のとおりに記録と stamp → check --strict → verify → 文字の量の検査
+直す:   page.json を直す → check → render → 文字の量の検査（説明を直した語は確認をやり直す）
 足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render
 片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を完了報告に載せる。載せる・ignore（理由つき）・reviewed の書き直しは作業者、消す・移す・まとめるは利用者が決める
 消す・改名: 古い名前を全体で grep して同じ変更で張り替える → check --strict → render → 自分の変更で残った古い生成物を消す → verify → inventory（消すのは利用者の承認の後）</code></pre>
-<ul><li>出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は利用者が先に移します</li><li>全ページの冒頭に資料全体の目次を出す時は、root の <code>site.json</code> に toc と subsites を、下位の <code>site.json</code> に root を指す toc を書きます。root に掛けた check・render・verify は下位にも続けて掛かり、検査が全部通ってから書きます（toc と subsites は同じ git の repo の中だけを指せます）</li><li>生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）</li></ul>
+<ul><li>文字の量の検査は、別の <a href="index.html#g-34b33e00b1">skill</a> <code>readable-tech-docs</code> の <code>check_page_density.py</code> です。作った・直した・足したページの <code>HTML</code> に、render の後で当てます。この <a href="index.html#g-34b33e00b1">skill</a> を入れていない所では、検査は未実施と報告します</li><li>出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は利用者が先に移します</li><li>全ページの冒頭に資料全体の目次を出す時は、root の <code>site.json</code> に toc と subsites を、下位の <code>site.json</code> に root を指す toc を書きます。root に掛けた check・render・verify は下位にも続けて掛かり、検査が全部通ってから書きます（toc と subsites は同じ git の repo の中だけを指せます）</li><li>生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）</li></ul>
 </section>
 <section id="sec-s4" data-portal-subpanel>
 <h3>4. 何が保証され、何が保証されないか</h3>

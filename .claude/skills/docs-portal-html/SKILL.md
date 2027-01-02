@@ -1,11 +1,11 @@
 ---
 name: docs-portal-html
 description: "docs を、入口の index.html（全ページを 1 行の要約と状態つきで並べ、用語集のタブを持つ）と、タブ（まとめ・本文・用語解説・記録の情報）で切り替える各ページの HTML として、JSON を正本に作る。初学者向けの用語解説の全語に別エージェントの事実確認の記録を付け、説明を直すと失効させる。別の生成器が作った HTML がこの型に合うかの検査（conform）も持つ。著者の好みの型（講演の記録の HTML から一般化し、技術文書に使う）。Use when the user asks 'docs の入口の index.html を作って', 'docs をタブと用語集の形にして', 'この docs の型に合わせて', '用語解説つきの docs を JSON から作って', 'docs の index がこの型に合うか確かめて', '文書を入口に登録して', 'docs を棚卸しして', 'docs のページの名前を変えて'. 使わない場面: 記事 1 本の HTML（article-html-from-json）、アーキテクチャの図と概要文書（architecture-diagram-docs）、文章の文体の点検（stop-ai-slop-jp）、スライド。"
-allowed-tools: Read Write Edit Glob Grep Bash(python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py *) Bash(python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py *)
+allowed-tools: Read Write Edit Glob Grep Bash(python -X utf8 -B .claude/skills/docs-portal-html/scripts/build_portal.py *) Bash(python -X utf8 -B .claude/skills/docs-portal-html/scripts/test_build_portal.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_page_density.py *)
 argument-hint: "check {site.json の path} [--strict] [--no-subsites] | render・verify {site.json の path} [--no-subsites]（stamp・inventory・conform の引数は本文の手順を見る）"
 metadata:
   provenance: author-preference
-  version: "1.8.5"
+  version: "1.8.6"
 ---
 
 # docs の入口とタブのページを JSON から作る
@@ -24,6 +24,8 @@ metadata:
 
 ## 手順
 
+**ページの形（A と B の共通）**: 1 画面目・節ごとの見せ方・外へ出す物は、本文を書く前に [readable-tech-docs](../readable-tech-docs/SKILL.md) の手順 1c で決める。render の後に、作った・直したページの HTML へ、同じ手順の検査（check_page_density.py）を当てる（NG の扱いもそこに従う）。まとめのタブに書けるのは文と箇条だけなので、結論の 1 文としてほしいことを `summary` に、それを示す図か表を本文の最初の節の頭に置く。図は SVG か画像の file にして `img` の block で、表は `table` の block で置く。細かい条件は、後ろの節か `extra_tabs` へ移す。その skill が無い環境では、結論の 1 文と図か表 1 つを先頭に置き、関係を伝える節を図か表にすることだけを守り、検査は未実施と報告する。
+
 ### A. 新しく作る
 
 1. 書く前に、ページごとに、読み手と、そのページ 1 つで答える問いと、扱わない範囲を決め、`summary` か本文の最初の節に書く。`examples/site/` を写し、site.json（`title`・`date`・`output_dir`・`pages`、任意で `lead`・`links`・`glossary`・`exempt`・`md_link_allow`・`context_terms`・`toc`・`subsites`）と各 page.json（`id`・`title`・`status`・`summary`・`sections`・`glossary`、任意で `extra_tabs`・`sources`）を書く。入口の冒頭の案内 `lead` は `{"text": "…", "href": "…"}` の 1 件で、2 つ以上並べる時は `[{…}, {…}]` の配列にする（書いた順に出る）。生成しない既存の文書は `links` に 1 行ずつ足す（入口の一覧に並ぶ）。
@@ -34,7 +36,7 @@ metadata:
 3. `P check {site.json}` を ERROR 0 にする（終了コード 0）。WARN の「事実確認の記録が無い」は手順 5 で消える。
 4. `P render {site.json}`。出力先に、同じ名前の手書きの HTML（生成物の注記が無いもの）があると 2 で止まる。手書きの文書を置き換える時は、利用者が先にそのファイルを移すか消す。
 5. `P check {site.json} --strict` の WARN に「記録が無い」「失効」と出た語を、別エージェントに事実確認してもらう。渡すのは page.json（と site.json）の path と、`criteria/portal-pattern.json` の DP-20・DP-23 だけ。確認者は語ごとの判定と根拠、本文の中で用語解説に足りない語を返す。作成者はそれを判定のとおりに、commit する記録のページ（例 `docs/pages/glossary-review.json` の節）に書き、可の語だけを `P stamp {site.json} --page {id} --term {語} --by {役割名} --at {YYYY-MM-DD} --evidence {記録の site.json からの相対 path}`（site 全体の語は `--site`）で 1 語ずつ記録する。`--all-terms` は、その回にページ（`--site` なら site）の全語を確認してもらった時だけ使う。不可の語は説明を直して確認を頼み直す。`--by` に個人名・メールアドレスを書かない。
-6. `P check {site.json} --strict` が 0、`P render {site.json}`、`P verify {site.json}` が 0 になったら確定。`--strict` を 1 にする残りの WARN は次のとおり直す。
+6. `P check {site.json} --strict` が 0、`P render {site.json}`、`P verify {site.json}` が 0 になり、ページの形の検査を通したら確定。`--strict` を 1 にする残りの WARN は次のとおり直す。
    - DP-23「記録だけ残っている語」: `glossary_checks` からその語の記録を消す（ページの語は page.json、site の語は site.json）。
    - DP-23「用語の説明がページで割れている」: 正しい説明 1 つに揃える（複数のページで使う語なら site の `glossary` に移す）。説明を変えた語は手順 5 の確認をやり直す。
    - DP-34「中身の無い分野」: その分野を `groups` から外すか、属する文書を登録する。
@@ -47,7 +49,7 @@ metadata:
 
 ### B. 直す
 
-ページが説明している実装や手順を変えた時は、同じ変更で page.json も直す。page.json を直して `P check {site.json}` → `P render {site.json}`。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify {site.json}` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。root の一覧（links・ページの題名・groups）を直した時は、下位サイトの目次も古くなるので、`--no-subsites` を付けずに root で render し直す。
+ページが説明している実装や手順を変えた時は、同じ変更で page.json も直す。page.json を直して `P check {site.json}` → `P render {site.json}` → ページの形の検査。説明を直した語は記録が失効するので、手順 A-5 の確認をやり直す。`P verify {site.json}` が 1 の時は HTML が手で直されたか作り直していない。手で直した内容は JSON に移してから render し直す。root の一覧（links・ページの題名・groups）を直した時は、下位サイトの目次も古くなるので、`--no-subsites` を付けずに root で render し直す。
 
 ### C. 文書を足す・片付ける（入口で一元管理する）
 
@@ -101,4 +103,4 @@ inventory の日付は `--today YYYY-MM-DD` で固定できる（試験と、記
 
 ## 例
 
-ユーザー「この docs の書き方の型で、手順書を 3 本まとめた入口を作って」 → 手順 A で site.json と 3 つの page.json を書き、check → render → check --strict の WARN に出た語を別エージェントが確認 → 可の語だけを --term で stamp → render し直す → check --strict → verify。報告に出力の index.html の path と、確認済の語の数を書く。
+ユーザー「この docs の書き方の型で、手順書を 3 本まとめた入口を作って」 → 手順 A で site.json と 3 つの page.json を書き、check → render → check --strict の WARN に出た語を別エージェントが確認 → 可の語だけを --term で stamp → render し直す → check --strict → verify → ページの形の検査。報告に出力の index.html の path と、確認済の語の数を書く。

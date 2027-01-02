@@ -5,7 +5,7 @@ allowed-tools: Read Write Edit Glob Grep Bash(python .claude/skills/architecture
 argument-hint: "[対象 repo のルート] [説明したい概念や問い]"
 metadata:
   provenance: domain-prompt
-  version: "3.0.5"
+  version: "3.0.6"
 ---
 
 # architecture-diagram-docs — 図で仕組みが分かる文書を作る
@@ -37,7 +37,7 @@ metadata:
 ### 2. 図にするか文で足りるかを決める（technical-documentation.doc-03・18）
 
 - 図にするのは、文章では伝えにくい仕組み（データの流れ・部品のつながり・選択肢の差・状態の移り変わり）がある時だけ。1〜2 文で言えることは文で書く。
-- 詳細資料（他の頁から「詳しく見る資料」として指される、1 つの仕組みや課題を詳しく説明する資料）は、本文の文字を減らし、各節の中心を図（1 概念 1 枚）にし、節の頭を「要点の 1 文 → 図 → 前提」の順にする（readable-tech-docs の手順 5 と同じ。前提を説明する図は、前提の所に置く）。文は図の読み方と図に描けない条件の補足にとどめる。上の「1〜2 文で言えることは文」は、図にする仕組みの無い事柄に当てる。
+- 図の外に文を持つページ（概要文書・詳細資料など）は、1 画面目・節ごとの見せ方・外へ出す物を、本文を書く前に [readable-tech-docs](../readable-tech-docs/SKILL.md) の手順 1c で決め、手順 8 で同じ手順の検査（check_page_density.py）も当てる。節の頭の順は「要点の 1 文 → 図 → 前提」（同 skill の手順 5。前提を説明する図は、前提の所に置く）。その skill が無い環境では、関係を伝える節の中心を図（1 概念 1 枚）にし、文を図の読み方と図に描けない条件の補足にとどめ、検査は未実施と報告する。
 - 選択肢を比べる時は、各案が足す・消す部品や線を描く。案ごとの箱を並べるだけの図は比較にならない。
 
 ### 3. 文書の骨組みを作る（technical-documentation.doc-06〜10）
@@ -191,5 +191,5 @@ repo 固有の値だけを skill フォルダの直下の `diagram-check.json`�
 
 ## 版の履歴
 
-- 3.0.5: 図の文字のはみ出しの測り方（[references/browser-check.md](references/browser-check.md)）で、回した文字と、`g` で動かした・拡大した文字を、画面に出る位置で測るようにした（CR-256）。前の式は、枠の中の縦書きを「はみ出し」と出し、枠や箱から出た縦書きを見逃した。枠の左と上も、右と下と同じく 1 までのはみ出しは出さない。`none` が確かめた範囲と、目で見る所も書いた。式の試験 `scripts/test_browser_check.py` を足した。あわせて、使う場面の限られる節（観点 JSON を直す時・文書の組・前の版の履歴）を、文を減らさずに references へ移した。この skill を写す時は、`references/` の `edit-practices.md`・`doc-tiers.md`・`history.md` も写す。
+- 3.0.6: 手順 2 の、詳細資料だけに当てていた「各節の中心を図に」を、図の外に文を持つページの全部に当て、決まりと文字の量の検査を readable-tech-docs の手順 1c に 1 つにまとめた（CR-200）。
 - 前の版: [references/history.md](references/history.md)

@@ -115,11 +115,12 @@
       "blocks": [
         {
           "type": "code",
-          "text": "作る:   site.json と page.json を書く → check → render\n確かめる: 別エージェントが用語を事実確認して判定を返す → 作成者が判定のとおりに記録と stamp → check --strict → verify\n直す:   page.json を直す → check → render（説明を直した語は確認をやり直す）\n足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render\n片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を完了報告に載せる。載せる・ignore（理由つき）・reviewed の書き直しは作業者、消す・移す・まとめるは利用者が決める\n消す・改名: 古い名前を全体で grep して同じ変更で張り替える → check --strict → render → 自分の変更で残った古い生成物を消す → verify → inventory（消すのは利用者の承認の後）"
+          "text": "作る:   site.json と page.json を書く → check → render\n確かめる: 別エージェントが用語を事実確認して判定を返す → 作成者が判定のとおりに記録と stamp → check --strict → verify → 文字の量の検査\n直す:   page.json を直す → check → render → 文字の量の検査（説明を直した語は確認をやり直す）\n足す:   入口で同じ目的の文書を探す → 無ければ作り、同じ変更で site.json に group・要約・reviewed つきで登録 → check → render\n片付ける: 課題を終えた時・引継ぎの前に inventory → 候補を完了報告に載せる。載せる・ignore（理由つき）・reviewed の書き直しは作業者、消す・移す・まとめるは利用者が決める\n消す・改名: 古い名前を全体で grep して同じ変更で張り替える → check --strict → render → 自分の変更で残った古い生成物を消す → verify → inventory（消すのは利用者の承認の後）"
         },
         {
           "type": "ul",
           "items": [
+            "文字の量の検査は、別の skill <code>readable-tech-docs</code> の <code>check_page_density.py</code> です。作った・直した・足したページの <code>HTML</code> に、render の後で当てます。この skill を入れていない所では、検査は未実施と報告します",
             "出力先に同じ名前の手書きの <code>HTML</code> があると、render は何も書かずに止まります（上書きで消さないため）。置き換える時は利用者が先に移します",
             "全ページの冒頭に資料全体の目次を出す時は、root の <code>site.json</code> に toc と subsites を、下位の <code>site.json</code> に root を指す toc を書きます。root に掛けた check・render・verify は下位にも続けて掛かり、検査が全部通ってから書きます（toc と subsites は同じ git の repo の中だけを指せます）",
             "生成器を別に持つプロジェクトでは、その生成器の出力に <code>conform</code> を当てて型に合うかを確かめます（判定は日本語のラベルでなく、固定の id と data 属性で行います）"

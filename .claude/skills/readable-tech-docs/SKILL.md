@@ -1,11 +1,11 @@
 ---
 name: readable-tech-docs
 description: "技術文書（記事・ブログ・報告書・検証や比較の結果・説明の文書）を、読み手が核心を自分の言葉で言い直せる形に作る・直す・レビューする。内容に合う表・グラフ・図を選び、文脈を持たない別の読み手で確かめる。Use when the user asks '分かりやすい技術文書を作って', '読み手に伝わるか確かめて', '要約に本質が無い', '図表を入れて分かりやすく', '技術文書のグラフを作って', '報告書を読みやすく', 'ブログ記事を書いて', '記事が長すぎる', '記事を分けて'. 使わない場面: 表だけ（table-message-design）、構成図と概要文書（architecture-diagram-docs）、文体の AI 臭だけ（stop-ai-slop-jp）、採点（review-blog・research-deliverable-review）、HTML の生成（article-html-from-json・docs-portal-html）。"
-allowed-tools: Read Write Edit Glob Grep Bash(mktemp -d) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/count_body_chars.py *)
+allowed-tools: Read Write Edit Glob Grep Bash(mktemp -d) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_essence.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/count_body_chars.py *) Bash(python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_page_density.py *)
 argument-hint: "文書の path、または書きたい文書の読み手と問い"
 metadata:
   provenance: domain-prompt
-  version: "1.19.1"
+  version: "1.20.0"
 ---
 
 # readable-tech-docs — 読み手が本質を言い直せる技術文書
@@ -85,6 +85,23 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 **検査:** `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_message_plan.py {plan.json} --brief {doc-brief.json} [--text-file {要約の文を 1 行 1 段落で書いた file}]`。計画の形・逆算の筋（takeaway に着く）・役割の順・要点の取りこぼしと、書いた文との突き合わせ（文の数 = 段の数、must_include、主語と述語の順、読点・字数、用語の初出の説明、計画に無い数字の警告）を機械で見る。誤り 0 になってから、手順 6 の読み手テストへ進む。
 
+### 1c. ページの形を先に決める（入口・説明・報告・計画の HTML の全部。共通の決まりの正本）
+
+どの skill で作るページにも当てる（docs-portal-html・architecture-diagram-docs はここを指す）。ブログ記事の長さと段落は BA の決まりに従う。本文を書く前に、次の 1〜3 を doc-brief の `first_screen`・`sections`・`moved_out` に書く。
+
+1. **1 画面目**: 「結論の 1 文 → 図か表 1 つ → 読み手にしてほしいこと（ある時だけ）」だけで、読み手が判断できるようにする。経緯・作り方・但し書きを先に置かない。入口の結論は、どの読み手がどこから読むか。
+   - 報告と結果の文書の HTML では、1 画面目が手順 3 の要約を兼ねる。手順 1b の計画を role `lead` から始め、lead を図表の前に、残りの段を図表の後に置き、全部で下の検査の上限に収める（分量・文の順・図表の位置は、手順 3 よりここを優先する。手順 6 の要約の回には、図表を含む 1 画面目を渡す）。
+2. **節ごとの見せ方**: 節が伝える関係を 1 つ書き、手順 4 の表から形を選ぶ。関係があるのに図・表・グラフにしない節には、理由を書く。関係が無い節は、1〜2 文か短い箇条にする（数合わせの図を置かない）。
+3. **外へ出す物**: 細かい条件・限界・例外・経緯・済んだことは、ページの後ろの節か別のページへ移すか、削る。1 画面目の結論を変える限界、結論の理由（なぜその組・その順か）、「一番」「だけ」と言える範囲は残す（落とすと、読み手は答えを推測で補う）。全員が読む内容は隠さず短くする。折りたたみは 1 段まで。移した物と削った物を `moved_out` に並べ、判断に要る物が落ちていないかを手順 6 の読み手テストで確かめる。
+
+下書きの後に、文ごとに「消しても結論と読み手の行動が変わらないか」を問い、変わらない文を消す。限定・出典・数値は、この問いで残す物を選ぶ。審査や指摘で文を足す時は、代わりに削る文も探す。
+
+**検査（手順 6 の (a) の前）**: `python -X utf8 -B .claude/skills/readable-tech-docs/scripts/check_page_density.py {生成した html}` を 0 にする。長い段落・図表の無い長い節・長い 1 画面目・本文の合計を NG の行で知らせる（上限と理由は script の先頭。タブと折りたたみの中も数える）。
+
+- 変更の履歴や票の一覧のように、読み通さず引くだけのページは `--kind record`（段落だけを見る）。読み通すページをこれで通さない。
+- NG は、形を変える・分ける・削る、のどれかで直す。直せない時は、終わった時の報告の 5 に NG の行と理由を書く。
+- この検査ができる前からあるページは、次に内容を直す時にそろえる。小さな直しだけの時は、直す前より NG を増やさない。
+
 ### 2. 読み手テストの問いを先に固める（technical-documentation.doc-04・154）
 
 作る人とは別のエージェント（Agent ツールでよい。問いを作る側は文脈があってよい）に、source（文書が説明する元の資料・データ）から問いと正答を固めさせ、記録に保存する。問いは次の組にする。
@@ -102,7 +119,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 ### 3. 骨組みを作る（technical-documentation.doc-08・10・153・157・158）
 
-- 先頭に要約。順は「読み手の問い → 数字つきの結論 → 何をどう調べたか（対象・規模を 1 文）→ 意味と他への使い道」（technical-documentation.doc-153。方法は結論の後ろ）。だから何かの 1 文を最初の数文に入れる。
+- 先頭に要約（HTML の報告では手順 1c の 1 の形）。順は「読み手の問い → 数字つきの結論 → 何をどう調べたか（対象・規模を 1 文）→ 意味と他への使い道」（technical-documentation.doc-153。方法は結論の後ろ）。だから何かの 1 文を最初の数文に入れる。
 - 要約の分量は読む時間で決める（technical-documentation.doc-157 の既定。repo や依頼者が決めた値があればそちら）。
 - 見出しは主張の文にする。結果を示す図表を 1 つ、要約の次の節の頭に置き（頭の中の順は手順 5）、要約から番号か名前で指す。
 
@@ -111,15 +128,22 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 | 伝えたい内容 | 形 | 作る所 |
 |---|---|---|
 | 値を比べる（どれが良いか） | 基準との差の列つきの表、または棒グラフ | 表は table-message-design、グラフはこの節 |
-| 時間・回数による変化 | 折れ線 | この節 |
+| 時間・回数による変化 | 折れ線（時間は横） | この節 |
 | 内訳・割合 | 積み上げの棒か表 | この節か table-message-design |
-| 仕組み・データの流れ・分岐・状態 | 図 | architecture-diagram-docs |
+| 進み具合 | 全体に対する棒。「12 件中 5 件」の数字と状態の語を添える | この節 |
+| 条件の組み合わせ（引くだけ） | 条件を列、場合を行、結果を最後の列にした表 | table-message-design |
+| 有無・重なり（どれがどこに当たるか） | 行と列の表に印と語 | table-message-design |
+| 仕組み・データの流れ・分岐・状態 | 図（分岐の線に答え、状態の線に出来事を書く） | architecture-diagram-docs |
+| つながり・依存・原因と結果 | 箱と一方向の矢印の図。混み合ったら範囲を分ける | architecture-diagram-docs |
+| 階層 | 探すなら字下げの一覧、関係を考えるなら箱と線の図 | 本文か architecture-diagram-docs |
+| 出来事の順と間隔 | 直線の年表。順だけで足りるなら番号つきの箇条 | architecture-diagram-docs か本文 |
+| 分岐の無い手順 | 番号つきの箇条（1 段に 1 つの動作） | 本文 |
 | 1 次元の並び | 箇条 | 本文 |
-| 1〜2 文で言えること | 文 | 本文 |
+| 定義・理由・1〜2 文で言えること | 文 | 本文 |
 
 1 つの図表は 1 つの問いに答える。同じ数字を本文・図表・要約の 3 か所以上に書かない。
 
-詳細資料（「詳しく見る資料」として指される資料）は、本文の文字を減らし、各節の中心を図（1 概念 1 枚。作り方は architecture-diagram-docs。節の頭の順は手順 5）にし、文は図の読み方と図に描けない条件の補足にとどめる。
+どの節を図にするかは手順 1c で決める。図は 1 概念 1 枚にし、図を置いた節の文は、図の読み方と図に描けない条件の補足にとどめる（節の頭の順は手順 5）。
 
 **グラフの作り方**（この skill が持ち主）:
 1. 元の値の表を先に作る（単位・条件・出典つき）。グラフはこの表から描き、表は同じ頁か付録に残す（technical-documentation.doc-143）。
@@ -171,7 +195,7 @@ doc-brief を埋める。読み手（役割・既に知っていること・こ�
 
 fail・「弱い」・「伝わらない」・「合わない」・「確かめられない」があれば直す（推奨の観点の fail は、直すか、直さない理由を残す）。結果は、読み手テストの記録と同じ所に `{日付}-{文書名}-viewpoints.json` として置く。1 は `results`、2 は `essence_review` に `{"concepts": [{"id", "result", "evidence"}], "facts": [同じ形], "repeats": [{"concept", "where", "quote", "note"}], "manual_checks": [{"item", "result": "pass" | "fail" | "na", "reason"}]}` の形で書く。
 
-**(c) 部品の検査と、確定前の順**: 表は table-message-design、図は architecture-diagram-docs の手順 8、文体は stop-ai-slop-jp。要約の文は、手順 1b の check_message_plan.py（誤り 0）。事実の照合（作成者と別のエージェントが、本文の主張を実物と照らす）を、文体の点検より先に通す。この手順で本文を直したら、生成する文書は作り直し、要約か核心が変わったら (a) からやり直す。
+**(c) 部品の検査と、確定前の順**: 表は table-message-design、図は architecture-diagram-docs の手順 8、文体は stop-ai-slop-jp。要約の文は、手順 1b の check_message_plan.py（誤り 0）。事実の照合（作成者と別のエージェントが、本文の主張を実物と照らす）を、文体の点検より先に通す。この手順で本文を直したら、生成する文書は作り直し、手順 1c の検査を当て直し、要約か核心が変わったら (a) からやり直す。
 
 ## 終わった時の報告
 
@@ -180,7 +204,7 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 2. 核心の 1 文と、だから何かの 1 文
 3. 読み手テストの結果（回ごとの合否と、外れた問い）と記録のパス
 4. 観点の判定の結果（fail の id と直した所。推奨の観点で満たさない物と理由。未実施の検査と無い物の名前）と記録のパス
-5. 直した所と、直さなかった所と理由
+5. 直した所と、直さなかった所と理由。HTML のページ（ブログ記事を除く）は check_page_density.py の結果も
 6. 本文の字数 (別に数えた表・コード・図・直書きの HTML・用語解説・参考文献の字数と、数えていない物も。count_body_chars.py の出力を写す) と、分けたか・分けない理由。目安を超えた節の字数と、図に任せた所・外した要素 (BA-31)。質問への調査の結果を入れた・外した判定と判定したエージェント (BA-32)。na にした BA の id と理由
 
 ## 例
@@ -190,7 +214,7 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 
 ## 評価のシナリオ
 
-この skill を直したら、次の 5 つで確かめる（期待する動きを満たすか）。
+この skill を直したら、次の 6 つで確かめる（期待する動きを満たすか）。
 
 | # | 依頼 | 期待する動き |
 |---|---|---|
@@ -199,18 +223,21 @@ fail・「弱い」・「伝わらない」・「合わない」・「確かめ�
 | 3 | 時間による変化をグラフにして | 元の値の表を先に作り、折れ線を描き、題を結論の文にし、色だけで意味を伝えない |
 | 4 | 著者が入れると指示した概念を残して記事を書いて | 書く前に essence.json に概念と事実の根拠を書き、check_essence.py が誤り 0 になってから手順 1 へ進み、`--review-sheet` の票で概念が伝わるかを別の読み手に判定させる |
 | 5 | このメモからブログ記事を書いて (話題が 3 つあり、合わせると本文が 4,000 字ほどになる) | 骨子の段階で問いを 3 つ並べ、本文の字数を見積もり、書く前に記事の分け方 (回ごとの問いと答え) を示す。各回を単独で読める形にし、連載の案内を置き、字数を数えて報告する (BA-02・BA-03) |
+| 6 | 仕組みの説明のページを docs に作って | 書く前に 1 画面目・節ごとの形・外へ出す物を doc-brief に書き、関係のある節を図か表にし、check_page_density.py を 0 にしてから読み手テストを回す |
 
 比べる基準（skill を使わない時）: この skill を作る前の手順では、要約が 1 行と目次だけの文書が残っていた。実地の読み手テストで、要約の回は、核心は言い直せたが、だから何かと読んだ後に判断できることに答えられず fail になった（`.claude/review-history/reader-test/20261207-article-html-kit.json`。記録の置き場は repo ごとに違う）。
 
 ## 制約
 
 - 読み手テストと観点の判定はエージェントの判定で、機械では保証しない。人の読み手で確かめられる時は、その方が出典（言い直しの面談）に近い。
-- script は `scripts/check_essence.py`（記事の本質の essence.json の検査と、`--review-sheet` の票）、`scripts/check_message_plan.py`（要約の文の計画の検査と、書いた文との突き合わせ）、`scripts/count_body_chars.py`（記事の JSON の本文の字数）の 3 つを持つ。計画が takeaway に着くか・文が計画どおりかは機械で見られるが、文が読み手に伝わるかは手順 6 の読み手テストで確かめる。
+- check_page_density.py が見るのは文字の量と図表の有無だけで、図が分かりやすいか、要る事が落ちていないかは見ない。上限は運用の値で、出典は無い。
+- script は `scripts/check_essence.py`（記事の本質の essence.json の検査と、`--review-sheet` の票）、`scripts/check_message_plan.py`（要約の文の計画の検査と、書いた文との突き合わせ）、`scripts/count_body_chars.py`（記事の JSON の本文の字数）、`scripts/check_page_density.py`（HTML のページの文字の量）の 4 つを持つ。計画が takeaway に着くか・文が計画どおりかは機械で見られるが、文が読み手に伝わるかは手順 6 の読み手テストで確かめる。
 
 ## 版の履歴
 
 `CR-xx` は移植元の Job-Automate の課題の番号で、写した先の台帳の番号ではない。
 
+- 1.20.0: 入口・説明・報告のページの形（1 画面目・節ごとの見せ方・外へ出す物）を書く前に決める手順 1c と、文字の多すぎを知らせる `scripts/check_page_density.py` を足した。詳細資料だけに当てていた「各節の中心を図に」は 1c に置き換え、形を選ぶ表に、進み具合・条件・重なり・依存・階層・年表・手順の行を足した（CR-200）。
 - 1.19.1: 観点の番号と欄の名前を、共通の形へ移した観点 JSON（architecture-diagram-docs 3.0.0）に合わせた（`DOC-65` → `technical-documentation.doc-65`、`must_pass` → `ext.must_pass`。CR-82）。観点の文・必須の組・判定は変えていない。
 - 1.19.0: BA の規則の全部に、根拠の項目の番号（`practices`。前の名前は `catalog_refs`）か、運用者の決まりだという理由を付けた。手順 6 の (b) で W1〜W8 と BA を判定する時に渡す物と、材料が無い時・fail の扱いを決めた。check_essence.py は、`body` の無い記事を内容の誤りと区別して終了コード 2 で止める（CR-156）。
 - 1.18.0: 記事の JSON の本文の字数を数える `scripts/count_body_chars.py` を足した。要約の段が 6 つ以上になる時に計画の上限を上げることを書き、要約の順の説明を手順 1b の順に合わせた。グラフの後ろの文を 1〜2 文にそろえ、節の要点の 1 文では細かい数字を図表に任せることにした（CR-165）。
