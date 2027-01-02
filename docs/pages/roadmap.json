@@ -397,7 +397,7 @@
               "<code>P2</code>",
               "1",
               "<code>rules</code> + <code>catalog</code> + <code>skill:agent-harness-bootstrap</code> + <code>skill:harness-compliance-audit</code> + <code>skill:review-gate</code> + <code>skill:review-skill</code>",
-              "保留",
+              "進行中",
               "<a href=\"guide.html#sec-push-checks\">commit と push の前に止める検査</a>",
               "",
               "<code>CR-199</code>（会社のアドレスの commit を止める hook を、ほかの 2 つのリポジトリにも入れる）"
@@ -481,7 +481,7 @@
               "<code>P2</code>",
               "3",
               "<code>rules</code> + <code>skill:review-gate</code> + <code>skill:agent-harness-bootstrap</code> + <code>skill:stop-ai-slop-jp</code>",
-              "保留",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               ""
@@ -625,7 +625,7 @@
               "<code>P3</code>",
               "3",
               "<code>skill:review-gate</code>",
-              "保留",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-180</code>・<code>CR-181</code>"
@@ -661,7 +661,7 @@
               "<code>P2</code>",
               "4",
               "<code>workflows</code> + <code>skill:review-changes</code> + <code>skill:review-gate</code> + <code>skill:test-first-development</code>",
-              "保留",
+              "進行中",
               "<a href=\"design-philosophy.html#sec-review-loop\">審査を回して、合格するまで直す仕組み</a>",
               "",
               "<code>CR-56</code>・<code>CR-70</code>・<code>CR-225</code>・<code>CR-149</code>"
@@ -1268,7 +1268,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2027-01-02"
+              "html": "状態: 進行中　日付: 2027-01-02"
             },
             {
               "type": "p",
@@ -1484,7 +1484,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2027-01-02"
+              "html": "状態: 進行中　日付: 2027-01-02"
             },
             {
               "type": "p",
@@ -1580,7 +1580,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2027-01-02"
+              "html": "状態: 進行中　日付: 2027-01-02"
             },
             {
               "type": "p",
@@ -1652,7 +1652,7 @@
             },
             {
               "type": "p",
-              "html": "状態: 保留　日付: 2027-01-02"
+              "html": "状態: 進行中　日付: 2027-01-02"
             },
             {
               "type": "p",
