@@ -88,12 +88,13 @@
       "id": "independence",
       "name": "テストの独立性",
       "weight": 5,
-      "must_pass": false,
+      "must_pass": true,
       "practices": ["testing.tdd-14", "test-design.control-time-and-never-sleep", "test-run-gating.do-not-tolerate-flaky-tests"],
       "operational_reason": "本物のデータを書き換えない事は、試験が本物の台帳へ書いた事故のために足した運用の判断",
       "checks": [
         "テスト間で状態を共有せず、本物のデータと設定を書き換えない",
-        "実行順序・現在時刻・乱数・端末ごとの設定に依存しない(時刻は固定注入)"
+        "実行順序・現在時刻・乱数・端末ごとの設定に依存しない(時刻は固定注入)",
+        "上の 2 つのどちらかを満たさない試験が 1 件でもあれば不合格（点だけを引いて合格にしない）"
       ]
     },
     {

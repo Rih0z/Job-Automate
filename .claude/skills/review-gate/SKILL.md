@@ -3,7 +3,7 @@ name: review-gate
 description: "工程別レビューゲート。仕様・設計・テスト・実装・リリースの各工程（とハーネス・規則の変更計画）が1つ進むごとに、成果物を別エージェントにJSON定義の観点でレビューさせ、PASSするまで次工程に進ませない品質ゲート。レビュアーが観点定義自体の抜け漏れも指摘し、criteria JSONを育てていく。Use when the user asks to '工程レビューして', 'レビューゲートを通して', '仕様/設計/テスト/実装をレビューして', '規則・ハーネスの変更計画をレビューして', or when a development stage (spec/design/test/implementation/release) has just been completed and needs independent review before proceeding. Do not use for: a design-only stage without a test strategy section (the design gate would always fail), a one-off diff review (use review-changes), or running the development flow itself (use single-session-tdd or three-agent-tdd-workflow)."
 metadata:
   provenance: official-derived
-  version: "1.20.0"
+  version: "1.21.0"
 ---
 
 # review-gate — 工程別レビューゲート
@@ -33,7 +33,7 @@ metadata:
    ```
    あなたは独立レビュアー。次の観点定義に従い、対象を批判的にレビューせよ。
    観点定義: <criteria JSONのパス。読み込ませる>
-   観点の practices と principles は check の根拠。`testing.tdd-01` の形の ID の項目は、`.claude/skills/test-first-development/criteria/tdd-practices.json` を ID で検索し、statement と check を読んでから採点する（file が無い環境では省く）。合否と点は観点定義の check の文だけで決め、項目がそれより多くを求めていても減点しない（missing_perspectives には書いてよい）。ただし、check の文が項目の check で確かめるよう求めている時（登録簿のカタログを引く check など）は、その項目の check も今までどおり採点に使う。
+   観点の practices と principles は check の根拠。`testing.tdd-01` の形の ID の項目は、`.claude/skills/test-first-development/criteria/tdd-practices.json` を ID で検索し、statement と check を読んでから採点する（file が無い環境では省く）。合否と点は観点定義の check の文だけで決め、項目がそれより多くを求めていても減点しない（missing_perspectives には書いてよい）。ただし、check の文が項目の check で確かめるよう求めている時（登録簿のカタログを引く check など）は、その項目の check も採点に使う。
    （観点定義が change_rules を持つ時だけ、次の 1 行を入れる）
    この観点の定義は change_rules に従い、手順 4 の自己更新の対象外
    レビュー対象: <対象ファイルのパス一覧。文脈に必要な仕様書・設計書と、合格の条件を書いた課題の票・計画も、抜き書きにせず含める。票が台帳の 1 件の時は「<台帳のパス>#<課題の ID>」と書く
@@ -140,7 +140,7 @@ metadata:
 3. **判定**: must_pass の criterion がすべて合格、severity high の findings が 0 件、かつ score ≥ pass_rule.min_score で PASS（high は共通の規則の「重大な指摘」なので、レビュアーの verdict が PASS でも、1 件でもあれば不合格）。profiles を持つ観点定義では、加えて profile_mismatch が null で、other_matching_profiles が空か、そこに挙がった全 profile でも同じ対象が PASS 済みであること（must_pass は宣言した profile の criteria のもの）。implementation の工程では、さらに conditions の確かめ（手順 2）で、申告の無い未達が 0 件で、conditions が 1 件以上あること。profile で外した（excluded の）観点は N/A ではなく、採点の分母に入らない。
    - **確定の保留**: 「この変更に存在しない成果物」として宣言していない N/A の weight の合計が 30 以上（運用者の目安。由来は [references/history.md](references/history.md) の 1.15.0）の時、または PASS でも high の missing_perspectives が残った時は、確定させずに記録し、別エージェントか利用者に profile が対象に合っているかを確かめてもらう（呼び出し元が自分で確定しない）。high の missing_perspectives で保留した時は、対象を直すか、別エージェントがその害は起きない（または別の check で止まる）と確かめるまで確定しない。profile の確認だけでは解かない。
    - **must_pass を N/A にできる条件**: その criterion が対象とする成果物の種類が、その変更に存在しない場合に限る(例: 設計書を持たないスクリプト1本の修正)。依頼時に「この変更に存在しない成果物」として宣言し、レビュアーが N/A と判定し、**`na_criteria` に理由つきで現れている**ものだけを合格扱いとする。存在するのに書いていない場合は N/A にせず FAIL とする。
-   - **範囲の外の指摘と持ち越し（implementation）**: must_pass の観点の合否は severity と独立に決める。new_in_unchanged は課題の note（課題が無ければ写しの置き場の `carried.json`）に持ち越し、FAIL の間は次の回に「持ち越しの指摘」として渡す。PASS した時は、完了を報告する前に、持ち越しと、直っていないまま findings に残った前回の指摘を（どちらも「任意」と書いた物を除く）1 件ずつ「直した」か「起票した（課題の ID）」にする。PASS した回に out_of_scope_findings が残ったら、別のレビュアー（readonly-reviewer）に、指摘・脅威の範囲を宣言した文書・実装のパス・試験の記録・利用者向けの文書を渡し、1 件ずつ trust_boundary の check 5 で止まるか、書き手以外が混ぜえない入力の既知の限界に当たるか、check 5 のただし書きの一覧の項目に当たりその項目の条件をすべて満たすか〈R-1 は範囲の宣言・警告の試験・利用者向けの文書の記載、R-2 は範囲の宣言・解いて照合する表記ごとの試験・利用者向けの文書の記載を読む〉を確かめさせて、記録を課題の置き場に残す。どれにも当たらない指摘があれば findings に戻し、FAIL として扱う。
+   - **範囲の外の指摘と持ち越し（implementation）**: must_pass の観点の合否は severity と独立に決める。new_in_unchanged は課題の note（課題が無ければ写しの置き場の `carried.json`）に持ち越し、FAIL の間は次の回に「持ち越しの指摘」として渡す。PASS した時は、完了を報告する前に、持ち越しと、直っていないまま findings に残った前回の指摘を（どちらも「任意」と書いた物を除く）1 件ずつ「直した」か「起票した（課題の ID）」にする。PASS した回に out_of_scope_findings が残ったら、別のレビュアー（readonly-reviewer）に、指摘・脅威の範囲を宣言した文書・実装のパス・試験の記録・利用者向けの文書・道具を呼ぶ所（hook・gate・CI の設定など。R-3 の確かめに使う）を渡し、1 件ずつ trust_boundary の check 5 で止まるか、書き手以外が混ぜえない入力の既知の限界に当たるか、check 5 のただし書きの一覧の項目に当たりその項目の条件をすべて満たすか〈R-1 は範囲の宣言・警告の試験・利用者向けの文書の記載、R-2 は範囲の宣言・解いて照合する表記ごとの試験・利用者向けの文書の記載を、R-3 は範囲の宣言・道具を呼ぶ所・利用者が読む説明の記載を読む〉を確かめさせて、記録を課題の置き場に残す。どれにも当たらない指摘があれば findings に戻し、FAIL として扱う。
    - FAIL → findings を修正して同じ工程を再レビュー。PASSするまで次工程に進まない。不合格の後の進め方は、共通の規則（`.claude/skills/_shared/review-conflict-policy.json` の loop_policy）に従う（このファイルが無い環境では、不合格なら修正して再レビューする。回数で止めない）。
    - PASS → 次工程へ。コミットメッセージ末尾に `review-gate:<stage> PASS <score>` を1行入れる（profiles を持つ観点定義では `review-gate:<stage>(<profile>) PASS <score>`。宣言なしで既定を使った時も profile 名を付ける）。
    - **途中の PASS（implementation）**: PASS でも conditions に未達か未検証が残る時は途中の PASS とし、コミットメッセージの行の末尾に「途中（未達 n・未検証 m）」を付ける。commit して次の回へ進んでよいが、課題を完了と報告せず、台帳を done にせず、残った条件に当たる要件も passing にしない。課題を完了にできるのは、未達が 0 件の PASS があり、残った未検証の条件の 1 件ずつに、満たした結果の記録（パスか URL）を課題に書いた後だけ。未達を無くす道は 2 つだけ: 実装して implementation の審査をもう 1 回通す。または、条件を変える・別の課題へ移す事を利用者か実装した者とは別の者の審査に認めてもらい、その記録のパスを票か計画に書いて審査をもう 1 回通す。「起票した」だけでは未達は無くならない。

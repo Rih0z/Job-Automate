@@ -3,7 +3,7 @@ name: test-first-development
 description: "開発の基本サイクル。利用者の機能・改善・不具合の要望を JSON の要件台帳（requirements/v1）に原文で記録し、要件ごとに失敗するテストを先に書いてから実装し、利用者と同じ経路で確かめた証跡を付けて完了にする。台帳の操作と改ざん検査の CLI（標準ライブラリのみ）と、出典つきの TDD 観点 35 件（criteria/tdd-practices.json）を同梱する。Use when the user asks 'テストを先に書いて実装して', 'TDD で進めて', '要望を台帳に記録して', '要件を JSON で管理して', 'テストファーストで', or when starting code changes in a project that keeps docs/requirements.json. 使わない場面: harness・skill・運用の決まりへの要望の記録（issue 台帳や knowhow を使う）、工程ごとの別エージェントのゲートまで回す時（single-session-tdd がこの skill の上にゲートを足す）、成果物の採点だけ（review-gate）。"
 metadata:
   provenance: official-derived
-  version: "1.8"
+  version: "1.9"
 ---
 
 # test-first-development — 要件台帳とテストを先に書く開発
@@ -139,6 +139,8 @@ Red の取り直し: <取り直したテスト、先に入った物、入る前�
 
 ## 更新履歴
 
+- 1.9 (2027-01-02): 「テストを通すのに要る分だけ実装する」（TDD-17）を、合否に使わない推奨に下げた（利用者の答え。要るかどうかの判断が割れやすいため。足しすぎは review-gate の実装の観点が点で見る）。「テストは互いに独立させる」（TDD-14）は必須のままで、review-gate のテストの観点も必須になった（CR-148）。
+- 1.8 (2026-12-26): 必須の項目のうち、工程の審査で必須として判定しない物に理由（`ext.gate_exclusion`）を、食い違いの判断を待つ物に印（`ext.gate_pending`）を付けた。手順 2 の、場面の表の読み方の文を短くした（CR-148）。
 - 1.7 (2026-12-25): 観点の JSON を登録簿の共通の形に移し、欄の名前（`ext.must_pass`・`ext.legacy_id`・`ext.disagreements`）を合わせた。観点の文・確かめ方・合否の扱いは変えていない（CR-145）。
 - 1.6 (2026-12-25): Red を取り直せない直しは変更から外し、「後付けの確認」に書くだけでは残せないことを、3 か所でそろえた（CR-215）。
 - 1.5 (2026-12-24): 節「実装や直しが先に入った時（Red の取り直し）」を足した。実装や直しがテストより先に入った時は、入る前の版を別の作業ツリーに取り出して Red を取り直し、4 条件を全部満たす時だけ数える。1.2 の「戻して取った失敗は数えない」を、直しが入ったままの変異と、入る前の版だと示せない失敗に絞った。TDD-08・TDD-10 の check_ja と完了報告の書式も合わせた（CR-208）。
